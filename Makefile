@@ -130,7 +130,7 @@ SRCS = $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c $(SRCDIR)/hata.c \
        $(SRCDIR)/parser.c $(SRCDIR)/ifade.c $(SRCDIR)/tip.c $(SRCDIR)/sembol.c \
        $(SRCDIR)/tip_kontrol.c $(SRCDIR)/bolge.c $(SRCDIR)/bolge_atama.c \
        $(SRCDIR)/escape.c $(SRCDIR)/llvm.c $(SRCDIR)/llvm_dogrula.c \
-       $(SRCDIR)/json.c $(SRCDIR)/lsp.c \
+       $(SRCDIR)/json.c $(SRCDIR)/lsp.c $(SRCDIR)/arayuz.c \
        $(SRCDIR)/wcet.c
 OBJS = $(patsubst $(SRCDIR)/%.c,$(BUILD)/%.o,$(SRCS))
 
@@ -4932,6 +4932,13 @@ calistir_kanal_omru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_ru
 # test/gorev_rho beklentileri + iki derleyiciyle ASan (UAF). Bkz. test/gorev_rho_harness.sh.
 calistir_gorev_rho: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@bash test/gorev_rho_harness.sh
+
+# [D-813] D7a modül arayüzü: C ↔ self `--arayuz` paritesi (depo geneli) + gövde duyarsızlığı +
+# imza duyarlılığı (test/arayuz/). Tasarım: belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md §3.3.
+.PHONY: calistir_arayuz
+test_tumu: calistir_arayuz
+calistir_arayuz: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	@bash test/arayuz_harness.sh
 
 calistir_tasma: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/tasma_harness.sh

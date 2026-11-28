@@ -275,7 +275,8 @@
       derleyicinin urettigi TURETILMIS satir/sekme bicimi (kullanici sozdizimi DEGIL: govdesiz bildirim P017),
       tip alanlari tip DUGUMUNDEN, belirlenimci + govdeye duyarsiz; jenerik govde KAYNAK olarak; tuketim kapisiz
       acilmaz. Acik kararlar A1-A3 (Mehmet).
-- [ ] D7a [M] Ayrik derleme: arayuz dosyalari (imza-only cikti) — tasarim §3.1 + kapi §3.3: iki derleyiciye
+- [x] D7a -> D-813 (`--arayuz` iki derleyicide bayt bayt ayni; `calistir_arayuz`: 1493 dosya parite + 2 govde +
+      12 imza ikizi). Ilk tanim: Ayrik derleme: arayuz dosyalari (imza-only cikti) — tasarim §3.1 + kapi §3.3: iki derleyiciye
       `--arayuz`, V1 kapsami jenerik olmayan islev/sabit/yapi/cesit; parite + govde duyarsizligi + imza duyarliligi.
 - [ ] D7b [M] Ayrik derleme: glob import (bugun `kullan m::*;` → P041, olculdu D-812).
 - [ ] D7c [M] Ayrik derleme: opak tipler.
@@ -4505,3 +4506,33 @@
   Kod değişikliği YOK; D7a uygulama maddesi olarak açık kaldı, ayrıntısı güncellendi. ⚠ Ölçüm aracı: ilk clang
   ölçümü `malloc` yeniden tanımı yüzünden geçersizdi (Makefile'ın `x86_heap_bagla.py` + `strip_defined_declares`
   adımları atlanmıştı) — `build/kem_os_x86.ll` üzerinde yinelendi.
+- 2026-11-28 D-813: D7a — modül arayüzü üretimi (`--arayuz`), iki derleyicide, BAYT BAYT aynı. D-812'nin tasarımına göre:
+  modülün üst düzey `genel` öğeleri satır/sekme biçiminde (ISLEV/SABIT/YAPI/ALAN/CESIT/VARYANT/JENERIK); tipler tip
+  DÜĞÜMÜNDEN KEMGU sözdiziminde (`&değişken Dizi<seçimlik<tam32>>`, `işlev(..) -> T`, `vektör<T, N>`, `m::Kutu<T>`).
+  Yalnız ayrıştırma: tip denetimi ve modül yükleme yok; ayrıştırma hatasında çıktı yok, çıkış 1 (iki tarafta). C yeni
+  `src/arayuz.c`; self `arayuz_yaz` (`selfhost/codegen.kem`) yan kanallardan okur: `gen_node` (genel), `tp_yad` (jenerik
+  sahibi), `ly_ad` (`yapı tekkez`), `g_ciplak`/`rt_node`, `cv_*` (varyant adları + yük tip düğümleri).
+  TASARIMDAN SAPMALAR (ölçümle): ISLEV kaydına `çıplak` ve `gerçekzamanlı` bayrakları eklendi — `çıplak` çağrı ABI'sini
+  değiştirir (ρ parametresi yok), `gerçekzamanlı` RT004 yüzünden çağıranı ilgilendirir. ALAN kaydı `genel` bayrağını
+  taşır; ilk karşılaştırma bunu ölçtü: self `genel` alan önekini TÜKETİP KAYDETMİYORDU (`parse_alan`) → alan düğümü artık
+  `gen_node`a ekleniyor (dökümde yok, `--ast` paritesi korunur). `->` P317 ile zorunlu olduğu için self'in işlev tipi
+  temsili (son çocuk = dönüş) belirsiz değil (ölçüldü).
+  ENVANTER (depo, ölçüldü): `genel` taşıyan dosyalarda 991 işlev, 147 yapı, 20 çeşit, 110 sabit; `genel özellik/modül/
+  küresel` YOK; sabitlerin hepsi tamsayı literali → V1 kapsamı gerçek kullanımı karşılıyor. Hiçbir dosyada
+  desteklenmeyen işaret (`?`) çıkmadı.
+  YENİ KAPI `calistir_arayuz` (test_tumu; haritada test/arayuz*, bütçe 60 sn, ölçülen 18 sn): (1) PARİTE — her depo
+  `.kem` dosyasında çıktı ve çıkış kodu aynı (1493 dosya, 215 kayıtlı; boş çıktıların eşitliği kanıt sayılmaz);
+  (2) GÖVDE — `test/arayuz/govde_*` (gövde, yorum, boşluk, parametre adı, gizli öğe değişikliği) → `taban.kem` ile AYNI;
+  (3) İMZA — `test/arayuz/imza_*` on iki ikiz (parametre tipi, tekkez, referans türü, dönüş, sabit değeri, alan sırası,
+  alan genel'i, yapı tekkez, varyant yükü, genel kaldırma, çıplak, gerçekzamanlı) → tabandan ve birbirinden FARKLI.
+  SABOTAJ S549-S557: 9/9 kırmızı — C parametre adı sızar (parite) · C alan genel'i yok (yalnız imza ikizi) · C çıplak yok
+  (parite) · C sabit değeri basılmaz (parite) · self tekkez iç tipe düşer (yalnız imza ikizi) · self alan genel kaydı yok
+  (yalnız imza ikizi) · self gerçekzamanlı yok (yalnız imza ikizi) · self gövde sızar (parite) · self tip düğümü yerine
+  kayıplı tip dizgisi (parite: stdlib/sonuc.kem, e4m_kap). Dördünü YALNIZ ikizler yakaladı: korpusta `genel` imzada
+  tekkez/gerçekzamanlı/genel alan yok — ikizler kapının vazgeçilmez yarısı (D-425).
+  ⚠ ÖLÇÜM ARACI: envanterin ilk sürümü `xargs -0 command grep` kullandı; `command` kabuk yerleşiğidir, xargs onu
+  çalıştıramaz, hata `2>/dev/null` ile yutuldu ve SIFIR eşleşme bildirdi. Düz `grep` ile 235 dosya çıktı.
+  TAM TAKIM (-j10 ölçümlü): 193 kapı (yeni `calistir_arayuz` dahil) geçti, rc=0, geçici dizin önce 0 / sonra 0,
+  checker_diff 460/460, codegen_diff 233/233, parser_diff 15/15, FIXPOINT ✓ (stage1 == stage2, 113990 satır), atlama
+  izleri D-811 ile birebir (32 satır). Bütçe uyarıları (codegen_diff, asan_denetim, çekirdek_onbellek) önceki
+  koşumlarda da görüldü. Yeni `src/arayuz.c` sıfır uyarıyla derlendi (`calistir_sifir_uyari` dahil).

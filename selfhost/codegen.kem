@@ -2451,7 +2451,10 @@ işlev parse_islev_genel(p: &değişken Ayr, imza_yeterli: tam32) -> tam32 {
 işlev parse_islev(p: &değişken Ayr) -> tam32 { ver parse_islev_genel(p, 0); }
 
 işlev parse_alan(p: &değişken Ayr) -> tam32 {
-    eğer sim_mi(p, "GENEL") { ilerle(p); }   // genel öneki (dump'ta yok)
+    // [D-813] `genel` alan işareti yan kanala (`gen_node`; dump'ta yok — --ast paritesi korunur).
+    // C `alan.genel_mi` aynası; arayüz (D7a) alan görünürlüğünü taşır.
+    değişken alan_gen: mantıksal = yanlış;
+    eğer sim_mi(p, "GENEL") { ilerle(p); alan_gen = doğru; }
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     değişken ad: metin = sim_lex(p);
     // [D-654] C parser.c:516-520 aynasi — alan adi tanimlayici DEGILSE P018 +
@@ -2466,7 +2469,9 @@ işlev parse_alan(p: &değişken Ayr) -> tam32 {
     bekle_k(p, "IKI_NOKTA", "P019");        // [D-654] C parser.c:522
     değişken tip: tam32 = parse_tip(p);
     bekle_k(p, "NOKTALI_VIRGUL", "P020");   // [D-654] C parser.c:525
-    ver dugum1(p, "ALAN", ad, s, u, tip);
+    değişken an: tam32 = dugum1(p, "ALAN", ad, s, u, tip);
+    eğer alan_gen { dizi_ekle(p.gen_node, an); }
+    ver an;
 }
 işlev parse_yapi(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
@@ -11236,6 +11241,241 @@ işlev dump_ad(ad: metin) -> metin {
     eğer metin_esit(ad, "KURESEL") { ver "DEGISKEN"; }
     ver ad;
 }
+// ===== [D-813] D7a — modül arayüzü (belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md) =====
+// C `src/arayuz.c` aynası: çıktı BAYT BAYT aynı olmalı (`calistir_arayuz`). Tipler tip DÜĞÜMÜNDEN
+// basılır — checker'ın tip dizgileri kayıplıdır (işlev/kullanıcı tipi "?"e düşer).
+işlev ay_listede(l: Dizi<tam32>, n: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(l) {
+        eğer dizi_al(l, i) == n { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev ay_metin_listede(l: Dizi<metin>, s: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(l) {
+        eğer metin_esit(dizi_al(l, i), s) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev ay_yol(p: &değişken Ayr, n: tam32) -> metin {
+    eğer n < 0 { ver "?"; }
+    değişken a: metin = dizi_al(p.a_ad, n);
+    eğer metin_esit(a, "TANIMLAYICI") { ver dizi_al(p.a_deg, n); }
+    eğer metin_esit(a, "YOL") ve (dizi_al(p.a_cs, n) >= 1) {
+        değişken s: metin = ay_yol(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+        ver metin_birlestir(metin_birlestir(s, "::"), dizi_al(p.a_deg, n));
+    }
+    ver "?";
+}
+işlev ay_tek(p: &değişken Ayr, on: metin, t: tam32) -> metin {
+    eğer dizi_al(p.a_cs, t) < 1 { ver metin_birlestir(on, "?>"); }
+    değişken ic: metin = ay_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, t)));
+    ver metin_birlestir(metin_birlestir(on, ic), ">");
+}
+işlev ay_tip(p: &değişken Ayr, t: tam32) -> metin {
+    eğer t < 0 { ver "?"; }
+    değişken a: metin = dizi_al(p.a_ad, t);
+    değişken cb: tam32 = dizi_al(p.a_cb, t);
+    değişken cs: tam32 = dizi_al(p.a_cs, t);
+    eğer metin_esit(a, "TIP_BASIT") { ver dizi_al(p.a_deg, t); }
+    eğer metin_esit(a, "TIP_KULLANICI") {
+        eğer cs < 1 { ver "?"; }
+        değişken s: metin = ay_yol(p, dizi_al(p.cocuk, cb));
+        eğer cs > 1 {
+            s = metin_birlestir(s, "<");
+            değişken i: tam32 = 1;
+            iken i < cs {
+                eğer i > 1 { s = metin_birlestir(s, ", "); }
+                s = metin_birlestir(s, ay_tip(p, dizi_al(p.cocuk, cb + i)));
+                i = i + 1;
+            }
+            s = metin_birlestir(s, ">");
+        }
+        ver s;
+    }
+    eğer metin_esit(a, "TIP_DIZI") { ver ay_tek(p, "Dizi<", t); }
+    eğer metin_esit(a, "TIP_SECIMLIK") { ver ay_tek(p, "seçimlik<", t); }
+    eğer metin_esit(a, "TIP_SONUC") {
+        eğer cs < 2 { ver "?"; }
+        değişken s1: metin = metin_birlestir("sonuç<", ay_tip(p, dizi_al(p.cocuk, cb)));
+        değişken s2: metin = metin_birlestir(metin_birlestir(s1, ", "), ay_tip(p, dizi_al(p.cocuk, cb + 1)));
+        ver metin_birlestir(s2, ">");
+    }
+    eğer metin_esit(a, "TIP_REFERANS") {
+        eğer cs < 1 { ver "?"; }
+        değişken on: metin = "&";
+        eğer metin_esit(dizi_al(p.a_deg, t), "degisken") { on = "&değişken "; }
+        ver metin_birlestir(on, ay_tip(p, dizi_al(p.cocuk, cb)));
+    }
+    eğer metin_esit(a, "TIP_POINTER") {
+        eğer cs < 1 { ver "?"; }
+        ver metin_birlestir("*", ay_tip(p, dizi_al(p.cocuk, cb)));
+    }
+    eğer metin_esit(a, "TIP_ISLEV") {
+        // Çocuklar: parametre tipleri..., SON çocuk dönüş (`->` zorunlu, P317).
+        eğer cs < 1 { ver "?"; }
+        değişken s: metin = "işlev(";
+        değişken i: tam32 = 0;
+        iken i < cs - 1 {
+            eğer i > 0 { s = metin_birlestir(s, ", "); }
+            s = metin_birlestir(s, ay_tip(p, dizi_al(p.cocuk, cb + i)));
+            i = i + 1;
+        }
+        ver metin_birlestir(metin_birlestir(s, ") -> "), ay_tip(p, dizi_al(p.cocuk, cb + cs - 1)));
+    }
+    eğer metin_esit(a, "TIP_TEKKEZ") { ver ay_tek(p, "tekkez<", t); }
+    eğer metin_esit(a, "TIP_SABITSURE") { ver ay_tek(p, "sabitsüre<", t); }
+    eğer metin_esit(a, "TIP_YETKI") { ver ay_tek(p, "yetki<", t); }
+    eğer metin_esit(a, "TIP_GOREV") { ver ay_tek(p, "görev<", t); }
+    eğer metin_esit(a, "TIP_KANAL") { ver ay_tek(p, "kanal<", t); }
+    eğer metin_esit(a, "TIP_VEKTOR") {
+        eğer cs < 1 { ver "?"; }
+        değişken s: metin = metin_birlestir("vektör<", ay_tip(p, dizi_al(p.cocuk, cb)));
+        ver metin_birlestir(metin_birlestir(metin_birlestir(s, ", "), dizi_al(p.a_deg, t)), ">");
+    }
+    ver "?";
+}
+// Metin literali: C `metin_yaz` aynası (tırnak; `\` `"` sekme satır sonu satır başı kaçışlı).
+işlev ay_metin(s: metin) -> metin {
+    değişken r: metin = kod_metin(34);
+    değişken i: tam32 = 0;
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken tb: metin = kod_metin(92);
+    iken i < n {
+        değişken c: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer c == 92 veya c == 34 { r = metin_birlestir(metin_birlestir(r, tb), metin_kes(s, i, 1)); }
+        değilse { eğer c == 9 { r = metin_birlestir(metin_birlestir(r, tb), "t"); }
+        değilse { eğer c == 10 { r = metin_birlestir(metin_birlestir(r, tb), "n"); }
+        değilse { eğer c == 13 { r = metin_birlestir(metin_birlestir(r, tb), "r"); }
+        değilse { r = metin_birlestir(r, metin_kes(s, i, 1)); } } } }
+        i = i + 1;
+    }
+    ver metin_birlestir(r, kod_metin(34));
+}
+işlev ay_deger(p: &değişken Ayr, d: tam32) -> metin {
+    eğer d < 0 { ver "?"; }
+    değişken a: metin = dizi_al(p.a_ad, d);
+    eğer metin_esit(a, "TAM") veya metin_esit(a, "KESIRLI") { ver dizi_al(p.a_deg, d); }
+    eğer metin_esit(a, "TEKLI") ve metin_esit(dizi_al(p.a_deg, d), "neg") ve (dizi_al(p.a_cs, d) >= 1) {
+        değişken o: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, d));
+        eğer metin_esit(dizi_al(p.a_ad, o), "TAM") { ver metin_birlestir("-", dizi_al(p.a_deg, o)); }
+        ver "?";
+    }
+    eğer metin_esit(a, "MANTIKSAL") {
+        eğer metin_esit(dizi_al(p.a_deg, d), "1") { ver "doğru"; }
+        ver "yanlış";
+    }
+    eğer metin_esit(a, "METIN") { ver ay_metin(dizi_al(p.a_deg, d)); }
+    ver "?";
+}
+işlev ay_satir(s: metin) -> tam32 { yaz_str(s); yb(10); ver 0; }
+işlev ay_t(s: metin, ek: metin) -> metin { ver metin_birlestir(metin_birlestir(s, kod_metin(9)), ek); }
+işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
+    ay_satir(ay_t("KEMGU-ARAYUZ", "1"));
+    değişken cb: tam32 = dizi_al(p.a_cb, kok);
+    değişken cs: tam32 = dizi_al(p.a_cs, kok);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        değişken u: tam32 = dizi_al(p.cocuk, cb + i);
+        değişken a: metin = dizi_al(p.a_ad, u);
+        değişken ad: metin = dizi_al(p.a_deg, u);
+        değişken ucb: tam32 = dizi_al(p.a_cb, u);
+        değişken ucs: tam32 = dizi_al(p.a_cs, u);
+        eğer ay_listede(p.gen_node, u) {
+            eğer metin_esit(a, "ISLEV") {
+                eğer ay_metin_listede(p.tp_yad, ad) { ay_satir(ay_t(ay_t("JENERIK", "ISLEV"), ad)); }
+                değilse {
+                    değişken pn: tam32 = 0;
+                    değişken s: metin = "";
+                    değişken donus: metin = "boş";
+                    değişken k: tam32 = 0;
+                    iken k < ucs {
+                        değişken c: tam32 = dizi_al(p.cocuk, ucb + k);
+                        değişken ca: metin = dizi_al(p.a_ad, c);
+                        eğer metin_esit(ca, "PARAMETRE") {
+                            pn = pn + 1;
+                            değişken pt: tam32 = 0 - 1;
+                            eğer dizi_al(p.a_cs, c) >= 1 { pt = dizi_al(p.cocuk, dizi_al(p.a_cb, c)); }
+                            s = ay_t(s, ay_tip(p, pt));
+                        }
+                        eğer metin_baslar(ca, "TIP_") { donus = ay_tip(p, c); }
+                        k = k + 1;
+                    }
+                    değişken cp: metin = "0";
+                    eğer ciplak_mi(p, u) == 1 { cp = "1"; }
+                    değişken rt: metin = "0";
+                    eğer ay_listede(p.rt_node, u) { rt = "1"; }
+                    değişken bas: metin = ay_t(ay_t(ay_t(ay_t("ISLEV", ad), cp), rt), tam64_str(pn olarak tam64));
+                    ay_satir(ay_t(metin_birlestir(bas, s), donus));
+                }
+            }
+            eğer metin_esit(a, "SABIT") {
+                değişken st: metin = "?";
+                değişken sd: metin = "?";
+                eğer ucs >= 1 { st = ay_tip(p, dizi_al(p.cocuk, ucb)); }
+                eğer ucs >= 2 { sd = ay_deger(p, dizi_al(p.cocuk, ucb + 1)); }
+                ay_satir(ay_t(ay_t(ay_t("SABIT", ad), st), sd));
+            }
+            eğer metin_esit(a, "YAPI") {
+                eğer ay_metin_listede(p.tp_yad, ad) { ay_satir(ay_t(ay_t("JENERIK", "YAPI"), ad)); }
+                değilse {
+                    değişken lin: metin = "0";
+                    eğer ay_metin_listede(p.ly_ad, ad) { lin = "1"; }
+                    değişken an: tam32 = 0;
+                    değişken k: tam32 = 0;
+                    iken k < ucs {
+                        eğer metin_esit(dizi_al(p.a_ad, dizi_al(p.cocuk, ucb + k)), "ALAN") { an = an + 1; }
+                        k = k + 1;
+                    }
+                    ay_satir(ay_t(ay_t(ay_t("YAPI", ad), lin), tam64_str(an olarak tam64)));
+                    k = 0;
+                    iken k < ucs {
+                        değişken al: tam32 = dizi_al(p.cocuk, ucb + k);
+                        eğer metin_esit(dizi_al(p.a_ad, al), "ALAN") {
+                            değişken ag: metin = "0";
+                            eğer ay_listede(p.gen_node, al) { ag = "1"; }
+                            değişken atp: tam32 = 0 - 1;
+                            eğer dizi_al(p.a_cs, al) >= 1 { atp = dizi_al(p.cocuk, dizi_al(p.a_cb, al)); }
+                            ay_satir(ay_t(ay_t(ay_t(ay_t("ALAN", ad), dizi_al(p.a_deg, al)), ag), ay_tip(p, atp)));
+                        }
+                        k = k + 1;
+                    }
+                }
+            }
+            eğer metin_esit(a, "CESIT") {
+                eğer ay_metin_listede(p.tp_yad, ad) { ay_satir(ay_t(ay_t("JENERIK", "CESIT"), ad)); }
+                değilse {
+                    değişken vn: tam32 = 0;
+                    değişken k: tam32 = 0;
+                    iken k < dizi_boyut(p.cv_cesit) {
+                        eğer metin_esit(dizi_al(p.cv_cesit, k), ad) { vn = vn + 1; }
+                        k = k + 1;
+                    }
+                    ay_satir(ay_t(ay_t("CESIT", ad), tam64_str(vn olarak tam64)));
+                    k = 0;
+                    iken k < dizi_boyut(p.cv_cesit) {
+                        eğer metin_esit(dizi_al(p.cv_cesit, k), ad) {
+                            değişken pc: tam32 = dizi_al(p.cv_pc, k);
+                            değişken s: metin = ay_t(ay_t(ay_t("VARYANT", ad), dizi_al(p.cv_ad, k)), tam64_str(pc olarak tam64));
+                            değişken j: tam32 = 0;
+                            iken j < pc {
+                                s = ay_t(s, ay_tip(p, dizi_al(p.cv_ptn, dizi_al(p.cv_pb, k) + j)));
+                                j = j + 1;
+                            }
+                            ay_satir(s);
+                        }
+                        k = k + 1;
+                    }
+                }
+            }
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev duz_yaz(p: &değişken Ayr, idx: tam32, derinlik: tam32) -> tam32 {
     yaz_tam(derinlik);  yb(9);
     yaz_str(dump_ad(dizi_al(p.a_ad, idx)));  yb(9);
@@ -18173,6 +18413,12 @@ işlev main() -> tam32 {
     eğer metin_esit(mod, "--token") { token_dump(&değişken p); ver 0; }
     değişken kok: tam32 = parse_program(&değişken p);
     eğer metin_esit(mod, "--parse") { duz_yaz(&değişken p, kok, 0); ver 0; }
+    // [D-813] D7a: arayüz — yalnız ayrıştırma; ayrıştırma hatasında çıktı yok, çıkış 1 (C aynası).
+    eğer metin_esit(mod, "--arayuz") {
+        eğer p.hata_say > 0 { ver 1; }
+        arayuz_yaz(&değişken p, kok);
+        ver 0;
+    }
     eğer metin_esit(mod, "--check") {
         p.giris_dizin = dizin_al(yol);   // import arama yolu (cross-file)
     // [D-643] PARSE HATASI VARSA TIP KONTROLU KOSULMAZ, YALNIZ PARSER TANILARI

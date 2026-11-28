@@ -1,0 +1,14 @@
+// [D-813] GÖVDE İKİZİ: boşluk, yorum ve PARAMETRE ADLARI değişti → arayüz AYNI olmalı.
+// (taban:) `govde_*` ikizleri arayüzü DEĞİŞTİRMEMELİ,
+// `imza_*` ikizlerinin her biri tek bir imza özelliğini değiştirir ve arayüzü DEĞİŞTİRMELİ.
+genel sabit SINIR: tam32 = 40;
+genel sabit ETIKET: metin = "kemgu";
+genel yapı tekkez Kilitli { genel id: tam32; veri: Dizi<tam64>; }
+genel çeşit Sonuc { Bos, Deger(tam32, metin) }
+genel   işlev   topla( sol : tam32 ,
+        sag : &değişken Dizi<tam32> )   ->   tam32 { ver sol + dizi_boyut(sag); }
+/* blok yorum */ genel işlev tuket(deger: tekkez<tam32>) -> tam32 { ver kullan(deger); }
+genel çıplak işlev ham(x: tam64) -> tam64 { ver x; }
+genel gerçekzamanlı işlev hizli(x: tam32) -> tam32 { ver x + 1; }
+işlev gizli() -> tam32 { ver 0; }
+genel işlev ilk<T>(xs: Dizi<T>) -> T { ver dizi_al(xs, 0); }
