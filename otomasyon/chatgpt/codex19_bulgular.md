@@ -717,3 +717,15 @@ Sabotajda AP’nin heap tahsis ve iade girişlerindeki bilet kilidi kaldırıld�
 ARM BELLEK kvm v3 n=4 durum=b'ARM BELLEK HATA' hata=1 heap=15531168/15531168 çerçeve=256/256 CPU ham tahsis=[1, 0, 0, 0]
 ARM BELLEK kvm v3 n=8 durum=b'ARM BELLEK HATA' hata=1 heap=15457440/15457440 çerçeve=256/256 CPU ham tahsis=[1, 0, 0, 0, 0, 0, 0, 0]
 ```
+
+## Bölüm 13 — Yayınlı TLB bakımı
+
+Eşlenen çerçeve için yaprak adresi, TTBR/ASID ve VA kilit altında kaydedilir. Ham iade ve farklı ASID ile kaldırma reddedilir. Yaprağı temizleyen CPU, DSB ISHST, TLBI VAE1IS, DSB ISH, ISB tamamlandıktan sonra çerçeveyi serbest listesine koyar. Üst tablo kaldırılırken ASIDE1IS kullanıldı. AP önce kendi çevirisini ve tanı sayfasının imzasını okudu. Kaldırma sonrası iki çekirdek ayrı AT S1E1R ile düzey 3 çeviri hatası gördü (PAR 0x80f). 256 çerçeve geri geldi.
+
+```text
+ARM TLB tcg v2 AP=1 PA=0x400b3000 PAR=0xff000000400b3b80/0x80f BSP=0x80f imza=190013 boş=256
+ARM TLB tcg v3 AP=1 PA=0x400b3000 PAR=0xff000000400b3b80/0x80f BSP=0x80f imza=190013 boş=256
+ARM TLB kvm v3 AP=1 PA=0x400b3000 PAR=0xff000000400b3b80/0x80f BSP=0x80f imza=190013 boş=256
+```
+
+Geçici ikilide VAE1IS gerçekten VAE1 ile değiştirildi. Makine kodu denetimi rc=1 verdi (yayın kapsamı: tlbi vae1, x10). Bu ikiliyle diğer CPU üzerinde eski veriyi okuma ya da KVM’de kalan çeviriyi gözleme deneyi uygulanmadı. İlk parite koşumu tek başına derlenen TLB modülünün çerçeve yöneticisine bağımlılığını buldu. Eşleme yaşam döngüsü çerçeve modülüne taşındı; tekrarında parite, iki derleyicinin tip denetimi, SMP bellek ve üç TLB hücresi geçti.

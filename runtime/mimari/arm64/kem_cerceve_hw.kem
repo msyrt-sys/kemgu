@@ -6,7 +6,7 @@ küresel değişken kaf_yonetim: tam64 = 0;
 
 çıplak işlev kaf_kur() -> mantıksal {
     eğer kaf_yonetim != 0 { ver doğru; }
-    değişken meta: *tam8 = kem_heap_ayir(320 + KAF_ADET * 8);
+    değişken meta: *tam8 = kem_heap_ayir(320 + KAF_ADET * 24);
     eğer (meta olarak tam64) == 0 { ver yanlış; }
     değişken havuz: *tam8 = kem_heap_ayir(KAF_ADET * 4096 + 4095);
     eğer (havuz olarak tam64) == 0 { kem_heap_iade(meta); ver yanlış; }
@@ -73,8 +73,59 @@ küresel değişken kaf_yonetim: tam64 = 0;
     değişken i: tam64 = (pa - taban) / 4096;
     değişken f: tam64 = kak_kesmesiz_al(k);
     eğer f < 0 { ver yanlış; }
-    değişken var_mi: mantıksal = kg_oku64(k + 256 + i*8) != 0;
+    değişken var_mi: mantıksal = kg_oku64(k + 256 + i*8) == 1;
     eğer var_mi { kg_yaz64(k + 256 + i*8, 0); kg_yaz64(k + 136, kg_oku64(k + 136) + 1); }
     kak_kesmesiz_birak(k, f);
     ver var_mi;
+}
+
+// Üst tabloları çağıran kurar ve alt eşlemeler kaldırılana kadar canlı tutar.
+sabit KAT_PA_MASKESI: tam64 = 281474976706560;
+çıplak işlev kat_girdi(ttbr: tam64, va: tam64) -> tam64 {
+    değişken kok: tam64 = ttbr & KAT_PA_MASKESI;
+    eğer kok == 0 veya va < 0 veya va >= 549755813888 veya (va & 4095) != 0 { ver 0; }
+    değişken l1: tam64 = kg_oku64(kok + ((va >> 30) & 511)*8);
+    eğer (l1 & 3) != 3 { ver 0; }
+    değişken l2: tam64 = kg_oku64((l1 & KAT_PA_MASKESI) + ((va >> 21) & 511)*8);
+    eğer (l2 & 3) != 3 { ver 0; }
+    ver (l2 & KAT_PA_MASKESI) + ((va >> 12) & 511)*8;
+}
+
+// Eşlemenin tek sahibini çerçeve kilidi altında tut. Kimlik eşlemesi çekirdeğe aittir.
+çıplak işlev kat_esle(ttbr: tam64, va: tam64, pa: tam64) -> mantıksal {
+    değişken k: tam64 = kaf_yonetim;
+    değişken giris: tam64 = kat_girdi(ttbr,va);
+    eğer k == 0 veya giris == 0 { ver yanlış; }
+    değişken taban: tam64 = kg_oku64(k+128);
+    eğer pa < taban veya pa >= taban + KAF_ADET*4096 veya (pa & 4095) != 0 { ver yanlış; }
+    değişken s: tam64 = k+256+((pa-taban)/4096)*8;
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver yanlış; }
+    değişken uygun: mantıksal = kg_oku64(s) == 1 ve kg_oku64(giris) == 0;
+    eğer uygun {
+        kg_yaz64(s,giris); kg_yaz64(s+KAF_ADET*8,ttbr); kg_yaz64(s+KAF_ADET*16,va);
+        kg_yaz64(giris,pa + KMMU_S_VERI + 2048);
+        kat_sayfa_yayin(ttbr,va);
+    }
+    kak_kesmesiz_birak(k,f); ver uygun;
+}
+çıplak işlev kat_kaldir(ttbr: tam64, va: tam64) -> mantıksal {
+    değişken k: tam64 = kaf_yonetim;
+    değişken giris: tam64 = kat_girdi(ttbr,va);
+    eğer k == 0 veya giris == 0 { ver yanlış; }
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver yanlış; }
+    değişken g: tam64 = kg_oku64(giris);
+    değişken pa: tam64 = g & 281474976706560;
+    değişken taban: tam64 = kg_oku64(k+128);
+    değişken uygun: mantıksal = yanlış;
+    eğer (g & 3) == 3 ve pa >= taban ve pa < taban + KAF_ADET*4096 {
+        değişken s: tam64 = k+256+((pa-taban)/4096)*8;
+        uygun = kg_oku64(s) == giris ve kg_oku64(s+KAF_ADET*8) == ttbr ve kg_oku64(s+KAF_ADET*16) == va;
+        eğer uygun {
+            kg_yaz64(giris,0); kat_sayfa_yayin(ttbr,va);
+            kg_yaz64(s,0); kg_yaz64(k+136,kg_oku64(k+136)+1);
+        }
+    }
+    kak_kesmesiz_birak(k,f); ver uygun;
 }
