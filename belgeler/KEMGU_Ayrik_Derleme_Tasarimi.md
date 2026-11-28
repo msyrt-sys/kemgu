@@ -1,0 +1,124 @@
+# KEMGU — Ayrık Derleme Tasarımı (D7)
+
+**Durum:** KARAR (2026-11-28, D-812, Opus önerisi — Mehmet değiştirebilir). Uygulama D7a'dan itibaren.
+**Kapsam:** LOOP D7a-D7f (arayüz dosyaları, glob import, opak tipler, re-export, artımlı yeniden derleme,
+çapraz dosya fikstürleri). Bu belge yalnız **ölçülmüş** olgulara dayanır; her olgu yeniden üretilebilir.
+
+---
+
+## 1. Bugünkü model (ölçüldü)
+
+### 1.1 Modül yükleme: kaynak birleştirme
+- **C:** `src/ana.c` `modulleri_yukle` her `kullan` için modülün KAYNAĞINI ayrıştırır ve sentetik
+  `DUGUM_MODUL` olarak programın AST'sinin başına ekler (tek AST, tek LLVM modülü).
+- **Self:** aynı model, kaynak düzeyinde (`modül <ad> { ... }` sarmalı + tek ayrıştırma, D-399).
+- **Sonuç:** her içe aktaran dosya, modülün GÖVDELERİNİ de yeniden derler. Ölçüldü (`m/kutu.kem` +
+  `ana.kem`, `kullan m::kutu::{KAT, ikile, ilk}`): `ana.ll` içinde `define i32 @m.kutu.ikile` var.
+
+### 1.2 Büyük birimler
+- KEMGU-OS çekirdeği `cat` ile birleştirilen ~30 `.kem` dosyasından TEK derleme birimidir
+  (`Makefile` `kem_os_x86_comb.kem`, `kem_os_comb.kem`). Kabuk kaynağı 44 `kullan` satırı taşır.
+- Süreler (DGX Spark, 2026-11-28):
+
+  | birim | C ön uç | self ön uç | clang `-O2 -c` |
+  |---|---:|---:|---:|
+  | x86 çekirdek (7276 satır, birleşik) | 0,13 sn | 0,94 sn | **3,25 sn** (tek parça) |
+  | kabuk (12618 satır + 44 modül) | 1,10 sn | 4,86 sn | ölçülmedi |
+
+  (Kabuk satırı `build/derleme_olcum.json`, D-768 kapısı.) **Asıl maliyet arka uçtadır ve bugün
+  paralelleşemez** (tek LLVM modülü). Ayrık derlemenin ölçülebilir kazancı: (a) arka ucu birim başına ve
+  paralel koşturmak, (b) yalnız değişen birimi yeniden derlemek (D7e), (c) self-host ön ucunda modülleri
+  her içe aktarışta yeniden ayrıştırmamak.
+
+### 1.3 Arayüzün taşıması gerekenler (her biri ölçüldü ya da kayıtlı)
+| bilgi | neden | kanıt |
+|---|---|---|
+| işlev imzası (parametre tipleri, dönüş) | çağrı yeri IR'ı + tip denetimi | — |
+| parametre LİNEERLİĞİ (`tekkez`, `yetki<R>`, `yapı tekkez`) | çapraz dosya L001/L002/CP005 | D-429 (self'te imza taşıma) |
+| `sabit` DEĞERİ | kullanım yerinde katlanır | ölçüldü: `ikile(KAT)` → `add i32 0, 21` |
+| yapı alanları (sırayla, tipleriyle) | düzen (`%Yapi = type {..}`) + alan erişimi | — |
+| `çeşit` varyantları + yük tipleri | yapıcı/desen kodlaması | — |
+| JENERİK işlev GÖVDESİ | somutlaştırma İÇE AKTARANDA yapılır | ölçüldü: `@m.kutu.ilk$i64` `ana.ll` içinde |
+| görünürlük (`genel`) | T041 (private-by-default) | D-581/D-590 |
+| bağlama adı (mangle) | iki derleyicide aynı: `<önek>.<ad>`, mono `$<ir>` | D-584 |
+
+### 1.4 Dilde gövdesiz bildirim YOK
+`işlev f(x: tam32) -> tam32;` → **P017** "islev govdesi icin '{' bekleniyor" (ölçüldü). Yani "yalnız imza
+içeren KEMGU kaynağı" bugünkü dilde yazılamaz.
+
+---
+
+## 2. Kararlar
+
+### K1 — Arayüz, derleyicinin ürettiği TÜRETİLMİŞ bir dosyadır; kullanıcı sözdizimi DEĞİLDİR (V1)
+Gövdesiz bildirim eklemek dil yüzeyi değişikliğidir (parser, iki checker, LSP, belgeler). V1'de arayüz
+yalnız derleyicinin yazdığı ve okuduğu bir biçimdir; kullanıcı onu elle yazmaz. Kullanıcıya görünür
+`.kemi` sözdizimi ayrı bir karar olarak açık kalır (§4 A1).
+
+### K2 — Biçim: satır tabanlı, sekmeyle ayrılmış, sürümlü
+- İlk satır `KEMGU-ARAYUZ\t1\t<modül yolu>`; sonra sıralı kayıtlar. Her kayıt tek satırdır:
+  `ISLEV`, `YAPI`, `ALAN`, `CESIT`, `VARYANT`, `SABIT`, `JENERIK`, `KAYNAK` (§3).
+- **Neden JSON değil:** iki derleyicinin ortak ürettiği/okuduğu biçim olmalı. Self-host derleyici tek
+  dosyadır ve JSON ayrıştırıcısı taşımaz; satır/sekme biçimini `metin_bayt`/`metin_kes` ile okuyabilir.
+  `--ast`/`--checkdump` dökümleri aynı biçimdedir ve iki derleyici arasında bayt bayt karşılaştırılıyor
+  (`parser_diff`, `checker_diff`) — aynı disiplin burada da kapı olur.
+- **Tip alanları KEMGU tip sözdiziminde** (`Dizi<tam32>`, `sonuç<tekkez<T>, metin>`), **tip DÜĞÜMÜNDEN**
+  basılır, checker'ın tip dizgisinden DEĞİL: self'in tip dizgileri kayıplıdır (işlev tipi ve kullanıcı
+  tipleri `"?"`a düşebilir — CLAUDE.md "İşlev tipi uyumluluğu"). Böylece iki derleyicinin çıktısı aynı
+  kaynaktan, aynı kuralla üretilir.
+
+### K3 — Belirlenimci ve gövdeye duyarsız
+Aynı imzalar → BAYT BAYT aynı arayüz: kayıtlar kaynak sırasında, boşluk/yorum/gövde içeriği çıktıyı
+etkilemez. Bu, D7e'nin (artımlı derleme) temel özelliğidir: yalnız gövdesi değişen bir modül içe
+aktaranları yeniden derletmez. **Kapı bu özelliği iki yönde ölçer** (§3.3).
+
+### K4 — Jenerik gövdeler arayüzde KAYNAK olarak taşınır
+Somutlaştırma içe aktaranda yapıldığı için (§1.3) jenerik işlev/yapının gövdesi gereklidir (C++ başlıkları
+ve Rust meta verisi gibi). V1: jenerik bildirimin KAYNAK METNİ (bayt aralığı) `KAYNAK` kaydında, kaçışlı.
+Jenerik gövdenin çağırdığı GİZLİ yardımcılar bağlanabilir olmalıdır → arayüzde `ISLEV` kaydı `gizli`
+işaretiyle yer alır (kullanıcı adı çözümünde görünmez, yalnız bağlama için). Açık karar §4 A2.
+
+### K5 — Sağlamlık önce: arayüz tüketimi kapı olmadan açılmaz
+Arayüzü okuyan derleme yolu (D7e) eklenene kadar arayüz yalnız ÜRETİLİR ve ölçülür; mevcut kaynak
+birleştirme modeli değişmez. Tüketim eklendiğinde ilk kapı: aynı program iki yoldan (kaynak birleştirme /
+arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri birebir.
+
+---
+
+## 3. Aşamalar
+
+### 3.1 D7a — arayüz üretimi (`--arayuz`)
+- Her iki derleyiciye `--arayuz <dosya.kem>` modu: modülün `genel` öğeleri için §2 K2 kayıtları.
+- V1 kapsamı: jenerik OLMAYAN işlevler (bağlama adı, parametre tipleri, lineerlik, dönüş), `sabit`
+  (literal değer), yapı + alanlar, çeşit + varyantlar. Jenerikler `JENERIK` kaydıyla LİSTELENİR, `KAYNAK`
+  kaydı D7c'ye (opak tipler) / D7e'ye kalır.
+- Kapılar (§3.3): parite + gövde duyarsızlığı + imza duyarlılığı.
+
+### 3.2 D7b-D7f
+- **D7b glob import** (`kullan m::*`): dil yüzeyi; arayüzden bağımsız. Mevcut seçili-import yolunun
+  genellemesi; T041 aynen uygulanır.
+- **D7c opak tipler:** yapının alanları arayüzde YOK, yalnız boyut/hizalama → içe aktaran alan
+  erişemez (yeni tanı). Arayüz biçimine `OPAK` kaydı.
+- **D7d re-export:** `genel kullan m::{f}` → arayüze `YENIDEN` kaydı (kaynak modül + ad).
+- **D7e artımlı derleme:** arayüz TÜKETİMİ + birim başına `.o` + bağlama; bağımlılık grafiği arayüz
+  karmasıyla (gövde değişikliği bağımlıları yeniden derletmez — K3). İlk kapı K5.
+- **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
+
+### 3.3 Kapı (D7a ile birlikte gelir)
+1. **Parite:** `test/moduller/` ve `kütüphane/` altındaki her modül için C ve self `--arayuz` çıktısı
+   BAYT BAYT aynı.
+2. **Gövde duyarsızlığı:** her fikstür modülünün gövdesi değiştirilmiş ikizi (sabit katlama dışı ifade,
+   yorum, boşluk) → arayüz AYNI.
+3. **İmza duyarlılığı:** parametre tipi, lineerlik, dönüş, `sabit` değeri, alan sırası, `genel` işareti
+   değişen ikizler → arayüz FARKLI (her biri ayrı ölçülür; biri aynı kalırsa kapı kırmızı).
+4. **Sabotaj:** gövdeyi arayüze karıştır (1. ve 2. kırmızı) · lineerlik alanını düşür (3. kırmızı) ·
+   self'te tip düğümü yerine tip dizgisini bas (1. kırmızı: kayıplı dizgi).
+
+---
+
+## 4. Açık kararlar (Mehmet)
+- **A1** Kullanıcıya görünür arayüz sözdizimi (`.kemi` + gövdesiz bildirim): V1'de YOK (K1). Dil yüzeyi.
+- **A2** Jenerik gövdenin çağırdığı gizli yardımcıların arayüzde bağlanabilir olarak listelenmesi (K4)
+  gizliliği zayıflatmaz (kullanıcı adı çözümü görmez) ama modülün iç adlarını arayüze yazar.
+- **A3** ABI kararlılığı: bağlama adları (`<önek>.<ad>`, `$<ir>`) bugün iki derleyicide aynı (D-584);
+  ayrık derlemeyle bunlar birimler arası sözleşme olur — değişiklikleri sürüm gerektirir (K2 başlık sürümü).

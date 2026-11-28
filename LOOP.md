@@ -271,8 +271,13 @@
       (dolayli cagri) ADLA cozuyordu — self yalniz hedefin DUGUM turune bakiyordu (adla cagrilan kapanisin govdesi
       hic taranmiyordu), C `islev_bul` ile gölgelenen kuresel islevin zararsiz govdesine iniyordu. Onarim: C
       `cozum_sembol` islev-disiysa DENY; self ayni adla (kokte ya da dis kapsamda) baglama varsa DENY.
-- [ ] D7a [M] Ayrik derleme: arayuz dosyalari (imza-only cikti).
-- [ ] D7b [M] Ayrik derleme: glob import.
+- [x] D7a0 -> D-812 TASARIM KARARI (Opus onerisi): belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md. Arayuz V1'de
+      derleyicinin urettigi TURETILMIS satir/sekme bicimi (kullanici sozdizimi DEGIL: govdesiz bildirim P017),
+      tip alanlari tip DUGUMUNDEN, belirlenimci + govdeye duyarsiz; jenerik govde KAYNAK olarak; tuketim kapisiz
+      acilmaz. Acik kararlar A1-A3 (Mehmet).
+- [ ] D7a [M] Ayrik derleme: arayuz dosyalari (imza-only cikti) — tasarim §3.1 + kapi §3.3: iki derleyiciye
+      `--arayuz`, V1 kapsami jenerik olmayan islev/sabit/yapi/cesit; parite + govde duyarsizligi + imza duyarliligi.
+- [ ] D7b [M] Ayrik derleme: glob import (bugun `kullan m::*;` → P041, olculdu D-812).
 - [ ] D7c [M] Ayrik derleme: opak tipler.
 - [ ] D7d [M] Ayrik derleme: re-export.
 - [ ] D7e [L] Artimli yeniden derleme (degisen birim + bagimlilari).
@@ -4481,3 +4486,22 @@
   izleri D-809 ile birebir (32 satır). `calistir_gorev_rho` parite 34 dosya · 22 fikstür. D-794 bekleme yolu ateşlendi
   (açılış süresi 668,8 sn — sessizlik bekledi, sonra geçti). Bütçe uyarıları (pci16, asan_denetim, çekirdek_onbellek,
   açılış süresi) önceki koşumlarda da görüldü.
+- 2026-11-28 D-812: D7a0 TASARIM KARARI — ayrık derleme (Opus önerisi, muhafazakâr): belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md.
+  Sırada'nın en üstü D7a'ydı ("arayüz dosyaları, imza-only çıktı"); D2a emsali gibi önce ölçümlü karar yazıldı, çünkü
+  biçim seçimi dil yüzeyine dokunabilirdi. ÖLÇÜLEN: (1) gövdesiz bildirim yok — `işlev f(x: tam32) -> tam32;` → P017;
+  (2) modüller her derlemede KAYNAKTAN ayrıştırılıp tek AST'ye ekleniyor (C `modulleri_yukle`, self kaynak sarmalı) —
+  içe aktaranın IR'ı modül gövdelerini de taşıyor (`define @m.kutu.ikile`); (3) jenerik içe aktaranda somutlaşıyor
+  (`@m.kutu.ilk$i64`) → arayüz jenerik gövdeyi taşımalı; (4) `sabit` kullanım yerinde katlanıyor (`add i32 0, 21`) →
+  değer taşınmalı; (5) maliyet: x86 çekirdek birimi (7276 satır, `cat` ile birleşik) C 0,13 sn / self 0,94 sn / clang
+  `-O2 -c` 3,25 sn tek parça; kabuk C 1,10 / self 4,86 sn → kazanç asıl arka ucun birim başına ve paralel yapılmasında;
+  (6) glob import bugün yok (`kullan m::*;` → P041).
+  KARAR: arayüz V1'de derleyicinin ürettiği türetilmiş satır/sekme biçimi (kullanıcı sözdizimi değil → dil yüzeyi
+  değişmez); JSON değil çünkü self-host tek dosya ve JSON okuyucusu taşımıyor, `--ast`/`--checkdump` ile aynı biçim
+  disiplini parite kapısını mümkün kılıyor; tip alanları tip DÜĞÜMÜNDEN basılır (self tip dizgileri kayıplı);
+  belirlenimci ve gövdeye duyarsız (D7e'nin temeli); jenerik gövde KAYNAK kaydıyla; tüketim (D7e) kapı olmadan
+  açılmaz (iki yoldan derlenen programın davranışı ve `define`/`declare` kümesi birebir). Kapı tasarımı: parite +
+  gövde duyarsızlığı + imza duyarlılığı + üç sabotaj. Açık kararlar (Mehmet): A1 kullanıcıya görünür `.kemi` sözdizimi,
+  A2 jenerik gövdenin çağırdığı gizli yardımcıların bağlanabilir listelenmesi, A3 bağlama adlarının sürümlü ABI olması.
+  Kod değişikliği YOK; D7a uygulama maddesi olarak açık kaldı, ayrıntısı güncellendi. ⚠ Ölçüm aracı: ilk clang
+  ölçümü `malloc` yeniden tanımı yüzünden geçersizdi (Makefile'ın `x86_heap_bagla.py` + `strip_defined_declares`
+  adımları atlanmıştı) — `build/kem_os_x86.ll` üzerinde yinelendi.
