@@ -88,3 +88,7 @@ Kilitli heap girişleri ve 256 fiziksel çerçevelik ayırıcı eklendi. 4/8 vCP
 ## Bölüm 13 — TLB bakımı
 
 TCG v2/v3 ve KVM v3 altında AP önce imzayı okudu, eşleme kalkınca AP ve BSP düzey 3 çeviri hatası gördü; 256 çerçeve geri geldi. Yerel VAE1 ikilisi komut denetiminde reddedildi; KVM’de eski çeviriyi kullanma deneyi uygulanmadı. Bölüm kapıları ve düzeltilen tekil modül paritesi geçti. Süre 5 dakika.
+
+## Bölüm 14 — EL0 süreç zamanlaması
+
+Dört süreç dört gerçek çekirdekte, her birinin PID/TTBR0/özel sayfası ve iki BSP disk servisi doğrulandı. Üç GIC/hızlandırıcı hücresi ve self-host KVM yeşil. İş çalma konukta çıkarılınca üç hücrede de maskeler [1,1,1,1], topoloji kapısı kırmızı. Normal çok çekirdekli açılışa kimlik ve çıkış denetimi eklendi. Bölüm kapıları rc=0. Süre 7 dakika.

@@ -899,6 +899,7 @@ işlev main() -> tam32 {
     değişken cpu_sayi: tam64 = kas_baslat();
     eğer cpu_sayi < 1 { uart_satir("ARM SMP BASLATMA HATA"); ver 1; }
     eğer cpu_sayi > 1 {
+        eğer değil kap_kimlik_dene(cpu_sayi) { uart_satir("ARM SMP SUREC HATA"); ver 1; }
         eğer değil kas_tik_ornekle() { uart_satir("ARM SMP TIK HATA"); ver 1; }
         değişken no: tam32 = 0;
         iken no < (cpu_sayi olarak tam32) {

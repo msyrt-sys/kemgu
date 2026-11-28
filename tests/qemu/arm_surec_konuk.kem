@@ -1,0 +1,30 @@
+çıplak işlev kul_kap_dosya(pid: tam64, n: tam64) {
+    değişken kim: tam64 = kul_kap_svc(11,0,0);
+    değişken veri: *tam64 = KAP_OZEL olarak *tam64; *veri=kim;
+    değişken ad: *tam64 = (KAP_OZEL+8) olarak *tam64; *ad=1953719668;
+    değişken met: *tam64 = (KAP_OZEL+16) olarak *tam64; *met=5067329;
+    değişken bas: tam64 = kul_kap_svc(10,0,0);
+    iken kul_kap_svc(10,0,0)-bas < 20 { }
+    değişken durum: tam64 = 0;
+    eğer kul_kap_svc(17,KAP_OZEL+8,KAP_OZEL+16) != 3 { durum=1; }
+    eğer kul_kap_svc(18,KAP_OZEL+8,KAP_OZEL+32) != 3 { durum=2; }
+    değişken okunan: *tam64 = (KAP_OZEL+32) olarak *tam64;
+    eğer *okunan != *met veya kim != pid veya *veri != kim { durum=3; }
+    kul_kap_svc(13,durum,0);
+}
+çıplak işlev kap_dosya_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_kap_dosya
+add $0, $0, :lo12:kul_kap_dosya"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64 = kas_baslat();
+    eğer n != 4 { ver 1; }
+    değişken base: tam64 = vblk_bul();
+    eğer base == 0 veya vblk_kur(base) != 0 veya mfs_format(base) != 0 { ver 1; }
+    değişken d: tam64 = kap_kos(kap_dosya_adr(),4,1);
+    eğer d == 0 { uart_satir("ARM SUREC HATA"); ver 1; }
+    uart_satir("ARM SUREC SON"); ver 0;
+}

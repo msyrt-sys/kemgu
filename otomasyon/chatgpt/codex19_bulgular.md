@@ -729,3 +729,23 @@ ARM TLB kvm v3 AP=1 PA=0x400b3000 PAR=0xff000000400b3b80/0x80f BSP=0x80f imza=19
 ```
 
 Geçici ikilide VAE1IS gerçekten VAE1 ile değiştirildi. Makine kodu denetimi rc=1 verdi (yayın kapsamı: tlbi vae1, x10). Bu ikiliyle diğer CPU üzerinde eski veriyi okuma ya da KVM’de kalan çeviriyi gözleme deneyi uygulanmadı. İlk parite koşumu tek başına derlenen TLB modülünün çerçeve yöneticisine bağımlılığını buldu. Eşleme yaşam döngüsü çerçeve modülüne taşındı; tekrarında parite, iki derleyicinin tip denetimi, SMP bellek ve üç TLB hücresi geçti.
+
+## Bölüm 14 — ARM kullanıcı süreçleri
+
+Gerçek EL0 süreçlerinde başlangıç kuyruğu BSP’ye ait. Her CPU’nun hazır maskesi var; boş CPU başka kuyruktan çalıyor. Bir süreç, sıra kilidi altında tek sahibine geçiyor. PPI önalımı tüm x/q yazmaçları, FPCR/FPSR, ELR, SPSR ve SP_EL0 ile başka çekirdekte sürdürülebiliyor. Ayrı TTBR0/ASID ve 16 özel veri/yığın sayfası, ortak salt okunur kullanıcı kodu. Her bitişte ilk çekirdek vektörleri ve adres alanı geri yükleniyor. Çekirdek normal çok CPU açılışında getpid/exit yapan süreçleri çalıştırıp topluyor. Tek CPU normal açılışına ek tahsis yok.
+
+SVC sırasında gözlenen MPIDR/PID/TTBR0 ile dört hazır kuyruk, QMP durdurulmuşken aynı anda okundu. Dört farklı özel fiziksel sayfadaki imzalar korundu. Her sürecin gerçek 17/18 dosya çağrısı BSP’de çalıştı (iki servis); host sanal diskte MFS1, test inode’u ve ARM içeriğini doğruladı. Yeni syscall numarası yok.
+
+```text
+ARM SÜREÇ tcg v2 eşzamanlı=[(0, 2, '0x20000400d0000'), (1, 4, '0x40000400f6000'), (2, 3, '0x30000400e3000'), (3, 1, '0x10000400bd000')] maskeler=[10, 11, 6, 6] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+ARM SÜREÇ tcg v3 eşzamanlı=[(0, 2, '0x20000400d0000'), (1, 4, '0x40000400f6000'), (2, 1, '0x10000400bd000'), (3, 3, '0x30000400e3000')] maskeler=[6, 13, 8, 10] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+ARM SÜREÇ kvm v3 eşzamanlı=[(0, 4, '0x40000400f6000'), (1, 3, '0x30000400e3000'), (2, 1, '0x10000400bd000'), (3, 2, '0x20000400d0000')] maskeler=[12, 14, 2, 3] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+```
+
+Self-host çekirdeği de dört vCPU KVM’de aynı kapıdan geçti. Çalma adımı konukta kaldırılınca her hızlandırıcıda dört çocuk da CPU0’da kaldı. Hesap ve dosya sonuçları hâlâ doğruyken topoloji kapısı kırmızı oldu.
+
+```text
+ARM SÜREÇ tcg v2 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+ARM SÜREÇ tcg v3 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+ARM SÜREÇ kvm v3 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
+```
