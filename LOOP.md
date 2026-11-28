@@ -241,7 +241,8 @@
 - [x] D6d -> D-805 (`calistir_gorev_rho`: C↔self bayrak paritesi + test/gorev_rho beklentileri + IKI
       derleyiciyle ASan; runtime ASan'la KAYNAKTAN derlenir).
 - [x] D6e -> D-805 (S508/S509/S511/S515/S516 → ASan heap-use-after-free ya da beklenti/parite kirmizi).
-- [ ] D6f [M] P1 HASSASIYETI (D-805 olcumu): kanit yerlesik cagrinin SKALER donusunu taniyamiyor →
+- [x] D6f -> D-811 (dizi_boyut/dizi_kapasite + eleman tipi skaler dizide dizi_al; `metin_uzunluk` G28'e kaldi).
+      [M] P1 HASSASIYETI (D-805 olcumu): kanit yerlesik cagrinin SKALER donusunu taniyamiyor →
       `ver dizi_al(d, 0) + dizi_al(d, 1)` (Dizi<tam32>) IKI derleyicide de bayrak 0 (gorev bolgesi sizar).
       Korpusta etkilenen: test/e4k/gorev_buyume (`ver dizi_boyut(d)`). Aday: `dizi_al` (eleman skaler,
       INDEKS kuraliyla ayni), `dizi_boyut`, `metin_uzunluk`. Ayrica self'te desen/`için` baglamalari ve
@@ -761,6 +762,20 @@
       etkisinden bagimsiz okur). Onarim: self cagri cozumunde yerel baglama (cg_var) KULLANICI ISLEVINDEN ONCE
       sorulmali (C `cozum_sembol` sirasi); fikstur: gorevsiz + lambda ici iki sekil, C = self = 2; sabotaj: sirayi
       geri cevir.
+- [ ] G28 [S] C P4 SEMBOL TABLOSU YERLESIKLERINI DOLAYLI SAYIYOR — PARITE FARKI (D-811 yol ustu, onceden var).
+      `rho_confine_tara`nin "sembol var ama islev kaydi yok → DENY" dali, `cozum_sembol`u bagli olan yerlesikleri
+      (`metin_uzunluk` vb.) de reddediyor. OLCULDU: gorevde `değişken n: tam32 = metin_uzunluk("ab"); ver n;` → C 0
+      (D-811 oncesinde de), self 1. Guvenli yonde ama korpusta olusursa kapi kirmizi verir. Ayrica D6f'nin
+      `metin_uzunluk` beyaz listesini etkisiz kiliyor (C'de P4 zaten dusuruyor) → listeden cikarildi. Onarim
+      adaylari: (a) iki derleyicide "rho-zararsiz yerlesik" kume (bolge almayan, isaretci saklamayan) kabul edilir,
+      geri kalan DENY; (b) self de sembol tablosu yerlesiklerini DENY eder. Once her yerlesigin rho/isaretci
+      davranisini OLC; fikstur: kumedeki her yerlesik + kume disi bir yerlesik.
+- [ ] G29 [S] SELF YAKALANAN DIZIDE `d[i]` / `dizi_al(d, i)` DONUSUNU KANITLAMIYOR — PARITE FARKI (D-811 yol ustu;
+      INDEKS yarisi D-805'ten beri). OLCULDU: `|| d[0]` ve `|| dizi_al(d2, 1)` (d, d2: yakalanan `Dizi<tam32>`) → C
+      1,1, self 0,0. D-805 dis baglamada "eleman tipi burada bilinmez" diye kanitlamadi; oysa `cg_var_elem_bul`
+      (cg_aelem) dis degiskenin eleman IR'ini tutuyor. Onarim: dis yolda `rho_skaler_ir(cg_var_elem_bul(..))`
+      ("" ya da ptr → DENY); fikstur: yakalanan `Dizi<tam32>` (1) + yakalanan `Dizi<Dizi<T>>` (0, ASan koşumlu),
+      sabotaj: dis yolda daima dogru.
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -4442,3 +4457,27 @@
   ölçümü); regresyon/belgeler 22-23'e kaydı. G19 ve G26 Codex'e devredildi (Sırada'da kalır, Codex teslim edince
   kapanır). Prompt `src/` ve `selfhost/`i yasaklamaya devam ediyor → Claude'un açık PR zinciriyle çakışma yok. Ayrı
   git worktree'de `origin/main` üstünde hazırlandı (D-809'un tam takımı ana ağaçta koşarken).
+- 2026-11-28 D-811: D6f — görev kanıtının P1'i (dönüş kanıtlı skaler) ayrılmış dizi yerleşiklerini tanıyor: `dizi_boyut`,
+  `dizi_kapasite` (dönüşü tanım gereği skaler) ve eleman tipi skaler dizide `dizi_al` (INDEKS kuralıyla aynı). Önceden
+  `ver dizi_al(d,0) + dizi_al(d,1)` iki derleyicide 0 veriyordu (görev bölgesi sızıyordu). Sağlamlık önkoşulları üç
+  ayrı iterasyonda kapandı: P5 kanaldan alınan yük (D-807), P6 dışarıdaki diziyi büyütme/ona yazma (D-808), P4 adla
+  çözülen dolaylı çağrı (D-809) — üçü de bu maddeyi hazırlarken bulunan canlı UAF'lardı; P1'i onlardan önce genişletmek
+  her birinin erişimini büyütürdü. Kullanıcı aynı adı alamaz (T024, ayrılmış yerleşikler) → beyaz liste ad tabanlı
+  güvenle kurulabildi. Taşıyıcı i64 döndüren `kanal_al`/`görev_birleştir` BİLEREK listede yok (yük işaretçi olabilir).
+  ⚠ `metin_uzunluk` (aday listesindeydi) ÇIKARILDI: ölçüm C P4'ün sembol tablosu yerleşiklerini zaten dolaylı saydığını
+  gösterdi (görevde `değişken n = metin_uzunluk("ab")` → C 0, self 1 — D-811 öncesinde de) → C'de etkisizdi, self'te
+  parite farkı açardı → G28. Ölçüm ayrıca self'in yakalanan dizide `d[i]`'yi (D-805'ten beri) ve şimdi `dizi_al(d,i)`yi
+  kanıtlamadığını gösterdi (C 1, self 0 — güvenli yön; `cg_var_elem_bul` ile kapanabilir) → G29.
+  Korpus bayrakları DEĞİŞMEDİ (14×1, 10×0): korpustaki tek aday `e4k/gorev_buyume` (`ver dizi_boyut(d)`) yakalanan diziyi
+  büyüttüğü için P6 gereği 0 kalıyor — doğru ve muhafazakâr. Yani D6f bugün yalnız fikstürlerde ölçülüyor.
+  FİKSTÜRLER: r21 POZİTİF üç görev, üç yerleşik (1,1,1; ASan koşumlu, exit 42) · r22 NEGATİF işaretçi elemanlı dizide
+  `ver dizi_al(dd, 0)` (0; `KOSUM: yok` — G20: görevin blok gövdesinde işaretçi döndüren `ver` iki derleyicide de geçersiz
+  IR, ölçüldü: C `ret i64 %<ptr>`, self `store ptr %<i64>`). r21'in ilk sürümü `metin_uzunluk` görevi içeriyordu ve C'de
+  0 verdi — G28'in bulunduğu ölçüm buydu.
+  SABOTAJ S543-S548: 6/6 kırmızı — C/self beyaz liste yok (r21 0,0,1) · C/self `dizi_al` eleman denetimi yok (r22 1) ·
+  C/self `dizi_al` dalı yok (r21 1,1,0). Bayrak dizisi hangi kolun düştüğünü söylüyor.
+  TAM TAKIM (-j10 ölçümlü, 26:51): 192 kapının 192'si geçti, rc=0, geçici dizin önce 0 / sonra 0, checker_diff
+  460/460 (0 muaf), codegen_diff 233/233, codegen_genis 77/77, FIXPOINT ✓ (stage1 == stage2, 112176 satır), atlama
+  izleri D-809 ile birebir (32 satır). `calistir_gorev_rho` parite 34 dosya · 22 fikstür. D-794 bekleme yolu ateşlendi
+  (açılış süresi 668,8 sn — sessizlik bekledi, sonra geçti). Bütçe uyarıları (pci16, asan_denetim, çekirdek_onbellek,
+  açılış süresi) önceki koşumlarda da görüldü.

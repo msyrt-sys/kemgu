@@ -2941,8 +2941,26 @@ static int rho_skaler_ifade(LlvmGen *g, const Dugum *d) {
             const char *ad = rho_cagri_adi_ileri(d->veri.cagri.hedef, &uz);
             if (!ad) return 0;
             IslevKayit *ik = islev_bul(g, ad, uz);
-            if (!ik || ik->generic_mi) return 0;
-            return rho_skaler_ir(ik->donus_tip);
+            if (ik) {
+                if (ik->generic_mi) return 0;
+                return rho_skaler_ir(ik->donus_tip);
+            }
+            /* [D-811] Ayrılmış dizi yerleşikleri (T024: kullanıcı aynı adı alamaz): dönüşü TANIM
+             * GEREĞİ skaler olan `dizi_boyut`/`dizi_kapasite` ve eleman tipi skaler dizide
+             * `dizi_al` (INDEKS kuralıyla aynı). Taşıyıcı i64 döndüren yerleşikler (`kanal_al`,
+             * `görev_birleştir`) BİLEREK listede yok: yük işaretçi olabilir. `metin_uzunluk` da
+             * yok: sembol tablosu yerleşiklerini P4 zaten dolaylı sayıyor (G28). */
+            if (d->veri.cagri.hedef->tip != DUGUM_TANIMLAYICI) return 0;
+            if ((uz == 10 && memcmp(ad, "dizi_boyut", 10) == 0) ||
+                (uz == 13 && memcmp(ad, "dizi_kapasite", 13) == 0)) return 1;
+            if (uz == 7 && memcmp(ad, "dizi_al", 7) == 0) {
+                const Dugum *n = d->veri.cagri.sayi >= 1 ? d->veri.cagri.argumanlar[0] : NULL;
+                if (!n || n->tip != DUGUM_TANIMLAYICI || !n->cozum_sembol) return 0;
+                const TipBilgisi *kt = ((const Sembol *)n->cozum_sembol)->tip;
+                if (!kt || kt->kategori != TIP_DIZI) return 0;
+                return !rho_tip_isaretci_benzeri(kt->veri.dizi.eleman);
+            }
+            return 0;
         }
         default:
             return 0;   /* erişim/yapı_oluştur/dizi_oluştur/... → kanıtlanmaz */
