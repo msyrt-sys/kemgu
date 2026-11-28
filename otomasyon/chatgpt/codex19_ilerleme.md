@@ -52,3 +52,7 @@ TCG/KVM seçimi, satırla çıkış, gerçek dönüş kodu ve seri dosyası merk
 ## Bölüm 4 — KVM kapıları ve süre ölçümü (kısmi)
 
 Aynı imaj GICv2/TCG, GICv3/TCG ve GICv3/KVM üzerinde geçti. QMP ve seri koşumlarının çıkış denetimi ortaklaştırıldı. KVM tam takımında 192 kapı, 28 dk 33 sn, rc=2. Tek kırmızı 20 bin satır derleme süresi (0,4012 sn > 0,39 sn), bağımsız tekrar 0,2907 sn ve rc=0. Tam takımın KVM imajında v2 seçimine zorlayan gerçek sabotaj ARM kapısını kırmızıya çevirdi. Bölüm kapıları normal kaynakla rc=0. ARM bütçeleri ölçümlerle güncellendi. Standart MCS testindeki KVM hatası ve altı etkin ağ keşfi/pentest hedefi açık. Bölüm süresi 33 dk 10 sn.
+
+## Bölüm 5 — Kuyrukta iki çekirdeğin de iş alması
+
+İki çekirdek de ilk işi aldıktan sonra serbest iş çekmeye devam ediyor. Her açılışta iki iş sayacı ve 20540 toplamı host hesabıyla denetlendi. Temiz TCG ve KVM 100’er açılışta 0 KISMI. Beklemeler çıkarılınca ilk KVM serisi 0/100 KISMI, aynı host CPU’yu paylaşan vCPU’larda 77/100 KISMI ve rc=1. Aynı yerleşimde temiz imaj 100/100 geçti. ARM görev deneyleri ve UART betiği olaya bağlandı. Bölüm kapıları rc=0. Tam takım rc=2. 25 dk 33 sn ve 192 kapı. Tek kırmızı, aynı 20 bin satırlık girdi için derleyici süre sınırıydı (takımda 0,397 sn > 0,39 sn). Bağımsız tekrarda 0,2483 sn ve rc=0. ARM çekirdek ve ağ kapıları takım içinde de geçti. Bölüm süresi 35 dakika.

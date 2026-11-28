@@ -1684,8 +1684,8 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@if ! grep -qE "call[^@]*@kem_preempt\b" $(BUILD)/kem_os.ll; then \
 		echo "FAIL: kem_preempt kdl_irq_isle'ye wire YOK — IRQ preemption tetiklemiyor"; exit 1; \
 	fi
-	@if ! grep -qE "define[^@]*@kem_gorev_olustur\b" $(BUILD)/kem_os.ll || ! grep -qE "call[^@]*@kem_preempt_testi\b" $(BUILD)/kem_os.ll; then \
-		echo "FAIL: kem_gorev_olustur/kem_preempt_testi define/wire YOK"; exit 1; \
+	@if ! grep -qE "define[^@]*@kem_gorev_olustur\b" $(BUILD)/kem_os.ll || ! grep -qE "call[^@]*@kg_arm_preempt_testi\b" $(BUILD)/kem_os.ll; then \
+		echo "FAIL: kem_gorev_olustur/kg_arm_preempt_testi define/wire YOK"; exit 1; \
 	fi
 	@echo "  (kem_preempt define + kdl_irq_isle'den call + gorev_olustur sentetik trap-frame + preempt_testi wire — GERCEK preemptive SAF-.kem)"
 	@echo "FALSIFIYE-KANIT (SYSCALL/EL0, D-281 FAZ-A5): .kem kdl_syscall_isle (weak-override) + EL0 userspace:"
@@ -2666,6 +2666,13 @@ calistir_smp_queue_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 	else \
 		echo "QEMU yok — SMP queue testi atlandi."; \
 	fi
+
+# Bir tek açılış KISMI yarışını kaçırabilir. Her tur yeni bir QEMU sürecidir.
+.PHONY: calistir_arm_kuyruk_hazir
+calistir_arm_kuyruk_hazir: calistir_smp_queue_test_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
+		python3 tests/qemu/arm_kuyruk_kahin.py $(BUILD)/smp_queue_arm.elf; \
+	else echo "QEMU yok — ARM kuyruk hazır kapısı atlandı."; fi
 
 # === SMP BARİYER SENKRONİZASYONU testi (aarch64) ===
 # D-170/174 SMP üstünde: D-170 statik böldü, D-174 dinamik work-stealing kanıtladı;
@@ -3704,14 +3711,11 @@ calistir_shell_script_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/shell_script_arm.out; \
 		s='set x 42\necho x\nyaz gunluk x\noku gunluk\n'; \
-		{ sleep 1; printf "$$s" | while IFS= read -r -n1 ch; do \
-			printf '%s' "$$ch"; [ -z "$$ch" ] && printf '\n'; sleep 0.03; \
-		done; sleep 1; } \
-			| python3 tools/qemu_arm.py --sure 40 --son 'SCRIPT OK' --seri $(BUILD)/shell_script_arm.out --girdi -- \
+		{ printf '%b' "$$s"; for bos in 1 2 3 4 5 6 7 8; do printf '\n'; done; } | python3 tools/qemu_arm.py --sure 40 --son 'SCRIPT OK' --seri $(BUILD)/shell_script_arm.out --istem 'SCRIPT> ' -- \
 			-display none \
 			-kernel $(BUILD)/shell_script_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/shell_script_arm.out; echo "--- son ---"; \
-		if grep -q "SCRIPT OK" $(BUILD)/shell_script_arm.out && grep -q "42" $(BUILD)/shell_script_arm.out; then \
+		if grep -q "SCRIPT OK" $(BUILD)/shell_script_arm.out && [ "$$(grep -cxF 42 $(BUILD)/shell_script_arm.out)" = 2 ]; then \
 			echo "aarch64 kabuk script runner testi gecti: CANLI UART betik okundu — set/echo/yaz/oku calisti, echo x=42 + oku gunluk=42 (SCRIPT OK)."; \
 		else \
 			echo "FAIL: 'SCRIPT OK' + echo/oku ciktisi '42' bekleniyor (kabuk script runner)"; \

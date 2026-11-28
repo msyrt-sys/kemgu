@@ -58,19 +58,31 @@ def qemu_ac(cmd, **ayar):
             raise RuntimeError(f'QEMU başarısız: {p.returncode}')
 
 
-def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None):
+def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None, istem=None):
     desen = re.compile(son.encode())
     cmd = komut([*secenekler, '-monitor', 'none', '-serial', 'stdio'], hiz=hiz, gic=gic)
+    satirlar = iter(sys.stdin.buffer.readlines()) if istem else None
+    giris = subprocess.PIPE if istem else (None if girdi else subprocess.DEVNULL)
+    son_istem = -1
     bas = time.monotonic()
     # Ayrı dosya tanıtıcıları: konuk yazarken host yalnız yeni gelen baytları okur.
     with seri.open('wb') as cikti, seri.open('rb') as okunan:
-        with qemu_ac(cmd, stdin=None if girdi else subprocess.DEVNULL, stdout=cikti) as p:
+        with qemu_ac(cmd, stdin=giris, stdout=cikti) as p:
             kalan_satir = b''
             bulundu = False
             while True:
                 rc = p.poll()
                 parcalar = (kalan_satir + okunan.read()).split(b'\n')
                 kalan_satir = parcalar.pop()
+                # İstem satır sonu içermez. Aynı dosya konumuna iki komut gönderme.
+                if istem and rc is None and kalan_satir == istem and okunan.tell() != son_istem:
+                    son_istem = okunan.tell()
+                    satir = next(satirlar, None)
+                    if satir is not None:
+                        p.stdin.write(satir)
+                        p.stdin.flush()
+                    elif not p.stdin.closed:
+                        p.stdin.close()
                 if rc is not None and kalan_satir:
                     parcalar.append(kalan_satir)
                 if any(desen.fullmatch(s.rstrip(b'\r')) for s in parcalar):
@@ -102,13 +114,15 @@ def main():
     a.add_argument('--sure', type=float, required=True)
     a.add_argument('--son', required=True)
     a.add_argument('--seri', type=Path, required=True)
-    a.add_argument('--girdi', action='store_true')
+    giris = a.add_mutually_exclusive_group()
+    giris.add_argument('--girdi', action='store_true')
+    giris.add_argument('--istem', type=str.encode, help='Her seri isteminde stdin’den bir satır gönder')
     a.add_argument('qemu', nargs=argparse.REMAINDER)
     v = a.parse_args()
     if not math.isfinite(v.sure) or v.sure <= 0 or not v.qemu or v.qemu[0] != '--':
         a.error('Pozitif --sure ve -- sonrasında QEMU seçenekleri gerekli')
     try:
-        kos(v.qemu[1:], v.seri, v.son, v.sure, v.girdi, v.hiz, v.gic)
+        kos(v.qemu[1:], v.seri, v.son, v.sure, v.girdi, v.hiz, v.gic, v.istem)
     except (ValueError, OSError, RuntimeError, re.error) as hata:
         a.exit(1, f'ARM QEMU hata: {hata}\n')
 

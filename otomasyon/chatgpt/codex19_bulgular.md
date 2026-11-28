@@ -432,3 +432,57 @@ Disk build: önce 5446688768 B, sonra 5804302336 B, büyüme +357613568 B
 Geçici dizin: önce 0, sonra 1, yeni 1
   yeni: build/derleme-olcum.o3nMjc
 ```
+
+## Bölüm 5 — Hazır bayrağı ve olayla bekleme
+
+İlk işe sahip olma bayrağını iki çekirdek de kendi satırında release ile yayımlıyor. Diğer çekirdek bu yayını acquire ile gözleyene kadar ikinci iş alınmıyor. AP başlangıç ve ilk iş beklemelerinin üst sınırı sanal sayacın iki saniyesi. Her açılışta host iki ayrı seri sayacı, 40 işin tamamını ve karelerin toplamını (20540) kontrol etti.
+
+| İki vCPU'lu QEMU | İmaj | Açılış | OK | KISMI | Yanlış hesap | Hata |
+|---|---|---:|---:|---:|---:|---:|
+| TCG v2 | hazır beklemeli | 100 | 100 | 0 | 0 | 0 |
+| KVM v3 | hazır beklemeli | 100 | 100 | 0 | 0 | 0 |
+| KVM v3 | iki bekleme çıkarıldı | 100 | 100 | 0 | 0 | 0 |
+| KVM v3, QEMU için tek host CPU | hazır beklemeli | 100 | 100 | 0 | 0 | 0 |
+| KVM v3, QEMU için tek host CPU | iki bekleme çıkarıldı | 100 | 23 | 77 | 0 | 0 |
+
+İlk sabotaj serbest host yerleşiminde sessiz kaldı. Aynı iki ELF, aynı QEMU seçenekleri ve aynı 100 açılış, her iki vCPU'nun da host CPU 8'i paylaşacağı şekilde tekrarlandı (`taskset -c 8 python3 tests/qemu/arm_kuyruk_kahin.py ELF --hiz kvm --tur 100`). Sabotajlı imajda 77 açılışta tek çekirdek bütün işleri bitirdi, kâhin rc=1 verdi. Normal imajda serbest KVM yerleşiminde çekirdek başına gözlenen en küçük iş sayıları 17 ve 17, tek host CPU koşulunda 7 ve 1. Bu deney iş sayısındaki dengesizliği ölçüyor. Her yerleşimde iki imaj aynı derleme ve bağlama seçeneklerini kullandı. Her iki hazır bayrağının yayımlanması ve bütün `dc civac`, `dc ivac`, `dsb sy` komutları sabotajlı imajda da korundu.
+
+ARM BSP görev ve sistem çağrısı deneyleri, gereken gözlemi alınca çıkıyor. Eksik olay için CNTVCT/CNTFRQ iki saniye sınırı getiriyor. EL0 join, çocuk sonlanana kadar mevcut 14 numaralı çağrıyı kullanıyor. BSP bu görevin tamamlanmasını aynı iki saniyelik süre sınırı ile denetliyor. Komut sayarak bekleyen ortak x86 testi kendi yolunda. Canlı ARM betik kapısı artık her komutu UART'ta gerçek `SCRIPT> ` istemini gördüğünde veriyor, iki ayrı `42` sonuç satırını sayıyor. Dört iş komutunun ardından sekiz boş satır, konuğun kendi 12 komutluk üst sınırına ulaşmasını sağlıyor.
+
+Sabotajı yinelemek için `smp_queue_arm.c` kopyasında `main` içindeki `hazir_bekle(&cekirdek1_basladi)` koşullu beklemesini ve `kuyrugu_isle` içindeki `hazir_bekle(es_hazir)` beklemesini çıkar. `make -n calistir_smp_queue_test_arm` çıktısındaki derleyici ve bağlayıcı seçenekleriyle ayrı bir ELF üret. ELF'yi önce serbest yerleşimle, sonra aynı ana makine CPU'suna bağlı temiz ELF ile eş koşullarda karşılaştır. Tek CPU'lu deneyde de konuk `-smp 2` ile açıldı.
+
+SMP örneğindeki altı önbellek/bariyer komut satırı önceki commit ile birebir karşılaştırıldı. UART betiği TCG’de 0,570 sn, KVM’de 0,599 sn sürdü. İlk tip kontrol ve üçlü bare-metal karşılaştırması geçti. ARM önkesme testi için çağrı adı da denetleniyordu. Denetimi yeni ARM girişine yönelttikten sonra çekirdek, ağ, kapı seçici, bütçe ve köprü birlikte rc=0 döndü.
+
+Ara regresyonun ölçüm raporu
+
+```text
+=== ZAMAN RAPORU: duvar saati 25 dk 33 sn · 192 kapı · kapı toplamı 4 sa 00 dk 57 sn · derleme/diğer 00 dk 00 sn ===
+       07 dk 50 sn  %30.7  calistir_bm_x86_ekran_fare
+       07 dk 10 sn  %28.0  calistir_bm_x86_dosyalar
+       06 dk 55 sn  %27.1  calistir_bm_x86_ps2_irq_self
+       06 dk 31 sn  %25.5  calistir_bm_x86_ag_saglamlik_self_aktarim
+       06 dk 26 sn  %25.2  calistir_bm_x86_tftp_teshis
+       05 dk 48 sn  %22.7  calistir_kem_os_pc_matris_gpt
+       05 dk 43 sn  %22.4  calistir_kem_os_pc_matris_mbr
+       05 dk 39 sn  %22.1  calistir_bm_x86_v1_tam
+       05 dk 26 sn  %21.3  calistir_bm_x86_kaynak_editor
+       05 dk 24 sn  %21.1  calistir_bm_x86_cok_surec_cocuk
+       05 dk 23 sn  %21.1  calistir_bm_x86_tcp_kayip
+       05 dk 22 sn  %21.0  calistir_bm_x86_ps2_irq_c
+       05 dk 19 sn  %20.8  calistir_bm_x86_kaynak_cocuk
+       05 dk 00 sn  %19.6  calistir_bm_x86_apic
+       04 dk 56 sn  %19.3  calistir_bm_x86_v1_kesinti
+       03 dk 08 sn  %12.3  calistir_cekirdek_onbellek  ⚠ BÜTÇE (188.017 sn > 138 sn)
+       01 dk 40 sn  % 6.5  calistir_asan_denetim  ⚠ BÜTÇE (99.779 sn > 83 sn)
+       01 dk 27 sn  % 5.7  calistir_bm_x86_pci16  ⚠ BÜTÇE (87.230 sn > 84 sn)
+       01 dk 26 sn  % 5.6  calistir_codegen_diff  ⚠ BÜTÇE (85.651 sn > 60 sn)
+       01 dk 22 sn  % 5.4  calistir_bm_x86_acilis_suresi  ⚠ BÜTÇE (82.143 sn > 77 sn)
+       00 dk 18 sn  % 1.2  calistir_gorev_rho  bütçe yok
+       00 dk 10 sn  % 0.7  calistir_derleme_olcum  🔴
+  başarısız: calistir_derleme_olcum
+  disk: build 5.7G · boş 215 GiB
+Disk build: önce 6040633344 B, sonra 6085947392 B, büyüme +45314048 B
+Geçici dizin: önce 0, sonra 1, yeni 1
+  yeni: build/derleme-olcum.SE8h4H
+```
+25 dk 33 sn ve 192 kapı. Tek kırmızı, aynı 20 bin satırlık girdi için derleyici süre sınırıydı (takımda 0,397 sn > 0,39 sn). Bağımsız tekrarda 0,2483 sn ve rc=0. ARM çekirdek ve ağ kapıları takım içinde de geçti.

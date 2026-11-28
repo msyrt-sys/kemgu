@@ -89,11 +89,11 @@ static volatile uint64_t ortak_toplam __attribute__((aligned(64))) = 0;
 static volatile uint64_t cekirdek0_islenen __attribute__((aligned(64))) = 0;
 static volatile uint64_t cekirdek1_islenen __attribute__((aligned(64))) = 0;
 
-/* Çekirdek 1'in "başladım / hazırım" bayrağı (rendezvous — ayrı satır).
- * Çekirdek 0 bu bayrağı görene kadar kuyruğa girmez → iki çekirdek AYNI anda
- * yarışmaya başlar (adil work-stealing; tek çekirdek kuyruğu tek başına
- * boşaltamaz). */
+/* AP açılışı ile her iki çekirdeğin ilk gerçek işi ayrı olaylardır.
+ * Her bayrağın tek yazarı vardır ve her biri ayrı önbellek satırındadır. */
 static volatile uint64_t cekirdek1_basladi __attribute__((aligned(64))) = 0;
+static volatile uint64_t ilk_is0 __attribute__((aligned(64))) = 0;
+static volatile uint64_t ilk_is1 __attribute__((aligned(64))) = 0;
 
 /* Çekirdek 1'in "işim bitti" bayrağı (ayrı satır). */
 static volatile uint64_t cekirdek1_bitti __attribute__((aligned(64))) = 0;
@@ -153,6 +153,20 @@ static inline void satir_gecersiz(const volatile void *p) {
         :
         : "r"(p)
         : "memory");
+}
+
+/* Karşı tarafın release yayınına kadar bekle. Sanal sayacın frekansı
+ * konuk hızından bağımsız bir üst sınır verir; MMU-off AP de bu sayacı okur. */
+static int hazir_bekle(volatile uint64_t *bayrak) {
+    uint64_t bas, simdi, frekans;
+    __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(bas) :: "memory");
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(frekans));
+    do {
+        satir_gecersiz(bayrak);
+        if (__atomic_load_n(bayrak, __ATOMIC_ACQUIRE)) { return 1; }
+        __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(simdi) :: "memory");
+    } while (simdi - bas < 2 * frekans);
+    return 0;
 }
 
 /* --- Spinlock: aarch64 LDAXR/STXR atomik test-and-set + STLR release --- */
@@ -246,11 +260,21 @@ static inline void islenen_artir(volatile uint64_t *sayac) {
  *
  * Kuyruktan öğe çekilebildiği sürece: i*i hesapla (kritik bölge dışında =
  * paralel gerçek iş), ortak toplama ekle, bu çekirdeğin sayacını artır. */
-static void kuyrugu_isle(volatile uint64_t *islenen_sayac) {
+static void kuyrugu_isle(volatile uint64_t *islenen_sayac,
+                          volatile uint64_t *ben_hazir, volatile uint64_t *es_hazir) {
+    int ilk = 1;
     for (;;) {
         uint64_t i = sonraki_isi_kap();
         if (i >= N_IS) {
             break;   /* Kuyruk boş → dur. */
+        }
+        if (ilk) {
+            /* İndeks kilit altında gerçekten alındı. Her iki çekirdek bir iş
+             * almadan ikinci işi çekme; bundan sonra kuyruk serbestçe yarışır. */
+            __atomic_store_n(ben_hazir, 1, __ATOMIC_RELEASE);
+            satir_temizle_gecersiz(ben_hazir);
+            if (!hazir_bekle(es_hazir)) { return; }
+            ilk = 0;
         }
         /* Gerçek iş (kritik bölge DIŞINDA, gerçekten paralel). Bounded küçük
          * gecikme: tek çekirdek 40 öğeyi anında yutup ötekini aç bırakmasın →
@@ -275,11 +299,11 @@ void cekirdek1_isi(void) {
      *    kadar kuyruğa girmez → iki çekirdek AYNI anda yarışır (adil work-
      *    stealing; çekirdek 0 kuyruğu tek başına boşaltamaz). */
     __asm__ volatile("dsb sy" ::: "memory");
-    cekirdek1_basladi = 1;
+    __atomic_store_n(&cekirdek1_basladi, 1, __ATOMIC_RELEASE);
     satir_temizle_gecersiz(&cekirdek1_basladi);
 
     /* 2. GERÇEK İŞ: kuyruktan öğe çek, işle (work-stealing). */
-    kuyrugu_isle(&cekirdek1_islenen);
+    kuyrugu_isle(&cekirdek1_islenen, &ilk_is1, &ilk_is0);
 
     /* 3. "Bittim" bayrağını en son set et (çekirdek 0 bunu poll eder). Sayaç ve
      *    toplam yazımları RAM'e ULAŞTIKTAN sonra → çekirdek 0 bayrağı görünce
@@ -352,17 +376,16 @@ int main(void) {
     /* --- 2. RENDEZVOUS: çekirdek 1'in "hazırım" bayrağını bekle (bounded).
      *        Böylece çekirdek 0 kuyruğa GİRMEDEN önce çekirdek 1 de yarışa hazır
      *        → iki çekirdek AYNI anda `sonraki_is`'e yarışır (adil work-steal).
-     *        Bounded: bayrak gelmezse yine de devam et (test yine geçerli olur
-     *        ama work-stealing zayıf; aşağıdaki DOĞRULAMA yakalar). --- */
-    for (uint64_t bekle = 0; bekle < TIMEOUT_TIK; bekle++) {
-        satir_gecersiz(&cekirdek1_basladi);
-        if (cekirdek1_basladi != 0) { break; }
+     *        Sınırlı bekleme dolarsa başarısızlığı bildir. --- */
+    if (!hazir_bekle(&cekirdek1_basladi)) {
+        kdl_yazdir_metin("SMP QUEUE FAIL: AP hazir olmadi");
+        for (;;) { __asm__ volatile("wfe"); }
     }
 
     /* --- 3. Çekirdek 0 de AYNI kuyruktan iş çeker (work-stealing). İki çekirdek
      *        de eşzamanlı `sonraki_is`'e yarışır → spinlock her öğeyi tam bir
      *        çekirdeğe verir. --- */
-    kuyrugu_isle(&cekirdek0_islenen);
+    kuyrugu_isle(&cekirdek0_islenen, &ilk_is0, &ilk_is1);
 
     /* --- 4. Çekirdek 1'in bitmesini bekle (bounded poll + cache-coherent). --- */
     int bitti = 0;

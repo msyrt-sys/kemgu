@@ -485,7 +485,7 @@ işlev main() -> tam32 {
     // round-robin context-switch → her iki görev sayacı ilerler (interleave). .kem
     // kem_preempt scheduler + sentetik trap-frame; .S kdl_irq_ortak SP-swap (değişmez).
     // Sonra preemption kapatılır → main [6..10]'a devam. kem_gorev.kem sağlar (CAT).
-    değişken preempt_ok: tam32 = kem_preempt_testi();
+    değişken preempt_ok: tam32 = kg_arm_preempt_testi();
     eğer preempt_ok == 1 {
         uart_satir("[5] PREEMPT OK");
     } değilse {
