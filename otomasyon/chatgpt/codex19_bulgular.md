@@ -512,3 +512,27 @@ CNTV frekans=1000000000 aralık=625000 seri/QMP=1598.07 Hz host/QMP=1597.91 Hz (
 ```
 
 Sabit 62,5 MHz / 100 aralığı TCG’de geçerken KVM’de seri/QMP ve host/QMP yaklaşık 1598 Hz ölçtü, gerçek kapı rc=1. İlk tanı koşumunda optimize edilmiş bir iç sembolün ham genişliği aralığı yanlış gösteriyordu. Konuğun gerçek aralık değerini açık, sekiz baytlık bir gözlem yuvasına yazmasıyla her iki ölçüm tekrarlandı. Kırmızı kararı bağımsız iki hız hesabından geliyor. Çekirdek, ağ, bütçe, seçici ve köprü rc=0.
+
+## Bölüm 7 — D-490, temiz ve NOP imajları
+
+| KVM v3 | vCPU | Açılış | İki çekirdek iş aldı | Yanlış toplam |
+|---|---:|---:|---:|---:|
+| temiz | 2 | 100 | 100 | 0 |
+| temiz | 4 | 100 | 100 | 0 |
+| nop | 2 | 100 | 100 | 0 |
+| nop | 4 | 100 | 100 | 0 |
+
+Her açılışta 40 iş ve 20540 toplamı seri hat üzerinden bağımsız olarak doğrulandı. Örnek yalnız bir AP başlatıyor. Dört vCPU’lu hücrede de iki işçi çalıştı. Deneydeki tek kod farkı, temizleme ve geçersizleme yardımcılarındaki iki DC komutu ile onlara eşlik eden iki DSB yerine NOP bağlanmasıydı. Hazır bayrakları, atomik kilitler ve diğer DSB komutları aynı kaldı.
+
+ID_AA64MMFR2_EL1, KVM konuğunda EL1’den `0x1221011110001011` (FWB=1), Cortex-A72 TCG konuğunda `0x0` verdi. Ana makinenin Linux EL0 arayüzünden okunan değer `0x0000000100000000`. Linux kullanıcı alanına seçilmiş alanları gösterir. FWB[43:40] donanım desteğini bildirir. Bu deneyde hipervizörün kullandığı HCR_EL2.FWB değeri ölçülmedi. [Arm yazmaç tanımı](https://support.arm.com/documentation/ddi0601/2021-06/AArch64-Registers/ID-AA64MMFR2-EL1--AArch64-Memory-Model-Feature-Register-2?lang=en) · [Linux kullanıcı alanı görünümü](https://www.kernel.org/doc/html/v5.4/arm64/cpu-feature-registers.html)
+
+KVM’in ikinci aşama bellek nitelikleri, MMU’su açık ve kapalı çekirdekler arasındaki önbelleklenebilirlik farkını maskelemiş olabilir. 400 sanal açılışın sonucu bu olasılıkla tutarlı. Bariyerlerin fiziksel karttaki etkisi açık; D-490’ın kapanması için aşağıdaki kart ölçümü gerekiyor.
+
+ELF SHA-256 değerleri
+
+```text
+temiz e1d483b10f7034c7f24617d748cdc82b8e38db0cb83bbb45ad83161ece25cacd
+nop 325a07189ba32a1346ee9ba878f28a1e2e872e8f902063cb07ddb367295030ed
+```
+
+Üretim C dosyası bölüm 6 ile aynı. Yeni bir zayıf bellek kapısı eklenmedi.

@@ -60,3 +60,7 @@ Aynı imaj GICv2/TCG, GICv3/TCG ve GICv3/KVM üzerinde geçti. QMP ve seri koşu
 ## Bölüm 6 — İstisna seviyesi ve zamanlayıcı
 
 Aynı duman imajı EL1 ve EL2 birincil girişlerinden geçti. Tam OS için desteklenen EL1 yolu ile üç GIC/hızlandırıcı hücresi yeşil. Açık EL2 ile tam OS, MMU deneyi sırasında istisnada durdu. TCG’de CNTFRQ 62,5 MHz, KVM’de 1 GHz. Seri sayaçları ve QMP’den host zamanıyla okunan kesmeler 100 Hz çevresinde. Sabit aralık sabotajı KVM’de yaklaşık 1598 Hz ve rc=1 verdi. Bölüm kapıları rc=0. Süre 5 dakika.
+
+## Bölüm 7 — D-490 ve KVM
+
+Temiz ve dört NOP’lu ELF ile KVM’de iki ve dört vCPU üzerinde 100’er açılış. Dört hücrenin tamamı 100/100 geçti. Konuk EL1 FWB=1 okudu. İkinci aşama önbellek nitelikleri olası açıklama, fiziksel D-490 açık. Bölüm kapıları rc=0. Süre 2 dakika.

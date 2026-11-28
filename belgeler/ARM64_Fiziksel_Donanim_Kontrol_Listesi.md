@@ -107,6 +107,22 @@ ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
 
 **Taban geçmiyorsa DURUN.** Adım 2 anlamsızdır: neyin bozulduğunu ölçemezsiniz.
 
+## Spark üzerinde KVM ölçümü (Dalga 19)
+
+| KVM v3 | vCPU | Açılış | İki çekirdek iş aldı | Yanlış toplam |
+|---|---:|---:|---:|---:|
+| temiz | 2 | 100 | 100 | 0 |
+| temiz | 4 | 100 | 100 | 0 |
+| nop | 2 | 100 | 100 | 0 |
+| nop | 4 | 100 | 100 | 0 |
+
+Her açılışta 40 iş ve 20540 toplamı seri hat üzerinden bağımsız olarak doğrulandı. Örnek yalnız bir AP başlatıyor. Dört vCPU’lu hücrede de iki işçi çalıştı. Deneydeki tek kod farkı, temizleme ve geçersizleme yardımcılarındaki iki DC komutu ile onlara eşlik eden iki DSB yerine NOP bağlanmasıydı. Hazır bayrakları, atomik kilitler ve diğer DSB komutları aynı kaldı.
+
+ID_AA64MMFR2_EL1, KVM konuğunda EL1’den `0x1221011110001011` (FWB=1), Cortex-A72 TCG konuğunda `0x0` verdi. Ana makinenin Linux EL0 arayüzünden okunan değer `0x0000000100000000`. Linux kullanıcı alanına seçilmiş alanları gösterir. FWB[43:40] donanım desteğini bildirir. Bu deneyde hipervizörün kullandığı HCR_EL2.FWB değeri ölçülmedi. [Arm yazmaç tanımı](https://support.arm.com/documentation/ddi0601/2021-06/AArch64-Registers/ID-AA64MMFR2-EL1--AArch64-Memory-Model-Feature-Register-2?lang=en) · [Linux kullanıcı alanı görünümü](https://www.kernel.org/doc/html/v5.4/arm64/cpu-feature-registers.html)
+
+KVM’in ikinci aşama bellek nitelikleri, MMU’su açık ve kapalı çekirdekler arasındaki önbelleklenebilirlik farkını maskelemiş olabilir. 400 sanal açılışın sonucu bu olasılıkla tutarlı. Bariyerlerin fiziksel karttaki etkisi açık; D-490’ın kapanması için aşağıdaki kart ölçümü gerekiyor.
+
+
 ## Adım 2 — SABOTAJ: bariyerleri `nop` yapın
 
 `test/bare_metal/smp_queue_arm.c` içinde **dört satır** vardır (D-490'da
