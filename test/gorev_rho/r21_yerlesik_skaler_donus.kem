@@ -1,0 +1,29 @@
+// RHO_BEKLE: 1,1,1
+// [D-811] D6f POZİTİF — P1 yerleşiklerin skaler dönüşünü tanır: görev ρ_sahip'te kendi dizisini
+// kurar ve yalnız SKALER bir yerleşik sonucu döndürür → kanıt tutar, bölge join'de serbest
+// bırakılır. Üç görev, üç ayrılmış dizi yerleşiği (sırayla `dizi_boyut`, `dizi_kapasite`, eleman
+// tipi skaler dizide `dizi_al`); bayrak dizisi hangisinin düştüğünü söyler. Eski hâl: iki
+// derleyicide 0,0,0 (yerleşik çağrı kanıtlanmıyordu → bölge sızıyordu). `metin_uzunluk` bilerek
+// yok: C sembol tablosu yerleşiklerini P4'te dolaylı sayıyor (G28).
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    eşleş görev_başlat(|| { değişken d: Dizi<tam32> = [1, 2, 3]; ver dizi_boyut(d); }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 1; }
+    }
+    eşleş görev_başlat(|| {
+        değişken d: Dizi<tam32> = dizi_olustur(4);
+        dizi_kapasite_ayarla(d, 16);
+        değişken k: tam32 = dizi_kapasite(d);
+        eğer k < 16 { ver 0; }
+        ver dizi_kapasite(d) - k + 4;
+    }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 2; }
+    }
+    eşleş görev_başlat(|| { değişken d: Dizi<tam32> = [10, 20]; ver dizi_al(d, 0) + dizi_al(d, 1); }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 4; }
+    }
+    ver t + 5;
+}

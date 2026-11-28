@@ -9287,8 +9287,25 @@ işlev rho_skaler_ifade(p: &değişken Ayr, idx: tam32, kok: tam32) -> mantıksa
         eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") == yanlış
           ve metin_esit(dizi_al(p.a_ad, h), "YOL") == yanlış { ver yanlış; }
         değişken fa: metin = dizi_al(p.a_deg, h);
-        eğer fn_var_mi(p, fa) == yanlış { ver yanlış; }   // built-in/dolaylı → kanıtlanmaz
-        ver rho_skaler_ir(fn_ret_bul(p, fa));
+        eğer fn_var_mi(p, fa) { ver rho_skaler_ir(fn_ret_bul(p, fa)); }
+        // [D-811] Ayrılmış dizi yerleşikleri (T024): dönüşü TANIM GEREĞİ skaler `dizi_boyut`/
+        // `dizi_kapasite` ve eleman tipi skaler dizide `dizi_al` (INDEKS kuralıyla aynı: tüm iç
+        // bağlamalar `Dizi<skaler>`, dış bağlama varsa kanıtlanmaz). Taşıyıcı i64 döndüren
+        // `kanal_al`/`görev_birleştir` BİLEREK yok; `metin_uzunluk` yok (C P4 sembol tablosu
+        // yerleşiklerini dolaylı sayıyor — G28 parite farkı).
+        eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") == yanlış { ver yanlış; }
+        eğer metin_esit(fa, "dizi_boyut") veya metin_esit(fa, "dizi_kapasite") { ver doğru; }
+        eğer metin_esit(fa, "dizi_al") ve (cs >= 2) {
+            değişken dn: tam32 = dizi_al(p.cocuk, cb + 1);
+            eğer metin_esit(dizi_al(p.a_ad, dn), "TANIMLAYICI") == yanlış { ver yanlış; }
+            değişken dad: metin = dizi_al(p.a_deg, dn);
+            eğer rho_dis_kapsam_mi(p, kok) {
+                eğer metin_esit(cg_var_bul(p, dad), "") == yanlış { ver yanlış; }
+            }
+            eğer rho_ad_baglama_var(p, kok, dad) == yanlış { ver yanlış; }
+            ver rho_ad_hepsi_skaler(p, kok, dad, 1);
+        }
+        ver yanlış;   // diğer yerleşikler/dolaylı → kanıtlanmaz
     }
     ver yanlış;   // çağrı/erişim/... → V1'de kanıtlanmaz
 }
