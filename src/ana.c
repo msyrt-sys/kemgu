@@ -396,6 +396,50 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
                             &isler, &is_sayi, &is_kap);
     }
 
+    /* [D-814] D7b glob import: `kullan m::*;` — modül yüklendikten SONRA (adlar ancak o zaman
+     * bilinir) listeyi modülün `genel` üst düzey işlev/yapı/çeşit/sabit adlarıyla, kaynak
+     * sırasında, `secili_adlar`a aç. Sonrası seçili importun yoludur (T041 gereksiz: yalnız
+     * `genel` adlar girer; çakışmalar seçili importtaki tanıyı alır). `genel` öğesi olmayan
+     * modülde liste boş kalır → düğüm düz `kullan m;` gibi davranır (self aynası aynı). */
+    for (int wi = 0; wi < is_sayi; wi++) {
+        Dugum *k = (Dugum *)isler[wi].k;
+        if (!k->veri.kullan.glob_mi) continue;
+        const Dugum *md = NULL;
+        for (int mi = 0; mi < modul_sayi && !md; mi++) {
+            const Dugum *m = moduller[mi];
+            if (m->veri.modul.ad_uzunluk == k->veri.kullan.yol_uzunluk &&
+                memcmp(m->veri.modul.ad, k->veri.kullan.yol, (size_t)k->veri.kullan.yol_uzunluk) == 0)
+                md = m;
+        }
+        if (!md) continue;   /* yüklenemeyen modül: tanısı (T040) seçili importtaki gibi */
+        int n = 0;
+        for (int ui = 0; ui < md->veri.modul.sayi; ui++) {
+            const Dugum *u = md->veri.modul.uyeler[ui];
+            if (u && ((u->tip == DUGUM_ISLEV && u->veri.islev.genel_mi) ||
+                      (u->tip == DUGUM_YAPI && u->veri.yapi.genel_mi) ||
+                      (u->tip == DUGUM_CESIT && u->veri.cesit.genel_mi) ||
+                      (u->tip == DUGUM_SABIT && u->veri.sabit.genel_mi))) n++;
+        }
+        if (n == 0) continue;
+        char **adlar = (char **)arena_ayir(a, sizeof(char *) * (size_t)n);
+        int *uzlar = (int *)arena_ayir(a, sizeof(int) * (size_t)n);
+        if (!adlar || !uzlar) { hata++; continue; }
+        int j = 0;
+        for (int ui = 0; ui < md->veri.modul.sayi; ui++) {
+            const Dugum *u = md->veri.modul.uyeler[ui];
+            if (!u) continue;
+            const char *ad = NULL; int uz = 0;
+            if (u->tip == DUGUM_ISLEV && u->veri.islev.genel_mi) { ad = u->veri.islev.ad; uz = u->veri.islev.ad_uzunluk; }
+            else if (u->tip == DUGUM_YAPI && u->veri.yapi.genel_mi) { ad = u->veri.yapi.ad; uz = u->veri.yapi.ad_uzunluk; }
+            else if (u->tip == DUGUM_CESIT && u->veri.cesit.genel_mi) { ad = u->veri.cesit.ad; uz = u->veri.cesit.ad_uzunluk; }
+            else if (u->tip == DUGUM_SABIT && u->veri.sabit.genel_mi) { ad = u->veri.sabit.ad; uz = u->veri.sabit.ad_uzunluk; }
+            if (ad) { adlar[j] = (char *)ad; uzlar[j] = uz; j++; }
+        }
+        k->veri.kullan.secili_adlar = adlar;
+        k->veri.kullan.secili_uzunluklar = uzlar;
+        k->veri.kullan.secili_sayi = j;
+    }
+
     /* Splice: [dosya-moduller..., orijinal uyeler...] */
     if (modul_sayi > 0) {
         int eski_sayi = prog->veri.program.sayi;

@@ -114,8 +114,12 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
 - Kapılar (§3.3): parite + gövde duyarsızlığı + imza duyarlılığı.
 
 ### 3.2 D7b-D7f
-- **D7b glob import** (`kullan m::*`): dil yüzeyi; arayüzden bağımsız. Mevcut seçili-import yolunun
-  genellemesi; T041 aynen uygulanır.
+- **D7b glob import** (`kullan m::*`) — ✓ D-814. Yükleyici modülü ayrıştırınca `*`, modülün üst düzey
+  `genel` işlev/yapı/çeşit/sabit adlarına (kaynak sırasıyla) seçili liste olarak AÇILIR; sonrası seçili
+  importun yoludur. Sonuçlar (iki derleyicide aynı): gizli üye gelmez (kullanımı T002); içe aktaranın
+  üst düzey tanımıyla çakışma `kullan` konumunda T024 (seçili importun kuralı — self'te bu kural önceden
+  YOKTU, D-814'te eklendi); iki glob aynı adı getirirse ad KULLANILINCA T042; `genel` öğesi olmayan
+  modülde liste boş → düz `kullan m;`. `özellik` dışarıda (C AST'sinde `genel` bayrağı yok).
 - **D7c opak tipler:** yapının alanları arayüzde YOK, yalnız boyut/hizalama → içe aktaran alan
   erişemez (yeni tanı). Arayüz biçimine `OPAK` kaydı.
 - **D7d re-export:** `genel kullan m::{f}` → arayüze `YENIDEN` kaydı (kaynak modül + ad).

@@ -278,7 +278,9 @@
 - [x] D7a -> D-813 (`--arayuz` iki derleyicide bayt bayt ayni; `calistir_arayuz`: 1493 dosya parite + 2 govde +
       12 imza ikizi). Ilk tanim: Ayrik derleme: arayuz dosyalari (imza-only cikti) — tasarim §3.1 + kapi §3.3: iki derleyiciye
       `--arayuz`, V1 kapsami jenerik olmayan islev/sabit/yapi/cesit; parite + govde duyarsizligi + imza duyarliligi.
-- [ ] D7b [M] Ayrik derleme: glob import (bugun `kullan m::*;` → P041, olculdu D-812).
+- [x] D7b -> D-814 (`kullan m::*;` iki derleyicide; `*` modulun `genel` islev/yapi/cesit/sabit adlarina SECILI liste
+      olarak acilir, yeni ad cozumu yolu yok; yol ustunde secili import ↔ yerel tanim cakismasinda self'in sessiz kabulu
+      kapandi (T024)). Ilk tanim: Ayrik derleme: glob import (bugun `kullan m::*;` → P041, olculdu D-812).
 - [ ] D7c [M] Ayrik derleme: opak tipler.
 - [ ] D7d [M] Ayrik derleme: re-export.
 - [ ] D7e [L] Artimli yeniden derleme (degisen birim + bagimlilari).
@@ -4536,3 +4538,45 @@
   checker_diff 460/460, codegen_diff 233/233, parser_diff 15/15, FIXPOINT ✓ (stage1 == stage2, 113990 satır), atlama
   izleri D-811 ile birebir (32 satır). Bütçe uyarıları (codegen_diff, asan_denetim, çekirdek_onbellek) önceki
   koşumlarda da görüldü. Yeni `src/arayuz.c` sıfır uyarıyla derlendi (`calistir_sifir_uyari` dahil).
+- 2026-11-28 D-814: D7b — glob import `kullan m::*;` iki derleyicide (önceden P041). Yaklaşım (D-812 kararı, muhafazakâr):
+  `*` YENİ bir ad çözümü YOLU AÇMAZ; yükleyici modülü ayrıştırınca `*`, modülün üst düzey `genel` işlev/yapı/çeşit/sabit
+  adlarına kaynak sırasıyla SEÇİLİ liste olarak açılır, sonrası seçili importun mevcut yoludur (ad bağlama, T041, T042,
+  codegen mangle). C: `kullan.glob_mi` + `ana.c modulleri_yukle` sonunda açılım (tüm `kullan` işleri, geçişliler dahil).
+  Self: ayrıştırıcı `si_ad`a `"*"` yer tutucusu yazar; `--check` yolunda `modul_yukle` (`glob_adlar` + `glob_yerlestir`,
+  sıra korunarak YERİNDE), `--llvm` kaynak birleştirmesinde ise birleşik ayrıştırmadan sonra sarmal MODUL düğümlerinden
+  (`sarmallar` sırası) açılır. `--ast` dökümü değişmez (KULLAN yalnız yolu basar). `özellik` dışarıda: C AST'sinde
+  `genel` bayrağı yok (depoda `genel özellik` de yok); `genel` öğesi olmayan modülde liste boş → düz `kullan m;`.
+  YOL ÜSTÜNDE KAPANAN (önceden var, glob bunu çok daha olası kılıyordu): seçili import adı içe aktaranın üst düzey
+  tanımıyla çakışınca C `kullan` konumunda T024 veriyor (sıradan bağımsız; ölçüldü: işlev/sabit/yapı/çeşit/özellik/satır
+  içi modül), self SESSİZCE kabul ediyordu → self `kullan_yukle_hepsi`ne aynı kural (`ust_tanim_var_mi`). Glob, adı
+  farkında olmadan getirebildiği için bu sessiz kabul glob'da gerçek bir tuzak olurdu.
+  ÖLÇÜLEN DAVRANIŞ (iki derleyicide birebir): gizli üye gelmez (kullanımı T002) · yerel tanımla çakışma T024 · iki glob
+  aynı adı getirip ad KULLANILINCA T042, kullanılmayan çakışma serbest · iç içe yol (`ic::derin::*`) çalışır.
+  FİKSTÜRLER (test/moduller, checker_diff + modul_codegen kapsamında): glob_mod/glob_mod2 · ana_glob (POZİTİF, exit 42,
+  sabit + yapı + işlev glob'la) · ana_glob_gizli_hata (T002) · ana_glob_cakisma_hata (T024) · ana_secili_cakisma_hata
+  (T024, önceden var olan boşluk) · ana_glob_belirsiz_hata (T042). checker_diff 460 → 467, modul_codegen 68/68.
+  SABOTAJ S558-S565: 8/8 kırmızı — C ayrıştırıcı glob yok · C yükleyici açılımı yok · C açılım gizliyi de alır · self
+  ayrıştırıcı glob yok · self `--check` açılımı yok · self `--llvm` açılımı yok (YALNIZ modul_codegen yakaladı,
+  checker_diff 467/467 yeşil kaldı — iki kapı da gerekli) · self T024 seçili çakışması yok · self açılım gizliyi de alır.
+  ⚠ ÖLÇÜM: kenar durum probları `test/moduller/` içinde geçici `_e*.kem` olarak koşuldu (göreli modül araması için);
+  commit'ten önce silindi, `git status` ile doğrulandı.
+  TAM TAKIM (`make -j10 --output-sync=target test_tumu_olcum`): rc=2, 45:29 — Codex dalga 19'un tam takımı AYNI ANDA
+  koşuyordu (yük ort. 18-28 / 20 çekirdek). 12 kırmızının HEPSİ zamanlama: QEMU "15 sn sınırı KABUK_HAZIR" / AHCI PxSSTS
+  zaman aşımı / bütçe aşımı ve derleme_olcum eşiği (0.3571 > 0.13). Parite kapılarının tamamı yeşil (checker_diff 467/467 ·
+  codegen_diff 233/233 · modul_codegen 68/68 · surucu_diff 17/17 · bare-metal 25/25 · yapı 211/211 · self_driver).
+  12 kapı yük düştükten sonra TEK TEK SERİ yeniden koşuldu: 12/12 rc=0 (kaynak_cocuk · klavye16 · e1000 · apic · dosyalar ·
+  girdi15 · pci16 · belge15 · smp_tlb · pc_matris_gpt · pc_matris_mbr · derleme_olcum). Tam takım temiz yükte yeniden
+  KOŞULMADI — iddia "12 kırmızı yeniden koşumda geçti", "tam takım yeşil" DEĞİL.
+- 2026-11-29 D-815: PR #286 (D-813) Windows CI'da KIRMIZI: `calistir_arayuz` `🔴 PARİTE kütüphane/dizi.kem` — C 9 satır,
+  self YALNIZ başlık (`KEMGU-ARAYUZ 1`), iki çıkış kodu da 0 (SESSİZ). Kök: self-host runtime argümanları
+  `GetCommandLineA` ile alıyordu (ANSI kod sayfası) → `kütüphane/` yolu bozuluyor, `kdl_fopen_utf8` dosyayı açamıyor,
+  kaynak boş okunuyor, boş arayüz basılıyor. D-362 modül YÜKLEME yolunu (yol programın içinde UTF-8 kurulur) onarmıştı;
+  komut satırından gelen ASCII-dışı yol HİÇBİR Windows kapısında ölçülmüyordu — `calistir_arayuz` `git ls-files`'ı gezen
+  ilk kapı olduğu için ilk o gördü. Onarım (`runtime/kdl_runtime.c` `kdl_args_init_win`): komut satırı `GetCommandLineW`
+  ile alınıp `WideCharToMultiByte(CP_UTF8)` ile çevrilir; ayırıcılar ASCII olduğundan ayrıştırıcı değişmez; çeviri
+  başarısızsa (tampon taşması) eski `GetCommandLineA` yoluna düşer. Yeni bağlama bağımlılığı YOK (`CommandLineToArgvW`
+  shell32 isterdi — D-466'nın "kullanmayan programın bağlama sözleşmesini değiştirme" ilkesi; ikisi de kernel32).
+  ⚠ DOĞRULAMANIN SINIRI: Linux'ta `#ifdef _WIN32` dalı derlenmez; mingw başlıkları yok. Yalnız sahte prototiplerle
+  `-Wall -Wextra -Wpedantic -std=c11` sözdizimi denetimi yapıldı (temiz). Gerçek kanıt Windows CI'da `calistir_arayuz`'un
+  yeşile dönmesidir; sabotaj yerelde koşulamaz. PR #286 bu yüzden birleşemiyordu → D-813+D-814+D-815 tek yığın PR'da;
+  #286 kapatıldı.

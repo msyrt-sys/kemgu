@@ -1,0 +1,3 @@
+// [D-814] D7b ikinci glob modülü: `glob_on` adı `glob_mod` ile ÇAKIŞIR (belirsizlik T042 ölçümü).
+genel işlev glob_on() -> tam32 { ver 11; }
+genel işlev glob_iki() -> tam32 { ver 2; }

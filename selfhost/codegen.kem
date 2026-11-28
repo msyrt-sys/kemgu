@@ -2793,6 +2793,16 @@ işlev parse_kullan(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam ve sim_mi(p, "CIFT_IKI_NOKTA") {
         ilerle(p);
+        // [D-814] D7b `::*` glob import: adlar ancak modül yüklenince bilinir → `"*"` yer
+        // tutucusu; yükleyici (`glob_yerlestir`) onu modülün `genel` adlarına açar.
+        eğer sim_mi(p, "YILDIZ") {
+            ilerle(p);
+            dizi_ekle(p.si_ad, "*");
+            dizi_ekle(p.si_yol, yol);
+            dizi_ekle(p.si_sat, s);
+            dizi_ekle(p.si_sut, u);
+            devam = yanlış;
+        } değilse {
         eğer sim_mi(p, "SOL_SUSLU") {      // ::{a, b} seçili import
             ilerle(p);
             değişken d2: mantıksal = doğru;
@@ -2815,6 +2825,7 @@ işlev parse_kullan(p: &değişken Ayr) -> tam32 {
             değişken seg: metin = sim_lex(p);
             bekle_k(p, "TANIMLAYICI", "P041");   // [D-800] C parser.c:944
             yol = metin_birlestir(metin_birlestir(yol, "::"), seg);
+        }
         }
     }
     eğer sim_mi(p, "OLARAK") {   // alias: `kullan m olarak d` → `d::` de geçerli modül
@@ -17541,6 +17552,64 @@ işlev capraz_cesit_tasi(p: &değişken Ayr, mp: &değişken Ayr, yol: metin, ko
     }
     ver 0;
 }
+// [D-814] D7b glob import: `ust` düğümünün (PROGRAM ya da sarmal MODUL) çocukları arasındaki `genel`
+// işlev/yapı/çeşit/sabit adları, kaynak sırasıyla (C `ana.c` glob açılımının aynası; `özellik` C
+// AST'sinde `genel` bayrağı taşımadığı için iki tarafta da dışarıda).
+işlev glob_adlar(mp: &değişken Ayr, ust: tam32) -> Dizi<metin> {
+    değişken r: Dizi<metin> = [];
+    değişken cb: tam32 = dizi_al(mp.a_cb, ust);
+    değişken cs: tam32 = dizi_al(mp.a_cs, ust);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        değişken c: tam32 = dizi_al(mp.cocuk, cb + i);
+        değişken a: metin = dizi_al(mp.a_ad, c);
+        eğer (metin_esit(a, "ISLEV") veya metin_esit(a, "YAPI") veya metin_esit(a, "CESIT")
+              veya metin_esit(a, "SABIT")) ve gen_isaretli_mi(mp, c) {
+            dizi_ekle(r, dizi_al(mp.a_deg, c));
+        }
+        i = i + 1;
+    }
+    ver r;
+}
+// `yol` için bırakılmış `"*"` kayıtlarını `adlar` ile YERİNDE aç (sıra korunur; satır/sütun
+// `kullan`ınki). Liste boşsa kayıt düşer → düğüm düz `kullan m;` gibi davranır (C aynası).
+işlev glob_yerlestir(p: &değişken Ayr, yol: metin, adlar: Dizi<metin>) -> tam32 {
+    değişken var_mi: mantıksal = yanlış;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.si_ad) {
+        eğer metin_esit(dizi_al(p.si_ad, i), "*") ve metin_esit(dizi_al(p.si_yol, i), yol) { var_mi = doğru; }
+        i = i + 1;
+    }
+    eğer var_mi == yanlış { ver 0; }
+    değişken na: Dizi<metin> = [];
+    değişken ny: Dizi<metin> = [];
+    değişken nsat: Dizi<tam32> = [];
+    değişken nsut: Dizi<tam32> = [];
+    i = 0;
+    iken i < dizi_boyut(p.si_ad) {
+        eğer metin_esit(dizi_al(p.si_ad, i), "*") ve metin_esit(dizi_al(p.si_yol, i), yol) {
+            değişken j: tam32 = 0;
+            iken j < dizi_boyut(adlar) {
+                dizi_ekle(na, dizi_al(adlar, j));
+                dizi_ekle(ny, yol);
+                dizi_ekle(nsat, dizi_al(p.si_sat, i));
+                dizi_ekle(nsut, dizi_al(p.si_sut, i));
+                j = j + 1;
+            }
+        } değilse {
+            dizi_ekle(na, dizi_al(p.si_ad, i));
+            dizi_ekle(ny, dizi_al(p.si_yol, i));
+            dizi_ekle(nsat, dizi_al(p.si_sat, i));
+            dizi_ekle(nsut, dizi_al(p.si_sut, i));
+        }
+        i = i + 1;
+    }
+    p.si_ad = na;
+    p.si_yol = ny;
+    p.si_sat = nsat;
+    p.si_sut = nsut;
+    ver 0;
+}
 işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, kok: tam32) -> tam32 {
     değişken gn: tam32 = dizi_boyut(p.kullan_gorulen);
     değişken gi: tam32 = 0;
@@ -17552,6 +17621,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     değişken mp: Ayr = ayr_olustur(ic);
     lex_et(&değişken mp);
     değişken mkok: tam32 = parse_program(&değişken mp);
+    glob_yerlestir(p, modul_yol, glob_adlar(&değişken mp, mkok));   // [D-814] D7b
     değişken mdiz: metin = dizin_al(rel);   // transitif importer dizini
     // D-429: modülün İMZA + YAPI tablolarını KENDİ Ayr'inde kur, sonra taşı.
     genel_topla(&değişken mp, mkok);
@@ -17762,6 +17832,13 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
                         // ad ÜYEYE aittir, modül bağı atlanır (C ile aynı kural).
                         eğer ozel_uye_mi(p, sm, uye) {
                             sekil_hata(p, c, "T041");
+                        } değilse {
+                            // [D-814] Seçili (ve glob) ad içe aktaranın bir ÜST DÜZEY tanımıyla
+                            // çakışıyorsa T024, `kullan` konumunda, sıradan bağımsız — C
+                            // `kullan_isle` aynası (ölçüldü: işlev/sabit/yapı/çeşit/özellik/satır
+                            // içi modül). Öncesinde self sessizce kabul ediyordu; glob bu şekli
+                            // çok daha olası kılıyor (ad farkında olmadan gelir).
+                            eğer ust_tanim_var_mi(p, kok, uye) { sekil_hata(p, c, "T024"); }
                         }
                     }
                     sk = sk + 1;
@@ -17782,6 +17859,20 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
         j = j + 1;
     }
     ver 0;
+}
+// [D-814] Programın üst düzeyinde `ad` adlı bir tanım (işlev/yapı/çeşit/sabit/özellik/satır içi
+// modül) var mı? Seçili/glob import çakışması (T024) için.
+işlev ust_tanim_var_mi(p: &değişken Ayr, kok: tam32, ad: metin) -> mantıksal {
+    değişken cb: tam32 = dizi_al(p.a_cb, kok);
+    değişken cs: tam32 = dizi_al(p.a_cs, kok);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        değişken c: tam32 = dizi_al(p.cocuk, cb + i);
+        değişken a: metin = dizi_al(p.a_ad, c);
+        eğer (tanim_kind_mi(a) veya metin_esit(a, "MODUL")) ve metin_esit(dizi_al(p.a_deg, c), ad) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
 }
 // D-362: "a::b::c" → "c" (yol son segmenti). Segmentsizse dizginin kendisi.
 işlev son_segment(yol: metin) -> metin {
@@ -18546,6 +18637,24 @@ işlev main() -> tam32 {
         p.hedef_triple = trp;
         lex_et(&değişken p);
         kok = parse_program(&değişken p);
+        // [D-814] D7b: birleşik ağaçta `"*"` kayıtları yeniden doğar (içe aktaranın ve modüllerin
+        // kendi `kullan` satırları); sarmal MODUL düğümleri İLK çocuklardır ve sırası `sarmallar`la
+        // aynıdır → her glob yolu kendi sarmalının `genel` adlarına açılır.
+        değişken gi2: tam32 = 0;
+        değişken gcb: tam32 = dizi_al(p.a_cb, kok);
+        iken gi2 < dizi_boyut(sarmallar) {
+            değişken gmn: tam32 = dizi_al(p.cocuk, gcb + gi2);
+            değişken gad: Dizi<metin> = glob_adlar(&değişken p, gmn);
+            değişken gk: tam32 = 0;
+            iken gk < dizi_boyut(p.si_yol) {
+                eğer metin_esit(dizi_al(p.si_ad, gk), "*")
+                  ve metin_esit(metin_yer_degistir(dizi_al(p.si_yol, gk), "::", "."), dizi_al(sarmallar, gi2)) {
+                    glob_yerlestir(&değişken p, dizi_al(p.si_yol, gk), gad);
+                    gk = 0;   // diziler yeniden kuruldu; baştan tara
+                } değilse { gk = gk + 1; }
+            }
+            gi2 = gi2 + 1;
+        }
         // F005: yalnız öne eklenen sentetik dosya modüllerinin IR kimliğini
         // değiştir. Kaynak ad çözümlemesi yukarıda ayrı pk ile denetlendi.
         // Açık alias'lar önce kayıtlıdır; mevcut son-segment modül bağları
