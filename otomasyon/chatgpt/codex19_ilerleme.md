@@ -80,3 +80,7 @@ TCG’de LDAXR/STLXR, Spark KVM’de LDADDAL. 2/4/8 CPU üzerinde her çekirdek 
 ## Bölüm 11 — SGI çağrı, yanıt ve duruş
 
 2/4/8 vCPU, TCG v2/v3 ve KVM v3 ile her kaynak/hedef çifti ve tüm çekirdeklerde duruş doğrulandı. Sekiz CPU’da imaj başına 64 çift ve 128 gidiş-dönüş. Çağrı EOI sabotajında üç arka uçta da ilk uzak yanıt alındı, ikinci çağrı gelmedi ve rc=1. Bölüm kapıları rc=0. Süre 4 dakika.
+
+## Bölüm 12 — Heap ve çerçeve sahipliği
+
+Kilitli heap girişleri ve 256 fiziksel çerçevelik ayırıcı eklendi. 4/8 vCPU × TCG/KVM’de 64 tur, ortak sahiplik ve sızıntı 0. AP çağrı ağında bölge tahsisi 0. Tek CPU heap ölçümü tabanla aynı. AP heap kilidi çıkarıldığında sahiplik denetimi her iki KVM kapısını kırmızıya çevirdi. Canlı heap bozulması üretilmedi. ARM ve ilgili x86 kapıları rc=0. Süre 6 dakika.

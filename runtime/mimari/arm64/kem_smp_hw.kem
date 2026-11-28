@@ -160,6 +160,7 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
     eğer değil kas_ipi_kur(alan) { ver -1; }
     kas_ppi_kaydet(alan);
+    eğer değil kaf_kur() { ver -1; }
     kas_mmid(alan);
     kas_kendini_kaydet(alan);
     kas_yayin(alan + 64, 1);

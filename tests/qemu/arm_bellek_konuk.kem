@@ -1,0 +1,108 @@
+// Turun iki buluşma noktası vardır. Tüm sahipler yayınlanana kadar hiçbir CPU
+// iade etmez; herkes iade etmeden sonraki tur başlamaz.
+sabit KAB_TUR: tam64 = 64;
+küresel değişken kab_tablo: tam64 = 0;
+
+çıplak işlev kab_bulus(p: tam64, d: tam64, evre: tam64) -> mantıksal {
+    kas_yayin(p + 456, evre);
+    değişken bas: tam64 = kgic_sayac();
+    değişken i: tam64 = 0;
+    iken i < kas_adet {
+        iken kas_edin(kas_kayitlar + i * KAS_KAYIT + 456) < evre {
+            eğer kas_edin(d) != 0 veya kgic_sayac() - bas > 3 * kz_cntfrq() { ver yanlış; }
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+çıplak işlev kab_isci(p: tam64, d: tam64) {
+    değişken no: tam64 = kg_oku64(p);
+    değişken i: tam64 = 0;
+    iken i < KAB_TUR {
+        değişken h: *tam8 = malloc(64 + 16 * no);
+        değişken f: tam64 = kaf_ayir();
+        eğer (h olarak tam64) == 0 veya f == 0 {
+            eğer (h olarak tam64) != 0 { free(h); }
+            eğer f != 0 { kaf_iade(f); }
+            kas_yayin(d, 1); ver;
+        }
+        değişken hucre: tam64 = i * kas_adet + no;
+        değişken kayit: tam64 = d + 256 + hucre * 24;
+        kg_yaz64(kayit, h olarak tam64); kg_yaz64(kayit+8, f);
+        kg_yaz64(h olarak tam64, hucre + 1); kg_yaz64(f, hucre + 1);
+        değişken oldu: mantıksal = kab_bulus(p, d, 2*i + 1);
+        eğer kg_oku64(h olarak tam64) != hucre + 1 veya kg_oku64(f) != hucre + 1 { oldu = yanlış; }
+        eğer oldu { kg_yaz64(kayit + 16, hucre + 1); } değilse { kas_yayin(d, 2); }
+        free(h);
+        eğer değil kaf_iade(f) { kas_yayin(d, 3); ver; }
+        eğer değil kab_bulus(p, d, 2*i + 2) { kas_yayin(d, 4); ver; }
+        i = i + 1;
+    }
+}
+çıplak işlev kab_isci_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kab_isci
+add $0, $0, :lo12:kab_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kab_bos_bayt() -> tam64 {
+    değişken toplam: tam64 = kem_son - kem_bump;
+    değişken h: tam64 = kem_bos;
+    iken h != 0 {
+        toplam = toplam + kg_oku64(h);
+        h = kg_oku64(h + 8);
+    }
+    ver toplam;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64 = kas_baslat();
+    eğer n < 2 { uart_satir("ARM BELLEK HATA"); ver 1; }
+    değişken d: tam64 = 0; değişken alan: tam64 = 0; değişken k: tam64 = 0;
+    güvensiz {
+        değişken ham: *tam8 = malloc(256 + n * KAB_TUR * 24 + 8*KAF_ADET);
+        d = ham olarak tam64; alan = kas_kayitlar; k = kaf_yonetim;
+        değişken p: *tam64 = (&kab_tablo) olarak *tam64; *p = d;
+    }
+    eğer d == 0 { ver 1; }
+    kg_yaz64(d, 0);
+    değişken yedek: tam64 = d + 256 + n*KAB_TUR*24;
+    değişken i: tam64 = 0;
+    iken i < KAF_ADET {
+        değişken f: tam64 = kaf_ayir(); eğer f == 0 { ver 1; }
+        kg_yaz64(yedek+i*8,f); i = i+1;
+    }
+    eğer kaf_ayir() != 0 { ver 1; }
+    i = 0;
+    iken i < KAF_ADET {
+        eğer değil kaf_iade(kg_oku64(yedek+i*8)) { ver 1; }
+        i = i+1;
+    }
+    eğer kaf_iade(kg_oku64(yedek)) veya kaf_iade(1) { ver 1; }
+    kg_yaz64(d+8, kab_bos_bayt()); kg_yaz64(d+24, kg_oku64(k+136));
+    i = 0;
+    iken i < n {
+        değişken p: tam64 = alan + i*KAS_KAYIT;
+        kg_yaz64(p+480, kg_oku64(p+464)); kg_yaz64(p+488, kg_oku64(p+472));
+        eğer i > 0 ve değil kas_is_ver(p,kab_isci_adr(),d) { ver 1; }
+        i = i+1;
+    }
+    kab_isci(alan,d);
+    i = 1;
+    iken i < n {
+        değişken bas: tam64 = kgic_sayac();
+        iken kas_edin(alan+i*KAS_KAYIT+264) != 0 {
+            eğer kgic_sayac()-bas > 4*kz_cntfrq() { uart_satir("ARM BELLEK HATA"); ver 1; }
+        }
+        i = i+1;
+    }
+    kg_yaz64(d+16,kab_bos_bayt()); kg_yaz64(d+32,kg_oku64(k+136));
+    i = 0;
+    iken i < n {
+        değişken p: tam64 = alan+i*KAS_KAYIT;
+        kg_yaz64(p+480,kg_oku64(p+464)-kg_oku64(p+480));
+        kg_yaz64(p+488,kg_oku64(p+472)-kg_oku64(p+488)); i=i+1;
+    }
+    eğer kas_edin(d) != 0 { uart_satir("ARM BELLEK HATA"); ver 1; }
+    uart_satir("ARM BELLEK OK"); ver 0;
+}

@@ -694,3 +694,26 @@ SGI hata: b'ARM SGI HATA\n', çağrı/yanıt=[(0, 1), (1, 0)]
 ```
 
 Üç bağımsız kapı da rc=1.
+
+## Bölüm 12 — Kilitli heap ve fiziksel çerçeveler
+
+Birleşik ARM kaynağında malloc/free, aynı heap algoritmasının IRQ kapalı kilit sarmalına bağlandı. Kaynak heap dosyası değişmedi. SMP açılınca BSP kimlik eşlemeli RAM’den 256 × 4 KiB’lik bitişik, sayfa hizalı bir rezerv alıyor. Fiziksel çerçeve kilit seviyesi 20, heap seviyesi 30. Tek CPU’da yeni rezerv veya aktif kilit yok. Eski x86 bağlayıcı yolunun calistir_bm_x86_smp_bellek kapısı da geçti.
+
+Her turda bütün CPU’lar hem bir heap bloğu hem bir çerçeve tutuyor. Host 64 turdaki eşzamanlı aralıkların tümünü ve sahip imzalarını denetledi. Tükenme, iade sonrası yeniden kullanım, çift iade ve hizasız iade reddi de kontrol edildi. Önce/sonra heap hesabı henüz ayrılmamış bayt + serbest blok boyutlarıdır.
+
+```text
+AP çağrı ağında 47 işlev, bölge tahsis çağrısı 0
+ARM BELLEK tcg v2 n=4 durum=b'ARM BELLEK OK' hata=0 heap=15531168/15531168 çerçeve=256/256 CPU ham tahsis=[64, 64, 64, 64]
+ARM BELLEK tcg v2 n=8 durum=b'ARM BELLEK OK' hata=0 heap=15457440/15457440 çerçeve=256/256 CPU ham tahsis=[64, 64, 64, 64, 64, 64, 64, 64]
+ARM BELLEK kvm v3 n=4 durum=b'ARM BELLEK OK' hata=0 heap=15531168/15531168 çerçeve=256/256 CPU ham tahsis=[64, 64, 64, 64]
+ARM BELLEK kvm v3 n=8 durum=b'ARM BELLEK OK' hata=0 heap=15457440/15457440 çerçeve=256/256 CPU ham tahsis=[64, 64, 64, 64, 64, 64, 64, 64]
+```
+
+AP girişinin ve gerçek BLR hedefinin özyinelemeli LLVM çağrı denetiminde bölge tahsis çağrısı sıfır. AP başına dinamik ham heap tahsis ve iade sayısı da tam 64; her kayıt deneyin beklediği işçi tahsisidir. Tek vCPU’da ilk bölümdeki heap değerleri üç kez aynen ölçüldü.
+
+Sabotajda AP’nin heap tahsis ve iade girişlerindeki bilet kilidi kaldırıldı. Sahiplik denetimi serbest listeye ilk yazımdan önce tahsisi reddetti. KVM’de 4 ve 8 CPU kapıları rc=1 verdi. Bütün çerçeveler ve heap baytları geri geldi. Sahiplik denetimini de atlayıp canlı allocator üzerinde çift sahiplik ya da bellek bozulması üretme deneyi uygulanmadı.
+
+```text
+ARM BELLEK kvm v3 n=4 durum=b'ARM BELLEK HATA' hata=1 heap=15531168/15531168 çerçeve=256/256 CPU ham tahsis=[1, 0, 0, 0]
+ARM BELLEK kvm v3 n=8 durum=b'ARM BELLEK HATA' hata=1 heap=15457440/15457440 çerçeve=256/256 CPU ham tahsis=[1, 0, 0, 0, 0, 0, 0, 0]
+```

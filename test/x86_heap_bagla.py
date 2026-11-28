@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 
-def bagla(yol):
+def bagla(yol, *, arm=False):
     metin = yol.read_text(encoding="utf-8")
     for islem in ("ayir", "iade"):
         kaynak = f"kem_heap_{islem}"
@@ -14,6 +14,9 @@ def bagla(yol):
         if metin.count(imza) != 1 or f"çıplak işlev {hedef}(" not in metin:
             raise ValueError(f"{yol}: {islem} için tek heap girişi ve SMP sarmalı gerekli")
         metin = metin.replace(imza, imza.replace(kaynak, hedef))
+    if arm:
+        yol.write_text(metin, encoding="utf-8")
+        return
     # Ortak görev/kanal paniği de SMP açılışından sonra aynı sahip seçimine girer.
     panik = "çıplak işlev kem_panik(m: metin) {"
     if metin.count(panik) != 1:
@@ -23,4 +26,7 @@ def bagla(yol):
 
 
 if __name__ == "__main__":
-    bagla(Path(sys.argv[1]))
+    if sys.argv[1:2] == ["--arm"]:
+        bagla(Path(sys.argv[2]), arm=True)
+    else:
+        bagla(Path(sys.argv[1]))

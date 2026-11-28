@@ -1,0 +1,80 @@
+// RAM kimlik eşlemelidir. BSP heap'ten bir kez ayırdığı bitişik rezervi 4 KiB
+// fiziksel çerçevelere böler; rezerv bir daha genel heap'e verilmez.
+// Kilit 0 çerçeve (sıra 20), kilit 64 heap (sıra 30). Tek CPU'da rezerv sıfırdır.
+sabit KAF_ADET: tam64 = 256;
+küresel değişken kaf_yonetim: tam64 = 0;
+
+çıplak işlev kaf_kur() -> mantıksal {
+    eğer kaf_yonetim != 0 { ver doğru; }
+    değişken meta: *tam8 = kem_heap_ayir(320 + KAF_ADET * 8);
+    eğer (meta olarak tam64) == 0 { ver yanlış; }
+    değişken havuz: *tam8 = kem_heap_ayir(KAF_ADET * 4096 + 4095);
+    eğer (havuz olarak tam64) == 0 { kem_heap_iade(meta); ver yanlış; }
+    değişken k: tam64 = (((meta olarak tam64) + 63) / 64) * 64;
+    kak_kur(k, 20); kak_kur(k + 64, 30);
+    kg_yaz64(k + 128, (((havuz olarak tam64) + 4095) / 4096) * 4096);
+    kg_yaz64(k + 136, KAF_ADET); kg_yaz64(k + 144, 0);
+    değişken i: tam64 = 0;
+    iken i < KAF_ADET { kg_yaz64(k + 256 + i*8, 0); i = i + 1; }
+    değişken adr: *tam64 = (&kaf_yonetim) olarak *tam64; *adr = k;
+    ver doğru;
+}
+
+çıplak işlev smp_heap_ayir(n: tam64) -> *tam8 {
+    eğer kaf_yonetim == 0 { ver kem_heap_ayir(n); }
+    değişken k: tam64 = kaf_yonetim + 64;
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver 0 olarak *tam8; }
+    // Sahiplik doğrulanmadan serbest listeye veya bump adresine yazma.
+    eğer kg_oku64(k + 24) != kak_sahip() { kak_irq_geri(f); ver 0 olarak *tam8; }
+    değişken p: *tam8 = kem_heap_ayir(n);
+    değişken yerel: tam64 = kas_yerel();
+    eğer yerel != 0 ve (p olarak tam64) != 0 {
+        kg_yaz64(yerel + 464, kg_oku64(yerel + 464) + 1);
+    }
+    kak_kesmesiz_birak(k, f);
+    ver p;
+}
+çıplak işlev smp_heap_iade(p: *tam8) {
+    eğer kaf_yonetim == 0 { kem_heap_iade(p); ver; }
+    değişken k: tam64 = kaf_yonetim + 64;
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver; }
+    eğer kg_oku64(k + 24) != kak_sahip() { kak_irq_geri(f); ver; }
+    kem_heap_iade(p);
+    değişken yerel: tam64 = kas_yerel();
+    eğer yerel != 0 ve (p olarak tam64) != 0 {
+        kg_yaz64(yerel + 472, kg_oku64(yerel + 472) + 1);
+    }
+    kak_kesmesiz_birak(k, f);
+}
+çıplak işlev kaf_ayir() -> tam64 {
+    değişken k: tam64 = kaf_yonetim;
+    eğer k == 0 { ver 0; }
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver 0; }
+    değişken bos: tam64 = kg_oku64(k + 136);
+    değişken sonuc_pa: tam64 = 0;
+    eğer bos > 0 {
+        değişken i: tam64 = kg_oku64(k + 144);
+        iken kg_oku64(k + 256 + i*8) != 0 { i = (i + 1) % KAF_ADET; }
+        kg_yaz64(k + 256 + i*8, 1); kg_yaz64(k + 136, bos - 1);
+        kg_yaz64(k + 144, (i + 1) % KAF_ADET);
+        sonuc_pa = kg_oku64(k + 128) + i*4096;
+    }
+    kak_kesmesiz_birak(k, f);
+    ver sonuc_pa;
+}
+çıplak işlev kaf_iade(pa: tam64) -> mantıksal {
+    değişken k: tam64 = kaf_yonetim;
+    eğer k == 0 { ver yanlış; }
+    değişken taban: tam64 = kg_oku64(k + 128);
+    eğer pa < taban veya pa >= taban + KAF_ADET * 4096 veya (pa & 4095) != 0 { ver yanlış; }
+    değişken i: tam64 = (pa - taban) / 4096;
+    değişken f: tam64 = kak_kesmesiz_al(k);
+    eğer f < 0 { ver yanlış; }
+    değişken var_mi: mantıksal = kg_oku64(k + 256 + i*8) != 0;
+    eğer var_mi { kg_yaz64(k + 256 + i*8, 0); kg_yaz64(k + 136, kg_oku64(k + 136) + 1); }
+    kak_kesmesiz_birak(k, f);
+    ver var_mi;
+}
