@@ -7,7 +7,7 @@ from arm_dtb import dugumler, kok_reg
 from calisma_dizini import calisma_dizini
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
-from qemu_arm import hizlandirici, komut
+from qemu_arm import hizlandirici, komut, qemu_ac
 
 
 def derle(kaynak, cikti):
@@ -20,7 +20,8 @@ def derle(kaynak, cikti):
         kart = Path(td) / 'kart.dtb'
         subprocess.run([*dtc, '-o', ornek, kaynak], check=True)
         agac = dugumler(ornek.read_bytes())
-        subprocess.run(komut(['-display', 'none', '-machine', f'dumpdtb={kart}']), check=True)
+        with qemu_ac(komut(['-display', 'none', '-machine', f'dumpdtb={kart}'])) as qemu:
+            qemu.wait(timeout=15)
         qemu = dugumler(kart.read_bytes())
         gic, = [v for v in qemu.values() if b'arm,gic-v3' in v.get('compatible', b'').split(b'\0')]
         # Örneğin kök hücre sayılarını ve alt veriyolunun ranges'ini koru.

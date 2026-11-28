@@ -1,4 +1,5 @@
 """KEMGU ARM konuğunu seçilen hızlandırıcıyla bir seri satırına kadar çalıştırır."""
+from contextlib import contextmanager
 import argparse
 import math
 import os
@@ -32,46 +33,59 @@ def komut(secenekler, *, hiz=None, gic=None):
             '-cpu', 'host' if hiz == 'kvm' else 'cortex-a72', *secenekler]
 
 
+@contextmanager
+def qemu_ac(cmd, **ayar):
+    """Seri ve QMP kapılarının QEMU sürecini aynı çıkış sözleşmesiyle yönetir."""
+    bas = time.monotonic()
+    hiz = cmd[cmd.index('-accel') + 1]
+    with subprocess.Popen(cmd, **ayar) as p:
+        try:
+            yield p
+        finally:
+            once = p.poll()
+            if once is None:
+                p.terminate()
+                try:
+                    p.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+            print(f'ARM QEMU {hiz} rc={p.returncode} süre={time.monotonic()-bas:.3f} sn',
+                  file=sys.stderr, flush=True)
+        # Konuk kendiliğinden çıkmışsa gerçek rc geçerlidir. Linux SIGTERM ve
+        # Windows TerminateProcess yalnız host başarıyı ölçüp durdurduğunda olağan.
+        if once not in (None, 0) or (os.name != 'nt' and p.returncode not in (0, -15)):
+            raise RuntimeError(f'QEMU başarısız: {p.returncode}')
+
+
 def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None):
     desen = re.compile(son.encode())
     cmd = komut([*secenekler, '-monitor', 'none', '-serial', 'stdio'], hiz=hiz, gic=gic)
     bas = time.monotonic()
     # Ayrı dosya tanıtıcıları: konuk yazarken host yalnız yeni gelen baytları okur.
     with seri.open('wb') as cikti, seri.open('rb') as okunan:
-        with subprocess.Popen(cmd, stdin=None if girdi else subprocess.DEVNULL, stdout=cikti) as p:
+        with qemu_ac(cmd, stdin=None if girdi else subprocess.DEVNULL, stdout=cikti) as p:
             kalan_satir = b''
             bulundu = False
-            try:
-                while True:
-                    rc = p.poll()
-                    parcalar = (kalan_satir + okunan.read()).split(b'\n')
-                    kalan_satir = parcalar.pop()
-                    if rc is not None and kalan_satir:
-                        parcalar.append(kalan_satir)
-                    if any(desen.fullmatch(s.rstrip(b'\r')) for s in parcalar):
-                        bulundu = True
-                        break
-                    kalan = sure - (time.monotonic() - bas)
-                    if rc is not None or kalan <= 0:
-                        break
-                    try:
-                        p.wait(timeout=min(0.02, kalan))
-                    except subprocess.TimeoutExpired:
-                        pass
-            finally:
-                if p.poll() is None:
-                    p.terminate()
-                    try:
-                        p.wait(timeout=2)
-                    except subprocess.TimeoutExpired:
-                        p.kill()
-                        p.wait()
-            print(f'ARM QEMU rc={p.returncode} süre={time.monotonic()-bas:.3f} sn seri={seri}',
-                  file=sys.stderr, flush=True)
+            while True:
+                rc = p.poll()
+                parcalar = (kalan_satir + okunan.read()).split(b'\n')
+                kalan_satir = parcalar.pop()
+                if rc is not None and kalan_satir:
+                    parcalar.append(kalan_satir)
+                if any(desen.fullmatch(s.rstrip(b'\r')) for s in parcalar):
+                    bulundu = True
+                    break
+                kalan = sure - (time.monotonic() - bas)
+                if rc is not None or kalan <= 0:
+                    break
+                try:
+                    p.wait(timeout=min(0.02, kalan))
+                except subprocess.TimeoutExpired:
+                    pass
             if not bulundu:
-                raise RuntimeError(f'Beklenen seri satırı gelmedi (üst sınır {sure} sn): {son}')
-            if rc not in (None, 0) or (os.name != 'nt' and p.returncode not in (0, -15)):
-                raise RuntimeError(f'QEMU başarısız: {p.returncode}')
+                raise RuntimeError(f'Beklenen seri satırı gelmedi (üst sınır {sure} sn, {seri}): {son}')
+
 
 
 def main():

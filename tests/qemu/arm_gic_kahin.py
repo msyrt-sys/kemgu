@@ -3,11 +3,10 @@ import argparse
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from qemu_arm import komut
+from qemu_arm import komut, qemu_ac
 
 from arm_dtb import dugumler, kok_reg
 from bekle import qmp_baglan
@@ -43,24 +42,19 @@ def dogrula(q, w, elf, surum, seri):
     return tik
 
 
-def kos(elf, seri, surum, komut):
+def kos(elf, seri, surum, secenekler):
     with calisma_dizini(prefix='arm-gic-',dir=Path('build')) as td:
         w=Path(td).resolve()
         # UNIX soketinin adını kısa tut, uzun worktree yollarında da çalışsın.
         sock=Path(os.path.relpath(w/'qmp'))
         with (w/'qemu.log').open('wb') as log:
-            p=subprocess.Popen([*komut,'-qmp',f'unix:{sock},server=on,wait=off','-no-reboot'],stdout=log,stderr=log)
-            try:
+            with qemu_ac([*secenekler,'-qmp',f'unix:{sock},server=on,wait=off','-no-reboot'],stdout=log,stderr=log) as p:
                 with qmp_baglan(sock,p) as s, s.makefile('rwb',buffering=0) as f:
                     q=Qmp(f,f)
                     wait_for(p,lambda:seri.exists() and seri.read_bytes().splitlines()[-1:]==[b'KEMGU KEM-OS OK'],seconds=12)
                     q.call('stop')
                     tik=dogrula(q,w,elf,surum,seri.read_bytes())
                     print(f'ARM GICv{surum}: konuk DTB, QMP bellek ve {tik} zamanlayıcı kesmesi doğrulandı',flush=True)
-            finally:
-                p.terminate()
-                try:p.wait(timeout=3)
-                except subprocess.TimeoutExpired:p.kill();p.wait()
 
 
 if __name__=='__main__':

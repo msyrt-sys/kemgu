@@ -387,3 +387,48 @@ Geçici dizin: önce 0, sonra 7, yeni 7
   yeni: build/surec_gunluk.ZHSHo6
   yeni: build/surec_gunluk.lv3Zek
 ```
+
+## Bölüm 4 — KVM kapıları ve tam takım
+
+Tek çekirdek duman, KEM-OS ve ARM ağ kapıları gerçek KVM ile çalıştı. Seri ve QMP kullanan yürütücüler süreç kapanış kodunu ve geçen süreyi aynı yerden bildiriyor. Ayrı doğrulamada kendiliğinden rc=7 ile kapanan süreç hata olarak döndü. TCP/HTTP yükleri iki derleyicide host verisiyle eşleşti. Özel DTB kapısında kartın gerçek kesme denetleyicisi ile örneğin hücre ve ranges özellikleri birlikte kullanıldı.
+
+Bölüm 3 tablosunda üç koşumun hepsinde geçen aynı 67 hedefin tarif toplamları eski TCG 1.134,15 sn, yeni TCG 99,69 sn ve KVM 135,16 sn. OS tarifinin KVM değeri, iki TCG denetimini de içeriyor. Bütçe hesabında geçen ölçümlerin en büyüğünün 1,5 katı yukarı yuvarlandı, 60 sn alt sınırı korundu. En az üç başarılı ölçüm arandı. MCS’nin KVM’de başarısız örneği açık kaldı.
+
+Eski ve yeni koşumdaki SMP MCS ELF SHA256 değeri `1736220dd611b873aa7259c9b9f5658f0dbc36631423ef7e068a05a7b591de6d`. QMP’nin duraklama gözlemi ve konuğun döngü sonunda verdiği sayaç Bölüm 3’te. Normal test koşumu hata üretti. İzinli C düzeltmesi yalnız smp_queue_arm.c hazır bayrağına ait.
+
+KVM sürüm seçimi sabotajı izole ölçüm kopyasında yalnız KVM imajında uygulandı. Tam takımın ARM kapısı gerçek v3 donanımı üzerinde `GIC v2` ve `[5] TIMER TIK HATA` verdi, kalem kırmızı oldu. Ön denemede aynı bozuk imaj tek başına da rc=1 verdi.
+
+Tam takımda 20 bin satırlık C bootstrap derleme örneği 0,4012 sn ile mevcut 0,39 sn eşiğini aştı. Aynı kaynakla bağımsız hedef 0,2907 sn ölçtü ve rc=0 verdi. Derleyici, korpus ve eşik dosyaları iki koşumda da aynıydı.
+
+KVM tam ölçümü `3f5aa9f9` üzerinde rc=2. İlk taban 30:35, ikinci taban 32:09. İkinci tabanda üretim dosyaları koşum süresince eski sürümdeyken Git dizini Bölüm 2 commit’ine ilerledi. Birincil karşılaştırma ilk tabanla yapıldı.
+
+```text
+=== ZAMAN RAPORU: duvar saati 28 dk 33 sn · 192 kapı · kapı toplamı 4 sa 25 dk 03 sn · derleme/diğer 00 dk 00 sn ===
+       11 dk 16 sn  %39.5  calistir_bm_x86_acilis_suresi  ⚠ BÜTÇE (676.079 sn > 77 sn)
+       08 dk 28 sn  %29.7  calistir_bm_x86_ekran_fare
+       07 dk 52 sn  %27.5  calistir_bm_x86_dosyalar
+       07 dk 35 sn  %26.6  calistir_bm_x86_ag_saglamlik_self_aktarim
+       07 dk 08 sn  %25.0  calistir_bm_x86_ps2_irq_self
+       06 dk 26 sn  %22.5  calistir_bm_x86_tftp_teshis
+       06 dk 08 sn  %21.5  calistir_kem_os_pc_matris_gpt
+       06 dk 03 sn  %21.2  calistir_kem_os_pc_matris_mbr
+       05 dk 51 sn  %20.5  calistir_bm_x86_v1_tam
+       05 dk 47 sn  %20.2  calistir_bm_x86_kaynak_editor
+       05 dk 43 sn  %20.0  calistir_bm_x86_cok_surec_cocuk
+       05 dk 37 sn  %19.6  calistir_bm_x86_kaynak_cocuk
+       05 dk 26 sn  %19.0  calistir_bm_x86_ps2_irq_c
+       05 dk 16 sn  %18.5  calistir_bm_x86_apic
+       05 dk 11 sn  %18.1  calistir_bm_x86_tcp_kayip
+       03 dk 01 sn  %10.6  calistir_cekirdek_onbellek  ⚠ BÜTÇE (181.117 sn > 138 sn)
+       01 dk 44 sn  % 6.1  calistir_bm_x86_disk_hata  ⚠ BÜTÇE (104.473 sn > 102 sn)
+       01 dk 42 sn  % 6.0  calistir_asan_denetim  ⚠ BÜTÇE (101.953 sn > 83 sn)
+       01 dk 35 sn  % 5.5  calistir_bm_x86_pci16  ⚠ BÜTÇE (94.568 sn > 84 sn)
+       01 dk 29 sn  % 5.2  calistir_codegen_diff  ⚠ BÜTÇE (89.073 sn > 60 sn)
+       00 dk 20 sn  % 1.1  calistir_gorev_rho  bütçe yok
+       00 dk 11 sn  % 0.6  calistir_derleme_olcum  🔴
+  başarısız: calistir_derleme_olcum
+  disk: build 5.5G · boş 214 GiB
+Disk build: önce 5446688768 B, sonra 5804302336 B, büyüme +357613568 B
+Geçici dizin: önce 0, sonra 1, yeni 1
+  yeni: build/derleme-olcum.o3nMjc
+```

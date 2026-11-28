@@ -48,3 +48,7 @@ DTB seçimi, GICR eşleme ve uyandırma, PPI, grup 1 CPU arayüzü, IAR/EOI ve S
 ## Bölüm 3 — ARM QEMU yürütücüsü (kısmi)
 
 TCG/KVM seçimi, satırla çıkış, gerçek dönüş kodu ve seri dosyası merkezi yürütücüde. 69 sabit bekleme taşındı. OS kapısı ayrıca iki TCG sürümünü ve uygun makinede KVM'yi QMP ile denetliyor. Ağ ve özel DTB kapıları aynı seçimi kullanıyor. Duman tarifi 8,042 saniyeden TCG'de 0,339, KVM'de 0,298 saniyeye indi. Taşınan hedeflerin TCG ölçümü rc=0. KVM'de yalnız MCS örneği aralıklı kırmızı. Altı etkin ağ keşfi/pentest hedefi eski tariflerinde. Yanlış bitiş satırı ve /dev/kvm yokken zorunlu KVM denemelerinin ikisi de rc=1 verdi. Hedef bazında süreler, MCS konuk ölçümü ve kapsam bulgularda. Ölçüm ve uygulama 00:04–00:17 arasında tamamlandı.
+
+## Bölüm 4 — KVM kapıları ve süre ölçümü (kısmi)
+
+Aynı imaj GICv2/TCG, GICv3/TCG ve GICv3/KVM üzerinde geçti. QMP ve seri koşumlarının çıkış denetimi ortaklaştırıldı. KVM tam takımında 192 kapı, 28 dk 33 sn, rc=2. Tek kırmızı 20 bin satır derleme süresi (0,4012 sn > 0,39 sn), bağımsız tekrar 0,2907 sn ve rc=0. Tam takımın KVM imajında v2 seçimine zorlayan gerçek sabotaj ARM kapısını kırmızıya çevirdi. Bölüm kapıları normal kaynakla rc=0. ARM bütçeleri ölçümlerle güncellendi. Standart MCS testindeki KVM hatası ve altı etkin ağ keşfi/pentest hedefi açık. Bölüm süresi 33 dk 10 sn.

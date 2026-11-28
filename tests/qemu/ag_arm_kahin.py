@@ -9,7 +9,6 @@ import sys
 import socket
 from socketserver import ThreadingTCPServer, BaseRequestHandler
 import struct
-import subprocess
 from calisma_dizini import calisma_dizini
 import threading
 import time
@@ -18,7 +17,7 @@ from dalga12_kahin import Qmp, wait_for
 from pcap_oku import pcap_kayitlari
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
-from qemu_arm import komut
+from qemu_arm import komut, qemu_ac
 
 TCP = bytes((i*37+i//251)&255 for i in range(1<<20))
 HTTP = bytes((i*11+i//137)&255 for i in range((1<<20)-117))
@@ -78,15 +77,10 @@ def arm_ac(w,imaj,net,es,yerel,tcp,http):
              '-device','virtio-blk-device,drive=d0','-netdev',net,'-device','virtio-net-device,netdev=n0,mac=52:54:00:17:00:17',
              '-object',f'filter-dump,id=tel,netdev=n0,file={w}/arm.pcap','-serial',f'file:{seri}',
              '-qmp',f'unix:{yol},server=on,wait=off','-kernel',str(imaj)])
-        p=subprocess.Popen(cmd,stdout=log,stderr=log)
-        try:
+        with qemu_ac(cmd, stdout=log, stderr=log) as p:
             with qmp_baglan(yol,p,sure=15) as s:
                 with s.makefile('wb',buffering=0) as f,s.makefile('rb') as r:
                     yield Qmp(f,r),p,seri
-        finally:
-            if p.poll() is None:
-                p.kill()
-            p.wait()
 
 
 def kos(w,img):
