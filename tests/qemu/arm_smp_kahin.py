@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import struct
 import sys
+from time import monotonic
 
 from arm_dtb import dugumler
 from bekle import bekle, qmp_baglan
@@ -80,17 +81,65 @@ def dogrula(q, w, sim, seri, n):
     return kayit
 
 
+def tik_oranlari(q, p, w, sim, n):
+    alan = sayac(q, w, sim['kas_kayitlar'])
+
+    def ornek():
+        bas = monotonic()
+        if n == 1:
+            tik = [sayac(q, w, sim['kem_tik'])]
+        else:
+            veri = bellek(q, w, alan, n * 256)
+            tik = [r[16] for r in struct.iter_unpack('<32Q', veri)]
+        return tik, (bas + monotonic()) / 2
+
+    ilk, bas = ornek()
+    son, bit = bekle('her CPU üzerinde 50 PPI', ornek,
+                     lambda v: all(b-a >= 50 for a,b in zip(ilk,v[0])),
+                     aralik=.02, sure=5, surec=p)
+    return [(b-a)/(bit-bas) for a,b in zip(ilk,son)]
+
+
+def yerel_tik(q, w, seri, kayit, gic, hiz):
+    okunan = re.findall(rb'^ARM TIK ([0-9a-f]+) adet=([0-9a-f]+) sure=([0-9a-f]+)\r?$',
+                        seri, re.M)
+    assert len(okunan) == len(kayit)
+    hizlar = []
+    rdler = set()
+    for i, (r, metin) in enumerate(zip(kayit, okunan)):
+        assert tuple(int(v,16) for v in metin) == (i,r[25],r[26])
+        assert r[25] >= 25 and r[23] == r[27] // 100
+        hizlar.append(r[25]*r[27]/r[26])
+        assert r[30] & (1 << 27), (i, r[30])
+        if gic == 3:
+            rd = r[22]
+            assert rd and rd not in rdler
+            rdler.add(rd)
+            aff = (r[1] & 0xffffff) | ((r[1] >> 8) & 0xff000000)
+            assert r[28] >> 32 == aff and r[29] & 6 == 0, (i, r[28:30])
+            if hiz == 'tcg':
+                assert sayac(q, w, rd+8) == r[28]
+                assert not sayac(q, w, rd+20, 4) & 6
+                assert sayac(q, w, rd+65536+256, 4) & (1 << 27)
+    return hizlar
+
+
 def dene(elf, imaj, kullanici, n, hiz, gic):
     with calisma_dizini(prefix='arm-smp-') as td:
         w = Path(td)
         sim = semboller(elf)
         with makine(w, imaj, kullanici, n, hiz, gic) as (q, p, seri):
             kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
-                          lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b,
+                          lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b or b'ARM SMP TIK HATA' in b,
                           sure=20, surec=p)
             assert b'KEMGU KEM-OS OK' in kayit.splitlines(), kayit[-500:]
+            host = tik_oranlari(q, p, w, sim, n)
             q.call('stop')
             sonuc = dogrula(q, w, sim, kayit, n)
+            konuk = yerel_tik(q, w, kayit, sonuc, gic, hiz)
+            print(f'ARM PPI {hiz} v{gic} n={n} seri/QMP={[round(v, 1) for v in konuk]} '
+                  f'host/QMP={[round(v, 1) for v in host]} Hz', flush=True)
+            assert all(75 <= v <= 125 for v in host + konuk), (host, konuk)
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
                   f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)

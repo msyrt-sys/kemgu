@@ -899,11 +899,18 @@ işlev main() -> tam32 {
     değişken cpu_sayi: tam64 = kas_baslat();
     eğer cpu_sayi < 1 { uart_satir("ARM SMP BASLATMA HATA"); ver 1; }
     eğer cpu_sayi > 1 {
+        eğer değil kas_tik_ornekle() { uart_satir("ARM SMP TIK HATA"); ver 1; }
         değişken no: tam32 = 0;
         iken no < (cpu_sayi olarak tam32) {
             uart_metin("ÇEKİRDEK ");
             eğer no == 0 { uart_bayt(48); } değilse { uart_tam_yardim(no); }
             uart_satir(" ÇEVRİMİÇİ");
+            değişken p: tam64 = 0;
+            güvensiz { p = kas_kayitlar + (no olarak tam64) * KAS_KAYIT; }
+            uart_metin("ARM TIK "); uart_onaltilik(no olarak dtam64);
+            uart_metin(" adet="); uart_onaltilik(kg_oku64(p + 200) olarak dtam64);
+            uart_metin(" sure="); uart_onaltilik(kg_oku64(p + 208) olarak dtam64);
+            uart_satir("");
             no = no + 1;
         }
     }

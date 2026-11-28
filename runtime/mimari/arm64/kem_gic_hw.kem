@@ -137,6 +137,12 @@ isb"# bozulan("~{x9}") bozulan("~{memory}") }
     ver doğru;
 }
 
+// GICv2'nin CPU arayüzü ve PPI açma kaydı her çekirdekte bankalıdır.
+çıplak işlev kgic_v2_yerel_kur() -> mantıksal {
+    kgic_yaz32(kgic_cpu + 4, 255);
+    kgic_yaz32(kgic_cpu, 1);
+    ver kgic_ppi_ac(kgic_dist, KZ_TIMER_IRQ);
+}
 çıplak işlev kgic_kur() -> tam32 {
     değişken dtb: tam64 = kdtb_adres();
     eğer kdtb_gecerli_mi(dtb) != 1 { ver 0; }
@@ -149,9 +155,7 @@ isb"# bozulan("~{x9}") bozulan("~{memory}") }
         eğer cpu == 0 veya değil kgic_aygit_mi(cpu) { ver 0; }
         kgic_cpu = cpu;
         kgic_yaz32(dist, 1);
-        kgic_yaz32(kgic_cpu+4, 255);
-        kgic_yaz32(kgic_cpu, 1);
-        eğer değil kgic_ppi_ac(dist, KZ_TIMER_IRQ) { ver 0; }
+        eğer değil kgic_v2_yerel_kur() { ver 0; }
         ver 2;
     }
     değişken rd: tam64 = kgic_rd_bul(dtb,dugum,kgic_mpidr());

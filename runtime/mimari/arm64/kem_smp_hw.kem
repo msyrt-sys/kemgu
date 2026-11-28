@@ -9,6 +9,13 @@ küresel değişken kas_adet: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"stlr $1, [$0]
 sev"# girdi("r",p) girdi("r",v) bozulan("~{memory}") } }
 }
+// IRQ kendi sayacının tek yazarıdır. Host/BSP anketi için bırakma yeterli;
+// her periyodik kesmede öteki çekirdekleri SEV ile uyandırma.
+çıplak işlev kas_tik_artir(adres: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldr x9, [$0]
+add x9, x9, #1
+stlr x9, [$0]"# girdi("r", adres) bozulan("~{x9}") bozulan("~{memory}") } }
+}
 çıplak işlev kas_edin(p: tam64) -> tam64 {
     değişken v: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldar $0, [$1]"# çıktı("=r",&v) girdi("r",p) bozulan("~{memory}") } }
@@ -44,8 +51,38 @@ str x9, [$0, #160]
 mrs x9, tcr_el1
 str x9, [$0, #168]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
 }
+// TPIDR henüz kurulmadan önce BSP tek çekirdek yolunda kalır.
+çıplak işlev kas_yerel() -> tam64 {
+    eğer kas_adet < 2 { ver 0; }
+    değişken p: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, tpidr_el1"# çıktı("=r",&p) } }
+    ver p;
+}
+
+// KVM'in çekirdek içi VGIC durumu konuk MMIO okumasıyla gözlenir.
+çıplak işlev kas_ppi_kaydet(p: tam64) {
+    değişken banka: tam64 = kgic_dist;
+    eğer kgic_surum == 3 {
+        değişken rd: tam64 = kg_oku64(p + 176);
+        kg_yaz64(p + 224, kgic_oku64(rd + 8));
+        kg_yaz64(p + 232, kgic_oku32(rd + 20) olarak tam64);
+        banka = rd + 65536;
+    }
+    kg_yaz64(p + 240, kgic_oku32(banka + 256) olarak tam64);
+}
 çıplak işlev kem_arm_ap(p: tam64) {
     kas_kendini_kaydet(p);
+    eğer kgic_surum == 3 {
+        eğer değil kgic_v3_yerel_kur(kg_oku64(p + 176)) { ver; }
+    } değilse {
+        eğer değil kgic_v2_yerel_kur() { ver; }
+    }
+    kas_ppi_kaydet(p);
+    değişken aralik: tam64 = kz_cntfrq() / 100;
+    kg_yaz64(p + 184, aralik);
+    kz_cntv_tval(aralik);
+    kz_cntv_ctl(1);
+    kz_irq_ac();
     kas_yayin(p + 64, 1);
     iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
 }
@@ -88,16 +125,24 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     iken i < n * KAS_KAYIT { kg_yaz64(alan + i, 0); i = i + 8; }
     eğer kdtb_cpu_tara(dt, alan, KAS_KAYIT, bsp) != n { ver -1; }
     değişken kp: *tam64 = (&kas_kayitlar) olarak *tam64; *kp = alan;
-    değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
+    kg_yaz64(alan + 176, kgic_bsp_rd); kg_yaz64(alan + 184, kem_timer_aralik);
+    değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
+    kas_ppi_kaydet(alan);
     kas_mmid(alan);
     kas_kendini_kaydet(alan);
     kas_yayin(alan + 64, 1);
+    değişken gic: tam64 = kdtb_gic_dugum(dt);
     i = 1;
     iken i < n {
         değişken p: tam64 = alan + i * KAS_KAYIT;
         kg_yaz64(p, i);
         kg_yaz64(p + 16, alan + n * KAS_KAYIT + i * KAS_YIGIN);
+        eğer kgic_surum == 3 {
+            değişken rd: tam64 = kgic_rd_bul(dt, gic, kg_oku64(p + 8));
+            eğer rd == 0 { ver -1; }
+            kg_yaz64(p + 176, rd);
+        }
         kas_mmid(p);
         kas_yayin(p + 56, 1);
         // AP ilk yüklerini MMU kapalı yapar. Kimlik ve tablo kayıtlarını PoC'ye temizle.
@@ -125,4 +170,35 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
         i = i + 1;
     }
     ver n;
+}
+
+
+// Aynı duvar saati aralığında tüm işlemcilerin gerçek PPI sayısını örnekle.
+// Her tık sayacının tek yazarı o çekirdeğin IRQ işleyicisidir.
+çıplak işlev kas_tik_ornekle() -> mantıksal {
+    değişken i: tam64 = 0;
+    değişken bas: tam64 = kgic_sayac();
+    değişken hz: tam64 = kz_cntfrq();
+    iken i < kas_adet {
+        değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        kg_yaz64(p + 192, kas_edin(p + 128));
+        i = i + 1;
+    }
+    i = 0;
+    iken i < kas_adet {
+        değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        iken kas_edin(p + 128) - kg_oku64(p + 192) < 25 {
+            eğer kgic_sayac() - bas >= 2 * hz { ver yanlış; }
+        }
+        i = i + 1;
+    }
+    değişken sure: tam64 = kgic_sayac() - bas;
+    i = 0;
+    iken i < kas_adet {
+        değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        kg_yaz64(p + 200, kas_edin(p + 128) - kg_oku64(p + 192));
+        kg_yaz64(p + 208, sure); kg_yaz64(p + 216, hz);
+        i = i + 1;
+    }
+    ver doğru;
 }

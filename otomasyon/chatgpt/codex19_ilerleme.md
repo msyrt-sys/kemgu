@@ -68,3 +68,7 @@ Temiz ve dört NOP’lu ELF ile KVM’de iki ve dört vCPU üzerinde 100’er a�
 ## Bölüm 8 — İkincil ARM çekirdekleri
 
 DTB keşfi, HVC/SMC PSCI çağrısı ve ayrı yığın/vektör/MMU/FP/TPIDR kullanan AP girişi eklendi. 1/2/4/8 vCPU, TCG v2/v3 ve KVM v3 olmak üzere 12 hücre geçti. Örtüşen yığın SP kurulmadan reddedildi; başarısız CPU_ON dönüş kodu görmezden gelindiğinde çevrimiçi kapısı kırmızı kaldı. İki sabotaj rc=1. Tek CPU heap tabanı korundu. Sıralı faz satırları aynı, tekrar sayısına bağlı ham UART farklı. Bölüm kapıları rc=0. Süre 9 dakika.
+
+## Bölüm 9 — Her CPU’da GIC ve CNTV
+
+V2 bankalı kayıtlar ve v3 yeniden dağıtıcıları üzerinden her CPU, kendi PPI 27 kesmesini kullandı. 12 matris hücresinde seri, QMP ve host zamanı doğrulandı. Yalnız BSP’yi uyandıran sabotaj TCG’de rc=1, KVM’de rc=0. KVM’in çekirdek içi VGIC gözlem farkı ve ölçülen tıklar bulgularda. Bölüm kapıları rc=0. Süre 5 dakika.

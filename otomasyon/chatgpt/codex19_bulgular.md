@@ -566,3 +566,38 @@ AP çevrimiçi= 0 CPU_ON ret= -2
 ```
 
 Tek vCPU GICv2/TCG üç tekrarda bölüm 1 ile aynı heap’i verdi: bump 918624, henüz kullanılmayan 15858592 bayt, 24 serbest blokta 787392 bayt. ARM’de bu sürümde çerçeve serbest listesi bulunmuyor. Tek CPU’da yeni çevrimiçi satırı yok. Önceki bütün sıralı faz ve GIC satırları aynıdır. Tüm ham UART akışında çalışma hızına bağlı yinelenen boş satırların ve eski izolasyon tanısının sayısı değişti; bayt düzeyinde eşitlik iddiası yok.
+
+## Bölüm 9 — Çekirdek başına PPI 27
+
+BSP her MPIDR için DTB ve GICR_TYPER’dan yeniden dağıtıcıyı buluyor. İlgili AP kendi WAKER, IGROUPR, PPI ve sistem yazmaçlarını kuruyor. V2’de her çekirdek kendi bankalı GICC ve ISENABLER0 kayıtlarını kullanıyor. CNTV aralığı yerel CNTFRQ/100. Bir tık sayacının tek yazarı yerel IRQ. STLR/LDAR ile BSP bunu gözleyebiliyor. Tek CPU mevcut küresel sayacı kullanıyor. BSP dışındaki CPU’lar eski tek CPU önkesme tablosuna girmiyor.
+
+BSP en az 25 yerel kesmeyi örnekliyor. Host seri sonuçlarını aynı anlık QMP RAM kayıtlarıyla karşılaştırıp sonraki 50 kesmeyi kendi monotonik saatiyle ölçüyor. Tek CPU’nun seri ve QMP oranı ayrıca Bölüm 6 kapısında ölçülüyor.
+
+```text
+ARM PPI tcg v2 n=1 seri/QMP=[] host/QMP=[97.2] Hz
+ARM PPI tcg v2 n=2 seri/QMP=[99.1, 99.1] host/QMP=[97.9, 97.9] Hz
+ARM PPI tcg v2 n=4 seri/QMP=[99.1, 99.1, 99.1, 99.1] host/QMP=[98.7, 98.7, 98.7, 98.7] Hz
+ARM PPI tcg v2 n=8 seri/QMP=[99.6, 99.6, 99.6, 99.6, 99.6, 99.6, 99.6, 99.6] host/QMP=[97.9, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8] Hz
+ARM PPI tcg v3 n=1 seri/QMP=[] host/QMP=[97.4] Hz
+ARM PPI tcg v3 n=2 seri/QMP=[97.3, 97.3] host/QMP=[99.7, 97.8] Hz
+ARM PPI tcg v3 n=4 seri/QMP=[98.3, 98.3, 98.3, 98.3] host/QMP=[99.4, 99.4, 99.4, 99.4] Hz
+ARM PPI tcg v3 n=8 seri/QMP=[99.3, 99.3, 99.3, 99.3, 99.3, 99.3, 99.3, 99.3] host/QMP=[98.5, 98.5, 98.5, 98.5, 98.5, 98.5, 98.5, 98.5] Hz
+ARM PPI kvm v3 n=1 seri/QMP=[] host/QMP=[100.6] Hz
+ARM PPI kvm v3 n=2 seri/QMP=[100.0, 100.0] host/QMP=[100.7, 100.7] Hz
+ARM PPI kvm v3 n=4 seri/QMP=[100.0, 100.0, 100.0, 100.0] host/QMP=[100.1, 100.1, 100.1, 100.1] Hz
+ARM PPI kvm v3 n=8 seri/QMP=[100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0] host/QMP=[100.3, 100.3, 100.3, 100.3, 100.3, 100.3, 100.3, 100.3] Hz
+```
+
+İlk KVM denemesinde QMP pmemsave çekirdek içi VGIC ISENABLER durumundan sıfır döndürdü; aynı konukta gerçek PPI kesmeleri ilerliyordu. AP artık kendi TYPER/WAKER/ISENABLER donanım okumalarını RAM’e kaydediyor. TCG’de bu kayıtlar ayrıca QMP MMIO okumalarıyla eşleşiyor. KVM’de QMP RAM ve gözlenen bağımsız kesme hızları kullanılıyor.
+
+Yalnız BSP, GICR_WAKER.ProcessorSleep bitini temizlesin değişikliği gerçek çekirdeğe derlendi.
+
+```text
+tcg b'ARM SMP BASLATMA HATA' BSP/AP tık [197, 0] AP çevrimiçi 0
+kvm b'KEMGU KEM-OS OK' BSP/AP tık [25, 25] AP çevrimiçi 1
+TCG kapı rc=1; KVM kapı rc=0.
+```
+
+KVM’de WAKER adımı çıkarıldığında AP’nin gerçek kesmeleri devam etti. Sabotaj bu arka uçta sessiz. TCG aynı imajda AP’nin sıfır kesmede kaldığını ve çevrimiçi olamadığını gösterdi.
+
+Aynı birleşik kaynağı self-host derleyici de üretti. KVM v3 n=4 bağımsız SMP kâhini rc=0; dört çekirdeğin her birinde seri/QMP 100,0 Hz ve host/QMP 99,9 Hz.
