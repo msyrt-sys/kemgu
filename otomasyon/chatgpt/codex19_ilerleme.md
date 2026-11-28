@@ -1,0 +1,42 @@
+# Dalga 19 ilerleme kaydı
+
+Başlangıç 2026-11-28T23:11:21+03:00.
+
+## Bölüm 1 — ARM tabanı ve KVM
+
+76 gerçek ARM çağrısı, 74 araç kontrolü ve Python ağ koşumu ayrıldı. Duman çekirdeği iki hızlandırıcıda geçti. TCG/GICv2 aynı OS imajının son satırına ulaştı. TCG/GICv3 sekiz, KVM/GICv3 34 OK satırından sonra son başarı satırına ulaşamadı. Sanal sayacın frekansı TCG’de 62,5 MHz, KVM’de 1 GHz. İş kuyruğunda 20’şer denemenin TCG’de 1, KVM’de 3 tanesi KISMI oldu. DTB ve tek çekirdek heap tabanı bağımsız okundu. Taban tam takım rc=2, eski ARM kapılarının koşumu rc=0. Bölüm süresi 36 dk 4 sn. Ölçüm bölümünde sabotaj istenmedi.
+
+```text
+=== ZAMAN RAPORU: duvar saati 30 dk 35 sn · 193 kapı · kapı toplamı 4 sa 47 dk 30 sn · derleme/diğer 02 dk 21 sn ===
+       08 dk 54 sn  %29.1  calistir_bm_x86_ekran_fare
+       08 dk 54 sn  %29.1  calistir_bm_x86_ag_saglamlik_self_aktarim
+       08 dk 31 sn  %27.9  calistir_bm_x86_ps2_irq_self
+       08 dk 27 sn  %27.6  calistir_bm_x86_dosyalar  🔴
+       06 dk 58 sn  %22.8  calistir_bm_x86_tftp_teshis
+       06 dk 49 sn  %22.3  calistir_bm_x86_ps2_irq_c
+       06 dk 34 sn  %21.5  calistir_bm_x86_v1_tam
+       06 dk 33 sn  %21.4  calistir_bm_x86_kaynak_editor
+       06 dk 21 sn  %20.8  calistir_bm_x86_cok_surec_cocuk
+       06 dk 12 sn  %20.3  calistir_bm_x86_kaynak_cocuk
+       06 dk 04 sn  %19.8  calistir_bm_x86_apic
+       06 dk 02 sn  %19.7  calistir_kem_os_pc_matris_gpt
+       06 dk 00 sn  %19.6  calistir_kem_os_pc_matris_mbr
+       05 dk 57 sn  %19.4  calistir_bm_x86_surec
+       05 dk 51 sn  %19.2  calistir_bm_x86_duzenle
+       04 dk 06 sn  %13.4  calistir_cekirdek_onbellek  ⚠ BÜTÇE (246.393 sn > 138 sn)
+       02 dk 42 sn  % 8.8  calistir_bm_x86_disk  ⚠ BÜTÇE (161.738 sn > 158 sn)
+       02 dk 04 sn  % 6.8  calistir_asan_denetim  ⚠ BÜTÇE (124.325 sn > 83 sn)
+       01 dk 46 sn  % 5.8  calistir_bm_x86_saglamlik  ⚠ BÜTÇE (105.832 sn > 104 sn)
+       01 dk 36 sn  % 5.2  calistir_codegen_diff  ⚠ BÜTÇE (95.991 sn > 60 sn)
+       01 dk 28 sn  % 4.8  calistir_bm_x86_pci16  ⚠ BÜTÇE (88.115 sn > 84 sn)
+       01 dk 24 sn  % 4.6  calistir_bm_x86_acilis_suresi  ⚠ BÜTÇE (84.175 sn > 77 sn)
+       00 dk 21 sn  % 1.2  calistir_gorev_rho  bütçe yok
+  başarısız: calistir_bm_x86_dosyalar
+  disk: build 928M · boş 225 GiB
+Disk build: önce 6717440 B, sonra 972808192 B, büyüme +966090752 B
+Geçici dizin: önce 0, sonra 2, yeni 2
+  yeni: build/surec.WgZQK1
+  yeni: build/surec_gunluk.wjDPYD
+```
+
+İlk tam takımda C turundaki x86 gezgin açılışı konukta `HATA bulunamadi` verdi. Self-host turu geçti. İki tanı dizini korundu. Aynı kaynakla ikinci tam ölçüm ayrıca başlatıldı.
