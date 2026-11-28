@@ -87,7 +87,26 @@ arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri bire
 
 ## 3. Aşamalar
 
-### 3.1 D7a — arayüz üretimi (`--arayuz`)
+### 3.1 D7a — arayüz üretimi (`--arayuz`) — ✓ D-813
+
+**Uygulanan biçim** (C `src/arayuz.c`, self `selfhost/codegen.kem` `arayuz_yaz`; çıktı BAYT BAYT aynı):
+
+```
+KEMGU-ARAYUZ  1
+ISLEV    ad  çıplak(0|1)  gerçekzamanlı(0|1)  param_sayısı  param_tipi...  dönüş_tipi
+SABIT    ad  tip  değer
+YAPI     ad  tekkez(0|1)  alan_sayısı
+ALAN     yapı  ad  genel(0|1)  tip
+CESIT    ad  varyant_sayısı
+VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
+JENERIK  ISLEV|YAPI|CESIT  ad
+```
+`çıplak` çağrı ABI'sini değiştirir (ρ parametresi yok), `gerçekzamanlı` çağıranı ilgilendirir (RT004) →
+ikisi de imzanın parçasıdır. Dönüşsüz işlev `boş` yazılır. `sabit` değeri literal biçimlerde (tamsayı,
+eksi tamsayı, kesirli, mantıksal, metin); başka biçim `?` (depoda ölçüldü: 0 kayıt).
+V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik gövde (`KAYNAK`).
+
+Önceki plan:
 - Her iki derleyiciye `--arayuz <dosya.kem>` modu: modülün `genel` öğeleri için §2 K2 kayıtları.
 - V1 kapsamı: jenerik OLMAYAN işlevler (bağlama adı, parametre tipleri, lineerlik, dönüş), `sabit`
   (literal değer), yapı + alanlar, çeşit + varyantlar. Jenerikler `JENERIK` kaydıyla LİSTELENİR, `KAYNAK`
@@ -95,8 +114,12 @@ arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri bire
 - Kapılar (§3.3): parite + gövde duyarsızlığı + imza duyarlılığı.
 
 ### 3.2 D7b-D7f
-- **D7b glob import** (`kullan m::*`): dil yüzeyi; arayüzden bağımsız. Mevcut seçili-import yolunun
-  genellemesi; T041 aynen uygulanır.
+- **D7b glob import** (`kullan m::*`) — ✓ D-814. Yükleyici modülü ayrıştırınca `*`, modülün üst düzey
+  `genel` işlev/yapı/çeşit/sabit adlarına (kaynak sırasıyla) seçili liste olarak AÇILIR; sonrası seçili
+  importun yoludur. Sonuçlar (iki derleyicide aynı): gizli üye gelmez (kullanımı T002); içe aktaranın
+  üst düzey tanımıyla çakışma `kullan` konumunda T024 (seçili importun kuralı — self'te bu kural önceden
+  YOKTU, D-814'te eklendi); iki glob aynı adı getirirse ad KULLANILINCA T042; `genel` öğesi olmayan
+  modülde liste boş → düz `kullan m;`. `özellik` dışarıda (C AST'sinde `genel` bayrağı yok).
 - **D7c opak tipler:** yapının alanları arayüzde YOK, yalnız boyut/hizalama → içe aktaran alan
   erişemez (yeni tanı). Arayüz biçimine `OPAK` kaydı.
 - **D7d re-export:** `genel kullan m::{f}` → arayüze `YENIDEN` kaydı (kaynak modül + ad).
@@ -105,8 +128,8 @@ arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri bire
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
 
 ### 3.3 Kapı (D7a ile birlikte gelir)
-1. **Parite:** `test/moduller/` ve `kütüphane/` altındaki her modül için C ve self `--arayuz` çıktısı
-   BAYT BAYT aynı.
+1. **Parite:** depodaki HER `.kem` dosyası için C ve self `--arayuz` çıktısı ve çıkış kodu BAYT BAYT
+   aynı (D-813: 1493 dosya, 215'i kayıtlı).
 2. **Gövde duyarsızlığı:** her fikstür modülünün gövdesi değiştirilmiş ikizi (sabit katlama dışı ifade,
    yorum, boşluk) → arayüz AYNI.
 3. **İmza duyarlılığı:** parametre tipi, lineerlik, dönüş, `sabit` değeri, alan sırası, `genel` işareti

@@ -1,0 +1,6 @@
+// [D-814] D7b NEGATİF: glob import'un getirdiği `glob_on`, içe aktaranın KENDİ üst düzey işleviyle
+// çakışır → T024 `kullan` konumunda (seçili importun kuralı; C `kullan_isle`). Glob adı farkında
+// olmadan getirebildiği için bu şekil seçiliden daha olasıdır.
+kullan glob_mod::*;
+işlev glob_on() -> tam32 { ver 5; }
+işlev main() -> tam32 { ver glob_on(); }

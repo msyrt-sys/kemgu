@@ -899,8 +899,15 @@ static Dugum *parse_kullan(Parser *p) {
     int *secili_uzunluklar = NULL;
     int secili_sayi = 0;
 
+    int glob_mi = 0;
     while (parser_eslesir(p, TOK_CIFT_IKI_NOKTA)) {
         parser_ilerle(p);
+        /* [D-814] "::*" -> glob import: adlar yüklemede modülün `genel` öğelerinden gelir. */
+        if (parser_eslesir(p, TOK_YILDIZ)) {
+            parser_ilerle(p);
+            glob_mi = 1;
+            break;  /* `*` yoldan sonra son öğe */
+        }
         /* "::{" -> seçili import listesi */
         if (parser_eslesir(p, TOK_SOL_SUSLU)) {
             parser_ilerle(p);
@@ -991,6 +998,7 @@ static Dugum *parse_kullan(Parser *p) {
     d->veri.kullan.secili_sayi = secili_sayi;
     d->veri.kullan.alias_ad = alias_ad;
     d->veri.kullan.alias_ad_uz = alias_ad_uz;
+    d->veri.kullan.glob_mi = glob_mi;
     return d;
 }
 
