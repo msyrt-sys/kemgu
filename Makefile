@@ -1116,9 +1116,9 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		echo "QEMU bulundu, ARM64 smoke test calistiriliyor..."; \
 		rm -f $(BUILD)/qemu_smoke.out; \
-		timeout 8 qemu-system-aarch64 -M virt -cpu cortex-a72 \
-			-display none -serial file:$(BUILD)/qemu_smoke.out \
-			-kernel $(BUILD)/kernel.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 8 --son '42' --seri $(BUILD)/qemu_smoke.out -- \
+			-display none \
+			-kernel $(BUILD)/kernel.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; \
 		cat $(BUILD)/qemu_smoke.out; \
 		echo "--- son ---"; \
@@ -1211,6 +1211,23 @@ $(BUILD)/bm_a64_metin.o: runtime/kdl_metin_bare.c | $(BUILD)
 $(BUILD)/bm_a64_start.o: boot/start_aarch64.S | $(BUILD)
 	$(BM_A64) -c $< -o $@
 
+# Eski ARM örneklerinin zaman sayacı ve preemption kodu C'dedir. GIC için OS
+# ile aynı DTB tabanlı .kem nesnesini kullan. Eski ELF hedefleri korunur.
+ARM_GIC_PARCA = runtime/mimari/arm64/kem_tlb_hw.kem runtime/kem_dtb.kem runtime/mimari/arm64/kem_kesif.kem \
+                runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_gic_eski_hw.kem
+
+$(BUILD)/bm_a64_gic.o: $(ARM_GIC_PARCA) $(BUILD)/bm_a64_metin.o $(BUILD)/kemgu$(EXE) | $(BUILD)
+	@cat $(ARM_GIC_PARCA) > $(BUILD)/bm_a64_gic.kem
+	./$(BUILD)/kemgu$(EXE) --llvm --mimari arm64 $(BUILD)/bm_a64_gic.kem > $(BUILD)/bm_a64_gic_ham.ll
+	awk -f test/strip_defined_declares.awk $(BUILD)/bm_a64_gic_ham.ll > $(BUILD)/bm_a64_gic.ll
+	$(BM_A64) -O2 -Wno-override-module -ffunction-sections -fdata-sections -x ir $(BUILD)/bm_a64_gic.ll -c -o $(BUILD)/bm_a64_gic_tam.o
+	ld.lld -r --gc-sections -u kmmu_ttbr_yaz -u kgic_eski_kur -u kgic_eski_irq -o $@ $(BUILD)/bm_a64_gic_tam.o $(BUILD)/bm_a64_metin.o
+
+ARM_GIC_BAGLA = --defsym=__kem_yukleme_tabani=0x40080000 \
+                --wrap=kdl_ttbr_degis --defsym=__wrap_kdl_ttbr_degis=kmmu_ttbr_yaz \
+                --wrap=kdl_kesme_kur --defsym=__wrap_kdl_kesme_kur=kgic_eski_kur \
+                --wrap=kdl_irq_isle --defsym=__wrap_kdl_irq_isle=kgic_eski_irq
+
 BM_A64_OBJS = $(BUILD)/bm_a64_start.o $(BUILD)/bm_a64_uart.o $(BUILD)/bm_a64_yazdir.o \
               $(BUILD)/bm_a64_bolge.o $(BUILD)/bm_a64_heap.o $(BUILD)/bm_a64_panik.o \
               $(BUILD)/bm_a64_kesme.o $(BUILD)/bm_a64_zaman.o $(BUILD)/bm_a64_mmu.o \
@@ -1286,8 +1303,9 @@ calistir_kernel_dizi_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 	@echo "  (libc yok — temiz)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/kernel_dizi.out; \
-		timeout 8 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/kernel_dizi.out -kernel $(BUILD)/kernel_dizi.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 8 --son '55' --seri $(BUILD)/kernel_dizi.out -- \
+			-display none \
+			 -kernel $(BUILD)/kernel_dizi.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/kernel_dizi.out; echo "--- son ---"; \
 		if grep -q "KERNEL DIZI OK" $(BUILD)/kernel_dizi.out && grep -q "55" $(BUILD)/kernel_dizi.out; then \
 			echo "Dizi kernel QEMU testi gecti: region-alloc heap dizi dogru (toplam=55)."; \
@@ -1349,12 +1367,13 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 	@ok=1; \
 	for MB in 256 512; do \
 		rm -f $(BUILD)/dtb_$$MB.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none -m $$MB \
+		python3 tools/qemu_arm.py --sure 20 --son 'KEMGU KEM-OS OK' --seri $(BUILD)/dtb_$$MB.out -- \
+			-display none -m $$MB \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,snapshot=on,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dtb_$$MB.out -kernel $(BUILD)/kem_os.img 2>/dev/null || true; \
+			 -kernel $(BUILD)/kem_os.img || exit $$?; \
 		if ! grep -q "\[22\] DTB KESIF OK" $(BUILD)/dtb_$$MB.out 2>/dev/null; then \
 			echo "  FAIL: -m $$MB ile [22] DTB KESIF OK yok"; \
 			grep -E "DTB|RAM|UART|GICD" $(BUILD)/dtb_$$MB.out 2>/dev/null | sed 's/^/    /'; \
@@ -1399,13 +1418,14 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 	@# boot eder: doğru ayrıştırma → aynı sonuç; sabit varsayım → RAM 0x0.
 	@# DTB ayrıca `arm,gic-400` kullanır (RPi'nin adı) → çok-adlı GIC arama da ölçülür.
 	@if command -v dtc > /dev/null 2>&1 && command -v qemu-system-aarch64 > /dev/null 2>&1; then \
-		dtc -I dts -O dtb -o $(BUILD)/hucre_2_1.dtb test/dtb/hucre_2_1.dts 2>/dev/null; \
+		python3 tests/qemu/arm_dtb_ornegi.py test/dtb/hucre_2_1.dts $(BUILD)/hucre_2_1.dtb || exit $$?; \
 		rm -f $(BUILD)/hucre.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none -m 128 \
+		python3 tools/qemu_arm.py --sure 20 --son 'KEMGU KEM-OS OK' --seri $(BUILD)/hucre.out -- \
+			-display none -m 128 \
 			-dtb $(BUILD)/hucre_2_1.dtb -global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,snapshot=on,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/hucre.out -kernel $(BUILD)/kem_os.img 2>/dev/null || true; \
+			 -kernel $(BUILD)/kem_os.img || exit $$?; \
 		if ! grep -q "RAM  = 0x40000000 + 0x8000000" $(BUILD)/hucre.out 2>/dev/null; then \
 			echo "  FAIL: 2/1 hucreli DTB yanlis okundu (hucre sayisi kokten OKUNMUYOR)"; \
 			grep -E "RAM|UART|GICD" $(BUILD)/hucre.out 2>/dev/null | sed 's/^/    /'; exit 1; \
@@ -1415,11 +1435,12 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 		fi; \
 		echo "  (2/1 hucreli + arm,gic-400 DTB dogru okundu -> hucre sayisi kokten geliyor)"; \
 		rm -f $(BUILD)/ust2g.out; \
-		timeout 30 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none -m 2048 \
+		python3 tools/qemu_arm.py --sure 30 --son 'KEMGU KEM-OS OK' --seri $(BUILD)/ust2g.out -- \
+			-display none -m 2048 \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,snapshot=on,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/ust2g.out -kernel $(BUILD)/kem_os.img 2>/dev/null || true; \
+			 -kernel $(BUILD)/kem_os.img || exit $$?; \
 		if ! grep -q "MAP  = 0x400 blok" $(BUILD)/ust2g.out 2>/dev/null; then \
 			echo "  FAIL: -m 2048 icin 1024 (0x400) blok bekleniyordu (tek-L2 tavani geri mi geldi?)"; \
 			grep -E "RAM|MAP" $(BUILD)/ust2g.out 2>/dev/null | sed 's/^/    /'; exit 1; \
@@ -1429,13 +1450,14 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 			grep -E "\[24\]" $(BUILD)/ust2g.out 2>/dev/null | sed 's/^/    /'; exit 1; \
 		fi; \
 		echo "  (-m 2048: 0x400 blok + 1 GiB otesine yaz/oku BASARILI -> coklu L2 canli)"; \
-		dtc -I dts -O dtb -o $(BUILD)/soc_ranges.dtb test/dtb/soc_ranges.dts 2>/dev/null; \
+		python3 tests/qemu/arm_dtb_ornegi.py test/dtb/soc_ranges.dts $(BUILD)/soc_ranges.dtb || exit $$?; \
 		rm -f $(BUILD)/soc.out; \
-		timeout 25 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none -m 128 \
+		python3 tools/qemu_arm.py --sure 25 --son 'KEMGU KEM-OS OK' --seri $(BUILD)/soc.out -- \
+			-display none -m 128 \
 			-dtb $(BUILD)/soc_ranges.dtb -global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,snapshot=on,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/soc.out -kernel $(BUILD)/kem_os.img 2>/dev/null || true; \
+			 -kernel $(BUILD)/kem_os.img || exit $$?; \
 		if ! grep -q "UART = 0x9000000" $(BUILD)/soc.out 2>/dev/null; then \
 			echo "  FAIL: soc/ranges cevirisi yapilmadi — UART cocuk adresinde kaldi"; \
 			echo "        (Raspberry Pi'de bu = cekirdek TEK KARAKTER BASMAZ)"; \
@@ -1459,7 +1481,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# yalnız `özellik` gövdesinde geçerli (src/parser.c:738). Dolayısıyla tek-birim
 	@# birleştirme, dil değişikliği GEREKTİRMEYEN tek çözüm. Falsifiye-kanıt gate'leri
 	@# (SAF-.kem allocator/metin/mmio/yetki) bm_a64_kem_heap.o yerine kem_os.o'ya bakar.
-	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
+	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
 	@# D-337 TİP BORCU KAPANDI: `--tip-atla` KALDIRILDI. kem_os birleşik kaynağı
 	@# artık dilin kendi tip kapısından geçer (0 hata). Bayrağı geri EKLEME —
 	@# eklemek, "derleme zamanı güvenlik" tezini çekirdeğin kendisinde askıya alır.
@@ -1647,8 +1669,8 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@if ! grep -qE 'asm sideeffect "msr daifclr' $(BUILD)/kem_os.ll; then \
 		echo "FAIL: daifclr (IRQ ac) asm emit edilmedi — IRQ hic acilmiyor"; exit 1; \
 	fi
-	@if ! grep -qE "call[^@]*@kem_timer_testi\b" $(BUILD)/kem_os.ll; then \
-		echo "FAIL: kem_timer_testi wire YOK"; exit 1; \
+	@if ! grep -qE "call[^@]*@kz_arm_timer_testi\b" $(BUILD)/kem_os.ll; then \
+		echo "FAIL: kz_arm_timer_testi wire YOK"; exit 1; \
 	fi
 	@# [D-635] "0 C-tanim" vakum denetimi SILINDI (ayni gerekce: bm_a64_zaman_kem.o
 	@# D-592'den beri kurulmuyor -> denetim sessizce geciyordu). C-disligi yukaridaki
@@ -1793,12 +1815,15 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	fi
 	@echo "  (vnet_checksum + net_icmp_testi wire — ICMP ping round-trip SAF-.kem)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
-		for gic in 2 3; do \
+		matris=$$(python3 tools/qemu_arm.py --matris) || exit $$?; \
+		for cift in $$matris; do \
+		hiz=$${cift%:*}; gic=$${cift#*:}; \
 		out=$(BUILD)/kem_os.out; if test "$$gic" = 3; then out=$(BUILD)/kem_os-v3.out; fi; \
+		if test "$$hiz" = kvm; then out=$(BUILD)/kem_os-kvm.out; fi; \
 		rm -f "$$out"; \
 		dd if=/dev/zero of=$(BUILD)/kem_os_disk.img bs=512 count=128 2>/dev/null; \
 		dd if=$(BUILD)/kem_user.elf of=$(BUILD)/kem_os_disk.img bs=512 seek=8 conv=notrunc 2>/dev/null; \
-		python3 tests/qemu/arm_gic_kahin.py $(BUILD)/kem_os.elf "$$out" $$gic qemu-system-aarch64 -M virt,gic-version=$$gic -accel tcg -cpu cortex-a72 -display none \
+		python3 tests/qemu/arm_gic_kahin.py $(BUILD)/kem_os.elf "$$out" $$gic $$hiz -display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
@@ -1888,8 +1913,9 @@ calistir_diag_heap_yaz_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 	@echo "  (kdl_dizi_* undefined YOK — heap-runtime bm_a64_heap.o'dan cozuldu)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/diag_heap.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/diag_heap.out -kernel $(BUILD)/diag_heap.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son '=> EVET .*' --seri $(BUILD)/diag_heap.out -- \
+			-display none \
+			 -kernel $(BUILD)/diag_heap.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/diag_heap.out; echo "--- son ---"; \
 		if grep -q "=> EVET" $(BUILD)/diag_heap.out && grep -q "48879" $(BUILD)/diag_heap.out; then \
 			echo "D-250 heap indeks-yazma diag GECTI: d[i]=v heap-runtime linkli iken calisiyor (yaz=oku=48879) => codegen SAGLAM, sorun LINK-artefaktiydi."; \
@@ -1902,15 +1928,17 @@ calistir_diag_heap_yaz_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 	fi
 
 # === Capstone: aarch64 — tam OS yığını tek boot'ta (dizi+timer+IRQ+syscall) ===
-calistir_capstone_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_capstone_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "Capstone aarch64: capstone.c -> ELF (dizi+timer+syscall birlikte)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/capstone.c -o $(BUILD)/capstone_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/capstone_arm.elf $(BUILD)/capstone_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/capstone_arm.elf $(BUILD)/capstone_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/capstone_arm.elf $(BUILD)/capstone_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/capstone_arm.out; \
-		timeout 8 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/capstone_arm.out -kernel $(BUILD)/capstone_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 8 --son 'TIMER OK tik=5' --seri $(BUILD)/capstone_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/capstone_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/capstone_arm.out; echo "--- son ---"; \
 		if grep -q "55" $(BUILD)/capstone_arm.out && grep -q "99" $(BUILD)/capstone_arm.out && \
 		   grep -q "CAPSTONE OK" $(BUILD)/capstone_arm.out && grep -q "TIMER OK" $(BUILD)/capstone_arm.out; then \
@@ -2382,15 +2410,17 @@ calistir_capstone_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 	fi
 
 # === C7a: aarch64 cooperative scheduling testi (context switch → "SCHED OK") ===
-calistir_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "C7a aarch64 sched testi: sched_test.c -> ELF (bağlam-değiştirme)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/sched_test.c -o $(BUILD)/sched_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/sched_arm.elf $(BUILD)/sched_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/sched_arm.elf $(BUILD)/sched_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/sched_arm.elf $(BUILD)/sched_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/sched_arm.out; \
-		timeout 8 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/sched_arm.out -kernel $(BUILD)/sched_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 8 --son 'SCHED OK' --seri $(BUILD)/sched_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/sched_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/sched_arm.out; echo "--- son ---"; \
 		if grep -q "SCHED OK" $(BUILD)/sched_arm.out && grep -q "gorev1" $(BUILD)/sched_arm.out && grep -q "main" $(BUILD)/sched_arm.out; then \
 			echo "C7a aarch64 sched testi gecti: bağlam-değiştirme çalışıyor (interleave + SCHED OK)."; \
@@ -2425,15 +2455,17 @@ calistir_sched_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 
 # === C7c: aarch64 blocking sleep/wake (preemptive üstüne → "B WOKE") ===
 # Görev B kdl_uyu(8) ile bloklanır, scheduler atlar, A koşar; 8 tick sonra B uyanır.
-calistir_sleep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_sleep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "C7c aarch64 sleep/wake testi: sleep_arm.c -> ELF (blocking scheduler)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/sleep_arm.c -o $(BUILD)/sleep_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/sleep_arm.elf $(BUILD)/sleep_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/sleep_arm.elf $(BUILD)/sleep_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/sleep_arm.elf $(BUILD)/sleep_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/sleep_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/sleep_arm.out -kernel $(BUILD)/sleep_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'VAR' --seri $(BUILD)/sleep_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/sleep_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/sleep_arm.out; echo "--- son ---"; \
 		if grep -q "B WOKE" $(BUILD)/sleep_arm.out && grep -q "VAR" $(BUILD)/sleep_arm.out; then \
 			echo "C7c aarch64 sleep/wake testi gecti: B bloklandi+uyandi, A o sirada kostu."; \
@@ -2448,15 +2480,17 @@ calistir_sleep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === C7e Öncelikli (priority) scheduling testi (aarch64) ===
 # main yüksek öncelik → B (düşük) aç kalır (Faz1: b_sayac=0). main uyuyunca B
 # koşar (Faz2: b_sayac>0). Strict priority + kurtarma → "PRIORITY OK ac-faz1=0".
-calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "C7e aarch64 oncelikli scheduling testi: priority_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/priority_arm.c -o $(BUILD)/priority_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/priority_arm.elf $(BUILD)/priority_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/priority_arm.elf $(BUILD)/priority_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/priority_arm.elf $(BUILD)/priority_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/priority_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/priority_arm.out -kernel $(BUILD)/priority_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'PRIORITY OK ac-faz1=0' --seri $(BUILD)/priority_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/priority_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/priority_arm.out; echo "--- son ---"; \
 		if grep -q "PRIORITY OK ac-faz1=0" $(BUILD)/priority_arm.out; then \
 			echo "C7e aarch64 oncelikli scheduling testi gecti: yuksek-oncelik B'yi ac biraktti, uyuyunca B kostu."; \
@@ -2472,11 +2506,12 @@ calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # Üretici görev 1..10 gönderir, tüketici (main) FIFO sırayla alır+toplar (=55).
 # Küçük kanal (kap=4) → çift yönlü bloklama (dolu/boş) preemption altında ping-pong.
 # KEMGU `kanal` ilkelinin (DRF V1) çekirdek-düzeyi kanıtı.
-calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_kanal.o
+calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_kanal.o
 	@echo "C7d aarch64 kanal (SPSC IPC) testi: kanal_arm.c -> ELF (gorevler-arasi mesaj)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/kanal_arm.c -o $(BUILD)/kanal_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/kanal_arm.elf $(BUILD)/kanal_arm.o $(BUILD)/bm_a64_kanal.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/kanal_arm.elf $(BUILD)/kanal_arm.o $(BUILD)/bm_a64_kanal.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/kanal_arm.elf $(BUILD)/kanal_arm.img
 	@echo "Libc sembol referansi kontrol (olmamali):"
 	@if llvm-nm --undefined-only $(BUILD)/kanal_arm.elf | \
 		grep -E 'malloc|free|memcpy|memset|printf|fputs|fopen|puts|snprintf|__chkstk' > /dev/null; then \
@@ -2487,8 +2522,9 @@ calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_kan
 	@echo "  (yok — temiz)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/kanal_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/kanal_arm.out -kernel $(BUILD)/kanal_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'KANAL OK toplam=55' --seri $(BUILD)/kanal_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/kanal_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/kanal_arm.out; echo "--- son ---"; \
 		if grep -q "KANAL OK toplam=55" $(BUILD)/kanal_arm.out; then \
 			echo "C7d aarch64 kanal testi gecti: 10 deger FIFO sirayla gecti (toplam=55)."; \
@@ -2503,15 +2539,17 @@ calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_kan
 # === D-124 İlk userspace programı (aarch64) — EL0 hesap + syscall ABI I/O ===
 # el0_program EL0'da 1..10 toplar + yaz/yaz_sayi/satir/cik syscall'larıyla yazar.
 # Userspace ABI (pointer/veri geçişi + userspace hesap) çekirdek kanıtı. Faz F temeli.
-calistir_userspace_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-124 aarch64 userspace programı testi: userspace_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_arm.c -o $(BUILD)/userspace_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_arm.elf $(BUILD)/userspace_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_arm.elf $(BUILD)/userspace_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_arm.elf $(BUILD)/userspace_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_arm.out -kernel $(BUILD)/userspace_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'D2 OK' --seri $(BUILD)/userspace_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_arm.out; echo "--- son ---"; \
 		if grep -q "USERSPACE OK toplam=55" $(BUILD)/userspace_arm.out; then \
 			echo "D-124 aarch64 userspace testi gecti: EL0 program hesap+syscall I/O (toplam=55)."; \
@@ -2526,15 +2564,17 @@ calistir_userspace_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === MİLESTONE B: Userspace paylaşımlı-bellek IPC testi (aarch64) ===
 # İki EL0 süreç AYNI fiziksel veri sayfasını PAYLAŞIR (D-127 izolasyonunun tersi):
 # üretici 1..10 + bayrak yazar, tüketici bayrağı bekleyip toplar → 55 → "USERSHM OK".
-calistir_userspace_shm_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_shm_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "MİLESTONE B aarch64 paylaşımlı-bellek IPC testi: userspace_shm_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_shm_arm.c -o $(BUILD)/userspace_shm_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_shm_arm.elf $(BUILD)/userspace_shm_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_shm_arm.elf $(BUILD)/userspace_shm_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_shm_arm.elf $(BUILD)/userspace_shm_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_shm_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_shm_arm.out -kernel $(BUILD)/userspace_shm_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 15 --son 'USERSHM OK' --seri $(BUILD)/userspace_shm_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_shm_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_shm_arm.out; echo "--- son ---"; \
 		if grep -q "USERSHM OK" $(BUILD)/userspace_shm_arm.out; then \
 			echo "MİLESTONE B paylaşımlı-bellek IPC testi gecti: 2 EL0 süreç aynı sayfayı paylaştı (toplam=55)."; \
@@ -2557,8 +2597,9 @@ calistir_smp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_arm.elf $(BUILD)/smp_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_arm.out -kernel $(BUILD)/smp_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 15 --son 'SMP OK .*' --seri $(BUILD)/smp_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_arm.out; echo "--- son ---"; \
 		if grep -q "SMP OK" $(BUILD)/smp_arm.out; then \
 			echo "SMP testi gecti: 2. çekirdek PSCI CPU_ON ile koştu (çok-çekirdek)."; \
@@ -2583,8 +2624,9 @@ calistir_smp_compute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_compute_arm.elf $(BUILD)/smp_compute_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_compute_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_compute_arm.out -kernel $(BUILD)/smp_compute_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP COMPUTE OK' --seri $(BUILD)/smp_compute_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_compute_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_compute_arm.out; echo "--- son ---"; \
 		if grep -q "SMP COMPUTE OK" $(BUILD)/smp_compute_arm.out; then \
 			echo "SMP compute testi gecti: iki cekirdek diziyi paralel topladi (spinlock + ayri-slot), toplam=19900."; \
@@ -2611,8 +2653,9 @@ calistir_smp_queue_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_queue_arm.elf $(BUILD)/smp_queue_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_queue_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_queue_arm.out -kernel $(BUILD)/smp_queue_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP QUEUE (OK|KISMI).*' --seri $(BUILD)/smp_queue_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_queue_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_queue_arm.out; echo "--- son ---"; \
 		if grep -q "SMP QUEUE OK" $(BUILD)/smp_queue_arm.out; then \
 			echo "SMP queue testi gecti: iki cekirdek dinamik kuyruktan is cekti (work-stealing), toplam=20540."; \
@@ -2639,8 +2682,9 @@ calistir_smp_barrier_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_barrier_arm.elf $(BUILD)/smp_barrier_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_barrier_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_barrier_arm.out -kernel $(BUILD)/smp_barrier_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP BARRIER OK' --seri $(BUILD)/smp_barrier_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_barrier_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_barrier_arm.out; echo "--- son ---"; \
 		if grep -q "SMP BARRIER OK" $(BUILD)/smp_barrier_arm.out; then \
 			echo "SMP bariyer testi gecti: iki cekirdek 5 tur lockstep senkron kostu (bariyer + nesil), nesil=5."; \
@@ -2663,8 +2707,9 @@ calistir_smp_atomic_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_atomic_arm.elf $(BUILD)/smp_atomic_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_atomic_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_atomic_arm.out -kernel $(BUILD)/smp_atomic_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP ATOMIC OK' --seri $(BUILD)/smp_atomic_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_atomic_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_atomic_arm.out; echo "--- son ---"; \
 		if grep -q "SMP ATOMIC OK" $(BUILD)/smp_atomic_arm.out; then \
 			echo "SMP atomic testi gecti: iki cekirdek atomik LDXR/STXR ile sayaci cekisti, sayac=20000 (lost-update yok)."; \
@@ -2693,8 +2738,9 @@ calistir_smp_ticket_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_ticket_arm.elf $(BUILD)/smp_ticket_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_ticket_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_ticket_arm.out -kernel $(BUILD)/smp_ticket_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP TICKET OK' --seri $(BUILD)/smp_ticket_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_ticket_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_ticket_arm.out; echo "--- son ---"; \
 		if grep -q "SMP TICKET OK" $(BUILD)/smp_ticket_arm.out; then \
 			echo "SMP ticket-lock testi gecti: iki cekirdek FIFO adil kilit ile sayaci serialize etti, sayac=10000 (lost-update yok, aclik yok)."; \
@@ -2728,8 +2774,9 @@ calistir_smp_mcs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_mcs_arm.elf $(BUILD)/smp_mcs_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_mcs_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_mcs_arm.out -kernel $(BUILD)/smp_mcs_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP MCS OK' --seri $(BUILD)/smp_mcs_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_mcs_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_mcs_arm.out; echo "--- son ---"; \
 		if grep -q "SMP MCS OK" $(BUILD)/smp_mcs_arm.out; then \
 			echo "SMP MCS testi gecti: iki cekirdek MCS queue-lock (yerel-spin, cache-line bouncing yok) ile sayaci serialize etti, sayac=10000 (lost-update yok, FIFO aclik yok)."; \
@@ -2753,8 +2800,9 @@ calistir_smp_prodcons_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_prodcons_arm.elf $(BUILD)/smp_prodcons_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_prodcons_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_prodcons_arm.out -kernel $(BUILD)/smp_prodcons_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP PRODCONS OK' --seri $(BUILD)/smp_prodcons_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_prodcons_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_prodcons_arm.out; echo "--- son ---"; \
 		if grep -q "SMP PRODCONS OK" $(BUILD)/smp_prodcons_arm.out; then \
 			echo "SMP prodcons testi gecti: cekirdek 0 uretti, cekirdek 1 tuketti, SPSC ring FIFO korundu (toplam=499500)."; \
@@ -2795,8 +2843,9 @@ calistir_smp_rwlock_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_rwlock_arm.elf $(BUILD)/smp_rwlock_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_rwlock_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_rwlock_arm.out -kernel $(BUILD)/smp_rwlock_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'okuma=[0-9]+' --seri $(BUILD)/smp_rwlock_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_rwlock_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_rwlock_arm.out; echo "--- son ---"; \
 		if grep -q "SMP RWLOCK OK" $(BUILD)/smp_rwlock_arm.out; then \
 			echo "SMP rwlock testi gecti: coklu-okuyucu/tek-yazici kilit, torn-read=0 (yazici tutarli cifti okuyucudan gizledi), veri_a=1000 veri_b=2000."; \
@@ -2815,8 +2864,9 @@ calistir_smp_seqlock_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_seqlock_arm.elf $(BUILD)/smp_seqlock_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_seqlock_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 2 -display none \
-			-serial file:$(BUILD)/smp_seqlock_arm.out -kernel $(BUILD)/smp_seqlock_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'retry=[0-9]+' --seri $(BUILD)/smp_seqlock_arm.out -- \
+			-smp 2 -display none \
+			 -kernel $(BUILD)/smp_seqlock_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_seqlock_arm.out; echo "--- son ---"; \
 		if grep -q "SMP SEQLOCK OK" $(BUILD)/smp_seqlock_arm.out; then \
 			echo "SMP seqlock testi gecti: yazici okuyucuyu beklemez, okuyucu optimistik kilitsiz okur, torn-read=0 (araya-giren yazim seq ile yakalanip retry edildi), veri_a=2000 veri_b=4000 seq=4000."; \
@@ -2835,8 +2885,9 @@ calistir_smp4_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp4_arm.elf $(BUILD)/smp4_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp4_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 4 -display none \
-			-serial file:$(BUILD)/smp4_arm.out -kernel $(BUILD)/smp4_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP4 OK 4 cekirdek' --seri $(BUILD)/smp4_arm.out -- \
+			-smp 4 -display none \
+			 -kernel $(BUILD)/smp4_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp4_arm.out; echo "--- son ---"; \
 		if grep -q "SMP4 OK" $(BUILD)/smp4_arm.out; then \
 			echo "SMP4 testi gecti: BSP + 3 AP (cekirdek 1,2,3) PSCI CPU_ON ile canli, her AP kendi MPIDR-indeksli yigininda, 4 cekirdek."; \
@@ -2861,8 +2912,9 @@ calistir_smp_sort_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		-o $(BUILD)/smp_sort_arm.elf $(BUILD)/smp_sort_arm.o $(BM_A64_OBJS)
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/smp_sort_arm.out; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -smp 4 -display none \
-			-serial file:$(BUILD)/smp_sort_arm.out -kernel $(BUILD)/smp_sort_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 20 --son 'SMP SORT OK' --seri $(BUILD)/smp_sort_arm.out -- \
+			-smp 4 -display none \
+			 -kernel $(BUILD)/smp_sort_arm.elf || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/smp_sort_arm.out; echo "--- son ---"; \
 		if grep -q "SMP SORT OK" $(BUILD)/smp_sort_arm.out; then \
 			echo "SMP sort testi gecti: 4 cekirdek 4 ceyregi paralel siraladi, bariyer, cekirdek 0 merge etti → TAM sirali + toplam korundu."; \
@@ -2877,15 +2929,17 @@ calistir_smp_sort_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === D-131 RAM dosya sistemi + 2-arg syscall testi (aarch64) ===
 # launcher dosya_yaz("sayac",1234)+spawn(worker); worker dosya_oku okur → süreçler-
 # arası paylaşılan isimli depolama (Faz E ilk adım). 2-arg syscall (dosya_yaz).
-calistir_dosya_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_dosya_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-131 aarch64 RAM dosya sistemi testi: dosya_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/dosya_arm.c -o $(BUILD)/dosya_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dosya_arm.elf $(BUILD)/dosya_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dosya_arm.elf $(BUILD)/dosya_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dosya_arm.elf $(BUILD)/dosya_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dosya_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/dosya_arm.out -kernel $(BUILD)/dosya_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'FILE OK deger=1234' --seri $(BUILD)/dosya_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/dosya_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dosya_arm.out; echo "--- son ---"; \
 		if grep -q "FILE OK deger=1234" $(BUILD)/dosya_arm.out; then \
 			echo "D-131 aarch64 dosya sistemi testi gecti: sürecler-arası isimli depolama + 2-arg syscall."; \
@@ -2900,15 +2954,17 @@ calistir_dosya_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === D-132 Metin içerikli dosya testi (aarch64) — bulk read/write ===
 # launcher dosya_yaz_metin("mesaj","MERHABA DOSYA"); worker dosya_oku_metin ile
 # metni kendi tamponuna okur+basar → gerçek dosya içeriği + kernel↔user kopya.
-calistir_metin_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_metin_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-132 aarch64 metin dosyası testi: metin_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/metin_arm.c -o $(BUILD)/metin_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/metin_arm.elf $(BUILD)/metin_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/metin_arm.elf $(BUILD)/metin_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/metin_arm.elf $(BUILD)/metin_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/metin_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/metin_arm.out -kernel $(BUILD)/metin_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'FILE TEXT: MERHABA DOSYA' --seri $(BUILD)/metin_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/metin_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/metin_arm.out; echo "--- son ---"; \
 		if grep -q "FILE TEXT: MERHABA DOSYA" $(BUILD)/metin_arm.out; then \
 			echo "D-132 aarch64 metin dosyası testi gecti: dosya metin içeriği süreçler-arası aktarildi."; \
@@ -2922,15 +2978,17 @@ calistir_metin_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 
 # === D-133 Dosya listeleme (ls) testi (aarch64) — userspace dosya enumerasyonu ===
 # launcher 2 dosya oluşturur + dosya_sayisi/dosya_ad ile listeler → "ls" primitifi.
-calistir_ls_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_ls_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-133 aarch64 dosya listeleme (ls) testi: ls_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/ls_arm.c -o $(BUILD)/ls_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/ls_arm.elf $(BUILD)/ls_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/ls_arm.elf $(BUILD)/ls_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/ls_arm.elf $(BUILD)/ls_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/ls_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/ls_arm.out -kernel $(BUILD)/ls_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son '\s+beta' --seri $(BUILD)/ls_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/ls_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/ls_arm.out; echo "--- son ---"; \
 		if grep -q "LS count=2" $(BUILD)/ls_arm.out && grep -q "alfa" $(BUILD)/ls_arm.out && grep -q "beta" $(BUILD)/ls_arm.out; then \
 			echo "D-133 aarch64 ls testi gecti: userspace dosyaları listeledi (alfa+beta)."; \
@@ -2944,15 +3002,17 @@ calistir_ls_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 
 # === D-134 Dosya sil testi (aarch64) — FS CRUD tamamlandı ===
 # launcher 3 dosya oluşturur, "beta"yı siler, listeler → alfa+gama kalır (boşluk atlanir).
-calistir_sil_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_sil_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-134 aarch64 dosya sil testi: sil_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/sil_arm.c -o $(BUILD)/sil_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/sil_arm.elf $(BUILD)/sil_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/sil_arm.elf $(BUILD)/sil_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/sil_arm.elf $(BUILD)/sil_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/sil_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/sil_arm.out -kernel $(BUILD)/sil_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son '\s+gama' --seri $(BUILD)/sil_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/sil_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/sil_arm.out; echo "--- son ---"; \
 		if grep -q "AFTER count=2" $(BUILD)/sil_arm.out && grep -q "alfa" $(BUILD)/sil_arm.out && grep -q "gama" $(BUILD)/sil_arm.out && ! grep -q "beta" $(BUILD)/sil_arm.out; then \
 			echo "D-134 aarch64 dosya sil testi gecti: beta silindi, alfa+gama kaldi (CRUD tam)."; \
@@ -2966,15 +3026,17 @@ calistir_sil_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 
 # === D-138 Kaynak geri-alma (slot reuse) testi (aarch64) — sınırsız spawn ===
 # launcher 6 kez spawn+join (havuz=4'ten fazla); slotlar geri-alınırsa hepsi başarılı.
-calistir_geri_al_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_geri_al_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-138 aarch64 kaynak geri-alma testi: geri_al_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/geri_al_arm.c -o $(BUILD)/geri_al_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/geri_al_arm.elf $(BUILD)/geri_al_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/geri_al_arm.elf $(BUILD)/geri_al_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/geri_al_arm.elf $(BUILD)/geri_al_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/geri_al_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/geri_al_arm.out -kernel $(BUILD)/geri_al_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'SPAWNS=6' --seri $(BUILD)/geri_al_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/geri_al_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/geri_al_arm.out; echo "--- son ---"; \
 		if grep -q "SPAWNS=6" $(BUILD)/geri_al_arm.out; then \
 			echo "D-138 aarch64 geri-alma testi gecti: 6 spawn (havuz=4) slot geri-alma ile."; \
@@ -2988,15 +3050,17 @@ calistir_geri_al_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 
 # === D-140 Userspace mesaj kanalı (IPC) testi (aarch64) — süreçler-arası mesajlaşma ===
 # sender kanal_gonder(100/200/300); launcher kanal_al ile alıp toplar → 600.
-calistir_kanal_ipc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_kanal_ipc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-140 aarch64 userspace mesaj kanalı testi: kanal_ipc_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/kanal_ipc_arm.c -o $(BUILD)/kanal_ipc_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/kanal_ipc_arm.elf $(BUILD)/kanal_ipc_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/kanal_ipc_arm.elf $(BUILD)/kanal_ipc_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/kanal_ipc_arm.elf $(BUILD)/kanal_ipc_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/kanal_ipc_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/kanal_ipc_arm.out -kernel $(BUILD)/kanal_ipc_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'KANAL SUM=600' --seri $(BUILD)/kanal_ipc_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/kanal_ipc_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/kanal_ipc_arm.out; echo "--- son ---"; \
 		if grep -q "KANAL SUM=600" $(BUILD)/kanal_ipc_arm.out; then \
 			echo "D-140 aarch64 mesaj kanalı testi gecti: süreçler-arası userspace IPC (600)."; \
@@ -3011,22 +3075,25 @@ calistir_kanal_ipc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === D-143 Kalıcı dosya sistemi testi (aarch64) — disk-backed persistence ===
 # Aynı kernel AYNI diskle iki kez boot: boot1 kaydeder, boot2 yükler → dosya
 # boot'lar arası yaşar (gerçek kalıcılık: RAM-FS + virtio-blk).
-calistir_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "D-143 aarch64 kalıcı dosya sistemi testi: kalici_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/kalici_arm.c -o $(BUILD)/kalici_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/kalici_arm.elf $(BUILD)/kalici_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/kalici_arm.elf $(BUILD)/kalici_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/kalici_arm.elf $(BUILD)/kalici_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_kalici.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/kalici_b1.out $(BUILD)/kalici_b2.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'FIRST BOOT saved kalici=777' --seri $(BUILD)/kalici_b1.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_kalici.img,format=raw,if=none,id=d0 -device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/kalici_b1.out -kernel $(BUILD)/kalici_arm.elf 2>/dev/null || true; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+			 -kernel $(BUILD)/kalici_arm.img || exit $$?; \
+		python3 tools/qemu_arm.py --sure 12 --son 'SECOND BOOT kalici=777' --seri $(BUILD)/kalici_b2.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_kalici.img,format=raw,if=none,id=d0 -device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/kalici_b2.out -kernel $(BUILD)/kalici_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/kalici_arm.img || exit $$?; \
 		echo "--- BOOT 1 ---"; cat $(BUILD)/kalici_b1.out; echo "--- BOOT 2 ---"; cat $(BUILD)/kalici_b2.out; echo "--- son ---"; \
 		if grep -q "FIRST BOOT saved" $(BUILD)/kalici_b1.out && grep -q "SECOND BOOT kalici=777" $(BUILD)/kalici_b2.out; then \
 			echo "D-143 aarch64 kalıcı FS testi gecti: dosya boot'lar arası diskte yaşadı (777)."; \
@@ -3043,19 +3110,21 @@ calistir_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_vi
 # blogua (blok 0) kaydedilir. Yazim yarida kesilse bile commit=1 ise kurtarma
 # journal'dan replay eder. Tek-boot icinde iki senaryo (temiz-commit + crash-replay)
 # deterministik olarak test edilir. Marker: "FS JOURNAL OK".
-calistir_fs_journal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_fs_journal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "KALICI-FS aarch64 journaling testi (WAL + crash kurtarma): fs_journal_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/fs_journal_arm.c -o $(BUILD)/fs_journal_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/fs_journal_arm.elf $(BUILD)/fs_journal_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/fs_journal_arm.elf $(BUILD)/fs_journal_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/fs_journal_arm.elf $(BUILD)/fs_journal_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_fs_journal.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/fs_journal_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'FS JOURNAL OK' --seri $(BUILD)/fs_journal_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_fs_journal.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/fs_journal_arm.out -kernel $(BUILD)/fs_journal_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/fs_journal_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/fs_journal_arm.out; echo "--- son ---"; \
 		if grep -q "FS JOURNAL OK" $(BUILD)/fs_journal_arm.out; then \
 			echo "KALICI-FS aarch64 journaling testi gecti: WAL crash-tutarli (temiz-commit + crash-replay)."; \
@@ -3070,19 +3139,21 @@ calistir_fs_journal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 # === MİLESTONE D: Mini dosya-sistemi testi (aarch64) — superblock+inode+bitmap ===
 # Gercek FS yapisi virtio-blk uzerinde: 2 dosya olustur (biri cok-bloklu), diskten
 # geri oku, icerik+boyut esleir; bitmap dogru blolari dolu gosterir. Marker "MINIFS OK".
-calistir_minifs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_minifs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "MİLESTONE D aarch64 mini-FS testi (superblock+inode+bitmap): minifs_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/minifs_arm.c -o $(BUILD)/minifs_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/minifs_arm.elf $(BUILD)/minifs_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/minifs_arm.elf $(BUILD)/minifs_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/minifs_arm.elf $(BUILD)/minifs_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_minifs.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/minifs_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 15 --son 'MINIFS OK' --seri $(BUILD)/minifs_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_minifs.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/minifs_arm.out -kernel $(BUILD)/minifs_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/minifs_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/minifs_arm.out; echo "--- son ---"; \
 		if grep -q "MINIFS OK" $(BUILD)/minifs_arm.out; then \
 			echo "MİLESTONE D aarch64 mini-FS testi gecti: cok-dosya cok-blok round-trip + bitmap tutarli."; \
@@ -3098,19 +3169,21 @@ calistir_minifs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_vi
 # D-210 uzerine Update + Delete + blok-reclaim. 3 dosya olustur (blok 3,4,5),
 # ORTADAKI dosyayi sil (blok 4 SERBEST), yeni dosya olustur → serbest blok 4'u
 # GERI KULLANIR (bitmap-reclaim) + icerik round-trip. Marker "MINIFS CRUD OK".
-calistir_minifs_crud_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_minifs_crud_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "MİLESTONE D aarch64 mini-FS CRUD testi (sil→reclaim): minifs_crud_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/minifs_crud_arm.c -o $(BUILD)/minifs_crud_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/minifs_crud_arm.elf $(BUILD)/minifs_crud_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/minifs_crud_arm.elf $(BUILD)/minifs_crud_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/minifs_crud_arm.elf $(BUILD)/minifs_crud_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_minifs_crud.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/minifs_crud_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 15 --son 'MINIFS CRUD OK' --seri $(BUILD)/minifs_crud_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_minifs_crud.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/minifs_crud_arm.out -kernel $(BUILD)/minifs_crud_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/minifs_crud_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/minifs_crud_arm.out; echo "--- son ---"; \
 		if grep -q "MINIFS CRUD OK" $(BUILD)/minifs_crud_arm.out; then \
 			echo "MİLESTONE D aarch64 mini-FS CRUD testi gecti: sil→blok-serbest→yeni-dosya reclaim + round-trip."; \
@@ -3129,19 +3202,21 @@ calistir_minifs_crud_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a
 # commit SONRASI (flag=1) → kurtarma REPLAY eder (FS yeni-tutarli). Torn durum
 # ASLA gorunmez. Uc senaryo tek-boot: (1) temiz yazim, (2) crash-replay,
 # (3) crash-oncesi torn-atla. Marker "CRASHFS OK".
-calistir_crashfs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_crashfs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "MİLESTONE D aarch64 crash-guvenli FS testi (WAL+inode sentez): crashfs_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/crashfs_arm.c -o $(BUILD)/crashfs_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/crashfs_arm.elf $(BUILD)/crashfs_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/crashfs_arm.elf $(BUILD)/crashfs_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/crashfs_arm.elf $(BUILD)/crashfs_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_crashfs.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/crashfs_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 15 --son 'CRASHFS OK' --seri $(BUILD)/crashfs_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_crashfs.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/crashfs_arm.out -kernel $(BUILD)/crashfs_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/crashfs_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/crashfs_arm.out; echo "--- son ---"; \
 		if grep -q "CRASHFS OK" $(BUILD)/crashfs_arm.out; then \
 			echo "MİLESTONE D aarch64 crash-guvenli FS testi gecti: WAL journal + commit-flag → atomik yazim + crash-replay + torn-atla."; \
@@ -3155,18 +3230,20 @@ calistir_crashfs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_v
 
 # === D-146 IP/UDP paket gönderme testi (aarch64) — internet katmanı (Faz G) ===
 # Kernel geçerli IPv4/UDP paketi (checksum'lı) inşa+gönderir; pcap'te payload aranır.
-calistir_udp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_udp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "D-146 aarch64 IP/UDP paket testi: udp_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/udp_arm.c -o $(BUILD)/udp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/udp_arm.elf $(BUILD)/udp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/udp_arm.elf $(BUILD)/udp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/udp_arm.elf $(BUILD)/udp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/udp_arm.out $(BUILD)/udp.pcap; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'UDP GONDERILDI' --seri $(BUILD)/udp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/udp.pcap \
-			-serial file:$(BUILD)/udp_arm.out -kernel $(BUILD)/udp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/udp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/udp_arm.out; echo "--- son ---"; \
 		if grep -q "UDP GONDERILDI" $(BUILD)/udp_arm.out && grep -a -q "KEMGU-UDP-DATA" $(BUILD)/udp.pcap; then \
 			echo "D-146 aarch64 IP/UDP testi gecti: geçerli IPv4/UDP paketi gönderildi (pcap)."; \
@@ -3180,17 +3257,19 @@ calistir_udp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virti
 
 # === D-147 DNS round-trip testi (aarch64) — UDP request-response (OS internet'le konuşuyor) ===
 # ARP ile DNS MAC çöz → IP/UDP DNS sorgusu gönder → yanıtı RX ile al + doğrula.
-calistir_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "D-147 aarch64 DNS round-trip testi: dns_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/dns_arm.c -o $(BUILD)/dns_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dns_arm.elf $(BUILD)/dns_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dns_arm.elf $(BUILD)/dns_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dns_arm.elf $(BUILD)/dns_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dns_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'DNS REPLY OK' --seri $(BUILD)/dns_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dns_arm.out -kernel $(BUILD)/dns_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/dns_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dns_arm.out; echo "--- son ---"; \
 		if grep -q "DNS REPLY OK" $(BUILD)/dns_arm.out; then \
 			echo "D-147 aarch64 DNS testi gecti: DNS sunucusundan yanıt alındı (internet round-trip)."; \
@@ -3207,17 +3286,19 @@ calistir_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virti
 # sunucusu (10.0.2.2:67) deterministik OFFER döner (yiaddr=10.0.2.15). Kernel OFFER'ı RX
 # ile alır + doğrular (op=BOOTREPLY, xid eşleşir, yiaddr non-zero, option 53=OFFER) →
 # önerilen IP'yi bas. Internet GEREKMEZ. Gate: "DHCP OK" + yiaddr (10.0.2.15).
-calistir_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 DHCP DISCOVER/OFFER testi: dhcp_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/dhcp_arm.c -o $(BUILD)/dhcp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dhcp_arm.elf $(BUILD)/dhcp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dhcp_arm.elf $(BUILD)/dhcp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dhcp_arm.elf $(BUILD)/dhcp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dhcp_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'DHCP OK' --seri $(BUILD)/dhcp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dhcp_arm.out -kernel $(BUILD)/dhcp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/dhcp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dhcp_arm.out; echo "--- son ---"; \
 		if grep -q "DHCP OK" $(BUILD)/dhcp_arm.out; then \
 			echo "aarch64 DHCP testi gecti: SLIRP DHCP sunucusundan OFFER alındı (ağ oto-konfig)."; \
@@ -3234,17 +3315,19 @@ calistir_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virt
 # DISCOVER -> OFFER (yiaddr öğren) -> REQUEST (opt50=yiaddr, opt54=server-id)
 # -> ACK (opt53=5) → lease EDİNİLDİ. SLIRP dahili DHCP → deterministik, internet YOK.
 # Gate: "DHCP LEASE OK" (ACK yiaddr=10.0.2.15 + opt53=5 doğrulandı).
-calistir_dhcp_lease_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_dhcp_lease_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 DHCP TAM LEASE (DORA) testi: dhcp_lease_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/dhcp_lease_arm.c -o $(BUILD)/dhcp_lease_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dhcp_lease_arm.elf $(BUILD)/dhcp_lease_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dhcp_lease_arm.elf $(BUILD)/dhcp_lease_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dhcp_lease_arm.elf $(BUILD)/dhcp_lease_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dhcp_lease_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 15 --son 'DHCP LEASE OK' --seri $(BUILD)/dhcp_lease_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dhcp_lease_arm.out -kernel $(BUILD)/dhcp_lease_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/dhcp_lease_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dhcp_lease_arm.out; echo "--- son ---"; \
 		if grep -q "DHCP LEASE OK" $(BUILD)/dhcp_lease_arm.out; then \
 			echo "aarch64 DHCP LEASE testi gecti: tam DORA (DISCOVER/OFFER/REQUEST/ACK) → lease edinildi."; \
@@ -3287,18 +3370,20 @@ calistir_arp_scan_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 # RST (veya açık portta SYN-ACK) döner; kernel yanıtı RX ile alır + doğrular.
 # TCP checksum PSEUDO-HEADER dahil hesaplanır. Round-trip gate: "TCP HANDSHAKE OK".
 # Yedek (SLIRP RX yanıt vermezse): pcap TX kanıtı — SYN segmenti seq "KEMG" ile grep'lenir.
-calistir_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "Faz H aarch64 TCP SYN el sıkışması testi: tcp_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/tcp_arm.c -o $(BUILD)/tcp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/tcp_arm.elf $(BUILD)/tcp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/tcp_arm.elf $(BUILD)/tcp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/tcp_arm.elf $(BUILD)/tcp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/tcp_arm.out $(BUILD)/tcp_arm.pcap; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'TCP HANDSHAKE OK' --seri $(BUILD)/tcp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/tcp_arm.pcap \
-			-serial file:$(BUILD)/tcp_arm.out -kernel $(BUILD)/tcp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/tcp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/tcp_arm.out; echo "--- son ---"; \
 		if grep -q "TCP HANDSHAKE OK" $(BUILD)/tcp_arm.out; then \
 			echo "Faz H aarch64 TCP testi gecti: SLIRP'ten TCP yaniti alindi (RX round-trip)."; \
@@ -3319,18 +3404,20 @@ calistir_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virti
 # Yedek (host internet yoksa / SLIRP dış-TCP yanıt vermezse): pcap TX kanıtı —
 # SYN dış-IP'ye + doğru pseudo-header checksum ile gönderildi (seq "KEMG" grep).
 # NOT: internet-bağımlı gate — host ağı yoksa fallback devreye girer (DECISIONS notu).
-calistir_tcp_connect_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_tcp_connect_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "Faz H aarch64 TCP gerçek handshake testi: tcp_connect_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/tcp_connect_arm.c -o $(BUILD)/tcp_connect_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/tcp_connect_arm.elf $(BUILD)/tcp_connect_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/tcp_connect_arm.elf $(BUILD)/tcp_connect_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/tcp_connect_arm.elf $(BUILD)/tcp_connect_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/tcp_connect_arm.out $(BUILD)/tcp_connect_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'TCP CONNECT OK' --seri $(BUILD)/tcp_connect_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/tcp_connect_arm.pcap \
-			-serial file:$(BUILD)/tcp_connect_arm.out -kernel $(BUILD)/tcp_connect_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/tcp_connect_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/tcp_connect_arm.out; echo "--- son ---"; \
 		if grep -q "TCP CONNECT OK" $(BUILD)/tcp_connect_arm.out; then \
 			echo "Faz H aarch64 TCP handshake testi gecti: gerçek internet host'undan SYN-ACK alındı (ESTABLISHED)."; \
@@ -3384,18 +3471,20 @@ calistir_port_scan_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 # TCP DATA segmenti (PSH+ACK) olarak gönder → sunucu HTTP yanıtını (durum satırı) döner.
 # RX gate: "HTTP GET OK" (yanıtta HTTP/1.x 200/3xx durum satırı). SLIRP dış-TCP yanıt
 # vermezse pcap TX fallback: GET isteği dış-IP'ye gönderildi (pcap 'GET /') → "HTTP GET SENT OK".
-calistir_http_get_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_http_get_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "Uygulama katmanı aarch64 HTTP GET testi: http_get_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/http_get_arm.c -o $(BUILD)/http_get_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/http_get_arm.elf $(BUILD)/http_get_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/http_get_arm.elf $(BUILD)/http_get_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/http_get_arm.elf $(BUILD)/http_get_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/http_get_arm.out $(BUILD)/http_get_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'HTTP GET OK' --seri $(BUILD)/http_get_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/http_get_arm.pcap \
-			-serial file:$(BUILD)/http_get_arm.out -kernel $(BUILD)/http_get_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/http_get_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/http_get_arm.out; echo "--- son ---"; \
 		if grep -q "HTTP GET OK" $(BUILD)/http_get_arm.out; then \
 			echo "Uygulama katmanı aarch64 HTTP GET testi gecti: gerçek web sunucusundan HTTP durum satırı alındı (RX)."; \
@@ -3417,18 +3506,20 @@ calistir_http_get_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 # RX gate: "TCP CLOSE OK" (bizim FIN + peer ACK + peer FIN + son ACK). SLIRP dış-TCP
 # yanıt vermez / peer FIN gelmezse pcap TX fallback: bizim FIN dış-IP'ye gönderildi
 # (pcap 'KEMG' seq + FIN) + ESTABLISHED → yarı-kapanış → "TCP CLOSE SENT OK".
-calistir_tcp_close_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_tcp_close_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "MILESTONE D aarch64 TCP zarif kapanış (FIN 4-yönlü) testi: tcp_close_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/tcp_close_arm.c -o $(BUILD)/tcp_close_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/tcp_close_arm.elf $(BUILD)/tcp_close_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/tcp_close_arm.elf $(BUILD)/tcp_close_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/tcp_close_arm.elf $(BUILD)/tcp_close_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/tcp_close_arm.out $(BUILD)/tcp_close_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'TCP CLOSE OK' --seri $(BUILD)/tcp_close_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/tcp_close_arm.pcap \
-			-serial file:$(BUILD)/tcp_close_arm.out -kernel $(BUILD)/tcp_close_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/tcp_close_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/tcp_close_arm.out; echo "--- son ---"; \
 		if grep -q "TCP CLOSE OK" $(BUILD)/tcp_close_arm.out; then \
 			echo "MILESTONE D aarch64 TCP zarif kapanış testi gecti: 4-yönlü teardown (bizim FIN + peer ACK + peer FIN + son ACK) -> CLOSED."; \
@@ -3476,18 +3567,20 @@ calistir_ping_sweep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 # ICMP Time-Exceeded (type=11) VEYA Dest-Unreachable RX ile hop keşfet. SLIRP
 # ICMP-time-exceeded üretmezse TX-pcap fallback: farklı-TTL probe'lar ("KMGTRACE"
 # payload'ı) yollandığını pcap ile kanıtla → TTL-manipülasyon mekanizması kanıtı.
-calistir_traceroute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_traceroute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "MİLESTONE C aarch64 traceroute testi: traceroute_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/traceroute_arm.c -o $(BUILD)/traceroute_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/traceroute_arm.elf $(BUILD)/traceroute_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/traceroute_arm.elf $(BUILD)/traceroute_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/traceroute_arm.elf $(BUILD)/traceroute_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/traceroute_arm.out $(BUILD)/traceroute_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'TRACEROUTE OK' --seri $(BUILD)/traceroute_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/traceroute_arm.pcap \
-			-serial file:$(BUILD)/traceroute_arm.out -kernel $(BUILD)/traceroute_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/traceroute_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/traceroute_arm.out; echo "--- son ---"; \
 		if grep -q "TRACEROUTE OK" $(BUILD)/traceroute_arm.out; then \
 			echo "MİLESTONE C traceroute testi gecti: ICMP Time-Exceeded ile hop kesfedildi (RX yol izleme)."; \
@@ -3505,17 +3598,19 @@ calistir_traceroute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 # === DNS A-kaydı çözümleme testi (aarch64) — isim → IPv4 (Faz G derinleşme) ===
 # ARP → DNS MAC → DNS sorgusu ("example.com" A) gönder → yanıtı RX ile al →
 # ANSWER bölümünü parse et (isim sıkıştırma 0xC0 dâhil) → IPv4 A-kaydını çıkar.
-calistir_dns_resolver_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_dns_resolver_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 DNS A-kaydı çözümleme testi: dns_resolver_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/dns_resolver_arm.c -o $(BUILD)/dns_resolver_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dns_resolver_arm.elf $(BUILD)/dns_resolver_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dns_resolver_arm.elf $(BUILD)/dns_resolver_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dns_resolver_arm.elf $(BUILD)/dns_resolver_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dns_resolver_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'RESOLVE OK' --seri $(BUILD)/dns_resolver_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dns_resolver_arm.out -kernel $(BUILD)/dns_resolver_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/dns_resolver_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dns_resolver_arm.out; echo "--- son ---"; \
 		if grep -q "RESOLVE OK" $(BUILD)/dns_resolver_arm.out; then \
 			echo "aarch64 DNS çözümleme testi gecti: isim → geçerli IPv4 A-kaydı çıkarıldı."; \
@@ -3534,18 +3629,20 @@ calistir_dns_resolver_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_
 # Round-trip gate: "NTP OK". Yedek (internet yoksa / SLIRP dış-UDP yanıt vermezse):
 # pcap TX kanıtı — NTP request'in gönderildiğini pcap'te (UDP src+dst port 123 =
 # hex "007b007b" + NTP payload LI/VN/Mode 0x1B) doğrula → "NTP SENT OK".
-calistir_ntp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_ntp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 NTP istemci testi: ntp_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/ntp_arm.c -o $(BUILD)/ntp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/ntp_arm.elf $(BUILD)/ntp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/ntp_arm.elf $(BUILD)/ntp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/ntp_arm.elf $(BUILD)/ntp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/ntp_arm.out $(BUILD)/ntp_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'NTP OK' --seri $(BUILD)/ntp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/ntp_arm.pcap \
-			-serial file:$(BUILD)/ntp_arm.out -kernel $(BUILD)/ntp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/ntp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/ntp_arm.out; echo "--- son ---"; \
 		if grep -q "NTP OK" $(BUILD)/ntp_arm.out; then \
 			echo "aarch64 NTP testi gecti: internetten gerçek zaman alindi (RX round-trip, Transmit Timestamp)."; \
@@ -3565,16 +3662,18 @@ calistir_ntp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virti
 # MMU-ON (main öncesi kdl_mmu_kur): 0x09010000 Device-map (L1[0]) → doğrudan MMIO
 # oku. Makul kontrol: non-zero + 2020-2033 penceresi (~1.78 milyar, 2026) → "RTC OK".
 # Ağ/drive YOK → deterministik (host wall-clock yansır).
-calistir_rtc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_rtc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "aarch64 PL031 RTC testi: rtc_arm.c -> ELF (donanım gerçek-zaman saati)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/rtc_arm.c -o $(BUILD)/rtc_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/rtc_arm.elf $(BUILD)/rtc_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/rtc_arm.elf $(BUILD)/rtc_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/rtc_arm.elf $(BUILD)/rtc_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/rtc_arm.out; \
-		timeout 8 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 8 --son 'RTC OK' --seri $(BUILD)/rtc_arm.out -- \
+			-display none \
 			-rtc base=utc \
-			-serial file:$(BUILD)/rtc_arm.out -kernel $(BUILD)/rtc_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/rtc_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/rtc_arm.out; echo "--- son ---"; \
 		if grep -q "RTC OK" $(BUILD)/rtc_arm.out; then \
 			echo "aarch64 RTC testi gecti: PL031 DR'den makul Unix zaman okundu (RTC OK)."; \
@@ -3596,20 +3695,21 @@ calistir_rtc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # `yaz gunluk x` (num 17, degeri metne cevirip dosyaya yazar) → `oku gunluk` (num 18,
 # "42" basar). Sonra EOF → "SCRIPT OK". DEADLOCK YOK (RXFE poll bounded → EOF → dur).
 # Marker grep: "SCRIPT OK" + echo/oku ciktisi "42".
-calistir_shell_script_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_shell_script_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "aarch64 kabuk script runner testi: shell_script_arm.c -> ELF (canli UART betik)..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/shell_script_arm.c -o $(BUILD)/shell_script_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/shell_script_arm.elf $(BUILD)/shell_script_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/shell_script_arm.elf $(BUILD)/shell_script_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/shell_script_arm.elf $(BUILD)/shell_script_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/shell_script_arm.out; \
 		s='set x 42\necho x\nyaz gunluk x\noku gunluk\n'; \
 		{ sleep 1; printf "$$s" | while IFS= read -r -n1 ch; do \
 			printf '%s' "$$ch"; [ -z "$$ch" ] && printf '\n'; sleep 0.03; \
 		done; sleep 1; } \
-			| timeout 40 qemu-system-aarch64 \
-			-M virt -cpu cortex-a72 -display none \
-			-serial stdio -kernel $(BUILD)/shell_script_arm.elf > $(BUILD)/shell_script_arm.out 2>/dev/null || true; \
+			| python3 tools/qemu_arm.py --sure 40 --son 'SCRIPT OK' --seri $(BUILD)/shell_script_arm.out --girdi -- \
+			-display none \
+			-kernel $(BUILD)/shell_script_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/shell_script_arm.out; echo "--- son ---"; \
 		if grep -q "SCRIPT OK" $(BUILD)/shell_script_arm.out && grep -q "42" $(BUILD)/shell_script_arm.out; then \
 			echo "aarch64 kabuk script runner testi gecti: CANLI UART betik okundu — set/echo/yaz/oku calisti, echo x=42 + oku gunluk=42 (SCRIPT OK)."; \
@@ -4032,17 +4132,19 @@ calistir_ring3_proc_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 # ARP → DNS MAC → PTR sorgusu (8.8.8.8 → "8.8.8.8.in-addr.arpa", QTYPE=12)
 # gönder → yanıtı RX ile al → ANSWER RDATA domain-name'i parse et (label
 # dizisi + isim sıkıştırma 0xC0 dâhil) → hostname çıkar (örn "dns.google").
-calistir_dns_ptr_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_dns_ptr_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 reverse DNS (PTR) testi: dns_ptr_arm.c -> ELF..."
 	$(BM_A64) $(BM_A64_CF) -c test/bare_metal/dns_ptr_arm.c -o $(BUILD)/dns_ptr_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/dns_ptr_arm.elf $(BUILD)/dns_ptr_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/dns_ptr_arm.elf $(BUILD)/dns_ptr_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/dns_ptr_arm.elf $(BUILD)/dns_ptr_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/dns_ptr_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'PTR OK' --seri $(BUILD)/dns_ptr_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/dns_ptr_arm.out -kernel $(BUILD)/dns_ptr_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/dns_ptr_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/dns_ptr_arm.out; echo "--- son ---"; \
 		if grep -q "PTR OK" $(BUILD)/dns_ptr_arm.out; then \
 			echo "aarch64 reverse DNS testi gecti: IP → geçerli PTR hostname çıkarıldı."; \
@@ -4056,15 +4158,17 @@ calistir_dns_ptr_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_v
 
 # === D-150 Syscall güvenlik testi (aarch64) — kullanıcı-pointer doğrulama ===
 # EL0 süreç kernel-adresine yazdırmayı dener → guard RED (-1); user-tampon → OK.
-calistir_guvenlik_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_guvenlik_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-150 aarch64 syscall güvenlik testi: guvenlik_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/guvenlik_arm.c -o $(BUILD)/guvenlik_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/guvenlik_arm.elf $(BUILD)/guvenlik_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/guvenlik_arm.elf $(BUILD)/guvenlik_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/guvenlik_arm.elf $(BUILD)/guvenlik_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/guvenlik_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/guvenlik_arm.out -kernel $(BUILD)/guvenlik_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'GUVENLIK OK' --seri $(BUILD)/guvenlik_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/guvenlik_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/guvenlik_arm.out; echo "--- son ---"; \
 		if grep -q "GUVENLIK OK" $(BUILD)/guvenlik_arm.out; then \
 			echo "D-150 aarch64 güvenlik testi gecti: kernel-adres yazma reddedildi (user-ptr doğrulama)."; \
@@ -4076,15 +4180,17 @@ calistir_guvenlik_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		echo "QEMU yok — güvenlik testi atlandi."; \
 	fi
 
-calistir_guvenlik_oku_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_guvenlik_oku_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-151 aarch64 syscall OKUMA-güvenlik testi: guvenlik_oku_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/guvenlik_oku_arm.c -o $(BUILD)/guvenlik_oku_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/guvenlik_oku_arm.elf $(BUILD)/guvenlik_oku_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/guvenlik_oku_arm.elf $(BUILD)/guvenlik_oku_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/guvenlik_oku_arm.elf $(BUILD)/guvenlik_oku_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/guvenlik_oku_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/guvenlik_oku_arm.out -kernel $(BUILD)/guvenlik_oku_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'GUVENLIK OKU OK' --seri $(BUILD)/guvenlik_oku_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/guvenlik_oku_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/guvenlik_oku_arm.out; echo "--- son ---"; \
 		if grep -q "GUVENLIK OKU OK" $(BUILD)/guvenlik_oku_arm.out; then \
 			echo "D-151 aarch64 okuma-güvenlik testi gecti: kernel unmapped/kernel-adres OKUMASINDAN sağ çıktı + reddetti."; \
@@ -4096,15 +4202,17 @@ calistir_guvenlik_oku_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 		echo "QEMU yok — okuma-güvenlik testi atlandi."; \
 	fi
 
-calistir_guvenlik_spawn_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_guvenlik_spawn_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-152 aarch64 spawn-entry güvenlik testi: guvenlik_spawn_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/guvenlik_spawn_arm.c -o $(BUILD)/guvenlik_spawn_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/guvenlik_spawn_arm.elf $(BUILD)/guvenlik_spawn_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/guvenlik_spawn_arm.elf $(BUILD)/guvenlik_spawn_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/guvenlik_spawn_arm.elf $(BUILD)/guvenlik_spawn_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/guvenlik_spawn_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/guvenlik_spawn_arm.out -kernel $(BUILD)/guvenlik_spawn_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'WORKER OK' --seri $(BUILD)/guvenlik_spawn_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/guvenlik_spawn_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/guvenlik_spawn_arm.out; echo "--- son ---"; \
 		if grep -q "SPAWN GUARD OK" $(BUILD)/guvenlik_spawn_arm.out; then \
 			echo "D-152 aarch64 spawn-entry güvenlik testi gecti: geçersiz entry reddedildi, kernel sağ çıktı (DoS engellendi)."; \
@@ -4119,18 +4227,20 @@ calistir_guvenlik_spawn_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # === D-153 Kalıcı FS deserialize güvenlik testi (aarch64) — poisoned-disk boyut clamp ===
 # Elle üretilmiş ZEHİRLİ disk image (boyut=9999) yüklenir; EL0 süreç num=18 ile okur;
 # clamp devrede ise dönen uzunluk <=63 + kernel sağ kalır → "KALICI GUARD OK".
-calistir_guvenlik_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio.o
+calistir_guvenlik_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio.o
 	@echo "D-153 aarch64 kalıcı FS deserialize güvenlik testi: guvenlik_kalici_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/guvenlik_kalici_arm.c -o $(BUILD)/guvenlik_kalici_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/guvenlik_kalici_arm.elf $(BUILD)/guvenlik_kalici_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/guvenlik_kalici_arm.elf $(BUILD)/guvenlik_kalici_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/guvenlik_kalici_arm.elf $(BUILD)/guvenlik_kalici_arm.img
 	@dd if=/dev/zero of=$(BUILD)/disk_guvenlik_kalici.img bs=512 count=64 2>/dev/null
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/guvenlik_kalici_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'KALICI GUARD OK' --seri $(BUILD)/guvenlik_kalici_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/disk_guvenlik_kalici.img,format=raw,if=none,id=d0 -device virtio-blk-device,drive=d0 \
-			-serial file:$(BUILD)/guvenlik_kalici_arm.out -kernel $(BUILD)/guvenlik_kalici_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/guvenlik_kalici_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/guvenlik_kalici_arm.out; echo "--- son ---"; \
 		if grep -q "KALICI GUARD OK" $(BUILD)/guvenlik_kalici_arm.out; then \
 			echo "D-153 aarch64 kalıcı FS deserialize güvenlik testi gecti: poisoned boyut clamp'lendi, kernel sağ."; \
@@ -4142,15 +4252,17 @@ calistir_guvenlik_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/
 		echo "QEMU yok — kalıcı FS deserialize güvenlik testi atlandi."; \
 	fi
 
-calistir_guvenlik_bombardiman_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_guvenlik_bombardiman_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-154 aarch64 düşman-userspace BOMBARDIMAN testi: guvenlik_bombardiman_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/guvenlik_bombardiman_arm.c -o $(BUILD)/guvenlik_bombardiman_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/guvenlik_bombardiman_arm.elf $(BUILD)/guvenlik_bombardiman_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/guvenlik_bombardiman_arm.elf $(BUILD)/guvenlik_bombardiman_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/guvenlik_bombardiman_arm.elf $(BUILD)/guvenlik_bombardiman_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/guvenlik_bombardiman_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/guvenlik_bombardiman_arm.out -kernel $(BUILD)/guvenlik_bombardiman_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 12 --son 'HOSTILE SURVIVED OK' --seri $(BUILD)/guvenlik_bombardiman_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/guvenlik_bombardiman_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/guvenlik_bombardiman_arm.out; echo "--- son ---"; \
 		if grep -q "HOSTILE SURVIVED OK" $(BUILD)/guvenlik_bombardiman_arm.out; then \
 			echo "D-154 aarch64 bombardıman testi gecti: kernel 8-syscall kötü-ptr bataryasından SAĞ ÇIKTI + reddetti + hâlâ çalışıyor."; \
@@ -4166,17 +4278,19 @@ calistir_guvenlik_bombardiman_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # EL0 (yetkisiz) süreç net_gonder(24)/net_al(25) syscall'larıyla ARP round-trip yapar;
 # virtio-net'e doğrudan erişmez. Süreç modeli + ağ yığını birleşimi. Kötü-pointer net_al
 # reddedilir (D-150/151 guard). Marker: "USERNET OK".
-calistir_userspace_net_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_net_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-176 aarch64 userspace networking testi: userspace_net_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_net_arm.c -o $(BUILD)/userspace_net_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_net_arm.elf $(BUILD)/userspace_net_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_net_arm.elf $(BUILD)/userspace_net_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_net_arm.elf $(BUILD)/userspace_net_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_net_arm.out; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'USERNET OK' --seri $(BUILD)/userspace_net_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/userspace_net_arm.out -kernel $(BUILD)/userspace_net_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_net_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_net_arm.out; echo "--- son ---"; \
 		if grep -q "USERNET OK" $(BUILD)/userspace_net_arm.out; then \
 			echo "D-176 aarch64 userspace networking testi gecti: EL0 surec syscall ile ARP round-trip yapti (surec+ag birlesimi)."; \
@@ -4195,15 +4309,17 @@ calistir_userspace_net_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # userspace muadili. Fiber yığınları + bağlamları EL0 user-VA'da (.user_data, 0x42xxxxxx).
 # DETERMİNİSTİK: ping-pong interleave A1,B1,A2,B2,A3,B3 → "USERFIBER OK". net/drive YOK,
 # sade QEMU (userspace_test_arm modeli). virtio* BM_A64_OBJS'te (dead-code, libc-temiz).
-calistir_userspace_fiber_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_fiber_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "D-201 aarch64 userspace kooperatif fiber testi: userspace_fiber_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_fiber_arm.c -o $(BUILD)/userspace_fiber_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_fiber_arm.elf $(BUILD)/userspace_fiber_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_fiber_arm.elf $(BUILD)/userspace_fiber_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_fiber_arm.elf $(BUILD)/userspace_fiber_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_fiber_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_fiber_arm.out -kernel $(BUILD)/userspace_fiber_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'D2 OK' --seri $(BUILD)/userspace_fiber_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_fiber_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_fiber_arm.out; echo "--- son ---"; \
 		if grep -q "USERFIBER OK" $(BUILD)/userspace_fiber_arm.out; then \
 			echo "D-201 aarch64 userspace fiber testi gecti: EL0-ici kooperatif fiber context-switch (yesil-thread ping-pong)."; \
@@ -4224,15 +4340,17 @@ calistir_userspace_fiber_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # jmp_buf EL0 user-VA'da (.user_data, 0x42xxxxxx). Yalnız I/O syscall (5/6/7 yaz, 3 cik).
 # DETERMİNİSTİK: SETJMP0 → K1 K2 K3 → LONGJMP42 → "USERJMP OK". net/drive YOK, sade QEMU
 # (userspace_fiber_test_arm modeli). virtio* BM_A64_OBJS'te (dead-code, libc-temiz).
-calistir_userspace_jmp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_jmp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "MILESTONE-C aarch64 userspace setjmp/longjmp testi: userspace_jmp_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_jmp_arm.c -o $(BUILD)/userspace_jmp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_jmp_arm.elf $(BUILD)/userspace_jmp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_jmp_arm.elf $(BUILD)/userspace_jmp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_jmp_arm.elf $(BUILD)/userspace_jmp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_jmp_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_jmp_arm.out -kernel $(BUILD)/userspace_jmp_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 15 --son 'D2 OK' --seri $(BUILD)/userspace_jmp_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_jmp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_jmp_arm.out; echo "--- son ---"; \
 		if grep -q "USERJMP OK" $(BUILD)/userspace_jmp_arm.out; then \
 			echo "MILESTONE-C aarch64 userspace setjmp/longjmp testi gecti: EL0 yerel-olmayan atlama (derin zincirden tek sicrayisla geri donus)."; \
@@ -4253,15 +4371,17 @@ calistir_userspace_jmp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # Her fiber ayrı EL0 yığını (.user_data, 0x42xxxxxx, AP=01). M:1 kooperatif runtime çekirdeği.
 # DETERMİNİSTİK: round-robin interleave A1 B1 C1 A2 B2 C2 A3 B3 C3 → "USERSCHED OK".
 # net/drive YOK, sade QEMU (userspace_fiber_test_arm modeli). virtio* BM_A64_OBJS'te.
-calistir_userspace_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "MILESTONE-B aarch64 userspace cok-fiber scheduler testi: userspace_sched_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_sched_arm.c -o $(BUILD)/userspace_sched_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_sched_arm.elf $(BUILD)/userspace_sched_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_sched_arm.elf $(BUILD)/userspace_sched_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_sched_arm.elf $(BUILD)/userspace_sched_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_sched_arm.out; \
-		timeout 15 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_sched_arm.out -kernel $(BUILD)/userspace_sched_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 15 --son 'D2 OK' --seri $(BUILD)/userspace_sched_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_sched_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_sched_arm.out; echo "--- son ---"; \
 		if grep -q "USERSCHED OK" $(BUILD)/userspace_sched_arm.out; then \
 			echo "MILESTONE-B aarch64 userspace scheduler testi gecti: EL0-ici round-robin cok-fiber (3 yesil-thread) kooperatif scheduler."; \
@@ -4280,15 +4400,17 @@ calistir_userspace_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # D ayır → D, B'nin yerini alır (free-list reuse kanıtı) + yaz/oku round-trip. Kernel
 # yalnız I/O syscall (num=5/6/7 yaz, num=3 cik) verir. userspace_arm/userspace_fiber
 # modeli (kdl_el0_calistir, -smp yok). Kanıt: "USERMALLOC OK".
-calistir_userspace_malloc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_malloc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "MILESTONE-B aarch64 userspace heap allocator testi: userspace_malloc_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_malloc_arm.c -o $(BUILD)/userspace_malloc_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_malloc_arm.elf $(BUILD)/userspace_malloc_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_malloc_arm.elf $(BUILD)/userspace_malloc_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_malloc_arm.elf $(BUILD)/userspace_malloc_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_malloc_arm.out; \
-		timeout 10 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
-			-serial file:$(BUILD)/userspace_malloc_arm.out -kernel $(BUILD)/userspace_malloc_arm.elf 2>/dev/null || true; \
+		python3 tools/qemu_arm.py --sure 10 --son 'D2 OK' --seri $(BUILD)/userspace_malloc_arm.out -- \
+			-display none \
+			 -kernel $(BUILD)/userspace_malloc_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_malloc_arm.out; echo "--- son ---"; \
 		if grep -q "USERMALLOC OK" $(BUILD)/userspace_malloc_arm.out; then \
 			echo "MILESTONE-B aarch64 userspace malloc testi gecti: EL0 kendi heap allocator (bump+free-list reuse + round-trip), kernel yardimi yok."; \
@@ -4308,18 +4430,20 @@ calistir_userspace_malloc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # yoksa / SLIRP dış-DNS yanıt vermezse): EL0 sorguyu sys2(24) ile GÖNDERDİ →
 # "USERDNS SENT OK" (seri) VEYA pcap'te UDP dst-port 53 ("0035" = port 53 hedef) TX.
 # virtio_net BM_A64_OBJS'te (explicit eklemeye gerek yok).
-calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "aarch64 userspace DNS testi: userspace_dns_arm.c -> ELF (EL0 syscall ile tam DNS)..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_dns_arm.c -o $(BUILD)/userspace_dns_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_dns_arm.elf $(BUILD)/userspace_dns_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_dns_arm.elf $(BUILD)/userspace_dns_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_dns_arm.elf $(BUILD)/userspace_dns_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_dns_arm.out $(BUILD)/userspace_dns_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERDNS (SENT )?OK' --seri $(BUILD)/userspace_dns_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_dns_arm.pcap \
-			-serial file:$(BUILD)/userspace_dns_arm.out -kernel $(BUILD)/userspace_dns_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_dns_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_dns_arm.out; echo "--- son ---"; \
 		if grep -q "USERDNS OK" $(BUILD)/userspace_dns_arm.out; then \
 			echo "aarch64 userspace DNS testi gecti (RX round-trip): EL0 surec syscall ile tam DNS cozumledi (isim -> IPv4)."; \
@@ -4345,18 +4469,20 @@ calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # EL0'ın SYN'i sys2(24) ile GÖNDERDİĞİ pcap'te kanıtlanır → serial "USERTCP SENT OK"
 # VEYA pcap'te TCP seq "KEMG" (4b454d47) TX. virtio_net BM_A64_OBJS'te (D-176) — yine de
 # explicit dependency olarak eklendi.
-calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 userspace TCP handshake testi: userspace_tcp_arm.c -> ELF (EL0 syscall ile tam TCP el sikismasi)..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_tcp_arm.c -o $(BUILD)/userspace_tcp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_tcp_arm.elf $(BUILD)/userspace_tcp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_tcp_arm.elf $(BUILD)/userspace_tcp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_tcp_arm.elf $(BUILD)/userspace_tcp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_tcp_arm.out $(BUILD)/userspace_tcp_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERTCP (SENT )?OK' --seri $(BUILD)/userspace_tcp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_tcp_arm.pcap \
-			-serial file:$(BUILD)/userspace_tcp_arm.out -kernel $(BUILD)/userspace_tcp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_tcp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_tcp_arm.out; echo "--- son ---"; \
 		if grep -q "USERTCP OK" $(BUILD)/userspace_tcp_arm.out; then \
 			echo "aarch64 userspace TCP handshake testi gecti (RX round-trip): EL0 surec syscall ile TAM TCP el sikismasi yapti (ESTABLISHED)."; \
@@ -4382,18 +4508,20 @@ calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 # 10.0.2.15 döner — DETERMİNİSTİK (internetsiz). RX round-trip: "USERDHCP OK" (+yiaddr).
 # Fallback (RX gelmezse): pcap'te DHCP DISCOVER TX kanıtı — magic cookie "63825363".
 # virtio_net BM_A64_OBJS'te (explicit eklemeye gerek yok).
-calistir_userspace_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "aarch64 userspace DHCP testi: userspace_dhcp_arm.c -> ELF (EL0 syscall ile ag oto-konfig)..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_dhcp_arm.c -o $(BUILD)/userspace_dhcp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_dhcp_arm.elf $(BUILD)/userspace_dhcp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_dhcp_arm.elf $(BUILD)/userspace_dhcp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_dhcp_arm.elf $(BUILD)/userspace_dhcp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_dhcp_arm.out $(BUILD)/userspace_dhcp_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERDHCP OK' --seri $(BUILD)/userspace_dhcp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_dhcp_arm.pcap \
-			-serial file:$(BUILD)/userspace_dhcp_arm.out -kernel $(BUILD)/userspace_dhcp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_dhcp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_dhcp_arm.out; echo "--- son ---"; \
 		if grep -q "USERDHCP OK" $(BUILD)/userspace_dhcp_arm.out; then \
 			echo "aarch64 userspace DHCP testi gecti (RX round-trip): EL0 surec syscall ile DHCP DISCOVER->OFFER yapti (kendi IP'sini ogrendi)."; \
@@ -4417,20 +4545,22 @@ calistir_userspace_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # TFTP sunucusu bu dosyayı sunar — DETERMİNİSTİK (internetsiz). RX round-trip:
 # "USERTFTP OK" (+ çekilen içerik). Fallback (DATA gelmezse): pcap'te TFTP RRQ TX
 # kanıtı — dosya adı "dosya.txt" (hex "646f7379612e747874"). virtio_net BM_A64_OBJS'te.
-calistir_userspace_tftp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
+calistir_userspace_tftp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 	@echo "aarch64 userspace TFTP GET testi: userspace_tftp_arm.c -> ELF (EL0 syscall ile agdan dosya cekme)..."
 	@mkdir -p $(BUILD)/tftp
 	@printf 'KEMGU-TFTP-DATA' > $(BUILD)/tftp/dosya.txt
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_tftp_arm.c -o $(BUILD)/userspace_tftp_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_tftp_arm.elf $(BUILD)/userspace_tftp_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_tftp_arm.elf $(BUILD)/userspace_tftp_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_tftp_arm.elf $(BUILD)/userspace_tftp_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_tftp_arm.out $(BUILD)/userspace_tftp_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERTFTP OK' --seri $(BUILD)/userspace_tftp_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0,tftp=$(BUILD)/tftp -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_tftp_arm.pcap \
-			-serial file:$(BUILD)/userspace_tftp_arm.out -kernel $(BUILD)/userspace_tftp_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_tftp_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_tftp_arm.out; echo "--- son ---"; \
 		if grep -q "USERTFTP OK" $(BUILD)/userspace_tftp_arm.out; then \
 			echo "aarch64 userspace TFTP GET testi gecti (RX round-trip): EL0 surec syscall ile agdan dosya cekti (icerik dogrulandi)."; \
@@ -4451,18 +4581,20 @@ calistir_userspace_tftp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 # ICMP echo'ya dahili yanıt verir → DETERMİNİSTİK (internetsiz). Marker: "USERPING OK".
 # Reply gelmezse pcap filter-dump'ta "KEMGU" (TX kanıtı) → "USERPING SENT OK" fallback.
 # NOT: virtio_net BM_A64_OBJS'te (D-176) — yine de explicit dependency olarak eklendi.
-calistir_userspace_ping_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_userspace_ping_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 userspace ICMP ping testi: userspace_ping_arm.c -> ELF..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_ping_arm.c -o $(BUILD)/userspace_ping_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_ping_arm.elf $(BUILD)/userspace_ping_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_ping_arm.elf $(BUILD)/userspace_ping_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_ping_arm.elf $(BUILD)/userspace_ping_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_ping_arm.out $(BUILD)/userspace_ping_arm.pcap; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 12 --son 'USERPING OK' --seri $(BUILD)/userspace_ping_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_ping_arm.pcap \
-			-serial file:$(BUILD)/userspace_ping_arm.out -kernel $(BUILD)/userspace_ping_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_ping_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_ping_arm.out; echo "--- son ---"; \
 		if grep -q "USERPING OK" $(BUILD)/userspace_ping_arm.out; then \
 			echo "aarch64 userspace ICMP ping testi gecti: EL0 surec syscall ile ICMP echo round-trip yapti (userspace L3 protokol)."; \
@@ -4487,18 +4619,20 @@ calistir_userspace_ping_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 # "USERHTTP OK". SLIRP dış-TCP yanıt vermezse (internet yok): EL0 GET isteğini
 # sys2(24) ile gönderdi → "USERHTTP SENT OK" (seri) VEYA pcap'te "GET /" TX kanıtı.
 # virtio_net BM_A64_OBJS'te — yine de explicit dependency olarak eklendi.
-calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 userspace HTTP GET testi: userspace_http_arm.c -> ELF (EL0 syscall ile tam HTTP istemcisi)..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_http_arm.c -o $(BUILD)/userspace_http_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_http_arm.elf $(BUILD)/userspace_http_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_http_arm.elf $(BUILD)/userspace_http_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_http_arm.elf $(BUILD)/userspace_http_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_http_arm.out $(BUILD)/userspace_http_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERHTTP (SENT )?OK' --seri $(BUILD)/userspace_http_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_http_arm.pcap \
-			-serial file:$(BUILD)/userspace_http_arm.out -kernel $(BUILD)/userspace_http_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_http_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_http_arm.out; echo "--- son ---"; \
 		if grep -q "USERHTTP OK" $(BUILD)/userspace_http_arm.out; then \
 			echo "aarch64 userspace HTTP GET testi gecti (RX round-trip): EL0 surec syscall ile gercek web sunucusundan HTTP durum satiri aldi (uygulama katmani)."; \
@@ -4526,18 +4660,20 @@ calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 # vermezse (internet yok): EL0 POST isteğini sys2(24) ile gönderdi →
 # "USERPOST SENT OK" (seri) VEYA pcap'te "POST /" TX kanıtı.
 # virtio_net BM_A64_OBJS'te — yine de explicit dependency olarak eklendi.
-calistir_userspace_post_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_virtio_net.o
+calistir_userspace_post_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_virtio_net.o
 	@echo "aarch64 userspace HTTP POST testi: userspace_post_arm.c -> ELF (EL0 syscall ile veri gonderme)..."
 	$(BM_A64_EL0) $(BM_A64_CF) -c test/bare_metal/userspace_post_arm.c -o $(BUILD)/userspace_post_arm.o
-	ld.lld -m aarch64linux -T linker/bare-metal-aarch64.ld \
-		-o $(BUILD)/userspace_post_arm.elf $(BUILD)/userspace_post_arm.o $(BM_A64_OBJS)
+	ld.lld -m aarch64linux $(ARM_GIC_BAGLA) -T linker/bare-metal-aarch64.ld \
+		-o $(BUILD)/userspace_post_arm.elf $(BUILD)/userspace_post_arm.o $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
+	llvm-objcopy -O binary $(BUILD)/userspace_post_arm.elf $(BUILD)/userspace_post_arm.img
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		rm -f $(BUILD)/userspace_post_arm.out $(BUILD)/userspace_post_arm.pcap; \
-		timeout 20 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tools/qemu_arm.py --sure 20 --son 'USERPOST (SENT )?OK' --seri $(BUILD)/userspace_post_arm.out -- \
+			-display none \
 			-global virtio-mmio.force-legacy=false \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
 			-object filter-dump,id=f0,netdev=n0,file=$(BUILD)/userspace_post_arm.pcap \
-			-serial file:$(BUILD)/userspace_post_arm.out -kernel $(BUILD)/userspace_post_arm.elf 2>/dev/null || true; \
+			 -kernel $(BUILD)/userspace_post_arm.img || exit $$?; \
 		echo "--- QEMU seri cikti ---"; cat $(BUILD)/userspace_post_arm.out; echo "--- son ---"; \
 		if grep -q "USERPOST OK" $(BUILD)/userspace_post_arm.out; then \
 			echo "aarch64 userspace HTTP POST testi gecti (RX round-trip): EL0 surec syscall ile sunucuya veri POST'ladi ve HTTP durum satiri aldi (uygulama katmani)."; \

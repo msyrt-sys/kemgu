@@ -467,7 +467,7 @@ işlev main() -> tam32 {
     // [5e] TIMER-IRQ (FAZ-A3, D-279): GERÇEK periyodik timer IRQ. GIC + CNTV kur → IRQ aç →
     // tik yalnız .S kdl_irq_ortak→.kem kdl_irq_isle handler'ında artar. tik>=3 = gerçek IRQ
     // tetiklendi (guard'lı: timer bozuksa sonsuz-döngü yok). kem_zaman.kem sağlar (CAT).
-    değişken timer_ok: tam32 = kem_timer_testi();
+    değişken timer_ok: tam32 = kz_arm_timer_testi();
     değişken gic: tam32=0; değişken gicr: tam64=0;
     güvensiz { gic=kgic_surum; gicr=kgic_bsp_rd; }
     eğer gic == 3 {

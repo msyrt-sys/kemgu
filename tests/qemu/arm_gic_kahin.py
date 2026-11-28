@@ -4,6 +4,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from qemu_arm import komut
 
 from arm_dtb import dugumler, kok_reg
 from bekle import qmp_baglan
@@ -64,6 +68,7 @@ if __name__=='__main__':
     a.add_argument('elf',type=Path)
     a.add_argument('seri',type=Path)
     a.add_argument('surum',type=int,choices=(2,3))
+    a.add_argument('hiz', choices=('tcg', 'kvm', 'auto'))
     a.add_argument('komut',nargs=argparse.REMAINDER)
     v=a.parse_args()
-    kos(v.elf.resolve(),v.seri.resolve(),v.surum,v.komut)
+    kos(v.elf.resolve(),v.seri.resolve(),v.surum,komut(v.komut, hiz=v.hiz, gic=v.surum))

@@ -517,20 +517,7 @@ add $0, $0, :lo12:__rodata_sayfa_sonu"# çıktı("=r", &x) } }
 // TTBR0'ı değiştir + TLB'yi tamamen geçersiz kıl. dsb/isb sıralaması ŞART:
 // isb olmadan sonraki komutlar ESKİ çeviriyle getirilmiş olabilir.
 // ASID kullanılmıyor (v1) → tam TLB flush; doğru ama pahalı.
-çıplak işlev kmmu_ttbr_yaz(l1: tam64) {
-    güvensiz {
-        satıriçi_asm {
-            mimari: arm64
-            şablon: r#"msr ttbr0_el1, $0
-dsb ish
-tlbi vmalle1
-dsb ish
-isb"#
-            girdi("r", l1)
-            bozulan("~{memory}")
-        }
-    }
-}
+// TTBR0 geçişi için ARM katmanının kmmu_ttbr_yaz yordamı kullanılır.
 
 // İZOLASYON KANITI (falsifiye edilebilir): iki adres alanı, AYNI sanal adres,
 // FARKLI fiziksel sayfa. A'ya yaz → B'ye yaz → A'ya DÖN → A'nın değeri DURUYOR mu?

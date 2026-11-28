@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import sys
 import socket
 from socketserver import ThreadingTCPServer, BaseRequestHandler
 import struct
@@ -15,6 +16,9 @@ import time
 
 from dalga12_kahin import Qmp, wait_for
 from pcap_oku import pcap_kayitlari
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+from qemu_arm import komut
 
 TCP = bytes((i*37+i//251)&255 for i in range(1<<20))
 HTTP = bytes((i*11+i//137)&255 for i in range((1<<20)-117))
@@ -69,11 +73,11 @@ def arm_ac(w,imaj,net,es,yerel,tcp,http):
         f.write(struct.pack('!8s4s4sHH',b'KEMAG017',socket.inet_aton(es),socket.inet_aton(yerel),tcp,http))
     with calisma_dizini(prefix='kemgu-arm-') as tmp, (w/'qemu.log').open('w') as log:
         yol=Path(tmp)/'qmp'
-        cmd=['qemu-system-aarch64','-M','virt','-cpu','cortex-a72','-m','128M','-no-reboot','-display','none',
+        cmd=komut(['-m','128M','-no-reboot','-display','none',
              '-global','virtio-mmio.force-legacy=false','-drive',f'file={disk},format=raw,if=none,id=d0',
              '-device','virtio-blk-device,drive=d0','-netdev',net,'-device','virtio-net-device,netdev=n0,mac=52:54:00:17:00:17',
              '-object',f'filter-dump,id=tel,netdev=n0,file={w}/arm.pcap','-serial',f'file:{seri}',
-             '-qmp',f'unix:{yol},server=on,wait=off','-kernel',str(imaj)]
+             '-qmp',f'unix:{yol},server=on,wait=off','-kernel',str(imaj)])
         p=subprocess.Popen(cmd,stdout=log,stderr=log)
         try:
             with qmp_baglan(yol,p,sure=15) as s:

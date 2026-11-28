@@ -44,3 +44,7 @@ Geçici dizin: önce 0, sonra 2, yeni 2
 ## Bölüm 2 — GICv2 ve GICv3
 
 DTB seçimi, GICR eşleme ve uyandırma, PPI, grup 1 CPU arayüzü, IAR/EOI ve SGI gönderimi eklendi. TCG’de aynı OS imajı iki GIC ile bütün fazları geçti. QMP 79 ve 73 tık ölçtü. WAKER, sürüm seçimi ve EOI sabotajlarının üçü de ayrı koşumda rc=1 verdi. EOI’siz çekirdek tek tıkta kaldı. Çekirdek, ağ, seçici, bütçe, bare-metal paritesi, tip kontrolü ve köprü kapıları birlikte rc=0 verdi. KVM ön denemesinde kalan üç faz bulgulara yazıldı. Uygulama ve bölüm kapıları 23:47–00:04, yaklaşık 17 dakika.
+
+## Bölüm 3 — ARM QEMU yürütücüsü (kısmi)
+
+TCG/KVM seçimi, satırla çıkış, gerçek dönüş kodu ve seri dosyası merkezi yürütücüde. 69 sabit bekleme taşındı. OS kapısı ayrıca iki TCG sürümünü ve uygun makinede KVM'yi QMP ile denetliyor. Ağ ve özel DTB kapıları aynı seçimi kullanıyor. Duman tarifi 8,042 saniyeden TCG'de 0,339, KVM'de 0,298 saniyeye indi. Taşınan hedeflerin TCG ölçümü rc=0. KVM'de yalnız MCS örneği aralıklı kırmızı. Altı etkin ağ keşfi/pentest hedefi eski tariflerinde. Yanlış bitiş satırı ve /dev/kvm yokken zorunlu KVM denemelerinin ikisi de rc=1 verdi. Hedef bazında süreler, MCS konuk ölçümü ve kapsam bulgularda. Ölçüm ve uygulama 00:04–00:17 arasında tamamlandı.

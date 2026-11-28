@@ -1,0 +1,39 @@
+// C tabanlı ARM örnekleri zaman sayacını ve zamanlayıcılarını kendileri yönetir.
+// GIC erişimlerini OS ile paylaşır, aynı C IRQ ve preemption yordamlarını çağırır.
+çıplak işlev kgic_eski_kur() {
+    kgic_surum = kgic_kur();
+}
+
+çıplak işlev kgic_eski_irq(sp: tam64) -> tam64 {
+    değişken iar: tam32 = kgic_iar();
+    değişken irq: tam64 = (iar & 1023) olarak tam64;
+    eğer irq >= 1020 { ver sp; }
+    // AAPCS64: iki C çağrısı arasında SP ve ham IAR korunur. Timer yeniden
+    // kurulunca EOI verilir; C zamanlayıcısının seçtiği dönüş yığını kullanılır.
+    değişken sonuc: tam64 = 0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: arm64
+            şablon: r#"stp x29, x30, [sp, #-16]!
+mov x19, $1
+mov x20, $2
+mov x0, $3
+bl kdl_kesme_isle
+mov x0, x20
+bl kgic_eoi
+mov x0, x19
+bl kdl_preempt
+mov $0, x0
+ldp x29, x30, [sp], #16"#
+            çıktı("=r", &sonuc)
+            girdi("r", sp) girdi("r", iar olarak tam64) girdi("r", irq)
+            bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}")
+            bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}")
+            bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
+            bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}")
+            bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x19}")
+            bozulan("~{x20}") bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}")
+        }
+    }
+    ver sonuc;
+}

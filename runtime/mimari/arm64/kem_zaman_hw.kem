@@ -11,15 +11,8 @@ sabit KZ_GICD: tam64 = 134217728;    // 0x08000000 distributor
 
 sabit KZ_GICC: tam64 = 134283264;    // 0x08010000 CPU interface
 
-sabit KZ_TIMER_IRQ: tam32 = 27;      // sanal timer PPI (INTID 27)
 
 // CNTV / DAIF — satıriçi_asm arm64 (msr/mrs, D-269 P1).
-çıplak işlev kz_cntfrq() -> tam64 {
-    değişken x: tam64 = 0;
-    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r", &x) } }
-    ver x;
-}
-
 çıplak işlev kz_cntv_tval(v: tam64) {
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr cntv_tval_el0, $0"# girdi("r", v) } }
 }
@@ -75,4 +68,15 @@ ldr $0, [x9]"#
     }
     kgic_eoi(iar);                        // GICC_EOIR (kesme bitti)
     ver kem_preempt(sp);                                   // A4: scheduler (aktif değilse sp döner)
+}
+
+// KVM ve TCG için aynı duvar zamanı. Kesme gelmezse fiziksel sayaç ilerler.
+çıplak işlev kz_arm_timer_testi() -> tam32 {
+    kdl_kesme_kur();
+    kdl_timer_baslat();
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = kz_cntfrq();
+    iken kem_tik_oku() < 3 ve kgic_sayac() - bas < sinir { }
+    eğer kem_tik_oku() >= 3 { ver 1; }
+    ver 0;
 }

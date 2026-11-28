@@ -1,0 +1,17 @@
+// Yeni tabloları yürütücülere görünür kıl, TTBR0 yazımını eşzamanla, aynı
+// ASID altında kalan çevirileri iç-paylaşılabilir alanda tamamlayıp dön.
+çıplak işlev kmmu_ttbr_yaz(l1: tam64) {
+    güvensiz {
+        satıriçi_asm {
+            mimari: arm64
+            şablon: r#"dsb ishst
+msr ttbr0_el1, $0
+isb
+tlbi vmalle1is
+dsb ish
+isb"#
+            girdi("r", l1)
+            bozulan("~{memory}")
+        }
+    }
+}

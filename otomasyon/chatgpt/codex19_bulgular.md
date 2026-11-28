@@ -259,3 +259,131 @@ Dağıtıcı ve yeniden dağıtıcı adresleri konuk DTB’sinden geldi. TYPER.L
 | ICC_EOIR1_EL1 yazmasını atla | GIC v3, [5] TIMER TIK HATA. QMP ile 500 ms arayla kem_tik 1 → 1. | 1 |
 
 GIC kapısı her iki koşumda konuk DTB adresini ve içeriğini, CPU sayısını ve kesme sayacını QMP ile okudu. Ağ kapısında C ve self-host imajlarının ikisi de TCP 1 MiB ve HTTP 1.048.459 bayt aktardı. Birleşik bare-metal paritesi 26/26, tip kontrolü 0 RED.
+
+## Bölüm 3 — ARM yürütücüsü
+
+İki hızlandırıcı ölçümü aynı kaynakla ve altı paralel make işiyle yapıldı. Süreler hedef tariflerinin toplam saniyesidir. Alt hedeflerin süreleri satıra iki kez eklenmedi. OS hedefi TCG’de iki GIC’yi, KVM seçildiğinde ayrıca gerçek KVM/GICv3 açılışını denetliyor. Ağ hedefi C ve self-host imajlarını seçilen hızlandırıcıyla çalıştırıyor.
+
+| Hedef | TCG tabanı | TCG son | KVM son | KVM sonucu |
+|---|---:|---:|---:|---|
+| `calistir_capstone_arm` | 8.206 | 0.953 | 0.821 | geçti |
+| `calistir_crashfs_test_arm` | 15.353 | 1.059 | 1.368 | geçti |
+| `calistir_dhcp_lease_test_arm` | 15.282 | 0.959 | 1.164 | geçti |
+| `calistir_dhcp_test_arm` | 12.264 | 0.885 | 1.066 | geçti |
+| `calistir_diag_heap_yaz_arm` | 10.260 | 0.588 | 0.548 | geçti |
+| `calistir_dns_ptr_test_arm` | 12.253 | 0.927 | 1.092 | geçti |
+| `calistir_dns_resolver_test_arm` | 12.231 | 0.894 | 1.093 | geçti |
+| `calistir_dns_test_arm` | 12.258 | 0.997 | 1.064 | geçti |
+| `calistir_dosya_test_arm` | 13.624 | 0.905 | 1.091 | geçti |
+| `calistir_fs_journal_test_arm` | 12.263 | 0.993 | 1.141 | geçti |
+| `calistir_geri_al_test_arm` | 12.722 | 1.062 | 1.264 | geçti |
+| `calistir_guvenlik_bombardiman_test_arm` | 12.204 | 0.628 | 0.991 | geçti |
+| `calistir_guvenlik_kalici_test_arm` | 12.205 | 0.704 | 1.076 | geçti |
+| `calistir_guvenlik_oku_test_arm` | 12.214 | 0.870 | 0.959 | geçti |
+| `calistir_guvenlik_spawn_test_arm` | 12.193 | 0.919 | 0.978 | geçti |
+| `calistir_guvenlik_test_arm` | 12.209 | 0.945 | 0.884 | geçti |
+| `calistir_http_get_test_arm` | 20.360 | 1.112 | 1.279 | geçti |
+| `calistir_kalici_test_arm` | 24.240 | 1.418 | 1.560 | geçti |
+| `calistir_kanal_ipc_test_arm` | 12.292 | 0.834 | 1.033 | geçti |
+| `calistir_kanal_test_arm` | 10.256 | 1.121 | 1.059 | geçti |
+| `calistir_kem_os_arm` | 18.410 | 11.336 | 16.403 | geçti |
+| `calistir_kem_os_arm_ag` | 25.357 | 26.569 | 26.939 | geçti |
+| `calistir_kem_os_dtb_arm` | 115.385 | 5.627 | 6.773 | geçti |
+| `calistir_kernel_dizi_bare_metal` | 8.310 | 0.576 | 0.644 | geçti |
+| `calistir_ls_test_arm` | 13.049 | 0.774 | 1.106 | geçti |
+| `calistir_metin_test_arm` | 12.415 | 0.814 | 1.108 | geçti |
+| `calistir_minifs_crud_test_arm` | 15.356 | 1.016 | 1.293 | geçti |
+| `calistir_minifs_test_arm` | 15.315 | 0.991 | 1.234 | geçti |
+| `calistir_ntp_test_arm` | 20.257 | 0.941 | 1.161 | geçti |
+| `calistir_priority_test_arm` | 10.209 | 1.049 | 0.868 | geçti |
+| `calistir_qemu_cekirdek` | 0.029 | 0.030 | 0.066 | geçti |
+| `calistir_qemu_smoke` | 8.042 | 0.339 | 0.298 | geçti |
+| `calistir_rtc_test_arm` | 8.222 | 0.879 | 1.061 | geçti |
+| `calistir_sched_test_arm` | 8.199 | 0.781 | 0.817 | geçti |
+| `calistir_shell_script_test_arm` | 40.250 | 3.838 | 24.828 | geçti |
+| `calistir_sil_test_arm` | 12.385 | 0.937 | 1.124 | geçti |
+| `calistir_sleep_test_arm` | 10.218 | 0.931 | 0.963 | geçti |
+| `calistir_smp4_test_arm` | 20.356 | 0.504 | 0.693 | geçti |
+| `calistir_smp_atomic_test_arm` | 21.206 | 0.476 | 0.536 | geçti |
+| `calistir_smp_barrier_test_arm` | 20.211 | 0.470 | 0.574 | geçti |
+| `calistir_smp_compute_test_arm` | 20.283 | 0.483 | 0.547 | geçti |
+| `calistir_smp_mcs_test_arm` | 20.291 | 0.502 | 20.359 | kırmızı |
+| `calistir_smp_prodcons_test_arm` | 20.340 | 0.490 | 0.608 | geçti |
+| `calistir_smp_queue_test_arm` | 20.213 | 0.493 | 0.565 | geçti |
+| `calistir_smp_rwlock_test_arm` | 20.703 | 0.479 | 0.611 | geçti |
+| `calistir_smp_seqlock_test_arm` | 20.293 | 0.582 | 0.701 | geçti |
+| `calistir_smp_sort_test_arm` | 21.025 | 0.632 | 0.793 | geçti |
+| `calistir_smp_test_arm` | 15.216 | 0.527 | 0.547 | geçti |
+| `calistir_smp_ticket_test_arm` | 20.411 | 0.546 | 0.608 | geçti |
+| `calistir_tcp_close_test_arm` | 20.283 | 1.059 | 1.319 | geçti |
+| `calistir_tcp_connect_test_arm` | 20.313 | 1.177 | 1.087 | geçti |
+| `calistir_tcp_test_arm` | 12.243 | 0.981 | 1.090 | geçti |
+| `calistir_traceroute_test_arm` | 20.259 | 0.874 | 0.995 | geçti |
+| `calistir_udp_test_arm` | 12.244 | 0.920 | 0.977 | geçti |
+| `calistir_userspace_dhcp_test_arm` | 20.213 | 0.896 | 0.980 | geçti |
+| `calistir_userspace_dns_test_arm` | 20.199 | 0.895 | 1.100 | geçti |
+| `calistir_userspace_fiber_test_arm` | 10.196 | 0.702 | 0.799 | geçti |
+| `calistir_userspace_http_test_arm` | 20.299 | 1.189 | 1.422 | geçti |
+| `calistir_userspace_jmp_test_arm` | 15.202 | 0.935 | 0.868 | geçti |
+| `calistir_userspace_malloc_test_arm` | 10.213 | 0.822 | 0.994 | geçti |
+| `calistir_userspace_net_test_arm` | 12.221 | 0.748 | 0.885 | geçti |
+| `calistir_userspace_ping_test_arm` | 12.234 | 0.872 | 1.212 | geçti |
+| `calistir_userspace_post_test_arm` | 20.303 | 1.167 | 1.328 | geçti |
+| `calistir_userspace_sched_test_arm` | 15.211 | 0.847 | 0.947 | geçti |
+| `calistir_userspace_shm_test_arm` | 15.227 | 0.843 | 0.875 | geçti |
+| `calistir_userspace_tcp_test_arm` | 20.295 | 1.008 | 1.283 | geçti |
+| `calistir_userspace_test_arm` | 10.190 | 0.906 | 0.803 | geçti |
+| `calistir_userspace_tftp_test_arm` | 20.247 | 0.963 | 1.194 | geçti |
+
+69 eski süreli çağrı merkezi yürütücüye, OS çağrısı QMP matrisine taşındı. Ağ kâhini de aynı hızlandırıcı seçimini kullanıyor. ARM ELF dumanında başlatıcının X0’dan kaydettiği DTB adresi iki makinede de sıfırdı. Kesme kullanan C örneklerine aynı GIC nesnesi bağlandı ve ham imaj girişinden firmware DTB’si verildi. C kaynakları değişmedi. TTBR güncellemesinden önce DSB ISHST, yazımdan sonra ISB, ardından TLBI VMALLE1IS + DSB ISH + ISB ile C shared-memory ve OS adres alanı kapıları geçti.
+
+Yanlış bitiş ifadesi gerçek TCG dumanında, seri dosyası 42 içerdiği halde 0,8 saniyede rc=1 verdi. Ayrı Linux bağlama ad alanında /dev boşken zorunlu KVM açık hata ve rc=1 verdi. Üç görev denetimini etkileyen dört bitiş beklemesi fiziksel süreye bağlandı. KVM’de 12 ardışık OS açılışında bütün fazlar tamamlandı.
+
+KVM MCS örneği aralıklı kırmızı. Bir koşumda her iki çekirdek 5.000 iş yaptı. Bir diğerinde QMP sayacı 1 ve 4 saniyede 9.875’te kaldı. Uzun tanı koşumunda konuk kendisi `SMP MCS FAIL sayac=9875`, çekirdek başına 5.000 ve 4.874 iş bildirdi. Yalnız zaman aşımı sınırını artırmak sonucu düzeltmiyor. Kilidin kendisi test/bare_metal/smp_mcs_arm.c içinde ve §4 düzenleme sınırının dışında.
+
+Etkin ağ keşfi veya pentest kabuğu çalıştıran altı hedef eski TCG tarifinde kaldı (ARP taraması, port taraması, ping taraması, iki keşif kabuğu ve birleşik pentest kabuğu). Bu altı hedef için yeni KVM kabulü yok.
+
+### İkinci taban tam takımı
+
+Aynı taban kaynakları kullanıldı, ARM değişiklikleri koşumdan sonra çalışma ağacına alındı.
+
+```text
+=== ZAMAN RAPORU: duvar saati 32 dk 09 sn · 192 kapı · kapı toplamı 5 sa 05 dk 01 sn · derleme/diğer 00 dk 00 sn ===
+       12 dk 09 sn  %37.8  calistir_bm_x86_ag_saglamlik_self_aktarim  ⚠ BÜTÇE (728.899 sn > 600 sn)
+       10 dk 24 sn  %32.3  calistir_bm_x86_ekran_fare
+       10 dk 12 sn  %31.7  calistir_bm_x86_dosyalar  🔴
+       09 dk 24 sn  %29.2  calistir_bm_x86_ag_saglamlik_c_aktarim
+       08 dk 33 sn  %26.6  calistir_bm_x86_kaynak_cocuk
+       08 dk 06 sn  %25.2  calistir_bm_x86_ps2_irq_self
+       07 dk 49 sn  %24.3  calistir_bm_x86_v1_tam
+       07 dk 07 sn  %22.1  calistir_bm_x86_tftp_teshis
+       06 dk 51 sn  %21.3  calistir_bm_x86_v1_kesinti
+       06 dk 43 sn  %20.9  calistir_codegen_bootstrap
+       06 dk 41 sn  %20.8  calistir_self_driver  ⚠ BÜTÇE (401.112 sn > 317 sn)
+       06 dk 40 sn  %20.8  calistir_bm_x86_uefi_kabuk
+       06 dk 36 sn  %20.5  calistir_bm_x86_kabuk14_1
+       06 dk 30 sn  %20.2  calistir_bm_x86_ps2_irq_c
+       06 dk 11 sn  %19.2  calistir_kem_os_pc_matris_gpt  🔴
+       05 dk 17 sn  %16.5  calistir_cekirdek_onbellek  ⚠ BÜTÇE (317.356 sn > 138 sn)
+       04 dk 06 sn  %12.8  calistir_bm_x86_kaynak_editor  🔴
+       03 dk 05 sn  % 9.6  calistir_asan_denetim  ⚠ BÜTÇE (185.392 sn > 83 sn)
+       02 dk 00 sn  % 6.2  calistir_codegen_diff  ⚠ BÜTÇE (120.325 sn > 60 sn)
+       01 dk 54 sn  % 5.9  calistir_bm_x86_disk_hata  ⚠ BÜTÇE (113.867 sn > 102 sn)
+       01 dk 36 sn  % 5.0  calistir_bm_x86_pci16  ⚠ BÜTÇE (96.268 sn > 84 sn)
+       01 dk 33 sn  % 4.8  calistir_bm_x86_program15  ⚠ BÜTÇE (92.656 sn > 91 sn)
+       01 dk 29 sn  % 4.6  calistir_bm_x86_acilis_suresi  ⚠ BÜTÇE (88.507 sn > 77 sn)
+       01 dk 20 sn  % 4.2  calistir_llvm_test  ⚠ BÜTÇE (80.374 sn > 60 sn)
+       01 dk 11 sn  % 3.7  calistir_bm_x86_uefi  ⚠ BÜTÇE (71.358 sn > 65 sn)
+       00 dk 22 sn  % 1.2  calistir_gorev_rho  bütçe yok
+  başarısız: calistir_bm_x86_dosyalar calistir_bm_x86_kaynak_editor calistir_kem_os_pc_matris_gpt
+  disk: build 5.1G · boş 215 GiB
+Disk build: önce 978624512 B, sonra 5446316032 B, büyüme +4467691520 B
+Geçici dizin: önce 0, sonra 7, yeni 7
+  yeni: build/surec.BIdJnR
+  yeni: build/surec.ba3Evf
+  yeni: build/surec.tYgtV4
+  yeni: build/surec.vgu5AQ
+  yeni: build/surec_gunluk.QV4nIz
+  yeni: build/surec_gunluk.ZHSHo6
+  yeni: build/surec_gunluk.lv3Zek
+```
