@@ -2124,12 +2124,24 @@ static int kdl_args_baslatildi = 0;
 
 #ifdef _WIN32
 static void kdl_args_init_win(void) {
-    LPSTR cmd = GetCommandLineA();
-    if (!cmd) return;
-    static char buf[4096];
-    size_t cmdlen = strlen(cmd);
-    if (cmdlen >= sizeof(buf)) cmdlen = sizeof(buf) - 1;
-    memcpy(buf, cmd, cmdlen);
+    /* [D-815] GetCommandLineA ANSI kod sayfasina duser -> UTF-8 yol (kütüphane/)
+     * bozulur ve kdl_fopen_utf8 dosyayi acamaz: `codegen --arayuz kütüphane/dizi.kem`
+     * Windows CI'da yalniz baslik basti (bos kaynak, cikis 0 = SESSIZ). Komut satiri
+     * GENIS alinip UTF-8'e cevrilir; ayiricilar (bosluk, tirnak) ASCII oldugu icin
+     * asagidaki ayristirici degismez. Donusum basarisizsa (tampon tasmasi) eski yola dus. */
+    static char buf[8192];
+    size_t cmdlen = 0;
+    LPWSTR wcmd = GetCommandLineW();
+    int n8 = wcmd ? WideCharToMultiByte(CP_UTF8, 0, wcmd, -1, buf, (int)sizeof(buf), NULL, NULL) : 0;
+    if (n8 > 0) {
+        cmdlen = (size_t)n8 - 1;
+    } else {
+        LPSTR cmd = GetCommandLineA();
+        if (!cmd) return;
+        cmdlen = strlen(cmd);
+        if (cmdlen >= sizeof(buf)) cmdlen = sizeof(buf) - 1;
+        memcpy(buf, cmd, cmdlen);
+    }
     buf[cmdlen] = '\0';
 
     static char *parts[128];
