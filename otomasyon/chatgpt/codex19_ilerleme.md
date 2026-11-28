@@ -40,3 +40,7 @@ Geçici dizin: önce 0, sonra 2, yeni 2
 ```
 
 İlk tam takımda C turundaki x86 gezgin açılışı konukta `HATA bulunamadi` verdi. Self-host turu geçti. İki tanı dizini korundu. Aynı kaynakla ikinci tam ölçüm ayrıca başlatıldı.
+
+## Bölüm 2 — GICv2 ve GICv3
+
+DTB seçimi, GICR eşleme ve uyandırma, PPI, grup 1 CPU arayüzü, IAR/EOI ve SGI gönderimi eklendi. TCG’de aynı OS imajı iki GIC ile bütün fazları geçti. QMP 79 ve 73 tık ölçtü. WAKER, sürüm seçimi ve EOI sabotajlarının üçü de ayrı koşumda rc=1 verdi. EOI’siz çekirdek tek tıkta kaldı. Çekirdek, ağ, seçici, bütçe, bare-metal paritesi, tip kontrolü ve köprü kapıları birlikte rc=0 verdi. KVM ön denemesinde kalan üç faz bulgulara yazıldı. Uygulama ve bölüm kapıları 23:47–00:04, yaklaşık 17 dakika.

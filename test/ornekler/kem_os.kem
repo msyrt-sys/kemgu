@@ -468,6 +468,14 @@ işlev main() -> tam32 {
     // tik yalnız .S kdl_irq_ortak→.kem kdl_irq_isle handler'ında artar. tik>=3 = gerçek IRQ
     // tetiklendi (guard'lı: timer bozuksa sonsuz-döngü yok). kem_zaman.kem sağlar (CAT).
     değişken timer_ok: tam32 = kem_timer_testi();
+    değişken gic: tam32=0; değişken gicr: tam64=0;
+    güvensiz { gic=kgic_surum; gicr=kgic_bsp_rd; }
+    eğer gic == 3 {
+        uart_metin("GIC v3 GICR=0x"); uart_onaltilik(gicr olarak dtam64);
+        uart_satir(" Device");
+    } değilse {
+        eğer gic == 2 { uart_satir("GIC v2"); } değilse { uart_satir("GIC HATA"); }
+    }
     eğer timer_ok == 1 {
         uart_satir("[5] TIMER TIK OK");
     } değilse {

@@ -414,13 +414,24 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
 // der. Tek ada bağlanmak, kartlar arası taşınabilirliği daha ilk adımda kırardı.
 // Aranan adlar sırayla denenir; ilk bulunan kullanılır.
 çıplak işlev kdtb_gic_dugum(dtb: tam64) -> tam64 {
-    değişken d: tam64 = kdtb_uyumlu_ara(dtb, "arm,cortex-a15-gic");
+    değişken d: tam64 = kdtb_uyumlu_ara(dtb, "arm,gic-v3");
+    eğer d != 0 { ver d; }
+    d = kdtb_uyumlu_ara(dtb, "arm,cortex-a15-gic");
     eğer d != 0 { ver d; }
     d = kdtb_uyumlu_ara(dtb, "arm,gic-400");
     eğer d != 0 { ver d; }
     ver kdtb_uyumlu_ara(dtb, "arm,cortex-a7-gic");
 }
-// GIC reg = <dist cpu ...> → 0. çift distributor, 1. çift CPU arayüzü.
+// Özellik yoksa tek GICR alanı vardır. Geçersiz sayıda alanı tarama.
+çıplak işlev kdtb_gicr_bolge_sayisi(dtb: tam64, dugum: tam64) -> tam64 {
+    değişken oz: tam64 = kdtb_prop_ara(dtb, dugum, "#redistributor-regions");
+    eğer oz == 0 { ver 1; }
+    eğer kdtb_o64s(KDTB_UZ_SLOT) != 4 { ver 0; }
+    değişken n: tam64 = kdtb_be32(oz);
+    eğer n > 256 { ver 0; }
+    ver n;
+}
+// İlk reg GICD, ikincisi v2 CPU arayüzü veya ilk v3 GICR alanıdır.
 çıplak işlev kdtb_gic_dist(dtb: tam64) -> tam64 {
     ver kdtb_reg_cift(dtb, kdtb_gic_dugum(dtb), 0);
 }

@@ -1459,7 +1459,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# yalnız `özellik` gövdesinde geçerli (src/parser.c:738). Dolayısıyla tek-birim
 	@# birleştirme, dil değişikliği GEREKTİRMEYEN tek çözüm. Falsifiye-kanıt gate'leri
 	@# (SAF-.kem allocator/metin/mmio/yetki) bm_a64_kem_heap.o yerine kem_os.o'ya bakar.
-	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
+	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
 	@# D-337 TİP BORCU KAPANDI: `--tip-atla` KALDIRILDI. kem_os birleşik kaynağı
 	@# artık dilin kendi tip kapısından geçer (0 hata). Bayrağı geri EKLEME —
 	@# eklemek, "derleme zamanı güvenlik" tezini çekirdeğin kendisinde askıya alır.
@@ -1793,70 +1793,73 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	fi
 	@echo "  (vnet_checksum + net_icmp_testi wire — ICMP ping round-trip SAF-.kem)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
-		rm -f $(BUILD)/kem_os.out; \
+		for gic in 2 3; do \
+		out=$(BUILD)/kem_os.out; if test "$$gic" = 3; then out=$(BUILD)/kem_os-v3.out; fi; \
+		rm -f "$$out"; \
 		dd if=/dev/zero of=$(BUILD)/kem_os_disk.img bs=512 count=128 2>/dev/null; \
 		dd if=$(BUILD)/kem_user.elf of=$(BUILD)/kem_os_disk.img bs=512 seek=8 conv=notrunc 2>/dev/null; \
-		timeout 12 qemu-system-aarch64 -M virt -cpu cortex-a72 -display none \
+		python3 tests/qemu/arm_gic_kahin.py $(BUILD)/kem_os.elf "$$out" $$gic qemu-system-aarch64 -M virt,gic-version=$$gic -accel tcg -cpu cortex-a72 -display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
 			-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-			-serial file:$(BUILD)/kem_os.out -kernel $(BUILD)/kem_os.img 2>/dev/null || true; \
-		echo "--- QEMU seri cikti ---"; cat $(BUILD)/kem_os.out; echo "--- son ---"; \
-		if grep -q "KEMGU KEM-OS OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[1\] BOOT OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[2\] HEAP DIZI OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[3\] MMIO OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[4\] HESAP OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[5\] EXC OK" $(BUILD)/kem_os.out \
-		   && grep -q "MMU FAULT OK" $(BUILD)/kem_os.out \
-		   && grep -q "MMU CEVIRI OK" $(BUILD)/kem_os.out \
-		   && grep -q "TRAP KARAR OK" $(BUILD)/kem_os.out \
-		   && grep -q "TIMER TIK OK" $(BUILD)/kem_os.out \
-		   && grep -q "PREEMPT OK" $(BUILD)/kem_os.out \
-		   && grep -q "EL0 SYSCALL OK" $(BUILD)/kem_os.out \
-		   && grep -q "IZOLASYON OK" $(BUILD)/kem_os.out \
-		   && grep -q "LINCHPIN OK" $(BUILD)/kem_os.out \
-		   && grep -q "UART RX EOF OK" $(BUILD)/kem_os.out \
-		   && grep -q "FS SYSCALL OK" $(BUILD)/kem_os.out \
-		   && grep -q "SHELL OK" $(BUILD)/kem_os.out \
-		   && grep -q "SPAWN OK" $(BUILD)/kem_os.out \
-		   && grep -q "ADRES ALANI OK" $(BUILD)/kem_os.out \
-		   && grep -q "SUREC IZOLASYON OK" $(BUILD)/kem_os.out \
-		   && grep -q "ELF YUKLE OK" $(BUILD)/kem_os.out \
-		   && grep -q "W\^X OK" $(BUILD)/kem_os.out \
-		   && grep -q "CEKIRDEK W\^X OK" $(BUILD)/kem_os.out \
-		   && grep -q "DTB OK" $(BUILD)/kem_os.out \
-		   && grep -q "DTB KESIF OK" $(BUILD)/kem_os.out \
-		   && grep -q "YERLESIM OK" $(BUILD)/kem_os.out \
-		   && grep -q "DISK RW OK" $(BUILD)/kem_os.out \
-		   && grep -q "FS RW OK" $(BUILD)/kem_os.out \
-		   && grep -q "NET DEV OK" $(BUILD)/kem_os.out \
-		   && grep -q "NET ARP OK" $(BUILD)/kem_os.out \
-		   && grep -q "PING CANLI" $(BUILD)/kem_os.out \
-		   && grep -q "\[25\] BIGNUM OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[26\] SHA256 OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[27\] GOREV KAPASITE OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[28\] SYSCALL PTR DOGRULAMA OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[29\] BASE64 OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[30\] CRC32 OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[31\] SORT OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[32\] HASHMAP OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[33\] RC4 OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[34\] HASHCRACK OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[35\] UTF8 OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[36\] TURKCE CASE OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[37\] TURKCE SORT OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[38\] VM OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[39\] JSON OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[40\] ASM OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[41\] KANAL OK" $(BUILD)/kem_os.out \
-		   && grep -q "\[42\] GOREV OK" $(BUILD)/kem_os.out; then \
+			-serial file:$$out -kernel $(BUILD)/kem_os.img || exit $$?; \
+		echo "--- QEMU seri cikti ---"; cat $$out; echo "--- son ---"; \
+		if grep -q "^GIC v$$gic" $$out && grep -q "KEMGU KEM-OS OK" $$out \
+		   && grep -q "\[1\] BOOT OK" $$out \
+		   && grep -q "\[2\] HEAP DIZI OK" $$out \
+		   && grep -q "\[3\] MMIO OK" $$out \
+		   && grep -q "\[4\] HESAP OK" $$out \
+		   && grep -q "\[5\] EXC OK" $$out \
+		   && grep -q "MMU FAULT OK" $$out \
+		   && grep -q "MMU CEVIRI OK" $$out \
+		   && grep -q "TRAP KARAR OK" $$out \
+		   && grep -q "TIMER TIK OK" $$out \
+		   && grep -q "PREEMPT OK" $$out \
+		   && grep -q "EL0 SYSCALL OK" $$out \
+		   && grep -q "IZOLASYON OK" $$out \
+		   && grep -q "LINCHPIN OK" $$out \
+		   && grep -q "UART RX EOF OK" $$out \
+		   && grep -q "FS SYSCALL OK" $$out \
+		   && grep -q "SHELL OK" $$out \
+		   && grep -q "SPAWN OK" $$out \
+		   && grep -q "ADRES ALANI OK" $$out \
+		   && grep -q "SUREC IZOLASYON OK" $$out \
+		   && grep -q "ELF YUKLE OK" $$out \
+		   && grep -q "W\^X OK" $$out \
+		   && grep -q "CEKIRDEK W\^X OK" $$out \
+		   && grep -q "DTB OK" $$out \
+		   && grep -q "DTB KESIF OK" $$out \
+		   && grep -q "YERLESIM OK" $$out \
+		   && grep -q "DISK RW OK" $$out \
+		   && grep -q "FS RW OK" $$out \
+		   && grep -q "NET DEV OK" $$out \
+		   && grep -q "NET ARP OK" $$out \
+		   && grep -q "PING CANLI" $$out \
+		   && grep -q "\[25\] BIGNUM OK" $$out \
+		   && grep -q "\[26\] SHA256 OK" $$out \
+		   && grep -q "\[27\] GOREV KAPASITE OK" $$out \
+		   && grep -q "\[28\] SYSCALL PTR DOGRULAMA OK" $$out \
+		   && grep -q "\[29\] BASE64 OK" $$out \
+		   && grep -q "\[30\] CRC32 OK" $$out \
+		   && grep -q "\[31\] SORT OK" $$out \
+		   && grep -q "\[32\] HASHMAP OK" $$out \
+		   && grep -q "\[33\] RC4 OK" $$out \
+		   && grep -q "\[34\] HASHCRACK OK" $$out \
+		   && grep -q "\[35\] UTF8 OK" $$out \
+		   && grep -q "\[36\] TURKCE CASE OK" $$out \
+		   && grep -q "\[37\] TURKCE SORT OK" $$out \
+		   && grep -q "\[38\] VM OK" $$out \
+		   && grep -q "\[39\] JSON OK" $$out \
+		   && grep -q "\[40\] ASM OK" $$out \
+		   && grep -q "\[41\] KANAL OK" $$out \
+		   && grep -q "\[42\] GOREV OK" $$out; then \
 			echo "Faz-A TAM .kem-native OS gecti: [1..5] + MMU FAULT/CEVIRI + TRAP KARAR + TIMER TIK + PREEMPT + EL0 SYSCALL + IZOLASYON + LINCHPIN + UART RX + FS SYSCALL + SHELL + SPAWN + ADRES ALANI + SUREC IZOLASYON + ELF YUKLE + W^X + CEKIRDEK W^X + DTB + DISK/FS RW + NET DEV/ARP + PING CANLI (SAF-.kem)."; \
 		else \
 			echo "FAIL: 'KEMGU KEM-OS OK' + [1..5] + MMU FAULT/CEVIRI + TRAP KARAR + TIMER TIK + PREEMPT + EL0 SYSCALL + IZOLASYON + LINCHPIN + UART RX + FS SYSCALL + SHELL + SPAWN + DISK/FS/NET/PING bekleniyor"; \
 			exit 1; \
 		fi; \
+		done; \
 	else \
 		echo "QEMU yok — .kem-OS iskelet testi atlandi."; \
 	fi

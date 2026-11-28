@@ -180,6 +180,20 @@ sabit KMMU_L2_EK_AZAMI: tam64 = 7;          // ilk L2 + 7 = 8 yuva = 8 GiB
 çıplak işlev kmmu_y64(adr: tam64, deger: tam64) { değişken p: *tam64 = adr olarak *tam64; *p = deger; }
 çıplak işlev kmmu_o64(adr: tam64) -> tam64 { değişken p: *tam64 = adr olarak *tam64; ver *p; }
 
+// Daha önce kurulan RAM tabloları korunur. GICR bölgeleri birden çok
+// 1 GiB yuvasına yayılabilir; yalnız boş L1 girdilerine Device bloğu koy.
+çıplak işlev kmmu_gic_esle(taban: tam64, boy: tam64) {
+    eğer taban <= 0 veya boy <= 0 veya taban >= 549755813888 { ver; }
+    eğer boy > 549755813888-taban { ver; }
+    değişken yuva: tam64 = kmmu_l1_idx(taban);
+    değişken son: tam64 = kmmu_l1_idx(taban+boy-1);
+    iken yuva <= son {
+        değişken giris: tam64 = KMMU_L1 + yuva*8;
+        eğer kmmu_o64(giris) == 0 { kmmu_y64(giris, yuva*KMMU_1GB + 1025); }
+        yuva=yuva+1;
+    }
+}
+
 // SAF-.kem MMU kurulumu — .S boot'tan çağrılır. Descriptor'lar kdl_mmu.c birebir:
 //   Device blok=0x401(1025), Normal-2MB blok=pa|0x705(+1797), tablo=l2|0x3(+3).
 çıplak işlev kdl_mmu_kur() {
@@ -302,10 +316,20 @@ sabit KMMU_L2_EK_AZAMI: tam64 = 7;          // ilk L2 + 7 = 8 yuva = 8 GiB
     // Device blokla ezmek RAM'i haritasız bırakırdı (sessiz ölüm).
     değişken uy: tam64 = kmmu_l1_idx(kmmu_o64(KMMU_UART_SLOT));
     eğer uy != ram_yuva { kmmu_y64(KMMU_L1 + uy * 8, uy * KMMU_1GB + 1025); }
-    değişken gy: tam64 = kmmu_l1_idx(kmmu_o64(KMMU_GICD_SLOT));
-    eğer gy != ram_yuva { kmmu_y64(KMMU_L1 + gy * 8, gy * KMMU_1GB + 1025); }
-    değişken gcy: tam64 = kmmu_l1_idx(kmmu_o64(KMMU_GICC_SLOT));
-    eğer gcy != ram_yuva { kmmu_y64(KMMU_L1 + gcy * 8, gcy * KMMU_1GB + 1025); }
+    kmmu_gic_esle(kmmu_o64(KMMU_GICD_SLOT), 65536);
+    kmmu_gic_esle(kmmu_o64(KMMU_GICC_SLOT), 65536);
+    eğer kdtb_gecerli_mi(dtb) == 1 {
+        değişken gd: tam64 = kdtb_uyumlu_ara(dtb, "arm,gic-v3");
+        eğer gd != 0 {
+            değişken n: tam64 = kdtb_gicr_bolge_sayisi(dtb,gd);
+            değişken j: tam64 = 1;
+            iken j <= n {
+                değişken r: tam64 = kdtb_reg_cift(dtb,gd,j);
+                kmmu_gic_esle(r,kdtb_o64s(KDTB_UZ_SLOT));
+                j=j+1;
+            }
+        }
+    }
     değişken mair: tam64 = 65280;                                    // 0xFF00
     değişken tcr: tam64 = 4303369497;                              // 0x100803519
     değişken sbit: tam64 = 4101;                                   // 0x1005 (SCTLR M|C|I)

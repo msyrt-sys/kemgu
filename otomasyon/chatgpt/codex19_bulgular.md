@@ -239,3 +239,23 @@ Altı eşzamanlı dış iş, gerçek QEMU ve `ZAMAN_KAYDI` ile tarif başına ö
 | `calistir_userspace_tcp_test_arm` | 20.295 | geçti |
 | `calistir_userspace_test_arm` | 10.190 | geçti |
 | `calistir_userspace_tftp_test_arm` | 20.247 | geçti |
+
+## Bölüm 2 — GICv3
+
+| Aynı OS imajıyla koşum | Seri ve bağımsız QMP ölçümü |
+|---|---|
+| TCG GICv2 | Bütün eski faz koşulları geçti. Konuk DTB v2, tek vCPU, 79 tık. |
+| TCG GICv3 | Bütün eski faz koşulları geçti. GICR 0x080a0000, MPIDR afinite 0, WAKER uyanık, iki uçta Device L1 tanımlayıcısı 0x401, 73 tık. |
+| KVM GICv3 ön denemesi | Son satıra ve zamanlayıcı kesmesine ulaştı. UART RX, SHELL ve SPAWN fazları HATA verdi. KVM regresyonunun kabulü açık. |
+
+Dağıtıcı ve yeniden dağıtıcı adresleri konuk DTB’sinden geldi. TYPER.Last, VLPIS ve varsa redistributor-stride tarama adımını belirliyor. ICC sistem yazmaçlarının adlarını clang kabul etti. Spark'ta adres geri yazmalı bir MMIO store, FAR 0x080b0080 ve ESR 0x96000010 ile durdu. Aygıt adresini önce hesaplayıp doğal genişlikte tek erişim kullanınca KVM’de kesmeler çalıştı.
+
+Üç ayrı bozuk imaj gerçek TCG GICv3 makinesinde sınandı. Her satır ayrı derleme ve ayrı çalıştırmadır.
+
+| Değişiklik | Seri | Kâhin rc |
+|---|---|---:|
+| WAKER uyanmasını kaldır | GIC HATA, [5] TIMER TIK HATA | 1 |
+| Sürümü v2’ye zorla | GIC v2, [5] TIMER TIK HATA | 1 |
+| ICC_EOIR1_EL1 yazmasını atla | GIC v3, [5] TIMER TIK HATA. QMP ile 500 ms arayla kem_tik 1 → 1. | 1 |
+
+GIC kapısı her iki koşumda konuk DTB adresini ve içeriğini, CPU sayısını ve kesme sayacını QMP ile okudu. Ağ kapısında C ve self-host imajlarının ikisi de TCP 1 MiB ve HTTP 1.048.459 bayt aktardı. Birleşik bare-metal paritesi 26/26, tip kontrolü 0 RED.
