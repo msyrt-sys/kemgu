@@ -536,3 +536,33 @@ nop 325a07189ba32a1346ee9ba878f28a1e2e872e8f902063cb07ddb367295030ed
 ```
 
 Üretim C dosyası bölüm 6 ile aynı. Yeni bir zayıf bellek kapısı eklenmedi.
+
+## Bölüm 8 — PSCI ve çekirdek kayıtları
+
+BSP doğrudan /cpus çocuklarının durumunu, reg hücrelerini, AP enable-method değerini, PSCI düğümünü ve çağrı yöntemini okuyor. İlk kaydı MPIDR ile seçiyor. Yığınlar ve kayıtlar ham heap’ten CPU sayısına göre tek tahsisle alınıyor. AP girişinde ilk yığın kullanımı öncesinde BSP yığınıyla çakışma denetleniyor. MAIR, TCR ve TTBR0 ile BSP öteleme düzeni etkinleştiriliyor. FP, VBAR ve TPIDR yerel. Başlangıç kayıtlarının ilk önbellek satırı, MMU’su henüz kapalı AP için PoC’ye temizleniyor. Kayıt yayınları STLR/LDAR kullanıyor. AP üzerinde bölge oluşturulmuyor.
+
+QMP topolojisi, doğrudan konuk DTB’si, gözlenen yazmaç ve yığın değerleri ile seri kimlikleri her hücrede eşleşti. Aşağıdaki süre CPU_ON çağrısından çevrimiçi yayını BSP tarafından görülene kadardır.
+
+```text
+ARM SMP tcg v2 n=1 DTB/QMP/seri eşleşti, AP yığınları=[] CPU_ON µs=[]
+ARM SMP tcg v2 n=2 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef3c0'] CPU_ON µs=[1642]
+ARM SMP tcg v2 n=4 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef5c0', '0x400f35c0', '0x400f75c0'] CPU_ON µs=[1361, 211, 198]
+ARM SMP tcg v2 n=8 DTB/QMP/seri eşleşti, AP yığınları=['0x401afd40', '0x401b3d40', '0x401b7d40', '0x401bbd40', '0x401bfd40', '0x401c3d40', '0x401c7d40'] CPU_ON µs=[1710, 573, 383, 267, 364, 645, 560]
+ARM SMP tcg v3 n=1 DTB/QMP/seri eşleşti, AP yığınları=[] CPU_ON µs=[]
+ARM SMP tcg v3 n=2 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef3c0'] CPU_ON µs=[2258]
+ARM SMP tcg v3 n=4 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef5c0', '0x400f35c0', '0x400f75c0'] CPU_ON µs=[1627, 253, 373]
+ARM SMP tcg v3 n=8 DTB/QMP/seri eşleşti, AP yığınları=['0x401afd40', '0x401b3d40', '0x401b7d40', '0x401bbd40', '0x401bfd40', '0x401c3d40', '0x401c7d40'] CPU_ON µs=[1654, 252, 148, 206, 105, 193, 205]
+ARM SMP kvm v3 n=1 DTB/QMP/seri eşleşti, AP yığınları=[] CPU_ON µs=[]
+ARM SMP kvm v3 n=2 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef3c0'] CPU_ON µs=[212]
+ARM SMP kvm v3 n=4 DTB/QMP/seri eşleşti, AP yığınları=['0x400ef5c0', '0x400f35c0', '0x400f75c0'] CPU_ON µs=[75, 197, 180]
+ARM SMP kvm v3 n=8 DTB/QMP/seri eşleşti, AP yığınları=['0x401afd40', '0x401b3d40', '0x401b7d40', '0x401bbd40', '0x401bfd40', '0x401c3d40', '0x401c7d40'] CPU_ON µs=[141, 158, 142, 190, 125, 52, 164]
+```
+
+Yığın sabotajında AP için gerçekten BSP yığın adresi verildi. İkincil giriş aralık denetimi SP kurulmadan bu başlangıcı durdurdu. İkinci deneyde var olmayan bir CPU afinitesine CPU_ON gönderildi ve dönüş kodu atlandı. Çevrimiçi yayını gerçekleşmedi, süre sınırı ve host kâhini bunu yakaladı. İki ayrı ELF de gerçek KVM’de rc=1.
+
+```text
+AP için önerilen 0x400cb0c0 BSP tepesi 0x400cb0c0 online 0 CPU_ON 0
+AP çevrimiçi= 0 CPU_ON ret= -2
+```
+
+Tek vCPU GICv2/TCG üç tekrarda bölüm 1 ile aynı heap’i verdi: bump 918624, henüz kullanılmayan 15858592 bayt, 24 serbest blokta 787392 bayt. ARM’de bu sürümde çerçeve serbest listesi bulunmuyor. Tek CPU’da yeni çevrimiçi satırı yok. Önceki bütün sıralı faz ve GIC satırları aynıdır. Tüm ham UART akışında çalışma hızına bağlı yinelenen boş satırların ve eski izolasyon tanısının sayısı değişti; bayt düzeyinde eşitlik iddiası yok.

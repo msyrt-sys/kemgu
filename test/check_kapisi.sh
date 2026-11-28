@@ -134,7 +134,7 @@ done
 # geri düşmeyi engeller. Dosya sırası Makefile'daki `calistir_kem_os_arm`
 # cat sırasıyla AYNI olmalı (kem_heap ÖNCE — çapraz-birim T002'yi kapatır).
 KEMOS_PARCALAR="runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem
-                runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem
+                runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem
                 runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem
                 runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem"
 kemos_eksik=0

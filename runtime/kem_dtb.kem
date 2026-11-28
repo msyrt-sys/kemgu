@@ -496,3 +496,57 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     eğer kdtb_gic_cpu(d) == 0 { ver 0; }
     ver 1;
 }
+
+// /cpus'un yalnız doğrudan, etkin CPU çocuklarını say. İkinci geçişte BSP'yi
+// 0. kayda yerleştir. CPU kimliği reg değeridir, düğüm adı/sırası değildir.
+çıplak işlev kdtb_cpu_tara(dtb: tam64, kayit: tam64, adim: tam64, bsp: tam64) -> tam64 {
+    değişken ana: tam64 = kdtb_dugum_ara(dtb, "cpus");
+    eğer ana == 0 { ver 0; }
+    eğer kdtb_ad_esit(ana + 4, "cpus") != 1 veya kdtb_ebeveyn(dtb, ana) != kdtb_kok(dtb) { ver -1; }
+    değişken ac: tam64 = kdtb_dugum_hucre(dtb, ana, "#address-cells", 1);
+    değişken p: tam64 = ana + 4 + kdtb_hiz4(kdtb_strlen(ana + 4) + 1);
+    değişken son: tam64 = kdtb_struct_bas(dtb) + kdtb_struct_boy(dtb);
+    değişken derinlik: tam64 = 0;
+    değişken adet: tam64 = 0;
+    değişken ap: tam64 = 1;
+    değişken bsp_sayi: tam64 = 0;
+    iken p + 4 <= son {
+        değişken jeton: tam64 = kdtb_be32(p);
+        eğer jeton == 1 {
+            eğer derinlik == 0 {
+                değişken tip: tam64 = kdtb_prop_ara(dtb, p, "device_type");
+                değişken durum: tam64 = kdtb_prop_ara(dtb, p, "status");
+                eğer tip != 0 ve kdtb_ad_esit(tip, "cpu") == 1 ve
+                    (durum == 0 veya kdtb_ad_esit(durum, "okay") == 1 veya kdtb_ad_esit(durum, "ok") == 1) {
+                    değişken reg: tam64 = kdtb_prop_ara(dtb, p, "reg");
+                    eğer reg == 0 veya kdtb_o64s(KDTB_UZ_SLOT) != ac * 4 { ver -1; }
+                    değişken aff: tam64 = kdtb_hucre_oku(reg, ac);
+                    değişken no: tam64 = 0;
+                    eğer aff == bsp { bsp_sayi = bsp_sayi + 1; }
+                    değilse {
+                        değişken yontem: tam64 = kdtb_prop_ara(dtb, p, "enable-method");
+                        eğer yontem == 0 veya kdtb_ad_esit(yontem, "psci") != 1 { ver -1; }
+                        no = ap; ap = ap + 1;
+                    }
+                    eğer kayit != 0 { kdtb_y64(kayit + no * adim + 8, aff); }
+                    adet = adet + 1;
+                }
+            }
+            derinlik = derinlik + 1;
+            p = p + 4 + kdtb_hiz4(kdtb_strlen(p + 4) + 1);
+        } değilse {
+            eğer jeton == 2 {
+                eğer derinlik == 0 {
+                    eğer adet > 0 ve bsp_sayi != 1 { ver -1; }
+                    ver adet;
+                }
+                derinlik = derinlik - 1;
+                p = p + 4;
+            } değilse {
+                eğer jeton == 3 { p = p + 12 + kdtb_hiz4(kdtb_be32(p + 4)); }
+                değilse { eğer jeton != 4 { ver -1; } p = p + 4; }
+            }
+        }
+    }
+    ver -1;
+}

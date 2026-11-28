@@ -896,6 +896,17 @@ işlev main() -> tam32 {
 
     // Başarı → KEM-OS OK; herhangi bir alt-sistem arızası → .kem PANİK (halt).
     // (Happy-path'te gecti==6 → panik TETİKLENMEZ; panik gerçek arıza-yolu handler'ı.)
+    değişken cpu_sayi: tam64 = kas_baslat();
+    eğer cpu_sayi < 1 { uart_satir("ARM SMP BASLATMA HATA"); ver 1; }
+    eğer cpu_sayi > 1 {
+        değişken no: tam32 = 0;
+        iken no < (cpu_sayi olarak tam32) {
+            uart_metin("ÇEKİRDEK ");
+            eğer no == 0 { uart_bayt(48); } değilse { uart_tam_yardim(no); }
+            uart_satir(" ÇEVRİMİÇİ");
+            no = no + 1;
+        }
+    }
     eğer gecti == 6 {
         uart_satir("KEMGU KEM-OS OK");
     } değilse {

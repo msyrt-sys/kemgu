@@ -1,0 +1,128 @@
+// Çekirdek kayıtları ve yığınlar BSP'de tek ham tahsistir. AP bölge tahsis etmez.
+// Kayıt 0 BSP. Yığınlar kayıtların ardında ve her biri 16 KiB'dir.
+sabit KAS_KAYIT: tam64 = 256;
+sabit KAS_YIGIN: tam64 = 16384;
+küresel değişken kas_kayitlar: tam64 = 0;
+küresel değişken kas_adet: tam64 = 0;
+
+çıplak işlev kas_yayin(p: tam64, v: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"stlr $1, [$0]
+sev"# girdi("r",p) girdi("r",v) bozulan("~{memory}") } }
+}
+çıplak işlev kas_edin(p: tam64) -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldar $0, [$1]"# çıktı("=r",&v) girdi("r",p) bozulan("~{memory}") } }
+    ver v;
+}
+çıplak işlev kas_mmid(p: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs x9, mair_el1
+str x9, [$0, #24]
+mrs x9, tcr_el1
+str x9, [$0, #32]
+mrs x9, ttbr0_el1
+str x9, [$0, #40]
+mrs x9, sctlr_el1
+str x9, [$0, #48]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
+}
+çıplak işlev kas_kendini_kaydet(p: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs x9, mpidr_el1
+str x9, [$0, #72]
+mov x9, sp
+str x9, [$0, #80]
+mrs x9, vbar_el1
+str x9, [$0, #88]
+mrs x9, tpidr_el1
+str x9, [$0, #96]
+mrs x9, ttbr0_el1
+str x9, [$0, #104]
+mrs x9, cpacr_el1
+str x9, [$0, #112]
+mrs x9, sctlr_el1
+str x9, [$0, #120]
+mrs x9, mair_el1
+str x9, [$0, #160]
+mrs x9, tcr_el1
+str x9, [$0, #168]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
+}
+çıplak işlev kem_arm_ap(p: tam64) {
+    kas_kendini_kaydet(p);
+    kas_yayin(p + 64, 1);
+    iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
+}
+
+çıplak işlev kas_cpu_on(aff: tam64, p: tam64, smc: tam64) -> tam64 {
+    değişken r: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x1, $1
+adrp x2, kem_arm_ikincil
+add x2, x2, :lo12:kem_arm_ikincil
+mov x3, $2
+movz x0, #3
+movk x0, #0xc400, lsl #16
+cbnz $3, 1f
+hvc #0
+b 2f
+1: smc #0
+2: mov $0, x0"# çıktı("=&r",&r) girdi("r",aff) girdi("r",p) girdi("r",smc)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{memory}") } }
+    ver r;
+}
+
+çıplak işlev kas_baslat() -> tam64 {
+    değişken dt: tam64 = kdtb_adres();
+    eğer dt == 0 { ver 1; }
+    değişken bsp: tam64 = kgic_mpidr() & 1095233437695;
+    değişken n: tam64 = kdtb_cpu_tara(dt, 0, KAS_KAYIT, bsp);
+    eğer n < 0 veya n > 64 { ver -1; }
+    eğer n <= 1 { ver 1; }
+    değişken dugum: tam64 = kdtb_uyumlu_ara(dt, "arm,psci-0.2");
+    eğer dugum == 0 { ver -1; }
+    değişken yontem: tam64 = kdtb_prop_ara(dt, dugum, "method");
+    eğer yontem == 0 { ver -1; }
+    değişken smc: tam64 = kdtb_ad_esit(yontem, "smc") olarak tam64;
+    eğer smc == 0 ve kdtb_ad_esit(yontem, "hvc") == 0 { ver -1; }
+    değişken ham: *tam8 = malloc(64 + n * KAS_KAYIT + (n - 1) * KAS_YIGIN);
+    değişken adres: tam64 = ham olarak tam64;
+    eğer adres == 0 { ver -1; }
+    değişken alan: tam64 = ((adres + 63) / 64) * 64;
+    değişken i: tam64 = 0;
+    iken i < n * KAS_KAYIT { kg_yaz64(alan + i, 0); i = i + 8; }
+    eğer kdtb_cpu_tara(dt, alan, KAS_KAYIT, bsp) != n { ver -1; }
+    değişken kp: *tam64 = (&kas_kayitlar) olarak *tam64; *kp = alan;
+    değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
+    kas_mmid(alan);
+    kas_kendini_kaydet(alan);
+    kas_yayin(alan + 64, 1);
+    i = 1;
+    iken i < n {
+        değişken p: tam64 = alan + i * KAS_KAYIT;
+        kg_yaz64(p, i);
+        kg_yaz64(p + 16, alan + n * KAS_KAYIT + i * KAS_YIGIN);
+        kas_mmid(p);
+        kas_yayin(p + 56, 1);
+        // AP ilk yüklerini MMU kapalı yapar. Kimlik ve tablo kayıtlarını PoC'ye temizle.
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs x9, ctr_el0
+ubfx x9, x9, #16, #4
+mov x10, #4
+lsl x10, x10, x9
+mov x9, $0
+add x11, x9, #64
+1: dc cvac, x9
+add x9, x9, x10
+cmp x9, x11
+b.lo 1b
+dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{memory}") } }
+        değişken aff: tam64 = kg_oku64(p + 8);
+        değişken bas: tam64 = kgic_sayac();
+        değişken ret: tam64 = kas_cpu_on(aff, p, smc);
+        eğer ret == -1 ve smc == 0 { ret = kas_cpu_on(aff, p, 1); }
+        kg_yaz64(p + 136, ret);
+        eğer ret != 0 { ver -1; }
+        değişken sure: tam64 = kz_cntfrq() * 2;
+        iken kas_edin(p + 64) == 0 ve kgic_sayac() - bas < sure { }
+        eğer kas_edin(p + 64) != 1 { ver -1; }
+        kg_yaz64(p + 144, kgic_sayac() - bas); kg_yaz64(p + 152, kz_cntfrq());
+        i = i + 1;
+    }
+    ver n;
+}

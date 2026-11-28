@@ -1,0 +1,110 @@
+"""ARM OS çekirdek kayıtlarını gerçek QEMU topolojisi ve konuk DTB'siyle karşılaştırır."""
+import argparse
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import re
+import struct
+import sys
+
+from arm_dtb import dugumler
+from bekle import bekle, qmp_baglan
+from calisma_dizini import calisma_dizini
+from dalga12_kahin import Qmp
+from smp_kahin import bellek, sayac, semboller
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+from qemu_arm import komut, qemu_ac, hizlandirici
+
+
+@contextmanager
+def makine(w, imaj, kullanici, n, hiz, gic):
+    disk = w / 'disk.img'
+    with disk.open('wb') as f:
+        f.truncate(128 * 512)
+        f.seek(8 * 512)
+        f.write(kullanici.read_bytes())
+    seri = w / 'seri'
+    seri.touch()
+    soket = Path(os.path.relpath(w / 'qmp'))
+    sec = ['-smp', str(n), '-display', 'none', '-serial', f'file:{seri}',
+           '-qmp', f'unix:{soket},server=on,wait=off', '-no-reboot', '-kernel', str(imaj),
+           '-global', 'virtio-mmio.force-legacy=false', '-drive', f'file={disk},format=raw,if=none,id=d0',
+           '-device', 'virtio-blk-device,drive=d0', '-netdev', 'user,id=n0',
+           '-device', 'virtio-net-device,netdev=n0']
+    with (w / 'qemu.log').open('wb') as log, qemu_ac(komut(sec, hiz=hiz, gic=gic), stdout=log, stderr=log) as p:
+        with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
+            yield Qmp(f, f), p, seri
+
+
+def cpu_aff(q, w, sim):
+    dt = sayac(q, w, sim['kdl_dtb_adres'])
+    boy = int.from_bytes(bellek(q, w, dt+4, 4), 'big')
+    assert 40 <= boy <= 16 * 1024 * 1024, boy
+    agac = dugumler(bellek(q, w, dt, boy))
+    cpu = [int.from_bytes(oz['reg'], 'big') for yol, oz in agac.items()
+           if yol.startswith('/cpus/') and yol.count('/') == 2 and oz.get('device_type') == b'cpu\0'
+           and oz.get('status', b'okay\0') in (b'okay\0', b'ok\0')]
+    return cpu
+
+
+def dogrula(q, w, sim, seri, n):
+    cpular = q.call('query-cpus-fast')
+    aff = cpu_aff(q, w, sim)
+    assert sorted(c['cpu-index'] for c in cpular) == list(range(n))
+    assert len(aff) == len(set(aff)) == n
+    no = [int(i) for i in re.findall(r'^ÇEKİRDEK (\d+) ÇEVRİMİÇİ\r?$', seri.decode(), re.M)]
+    assert no == ([] if n == 1 else list(range(n))), (n, no)
+    alan = sayac(q, w, sim['kas_kayitlar'])
+    if n == 1:
+        assert alan == 0
+        return []
+    assert alan > 0 and alan % 64 == 0 and sayac(q, w, sim['kas_adet']) == n
+    ham = bellek(q, w, alan, n * 256)
+    kayit = list(struct.iter_unpack('<32Q', ham))
+    assert sorted(row[1] for row in kayit) == sorted(aff)
+    yiginlar = [(sim['__stack_top']-16384, sim['__stack_top'])]
+    for i, r in enumerate(kayit):
+        assert r[0] == i and r[8] == 1 and (r[9] & 0xff00ffffff) == r[1], (i, r[:16])
+        assert r[11] == sim['kdl_vektor_tablosu'] and r[12] == alan+i*256
+        assert r[13] == r[5] == kayit[0][5] and r[15] & 0x1005 == 0x1005
+        assert r[14] & (3 << 20) == 3 << 20 and r[3:5] == kayit[0][3:5]
+        assert r[20:22] == r[3:5]
+        if i:
+            assert r[7] == 1 and r[17] == 0 and 0 < r[18] <= 2*r[19]
+            yiginlar.append((r[2]-16384, r[2]))
+        alt, ust = yiginlar[i]
+        assert alt < r[10] <= ust and r[10] % 16 == 0, (i, r[10], alt, ust)
+    sirali = sorted(yiginlar)
+    assert all(a[1] <= b[0] for a, b in zip(sirali, sirali[1:]))
+    return kayit
+
+
+def dene(elf, imaj, kullanici, n, hiz, gic):
+    with calisma_dizini(prefix='arm-smp-') as td:
+        w = Path(td)
+        sim = semboller(elf)
+        with makine(w, imaj, kullanici, n, hiz, gic) as (q, p, seri):
+            kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
+                          lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b,
+                          sure=20, surec=p)
+            assert b'KEMGU KEM-OS OK' in kayit.splitlines(), kayit[-500:]
+            q.call('stop')
+            sonuc = dogrula(q, w, sim, kayit, n)
+            print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
+                  f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
+                  f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)
+
+
+if __name__ == '__main__':
+    a = argparse.ArgumentParser(description=__doc__)
+    for ad in ('elf', 'imaj', 'kullanici'):
+        a.add_argument(ad, type=lambda s: Path(s).resolve())
+    a.add_argument('--smp', type=int, choices=(1,2,4,8), nargs='+', default=(1,2,4,8))
+    a.add_argument('--hiz', choices=('kvm','tcg'))
+    v = a.parse_args()
+    for hiz, gic in [('tcg',2), ('tcg',3)] + ([('kvm',3)] if hizlandirici() == 'kvm' else []):
+        if v.hiz and v.hiz != hiz:
+            continue
+        for n in v.smp:
+            dene(v.elf, v.imaj, v.kullanici, n, hiz, gic)

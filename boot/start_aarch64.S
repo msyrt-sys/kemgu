@@ -413,3 +413,61 @@ kdl_el0_kill_aktif:
 .global kdl_dtb_adres
 kdl_dtb_adres:
     .quad 0
+
+/* PSCI CPU_ON bağlamı x0'da çekirdek kaydıdır. Yığın ve öteleme tabloları
+ * BSP'de hazırlanmıştır. Bu giriş .bss temizlemez ve heap'i başlatmaz. */
+.section .text.kem_arm_ikincil, "ax"
+.balign 16
+.global kem_arm_ikincil
+.type kem_arm_ikincil, %function
+kem_arm_ikincil:
+    msr     daifset, #15
+    mov     x19, x0
+    add     x1, x19, #56
+    ldar    x2, [x1]
+    cbz     x2, .Larm_ap_dur
+    ldr     x2, [x19, #16]
+    /* Atanan aralık BSP yığınıyla çakışıyorsa SP henüz kurulmadan dur. */
+    tst     x2, #15
+    b.ne    .Larm_ap_dur
+    adrp    x3, __stack_top
+    add     x3, x3, :lo12:__stack_top
+    sub     x4, x3, #16384
+    cmp     x2, x4
+    b.ls    .Larm_ap_yigin
+    sub     x4, x2, #16384
+    cmp     x4, x3
+    b.lo    .Larm_ap_dur
+.Larm_ap_yigin:
+    mov     sp, x2
+    msr     tpidr_el1, x19
+    adrp    x1, kdl_vektor_tablosu
+    add     x1, x1, :lo12:kdl_vektor_tablosu
+    msr     vbar_el1, x1
+    mrs     x1, cpacr_el1
+    orr     x1, x1, #(3 << 20)
+    msr     cpacr_el1, x1
+    ldp     x1, x2, [x19, #24]
+    msr     mair_el1, x1
+    msr     tcr_el1, x2
+    ldr     x1, [x19, #40]
+    msr     ttbr0_el1, x1
+    dsb     ish
+    isb
+    tlbi    vmalle1
+    dsb     ish
+    isb
+    ldr     x1, [x19, #48]
+    msr     sctlr_el1, x1
+    isb
+    mov     x0, x19
+    bl      kem_arm_ap
+.Larm_ap_dur:
+    wfe
+    b       .Larm_ap_dur
+.size kem_arm_ikincil, .-kem_arm_ikincil
+
+/* Aynı başlangıç nesnesini kullanan tek çekirdekli eski imajlar için. */
+.weak kem_arm_ap
+kem_arm_ap:
+    ret

@@ -64,3 +64,7 @@ Aynı duman imajı EL1 ve EL2 birincil girişlerinden geçti. Tam OS için deste
 ## Bölüm 7 — D-490 ve KVM
 
 Temiz ve dört NOP’lu ELF ile KVM’de iki ve dört vCPU üzerinde 100’er açılış. Dört hücrenin tamamı 100/100 geçti. Konuk EL1 FWB=1 okudu. İkinci aşama önbellek nitelikleri olası açıklama, fiziksel D-490 açık. Bölüm kapıları rc=0. Süre 2 dakika.
+
+## Bölüm 8 — İkincil ARM çekirdekleri
+
+DTB keşfi, HVC/SMC PSCI çağrısı ve ayrı yığın/vektör/MMU/FP/TPIDR kullanan AP girişi eklendi. 1/2/4/8 vCPU, TCG v2/v3 ve KVM v3 olmak üzere 12 hücre geçti. Örtüşen yığın SP kurulmadan reddedildi; başarısız CPU_ON dönüş kodu görmezden gelindiğinde çevrimiçi kapısı kırmızı kaldı. İki sabotaj rc=1. Tek CPU heap tabanı korundu. Sıralı faz satırları aynı, tekrar sayısına bağlı ham UART farklı. Bölüm kapıları rc=0. Süre 9 dakika.
