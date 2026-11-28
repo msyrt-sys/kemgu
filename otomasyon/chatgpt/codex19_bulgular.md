@@ -486,3 +486,29 @@ Geçici dizin: önce 0, sonra 1, yeni 1
   yeni: build/derleme-olcum.SE8h4H
 ```
 25 dk 33 sn ve 192 kapı. Tek kırmızı, aynı 20 bin satırlık girdi için derleyici süre sınırıydı (takımda 0,397 sn > 0,39 sn). Bağımsız tekrarda 0,2483 sn ve rc=0. ARM çekirdek ve ağ kapıları takım içinde de geçti.
+
+## Bölüm 6 — Önyükleme seviyesi ve CNTV oranı
+
+Aynı duman ELF’sinde QMP, CPU daha serbest bırakılmadan ve UART’tan 42 alındıktan sonra PSTATE seviyesini okudu. Standart TCG v2/v3 ve KVM v3 EL1h, sanallaştırma uzantısı açılan TCG v3 EL2h verdi. Birincil başlangıç kodunun iki dalı da çalıştı. Ek olarak tam OS imajı açık EL2 ile denendi. BOOT, heap, MMIO ve MMU FAULT işaretlerinden sonra istisna verdi (ESR 0x96000010). Olağan OS önyüklemesi ve EL0 görevleri EL1 için tasarlanmış; EL2 ile tam OS bu deneyde doğrulanamadı.
+
+Ölçüm imajı üretim başlangıcını, GIC sürücüsünü, MMU ve IRQ yolunu kullanıyor. Elli kesmeyi CNTVCT ile ölçüp seri hatta frekans, geçen sayaç birimi ve kesme sayısını yazdırıyor. Host değerleri QMP belleğinden eşleştiriyor, ardından farklı 50 kesme boyunca host monotonik saatiyle yeniden ölçüyor. Başarı aralığı 100 Hz hedefinin %25 çevresi. Aşağıdaki ilk iki tekrar ve bölüm kapısı ile işletim sistemi yükünün etkisi de görülebilir.
+
+```text
+olc1
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.11 Hz host/QMP=99.31 Hz (50, 50 kesme)
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.80 Hz host/QMP=98.64 Hz (50, 50 kesme)
+CNTV frekans=1000000000 aralık=10000000 seri/QMP=99.99 Hz host/QMP=99.78 Hz (50, 50 kesme)
+olc2
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.55 Hz host/QMP=98.72 Hz (50, 50 kesme)
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.54 Hz host/QMP=99.29 Hz (50, 51 kesme)
+CNTV frekans=1000000000 aralık=10000000 seri/QMP=99.99 Hz host/QMP=99.81 Hz (50, 50 kesme)
+kapi
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.97 Hz host/QMP=97.76 Hz (50, 50 kesme)
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.99 Hz host/QMP=97.93 Hz (50, 50 kesme)
+CNTV frekans=1000000000 aralık=10000000 seri/QMP=99.99 Hz host/QMP=101.47 Hz (50, 51 kesme)
+sabotaj
+CNTV frekans=62500000 aralık=625000 seri/QMP=98.07 Hz host/QMP=98.69 Hz (50, 50 kesme)
+CNTV frekans=1000000000 aralık=625000 seri/QMP=1598.07 Hz host/QMP=1597.91 Hz (50, 56 kesme)
+```
+
+Sabit 62,5 MHz / 100 aralığı TCG’de geçerken KVM’de seri/QMP ve host/QMP yaklaşık 1598 Hz ölçtü, gerçek kapı rc=1. İlk tanı koşumunda optimize edilmiş bir iç sembolün ham genişliği aralığı yanlış gösteriyordu. Konuğun gerçek aralık değerini açık, sekiz baytlık bir gözlem yuvasına yazmasıyla her iki ölçüm tekrarlandı. Kırmızı kararı bağımsız iki hız hesabından geliyor. Çekirdek, ağ, bütçe, seçici ve köprü rc=0.

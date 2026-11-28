@@ -1,0 +1,30 @@
+// Üretim çekirdeğinin önyükleme, MMU, GIC, vektör ve zamanlayıcı yolunu kullanır.
+// Yalnız bu ölçüm imajında main'in yerine bağlanır.
+küresel değişken kz_ornek_aralik: tam64 = 0;
+küresel değişken kz_ornek_ilk: tam64 = 0;
+küresel değişken kz_ornek_son: tam64 = 0;
+küresel değişken kz_ilk_tik: tam64 = 0;
+küresel değişken kz_son_tik: tam64 = 0;
+küresel değişken kz_ornek_hz: tam64 = 0;
+
+işlev main() -> tam32 {
+    kdl_kesme_kur();
+    kdl_timer_baslat();
+    güvensiz { değişken p: *tam64 = (&kz_ornek_aralik) olarak *tam64; *p = kem_timer_aralik; }
+    değişken hz: tam64 = kz_cntfrq();
+    değişken ilk: tam64 = kem_tik_oku();
+    değişken bas: tam64 = kgic_sayac();
+    iken kem_tik_oku() - ilk < 50 ve kgic_sayac() - bas < 3 * hz { }
+    değişken son: tam64 = kgic_sayac();
+    değişken tik: tam64 = kem_tik_oku();
+    güvensiz { değişken p: *tam64 = (&kz_ornek_ilk) olarak *tam64; *p = bas; }
+    güvensiz { değişken p: *tam64 = (&kz_ornek_son) olarak *tam64; *p = son; }
+    güvensiz { değişken p: *tam64 = (&kz_ilk_tik) olarak *tam64; *p = ilk; }
+    güvensiz { değişken p: *tam64 = (&kz_son_tik) olarak *tam64; *p = tik; }
+    güvensiz { değişken p: *tam64 = (&kz_ornek_hz) olarak *tam64; *p = hz; }
+    uart_metin("CNTV frekans="); uart_onaltilik(hz olarak dtam64);
+    uart_metin(" sure="); uart_onaltilik((son - bas) olarak dtam64);
+    uart_metin(" tik="); uart_onaltilik((tik - ilk) olarak dtam64);
+    uart_satir("");
+    ver 0;
+}
