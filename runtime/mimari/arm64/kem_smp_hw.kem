@@ -1,12 +1,13 @@
 // Çekirdek kayıtları ve yığınlar BSP'de tek ham tahsistir. AP bölge tahsis etmez.
 // Kayıt 0 BSP. Yığınlar kayıtların ardında ve her biri 16 KiB'dir.
-sabit KAS_KAYIT: tam64 = 256;
+sabit KAS_KAYIT: tam64 = 512;
 sabit KAS_YIGIN: tam64 = 16384;
 küresel değişken kas_kayitlar: tam64 = 0;
 küresel değişken kas_adet: tam64 = 0;
 
 çıplak işlev kas_yayin(p: tam64, v: tam64) {
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"stlr $1, [$0]
+dsb ishst
 sev"# girdi("r",p) girdi("r",v) bozulan("~{memory}") } }
 }
 // IRQ kendi sayacının tek yazarıdır. Host/BSP anketi için bırakma yeterli;
@@ -70,6 +71,28 @@ str x9, [$0, #168]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
     }
     kg_yaz64(p + 240, kgic_oku32(banka + 256) olarak tam64);
 }
+// Bu kutuyu yalnız BSP doldurur. İşlev ve veri EL1 ham belleğindedir.
+// AP bırakma ile boşaltmadan BSP aynı kutuya yeni iş göndermez.
+çıplak işlev kas_is_ver(p: tam64, is_adr: tam64, veri: tam64) -> mantıksal {
+    eğer kas_edin(p + 264) != 0 veya is_adr == 0 { ver yanlış; }
+    kg_yaz64(p + 272, veri);
+    kas_yayin(p + 264, is_adr);
+    ver doğru;
+}
+çıplak işlev kas_ap_cagir(p: tam64, veri: tam64, adr: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $0
+mov x1, $1
+blr $2"# girdi("r",p) girdi("r",veri) girdi("r",adr)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}")
+bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
+bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}")
+bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}")
+bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v8}") bozulan("~{v9}")
+bozulan("~{v10}") bozulan("~{v11}") bozulan("~{v12}") bozulan("~{v13}") bozulan("~{v14}") bozulan("~{v15}")
+bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}")
+bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}")
+bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
+}
 çıplak işlev kem_arm_ap(p: tam64) {
     kas_kendini_kaydet(p);
     eğer kgic_surum == 3 {
@@ -84,7 +107,13 @@ str x9, [$0, #168]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
     kz_cntv_ctl(1);
     kz_irq_ac();
     kas_yayin(p + 64, 1);
-    iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
+    iken doğru {
+        değişken is_adr: tam64 = kas_edin(p + 264);
+        eğer is_adr != 0 {
+            kas_ap_cagir(p, kg_oku64(p + 272), is_adr);
+            kas_yayin(p + 264, 0);
+        } değilse { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
+    }
 }
 
 çıplak işlev kas_cpu_on(aff: tam64, p: tam64, smc: tam64) -> tam64 {

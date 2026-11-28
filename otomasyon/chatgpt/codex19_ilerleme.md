@@ -72,3 +72,7 @@ DTB keşfi, HVC/SMC PSCI çağrısı ve ayrı yığın/vektör/MMU/FP/TPIDR kull
 ## Bölüm 9 — Her CPU’da GIC ve CNTV
 
 V2 bankalı kayıtlar ve v3 yeniden dağıtıcıları üzerinden her CPU, kendi PPI 27 kesmesini kullandı. 12 matris hücresinde seri, QMP ve host zamanı doğrulandı. Yalnız BSP’yi uyandıran sabotaj TCG’de rc=1, KVM’de rc=0. KVM’in çekirdek içi VGIC gözlem farkı ve ölçülen tıklar bulgularda. Bölüm kapıları rc=0. Süre 5 dakika.
+
+## Bölüm 10 — Bilet kilidi
+
+TCG’de LDAXR/STLXR, Spark KVM’de LDADDAL. 2/4/8 CPU üzerinde her çekirdek 2048 artışı tamamladı. 8 CPU’da 16384 ayrı bilet, FIFO giriş sırası, ters sıra reddi ve IRQ geri yüklemesi doğrulandı. Olağan yükleme/yazmaya çevrilen ayrı imajda KVM’de yük deneyinin üç koşumunda sırasıyla [2, 0, 71] sayısal güncelleme kaybı ölçüldü. Bölüm kapıları rc=0; ara regresyon rc=0. Tam takım yeşil. Süre 32 dakika.

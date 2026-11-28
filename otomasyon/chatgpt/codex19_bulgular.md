@@ -601,3 +601,68 @@ TCG kapı rc=1; KVM kapı rc=0.
 KVM’de WAKER adımı çıkarıldığında AP’nin gerçek kesmeleri devam etti. Sabotaj bu arka uçta sessiz. TCG aynı imajda AP’nin sıfır kesmede kaldığını ve çevrimiçi olamadığını gösterdi.
 
 Aynı birleşik kaynağı self-host derleyici de üretti. KVM v3 n=4 bağımsız SMP kâhini rc=0; dört çekirdeğin her birinde seri/QMP 100,0 Hz ve host/QMP 99,9 Hz.
+
+## Bölüm 10 — ARM bilet kilidi, sıra ve IRQ maskesi
+
+Kilit kurulurken konuk ID_AA64ISAR0_EL1.Atomic okunuyor. Alan 2/3 ise LDADDAL, diğer durumda LDAXR/STLXR ile bilet alınıyor. Sıranın kendisine gelmesini WFE/LDAR ile bekleyen çekirdek, sahibin STLR, DSB ISHST ve SEV dizisiyle uyanıyor. Boş bırakılan kilit seviyesi önceki değere dönüyor. Ters sıra bilet alınmadan reddediliyor. IRQ kapalı kullanımda eski DAIF geri yükleniyor. Ana makinenin EL0 kimlik okuması 0021111110212120 Atomic=2.
+
+Çekirdek başına 2048 kritik bölgenin her biri bir artış ve bilet kaydı bırakıyor. Host biletlerin eksiksiz sırasını, her çekirdeğin ilerlemesini ve ortak sayacı QMP ile bağımsız sayıyor. İkinci evrede BSP kilidi tutuyor, tüm AP’leri ters CPU sırasıyla bilet kuyruğuna alıyor, sonra bırakıyor. Girişlerin tamamının istek sırasını izlediği ayrıca doğrulanıyor. Ters sıra ve IRQ maskesinin alınıp geri verilmesi aynı konukta kontrol edildi. Yeni AP iş kutusu salt çekirdek işlevi ve ham veri taşır.
+
+```text
+ARM KILIT tcg v2 n=2 sayaç=4096 yerel yazım=4096 kayıp=0 Atomic=0 biten=[2048, 2048] süre=0.026 sn
+ARM KILIT tcg v2 n=4 sayaç=8192 yerel yazım=8192 kayıp=0 Atomic=0 biten=[2048, 2048, 2048, 2048] süre=0.074 sn
+ARM KILIT tcg v2 n=8 sayaç=16384 yerel yazım=16384 kayıp=0 Atomic=0 biten=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] süre=0.303 sn
+ARM KILIT kvm v3 n=2 sayaç=4096 yerel yazım=4096 kayıp=0 Atomic=2 biten=[2048, 2048] süre=0.029 sn
+ARM KILIT kvm v3 n=4 sayaç=8192 yerel yazım=8192 kayıp=0 Atomic=2 biten=[2048, 2048, 2048, 2048] süre=0.016 sn
+ARM KILIT kvm v3 n=8 sayaç=16384 yerel yazım=16384 kayıp=0 Atomic=2 biten=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] süre=0.547 sn
+```
+
+Sadece sayısal deney imajında LDADDAL ve LDAXR/STLXR ile edinme/bırakma erişimleri olağan LDR/STR ile değiştirildi. Konuk takılsa bile host QMP ile tüm CPU’ları durdurup o ana kadarki ayrı yazım sayılarını ortak sayaçla karşılaştırıyor.
+
+```text
+ARM KILIT kvm v3 n=8 sayaç=2048 yerel yazım=2048 kayıp=0 Atomic=2 biten=[2048, 0, 0, 0, 0, 0, 0, 0] süre=12.011 sn
+kvm rc=1
+ARM KILIT tcg v2 n=8 sayaç=560 yerel yazım=564 kayıp=4 Atomic=0 biten=[2, 1, 1, 1, 515, 1, 1, 41] süre=20.007 sn
+tcg rc=1 ARM bilet kilidinin son sayacı: 20 sn sınırı, süreç rc=None, son durum=b''
+```
+
+Serbest host yerleşimindeki son KVM koşumunda kilit ilerlemeyi kesti, tamamlanan ortak yazımlar arasındaki sayısal fark sıfırdı. Üç temiz, ardından üç sabotajlı sekiz-vCPU QEMU aynı sekiz ana makine CPU’sunu (0–7) paylaştığında aşağıdaki sonuçlar ölçüldü. Her üç sabotajlı imaj kırmızı; kayıp sıfır olan örnekte de işçilerin hepsi tamamlamadı.
+
+```text
+temiz ARM KILIT kvm v3 n=8 sayaç=16384 yerel yazım=16384 kayıp=0 Atomic=2 biten=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] süre=0.235 sn
+temiz ARM KILIT kvm v3 n=8 sayaç=16384 yerel yazım=16384 kayıp=0 Atomic=2 biten=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] süre=0.229 sn
+temiz ARM KILIT kvm v3 n=8 sayaç=16384 yerel yazım=16384 kayıp=0 Atomic=2 biten=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] süre=0.233 sn
+eksi ARM KILIT kvm v3 n=8 sayaç=1062 yerel yazım=1064 kayıp=2 Atomic=2 biten=[3, 1020, 0, 0, 0, 0, 0, 41] süre=20.017 sn
+eksi ARM KILIT kvm v3 n=8 sayaç=6144 yerel yazım=6144 kayıp=0 Atomic=2 biten=[2048, 0, 0, 0, 0, 0, 2048, 2048] süre=12.026 sn
+eksi ARM KILIT kvm v3 n=8 sayaç=4849 yerel yazım=4920 kayıp=71 Atomic=2 biten=[781, 0, 37, 2048, 2048, 0, 0, 6] süre=20.012 sn
+```
+
+Ara regresyon
+
+```text
+=== ZAMAN RAPORU: duvar saati 24 dk 46 sn · 195 kapı · kapı toplamı 3 sa 55 dk 31 sn · derleme/diğer 00 dk 00 sn ===
+       07 dk 54 sn  %31.9  calistir_bm_x86_ekran_fare
+       07 dk 12 sn  %29.1  calistir_bm_x86_dosyalar
+       06 dk 50 sn  %27.6  calistir_bm_x86_ag_saglamlik_self_aktarim
+       06 dk 44 sn  %27.2  calistir_bm_x86_ps2_irq_self
+       06 dk 21 sn  %25.6  calistir_bm_x86_tftp_teshis
+       05 dk 31 sn  %22.3  calistir_bm_x86_kaynak_cocuk
+       05 dk 30 sn  %22.2  calistir_kem_os_pc_matris_gpt
+       05 dk 22 sn  %21.7  calistir_kem_os_pc_matris_mbr
+       05 dk 21 sn  %21.6  calistir_bm_x86_v1_tam
+       05 dk 20 sn  %21.5  calistir_bm_x86_kaynak_editor
+       05 dk 17 sn  %21.3  calistir_bm_x86_cok_surec_cocuk
+       05 dk 14 sn  %21.1  calistir_bm_x86_tcp_kayip
+       05 dk 06 sn  %20.6  calistir_bm_x86_ps2_irq_c
+       05 dk 00 sn  %20.2  calistir_bm_x86_apic
+       04 dk 41 sn  %18.9  calistir_bm_x86_v1_kesinti
+       02 dk 43 sn  %11.0  calistir_cekirdek_onbellek  ⚠ BÜTÇE (163.118 sn > 138 sn)
+       01 dk 25 sn  % 5.7  calistir_asan_denetim  ⚠ BÜTÇE (84.984 sn > 83 sn)
+       01 dk 10 sn  % 4.7  calistir_codegen_diff  ⚠ BÜTÇE (69.700 sn > 60 sn)
+       00 dk 16 sn  % 1.1  calistir_gorev_rho  bütçe yok
+  disk: build 6.0G · boş 215 GiB
+Disk build: önce 6385672192 B, sonra 6388006912 B, büyüme +2334720 B
+Geçici dizin: önce 0, sonra 0, yeni 0
+```
+
+Tam takım yeşil.

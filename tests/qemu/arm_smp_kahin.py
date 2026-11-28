@@ -61,13 +61,13 @@ def dogrula(q, w, sim, seri, n):
         assert alan == 0
         return []
     assert alan > 0 and alan % 64 == 0 and sayac(q, w, sim['kas_adet']) == n
-    ham = bellek(q, w, alan, n * 256)
-    kayit = list(struct.iter_unpack('<32Q', ham))
+    ham = bellek(q, w, alan, n * 512)
+    kayit = list(struct.iter_unpack('<64Q', ham))
     assert sorted(row[1] for row in kayit) == sorted(aff)
     yiginlar = [(sim['__stack_top']-16384, sim['__stack_top'])]
     for i, r in enumerate(kayit):
         assert r[0] == i and r[8] == 1 and (r[9] & 0xff00ffffff) == r[1], (i, r[:16])
-        assert r[11] == sim['kdl_vektor_tablosu'] and r[12] == alan+i*256
+        assert r[11] == sim['kdl_vektor_tablosu'] and r[12] == alan+i*512
         assert r[13] == r[5] == kayit[0][5] and r[15] & 0x1005 == 0x1005
         assert r[14] & (3 << 20) == 3 << 20 and r[3:5] == kayit[0][3:5]
         assert r[20:22] == r[3:5]
@@ -89,8 +89,8 @@ def tik_oranlari(q, p, w, sim, n):
         if n == 1:
             tik = [sayac(q, w, sim['kem_tik'])]
         else:
-            veri = bellek(q, w, alan, n * 256)
-            tik = [r[16] for r in struct.iter_unpack('<32Q', veri)]
+            veri = bellek(q, w, alan, n * 512)
+            tik = [r[16] for r in struct.iter_unpack('<64Q', veri)]
         return tik, (bas + monotonic()) / 2
 
     ilk, bas = ornek()
@@ -152,7 +152,7 @@ if __name__ == '__main__':
     a.add_argument('--smp', type=int, choices=(1,2,4,8), nargs='+', default=(1,2,4,8))
     a.add_argument('--hiz', choices=('kvm','tcg'))
     v = a.parse_args()
-    for hiz, gic in [('tcg',2), ('tcg',3)] + ([('kvm',3)] if hizlandirici() == 'kvm' else []):
+    for hiz, gic in [('tcg',2), ('tcg',3)] + ([('kvm',3)] if hizlandirici(v.hiz) == 'kvm' else []):
         if v.hiz and v.hiz != hiz:
             continue
         for n in v.smp:
