@@ -76,3 +76,7 @@ V2 bankalı kayıtlar ve v3 yeniden dağıtıcıları üzerinden her CPU, kendi 
 ## Bölüm 10 — Bilet kilidi
 
 TCG’de LDAXR/STLXR, Spark KVM’de LDADDAL. 2/4/8 CPU üzerinde her çekirdek 2048 artışı tamamladı. 8 CPU’da 16384 ayrı bilet, FIFO giriş sırası, ters sıra reddi ve IRQ geri yüklemesi doğrulandı. Olağan yükleme/yazmaya çevrilen ayrı imajda KVM’de yük deneyinin üç koşumunda sırasıyla [2, 0, 71] sayısal güncelleme kaybı ölçüldü. Bölüm kapıları rc=0; ara regresyon rc=0. Tam takım yeşil. Süre 32 dakika.
+
+## Bölüm 11 — SGI çağrı, yanıt ve duruş
+
+2/4/8 vCPU, TCG v2/v3 ve KVM v3 ile her kaynak/hedef çifti ve tüm çekirdeklerde duruş doğrulandı. Sekiz CPU’da imaj başına 64 çift ve 128 gidiş-dönüş. Çağrı EOI sabotajında üç arka uçta da ilk uzak yanıt alındı, ikinci çağrı gelmedi ve rc=1. Bölüm kapıları rc=0. Süre 4 dakika.

@@ -100,6 +100,7 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     } değilse {
         eğer değil kgic_v2_yerel_kur() { ver; }
     }
+    eğer değil kas_ipi_kur(p) { ver; }
     kas_ppi_kaydet(p);
     değişken aralik: tam64 = kz_cntfrq() / 100;
     kg_yaz64(p + 184, aralik);
@@ -157,6 +158,7 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
     kg_yaz64(alan + 176, kgic_bsp_rd); kg_yaz64(alan + 184, kem_timer_aralik);
     değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
+    eğer değil kas_ipi_kur(alan) { ver -1; }
     kas_ppi_kaydet(alan);
     kas_mmid(alan);
     kas_kendini_kaydet(alan);

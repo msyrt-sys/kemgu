@@ -666,3 +666,31 @@ Geçici dizin: önce 0, sonra 0, yeni 0
 ```
 
 Tam takım yeşil.
+
+## Bölüm 11 — ARM işlemciler arası kesmeler
+
+GICv2 hedef biti çekirdeğin bankalı ITARGETSR0 kaydından okunuyor. GICv3 hedefi DTB’deki MPIDR afinitesinden oluşuyor. Çağrı ve yanıt ayrı SGI numaraları kullanır; her hedefin gelen kutusu bir bilet kilidiyle korunur. Sıra numarası, STLR/LDAR ve SGI öncesi DSB ISHST ile iletilir. Yanıt IRQ’su kilit almaz. Eksik yanıt zaman aşımına uğrarsa o isteğin kaynak ve hedef kutusu yeniden kullanılmaz. Duruş SGI’ı EOI, IRQ maskeleme ve duran bilgisinin yayınından sonra çekirdeği beklemeye alır. [Arm ICC_SGI1R_EL1 yazmacı](https://support.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/ICC-SGI1R-EL1--Interrupt-Controller-Software-Generated-Interrupt-Group-1-Register)
+
+Her kaynak/hedef için kendine gönderim dahil iki gerçek gidiş-dönüş. QMP her iki IRQ sayacını ve gecikmeleri RAM’den okudu. Duruş SGI’ı BSP dahil tüm CPU’lara ulaştı; host VM çalışır durumdayken on nominal tık dönemi boyunca her sayacın sabit kaldığını doğruladı.
+
+```text
+ARM SGI tcg v2 n=2 çift=4 gidiş-dönüş=8 µs min/medyan/maks=7.3/27.7/809.3 duran=2
+ARM SGI tcg v2 n=4 çift=16 gidiş-dönüş=32 µs min/medyan/maks=9.0/23.9/887.7 duran=4
+ARM SGI tcg v2 n=8 çift=64 gidiş-dönüş=128 µs min/medyan/maks=10.1/31.8/1373.6 duran=8
+ARM SGI tcg v3 n=2 çift=4 gidiş-dönüş=8 µs min/medyan/maks=5.5/21.8/1303.6 duran=2
+ARM SGI tcg v3 n=4 çift=16 gidiş-dönüş=32 µs min/medyan/maks=5.3/15.2/640.6 duran=4
+ARM SGI tcg v3 n=8 çift=64 gidiş-dönüş=128 µs min/medyan/maks=5.3/19.6/1858.5 duran=8
+ARM SGI kvm v3 n=2 çift=4 gidiş-dönüş=8 µs min/medyan/maks=1.3/3.2/14.4 duran=2
+ARM SGI kvm v3 n=4 çift=16 gidiş-dönüş=32 µs min/medyan/maks=2.0/5.3/19.6 duran=4
+ARM SGI kvm v3 n=8 çift=64 gidiş-dönüş=128 µs min/medyan/maks=1.3/6.0/22.2 duran=8
+```
+
+Çağrı SGI’ının EOI yazımı atlandığında ilk uzak çağrı ve yanıt tamamlandı. İkinci çağrı gelmedi. TCG v2, TCG v3, KVM v3 sırasıyla
+
+```text
+SGI hata: b'ARM SGI HATA\n', çağrı/yanıt=[(0, 1), (1, 0)]
+SGI hata: b'ARM SGI HATA\n', çağrı/yanıt=[(0, 1), (1, 0)]
+SGI hata: b'ARM SGI HATA\n', çağrı/yanıt=[(0, 1), (1, 0)]
+```
+
+Üç bağımsız kapı da rc=1.
