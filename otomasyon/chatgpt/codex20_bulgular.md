@@ -243,3 +243,20 @@ Her 512 B sektör isteği aygıt kapasitesine sınırlandı. GPT ve MBR, x86’d
 - kvm GPT başlık CRC hatası reddedildi
 
 Birincil GPT başlığında yalnız CRC baytı değiştirildi. Üretim imajı reddetti. Ayrı imajda başlık CRC karşılaştırması çıkarıldı; konuk bölüm listesini bitirdiği için aynı kâhin kırmızı oldu.
+
+## Bölüm 7 — VFS ortak dosyası ve x86 fark ölçümü
+
+Özgün x86 VFS dosyasında 1537 satır, 95 işlev, iki x86 satıriçi assembly bloğu ve 7 ayrı kxs çağrısı vardı. Yeni ortak kaynakta FAT okuma planı, hata eşleme, yol çözümü ve dosya komutları birlikte kullanılıyor. İki x86 assembly bloğu aygıt ve süreç bağlayıcısında kaldı. Aynı kaynaklarla tip denetimi yapıldı. Önce ve sonra aynı hedefler koştu.
+
+`calistir_bm_x86_cok_surec` `calistir_bm_x86_disk` `calistir_bm_x86_disk_hata` `calistir_bm_x86_dosyalar` `calistir_bm_x86_kabuk` `calistir_bm_x86_kabuk14` `calistir_bm_x86_kabuk14_1` `calistir_bm_x86_kabuk14_6` `calistir_bm_x86_ramdisk` `calistir_bm_x86_surec` `calistir_bm_x86_surec_abi` `calistir_bm_x86_uefi_kabuk` `calistir_bm_x86_smp_surec_kabuk14` `calistir_bm_x86_smp_surec_dosyalar`
+
+| Ölçüm | Taşınmadan önce | Taşındıktan sonra |
+|---|---|---|
+| 50 tekrar | ✓ 50 tekrar: 45415 boş çerçeve; süreç heap +0; kabuk heap 3083312 → 3148896 bayt | ✓ 50 tekrar: 45415 boş çerçeve; süreç heap +0; kabuk heap 3083312 → 3148896 bayt |
+| 50 tekrar | ✓ 50 tekrar: 45467 boş çerçeve; süreç heap +0; kabuk heap 2755264 → 2886432 bayt | ✓ 50 tekrar: 45467 boş çerçeve; süreç heap +0; kabuk heap 2755264 → 2886432 bayt |
+| ✓ 100 çocuk, aynı VA için 2 farklı fiziksel sayfa, 45415 boş çerçeve | 9 | 8 |
+| ✓ 100 çocuk, aynı VA için 2 farklı fiziksel sayfa, 45467 boş çerçeve | 10 | 9 |
+| ✓ 100 çocuk, aynı VA için 3 farklı fiziksel sayfa, 45415 boş çerçeve | 1 | 2 |
+| ✓ 100 çocuk, aynı VA için 3 farklı fiziksel sayfa, 45467 boş çerçeve | 0 | 1 |
+
+Komut adı, heap artışı ve toplam bayt üçlülerinden 306 eşleşti. Yalnız önce 11, yalnız sonra 10. Komut başına tüm ara heap örneklerinde birebir aynılık gösterilemedi. Aynı derlemenin yinelenen oturumlarında da komut başına birden fazla değer ölçüldü. Serbest çerçeve ve süreç heap ölçümleri yukarıda. Tüm hedeflerin çıkış kodu sıfır. ROFS → IO sabotajında yazdene.elf beklenen -30 değerini alamadı ve 23 ile çıktı.

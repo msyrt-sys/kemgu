@@ -25,3 +25,7 @@ TCG iki GIC ile EL2 → EL1, üç EL1 yürütücüsüyle bütün fazlar, zaman o
 ## Bölüm 6 — ARM blok katmanı
 
 GPT ve MBR konuk/host bölüm listeleri iki hızlandırıcıda eşleşti. Bozuk başlık reddedildi, CRC denetimi çıkarılınca kâhin kırmızı oldu. Ortak kapılar geçti. Süre 2 dakika.
+
+## Bölüm 7 — Ortak VFS
+
+13 işlev ve ortak FAT hata kodları ayrıldı. 14 x86 kapısı taşınmadan önce ve sonra geçti. Çerçeve/heap örnekleri bulgularda. ROFS eşlemesini değiştirince x86 kullanıcısı 23 ile çıktı ve kapı kırmızı oldu. Ortak kapılar yeşil. Süre 16 dakika.

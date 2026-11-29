@@ -1,64 +1,3 @@
-// Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
-kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani };
-
-işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
-    eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
-    değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
-    değişken i: tam32 = 0;
-    iken i < 257 {
-        eşleş fat_sektor_bilgi(f,y.yol) {
-            tamam(v) => { ver tamam(v); }
-            hata(e) => { eğer f.gerekli == 0 { ver hata(e); } }
-        }
-        eşleş kd_doldur(d,k,f) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        i=i+1;
-    }
-    ver hata("sektor tekrar siniri");
-}
-işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
-    eğer bm_esit(k.kayit.ad,"/ram") { ver ramfs_parcalar(&d.ram,g,ofs,n); }
-    değişken i: tam32 = 0;
-    iken i < 257 {
-        eşleş fat_sektor_okuma_plani(f,g,ofs,n) {
-            tamam(v) => { ver tamam(v); }
-            hata(e) => { eğer f.gerekli == 0 { ver hata(e); } }
-        }
-        eşleş kd_doldur(d,k,f) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        i=i+1;
-    }
-    ver hata("fat plan tekrar siniri");
-}
-işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
-    eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
-    eşleş kv_parcalar(d,k,f,g,ofs,n) { hata(e) => { ver hata(e); } tamam(ps) => {
-        değişken out: Dizi<dtam8> = [];
-        için p: ps {
-            eğer p.lba < 0 veya p.lba >= k.bpb.toplam_sektor veya (p.sektor olarak tam64) > k.bpb.toplam_sektor-p.lba {
-                ver hata("bolum disi okuma");
-            }
-            eşleş kd_oku(d,k.indeks,k.bolum.bas+p.lba,p.sektor) { hata(e) => { ver hata(e); } tamam(b) => {
-                değişken i: tam32 = 0;
-                iken i < p.bayt {
-                    dizi_ekle(out,(oku_u8(b,p.bas+i)&255) olarak dtam8);
-                    i=i+1;
-                }
-            } }
-        }
-        ver tamam(out);
-    } }
-}
-işlev kv_tum(d: &değişken KabukDisk,y: KabukYol,azami: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
-        değişken f: FatSektor = fat;
-        eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(g) => {
-            eğer g.dizin_mi { ver hata("dosya degil"); }
-            eğer g.boyut > (azami olarak tam64) { ver hata("dosya siniri"); }
-            ver kv_aralik(d,y,&değişken f,g,0,g.boyut olarak tam32);
-        } }
-    } }
-}
-
 // Yalnız kullanıcı komutu süresince canlıdır. Kabuk disk tablosunu paylaşır,
 // konum ve çalışma dizini süreç kopyasındadır.
 sabit KX_SIS_SOKET: tam64 = 74;
@@ -110,25 +49,6 @@ sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
-sabit KX_HATA_IO: tam64 = 5;
-sabit KX_HATA_NOENT: tam64 = 2;
-sabit KX_HATA_ISDIR: tam64 = 21;
-sabit KX_HATA_MFILE: tam64 = 24;
-sabit KX_HATA_EXIST: tam64 = 17;
-sabit KX_HATA_XDEV: tam64 = 18;
-sabit KX_HATA_NOTDIR: tam64 = 20;
-sabit KX_HATA_FBIG: tam64 = 27;
-sabit KX_HATA_NOSPC: tam64 = 28;
-sabit KX_HATA_ROFS: tam64 = 30;
-sabit KX_HATA_RANGE: tam64 = 34;
-sabit KX_HATA_NOTEMPTY: tam64 = 39;
-sabit KSV_YAZ: tam64 = 1;
-sabit KSV_OLUSTUR: tam64 = 2;
-sabit KSV_SONA: tam64 = 4;
-sabit KSV_KES: tam64 = 8;
-sabit KSV_DIZIN: tam64 = 16;
-sabit KSV_FD_AZAMI: tam32 = 16;
-
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; }
 yapı KsvBaglam {
     disk: KabukDisk; fds: Dizi<KsvFd>; kabuk_cwd: metin; degisti: mantıksal;
@@ -170,19 +90,7 @@ işlev ksv_fd_yuva(b: &değişken KsvBaglam) -> tam32 {
     değişken a: *metin = (&p) olarak *metin;
     ver *a;
 }
-işlev ksv_hata(e: metin) -> tam64 {
-    eğer bm_esit(e,"bulunamadi") veya bm_esit(e,"baglama bulunamadi") { ver 0-KX_HATA_NOENT; }
-    eğer bm_esit(e,"dosya degil") { ver 0-KX_HATA_ISDIR; }
-    eğer bm_esit(e,"uzun bilesen") { ver 0-36; }
-    eğer bm_esit(e,"dizin degil") { ver 0-KX_HATA_NOTDIR; }
-    eğer bm_esit(e,"var") { ver 0-KX_HATA_EXIST; }
-    eğer bm_esit(e,"disk dolu") veya bm_esit(e,"/ram cerceve siniri") veya bm_esit(e,"/ram dugum siniri") { ver 0-KX_HATA_NOSPC; }
-    eğer bm_esit(e,"dizin bos degil") { ver 0-KX_HATA_NOTEMPTY; }
-    eğer bm_esit(e,"dosya siniri") { ver 0-KX_HATA_FBIG; }
-    eğer bm_esit(e,"bolum salt okunur") veya bm_esit(e,"ESP salt okunur")
-            veya bm_esit(e,"acilis bolumu bilinmiyor; kok salt okunur") { ver 0-KX_HATA_ROFS; }
-    ver 0-KX_HATA_IO;
-}
+
 işlev ksv_mutlak(b: &değişken KsvBaglam,p: tam64,son: &değişken metin) -> tam64 {
     değişken boy: tam64 = kxs_dize_boyu(p,4096);
     eğer boy < 0 { ver boy; }
