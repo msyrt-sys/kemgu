@@ -1,11 +1,50 @@
 // Aynı ELF'in çocukları aynı sanal hücrede kendi PID'lerini tutar.
 // Ana süreç bekleme sonucunu ve yüz yeniden tahsisi kullanıcı ABI'sinden ölçer.
 küresel değişken surec_nobet: tam64 = 0;
+// Ebeveyn fd 3'ü açık tutarken çocuk aynı sayıyı kendi tablosunda dener.
+işlev fd_cocuk(p: tam64) -> tam64 {
+    değişken oku: tam64=sis_oku(3,p,1);
+    değişken yaz: tam64=sis_yaz(3,p,1);
+    değişken kapat: tam64=sis_kapat(3);
+    eğer oku != -9 veya yaz != -9 veya kapat != -9 { ver 61; }
+    değişken b: tam64=sis_ac("/ram/d19b.txt",0);
+    eğer b != 3 veya sis_oku(b,p,1) != 1 { ver 62; }
+    // Dört gözlem tek wait sonucunda ebeveyne gider. B kendi fd'si açıkken çıkar.
+    ver ((sis_bayt_al(p) olarak tam64)<<12) | ((0-kapat)<<8) | ((0-yaz)<<4) | (0-oku);
+}
+işlev fd_ebeveyn(yol: metin,p: tam64) -> tam64 { güvensiz {
+    değişken a: tam64=sis_ac("/ram/d19a.txt",0);
+    eğer a != 3 veya sis_oku(a,p,1) != 1 { ver 63; }
+    değişken ilk: tam64=sis_bayt_al(p) olarak tam64;
+    değişken arg: *tam64=(p+16) olarak *tam64; *arg=sis_metin_adres("fd-b");
+    arg=(p+24) olarak *tam64; *arg=0;
+    değişken pid: tam64=sis_baslat(yol,p+16); eğer pid <= sis_pid() { ver 64; }
+    eğer sis_bekle(pid,p+32) != 0 veya sis_alan(p+32,0) != 0 { ver 65; }
+    değişken cocuk: tam64=sis_alan(p+32,1);
+    eğer sis_oku(a,p,1) != 1 veya sis_kapat(a) != 0 { ver 66; }
+    değişken son: tam64=sis_bayt_al(p) olarak tam64;
+    değişken satir: metin=metin_birlestir("FD ",tam_metin(a));
+    satir=metin_birlestir(metin_birlestir(satir," "),tam_metin(ilk));
+    satir=metin_birlestir(metin_birlestir(satir," "),tam_metin(cocuk));
+    satir=metin_birlestir(metin_birlestir(satir," "),tam_metin(son));
+    değişken n: tam32=metin_uzunluk(satir); eğer n>=63 { ver 67; }
+    değişken i: tam32=0;
+    iken i<n { sis_bayt_koy(p+(i olarak tam64),metin_bayt(satir,i) olarak tam32); i=i+1; }
+    sis_bayt_koy(p+(n olarak tam64),10);
+    eğer sis_yaz(1,p,(n olarak tam64)+1)!=(n olarak tam64)+1 { ver 68; }
+    ver 0;
+} }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     güvensiz {
         değişken benim: tam64 = sis_pid();
         değişken bas: tam64 = sis_tik();
         eğer argc == 2 {
+            değişken kip: metin = sis_argv(argv,1);
+            eğer kag_esit(kip,"fd-a") veya kag_esit(kip,"fd-b") {
+                değişken p: tam64=malloc(64) olarak tam64; eğer p==0 { ver 60; }
+                eğer kag_esit(kip,"fd-b") { ver fd_cocuk(p); }
+                ver fd_ebeveyn(sis_argv(argv,0),p);
+            }
             surec_nobet=benim;
             değişken sure: tam64 = 40;
             eğer benim <= 9 { sure=1200; }

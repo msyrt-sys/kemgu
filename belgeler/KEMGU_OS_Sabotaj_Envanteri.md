@@ -248,3 +248,27 @@ Bir deneyin kâhini kırdığı ortam aşağıda belirtilmiştir. Ayrı sütunla
 - **10 ve 11. bölümler.** AP'yi canlı BSP yığınında yürütme ve iki canlı çekirdeğe aynı TSS'i yükleyerek yığını bozma uygulanmadı. Ayrı TSS'li AP2'de kasıtlı çift hata denemesi QEMU iothread denetiminde sonlandı. Gerçek IST1 girişleri ayrıca dört işlemcide ölçüldü.
 - **14, 15 ve 16. bölümler.** Canlı çerçeve ayırıcı kilidini kaldırma, uzak INVLPG'yi atlayıp eski eşlemeyi okuma ve göç sırasında canlı GS güncellemesini kapatma uygulanmadı. Yukarıdaki sahiplik, onay ve kimlik deneyleri ayrı sonuçlardır.
 - 8, 19 ve 20. bölümlerde ayrıca sabotaj istenmedi.
+
+## Dalga 19
+
+| Bölüm | Değiştirilen koşul | Gözlenen sonuç |
+|---|---|---|
+| 1, 19, 20 | Taban, tam regresyon veya belge | Sabotaj tanımlanmadı. |
+| 2 | GICv3 uyandırma, DTB sürüm seçimi, EOI ayrı ayrı | TCG’de zamanlayıcı sustu, yanlış sürüm seçildi veya ikinci tık gelmedi. Üç kapı kırmızı. |
+| 3–4 | Olmayan KVM zorunlu kılındı, yanlış bitiş satırı seçildi, Spark KVM’e GICv2 verildi | Yürütücü, seri kapısı ve QEMU ilgili denemede hatayı bildirdi. |
+| 5 | Kuyrukta iki işlemcinin hazır olmasını bekleme kaldırıldı | Tek host CPU’suna bağlanan aynı yükte 100 açılışın 77’si KISMI. Temiz imajda 0. |
+| 6 | Sanal sayaç aralığı 62,5 MHz kabul edildi | KVM’de yaklaşık 1598 Hz, kapı kırmızı. TCG bu sabitle zaten 100 Hz üretti. |
+| 7 | D-490 önbellek bakımını çıkartan imaj, temiz imajla karşılaştırıldı | 2/4 vCPU ile toplam 400 KVM açılışında da sonuç 20540. Fiziksel kanıt açık. |
+| 8 | AP yığın çakışması ve CPU_ON hatası ayrı ayrı | Yığın ilk kullanımdan önce reddedildi. Başlatılamayan AP çevrimiçi sayılmadı. |
+| 9 | Yalnız BSP’nin GICR kaydı uyandırıldı | TCGv3’te AP tıkları kayboldu. KVM’in VGIC modelinde kapı yeşil kaldı. |
+| 10 | Bağımsız sayaç deneyinde atomik güncelleme kaldırıldı | Spark KVM’de üç koşumda sırasıyla 2, 0 ve 71 güncelleme kaybı. |
+| 11 | Çağrı kesmesinin EOI adımı atlandı | TCG v2/v3 ve KVM v3’te ilk uzak yanıt geldi, ikinci çağrı tamamlanamadı. |
+| 12 | AP heap kilidi çıkarıldı | KVM 4/8 vCPU’da sahiplik denetimi yazımdan önce durdurdu. Canlı çift sahiplik ölçülmedi. |
+| 13 | Yalnız yerel TLBI içeren ayrı imaj | İkili komut denetimi reddetti. KVM’de eski çeviriyle veri erişimi denenmedi. |
+| 14 | İş çalma kapatıldı | Dört süreç için gözlenen CPU maskeleri üç hücrede de [1, 1, 1, 1]. |
+| 15 | Dört süreç tek CPU’ya bağlandı | KVM’de 1,018× hızlanma, 1,5× eşiğinin altında. |
+| 16 | Panik duruş SGI’ı atlandı | Üç hücrede de yalnız panikleyen CPU durdu. Kalan üç işlemcinin tıkları ilerledi. |
+| 17 | Hep ilk anahtar, önbelleği kapatma, sektör girdisini yerinde değiştirme | Üç host deneyi de rc=11. Sırasıyla dizin içeriği, ayrıştırma sayısı ve giriş bütünlüğü kapıları kırmızı. |
+| 18 | Başlatılan iki bağlama aynı boş fd tablosu verildi | Adres sahipliği denetimi açılışta durdurdu. Normal fd kapısı tamamlanamadı. Açık dosya taşıyan canlı bir tablo paylaşılmadı. |
+
+Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bölüm kaydında yer alır. [Dalga 19 bulguları](../otomasyon/chatgpt/codex19_bulgular.md)

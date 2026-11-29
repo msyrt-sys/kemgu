@@ -1,0 +1,79 @@
+// 1: çağrı, 2: yanıt, 3: duruş. Her hedefin gelen kutusunda tek yayımlayıcı
+// olmasını hedef kilidi sağlar. Yanıt işleyicisi kilit almaz.
+çıplak işlev kas_ipi_kur(p: tam64) -> mantıksal {
+    değişken banka: tam64 = kgic_dist;
+    eğer kgic_surum == 3 { banka = kg_oku64(p + 176) + 65536; }
+    değilse {
+        değişken maske: tam64 = (kgic_oku32(kgic_dist + 2048) & 255) olarak tam64;
+        eğer maske == 0 veya (maske & (maske - 1)) != 0 { ver yanlış; }
+        kg_yaz64(p + 248, maske);
+    }
+    kgic_yaz32(banka + 256, 14);
+    kak_kur(p + 384, 40);
+    ver doğru;
+}
+
+çıplak işlev kas_sgi_yolla(p: tam64, irq: tam32) -> mantıksal {
+    ver kgic_sgi_gonder(irq, kg_oku64(p + 8), kg_oku64(p + 248) olarak tam32);
+}
+
+çıplak işlev kas_sgi_isle(p: tam64, irq: tam32, iar: tam32) {
+    eğer irq == 1 {
+        değişken sira: tam64 = kas_edin(p + 328);
+        değişken kaynak: tam64 = kg_oku64(p + 320);
+        kg_yaz64(p + 352, kg_oku64(p + 352) + 1);
+        eğer kaynak >= 0 ve kaynak < kas_adet {
+            değişken isteyen: tam64 = kas_kayitlar + kaynak * KAS_KAYIT;
+            kas_yayin(isteyen + 336, sira);
+            kas_sgi_yolla(isteyen, 2);
+        }
+    }
+    eğer irq == 2 {
+        değişken yanit: tam64 = kas_edin(p + 336);
+        kg_yaz64(p + 360, kg_oku64(p + 360) + 1);
+        kas_yayin(p + 344, yanit);
+    }
+    kgic_eoi(iar);
+    eğer irq == 3 {
+        kak_irq_kapat();
+        kas_yayin(p + 368, 1); kah_yerel_dur();
+        iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
+    }
+}
+
+// Aynı CPU aynı anda tek çağrı yapar. Gecikmiş bir SGI, yeni sıra numarasını
+// karşılamadan tamamlanmış sayılmaz. Zaman aşımında kutu yeniden kullanılmaz.
+çıplak işlev kas_ipi_cagir(hedef: tam64) -> mantıksal {
+    değişken ben: tam64 = kas_yerel();
+    eğer ben == 0 veya hedef < 0 veya hedef >= kas_adet { ver yanlış; }
+    değişken maske: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, daif"# çıktı("=r",&maske) } }
+    eğer (maske & 128) != 0 veya kg_oku64(ben + 448) != 0 { ver yanlış; }
+    değişken p: tam64 = kas_kayitlar + hedef * KAS_KAYIT;
+    eğer kak_al(p + 384) < 0 { ver yanlış; }
+    eğer kg_oku64(p + 440) != 0 { kak_birak(p + 384); ver yanlış; }
+    değişken sira: tam64 = kg_oku64(ben + 312) + 1;
+    kg_yaz64(ben + 312, sira); kg_yaz64(p + 320, kg_oku64(ben));
+    kas_yayin(p + 328, sira);
+    değişken iyi: mantıksal = kas_sgi_yolla(p, 1);
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = kz_cntfrq();
+    iken iyi ve kas_edin(ben + 344) != sira {
+        eğer kgic_sayac() - bas >= sinir { iyi = yanlış; }
+    }
+    eğer değil iyi { kg_yaz64(p + 440, 1); kg_yaz64(ben + 448, 1); }
+    kak_birak(p + 384);
+    ver iyi;
+}
+
+çıplak işlev kas_durus_yolla() -> mantıksal {
+    değişken ben: tam64 = kas_yerel();
+    eğer ben == 0 { ver yanlış; }
+    değişken i: tam64 = 0;
+    iken i < kas_adet {
+        değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        eğer p != ben ve değil kas_sgi_yolla(p, 3) { ver yanlış; }
+        i = i + 1;
+    }
+    ver kas_sgi_yolla(ben, 3);
+}

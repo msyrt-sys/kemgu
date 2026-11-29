@@ -1,0 +1,218 @@
+sabit KZ_TIMER_IRQ: tam32 = 27;      // sanal timer PPI (INTID 27)
+// GICD ortaktır. GICv2 GICC bankalıdır, GICv3 SGI/PPI yazmaçları
+// işlemcinin MPIDR afinitesine karşılık gelen yeniden dağıtıcıdadır.
+küresel değişken kgic_surum: tam32 = 0;
+küresel değişken kgic_dist: tam64 = 0;
+küresel değişken kgic_cpu: tam64 = 0;
+küresel değişken kgic_bsp_rd: tam64 = 0;
+
+// KVM'nin MMIO çıkışı adres geri yazmalı STR/LDR için geçerli ISS üretmez.
+// Aygıt adresini ayrı bir yazmaçta hazırla, erişimi tek ve tam genişlikte tut.
+çıplak işlev kgic_yaz32(adres: tam64, deger: tam32) {
+    değişken v: tam64 = deger olarak tam64;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x9, $1
+str w9, [$0]"# girdi("r",adres) girdi("r",v) bozulan("~{x9}") bozulan("~{memory}") } }
+}
+
+çıplak işlev kgic_oku32(adres: tam64) -> tam32 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldr w9, [$1]
+mov $0, x9"# çıktı("=r",&v) girdi("r",adres) bozulan("~{x9}") bozulan("~{memory}") } }
+    ver v olarak tam32;
+}
+
+çıplak işlev kgic_oku64(adres: tam64) -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldr $0, [$1]"# çıktı("=r",&v) girdi("r",adres) bozulan("~{memory}") } }
+    ver v;
+}
+
+çıplak işlev kgic_mpidr() -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, mpidr_el1"# çıktı("=r", &v) } }
+    ver v;
+}
+
+çıplak işlev kgic_sayac() -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"isb
+mrs $0, cntvct_el0"# çıktı("=r", &v) bozulan("~{memory}") } }
+    ver v;
+}
+
+çıplak işlev kgic_bekle(adres: tam64, maske: tam32) -> mantıksal {
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = kz_cntfrq();
+    iken (kgic_oku32(adres) & maske) != 0 {
+        eğer kgic_sayac() - bas >= sinir { ver yanlış; }
+    }
+    ver doğru;
+}
+
+// Bu aşamada etkin L1'in AttrIndx=0 Device kimlik bloğu iki ucun da
+// fiziksel adresine karşılık gelmeli. RAM tablosunu Device olarak yorumlama.
+çıplak işlev kgic_aygit_mi(adres: tam64) -> mantıksal {
+    eğer adres < 0 veya adres >= 549755813888 { ver yanlış; }
+    değişken kok: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, ttbr0_el1"# çıktı("=r", &kok) } }
+    değişken i: tam64 = adres >> 30;
+    değişken d: tam64 = kdtb_o64s((kok & 281474976706560) + i*8);
+    ver (d & 4095) == 1025 ve (d & 548682072064) == i*1073741824;
+}
+
+// DTB ayrıştırıcısının geçici uzunluk yuvası yalnız keşif sırasında BSP'de
+// kullanılır. Last bir bölgenin sonudur; sonraki DTB bölgesi ayrı taranır.
+çıplak işlev kgic_rd_bul(dtb: tam64, dugum: tam64, mpidr: tam64) -> tam64 {
+    değişken bolgeler: tam64 = kdtb_gicr_bolge_sayisi(dtb, dugum);
+    değişken adim: tam64 = 0;
+    değişken oz: tam64 = kdtb_prop_ara(dtb, dugum, "redistributor-stride");
+    eğer oz != 0 {
+        eğer kdtb_o64s(KDTB_UZ_SLOT) != 8 { ver 0; }
+        adim = kdtb_hucre_oku(oz, 2);
+        eğer adim < 131072 veya adim % 65536 != 0 { ver 0; }
+    }
+    değişken afinite: tam64 = (mpidr & 16777215) | ((mpidr >> 8) & 4278190080);
+    değişken i: tam64 = 1;
+    iken i <= bolgeler {
+        değişken rd: tam64 = kdtb_reg_cift(dtb, dugum, i);
+        değişken kalan: tam64 = kdtb_o64s(KDTB_UZ_SLOT);
+        eğer rd <= 0 veya rd % 65536 != 0 { ver 0; }
+        iken kalan >= 131072 {
+            eğer değil kgic_aygit_mi(rd) veya değil kgic_aygit_mi(rd + 131071) { ver 0; }
+            değişken tur: tam64 = kgic_oku64(rd + 8);
+            eğer ((tur >> 32) & 4294967295) == afinite { ver rd; }
+            eğer (tur & 16) != 0 {
+                kalan = 0;
+            } değilse {
+                değişken cerceve: tam64 = 131072;
+                eğer (tur & 2) != 0 { cerceve = 262144; }
+                eğer adim != 0 {
+                    eğer adim < cerceve { ver 0; }
+                    cerceve = adim;
+                }
+                eğer cerceve > kalan { kalan = 0; } değilse {
+                    rd = rd + cerceve;
+                    kalan = kalan - cerceve;
+                }
+            }
+        }
+        i = i+1;
+    }
+    ver 0;
+}
+
+çıplak işlev kgic_ppi_ac(cerceve: tam64, irq: tam32) -> mantıksal {
+    eğer irq < 16 veya irq > 31 { ver yanlış; }
+    kgic_yaz32(cerceve + 256, 1 << irq);
+    ver doğru;
+}
+
+çıplak işlev kgic_v3_yerel_kur(rd: tam64) -> mantıksal {
+    eğer rd == 0 { ver yanlış; }
+    kgic_yaz32(rd+20, kgic_oku32(rd+20) & -3);
+    eğer değil kgic_bekle(rd+20, 4) { ver yanlış; }
+    değişken sgi: tam64 = rd+65536;
+    kgic_yaz32(sgi+128, -1);
+    eğer değil kgic_ppi_ac(sgi, KZ_TIMER_IRQ) { ver yanlış; }
+    eğer değil kgic_bekle(rd, 8) { ver yanlış; }
+    değişken sre: tam64 = 0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mrs x9, ICC_SRE_EL1
+orr x9, x9, #1
+msr ICC_SRE_EL1, x9
+isb
+mrs $0, ICC_SRE_EL1"# çıktı("=r", &sre) bozulan("~{x9}") bozulan("~{memory}") }
+    }
+    eğer (sre & 1) == 0 { ver yanlış; }
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mrs x9, ICC_CTLR_EL1
+bic x9, x9, #2
+msr ICC_CTLR_EL1, x9
+mov x9, #255
+msr ICC_PMR_EL1, x9
+mov x9, #1
+msr ICC_IGRPEN1_EL1, x9
+isb"# bozulan("~{x9}") bozulan("~{memory}") }
+    }
+    ver doğru;
+}
+
+// GICv2'nin CPU arayüzü ve PPI açma kaydı her çekirdekte bankalıdır.
+çıplak işlev kgic_v2_yerel_kur() -> mantıksal {
+    kgic_yaz32(kgic_cpu + 4, 255);
+    kgic_yaz32(kgic_cpu, 1);
+    ver kgic_ppi_ac(kgic_dist, KZ_TIMER_IRQ);
+}
+çıplak işlev kgic_kur() -> tam32 {
+    değişken dtb: tam64 = kdtb_adres();
+    eğer kdtb_gecerli_mi(dtb) != 1 { ver 0; }
+    değişken dugum: tam64 = kdtb_uyumlu_ara(dtb, "arm,gic-v3");
+    değişken dist: tam64 = kdtb_gic_dist(dtb);
+    eğer dist == 0 veya değil kgic_aygit_mi(dist) { ver 0; }
+    kgic_dist = dist;
+    eğer dugum == 0 {
+        değişken cpu: tam64 = kdtb_gic_cpu(dtb);
+        eğer cpu == 0 veya değil kgic_aygit_mi(cpu) { ver 0; }
+        kgic_cpu = cpu;
+        kgic_yaz32(dist, 1);
+        eğer değil kgic_v2_yerel_kur() { ver 0; }
+        ver 2;
+    }
+    değişken rd: tam64 = kgic_rd_bul(dtb,dugum,kgic_mpidr());
+    eğer rd == 0 { ver 0; }
+    // GRP1 kapalıyken afinite yönlendirmesini aç, RWP bitinin düşmesini bekle.
+    kgic_yaz32(dist, 16);
+    eğer değil kgic_bekle(dist, -2147483647-1) { ver 0; }
+    kgic_yaz32(dist, 18);
+    eğer değil kgic_bekle(dist, -2147483647-1) { ver 0; }
+    eğer değil kgic_v3_yerel_kur(rd) { ver 0; }
+    kgic_bsp_rd=rd;
+    ver 3;
+}
+
+çıplak işlev kgic_iar() -> tam32 {
+    eğer kgic_surum == 3 {
+        değişken v: tam64 = 0;
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, ICC_IAR1_EL1"# çıktı("=r", &v) bozulan("~{memory}") } }
+        ver v olarak tam32;
+    }
+    ver kgic_oku32(kgic_cpu+12);
+}
+
+çıplak işlev kgic_eoi(iar: tam32) {
+    eğer kgic_surum == 3 {
+        değişken v: tam64 = iar olarak tam64;
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr ICC_EOIR1_EL1, $0
+isb"# girdi("r",v) bozulan("~{memory}") } }
+    } değilse {
+        kgic_yaz32(kgic_cpu+16, iar);
+    }
+}
+
+// Tek hedefe SGI. V2 hedef biti CPU arayüzünün ITARGETSR maskesidir;
+// MPIDR'nin alt baytından v2 maske numarası türetilmez.
+çıplak işlev kgic_sgi_gonder(irq: tam32, mpidr: tam64, v2_maske: tam32) -> mantıksal {
+    eğer irq < 0 veya irq > 15 { ver yanlış; }
+    eğer kgic_surum == 3 {
+        değişken aff0: tam64 = mpidr & 255;
+        eğer aff0 >= 16 { ver yanlış; }
+        değişken hedef: tam64 = (1 olarak tam64) << aff0;
+        hedef = hedef | ((mpidr & 65280) << 8) | ((irq olarak tam64) << 24);
+        hedef = hedef | ((mpidr & 16711680) << 16) | ((mpidr & 1095216660480) << 16);
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst
+msr ICC_SGI1R_EL1, $0
+isb"# girdi("r",hedef) bozulan("~{memory}") } }
+        ver doğru;
+    }
+    eğer kgic_surum != 2 veya v2_maske <= 0 veya v2_maske > 255 { ver yanlış; }
+    eğer (v2_maske & (v2_maske-1)) != 0 { ver yanlış; }
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst"# bozulan("~{memory}") } }
+    kgic_yaz32(kgic_dist+3840, (v2_maske << 16) | irq);
+    ver doğru;
+}
+
+çıplak işlev kz_cntfrq() -> tam64 {
+    değişken x: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r", &x) } }
+    ver x;
+}

@@ -11,15 +11,8 @@ sabit KZ_GICD: tam64 = 134217728;    // 0x08000000 distributor
 
 sabit KZ_GICC: tam64 = 134283264;    // 0x08010000 CPU interface
 
-sabit KZ_TIMER_IRQ: tam32 = 27;      // sanal timer PPI (INTID 27)
 
 // CNTV / DAIF — satıriçi_asm arm64 (msr/mrs, D-269 P1).
-çıplak işlev kz_cntfrq() -> tam64 {
-    değişken x: tam64 = 0;
-    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r", &x) } }
-    ver x;
-}
-
 çıplak işlev kz_cntv_tval(v: tam64) {
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr cntv_tval_el0, $0"# girdi("r", v) } }
 }
@@ -48,16 +41,14 @@ ldr $0, [x9]"#
     ver x;
 }
 
-// GIC init (kdl_kesme_kur birebir). ISENABLER0 bit27 = 1<<27 = 134217728.
+// Dağıtıcı ve BSP arayüzünü DTB seçer.
 çıplak işlev kdl_kesme_kur() {
-    kz_mmio_yaz(kmmu_gicd_taban() + 0, 1);              // GICD_CTLR = enable
-    kz_mmio_yaz(kmmu_gicc_taban() + 4, 255);            // GICC_PMR = 0xFF (tüm öncelikler)
-    kz_mmio_yaz(kmmu_gicc_taban() + 0, 1);              // GICC_CTLR = enable
-    kz_mmio_yaz(kmmu_gicd_taban() + 256, 134217728);    // ISENABLER0 bit27
+    kgic_surum = kgic_kur();
 }
 
 // Timer start (kdl_timer_baslat birebir): interval ~10ms, enable, daifclr.
 çıplak işlev kdl_timer_baslat() {
+    eğer kgic_surum == 0 { ver; }
     değişken f: tam64 = kz_cntfrq();
     kem_timer_aralik = f / 100;               // ~10ms
     kz_cntv_tval(kem_timer_aralik);
@@ -68,12 +59,32 @@ ldr $0, [x9]"#
 // IRQ dispatch — .S kdl_irq_ortak `bl kdl_irq_isle` (sp = trap-frame ptr). timer →
 // re-arm + tik++; EOI. A3: preemption YOK → sp OLDUĞU GİBİ döner (aynı bağlam sürer).
 çıplak işlev kdl_irq_isle(sp: tam64) -> tam64 {
-    değişken iar: tam32 = kz_mmio_oku(kmmu_gicc_taban() + 12);       // GICC_IAR
-    değişken irq: tam32 = iar - ((iar / 1024) * 1024);     // iar & 0x3FF
+    değişken iar: tam32 = kgic_iar();
+    değişken irq: tam32 = iar & 1023;
+    eğer irq >= 1020 { ver sp; }
+    değişken p: tam64 = kas_yerel();
+    eğer p != 0 ve irq >= 1 ve irq <= 3 { kas_sgi_isle(p, irq, iar); ver sp; }
     eğer irq == KZ_TIMER_IRQ {
-        kz_cntv_tval(kem_timer_aralik);                    // re-arm (ISTATUS temizler)
-        kem_tik = kem_tik + 1;
+        eğer p == 0 {
+            kz_cntv_tval(kem_timer_aralik);
+        } değilse {
+            kz_cntv_tval(kg_oku64(p + 184));
+            kas_tik_artir(p + 128);
+        }
+        eğer p == 0 veya kg_oku64(p) == 0 { kem_tik = kem_tik + 1; }
     }
-    kz_mmio_yaz(kmmu_gicc_taban() + 16, iar);                        // GICC_EOIR (kesme bitti)
+    kgic_eoi(iar);
+    eğer p != 0 ve kg_oku64(p) != 0 { ver sp; }
     ver kem_preempt(sp);                                   // A4: scheduler (aktif değilse sp döner)
+}
+
+// KVM ve TCG için aynı duvar zamanı. Kesme gelmezse fiziksel sayaç ilerler.
+çıplak işlev kz_arm_timer_testi() -> tam32 {
+    kdl_kesme_kur();
+    kdl_timer_baslat();
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = kz_cntfrq();
+    iken kem_tik_oku() < 3 ve kgic_sayac() - bas < sinir { }
+    eğer kem_tik_oku() >= 3 { ver 1; }
+    ver 0;
 }

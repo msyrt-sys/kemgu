@@ -2,14 +2,16 @@
 // Bellek-içi fat32_oku API'si değişmez. En çok 256 sektör, dosya/dizin başına 64 KiB.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { lba: tam64; veri: Dizi<dtam8>; }
-genel yapı FatSektor { bpb: Fat32Bpb; kayitlar: Dizi<FatSektorKaydi>; gerekli: tam64; }
+genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; kayitlar: Dizi<FatKayit>; }
+genel yapı FatSektor { bpb: Fat32Bpb; kayitlar: Dizi<FatSektorKaydi>; gerekli: tam64; dizinler: Dizi<FatDizinKaydi>; cozum_sayisi: tam32; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0 });
+    ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0 });
 }
 genel işlev fat_sektor_koy(s: &değişken FatSektor, lba: tam64, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer lba < 0 veya lba >= s.bpb.toplam_sektor veya dizi_boyut(veri) != 512 { ver hata("sektor araligi"); }
@@ -60,10 +62,30 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
         } }
     } ver hata("zincir siniri");
 }
-işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,metin> {
-    eşleş veri(s,c,0,doğru) { hata(e) => { ver hata(e); } tamam(b) => { ver dizin_coz(b); } }
+işlev fat_dizin_indisi(s: &değişken FatSektor, c: tam64) -> tam32 {
+    değişken i: tam32 = 0;
+    için k: s.dizinler { eğer k.kume == c { ver i; } i=i+1; }
+    ver -1;
 }
-// Kısa adlarla uyumlu ASCII harf katlama; ASCII dışı baytlar birebir karşılaştırılır.
+// Sektörler FatSektor ömrü boyunca salt okunur. İki görünüm de başarılıysa kaydet.
+genel işlev fat_sektor_dizin_coz(s: &değişken FatSektor, c: tam64, b: Dizi<dtam8>) -> sonuç<FatDizinKaydi,metin> {
+    değişken i: tam32 = fat_dizin_indisi(s,c);
+    eğer i >= 0 { ver tamam(dizi_al(s.dizinler,i)); }
+    s.cozum_sayisi=s.cozum_sayisi+1;
+    eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(g)=>{
+        eşleş imaj_girdi_kayitlari(b,dizi_boyut(b)/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+            değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs };
+            dizi_ekle(s.dizinler,k); ver tamam(k);
+        } }
+    } }
+}
+işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    değişken i: tam32 = fat_dizin_indisi(s,c);
+    eğer i >= 0 { değişken k: FatDizinKaydi=dizi_al(s.dizinler,i); ver tamam(k.girdiler); }
+    eşleş veri(s,c,0,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş fat_sektor_dizin_coz(s,c,b) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.girdiler);} }
+    } }
+}
 işlev esit(a: metin, b: metin) -> mantıksal {
     eğer metin_uzunluk(a) != metin_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
@@ -96,7 +118,13 @@ genel işlev fat_sektor_oku(s: &değişken FatSektor, yol: metin) -> sonuç<Dizi
 genel işlev fat_sektor_listele(s: &değişken FatSektor, yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
     s.gerekli=0;
     eşleş bul(s,yol) { hata(e) => { ver hata(e); } tamam(k) => {
-        eğer değil k.dizin_mi { ver hata("dizin degil"); } ver liste(s,k.ilk_kume);
+        eğer değil k.dizin_mi { ver hata("dizin degil"); } eşleş liste(s,k.ilk_kume) {
+            hata(e)=>{ver hata(e);} tamam(xs)=>{
+                // Genel çağıran sonuç dizisini değiştirebilir; önbelleğin dizisini paylaşma.
+                değişken kopya: Dizi<DizinGirdisi> = [];
+                için g: xs { dizi_ekle(kopya,g); } ver tamam(kopya);
+            }
+        }
     } }
 }
 

@@ -202,8 +202,7 @@ işlev panik(mesaj: metin) {
     uart_satir("");
     uart_metin("PANIK: ");
     uart_satir(mesaj);
-    iken doğru {            // HALT — spin (wfe/wfi inline-asm C8'de; spin fonksiyonel yeter)
-    }
+    kah_panik();
 }
 
 // --- .kem EXCEPTION HANDLER MANTIĞI (kdl_kesme.c handler yerine; vektör asm HARİÇ). ---
@@ -467,7 +466,15 @@ işlev main() -> tam32 {
     // [5e] TIMER-IRQ (FAZ-A3, D-279): GERÇEK periyodik timer IRQ. GIC + CNTV kur → IRQ aç →
     // tik yalnız .S kdl_irq_ortak→.kem kdl_irq_isle handler'ında artar. tik>=3 = gerçek IRQ
     // tetiklendi (guard'lı: timer bozuksa sonsuz-döngü yok). kem_zaman.kem sağlar (CAT).
-    değişken timer_ok: tam32 = kem_timer_testi();
+    değişken timer_ok: tam32 = kz_arm_timer_testi();
+    değişken gic: tam32=0; değişken gicr: tam64=0;
+    güvensiz { gic=kgic_surum; gicr=kgic_bsp_rd; }
+    eğer gic == 3 {
+        uart_metin("GIC v3 GICR=0x"); uart_onaltilik(gicr olarak dtam64);
+        uart_satir(" Device");
+    } değilse {
+        eğer gic == 2 { uart_satir("GIC v2"); } değilse { uart_satir("GIC HATA"); }
+    }
     eğer timer_ok == 1 {
         uart_satir("[5] TIMER TIK OK");
     } değilse {
@@ -477,7 +484,7 @@ işlev main() -> tam32 {
     // round-robin context-switch → her iki görev sayacı ilerler (interleave). .kem
     // kem_preempt scheduler + sentetik trap-frame; .S kdl_irq_ortak SP-swap (değişmez).
     // Sonra preemption kapatılır → main [6..10]'a devam. kem_gorev.kem sağlar (CAT).
-    değişken preempt_ok: tam32 = kem_preempt_testi();
+    değişken preempt_ok: tam32 = kg_arm_preempt_testi();
     eğer preempt_ok == 1 {
         uart_satir("[5] PREEMPT OK");
     } değilse {
@@ -888,6 +895,25 @@ işlev main() -> tam32 {
 
     // Başarı → KEM-OS OK; herhangi bir alt-sistem arızası → .kem PANİK (halt).
     // (Happy-path'te gecti==6 → panik TETİKLENMEZ; panik gerçek arıza-yolu handler'ı.)
+    değişken cpu_sayi: tam64 = kas_baslat();
+    eğer cpu_sayi < 1 { uart_satir("ARM SMP BASLATMA HATA"); ver 1; }
+    eğer cpu_sayi > 1 {
+        eğer değil kap_kimlik_dene(cpu_sayi) { uart_satir("ARM SMP SUREC HATA"); ver 1; }
+        eğer değil kas_tik_ornekle() { uart_satir("ARM SMP TIK HATA"); ver 1; }
+        değişken no: tam32 = 0;
+        iken no < (cpu_sayi olarak tam32) {
+            uart_metin("ÇEKİRDEK ");
+            eğer no == 0 { uart_bayt(48); } değilse { uart_tam_yardim(no); }
+            uart_satir(" ÇEVRİMİÇİ");
+            değişken p: tam64 = 0;
+            güvensiz { p = kas_kayitlar + (no olarak tam64) * KAS_KAYIT; }
+            uart_metin("ARM TIK "); uart_onaltilik(no olarak dtam64);
+            uart_metin(" adet="); uart_onaltilik(kg_oku64(p + 200) olarak dtam64);
+            uart_metin(" sure="); uart_onaltilik(kg_oku64(p + 208) olarak dtam64);
+            uart_satir("");
+            no = no + 1;
+        }
+    }
     eğer gecti == 6 {
         uart_satir("KEMGU KEM-OS OK");
     } değilse {

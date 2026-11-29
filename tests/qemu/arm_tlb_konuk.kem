@@ -1,0 +1,58 @@
+// Ayrılmış tanı sayfasının çevirisini her iki CPU'nun gerçek PAR_EL1'inden ölç.
+sabit KAT_DENEY_VA: tam64 = 1879048192;
+küresel değişken kat_sonuc: tam64 = 0;
+
+çıplak işlev kat_ceviri(va: tam64) -> tam64 {
+    değişken sonuc: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"at s1e1r, $1
+isb
+mrs $0, par_el1"# çıktı("=r",&sonuc) girdi("r",va) bozulan("~{memory}") } }
+    ver sonuc;
+}
+çıplak işlev kat_gozlem(p: tam64, d: tam64) {
+    kg_yaz64(d+8,kat_ceviri(KAT_DENEY_VA));
+    kg_yaz64(d+16,kg_oku64(KAT_DENEY_VA));
+    kas_yayin(d,1);
+    değişken ilk: tam64 = kgic_sayac();
+    iken kas_edin(d) == 1 {
+        eğer kgic_sayac()-ilk > 2*kz_cntfrq() { ver; }
+    }
+    kg_yaz64(d+24,kat_ceviri(KAT_DENEY_VA));
+    kg_yaz64(d+48,kg_oku64(p)); kas_yayin(d,3);
+}
+çıplak işlev kat_gozlem_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kat_gozlem
+add $0, $0, :lo12:kat_gozlem"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    eğer kas_baslat() != 2 { ver 1; }
+    değişken d: tam64 = 0; değişken ap: tam64 = 0;
+    güvensiz {
+        d = malloc(64) olarak tam64; ap = kas_kayitlar + KAS_KAYIT;
+        değişken a: *tam64 = (&kat_sonuc) olarak *tam64; *a = d;
+    }
+    eğer d == 0 { ver 1; }
+    değişken l2: tam64 = KMMU_L2 + ((KAT_DENEY_VA >> 21) & 511)*8;
+    eğer kg_oku64(l2) != 0 { ver 1; }
+    değişken tablo: tam64 = kaf_ayir(); değişken pa: tam64 = kaf_ayir();
+    eğer tablo == 0 veya pa == 0 { ver 1; }
+    değişken i: tam64 = 0;
+    iken i < 512 { kg_yaz64(tablo+i*8,0); i=i+1; }
+    kg_yaz64(l2,tablo+3); kg_yaz64(pa,190013); kg_yaz64(d,0); kg_yaz64(d+32,pa);
+    eğer değil kat_esle(KMMU_L1,KAT_DENEY_VA,pa) veya kaf_iade(pa) { ver 1; }
+    eğer kat_kaldir(KMMU_L1+281474976710656,KAT_DENEY_VA) { ver 1; }
+    eğer değil kas_is_ver(ap,kat_gozlem_adr(),d) { ver 1; }
+    değişken bas: tam64 = kgic_sayac();
+    iken kas_edin(d) != 1 { eğer kgic_sayac()-bas > 2*kz_cntfrq() { ver 1; } }
+    eğer değil kat_kaldir(KMMU_L1,KAT_DENEY_VA) { ver 1; }
+    kg_yaz64(d+40,kat_ceviri(KAT_DENEY_VA));
+    kas_yayin(d,2);
+    iken kas_edin(d) != 3 { eğer kgic_sayac()-bas > 2*kz_cntfrq() { ver 1; } }
+    kg_yaz64(l2,0); kat_asid_yayin(KMMU_L1);
+    eğer değil kaf_iade(tablo) veya kaf_iade(pa) { ver 1; }
+    güvensiz { kg_yaz64(d+56,kg_oku64(kaf_yonetim+136)); }
+    uart_satir("ARM TLB SON"); ver 0;
+}

@@ -1,0 +1,80 @@
+// GIC veya ana makine adına göre tahmin etme: ID_AA64ISAR0_EL1.Atomic
+// değerini kilit kurulurken okuyup 2/3 ise LSE, diğerlerinde ARMv8.0 yolunu seç.
+// 0: sonraki bilet, 8: sunulan bilet, 16: sıra, 24: sahip+1, 32: önceki sıra.
+küresel değişken kak_tek_sira: tam64 = 0;
+
+çıplak işlev kak_kur(k: tam64, sira: tam64) {
+    değişken oz: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, id_aa64isar0_el1
+ubfx $0, $0, #20, #4"# çıktı("=r",&oz) } }
+    kg_yaz64(k + 40, oz);
+    kg_yaz64(k, 0); kg_yaz64(k + 8, 0); kg_yaz64(k + 16, sira);
+    kg_yaz64(k + 24, 0); kg_yaz64(k + 32, 0);
+}
+çıplak işlev kak_sira_adresi() -> tam64 {
+    değişken p: tam64 = kas_yerel();
+    eğer p != 0 { ver p + 256; }
+    değişken q: *tam64 = (&kak_tek_sira) olarak *tam64;
+    ver q olarak tam64;
+}
+çıplak işlev kak_sahip() -> tam64 {
+    değişken p: tam64 = kas_yerel();
+    eğer p == 0 { ver 1; }
+    ver kg_oku64(p) + 1;
+}
+çıplak işlev kak_sureli_al(k: tam64, sure: tam64) -> tam64 {
+    değişken s: tam64 = kak_sira_adresi();
+    değişken once: tam64 = kg_oku64(s);
+    değişken sira: tam64 = kg_oku64(k + 16);
+    eğer sure <= 0 veya sira <= once { ver -1; }
+    değişken bilet: tam64 = 0;
+    değişken oz: tam64 = kg_oku64(k + 40);
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"cmp $2, #2
+b.lo 1f
+cmp $2, #3
+b.hi 1f
+.arch_extension lse
+mov x9, #1
+ldaddal x9, $0, [$1]
+b 3f
+1: ldaxr $0, [$1]
+add x9, $0, #1
+stlxr w10, x9, [$1]
+cbnz w10, 1b
+3:"# çıktı("=&r",&bilet) girdi("r",k) girdi("r",oz) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{cc}") bozulan("~{memory}") } }
+    değişken bas: tam64 = kgic_sayac();
+    iken kas_edin(k+8) != bilet {
+        // IRQ kapalıyken uyanma olayına bağımlı bir WFE son tarihi kaçırabilir.
+        eğer kgic_sayac()-bas >= sure { kah_kilit_asimi(k,bilet,kgic_sayac()-bas); }
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"yield"# } }
+    }
+    kg_yaz64(k + 32, once); kg_yaz64(k + 24, kak_sahip()); kg_yaz64(s, sira);
+    ver bilet;
+}
+çıplak işlev kak_al(k: tam64) -> tam64 { ver kak_sureli_al(k,5*kz_cntfrq()); }
+çıplak işlev kak_birak(k: tam64) -> mantıksal {
+    değişken s: tam64 = kak_sira_adresi();
+    eğer kg_oku64(k + 24) != kak_sahip() veya kg_oku64(s) != kg_oku64(k + 16) { ver yanlış; }
+    kg_yaz64(s, kg_oku64(k + 32)); kg_yaz64(k + 24, 0);
+    kas_yayin(k + 8, kg_oku64(k + 8) + 1);
+    ver doğru;
+}
+çıplak işlev kak_irq_kapat() -> tam64 {
+    değişken f: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, daif
+msr daifset, #2"# çıktı("=r",&f) bozulan("~{memory}") } }
+    ver f;
+}
+çıplak işlev kak_irq_geri(f: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr daif, $0"# girdi("r",f) bozulan("~{memory}") } }
+}
+çıplak işlev kak_kesmesiz_al(k: tam64) -> tam64 {
+    değişken f: tam64 = kak_irq_kapat();
+    eğer kak_al(k) < 0 { kak_irq_geri(f); ver -1; }
+    ver f;
+}
+çıplak işlev kak_kesmesiz_birak(k: tam64, f: tam64) -> mantıksal {
+    değişken oldu: mantıksal = kak_birak(k);
+    kak_irq_geri(f);
+    ver oldu;
+}

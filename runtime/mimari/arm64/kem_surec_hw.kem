@@ -1,0 +1,297 @@
+küresel değişken kap_etkin: tam64 = 0;
+// Bir çalıştırmanın ham kayıtları: önce kuyruk kilidi ve sayaçlar, sonra
+// 64 çekirdek kuyruğu ve PID sırasıyla süreç kayıtları. PID 1'den başlar.
+sabit KAP_KUYRUK: tam64 = 128;
+sabit KAP_KAYIT: tam64 = 4224;
+sabit KAP_BOY: tam64 = 160;
+sabit KAP_OZEL: tam64 = 1109327872;
+sabit KAP_SAYFA: tam64 = 16;
+
+çıplak işlev kap_sifir(p: tam64, n: tam64) {
+    değişken i: tam64 = 0;
+    iken i < n { kg_yaz64(p+i,0); i=i+8; }
+}
+çıplak işlev kap_ttbr() -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, ttbr0_el1"# çıktı("=r",&v) } }
+    ver v;
+}
+çıplak işlev kap_ttbr_sec(v: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst
+msr ttbr0_el1, $0
+isb"# girdi("r",v) bozulan("~{memory}") } }
+}
+çıplak işlev kap_kod_sonu() -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, __user_end
+add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
+    ver v;
+}
+// Kayıtta yayımlanmamış kısmi kurulum da aynı yoldan iade edilebilir.
+çıplak işlev kap_bosalt(r: tam64) {
+    değişken tt: tam64 = kg_oku64(r+8);
+    eğer tt != 0 {
+        değişken i: tam64 = 0;
+        iken i < kg_oku64(r+136) { kat_kaldir(tt,KAP_OZEL+i*4096); i=i+1; }
+        kg_yaz64(kg_oku64(r+104)+16*8,0); kat_asid_yayin(tt);
+    }
+    değişken j: tam64 = 96;
+    iken j <= 112 {
+        değişken pa: tam64 = kg_oku64(r+j);
+        eğer pa != 0 { kaf_iade(pa); }
+        j=j+8;
+    }
+    değişken y: tam64 = kg_oku64(r+120);
+    eğer y != 0 { free(y olarak *tam8); }
+}
+çıplak işlev kap_hazirla(d: tam64, pid: tam64, giris: tam64) -> mantıksal {
+    değişken r: tam64 = d+KAP_KAYIT+(pid-1)*KAP_BOY;
+    değişken j: tam64 = 96;
+    iken j <= 112 {
+        değişken pa: tam64 = kaf_ayir(); eğer pa == 0 { ver yanlış; }
+        kg_yaz64(r+j,pa); j=j+8;
+    }
+    değişken l1: tam64 = kg_oku64(r+96); değişken l2: tam64 = kg_oku64(r+104);
+    değişken l3: tam64 = kg_oku64(r+112); değişken tt: tam64 = l1 | (pid<<48);
+    değişken i: tam64 = 0;
+    iken i < 512 {
+        kg_yaz64(l1+i*8,kg_oku64(KMMU_L1+i*8));
+        kg_yaz64(l2+i*8,kg_oku64(KMMU_L2+i*8)); kg_yaz64(l3+i*8,0);
+        i=i+1;
+    }
+    kg_yaz64(l1+8,l2+3); kg_yaz64(l2+16*8,l3+3);
+    kg_yaz64(r+8,tt); kg_yaz64(r+64,pid); kg_yaz64(r+144,d);
+    değişken kod_son: tam64 = kap_kod_sonu();
+    eğer giris < KG_USER_MIN veya giris >= kod_son veya kod_son > KAP_OZEL { ver yanlış; }
+    i=KG_USER_MIN;
+    iken i < kod_son {
+        kg_yaz64(l3+((i-KG_USER_MIN)/4096)*8,i+KMMU_S_KOD+2048); i=i+4096;
+    }
+    i=0;
+    iken i < KAP_SAYFA {
+        değişken pa: tam64 = kaf_ayir(); eğer pa == 0 { ver yanlış; }
+        kap_sifir(pa,4096);
+        eğer değil kat_esle(tt,KAP_OZEL+i*4096,pa) { kaf_iade(pa); ver yanlış; }
+        eğer i == 0 { kg_yaz64(r+88,pa); }
+        i=i+1; kg_yaz64(r+136,i);
+    }
+    değişken y: tam64 = malloc(16384) olarak tam64; eğer y == 0 { ver yanlış; }
+    değişken sp: tam64 = y+16384-816;
+    kg_yaz64(r+120,y); kg_yaz64(r,sp); kap_sifir(sp,816);
+    kg_yaz64(sp,pid); kg_yaz64(sp+8,kg_oku64(d+72)); kg_yaz64(sp+248,giris);
+    kg_yaz64(sp+264,KG_USER_MAX); kg_yaz64(r+24,1);
+    ver doğru;
+}
+
+// Vektör girişi tüm yazmaçları kaydetti; PID ve TTBR EL0 SVC'si sırasında ölçülür.
+çıplak işlev kap_istisna(sp: tam64, r: tam64, tur: tam64) -> tam64 {
+    eğer tur == 1 { kdl_irq_isle(sp); ver 1; }
+    eğer (kmmu_esr_oku() >> 26) != 21 {
+        kg_yaz64(r+40,0-kmmu_esr_oku()); kg_yaz64(r+152,kmmu_far_mrs()); ver 2;
+    }
+    değişken num: tam64 = kg_oku64(sp+64);
+    değişken tt: tam64 = kap_ttbr();
+    değişken q: tam64 = kg_oku64(r+144)+KAP_KUYRUK+(kak_sahip()-1)*64;
+    kg_yaz64(q+40,kg_oku64(r+64)); kg_yaz64(q+48,tt); kg_yaz64(q+56,kgic_mpidr());
+    kg_yaz64(r+48,tt);
+    eğer num == 11 { kg_yaz64(sp,kg_oku64(r+64)); ver 0; }
+    eğer num == 10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }
+    eğer num == 13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
+    eğer num == 5 veya num == 17 veya num == 18 veya num == 26 {
+        kg_yaz64(r+72,num); ver 3;
+    }
+    kg_yaz64(sp,-1); ver 0;
+}
+
+çıplak işlev kap_dilim(r: tam64) -> tam64 {
+    değişken sp: tam64 = kg_oku64(r); değişken tt: tam64 = kg_oku64(r+8);
+    değişken sebep: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+mov x2, $3
+bl kap_el0_gir
+mov $0, x0"# çıktı("=&r",&sebep) girdi("r",sp) girdi("r",tt) girdi("r",r)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}")
+bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
+bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}")
+bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}")
+bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v8}") bozulan("~{v9}")
+bozulan("~{v10}") bozulan("~{v11}") bozulan("~{v12}") bozulan("~{v13}") bozulan("~{v14}") bozulan("~{v15}")
+bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}")
+bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}")
+bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
+    ver sebep;
+}
+// BSP yalnız bekleyen sürecin özel sayfalarında, onun TTBR0'ıyla G/Ç yapar.
+çıplak işlev kap_hizmet(r: tam64) -> tam64 {
+    değişken sp: tam64 = kg_oku64(r); değişken num: tam64 = kg_oku64(r+72);
+    değişken a: tam64 = kg_oku64(sp); değişken b: tam64 = kg_oku64(sp+8);
+    eğer a < KAP_OZEL veya a >= KG_USER_MAX { ver -1; }
+    eğer num == 17 veya num == 18 {
+        eğer b < KAP_OZEL veya b >= KG_USER_MAX { ver -1; }
+    }
+    eğer num == 26 ve (b <= 0 veya b > KG_USER_MAX-a) { ver -1; }
+    değişken f: tam64 = kak_irq_kapat(); değişken eski: tam64 = kap_ttbr();
+    kap_ttbr_sec(kg_oku64(r+8));
+    değişken sonuc: tam64 = -1;
+    eğer num == 18 {
+        eğer b <= KG_USER_MAX-512 ve kg_user_oku_str_gecerli(a) == 1 {
+            değişken base: tam64 = vblk_bul();
+            eğer base != 0 ve vblk_kur(base) == 0 {
+                değişken n: tam32 = mfs_dosya_oku(base,kg_ad_bayt(a,0),kg_ad_bayt(a,1),kg_ad_bayt(a,2),kg_ad_bayt(a,3));
+                eğer n >= 0 ve n < 512 {
+                    değişken i: tam32 = 0;
+                    iken i < n { kis_buf_yaz8(b,i,(vblk_data_oku(i)) olarak tam32); i=i+1; }
+                    kis_buf_yaz8(b,n,0); sonuc=n olarak tam64;
+                }
+            }
+        }
+    } değilse eğer num == 17 {
+        eğer kg_user_oku_str_gecerli(b) == 1 ve kdl_metin_uzunluk(b olarak *tam8) < 512 {
+            sonuc=kem_syscall_kul(num,a,b);
+        }
+    } değilse { sonuc=kem_syscall_kul(num,a,b); }
+    kap_ttbr_sec(eski); kak_irq_geri(f); ver sonuc;
+}
+çıplak işlev kap_bsp_sira(d: tam64) {
+    değişken i: tam64 = 0;
+    iken i < kg_oku64(d+72) {
+        değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
+        eğer kas_edin(r+24) == 3 {
+            // Tek tüketici BSP. Durum yeniden hazır olana kadar çalınamaz.
+            değişken sonuc: tam64 = kap_hizmet(r);
+            değişken f: tam64 = kak_kesmesiz_al(d);
+            kg_yaz64(kg_oku64(r),sonuc); kg_yaz64(r+128,kg_oku64(r+128)+1);
+            kg_yaz64(r+80,kak_sahip()); kg_yaz64(r+24,1);
+            değişken q: tam64 = d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
+            kg_yaz64(q,kg_oku64(q) | ((1 olarak tam64)<<i)); kak_kesmesiz_birak(d,f);
+        }
+        i=i+1;
+    }
+}
+çıplak işlev kap_sec(d: tam64, cpu: tam64) -> tam64 {
+    değişken adet: tam64 = kg_oku64(d+64); değişken n: tam64 = kg_oku64(d+72);
+    değişken kendi: tam64 = d+KAP_KUYRUK+cpu*64;
+    değişken j: tam64 = 0; değişken q: tam64 = kendi;
+    iken j < adet {
+        değişken maske: tam64 = kg_oku64(q);
+        eğer maske != 0 {
+            değişken i: tam64 = kg_oku64(kendi+16);
+            iken (maske & ((1 olarak tam64)<<i)) == 0 { i=(i+1)%n; }
+            kg_yaz64(kendi+16,(i+1)%n); kg_yaz64(q, maske-((1 olarak tam64)<<i));
+            değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
+            kg_yaz64(r+16,cpu+1); kg_yaz64(r+24,2);
+            kg_yaz64(r+32,kg_oku64(r+32) | ((1 olarak tam64)<<cpu));
+            kg_yaz64(r+56,cpu+1); kg_yaz64(kendi+8,i+1);
+            ver r;
+        }
+        eğer kg_oku64(d+88) == 0 { ver 0; }
+        j=j+1; q=d+KAP_KUYRUK+((cpu+j)%adet)*64;
+    }
+    ver 0;
+}
+çıplak işlev kap_isci(p: tam64, d: tam64) {
+    değişken cpu: tam64 = 0; eğer p != 0 { cpu=kg_oku64(p); }
+    değişken kendi: tam64 = d+KAP_KUYRUK+cpu*64;
+    kas_yayin(kendi+24,1);
+    iken kas_edin(d+112) == 0 { }
+    iken kas_edin(d+80) < kg_oku64(d+72) ve kas_edin(d+112) == 1 {
+        eğer cpu == 0 { kap_bsp_sira(d); }
+        değişken f: tam64 = kak_kesmesiz_al(d);
+        değişken r: tam64 = kap_sec(d,cpu);
+        kak_kesmesiz_birak(d,f);
+        eğer r != 0 {
+            değişken sebep: tam64 = kap_dilim(r);
+            f=kak_kesmesiz_al(d);
+            kg_yaz64(kendi+8,0); kg_yaz64(r+16,0);
+            eğer sebep == 2 {
+                kg_yaz64(r+24,4); kas_yayin(d+80,kg_oku64(d+80)+1);
+            } değilse eğer sebep == 3 { kas_yayin(r+24,3); }
+            değilse {
+                kg_yaz64(r+24,1); kg_yaz64(kendi,kg_oku64(kendi) | ((1 olarak tam64)<<(kg_oku64(r+64)-1)));
+            }
+            kak_kesmesiz_birak(d,f);
+        }
+    }
+    kas_yayin(kendi+32,1);
+}
+çıplak işlev kap_isci_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kap_isci
+add $0, $0, :lo12:kap_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kap_iade(d: tam64) {
+    değişken i: tam64 = 0;
+    iken i < kg_oku64(d+72) { kap_bosalt(d+KAP_KAYIT+i*KAP_BOY); i=i+1; }
+    değişken q: *tam64 = (&kap_etkin) olarak *tam64; kas_yayin(q olarak tam64,0);
+    free(d olarak *tam8);
+}
+çıplak işlev kap_kos(giris: tam64, n: tam64, cal: tam64) -> tam64 {
+    eğer kak_sahip() != 1 veya kap_etkin != 0 veya n < 1 veya n > 8 veya kg_oku64(KG_AKTIF) != 0 { ver 0; }
+    değişken adet: tam64 = kas_adet; eğer adet < 1 { adet=1; }
+    eğer değil kaf_kur() { ver 0; }
+    değişken boy: tam64 = KAP_KAYIT+n*KAP_BOY;
+    değişken d: tam64 = malloc(boy) olarak tam64;
+    eğer d == 0 { ver 0; }
+    kap_sifir(d,boy); kak_kur(d,10);
+    kg_yaz64(d+64,adet); kg_yaz64(d+72,n); kg_yaz64(d+88,cal);
+    değişken i: tam64 = 0;
+    iken i < n {
+        eğer değil kap_hazirla(d,i+1,giris) { kap_iade(d); ver 0; }
+        i=i+1;
+    }
+    kg_yaz64(d+KAP_KUYRUK,((1 olarak tam64)<<n)-1);
+    // Eski tek-CPU çekirdeğinin ASID 0 global kullanıcı bloğu artık kullanılmıyor.
+    kmmu_ttbr_yaz(KMMU_L1);
+    i=1;
+    iken i < adet {
+        eğer değil kas_is_ver(kas_kayitlar+i*KAS_KAYIT,kap_isci_adr(),d) {
+            kas_yayin(d+112,2);
+            değişken j: tam64 = 1;
+            iken j < i { iken kas_edin(d+KAP_KUYRUK+j*64+32) == 0 { } j=j+1; }
+            kap_iade(d); ver 0;
+        }
+        i=i+1;
+    }
+    i=1; iken i < adet { iken kas_edin(d+KAP_KUYRUK+i*64+24) == 0 { } i=i+1; }
+    değişken q: *tam64 = (&kap_etkin) olarak *tam64; kas_yayin(q olarak tam64,d);
+    kg_yaz64(d+96,kgic_sayac()); kas_yayin(d+112,1);
+    kap_isci(kas_yerel(),d);
+    i=1; iken i < adet { iken kas_edin(d+KAP_KUYRUK+i*64+32) == 0 { } i=i+1; }
+    kg_yaz64(d+104,kgic_sayac()); ver d;
+}
+
+// Aynı kullanıcı ABI'si özel vektör üzerinden de geçerlidir.
+çıplak işlev kul_kap_svc(num: tam64, a: tam64, b: tam64) -> tam64 {
+    değişken sonuc: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x8, $1
+mov x0, $2
+mov x1, $3
+svc #0
+mov $0, x0"# çıktı("=&r",&sonuc) girdi("r",num) girdi("r",a) girdi("r",b)
+bozulan("~{x8}") bozulan("~{x0}") bozulan("~{x1}") bozulan("~{memory}") } }
+    ver sonuc;
+}
+çıplak işlev kul_kap_kimlik(pid: tam64, n: tam64) {
+    değişken kim: tam64 = kul_kap_svc(11,0,0);
+    kul_kap_svc(13,kim,0);
+}
+çıplak işlev kap_kimlik_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_kap_kimlik
+add $0, $0, :lo12:kul_kap_kimlik"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kap_kimlik_dene(n: tam64) -> mantıksal {
+    eğer n > 8 { n=8; }
+    değişken d: tam64 = kap_kos(kap_kimlik_adr(),n,1);
+    eğer d == 0 { ver yanlış; }
+    değişken i: tam64 = 0; değişken uygun: mantıksal = doğru;
+    iken i < n {
+        değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
+        eğer kg_oku64(r+40) != i+1 veya kg_oku64(r+48) != kg_oku64(r+8) { uygun=yanlış; }
+        i=i+1;
+    }
+    kap_iade(d); ver uygun;
+}

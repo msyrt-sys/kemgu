@@ -1,0 +1,112 @@
+// Bu sayısal stres imajında tam olarak 2048 işi her CPU kendisi tamamlar.
+sabit KAK_TUR: tam64 = 2048;
+küresel değişken kak_deney_alani: tam64 = 0;
+
+çıplak işlev kak_isci_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kak_isci
+add $0, $0, :lo12:kak_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kak_isci(p: tam64, k: tam64) {
+    kas_yayin(p + 280, 1);
+    iken kas_edin(k + 88) == 0 { }
+    değişken i: tam64 = 0;
+    iken i < KAK_TUR {
+        değişken bilet: tam64 = kak_al(k);
+        eğer bilet < 0 { ver; }
+        değişken say: tam64 = kg_oku64(k + 64);
+        // Bozuk bir kilit de yalnız testin kendi sayısal dizisine yazabilir.
+        eğer say >= kas_adet * KAK_TUR { ver; }
+        kg_yaz64(k + 256 + say * 8, bilet);
+        kg_yaz64(k + 64, say + 1);
+        kg_yaz64(p + 296, kg_oku64(p + 296) + 1);
+        eğer değil kak_birak(k) { ver; }
+        i = i + 1;
+        kg_yaz64(p + 288, i);
+    }
+}
+
+çıplak işlev kak_sira_isci_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kak_sira_isci
+add $0, $0, :lo12:kak_sira_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kak_sira_isci(p: tam64, k: tam64) {
+    eğer kak_al(k + 128) < 0 { ver; }
+    değişken no: tam64 = kg_oku64(k + 104) + 1;
+    kg_yaz64(k + 104, no); kg_yaz64(p + 304, no);
+    kak_birak(k + 128);
+}
+
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64 = kas_baslat();
+    eğer n < 2 { uart_satir("ARM KILIT HATA"); ver 1; }
+    değişken k: tam64 = 0;
+    değişken alan: tam64 = 0;
+    güvensiz {
+        değişken ham: *tam8 = malloc(320 + n * KAK_TUR * 8);
+        eğer (ham olarak tam64) == 0 { ver 1; }
+        k = (((ham olarak tam64) + 63) / 64) * 64;
+        alan = kas_kayitlar;
+        değişken p: *tam64 = (&kak_deney_alani) olarak *tam64; *p = k;
+    }
+    kak_kur(k, 10); kak_kur(k + 128, 20);
+    kg_yaz64(k + 64, 0); kg_yaz64(k + 88, 0);
+    değişken f: tam64 = kak_kesmesiz_al(k + 128);
+    değişken maske: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, daif"# çıktı("=r",&maske) } }
+    eğer f < 0 veya (maske & 128) == 0 veya kak_al(k) != -1 { uart_satir("ARM KILIT SIRA HATA"); ver 1; }
+    eğer değil kak_kesmesiz_birak(k + 128, f) { ver 1; }
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, daif"# çıktı("=r",&maske) } }
+    eğer (maske & 128) != (f & 128) { ver 1; }
+    kg_yaz64(k + 96, 1);
+    değişken i: tam64 = 1;
+    iken i < n {
+        eğer değil kas_is_ver(alan + i * KAS_KAYIT, kak_isci_adr(), k) { ver 1; }
+        i = i + 1;
+    }
+    değişken bas: tam64 = kgic_sayac();
+    i = 1;
+    iken i < n {
+        iken kas_edin(alan + i * KAS_KAYIT + 280) == 0 {
+            eğer kgic_sayac() - bas > 2 * kz_cntfrq() { uart_satir("ARM KILIT HAZIR HATA"); ver 1; }
+        }
+        i = i + 1;
+    }
+    kas_yayin(k + 88, 1);
+    kak_isci(alan, k);
+    i = 1;
+    iken i < n {
+        iken kas_edin(alan + i * KAS_KAYIT + 264) != 0 {
+            eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT ZAMAN HATA"); ver 1; }
+        }
+        i = i + 1;
+    }
+    // Bütün AP'ler aynı kilitte beklesin. Bilet istek sırasını BSP ters CPU
+    // sırasıyla belirler; serbest bırakıldıktan sonraki giriş sırasını host okur.
+    eğer kak_al(k + 128) < 0 { ver 1; }
+    kg_yaz64(k + 104, 0);
+    değişken biletler: tam64 = kas_edin(k + 128);
+    i = n - 1;
+    iken i > 0 {
+        eğer değil kas_is_ver(alan + i * KAS_KAYIT, kak_sira_isci_adr(), k) { ver 1; }
+        biletler = biletler + 1;
+        iken kas_edin(k + 128) != biletler {
+            eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT FIFO HATA"); ver 1; }
+        }
+        i = i - 1;
+    }
+    kak_birak(k + 128);
+    i = 1;
+    iken i < n {
+        iken kas_edin(alan + i * KAS_KAYIT + 264) != 0 {
+            eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT FIFO HATA"); ver 1; }
+        }
+        i = i + 1;
+    }
+    uart_metin("ARM KILIT SAYAC "); uart_onaltilik(kg_oku64(k + 64) olarak dtam64); uart_satir("");
+    ver 0;
+}

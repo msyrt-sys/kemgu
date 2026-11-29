@@ -339,7 +339,8 @@
       checker.kem kirildi -> YESIL (beklenen: donmus kopya kapida degil).
 
 # ===== E. KEMGU-OS =====
-- [ ] E1a [S] Spark'in UART taban adresini DT/ACPI'den OKU (bugun bilinmiyor).
+- [x] E1a -> D-817 (OLCULDU, root gerekmedi: `/proc/cmdline` `earlycon=uart,mmio32,0x16A00000`, `console=ttyS0,921600`;
+      Spark ACPI ile aciliyor, DT YOK; SPCR/MADT/FADT root-only). Ilk tanim: Spark'in UART taban adresini DT/ACPI'den OKU.
 - [ ] E1b [M] Imaji o adres + yukleme tabaniyla kur.
 - [ ] E1c [-] ERTELENDI (KARAR 2026-11-06): x86 PC yolunda cikti cerceve tamponunda; ikinci makine gereksiz.
       Eski metin: Seri yakalama duzenegi — IKINCI MAKINE.
@@ -784,6 +785,14 @@
       (cg_aelem) dis degiskenin eleman IR'ini tutuyor. Onarim: dis yolda `rho_skaler_ir(cg_var_elem_bul(..))`
       ("" ya da ptr → DENY); fikstur: yakalanan `Dizi<tam32>` (1) + yakalanan `Dizi<Dizi<T>>` (0, ASan koşumlu),
       sabotaj: dis yolda daima dogru.
+- [ ] G30 [S] `selfhost/konak.kem` BAGIMLILIGI EKSIK (D-816 yol ustu, onceden var; main'de de). Uretilen dosyayi
+      okuyan `calistir_codegen_bootstrap` ve `calistir_kem_malloc_kompozisyon` (ikisi de `selfhost/codegen.kem` derler)
+      `selfhost/konak.kem` onkosulunu tanimlamiyor. Temiz worktree'de once `make` kosmadan `make -j10 test_tumu_olcum`:
+      ikisi `T040 kullan: modul dosyasi bulunamadi` (selfhost/codegen.kem:19) ile dustu (olculdu, #288 birlesim agaci).
+      CI once `make` kostugu icin gorunmuyor. Onarim: iki hedefe onkosul + benzer hedefleri tara (`codegen.kem` derleyen
+      her tarif). Ayni turda ikinci ortam olcusu: QEMU QMP unix soketi `sun_path` 108 bayt; 97 karakterlik worktree
+      yolunda ~90 QEMU kapisi 1 sn'de rc=1 ile dustu — kapilar bunu `bekle` zaman asimi olarak gosteriyor, soket yolu
+      hatasi olarak DEGIL (teshis edilemez). Kucuk onarim: kahin soket yolunu kisa tut ya da uzunlugu baslamadan denetle.
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -4580,3 +4589,21 @@
   `-Wall -Wextra -Wpedantic -std=c11` sözdizimi denetimi yapıldı (temiz). Gerçek kanıt Windows CI'da `calistir_arayuz`'un
   yeşile dönmesidir; sabotaj yerelde koşulamaz. PR #286 bu yüzden birleşemiyordu → D-813+D-814+D-815 tek yığın PR'da;
   #286 kapatıldı.
+- 2026-11-29 D-816: PR #288 (Codex dalga 19) Windows CI'da KIRMIZI: `calistir_arm_zaman_orani` Makefile:2683'te exit 1.
+  Tarif `awk '/^işlev main\(\)/ ...'` ile kaynakta `main`i arayıp yeniden adlandırıyor, bulamazsa `exit 1`. Kök
+  (OLASI, Windows'ta ölçülemedi): `mingw32-make` yerel Windows programı; tarifi kabuğa ANSI kod sayfasıyla geçirir,
+  `ş` (UTF-8 iki bayt) bozulur, desen eşleşmez. D-815 ile aynı sınıf (komut satırında UTF-8). Kanıt: Makefile'da echo
+  dışında ASCII-dışı karakter taşıyan TEK işlevsel tarif satırı bu (main 8, dal 19 satır; geri kalanı echo/yorum).
+  Onarım: desen `/^i[^ ]*lev main\(\)/` — `ş`yi bayt ve karakter yerelinde de kapsar, `n != 1` denetimi kalır.
+  Linux: kapı rc=0, `işlev kz_os_giris()` tam 1 kez; `LC_ALL=C` ile de 1 eşleşme; eşleşmeyen desen rc=1 (sabotaj).
+  #288 açık ve auto-merge'lü olduğu için düzeltme ona EKLENMEDİ: `entegrasyon/dalga19` = #288 ucu + bu commit, ayrı PR;
+  #288 kapatıldı. Birleşik ağaçta tam takım (kısa yolda): rc=0, 203 kapı, 26 dk 42 sn (G30'un iki ortam ölçüsü yol üstü).
+- 2026-11-29 D-817: CODEX_GOREV_20.md (dalga 20, 18 bölüm): KVM'de gerçek çekirdek kanıtları (MCS askısı, aşırı
+  abonelikte kilit ilerlemesi, canlı TLB tutarlılık deneyi, EL2 tam OS) · ARM blok/FAT32/VFS + ABI v2 + fd yalıtımı ·
+  Spark E1 hazırlığı (16550 MMIO32 UART, imaj hedefi; fiziksel açılış YOK) · D(1b), H13r, altı ağ hedefi.
+  §1 ÖLÇÜMLERİ (Claude): MCS KVM serbest 20/20 OK; iki vCPU tek ana makine CPU'suna sabitlenince 10/10'un 6'sı 20 sn
+  içinde son satır basmadı. Dalga 19'un `9875` gözlemi bir çekirdeğin ERKEN bitişi (5000+4874), yani sınırlı spin
+  zaman aşımı; önceki 'MMU-off/on nitelik uyuşmazlığı' açıklamam KVM'de zayıf (konukta FWB=1) — hipotez olarak bırakıldı,
+  sınıflandırma Codex'e (Bölüm 2). Spark: DT YOK, ACPI; `/proc/cmdline` herkese açık → `earlycon=uart,mmio32,0x16A00000`,
+  `ttyS0,921600` (E1a kapandı); SPCR/MADT/FADT root-only. Depodaki 16550 sürücüsü yalnız x86 port G/Ç → ARM MMIO32
+  sürücüsü yok (Bölüm 13). ARM dosya çağrıları 17/18 yol tabanlı, ABI v2 (40-56) yalnız x86_64.

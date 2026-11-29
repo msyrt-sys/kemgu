@@ -3288,7 +3288,12 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken y: tam64 = 0;
     iken y < KXS_YUVA_ADEDI {
         güvensiz {
-            dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:ksv_fd_tablo(),kabuk_cwd:d.cwd,degisti:yanlış,
+            değişken fdt: Dizi<KsvFd> = ksv_fd_tablo();
+            değişken depo: tam64 = ksv_fd_deposu(fdt);
+            için eski: p.baglamlar {
+                eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
+            }
+            dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,kabuk_cwd:d.cwd,degisti:yanlış,
                 x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:[],olay_konum:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
         }
         dizi_ekle(p.adlar,""); y=y+1;

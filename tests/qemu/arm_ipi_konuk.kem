@@ -1,0 +1,58 @@
+küresel değişken kai_sonuclar: tam64 = 0;
+çıplak işlev kai_gonderen_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kai_gonderen
+add $0, $0, :lo12:kai_gonderen"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kai_gonderen(p: tam64, tablo: tam64) {
+    değişken i: tam64 = 0;
+    iken i < kas_adet {
+        değişken hedef: tam64 = (kg_oku64(p) + i + 1) % kas_adet;
+        değişken j: tam64 = 0;
+        iken j < 2 {
+            değişken bas: tam64 = kgic_sayac();
+            eğer değil kas_ipi_cagir(hedef) { ver; }
+            değişken yuva: tam64 = (kg_oku64(p) * kas_adet + hedef) * 2 + j;
+            kg_yaz64(tablo + yuva * 8, kgic_sayac() - bas);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64 = kas_baslat();
+    eğer n < 2 { uart_satir("ARM SGI BOOT HATA"); ver 1; }
+    değişken tablo: tam64 = 0; değişken alan: tam64 = 0;
+    güvensiz {
+        değişken ham: *tam8 = malloc(n * n * 16);
+        tablo = ham olarak tam64; alan = kas_kayitlar;
+        değişken p: *tam64 = (&kai_sonuclar) olarak *tam64; *p = tablo;
+    }
+    eğer tablo == 0 { ver 1; }
+    değişken i: tam64 = 0;
+    iken i < n * n * 2 { kg_yaz64(tablo + i * 8, 0); i = i + 1; }
+    i = 0;
+    iken i < n {
+        değişken p: tam64 = alan + i * KAS_KAYIT;
+        eğer i == 0 { kai_gonderen(p, tablo); }
+        değilse {
+            eğer değil kas_is_ver(p, kai_gonderen_adr(), tablo) { ver 1; }
+            değişken bas: tam64 = kgic_sayac();
+            iken kas_edin(p + 264) != 0 {
+                eğer kgic_sayac() - bas > 3 * kz_cntfrq() { uart_satir("ARM SGI HATA"); ver 1; }
+            }
+        }
+        değişken j: tam64 = 0;
+        iken j < n * 2 {
+            eğer kg_oku64(tablo + (i * n * 2 + j) * 8) == 0 { uart_satir("ARM SGI HATA"); ver 1; }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    uart_metin("ARM SGI CIFT "); uart_tam_satir((n*n) olarak tam32);
+    uart_satir("ARM SGI DURUS");
+    kas_durus_yolla();
+    ver 0;
+}

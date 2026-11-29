@@ -146,6 +146,12 @@ işlev ksv_fd_tablo() -> Dizi<KsvFd> {
     iken i < KSV_FD_AZAMI { dizi_ekle(fds,ksv_fd_bos()); i=i+1; }
     ver fds;
 }
+// KEMGU dizisinin ham veri adresi yalnız kimlik karşılaştırması için okunur.
+işlev ksv_fd_deposu(tablo: Dizi<KsvFd>) -> tam64 { güvensiz {
+    değişken t: Dizi<KsvFd> = tablo;
+    değişken p: *tam64 = (&t) olarak *tam64;
+    ver kem_dizi_veri((*p) olarak *tam8);
+} }
 işlev ksv_fd_gecerli(b: &değişken KsvBaglam, fd: tam64) -> mantıksal {
     eğer fd < 0 veya fd >= (KSV_FD_AZAMI olarak tam64) { ver yanlış; }
     değişken k: KsvFd = dizi_al(b.fds,fd olarak tam32);

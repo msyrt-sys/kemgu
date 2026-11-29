@@ -1,0 +1,33 @@
+// Yeni tabloları yürütücülere görünür kıl, TTBR0 yazımını eşzamanla, aynı
+// ASID altında kalan çevirileri iç-paylaşılabilir alanda tamamlayıp dön.
+çıplak işlev kmmu_ttbr_yaz(l1: tam64) {
+    güvensiz {
+        satıriçi_asm {
+            mimari: arm64
+            şablon: r#"dsb ishst
+msr ttbr0_el1, $0
+isb
+tlbi vmalle1is
+dsb ish
+isb"#
+            girdi("r", l1)
+            bozulan("~{memory}")
+        }
+    }
+}
+
+// 4 KiB granül, TTBR0'nun ASID alanı ve 39 bit sanal adres.
+çıplak işlev kat_sayfa_yayin(ttbr: tam64, va: tam64) {
+    değişken islenen: tam64 = ((ttbr >> 48) << 48) | (va >> 12);
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst
+tlbi vae1is, $0
+dsb ish
+isb"# girdi("r", islenen) bozulan("~{memory}") } }
+}
+çıplak işlev kat_asid_yayin(ttbr: tam64) {
+    değişken islenen: tam64 = (ttbr >> 48) << 48;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst
+tlbi aside1is, $0
+dsb ish
+isb"# girdi("r", islenen) bozulan("~{memory}") } }
+}

@@ -210,6 +210,21 @@ def bolme_kos(c):
     c.run("echo yasiyor", b"yasiyor\n")
 
 
+def fd_yalitimi(c):
+    c.run("yaz /ram/d19a.txt AX")
+    c.run("yaz /ram/d19b.txt BZ")
+    once = c.sayi("kxs_pid_son")
+    # Üç dönüş kodu alt üç nibble, B'nin kendi dosyasından okuduğu bayt üsttedir.
+    cocuk = (ord('B') << 12) | (9 << 8) | (9 << 4) | 9
+    beklenen = (f"FD 3 {ord('A')} {cocuk} {ord('X')}\n"
+                f"[surecden.elf pid={once+1} cikis=0]\n").encode()
+    c.run("calistir /diskler/usb0p2/bin/surecden.elf fd-a", beklenen)
+    assert c.sayi("kxs_pid_son") == once+2
+    c.run("cat /ram/d19a.txt", b"AX\n")
+    c.run("cat /ram/d19b.txt", b"BZ\n")
+    print(f"FD YALITIM A={once+1} B={once+2} fd=3 EBADF=-9/-9/-9 A=AX B=BZ",flush=True)
+
+
 def cocuk_kos(c, bos):
     # Aynı simgeyi iki canlı çocuğun gerçek PT yaprakları üzerinden oku.
     semboller = subprocess.check_output(
@@ -346,6 +361,8 @@ def kos(w, tekrar, senaryo, ilk=1):
             if kip=="kaynak-editor": kaynak14_kahin.editor(c,usb[1],n)
             if kip.startswith("v1"):
                 v1_kahin.kos(c,usb[1],kip=="v1-kesinti")
+            if kip == "fd-yalitim":
+                fd_yalitimi(c)
             if kip == "kabuk14":
                 kabuk14_kos(c)
             if kip == "gezgin-salt":
@@ -381,6 +398,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                 c.run("bekle 2", b"[hesap.elf pid=2 SONLANDIRILDI: sonlandir (kullanici)]\n")
             if kip == "cocuk":
                 cocuk_kos(c, bos)
+                fd_yalitimi(c)
             if kip == "hesap":
                 once_tik = c.sayi("kdl_dilim_sayisi")
                 c.run("calistir /diskler/usb0p2/bin/hesap.elf", b"[hesap.elf pid=2 cikis=0]\n")
@@ -437,6 +455,6 @@ if __name__ == "__main__":
     p.add_argument("dizin", type=Path)
     p.add_argument("--ilk", type=int, default=1)
     p.add_argument("--tekrar", type=int, default=10)
-    p.add_argument("--senaryo", choices=("kaynak-cocuk", "kaynak-editor", "v1-kesinti", "v1", "kabuk14", "gezgin-salt", "gezgin", "duzenle-icerik", "duzenle", "ekran-ps2", "ekran-usb", "buyukelf", "arka", "cocuk", "hesap", "matris", "baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2", "bolme", "tekrar"), default="matris")
+    p.add_argument("--senaryo", choices=("fd-yalitim", "kaynak-cocuk", "kaynak-editor", "v1-kesinti", "v1", "kabuk14", "gezgin-salt", "gezgin", "duzenle-icerik", "duzenle", "ekran-ps2", "ekran-usb", "buyukelf", "arka", "cocuk", "hesap", "matris", "baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2", "bolme", "tekrar"), default="matris")
     args = p.parse_args()
     kos(args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk)

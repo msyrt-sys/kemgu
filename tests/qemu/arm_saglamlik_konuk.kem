@@ -1,0 +1,41 @@
+çıplak işlev kah_yigini_dene(p: tam64, d: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"brk #0x1916"# bozulan("~{memory}") } }
+}
+çıplak işlev kah_bileti_bekle(p: tam64, d: tam64) { kak_sureli_al(d,kz_cntfrq()/20); }
+çıplak işlev kah_is_adr(tur: tam64) -> tam64 {
+    değişken a: tam64 = 0;
+    eğer tur == 0 {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kah_yigini_dene
+add $0, $0, :lo12:kah_yigini_dene"# çıktı("=r",&a) } }
+    } değilse {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kah_bileti_bekle
+add $0, $0, :lo12:kah_bileti_bekle"# çıktı("=r",&a) } }
+    }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64 = kas_baslat(); eğer n < 1 { ver 1; }
+    değişken d: tam64 = 0; değişken alan: tam64 = 0;
+    güvensiz { d=malloc(64) olarak tam64; alan=kas_kayitlar; }
+    eğer d == 0 { ver 1; }
+    kak_kur(d,10); kah_yigini_dene(alan,d);
+    değişken i: tam64 = 1;
+    iken i < n {
+        değişken p: tam64 = alan+i*KAS_KAYIT;
+        eğer değil kas_is_ver(p,kah_is_adr(0),d) { ver 1; }
+        iken kas_edin(p+264) != 0 { }
+        i=i+1;
+    }
+    uart_satir("ARM PANIK DENEY");
+    eğer n == 1 {
+        // Tek işlemcide önceki bilet için terk edilmiş bir rezervasyonu modelle.
+        kg_yaz64(d,1); kah_bileti_bekle(0,d);
+    } değilse {
+        // BSP gerçek kilidi tutuyor; CPU1 gerçekten bilet alıp süreyi tüketir.
+        kak_al(d);
+        eğer değil kas_is_ver(alan+KAS_KAYIT,kah_is_adr(1),d) { ver 1; }
+    }
+    iken doğru { }
+    ver 1;
+}

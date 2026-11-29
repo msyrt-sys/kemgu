@@ -80,6 +80,24 @@ add $0, $0, :lo12:kem_as_gorev2"# çıktı("=r", &x) } }
 }
 
 
+// Önce iki görevin de ilerlediğini gözle; kesme gelmezse CNTVCT beklemeyi sınırlar.
+çıplak işlev kg_iki_gorev_bekle(esik: tam64) {
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = 2 * kz_cntfrq();
+    iken ((kg_oku64(KG_G1) < esik) veya (kg_oku64(KG_G2) < esik)) ve kgic_sayac() - bas < sinir { }
+}
+
+çıplak işlev kg_arm_preempt_testi() -> tam32 {
+    kem_preempt_baslat();
+    kem_gorev_olustur(kg_gorev1_adr(), KG_STK1);
+    kem_gorev_olustur(kg_gorev2_adr(), KG_STK2);
+    kem_preempt_ac();
+    kg_iki_gorev_bekle(2);
+    kg_yaz64(KG_AKTIF, 0);
+    eğer (kg_oku64(KG_G1) >= 2) ve (kg_oku64(KG_G2) >= 2) { ver 1; }
+    ver 0;
+}
+
 // MB-1b kapısı: iki görev, iki AYRI adres alanı, zamanlayıcı TTBR0'ı değiştiriyor.
 // Geçmesi için ÜÇÜ birden: her iki görev koştu (sayaçlar ilerledi) VE hiçbir görev
 // diğerinin imzasını görmedi (KG_ASERR == 0). Zamanlayıcı TTBR anahtarlamasaydı
@@ -98,10 +116,7 @@ add $0, $0, :lo12:kem_as_gorev2"# çıktı("=r", &x) } }
     kg_ttbr_yaz(t1, a0);
     kg_ttbr_yaz(t2, a1);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken ((kg_oku64(KG_G1) < 4) veya (kg_oku64(KG_G2) < 4)) ve (guard < 200000000) {
-        guard = guard + 1;
-    }
+    kg_iki_gorev_bekle(4);
     kg_yaz64(KG_AKTIF, 0);                         // preemption DURDUR → main devam
     kmmu_ttbr_yaz(KMMU_L1);                        // çekirdek alanına kesin dönüş
     eğer (kg_oku64(KG_G1) >= 4) ve (kg_oku64(KG_G2) >= 4)
@@ -214,6 +229,12 @@ isb"#
     ver arg;                                       // echo arg → EL0 x0
 }
 
+çıplak işlev kg_sistem_cagrisi_bekle() {
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = 2 * kz_cntfrq();
+    iken kg_oku64(KG_SYSC) < 3 ve kgic_sayac() - bas < sinir { }
+}
+
 // A5 gate: EL0 stub yaz → EL0 preemptive görev → syscall sayacı ilerliyor mu (>=3)?
 // Sayaç YALNIZ EL0 stub'ın svc'siyle artar → EL0'dan gerçek syscall round-trip.
 çıplak işlev kem_el0_testi() -> tam32 {
@@ -225,8 +246,7 @@ isb"#
     kem_preempt_baslat();
     kem_gorev_olustur_el0(KG_EL0_KOD, KG_STK1, KG_EL0_STK);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_SYSC) < 3) ve (guard < 200000000) { guard = guard + 1; }
+    kg_sistem_cagrisi_bekle();
     kg_yaz64(KG_AKTIF, 0);                          // preemption durdur → main devam
     eğer kg_oku64(KG_SYSC) >= 3 { ver 1; }
     ver 0;
@@ -248,8 +268,7 @@ sabit KG_EL0_KOTU: tam64 = 1107362048;    // 0x42010100: kötü-erişim stub (D-
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(KG_EL0_KOTU, KG_STK2, KG_EL0_STK + 4096);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_OLU + t * 8) == 0) ve (guard < 200000000) { guard = guard + 1; }
+    kg_sonlanma_bekle(t);
     kem_preempt_aktif_kapat();                             // preemption durdur → main devam
     eğer kg_oku64(KG_OLU + t * 8) == 1 { ver 1; }          // görev ölü işaretlendi = izolasyon çalıştı
     ver 0;
@@ -294,8 +313,7 @@ add $0, $0, :lo12:kul_test"# çıktı("=r", &x) } }
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(kg_test_adr(), KG_STK1, KG_EL0_STK + 8192);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_SYSC) < 3) ve (guard < 200000000) { guard = guard + 1; }
+    kg_sistem_cagrisi_bekle();
     kg_yaz64(KG_AKTIF, 0);
     eğer kg_oku64(KG_SYSC) >= 3 { ver 1; }
     ver 0;
@@ -357,6 +375,13 @@ add $0, $0, :lo12:kul_rx_test"# çıktı("=r", &x) } }
     ver x;
 }
 
+// Tık bekleyen görev için komut sayısı KVM'de duvar zamanını temsil etmez.
+çıplak işlev kg_sonlanma_bekle(t: tam64) {
+    değişken bas: tam64 = kgic_sayac();
+    değişken sinir: tam64 = 2 * kz_cntfrq();
+    iken kg_oku64(KG_OLU + t * 8) == 0 ve kgic_sayac() - bas < sinir { }
+}
+
 // Gate: EL0 görevi svc(26) yapar + exit eder (KG_OLU işaretlenir) → sonuç EOF(-1) mi?
 // (Otomatik boot'ta girdi YOK → EOF beklenen/doğru sonuç; poll GERÇEKTEN çalıştığını
 // kanıtlar — poll bozuksa ya sonsuz asılı kalır (guard yakalar) ya yanlış değer döner.)
@@ -365,8 +390,7 @@ add $0, $0, :lo12:kul_rx_test"# çıktı("=r", &x) } }
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(kg_rx_test_adr(), KG_STK2, KG_EL0_STK + 12288);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_OLU + t * 8) == 0) ve (guard < 30000000) { guard = guard + 1; }
+    kg_sonlanma_bekle(t);
     kg_yaz64(KG_AKTIF, 0);
     değişken bitti: tam64 = kg_oku64(KG_OLU + t * 8);
     değişken sonuc: tam64 = kg_oku64(KUL_RX_SONUC);
@@ -444,8 +468,7 @@ add $0, $0, :lo12:kul_fs_test"# çıktı("=r", &x) } }
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(kg_fs_test_adr(), KG_STK1, KG_EL0_STK + 16384);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_OLU + t * 8) == 0) ve (guard < 30000000) { guard = guard + 1; }
+    kg_sonlanma_bekle(t);
     kg_yaz64(KG_AKTIF, 0);
     değişken bitti: tam64 = kg_oku64(KG_OLU + t * 8);
     eğer bitti != 1 { ver 0; }
@@ -553,8 +576,7 @@ add $0, $0, :lo12:kul_shell"# çıktı("=r", &x) } }
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(kg_shell_adr(), KG_STK2, KG_EL0_STK + 20480);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_OLU + t * 8) == 0) ve (guard < 30000000) { guard = guard + 1; }
+    kg_sonlanma_bekle(t);
     kg_yaz64(KG_AKTIF, 0);
     değişken bitti: tam64 = kg_oku64(KG_OLU + t * 8);
     eğer bitti != 1 { ver 0; }
@@ -620,8 +642,8 @@ mov $0, x0"#
         }
     }
     değişken durum: tam64 = 0;
-    değişken guard: tam64 = 0;
-    iken (durum == 0) ve (guard < 20000000) {
+    // BSP, spawner ve çocuk için gerçek sayaçla sonlanma sınırını uygular.
+    iken durum == 0 {
         güvensiz {
             satıriçi_asm {
                 mimari: arm64
@@ -634,7 +656,6 @@ mov $0, x0"#
                 bozulan("~{x0}") bozulan("~{x8}") bozulan("~{memory}")
             }
         }
-        guard = guard + 1;
     }
     kg_yaz64(KUL_SPAWN_SONUC, pid);
     güvensiz {
@@ -661,8 +682,7 @@ add $0, $0, :lo12:kul_spawner"# çıktı("=r", &x) } }
     kem_preempt_baslat();
     değişken t: tam64 = kem_gorev_olustur_el0(kg_spawner_adr(), KG_STK1, KG_EL0_STK + 24576);
     kem_preempt_ac();
-    değişken guard: tam64 = 0;
-    iken (kg_oku64(KG_OLU + t * 8) == 0) ve (guard < 30000000) { guard = guard + 1; }
+    kg_sonlanma_bekle(t);
     kg_yaz64(KG_AKTIF, 0);
     eğer kg_oku64(KG_OLU + t * 8) != 1 { ver 0; }
     değişken pid: tam64 = kg_oku64(KUL_SPAWN_SONUC);
