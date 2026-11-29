@@ -35,3 +35,9 @@ GPT ve MBR konuk/host bölüm listeleri iki hızlandırıcıda eşleşti. Bozuk 
 TCG ve KVM’de mtools ile hazırlanan 8193 baytı konuk okudu. Dönüştürülmüş baytlar hostta birebir eşleşti. [7] FS RW ve bölüm kapıları geçti. FAT zinciri yazımı atlandığında mcopy çıkış kodu 1 oldu.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 3 dakika.
+
+## Bölüm 9 — ARM dosya ABI v2
+
+40–54 aralığındaki 15 çağrı gerçek EL0 programından denendi. TCG ve KVM’de host, ABI.BIN dosyasının dört baytını doğruladı. Bölümlü normal açılış da EL0 üzerinden kökü listeledi. İstenen çekirdek belleği okuma sabotajı uygulanmadı. Ayrı hata kodu deneyinde kesişen çıktı tamponu EINVAL döndürünce konuk 12 ile çıktı.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 3 dakika.

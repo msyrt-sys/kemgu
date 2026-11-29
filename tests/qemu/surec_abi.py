@@ -80,8 +80,25 @@ def dagitici():
     return out
 
 
+def arm_dosya(belgelenen):
+    s = Path("test/kullanici/arm_dosya_abi.kem").read_text(encoding="utf-8")
+    sonuc = {}
+    for ad, arg, no, gecen in re.findall(
+        r"^çıplak işlev kul_sis_(\w+)\(([^)]*)\) -> tam64 \{ ver kul_afd_svc\((\d+),([^)]*)\);", s, re.M
+    ):
+        isimler = re.findall(r"(\w+): tam64", arg)
+        assert gecen.split(",") == isimler + ["0"] * (3-len(isimler))
+        assert int(no) not in sonuc
+        sonuc[int(no)] = (ad, len(isimler))
+    k = Path("runtime/mimari/arm64/kem_fd_hw.kem").read_text(encoding="utf-8")
+    dallar = {int(n) for n in re.findall(r"\bnum\s*==\s*(\d+)", k)}
+    assert sonuc == {i: belgelenen[i] for i in range(40,55)} and dallar == set(sonuc)
+    print("ARM SVC 40–54: numara, ad, x0–x2 argümanları ve çekirdek dalları eşleşti")
+
+
 if __name__ == "__main__":
     a, b, c = belge(), sarma(), dagitici()
+    arm_dosya(a)
     if set(range(73, 91)) - a.keys():
         raise SystemExit("Ağ ABI dizisinde eksik çağrı")
     if set(range(91, 95)) - a.keys():

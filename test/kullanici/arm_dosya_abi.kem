@@ -1,0 +1,27 @@
+// AArch64 SVC ABI. x8 çağrı numarası, x0–x2 argümanlar, x0 sonuç.
+çıplak işlev kul_afd_svc(no: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+    değişken v: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x8, $1
+mov x0, $2
+mov x1, $3
+mov x2, $4
+svc #0
+mov $0, x0"# çıktı("=&r",&v) girdi("r",no) girdi("r",a) girdi("r",b) girdi("r",c)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x8}") bozulan("~{cc}") bozulan("~{memory}") } }
+    ver v;
+}
+çıplak işlev kul_sis_abi_surumu() -> tam64 { ver kul_afd_svc(40,0,0,0); }
+çıplak işlev kul_sis_ac(a: tam64, b: tam64) -> tam64 { ver kul_afd_svc(41,a,b,0); }
+çıplak işlev kul_sis_kapat(a: tam64) -> tam64 { ver kul_afd_svc(42,a,0,0); }
+çıplak işlev kul_sis_oku(a: tam64, b: tam64, c: tam64) -> tam64 { ver kul_afd_svc(43,a,b,c); }
+çıplak işlev kul_sis_yaz(a: tam64, b: tam64, c: tam64) -> tam64 { ver kul_afd_svc(44,a,b,c); }
+çıplak işlev kul_sis_konumla(a: tam64, b: tam64, c: tam64) -> tam64 { ver kul_afd_svc(45,a,b,c); }
+çıplak işlev kul_sis_bilgi(a: tam64, b: tam64) -> tam64 { ver kul_afd_svc(46,a,b,0); }
+çıplak işlev kul_sis_dizin_oku(a: tam64, b: tam64, c: tam64) -> tam64 { ver kul_afd_svc(47,a,b,c); }
+çıplak işlev kul_sis_olustur_dizin(a: tam64) -> tam64 { ver kul_afd_svc(48,a,0,0); }
+çıplak işlev kul_sis_sil(a: tam64) -> tam64 { ver kul_afd_svc(49,a,0,0); }
+çıplak işlev kul_sis_sil_dizin(a: tam64) -> tam64 { ver kul_afd_svc(50,a,0,0); }
+çıplak işlev kul_sis_yeniden_adlandir(a: tam64, b: tam64) -> tam64 { ver kul_afd_svc(51,a,b,0); }
+çıplak işlev kul_sis_calisma_dizini_al(a: tam64, b: tam64) -> tam64 { ver kul_afd_svc(52,a,b,0); }
+çıplak işlev kul_sis_calisma_dizini_degistir(a: tam64) -> tam64 { ver kul_afd_svc(53,a,0,0); }
+çıplak işlev kul_sis_esitle() -> tam64 { ver kul_afd_svc(54,0,0,0); }

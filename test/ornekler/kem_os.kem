@@ -522,7 +522,10 @@ işlev main() -> tam32 {
         eşleş av_bagla(vblk_bul()) {
             hata(e) => { uart_satir(e); ver 1; }
             tamam(disk) => {
-                uart_metin("ARM FAT BAGLI "); uart_tam_satir(dizi_boyut(disk.baglar)); ver 0;
+                uart_metin("ARM FAT BAGLI "); uart_tam_satir(dizi_boyut(disk.baglar));
+                değişken bagli: KabukDisk=disk;
+                eğer değil av_oturum_baslat(&değişken bagli) { uart_satir("ARM ABI HATA"); ver 1; }
+                uart_satir("ARM ABI v2"); ver 0;
             }
         }
     }

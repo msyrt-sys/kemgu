@@ -264,3 +264,25 @@ Komut adı, heap artışı ve toplam bayt üçlülerinden 306 eşleşti. Yalnız
 ## Bölüm 8 — ARM FAT32 ve ortak VFS
 
 GPT üzerinde /GIRDI/HOST.BIN dosyası birden çok kümeye yayılıyor. Konuk, ortak VFS okuma planıyla okuyup her baytı 0x55 ile XOR’layarak /KONUK.BIN dosyasına yazdı. TCG ve KVM’de bağımsız mcopy karşılaştırması 8193/8193 bayt geçti. Bölümlenmemiş minifs normal açılışta çalıştı. Ayrı imajda yalnız FAT sektörlerinin yazıldığı aşama çıkarıldı. Konuk yazmayı tamamladığını bildirdiği halde host dosyayı okuyamadı (mcopy rc=1).
+
+## Bölüm 9 — ARM dosya ABI v2
+
+SVC çağrı numarası x8, sırasıyla ilk üç argüman x0, x1, x2 ve sonuç x0. BSP, hizmet süresince çağıranın TTBR değerini seçiyor. Kullanıcı aralığı, taşma ve her kapsanan sayfanın EL0 okuma/yazma izni denetlendi. On altı fd yuvası ve cwd için ayrılan ham alan süreçle birlikte serbest kalır. ABI tablosu denetimi gerçek ARM dağıtıcı ve sarmalayıcılar için 40–54 aralığını, x86 için 59 çağrıyı kontrol etti. Eski 17/18 hizmeti kendi dalında kaldı. Sayfa sonuna sekiz bayt kala başlayan 32 baytlık bilgi isteği EFAULT döndü. Çekirdek belleği okumaya yönelik koruma kaldırma sabotajı uygulanmadı. Ayrı imajda aynı ret yolunun hata kodu EFAULT yerine EINVAL yapıldığında konuk ARM ABI CIKIS c (12) bildirdi.
+
+| No | Çağrı | Argüman sayısı | Argümanlar (x0–x2) | Sonuç (x0) |
+|---:|---|---:|---|---|
+| 40 | abi_surumu | 0 | | 2 |
+| 41 | ac | 2 | Yol, kip | Dosya tanımlayıcısı |
+| 42 | kapat | 1 | fd | 0 |
+| 43 | oku | 3 | fd, tampon, bayt kapasitesi | Okunan bayt, 0 dosya sonu |
+| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt |
+| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum |
+| 46 | bilgi | 2 | Yol, 32 baytlık Bilgi tamponu | 0 |
+| 47 | dizin_oku | 3 | Dizin fd'si, tampon, bayt kapasitesi | Yazılan bayt, 0 dizin sonu |
+| 48 | olustur_dizin | 1 | Yol | 0 |
+| 49 | sil | 1 | Dosya yolu | 0 |
+| 50 | sil_dizin | 1 | Boş dizin yolu | 0 |
+| 51 | yeniden_adlandir | 2 | Eski ve yeni dosya yolu | 0 |
+| 52 | calisma_dizini_al | 2 | Tampon, bayt kapasitesi | NUL hariç bayt sayısı |
+| 53 | calisma_dizini_degistir | 1 | Dizin yolu | 0 |
+| 54 | esitle | 0 | | 0 |

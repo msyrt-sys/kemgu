@@ -61,8 +61,8 @@ def host_liste(yol):
         return don
 
 
-def baslat(imaj, disk, seri, son, hiz):
-    kos(['-display','none','-global','virtio-mmio.force-legacy=false',
+def baslat(imaj, disk, seri, son, hiz, n=1):
+    kos(['-smp',str(n),'-display','none','-global','virtio-mmio.force-legacy=false',
          '-drive',f'file={disk},format=raw,if=none,id=d0','-device','virtio-blk-device,drive=d0',
          '-kernel',str(imaj)], seri, son, 15, hiz=hiz)
     return seri.read_bytes()
