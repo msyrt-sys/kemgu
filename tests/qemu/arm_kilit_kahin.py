@@ -1,4 +1,6 @@
 """Bilet sırasını ve her işlemcinin payını paylaşılan sayacın dışında doğrular."""
+import argparse
+import os
 from pathlib import Path
 import re
 import struct
@@ -12,11 +14,14 @@ from smp_kahin import bellek, sayac, semboller
 from qemu_arm import hizlandirici
 
 
-def dene(imaj, hiz, gic, n):
+def dene(imaj, hiz, gic, n, sabit=None):
     sim = semboller(imaj.with_suffix('.elf'))
     with calisma_dizini(prefix='arm-kilit-') as td:
         w = Path(td)
         with makine(w, imaj, Path('build/kem_user.elf'), n, hiz, gic) as (q, p, seri):
+            if sabit:
+                for cpu in q.call('query-cpus-fast'):
+                    assert os.sched_getaffinity(cpu['thread-id']) == sabit
             bas = monotonic()
             try:
                 bekle('ARM bilet kilidinin son sayacı', seri.read_bytes,
@@ -37,6 +42,11 @@ def dene(imaj, hiz, gic, n):
             assert alan and k and len(cpu_aff(q, w, sim)) == len(q.call('query-cpus-fast')) == n
             es = re.search(rb'^ARM KILIT SAYAC ([0-9a-f]+)\r?$', seri.read_bytes(), re.M)
             assert es and int(es[1],16) == toplam == yazim == n * 2048
+            beklemeler = list(struct.unpack(f'<{n}Q', bellek(q, w, k+256+toplam*8, n*8)))
+            sat = re.findall(rb'^ARM KILIT CPU ([0-9a-f]+) IS ([0-9a-f]+) BEKLE ([0-9a-f]+)\r?$', seri.read_bytes(), re.M)
+            assert [tuple(int(x,16) for x in u) for u in sat] == list(zip(range(n),biten,beklemeler))
+            print(f'ARM bekleme CNTVCT={beklemeler} CNTFRQ={satir[1][19]}', flush=True)
+            assert min(beklemeler) > 0
             assert biten == [2048]*n and sayac(q, w, k+96) == 1
             assert [r[38] for r in satir[1:]] == list(range(n-1, 0, -1))
             assert sayac(q, w, k+104) == n-1
@@ -46,8 +56,31 @@ def dene(imaj, hiz, gic, n):
 
 
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--asiri', action='store_true')
+    ap.add_argument('--tur', type=int, default=20)
+    v = ap.parse_args()
+    if v.tur < 1:
+        ap.error('Tur pozitif olmalı')
     with calisma_dizini(prefix='arm-kilit-derle-') as td:
         imaj = deney_derle(Path(td), 'arm_kilit_konuk.kem')
-        for hiz in ['tcg'] + (['kvm'] if hizlandirici() == 'kvm' else []):
-            for n in (2,4,8):
-                dene(imaj, hiz, 3 if hiz == 'kvm' else 2, n)
+        if v.asiri:
+            if hizlandirici() == 'kvm':
+                mevcut = os.sched_getaffinity(0)
+                secim = {8, 9} if {8, 9} <= mevcut else set(sorted(mevcut)[:2])
+                if len(secim) != 2:
+                    raise RuntimeError('Sekiz vCPU deneyi için iki host CPU gerekli')
+                os.sched_setaffinity(0, secim)
+                try:
+                    for i in range(v.tur):
+                        print(f'KVM aşırı abonelik {i+1}/{v.tur}, host CPU {sorted(secim)}', flush=True)
+                        dene(imaj, 'kvm', 3, 8, secim)
+                finally:
+                    os.sched_setaffinity(0, mevcut)
+            else:
+                print('TCG sayısal FIFO kapısı koşuyor. Fiziksel CPU bekleme ölçümü KVM gerektirir.')
+                dene(imaj, 'tcg', 2, 8)
+        else:
+            for hiz in ['tcg'] + (['kvm'] if hizlandirici() == 'kvm' else []):
+                for n in (2,4,8):
+                    dene(imaj, hiz, 3 if hiz == 'kvm' else 2, n)

@@ -2712,6 +2712,11 @@ calistir_arm_smp_kilit: calistir_kem_os_arm
 		python3 tests/qemu/arm_kilit_kahin.py; \
 	else echo "QEMU yok — ARM bilet kilidi atlandı."; fi
 
+.PHONY: calistir_arm_smp_asiri
+test_tumu: calistir_arm_smp_asiri
+calistir_arm_smp_asiri: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kilit_kahin.py --asiri; else echo "QEMU yok, ARM bilet kilidi deneyi atlandi."; fi
+
 .PHONY: calistir_arm_smp_ipi
 test_tumu: calistir_arm_smp_ipi
 calistir_arm_smp_ipi: calistir_kem_os_arm

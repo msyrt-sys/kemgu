@@ -9,3 +9,7 @@ ARM 17/18 çağıranları ve kapıları kaydedildi. KVM MCS serbest 19/20, sabit
 ## Bölüm 2 — MCS onarımı
 
 Güçlü CAS, olayla devir ve çekirdek başına süre aşımı tanısı. KVM ve TCG ile 100 serbest + 100 sabitlenmiş açılış, toplam 400/400. Ortak ve yerel sayaçlar QMP/seri eşleşti. Edinme bariyeri deneyi 0/100 eksik sonuç verdi. Süre aşımı bildirimi kaldırılınca tanı kâhini kırmızı. Bölüm kapıları rc=0. Süre 4 dakika.
+
+## Bölüm 3 — Aşırı abonelikte bilet kilidi
+
+İki host CPU üzerinde sekiz sanal işlemci. Başta 20 sn süren üçüncü turda yalnız 4786 iş tamamlandı. Olayla bekleme sonrasında 20/20 açılışta 16384 artış, her CPU’da 2048 ve FIFO sırası doğrulandı. Ölçülen en uzun tur 0.649 sn. STR sabotajı 20 tam sayım, rc=0. Ortak kapılar, sağlamlık ve TCG sayısal kapısı geçti. Süre 12 dakika.

@@ -181,3 +181,36 @@ Sabitlenmiş KVM profilinde (sn, toplam, CPU0/1 WFE çıkışları): (0.1213, 12
 
 
 İki edinme DMB’si çıkarılan KVM imajında 100 turda 0 eksik sonuç. Bu imajda atomik SWAP’ın LDAXR edinmesi ve önbellek bakım DSB’leri ayrıca mevcuttur. Zaman aşımı deneyi iki imajda aynı yayımlanmayan bayrağı bir saniye bekletti. Tanı açıkken CPU0=1 ve CPU1=1 elde edildi. Yalnız bildirimi kaldırınca tanı kâhini rc=1 verdi. Her iki imajda genel sayım kapısı zaten kırmızıydı.
+
+## Bölüm 3 — İki host CPU üzerinde sekiz vCPU
+
+Her vCPU iş parçacığının Linux CPU kümesi QMP thread-id ve sched_getaffinity ile {8,9} olarak doğrulandı. İlk imajda iki tur geçti. Üçüncü tur 20,018 saniyede yalnız 4786/16384 işe ulaşmıştı. QMP yerel ilerlemeyi [1205,396,1205,396,396,396,396,396] okudu. Ortak sayım ve yerel yazımlar aynıydı. Son sayaç zaman sınırına yetişmedi.
+
+İlk boş-makine 20/20 sonucunda tepe 0,945 sn idi. Altı saniyelik aday sınır eşzamanlı kapılarda 8097 artışta kesildi, kayıp yoktu. Yüklü kalibrasyonda LDAR/WFE ile en uzun tamamlanmış deneme 6,739 sn. Sonraki seride 12,071 sn içinde 15260 artış görüldü. Son sürüm sunulan bileti LDAXR ile dışlama gözlemcisine kaydeder. Deneyde BSP ve AP son bildirim için WFE kullanır. Aşağıdaki 20 tur bu sürümdendir. Kilit, bilet sunuluncaya kadar WFE ile bekliyor. Bırakma mevcut STLR/DSB/SEV yolunda. Bekleyen CPU geçici olarak sayaç olay akışını etkinleştirip kendi CNTKCTL_EL1 ayarını geri yüklüyor. Böylece IRQ maskeliyken bile kilidin ölümcül zaman aşımı kontrol edilebiliyor. BSP ve AP’lerin 2048’er işi, seri sayım ve ayrı QMP fiziksel bellek okumalarıyla karşılaştırıldı. Ayrıca host 16384 bileti sırasıyla okudu. TCG’de sayısal FIFO testi geçti. Fiziksel aşırı abonelik ölçümünün kapsamı KVM.
+
+| Tur | Son satıra süre (sn) | CPU 0–7 en uzun edinme beklemesi (ms) |
+|---:|---:|---|
+| 1 | 0.174 | 6.8321, 6.8321, 9.1662, 6.5377, 6.5378, 6.8385, 9.1678, 9.1583 |
+| 2 | 0.057 | 0.0003, 0.0000, 0.0011, 0.0000, 0.0000, 0.0035, 0.0001, 0.0000 |
+| 3 | 0.196 | 11.3829, 11.3793, 7.3841, 11.3839, 7.3825, 11.3829, 13.8856, 11.3820 |
+| 4 | 0.176 | 10.3202, 10.3202, 13.1778, 10.3057, 10.3232, 13.1779, 6.7544, 13.1840 |
+| 5 | 0.067 | 0.0003, 0.0001, 0.0036, 0.0001, 0.0001, 0.0001, 0.0000, 0.0000 |
+| 6 | 0.649 | 16.9828, 17.5250, 17.5590, 16.7161, 12.4857, 16.9830, 16.0080, 13.8303 |
+| 7 | 0.189 | 16.8074, 14.1172, 12.8696, 16.8049, 16.1928, 15.6004, 15.1211, 12.8659 |
+| 8 | 0.167 | 11.8803, 11.8742, 10.5894, 12.2196, 11.8755, 9.9673, 11.8836, 10.0044 |
+| 9 | 0.230 | 3.1497, 3.1517, 3.1507, 3.1418, 3.1503, 3.1427, 3.1571, 3.1558 |
+| 10 | 0.148 | 10.2406, 11.9161, 10.2411, 10.2403, 10.2454, 10.1967, 9.4663, 11.9155 |
+| 11 | 0.192 | 3.6402, 3.6616, 3.6640, 3.6518, 3.6290, 3.6483, 3.6401, 3.6506 |
+| 12 | 0.179 | 8.1718, 8.6717, 8.6714, 8.1639, 8.6714, 8.6772, 8.6754, 11.4812 |
+| 13 | 0.208 | 12.6172, 11.0134, 10.9972, 12.6092, 12.6174, 8.1041, 8.1065, 12.6031 |
+| 14 | 0.159 | 3.3283, 3.2973, 3.3202, 3.3098, 3.3062, 3.3108, 3.3067, 3.3124 |
+| 15 | 0.071 | 0.0003, 0.0000, 0.0001, 0.0025, 0.0000, 0.0000, 0.0000, 0.0000 |
+| 16 | 0.221 | 12.1690, 12.1686, 12.8108, 9.1278, 9.8238, 9.1156, 12.8211, 9.8332 |
+| 17 | 0.160 | 12.5937, 12.7884, 12.7890, 11.2049, 12.5930, 12.8041, 9.2763, 11.2060 |
+| 18 | 0.169 | 10.0476, 10.0470, 10.1922, 10.0476, 13.6402, 10.1923, 10.1925, 10.0476 |
+| 19 | 0.247 | 8.0466, 7.4711, 8.5473, 8.5503, 7.8978, 8.0433, 8.7283, 11.2809 |
+| 20 | 0.050 | 0.0062, 0.0001, 0.0024, 0.0021, 0.0000, 0.0001, 0.0000, 0.0001 |
+
+Ayrıca ortak kapılarla birlikte son sürüm 20/20, en uzun tur 0.201 sn.
+
+En uzun kalibrasyon koşumu 0.649 sn. Sabitlenmiş kapıda konuk bitişi için 20 sn, derleme ve 20 açılış dahil hedef için 60 sn ayrıldı. Kuyruk bırakmasında STLR yerine STR kullanan ayrı sayısal imajda 20 tam sayım, deney rc=0. DSB ve SEV varlığını korudu. Üretim kilitleri deneyin dışında normal bırakmayı kullandı.

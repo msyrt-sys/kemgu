@@ -10,6 +10,7 @@ calistir_arm_smp_paralel	180	qemu-arm
 calistir_arm_smp_saglamlik	60	qemu-arm
 calistir_arm_smp_surec	60	qemu-arm
 calistir_arm_smp_tlb	60	qemu-arm
+calistir_arm_smp_asiri	60	qemu-arm
 calistir_arm_smp_bellek	60	qemu-arm
 calistir_arm_smp_ipi	60	qemu-arm
 calistir_arm_smp_kilit	60	qemu-arm
