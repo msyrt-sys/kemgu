@@ -302,6 +302,10 @@ işlev disk_rw_testi() -> tam32 {
     değişken base: tam64 = vblk_bul();
     eğer base == 0 { ver 0; }                       // virtio-blk cihazı yok
     eğer vblk_kur(base) != 0 { ver 0; }             // kurulum hatası
+    // Bölümlenmiş diskte ham gösterimin sektörlerine yazma.
+    değişken bolum: tam32 = ab_acilis(base);
+    eğer bolum < 0 { ver -1; }
+    eğer bolum > 0 { ver 2; }
     değişken i: tam32 = 0;
     iken i < 512 {                                   // pattern: (i%251)+3 (sabit değil → gerçek round-trip)
         vblk_data_yaz(i, ((i % 251) + 3) olarak dtam8);
@@ -514,6 +518,8 @@ işlev main() -> tam32 {
     // [1..5] gate'ini (gecti==6) ETKİLEMEZ → disksiz boot hâlâ KEM-OS OK verir. Diskli
     // gate ayrıca "DISK RW OK" bekler (gerçek sektör yaz→oku→eşleşme, sentetik değil).
     değişken disk_ok: tam32 = disk_rw_testi();
+    eğer disk_ok == 2 { ver 0; }
+    eğer disk_ok < 0 { ver 1; }
     eğer disk_ok == 1 {
         uart_satir("[6] DISK RW OK");
     } değilse {

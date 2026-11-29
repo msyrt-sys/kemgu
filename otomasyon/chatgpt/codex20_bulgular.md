@@ -231,3 +231,15 @@ Yerel karşılaştırmada AP güncel çeviri adresini AT S1E1R / PAR_EL1 ile oku
 Giriş artık HCR.RW, sayaç erişimi ve ofseti, VTTBR, SCTLR_EL1, GIC sistem yazmaçları ve EL1h yığın/dönüş durumunu kuruyor. TCG GICv2/v3 için reset PSTATE EL2 ve son PSTATE EL1 QMP ile okundu. Aynı imajın EL1 girişinde v2/v3 TCG ve v3 KVM bütün OS fazlarını geçti. HCR.RW çıkarılmış kopyada son seri satırı gelmedi. QEMU ilk Undefined Instruction için ESR 0x3a000000, ELR 0x40080090 ve EL2 vektör adresi 0x200 bildirdi.
 
 Eski kernel.elf ile ayrı EL2 duman denetimi ilk koşuda kırmızıydı. ELF kuralına giriş assembly bağımlılığı eklendi. Yeniden bağlanan ELF ve zaman oranı kapısı geçti. KVM tam takım -j10 rc=0, 24:39.
+
+## Bölüm 6 — ARM virtio-blk üzerinde bölüm tablosu
+
+Her 512 B sektör isteği aygıt kapasitesine sınırlandı. GPT ve MBR, x86’da kullanılan aynı kimlik/CRC ayrıştırıcısından geçiyor. Konuk bölüm tablosu gördüğünde ham sektör yazma ve minifs biçimleme gösterisine girmiyor. Host sfdisk JSON ile numara, LBA ve boyu kıyasladı.
+- tcg mbr konuk/host=[(1, 2048, 131072), (2, 133120, 8192)]
+- tcg gpt konuk/host=[(1, 2048, 131072), (2, 133120, 8192)]
+- tcg GPT başlık CRC hatası reddedildi
+- kvm mbr konuk/host=[(1, 2048, 131072), (2, 133120, 8192)]
+- kvm gpt konuk/host=[(1, 2048, 131072), (2, 133120, 8192)]
+- kvm GPT başlık CRC hatası reddedildi
+
+Birincil GPT başlığında yalnız CRC baytı değiştirildi. Üretim imajı reddetti. Ayrı imajda başlık CRC karşılaştırması çıkarıldı; konuk bölüm listesini bitirdiği için aynı kâhin kırmızı oldu.

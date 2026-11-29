@@ -21,3 +21,7 @@ KVM’de iki vCPU, her kipte 1000 el değiştirme. Yayınlı TLBI ile 0 eski ver
 ## Bölüm 5 — EL2 girişli tam OS
 
 TCG iki GIC ile EL2 → EL1, üç EL1 yürütücüsüyle bütün fazlar, zaman oranı ve ortak kapılar geçti. HCR.RW sabotajı ilk dönüşte tanımsız komut üretti. Ara tam takım KVM -j10 rc=0, 24:39. Süre 28 dakika.
+
+## Bölüm 6 — ARM blok katmanı
+
+GPT ve MBR konuk/host bölüm listeleri iki hızlandırıcıda eşleşti. Bozuk başlık reddedildi, CRC denetimi çıkarılınca kâhin kırmızı oldu. Ortak kapılar geçti. Süre 2 dakika.
