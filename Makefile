@@ -1134,8 +1134,8 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 		echo "Yuklemek icin (MSYS2): pacman -S mingw-w64-clang-x86_64-qemu"; \
 	fi
 
-# Build target — kernel.elf var olmali. Yoksa hello_world'u tetikle.
-$(BUILD)/kernel.elf:
+# Duman imajı, ARM giriş kodu değiştiğinde aynı başlangıç nesnesiyle yeniden bağlanır.
+$(BUILD)/kernel.elf: boot/start_aarch64.S
 	@$(MAKE) calistir_uart_merhaba_bare_metal > /dev/null
 
 # === Bare-Metal ortak runtime objeleri (aarch64) — C1 ===
@@ -1817,14 +1817,15 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@echo "  (vnet_checksum + net_icmp_testi wire — ICMP ping round-trip SAF-.kem)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		matris=$$(python3 tools/qemu_arm.py --matris) || exit $$?; \
-		for cift in $$matris; do \
+		for cift in $$matris tcg-el2:2 tcg-el2:3; do \
 		hiz=$${cift%:*}; gic=$${cift#*:}; \
 		out=$(BUILD)/kem_os.out; if test "$$gic" = 3; then out=$(BUILD)/kem_os-v3.out; fi; \
 		if test "$$hiz" = kvm; then out=$(BUILD)/kem_os-kvm.out; fi; \
+		el2=; if test "$$hiz" = tcg-el2; then hiz=tcg; el2=--el2; out=$(BUILD)/kem_os-el2-v$$gic.out; fi; \
 		rm -f "$$out"; \
 		dd if=/dev/zero of=$(BUILD)/kem_os_disk.img bs=512 count=128 2>/dev/null; \
 		dd if=$(BUILD)/kem_user.elf of=$(BUILD)/kem_os_disk.img bs=512 seek=8 conv=notrunc 2>/dev/null; \
-		python3 tests/qemu/arm_gic_kahin.py $(BUILD)/kem_os.elf "$$out" $$gic $$hiz -display none \
+		python3 tests/qemu/arm_gic_kahin.py $$el2 $(BUILD)/kem_os.elf "$$out" $$gic $$hiz -display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \

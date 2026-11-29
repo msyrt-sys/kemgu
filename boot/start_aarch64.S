@@ -50,6 +50,34 @@ _start:
     mrs     x0, cptr_el2            /* EL2: CPTR_EL2.TFP (bit10) = 0 → trap kapalı */
     bic     x0, x0, #(1 << 10)
     msr     cptr_el2, x0
+
+    /* Tam çekirdek EL1 sayfa tablolarını, VBAR_EL1 ve EL1 zamanlayıcısını
+     * kullanır. EL2'de kalırsak SCTLR_EL1 bu çekirdeğin erişimlerini yönetmez. */
+    mov     x0, #(1 << 31)         /* HCR.RW: EL1 AArch64, aşama 2 kapalı */
+    msr     hcr_el2, x0
+    msr     vttbr_el2, xzr
+    mov     x0, #3                  /* EL1 fiziksel sayaç ve zamanlayıcı erişimi */
+    msr     cnthctl_el2, x0
+    msr     cntvoff_el2, xzr
+    movz    x0, #0x0800
+    movk    x0, #0x30d0, lsl #16    /* EL1 RES1 başlangıcı; M, C, I kapalı */
+    msr     sctlr_el1, x0
+    mrs     x0, id_aa64pfr0_el1
+    ubfx    x0, x0, #24, #4
+    cbz     x0, 2f
+    mrs     x0, S3_4_C12_C9_5       /* ICC_SRE_EL2, GIC sistem arayüzü varsa */
+    orr     x0, x0, #1              /* SRE */
+    orr     x0, x0, #8              /* Enable */
+    msr     S3_4_C12_C9_5, x0
+2:
+    mov     x0, sp
+    msr     sp_el1, x0
+    mov     x0, #0x3c5              /* EL1h, DAIF maskeli */
+    msr     spsr_el2, x0
+    adr     x0, 3f
+    msr     elr_el2, x0
+    isb
+    eret
 3:
     mov     x0, #(3 << 20)          /* EL1: CPACR_EL1.FPEN = 0b11 (bit[21:20]) */
     msr     cpacr_el1, x0

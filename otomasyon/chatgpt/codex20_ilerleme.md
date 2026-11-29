@@ -17,3 +17,7 @@ Güçlü CAS, olayla devir ve çekirdek başına süre aşımı tanısı. KVM ve
 ## Bölüm 4 — Canlı TLB
 
 KVM’de iki vCPU, her kipte 1000 el değiştirme. Yayınlı TLBI ile 0 eski veri okuması. Yerel TLBI ile 0 eski PAR_EL1 çevirisi. Yerel kipte veri yükleme yerine çeviri gözlendi. Yayının zorunluluğuna dair bir veri yükleme kapısı eklenmedi. Ortak kapılar ve mevcut ARM SMP TLB kapısı geçti. Süre 2 dakika.
+
+## Bölüm 5 — EL2 girişli tam OS
+
+TCG iki GIC ile EL2 → EL1, üç EL1 yürütücüsüyle bütün fazlar, zaman oranı ve ortak kapılar geçti. HCR.RW sabotajı ilk dönüşte tanımsız komut üretti. Ara tam takım KVM -j10 rc=0, 24:39. Süre 28 dakika.

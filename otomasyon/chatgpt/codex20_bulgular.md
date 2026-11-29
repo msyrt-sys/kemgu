@@ -223,3 +223,11 @@ BSP iki ayrılmış 4 KiB çerçeveyi kullandı. AP ilk B sözcüğünü okudu. 
 - KVM yerel TLBI, 1000 PAR_EL1 çevirisi, eski=0, güncel=1000
 
 Yerel karşılaştırmada AP güncel çeviri adresini AT S1E1R / PAR_EL1 ile okudu. Hedef sayfadan veri yükleme sabotajı uygulanmadı. Bu ölçüm eski bir veri yükleme sayısı vermez. TLB girdisinin konuk bağlam değişiminde veya başka bir doldurmada elenmesi, AT sorgusunun tablo yürüyüşü yapması olasıdır. TCG fiziksel TLB gözlemi sağlamaz. Mevcut sayısal TLB kapısı TCG ve KVM’de geçti.
+
+## Bölüm 5 — Tam çekirdeğe EL2 girişi
+
+İlk koşumda beklenen 0x80000000 denemesinden sonra 0x50000000 adresinde ikinci bir Data Abort görüldü. QEMU istisna izinde EL2 → EL2, ESR 0x96000010, FAR 0x50000000, ELR 0x400bcb80 kaydedildi. Seri tanının FAR_EL1 okuması 0 verdi. Sayfa tablosu kurulduğunda işlemci hâlâ EL2 adres çevirisini kullanıyordu.
+
+Giriş artık HCR.RW, sayaç erişimi ve ofseti, VTTBR, SCTLR_EL1, GIC sistem yazmaçları ve EL1h yığın/dönüş durumunu kuruyor. TCG GICv2/v3 için reset PSTATE EL2 ve son PSTATE EL1 QMP ile okundu. Aynı imajın EL1 girişinde v2/v3 TCG ve v3 KVM bütün OS fazlarını geçti. HCR.RW çıkarılmış kopyada son seri satırı gelmedi. QEMU ilk Undefined Instruction için ESR 0x3a000000, ELR 0x40080090 ve EL2 vektör adresi 0x200 bildirdi.
+
+Eski kernel.elf ile ayrı EL2 duman denetimi ilk koşuda kırmızıydı. ELF kuralına giriş assembly bağımlılığı eklendi. Yeniden bağlanan ELF ve zaman oranı kapısı geçti. KVM tam takım -j10 rc=0, 24:39.
