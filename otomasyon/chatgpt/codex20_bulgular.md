@@ -350,3 +350,7 @@ CPU çevrimiçi 0-19
 /sys/kernel/debug/psci mevcut dizin izni yok okunabilir False
 
 Yönetici yetkisi gerektiren SPCR, FADT, MADT ve fiziksel bellek haritası komutları, alan açıklamalarıyla ARM64_Fiziksel_Donanim_Kontrol_Listesi.md dosyasındadır. Bu komutlar çalıştırılmadı.
+
+## Bölüm 13 — 16550 MMIO32
+
+Taban 0x16a00000, kayma 2, LSR 0x16a00014, THR 0x16a00000. Mock THRE bitini yalnız üçüncü okumada verdi. 0x00, 0x7f ve 0xff değişmeden yazıldı. Kayma 0 ile ilk okumada mock adres eşitliği kırmızı oldu. Bare-metal AArch64 nesnesi clang ile ayrıca derlendi. Firmware hız ayarı varsayımı kart kontrol listesinde.

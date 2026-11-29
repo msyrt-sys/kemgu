@@ -309,3 +309,7 @@ sudo xxd -g1 -s 36 -l 16 /sys/firmware/acpi/tables/SPCR
 sudo xxd -g1 -s 129 -l 2 /sys/firmware/acpi/tables/FACP
 sudo xxd -g1 -s 44 /sys/firmware/acpi/tables/APIC
 ```
+
+### Spark 16550 UART yazma düzeni
+
+Bu sürücü, UART hızını ve çerçeve ayarlarını firmware'in kurduğunu varsayar. Taban 0x16a00000, yazmaç kayması 2 ve MMIO erişimi 32 bittir. Tek karakter için LSR (0x16a00014) içindeki THRE biti 0x20 olana kadar okur, ardından THR (0x16a00000) yazmacına karakteri yazar. Host mock üç karakterde dokuz LSR okuması ve üç THR yazması gördü. Kayma 0 yapılan ayrı ikili ilk adres denetiminde durdu. [MMIO32 sürücüsü](../runtime/kdl_runtime_uart_16550_mmio.c)

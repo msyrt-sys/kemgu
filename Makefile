@@ -2701,6 +2701,12 @@ calistir_arm_smp: calistir_kem_os_arm
 		python3 tests/qemu/arm_smp_kahin.py $(BUILD)/kem_os.elf $(BUILD)/kem_os.img $(BUILD)/kem_user.elf; \
 	else echo "QEMU yok — ARM SMP matrisi atlandı."; fi
 
+.PHONY: calistir_arm_uart_mmio32
+test_tumu: calistir_arm_uart_mmio32
+calistir_arm_uart_mmio32: | $(BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Werror -DKEMGU_UART_MOCK -DKDL_16550_TABAN=0x16a00000 -DKDL_16550_KAYMA=2 runtime/kdl_runtime_uart_16550_mmio.c tests/qemu/uart_mmio32_mock.c -o $(BUILD)/arm_uart_mmio32_mock
+	$(BUILD)/arm_uart_mmio32_mock
+
 .PHONY: calistir_arm_mcs_ilerleme
 test_tumu: calistir_arm_mcs_ilerleme
 calistir_arm_mcs_ilerleme: calistir_smp_mcs_test_arm

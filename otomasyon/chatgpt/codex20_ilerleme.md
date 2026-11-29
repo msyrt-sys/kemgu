@@ -59,3 +59,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Kullanıcı hesabıyla earlycon, ttyS0, bellek blokları, CPU topolojisi ve firmware tablo izinleri kaydedildi. UART tabanı 0x16a00000, kayma 2 ve Linux konsolu 921600 baud. En düşük çevrimiçi RAM bloğu 0x80000000. Kartın güvenli yükleme adresi, PSCI yöntemi ve MPIDR değerleri açık. Bu ölçüm bölümünde sabotaj yoktu.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.
+
+## Bölüm 13 — 16550 MMIO32
+
+Derleme sabitleriyle çalışan ARM64 sürücüsü ve host mock geçti. Üç karakter için LSR dokuz kez, THR üç kez kullanıldı. Kayma 0 yapılan ikili ilk LSR adresini reddetti.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.
