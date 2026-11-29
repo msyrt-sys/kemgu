@@ -83,3 +83,15 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Kapalı QEMU hub’ında sabit çerçeve deneyi TCG ve KVM’de geçti. H13r korumaları etkin halde ayrıştırıcı ve x86 ağ sağlamlık kapıları geçti. Üç koruma kaldırma sabotajı bu dalgada uygulanmadı. Altı tarama/keşif hedefi yeni yürütücüye taşınmadı.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 13 dakika.
+
+## Bölüm 17 — Son regresyon
+
+| Koşum | Taban süre | Son süre | Son kapı sayısı | ARM kapı sayısı | ARM kapı süre toplamı |
+|---|---:|---:|---:|---:|---:|
+| kvm-10 | 26:10 | 27:59 | 215 | 23 | 8:35 |
+| tcg-10 | 24:30 | 25:20 | 215 | 23 | 6:25 |
+| kvm-20 | — | 20:13 | 215 | 23 | 7:37 |
+
+Üç tam koşum rc=0. Süreler ayrı kayıt dosyalarından alındı. Regresyon bölümünde yeni sabotaj tanımlanmadı.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 74 dakika.

@@ -371,3 +371,101 @@ A bölümünde önceden doldurulan aynı FatSektor nesnesi B kökü seçilince y
 ## Bölüm 16 — Ağ yalıtımı ve H13r kayıtları
 
 QEMU ağ topolojisi bir virtio NIC, hub 20 ve paketi iletmeyen yerel AF_UNIX alıcısı içeriyordu. Fiziksel arayüz, TAP, SLIRP ve IP soketi yoktu. İlk tek uçlu hub paketi kaydetti ama TX halkasını tamamlamadı. Yerel alıcı eklendiğinde konuk TX tamamlanması, alıcıdaki baytlar ve pcap ayrı ayrı doğrulandı. TCG ve KVM pcap dosyalarının her birinde sabit hedefli tek deneysel Ethernet çerçevesi vardı. 60 baytın tamamı bağımsız host beklentisiyle eşleşti. Bu gözlem yalnız sabit çerçeve deneyine aittir. Altı tarama/keşif/pentest hedefi için yürütücü taşıması ve hedef başına TCG/KVM/pcap kanıtı eksiktir. H13r için S238, S239 ve S240 dalga 18 envanterinde red kanıtıyla kayıtlı. Bu dalgada korumalar açıkken calistir_kem_os_ayristirici ve calistir_bm_x86_ag_saglamlik koşuldu. Ağ ayrıştırıcılarının güvenlik kontrollerini kaldıran üç negatif bu dalgada tekrar çalıştırılmadı.
+
+## Bölüm 17 — Son regresyon
+
+| Koşum | Taban süre | Son süre | Son kapı sayısı | ARM kapı sayısı | ARM kapı süre toplamı |
+|---|---:|---:|---:|---:|---:|
+| kvm-10 | 26:10 | 27:59 | 215 | 23 | 8:35 |
+| tcg-10 | 24:30 | 25:20 | 215 | 23 | 6:25 |
+| kvm-20 | — | 20:13 | 215 | 23 | 7:37 |
+
+ARM süreleri saniye cinsindendir. Paralel kapı sürelerinin toplamı duvar süresini aşabilir.
+
+| ARM hedefi | Taban KVM | Taban TCG | Son KVM -j10 | Son TCG -j10 | Son KVM -j20 |
+|---|---:|---:|---:|---:|---:|
+| calistir_arm_ag_yalitim | — | — | 17.42 | 14.43 | 15.00 |
+| calistir_arm_bag_nesli | — | — | 18.68 | 19.55 | 16.81 |
+| calistir_arm_blok_bolum | — | — | 5.73 | 2.87 | 5.51 |
+| calistir_arm_fat32 | — | — | 19.90 | 15.47 | 15.59 |
+| calistir_arm_fat_kabuk | — | — | 4.27 | 2.37 | 4.66 |
+| calistir_arm_fd | — | — | 22.73 | 17.14 | 20.35 |
+| calistir_arm_fd_yalitim | — | — | 27.79 | 25.93 | 27.94 |
+| calistir_arm_mcs_ilerleme | — | — | 109.98 | 41.30 | 89.69 |
+| calistir_arm_smp | 21.33 | 13.99 | 22.14 | 14.77 | 23.05 |
+| calistir_arm_smp_asiri | — | — | 27.11 | 17.57 | 23.85 |
+| calistir_arm_smp_bellek | 6.01 | 4.16 | 19.41 | 15.94 | 15.75 |
+| calistir_arm_smp_ipi | 8.79 | 5.87 | 22.03 | 18.00 | 19.06 |
+| calistir_arm_smp_kilit | 6.43 | 5.20 | 19.38 | 18.98 | 16.65 |
+| calistir_arm_smp_paralel | 25.89 | 14.70 | 36.75 | 27.35 | 36.03 |
+| calistir_arm_smp_saglamlik | 10.62 | 7.65 | 24.24 | 21.61 | 21.21 |
+| calistir_arm_smp_surec | 5.39 | 4.70 | 19.24 | 15.80 | 15.82 |
+| calistir_arm_smp_tlb | 4.76 | 4.14 | 18.56 | 16.23 | 13.36 |
+| calistir_arm_zaman_orani | 8.09 | 6.57 | 18.97 | 19.96 | 16.34 |
+| calistir_capstone_arm | — | — | — | — | — |
+| calistir_crashfs_test_arm | — | — | — | — | — |
+| calistir_dhcp_lease_test_arm | — | — | — | — | — |
+| calistir_dhcp_test_arm | — | — | — | — | — |
+| calistir_diag_heap_yaz_arm | — | — | — | — | — |
+| calistir_dns_ptr_test_arm | — | — | — | — | — |
+| calistir_dns_resolver_test_arm | — | — | — | — | — |
+| calistir_dns_test_arm | — | — | — | — | — |
+| calistir_dosya_test_arm | — | — | — | — | — |
+| calistir_fs_journal_test_arm | — | — | — | — | — |
+| calistir_geri_al_test_arm | — | — | — | — | — |
+| calistir_guvenlik_bombardiman_test_arm | — | — | — | — | — |
+| calistir_guvenlik_kalici_test_arm | — | — | — | — | — |
+| calistir_guvenlik_oku_test_arm | — | — | — | — | — |
+| calistir_guvenlik_spawn_test_arm | — | — | — | — | — |
+| calistir_guvenlik_test_arm | — | — | — | — | — |
+| calistir_http_get_test_arm | — | — | — | — | — |
+| calistir_kalici_test_arm | — | — | — | — | — |
+| calistir_kanal_ipc_test_arm | — | — | — | — | — |
+| calistir_kanal_test_arm | — | — | — | — | — |
+| calistir_kem_os_arm | 8.74 | 7.94 | 23.34 | 22.68 | 22.82 |
+| calistir_kem_os_arm_ag | 33.91 | 28.18 | 36.09 | 36.25 | 37.18 |
+| calistir_kem_os_dtb_arm | — | — | — | — | — |
+| calistir_kernel_dizi_bare_metal | — | — | — | — | — |
+| calistir_ls_test_arm | — | — | — | — | — |
+| calistir_metin_test_arm | — | — | — | — | — |
+| calistir_minifs_crud_test_arm | — | — | — | — | — |
+| calistir_minifs_test_arm | — | — | — | — | — |
+| calistir_ntp_test_arm | — | — | — | — | — |
+| calistir_priority_test_arm | — | — | — | — | — |
+| calistir_qemu_smoke | 0.23 | 0.19 | 0.26 | 0.27 | 0.27 |
+| calistir_rtc_test_arm | — | — | — | — | — |
+| calistir_sched_test_arm | — | — | — | — | — |
+| calistir_shell_script_test_arm | — | — | — | — | — |
+| calistir_sil_test_arm | — | — | — | — | — |
+| calistir_sleep_test_arm | — | — | — | — | — |
+| calistir_smp4_test_arm | — | — | — | — | — |
+| calistir_smp_atomic_test_arm | — | — | — | — | — |
+| calistir_smp_barrier_test_arm | — | — | — | — | — |
+| calistir_smp_compute_test_arm | — | — | — | — | — |
+| calistir_smp_prodcons_test_arm | — | — | — | — | — |
+| calistir_smp_queue_test_arm | — | — | 0.50 | 0.40 | 0.38 |
+| calistir_smp_rwlock_test_arm | — | — | — | — | — |
+| calistir_smp_seqlock_test_arm | — | — | — | — | — |
+| calistir_smp_sort_test_arm | — | — | — | — | — |
+| calistir_smp_test_arm | — | — | — | — | — |
+| calistir_smp_ticket_test_arm | — | — | — | — | — |
+| calistir_spark_imaj_denetimi | — | — | 0.59 | 0.49 | 0.58 |
+| calistir_tcp_close_test_arm | — | — | — | — | — |
+| calistir_tcp_connect_test_arm | — | — | — | — | — |
+| calistir_tcp_test_arm | — | — | — | — | — |
+| calistir_traceroute_test_arm | — | — | — | — | — |
+| calistir_udp_test_arm | — | — | — | — | — |
+| calistir_userspace_dhcp_test_arm | — | — | — | — | — |
+| calistir_userspace_dns_test_arm | — | — | — | — | — |
+| calistir_userspace_fiber_test_arm | — | — | — | — | — |
+| calistir_userspace_http_test_arm | — | — | — | — | — |
+| calistir_userspace_jmp_test_arm | — | — | — | — | — |
+| calistir_userspace_malloc_test_arm | — | — | — | — | — |
+| calistir_userspace_net_test_arm | — | — | — | — | — |
+| calistir_userspace_ping_test_arm | — | — | — | — | — |
+| calistir_userspace_post_test_arm | — | — | — | — | — |
+| calistir_userspace_sched_test_arm | — | — | — | — | — |
+| calistir_userspace_shm_test_arm | — | — | — | — | — |
+| calistir_userspace_tcp_test_arm | — | — | — | — | — |
+| calistir_userspace_test_arm | — | — | — | — | — |
+| calistir_userspace_tftp_test_arm | — | — | — | — | — |
