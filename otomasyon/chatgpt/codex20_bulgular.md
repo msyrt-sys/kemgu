@@ -360,3 +360,10 @@ Taban 0x16a00000, kayma 2, LSR 0x16a00014, THR 0x16a00000. Mock THRE bitini yaln
 ELF giriş=0x40200000, LSR=0x16a00014, THR=0x16a00000, kaynak DC/DSB=2/4, nesne DC/DSB=30/32, build/spark-kontrol/smp_queue.elf
 ELF giriş=0x100200000, LSR=0x16a00014, THR=0x16a00000, kaynak DC/DSB=2/4, nesne DC/DSB=30/32, build/d20/14/yuksek/smp_queue.elf
 Kuyruk kaynak kodundaki iki cache bakımı ve dört DSB dizisi korundu. Bayrakla verilen yükleme tabanı eksik olduğunda hedef açık hata verdi. QEMU UART tabanlı negatif ELF içinde THR=0x9000000 ve LSR=0x9000014 görüldü. Yazmaç kayması doğru kalsa da host adres karşılaştırması kırmızı oldu. Gerçek yükleme tabanı, CPU_ON hedefi ve PSCI yöntemi fiziksel doğrulama gerektirir.
+
+## Bölüm 15 — Bağlama nesli ve FAT32 önbelleği
+
+tcg QMP nesiller 1/2/3, dizin maskeleri 1/2, çözüm 1/2
+kvm QMP nesiller 1/2/3, dizin maskeleri 1/2, çözüm 1/2
+x86 yazılabilir bağlama QMP nesli 7 → 8, ikinci istek sabit
+A bölümünde önceden doldurulan aynı FatSektor nesnesi B kökü seçilince yeniden çözüldü. İki bölümün dizinleri hostta bağımsız okundu. Sabotaj: kvm QMP nesiller 0/0/1, dizin maskeleri 1/1, çözüm 1/1. Aynı eski dizin görünümü nedeniyle kâhin kırmızı oldu. İlk tam takımda sıfır uyarı kapısı Spark UART için zorunlu derleme tanımlarını almıyordu. Aynı dosya mock hedefiyle aynı taban ve kaymayla derlendi. Tam takım başlangıç/bitiş: 2026-11-29T23:36:36+03:00 / 2026-11-30T00:02:28+03:00, rc=0.

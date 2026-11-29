@@ -1,0 +1,38 @@
+küresel değişken avv_rapor: tam64=0;
+işlev avv_dizin(d: &değişken KabukDisk,f: &değişken FatSektor) -> tam64 {
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/"};
+    eşleş kd_liste(d,y,f) { hata(e) => { uart_satir(e); ver -1; } tamam(xs) => {
+        değişken kod: tam64=0;
+        için g: xs {
+            eğer yol_bilesen_esit(g.ad,"ESKI") { kod=kod|1; }
+            eğer yol_bilesen_esit(g.ad,"YENI") { kod=kod|2; }
+        }
+        ver kod;
+    } }
+}
+işlev main() -> tam32 {
+    değişken base: tam64=vblk_bul();
+    eğer base==0 veya vblk_kur(base)!=0 { ver 1; }
+    eşleş av_bagla(base) { hata(e) => { uart_satir(e); } tamam(disk) => {
+        değişken d: KabukDisk=disk;
+        değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/"};
+        eşleş kd_fat(&değişken d,y) { hata(e) => { uart_satir(e); } tamam(fat) => {
+            değişken f: FatSektor=fat;
+            güvensiz {
+                avv_rapor=malloc(64) olarak tam64;
+                eğer avv_rapor==0 { ver 1; }
+                kg_yaz64(avv_rapor,kd_icerik_surumu);
+                kg_yaz64(avv_rapor+8,avv_dizin(&değişken d,&değişken f));
+                kg_yaz64(avv_rapor+16,f.cozum_sayisi olarak tam64);
+                eğer değil av_kok_sec(&değişken d,1) { ver 1; }
+                kg_yaz64(avv_rapor+24,kd_icerik_surumu);
+                kg_yaz64(avv_rapor+32,avv_dizin(&değişken d,&değişken f));
+                kg_yaz64(avv_rapor+40,f.cozum_sayisi olarak tam64);
+                av_ayir(&değişken d);
+                kg_yaz64(avv_rapor+48,kd_icerik_surumu); kg_yaz64(avv_rapor+56,d.kok olarak tam64);
+            }
+            uart_satir("ARM BAG NESLI SON"); ver 0;
+        } }
+    } }
+    ver 1;
+}

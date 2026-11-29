@@ -40,7 +40,8 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
             } }
         }
     } }
-    eğer d.kok<0 { ver hata("FAT32 kok yok"); }
+    değişken ilk: tam32=d.kok; d.kok= -1;
+    eğer değil av_kok_sec(&değişken d,ilk) { ver hata("FAT32 kok yok"); }
     ver tamam(d);
 }
 // Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
@@ -74,7 +75,7 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
                 tamam(p) => {
                     eşleş av_esitle(d.taban,k,p) {
                         hata(e) => { k.kesik=doğru; dizi_yaz(d.baglar,y.indeks,k); ver hata(e); }
-                        tamam(v) => { ver tamam(v); }
+                        tamam(v) => { kd_bag_degisti(); ver tamam(v); }
                     }
                 }
             }
@@ -131,6 +132,7 @@ işlev av_komut(d: &değişken KabukDisk,s: metin) -> sonuç<mantıksal,metin> {
     değişken cmd: metin=kd_bas(s,ayir);
     değişken arg: metin=kd_kalan(s,ayir);
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
+    eğer bm_esit(cmd,"ayir") { av_ayir(d); ver tamam(doğru); }
     eğer bm_esit(cmd,"pwd") { uart_satir(d.cwd); ver tamam(doğru); }
     değişken son: metin="";
     eğer bm_esit(cmd,"yaz") veya bm_esit(cmd,"cp") veya bm_esit(cmd,"mv") {
@@ -158,6 +160,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                         hata(e) => { uart_metin("HATA "); uart_satir(e); } tamam(v) => { }
                     }
                 }
+                eğer d.kok<0 { güvensiz { free(p olarak *tam8); } ver; }
                 i=0; uzun=yanlış; uart_metin("kemgu> ");
             } değilse {
                 cr=yanlış;
@@ -166,5 +169,23 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 değilse eğer ch>=32 { uzun=doğru; }
             }
         }
+    }
+}
+
+işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
+    eğer no<0 veya no>=dizi_boyut(d.baglar) { ver yanlış; }
+    değişken yeni: KabukBag=dizi_al(d.baglar,no);
+    eğer yeni.kayit.bolum.esp veya yeni.kesik { ver yanlış; }
+    eğer d.kok==no { ver doğru; }
+    eğer d.kok>=0 {
+        değişken eski: KabukBag=dizi_al(d.baglar,d.kok);
+        eski.yazilabilir=yanlış; eski.kayit.kok=yanlış; dizi_yaz(d.baglar,d.kok,eski);
+    }
+    d.kok=no; yeni.yazilabilir=doğru; yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
+    d.cwd="/"; kd_bag_degisti(); ver doğru;
+}
+işlev av_ayir(d: &değişken KabukDisk) {
+    eğer d.kok>=0 {
+        d.kok= -1; d.baglar=[]; d.cwd="/"; kd_bag_degisti();
     }
 }

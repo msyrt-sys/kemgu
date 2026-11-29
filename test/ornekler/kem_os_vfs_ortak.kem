@@ -4,6 +4,7 @@ kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sekto
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    kv_bag_guncelle(f,k);
     değişken i: tam32 = 0;
     iken i < 257 {
         eşleş fat_sektor_bilgi(f,y.yol) {
@@ -17,6 +18,7 @@ işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
 }
 işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     eğer bm_esit(k.kayit.ad,"/ram") { ver ramfs_parcalar(&d.ram,g,ofs,n); }
+    kv_bag_guncelle(f,k);
     değişken i: tam32 = 0;
     iken i < 257 {
         eşleş fat_sektor_okuma_plani(f,g,ofs,n) {
@@ -30,6 +32,7 @@ işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor
 }
 işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    kv_bag_guncelle(f,k);
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş kv_parcalar(d,k,f,g,ofs,n) { hata(e) => { ver hata(e); } tamam(ps) => {
         değişken out: Dizi<dtam8> = [];
@@ -95,6 +98,7 @@ işlev ksv_hata(e: metin) -> tam64 {
 işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_liste(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    kv_bag_guncelle(f,k);
     değişken i: tam32 = 0;
     iken i < 257 {
         eşleş fat_sektor_listele(f,y.yol) {
@@ -214,4 +218,18 @@ işlev kd_komut_yol(d: &değişken KabukDisk,cmd: metin,yol: metin,son: metin) -
             } }
         } }
     } }
+}
+
+// İki bağ aynı FAT geometrisine ve küme numaralarına sahip olabilir.
+// Sektör ve çözülmüş dizin kayıtları aynı nesilde birlikte yenilenir.
+işlev kv_bag_guncelle(f: &değişken FatSektor,k: KabukBag) {
+    değişken surum: tam64=0;
+    güvensiz { surum=kd_icerik_surumu; }
+    eğer f.bag_surumu!=surum {
+        f.bpb=k.bpb; f.kayitlar=[]; f.dizinler=[]; f.gerekli=0; f.bag_surumu=surum;
+    }
+}
+küresel değişken kd_icerik_surumu: tam64=0;
+çıplak işlev kd_bag_degisti() {
+    güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
 }

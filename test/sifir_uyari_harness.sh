@@ -24,7 +24,7 @@ CC_UYARI=${CC_UYARI:-gcc}
 BAYRAK="-Wall -Wextra -Wpedantic -std=c11"
 command -v "$CC_UYARI" >/dev/null 2>&1 || { echo "🔴 HATA: $CC_UYARI yok — kapı KOŞMADI"; exit 1; }
 
-# ⚠ DORT `runtime/` DOSYASI `-DKEMGU_BARE_METAL` ya da `-DKEMGU_UART_MOCK`
+# Bazı `runtime/` dosyaları `-DKEMGU_BARE_METAL` ya da `-DKEMGU_UART_MOCK`
 # GEREKTIRIR ve olmadan BILEREK `#error` verir (panik · uart_16550 ·
 # uart_pl011 · yazdir_bare). Ilk surumumde bunlari "DERLEME HATASI" saydim —
 # kusur KODDA DEGIL, KAPIDAYDI. Makefile host tarafinda `-DKEMGU_UART_MOCK`
@@ -47,7 +47,12 @@ for f in src/*.c runtime/*.c; do
     [ -f "$f" ] || continue
     dosya=$((dosya+1))
     # 2>&1: uyarilar stderr'e gider. Hata da olsa yakalanir (asagida ayrilir).
-    $CC_UYARI $BAYRAK -Isrc $EK_TANIM -c "$f" -o "$TMP/o.o" >>"$LOG" 2>&1 || echo "DERLEME-HATASI: $f" >> "$LOG"
+    # Spark sürücüsünü UART mock hedefiyle aynı platform tanımlarıyla derle.
+    aygit_tanimi=""
+    if [ "$f" = runtime/kdl_runtime_uart_16550_mmio.c ]; then
+        aygit_tanimi="-DKDL_16550_TABAN=0x16a00000 -DKDL_16550_KAYMA=2"
+    fi
+    $CC_UYARI $BAYRAK -Isrc $EK_TANIM $aygit_tanimi -c "$f" -o "$TMP/o.o" >>"$LOG" 2>&1 || echo "DERLEME-HATASI: $f" >> "$LOG"
 done
 
 if [ "$dosya" -eq 0 ]; then

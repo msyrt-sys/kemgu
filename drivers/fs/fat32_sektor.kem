@@ -8,10 +8,10 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { lba: tam64; veri: Dizi<dtam8>; }
 genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; kayitlar: Dizi<FatKayit>; }
-genel yapı FatSektor { bpb: Fat32Bpb; kayitlar: Dizi<FatSektorKaydi>; gerekli: tam64; dizinler: Dizi<FatDizinKaydi>; cozum_sayisi: tam32; }
+genel yapı FatSektor { bpb: Fat32Bpb; kayitlar: Dizi<FatSektorKaydi>; gerekli: tam64; dizinler: Dizi<FatDizinKaydi>; cozum_sayisi: tam32; bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0 });
+    ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
 }
 genel işlev fat_sektor_koy(s: &değişken FatSektor, lba: tam64, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer lba < 0 veya lba >= s.bpb.toplam_sektor veya dizi_boyut(veri) != 512 { ver hata("sektor araligi"); }

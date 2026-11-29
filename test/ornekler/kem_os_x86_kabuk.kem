@@ -178,7 +178,7 @@ işlev kd_bolum_ekle(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: m
                     değişken k: BagKaydi = BagKaydi { ad:bag_ad(bol),bolum:bol,kok:yanlış };
                     eğer (oku_u8(b,65)&1) != 0 { bm_yaz(metin_birlestir("UYARI kirli FAT32 ",k.ad)); }
                     değişken yeni: KabukBag = KabukBag { indeks:indeks,bolum:p,kayit:k,bpb:bp,yazilabilir:yanlış,kirli:yanlış,kesik:yanlış };
-                    dizi_ekle(d.baglar,yeni);
+                    dizi_ekle(d.baglar,yeni); kd_bag_degisti();
                     ver tamam(doğru);
                 } }
             }
@@ -207,7 +207,7 @@ işlev kd_gecici_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
                 değişken bol: BagBolum = BagBolum {aygit:"gecici",aygit_no:0,bolum_no:0,lba:0,seri:0,esp:yanlış};
                 değişken kayit: BagKaydi = BagKaydi {ad:"/ram",bolum:bol,kok:yanlış};
                 değişken geo: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:8,ayrilmis:0,fat_sayisi:0,toplam_sektor:adet,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:say olarak tam64};
-                d.ram_bag=dizi_boyut(d.baglar); d.ram=ramfs_yeni(taban,say);
+                d.ram_bag=dizi_boyut(d.baglar); d.ram=ramfs_yeni(taban,say); kd_bag_degisti();
                 dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:kayit,bpb:geo,yazilabilir:doğru,kirli:yanlış,kesik:yanlış});
                 ver tamam(doğru);
             } }
@@ -345,6 +345,7 @@ işlev kd_hub_bagli(d: &değişken KabukDisk,i: tam32) -> mantıksal {
     ver a.nesil_adres == 0 veya kem_mmio_oku64(a.nesil_adres) == a.nesil;
 }
 işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken eski_kok: tam32=d.kok;
     değişken acilis: seçimlik<AcilisBolumu> = hiç;
     eşleş uefi_acilis_bolumu() {
         hata(e) => { bm_yaz(metin_birlestir("UYARI ",e)); }
@@ -399,6 +400,7 @@ işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
             bm_yaz(d.uyari);
         }
     }
+    eğer eski_kok!=d.kok { kd_bag_degisti(); }
     ver tamam(doğru);
 }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
@@ -429,6 +431,7 @@ işlev kd_yazilabilir(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,m
                 hata(e) => { ver hata(e); }
                 tamam(v) => {
                     eşleş kd_durum(d,&değişken k,doğru) { hata(e) => { ver hata(e); } tamam(w) => { } }
+                    eğer değil k.yazilabilir { kd_bag_degisti(); }
                     k.yazilabilir=doğru;
                     dizi_yaz(d.baglar,i,k);
                     ver tamam(doğru);
@@ -509,7 +512,7 @@ işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<
     }
     ver tamam(doğru);
 }
-küresel değişken kd_icerik_surumu: tam64 = 0;
+
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
@@ -841,7 +844,10 @@ işlev ks_sonlandir(y: tam64,b: &değişken KsvBaglam) -> tam64 {
 }
 işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64) -> sonuç<mantıksal,metin> {
     eşleş ag_ecm_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
-    eşleş bh_hub_isle(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    değişken once: tam32=kd_bagli_say(d);
+    değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);
+    eğer kd_bagli_say(d)!=once { kd_bag_degisti(); }
+    eşleş olay { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ag_ecm_sec(x,xb); ver kd_hub_diskleri(d,x,xb);
 }
@@ -3418,4 +3424,10 @@ işlev main() -> tam32 {
         eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); kem_qemu_cik(1); } tamam(v) => { } }
     } }
     } } ver 0;
+}
+
+işlev kd_bagli_say(d: &değişken KabukDisk) -> tam32 {
+    değişken n: tam32=0;
+    için k: d.baglar { eğer kd_hub_bagli(d,k.indeks) { n=n+1; } }
+    ver n;
 }

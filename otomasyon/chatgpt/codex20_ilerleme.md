@@ -71,3 +71,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Varsayılan yükleme adresi olmayan Spark imaj hedefi eklendi. İki ayrı host adresinde ELF girişleri, UART LSR/THR ve DC/DSB sayımları doğrulandı. PL011 QEMU kuyruk kapısı geçti. UART tabanı 0x09000000 yapılan imaj adres denetiminde reddedildi. Kartta açılış yapılmadı.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.
+
+## Bölüm 15 — Bağlama nesli ve FAT32 önbelleği
+
+Bağlama, ayırma ve yazma izni değiştiğinde nesil artıyor. Aynı isteğin tekrarı nesli korudu. TCG/KVM QMP, 14 x86 dosya kapısı ve KVM -j10 tam takım geçti. Kök değişiminde artış kaldırıldığında konuk eski dizini okudu.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 40 dakika.
