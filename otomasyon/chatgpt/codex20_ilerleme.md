@@ -77,3 +77,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Bağlama, ayırma ve yazma izni değiştiğinde nesil artıyor. Aynı isteğin tekrarı nesli korudu. TCG/KVM QMP, 14 x86 dosya kapısı ve KVM -j10 tam takım geçti. Kök değişiminde artış kaldırıldığında konuk eski dizini okudu.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 40 dakika.
+
+## Bölüm 16 — Ağ yalıtımı ve H13r kayıtları
+
+Kapalı QEMU hub’ında sabit çerçeve deneyi TCG ve KVM’de geçti. H13r korumaları etkin halde ayrıştırıcı ve x86 ağ sağlamlık kapıları geçti. Üç koruma kaldırma sabotajı bu dalgada uygulanmadı. Altı tarama/keşif hedefi yeni yürütücüye taşınmadı.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 13 dakika.
