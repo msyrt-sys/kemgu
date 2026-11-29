@@ -23,7 +23,7 @@ Eşleme kaldırılırken geçersiz PTE yayımlanır. DSB ISHST, TLBI VAE1IS veya
 
 ## EL0 süreçlerinin zamanlanması
 
-Her CPU bir hazır maskesine sahiptir. Boş CPU başka bir kuyruğun hazır sürecini kilit altında devralır. Zamanlayıcı genel ve SIMD yazmaçlarını, FP durumunu, ELR, SPSR ve SP_EL0’ı taşır. Her süreç ayrı ASID/TTBR0 ve 16 özel veri/yığın sayfası kullanır. Dosya ve aygıt çağrıları BSP’ye iletilir. Dört vCPU’lu kapı dört PID’nin çalıştığı çekirdekleri ve TTBR0 değerlerini QMP ile, dosya içeriğini konuk dışından doğruladı. ARM dosya çağrıları yol kullanır. Süreç başına fd kapısı x86’da çalışır. [Süreç uygulaması](../runtime/mimari/arm64/kem_surec_hw.kem) · [Süreç kapısı](../tests/qemu/arm_surec_kahin.py)
+Her CPU bir hazır maskesine sahiptir. Boş CPU başka bir kuyruğun hazır sürecini kilit altında devralır. Zamanlayıcı genel ve SIMD yazmaçlarını, FP durumunu, ELR, SPSR ve SP_EL0’ı taşır. Her süreç ayrı ASID/TTBR0 ve 16 özel veri/yığın sayfası kullanır. Dosya ve aygıt çağrıları BSP’ye iletilir. Dört vCPU’lu kapı dört PID’nin çalıştığı çekirdekleri ve TTBR0 değerlerini QMP ile, dosya içeriğini konuk dışından doğruladı. ARM dosya ABI v2 süreç başına 16 yuva kullanır. Eski 17/18 çağrıları yol almayı sürdürür. 40–54 isteklerinin dosya işlemlerini BSP, çağıran sürecin sayfa tablosunda yürütür. [Süreç uygulaması](../runtime/mimari/arm64/kem_surec_hw.kem) · [Süreç kapısı](../tests/qemu/arm_surec_kahin.py)
 
 ## Spark ve QEMU ölçümleri
 
@@ -38,3 +38,13 @@ Aşağıdaki ölçümler sekiz vCPU’lu konuğa aittir. Başlatma aralığı ye
 1/2/4/8 süreç × 1/2/4/8 vCPU × TCG/KVM ile yapılan 32 asal hesabının her biri 33.554.432 altındaki 2.063.689 asalı buldu. Konuğun CNTVCT ölçümü hesaplama aralığını kapsar. Dört süreçte KVM 1→4 vCPU hızlanması 2,770×, iş tek çekirdeğe bağlandığında 1,018× oldu. Her iki koşum için eşik 1,5× idi. [Hücrelerin süreleri ve bağımsız hesap](../otomasyon/chatgpt/codex19_bulgular.md) · [ARM yürütücüsünü çalıştırma](KEMGU_Test_Altyapisi.md)
 
 D-490 için Spark KVM’de temiz ve önbellek bakımı çıkarılmış imajlarda yapılan 400 başlatma aynı toplamı verdi. Fiziksel kart üzerinde MMU’su kapalı işlemcilerle ilgili karar açıktır. [D-490 donanım kontrol listesi](ARM64_Fiziksel_Donanim_Kontrol_Listesi.md) · [Sabotaj envanteri](KEMGU_OS_Sabotaj_Envanteri.md)
+
+## Kilit ilerlemesi ve EL2 girişi
+
+MCS kilidini bırakan CPU, son düğüm kendisiyken kuyruğun sonunu sıfırlar. Eski kodda başarısız bir store-exclusive, arkaya başka düğüm gelmiş gibi yorumlanıyordu. Arkada işçi yokken bekleyiş sürüyordu. Güçlü karşılaştırma artık rezervasyon kaybında yüklemeyi yineler. Kuyruk devrinde SEV bekleyene haber verir. TCG ve KVM'de serbest yerleşimle ve iki vCPU’yu tek host CPU’ya sabitleyerek 100'er açılış yapıldı. 400/400 açılışta her işçi 5000 tur bitirdi. Edinme bariyerini zayıflatan deneyde 100 KVM açılışının hiçbirinde eksik sayım gözlenmedi.
+
+Bilet kilidinde bekleyen CPU, sırası gelen bileti LDAXR ile okuyup WFE’ye girer. Bırakan CPU yeni sırayı yayınlar ve SEV gönderir. Sekiz vCPU iki host CPU’yu paylaşırken eski imaj 20 saniyede 4786/16384 işte kaldı. Yeni ölçümde her CPU 2048 işi FIFO sırasında bitirdi. En uzun tamamlanan tur 0,649 saniyeydi.
+
+İki vCPU’lu KVM konuğunda yayınlı TLBI ile aynı sanal adresteki 1000 yükleme iki ayrılmış fiziksel sayfanın beklenen değerini verdi. Sadece yerel TLBI yapılan ayrı deneyde diğer vCPU, sayfaya dokunmadan AT/PAR_EL1 ile çeviriyi sorguladı. 1000 sorguda eski eşleme sayısı sıfırdı. Yerel kipte eski veri yüklenip yüklenemediği ölçülmedi. D-490 için kart ölçümü açık.
+
+EL2 girişinde boot kodu HCR_EL2.RW, sayaç erişimi ve EL1 dönüş durumunu kurar. GICv2 ve GICv3 ile TCG'de QMP reseti EL2, tam OS sonunu EL1 olarak okudu. Eski girişte çekirdeğin eşleme denemesi ESR 0x96000010 ve FAR 0x50000000 ile EL2'ye düşüyordu. HCR_EL2.RW ayarı çıkarılınca ilk EL1 dönüşünde tanımsız komut alındı. [Ayrıntılı sayımlar ve ölçüm sınırları](../otomasyon/chatgpt/codex20_bulgular.md)

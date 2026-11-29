@@ -116,3 +116,15 @@ Seri kapısı beklenen **tam satırı** görünce QEMU’yu kapatır. Süre üst
 | KVM, -j20 | 19 dk 02 sn | 123,4 sn | 34 |
 
 Üç koşum da rc=0 verdi. Süre bütçeleri varsayılan raporda uyarıdır. Stres koşusunda daha çok kapı eşzamanlı çalıştığı için tam takım süresi düşerken tekil süre aşımlarının sayısı arttı. Üç tekil koşumda da geçen 67 ARM hedefinin toplamı eski TCG tariflerinde 1134,15 sn, yeni TCG tariflerinde 99,69 sn ve KVM’de 135,16 sn idi. KVM ile çalıştırılan OS hedefi ayrıca iki TCG denetimi içerir. Tam takım tablosunun ARM sütunu bütçe sınıflandırmasını kullanır. [Başlangıç ve bölüm 19 kapı tabloları](../otomasyon/chatgpt/codex19_bulgular.md)
+
+## Dalga 20 tam takım ölçümü
+
+Aynı kısa worktree'de `KEMGU_ARM_HIZ=kvm` ve `KEMGU_ARM_HIZ=tcg` ile ayrı `make -j10 --output-sync=target test_tumu` ölçümleri alındı. Stres koşumu KVM ile `-j20` kullandı. Her koşum kendi ZAMAN_KAYDI dosyasına yazdı. Kısa çalışma yolu önemlidir, QMP soket adı Linux'ta 108 baytlık sun_path alanına sığmalıdır.
+
+| Koşum | Taban süre | Son süre | Son kapı sayısı | ARM kapı sayısı | ARM kapı süre toplamı |
+|---|---:|---:|---:|---:|---:|
+| kvm-10 | 26:10 | 27:59 | 215 | 23 | 8:35 |
+| tcg-10 | 24:30 | 25:20 | 215 | 23 | 6:25 |
+| kvm-20 | — | 20:13 | 215 | 23 | 7:37 |
+
+[ARM kapılarının tek tek süreleri ve taban karşılaştırması](../otomasyon/chatgpt/codex20_bulgular.md)

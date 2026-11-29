@@ -272,3 +272,24 @@ Bir deneyin kâhini kırdığı ortam aşağıda belirtilmiştir. Ayrı sütunla
 | 18 | Başlatılan iki bağlama aynı boş fd tablosu verildi | Adres sahipliği denetimi açılışta durdurdu. Normal fd kapısı tamamlanamadı. Açık dosya taşıyan canlı bir tablo paylaşılmadı. |
 
 Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bölüm kaydında yer alır. [Dalga 19 bulguları](../otomasyon/chatgpt/codex19_bulgular.md)
+
+## Dalga 20 deneyleri
+
+| Bölüm | Ayrı imaj veya kopyadaki değişiklik | Ölçülen sonuç |
+|---|---|---|
+| 2 | MCS edinme bariyeri zayıflatıldı | 100 KVM açılışında kayıp gözlenmedi. Süre aşımı tanısının kaldırıldığı ayrı imajı tanı kapısı reddetti. |
+| 3 | Bilet kilidinde STLR yerine STR | 20/20 sayım doğru. Fiziksel bellek sıralaması için bu ölçüm tek başına kanıt vermedi. |
+| 4 | Yerel TLBI | Ayrılmış sayfalarda uzak CPU’nun 1000 AT/PAR_EL1 sorgusunda eski çeviri 0. Yerel kipte eski eşlemeyi veri yükleyerek kullanma deneyi uygulanmadı. |
+| 5 | HCR_EL2.RW ayarı çıkarıldı | ELR 0x40080090, ESR 0x3a000000; tam OS son satırı gelmedi. |
+| 6 | GPT başlık CRC karşılaştırması çıkarıldı | Bozuk başlıkla bölüm listesi tamamlandı, bağımsız kâhin kırmızı. |
+| 7 | Ortak EROFS eşlemesi EIO oldu | x86 yazdene.elf çıkışı 0 yerine 23. |
+| 8 | FAT zinciri sektörlerinin diske yazılması atlandı | Konuk başarı bildirdi, mcopy dosyayı okuyamadı (rc=1). |
+| 9 | EFAULT yerine EINVAL | Aralık denetimi korunarak yapılan hata kodu deneyinde EL0 çıkışı 12. Çekirdek belleği okuma sabotajı uygulanmadı. |
+| 10 | Kabul sırasında iki süreç aynı boş fd tablosunu istedi | İkinci sahip reddedildi. ARM FD KURULUM HATA. |
+| 11 | mv kaynak silme adımı çıkarıldı | mdir kaynak girdisini de buldu. |
+| 13 | 16550 yazmaç kayması sıfırlandı | İlk LSR adresi beklenen 0x16a00014 değerini sağlamadı. |
+| 14 | 16550 sürücüsü QEMU PL011 tabanına bağlandı | Son ELF'teki LSR ve THR adresleri Spark beklenenlerinden ayrıldı. |
+| 15 | Etkin kök değişiminde nesil artışı atlandı | İkinci kökte ilk kökün dizin görünümü okundu. |
+| 16 | H13r önceki ölçüm kayıtları incelendi | S238, S239 ve S240 bu dalgada yeniden uygulanmadı. |
+
+İlk taban ve Spark donanımını okuma bölümlerinde sabotaj istenmedi. [Koşumlar ve ölçüm sınırları](../otomasyon/chatgpt/codex20_bulgular.md)

@@ -28,7 +28,7 @@ GPT ve MBR konuk/host bölüm listeleri iki hızlandırıcıda eşleşti. Bozuk 
 
 ## Bölüm 7 — Ortak VFS
 
-13 işlev ve ortak FAT hata kodları ayrıldı. 14 x86 kapısı taşınmadan önce ve sonra geçti. Çerçeve/heap örnekleri bulgularda. ROFS eşlemesini değiştirince x86 kullanıcısı 23 ile çıktı ve kapı kırmızı oldu. Ortak kapılar yeşil. Süre 16 dakika.
+13 işlev ve ortak FAT hata kodları ayrıldı. 14 x86 kapısı taşınmadan önce ve sonra geçti. 50 tekrarda boş çerçeve sayıları, süreç heap artışı ve kabuk heap başlangıç ve bitiş değerleri eşleşti. Komut başına ara heap örneklerinin bir bölümü farklıydı. ROFS eşlemesini değiştirince x86 kullanıcısı 23 ile çıktı ve kapı kırmızı oldu. Ortak kapılar yeşil. Süre 16 dakika.
 
 ## Bölüm 8 — ARM FAT32 ve ortak VFS
 
@@ -95,3 +95,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Üç tam koşum rc=0. Süreler ayrı kayıt dosyalarından alındı. Regresyon bölümünde yeni sabotaj tanımlanmadı.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 74 dakika.
+
+## Bölüm 18 — Belge ve teslim denetimi
+
+ARM SMP, dosya ABI, H8/H14 yol haritası, Spark fiziksel hazırlığı, sabotaj envanteri ve test altyapısı güncellendi. Son ortak kapılar, ABI, Spark statik imajı ve FAT bağlama nesli geçti. Belge bölümünde yeni sabotaj tanımlanmadı.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.

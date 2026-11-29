@@ -253,6 +253,9 @@ büyümesi beklenir → derleme altyapısı (H1) önemlidir.
 
 ## H8. Dosya sistemi
 
+ARM64 QEMU virt üzerinde virtio-mmio diskin GPT/MBR bölümleri, FAT32 okuma/yazma, 40–54 dosya çağrıları ve süreç fd yalıtımı çalışır. Bölümlü diskteki kabuk on dosya komutunu ortak VFS üzerinden yürütür. Ham disk minifs kapısı ayrıca çalışır. H8 için host mtools doğrulaması, ortak VFS'nin x86 karşılaştırması ve bağlama nesli ölçümleri dalga 20 bulgularındadır. [Ölçüm kayıtları](../otomasyon/chatgpt/codex20_bulgular.md)
+
+
 - [x] **H8a (✓ D-766/dalga 16 (calistir_bm_x86_ramdisk)) [M] VFS katmanı:** düğüm, açık dosya, dosya tanımlayıcı tablosu (LOOP E3d),
       yol çözümleme (`/`, `.`, `..`), bağlama noktası (`/` = AÇILIŞ bölümü, `/ram`,
       `/diskler/*` — H8j).
@@ -400,7 +403,7 @@ büyümesi beklenir → derleme altyapısı (H1) önemlidir.
 - [x] **H13o** Paket kurucu. `calistir_bm_x86_paket`
 - [x] **H13p** USB CDC-ECM. `calistir_bm_x86_usb_ag`
 - [x] **H13q** ARM virtio-mmio köprüsü. `calistir_kem_os_arm_ag`
-- [x] **H13r** Ağ ayrıştırıcıları ve kaynak sınırları. `calistir_kem_os_ayristirici`, `calistir_bm_x86_ag_saglamlik`. Üç koruma kaldırma sabotajı açık.
+- [x] **H13r** Ağ ayrıştırıcıları ve kaynak sınırları. `calistir_kem_os_ayristirici`, `calistir_bm_x86_ag_saglamlik`. Dalga 18 envanterinde S238–S240 için kırmızı sonuçlar kayıtlıdır. Dalga 20 bu üç korumayı kaldırarak yeniden ölçmedi. [Sabotaj kayıtları](KEMGU_OS_Sabotaj_Envanteri.md)
 - [x] **H13s** İki konuk ve NIC matrisi. `calistir_bm_x86_ag_iki`, `calistir_kem_os_pc_matris`
 - [x] **H13t** ABI ve derlenebilir ağ örnekleri. `calistir_bm_x86_belge15`
 
@@ -409,6 +412,9 @@ H13 işaretleri ilgili işlevin belirtilen kapıdan geçtiğini gösterir. Uygul
 IPv6 ve TLS bu dalganın kapsamı dışındadır.
 
 ## H14. Çok işlemci desteği
+
+Dalga 20, MCS kuyruğu ile bilet kilidini aşırı abonelikte ve EL2 → EL1 yolunu TCG'de doğruladı. Yerel TLB çeviri sorgusu ve fiziksel kartta önbellek bakımı için kanıtın sınırları SMP belgesinde yer alır. [ARM SMP sonuçları](KEMGU_OS_ARM_SMP.md)
+
 
 ### x86
 

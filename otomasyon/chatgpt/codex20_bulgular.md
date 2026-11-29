@@ -469,3 +469,7 @@ ARM süreleri saniye cinsindendir. Paralel kapı sürelerinin toplamı duvar sü
 | calistir_userspace_tcp_test_arm | — | — | — | — | — |
 | calistir_userspace_test_arm | — | — | — | — | — |
 | calistir_userspace_tftp_test_arm | — | — | — | — | — |
+
+## Bölüm 18 — Belge ve teslim denetimi
+
+Açık ölçümler: KVM yerel TLBI sonrasında uzak veri yüklemesi, fiziksel kartta cache bakımı ve EL2 açılışı, gerçek boş yükleme adresi, PSCI yöntemi ve ikincil MPIDR’lar. Kernel belleğinin okunmasını sağlayan işaretçi sabotajı, H13r koruma kaldırmaları ve tarama hedeflerinin taşınması bu dalgada uygulanmadı. 16550 firmware hızının uygunluğu yalnız Linux konsolunda gözlendi. KVM ve TCG sonuçları son regresyon tablosunda ayrıdır.

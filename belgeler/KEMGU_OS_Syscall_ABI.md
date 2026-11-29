@@ -2,6 +2,8 @@
 
 x86_64'te `int 0x80` girişinde RAX çağrı numarasıdır. İlk üç argüman sırasıyla RDI, RDX ve RSI'dedir. Sonuç işaretli 64 bit olarak RAX'tadır. Diğer genel amaçlı yazmaçlar ve RFLAGS korunur. İkinci argümanın RDX'te kalması PVH ve mevcut kullanıcı koduyla uyumluluğu korur. v2 kullanıcı programları genel amaçlı yazmaçlarla derlenir. Kayan nokta ve SIMD komutları süreç kipinde #NM üretir.
 
+ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X1/X2 ilk üç argümanı taşır. İşaretli sonuç X0’dadır. 40–54 numaralarının kipleri ve hata kodları iki mimaride ortaktır. ARM'de 17 ve 18 numaraları eski minifs çağrılarıdır. Bölümlü diskte FAT32 dosyalarına erişmek için 41 ile bir fd açılır. [ARM kullanıcı sarmalayıcıları](../runtime/mimari/arm64/kem_dosya_abi.kem)
+
 | No | Çağrı | Argüman sayısı | Argümanlar | Dönüş | Mimari |
 | --- | --- | --- | --- | --- | --- |
 | 5 | eski_yaz | 1 | NUL sonlu kullanıcı metni | 0 veya eski hata | x86_64, arm64 |
@@ -17,21 +19,21 @@ x86_64'te `int 0x80` girişinde RAX çağrı numarasıdır. İlk üç argüman s
 | 25 | eski_ag_oku | 2 | Tampon, bayt kapasitesi | Alınan bayt veya eski hata | arm64 C |
 | 26 | eski_satir_oku | 2 | Tampon, bayt kapasitesi | Okunan bayt veya eski hata | x86_64, arm64 |
 | 27 | eski_saat | 0 | | RTC Unix saniyesi veya eski hata | arm64 C |
-| 40 | abi_surumu | 0 | | 2 | x86_64 |
-| 41 | ac | 2 | Yol, kip | Dosya tanımlayıcısı | x86_64 |
-| 42 | kapat | 1 | fd | 0 | x86_64 |
-| 43 | oku | 3 | fd, tampon, bayt kapasitesi | Okunan bayt, 0 dosya sonu | x86_64 |
-| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt | x86_64 |
-| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum | x86_64 |
-| 46 | bilgi | 2 | Yol, 32 baytlık Bilgi tamponu | 0 | x86_64 |
-| 47 | dizin_oku | 3 | Dizin fd'si, tampon, bayt kapasitesi | Yazılan bayt, 0 dizin sonu | x86_64 |
-| 48 | olustur_dizin | 1 | Yol | 0 | x86_64 |
-| 49 | sil | 1 | Dosya yolu | 0 | x86_64 |
-| 50 | sil_dizin | 1 | Boş dizin yolu | 0 | x86_64 |
-| 51 | yeniden_adlandir | 2 | Eski ve yeni dosya yolu | 0 | x86_64 |
-| 52 | calisma_dizini_al | 2 | Tampon, bayt kapasitesi | NUL hariç bayt sayısı | x86_64 |
-| 53 | calisma_dizini_degistir | 1 | Dizin yolu | 0 | x86_64 |
-| 54 | esitle | 0 | | 0 | x86_64 |
+| 40 | abi_surumu | 0 | | 2 | x86_64, arm64 |
+| 41 | ac | 2 | Yol, kip | Dosya tanımlayıcısı | x86_64, arm64 |
+| 42 | kapat | 1 | fd | 0 | x86_64, arm64 |
+| 43 | oku | 3 | fd, tampon, bayt kapasitesi | Okunan bayt, 0 dosya sonu | x86_64, arm64 |
+| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt | x86_64, arm64 |
+| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum | x86_64, arm64 |
+| 46 | bilgi | 2 | Yol, 32 baytlık Bilgi tamponu | 0 | x86_64, arm64 |
+| 47 | dizin_oku | 3 | Dizin fd'si, tampon, bayt kapasitesi | Yazılan bayt, 0 dizin sonu | x86_64, arm64 |
+| 48 | olustur_dizin | 1 | Yol | 0 | x86_64, arm64 |
+| 49 | sil | 1 | Dosya yolu | 0 | x86_64, arm64 |
+| 50 | sil_dizin | 1 | Boş dizin yolu | 0 | x86_64, arm64 |
+| 51 | yeniden_adlandir | 2 | Eski ve yeni dosya yolu | 0 | x86_64, arm64 |
+| 52 | calisma_dizini_al | 2 | Tampon, bayt kapasitesi | NUL hariç bayt sayısı | x86_64, arm64 |
+| 53 | calisma_dizini_degistir | 1 | Dizin yolu | 0 | x86_64, arm64 |
+| 54 | esitle | 0 | | 0 | x86_64, arm64 |
 | 55 | tus_bekle | 1 | 32 baytlık TuşOlayı tamponu | 0 | x86_64 |
 | 56 | saat | 1 | 48 baytlık Saat tamponu | 0 | x86_64 |
 | 57 | uyu | 1 | Milisaniye (0–60.000) | 0 | x86_64 |
