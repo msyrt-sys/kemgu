@@ -2701,6 +2701,17 @@ calistir_arm_smp: calistir_kem_os_arm
 		python3 tests/qemu/arm_smp_kahin.py $(BUILD)/kem_os.elf $(BUILD)/kem_os.img $(BUILD)/kem_user.elf; \
 	else echo "QEMU yok — ARM SMP matrisi atlandı."; fi
 
+# Fiziksel yükleme adresi kartın kullanılabilir bellek haritasından seçilir.
+export SPARK_YUKLEME_TABANI
+SPARK_ORTAK_NESNE = $(filter-out $(BUILD)/bm_a64_uart.o,$(BM_A64_OBJS))
+.PHONY: spark_smp_queue_imaji calistir_spark_imaj_denetimi
+spark_smp_queue_imaji: $(SPARK_ORTAK_NESNE)
+	python3 tests/qemu/spark_imaj.py $(BUILD)/spark $(SPARK_ORTAK_NESNE)
+
+test_tumu: calistir_spark_imaj_denetimi
+calistir_spark_imaj_denetimi: $(SPARK_ORTAK_NESNE) calistir_arm_uart_mmio32 calistir_smp_queue_test_arm
+	@SPARK_YUKLEME_TABANI=0x40200000 python3 tests/qemu/spark_imaj.py $(BUILD)/spark-kontrol $(SPARK_ORTAK_NESNE)
+
 .PHONY: calistir_arm_uart_mmio32
 test_tumu: calistir_arm_uart_mmio32
 calistir_arm_uart_mmio32: | $(BUILD)

@@ -354,3 +354,9 @@ Yönetici yetkisi gerektiren SPCR, FADT, MADT ve fiziksel bellek haritası komut
 ## Bölüm 13 — 16550 MMIO32
 
 Taban 0x16a00000, kayma 2, LSR 0x16a00014, THR 0x16a00000. Mock THRE bitini yalnız üçüncü okumada verdi. 0x00, 0x7f ve 0xff değişmeden yazıldı. Kayma 0 ile ilk okumada mock adres eşitliği kırmızı oldu. Bare-metal AArch64 nesnesi clang ile ayrıca derlendi. Firmware hız ayarı varsayımı kart kontrol listesinde.
+
+## Bölüm 14 — Spark kuyruk imajı
+
+ELF giriş=0x40200000, LSR=0x16a00014, THR=0x16a00000, kaynak DC/DSB=2/4, nesne DC/DSB=30/32, build/spark-kontrol/smp_queue.elf
+ELF giriş=0x100200000, LSR=0x16a00014, THR=0x16a00000, kaynak DC/DSB=2/4, nesne DC/DSB=30/32, build/d20/14/yuksek/smp_queue.elf
+Kuyruk kaynak kodundaki iki cache bakımı ve dört DSB dizisi korundu. Bayrakla verilen yükleme tabanı eksik olduğunda hedef açık hata verdi. QEMU UART tabanlı negatif ELF içinde THR=0x9000000 ve LSR=0x9000014 görüldü. Yazmaç kayması doğru kalsa da host adres karşılaştırması kırmızı oldu. Gerçek yükleme tabanı, CPU_ON hedefi ve PSCI yöntemi fiziksel doğrulama gerektirir.

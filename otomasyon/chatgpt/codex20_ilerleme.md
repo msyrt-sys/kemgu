@@ -65,3 +65,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 Derleme sabitleriyle çalışan ARM64 sürücüsü ve host mock geçti. Üç karakter için LSR dokuz kez, THR üç kez kullanıldı. Kayma 0 yapılan ikili ilk LSR adresini reddetti.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.
+
+## Bölüm 14 — Spark kuyruk imajı
+
+Varsayılan yükleme adresi olmayan Spark imaj hedefi eklendi. İki ayrı host adresinde ELF girişleri, UART LSR/THR ve DC/DSB sayımları doğrulandı. PL011 QEMU kuyruk kapısı geçti. UART tabanı 0x09000000 yapılan imaj adres denetiminde reddedildi. Kartta açılış yapılmadı.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.

@@ -252,6 +252,7 @@ calistir_shell_script_test_arm	60	qemu-arm
 calistir_sil_test_arm	60	qemu-arm
 calistir_sleep_test_arm	60	qemu-arm
 calistir_smp4_test_arm	60	qemu-arm
+calistir_spark_imaj_denetimi	60	qemu-arm
 calistir_smp_atomic_test_arm	60	qemu-arm
 calistir_smp_barrier_test_arm	60	qemu-arm
 calistir_smp_compute_test_arm	60	qemu-arm

@@ -313,3 +313,13 @@ sudo xxd -g1 -s 44 /sys/firmware/acpi/tables/APIC
 ### Spark 16550 UART yazma düzeni
 
 Bu sürücü, UART hızını ve çerçeve ayarlarını firmware'in kurduğunu varsayar. Taban 0x16a00000, yazmaç kayması 2 ve MMIO erişimi 32 bittir. Tek karakter için LSR (0x16a00014) içindeki THRE biti 0x20 olana kadar okur, ardından THR (0x16a00000) yazmacına karakteri yazar. Host mock üç karakterde dokuz LSR okuması ve üç THR yazması gördü. Kayma 0 yapılan ayrı ikili ilk adres denetiminde durdu. [MMIO32 sürücüsü](../runtime/kdl_runtime_uart_16550_mmio.c)
+
+### Spark imajını hostta inceleme
+
+`SPARK_YUKLEME_TABANI` için varsayılan tanımlı değildir. Fiziksel haritada seçilmiş ve imajın tamamını kapsayacak RAM aralığının 4 KiB hizalı başlangıcını bu değişkene vererek `make spark_smp_queue_imaji` çalıştırılır. Çıktılar `build/spark/smp_queue.elf` ve `build/spark/smp_queue.img` dosyalarıdır. `calistir_spark_imaj_denetimi`, yalnız host deneyi için 0x40200000 tabanını kullanır. ELF girişini, UART'ın LSR/THR adreslerini, kuyruktaki önbellek bakımını ve DSB sayımlarını konak araçlarıyla denetler. PL011 QEMU kuyruk deneyi ayrı bir imajdır.
+
+Ham imajı çalıştırmak için giriş düzeyi, kimlik eşlemesi, PSCI yöntemi, hedef MPIDR ve firmware'in bıraktığı UART hızının kartta doğrulanması gerekir. Ortak kuyruk programı CPU_ON için 0x1 hedefini ve HVC ardından SMC sırasını kullanır. Ortak çıplak MMU kodunun QEMU RAM eşlemesi kartın bellek haritasını temsil etmeyebilir. Bir ELF'in belli bir adrese bağlanabilmesi o adreste çalışacağını kanıtlamaz.
+
+Mehmet açılış yöntemini kartın firmware ve kurtarma koşullarına göre seçer. UEFI uygulaması yolu ayrı bir EFI yükleyicisi, uygun bellek ayırma ve Boot Services devrini gerektirir. Linux üzerinden `kexec` etkin sistemi ve çalışan işleri sonlandırır, ayrıca uygun çekirdek imaj biçimi ve firmware/PSCI devir koşullarını gerektirir. Bu dalgada yalnız konak derlemesi, statik inceleme ve QEMU ölçümü yapıldı.
+
+Konak denemesinde `SPARK_YUKLEME_TABANI=0x100200000 make spark_smp_queue_imaji` 20.516 baytlık ham imaj üretti. ELF giriş adresi 0x100200000, LSR 0x16a00014 ve THR 0x16a00000 olarak okundu. Bu adres yalnız bağlama deneyinde kullanıldı.
