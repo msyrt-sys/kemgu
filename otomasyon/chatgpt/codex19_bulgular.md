@@ -822,3 +822,14 @@ genel işlev artir() -> tam32 { güvensiz { say=say+1; ver say; } }
 ```
 
 Aynı dizindeki ana.kem, `kullan sayac::{ artir };` ve `işlev main() -> tam32 { ver artir()-1; }` içerir. Beklenen dönüş 0. Gerçek sonuç: `build/kemgu --llvm ana.kem` rc=1 «tanimsiz tanimlayici»; `build/codegen --llvm ana.kem` rc=0 fakat çıkan IR, clang ile bağlanırken «integer constant must have integer type» (add { ptr, ptr }, 1) verdi. Derleyiciler değişmedi. Üretim sayacı her FatSektor örneğinde; bağımsız test ölçümü derlenmiş dizin_coz girişinde.
+
+## Bölüm 18 — Süreç başına fd tablosu
+
+x86 QEMU’da gerçek iki kullanıcı süreci aynı fd numarasını kullandı. A, /ram/d19a.txt dosyasında A baytını okuyup fd 3 açıkken B’yi başlattı. B kendi tablosunda fd 3 henüz kapalıyken gerçek okuma/yazma/kapama çağrılarını yaptı, üçü de −EBADF (−9) döndü. B ayrı BZ dosyasını fd 3 olarak açtı, B baytını okudu ve fd açıkken çıktı. A wait sonrası kendi fd 3’ünden X baytını okuyup kapattı. Host iki PID artışını ve her dosyanın tüm içeriğini ayrıca kontrol etti. Mevcut çocuk süreci kapısı artık bu senaryoyu da çalıştırıyor. Özel koşum dört vCPU ve iki derleyici ile geçti.
+
+```text
+FD YALITIM A=2 B=3 fd=3 EBADF=-9/-9/-9 A=AX B=BZ
+FD YALITIM A=2 B=3 fd=3 EBADF=-9/-9/-9 A=AX B=BZ
+```
+
+Sabotajda ikinci bağlama birincinin gerçek, henüz boş fd tablosu verildi. Başlatma denetimi ham depoların aynı olduğunu buldu, gerçek FD kâhini «KABUK HATA surec fd tablosu ortak» ile rc=1 oldu. Açılmış canlı A dosyasını B’ye paylaşma deneyi uygulanmadı. İlk koşumda çocuk raporunun ayrı konsol yazıları bir kez farklı sırada göründü. Son sürüm üç dönüş kodunu ve B baytını wait sonucuyla ebeveyne aktarıyor; ebeveyn bir yazma ile 3, 65, 272793, 88 raporluyor. Kâhin 272793’ü üç 9 ve ASCII B’den bağımsız hesaplıyor. ARM’de dosya hizmetleri 17/18 yol ve tampon ile çalışıyor; süreç başına aç/kapat/read(fd) tablosu bulunmadığı için ARM fd testi uygulanmadı.

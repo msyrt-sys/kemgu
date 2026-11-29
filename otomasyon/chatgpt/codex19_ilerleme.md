@@ -104,3 +104,7 @@ On iki hücrede istisna yığınının gerçek SP değeri ve zaman aşımı sonr
 ## Bölüm 17 — FAT32 dizin önbelleği
 
 Gerçek ayrıştırma sayıları mkdir 3→1, cp 9→3, mv 15→5. Sabit anahtar, önbelleği kapatma ve yerinde sektör değişikliği sabotajları ayrı ayrı rc=11. Host C/self, x86 dosyalar, disk/fsck, USB, kabuk ve ortak kapılar geçti. İşlemler arası önbellek eklenmedi; bağlama izni değişince QMP kuşak sayısı 0→0, ilk yazma 0→1. C19-001 kaydedildi. Süre 15 dakika.
+
+## Bölüm 18 — Dosya tanımlayıcısı yalıtımı
+
+x86 C/self, 4 vCPU: fd=3, üç EBADF, ayrı dosya ve çocuk çıkışından sonra doğru ebeveyn konumu. Ortak boş tablo sabotajı gerçek kâhini başlangıçta kırdı; açık A dosyası canlı paylaşılmadı. ARM’de fd tabanlı sistem çağrısı yok. İlgili x86 ve ortak kapılar geçti. Süre 14 dakika.

@@ -16,7 +16,9 @@ tur() (
     if [[ ${SUREC_KAHIN:-} == program15_kahin && ${PROGRAM15_TEK:-} == saat ]]; then
         kaynaklar=(test/kullanici/saat.kem)
     fi
-    if [[ ${SUREC_KAHIN:-} == smp_surec_kahin ]]; then
+    if [[ ${SUREC_SENARYO:-} == fd-yalitim ]]; then
+        kaynaklar=(test/kullanici/merhaba.kem test/kullanici/surecden.kem)
+    elif [[ ${SUREC_KAHIN:-} == smp_surec_kahin ]]; then
         kaynaklar=(test/kullanici/smpden.kem)
     elif [[ ${SUREC_KAHIN:-} == smp_saglamlik_kahin ]]; then
         kaynaklar=(test/kullanici/hesap.kem)
