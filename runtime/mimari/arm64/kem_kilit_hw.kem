@@ -22,11 +22,11 @@ ubfx $0, $0, #20, #4"# çıktı("=r",&oz) } }
     eğer p == 0 { ver 1; }
     ver kg_oku64(p) + 1;
 }
-çıplak işlev kak_al(k: tam64) -> tam64 {
+çıplak işlev kak_sureli_al(k: tam64, sure: tam64) -> tam64 {
     değişken s: tam64 = kak_sira_adresi();
     değişken once: tam64 = kg_oku64(s);
     değişken sira: tam64 = kg_oku64(k + 16);
-    eğer sira <= once { ver -1; }
+    eğer sure <= 0 veya sira <= once { ver -1; }
     değişken bilet: tam64 = 0;
     değişken oz: tam64 = kg_oku64(k + 40);
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"cmp $2, #2
@@ -41,15 +41,17 @@ b 3f
 add x9, $0, #1
 stlxr w10, x9, [$1]
 cbnz w10, 1b
-3: add x9, $1, #8
-sevl
-2: wfe
-ldar x10, [x9]
-cmp x10, $0
-b.ne 2b"# çıktı("=&r",&bilet) girdi("r",k) girdi("r",oz) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{cc}") bozulan("~{memory}") } }
+3:"# çıktı("=&r",&bilet) girdi("r",k) girdi("r",oz) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{cc}") bozulan("~{memory}") } }
+    değişken bas: tam64 = kgic_sayac();
+    iken kas_edin(k+8) != bilet {
+        // IRQ kapalıyken uyanma olayına bağımlı bir WFE son tarihi kaçırabilir.
+        eğer kgic_sayac()-bas >= sure { kah_kilit_asimi(k,bilet,kgic_sayac()-bas); }
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"yield"# } }
+    }
     kg_yaz64(k + 32, once); kg_yaz64(k + 24, kak_sahip()); kg_yaz64(s, sira);
     ver bilet;
 }
+çıplak işlev kak_al(k: tam64) -> tam64 { ver kak_sureli_al(k,5*kz_cntfrq()); }
 çıplak işlev kak_birak(k: tam64) -> mantıksal {
     değişken s: tam64 = kak_sira_adresi();
     eğer kg_oku64(k + 24) != kak_sahip() veya kg_oku64(s) != kg_oku64(k + 16) { ver yanlış; }

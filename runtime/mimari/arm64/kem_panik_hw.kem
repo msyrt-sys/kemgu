@@ -1,0 +1,55 @@
+// Tanı alanının ilk 128 baytı kayıt, kalan kısmı yalnız bu CPU'nun istisna yığınıdır.
+sabit KAH_YIGIN: tam64 = 16384;
+küresel değişken kah_hazir: tam64 = 0;
+çıplak işlev kah_tek_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kah_bsp_kaydi
+add $0, $0, :lo12:kah_bsp_kaydi"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev kah_vektor_kur(p: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0
+adrp x9, kah_vektor
+add x9, x9, :lo12:kah_vektor
+msr vbar_el1, x9
+isb"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
+    değişken q: *tam64 = (&kah_hazir) olarak *tam64; kas_yayin(q olarak tam64,1);
+}
+çıplak işlev kah_tek_kur() {
+    değişken p: tam64 = kah_tek_adr();
+    kg_yaz64(p+496,p+512); kah_vektor_kur(p);
+}
+çıplak işlev kah_yerel_dur() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"brk #0x1918"# bozulan("~{memory}") } }
+}
+çıplak işlev kah_panik() {
+    eğer kah_hazir != 0 {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"brk #0x1917"# bozulan("~{memory}") } }
+    }
+    kak_irq_kapat();
+    iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfi"# } } }
+}
+çıplak işlev kah_kilit_asimi(k: tam64, bilet: tam64, sure: tam64) {
+    eğer kah_hazir != 0 {
+        değişken p: tam64 = kas_yerel(); eğer p == 0 { p=kah_tek_adr(); }
+        değişken e: tam64 = kg_oku64(p+496);
+        kg_yaz64(e+56,k); kg_yaz64(e+88,sure); kg_yaz64(e+96,bilet);
+    }
+    kah_panik();
+}
+// Bu işlev doğrudan acil yığında çağrılır; kilit, tahsis ve konsol kullanmaz.
+çıplak işlev kah_panik_isle(e: tam64) {
+    kak_irq_kapat();
+    değişken p: tam64 = kas_yerel(); eğer p == 0 { p=kah_tek_adr(); }
+    değişken esr: tam64 = kg_oku64(e+16);
+    eğer (esr >> 26) != 60 veya (esr & 65535) != 6424 {
+        değişken i: tam64 = 0;
+        iken i < kas_adet {
+            değişken hedef: tam64 = kas_kayitlar+i*KAS_KAYIT;
+            eğer hedef != 0 ve hedef != p ve kas_edin(hedef+64) == 1 { kas_sgi_yolla(hedef,3); }
+            i=i+1;
+        }
+    }
+    kas_yayin(p+368,1); kas_yayin(e+48,1);
+    iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfi"# } } }
+}

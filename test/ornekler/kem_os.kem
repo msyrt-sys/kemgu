@@ -202,8 +202,7 @@ işlev panik(mesaj: metin) {
     uart_satir("");
     uart_metin("PANIK: ");
     uart_satir(mesaj);
-    iken doğru {            // HALT — spin (wfe/wfi inline-asm C8'de; spin fonksiyonel yeter)
-    }
+    kah_panik();
 }
 
 // --- .kem EXCEPTION HANDLER MANTIĞI (kdl_kesme.c handler yerine; vektör asm HARİÇ). ---

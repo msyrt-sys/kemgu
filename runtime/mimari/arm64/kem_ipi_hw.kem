@@ -36,7 +36,7 @@
     kgic_eoi(iar);
     eğer irq == 3 {
         kak_irq_kapat();
-        kas_yayin(p + 368, 1);
+        kas_yayin(p + 368, 1); kah_yerel_dur();
         iken doğru { güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# } } }
     }
 }

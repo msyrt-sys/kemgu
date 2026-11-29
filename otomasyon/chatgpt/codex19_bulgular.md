@@ -768,3 +768,32 @@ Dalga 18 paralel.kem programındaki aynı bölütlü elek ve memset gövdesi kul
 İlk ölçümde KVM 4 süreç hızlanması 2,768×; kabul eşiği 1,50× seçildi. Bölüm kapısında 2.770×. Gerçekten tek çekirdeğe bağlanmış konukta her PID maskesi 1 ve bütün sayılar doğru; hızlanma 1.018× ve kapı rc=1.
 
 === ZAMAN RAPORU: duvar saati 24 dk 06 sn · 200 kapı · kapı toplamı 3 sa 47 dk 37 sn · derleme/diğer 00 dk 00 sn ===
+
+## Bölüm 16 — ARM SMP sağlamlığı
+
+Normal bilet alma beş saniye ile sınırlıdır. Testte 50 ms seçildi. Bilet alındıktan sonraki zaman aşımı tüm çekirdekleri durdurur; kuyrukta sahipsiz bir bilet bırakılıp çalışmaya devam edilmez. SMP’de BSP kilidi gerçekten tutarken CPU1 zaman aşımına uğradı. Tek CPU hücresinde ayrılmış ve sunulmamış ilk bilet kontrollü olarak kuruldu. Her işlemcide gerçek EL1 BRK ile özel 16 KiB istisna alanına girildi. Aynı yığın fatal BRK ve uzaktaki duruş SGI’sinde tekrar ölçüldü. Normal açılış ve EL0 zamanlama vektörleriyle birlikte çalışıyor. Tek CPU yığını statik; tabandaki heap bump 918624, kalan 15858592, 24 serbest blok/787392 bayt üç defa korundu.
+
+```text
+ARM PANIK tcg v2 n=1 yığın=['0x4008d2c0'] aşım=50.12ms duran=1 tık=[4]
+ARM PANIK tcg v2 n=2 yığın=['0x400b9780', '0x400bd780'] aşım=50.03ms duran=2 tık=[5, 5]
+ARM PANIK tcg v2 n=4 yığın=['0x400c1b80', '0x400c5b80', '0x400c9b80', '0x400cdb80'] aşım=50.05ms duran=4 tık=[4, 3, 3, 3]
+ARM PANIK tcg v2 n=8 yığın=['0x400d2380', '0x400d6380', '0x400da380', '0x400de380', '0x400e2380', '0x400e6380', '0x400ea380', '0x400ee380'] aşım=53.28ms duran=8 tık=[8, 7, 7, 6, 6, 5, 5, 5]
+ARM PANIK tcg v3 n=1 yığın=['0x4008d2c0'] aşım=50.13ms duran=1 tık=[4]
+ARM PANIK tcg v3 n=2 yığın=['0x400b9780', '0x400bd780'] aşım=50.53ms duran=2 tık=[5, 5]
+ARM PANIK tcg v3 n=4 yığın=['0x400c1b80', '0x400c5b80', '0x400c9b80', '0x400cdb80'] aşım=50.07ms duran=4 tık=[5, 4, 4, 5]
+ARM PANIK tcg v3 n=8 yığın=['0x400d2380', '0x400d6380', '0x400da380', '0x400de380', '0x400e2380', '0x400e6380', '0x400ea380', '0x400ee380'] aşım=63.28ms duran=8 tık=[7, 7, 6, 7, 7, 6, 5, 5]
+ARM PANIK kvm v3 n=1 yığın=['0x4008d2c0'] aşım=50.00ms duran=1 tık=[5]
+ARM PANIK kvm v3 n=2 yığın=['0x400b9780', '0x400bd780'] aşım=50.00ms duran=2 tık=[5, 5]
+ARM PANIK kvm v3 n=4 yığın=['0x400c1b80', '0x400c5b80', '0x400c9b80', '0x400cdb80'] aşım=50.00ms duran=4 tık=[5, 5, 5, 5]
+ARM PANIK kvm v3 n=8 yığın=['0x400d2380', '0x400d6380', '0x400da380', '0x400de380', '0x400e2380', '0x400e6380', '0x400ea380', '0x400ee380'] aşım=50.00ms duran=8 tık=[5, 5, 4, 5, 5, 5, 5, 5]
+```
+
+4 vCPU’da göndericiden duruş SGI’sini çıkarınca yalnız zaman aşımına uğrayan CPU1 durdu; öteki üçünün 100 Hz tıkları ilerledi, üç hücre de kırmızı.
+
+```text
+ARM PANIK EKSİ tcg n=4 duruş=[0, 1, 0, 0] tık=[151, 4, 151, 151]/[152, 4, 152, 152]
+ARM PANIK EKSİ tcg n=4 duruş=[0, 1, 0, 0] tık=[152, 4, 151, 151]/[155, 4, 153, 154]
+ARM PANIK EKSİ kvm n=4 duruş=[0, 1, 0, 0] tık=[153, 5, 153, 153]/[155, 5, 155, 155]
+```
+
+calistir_os_kernels içinde Bölüm 3 yürütücüsüne alınmış 65 ARM hedefinin 65’i TCG’de ve KVM’de bu koşumda geçti. Eski MCS hedefinin bu koşumu geçti; Bölüm 3’te kaydedilmiş aralıklı KVM kaybı açık. Altı etkin ağ keşif/hedef tarama örneği bu regresyonda koşturulmadı. İlgili SMP bellek, IPI, TLB, süreç, kilit, topoloji ve asal kapıları geçti.

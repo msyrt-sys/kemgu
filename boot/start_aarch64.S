@@ -486,7 +486,7 @@ kap_vektor:
     .balign 128
     b kdl_exc_ortak
     .balign 128
-    b kdl_exc_ortak
+    b kah_es
     .balign 128
     b kdl_irq_ortak
     .balign 128
@@ -675,3 +675,77 @@ kap_el1_geri:
     msr daif, x3
     ret
 .weak kap_istisna
+
+/* Her çekirdeğin EL1 eşzamanlı istisnası kendi acil yığınına geçer.
+ * TPIDRRO yalnız ilk yazmacı geçici saklar; EL0'a dönüşten önce temizlenir. */
+.section .bss.kah_bsp, "aw", %nobits
+.balign 64
+.global kah_bsp_kaydi
+kah_bsp_kaydi:
+    .skip 512 + 16384
+.section .text.kah_vektor, "ax"
+.balign 2048
+.global kah_vektor
+kah_vektor:
+.macro KAH_DORT es
+    b \es
+    .balign 128
+    b kdl_irq_ortak
+    .balign 128
+    b kdl_exc_ortak
+    .balign 128
+    b kdl_exc_ortak
+    .balign 128
+.endm
+    KAH_DORT kah_es
+    KAH_DORT kah_es
+    KAH_DORT kdl_exc_ortak
+    KAH_DORT kdl_exc_ortak
+kah_es:
+    msr tpidrro_el0, x9
+    mrs x9, tpidr_el1
+    ldr x9, [x9, #496]
+    stp x10, x11, [x9, #64]
+    mrs x10, tpidrro_el0
+    msr tpidrro_el0, xzr
+    str x10, [x9, #80]
+    mov x10, sp
+    str x10, [x9]
+    add x10, x9, #4, lsl #12
+    sub sp, x10, #64
+    mov x10, sp
+    str x10, [x9, #8]
+    mrs x10, esr_el1
+    mrs x11, mpidr_el1
+    stp x10, x11, [x9, #16]
+    lsr x11, x10, #26
+    cmp x11, #60
+    b.ne 2f
+    and x10, x10, #0xffff
+    mov x11, #0x1916
+    cmp x10, x11
+    b.ne 3f
+    ldr x10, [x9, #32]
+    add x10, x10, #1
+    str x10, [x9, #32]
+    mrs x10, elr_el1
+    add x10, x10, #4
+    msr elr_el1, x10
+    ldr x10, [x9]
+    mov sp, x10
+    ldp x10, x11, [x9, #64]
+    ldr x9, [x9, #80]
+    eret
+2:  adrp x10, kdl_fault_bekleniyor
+    ldr x10, [x10, :lo12:kdl_fault_bekleniyor]
+    cbz x10, 3f
+    ldr x10, [x9]
+    mov sp, x10
+    ldp x10, x11, [x9, #64]
+    ldr x9, [x9, #80]
+    b kdl_exc_ortak
+3:  mov x0, x9
+    bl kah_panik_isle
+4:  wfi
+    b 4b
+.weak kah_panik_isle

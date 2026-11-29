@@ -94,7 +94,7 @@ bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan(
 bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
 }
 çıplak işlev kem_arm_ap(p: tam64) {
-    kas_kendini_kaydet(p);
+    kas_kendini_kaydet(p); kah_vektor_kur(p);
     eğer kgic_surum == 3 {
         eğer değil kgic_v3_yerel_kur(kg_oku64(p + 176)) { ver; }
     } değilse {
@@ -140,19 +140,24 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     değişken bsp: tam64 = kgic_mpidr() & 1095233437695;
     değişken n: tam64 = kdtb_cpu_tara(dt, 0, KAS_KAYIT, bsp);
     eğer n < 0 veya n > 64 { ver -1; }
-    eğer n <= 1 { ver 1; }
+    eğer n <= 1 { kah_tek_kur(); ver 1; }
     değişken dugum: tam64 = kdtb_uyumlu_ara(dt, "arm,psci-0.2");
     eğer dugum == 0 { ver -1; }
     değişken yontem: tam64 = kdtb_prop_ara(dt, dugum, "method");
     eğer yontem == 0 { ver -1; }
     değişken smc: tam64 = kdtb_ad_esit(yontem, "smc") olarak tam64;
     eğer smc == 0 ve kdtb_ad_esit(yontem, "hvc") == 0 { ver -1; }
-    değişken ham: *tam8 = malloc(64 + n * KAS_KAYIT + (n - 1) * KAS_YIGIN);
+    değişken ham: *tam8 = malloc(64 + n * KAS_KAYIT + (n - 1) * KAS_YIGIN + n*KAH_YIGIN);
     değişken adres: tam64 = ham olarak tam64;
     eğer adres == 0 { ver -1; }
     değişken alan: tam64 = ((adres + 63) / 64) * 64;
     değişken i: tam64 = 0;
     iken i < n * KAS_KAYIT { kg_yaz64(alan + i, 0); i = i + 8; }
+    i=0;
+    iken i < n {
+        değişken e: tam64 = alan+n*KAS_KAYIT+(n-1)*KAS_YIGIN+i*KAH_YIGIN;
+        kap_sifir(e,128); kg_yaz64(alan+i*KAS_KAYIT+496,e); i=i+1;
+    }
     eğer kdtb_cpu_tara(dt, alan, KAS_KAYIT, bsp) != n { ver -1; }
     değişken kp: *tam64 = (&kas_kayitlar) olarak *tam64; *kp = alan;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
@@ -162,7 +167,7 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     kas_ppi_kaydet(alan);
     eğer değil kaf_kur() { ver -1; }
     kas_mmid(alan);
-    kas_kendini_kaydet(alan);
+    kas_kendini_kaydet(alan); kah_vektor_kur(alan);
     kas_yayin(alan + 64, 1);
     değişken gic: tam64 = kdtb_gic_dugum(dt);
     i = 1;

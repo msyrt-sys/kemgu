@@ -96,3 +96,7 @@ Dört süreç dört gerçek çekirdekte, her birinin PID/TTBR0/özel sayfası ve
 ## Bölüm 15 — Paralel asal sayımı
 
 TCG ve KVM’de 32 hücrenin tümü doğru. 4 süreçte KVM 1→4 vCPU 2.770×; tek çekirdeğe kilitleme sabotajı 1.018× ve rc=1. Tam -j10 regresyonu rc=0. === ZAMAN RAPORU: duvar saati 24 dk 06 sn · 200 kapı · kapı toplamı 3 sa 47 dk 37 sn · derleme/diğer 00 dk 00 sn === Süre 28 dakika.
+
+## Bölüm 16 — Sağlamlık
+
+On iki hücrede istisna yığınının gerçek SP değeri ve zaman aşımı sonrası tüm CPU’ların duruşu doğrulandı. SGI atlanınca diğer üç CPU tık üretmeye devam etti, 3/3 kırmızı. Tek çekirdek heap tabanı korundu. Önceki yürütücüye taşınmış 65/65 ARM OS hedefi iki hızlandırıcıda geçti. Eski altı etkin ağ tarama hedefi regresyona dahil edilmedi; aralıklı KVM MCS bulgusu açık. Süre 5 dakika.
