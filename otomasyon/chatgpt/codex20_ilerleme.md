@@ -13,3 +13,7 @@ Güçlü CAS, olayla devir ve çekirdek başına süre aşımı tanısı. KVM ve
 ## Bölüm 3 — Aşırı abonelikte bilet kilidi
 
 İki host CPU üzerinde sekiz sanal işlemci. Başta 20 sn süren üçüncü turda yalnız 4786 iş tamamlandı. Olayla bekleme sonrasında 20/20 açılışta 16384 artış, her CPU’da 2048 ve FIFO sırası doğrulandı. Ölçülen en uzun tur 0.649 sn. STR sabotajı 20 tam sayım, rc=0. Ortak kapılar, sağlamlık ve TCG sayısal kapısı geçti. Süre 12 dakika.
+
+## Bölüm 4 — Canlı TLB
+
+KVM’de iki vCPU, her kipte 1000 el değiştirme. Yayınlı TLBI ile 0 eski veri okuması. Yerel TLBI ile 0 eski PAR_EL1 çevirisi. Yerel kipte veri yükleme yerine çeviri gözlendi. Yayının zorunluluğuna dair bir veri yükleme kapısı eklenmedi. Ortak kapılar ve mevcut ARM SMP TLB kapısı geçti. Süre 2 dakika.

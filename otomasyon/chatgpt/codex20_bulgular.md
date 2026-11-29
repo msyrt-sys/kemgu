@@ -214,3 +214,12 @@ Her vCPU iş parçacığının Linux CPU kümesi QMP thread-id ve sched_getaffin
 Ayrıca ortak kapılarla birlikte son sürüm 20/20, en uzun tur 0.201 sn.
 
 En uzun kalibrasyon koşumu 0.649 sn. Sabitlenmiş kapıda konuk bitişi için 20 sn, derleme ve 20 açılış dahil hedef için 60 sn ayrıldı. Kuyruk bırakmasında STLR yerine STR kullanan ayrı sayısal imajda 20 tam sayım, deney rc=0. DSB ve SEV varlığını korudu. Üretim kilitleri deneyin dışında normal bırakmayı kullandı.
+
+## Bölüm 4 — KVM üzerinde iki çekirdekte canlı çeviri
+
+BSP iki ayrılmış 4 KiB çerçeveyi kullandı. AP ilk B sözcüğünü okudu. Ardından 1000 kez geçersiz PTE, bariyer ve TLBI, yeni PTE, bariyer ve TLBI sırası uygulandı. BSP her turda AP onayını bekledi. QMP baştaki sözcüğü, iki çerçevenin adresini ve AP’nin 1000 gözlemini bağımsız okudu. İki imajın tek yapılandırma farkı deney kipiydi. Çerçeveler sadece deneyin sonunda, yayınlı temizlikten sonra geri verildi.
+
+- KVM iki vCPU, A=0x400c0000, B=0x400c1000, 1000 teslim, eski okuma=0, A/B=500/500
+- KVM yerel TLBI, 1000 PAR_EL1 çevirisi, eski=0, güncel=1000
+
+Yerel karşılaştırmada AP güncel çeviri adresini AT S1E1R / PAR_EL1 ile okudu. Hedef sayfadan veri yükleme sabotajı uygulanmadı. Bu ölçüm eski bir veri yükleme sayısı vermez. TLB girdisinin konuk bağlam değişiminde veya başka bir doldurmada elenmesi, AT sorgusunun tablo yürüyüşü yapması olasıdır. TCG fiziksel TLB gözlemi sağlamaz. Mevcut sayısal TLB kapısı TCG ve KVM’de geçti.
