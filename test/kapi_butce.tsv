@@ -273,3 +273,4 @@ calistir_userspace_shm_test_arm	60	qemu-arm
 calistir_userspace_tcp_test_arm	60	qemu-arm
 calistir_userspace_test_arm	60	qemu-arm
 calistir_userspace_tftp_test_arm	60	qemu-arm
+calistir_arayuz	60	derleme

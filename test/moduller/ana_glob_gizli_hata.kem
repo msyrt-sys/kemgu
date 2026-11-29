@@ -1,0 +1,4 @@
+// [D-814] D7b NEGATİF: glob import GİZLİ (genel işaretsiz) üyeyi GETİRMEZ — `glob_gizli`
+// niteliksiz görünmemeli (T002), iki derleyicide aynı tanı.
+kullan glob_mod::*;
+işlev main() -> tam32 { ver glob_gizli(); }

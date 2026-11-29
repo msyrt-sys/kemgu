@@ -215,6 +215,10 @@ struct Dugum {
             int secili_sayi;
             const char *alias_ad;      /* NULL = alias yok */
             int alias_ad_uz;
+            /* [D-814] D7b: `kullan m::*;` — modülün TÜM `genel` üst düzey adları. Yükleyici
+             * (`ana.c` modulleri_yukle) modülü ayrıştırınca listeyi `secili_adlar`a AÇAR;
+             * sonrası seçili importla aynı yoldur (T041, bağlama, codegen). */
+            int glob_mi;
         } kullan;
 
         struct {

@@ -8,6 +8,7 @@
 #include "tip_kontrol.h"
 #include "llvm.h"
 #include "lsp.h"
+#include "arayuz.h"
 #include "wcet.h"
 #include "hata.h"
 
@@ -34,7 +35,7 @@
  * Dosya argumani yoksa stdin'den okur.
  */
 
-typedef enum { MOD_TOKEN, MOD_PARSE, MOD_AST, MOD_CHECK, MOD_CHECKDUMP, MOD_LLVM, MOD_LSP } Mod;
+typedef enum { MOD_TOKEN, MOD_PARSE, MOD_AST, MOD_CHECK, MOD_CHECKDUMP, MOD_LLVM, MOD_LSP, MOD_ARAYUZ } Mod;
 
 static char *dosya_oku(const char *dosya_adi) {
     FILE *f = fopen(dosya_adi, "rb");
@@ -112,6 +113,23 @@ static int mode_parse(const char *kaynak, const char *dosya_adi) {
     printf("\n=== Toplam parser hata sayisi: %d ===\n", p.hata_sayisi);
 
     int rc = (p.hata_sayisi > 0) ? 1 : 0;
+    arena_serbest(a);
+    return rc;
+}
+
+/* [D-813] --arayuz: modülün `genel` öğelerinin arayüzü (D7a). Yalnız ayrıştırma —
+ * tip denetimi ve modül yükleme YOK (arayüz dosyanın kendi bildirimlerinden çıkar).
+ * Ayrıştırma hatasında çıktı yok, çıkış 1 (self-host aynası aynı). */
+static int mode_arayuz(const char *kaynak, const char *dosya_adi) {
+    Arena *a = arena_olustur(0);
+    if (!a) { fprintf(stderr, "Arena olusturulamadi\n"); return 1; }
+    Lexer l;
+    lexer_baslat(&l, kaynak, dosya_adi);
+    Parser p;
+    parser_baslat(&p, &l, a, dosya_adi, kaynak);
+    Dugum *prog = parser_calistir(&p);
+    int rc = (p.hata_sayisi > 0) ? 1 : 0;
+    if (rc == 0) arayuz_yaz(stdout, prog);
     arena_serbest(a);
     return rc;
 }
@@ -376,6 +394,50 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
                             fprog->veri.program.sayi,
                             yol_kalici, icerik,
                             &isler, &is_sayi, &is_kap);
+    }
+
+    /* [D-814] D7b glob import: `kullan m::*;` — modül yüklendikten SONRA (adlar ancak o zaman
+     * bilinir) listeyi modülün `genel` üst düzey işlev/yapı/çeşit/sabit adlarıyla, kaynak
+     * sırasında, `secili_adlar`a aç. Sonrası seçili importun yoludur (T041 gereksiz: yalnız
+     * `genel` adlar girer; çakışmalar seçili importtaki tanıyı alır). `genel` öğesi olmayan
+     * modülde liste boş kalır → düğüm düz `kullan m;` gibi davranır (self aynası aynı). */
+    for (int wi = 0; wi < is_sayi; wi++) {
+        Dugum *k = (Dugum *)isler[wi].k;
+        if (!k->veri.kullan.glob_mi) continue;
+        const Dugum *md = NULL;
+        for (int mi = 0; mi < modul_sayi && !md; mi++) {
+            const Dugum *m = moduller[mi];
+            if (m->veri.modul.ad_uzunluk == k->veri.kullan.yol_uzunluk &&
+                memcmp(m->veri.modul.ad, k->veri.kullan.yol, (size_t)k->veri.kullan.yol_uzunluk) == 0)
+                md = m;
+        }
+        if (!md) continue;   /* yüklenemeyen modül: tanısı (T040) seçili importtaki gibi */
+        int n = 0;
+        for (int ui = 0; ui < md->veri.modul.sayi; ui++) {
+            const Dugum *u = md->veri.modul.uyeler[ui];
+            if (u && ((u->tip == DUGUM_ISLEV && u->veri.islev.genel_mi) ||
+                      (u->tip == DUGUM_YAPI && u->veri.yapi.genel_mi) ||
+                      (u->tip == DUGUM_CESIT && u->veri.cesit.genel_mi) ||
+                      (u->tip == DUGUM_SABIT && u->veri.sabit.genel_mi))) n++;
+        }
+        if (n == 0) continue;
+        char **adlar = (char **)arena_ayir(a, sizeof(char *) * (size_t)n);
+        int *uzlar = (int *)arena_ayir(a, sizeof(int) * (size_t)n);
+        if (!adlar || !uzlar) { hata++; continue; }
+        int j = 0;
+        for (int ui = 0; ui < md->veri.modul.sayi; ui++) {
+            const Dugum *u = md->veri.modul.uyeler[ui];
+            if (!u) continue;
+            const char *ad = NULL; int uz = 0;
+            if (u->tip == DUGUM_ISLEV && u->veri.islev.genel_mi) { ad = u->veri.islev.ad; uz = u->veri.islev.ad_uzunluk; }
+            else if (u->tip == DUGUM_YAPI && u->veri.yapi.genel_mi) { ad = u->veri.yapi.ad; uz = u->veri.yapi.ad_uzunluk; }
+            else if (u->tip == DUGUM_CESIT && u->veri.cesit.genel_mi) { ad = u->veri.cesit.ad; uz = u->veri.cesit.ad_uzunluk; }
+            else if (u->tip == DUGUM_SABIT && u->veri.sabit.genel_mi) { ad = u->veri.sabit.ad; uz = u->veri.sabit.ad_uzunluk; }
+            if (ad) { adlar[j] = (char *)ad; uzlar[j] = uz; j++; }
+        }
+        k->veri.kullan.secili_adlar = adlar;
+        k->veri.kullan.secili_uzunluklar = uzlar;
+        k->veri.kullan.secili_sayi = j;
     }
 
     /* Splice: [dosya-moduller..., orijinal uyeler...] */
@@ -650,6 +712,7 @@ static void kullanim_yazdir(const char *prog_adi) {
         "  --check   Parser + tip kontrol (varsayilan)\n"
         "  --llvm    LLVM IR text yazdir (clang -x ir - ile derlenebilir)\n"
         "  --lsp     Language Server (stdio JSON-RPC)\n"
+        "  --arayuz  Modul arayuzu (genel ogelerin imzalari, D7a)\n"
         "  --no-verify  LLVM IR dogrulama kapisini kapat (sadece --llvm)\n"
         "  --mimari M   Hedef mimari: arm64|x86_64|x86_64-none (satirici_asm arch-gate + triple; varsayilan konak)\n"
         "  dosya     Kaynak dosya yolu (yoksa stdin'den okur)\n",
@@ -678,6 +741,9 @@ int main(int argc, char *argv[]) {
             arg_idx++;
         } else if (strcmp(argv[arg_idx], "--llvm") == 0) {
             mod = MOD_LLVM;
+            arg_idx++;
+        } else if (strcmp(argv[arg_idx], "--arayuz") == 0) {
+            mod = MOD_ARAYUZ;
             arg_idx++;
         } else if (strcmp(argv[arg_idx], "--lsp") == 0) {
             mod = MOD_LSP;
@@ -751,6 +817,7 @@ int main(int argc, char *argv[]) {
         case MOD_CHECK: rc = mode_check(kaynak, dosya_adi); break;
         case MOD_CHECKDUMP: rc = mode_checkdump(kaynak, dosya_adi); break;
         case MOD_LLVM:  rc = mode_llvm(kaynak, dosya_adi); break;
+        case MOD_ARAYUZ: rc = mode_arayuz(kaynak, dosya_adi); break;
         default:        rc = 2; break;
     }
 

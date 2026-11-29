@@ -1,0 +1,5 @@
+// [D-814] D7b NEGATİF: iki glob aynı adı (`glob_on`) getirir ve ad KULLANILIR → T042 (belirsizlik),
+// iki derleyicide aynı konumda. Kullanılmayan çakışma tanı ÜRETMEZ (aşağıdaki `glob_iki` serbest).
+kullan glob_mod::*;
+kullan glob_mod2::*;
+işlev main() -> tam32 { ver glob_on() + glob_iki(); }

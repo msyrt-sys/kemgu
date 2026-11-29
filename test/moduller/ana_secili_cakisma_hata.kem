@@ -1,0 +1,6 @@
+// [D-814] NEGATİF (önceden var, glob işi sırasında bulundu): AÇIK seçili import adı içe aktaranın üst
+// düzey tanımıyla çakışınca C T024 veriyor, self sessizce kabul ediyordu. Tanım `kullan`dan ÖNCE de
+// gelse aynı (C: T024 `kullan` konumunda — sıradan bağımsız).
+yapı GlobKutu { baska: tam32; }
+kullan glob_mod::{GlobKutu};
+işlev main() -> tam32 { ver 0; }

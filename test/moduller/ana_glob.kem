@@ -1,0 +1,7 @@
+// [D-814] D7b glob import: `kullan m::*;` modülün TÜM `genel` adlarını NİTELİKSİZ getirir
+// (seçili importla aynı yol). Beklenen exit 42 (30 + 10 + 2), iki derleyicide.
+kullan glob_mod::*;
+işlev main() -> tam32 {
+    değişken k: GlobKutu = GlobKutu { deger: 2 };
+    ver GLOB_TABAN + glob_on() + glob_kutu_al(k);
+}
