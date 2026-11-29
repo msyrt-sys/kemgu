@@ -81,7 +81,7 @@ def dagitici():
 
 
 def arm_dosya(belgelenen):
-    s = Path("test/kullanici/arm_dosya_abi.kem").read_text(encoding="utf-8")
+    s = Path("runtime/mimari/arm64/kem_dosya_abi.kem").read_text(encoding="utf-8")
     sonuc = {}
     for ad, arg, no, gecen in re.findall(
         r"^çıplak işlev kul_sis_(\w+)\(([^)]*)\) -> tam64 \{ ver kul_afd_svc\((\d+),([^)]*)\);", s, re.M

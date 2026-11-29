@@ -41,3 +41,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 40–54 aralığındaki 15 çağrı gerçek EL0 programından denendi. TCG ve KVM’de host, ABI.BIN dosyasının dört baytını doğruladı. Bölümlü normal açılış da EL0 üzerinden kökü listeledi. İstenen çekirdek belleği okuma sabotajı uygulanmadı. Ayrı hata kodu deneyinde kesişen çıktı tamponu EINVAL döndürünce konuk 12 ile çıktı.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 3 dakika.
+
+## Bölüm 10 — Süreçler arası fd yalıtımı
+
+1 ve 4 vCPU ile TCG ve KVM geçti. B, A’nın 3 numaralı fd’sinde EBADF aldı. B çıktıktan sonra A konum 2’den okudu. Host dört dosyanın tamamını doğruladı. İki özel tabloyu çakıştıran imaj kurulumda reddedildi. KVM tam takım -j10 rc=0, 1674 saniye.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 58 dakika.

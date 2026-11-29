@@ -42,7 +42,7 @@ def ornek(q, dizin, sim, kvm):
         q.call('cont')
 
 
-def dene(elf, sim, hiz, dizin, sure, ilk_ornek):
+def dene(elf, sim, hiz, dizin, sure, ilk_ornek, ilerlemeyi_izle=False):
     seri, soket = dizin/'seri', dizin/'q'
     seri.write_bytes(b'')
     cmd = komut(['-smp', '2', '-display', 'none', '-monitor', 'none', '-serial', f'file:{seri}',
@@ -52,15 +52,26 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek):
     with qemu_ac(cmd) as p, qmp_baglan(soket, p) as c, c.makefile('rwb', buffering=0) as f:
         q = Qmp(f, f)
         sonraki = ilk_ornek
+        bitis = sure
+        onceki_sayac = 0
         while True:
             satirlar = seri.read_bytes().splitlines()
             bitti = any(s.startswith((b'SMP MCS OK', b'SMP MCS FAIL')) for s in satirlar)
             sn = time.monotonic() - once
-            if bitti or sn >= sure or sn >= sonraki:
+            if bitti or sn >= bitis or sn >= sonraki:
                 iz.append(dict(sn=round(sn, 4), **ornek(q, dizin, sim, 'kvm' in cmd)))
                 sonraki *= 2
-            if bitti or sn >= sure:
+            if bitti:
                 break
+            if sn >= bitis:
+                # Tek host CPU'ya sabit MTTCG'de tam takım altında kuyruk
+                # ilerleyebilir. Yeni süre ancak sayısal ilerlemeyle kazanılır.
+                # Donmuş sayaç ilk denetimde reddedilir. Mutlak üst sınır 3 dönem.
+                sayac = iz[-1]['toplam']
+                if not ilerlemeyi_izle or sayac <= onceki_sayac or bitis >= 3*sure:
+                    break
+                onceki_sayac = sayac
+                bitis += sure
             if p.poll() is not None:
                 raise RuntimeError(f'QEMU erken kapandı: {p.returncode}')
             time.sleep(.012)
@@ -70,11 +81,11 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek):
                 son=[s.decode(errors='replace') for s in satirlar[-5:]])
 
 
-def grup(a, hiz, sim):
+def grup(a, hiz, sim, ilerlemeyi_izle=False):
     with calisma_dizini(prefix='mcs-') as td:
         basari = 0
         for i in range(a.tur):
-            sonuc = dene(a.elf.resolve(), sim, hiz, Path(td), a.sure, a.ilk_ornek)
+            sonuc = dene(a.elf.resolve(), sim, hiz, Path(td), a.sure, a.ilk_ornek, ilerlemeyi_izle)
             print(json.dumps(dict(tur=i+1, **sonuc), ensure_ascii=False), flush=True)
             basari += sonuc['ok']
         print(f'MCS {basari}/{a.tur}', flush=True)
@@ -108,7 +119,7 @@ def main():
         try:
             os.sched_setaffinity(0, {cpu})
             print(f'{h} iki vCPU host işlemci {cpu} üzerinde', flush=True)
-            hata |= grup(a, h, sim)
+            hata |= grup(a, h, sim, ilerlemeyi_izle=h == 'tcg')
         finally:
             os.sched_setaffinity(0, izin)
     return hata

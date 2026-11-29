@@ -70,7 +70,7 @@ pass=0; fail=0
 # ---- (1) BİRLEŞİK OS BİRİMİ — asıl kapsam ----
 # Makefile `calistir_kem_os_arm` cat sırasıyla AYNI olmalı.
 OS_PARCA="runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem \
-runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem test/kullanici/arm_dosya_abi.kem runtime/kem_minifs.kem \
+runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_dosya_abi.kem runtime/kem_minifs.kem \
 runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem \
 test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem"
 os_ok=0
@@ -91,8 +91,7 @@ else
         echo "  🔴 BİRLEŞİK OS — KEMGU codegen IR üretemedi"
         fail=$((fail+1))
     else
-        grep "^define" "$TMP/os_c.ll" | sed 's/(.*//' | sort > "$TMP/os_c.d"
-        grep "^define" "$TMP/os_s.ll" | sed 's/(.*//' | sort > "$TMP/os_s.d"
+        python3 tests/qemu/ir_donus_karsilastir.py "$TMP/os_c.ll" "$TMP/os_s.ll" || exit 1
         oc=$(grep -m1 "target triple" "$TMP/os_c.ll"); os=$(grep -m1 "target triple" "$TMP/os_s.ll")
         # satıriçi asm SAYISI da denetlenir: asm bloğu sessizce düşerse (D-416'nın
         # kusuru) define kümesi DEĞİŞMEZ — yalnız ad karşılaştırmak onu KAÇIRIR.
@@ -141,6 +140,7 @@ fi
 ir_uret() { o="$1"; shift; ( ulimit -v "$KAP_KB" 2>/dev/null; $GTO "$@" > "$o" 2>/dev/null ); }
 
 BIRIMLER="kem_dtb|runtime/kem_dtb.kem runtime/mimari/arm64/kem_kesif.kem
+kem_dosya_abi|runtime/mimari/arm64/kem_dosya_abi.kem
 kem_tlb|runtime/mimari/arm64/kem_tlb_hw.kem
 kem_gic_eski|runtime/mimari/arm64/kem_gic_eski_hw.kem runtime/kem_dtb.kem runtime/mimari/arm64/kem_kesif.kem runtime/mimari/arm64/kem_gic_hw.kem
 kem_kesif|runtime/mimari/arm64/kem_kesif.kem
@@ -193,7 +193,8 @@ EOF
 # birleşik birimin C VE KEMGU IR'ında tanımlı olmalı (`define ... @ad(` /
 # `@ad = `). `sabit`ler IR'da sembol bırakmaz (satır içi) → sayılamaz.
 # Gerekçeler (neden tek başına derlenemiyor): docs/BAREMETAL_DIFF_KAPSAM.md
-PARCALAR="runtime/kem_elf.kem runtime/kem_gorev.kem runtime/kem_minifs.kem
+PARCALAR="runtime/mimari/arm64/kem_blok_hw.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem test/ornekler/kem_os_vfs_ortak.kem
+runtime/kem_elf.kem runtime/kem_gorev.kem runtime/kem_minifs.kem
 runtime/kem_mmu.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_zaman.kem
 runtime/mimari/arm64/kem_uart.kem runtime/mimari/arm64/kem_platform.kem
 runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem

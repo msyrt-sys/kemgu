@@ -286,3 +286,25 @@ SVC çağrı numarası x8, sırasıyla ilk üç argüman x0, x1, x2 ve sonuç x0
 | 52 | calisma_dizini_al | 2 | Tampon, bayt kapasitesi | NUL hariç bayt sayısı |
 | 53 | calisma_dizini_degistir | 1 | Dizin yolu | 0 |
 | 54 | esitle | 0 | | 0 |
+
+## Bölüm 10 — Süreçler arası fd yalıtımı
+
+Her süreçte son dosya hizmetinin sahibi BSP (1). Çalışan CPU maskelerinin birleşimi tek çekirdekte 0x1, dört çekirdekte 0xf. Dört bağımsız fd taban adresi ve her test açılışında hostta 4 × 16 bayt doğrulandı. BSP istekleri tek tüketir. Planlayıcı kilidini almadan dosya ve virtio işlemi biter, sonra hazır kuyruğu kilidi alınır. Bu yüzden ikinci bir VFS kilidi gerekmedi. Deney imajında kurulum iki sürece aynı boş tabloyu verdi. Sahiplik denetimi ikinci kabulü ARM FD KURULUM HATA ile durdurdu. Ek VFS kilidi seçilmediğinden kilit kaldırma sabotajı uygulanabilir değildi. İlk tam koşumda x86 ELF paketleyicisi test/kullanici kökündeki ARM sarmalayıcısını da derledi (AS001). Sarmalayıcı ARM runtime dizinine taşındı. Aynı ABI ve dosya kapılarıyla yeniden çalıştırıldı. Ara regresyon KVM -j10 1674 sn, rc=0.
+
+### C20-001 — FatGirdi dönüşünün LLVM gösterimi
+
+Tekrar üretmek için aşağıdaki kaynağı `ornek.kem` olarak kaydedin. `build/kemgu --llvm --mimari aarch64 ornek.kem` ve `build/codegen --llvm --mimari aarch64 ornek.kem` komutlarındaki `fat_girdi` bildirimini karşılaştırın.
+
+```kem
+kullan drivers::fs::fat32_bpb::{ FatGirdi, fat_girdi };
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [];
+    eşleş fat_girdi(b,0) { FatGirdi::Bozuk => { ver 0; } _ => { ver 1; } }
+}
+```
+
+Beklenen dönüş yerleşimi bir i8 ve bir i64 alanıdır. C yolunda LLVM bildirimi `%FatGirdi` ve tanımı `type { i8, i64 }`. Self-host aynı dönüşü `{i8, i64}` olarak açtı. Mevcut metin karşılaştırması 771/771 işlevde bu tek adı farklı buldu. Kapı, bir taraf alanları açık yazdığında dönüş yerleşimini karşılaştırıyor. Son alanı i32 olarak değiştiren sayısal deneme yine farklı bulundu. Self-host birleşik ARM IR clang ile nesneye dönüştü. Self-host imajı TCG ve KVM’de 8193/8193 baytı mtools ile doğruladı. Parite kapısında 39/39 birim ve parça geçti, 344 işlev ve 21 küresel iki IR'da da bulundu.
+
+### Yüklü tam takımda TCG MCS ilerlemesi
+
+İkinci tam koşumda tek host CPU’ya sabit TCG grubunun 35. açılışı 20 saniyede bitmedi. 2, 4, 8, 16 ve 20 saniye örneklerinde sayacın sırasıyla 779, 1441, 2782, 5469 ve 6798 olduğu görüldü. Aynı koşumda diğer üç grupta 100/100 açılış tamamlandı. Yalnız bu MTTCG yerleşiminde kâhin bir ölçüm döneminde önceki dönemden daha fazla iş yapıldığını QMP ile doğrularsa en çok iki ek dönem tanır. Durmuş sayaç yeni süre kazanamaz. Sayısal kabul koşulları toplam 10000 ve CPU başına 5000 olarak korunur.

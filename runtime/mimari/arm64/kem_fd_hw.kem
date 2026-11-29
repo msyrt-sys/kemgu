@@ -11,10 +11,12 @@ küresel değişken av_bagli_disk: tam64 = 0;
     değişken pid: tam64=kg_oku64(r+64);
     ver d+KAP_KAYIT+n*KAP_BOY+(pid-1)*AFD_TABLO;
 }
-çıplak işlev afd_kur(r: tam64) {
+çıplak işlev afd_kur(r: tam64) -> mantıksal {
     değişken t: tam64=afd_tablo(r);
+    eğer kg_oku64(t)!=0 { ver yanlış; }
     kg_yaz64(t,kg_oku64(r+64));
     kis_buf_yaz8(t+8+AFD_META,0,47);
+    ver doğru;
 }
 çıplak işlev afd_yuva(t: tam64,fd: tam64) -> tam64 {
     eğer fd<3 veya fd>=16 { ver 0; }

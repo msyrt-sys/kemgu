@@ -1,0 +1,70 @@
+// Dört ayrı süreç BSP'nin dosya hizmetini paylaşır. Her dosyanın adı
+// ve baytları PID'den gelir. Ortak fd numarasının anlamı süreç yereldir.
+çıplak işlev kul_fdi_isci(pid: tam64,n: tam64) {
+    değişken p: tam64=KAP_OZEL;
+    değişken ad: *tam64=p olarak *tam64; *ad=0;
+    değişken say: *tam64=(p+64) olarak *tam64;
+    değişken i: tam32=0;
+    // /P1.BIN ... /P4.BIN
+    *ad=22035596771872815+((pid+48)<<16);
+    değişken sinyal: *tam64=(p+32) olarak *tam64; *sinyal=98149687710255;
+    değişken kod: tam64=0;
+    değişken bas: tam64=kul_kap_svc(10,0,0);
+    eğer pid==2 {
+        iken kul_sis_bilgi(p+32,p+128)!=0 {
+            eğer kul_kap_svc(10,0,0)-bas>300 { kul_kap_svc(13,11,0); ver; }
+        }
+        // A'nın ilk açtığı özel dosyanın sayısı 3; B henüz fd açmadı.
+        eğer kul_sis_oku(3,p+64,1)!= -9 { kul_kap_svc(13,12,0); ver; }
+    }
+    değişken fd: tam64=kul_sis_ac(p,11);
+    eğer fd!=3 { kul_kap_svc(13,1,0); ver; }
+    iken i<8 {
+        *say=pid*256+(i olarak tam64);
+        eğer kul_sis_yaz(fd,p+64,2)!=2 { kul_kap_svc(13,2,0); ver; }
+        i=i+1;
+    }
+    eğer pid==1 {
+        eğer kul_sis_konumla(fd,2,0)!=2 { kod=3; }
+        değişken r: tam64=kul_sis_ac(p+32,3);
+        eğer r!=4 veya kul_sis_kapat(r)!=0 { kod=4; }
+        iken kul_kap_svc(14,2,0)==0 {
+            eğer kul_kap_svc(10,0,0)-bas>500 { kul_kap_svc(13,13,0); ver; }
+        }
+        *say=0;
+        eğer kul_sis_oku(fd,p+64,2)!=2 veya *say!=257 { kod=5; }
+    }
+    // B fd'si açıkken çıkar; diğerleri kendi yuvalarını normal çağrıyla bırakır.
+    eğer pid!=2 ve kul_sis_kapat(fd)!=0 { kod=7; }
+    kul_kap_svc(13,kod,0);
+}
+çıplak işlev fdi_giris() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_fdi_isci
+add $0, $0, :lo12:kul_fdi_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    değişken base: tam64=vblk_bul();
+    eğer base==0 veya vblk_kur(base)!=0 { ver 1; }
+    eşleş av_bagla(base) { hata(e) => { uart_satir(e); } tamam(disk) => {
+        değişken k: KabukDisk=disk;
+        güvensiz { değişken q: *KabukDisk=(&k) olarak *KabukDisk; av_bagli_disk=q olarak tam64; }
+        değişken d: tam64=kap_kos(fdi_giris(),4,1);
+        güvensiz { av_bagli_disk=0; }
+        eğer d==0 { uart_satir("ARM FD KURULUM HATA"); ver 1; }
+        değişken i: tam64=0;
+        iken i<4 {
+            değişken r: tam64=d+KAP_KAYIT+i*KAP_BOY;
+            uart_metin("ARM FD PID "); uart_onaltilik(kg_oku64(r+64) olarak dtam64);
+            uart_metin(" CIKIS "); uart_onaltilik(kg_oku64(r+40) olarak dtam64);
+            uart_metin(" TABLO "); uart_onaltilik(afd_tablo(r) olarak dtam64);
+            uart_metin(" CPU "); uart_onaltilik(kg_oku64(r+32) olarak dtam64);
+            uart_metin(" BSP "); uart_onaltilik(kg_oku64(r+80) olarak dtam64); uart_satir("");
+            i=i+1;
+        }
+        kap_iade(d); uart_satir("ARM FD BIRLIKTE SON"); ver 0;
+    } }
+    ver 1;
+}

@@ -60,7 +60,7 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
         i=i+1;
     }
     kg_yaz64(l1+8,l2+3); kg_yaz64(l2+16*8,l3+3);
-    kg_yaz64(r+8,tt); kg_yaz64(r+64,pid); kg_yaz64(r+144,d); afd_kur(r);
+    kg_yaz64(r+8,tt); kg_yaz64(r+64,pid); kg_yaz64(r+144,d); eğer değil afd_kur(r) { ver yanlış; }
     değişken kod_son: tam64 = kap_kod_sonu();
     eğer giris < KG_USER_MIN veya giris >= kod_son veya kod_son > KAP_OZEL { ver yanlış; }
     i=KG_USER_MIN;
@@ -96,6 +96,15 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     kg_yaz64(r+48,tt);
     eğer num == 11 { kg_yaz64(sp,kg_oku64(r+64)); ver 0; }
     eğer num == 10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }
+    eğer num == 14 {
+        değişken aranan: tam64=kg_oku64(sp);
+        değişken d: tam64=kg_oku64(r+144);
+        değişken bitti: tam64=1;
+        eğer aranan>=1 ve aranan<=kg_oku64(d+72) {
+            eğer kas_edin(d+KAP_KAYIT+(aranan-1)*KAP_BOY+24)!=4 { bitti=0; }
+        }
+        kg_yaz64(sp,bitti); ver 0;
+    }
     eğer num == 13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
     eğer num == 5 veya num == 17 veya num == 18 veya num == 26 veya (num >= 40 ve num <= 54) {
         kg_yaz64(r+72,num); ver 3;
@@ -212,7 +221,7 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
             kg_yaz64(kendi+8,0); kg_yaz64(r+16,0);
             eğer sebep == 2 {
                 kap_sifir(afd_tablo(r)+8,AFD_META);
-                kg_yaz64(r+24,4); kas_yayin(d+80,kg_oku64(d+80)+1);
+                kas_yayin(r+24,4); kas_yayin(d+80,kg_oku64(d+80)+1);
             } değilse eğer sebep == 3 { kas_yayin(r+24,3); }
             değilse {
                 kg_yaz64(r+24,1); kg_yaz64(kendi,kg_oku64(kendi) | ((1 olarak tam64)<<(kg_oku64(r+64)-1)));
