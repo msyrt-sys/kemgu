@@ -108,3 +108,14 @@ Gerçek ayrıştırma sayıları mkdir 3→1, cp 9→3, mv 15→5. Sabit anahtar
 ## Bölüm 18 — Dosya tanımlayıcısı yalıtımı
 
 x86 C/self, 4 vCPU: fd=3, üç EBADF, ayrı dosya ve çocuk çıkışından sonra doğru ebeveyn konumu. Ortak boş tablo sabotajı gerçek kâhini başlangıçta kırdı; açık A dosyası canlı paylaşılmadı. ARM’de fd tabanlı sistem çağrısı yok. İlgili x86 ve ortak kapılar geçti. Süre 14 dakika.
+
+## Bölüm 19 — KVM, TCG ve paralel stres regresyonu
+
+| Koşum | Kapı | Duvar süresi | rc | ARM QEMU kapılarının toplamı (sn) |
+|---|---:|---:|---:|---:|
+| Başlangıç TCG -j10 | 193 | 30 dk 35 sn | 2 | 53.1 |
+| Son KVM -j10 | 201 | 24 dk 43 sn | 0 | 125.3 |
+| Son TCG -j10 | 201 | 24 dk 34 sn | 0 | 104.1 |
+| Son KVM -j20 | 201 | 19 dk 02 sn | 0 | 123.4 |
+
+TCG koşumu CI hızlandırıcı seçimini kullandı. Üç son koşum da rc=0. ARM kapısı başına saniyeler, bütçe aşımları ve konuk başlatma sayıları bulgularda. Bu ölçüm bölümünde sabotaj tanımlanmadı. Bölüm süresi 69 dakika.

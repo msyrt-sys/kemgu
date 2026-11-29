@@ -833,3 +833,108 @@ FD YALITIM A=2 B=3 fd=3 EBADF=-9/-9/-9 A=AX B=BZ
 ```
 
 Sabotajda ikinci bağlama birincinin gerçek, henüz boş fd tablosu verildi. Başlatma denetimi ham depoların aynı olduğunu buldu, gerçek FD kâhini «KABUK HATA surec fd tablosu ortak» ile rc=1 oldu. Açılmış canlı A dosyasını B’ye paylaşma deneyi uygulanmadı. İlk koşumda çocuk raporunun ayrı konsol yazıları bir kez farklı sırada göründü. Son sürüm üç dönüş kodunu ve B baytını wait sonucuyla ebeveyne aktarıyor; ebeveyn bir yazma ile 3, 65, 272793, 88 raporluyor. Kâhin 272793’ü üç 9 ve ASCII B’den bağımsız hesaplıyor. ARM’de dosya hizmetleri 17/18 yol ve tampon ile çalışıyor; süreç başına aç/kapat/read(fd) tablosu bulunmadığı için ARM fd testi uygulanmadı.
+
+## Bölüm 19 — Ölçümlü tam takım
+
+Her son koşum test_tumu_olcum üzerinden geçti. TCG -j10 CI hızlandırıcı ayarını aynı Spark üzerinde uygular. Süreler paralel make işlerinin duvar süresidir. ARM toplamı bütçe tablosunda qemu-arm sınıfındaki hedeflerin ayrı ayrı geçen sürelerinin toplamıdır. Karma mimari kapısı calistir_qemu_cekirdek ve derleme sınıfı bu toplama girmez. Bir kapı için birden çok zaman satırı olduğunda üretim raporlayıcısının kayitlari_oku sonucu kullanıldı. Başlangıçta bulunmayan ya da o turda süre satırı vermeyen hedefler çizgiyle gösterilmiştir.
+
+| Koşum | Kapı | Duvar süresi | rc | ARM QEMU kapılarının toplamı (sn) |
+|---|---:|---:|---:|---:|
+| Başlangıç TCG -j10 | 193 | 30 dk 35 sn | 2 | 53.1 |
+| Son KVM -j10 | 201 | 24 dk 43 sn | 0 | 125.3 |
+| Son TCG -j10 | 201 | 24 dk 34 sn | 0 | 104.1 |
+| Son KVM -j20 | 201 | 19 dk 02 sn | 0 | 123.4 |
+
+| ARM QEMU kapısı | Başlangıç TCG -j10 (sn) | Son KVM -j10 | Son TCG -j10 | Son KVM -j20 |
+|---|---:|---:|---:|---:|
+| `calistir_arm_smp` | — | 21.02 | 14.10 | 20.58 |
+| `calistir_arm_smp_bellek` | — | 5.22 | 4.02 | 3.62 |
+| `calistir_arm_smp_ipi` | — | 8.33 | 5.99 | 7.48 |
+| `calistir_arm_smp_kilit` | — | 6.21 | 4.96 | 7.27 |
+| `calistir_arm_smp_paralel` | — | 22.51 | 15.15 | 15.57 |
+| `calistir_arm_smp_saglamlik` | — | 10.33 | 8.07 | 6.32 |
+| `calistir_arm_smp_surec` | — | 5.43 | 5.09 | 4.02 |
+| `calistir_arm_smp_tlb` | — | 4.62 | 4.50 | 2.95 |
+| `calistir_arm_zaman_orani` | — | 7.53 | 6.32 | 9.54 |
+| `calistir_kem_os_arm` | 18.95 | 8.92 | 8.03 | 11.70 |
+| `calistir_kem_os_arm_ag` | 26.07 | 24.90 | 27.67 | 34.04 |
+| `calistir_qemu_smoke` | 8.04 | 0.23 | 0.20 | 0.33 |
+
+kvm10 tam takım günlüğünde satır başında görünen ARM yürütücü açılışları: TCG 54, KVM 46.
+
+tcg10 tam takım günlüğünde satır başında görünen ARM yürütücü açılışları: TCG 59, KVM 0.
+
+kvm20 tam takım günlüğünde satır başında görünen ARM yürütücü açılışları: TCG 54, KVM 46.
+
+Başlangıçtaki ikinci tam takım da 32 dk 09 sn sürdü ve rc=2 verdi. İlk tabanda x86 dosyalar kapısı başarısızdı. Dört karşılaştırma sütunu son durumda mevcut olan kapılarla ilk tabanda gerçekten koşmuş kapıları gösterir. Başlangıçta KVM -j20 tam takımı ölçülmedi. Bölüm 3 tablosunda tekil olarak çalıştırılan eski ARM hedefleri ayrıca karşılaştırılmıştır.
+
+**kvm10**
+
+```text
+=== ZAMAN RAPORU: duvar saati 24 dk 43 sn · 201 kapı · kapı toplamı 3 sa 54 dk 13 sn · derleme/diğer 00 dk 00 sn ===
+       07 dk 30 sn  %30.3  calistir_bm_x86_ekran_fare
+       02 dk 44 sn  %11.1  calistir_cekirdek_onbellek  ⚠ BÜTÇE (164.199 sn > 138 sn)
+       01 dk 25 sn  % 5.8  calistir_asan_denetim  ⚠ BÜTÇE (85.384 sn > 83 sn)
+       01 dk 10 sn  % 4.7  calistir_codegen_diff  ⚠ BÜTÇE (70.168 sn > 60 sn)
+       00 dk 15 sn  % 1.0  calistir_gorev_rho  bütçe yok
+Geçici dizin: önce 0, sonra 0, yeni 0
+```
+
+**tcg10**
+
+```text
+=== ZAMAN RAPORU: duvar saati 24 dk 34 sn · 201 kapı · kapı toplamı 3 sa 51 dk 05 sn · derleme/diğer 00 dk 00 sn ===
+       07 dk 29 sn  %30.4  calistir_bm_x86_ekran_fare
+       02 dk 41 sn  %10.9  calistir_cekirdek_onbellek  ⚠ BÜTÇE (161.308 sn > 138 sn)
+       01 dk 25 sn  % 5.7  calistir_asan_denetim  ⚠ BÜTÇE (84.611 sn > 83 sn)
+       01 dk 10 sn  % 4.8  calistir_codegen_diff  ⚠ BÜTÇE (70.199 sn > 60 sn)
+       00 dk 16 sn  % 1.1  calistir_gorev_rho  bütçe yok
+Geçici dizin: önce 0, sonra 0, yeni 0
+```
+
+**kvm20**
+
+```text
+=== ZAMAN RAPORU: duvar saati 19 dk 02 sn · 201 kapı · kapı toplamı 5 sa 54 dk 32 sn · derleme/diğer 00 dk 00 sn ===
+       15 dk 49 sn  %83.1  calistir_bm_x86_ekran_fare  ⚠ BÜTÇE (949.021 sn > 667 sn)
+       14 dk 24 sn  %75.7  calistir_bm_x86_dosyalar  ⚠ BÜTÇE (864.232 sn > 674 sn)
+       11 dk 07 sn  %58.5  calistir_bm_x86_v1_tam  ⚠ BÜTÇE (667.419 sn > 566 sn)
+       10 dk 55 sn  %57.4  calistir_bm_x86_kaynak_cocuk  ⚠ BÜTÇE (655.118 sn > 533 sn)
+       10 dk 40 sn  %56.0  calistir_bm_x86_cok_surec_cocuk  ⚠ BÜTÇE (639.560 sn > 408 sn)
+       10 dk 13 sn  %53.7  calistir_bm_x86_kaynak_editor  ⚠ BÜTÇE (612.793 sn > 600 sn)
+       10 dk 02 sn  %52.8  calistir_kem_os_pc_matris_gpt  ⚠ BÜTÇE (602.250 sn > 449 sn)
+       09 dk 56 sn  %52.2  calistir_kem_os_pc_matris_mbr  ⚠ BÜTÇE (595.796 sn > 452 sn)
+       09 dk 31 sn  %50.0  calistir_bm_x86_v1_kesinti  ⚠ BÜTÇE (571.069 sn > 439 sn)
+       08 dk 32 sn  %44.8  calistir_bm_x86_duzenle  ⚠ BÜTÇE (511.643 sn > 440 sn)
+       07 dk 47 sn  %40.9  calistir_bm_x86_klavye16  ⚠ BÜTÇE (466.695 sn > 404 sn)
+       05 dk 38 sn  %29.6  calistir_bm_x86_cok_surec_hesap  ⚠ BÜTÇE (337.649 sn > 262 sn)
+       05 dk 28 sn  %28.7  calistir_bm_x86_buyuk_elf  ⚠ BÜTÇE (327.670 sn > 299 sn)
+       05 dk 27 sn  %28.6  calistir_bm_x86_cok_surec_arka  ⚠ BÜTÇE (326.667 sn > 302 sn)
+       03 dk 40 sn  %19.3  calistir_cekirdek_onbellek  ⚠ BÜTÇE (220.406 sn > 138 sn)
+       03 dk 35 sn  %18.9  calistir_bm_x86_nic_matris  ⚠ BÜTÇE (215.280 sn > 215 sn)
+       03 dk 02 sn  %16.0  calistir_bm_x86_disk_hata  ⚠ BÜTÇE (182.486 sn > 102 sn)
+       03 dk 01 sn  %15.9  calistir_bm_x86_belge15  ⚠ BÜTÇE (181.085 sn > 142 sn)
+       02 dk 49 sn  %14.8  calistir_bm_x86_boru  ⚠ BÜTÇE (169.032 sn > 107 sn)
+       02 dk 36 sn  %13.6  calistir_bm_x86_usb_hub  ⚠ BÜTÇE (155.596 sn > 122 sn)
+       02 dk 31 sn  %13.2  calistir_bm_x86_pci16  ⚠ BÜTÇE (150.570 sn > 84 sn)
+       02 dk 30 sn  %13.2  calistir_bm_x86_smp_paralel  ⚠ BÜTÇE (150.270 sn > 126 sn)
+       02 dk 27 sn  %12.9  calistir_bm_x86_program15  ⚠ BÜTÇE (146.736 sn > 91 sn)
+       02 dk 27 sn  %12.8  calistir_bm_x86_acilis_suresi  ⚠ BÜTÇE (146.573 sn > 77 sn)
+       02 dk 22 sn  %12.5  calistir_bm_x86_arac16  ⚠ BÜTÇE (142.165 sn > 130 sn)
+       02 dk 07 sn  %11.2  calistir_asan_denetim  ⚠ BÜTÇE (127.288 sn > 83 sn)
+       02 dk 03 sn  %10.8  calistir_bm_x86_saglamlik  ⚠ BÜTÇE (123.151 sn > 104 sn)
+       01 dk 57 sn  %10.2  calistir_bm_x86_girdi15  ⚠ BÜTÇE (116.682 sn > 103 sn)
+       01 dk 46 sn  % 9.3  calistir_codegen_diff  ⚠ BÜTÇE (105.648 sn > 60 sn)
+       01 dk 17 sn  % 6.7  calistir_bm_x86_kapat  ⚠ BÜTÇE (76.515 sn > 60 sn)
+       01 dk 08 sn  % 6.0  calistir_bm_x86_donanim  ⚠ BÜTÇE (67.981 sn > 60 sn)
+       01 dk 05 sn  % 5.7  calistir_bm_x86_uefi  ⚠ BÜTÇE (65.173 sn > 65 sn)
+       01 dk 01 sn  % 5.3  calistir_llvm_test  ⚠ BÜTÇE (60.765 sn > 60 sn)
+       01 dk 00 sn  % 5.3  calistir_bm_x86_log  ⚠ BÜTÇE (60.387 sn > 60 sn)
+       00 dk 23 sn  % 2.0  calistir_gorev_rho  bütçe yok
+Geçici dizin: önce 0, sonra 0, yeni 0
+```
+
+KVM tam takımındaki dört süreçlik asal kapısının kendi süre ölçümü (1→4 vCPU):
+
+- kvm10: 3.612× (eşik 1.50×).
+- kvm20: 1.822× (eşik 1.50×).
