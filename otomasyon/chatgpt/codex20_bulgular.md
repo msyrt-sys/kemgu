@@ -312,3 +312,41 @@ Beklenen dönüş yerleşimi bir i8 ve bir i64 alanıdır. C yolunda LLVM bildir
 ## Bölüm 11 — ARM dosya kabuğu
 
 Bölümlü olağan açılışta PL011 seri istemi ortak kd_komut_yol işlevini kullanır. pwd, mkdir, cd, yaz, cat, cp, mv, ls, sil ve rmdir aynı oturumda çalıştırıldı. mcopy ile SON.TXT içinde Merhaba ARM okundu. mdir kaynak ILK.TXT, KOPYA.TXT ve BOS girdilerinin kaldırıldığını doğruladı. Kaynağın silinmediği ayrı imajda hedef içeriği doğru kalmasına rağmen ALT/ILK.TXT denetimi kırmızı oldu.
+
+## Bölüm 12 — Spark donanım ölçümü
+
+earlycon ve konsollar: ['console=tty0', 'earlycon=uart,mmio32,0x16A00000', 'console=tty0', 'console=ttyS0,921600']
+/sys/class/tty/ttyS0/type 7
+/sys/class/tty/ttyS0/line 0
+/sys/class/tty/ttyS0/iomem_base 0x16A00000
+/sys/class/tty/ttyS0/iomem_reg_shift 2
+/sys/class/tty/ttyS0/io_type 3
+/sys/class/tty/ttyS0/uartclk 26000000
+/sys/class/tty/ttyS0/port 0x0
+/sys/class/tty/ttyS0/irq 45
+/sys/class/tty/ttyS0/flags 0x30000000
+/sys/class/dmi/id/sys_vendor NVIDIA
+/sys/class/dmi/id/product_name NVIDIA_DGX_Spark
+/sys/class/dmi/id/board_name P4242
+/sys/class/dmi/id/bios_vendor American Megatrends International, LLC.
+/sys/class/dmi/id/bios_version 5.36_0ACUM018
+/sys/class/tty/ttyS0/device/firmware_node /sys/devices/LNXSYSTM:00/LNXSYBUS:00/MTKI0511:00
+/sys/class/tty/ttyS0/device/driver /sys/bus/serial-base/drivers/port
+System RAM satırları ['00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM']
+çevrimiçi RAM blokları 1023 boyut 0x8000000 en düşük blok başlangıcı 0x80000000
+/sys/firmware/acpi/tables/SPCR mevcut True okunabilir False
+/sys/firmware/acpi/tables/FACP mevcut True okunabilir False
+/sys/firmware/acpi/tables/APIC mevcut True okunabilir False
+/sys/firmware/acpi/tables/SRAT mevcut False okunabilir False
+CPU çevrimiçi 0-19
+/sys/devices/system/cpu/cpu0/regs/identification/mpidr_el1 FileNotFoundError
+/sys/devices/system/cpu/cpu0/topology/core_id 0
+/sys/devices/system/cpu/cpu0/topology/cluster_id 56
+/sys/devices/system/cpu/cpu0/firmware_node/path \_SB_.SYSM.PKG0.CLU0.CPU0
+/sys/firmware/efi/systab mevcut True okunabilir False
+/sys/firmware/devicetree/base mevcut False okunabilir False
+/sys/firmware/memmap mevcut False okunabilir False
+/sys/firmware/efi/memmap mevcut False okunabilir False
+/sys/kernel/debug/psci mevcut dizin izni yok okunabilir False
+
+Yönetici yetkisi gerektiren SPCR, FADT, MADT ve fiziksel bellek haritası komutları, alan açıklamalarıyla ARM64_Fiziksel_Donanim_Kontrol_Listesi.md dosyasındadır. Bu komutlar çalıştırılmadı.

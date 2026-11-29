@@ -226,3 +226,86 @@ sessiz kalma eğilimi defalarca ölçülmüştür.
   Uyuşmazlığı Linux'ta taklit etmek non-cacheable eşleme ister → çekirdek
   modülü → yukarıdaki "gerçek boot" maliyetine çıkarsınız, onun sadakati
   olmadan. Bu madde buraya, aynı kısayol tekrar önerilmesin diye yazıldı.
+
+## E1a — DGX Spark üzerindeki yetkisiz ölçüm
+
+NVIDIA DGX Spark (P4242) için ttyS0 ve earlycon aynı 0x16a00000 adresini gösterdi. Kayıt kayması 2, MMIO32 erişim ve 921600 baud konsol görüldü. En düşük çevrimiçi RAM bloğu 0x80000000. FADT ve MADT kullanıcıya kapalı olduğu için PSCI yöntemi ve MPIDR listesi bu oturumda doğrulanamadı.
+
+Kullanıcı oturumundan okunan değerler aşağıdadır. Çevrimiçi bellek bloklarının en küçük adresi, imaj yüklemek için boş ve ayrılmış bir alan seçildiğini göstermez. Linux topoloji numaraları PSCI için MPIDR yerine geçmez.
+
+```text
+earlycon ve konsollar: ['console=tty0', 'earlycon=uart,mmio32,0x16A00000', 'console=tty0', 'console=ttyS0,921600']
+/sys/class/tty/ttyS0/type 7
+/sys/class/tty/ttyS0/line 0
+/sys/class/tty/ttyS0/iomem_base 0x16A00000
+/sys/class/tty/ttyS0/iomem_reg_shift 2
+/sys/class/tty/ttyS0/io_type 3
+/sys/class/tty/ttyS0/uartclk 26000000
+/sys/class/tty/ttyS0/port 0x0
+/sys/class/tty/ttyS0/irq 45
+/sys/class/tty/ttyS0/flags 0x30000000
+/sys/class/dmi/id/sys_vendor NVIDIA
+/sys/class/dmi/id/product_name NVIDIA_DGX_Spark
+/sys/class/dmi/id/board_name P4242
+/sys/class/dmi/id/bios_vendor American Megatrends International, LLC.
+/sys/class/dmi/id/bios_version 5.36_0ACUM018
+/sys/class/tty/ttyS0/device/firmware_node /sys/devices/LNXSYSTM:00/LNXSYBUS:00/MTKI0511:00
+/sys/class/tty/ttyS0/device/driver /sys/bus/serial-base/drivers/port
+System RAM satırları ['00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM', '00000000-00000000 : System RAM']
+çevrimiçi RAM blokları 1023 boyut 0x8000000 en düşük blok başlangıcı 0x80000000
+/sys/firmware/acpi/tables/SPCR mevcut True okunabilir False
+/sys/firmware/acpi/tables/FACP mevcut True okunabilir False
+/sys/firmware/acpi/tables/APIC mevcut True okunabilir False
+/sys/firmware/acpi/tables/SRAT mevcut False okunabilir False
+CPU çevrimiçi 0-19
+/sys/devices/system/cpu/cpu0/regs/identification/mpidr_el1 FileNotFoundError
+/sys/devices/system/cpu/cpu0/topology/core_id 0
+/sys/devices/system/cpu/cpu0/topology/cluster_id 56
+/sys/devices/system/cpu/cpu0/firmware_node/path \_SB_.SYSM.PKG0.CLU0.CPU0
+/sys/firmware/efi/systab mevcut True okunabilir False
+/sys/firmware/devicetree/base mevcut False okunabilir False
+/sys/firmware/memmap mevcut False okunabilir False
+/sys/firmware/efi/memmap mevcut False okunabilir False
+/sys/kernel/debug/psci mevcut dizin izni yok okunabilir False
+```
+
+### Mehmet'in kartta okuyabileceği alanlar
+
+Aşağıdaki komutlar ham ACPI tabloları için yönetici yetkisi ister. Python komutu her tablonun imzasını, uzunluğunu ve sağlama toplamını denetler. FADT'de ARM boot flags bit 0 PSCI desteğini, bit 1 HVC kullanımını bildirir. PSCI destekleniyorsa ve bit 1 sıfırsa yöntem SMC'dir. MADT'nin GICC girdisindeki MPIDR CPU_ON hedefidir. Linux CPU numarası ile GICC ACPI UID birbirinin yerine kullanılamaz. SPCR içindeki Generic Address Structure alanı adres alanını, bit genişliğini, bit ofsetini, erişim boyutunu ve fiziksel adresi verir. [ACPI tablo biçimleri](https://uefi.org/specs/ACPI/6.5/05_ACPI_Software_Programming_Model.html)
+
+```bash
+sudo python3 - <<'PY'
+from pathlib import Path
+import struct
+def tablo(ad):
+    b = (Path('/sys/firmware/acpi/tables') / ad).read_bytes()
+    assert b[:4] == ad.encode() and len(b) == int.from_bytes(b[4:8], 'little') and sum(b) % 256 == 0
+    return b
+s = tablo('SPCR')
+print('SPCR arayüz tipi', s[36], 'GAS (alan/genişlik/ofset/erişim/adres)', struct.unpack_from('<BBBBQ', s, 40))
+f = tablo('FACP')
+flags, = struct.unpack_from('<H', f, 129)
+print('FADT ARM_BOOT_ARCH', hex(flags), 'PSCI', bool(flags & 1), 'yöntem', ('HVC' if flags & 2 else 'SMC') if flags & 1 else 'belirtilmemiş')
+m = tablo('APIC')
+i = 44
+while i < len(m):
+    tip, boy = struct.unpack_from('BB', m, i)
+    assert boy >= 2 and i + boy <= len(m)
+    if tip == 11 and boy >= 76:
+        uid, flags = struct.unpack_from('<II', m, i+8)
+        mpidr, = struct.unpack_from('<Q', m, i+68)
+        print('GICC UID', uid, 'etkin', bool(flags & 1), 'MPIDR', hex(mpidr))
+    i += boy
+PY
+sudo cat /proc/iomem
+```
+
+Son komutta `System RAM` aralıkları ile içlerindeki kernel ve ayrılmış bölgeler birlikte okunur. İlk RAM adresi tek başına güvenli imaj yükleme adresi vermez. Firmware'in kullanacağı alanı ve imajın tamamını kapsayan boş aralığı ayrıca doğrulamak gerekir.
+
+Tek tabloyu ham görmek için aşağıdaki bağımsız komutlardan biri kullanılabilir. SPCR ofset 36 arayüz türüdür. 40’taki 12 baytlık GAS alanının son sekiz baytı little-endian fiziksel UART adresidir. FACP ofset 129’daki iki bayt ARM boot flags alanıdır. APIC ofset 44’te başlayan kayıtlarda ilk bayt tür, ikincisi kaydın uzunluğudur. Tür 11 GICC kaydının başlangıcına göre ofset 8 ACPI UID, ofset 12 bayraklar, ofset 68 sekiz baytlık MPIDR’dır.
+
+```bash
+sudo xxd -g1 -s 36 -l 16 /sys/firmware/acpi/tables/SPCR
+sudo xxd -g1 -s 129 -l 2 /sys/firmware/acpi/tables/FACP
+sudo xxd -g1 -s 44 /sys/firmware/acpi/tables/APIC
+```
