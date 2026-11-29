@@ -2700,6 +2700,11 @@ calistir_arm_smp: calistir_kem_os_arm
 		python3 tests/qemu/arm_smp_kahin.py $(BUILD)/kem_os.elf $(BUILD)/kem_os.img $(BUILD)/kem_user.elf; \
 	else echo "QEMU yok — ARM SMP matrisi atlandı."; fi
 
+.PHONY: calistir_arm_mcs_ilerleme
+test_tumu: calistir_arm_mcs_ilerleme
+calistir_arm_mcs_ilerleme: calistir_smp_mcs_test_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_mcs_kahin.py $(BUILD)/smp_mcs_arm.elf --matris --tur 100; else echo "QEMU yok, ARM MCS matrisi atlandi."; fi
+
 .PHONY: calistir_arm_smp_kilit
 test_tumu: calistir_arm_smp_kilit
 calistir_arm_smp_kilit: calistir_kem_os_arm

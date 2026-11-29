@@ -1,6 +1,7 @@
 """MCS deneyinin UART sonucunu iki işlemcinin QMP durumuyla karşılaştırır."""
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -12,7 +13,7 @@ from dalga12_kahin import Qmp
 from smp_kahin import sayac, semboller
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
-from qemu_arm import komut, qemu_ac
+from qemu_arm import hizlandirici, komut, qemu_ac
 
 
 def ornek(q, dizin, sim, kvm):
@@ -69,6 +70,17 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek):
                 son=[s.decode(errors='replace') for s in satirlar[-5:]])
 
 
+def grup(a, hiz, sim):
+    with calisma_dizini(prefix='mcs-') as td:
+        basari = 0
+        for i in range(a.tur):
+            sonuc = dene(a.elf.resolve(), sim, hiz, Path(td), a.sure, a.ilk_ornek)
+            print(json.dumps(dict(tur=i+1, **sonuc), ensure_ascii=False), flush=True)
+            basari += sonuc['ok']
+        print(f'MCS {basari}/{a.tur}', flush=True)
+        return 0 if basari == a.tur else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('elf', type=Path)
@@ -76,18 +88,30 @@ def main():
     ap.add_argument('--sure', type=float, default=20)
     ap.add_argument('--ilk-ornek', type=float, default=2)
     ap.add_argument('--hiz', choices=('kvm', 'tcg', 'auto'))
+    ap.add_argument('--matris', action='store_true')
     a = ap.parse_args()
     if a.tur < 1 or min(a.sure, a.ilk_ornek) <= 0:
         ap.error('Tur ve süre pozitif olmalı')
     sim = semboller(a.elf)
-    with calisma_dizini(prefix='mcs-') as td:
-        basari = 0
-        for i in range(a.tur):
-            sonuc = dene(a.elf.resolve(), sim, a.hiz, Path(td), a.sure, a.ilk_ornek)
-            print(json.dumps(dict(tur=i+1, **sonuc), ensure_ascii=False), flush=True)
-            basari += sonuc['ok']
-        print(f'MCS {basari}/{a.tur}', flush=True)
-        return 0 if basari == a.tur else 1
+    hiz = hizlandirici(a.hiz)
+    if not a.matris:
+        return grup(a, hiz, sim)
+    hata = 0
+    for h in ['tcg'] + (['kvm'] if hiz == 'kvm' else []):
+        print(f'{h} serbest yerleşim', flush=True)
+        hata |= grup(a, h, sim)
+        if not hasattr(os, 'sched_setaffinity'):
+            print('Bu konakta tek host CPU yerleşimi ölçülemiyor.', flush=True)
+            continue
+        izin = os.sched_getaffinity(0)
+        cpu = 8 if 8 in izin else min(izin)
+        try:
+            os.sched_setaffinity(0, {cpu})
+            print(f'{h} iki vCPU host işlemci {cpu} üzerinde', flush=True)
+            hata |= grup(a, h, sim)
+        finally:
+            os.sched_setaffinity(0, izin)
+    return hata
 
 
 if __name__ == '__main__':

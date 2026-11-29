@@ -159,3 +159,25 @@ Geçici dizin: önce 0, sonra 0, yeni 0
 | calistir_kem_os_arm | 8.74 | 7.94 |
 | calistir_kem_os_arm_ag | 33.91 | 28.18 |
 | calistir_qemu_smoke | 0.23 | 0.19 |
+
+## Bölüm 2 — MCS devri ve ilerleme
+
+Tabandaki 203 ve 202 hedef arasındaki tek kayıt farkı calistir_uart_merhaba_bare_metal oldu. İlk derlemede bu bağımlılık için zaman satırı vardı. İkinci koşuda yeniden ölçülmedi.
+
+Serbest yerleşimdeki eksik açılışta son 18 saniye boyunca CPU1 5000 işi bitirmişti. CPU0 PC 0x40000260, sayac 6048, tail CPU0 düğümü, CPU0.next sıfırdı. Makine kodu bu PC’yi açma yolunda halef bağlantısını bekleyen döngüye yerleştiriyor. Eski CAS, STLXR rezervasyonu kaybettiğinde bunu yeni bir halefin kanıtı sayıyordu. Kuyruğun gerçek değeri aynıysa yeni CAS rezervasyonu yeniden alır. Tek CPU yerleşiminde ise eksik 15 turun 15’inde toplam ardışık QMP okumaları arasında ilerledi. Dolayısıyla burada çalışma diliminin beklemede tüketilmesi de ayrı bir etkendi.
+
+İlerleyen sayacın bekleyen PC’lerle beraber görülmesi önalınan kilit tutucuyu ayırt eder. Yayınlanmış serbest bayrağa karşın aynı bekleyişin sürmesi kaçan uyandırma lehine olurdu. İş toplamından az ortak sayım iki eşzamanlı sahip için belirti olurdu. Taban örneğinde eksik ilerlemeyle bitmiş iş yuvaları arasında karşılaştırma, yuvalar yalnız CPU işi bitince yazıldığı için yapılamaz. Kalıcı bekleyişte görülen tail ve bitmiş halef yanlış CAS yorumunu destekledi.
+
+Düğüm bağlantısı ve devir SEV yayımlar. Bekleyen CPU WFE’den sonra koşulu yeniden okur. CNTKCTL_EL1 sanal sayaç olay akışı sayesinde süre sınırı karşı taraf çalışmasa da tekrar kontrol edilir. Her işlemci hatayı ayrı yuvaya yazar, BSP edinme ve halef bekleme süre aşımlarını ayrı kodla bildirir. MMU düzeni ve D-490 kuyruk örneğindeki önbellek bakım komutları korundu. [Arm Generic Timer, olay akışı](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Generic%20Timer.pdf)
+
+| Hız | Yerleşim | OK | Min sn | Medyan sn | Maks sn |
+|---|---|---:|---:|---:|---:|
+| kvm | serbest | 100 | 0.096 | 0.124 | 0.154 |
+| kvm | sabit | 100 | 0.101 | 0.126 | 0.157 |
+| tcg | serbest | 100 | 0.064 | 0.093 | 0.134 |
+| tcg | sabit | 100 | 0.081 | 0.095 | 7.025 |
+
+Sabitlenmiş KVM profilinde (sn, toplam, CPU0/1 WFE çıkışları): (0.1213, 1264, [2928, 0]), (0.1758, 6307, [4371, 1444]), (0.2106, 10000, [9222, 3368]), (0.2423, 10000, [13081, 16949]). Nihai örnek park döngüsünü de içerir.
+
+
+İki edinme DMB’si çıkarılan KVM imajında 100 turda 0 eksik sonuç. Bu imajda atomik SWAP’ın LDAXR edinmesi ve önbellek bakım DSB’leri ayrıca mevcuttur. Zaman aşımı deneyi iki imajda aynı yayımlanmayan bayrağı bir saniye bekletti. Tanı açıkken CPU0=1 ve CPU1=1 elde edildi. Yalnız bildirimi kaldırınca tanı kâhini rc=1 verdi. Her iki imajda genel sayım kapısı zaten kırmızıydı.
