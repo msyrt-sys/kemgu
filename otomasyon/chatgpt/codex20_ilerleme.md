@@ -47,3 +47,9 @@ Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları g
 1 ve 4 vCPU ile TCG ve KVM geçti. B, A’nın 3 numaralı fd’sinde EBADF aldı. B çıktıktan sonra A konum 2’den okudu. Host dört dosyanın tamamını doğruladı. İki özel tabloyu çakıştıran imaj kurulumda reddedildi. KVM tam takım -j10 rc=0, 1674 saniye.
 
 Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 58 dakika.
+
+## Bölüm 11 — ARM dosya kabuğu
+
+TCG ve KVM’de on dosya komutunu tek açılışta çalıştırdım. Host, son dosyanın içeriğini ve üç silinmiş girdiyi kontrol etti. mv kaynak silme adımı atlandığında mdir, ALT/ILK.TXT dosyasını da buldu.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 2 dakika.

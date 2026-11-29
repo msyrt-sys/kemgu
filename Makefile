@@ -2713,6 +2713,11 @@ calistir_arm_smp_kilit: calistir_kem_os_arm
 		python3 tests/qemu/arm_kilit_kahin.py; \
 	else echo "QEMU yok — ARM bilet kilidi atlandı."; fi
 
+.PHONY: calistir_arm_fat_kabuk
+test_tumu: calistir_arm_fat_kabuk
+calistir_arm_fat_kabuk: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_kahin.py; else echo "QEMU ARM yok: FAT kabuk kapısı atlandı"; fi
+
 .PHONY: calistir_arm_fd_yalitim
 test_tumu: calistir_arm_fd_yalitim
 calistir_arm_fd_yalitim: calistir_kem_os_arm

@@ -308,3 +308,7 @@ Beklenen dönüş yerleşimi bir i8 ve bir i64 alanıdır. C yolunda LLVM bildir
 ### Yüklü tam takımda TCG MCS ilerlemesi
 
 İkinci tam koşumda tek host CPU’ya sabit TCG grubunun 35. açılışı 20 saniyede bitmedi. 2, 4, 8, 16 ve 20 saniye örneklerinde sayacın sırasıyla 779, 1441, 2782, 5469 ve 6798 olduğu görüldü. Aynı koşumda diğer üç grupta 100/100 açılış tamamlandı. Yalnız bu MTTCG yerleşiminde kâhin bir ölçüm döneminde önceki dönemden daha fazla iş yapıldığını QMP ile doğrularsa en çok iki ek dönem tanır. Durmuş sayaç yeni süre kazanamaz. Sayısal kabul koşulları toplam 10000 ve CPU başına 5000 olarak korunur.
+
+## Bölüm 11 — ARM dosya kabuğu
+
+Bölümlü olağan açılışta PL011 seri istemi ortak kd_komut_yol işlevini kullanır. pwd, mkdir, cd, yaz, cat, cp, mv, ls, sil ve rmdir aynı oturumda çalıştırıldı. mcopy ile SON.TXT içinde Merhaba ARM okundu. mdir kaynak ILK.TXT, KOPYA.TXT ve BOS girdilerinin kaldırıldığını doğruladı. Kaynağın silinmediği ayrı imajda hedef içeriği doğru kalmasına rağmen ALT/ILK.TXT denetimi kırmızı oldu.

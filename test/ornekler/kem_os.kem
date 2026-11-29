@@ -525,7 +525,11 @@ işlev main() -> tam32 {
                 uart_metin("ARM FAT BAGLI "); uart_tam_satir(dizi_boyut(disk.baglar));
                 değişken bagli: KabukDisk=disk;
                 eğer değil av_oturum_baslat(&değişken bagli) { uart_satir("ARM ABI HATA"); ver 1; }
-                uart_satir("ARM ABI v2"); ver 0;
+                uart_satir("ARM ABI v2");
+                güvensiz { değişken q: *KabukDisk=(&bagli) olarak *KabukDisk; av_bagli_disk=q olarak tam64; }
+                av_kabuk(&değişken bagli);
+                güvensiz { av_bagli_disk=0; }
+                ver 0;
             }
         }
     }
