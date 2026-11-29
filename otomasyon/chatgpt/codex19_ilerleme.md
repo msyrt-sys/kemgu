@@ -119,3 +119,98 @@ x86 C/self, 4 vCPU: fd=3, üç EBADF, ayrı dosya ve çocuk çıkışından sonr
 | Son KVM -j20 | 201 | 19 dk 02 sn | 0 | 123.4 |
 
 TCG koşumu CI hızlandırıcı seçimini kullandı. Üç son koşum da rc=0. ARM kapısı başına saniyeler, bütçe aşımları ve konuk başlatma sayıları bulgularda. Bu ölçüm bölümünde sabotaj tanımlanmadı. Bölüm süresi 69 dakika.
+
+## Bölüm 20 — Belgeler ve son denetim
+
+ARM SMP mimarisi, H14, x86 H9j/E3f, yürütücünün KVM/TCG kullanımı, sabotaj envanteri ve D-490 fiziksel notu güncellendi. Belgelerle tekrar KVM -j10 tam takım rc=0. ZAMAN RAPORU: duvar saati 24 dk 11 sn · 201 kapı · kapı toplamı 3 sa 48 dk 45 sn · derleme/diğer 00 dk 00 sn. Yeni sabotaj tanımlanmadı. Bölüm süresi 24 dakika.
+
+[ARM SMP mimarisi](https://github.com/msyrt-sys/kemgu/blob/codex/arm-smp-dalga19/belgeler/KEMGU_OS_ARM_SMP.md) · [Kapı süreleri, gerçek sabotaj sonuçları, C19-001 ve kalanlar](https://github.com/msyrt-sys/kemgu/blob/codex/arm-smp-dalga19/otomasyon/chatgpt/codex19_bulgular.md)
+
+## Kapsam
+
+ARM64 virt üzerinde GICv3, KVM ve SMP, ortak FAT32 sürücüsünde işlem içi dizin önbelleği, x86 üzerinde süreç başına fd yalıtım kapısı. Fiziksel donanım ölçümü Mehmet’in iş listesinde. İşlemler arası FAT önbelleği için gerekli bağlama sürümü Bölüm 17’de ölçüldü.
+
+## Test
+
+Spark üzerinde ARM64 TCG/KVM ve x86_64 TCG kullanıldı. Makefile’a 10 yeni adlandırılmış ARM kapısı eklendi. FAT ve fd denetimleri mevcut kapılara bağlandı. Tam takım komutu `make -j10 --output-sync=target test_tumu_olcum`, stres komutu `make -j20 --output-sync=target test_tumu_olcum`. Hızlandırıcıya göre sonuçlar Bölüm 19’da, belge koşumu Bölüm 20’de.
+
+## Dil özellikleri
+
+ARM mimari birimleri mevcut çıplak çağrı düzenini ve satıriçi AArch64 komutlarını kullanır. CPU’lar arası durum ham bellekte tutulur. Yeni tekkez veya yetki türü kullanımı yoktur. IRQ girişlerinin bu çalışmadaki kanıtı konuk ölçümüdür. Gerçekzamanlı niteleyicisiyle WCET doğrulaması yapılmadı.
+
+## Dosya değişiklikleri (whitelist kontrol)
+
+<details>
+<summary>Başlangıç commit’ine göre değişen yollar</summary>
+
+```text
+.github/workflows/ci.yml
+Makefile
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md
+belgeler/KEMGU_OS_ARM_SMP.md
+belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md
+belgeler/KEMGU_OS_Sabotaj_Envanteri.md
+belgeler/KEMGU_Test_Altyapisi.md
+boot/start_aarch64.S
+drivers/fs/fat32_imaj.kem
+drivers/fs/fat32_sektor.kem
+drivers/fs/fat32_sektor_yaz.kem
+otomasyon/chatgpt/codex19_bulgular.md
+otomasyon/chatgpt/codex19_ilerleme.md
+runtime/kem_dtb.kem
+runtime/kem_gorev.kem
+runtime/kem_mmu.kem
+runtime/mimari/arm64/kem_cerceve_hw.kem
+runtime/mimari/arm64/kem_gic_eski_hw.kem
+runtime/mimari/arm64/kem_gic_hw.kem
+runtime/mimari/arm64/kem_ipi_hw.kem
+runtime/mimari/arm64/kem_kilit_hw.kem
+runtime/mimari/arm64/kem_panik_hw.kem
+runtime/mimari/arm64/kem_smp_hw.kem
+runtime/mimari/arm64/kem_surec_hw.kem
+runtime/mimari/arm64/kem_tlb_hw.kem
+runtime/mimari/arm64/kem_zaman_hw.kem
+test/bare_metal/smp_queue_arm.c
+test/baremetal_diff_harness.sh
+test/bm_x86_surec_harness.sh
+test/check_kapisi.sh
+test/kapi_butce.tsv
+test/kapi_haritasi.tsv
+test/kullanici/surecden.kem
+test/ornekler/kem_os.kem
+test/ornekler/kem_os_x86_kabuk.kem
+test/ornekler/kem_os_x86_vfs_ortak.kem
+test/x86_heap_bagla.py
+tests/drivers/fs/fat32_sektor_yaz_test.kem
+tests/qemu/ag_arm_kahin.py
+tests/qemu/arm_bellek_kahin.py
+tests/qemu/arm_bellek_konuk.kem
+tests/qemu/arm_deney_derle.py
+tests/qemu/arm_dtb.py
+tests/qemu/arm_dtb_ornegi.py
+tests/qemu/arm_gic_kahin.py
+tests/qemu/arm_ipi_kahin.py
+tests/qemu/arm_ipi_konuk.kem
+tests/qemu/arm_kilit_kahin.py
+tests/qemu/arm_kilit_konuk.kem
+tests/qemu/arm_kuyruk_kahin.py
+tests/qemu/arm_paralel_kahin.py
+tests/qemu/arm_paralel_konuk.kem
+tests/qemu/arm_saglamlik_kahin.py
+tests/qemu/arm_saglamlik_konuk.kem
+tests/qemu/arm_smp_kahin.py
+tests/qemu/arm_surec_kahin.py
+tests/qemu/arm_surec_konuk.kem
+tests/qemu/arm_tlb_kahin.py
+tests/qemu/arm_tlb_konuk.kem
+tests/qemu/arm_zaman_kahin.py
+tests/qemu/arm_zaman_konuk.kem
+tests/qemu/surec_kahin.py
+tools/qemu_arm.py
+```
+
+</details>
+
+## Sonraki adım
+
+Fiziksel ARM kartında D-490 ölçümü ve KVM’de aralıklı sayım kaybı veren eski MCS örneğinin incelenmesi. Derleyici bulgusu C19-001 için küçük örnek bulgular kaydında.

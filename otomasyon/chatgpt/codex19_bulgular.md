@@ -938,3 +938,22 @@ KVM tam takımındaki dört süreçlik asal kapısının kendi süre ölçümü 
 
 - kvm10: 3.612× (eşik 1.50×).
 - kvm20: 1.822× (eşik 1.50×).
+
+## Bölüm 20 — Belgeler ve teslim denetimi
+
+H14’e ARM kapıları eklendi. H9j/E3f x86 bellek ve fd ölçümleri ile güncellendi. Test altyapısı yürütücünün seçim ve hata davranışını, sabotaj envanteri hızlandırıcıya göre sessiz kalan deneyleri kaydediyor. D-490 fiziksel kontrol listesi açık. [ARM SMP mimarisi](../../belgeler/KEMGU_OS_ARM_SMP.md) · [Yol haritası](../../belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md) · [Test altyapısı](../../belgeler/KEMGU_Test_Altyapisi.md) · [Sabotaj envanteri](../../belgeler/KEMGU_OS_Sabotaj_Envanteri.md)
+
+Belgeler çalışma ağacındayken KVM -j10 tam takım rc=0. Ortak GIC/ARM, x86/ARM çekirdek, ARM ağ, kapı seçici ve bütçe denetimleri bu takımda koştu. Belge bölümünde yeni sabotaj tanımlanmadı.
+
+```text
+=== ZAMAN RAPORU: duvar saati 24 dk 11 sn · 201 kapı · kapı toplamı 3 sa 48 dk 45 sn · derleme/diğer 00 dk 00 sn ===
+Geçici dizin: önce 0, sonra 0, yeni 0
+```
+
+### Kalanlar ve varsayımlar
+
+- Ölçüm platformu Spark ve QEMU virt. 1/2/4/8 vCPU DTB topolojisi ile doğrulandı. CPU_ON ve SGI süreleri ile hızlanma oranları bu konağın yüküne bağlıdır. KVM açılışları fiziksel kartta D-490 sonucunu belirlemez. FEAT_S2FWB olası açıklamadır.
+- Birincil EL2 girişli duman imajı geçti. Tam OS’nin EL2 konfigürasyonu MMU fazında istisna aldı. Desteklenen tam OS ölçümü EL1 üzerindedir. KVM VGIC, WAKER sabotajında TCGv3 ile aynı duruşu göstermedi.
+- Altı eski etkin ağ tarama örneği TCG tarifinde kaldı. Eski C MCS kilit örneğinde KVM altında aralıklı eksik sayım görüldü. ARM çekirdeğinin yeni bilet kilidi ayrı deneylerle ölçüldü.
+- AP yığın çakışması, kilitsiz heap ve ortak fd tablosu için korumalar ilk kullanımdan önce ölçüldü. Yerel TLBI ikilisi statik komut denetiminde reddedildi. Bu deneylerden canlı veri bozulması veya uzak eski çeviri sonucu çıkarılamaz.
+- D(1b) için bağlama işlemi sürüm sayacını artırmadı. Önbellek tek FatSektor ömrünü kapsar. ARM dosya işlemleri yol tabanlı olduğundan fd yalıtımının konuk kanıtı x86 içindir. C19-001, her iki derleyicide en küçük örnekle Bölüm 17’de kaydedildi.

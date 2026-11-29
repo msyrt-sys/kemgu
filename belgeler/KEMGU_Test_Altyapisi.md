@@ -94,3 +94,25 @@ Tam takımda GNU make dış işleri dağıtır. Süreç testlerinin her biri C v
 ## X86 SMP dahil son tam takım
 
 Aynı DGX Spark üzerinde `make -j10 --output-sync=target test_tumu_olcum` 22:53 sürdü. 187 kapı içinde en uzun hedef `calistir_bm_x86_ag_saglamlik_self_aktarim` (6:51) oldu. `make -j20 --output-sync=target test_tumu` 18:43 sürdü. İki takım da geçti. Ölçümlü koşum sonunda geçici dizin sayısı sıfırdı. [Kapı başına son süre ve bütçe tablosu](../otomasyon/chatgpt/codex18_bulgular.md#son-kapı-bütçeleri)
+
+## ARM QEMU ve hızlandırıcı seçimi
+
+`KEMGU_ARM_HIZ=auto` varsayılandır. Linux ARM64 üzerinde süreç /dev/kvm aygıtını okuyup yazabiliyorsa ortak yürütücü KVM, diğer konaklarda TCG seçer. Zorunlu `kvm` isteği karşılanamazsa başlatma hata verir. TCG için varsayılan CPU cortex-a72 ve GICv2, Spark KVM için host CPU ve GICv3’tür. CI ortamı `KEMGU_ARM_HIZ=tcg` ayarlar. GIC/SMP matrisleri TCG’nin iki GIC sürümünü koşar, KVM seçilebilen ölçüme GICv3/KVM hücresini ekler. [Yürütücü](../tools/qemu_arm.py) · [CI yapılandırması](../.github/workflows/ci.yml)
+
+```sh
+KEMGU_ARM_HIZ=tcg make calistir_kem_os_arm
+KEMGU_ARM_HIZ=kvm make calistir_arm_smp
+KEMGU_ARM_HIZ=tcg make -j10 --output-sync=target test_tumu_olcum
+KEMGU_ARM_HIZ=kvm make -j10 --output-sync=target test_tumu_olcum
+KEMGU_ARM_HIZ=kvm make -j20 --output-sync=target test_tumu_olcum
+```
+
+Seri kapısı beklenen **tam satırı** görünce QEMU’yu kapatır. Süre üst sınırı, konuk donduğunda hatayı belirler. Günlükte hızlandırıcı, GIC sürümü, QEMU çıkış durumu ve süre bulunur. QMP kapıları çalışan VM’nin CPU listesini ve konuk RAM’ini okur. Ölçümlü tam takım duvar süresini ve kapı başına süreyi ayrı yazar. Paralel kapı sürelerinin toplamı duvar süresini aşabilir. Eski TCG tarifinde kalan altı ağ örneği ile aralıklı KVM MCS bulgusu, hedef bazında envanterde kayıtlıdır. [Ölçümler ve kapsam](../otomasyon/chatgpt/codex19_bulgular.md) · [ARM SMP mimarisi](KEMGU_OS_ARM_SMP.md)
+
+| Spark, 201 kapı | Tam takım | ARM QEMU sınıfındaki kapı sürelerinin toplamı | Bütçeyi aşan kapı |
+|---|---:|---:|---:|
+| KVM, -j10 | 24 dk 43 sn | 125,3 sn | 3 |
+| TCG, -j10 | 24 dk 34 sn | 104,1 sn | 3 |
+| KVM, -j20 | 19 dk 02 sn | 123,4 sn | 34 |
+
+Üç koşum da rc=0 verdi. Süre bütçeleri varsayılan raporda uyarıdır. Stres koşusunda daha çok kapı eşzamanlı çalıştığı için tam takım süresi düşerken tekil süre aşımlarının sayısı arttı. Üç tekil koşumda da geçen 67 ARM hedefinin toplamı eski TCG tariflerinde 1134,15 sn, yeni TCG tariflerinde 99,69 sn ve KVM’de 135,16 sn idi. KVM ile çalıştırılan OS hedefi ayrıca iki TCG denetimi içerir. Tam takım tablosunun ARM sütunu bütçe sınıflandırmasını kullanır. [Başlangıç ve bölüm 19 kapı tabloları](../otomasyon/chatgpt/codex19_bulgular.md)

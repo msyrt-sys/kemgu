@@ -321,8 +321,7 @@ büyümesi beklenir → derleme altyapısı (H1) önemlidir.
 - [x] **H9i (✓ D-763 (tek açılışta v1 senaryosu)) [M] Kapı: uçtan uca senaryo** (QEMU, `sendkey` + `mouse_*` betiği):
       aç → `duzenle not.txt` → Türkçe metin yaz → kaydet → yeniden başlat → `cat` →
       aynı metin; ana makinede `mtype` ile de aynı metin. Sabotaj: `sync`i kaldır → kırmızı.
-- [ ] **H9j (Kısmen D-763 aynı sanal adreste farklı fiziksel çerçeveleri kanıtlıyor. E3f bağımsız fd yalıtım kapısı eksik.) [S] Süreç izolasyonu kapısı (LOOP E3f):** kötü niyetli program diğerinin
-      belleğini/dosya tanımlayıcısını okuyamaz.
+- [x] **H9j / E3f — x86 süreç belleği ve dosya tanımlayıcısı yalıtımı.** D-763 aynı sanal adresin farklı çerçevelerini doğruladı. Dalga 19’da dört vCPU ile süreç B, A’nın fd numarasıyla okuma, yazma ve kapamada EBADF aldı. B kendi dosyasını aynı numarayla açıp çıkınca A kaldığı konumdan okuyabildi. ARM dosya çağrıları yol tabanlıdır. [Fd kapısı ve host dosya doğrulaması](../otomasyon/chatgpt/codex19_bulgular.md)
 
 ---
 
@@ -409,7 +408,9 @@ H13 işaretleri ilgili işlevin belirtilen kapıdan geçtiğini gösterir. Uygul
 
 IPv6 ve TLS bu dalganın kapsamı dışındadır.
 
-## H14. x86 çok işlemci desteği
+## H14. Çok işlemci desteği
+
+### x86
 
 | Durum | İş | Çalıştırılabilir kanıt |
 |---|---|---|
@@ -418,6 +419,17 @@ IPv6 ve TLS bu dalganın kapsamı dışındadır.
 | Tamam | İş çalma, yakınlık, paralel hesap ve panik duruşu | `calistir_bm_x86_smp_surec`, `calistir_bm_x86_smp_paralel`, `calistir_bm_x86_smp_saglamlik` |
 | Tamam | 1/2/4 vCPU ile depolama ve klavye matrisi | `calistir_kem_os_pc_matris` |
 | Fiziksel ölçüm bekliyor | Gerçek makinede MADT, işlemci sayısı ve asal programı | [Fiziksel donanım kontrol listesi](X86_Fiziksel_Donanim_Kontrol_Listesi.md) |
+
+### ARM64
+
+| Durum | İş | Çalıştırılabilir kanıt |
+|---|---|---|
+| QEMU’da geçti | Aynı imajla GICv2/v3 seçimi, PSCI CPU_ON, çekirdek başına yığın ve PPI 27 | `calistir_kem_os_arm`, `calistir_arm_smp`, `calistir_arm_zaman_orani` |
+| QEMU’da geçti | Bilet kilidi, SGI, heap/çerçeve sahipliği ve iç paylaşılabilir alanda TLB bakımı | `calistir_arm_smp_kilit`, `calistir_arm_smp_ipi`, `calistir_arm_smp_bellek`, `calistir_arm_smp_tlb` |
+| QEMU’da geçti | EL0 iş çalma, BSP dosya hizmeti, paralel asal sayımı, zaman aşımı ve panik duruşu | `calistir_arm_smp_surec`, `calistir_arm_smp_paralel`, `calistir_arm_smp_saglamlik` |
+| Fiziksel ölçüm bekliyor | D-490, kartta önbellek bakımı | [ARM64 fiziksel kontrol listesi](ARM64_Fiziksel_Donanim_Kontrol_Listesi.md) |
+
+1/2/4/8 vCPU matrisi TCG GICv2, TCG GICv3 ve Spark KVM GICv3 hücrelerinden oluşur. [ARM SMP mimarisi, ölçümler ve sınırlar](KEMGU_OS_ARM_SMP.md)
 
 ## Bağımlılık özeti (kritik yol)
 

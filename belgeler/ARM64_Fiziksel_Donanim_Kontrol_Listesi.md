@@ -123,6 +123,8 @@ ID_AA64MMFR2_EL1, KVM konuğunda EL1’den `0x1221011110001011` (FWB=1), Cortex-
 KVM’in ikinci aşama bellek nitelikleri, MMU’su açık ve kapalı çekirdekler arasındaki önbelleklenebilirlik farkını maskelemiş olabilir. 400 sanal açılışın sonucu bu olasılıkla tutarlı. Bariyerlerin fiziksel karttaki etkisi açık; D-490’ın kapanması için aşağıdaki kart ölçümü gerekiyor.
 
 
+GICv3 ve PSCI ile açılan konukların çekirdek başlatma ve SGI ölçümleri ayrı kayıttadır. [ARM SMP ölçümleri](KEMGU_OS_ARM_SMP.md)
+
 ## Adım 2 — SABOTAJ: bariyerleri `nop` yapın
 
 `test/bare_metal/smp_queue_arm.c` içinde **dört satır** vardır (D-490'da
