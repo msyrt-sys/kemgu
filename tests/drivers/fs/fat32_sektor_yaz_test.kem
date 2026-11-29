@@ -1,11 +1,29 @@
 // Python: (1300+511)//512=3, 16*32=512, boş imaj için 70000 sektör.
 kullan drivers::fs::fat32_bicimle;
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_yaz;
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
-kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_sektor_oku, fat_sektor_listele, fat_sektor_dizin_coz };
 kullan drivers::fs::fat32_sektor_yaz::{ FatDegisiklik, FatYazIslem, fat_yaz_plan };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 
+küresel değişken fy_toplam: tam32 = 0;
+işlev fy_say(s: &değişken FatSektor) -> tam32 { ver s.cozum_sayisi; }
+
+// Plan yazılmadan önce kaynak sektörlerin her baytı hâlâ diskteki gibidir.
+işlev fy_salt(s: &değişken FatSektor, disk: Dizi<dtam8>) -> mantıksal {
+    için k: s.kayitlar {
+        değişken bas: tam32 = (k.lba*512) olarak tam32;
+        değişken i: tam32 = 0;
+        iken i < 512 {
+            değişken beklenen: tam32 = 0;
+            eğer bas+i < dizi_boyut(disk) { beklenen=oku_u8(disk,bas+i); }
+            eğer oku_u8(k.veri,i) != beklenen { yazdir_metin("FAT kaynak sektörü değişti"); ver yanlış; }
+            i=i+1;
+        }
+    }
+    ver doğru;
+}
 işlev sektor_ilet(s: &değişken FatSektor,imaj: Dizi<dtam8>) -> mantıksal {
     değişken b: Dizi<dtam8> = bayt_sifir(512);
     değişken n: tam32 = (s.gerekli*512) olarak tam32;
@@ -19,7 +37,9 @@ işlev sektor_ilet(s: &değişken FatSektor,imaj: Dizi<dtam8>) -> mantıksal {
 işlev uygulas(s: &değişken FatSektor,imaj: Dizi<dtam8>,yol: metin,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     değişken n: tam32 = 0;
     iken n < 257 {
-        eşleş fat_yaz_plan(s,yol,islem) {
+        değişken aday: sonuç<Dizi<FatDegisiklik>,metin> = fat_yaz_plan(s,yol,islem);
+        eğer değil fy_salt(s,imaj) { ver hata("kaynak sektörü değişti"); }
+        eşleş aday {
             hata(e) => { eğer s.gerekli < 0 { ver hata(e); } }
             tamam(plan) => {
                 değişken asama: tam32 = 0;
@@ -46,7 +66,9 @@ işlev dene(imaj: Dizi<dtam8>,yol: metin,islem: FatYazIslem) -> sonuç<mantıksa
     eşleş bpb_coz(imaj) { hata(e) => { ver hata("bpb"); } tamam(b) => {
         eşleş fat_sektor_yeni(b) { hata(e) => { ver hata(e); } tamam(v) => {
             değişken s: FatSektor = v;
-            ver uygulas(&değişken s,imaj,yol,islem);
+            değişken once: tam32 = fy_say(&değişken s);
+            değişken r: sonuç<mantıksal,metin> = uygulas(&değişken s,imaj,yol,islem);
+            güvensiz { fy_toplam=fy_toplam+fy_say(&değişken s)-once; } ver r;
         } }
     } }
 }
@@ -84,6 +106,77 @@ işlev genisleyen_dizin() -> mantıksal {
     eşleş fat32_yaz::dosya_yaz(kaynak,uzun_ad,bos) { hata(e) => { ver yanlış; } tamam(v) => { } }
     ver ok(dene(hedef,uzun_ad,FatYazIslem::Yaz(bos))) ve fy_test_bayt_esit(kaynak,hedef);
 }
+işlev fy_oku(disk: Dizi<dtam8>, yol: metin) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş bpb_coz(disk) { hata(e)=>{ver hata("bpb");} tamam(b)=>{
+        eşleş fat_sektor_yeni(b) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken s: FatSektor=v;
+            değişken once: tam32=fy_say(&değişken s);
+            değişken i: tam32=0;
+            iken i<257 {
+                eşleş fat_sektor_oku(&değişken s,yol) {
+                    tamam(x)=>{ güvensiz { fy_toplam=fy_toplam+fy_say(&değişken s)-once; } ver tamam(x); }
+                    hata(e)=>{ eğer değil metin_esit(e,"gerekli") { ver hata(e); } }
+                }
+                eğer değil sektor_ilet(&değişken s,disk) { ver hata("ilet"); } i=i+1;
+            }
+        } }
+    } } ver hata("tekrar siniri");
+}
+işlev fy_kopya(disk: Dizi<dtam8>, kaynak: metin, hedef: metin, tasi: mantıksal) -> mantıksal {
+    eşleş fy_oku(disk,kaynak) { hata(e)=>{ver yanlış;} tamam(v)=>{
+        eğer dizi_boyut(v)!=3 veya oku_u8(v,0)!=19 { ver yanlış; }
+        eğer değil ok(dene(disk,hedef,FatYazIslem::Yaz(v))) { ver yanlış; }
+    } }
+    eğer tasi { ver ok(dene(disk,kaynak,FatYazIslem::DosyaSil)); }
+    ver doğru;
+}
+işlev fy_olcum() -> mantıksal { güvensiz {
+    değişken disk: Dizi<dtam8> = imaj();
+    değişken veri: Dizi<dtam8> = bayt_sifir(3); yaz_u8(veri,0,19);
+    eğer değil ok(dene(disk,"/a.txt",FatYazIslem::Yaz(veri))) { ver yanlış; }
+    fy_toplam=0;
+    eğer değil ok(dene(disk,"/alt",FatYazIslem::DizinOlustur)) { ver yanlış; }
+    değişken mkdir: tam32=fy_toplam; fy_toplam=0;
+    eğer değil fy_kopya(disk,"/a.txt","/alt/b.txt",yanlış) { ver yanlış; }
+    değişken cp: tam32=fy_toplam; fy_toplam=0;
+    eğer değil fy_kopya(disk,"/alt/b.txt","/c.txt",doğru) { ver yanlış; }
+    değişken mv: tam32=fy_toplam;
+    yazdir_metin("FAT mkdir/cp/mv"); yazdir_tam(mkdir); yazdir_tam(cp); yazdir_tam(mv);
+    eğer mkdir!=1 veya cp!=3 veya mv!=5 { yazdir_metin("FAT ayrıştırma sayısı"); ver yanlış; }
+    ver doğru;
+} }
+işlev fy_paylasim(disk: Dizi<dtam8>, s: &değişken FatSektor) -> mantıksal {
+    // Hatalı ayrıştırma ve eksik sektör, küme için başarılı bir kayıt oluşturamaz.
+    eşleş fat_sektor_dizin_coz(s,s.bpb.kok_kume,bayt_sifir(1)) { tamam(k)=>{ver yanlış;} hata(e)=>{} }
+    eğer dizi_boyut(s.dizinler)!=0 { ver yanlış; }
+    eşleş fat_sektor_listele(s,"/") { tamam(xs)=>{ver yanlış;} hata(e)=>{ eğer değil metin_esit(e,"gerekli") { ver yanlış; } } }
+    eğer dizi_boyut(s.dizinler)!=0 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<257 {
+        eşleş fat_sektor_listele(s,"/") {
+            hata(e)=>{ eğer değil sektor_ilet(s,disk) { ver yanlış; } }
+            tamam(xs)=>{
+                eğer dizi_boyut(xs)!=1 { ver yanlış; }
+                değişken g: DizinGirdisi=dizi_al(xs,0);
+                g.ad="değişti"; dizi_yaz(xs,0,g);
+                değişken once: tam32=s.cozum_sayisi;
+                eğer değil ok(uygulas(s,disk,"/f.txt",FatYazIslem::DosyaSil)) { ver yanlış; }
+                ver s.cozum_sayisi==once ve dizi_boyut(s.dizinler)==1;
+            }
+        }
+        i=i+1;
+    }
+    ver yanlış;
+}
+işlev fy_paylasim_testi() -> mantıksal {
+    değişken disk: Dizi<dtam8> = imaj();
+    eğer değil ok(dene(disk,"/f.txt",FatYazIslem::Yaz(bayt_sifir(3)))) { ver yanlış; }
+    eşleş bpb_coz(disk) { hata(e)=>{ver yanlış;} tamam(b)=>{
+        eşleş fat_sektor_yeni(b) { hata(e)=>{ver yanlış;} tamam(v)=>{
+            değişken s: FatSektor=v; ver fy_paylasim(disk,&değişken s);
+        } }
+    } }
+}
 işlev main() -> tam32 {
     değişken referans: Dizi<dtam8> = imaj();
     değişken aday: Dizi<dtam8> = imaj();
@@ -100,6 +193,8 @@ işlev main() -> tam32 {
     eğer değil fy_test_bayt_esit(referans,aday) { ver 7; }
     eşleş fat32_yaz::dosya_sil(referans,"/çalışma/günlük.txt") { hata(e) => { ver 8; } tamam(v) => { } }
     eğer değil ok(dene(aday,"/çalışma/günlük.txt",FatYazIslem::DosyaSil)) veya değil fy_test_bayt_esit(referans,aday) { ver 9; }
+    eğer değil fy_paylasim_testi() { ver 12; }
+    eğer değil fy_olcum() { ver 11; }
     eğer değil genisleyen_dizin() { ver 10; }
     ver 0;
 }

@@ -100,3 +100,7 @@ TCG ve KVM’de 32 hücrenin tümü doğru. 4 süreçte KVM 1→4 vCPU 2.770×; 
 ## Bölüm 16 — Sağlamlık
 
 On iki hücrede istisna yığınının gerçek SP değeri ve zaman aşımı sonrası tüm CPU’ların duruşu doğrulandı. SGI atlanınca diğer üç CPU tık üretmeye devam etti, 3/3 kırmızı. Tek çekirdek heap tabanı korundu. Önceki yürütücüye taşınmış 65/65 ARM OS hedefi iki hızlandırıcıda geçti. Eski altı etkin ağ tarama hedefi regresyona dahil edilmedi; aralıklı KVM MCS bulgusu açık. Süre 5 dakika.
+
+## Bölüm 17 — FAT32 dizin önbelleği
+
+Gerçek ayrıştırma sayıları mkdir 3→1, cp 9→3, mv 15→5. Sabit anahtar, önbelleği kapatma ve yerinde sektör değişikliği sabotajları ayrı ayrı rc=11. Host C/self, x86 dosyalar, disk/fsck, USB, kabuk ve ortak kapılar geçti. İşlemler arası önbellek eklenmedi; bağlama izni değişince QMP kuşak sayısı 0→0, ilk yazma 0→1. C19-001 kaydedildi. Süre 15 dakika.

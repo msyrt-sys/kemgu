@@ -797,3 +797,28 @@ ARM PANIK EKSİ kvm n=4 duruş=[0, 1, 0, 0] tık=[153, 5, 153, 153]/[155, 5, 155
 ```
 
 calistir_os_kernels içinde Bölüm 3 yürütücüsüne alınmış 65 ARM hedefinin 65’i TCG’de ve KVM’de bu koşumda geçti. Eski MCS hedefinin bu koşumu geçti; Bölüm 3’te kaydedilmiş aralıklı KVM kaybı açık. Altı etkin ağ keşif/hedef tarama örneği bu regresyonda koşturulmadı. İlgili SMP bellek, IPI, TLB, süreç, kilit, topoloji ve asal kapıları geçti.
+
+## Bölüm 17 — FAT32 dizin ayrıştırma önbelleği
+
+Bir FatSektor yaşamı boyunca küme anahtarlı kayıt hem liste girdilerini hem yazma planının kısa ad ve yuva konumlarını tutuyor. Yalnız başarılı iki görünüm yayımlanıyor. Genel liste API’si değiştirilebilir sonucu kopyalıyor; plan kaynak sektörlerini değiştirmiyor. Birlikte okuma/yazma, eksik sektör ve başarısız ayrıştırmanın yeniden denenmesi iki derleyicide sınandı.
+
+| İşlem | Önce, gerçek dizin_coz girişi | Sonra, gerçek giriş |
+|---|---:|---:|
+| mkdir /alt | 3 | 1 |
+| cp /a.txt /alt/b.txt | 9 | 3 |
+| mv /alt/b.txt /c.txt | 15 | 5 |
+
+70000 sektörlü imaj ve sans-I/O yeniden denemeleri kullanıldı. Host, test için derlenen LLVM işlevinin ilk bloğunda çağrı saydı; aynı çağrı sırasıyla eski ve yeni üretim koduna uygulandı. Yeni FatSektor sayacının değeri bu ölçümle eşleşti. D-781’in kabuk komutları ve dizin düzeni farklıdır. Sabit ilk anahtar, gerçek iki dizinli kopyalama/taşıma senaryosunu bozdu (rc=11). Önbellek kapalıyken 3/9/15 ölçüldü ve sayı kapısı rc=11 oldu. Plan ilk kaynak sektörü kopyalamadan düzenleyince «FAT kaynak sektörü değişti», rc=11. FAT/fsck, iki derleyicili disk, dosyalar, USB ve kabuk kapıları geçti.
+
+D(1b) uygulanmadı. Gerçek x86 konuğunda QMP ile kd_icerik_surumu kabuk açılışında 0, başarılı «bagla --yazilabilir usb0p2» sonrasında 0, aynı bölüme yazdıktan sonra 1 ölçüldü. Mevcut kuşak bütün bağlama değişikliklerini temsil etmiyor.
+
+### C19-001 — İçe aktarılan modülde özel küresel sayaç
+
+Geçici sayac.kem içeriği:
+
+```kem
+küresel değişken say: tam32 = 0;
+genel işlev artir() -> tam32 { güvensiz { say=say+1; ver say; } }
+```
+
+Aynı dizindeki ana.kem, `kullan sayac::{ artir };` ve `işlev main() -> tam32 { ver artir()-1; }` içerir. Beklenen dönüş 0. Gerçek sonuç: `build/kemgu --llvm ana.kem` rc=1 «tanimsiz tanimlayici»; `build/codegen --llvm ana.kem` rc=0 fakat çıkan IR, clang ile bağlanırken «integer constant must have integer type» (add { ptr, ptr }, 1) verdi. Derleyiciler değişmedi. Üretim sayacı her FatSektor örneğinde; bağımsız test ölçümü derlenmiş dizin_coz girişinde.

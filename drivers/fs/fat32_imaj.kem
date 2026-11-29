@@ -93,13 +93,16 @@ genel işlev imaj_dizin(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64) -> sonuç<Di
 genel işlev imaj_kayitlar(r: DizinResmi) -> sonuç<Dizi<FatKayit>, metin> {
     değişken girdiler: Dizi<DizinGirdisi> = [];
     eşleş dizin_coz(r.baytlar) { hata(e) => { ver hata(e); } tamam(v) => { girdiler = v; } }
+    ver imaj_girdi_kayitlari(r.baytlar,dizi_boyut(r.konumlar),girdiler);
+}
+genel işlev imaj_girdi_kayitlari(baytlar: Dizi<dtam8>, adet: tam32, girdiler: Dizi<DizinGirdisi>) -> sonuç<Dizi<FatKayit>,metin> {
     değişken sonuc: Dizi<FatKayit> = [];
     değişken i: tam32 = 0;
     değişken bas: tam32 = 0;
     değişken g: tam32 = 0;
-    iken i < dizi_boyut(r.konumlar) {
-        değişken ilk: tam32 = oku_u8(r.baytlar, i * 32);
-        değişken oz: tam32 = oku_u8(r.baytlar, i * 32 + 11);
+    iken i < adet {
+        değişken ilk: tam32 = oku_u8(baytlar, i * 32);
+        değişken oz: tam32 = oku_u8(baytlar, i * 32 + 11);
         eğer ilk == 0 { ver tamam(sonuc); }
         eğer ilk == 229 veya ((oz & 8) != 0 ve oz != 15) { bas = i + 1; }
         değilse eğer oz != 15 {
@@ -107,7 +110,7 @@ genel işlev imaj_kayitlar(r: DizinResmi) -> sonuç<Dizi<FatKayit>, metin> {
             değişken v: DizinGirdisi = dizi_al(girdiler, g);
             değişken kisa: metin = "";
             değişken j: tam32 = 0;
-            iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(r.baytlar, i * 32 + j))); j = j + 1; }
+            iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(baytlar, i * 32 + j))); j = j + 1; }
             dizi_ekle(sonuc, FatKayit { ad: v.ad, kisa: kisa, ozellik: v.ozellik, ilk: v.ilk_kume, boyut: v.boyut, bas: bas, son: i });
             g = g + 1; bas = i + 1;
         }
