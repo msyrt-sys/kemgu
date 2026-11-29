@@ -2733,6 +2733,13 @@ calistir_arm_smp_surec: calistir_kem_os_arm
 		python3 tests/qemu/arm_surec_kahin.py; \
 	else echo "QEMU yok — ARM süreç zamanlaması atlandı."; fi
 
+.PHONY: calistir_arm_smp_paralel
+test_tumu: calistir_arm_smp_paralel
+calistir_arm_smp_paralel: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
+		python3 tests/qemu/arm_paralel_kahin.py; \
+	else echo "QEMU yok — ARM paralel asal matrisi atlandı."; fi
+
 # === SMP BARİYER SENKRONİZASYONU testi (aarch64) ===
 # D-170/174 SMP üstünde: D-170 statik böldü, D-174 dinamik work-stealing kanıtladı;
 # bu test LOCKSTEP (kilitli-adım) senkronizasyonu kanıtlar. İki çekirdek K=5 tur

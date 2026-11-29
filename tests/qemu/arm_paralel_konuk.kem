@@ -1,0 +1,26 @@
+// X86 paralel.elf ile aynı bölütlü elek; özel pencerenin ilk 38.561 baytı çalışma alanıdır.
+çıplak işlev kul_kap_asal(pid: tam64, n: tam64) {
+    değişken i: tam64 = pid-1;
+    değişken adet: tam64 = kul_par_asal(KAP_OZEL,i*PAR_SINIR/n,(i+1)*PAR_SINIR/n);
+    kul_kap_svc(13,adet,0);
+}
+çıplak işlev kap_asal_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_kap_asal
+add $0, $0, :lo12:kul_kap_asal"# çıktı("=r",&a) } }
+    ver a;
+}
+küresel değişken kap_asal_saat: tam64 = 0;
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    eğer kas_baslat() < 1 { ver 1; }
+    değişken base: tam64 = vblk_bul();
+    eğer base == 0 veya vblk_kur(base) != 0 veya vblk_oku(base,7) != 0 { ver 1; }
+    değişken n: tam64 = (vblk_data_oku(0)) olarak tam64;
+    eğer n != 1 ve n != 2 ve n != 4 ve n != 8 { ver 1; }
+    güvensiz { değişken p: *tam64 = (&kap_asal_saat) olarak *tam64; *p=kz_cntfrq(); }
+    uart_satir("ARM ASAL BAS");
+    değişken d: tam64 = kap_kos(kap_asal_adr(),n,1);
+    eğer d == 0 { uart_satir("ARM ASAL HATA"); ver 1; }
+    uart_satir("ARM ASAL SON"); ver 0;
+}

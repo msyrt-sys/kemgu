@@ -92,3 +92,7 @@ TCG v2/v3 ve KVM v3 altında AP önce imzayı okudu, eşleme kalkınca AP ve BSP
 ## Bölüm 14 — EL0 süreç zamanlaması
 
 Dört süreç dört gerçek çekirdekte, her birinin PID/TTBR0/özel sayfası ve iki BSP disk servisi doğrulandı. Üç GIC/hızlandırıcı hücresi ve self-host KVM yeşil. İş çalma konukta çıkarılınca üç hücrede de maskeler [1,1,1,1], topoloji kapısı kırmızı. Normal çok çekirdekli açılışa kimlik ve çıkış denetimi eklendi. Bölüm kapıları rc=0. Süre 7 dakika.
+
+## Bölüm 15 — Paralel asal sayımı
+
+TCG ve KVM’de 32 hücrenin tümü doğru. 4 süreçte KVM 1→4 vCPU 2.770×; tek çekirdeğe kilitleme sabotajı 1.018× ve rc=1. Tam -j10 regresyonu rc=0. === ZAMAN RAPORU: duvar saati 24 dk 06 sn · 200 kapı · kapı toplamı 3 sa 47 dk 37 sn · derleme/diğer 00 dk 00 sn === Süre 28 dakika.

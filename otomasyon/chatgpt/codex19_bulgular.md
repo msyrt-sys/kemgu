@@ -749,3 +749,22 @@ ARM SÜREÇ tcg v2 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] B
 ARM SÜREÇ tcg v3 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
 ARM SÜREÇ kvm v3 eşzamanlı=[] maskeler=[1, 1, 1, 1] çıkış=[0, 0, 0, 0] BSP servis=[2, 2, 2, 2]
 ```
+
+## Bölüm 15 — Paralel kullanıcı programı
+
+Dalga 18 paralel.kem programındaki aynı bölütlü elek ve memset gövdesi kullanıcı metin bölümüne bağlandı. ARM kullanıcı süreci kendi özel sayfalarında hesaplayıp sayıyı exit ile döndürür. Bölütler [0, 33554432) aralığını tam böler. Python’un bağımsız tek eleği her PID sonucunu ayrı denetledi. Her hücrede toplam 2063689. Zaman, çekirdek kurulumundan sonra tüm işçilerin serbest bırakılması ile son işçinin dönüşü arasındaki CNTVCT farkı / CNTFRQ. KVM’de eşik kullanılan iki hücre üçer koşumun medyanı.
+
+| Hızlandırıcı | vCPU | 1 süreç (sn) | 2 süreç | 4 süreç | 8 süreç |
+|---|---:|---:|---:|---:|---:|
+| tcg | 1 | 0.472655 | 0.473709 | 0.464563 | 0.465500 |
+| tcg | 2 | 0.457757 | 0.236781 | 0.236782 | 0.235772 |
+| tcg | 4 | 0.480179 | 0.259769 | 0.119853 | 0.141228 |
+| tcg | 8 | 0.464375 | 0.235392 | 0.119590 | 0.063256 |
+| kvm | 1 | 0.063976 | 0.048819 | 0.049107 | 0.048800 |
+| kvm | 2 | 0.065027 | 0.034151 | 0.035030 | 0.030265 |
+| kvm | 4 | 0.064644 | 0.031372 | 0.017727 | 0.016779 |
+| kvm | 8 | 0.064332 | 0.030412 | 0.017796 | 0.008765 |
+
+İlk ölçümde KVM 4 süreç hızlanması 2,768×; kabul eşiği 1,50× seçildi. Bölüm kapısında 2.770×. Gerçekten tek çekirdeğe bağlanmış konukta her PID maskesi 1 ve bütün sayılar doğru; hızlanma 1.018× ve kapı rc=1.
+
+=== ZAMAN RAPORU: duvar saati 24 dk 06 sn · 200 kapı · kapı toplamı 3 sa 47 dk 37 sn · derleme/diğer 00 dk 00 sn ===

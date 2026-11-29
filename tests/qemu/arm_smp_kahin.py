@@ -19,10 +19,14 @@ from qemu_arm import komut, qemu_ac, hizlandirici
 
 
 @contextmanager
-def makine(w, imaj, kullanici, n, hiz, gic):
+def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b''):
     disk = w / 'disk.img'
     with disk.open('wb') as f:
         f.truncate(128 * 512)
+        if len(deney_parametresi) > 512:
+            raise ValueError("Deney parametresi bir sektörü aşıyor")
+        f.seek(7 * 512)
+        f.write(deney_parametresi)
         f.seek(8 * 512)
         f.write(kullanici.read_bytes())
     seri = w / 'seri'
