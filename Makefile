@@ -2677,10 +2677,12 @@ calistir_arm_kuyruk_hazir: calistir_smp_queue_test_arm
 
 # Birincil önyükleme ve IRQ yolu aynı nesnelerle bağlanır. Ayrı giriş yalnız
 # ölçüm imajının ana işlevidir; üretim çekirdeğinin seri çıktısı korunur.
+# [D-816] awk deseni ASCII: mingw32-make tarifi kabuğa ANSI kod sayfasıyla geçirir, `ş` bozulur ve
+# `main` bulunamaz (Windows CI'da exit 1). `[^ ]*` `ş`yi bayt ve karakter yerelinde de kapsar; n != 1 denetimi kalır.
 .PHONY: calistir_arm_zaman_orani
 test_tumu: calistir_arm_zaman_orani
 calistir_arm_zaman_orani: calistir_kem_os_arm $(BUILD)/kernel.elf
-	@awk '/^işlev main\(\)/ {sub(/main/, "kz_os_giris"); n++} {print} END {if (n != 1) exit 1}' $(BUILD)/kem_os_comb.kem > $(BUILD)/arm_zaman.kem
+	@awk '/^i[^ ]*lev main\(\)/ {sub(/main/, "kz_os_giris"); n++} {print} END {if (n != 1) exit 1}' $(BUILD)/kem_os_comb.kem > $(BUILD)/arm_zaman.kem
 	@cat tests/qemu/arm_zaman_konuk.kem >> $(BUILD)/arm_zaman.kem
 	./$(BUILD)/kemgu$(EXE) --llvm --mimari arm64 $(BUILD)/arm_zaman.kem > $(BUILD)/arm_zaman_ham.ll
 	awk -f test/strip_defined_declares.awk $(BUILD)/arm_zaman_ham.ll > $(BUILD)/arm_zaman.ll
