@@ -260,3 +260,7 @@ Birincil GPT başlığında yalnız CRC baytı değiştirildi. Üretim imajı re
 | ✓ 100 çocuk, aynı VA için 3 farklı fiziksel sayfa, 45467 boş çerçeve | 0 | 1 |
 
 Komut adı, heap artışı ve toplam bayt üçlülerinden 306 eşleşti. Yalnız önce 11, yalnız sonra 10. Komut başına tüm ara heap örneklerinde birebir aynılık gösterilemedi. Aynı derlemenin yinelenen oturumlarında da komut başına birden fazla değer ölçüldü. Serbest çerçeve ve süreç heap ölçümleri yukarıda. Tüm hedeflerin çıkış kodu sıfır. ROFS → IO sabotajında yazdene.elf beklenen -30 değerini alamadı ve 23 ile çıktı.
+
+## Bölüm 8 — ARM FAT32 ve ortak VFS
+
+GPT üzerinde /GIRDI/HOST.BIN dosyası birden çok kümeye yayılıyor. Konuk, ortak VFS okuma planıyla okuyup her baytı 0x55 ile XOR’layarak /KONUK.BIN dosyasına yazdı. TCG ve KVM’de bağımsız mcopy karşılaştırması 8193/8193 bayt geçti. Bölümlenmemiş minifs normal açılışta çalıştı. Ayrı imajda yalnız FAT sektörlerinin yazıldığı aşama çıkarıldı. Konuk yazmayı tamamladığını bildirdiği halde host dosyayı okuyamadı (mcopy rc=1).

@@ -29,3 +29,9 @@ GPT ve MBR konuk/host bölüm listeleri iki hızlandırıcıda eşleşti. Bozuk 
 ## Bölüm 7 — Ortak VFS
 
 13 işlev ve ortak FAT hata kodları ayrıldı. 14 x86 kapısı taşınmadan önce ve sonra geçti. Çerçeve/heap örnekleri bulgularda. ROFS eşlemesini değiştirince x86 kullanıcısı 23 ile çıktı ve kapı kırmızı oldu. Ortak kapılar yeşil. Süre 16 dakika.
+
+## Bölüm 8 — ARM FAT32 ve ortak VFS
+
+TCG ve KVM’de mtools ile hazırlanan 8193 baytı konuk okudu. Dönüştürülmüş baytlar hostta birebir eşleşti. [7] FS RW ve bölüm kapıları geçti. FAT zinciri yazımı atlandığında mcopy çıkış kodu 1 oldu.
+
+Ortak ARM OS, çekirdek, ARM ağ, kapı seçici, bütçe ve köprü kapıları geçti. Süre 3 dakika.

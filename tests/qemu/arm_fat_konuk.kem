@@ -1,0 +1,19 @@
+// Host dosyasını ortak VFS ile okuyup her baytı dönüştürür; çıktı en az
+// iki FAT kümesine yayılır. Beklenen veriyi bağımsız araç hostta hesaplar.
+işlev main() -> tam32 {
+    değişken base: tam64=vblk_bul();
+    eğer base==0 veya vblk_kur(base)!=0 { ver 1; }
+    eşleş av_bagla(base) { hata(e) => { uart_satir(e); } tamam(disk) => {
+        değişken d: KabukDisk=disk;
+        değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/GIRDI/HOST.BIN"};
+        eşleş kv_tum(&değişken d,y,16384) { hata(e) => { uart_satir(e); } tamam(b) => {
+            değişken i: tam32=0;
+            iken i<dizi_boyut(b) { dizi_yaz(b,i,(oku_u8(b,i)^85) olarak dtam8); i=i+1; }
+            y.yol="/KONUK.BIN";
+            eşleş kd_mutasyon(&değişken d,y,FatYazIslem::Yaz(b)) {
+                hata(e) => { uart_satir(e); } tamam(v) => { uart_satir("ARM FAT YAZILDI"); ver 0; }
+            }
+        } }
+    } }
+    uart_satir("ARM FAT HATA"); ver 1;
+}

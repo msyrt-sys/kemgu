@@ -518,7 +518,14 @@ işlev main() -> tam32 {
     // [1..5] gate'ini (gecti==6) ETKİLEMEZ → disksiz boot hâlâ KEM-OS OK verir. Diskli
     // gate ayrıca "DISK RW OK" bekler (gerçek sektör yaz→oku→eşleşme, sentetik değil).
     değişken disk_ok: tam32 = disk_rw_testi();
-    eğer disk_ok == 2 { ver 0; }
+    eğer disk_ok == 2 {
+        eşleş av_bagla(vblk_bul()) {
+            hata(e) => { uart_satir(e); ver 1; }
+            tamam(disk) => {
+                uart_metin("ARM FAT BAGLI "); uart_tam_satir(dizi_boyut(disk.baglar)); ver 0;
+            }
+        }
+    }
     eğer disk_ok < 0 { ver 1; }
     eğer disk_ok == 1 {
         uart_satir("[6] DISK RW OK");
