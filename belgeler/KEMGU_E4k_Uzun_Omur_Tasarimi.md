@@ -389,9 +389,12 @@ taşımıyor, tahsis yapmıyor ve BSP'nin ham işaretçilerine dokunmuyor. Ayrı
 ### 9.7 Aşamalar (güncel)
 - **A0 ✓** Fizibilite ölçümü (§8).
 - **A1** Kopyalayıcı üretimi; iki derleyici, host. *(Durum: A1a runtime çekirdeği ✓ D-828 · A1b-1 C
-  `--tahliye-uret` yapı/`Dizi<T>`/`metin` ✓ D-829, kapı `calistir_tahliye_uret` · A1b-2 çeşit/`sonuç`/
-  `seçimlik`/generic · A1c self aynası.)* Adlar: yapı `kdl.tasi.y.<Ad>(t, yer)`, `Dizi<Dizi<V>>` eleman
-  yuvası `kdl.tasi.d.<anahtar(V)>`; desteksiz yapı yürüyücü almaz ve IR'a not düşer. ASan birim testleri şunları ölçer: paylaşım,
+  `--tahliye-uret` yapı/`Dizi<T>`/`metin` ✓ D-829, kapı `calistir_tahliye_uret` · A1b-2 payloadlı çeşit/
+  `sonuç`/`seçimlik` ✓ D-831 · A1b-3 generic (mono) yapı/çeşit · A1c self aynası.)* Adlar: iç
+  yürüyüşlü her T için `kdl.tasi.<anahtar(T)>(t, yer)` — yapı `y.<Ad>`, çeşit `c.<Ad>`, `Dizi<V>` yuvası
+  `d.<anahtar(V)>`, `seçimlik<T>` `o(<T>)`, `sonuç<T,H>` `r(<T>,<H>)`; metin `kdl_tahliye_metin`.
+  Etiketli tipte yalnız ETKİN varyantın yükü yürünür (etkin olmayan yuvalar tanımsızdır; kapı onları
+  sahte işaretçiyle zehirleyerek ölçer). Desteksiz yapı yürüyücü almaz ve IR'a not düşer. ASan birim testleri şunları ölçer: paylaşım,
   döngüsel grafik, dar eleman, iç içe yapı/çeşit/dizi, R dışı nesneye dokunmama.
 - **A2** Döngü bölgesi R + geri dönüş kenarında eşik tetikli tahliye + çıkışta yükseltme + metin
   runtime'ında `%rho` (§9.3); bayrakla açılır. Kapı: kabuk benzeri bir test çekirdeğinde (yoklama
