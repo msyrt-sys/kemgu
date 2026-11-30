@@ -828,6 +828,27 @@ static int yapi_alan_indeksi_sirali(const Sembol *yapi_sem, const Sembol *alan) 
     return -1;
 }
 
+/* [D-818] D7c opak tipler: dosya-modulunde tanimli `yapı opak K`nin `genel`
+ * isaretsiz alani modulun DISINDAN erisilemez (alan okuma/yazma, yapi
+ * olusturma, yapi deseni). Sade `yapı` SAYDAM kalir: alanlari varsayilan
+ * gizli yapmak depoda 239 dosyayi kiriyordu (olculdu) — o bir goc karari.
+ * Yapi alan scope'unun parent'i
+ * tanimlandigi modul scope'udur (pre_populate_yapi); dosya-ici moduller ve
+ * giris dosyasi (dosya_modulu=0) denetlenmez — T041 ile ayni sinir.
+ * 1 = erisim yasak (cagiran T045 raporlar). */
+static int alan_gizli_disaridan(const TipKontrol *tk, const Sembol *yapi_sem,
+                                const Sembol *alan) {
+    if (!yapi_sem || !yapi_sem->yapi_scope || !alan || alan->genel) return 0;
+    const Dugum *yd = yapi_sem->ast_dugumu;
+    if (!yd || yd->tip != DUGUM_YAPI || !yd->veri.yapi.opak_mi) return 0;
+    const Scope *msc = yapi_sem->yapi_scope->parent;
+    if (!msc || !msc->dosya_modulu) return 0;
+    for (const Scope *s = tk->scope; s; s = s->parent) {
+        if (s == msc) return 0;
+    }
+    return 1;
+}
+
 /* D-315 (V2.1): erisim nesnesi BASIT bir baglama mi? (s.x -> s'nin sembolu).
  * Gecici deger / ic-ice erisim -> NULL (kismi tasima muhafazakar reddedilir). */
 static Sembol *erisim_baglama_sembolu(TipKontrol *tk, const Dugum *nesne) {
@@ -2635,6 +2656,11 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
             tip_hata(tk, aa, "T017", "yapida bilinmeyen alan");
             hata = 1;
             continue;
+        }
+        if (alan_gizli_disaridan(tk, yapi_sem, alan)) {   /* [D-818] */
+            tip_hata(tk, aa, "T045",
+                "yapi alani 'genel' degil (modul disindan kurulamaz)");
+            hata = 1;
         }
         /* Generic substitusyon (beklenen Kutu<tam32> ise alan T -> tam32) */
         TipBilgisi *alan_tipi = generic_var
@@ -4875,6 +4901,11 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 tip_hata(tk, d, "T009", "alan bulunamadi");
                 return t_hata(tk);
             }
+            if (alan_gizli_disaridan(tk, yapi_sem, alan)) {   /* [D-818] */
+                tip_hata(tk, d, "T045",
+                    "yapi alani 'genel' degil (modul disindan erisilemez)");
+                return t_hata(tk);
+            }
             /* D-313 (Linear V2) — KISMİ TAŞIMA YASAĞI: lineer bir yapının
              * LINEER alanını dışarı okumak UNSOUND olurdu. Okunan değer kendi
              * başına tüketilmesi gereken bir lineer bağlama olur; yapı da hâlâ
@@ -5673,6 +5704,7 @@ static void pre_populate_yapi(TipKontrol *tk, const Dugum *yapi) {
         s.ad_uzunluk = alan->veri.alan.ad_uzunluk;
         s.kategori = SEMBOL_DEGISKEN;
         s.tip = NULL;  /* F001: alan geçişi doldurur. */
+        s.genel = alan->veri.alan.genel_mi;   /* [D-818] alan gorunurlugu */
         s.satir = alan->satir;
         s.sutun = alan->sutun;
         if (sembol_ekle(yapi_s, tk->arena, &s) != 0) {
@@ -6929,6 +6961,10 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                                              "yapi deseninde bilinmeyen alan");
                                     continue;
                                 }
+                                if (alan_gizli_disaridan(tk, ysem, alan))  /* [D-818] */
+                                    tip_hata(tk, desen, "T045",
+                                        "yapi alani 'genel' degil (modul "
+                                        "disindan desende acilamaz)");
                                 Sembol fs;
                                 memset(&fs, 0, sizeof(fs));
                                 fs.ad = fad;

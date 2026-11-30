@@ -264,6 +264,10 @@ struct Dugum {
              * lineer. 1 ise: tam bir kez tuketilir (L001/L002) ve LR002'den
              * muaftir (yalniz lineer yapi lineer alan tasiyabilir). */
             int lineer_mi;
+            /* [D-818] D7c: `yapı opak K` — 'genel' isaretsiz alanlar modul
+             * DISINDAN erisilemez/kurulamaz/desende acilamaz (T045). Sade
+             * `yapı` saydam kalir (geriye uyumlu). --ast dokumunde YOK. */
+            int opak_mi;
         } yapi;
 
         /* C2.7: çeşit Ad { A, B(t1,t2), C } — isimli varyant kümesi (sum type).

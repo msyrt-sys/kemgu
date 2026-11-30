@@ -96,6 +96,7 @@ KEMGU-ARAYUZ  1
 ISLEV    ad  çıplak(0|1)  gerçekzamanlı(0|1)  param_sayısı  param_tipi...  dönüş_tipi
 SABIT    ad  tip  değer
 YAPI     ad  tekkez(0|1)  alan_sayısı
+OPAK     ad                           ([D-818] yalnız `yapı opak`; YAPI/JENERIK satırından hemen sonra)
 ALAN     yapı  ad  genel(0|1)  tip
 CESIT    ad  varyant_sayısı
 VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
@@ -120,8 +121,15 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
   üst düzey tanımıyla çakışma `kullan` konumunda T024 (seçili importun kuralı — self'te bu kural önceden
   YOKTU, D-814'te eklendi); iki glob aynı adı getirirse ad KULLANILINCA T042; `genel` öğesi olmayan
   modülde liste boş → düz `kullan m;`. `özellik` dışarıda (C AST'sinde `genel` bayrağı yok).
-- **D7c opak tipler:** yapının alanları arayüzde YOK, yalnız boyut/hizalama → içe aktaran alan
-  erişemez (yeni tanı). Arayüz biçimine `OPAK` kaydı.
+- **D7c opak tipler** — ✓ D-818. `yapı [tekkez] opak K`: `opak` BAĞLAMSAL belirteç (anahtar kelime
+  değil; yalnız ardından yapı adı geliyorsa). İçe aktaran, opak yapının `genel` işaretsiz alanını
+  okuyamaz/yazamaz/kuramaz/desende açamaz → **T045**; modülün kendi gövdeleri serbest, opak DEĞER
+  taşınabilir (bağlama, argüman, dönüş). Sade `yapı` saydam kalır: alanları varsayılan gizli yapmak
+  depoda 1532 dosyanın 239'unu kırıyordu (ölçüldü) → ayrı göç kararı (LOOP D7c2). Arayüz: `OPAK\tad`
+  kaydı YAPI/JENERIK satırından hemen sonra, yalnız opak yapıda. **"Yalnız boyut/hizalama" planı
+  UYGULANMADI:** yapılar değerle `%Yapi` olarak geçer ve LLVM birleşik ABI'si eleman tiplerine bakar
+  (ölçüldü, aarch64 `clang -O2`: `{double,double}` d0/d1'de, aynı boyutlu `[16 x i8]` yığında) → ALAN
+  kayıtları bağlama için gerekli; görünürlük zaten `genel(0|1)` sütununda.
 - **D7d re-export:** `genel kullan m::{f}` → arayüze `YENIDEN` kaydı (kaynak modül + ad).
 - **D7e artımlı derleme:** arayüz TÜKETİMİ + birim başına `.o` + bağlama; bağımlılık grafiği arayüz
   karmasıyla (gövde değişikliği bağımlıları yeniden derletmez — K3). İlk kapı K5.

@@ -281,7 +281,9 @@
 - [x] D7b -> D-814 (`kullan m::*;` iki derleyicide; `*` modulun `genel` islev/yapi/cesit/sabit adlarina SECILI liste
       olarak acilir, yeni ad cozumu yolu yok; yol ustunde secili import ↔ yerel tanim cakismasinda self'in sessiz kabulu
       kapandi (T024)). Ilk tanim: Ayrik derleme: glob import (bugun `kullan m::*;` → P041, olculdu D-812).
-- [ ] D7c [M] Ayrik derleme: opak tipler.
+- [x] D7c -> D-818 (`yapı [tekkez] opak K`: baglamsal belirtec, anahtar kelime DEGIL; ice aktarilan opak yapinin `genel`
+      isaretsiz alani okuma/yazma/kurma/desende T045, C ↔ self birebir; arayuze `OPAK` kaydi; sade `yapı` saydam kalir —
+      alanlari varsayilan gizli yapmak 239 dosyayi kiriyordu, olculdu → D7c2 karari). Ilk tanim: Ayrik derleme: opak tipler.
 - [ ] D7d [M] Ayrik derleme: re-export.
 - [ ] D7e [L] Artimli yeniden derleme (degisen birim + bagimlilari).
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
@@ -793,6 +795,15 @@
       her tarif). Ayni turda ikinci ortam olcusu: QEMU QMP unix soketi `sun_path` 108 bayt; 97 karakterlik worktree
       yolunda ~90 QEMU kapisi 1 sn'de rc=1 ile dustu — kapilar bunu `bekle` zaman asimi olarak gosteriyor, soket yolu
       hatasi olarak DEGIL (teshis edilemez). Kucuk onarim: kahin soket yolunu kisa tut ya da uzunlugu baslamadan denetle.
+- [ ] G31 [S] SELF NITELIKLI YAPI TIPLI BAGLAMADA ALAN DENETIMI YOK (D-818 yol ustu, onceden var). `kullan m;` +
+      `degisken s: m::K = m::yeni(..)` (ya da annotasyonsuz `degisken s = m::yeni(..)`) sonrasi `s.yok` → C T009, self OK;
+      ayni yolda D-818'in T045'i de self'te kaciyor (`s.gizli` → C T045, self OK). Seçili import yolu (`kullan m::{K}`)
+      birebir. Kok: `metot_alici_tipi` nitelikli tip/nitelikli cagri donusunu yapi adina cozmuyor (`yapi_var_mi` yanlis).
+      Fikstur: tc korpusuna ayni sekil (T009 + T045) — su an korpusa KONAMAZ, iki taraf ayrisiyor.
+- [ ] D7c2 [L] KARAR (Mehmet): alanlari VARSAYILAN gizli yap (T041'in alan karsiligi, D-590 gibi gocle). Olculdu (D-818):
+      tum `genel yapı`larda `genel` isaretsiz alani disaridan erismek T045 olsaydi 1532 `.kem`in 239'u kirilirdi (cogu
+      `drivers/` + `tests/drivers/`, en buyugu 3166 tani) — Codex dalgalarinin aktif dizini, goc onlarla cakisir.
+      Bugun opaklik yalniz `yapı opak` ile ACIK isaretle; sade `yapı` saydam.
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -4607,3 +4618,26 @@
   sınıflandırma Codex'e (Bölüm 2). Spark: DT YOK, ACPI; `/proc/cmdline` herkese açık → `earlycon=uart,mmio32,0x16A00000`,
   `ttyS0,921600` (E1a kapandı); SPCR/MADT/FADT root-only. Depodaki 16550 sürücüsü yalnız x86 port G/Ç → ARM MMIO32
   sürücüsü yok (Bölüm 13). ARM dosya çağrıları 17/18 yol tabanlı, ABI v2 (40-56) yalnız x86_64.
+- 2026-11-30 D-818: D7c — opak tipler. ONCE OLCULDU: alan duzeyi `genel` (D-813) ayristiriliyor ve arayuze yaziliyor ama HICBIR
+  yerde uygulanmiyordu — ice aktaran gizli alani okuyor/yaziyor/kuruyordu (C ve self OK). Ilk deneme alanlari VARSAYILAN gizli
+  yapti (T041'in alan karsiligi): depoda 1532 `.kem`in 239'u kirildi, en buyugu 3166 tani (`drivers/`, `tests/drivers/`) →
+  bu bir GOC karari (D7c2, Mehmet), Codex dalgalariyla cakisir. Muhafazakar secim: kirilma YOK, opaklik ACIK isaretle:
+  `yapı [tekkez] opak K` — `opak` BAGLAMSAL belirtec (lexer/anahtar kelime tablosu degismez; yalniz ardindan yapi adi
+  geliyorsa; `yapı opak { }` adi `opak` olan yapidir, pozitif fikstur). Kural (yeni tani T045): dosya-modulunde tanimli
+  `yapı opak`in `genel` isaretsiz alani modul DISINDAN okunamaz/yazilamaz/kurulamaz/desende acilamaz; modulun kendi
+  govdeleri serbest; dosya-ici `modül { }` ve giris dosyasi denetlenmez (T041 ile ayni sinir). C: `ast yapi.opak_mi`,
+  `alan_gizli_disaridan` (alan scope parent'i = tanimlandigi modul scope'u), uc site (ERISIM/YAPI_OLUSTUR/yapi deseni).
+  Self: `opak_node` yan kanali (--ast paritesi korunur), `yapi_kaydet` gizli alanlari `gz_*`a, `capraz_imza_tasi`
+  tasinan yapinin gizlilerini `dgz_*`a (modulun kendi ice aktardiklari gecisli); dgz yalniz `modul_yukle` ile doldugu
+  icin kayit varsa erisim zaten disaridandir. Arayuz: `OPAK	ad` kaydi YAPI/JENERIK satirindan hemen sonra, yalniz opak
+  yapida (saydam yapilarin arayuzu D-813 ile BAYT BAYT ayni). Tasarimin "yalniz boyut/hizalama" fikri UYGULANMADI:
+  yapilar degerle `%Yapi` olarak gecer ve LLVM birlesik ABI'si eleman tiplerine bakar — olculdu (aarch64, clang -O2):
+  `{double,double}` parametresi d0/d1 yazmaclarinda, ayni boyutlu `[16 x i8]` yiginda (`ldrb w0,[sp]`) → ALAN kayitlari bagi gereklidir, gorunurluk zaten `genel(0|1)` sutununda.
+  Fiksturler: test/moduller/opak_mod.kem (modul + kendi govdesi pozitif) · ana_opak.kem (pozitif: opak degeri tasi,
+  `genel` alan oku, saydam yapi ac, `opak` adli yapi, `yapı tekkez opak` tuket; C=SELF=42) · ana_opak_hata.kem (okuma/
+  yazma/kurma/desen → 4×T045, C ↔ self birebir; `--llvm` iki tarafta rc=1) · test/arayuz/imza_yapi_opak.kem.
+  Kapilar: checker_diff 470/470 (0 muaf) · arayuz 1532 dosya parite + imza ikizi 13 · modul_codegen 70/70 · parser_diff 15/15.
+  Sabotaj 4/4: C kurali kapat → checker_diff 469/470 · self kurali kapat → checker_diff 469/470 + modul_codegen 69/70
+  (loud→silent) · C arayuzden OPAK'i dusur → arayuz "imza_yapi_opak tabanla AYNI" · alanin `genel` isaretini yok say
+  (toptan red) → checker_diff 468/470 (pozitif `etiket` erisimi yakaliyor). YOL USTU (Sirada sonuna): G31 — self nitelikli
+  yapi tipli baglamada T009 de T045 de kaciyor (onceden var); fiksturler secili import yolunu kullanir.

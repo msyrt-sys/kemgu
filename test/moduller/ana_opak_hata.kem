@@ -1,0 +1,16 @@
+// [D-818] D7c NEGATİF: içe aktarılan `yapı opak`ın `genel` İŞARETSİZ alanı — okuma, yazma,
+// yapı oluşturma ve yapı deseni → T045 (C ↔ self birebir). `genel` alan (`etiket`) ve saydam
+// yapı (`Saydam`) SERBEST: yalnız negatif şekiller "her alanı reddet" sabotajını geçirirdi.
+kullan opak_mod::{Sayac, Saydam, sayac_yeni};
+işlev oku(s: Sayac) -> tam32 { ver s.deger; }
+işlev yaz(s: Sayac) -> tam32 {
+    değişken t: Sayac = s;
+    t.deger = 1;
+    ver t.etiket;
+}
+işlev kur() -> Sayac { ver Sayac { deger: 1, etiket: 2 }; }
+işlev ac(s: Sayac) -> tam32 {
+    eşleş s { Sayac { deger, etiket } => { ver etiket; } }
+}
+işlev saydam(d: Saydam) -> tam32 { ver d.x; }
+işlev main() -> tam32 { ver oku(sayac_yeni(1)) + yaz(sayac_yeni(2)) + ac(kur()) + saydam(Saydam { x: 1 }); }
