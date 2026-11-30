@@ -43,15 +43,40 @@ işlev ozet(d: Durum) -> tam64 {
     ver s;
 }
 
+// [D-845] A4b: ELLE kurulmuş başlık (bolge = 0, izlenmeyen malloc belleği; kabuğun `ag_dizi64` deseni).
+// Döngüde büyür, tahliye onu göremez (kök değil). Kural yoksa tamponu R'den büyür ve R bırakılınca
+// serbest belleği gösterir → `elle_ozet` yanlış (yeniden kullanılan bloklar ezer).
+çıplak işlev elle_kur() -> tam64 {
+    değişken p: *tam8 = malloc(32);
+    memset(p, 0, 32);
+    değişken a: tam64 = p olarak tam64;
+    değişken ep: *tam32 = (a + 16) olarak *tam32;
+    *ep = 8;                                      // eleman_byte = 8 (tam64)
+    ver a;
+}
+çıplak işlev elle_dizi(a: tam64) -> Dizi<tam64> { değişken p: *Dizi<tam64> = (&a) olarak *Dizi<tam64>; ver *p; }
+işlev elle_ozet(a: tam64) -> tam64 {
+    değişken t: Dizi<tam64> = elle_dizi(a);
+    değişken s: tam64 = 0;
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(t) { s = s + dizi_al(t, k) * (k olarak tam64 + 1); k = k + 1; }
+    ver s;
+}
+
 işlev calis(n: tam64) -> tam64 {
+    değişken elle: tam64 = elle_kur();
     değişken bos: Dizi<tam64> = [];
     değişken bos2: Dizi<tam64> = [];
     değişken bos3: Dizi<Dizi<tam64>> = [];
     değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: bos2, kayit: bos3 };
     değişken i: tam64 = 0;
     iken doğru {
-        eğer i == n { ver ozet(d); }
+        eğer i == n { ver ozet(d) + elle_ozet(elle); }
         tur_isle(&değişken d, i);
+        eğer i % 10 == 0 {
+            değişken t: Dizi<tam64> = elle_dizi(elle);
+            dizi_ekle(t, i * 3 + 1);
+        }
         i = i + 1;
     }
     ver 0;

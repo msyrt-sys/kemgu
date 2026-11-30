@@ -506,7 +506,7 @@
       `_basla` / yuruyucu + isle / `_bitir` olarak derleyicide (cekirdek `.kem` runtime'i ham islev isaretcisinden
       cagiramaz — dilde yol yok) · A4a-2 ✓ (D-842) cekirdek `.kem` tahliye runtime'i `runtime/kem_tahliye.kem` +
       cekirdek metin `_r` varyantlari (kem_dizi_genis 3 + kem_gc_yurut 1; `--tahliye` cekirdek kodundaki metin
-      yerlesiklerini zaten `_r`'ye cevirir → onlarsiz baglanmaz) + QEMU kapisi `calistir_bm_x86_tahliye` · A4b
+      yerlesiklerini zaten `_r`'ye cevirir → onlarsiz baglanmaz) + QEMU kapisi `calistir_bm_x86_tahliye` · A4b ✓ (D-845)
       `kem_dizi_buyut` bolge=0 kurali (elle baslik, D-838'in cekirdek esi; `kem_tahliye_etkin` kem_heap'e) ·
       A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
       Sonra A2-A4 (tasarim §9.7).
@@ -5144,3 +5144,14 @@
   dalda "" sifirlanir. C dogruydu (parite TERS yonde). Fikstur `cg_ic_ice_alan_dizi_eleman.kem` (tam64 + 2^33,
   iki yol + ara degisken pozitif) C = self = 42. Sabotaj 2/2: deger yolu → 2, referans yolu → 1. D-842'nin cekirdek
   tahliye fiksturu bulmustu.
+- 2026-11-30 D-844: G25 — `calistir_derleme_olcum` sureyi TEK kosuyla tavana vuruyordu; #312'de iki kez ust uste
+  kirmizi (20000 satirlik kemgu 0.4014 / 0.3905 sn > 0.39) — ayni cikti (IR 105 777 satir, RSS esit) onceki CI
+  kosumlarinda 0.26-0.34 sn. Yerelde main / #312 / tahliye yigini derleyicisi birebir ayni IR'i 0.14-0.15 sn'de
+  uretiyor → gerileme yok, gurultu. Kisa kosan derleyici (kemgu) 3 kez olculur, en kucuk sure + en buyuk RSS;
+  codegen tek kosu (tavani genis). Kapi hala olcuyor: tavan 0.05'e cekilince RED. PR #316 (main'den bagimsiz).
+- 2026-11-30 D-845: E4k-A4b — cekirdekte ELLE kurulmus Dizi basligi (bolge = 0; kabugun `ag_dizi64` deseni,
+  fiziksel sayfadaki ag tablolari) tahliye etkinken KURESEL bolgeden buyur (`kem_dizi_buyut`; host D-838 esi).
+  Bayrak `kem_tahliye_etkin` kem_heap.kem'e tasindi (tahliye runtime'ini icermeyen cekirdekler de baglansin);
+  `kdl_tahliye_etkinlestir` kurar. KAPI `bm_x86_tahliye`: test cekirdegine elle baslik (malloc, bolge 0) — dongude
+  her 10 turda buyur, `calis` icinde okunur; C = self, uc kipte sonuc ayni. Sabotaj: kural kapali → sonuc copa doner
+  (iki derleyici, normal + her tur kipi).

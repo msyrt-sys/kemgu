@@ -17,6 +17,9 @@ küresel değişken kem_bump: tam64 = 0;   // bir sonraki bump adresi (16-hizal�
 küresel değişken kem_son: tam64  = 0;   // heap üst sınırı (dışlayıcı)
 küresel değişken kem_bos: tam64  = 0;   // serbest-liste başı (blok adresi; 0=boş)
 küresel değişken kem_global_bolge: tam64 = 0;   // K4b: lazy tek global bölge (adres)
+// [D-845] E4k-A4b: tahliye etkin mi (kem_tahliye.kem kdl_tahliye_etkinlestir kurar). Burada tanımlı: tahliye
+// runtime'ını içermeyen çekirdekler de kem_dizi_buyut'u bağlayabilsin.
+küresel değişken kem_tahliye_etkin: tam64 = 0;
 
 // Boot-glue çağırır (main'in ilk malloc'undan ÖNCE): heap penceresini kur.
 çıplak işlev kem_heap_kur(taban: tam64, son: tam64) {
@@ -248,6 +251,11 @@ küresel değişken kem_global_bolge: tam64 = 0;   // K4b: lazy tek global bölg
     değişken hb: *tam8 = bolge;
     değişken gv: tam64 = *gp;
     eğer gv != 0 { hb = gv olarak *tam8; }
+    // [D-845] E4k-A4b (§10.2-6, host D-838 eşi): ELLE kurulmuş başlık (bolge = 0; ör. fiziksel sayfadaki ağ
+    // tabloları) izlenmeyen bellekte durur. Tahliye etkinken çağıranın bölgesinden (= döngü bölgesi R) büyürse
+    // başlık R'ye GİZLİ bir işaretçi tutar → tahliye R'yi bıraktıktan sonra serbest belleği gösterir. Etkinken
+    // böyle başlık KÜRESEL bölgeden büyür (küresel taşınmaz → güvenli; sızar ama UAF yok).
+    değilse eğer kem_tahliye_etkin != 0 { hb = kdl_global_bolge_al(); }
     // [D-777] D-579'un ÇEKİRDEK yarısı (host kdl_dizi_buyut ile birebir). Eskiden
     // tahsis başarısızsa `veri = 0` ve büyük `kapasite` yazılıyordu; çağıran HEMEN
     // ardından yazdığı için fiziksel 0 adresinin üstüne yazılırdı (heap tükenince =
