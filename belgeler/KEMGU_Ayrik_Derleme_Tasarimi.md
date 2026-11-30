@@ -138,7 +138,16 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
   başına; glob `*`). V1 sınırı: `kullan ara::*` yeniden dışa verilmiş adları getirmez (glob yalnız
   tanımları toplar, C ile aynı).
 - **D7e artımlı derleme:** arayüz TÜKETİMİ + birim başına `.o` + bağlama; bağımlılık grafiği arayüz
-  karmasıyla (gövde değişikliği bağımlıları yeniden derletmez — K3). İlk kapı K5.
+  karmasıyla (gövde değişikliği bağımlıları yeniden derletmez — K3). İlk kapı K5. Dört alt adım:
+  - **D7e1 — ✓ D-820 (C):** `--birim` (içe aktarılan dosya-modülünün jenerik olmayan işlevleri `declare`),
+    `--birim-modul Y` (dosya `Y` modülünün birimi: yükleyicinin sarmalı, gövdeler `define`),
+    `--bagimliliklar` (geçişli `yol\tdosya`). Birim kipinde jenerik örnekler `linkonce_odr` (iki birim
+    aynı örneği yayabilir), lambdalar `internal`; bayraksız çıktı birebir eskisi. Kapı `calistir_birim`
+    (K5, birleşik ↔ birimli: çıkış + stdout + `define` kümesi). Ön uç hâlâ modül KAYNAĞINI ayrıştırır —
+    kazanç bugün yalnız arka ucun birim başına koşabilmesidir (§1.2 (a)).
+  - **D7e1s:** self aynası + karışık bağlama (C birimi + self birimi) — A3 ABI sözleşmesinin ölçüsü.
+  - **D7e2:** arayüz tüketimi (kaynak yerine `--arayuz` çıktısı; K4 `KAYNAK`, A2).
+  - **D7e3:** artımlı sürücü (birim başına `.o`, arayüz karmasıyla bağımlılık grafiği).
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
 
 ### 3.3 Kapı (D7a ile birlikte gelir)

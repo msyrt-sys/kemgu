@@ -1,0 +1,9 @@
+// [D-820] D7e1 ayrı birim fikstürü: modül KENDİ gövdesinde jenerik `birim_ikile<tam64>`i
+// somutlaştırıyor ve bir lambda yayıyor. İçe aktaran da aynısını yapınca İKİ birimde aynı
+// `@birim_jen.birim_ikile$i64` ve `@lambda_0` doğar — örnek `linkonce_odr`, lambda `internal`
+// olmazsa ayrı birim bağlaması "multiple definition" verir.
+genel işlev birim_ikile<T>(x: T) -> T { ver x + x; }
+genel işlev birim_kendi(n: tam64) -> tam64 {
+    değişken f: işlev(tam64) -> tam64 = |a: tam64| a + 1;
+    ver birim_ikile(f(n));
+}

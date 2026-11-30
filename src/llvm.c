@@ -232,6 +232,8 @@ typedef struct BekleyenLambda {
 } BekleyenLambda;
 
 typedef struct LlvmGen {
+    int yalniz_bildir;   /* [D-820] içe aktarılan modül işlevi: `declare` */
+    int spec_icinde;     /* [D-820] jenerik örnek gövdesi yayılıyor */
     FILE *out;
     Arena *arena;
     int reg;
@@ -293,6 +295,9 @@ typedef struct LlvmGen {
      * Liste BOS ise emisyon YOK (default-DENY). */
     const char **kanal_ad; int *kanal_uz; int kanal_sayi;
 } LlvmGen;
+
+/* [D-820] D7e1 ayrı birim kipi (`--birim` / `--birim-modul`). */
+static int g_birim_kipi = 0;
 
 typedef struct IfadeSonuc {
     int reg;               /* -1 = error */
@@ -2382,6 +2387,11 @@ static void modul_uyeleri_kayit(LlvmGen *g, const Dugum *m,
  * "<onek>.<ad>"a cozulur. */
 static void modul_uyeleri_emit(LlvmGen *g, const Dugum *m,
                                const char *onek, int onek_uz) {
+    /* [D-820] D7e1: içe aktarılan dosya-modülü → yalnız bildirim (iç içe
+     * modüller dış bağlamı devralır); birimin kendi modülü → tanım. */
+    int eski_bildir = g->yalniz_bildir;
+    if (g_birim_kipi && m->veri.modul.dosya_modulu)
+        g->yalniz_bildir = m->veri.modul.birim_kendi ? 0 : 1;
     for (int i = 0; i < m->veri.modul.sayi; i++) {
         const Dugum *uye = m->veri.modul.uyeler[i];
         if (uye && uye->tip == DUGUM_DISA && uye->veri.disa.tanim) {
@@ -2411,6 +2421,7 @@ static void modul_uyeleri_emit(LlvmGen *g, const Dugum *m,
             }
         }
     }
+    g->yalniz_bildir = eski_bildir;
 }
 
 static void yapi_kayit(LlvmGen *g, const Dugum *y) {
@@ -8596,7 +8607,14 @@ static void specialize_emit(LlvmGen *g, const Dugum *islev,
             g->aktif_modul_onek_uz = son_nokta;
         }
     }
+    /* [D-820] örnek, içe aktarılan modülün bildirim bağlamında doğsa da
+     * gövdesi BU birimde yayılır (somutlaştırma içe aktaranda, K4). */
+    int eski_bildir = g->yalniz_bildir, eski_spec = g->spec_icinde;
+    g->yalniz_bildir = 0;
+    g->spec_icinde = 1;
     islev_uret(g, &sahte);
+    g->yalniz_bildir = eski_bildir;
+    g->spec_icinde = eski_spec;
     g->aktif_modul_onek = eski_onek;
     g->aktif_modul_onek_uz = eski_onek_uz;
 
@@ -8727,6 +8745,8 @@ static const char *fn_oznitelik_eki(void) {
     return strcmp(llvm_hedef_triple(), "x86_64-unknown-none-elf") == 0 ? " noredzone" : "";
 }
 
+void llvm_birim_ayarla(int birim) { g_birim_kipi = birim ? 1 : 0; }   /* [D-820] */
+
 static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* Generic islev: tek basina emit etme — instantiation'lar cagri sirasinda */
     if (islev->veri.islev.tip_param_sayi > 0) return;
@@ -8783,7 +8803,27 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     int ciplak = islev->veri.islev.ciplak_mi;
     int rho_var = (!main_mi && !ciplak);   /* bu fn `ptr %rho` param alır mı */
 
-    fprintf(g->out, "define %s @", donus);
+    /* [D-820] D7e1: içe aktarılan modülün işlevi bu birimde yalnız BİLDİRİLİR;
+     * gövde (ve gövdenin lambdaları) modülün kendi biriminde yayılır. İmza
+     * define'ınkiyle aynı kuraldan (ρ + parametre IR tipleri) basılır. */
+    if (g->yalniz_bildir) {
+        fprintf(gercek_out, "declare %s @", donus);
+        yerel_ad_yaz(gercek_out, islev->veri.islev.ad, islev->veri.islev.ad_uzunluk);
+        fputs("(", gercek_out);
+        if (rho_var) fputs("ptr", gercek_out);
+        for (int i = 0; i < islev->veri.islev.param_sayi; i++) {
+            const Dugum *bp = islev->veri.islev.parametreler[i];
+            const char *bt = ast_tip_to_ir(g, bp->veri.parametre.tip);
+            if (i > 0 || rho_var) fputs(", ", gercek_out);
+            fputs(bt ? bt : "i32", gercek_out);
+        }
+        fputs(")\n", gercek_out);
+        g->out = gercek_out;
+        if (govde_tmp) fclose(govde_tmp);
+        return;
+    }
+    fprintf(g->out, "define %s%s @",
+            (g_birim_kipi && g->spec_icinde) ? "linkonce_odr " : "", donus);
     yerel_ad_yaz(g->out, islev->veri.islev.ad, islev->veri.islev.ad_uzunluk);
     fputs("(", g->out);
     if (rho_var) fputs("ptr %rho", g->out);   /* V2-F4.2a: ρ ilk param (çıplak/main hariç) */
@@ -9077,7 +9117,8 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
     }
     /* ic_tmp yoksa (fallback) define satırını ŞİMDİ yaz — tip i32 kalır. */
     if (!ic_tmp) {
-        fprintf(g->out, "define %s @%s(ptr %%rho", donus, bl->mangled);
+        fprintf(g->out, "define %s%s @%s(ptr %%rho",
+                g_birim_kipi ? "internal " : "", donus, bl->mangled);   /* [D-820] */
         if (has_env) fputs(", ptr %env", g->out);
         for (int i = 0; i < np; i++) {
             const Dugum *p = d->veri.lambda.parametreler[i];
@@ -9176,7 +9217,8 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
     if (ic_tmp) {
         /* Tip artık BİLİNİYOR → define satırını yaz, sonra gövdeyi ekle. */
         g->out = govde_tmp;
-        fprintf(g->out, "define %s @%s(ptr %%rho", donus, bl->mangled);
+        fprintf(g->out, "define %s%s @%s(ptr %%rho",
+                g_birim_kipi ? "internal " : "", donus, bl->mangled);   /* [D-820] */
         if (has_env) fputs(", ptr %env", g->out);
         for (int i = 0; i < np; i++) {
             const Dugum *p = d->veri.lambda.parametreler[i];

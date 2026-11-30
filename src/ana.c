@@ -35,7 +35,7 @@
  * Dosya argumani yoksa stdin'den okur.
  */
 
-typedef enum { MOD_TOKEN, MOD_PARSE, MOD_AST, MOD_CHECK, MOD_CHECKDUMP, MOD_LLVM, MOD_LSP, MOD_ARAYUZ } Mod;
+typedef enum { MOD_TOKEN, MOD_PARSE, MOD_AST, MOD_CHECK, MOD_CHECKDUMP, MOD_LLVM, MOD_LSP, MOD_ARAYUZ, MOD_BAGIMLILIK } Mod;
 
 static char *dosya_oku(const char *dosya_adi) {
     FILE *f = fopen(dosya_adi, "rb");
@@ -259,6 +259,9 @@ static int kullan_isleri_topla(Arena *a, Dugum *const *uyeler, int sayi,
 
 /* Faz-1: kesfet + parse + sentetik DUGUM_MODUL olarak prog'a ekle.
  * Hata sayisi doner (0 = temiz). prog mutate edilir. */
+/* [D-820] `--bagimliliklar`: yükleyici her yüklediği modülü `yol\tdosya` basar. */
+static FILE *g_bagimlilik_out = NULL;
+
 static int modulleri_yukle(Arena *a, Dugum *prog,
                            const char *giris_yolu, const char *giris_kaynak) {
     if (!prog || prog->tip != DUGUM_PROGRAM) return 0;
@@ -379,6 +382,8 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
             modul_kap = yeni_kap;
         }
         moduller[modul_sayi++] = md;
+        if (g_bagimlilik_out)   /* [D-820] */
+            fprintf(g_bagimlilik_out, "%.*s\t%s\n", muz, mad, yol_kalici);
 
         /* Yuklu olarak isaretle */
         YukluAd *ya = (YukluAd *)arena_ayir_sifir(a, sizeof(YukluAd));
@@ -454,6 +459,27 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
         }
     }
     return hata;
+}
+
+/* [D-820] D7e1 `--bagimliliklar`: dosyanın GEÇİŞLİ modül listesi (yükleme
+ * sırasıyla `yol\tdosya`). Ayrı birim yapımı her biri için `--birim-modul yol`
+ * çağırır; yükleme hatası çıkış 1. */
+static int mode_bagimlilik(const char *kaynak, const char *dosya_adi) {
+    Arena *a = arena_olustur(0);
+    if (!a) { fprintf(stderr, "Arena olusturulamadi\n"); return 1; }
+    Lexer l;
+    lexer_baslat(&l, kaynak, dosya_adi);
+    Parser p;
+    parser_baslat(&p, &l, a, dosya_adi, kaynak);
+    Dugum *prog = parser_calistir(&p);
+    int rc = (p.hata_sayisi > 0 || !prog) ? 1 : 0;
+    if (rc == 0) {
+        g_bagimlilik_out = stdout;
+        rc = modulleri_yukle(a, prog, dosya_adi, kaynak) > 0 ? 1 : 0;
+        g_bagimlilik_out = NULL;
+    }
+    arena_serbest(a);
+    return rc;
 }
 
 static int mode_check(const char *kaynak, const char *dosya_adi) {
@@ -573,6 +599,33 @@ static int g_llvm_dogrula = 1;
  * Kacis ACIK olmali — sessiz gecis degil, bayrakla BEYAN. */
 static int g_tip_atla = 0;
 
+/* [D-820] D7e1 ayrı birim: `--birim-modul X` bu dosyayı X dosya-modülü olarak
+ * derler (gövdeleri `@X.ad`); içe aktarılan modüller yalnız `declare`. */
+static const char *g_birim_modul = NULL;
+
+/* Yükleyicinin başa eklediği dosya-modüllerini bırak, geri kalan üst düzey
+ * öğeleri sentetik `X` dosya-modülüne sar (yükleyicinin modül sarmalının
+ * aynısı; ad çözümü, T041 ve mangle aynı yoldan geçer). */
+static void birim_modulu_sar(Arena *a, Dugum *prog, const char *ad) {
+    int n = prog->veri.program.sayi, bas = 0;
+    while (bas < n && prog->veri.program.uyeler[bas] &&
+           prog->veri.program.uyeler[bas]->tip == DUGUM_MODUL &&
+           prog->veri.program.uyeler[bas]->veri.modul.dosya_modulu) bas++;
+    Dugum *md = dugum_olustur(a, DUGUM_MODUL, 1, 1);
+    Dugum **yeni = (Dugum **)arena_ayir(a, sizeof(Dugum *) * (size_t)(bas + 1));
+    if (!md || !yeni) return;
+    md->veri.modul.ad = ad;
+    md->veri.modul.ad_uzunluk = (int)strlen(ad);
+    md->veri.modul.uyeler = prog->veri.program.uyeler + bas;
+    md->veri.modul.sayi = n - bas;
+    md->veri.modul.dosya_modulu = 1;
+    md->veri.modul.birim_kendi = 1;
+    for (int i = 0; i < bas; i++) yeni[i] = prog->veri.program.uyeler[i];
+    yeni[bas] = md;
+    prog->veri.program.uyeler = yeni;
+    prog->veri.program.sayi = bas + 1;
+}
+
 /* Tek-gecis ad cozumu: resolver gecisinde hatalar susturulur (yalniz
  * --tip-atla modunda; aksi halde hatalar KULLANICIYA gosterilir). */
 static void sessiz_hata_cb(int satir, int sutun, const char *kod,
@@ -613,6 +666,7 @@ static int mode_llvm(const char *kaynak, const char *dosya_adi) {
             arena_serbest(a);
             return 1;
         }
+        if (g_birim_modul) birim_modulu_sar(a, prog, g_birim_modul);   /* [D-820] */
     }
 
     /* Tek-gecis ad cozumu: resolver (tip_kontrol) binding'leri AST'ye
@@ -713,6 +767,9 @@ static void kullanim_yazdir(const char *prog_adi) {
         "  --llvm    LLVM IR text yazdir (clang -x ir - ile derlenebilir)\n"
         "  --lsp     Language Server (stdio JSON-RPC)\n"
         "  --arayuz  Modul arayuzu (genel ogelerin imzalari, D7a)\n"
+        "  --bagimliliklar  Gecisli modul listesi (yol<TAB>dosya, D7e1)\n"
+        "  --birim      (--llvm) ice aktarilan moduller yalniz declare (ayri birim, D7e1)\n"
+        "  --birim-modul Y  (--llvm) bu dosyayi Y modulunun birimi olarak derle (D7e1)\n"
         "  --no-verify  LLVM IR dogrulama kapisini kapat (sadece --llvm)\n"
         "  --mimari M   Hedef mimari: arm64|x86_64|x86_64-none (satirici_asm arch-gate + triple; varsayilan konak)\n"
         "  dosya     Kaynak dosya yolu (yoksa stdin'den okur)\n",
@@ -742,6 +799,9 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[arg_idx], "--llvm") == 0) {
             mod = MOD_LLVM;
             arg_idx++;
+        } else if (strcmp(argv[arg_idx], "--bagimliliklar") == 0) {
+            mod = MOD_BAGIMLILIK;   /* [D-820] */
+            arg_idx++;
         } else if (strcmp(argv[arg_idx], "--arayuz") == 0) {
             mod = MOD_ARAYUZ;
             arg_idx++;
@@ -751,6 +811,19 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[arg_idx], "--no-verify") == 0) {
             g_llvm_dogrula = 0;  /* C2 kapisini kapat (benchmark kacisi) */
             arg_idx++;
+        } else if (strcmp(argv[arg_idx], "--birim") == 0) {
+            /* [D-820] D7e1: içe aktarılan modüller yalnız `declare`. */
+            llvm_birim_ayarla(1);
+            arg_idx++;
+        } else if (strcmp(argv[arg_idx], "--birim-modul") == 0) {
+            /* [D-820] D7e1: bu dosya `X` modülünün birimi (`--birim` içerir). */
+            if (arg_idx + 1 >= argc) {
+                fprintf(stderr, "--birim-modul: modul adi gerekli\n");
+                return 2;
+            }
+            g_birim_modul = argv[arg_idx + 1];
+            llvm_birim_ayarla(1);
+            arg_idx += 2;
         } else if (strcmp(argv[arg_idx], "--tip-atla") == 0) {
             /* D-337: tip hatalarina RAGMEN emit et (bilinen borclu yapilar).
              * ACIK BEYAN — sessiz gecis degil. */
@@ -818,6 +891,7 @@ int main(int argc, char *argv[]) {
         case MOD_CHECKDUMP: rc = mode_checkdump(kaynak, dosya_adi); break;
         case MOD_LLVM:  rc = mode_llvm(kaynak, dosya_adi); break;
         case MOD_ARAYUZ: rc = mode_arayuz(kaynak, dosya_adi); break;
+        case MOD_BAGIMLILIK: rc = mode_bagimlilik(kaynak, dosya_adi); break;
         default:        rc = 2; break;
     }
 
