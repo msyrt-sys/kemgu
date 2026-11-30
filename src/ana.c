@@ -810,6 +810,7 @@ static void kullanim_yazdir(const char *prog_adi) {
         "  --bagimliliklar  Gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz, D7e1)\n"
         "  --birim      (--llvm) ice aktarilan moduller yalniz declare (ayri birim, D7e1)\n"
         "  --tahliye-uret (--llvm) tip basina tahliye yuruyuculeri kdl.tasi.* (E4k-A1b)\n"
+        "  --tahliye   (--llvm) tahliye mekanizmasi: metin yerlesikleri cagiranin bolgesine + yuruyuculer (E4k-A2a)\n"
         "  --birim-modul Y  (--llvm) bu dosyayi Y modulunun birimi olarak derle (D7e1)\n"
         "  --arayuz-dizini D  ice aktarilan modulun arayuzunu D/<yol>.kemi'den oku (D7e2)\n"
         "  --no-verify  LLVM IR dogrulama kapisini kapat (sadece --llvm)\n"
@@ -861,6 +862,11 @@ int main(int argc, char *argv[]) {
             }
             g_arayuz_dizini = argv[arg_idx + 1];
             arg_idx += 2;
+        } else if (strcmp(argv[arg_idx], "--tahliye") == 0) {
+            /* [D-833] E4k-A2a: tahliye mekanizması — metin yerleşikleri bölgeli + yürüyücüler. */
+            llvm_tahliye_bolge_ayarla(1);
+            llvm_tahliye_ayarla(1);
+            arg_idx++;
         } else if (strcmp(argv[arg_idx], "--tahliye-uret") == 0) {
             /* [D-829] E4k-A1b: tip başına tahliye yürüyücüleri (kdl.tasi.*). */
             llvm_tahliye_ayarla(1);

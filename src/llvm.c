@@ -299,6 +299,26 @@ typedef struct LlvmGen {
 /* [D-820] D7e1 ayrı birim kipi (`--birim` / `--birim-modul`). */
 static int g_birim_kipi = 0;
 static int g_tahliye_uret = 0;   /* [D-829] E4k-A1b --tahliye-uret */
+static int g_tahliye_bolge = 0;  /* [D-833] E4k-A2a --tahliye: metin yerleşikleri çağıranın bölgesine */
+
+/* [D-833] E4k-A2a (tasarım §9.3, A0-4): metin ÜRETEN yerleşikler bayraksız derlemede küresel bölgeye
+ * tahsis eder (kdl_sizan_al) → ömür boyu döngüde metin çöpü toplanamaz. `--tahliye` ile bunlar
+ * `<ad>_r(ptr %rho, ...)` varyantını çağırır: tahsis, kullanıcı çağrılarına geçilen bölgeye (rho_ref)
+ * gider — dizi tahsisleriyle AYNI bölge sınıfı. İmzalar runtime/kdl_runtime.c ile birebir. */
+static const char *const TAHLIYE_METIN_R[][2] = {
+    { "kdl_metin_birlestir", "ptr, ptr" }, { "kdl_metin_kes", "ptr, i32, i32" },
+    { "kdl_metin_kucuk", "ptr" }, { "kdl_metin_buyuk", "ptr" }, { "kdl_metin_kirp", "ptr" },
+    { "kdl_metin_yer_degistir", "ptr, ptr, ptr" }, { "kdl_metin_kucuk_tr", "ptr" },
+    { "kdl_metin_buyuk_tr", "ptr" }, { "kdl_metin_kucuk_ascii", "ptr" },
+    { "kdl_metin_buyuk_ascii", "ptr" }, { "kdl_metin_kopya", "ptr" }, { "kdl_tam_metin", "i64" },
+    { "kdl_kod_metin", "i32" }, { "kdl_kesirli_metin", "double" }, { "kdl_soket_al", "ptr, i32" },
+};
+static int tahliye_metin_uretir(const char *ad, int uz) {
+    for (size_t i = 0; i < sizeof(TAHLIYE_METIN_R) / sizeof(TAHLIYE_METIN_R[0]); i++)
+        if ((int)strlen(TAHLIYE_METIN_R[i][0]) == uz && memcmp(TAHLIYE_METIN_R[i][0], ad, (size_t)uz) == 0)
+            return 1;
+    return 0;
+}
 
 typedef struct IfadeSonuc {
     int reg;               /* -1 = error */
@@ -6838,6 +6858,18 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
             int u_rho = (ik != NULL) && !(ik->ast && ik->ast->veri.islev.ciplak_mi);
             /* [D-774] E4k-B: dönüş-saf çağrılana ρ_yerel (çağıranın dönüşünde serbest). */
             const char *u_rho_arg = cagri_rho_sec(g, d);
+            /* [D-833] E4k-A2a: --tahliye → metin üreten yerleşik çağıranın bölgesine (rho_ref; yerleşikte
+             * çağrılan-özel ρ_yerel seçimi YOK — muhafazakâr). */
+            static char tahliye_r_ad[96];
+            if (!ik && g_tahliye_bolge && tahliye_metin_uretir(cagri_adi, cagri_adi_uz) &&
+                cagri_adi_uz < (int)sizeof(tahliye_r_ad) - 3) {
+                memcpy(tahliye_r_ad, cagri_adi, (size_t)cagri_adi_uz);
+                memcpy(tahliye_r_ad + cagri_adi_uz, "_r", 3);
+                cagri_adi = tahliye_r_ad;
+                cagri_adi_uz += 2;
+                u_rho = 1;
+                u_rho_arg = g->rho_ref;
+            }
             if (strcmp(donus, "void") == 0) {
                 /* void-returning call: register atama yok */
                 fputs("  call void @", g->out);
@@ -8787,6 +8819,7 @@ static const char *fn_oznitelik_eki(void) {
 
 void llvm_birim_ayarla(int birim) { g_birim_kipi = birim ? 1 : 0; }   /* [D-820] */
 void llvm_tahliye_ayarla(int a) { g_tahliye_uret = a ? 1 : 0; }  /* [D-829] */
+void llvm_tahliye_bolge_ayarla(int a) { g_tahliye_bolge = a ? 1 : 0; }  /* [D-833] */
 
 static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* Generic islev: tek basina emit etme — instantiation'lar cagri sirasinda */
@@ -9686,6 +9719,10 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
     fputs("declare ptr @kdl_soket_baglan(ptr, i32)\n", out);  /* [D-466] */
     fputs("declare i32 @kdl_soket_gonder(ptr, ptr)\n", out);  /* [D-466] */
     fputs("declare ptr @kdl_soket_al(ptr, i32)\n", out);      /* [D-466] */
+    if (g_tahliye_bolge) {   /* [D-833] bölgeli metin varyantları */
+        for (size_t i = 0; i < sizeof(TAHLIYE_METIN_R) / sizeof(TAHLIYE_METIN_R[0]); i++)
+            fprintf(out, "declare ptr @%s_r(ptr, %s)\n", TAHLIYE_METIN_R[i][0], TAHLIYE_METIN_R[i][1]);
+    }
     fputs("declare i32 @kdl_soket_kapat(ptr)\n", out);        /* [D-466] */
     fputs("declare i1 @kdl_soket_gecerli(ptr)\n", out);       /* [D-466] */
     fputs("declare i32 @kdl_soket_zaman_asimi(ptr, i32)\n", out); /* [D-470] */
