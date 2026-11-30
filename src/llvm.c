@@ -298,6 +298,7 @@ typedef struct LlvmGen {
 
 /* [D-820] D7e1 ayrı birim kipi (`--birim` / `--birim-modul`). */
 static int g_birim_kipi = 0;
+static int g_tahliye_uret = 0;   /* [D-829] E4k-A1b --tahliye-uret */
 
 typedef struct IfadeSonuc {
     int reg;               /* -1 = error */
@@ -8747,6 +8748,7 @@ static const char *fn_oznitelik_eki(void) {
 }
 
 void llvm_birim_ayarla(int birim) { g_birim_kipi = birim ? 1 : 0; }   /* [D-820] */
+void llvm_tahliye_ayarla(int a) { g_tahliye_uret = a ? 1 : 0; }  /* [D-829] */
 
 static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* Generic islev: tek basina emit etme — instantiation'lar cagri sirasinda */
@@ -9242,6 +9244,234 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
 }
 
 /* === Public API === */
+
+/* ========================================================================
+ * [D-829] E4k-A1b — TAHLİYE YÜRÜYÜCÜ ÜRETİMİ (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.5, §10.3).
+ * Yalnız `--tahliye-uret` ile; varsayılan çıktı DEĞİŞMEZ. Her yapı K için `kdl.tasi.y.K(t, yer)`
+ * (yer = bir K değerinin adresi) alan alan yürür: metin → kdl_tahliye_metin, Dizi<T> →
+ * kdl_tahliye_dizi(t, alan, <T eleman yürüyücüsü>), iç yapı → kdl.tasi.y.J (durağan özyineleme;
+ * dinamik derinlik runtime iş listesinde). Dizi<Dizi<U>> eleman yürüyücüsü `kdl.tasi.d.<anahtar>`.
+ * Skaler alan ve iç yürüyüşü olmayan yapı (yalnız skaler) yürüyücü ÜRETMEZ.
+ * V1 KAPSAMI (A1b-1): yapı / Dizi<T> / metin / skaler / payloadsız çeşit. Payloadlı çeşit, sonuç,
+ * seçimlik, generic yapı ve işlev/görev/kanal/yetki/tekkez/referans/ham işaretçi içeren yapı DESTEKSİZDİR:
+ * yürüyücüsü üretilmez ve IR'a `; [D-829] tahliye: ... desteklenmiyor` notu düşülür (sessiz değil). */
+enum { TS_DESTEKSIZ = -1, TS_SKALER = 0, TS_METIN = 1, TS_DIZI = 2, TS_YAPI = 3 };
+
+static int tahliye_sinif(LlvmGen *g, const Dugum *td, YapiKayit **yko) {
+    *yko = NULL;
+    if (!td) return TS_DESTEKSIZ;
+    if (td->tip == DUGUM_TIP_SABITSURE) return tahliye_sinif(g, td->veri.tip_sabitsure.ic_tip, yko);
+    if (td->tip == DUGUM_TIP_DIZI) return TS_DIZI;
+    const char *a = NULL;
+    int u = 0, argli = 0;
+    if (td->tip == DUGUM_TIP_BASIT) {
+        a = td->veri.tip_basit.ad;
+        u = td->veri.tip_basit.ad_uzunluk;
+    } else if (td->tip == DUGUM_TIP_KULLANICI && td->veri.tip_kullanici.yol) {
+        const Dugum *y = td->veri.tip_kullanici.yol;
+        if (y->tip == DUGUM_TANIMLAYICI) {
+            a = y->veri.tanimlayici.metin;
+            u = y->veri.tanimlayici.uzunluk;
+        } else if (y->tip == DUGUM_YOL) {
+            a = y->veri.yol.sag_ad;
+            u = y->veri.yol.sag_ad_uzunluk;
+        }
+        argli = td->veri.tip_kullanici.tip_arg_sayi > 0;
+    }
+    if (!a) return TS_DESTEKSIZ;
+    if (!argli) {
+        #define ESLES(s) (u == (int)(sizeof(s) - 1) && memcmp(a, s, sizeof(s) - 1) == 0)
+        if (ESLES("tam8") || ESLES("tam16") || ESLES("tam32") || ESLES("tam64") ||
+            ESLES("dtam8") || ESLES("dtam16") || ESLES("dtam32") || ESLES("dtam64") ||
+            ESLES("kesirli32") || ESLES("kesirli64") || ESLES("karakter") ||
+            ESLES("mant" "\xc4\xb1" "ksal")) return TS_SKALER;
+        if (ESLES("metin")) return TS_METIN;
+        #undef ESLES
+    }
+    YapiKayit *yk = yapi_bul(g, a, u);
+    if (!yk || !yk->ast) return TS_DESTEKSIZ;
+    if (yk->ast->tip == DUGUM_CESIT) {
+        return (!argli && yk->ast->veri.cesit.tip_param_sayi == 0 &&
+                !cesit_payload_var(yk->ast)) ? TS_SKALER : TS_DESTEKSIZ;
+    }
+    if (yk->ast->tip != DUGUM_YAPI || argli || yk->ast->veri.yapi.tip_param_sayi > 0)
+        return TS_DESTEKSIZ;
+    *yko = yk;
+    return TS_YAPI;
+}
+
+static int tahliye_yapi_sira(LlvmGen *g, const YapiKayit *yk) {
+    int i = 0;
+    for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++)
+        if (y == yk) return i;
+    return -1;
+}
+
+static int tahliye_tip_destekli(LlvmGen *g, const Dugum *td, const int *destek, int derinlik) {
+    YapiKayit *yk;
+    if (derinlik > 64) return 0;
+    switch (tahliye_sinif(g, td, &yk)) {
+        case TS_SKALER: case TS_METIN: return 1;
+        case TS_DIZI: return tahliye_tip_destekli(g, td->veri.tip_dizi.eleman_tip, destek, derinlik + 1);
+        case TS_YAPI: return destek[tahliye_yapi_sira(g, yk)];
+        default: return 0;
+    }
+}
+
+static int tahliye_tip_ic(LlvmGen *g, const Dugum *td, const int *ic) {
+    YapiKayit *yk;
+    switch (tahliye_sinif(g, td, &yk)) {
+        case TS_METIN: case TS_DIZI: return 1;
+        case TS_YAPI: return ic[tahliye_yapi_sira(g, yk)];
+        default: return 0;
+    }
+}
+
+/* Dizi<U> eleman yürüyücüsü anahtarı: metin → "m", yapı → "y.<ad>", Dizi<V> → "d." + anahtar(V),
+ * iç yürüyüşsüz eleman → "s". Önekler ad uzaylarını ayırır (`dizi` modülündeki `K` = "dizi.K"
+ * hiçbir anahtarla çakışmaz). Yürüyücü adları: yapı `kdl.tasi.y.<ad>`, dizi `kdl.tasi.d.<anahtar>`. */
+static void tahliye_anahtar(LlvmGen *g, const Dugum *td, const int *ic, char *buf, size_t n) {
+    YapiKayit *yk;
+    int s = tahliye_sinif(g, td, &yk);
+    if (s == TS_METIN) { snprintf(buf, n, "m"); return; }
+    if (s == TS_YAPI && ic[tahliye_yapi_sira(g, yk)]) {
+        snprintf(buf, n, "y.%.*s", yk->ad_uz, yk->ad);
+        return;
+    }
+    if (s == TS_DIZI) {
+        char ic_buf[256];
+        tahliye_anahtar(g, td->veri.tip_dizi.eleman_tip, ic, ic_buf, sizeof(ic_buf));
+        snprintf(buf, n, "d.%s", ic_buf);
+        return;
+    }
+    snprintf(buf, n, "s");
+}
+
+typedef struct TahliyeDiziKayit {
+    char anahtar[256];
+    const Dugum *eleman;
+    int yayildi;
+    struct TahliyeDiziKayit *sonraki;
+} TahliyeDiziKayit;
+
+/* Eleman tipi td olan bir dizinin eleman yürüyücüsünü (IR işlev değeri) yazar; iç yürüyüş yoksa
+ * `null`. Eleman Dizi<V> ise kdl.tasi.d.<anahtar(V)> kaydı (yoksa) eklenir. */
+static void tahliye_eleman_yuruyucu_yaz(LlvmGen *g, FILE *out, const Dugum *td, const int *ic,
+                                        TahliyeDiziKayit **kayitlar) {
+    YapiKayit *yk;
+    int s = tahliye_sinif(g, td, &yk);
+    if (s == TS_METIN) { fputs("@kdl_tahliye_metin", out); return; }
+    if (s == TS_YAPI && ic[tahliye_yapi_sira(g, yk)]) {
+        fputs("@\"kdl.tasi.y.", out);
+        fwrite(yk->ad, 1, (size_t)yk->ad_uz, out);
+        fputc('"', out);
+        return;
+    }
+    if (s == TS_DIZI) {
+        char an[256];   /* kdl.tasi.d.<anahtar(V)>: Dizi<V> tutan yuvayı yürür */
+        tahliye_anahtar(g, td->veri.tip_dizi.eleman_tip, ic, an, sizeof(an));
+        TahliyeDiziKayit *k = *kayitlar;
+        while (k && strcmp(k->anahtar, an) != 0) k = k->sonraki;
+        if (!k) {
+            k = (TahliyeDiziKayit *)arena_ayir_sifir(g->arena, sizeof(TahliyeDiziKayit));
+            if (!k) { fputs("null", out); return; }
+            snprintf(k->anahtar, sizeof(k->anahtar), "%s", an);
+            k->eleman = td->veri.tip_dizi.eleman_tip;
+            k->sonraki = *kayitlar;
+            *kayitlar = k;
+        }
+        fprintf(out, "@\"kdl.tasi.d.%s\"", an);
+        return;
+    }
+    fputs("null", out);
+}
+
+static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
+    int n = 0;
+    for (YapiKayit *y = g->yapilar; y; y = y->sonraki) n++;
+    int *destek = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)(n ? n : 1));
+    int *ic = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)(n ? n : 1));
+    if (!destek || !ic) return;
+    int i = 0;
+    for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++)
+        destek[i] = (y->ast && y->ast->tip == DUGUM_YAPI && y->ast->veri.yapi.tip_param_sayi == 0);
+    /* Sabit nokta 1 — destek: desteksiz alanı olan yapı desteksiz (iç içe yayılır). */
+    for (int degisti = 1; degisti; ) {
+        degisti = 0;
+        i = 0;
+        for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++) {
+            if (!destek[i]) continue;
+            for (int a = 0; a < y->ast->veri.yapi.alan_sayi; a++) {
+                if (!tahliye_tip_destekli(g, y->ast->veri.yapi.alanlar[a]->veri.alan.tip, destek, 0)) {
+                    destek[i] = 0; degisti = 1; break;
+                }
+            }
+        }
+    }
+    /* Sabit nokta 2 — iç yürüyüş: metin/Dizi alanı ya da iç yürüyüşlü yapı alanı. */
+    for (int degisti = 1; degisti; ) {
+        degisti = 0;
+        i = 0;
+        for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++) {
+            if (!destek[i] || ic[i]) continue;
+            for (int a = 0; a < y->ast->veri.yapi.alan_sayi; a++) {
+                if (tahliye_tip_ic(g, y->ast->veri.yapi.alanlar[a]->veri.alan.tip, ic)) {
+                    ic[i] = 1; degisti = 1; break;
+                }
+            }
+        }
+    }
+    fputs("\n; [D-829] E4k-A1b tahliye yuruyuculeri (--tahliye-uret)\n", out);
+    fputs("declare void @kdl_tahliye_metin(ptr, ptr)\n", out);
+    fputs("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)\n", out);
+    TahliyeDiziKayit *kayitlar = NULL;
+    i = 0;
+    for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++) {
+        if (!y->ast || y->ast->tip != DUGUM_YAPI) continue;
+        if (!destek[i]) {
+            fprintf(out, "; [D-829] tahliye: %.*s desteklenmiyor%s\n", y->ad_uz, y->ad,
+                    y->ast->veri.yapi.tip_param_sayi > 0 ? " (generic)" : "");
+            continue;
+        }
+        if (!ic[i]) continue;
+        const char *tir = yapi_ad_ir(g, y->ad, y->ad_uz);
+        fputs("define void @\"kdl.tasi.y.", out);
+        fwrite(y->ad, 1, (size_t)y->ad_uz, out);
+        fputs("\"(ptr %t, ptr %yer) {\ngiris:\n", out);
+        for (int a = 0; a < y->ast->veri.yapi.alan_sayi; a++) {
+            const Dugum *atd = y->ast->veri.yapi.alanlar[a]->veri.alan.tip;
+            YapiKayit *ayk;
+            int s = tahliye_sinif(g, atd, &ayk);
+            if (!tahliye_tip_ic(g, atd, ic)) continue;
+            fprintf(out, "  %%a%d = getelementptr %s, ptr %%yer, i32 0, i32 %d\n", a, tir, a);
+            if (s == TS_METIN) {
+                fprintf(out, "  call void @kdl_tahliye_metin(ptr %%t, ptr %%a%d)\n", a);
+            } else if (s == TS_DIZI) {
+                fprintf(out, "  call void @kdl_tahliye_dizi(ptr %%t, ptr %%a%d, ptr ", a);
+                tahliye_eleman_yuruyucu_yaz(g, out, atd->veri.tip_dizi.eleman_tip, ic, &kayitlar);
+                fputs(")\n", out);
+            } else {
+                fputs("  call void @\"kdl.tasi.y.", out);
+                fwrite(ayk->ad, 1, (size_t)ayk->ad_uz, out);
+                fprintf(out, "\"(ptr %%t, ptr %%a%d)\n", a);
+            }
+        }
+        fputs("  ret void\n}\n", out);
+    }
+    /* Dizi<Dizi<..>> eleman yürüyücüleri — yayarken yenileri (başa) eklenebilir → işlenene dek. */
+    for (int degisti = 1; degisti; ) {
+        degisti = 0;
+        for (TahliyeDiziKayit *k = kayitlar; k; k = k->sonraki) {
+            if (k->yayildi) continue;
+            k->yayildi = 1;
+            degisti = 1;
+            fprintf(out, "define void @\"kdl.tasi.d.%s\"(ptr %%t, ptr %%yer) {\ngiris:\n"
+                         "  call void @kdl_tahliye_dizi(ptr %%t, ptr %%yer, ptr ", k->anahtar);
+            tahliye_eleman_yuruyucu_yaz(g, out, k->eleman, ic, &kayitlar);
+            fputs(")\n  ret void\n}\n", out);
+        }
+    }
+}
 
 int llvm_ir_uret(const Dugum *program, FILE *out) {
     if (!out) return 0;
@@ -9774,6 +10004,8 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
         }
         fclose(fn_tmp);
     }
+
+    if (g_tahliye_uret) tahliye_yuruyuculeri_emit(&g, gercek_modul_out);   /* [D-829] */
 
     int hatalar = g.hata_sayisi;
     arena_serbest(a);

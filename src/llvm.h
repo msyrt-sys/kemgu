@@ -94,6 +94,9 @@ int llvm_ir_uret(const Dugum *program, FILE *out);
  * `linkonce_odr` (iki birim aynı örneği yayabilir), lambdalar `internal`.
  * 0 (varsayılan) = tek birim, çıktı BİREBİR eskisi. */
 void llvm_birim_ayarla(int birim);
+/* [D-829] E4k-A1b: 1 → modül sonuna tip başına tahliye yürüyücüleri (`kdl.tasi.y.<Yapi>`,
+ * `kdl.tasi.d.<anahtar>`) eklenir (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.5). Varsayılan 0. */
+void llvm_tahliye_ayarla(int a);
 
 /*
  * C2: IR-verifier kapisi (text backend icin LLVMVerifyModule esdegeri).

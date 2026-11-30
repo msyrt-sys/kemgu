@@ -12,6 +12,13 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] C-OOB [S] ⚠ GUVENLIK (D-829'da OLCULDU): C kahini iki duzey alan erisimiyle okunan dizide YANLIS erisimci
+      seciyor — `dizi_al(kk.kutu.ic, 0) olarak tam64` (`ic: Dizi<tam32>`) → `call i64 @kdl_dizi_al_tam64` (4 baytlik
+      elemandan 8 bayt). Sessiz yanlis cevap (C -4294967274, self 22; komsu bellek sifirsa tesadufen dogru) ve son eleman
+      kapasite sinirindaysa tampon tasmasi OKUMASI. Ara baglama (`değişken kt: Kutu = kk.kutu; dizi_al(kt.ic, 0)`) ve
+      dogrudan yerel dogru (`_tam` + sext). Suphe: `olarak tam64` beklenen tipi `dizi_al`'a sizdiriyor ve eleman tipi
+      iki duzey ERISIM'den kurtarilamiyor. Yapilacak: koku olc (cast'siz bicim, uc duzey, metin/kesirli eleman),
+      onar, fikstur cg_korpus'a (tam32 eleman + negatif deger — ayirt edici), sabotaj. Self dogru → parite TERS yonde.
 - [x] TEST ALTYAPISI DENETİMİ + DETAYLI ÖLÇÜM → ✓ D-784 (Codex dalga 18; (a)-(f) teslim: 190 kapı -j10 ~20 dk,
       yeni geçici dizin 0; CI Linux test adımı 9-20 → 3,5 dk, Windows 33-47 → 19-29 dk, D-786'da ölçüldü).
       (kullanıcı isteği, 2026-11-25). Tetikleyici: tam takım 4,5-5 sa,
@@ -450,9 +457,11 @@
       okuma (faz biti eslesince girdiyi tekrar BellekOku; Linux nvme deseni) + YIRTIK yazan sahte model
       testi (ilk okumada yeni faz + eski CID). Bugun koruma yalniz yurutucude (8 bayt azalan) ve
       bm_x86_nvme kapisi bu sinif icin OLASILIKSAL (~%77). Ayni ders xHCI olay halkasi icin de gecerli.
-- [ ] E4k [L] ILERLEME (D-828): A1 bolundu — A1a ✓ runtime tahliye cekirdegi · A1b C tip basina izleyici uretimi
-      (yapi / Dizi<T> eleman_byte'tan / metin / cesit / sonuc / secimlik; §9.5) + ASan host testleri · A1c self aynasi
-      (uretim iki derleyicide birebir; yapi_diff + codegen_diff). Sonra A2-A4 (tasarim §9.7).
+- [ ] E4k [L] ILERLEME (D-829): A1 bolundu — A1a ✓ runtime tahliye cekirdegi (D-828) · A1b-1 ✓ C `--tahliye-uret`
+      yapi / Dizi<T> / metin / Dizi<Dizi<T>> yuruyuculeri + runtime is listesi + `calistir_tahliye_uret` (D-829) ·
+      A1b-2 C: payloadli cesit / sonuc / secimlik (etikete gore yuk) + generic (mono) yapi — bugun bunlari iceren yapi
+      "desteklenmiyor" notu alir · A1c self aynasi (uretim iki derleyicide birebir; yapi_diff + codegen_diff).
+      Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
       FatSektor) main'e ait; `&değişken` zinciriyle bu yapilara akan HER dizi (BellekOku yaniti,
@@ -4894,3 +4903,29 @@
   uyelik `kapasite`yle → "kullanilan sonrasi" HATA · ikinci basvuruda eski isaretci → dongu + UAF denetimi HATA.
   ⚠ Kendi hatam: ilk yerlestirme `#ifndef KEMGU_KEM_MALLOC`un `#else` (saf-.kem cekirdek) dalina dustu → bagLayici
   "undefined reference"; dal yapisi okunup C bolge dalina tasindi.
+- 2026-11-30 D-829: E4k-A1b-1 — C derleyicisi `--tahliye-uret` ile tip basina tahliye yuruyuculeri uretir (varsayilan
+  cikti DEGISMEZ; kapi bunu olcer). Yapi K icin `kdl.tasi.y.K(t, yer)` alan alan: metin → `kdl_tahliye_metin`, Dizi<T> →
+  `kdl_tahliye_dizi(t, alan, <eleman yuruyucusu>)`, ic yapi → `kdl.tasi.y.J` (duragan ozyineleme); Dizi<Dizi<V>> eleman
+  yuruyucusu `kdl.tasi.d.<anahtar(V)>`. Ad uzaylari onekle ayrildi (`y.`/`d.`/`m`/`s`): `dizi` modulundeki `K` =
+  "dizi.K" bir dizi anahtariyla CAKISIRDI (ilk tasarimda vardi, yazarken goruldu). Iki sabit nokta: destek (desteksiz
+  alan iceren yapi desteksiz, ice yayilir) + ic yuruyus (yalniz skaler yapi yuruyucu ALMAZ). Desteksiz yapi IR'a not
+  duser (sessiz degil). Runtime: is listesi (kdl_bolge.c, typedef'li islev isaretcisi — ISO C islev↔void* cevirisini
+  yasaklar) + host `kdl_tahliye_metin/_dizi/_isle` (kdl_runtime.c, KdlDizi orada): baslik R'deyse kopyalanir ve
+  `bolge` R' olur (buyume yeni bolgeden), R disi baslik yerinde kalir ama tamponu ayrica sinanir (§10.2-6), tampon boyu
+  kapasite × eleman_byte BASLIKTAN (D-778). Dinamik derinlik ozyinelemesiz (is listesi) → 100 000 duzey zincir yigini
+  tasirmaz.
+  KAPI `calistir_tahliye_uret` (17/17): yapi (6 yuruyucu tam kume + Opt/Sarar notu) · bayraksiz cikti temiz · ASan:
+  graf R'de kurulur, tahliye, R SERBEST, R''den ozet + paylasim + tasinan dizinin buyumesi; tasima sayisi TAM 34
+  (paylasim ve dongu tek kopya); C duzeyinde R'deki metin tasinir, malloc'lu opak tutamak ve literal tasinmaz; R disi
+  dongu sonlanir.
+  ⚠ YOL USTUNDE KAHIN KUSURU: fiksturun ozeti once 1808501120799011151 cikti (iki derleyici `main`de 18805071 diyordu).
+  Dusuk 32 bit dogru, ust 32 bit cop → C `dizi_al(kk.kutu.ic, 0) olarak tam64` icin `_tam64` erisimcisi seciyor (4 bayt
+  eleman, 8 bayt okuma). Self dogru. `main` icinde komsu bellek sifir oldugu icin TESADUFEN dogruydu — host testinde
+  komsu bellek doluydu. Ayri madde C-OOB (Sirada tepesi); fikstur ara baglamayla bu sekli kullanmaz (kapi yanlis sebeple
+  kirmizi/yesil olmasin, D-421).
+  Sabotaj 9/9 (kapi kirmizi): tampon kopyalanmaz → ASan UAF · `bolge` R''ye cekilmez → buyume serbest R'ye yazar, UAF ·
+  R disi ziyaret korumasi yok → sonsuz dongu, zaman asimi 124 · is listesi bosaltilmaz → UAF · metin kopyalanmaz →
+  [10]/[13] kirmizi · ic yapi alani (Kok.kutu) yurunmez → UAF · Dizi<Dizi<Kutu>> eleman yuruyucusu null → UAF · destek
+  yayilmaz → yuruyucu kumesi farkli + Sarar notu yok · GEP alan indeksi 0 → UAF. Fikstur bu sabotajlar icin
+  GUCLENDIRILDI (ilk surumde R disi dongu, buyume, deger-tutulan ic yapi ve Dizi<Dizi<yapi>> yoktu → S2/S3/S6/S7 sessiz
+  kalirdi).
