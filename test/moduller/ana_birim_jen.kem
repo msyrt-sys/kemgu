@@ -1,0 +1,7 @@
+// [D-820] D7e1 POZİTİF: aynı jenerik örnek + lambda içe aktaranda da (bkz. birim_jen.kem). Çıkış 42.
+kullan birim_jen::{birim_ikile, birim_kendi};
+işlev main() -> tam32 {
+    değişken g: işlev(tam64) -> tam64 = |a: tam64| a - 1;
+    değişken t: tam64 = birim_ikile(g(11 olarak tam64)) + birim_kendi(10 olarak tam64);
+    ver t olarak tam32;
+}

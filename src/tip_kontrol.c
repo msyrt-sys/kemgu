@@ -7312,6 +7312,11 @@ static void tip_kontrol_tanim(TipKontrol *tk, const Dugum *d) {
             if (islev_sem->ast_dugumu && islev_sem->ast_dugumu != d) return;
             if (islev_sem->tip->veri.islev.param_sayi !=
                 d->veri.islev.param_sayi) return;
+            /* [D-822] D7e2: gövdesiz işlev yalnız arayüzden üretilmiş imza
+             * kaynağında olur (kullanıcı kaynağında P017). İmza modülün kendi
+             * derlemesinde denetlendi; parametre kapsamı açılıp kapatılırsa
+             * lineer parametre sahte L001 alır (ölçüldü: `yapı tekkez opak`). */
+            if (!d->veri.islev.govde) return;
 
             Scope *eski = tk->scope;
             TipBilgisi *eski_donus = tk->aktif_donus_tipi;

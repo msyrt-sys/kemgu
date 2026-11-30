@@ -287,7 +287,22 @@
 - [x] D7d -> D-819 (`genel kullan m::{f}` / `genel kullan m::*`: adlar ara modulun uyesi olarak gorunur, baglama ASIL
       modulun adi; iki seviyeli zincir + nitelikli `ara::f`; arayuze `YENIDEN` kaydi. Yol ustunde ONCEDEN VAR sizinti kapandi:
       modulun SADE `kullan` ile aldigi ad disariya aciliyordu — artik ozel, T041). Ilk tanim: Ayrik derleme: re-export.
-- [ ] D7e [L] Artimli yeniden derleme (degisen birim + bagimlilari).
+- [x] D7e1 -> D-820 (C ayri birim derleme: `--birim` ice aktarilan modulleri yalniz `declare` eder, `--birim-modul Y`
+      dosyayi Y modulunun birimi olarak derler; `--bagimliliklar` gecisli modul listesi; K5 kapisi `calistir_birim`:
+      test/moduller'de 41 program TEK = BIRIM — cikis + stdout + define kumesi).
+- [x] D7e1s -> D-821 (self `--birim` / `--birim-modul`; K5 kapisi iki derleyici + KARISIK baglama: 41 program,
+      164 birim baglamasi CC/SS/CS/SC hepsi TEK(C) ile ayni). Self'e `--bagimliliklar` EKLENMEDI: kapi C'nin listesini
+      kullaniyor (liste yukleyicinin ciktisi; self'inki parite olcusu olurdu → D7e3'te surucu gerektirirse).
+- [x] D7e2 -> D-822 (C arayuz TUKETIMI V1: `--arayuz-dizini D` → yukleyici `D/<yol>.kemi`yi IMZA KAYNAGINA cevirip
+      `ust_imza` kipinde ayristirir; cevrilemeyen arayuz (JENERIK, YENIDEN, ITHAL, `?` sabit) kaynaga duser. K5:
+      33 programda 37 modul arayuzden, BIRIM+ARAYUZ(C) = TEK(C); 17 negatif program arayuz yolunda da reddediliyor).
+- [ ] D7e2b [L] Arayuz tuketimi V2: ITHAL kaydini imza kaynagina `kullan` olarak tasi (gecisli yukleme arayuzden),
+      YENIDEN kaydini `genel kullan` olarak, JENERIK icin K4 `KAYNAK` kaydi (gövde kaynak metni) + gizli yardimcilar (A2).
+      Olcu: bugun kaynaga dusen 4 modul (ITHAL/JENERIK) de arayuzden okunur; K5 + negatif yon ayni.
+- [ ] D7e2s [M] Self aynasi: `selfhost/codegen.kem`e `--arayuz-dizini` (imza kaynagi + `imza_yeterli` ust duzey) +
+      K5 BIRIM+ARAYUZ(S) ve negatif yon iki derleyicide.
+- [ ] D7e3 [M] Artimli surucu: birim basina `.o` + arayuz karmasiyla bagimlilik grafi; govde degisikligi bagimlilari
+      yeniden derletmez (K3). Kapi: govde ikizi → yalniz o birim, imza ikizi → bagimlilar da yeniden derlenir.
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
 - [x] D8a -> ZATEN VARDI (ADIM 15; iki derleyicide de ayristiriliyor — tc62/tc64 kullaniyor). Olculdu D-730 sonrasi.
 - [x] D8b -> D-725/D-726 (+ D-724). Olculdu, BAYAT DEGILDI: iki tip ayni adli metot tanimlayinca
@@ -821,6 +836,12 @@
       tur sinirina takildi; `-j10` takimda kirmizi, tek basina yesil (#290 ve D-818 takimlarinda da yesildi). Kayip=0:
       dogruluk degil ILERLEME (canlilik) olcusu yukle siniri asiyor. Secenek: sinir yuke gore (D-794 deseni: cekisme
       altinda asim karar sayilmaz, sessizlikte yeniden olc) ya da kapiyi takimin sonunda seri kos. Esigi korce buyutme.
+- [ ] G35 [S] MODUL DUZEYI `küresel değişken` CODEGEN'DE KIRIK, IKI DERLEYICIDE (D-820 yol ustu, onceden var). Modul
+      `küresel değişken sayac: tam32 = 40;` + `genel işlev kur_al() -> tam32 { güvensiz { ver sayac; } }`, ice aktaran
+      `ver kur_al() + 2;` → iki `--check` OK; C `--llvm` "codegen hatasi: tanimsiz tanimlayici" (kureseller yalniz program
+      ust duzeyinden toplaniyor), self `--llvm` GECERSIZ IR (`'%3' defined with type '{ ptr, ptr }' but expected 'i32'`).
+      Ikisi de gurultulu; birim kipinde de ayni. Onarim: modul kureselleri `@<onek>.<ad>` ile kaydedilip yayilmali (birim
+      kipinde modulun kendi biriminde `define`, ice aktaranda gerekiyorsa `external`).
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4683,3 +4704,66 @@
 - 2026-11-30 D-819 tam takim (kisa yol, -j10): 216 kapi; 2 kirmizi, IKISI DE derleyiciden bagimsiz ve tek basina yesil:
   `calistir_arm_smp_asiri` (KVM asiri abonelik turu 12 sn sinirinda, kayip 0) ve `calistir_bm_x86_soket` (kahin kismi satir
   yarisi `cikis=0` ↔ `cikis=0]`). Kayit: G33, G34. Kirmizi kapilarin biraktigi 3 tani dizini silindi.
+- 2026-11-30 D-820: D7e1 — C ayri birim derleme (D7e bolundu: D7e1 C birim + K5 · D7e1s self aynasi + karisik baglama ·
+  D7e2 arayuz tuketimi · D7e3 artimli surucu; LOOP kurali: bir iterasyonda bir madde). Bayraklar: `--birim` (ice aktarilan
+  dosya-modulunun jenerik olmayan islevleri `declare`; imza define'inkiyle ayni kuraldan — rho + parametre IR tipleri),
+  `--birim-modul Y` (yukleyicinin bastaki dosya-modullerini birakip geri kalan ust duzeyi sentetik `Y` dosya-modulune
+  sarar — yukleyicinin sarmalinin aynisi, ad cozumu/T041/mangle ayni yoldan; `birim_kendi` → `define`),
+  `--bagimliliklar` (yukleyicinin yukledigi her modul `yol\tdosya`; D7e3 surucusu de bunu kullanacak). Birim kipinde
+  jenerik ornekler `linkonce_odr` (somutlastirma ice aktaranda, K4 → iki birim ayni ornegi yayabilir), lambdalar
+  `internal`. Varsayilan (bayraksiz) cikti BIREBIR eskisi. Kapi `calistir_birim` (K5): test/moduller'deki her
+  calistirilabilir program TEK ve BIRIM yollarindan derlenip baglanir; cikis + stdout + define AD kumesi ayni, guclu
+  tanim ciftlenmesi yok, ana birimde modul `declare`i var (bayrak atesleniyor mu). 41/41, 5,8 sn.
+  SABOTAJ: S1 (bildirimi kapat) → "multiple definition of mat.topla" · S3 (kendi modulu de bildirim) → "undefined
+  reference" — ikisi de ilk turda kirmizi. S2 (linkonce_odr kaldir) ve S4 (lambda internal kaldir) ILK TURDA SESSIZDI:
+  korpusta ayni jenerik ornegi ya da lambdayi IKI birimde yayan program yoktu. Kural silinmedi, korpus genisletildi:
+  `birim_jen.kem` + `ana_birim_jen.kem` (modul kendi govdesinde `birim_ikile<tam64>` + lambda; ice aktaran da ayni;
+  C=SELF=42) → S2 "multiple definition of birim_jen.birim_ikile$i64", S4 "multiple definition of lambda_0".
+  Kendi kapimda bir hata: calisma dizini goreliydi, `cd test/moduller` sonrasi bulunamadi (ilk kosum "hic program
+  olculmedi" ile KIRMIZI — sessiz degil, kapinin kendi n>0 denetimi yakaladi).
+  Kapilar: birim 41/41 · checker_diff 479/479 · modul_codegen 73/73 · arayuz 1555 parite.
+  YOL USTU (Sirada'ya): G35 — modul duzeyi `küresel değişken` codegen'de iki derleyicide kirik (onceden var).
+- 2026-11-30 D-821: D7e1s — self ayri birim (`selfhost/codegen.kem`). `--birim`: ice aktarilan sarmal MODUL dugumleri
+  (`sarmallar` ilk `ithal_say` cocuk) `bb_node`a; `emit_tanimlar` onlarin altinda `birim_bildir` (ic ice devralir);
+  `islev_uret` basinda `declare` (imza define'inkiyle ayni kuraldan; ozellestirme `fn_ad_zorla` haric). `--birim-modul Y`:
+  dosya `modül <son_segment(Y)> { ... }` sarmalina girer (kapanis yeni satirda — `kod_metin(10)`, KEMGU dizgisinde kacis
+  yok; kaynak `//` ile biterse `}` yoruma yutulurdu, D-400), IR adi yukleyicinin kurali (`::` → `.`). Birim kipinde
+  ozellestirme `linkonce_odr`, lambda `internal` (C aynasi). Bayraksiz cikti DEGISMEDI.
+  KAPI (`calistir_birim`) iki derleyiciye + karisik baglamaya genisledi: her program TEK(C), TEK(S) ve dort birim
+  yapilandirmasi (modul birimleri × ana birim: CC/SS/CS/SC) → 41 program, 164 baglama, hepsi TEK(C) ile ayni cikis +
+  stdout; ayni derleyicinin birimli yolu kendi TEK'iyle ayni define kumesi. KARISIK baglamanin ILK KOSUMDA yesil olmasi
+  A3'un (bagLama adlari + cagri ABI'si iki derleyicide ayni, D-584) dogrudan olcusudur — oncesinde iki derleyicinin
+  ciktilari hic AYNI ikilide bulusmamisti. define kumeleri derleyiciler ARASINDA karsilastirilmaz (self jenerik taban
+  govdesini de yayar, D-401/K4).
+  Sabotaj 3/3 (self): bildirim listesi bos → BIRIM(CS) ve (SS) "multiple definition of mat.topla" · linkonce kapali →
+  "multiple definition of birim_jen.birim_ikile$i64" · lambda internal kapali → "multiple definition of lambda_0".
+- 2026-11-30 D-822: D7e2 — C arayuz TUKETIMI V1. `--arayuz-dizini D`: yukleyici her `kullan` icin once `D/<yol>.kemi`ye
+  bakar; `arayuz_kaynaga` arayuzu KEMGU sozdiziminde IMZA KAYNAGINA cevirir (`genel işlev f(a0: T) -> R;`, yapi/opak/
+  alan-genel, cesit/varyant yukleri, literal sabit) ve modul `Parser.ust_imza` kipinde ayristirilir — ust duzey islev
+  govdesiz olabilir (iki ayristiricida ZATEN olan `imza_yeterli` yolu; kullanici kaynaginda P017 kaldi, dil yuzeyi
+  degismedi, K1). Sonrasi mevcut makine: sentetik DUGUM_MODUL, T041/T045, mangle; codegen gövdesiz modul islevini
+  bildirim baglaminda `declare` eder. Cevrilemeyen arayuz (JENERIK — K4 govde gerekir; YENIDEN ve yeni ITHAL — modulun
+  kendi ithalati; `?` sabit) → NULL → modul KAYNAGINA duser; `--bagimliliklar --arayuz-dizini` hangi modulun nereden
+  okundugunu basar (`.kemi` / `.kem`), kapi bunu sayar.
+  YENI ARAYUZ KAYDI `ITHAL\tyol` (iki derleyicide birebir): olcum `d3_c007_api` imzalarinin modulun KENDI ithal ettigi
+  tiplere basvurdugunu gosterdi → arayuz onu tasimadan imza kaynagi T011 veriyordu ve cevirici bunu FARK EDEMIYORDU.
+  YOL USTUNDE BULGU: govdesiz islevin parametre kapsami acilip kapatilinca lineer parametre (`yapı tekkez opak Bilet`)
+  sahte L001 aliyordu → tip denetimi govdesiz islevi atlar (imza modulun kendi derlemesinde denetlendi).
+  KAPI (`calistir_birim`) genisledi: BIRIM+ARAYUZ(C) = TEK(C) (205 baglama; 33 programda 37 modul arayuzden) + NEGATIF
+  YON: kaynak yolun reddettigi program arayuz yolunda da reddedilmeli (17 program) — K5 yalniz gecerli programlari
+  olcuyordu; ceviricinin `opak`i dusurmesi gizli alani ACARDI ve hicbir kapi gormezdi.
+  Sabotaj 6/6: cevirici daima NULL → "hicbir modul arayuzden okunmadi" · govdesiz atlama yok → L001 · govdesiz bildirim
+  yok → "use of undefined value @mat.topla" · ITHAL yok sayilir → T011 · `opak` duser → "kaynak REDDEDIYOR, arayuz
+  KABUL ediyor (loud→silent)" · alan `genel` duser → T045.
+  Kapilar: birim 41 program/205 baglama · arayuz 1557 parite (534 kayitli; ITHAL satirlari) · bkz. tam takim.
+- 2026-11-30 D-822 devami: #293 (D7e1) WINDOWS CI KIRMIZI — `calistir_birim` her modul biriminde "derlenemedi". Kok:
+  `--bagimliliklar` Windows'ta metin kipi CRLF yaziyor, `read -r yol dosya` dosya adinin sonunda `\r` birakiyor (D-561/
+  D-565 ailesi: POSIX varsayimi). Ayni sinif D7e2 ceviricisini de vuruyordu: `.kemi` CRLF → `OPAK\tSayac\r` ad
+  karsilastirmasi tutmaz; OLCULDU (CRLF'e cevrilmis .kemi ile): eski cevirici arayuzu HIC kullanmiyor, kaynaga dusuyordu
+  (kapi "hicbir modul arayuzden okunmadi" ile kirmizi olurdu — sessiz degil); yeni cevirici satir sonundaki `\r`yi
+  atiyor, arayuz okunuyor ve 4 T045 korunuyor. Harness `dosya`dan `\r` soyuyor, `.kemi` sayimi `tr -d '\r'`dan geciyor.
+  SUREC: duzeltme auto-merge'lu #293'e EKLENMEDI (codex-pr-entegrasyonu kurali); D7e1 + D7e1s + D7e2 + CRLF tek PR'da
+  birlesti, #293/#294 "yerine gecti" notuyla kapatildi. Ayrica: tam takim KOSARKEN harness ve `src/arayuz.c` degistirildi
+  (D-402 uyarisi) → takim sonrasi birim/arayuz/checker_diff/sifir_uyari guncel ikiliyle yeniden kosuldu, hepsi yesil.
+  Kapi sayisi 217 → 216 farki: `calistir_uart_merhaba_bare_metal` baska bir kapinin ICINDEN alt-make ile cagriliyor
+  (Makefile:1139); zaman tablosuna dusmesi o ic cagriya bagli — eksik ust duzey kapi DEGIL.

@@ -198,6 +198,10 @@ struct Dugum {
              * (genel) yalnız dosya-modüllerinde uygulanır; dosya-içi
              * modüller geriye-uyumlu (tüm üyeler görünür). */
             int dosya_modulu;
+            /* [D-820] D7e1: `--birim-modul X` sarmalı — bu birimin KENDİ
+             * modülü (gövdeleri `define`); diğer dosya-modülleri `--birim`
+             * kipinde yalnız `declare` edilir. */
+            int birim_kendi;
         } modul;
 
         struct {

@@ -54,6 +54,7 @@ void parser_baslat(Parser *p, Lexer *l, Arena *a,
     p->son_hata_sutun = -1;
     p->son_hata_kod = NULL;
     p->son_hata_tekrar = 0;
+    p->ust_imza = 0;
 }
 
 Token parser_simdiki(const Parser *p) {
@@ -388,7 +389,7 @@ static Dugum *parse_islev_genel(Parser *p, int imza_yeterli) {
 }
 
 static Dugum *parse_islev_tanimi(Parser *p) {
-    return parse_islev_genel(p, 0);
+    return parse_islev_genel(p, p->ust_imza);   /* [D-822] */
 }
 
 /* === Generic tip parametre listesi yardimcisi ===

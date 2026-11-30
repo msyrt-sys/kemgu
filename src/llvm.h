@@ -88,6 +88,13 @@ const char *llvm_hedef_triple(void);   /* geçerli emit triple */
  * cagiran derlemeyi hata koduyla bitirmeli. */
 int llvm_ir_uret(const Dugum *program, FILE *out);
 
+/* [D-820] D7e1 ayrı birim derleme. 1 ise içe aktarılan dosya-modüllerinin
+ * (DUGUM_MODUL dosya_modulu=1, birim_kendi=0) jenerik olmayan işlevleri
+ * `declare` edilir (gövde o modülün kendi biriminde); jenerik örnekler
+ * `linkonce_odr` (iki birim aynı örneği yayabilir), lambdalar `internal`.
+ * 0 (varsayılan) = tek birim, çıktı BİREBİR eskisi. */
+void llvm_birim_ayarla(int birim);
+
 /*
  * C2: IR-verifier kapisi (text backend icin LLVMVerifyModule esdegeri).
  *

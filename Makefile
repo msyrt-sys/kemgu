@@ -5222,6 +5222,15 @@ test_tumu: calistir_arayuz
 calistir_arayuz: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@bash test/arayuz_harness.sh
 
+# [D-820] D7e1 ayri birim (K5): test/moduller'deki her program TEK (kaynak birlestirme) ve
+# BIRIM (`--birim-modul` modul birimleri + `--birim` ana birim, ayri .ll'ler baglanir)
+# yollarindan ayni cikis + stdout + define kumesi. [D-821] Iki derleyici + KARISIK baglama
+# (C modul birimi + self ana birim ve tersi). Tasarim: belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md K5.
+.PHONY: calistir_birim
+test_tumu: calistir_birim
+calistir_birim: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@bash test/birim_harness.sh
+
 calistir_tasma: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/tasma_harness.sh
 
