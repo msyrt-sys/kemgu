@@ -12,6 +12,13 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] G26 [M] ⚠ DOGRULUK, ARALIKLI (D-845 tam takiminda OLCULDU, bir kez): `calistir_arm_smp_paralel` (KVM, vCPU=8,
+      N=4) EL0 elek surecleri YANLIS parca toplami verdi: [562738, 523257, 497790, 488028] (dogrusu [564163,
+      513708, 497790, 488028]; toplam da yanlis — 2063689 yerine 2071813). Ayni kapi tek basina 8/8 gecti, ayni
+      takimin onceki hucreleri (vCPU=4) dogru. Yuk altinda zamanlama penceresi: surecler arasi bellek/TLB yalitimi,
+      sayfa yeniden kullanimi ya da sonuc kaydinin okunma ani (kahin "ARM ASAL SON"dan sonra durdurup okur) supheli.
+      A4b ilgisiz (kullanici programi kem_heap'ten yalniz memset alir; cekirdekte bayrak hic kurulmaz). Yapilacak:
+      yuk altinda tekrar uret (stres: paralel -j10 kosum + kapiyi dongude), hucre/kayit dokumunu sakla, koku olc.
 - [x] S-ICICE-ALAN [S] ✓ D-843 (ERISIM iki dalinda son_elem2 = yapi_alan_elem2) ⚠ SESSIZ YANLIS (D-842'de OLCULDU, self): `dizi_al(dizi_al(d.kayit, k), 1)` — ic cagrinin
       argumani YAPI ALANI (`kayit: Dizi<Dizi<tam64>>`) iken self ic elemanin tipini kaybedip `@kdl_dizi_al_tam` (i32,
       4 bayt adim) yayiyor; C `_tam64`. Ornek: [[20,27]] → C 27, self 0 (ust yari). Ara degisken (`değişken x:
