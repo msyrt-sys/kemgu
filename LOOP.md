@@ -344,8 +344,12 @@
       `bolge_atama` sonucu `g->aktif_bolge` llvm.c'de YAZILIYOR ama HIC OKUNMUYOR). Ozeti oraya tasimak yalniz G005'i
       gevsetir = bugun reddedilen programi kabul eder (dil yuzeyi). Depo geneli (1560+ `.kem`): G005 yalniz iki KASITLI
       fiksturde (g005_ptr_kacis 3, tc22_01_g005_lambda_arg 2) → olculebilir kazanc YOK.
-- [ ] D9c [M] Ozyineleme/dongu icin sabit-nokta.
-- [ ] D9d [M] Bolge/escape'i surucu hattina baglama.
+- [x] D9c -> OLCULDU, KOD YAZILMADI (D-826). TAVAN: ozyineleme korumasi gecici ve BILEREK SAGLAMSIZ "tutmuyor"a
+      cevrildi; selfhost/ + stdlib/ + test/cg_korpus/ genelinde ρ_yerel'e giden dizi tahsisi 150 → 152 (fark yalniz
+      stdlib/regex.kem, 2 tahsis). Sabit nokta UAF-kritik analizi degistirir; en iyi ihtimalle iki kucuk dizi erken
+      serbest kalir → D-515 disiplini.
+- [x] D9d -> OLCULDU, ZATEN VAR (D-826; belirsiz madde, muhafazakar yorum): escape analizi iki derleyicinin codegen
+      hattinda bagli (ρ_yerel yonlendirmesi D-494→D-509, kapi `bolge_operand`). Bagli OLMAYAN tek parca → G36.
 - [ ] D9e [L] Otomatik-serbestleyen arena.
 - [x] D10a [S] -> OLCULDU (D-733). Islev duzeyinde, yorum/bosluk ayiklanmis karsilastirma:
       checker.kem 392 islev; 391'i codegen.kem'de de var, 367'si KOD OLARAK BIREBIR.
@@ -857,6 +861,9 @@
       ust duzeyinden toplaniyor), self `--llvm` GECERSIZ IR (`'%3' defined with type '{ ptr, ptr }' but expected 'i32'`).
       Ikisi de gurultulu; birim kipinde de ayni. Onarim: modul kureselleri `@<onek>.<ad>` ile kaydedilip yayilmali (birim
       kipinde modulun kendi biriminde `define`, ice aktaranda gerekiyorsa `external`).
+- [ ] G36 [S] OLU HESAPLAMA: `bolge_atama` her islev icin kosuluyor (llvm.c `islev_uret` basi, `g->aktif_bolge`) ama
+      sonucu HIC okunmuyor (yalniz yazilip NULL'laniyor; yonlendirme `escape_kesin_yerel` kullaniyor). Ya bagla (amac
+      tanimla) ya kaldir; kaldirmadan once tip_kontrol/bolge testlerinin bagimliligini olc (D-826 yol ustu).
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4845,3 +4852,8 @@
   "alt govdesi" kirmizi · kaynaktan okunan bagimlilik icin arayuz karmasi → "jen govdesi" kirmizi · onbellek hic
   kullanilmaz → "degisiklik yok" kirmizi. ⚠ S3'un ilk denemesi GECERSIZDI: yorum f-string ifadesine girdi, surucu
   sozdizimi hatasiyla dustu (kapiyi degil sabotaji olctu); `ast.parse` ile dogrulanip yeniden uygulandi.
+- 2026-11-30 D-826: D7f + D9a-D9d OLCUM turu (kod degisikligi yok). D7f: her ayrik derleme asamasinin capraz dosya
+  fiksturu var ve kapili. D9a: islev basina ozet D-488'de var (`escape_fn_tablo_kur` + `ea_param_tutmuyor`). D9b: `visit`
+  CAGRI dalinin tek gozlenebilir tuketicisi G005 (bolge_atama sonucu okunmuyor) → ozet yalniz G005'i gevsetir; depo
+  genelinde G005 yalniz iki kasitli fiksturde → kazanc yok, yazilmadi. D9c: tavan 150 → 152 yerel tahsis (regex 2) →
+  yazilmadi. D9d: belirsiz; escape hatti zaten bagli (muhafazakar yorum), olu `bolge_atama` → G36.
