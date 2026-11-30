@@ -12,6 +12,13 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] S-DIZI-ATAMA [S] ⚠ SESSIZ YANLIS (D-835'te OLCULDU): self, var olan bir `Dizi<tam64>` yereline dizi LITERALI
+      ATARKEN (`iz = [i, i]`, i: tam64) diziyi 4 baytlik elemanla kuruyor (`kdl_dizi_olustur(.., i32 4)` +
+      `kdl_dizi_ekle_tam(.., i32 %x)`) — i64 deger i32'ye KIRPILIR; okuma `_tam64` ile 8 bayt → `999 | 999<<32`.
+      C dogru (D-092: ATAMA yolunda beklenen tip). Bildirim (`değişken b: Dizi<tam64> = [i, i]`) self'te de dogru.
+      Yapilacak: self ATAMA'da hedefin eleman tipini (cg_aelem / tip dugumu) beklenen olarak gecir; fikstur
+      cg_korpus (tam64 + 2^33 ayirt edici; tam32 bu sinifi GOSTEREMEZ), sabotaj. Tahliye kapisinin capraz
+      karsilastirmasi yakaladi (bayraksiz derlemede de var).
 - [x] C-OOB [S] ✓ D-830 (ifade_yapi_kaydi; cg_ic_ice_alan_dizi) ⚠ GUVENLIK (D-829'da OLCULDU): C kahini iki duzey alan erisimiyle okunan dizide YANLIS erisimci
       seciyor — `dizi_al(kk.kutu.ic, 0) olarak tam64` (`ic: Dizi<tam32>`) → `call i64 @kdl_dizi_al_tam64` (4 baytlik
       elemandan 8 bayt). Sessiz yanlis cevap (C -4294967274, self 22; komsu bellek sifirsa tesadufen dogru) ve son eleman
@@ -466,8 +473,10 @@
       testi self IR'iyla). A1 TAMAM (generic haric). A2 bolundu: A2a ✓ `--tahliye` + metin yerleşikleri cagiranin
       bolgesine (`<ad>_r(ptr %rho, ...)`; host 15 islev, C + self; D-833) · A2b ✓ C: `iken doğru` dongu bolgesi R + geri donus
       kenarinda esik tetikli tahliye + `ver`de R'nin ust bolgeye eklenmesi (D-834; kapi `calistir_tahliye_dongu`) ·
-      A2c self aynasi (ayni kapi self IR'iyla) · A2d kabuk olcumu: `test/ornekler/kem_os_x86_kabuk.kem` ana
-      dongusunde tahliye ACIK mi (kokler destekli mi, hangi sebeple kapali) — A4'un on kosulu. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
+      A2c ✓ self aynasi (D-835; kapi iki derleyici + capraz sonuc karsilastirmasi) · A2d ✓ kabuk OLCUMU (kod yok):
+      `kem_os_x86_kabuk.kem` ana dongusunde (`kabuk`) tahliye ACIK, 8 kok hepsi destekli (KsKabukSureci, KsProgram,
+      EkranFare, SatirDuzenleyici, KlavyeDurumu, bir Dizi + `&değişken` KabukEkran/XhciDurum/KabukDisk); `ag_kur`
+      dongusu ic ice (dis dongu degil) → atlanir. Gizli adres kanallari (ham isaretci / tamsayida adres) A3'te. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
       Sonra A2-A4 (tasarim §9.7).
@@ -5007,4 +5016,19 @@
   Sabotaj 6/6: kokler yurunmez → sonuc farkli · `ver`de R serbest → ASan UAF (strlen) · ρ_yerel yonlenmez → tepe
   buyur · esik hic tetiklenmez → sinirsiz + 0 tahliye · dolayli kok cozulmez → SEGV · `kdl_bolge_ekle` alti serbest
   birakir → UAF. Sonraki: A2c (self aynasi), A2d (kabuk olcumu).
+- 2026-11-30 D-835: E4k-A2c — A2b'nin self aynasi (`selfhost/codegen.kem` `tah_iken_uret`/`tah_kok_topla`/`tah_kok_yuru`;
+  `rho_yerel_serbest_emit` `ver` cikisi; `tah_hazirla` ile sabit noktalar bir kez, `p.tah`ta kalici). Self degisken
+  tablosu tip DUGUMU tutmuyordu → yeni paralel `cg_atn` (bildirim annotasyonu + parametre tipi); dugum yoksa IR
+  yedegi (metin bayragi, Dizi skaler/metin/yapi elemani, deger yapi). Kapali-dongu notu C ile ayni metin.
+  KAPI `calistir_tahliye_dongu` artik C + self (betik kendini iki derleyiciyle kosturur) + iki derleyicinin `--tahliye`
+  sonuclari ayni olmali. Self: sonuc/ref/dizi/son ayni, tepe 852 KB → 852 KB (sinirli), ASan esik 0 (4000 tahliye) temiz.
+  ⚠ C KUSURU (A2b'de, D-834): `&Dizi<T>` parametresi C'de giriste BIR KEZ cozulur (D-086) → yuva dogrudan BASLIGI
+  tutar; kok toplayici her referansi dolayli sayip basligi "yuva adresi" diye okuyordu. Fiksturde o sekil yoktu
+  (`dongu_dizi(xs: &değişken Dizi<metin>)` eklendi): esik 0'da ASan allocation-size-too-big. Onarim `&Dizi` hedefinde
+  dolayli=0 (C + self). #306 auto-merge'deydi → onarim bu dala. ASan bolumu artik yalniz `sonuc`u degil dort alani
+  karsilastirir (once `dizi` alani denetlenmiyordu).
+  ⚠ CAPRAZ KARSILASTIRMA SELF KUSURU BULDU: self `calis` sonucu C'den 999 × 2^32 farkliydi (bayraksizda da) → yeni
+  madde S-DIZI-ATAMA (Sirada tepesi). Fiksturden o sekil (`iz = [...]`) cikarildi (W3'u zaten `uzun()` ayirt ediyor).
+  Sabotaj 7/7: self kokler yurunmez → sonuc farkli · self `ver`de R serbest → UAF · self ρ_yerel yonlenmez → tepe buyur ·
+  self dolayli kok cozulmez → SEGV · self `&Dizi` dolayli → ASan · C D-835 geri → ASan · C W3 (yeni fikstur) → tepe buyur.
 

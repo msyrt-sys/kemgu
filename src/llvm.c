@@ -9671,7 +9671,13 @@ static int tahliye_kok_topla(LlvmGen *g, TahliyeKok *k, int kap, char *sebep, si
         if (i->kategori != 0 && i->kategori != 1) continue;
         const Dugum *td = i->tip_ast;
         int dolayli = 0;
-        if (td && td->tip == DUGUM_TIP_REFERANS) { td = td->veri.tip_referans.hedef_tip; dolayli = 1; }
+        if (td && td->tip == DUGUM_TIP_REFERANS) {
+            td = td->veri.tip_referans.hedef_tip;
+            /* [D-835] `&Dizi<T>` parametresi girişte BİR KEZ çözülür (D-086): yuva doğrudan dizi
+             * BAŞLIĞINI tutar → dolaylı DEĞİL (yuva kendisi bir Dizi yuvasıdır). Dolaylı sayılınca
+             * başlık "yuva adresi" diye okunuyordu (ölçüldü: ASan, çöp boyutlu tahsis). */
+            dolayli = !(td && td->tip == DUGUM_TIP_DIZI);
+        }
         if (!td) {
             const char *lt = i->llvm_tip ? i->llvm_tip : "";
             if (i->dinamik_dizi_mi && i->eleman_tip_ast) td = dizi_tip_sar(g, i->eleman_tip_ast);
