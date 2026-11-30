@@ -16,6 +16,27 @@ from calisma_dizini import calisma_dizini
 from smp_kahin import semboller
 from smp_paralel_kahin import sekizde_birler
 
+from arm_smp_kahin import makine
+from bekle import bekle
+from smp_kahin import bellek, sayac
+
+
+def hucre_dokum(img, sim, cpular, n, beklenen):
+    """hucre ile aynı koşum; sonuç yanlışsa süreç kayıtlarının TAMAMINI döker (G26 teşhisi)."""
+    with calisma_dizini(prefix='arm-tara-k-') as td:
+        w = Path(td)
+        with makine(w, img, Path('build/kem_user.elf'), cpular, 'kvm', 3,
+                    deney_parametresi=bytes([n])) as (q, p, seri):
+            bekle('Asal programı', seri.read_bytes, lambda b: b'ARM ASAL SON' in b, sure=35, surec=p)
+            q.call('stop')
+            d = sayac(q, w, sim['kap_etkin'])
+            kayit = list(struct.iter_unpack('<20Q', bellek(q, w, d+4224, 160*n)))
+            sonuc = [r[5] for r in kayit]
+            if sonuc == beklenen:
+                return None
+            return kayit
+
+
 adet, cpular, n = (int(x) for x in sys.argv[1:4])
 with calisma_dizini(prefix='arm-tara-') as td:
     img = deney_derle(Path(td), 'arm_paralel_konuk.kem', k.asal_kodu())
@@ -24,10 +45,11 @@ with calisma_dizini(prefix='arm-tara-') as td:
     beklenen = [sum(sekiz[i*8//n:(i+1)*8//n]) for i in range(n)]
     hata = 0
     for t in range(adet):
-        try:
-            k.hucre(img, sim, 'kvm', cpular, n, sekiz)
-        except AssertionError as e:
+        kayit = hucre_dokum(img, sim, cpular, n, beklenen)
+        if kayit is not None:
             hata += 1
-            print(f'HATA tur={t} sonuc={e} beklenen={beklenen}', flush=True)
+            print(f'HATA tur={t} beklenen={beklenen}', flush=True)
+            for i, r in enumerate(kayit):
+                print(f'  pid={i+1} sonuc={r[5]} fark={r[5]-beklenen[i]} maske={r[4]:#x} kayit={list(r)}', flush=True)
     print(f'BITTI {adet} tur, {hata} hata', flush=True)
     sys.exit(1 if hata else 0)

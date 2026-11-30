@@ -12,7 +12,7 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
-- [ ] G26 [M] ⚠ DOGRULUK, ARALIKLI (D-845 tam takiminda OLCULDU, bir kez): `calistir_arm_smp_paralel` (KVM, vCPU=8,
+- [x] G26 [M] ✓ D-850 (KOK: cekirdegin kullanici blogu GLOBAL kalmisti; kap_kos nG yapar) ⚠ DOGRULUK, ARALIKLI (D-845 tam takiminda OLCULDU, bir kez): `calistir_arm_smp_paralel` (KVM, vCPU=8,
       N=4) EL0 elek surecleri YANLIS parca toplami verdi: [562738, 523257, 497790, 488028] (dogrusu [564163,
       513708, 497790, 488028]; toplam da yanlis — 2063689 yerine 2071813). Ayni kapi tek basina 8/8 gecti, ayni
       takimin onceki hucreleri (vCPU=4) dogru. Yuk altinda zamanlama penceresi: surecler arasi bellek/TLB yalitimi,
@@ -5197,3 +5197,14 @@
   turun 16 FIN + 1 RST'si; tahliyeli ve tahliyesiz kabukta ayni, olculdu). Olcut kesinligi korundu: isindirmadan
   sonraki her pencere tam esitlik ister (islem basina sizinti yine yakalanir). Isindirma olmadan ayni kapilar
   tahliyeli kabukta KIRMIZI (D-847 deneyinde olculdu).
+- 2026-12-01 D-850: G26 KAPANDI — ARM SMP'de SURECLER ARASI BELLEK KIRLENMESI. Dokum (tarama araci, hata turunda tum
+  surec kayitlari): ayni kosuda bir surecin elek sayisi +5950 (isaret kaybi) iken digerinin -395 (fazla isaret) →
+  bir surecin yazimlari baska surecin bellegine dusuyor; dogru cikan surecler de cok cekirdekte kosmus (goc tek
+  basina degil). KOK: cekirdek L2[16] (0x42000000, 2 MB; KAP_OZEL = 0x421F0000 bunun icinde) eski tek-CPU modelinin
+  GLOBAL kullanici blogu; `kap_kos` onu "artik kullanilmiyor" sayip yalniz TLB'yi temizliyordu (vmalle1is), eslemede
+  BIRAKIYORDU. Temizlikten sonra herhangi bir cekirdegin kimlik tablosuyla bu bloga erisimi (spekulatif yuruyus
+  dahil) her ASID'le eslesen global TLB girdisi kurar; o cekirdekte kosan surec KAP_OZEL'e yazinca kendi ozel sayfasi
+  yerine ORTAK fiziksel sayfaya yazar. ONARIM: `kap_kos` temizlikten once blogu nG (bit 11) yapar — cekirdegin
+  girdileri ASID 0'a baglanir. OLCUM (20 mesgul dongu, vCPU=8 N=4): oncesi 4/300 ve 4/400, sonrasi 0/400.
+  KAPI (deterministik): `arm_paralel_kahin` her hucrede KMMU_L2[16]'yi fiziksel bellekten okur, nG sart. Sabotaj:
+  onarim yok → `KMMU_L2[16] global kalmis: 0x42000745`, kapi KIRMIZI.
