@@ -449,7 +449,16 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e-2 [M] AG KAPILARINI "ISINDIR + IKINCI KOSU +0" OLCUTUNE CEVIR (E4e'nin on kosulu; D-851 olcumu). D-827
+- [ ] E4e-2b [M] TEK ISLEM OLCEN 5 AG KAPISI (D-852 olcumu): tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, tcp_secenek,
+      ag_iki — olculen islem ZATEN ilk kullanimdir; D-827 ile heap tavani o islemin icinde +131168 (ör. tcp_kayip:
+      loopback isindirma heap'i HIC buyutmuyor 1649696 → 1649696; 4 MB kayipli dis aktarim +131168 → tampon buyuklugu
+      `ag tcp 4m` ile baglantili). Secenekler: (a) ayni islemi kucuk boyutla ama AYNI yapilandirmayla isindir — dis
+      ikinci baglanti tcp_kayip'in pcap analizini (tek SYN tabani, ofset) bozar, analiz baglanti-duyarli yapilmali;
+      (b) islemi iki kez tam boyutta kos (+5-7 dk/kapi; kayip 431 sn, verim ~280 sn); (c) bu kapilarda heap tavani
+      esitligi yerine bos cerceve esitligi + "ikinci kucuk islem +0". Sonra D-827 (6e682d48) yeniden.
+- [x] E4e-2a ✓ D-852: tcp_temel (ilk pasif+aktif tur isindirma, taban sonra) + ag_saglamlik cerceve (`ag tablolar`
+      bir kez isindirma). D-827 ile ikisi iki derleyicide de gecti.
+- [ ] (eski) E4e-2 [M] AG KAPILARINI "ISINDIR + IKINCI KOSU +0" OLCUTUNE CEVIR (E4e'nin on kosulu; D-851 olcumu). D-827
       (olu ρ_yerel) tahliyeli kabuk + A4e isindirmasiyla YENIDEN denendi: tam takimda 7 C ag kapisi kirmizi —
       tcp_temel, tcp_secenek, tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, ag_iki, ag_saglamlik_c_cerceve. Kod dogru,
       OLCUT kirilgan: E4e cekirdek bellegini azaltir ('ag ayarla' sonrasi heap 2230432 → 1649696, -580 KB) ve ilk
@@ -5221,3 +5230,7 @@
   Ortak sinif: kesin heap TAVANI esitligi + azalan taban → ilk kullanim doymasi pencereye kayar (ör. ag_saglamlik
   100-tablo-turu 1649696 → 1780864; tcp kapilarinda ilk heap denetimi). Sizinti DEGIL (ayni islemler tahliyeli
   kabukta tabani yuksekken +0). Yeni madde E4e-2: ag kapilarina ortak "isindir + ikinci kosu +0" olcutu.
+- 2026-12-01 D-852: E4e-2a — iki ag kapisi isindirmali olcute: `tcp_temel` ilk pasif+aktif TCP turu isindirma (taban
+  sonra; loopback + iki kapasite turu tam esitlik), `ag_saglamlik` cerceve kipi `ag tablolar` bir kez isindirma. D-827
+  uygulanmis cekirdekle iki derleyicide de gecti (C: 100-tablo / 10000-karisik / 10000-ping / 500-tcp hepsi +0,
+  1780864 sabit; self 2427280 / 2558448 sabit). Kalan 5 tek-islem kapisi E4e-2b (olcum orada).

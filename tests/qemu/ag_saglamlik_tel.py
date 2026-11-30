@@ -209,6 +209,8 @@ def kos(w,kip):
                 if a.tur==2054 and a.yuk[24:28]==KONUK_IP:
                     break
             if kip=='cerceve':
+                # [D-852] E4e-2: tablo turlarının ilk kullanımı ısındırma (doyma noktası taban kullanıma bağlı, D-851).
+                c.run('ag tablolar',b'AG18 tablo 100 tur 0\n')
                 once=c.heap(),c.bos_cerceve()
                 c.run('ag tablolar',b'AG18 tablo 100 tur 0\n')
                 olc(c,'100-tablo-turu',once)
