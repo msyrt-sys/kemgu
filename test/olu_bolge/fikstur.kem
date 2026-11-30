@@ -1,0 +1,23 @@
+// [D-827] E4e ölü bölge fikstürü. Kapı işlev başına `kdl_bolge_olustur` sayar:
+//   topla   — tahsis yok, çağrı yok          → bölge AÇILMAMALI (0)
+//   dongulu — döngü var ama tahsis yok        → bölge AÇILMAMALI (0)
+//   uzun    — tahsis yok ama ONDAN FAZLA yazmaç (%10…): ρ_yerel `%1` önek olarak geçer → sayım
+//             belirteç sınırıyla yapılmazsa bölge "kullanılıyor" sanılır ve düşmez → AÇILMAMALI (0)
+//   dizili  — yerel dizi (ρ_yerel'e yönlenir) → bölge AÇILMALI (1)
+//   main    — dönüş-saf çağrıya ρ_yerel verir → bölge AÇILMALI (1)
+// Çıkış 42. Yalnız negatif (0) şekiller olsaydı "her bölgeyi düşür" sabotajı kapıdan geçerdi.
+işlev topla(a: tam32, b: tam32) -> tam32 { ver a + b; }
+işlev dongulu(n: tam32) -> tam32 {
+    değişken s: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < n { s = s + i; i = i + 1; }
+    ver s;
+}
+işlev uzun(a: tam32) -> tam32 {
+    değişken b: tam32 = a * 2 + 1;
+    değişken c: tam32 = b * 3 - a;
+    değişken d: tam32 = c + b * a - 7;
+    ver (d % 5) + (c % 3) + (b % 2) - (a % 4);
+}
+işlev dizili() -> tam32 { değişken xs: Dizi<tam32> = [1, 2]; ver dizi_al(xs, 0); }
+işlev main() -> tam32 { ver topla(30, dizili()) + dongulu(5) + 1 + uzun(0) * 0; }
