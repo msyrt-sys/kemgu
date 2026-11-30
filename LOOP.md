@@ -415,13 +415,7 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [x] E4e -> D-827 (C): ρ_yerel govdede kullanilmadiysa `hoist_renumber` olusturma + serbest satirlarini dusurur
-      (belirtec sinirli kesin sayim). x86 cekirdek IR'i: bolge acan islev 239 → 68 (703 islev); 50 M cagri mikro olcum
-      1,73 → 0,27 sn (-O0). Dongu turu bolgesi zaten tembeldi (D-775). Kapi `calistir_olu_bolge`. Self aynasi → E4e-s.
-- [ ] E4e-s [M] Self aynasi: self IR'i dogrudan stdout'a yazdigi icin son-isleme yok → islev basinda ON ANALIZ
-      ("bu govde ρ_yerel'i kullanir mi": yonlendirme yuklemlerinin aynisi) ya da govde tamponu. Kapi: olu_bolge
-      fiksturu iki derleyicide + self'in x86 cekirdek sayimi. Ilk tanim:
-      E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
+- [ ] E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
       enstrumantasyonu, D-739): her islev cagrisi VE her dongu turu kdl_bolge_olustur/serbest yapiyor,
       govde hic tahsis etmese bile (oku_le32 9,3M cagri). D-739 iki sicak okuyucuyu `çıplak` yaparak
       BELIRTIYI kapatti; KOK tum KEMGU programlarinda. Oneri: escape/tahsis ozeti (D9a) ile "tahsis
@@ -4864,17 +4858,3 @@
   yazilmadi. D9d: belirsiz; escape hatti zaten bagli (muhafazakar yorum), olu `bolge_atama` → G36.
 - 2026-11-30 D-826 devami: Sirada'nin E bolumu olculdu — E1b, E2a-e, E3b-f Codex dalgalarinda TESLIM EDILMIS ve kapili
   (LOOP guncellenmemisti; kapi adlari maddelere yazildi). E1d/E1e fiziksel (Spark'ta acilis, kullanici eylemi) → ⏸.
-- 2026-11-30 D-827: E4e (C) — olu bolge. KOK OLCULDU: islev duzeyi ρ_yerel cipLak olmayan HER islevde kosulsuz
-  aciliyordu (dongu turu bolgesi D-775'te zaten tembeldi). Govde zaten tampona yaziliyor ve `hoist_renumber` tum
-  numarali degerleri bastan numaraliyor (D-041) → ona "olu bolge" yazmaci verildi: yazmacin govdedeki HER gecisi
-  belirtec sinirli sayilir; hepsi kendi tanimi (`= call ptr @kdl_bolge_olustur()`) ve serbest satirlarindaysa o satirlar
-  duser, yoksa hicbir satira dokunulmaz (kullanilmayan bolgeyi acmamak saglamligi etkilemez; karar kesin). Lambda yolu
-  degismedi (NULL).
-  OLCU: x86 cekirdek (kem_os_x86_comb) bolge acan islev 239 → 68 / 703; mikro olcum 50 M cagri 1,73 → 0,27 sn (-O0),
-  cikis ayni. Kapilar: codegen_diff 233/233 · bolge_operand 235/235 · yapi_diff 211/211 · kanal_omru 10/10 · gorev_rho ·
-  perf_bellek · llvm_test 321/321 · snapshot 50/50.
-  KAPI `calistir_olu_bolge`: islev basina sayim (topla/dongulu/uzun 0 · dizili/main 1) + calistirma. Sabotaj 3/3:
-  hic dusurme → topla/dongulu 1 · kullanim sayimi yok → dizili/main 0 + baglanamadi · belirtec siniri yok → ILK IKI
-  FIKSTURDE SESSIZDI: ara deger basildi — cogu islevde ρ_yerel ilk numarali yazmac `%0`dir ve hicbir yazmacin oneki
-  olmaz (`%01` yok); yalniz `main`de (`%0` kuresel bolge) ρ_yerel `%1` olur. Ayirt edici sekil: tahsissiz, cagrisiz,
-  >10 yazmacli `main` (`main_tahsissiz.kem`) → sabotajda "bolge aciliyor (1)".

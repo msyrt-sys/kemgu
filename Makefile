@@ -5239,12 +5239,6 @@ test_tumu: calistir_artimli
 calistir_artimli: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/artimli_harness.sh
 
-# [D-827] E4e olu bolge (C): tahsis etmeyen islev cagri basina bolge acip kapatmaz.
-.PHONY: calistir_olu_bolge
-test_tumu: calistir_olu_bolge
-calistir_olu_bolge: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
-	@bash test/olu_bolge_harness.sh
-
 calistir_tasma: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/tasma_harness.sh
 
