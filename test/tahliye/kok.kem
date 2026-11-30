@@ -39,7 +39,9 @@ yapı Kok {
 işlev kur() -> Dizi<Kok> {
     değişken et: Dizi<Etiket> = [];
     dizi_ekle(et, Etiket { ad: "elma", puan: 3, konum: Nokta { x: 1, y: 2 } });
-    dizi_ekle(et, Etiket { ad: "armut", puan: 4, konum: Nokta { x: 5, y: 6 } });
+    // [D-833] `--tahliye`: metin yerleşiği çağıranın bölgesine (R) tahsis eder → tahliye onu KOPYALAR
+    // (taşıma +1). Bayraksız/`--tahliye-uret` derlemede küresel bölgededir ve taşınmaz.
+    dizi_ekle(et, Etiket { ad: metin_birlestir("arm", "ut"), puan: 4, konum: Nokta { x: 5, y: 6 } });
     değişken dr: Dizi<tam8> = [];
     değişken i: tam32 = 0;
     iken i < 40 {

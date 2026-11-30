@@ -336,28 +336,36 @@ _Bool kdl_metin_esit(const char *a, const char *b) {
 /* === J: Metin islemleri (heap alloc) === */
 
 /* Yeni metin allocate eder, kaynaktan kopyalar. NUL-terminator dahil. */
-const char *kdl_metin_kopya(const char *s) {
+static const char *kdl_metin_kopya_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s);
-    char *yeni = (char *)kdl_sizan_al(n + 1);  /* V2-F4.1: sızan → bölge */
+    char *yeni = (char *)kdl_bolge_ayir(kdl_b, n + 1);  /* V2-F4.1: sızan → bölge */
     if (!yeni) return NULL;
     memcpy(yeni, s, n + 1);
     return yeni;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_kopya(const char *s) { return kdl_metin_kopya_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_kopya_r(KdlBolge *rho, const char *s) { return kdl_metin_kopya_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* Iki metni birlestirir (heap). Sonuc free edilmeli — su an leak OK. */
-const char *kdl_metin_birlestir(const char *a, const char *b) {
+static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const char *b) {
     if (!a) a = "";
     if (!b) b = "";
     size_t na = strlen(a);
     size_t nb = strlen(b);
-    char *yeni = (char *)kdl_sizan_al(na + nb + 1);  /* V2-F4.1: sızan → bölge */
+    char *yeni = (char *)kdl_bolge_ayir(kdl_b, na + nb + 1);  /* V2-F4.1: sızan → bölge */
     if (!yeni) return NULL;
     memcpy(yeni, a, na);
     memcpy(yeni + na, b, nb);
     yeni[na + nb] = '\0';
     return yeni;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
+const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
 
 /* [D-459] `kdl_metin_to_tam` KALDIRILDI: hicbir cagricisi yoktu (olculdu, iki
  * derleyicide de yerlesik olarak acilmamisti) ve `atoi` sarmali oldugu icin
@@ -382,12 +390,16 @@ const char *kdl_metin_birlestir(const char *a, const char *b) {
  * TAMAMEN tuketilmis olmali (bastaki/sondaki bosluk KABUL EDILMEZ; "12ab"
  * GECERSIZDIR -- strtoll tek basina bunu kabul ederdi).
  * ========================================================================= */
-const char *kdl_tam_metin(int64_t n) {
-    char *buf = (char *)kdl_sizan_al(24);  /* V2-F4.1: sızan → bölge */
+static const char *kdl_tam_metin_b(KdlBolge *kdl_b, int64_t n) {
+    char *buf = (char *)kdl_bolge_ayir(kdl_b, 24);  /* V2-F4.1: sızan → bölge */
     if (!buf) return NULL;
     snprintf(buf, 24, "%lld", (long long)n);
     return buf;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_tam_metin(int64_t n) { return kdl_tam_metin_b(kdl_global_bolge_al(), n); }
+const char *kdl_tam_metin_r(KdlBolge *rho, int64_t n) { return kdl_tam_metin_b(rho ? rho : kdl_global_bolge_al(), n); }
 
 int32_t kdl_metin_tam_gecerli(const char *s) {
     const char *p = s;
@@ -705,13 +717,13 @@ int32_t kdl_soket_gonder(void *p, const char *veri) {
 #endif
 }
 
-const char *kdl_soket_al(void *p, int32_t azami) {
+static const char *kdl_soket_al_b(KdlBolge *kdl_b, void *p, int32_t azami) {
 #ifdef KDL_SOKET_VAR
     KdlSoket *k = (KdlSoket *)p;
     char *buf;
     if (!k || azami <= 0) return NULL;
     if (azami > 1048576) azami = 1048576;   /* 1 MiB tavan */
-    buf = (char *)kdl_sizan_al((size_t)azami + 1);
+    buf = (char *)kdl_bolge_ayir(kdl_b, (size_t)azami + 1);
     if (!buf) return NULL;
     kdl_soket_zaman_asti_bayrak = 0;   /* [D-470] her okumada sifirla */
 #ifdef KDL_SOKET_WIN
@@ -746,6 +758,10 @@ const char *kdl_soket_al(void *p, int32_t azami) {
     return NULL;
 #endif
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_soket_al(void *p, int32_t azami) { return kdl_soket_al_b(kdl_global_bolge_al(), p, azami); }
+const char *kdl_soket_al_r(KdlBolge *rho, void *p, int32_t azami) { return kdl_soket_al_b(rho ? rho : kdl_global_bolge_al(), p, azami); }
 
 int32_t kdl_soket_kapat(void *p) {
 #ifdef KDL_SOKET_VAR
@@ -793,8 +809,8 @@ int32_t kdl_kod_gecerli(int32_t kod) {
     return 1;
 }
 
-const char *kdl_kod_metin(int32_t kod) {
-    char *out = (char *)kdl_sizan_al(8);
+static const char *kdl_kod_metin_b(KdlBolge *kdl_b, int32_t kod) {
+    char *out = (char *)kdl_bolge_ayir(kdl_b, 8);
     unsigned char *b;
     uint32_t c = (uint32_t)kod;
     int n = 0;
@@ -819,6 +835,10 @@ const char *kdl_kod_metin(int32_t kod) {
     b[n] = 0;
     return out;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_kod_metin(int32_t kod) { return kdl_kod_metin_b(kdl_global_bolge_al(), kod); }
+const char *kdl_kod_metin_r(KdlBolge *rho, int32_t kod) { return kdl_kod_metin_b(rho ? rho : kdl_global_bolge_al(), kod); }
 
 /* ============================================================================
  * [D-457] kesirli64 -> metin. LOCALE BAGIMSIZ + GIDIS-DONUS (round-trip) tam.
@@ -841,8 +861,8 @@ const char *kdl_kod_metin(int32_t kod) {
  * cagiran (json yazicisi) bunlari reddetmelidir -- burada sessizce "0" uretmek
  * yanlis veriyi gecerli gostermek olurdu.
  * ========================================================================= */
-const char *kdl_kesirli_metin(double d) {
-    char *out = (char *)kdl_sizan_al(40);
+static const char *kdl_kesirli_metin_b(KdlBolge *kdl_b, double d) {
+    char *out = (char *)kdl_bolge_ayir(kdl_b, 40);
     if (!out) return "0";
     if (d != d) { memcpy(out, "nan", 4); return out; }
     if (d > 1.7976931348623157e308) { memcpy(out, "inf", 4); return out; }
@@ -863,6 +883,10 @@ const char *kdl_kesirli_metin(double d) {
     }
     return out;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_kesirli_metin(double d) { return kdl_kesirli_metin_b(kdl_global_bolge_al(), d); }
+const char *kdl_kesirli_metin_r(KdlBolge *rho, double d) { return kdl_kesirli_metin_b(rho ? rho : kdl_global_bolge_al(), d); }
 
 /* === J2: Genisletilmis metin primitifleri (Madde A) ===
  *
@@ -871,27 +895,31 @@ const char *kdl_kesirli_metin(double d) {
 
 /* metin_kes: substring [baslangic, baslangic+uzunluk).
  * Byte-indeksli (UTF-8 multi-byte sequence kirilabilir; v1 ASCII guvenli). */
-const char *kdl_metin_kes(const char *s, int32_t baslangic, int32_t uzunluk) {
+static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {
     if (!s) return NULL;
     int32_t n = (int32_t)strlen(s);
     if (baslangic < 0) baslangic = 0;
     if (baslangic > n) baslangic = n;
     int32_t kalan = n - baslangic;
     if (uzunluk < 0 || uzunluk > kalan) uzunluk = kalan;
-    char *r = (char *)kdl_sizan_al((size_t)uzunluk + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, (size_t)uzunluk + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     memcpy(r, s + baslangic, (size_t)uzunluk);
     r[uzunluk] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_kes(const char *s, int32_t baslangic, int32_t uzunluk) { return kdl_metin_kes_b(kdl_global_bolge_al(), s, baslangic, uzunluk); }
+const char *kdl_metin_kes_r(KdlBolge *rho, const char *s, int32_t baslangic, int32_t uzunluk) { return kdl_metin_kes_b(rho ? rho : kdl_global_bolge_al(), s, baslangic, uzunluk); }
 
 /* ASCII + Turkce I/i — KEMGU felsefesi: I -> ı, İ -> i.
  * UTF-8: I (0x49) -> ı (0xC4 0xB1), İ (0xC4 0xB0) -> i (0x69). */
-const char *kdl_metin_kucuk(const char *s) {
+static const char *kdl_metin_kucuk_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s);
     /* Worst case her ASCII 'I' -> ı (1->2 byte) */
-    char *r = (char *)kdl_sizan_al(n * 2 + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, n * 2 + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     size_t w = 0;
     for (size_t i = 0; i < n; i++) {
@@ -911,12 +939,16 @@ const char *kdl_metin_kucuk(const char *s) {
     r[w] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_kucuk(const char *s) { return kdl_metin_kucuk_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_kucuk_r(KdlBolge *rho, const char *s) { return kdl_metin_kucuk_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* ASCII + Turkce: i -> İ, ı -> I. */
-const char *kdl_metin_buyuk(const char *s) {
+static const char *kdl_metin_buyuk_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s);
-    char *r = (char *)kdl_sizan_al(n * 2 + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, n * 2 + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     size_t w = 0;
     for (size_t i = 0; i < n; i++) {
@@ -936,6 +968,10 @@ const char *kdl_metin_buyuk(const char *s) {
     r[w] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_buyuk(const char *s) { return kdl_metin_buyuk_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_buyuk_r(KdlBolge *rho, const char *s) { return kdl_metin_buyuk_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* === Adim 2: Turkce-aware aliaslari + ASCII-only ek versiyon === */
 
@@ -944,18 +980,20 @@ const char *kdl_metin_buyuk(const char *s) {
 const char *kdl_metin_kucuk_tr(const char *s) {
     return kdl_metin_kucuk(s);
 }
+const char *kdl_metin_kucuk_tr_r(KdlBolge *rho, const char *s) { return kdl_metin_kucuk_r(rho, s); }   /* [D-833] */
 
 /* metin_buyuk_tr: i/ı Turkce-aware buyuk (kdl_metin_buyuk ile ayni). */
 const char *kdl_metin_buyuk_tr(const char *s) {
     return kdl_metin_buyuk(s);
 }
+const char *kdl_metin_buyuk_tr_r(KdlBolge *rho, const char *s) { return kdl_metin_buyuk_r(rho, s); }   /* [D-833] */
 
 /* metin_kucuk_ascii: SAF ASCII A-Z -> a-z. Turkce karakterler degismeden
  * kalir (geri uyumluluk ihtiyaci icin). */
-const char *kdl_metin_kucuk_ascii(const char *s) {
+static const char *kdl_metin_kucuk_ascii_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s);
-    char *r = (char *)kdl_sizan_al(n + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, n + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     for (size_t i = 0; i < n; i++) {
         char c = s[i];
@@ -964,12 +1002,16 @@ const char *kdl_metin_kucuk_ascii(const char *s) {
     r[n] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_kucuk_ascii(const char *s) { return kdl_metin_kucuk_ascii_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_kucuk_ascii_r(KdlBolge *rho, const char *s) { return kdl_metin_kucuk_ascii_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* metin_buyuk_ascii: SAF ASCII a-z -> A-Z. */
-const char *kdl_metin_buyuk_ascii(const char *s) {
+static const char *kdl_metin_buyuk_ascii_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s);
-    char *r = (char *)kdl_sizan_al(n + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, n + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     for (size_t i = 0; i < n; i++) {
         char c = s[i];
@@ -978,6 +1020,10 @@ const char *kdl_metin_buyuk_ascii(const char *s) {
     r[n] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_buyuk_ascii(const char *s) { return kdl_metin_buyuk_ascii_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_buyuk_ascii_r(KdlBolge *rho, const char *s) { return kdl_metin_buyuk_ascii_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* metin_icerir: haystack icinde needle var mi (substring) */
 _Bool kdl_metin_icerir(const char *haystack, const char *needle) {
@@ -1002,7 +1048,7 @@ _Bool kdl_metin_biter(const char *s, const char *suffix) {
 }
 
 /* metin_kirp: bastaki ve sondaki ASCII whitespace'i temizle (\t \n \r ' ') */
-const char *kdl_metin_kirp(const char *s) {
+static const char *kdl_metin_kirp_b(KdlBolge *kdl_b, const char *s) {
     if (!s) return NULL;
     const char *bas = s;
     while (*bas == ' ' || *bas == '\t' || *bas == '\n' || *bas == '\r') bas++;
@@ -1010,17 +1056,20 @@ const char *kdl_metin_kirp(const char *s) {
     while (son > bas && (son[-1] == ' ' || son[-1] == '\t' ||
                           son[-1] == '\n' || son[-1] == '\r')) son--;
     size_t n = (size_t)(son - bas);
-    char *r = (char *)kdl_sizan_al(n + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, n + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     memcpy(r, bas, n);
     r[n] = '\0';
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_kirp(const char *s) { return kdl_metin_kirp_b(kdl_global_bolge_al(), s); }
+const char *kdl_metin_kirp_r(KdlBolge *rho, const char *s) { return kdl_metin_kirp_b(rho ? rho : kdl_global_bolge_al(), s); }
 
 /* metin_yer_degistir: s icindeki tum eski_p alt-metinlerini yeni_p ile degistir.
  * eski_p bos string ise s'in kopyasini doner. */
-const char *kdl_metin_yer_degistir(const char *s, const char *eski_p,
-                                    const char *yeni_p) {
+static const char *kdl_metin_yer_degistir_b(KdlBolge *kdl_b, const char *s, const char *eski_p, const char *yeni_p) {
     if (!s) return NULL;
     if (!eski_p) eski_p = "";
     if (!yeni_p) yeni_p = "";
@@ -1028,7 +1077,7 @@ const char *kdl_metin_yer_degistir(const char *s, const char *eski_p,
     size_t ne = strlen(eski_p);
     size_t ny = strlen(yeni_p);
     if (ne == 0) {
-        char *r = (char *)kdl_sizan_al(ns + 1);  /* V2-F4.1: sızan → bölge */
+        char *r = (char *)kdl_bolge_ayir(kdl_b, ns + 1);  /* V2-F4.1: sızan → bölge */
         if (!r) return NULL;
         memcpy(r, s, ns + 1);
         return r;
@@ -1041,7 +1090,7 @@ const char *kdl_metin_yer_degistir(const char *s, const char *eski_p,
     size_t nr = (ny >= ne)
               ? ns + sayi * (ny - ne)
               : ns - sayi * (ne - ny);
-    char *r = (char *)kdl_sizan_al(nr + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, nr + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     char *dst = r;
     const char *src = s;
@@ -1061,6 +1110,10 @@ const char *kdl_metin_yer_degistir(const char *s, const char *eski_p,
     }
     return r;
 }
+/* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
+ * bolgeyle (--tahliye: cagiranin %rho'su). */
+const char *kdl_metin_yer_degistir(const char *s, const char *eski_p, const char *yeni_p) { return kdl_metin_yer_degistir_b(kdl_global_bolge_al(), s, eski_p, yeni_p); }
+const char *kdl_metin_yer_degistir_r(KdlBolge *rho, const char *s, const char *eski_p, const char *yeni_p) { return kdl_metin_yer_degistir_b(rho ? rho : kdl_global_bolge_al(), s, eski_p, yeni_p); }
 
 /* === I: Dinamik Dizi (heap) — PAYLAŞIMLI implementasyon kdl_dizi.inc'te ===
  *

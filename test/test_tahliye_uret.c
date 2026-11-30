@@ -1,6 +1,6 @@
 /*
- * [D-829] E4k-A1b — derleyicinin ürettiği tahliye yürüyücülerinin host testi (ASan).
- * test/tahliye/kok.kem `--tahliye-uret` ile derlenir; bu dosya runtime'ı (kdl_runtime.c) aynı
+ * [D-829] [D-833] E4k-A1b/A2a — derleyicinin ürettiği tahliye yürüyücülerinin host testi (ASan).
+ * test/tahliye/kok.kem `--tahliye` ile derlenir (yürüyücüler + metin yerleşikleri çağıranın bölgesine); bu dosya runtime'ı (kdl_runtime.c) aynı
  * çeviri biriminde içerir (KdlDizi görünür olsun diye) ve KEMGU işlevlerini çağırır:
  *   kur(rho) grafı R'ye kurar → kdl_tahliye_dizi(t, &kok, kdl.tasi.y.Kok) + kdl_tahliye_isle →
  *   R SERBEST bırakılır → ozet/paylasim_dene grafı R''den okur. Kopyada R'yi gösteren tek bir
@@ -69,7 +69,8 @@ static void test_graf(void) {
     /* 1784805071: aynı grafın özeti iki derleyicide `main`den basıldı (D-829/D-831 ölçümü;
      * etiketli kısım 1766 elle de doğrulandı) */
     DENETLE(once == 1784805071, "tahliye öncesi özet doğru");
-    DENETLE(n == 48, "taşıma sayısı 48 (paylaşım + döngü tek kopya)");
+    /* +1: `--tahliye` ile metin_birlestir sonucu R'dedir (D-833) ve kopyalanır */
+    DENETLE(n == 49, "taşıma sayısı 49 (paylaşım + döngü tek kopya; R'deki metin dahil)");
     DENETLE(kdl_bolge_icerir(R2, k), "kök R''de");
     DENETLE(ozet(X, k) == once, "R serbestinden sonra özet aynı (UAF yok)");
     DENETLE(paylasim_dene(X, k) == 99, "paylaşım korundu (ortak_a yazımı ortak_b'de)");

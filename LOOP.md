@@ -463,7 +463,13 @@
       (mono) yapi/cesit — C mono kaydi ikameyi yalniz IR'da tutar (T → ptr; metin/dizi/yapi ayrimi kayip), AST
       duzeyinde ikame ortami ister; OLCULDU: drivers/ + runtime/ icinde generic yapi 0, generic cesit 0 (134 + 14 duz
       yapi, 13 cesit) → A2/A4 hedefi icin gerekmez · A1c ✓ self aynasi (D-832: yuruyucu AD kumesi iki derleyicide birebir + ayni ASan
-      testi self IR'iyla). A1 TAMAM (generic haric). Sonra A2-A4 (tasarim §9.7).
+      testi self IR'iyla). A1 TAMAM (generic haric). A2 bolundu: A2a ✓ `--tahliye` + metin yerleşikleri cagiranin
+      bolgesine (`<ad>_r(ptr %rho, ...)`; host 15 islev, C + self; D-833) · A2b C: `iken doğru` dongu bolgesi R +
+      geri donus kenarinda esik tetikli tahliye (kokler: dongu islevinin yerelleri + `&değişken` parametreleri) +
+      `ver` ile cikista R'nin ust bolgeye eklenmesi (§9.1-9.2) · A2c self aynasi + kabuk benzeri kapi (N tur, ana
+      bolge sinirli; host ASan + QEMU). A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
+      varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
+      eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -4968,4 +4974,15 @@
   geri getirdi → `make` U6 ile kurulmus `build/codegen`i guncel saydi ve temiz-durum kapisi KIRMIZI dondu (kaynak
   dogruydu). `rm -f build/codegen` + yeniden kurulumla yesil. Kural: kaynagi geri aldiktan sonra ilgili IKILIYI sil
   (C sabotajlarinda `build/llvm.o build/kemgu` siliniyordu; self sabotajinda unutulmustu).
+- 2026-11-30 D-833: E4k-A2a — `--tahliye` bayragi (iki derleyici): metin ureten yerlesikler `<ad>_r(ptr %rho, ...)`
+  cagirir ve tahsisi kullanici cagrilarina gecilen bolgeye (rho_ref) yapar (tasarim §9.3, A0-4). Bayraksiz cikti
+  DEGISMEZ (Karar 2); kapi bayraksiz IR'da `_r` olmadigini, `--tahliye-uret`in (yalniz yuruyuculer) metin `_r`
+  cagirmadigini olcer. Yerlesikte cagrilan-ozel ρ_yerel secimi YOK (muhafazakar; dizi tahsisleriyle ayni bolge sinifi).
+  Runtime: host'taki 13 govde mekanik olarak `F_b(KdlBolge *, ...)`e cevrildi (`kdl_sizan_al` → `kdl_bolge_ayir(kdl_b,
+  ...)`; dosya gecerli UTF-8 degil → ikili modda betikle), eski `F` kuresel bolgeyle sarmalayici, `F_r` verilen
+  bolgeyle; `kucuk_tr`/`buyuk_tr` takma adlari `_r` ile. Sifir uyari.
+  KAPI: fiksturde bir etiket adi `metin_birlestir` ile uretilir → `--tahliye` altinda R'de, tahliye onu kopyalar:
+  tasima 48 → 49 (C ve self). Sabotaj 3/3: C yeniden adlandirma yok → `_r` yok + 49 ✗ · runtime `_r` bolgeyi yok sayar →
+  49 ✗ (iki derleyicide) · self yeniden adlandirma yok → `_r` yok + 49 ✗. (Sabotaj betigi bu kez geri almadan sonra
+  ilgili ikiliyi SILIYOR — D-832 dersi.)
 

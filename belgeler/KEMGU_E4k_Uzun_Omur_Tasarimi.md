@@ -319,6 +319,9 @@ gösterebilir; bu yüzden R'nin blok listesi kopyalamadan üst bölgeye eklenir 
 `kır`/`devam` yoktur.
 
 ### 9.3 metin runtime'ı R'ye tahsis etmeli (A2'nin ön koşulu)
+*(Durum: host'ta uygulandı — D-833, `--tahliye`. Çağrı `<ad>_r(ptr %rho, ...)`; bölge, kullanıcı
+çağrılarına geçilen `rho_ref`. Bayraksız IR değişmez. Çekirdek `.kem` runtime'ındaki 4 işlevin `_r`
+varyantları A4 hazırlığıdır.)*
 §8 A0-4'teki yerleşikler çağıranın `%rho`sunu **parametre olarak** alır. Bu, bölge modeliyle
 aynı yoldur.
 

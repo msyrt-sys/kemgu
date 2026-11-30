@@ -97,6 +97,9 @@ void llvm_birim_ayarla(int birim);
 /* [D-829] E4k-A1b: 1 → modül sonuna tip başına tahliye yürüyücüleri (`kdl.tasi.y.<Yapi>`,
  * `kdl.tasi.d.<anahtar>`) eklenir (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.5). Varsayılan 0. */
 void llvm_tahliye_ayarla(int a);
+/* [D-833] E4k-A2a: 1 → metin üreten yerleşikler `<ad>_r(ptr %rho, ...)` ile çağıranın bölgesine
+ * tahsis eder (tasarım §9.3). `--tahliye` bunu ve yürüyücü üretimini açar. Varsayılan 0. */
+void llvm_tahliye_bolge_ayarla(int a);
 
 /*
  * C2: IR-verifier kapisi (text backend icin LLVMVerifyModule esdegeri).
