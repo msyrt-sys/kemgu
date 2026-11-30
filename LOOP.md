@@ -415,7 +415,15 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
+- [ ] E4e [M] ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
+      cekirdekte bolge acan islev 239 → 68, 50 M cagri mikro olcum 1,73 → 0,27 sn; hosted kapilar (codegen_diff,
+      bolge_operand, llvm_test …) YESILDI. AMA tam takimda UC x86 QEMU kapisi KIRMIZI: `calistir_bm_x86_tcp_temel`,
+      `_ag_saglamlik_c_cerceve`, `_smp_bellek` — cekirdek heap ust siniri olculen pencere icinde +131 200 bayt (≈ iki 64 KB
+      bolge blogu; ör. 'ag tablolar' +131200, AG18 '100-tablo-turu' 1583584→1714784). Kapilar heap esitligini kesin
+      istiyor. KOK OLCULMEDI (aday: bolge bloklarinin yeniden kullanim duzeni / onbellek isinmasinin olcum penceresine
+      kaymasi). Yeniden acmadan once: kem_heap bolge blok onbellegini oku, eski/yeni cekirdekte ayni komut dizisinde
+      blok sayimini karsilastir; artis kalici mi (sizinti) yoksa isinma kaymasi mi ayir.
+      Ilk tanim: E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
       enstrumantasyonu, D-739): her islev cagrisi VE her dongu turu kdl_bolge_olustur/serbest yapiyor,
       govde hic tahsis etmese bile (oku_le32 9,3M cagri). D-739 iki sicak okuyucuyu `çıplak` yaparak
       BELIRTIYI kapatti; KOK tum KEMGU programlarinda. Oneri: escape/tahsis ozeti (D9a) ile "tahsis
@@ -4858,3 +4866,7 @@
   yazilmadi. D9d: belirsiz; escape hatti zaten bagli (muhafazakar yorum), olu `bolge_atama` → G36.
 - 2026-11-30 D-826 devami: Sirada'nin E bolumu olculdu — E1b, E2a-e, E3b-f Codex dalgalarinda TESLIM EDILMIS ve kapili
   (LOOP guncellenmemisti; kapi adlari maddelere yazildi). E1d/E1e fiziksel (Spark'ta acilis, kullanici eylemi) → ⏸.
+- 2026-11-30 D-827 GERI ALINDI: E4e tam takiminda uc x86 QEMU kapisi kirmizi (cekirdek heap +131 200 bayt, kesin esitlik
+  kapilari). Kok olculmeden ve olculmus bir gerilemeyle birlestirilmedi (muhafazakar secim); kod + fikstur + kapi geri
+  alindi (git revert), bulgu ve olcum yolu E4e maddesine yazildi. Hosted kapilarin yesil olmasi YETMEDI — cekirdek bellek
+  muhasebesi yalniz QEMU kapilarinda gorunuyor.
