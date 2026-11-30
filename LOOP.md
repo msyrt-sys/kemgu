@@ -350,7 +350,9 @@
       serbest kalir → D-515 disiplini.
 - [x] D9d -> OLCULDU, ZATEN VAR (D-826; belirsiz madde, muhafazakar yorum): escape analizi iki derleyicinin codegen
       hattinda bagli (ρ_yerel yonlendirmesi D-494→D-509, kapi `bolge_operand`). Bagli OLMAYAN tek parca → G36.
-- [ ] D9e [L] Otomatik-serbestleyen arena.
+- [x] D9e -> E4k'ye BAGLANDI (D-826): ayni is — uzun omurlu dongude gecici bellegin geri alinmasi; E4k tasarimi
+      (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md, D-780 KARAR, A1-A4) bunu tasiyor. Ayri yurutmek ayni soruyu iki yerde
+      yanitlamak olurdu (D-407).
 - [x] D10a [S] -> OLCULDU (D-733). Islev duzeyinde, yorum/bosluk ayiklanmis karsilastirma:
       checker.kem 392 islev; 391'i codegen.kem'de de var, 367'si KOD OLARAK BIREBIR.
       Kod-farkli 24 islev: yalniz-checker 72 satir, yalniz-codegen 201 satir; farkin
