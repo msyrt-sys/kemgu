@@ -1,0 +1,3 @@
+// [D-825] D7e3 fikstürü — JENERİK modül: arayüzü çevrilemez (A2/D7e2c), içe aktaran onu KAYNAKTAN okur
+// ve gövdeyi kendisi somutlaştırır → GÖVDE değişikliği içe aktaranları da yeniden derletmeli.
+genel işlev jen_ikile<T>(x: T) -> T { ver x + x; }

@@ -1,0 +1,3 @@
+// [D-825] D7e3 artımlı derleme fikstürü — giriş (ana → orta → alt). Çıkış 42.
+kullan orta::{orta_deger};
+işlev main() -> tam32 { ver orta_deger() + 1; }

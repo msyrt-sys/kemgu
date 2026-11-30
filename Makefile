@@ -5231,6 +5231,14 @@ test_tumu: calistir_birim
 calistir_birim: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/birim_harness.sh
 
+# [D-825] D7e3 artimli derleme surucusu (tools/kemgu_artimli.py): birim basina .o + girdi karmasi
+# (kendi kaynagi + okunan modullerin arayuz/kaynak karmasi). Govde degisikligi bagimlilari yeniden
+# derletmez (K3), sabit degeri / kaynaktan okunan jenerik govde derletir. Iki derleyici.
+.PHONY: calistir_artimli
+test_tumu: calistir_artimli
+calistir_artimli: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@bash test/artimli_harness.sh
+
 calistir_tasma: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/tasma_harness.sh
 

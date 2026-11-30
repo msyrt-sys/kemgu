@@ -308,8 +308,8 @@
       kipi, `--llvm` birlesik yolunda BOS GOVDELI imza kaynagi; K5'e BIRIM+ARAYUZ(S) + negatif yon (S) + kaynaksiz arayuz
       fiksturu (C + S). Yol ustunde iki ONCEDEN VAR parite boslugu kapandi: self nitelikli/secili ithalatta UYE VARLIGI
       (T002) hic sorulmuyordu; `modul_yukle` gecisli arama dizini calisma dizinine goreydi.)
-- [ ] D7e3 [M] Artimli surucu: birim basina `.o` + arayuz karmasiyla bagimlilik grafi; govde degisikligi bagimlilari
-      yeniden derletmez (K3). Kapi: govde ikizi → yalniz o birim, imza ikizi → bagimlilar da yeniden derlenir.
+- [x] D7e3 -> D-825 (tools/kemgu_artimli.py: birim basina .o + girdi karmasi; kapi `calistir_artimli` 12 adim, C + self:
+      govde degisikligi yalniz o birimi derletir (K3), `sabit` degeri ve kaynaktan okunan JENERIK govde bagimlilari derletir).
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
 - [x] D8a -> ZATEN VARDI (ADIM 15; iki derleyicide de ayristiriliyor — tc62/tc64 kullaniyor). Olculdu D-730 sonrasi.
 - [x] D8b -> D-725/D-726 (+ D-724). Olculdu, BAYAT DEGILDI: iki tip ayni adli metot tanimlayinca
@@ -4820,3 +4820,20 @@
   arayuz 1562 · self_driver FIXPOINT.
   D-824 tam takim: 217 kapi rc=0. `calistir_codegen_genis` takimda 74 sn (butce 60, ⚠) — OLCULDU: tek basina D-823 agacinda
   13,58 sn, D-824 agacinda 13,41 sn → gerileme DEGIL, -j10 yuk cekismesi (D-791/D-794 sinifi).
+- 2026-11-30 D-825: D7e3 — artimli derleme surucusu `tools/kemgu_artimli.py`. Birimler: giris (`--birim`) + `--bagimliliklar`
+  listesindeki her modul (`--birim-modul`), hepsi `--arayuz-dizini` ile (ice aktardiklari modulun arayuzunu okur; JENERIK
+  kaynaga duser). GIRDI KARMASI = derleyici ikilisi + kendi kaynagi + okudugu her modul icin `arayuz` ise ARAYUZ karmasi,
+  `kaynak` ise KAYNAK karmasi (`--bagimliliklar --arayuz-dizini` 3. sutunu hangisinin okundugunu soyler). Karma ayniysa
+  ATLANDI, degilse `--llvm` + `clang -c`; sonda baglama. Arayuz dosyasi yalniz icerik degisince yazilir.
+  KAPI `calistir_artimli` (fikstur test/artimli: ana → orta → {alt, jen}; gecici kopyada degisiklik), C + self, 12 adim:
+  temiz yapim hepsi · degisiklik yok hicbiri · alt GOVDE yalniz alt (K3, cikis 43) · alt SABIT DEGERI alt+orta+giris
+  (deger kullanim yerinde katlanir; bagimli atlanirsa eski deger kalir) · jen (JENERIK, kaynaktan okunur) GOVDE jen+orta+
+  giris (govdeyi ice aktaran somutlastirir) · orta GOVDE yalniz orta (K3).
+  ILK FIKSTUR ZAYIFTI (sabotaj kafada kosulunca goruldu, kod yazilmadan once): "alt imzasi" adimi yeni bir islev
+  ekliyordu — orta'nin derlenmis kodunu ETKILEMEDIGI icin surucu bagimli karmasini yok saysa bile davranis ayni kalir,
+  kapi yesil gecerdi; ve fiksturde JENERIK yoktu (kaynaktan okunan bagimlilik kurali olculmuyordu). `sabit` degeri ve
+  `jen.kem` ile degistirildi. Ayrica sort yerel ayara gore `__giris__`i `alt`tan sonraya koyuyordu → `LC_ALL=C sort`.
+  Sabotaj 4/4: bagimli karmasi yok sayilir → "alt sabit" ve "jen govdesi" adimlari kirmizi · kendi kaynagi yok sayilir →
+  "alt govdesi" kirmizi · kaynaktan okunan bagimlilik icin arayuz karmasi → "jen govdesi" kirmizi · onbellek hic
+  kullanilmaz → "degisiklik yok" kirmizi. ⚠ S3'un ilk denemesi GECERSIZDI: yorum f-string ifadesine girdi, surucu
+  sozdizimi hatasiyla dustu (kapiyi degil sabotaji olctu); `ast.parse` ile dogrulanip yeniden uygulandi.

@@ -161,7 +161,10 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
   - **D7e2b — ✓ D-823 (C):** ITHAL kip ayrıntısı (`-` / `*` / `{ adlar` / `olarak ad`); ITHAL ve YENIDEN
     imza kaynağına `kullan` / `genel kullan` olarak döner; arayüzden okunan modülün ithalatı modülün
     KAYNAK dizinine göre çözülür. Kaynağa düşen yalnız JENERIK arayüzler (ölçüldü: 6/6).
-  - **D7e3:** artımlı sürücü (birim başına `.o`, arayüz karmasıyla bağımlılık grafiği).
+  - **D7e3 — ✓ D-825:** `tools/kemgu_artimli.py` — birim başına `.o`; girdi karması = derleyici + kendi
+    kaynağı + okunan her modülün arayüz (ya da kaynaktan okunduysa kaynak) karması. Kapı
+    `calistir_artimli`: gövde değişikliği yalnız o birimi derletir (K3); `sabit` değeri ve kaynaktan
+    okunan jenerik gövde bağımlıları derletir.
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
 
 ### 3.3 Kapı (D7a ile birlikte gelir)
