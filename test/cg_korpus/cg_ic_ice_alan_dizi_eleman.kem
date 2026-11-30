@@ -1,0 +1,26 @@
+// [D-843] İç içe `dizi_al` argümanı YAPI ALANI (Dizi<Dizi<tam64>>): dış çağrı elemanın elemanını
+// (tam64) bilmeli. Self önceden `_tam` (i32, 4 bayt adım) yayıyordu → [[20,27]]'de 27 yerine 0 (üst yarı)
+// — sessiz yanlış. tam64 + 2^33 ayırt edici (tam32 bu sınıfı GÖSTEREMEZ). Değer yapı (extractvalue) ve
+// `&değişken` (getelementptr + load) yolları ayrı ölçülür; ara değişkenli biçim (eski doğru yol) POZİTİF.
+yapı Kayit { sayac: tam64; kayit: Dizi<Dizi<tam64>>; }
+
+işlev ekle(d: &değişken Kayit, i: tam64) -> tam64 {
+    değişken e: Dizi<tam64> = [];
+    dizi_ekle(e, i);
+    dizi_ekle(e, i + 8589934592);
+    dizi_ekle(d.kayit, e);
+    ver dizi_al(dizi_al(d.kayit, 0), 1);   // referans yolu
+}
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<Dizi<tam64>> = [];
+    değişken d: Kayit = Kayit { sayac: 0, kayit: bos };
+    değişken r: tam64 = ekle(&değişken d, 20);
+    ekle(&değişken d, 30);
+    eğer r != 20 + 8589934592 { ver 1; }
+    değişken a: tam64 = dizi_al(dizi_al(d.kayit, 1), 1);   // değer yolu
+    eğer a != 30 + 8589934592 { ver 2; }
+    değişken x: Dizi<tam64> = dizi_al(d.kayit, 0);          // ara değişken (pozitif)
+    eğer dizi_al(x, 1) != 20 + 8589934592 { ver 3; }
+    ver (a - 8589934592 + 12) olarak tam32;
+}
