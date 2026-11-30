@@ -516,8 +516,10 @@
       yerlesiklerini zaten `_r`'ye cevirir → onlarsiz baglanmaz) + QEMU kapisi `calistir_bm_x86_tahliye` · A4b ✓ (D-845)
       `kem_dizi_buyut` bolge=0 kurali (elle baslik, D-838'in cekirdek esi; `kem_tahliye_etkin` kem_heap'e) ·
       A4c ✓ (D-846) kabuk `--tahliye`, kabul: 150 tur SINIRLI (+0) — yeni kapi `calistir_bm_x86_kabuk_tahliye` ·
-      A4d SIRADA: kabugun VARSAYILAN derlemesi `--tahliye` (tum kabuk kapilari tahliyeli kabukla) + G14 kapisinin
-      150 tur olcutune cevrilmesi + E4e'nin yeniden acilmasi.
+      A4d ✓ (D-847) kabugun VARSAYILAN derlemesi `--tahliye` (tum kabuk kapilari tahliyeli kabukla; 5 heap-tavani
+      kapisi istisna, KEMGU_TAHLIYE=0) · A4e SIRADA: o 5 kapiyi isindirmali olcute cevir (ilk kullanim doymasi:
+      olculen islem `once`dan once bir kez; self 500-tcp ilk tur +131168 sonra +0, tcp_temel kapasite +65584
+      deterministik, aktarim 200 MiB +65584) ve istisnayi kaldir; sonra G14 (150 tur olcutu) + E4e yeniden.
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -5171,3 +5173,12 @@
   buyume); tahliyeli C 2886432 → 2886432, self 3148896 → 3148896 (+0). Yeni kapi `calistir_bm_x86_kabuk_tahliye`
   (iki derleyici, 150 tur, ≤ 2 blok). Sabotaj: tahliye runtime'inda kullanim daima 0 (esik asilmaz) → 2886432 →
   4722784, kapi KIRMIZI. Kabugun varsayilan derlemesi DEGISMEDI (A4d).
+- 2026-11-30 D-847: E4k-A4d — kabugun VARSAYILAN derlemesi tahliyeli (bm_x86_uefi_harness: kaynak
+  kem_os_x86_kabuk.kem ise KEMGU_TAHLIYE ayarlanmamissa 1). DENEY tam takimi: yalniz 3 kapi dustu, ucu de heap
+  TAVANINI kesin esitlikle olcen kapilar — `tcp_temel` (C; kapasite adiminda +65584, iki kosuda ayni),
+  `ag_saglamlik_self_cerceve` (500-tcp +131168), `ag_saglamlik_self_aktarim` (200 MiB +65584). OLCULDU, sizinti
+  DEGIL: 500-tcp 5 tur arka arkaya — C 2230432 sabit; self ilk tur 2427280 → 2558448, sonraki 4 tur (2000
+  baglanti) 2558448 sabit (ilk kullanim doymasi; D-837'nin ongordugu). Muhafazakar secim: o kapi ailesi
+  (`tcp_temel` + `ag_saglamlik_{c,self}_{cerceve,aktarim}`, simetri icin C dahil) KEMGU_TAHLIYE=0 ile mevcut kesin
+  olcutunu korur; diger tum kabuk kapilari (surec, smp, disk, usb, http, kabuk14, v1 …) tahliyeli kabukla.
+  Isindirmali olcute gecis A4e (Sirada).
