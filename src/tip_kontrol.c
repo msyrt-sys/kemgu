@@ -6675,6 +6675,8 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
              * ile bağlasın. (Tam değer-akışı desteği V2/D-072.) */
             if (hedef->tip == DUGUM_TANIMLAYICI &&
                 ht->kategori == TIP_ISLEV) {
+                /* [D-855] E4x: değer de denetlenir (eksik tanı; self ile sıra: değerdeki tanılar G004'ten ÖNCE). */
+                tip_belirle_beklenen(tk, d->veri.atama.deger, ht);
                 tip_hata(tk, d, "G004",
                     "islev/lambda degiskeni yeniden atanamaz "
                     "(V1: KARMA closure temsili deger-bagimli; "

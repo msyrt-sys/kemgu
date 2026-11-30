@@ -458,7 +458,7 @@
       esitligi yerine bos cerceve esitligi + "ikinci kucuk islem +0". Sonra D-827 (6e682d48) yeniden.
 - [x] E4e-2a ✓ D-852: tcp_temel (ilk pasif+aktif tur isindirma, taban sonra) + ag_saglamlik cerceve (`ag tablolar`
       bir kez isindirma). D-827 ile ikisi iki derleyicide de gecti.
-- [ ] (eski) E4e-2 [M] AG KAPILARINI "ISINDIR + IKINCI KOSU +0" OLCUTUNE CEVIR (E4e'nin on kosulu; D-851 olcumu). D-827
+- [x] (eski) E4e-2 [M] ✓ D-852/D-853 (2a + 2b) AG KAPILARINI "ISINDIR + IKINCI KOSU +0" OLCUTUNE CEVIR (E4e'nin on kosulu; D-851 olcumu). D-827
       (olu ρ_yerel) tahliyeli kabuk + A4e isindirmasiyla YENIDEN denendi: tam takimda 7 C ag kapisi kirmizi —
       tcp_temel, tcp_secenek, tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, ag_iki, ag_saglamlik_c_cerceve. Kod dogru,
       OLCUT kirilgan: E4e cekirdek bellegini azaltir ('ag ayarla' sonrasi heap 2230432 → 1649696, -580 KB) ve ilk
@@ -466,9 +466,13 @@
       (tabani yuksek). Yapilacak: ortak yardimci (tests/qemu) — olculen islem once bir kez kosar (isindirma), taban
       alinir, ikinci kosu tam esitlik ister; 7 kapiya uygula; sonra D-827'yi (6e682d48) yeniden uygula ve tam takim.
       Bellegi azaltan HER iyilestirme bu kapilari kirmizi yapacagi icin E4e'den bagimsiz degerlidir.
-- [ ] E4e-s [M] Self aynasi (D-827/D-854): self IR'i dogrudan stdout'a yazdigi icin son-isleme yok → islev basinda ON
-      ANALIZ ("bu govde ρ_yerel'i kullanir mi": yonlendirme yuklemlerinin aynisi) ya da govde tamponu. Kapi: olu_bolge
-      fiksturu iki derleyicide + self'in x86 cekirdek sayimi.
+- [ ] E4e-s [M] ⏸ TASARIM GEREKIR — Self aynasi (D-827/D-854). OLCULDU (D-855 yol ustu): govde TAMPONU self'te
+      kurulamaz — tek cikti noktasi `yb` (yaz_bayt) ama ham tampon icin `bellek_al` metin doner ve `metin olarak *T`
+      dilde YASAK (E002, tasarim geregi), kuresel degisken yalniz skaler; govdeyi IKI KEZ uretmek (sessiz gecis + gercek)
+      codegen yan etkileri (lambda kuyrugu, sabit/mono tablolari, sayaclar) yuzunden guvensiz. Secenekler: (a) on analiz
+      yuklemi ("ρ_yerel kullanilir mi") — codegen kararlarinin ikinci kopyasi (D-407 ayrisma riski; kapi: olu_bolge
+      fiksturunun iki derleyicide BIREBIR sayimi); (b) runtime'da TEMBEL bolge: kdl_bolge_olustur ucuz baslik (blok ilk
+      ayir'da) — iki derleyiciye birden yarar, D-827'yi gereksiz kilabilir; (c) self cikti katmanina tampon yerlesigi.
 - [x] E4e [M] ✓ D-854 (D-827 yeniden uygulandi; on kosullar A4 + E4e-2a/2b tamam) ⏸ (ESKI) ON KOSUL ARTIK E4k-A4 (D-837: E4e-1 olculdu, ayirici kok DEGIL; kabuk surec turunda ~20 KB/tur
       DOGRUSAL kuresel bolge buyumesi iki derleyicide de var — E4e onu 50 turluk pencerenin icine kaydiriyor).
       Yeniden acmadan once: E4k-A4 (cekirdekte tahliye) ile 150 tekrar SINIRLI kalmali; `ag_saglamlik` /
@@ -695,7 +699,7 @@
       `değişken g: işlev() -> Yokk = || 1` → İKİ TARAF DA T001. İlk ikisi E4v ile İÇ İÇE (self argüman ve `ver`
       noktalarında lambdayı hiç karşılaştırmıyor); E4v'den sonra YENİDEN ÖLÇ — muhtemelen kendiliğinden AYNI olur
       (iki taraf da basar). Beklenen taraftaki art arda tanıyı bastırmak ise ayrı bir karar (bugün C de basıyor).
-- [ ] E4x [S] G004'TE C ATANAN DEĞERİ HİÇ DENETLEMİYOR: işlev tipli `h` için `h = || yok();` → C yalnız G004
+- [x] E4x [S] ✓ D-855 G004'TE C ATANAN DEĞERİ HİÇ DENETLEMİYOR: işlev tipli `h` için `h = || yok();` → C yalnız G004
       (`break` değeri `tip_belirle`ye sokmadan çıkıyor), self T002 4:12 + G004 4:5. Değerdeki her hata C'de raporlanmıyor;
       program yine reddedildiği için sağlamlık değil, eksik tanı. Sıra da ayrışıyor (self T002'yi G004'ten ÖNCE basar)
       → C onarımı değeri G004 denetiminden önce gezmeli. Kapı: checker_diff.
@@ -766,7 +770,7 @@
 - [ ] F1f [L] DRF V2: WCET bileseni teoreme.
 
 # ===== G. KAPI HIJYENI (bu oturumda OLCULEN bulgular) =====
-- [ ] G14 [S] `calistir_bm_x86_smp_bellek` 50-TUR KAPISI FAZ SANSINA BAGLI (D-837 olcumu): `tekrar_kos` "50 turda kabuk
+- [x] G14 [S] ✓ A4c/A4d (D-846/847: kabuk tahliyeli varsayilan; `calistir_bm_x86_kabuk_tahliye` 150 tur +0 — onerilen olcut) `calistir_bm_x86_smp_bellek` 50-TUR KAPISI FAZ SANSINA BAGLI (D-837 olcumu): `tekrar_kos` "50 turda kabuk
       heap ≤ 2 blok" der; 150 turda iki derleyicide de heap DOGRUSAL buyuyor (~3 blok / 10 tur, C 1,98 → 4,27 MB,
       self 3,08 → 4,92 MB). Bugun yesil cunku acilistaki bloklarin bos payi ilk ~25-45 turu emiyor; heap'i azaltan
       HER degisiklik (E4e) kapiyi kirmizi yapar. Gercek ozellik (sinirli buyume) E4k-A4 ile gelir; o gune kadar kapinin
@@ -5250,3 +5254,9 @@
   mikro olcum 50 M cagri 1,73 → 0,27 sn) YENIDEN UYGULANDI. Geri alinma sebebi (ag kapilarinin heap tavani kesin
   esitligi + azalan taban) E4e-2a/2b ile kapandi; cekirdek bellegi -580 KB ('ag ayarla' sonrasi 2230432 → 1649696).
   Kapi `calistir_olu_bolge` (D-827). Self aynasi E4e-s Sirada.
+- 2026-12-01 D-855: E4x — C `G004` (islev tipli degiskene yeniden atama) degeri HIC denetlemeden cikiyordu: `h = || yok();`
+  → C yalniz G004, self T002 + G004 (eksik tani + sira ayrisi). C artik once degeri hedef tip baglaminda denetler, sonra
+  G004 basar. Fikstur `tc82_01_g004_deger_denetimi.kem` (G004 7:5 · T002 8:12 · G004 8:5; iki derleyici birebir).
+  checker_diff 481/481. Sabotaj: onarim yok → 480/481. YOL USTU: E4e-s olculdu (self'te govde tamponu kurulamaz —
+  metin → *T yasak, kuresel yalniz skaler; iki gecis yan etkiler yuzunden guvensiz) → TASARIM maddesi; G14 A4c/A4d ile
+  karsilandi; eski E4e-2 kapandi.

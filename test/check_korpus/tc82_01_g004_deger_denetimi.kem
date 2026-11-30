@@ -1,0 +1,10 @@
+// [D-855] E4x: işlev tipli değişkene yeniden atama (G004) değerin KENDİ tanılarını gizlemez. C önceden yalnız
+// G004 basıyordu (değer hiç denetlenmeden çıkılıyordu); self değeri önce denetler. Beklenen (iki derleyici):
+// G004 7:5 · T002 8:12 · G004 8:5. Pozitif: ilk bağlama (7. satırdan önce) geçerli.
+işlev yardimci() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken h: işlev() -> tam32 = || yardimci();
+    h = || 2;
+    h = || yok();
+    ver h();
+}
