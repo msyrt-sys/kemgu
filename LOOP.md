@@ -310,7 +310,9 @@
       (T002) hic sorulmuyordu; `modul_yukle` gecisli arama dizini calisma dizinine goreydi.)
 - [x] D7e3 -> D-825 (tools/kemgu_artimli.py: birim basina .o + girdi karmasi; kapi `calistir_artimli` 12 adim, C + self:
       govde degisikligi yalniz o birimi derletir (K3), `sabit` degeri ve kaynaktan okunan JENERIK govde bagimlilari derletir).
-- [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
+- [x] D7f -> OLCULDU (D-826): her asamanin capraz dosya fiksturu VAR ve bir kapida olculuyor — D7a test/arayuz/
+      (arayuz) · D7b glob_* · D7c opak_* (checker_diff, modul_codegen, birim) · D7d ye_* · D7e1 birim_jen · D7e2
+      ye2/ + test/arayuz_tuketim/ (birim) · D7e3 test/artimli/ (artimli). Fiksturler her asamada kendi artimiyla eklendi.
 - [x] D8a -> ZATEN VARDI (ADIM 15; iki derleyicide de ayristiriliyor — tc62/tc64 kullaniyor). Olculdu D-730 sonrasi.
 - [x] D8b -> D-725/D-726 (+ D-724). Olculdu, BAYAT DEGILDI: iki tip ayni adli metot tanimlayinca
       IKI derleyicide `@alan` iki kez -> LINK-RED; referans alici (`k: &Kare`) metoda ptr geciriyordu
@@ -334,8 +336,14 @@
       kurali Mehmet'te). Statik dispatch bitti (D-729); oneri: once gercek bir kullanim ihtiyaci olcmek.
 - [x] D8f -> D-728 + D-730 (metot cagrisi + alan T009 parite; generic yollar D-727'li C ile birebir).
 - [x] D8g -> cg_uygula_metot_cozum, cg_generic_bound_metot, tc62/63/64/65 + S218-S231.
-- [ ] D9a [M] Islev basina escape ozeti (cagri grafi).
-- [ ] D9b [M] Ozetin cagri yerinde kullanilmasi (`escape.c:308` konservatif dal).
+- [x] D9a -> ZATEN VAR (D-488; olculdu D-826): islev basina parametre-tutma ozeti `escape_fn_tablo_kur` +
+      `ea_param_tutmuyor` (= `ky_confined(f.govde, param)`), ozyinelemede DENY; codegen yonlendirmesi
+      (`escape_kesin_yerel`, llvm.c 4 nokta) onu kullaniyor.
+- [x] D9b -> OLCULDU, KOD YAZILMADI (D-826; D-515/D-538 disiplini). `visit` CAGRI dali (escape.c ~308) hala her
+      argumani CAGIRAN'a yukseltiyor, ama `escape_kategori`nin TEK gozlenebilir tuketicisi G005 (tip_kontrol.c; ikincisi
+      `bolge_atama` sonucu `g->aktif_bolge` llvm.c'de YAZILIYOR ama HIC OKUNMUYOR). Ozeti oraya tasimak yalniz G005'i
+      gevsetir = bugun reddedilen programi kabul eder (dil yuzeyi). Depo geneli (1560+ `.kem`): G005 yalniz iki KASITLI
+      fiksturde (g005_ptr_kacis 3, tc22_01_g005_lambda_arg 2) → olculebilir kazanc YOK.
 - [ ] D9c [M] Ozyineleme/dongu icin sabit-nokta.
 - [ ] D9d [M] Bolge/escape'i surucu hattina baglama.
 - [ ] D9e [L] Otomatik-serbestleyen arena.
