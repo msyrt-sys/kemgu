@@ -94,7 +94,18 @@ KdlBolge *kdl_tahliye_kaynak(const KdlTahliye *t);
 KdlBolge *kdl_tahliye_hedef(const KdlTahliye *t);
 int kdl_tahliye_is_ekle(KdlTahliye *t, KdlTahliyeYuruyucu f, void *nesne);
 int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne);
+/* [D-834] E4k-A2b döngü bölgesi (kdl_bolge.c C bölge dalı) */
+extern uint64_t kdl_tahliye_sayisi;   /* teşhis/test: başlatılan tahliye sayısı */
+extern KDL_SAYAC_T kdl_bolge_canli_bayt;   /* [D-834] canlı blok kapasitesi toplamı */
+extern KDL_SAYAC_T kdl_bolge_tepe_bayt;    /* [D-834] onun tepesi */
+uint64_t kdl_bolge_kullanim(const KdlBolge *b);
+uint64_t kdl_bolge_bayt(const KdlBolge *b);
+void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt);
 /* host (kdl_runtime.c) */
+/* [D-834] eşik: ilk = KEMGU_TAHLIYE_ESIK ortam değişkeni (bayt) ya da 512 KB; sonra
+ * max(ilk, 2 × hayatta kalan) — duraklama sıklığı ve bellek payı birlikte sınırlı (§9.1). */
+uint64_t kdl_tahliye_esik_ilk(void);
+uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni);
 void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);

@@ -313,6 +313,11 @@ A bunlara dokunmadan uygulanırsa **metin çöpü sızmaya devam eder**. Bu, A2'
   böyle bir dizinin yeni tamponu R'den alınır, başlık yerinde kalır, `bolge` alanı tahliyede R'den
   yeni bölge R' değerine güncellenir. A2 kapısı bu ölçümü tekrarlamalı (sınıf sessizce büyümesin).
 
+*(Durum §9.1-9.2: C'de uygulandı — D-834, `--tahliye`; kapı `calistir_tahliye_dongu`. Kökler döngüye
+girişte kapsamdaki parametre/yerellerdir; desteksiz ya da tipi bilinmeyen kök varsa döngüde tahliye
+kapalı ve IR'a not düşer. Gövdede `rho_yerel` de R'ye yönlenir — aksi hâlde D-774 dönüş-saf çağrılarının
+tahsisleri turdan taşıp ρ_yerel'de birikir (ölçüldü).)*
+
 ### 9.2 Döngü çıkışı
 Döngüden `ver` ile (ör. `ver hata(...)`) çıkılırsa R serbest bırakılmaz. Dönen değer R'yi
 gösterebilir; bu yüzden R'nin blok listesi kopyalamadan üst bölgeye eklenir (O(1)). KEMGU'da
