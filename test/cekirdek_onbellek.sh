@@ -11,6 +11,7 @@ cekirdek_anahtari() (
     {
         printf '%s\n' "$moduller"
         printf '%s\n' "${cekirdek_ir[*]}" "${clang_surumu%%$'\n'*}" "${lld_surumu%%$'\n'*}"
+        printf 'bayrak=%s\n' "${KEMGU_CEKIRDEK_BAYRAK:-}"   # [D-846] derleyici bayrağı anahtarda
         sha256sum -- "$@" | cut -d' ' -f1
     } | sha256sum | cut -c1-32
 )
@@ -36,7 +37,7 @@ cekirdek_onbellek() {
             return 0
         fi
     fi
-    "$derleyici" --llvm --mimari x86_64-none "$w/comb.kem" > "$w/ham.ll" || return 1
+    "$derleyici" --llvm ${KEMGU_CEKIRDEK_BAYRAK:-} --mimari x86_64-none "$w/comb.kem" > "$w/ham.ll" || return 1
     awk -f "$suzgec" "$w/ham.ll" > "$w/k.ll" || return 1
     "${cekirdek_ir[@]}" -x ir "$w/k.ll" -c -o "$w/k.o" || return 1
     ld.lld -m elf_x86_64 -T "$baglayici" -o "$w/k.elf" "$w/k.o" "$@" || return 1
