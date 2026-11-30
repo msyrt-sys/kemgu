@@ -1,0 +1,101 @@
+// [D-842] E4k-A4a-2 çekirdek tahliye kâhini (QEMU, deterministik; yoklama yok).
+// Kabuk benzeri `iken doğru` döngüsü: her tur geçici diziler (çöp) + küçük kalıcı durum (`son` her tur
+// değişir, `gecmis` her 100 turda büyür). `--tahliye` ile döngü bölgesi R geri dönüş kenarında tahsis
+// eşiğini aşınca hayatta kalanlar yeni bölgeye taşınır, R bırakılır (runtime/kem_tahliye.kem).
+// Ölçüm: malloc bump işaretçisinin ilerlemesi (yüksek su) iki uzunlukta (1000 ve 4000 tur). Tahliyesiz
+// derlemede ikinci koşu birincinin ~4 katı büyür; tahliyede sınırlı. Sonuç iki derlemede AYNI olmalı.
+// `esik0` kipi: her turda tahliye (doğruluk gerilimi; yönlendirme, paylaşım, iş listesi her tur çalışır).
+yapı Durum { gecmis: Dizi<tam64>; sayac: tam64; son: Dizi<tam64>; kayit: Dizi<Dizi<tam64>>; }
+
+işlev tur_isle(d: &değişken Durum, i: tam64) -> tam32 {
+    değişken gecici: Dizi<Dizi<tam64>> = [];
+    değişken j: tam32 = 0;
+    iken j < 20 {
+        değişken e: Dizi<tam64> = [];
+        değişken k: tam64 = 0;
+        iken k < 8 { dizi_ekle(e, i * 100 + k); k = k + 1; }
+        dizi_ekle(gecici, e);
+        j = j + 1;
+    }
+    değişken yeni: Dizi<tam64> = [];
+    dizi_ekle(yeni, i);
+    dizi_ekle(yeni, i * 2 + dizi_al(dizi_al(gecici, 19), 7));
+    d.son = yeni;
+    eğer i % 100 == 0 {
+        dizi_ekle(d.gecmis, i);
+        değişken e: Dizi<tam64> = [];   // iç dizi hayatta kalır → iş listesi (kdl.tasi.isle) yürür
+        dizi_ekle(e, i);
+        dizi_ekle(e, i + 7);
+        dizi_ekle(d.kayit, e);
+    }
+    d.sayac = d.sayac + (dizi_boyut(gecici) olarak tam64);
+    ver 0;
+}
+
+işlev ozet(d: Durum) -> tam64 {
+    değişken s: tam64 = d.sayac * 1000 + dizi_al(d.son, 0) + dizi_al(d.son, 1);
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(d.gecmis) {
+        değişken e: Dizi<tam64> = dizi_al(d.kayit, k);   // ara değişken: S-ICICE-ALAN (self) kusurundan bağımsız
+        s = s + dizi_al(d.gecmis, k) * (k olarak tam64) + dizi_al(e, 1);
+        k = k + 1;
+    }
+    ver s;
+}
+
+işlev calis(n: tam64) -> tam64 {
+    değişken bos: Dizi<tam64> = [];
+    değişken bos2: Dizi<tam64> = [];
+    değişken bos3: Dizi<Dizi<tam64>> = [];
+    değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: bos2, kayit: bos3 };
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver ozet(d); }
+        tur_isle(&değişken d, i);
+        i = i + 1;
+    }
+    ver 0;
+}
+
+çıplak işlev tah_bump() -> tam64 { ver kem_bump; }
+çıplak işlev tah_sayisi() -> tam64 { ver kem_tahliye_sayisi; }
+çıplak işlev tah_sayi(x: tam64) {
+    eğer x >= 10 { tah_sayi(x / 10); }
+    kem_uart_bayt(((x % 10) + 48) olarak tam32);
+}
+çıplak işlev tah_yaz(m: metin) {
+    değişken n: tam32 = metin_uzunluk(m);
+    değişken k: tam32 = 0;
+    iken k < n { kem_uart_bayt(metin_bayt(m, k) olarak tam32); k = k + 1; }
+}
+
+// Çıktı: TAHLIYE sonuc r1 r2 r3 r4 bump b1-b0 b2-b1 b3-b2 b4-b3 tahliye N. `kisa` kipi (tahliyesiz derleme:
+// 16000 tur ~40 MB ister, 28 MB heap'i aşar) yalnız ilk iki koşuyu yapar.
+işlev main() -> tam32 {
+    eğer kem_pvh_cmdline_esit("esik0") == 1 { güvensiz { kem_tahliye_esik_ayarla(0); } }
+    değişken kisa: mantıksal = kem_pvh_cmdline_esit("kisa") == 1;
+    değişken b0: tam64 = tah_bump();
+    değişken r1: tam64 = calis(1000);
+    değişken b1: tam64 = tah_bump();
+    değişken r2: tam64 = calis(4000);
+    değişken b2: tam64 = tah_bump();
+    değişken r3: tam64 = 0;
+    değişken r4: tam64 = 0;
+    eğer değil kisa {
+        r3 = calis(16000);
+        r4 = calis(16000);
+    }
+    değişken b3: tam64 = tah_bump();
+    değişken b4: tam64 = b3;
+    güvensiz {
+        tah_yaz("TAHLIYE sonuc ");
+        tah_sayi(r1); tah_yaz(" "); tah_sayi(r2); tah_yaz(" "); tah_sayi(r3); tah_yaz(" "); tah_sayi(r4);
+        tah_yaz(" bump ");
+        tah_sayi(b1 - b0); tah_yaz(" "); tah_sayi(b2 - b1); tah_yaz(" "); tah_sayi(b3 - b2);
+        tah_yaz(" tahliye ");
+        tah_sayi(tah_sayisi());
+        kem_uart_bayt(10);
+    }
+    kem_qemu_cik(0);
+    ver 0;
+}

@@ -1,0 +1,312 @@
+// kem_tahliye.kem — E4k-A4a-2 (D-842): ÇEKİRDEK tahliye runtime'ı (saf-.kem, çıplak, C-ABI).
+// ============================================================================
+// Host karşılığı: runtime/kdl_bolge.c (çekirdek: icerir / taşı + yönlendirme / ziyaret / iş listesi,
+// D-828-829) + runtime/kdl_runtime.c (dizi ve metin yürüyücüleri, eşik, döngü durumu, yükseltme —
+// D-829/834/840/841). Davranış BİREBİR; tasarım: belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9-10.
+// `--tahliye` ile derlenmiş çekirdek kodunun çağırdığı sembolleri sağlar. Yürüyücüleri derleyici üretir;
+// iş listesini boşaltan döngü de üretilir (`kdl.tasi.isle`, D-841) → burada HİÇ dolaylı çağrı yok
+// (dilde ham işlev işaretçisinden çağrı yolu yok).
+// Bağımlılık: kem_heap.kem (malloc/free/memcpy/memset, kdl_bolge_* , kdl_global_bolge_al, kem_panik).
+// TEK ÇEKİRDEK (§9.6 A4): durum küreseldir; çok çekirdekli kabukta döngü bölgesi tek çekirdeğe aittir.
+// Düzenler (kem_heap.kem ile birebir):
+//   KdlBolge     { bas@0, blok_sayisi@8(i32) }
+//   KdlBolgeBlok { sonraki@0, kapasite@8, kullanilan@16, veri@24 }
+//   KdlDizi      { veri@0, boyut@8(i32), kapasite@12(i32), eleman_byte@16(i32), bolge@24 }  32 bayt
+//   KdlTahliye   { kaynak@0, hedef@8, eski@16, yeni@24, kap@32, say@40, ziy@48, zkap@56, zsay@64,
+//                  is_f@72, is_n@80, is_kap@88, is_say@96 }  104 bayt (bu dosyaya özel)
+
+küresel değişken kem_tah_aktif_R: tam64 = 0;        // etkin döngü bölgesi (dongu_gir)
+küresel değişken kem_tah_yigin_ust: tam64 = 0;      // döngü işlevinin çerçeve adresi
+küresel değişken kem_tah_esik_taban: tam64 = 524288;   // ilk eşik (bayt); 0 = her turda tahliye (test)
+küresel değişken kem_tah_son_yeni: tam64 = 0;       // son kem_tah_tasi: yeni kopya mı (tek çekirdek)
+küresel değişken kem_tahliye_sayisi: tam64 = 0;     // teşhis/test: başlatılan tahliye
+küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (D-840)
+küresel değişken kem_tahliye_etkin: tam64 = 0;      // D-838: etkinlestir (dizi büyüme kuralı A4b)
+
+çıplak işlev kt_oku(a: tam64) -> tam64 { ver *(a olarak *tam64); }
+çıplak işlev kt_yaz(a: tam64, v: tam64) { değişken p: *tam64 = a olarak *tam64; *p = v; }
+çıplak işlev kt_oku32(a: tam64) -> tam32 { ver *(a olarak *tam32); }
+
+// sıfırlı tahsis (OOM → panik: tahliye yarıda kalamaz)
+çıplak işlev kem_tah_sifir(n: tam64) -> tam64 {
+    değişken p: *tam8 = malloc(n);
+    eğer (p olarak tam64) == 0 { kem_panik("PANIK: tahliye: bellek yok"); }
+    memset(p, 0, n);
+    ver p olarak tam64;
+}
+
+// kdl_bolge_icerir: p, b'nin bir bloğunun KULLANILAN aralığında mı?
+çıplak işlev kem_tah_icerir(b: tam64, p: tam64) -> tam32 {
+    eğer b == 0 veya p == 0 { ver 0; }
+    değişken k: tam64 = kt_oku(b);
+    iken k != 0 {
+        değişken v: tam64 = k + 24;
+        eğer p >= v ve p < v + kt_oku(k + 16) { ver 1; }
+        k = kt_oku(k);
+    }
+    ver 0;
+}
+çıplak işlev kdl_bolge_icerir(b: *tam8, p: *tam8) -> tam32 {
+    ver kem_tah_icerir(b olarak tam64, p olarak tam64);
+}
+
+// karma (host tahliye_karma'nın eşdeğeri değil — yalnız dağılım; sonuç & (kap-1))
+çıplak işlev kem_tah_karma(p: tam64) -> tam64 {
+    değişken x: tam64 = p >> 4;
+    x = x ^ (x >> 17);
+    x = x * 2654435761;
+    x = x ^ (x >> 13);
+    ver x;
+}
+
+// açık adresleme tablosu büyütme (yük ≤ 1/2). a/b: t içindeki dizi alanlarının ofseti; b < 0 → tek dizi.
+çıplak işlev kem_tah_buyut(t: tam64, oa: tam64, ob: tam64, okap: tam64, osay: tam64) {
+    değişken kap: tam64 = kt_oku(t + okap);
+    eğer kt_oku(t + osay) * 2 < kap { ver; }
+    değişken yk: tam64 = 64;
+    eğer kap != 0 { yk = kap * 2; }
+    değişken ya: tam64 = kem_tah_sifir(yk * 8);
+    değişken yb: tam64 = 0;
+    eğer ob >= 0 { yb = kem_tah_sifir(yk * 8); }
+    değişken a: tam64 = kt_oku(t + oa);
+    değişken b: tam64 = 0;
+    eğer ob >= 0 { b = kt_oku(t + ob); }
+    değişken i: tam64 = 0;
+    iken i < kap {
+        değişken e: tam64 = kt_oku(a + i * 8);
+        eğer e != 0 {
+            değişken j: tam64 = kem_tah_karma(e) & (yk - 1);
+            iken kt_oku(ya + j * 8) != 0 { j = (j + 1) & (yk - 1); }
+            kt_yaz(ya + j * 8, e);
+            eğer ob >= 0 { kt_yaz(yb + j * 8, kt_oku(b + i * 8)); }
+        }
+        i = i + 1;
+    }
+    eğer a != 0 { free(a olarak *tam8); }
+    kt_yaz(t + oa, ya);
+    eğer ob >= 0 {
+        eğer b != 0 { free(b olarak *tam8); }
+        kt_yaz(t + ob, yb);
+    }
+    kt_yaz(t + okap, yk);
+}
+
+çıplak işlev kdl_tahliye_basla(kaynak: *tam8, hedef: *tam8) -> *tam8 {
+    kem_tahliye_sayisi = kem_tahliye_sayisi + 1;
+    değişken t: tam64 = kem_tah_sifir(104);
+    kt_yaz(t, kaynak olarak tam64);
+    kt_yaz(t + 8, hedef olarak tam64);
+    ver t olarak *tam8;
+}
+
+çıplak işlev kdl_tahliye_bitir(tp: *tam8) {
+    değişken t: tam64 = tp olarak tam64;
+    eğer t == 0 { ver; }
+    değişken o: tam64 = 16;
+    iken o <= 80 {   // eski@16 yeni@24 ziy@48 is_f@72 is_n@80
+        eğer o == 16 veya o == 24 veya o == 48 veya o == 72 veya o == 80 {
+            değişken a: tam64 = kt_oku(t + o);
+            eğer a != 0 { free(a olarak *tam8); }
+        }
+        o = o + 8;
+    }
+    free(tp);
+}
+
+// taşı: p kaynak (R) içindeyse ilk çağrıda n baytı hedefe kopyalar, sonra AYNI kopya (yönlendirme);
+// R dışı p olduğu gibi döner. kem_tah_son_yeni: 1 = bu çağrı kopyaladı.
+çıplak işlev kem_tah_tasi(t: tam64, p: tam64, n: tam64) -> tam64 {
+    kem_tah_son_yeni = 0;
+    eğer t == 0 veya p == 0 { ver p; }
+    eğer kem_tah_icerir(kt_oku(t), p) == 0 { ver p; }
+    değişken kap: tam64 = kt_oku(t + 32);
+    eğer kap != 0 {
+        değişken j: tam64 = kem_tah_karma(p) & (kap - 1);
+        iken kt_oku(kt_oku(t + 16) + j * 8) != 0 {
+            eğer kt_oku(kt_oku(t + 16) + j * 8) == p { ver kt_oku(kt_oku(t + 24) + j * 8); }
+            j = (j + 1) & (kap - 1);
+        }
+    }
+    kem_tah_buyut(t, 16, 24, 32, 40);
+    değişken nn: tam64 = n;
+    eğer nn == 0 { nn = 1; }
+    değişken k: *tam8 = kdl_bolge_ayir(kt_oku(t + 8) olarak *tam8, nn);
+    eğer (k olarak tam64) == 0 { kem_panik("PANIK: tahliye: kopya tahsis edilemedi"); }
+    memcpy(k, p olarak *tam8, n);
+    kap = kt_oku(t + 32);
+    değişken j2: tam64 = kem_tah_karma(p) & (kap - 1);
+    iken kt_oku(kt_oku(t + 16) + j2 * 8) != 0 { j2 = (j2 + 1) & (kap - 1); }
+    kt_yaz(kt_oku(t + 16) + j2 * 8, p);
+    kt_yaz(kt_oku(t + 24) + j2 * 8, k olarak tam64);
+    kt_yaz(t + 40, kt_oku(t + 40) + 1);
+    kem_tah_son_yeni = 1;
+    ver k olarak tam64;
+}
+
+// ziyaret: R DIŞI nesne için ilk ziyarette 1, sonra 0 (R dışı döngüsel grafikte sonlanma).
+çıplak işlev kem_tah_ziyaret(t: tam64, p: tam64) -> tam32 {
+    eğer t == 0 veya p == 0 { ver 0; }
+    değişken kap: tam64 = kt_oku(t + 56);
+    eğer kap != 0 {
+        değişken j: tam64 = kem_tah_karma(p) & (kap - 1);
+        iken kt_oku(kt_oku(t + 48) + j * 8) != 0 {
+            eğer kt_oku(kt_oku(t + 48) + j * 8) == p { ver 0; }
+            j = (j + 1) & (kap - 1);
+        }
+    }
+    kem_tah_buyut(t, 48, 0 - 1, 56, 64);
+    kap = kt_oku(t + 56);
+    değişken j2: tam64 = kem_tah_karma(p) & (kap - 1);
+    iken kt_oku(kt_oku(t + 48) + j2 * 8) != 0 { j2 = (j2 + 1) & (kap - 1); }
+    kt_yaz(kt_oku(t + 48) + j2 * 8, p);
+    kt_yaz(t + 64, kt_oku(t + 64) + 1);
+    ver 1;
+}
+
+// iş listesi (yığın): (yürüyücü, nesne). Boşaltan döngü üretilir (kdl.tasi.isle, D-841).
+çıplak işlev kem_tah_is_ekle(t: tam64, f: tam64, nesne: tam64) {
+    eğer t == 0 veya f == 0 veya nesne == 0 { ver; }
+    değişken say: tam64 = kt_oku(t + 96);
+    eğer say == kt_oku(t + 88) {
+        değişken yk: tam64 = 64;
+        eğer say != 0 { yk = say * 2; }
+        değişken yf: tam64 = kem_tah_sifir(yk * 8);
+        değişken yn: tam64 = kem_tah_sifir(yk * 8);
+        eğer say != 0 {
+            memcpy(yf olarak *tam8, kt_oku(t + 72) olarak *tam8, say * 8);
+            memcpy(yn olarak *tam8, kt_oku(t + 80) olarak *tam8, say * 8);
+            free(kt_oku(t + 72) olarak *tam8);
+            free(kt_oku(t + 80) olarak *tam8);
+        }
+        kt_yaz(t + 72, yf);
+        kt_yaz(t + 80, yn);
+        kt_yaz(t + 88, yk);
+    }
+    kt_yaz(kt_oku(t + 72) + say * 8, f);
+    kt_yaz(kt_oku(t + 80) + say * 8, nesne);
+    kt_yaz(t + 96, say + 1);
+}
+çıplak işlev kdl_tahliye_is_al(tp: *tam8, fp: *tam8, np: *tam8) -> tam32 {
+    değişken t: tam64 = tp olarak tam64;
+    eğer t == 0 { ver 0; }
+    değişken say: tam64 = kt_oku(t + 96);
+    eğer say == 0 { ver 0; }
+    say = say - 1;
+    kt_yaz(t + 96, say);
+    kt_yaz(fp olarak tam64, kt_oku(kt_oku(t + 72) + say * 8));
+    kt_yaz(np olarak tam64, kt_oku(kt_oku(t + 80) + say * 8));
+    ver 1;
+}
+// eleman adresi; i >= boyut → 0 (üretilen döngü biter)
+çıplak işlev kdl_tahliye_dizi_eleman(dp: *tam8, i: tam32) -> *tam8 {
+    değişken d: tam64 = dp olarak tam64;
+    eğer d == 0 veya i < 0 { ver 0 olarak *tam8; }
+    eğer i >= kt_oku32(d + 8) { ver 0 olarak *tam8; }
+    değişken eb: tam32 = kt_oku32(d + 16);
+    ver (kt_oku(d) + (i olarak tam64) * (eb olarak tam64)) olarak *tam8;
+}
+
+// metin: R içindeyse NUL dahil kopyalanır; R dışı (literal, opak tutamak) ASLA (§10.2-2).
+çıplak işlev kdl_tahliye_metin(tp: *tam8, yer: *tam8) {
+    değişken t: tam64 = tp olarak tam64;
+    değişken y: tam64 = yer olarak tam64;
+    eğer y == 0 { ver; }
+    değişken s: tam64 = kt_oku(y);
+    eğer s == 0 { ver; }
+    eğer kem_tah_icerir(kt_oku(t), s) == 0 { ver; }
+    değişken n: tam64 = 0;
+    iken *((s + n) olarak *tam8) != 0 { n = n + 1; }
+    kt_yaz(y, kem_tah_tasi(t, s, n + 1));
+}
+
+// Dizi<T>: başlık R'deyse kopyalanır ve bolge = hedef (büyüme yeni bölgeden — §9.1); R dışı başlık
+// yerinde kalır ama tamponu R'de olabilir (§10.2-6). Tampon boyu kapasite × eleman_byte (BAŞLIKTAN).
+// İç yürüyüş (f) iş listesine başlık başına BİR kez (R içi → ilk taşımada, R dışı → ilk ziyarette).
+çıplak işlev kdl_tahliye_dizi(tp: *tam8, yer: *tam8, f: *tam8) {
+    değişken t: tam64 = tp olarak tam64;
+    değişken y: tam64 = yer olarak tam64;
+    eğer y == 0 { ver; }
+    değişken d: tam64 = kt_oku(y);
+    eğer d == 0 { ver; }
+    değişken R: tam64 = kt_oku(t);
+    eğer kem_tah_icerir(R, d) == 1 {
+        değişken n: tam64 = kem_tah_tasi(t, d, 32);
+        kt_yaz(y, n);
+        eğer kem_tah_son_yeni == 0 { ver; }   // zaten taşındı (paylaşım/döngü)
+        kt_yaz(n + 24, kt_oku(t + 8));
+        d = n;
+    }
+    değilse {
+        eğer kem_tah_ziyaret(t, d) == 0 { ver; }   // R dışı, zaten ziyaret edildi
+    }
+    değişken v: tam64 = kt_oku(d);
+    eğer v != 0 {
+        eğer kem_tah_icerir(R, v) == 1 {
+            değişken boy: tam64 = (kt_oku32(d + 12) olarak tam64) * (kt_oku32(d + 16) olarak tam64);
+            kt_yaz(d, kem_tah_tasi(t, v, boy));
+        }
+    }
+    eğer (f olarak tam64) != 0 ve kt_oku32(d + 8) > 0 { kem_tah_is_ekle(t, f olarak tam64, d); }
+}
+
+// bölge yardımcıları (§9.1-9.2)
+çıplak işlev kdl_bolge_kullanim(b: *tam8) -> tam64 {
+    değişken n: tam64 = 0;
+    eğer (b olarak tam64) == 0 { ver 0; }
+    değişken k: tam64 = kt_oku(b olarak tam64);
+    iken k != 0 { n = n + kt_oku(k + 16); k = kt_oku(k); }
+    ver n;
+}
+çıplak işlev kdl_bolge_bayt(b: *tam8) -> tam64 {
+    değişken n: tam64 = 0;
+    eğer (b olarak tam64) == 0 { ver 0; }
+    değişken k: tam64 = kt_oku(b olarak tam64);
+    iken k != 0 { n = n + kt_oku(k + 8); k = kt_oku(k); }
+    ver n;
+}
+// `ver` ile döngüden çıkış: alt'ın blok listesi kopyalanmadan ust'un listesinin SONUNA eklenir
+// (ust'un etkin bloğu değişmez), alt'ın kabuğu serbest bırakılır.
+çıplak işlev kdl_bolge_ekle(ust: *tam8, alt: *tam8) {
+    değişken a: tam64 = alt olarak tam64;
+    değişken u: tam64 = ust olarak tam64;
+    eğer a == 0 veya a == u { ver; }
+    eğer u == 0 { kdl_bolge_serbest(alt); ver; }
+    değişken son: tam64 = kt_oku(u);
+    eğer son == 0 { kt_yaz(u, kt_oku(a)); }
+    değilse {
+        iken kt_oku(son) != 0 { son = kt_oku(son); }
+        kt_yaz(son, kt_oku(a));
+    }
+    değişken bs: *tam32 = (u + 8) olarak *tam32;
+    *bs = *bs + kt_oku32(a + 8);
+    free(alt);
+}
+
+// eşik: ilk = kem_tah_esik_taban; sonra max(ilk, 2 × hayatta kalan) (§9.1)
+çıplak işlev kem_tahliye_esik_ayarla(n: tam64) { kem_tah_esik_taban = n; }
+çıplak işlev kdl_tahliye_esik_ilk() -> tam64 { ver kem_tah_esik_taban; }
+çıplak işlev kdl_tahliye_esik_sonra(yeni: *tam8) -> tam64 {
+    eğer kem_tah_esik_taban == 0 { ver 0; }
+    değişken iki: tam64 = 2 * kdl_bolge_kullanim(yeni);
+    eğer iki > kem_tah_esik_taban { ver iki; }
+    ver kem_tah_esik_taban;
+}
+çıplak işlev kdl_tahliye_etkinlestir() { kem_tahliye_etkin = 1; }
+
+// döngü durumu + ham yazımda yükseltme (D-840/841)
+çıplak işlev kdl_tahliye_dongu_gir(R: *tam8, cerceve: *tam8) {
+    kem_tah_aktif_R = R olarak tam64;
+    kem_tah_yigin_ust = cerceve olarak tam64;
+}
+çıplak işlev kdl_tahliye_aktif_al() -> *tam8 { ver kem_tah_aktif_R olarak *tam8; }
+çıplak işlev kdl_tahliye_ust_al() -> *tam8 { ver kem_tah_yigin_ust olarak *tam8; }
+çıplak işlev kdl_tahliye_yukselt_basla(hedef: *tam8, sp: *tam8) -> *tam8 {
+    eğer kem_tah_aktif_R == 0 { ver 0 olarak *tam8; }
+    değişken h: tam64 = hedef olarak tam64;
+    eğer h >= (sp olarak tam64) ve h <= kem_tah_yigin_ust { ver 0 olarak *tam8; }   // yığın
+    ver kdl_tahliye_basla(kem_tah_aktif_R olarak *tam8, kdl_global_bolge_al());
+}
+çıplak işlev kdl_tahliye_yukselt_bitir(t: *tam8) {
+    kdl_tahliye_bitir(t);
+    kem_tahliye_yukseltme_sayisi = kem_tahliye_yukseltme_sayisi + 1;
+}
