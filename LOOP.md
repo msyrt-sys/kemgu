@@ -449,6 +449,14 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
+- [ ] E4e-2 [M] AG KAPILARINI "ISINDIR + IKINCI KOSU +0" OLCUTUNE CEVIR (E4e'nin on kosulu; D-851 olcumu). D-827
+      (olu ρ_yerel) tahliyeli kabuk + A4e isindirmasiyla YENIDEN denendi: tam takimda 7 C ag kapisi kirmizi —
+      tcp_temel, tcp_secenek, tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, ag_iki, ag_saglamlik_c_cerceve. Kod dogru,
+      OLCUT kirilgan: E4e cekirdek bellegini azaltir ('ag ayarla' sonrasi heap 2230432 → 1649696, -580 KB) ve ilk
+      kullanim doymasi (+131168 / +197280 = 2-3 bolge blogu) olculen pencerenin ICINE kayar. Self kapilari gecti
+      (tabani yuksek). Yapilacak: ortak yardimci (tests/qemu) — olculen islem once bir kez kosar (isindirma), taban
+      alinir, ikinci kosu tam esitlik ister; 7 kapiya uygula; sonra D-827'yi (6e682d48) yeniden uygula ve tam takim.
+      Bellegi azaltan HER iyilestirme bu kapilari kirmizi yapacagi icin E4e'den bagimsiz degerlidir.
 - [ ] E4e [M] ⏸ ON KOSUL ARTIK E4k-A4 (D-837: E4e-1 olculdu, ayirici kok DEGIL; kabuk surec turunda ~20 KB/tur
       DOGRUSAL kuresel bolge buyumesi iki derleyicide de var — E4e onu 50 turluk pencerenin icine kaydiriyor).
       Yeniden acmadan once: E4k-A4 (cekirdekte tahliye) ile 150 tekrar SINIRLI kalmali; `ag_saglamlik` /
@@ -5208,3 +5216,8 @@
   girdileri ASID 0'a baglanir. OLCUM (20 mesgul dongu, vCPU=8 N=4): oncesi 4/300 ve 4/400, sonrasi 0/400.
   KAPI (deterministik): `arm_paralel_kahin` her hucrede KMMU_L2[16]'yi fiziksel bellekten okur, nG sart. Sabotaj:
   onarim yok → `KMMU_L2[16] global kalmis: 0x42000745`, kapi KIRMIZI.
+- 2026-12-01 D-851: E4e YENIDEN DENENDI, BIRLESTIRILMEDI. D-827 (6e682d48) tahliyeli kabuk + A4e isindirmasiyla
+  cherry-pick edildi; kendi kapisi (`calistir_olu_bolge`) gecti, tam takimda 7 C ag kapisi kirmizi (liste E4e-2'de).
+  Ortak sinif: kesin heap TAVANI esitligi + azalan taban → ilk kullanim doymasi pencereye kayar (ör. ag_saglamlik
+  100-tablo-turu 1649696 → 1780864; tcp kapilarinda ilk heap denetimi). Sizinti DEGIL (ayni islemler tahliyeli
+  kabukta tabani yuksekken +0). Yeni madde E4e-2: ag kapilarina ortak "isindir + ikinci kosu +0" olcutu.
