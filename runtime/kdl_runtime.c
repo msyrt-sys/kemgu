@@ -2703,3 +2703,33 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
     uint64_t iki = 2u * kdl_bolge_kullanim(yeni);
     return iki > taban ? iki : taban;
 }
+
+/* [D-840] E4k-A3c — HAM YAZIMDA YÜKSELTME (tasarım §9.4-2). `güvensiz` kodda ham işaretçi üzerinden
+ * (`*p = v`) yazılan, bölge referansı taşıyan bir değer, hedef YIĞIN DIŞINDAYSA (fiziksel sayfa, küresel
+ * bellek …) önce KÜRESEL bölgeye derin kopyalanır: izlenmeyen bellekte R'yi gösteren işaretçi kalmaz.
+ * Hedef yığındaysa (döngü işlevinin çerçevesi ve altındaki çağrılan çerçeveler: [o anki sp, döngü çerçeve
+ * adresi]) yükseltme YOK — orası bir köktür ya da ölü bir çerçevedir (D-781); her yazımı yükseltmek
+ * kabuğun yığın köklerine yazdığı değerleri küresel bölgede biriktirirdi.
+ * Etkin döngü bölgesi her tur başında bildirilir (`kdl_tahliye_dongu_gir`; tek çekirdek — §9.6 A4). */
+static KdlBolge *kdl_tahliye_aktif_R = NULL;
+static uintptr_t kdl_tahliye_yigin_ust = 0;
+uint64_t kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
+void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve) {
+    kdl_tahliye_aktif_R = R;
+    kdl_tahliye_yigin_ust = (uintptr_t)cerceve;
+}
+void kdl_tahliye_dongu_cik(void) { kdl_tahliye_aktif_R = NULL; kdl_tahliye_yigin_ust = 0; }
+/* ic ice tahliye dongusu: dongu girisinde onceki durum okunur, `ver` cikisinda geri yuklenir */
+KdlBolge *kdl_tahliye_aktif_al(void) { return kdl_tahliye_aktif_R; }
+void *kdl_tahliye_ust_al(void) { return (void *)kdl_tahliye_yigin_ust; }
+void kdl_tahliye_yukselt(KdlTahliyeYuruyucu f, void *yer, void *hedef, void *sp) {
+    if (!kdl_tahliye_aktif_R || !f || !yer) return;
+    uintptr_t h = (uintptr_t)hedef;
+    if (h >= (uintptr_t)sp && h <= kdl_tahliye_yigin_ust) return;   /* yığın: kök ya da ölü çerçeve */
+    KdlTahliye *t = kdl_tahliye_basla(kdl_tahliye_aktif_R, kdl_global_bolge_al());
+    if (!t) kdl_panik("tahliye: yukseltme baslatilamadi");
+    f(t, yer);
+    kdl_tahliye_isle(t);
+    kdl_tahliye_bitir(t);
+    kdl_tahliye_yukseltme_sayisi++;
+}

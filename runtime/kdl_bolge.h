@@ -106,6 +106,13 @@ void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt);
  * max(ilk, 2 × hayatta kalan) — duraklama sıklığı ve bellek payı birlikte sınırlı (§9.1). */
 uint64_t kdl_tahliye_esik_ilk(void);
 uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni);
+/* [D-840] A3c ham yazımda yükseltme (host) */
+void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve);
+void kdl_tahliye_dongu_cik(void);
+KdlBolge *kdl_tahliye_aktif_al(void);
+void *kdl_tahliye_ust_al(void);
+void kdl_tahliye_yukselt(KdlTahliyeYuruyucu f, void *yer, void *hedef, void *sp);
+extern uint64_t kdl_tahliye_yukseltme_sayisi;
 void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);
