@@ -1,0 +1,4 @@
+// [D-825] D7e3 artımlı derleme fikstürü — en alt modül (kapı bunun KOPYASINI değiştirir).
+// `ALT_EK` kullanım yerinde katlanır: değeri değişirse içe aktaran yeniden DERLENMELİ (imza duyarlılığı).
+genel işlev alt_deger() -> tam32 { ver 40; }
+genel sabit ALT_EK: tam32 = 1;

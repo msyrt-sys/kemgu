@@ -1,0 +1,4 @@
+// [D-825] D7e3 artımlı derleme fikstürü — orta modül (alt: arayüzden, jen: kaynaktan).
+kullan alt::{alt_deger, ALT_EK};
+kullan jen::{jen_ikile};
+genel işlev orta_deger() -> tam32 { ver alt_deger() + ALT_EK + jen_ikile(0); }
