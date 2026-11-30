@@ -5853,9 +5853,9 @@ test_tumu: calistir_bm_x86_smp_saglamlik
 calistir_bm_x86_smp_saglamlik: $(X86_SMP_ON)
 	@UEFI_SMP_DENEY=saglamlik KEMGU_KILIT_DENETIM=1 SUREC_KAHIN=smp_saglamlik_kahin bash test/bm_x86_surec_harness.sh
 
-# [D-829] E4k-A1b: `--tahliye-uret` tip başına tahliye yürüyücüleri — yapı kümesi + varsayılanın
-# değişmezliği + ASan host davranışı (R serbest bırakıldıktan sonra R''den okuma).
+# [D-829] [D-832] E4k-A1b/A1c: `--tahliye-uret` tip başına tahliye yürüyücüleri, İKİ derleyici — yapı
+# kümesi (C = self) + varsayılanın değişmezliği + ASan host davranışı (R serbestinden sonra R''den okuma).
 .PHONY: calistir_tahliye_uret
 test_tumu: calistir_tahliye_uret
-calistir_tahliye_uret: $(BUILD)/kemgu$(EXE)
+calistir_tahliye_uret: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_uret_harness.sh
