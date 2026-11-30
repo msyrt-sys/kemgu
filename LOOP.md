@@ -299,12 +299,15 @@
 - [x] D7e2b -> D-823 (ITHAL kip ayrintisi [`-`/`*`/`{`/`olarak`] + ITHAL/YENIDEN imza kaynagina `kullan`/`genel kullan`
       olarak doner + yukleyici arayuzden gelen modulun ithalatini KAYNAK dizinine gore cozer; 34 programda 45 modul arayuzden,
       kaynaga dusen 6 modulun 6'si JENERIK). JENERIK ayri madde: D7e2c.
-- [ ] D7e2c [L] JENERIK arayuz tuketimi: K4 `KAYNAK` kaydi (jenerik bildirimin kaynak metni, kacisli; iki derleyicide
+- [ ] D7e2c [L] ⏸ KARAR BEKLIYOR (A2, Mehmet) — muhafazakar secim uygulandi: JENERIK arayuz kaynaga duser (D-824 Gunluk).
+      JENERIK arayuz tuketimi: K4 `KAYNAK` kaydi (jenerik bildirimin kaynak metni, kacisli; iki derleyicide
       BAYT BAYT ayni) + govdenin cagirdigi GIZLI yardimcilar. ⚠ A2 ACIK KARAR (Mehmet): gizli yardimcilari arayuze
       `gizli` isaretli ISLEV kaydi olarak yazmak modulun ic adlarini arayuze tasir; muhafazakar alternatif — gizli
       yardimci cagiran jenerik govde kaynaga duser (bugunku davranis). Karar verilmeden yalniz yardimcisiz jenerikler.
-- [ ] D7e2s [M] Self aynasi: `selfhost/codegen.kem`e `--arayuz-dizini` (imza kaynagi + `imza_yeterli` ust duzey) +
-      K5 BIRIM+ARAYUZ(S) ve negatif yon iki derleyicide.
+- [x] D7e2s -> D-824 (self `--arayuz-dizini`: KEMGU'da cevirici [C'nin satir satir aynasi], `--check` yolunda `ust_imza`
+      kipi, `--llvm` birlesik yolunda BOS GOVDELI imza kaynagi; K5'e BIRIM+ARAYUZ(S) + negatif yon (S) + kaynaksiz arayuz
+      fiksturu (C + S). Yol ustunde iki ONCEDEN VAR parite boslugu kapandi: self nitelikli/secili ithalatta UYE VARLIGI
+      (T002) hic sorulmuyordu; `modul_yukle` gecisli arama dizini calisma dizinine goreydi.)
 - [ ] D7e3 [M] Artimli surucu: birim basina `.o` + arayuz karmasiyla bagimlilik grafi; govde degisikligi bagimlilari
       yeniden derletmez (K3). Kapi: govde ikizi → yalniz o birim, imza ikizi → bagimlilar da yeniden derlenir.
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
@@ -4788,3 +4791,30 @@
   genisletildi: `ye2/ara_jen.kem` (cevrilebilir) → `ye2/jen_ic.kem` (JENERIK kardes) + `ana_ithal_alt.kem` (C=SELF=42)
   → S2 "T040 modul dosyasi bulunamadi".
   Kapilar: birim 42 program/210 baglama · checker_diff 480/480 · modul_codegen 74/74 · arayuz 1560 · check_genis 159/159.
+- 2026-11-30 D-824: D7e2s — self arayuz tuketimi. Once Sirada tepesi D7e2c (JENERIK) tartildi: ozu A2 acik kararina
+  bagli (jenerik govdenin cagirdigi gizli yardimcilari arayuze yazmak modulun ic adlarini tasir); LOOP kurali →
+  muhafazakar secim (JENERIK kaynaga duser, bugunku davranis), madde "KARAR BEKLIYOR" isaretlendi, Sirada'nin geri kalani
+  ona bagli degil → D7e2s alindi.
+  UYGULAMA: (1) `arayuz_kaynaga_kem` — C ceviricisinin satir satir aynasi (CRLF soyma, OPAK erteleme, ITHAL/YENIDEN,
+  "@" = cevrilemez). (2) `--check` yolu (`modul_yukle`): `mp.ust_imza` → `parse_islev` govdesiz `;` kabul eder (C
+  `Parser.ust_imza` aynasi; ice aktarilan modul govdeleri self'te zaten denetlenmiyor → C'nin "govdesiz islevi atla"
+  duzeltmesinin karsiligi gerekmedi). (3) `--llvm` yolu (`modul_src_bir`, birlesik kaynak): govdesiz bildirim kullanici
+  kodunda da P017'yi gevseterdi → imza kaynagi BOS GOVDELI (`{ }`); birim kipinde ice aktarilan sarmal yalniz `declare`
+  edilir, tip denetimi ayri `pk` uzerinde (2) yolundan.
+  KAPI: BIRIM+ARAYUZ(S) (self ana birim + self modul birimleri) · negatif yon self'te de (self `--check` tani basinca da
+  cikis 0 verebildigi icin "OK" satirina bakilir) · KAYNAKSIZ ARAYUZ fiksturu `test/arayuz_tuketim/` (modulun kaynagi
+  YOK, yalniz `.kemi`): iki derleyici gecerli programda OK + `declare`, opak alanda T045, bayraksiz T040 — arayuzu
+  OKUMANIN kaniti (kaynaga sessizce dusen derleyici T040 verir). 252 baglama.
+  YOL USTUNDE KAPANAN (ikisi de onceden var, arayuz yolu gorunur kildi): (a) self nitelikli erisimde (`m::yok`) ve secili
+  ithalatta (`kullan m::{yok}`) UYE VARLIGINI hic sormuyordu — C T002 verirken self OK (kaynak yolunda da; olculdu).
+  Arayuzde gizli uye OLMADIGI icin self'in T041'i yerine SESSIZLIK geliyordu (loud→silent, kapi yakaladi: ana_gizli,
+  ana_ic_gizlilik, _secili). `uye_mod/uye_ad/yuklu_mod` tablosu (gorunurlukten bagimsiz) + C sirasi: once varlik (T002)
+  sonra gorunurluk (T041). Ayni kuralin C010'a ozel kopyasi (capraz_cesit_tasi) ayni adi IKI KEZ raporlattigi icin
+  kaldirildi (D-407). (b) `modul_yukle` gecisli arama dizini `dizin_al(rel)` idi (CALISMA dizinine gore; `modul_src_bir`deki
+  "maskeli" notu) → depo kokunden `ye_glob`un glob acilimi bos kaliyor, `ye_bir` sahte T002 aliyordu; `modul_src_bir` ile
+  ayni kural (importer dizini + alt yol).
+  Sabotaj 5/5: self arayuzu hic okumaz → "kaynaksiz arayuz gecerli program reddedildi" · opak duser → loud→silent + T045
+  yok · nitelikli T002 yok → loud→silent · secili T002 yok → checker_diff 479/480 (birim kapisinda SESSIZDI: kullanim yine
+  T002 aliyor; ayirt edici kapi tani duzeyindeki checker_diff) · mdiz eski hal → checker_diff 479/480.
+  Kapilar: birim 252 baglama · checker_diff 480/480 · check_genis 159/159 · surucu_diff 17/17 · modul_codegen 74/74 ·
+  arayuz 1562 · self_driver FIXPOINT.

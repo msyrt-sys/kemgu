@@ -1,0 +1,11 @@
+KEMGU-ARAYUZ	1
+YAPI	Kasa	0	2
+OPAK	Kasa
+ALAN	Kasa	bakiye	0	tam32
+ALAN	Kasa	no	1	tam32
+CESIT	Durum	2
+VARYANT	Durum	Acik	0
+VARYANT	Durum	Kapali	1	tam32
+SABIT	KASA_TABAN	tam32	2
+ISLEV	kasa_ac	0	0	1	tam32	Kasa
+ISLEV	kasa_oku	0	0	1	Kasa	tam32

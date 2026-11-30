@@ -1,0 +1,10 @@
+// [D-824] D7e2s KAYNAKSIZ ARAYÜZ fikstürü: `kaynaksiz` modülünün KAYNAĞI YOK, yalnız arayüzü
+// (`kaynaksiz.kemi`, `--arayuz` çıktısı) var. `--arayuz-dizini test/arayuz_tuketim` ile iki derleyici de
+// tip denetiminden geçmeli; bayrak olmadan T040 (modül bulunamadı) — yani geçiş arayüzü OKUMANIN kanıtı.
+// Arayüz biçimi değişirse bu `.kemi` `build/kemgu --arayuz` ile yeniden üretilir.
+kullan kaynaksiz::{Kasa, Durum, KASA_TABAN, kasa_ac, kasa_oku};
+işlev main() -> tam32 {
+    değişken k: Kasa = kasa_ac(40);
+    değişken d: Durum = Durum::Kapali(k.no);
+    ver kasa_oku(k) + KASA_TABAN;
+}

@@ -154,7 +154,10 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
     yalnız burada; kullanıcı kaynağında P017 — K1). Çevrilemeyen arayüz (JENERIK, YENIDEN, ITHAL, `?`
     sabit) kaynağa düşer. Yeni kayıt `ITHAL\tyol` (modülün kendi ithalatı; imzalar oradaki adlara
     başvurabilir). K5'e BİRİM+ARAYÜZ yolu ve NEGATİF yön (kaynağın reddettiğini arayüz de reddeder).
-    Kalan: D7e2b · D7e2c (JENERIK, K4 `KAYNAK`, A2) · D7e2s (self).
+    Kalan: D7e2b · D7e2c (JENERIK, K4 `KAYNAK`, A2 — karar bekliyor) · D7e2s (self).
+  - **D7e2s — ✓ D-824 (self):** `--arayuz-dizini`; `--check` yolu gövdesiz imza (`ust_imza`), `--llvm`
+    birleşik yolu boş gövdeli imza (birim kipinde gövde yayılmaz). Kapı: BİRİM+ARAYÜZ(S), negatif yön (S),
+    KAYNAKSIZ arayüz fikstürü (`test/arayuz_tuketim/`, iki derleyici).
   - **D7e2b — ✓ D-823 (C):** ITHAL kip ayrıntısı (`-` / `*` / `{ adlar` / `olarak ad`); ITHAL ve YENIDEN
     imza kaynağına `kullan` / `genel kullan` olarak döner; arayüzden okunan modülün ithalatı modülün
     KAYNAK dizinine göre çözülür. Kaynağa düşen yalnız JENERIK arayüzler (ölçüldü: 6/6).

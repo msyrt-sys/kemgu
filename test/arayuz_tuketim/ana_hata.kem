@@ -1,0 +1,3 @@
+// [D-824] KAYNAKSIZ ARAYÜZ — NEGATİF: arayüzdeki `opak` işaret korunmalı → gizli alan erişimi T045.
+kullan kaynaksiz::{Kasa, kasa_ac};
+işlev main() -> tam32 { değişken k: Kasa = kasa_ac(40); ver k.bakiye; }
