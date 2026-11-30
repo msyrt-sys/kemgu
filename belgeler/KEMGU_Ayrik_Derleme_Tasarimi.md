@@ -102,6 +102,7 @@ CESIT    ad  varyant_sayısı
 VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
 JENERIK  ISLEV|YAPI|CESIT  ad
 YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
+ITHAL    modül_yolu                   ([D-822] modülün kendi `kullan`ı)
 ```
 `çıplak` çağrı ABI'sini değiştirir (ρ parametresi yok), `gerçekzamanlı` çağıranı ilgilendirir (RT004) →
 ikisi de imzanın parçasıdır. Dönüşsüz işlev `boş` yazılır. `sabit` değeri literal biçimlerde (tamsayı,
@@ -148,7 +149,12 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
   - **D7e1s — ✓ D-821:** self `--birim` / `--birim-modul` (kaynak sarmalı; içe aktarılan sarmallar
     `declare`). Kapı iki derleyici + karışık bağlama: CC/SS/CS/SC dört yapılandırma, 41 programda 164
     bağlama TEK(C) ile aynı — C ve self birimleri AYNI ikilide buluşuyor (A3'ün ölçüsü).
-  - **D7e2:** arayüz tüketimi (kaynak yerine `--arayuz` çıktısı; K4 `KAYNAK`, A2).
+  - **D7e2 — ✓ D-822 (C, V1):** `--arayuz-dizini D` — yükleyici `D/<yol>.kemi`yi İMZA KAYNAĞINA çevirir
+    (`genel işlev f(a0: T) -> R;` …) ve `Parser.ust_imza` kipinde ayrıştırır (gövdesiz üst düzey işlev
+    yalnız burada; kullanıcı kaynağında P017 — K1). Çevrilemeyen arayüz (JENERIK, YENIDEN, ITHAL, `?`
+    sabit) kaynağa düşer. Yeni kayıt `ITHAL\tyol` (modülün kendi ithalatı; imzalar oradaki adlara
+    başvurabilir). K5'e BİRİM+ARAYÜZ yolu ve NEGATİF yön (kaynağın reddettiğini arayüz de reddeder).
+    Kalan: D7e2b (ITHAL/YENIDEN/JENERIK tüketimi, K4 `KAYNAK`, A2) · D7e2s (self).
   - **D7e3:** artımlı sürücü (birim başına `.o`, arayüz karmasıyla bağımlılık grafiği).
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
 

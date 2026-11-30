@@ -293,9 +293,14 @@
 - [x] D7e1s -> D-821 (self `--birim` / `--birim-modul`; K5 kapisi iki derleyici + KARISIK baglama: 41 program,
       164 birim baglamasi CC/SS/CS/SC hepsi TEK(C) ile ayni). Self'e `--bagimliliklar` EKLENMEDI: kapi C'nin listesini
       kullaniyor (liste yukleyicinin ciktisi; self'inki parite olcusu olurdu → D7e3'te surucu gerektirirse).
-- [ ] D7e2 [L] Arayuz TUKETIMI: ice aktaran modul KAYNAGI yerine `--arayuz` ciktisini okur (on uc tasarrufu, §1.2 (c));
-      ilk kapi K5'in ayni program uc yoldan (birlesik / birim+kaynak / birim+arayuz) birebir olmasi. Jenerik govde (K4
-      `KAYNAK` kaydi) ve gizli yardimcilar (A2) burada.
+- [x] D7e2 -> D-822 (C arayuz TUKETIMI V1: `--arayuz-dizini D` → yukleyici `D/<yol>.kemi`yi IMZA KAYNAGINA cevirip
+      `ust_imza` kipinde ayristirir; cevrilemeyen arayuz (JENERIK, YENIDEN, ITHAL, `?` sabit) kaynaga duser. K5:
+      33 programda 37 modul arayuzden, BIRIM+ARAYUZ(C) = TEK(C); 17 negatif program arayuz yolunda da reddediliyor).
+- [ ] D7e2b [L] Arayuz tuketimi V2: ITHAL kaydini imza kaynagina `kullan` olarak tasi (gecisli yukleme arayuzden),
+      YENIDEN kaydini `genel kullan` olarak, JENERIK icin K4 `KAYNAK` kaydi (gövde kaynak metni) + gizli yardimcilar (A2).
+      Olcu: bugun kaynaga dusen 4 modul (ITHAL/JENERIK) de arayuzden okunur; K5 + negatif yon ayni.
+- [ ] D7e2s [M] Self aynasi: `selfhost/codegen.kem`e `--arayuz-dizini` (imza kaynagi + `imza_yeterli` ust duzey) +
+      K5 BIRIM+ARAYUZ(S) ve negatif yon iki derleyicide.
 - [ ] D7e3 [M] Artimli surucu: birim basina `.o` + arayuz karmasiyla bagimlilik grafi; govde degisikligi bagimlilari
       yeniden derletmez (K3). Kapi: govde ikizi → yalniz o birim, imza ikizi → bagimlilar da yeniden derlenir.
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
@@ -4732,3 +4737,22 @@
   govdesini de yayar, D-401/K4).
   Sabotaj 3/3 (self): bildirim listesi bos → BIRIM(CS) ve (SS) "multiple definition of mat.topla" · linkonce kapali →
   "multiple definition of birim_jen.birim_ikile$i64" · lambda internal kapali → "multiple definition of lambda_0".
+- 2026-11-30 D-822: D7e2 — C arayuz TUKETIMI V1. `--arayuz-dizini D`: yukleyici her `kullan` icin once `D/<yol>.kemi`ye
+  bakar; `arayuz_kaynaga` arayuzu KEMGU sozdiziminde IMZA KAYNAGINA cevirir (`genel işlev f(a0: T) -> R;`, yapi/opak/
+  alan-genel, cesit/varyant yukleri, literal sabit) ve modul `Parser.ust_imza` kipinde ayristirilir — ust duzey islev
+  govdesiz olabilir (iki ayristiricida ZATEN olan `imza_yeterli` yolu; kullanici kaynaginda P017 kaldi, dil yuzeyi
+  degismedi, K1). Sonrasi mevcut makine: sentetik DUGUM_MODUL, T041/T045, mangle; codegen gövdesiz modul islevini
+  bildirim baglaminda `declare` eder. Cevrilemeyen arayuz (JENERIK — K4 govde gerekir; YENIDEN ve yeni ITHAL — modulun
+  kendi ithalati; `?` sabit) → NULL → modul KAYNAGINA duser; `--bagimliliklar --arayuz-dizini` hangi modulun nereden
+  okundugunu basar (`.kemi` / `.kem`), kapi bunu sayar.
+  YENI ARAYUZ KAYDI `ITHAL\tyol` (iki derleyicide birebir): olcum `d3_c007_api` imzalarinin modulun KENDI ithal ettigi
+  tiplere basvurdugunu gosterdi → arayuz onu tasimadan imza kaynagi T011 veriyordu ve cevirici bunu FARK EDEMIYORDU.
+  YOL USTUNDE BULGU: govdesiz islevin parametre kapsami acilip kapatilinca lineer parametre (`yapı tekkez opak Bilet`)
+  sahte L001 aliyordu → tip denetimi govdesiz islevi atlar (imza modulun kendi derlemesinde denetlendi).
+  KAPI (`calistir_birim`) genisledi: BIRIM+ARAYUZ(C) = TEK(C) (205 baglama; 33 programda 37 modul arayuzden) + NEGATIF
+  YON: kaynak yolun reddettigi program arayuz yolunda da reddedilmeli (17 program) — K5 yalniz gecerli programlari
+  olcuyordu; ceviricinin `opak`i dusurmesi gizli alani ACARDI ve hicbir kapi gormezdi.
+  Sabotaj 6/6: cevirici daima NULL → "hicbir modul arayuzden okunmadi" · govdesiz atlama yok → L001 · govdesiz bildirim
+  yok → "use of undefined value @mat.topla" · ITHAL yok sayilir → T011 · `opak` duser → "kaynak REDDEDIYOR, arayuz
+  KABUL ediyor (loud→silent)" · alan `genel` duser → T045.
+  Kapilar: birim 41 program/205 baglama · arayuz 1557 parite (534 kayitli; ITHAL satirlari) · bkz. tam takim.

@@ -46,6 +46,10 @@ typedef struct Parser {
     int son_hata_sutun;
     const char *son_hata_kod;
     int son_hata_tekrar;
+    /* [D-822] D7e2: arayüzden üretilmiş İMZA KAYNAĞI — üst düzey işlev gövdesiz
+     * (`;`) olabilir (`imza_yeterli` yolu). Yalnız yükleyici kurar; kullanıcı
+     * kaynağında gövdesiz bildirim hâlâ P017 (dil yüzeyi değişmedi, K1). */
+    int ust_imza;
 } Parser;
 
 /* === Public API === */

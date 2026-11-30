@@ -2398,7 +2398,8 @@ static void modul_uyeleri_emit(LlvmGen *g, const Dugum *m,
             uye = uye->veri.disa.tanim;
         }
         if (!uye) continue;
-        if (uye->tip == DUGUM_ISLEV && uye->veri.islev.govde) {
+        /* [D-822] D7e2: arayüzden gelen gövdesiz işlev yalnız bildirim bağlamında. */
+        if (uye->tip == DUGUM_ISLEV && (uye->veri.islev.govde || g->yalniz_bildir)) {
             int muz = 0;
             const char *mangled = modul_mangle(g, onek, onek_uz,
                 uye->veri.islev.ad, uye->veri.islev.ad_uzunluk, &muz);

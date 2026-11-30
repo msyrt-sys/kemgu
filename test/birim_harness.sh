@@ -16,6 +16,14 @@
 #       taban gövdelerini de yayar (D-401, K4).
 #   (4) ana birimde içe aktarılan modülün en az bir `declare`'ı var (bayrak ateşlenmezse (2)-(3)
 #       tek yolu kendisiyle karşılaştırır — kanıt DEĞİL).
+# [D-822] D7e2: BİRİM+ARAYÜZ(C) — her modülün `--arayuz` çıktısı `.kemi`ye; ana birim
+#   `--llvm --birim --arayuz-dizini` ile (modül KAYNAĞI yerine arayüzü okunur; çevrilemeyen arayüz
+#   — JENERIK/YENIDEN/`?` sabit — kaynağa düşer). C modül birimleriyle bağlanır → TEK(C) ile aynı.
+#   Arayüzden okunan modül sayısı `--bagimliliklar --arayuz-dizini` çıktısındaki `.kemi` yollarından
+#   sayılır; korpus genelinde 0 ise kapı kanıt değildir (kırmızı).
+#   NEGATİF yön: kaynak yolda tip denetiminden geçemeyen program arayüz yolunda da geçemez
+#   (arayüz bir modülün gizlediğini — `opak` alanı, `genel` olmayan üye — AÇAMAZ; loud→silent
+#   olmasın). Tanı kodları birebir istenmez: arayüzde gizli üye hiç yoktur (T041 yerine T002).
 set -u
 KEMGU="${KEMGU:-build/kemgu${EXE=}}"
 [ -x "$KEMGU" ] || KEMGU="build/kemgu"
@@ -28,15 +36,30 @@ KOK=$(pwd)
 source test/calisma_dizini.sh
 W=$(calisma_ac "$KOK/build/birim") || exit 1
 calisma_izle "$W"
-hata=0; n=0; bildirimli=0; baglama=0
+hata=0; n=0; bildirimli=0; baglama=0; arayuzden=0; ayprog=0; negatif=0
 adlar() { command grep -hoE '^define [^@]*@[^ (]+' "$@" | sed -E 's/.*@//' | command grep -v '^lambda' ; }
 cc_yol() { if [ "$1" = C ]; then printf '%s' "$KOK/$KEMGU"; else printf '%s' "$KOK/$CODEGEN"; fi; }
 cd test/moduller || exit 2
 for f in *.kem; do
     command grep -q "işlev main" "$f" || continue
     b=$(basename "$f" .kem)
-    # Tip hatasıyla reddedilen negatif fikstürler bu kapının konusu değil (IR üretilmez).
-    "$KOK/$KEMGU" --llvm "$f" > "$W/$b.tekC.ll" 2>/dev/null || continue
+    if ! "$KOK/$KEMGU" --llvm "$f" > "$W/$b.tekC.ll" 2>/dev/null; then
+        # [D-822] NEGATİF: kaynak yolu reddediyorsa arayüz yolu da reddetmeli.
+        "$KOK/$KEMGU" --bagimliliklar "$f" > "$W/$b.dep" 2>/dev/null || continue
+        AY="$W/$b.ayd"; mkdir -p "$AY"; nk=0
+        while IFS=$'\t' read -r yol dosya; do
+            [ -n "$yol" ] || continue
+            yf="${yol//:://}"; mkdir -p "$AY/$(dirname "$yf")"
+            "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
+        done < "$W/$b.dep"
+        nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | command grep -c '\.kemi$')
+        [ "$nk" -gt 0 ] || continue
+        negatif=$((negatif+1))
+        if "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
+            echo "  🔴 $b: kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
+        fi
+        continue
+    fi
     n=$((n+1))
     if ! "$KOK/$CODEGEN" --llvm "$f" > "$W/$b.tekS.ll" 2> "$W/$b.tekS.err"; then
         echo "  🔴 $b: self TEK derlenemedi"; hata=1; continue
@@ -93,13 +116,42 @@ for f in *.kem; do
         cift=$(command grep -hoE '^define [^@]*@[^ (]+' "${mlls[@]}" "$W/$b.$mm.ana.ll" | command grep -v 'linkonce_odr' | sed -E 's/.*@//' | command grep -v '^lambda' | sort | uniq -d | head -1)
         if [ -n "$cift" ]; then echo "  🔴 $b: $mm '$cift' iki birimde güçlü tanımlı"; dh=1; fi
     done
+    # [D-822] BİRİM+ARAYÜZ(C)
+    if [ "$dh" -eq 0 ] && [ "$i" -gt 0 ]; then
+        AY="$W/$b.ayd"; mkdir -p "$AY"
+        while IFS=$'\t' read -r yol dosya; do
+            [ -n "$yol" ] || continue
+            yf="${yol//:://}"
+            mkdir -p "$AY/$(dirname "$yf")"
+            "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
+        done < "$W/$b.dep"
+        k=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | command grep -c '\.kemi$')
+        if ! "$KOK/$KEMGU" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ay.ana.ll" 2> "$W/$b.ay.ana.err"; then
+            echo "  🔴 $b: BİRİM+ARAYÜZ ana birim derlenemedi: $(head -c 200 "$W/$b.ay.ana.err")"; dh=1
+        else
+            mlls=()
+            for ((q = 1; q <= i; q++)); do mlls+=("$W/$b.C.m$q.ll"); done
+            if ! clang -O0 -w "${mlls[@]}" "$W/$b.ay.ana.ll" "$KOK/$RT" -o "$W/$b.ay$EXE" 2> "$W/$b.ay.lerr"; then
+                echo "  🔴 $b: BİRİM+ARAYÜZ bağlanamadı: $(command grep -m2 -E 'error|undefined|multiple' "$W/$b.ay.lerr" | tr '\n' ' ' | head -c 300)"; dh=1
+            else
+                timeout 20 "$W/$b.ay$EXE" > "$W/$b.ay.out" 2>&1; r=$?
+                baglama=$((baglama+1))
+                if [ "$r" -ne "$rc_ref" ] || ! cmp -s "$W/$b.tekC.out" "$W/$b.ay.out"; then
+                    echo "  🔴 $b: BİRİM+ARAYÜZ çıkış $r / stdout ≠ TEK(C) ($rc_ref)"; dh=1
+                fi
+                arayuzden=$((arayuzden + k)); [ "$k" -gt 0 ] && ayprog=$((ayprog+1))
+            fi
+        fi
+    fi
     [ "$dh" -eq 0 ] || hata=1
 done
 cd "$KOK" || exit 2
+[ "$arayuzden" -gt 0 ] || { echo "🔴 hiçbir modül arayüzden okunmadı — BİRİM+ARAYÜZ kanıt değil"; hata=1; }
+[ "$negatif" -gt 0 ] || { echo "🔴 arayüzden okunan negatif program yok — red yönü kanıt değil"; hata=1; }
 [ "$n" -gt 0 ] || { echo "🔴 hiç program ölçülmedi"; hata=1; }
 [ "$bildirimli" -gt 0 ] || { echo "🔴 hiçbir programda modül bildirimi yok — kapı kanıt değil"; hata=1; }
 if [ "$hata" -eq 0 ]; then
-    echo "=== ayrı birim (K5): $n program · TEK(C)=TEK(S)=BİRİM(CC/SS/CS/SC) · $baglama birim bağlaması · $bildirimli modüllü ==="
+    echo "=== ayrı birim (K5): $n program · TEK(C)=TEK(S)=BİRİM(CC/SS/CS/SC)=BİRİM+ARAYÜZ(C) · $baglama birim bağlaması · $bildirimli modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif program arayüz yolunda da reddedildi ==="
     exit 0
 fi
 echo "=== ayrı birim (K5): BAŞARISIZ ==="

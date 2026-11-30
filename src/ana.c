@@ -7,6 +7,7 @@
 #include "sembol.h"
 #include "tip_kontrol.h"
 #include "llvm.h"
+#include "arayuz.h"
 #include "lsp.h"
 #include "arayuz.h"
 #include "wcet.h"
@@ -259,6 +260,10 @@ static int kullan_isleri_topla(Arena *a, Dugum *const *uyeler, int sayi,
 
 /* Faz-1: kesfet + parse + sentetik DUGUM_MODUL olarak prog'a ekle.
  * Hata sayisi doner (0 = temiz). prog mutate edilir. */
+/* [D-822] D7e2 `--arayuz-dizini D`: yükleyici `D/<yol>.kemi` varsa ve çevrilebiliyorsa
+ * modülün KAYNAĞI yerine arayüzünü (imza kaynağı, gövdesiz) okur; yoksa kaynağa düşer. */
+static const char *g_arayuz_dizini = NULL;
+
 /* [D-820] `--bagimliliklar`: yükleyici her yüklediği modülü `yol\tdosya` basar. */
 static FILE *g_bagimlilik_out = NULL;
 
@@ -318,6 +323,18 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
         char *icerik = NULL;
         const char *bulunan_yol = NULL;
         char *yol_kalici = NULL;
+        int imza_kipi = 0;   /* [D-822] */
+        if (g_arayuz_dizini) {
+            snprintf(aday, sizeof(aday), "%s/%s.kemi", g_arayuz_dizini, yol_fiz);
+            char *ar = dosya_icerik_oku(a, aday);
+            char *ks = ar ? arayuz_kaynaga(ar) : NULL;
+            if (ks) {
+                size_t kn = strlen(ks);
+                icerik = (char *)arena_ayir(a, kn + 1);
+                if (icerik) { memcpy(icerik, ks, kn + 1); imza_kipi = 1; }
+                free(ks);
+            }
+        }
         for (int deneme = 0; deneme < 3 && !icerik; deneme++) {
             if (deneme == 0) {
                 snprintf(aday, sizeof(aday), "%s/%s.kem", dizin, yol_fiz);
@@ -355,6 +372,7 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
         lexer_baslat(&ml, icerik, yol_kalici);
         Parser mp;
         parser_baslat(&mp, &ml, a, yol_kalici, icerik);
+        mp.ust_imza = imza_kipi;   /* [D-822] */
         Dugum *fprog = parser_calistir(&mp);
         if (!fprog || mp.hata_sayisi > 0) {
             hata += mp.hata_sayisi > 0 ? mp.hata_sayisi : 1;
@@ -770,6 +788,7 @@ static void kullanim_yazdir(const char *prog_adi) {
         "  --bagimliliklar  Gecisli modul listesi (yol<TAB>dosya, D7e1)\n"
         "  --birim      (--llvm) ice aktarilan moduller yalniz declare (ayri birim, D7e1)\n"
         "  --birim-modul Y  (--llvm) bu dosyayi Y modulunun birimi olarak derle (D7e1)\n"
+        "  --arayuz-dizini D  ice aktarilan modulun arayuzunu D/<yol>.kemi'den oku (D7e2)\n"
         "  --no-verify  LLVM IR dogrulama kapisini kapat (sadece --llvm)\n"
         "  --mimari M   Hedef mimari: arm64|x86_64|x86_64-none (satirici_asm arch-gate + triple; varsayilan konak)\n"
         "  dosya     Kaynak dosya yolu (yoksa stdin'den okur)\n",
@@ -811,6 +830,14 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[arg_idx], "--no-verify") == 0) {
             g_llvm_dogrula = 0;  /* C2 kapisini kapat (benchmark kacisi) */
             arg_idx++;
+        } else if (strcmp(argv[arg_idx], "--arayuz-dizini") == 0) {
+            /* [D-822] D7e2: içe aktarılan modülün arayüzü `D/<yol>.kemi` (varsa). */
+            if (arg_idx + 1 >= argc) {
+                fprintf(stderr, "--arayuz-dizini: dizin gerekli\n");
+                return 2;
+            }
+            g_arayuz_dizini = argv[arg_idx + 1];
+            arg_idx += 2;
         } else if (strcmp(argv[arg_idx], "--birim") == 0) {
             /* [D-820] D7e1: içe aktarılan modüller yalnız `declare`. */
             llvm_birim_ayarla(1);

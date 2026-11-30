@@ -11515,9 +11515,13 @@ işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
         değişken ad: metin = dizi_al(p.a_deg, u);
         değişken ucb: tam32 = dizi_al(p.a_cb, u);
         değişken ucs: tam32 = dizi_al(p.a_cs, u);
+        // [D-822] D7e2: modülün kendi (yeniden dışa verilmeyen) `kullan`ı → ITHAL (C aynası).
+        eğer metin_esit(a, "KULLAN") ve (ay_listede(p.gen_node, u) == yanlış) {
+            ay_satir(ay_t("ITHAL", ad));
+        }
         eğer ay_listede(p.gen_node, u) {
             // [D-819] D7d: `genel kullan m::{a}` → `YENIDEN\tm\ta` (ad başına; glob `*`).
-            eğer metin_esit(a, "KULLAN") {
+            eğer metin_esit(a, "KULLAN") {   // [D-819] YENIDEN
                 değişken yk: tam32 = 0;
                 iken yk < dizi_boyut(p.si_ad) {
                     eğer (dizi_al(p.si_sat, yk) == dizi_al(p.a_sat, u)) ve (dizi_al(p.si_sut, yk) == dizi_al(p.a_sut, u)) {
