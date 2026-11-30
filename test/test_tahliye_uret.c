@@ -17,6 +17,11 @@ extern void *kur(void *rho);
 extern int64_t ozet(void *rho, void *k);
 extern int32_t paylasim_dene(void *rho, void *k);
 extern int32_t buyut(void *rho, void *k);
+extern void *olaylar_al(void *rho, void *k);
+
+/* [D-831] `çeşit Olay` yerleşimi (C kod üretimi: %Olay = { i8, i32, i32, ptr, ptr, {i8, ptr} }).
+ * eleman_byte ile denetlenir — yerleşim kayarsa test bunu ayrıca söyler. */
+struct OlayC { int8_t e; int32_t sayi; int32_t m_n; void *m_d; void *iki_d; struct { int8_t e; void *p; } iki_s; };
 extern void *zincir(void *rho, int32_t n);
 extern int64_t zincir_toplam(void *rho, void *c);
 /* Üretilen yürüyücüler — adlarında '.' var, C tanımlayıcısı değil → asm etiketi */
@@ -37,6 +42,17 @@ static void test_graf(void) {
     void *k = kur(R);
     DENETLE(k && kdl_bolge_icerir(R, k), "kur: graf R'de");
     int64_t once = ozet(X, k);
+    /* Etkin olmayan varyant yuvaları dilde TANIMSIZDIR (bu fikstürde tesadüfen sıfır) → sahte
+     * işaretçiyle zehirlenir: etiketi yok sayan yürüyücü onları izleyip düşer (sabotaj T1b). */
+    KdlDizi *od = (KdlDizi *)olaylar_al(X, k);
+    int yerlesim = od && od->boyut == 4 && od->eleman_byte == (int32_t)sizeof(struct OlayC);
+    DENETLE(yerlesim, "çeşit yerleşimi (eleman_byte) beklenen");
+    if (yerlesim) {
+        struct OlayC *ol = (struct OlayC *)od->veri;
+        void *zehir = (void *)(uintptr_t)0x10;
+        for (int i = 0; i < 3; i++) { ol[i].iki_d = zehir; ol[i].iki_s.e = 0; ol[i].iki_s.p = zehir; }
+        for (int i = 0; i < 2; i++) ol[i].m_d = zehir;
+    }
     KdlTahliye *t = kdl_tahliye_basla(R, R2);
 
     kdl_tahliye_dizi(t, &k, tasi_kok);
@@ -44,13 +60,16 @@ static void test_graf(void) {
     uint64_t n = kdl_tahliye_tasinan(t);
     kdl_tahliye_bitir(t);
     kdl_bolge_serbest(R);                       /* R tamamen gider */
-    /* 17 dizi × (başlık + tampon): Kok, kutu.ic, kutular + iç Dizi<Kutu> + Kutu.ic, dugumler,
-     * etiketler, cocuk, dar, ortak (PAYLAŞILAN → 1), ic + 5 satır, noktalar. Döngü (cocuk ↔
-     * eleman.cocuk) ve paylaşım tek kopya. */
+    /* 24 dizi × (başlık + tampon): Kok, kutu.ic, kutular + iç Dizi<Kutu> + Kutu.ic, dugumler,
+     * etiketler, cocuk, dar, ortak (PAYLAŞILAN → 1), ic + 5 satır, noktalar; [D-831] etiketli:
+     * sd (seçimlik + çeşit yükü — PAYLAŞILAN → 1), hd (sonuç hata), rd (sonuç tamam), od (çeşit
+     * Metinli), o16 (çeşit Iki + seçimlik dizisi — PAYLAŞILAN → 1), olaylar, secs. Döngü ve
+     * paylaşım tek kopya; `hiç` ve etkin olmayan varyantın yuvası yürünmez. */
     printf("    tasinan=%llu ozet=%lld\n", (unsigned long long)n, (long long)once);
-    /* 18805071: aynı grafın özeti iki derleyicide `main`den basıldı (D-829 ölçümü) */
-    DENETLE(once == 18805071, "tahliye öncesi özet doğru");
-    DENETLE(n == 34, "taşıma sayısı 34 (paylaşım + döngü tek kopya)");
+    /* 1784805071: aynı grafın özeti iki derleyicide `main`den basıldı (D-829/D-831 ölçümü;
+     * etiketli kısım 1766 elle de doğrulandı) */
+    DENETLE(once == 1784805071, "tahliye öncesi özet doğru");
+    DENETLE(n == 48, "taşıma sayısı 48 (paylaşım + döngü tek kopya)");
     DENETLE(kdl_bolge_icerir(R2, k), "kök R''de");
     DENETLE(ozet(X, k) == once, "R serbestinden sonra özet aynı (UAF yok)");
     DENETLE(paylasim_dene(X, k) == 99, "paylaşım korundu (ortak_a yazımı ortak_b'de)");

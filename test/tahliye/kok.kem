@@ -10,10 +10,23 @@ yapı Nokta { x: tam32; y: tam32; }
 yapı Etiket { ad: metin; puan: tam32; konum: Nokta; }
 yapı Dugum { deger: tam64; etiketler: Dizi<Etiket>; cocuk: Dizi<Dugum>; dar: Dizi<tam8>; }
 yapı Kutu { ic: Dizi<tam32>; }
-// Desteksiz (A1b-2): payloadlı tip alanı → yürüyücü ÜRETİLMEZ, onu içeren yapıya da yayılır.
-yapı Opt { s: seçimlik<tam32>; }
+// Desteksiz: işlev (kapanış) alanı → yürüyücü ÜRETİLMEZ (§10.3: kapanış içeren döngüde tahliye
+// kapalı), onu içeren yapıya da yayılır.
+yapı Opt { f: işlev() -> tam32; }
+// [D-831] Etiketli tipler: çeşit (etiket = varyant sırası; yalnız etkin varyantın yükü yürünür —
+// diğer varyantların yuvaları İLKLENDİRİLMEMİŞTİR), seçimlik {i8, T} (0 = değer), sonuç {i8, T, H}.
+çeşit Olay { Yok, Sayi(tam32), Metinli(tam32, Dizi<tam32>), Iki(Dizi<tam16>, seçimlik<Dizi<tam32>>) }
+yapı Etiketli {
+    s: seçimlik<Dizi<tam32>>;
+    h: seçimlik<Dizi<tam32>>;
+    r: sonuç<metin, Dizi<tam8>>;
+    r2: sonuç<Dizi<tam32>, metin>;
+    olaylar: Dizi<Olay>;
+    secs: Dizi<seçimlik<Dizi<tam16>>>;
+}
 yapı Sarar { o: Opt; xs: Dizi<tam32>; }
 yapı Kok {
+    et: Etiketli;
     kutu: Kutu;
     kutular: Dizi<Dizi<Kutu>>;
     dugumler: Dizi<Dugum>;
@@ -60,8 +73,32 @@ işlev kur() -> Dizi<Kok> {
     dizi_ekle(kdd, kd);
     değişken ky: Dizi<tam32> = [];
     dizi_ekle(ky, 22);
+    değişken sd: Dizi<tam32> = [];
+    dizi_ekle(sd, 40);
+    değişken hd: Dizi<tam8> = [];
+    dizi_ekle(hd, (3 olarak tam8));
+    dizi_ekle(hd, (9 olarak tam8));
+    değişken rd: Dizi<tam32> = [];
+    dizi_ekle(rd, 1);
+    dizi_ekle(rd, 2);
+    değişken od: Dizi<tam32> = [];
+    dizi_ekle(od, 6);
+    değişken o16: Dizi<tam16> = [];
+    dizi_ekle(o16, (4 olarak tam16));
+    değişken ol: Dizi<Olay> = [];
+    dizi_ekle(ol, Olay::Yok);
+    dizi_ekle(ol, Olay::Sayi(8));
+    dizi_ekle(ol, Olay::Metinli(2, od));
+    değişken ic_s: seçimlik<Dizi<tam32>> = değer(sd);
+    dizi_ekle(ol, Olay::Iki(o16, ic_s));
+    değişken secs: Dizi<seçimlik<Dizi<tam16>>> = [];
+    değişken s1: seçimlik<Dizi<tam16>> = değer(o16);
+    değişken s2: seçimlik<Dizi<tam16>> = hiç;
+    dizi_ekle(secs, s1);
+    dizi_ekle(secs, s2);
+    değişken etl: Etiketli = Etiketli { s: değer(sd), h: hiç, r: hata(hd), r2: tamam(rd), olaylar: ol, secs: secs };
     değişken k: Dizi<Kok> = [];
-    dizi_ekle(k, Kok { kutu: Kutu { ic: ky }, kutular: kdd, dugumler: ds, ortak_a: ortak, ortak_b: ortak, ic: ic, noktalar: nk });
+    dizi_ekle(k, Kok { et: etl, kutu: Kutu { ic: ky }, kutular: kdd, dugumler: ds, ortak_a: ortak, ortak_b: ortak, ic: ic, noktalar: nk });
     ver k;
 }
 
@@ -95,7 +132,63 @@ işlev ozet(k: Dizi<Kok>) -> tam64 {
     değişken kd: Dizi<Kutu> = dizi_al(kk.kutular, 0);
     değişken ku: Kutu = dizi_al(kd, 0);
     s = s + (dizi_al(ku.ic, 0) olarak tam64) * 100000;
+    s = s + etiketli_oz(kk.et) * 1000000;
     ver s;
+}
+
+işlev sec_oz(o: seçimlik<Dizi<tam32>>) -> tam64 {
+    eşleş o {
+        değer(x) => { ver (dizi_al(x, 0) olarak tam64); }
+        hiç => { ver 1000; }
+    }
+}
+işlev sec16_oz(o: seçimlik<Dizi<tam16>>) -> tam64 {
+    eşleş o {
+        değer(x) => { ver (dizi_al(x, 0) olarak tam64) * 13; }
+        hiç => { ver 500; }
+    }
+}
+işlev sonuc_oz(r: sonuç<metin, Dizi<tam8>>) -> tam64 {
+    eşleş r {
+        tamam(m) => { ver (metin_uzunluk(m) olarak tam64); }
+        hata(e) => { ver (dizi_al(e, 1) olarak tam64) * 7; }
+    }
+}
+işlev sonuc2_oz(r: sonuç<Dizi<tam32>, metin>) -> tam64 {
+    eşleş r {
+        tamam(d) => { ver (dizi_al(d, 1) olarak tam64) * 11; }
+        hata(m) => { ver 0; }
+    }
+}
+işlev olay_oz(o: Olay) -> tam64 {
+    eşleş o {
+        Olay::Yok => { ver 1; }
+        Olay::Sayi(n) => { ver (n olarak tam64); }
+        Olay::Metinli(n, d) => { ver (n olarak tam64) + (dizi_al(d, 0) olarak tam64) * 3; }
+        Olay::Iki(d, x) => { ver (dizi_al(d, 0) olarak tam64) * 5 + sec_oz(x); }
+    }
+}
+işlev etiketli_oz(et: Etiketli) -> tam64 {
+    değişken s: tam64 = sec_oz(et.s) + sec_oz(et.h) + sonuc_oz(et.r) + sonuc2_oz(et.r2);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(et.olaylar) {
+        değişken o: Olay = dizi_al(et.olaylar, i);
+        s = s + olay_oz(o);
+        i = i + 1;
+    }
+    değişken j: tam32 = 0;
+    iken j < dizi_boyut(et.secs) {
+        değişken x: seçimlik<Dizi<tam16>> = dizi_al(et.secs, j);
+        s = s + sec16_oz(x);
+        j = j + 1;
+    }
+    ver s;
+}
+
+// [D-831] C testi etkin olmayan varyant yuvalarını zehirlemek için çeşit dizisini alır.
+işlev olaylar_al(k: Dizi<Kok>) -> Dizi<Olay> {
+    değişken kk: Kok = dizi_al(k, 0);
+    ver kk.et.olaylar;
 }
 
 // Paylaşım: ortak_a'ya yazılan ortak_b'den okunmalı (iki alan AYNI başlığı gösteriyor).
