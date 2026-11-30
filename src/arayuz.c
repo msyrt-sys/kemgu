@@ -15,6 +15,7 @@
  *   CESIT   ad  varyant_sayısı
  *   VARYANT çeşit  ad  yük_sayısı  yük_tipi...
  *   JENERIK ISLEV|YAPI|CESIT  ad
+ *   YENIDEN modül_yolu  ad    ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
  *
  * Tipler tip DÜĞÜMÜNDEN, KEMGU sözdiziminde basılır (`Dizi<tam32>`); parametre
  * adları, gövdeler, yorumlar ve boşluk çıktıya GİRMEZ → gövdesi değişen modülün
@@ -219,6 +220,20 @@ static void yapi_yaz(FILE *o, const Dugum *y) {
     }
 }
 
+/* [D-819] D7d: yeniden dışa verilen adlar arayüzün parçasıdır (içe aktaran onları
+ * bu modülün üyesi olarak görür). Yol yazıldığı gibi; glob açılmamış `*`. */
+static void yeniden_yaz(FILE *o, const Dugum *k) {
+    int n = k->veri.kullan.glob_mi ? 1 : k->veri.kullan.secili_sayi;
+    for (int i = 0; i < n; i++) {
+        fputs("YENIDEN\t", o);
+        ad_yaz(o, k->veri.kullan.yol, k->veri.kullan.yol_uzunluk);
+        fputc('\t', o);
+        if (k->veri.kullan.glob_mi) fputc('*', o);
+        else ad_yaz(o, k->veri.kullan.secili_adlar[i], k->veri.kullan.secili_uzunluklar[i]);
+        fputc('\n', o);
+    }
+}
+
 static void cesit_yaz(FILE *o, const Dugum *c) {
     if (c->veri.cesit.tip_param_sayi > 0) {
         fputs("JENERIK\tCESIT\t", o);
@@ -254,6 +269,7 @@ void arayuz_yaz(FILE *o, const Dugum *prog) {
             case DUGUM_ISLEV: if (u->veri.islev.genel_mi) islev_yaz(o, u); break;
             case DUGUM_YAPI:  if (u->veri.yapi.genel_mi) yapi_yaz(o, u); break;
             case DUGUM_CESIT: if (u->veri.cesit.genel_mi) cesit_yaz(o, u); break;
+            case DUGUM_KULLAN: if (u->veri.kullan.genel_mi) yeniden_yaz(o, u); break;
             case DUGUM_SABIT:
                 if (u->veri.sabit.genel_mi) {
                     fputs("SABIT\t", o);

@@ -1062,6 +1062,21 @@ static Dugum *parse_genel(Parser *p) {
         case TOK_YAPI:   tanim = parse_yapi_tanimi(p);  break;
         case TOK_CESIT:  tanim = parse_cesit_tanimi(p); break;
         case TOK_SABIT:  tanim = parse_sabit_tanimi(p); break;
+        case TOK_KULLAN: {
+            /* [D-819] D7d yeniden dışa verme: yalnız seçili liste ya da glob
+             * (`genel kullan m;` / `olarak` biçimi P051 — düğüm sıradan
+             * `kullan` olarak kalır, ithalat yine yapılır). */
+            tanim = parse_kullan(p);
+            if (tanim && tanim->tip == DUGUM_KULLAN) {
+                if (tanim->veri.kullan.secili_sayi > 0 || tanim->veri.kullan.glob_mi)
+                    tanim->veri.kullan.genel_mi = 1;
+                else
+                    parser_hata(p, sonra, "P051",
+                        "'genel kullan' yalniz secili liste ya da glob alir "
+                        "(kullan m::{a, b}; / kullan m::*;)", NULL);
+            }
+            return tanim;
+        }
         default:
             parser_hata(p, sonra, "P051",
                 "'genel' sonrasi tanim bekleniyor (islev/yapi/cesit/sabit)",

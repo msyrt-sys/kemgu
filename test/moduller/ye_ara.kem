@@ -1,0 +1,5 @@
+// [D-819] D7d: `genel kullan` adları bu modülden YENİDEN dışa verilir (bağlama adı ASIL
+// modülünkü: `@ye_asil.ye_kirk`); sade `kullan` adı bu modülün ÖZEL üyesidir (T041).
+genel kullan ye_asil::{ye_kirk, YE_IKI};
+kullan ye_asil::{ye_bir};
+genel işlev ye_ara_f() -> tam32 { ver ye_bir() - 1; }

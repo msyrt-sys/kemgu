@@ -284,7 +284,9 @@
 - [x] D7c -> D-818 (`yapı [tekkez] opak K`: baglamsal belirtec, anahtar kelime DEGIL; ice aktarilan opak yapinin `genel`
       isaretsiz alani okuma/yazma/kurma/desende T045, C ↔ self birebir; arayuze `OPAK` kaydi; sade `yapı` saydam kalir —
       alanlari varsayilan gizli yapmak 239 dosyayi kiriyordu, olculdu → D7c2 karari). Ilk tanim: Ayrik derleme: opak tipler.
-- [ ] D7d [M] Ayrik derleme: re-export.
+- [x] D7d -> D-819 (`genel kullan m::{f}` / `genel kullan m::*`: adlar ara modulun uyesi olarak gorunur, baglama ASIL
+      modulun adi; iki seviyeli zincir + nitelikli `ara::f`; arayuze `YENIDEN` kaydi. Yol ustunde ONCEDEN VAR sizinti kapandi:
+      modulun SADE `kullan` ile aldigi ad disariya aciliyordu — artik ozel, T041). Ilk tanim: Ayrik derleme: re-export.
 - [ ] D7e [L] Artimli yeniden derleme (degisen birim + bagimlilari).
 - [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
 - [x] D8a -> ZATEN VARDI (ADIM 15; iki derleyicide de ayristiriliyor — tc62/tc64 kullaniyor). Olculdu D-730 sonrasi.
@@ -805,6 +807,11 @@
       `drivers/` + `tests/drivers/`, en buyugu 3166 tani) — Codex dalgalarinin aktif dizini, goc onlarla cakisir.
       Bugun opaklik yalniz `yapı opak` ile ACIK isaretle; sade `yapı` saydam.
 
+- [ ] G32 [S] SELF ICE AKTARILAN MODULUN AYRISTIRMA HATALARINI YOK SAYIYOR (D-819 yol ustu, onceden var). Modul `bz.kem`
+      `genel işlev f( -> tam32 {..}` (P012/P016) + `ana.kem` `kullan bz::{g}; ... g()` → C `P012 1 17 · P016 1 17 · T040 1 1 ·
+      T002 2 30`, self `OK`. Self `modul_yukle` modulu ayristirip `mp`nin `ph_kod`unu hic okumuyor → bozuk modul sessizce
+      yarim yuklenir (loud→silent). Onarim: `mp` parse tanilari → C'nin konum/sira kurali (modul dosyasinin konumu ile mi,
+      `kullan` konumu ile mi — C'den OLC) + T040.
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4641,3 +4648,26 @@
   (loud→silent) · C arayuzden OPAK'i dusur → arayuz "imza_yapi_opak tabanla AYNI" · alanin `genel` isaretini yok say
   (toptan red) → checker_diff 468/470 (pozitif `etiket` erisimi yakaliyor). YOL USTU (Sirada sonuna): G31 — self nitelikli
   yapi tipli baglamada T009 de T045 de kaciyor (onceden var); fiksturler secili import yolunu kullanir.
+- 2026-11-30 D-819: D7d — yeniden disa verme `genel kullan m::{f};` / `genel kullan m::*;` (once iki derleyicide P051).
+  Yalniz secili liste ya da glob; `genel kullan m;` / `olarak` P051 (konum `kullan`, dugum sirada ithalat kalir). Adlar ara
+  modulun `genel` uyesi olarak gorunur (secili, nitelikli `ara::f`, zincir), BAGLAMA ADI ASIL MODULUN (`@ye_asil.ye_kirk`;
+  aradaki modulde sembol YOK). C: `kullan.genel_mi`; `kullan_isle` takma adi `genel = genel_mi` + uye kendisi takma adsa
+  `ithal_onek`i DEVRALIR (cozum_bagla zaten once ithal_onek'e bakiyordu → nitelikli yol bedava). Self: `ye_mod/ye_ad/ye_yol`
+  tablosu iki yerde kurulur (`--check`: `modul_yukle`, glob hedef modulun `genel` adlarina acilir; `--llvm`: birlesik
+  agacta sarmal MODUL'lerin gen-isaretli KULLAN'lari) ve TEK cozumleyiciye gider (D-407): `yeniden_si_coz` secili
+  kayitlari asil module yonlendirir (sonrasi mevcut T041/imza/fn_coz makinesi), `yeniden_mangle` nitelikli yolu
+  (`yol_noktali`). Arayuz: `YENIDEN\tyol\tad` (ad basina; glob `*`).
+  YOL USTUNDE KAPANAN SIZINTI (onceden var, olculdu): modulun SADE `kullan kaynak::{kirk}` ile aldigi ad, o modulu ice
+  aktaranlara aciliyordu — C ve self `--check` OK; C codegen `tanimsiz tanimlayici` ile dusuyor, self `--llvm` CALISTIRIP
+  exit 42 veriyordu. Kok C'de `Sembol alias = *hs` (`genel` bayragi asil uyeden kopyalaniyordu), self'te `priv_mod`a yalniz
+  tanim dugumlerinin girmesi. Artik ozel: secili ithalat + nitelikli erisim T041, kullanim T002 (C ↔ self birebir).
+  Etki alani: 1547 `.kem` eski/yeni C `--checkdump` → 0 fark (sizintiya dayanan kod yok).
+  V1 SINIRI (C ile ayni): `kullan ara::*` yeniden disa verilmis adlari GETIRMEZ (C glob acilimi yalniz tanimlari toplar).
+  Fiksturler (test/moduller): ye_asil · ye_ara (genel + sade kullan) · ye_dis (iki seviye) · ye_glob · ana_yeniden
+  (pozitif; secili + nitelikli + zincir + glob, C=SELF=42, iki tarafta `@ye_asil.ye_kirk`) · ana_yeniden_hata
+  (T041 4:1 · T002 6:30 · T041 6:47) · ye_p051_hata (P051 3:7) · test/arayuz/imza_yeniden.kem.
+  Kapilar: checker_diff 477/477 (0 muaf) · arayuz 1547 parite + imza ikizi 14 · modul_codegen 72/72 · parser_diff 15/15 ·
+  check_genis 159/159 · surucu_diff 17/17. Sabotaj 5/5: C `genel` yok say → checker_diff 475/477 · C onek devralma kapali →
+  modul_codegen 71/72 · self sade-kullan ozel kaydi kapali → checker_diff 476/477 · self `yeniden_mangle` kapali →
+  modul_codegen 71/72 (link) · C arayuzden YENIDEN dusuruldu → arayuz "imza_yeniden tabanla AYNI".
+  YOL USTU (Sirada'ya): G32 — self ice aktarilan modulun ayristirma hatalarini yok sayiyor (onceden var).

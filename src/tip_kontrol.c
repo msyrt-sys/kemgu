@@ -6319,10 +6319,11 @@ static void kullan_isle(TipKontrol *tk, const Dugum *k, Scope *hedef) {
             /* [D-756] ikinci gecis: tani YOK; yalniz ayni ithalatin kopyasi */
             if (!hs || !hs->genel) continue;
             Sembol *kopya = sembol_bul_yazilabilir(hedef, ad, uz);
+            const char *bek_onek = hs->ithal_onek ? hs->ithal_onek : kanonik->ad;
+            int bek_uz = hs->ithal_onek ? hs->ithal_onek_uz : kanonik->ad_uzunluk;
             if (kopya && kopya->ithal_onek &&
-                kopya->ithal_onek_uz == kanonik->ad_uzunluk &&
-                memcmp(kopya->ithal_onek, kanonik->ad,
-                       (size_t)kanonik->ad_uzunluk) == 0 &&
+                kopya->ithal_onek_uz == bek_uz &&
+                memcmp(kopya->ithal_onek, bek_onek, (size_t)bek_uz) == 0 &&
                 kopya->ast_dugumu == hs->ast_dugumu) {
                 kopya->tip = hs->tip;
             }
@@ -6340,6 +6341,17 @@ static void kullan_isle(TipKontrol *tk, const Dugum *k, Scope *hedef) {
         Sembol alias = *hs;
         alias.ithal_onek = kanonik->ad;       /* mangling oneki = modul adi */
         alias.ithal_onek_uz = kanonik->ad_uzunluk;
+        /* [D-819] D7d: uye kendisi bir YENIDEN DISA VERILMIS takma adsa
+         * (`genel kullan asil::{f}`), baglama ASIL modulun onekiyle yapilir;
+         * aradaki modulde `@ara.f` diye bir sembol YOKTUR. */
+        if (hs->ithal_onek) {
+            alias.ithal_onek = hs->ithal_onek;
+            alias.ithal_onek_uz = hs->ithal_onek_uz;
+        }
+        /* `genel kullan` -> takma ad bu modulun disindan gorunur (T041 gecer);
+         * sade `kullan` -> ozel (onceki davranis: alias.genel hs'den kalirdi,
+         * yani modulun ithal ettigi her `genel` ad DISARIYA sizardi). */
+        alias.genel = k->veri.kullan.genel_mi;
         alias.gizli = 0;
         alias.ithal_cakisma = 0;
         alias.satir = k->satir;

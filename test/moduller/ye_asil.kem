@@ -1,0 +1,4 @@
+// [D-819] D7d yeniden dışa verme fikstürü — ASIL modül (adların tanımlandığı yer).
+genel işlev ye_kirk() -> tam32 { ver 40; }
+genel sabit YE_IKI: tam32 = 2;
+genel işlev ye_bir() -> tam32 { ver 1; }

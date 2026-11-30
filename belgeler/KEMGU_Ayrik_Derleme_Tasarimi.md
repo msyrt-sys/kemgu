@@ -101,6 +101,7 @@ ALAN     yapı  ad  genel(0|1)  tip
 CESIT    ad  varyant_sayısı
 VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
 JENERIK  ISLEV|YAPI|CESIT  ad
+YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
 ```
 `çıplak` çağrı ABI'sini değiştirir (ρ parametresi yok), `gerçekzamanlı` çağıranı ilgilendirir (RT004) →
 ikisi de imzanın parçasıdır. Dönüşsüz işlev `boş` yazılır. `sabit` değeri literal biçimlerde (tamsayı,
@@ -130,7 +131,12 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
   UYGULANMADI:** yapılar değerle `%Yapi` olarak geçer ve LLVM birleşik ABI'si eleman tiplerine bakar
   (ölçüldü, aarch64 `clang -O2`: `{double,double}` d0/d1'de, aynı boyutlu `[16 x i8]` yığında) → ALAN
   kayıtları bağlama için gerekli; görünürlük zaten `genel(0|1)` sütununda.
-- **D7d re-export:** `genel kullan m::{f}` → arayüze `YENIDEN` kaydı (kaynak modül + ad).
+- **D7d re-export** — ✓ D-819. `genel kullan m::{f}` / `genel kullan m::*` (yalnız seçili liste ya da
+  glob; başka biçim P051). Adlar ara modülün `genel` üyesi olarak görünür (seçili, nitelikli, zincir);
+  bağlama adı ASIL modülünkü (aradaki modülde sembol yok). Sade `kullan` ile alınan ad ara modülün
+  ÖZEL üyesidir (T041) — öncesinde dışarıya sızıyordu (ölçüldü). Arayüz: `YENIDEN\tyol\tad` (ad
+  başına; glob `*`). V1 sınırı: `kullan ara::*` yeniden dışa verilmiş adları getirmez (glob yalnız
+  tanımları toplar, C ile aynı).
 - **D7e artımlı derleme:** arayüz TÜKETİMİ + birim başına `.o` + bağlama; bağımlılık grafiği arayüz
   karmasıyla (gövde değişikliği bağımlıları yeniden derletmez — K3). İlk kapı K5.
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
