@@ -1,0 +1,6 @@
+// [D-819] D7d NEGATİF: modülün SADE `kullan` ile aldığı ad (`ye_bir`) onun özel üyesidir —
+// seçili ithalat ve nitelikli erişim T041, kullanım T002 (C ↔ self birebir). Öncesinde iki
+// derleyici de bunu sessizce kabul ediyordu (self `--llvm` çalıştırıyordu).
+kullan ye_ara::{ye_bir};
+kullan ye_ara;
+işlev main() -> tam32 { ver ye_bir() + ye_ara::ye_bir(); }

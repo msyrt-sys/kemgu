@@ -1,0 +1,2 @@
+// [D-819] D7d: glob ile yeniden dışa verme — `ye_asil`in tüm `genel` adları.
+genel kullan ye_asil::*;

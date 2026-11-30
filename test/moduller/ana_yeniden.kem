@@ -1,0 +1,9 @@
+// [D-819] D7d POZİTİF: seçili (`ye_kirk`, `YE_IKI`), nitelikli (`ye_ara::ye_kirk`),
+// iki seviyeli zincir (`ye_dis::ye_kirk`) ve glob (`ye_glob::{ye_bir}`) yeniden dışa
+// verme; hepsi ASIL modüle bağlanır. Çıkış 42 (C = self).
+kullan ye_ara::{ye_kirk, YE_IKI, ye_ara_f};
+kullan ye_dis;
+kullan ye_glob::{ye_bir};
+işlev main() -> tam32 {
+    ver ye_kirk() + YE_IKI + (ye_ara::ye_kirk() - ye_dis::ye_kirk()) + ye_bir() - 1 + ye_ara_f();
+}

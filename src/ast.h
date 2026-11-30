@@ -219,6 +219,10 @@ struct Dugum {
              * (`ana.c` modulleri_yukle) modülü ayrıştırınca listeyi `secili_adlar`a AÇAR;
              * sonrası seçili importla aynı yoldur (T041, bağlama, codegen). */
             int glob_mi;
+            /* [D-819] D7d: `genel kullan m::{f};` / `genel kullan m::*;` — seçili
+             * adlar içe aktaranın modülünden YENİDEN dışa verilir (bağlama adı
+             * asıl modülünkü kalır). --ast dökümünde YOK. */
+            int genel_mi;
         } kullan;
 
         struct {

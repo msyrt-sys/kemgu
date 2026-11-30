@@ -34,6 +34,8 @@ program         = { üst_öğe } ;
 modül_tanımı    = "modül" tanımlayıcı "{" { üst_öğe } "}" ;
 
 kullan_bildirimi = "kullan" modül_yolu ";" ;
+                   (* [D-819] "genel" kullan_bildirimi: yalnız seçili liste ( m::{a, b} ) ya da
+                      glob ( m::* ) — adlar bu modülden YENİDEN dışa verilir; başka biçim P051 *)
 
 modül_yolu      = tanımlayıcı { "::" tanımlayıcı } ;
 
