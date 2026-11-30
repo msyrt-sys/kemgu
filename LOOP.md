@@ -17,8 +17,15 @@
       513708, 497790, 488028]; toplam da yanlis — 2063689 yerine 2071813). Ayni kapi tek basina 8/8 gecti, ayni
       takimin onceki hucreleri (vCPU=4) dogru. Yuk altinda zamanlama penceresi: surecler arasi bellek/TLB yalitimi,
       sayfa yeniden kullanimi ya da sonuc kaydinin okunma ani (kahin "ARM ASAL SON"dan sonra durdurup okur) supheli.
-      A4b ilgisiz (kullanici programi kem_heap'ten yalniz memset alir; cekirdekte bayrak hic kurulmaz). Yapilacak:
-      yuk altinda tekrar uret (stres: paralel -j10 kosum + kapiyi dongude), hucre/kayit dokumunu sakla, koku olc.
+      A4b ilgisiz (kullanici programi kem_heap'ten yalniz memset alir; cekirdekte bayrak hic kurulmaz).
+      ✓ YENIDEN URETILDI (D-849, `tests/qemu/arm_paralel_tara.py 300 8 4`): sessiz makinede 0/300, 20 mesgul
+      donguyle 4/300 — hatali parcalar HEP BUYUK (510178/500479/520296 > 497790; 490012 > 488028) → elek isaretleri
+      KAYBOLUYOR (baska surecin memset'i / yazimin baska sayfaya dusmesi / goc sonrasi eski veri). ELENEN (kaynak
+      okundu): FP/NEON kaydi (KAP_KAYDET q0-q31 + FPCR/FPSR tam), sayfa paylasimi (kat_esle bos girdi sartli, surec
+      basina L3; KAP_OZEL L2 indeks 16), oznitelik (KMMU_S_VERI 0x747 = ic-paylasimli, +nG, ASID = PID). Sonraki:
+      hata turunda CPU maskeleri + surec kaydi (r[3], r[6]) dokumu; kul_par_asal'i surec-ici dogrulama ile (blok
+      sonrasi say) daraltmak; TTBR0 gecisi (kap_el0_gir dsb ishst + isb; kap_el1_geri isb) ve BSP'nin surec
+      sayfalarina G/C'si (kem_surec_hw.kem:134).
 - [x] S-ICICE-ALAN [S] ✓ D-843 (ERISIM iki dalinda son_elem2 = yapi_alan_elem2) ⚠ SESSIZ YANLIS (D-842'de OLCULDU, self): `dizi_al(dizi_al(d.kayit, k), 1)` — ic cagrinin
       argumani YAPI ALANI (`kayit: Dizi<Dizi<tam64>>`) iken self ic elemanin tipini kaybedip `@kdl_dizi_al_tam` (i32,
       4 bayt adim) yayiyor; C `_tam64`. Ornek: [[20,27]] → C 27, self 0 (ust yari). Ara degisken (`değişken x:
