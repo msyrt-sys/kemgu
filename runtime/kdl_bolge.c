@@ -28,8 +28,11 @@
 #include <stddef.h>
 void *malloc(size_t);
 void  free(void *);
+void *memcpy(void *, const void *, size_t);   /* [D-828] bare heap sağlar */
+void *memset(void *, int, size_t);
 #else
 #include <stdlib.h>
+#include <string.h>
 #endif
 
 #define KDL_BOLGE_HIZA       16u               /* tahsis hizalaması (>= max_align_t) */
@@ -188,6 +191,118 @@ int kdl_bolge_uzat(KdlBolge *b, void *p, uint64_t eski_n, uint64_t yeni_n) {
     blok->kullanilan += y - e;
     return 1;
 }
+/* ========================================================================
+ * [D-828] E4k-A1a — TAHLİYE ÇEKİRDEĞİ (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.1, §9.5).
+ * Döngü bölgesi R'deki hayatta kalan nesneler yeni bölge R''ye KOPYALANIR (Cheney):
+ *   - kdl_bolge_icerir(R, p): p, R'nin bir bloğunun KULLANILAN aralığında mı?
+ *   - kdl_tahliye_tasi(t, p, n, &yeni): p R içindeyse ilk çağrıda n baytı R''ye kopyalar ve
+ *     kopyayı döner (*yeni=1 → çağıran kopyanın işaretçi alanlarını izler); sonraki çağrılarda
+ *     AYNI kopyayı döner (*yeni=0 → paylaşım ve döngüsel grafik korunur). R dışındaki işaretçi
+ *     OLDUĞU GİBİ döner (R dışı asla taşınmaz — §9.1; adres bir tamsayıda gizli olabilir).
+ *   - kdl_tahliye_ziyaret(t, p): R DIŞI nesne için ilk ziyarette 1, sonra 0 — R dışı döngüsel
+ *     grafikte izlemenin sonlanması için (taşınmaz ama içindeki alanlar güncellenir).
+ * Tip başına izleyiciler (A1b) bu ilkelleri çağırır; burada tip bilgisi YOK.
+ * İşaretçiler nesne BAŞLANGICINI gösterir (izleyici sözleşmesi). */
+struct KdlTahliye {
+    KdlBolge *kaynak, *hedef;
+    void **eski, **yeni;           /* yönlendirme: açık adresleme (eski → yeni) */
+    uint64_t kap, say;
+    void **ziy;                    /* R dışı ziyaret kümesi (açık adresleme) */
+    uint64_t zkap, zsay;
+};
+
+int kdl_bolge_icerir(const KdlBolge *b, const void *p) {
+    if (!b || !p) return 0;
+    const unsigned char *q = (const unsigned char *)p;
+    for (const KdlBolgeBlok *k = b->bas; k; k = k->sonraki) {
+        if (q >= k->veri && q < k->veri + k->kullanilan) return 1;
+    }
+    return 0;
+}
+
+static void *tahliye_sifir(uint64_t n) {   /* freestanding'de sıfırlı ayırıcı yok */
+    void *p = malloc((size_t)n);
+    if (p) memset(p, 0, (size_t)n);
+    return p;
+}
+
+static uint64_t tahliye_karma(const void *p) {
+    uint64_t x = (uint64_t)(uintptr_t)p;
+    x ^= x >> 33; x *= 0xff51afd7ed558ccdULL; x ^= x >> 33;
+    return x;
+}
+
+static int tahliye_buyut(void ***a, void ***b, uint64_t *kap, uint64_t say) {
+    if (say * 2 < *kap) return 1;
+    uint64_t yk = *kap ? *kap * 2 : 64;
+    void **ya = (void **)tahliye_sifir(yk * sizeof(void *));
+    void **yb = b ? (void **)tahliye_sifir(yk * sizeof(void *)) : NULL;
+    if (!ya || (b && !yb)) { free(ya); free(yb); return 0; }
+    for (uint64_t i = 0; i < *kap; i++) {
+        if (!(*a)[i]) continue;
+        uint64_t j = tahliye_karma((*a)[i]) & (yk - 1);
+        while (ya[j]) j = (j + 1) & (yk - 1);
+        ya[j] = (*a)[i];
+        if (b) yb[j] = (*b)[i];
+    }
+    free(*a); *a = ya;
+    if (b) { free(*b); *b = yb; }
+    *kap = yk;
+    return 1;
+}
+
+KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef) {
+    KdlTahliye *t = (KdlTahliye *)tahliye_sifir(sizeof(KdlTahliye));
+    if (!t) return NULL;
+    t->kaynak = kaynak;
+    t->hedef = hedef;
+    return t;
+}
+
+void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi) {
+    if (yeni_mi) *yeni_mi = 0;
+    if (!t || !p || !kdl_bolge_icerir(t->kaynak, p)) return p;   /* R dışı: dokunma */
+    if (t->kap) {
+        uint64_t j = tahliye_karma(p) & (t->kap - 1);
+        while (t->eski[j]) {
+            if (t->eski[j] == p) return t->yeni[j];               /* zaten taşındı */
+            j = (j + 1) & (t->kap - 1);
+        }
+    }
+    if (!tahliye_buyut(&t->eski, &t->yeni, &t->kap, t->say)) return NULL;
+    void *k = kdl_bolge_ayir(t->hedef, n ? n : 1);
+    if (!k) return NULL;
+    memcpy(k, p, (size_t)n);
+    uint64_t j = tahliye_karma(p) & (t->kap - 1);
+    while (t->eski[j]) j = (j + 1) & (t->kap - 1);
+    t->eski[j] = p; t->yeni[j] = k; t->say++;
+    if (yeni_mi) *yeni_mi = 1;
+    return k;
+}
+
+int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p) {
+    if (!t || !p) return 0;
+    if (t->zkap) {
+        uint64_t j = tahliye_karma(p) & (t->zkap - 1);
+        while (t->ziy[j]) {
+            if (t->ziy[j] == p) return 0;
+            j = (j + 1) & (t->zkap - 1);
+        }
+    }
+    if (!tahliye_buyut(&t->ziy, NULL, &t->zkap, t->zsay)) return 0;
+    uint64_t j = tahliye_karma(p) & (t->zkap - 1);
+    while (t->ziy[j]) j = (j + 1) & (t->zkap - 1);
+    t->ziy[j] = (void *)(uintptr_t)p; t->zsay++;
+    return 1;
+}
+
+uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
+
+void kdl_tahliye_bitir(KdlTahliye *t) {
+    if (!t) return;
+    free(t->eski); free(t->yeni); free(t->ziy); free(t);
+}
+
 #else
 /* KEM_MALLOC (kem_os saf-.kem bolgeleri): cekirdek ayiricisi tek baglamli
  * kabul edilir (kem_heap.kem buyumeyi zaten kendi bolgesinden yapar). */
@@ -196,6 +311,7 @@ int kdl_bolge_bu_is_parcacigi(const KdlBolge *b) { return b != 0; }
 int kdl_bolge_uzat(KdlBolge *b, void *p, uint64_t eski_n, uint64_t yeni_n) {
     (void)b; (void)p; (void)eski_n; (void)yeni_n; return 0;
 }
+
 #endif  /* !KEMGU_KEM_MALLOC — region primitifleri .kem'den (kem_os) */
 
 int kdl_bolge_bakiye(void) {

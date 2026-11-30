@@ -76,6 +76,16 @@ int kdl_bolge_bakiye(void);
 
 /* Bölgedeki blok adedi (teşhis/test — büyüme doğrulaması). NULL → 0. */
 int kdl_bolge_blok_sayisi(const KdlBolge *b);
+
+/* [D-828] E4k-A1a tahliye çekirdeği (kdl_bolge.c): R'deki nesneleri R''ye kopyalar
+ * (Cheney yönlendirme; paylaşım/döngü korunur; R dışı asla taşınmaz). */
+typedef struct KdlTahliye KdlTahliye;
+int kdl_bolge_icerir(const KdlBolge *b, const void *p);
+KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef);
+void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi);
+int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p);
+uint64_t kdl_tahliye_tasinan(const KdlTahliye *t);
+void kdl_tahliye_bitir(KdlTahliye *t);
 /* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */

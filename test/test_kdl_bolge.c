@@ -178,6 +178,54 @@ static void test_uzat(void) {
     kdl_bolge_serbest(b);
 }
 
+/* === [D-828] E4k-A1a: tahliye çekirdeği ===
+ * Test izleyicisi A1b'de üretilecek tip başına izleyicileri taklit eder: Dugum { sonraki, deger }.
+ * R serbest bırakıldıktan SONRA kopyalar okunur — kopyada R'ye işaret eden bir alan kalsaydı
+ * ASan heap-use-after-free verirdi (kapının asıl ölçüsü). */
+typedef struct Dugum { struct Dugum *sonraki; int64_t deger; } Dugum;
+
+static Dugum *dugum_tasi(KdlTahliye *t, Dugum *d) {
+    int yeni = 0;
+    Dugum *k = (Dugum *)kdl_tahliye_tasi(t, d, sizeof(Dugum), &yeni);
+    if (yeni) k->sonraki = dugum_tasi(t, k->sonraki);          /* yalnız ilk kopyada izle */
+    else if (k && k == d && kdl_tahliye_ziyaret(t, k))          /* R dışı: taşınmaz, alanı güncellenir */
+        k->sonraki = dugum_tasi(t, k->sonraki);
+    return k;
+}
+
+static void test_tahliye(void) {
+    KdlBolge *r = kdl_bolge_olustur(), *r2 = kdl_bolge_olustur(), *dis = kdl_bolge_olustur();
+    Dugum *a = (Dugum *)kdl_bolge_ayir(r, sizeof(Dugum));
+    Dugum *b = (Dugum *)kdl_bolge_ayir(r, sizeof(Dugum));
+    Dugum *x = (Dugum *)kdl_bolge_ayir(dis, sizeof(Dugum));   /* R DIŞI (ana bölge benzeri) */
+    a->sonraki = b; a->deger = 40;
+    b->sonraki = a; b->deger = 2;                                /* döngüsel: a <-> b */
+    x->sonraki = a; x->deger = 7;
+    onayla("tahliye: icerir R ici", kdl_bolge_icerir(r, a) && kdl_bolge_icerir(r, b));
+    onayla("tahliye: icerir R disi / NULL", !kdl_bolge_icerir(r, x) && !kdl_bolge_icerir(r, NULL));
+    onayla("tahliye: icerir kullanilan sonrasi degil",
+           !kdl_bolge_icerir(r, (unsigned char *)b + 4096));
+
+    KdlTahliye *t = kdl_tahliye_basla(r, r2);
+    /* kök: R dışı x (ör. ana bölgedeki yapı) — kendisi taşınmaz, alanı güncellenir */
+    Dugum *xk = dugum_tasi(t, x);
+    onayla("tahliye: R disi tasinmadi", xk == x);
+    Dugum *ak = x->sonraki, *bk = ak ? ak->sonraki : NULL;
+    onayla("tahliye: R ici kopyalandi (yeni adres, R')",
+           ak && ak != a && kdl_bolge_icerir(r2, ak) && bk && bk != b && kdl_bolge_icerir(r2, bk));
+    onayla("tahliye: dongu korundu (a' <-> b')", bk && bk->sonraki == ak);
+    onayla("tahliye: her nesne bir kez", kdl_tahliye_tasinan(t) == 2);
+    int yeni = 1;
+    onayla("tahliye: ikinci tasi ayni kopya", kdl_tahliye_tasi(t, a, sizeof(Dugum), &yeni) == ak && !yeni);
+    onayla("tahliye: R disi ziyaret bir kez", kdl_tahliye_ziyaret(t, x) == 0);
+    kdl_tahliye_bitir(t);
+    kdl_bolge_serbest(r);                                        /* R topluca serbest */
+    onayla("tahliye: R serbestten sonra kopya okunur (ASan: UAF yok)",
+           ak->deger == 40 && bk->deger == 2 && ak->sonraki->sonraki == ak && x->sonraki == ak);
+    kdl_bolge_serbest(r2);
+    kdl_bolge_serbest(dis);
+}
+
 int main(void) {
     printf("KEMGU Bolge Arena Allokatoru Birim Testi (F4.0)\n");
     printf("================================================\n");
@@ -189,6 +237,7 @@ int main(void) {
     test_yogun();
     test_kenar();
     test_uzat();
+    test_tahliye();   /* [D-828] */
     printf("------------------------------------------------\n");
     printf("Toplam: %d | Basarili: %d | Basarisiz: %d\n", toplam, basarili, basarisiz);
     printf("Sizinti bakiyesi (test sonu): %d (0 beklenir)\n", kdl_bolge_bakiye());
