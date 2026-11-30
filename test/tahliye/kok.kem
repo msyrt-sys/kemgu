@@ -1,0 +1,145 @@
+// [D-829] E4k-A1b fikstürü — `--tahliye-uret` yürüyücüleri (test/test_tahliye_uret.c koşturur).
+// `kur` grafı ÇAĞIRANIN bölgesine (R) kurar; host testi R'yi R''ye tahliye edip R'yi SERBEST
+// bırakır, sonra `ozet`/`paylasim_dene` ile grafı R''den okur (kopya R'yi gösterseydi ASan UAF).
+// Kapsanan şekiller: iç içe yapı, Dizi<yapı>, Dizi<Dizi<T>>, dar eleman (tam8/tam16, eleman_byte
+// 1/2), tam64 (2^33 — kırpılma görünür), metin alanı (R dışı: literal), paylaşım (aynı dizi iki
+// alanda → tek kopya), döngüsel grafik (düğüm kendi çocuk dizisinin elemanı), skaler-yalnız yapı
+// (yürüyücü ÜRETİLMEZ ama dizi elemanı olarak tamponu taşınır).
+
+yapı Nokta { x: tam32; y: tam32; }
+yapı Etiket { ad: metin; puan: tam32; konum: Nokta; }
+yapı Dugum { deger: tam64; etiketler: Dizi<Etiket>; cocuk: Dizi<Dugum>; dar: Dizi<tam8>; }
+yapı Kutu { ic: Dizi<tam32>; }
+// Desteksiz (A1b-2): payloadlı tip alanı → yürüyücü ÜRETİLMEZ, onu içeren yapıya da yayılır.
+yapı Opt { s: seçimlik<tam32>; }
+yapı Sarar { o: Opt; xs: Dizi<tam32>; }
+yapı Kok {
+    kutu: Kutu;
+    kutular: Dizi<Dizi<Kutu>>;
+    dugumler: Dizi<Dugum>;
+    ortak_a: Dizi<tam32>;
+    ortak_b: Dizi<tam32>;
+    ic: Dizi<Dizi<tam16>>;
+    noktalar: Dizi<Nokta>;
+}
+
+işlev kur() -> Dizi<Kok> {
+    değişken et: Dizi<Etiket> = [];
+    dizi_ekle(et, Etiket { ad: "elma", puan: 3, konum: Nokta { x: 1, y: 2 } });
+    dizi_ekle(et, Etiket { ad: "armut", puan: 4, konum: Nokta { x: 5, y: 6 } });
+    değişken dr: Dizi<tam8> = [];
+    değişken i: tam32 = 0;
+    iken i < 40 {
+        dizi_ekle(dr, (i olarak tam8));
+        i = i + 1;
+    }
+    değişken bos_cocuk: Dizi<Dugum> = [];
+    değişken d: Dugum = Dugum { deger: 8589934592, etiketler: et, cocuk: bos_cocuk, dar: dr };
+    // döngü: d, kendi çocuk dizisinin elemanı (eleman kopyasının `cocuk` alanı AYNI başlık)
+    dizi_ekle(d.cocuk, d);
+    değişken ds: Dizi<Dugum> = [];
+    dizi_ekle(ds, d);
+    değişken ortak: Dizi<tam32> = [];
+    dizi_ekle(ortak, 7);
+    değişken ic: Dizi<Dizi<tam16>> = [];
+    değişken j: tam32 = 0;
+    iken j < 5 {
+        değişken satir: Dizi<tam16> = [];
+        dizi_ekle(satir, (j olarak tam16));
+        dizi_ekle(satir, (1000 olarak tam16));
+        dizi_ekle(ic, satir);
+        j = j + 1;
+    }
+    değişken nk: Dizi<Nokta> = [];
+    dizi_ekle(nk, Nokta { x: 11, y: 31 });
+    değişken kx: Dizi<tam32> = [];
+    dizi_ekle(kx, 20);
+    değişken kd: Dizi<Kutu> = [];
+    dizi_ekle(kd, Kutu { ic: kx });
+    değişken kdd: Dizi<Dizi<Kutu>> = [];
+    dizi_ekle(kdd, kd);
+    değişken ky: Dizi<tam32> = [];
+    dizi_ekle(ky, 22);
+    değişken k: Dizi<Kok> = [];
+    dizi_ekle(k, Kok { kutu: Kutu { ic: ky }, kutular: kdd, dugumler: ds, ortak_a: ortak, ortak_b: ortak, ic: ic, noktalar: nk });
+    ver k;
+}
+
+// Grafın içerik özeti (her alan katkı yapar; döngü bir seviye izlenir).
+işlev ozet(k: Dizi<Kok>) -> tam64 {
+    değişken kk: Kok = dizi_al(k, 0);
+    değişken d: Dugum = dizi_al(kk.dugumler, 0);
+    değişken s: tam64 = d.deger / 1024;
+    değişken e: Etiket = dizi_al(d.etiketler, 1);
+    s = s + (e.puan olarak tam64) + (e.konum.y olarak tam64) + (metin_uzunluk(e.ad) olarak tam64);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d.dar) {
+        s = s + (dizi_al(d.dar, i) olarak tam64);
+        i = i + 1;
+    }
+    değişken c: Dugum = dizi_al(d.cocuk, 0);
+    değişken cc: Dugum = dizi_al(c.cocuk, 0);
+    s = s + cc.deger / 1024 + (dizi_boyut(c.cocuk) olarak tam64);
+    değişken j: tam32 = 0;
+    iken j < dizi_boyut(kk.ic) {
+        değişken satir: Dizi<tam16> = dizi_al(kk.ic, j);
+        s = s + (dizi_al(satir, 0) olarak tam64) + (dizi_al(satir, 1) olarak tam64);
+        j = j + 1;
+    }
+    değişken n: Nokta = dizi_al(kk.noktalar, 0);
+    s = s + (n.x olarak tam64) + (n.y olarak tam64) + (dizi_al(kk.ortak_b, 0) olarak tam64);
+    // ⚠ `dizi_al(kk.kutu.ic, 0) olarak tam64` C'de _tam64 erişimcisi seçiyor (sessiz yanlış — ayrı
+    // madde, D-829 günlüğü) → ara bağlama ile okunur.
+    değişken kt: Kutu = kk.kutu;
+    s = s + (dizi_al(kt.ic, 0) olarak tam64) * 1000;
+    değişken kd: Dizi<Kutu> = dizi_al(kk.kutular, 0);
+    değişken ku: Kutu = dizi_al(kd, 0);
+    s = s + (dizi_al(ku.ic, 0) olarak tam64) * 100000;
+    ver s;
+}
+
+// Paylaşım: ortak_a'ya yazılan ortak_b'den okunmalı (iki alan AYNI başlığı gösteriyor).
+işlev paylasim_dene(k: Dizi<Kok>) -> tam32 {
+    değişken kk: Kok = dizi_al(k, 0);
+    dizi_yaz(kk.ortak_a, 0, 99);
+    ver dizi_al(kk.ortak_b, 0);
+}
+
+// Derin zincir: n düzey iç içe (her düğümün tek çocuğu). Yürüyüş özyinelemeli olsaydı C yığını
+// taşardı; iş listesi (D-829) sabit yığınla yürür.
+işlev zincir(n: tam32) -> Dizi<Dugum> {
+    değişken bos_et: Dizi<Etiket> = [];
+    değişken bos_dr: Dizi<tam8> = [];
+    değişken c: Dizi<Dugum> = [];
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken yeni: Dizi<Dugum> = [];
+        dizi_ekle(yeni, Dugum { deger: (i olarak tam64), etiketler: bos_et, cocuk: c, dar: bos_dr });
+        c = yeni;
+        i = i + 1;
+    }
+    ver c;
+}
+
+işlev zincir_toplam(c0: Dizi<Dugum>) -> tam64 {
+    değişken c: Dizi<Dugum> = c0;
+    değişken s: tam64 = 0;
+    iken dizi_boyut(c) > 0 {
+        değişken d: Dugum = dizi_al(c, 0);
+        s = s + d.deger;
+        c = d.cocuk;
+    }
+    ver s;
+}
+
+// Taşınan dizinin BÜYÜMESİ: tampon başlığın `bolge` alanındaki bölgeden alınır → tahliye o alanı
+// R''ye çekmezse büyüme serbest bırakılmış R'ye yazar (UAF).
+işlev buyut(k: Dizi<Kok>) -> tam32 {
+    değişken kk: Kok = dizi_al(k, 0);
+    değişken i: tam32 = 0;
+    iken i < 2000 {
+        dizi_ekle(kk.ortak_a, i);
+        i = i + 1;
+    }
+    ver dizi_boyut(kk.ortak_b);
+}

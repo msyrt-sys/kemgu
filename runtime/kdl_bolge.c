@@ -209,6 +209,9 @@ struct KdlTahliye {
     uint64_t kap, say;
     void **ziy;                    /* R dışı ziyaret kümesi (açık adresleme) */
     uint64_t zkap, zsay;
+    KdlTahliyeYuruyucu *is_f;      /* [D-829] iş listesi (yığın): (yürüyücü, nesne) çiftleri */
+    void **is_n;
+    uint64_t is_kap, is_say;
 };
 
 int kdl_bolge_icerir(const KdlBolge *b, const void *p) {
@@ -298,9 +301,44 @@ int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p) {
 
 uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
 
+KdlBolge *kdl_tahliye_kaynak(const KdlTahliye *t) { return t ? t->kaynak : NULL; }
+KdlBolge *kdl_tahliye_hedef(const KdlTahliye *t) { return t ? t->hedef : NULL; }
+
+/* [D-829] E4k-A1b iş listesi: dinamik derinlik (Dizi<Dugum> ağacı, döngüsel grafik) ÖZYİNELEMEYLE
+ * değil bu yığınla yürünür (§10.3) — uzun bir bağlı yapı C yığınını taşırmaz. Tip başına üretilen
+ * yürüyücü yalnız tip iç içeliği kadar derin özyinelenir. Sıra önemsiz (her nesne bir kez girer:
+ * R içi → ilk taşımada, R dışı → ilk ziyarette). Tahsis başarısız → 0 (çağıran panikler). */
+int kdl_tahliye_is_ekle(KdlTahliye *t, KdlTahliyeYuruyucu f, void *nesne) {
+    if (!t || !f || !nesne) return 1;
+    if (t->is_say == t->is_kap) {
+        uint64_t yk = t->is_kap ? t->is_kap * 2 : 64;
+        KdlTahliyeYuruyucu *yf = (KdlTahliyeYuruyucu *)tahliye_sifir(yk * sizeof(KdlTahliyeYuruyucu));
+        void **yn = (void **)tahliye_sifir(yk * sizeof(void *));
+        if (!yf || !yn) { free(yf); free(yn); return 0; }
+        if (t->is_say) {
+            memcpy(yf, t->is_f, (size_t)t->is_say * sizeof(KdlTahliyeYuruyucu));
+            memcpy(yn, t->is_n, (size_t)t->is_say * sizeof(void *));
+        }
+        free(t->is_f); free(t->is_n);
+        t->is_f = yf; t->is_n = yn; t->is_kap = yk;
+    }
+    t->is_f[t->is_say] = f;
+    t->is_n[t->is_say] = nesne;
+    t->is_say++;
+    return 1;
+}
+
+int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne) {
+    if (!t || !t->is_say) return 0;
+    t->is_say--;
+    *f = t->is_f[t->is_say];
+    *nesne = t->is_n[t->is_say];
+    return 1;
+}
+
 void kdl_tahliye_bitir(KdlTahliye *t) {
     if (!t) return;
-    free(t->eski); free(t->yeni); free(t->ziy); free(t);
+    free(t->eski); free(t->yeni); free(t->ziy); free(t->is_f); free(t->is_n); free(t);
 }
 
 #else

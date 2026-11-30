@@ -2566,3 +2566,65 @@ void kdl_bellek_hizali_serbest(void *p) {
  * (runtime/) arar. Standalone kdl_bolge.o yalnız birim testinde linklenir;
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
 #include "kdl_bolge.c"
+
+/* ========================================================================
+ * [D-829] E4k-A1b — DİZİ ve METİN YÜRÜYÜCÜLERİ (host). KdlDizi burada tanımlı (kdl_dizi.inc) →
+ * tip bilgisi gerektiren iki referans tipi burada, tipsiz çekirdek kdl_bolge.c'de (D-828).
+ * Derleyici (--tahliye-uret) her yapı için alan alan yürüyen `kdl.tasi.<Ad>` üretir; o yürüyücüler
+ * metin alanı için kdl_tahliye_metin, Dizi<T> alanı için kdl_tahliye_dizi(t, yer, <T yürüyücüsü>)
+ * çağırır. Sözleşme: `yer` bir değerin ADRESİDİR (yuva/alan/eleman); referans tipte *yer güncellenir.
+ *   - metin: R içindeyse NUL dahil kopyalanır. R dışı (literal, malloc'lu opak tutamak, kilit/
+ *     dosya — §10.2-2) ASLA kopyalanmaz: NUL'a kadar kopyalamak opak tutamağı bozardı.
+ *   - Dizi<T>: başlık R'deyse kopyalanır ve `bolge` alanı R' olur (büyüme yeni bölgeden — §9.1);
+ *     R dışı başlık yerinde kalır ama tamponu R'de olabilir (§10.2-6) → tampon AYRICA sınanır.
+ *     Tampon boyu kapasite × eleman_byte (BAŞLIKTAN; D-778 dar eleman — sabit 4 varsayılmaz).
+ *     İç yürüyüş (eleman yürüyücüsü f) iş listesine girer; başlık başına BİR kez (R içi → ilk
+ *     taşımada, R dışı → ilk ziyarette) → paylaşım ve döngüsel grafik sonlanır.
+ *   - kdl_tahliye_isle: iş listesini boşaltır (eleman i, veri + i × eleman_byte adresinde). */
+void kdl_tahliye_metin(KdlTahliye *t, void *yer) {
+    char **y = (char **)yer;
+    char *s = y ? *y : NULL;
+    if (!s || !kdl_bolge_icerir(kdl_tahliye_kaynak(t), s)) return;
+    int yeni = 0;
+    char *k = (char *)kdl_tahliye_tasi(t, s, (uint64_t)strlen(s) + 1u, &yeni);
+    if (!k) kdl_panik("tahliye: metin kopyalanamadi");
+    *y = k;
+}
+
+void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
+    KdlDizi **y = (KdlDizi **)yer;
+    KdlDizi *d = y ? *y : NULL;
+    if (!d) return;
+    KdlBolge *R = kdl_tahliye_kaynak(t);
+    if (kdl_bolge_icerir(R, d)) {
+        int yeni = 0;
+        KdlDizi *n = (KdlDizi *)kdl_tahliye_tasi(t, d, (uint64_t)sizeof(KdlDizi), &yeni);
+        if (!n) kdl_panik("tahliye: dizi basligi kopyalanamadi");
+        *y = n;
+        if (!yeni) return;                       /* zaten taşındı (paylaşım/döngü) */
+        n->bolge = kdl_tahliye_hedef(t);
+        d = n;
+    } else if (!kdl_tahliye_ziyaret(t, d)) {
+        return;                                  /* R dışı, zaten ziyaret edildi */
+    }
+    if (d->veri && kdl_bolge_icerir(R, d->veri)) {
+        int yeni = 0;
+        void *v = kdl_tahliye_tasi(t, d->veri,
+                                   (uint64_t)d->kapasite * (uint64_t)d->eleman_byte, &yeni);
+        if (!v) kdl_panik("tahliye: dizi tamponu kopyalanamadi");
+        d->veri = v;
+    }
+    if (f && d->boyut > 0 && !kdl_tahliye_is_ekle(t, f, d))
+        kdl_panik("tahliye: is listesi buyutulemedi");
+}
+
+void kdl_tahliye_isle(KdlTahliye *t) {
+    KdlTahliyeYuruyucu f;
+    void *n;
+    while (kdl_tahliye_is_al(t, &f, &n)) {
+        KdlDizi *d = (KdlDizi *)n;
+        unsigned char *v = (unsigned char *)d->veri;
+        for (int32_t i = 0; i < d->boyut; i++)
+            f(t, v + (size_t)i * (size_t)d->eleman_byte);
+    }
+}
