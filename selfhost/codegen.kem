@@ -5373,6 +5373,26 @@ işlev yapi_alan_elem(p: &değişken Ayr, yad: metin, alan: metin) -> metin {
     }
     ver "";
 }
+// [D-843] Dizi<Dizi<T>> alanının ELEMANININ ELEMANI ("" değilse). D-438 (`cg_aelem2`, tanımlayıcı) aynası:
+// `dizi_al(dizi_al(d.alan, k), 1)` iç çağrının argümanı ALAN iken bu bilgi yoksa dış çağrı i32'ye düşer
+// (`_tam`, 4 bayt adım) — Dizi<Dizi<tam64>>'te sessiz yanlış cevap.
+işlev yapi_alan_elem2(p: &değişken Ayr, yad: metin, alan: metin) -> metin {
+    değişken k: tam32 = yapi_idx(p, yad);
+    eğer k < 0 { ver ""; }
+    değişken base: tam32 = dizi_al(p.yapi_abase, k);
+    değişken cnt: tam32 = dizi_al(p.yapi_acount, k);
+    değişken j: tam32 = 0;
+    iken j < cnt {
+        eğer metin_esit(dizi_al(p.alan_ad, base + j), alan) {
+            değişken tn: tam32 = dizi_al(p.alan_tnode, base + j);
+            eğer tn < 0 { ver ""; }
+            eğer metin_esit(dizi_al(p.a_ad, tn), "TIP_DIZI") == yanlış { ver ""; }
+            ver ll_eleman_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)));
+        }
+        j = j + 1;
+    }
+    ver "";
+}
 // D-341: alanın BİLDİRİLEN iç tipi (`işlev(...) -> T` ise T'nin IR'ı; Dizi<işlev..>
 // ise eleman dönüşü). Kapanış alanı `k.fn()` çağrısının dönüş IR'ı buradan gelir —
 // alan_tip yalnız "{ ptr, ptr }" der, T silinmiştir.
@@ -7778,6 +7798,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             yaz_str("  "); yaz_str(rs); yaz_str(" = extractvalue "); yaz_str(ntip); yaz_str(" "); yaz_str(nesne);
             yaz_str(", "); yaz_str(tam64_str(fidx olarak tam64)); yb(10);
             p.son_tip = ftip; p.son_ref = ""; p.son_elem = felem;
+            p.son_elem2 = yapi_alan_elem2(p, fbase, alan_ad_s);   // [D-843]
             ver rs;
         }
         // CG7c: ptr (referans) → getelementptr + load.
@@ -7799,9 +7820,10 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             değişken rs2: metin = reg_str(r2);
             yaz_str("  "); yaz_str(rs2); yaz_str(" = load "); yaz_str(ftip2); yaz_str(", ptr "); yaz_str(gr); yb(10);
             p.son_tip = ftip2; p.son_ref = ""; p.son_elem = yapi_alan_elem(p, rbase, alan_ad_s);
+            p.son_elem2 = yapi_alan_elem2(p, rbase, alan_ad_s);   // [D-843]
             ver rs2;
         }
-        p.son_tip = "i32"; p.son_ref = ""; p.son_elem = "";
+        p.son_tip = "i32"; p.son_ref = ""; p.son_elem = ""; p.son_elem2 = "";
         ver "0";
     }
     eğer metin_esit(ad, "DIZI_OLUSTUR") {

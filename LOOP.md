@@ -12,7 +12,7 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
-- [ ] S-ICICE-ALAN [S] ⚠ SESSIZ YANLIS (D-842'de OLCULDU, self): `dizi_al(dizi_al(d.kayit, k), 1)` — ic cagrinin
+- [x] S-ICICE-ALAN [S] ✓ D-843 (ERISIM iki dalinda son_elem2 = yapi_alan_elem2) ⚠ SESSIZ YANLIS (D-842'de OLCULDU, self): `dizi_al(dizi_al(d.kayit, k), 1)` — ic cagrinin
       argumani YAPI ALANI (`kayit: Dizi<Dizi<tam64>>`) iken self ic elemanin tipini kaybedip `@kdl_dizi_al_tam` (i32,
       4 bayt adim) yayiyor; C `_tam64`. Ornek: [[20,27]] → C 27, self 0 (ust yari). Ara degisken (`değişken x:
       Dizi<tam64> = dizi_al(d.kayit, 0)`) ve yerel (`k = d.kayit`) dogru. D-438'in (`cg_aelem2`, TANIMLAYICI) ERISIM
@@ -5137,3 +5137,10 @@
   isterdi, heap 28 MB) · her tur kipinde (`esik0`) 37 000 tahliye, sonuc ayni · C = self. Sabotaj 3/3 (icerir daima 0
   · dizi tamponu tasinmaz · is listesi bos) → sonuc degisir. baremetal_diff birimi `kem_tahliye` (67 islev),
   check_kapisi birlesik birim. YOL USTU: self `dizi_al(dizi_al(d.alan, k), 1)` sessiz yanlis → S-ICICE-ALAN (Sirada).
+- 2026-11-30 D-843: S-ICICE-ALAN — self `dizi_al(dizi_al(d.alan, k), 1)` (alan `Dizi<Dizi<tam64>>`) dis cagrida
+  `_tam` (i32, 4 bayt adim) yayiyordu: ERISIM'in iki dali (deger yapi extractvalue / referans getelementptr+load)
+  `son_elem2`'yi (elemanin elemani; D-438 tanimlayici yolu aynasi) KURMUYORDU, ic cagrinin onceki ifadeden kalan
+  bos degeri dis cagriya gidiyordu. Yeni `yapi_alan_elem2` (alan tip dugumu TIP_DIZI → ic eleman IR'i); bilinmeyen
+  dalda "" sifirlanir. C dogruydu (parite TERS yonde). Fikstur `cg_ic_ice_alan_dizi_eleman.kem` (tam64 + 2^33,
+  iki yol + ara degisken pozitif) C = self = 42. Sabotaj 2/2: deger yolu → 2, referans yolu → 1. D-842'nin cekirdek
+  tahliye fiksturu bulmustu.
