@@ -41,14 +41,10 @@ işlev uzun(i: tam64) -> tam64 {
 işlev calis(n: tam64) -> tam64 {
     değişken bos: Dizi<metin> = [];
     değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: "" };
-    // İşleve hapsedilmiş ama turdan taşan tahsis (dış yerele atanan dizi literali): kaçış analizi onu
-    // ρ_yerel'e yönlendirir → döngü gövdesinde ρ_yerel de R'ye yönlenmezse her tur BİRİKİR.
-    değişken iz: Dizi<tam64> = [0, 0, 0, 0, 0, 0, 0, 0];
     değişken uz: tam64 = 0;
     değişken i: tam64 = 0;
     iken doğru {
-        eğer i == n { ver ozet(d) + dizi_al(iz, 0) + uz; }
-        iz = [i, i, i, i, i, i, i, i];
+        eğer i == n { ver ozet(d) + uz; }
         uz = uz + uzun(i);
         tur_isle(&değişken d, i);
         i = i + 1;
@@ -95,4 +91,29 @@ işlev kapali(n: tam64) -> tam64 {
         i = i + 1;
     }
     ver 0;
+}
+
+// Kök `&değişken Dizi<metin>` parametresi: C (D-086) bu parametreyi girişte BİR KEZ çözer, yuva doğrudan
+// dizi BAŞLIĞINI tutar → kök dolaylı DEĞİLDİR (yuva kendisi Dizi yuvası). Döngü diziye R'de üretilen
+// metinler ekler; tahliye elemanları güncellemelidir.
+işlev dongu_dizi(xs: &değişken Dizi<metin>, n: tam64) -> tam32 {
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver 0; }
+        eğer i % 50 == 0 { dizi_ekle(xs, metin_birlestir("e", tam_metin(i))); }
+        değişken cop: metin = metin_birlestir("cop", tam_metin(i));
+        i = i + (metin_uzunluk(cop) olarak tam64) - (metin_uzunluk(cop) olarak tam64) + 1;
+    }
+    ver 0;
+}
+işlev calis_dizi(n: tam64) -> tam64 {
+    değişken xs: Dizi<metin> = [];
+    dongu_dizi(&değişken xs, n);
+    değişken s: tam64 = 0;
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(xs) {
+        s = s + (metin_uzunluk(dizi_al(xs, k)) olarak tam64) * (k olarak tam64 + 1);
+        k = k + 1;
+    }
+    ver s;
 }

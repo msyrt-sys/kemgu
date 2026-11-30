@@ -11,6 +11,7 @@
 extern int64_t calis(void *rho, int64_t n);
 extern int64_t calis_ref(void *rho, int64_t n);
 extern const char *calis_son(void *rho, int64_t n);
+extern int64_t calis_dizi(void *rho, int64_t n);
 
 int main(int argc, char **argv) {
     for (int a = 1; a < argc; a++) {
@@ -25,9 +26,10 @@ int main(int argc, char **argv) {
         uint64_t bayt = kdl_bolge_bayt(rho) + (kdl_bolge_bayt(kdl_global_bolge_al()) - g0);
         int64_t rr = calis_ref(rho, n);            /* kök `&değişken` parametresi */
         const char *son = calis_son(rho, n);       /* `ver` R'deki metni döndürür */
-        printf("n=%lld sonuc=%lld bayt=%llu tepe=%llu tahliye=%llu ref=%lld son=%s\n", (long long)n,
+        int64_t dz = calis_dizi(rho, n);           /* kök `&değişken Dizi<metin>` (D-086: yuva başlığı tutar) */
+        printf("n=%lld sonuc=%lld bayt=%llu tepe=%llu tahliye=%llu ref=%lld dizi=%lld son=%s\n", (long long)n,
                (long long)r, (unsigned long long)bayt, (unsigned long long)tepe, (unsigned long long)(kdl_tahliye_sayisi - tah0), (long long)rr,
-               son ? son : "(null)");
+               (long long)dz, son ? son : "(null)");
         kdl_bolge_serbest(rho);
     }
     return 0;
