@@ -310,7 +310,9 @@
       (T002) hic sorulmuyordu; `modul_yukle` gecisli arama dizini calisma dizinine goreydi.)
 - [x] D7e3 -> D-825 (tools/kemgu_artimli.py: birim basina .o + girdi karmasi; kapi `calistir_artimli` 12 adim, C + self:
       govde degisikligi yalniz o birimi derletir (K3), `sabit` degeri ve kaynaktan okunan JENERIK govde bagimlilari derletir).
-- [ ] D7f [S] Her biri icin cross-file korpus fiksturu.
+- [x] D7f -> OLCULDU (D-826): her asamanin capraz dosya fiksturu VAR ve bir kapida olculuyor — D7a test/arayuz/
+      (arayuz) · D7b glob_* · D7c opak_* (checker_diff, modul_codegen, birim) · D7d ye_* · D7e1 birim_jen · D7e2
+      ye2/ + test/arayuz_tuketim/ (birim) · D7e3 test/artimli/ (artimli). Fiksturler her asamada kendi artimiyla eklendi.
 - [x] D8a -> ZATEN VARDI (ADIM 15; iki derleyicide de ayristiriliyor — tc62/tc64 kullaniyor). Olculdu D-730 sonrasi.
 - [x] D8b -> D-725/D-726 (+ D-724). Olculdu, BAYAT DEGILDI: iki tip ayni adli metot tanimlayinca
       IKI derleyicide `@alan` iki kez -> LINK-RED; referans alici (`k: &Kare`) metoda ptr geciriyordu
@@ -334,11 +336,23 @@
       kurali Mehmet'te). Statik dispatch bitti (D-729); oneri: once gercek bir kullanim ihtiyaci olcmek.
 - [x] D8f -> D-728 + D-730 (metot cagrisi + alan T009 parite; generic yollar D-727'li C ile birebir).
 - [x] D8g -> cg_uygula_metot_cozum, cg_generic_bound_metot, tc62/63/64/65 + S218-S231.
-- [ ] D9a [M] Islev basina escape ozeti (cagri grafi).
-- [ ] D9b [M] Ozetin cagri yerinde kullanilmasi (`escape.c:308` konservatif dal).
-- [ ] D9c [M] Ozyineleme/dongu icin sabit-nokta.
-- [ ] D9d [M] Bolge/escape'i surucu hattina baglama.
-- [ ] D9e [L] Otomatik-serbestleyen arena.
+- [x] D9a -> ZATEN VAR (D-488; olculdu D-826): islev basina parametre-tutma ozeti `escape_fn_tablo_kur` +
+      `ea_param_tutmuyor` (= `ky_confined(f.govde, param)`), ozyinelemede DENY; codegen yonlendirmesi
+      (`escape_kesin_yerel`, llvm.c 4 nokta) onu kullaniyor.
+- [x] D9b -> OLCULDU, KOD YAZILMADI (D-826; D-515/D-538 disiplini). `visit` CAGRI dali (escape.c ~308) hala her
+      argumani CAGIRAN'a yukseltiyor, ama `escape_kategori`nin TEK gozlenebilir tuketicisi G005 (tip_kontrol.c; ikincisi
+      `bolge_atama` sonucu `g->aktif_bolge` llvm.c'de YAZILIYOR ama HIC OKUNMUYOR). Ozeti oraya tasimak yalniz G005'i
+      gevsetir = bugun reddedilen programi kabul eder (dil yuzeyi). Depo geneli (1560+ `.kem`): G005 yalniz iki KASITLI
+      fiksturde (g005_ptr_kacis 3, tc22_01_g005_lambda_arg 2) → olculebilir kazanc YOK.
+- [x] D9c -> OLCULDU, KOD YAZILMADI (D-826). TAVAN: ozyineleme korumasi gecici ve BILEREK SAGLAMSIZ "tutmuyor"a
+      cevrildi; selfhost/ + stdlib/ + test/cg_korpus/ genelinde ρ_yerel'e giden dizi tahsisi 150 → 152 (fark yalniz
+      stdlib/regex.kem, 2 tahsis). Sabit nokta UAF-kritik analizi degistirir; en iyi ihtimalle iki kucuk dizi erken
+      serbest kalir → D-515 disiplini.
+- [x] D9d -> OLCULDU, ZATEN VAR (D-826; belirsiz madde, muhafazakar yorum): escape analizi iki derleyicinin codegen
+      hattinda bagli (ρ_yerel yonlendirmesi D-494→D-509, kapi `bolge_operand`). Bagli OLMAYAN tek parca → G36.
+- [x] D9e -> E4k'ye BAGLANDI (D-826): ayni is — uzun omurlu dongude gecici bellegin geri alinmasi; E4k tasarimi
+      (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md, D-780 KARAR, A1-A4) bunu tasiyor. Ayri yurutmek ayni soruyu iki yerde
+      yanitlamak olurdu (D-407).
 - [x] D10a [S] -> OLCULDU (D-733). Islev duzeyinde, yorum/bosluk ayiklanmis karsilastirma:
       checker.kem 392 islev; 391'i codegen.kem'de de var, 367'si KOD OLARAK BIREBIR.
       Kod-farkli 24 islev: yalniz-checker 72 satir, yalniz-codegen 201 satir; farkin
@@ -367,22 +381,19 @@
 # ===== E. KEMGU-OS =====
 - [x] E1a -> D-817 (OLCULDU, root gerekmedi: `/proc/cmdline` `earlycon=uart,mmio32,0x16A00000`, `console=ttyS0,921600`;
       Spark ACPI ile aciliyor, DT YOK; SPCR/MADT/FADT root-only). Ilk tanim: Spark'in UART taban adresini DT/ACPI'den OKU.
-- [ ] E1b [M] Imaji o adres + yukleme tabaniyla kur.
+- [x] E1b -> CODEX DALGA 20 (bolum 13 `runtime/kdl_runtime_uart_16550_mmio.c` + bolum 14 `spark_smp_queue_imaji`,
+      kapi `calistir_spark_imaj_denetimi`); LOOP guncellenmemisti — D-826'da olculdu.
 - [ ] E1c [-] ERTELENDI (KARAR 2026-11-06): x86 PC yolunda cikti cerceve tamponunda; ikinci makine gereksiz.
       Eski metin: Seri yakalama duzenegi — IKINCI MAKINE.
-- [ ] E1d [M] Fiziksel taban kosum (SMP QUEUE OK, toplam=20540).
-- [ ] E1e [M] Bariyer sabotaji + sonucu D-490'a yaz.
-- [ ] E2a [M] Ikincil cekirdek bring-up (PSCI CPU_ON deseni smp_queue_arm.c'de VAR).
-- [ ] E2b [M] Cekirdek-basi zamanlayici.
-- [ ] E2c [M] Kilit/bariyer cekirdekte.
-- [ ] E2d [M] `-smp 2` ile kem_os kapisi.
-- [ ] E2e [S] SMP sabotaji.
+- [ ] E1d [M] ⏸ FIZIKSEL (kullanici eylemi): Spark'ta imaji acmak (kexec Linux'u dusurur; seri okuyucu gerekir).
+      Fiziksel taban kosum (SMP QUEUE OK, toplam=20540).
+- [ ] E1e [M] ⏸ FIZIKSEL (E1d'ye bagli). Bariyer sabotaji + sonucu D-490'a yaz.
+- [x] E2a-E2e -> CODEX DALGA 18-20 (D-826'da olculdu; kapilar test_tumu'da): `calistir_arm_smp` · `_kilit` · `_ipi`
+      · `_bellek` · `_tlb` · `_surec` · `_asiri` · `_paralel` · `calistir_arm_mcs_ilerleme` (+ dalga sabotajlari).
 - [x] E3a [-] ✓ KARAR (2026-11-06): v1 bitis tanimi yol haritasi H0f'de.
-- [ ] E3b [L] Surec modeli (birden cok EL0 sureci).
-- [ ] E3c [L] Surec olusturma (fork/exec analogu).
-- [ ] E3d [M] Dosya tanimlayici tablosu.
-- [ ] E3e [L] Basit kabuk.
-- [ ] E3f [M] Surecler arasi izolasyon kapisi.
+- [x] E3b-E3f -> CODEX DALGA 13-20 (D-826'da olculdu; kapilar test_tumu'da): `calistir_bm_x86_surec` · `_surec_abi` ·
+      `_cok_surec` · `_cok_surec_cocuk` · `_kabuk` · `_kabuk14*` · `calistir_arm_fd` · `calistir_arm_fd_yalitim` ·
+      `calistir_arm_smp_surec` · `calistir_arm_fat_kabuk`.
 - [ ] E4 [L] GERCEK DONANIM YOL HARITASI (x86_64 PC: ekran + Turkce klavye + fare + FAT32,
       seri port ve ikinci makine gerekmez): `belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md`.
       H0 kararlari (Mehmet) once; kritik yol H1f/H1g -> H2 -> H3 -> H4/H5/H6/H7 -> H8 -> H9
@@ -404,7 +415,15 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
+- [ ] E4e [M] ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
+      cekirdekte bolge acan islev 239 → 68, 50 M cagri mikro olcum 1,73 → 0,27 sn; hosted kapilar (codegen_diff,
+      bolge_operand, llvm_test …) YESILDI. AMA tam takimda UC x86 QEMU kapisi KIRMIZI: `calistir_bm_x86_tcp_temel`,
+      `_ag_saglamlik_c_cerceve`, `_smp_bellek` — cekirdek heap ust siniri olculen pencere icinde +131 200 bayt (≈ iki 64 KB
+      bolge blogu; ör. 'ag tablolar' +131200, AG18 '100-tablo-turu' 1583584→1714784). Kapilar heap esitligini kesin
+      istiyor. KOK OLCULMEDI (aday: bolge bloklarinin yeniden kullanim duzeni / onbellek isinmasinin olcum penceresine
+      kaymasi). Yeniden acmadan once: kem_heap bolge blok onbellegini oku, eski/yeni cekirdekte ayni komut dizisinde
+      blok sayimini karsilastir; artis kalici mi (sizinti) yoksa isinma kaymasi mi ayir.
+      Ilk tanim: E4e [M] DERLEYICI PERFORMANSI: tahsissiz islev/dongu turunda bolge acma. Codex profili (sayac
       enstrumantasyonu, D-739): her islev cagrisi VE her dongu turu kdl_bolge_olustur/serbest yapiyor,
       govde hic tahsis etmese bile (oku_le32 9,3M cagri). D-739 iki sicak okuyucuyu `çıplak` yaparak
       BELIRTIYI kapatti; KOK tum KEMGU programlarinda. Oneri: escape/tahsis ozeti (D9a) ile "tahsis
@@ -849,6 +868,9 @@
       ust duzeyinden toplaniyor), self `--llvm` GECERSIZ IR (`'%3' defined with type '{ ptr, ptr }' but expected 'i32'`).
       Ikisi de gurultulu; birim kipinde de ayni. Onarim: modul kureselleri `@<onek>.<ad>` ile kaydedilip yayilmali (birim
       kipinde modulun kendi biriminde `define`, ice aktaranda gerekiyorsa `external`).
+- [ ] G36 [S] OLU HESAPLAMA: `bolge_atama` her islev icin kosuluyor (llvm.c `islev_uret` basi, `g->aktif_bolge`) ama
+      sonucu HIC okunmuyor (yalniz yazilip NULL'laniyor; yonlendirme `escape_kesin_yerel` kullaniyor). Ya bagla (amac
+      tanimla) ya kaldir; kaldirmadan once tip_kontrol/bolge testlerinin bagimliligini olc (D-826 yol ustu).
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4837,3 +4859,14 @@
   "alt govdesi" kirmizi · kaynaktan okunan bagimlilik icin arayuz karmasi → "jen govdesi" kirmizi · onbellek hic
   kullanilmaz → "degisiklik yok" kirmizi. ⚠ S3'un ilk denemesi GECERSIZDI: yorum f-string ifadesine girdi, surucu
   sozdizimi hatasiyla dustu (kapiyi degil sabotaji olctu); `ast.parse` ile dogrulanip yeniden uygulandi.
+- 2026-11-30 D-826: D7f + D9a-D9d OLCUM turu (kod degisikligi yok). D7f: her ayrik derleme asamasinin capraz dosya
+  fiksturu var ve kapili. D9a: islev basina ozet D-488'de var (`escape_fn_tablo_kur` + `ea_param_tutmuyor`). D9b: `visit`
+  CAGRI dalinin tek gozlenebilir tuketicisi G005 (bolge_atama sonucu okunmuyor) → ozet yalniz G005'i gevsetir; depo
+  genelinde G005 yalniz iki kasitli fiksturde → kazanc yok, yazilmadi. D9c: tavan 150 → 152 yerel tahsis (regex 2) →
+  yazilmadi. D9d: belirsiz; escape hatti zaten bagli (muhafazakar yorum), olu `bolge_atama` → G36.
+- 2026-11-30 D-826 devami: Sirada'nin E bolumu olculdu — E1b, E2a-e, E3b-f Codex dalgalarinda TESLIM EDILMIS ve kapili
+  (LOOP guncellenmemisti; kapi adlari maddelere yazildi). E1d/E1e fiziksel (Spark'ta acilis, kullanici eylemi) → ⏸.
+- 2026-11-30 D-827 GERI ALINDI: E4e tam takiminda uc x86 QEMU kapisi kirmizi (cekirdek heap +131 200 bayt, kesin esitlik
+  kapilari). Kok olculmeden ve olculmus bir gerilemeyle birlestirilmedi (muhafazakar secim); kod + fikstur + kapi geri
+  alindi (git revert), bulgu ve olcum yolu E4e maddesine yazildi. Hosted kapilarin yesil olmasi YETMEDI — cekirdek bellek
+  muhasebesi yalniz QEMU kapilarinda gorunuyor.
