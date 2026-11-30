@@ -172,15 +172,22 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
         i=i+1;
     } ver yanlış;
 }
-çıplak işlev kdl_metin_kes(s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
+çıplak işlev kdl_metin_kes_b(kem_bolge: *tam8, s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
     eğer (s olarak tam64) == 0 { ver s; }
     değişken n: tam32 = kem_strlen(s) olarak tam32;
     eğer baslangic < 0 { baslangic=0; } eğer baslangic > n { baslangic=n; }
     değişken kalan: tam32 = n-baslangic;
     eğer uzunluk < 0 veya uzunluk > kalan { uzunluk=kalan; }
-    değişken out: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(),(uzunluk olarak tam64)+1);
+    değişken out: *tam8 = kdl_bolge_ayir(kem_bolge,(uzunluk olarak tam64)+1);
     eğer (out olarak tam64) == 0 { ver out; }
     memcpy(out,((s olarak tam64)+(baslangic olarak tam64)) olarak *tam8,uzunluk olarak tam64);
     kem_bayt_yaz((out olarak tam64)+(uzunluk olarak tam64),0);
     ver out;
+}
+// [D-842] E4k-A4: tahsis bölgesi parametreli gövde (_b); eski ad küresel bölgeyle, _r verilen
+// bölgeyle (--tahliye: çağıranın %rho'su; host D-833 ile birebir).
+çıplak işlev kdl_metin_kes(s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 { ver kdl_metin_kes_b(kdl_global_bolge_al(), s, baslangic, uzunluk); }
+çıplak işlev kdl_metin_kes_r(rho: *tam8, s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
+    eğer (rho olarak tam64) == 0 { ver kdl_metin_kes_b(kdl_global_bolge_al(), s, baslangic, uzunluk); }
+    ver kdl_metin_kes_b(rho, s, baslangic, uzunluk);
 }

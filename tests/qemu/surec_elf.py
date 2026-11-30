@@ -29,6 +29,9 @@ KULLANICI_SEMBOLLERI = {
     "kdl_dizi_olustur", "kdl_dizi_ekle_tam", "kdl_dizi_al_tam", "kdl_dizi_yaz_tam",
     "kdl_dizi_boyut", "kdl_dizi_kapasite_ayarla", "kdl_metin_uzunluk", "kdl_metin_bayt",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
+    # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
+    "kdl_metin_birlestir_b", "kdl_tam_metin_b", "kdl_kod_metin_b",
+    "kdl_metin_birlestir_r", "kdl_tam_metin_r", "kdl_kod_metin_r",
     "kdl_dizi_ekle_tam64", "kdl_dizi_al_tam64", "kdl_dizi_yaz_tam64",
     "kdl_dizi_ekle_ptr", "kdl_dizi_al_ptr", "kdl_dizi_yaz_ptr",
     "kdl_dizi_ekle_yapi", "kdl_dizi_al_yapi", "kdl_dizi_yaz_yapi",

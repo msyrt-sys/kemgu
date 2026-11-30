@@ -12,6 +12,12 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] S-ICICE-ALAN [S] ⚠ SESSIZ YANLIS (D-842'de OLCULDU, self): `dizi_al(dizi_al(d.kayit, k), 1)` — ic cagrinin
+      argumani YAPI ALANI (`kayit: Dizi<Dizi<tam64>>`) iken self ic elemanin tipini kaybedip `@kdl_dizi_al_tam` (i32,
+      4 bayt adim) yayiyor; C `_tam64`. Ornek: [[20,27]] → C 27, self 0 (ust yari). Ara degisken (`değişken x:
+      Dizi<tam64> = dizi_al(d.kayit, 0)`) ve yerel (`k = d.kayit`) dogru. D-438'in (`cg_aelem2`, TANIMLAYICI) ERISIM
+      kardesi. Yapilacak: self'te ic `dizi_al` argumani ERISIM ise alanin eleman tipi (2. duzey) ile; fikstur
+      cg_korpus (tam64 + 2^33 ayirt edici), sabotaj. (Cekirdek tahliye fiksturu ara degiskenle yazildi.)
 - [x] S-DIZI-ATAMA [S] ✓ D-836 (ATAMA yolunda hedefin eleman tipi beklenen_elem) ⚠ SESSIZ YANLIS (D-835'te OLCULDU): self, var olan bir `Dizi<tam64>` yereline dizi LITERALI
       ATARKEN (`iz = [i, i]`, i: tam64) diziyi 4 baytlik elemanla kuruyor (`kdl_dizi_olustur(.., i32 4)` +
       `kdl_dizi_ekle_tam(.., i32 %x)`) — i64 deger i32'ye KIRPILIR; okuma `_tam64` ile 8 bayt → `999 | 999<<32`.
@@ -498,10 +504,11 @@
       A4 bolundu: A4a-1 ✓ (D-841) runtime HIC dolayli cagri yapmaz — is listesini bosaltan dongu
       `kdl.tasi.isle` iki derleyicide URETILIR (internal; eleman adresi `kdl_tahliye_dizi_eleman`), yukseltme
       `_basla` / yuruyucu + isle / `_bitir` olarak derleyicide (cekirdek `.kem` runtime'i ham islev isaretcisinden
-      cagiramaz — dilde yol yok) · A4a-2 cekirdek `.kem` tahliye runtime'i (runtime/kem_tahliye.kem: icerir, tasi +
-      yonlendirme, ziyaret, is listesi, dizi/metin yuruyuculeri, kullanim/ekle/esik, dongu_gir/aktif/ust,
-      yukselt_basla/bitir) + QEMU test cekirdegi (bm_x86_heap_uzat deseni) · A4b metin `_r` (kem_dizi_genis 3 +
-      kem_gc_yurut 1) + `kem_dizi_buyut` bolge=0 kurali · A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
+      cagiramaz — dilde yol yok) · A4a-2 ✓ (D-842) cekirdek `.kem` tahliye runtime'i `runtime/kem_tahliye.kem` +
+      cekirdek metin `_r` varyantlari (kem_dizi_genis 3 + kem_gc_yurut 1; `--tahliye` cekirdek kodundaki metin
+      yerlesiklerini zaten `_r`'ye cevirir → onlarsiz baglanmaz) + QEMU kapisi `calistir_bm_x86_tahliye` · A4b
+      `kem_dizi_buyut` bolge=0 kurali (elle baslik, D-838'in cekirdek esi; `kem_tahliye_etkin` kem_heap'e) ·
+      A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -5119,3 +5126,14 @@
   kalir ve ayni `dizi_eleman` yolunu kullanir. Yukseltme (D-840) `kdl_tahliye_yukselt_basla(hedef, sp)` (NULL = atla)
   + dogrudan yuruyucu + isle + `_bitir` olarak derleyicide. KAPI: tahliye_uret 21/21 · tahliye_dongu C+self (ASan
   esik 0, yukselt == n). Sabotaj 2/2: C / self uretilen isle i=1'den baslar → ASan heap-use-after-free.
+- 2026-11-30 D-842: E4k-A4a-2 — CEKIRDEK tahliye runtime'i (saf-.kem, ciplak, C-ABI) `runtime/kem_tahliye.kem`:
+  icerir / tasi + yonlendirme (acik adresleme) / ziyaret / is listesi / dizi + metin yuruyuculeri / kullanim / bayt /
+  ekle / esik (taban 512 KB, `kem_tahliye_esik_ayarla`) / etkinlestir / dongu_gir / aktif / ust / yukselt_basla-bitir
+  — host (kdl_bolge.c + kdl_runtime.c) ile birebir; tek cekirdek (§9.6 A4). Cekirdek metin `_r` (birlestir, kod_metin,
+  tam_metin, metin_kes: `_b(bolge)` govde + eski ad kuresel + `_r(rho)`; host D-833 deseni) — OLCULDU: `--tahliye`
+  cekirdek kodundaki (konsol, utf8) metin yerlesiklerini `_r`'ye cevirdigi icin onlarsiz LINK-RED.
+  KAPI `calistir_bm_x86_tahliye` (QEMU x86, iki derleyici): `kem_os_x86_tahliye.kem` kabuk benzeri dongu; bump
+  tahliyesiz 1000 → 4000 tur 2.6 MB → 10 MB, tahliyeli 724 KB / 477 KB / 615 KB (2 × 16000 tur; tahliyesiz ~80 MB
+  isterdi, heap 28 MB) · her tur kipinde (`esik0`) 37 000 tahliye, sonuc ayni · C = self. Sabotaj 3/3 (icerir daima 0
+  · dizi tamponu tasinmaz · is listesi bos) → sonuc degisir. baremetal_diff birimi `kem_tahliye` (67 islev),
+  check_kapisi birlesik birim. YOL USTU: self `dizi_al(dizi_al(d.alan, k), 1)` sessiz yanlis → S-ICICE-ALAN (Sirada).

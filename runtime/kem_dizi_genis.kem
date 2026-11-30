@@ -134,16 +134,23 @@
 }
 
 // C ile aynı: NULL → "" sayılır; sonuç "sızan" genel bölgeden (C kdl_sizan_al).
-çıplak işlev kdl_metin_birlestir(a: *tam8, b: *tam8) -> *tam8 {
+çıplak işlev kdl_metin_birlestir_b(kem_bolge: *tam8, a: *tam8, b: *tam8) -> *tam8 {
     değişken na: tam64 = kem_strlen(a);
     değişken nb: tam64 = kem_strlen(b);
-    değişken yeni: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(), na + nb + 1);
+    değişken yeni: *tam8 = kdl_bolge_ayir(kem_bolge, na + nb + 1);
     eğer (yeni olarak tam64) == 0 { ver yeni; }
     eğer na > 0 { memcpy(yeni, a, na); }
     eğer nb > 0 { memcpy(((yeni olarak tam64) + na) olarak *tam8, b, nb); }
     değişken son: *dtam8 = ((yeni olarak tam64) + na + nb) olarak *dtam8;
     *son = 0 olarak dtam8;
     ver yeni;
+}
+// [D-842] E4k-A4: tahsis bölgesi parametreli gövde (_b); eski ad küresel bölgeyle, _r verilen
+// bölgeyle (--tahliye: çağıranın %rho'su; host D-833 ile birebir).
+çıplak işlev kdl_metin_birlestir(a: *tam8, b: *tam8) -> *tam8 { ver kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
+çıplak işlev kdl_metin_birlestir_r(rho: *tam8, a: *tam8, b: *tam8) -> *tam8 {
+    eğer (rho olarak tam64) == 0 { ver kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
+    ver kdl_metin_birlestir_b(rho, a, b);
 }
 
 çıplak işlev kem_bayt_yaz(adres: tam64, v: tam32) {
@@ -161,8 +168,8 @@
 
 // UTF-8 kodla (C kdl_kod_metin ile aynı). Geçersiz (0, > 0x10FFFF, vekil aralığı)
 // → boş metin (D-458: gömülü NUL temsil edilemez).
-çıplak işlev kdl_kod_metin(kod: tam32) -> *tam8 {
-    değişken out: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(), 8);
+çıplak işlev kdl_kod_metin_b(kem_bolge: *tam8, kod: tam32) -> *tam8 {
+    değişken out: *tam8 = kdl_bolge_ayir(kem_bolge, 8);
     eğer (out olarak tam64) == 0 { ver out; }
     değişken a: tam64 = out olarak tam64;
     eğer kod < 1 veya kod > 1114111 veya (kod >= 55296 ve kod <= 57343) {
@@ -182,11 +189,18 @@
     kem_bayt_yaz(a + n, 0);
     ver out;
 }
+// [D-842] E4k-A4: tahsis bölgesi parametreli gövde (_b); eski ad küresel bölgeyle, _r verilen
+// bölgeyle (--tahliye: çağıranın %rho'su; host D-833 ile birebir).
+çıplak işlev kdl_kod_metin(kod: tam32) -> *tam8 { ver kdl_kod_metin_b(kdl_global_bolge_al(), kod); }
+çıplak işlev kdl_kod_metin_r(rho: *tam8, kod: tam32) -> *tam8 {
+    eğer (rho olarak tam64) == 0 { ver kdl_kod_metin_b(kdl_global_bolge_al(), kod); }
+    ver kdl_kod_metin_b(rho, kod);
+}
 
 // tam64 → ondalık metin (C kdl_tam_metin ile aynı biçim: "-" + basamaklar).
 // En küçük değer (-2^63) işaretsiz büyüklükle işlenir; taşma yok.
-çıplak işlev kdl_tam_metin(v: tam64) -> *tam8 {
-    değişken out: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(), 24);
+çıplak işlev kdl_tam_metin_b(kem_bolge: *tam8, v: tam64) -> *tam8 {
+    değişken out: *tam8 = kdl_bolge_ayir(kem_bolge, 24);
     eğer (out olarak tam64) == 0 { ver out; }
     değişken a: tam64 = out olarak tam64;
     değişken u: dtam64 = v olarak dtam64;
@@ -213,4 +227,11 @@
     }
     kem_bayt_yaz(a + n, 0);
     ver out;
+}
+// [D-842] E4k-A4: tahsis bölgesi parametreli gövde (_b); eski ad küresel bölgeyle, _r verilen
+// bölgeyle (--tahliye: çağıranın %rho'su; host D-833 ile birebir).
+çıplak işlev kdl_tam_metin(v: tam64) -> *tam8 { ver kdl_tam_metin_b(kdl_global_bolge_al(), v); }
+çıplak işlev kdl_tam_metin_r(rho: *tam8, v: tam64) -> *tam8 {
+    eğer (rho olarak tam64) == 0 { ver kdl_tam_metin_b(kdl_global_bolge_al(), v); }
+    ver kdl_tam_metin_b(rho, v);
 }
