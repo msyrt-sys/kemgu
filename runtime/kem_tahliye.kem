@@ -21,7 +21,6 @@ küresel değişken kem_tah_esik_taban: tam64 = 524288;   // ilk eşik (bayt); 0
 küresel değişken kem_tah_son_yeni: tam64 = 0;       // son kem_tah_tasi: yeni kopya mı (tek çekirdek)
 küresel değişken kem_tahliye_sayisi: tam64 = 0;     // teşhis/test: başlatılan tahliye
 küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (D-840)
-küresel değişken kem_tahliye_etkin: tam64 = 0;      // D-838: etkinlestir (dizi büyüme kuralı A4b)
 
 çıplak işlev kt_oku(a: tam64) -> tam64 { ver *(a olarak *tam64); }
 çıplak işlev kt_yaz(a: tam64, v: tam64) { değişken p: *tam64 = a olarak *tam64; *p = v; }
@@ -291,7 +290,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;      // D-838: etkinlestir (di
     eğer iki > kem_tah_esik_taban { ver iki; }
     ver kem_tah_esik_taban;
 }
-çıplak işlev kdl_tahliye_etkinlestir() { kem_tahliye_etkin = 1; }
+çıplak işlev kdl_tahliye_etkinlestir() { kem_tahliye_etkin = 1; }   // bayrak kem_heap.kem'de (D-845)
 
 // döngü durumu + ham yazımda yükseltme (D-840/841)
 çıplak işlev kdl_tahliye_dongu_gir(R: *tam8, cerceve: *tam8) {

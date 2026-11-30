@@ -7,7 +7,8 @@
 #   tah0 (`--tahliye`, `esik0`): her turda tahliye (doğruluk gerilimi)
 # Sonuçlar üç koşuda (ilk iki uzunlukta) ve iki derleyicide AYNI olmalı.
 # Ölçüm (C / self): duz bump 2623424 → 9968768; tah 724288 / 476688 / 615040 (32000 tur;
-# tahliyesiz ~80 MB isterdi, heap 28 MB). Eşikler: tah b1-b0 < duz b1-b0 / 2, b2-b1 ≤ 1 MB, b3-b2 ≤ 2 MB.
+# tahliyesiz ~80 MB isterdi, heap 28 MB). [D-845] elle başlık eklendi: tah 724336 / 542272 / 811792.
+# Eşikler: tah b1-b0 < duz b1-b0 / 2, b2-b1 ≤ 1 MB, b3-b2 ≤ 2 MB.
 set -u
 cd "$(dirname "$0")/.."
 if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
