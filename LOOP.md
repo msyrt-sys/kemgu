@@ -812,6 +812,15 @@
       T002 2 30`, self `OK`. Self `modul_yukle` modulu ayristirip `mp`nin `ph_kod`unu hic okumuyor → bozuk modul sessizce
       yarim yuklenir (loud→silent). Onarim: `mp` parse tanilari → C'nin konum/sira kurali (modul dosyasinin konumu ile mi,
       `kullan` konumu ile mi — C'den OLC) + T040.
+- [ ] G33 [S] `ag_soket_kahin.py` KISMI SATIR YARISI (D-819 tam takiminda olculdu, onceden var). `seri_bekle` isareti
+      bulamazken metinde `cikis=` gorurse HEMEN dusuyor; seri tampon `[soketdeney.elf pid=4 cikis=0` iken (kapanis `]`
+      henuz gelmemis) okununca `AssertionError((b'cikis=0]', ...cikis=0'))` — cikis 0 oldugu halde. `-j10` takimda bir kez
+      kirmizi, tek basina yesil. Onarim: yalniz TAMAMLANMIS `cikis=N]` (N beklenen degilse) ya da `KABUK HATA` satirinda dus.
+- [ ] G34 [S] `calistir_arm_smp_asiri` YUK ALTINDA ZAMAN ASIMI (D-819 tam takiminda olculdu). KVM asiri abonelik 2/20
+      (8 vCPU → host CPU [8, 9]) kilit turu `sayac=15233` (beklenen 16384), `biten=[2048, 1737, ..]`, sure 12,025 sn —
+      tur sinirina takildi; `-j10` takimda kirmizi, tek basina yesil (#290 ve D-818 takimlarinda da yesildi). Kayip=0:
+      dogruluk degil ILERLEME (canlilik) olcusu yukle siniri asiyor. Secenek: sinir yuke gore (D-794 deseni: cekisme
+      altinda asim karar sayilmaz, sessizlikte yeniden olc) ya da kapiyi takimin sonunda seri kos. Esigi korce buyutme.
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4671,3 +4680,6 @@
   modul_codegen 71/72 · self sade-kullan ozel kaydi kapali → checker_diff 476/477 · self `yeniden_mangle` kapali →
   modul_codegen 71/72 (link) · C arayuzden YENIDEN dusuruldu → arayuz "imza_yeniden tabanla AYNI".
   YOL USTU (Sirada'ya): G32 — self ice aktarilan modulun ayristirma hatalarini yok sayiyor (onceden var).
+- 2026-11-30 D-819 tam takim (kisa yol, -j10): 216 kapi; 2 kirmizi, IKISI DE derleyiciden bagimsiz ve tek basina yesil:
+  `calistir_arm_smp_asiri` (KVM asiri abonelik turu 12 sn sinirinda, kayip 0) ve `calistir_bm_x86_soket` (kahin kismi satir
+  yarisi `cikis=0` ↔ `cikis=0]`). Kayit: G33, G34. Kirmizi kapilarin biraktigi 3 tani dizini silindi.
