@@ -290,9 +290,9 @@
 - [x] D7e1 -> D-820 (C ayri birim derleme: `--birim` ice aktarilan modulleri yalniz `declare` eder, `--birim-modul Y`
       dosyayi Y modulunun birimi olarak derler; `--bagimliliklar` gecisli modul listesi; K5 kapisi `calistir_birim`:
       test/moduller'de 41 program TEK = BIRIM — cikis + stdout + define kumesi).
-- [ ] D7e1s [M] Self aynasi: `selfhost/codegen.kem`e `--birim` / `--birim-modul` / `--bagimliliklar` (kaynak sarmali:
-      ice aktarilan sarmallarin islevleri `declare`, kendi birim `modül Y { }` sarmali `define`) + K5 kapisini iki
-      derleyiciye genislet + KARISIK baglama (C birimi + self birimi ayni programda; A3 ABI sozlesmesinin olcusu).
+- [x] D7e1s -> D-821 (self `--birim` / `--birim-modul`; K5 kapisi iki derleyici + KARISIK baglama: 41 program,
+      164 birim baglamasi CC/SS/CS/SC hepsi TEK(C) ile ayni). Self'e `--bagimliliklar` EKLENMEDI: kapi C'nin listesini
+      kullaniyor (liste yukleyicinin ciktisi; self'inki parite olcusu olurdu → D7e3'te surucu gerektirirse).
 - [ ] D7e2 [L] Arayuz TUKETIMI: ice aktaran modul KAYNAGI yerine `--arayuz` ciktisini okur (on uc tasarrufu, §1.2 (c));
       ilk kapi K5'in ayni program uc yoldan (birlesik / birim+kaynak / birim+arayuz) birebir olmasi. Jenerik govde (K4
       `KAYNAK` kaydi) ve gizli yardimcilar (A2) burada.
@@ -4718,3 +4718,17 @@
   olculmedi" ile KIRMIZI — sessiz degil, kapinin kendi n>0 denetimi yakaladi).
   Kapilar: birim 41/41 · checker_diff 479/479 · modul_codegen 73/73 · arayuz 1555 parite.
   YOL USTU (Sirada'ya): G35 — modul duzeyi `küresel değişken` codegen'de iki derleyicide kirik (onceden var).
+- 2026-11-30 D-821: D7e1s — self ayri birim (`selfhost/codegen.kem`). `--birim`: ice aktarilan sarmal MODUL dugumleri
+  (`sarmallar` ilk `ithal_say` cocuk) `bb_node`a; `emit_tanimlar` onlarin altinda `birim_bildir` (ic ice devralir);
+  `islev_uret` basinda `declare` (imza define'inkiyle ayni kuraldan; ozellestirme `fn_ad_zorla` haric). `--birim-modul Y`:
+  dosya `modül <son_segment(Y)> { ... }` sarmalina girer (kapanis yeni satirda — `kod_metin(10)`, KEMGU dizgisinde kacis
+  yok; kaynak `//` ile biterse `}` yoruma yutulurdu, D-400), IR adi yukleyicinin kurali (`::` → `.`). Birim kipinde
+  ozellestirme `linkonce_odr`, lambda `internal` (C aynasi). Bayraksiz cikti DEGISMEDI.
+  KAPI (`calistir_birim`) iki derleyiciye + karisik baglamaya genisledi: her program TEK(C), TEK(S) ve dort birim
+  yapilandirmasi (modul birimleri × ana birim: CC/SS/CS/SC) → 41 program, 164 baglama, hepsi TEK(C) ile ayni cikis +
+  stdout; ayni derleyicinin birimli yolu kendi TEK'iyle ayni define kumesi. KARISIK baglamanin ILK KOSUMDA yesil olmasi
+  A3'un (bagLama adlari + cagri ABI'si iki derleyicide ayni, D-584) dogrudan olcusudur — oncesinde iki derleyicinin
+  ciktilari hic AYNI ikilide bulusmamisti. define kumeleri derleyiciler ARASINDA karsilastirilmaz (self jenerik taban
+  govdesini de yayar, D-401/K4).
+  Sabotaj 3/3 (self): bildirim listesi bos → BIRIM(CS) ve (SS) "multiple definition of mat.topla" · linkonce kapali →
+  "multiple definition of birim_jen.birim_ikile$i64" · lambda internal kapali → "multiple definition of lambda_0".

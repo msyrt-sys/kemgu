@@ -145,7 +145,9 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
     aynı örneği yayabilir), lambdalar `internal`; bayraksız çıktı birebir eskisi. Kapı `calistir_birim`
     (K5, birleşik ↔ birimli: çıkış + stdout + `define` kümesi). Ön uç hâlâ modül KAYNAĞINI ayrıştırır —
     kazanç bugün yalnız arka ucun birim başına koşabilmesidir (§1.2 (a)).
-  - **D7e1s:** self aynası + karışık bağlama (C birimi + self birimi) — A3 ABI sözleşmesinin ölçüsü.
+  - **D7e1s — ✓ D-821:** self `--birim` / `--birim-modul` (kaynak sarmalı; içe aktarılan sarmallar
+    `declare`). Kapı iki derleyici + karışık bağlama: CC/SS/CS/SC dört yapılandırma, 41 programda 164
+    bağlama TEK(C) ile aynı — C ve self birimleri AYNI ikilide buluşuyor (A3'ün ölçüsü).
   - **D7e2:** arayüz tüketimi (kaynak yerine `--arayuz` çıktısı; K4 `KAYNAK`, A2).
   - **D7e3:** artımlı sürücü (birim başına `.o`, arayüz karmasıyla bağımlılık grafiği).
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.

@@ -319,6 +319,9 @@ yapı Ayr {
     giris_dizin: metin;      // giriş dosyasının dizini (import arama yolu)
     kullan_gorulen: Dizi<metin>;  // yüklenen modül adları (döngü/elmas dedup)
     ly_ad: Dizi<metin>;      // D-314: `yapı tekkez K` — lineer yapı adları
+    birim: tam32;            // [D-821] D7e1s: `--birim` / `--birim-modul` (C llvm_birim_ayarla aynası)
+    birim_bildir: tam32;     // [D-821] içe aktarılan sarmalın işlevleri yalnız `declare`
+    bb_node: Dizi<tam32>;    // [D-821] içe aktarılan sarmal MODUL düğümleri
     ye_mod: Dizi<metin>;     // [D-819] D7d: `genel kullan` yapan modül (son segment / sarmal IR adı)
     ye_ad: Dizi<metin>;      // [D-819] ye_mod ile paralel — yeniden dışa verilen ad
     ye_yol: Dizi<metin>;     // [D-819] ye_mod ile paralel — adın ASIL modülünün yolu (yazıldığı gibi)
@@ -10724,7 +10727,8 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     değişken lret: metin = dizi_al(p.lam_ret, qi);
     değişken i64_yolu: tam32 = 0;
     eğer metin_esit(lret, "i64") { i64_yolu = 1; }
-    yaz_str("define "); yaz_str(lret); yaz_str(" @"); yaz_str(mad); yaz_str("(ptr %rho");
+    eğer p.birim == 1 { yaz_str("define internal "); } değilse { yaz_str("define "); }   // [D-821]
+    yaz_str(lret); yaz_str(" @"); yaz_str(mad); yaz_str("(ptr %rho");
     eğer has_env == 1 { yaz_str(", ptr %env"); }
     // Parametreler: LAMBDA çocukları = PARAMETRE* + gövde (SON çocuk).
     değişken pi: tam32 = 0;
@@ -10847,7 +10851,29 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     // D-401: specialization emisyonunda ad DIŞARIDAN zorlanır (mangled `f$i64`).
     değişken def_ad: metin = mangle(p.mod_onek, dizi_al(p.a_deg, idx));
     eğer metin_uzunluk(p.fn_ad_zorla) > 0 { def_ad = p.fn_ad_zorla; }
-    yaz_str("define "); yaz_str(p.cur_ret); yaz_str(" @");
+    // [D-821] D7e1s: içe aktarılan modülün işlevi bu birimde yalnız BİLDİRİLİR
+    // (C `islev_uret` `yalniz_bildir` aynası); imza define'ınkiyle aynı kuraldan.
+    eğer (p.birim_bildir == 1) ve (metin_uzunluk(p.fn_ad_zorla) == 0) {
+        yaz_str("declare "); yaz_str(p.cur_ret); yaz_str(" @"); ir_ad_yaz(def_ad); yaz_str("(");
+        eğer rho_var == 1 { yaz_str("ptr"); }
+        değişken bpn: tam32 = 0;
+        değişken bi: tam32 = 0;
+        iken bi < cs {
+            değişken bc: tam32 = dizi_al(p.cocuk, cb + bi);
+            eğer metin_esit(dizi_al(p.a_ad, bc), "PARAMETRE") {
+                eğer bpn > 0 veya rho_var == 1 { yaz_str(", "); }
+                yaz_str(param_tip(p, bc));
+                bpn = bpn + 1;
+            }
+            bi = bi + 1;
+        }
+        yaz_str(")"); yb(10);
+        ver 0;
+    }
+    // [D-821] birim kipinde jenerik örnek `linkonce_odr` (iki birim aynı örneği yayabilir).
+    eğer (p.birim == 1) ve (metin_uzunluk(p.fn_ad_zorla) > 0) { yaz_str("define linkonce_odr "); }
+    değilse { yaz_str("define "); }
+    yaz_str(p.cur_ret); yaz_str(" @");
     ir_ad_yaz(def_ad); yaz_str("(");
     eğer rho_var == 1 { yaz_str("ptr %rho"); }   // V2-F4.2a: ρ ilk param (çıplak/main hariç)
     değişken pn: tam32 = 0;
@@ -11078,9 +11104,12 @@ işlev emit_tanimlar(p: &değişken Ayr, kok: tam32) -> tam32 {
         eğer metin_esit(dizi_al(p.a_ad, c), "ISLEV") { islev_uret(p, c); }
         eğer metin_esit(dizi_al(p.a_ad, c), "MODUL") {
             değişken esk_mo2: metin = p.mod_onek;   // D-398: önek zinciri (emit)
+            değişken esk_bb: tam32 = p.birim_bildir;   // [D-821] iç içe modül dış bağlamı devralır
+            eğer ay_listede(p.bb_node, c) { p.birim_bildir = 1; }
             p.mod_onek = mangle(esk_mo2, dizi_al(p.a_deg, c));
             emit_tanimlar(p, c);
             p.mod_onek = esk_mo2;
+            p.birim_bildir = esk_bb;
         }
         eğer metin_esit(dizi_al(p.a_ad, c), "UYGULA") {   // B2: uygula metodlarını emit et
             // kids[0] = hedef yapı tipi → kendin'in by-value tipi (uygula_hedef).
@@ -11314,7 +11343,10 @@ işlev fs_kuyruk_emit(p: &değişken Ayr) -> tam32 {
             // zaten TAM mangled adı taşıdığı için define adı çift öneklenmez.
             değişken esk_mo: metin = p.mod_onek;
             p.mod_onek = dizi_al(p.fs_onek, i);
+            değişken esk_fbb: tam32 = p.birim_bildir;   // [D-821] örnek gövdesi BU birimde
+            p.birim_bildir = 0;
             islev_uret(p, dizi_al(p.fs_node, i));
+            p.birim_bildir = esk_fbb;
             p.mod_onek = esk_mo;
             p.fn_ad_zorla = "";
             subst_kapat(p, sbas);
@@ -18561,7 +18593,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_yig: [], yerel_fn: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], mod_ad: [], al_ad: [], al_yol: [], asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [],
-        ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
+        birim: 0, birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
         th_kod: [], th_sat: [], th_sut: [], t043_node: [], tasma_node: [], neg_lit: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: [],
         fg_ad: [], fg_gb: [], fg_gs: [], fg_dn: [], fg_nd: [], gp_bl: [], mk_ad: [], cagri_hedef: 0 - 1, ts_ad: [], ts_tip: [], ts_n: 0
@@ -18622,6 +18654,8 @@ işlev main() -> tam32 {
     değişken mim: metin = konak_mimari();
     değişken trp: metin = konak_triple();
     değişken tip_atla: tam32 = 0;   // D-424: C `--tip-atla` aynası
+    değişken birim: tam32 = 0;            // [D-821]
+    değişken birim_modul: metin = "";     // [D-821]
     değişken ai: tam32 = 1;
     iken ai < arg_sayi() {
         değişken a: metin = arg_al(ai);
@@ -18653,6 +18687,11 @@ işlev main() -> tam32 {
         } değilse {
             // D-424: `--tip-atla` bir MOD değil bayraktır — `mod`u ezmemeli.
             eğer metin_esit(a, "--tip-atla") { tip_atla = 1; ai = ai + 1; }
+            değilse eğer metin_esit(a, "--birim") { birim = 1; ai = ai + 1; }   // [D-821]
+            değilse eğer metin_esit(a, "--birim-modul") {   // [D-821] C `--birim-modul` aynası
+                eğer ai + 1 >= arg_sayi() { yaz_str("--birim-modul: modul adi gerekli"); yb(10); ver 2; }
+                birim = 1; birim_modul = arg_al(ai + 1); ai = ai + 2;
+            }
             değilse {
                 eğer bayt(a, 0) == 45 { mod = a; ai = ai + 1; }   // '-' → mod
                 değilse { yol = a; ai = ai + 1; }
@@ -18786,8 +18825,18 @@ işlev main() -> tam32 {
     p.giris_dizin = dizin_al(yol);
     değişken sarmallar: Dizi<metin> = [];
     değişken mods: metin = modul_src_topla(&değişken p, kok, p.giris_dizin, sarmallar);
-    eğer metin_uzunluk(mods) > 0 {
-        değişken birlesik: metin = metin_birlestir(mods, kaynak);
+    // [D-821] D7e1s `--birim-modul Y`: içe aktarılan sarmallar `declare` edilecek; dosyanın
+    // KENDİSİ `modül <son_segment(Y)> { }` sarmalına girer (C `birim_modulu_sar` aynası,
+    // IR adı yükleyicinin kuralı: `::` → `.`). İç `kullan` satırları sarmalın içinde kalır.
+    değişken ithal_say: tam32 = dizi_boyut(sarmallar);
+    değişken govde_kaynak: metin = kaynak;
+    eğer metin_uzunluk(birim_modul) > 0 {
+        govde_kaynak = metin_birlestir(metin_birlestir(metin_birlestir("modül ", son_segment(birim_modul)), " { "),
+                                       metin_birlestir(kaynak, metin_birlestir(kod_metin(10), "}")));
+        dizi_ekle(sarmallar, metin_yer_degistir(birim_modul, "::", "."));
+    }
+    eğer (metin_uzunluk(mods) > 0) veya (metin_uzunluk(birim_modul) > 0) {
+        değişken birlesik: metin = metin_birlestir(mods, govde_kaynak);
         p = ayr_olustur(birlesik);
         // [D-656] HEDEFİ GERİ YÜKLE. `ayr_olustur` varsayılanı `hedef_mim:
         // "x86_64"` ve `hedef_triple: ""`; birleştirme `p`yi TAZE bir `Ayr` ile
@@ -18861,7 +18910,16 @@ işlev main() -> tam32 {
             si = si + 1;
         }
         yeniden_si_coz(&değişken p);
+        // [D-821] içe aktarılan sarmallar (kendi birim HARİÇ) → yalnız bildirim.
+        eğer birim == 1 {
+            değişken bi2: tam32 = 0;
+            iken bi2 < ithal_say {
+                dizi_ekle(p.bb_node, dizi_al(p.cocuk, cb + bi2));
+                bi2 = bi2 + 1;
+            }
+        }
     }
+    p.birim = birim;   // [D-821]
     // [D-656] AS001 CODEGEN KATMANI — `--tip-atla`dan BAĞIMSIZ.
     // C'de denetim İKİ yerde: tip kontrolünde (`tip_kontrol.c`, `--tip-atla`
     // susturur) VE codegen'de ÖLÜMCÜL olarak (`llvm.c`, yorumu aynen "C5 AS001:
