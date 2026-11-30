@@ -1,0 +1,36 @@
+// [D-830] C-OOB: İÇ İÇE yapı alanındaki dizi (`a.b.c`). C kâhini eleman tipini çözemiyordu:
+//   `dizi_al(kk.kutu.ic, 0) olarak tam64` → `_tam64` (4 baytlık elemandan 8 bayt — SESSİZ YANLIŞ,
+//   komşu bellek sıfırsa tesadüfen doğru) · `kk.kutu.ic[0]` → heap BAŞLIĞI ham GEP ile okunuyordu
+//   (sınır kontrolü YOK). Negatif eleman (-1) ayırt edicidir: üst 32 bit çöp okunursa sonuç sapar.
+yapı Kutu { ic: Dizi<tam32>; ad: Dizi<metin>; k: Dizi<kesirli64>; }
+yapı Kok { kutu: Kutu; }
+yapı Uc { kok: Kok; }
+
+işlev main() -> tam32 {
+    değişken ky: Dizi<tam32> = [];
+    dizi_ekle(ky, 0 - 1);
+    dizi_ekle(ky, 20);
+    değişken ad: Dizi<metin> = [];
+    dizi_ekle(ad, "elma");
+    değişken kz: Dizi<kesirli64> = [];
+    dizi_ekle(kz, 2.5);
+    değişken kk: Kok = Kok { kutu: Kutu { ic: ky, ad: ad, k: kz } };
+    değişken u: Uc = Uc { kok: kk };
+    değişken uz: Dizi<Uc> = [];
+    dizi_ekle(uz, u);
+    değişken t: tam64 = 0;
+    t = t + (dizi_al(kk.kutu.ic, 0) olarak tam64);          // -1
+    t = t + (dizi_al(u.kok.kutu.ic, 1) olarak tam64);       // 20
+    t = t + (kk.kutu.ic[0] olarak tam64);                   // -1
+    t = t + (u.kok.kutu.ic[1] olarak tam64);                // 20
+    t = t + (dizi_al(uz[0].kok.kutu.ic, 1) olarak tam64);   // 20
+    t = t + (metin_uzunluk(dizi_al(kk.kutu.ad, 0)) olarak tam64);   // 4
+    t = t + ((dizi_al(kk.kutu.k, 0) * 2.0) olarak tam64);   // 5
+    dizi_yaz(kk.kutu.ic, 1, 0 - 25);
+    t = t + (dizi_al(ky, 1) olarak tam64);                  // -25 (aynı başlık)
+    değişken s: tam32 = 0;
+    için x: kk.kutu.ic { s = s + x; }                        // -26
+    t = t + (s olarak tam64) + (dizi_boyut(u.kok.kutu.ic) olarak tam64);   // -26 + 2
+    // -1+20-1+20+20+4+5-25-26+2 = 18 → +24
+    ver (t olarak tam32) + 24;
+}

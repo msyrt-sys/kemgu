@@ -12,7 +12,7 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
-- [ ] C-OOB [S] ⚠ GUVENLIK (D-829'da OLCULDU): C kahini iki duzey alan erisimiyle okunan dizide YANLIS erisimci
+- [x] C-OOB [S] ✓ D-830 (ifade_yapi_kaydi; cg_ic_ice_alan_dizi) ⚠ GUVENLIK (D-829'da OLCULDU): C kahini iki duzey alan erisimiyle okunan dizide YANLIS erisimci
       seciyor — `dizi_al(kk.kutu.ic, 0) olarak tam64` (`ic: Dizi<tam32>`) → `call i64 @kdl_dizi_al_tam64` (4 baytlik
       elemandan 8 bayt). Sessiz yanlis cevap (C -4294967274, self 22; komsu bellek sifirsa tesadufen dogru) ve son eleman
       kapasite sinirindaysa tampon tasmasi OKUMASI. Ara baglama (`değişken kt: Kutu = kk.kutu; dizi_al(kt.ic, 0)`) ve
@@ -4929,3 +4929,12 @@
   yayilmaz → yuruyucu kumesi farkli + Sarar notu yok · GEP alan indeksi 0 → UAF. Fikstur bu sabotajlar icin
   GUCLENDIRILDI (ilk surumde R disi dongu, buyume, deger-tutulan ic yapi ve Dizi<Dizi<yapi>> yoktu → S2/S3/S6/S7 sessiz
   kalirdi).
+- 2026-11-30 D-830: C-OOB kapandi. Kok: `dizi_alan_eleman_ast` yalniz TANIMLAYICI/CAGRI nesnesini cozuyordu; `kk.kutu.ic`
+  (ic ice ERISIM) eleman tipi NULL → erisimci BEKLENEN tipten (`olarak tam64` → `_tam64`; `olarak kesirli64` → LINK-RED).
+  Olcum genisletince DAHA AGIR ikinci bicim cikti: `kk.kutu.ic[0]` heap BASLIGINI yigin dizisi sanip ham
+  `getelementptr i64` ile okuyordu (deger bir isaretci; SINIR KONTROLU YOK — D-442 sinifi). Uc duzey de ayni.
+  Onarim: `ifade_yapi_kaydi` nesnenin yapi tipini ozyineli cozer (ERISIM → ust yapinin alan tipi, INDEKS → Dizi<yapi>
+  elemani). Self zaten dogruydu (heap-tekduze) → parite TERS yonde. Fikstur cg_korpus/cg_ic_ice_alan_dizi.kem (uc
+  duzey, Dizi<yapi>[i].alan, metin/kesirli eleman, dizi_yaz, icin, dizi_boyut; negatif eleman ayirt edici): onarim
+  oncesi C LINK-RED, sonrasi C=42 SELF=42 (codegen_diff kapisi). `kk.kutu.ic[5]` artik "PANIK: dizi sinir ihlali".
+
