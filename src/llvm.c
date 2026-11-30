@@ -8651,7 +8651,20 @@ static void dosya_kopyala(FILE *src, FILE *dst) {
     }
 }
 
-static void hoist_renumber(FILE *src, FILE *dst) {
+/* [D-827] E4e: `reg` (örn. "%7") satırda BELİRTEÇ olarak kaç kez geçiyor? ("%7" "%71"de geçmez.) */
+static int reg_gecis(const char *s, int len, const char *reg) {
+    int rl = (int)strlen(reg), n = 0;
+    for (int i = 0; i + rl <= len; i++) {
+        if (memcmp(s + i, reg, (size_t)rl) == 0) {
+            int sonra = i + rl;
+            if (sonra < len && s[sonra] >= '0' && s[sonra] <= '9') continue;
+            n++;
+        }
+    }
+    return n;
+}
+
+static void hoist_renumber(FILE *src, FILE *dst, const char *olu_bolge) {
     fseek(src, 0, SEEK_END);
     long n = ftell(src);
     fseek(src, 0, SEEK_SET);
@@ -8688,14 +8701,42 @@ static void hoist_renumber(FILE *src, FILE *dst) {
     if (entry_idx < 0) { fwrite(buf, 1, got, dst);  /* beklenmedik: oldugu gibi */
         free(suz); free(satir); free(buf); return; }
 
+    /* [D-827] E4e: işlev ρ_yerel'i (`olu_bolge`, örn. "%7") gövdede HİÇ kullanılmadıysa —
+     * yalnız kendi tanımında (`= call ptr @kdl_bolge_olustur()`) ve serbest satırlarında
+     * (`call void @kdl_bolge_serbest(ptr %7)`) geçiyorsa — o satırlar DÜŞER: tahsis etmeyen
+     * işlev çağrı başına bölge açıp kapatmaz (Codex profili D-739: `oku_le32` 9,3 M çağrı).
+     * Kullanılmayan bölgeyi açmamak sağlamlığı etkilemez; karar belirteç sayımıyla KESİN
+     * (başka TEK bir geçiş varsa hiçbir satıra dokunulmaz). Sonraki yeniden numaralama
+     * boşluğu kapatır. */
+    char *dus = (char *)calloc(sc ? sc : 1, 1);
+    if (olu_bolge && dus) {
+        char tanim[48], serbest[64];
+        snprintf(tanim, sizeof(tanim), "  %s = call ptr @kdl_bolge_olustur()", olu_bolge);
+        snprintf(serbest, sizeof(serbest), "  call void @kdl_bolge_serbest(ptr %s)", olu_bolge);
+        size_t tl = strlen(tanim), sl = strlen(serbest);
+        int toplam = 0, kalip = 0, tanim_var = 0;
+        for (size_t i = 0; i < sc; i++) {
+            int g2 = reg_gecis(satir[i], suz[i], olu_bolge);
+            if (!g2) continue;
+            toplam += g2;
+            int satir_uz = suz[i] - (satir[i][suz[i] - 1] == '\n' ? 1 : 0);
+            if (g2 == 1 && satir_uz == (int)tl && memcmp(satir[i], tanim, tl) == 0) {
+                dus[i] = 1; kalip++; tanim_var = 1;
+            } else if (g2 == 1 && satir_uz == (int)sl && memcmp(satir[i], serbest, sl) == 0) {
+                dus[i] = 1; kalip++;
+            }
+        }
+        if (!tanim_var || kalip != toplam) memset(dus, 0, sc);   /* kullanılıyor → dokunma */
+    }
+
     /* Yeni sira: [0..entry] + alloca'lar + digerleri */
     int *sira = (int *)malloc(sizeof(int) * sc);
     size_t so = 0;
     for (int i = 0; i <= entry_idx; i++) sira[so++] = i;
     for (size_t i = (size_t)(entry_idx + 1); i < sc; i++)
-        if (alloca_satiri_mi(satir[i], suz[i])) sira[so++] = (int)i;
+        if (!dus[i] && alloca_satiri_mi(satir[i], suz[i])) sira[so++] = (int)i;
     for (size_t i = (size_t)(entry_idx + 1); i < sc; i++)
-        if (!alloca_satiri_mi(satir[i], suz[i])) sira[so++] = (int)i;
+        if (!dus[i] && !alloca_satiri_mi(satir[i], suz[i])) sira[so++] = (int)i;
 
     /* En buyuk reg numarasi -> map boyutu */
     long maxreg = -1;
@@ -8731,7 +8772,7 @@ static void hoist_renumber(FILE *src, FILE *dst) {
         }
     }
 
-    free(map); free(sira); free(suz); free(satir); free(buf);
+    free(map); free(sira); free(suz); free(satir); free(buf); free(dus);
 }
 
 /* [D-704] Bare-metal x86_64 hedefinde her `define`a `noredzone` işlev özniteliği.
@@ -9036,7 +9077,7 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* [D-041] Govdeyi gercek cikti'ya alloca-hoist + renumber ile aktar. */
     if (govde_tmp) {
         g->out = gercek_out;
-        hoist_renumber(govde_tmp, gercek_out);
+        hoist_renumber(govde_tmp, gercek_out, g->rho_yerel);   /* [D-827] ölü ρ_yerel düşer */
         fclose(govde_tmp);
     }
 
@@ -9236,7 +9277,7 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
 
     if (govde_tmp) {
         g->out = gercek_out;
-        hoist_renumber(govde_tmp, gercek_out);
+        hoist_renumber(govde_tmp, gercek_out, NULL);
         fclose(govde_tmp);
     }
 }
