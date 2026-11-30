@@ -415,7 +415,7 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e [M] ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
+- [ ] E4e [M] ⏸ ON KOSUL E4e-1 (cekirdek ayiricisi). ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
       cekirdekte bolge acan islev 239 → 68, 50 M cagri mikro olcum 1,73 → 0,27 sn; hosted kapilar (codegen_diff,
       bolge_operand, llvm_test …) YESILDI. AMA tam takimda UC x86 QEMU kapisi KIRMIZI: `calistir_bm_x86_tcp_temel`,
       `_ag_saglamlik_c_cerceve`, `_smp_bellek` — cekirdek heap ust siniri olculen pencere icinde +131 200 bayt (≈ iki 64 KB
@@ -871,6 +871,13 @@
 - [ ] G36 [S] OLU HESAPLAMA: `bolge_atama` her islev icin kosuluyor (llvm.c `islev_uret` basi, `g->aktif_bolge`) ama
       sonucu HIC okunmuyor (yalniz yazilip NULL'laniyor; yonlendirme `escape_kesin_yerel` kullaniyor). Ya bagla (amac
       tanimla) ya kaldir; kaldirmadan once tip_kontrol/bolge testlerinin bagimliligini olc (D-826 yol ustu).
+- [ ] E4e-1 [M] CEKIRDEK AYIRICISI BOLMESIZ ILK UYUM (D-827 yol ustu, kod okundu; sayacla DOGRULANMADI).
+      `runtime/kem_heap.kem` `kem_heap_ayir`: bos liste LIFO, ilk uyan blok BOLUNMEDEN butun verilir → kucuk bir istek
+      listenin basindaki ~64 KB bolge blogunu tamamen alabilir. Islev basina bolge ac/kapat sirasi degisince (E4e) ayni
+      is daha fazla blogu parcali kullaniyor ve ust sinir iki blok (+131 200) yukseliyor — sizinti degil, politika
+      kirilganligi. Yapilacak: (1) once SAYAC: eski/yeni cekirdekte `kem_heap_ayir`in "bsize > 2·toplam" ile verdigi
+      blok sayisi + ust sinir, ayni komut dizisi (tcp_temel/ag_saglamlik) — kok bu mu, OLC; (2) dogrulanirsa boyut
+      sinifi / bolme (64 KB bloklar ayri liste); tum QEMU heap esitlik kapilari + tam takim. Sonra E4e yeniden uygulanir.
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4870,3 +4877,5 @@
   kapilari). Kok olculmeden ve olculmus bir gerilemeyle birlestirilmedi (muhafazakar secim); kod + fikstur + kapi geri
   alindi (git revert), bulgu ve olcum yolu E4e maddesine yazildi. Hosted kapilarin yesil olmasi YETMEDI — cekirdek bellek
   muhasebesi yalniz QEMU kapilarinda gorunuyor.
+- 2026-11-30 D-827 devami: E4e kok ADAYI kod okumasiyla: kem_heap ilk-uyum, bolmesiz, LIFO → bolge ac/kapat sirasina
+  duyarli parcalanma. Dogrulanmadi (sayac yok); cekirdek ayiricisi genis etki alanli → E4e-1 ayri madde, E4e ona bagli.
