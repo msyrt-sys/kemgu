@@ -1,0 +1,3 @@
+// [D-823] D7e2b POZİTİF: alt dizindeki modülün geçişli ithalatı (bkz. ye2/ara_jen.kem). Çıkış 42.
+kullan ye2::ara_jen::{ara_jen_f};
+işlev main() -> tam32 { ver ara_jen_f(20); }

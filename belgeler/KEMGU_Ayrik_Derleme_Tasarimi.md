@@ -102,7 +102,7 @@ CESIT    ad  varyant_sayısı
 VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
 JENERIK  ISLEV|YAPI|CESIT  ad
 YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
-ITHAL    modül_yolu                   ([D-822] modülün kendi `kullan`ı)
+ITHAL    modül_yolu  kip [ad...]      ([D-822] modülün kendi `kullan`ı; [D-823] kip `-` | `*` | `{` adlar | `olarak` ad)
 ```
 `çıplak` çağrı ABI'sini değiştirir (ρ parametresi yok), `gerçekzamanlı` çağıranı ilgilendirir (RT004) →
 ikisi de imzanın parçasıdır. Dönüşsüz işlev `boş` yazılır. `sabit` değeri literal biçimlerde (tamsayı,
@@ -154,7 +154,10 @@ V1 kapsamı dışı: özellik, uygula/metot, iç içe modül, küresel, jenerik 
     yalnız burada; kullanıcı kaynağında P017 — K1). Çevrilemeyen arayüz (JENERIK, YENIDEN, ITHAL, `?`
     sabit) kaynağa düşer. Yeni kayıt `ITHAL\tyol` (modülün kendi ithalatı; imzalar oradaki adlara
     başvurabilir). K5'e BİRİM+ARAYÜZ yolu ve NEGATİF yön (kaynağın reddettiğini arayüz de reddeder).
-    Kalan: D7e2b (ITHAL/YENIDEN/JENERIK tüketimi, K4 `KAYNAK`, A2) · D7e2s (self).
+    Kalan: D7e2b · D7e2c (JENERIK, K4 `KAYNAK`, A2) · D7e2s (self).
+  - **D7e2b — ✓ D-823 (C):** ITHAL kip ayrıntısı (`-` / `*` / `{ adlar` / `olarak ad`); ITHAL ve YENIDEN
+    imza kaynağına `kullan` / `genel kullan` olarak döner; arayüzden okunan modülün ithalatı modülün
+    KAYNAK dizinine göre çözülür. Kaynağa düşen yalnız JENERIK arayüzler (ölçüldü: 6/6).
   - **D7e3:** artımlı sürücü (birim başına `.o`, arayüz karmasıyla bağımlılık grafiği).
 - **D7f:** her aşama için `test/moduller/` çapraz dosya fikstürü + kâhin.
 

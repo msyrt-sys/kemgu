@@ -334,6 +334,27 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
                 if (icerik) { memcpy(icerik, ks, kn + 1); imza_kipi = 1; }
                 free(ks);
             }
+            /* [D-823] D7e2b: imza kaynağının kendi `kullan`ları (ITHAL/YENIDEN) modülün
+             * KAYNAK dizinine göre çözülmeli — yükleyici geçişli işleri `yol_kalici`nın
+             * dizininden arar. Kaynak bulunursa yol onu gösterir (yalnız dizin için;
+             * içerik arayüzden); bulunamazsa arayüz yolu kalır. */
+            if (imza_kipi) {
+                char kaynak_aday[2048];
+                const char *bul = NULL;
+                for (int deneme = 0; deneme < 3 && !bul; deneme++) {
+                    if (deneme == 0)
+                        snprintf(kaynak_aday, sizeof(kaynak_aday), "%s/%s.kem", dizin, yol_fiz);
+                    else if (deneme == 1)
+                        snprintf(kaynak_aday, sizeof(kaynak_aday), "%s.kem", yol_fiz);
+                    else
+                        snprintf(kaynak_aday, sizeof(kaynak_aday),
+                                 "k\xc3\xbct\xc3\xbcphane/%s.kem", yol_fiz);
+                    if (strcmp(kaynak_aday, giris_yolu) == 0) continue;
+                    /* UTF-8 yol (Windows `kütüphane/`, D-362) → depodaki okuyucu */
+                    if (dosya_icerik_oku(a, kaynak_aday)) bul = kaynak_aday;
+                }
+                if (bul) memcpy(aday, kaynak_aday, sizeof(aday));
+            }
         }
         for (int deneme = 0; deneme < 3 && !icerik; deneme++) {
             if (deneme == 0) {
@@ -400,8 +421,9 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
             modul_kap = yeni_kap;
         }
         moduller[modul_sayi++] = md;
-        if (g_bagimlilik_out)   /* [D-820] */
-            fprintf(g_bagimlilik_out, "%.*s\t%s\n", muz, mad, yol_kalici);
+        if (g_bagimlilik_out)   /* [D-820]; [D-823] 3. sütun: içerik nereden okundu */
+            fprintf(g_bagimlilik_out, "%.*s\t%s\t%s\n", muz, mad, yol_kalici,
+                    imza_kipi ? "arayuz" : "kaynak");
 
         /* Yuklu olarak isaretle */
         YukluAd *ya = (YukluAd *)arena_ayir_sifir(a, sizeof(YukluAd));
@@ -785,7 +807,7 @@ static void kullanim_yazdir(const char *prog_adi) {
         "  --llvm    LLVM IR text yazdir (clang -x ir - ile derlenebilir)\n"
         "  --lsp     Language Server (stdio JSON-RPC)\n"
         "  --arayuz  Modul arayuzu (genel ogelerin imzalari, D7a)\n"
-        "  --bagimliliklar  Gecisli modul listesi (yol<TAB>dosya, D7e1)\n"
+        "  --bagimliliklar  Gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz, D7e1)\n"
         "  --birim      (--llvm) ice aktarilan moduller yalniz declare (ayri birim, D7e1)\n"
         "  --birim-modul Y  (--llvm) bu dosyayi Y modulunun birimi olarak derle (D7e1)\n"
         "  --arayuz-dizini D  ice aktarilan modulun arayuzunu D/<yol>.kemi'den oku (D7e2)\n"

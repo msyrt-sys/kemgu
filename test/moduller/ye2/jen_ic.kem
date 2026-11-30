@@ -1,0 +1,3 @@
+// [D-823] D7e2b fikstürü: alt dizinde JENERİK modül — arayüzü çevrilemez (K4), içe aktaran
+// onu KAYNAKTAN yükler. Arama `ara_jen`in KAYNAK dizinine (ye2/) göre yapılmalı.
+genel işlev jen_kat<T>(x: T) -> T { ver x + x; }

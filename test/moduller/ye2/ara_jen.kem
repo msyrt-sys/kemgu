@@ -1,0 +1,5 @@
+// [D-823] D7e2b fikstürü: arayüzü çevrilebilir modül, kendi `kullan`ı (ITHAL) aynı dizindeki
+// jenerik kardeşe. Arayüzden okunduğunda ITHAL `kullan jen_ic::{jen_kat};` olarak döner ve
+// `jen_ic` modülün KAYNAK dizininde (ye2/) aranmalı — `.kemi` dizininde ya da çalışma dizininde değil.
+kullan jen_ic::{jen_kat};
+genel işlev ara_jen_f(n: tam32) -> tam32 { ver jen_kat(n) + 2; }

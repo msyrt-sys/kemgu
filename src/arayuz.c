@@ -16,7 +16,9 @@
  *   VARYANT çeşit  ad  yük_sayısı  yük_tipi...
  *   JENERIK ISLEV|YAPI|CESIT  ad
  *   YENIDEN modül_yolu  ad    ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
- *   ITHAL   modül_yolu        ([D-822] modülün kendi `kullan`ı — imzalar oradaki adlara
+ *   ITHAL   modül_yolu  kip [ad...]  ([D-822] modülün kendi `kullan`ı; [D-823] kip: `-` düz,
+ *                               `*` glob, `{` seçili (adlar izler), `olarak` takma ad (ad izler))
+ *           ([D-822] — imzalar oradaki adlara
  *                               başvurabilir; arayüzü TÜKETEN taraf bunu görmeli)
  *
  * Tipler tip DÜĞÜMÜNDEN, KEMGU sözdiziminde basılır (`Dizi<tam32>`); parametre
@@ -274,9 +276,20 @@ void arayuz_yaz(FILE *o, const Dugum *prog) {
             case DUGUM_CESIT: if (u->veri.cesit.genel_mi) cesit_yaz(o, u); break;
             case DUGUM_KULLAN:
                 if (u->veri.kullan.genel_mi) yeniden_yaz(o, u);
-                else {   /* [D-822] */
+                else {   /* [D-822] + [D-823] kip ayrıntısı */
                     fputs("ITHAL\t", o);
                     ad_yaz(o, u->veri.kullan.yol, u->veri.kullan.yol_uzunluk);
+                    if (u->veri.kullan.glob_mi) fputs("\t*", o);
+                    else if (u->veri.kullan.secili_sayi > 0) {
+                        fputs("\t{", o);
+                        for (int i = 0; i < u->veri.kullan.secili_sayi; i++) {
+                            fputc('\t', o);
+                            ad_yaz(o, u->veri.kullan.secili_adlar[i], u->veri.kullan.secili_uzunluklar[i]);
+                        }
+                    } else if (u->veri.kullan.alias_ad) {
+                        fputs("\tolarak\t", o);
+                        ad_yaz(o, u->veri.kullan.alias_ad, u->veri.kullan.alias_ad_uz);
+                    } else fputs("\t-", o);
                     fputc('\n', o);
                 }
                 break;
@@ -414,11 +427,30 @@ char *arayuz_kaynaga(const char *arayuz) {
                 memcpy(y.ad, alan[1], strlen(alan[1]) + 1);
                 y.tekkez = strcmp(alan[2], "1") == 0;
                 y.opak = 0; y.acik = 1; y.baslik = 0;
+            } else if (strcmp(tur, "ITHAL") == 0 && n >= 3) {
+                /* [D-823] D7e2b: modülün kendi ithalatı imza kaynağına `kullan` olarak döner
+                 * (imzalar oradaki adlara başvurabilir; yükleyici geçişli olarak çözer). */
+                t_yaz(&t, "kullan "); t_yaz(&t, alan[1]);
+                if (strcmp(alan[2], "*") == 0 && n == 3) t_yaz(&t, "::*");
+                else if (strcmp(alan[2], "{") == 0 && n >= 4) {
+                    t_yaz(&t, "::{");
+                    for (int i = 3; i < n; i++) { if (i > 3) t_yaz(&t, ", "); t_yaz(&t, alan[i]); }
+                    t_yaz(&t, "}");
+                } else if (strcmp(alan[2], "olarak") == 0 && n == 4) {
+                    t_yaz(&t, " olarak "); t_yaz(&t, alan[3]);
+                } else if (!(strcmp(alan[2], "-") == 0 && n == 3)) { ok = 0; break; }
+                t_yaz(&t, ";\n");
+            } else if (strcmp(tur, "YENIDEN") == 0 && n == 3) {
+                /* [D-823] `genel kullan yol::{ad};` (ad başına; aynı modülün tekrar `kullan`ı
+                 * idempotenttir) ya da glob. */
+                t_yaz(&t, "genel kullan "); t_yaz(&t, alan[1]);
+                if (strcmp(alan[2], "*") == 0) t_yaz(&t, "::*;\n");
+                else { t_yaz(&t, "::{"); t_yaz(&t, alan[2]); t_yaz(&t, "};\n"); }
             } else if (strcmp(tur, "CESIT") == 0 && n == 3) {
                 t_yaz(&t, "genel \xc3\xa7" "e\xc5\x9f" "it "); t_yaz(&t, alan[1]); t_yaz(&t, " {");
                 cesit_acik = 1; cesit_ilk = 1;
             } else if (!(n == 1 && tur[0] == 0)) {
-                ok = 0;   /* JENERIK, YENIDEN, ITHAL (D7e2b), bilinmeyen kayıt → kaynağa düş */
+                ok = 0;   /* JENERIK (K4 gövde, A2 — D7e2c), bilinmeyen kayıt → kaynağa düş */
             }
         }
         if (!son) break;
