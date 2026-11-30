@@ -5647,7 +5647,7 @@ calistir_bm_x86_ag_parca: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/b
 .PHONY: calistir_bm_x86_tcp_temel
 test_tumu: calistir_bm_x86_tcp_temel
 calistir_bm_x86_tcp_temel: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-	@KEMGU_TAHLIYE=0 bash test/bm_x86_nic_harness.sh tcp
+	@bash test/bm_x86_nic_harness.sh tcp
 
 .PHONY: calistir_bm_x86_tcp_kayip
 test_tumu: calistir_bm_x86_tcp_kayip
@@ -5743,19 +5743,19 @@ calistir_bm_x86_ag_saglamlik: $(PARCALAR_X86_AG_SAGLAMLIK)
 $(PARCALAR_X86_AG_SAGLAMLIK): $(X86_KAHIN_ON)
 
 calistir_bm_x86_ag_saglamlik_c_aktarim:
-	@KEMGU_TAHLIYE=0 NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
+	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 calistir_bm_x86_ag_saglamlik_c_cerceve:
-	@KEMGU_TAHLIYE=0 NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
+	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 calistir_bm_x86_ag_saglamlik_c_zaman:
 	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=zaman bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 calistir_bm_x86_ag_saglamlik_self_aktarim:
-	@KEMGU_TAHLIYE=0 NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
+	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 calistir_bm_x86_ag_saglamlik_self_cerceve:
-	@KEMGU_TAHLIYE=0 NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
+	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 calistir_bm_x86_ag_saglamlik_self_zaman:
 	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=zaman bash test/bm_x86_nic_harness.sh saglamlik_ag
@@ -5821,10 +5821,8 @@ calistir_bm_x86_smp_ipi: $(X86_SMP_ON)
 
 .PHONY: calistir_bm_x86_smp_bellek
 test_tumu: calistir_bm_x86_smp_bellek
-# [D-847] E4k-A4d: kabuk VARSAYILAN olarak tahliyeli (bm_x86_uefi_harness). İSTİSNA (KEMGU_TAHLIYE=0):
-# `tcp_temel` ve `ag_saglamlik_{c,self}_{cerceve,aktarim}` heap TAVANINI kesin eşitlikle ölçer; tahliyeli kabukta
-# ilk kullanımda tavan bir kez 1-2 blok yükselir, sonra sabit kalır (ölçüldü: self 500-tcp ilk tur +131168, sonraki
-# 4 × 500 bağlantı +0; tcp_temel kapasite adımı +65584, iki koşuda aynı). Isındırmalı ölçüte geçiş: LOOP A4e.
+# [D-847] E4k-A4d: kabuk VARSAYILAN olarak tahliyeli (bm_x86_uefi_harness). [D-848] A4e: heap TAVANINI kesin
+# eşitlikle ölçen kapılar (`tcp_temel`, `ag_saglamlik_*`) ilk kullanım doymasını ölçüm DIŞINDA ısındırır.
 .PHONY: calistir_bm_x86_kabuk_tahliye
 # [D-846] E4k-A4c: kabuk `--tahliye` ile (+ runtime/kem_tahliye.kem); 150 süreç turunda kabuk heap'i en çok iki
 # blok büyür (tahliyesiz: C 2820848 → 4722784, doğrusal; tahliyeli: +0). İki derleyici.

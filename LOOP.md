@@ -517,7 +517,7 @@
       `kem_dizi_buyut` bolge=0 kurali (elle baslik, D-838'in cekirdek esi; `kem_tahliye_etkin` kem_heap'e) ·
       A4c ✓ (D-846) kabuk `--tahliye`, kabul: 150 tur SINIRLI (+0) — yeni kapi `calistir_bm_x86_kabuk_tahliye` ·
       A4d ✓ (D-847) kabugun VARSAYILAN derlemesi `--tahliye` (tum kabuk kapilari tahliyeli kabukla; 5 heap-tavani
-      kapisi istisna, KEMGU_TAHLIYE=0) · A4e SIRADA: o 5 kapiyi isindirmali olcute cevir (ilk kullanim doymasi:
+      kapisi istisna, KEMGU_TAHLIYE=0) · A4e ✓ (D-848; istisna KALKTI) o 5 kapiyi isindirmali olcute cevir (ilk kullanim doymasi:
       olculen islem `once`dan once bir kez; self 500-tcp ilk tur +131168 sonra +0, tcp_temel kapasite +65584
       deterministik, aktarim 200 MiB +65584) ve istisnayi kaldir; sonra G14 (150 tur olcutu) + E4e yeniden.
       Sonra A2-A4 (tasarim §9.7).
@@ -5182,3 +5182,11 @@
   (`tcp_temel` + `ag_saglamlik_{c,self}_{cerceve,aktarim}`, simetri icin C dahil) KEMGU_TAHLIYE=0 ile mevcut kesin
   olcutunu korur; diger tum kabuk kapilari (surec, smp, disk, usb, http, kabuk14, v1 …) tahliyeli kabukla.
   Isindirmali olcute gecis A4e (Sirada).
+- 2026-11-30 D-848: E4k-A4e — heap-tavani kapilari isindirmali olcute gecti, D-847 istisnasi (KEMGU_TAHLIYE=0) KALKTI;
+  artik TUM kabuk kapilari tahliyeli kabukla. `ag_saglamlik_tel`: `once`dan once 1 TCP isindirma baglantisi
+  (64 KB, ayri port) — OLCULDU yeterli: self cerceve 100-tablo / 10000-karisik / 10000-ping / 500-tcp hepsi +0
+  (doyma isindirmada: 2427280 → 2558448), aktarim 200 MiB +0. `ag_tcp_kahin`: ilk kapasite turu isindirma
+  (yalniz bos cerceve + red), olculen ikinci tur heap tavanini DEGISTIRMEMELI; pcap FIN 20 → 36, RST 3 → 4 (ikinci
+  turun 16 FIN + 1 RST'si; tahliyeli ve tahliyesiz kabukta ayni, olculdu). Olcut kesinligi korundu: isindirmadan
+  sonraki her pencere tam esitlik ister (islem basina sizinti yine yakalanir). Isindirma olmadan ayni kapilar
+  tahliyeli kabukta KIRMIZI (D-847 deneyinde olculdu).
