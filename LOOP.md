@@ -515,7 +515,9 @@
       cekirdek metin `_r` varyantlari (kem_dizi_genis 3 + kem_gc_yurut 1; `--tahliye` cekirdek kodundaki metin
       yerlesiklerini zaten `_r`'ye cevirir → onlarsiz baglanmaz) + QEMU kapisi `calistir_bm_x86_tahliye` · A4b ✓ (D-845)
       `kem_dizi_buyut` bolge=0 kurali (elle baslik, D-838'in cekirdek esi; `kem_tahliye_etkin` kem_heap'e) ·
-      A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
+      A4c ✓ (D-846) kabuk `--tahliye`, kabul: 150 tur SINIRLI (+0) — yeni kapi `calistir_bm_x86_kabuk_tahliye` ·
+      A4d SIRADA: kabugun VARSAYILAN derlemesi `--tahliye` (tum kabuk kapilari tahliyeli kabukla) + G14 kapisinin
+      150 tur olcutune cevrilmesi + E4e'nin yeniden acilmasi.
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -5162,3 +5164,10 @@
   `kdl_tahliye_etkinlestir` kurar. KAPI `bm_x86_tahliye`: test cekirdegine elle baslik (malloc, bolge 0) — dongude
   her 10 turda buyur, `calis` icinde okunur; C = self, uc kipte sonuc ayni. Sabotaj: kural kapali → sonuc copa doner
   (iki derleyici, normal + her tur kipi).
+- 2026-11-30 D-846: E4k-A4c — KABUK tahliyeyle. `KEMGU_TAHLIYE=1` (bm_x86_uefi_harness): kabuk `--tahliye` ile
+  derlenir + runtime/kem_tahliye.kem baglanir; derleyici bayragi cekirdek onbellek anahtarinda. Kabukta 31 tahliye
+  noktasi, kapali dongu 0 (A2d olcumuyle tutarli). OLCUM, 150 surec turu (surec_kahin `tekrar_kos`,
+  `SUREC_TEKRAR_TUR`): kabuk heap tahliyesiz C 2820848 → 4722784 (+1.9 MB, ~13 KB/tur DOGRUSAL — D-837'nin buldugu
+  buyume); tahliyeli C 2886432 → 2886432, self 3148896 → 3148896 (+0). Yeni kapi `calistir_bm_x86_kabuk_tahliye`
+  (iki derleyici, 150 tur, ≤ 2 blok). Sabotaj: tahliye runtime'inda kullanim daima 0 (esik asilmaz) → 2886432 →
+  4722784, kapi KIRMIZI. Kabugun varsayilan derlemesi DEGISMEDI (A4d).

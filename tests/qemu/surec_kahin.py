@@ -283,7 +283,10 @@ def cocuk_kos(c, bos):
 def tekrar_kos(c, exe, bos):
     once = c.heap()
     surec_artisi = 0
-    for pid in range(2, 52):
+    # [D-846] SUREC_TEKRAR_TUR: tur sayısı (varsayılan 50). E4k-A4c kapısı tahliyeli kabukta 150 tur koşar —
+    # tahliyesiz derlemede kabuk heap'i tur başına ~13 KB DOĞRUSAL büyür (150 turda +1.9 MB), tahliyede +0.
+    tur = int(os.environ.get("SUREC_TEKRAR_TUR", "50"))
+    for pid in range(2, 2 + tur):
         c.run(f"calistir {exe}", f"{exe}\n[merhaba.elf pid={pid} cikis=1]\n".encode())
         assert c.bos_cerceve() == bos, f"süreç {pid}"
         giris, cikis = c.sayi("kxs_heap_giris"), c.sayi("kxs_heap_cikis")
@@ -315,10 +318,10 @@ def tekrar_kos(c, exe, bos):
         # açılıştaki taban 4 MB'ı aşmaz (D-778'in geri alınması tabanı ~4,8 MB'a çıkarır).
         derleyici = Path(os.environ["SUREC_KAHIN_DERLEYICI"]).stem
         blok = 65584
-        assert sonra - once <= 2 * blok, (derleyici, once, sonra, "50 tekrarda kabuk heap'i iki bloktan fazla büyüdü")
+        assert sonra - once <= 2 * blok, (derleyici, once, sonra, f"{tur} tekrarda kabuk heap'i iki bloktan fazla büyüdü")
         assert once <= 4 * 1024 * 1024, (derleyici, once, "açılış heap tabanı 4 MB'ı aştı")
         assert surec_artisi == 0
-    print(f"✓ 50 tekrar: {bos} boş çerçeve; süreç heap +{surec_artisi}; kabuk heap {once} → {sonra} bayt", flush=True)
+    print(f"✓ {tur} tekrar: {bos} boş çerçeve; süreç heap +{surec_artisi}; kabuk heap {once} → {sonra} bayt", flush=True)
 
 
 @contextmanager
