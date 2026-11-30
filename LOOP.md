@@ -459,8 +459,11 @@
       bm_x86_nvme kapisi bu sinif icin OLASILIKSAL (~%77). Ayni ders xHCI olay halkasi icin de gecerli.
 - [ ] E4k [L] ILERLEME (D-829): A1 bolundu — A1a ✓ runtime tahliye cekirdegi (D-828) · A1b-1 ✓ C `--tahliye-uret`
       yapi / Dizi<T> / metin / Dizi<Dizi<T>> yuruyuculeri + runtime is listesi + `calistir_tahliye_uret` (D-829) ·
-      A1b-2 C: payloadli cesit / sonuc / secimlik (etikete gore yuk) + generic (mono) yapi — bugun bunlari iceren yapi
-      "desteklenmiyor" notu alir · A1c self aynasi (uretim iki derleyicide birebir; yapi_diff + codegen_diff).
+      A1b-2 ✓ C: payloadli cesit / sonuc / secimlik (yalniz etkin varyantin yuku; D-831) · A1b-3 ⏸ ERTELENDI generic
+      (mono) yapi/cesit — C mono kaydi ikameyi yalniz IR'da tutar (T → ptr; metin/dizi/yapi ayrimi kayip), AST
+      duzeyinde ikame ortami ister; OLCULDU: drivers/ + runtime/ icinde generic yapi 0, generic cesit 0 (134 + 14 duz
+      yapi, 13 cesit) → A2/A4 hedefi icin gerekmez · A1c self aynasi (yuruyucu AD kumesi iki derleyicide birebir +
+      ayni ASan testi self IR'iyla; self cesidi satir ici `{i8, ...}` yayar, yerlesim C ile ayni — olculdu).
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -4937,4 +4940,18 @@
   elemani). Self zaten dogruydu (heap-tekduze) → parite TERS yonde. Fikstur cg_korpus/cg_ic_ice_alan_dizi.kem (uc
   duzey, Dizi<yapi>[i].alan, metin/kesirli eleman, dizi_yaz, icin, dizi_boyut; negatif eleman ayirt edici): onarim
   oncesi C LINK-RED, sonrasi C=42 SELF=42 (codegen_diff kapisi). `kk.kutu.ic[5]` artik "PANIK: dizi sinir ihlali".
+- 2026-11-30 D-831: E4k-A1b-2 — yuruyuculer anahtar tabanli tek semaya gecti: ic yuruyuslu her T icin
+  `kdl.tasi.<anahtar(T)>` (yapi `y.Ad`, cesit `c.Ad`, Dizi yuvasi `d.<V>`, secimlik `o(<T>)`, sonuc `r(<T>,<H>)`).
+  Yerlesim C kod uretiminden OLCULDU: secimlik {i8,T} (0=deger, 1=hic), sonuc {i8,T,H} (0=tamam, 1=hata), cesit
+  {iDISC, tum varyantlarin yukleri art arda} (etiket = varyant sirasi). `boş` skaler. Desteksiz ornegi artik kapanis
+  alani (`Opt { f: işlev() -> tam32 }`; §10.3 kapanis iceren dongude tahliye kapali).
+  KAPI 18/18: 11 yuruyucu tam kume; ozet 1784805071 (etiketli kisim 1766 elle de dogrulandi: 40+1000+63+22+89+552);
+  tasima 48 (iki yeni paylasim — secimlik ile cesit yuku, cesit yuku ile secimlik dizisi — tek kopya).
+  ⚠ SABOTAJ T1b (cesit etiketi yok sayilir) ILK TURDA SESSIZDI: etkin olmayan varyant yuvalari bu fiksturde TESADUFEN
+  sifirdi ve sifir isaretciyi yurumek zararsiz. Dil bu yuvalari garanti ETMEZ → C testi tahliyeden once Yok/Sayi/
+  Metinli elemanlarinin etkin olmayan yuvalarina sahte isaretci (0x10) yazar (yerlesim eleman_byte ile denetlenir);
+  dogru yuruyucu onlara dokunmaz, T1b ASan SEGV. Sabotaj 6/6: T1 (sonlandiricisiz blok, IR dogrulayici) · T1b · T2
+  (secimlik/sonuc etiketi yok sayilir → SEGV) · T3 (sonuc T↔H → UAF; ilk bicimi secimlikte gecersiz GEP uretip
+  yanlis sebeple kirmiziydi, daraltildi) · T4 (varyant ofseti kayik → UB) · T5 (hata dali yok → UAF).
+  A1b-3 (generic) ertelendi, olcum maddede.
 
