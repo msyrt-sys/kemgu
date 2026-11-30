@@ -14,16 +14,27 @@ BAS = '<!-- derleme-olcum-bas -->'
 SON = '<!-- derleme-olcum-son -->'
 
 
+# [D-844] G25: süre TEK ölçümle eşiğe vuruluyordu → CI'da aynı çıktı (IR 105 777 satır, RSS eşit) için
+# 20000 satırlık kemgu 0.26-0.40 sn oynadı ve 0.39 tavanı rastgele kırmızı verdi (#312). Kısa koşan
+# derleyici (kemgu) TEKRAR kez ölçülür, EN KÜÇÜK süre alınır (gürültü yalnız ekler; en küçüğü işin
+# kendisine en yakındır). RSS en BÜYÜĞÜ (muhafazakâr). codegen tek koşu: tavanı geniş, koşusu uzun.
+TEKRAR = {'kemgu': 3, 'codegen': 1}
+
+
 def olc(derleyici, kaynak, dizin):
     ir = dizin/f'{derleyici}-{kaynak.stem}.ll'
     sure = ir.with_suffix('.time')
-    with ir.open('wb') as f:
-        bas=time.perf_counter()
-        subprocess.run(['/usr/bin/time','-v','-o',str(sure),f'build/{derleyici}',
-                        '--llvm','--mimari','x86_64-none',str(kaynak)],
-                       stdout=f,env=dict(os.environ,LC_ALL='C'),check=True)
-        gecen=time.perf_counter()-bas
-    rss=int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',sure.read_text(encoding='utf-8'))[1])
+    gecen=None
+    rss=0
+    for _ in range(TEKRAR[derleyici]):
+        with ir.open('wb') as f:
+            bas=time.perf_counter()
+            subprocess.run(['/usr/bin/time','-v','-o',str(sure),f'build/{derleyici}',
+                            '--llvm','--mimari','x86_64-none',str(kaynak)],
+                           stdout=f,env=dict(os.environ,LC_ALL='C'),check=True)
+            g=time.perf_counter()-bas
+        gecen=g if gecen is None else min(gecen,g)
+        rss=max(rss,int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',sure.read_text(encoding='utf-8'))[1]))
     boy=en_buyuk=0
     ad=buyuk_ad=None
     with ir.open(encoding='utf-8') as f:
