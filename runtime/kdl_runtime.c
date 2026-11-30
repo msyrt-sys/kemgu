@@ -2681,3 +2681,21 @@ void kdl_tahliye_isle(KdlTahliye *t) {
             f(t, v + (size_t)i * (size_t)d->eleman_byte);
     }
 }
+
+/* [D-834] E4k-A2b tahliye eşiği (host). Taban 512 KB; test ve ölçüm için KEMGU_TAHLIYE_ESIK ortam
+ * değişkeniyle (bayt, 0 = her turda tahliye) değiştirilebilir. Okuma bir kez yapılır. */
+static int64_t kdl_tahliye_esik_taban = -1;
+uint64_t kdl_tahliye_esik_ilk(void) {
+    if (kdl_tahliye_esik_taban < 0) {
+        const char *e = getenv("KEMGU_TAHLIYE_ESIK");
+        kdl_tahliye_esik_taban = (e && *e) ? (int64_t)strtoll(e, NULL, 10) : (int64_t)512 * 1024;
+        if (kdl_tahliye_esik_taban < 0) kdl_tahliye_esik_taban = 0;
+    }
+    return (uint64_t)kdl_tahliye_esik_taban;
+}
+uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
+    uint64_t taban = kdl_tahliye_esik_ilk();
+    if (taban == 0) return 0;   /* test: her turda tahliye */
+    uint64_t iki = 2u * kdl_bolge_kullanim(yeni);
+    return iki > taban ? iki : taban;
+}

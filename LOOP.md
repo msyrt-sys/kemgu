@@ -464,10 +464,10 @@
       duzeyinde ikame ortami ister; OLCULDU: drivers/ + runtime/ icinde generic yapi 0, generic cesit 0 (134 + 14 duz
       yapi, 13 cesit) → A2/A4 hedefi icin gerekmez · A1c ✓ self aynasi (D-832: yuruyucu AD kumesi iki derleyicide birebir + ayni ASan
       testi self IR'iyla). A1 TAMAM (generic haric). A2 bolundu: A2a ✓ `--tahliye` + metin yerleşikleri cagiranin
-      bolgesine (`<ad>_r(ptr %rho, ...)`; host 15 islev, C + self; D-833) · A2b C: `iken doğru` dongu bolgesi R +
-      geri donus kenarinda esik tetikli tahliye (kokler: dongu islevinin yerelleri + `&değişken` parametreleri) +
-      `ver` ile cikista R'nin ust bolgeye eklenmesi (§9.1-9.2) · A2c self aynasi + kabuk benzeri kapi (N tur, ana
-      bolge sinirli; host ASan + QEMU). A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
+      bolgesine (`<ad>_r(ptr %rho, ...)`; host 15 islev, C + self; D-833) · A2b ✓ C: `iken doğru` dongu bolgesi R + geri donus
+      kenarinda esik tetikli tahliye + `ver`de R'nin ust bolgeye eklenmesi (D-834; kapi `calistir_tahliye_dongu`) ·
+      A2c self aynasi (ayni kapi self IR'iyla) · A2d kabuk olcumu: `test/ornekler/kem_os_x86_kabuk.kem` ana
+      dongusunde tahliye ACIK mi (kokler destekli mi, hangi sebeple kapali) — A4'un on kosulu. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
       Sonra A2-A4 (tasarim §9.7).
@@ -4985,4 +4985,26 @@
   tasima 48 → 49 (C ve self). Sabotaj 3/3: C yeniden adlandirma yok → `_r` yok + 49 ✗ · runtime `_r` bolgeyi yok sayar →
   49 ✗ (iki derleyicide) · self yeniden adlandirma yok → `_r` yok + 49 ✗. (Sabotaj betigi bu kez geri almadan sonra
   ilgili ikiliyi SILIYOR — D-832 dersi.)
+- 2026-11-30 D-834: E4k-A2b — `--tahliye` ile en dis `iken doğru` dongusu (bolgeli islevde) bir dongu bolgesi R
+  kurar: govdede rho_ref VE rho_yerel R'ye yonlenir; geri donus kenarinda `kdl_bolge_kullanim(R)` esigi asarsa
+  kokler R''ye tahliye edilir, R serbest, R' devralinir, esik = max(512 KB, 2 × hayatta kalan) (§9.1). `ver` ile
+  cikista R serbest BIRAKILMAZ: bloklari islevin rho_ref'inin listesine EKLENIR (`kdl_bolge_ekle`, O(blok); §9.2),
+  asil ρ_yerel her zamanki gibi serbest. Kokler = donguye giriste kapsamdaki parametre/yereller (tip AST'den;
+  annotasyonsuzda dinamik dizi / %Yapı / metin bayragindan); `&T`/`&değişken T` dolayli. Skaler atlanir; kapanis,
+  yetki, ham isaretci (A3) ya da tipi bilinmeyen isaretci → dongude tahliye KAPALI + IR notu. Iki sabit nokta artik
+  onbellekte (kokler islev uretimi sirasinda siniflandirilir). Runtime: `kdl_bolge_ekle/_kullanim/_bayt`,
+  `kdl_tahliye_esik_ilk/_sonra` (KEMGU_TAHLIYE_ESIK; 0 = her tur), teshis `kdl_tahliye_sayisi`,
+  `kdl_bolge_canli_bayt`/`_tepe_bayt` (hosted atomik — TSan kapisi).
+  KAPI `calistir_tahliye_dongu` (C): kabuk benzeri fikstur (her tur cop, kucuk kalici durum, `ver` cikisi) —
+  sonuc bayraksizla AYNI (uc islev: dogrudan, `&değişken` kok, R'deki metni donduren `ver`) · yapi: 3 dongu bolgesi
+  + kapanisli dongu notlu kapali · TEPE canli bayt: bayraksiz 1,5 → 5,9 MB (buyur), tahliye 721 KB → 721 KB
+  (SINIRLI, 36 tahliye) · ASan + esik 0 (3000 tahliye) temiz.
+  ⚠ SABOTAJ W3 (gövdede ρ_yerel R'ye yonlenmez) IKI KEZ SESSIZDI: (1) bitiste olculen bayt, donuste serbest kalan
+  ρ_yerel buyumesini GOREMEZ → olcut TEPE canli bayta cevrildi; (2) fiksturde ρ_yerel'e yonlenen tahsis YOKTU (dis
+  yerele atanan dizi literali rho_ref'e gidiyor — olculdu) → gercek sekil D-774 donus-saf cagri (skaler doner,
+  referans almaz; cagiranin ρ_yerel'ini %rho alir, icindeki metin yerlesigi oraya tahsis eder); birikim kucuktu
+  (1,5 kat sinirinin icinde) → metin ~300 bayta buyutuldu: W3 tepe 983 KB → 2,0 MB, kirmizi.
+  Sabotaj 6/6: kokler yurunmez → sonuc farkli · `ver`de R serbest → ASan UAF (strlen) · ρ_yerel yonlenmez → tepe
+  buyur · esik hic tetiklenmez → sinirsiz + 0 tahliye · dolayli kok cozulmez → SEGV · `kdl_bolge_ekle` alti serbest
+  birakir → UAF. Sonraki: A2c (self aynasi), A2d (kabuk olcumu).
 

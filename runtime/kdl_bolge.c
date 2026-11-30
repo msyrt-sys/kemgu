@@ -100,6 +100,21 @@ static void kdl_ayirici_ayarla(void) { }
 #endif
 
 /* kap baytlık veri kapasiteli yeni blok malloc'la. Taşma/bellek hatasında NULL. */
+/* [D-834] canlı blok baytı + tepesi (teşhis/test: döngü bölgesinin BELLEĞİ SINIRLI tuttuğunu tepe
+ * ölçer — bitişte ölçülen bayt, işlev dönüşünde serbest kalan ρ_yerel büyümesini GÖREMEZ). */
+KDL_SAYAC_T kdl_bolge_canli_bayt = 0;
+KDL_SAYAC_T kdl_bolge_tepe_bayt = 0;
+static void canli_ekle(uint64_t k) {
+#if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__)
+    uint64_t v = atomic_fetch_add(&kdl_bolge_canli_bayt, k) + k;
+    uint64_t t = atomic_load(&kdl_bolge_tepe_bayt);
+    while (v > t && !atomic_compare_exchange_weak(&kdl_bolge_tepe_bayt, &t, v)) { }
+#else
+    kdl_bolge_canli_bayt += k;
+    if (kdl_bolge_canli_bayt > kdl_bolge_tepe_bayt) kdl_bolge_tepe_bayt = kdl_bolge_canli_bayt;
+#endif
+}
+
 static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     /* sizeof(header) + kap size_t'te taşmasın (kap çok büyükse). */
     if (kap > (uint64_t)(SIZE_MAX - sizeof(KdlBolgeBlok))) return NULL;
@@ -108,6 +123,7 @@ static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     blk->sonraki = NULL;
     blk->kapasite = kap;
     blk->kullanilan = 0;
+    canli_ekle(kap);
     return blk;
 }
 
@@ -165,6 +181,7 @@ void kdl_bolge_serbest(KdlBolge *b) {
     KdlBolgeBlok *blok = b->bas;
     while (blok) {
         KdlBolgeBlok *eski = blok->sonraki;
+        kdl_bolge_canli_bayt -= blok->kapasite;   /* [D-834] (hosted: atomik RMW) */
         free(blok);
         blok = eski;
     }
@@ -254,7 +271,9 @@ static int tahliye_buyut(void ***a, void ***b, uint64_t *kap, uint64_t say) {
     return 1;
 }
 
+uint64_t kdl_tahliye_sayisi = 0;   /* [D-834] teşhis/test: başlatılan tahliye sayısı */
 KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef) {
+    kdl_tahliye_sayisi++;
     KdlTahliye *t = (KdlTahliye *)tahliye_sifir(sizeof(KdlTahliye));
     if (!t) return NULL;
     t->kaynak = kaynak;
@@ -300,6 +319,38 @@ int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p) {
 }
 
 uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
+
+/* [D-834] E4k-A2b döngü bölgesi yardımcıları (tasarım §9.1-9.2).
+ *   - kdl_bolge_kullanim(b): blokların KULLANILAN bayt toplamı (tahliye eşiği bununla ölçülür).
+ *   - kdl_bolge_bayt(b): blokların KAPASİTE toplamı (testte "ana bölge sınırlı mı" ölçümü).
+ *   - kdl_bolge_ekle(ust, alt): `ver` ile döngüden çıkışta R topluca serbest BIRAKILMAZ — dönen değer
+ *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesinin SONUNA eklenir (ust'un
+ *     etkin bloğu değişmez) ve alt'ın kabuğu serbest bırakılır (sayaç dengesi: serbest_sayisi++). */
+uint64_t kdl_bolge_kullanim(const KdlBolge *b) {
+    uint64_t n = 0;
+    for (const KdlBolgeBlok *k = b ? b->bas : NULL; k; k = k->sonraki) n += k->kullanilan;
+    return n;
+}
+
+uint64_t kdl_bolge_bayt(const KdlBolge *b) {
+    uint64_t n = 0;
+    for (const KdlBolgeBlok *k = b ? b->bas : NULL; k; k = k->sonraki) n += k->kapasite;
+    return n;
+}
+
+void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
+    if (!alt || alt == ust) return;
+    if (!ust) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır */
+    KdlBolgeBlok *son = ust->bas;
+    if (!son) { ust->bas = alt->bas; }
+    else {
+        while (son->sonraki) son = son->sonraki;
+        son->sonraki = alt->bas;
+    }
+    ust->blok_sayisi += alt->blok_sayisi;
+    free(alt);
+    kdl_bolge_serbest_sayisi++;
+}
 
 KdlBolge *kdl_tahliye_kaynak(const KdlTahliye *t) { return t ? t->kaynak : NULL; }
 KdlBolge *kdl_tahliye_hedef(const KdlTahliye *t) { return t ? t->hedef : NULL; }

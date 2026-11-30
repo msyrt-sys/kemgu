@@ -5859,3 +5859,10 @@ calistir_bm_x86_smp_saglamlik: $(X86_SMP_ON)
 test_tumu: calistir_tahliye_uret
 calistir_tahliye_uret: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_uret_harness.sh
+
+# [D-834] E4k-A2b: `iken doğru` döngü bölgesi + geri dönüş kenarında tahliye — sonuç bayraksızla aynı,
+# bellek turla sınırlı (bayraksızda büyür), ASan altında her turda tahliye temiz.
+.PHONY: calistir_tahliye_dongu
+test_tumu: calistir_tahliye_dongu
+calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE)
+	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_dongu_harness.sh

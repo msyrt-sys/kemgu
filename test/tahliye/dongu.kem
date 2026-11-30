@@ -1,0 +1,98 @@
+// [D-834] E4k-A2b fikstürü — `iken doğru` döngü bölgesi R + geri dönüş kenarında tahliye.
+// Kabuk benzeri: her tur geçici metin/dizi üretir (çöp), küçük bir kalıcı durum günceller (`son`,
+// her 100 turda bir `gecmis`e ekleme). Döngüden çıkış `ver` ile (R üst bölgeye eklenir, §9.2).
+// Host testi (test/test_tahliye_dongu.c) sonucu bayraksız derlemeyle karşılaştırır ve bölge
+// baytının tur sayısıyla SINIRLI kaldığını ölçer.
+yapı Durum { gecmis: Dizi<metin>; sayac: tam64; son: metin; }
+
+işlev tur_isle(d: &değişken Durum, i: tam64) -> tam32 {
+    değişken gecici: Dizi<metin> = [];
+    değişken j: tam32 = 0;
+    iken j < 20 {
+        dizi_ekle(gecici, metin_birlestir("g", tam_metin(i)));
+        j = j + 1;
+    }
+    d.son = metin_birlestir("son-", tam_metin(i));
+    eğer i % 100 == 0 {
+        dizi_ekle(d.gecmis, metin_birlestir("k", tam_metin(i)));
+    }
+    d.sayac = d.sayac + (dizi_boyut(gecici) olarak tam64);
+    ver 0;
+}
+
+işlev ozet(d: Durum) -> tam64 {
+    değişken s: tam64 = d.sayac * 1000 + (metin_uzunluk(d.son) olarak tam64);
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(d.gecmis) {
+        s = s + (metin_uzunluk(dizi_al(d.gecmis, k)) olarak tam64) * (k olarak tam64);
+        k = k + 1;
+    }
+    ver s;
+}
+
+// Dönüş-saf çağrılan (skaler döner, referans almaz): D-774 ona çağıranın ρ_yerel'ini `%rho` olarak verir;
+// içindeki metin yerleşiği (`--tahliye` → `_r`) oraya tahsis eder. Döngü gövdesinde ρ_yerel R'ye
+// yönlenmezse bu metinler her tur ρ_yerel'de BİRİKİR (tepe ölçümü görür).
+işlev uzun(i: tam64) -> tam64 {
+    değişken m: metin = metin_birlestir("uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu", tam_metin(i));
+    ver metin_uzunluk(m) olarak tam64;
+}
+
+işlev calis(n: tam64) -> tam64 {
+    değişken bos: Dizi<metin> = [];
+    değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: "" };
+    // İşleve hapsedilmiş ama turdan taşan tahsis (dış yerele atanan dizi literali): kaçış analizi onu
+    // ρ_yerel'e yönlendirir → döngü gövdesinde ρ_yerel de R'ye yönlenmezse her tur BİRİKİR.
+    değişken iz: Dizi<tam64> = [0, 0, 0, 0, 0, 0, 0, 0];
+    değişken uz: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver ozet(d) + dizi_al(iz, 0) + uz; }
+        iz = [i, i, i, i, i, i, i, i];
+        uz = uz + uzun(i);
+        tur_isle(&değişken d, i);
+        i = i + 1;
+    }
+    ver 0;
+}
+
+// Kök dolaylı: döngü işlevinin `&değişken` parametresi (değer çağıranın çerçevesinde).
+işlev dongu_ref(d: &değişken Durum, n: tam64) -> tam32 {
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver 0; }
+        tur_isle(d, i);
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev calis_ref(n: tam64) -> tam64 {
+    değişken bos: Dizi<metin> = [];
+    değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: "" };
+    dongu_ref(&değişken d, n);
+    ver ozet(d);
+}
+
+// `ver` R'deki bir metni döndürür → R serbest bırakılmamalı, üst bölgeye eklenmeli (§9.2).
+işlev calis_son(n: tam64) -> metin {
+    değişken bos: Dizi<metin> = [];
+    değişken d: Durum = Durum { gecmis: bos, sayac: 0, son: "" };
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver d.son; }
+        tur_isle(&değişken d, i);
+        i = i + 1;
+    }
+    ver "";
+}
+
+// Kapanış yereli → bu döngüde tahliye KAPALI (§10.3), IR'a not.
+işlev kapali(n: tam64) -> tam64 {
+    değişken f: işlev() -> tam32 = || 7;
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver (f() olarak tam64); }
+        i = i + 1;
+    }
+    ver 0;
+}

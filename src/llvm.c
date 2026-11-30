@@ -291,6 +291,13 @@ typedef struct LlvmGen {
      * kdl_bolge_olustur, geri dalıştan ve döngü içindeki her `ver`den önce serbest. NULL = döngü dışı. */
     const char *rho_tur;
     int tur_derinlik;
+    /* [D-834] E4k-A2b (`--tahliye`): en dış `iken doğru` döngüsünün bölgesi R. Gövdede rho_ref ve
+     * rho_yerel R'ye yönlenir; geri dönüş kenarında eşik aşılınca kökler R''ye tahliye edilir. */
+    const char *tahliye_R;             /* gövde başında yüklenen R; NULL = tahliye döngüsü dışı */
+    const char *tahliye_ust;           /* `ver` çıkışında R'nin ekleneceği bölge (işlevin rho_ref'i) */
+    const char *tahliye_gercek_yerel;  /* gövdede R'nin arkasına gizlenen asıl ρ_yerel */
+    struct TahliyeDiziKayit *tahliye_kayitlar;   /* kök çağrılarının istediği Dizi/seçimlik/sonuç yürüyücüleri */
+    int *tahliye_destek, *tahliye_ic, tahliye_hazir;
     /* [D-543] Bu islevde CIKISTA serbest birakilacak kanal baglama adlari.
      * Liste BOS ise emisyon YOK (default-DENY). */
     const char **kanal_ad; int *kanal_uz; int kanal_sayi;
@@ -344,6 +351,10 @@ static IfadeSonuc yapici_uret(LlvmGen *g, const char *yad, int yuz,
                               const Dugum *arg, const Dugum *beklenen);
 static int blok_uret(LlvmGen *g, const Dugum *blok);
 static void islev_uret(LlvmGen *g, const Dugum *islev);
+/* [D-834] E4k-A2b döngü kökü: alloca reg'i; dolayli = 1 → yuva bir referans tutar, değer onun gösterdiği yerde */
+typedef struct { int reg; int dolayli; const Dugum *td; } TahliyeKok;
+static int tahliye_kok_topla(LlvmGen *g, TahliyeKok *k, int kap, char *sebep, size_t sebep_n);
+static void tahliye_kok_yuru(LlvmGen *g, const char *t, const TahliyeKok *k);
 static int kosul_i1(LlvmGen *g, const Dugum *d);
 static YapiKayit *yapi_bul(LlvmGen *g, const char *ad, int ad_uz);
 static int mono_emitlendi(LlvmGen *g, const char *mangled);
@@ -678,6 +689,14 @@ static void rho_tur_cik(LlvmGen *g, int govde_sonlandi) {
 static void rho_yerel_serbest_emit(LlvmGen *g) {
     kanal_serbest_emit(g);   /* [D-543] kanal ONCE — bolge serbestinden sonra
                               * slot okumak yanlis olurdu */
+    if (g->tahliye_R) {
+        /* [D-834] tahliye döngüsünden `ver`: dönen değer R'yi gösterebilir → R serbest BIRAKILMAZ,
+         * blokları işlevin rho_ref bölgesine eklenir (§9.2); asıl ρ_yerel her zamanki gibi serbest. */
+        fprintf(g->out, "  call void @kdl_bolge_ekle(ptr %s, ptr %s)\n", g->tahliye_ust, g->tahliye_R);
+        if (g->tahliye_gercek_yerel)
+            fprintf(g->out, "  call void @kdl_bolge_serbest(ptr %s)\n", g->tahliye_gercek_yerel);
+        return;
+    }
     if (g->rho_yerel) {
         fprintf(g->out, "  call void @kdl_bolge_serbest(ptr %s)\n", g->rho_yerel);
     }
@@ -7781,6 +7800,66 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
         }
 
         case DUGUM_IKEN: {
+            /* [D-834] E4k-A2b: `--tahliye` + en dış `iken doğru` + bölgeli işlev → döngü bölgesi R. */
+            const Dugum *ik_k = d->veri.iken.kosul;
+            if (g_tahliye_bolge && g->rho_yerel && g->tur_derinlik == 0 && !g->tahliye_R &&
+                ik_k && ik_k->tip == DUGUM_MANTIKSAL && ik_k->veri.mantiksal.deger) {
+                TahliyeKok kok[256];
+                char sebep[160] = "";
+                int kn = tahliye_kok_topla(g, kok, 256, sebep, sizeof(sebep));
+                if (kn < 0) {
+                    fprintf(g->out, "  ; [D-834] tahliye: dongu kapali (%s)\n", sebep);
+                } else {
+                    int r_slot = yeni_reg(g), e_slot = yeni_reg(g), r0 = yeni_reg(g), e0 = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = alloca ptr\n  %%%d = alloca i64\n", r_slot, e_slot);
+                    fprintf(g->out, "  %%%d = call ptr @kdl_bolge_olustur()\n", r0);
+                    fprintf(g->out, "  store ptr %%%d, ptr %%%d\n", r0, r_slot);
+                    fprintf(g->out, "  %%%d = call i64 @kdl_tahliye_esik_ilk()\n", e0);
+                    fprintf(g->out, "  store i64 %%%d, ptr %%%d\n", e0, e_slot);
+                    int L_head = yeni_label(g), L_body = yeni_label(g), L_done = yeni_label(g);
+                    fprintf(g->out, "  br label %%bb%d\nbb%d:\n", L_head, L_head);
+                    fprintf(g->out, "  br label %%bb%d\nbb%d:\n", L_body, L_body);
+                    int rc = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = load ptr, ptr %%%d\n", rc, r_slot);
+                    char *rcs = (char *)arena_ayir(g->arena, 16);
+                    snprintf(rcs, 16, "%%%d", rc);
+                    const char *eski_ref = g->rho_ref, *eski_yerel = g->rho_yerel;
+                    g->tahliye_R = rcs; g->tahliye_ust = eski_ref; g->tahliye_gercek_yerel = eski_yerel;
+                    g->rho_ref = rcs; g->rho_yerel = rcs;
+                    ScopeMarker m = scope_gir(g);
+                    rho_tur_gir(g, d->veri.iken.govde);
+                    int body_term = blok_uret(g, d->veri.iken.govde);
+                    rho_tur_cik(g, body_term);
+                    scope_cik(g, m);
+                    g->rho_ref = eski_ref; g->rho_yerel = eski_yerel;
+                    g->tahliye_R = NULL; g->tahliye_ust = NULL; g->tahliye_gercek_yerel = NULL;
+                    if (!body_term) {
+                        /* geri dönüş kenarı: kullanım eşiği aştıysa kökleri R''ye taşı, R'yi bırak */
+                        int u = yeni_reg(g), e = yeni_reg(g), c = yeni_reg(g);
+                        int L_tah = yeni_label(g);
+                        fprintf(g->out, "  %%%d = call i64 @kdl_bolge_kullanim(ptr %s)\n", u, rcs);
+                        fprintf(g->out, "  %%%d = load i64, ptr %%%d\n", e, e_slot);
+                        fprintf(g->out, "  %%%d = icmp ugt i64 %%%d, %%%d\n", c, u, e);
+                        fprintf(g->out, "  br i1 %%%d, label %%bb%d, label %%bb%d\nbb%d:\n", c, L_tah, L_head, L_tah);
+                        int r2 = yeni_reg(g), t = yeni_reg(g);
+                        fprintf(g->out, "  %%%d = call ptr @kdl_bolge_olustur()\n", r2);
+                        fprintf(g->out, "  %%%d = call ptr @kdl_tahliye_basla(ptr %s, ptr %%%d)\n", t, rcs, r2);
+                        char ts[16];
+                        snprintf(ts, sizeof(ts), "%%%d", t);
+                        for (int ki = 0; ki < kn; ki++) tahliye_kok_yuru(g, ts, &kok[ki]);
+                        fprintf(g->out, "  call void @kdl_tahliye_isle(ptr %s)\n", ts);
+                        fprintf(g->out, "  call void @kdl_tahliye_bitir(ptr %s)\n", ts);
+                        fprintf(g->out, "  call void @kdl_bolge_serbest(ptr %s)\n", rcs);
+                        fprintf(g->out, "  store ptr %%%d, ptr %%%d\n", r2, r_slot);
+                        int e2 = yeni_reg(g);
+                        fprintf(g->out, "  %%%d = call i64 @kdl_tahliye_esik_sonra(ptr %%%d)\n", e2, r2);
+                        fprintf(g->out, "  store i64 %%%d, ptr %%%d\n", e2, e_slot);
+                        fprintf(g->out, "  br label %%bb%d\n", L_head);
+                    }
+                    fprintf(g->out, "bb%d:\n", L_done);
+                    return 0;
+                }
+            }
             int L_head = yeni_label(g);
             int L_body = yeni_label(g);
             int L_done = yeni_label(g);
@@ -8925,6 +9004,7 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     g->label = 0;
     g->isimler = NULL;
     g->rho_tur = NULL; g->tur_derinlik = 0;   /* [D-775] */
+    g->tahliye_R = NULL; g->tahliye_ust = NULL; g->tahliye_gercek_yerel = NULL;   /* [D-834] */
 
     /* D-254/D-257 çıplak işlev: region-prologue EMIT EDİLMEZ (WALL-2 / bootstrap
      * circularity çözümü). @kdl_global_bolge_al + @kdl_bolge_olustur çağrısı YOK
@@ -9140,6 +9220,7 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
      * serbest emit etmesin (NULL). Kuşatan fn'in ρ_yerel'ini serbest etme. */
     g->rho_yerel = NULL;
     g->rho_tur = NULL; g->tur_derinlik = 0;   /* [D-775] kuşatan döngünün tur bölgesi lambda'ya sızmaz */
+    g->tahliye_R = NULL; g->tahliye_ust = NULL; g->tahliye_gercek_yerel = NULL;   /* [D-834] */
     int np = d->veri.lambda.param_sayi;
     char envtip[512]; int eo = 0;
     eo += snprintf(envtip + eo, sizeof(envtip) - eo, "{ ");
@@ -9506,27 +9587,36 @@ static void tahliye_yuruyucu_yaz(LlvmGen *g, FILE *out, const Dugum *td, const i
 
 /* `%p` adresindeki td değerini yürüyen çağrı (iç yürüyüş yoksa hiçbir şey). Dizi alanı doğrudan
  * kdl_tahliye_dizi ile (eleman yürüyücüsüyle) çağrılır — ayrı bir yuva yürüyücüsü gerekmez. */
-static void tahliye_uye_cagri(LlvmGen *g, FILE *out, const Dugum *td, const char *p, const int *ic,
-                              TahliyeDiziKayit **kayitlar) {
+static void tahliye_uye_cagri_t(LlvmGen *g, FILE *out, const Dugum *td, const char *t, const char *p,
+                                const int *ic, TahliyeDiziKayit **kayitlar) {
     YapiKayit *yk;
     if (!tahliye_tip_ic(g, td, ic)) return;
     if (tahliye_sinif(g, td, &yk) == TS_DIZI) {
-        fprintf(out, "  call void @kdl_tahliye_dizi(ptr %%t, ptr %s, ptr ", p);
+        fprintf(out, "  call void @kdl_tahliye_dizi(ptr %s, ptr %s, ptr ", t, p);
         tahliye_yuruyucu_yaz(g, out, td->veri.tip_dizi.eleman_tip, ic, kayitlar);
         fputs(")\n", out);
         return;
     }
     fputs("  call void ", out);
     tahliye_yuruyucu_yaz(g, out, td, ic, kayitlar);
-    fprintf(out, "(ptr %%t, ptr %s)\n", p);
+    fprintf(out, "(ptr %s, ptr %s)\n", t, p);
+}
+static void tahliye_uye_cagri(LlvmGen *g, FILE *out, const Dugum *td, const char *p, const int *ic,
+                              TahliyeDiziKayit **kayitlar) {
+    tahliye_uye_cagri_t(g, out, td, "%t", p, ic, kayitlar);
 }
 
-static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
+/* [D-834] İki sabit nokta (destek + iç yürüyüş) yapı kaydı tamamlanınca BİR KEZ hesaplanır ve
+ * önbelleğe alınır: döngü kökleri işlev üretimi sırasında (modül sonundan ÖNCE) sınıflandırılır. */
+static void tahliye_hazirla(LlvmGen *g) {
+    if (g->tahliye_hazir) return;
+    g->tahliye_hazir = 1;
     int n = 0;
     for (YapiKayit *y = g->yapilar; y; y = y->sonraki) n++;
     int *destek = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)(n ? n : 1));
     int *ic = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)(n ? n : 1));
     TahliyeUye *uye = (TahliyeUye *)arena_ayir_sifir(g->arena, sizeof(TahliyeUye) * TAHLIYE_UYE_KAP);
+    g->tahliye_destek = destek; g->tahliye_ic = ic;
     if (!destek || !ic || !uye) return;
     int i = 0;
     for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++) {
@@ -9559,10 +9649,80 @@ static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
             }
         }
     }
+}
+
+/* [D-834] Döngü kökleri: döngüye girişte kapsamdaki her parametre/yerel yuvası. Tip AST'den;
+ * annotasyonsuz yerelde bağlama bilgisinden kurulur (dinamik dizi → Dizi<eleman>, `%Yapı` → yapı,
+ * metin bayrağı → metin). Skaler IR tipi atlanır. Tipi bilinmeyen işaretçi taşıyıcı, kapanış,
+ * yetki, ham işaretçi (*T — gizli kanal, A3) ya da desteksiz tip → -1 (döngüde tahliye KAPALI,
+ * sebep IR'a not). `&T`/`&değişken T` dolaylıdır: değer yuvanın gösterdiği yerde. */
+static const Dugum *tahliye_sentetik_basit(LlvmGen *g, const char *ad, int uz) {
+    Dugum *d = (Dugum *)arena_ayir_sifir(g->arena, sizeof(Dugum));
+    if (!d) return NULL;
+    d->tip = DUGUM_TIP_BASIT;
+    d->veri.tip_basit.ad = ad;
+    d->veri.tip_basit.ad_uzunluk = uz;
+    return d;
+}
+static int tahliye_kok_topla(LlvmGen *g, TahliyeKok *k, int kap, char *sebep, size_t sebep_n) {
+    tahliye_hazirla(g);
+    int n = 0;
+    for (LlvmIsim *i = g->isimler; i; i = i->sonraki) {
+        if (i->kategori != 0 && i->kategori != 1) continue;
+        const Dugum *td = i->tip_ast;
+        int dolayli = 0;
+        if (td && td->tip == DUGUM_TIP_REFERANS) { td = td->veri.tip_referans.hedef_tip; dolayli = 1; }
+        if (!td) {
+            const char *lt = i->llvm_tip ? i->llvm_tip : "";
+            if (i->dinamik_dizi_mi && i->eleman_tip_ast) td = dizi_tip_sar(g, i->eleman_tip_ast);
+            else if (i->metin_mi) td = tahliye_sentetik_basit(g, "metin", 5);
+            else if (lt[0] == '%' && strcmp(lt, "%kdl_yetki") != 0) {
+                YapiKayit *yk = yapi_bul_ir(g, lt);
+                if (yk) td = tahliye_sentetik_basit(g, yk->ad, yk->ad_uz);
+            } else if (lt[0] == 'i' || strcmp(lt, "float") == 0 || strcmp(lt, "double") == 0 ||
+                       lt[0] == '<') {
+                continue;   /* skaler / vektör: referans taşımaz */
+            }
+            if (!td) {
+                snprintf(sebep, sebep_n, "%.*s: tipi bilinmeyen deger (%s)", i->ad_uz, i->ad, lt);
+                return -1;
+            }
+        }
+        YapiKayit *yk;
+        if (tahliye_sinif(g, td, &yk) == TS_DESTEKSIZ ||
+            !tahliye_tip_destekli(g, td, g->tahliye_destek, 0)) {
+            snprintf(sebep, sebep_n, "%.*s: desteksiz tip", i->ad_uz, i->ad);
+            return -1;
+        }
+        if (!tahliye_tip_ic(g, td, g->tahliye_ic)) continue;
+        if (n >= kap) { snprintf(sebep, sebep_n, "kok sayisi > %d", kap); return -1; }
+        k[n].reg = i->reg_no; k[n].dolayli = dolayli; k[n].td = td;
+        n++;
+    }
+    return n;
+}
+static void tahliye_kok_yuru(LlvmGen *g, const char *t, const TahliyeKok *k) {
+    char p[24];
+    if (k->dolayli) {
+        int r = yeni_reg(g);
+        fprintf(g->out, "  %%%d = load ptr, ptr %%%d\n", r, k->reg);
+        snprintf(p, sizeof(p), "%%%d", r);
+    } else {
+        snprintf(p, sizeof(p), "%%%d", k->reg);
+    }
+    tahliye_uye_cagri_t(g, g->out, k->td, t, p, g->tahliye_ic, &g->tahliye_kayitlar);
+}
+
+static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
+    tahliye_hazirla(g);
+    int *destek = g->tahliye_destek, *ic = g->tahliye_ic;
+    TahliyeUye *uye = (TahliyeUye *)arena_ayir_sifir(g->arena, sizeof(TahliyeUye) * TAHLIYE_UYE_KAP);
+    if (!destek || !ic || !uye) return;
+    int i = 0;
     fputs("\n; [D-829] E4k-A1b tahliye yuruyuculeri (--tahliye-uret)\n", out);
     fputs("declare void @kdl_tahliye_metin(ptr, ptr)\n", out);
     fputs("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)\n", out);
-    TahliyeDiziKayit *kayitlar = NULL;
+    TahliyeDiziKayit *kayitlar = g->tahliye_kayitlar;   /* [D-834] döngü köklerinin istedikleri */
     char p[64];
     i = 0;
     for (YapiKayit *y = g->yapilar; y; y = y->sonraki, i++) {
@@ -9719,6 +9879,12 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
     fputs("declare ptr @kdl_soket_baglan(ptr, i32)\n", out);  /* [D-466] */
     fputs("declare i32 @kdl_soket_gonder(ptr, ptr)\n", out);  /* [D-466] */
     fputs("declare ptr @kdl_soket_al(ptr, i32)\n", out);      /* [D-466] */
+    if (g_tahliye_bolge) {   /* [D-834] döngü bölgesi + tahliye */
+        fputs("declare i64 @kdl_bolge_kullanim(ptr)\ndeclare void @kdl_bolge_ekle(ptr, ptr)\n"
+              "declare i64 @kdl_tahliye_esik_ilk()\ndeclare i64 @kdl_tahliye_esik_sonra(ptr)\n"
+              "declare ptr @kdl_tahliye_basla(ptr, ptr)\ndeclare void @kdl_tahliye_isle(ptr)\n"
+              "declare void @kdl_tahliye_bitir(ptr)\n", out);
+    }
     if (g_tahliye_bolge) {   /* [D-833] bölgeli metin varyantları */
         for (size_t i = 0; i < sizeof(TAHLIYE_METIN_R) / sizeof(TAHLIYE_METIN_R[0]); i++)
             fprintf(out, "declare ptr @%s_r(ptr, %s)\n", TAHLIYE_METIN_R[i][0], TAHLIYE_METIN_R[i][1]);
