@@ -62,6 +62,10 @@ for f in *.kem; do
         if "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
             echo "  🔴 $b: kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
         fi
+        # [D-824] self: `--check` tanı basınca da çıkış 0 olabilir → "OK" satırına bak.
+        if [ "$("$KOK/$CODEGEN" --check --arayuz-dizini "$AY" "$f" 2>/dev/null | head -1 | tr -d '\r')" = OK ]; then
+            echo "  🔴 $b: self — kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
+        fi
         continue
     fi
     n=$((n+1))
@@ -156,16 +160,47 @@ for f in *.kem; do
                 arayuzden=$((arayuzden + k)); [ "$k" -gt 0 ] && ayprog=$((ayprog+1))
             fi
         fi
+        # [D-824] BİRİM+ARAYÜZ(S): self ana birim arayüzle, self modül birimleriyle bağlanır.
+        if ! "$KOK/$CODEGEN" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ays.ana.ll" 2> "$W/$b.ays.ana.err"; then
+            echo "  🔴 $b: BİRİM+ARAYÜZ(S) ana birim derlenemedi: $(head -c 200 "$W/$b.ays.ana.err")"; dh=1
+        else
+            mlls=()
+            for ((q = 1; q <= i; q++)); do mlls+=("$W/$b.S.m$q.ll"); done
+            if ! clang -O0 -w "${mlls[@]}" "$W/$b.ays.ana.ll" "$KOK/$RT" -o "$W/$b.ays$EXE" 2> "$W/$b.ays.lerr"; then
+                echo "  🔴 $b: BİRİM+ARAYÜZ(S) bağlanamadı: $(command grep -m2 -E 'error|undefined|multiple' "$W/$b.ays.lerr" | tr '\n' ' ' | head -c 300)"; dh=1
+            else
+                timeout 20 "$W/$b.ays$EXE" > "$W/$b.ays.out" 2>&1; r=$?
+                baglama=$((baglama+1))
+                if [ "$r" -ne "$rc_ref" ] || ! cmp -s "$W/$b.tekC.out" "$W/$b.ays.out"; then
+                    echo "  🔴 $b: BİRİM+ARAYÜZ(S) çıkış $r / stdout ≠ TEK(C) ($rc_ref)"; dh=1
+                fi
+            fi
+        fi
     fi
     [ "$dh" -eq 0 ] || hata=1
 done
 cd "$KOK" || exit 2
+# [D-824] KAYNAKSIZ ARAYÜZ: modülün kaynağı yok, yalnız `.kemi` — arayüzü OKUMANIN kanıtı (kaynağa
+# sessizce düşen bir derleyici burada T040 verir). İki derleyici: geçerli program OK + `declare`,
+# opak alan erişimi T045, bayraksız T040.
+KT=test/arayuz_tuketim
+for et in C S; do
+    cc=$(cc_yol $et)
+    if [ "$("$cc" --check --arayuz-dizini "$KT" "$KT/ana.kem" 2>/dev/null | head -1 | tr -d '\r' | cut -c1-2)" != OK ]; then
+        echo "🔴 $et: kaynaksız arayüz — geçerli program reddedildi"; hata=1; fi
+    if ! "$cc" --check --arayuz-dizini "$KT" "$KT/ana_hata.kem" 2>&1 | command grep -q T045; then
+        echo "🔴 $et: kaynaksız arayüz — opak alan erişimi T045 VERMEDİ"; hata=1; fi
+    if ! "$cc" --check "$KT/ana.kem" 2>&1 | command grep -q T040; then
+        echo "🔴 $et: kaynaksız arayüz — bayraksız T040 vermedi (fikstür kaynağı sızmış)"; hata=1; fi
+    if ! "$cc" --llvm --birim --arayuz-dizini "$KT" "$KT/ana.kem" 2>/dev/null | command grep -q '^declare [^@]*@kaynaksiz\.kasa_ac'; then
+        echo "🔴 $et: kaynaksız arayüz — 'declare @kaynaksiz.kasa_ac' yok"; hata=1; fi
+done
 [ "$arayuzden" -gt 0 ] || { echo "🔴 hiçbir modül arayüzden okunmadı — BİRİM+ARAYÜZ kanıt değil"; hata=1; }
 [ "$negatif" -gt 0 ] || { echo "🔴 arayüzden okunan negatif program yok — red yönü kanıt değil"; hata=1; }
 [ "$n" -gt 0 ] || { echo "🔴 hiç program ölçülmedi"; hata=1; }
 [ "$bildirimli" -gt 0 ] || { echo "🔴 hiçbir programda modül bildirimi yok — kapı kanıt değil"; hata=1; }
 if [ "$hata" -eq 0 ]; then
-    echo "=== ayrı birim (K5): $n program · TEK(C)=TEK(S)=BİRİM(CC/SS/CS/SC)=BİRİM+ARAYÜZ(C) · $baglama birim bağlaması · $bildirimli modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif program arayüz yolunda da reddedildi ==="
+    echo "=== ayrı birim (K5): $n program · TEK(C)=TEK(S)=BİRİM(CC/SS/CS/SC)=BİRİM+ARAYÜZ(C/S) · $baglama birim bağlaması · $bildirimli modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif program arayüz yolunda da reddedildi (C + S) · kaynaksız arayüz C + S ==="
     exit 0
 fi
 echo "=== ayrı birim (K5): BAŞARISIZ ==="
