@@ -11504,6 +11504,42 @@ işlev ay_deger(p: &değişken Ayr, d: tam32) -> metin {
 }
 işlev ay_satir(s: metin) -> tam32 { yaz_str(s); yb(10); ver 0; }
 işlev ay_t(s: metin, ek: metin) -> metin { ver metin_birlestir(metin_birlestir(s, kod_metin(9)), ek); }
+// [D-823] D7e2b: `ITHAL\tyol\tkip[\tad...]` — C `arayuz.c` aynası: `*` glob, `{` seçili
+// (adlar `si_*`den, kaynak sırasıyla), `olarak` takma ad (belirteçten), `-` düz.
+işlev ay_ithal(p: &değişken Ayr, u: tam32, yol: metin) -> metin {
+    değişken r: metin = ay_t("ITHAL", yol);
+    değişken secili: metin = "";
+    değişken glob: mantıksal = yanlış;
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(p.si_ad) {
+        eğer (dizi_al(p.si_sat, k) == dizi_al(p.a_sat, u)) ve (dizi_al(p.si_sut, k) == dizi_al(p.a_sut, u)) {
+            eğer metin_esit(dizi_al(p.si_ad, k), "*") { glob = doğru; }
+            değilse { secili = ay_t(secili, dizi_al(p.si_ad, k)); }
+        }
+        k = k + 1;
+    }
+    eğer glob { ver ay_t(r, "*"); }
+    eğer metin_uzunluk(secili) > 0 { ver metin_birlestir(ay_t(r, "{"), secili); }
+    değişken ta: metin = kullan_takma_ad(p, u);
+    eğer metin_uzunluk(ta) > 0 { ver ay_t(ay_t(r, "olarak"), ta); }
+    ver ay_t(r, "-");
+}
+// `kullan` düğümünün `olarak <ad>` takma adı ("" = yok) — `kullan_bag_adi`nın belirteç yürüyüşü.
+işlev kullan_takma_ad(p: &değişken Ayr, c: tam32) -> metin {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.t_ad) {
+        eğer (dizi_al(p.t_sat, i) == dizi_al(p.a_sat, c)) ve (dizi_al(p.t_sut, i) == dizi_al(p.a_sut, c)) {
+            iken i + 1 < dizi_boyut(p.t_ad) {
+                eğer metin_esit(dizi_al(p.t_ad, i), "NOKTALI_VIRGUL") { ver ""; }
+                eğer metin_esit(dizi_al(p.t_ad, i), "OLARAK") { ver lex_i(p, i + 1); }
+                i = i + 1;
+            }
+            ver "";
+        }
+        i = i + 1;
+    }
+    ver "";
+}
 işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
     ay_satir(ay_t("KEMGU-ARAYUZ", "1"));
     değişken cb: tam32 = dizi_al(p.a_cb, kok);
@@ -11517,7 +11553,7 @@ işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
         değişken ucs: tam32 = dizi_al(p.a_cs, u);
         // [D-822] D7e2: modülün kendi (yeniden dışa verilmeyen) `kullan`ı → ITHAL (C aynası).
         eğer metin_esit(a, "KULLAN") ve (ay_listede(p.gen_node, u) == yanlış) {
-            ay_satir(ay_t("ITHAL", ad));
+            ay_satir(ay_ithal(p, u, ad));   // [D-823] kip ayrıntısı
         }
         eğer ay_listede(p.gen_node, u) {
             // [D-819] D7d: `genel kullan m::{a}` → `YENIDEN\tm\ta` (ad başına; glob `*`).

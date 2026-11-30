@@ -296,9 +296,13 @@
 - [x] D7e2 -> D-822 (C arayuz TUKETIMI V1: `--arayuz-dizini D` → yukleyici `D/<yol>.kemi`yi IMZA KAYNAGINA cevirip
       `ust_imza` kipinde ayristirir; cevrilemeyen arayuz (JENERIK, YENIDEN, ITHAL, `?` sabit) kaynaga duser. K5:
       33 programda 37 modul arayuzden, BIRIM+ARAYUZ(C) = TEK(C); 17 negatif program arayuz yolunda da reddediliyor).
-- [ ] D7e2b [L] Arayuz tuketimi V2: ITHAL kaydini imza kaynagina `kullan` olarak tasi (gecisli yukleme arayuzden),
-      YENIDEN kaydini `genel kullan` olarak, JENERIK icin K4 `KAYNAK` kaydi (gövde kaynak metni) + gizli yardimcilar (A2).
-      Olcu: bugun kaynaga dusen 4 modul (ITHAL/JENERIK) de arayuzden okunur; K5 + negatif yon ayni.
+- [x] D7e2b -> D-823 (ITHAL kip ayrintisi [`-`/`*`/`{`/`olarak`] + ITHAL/YENIDEN imza kaynagina `kullan`/`genel kullan`
+      olarak doner + yukleyici arayuzden gelen modulun ithalatini KAYNAK dizinine gore cozer; 34 programda 45 modul arayuzden,
+      kaynaga dusen 6 modulun 6'si JENERIK). JENERIK ayri madde: D7e2c.
+- [ ] D7e2c [L] JENERIK arayuz tuketimi: K4 `KAYNAK` kaydi (jenerik bildirimin kaynak metni, kacisli; iki derleyicide
+      BAYT BAYT ayni) + govdenin cagirdigi GIZLI yardimcilar. ⚠ A2 ACIK KARAR (Mehmet): gizli yardimcilari arayuze
+      `gizli` isaretli ISLEV kaydi olarak yazmak modulun ic adlarini arayuze tasir; muhafazakar alternatif — gizli
+      yardimci cagiran jenerik govde kaynaga duser (bugunku davranis). Karar verilmeden yalniz yardimcisiz jenerikler.
 - [ ] D7e2s [M] Self aynasi: `selfhost/codegen.kem`e `--arayuz-dizini` (imza kaynagi + `imza_yeterli` ust duzey) +
       K5 BIRIM+ARAYUZ(S) ve negatif yon iki derleyicide.
 - [ ] D7e3 [M] Artimli surucu: birim basina `.o` + arayuz karmasiyla bagimlilik grafi; govde degisikligi bagimlilari
@@ -4767,3 +4771,20 @@
   (D-402 uyarisi) → takim sonrasi birim/arayuz/checker_diff/sifir_uyari guncel ikiliyle yeniden kosuldu, hepsi yesil.
   Kapi sayisi 217 → 216 farki: `calistir_uart_merhaba_bare_metal` baska bir kapinin ICINDEN alt-make ile cagriliyor
   (Makefile:1139); zaman tablosuna dusmesi o ic cagriya bagli — eksik ust duzey kapi DEGIL.
+- 2026-11-30 D-823: D7e2b — arayuz tuketimi V2 (C). (1) ITHAL kaydina KIP: `-` duz, `*` glob, `{` secili (adlar), `olarak`
+  takma ad — iki derleyicide birebir (self: secili/glob `si_*` yan kanalindan, takma ad belirtec yuruyusunden;
+  arayuz paritesi 1560 dosya). (2) Cevirici ITHAL'i `kullan ...;`, YENIDEN'i `genel kullan yol::{ad};` (ad basina; ayni
+  modulun tekrar `kullan`i idempotent) olarak imza kaynagina yazar. (3) Yukleyici arayuzden okunan modulun yolunu modulun
+  KAYNAK dosyasi olarak kaydeder (yalniz dizin icin; icerik arayuzden) → gecisli `kullan`lar modulun dizinine gore
+  cozulur; kaynak bulunamazsa arayuz yolu kalir. Varlik denetimi UTF-8 guvenli okuyucuyla (`fopen` Windows'ta
+  `kütüphane/`de ANSI'ye duser, D-362). `--bagimliliklar` 3. sutun: `kaynak` | `arayuz` (yol artik her iki durumda kaynak).
+  Kapsam disi (bilincli): JENERIK — K4 govdesi + gizli yardimcilar (A2 acik karar) → D7e2c.
+  OLCU: arayuzden okunan modul 37 → 45 (34 program); kaynaga dusen 6 modulun 6'si JENERIK. KAPI KESKINLESTI: kaynaga
+  dusme yalniz JENERIK/`?` sabit tasiyan arayuze izinli — oncesinde kapi yalniz "> 0" olcuyordu; ITHAL cevirisi bozulsa
+  sayi 44 → 37 duser, kapi yesil kalirdi.
+  Sabotaj 4/4: ITHAL yine kaynaga → "cevrilebilir ama KAYNAGA dustu" · YENIDEN yok sayilir → T002 · self secili adlar
+  duser → arayuz PARITE. S2 (kaynak dizini cozumu kapali) ILK TURDA SESSIZDI: harness `test/moduller`den kosuyor ve
+  yukleyicinin `<yol>.kem` (calisma dizini) denemesi yanlis dizinden aranan modulu TESADUFEN buluyordu. Korpus
+  genisletildi: `ye2/ara_jen.kem` (cevrilebilir) → `ye2/jen_ic.kem` (JENERIK kardes) + `ana_ithal_alt.kem` (C=SELF=42)
+  → S2 "T040 modul dosyasi bulunamadi".
+  Kapilar: birim 42 program/210 baglama · checker_diff 480/480 · modul_codegen 74/74 · arayuz 1560 · check_genis 159/159.

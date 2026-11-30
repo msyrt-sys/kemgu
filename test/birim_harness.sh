@@ -19,8 +19,11 @@
 # [D-822] D7e2: BİRİM+ARAYÜZ(C) — her modülün `--arayuz` çıktısı `.kemi`ye; ana birim
 #   `--llvm --birim --arayuz-dizini` ile (modül KAYNAĞI yerine arayüzü okunur; çevrilemeyen arayüz
 #   — JENERIK/YENIDEN/`?` sabit — kaynağa düşer). C modül birimleriyle bağlanır → TEK(C) ile aynı.
-#   Arayüzden okunan modül sayısı `--bagimliliklar --arayuz-dizini` çıktısındaki `.kemi` yollarından
-#   sayılır; korpus genelinde 0 ise kapı kanıt değildir (kırmızı).
+#   Arayüzden okunan modül sayısı `--bagimliliklar --arayuz-dizini` çıktısının 3. sütunundan (`arayuz`)
+#   sayılır [D-823]; korpus genelinde 0 ise kapı kanıt değildir (kırmızı). [D-823] Kaynağa düşme yalnız
+#   arayüzü JENERIK ya da `?` sabit taşıyan modüle izinlidir (K4 gövde / katlanamayan değer); başka bir
+#   modül kaynağa düşerse kırmızı — yoksa çeviricinin bir kaydı (ITHAL, YENIDEN …) bozulduğunda sayı
+#   sessizce düşer, kapı yeşil kalırdı.
 #   NEGATİF yön: kaynak yolda tip denetiminden geçemeyen program arayüz yolunda da geçemez
 #   (arayüz bir modülün gizlediğini — `opak` alanı, `genel` olmayan üye — AÇAMAZ; loud→silent
 #   olmasın). Tanı kodları birebir istenmez: arayüzde gizli üye hiç yoktur (T041 yerine T002).
@@ -47,13 +50,13 @@ for f in *.kem; do
         # [D-822] NEGATİF: kaynak yolu reddediyorsa arayüz yolu da reddetmeli.
         "$KOK/$KEMGU" --bagimliliklar "$f" > "$W/$b.dep" 2>/dev/null || continue
         AY="$W/$b.ayd"; mkdir -p "$AY"; nk=0
-        while IFS=$'\t' read -r yol dosya; do
+        while IFS=$'\t' read -r yol dosya _kip; do
             dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             yf="${yol//:://}"; mkdir -p "$AY/$(dirname "$yf")"
             "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
         done < "$W/$b.dep"
-        nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c '\.kemi$')
+        nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c $'\tarayuz$')
         [ "$nk" -gt 0 ] || continue
         negatif=$((negatif+1))
         if "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
@@ -75,7 +78,7 @@ for f in *.kem; do
         fi
         timeout 20 "$W/$b.tek$et$EXE" > "$W/$b.tek$et.out" 2>&1; echo $? > "$W/$b.tek$et.rc"
         i=0
-        while IFS=$'\t' read -r yol dosya; do
+        while IFS=$'\t' read -r yol dosya _kip; do
             dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             i=$((i+1))
@@ -121,14 +124,22 @@ for f in *.kem; do
     # [D-822] BİRİM+ARAYÜZ(C)
     if [ "$dh" -eq 0 ] && [ "$i" -gt 0 ]; then
         AY="$W/$b.ayd"; mkdir -p "$AY"
-        while IFS=$'\t' read -r yol dosya; do
+        while IFS=$'\t' read -r yol dosya _kip; do
             dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             yf="${yol//:://}"
             mkdir -p "$AY/$(dirname "$yf")"
             "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
         done < "$W/$b.dep"
-        k=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c '\.kemi$')
+        "$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' > "$W/$b.aydep"
+        k=$(command grep -c $'\tarayuz$' "$W/$b.aydep")
+        while IFS=$'\t' read -r yol dosya kip; do
+            [ "$kip" = kaynak ] || continue
+            yf="${yol//:://}"
+            if [ -f "$AY/$yf.kemi" ] && ! command grep -qE $'^JENERIK\t|^SABIT\t.*\t\\?\r?$' "$AY/$yf.kemi"; then
+                echo "  🔴 $b: '$yol' arayüzü çevrilebilir (JENERIK/? yok) ama KAYNAĞA düştü"; dh=1
+            fi
+        done < "$W/$b.aydep"
         if ! "$KOK/$KEMGU" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ay.ana.ll" 2> "$W/$b.ay.ana.err"; then
             echo "  🔴 $b: BİRİM+ARAYÜZ ana birim derlenemedi: $(head -c 200 "$W/$b.ay.ana.err")"; dh=1
         else
