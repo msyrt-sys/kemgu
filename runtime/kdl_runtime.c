@@ -1179,6 +1179,10 @@ uint64_t kdl_os_rastgele(void) {
     return v;
 }
 
+/* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür. */
+static int kdl_tahliye_etkin = 0;
+void kdl_tahliye_etkinlestir(void) { kdl_tahliye_etkin = 1; }
+#define KDL_TAHLIYE_ETKIN_VAR 1
 #include "kdl_dizi.inc"
 
 /* === B2: Concurrency minimal API ===

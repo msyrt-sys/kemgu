@@ -31,6 +31,23 @@ typedef struct {
     KdlBolge *bolge;
 } KdlDizi;
 
+/* [D-838] E4k-A3a (tasarım §10.2-6): ELLE kurulmuş başlık (`bolge = 0`, ör. fiziksel sayfadaki ağ tabloları)
+ * izlenmeyen bellekte durur. Tahliye etkinken büyümesi çağıranın bölgesinden (= döngü bölgesi R) yapılırsa
+ * başlık R'ye GİZLİ bir işaretçi tutar (tahliye onu göremez → R serbestinden sonra UAF). Etkinken bu tür
+ * başlık küresel bölgeden büyür (küresel taşınmaz → güvenli; sızar ama UAF yok). Bayrak yalnız host'ta
+ * (KDL_TAHLIYE_ETKIN_VAR); bare-metal C heap davranışı değişmez. */
+#ifdef KDL_TAHLIYE_ETKIN_VAR
+static KdlBolge *kdl_dizi_buyume_bolgesi(KdlBolge *rho, const KdlDizi *d) {
+    if (kdl_bolge_bu_is_parcacigi(d->bolge)) return d->bolge;
+    if (!d->bolge && kdl_tahliye_etkin) return kdl_global_bolge_al();
+    return rho ? rho : kdl_global_bolge_al();
+}
+#else
+static KdlBolge *kdl_dizi_buyume_bolgesi(KdlBolge *rho, const KdlDizi *d) {
+    return kdl_bolge_bu_is_parcacigi(d->bolge) ? d->bolge : (rho ? rho : kdl_global_bolge_al());
+}
+#endif
+
 /* V2-F4.2a: büyüme çağıranın bölgesinden (ρ). ρ NULL ise global bölge. */
 /* [D-579] IKI KORUMA. Ikisi de OLCULDU: korumasiz halde `boyut == kapasite
  * == 2^30` iken `kdl_dizi_ekle_tam` ANINDA SEGV veriyordu (dogrudan runtime
@@ -51,7 +68,7 @@ static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t e
     if (yeni_kap <= d->kapasite)
         kdl_panik("dizi kapasitesi tasti (buyume int32 sinirini asti)");
 
-    KdlBolge *hb = (kdl_bolge_bu_is_parcacigi(d->bolge) ? d->bolge : (rho ? rho : kdl_global_bolge_al()));
+    KdlBolge *hb = kdl_dizi_buyume_bolgesi(rho, d);   /* [D-770] [D-838] */
     /* [D-777] Tampon bolgenin en son tahsisiyse yerinde uzat (kopya yok, eski tampon
      * cop olarak KALMAZ). kem_heap.kem kem_dizi_buyut ile ayni kural. */
     if (d->veri && d->kapasite > 0 &&
@@ -228,7 +245,7 @@ int32_t kdl_dizi_kapasite(KdlDizi *d) {
 void kdl_dizi_kapasite_ayarla(KdlBolge *rho, KdlDizi *d, int32_t yeni_kapasite) {
     if (!d || yeni_kapasite <= d->kapasite) return;
     int32_t eb = d->eleman_byte > 0 ? d->eleman_byte : 4;
-    KdlBolge *hb = (kdl_bolge_bu_is_parcacigi(d->bolge) ? d->bolge : (rho ? rho : kdl_global_bolge_al()));   /* [D-770] */
+    KdlBolge *hb = kdl_dizi_buyume_bolgesi(rho, d);   /* [D-770] [D-838] */
     void *yeni = kdl_bolge_ayir(hb, (uint64_t)yeni_kapasite * (uint64_t)eb);
     if (!yeni) return;
     if (d->veri && d->boyut > 0)

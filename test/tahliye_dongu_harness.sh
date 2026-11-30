@@ -69,6 +69,9 @@ done
 # yapı: 3 döngü bölgesi (calis, dongu_ref, calis_son) + kapanışlı döngü notlu
 nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (f: desteksiz tip)' "$W/tah.ll")
 nd=$((nd - 1))   # dongu_dizi (dördüncü döngü bölgesi; yapı denetimi ilk üçü sayar)
+# [D-838] her döngü bölgesi elle-başlık kuralını etkinleştirir (runtime bayrağı)
+ne=$(grep -c 'call void @kdl_tahliye_etkinlestir()' "$W/tah.ll")
+[ "$ne" = 4 ] || kirmizi "kdl_tahliye_etkinlestir çağrısı $ne (beklenen 4: her döngü bölgesinde bir)"
 [ "$nd" = 3 ] && [ "$nk" = 1 ] && echo "✓ yapı: 3 döngü bölgesi + kapanışlı döngü kapalı (notlu)" \
     || kirmizi "yapı: döngü bölgesi $nd (beklenen 3), kapalı notu $nk (beklenen 1)"
 # Ölçüt TEPE canlı blok baytı (bitişte ölçülen bayt, dönüşte serbest kalan ρ_yerel büyümesini görmez)

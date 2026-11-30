@@ -480,7 +480,13 @@
       A2c ✓ self aynasi (D-835; kapi iki derleyici + capraz sonuc karsilastirmasi) · A2d ✓ kabuk OLCUMU (kod yok):
       `kem_os_x86_kabuk.kem` ana dongusunde (`kabuk`) tahliye ACIK, 8 kok hepsi destekli (KsKabukSureci, KsProgram,
       EkranFare, SatirDuzenleyici, KlavyeDurumu, bir Dizi + `&değişken` KabukEkran/XhciDurum/KabukDisk); `ag_kur`
-      dongusu ic ice (dis dongu degil) → atlanir. Gizli adres kanallari (ham isaretci / tamsayida adres) A3'te. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
+      dongusu ic ice (dis dongu degil) → atlanir. Gizli adres kanallari (ham isaretci / tamsayida adres) A3'te.
+      A3 bolundu (D-838 olcumu: `kem_os_x86_kabuk.kem`de gercek adres donusumu YALNIZ 3 — ikisi `(&a: tam64) olarak
+      *Dizi` (elle kurulmus fiziksel-sayfa basligini okuma), biri `&T → *T`; digerleri `x & 15` bit-ve): A3a ✓ elle
+      kurulmus (`bolge = 0`) baslik tahliye etkinken KURESEL bolgeden buyur (§10.2-6; host runtime + iki derleyici
+      dongu girisinde `kdl_tahliye_etkinlestir`) · A3b surucu/runtime cagri agacinda §9.4-1 donusum sayimi
+      (derleyici destekli) · A3c `güvensiz` ham yazimda yukseltme (§9.4-2). Cekirdek `.kem` tarafi (kem_heap
+      `kem_dizi_buyut` + `_r` metin + tahliye cekirdegi) A4. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
       Sonra A2-A4 (tasarim §9.7).
@@ -5061,4 +5067,14 @@
       buyume pencereye giriyor.
   SONUC: bolmesiz ilk uyum KOK DEGIL; ayirici degisikligi gereksiz. E4e'nin on kosulu E4k-A4 (+ iki ag kapisinda
   isinma). Yeni madde G14 (faz sansli kapi). Bu 150 tekrar olcumu A4'un kabul testi olacak.
+- 2026-11-30 D-838: E4k-A3a — elle kurulmus dizi basligi (`bolge = 0`, izlenmeyen bellekte: ag tablolari fiziksel
+  sayfada) dongude buyurse tamponunu cagiranin bolgesinden (= R) aliyordu → baslik R'ye GIZLI bir isaretci tutar,
+  tahliye onu goremez (§10.2-6). Host runtime: `kdl_tahliye_etkin` bayragi (yalniz kdl_runtime.c tanimlar; bare-metal
+  C heap'in paylasilan kdl_dizi.inc kopyasi DEGISMEZ) + `kdl_dizi_buyume_bolgesi` (iki cagri yeri: buyut +
+  kapasite_ayarla): etkinken boyle baslik KURESEL bolgeden buyur (kuresel tasinmaz → guvenli; sizar ama UAF yok).
+  Iki derleyici `--tahliye` dongusu girisinde `kdl_tahliye_etkinlestir()` uretir. Kabuk olcumu: dosyadaki gercek
+  adres donusumu yalniz 3 (Sirada E4k maddesinde).
+  KAPI: test_tahliye_uret 21/21 (elle baslik: etkin degilken R'den — eski; etkinken kuresel, R serbestinden sonra
+  okunur) · tahliye_dongu yapi denetimi her dongu bolgesinde bir `etkinlestir` (4). Sabotaj 3/3: runtime kurali
+  kapali → [C]/[S] test kirmizi · C uretimi yok → 0 cagri · self uretimi yok → 0 cagri.
 
