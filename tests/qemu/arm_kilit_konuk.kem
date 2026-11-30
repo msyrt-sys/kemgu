@@ -2,6 +2,9 @@
 sabit KAK_TUR: tam64 = 2048;
 küresel değişken kak_deney_alani: tam64 = 0;
 
+çıplak işlev kak_deney_bekle() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# bozulan("~{memory}") } }
+}
 çıplak işlev kak_isci_adr() -> tam64 {
     değişken a: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kak_isci
@@ -10,10 +13,14 @@ add $0, $0, :lo12:kak_isci"# çıktı("=r",&a) } }
 }
 çıplak işlev kak_isci(p: tam64, k: tam64) {
     kas_yayin(p + 280, 1);
-    iken kas_edin(k + 88) == 0 { }
+    iken kas_edin(k + 88) == 0 { kak_deney_bekle(); }
     değişken i: tam64 = 0;
+    değişken en_uzun: tam64 = 0;
     iken i < KAK_TUR {
+        değişken bas: tam64 = kgic_sayac();
         değişken bilet: tam64 = kak_al(k);
+        değişken bekleme: tam64 = kgic_sayac()-bas;
+        eğer bekleme > en_uzun { en_uzun=bekleme; }
         eğer bilet < 0 { ver; }
         değişken say: tam64 = kg_oku64(k + 64);
         // Bozuk bir kilit de yalnız testin kendi sayısal dizisine yazabilir.
@@ -25,6 +32,7 @@ add $0, $0, :lo12:kak_isci"# çıktı("=r",&a) } }
         i = i + 1;
         kg_yaz64(p + 288, i);
     }
+    kg_yaz64(k + 256 + kas_adet*KAK_TUR*8 + kg_oku64(p)*8, en_uzun);
 }
 
 çıplak işlev kak_sira_isci_adr() -> tam64 {
@@ -47,7 +55,7 @@ işlev main() -> tam32 {
     değişken k: tam64 = 0;
     değişken alan: tam64 = 0;
     güvensiz {
-        değişken ham: *tam8 = malloc(320 + n * KAK_TUR * 8);
+        değişken ham: *tam8 = malloc(320 + n * (KAK_TUR + 1) * 8);
         eğer (ham olarak tam64) == 0 { ver 1; }
         k = (((ham olarak tam64) + 63) / 64) * 64;
         alan = kas_kayitlar;
@@ -72,15 +80,19 @@ işlev main() -> tam32 {
     i = 1;
     iken i < n {
         iken kas_edin(alan + i * KAS_KAYIT + 280) == 0 {
+            kak_deney_bekle();
             eğer kgic_sayac() - bas > 2 * kz_cntfrq() { uart_satir("ARM KILIT HAZIR HATA"); ver 1; }
         }
         i = i + 1;
     }
     kas_yayin(k + 88, 1);
     kak_isci(alan, k);
+    // Her evrenin kendi bekleme süresi var. Bütün açılışın üst sınırını host ölçer.
+    bas = kgic_sayac();
     i = 1;
     iken i < n {
         iken kas_edin(alan + i * KAS_KAYIT + 264) != 0 {
+            kak_deney_bekle();
             eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT ZAMAN HATA"); ver 1; }
         }
         i = i + 1;
@@ -89,6 +101,7 @@ işlev main() -> tam32 {
     // sırasıyla belirler; serbest bırakıldıktan sonraki giriş sırasını host okur.
     eğer kak_al(k + 128) < 0 { ver 1; }
     kg_yaz64(k + 104, 0);
+    bas = kgic_sayac();
     değişken biletler: tam64 = kas_edin(k + 128);
     i = n - 1;
     iken i > 0 {
@@ -103,9 +116,17 @@ işlev main() -> tam32 {
     i = 1;
     iken i < n {
         iken kas_edin(alan + i * KAS_KAYIT + 264) != 0 {
+            kak_deney_bekle();
             eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT FIFO HATA"); ver 1; }
         }
         i = i + 1;
+    }
+    i = 0;
+    iken i < n {
+        uart_metin("ARM KILIT CPU "); uart_onaltilik(i olarak dtam64);
+        uart_metin(" IS "); uart_onaltilik(kg_oku64(alan+i*KAS_KAYIT+288) olarak dtam64);
+        uart_metin(" BEKLE "); uart_onaltilik(kg_oku64(k+256+n*KAK_TUR*8+i*8) olarak dtam64);
+        uart_satir(""); i=i+1;
     }
     uart_metin("ARM KILIT SAYAC "); uart_onaltilik(kg_oku64(k + 64) olarak dtam64); uart_satir("");
     ver 0;

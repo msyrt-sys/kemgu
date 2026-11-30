@@ -1,0 +1,16 @@
+// Sabit hedef ve deneysel EtherType ile yalnız bir tanı çerçevesi.
+işlev main() -> tam32 {
+    değişken base: tam64=vnet_bul();
+    eğer base==0 veya vnet_kur(base)!=0 { ver 1; }
+    değişken i: tam32=0;
+    iken i<60 {
+        değişken b: dtam8=(i+7) olarak dtam8;
+        eğer i<6 {
+            b=0; eğer i==0 { b=2; } eğer i==5 { b=2; }
+        } değilse eğer i<12 { b=vnet_mac_bayt(base,i-6); }
+        değilse eğer i==12 { b=136; } değilse eğer i==13 { b=181; }
+        vnet_tx_yaz(i,b); i=i+1;
+    }
+    eğer vnet_gonder(base,60)!=0 { uart_satir("ARM YALITIM HATA"); ver 1; }
+    uart_satir("ARM YALITIM SON"); ver 0;
+}

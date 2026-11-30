@@ -1,0 +1,58 @@
+çıplak işlev kul_afd_dene(pid: tam64,n: tam64) {
+    değişken p: tam64=KAP_OZEL;
+    değişken ad: *tam64=p olarak *tam64; *ad=0;
+    değişken kod: tam64=0;
+    // /ABI.BIN ve işlem ömründe ayrı kullanıcı tamponları.
+    ad=p olarak *tam64; *ad=5641112774823264559;
+    değişken buf: *tam64=(p+64) olarak *tam64; *buf=2200190517;
+    eğer kul_sis_abi_surumu()!=2 { kod=1; }
+    değişken fd: tam64=kul_sis_ac(p,11);
+    eğer fd!=3 { kod=2; }
+    eğer kul_sis_yaz(fd,p+64,4)!=4 { kod=3; }
+    eğer kul_sis_konumla(fd,0,0)!=0 { kod=4; }
+    eğer kul_sis_oku(fd,p+72,4)!=4 { kod=5; }
+    değişken v: *tam64=(p+72) olarak *tam64;
+    eğer *v!=*buf { kod=6; }
+    eğer kul_sis_kapat(fd)!=0 veya kul_sis_oku(fd,p+72,4)!= -9 { kod=7; }
+    eğer kul_sis_bilgi(p,p+80)!=0 { kod=8; }
+    değişken boy: *tam64=(p+80) olarak *tam64;
+    eğer *boy!=4 { kod=9; }
+    değişken kok: *tam64=(p+128) olarak *tam64; *kok=47;
+    fd=kul_sis_ac(p+128,16);
+    eğer fd!=3 veya kul_sis_dizin_oku(fd,p+512,512)<=0 veya kul_sis_kapat(fd)!=0 { kod=10; }
+    eğer kul_sis_calisma_dizini_al(p+256,16)!=1 { kod=11; }
+    // Tampon sınırını aşan yazılabilir aralık yalnız hata kodu ile denetlenir.
+    eğer kul_sis_bilgi(p,KAP_OZEL+KAP_SAYFA*4096-8)!= -14 { kod=12; }
+    değişken yol: *tam64=(p+320) olarak *tam64; *yol=280570186543;
+    eğer kul_sis_olustur_dizin(p+320)!=0 veya kul_sis_calisma_dizini_degistir(p+320)!=0 { kod=14; }
+    değişken ad1: *tam64=(p+336) olarak *tam64; *ad1=65;
+    değişken ad2: *tam64=(p+352) olarak *tam64; *ad2=66;
+    fd=kul_sis_ac(p+336,3);
+    eğer fd!=3 veya kul_sis_kapat(fd)!=0 { kod=15; }
+    eğer kul_sis_yeniden_adlandir(p+336,p+352)!=0 veya kul_sis_sil(p+352)!=0 { kod=16; }
+    eğer kul_sis_calisma_dizini_degistir(p+128)!=0 veya kul_sis_sil_dizin(p+320)!=0 { kod=17; }
+    eğer kul_sis_esitle()!=0 { kod=13; }
+    kul_kap_svc(13,kod,0);
+}
+çıplak işlev afd_dene_adr() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_afd_dene
+add $0, $0, :lo12:kul_afd_dene"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    değişken base: tam64=vblk_bul();
+    eğer base==0 veya vblk_kur(base)!=0 { ver 1; }
+    eşleş av_bagla(base) { hata(e) => { uart_satir(e); } tamam(disk) => {
+        değişken k: KabukDisk=disk;
+        güvensiz { değişken q: *KabukDisk=(&k) olarak *KabukDisk; av_bagli_disk=q olarak tam64; }
+        değişken d: tam64=kap_kos(afd_dene_adr(),1,1);
+        güvensiz { av_bagli_disk=0; }
+        eğer d==0 { ver 1; }
+        değişken sonuc: tam64=kg_oku64(d+KAP_KAYIT+40);
+        uart_metin("ARM ABI CIKIS "); uart_onaltilik(sonuc olarak dtam64); uart_satir("");
+        kap_iade(d); ver sonuc olarak tam32;
+    } }
+    ver 1;
+}

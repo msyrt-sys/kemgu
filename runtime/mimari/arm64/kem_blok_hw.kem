@@ -1,0 +1,62 @@
+// ARM virtio-mmio, 512 baytlık mantıksal sektörler. Ayrıştırıcı x86 yolu ile ortaktır.
+kullan drivers::disk::bolum::{ gpt_mi };
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli };
+
+işlev ab_kapasite(base: tam64) -> tam64 {
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        değişken nesil: tam32 = vblk_o32(base+252);
+        vblk_dsb();
+        değişken alt: dtam32 = vblk_o32(base+256) olarak dtam32;
+        değişken ust: tam32 = vblk_o32(base+260);
+        vblk_dsb();
+        eğer nesil == vblk_o32(base+252) ve ust >= 0 {
+            ver ((ust olarak tam64) << 32) | (alt olarak tam64);
+        }
+        i=i+1;
+    }
+    ver 0;
+}
+işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken kap: tam64 = ab_kapasite(base);
+    eğer bas < 0 veya adet <= 0 veya (adet olarak tam64) > kap-bas veya adet > 4096 { ver hata("blok siniri"); }
+    değişken veri: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i<adet {
+        eğer vblk_oku(base,bas+(i olarak tam64)) != 0 { ver hata("blok okuma"); }
+        değişken j: tam32 = 0;
+        iken j<512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
+        i=i+1;
+    }
+    ver tamam(veri);
+}
+işlev ab_bolumler(base: tam64) -> sonuç<Dizi<DiskBolumu>,metin> {
+    değişken kap: tam64 = ab_kapasite(base);
+    eşleş ab_oku(base,0,1) { hata(e) => { ver hata(e); } tamam(s) => {
+        eğer değil gpt_mi(s) { ver mbr_kimlikli(s,kap); }
+    } }
+    eşleş ab_oku(base,1,1) { hata(e) => { ver hata(e); } tamam(b) => {
+        eşleş gpt_konum(b,kap) { hata(e) => { ver hata(e); } tamam(k) => {
+            eşleş ab_oku(base,k.lba,k.sektor) {
+                hata(e) => { ver hata(e); }
+                tamam(g) => { ver gpt_kimlikli(k,g); }
+            }
+        } }
+    } }
+}
+// İmzalı diskte hata olsa da ham disk yazma deneyine düşülmez.
+işlev ab_acilis(base: tam64) -> tam32 {
+    eğer vblk_oku(base,0) != 0 { ver -1; }
+    eğer vblk_data_oku(510) != 85 veya vblk_data_oku(511) != 170 { ver 0; }
+    eşleş ab_bolumler(base) {
+        hata(e) => { uart_metin("ARM BOLUM HATA "); uart_satir(e); ver -1; }
+        tamam(bolumler) => {
+            için p: bolumler {
+                uart_metin("ARM BOLUM "); uart_onaltilik(p.no olarak dtam64);
+                uart_metin(" "); uart_onaltilik(p.bas olarak dtam64);
+                uart_metin(" "); uart_onaltilik(p.adet olarak dtam64); uart_satir("");
+            }
+            uart_satir("ARM BOLUM SON"); ver 1;
+        }
+    }
+}

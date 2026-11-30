@@ -77,9 +77,9 @@
  *   - Her node ve her paylaşımlı sözcük AYRI 64-byte cache satırında (D-186 yanlış-
  *     paylaşım/klobber önlemi — MCS'nin YEREL-SPIN kazanımı false-sharing ile bozulmaz).
  *
- * DETERMİNİSTİK: her çekirdek sabit N=5000 kritik bölge dener (bounded); tüm bekleme
- * döngüleri bounded üst-sınırlı (< TIMEOUT_TIK). Yük/internet bağımsız — sayac her
- * koşuda 10000, 5/5 koşu byte-identik.
+ * Her CPU 5000 işi bitirmeli. Konuğun CNTVCT saati bekleme sınırını belirler.
+ * Düğüm devri ve bağlantı yayını SEV gönderir. Sanal sayaç olay akışı, karşı
+ * CPU yanıt vermediğinde WFE uykusunu da sınırlayarak hata raporunu mümkün kılar.
  */
 #include <stdint.h>
 
@@ -91,7 +91,11 @@ extern void kdl_yazdir_isaretsiz_tam64(uint64_t);  /* satır-sonlu ondalık */
 
 #define N_TUR        5000ULL           /* çekirdek başına kritik-bölge sayısı */
 #define BEKLENEN     (2ULL * N_TUR)    /* = 10000 (iki çekirdek toplamı) */
-#define TIMEOUT_TIK  80000000ULL       /* bounded üst-sınır (yük-bağımsız) */
+/* Bir bağlantı/devralma için iki saniye. BSP, bütün AP işi için daha uzun bekler. */
+#define MCS_BEKLEME_SN 2
+static uint64_t mcs_frekans;
+static volatile uint64_t mcs_hata0 __attribute__((aligned(64)));
+static volatile uint64_t mcs_hata1 __attribute__((aligned(64)));
 
 /* --- MCS node: her çekirdek KENDİ node'unda döner (yerel-spin, bouncing yok) ---
  *
@@ -187,6 +191,36 @@ static inline void satir_gecersiz(const volatile void *p) {
         : "memory");
 }
 
+/* Sayaç bit 15 her 65536 tıkta bir olay üretir. Diğer CPU durursa bile
+ * bekleyen CPU yeniden uyanıp kendi süre sınırını denetleyebilir. */
+static void mcs_olay_kur(void) {
+    uint64_t denetim;
+    __asm__ volatile("mrs %0, cntkctl_el1" : "=r"(denetim));
+    denetim = (denetim & ~0xf8ULL) | (15ULL << 4) | (1ULL << 2);
+    __asm__ volatile("msr cntkctl_el1, %0\nisb" :: "r"(denetim) : "memory");
+}
+static inline uint64_t mcs_saat(void) {
+    uint64_t t;
+    __asm__ volatile("mrs %0, cntvct_el0" : "=r"(t));
+    return t;
+}
+static inline void mcs_uyandir(void) {
+    __asm__ volatile("dsb sy\nsev" ::: "memory");
+}
+/* Bayrağın sıfır olmasını veya halef işaretçisinin dolmasını aynı sıra ile
+ * bekler. İşaretçi alanını sayısal bir C türü üzerinden alias etmeden oku. */
+static int mcs_bekle(const volatile void *adres, int dolu, uint64_t sn) {
+    uint64_t bas = mcs_saat();
+    for (;;) {
+        uint64_t deger;
+        satir_gecersiz(adres);
+        __asm__ volatile("ldr %0, [%1]" : "=r"(deger) : "r"(adres) : "memory");
+        if ((deger != 0) == dolu) return 1;
+        if (mcs_saat() - bas >= sn * mcs_frekans) return 0;
+        __asm__ volatile("wfe" ::: "memory");
+    }
+}
+
 /* --- mcs_swap_tail: `mcs_tail`'i atomik olarak `yeni`'ye set et, ÖNCEKİ değeri
  *     döndür (bileşik-atomik SWAP) ---
  *
@@ -214,7 +248,7 @@ static inline volatile McsNode *mcs_swap_tail(volatile McsNode *yeni) {
             satir_temizle_gecersiz(&mcs_tail);
             return (volatile McsNode *)onceki;
         }
-        /* STLXR fail (rakip araya girdi) → taze değerle yeniden dene. */
+        /* Rezervasyon kaybında kuyruk ucunu yeniden oku. */
     } while (1);
 }
 
@@ -222,8 +256,8 @@ static inline volatile McsNode *mcs_swap_tail(volatile McsNode *yeni) {
  *
  * ac()'ta "gerçekten son node ben miyim?" testi. LDAXR ile mcs_tail'i oku;
  * beklenen (benim node) ise STLXR ile NULL yaz. Değilse (araya biri girmiş)
- * exclusive monitor'ü temizleyip (clrex) 0 dön. STLXR fail (rakip SWAP araya
- * girdi) → 0 dön (halef var demektir, çağıran onu bekler).
+ * exclusive monitor'ü temizleyip 0 dön. STLXR tek başına geçici olarak
+ * başarısız olabilir; gerçek tail değişikliğini LDAXR ile yeniden doğrula.
  *
  * MMU-off/on: denemeden önce dc ivac (rakibin SWAP'ını gör), başarıda dc civac. */
 static inline int mcs_cas_tail_bosalt(volatile McsNode *beklenen) {
@@ -231,23 +265,20 @@ static inline int mcs_cas_tail_bosalt(volatile McsNode *beklenen) {
     uint32_t basarisiz;
     satir_gecersiz(&mcs_tail);
     __asm__ volatile(
-        "ldaxr  %0, [%3]\n"               /* okunan = mcs_tail (exclusive+acquire) */
-        "cmp    %0, %2\n"                 /* okunan == beklenen? */
-        "b.ne   1f\n"                     /* değilse: halef var → clrex + fail */
-        "stlxr  %w1, xzr, [%3]\n"         /* mcs_tail = NULL dene (release) */
-        "b      2f\n"
-        "1:\n"
-        "clrex\n"                         /* exclusive monitor'ü bırak */
-        "mov    %w1, #1\n"                /* basarisiz=1 (eşleşmedi) */
-        "2:\n"
+        "1: ldaxr %0, [%3]\n"
+        "cmp %0, %2\n"
+        "b.ne 2f\n"
+        "stlxr %w1, xzr, [%3]\n"
+        "cbnz %w1, 1b\n"
+        "b 3f\n"
+        "2: clrex\n"
+        "3:"
         : "=&r"(okunan), "=&r"(basarisiz)
         : "r"(beklenen), "r"(&mcs_tail)
         : "cc", "memory");
-    if (basarisiz == 0) {
-        satir_temizle_gecersiz(&mcs_tail);
-        return 1;   /* CAS başardı: son node bendim, kuyruk artık boş */
-    }
-    return 0;       /* eşleşmedi (halef var) veya STLXR fail (rakip araya girdi) */
+    if (okunan != (uint64_t)beklenen) return 0;
+    satir_temizle_gecersiz(&mcs_tail);
+    return 1;
 }
 
 /* --- mcs_kilitle: MCS kuyruk-kilidini al (çekirdek KENDİ node'unda döner) ---
@@ -279,20 +310,10 @@ static inline int mcs_kilitle(volatile McsNode *node) {
     /* 4. Önümde selef var → onun next'ini beni gösterecek şekilde bağla. */
     onceki->next = node;
     satir_temizle_gecersiz(&onceki->next);
-    __asm__ volatile("dsb sy" ::: "memory");
-
-    /* 5. KENDİ node'umda YEREL SPIN: selefim ac()'ta locked'ımı 0 yapana kadar bekle.
-     *    Bu MCS'nin çekirdeği: global adreste DEĞİL, kendi satırımda dönüyorum →
-     *    başka çekirdeğin spin'i benim satırımı geçersizlemez (bouncing yok). */
-    for (uint64_t bekle = 0; bekle < TIMEOUT_TIK; bekle++) {
-        satir_gecersiz(&node->locked);
-        if (node->locked == 0) {
-            __asm__ volatile("dmb ish" ::: "memory");   /* acquire */
-            return 1;   /* selefim beni serbest bıraktı → kilit benim */
-        }
-        __asm__ volatile("yield" ::: "memory");         /* kısa backoff (bounded) */
-    }
-    return 0;   /* timeout: kilit alınamadı (bozulma) */
+    mcs_uyandir();
+    if (!mcs_bekle(&node->locked, 0, MCS_BEKLEME_SN)) return 0;
+    __asm__ volatile("dmb ish" ::: "memory");   /* edinme: halef devrini gözledik */
+    return 1;
 }
 
 /* --- mcs_ac: MCS-kilidi serbest bırak (YALNIZ halefimin node'unu yazarım) ---
@@ -320,21 +341,13 @@ static inline int mcs_ac(volatile McsNode *node) {
         }
         /* 1b. CAS başarmadı → araya rakip SWAP girdi ama next'ini henüz yazmadı.
          *     next set olana kadar bekle (bounded — bozulmada sonsuz spin yok). */
-        int gorundu = 0;
-        for (uint64_t bekle = 0; bekle < TIMEOUT_TIK; bekle++) {
-            satir_gecersiz(&node->next);
-            if (node->next != 0) { gorundu = 1; break; }
-            __asm__ volatile("yield" ::: "memory");
-        }
-        if (!gorundu) {
-            return 0;   /* timeout: halef next yazamadı (bozulma) */
-        }
+        if (!mcs_bekle(&node->next, 1, MCS_BEKLEME_SN)) return 0;
     }
 
     /* 2. Halefimi serbest bırak — YALNIZ onun locked satırını yaz (yerel uyandırma). */
     node->next->locked = 0;
     satir_temizle_gecersiz(&node->next->locked);
-    __asm__ volatile("dsb sy" ::: "memory");
+    mcs_uyandir();
     return 1;
 }
 
@@ -345,11 +358,12 @@ static inline int mcs_ac(volatile McsNode *node) {
  * sayısını kendi slotunda tutar (FIFO adalet izleme). Kilit bir turda alınamazsa
  * (timeout) veya aç başarısızsa döngüyü keser → çağıran gerçek sayacı basıp FAIL
  * raporlar (sessiz-gizleme yok). Dönüş: bu çekirdeğin işlediği kritik-bölge sayısı. */
-static uint64_t mcs_dongusu(volatile McsNode *node, volatile uint64_t *islenen_slot) {
+static uint64_t mcs_dongusu(volatile McsNode *node, volatile uint64_t *islenen_slot, volatile uint64_t *hata) {
     uint64_t islenen = 0;
     for (uint64_t k = 0; k < N_TUR; k++) {
         if (!mcs_kilitle(node)) {
-            break;  /* timeout — kilit-doğruluk bozuldu; dış doğrulama yakalar */
+            *hata = 1;
+            break;
         }
         /* --- KRİTİK BÖLGE (kilit koruması altında; atomik GEREKMEZ) --- */
         satir_gecersiz(&sayac);          /* diğer çekirdeğin son yazımını gör */
@@ -357,11 +371,13 @@ static uint64_t mcs_dongusu(volatile McsNode *node, volatile uint64_t *islenen_s
         satir_temizle_gecersiz(&sayac);  /* RAM'e boşalt → diğer çekirdek görsün */
         /* --- KRİTİK BÖLGE SONU --- */
         if (!mcs_ac(node)) {
-            break;  /* aç timeout — halef next yazamadı; dış doğrulama yakalar */
+            *hata = 2;
+            break;
         }
         islenen++;
     }
     /* Bu çekirdeğin işlediği kritik-bölge sayısını slotuna yaz (FIFO izleme). */
+    satir_temizle_gecersiz(hata);
     *islenen_slot = islenen;
     satir_temizle_gecersiz(islenen_slot);
     return islenen;
@@ -377,11 +393,13 @@ void cekirdek1_isi(void) {
      *    kadar MCS döngüsüne girmez → iki çekirdek AYNI anda kuyruğa yarışmaya
      *    başlar (gerçek FIFO çekişmesi; tek çekirdek sırayla bitirmez). */
     __asm__ volatile("dsb sy" ::: "memory");
+    mcs_olay_kur();
     cekirdek1_basladi = 1;
     satir_temizle_gecersiz(&cekirdek1_basladi);
+    mcs_uyandir();
 
     /* 2. GERÇEK İŞ: MCS queue-lock ile N_TUR kritik bölge koştur (KENDİ node'u). */
-    mcs_dongusu(&mcs_node1, &islenen_cekirdek1);
+    mcs_dongusu(&mcs_node1, &islenen_cekirdek1, &mcs_hata1);
 
     /* 3. "Bittim" bayrağını en son set et (çekirdek 0 bunu poll eder). Sayaç ve
      *    işlenen-slot yazımları RAM'e ULAŞTIKTAN sonra → çekirdek 0 bayrağı
@@ -430,6 +448,9 @@ static void cekirdek1_giris(void) {
 #define PSCI_FN_VERSION 0x84000000ULL
 
 int main(void) {
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(mcs_frekans));
+    satir_temizle_gecersiz(&mcs_frekans);
+    mcs_olay_kur();
     kdl_yazdir_metin("SMP MCS BASLA");
 
     /* --- 1. Çekirdek 1'i başlat (PSCI CPU_ON, HVC→SMC fallback). --- */
@@ -454,25 +475,28 @@ int main(void) {
     /* --- 2. RENDEZVOUS: çekirdek 1'in "hazırım" bayrağını bekle (bounded).
      *        Böylece çekirdek 0 kuyruğa GİRMEDEN önce çekirdek 1 de yarışa hazır →
      *        iki çekirdek AYNI anda `mcs_tail`'e SWAP yarışır (gerçek FIFO
-     *        çekişmesi). Bounded: bayrak gelmezse yine de devam et. --- */
-    for (uint64_t bekle = 0; bekle < TIMEOUT_TIK; bekle++) {
-        satir_gecersiz(&cekirdek1_basladi);
-        if (cekirdek1_basladi != 0) { break; }
+     *        çekişmesi). Süre dolarsa başlatma hatasını bildir. --- */
+    if (!mcs_bekle(&cekirdek1_basladi, 1, MCS_BEKLEME_SN)) {
+        kdl_yazdir_metin("SMP MCS FAIL: AP baslangic zaman asimi");
+        for (;;) __asm__ volatile("wfe");
     }
+
 
     /* --- 3. Çekirdek 0 de MCS queue-lock ile N_TUR kritik bölge koşturur (KENDİ
      *        node'u). İki çekirdek eşzamanlı `mcs_tail`'e SWAP yarışır → benzersiz
      *        kuyruk sırası + FIFO serbest bırakma her artırımı serialize eder
      *        (lost-update yok). --- */
-    mcs_dongusu(&mcs_node0, &islenen_cekirdek0);
+    mcs_dongusu(&mcs_node0, &islenen_cekirdek0, &mcs_hata0);
 
     /* --- 4. Çekirdek 1'in bitmesini bekle (bounded poll + cache-coherent). --- */
-    int bitti = 0;
-    for (uint64_t bekle = 0; bekle < TIMEOUT_TIK; bekle++) {
-        satir_gecersiz(&cekirdek1_bitti);
-        if (cekirdek1_bitti != 0) { bitti = 1; break; }
+    int bitti = mcs_bekle(&cekirdek1_bitti, 1, 15);
+    satir_gecersiz(&mcs_hata1);
+    if (mcs_hata0 || mcs_hata1) {
+        kdl_yaz_metin("MCS ZAMAN ASIMI CPU0=");
+        kdl_yazdir_isaretsiz_tam64(mcs_hata0);
+        kdl_yaz_metin("MCS ZAMAN ASIMI CPU1=");
+        kdl_yazdir_isaretsiz_tam64(mcs_hata1);
     }
-
     if (!bitti) {
         satir_gecersiz(&sayac);
         kdl_yaz_metin("SMP MCS FAIL: cekirdek1 timeout — sayac=");
