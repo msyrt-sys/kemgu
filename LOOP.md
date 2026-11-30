@@ -4818,3 +4818,5 @@
   T002 aliyor; ayirt edici kapi tani duzeyindeki checker_diff) · mdiz eski hal → checker_diff 479/480.
   Kapilar: birim 252 baglama · checker_diff 480/480 · check_genis 159/159 · surucu_diff 17/17 · modul_codegen 74/74 ·
   arayuz 1562 · self_driver FIXPOINT.
+  D-824 tam takim: 217 kapi rc=0. `calistir_codegen_genis` takimda 74 sn (butce 60, ⚠) — OLCULDU: tek basina D-823 agacinda
+  13,58 sn, D-824 agacinda 13,41 sn → gerileme DEGIL, -j10 yuk cekismesi (D-791/D-794 sinifi).
