@@ -355,6 +355,7 @@ static void islev_uret(LlvmGen *g, const Dugum *islev);
 typedef struct { int reg; int dolayli; const Dugum *td; } TahliyeKok;
 static int tahliye_kok_topla(LlvmGen *g, TahliyeKok *k, int kap, char *sebep, size_t sebep_n);
 static void tahliye_kok_yuru(LlvmGen *g, const char *t, const TahliyeKok *k);
+static void tahliye_kanal_say(LlvmGen *g, const Dugum *govde);   /* [D-839] */
 static int kosul_i1(LlvmGen *g, const Dugum *d);
 static YapiKayit *yapi_bul(LlvmGen *g, const char *ad, int ad_uz);
 static int mono_emitlendi(LlvmGen *g, const char *mangled);
@@ -7810,6 +7811,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 if (kn < 0) {
                     fprintf(g->out, "  ; [D-834] tahliye: dongu kapali (%s)\n", sebep);
                 } else {
+                    tahliye_kanal_say(g, d->veri.iken.govde);   /* [D-839] ölçüm notu */
                     int r_slot = yeni_reg(g), e_slot = yeni_reg(g), r0 = yeni_reg(g), e0 = yeni_reg(g);
                     fprintf(g->out, "  %%%d = alloca ptr\n  %%%d = alloca i64\n", r_slot, e_slot);
                     fputs("  call void @kdl_tahliye_etkinlestir()\n", g->out);   /* [D-838] elle başlık → küresel */
@@ -9718,6 +9720,177 @@ static void tahliye_kok_yuru(LlvmGen *g, const char *t, const TahliyeKok *k) {
         snprintf(p, sizeof(p), "%%%d", k->reg);
     }
     tahliye_uye_cagri_t(g, g->out, k->td, t, p, g->tahliye_ic, &g->tahliye_kayitlar);
+}
+
+/* [D-839] E4k-A3b — GİZLİ KANAL SAYIMI (tasarım §9.4-1). Tahliye döngüsünün ÇAĞRI AĞACINDA (döngü
+ * gövdesinden ulaşılan kullanıcı işlevleri) bölge referansı taşıyan bir değerin BİTLERİNİ başka tipe
+ * çeviren `olarak` dönüşümlerini sayar: `x olarak tamN|*U` ya da `(&x) olarak *U` (U ≠ x'in tipi; aynı
+ * tipe dönüşüm serbest — §10.2-4), x'in tipi metin / Dizi / iç yürüyüşlü bileşik. Sınıf: sonuç doğrudan
+ * çağrı argümanıysa GEÇİCİ (güvenli noktada ölü), aksi hâlde (değişken/alan/`ver`) SAKLANAN — izleyicinin
+ * göremediği bir R işaretçisi olabilir. Yalnız ÖLÇÜM: IR'a not düşer, davranış değişmez (politika A3c). */
+typedef struct { const Dugum **ziyaret; int n, kap; int gecici, saklanan, islev, ham_yazim; } TahliyeKanal;
+
+static int tahliye_tipbilgi_ref(LlvmGen *g, const TipBilgisi *t, int derinlik) {
+    if (!t || derinlik > 32) return 0;
+    switch (t->kategori) {
+        case TIP_METIN: case TIP_DIZI: return 1;
+        case TIP_SECIMLIK: return tahliye_tipbilgi_ref(g, t->veri.secimlik.ic, derinlik + 1);
+        case TIP_SONUC: return tahliye_tipbilgi_ref(g, t->veri.sonuc.deger, derinlik + 1) ||
+                               tahliye_tipbilgi_ref(g, t->veri.sonuc.hata, derinlik + 1);
+        case TIP_YAPI: {
+            const Dugum *td = tahliye_sentetik_basit(g, t->veri.yapi.ad, t->veri.yapi.ad_uzunluk);
+            YapiKayit *yk;
+            int s = tahliye_sinif(g, td, &yk);
+            if (s == TS_DESTEKSIZ) return 1;   /* bilinmeyen/generic: muhafazakâr — taşıyor say */
+            return tahliye_tip_ic(g, td, g->tahliye_ic);
+        }
+        default: return 0;
+    }
+}
+
+static int tahliye_ayni_tip(LlvmGen *g, const TipBilgisi *t, const Dugum *hedef) {
+    if (!t || !hedef) return 0;
+    if (t->kategori == TIP_DIZI) return hedef->tip == DUGUM_TIP_DIZI;
+    if (t->kategori == TIP_METIN)
+        return hedef->tip == DUGUM_TIP_BASIT && hedef->veri.tip_basit.ad_uzunluk == 5 &&
+               memcmp(hedef->veri.tip_basit.ad, "metin", 5) == 0;
+    if (t->kategori == TIP_YAPI) {
+        YapiKayit *yk;
+        if (tahliye_sinif(g, hedef, &yk) != TS_YAPI || !yk) return 0;
+        return yk->ad_uz == t->veri.yapi.ad_uzunluk && memcmp(yk->ad, t->veri.yapi.ad, (size_t)yk->ad_uz) == 0;
+    }
+    return 0;
+}
+
+static void tahliye_kanal_yuru(LlvmGen *g, TahliyeKanal *k, const Dugum *d, int arg_mi, int derinlik);
+static void tahliye_kanal_islev(LlvmGen *g, TahliyeKanal *k, const Dugum *hedef) {
+    if (!hedef || hedef->tip != DUGUM_TANIMLAYICI) return;
+    IslevKayit *ik = cagri_hedef_kaydi(g, hedef);
+    if (!ik || !ik->ast || ik->ast->tip != DUGUM_ISLEV || !ik->ast->veri.islev.govde) return;
+    for (int i = 0; i < k->n; i++) if (k->ziyaret[i] == ik->ast) return;
+    if (k->n == k->kap) {
+        int yk = k->kap ? k->kap * 2 : 64;
+        const Dugum **yz = (const Dugum **)arena_ayir_sifir(g->arena, sizeof(Dugum *) * (size_t)yk);
+        if (!yz) return;
+        if (k->n) memcpy(yz, k->ziyaret, sizeof(Dugum *) * (size_t)k->n);
+        k->ziyaret = yz; k->kap = yk;
+    }
+    k->ziyaret[k->n++] = ik->ast;
+    k->islev++;
+    tahliye_kanal_yuru(g, k, ik->ast->veri.islev.govde, 0, 0);
+}
+
+static void tahliye_kanal_yuru(LlvmGen *g, TahliyeKanal *k, const Dugum *d, int arg_mi, int derinlik) {
+    if (!d || derinlik > 512) return;
+    int dr = derinlik + 1;
+    switch (d->tip) {
+        case DUGUM_BLOK:
+            for (int i = 0; i < d->veri.blok.sayi; i++) tahliye_kanal_yuru(g, k, d->veri.blok.deyimler[i], 0, dr);
+            return;
+        case DUGUM_DEGISKEN: tahliye_kanal_yuru(g, k, d->veri.degisken.deger, 0, dr); return;
+        case DUGUM_ATAMA: {
+            tahliye_kanal_yuru(g, k, d->veri.atama.hedef, 0, dr);
+            tahliye_kanal_yuru(g, k, d->veri.atama.deger, 0, dr);
+            /* [D-839] §9.4-2: bölge referansı taşıyan değerin HAM İŞARETÇİ üzerinden yazımı (`*p = v`,
+             * `p.alan = v` / `p.a.b = v` — p: *T). Hedef yığında olabilir (D-781: o zaman güvenli); sayım
+             * hedefi ayırt etmez, üst sınırdır. */
+            const Dugum *h = d->veri.atama.hedef, *v = d->veri.atama.deger;
+            int ham = 0;
+            if (h && h->tip == DUGUM_TEKLI && h->veri.tekli.op == OP_DEREFERANS) ham = 1;
+            while (h && h->tip == DUGUM_ERISIM) h = h->veri.erisim.nesne;
+            if (h && h->tip == DUGUM_TANIMLAYICI && h->cozum_sembol && h->cozum_sembol->tip &&
+                h->cozum_sembol->tip->kategori == TIP_POINTER) ham = 1;
+            if (ham && v && v->tip == DUGUM_TANIMLAYICI && v->cozum_sembol &&
+                tahliye_tipbilgi_ref(g, v->cozum_sembol->tip, 0)) {
+                k->ham_yazim++;
+                fprintf(g->out, "  ; [D-839] tahliye: ham isaretci yazimi %d:%d %.*s\n", d->satir, d->sutun,
+                        v->veri.tanimlayici.uzunluk, v->veri.tanimlayici.metin);
+            }
+            return;
+        }
+        case DUGUM_IFADE_DEYIMI: tahliye_kanal_yuru(g, k, d->veri.ifade_deyimi.ifade, 1, dr); return;
+        case DUGUM_VER: tahliye_kanal_yuru(g, k, d->veri.ver.deger, 0, dr); return;
+        case DUGUM_EGER:
+            tahliye_kanal_yuru(g, k, d->veri.eger.kosul, 1, dr);
+            tahliye_kanal_yuru(g, k, d->veri.eger.gozdoldur, 0, dr);
+            tahliye_kanal_yuru(g, k, d->veri.eger.yan, 0, dr);
+            return;
+        case DUGUM_IKEN:
+            tahliye_kanal_yuru(g, k, d->veri.iken.kosul, 1, dr);
+            tahliye_kanal_yuru(g, k, d->veri.iken.govde, 0, dr);
+            return;
+        case DUGUM_ICIN:
+            tahliye_kanal_yuru(g, k, d->veri.icin.koleksiyon, 1, dr);
+            tahliye_kanal_yuru(g, k, d->veri.icin.govde, 0, dr);
+            return;
+        case DUGUM_GUVENSIZ: tahliye_kanal_yuru(g, k, d->veri.guvensiz.blok, 0, dr); return;
+        case DUGUM_ESLES:
+            tahliye_kanal_yuru(g, k, d->veri.esles.deger, 1, dr);
+            for (int i = 0; i < d->veri.esles.kol_sayi; i++) {
+                const Dugum *kol = d->veri.esles.kollar[i];
+                if (kol && kol->tip == DUGUM_ESLES_KOLU) tahliye_kanal_yuru(g, k, kol->veri.esles_kolu.govde, 0, dr);
+            }
+            return;
+        case DUGUM_CAGRI:
+            tahliye_kanal_yuru(g, k, d->veri.cagri.hedef, 1, dr);
+            for (int i = 0; i < d->veri.cagri.sayi; i++) tahliye_kanal_yuru(g, k, d->veri.cagri.argumanlar[i], 1, dr);
+            tahliye_kanal_islev(g, k, d->veri.cagri.hedef);
+            return;
+        case DUGUM_IKILI:
+            tahliye_kanal_yuru(g, k, d->veri.ikili.sol, 1, dr);
+            tahliye_kanal_yuru(g, k, d->veri.ikili.sag, 1, dr);
+            return;
+        case DUGUM_TEKLI: tahliye_kanal_yuru(g, k, d->veri.tekli.operand, arg_mi, dr); return;
+        case DUGUM_ERISIM: tahliye_kanal_yuru(g, k, d->veri.erisim.nesne, arg_mi, dr); return;
+        case DUGUM_INDEKS:
+            tahliye_kanal_yuru(g, k, d->veri.indeks.nesne, arg_mi, dr);
+            tahliye_kanal_yuru(g, k, d->veri.indeks.indeks, 1, dr);
+            return;
+        case DUGUM_YAPI_OLUSTUR:
+            for (int i = 0; i < d->veri.yapi_olustur.alan_sayi; i++) {
+                const Dugum *aa = d->veri.yapi_olustur.alanlar[i];
+                if (aa && aa->tip == DUGUM_ALAN_ATAMA) tahliye_kanal_yuru(g, k, aa->veri.alan_atama.deger, 0, dr);
+            }
+            return;
+        case DUGUM_DIZI_OLUSTUR:
+            for (int i = 0; i < d->veri.dizi_olustur.sayi; i++)
+                tahliye_kanal_yuru(g, k, d->veri.dizi_olustur.elemanlar[i], 0, dr);
+            return;
+        case DUGUM_TIP_DONUSTUR: {
+            const Dugum *kay = d->veri.tip_donustur.kaynak, *hedef = d->veri.tip_donustur.hedef_tip;
+            tahliye_kanal_yuru(g, k, kay, 1, dr);
+            int adres = 0;
+            const Dugum *x = kay;
+            if (x && x->tip == DUGUM_TEKLI && (x->veri.tekli.op == OP_REF || x->veri.tekli.op == OP_REF_DEGISKEN)) {
+                adres = 1; x = x->veri.tekli.operand;
+            }
+            if (!x || x->tip != DUGUM_TANIMLAYICI || !x->cozum_sembol || !hedef) return;
+            const TipBilgisi *t = x->cozum_sembol->tip;
+            if (!tahliye_tipbilgi_ref(g, t, 0)) return;
+            int hedef_pointer = hedef->tip == DUGUM_TIP_POINTER;
+            YapiKayit *yk;
+            int hedef_skaler = tahliye_sinif(g, hedef, &yk) == TS_SKALER;
+            int aday = 0;
+            if (adres && hedef_pointer && !tahliye_ayni_tip(g, t, hedef->veri.tip_pointer.hedef_tip)) aday = 1;
+            if (adres && hedef_skaler) aday = 1;
+            if (!adres && (hedef_pointer || hedef_skaler)) aday = 1;
+            if (!aday) return;
+            if (arg_mi) k->gecici++; else k->saklanan++;
+            fprintf(g->out, "  ; [D-839] tahliye: gizli kanal adayi (%s) %d:%d %.*s\n",
+                    arg_mi ? "gecici" : "saklanan", d->satir, d->sutun,
+                    x->veri.tanimlayici.uzunluk, x->veri.tanimlayici.metin);
+            return;
+        }
+        default: return;
+    }
+}
+
+static void tahliye_kanal_say(LlvmGen *g, const Dugum *govde) {
+    TahliyeKanal k;
+    memset(&k, 0, sizeof(k));
+    tahliye_kanal_yuru(g, &k, govde, 0, 0);
+    fprintf(g->out, "  ; [D-839] tahliye: cagri agaci %d islev, gizli kanal adayi: %d saklanan, %d gecici, "
+            "%d ham isaretci yazimi\n", k.islev, k.saklanan, k.gecici, k.ham_yazim);
 }
 
 static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {

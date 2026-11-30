@@ -1,0 +1,39 @@
+// [D-839] E4k-A3b fikstürü — gizli kanal SAYIMI. Döngünün çağrı ağacındaki `olarak` dönüşümleri:
+// SAKLANAN 2 (metin adresi `*tam64`e · Dizi adresi `*tam8`e), GEÇİCİ 1 (argüman içinde), SERBEST 2 (aynı
+// tipe `&T → *T` · skaler kaynak), HAM YAZIM 2 (`*pd = xs` · `*pk = k2`). Beklenen not:
+// "2 saklanan, 1 gecici, 2 ham isaretci yazimi". (`metin olarak tam64` dilde
+// ZATEN yasak — E002, `güvensiz` içinde bile; açık kalan biçim adres dönüşümüdür.)
+çıplak işlev tuket(x: tam64) -> tam64 { ver x; }
+yapı Kutu { ad: metin; }
+
+işlev kanallar(m: metin, xs: Dizi<tam32>, n: tam64) -> tam64 {
+    değişken a: tam64 = 0;
+    değişken s: tam64 = 0;
+    güvensiz {
+        değişken pm: *tam64 = (&m) olarak *tam64;    // saklanan: metin adresi başka tipe
+        değişken p: *tam8 = (&xs) olarak *tam8;      // saklanan: Dizi adresi başka tipe
+        s = tuket(((&m) olarak *tam8) olarak tam64); // geçici: argüman
+        değişken q: *Dizi<tam32> = (&xs) olarak *Dizi<tam32>;   // serbest: aynı tip
+        değişken r: tam64 = n olarak tam64;          // serbest: skaler
+        a = r - r + (p olarak tam64) - (p olarak tam64) + (pm olarak tam64) - (pm olarak tam64);
+        eğer (q olarak tam64) == 0 { ver 0; }
+        değişken kutu: Kutu = Kutu { ad: "" };
+        değişken pd: *Dizi<tam32> = (&xs) olarak *Dizi<tam32>;
+        *pd = xs;                                    // ham yazım (Dizi)
+        değişken pk: *Kutu = (&kutu) olarak *Kutu;
+        değişken k2: Kutu = Kutu { ad: m };
+        *pk = k2;                                    // ham yazım (metin taşıyan yapı)
+    }
+    ver a - a + s - s + 1;
+}
+
+işlev dongu(n: tam64) -> tam64 {
+    değişken m: metin = "x";
+    değişken xs: Dizi<tam32> = [1];
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver i; }
+        i = i + kanallar(m, xs, n);
+    }
+    ver 0;
+}

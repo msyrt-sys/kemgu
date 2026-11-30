@@ -484,8 +484,14 @@
       A3 bolundu (D-838 olcumu: `kem_os_x86_kabuk.kem`de gercek adres donusumu YALNIZ 3 — ikisi `(&a: tam64) olarak
       *Dizi` (elle kurulmus fiziksel-sayfa basligini okuma), biri `&T → *T`; digerleri `x & 15` bit-ve): A3a ✓ elle
       kurulmus (`bolge = 0`) baslik tahliye etkinken KURESEL bolgeden buyur (§10.2-6; host runtime + iki derleyici
-      dongu girisinde `kdl_tahliye_etkinlestir`) · A3b surucu/runtime cagri agacinda §9.4-1 donusum sayimi
-      (derleyici destekli) · A3c `güvensiz` ham yazimda yukseltme (§9.4-2). Cekirdek `.kem` tarafi (kem_heap
+      dongu girisinde `kdl_tahliye_etkinlestir`) · A3b ✓ cagri agaci SAYIMI (D-839; C olcum araci, IR notu):
+      kabuk `kabuk` dongusu 851 islev — §9.4-1 adres donusumu 0, §9.4-2 ham isaretci yazimi 16 (`metin`/`Dizi`
+      bitlerini tamsayiya cevirmeyi dil zaten reddeder — E002; ham isaretciyle alan erisimi T007) · A3c `güvensiz`
+      ham yazimda yukseltme (§9.4-2) GEREKLI: 16 yerin bir kismi yigindaki koke yazar (`*ptr = ke`, KabukEkran —
+      guvenli, D-781), bir kismi FIZIKSEL SAYFAYA (`*p = b`, `k olarak *TcpBag`; `*s = yeni`, AgL3) — yazilan yapi
+      R'de olusmus bir Dizi tasirsa izlenmeyen bellekte R'ye gizli isaretci kalir. Plan: bayrakla ham yazimda deger
+      once kuresele derin kopyalanir (tahliye makinesi kaynak=R, hedef=kuresel), hedef yigin yerelinden
+      (`(&x) olarak *T`) turetilmisse atlanir. Cekirdek `.kem` tarafi (kem_heap
       `kem_dizi_buyut` + `_r` metin + tahliye cekirdegi) A4. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
@@ -5077,4 +5083,13 @@
   KAPI: test_tahliye_uret 21/21 (elle baslik: etkin degilken R'den — eski; etkinken kuresel, R serbestinden sonra
   okunur) · tahliye_dongu yapi denetimi her dongu bolgesinde bir `etkinlestir` (4). Sabotaj 3/3: runtime kurali
   kapali → [C]/[S] test kirmizi · C uretimi yok → 0 cagri · self uretimi yok → 0 cagri.
+- 2026-11-30 D-839: E4k-A3b — gizli kanal SAYIMI (C, `--tahliye`; yalniz IR notu, davranis degismez). Tahliye
+  dongusunun cagri agaci (govdeden ulasilan kullanici islevleri) dolasilir: (1) §9.4-1 bolge referansi tasiyan
+  degerin adres donusumu `(&x) olarak *U` (U ≠ tipi; ayni tip ve skaler kaynak serbest) — sonuc dogrudan argumansa
+  GECICI, degilse SAKLANAN; (2) §9.4-2 bolge referansi tasiyan degerin ham isaretci uzerinden yazimi (`*p = v`).
+  "Tasir mi" sorusu A1b'nin ic-yuruyus siniflamasiyla (D-407: tek kaynak). Olcum: `metin olarak tam64` dilde ZATEN
+  yasak (E002, `güvensiz` icinde bile) → acik kalan bicim adres donusumudur. Kabuk (`kem_os_x86_kabuk.kem`,
+  851 islevlik agac): 0 adres donusumu, 16 ham yazim — bir kismi fiziksel sayfaya (TcpBag/AgL3) → A3c gerekli.
+  KAPI `tahliye_dongu`: fikstur `test/tahliye/kanal.kem` → "2 islev, 2 saklanan, 1 gecici, 2 ham isaretci yazimi".
+  Sabotaj 3/3: ayni-tip istisnasi yok → 5 saklanan · ham yazim tespiti yok → 0 · cagri agaci dolasilmaz → 0 islev.
 
