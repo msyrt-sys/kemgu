@@ -358,6 +358,13 @@ char *arayuz_kaynaga(const char *arayuz) {
     while (ok && *imlec) {
         char *son = strchr(imlec, '\n');
         if (son) *son = 0;
+        /* Windows'ta `--arayuz > dosya` metin kipinde CRLF yazar: sondaki '\r' alan
+         * değerine yapışırsa (`OPAK\tSayac\r`) ad karşılaştırması tutmaz ve `opak`
+         * SESSİZCE düşerdi (gizli alan açılır). */
+        {
+            size_t sl = strlen(imlec);
+            if (sl > 0 && imlec[sl - 1] == '\r') imlec[sl - 1] = 0;
+        }
         char *alan[AYRAYUZ_ALAN_AZAMI];
         int n = alanlara_bol(imlec, alan, AYRAYUZ_ALAN_AZAMI);
         const char *tur = alan[0];

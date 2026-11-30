@@ -4756,3 +4756,14 @@
   yok → "use of undefined value @mat.topla" · ITHAL yok sayilir → T011 · `opak` duser → "kaynak REDDEDIYOR, arayuz
   KABUL ediyor (loud→silent)" · alan `genel` duser → T045.
   Kapilar: birim 41 program/205 baglama · arayuz 1557 parite (534 kayitli; ITHAL satirlari) · bkz. tam takim.
+- 2026-11-30 D-822 devami: #293 (D7e1) WINDOWS CI KIRMIZI — `calistir_birim` her modul biriminde "derlenemedi". Kok:
+  `--bagimliliklar` Windows'ta metin kipi CRLF yaziyor, `read -r yol dosya` dosya adinin sonunda `\r` birakiyor (D-561/
+  D-565 ailesi: POSIX varsayimi). Ayni sinif D7e2 ceviricisini de vuruyordu: `.kemi` CRLF → `OPAK\tSayac\r` ad
+  karsilastirmasi tutmaz; OLCULDU (CRLF'e cevrilmis .kemi ile): eski cevirici arayuzu HIC kullanmiyor, kaynaga dusuyordu
+  (kapi "hicbir modul arayuzden okunmadi" ile kirmizi olurdu — sessiz degil); yeni cevirici satir sonundaki `\r`yi
+  atiyor, arayuz okunuyor ve 4 T045 korunuyor. Harness `dosya`dan `\r` soyuyor, `.kemi` sayimi `tr -d '\r'`dan geciyor.
+  SUREC: duzeltme auto-merge'lu #293'e EKLENMEDI (codex-pr-entegrasyonu kurali); D7e1 + D7e1s + D7e2 + CRLF tek PR'da
+  birlesti, #293/#294 "yerine gecti" notuyla kapatildi. Ayrica: tam takim KOSARKEN harness ve `src/arayuz.c` degistirildi
+  (D-402 uyarisi) → takim sonrasi birim/arayuz/checker_diff/sifir_uyari guncel ikiliyle yeniden kosuldu, hepsi yesil.
+  Kapi sayisi 217 → 216 farki: `calistir_uart_merhaba_bare_metal` baska bir kapinin ICINDEN alt-make ile cagriliyor
+  (Makefile:1139); zaman tablosuna dusmesi o ic cagriya bagli — eksik ust duzey kapi DEGIL.

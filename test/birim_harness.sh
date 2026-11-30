@@ -48,11 +48,12 @@ for f in *.kem; do
         "$KOK/$KEMGU" --bagimliliklar "$f" > "$W/$b.dep" 2>/dev/null || continue
         AY="$W/$b.ayd"; mkdir -p "$AY"; nk=0
         while IFS=$'\t' read -r yol dosya; do
+            dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             yf="${yol//:://}"; mkdir -p "$AY/$(dirname "$yf")"
             "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
         done < "$W/$b.dep"
-        nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | command grep -c '\.kemi$')
+        nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c '\.kemi$')
         [ "$nk" -gt 0 ] || continue
         negatif=$((negatif+1))
         if "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
@@ -75,6 +76,7 @@ for f in *.kem; do
         timeout 20 "$W/$b.tek$et$EXE" > "$W/$b.tek$et.out" 2>&1; echo $? > "$W/$b.tek$et.rc"
         i=0
         while IFS=$'\t' read -r yol dosya; do
+            dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             i=$((i+1))
             if ! "$(cc_yol $et)" --llvm --birim-modul "$yol" "$dosya" > "$W/$b.$et.m$i.ll" 2> "$W/$b.$et.m$i.err"; then
@@ -120,12 +122,13 @@ for f in *.kem; do
     if [ "$dh" -eq 0 ] && [ "$i" -gt 0 ]; then
         AY="$W/$b.ayd"; mkdir -p "$AY"
         while IFS=$'\t' read -r yol dosya; do
+            dosya="${dosya%$'\r'}"   # Windows: metin kipi CRLF
             [ -n "$yol" ] || continue
             yf="${yol//:://}"
             mkdir -p "$AY/$(dirname "$yf")"
             "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
         done < "$W/$b.dep"
-        k=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | command grep -c '\.kemi$')
+        k=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c '\.kemi$')
         if ! "$KOK/$KEMGU" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ay.ana.ll" 2> "$W/$b.ay.ana.err"; then
             echo "  🔴 $b: BİRİM+ARAYÜZ ana birim derlenemedi: $(head -c 200 "$W/$b.ay.ana.err")"; dh=1
         else
