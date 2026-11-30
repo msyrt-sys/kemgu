@@ -16,7 +16,7 @@ kirmizi=0; toplam=0
 for f in test/cg_korpus/cg_dongu_yapi_yigin.kem test/cg_korpus/cg_dizi_yaz_genislik.kem test/ornekler/kem_os_x86_kabuk.kem; do
   if [ "$f" = test/ornekler/kem_os_x86_kabuk.kem ]; then
     RT=$(grep -m1 '^RT="' test/bm_x86_uefi_harness.sh | sed 's/^RT="//;s/"$//')
-    RT="$RT runtime/mimari/x86_64/kem_surec_hw.kem runtime/mimari/x86_64/kem_rtc_hw.kem test/ornekler/kem_os_x86_blok_ortak.kem test/ornekler/kem_os_x86_vfs_ortak.kem"
+    RT="$RT runtime/mimari/x86_64/kem_surec_hw.kem runtime/mimari/x86_64/kem_rtc_hw.kem test/ornekler/kem_os_x86_blok_ortak.kem test/ornekler/kem_os_vfs_ortak.kem test/ornekler/kem_os_x86_vfs_ortak.kem"
     cat $RT "$f" > "$W/birim.kem"; arg="--mimari x86_64-none"
   else cp "$f" "$W/birim.kem"; arg=""; fi
   if ! "$CODEGEN" --llvm $arg "$W/birim.kem" > "$W/b.ll" 2>"$W/err"; then echo "  🔴 $f: IR üretilemedi"; head -3 "$W/err"; kirmizi=$((kirmizi+1)); continue; fi

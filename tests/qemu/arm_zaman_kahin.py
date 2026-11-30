@@ -73,8 +73,8 @@ def dene(hiz, gic, el, kernel, elf=None):
                     bekle('aynı _start ile ARM duman',seri.read_bytes,
                           lambda b: b'Merhaba KEMGU - Bare Metal' in b and b'42' in b.splitlines(),
                           sure=8, surec=p)
-                assert seviye(q) == el
-                print(f'{hiz} GICv{gic} EL{el} giriş ve dönüş doğrulandı',flush=True)
+                assert seviye(q) == 1
+                print(f'{hiz} GICv{gic} EL{el} giriş, EL1 çalışma doğrulandı',flush=True)
 
 
 if __name__ == '__main__':

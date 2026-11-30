@@ -1134,8 +1134,8 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 		echo "Yuklemek icin (MSYS2): pacman -S mingw-w64-clang-x86_64-qemu"; \
 	fi
 
-# Build target — kernel.elf var olmali. Yoksa hello_world'u tetikle.
-$(BUILD)/kernel.elf:
+# Duman imajı, ARM giriş kodu değiştiğinde aynı başlangıç nesnesiyle yeniden bağlanır.
+$(BUILD)/kernel.elf: boot/start_aarch64.S
 	@$(MAKE) calistir_uart_merhaba_bare_metal > /dev/null
 
 # === Bare-Metal ortak runtime objeleri (aarch64) — C1 ===
@@ -1481,7 +1481,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# yalnız `özellik` gövdesinde geçerli (src/parser.c:738). Dolayısıyla tek-birim
 	@# birleştirme, dil değişikliği GEREKTİRMEYEN tek çözüm. Falsifiye-kanıt gate'leri
 	@# (SAF-.kem allocator/metin/mmio/yetki) bm_a64_kem_heap.o yerine kem_os.o'ya bakar.
-	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
+	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_dosya_abi.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
 	@python3 test/x86_heap_bagla.py --arm $(BUILD)/kem_os_comb.kem
 	@# D-337 TİP BORCU KAPANDI: `--tip-atla` KALDIRILDI. kem_os birleşik kaynağı
 	@# artık dilin kendi tip kapısından geçer (0 hata). Bayrağı geri EKLEME —
@@ -1817,14 +1817,15 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@echo "  (vnet_checksum + net_icmp_testi wire — ICMP ping round-trip SAF-.kem)"
 	@if command -v qemu-system-aarch64 > /dev/null 2>&1; then \
 		matris=$$(python3 tools/qemu_arm.py --matris) || exit $$?; \
-		for cift in $$matris; do \
+		for cift in $$matris tcg-el2:2 tcg-el2:3; do \
 		hiz=$${cift%:*}; gic=$${cift#*:}; \
 		out=$(BUILD)/kem_os.out; if test "$$gic" = 3; then out=$(BUILD)/kem_os-v3.out; fi; \
 		if test "$$hiz" = kvm; then out=$(BUILD)/kem_os-kvm.out; fi; \
+		el2=; if test "$$hiz" = tcg-el2; then hiz=tcg; el2=--el2; out=$(BUILD)/kem_os-el2-v$$gic.out; fi; \
 		rm -f "$$out"; \
 		dd if=/dev/zero of=$(BUILD)/kem_os_disk.img bs=512 count=128 2>/dev/null; \
 		dd if=$(BUILD)/kem_user.elf of=$(BUILD)/kem_os_disk.img bs=512 seek=8 conv=notrunc 2>/dev/null; \
-		python3 tests/qemu/arm_gic_kahin.py $(BUILD)/kem_os.elf "$$out" $$gic $$hiz -display none \
+		python3 tests/qemu/arm_gic_kahin.py $$el2 $(BUILD)/kem_os.elf "$$out" $$gic $$hiz -display none \
 			-global virtio-mmio.force-legacy=false \
 			-drive file=$(BUILD)/kem_os_disk.img,format=raw,if=none,id=d0 \
 			-device virtio-blk-device,drive=d0 \
@@ -2700,12 +2701,75 @@ calistir_arm_smp: calistir_kem_os_arm
 		python3 tests/qemu/arm_smp_kahin.py $(BUILD)/kem_os.elf $(BUILD)/kem_os.img $(BUILD)/kem_user.elf; \
 	else echo "QEMU yok — ARM SMP matrisi atlandı."; fi
 
+# Fiziksel yükleme adresi kartın kullanılabilir bellek haritasından seçilir.
+export SPARK_YUKLEME_TABANI
+SPARK_ORTAK_NESNE = $(filter-out $(BUILD)/bm_a64_uart.o,$(BM_A64_OBJS))
+.PHONY: spark_smp_queue_imaji calistir_spark_imaj_denetimi
+spark_smp_queue_imaji: $(SPARK_ORTAK_NESNE)
+	python3 tests/qemu/spark_imaj.py $(BUILD)/spark $(SPARK_ORTAK_NESNE)
+
+test_tumu: calistir_spark_imaj_denetimi
+calistir_spark_imaj_denetimi: $(SPARK_ORTAK_NESNE) calistir_arm_uart_mmio32 calistir_smp_queue_test_arm
+	@SPARK_YUKLEME_TABANI=0x40200000 python3 tests/qemu/spark_imaj.py $(BUILD)/spark-kontrol $(SPARK_ORTAK_NESNE)
+
+.PHONY: calistir_arm_uart_mmio32
+test_tumu: calistir_arm_uart_mmio32
+calistir_arm_uart_mmio32: | $(BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Werror -DKEMGU_UART_MOCK -DKDL_16550_TABAN=0x16a00000 -DKDL_16550_KAYMA=2 runtime/kdl_runtime_uart_16550_mmio.c tests/qemu/uart_mmio32_mock.c -o $(BUILD)/arm_uart_mmio32_mock
+	$(BUILD)/arm_uart_mmio32_mock
+
+.PHONY: calistir_arm_mcs_ilerleme
+test_tumu: calistir_arm_mcs_ilerleme
+calistir_arm_mcs_ilerleme: calistir_smp_mcs_test_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_mcs_kahin.py $(BUILD)/smp_mcs_arm.elf --matris --tur 100; else echo "QEMU yok, ARM MCS matrisi atlandi."; fi
+
 .PHONY: calistir_arm_smp_kilit
 test_tumu: calistir_arm_smp_kilit
 calistir_arm_smp_kilit: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_kilit_kahin.py; \
 	else echo "QEMU yok — ARM bilet kilidi atlandı."; fi
+
+.PHONY: calistir_arm_ag_yalitim
+test_tumu: calistir_arm_ag_yalitim
+calistir_arm_ag_yalitim: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_ag_yalitim.py; else echo "QEMU ARM yok: ağ yalıtımı atlandı"; fi
+
+.PHONY: calistir_arm_bag_nesli
+test_tumu: calistir_arm_bag_nesli
+calistir_arm_bag_nesli: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_bag_nesli.py; else echo "QEMU ARM yok: bağlama nesli kapısı atlandı"; fi
+
+.PHONY: calistir_arm_fat_kabuk
+test_tumu: calistir_arm_fat_kabuk
+calistir_arm_fat_kabuk: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_kahin.py; else echo "QEMU ARM yok: FAT kabuk kapısı atlandı"; fi
+
+.PHONY: calistir_arm_fd_yalitim
+test_tumu: calistir_arm_fd_yalitim
+calistir_arm_fd_yalitim: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_yalitim.py; else echo "QEMU ARM yok: çok süreçli fd kapısı atlandı"; fi
+
+.PHONY: calistir_arm_fd
+test_tumu: calistir_arm_fd
+calistir_arm_fd: calistir_kem_os_arm
+	@python3 tests/qemu/surec_abi.py
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_kahin.py; else echo "QEMU ARM yok: fd kapısı atlandı"; fi
+
+.PHONY: calistir_arm_fat32
+test_tumu: calistir_arm_fat32
+calistir_arm_fat32: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fat_kahin.py; else echo "QEMU ARM yok: FAT32 kapısı atlandı"; fi
+
+.PHONY: calistir_arm_blok_bolum
+test_tumu: calistir_arm_blok_bolum
+calistir_arm_blok_bolum: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_blok_kahin.py; else echo "QEMU ARM yok: bölüm tablosu kapısı atlandı"; fi
+
+.PHONY: calistir_arm_smp_asiri
+test_tumu: calistir_arm_smp_asiri
+calistir_arm_smp_asiri: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kilit_kahin.py --asiri; else echo "QEMU yok, ARM bilet kilidi deneyi atlandi."; fi
 
 .PHONY: calistir_arm_smp_ipi
 test_tumu: calistir_arm_smp_ipi

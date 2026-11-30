@@ -1,0 +1,191 @@
+kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
+kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar, ramfs_liste };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan };
+kullan drivers::fs::bagla::{ BagKaydi, bag_bolum, bag_ad, yazma_izni };
+kullan drivers::ortak::bayt::{ oku_u8, bayt_sifir, yaz_u8 } olarak av_bayt;
+kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
+
+yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; yazilabilir: mantıksal; kesik: mantıksal; }
+yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
+yapı KabukYol { indeks: tam32; yol: metin; }
+
+işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
+işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer indeks != 0 { ver hata("blok aygiti"); }
+    ver ab_oku(d.taban,lba,n);
+}
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eşleş kd_oku(d,k.indeks,k.bolum.bas+f.gerekli,1) {
+        hata(e) => { ver hata(e); } tamam(b) => { ver fat_sektor_koy(f,f.gerekli,b); }
+    }
+}
+işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
+    değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,cwd:"/"};
+    eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
+        için p: ps {
+            eşleş ab_oku(base,p.bas,1) { hata(e) => { ver hata(e); } tamam(b) => {
+                eşleş bpb_coz(b) { hata(e) => { } tamam(bp) => {
+                    eğer bp.sektor_bayt != 512 veya bp.toplam_sektor>p.adet { ver hata("FAT32 bolum siniri"); }
+                    eşleş bag_bolum("virtio",0,p.no,p.bas,b,p.tur,p.mbr_tur) { hata(e) => { ver hata(e); } tamam(bs) => {
+                        değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
+                        eğer kok { d.kok=dizi_boyut(d.baglar); }
+                        değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
+                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,yazilabilir:kok,kesik:yanlış});
+                    } }
+                } }
+            } }
+        }
+    } }
+    değişken ilk: tam32=d.kok; d.kok= -1;
+    eğer değil av_kok_sec(&değişken d,ilk) { ver hata("FAT32 kok yok"); }
+    ver tamam(d);
+}
+// Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
+işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+    için s: p {
+        eğer s.lba < 1 veya s.lba >= k.bpb.toplam_sektor veya dizi_boyut(s.veri)!=512 veya s.asama<0 veya s.asama>3 { ver hata("bolum disi yazma"); }
+    }
+    değişken asama: tam32 = 0;
+    iken asama<4 {
+        için s: p {
+            eğer s.asama==asama {
+                değişken i: tam32=0;
+                iken i<512 { vblk_data_yaz(i,dizi_al(s.veri,i)); i=i+1; }
+                eğer vblk_yaz(base,k.bolum.bas+s.lba)!=0 { ver hata("FAT32 yazma"); }
+            }
+        }
+        asama=asama+1;
+    }
+    ver tamam(doğru);
+}
+işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
+    eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
+        değişken f: FatSektor = fat;
+        değişken i: tam32=0;
+        iken i<257 {
+            eşleş fat_yaz_plan(&değişken f,y.yol,islem) {
+                hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
+                tamam(p) => {
+                    eşleş av_esitle(d.taban,k,p) {
+                        hata(e) => { k.kesik=doğru; dizi_yaz(d.baglar,y.indeks,k); ver hata(e); }
+                        tamam(v) => { kd_bag_degisti(); ver tamam(v); }
+                    }
+                }
+            }
+            eşleş kd_doldur(d,k,&değişken f) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            i=i+1;
+        }
+    } }
+    ver hata("sektor tekrar siniri");
+}
+// Ortak kabuk çıktısının ARM ucu PL011 seri konsoludur.
+işlev ekran_cift_yaz(s: metin) { uart_satir(s); }
+işlev ekran_cift_bayt(b: tam32) { uart_bayt(b); }
+işlev kd_diskler(d: &değişken KabukDisk) {
+    için k: d.baglar { uart_satir(metin_kes(k.kayit.ad,9,metin_uzunluk(k.kayit.ad)-9)); }
+}
+işlev kd_icerik(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,metin> { ver kv_tum(d,y,65536); }
+işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("ayni dosya"); }
+    eşleş kd_icerik(d,src) { hata(e) => { ver hata(e); } tamam(v) => {
+        eşleş kd_mutasyon(d,dst,FatYazIslem::Yaz(v)) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+    } }
+    eğer tasi { ver kd_mutasyon(d,src,FatYazIslem::DosyaSil); }
+    ver tamam(doğru);
+}
+
+// ARM FAT yol işlemleri için mevcut çıplak metin sözleşmesi.
+çıplak işlev kdl_metin_esit(a: *tam8, b: *tam8) -> mantıksal {
+    eğer (a olarak tam64) == (b olarak tam64) { ver doğru; }
+    eğer (a olarak tam64) == 0 veya (b olarak tam64) == 0 { ver yanlış; }
+    değişken i: tam64 = 0;
+    iken doğru {
+        değişken pa: *dtam8 = ((a olarak tam64)+i) olarak *dtam8;
+        değişken pb: *dtam8 = ((b olarak tam64)+i) olarak *dtam8;
+        eğer *pa != *pb { ver yanlış; }
+        eğer *pa == (0 olarak dtam8) { ver doğru; }
+        i=i+1;
+    } ver yanlış;
+}
+çıplak işlev kdl_metin_kes(s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
+    eğer (s olarak tam64) == 0 { ver s; }
+    değişken n: tam32 = kem_strlen(s) olarak tam32;
+    eğer baslangic < 0 { baslangic=0; } eğer baslangic > n { baslangic=n; }
+    değişken kalan: tam32 = n-baslangic;
+    eğer uzunluk < 0 veya uzunluk > kalan { uzunluk=kalan; }
+    değişken out: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(),(uzunluk olarak tam64)+1);
+    eğer (out olarak tam64) == 0 { ver out; }
+    memcpy(out,((s olarak tam64)+(baslangic olarak tam64)) olarak *tam8,uzunluk olarak tam64);
+    kem_bayt_yaz((out olarak tam64)+(uzunluk olarak tam64),0);
+    ver out;
+}
+
+işlev av_komut(d: &değişken KabukDisk,s: metin) -> sonuç<mantıksal,metin> {
+    değişken ayir: tam32=kd_bosluk(s);
+    değişken cmd: metin=kd_bas(s,ayir);
+    değişken arg: metin=kd_kalan(s,ayir);
+    eğer bm_esit(cmd,"") { ver tamam(doğru); }
+    eğer bm_esit(cmd,"ayir") { av_ayir(d); ver tamam(doğru); }
+    eğer bm_esit(cmd,"pwd") { uart_satir(d.cwd); ver tamam(doğru); }
+    değişken son: metin="";
+    eğer bm_esit(cmd,"yaz") veya bm_esit(cmd,"cp") veya bm_esit(cmd,"mv") {
+        ayir=kd_bosluk(arg); son=kd_kalan(arg,ayir); arg=kd_bas(arg,ayir);
+    }
+    eğer değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cat") ve değil bm_esit(cmd,"yaz") ve değil bm_esit(cmd,"mkdir") ve değil bm_esit(cmd,"rmdir") ve değil bm_esit(cmd,"cp") ve değil bm_esit(cmd,"mv") ve değil bm_esit(cmd,"sil") ve değil bm_esit(cmd,"cd") { ver hata("bilinmeyen komut"); }
+    eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => { ver kd_komut_yol(d,cmd,y,son); } }
+}
+işlev av_kabuk(d: &değişken KabukDisk) {
+    değişken p: tam64=0;
+    güvensiz { p=malloc(4096) olarak tam64; }
+    eğer p==0 { uart_satir("HATA kabuk tamponu"); ver; }
+    değişken taban: tam64=kmmu_uart_taban();
+    değişken i: tam32=0; değişken uzun: mantıksal=yanlış; değişken cr: mantıksal=yanlış;
+    uart_metin("kemgu> ");
+    iken doğru {
+        eğer (vblk_o32(taban+24)&16)==0 {
+            değişken ch: tam32=vblk_o32(taban)&255;
+            eğer ch==10 ve cr { cr=yanlış; }
+            değilse eğer ch==10 veya ch==13 {
+                cr=ch==13; uart_satir(""); kis_buf_yaz8(p,i,0);
+                eğer uzun { uart_satir("HATA satir siniri"); }
+                değilse {
+                    eşleş av_komut(d,afd_metin(p)) {
+                        hata(e) => { uart_metin("HATA "); uart_satir(e); } tamam(v) => { }
+                    }
+                }
+                eğer d.kok<0 { güvensiz { free(p olarak *tam8); } ver; }
+                i=0; uzun=yanlış; uart_metin("kemgu> ");
+            } değilse {
+                cr=yanlış;
+                eğer ch==8 veya ch==127 { eğer i>0 { i=i-1; uart_bayt(8); uart_bayt(32); uart_bayt(8); } }
+                değilse eğer ch>=32 ve i<4095 { kis_buf_yaz8(p,i,ch); i=i+1; uart_bayt(ch); }
+                değilse eğer ch>=32 { uzun=doğru; }
+            }
+        }
+    }
+}
+
+işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
+    eğer no<0 veya no>=dizi_boyut(d.baglar) { ver yanlış; }
+    değişken yeni: KabukBag=dizi_al(d.baglar,no);
+    eğer yeni.kayit.bolum.esp veya yeni.kesik { ver yanlış; }
+    eğer d.kok==no { ver doğru; }
+    eğer d.kok>=0 {
+        değişken eski: KabukBag=dizi_al(d.baglar,d.kok);
+        eski.yazilabilir=yanlış; eski.kayit.kok=yanlış; dizi_yaz(d.baglar,d.kok,eski);
+    }
+    d.kok=no; yeni.yazilabilir=doğru; yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
+    d.cwd="/"; kd_bag_degisti(); ver doğru;
+}
+işlev av_ayir(d: &değişken KabukDisk) {
+    eğer d.kok>=0 {
+        d.kok= -1; d.baglar=[]; d.cwd="/"; kd_bag_degisti();
+    }
+}

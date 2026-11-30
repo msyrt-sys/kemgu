@@ -42,7 +42,11 @@ def dogrula(q, w, elf, surum, seri):
     return tik
 
 
-def kos(elf, seri, surum, secenekler):
+def kos(elf, seri, surum, secenekler, el2=False):
+    if el2:
+        from arm_zaman_kahin import seviye
+        secenekler[secenekler.index('-M')+1] += ',virtualization=on'
+        secenekler.append('-S')
     with calisma_dizini(prefix='arm-gic-',dir=Path('build')) as td:
         w=Path(td).resolve()
         # UNIX soketinin adını kısa tut, uzun worktree yollarında da çalışsın.
@@ -51,18 +55,25 @@ def kos(elf, seri, surum, secenekler):
             with qemu_ac([*secenekler,'-qmp',f'unix:{sock},server=on,wait=off','-no-reboot'],stdout=log,stderr=log) as p:
                 with qmp_baglan(sock,p) as s, s.makefile('rwb',buffering=0) as f:
                     q=Qmp(f,f)
+                    if el2:
+                        assert seviye(q) == 2
+                        q.call('cont')
                     wait_for(p,lambda:seri.exists() and seri.read_bytes().splitlines()[-1:]==[b'KEMGU KEM-OS OK'],seconds=12)
                     q.call('stop')
+                    if el2:
+                        assert seviye(q) == 1
+                        print('ARM EL2 giriş, EL1 tam OS son satırı doğrulandı', flush=True)
                     tik=dogrula(q,w,elf,surum,seri.read_bytes())
                     print(f'ARM GICv{surum}: konuk DTB, QMP bellek ve {tik} zamanlayıcı kesmesi doğrulandı',flush=True)
 
 
 if __name__=='__main__':
     a=argparse.ArgumentParser()
+    a.add_argument('--el2', action='store_true')
     a.add_argument('elf',type=Path)
     a.add_argument('seri',type=Path)
     a.add_argument('surum',type=int,choices=(2,3))
     a.add_argument('hiz', choices=('tcg', 'kvm', 'auto'))
     a.add_argument('komut',nargs=argparse.REMAINDER)
     v=a.parse_args()
-    kos(v.elf.resolve(),v.seri.resolve(),v.surum,komut(v.komut, hiz=v.hiz, gic=v.surum))
+    kos(v.elf.resolve(),v.seri.resolve(),v.surum,komut(v.komut, hiz=v.hiz, gic=v.surum), v.el2)

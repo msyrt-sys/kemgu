@@ -1,0 +1,83 @@
+// BSP iki ayrılmış sayfayı sırayla aynı VA'da sunar. AP anahtar değişimini
+// ancak önceki okumasını tamamladıktan sonra onaylar. İki çerçeve deney boyunca ayrılmıştır.
+sabit KAT_ORNEK_VA: tam64 = 1879048192;
+sabit KAT_ORNEK_ADET: tam64 = 1000;
+küresel değişken kat_ornek_alan: tam64 = 0;
+
+// Yalnız deney imajının iki çerçevesi. Yerel karşılaştırmada veri yüklenmez,
+// AT çevirisi PAR_EL1 üzerinden örneklenir. Temizlik her iki kipte de yayınlıdır.
+çıplak işlev kat_ornek_ceviri(va: tam64) -> tam64 {
+    değişken sonuc: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"at s1e1r, $1
+isb
+mrs $0, par_el1"# çıktı("=r",&sonuc) girdi("r",va) bozulan("~{memory}") } }
+    ver sonuc;
+}
+çıplak işlev kat_ornek_bildir(va: tam64) {
+    eğer KAT_YEREL == 0 { kat_sayfa_yayin(KMMU_L1,va); ver; }
+    değişken islenen: tam64 = va >> 12;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb ishst
+tlbi vae1, $0
+dsb ish
+isb"# girdi("r",islenen) bozulan("~{memory}") } }
+}
+çıplak işlev kat_ornek_ap(p: tam64, d: tam64) {
+    // İlk değişiklikten önce uzak çekirdeğin B çerçevesini okuduğunu bildir.
+    kas_yayin(d+32,kg_oku64(KAT_ORNEK_VA));
+    değişken i: tam64 = 0;
+    iken i < KAT_ORNEK_ADET {
+        iken kas_edin(d) != i+1 { }
+        değişken a: tam64 = kat_ornek_ceviri(KAT_ORNEK_VA);
+        eğer KAT_YEREL == 0 { a=kg_oku64(KAT_ORNEK_VA); }
+        kg_yaz64(d+64+i*8,a);
+        kas_yayin(d+8,i+1);
+        i=i+1;
+    }
+}
+çıplak işlev kat_ornek_giris() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kat_ornek_ap
+add $0, $0, :lo12:kat_ornek_ap"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    eğer kas_baslat() != 2 { ver 1; }
+    değişken d: tam64 = 0;
+    değişken ap: tam64 = 0;
+    güvensiz {
+        d=malloc(64+8*KAT_ORNEK_ADET) olarak tam64;
+        değişken kayit: *tam64 = (&kat_ornek_alan) olarak *tam64; *kayit=d;
+        ap=kas_kayitlar+KAS_KAYIT;
+    }
+    değişken a: tam64 = kaf_ayir(); değişken b: tam64 = kaf_ayir();
+    değişken t: tam64 = kaf_ayir();
+    eğer d==0 veya a==0 veya b==0 veya t==0 { ver 1; }
+    değişken l2: tam64 = KMMU_L2+((KAT_ORNEK_VA >> 21)&511)*8;
+    eğer kg_oku64(l2)!=0 { ver 1; }
+    değişken i: tam64 = 0;
+    iken i<512 { kg_yaz64(t+i*8,0); i=i+1; }
+    kg_yaz64(d,0); kg_yaz64(d+8,0); kg_yaz64(d+16,a); kg_yaz64(d+24,b);
+    kg_yaz64(a,200401); kg_yaz64(b,200402); kg_yaz64(l2,t+3);
+    değişken pte: tam64 = t+((KAT_ORNEK_VA>>12)&511)*8;
+    kg_yaz64(d+32,0); kg_yaz64(pte,b+KMMU_S_VERI+2048);
+    kat_sayfa_yayin(KMMU_L1,KAT_ORNEK_VA);
+    eğer değil kas_is_ver(ap,kat_ornek_giris(),d) { ver 1; }
+    değişken ilk: tam64 = kgic_sayac();
+    iken kas_edin(d+32) != 200402 { eğer kgic_sayac()-ilk > 2*kz_cntfrq() { ver 1; } }
+    i=0;
+    iken i<KAT_ORNEK_ADET {
+        değişken pa: tam64 = a;
+        eğer (i&1)==1 { pa=b; }
+        kg_yaz64(pte,0); kat_ornek_bildir(KAT_ORNEK_VA);
+        kg_yaz64(pte,pa+KMMU_S_VERI+2048); kat_ornek_bildir(KAT_ORNEK_VA);
+        kas_yayin(d,i+1);
+        değişken bas: tam64 = kgic_sayac();
+        iken kas_edin(d+8)!=i+1 { eğer kgic_sayac()-bas>kz_cntfrq()*2 { ver 1; } }
+        i=i+1;
+    }
+    kg_yaz64(pte,0); kat_sayfa_yayin(KMMU_L1,KAT_ORNEK_VA);
+    kg_yaz64(l2,0); kat_asid_yayin(KMMU_L1);
+    eğer değil kaf_iade(a) veya değil kaf_iade(b) veya değil kaf_iade(t) { ver 1; }
+    uart_satir("ARM TLB ORNEK SON"); ver 0;
+}

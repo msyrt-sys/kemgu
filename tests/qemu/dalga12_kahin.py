@@ -472,7 +472,14 @@ def multi_usb(w):
         c=Console(w,q,p,ser)
         check_identity(c,usb[0])
         c.run('cat /diskler/usb1p1/merhaba.txt',MERHABA+b'\n')
+        def surum():
+            return int.from_bytes(c.mem(c.symbols['kd_icerik_surumu'],8),'little')
+        once=surum()
         c.run('bagla --yazilabilir usb1p1')
+        assert surum()==once+1
+        c.run('bagla --yazilabilir usb1p1')
+        assert surum()==once+1
+        print(f'x86 yazılabilir bağlama QMP nesli {once} → {surum()}, ikinci istek sabit')
         c.run('yaz /diskler/usb1p1/ikinci.txt ikinci')
         c.run('yaz ilk.txt birinci')
         c.run('cat /diskler/usb1p1/ikinci.txt',b'ikinci\n')
