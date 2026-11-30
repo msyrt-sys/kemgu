@@ -17,6 +17,12 @@ if [ -z "${TD_DERLEYICI:-}" ]; then
     mkdir -p build
     O=$(mktemp -d build/tahliye_dongu_ust.XXXXXX)
     rc=0
+    # [D-839] A3b gizli kanal SAYIMI (C ölçüm aracı, IR notu): test/tahliye/kanal.kem'in çağrı ağacında
+    # 2 saklanan + 1 geçici adres dönüşümü ve 2 ham işaretçi yazımı; aynı tipe ve skaler dönüşüm sayılmaz.
+    kn=$("build/kemgu${EXE}" --llvm --tahliye test/tahliye/kanal.kem 2>/dev/null | grep '\[D-839\] tahliye: cagri agaci')
+    if echo "$kn" | grep -q '2 islev, gizli kanal adayi: 2 saklanan, 1 gecici, 2 ham isaretci yazimi'; then
+        echo "✓ gizli kanal sayımı: $kn" | sed 's/  ; //'
+    else echo "🔴 gizli kanal sayımı beklenenden farklı: '$kn'"; rc=1; fi
     for et in C S; do
         dr="build/kemgu${EXE}"; [ "$et" = S ] && dr="build/codegen${EXE}"
         echo "== [$et] $dr"
