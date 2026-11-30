@@ -429,7 +429,11 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e [M] ⏸ ON KOSUL E4e-1 (cekirdek ayiricisi). ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
+- [ ] E4e [M] ⏸ ON KOSUL ARTIK E4k-A4 (D-837: E4e-1 olculdu, ayirici kok DEGIL; kabuk surec turunda ~20 KB/tur
+      DOGRUSAL kuresel bolge buyumesi iki derleyicide de var — E4e onu 50 turluk pencerenin icine kaydiriyor).
+      Yeniden acmadan once: E4k-A4 (cekirdekte tahliye) ile 150 tekrar SINIRLI kalmali; `ag_saglamlik` /
+      `tcp_temel` ilk-kullanim doymasi icin olculen islem `once`dan once bir kez isindirilmeli (bkz. D-837).
+      (ESKI:) ON KOSUL E4e-1 (cekirdek ayiricisi). ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
       cekirdekte bolge acan islev 239 → 68, 50 M cagri mikro olcum 1,73 → 0,27 sn; hosted kapilar (codegen_diff,
       bolge_operand, llvm_test …) YESILDI. AMA tam takimda UC x86 QEMU kapisi KIRMIZI: `calistir_bm_x86_tcp_temel`,
       `_ag_saglamlik_c_cerceve`, `_smp_bellek` — cekirdek heap ust siniri olculen pencere icinde +131 200 bayt (≈ iki 64 KB
@@ -698,6 +702,11 @@
 - [ ] F1f [L] DRF V2: WCET bileseni teoreme.
 
 # ===== G. KAPI HIJYENI (bu oturumda OLCULEN bulgular) =====
+- [ ] G14 [S] `calistir_bm_x86_smp_bellek` 50-TUR KAPISI FAZ SANSINA BAGLI (D-837 olcumu): `tekrar_kos` "50 turda kabuk
+      heap ≤ 2 blok" der; 150 turda iki derleyicide de heap DOGRUSAL buyuyor (~3 blok / 10 tur, C 1,98 → 4,27 MB,
+      self 3,08 → 4,92 MB). Bugun yesil cunku acilistaki bloklarin bos payi ilk ~25-45 turu emiyor; heap'i azaltan
+      HER degisiklik (E4e) kapiyi kirmizi yapar. Gercek ozellik (sinirli buyume) E4k-A4 ile gelir; o gune kadar kapinin
+      notu "faz sansli" olarak duzeltilmeli, A4'te 150 tur + sinir olcutune cevrilmeli.
 - [ ] G1  [M] KAPI-YUZEY HARITASI. Bu oturumda UC kez ayni ders cikti: kapi yesil
       olmasi yuzeyin olculdugu anlamina gelmiyor. (C1: check_genis check_korpus'u
       taramiyor. C2: uc parite kapisi codegen_genis'in gordugu gerilemeyi gormedi.
@@ -901,7 +910,7 @@
 - [ ] G36 [S] OLU HESAPLAMA: `bolge_atama` her islev icin kosuluyor (llvm.c `islev_uret` basi, `g->aktif_bolge`) ama
       sonucu HIC okunmuyor (yalniz yazilip NULL'laniyor; yonlendirme `escape_kesin_yerel` kullaniyor). Ya bagla (amac
       tanimla) ya kaldir; kaldirmadan once tip_kontrol/bolge testlerinin bagimliligini olc (D-826 yol ustu).
-- [ ] E4e-1 [M] CEKIRDEK AYIRICISI BOLMESIZ ILK UYUM (D-827 yol ustu, kod okundu; sayacla DOGRULANMADI).
+- [x] E4e-1 [M] ✓ D-837 OLCULDU — KOK AYIRICI DEGIL (asagida Gunluk). CEKIRDEK AYIRICISI BOLMESIZ ILK UYUM (D-827 yol ustu, kod okundu; sayacla DOGRULANMADI).
       `runtime/kem_heap.kem` `kem_heap_ayir`: bos liste LIFO, ilk uyan blok BOLUNMEDEN butun verilir → kucuk bir istek
       listenin basindaki ~64 KB bolge blogunu tamamen alabilir. Islev basina bolge ac/kapat sirasi degisince (E4e) ayni
       is daha fazla blogu parcali kullaniyor ve ust sinir iki blok (+131 200) yukseliyor — sizinti degil, politika
@@ -5041,4 +5050,15 @@
   abonelik; bir koşuda vCPU'lar `biten` sayacini doldurmadan zaman doldu, kayip=0), tek basina ve `-k` tekrarinda yesil.
   Degisiklikten bagimsiz (ciplak ARM kilit deneyi; tahliye kullanmaz). D-794 sinifi yuk kirilganligi; ayni gun bir
   kez daha gorulurse olcum (asiri aboneligin tamamlanma bekleme payi) ayri madde olur.
+- 2026-11-30 D-837: E4e-1 OLCUM (kod degisikligi yok; olcum dali `olc/e4e1` birlestirilmedi). kem_heap'e gecici sayaclar
+  (bump / ilk-uyum / "blok > 2 × istek" israfi) + kahinlerde sembolden okuma (`c.sayi`), E4e (6e682d48) acik/kapali:
+  (1) `ag_saglamlik_c_cerceve` '100-tablo-turu': E4e'de heap 1 583 584 → 1 714 784 (+131 200 = 2 blok) AMA sonraki uc
+      pencerede (10000-karisik, 10000-ping, 500-tcp) SABIT, bump sayaci 38'de sabit → ILK KULLANIM DOYMASI. E4e'siz
+      cekirdegin ayni noktadaki heap'i 2 230 432 (E4e daha AZ heap kullaniyor); israf olayi 7 → 5. `tcp_temel` ayni
+      sinif (+131 200 ilk `ag tcp bagla`da, sonra sabit).
+  (2) `smp_bellek`: 150 tekrarda IKI derleyicide de kabuk heap DOGRUSAL buyuyor (~20 KB/tur; self'te E4e YOK) — E4k'nin
+      cozdugu kuresel bolge copu. 50 turluk kapi acilis bloklarinin bos payi sayesinde yesil; E4e tabani dusurunce
+      buyume pencereye giriyor.
+  SONUC: bolmesiz ilk uyum KOK DEGIL; ayirici degisikligi gereksiz. E4e'nin on kosulu E4k-A4 (+ iki ag kapisinda
+  isinma). Yeni madde G14 (faz sansli kapi). Bu 150 tekrar olcumu A4'un kabul testi olacak.
 
