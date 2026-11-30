@@ -381,22 +381,19 @@
 # ===== E. KEMGU-OS =====
 - [x] E1a -> D-817 (OLCULDU, root gerekmedi: `/proc/cmdline` `earlycon=uart,mmio32,0x16A00000`, `console=ttyS0,921600`;
       Spark ACPI ile aciliyor, DT YOK; SPCR/MADT/FADT root-only). Ilk tanim: Spark'in UART taban adresini DT/ACPI'den OKU.
-- [ ] E1b [M] Imaji o adres + yukleme tabaniyla kur.
+- [x] E1b -> CODEX DALGA 20 (bolum 13 `runtime/kdl_runtime_uart_16550_mmio.c` + bolum 14 `spark_smp_queue_imaji`,
+      kapi `calistir_spark_imaj_denetimi`); LOOP guncellenmemisti — D-826'da olculdu.
 - [ ] E1c [-] ERTELENDI (KARAR 2026-11-06): x86 PC yolunda cikti cerceve tamponunda; ikinci makine gereksiz.
       Eski metin: Seri yakalama duzenegi — IKINCI MAKINE.
-- [ ] E1d [M] Fiziksel taban kosum (SMP QUEUE OK, toplam=20540).
-- [ ] E1e [M] Bariyer sabotaji + sonucu D-490'a yaz.
-- [ ] E2a [M] Ikincil cekirdek bring-up (PSCI CPU_ON deseni smp_queue_arm.c'de VAR).
-- [ ] E2b [M] Cekirdek-basi zamanlayici.
-- [ ] E2c [M] Kilit/bariyer cekirdekte.
-- [ ] E2d [M] `-smp 2` ile kem_os kapisi.
-- [ ] E2e [S] SMP sabotaji.
+- [ ] E1d [M] ⏸ FIZIKSEL (kullanici eylemi): Spark'ta imaji acmak (kexec Linux'u dusurur; seri okuyucu gerekir).
+      Fiziksel taban kosum (SMP QUEUE OK, toplam=20540).
+- [ ] E1e [M] ⏸ FIZIKSEL (E1d'ye bagli). Bariyer sabotaji + sonucu D-490'a yaz.
+- [x] E2a-E2e -> CODEX DALGA 18-20 (D-826'da olculdu; kapilar test_tumu'da): `calistir_arm_smp` · `_kilit` · `_ipi`
+      · `_bellek` · `_tlb` · `_surec` · `_asiri` · `_paralel` · `calistir_arm_mcs_ilerleme` (+ dalga sabotajlari).
 - [x] E3a [-] ✓ KARAR (2026-11-06): v1 bitis tanimi yol haritasi H0f'de.
-- [ ] E3b [L] Surec modeli (birden cok EL0 sureci).
-- [ ] E3c [L] Surec olusturma (fork/exec analogu).
-- [ ] E3d [M] Dosya tanimlayici tablosu.
-- [ ] E3e [L] Basit kabuk.
-- [ ] E3f [M] Surecler arasi izolasyon kapisi.
+- [x] E3b-E3f -> CODEX DALGA 13-20 (D-826'da olculdu; kapilar test_tumu'da): `calistir_bm_x86_surec` · `_surec_abi` ·
+      `_cok_surec` · `_cok_surec_cocuk` · `_kabuk` · `_kabuk14*` · `calistir_arm_fd` · `calistir_arm_fd_yalitim` ·
+      `calistir_arm_smp_surec` · `calistir_arm_fat_kabuk`.
 - [ ] E4 [L] GERCEK DONANIM YOL HARITASI (x86_64 PC: ekran + Turkce klavye + fare + FAT32,
       seri port ve ikinci makine gerekmez): `belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md`.
       H0 kararlari (Mehmet) once; kritik yol H1f/H1g -> H2 -> H3 -> H4/H5/H6/H7 -> H8 -> H9
@@ -4859,3 +4856,5 @@
   CAGRI dalinin tek gozlenebilir tuketicisi G005 (bolge_atama sonucu okunmuyor) → ozet yalniz G005'i gevsetir; depo
   genelinde G005 yalniz iki kasitli fiksturde → kazanc yok, yazilmadi. D9c: tavan 150 → 152 yerel tahsis (regex 2) →
   yazilmadi. D9d: belirsiz; escape hatti zaten bagli (muhafazakar yorum), olu `bolge_atama` → G36.
+- 2026-11-30 D-826 devami: Sirada'nin E bolumu olculdu — E1b, E2a-e, E3b-f Codex dalgalarinda TESLIM EDILMIS ve kapili
+  (LOOP guncellenmemisti; kapi adlari maddelere yazildi). E1d/E1e fiziksel (Spark'ta acilis, kullanici eylemi) → ⏸.
