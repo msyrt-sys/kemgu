@@ -29,6 +29,11 @@ def hucre(img,sim,hiz,cpular,n,sekiz):
             bekle('Asal programı',seri.read_bytes,lambda b:b'ARM ASAL SON' in b,sure=35,surec=p)
             q.call('stop')
             assert len(q.call('query-cpus-fast'))==cpular
+            # [D-850] G26 değişmezi: süreç modelinde çekirdeğin kullanıcı bloğu (KMMU_L2[16] = 0x42000000) NON-GLOBAL
+            # olmalı. Global kalırsa çekirdeğin bu bloğa erişimi her ASID'le eşleşen TLB girdisi kurar ve süreçler
+            # KAP_OZEL'de ortak fiziksel sayfaya yazar (yük altında 4/300 yanlış elek; olasılıklı → yapısal denetim).
+            l2_16, = struct.unpack('<Q', bellek(q,w,0x45001000+16*8,8))
+            assert l2_16 & 2048, f'KMMU_L2[16] global kalmış: {l2_16:#x}'
             d = sayac(q,w,sim['kap_etkin'])
             frekans = sayac(q,w,sim['kap_asal_saat'])
             bas,son = struct.unpack('<2Q',bellek(q,w,d+96,16))

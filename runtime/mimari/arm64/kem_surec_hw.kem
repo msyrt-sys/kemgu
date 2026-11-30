@@ -259,6 +259,13 @@ add $0, $0, :lo12:kap_isci"# çıktı("=r",&a) } }
     }
     kg_yaz64(d+KAP_KUYRUK,((1 olarak tam64)<<n)-1);
     // Eski tek-CPU çekirdeğinin ASID 0 global kullanıcı bloğu artık kullanılmıyor.
+    // [D-850] G26: blok yalnız TLB'den temizlenmekle kalmaz, NON-GLOBAL (nG, bit 11) yapılır. Global kalırsa
+    // temizlikten sonra herhangi bir çekirdeğin kimlik tablosuyla bu 2 MB'a erişimi (spekülatif yürüyüş dahil)
+    // her ASID'le eşleşen global bir TLB girdisi yeniden kurar; o çekirdekte koşan süreç KAP_OZEL'e (bu bloğun
+    // içinde, 0x421F0000) yazdığında kendi özel sayfası yerine ORTAK fiziksel sayfaya yazar → süreçler arası
+    // kirlenme (ölçüldü: yük altında 4/300, bir sürecin elek sayısı +5950 iken diğerinin -395). nG ile çekirdeğin
+    // girdileri ASID 0'a bağlanır, süreç ASID'leriyle (PID ≥ 1) eşleşmez.
+    kmmu_y64(KMMU_L2 + 16 * 8, kg_oku64(KMMU_L2 + 16 * 8) | 2048);
     kmmu_ttbr_yaz(KMMU_L1);
     i=1;
     iken i < adet {
