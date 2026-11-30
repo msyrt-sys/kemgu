@@ -12,7 +12,7 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
-- [ ] S-DIZI-ATAMA [S] ⚠ SESSIZ YANLIS (D-835'te OLCULDU): self, var olan bir `Dizi<tam64>` yereline dizi LITERALI
+- [x] S-DIZI-ATAMA [S] ✓ D-836 (ATAMA yolunda hedefin eleman tipi beklenen_elem) ⚠ SESSIZ YANLIS (D-835'te OLCULDU): self, var olan bir `Dizi<tam64>` yereline dizi LITERALI
       ATARKEN (`iz = [i, i]`, i: tam64) diziyi 4 baytlik elemanla kuruyor (`kdl_dizi_olustur(.., i32 4)` +
       `kdl_dizi_ekle_tam(.., i32 %x)`) — i64 deger i32'ye KIRPILIR; okuma `_tam64` ile 8 bayt → `999 | 999<<32`.
       C dogru (D-092: ATAMA yolunda beklenen tip). Bildirim (`değişken b: Dizi<tam64> = [i, i]`) self'te de dogru.
@@ -5031,4 +5031,14 @@
   madde S-DIZI-ATAMA (Sirada tepesi). Fiksturden o sekil (`iz = [...]`) cikarildi (W3'u zaten `uzun()` ayirt ediyor).
   Sabotaj 7/7: self kokler yurunmez → sonuc farkli · self `ver`de R serbest → UAF · self ρ_yerel yonlenmez → tepe buyur ·
   self dolayli kok cozulmez → SEGV · self `&Dizi` dolayli → ASan · C D-835 geri → ASan · C W3 (yeni fikstur) → tepe buyur.
+- 2026-11-30 D-836: S-DIZI-ATAMA kapandi. Self `ATAMA` (yalin yerel) dizi literalinin eleman bagalmini kurmuyordu; bildirim
+  (`p.beklenen_elem = velem`) ve alan atamasi (C6-002) kuruyordu → `iz = [i, i]` (`Dizi<tam64>`) 4 bayt elemanla, i64
+  deger i32'ye kirpilarak kuruluyordu. Onarim: RHS uretilmeden once `p.beklenen_elem = cg_var_elem_bul(hedef)`, sonra
+  geri. Fikstur `cg_korpus/cg_dizi_atama_eleman.kem` (tam64 + 2^33, kesirli64, tam8, metin, dongude yeniden atama):
+  onarim oncesi self 39, sonrasi 42 (C 42) — codegen_diff kapisi. Kusur tahliye kapisinin C↔self capraz sonuc
+  karsilastirmasindan (D-835) cikti; bayraksiz derlemede de vardi.
+- 2026-11-30 (D-835 takimi): `calistir_arm_smp_asiri` -j10 tam takimda BIR KEZ kirmizi (KVM 8 vCPU / 2 host CPU asiri
+  abonelik; bir koşuda vCPU'lar `biten` sayacini doldurmadan zaman doldu, kayip=0), tek basina ve `-k` tekrarinda yesil.
+  Degisiklikten bagimsiz (ciplak ARM kilit deneyi; tahliye kullanmaz). D-794 sinifi yuk kirilganligi; ayni gun bir
+  kez daha gorulurse olcum (asiri aboneligin tamamlanma bekleme payi) ayri madde olur.
 

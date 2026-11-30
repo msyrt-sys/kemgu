@@ -1,0 +1,27 @@
+// [D-836] S-DIZI-ATAMA: var olan bir dizi yereline LITERAL ATAMASI eleman tipini hedeften almalı.
+// Self önceden `Dizi<tam64>` atamasını 4 baytlık elemanla kuruyor, i64 değeri i32'ye kırpıyordu
+// (sessiz yanlış; bildirim yolu doğruydu). 2^33 ayırt edicidir — tam32 bu sınıfı GÖSTEREMEZ.
+işlev main() -> tam32 {
+    değişken buyuk: tam64 = 8589934592;
+    değişken a: Dizi<tam64> = [0];
+    a = [buyuk + 5, buyuk];
+    değişken k: Dizi<kesirli64> = [0.0];
+    k = [2.5, 0.5];
+    değişken d: Dizi<tam8> = [(0 olarak tam8)];
+    d = [(3 olarak tam8), (4 olarak tam8)];
+    değişken m: Dizi<metin> = [""];
+    m = ["elma", "ab"];
+    değişken t: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        a = [buyuk * (i olarak tam64), buyuk];   // döngüde yeniden atama
+        t = t + dizi_al(a, 0) / buyuk;           // 0 + 1 + 2
+        i = i + 1;
+    }
+    a = [buyuk + 5, buyuk];
+    değişken s: tam64 = (dizi_al(a, 0) - dizi_al(a, 1)) + t;                     // 5 + 3
+    s = s + ((dizi_al(k, 0) + dizi_al(k, 1)) olarak tam64);                      // 3
+    s = s + (dizi_al(d, 0) olarak tam64) + (dizi_al(d, 1) olarak tam64);         // 7
+    s = s + (metin_uzunluk(dizi_al(m, 0)) olarak tam64) + (metin_uzunluk(dizi_al(m, 1)) olarak tam64);   // 6
+    ver (s olarak tam32) + 18;   // 8 + 3 + 7 + 6 = 24 → 42
+}

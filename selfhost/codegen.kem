@@ -8869,8 +8869,14 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer metin_uzunluk(vt0) > 0 {
                 eğer bayt(vt0, 0) == 123 { p.beklenen_ll = vt0; }
             }
+            // [D-836] S-DIZI-ATAMA: dizi literali atamasında eleman bağlamı HEDEFİN eleman tipi (bildirim
+            // `p.beklenen_elem = velem` ve alan ataması C6-002 aynası; C D-092). Yoksa `iz = [i, i]`
+            // (`Dizi<tam64>`) 4 baytlık elemanla kuruluyor, i64 değer i32'ye KIRPILIYORDU (sessiz yanlış).
+            değişken ae_eski: metin = p.beklenen_elem;
+            p.beklenen_elem = cg_var_elem_bul(p, dizi_al(p.a_deg, lhs));
             değişken v: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 1));
             p.beklenen_ll = at_eski;
+            p.beklenen_elem = ae_eski;
             değişken vt: metin = cg_var_tip_bul(p, dizi_al(p.a_deg, lhs));
             // D-310: i64-taşıyıcı → hedef değişken genişliği. D-337: kaynak
             // işaretsizse zext (dtam8 → dtam32 ataması 200'ü korur, -56 değil).
