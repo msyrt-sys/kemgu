@@ -121,7 +121,7 @@ def kos(w):
                 garp=cerceve_oku(hat.al(3))
                 if garp.tur==2054 and garp.yuk[24:28]==KONUK_IP: break
             es=TcpEs(hat,MAC)
-            heap,bos=c.heap(),c.bos_cerceve()
+            bos=c.bos_cerceve()
             h1=pasif(es)
             es.yolla(19001,9876,42,0,2,sec=MSS)
             r,_=es.al();geri(r,0,43,20)
@@ -133,7 +133,11 @@ def kos(w):
             h2=aktif(es)
             wait_for(p,lambda: c.sayi('ag_tcp_bitti')>=2,seconds=8)
             c.run('ag tcp durum',b'TCP yazilan okunan hata kapanan 65536 65536 0 2\n')
-            assert (c.heap(),c.bos_cerceve())==(heap,bos)
+            # [D-852] E4e-2: ilk pasif + aktif tur TCP'nin İLK KULLANIMI — heap tavanı burada bir kez doyar (bölge
+            # blokları; doyma noktası çekirdeğin taban kullanımına bağlı, D-851). Taban bu turdan SONRA alınır; loopback
+            # ve kapasite turları tam eşitlikle ölçülür (bağlantı başına sızıntı yakalanır). Çerçeveler baştan eşit.
+            assert c.bos_cerceve()==bos
+            heap=c.heap()
             once=pcap.stat().st_size
             c.run('ag tcp bagla 127.0.0.1',b'TCP baglanti basladi\n')
             wait_for(p,lambda: c.sayi('ag_tcp_bitti')==4,seconds=20)
