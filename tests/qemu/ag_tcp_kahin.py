@@ -139,14 +139,21 @@ def kos(w):
             wait_for(p,lambda: c.sayi('ag_tcp_bitti')==4,seconds=20)
             c.run('ag tcp durum',b'TCP yazilan okunan hata kapanan 65536 65536 0 4\n')
             assert pcap.stat().st_size==once and (c.heap(),c.bos_cerceve())==(heap,bos)
+            # [D-848] E4k-A4e: ilk kapasite turu ISINDIRMA — tablo dolarken (8 eşzamanlı bağlantı) tahliyeli kabukta
+            # heap tavanı bir kez yükselir (D-847: +65584, deterministik). Ölçülen ikinci tur tavanı DEĞİŞTİRMEMELİ.
             kapasite(es)
             wait_for(p,lambda: c.sayi('ag_tcp_bitti')==12)
-            assert c.sayi('ag_tcp_red')==2 and (c.heap(),c.bos_cerceve())==(heap,bos)
+            assert c.sayi('ag_tcp_red')==2 and c.bos_cerceve()==bos
+            heap2=c.heap()
+            kapasite(es)
+            wait_for(p,lambda: c.sayi('ag_tcp_bitti')==20)
+            assert c.sayi('ag_tcp_red')==3 and (c.heap(),c.bos_cerceve())==(heap2,bos)
             c.shutdown()
         with pcap.open('rb') as f: kayit=[p for p in pcap_kayitlari(f) if p.protokol==6]
         kaynak=[p for p in kayit if p.kaynak==MAC and p.kaynak_port==9001 and p.hedef_port==17001]
         assert hashlib.sha256(b''.join(p.yuk[4*(p.yuk[12]>>4):] for p in kaynak)).hexdigest()==h1
-        assert sum(bool(p.bayrak&1) for p in kayit)==20 and sum(bool(p.bayrak&4) for p in kayit)==3
+        # [D-848] iki kapasite turu: FIN 20 + 16, RST 3 + 1 (ölçüldü, tahliyeli ve tahliyesiz kabukta aynı)
+        assert sum(bool(p.bayrak&1) for p in kayit)==36 and sum(bool(p.bayrak&4) for p in kayit)==4
         assert all(p.ip_kaynak[0]!=127 and p.ip_hedef[0]!=127 for p in kayit)
         print(f'TCP OK 65536 bayt pasif={h1} aktif={h2}, loopback 65536, pcap={len(kayit)}, heap={heap} boş={bos}',flush=True)
 

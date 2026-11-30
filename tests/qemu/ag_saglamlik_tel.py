@@ -17,6 +17,8 @@ MAC=bytes.fromhex('525400170018')
 MASKE=0xffffffff
 
 
+ISINMA=1   # [D-848] TCP ısındırma bağlantısı (64 KB) — ölçülen pencerelerden önce
+
 def olc(c,ad,once):
     son=c.heap(),c.bos_cerceve()
     print(f'AG18 OLCUM {ad} heap={once[0]}->{son[0]} cerceve={once[1]}->{son[1]}',flush=True)
@@ -213,8 +215,14 @@ def kos(w,kip):
             c.run('ag tcp dinle',b'TCP dinle 9001\n')
             # Komşu belleği ve protokol zamanlayıcılarının ilk çalışması ölçüme dahildir.
             yankila(es,0)
-            once=c.heap(),c.bos_cerceve()
             tcp=TcpEs(es,MAC)
+            # [D-848] E4k-A4e: TCP yolunun ilk kullanımı da ölçüm DIŞINDA (tahliyeli kabukta ilk bağlantılar
+            # heap tavanını bir kez yükseltir, sonra sabit — D-847). Isındırma bağlantıları ayrı port aralığında.
+            biten0=c.sayi('ag_tcp_bitti')
+            for i in range(ISINMA):
+                baglanti(tcp,900+i,65536)
+            wait_for(p,lambda:c.sayi('ag_tcp_bitti')>=biten0+ISINMA)
+            once=c.heap(),c.bos_cerceve()
             if kip=='cerceve':
                 say=c.sayi('ag_rx_sayi')
                 l3=c.sayi('ag_l3_alan')
