@@ -1552,11 +1552,49 @@ static int yapi_alan_indeksi(const YapiKayit *y, const char *ad, int ad_uz,
  * dizi_alan_eleman_ir bunu ast_tip_to_ir'den geçirir. */
 static IslevKayit *islev_bul(LlvmGen *g, const char *ad, int ad_uz);
 static IslevKayit *cagri_hedef_kaydi(LlvmGen *g, const Dugum *h);
+static const Dugum *heap_dizi_eleman_ast(LlvmGen *g, const Dugum *nesne);   /* ileri */
+static YapiKayit *ifade_yapi_kaydi(LlvmGen *g, const Dugum *nesne, int derinlik);
+
+/* [D-830] C-OOB: `a.b.c` gibi İÇ İÇE erişimde nesnenin yapı tipi. Önceden yalnız
+ * TANIMLAYICI/CAGRI nesnesi çözülüyordu → `kk.kutu.ic` eleman tipi NULL → erişimci
+ * BEKLENEN tipten seçiliyordu (`olarak tam64` → `_tam64`: 4 baytlık elemandan 8 bayt okuma,
+ * sessiz yanlış) ve `kk.kutu.ic[0]` HEAP başlığını yığın dizisi sanıp ham GEP ile okuyordu
+ * (sınır kontrolü YOK). ERISIM: üst yapının alan tipinden; INDEKS: Dizi<yapı> elemanından. */
+static YapiKayit *ifade_yapi_kaydi(LlvmGen *g, const Dugum *nesne, int derinlik) {
+    if (!nesne || derinlik > 32) return NULL;
+    const Dugum *td = NULL;
+    if (nesne->tip == DUGUM_ERISIM) {
+        YapiKayit *ust = ifade_yapi_kaydi(g, nesne->veri.erisim.nesne, derinlik + 1);
+        if (!ust || !ust->ast || ust->ast->tip != DUGUM_YAPI) return NULL;
+        if (yapi_alan_indeksi(ust, nesne->veri.erisim.alan,
+                              nesne->veri.erisim.alan_uzunluk, &td) < 0) return NULL;
+    } else if (nesne->tip == DUGUM_INDEKS) {
+        td = heap_dizi_eleman_ast(g, nesne->veri.indeks.nesne);
+    } else if (nesne->tip == DUGUM_TANIMLAYICI) {
+        LlvmIsim *vi = isim_bul(g, nesne->veri.tanimlayici.metin,
+                                nesne->veri.tanimlayici.uzunluk);
+        if (vi && vi->llvm_tip && vi->llvm_tip[0] == '%') return yapi_bul_ir(g, vi->llvm_tip);
+        if (vi && vi->ref_yapi_ir) return yapi_bul_ir(g, vi->ref_yapi_ir);
+        return NULL;
+    } else if (nesne->tip == DUGUM_CAGRI && nesne->veri.cagri.hedef
+               && nesne->veri.cagri.hedef->tip == DUGUM_TANIMLAYICI) {
+        IslevKayit *ik = cagri_hedef_kaydi(g, nesne->veri.cagri.hedef);
+        if (ik && !ik->generic_mi && ik->donus_tip && ik->donus_tip[0] == '%')
+            return yapi_bul_ir(g, ik->donus_tip);
+        return NULL;
+    }
+    if (!td) return NULL;
+    const char *ir = ast_tip_to_ir(g, td);
+    return (ir && ir[0] == '%') ? yapi_bul_ir(g, ir) : NULL;
+}
+
 static const Dugum *dizi_alan_eleman_ast(LlvmGen *g, const Dugum *erisim) {
     if (!erisim || erisim->tip != DUGUM_ERISIM) return NULL;
     const Dugum *nesne = erisim->veri.erisim.nesne;
     YapiKayit *yk = NULL;
-    if (nesne && nesne->tip == DUGUM_TANIMLAYICI) {
+    if (nesne && (nesne->tip == DUGUM_ERISIM || nesne->tip == DUGUM_INDEKS)) {
+        yk = ifade_yapi_kaydi(g, nesne, 0);   /* [D-830] */
+    } else if (nesne && nesne->tip == DUGUM_TANIMLAYICI) {
         LlvmIsim *vi = isim_bul(g, nesne->veri.tanimlayici.metin,
                                 nesne->veri.tanimlayici.uzunluk);
         if (vi) {
