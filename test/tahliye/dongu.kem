@@ -117,3 +117,85 @@ işlev calis_dizi(n: tam64) -> tam64 {
     }
     ver s;
 }
+
+// [D-840] A3c — ham yazımda yükseltme. Her tur R'de bir Dizi üretilir ve bir yapı içinde HAM İŞARETÇİYLE
+// izlenmeyen (malloc) belleğe yazılır; sonraki tur oradan okunur. Yükseltme olmasa tahliye R'yi bıraktıktan
+// sonra okunan dizi serbest bırakılmış belleği gösterirdi (eşik 0'da ASan UAF). Aynı değerin YIĞINDAKİ bir
+// yerele ham yazımı yükseltilMEZ (kök / ölü çerçeve — D-781): sayaç yalnız yığın dışı yazımları sayar.
+yapı Kap { xs: Dizi<tam64>; }
+işlev ham_yaz(adr: tam64, i: tam64) -> tam32 {
+    değişken xs: Dizi<tam64> = [i, i + 1];
+    değişken k: Kap = Kap { xs: xs };
+    değişken yerel: Kap = Kap { xs: xs };
+    güvensiz {
+        değişken p: *Kap = adr olarak *Kap;
+        *p = k;                                       // yığın dışı → yükseltilir
+        değişken q: *Kap = (&yerel) olarak *Kap;
+        *q = k;                                       // yığın → yükseltilmez
+    }
+    ver 0;
+}
+işlev ham_oku(adr: tam64) -> tam64 {
+    değişken k: Kap = Kap { xs: [0, 0] };
+    güvensiz {
+        değişken p: *Kap = adr olarak *Kap;
+        k = *p;
+    }
+    ver dizi_al(k.xs, 0) + dizi_al(k.xs, 1);
+}
+işlev calis_ham(n: tam64) -> tam64 {
+    değişken adr: tam64 = 0;
+    değişken bellek: metin = "";
+    güvensiz {
+        bellek = bellek_al(64);
+        değişken pp: *tam64 = (&bellek) olarak *tam64;
+        adr = *pp;
+    }
+    değişken s: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n {
+            güvensiz { bellek_serbest(bellek); }
+            ver s;
+        }
+        eğer i > 0 { s = s + ham_oku(adr); }
+        ham_yaz(adr, i);
+        i = i + 1;
+    }
+    ver 0;
+}
+
+// [D-840] İç içe tahliye döngüsü: iç döngü `ver` ile çıkınca etkin bölge DIŞ döngününkine geri dönmeli.
+// Dönmezse aynı turdaki ham yazım, iç döngünün (üst bölgeye eklenip kabuğu serbest bırakılmış) R'sini
+// "etkin" sanar → kullanım-sonrası-serbest (ASan).
+işlev ic_dongu(m: tam64) -> tam64 {
+    değişken j: tam64 = 0;
+    iken doğru {
+        eğer j == m { ver j; }
+        değişken cop: metin = metin_birlestir("ic", tam_metin(j));
+        j = j + (metin_uzunluk(cop) olarak tam64) - (metin_uzunluk(cop) olarak tam64) + 1;
+    }
+    ver 0;
+}
+işlev calis_ic(n: tam64) -> tam64 {
+    değişken adr: tam64 = 0;
+    değişken bellek: metin = "";
+    güvensiz {
+        bellek = bellek_al(64);
+        değişken pp: *tam64 = (&bellek) olarak *tam64;
+        adr = *pp;
+    }
+    değişken s: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n {
+            güvensiz { bellek_serbest(bellek); }
+            ver s;
+        }
+        eğer i > 0 { s = s + ham_oku(adr); }
+        s = s + ic_dongu(2);
+        ham_yaz(adr, i);
+        i = i + 1;
+    }
+    ver 0;
+}

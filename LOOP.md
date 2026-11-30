@@ -486,7 +486,7 @@
       kurulmus (`bolge = 0`) baslik tahliye etkinken KURESEL bolgeden buyur (§10.2-6; host runtime + iki derleyici
       dongu girisinde `kdl_tahliye_etkinlestir`) · A3b ✓ cagri agaci SAYIMI (D-839; C olcum araci, IR notu):
       kabuk `kabuk` dongusu 851 islev — §9.4-1 adres donusumu 0, §9.4-2 ham isaretci yazimi 16 (`metin`/`Dizi`
-      bitlerini tamsayiya cevirmeyi dil zaten reddeder — E002; ham isaretciyle alan erisimi T007) · A3c `güvensiz`
+      bitlerini tamsayiya cevirmeyi dil zaten reddeder — E002; ham isaretciyle alan erisimi T007) · A3c ✓ (D-840) `güvensiz`
       ham yazimda yukseltme (§9.4-2) GEREKLI: 16 yerin bir kismi yigindaki koke yazar (`*ptr = ke`, KabukEkran —
       guvenli, D-781), bir kismi FIZIKSEL SAYFAYA (`*p = b`, `k olarak *TcpBag`; `*s = yeni`, AgL3) — yazilan yapi
       R'de olusmus bir Dizi tasirsa izlenmeyen bellekte R'ye gizli isaretci kalir. Plan: bayrakla ham yazimda deger
@@ -495,6 +495,13 @@
       `kem_dizi_buyut` + `_r` metin + tahliye cekirdegi) A4. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
+      A4 bolundu: A4a-1 ✓ (D-841) runtime HIC dolayli cagri yapmaz — is listesini bosaltan dongu
+      `kdl.tasi.isle` iki derleyicide URETILIR (internal; eleman adresi `kdl_tahliye_dizi_eleman`), yukseltme
+      `_basla` / yuruyucu + isle / `_bitir` olarak derleyicide (cekirdek `.kem` runtime'i ham islev isaretcisinden
+      cagiramaz — dilde yol yok) · A4a-2 cekirdek `.kem` tahliye runtime'i (runtime/kem_tahliye.kem: icerir, tasi +
+      yonlendirme, ziyaret, is listesi, dizi/metin yuruyuculeri, kullanim/ekle/esik, dongu_gir/aktif/ust,
+      yukselt_basla/bitir) + QEMU test cekirdegi (bm_x86_heap_uzat deseni) · A4b metin `_r` (kem_dizi_genis 3 +
+      kem_gc_yurut 1) + `kem_dizi_buyut` bolge=0 kurali · A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -5092,4 +5099,23 @@
   851 islevlik agac): 0 adres donusumu, 16 ham yazim — bir kismi fiziksel sayfaya (TcpBag/AgL3) → A3c gerekli.
   KAPI `tahliye_dongu`: fikstur `test/tahliye/kanal.kem` → "2 islev, 2 saklanan, 1 gecici, 2 ham isaretci yazimi".
   Sabotaj 3/3: ayni-tip istisnasi yok → 5 saklanan · ham yazim tespiti yok → 0 · cagri agaci dolasilmaz → 0 islev.
-
+- 2026-11-30 D-840: E4k-A3c — ham yazimda yukseltme (§9.4-2), C + self + host runtime. `--tahliye` altinda `*p = v`
+  yaziminda v bolge referansi tasiyan bir tanimlayiciysa deger gecici yuvaya yazilir, `kdl_tahliye_yukselt(yuruyucu,
+  yuva, hedef, sp)` etkin dongu bolgesinin nesnelerini KURESELE derin kopyalar ve deger kopyalari gosterir; hedef
+  YIGINDAYSA ([o anki sp, dongu cercevesi] — `llvm.stacksave` + `llvm.frameaddress`) atlanir (kok ya da olu cerceve,
+  D-781: her yazimi yukseltmek kabugun yigin koklerine yazdigi degerleri kuresel bolgede biriktirirdi). Etkin bolge
+  her tur basinda bildirilir (`kdl_tahliye_dongu_gir`); IC ICE tahliye donguleri icin giriste onceki durum
+  okunur, `ver` cikisinda geri yuklenir. Tipi kurulamayan deger → IR notu (V1).
+  KAPI `tahliye_dongu`: ham (malloc) bellege her tur R'de uretilmis Dizi tasiyan yapi yazilir, sonraki tur okunur
+  (`calis_ham`) + ayni turda ic ice tahliye dongusu (`calis_ic`); yukseltme sayisi tahliyede TAM n (yigin yazimi
+  sayilmaz), bayraksizda 0; ASan esik 0 (10 000 tahliye) temiz; C = self. Sabotaj 5/5: C/self yukseltme yok →
+  SEGV · yigin istisnasi yok → 2n · C/self `ver`de geri yukleme yok → ic ice dongude SEGV (gozlenebilir olmasi
+  icin `calis_ic` eklendi — once fiksturde ic ice tahliye dongusu YOKTU).
+- 2026-11-30 D-841: E4k-A4a-1 — tahliye runtime'inda dolayli cagri KALDIRILDI (cekirdek `.kem` runtime'inin on
+  kosulu: dilde ham islev isaretcisinden cagri yok — olculdu, `olarak işlev` / satirici asm disinda yol yok).
+  Is listesini bosaltan dongu iki derleyicide `define internal void @"kdl.tasi.isle"(ptr %t)` olarak URETILIR
+  (metin C ve self'te birebir): `kdl_tahliye_is_al` + eleman adresi `kdl_tahliye_dizi_eleman(d, i)` (KdlDizi duzeni
+  runtime'da kalir; i >= boyut → NULL) + IR'da dolayli `call void %f`. Host `kdl_tahliye_isle` C birim testleri icin
+  kalir ve ayni `dizi_eleman` yolunu kullanir. Yukseltme (D-840) `kdl_tahliye_yukselt_basla(hedef, sp)` (NULL = atla)
+  + dogrudan yuruyucu + isle + `_bitir` olarak derleyicide. KAPI: tahliye_uret 21/21 · tahliye_dongu C+self (ASan
+  esik 0, yukselt == n). Sabotaj 2/2: C / self uretilen isle i=1'den baslar → ASan heap-use-after-free.
