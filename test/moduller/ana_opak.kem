@@ -1,0 +1,13 @@
+// [D-818] D7c POZİTİF: opak değer TAŞINIR (bağlama, argüman, dönüş), `genel` alanı okunur,
+// saydam yapı eskisi gibi açık; adı `opak` olan yapı geçerlidir (belirteç bağlamsal). Çıkış 42.
+kullan opak_mod::{Sayac, Bilet, Saydam, sayac_yeni, sayac_oku, sayac_arttir, sayac_ac, bilet_al, bilet_bozdur};
+yapı opak { a: tam32; }
+işlev main() -> tam32 {
+    değişken s: Sayac = sayac_arttir(sayac_yeni(10), 5);
+    değişken e: tam32 = s.etiket;
+    değişken d: Saydam = Saydam { x: 3 };
+    d.x = d.x + 1;
+    değişken o: opak = opak { a: 2 };
+    değişken b: Bilet = bilet_al(4);
+    ver sayac_oku(s) + sayac_ac(s) - e + d.x + o.a + bilet_bozdur(b) + 9;
+}

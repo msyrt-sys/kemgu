@@ -10,6 +10,7 @@
  *           (çıplak: ρ parametresi YOK → çağrı ABI'si farklı; gerçekzamanlı: RT004 çağıranı ilgilendirir)
  *   SABIT   ad  tip  değer
  *   YAPI    ad  tekkez(0|1)  alan_sayısı
+ *   OPAK    yapı          ([D-818] `yapı opak`; YAPI/JENERIK satırından hemen sonra)
  *   ALAN    yapı  ad  genel(0|1)  tip
  *   CESIT   ad  varyant_sayısı
  *   VARYANT çeşit  ad  yük_sayısı  yük_tipi...
@@ -183,16 +184,28 @@ static void islev_yaz(FILE *o, const Dugum *f) {
     fputc('\n', o);
 }
 
+/* [D-818] D7c: opaklik imzanin parcasidir (icerideki alan erisimini
+ * degistirir) → ayri kayit. Yalniz opak yapida basilir: saydam yapilarin
+ * arayuzu D-813'tekiyle BAYT BAYT ayni kalir. */
+static void opak_yaz(FILE *o, const Dugum *y) {
+    if (!y->veri.yapi.opak_mi) return;
+    fputs("OPAK\t", o);
+    ad_yaz(o, y->veri.yapi.ad, y->veri.yapi.ad_uzunluk);
+    fputc('\n', o);
+}
+
 static void yapi_yaz(FILE *o, const Dugum *y) {
     if (y->veri.yapi.tip_param_sayi > 0) {
         fputs("JENERIK\tYAPI\t", o);
         ad_yaz(o, y->veri.yapi.ad, y->veri.yapi.ad_uzunluk);
         fputc('\n', o);
+        opak_yaz(o, y);
         return;
     }
     fputs("YAPI\t", o);
     ad_yaz(o, y->veri.yapi.ad, y->veri.yapi.ad_uzunluk);
     fprintf(o, "\t%d\t%d\n", y->veri.yapi.lineer_mi ? 1 : 0, y->veri.yapi.alan_sayi);
+    opak_yaz(o, y);
     for (int i = 0; i < y->veri.yapi.alan_sayi; i++) {
         const Dugum *a = y->veri.yapi.alanlar[i];
         if (!a) continue;

@@ -49,9 +49,11 @@ parametre_listesi = parametre { "," parametre } ;
 
 parametre       = tanımlayıcı ":" tip ;
 
-yapı_tanımı     = "yapı" tanımlayıcı [ "<" tip_param_listesi ">" ] "{" { alan_tanımı } "}" ;
+yapı_tanımı     = "yapı" [ "tekkez" ] [ "opak" ] tanımlayıcı [ "<" tip_param_listesi ">" ] "{" { alan_tanımı } "}" ;
+                  (* [D-818] "opak" BAĞLAMSAL: yalnız ardından tanımlayıcı geliyorsa belirteç;
+                     opak yapının "genel" işaretsiz alanına modül dışından erişim T045 *)
 
-alan_tanımı     = tanımlayıcı ":" tip ";" ;
+alan_tanımı     = [ "genel" ] tanımlayıcı ":" tip ";" ;
 
 tip_param_listesi = tanımlayıcı { "," tanımlayıcı } ;
 

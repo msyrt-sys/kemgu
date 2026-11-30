@@ -551,6 +551,19 @@ static Dugum *parse_yapi_tanimi(Parser *p) {
         lineer_mi = 1;
         parser_ilerle(p);
     }
+    /* [D-818] D7c: `yapı [tekkez] opak K` — BAGLAMSAL belirtec (anahtar
+     * kelime DEGIL): yalniz ardindan yapi adi geliyorsa. `yapı opak { }` ya
+     * da `yapı opak<T>` adi `opak` olan yapidir (geriye uyumlu). */
+    int opak_mi = 0;
+    {
+        Token ot = parser_simdiki(p);
+        if (ot.tip == TOK_TANIMLAYICI && ot.uzunluk == 4
+            && memcmp(ot.baslangic, "opak", 4) == 0
+            && parser_onizle(p).tip == TOK_TANIMLAYICI) {
+            opak_mi = 1;
+            parser_ilerle(p);
+        }
+    }
 
     Token ad_tok = parser_bekle(p, TOK_TANIMLAYICI, "P021",
                                 "yapi adi bekleniyor");
@@ -592,6 +605,7 @@ static Dugum *parse_yapi_tanimi(Parser *p) {
     d->veri.yapi.alanlar = liste_array_yap(&alanlar, p->arena);
     d->veri.yapi.alan_sayi = alanlar.sayi;
     d->veri.yapi.lineer_mi = lineer_mi;   /* D-313 */
+    d->veri.yapi.opak_mi = opak_mi;       /* D-818 */
     return d;
 }
 

@@ -1,0 +1,20 @@
+// [D-818] D7c opak tip fikstürü (modül tarafı). `yapı opak` alanları `genel` işaretsizse
+// modül DIŞINDAN okunamaz/yazılamaz/kurulamaz/desende açılamaz (T045); modülün KENDİ
+// gövdeleri hepsini yapabilir (pozitif). Sade `yapı` saydam kalır (geriye uyumlu).
+genel yapı opak Sayac { deger: tam32; genel etiket: tam32; }
+genel yapı tekkez opak Bilet { no: tam32; }
+genel yapı Saydam { x: tam32; }
+genel işlev sayac_yeni(n: tam32) -> Sayac { ver Sayac { deger: n, etiket: 7 }; }
+genel işlev sayac_oku(s: Sayac) -> tam32 { ver s.deger; }
+genel işlev sayac_arttir(s: Sayac, k: tam32) -> Sayac {
+    değişken t: Sayac = s;
+    t.deger = t.deger + k;
+    ver t;
+}
+genel işlev sayac_ac(s: Sayac) -> tam32 {
+    eşleş s { Sayac { deger, etiket } => { ver deger + etiket - 7; } }
+}
+genel işlev bilet_al(n: tam32) -> Bilet { ver Bilet { no: n }; }
+genel işlev bilet_bozdur(b: Bilet) -> tam32 {
+    eşleş b { Bilet { no } => { ver no; } }
+}
