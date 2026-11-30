@@ -159,11 +159,32 @@ static void test_zincir(void) {
     kdl_bolge_serbest(X);
 }
 
+/* [D-838] E4k-A3a: elle kurulmuş başlık (bolge = 0, izlenmeyen bellekte) büyürse tamponu nereden alır?
+ * Tahliye etkin DEĞİLKEN çağıranın bölgesinden (eski davranış — burada R); etkinken KÜRESEL bölgeden:
+ * başlık R'ye gizli bir işaretçi tutmamalı. Bu test bayrağı kalıcı açtığı için EN SONDA koşar. */
+static void test_elle_baslik(void) {
+    KdlBolge *R = kdl_bolge_olustur();
+    KdlDizi *a = (KdlDizi *)calloc(1, sizeof(KdlDizi));   /* izlenmeyen bellek (bölge dışı) */
+    a->eleman_byte = 4;                                    /* bolge = NULL */
+    for (int i = 0; i < 100; i++) kdl_dizi_ekle_tam(R, a, i);
+    DENETLE(kdl_bolge_icerir(R, a->veri), "etkin değilken elle başlık çağıranın bölgesinden büyür (eski)");
+    kdl_tahliye_etkinlestir();
+    KdlDizi *b = (KdlDizi *)calloc(1, sizeof(KdlDizi));
+    b->eleman_byte = 4;
+    for (int i = 0; i < 100; i++) kdl_dizi_ekle_tam(R, b, i);
+    DENETLE(!kdl_bolge_icerir(R, b->veri) && kdl_bolge_icerir(kdl_global_bolge_al(), b->veri),
+            "tahliye etkinken elle başlık KÜRESEL bölgeden büyür (R'ye gizli işaretçi yok)");
+    kdl_bolge_serbest(R);
+    DENETLE(kdl_dizi_al_tam(b, 99) == 99, "R serbestinden sonra elle başlığın tamponu okunur");
+    free(a); free(b);
+}
+
 int main(void) {
     test_graf();
     test_c_duzeyi();
     test_r_disi_dongu();
     test_zincir();
+    test_elle_baslik();   /* bayrağı kalıcı açar — en sonda */
     printf("\n=== %d/%d test ge\xc3\xa7ti ===\n", gecen, toplam);
     return gecen == toplam ? 0 : 1;
 }

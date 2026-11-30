@@ -7812,6 +7812,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 } else {
                     int r_slot = yeni_reg(g), e_slot = yeni_reg(g), r0 = yeni_reg(g), e0 = yeni_reg(g);
                     fprintf(g->out, "  %%%d = alloca ptr\n  %%%d = alloca i64\n", r_slot, e_slot);
+                    fputs("  call void @kdl_tahliye_etkinlestir()\n", g->out);   /* [D-838] elle başlık → küresel */
                     fprintf(g->out, "  %%%d = call ptr @kdl_bolge_olustur()\n", r0);
                     fprintf(g->out, "  store ptr %%%d, ptr %%%d\n", r0, r_slot);
                     fprintf(g->out, "  %%%d = call i64 @kdl_tahliye_esik_ilk()\n", e0);
@@ -9889,7 +9890,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
         fputs("declare i64 @kdl_bolge_kullanim(ptr)\ndeclare void @kdl_bolge_ekle(ptr, ptr)\n"
               "declare i64 @kdl_tahliye_esik_ilk()\ndeclare i64 @kdl_tahliye_esik_sonra(ptr)\n"
               "declare ptr @kdl_tahliye_basla(ptr, ptr)\ndeclare void @kdl_tahliye_isle(ptr)\n"
-              "declare void @kdl_tahliye_bitir(ptr)\n", out);
+              "declare void @kdl_tahliye_bitir(ptr)\ndeclare void @kdl_tahliye_etkinlestir()\n", out);
     }
     if (g_tahliye_bolge) {   /* [D-833] bölgeli metin varyantları */
         for (size_t i = 0; i < sizeof(TAHLIYE_METIN_R) / sizeof(TAHLIYE_METIN_R[0]); i++)

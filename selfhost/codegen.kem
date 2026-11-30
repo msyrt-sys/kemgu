@@ -5112,6 +5112,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
         yaz_str("declare ptr @kdl_tahliye_basla(ptr, ptr)"); yb(10);
         yaz_str("declare void @kdl_tahliye_isle(ptr)"); yb(10);
         yaz_str("declare void @kdl_tahliye_bitir(ptr)"); yb(10);
+        yaz_str("declare void @kdl_tahliye_etkinlestir()"); yb(10);   // [D-838]
     }
     yaz_str("declare i1 @kdl_metin_icerir(ptr, ptr)"); yb(10);
     yaz_str("declare i1 @kdl_metin_baslar(ptr, ptr)"); yb(10);
@@ -11916,6 +11917,7 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken e0: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(rs); yaz_str(" = alloca ptr"); yb(10);
     yaz_str("  "); yaz_str(es); yaz_str(" = alloca i64"); yb(10);
+    yaz_str("  call void @kdl_tahliye_etkinlestir()"); yb(10);   // [D-838] elle başlık → küresel
     yaz_str("  "); yaz_str(r0); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
     yaz_str("  store ptr "); yaz_str(r0); yaz_str(", ptr "); yaz_str(rs); yb(10);
     yaz_str("  "); yaz_str(e0); yaz_str(" = call i64 @kdl_tahliye_esik_ilk()"); yb(10);
