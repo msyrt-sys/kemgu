@@ -111,11 +111,13 @@ void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve);
 void kdl_tahliye_dongu_cik(void);
 KdlBolge *kdl_tahliye_aktif_al(void);
 void *kdl_tahliye_ust_al(void);
-void kdl_tahliye_yukselt(KdlTahliyeYuruyucu f, void *yer, void *hedef, void *sp);
+KdlTahliye *kdl_tahliye_yukselt_basla(void *hedef, void *sp);
+void kdl_tahliye_yukselt_bitir(KdlTahliye *t);
 extern uint64_t kdl_tahliye_yukseltme_sayisi;
 void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);
+void *kdl_tahliye_dizi_eleman(void *d, int32_t i);   /* [D-841] */
 /* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */

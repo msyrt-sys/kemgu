@@ -495,6 +495,13 @@
       `kem_dizi_buyut` + `_r` metin + tahliye cekirdegi) A4. A4 hazirligi: cekirdek `.kem` runtime'indaki 4 metin islevinin `_r`
       varyantlari (kem_dizi_genis.kem 3 + kem_gc_yurut.kem 1) — bugun bayrak cekirdekte kullanilmiyor; kullanilirsa
       eksik sembol baglayicida GURULTULU duser. Sonra A3-A4 (tasarim §9.7).
+      A4 bolundu: A4a-1 ✓ (D-841) runtime HIC dolayli cagri yapmaz — is listesini bosaltan dongu
+      `kdl.tasi.isle` iki derleyicide URETILIR (internal; eleman adresi `kdl_tahliye_dizi_eleman`), yukseltme
+      `_basla` / yuruyucu + isle / `_bitir` olarak derleyicide (cekirdek `.kem` runtime'i ham islev isaretcisinden
+      cagiramaz — dilde yol yok) · A4a-2 cekirdek `.kem` tahliye runtime'i (runtime/kem_tahliye.kem: icerir, tasi +
+      yonlendirme, ziyaret, is listesi, dizi/metin yuruyuculeri, kullanim/ekle/esik, dongu_gir/aktif/ust,
+      yukselt_basla/bitir) + QEMU test cekirdegi (bm_x86_heap_uzat deseni) · A4b metin `_r` (kem_dizi_genis 3 +
+      kem_gc_yurut 1) + `kem_dizi_buyut` bolge=0 kurali · A4c kabuk `--tahliye`, kabul: 150 tur smp_bellek SINIRLI.
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -5104,4 +5111,11 @@
   sayilmaz), bayraksizda 0; ASan esik 0 (10 000 tahliye) temiz; C = self. Sabotaj 5/5: C/self yukseltme yok →
   SEGV · yigin istisnasi yok → 2n · C/self `ver`de geri yukleme yok → ic ice dongude SEGV (gozlenebilir olmasi
   icin `calis_ic` eklendi — once fiksturde ic ice tahliye dongusu YOKTU).
-
+- 2026-11-30 D-841: E4k-A4a-1 — tahliye runtime'inda dolayli cagri KALDIRILDI (cekirdek `.kem` runtime'inin on
+  kosulu: dilde ham islev isaretcisinden cagri yok — olculdu, `olarak işlev` / satirici asm disinda yol yok).
+  Is listesini bosaltan dongu iki derleyicide `define internal void @"kdl.tasi.isle"(ptr %t)` olarak URETILIR
+  (metin C ve self'te birebir): `kdl_tahliye_is_al` + eleman adresi `kdl_tahliye_dizi_eleman(d, i)` (KdlDizi duzeni
+  runtime'da kalir; i >= boyut → NULL) + IR'da dolayli `call void %f`. Host `kdl_tahliye_isle` C birim testleri icin
+  kalir ve ayni `dizi_eleman` yolunu kullanir. Yukseltme (D-840) `kdl_tahliye_yukselt_basla(hedef, sp)` (NULL = atla)
+  + dogrudan yuruyucu + isle + `_bitir` olarak derleyicide. KAPI: tahliye_uret 21/21 · tahliye_dongu C+self (ASan
+  esik 0, yukselt == n). Sabotaj 2/2: C / self uretilen isle i=1'den baslar → ASan heap-use-after-free.

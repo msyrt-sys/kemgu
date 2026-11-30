@@ -7862,7 +7862,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                         char ts[16];
                         snprintf(ts, sizeof(ts), "%%%d", t);
                         for (int ki = 0; ki < kn; ki++) tahliye_kok_yuru(g, ts, &kok[ki]);
-                        fprintf(g->out, "  call void @kdl_tahliye_isle(ptr %s)\n", ts);
+                        fprintf(g->out, "  call void @\"kdl.tasi.isle\"(ptr %s)\n", ts);   /* [D-841] */
                         fprintf(g->out, "  call void @kdl_tahliye_bitir(ptr %s)\n", ts);
                         fprintf(g->out, "  call void @kdl_bolge_serbest(ptr %s)\n", rcs);
                         fprintf(g->out, "  store ptr %%%d, ptr %%%d\n", r2, r_slot);
@@ -9934,12 +9934,16 @@ static int tahliye_yukselt_emit(LlvmGen *g, const Dugum *deger, IfadeSonuc *v, i
     if (!tahliye_tip_ic(g, td, g->tahliye_ic)) return 0;
     int slot = yeni_reg(g), sp = yeni_reg(g);
     fprintf(g->out, "  %%%d = alloca %s\n  store %s %%%d, ptr %%%d\n", slot, v->tip, v->tip, v->reg, slot);
-    fprintf(g->out, "  %%%d = call ptr @llvm.stacksave.p0()\n  call void @kdl_tahliye_yukselt(ptr ", sp);
-    YapiKayit *yk2;
-    if (tahliye_sinif(g, td, &yk2) == TS_DIZI || tahliye_sinif(g, td, &yk2) == TS_METIN ||
-        tahliye_tip_ic(g, td, g->tahliye_ic))
-        tahliye_yuruyucu_yaz(g, g->out, td, g->tahliye_ic, &g->tahliye_kayitlar);
-    fprintf(g->out, ", ptr %%%d, ptr %%%d, ptr %%%d)\n", slot, hedef_reg, sp);
+    /* [D-841] A4a-1: runtime dolaylı çağrı yapmaz — başla / yürüyücü + kdl.tasi.isle / bitir burada */
+    int t = yeni_reg(g), z = yeni_reg(g), L_yap = yeni_label(g), L_son = yeni_label(g);
+    fprintf(g->out, "  %%%d = call ptr @llvm.stacksave.p0()\n", sp);
+    fprintf(g->out, "  %%%d = call ptr @kdl_tahliye_yukselt_basla(ptr %%%d, ptr %%%d)\n", t, hedef_reg, sp);
+    fprintf(g->out, "  %%%d = icmp eq ptr %%%d, null\n  br i1 %%%d, label %%bb%d, label %%bb%d\nbb%d:\n",
+            z, t, z, L_son, L_yap, L_yap);
+    fputs("  call void ", g->out);
+    tahliye_yuruyucu_yaz(g, g->out, td, g->tahliye_ic, &g->tahliye_kayitlar);
+    fprintf(g->out, "(ptr %%%d, ptr %%%d)\n  call void @\"kdl.tasi.isle\"(ptr %%%d)\n", t, slot, t);
+    fprintf(g->out, "  call void @kdl_tahliye_yukselt_bitir(ptr %%%d)\n  br label %%bb%d\nbb%d:\n", t, L_son, L_son);
     int yeni = yeni_reg(g);
     fprintf(g->out, "  %%%d = load %s, ptr %%%d\n", yeni, v->tip, slot);
     v->reg = yeni;
@@ -9955,6 +9959,16 @@ static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
     fputs("\n; [D-829] E4k-A1b tahliye yuruyuculeri (--tahliye-uret)\n", out);
     fputs("declare void @kdl_tahliye_metin(ptr, ptr)\n", out);
     fputs("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)\n", out);
+    /* [D-841] E4k-A4a-1: iş listesini boşaltan döngü ÜRETİLİR (runtime'da dolaylı çağrı yok — çekirdek .kem
+     * runtime'ı ham işlev işaretçisinden çağıramaz). Eleman adresi / bitiş runtime'dan (KdlDizi düzeni orada). */
+    fputs("declare i32 @kdl_tahliye_is_al(ptr, ptr, ptr)\ndeclare ptr @kdl_tahliye_dizi_eleman(ptr, i32)\n"
+          "define internal void @\"kdl.tasi.isle\"(ptr %t) {\ngiris:\n  %fs = alloca ptr\n  %ns = alloca ptr\n"
+          "  br label %al\nal:\n  %ok = call i32 @kdl_tahliye_is_al(ptr %t, ptr %fs, ptr %ns)\n"
+          "  %bos = icmp eq i32 %ok, 0\n  br i1 %bos, label %son, label %is\nis:\n  %f = load ptr, ptr %fs\n"
+          "  %d = load ptr, ptr %ns\n  br label %el\nel:\n  %i = phi i32 [ 0, %is ], [ %i2, %cagir ]\n"
+          "  %e = call ptr @kdl_tahliye_dizi_eleman(ptr %d, i32 %i)\n  %z = icmp eq ptr %e, null\n"
+          "  br i1 %z, label %al, label %cagir\ncagir:\n  call void %f(ptr %t, ptr %e)\n  %i2 = add i32 %i, 1\n"
+          "  br label %el\nson:\n  ret void\n}\n", out);
     TahliyeDiziKayit *kayitlar = g->tahliye_kayitlar;   /* [D-834] döngü köklerinin istedikleri */
     char p[64];
     i = 0;
@@ -10115,10 +10129,11 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
     if (g_tahliye_bolge) {   /* [D-834] döngü bölgesi + tahliye */
         fputs("declare i64 @kdl_bolge_kullanim(ptr)\ndeclare void @kdl_bolge_ekle(ptr, ptr)\n"
               "declare i64 @kdl_tahliye_esik_ilk()\ndeclare i64 @kdl_tahliye_esik_sonra(ptr)\n"
-              "declare ptr @kdl_tahliye_basla(ptr, ptr)\ndeclare void @kdl_tahliye_isle(ptr)\n"
+              "declare ptr @kdl_tahliye_basla(ptr, ptr)\n"
               "declare void @kdl_tahliye_bitir(ptr)\ndeclare void @kdl_tahliye_etkinlestir()\n"
               "declare void @kdl_tahliye_dongu_gir(ptr, ptr)\ndeclare ptr @kdl_tahliye_aktif_al()\n"
-              "declare ptr @kdl_tahliye_ust_al()\ndeclare void @kdl_tahliye_yukselt(ptr, ptr, ptr, ptr)\n"
+              "declare ptr @kdl_tahliye_ust_al()\ndeclare ptr @kdl_tahliye_yukselt_basla(ptr, ptr)\n"
+              "declare void @kdl_tahliye_yukselt_bitir(ptr)\n"
               "declare ptr @llvm.frameaddress.p0(i32)\ndeclare ptr @llvm.stacksave.p0()\n", out);
     }
     if (g_tahliye_bolge) {   /* [D-833] bölgeli metin varyantları */

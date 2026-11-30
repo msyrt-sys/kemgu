@@ -5112,13 +5112,13 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
         yaz_str("declare i64 @kdl_tahliye_esik_ilk()"); yb(10);
         yaz_str("declare i64 @kdl_tahliye_esik_sonra(ptr)"); yb(10);
         yaz_str("declare ptr @kdl_tahliye_basla(ptr, ptr)"); yb(10);
-        yaz_str("declare void @kdl_tahliye_isle(ptr)"); yb(10);
         yaz_str("declare void @kdl_tahliye_bitir(ptr)"); yb(10);
         yaz_str("declare void @kdl_tahliye_etkinlestir()"); yb(10);   // [D-838]
         yaz_str("declare void @kdl_tahliye_dongu_gir(ptr, ptr)"); yb(10);   // [D-840]
         yaz_str("declare ptr @kdl_tahliye_aktif_al()"); yb(10);
         yaz_str("declare ptr @kdl_tahliye_ust_al()"); yb(10);
-        yaz_str("declare void @kdl_tahliye_yukselt(ptr, ptr, ptr, ptr)"); yb(10);
+        yaz_str("declare ptr @kdl_tahliye_yukselt_basla(ptr, ptr)"); yb(10);   // [D-841]
+        yaz_str("declare void @kdl_tahliye_yukselt_bitir(ptr)"); yb(10);
         yaz_str("declare ptr @llvm.frameaddress.p0(i32)"); yb(10);
     }
     yaz_str("declare i1 @kdl_metin_icerir(ptr, ptr)"); yb(10);
@@ -11663,6 +11663,39 @@ işlev tah_hazirla(p: &değişken Ayr) -> tam32 {
     ver 0;
 }
 
+// [D-841] E4k-A4a-1: iş listesini boşaltan döngü ÜRETİLİR (runtime'da dolaylı çağrı yok — çekirdek .kem
+// runtime'ı ham işlev işaretçisinden çağıramaz). C `tahliye_yuruyuculeri_emit` ile birebir metin.
+işlev tah_isle_emit() -> tam32 {
+    yaz_str("declare i32 @kdl_tahliye_is_al(ptr, ptr, ptr)"); yb(10);
+    yaz_str("declare ptr @kdl_tahliye_dizi_eleman(ptr, i32)"); yb(10);
+    yaz_str("define internal void @"); yb(34); yaz_str("kdl.tasi.isle"); yb(34); yaz_str("(ptr %t) {"); yb(10);
+    yaz_str("giris:"); yb(10);
+    yaz_str("  %fs = alloca ptr"); yb(10);
+    yaz_str("  %ns = alloca ptr"); yb(10);
+    yaz_str("  br label %al"); yb(10);
+    yaz_str("al:"); yb(10);
+    yaz_str("  %ok = call i32 @kdl_tahliye_is_al(ptr %t, ptr %fs, ptr %ns)"); yb(10);
+    yaz_str("  %bos = icmp eq i32 %ok, 0"); yb(10);
+    yaz_str("  br i1 %bos, label %son, label %is"); yb(10);
+    yaz_str("is:"); yb(10);
+    yaz_str("  %f = load ptr, ptr %fs"); yb(10);
+    yaz_str("  %d = load ptr, ptr %ns"); yb(10);
+    yaz_str("  br label %el"); yb(10);
+    yaz_str("el:"); yb(10);
+    yaz_str("  %i = phi i32 [ 0, %is ], [ %i2, %cagir ]"); yb(10);
+    yaz_str("  %e = call ptr @kdl_tahliye_dizi_eleman(ptr %d, i32 %i)"); yb(10);
+    yaz_str("  %z = icmp eq ptr %e, null"); yb(10);
+    yaz_str("  br i1 %z, label %al, label %cagir"); yb(10);
+    yaz_str("cagir:"); yb(10);
+    yaz_str("  call void %f(ptr %t, ptr %e)"); yb(10);
+    yaz_str("  %i2 = add i32 %i, 1"); yb(10);
+    yaz_str("  br label %el"); yb(10);
+    yaz_str("son:"); yb(10);
+    yaz_str("  ret void"); yb(10);
+    yaz_str("}"); yb(10);
+    ver 0;
+}
+
 işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
     tah_hazirla(p);
     değişken d: TahDurum = p.tah;
@@ -11671,6 +11704,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
     yb(10); yaz_str("; [D-829] E4k-A1b tahliye yuruyuculeri (--tahliye-uret)"); yb(10);
     yaz_str("declare void @kdl_tahliye_metin(ptr, ptr)"); yb(10);
     yaz_str("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)"); yb(10);
+    tah_isle_emit();   // [D-841]
     değişken i: tam32 = 0;
     iken i < n {
         değişken ad: metin = dizi_al(d.ad, i);
@@ -11952,11 +11986,25 @@ işlev tah_yukselt_emit(p: &değişken Ayr, deger: tam32, v: metin, vt: metin, h
     yaz_str("  "); yaz_str(slot); yaz_str(" = alloca "); yaz_str(vt); yb(10);
     yaz_str("  store "); yaz_str(vt); yaz_str(" "); yaz_str(v); yaz_str(", ptr "); yaz_str(slot); yb(10);
     yaz_str("  "); yaz_str(sp); yaz_str(" = call ptr @llvm.stacksave.p0()"); yb(10);
-    yaz_str("  call void @kdl_tahliye_yukselt(ptr ");
+    // [D-841] A4a-1: runtime dolaylı çağrı yapmaz — başla / yürüyücü + kdl.tasi.isle / bitir burada
+    değişken t: metin = reg_str(yeni_reg(p));
+    değişken z: metin = reg_str(yeni_reg(p));
+    değişken Lyap: metin = yeni_label(p);
+    değişken Lson: metin = yeni_label(p);
+    yaz_str("  "); yaz_str(t); yaz_str(" = call ptr @kdl_tahliye_yukselt_basla(ptr "); yaz_str(hedef);
+    yaz_str(", ptr "); yaz_str(sp); yaz_str(")"); yb(10);
+    yaz_str("  "); yaz_str(z); yaz_str(" = icmp eq ptr "); yaz_str(t); yaz_str(", null"); yb(10);
+    yaz_str("  br i1 "); yaz_str(z); yaz_str(", label %"); yaz_str(Lson); yaz_str(", label %"); yaz_str(Lyap); yb(10);
+    etiket_yaz(p, Lyap);
+    yaz_str("  call void ");
     eğer tur == 0 { th_yuruyucu_yaz(p, d, tn); }
     eğer tur == 1 { yaz_str("@kdl_tahliye_metin"); }
     eğer tur == 4 { yaz_str("@"); yb(34); yaz_str("kdl.tasi.y."); yaz_str(yad); yb(34); }
-    yaz_str(", ptr "); yaz_str(slot); yaz_str(", ptr "); yaz_str(hedef); yaz_str(", ptr "); yaz_str(sp); yaz_str(")"); yb(10);
+    yaz_str("(ptr "); yaz_str(t); yaz_str(", ptr "); yaz_str(slot); yaz_str(")"); yb(10);
+    yaz_str("  call void @"); yb(34); yaz_str("kdl.tasi.isle"); yb(34); yaz_str("(ptr "); yaz_str(t); yaz_str(")"); yb(10);
+    yaz_str("  call void @kdl_tahliye_yukselt_bitir(ptr "); yaz_str(t); yaz_str(")"); yb(10);
+    yaz_str("  br label %"); yaz_str(Lson); yb(10);
+    etiket_yaz(p, Lson);
     değişken yeni: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(yeni); yaz_str(" = load "); yaz_str(vt); yaz_str(", ptr "); yaz_str(slot); yb(10);
     ver yeni;
@@ -12042,7 +12090,7 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             tah_kok_yuru(p, t, dizi_al(kreg, k), dizi_al(ktur, k), dizi_al(ktn, k), dizi_al(kad, k), dizi_al(kdol, k));
             k = k + 1;
         }
-        yaz_str("  call void @kdl_tahliye_isle(ptr "); yaz_str(t); yaz_str(")"); yb(10);
+        yaz_str("  call void @"); yb(34); yaz_str("kdl.tasi.isle"); yb(34); yaz_str("(ptr "); yaz_str(t); yaz_str(")"); yb(10);   // [D-841]
         yaz_str("  call void @kdl_tahliye_bitir(ptr "); yaz_str(t); yaz_str(")"); yb(10);
         yaz_str("  call void @kdl_bolge_serbest(ptr "); yaz_str(rc); yaz_str(")"); yb(10);
         yaz_str("  store ptr "); yaz_str(r2); yaz_str(", ptr "); yaz_str(rs); yb(10);
