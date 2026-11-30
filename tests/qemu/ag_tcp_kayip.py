@@ -107,14 +107,19 @@ def kos(w,kisa=False):
         with boot(w,disk[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
             c=SurecConsole(w,q,p,seri)
             c.run('ag ayarla 192.0.2.2/24 192.0.2.1',b'AG AYAR OK\n')
-            if not kisa: c.run('ag tcp 4m',b'TCP 4194304\n')
             while True:
                 g=cerceve_oku(hat.al(4))
                 if g.tur==2054 and g.yuk[24:28]==KONUK_IP: break
+            # [D-853] E4e-2b: TCP yolunun ilk kullanımı ölçüm DIŞINDA — `ag tcp 4m`den önce varsayılan ayarla 64 KB
+            # kayıplı aktarım (ölçüldü: doyma burada, ölçülen 4 MB +0). pcap çözümlemesi ikinci SYN'da tabanı yeniler.
+            c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
+            aktar(TcpEs(hat,MAC),65536,600)
+            wait_for(p,lambda:c.sayi('ag_tcp_bitti')==1,seconds=9)
+            if not kisa: c.run('ag tcp 4m',b'TCP 4194304\n')
             heap,bos=c.heap(),c.bos_cerceve()
             c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
             h,sure,es_tekrar,sayilar=aktar(TcpEs(hat,MAC),adet,600)
-            wait_for(p,lambda:c.sayi('ag_tcp_bitti')==1,seconds=9)
+            wait_for(p,lambda:c.sayi('ag_tcp_bitti')==2,seconds=9)
             assert c.sayi('ag_tcp_veri_hatasi')==0 and c.sayi('ag_tcp_okunan')==adet
             tekrar=c.sayi('ag_tcp_tekrar')
             assert 0<tekrar<max(100,adet//2048),tekrar

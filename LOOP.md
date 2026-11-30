@@ -449,7 +449,7 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e-2b [M] TEK ISLEM OLCEN 5 AG KAPISI (D-852 olcumu): tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, tcp_secenek,
+- [x] E4e-2b [M] ✓ D-853 (5 kapi isindirmali; D-827 ile hepsi gecti) TEK ISLEM OLCEN 5 AG KAPISI (D-852 olcumu): tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, tcp_secenek,
       ag_iki — olculen islem ZATEN ilk kullanimdir; D-827 ile heap tavani o islemin icinde +131168 (ör. tcp_kayip:
       loopback isindirma heap'i HIC buyutmuyor 1649696 → 1649696; 4 MB kayipli dis aktarim +131168 → tampon buyuklugu
       `ag tcp 4m` ile baglantili). Secenekler: (a) ayni islemi kucuk boyutla ama AYNI yapilandirmayla isindir — dis
@@ -5234,3 +5234,12 @@
   sonra; loopback + iki kapasite turu tam esitlik), `ag_saglamlik` cerceve kipi `ag tablolar` bir kez isindirma. D-827
   uygulanmis cekirdekle iki derleyicide de gecti (C: 100-tablo / 10000-karisik / 10000-ping / 500-tcp hepsi +0,
   1780864 sabit; self 2427280 / 2558448 sabit). Kalan 5 tek-islem kapisi E4e-2b (olcum orada).
+- 2026-12-01 D-853: E4e-2b — tek islem olcen 5 ag kapisi isindirmali olcute (D-827 uygulanmis cekirdekle hepsi gecti):
+  `tcp_kayip` `ag tcp 4m`den once varsayilan ayarla 64 KB kayipli aktarim (doyma burada 1649696 → 1780864, olculen
+  4 MB +0; pcap cozumlemesi ikinci SYN'da tabani yeniler) · `tcp_secenek` + `tcp_verim_*` kip yapilandirmasindan once
+  ayni 64 KB aktarim (`aktar`, tcp_kayip yardimcisi; verim kipi tek yonlu/zaman damgali oldugu icin `verim()` varsayilan
+  kipte kullanilamaz — olculdu, zaman asimi); pcap `tcp_akimi(..., kaynak_port)` olculen akisi istemci portuyla secer ·
+  `ag_iki` ARM oturumlari arka arkaya: en az bir isindirmadan sonra heap'i HIC degistirmeyen oturum (en cok 4; olculdu
+  C: +65584, +65584, +0 — doyma blok sinirina bagli, sabit sayida isindirma kirilgan olurdu), cerceveler her oturumda
+  esit; ARM her acilista AYNI kaynak portunu kullandigi icin pcap akisi son SYN'dan itibaren secilir. Cekirdek ici
+  loopback isindirmasi heap'i HIC buyutmuyor (olculdu) → dis aktarim sart.

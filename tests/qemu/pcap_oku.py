@@ -101,7 +101,7 @@ def pcap_kayitlari(f):
         yield cerceve_oku(ham)
 
 
-def tcp_akimi(paketler, port, giden, mac):
+def tcp_akimi(paketler, port, giden, mac, kaynak_port=None):
     # Aynı akışın sıra dışı gelen veya yeniden iletilen parçalarını gerçek
     # TCP sıra numaralarıyla birleştir. Boşluklar ve çelişen kopyalar hatadır.
     parcalar = []
@@ -112,6 +112,9 @@ def tcp_akimi(paketler, port, giden, mac):
             continue
         if giden:
             if p.kaynak != mac or p.hedef_port != port:
+                continue
+            # [D-853] ölçümden önce aynı porta ısındırma bağlantısı açan kâhinler ölçülen akışı istemci portuyla seçer
+            if kaynak_port is not None and p.kaynak_port != kaynak_port:
                 continue
         elif p.hedef != mac or p.kaynak_port != port:
             continue

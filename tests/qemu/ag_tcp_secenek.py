@@ -13,6 +13,7 @@ from dalga12_kahin import boot, wait_for
 from pcap_oku import cerceve_oku, pcap_kayitlari, tcp_akimi
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+from ag_tcp_kayip import aktar   # [D-853] ısındırma aktarımı
 
 
 def secenekler(p):
@@ -119,7 +120,7 @@ def verim(es,adet,olcek):
     beklenen=hashlib.sha256()
     for i in range(0,adet,len(dongu)): beklenen.update(dongu[:min(len(dongu),adet-i)])
     assert digest.digest()==beklenen.digest()
-    return sure,digest.hexdigest()
+    return sure,digest.hexdigest(),port
 
 
 def kos(w,kip):
@@ -134,8 +135,14 @@ def kos(w,kip):
             while True:
                 g=cerceve_oku(hat.al(3))
                 if g.tur==2054 and g.yuk[24:28]==KONUK_IP: break
-            heap,bos=c.heap(),c.bos_cerceve()
             es=TcpEs(hat,MAC)
+            # [D-853] E4e-2b: TCP yolunun ilk kullanımı ölçüm DIŞINDA — kip yapılandırmasından önce varsayılan ayarla
+            # (iki yönlü 64 KB) bir dış aktarım. pcap çözümlemesi ölçülen akışı kaynak portuyla seçer.
+            c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
+            aktar(es,65536,600)   # varsayılan kip: iki yönlü 64 KB (tcp_kayip yardımcısı)
+            wait_for(p,lambda:c.sayi('ag_tcp_bitti')==1,seconds=9)
+            heap,bos=c.heap(),c.bos_cerceve()
+            olcum_port=None
             if kip=='secenek':
                 c.run('ag tcp sessiz',b'TCP sessiz 9001\n')
                 gecikme,pencere=secenek(es,c,p)
@@ -145,9 +152,9 @@ def kos(w,kip):
                 c.run('ag tcp 64m',b'TCP 67108864\n')
                 c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
                 ilk=cpu_s(p)
-                sure,h=verim(es,64*1024*1024,olcek)
+                sure,h,olcum_port=verim(es,64*1024*1024,olcek)
                 cpu=None if ilk is None else cpu_s(p)-ilk
-                wait_for(p,lambda:c.sayi('ag_tcp_bitti')==1,seconds=9)
+                wait_for(p,lambda:c.sayi('ag_tcp_bitti')==2,seconds=9)
             assert (c.heap(),c.bos_cerceve())==(heap,bos)
             c.shutdown()
         with pcap.open('rb') as f:
@@ -155,7 +162,7 @@ def kos(w,kip):
             if kip=='secenek':
                 assert sum(v.protokol==6 and v.kaynak==MAC for v in paketler)>=5
             else:
-                tel=tcp_akimi(paketler,9001,True,MAC)
+                tel=tcp_akimi(paketler,9001,True,MAC,olcum_port)
                 assert len(tel)==64*1024*1024 and hashlib.sha256(tel).hexdigest()==h
         if kip=='secenek':
             print(f'TCP SECENEK OK ACK {gecikme:.3f}s, pencere {pencere}, keepalive=3 heap={heap} boş={bos}',flush=True)
