@@ -415,7 +415,7 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e [M] ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
+- [ ] E4e [M] ⏸ ON KOSUL E4e-1 (cekirdek ayiricisi). ⚠ D-827 DENENDI, GERI ALINDI (olculmus gerileme). C'de olu ρ_yerel `hoist_renumber`da dusuruldu: x86
       cekirdekte bolge acan islev 239 → 68, 50 M cagri mikro olcum 1,73 → 0,27 sn; hosted kapilar (codegen_diff,
       bolge_operand, llvm_test …) YESILDI. AMA tam takimda UC x86 QEMU kapisi KIRMIZI: `calistir_bm_x86_tcp_temel`,
       `_ag_saglamlik_c_cerceve`, `_smp_bellek` — cekirdek heap ust siniri olculen pencere icinde +131 200 bayt (≈ iki 64 KB
@@ -450,7 +450,10 @@
       okuma (faz biti eslesince girdiyi tekrar BellekOku; Linux nvme deseni) + YIRTIK yazan sahte model
       testi (ilk okumada yeni faz + eski CID). Bugun koruma yalniz yurutucude (8 bayt azalan) ve
       bm_x86_nvme kapisi bu sinif icin OLASILIKSAL (~%77). Ayni ders xHCI olay halkasi icin de gecerli.
-- [ ] E4k [L] BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
+- [ ] E4k [L] ILERLEME (D-828): A1 bolundu — A1a ✓ runtime tahliye cekirdegi · A1b C tip basina izleyici uretimi
+      (yapi / Dizi<T> eleman_byte'tan / metin / cesit / sonuc / secimlik; §9.5) + ASan host testleri · A1c self aynasi
+      (uretim iki derleyicide birebir; yapi_diff + codegen_diff). Sonra A2-A4 (tasarim §9.7).
+      BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
       FatSektor) main'e ait; `&değişken` zinciriyle bu yapilara akan HER dizi (BellekOku yaniti,
       TRB, s.sonuc) ρ_caller zinciri boyunca main'in bolgesine = kuresel bolgeye dusuyor ve alan
@@ -871,6 +874,13 @@
 - [ ] G36 [S] OLU HESAPLAMA: `bolge_atama` her islev icin kosuluyor (llvm.c `islev_uret` basi, `g->aktif_bolge`) ama
       sonucu HIC okunmuyor (yalniz yazilip NULL'laniyor; yonlendirme `escape_kesin_yerel` kullaniyor). Ya bagla (amac
       tanimla) ya kaldir; kaldirmadan once tip_kontrol/bolge testlerinin bagimliligini olc (D-826 yol ustu).
+- [ ] E4e-1 [M] CEKIRDEK AYIRICISI BOLMESIZ ILK UYUM (D-827 yol ustu, kod okundu; sayacla DOGRULANMADI).
+      `runtime/kem_heap.kem` `kem_heap_ayir`: bos liste LIFO, ilk uyan blok BOLUNMEDEN butun verilir → kucuk bir istek
+      listenin basindaki ~64 KB bolge blogunu tamamen alabilir. Islev basina bolge ac/kapat sirasi degisince (E4e) ayni
+      is daha fazla blogu parcali kullaniyor ve ust sinir iki blok (+131 200) yukseliyor — sizinti degil, politika
+      kirilganligi. Yapilacak: (1) once SAYAC: eski/yeni cekirdekte `kem_heap_ayir`in "bsize > 2·toplam" ile verdigi
+      blok sayisi + ust sinir, ayni komut dizisi (tcp_temel/ag_saglamlik) — kok bu mu, OLC; (2) dogrulanirsa boyut
+      sinifi / bolme (64 KB bloklar ayri liste); tum QEMU heap esitlik kapilari + tam takim. Sonra E4e yeniden uygulanir.
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -4870,3 +4880,17 @@
   kapilari). Kok olculmeden ve olculmus bir gerilemeyle birlestirilmedi (muhafazakar secim); kod + fikstur + kapi geri
   alindi (git revert), bulgu ve olcum yolu E4e maddesine yazildi. Hosted kapilarin yesil olmasi YETMEDI — cekirdek bellek
   muhasebesi yalniz QEMU kapilarinda gorunuyor.
+- 2026-11-30 D-827 devami: E4e kok ADAYI kod okumasiyla: kem_heap ilk-uyum, bolmesiz, LIFO → bolge ac/kapat sirasina
+  duyarli parcalanma. Dogrulanmadi (sayac yok); cekirdek ayiricisi genis etki alanli → E4e-1 ayri madde, E4e ona bagli.
+- 2026-11-30 D-828: E4k-A1a — tahliye cekirdegi (runtime/kdl_bolge.c, C bolge dali). `kdl_bolge_icerir` (p, R'nin bir
+  blogunun KULLANILAN araliginda mi) · `KdlTahliye` Cheney yonlendirmesi: `kdl_tahliye_tasi` R icindeki nesneyi R''ye bir
+  kez kopyalar (ayni nesneye ikinci basvuru ayni kopya → paylasim ve dongusel grafik korunur), R disi isaretciye
+  DOKUNMAZ (§9.1: adres bir tamsayida gizli olabilir) · `kdl_tahliye_ziyaret` R disi dongude izlemenin sonlanmasi.
+  Tip bilgisi yok — tip basina izleyiciler A1b. Freestanding (bare-metal C bolge) dalinda `calloc`/`<string.h>` yok →
+  `malloc`+`memset`, memcpy/memset prototipleri (cekirdek runtime saglar).
+  TEST (test_kdl_bolge, ASan): uyelik · R disi tasinmaz · R ici kopyalanir · DONGU a'↔b' · her nesne bir kez · ikinci
+  tasi ayni kopya · R disi ziyaret bir kez · R SERBESTTEN SONRA kopya okunur (kopyada R'ye isaret kalsaydi UAF). 51/51.
+  Sabotaj 4/4: yonlendirme aramasi yok → ASan stack-overflow (sonsuz ozyineleme) · R disi de tasinir → ASan UAF ·
+  uyelik `kapasite`yle → "kullanilan sonrasi" HATA · ikinci basvuruda eski isaretci → dongu + UAF denetimi HATA.
+  ⚠ Kendi hatam: ilk yerlestirme `#ifndef KEMGU_KEM_MALLOC`un `#else` (saf-.kem cekirdek) dalina dustu → bagLayici
+  "undefined reference"; dal yapisi okunup C bolge dalina tasindi.
