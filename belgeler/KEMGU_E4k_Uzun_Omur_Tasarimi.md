@@ -390,7 +390,8 @@ taşımıyor, tahsis yapmıyor ve BSP'nin ham işaretçilerine dokunmuyor. Ayrı
 - **A0 ✓** Fizibilite ölçümü (§8).
 - **A1** Kopyalayıcı üretimi; iki derleyici, host. *(Durum: A1a runtime çekirdeği ✓ D-828 · A1b-1 C
   `--tahliye-uret` yapı/`Dizi<T>`/`metin` ✓ D-829, kapı `calistir_tahliye_uret` · A1b-2 payloadlı çeşit/
-  `sonuç`/`seçimlik` ✓ D-831 · A1b-3 generic (mono) yapı/çeşit · A1c self aynası.)* Adlar: iç
+  `sonuç`/`seçimlik` ✓ D-831 · A1b-3 generic (mono) yapı/çeşit — ertelendi, sürücü/runtime'da generic tip YOK · A1c self
+  aynası ✓ D-832: ad kümesi C ile birebir, aynı ASan testi self IR'ıyla.)* Adlar: iç
   yürüyüşlü her T için `kdl.tasi.<anahtar(T)>(t, yer)` — yapı `y.<Ad>`, çeşit `c.<Ad>`, `Dizi<V>` yuvası
   `d.<anahtar(V)>`, `seçimlik<T>` `o(<T>)`, `sonuç<T,H>` `r(<T>,<H>)`; metin `kdl_tahliye_metin`.
   Etiketli tipte yalnız ETKİN varyantın yükü yürünür (etkin olmayan yuvalar tanımsızdır; kapı onları

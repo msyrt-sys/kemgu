@@ -462,8 +462,8 @@
       A1b-2 ✓ C: payloadli cesit / sonuc / secimlik (yalniz etkin varyantin yuku; D-831) · A1b-3 ⏸ ERTELENDI generic
       (mono) yapi/cesit — C mono kaydi ikameyi yalniz IR'da tutar (T → ptr; metin/dizi/yapi ayrimi kayip), AST
       duzeyinde ikame ortami ister; OLCULDU: drivers/ + runtime/ icinde generic yapi 0, generic cesit 0 (134 + 14 duz
-      yapi, 13 cesit) → A2/A4 hedefi icin gerekmez · A1c self aynasi (yuruyucu AD kumesi iki derleyicide birebir +
-      ayni ASan testi self IR'iyla; self cesidi satir ici `{i8, ...}` yayar, yerlesim C ile ayni — olculdu).
+      yapi, 13 cesit) → A2/A4 hedefi icin gerekmez · A1c ✓ self aynasi (D-832: yuruyucu AD kumesi iki derleyicide birebir + ayni ASan
+      testi self IR'iyla). A1 TAMAM (generic haric). Sonra A2-A4 (tasarim §9.7).
       Sonra A2-A4 (tasarim §9.7).
       BOLGE MODELI — UZUN OMURLU DURUM (D-747 olcumu). Kabuk v0 her tus turunda ~3 KB
       (onarimdan once ~200 KB) KURESEL bolgeye sizdiriyor: surucu durumu (XhciDurum, KabukDisk,
@@ -4954,4 +4954,18 @@
   (secimlik/sonuc etiketi yok sayilir → SEGV) · T3 (sonuc T↔H → UAF; ilk bicimi secimlikte gecersiz GEP uretip
   yanlis sebeple kirmiziydi, daraltildi) · T4 (varyant ofseti kayik → UB) · T5 (hata dali yok → UAF).
   A1b-3 (generic) ertelendi, olcum maddede.
+- 2026-11-30 D-832: E4k-A1c — `--tahliye-uret` self aynasi (`selfhost/codegen.kem` `tahliye_yuruyuculeri_emit`, C
+  D-829/D-831 birebir kural). Self tablolari yetti: yapi `yapi_ad`/`yapi_abase`/`yapi_acount`/`alan_tnode` (kod uretimi
+  yolu; `alan_tn` CHECK yolunda), cesit `cc_ad`/`cc_node` (cocuklar = tum yukler art arda) + `cv_cesit`/`cv_pc`,
+  generic `tp_yad`. Durum `TahDurum` yapisinda (Dizi alanlari — degerle gecse de heap, mutasyon cagirana yansir).
+  Self cesidi satir ici `{i8, ...}` yayar (C adli `%Olay`); yerlesim ayni → GEP tipi farkli metin, ayni ofset.
+  KAPI `calistir_tahliye_uret` artik IKI derleyici: her biri icin yapi (11 yuruyucu + not) · bayraksiz temiz · ASan
+  18/18 (tasima 48, ozet 1784805071) + C ve self AD KUMELERI AYNI. Ilk denemede kume ayniydi ve self IR 18/18.
+  Sabotaj (self) 6/6: cesit etiketi yok sayilir → SEGV · sonuc T↔H → panik · GEP indeksi 0 → heap-buffer-overflow ·
+  varyant ofseti kayik → UB · destek yayilmaz → kume farkli · secimlik ic yuruyusu yok → kume farkli + UAF.
+  A1 (generic A1b-3 haric) TAMAM; sirada A2 (dongu bolgesi R + geri donus kenarinda tahliye).
+  ⚠ KENDI HATAM (D-457 sinifi): sabotaj betigi geri alirken `shutil.move(yedek, kaynak)` yedegin ESKI mtime'ini
+  geri getirdi → `make` U6 ile kurulmus `build/codegen`i guncel saydi ve temiz-durum kapisi KIRMIZI dondu (kaynak
+  dogruydu). `rm -f build/codegen` + yeniden kurulumla yesil. Kural: kaynagi geri aldiktan sonra ilgili IKILIYI sil
+  (C sabotajlarinda `build/llvm.o build/kemgu` siliniyordu; self sabotajinda unutulmustu).
 
