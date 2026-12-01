@@ -58,16 +58,30 @@ def arm(kok,imaj):
         with pc(w,disk,hat(yol,True),'52:54:00:17:19:01') as c:
             c.run('ag ayarla 192.0.2.1/24 192.0.2.2',b'AG AYAR OK\n')
             c.run('ag tcp dinle',b'TCP dinle 9001\n')
-            once=c.heap(),c.bos_cerceve()
             # Intel RDLEN bayt cinsinden, her RX tanımlayıcısı 16 bayt.
             rdlen=int.from_bytes(c.mem(c.sayi('ag_bar')+0x2808,4),'little')
             rx_yuva=rdlen//16
             assert rx_yuva>=4 and rdlen%16==0,rdlen
-            with arm_ac(a,imaj,hat(yol,False),'192.0.2.1','192.0.2.2',9001,0) as (_,p,s):
-                wait_for(p,lambda:s.exists() and b'KEMGU KEM-OS OK' in s.read_bytes(),seconds=100)
-                seri=s.read_bytes()
-                assert all(k in seri for k in (b'[9] NET ARP OK',b'[10] PING CANLI',b'[43] AG TCP 1048576 OK')),seri[-600:]
-            assert (c.heap(),c.bos_cerceve())==once
+            def oturum():
+                with arm_ac(a,imaj,hat(yol,False),'192.0.2.1','192.0.2.2',9001,0) as (_,p,s):
+                    wait_for(p,lambda:s.exists() and b'KEMGU KEM-OS OK' in s.read_bytes(),seconds=100)
+                    seri=s.read_bytes()
+                    assert all(k in seri for k in (b'[9] NET ARP OK',b'[10] PING CANLI',b'[43] AG TCP 1048576 OK')),seri[-600:]
+            # [D-853] E4e-2b: dış TCP alım yolunun ilk kullanımı heap tavanını yükseltir; kaç oturumda doyacağı blok
+            # sınırına bağlı (D-827 ile ölçüldü: +65584, +65584, +0). Ölçüt: en az bir ısındırma oturumundan sonra
+            # heap'i HİÇ değiştirmeyen bir oturum (en çok 4 oturum); çerçeveler her oturumda tam eşit. Sızıntı her
+            # oturumda büyür → dengelenmez → kırmızı.
+            once=c.heap(),c.bos_cerceve()
+            seyir=[once]
+            for tur in range(4):
+                oturum()
+                son=c.heap(),c.bos_cerceve()
+                seyir.append(son)
+                assert son[1]==once[1],('çerçeve',seyir)
+                if tur>0 and son==seyir[-2]: break
+            else:
+                raise AssertionError(('ARM oturumlarında heap dengelenmedi',seyir))
+            print('AG19 ARM oturum heap seyri',seyir,flush=True)
     with (a/'arm-disk.img').open('rb') as f:
         f.seek(256*512)
         assert f.read(len(TCP))==TCP
@@ -77,8 +91,12 @@ def arm(kok,imaj):
     pencere=int.from_bytes(synack.yuk[14:16],'big')
     assert 0<pencere<=((rx_yuva-2)//2)*1460,(pencere,rx_yuva)
     print('QMP RX halkası',rx_yuva,'SYN-ACK yankı penceresi',pencere,flush=True)
+    arm_mac=bytes.fromhex('525400170017')
+    # [D-853] birden çok ARM oturumu (ısındırma): ARM her açılışta AYNI kaynak portunu kullanır → akış zamana göre,
+    # son oturumun SYN'ından itibaren seçilir.
+    son=max(i for i,p in enumerate(paketler) if p.protokol==6 and p.kaynak==arm_mac and p.hedef_port==9001 and p.bayrak==2)
     for giden in (False,True):
-        assert pcap_akim(paketler,9001,giden,bytes.fromhex('525400170017'))==TCP
+        assert pcap_akim(paketler[son:],9001,giden,arm_mac)==TCP
     print('AG19 x86 ARM iki yon 1 MiB SHA256',hashlib.sha256(TCP).hexdigest(),'heap/cerceve',once,flush=True)
 
 

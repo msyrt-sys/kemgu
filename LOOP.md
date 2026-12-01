@@ -449,7 +449,7 @@
       sahte T011 duzelir) · YAN BULGU: self checker secili ithal edilen kullanici `dosya_sil`'ini
       YERLESIK imzasiyla denetliyor (T001; onek yakalamanin checker kolu) · dalga 1 dolanmalarini
       (tests/drivers/probe, imaj_* ek adlari) kaldir.
-- [ ] E4e-2b [M] TEK ISLEM OLCEN 5 AG KAPISI (D-852 olcumu): tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, tcp_secenek,
+- [x] E4e-2b [M] ✓ D-853 (5 kapi isindirmali; D-827 ile hepsi gecti) TEK ISLEM OLCEN 5 AG KAPISI (D-852 olcumu): tcp_kayip, tcp_verim_c_{olcekli,olceksiz}, tcp_secenek,
       ag_iki — olculen islem ZATEN ilk kullanimdir; D-827 ile heap tavani o islemin icinde +131168 (ör. tcp_kayip:
       loopback isindirma heap'i HIC buyutmuyor 1649696 → 1649696; 4 MB kayipli dis aktarim +131168 → tampon buyuklugu
       `ag tcp 4m` ile baglantili). Secenekler: (a) ayni islemi kucuk boyutla ama AYNI yapilandirmayla isindir — dis
@@ -466,7 +466,10 @@
       (tabani yuksek). Yapilacak: ortak yardimci (tests/qemu) — olculen islem once bir kez kosar (isindirma), taban
       alinir, ikinci kosu tam esitlik ister; 7 kapiya uygula; sonra D-827'yi (6e682d48) yeniden uygula ve tam takim.
       Bellegi azaltan HER iyilestirme bu kapilari kirmizi yapacagi icin E4e'den bagimsiz degerlidir.
-- [ ] E4e [M] ⏸ ON KOSUL ARTIK E4k-A4 (D-837: E4e-1 olculdu, ayirici kok DEGIL; kabuk surec turunda ~20 KB/tur
+- [ ] E4e-s [M] Self aynasi (D-827/D-854): self IR'i dogrudan stdout'a yazdigi icin son-isleme yok → islev basinda ON
+      ANALIZ ("bu govde ρ_yerel'i kullanir mi": yonlendirme yuklemlerinin aynisi) ya da govde tamponu. Kapi: olu_bolge
+      fiksturu iki derleyicide + self'in x86 cekirdek sayimi.
+- [x] E4e [M] ✓ D-854 (D-827 yeniden uygulandi; on kosullar A4 + E4e-2a/2b tamam) ⏸ (ESKI) ON KOSUL ARTIK E4k-A4 (D-837: E4e-1 olculdu, ayirici kok DEGIL; kabuk surec turunda ~20 KB/tur
       DOGRUSAL kuresel bolge buyumesi iki derleyicide de var — E4e onu 50 turluk pencerenin icine kaydiriyor).
       Yeniden acmadan once: E4k-A4 (cekirdekte tahliye) ile 150 tekrar SINIRLI kalmali; `ag_saglamlik` /
       `tcp_temel` ilk-kullanim doymasi icin olculen islem `once`dan once bir kez isindirilmeli (bkz. D-837).
@@ -5234,3 +5237,16 @@
   sonra; loopback + iki kapasite turu tam esitlik), `ag_saglamlik` cerceve kipi `ag tablolar` bir kez isindirma. D-827
   uygulanmis cekirdekle iki derleyicide de gecti (C: 100-tablo / 10000-karisik / 10000-ping / 500-tcp hepsi +0,
   1780864 sabit; self 2427280 / 2558448 sabit). Kalan 5 tek-islem kapisi E4e-2b (olcum orada).
+- 2026-12-01 D-853: E4e-2b — tek islem olcen 5 ag kapisi isindirmali olcute (D-827 uygulanmis cekirdekle hepsi gecti):
+  `tcp_kayip` `ag tcp 4m`den once varsayilan ayarla 64 KB kayipli aktarim (doyma burada 1649696 → 1780864, olculen
+  4 MB +0; pcap cozumlemesi ikinci SYN'da tabani yeniler) · `tcp_secenek` + `tcp_verim_*` kip yapilandirmasindan once
+  ayni 64 KB aktarim (`aktar`, tcp_kayip yardimcisi; verim kipi tek yonlu/zaman damgali oldugu icin `verim()` varsayilan
+  kipte kullanilamaz — olculdu, zaman asimi); pcap `tcp_akimi(..., kaynak_port)` olculen akisi istemci portuyla secer ·
+  `ag_iki` ARM oturumlari arka arkaya: en az bir isindirmadan sonra heap'i HIC degistirmeyen oturum (en cok 4; olculdu
+  C: +65584, +65584, +0 — doyma blok sinirina bagli, sabit sayida isindirma kirilgan olurdu), cerceveler her oturumda
+  esit; ARM her acilista AYNI kaynak portunu kullandigi icin pcap akisi son SYN'dan itibaren secilir. Cekirdek ici
+  loopback isindirmasi heap'i HIC buyutmuyor (olculdu) → dis aktarim sart.
+- 2026-12-01 D-854: E4e — D-827 (C, olu ρ_yerel `hoist_renumber`da duser; x86 cekirdekte bolge acan islev 239 → 68,
+  mikro olcum 50 M cagri 1,73 → 0,27 sn) YENIDEN UYGULANDI. Geri alinma sebebi (ag kapilarinin heap tavani kesin
+  esitligi + azalan taban) E4e-2a/2b ile kapandi; cekirdek bellegi -580 KB ('ag ayarla' sonrasi 2230432 → 1649696).
+  Kapi `calistir_olu_bolge` (D-827). Self aynasi E4e-s Sirada.
