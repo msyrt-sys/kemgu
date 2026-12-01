@@ -75,8 +75,9 @@ MUAF_K2=""
 #      kırpılıyordu (host -O2 + ARM64'te ölçüldü). i32↔i64 farkı "bilinçli K3" sayıldığı
 #      için kapı onu hiç göremedi. Onarımla `cg_gorev_lambda_blok` EŞLEŞTİ ve listeden
 #      çıkarıldı; kalan girdiler İFADE-form (C doğal tip, trunc birleştir'de — D-294).
+#      [D-875] `cg_gorev_ver_ic_ice` AYNI sınıf: lambda_0 C `ptr` (üst düzey `ver` çıkarsanır), self `i64`.
 MUAF_K3="cg_gorev_baslat cg_gorev_capture cg_gorev_desen_ic_tip
-cg_gorev_i64_daralt cg_gorev_kanal
+cg_gorev_i64_daralt cg_gorev_kanal cg_gorev_ver_ic_ice
 cg_rho_sahip_confined cg_rho_sahip_kacis cg_kanal_omru"
 # (K4) generic BASE gövdesi → self yayar, C atlar (D-401: self çıkarsaması
 #      kısmî olduğu için base gövde gerekli; atlamayı denemek 11/18→8/18
