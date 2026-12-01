@@ -1257,6 +1257,7 @@ static const char *mono_cesit_inline_ir(LlvmGen *g, const Dugum *cd,
         for (int j = 0; j < pn; j++) {
             const char *pir = ast_tip_to_ir(g,
                 cd->veri.cesit.varyant_payload_tipleri[vi][j]);
+            if (pir && strcmp(pir, "void") == 0) pir = "i8";   /* [D-863] */
             o += snprintf(buf + o, sizeof(buf) - (size_t)o, ", %s",
                           pir ? pir : "i32");
         }
@@ -2603,6 +2604,8 @@ static void yapi_tip_tanimlari_emit(LlvmGen *g) {
                 for (int j = 0; j < pn; j++) {
                     const char *ir = ast_tip_to_ir(g,
                         c->veri.cesit.varyant_payload_tipleri[vi][j]);
+                    /* [D-863] E4r-b: birim yük yuvası i8 (void alan GEÇERSİZ IR; seçimlik/sonuç ile aynı) */
+                    if (ir && strcmp(ir, "void") == 0) ir = "i8";
                     fprintf(g->out, ", %s", ir ? ir : "i32");
                 }
             }
@@ -2657,6 +2660,8 @@ static void mono_tip_tanimlari_emit(LlvmGen *g) {
                     for (int j = 0; j < pn; j++) {
                         const char *ir = ast_tip_to_ir(g,
                             a->veri.cesit.varyant_payload_tipleri[vi][j]);
+                        /* [D-863] E4r-b: birim yük yuvası i8 (void alan GEÇERSİZ IR; seçimlik/sonuç ile aynı) */
+                        if (ir && strcmp(ir, "void") == 0) ir = "i8";
                         fprintf(g->out, ", %s", ir ? ir : "i32");
                     }
                 }
@@ -8397,6 +8402,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                                 cd->veri.cesit.varyant_payload_tipleri[vi][j]);
                         }
                         if (!pir) pir = "i32";
+                        if (strcmp(pir, "void") == 0) pir = "i8";   /* [D-863] E4r-b: birim yük yuvası */
                         int pr = yeni_reg(g);
                         fprintf(g->out,
                             "  %%%d = extractvalue %s %%%d, %d\n",

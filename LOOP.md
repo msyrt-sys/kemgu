@@ -740,7 +740,7 @@
       (`substitusyon`); self alanı `T` görüp atlar (D-793'ün kuralı generic `T`yi JOKER sayar → yanlış-pozitif yok,
       tc78_01'deki `Kutu { f: || 1 }` pozitifi bunu ölçer). D-423'ün `m4_*` (çeşit yükü) ikamesinin yapı alanı
       karşılığı. Kapı: checker_diff.
-- [ ] E4r-b [S] C KUSURU (D-862 yol ustu olculdu): `çeşit X { A, B(boş) }` C'de `%X = type { i8, void }` = GECERSIZ IR
+- [x] E4r-b [S] ✓ D-863 C KUSURU (D-862 yol ustu olculdu): `çeşit X { A, B(boş) }` C'de `%X = type { i8, void }` = GECERSIZ IR
       ("void type only allowed for function results"); self `{i8, i8}` (D-426 ll_tip_alan) ve calisiyor. D-426'nin
       `yapı K { a: boş }` notuyla ayni sinif (C `05_yapi`). Onarim: C cesit payload yuvasinda birim tip i8.
 - [x] E4r [S] ✓ D-862 Yapisal kapilar cesit donduren islevleri olcemiyor: C cesidi ADLANDIRIR (`define %GcIstek @f`),
@@ -5278,6 +5278,14 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-863: E4r-b — C `boş` yuklu cesit: tip tanimi (`%X = type { i8, void, i32 }`), mono satir ici agregat ve
+  `eşleş` baglamasi (`alloca void`) GECERSIZ IR uretiyordu; uc noktada birim yuk yuvasi i8 (yapici yolu zaten i8
+  yapiyordu; seçimlik/sonuç ile ayni kural). Self D-426'dan beri dogruydu (parite TERS yonde). Fikstur
+  cg_cesit_bos_yuk.kem (generic `Secim<boş>` dahil) C=self=42. Yol ustu: yapi_diff de cesit DONDUREN islevi olcemiyordu
+  (C `define %X @f`, self satir ici) → harness ir_donus_karsilastir.py'ye gecti (adli tip yalniz karsi taraf satir ici
+  yazmissa acilir); 24 muafiyet aynen kaldi (hicbiri bu siniftan degildi), fikstur artik kapida. codegen_diff 238/238 ·
+  yapi_diff 216/216; sabotaj 3/3 (C tip tanimi · C baglama → LINK-RED; self yerlesimi D-862 geri → yapi_diff kirmizi,
+  acilmis karsilastirma icerigi olcuyor).
 - 2026-12-01 D-862: E4r — baremetal_diff'e bolum (6): kabuk + blok birlesik x86 birimleri (parca listesi + `--tahliye`
   bayragi TEK KAYNAKTAN bm_x86_uefi_harness.sh'tan; desen bozulursa KIRMIZI). ir_donus_karsilastir.py adli cesit
   tipini govdesiyle acar (aarch64 (1) ile ayni arac — dalga 20'de eklenmisti). Olculen: blok ilk kosuda esit; kabukta
