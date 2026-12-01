@@ -1447,21 +1447,10 @@ işlev parse_dizi_olustur(p: &değişken Ayr) -> tam32 {
 }
 // Parametre: ad ":" tip  |  kendin  |  &kendin  |  &değişken kendin.
 işlev parse_parametre(p: &değişken Ayr) -> tam32 {
-    // & ile başlayan kendin: &kendin / &değişken kendin
-    eğer sim_mi(p, "VE_BIT") {
-        değişken nxt: metin = tip_i(p, p.imlec + 1);
-        eğer metin_esit(nxt, "KENDIN") veya metin_esit(nxt, "DEGISKEN") {
-            ilerle(p);  // &
-            eğer sim_mi(p, "DEGISKEN") { ilerle(p); }
-            değişken ks: tam32 = sim_sat(p);  değişken ku: tam32 = sim_sut(p);
-            eğer sim_mi(p, "KENDIN") {
-                ilerle(p);
-                ver dugum0(p, "PARAMETRE", "kendin", ks, ku);
-            }
-            p.hata_say = p.hata_say + 1;
-            ver dugum0(p, "HATA", "", ks, ku);
-        }
-    }
+    // [D-869] G6: `&kendin` / `&değişken kendin` C'de ayrıştırılmıyor (parser.c'deki lookahead dalı ölü →
+    // `&` üzerinde P012). Self önceden kabul ediyordu AMA alıcıyı DEĞERLE geçiriyordu: `&değişken kendin`
+    // ile mutasyon kayboluyordu (ölçüldü: iki derleyicide de 42 yerine 20) — sessiz yanlış cevap. C ile
+    // aynı yol: `&` aşağıda tanımlayıcı değil → P012. Referanslı alıcı ayrı iş (LOOP G6b).
     eğer sim_mi(p, "KENDIN") {
         değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
         ilerle(p);

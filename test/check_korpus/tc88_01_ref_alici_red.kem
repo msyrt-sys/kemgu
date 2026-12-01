@@ -1,0 +1,7 @@
+// [D-869] G6: `&kendin` / `&değişken kendin` alıcısı İKİ derleyicide de P012 ile REDDEDİLİR. C parser.c lookahead dalı
+// ölü (parametre başında önizleme yüklü değil); self önceden kabul ediyor ama alıcıyı DEĞERLE geçiriyordu →
+// `&değişken kendin` ile mutasyon kayboluyordu (ölçüldü: 42 yerine 20, sessiz yanlış cevap). Referanslı alıcı
+// ayrı iş (LOOP G6b). Ayrıca `&değişken x: T` parametresi aynı konumda P012 (self önceden tanısız sayaçtı).
+yapı K { n: tam32; }
+uygula K { işlev a(&kendin) -> tam32 { ver 1; } işlev b(&değişken kendin) -> tam32 { ver 2; } işlev c(x: tam32, &kendin) -> tam32 { ver 3; } işlev d(x: tam32, &değişken y: tam32) -> tam32 { ver 4; } }
+işlev main() -> tam32 { ver 0; }
