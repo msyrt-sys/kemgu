@@ -783,11 +783,11 @@
       taramiyor. C2: uc parite kapisi codegen_genis'in gordugu gerilemeyi gormedi.
       C0: check_korpus'ta parse-hatali dosya olmadigi icin butun bir hata sinifi
       kapsam disiydi.) Hangi kapinin hangi korpusu/yuzeyi gordugu YAZILI DEGIL.
-- [ ] G2  [S] KAPI KAYIT DENETIMI. D-645'te kapiyi `test_tumu`ya ekledigimi
+- [x] G2  [S] ✓ D-867 KAPI KAYIT DENETIMI. D-645'te kapiyi `test_tumu`ya ekledigimi
       sandim; `.PHONY` satiri ayni hedef dizisini icerdigi icin yama ORAYA gitti
       ve kapi KOSMADI. `rc=0` idi. Yeni kapi eklendiginde ozet satirinin koşumda
       GORUNDUGU denetlenmeli (D-446'nin onlemi).
-- [ ] G3  [S] `test_tumu` hedef listesi ile `.PHONY` listesi AYNI diziyi iki yerde
+- [x] G3  [S] ✓ D-867 `test_tumu` hedef listesi ile `.PHONY` listesi AYNI diziyi iki yerde
       tutuyor -> D-407 ayrisma yuzeyi (G2'nin kok nedeni).
 - [x] G4  [S] ✓ D-865 `selfhost_driver_harness.sh:29` `kemgu_self2.exe` adini SABIT yaziyor
       (Linux'ta uzantisiz olmali; bugun calisiyor cunku adi harness kendi koyuyor,
@@ -5278,6 +5278,15 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-867: G2 + G3 — kapi kayit denetimi. `tools/kapi/kayit_denetimi.py` + kapi `calistir_kapi_kayit`
+  make veritabanindan (tarifler + `.PHONY`): (1) test_tumu'dan ulasilan her `calistir_*` `.PHONY` olmali; (2) `.PHONY` +
+  tarifli olup takimda olmayan her kapi `test/olcum/kapi_disarida.tsv`de GEREKCESIYLE yazili olmali, bayat desen
+  kirmizi. G2'nin yasanan hatasi (yama test_tumu yerine .PHONY satirina gitti) (2) ile yakalanir; G3'un iki liste
+  ayrismasi artik zararsiz (ayrisma bir kirmiziya donusur). Olculen: takimdaki 234 kapinin 16'si `.PHONY` DEGILDI
+  (checker_diff, codegen_diff, parser_diff, lexer_diff ... — ayni adli dosya onlari sessizce atlatirdi) → eklendi;
+  disarida 33 kapi, 15 desenle gerekceli (Lean opt-in, RTC stres ornekleri, D-701 kem_os_x86 ...); 7 bare-metal
+  capraz derleme hedefi ve kem_os_dtb_arm icin gerekce KAYITLI DEGIL — uydurulmadi, envantere "kayitli degil" diye
+  alindi. Sabotaj 3/3 (G2 senaryosu · eksik .PHONY · bayat desen).
 - 2026-12-01 D-865: G4 — `selfhost_driver_harness.sh` ikinci asama ikilisini `build/kemgu_self2${EXE}` olarak kurar
   (Linux'ta uzantisiz, D-469). Olculdu: self_driver TUM MODLAR + FIXPOINT gecti, ikili `build/kemgu_self2`. Ayni sinif
   icin test/*.sh + Makefile tarandi: kalan tek sabit `.exe` (`test_llvm.sh`) zaten uzantisiz ada dusuyor.

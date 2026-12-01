@@ -1,0 +1,18 @@
+# desen	gerekçe — `.PHONY` olup test_tumu'ya BİLEREK girmeyen kapılar (G2/G3, D-867). Denetim: make calistir_kapi_kayit.
+# Yeni bir kapı test_tumu'ya girmiyorsa buraya gerekçesiyle yazılmalı; listedeki desen artık hiçbir dışarıdaki
+# kapıyla eşleşmiyorsa (kapı takıma girdi ya da silindi) satır BAYATTIR ve kapı kırmızı olur.
+calistir_arm_kuyruk_hazir	tekrarlı QEMU yarış turu (her tur yeni süreç); tek koşum calistir_smp_queue_test_arm takımda
+calistir_bm_x86_rtc_c_*	RTC stres örnekleri; şemsiye calistir_bm_x86_rtc_stres ayrı çağrılır (make -j20, Makefile notu)
+calistir_bm_x86_rtc_self_*	RTC stres örnekleri (self derleyici); şemsiye calistir_bm_x86_rtc_stres
+calistir_disk_denetimi	takım SONRASI disk sızıntı denetimi; kendisi test_tumu_olcum koşturur (özyineleme)
+calistir_drf_lean_proof	Lean ispatları opt-in (Makefile: "test_tumu zincirine eklenmez — C ve Lean tarafı izole")
+calistir_lean_aksiyom	Lean opt-in (lean/lake PATH'te yoksa atlar)
+calistir_lean_tam	Lean opt-in (D-529/D-548/D-549: WSL fs'te UNC cwd)
+calistir_kem_os_x86	D-701: QEMU yoksa SERT hata verir; x86 kapsamı calistir_bm_x86_* kapılarıyla takımda
+calistir_kem_os_dtb_arm	ARM DTB iki bellek boyutu kanıtı; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_panik_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_uart_16550_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_uart_echo_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_uart_merhaba_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_uart_pl011_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_yazdir_bare_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
