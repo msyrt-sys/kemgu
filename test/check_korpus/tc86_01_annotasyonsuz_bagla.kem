@@ -1,0 +1,24 @@
+// [D-860] E5b: annotasyonsuz bağlamanın tipi DEĞERDEN kaydedilir. Yapı literali → yapı adı (alan atamasında /
+// okumasında T001); LAMBDA ya da kullanıcı işlevi ADI → işlev tipli bağlama (yeniden atama G004; işlev-dışı
+// bağlamda T001). Self önceden yedisini de geçiriyordu. POZİTİF: geçerli çağrı (`w()`, `h2()`), kardeş blokta
+// aynı adla skaler bağlama (`k = 4` G004 ALMAZ — bağlama belirsiz), doğru tipli alan ataması.
+yapı Kap { f: işlev() -> tam32; n: tam32; }
+işlev birx() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken k = Kap { f: || 1, n: 1 };
+    k.n = "a";
+    değişken q: metin = k.n;
+    k.f = || "a";
+    k.n = 7;
+    değişken g = || 1;
+    g = 5;
+    değişken y: tam32 = g;
+    değişken h = birx;
+    h = birx;
+    değişken z: tam32 = h;
+    değişken w = || 2;
+    değişken h2 = birx;
+    değişken t: tam32 = w() + h2();
+    eğer t > 0 { değişken m = 3; m = 4; } değilse { değişken m = || 1; }
+    ver t + k.n;
+}
