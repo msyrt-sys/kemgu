@@ -1,0 +1,25 @@
+// [D-875] G20: görev blok-form gövdesinde İÇ İÇE blokta (`eğer` kolu) işaretçi döndüren `ver` ve `ver y[0]`
+// (y: Dizi<Dizi<T>>). Önceden C lambdada `ret i64 %<ptr>` (ptrtoint yok), self çağıranda `store ptr %<i64>`
+// (inttoptr yok) yazıyordu → iki derleyicide de LINK-RED. Beklenen çıkış 42.
+işlev main() -> tam32 {
+    değişken k: tam32 = 3;
+    eşleş görev_başlat(|| {
+        değişken d: Dizi<tam32> = [30, 2];
+        eğer k > 1 { ver d; }
+        değişken e: Dizi<tam32> = [1, 1];
+        ver e;
+    }) {
+        tamam(g) => {
+            değişken d: Dizi<tam32> = görev_birleştir(g);
+            eşleş görev_başlat(|| {
+                değişken y: Dizi<Dizi<tam32>> = [[7, 3]];
+                ver y[0];
+            }) {
+                tamam(g2) => { değişken z: Dizi<tam32> = görev_birleştir(g2); ver dizi_al(d, 0) + dizi_al(d, 1) + dizi_al(z, 0) + dizi_al(z, 1); }
+                hata(e) => { ver 1; }
+            }
+        }
+        hata(e) => { ver 1; }
+    }
+    ver 99;
+}
