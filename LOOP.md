@@ -933,6 +933,11 @@
       `struct.unpack('!I', akim.read(4))` bos akim okudu (tests/qemu/arm_ag_yalitim.py:31) — pcap/soket akisi
       yazilmadan okunuyor. Tek basina iki kez ust uste yesil. Onarim: akim okumasini tam 4 bayt gelene kadar
       (zaman asimli) bekle; ayni desen ag_iki_konuk'ta D-852'de kapatilmisti.
+      D-879 OKUMASI: `dene()` QEMU'yu `kos()` ile SON'a kadar kosturup oldurur, SONRA `accept` + `read` yapar; bos akim
+      = QEMU stream baglantisi (server=off, istemci) kurulmadan konuk tek cercevesini gondermis ve hub cerceveyi
+      dusurmus (pcap filter-dump kapali ucta oldugu icin cerceveyi YINE kaydeder). Yuk altinda baglanti gecikiyor.
+      Okuma tarafini beklemek YETMEZ (veri hic gelmiyor). Onarim: QEMU'yu `-S` ile durdurulmus baslat, `accept`'ten
+      SONRA QMP `cont` ile surdur (kos() API'si buna izin veriyor mu once olc).
 - [x] G25 [S] ✓ D-878 C: INDEKS ATAMASINDA BAGLAMSIZ DIZI LITERALI YIGIN DIZISINE DUSUYOR (D-808 yol ustu, onceden var;
       BELLEK GUVENLIGI). OLCULDU (gorev YOK, main'de): `değişken dd: Dizi<Dizi<tam32>> = [[1]]; dd[0] = [40, 2];` →
       C `alloca [2 x i32]` → heap dizisine YIGIN isaretcisi yaziliyor → `dizi_al(dizi_al(dd, 0), 0)` SEGV (ASan),
@@ -947,6 +952,10 @@
       (D-794 acilis suresi kapisinin cozdugu sinif). Onarim adaylari: (a) sure olcutunu ayni kosumda olculen bir referans is yukune oranla,
       (b) sureyi yalniz RAPOR et, kapiyi deterministik olcutlerde (IR satiri, en buyuk islev, RSS) tut. (b) daha
       muhafazakar: gercek bir derleme suresi gerilemesi IR/RSS'de de gorunmeyebilir — once olc.
+      D-879 NOTU: D-844 (#312/#315) yalniz GURULTUYU kapatti (kemgu en-kucuk-3). Butun kosucunun ~1.8x yavas oldugu
+      durum ACIK. (a) icin referans is yuku kemgu'dan BAGIMSIZ olmali (kemgu'nun kendisi referans olursa gercek
+      gerileme referansi da yavaslatip kendini maskeler) ve temel degerin HANGI makinede olculdugu karar ister
+      (esikler.json CI'da mi Spark'ta mi kalibre edildi bilinmiyor) → tasarim; aceleye getirilmedi.
 - [ ] G27 [S] ⚠ SELF: YEREL KAPANIS AYNI ADLI KURESEL ISLEVI GÖLGELEDIGINDE CAGRI KURESELE GIDIYOR — SESSIZ
       YANLIS CEVAP (D-809 yol ustu, onceden var). OLCULDU (gorev YOK): `işlev f() -> tam32 { ver 1; }` + main'de
       `değişken f: işlev() -> tam32 = || 2; ver f();` → C 2 (sozcuksel gölgeleme), self 1 (`call i32 @f`). Iki
