@@ -1,7 +1,7 @@
 // [D-807] P5 — aynı açık, `kanal_al` doğrudan görev gövdesinde. Eski C: bayrak 1, normal koşum exit 42,
-// ASan heap-use-after-free (SESSİZ UAF). Yalnız YAPISAL ölçülür (self bağlanamıyor — G21).
+// ASan heap-use-after-free (SESSİZ UAF).
 // RHO_BEKLE: 0
-// KOSUM: yok (G21: self lambda içinde yakalanan kanalın iç tipini bilmiyor → i64→ptr daraltması yok, bağlanamıyor)
+// [D-876] G21 onarıldı → koşuma alındı (self yakalama kaydı artık kanalın iç tipini taşıyor).
 işlev main() -> tam32 {
     değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
     değişken d: Dizi<tam32> = [1];

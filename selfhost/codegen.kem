@@ -169,6 +169,11 @@ yapı Ayr {
     son_lam_ret: metin;      // D-325: son emit edilen LAMBDA fat-value dönüş IR (cg_aic)
     lam_capisim: Dizi<metin>;// DÜZ yakalama adları (tüm lambdalar)
     lam_capir: Dizi<metin>;  // DÜZ yakalama LLVM tipleri (tüm lambdalar)
+    // [D-876] G21/G24: yakalanan bağlamanın YAN KANALLARI (spawn yerinde okunur; lifted gövde kuyruktan sonra
+    // yayıldığında dış kapsam tabloları erişilemez). Önceden yalnız LLVM tipi taşınıyordu → `kanal<Dizi<T>>`ın iç
+    // tipi (G21, LINK-RED) ve `Dizi<tam64>` eleman tipi (G24, SESSİZ YANLIŞ: 2^33 → 0) kayboluyordu.
+    lam_capelem: Dizi<metin>;  lam_capelem2: Dizi<metin>;  lam_capic: Dizi<metin>;  lam_capref: Dizi<metin>;
+    lam_capbit: Dizi<tam32>;   // 1 = isaretsiz · 2 = metin · 4 = elemani metin · 8 = elemani isaretsiz
     lam_sayac: tam32;        // lambda_N mangled sayacı
     // D-310: lifted-lambda gövdesi emit ediliyor (1) → `ver` dönüşü i64 TAŞIYICIYA
     // genişletilir (ret_uydur DEĞİL: o yalnız int→int daraltır, ptr/dar-int'i
@@ -9669,6 +9674,16 @@ işlev lam_cap_tara(p: &değişken Ayr, node: tam32, lam: tam32, base: tam32) ->
         eğer metin_esit(vt, "") { ver 0; }           // global/fn/bilinmez → capture değil
         dizi_ekle(p.lam_capisim, ad);
         dizi_ekle(p.lam_capir, cg_var_tip_bul(p, ad));
+        dizi_ekle(p.lam_capelem, cg_var_elem_bul(p, ad));     // [D-876]
+        dizi_ekle(p.lam_capelem2, cg_var_elem2_bul(p, ad));
+        dizi_ekle(p.lam_capic, cg_var_ic_bul(p, ad));
+        dizi_ekle(p.lam_capref, cg_var_ref_bul(p, ad));
+        değişken bit: tam32 = 0;
+        eğer cg_var_isz_bul(p, ad) == 1 { bit = bit + 1; }
+        eğer cg_var_met_bul(p, ad) == 1 { bit = bit + 2; }
+        eğer cg_var_emet_bul(p, ad) == 1 { bit = bit + 4; }
+        eğer cg_var_eisz_bul(p, ad) == 1 { bit = bit + 8; }
+        dizi_ekle(p.lam_capbit, bit);
         ver 0;
     }
     eğer metin_esit(t, "LAMBDA") { ver 0; }          // iç lambda'ya girme
@@ -10899,7 +10914,16 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
         yaz_str("  "); yaz_str(reg_str(al)); yaz_str(" = alloca "); yaz_str(cir); yb(10);
         yaz_str("  store "); yaz_str(cir); yaz_str(" "); yaz_str(reg_str(lv));
         yaz_str(", ptr "); yaz_str(reg_str(al)); yb(10);
-        cg_var_ekle(p, cad, reg_str(al), cir, "", "");
+        // [D-876] spawn yerinde okunan yan kanalları geri yükle (G21: iç tip · G24: eleman tipi/işaretsizlik/metin).
+        cg_var_ekle(p, cad, reg_str(al), cir, dizi_al(p.lam_capref, capbase + ci), dizi_al(p.lam_capelem, capbase + ci));
+        değişken son: tam32 = dizi_boyut(p.cg_ad) - 1;
+        dizi_yaz(p.cg_aelem2, son, dizi_al(p.lam_capelem2, capbase + ci));
+        dizi_yaz(p.cg_aic, son, dizi_al(p.lam_capic, capbase + ci));
+        değişken cbit: tam32 = dizi_al(p.lam_capbit, capbase + ci);
+        eğer (cbit % 2) == 1 { cg_var_isz_isaretle(p, 1); }
+        eğer ((cbit / 2) % 2) == 1 { cg_var_met_isaretle(p, 1); }
+        eğer ((cbit / 4) % 2) == 1 { cg_var_emet_isaretle(p, 1); }
+        eğer ((cbit / 8) % 2) == 1 { cg_var_eisz_isaretle(p, 1); }
         ci = ci + 1;
     }
     // Gövde. İki form da i64 döner (imza yukarıda i64 açıldı):
@@ -19896,7 +19920,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_onb_ad: [], ds_onb_r: [], fn_ad: [], fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, ky_lambda: 0, k_modu: 0, k_spawn: 0, k_join: 0, k_imha: 0, k_ver: 0, kanal_ad: [], rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", sc_slot: "", rho_iter: "", dongu_d: 0, ciplak_aktif: 0,
         pa_node: [], pa_reg: [], pa_base: 0,
-        lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_capir: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], lam_bek_ret: "", son_lam_ret: "",
+        lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_capir: [], lam_capelem: [], lam_capelem2: [], lam_capic: [], lam_capref: [], lam_capbit: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], lam_bek_ret: "", son_lam_ret: "",
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_mangled: [], mono_yad: [], mono_fields: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
