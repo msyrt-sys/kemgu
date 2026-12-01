@@ -165,5 +165,10 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
         pass=$((pass+1))
     fi
 done
-echo "=== ASan E2E denetimi: PASS=$pass  FAIL=$fail  SKIP=$skip  ALLOW(bilinen)=$allow  SIZINTI-MUAF=$sizinti_muaf_sayi ==="
+# [D-868] G13: özet satırı KARARLI olmalı — önceki yeşille diff'lenir. Muaf dosyaların sızıntısı iş parçacığı
+# zamanlamasına bağlı olarak her koşumda görünmüyor (D-648: dört gözlemin birinde 2 yerine 1). Özet artık LİSTE
+# büyüklüğünü verir; o koşumda gözlenen sayı ayrı ve DALGALANIR diye işaretli satırdadır.
+sizinti_liste_sayi=$(echo $SIZINTI_MUAF | wc -w)
+echo "  (sızıntı-muaf dosyalarda bu koşumda gözlenen LeakSanitizer: $sizinti_muaf_sayi/$sizinti_liste_sayi — iş parçacığı zamanlamasına bağlı, DALGALANIR; özete girmez)"
+echo "=== ASan E2E denetimi: PASS=$pass  FAIL=$fail  SKIP=$skip  ALLOW(bilinen)=$allow  SIZINTI-MUAF=$sizinti_liste_sayi ==="
 [ "$fail" -eq 0 ]

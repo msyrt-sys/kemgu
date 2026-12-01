@@ -792,7 +792,7 @@
 - [x] G4  [S] ✓ D-865 `selfhost_driver_harness.sh:29` `kemgu_self2.exe` adini SABIT yaziyor
       (Linux'ta uzantisiz olmali; bugun calisiyor cunku adi harness kendi koyuyor,
       ama D-469 sinifinda bir artik).
-- [ ] G13 [S] `SIZINTI-MUAF` METRIGI DALGALANIYOR. D-648'de olculdu: dort
+- [x] G13 [S] ✓ D-868 `SIZINTI-MUAF` METRIGI DALGALANIYOR. D-648'de olculdu: dort
       gozlemin birinde 2 yerine 1 cikti (kanal_mesaj/gorev_temel sizintisi her
       kosumda MANIFEST OLMUYOR). Bu, bu oturumda kullandigim birincil dogrulama
       yontemini (ozet satirlarini onceki yesille diff'lemek) yanlis-pozitife acik
@@ -5278,6 +5278,11 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-868: G13 — ASan E2E ozet satiri KARARLI: `SIZINTI-MUAF=` artik liste buyuklugunu verir (2); o
+  kosumda gozlenen LeakSanitizer sayisi ayri satirda "DALGALANIR; ozete girmez" diye isaretli. Bu oturumdaki 7 tam
+  takimda gozlenen hep 2/2'ydi (D-648'de bir kez 1). Kural eklenmedi (rapor bicimi) → sabotaj yok. Bilinen sinir: bir
+  muaf dosyanin sizintisi kalici olarak kaybolursa tek kosumda ayirt edilemez; gozlenen sayi uzun sure 0 kalirsa
+  satir listeden silinmeli (D-534).
 - 2026-12-01 D-867: G2 + G3 — kapi kayit denetimi. `tools/kapi/kayit_denetimi.py` + kapi `calistir_kapi_kayit`
   make veritabanindan (tarifler + `.PHONY`): (1) test_tumu'dan ulasilan her `calistir_*` `.PHONY` olmali; (2) `.PHONY` +
   tarifli olup takimda olmayan her kapi `test/olcum/kapi_disarida.tsv`de GEREKCESIYLE yazili olmali, bayat desen
