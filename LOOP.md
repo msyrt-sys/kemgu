@@ -870,13 +870,13 @@
       yok). Yorumu "tek elemanli dizi" diyor, o da dogru degil.
       Onarim: (a) `kod_metin(10)`; (b) metin_bayt/metin_kes ile `\n`den bol. `test_dosya` main'i ikisini de
       CAGIRMIYOR → kapiya baglanmali (D-440 sinifi: kosmayan test).
-- [ ] G20 [S] GOREV BLOK-FORM GOVDESINDE ISARETCI DONDUREN BAZI `ver`LER IKI DERLEYICIDE DE GECERSIZ IR
+- [x] G20 [S] ✓ D-875 GOREV BLOK-FORM GOVDESINDE ISARETCI DONDUREN BAZI `ver`LER IKI DERLEYICIDE DE GECERSIZ IR
       (D-805 yol ustu, onceden var; LINK-RED, sessiz degil). OLCULDU: (a) `eğer`/`eşleş` kolu icinde `ver x`
       (x: Dizi<T>), (b) ust duzeyde `ver y[0]` (y: Dizi<Dizi<T>>) → C `ret i64 %<ptr>` (ptrtoint yok), self
       `store ptr %<i64>` (inttoptr yok). Ust duzey `ver x` (tanimlayici) CALISIYOR (r02 exit 42).
       Maskeledigi: test/gorev_rho/r05 yalniz YAPISAL olculebiliyor
       (`KOSUM: yok`). Onarim sonrasi r05 kosuma alinmali.
-- [ ] G21 [S] SELF: GOREV LAMBDASINA YAKALANAN KANALIN IC TIPI KAYBOLUYOR (D-807 yol ustu, onceden var;
+- [x] G21 [S] ✓ D-876 SELF: GOREV LAMBDASINA YAKALANAN KANALIN IC TIPI KAYBOLUYOR (D-807 yol ustu, onceden var;
       LINK-RED, sessiz degil). OLCULDU: main'de `değişken k: kanal<Dizi<tam32>>`, gorev blok govdesinde
       `değişken a: Dizi<tam32> = kanal_al(k);` → self `store ptr %<i64>` ("defined with type 'i64' but
       expected 'ptr'"), C dogru. KOK OKUNDU: `lam_emit` yakalamalari `cg_var_ekle(p, cad, .., cir, "", "")`
@@ -902,7 +902,10 @@
       DEGIL. Onarim (dil yuzeyi): isaretci-benzeri yukun gonderiminde degeri TASI (L002; D-505'in kanal
       karsiligi, `metin` degismez oldugu icin muaf). Etki alani once olculmeli (korpusta kanal yuku olarak
       `Dizi<T>` gonderen dosyalar).
-- [ ] G24 [M] ⚠ SESSIZ YANLIS CEVAP, C ORACLE DAHIL: KAPANISA YAKALANAN `Dizi<T>`NIN ELEMAN TIPI LIFTED
+- [ ] G24 [M] ◐ SELF YARISI ✓ D-876 (yakalama kaydi yan kanallari tasiyor; olculen sekilde self 42). KALAN C:
+      genel kapanis yolu (`define i32 @lambda_0` + `_tam`, olculdu: C 38) + D-808 bellek guvenligi (yakalanan diziye
+      indeks atamasi ham GEP). Fikstur C onarimiyla birlikte (bugun codegen_diff'i C yuzunden kirardi).
+      ESKI: ⚠ SESSIZ YANLIS CEVAP, C ORACLE DAHIL: KAPANISA YAKALANAN `Dizi<T>`NIN ELEMAN TIPI LIFTED
       GOVDEDE KAYBOLUYOR (D-807 yol ustu, onceden var). OLCULDU (2^33 ayirt edici, D-535): `değişken d:
       Dizi<tam64> = [8589934592, 2];` (a) genel kapanis `değişken f: işlev() -> tam64 = || dizi_al(d, 0);`
       → C 40, self 40 (dogrusu 42): C `define i32 @lambda_0` + `@kdl_dizi_al_tam` (bildirilen `-> tam64`
@@ -916,6 +919,10 @@
       sessiz baslik bozulmasi; self dogru (`kdl_dizi_yaz`). Yakalanan kaba baglamsiz literal yazma (`dizi_yaz(dd, 0,
       [40, 2])`, dd yakalanan) da C'de SEGV. `güvensiz` YOK, `--check` temiz. Onarim ayni yerde: C yakalama kaydi
       dizinin heap-ligini/eleman tipini tasimali.
+- [ ] G31 [S] `calistir_arm_ag_yalitim` -j10 YUKUNDE ARALIKLI KIRMIZI (D-876 tam takiminda olculdu): kvm turunda
+      `struct.unpack('!I', akim.read(4))` bos akim okudu (tests/qemu/arm_ag_yalitim.py:31) — pcap/soket akisi
+      yazilmadan okunuyor. Tek basina iki kez ust uste yesil. Onarim: akim okumasini tam 4 bayt gelene kadar
+      (zaman asimli) bekle; ayni desen ag_iki_konuk'ta D-852'de kapatilmisti.
 - [ ] G25 [S] C: INDEKS ATAMASINDA BAGLAMSIZ DIZI LITERALI YIGIN DIZISINE DUSUYOR (D-808 yol ustu, onceden var;
       BELLEK GUVENLIGI). OLCULDU (gorev YOK, main'de): `değişken dd: Dizi<Dizi<tam32>> = [[1]]; dd[0] = [40, 2];` →
       C `alloca [2 x i32]` → heap dizisine YIGIN isaretcisi yaziliyor → `dizi_al(dizi_al(dd, 0), 0)` SEGV (ASan),
@@ -5289,6 +5296,23 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-876: G21 (+ G24 self yarisi) — self `lam_cap_tara` yakalanan baglamanin YAN KANALLARINI (eleman tipi,
+  ikinci duzey eleman, `görev<T>`/`kanal<T>` ic tipi, referans hedefi, isaretsiz/metin/eleman-metin/eleman-isaretsiz
+  bitleri) spawn yerinde paralel dizilere yazar; `lam_emit` yakalamayi kaydederken geri yukler. Onceden yalniz LLVM
+  tipi tasiniyordu (lifted govde kuyruktan sonra yayildigi icin dis kapsam tablolari erisilemiyor). r08 kosuma alindi
+  (C=self=42; once self LINK-RED). G24'un yakalanan `Dizi<tam64>` sekli self'te 42 (once 2^33 → 0); C ayni sekilde 38 →
+  C yarisi (genel kapanis + D-808 bellek guvenligi) acik kaldi. gorev_rho 37 parite · codegen_diff 241/241; sabotaj
+  (ic tip geri yuklenmez) → r08 linklenemez.
+- 2026-12-01 D-875: G20 — gorev blok-form govdesinde ic ice blokta isaretci donduren `ver`. Iki derleyicide AYRI kok:
+  C lambdasi ilk `ver` ust duzeyde degilse donusu govdeden cikaramiyor ve runtime ABI'si i64 kaliyor; `ver` ptr degeri
+  `ptrtoint` OLMADAN donduruyordu → `ret i64 %<ptr>`; onarim: `DUGUM_VER`de ptr → iN donus icin `ptrtoint`. Self'te
+  lambda dogruydu, CAGIRAN eksikti: `lam_ret_tahmin` yalniz ust duzey `ver`e bakar, T bulunamayinca
+  `görev_birleştir` ham i64 dondurup `store ptr %<i64>` uretiyordu. Derin `ver` aramasi BILEREK yapilmadi: r05'te
+  `ver x` desen baglamasi dis skaler `x`i golgeler → derin arama dis `tam32`yi bulup YANLIS tipe daraltirdi (sessiz).
+  Onarim: annotasyonlu baglamanin IR tipi (`birlestir_bek`, yalniz ptr/tamsayi, yalniz dogrudan deger) T bulunamazsa
+  kullanilir. r05 kosuma alindi (`KOSUM: yok` kalkti); fikstur cg_gorev_ver_ic_ice.kem (`eğer` kolu + `ver y[0]`),
+  C=self=42 (onarim oncesi ikisi de LINK-RED). codegen_diff 241/241 · gorev_rho 36 parite + 22 fikstur; sabotaj 2/2.
+  ⚠ Olcum hatam: `echo "$(basename ..) exit=$?"` `$?`'yi basename'den aldi, programlar 42 iken "0" gordum.
 - 2026-12-01 D-874: G19 — `stdlib/dosya.kem` satir islevleri: (a) `ekle_satir` satir sonunu `kod_metin(10)` ile yazar
   (onceden `"\n"` = iki karakter, KEMGU dizgisinde kacis yok); (b) `oku_satirlar` dosyayi gercekten okur ve bayt 10'dan
   boler, satir sonundaki bayt 13 (CRLF) atilir, son satir satir sonsuz da eklenir, olmayan dosya `hata("dosya yok")`

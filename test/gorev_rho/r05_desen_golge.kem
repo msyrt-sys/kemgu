@@ -1,7 +1,7 @@
 // [D-805] Desen bağlaması gölgeliyor: dış SKALER `x`; görev içinde `tamam(x)`/`hata(x)` ρ_sahip dizisine
-// bağlanır ve döndürülür. Eski self 1 veriyordu; yalnız YAPISAL ölçülür.
+// bağlanır ve döndürülür. Eski self 1 veriyordu.
 // RHO_BEKLE: 0
-// KOSUM: yok (G20: iç içe blokta işaretçi döndüren `ver` iki derleyicide de bağlanamıyor)
+// [D-875] G20 onarıldı → koşuma alındı (önceden iç içe blokta işaretçi döndüren `ver` iki derleyicide de bağlanamıyordu).
 işlev main() -> tam32 {
     değişken x: tam32 = 5;
     eşleş görev_başlat(|| {
