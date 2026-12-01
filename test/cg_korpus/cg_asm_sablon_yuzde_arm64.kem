@@ -1,0 +1,10 @@
+// [D-872] G17: C hoist_renumber çift tırnak içini (asm şablonu) SSA yazmacı sanıp `%<rakam>`ı yeniden numaralıyordu →
+// `#(101%1)` → `#(101%2)`: derleme temiz, cevap YANLIŞ (1; doğrusu 0). Self doğruydu. Beklenen çıkış 0.
+// arm64 ikizi; x86_64 ikizi cg_asm_sablon_yuzde.kem.
+işlev main() -> tam32 {
+    değişken s: tam32 = 0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mov $0, #(101%1)"# çıktı("=r", &s) }
+    }
+    ver s;
+}
