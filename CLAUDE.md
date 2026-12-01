@@ -238,8 +238,9 @@ elemanının bağlam DÜĞÜMÜ `dizi_bek_tn` YALNIZ doğrudan çocuğa geçer (
 girişte tüketir). `dizi_bek` dizgisi (ELEMAN tipi) alt ağaca geçer ama ÇAĞRI sınırında kesilir ve
 argümanda parametre tipinden yeniden kurulur (E5a, D-859); yeni bir bağlam eklerken düğüm kenarını kullan. Bağlamsız dizide
 referans ilk elemandır (`islev_tur_uyumsuz_se`). Annotasyonsuz bağlamanın tipi değerden kaydedilir
-(yapı literali → yapı adı, LAMBDA/işlev adı → `yerel_lam`; E5b, D-860); generic yapı (literalden ve alan
-ikamesi, E5c) self'te tipsiz → orada self `--check` OK'u kanıt DEĞİLDİR.
+(yapı literali → yapı adı, LAMBDA/işlev adı → `yerel_lam`; E5b, D-860); generic yapı alanı `f: T` beklenen
+tipten ikame edilir (E5c, D-861; iç içe generic bağlamda dar). Annotasyonsuz GENERIC yapı literali self'te
+hâlâ tipsiz → orada self `--check` OK'u kanıt DEĞİLDİR.
 C tarafında: değer tipi HATA içeriyorsa (iç içe dâhil) uyumsuzluk tanısı basılmaz
 (`tip_hata_icerir`; bildirim · argüman · metot argümanı · `ver` · `sabit` · atama · yapı alanı ·
 dizi elemanı; bağlamsız dizide referans ilk eleman da). `dizi_ekle`/`dizi_yaz` eleman tipi ve

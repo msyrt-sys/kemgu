@@ -12766,6 +12766,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         değişken eski_db2: metin = p.dizi_bek;
         eğer metin_baslar(pt_d, "Dizi<") { p.dizi_bek = dizi_ic_tip(pt_d); }
         p.dizi_bek_tn = dizi_eleman_tn(p, fn_ptn_bul(p, fad, a - 1));
+        m4_isaretle_yapi(p, arg, fn_ptn_bul(p, fad, a - 1));   // [D-861] E5c
         kontrol_dugum(p, arg);
         p.dizi_bek_tn = 0 - 1;
         p.dizi_bek = eski_db2;
@@ -15786,10 +15787,64 @@ işlev yapi_alan_t14_muaf(p: &değişken Ayr, idx: tam32) -> tam32 {
 // (ölçüldü). Atlamak birinci satırdaki GERÇEK M004'ü susturur.
 işlev m4_isaretle(p: &değişken Ayr, deger: tam32, tn: tam32) -> tam32 {
     eğer (deger < 0) veya (tn < 0) { ver 0; }
-    eğer metin_esit(dizi_al(p.a_ad, deger), "CAGRI") == yanlış { ver 0; }
+    eğer (metin_esit(dizi_al(p.a_ad, deger), "CAGRI") == yanlış)
+      ve (metin_esit(dizi_al(p.a_ad, deger), "YAPI_OLUSTUR") == yanlış) { ver 0; }   // [D-861] E5c
     dizi_ekle(p.m4_node, deger);
     dizi_ekle(p.m4_tn, tn);
     ver 0;
+}
+// [D-861] E5c: yalnız YAPI literalini işaretle (argüman / atama bağlamı). CAGRI'yı burada işaretlemek
+// çeşit yapıcısının M004/BL001 davranışını bu yeni bağlamlara da genişletirdi — ayrı ölçüm ister.
+işlev m4_isaretle_yapi(p: &değişken Ayr, deger: tam32, tn: tam32) -> tam32 {
+    eğer (deger < 0) veya (tn < 0) { ver 0; }
+    eğer metin_esit(dizi_al(p.a_ad, deger), "YAPI_OLUSTUR") == yanlış { ver 0; }
+    ver m4_isaretle(p, deger, tn);
+}
+// [D-861] E5c: generic yapı alanının tipi tek bir tip parametresiyse (`f: T`) beklenen tipten İKAME
+// edilmiş tip DÜĞÜMÜ (`Kutu<tam32>` → `tam32` düğümü); aksi -1 (C `substitusyon` aynası, dar).
+// Beklenen tip bu yapı değilse ya da alan tipi iç içe (`Dizi<T>`) ise ikame YOK (muhafazakâr kaçırma).
+// [D-861] Tip düğümü alt ağacında generic parametre adı var mı?
+işlev tn_generic_icerir(p: &değişken Ayr, tn: tam32) -> mantıksal {
+    eğer tn < 0 { ver yanlış; }
+    değişken k: metin = dizi_al(p.a_ad, tn);
+    eğer metin_esit(k, "TIP_BASIT") veya metin_esit(k, "TANIMLAYICI") {
+        eğer generic_param_adi_mi(p, dizi_al(p.a_deg, tn)) { ver doğru; }
+    }
+    değişken cb: tam32 = dizi_al(p.a_cb, tn);
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, tn) {
+        eğer tn_generic_icerir(p, dizi_al(p.cocuk, cb + i)) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev alan_ikame_tn(p: &değişken Ayr, tad: metin, ftn: tam32, bt: tam32) -> tam32 {
+    eğer (ftn < 0) veya (bt < 0) { ver 0 - 1; }
+    eğer metin_esit(dizi_al(p.a_ad, bt), "TIP_KULLANICI") == yanlış { ver 0 - 1; }
+    eğer metin_esit(tn_yapi_adi(p, bt), tad) == yanlış { ver 0 - 1; }
+    // Alan tipi yalın ad: `TIP_BASIT` (çocuksuz) ya da tek çocuklu `TIP_KULLANICI` (ölçüldü: `f: T` → TIP_BASIT).
+    değişken fk: metin = dizi_al(p.a_ad, ftn);
+    eğer metin_esit(fk, "TIP_BASIT") { eğer dizi_al(p.a_cs, ftn) != 0 { ver 0 - 1; } }
+    değilse {
+        eğer metin_esit(fk, "TIP_KULLANICI") == yanlış { ver 0 - 1; }
+        eğer dizi_al(p.a_cs, ftn) != 1 { ver 0 - 1; }
+    }
+    değişken pad: metin = tn_yapi_adi(p, ftn);
+    değişken n: tam32 = tip_param_say(p, tad);
+    eğer dizi_al(p.a_cs, bt) != n + 1 { ver 0 - 1; }
+    değişken k: tam32 = 0;
+    iken k < n {
+        eğer metin_esit(tip_param_ad(p, tad, k), pad) {
+            değişken sn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, bt) + 1 + k);
+            // Beklenen tipin kendisi çözülmemiş generic taşıyorsa (`Dis<T>.ic: Kutu<T>` alt literali)
+            // ikame dizgisi `T` olur ve somut değere karşı sahte T001 verir (ölçüldü: cg_mono_nested_yapi,
+            // cg_c6_001_jenerik) → ikame YOK.
+            eğer tn_generic_icerir(p, sn) { ver 0 - 1; }
+            ver sn;
+        }
+        k = k + 1;
+    }
+    ver 0 - 1;
 }
 işlev m4_bek_bul(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken i: tam32 = dizi_boyut(p.m4_node) - 1;
@@ -17674,6 +17729,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken htn: tam32 = hedef_tn(p, hedef);
         değişken th_deg: tam32 = dizi_boyut(p.th_kod);
         p.dizi_bek_tn = dizi_eleman_tn(p, htn);
+        m4_isaretle_yapi(p, deger, htn);   // [D-861] E5c
         kontrol_dugum(p, deger);
         p.dizi_bek_tn = 0 - 1;
         değişken deg_hata: mantıksal = dizi_boyut(p.th_kod) > th_deg;
@@ -17718,6 +17774,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         değişken ob: tam32 = dizi_al(p.a_cb, idx);
         değişken oc: tam32 = dizi_al(p.a_cs, idx);
+        değişken ybt: tam32 = m4_bek_bul(p, idx);   // [D-861] E5c beklenen tip düğümü
         değişken i: tam32 = 0;
         iken i < oc {
             değişken aa: tam32 = dizi_al(p.cocuk, ob + i);   // ALAN_ATAMA
@@ -17736,6 +17793,12 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // C006: C kontrol_yapi_olustur_ic gibi alanın dizi bağlamını ver.
                 değişken ft: metin = alan_tip_bul(p, tad, fad);
                 değişken ftn: tam32 = alan_tn_bul(p, tad, fad);   // [D-793]
+                // [D-861] E5c: generic alan (`f: T`) beklenen tipten ikame edilir (dizgi + düğüm). Ölçüldü:
+                // `Kutu<N> { f: M {..} }` / `Kutu<Renk> { f: 7 }` C T001 — yalnız bilinen tiple sınırlamak
+                // bunları kaçırıyordu; iç içe pozitif (`Kutu<Kutu<tam32>> { f: Kutu { f: 4 } }`) temiz kaldı.
+                değişken ikn: tam32 = alan_ikame_tn(p, tad, ftn, ybt);
+                eğer ikn >= 0 { ft = tip_str(p, ikn); ftn = ikn; }
+                m4_isaretle_yapi(p, val, ftn);   // [D-861] iç içe yapı literali alanın (ikame edilmiş) tipini görür
                 değişken eski_db: metin = p.dizi_bek;
                 p.dizi_bek = dizi_ic_tip(ft);
                 değişken th_alan: tam32 = dizi_boyut(p.th_kod);   // [D-793] değerde hata?
@@ -17758,8 +17821,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 }
                 // [D-793] E4v-C: İŞLEV TİPİ uyumluluğu (D-790 ortak kuralı). Ölçüldü (C T001,
                 // self OK): `Kap { f: || "a" }` · `{ f: 5 }` · `{ f: selam }` · `{ n: || 1 }`.
-                // Generic alan (`Kutu<işlev..> { f: .. }`) ikame EDİLMEZ: alan tipi `T` →
-                // kural atlar (muhafazakâr kaçırma; C ikame edip T001 verir — LOOP).
+                // Generic alan (`Kutu<işlev..> { f: .. }`) yukarıda ikame edilir (D-861, E5c).
                 eğer islev_tur_uyumsuz(p, ftn, ft, val, alan_hata) {
                     dizi_ekle(p.th_kod, "T001");
                     dizi_ekle(p.th_sat, dizi_al(p.a_sat, aa));
