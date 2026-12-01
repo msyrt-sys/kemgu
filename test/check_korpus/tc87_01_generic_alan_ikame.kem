@@ -1,0 +1,36 @@
+// [D-861] E5c: generic yapı alanı (`f: T`) beklenen tipten İKAME edilir (C `substitusyon` aynası). Bağlamlar:
+// annotasyonlu bildirim, `ver` (dönüş tipi), atama hedefi, işlev argümanı (parametre tipi). İşlev tipli argüman
+// (`Kutu<işlev() -> tam32>`) düğüm kuralıyla. Self önceden yedisini de geçiriyordu. POZİTİF: doğru tipli alanlar,
+// iki parametreli yapı, iç içe generic, `Dizi<T>` alanı,
+// dış bağlamı çözülmemiş generic taşıyan alt literal (`Dis<T>.ic: Kutu<T>` → ikame YOK; sahte T001 ölçülmüştü).
+// Kalan muhafazakâr kaçırma: `Kutu<Kutu<tam32>> { f: 3 }` (C T001) — fikstürde YOK.
+yapı Kutu<T> { f: T; }
+yapı Cift<A, B> { a: A; b: B; }
+yapı Liste<T> { xs: Dizi<T>; }
+yapı Dis<T> { ic: Kutu<T>; n: tam32; }
+yapı N { x: tam32; }
+yapı M { y: tam32; }
+çeşit Renk { Kirmizi, Mavi }
+işlev al(k: Kutu<metin>) -> tam32 { ver 1; }
+işlev ver_k() -> Kutu<tam32> { ver Kutu { f: "x" }; }
+işlev main() -> tam32 {
+    değişken k: Kutu<tam32> = Kutu { f: "a" };
+    değişken j: Kutu<işlev() -> tam32> = Kutu { f: || "a" };
+    değişken c: Cift<tam32, metin> = Cift { a: "q", b: 5 };
+    değişken d: Cift<tam32, metin> = Cift { a: 1, b: "ok" };
+    değişken m: Kutu<tam32> = Kutu { f: 3 };
+    değişken n: tam32 = al(Kutu { f: 9 });
+    k = Kutu { f: "z" };
+    değişken i: Kutu<Kutu<tam32>> = Kutu { f: Kutu { f: 4 } };
+    değişken l: Liste<tam32> = Liste { xs: [1, 2] };
+    değişken o: Kutu<işlev() -> tam32> = Kutu { f: || 6 };
+    değişken r: tam32 = al(Kutu { f: "iyi" });
+    değişken s: Kutu<N> = Kutu { f: M { y: 1 } };
+    değişken t: Kutu<Dizi<tam32>> = Kutu { f: ["a"] };
+    değişken u: Kutu<Dizi<tam32>> = Kutu { f: 5 };
+    değişken v: Kutu<Renk> = Kutu { f: 7 };
+    değişken w: Kutu<Kutu<tam32>> = Kutu { f: Kutu { f: "s" } };
+    değişken x: Dis<metin> = Dis { ic: Kutu { f: "iç" }, n: 2 };
+    değişken y: Kutu<N> = Kutu { f: N { x: 1 } };
+    ver m.f + n + d.a + r;
+}

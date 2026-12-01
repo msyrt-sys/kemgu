@@ -734,7 +734,7 @@
       C T001, self OK (imza yalnız annotasyondan). Çalışma zamanı sonucu ölçülmedi. Onarım: annotasyonsuz bağlamaya
       değerin tipini (yapı adı / lambda imzası) kaydetmek — `var_tip`/`bag_tn` belirsizlik disiplini (D-421)
       korunarak. Kapı: checker_diff.
-- [ ] E5c [S] SELF-HOST GENERIC YAPI ALANI İKAMESİ YOK (D-793'te ölçüldü, önceden var; İŞLEV-DIŞI da):
+- [x] E5c [S] ✓ D-861 SELF-HOST GENERIC YAPI ALANI İKAMESİ YOK (D-793'te ölçüldü, önceden var; İŞLEV-DIŞI da):
       `değişken k: Kutu<tam32> = Kutu { f: "a" };` (`yapı Kutu<T> { f: T; }`) → C T001 3:40, self OK; işlev eşi
       `Kutu<işlev() -> tam32> = Kutu { f: || "a" }` → C T001, self OK. C alan tipini beklenen tipten ikame eder
       (`substitusyon`); self alanı `T` görüp atlar (D-793'ün kuralı generic `T`yi JOKER sayar → yanlış-pozitif yok,
@@ -5275,6 +5275,18 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-861: E5c — self'te generic yapi alani (`f: T`) beklenen tipten IKAME edilir (C `substitusyon`, dar):
+  `alan_ikame_tn` alan tipi yalin tip parametresiyse (olculdu: `f: T` → TIP_BASIT) beklenen `Kutu<..>` dugumunun
+  karsilik gelen argumanini verir. Beklenen tip D-423'un `m4_*` isaretlemesinden; isaretleme YAPI_OLUSTUR'a
+  genisletildi ve yeni baglamlar (islev argumani, atama hedefi, alan degeri — ic ice literal) YALNIZ yapi literalini
+  isaretler (cesit yapicisinin M004/BL001 davranisi degismez). ⚠ ilk surum ikameyi "yalniz bilinen tip" ile
+  sinirliyordu; sabotaj SESSIZ kaldi → olculunce `Kutu<N> { f: M {..} }` / `Kutu<Renk> { f: 7 }` (C T001) kaciriyordu,
+  sinir kaldirildi. Ic ice isaretleme eklenince depo taramasi 2 sahte T001 buldu (cg_mono_nested_yapi,
+  cg_c6_001_jenerik: `Dis<T>.ic: Kutu<T>` alt literali `T` dizgisine ikame ediliyordu) → ikame sonucu cozulmemis
+  generic tasiyorsa (`tn_generic_icerir`) ikame YOK; tarama tekrar fark 0. Kalan muhafazakar kacirma:
+  `Kutu<Kutu<tam32>> { f: 3 }` (C T001). Fikstur `tc87_01_generic_alan_ikame.kem` 12 tani C ile birebir;
+  checker_diff 486/486; depo taramasi 1581 .kem fark 0; sabotaj 5/5 (ikame · ic ice isaret · generic korumasi ·
+  arguman · atama).
 - 2026-12-01 D-860: E5b — self'te annotasyonsuz baglamanin tipi DEGERDEN kaydedilir. Yapi literali → yapi adi
   (`bag_literal_tip`; generic yapi HARIC — tip argumani literalden cikarilmaz, E5c) → `k.n = "a"`, `q: metin = k.n`,
   `k.f = || "a"` T001. LAMBDA ya da kullanici islevi ADI → yeni `yerel_lam` yan dizisi (deger dugumu) + `yerel_fn`
