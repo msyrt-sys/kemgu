@@ -116,14 +116,30 @@ genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     ver tamam(icerik);
 }
 
-// Satir satir oku — Dizi<metin>.
-// SINIR: codepoint-aware split runtime gerek; v1 tum metni doner.
-// Kullanici metin_kes ile manuel parse edebilir.
+// Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); satir sonundaki bayt 13 (`\r`, CRLF dosyalar) atilir.
+// Son satir `\n` ile bitmiyorsa o da eklenir; bos dosya → bos dizi. UTF-8 guvenli: 10 ve 13 hicbir cok baytli
+// dizinin parcasi olamaz, bolme bayt duzeyinde yapilir.
+// [D-874] G19: onceki surum dosyayi HIC okumuyordu (3 satirlik dosya → `tamam([])`; olmayan dosya da `tamam([])`).
 genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    // v1: tek-elemanli dizi (tum icerik)
-    değişken bos: Dizi<metin> = [];
-    ver tamam(bos);
+    eğer değil dosya_var_mi(yol) { ver hata("dosya yok"); }
+    değişken icerik: metin = dosya_oku(yol);
+    değişken satirlar: Dizi<metin> = [];
+    değişken n: tam32 = metin_uzunluk(icerik);
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i <= n {
+        eğer i == n veya (metin_bayt(icerik, i) olarak tam32) == 10 {
+            eğer i < n veya i > bas {
+                değişken son: tam32 = i;
+                eğer son > bas ve (metin_bayt(icerik, son - 1) olarak tam32) == 13 { son = son - 1; }
+                dizi_ekle(satirlar, metin_kes(icerik, bas, son - bas));
+            }
+            bas = i + 1;
+        }
+        i = i + 1;
+    }
+    ver tamam(satirlar);
 }
 
 // =============================================================================
@@ -156,7 +172,9 @@ genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin> {
     değişken h: metin = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, satir);
-    dosya_yaz(h, "\n");
+    // [D-874] G19: KEMGU dizgisinde kaçış YOK (D-400/D-458) — `"\n"` iki karakterdir (`\` + `n`). Satır sonu baytı
+    // `kod_metin(10)` ile kurulur (ölçüldü: önceki sürüm `a b \ n` yazıp `tamam(3)` dönüyordu).
+    dosya_yaz(h, kod_metin(10));
     dosya_kapat(h);
     ver tamam(n + 1);
 }
