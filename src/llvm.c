@@ -7212,6 +7212,14 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 IfadeSonuc s = ifade_uret(g, d->veri.ver.deger, donus_tip);
                 g->beklenen_tip = eski_bt;
                 int rr = int_donustur(g, s.reg, s.tip, donus_tip);
+                /* [D-875] G20: görev lambdası (runtime i64 ABI) iç içe blokta İŞARETÇİ döndürünce `ret i64 %<ptr>`
+                 * yazılıyordu (geçersiz IR). Üst düzey `ver`de dönüş tipi gövdeden ptr çıkarsanır; iç içe kolda
+                 * çıkarım düşer ve dönüş i64 kalır → burada adres tamsayıya çevrilir (birleştir inttoptr yapar). */
+                if (s.tip && strcmp(s.tip, "ptr") == 0 && donus_tip && donus_tip[0] == 'i' &&
+                    strcmp(donus_tip, "i1") != 0) {
+                    rr = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = ptrtoint ptr %%%d to %s\n", rr, s.reg, donus_tip);
+                }
                 rho_tur_serbest_emit(g);     /* [D-775] döngü içi ver: önce tur bölgesi */
                 rho_yerel_serbest_emit(g);   /* F4.2b (d): dönüş değeri (rr) materyalize sonrası */
                 fprintf(g->out, "  ret %s %%%d\n", donus_tip, rr);
