@@ -12204,6 +12204,27 @@ işlev fs_kuyruk_emit(p: &değişken Ayr) -> tam32 {
 //   (codegen'in ==/!= dahil olanıyla çakışmasın); yapi_var_mi drop (codegen'inki
 //   yapi_idx ≡ checker yapi_idx_bul). checker.kem origin/main'de DEĞİŞMEMİŞ.
 // ============================================================================
+// [D-856] E4y: tanı listesini bas — aynı (kod, satır, sütun) yalnız BİR kez (C hata_raporla aynası; ayrıştırıcı ve
+// tip tanıları). Liste KAYITTA değil BASKIDA süzülür: "argümanda hata var mı" sayımı (D-791) th_kod büyümesine dayanır.
+işlev tani_listesi_yaz(kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(kod) {
+        değişken tekrar: mantıksal = yanlış;
+        değişken j: tam32 = 0;
+        iken j < i {
+            eğer dizi_al(sat, j) == dizi_al(sat, i) ve dizi_al(sut, j) == dizi_al(sut, i)
+                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i)) { tekrar = doğru; }
+            j = j + 1;
+        }
+        eğer değil tekrar {
+            yaz_str(dizi_al(kod, i)); yb(9);
+            yaz_tam(dizi_al(sat, i)); yb(9);
+            yaz_tam(dizi_al(sut, i)); yb(10);
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 // D-359: dump'ta düğüm adı. `küresel` C'de ayrı düğüm TİPİ değil — DUGUM_DEGISKEN
 // üzerinde bir BAYRAK (kuresel_mi) ve `--ast` onu "DEGISKEN" olarak basıyor.
 // Self-host ayrı bir "KURESEL" düğümü tutuyor (D-253; checker/codegen ona göre
@@ -19802,13 +19823,7 @@ işlev main() -> tam32 {
     // HIC bakmiyordu -> her parse hatasi sessizce "OK" oluyordu.
     değişken np: tam32 = dizi_boyut(p.ph_kod);
     eğer np > 0 {
-        değişken pi: tam32 = 0;
-        iken pi < np {
-            yaz_str(dizi_al(p.ph_kod, pi)); yb(9);
-            yaz_tam(dizi_al(p.ph_sat, pi)); yb(9);
-            yaz_tam(dizi_al(p.ph_sut, pi)); yb(10);
-            pi = pi + 1;
-        }
+        tani_listesi_yaz(p.ph_kod, p.ph_sat, p.ph_sut);   // [D-856]
         ver 0;
     }
     // [D-648] EMNIYET AGI — sayac > 0 ama tablo BOS ise SESSIZ KALMA.
@@ -19823,13 +19838,7 @@ işlev main() -> tam32 {
         kontrol_program(&değişken p, kok);
         değişken nh: tam32 = dizi_boyut(p.th_kod);
         eğer nh == 0 { yaz_str("OK"); yb(10); ver 0; }
-        değişken i: tam32 = 0;
-        iken i < nh {
-            yaz_str(dizi_al(p.th_kod, i)); yb(9);
-            yaz_tam(dizi_al(p.th_sat, i)); yb(9);
-            yaz_tam(dizi_al(p.th_sut, i)); yb(10);
-            i = i + 1;
-        }
+        tani_listesi_yaz(p.th_kod, p.th_sat, p.th_sut);   // [D-856]
         ver 0;
     }
     // ---- D-424: --llvm TİP KAPISI (C `ana.c` mode_llvm / D-337 aynası) ----

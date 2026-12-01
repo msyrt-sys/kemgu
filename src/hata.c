@@ -5,7 +5,32 @@
 static HataCallback g_hata_callback = NULL;
 static void *g_hata_callback_ctx = NULL;
 
+/* [D-856] E4y: AYNI tanı (kod, satır, sütun) bir analizde yalnız BİR kez raporlanır. Çağrı argümanları iki pas
+ * görür (D-320/D-375) ve modül yükleyici ile tip denetleyici aynı T040'ı ayrı ayrı bildirir → kullanıcıya yinelenen
+ * satırlar gidiyordu. Liste her geri çağırma kurulumunda (LSP/test analiz sınırı) sıfırlanır; CLI süreç başına tek
+ * analizdir. Sayaçlar (tip_kontrol hata_sayisi) ETKİLENMEZ — yalnız raporlama süzülür. */
+#define HATA_TEKIL_KAP 4096
+static int g_tekil_sayi = 0;
+static int g_tekil_sat[HATA_TEKIL_KAP];
+static int g_tekil_sut[HATA_TEKIL_KAP];
+static char g_tekil_kod[HATA_TEKIL_KAP][12];
+
+static int hata_tekil_gorulmus(int satir, int sutun, const char *kod) {
+    for (int i = 0; i < g_tekil_sayi; i++)
+        if (g_tekil_sat[i] == satir && g_tekil_sut[i] == sutun && strncmp(g_tekil_kod[i], kod, 11) == 0)
+            return 1;
+    if (g_tekil_sayi < HATA_TEKIL_KAP) {
+        g_tekil_sat[g_tekil_sayi] = satir;
+        g_tekil_sut[g_tekil_sayi] = sutun;
+        strncpy(g_tekil_kod[g_tekil_sayi], kod, 11);
+        g_tekil_kod[g_tekil_sayi][11] = '\0';
+        g_tekil_sayi++;
+    }
+    return 0;
+}
+
 void hata_callback_ayarla(HataCallback cb, void *ctx) {
+    g_tekil_sayi = 0;   /* [D-856] analiz sınırı */
     g_hata_callback = cb;
     g_hata_callback_ctx = ctx;
 }
@@ -37,6 +62,7 @@ void hata_raporla(
     const char *mesaj,
     const char *ipucu
 ) {
+    if (kod && hata_tekil_gorulmus(satir, sutun, kod)) return;   /* [D-856] */
     /* LSP/test toplama modu: callback varsa stderr yazma — sadece callback cagir. */
     if (g_hata_callback) {
         g_hata_callback(satir, sutun, kod, mesaj, ipucu, g_hata_callback_ctx);
