@@ -884,7 +884,11 @@
       yon ucu annotasyonu yarisi D-807'de kapandi (`ll_ic_tip`). Maskeledigi: test/gorev_rho/r08 yalniz
       YAPISAL (`KOSUM: yok`). Onarim: yakalama kaydina spawn yerindeki baglamanin `cg_aic`ini tasi; r08
       kosuma alinmali. G24 ile AYNI kok (yakalama kaydi tip bilgisi tasimiyor) — birlikte ele alinmali.
-- [ ] G22 [M] DRF: `&değişken Dizi<T>` GOREVE YAKALANIYOR (D-807 yol ustu, onceden var). OLCULDU:
+- [ ] G22 [M] ⏸ KARAR BEKLIYOR (D-877, Mehmet): DRF yarisi icin referansi TASIMAK yetmez (gosterilen dizi ana is
+      parcaciginda yazilabilir kalir) → muhafazakar cozum `görev_başlat` lambdasinin `&T`/`&değişken T` yakalamasini
+      REDDETMEK; mevcut DRF001..DRF007'nin hicbiri bu anlami tasimiyor → YENI TANI KODU (dil yuzeyi; G006 emsali).
+      Oneri: DRF008 "gorev kapanisi referans yakalayamaz (deger tasi ya da kanal kullan)".
+      ESKI: DRF: `&değişken Dizi<T>` GOREVE YAKALANIYOR (D-807 yol ustu, onceden var). OLCULDU:
       `değişken r: &değişken Dizi<tam32> = &değişken d;` + gorevde `dizi_ekle(r, j)` → iki checker da OK
       (D-505 yalniz `Dizi<T>` DEGERINI tasir; referans muaf), iki derleyicide kanit bayragi 1, kosum
       SEGV (exit 139; C ve self). (a) codegen: yakalanan referans uzerinden `dizi_ekle` cokuyor; (b) ASIL:
@@ -902,6 +906,12 @@
       DEGIL. Onarim (dil yuzeyi): isaretci-benzeri yukun gonderiminde degeri TASI (L002; D-505'in kanal
       karsiligi, `metin` degismez oldugu icin muaf). Etki alani once olculmeli (korpusta kanal yuku olarak
       `Dizi<T>` gonderen dosyalar).
+      D-877 OLCUMU: C onarimi tek blok (`kanal_gönder` deger tipi denetiminden sonra arguman TANIMLAYICI ve
+      `gorev_tasima_gerekli_dr && !gorev_tasima_muaf` ise `gorev_tasindi = 1`; D-505 ile ayni yuklem). Depoda kanal
+      kullanan 31 dosyanin YALNIZ 3'u degisiyor: test/gorev_rho/r07/r08/r11 → L002 (gonder + birlestir SONRASI
+      gonderenden okuma). Uc fikstur D-807 P5'in UAF kanitini olcmek icin BILEREK bu sekli kuruyor → kural gelince
+      iyi tiplenmis programda olusamaz; fiksturler yeniden tasarlanmali (L002 beklentisi + `--tip-atla` ile yapisal
+      kanit). Self aynasi (codegen.kem checker) da gerekli. Uygulanmadi (D-877'de olculup geri alindi).
 - [ ] G24 [M] ◐ SELF YARISI ✓ D-876 (yakalama kaydi yan kanallari tasiyor; olculen sekilde self 42). KALAN C:
       genel kapanis yolu (`define i32 @lambda_0` + `_tam`, olculdu: C 38) + D-808 bellek guvenligi (yakalanan diziye
       indeks atamasi ham GEP). Fikstur C onarimiyla birlikte (bugun codegen_diff'i C yuzunden kirardi).
@@ -5296,6 +5306,10 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-877: G22 + G23 olculdu, kod degisikligi yok. G22'nin DRF yarisi yeni tani kodu ister (dil yuzeyi) →
+  KARAR BEKLIYOR, oneri DRF008. G23 (R-KANAL gonderimde tasima) spec kurali, C onarimi tek blok; etki alani 31 kanal
+  dosyasinda 3 fikstur (gorev_rho r07/r08/r11 — D-807 P5 UAF kanitini bilerek gonder-sonra-oku ile kuruyor). Fikstur
+  yeniden tasarimi + self aynasi ile birlikte ayri artim; C degisikligi geri alindi.
 - 2026-12-01 D-876: G21 (+ G24 self yarisi) — self `lam_cap_tara` yakalanan baglamanin YAN KANALLARINI (eleman tipi,
   ikinci duzey eleman, `görev<T>`/`kanal<T>` ic tipi, referans hedefi, isaretsiz/metin/eleman-metin/eleman-isaretsiz
   bitleri) spawn yerinde paralel dizilere yazar; `lam_emit` yakalamayi kaydederken geri yukler. Onceden yalniz LLVM
