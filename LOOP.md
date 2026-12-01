@@ -706,7 +706,7 @@
 - [x] E4y [S] ✓ D-856 (tanilar raporlamada tekillesir) ARGÜMAN LAMBDASININ GÖVDESİ İKİ KEZ DENETLENİYOR: `uygula_g(|h| yok_iki())` → aynı T002 iki kez,
       İKİ TARAFTA AYNI (parite sorunu değil, kullanıcıya çift tanı). tc74_01 17:65 ×2 bunu SABİTLER — onarılınca
       fikstür beklentisi de güncellenmeli (sabitlenmiş gürültü, D-441 deseni). Kök ölçülmedi.
-- [ ] E4z [M] SELF-HOST İŞLEV-DIŞI UYUMLULUK BOŞLUKLARI (D-790 matrisinde ölçüldü, önceden var; üçü AYRI kök):
+- [ ] E4z [M] (a ✓ D-857; KALAN b + c) SELF-HOST İŞLEV-DIŞI UYUMLULUK BOŞLUKLARI (D-790 matrisinde ölçüldü, önceden var; üçü AYRI kök):
       (a) `dizi_ekle(d, "a")` / `dizi_yaz(d, 0, "a")` (d: `Dizi<tam32>`) → C T001, self OK: eleman tipi HİÇ
       denetlenmiyor (lambdaya özgü değil; self'te bu iki yerleşik için T001 noktası YOK). Çalışma zamanı sonucu
       ölçülmedi. (b) `a == "x"` (a: tam32) → C T001 "ikili operator iki tarafi ayni tip olmali", self OK: eşitlik
@@ -5269,3 +5269,9 @@
   degismez. Self: `tani_listesi_yaz` (ayristirici + tip tanilari) BASKIDA suzer — kayitta suzmek D-791'in "argumanda
   hata var mi" sayimini bozardi. Yan kazanc: tc48_68 ayristirici ~96 yinelenen satiri tekillesti. checker_diff 481/481;
   sabotaj (C tekillestirme yok) → 466/481.
+- 2026-12-01 D-857: E4z-a — self `dizi_ekle` / `dizi_yaz` eleman tipini HIC denetlemiyordu (C T001, self OK). Yerlesik
+  arguman dongusune C aynasi eklendi: deger, Dizi'nin eleman tipi BAGLAMINDA cikarsanir (literal uyarlamasi
+  `Dizi<tam64>`e `1` → OK), iki taraf biliniyor ve farkliysa T001 (konum: deger argumani); `&`/`&değişken` dizi tipi
+  soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
+  checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
+  ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
