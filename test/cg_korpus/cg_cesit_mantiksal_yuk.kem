@@ -1,0 +1,20 @@
+// [D-862] E4r: çeşit `mantıksal` yükü C ile AYNI yerleşimde (i1): yapıcıda daraltılır, `eşleş` bağlamasında
+// i32ye genişletilir (D-747 seçimlik/sonuç aynası). Generic çeşit, yapı alanı, dizi elemanı, hem doğru hem yanlış.
+// Beklenen çıkış 42.
+çeşit Secim<T> { Hic, Var(T) }
+çeşit Olay { Yok, Ozel(tam32, mantıksal) }
+yapı Kap { o: Olay; n: tam32; }
+işlev b_al(s: Secim<mantıksal>) -> tam32 {
+    eşleş s { Secim::Hic => { ver 1; } Secim::Var(b) => { eğer b { ver 10; } ver 3; } }
+}
+işlev o_al(o: Olay) -> tam32 {
+    eşleş o { Olay::Yok => { ver 0; } Olay::Ozel(k, b) => { eğer b { ver k; } ver 0 - k; } }
+}
+işlev main() -> tam32 {
+    değişken s: Secim<mantıksal> = Secim::Var(doğru);
+    değişken k: Kap = Kap { o: Olay::Ozel(7, doğru), n: 2 };
+    değişken d: Dizi<Olay> = [];
+    dizi_ekle(d, Olay::Ozel(5, yanlış));
+    dizi_ekle(d, k.o);
+    ver b_al(s) + o_al(k.o) + o_al(dizi_al(d, 0)) + o_al(dizi_al(d, 1)) + k.n + 21;
+}

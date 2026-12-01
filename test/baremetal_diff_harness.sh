@@ -309,6 +309,64 @@ else
     fi
 fi
 
+# ---- (6) KABUK + BLOK BİRLEŞİK x86 BİRİMLERİ (E4r, D-862) ----
+# NEDEN: dalga 12'nin kabuk/blok birimleri yalnız birleşik --check + QEMU açılışlarıyla ölçülüyordu;
+# C çeşidi ADLANDIRIR (`define %Olay @f`), self satır içi yazar — define karşılaştırması bu yüzden
+# kurulmamıştı. ir_donus_karsilastir.py adlı tipi gövdesiyle açar (aarch64 (1) ile aynı araç).
+# Ölçüldü: blok ilk koşuda eşleşti; kabukta çeşit `mantıksal` yükü C i1 / self i32 ayrışıyordu
+# (karışık bağlamada ABI uyuşmazlığı) → self ll_tip_alan'a geçti (D-862).
+# Parça listesi + derleme bayrağı TEK KAYNAKTAN: bm_x86_uefi_harness.sh (RT + kaynak başına ekler).
+# Desen çapalı: biçim değişirse liste BOŞ döner → KIRMIZI (sessiz atlama yok, D-675).
+UEFI_RT=$(sed -n 's/^RT="\(.*\)"$/\1/p' test/bm_x86_uefi_harness.sh | head -1)
+UEFI_KABUK_EK=$(sed -n 's/^ kem_os_x86_kabuk\.kem) RT="\$RT \(.*\)" ;;$/\1/p' test/bm_x86_uefi_harness.sh)
+UEFI_BLOK_EK=$(sed -n 's/^ kem_os_x86_blok\.kem) RT="\$RT \(.*\)" ;;$/\1/p' test/bm_x86_uefi_harness.sh)
+for ub in kabuk blok; do
+    if [ -z "$UEFI_RT" ] || [ -z "$UEFI_KABUK_EK" ] || [ -z "$UEFI_BLOK_EK" ]; then
+        echo "  🔴 BİRLEŞİK x86 $ub — bm_x86_uefi_harness.sh'tan parça listesi okunamadı"; fail=$((fail+1)); continue
+    fi
+    # kabuk VARSAYILAN olarak tahliyeli derlenir (D-847): runtime + `--tahliye` bayrağı.
+    if [ "$ub" = kabuk ]; then ub_ek="runtime/kem_tahliye.kem $UEFI_KABUK_EK"; ub_bay="--tahliye"
+    else ub_ek="$UEFI_BLOK_EK"; ub_bay=""; fi
+    ub_dosya="$UEFI_RT $ub_ek test/ornekler/kem_os_x86_$ub.kem"
+    ub_eksik=""; for d in $ub_dosya; do [ -f "$d" ] || ub_eksik="$ub_eksik $d"; done
+    if [ -n "$ub_eksik" ]; then echo "  🔴 BİRLEŞİK x86 $ub — dosya YOK:$ub_eksik"; fail=$((fail+1)); continue; fi
+    cat $ub_dosya > "$TMP/u_$ub.kem"
+    python3 test/x86_heap_bagla.py "$TMP/u_$ub.kem" || { echo "  🔴 BİRLEŞİK x86 $ub — heap bağlama başarısız"; fail=$((fail+1)); continue; }
+    "$KEMGU" --llvm $ub_bay --mimari x86_64-none "$TMP/u_$ub.kem" > "$TMP/u_${ub}_c.ll" 2> "$TMP/u_${ub}_c.err"; urc=$?
+    ir_uret "$TMP/u_${ub}_s.ll" "$CODEGEN" --llvm $ub_bay --mimari x86_64-none "$TMP/u_$ub.kem"; usr=$?
+    if [ "$urc" -ne 0 ] || head -1 "$TMP/u_${ub}_c.ll" 2>/dev/null | grep -q "hata\[" || [ ! -s "$TMP/u_${ub}_c.ll" ]; then
+        echo "  🔴 BİRLEŞİK x86 $ub — C oracle DERLEYEMEDİ (rc=$urc) — birim ÖLÇÜLEMEDİ:"
+        grep -m3 "hata\[" "$TMP/u_${ub}_c.err" "$TMP/u_${ub}_c.ll" 2>/dev/null | sed 's/^/      /'
+        fail=$((fail+1)); continue
+    fi
+    if [ "$usr" -eq 124 ] || [ "$usr" -eq 137 ]; then
+        echo "  🔴 BİRLEŞİK x86 $ub — KEMGU IR URETIMI ASILDI/OLDURULDU (rc=$usr)"; fail=$((fail+1)); continue
+    fi
+    [ -s "$TMP/u_${ub}_s.ll" ] || { echo "  🔴 BİRLEŞİK x86 $ub — KEMGU codegen IR üretemedi"; fail=$((fail+1)); continue; }
+    python3 tests/qemu/ir_donus_karsilastir.py "$TMP/u_${ub}_c.ll" "$TMP/u_${ub}_s.ll" || { echo "  🔴 BİRLEŞİK x86 $ub — IR okunamadı"; fail=$((fail+1)); continue; }
+    uc=$(grep -m1 "target triple" "$TMP/u_${ub}_c.ll"); us=$(grep -m1 "target triple" "$TMP/u_${ub}_s.ll")
+    ua=$(grep -c "asm sideeffect" "$TMP/u_${ub}_c.ll"); usa=$(grep -c "asm sideeffect" "$TMP/u_${ub}_s.ll")
+    uv=$(grep -cE "load volatile|store volatile" "$TMP/u_${ub}_c.ll"); usv=$(grep -cE "load volatile|store volatile" "$TMP/u_${ub}_s.ll")
+    ui=$(grep -c "inttoptr" "$TMP/u_${ub}_c.ll"); usi=$(grep -c "inttoptr" "$TMP/u_${ub}_s.ll")
+    un=$(grep -c ") noredzone {" "$TMP/u_${ub}_c.ll"); usn=$(grep -c ") noredzone {" "$TMP/u_${ub}_s.ll")
+    ud=$(grep -c "^define" "$TMP/u_${ub}_c.ll"); usd=$(grep -c "^define" "$TMP/u_${ub}_s.ll")
+    grep -o 'asm sideeffect "[^"]*", "[^"]*"' "$TMP/u_${ub}_c.ll" | sort > "$TMP/u_${ub}_c.a"
+    grep -o 'asm sideeffect "[^"]*", "[^"]*"' "$TMP/u_${ub}_s.ll" | sort > "$TMP/u_${ub}_s.a"
+    if [ "$uc" = "$us" ] && diff -q "$TMP/u_${ub}_c.d" "$TMP/u_${ub}_s.d" >/dev/null 2>&1 \
+       && [ "$ua" -eq "$usa" ] && diff -q "$TMP/u_${ub}_c.a" "$TMP/u_${ub}_s.a" >/dev/null 2>&1 \
+       && [ "$uv" -gt 0 ] && [ "$uv" -eq "$usv" ] && [ "$ui" -gt 0 ] && [ "$ui" -eq "$usi" ] \
+       && [ "$un" -gt 0 ] && [ "$un" -eq "$ud" ] && [ "$usn" -eq "$usd" ]; then
+        echo "  ✅ BİRLEŞİK x86 $ub — $(wc -l <"$TMP/u_${ub}_c.d") işlev (dönüş ABI'si açılmış), $ua satıriçi asm, $uv volatile, $ui inttoptr, noredzone $un/$ud, üçlü eşleşti"
+        pass=$((pass+1))
+    else
+        echo "  🔴 BİRLEŞİK x86 $ub — işlev C=$(wc -l <"$TMP/u_${ub}_c.d") KEMGU=$(wc -l <"$TMP/u_${ub}_s.d") · asm C=$ua KEMGU=$usa · volatile C=$uv KEMGU=$usv · inttoptr C=$ui KEMGU=$usi · noredzone C=$un/$ud KEMGU=$usn/$usd"
+        [ "$uc" = "$us" ] || echo "      üçlü: C=[$uc] KEMGU=[$us]"
+        diff "$TMP/u_${ub}_c.d" "$TMP/u_${ub}_s.d" 2>/dev/null | head -5 | sed 's/^/      /'
+        diff "$TMP/u_${ub}_c.a" "$TMP/u_${ub}_s.a" 2>/dev/null | head -5 | sed 's/^/      /'
+        fail=$((fail+1))
+    fi
+done
+
 # x86_64 MİMARİ dosyalarının SINIFLANDIRMA denetimi — aarch64 döngüsünün ikizi.
 # Her biri Makefile x86 CAT listesinde GEÇMELİ; geçmeyen dosya kapı dışında
 # kalır (D-675 sınıfı sessiz körlük).

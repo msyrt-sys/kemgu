@@ -2713,7 +2713,7 @@ işlev cesit_struct_ir(p: &değişken Ayr, ad: metin) -> metin {
     değişken i: tam32 = 0;
     iken i < cs {
         r = metin_birlestir(r, ", ");
-        r = metin_birlestir(r, ll_tip(p, dizi_al(p.cocuk, cb + i)));
+        r = metin_birlestir(r, ll_tip_alan(p, dizi_al(p.cocuk, cb + i)));   // [D-862] E4r: mantıksal → i1 (C)
         i = i + 1;
     }
     ver metin_birlestir(r, "}");
@@ -8661,6 +8661,13 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                             değişken pv2: metin = reg_str(yeni_reg(p));
                             yaz_str("  "); yaz_str(pv2); yaz_str(" = extractvalue "); yaz_str(sty);
                             yaz_str(" "); yaz_str(sval); yaz_str(", "); yaz_str(tam64_str(pf3 olarak tam64)); yb(10);
+                            // [D-862] E4r: çeşit `mantıksal` yuvası i1 (C ile aynı yerleşim); yerel bağlama
+                            // self'in mantıksal temsiline (i32) genişletilir — D-747'nin seçimlik/sonuç aynası.
+                            eğer metin_esit(pt2, "i1") {
+                                değişken zx2: metin = reg_str(yeni_reg(p));
+                                yaz_str("  "); yaz_str(zx2); yaz_str(" = zext i1 "); yaz_str(pv2); yaz_str(" to i32"); yb(10);
+                                pv2 = zx2; pt2 = "i32";
+                            }
                             değişken ba2: metin = reg_str(yeni_reg(p));
                             yaz_str("  "); yaz_str(ba2); yaz_str(" = alloca "); yaz_str(pt2); yb(10);
                             yaz_str("  store "); yaz_str(pt2); yaz_str(" "); yaz_str(pv2);
@@ -11688,10 +11695,11 @@ işlev tah_hazirla(p: &değişken Ayr) -> tam32 {
 
 // [D-841] E4k-A4a-1: iş listesini boşaltan döngü ÜRETİLİR (runtime'da dolaylı çağrı yok — çekirdek .kem
 // runtime'ı ham işlev işaretçisinden çağıramaz). C `tahliye_yuruyuculeri_emit` ile birebir metin.
-işlev tah_isle_emit() -> tam32 {
+işlev tah_isle_emit(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i32 @kdl_tahliye_is_al(ptr, ptr, ptr)"); yb(10);
     yaz_str("declare ptr @kdl_tahliye_dizi_eleman(ptr, i32)"); yb(10);
-    yaz_str("define internal void @"); yb(34); yaz_str("kdl.tasi.isle"); yb(34); yaz_str("(ptr %t) {"); yb(10);
+    yaz_str("define internal void @"); yb(34); yaz_str("kdl.tasi.isle"); yb(34); yaz_str("(ptr %t)");
+    yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-862] D-704 değişmezi
     yaz_str("giris:"); yb(10);
     yaz_str("  %fs = alloca ptr"); yb(10);
     yaz_str("  %ns = alloca ptr"); yb(10);
@@ -11727,7 +11735,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
     yb(10); yaz_str("; [D-829] E4k-A1b tahliye yuruyuculeri (--tahliye-uret)"); yb(10);
     yaz_str("declare void @kdl_tahliye_metin(ptr, ptr)"); yb(10);
     yaz_str("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)"); yb(10);
-    tah_isle_emit();   // [D-841]
+    tah_isle_emit(p);   // [D-841]
     değişken i: tam32 = 0;
     iken i < n {
         değişken ad: metin = dizi_al(d.ad, i);
@@ -11746,7 +11754,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
             th_uyeler(p, d, i, mt, mi, mv);
             yaz_str("define void @"); yb(34); yaz_str("kdl.tasi.");
             eğer cesit { yaz_str("c."); } değilse { yaz_str("y."); }
-            yaz_str(ad); yb(34); yaz_str("(ptr %t, ptr %yer) {"); yb(10);
+            yaz_str(ad); yb(34); yaz_str("(ptr %t, ptr %yer)"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-862]
             yaz_str("giris:"); yb(10);
             eğer cesit == yanlış {
                 değişken a: tam32 = 0;
@@ -11815,7 +11823,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
                 değişken t: tam32 = dizi_al(d.ktn, r);
                 değişken s: tam32 = th_sinif(p, t);
                 yaz_str("define void @"); yb(34); yaz_str("kdl.tasi."); yaz_str(dizi_al(d.kan, r)); yb(34);
-                yaz_str("(ptr %t, ptr %yer) {"); yb(10); yaz_str("giris:"); yb(10);
+                yaz_str("(ptr %t, ptr %yer)"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10); yaz_str("giris:"); yb(10);   // [D-862]
                 eğer s == 2 {
                     yaz_str("  call void @kdl_tahliye_dizi(ptr %t, ptr %yer, ptr ");
                     th_yuruyucu_yaz(p, d, th_cocuk(p, t, 0));

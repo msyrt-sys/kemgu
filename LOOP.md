@@ -740,7 +740,10 @@
       (`substitusyon`); self alanı `T` görüp atlar (D-793'ün kuralı generic `T`yi JOKER sayar → yanlış-pozitif yok,
       tc78_01'deki `Kutu { f: || 1 }` pozitifi bunu ölçer). D-423'ün `m4_*` (çeşit yükü) ikamesinin yapı alanı
       karşılığı. Kapı: checker_diff.
-- [ ] E4r [S] Yapisal kapilar cesit donduren islevleri olcemiyor: C cesidi ADLANDIRIR (`define %GcIstek @f`),
+- [ ] E4r-b [S] C KUSURU (D-862 yol ustu olculdu): `çeşit X { A, B(boş) }` C'de `%X = type { i8, void }` = GECERSIZ IR
+      ("void type only allowed for function results"); self `{i8, i8}` (D-426 ll_tip_alan) ve calisiyor. D-426'nin
+      `yapı K { a: boş }` notuyla ayni sinif (C `05_yapi`). Onarim: C cesit payload yuvasinda birim tip i8.
+- [x] E4r [S] ✓ D-862 Yapisal kapilar cesit donduren islevleri olcemiyor: C cesidi ADLANDIRIR (`define %GcIstek @f`),
       self satir ici yazar (`define {i8, i64, ...} @f`; D-439 temsil farki, davranissal olarak esdeger). Bu yuzden
       kabuk/blok birlesik birimleri (dalga 12) baremetal_diff disinda — yalniz birlesik --check + C/self QEMU
       acilislariyla olculuyor. Oneri: kapida C'de tanimlanip self'te tanimlanmayan `%Ad` tiplerini govdeleriyle
@@ -5275,6 +5278,16 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-862: E4r — baremetal_diff'e bolum (6): kabuk + blok birlesik x86 birimleri (parca listesi + `--tahliye`
+  bayragi TEK KAYNAKTAN bm_x86_uefi_harness.sh'tan; desen bozulursa KIRMIZI). ir_donus_karsilastir.py adli cesit
+  tipini govdesiyle acar (aarch64 (1) ile ayni arac — dalga 20'de eklenmisti). Olculen: blok ilk kosuda esit; kabukta
+  iki GERCEK ayrisma. (a) cesit `mantıksal` yuku C i1 / self i32 (`klavye_bayt` vb. 5 islev) — karisik baglamada
+  (D-821 CS/SC) ABI uyusmazligi; self `cesit_struct_ir` → `ll_tip_alan` (D-747 ayni kural), `eşleş` baglamasi zext
+  (seçimlik/sonuç aynasi), yapicida int_uydur zaten daraltiyordu. (b) uretilen tahliye islevleri (`kdl.tasi.*`, 65
+  adet) IKI derleyicide de `noredzone` TASIMIYORDU — D-704 degismezi ("her define") ihlali; uc emisyon noktasina
+  `fn_oznitelik_eki` eklendi (C + self). Yol ustu: C `boş` yuklu cesitte gecersiz IR (E4r-b). Fikstur
+  cg_cesit_mantiksal_yuk.kem (generic cesit · yapi alani · dizi elemani; exit 42 C=self). baremetal_diff 42/42 ·
+  codegen_diff 237/237 · yapi_diff 215/215; sabotaj 4/4 (yerlesim · zext · C noredzone · self noredzone).
 - 2026-12-01 D-861: E5c — self'te generic yapi alani (`f: T`) beklenen tipten IKAME edilir (C `substitusyon`, dar):
   `alan_ikame_tn` alan tipi yalin tip parametresiyse (olculdu: `f: T` → TIP_BASIT) beklenen `Kutu<..>` dugumunun
   karsilik gelen argumanini verir. Beklenen tip D-423'un `m4_*` isaretlemesinden; isaretleme YAPI_OLUSTUR'a
