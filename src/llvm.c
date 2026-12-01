@@ -7653,7 +7653,15 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                         const char *cast =
                             (strcmp(heap_et, "i64") == 0 ||
                              strcmp(heap_et, "ptr") == 0) ? heap_et : "i32";
+                        /* [D-878] G25: eleman tipi `Dizi<T>` ise değere BEKLENEN tipi geçir — yoksa bağlamsız
+                         * `[..]` literali DUGUM_DIZI_OLUSTUR'un YIĞIN `[N x T]` yoluna düşer ve heap dizisine yığın
+                         * işaretçisi yazılır (`dd[0] = [40, 2]` → okuma SEGV, ölçüldü). D-572'nin indeks-atama
+                         * karşılığı; `dizi_yaz(dd, 0, [..])` yolu zaten bağlam veriyordu. DAR: yalnız dizi eleman. */
+                        const Dugum *eski_bt2 = g->beklenen_tip;
+                        const Dugum *el_ast2 = heap_dizi_eleman_ast(g, hedef->veri.indeks.nesne);
+                        if (el_ast2 && el_ast2->tip == DUGUM_TIP_DIZI) g->beklenen_tip = el_ast2;
                         IfadeSonuc v = ifade_uret(g, d->veri.atama.deger, cast);
+                        g->beklenen_tip = eski_bt2;
                         int vr = int_donustur_im(g, v.reg, v.tip, cast,
                                                  v.isaretsiz);
                         fprintf(g->out,
