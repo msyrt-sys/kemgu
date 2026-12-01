@@ -12759,7 +12759,15 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         p.odunc_arg = 0 - 1;
         eğer odunc_tip_mi(fn_ptip_bul(p, fad, a - 1)) { p.odunc_arg = arg; }
         değişken th_arg: tam32 = dizi_boyut(p.th_kod);   // [D-791] argümanda hata var mı
+        // [D-859] E5a: argümandaki dizi literali İKİNCİ geçişte parametrenin eleman tipine karşı denetlenir (C:
+        // pas 2 `tip_belirle_beklenen(arg, param)`). Dizgi bağlamı + işlev türü kuralı için düğüm bağlamı.
+        değişken pt_d: metin = fn_ptip_bul(p, fad, a - 1);
+        değişken eski_db2: metin = p.dizi_bek;
+        eğer metin_baslar(pt_d, "Dizi<") { p.dizi_bek = dizi_ic_tip(pt_d); }
+        p.dizi_bek_tn = dizi_eleman_tn(p, fn_ptn_bul(p, fad, a - 1));
         kontrol_dugum(p, arg);
+        p.dizi_bek_tn = 0 - 1;
+        p.dizi_bek = eski_db2;
         p.odunc_arg = eski_oa2;
         değişken pt: metin = fn_ptip_bul(p, fad, a - 1);
         // [D-711 turbofish] açık bağlama: param tipi İKAME edilmiş tiptir
@@ -17093,13 +17101,26 @@ işlev yerel_topla(p: &değişken Ayr, idx: tam32) -> tam32 {
     iken i < cs { yerel_topla(p, dizi_al(p.cocuk, cb + i)); i = i + 1; }
     ver 0;
 }
-// İfade alt-ağacında T002 (tanımsız) + DEGISKEN/SABIT T001. Tip/desen/yol atla.
+// [D-859] E5a: dizi eleman bağlamı (`dizi_bek`) ÇAĞRI sınırında KESİLİR — bildirimin bağlamı argümanın içine
+// sızıyordu (`değişken d: Dizi<tam32> = [f(["a", "b"])]` → sahte T013, geçerli program reddediliyordu). Argümanın
+// bağlamı parametre tipinden kurulur (C ikinci geçiş; aşağıda kullanıcı işlevi argüman döngüsü). Çağrı dalının çok
+// sayıda çıkışı olduğu için kesme bu ince sarmalayıcıda yapılır.
 işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
+    eğer metin_esit(dizi_al(p.a_ad, idx), "CAGRI") {
+        değişken eski_db: metin = p.dizi_bek;
+        p.dizi_bek = "?";
+        kontrol_dugum_ic(p, idx);
+        p.dizi_bek = eski_db;
+        ver 0;
+    }
+    ver kontrol_dugum_ic(p, idx);
+}
+// İfade alt-ağacında T002 (tanımsız) + DEGISKEN/SABIT T001. Tip/desen/yol atla.
+işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ad: metin = dizi_al(p.a_ad, idx);
     // [D-793] Ebeveynin BU düğüme verdiği dizi eleman bağlamı (tip düğümü) burada TÜKETİLİR:
-    // torunlara sızmaz. `dizi_bek` dizgisi sızar (ölçüldü: annotasyonlu dizinin bağlamı
-    // çağrı argümanına geçip `[f(["a"])]`de sahte T013 üretiyor — ayrı LOOP kalemi);
-    // işlev türü kuralı o sızıntıyı miras almasın diye ayrı ve dar taşınır.
+    // torunlara sızmaz. `dizi_bek` dizgisi torunlara geçer ama ÇAĞRI sınırında kesilir
+    // (`kontrol_dugum`, D-859); işlev türü kuralı ayrı ve dar taşınır.
     değişken dbt: tam32 = p.dizi_bek_tn;
     p.dizi_bek_tn = 0 - 1;
     // [D-723] satıriçi_asm C SIRASIYLA: G002 → AS001 → çıktılar → girdiler

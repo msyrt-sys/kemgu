@@ -717,7 +717,7 @@
       `[1 + yok(), "a"]` C yalnız T002, self T002+T013 (önceden ikisi de art arda basıyordu = tesadüfen AYNI). Aynı
       artım dört şekil sınıfını AYNI yaptı (`[yok(), 1]` · `[|| yok(), || 1]` · `[[yok()], [1]]` · `[|x: Yokk| 1, ..]`).
       (c) onarılınca bu şekil kendiliğinden AYNI olur; D-793 depo taramasında (1338 `.kem`) hiçbir dosyada yok.
-- [ ] E5a [S] SELF-HOST DİZİ BAĞLAMI ÇAĞRI ARGÜMANINA SIZIYOR + ARGÜMAN PARAMETRE TİPİYLE BAĞLAMLANMIYOR (D-793'te
+- [x] E5a [S] ✓ D-859 SELF-HOST DİZİ BAĞLAMI ÇAĞRI ARGÜMANINA SIZIYOR + ARGÜMAN PARAMETRE TİPİYLE BAĞLAMLANMIYOR (D-793'te
       ölçüldü, önceden var): `değişken d: Dizi<tam32> = [f(["a", "b"])];` (f: `Dizi<metin>`) → C OK, self T013 ×4 —
       GEÇERLİ PROGRAMI REDDEDİYOR (her eleman iki kez: argümanlar iki geçişte geziliyor). Kök: `dizi_bek` dizgisi
       bildirimden kurulup alt ağacın TAMAMINA geçiyor (çağrı argümanı, kapanış gövdesindeki atama da onu görür).
@@ -5275,6 +5275,13 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-859: E5a — self'te dizi eleman baglami (`dizi_bek`) CAGRI sinirinda kesilir (`kontrol_dugum` ince
+  sarmalayicisi; cagri dalinin cok sayida cikisi var) ve kullanici islevi argumaninin baglami PARAMETRE tipinin ELEMAN
+  tipinden kurulur (C ikinci gecis). ⚠ ilk denemede baglama tam `Dizi<metin>` konmustu — `dizi_bek` ELEMAN tipini tasir
+  (DEGISKEN dali da oyle kurar), ic dizi girisinde bek "Dizi<metin>" kalinca sahte T013 surdu; olculerek bulundu.
+  Fikstur `tc85_01_dizi_baglam_cagri.kem`: once 5 sahte T013 + 1 kacirma, sonra C ile birebir (ic ice cagri · metot
+  argumani · `ver` · ic ice dizi · yerlesik argumani · islev tipli es). checker_diff 485/485; sabotaj 2/2 (kesme yok ·
+  parametre baglami yok → ikisi de kirmizi).
 - 2026-12-01 D-858: E4z-b + E4z-c — self'te ikili tip uyumu. (b) aritmetik / sirali karsilastirma / esitlik iki tarafi AYNI
   tip olmali (C kontrol_ikili_sayisal / OP_ESIT / OP_KUCUK T001 aynasi; konum IKILI dugumu). Yeni `t001_ikili_kontrol`
   operand tiplerini C'nin literal uyarlama sirasiyla belirler (`ikili_tipleri`, D-732: `a == 2`, `7 != b` gecer),

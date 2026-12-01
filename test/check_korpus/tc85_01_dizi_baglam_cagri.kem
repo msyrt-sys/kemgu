@@ -1,0 +1,21 @@
+// [D-859] E5a: dizi eleman bağlamı (`dizi_bek`) ÇAĞRI argümanına SIZMAZ — argümanın bağlamı PARAMETRE tipinden
+// kurulur (C ikinci geçiş). Self önceden bildirimin bağlamını (`Dizi<tam32>`) argüman dizisine sızdırıp geçerli
+// programda sahte T013 basıyordu (5 konum) ve parametre bağlamını kurmadığı için gerçek hatayı (`f([2])`) kaçırıyordu.
+// POZİTİF: iç içe çağrı, metot argümanı, `ver` bağlamı, iç içe dizi, yerleşik argümanı. NEGATİF: `f([2])` → T013; işlev tipli eşi
+// `fi([|| 1, || "a"])` → T013 ×2 (C ikinci geçiş sırası).
+yapı K { n: tam32; }
+uygula K { işlev al(kendin, x: Dizi<metin>) -> tam32 { ver 1; } }
+işlev f(x: Dizi<metin>) -> tam32 { ver 1; }
+işlev g(x: tam32) -> tam32 { ver x; }
+işlev fi(x: Dizi<işlev() -> metin>) -> tam32 { ver 1; }
+işlev h() -> Dizi<tam32> { ver [g(f(["a"]))]; }
+işlev main() -> tam32 {
+    değişken k: K = K { n: 1 };
+    değişken d: Dizi<tam32> = [g(f(["a", "b"])), k.al(["c"])];
+    değişken m: Dizi<Dizi<tam32>> = [[f(["x"])]];
+    değişken z: Dizi<tam32> = [f([2])];
+    dizi_ekle(d, f(["q"]));
+    değişken w: Dizi<tam32> = [fi([|| "a"])];
+    değişken e: tam32 = fi([|| 1, || "a"]);
+    ver dizi_al(d, 0) + dizi_boyut(h()) + dizi_boyut(m) + dizi_al(z, 0) + dizi_al(w, 0) + e;
+}
