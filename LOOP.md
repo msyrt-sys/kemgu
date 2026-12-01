@@ -919,6 +919,10 @@
       sessiz baslik bozulmasi; self dogru (`kdl_dizi_yaz`). Yakalanan kaba baglamsiz literal yazma (`dizi_yaz(dd, 0,
       [40, 2])`, dd yakalanan) da C'de SEGV. `güvensiz` YOK, `--check` temiz. Onarim ayni yerde: C yakalama kaydi
       dizinin heap-ligini/eleman tipini tasimali.
+- [ ] G31 [S] `calistir_arm_ag_yalitim` -j10 YUKUNDE ARALIKLI KIRMIZI (D-876 tam takiminda olculdu): kvm turunda
+      `struct.unpack('!I', akim.read(4))` bos akim okudu (tests/qemu/arm_ag_yalitim.py:31) — pcap/soket akisi
+      yazilmadan okunuyor. Tek basina iki kez ust uste yesil. Onarim: akim okumasini tam 4 bayt gelene kadar
+      (zaman asimli) bekle; ayni desen ag_iki_konuk'ta D-852'de kapatilmisti.
 - [ ] G25 [S] C: INDEKS ATAMASINDA BAGLAMSIZ DIZI LITERALI YIGIN DIZISINE DUSUYOR (D-808 yol ustu, onceden var;
       BELLEK GUVENLIGI). OLCULDU (gorev YOK, main'de): `değişken dd: Dizi<Dizi<tam32>> = [[1]]; dd[0] = [40, 2];` →
       C `alloca [2 x i32]` → heap dizisine YIGIN isaretcisi yaziliyor → `dizi_al(dizi_al(dd, 0), 0)` SEGV (ASan),
