@@ -235,8 +235,8 @@ noktalar: bildirim/`sabit` (D-790) · işlev ve metot argümanı (D-791) · `ver
 dizgisi "?" iken tip DÜĞÜMÜ `aktif_donus_tn` kullanılır, kapanış blok gövdesinde -1) · atama
 (yerel/alan/göze; hedef tip DÜĞÜMÜ `hedef_tn`), yapı alanı ve dizi literali (D-793). Dizi
 elemanının bağlam DÜĞÜMÜ `dizi_bek_tn` YALNIZ doğrudan çocuğa geçer (ebeveyn kurar, `kontrol_dugum`
-girişte tüketir) — `dizi_bek` dizgisi alt ağaca SIZAR ve çağrı argümanında sahte T013 üretir
-(E5a); yeni bir bağlam eklerken sızan dizgiyi değil düğüm kenarını kullan. Bağlamsız dizide
+girişte tüketir). `dizi_bek` dizgisi (ELEMAN tipi) alt ağaca geçer ama ÇAĞRI sınırında kesilir ve
+argümanda parametre tipinden yeniden kurulur (E5a, D-859); yeni bir bağlam eklerken düğüm kenarını kullan. Bağlamsız dizide
 referans ilk elemandır (`islev_tur_uyumsuz_se`). Annotasyonsuz yapı/işlev bağlaması (E5b) ve
 generic yapı alanı ikamesi (E5c) self'te tipsiz → oralarda self `--check` OK'u kanıt DEĞİLDİR.
 C tarafında: değer tipi HATA içeriyorsa (iç içe dâhil) uyumsuzluk tanısı basılmaz
