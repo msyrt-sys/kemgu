@@ -15,7 +15,7 @@ import os
 import subprocess
 import sys
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # [D-864] Belge ORTAMDAN BAĞIMSIZ: Makefile QEMU/OVMF varsa paket deposu önkoşulunu ekliyor (PAKET_DEPOSU_ON);
 # yoksa birçok kapının girdi kümesi küçülüyordu (ölçüldü: `selfhost` 124 → 111 kapı) ve CI "bayat" diyordu.
@@ -48,7 +48,9 @@ def kem_dosyalari():
 def metin_uret(tuketici):
     dizinler = defaultdict(list)
     for f in kem_dosyalari():
-        dizinler[str(Path(f).parent)].append(f)
+        # [D-864] PurePosixPath: Windows'ta `str(Path(..).parent)` ters bölü üretiyordu (`drivers\\acilis`) →
+        # Windows CI belgeyi "bayat" buldu (#337, ölçüldü).
+        dizinler[PurePosixPath(f).parent.as_posix()].append(f)
     satirlar = [
         "# Kapı-Yüzey Haritası (ÜRETİLİR — elle düzenleme)",
         "",
