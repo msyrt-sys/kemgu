@@ -10002,8 +10002,10 @@ static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
     fputs("declare void @kdl_tahliye_dizi(ptr, ptr, ptr)\n", out);
     /* [D-841] E4k-A4a-1: iş listesini boşaltan döngü ÜRETİLİR (runtime'da dolaylı çağrı yok — çekirdek .kem
      * runtime'ı ham işlev işaretçisinden çağıramaz). Eleman adresi / bitiş runtime'dan (KdlDizi düzeni orada). */
-    fputs("declare i32 @kdl_tahliye_is_al(ptr, ptr, ptr)\ndeclare ptr @kdl_tahliye_dizi_eleman(ptr, i32)\n"
-          "define internal void @\"kdl.tasi.isle\"(ptr %t) {\ngiris:\n  %fs = alloca ptr\n  %ns = alloca ptr\n"
+    fputs("declare i32 @kdl_tahliye_is_al(ptr, ptr, ptr)\ndeclare ptr @kdl_tahliye_dizi_eleman(ptr, i32)\n", out);
+    /* [D-862] üretilen tahliye işlevleri de `noredzone` taşır (D-704 değişmezi; baremetal_diff (6) ölçtü) */
+    fprintf(out, "define internal void @\"kdl.tasi.isle\"(ptr %%t)%s {\n", fn_oznitelik_eki());
+    fputs("giris:\n  %fs = alloca ptr\n  %ns = alloca ptr\n"
           "  br label %al\nal:\n  %ok = call i32 @kdl_tahliye_is_al(ptr %t, ptr %fs, ptr %ns)\n"
           "  %bos = icmp eq i32 %ok, 0\n  br i1 %bos, label %son, label %is\nis:\n  %f = load ptr, ptr %fs\n"
           "  %d = load ptr, ptr %ns\n  br label %el\nel:\n  %i = phi i32 [ 0, %is ], [ %i2, %cagir ]\n"
@@ -10028,7 +10030,7 @@ static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
         const char *tir = yapi_ad_ir(g, y->ad, y->ad_uz);
         fprintf(out, "define void @\"kdl.tasi.%s.", cesit_mi ? "c" : "y");
         fwrite(y->ad, 1, (size_t)y->ad_uz, out);
-        fputs("\"(ptr %t, ptr %yer) {\ngiris:\n", out);
+        fprintf(out, "\"(ptr %%t, ptr %%yer)%s {\ngiris:\n", fn_oznitelik_eki());   /* [D-862] */
         int un = tahliye_uyeler(ast, uye, TAHLIYE_UYE_KAP);
         if (!cesit_mi) {
             for (int a = 0; a < un; a++) {
@@ -10074,7 +10076,7 @@ static void tahliye_yuruyuculeri_emit(LlvmGen *g, FILE *out) {
             degisti = 1;
             YapiKayit *yk;
             int s = tahliye_sinif(g, k->tip, &yk);
-            fprintf(out, "define void @\"kdl.tasi.%s\"(ptr %%t, ptr %%yer) {\ngiris:\n", k->anahtar);
+            fprintf(out, "define void @\"kdl.tasi.%s\"(ptr %%t, ptr %%yer)%s {\ngiris:\n", k->anahtar, fn_oznitelik_eki());   /* [D-862] */
             if (s == TS_DIZI) {
                 fputs("  call void @kdl_tahliye_dizi(ptr %t, ptr %yer, ptr ", out);
                 tahliye_yuruyucu_yaz(g, out, k->tip->veri.tip_dizi.eleman_tip, ic, &kayitlar);
