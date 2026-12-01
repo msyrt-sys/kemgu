@@ -703,7 +703,7 @@
       (`break` değeri `tip_belirle`ye sokmadan çıkıyor), self T002 4:12 + G004 4:5. Değerdeki her hata C'de raporlanmıyor;
       program yine reddedildiği için sağlamlık değil, eksik tanı. Sıra da ayrışıyor (self T002'yi G004'ten ÖNCE basar)
       → C onarımı değeri G004 denetiminden önce gezmeli. Kapı: checker_diff.
-- [ ] E4y [S] ARGÜMAN LAMBDASININ GÖVDESİ İKİ KEZ DENETLENİYOR: `uygula_g(|h| yok_iki())` → aynı T002 iki kez,
+- [x] E4y [S] ✓ D-856 (tanilar raporlamada tekillesir) ARGÜMAN LAMBDASININ GÖVDESİ İKİ KEZ DENETLENİYOR: `uygula_g(|h| yok_iki())` → aynı T002 iki kez,
       İKİ TARAFTA AYNI (parite sorunu değil, kullanıcıya çift tanı). tc74_01 17:65 ×2 bunu SABİTLER — onarılınca
       fikstür beklentisi de güncellenmeli (sabitlenmiş gürültü, D-441 deseni). Kök ölçülmedi.
 - [ ] E4z [M] SELF-HOST İŞLEV-DIŞI UYUMLULUK BOŞLUKLARI (D-790 matrisinde ölçüldü, önceden var; üçü AYRI kök):
@@ -5260,3 +5260,12 @@
   checker_diff 481/481. Sabotaj: onarim yok → 480/481. YOL USTU: E4e-s olculdu (self'te govde tamponu kurulamaz —
   metin → *T yasak, kuresel yalniz skaler; iki gecis yan etkiler yuzunden guvensiz) → TASARIM maddesi; G14 A4c/A4d ile
   karsilandi; eski E4e-2 kapandi.
+- 2026-12-01 D-856: E4y — YINELENEN TANILAR. Kok olculdu: kullanici islevi cagrisinda argumanlar iki pas gorur (pas 1
+  generic cikarsama `tip_belirle`, pas 2 parametre baglaminda denetim; D-320/D-375) → argumandaki her tani iki kez
+  (`g(|| yok())` → T002 ×2, iki derleyicide; once degiskene baglanan lambda tek). Pas 1 tanilarini toptan bastirmak
+  DIL DAVRANISINI degistirirdi (`g([])` T014 yalniz baglamsiz pas 1'den gelir) → muhafazakar onarim: AYNI (kod, satir,
+  sutun) tanisi bir analizde yalniz BIR kez RAPORLANIR. C: `hata_raporla` (ortak nokta — modul yukleyici ile tip
+  denetleyicinin ayni T040'i da tekillesir), liste `hata_callback_ayarla`da sifirlanir (LSP/test analiz siniri), sayaclar
+  degismez. Self: `tani_listesi_yaz` (ayristirici + tip tanilari) BASKIDA suzer — kayitta suzmek D-791'in "argumanda
+  hata var mi" sayimini bozardi. Yan kazanc: tc48_68 ayristirici ~96 yinelenen satiri tekillesti. checker_diff 481/481;
+  sabotaj (C tekillestirme yok) → 466/481.
