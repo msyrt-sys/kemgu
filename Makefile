@@ -5785,6 +5785,12 @@ test_tumu: calistir_kapi_kapsam
 calistir_kapi_kapsam:
 	@python3 tools/kapi/kapsam_listesi.py
 
+# [D-864] G1: her .kem dosyası en az bir kapıca okunur + belgeler/KAPI_YUZEY_HARITASI.md güncel.
+.PHONY: calistir_kapi_yuzey
+test_tumu: calistir_kapi_yuzey
+calistir_kapi_yuzey:
+	@python3 tools/kapi/yuzey_haritasi.py
+
 .PHONY: test_secili calistir_kapi_secici
 TABAN ?= origin/main
 test_secili: export TABAN := $(TABAN)
