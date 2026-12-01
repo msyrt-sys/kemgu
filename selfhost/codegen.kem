@@ -19479,7 +19479,10 @@ işlev kd_kacti(p: &değişken Ayr, node: tam32, ad: metin) -> mantıksal {
     değişken cb: tam32 = dizi_al(p.a_cb, node);
     değişken cs: tam32 = dizi_al(p.a_cs, node);
     eğer metin_esit(t, "CAGRI") {
-        değişken bilinen: mantıksal = kd_kilit_yerlesigi(kd_cagri_adi(p, node));
+        // [D-873] G18: C `kd_kacti` "bilinen yerleşik"i kilit + dosya + soket BİRLEŞİMİNE sorar. Yalnız kilit
+        // ailesine sormak `dosya_yaz(h, ..)` argümanını KAÇIŞ sayıp izlemeyi bırakıyordu → çift kapatma (L002)
+        // ve kapatılmayan handle (L001) self'te KAÇIYORDU (ölçüldü).
+        değişken bilinen: mantıksal = kd_izlenen_yerlesik(kd_cagri_adi(p, node));
         değişken i: tam32 = 1;
         iken i < cs {
             değişken a: tam32 = dizi_al(p.cocuk, cb + i);
@@ -19588,8 +19591,10 @@ işlev kd_yuru(p: &değişken Ayr, node: tam32) -> tam32 {
             dizi_ekle(p.kd_aile, aile);
             ver 0;
         }
-        değişken q: tam32 = 0;
-        iken q < cs { kd_kacti_birak(p, dizi_al(p.cocuk, cb + q)); q = q + 1; }
+        // [D-873] G18: C yalnız DEĞER ifadesini sorar (`d->veri.degisken.deger`). Önceden annotasyon tip düğümü de
+        // geziliyordu → TIP_* "modellenmeyen şekil = kaçtı" sayılıp İZLENEN HER tutamaç bırakılıyordu
+        // (`değişken n: tam32 = ..` bir kilit/dosyanın sonraki çift bırakma/kapatmasını gizliyordu, ölçüldü).
+        kd_kacti_birak(p, son_cocuk(p, node));
         ver 0;
     }
     eğer metin_esit(t, "CAGRI") {

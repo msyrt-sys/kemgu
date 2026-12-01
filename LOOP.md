@@ -854,7 +854,7 @@
       fiksturlerinde, onlar codegen'e ulasmaz) → etki GNU as `%` mod operatoru gibi nadir bicimlerle sinirli, ama
       sinif deponun en agiri (derleme temiz, cevap yanlis).
       Onarim: renumber cift tirnak icini atlamali; fikstur: `#(101%1)` (iki tarafta exit 0), sabotaj: atlamayi kaldir.
-- [ ] G18 [S] SELF-HOST TUTAMAC DISIPLINI (D-570/D-571) `kd_kacti`de YALNIZ KILIT AILESINI TANIYOR (D-804 yol ustu,
+- [x] G18 [S] ✓ D-873 SELF-HOST TUTAMAC DISIPLINI (D-570/D-571) `kd_kacti`de YALNIZ KILIT AILESINI TANIYOR (D-804 yol ustu,
       onceden var). C `kd_kacti` "bilinen yerlesik" sorusunu kilit+dosya+soket BIRLESIMINE sorar
       (`kd_izlenen_yerlesik`); self `kd_kilit_yerlesigi`ne soruyor → dosya/soket ailesi cagrisinin DOGRUDAN
       tanimlayici argumani self'te KACIS sayiliyor, izleme birakiliyor. OLCULDU (eski ikilide de ayni):
@@ -5289,6 +5289,13 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-873: G18 — self tutamac disiplini C'ye hizalandi, IKI kok olculdu (kalem yalniz birini aniyordu):
+  (1) `kd_kacti` "bilinen yerlesik"i kilit+dosya+soket BIRLESIMINE sorar (onceden yalniz kilit → `dosya_yaz(h, ..)`
+  argumani kacis sayiliyordu); (2) `DEGISKEN` dalinda yalniz DEGER ifadesi sorulur (C `d->veri.degisken.deger`) —
+  onceden annotasyon tip dugumu de geziliyordu ve TIP_* "modellenmeyen sekil = kacti" sayilip izlenen HER tutamac
+  birakiliyordu (`değişken s: tam32 = 5` bir kilidin sonraki cift birakmasini gizliyordu). Kalemdeki ornek
+  (`değişken n: tam32 = dosya_yaz(h, ..)`) IKISINI birden ister. Fikstur tc89_01 (a: yuklem, b: annotasyon, c: ikisi,
+  d: pozitif); checker_diff 488/488; depo taramasi eski/yeni self fark 0; sabotaj 2/2 (her biri kendi L002'sini dusurur).
 - 2026-12-01 D-872: G17 — C `hoist_renumber` cift tirnak icini atlar (iki gecis: en buyuk yazmac taramasi + yeniden
   yazma). IR tirnagi `\22` ile kacislandigi icin tirnak sayarak acik/kapali izlenir; tirnak icinde yalniz asm sablonu,
   `c"..."` sabiti ve tirnakli adlar olur — hicbiri SSA yazmaci degil. Onceden `#(101%1)` → `#(101%2)`: derleme temiz,
