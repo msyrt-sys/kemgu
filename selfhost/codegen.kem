@@ -17497,7 +17497,24 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // [D-750] G003 yerleşik ilk argümanında (C Madde B: arg0'dan HEMEN sonra).
                 eğer (k == 1) ve g003_dizi_yerlesik(dan) { g003_kontrol(p, dan, 0, arg2); }
                 eğer (metin_esit(dan, "dizi_ekle") ve (k == 2))
-                  veya (metin_esit(dan, "dizi_yaz") ve (k == 3)) { odunc_kacis(p, arg2); }
+                  veya (metin_esit(dan, "dizi_yaz") ve (k == 3)) {
+                    odunc_kacis(p, arg2);
+                    // [D-857] E4z-a: eleman tipi Dizi'nin eleman tipiyle uyumlu olmalı (C tip_kontrol.c dizi_ekle /
+                    // dizi_yaz T001 aynası; konum: değer argümanı). Değer, eleman tipi BAĞLAMINDA çıkarsanır
+                    // (literal uyarlaması: `Dizi<tam64>`e `1`). Bilinmeyen ("?") taraf → atla (C TIP_HATA kuralı).
+                    değişken dzt: metin = ifade_tip(p, dizi_al(p.cocuk, hb + 1), "?");
+                    eğer metin_baslar(dzt, "&değişken ") { dzt = metin_kes(dzt, 10, metin_uzunluk(dzt) - 10); }
+                    eğer metin_baslar(dzt, "&") { dzt = metin_kes(dzt, 1, metin_uzunluk(dzt) - 1); }
+                    değişken bek_e: metin = dizi_ic_tip(dzt);
+                    eğer metin_esit(bek_e, "?") == yanlış {
+                        değişken et: metin = ifade_tip(p, arg2, bek_e);
+                        eğer (metin_esit(et, "?") == yanlış) ve (metin_esit(et, bek_e) == yanlış) {
+                            dizi_ekle(p.th_kod, "T001");
+                            dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg2));
+                            dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg2));
+                        }
+                    }
+                }
             }
             eğer dolayli { lin_tuket_dugum(p, arg2); }
             k = k + 1;

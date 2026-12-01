@@ -1,0 +1,18 @@
+// [D-857] E4z-a: dizi_ekle / dizi_yaz eleman tipi Dizi'nin eleman tipiyle uyumlu olmalı (T001, değer argümanında).
+// Self önceden hiç denetlemiyordu (C T001, self OK). Beklenen (iki derleyici): T001 9:18 · T001 10:20 · T001 12:18 ·
+// T001 13:20. POZİTİF: literal eleman tipine uyarlanır (Dizi<tam64>e 1), geçerli dizi_yaz, &değişken parametre.
+işlev ekle_ref(d: &değişken Dizi<tam32>, x: tam32) -> tam32 { dizi_ekle(d, x); dizi_yaz(d, 0, x); ver 0; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken m: Dizi<metin> = ["x"];
+    değişken e: Dizi<tam64> = [];
+    dizi_ekle(d, "a");
+    dizi_yaz(d, 0, "b");
+    dizi_ekle(m, "y");
+    dizi_ekle(m, 5);
+    dizi_yaz(m, 0, 7);
+    dizi_ekle(e, 1);
+    dizi_yaz(d, 1, 40);
+    ekle_ref(&değişken d, 2);
+    ver dizi_al(d, 0);
+}
