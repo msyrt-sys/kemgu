@@ -839,7 +839,7 @@
 - [x] G10 [S] ✓ D-870 YANLIS TESHIS — dosyanin git'teki 102 surumunun HEPSI gecerli UTF-8 (olculdu); D-633'un kaybi
       `latin-1` ile acip Turkce yazmaktan geliyordu. CLAUDE.md uyarisi duzeltildi. ESKI: `runtime/kdl_runtime.c` gecerli UTF-8 DEGIL (CLAUDE.md'de kayitli
       tuzak; D-633'te 2328 satir kaybina yol acti). Kodlama borcu kapatilmali.
-- [ ] G16 [S] SELF-HOST `asm_kisit_al` COK-DIYEZLI HAM DIZGIYI SOYMUYOR (D-803 yol ustu, onceden var). D-416
+- [x] G16 [S] ✓ D-871 SELF-HOST `asm_kisit_al` COK-DIYEZLI HAM DIZGIYI SOYMUYOR (D-803 yol ustu, onceden var). D-416
       yalniz `r#"..."#`i soyuyor; `r##"..."##` ham simge metniyle IR'a gidiyor. OLCULDU: `şablon: r##"nop"##` →
       C `asm sideeffect "nop"`, link + exit 42; self `asm sideeffect "r##\22nop\22##"` → LINK-RED (gurultulu).
       Lexer cok diyezi taniyor (`--check` iki tarafta OK); C `metin_token_icerik` (parser.c) N diyezi sayiyor.
@@ -5289,6 +5289,11 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-871: G16 — self `asm_kisit_al` ham dizgide N diyezi sayar (`r` + N `#` + `"` ... `"` + N `#`; C
+  parser.c `metin_token_icerik` aynasi). Onceden yalniz N=1 soyuluyordu: `r##"nop"##` IR'a `r##\22nop\22##` gidiyordu
+  (LINK-RED). Ayni yardimci kisit/bozulan metinlerini de soyar. Fikstur cg_asm_cok_diyez(_arm64).kem — `mimari:`
+  zorunlu (P266) oldugu icin ikiz; N=1/2/3 + bozulan. codegen_diff 239/239 (konak ikizi kosar, yabanci atlanir);
+  x86 ikizi `--mimari x86_64` ile iki derleyicide 3 asm; sabotaj (yalniz tek diyez) → LINK-RED, 238/239.
 - 2026-12-01 D-870: G7 + G10 — ikisi de olculunce eskimis/yanlis cikti, kod degisikligi yok. G7: `.gitignore` zaten
   `/tumu*.log` iceriyor, git'te izlenen tumu log 0. G10: `runtime/kdl_runtime.c` (ve src/ + runtime/ altindaki tum
   .c/.h/.kem) gecerli UTF-8; dosyanin git'teki 102 surumunun HICBIRI gecersiz degil. D-633'un 2328 satir kaybi
