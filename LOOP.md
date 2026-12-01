@@ -933,7 +933,7 @@
       `struct.unpack('!I', akim.read(4))` bos akim okudu (tests/qemu/arm_ag_yalitim.py:31) — pcap/soket akisi
       yazilmadan okunuyor. Tek basina iki kez ust uste yesil. Onarim: akim okumasini tam 4 bayt gelene kadar
       (zaman asimli) bekle; ayni desen ag_iki_konuk'ta D-852'de kapatilmisti.
-- [ ] G25 [S] C: INDEKS ATAMASINDA BAGLAMSIZ DIZI LITERALI YIGIN DIZISINE DUSUYOR (D-808 yol ustu, onceden var;
+- [x] G25 [S] ✓ D-878 C: INDEKS ATAMASINDA BAGLAMSIZ DIZI LITERALI YIGIN DIZISINE DUSUYOR (D-808 yol ustu, onceden var;
       BELLEK GUVENLIGI). OLCULDU (gorev YOK, main'de): `değişken dd: Dizi<Dizi<tam32>> = [[1]]; dd[0] = [40, 2];` →
       C `alloca [2 x i32]` → heap dizisine YIGIN isaretcisi yaziliyor → `dizi_al(dizi_al(dd, 0), 0)` SEGV (ASan),
       ASan'siz PANIK; self dogru (heap-uniform). `dizi_yaz(dd, 0, [40, 2])` C'de DOGRU — kusur yalniz atama degeri
@@ -5306,6 +5306,11 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-878: G25 — C indeks atamasinda (`dd[0] = [..]`, `k.xs[0] = [..]`) heap dizinin eleman tipi `Dizi<T>`
+  ise degere beklenen tip gecer (D-572'nin indeks-atama karsiligi; `dizi_yaz(dd, 0, [..])` yolu zaten veriyordu).
+  Onceden baglamsiz literal YIGINDA kuruluyor, heap dizisine yigin isaretcisi yaziliyordu → okuma SEGV (139), ASan
+  hata; self dogruydu (heap-uniform). DAR: yalniz dizi eleman; skaler eleman (`s[1] = 0`) fiksturde pozitif.
+  Fikstur cg_indeks_atama_dizi_literal.kem (C=self=42, ASan temiz); codegen_diff 242/242; sabotaj → C 139.
 - 2026-12-01 D-877: G22 + G23 olculdu, kod degisikligi yok. G22'nin DRF yarisi yeni tani kodu ister (dil yuzeyi) →
   KARAR BEKLIYOR, oneri DRF008. G23 (R-KANAL gonderimde tasima) spec kurali, C onarimi tek blok; etki alani 31 kanal
   dosyasinda 3 fikstur (gorev_rho r07/r08/r11 — D-807 P5 UAF kanitini bilerek gonder-sonra-oku ile kuruyor). Fikstur

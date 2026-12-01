@@ -1,0 +1,13 @@
+// [D-878] G25: indeks atamasında BAĞLAMSIZ dizi literali (`dd[0] = [30, 2]`, `k.xs[0] = [7, 3]`). C önceden literali
+// YIĞINDA kuruyor ve heap dizisine yığın işaretçisi yazıyordu → okuma SEGV (139), ASan hata. Self doğruydu
+// (heap-uniform). POZİTİF: skaler eleman ataması (`s[1] = 0`). Beklenen çıkış 42.
+yapı K { xs: Dizi<Dizi<tam32>>; n: tam32; }
+işlev main() -> tam32 {
+    değişken dd: Dizi<Dizi<tam32>> = [[1]];
+    dd[0] = [30, 2];
+    değişken k: K = K { xs: [[5]], n: 0 };
+    k.xs[0] = [7, 3];
+    değişken s: Dizi<tam32> = [0, 0];
+    s[1] = 0;
+    ver dizi_al(dizi_al(dd, 0), 0) + dizi_al(dizi_al(dd, 0), 1) + dizi_al(dizi_al(k.xs, 0), 0) + dizi_al(dizi_al(k.xs, 0), 1) + dizi_al(s, 1);
+}
