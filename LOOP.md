@@ -727,7 +727,7 @@
       bildirim bağlamı CAGRI sınırında kesilmeli. D-793'ün düğüm bağlamı (`dizi_bek_tn`) bu yüzden yalnız DOĞRUDAN
       çocuğa taşınır (S325: girişteki tüketim kaldırılınca `al_metin_dizi([|| "a"])`de sahte T013). Kapı:
       checker_diff (bugün korpusta bu şekiller YOK).
-- [ ] E5b [S] SELF-HOST ANNOTASYONSUZ BAĞLAMA TİPSİZ (D-793'te ölçüldü, önceden var; İŞLEV-DIŞI da): yapı —
+- [x] E5b [S] ✓ D-860 SELF-HOST ANNOTASYONSUZ BAĞLAMA TİPSİZ (D-793'te ölçüldü, önceden var; İŞLEV-DIŞI da): yapı —
       `değişken k = Kap { f: || 1, n: 1 };` sonrası `k.n = "a"` / `değişken q: metin = k.n` / `k.f = || "a"` → C T001,
       self OK (`var_tip` yapı literalinden çıkarım yapmıyor → alan tipi hiç çözülmüyor). İşlev — `değişken g = || 1;`
       sonrası `g = 5` → C G004, self OK (`yerel_fn` biti yalnız annotasyonlu bağlamada) ve `değişken y: tam32 = g` →
@@ -5275,12 +5275,22 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-860: E5b — self'te annotasyonsuz baglamanin tipi DEGERDEN kaydedilir. Yapi literali → yapi adi
+  (`bag_literal_tip`; generic yapi HARIC — tip argumani literalden cikarilmaz, E5c) → `k.n = "a"`, `q: metin = k.n`,
+  `k.f = || "a"` T001. LAMBDA ya da kullanici islevi ADI → yeni `yerel_lam` yan dizisi (deger dugumu) + `yerel_fn`
+  bit 2 (CIKARSANMIS) → yeniden atama G004, islev-disi baglamda T001 (imza `islev_imza_deger` uzerinden, ad ise
+  islev tablosundan; ayni adli yerel varsa bilinmiyor). Bit 2 yalniz ayni adli TUM baglamalar islev tipliyse sayilir
+  (`bag_hep_islev`): kardes blokta `değişken m = 3; m = 4;` + `değişken m = || 1;` olculdu — son-bulunan kurali
+  sahte G004 verirdi. C de islev ADINA baglanan yerelde G004 + T001 veriyor (olculdu; kalem yalniz lambdayi
+  aniyordu). Fikstur `tc86_01_annotasyonsuz_bagla.kem` (7 tani + pozitifler) C ile birebir; depo taramasi 1581
+  .kem eski/yeni self ciktisi BIREBIR (yanlis-pozitif 0). checker_diff 485/485; sabotaj 4/4 (yapi adi · G004 biti
+  · golge belirsizligi · imza). (D-859 notundaki "485/485" yanlisti → 484/484 duzeltildi, #330 aciklamasi da.)
 - 2026-12-01 D-859: E5a — self'te dizi eleman baglami (`dizi_bek`) CAGRI sinirinda kesilir (`kontrol_dugum` ince
   sarmalayicisi; cagri dalinin cok sayida cikisi var) ve kullanici islevi argumaninin baglami PARAMETRE tipinin ELEMAN
   tipinden kurulur (C ikinci gecis). ⚠ ilk denemede baglama tam `Dizi<metin>` konmustu — `dizi_bek` ELEMAN tipini tasir
   (DEGISKEN dali da oyle kurar), ic dizi girisinde bek "Dizi<metin>" kalinca sahte T013 surdu; olculerek bulundu.
   Fikstur `tc85_01_dizi_baglam_cagri.kem`: once 5 sahte T013 + 1 kacirma, sonra C ile birebir (ic ice cagri · metot
-  argumani · `ver` · ic ice dizi · yerlesik argumani · islev tipli es). checker_diff 485/485; sabotaj 2/2 (kesme yok ·
+  argumani · `ver` · ic ice dizi · yerlesik argumani · islev tipli es). checker_diff 484/484; sabotaj 2/2 (kesme yok ·
   parametre baglami yok → ikisi de kirmizi).
 - 2026-12-01 D-858: E4z-b + E4z-c — self'te ikili tip uyumu. (b) aritmetik / sirali karsilastirma / esitlik iki tarafi AYNI
   tip olmali (C kontrol_ikili_sayisal / OP_ESIT / OP_KUCUK T001 aynasi; konum IKILI dugumu). Yeni `t001_ikili_kontrol`
