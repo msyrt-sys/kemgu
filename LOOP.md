@@ -778,7 +778,7 @@
       self 3,08 → 4,92 MB). Bugun yesil cunku acilistaki bloklarin bos payi ilk ~25-45 turu emiyor; heap'i azaltan
       HER degisiklik (E4e) kapiyi kirmizi yapar. Gercek ozellik (sinirli buyume) E4k-A4 ile gelir; o gune kadar kapinin
       notu "faz sansli" olarak duzeltilmeli, A4'te 150 tur + sinir olcutune cevrilmeli.
-- [ ] G1  [M] KAPI-YUZEY HARITASI. Bu oturumda UC kez ayni ders cikti: kapi yesil
+- [x] G1  [M] ✓ D-864 KAPI-YUZEY HARITASI. Bu oturumda UC kez ayni ders cikti: kapi yesil
       olmasi yuzeyin olculdugu anlamina gelmiyor. (C1: check_genis check_korpus'u
       taramiyor. C2: uc parite kapisi codegen_genis'in gordugu gerilemeyi gormedi.
       C0: check_korpus'ta parse-hatali dosya olmadigi icin butun bir hata sinifi
@@ -5278,6 +5278,16 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-864: G1 — kapi-yuzey haritasi. `tools/kapi/yuzey_haritasi.py` kapi_haritasi.kaynak_grafi'den (tarif +
+  harness + `kullan` ithalati) `belgeler/KAPI_YUZEY_HARITASI.md`yi URETIR; yeni kapi `calistir_kapi_yuzey` (test_tumu)
+  (1) depodaki HER .kem dosyasinin en az bir kapica okundugunu, (2) belgenin guncel oldugunu denetler. Olculen: grafta
+  35/1585 dosya kapisiz gorunuyordu — hicbiri gercekten olcusuz degildi, graf kordu: `YOL` deseni `selfhost/` onekini
+  tanimiyordu (parser/lexer/checker.kem), harness dizini degiskene atayip okuyordu (`d=test/arayuz`, `KT=test/arayuz_tuketim`),
+  kahinler konugu ciplak adla derliyordu (`deney_derle(td, 'arm_x_konuk.kem')`, 13 dosya). Uc cozumleyici eklendi → 0.
+  (Secici esslenmeyen yolda zaten test_tumu'ya dusuyordu; kusur guvenlik degil gorunurluktu.) kapi_haritasi.tsv yenilendi;
+  kapi_secici gecti. Sabotaj 4/4 (yeni kapisiz dizin · dizin cozumleyici 32 dosya · selfhost oneki 3 dosya · konuk
+  cozumleyici → belge bayat). ⚠ ilk konuk sabotaj olcumum yanlisti (yalniz "HİÇBİR KAPI" sayiyordu, belge bayatligini
+  saymadi) → kodu silmek uzereydim; cikti okununca ayirt edici oldugu goruldu.
 - 2026-12-01 D-863: E4r-b — C `boş` yuklu cesit: tip tanimi (`%X = type { i8, void, i32 }`), mono satir ici agregat ve
   `eşleş` baglamasi (`alloca void`) GECERSIZ IR uretiyordu; uc noktada birim yuk yuvasi i8 (yapici yolu zaten i8
   yapiyordu; seçimlik/sonuç ile ayni kural). Self D-426'dan beri dogruydu (parite TERS yonde). Fikstur
