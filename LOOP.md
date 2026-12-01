@@ -863,7 +863,7 @@
       `değişken b: tam32 = dosya_bayt_oku(h)` dogal kullanimi da bu sekle duser (fikstur bilerek kullanmiyor).
       Onarim: self `kd_kacti`deki `kd_kilit_yerlesigi` → uc ailenin birlesimi; fikstur g01 bicimi (C L002 = self),
       sabotaj: kilit-yalniz yuklemine geri don.
-- [ ] G19 [S] `stdlib/dosya.kem` SATIR ISLEVLERI YANLIS (D-804 yol ustu, onceden var): (a) `ekle_satir` satir
+- [x] G19 [S] ✓ D-874 `stdlib/dosya.kem` SATIR ISLEVLERI YANLIS (D-804 yol ustu, onceden var): (a) `ekle_satir` satir
       sonu yerine IKI KARAKTER (`\` + `n`) yaziyor — KEMGU dizgisinde kacis YOK (D-400/D-458). OLCULDU:
       `ekle_satir("log.txt", "ab")` → dosya baytlari `a b \ n`, donus `tamam(3)` (yazilan 4). (b) `oku_satirlar`
       dosyayi HIC okumuyor. OLCULDU: 3 satirlik dosya → `tamam([])`; VAR OLMAYAN dosya da `tamam([])` (hata
@@ -5289,6 +5289,12 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-874: G19 — `stdlib/dosya.kem` satir islevleri: (a) `ekle_satir` satir sonunu `kod_metin(10)` ile yazar
+  (onceden `"\n"` = iki karakter, KEMGU dizgisinde kacis yok); (b) `oku_satirlar` dosyayi gercekten okur ve bayt 10'dan
+  boler, satir sonundaki bayt 13 (CRLF) atilir, son satir satir sonsuz da eklenir, olmayan dosya `hata("dosya yok")`
+  (oku_metin ile ayni). Test `satir_gidis_donus` main'e baglandi (D-440 sinifi: islevler hic cagrilmiyordu): Turkce
+  satir + ikinci + CRLF + satir sonsuz son satir + olmayan dosya; kendi dosyasini siler. stdlib_check `dosya: TUM
+  TESTLER GECTI`; sabotaj 2/2 (eski ekle_satir → bayt 10 degil; okumasiz oku_satirlar → satir sayisi + olmayan dosya).
 - 2026-12-01 D-873: G18 — self tutamac disiplini C'ye hizalandi, IKI kok olculdu (kalem yalniz birini aniyordu):
   (1) `kd_kacti` "bilinen yerlesik"i kilit+dosya+soket BIRLESIMINE sorar (onceden yalniz kilit → `dosya_yaz(h, ..)`
   argumani kacis sayiliyordu); (2) `DEGISKEN` dalinda yalniz DEGER ifadesi sorulur (C `d->veri.degisken.deger`) —

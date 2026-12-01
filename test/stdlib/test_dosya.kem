@@ -253,6 +253,41 @@ işlev gidis_donus() -> tam32 {
     ver h;
 }
 
+// [D-874] G19: satır işlevleri GERÇEKTEN satır sonu yazar/okur. Önceden `ekle_satir` `\` + `n` yazıyordu ve
+// `oku_satirlar` dosyayı hiç okumuyordu — ikisi de main'den çağrılmadığı için görünmüyordu (D-440 sınıfı).
+işlev satir_gidis_donus() -> tam32 {
+    değişken h: tam32 = 0;
+    değişken yol: metin = "kemgu_test_satir.txt";
+    h = h + bekle_tamam_t("satir:yaz_metin", yaz_metin(yol, ""));
+    eşleş ekle_satir(yol, "çığ") { tamam(n) => { eğer n != 7 { yazdir_metin("BASARISIZ: ekle_satir donus (7 bayt)"); h = h + 1; } } hata(e) => { h = h + 1; } }
+    h = h + bekle_tamam_t("satir:ekle2", ekle_satir(yol, "ikinci"));
+    // CRLF satırı + son satırda satır sonu YOK
+    h = h + bekle_tamam_t("satir:crlf", ekle(yol, metin_birlestir("üç", metin_birlestir(kod_metin(13), kod_metin(10)))));
+    h = h + bekle_tamam_t("satir:son", ekle(yol, "son"));
+    eşleş oku_metin(yol) {
+        tamam(v) => {
+            değişken b: tam32 = metin_bayt(v, 6) olarak tam32;   // "çığ" 6 bayt; ardından satır sonu
+            eğer b != 10 { yazdir_metin("BASARISIZ: ekle_satir satir sonu bayti 10 degil"); h = h + 1; }
+        }
+        hata(e) => { h = h + 1; }
+    }
+    eşleş oku_satirlar(yol) {
+        tamam(xs) => {
+            eğer dizi_boyut(xs) != 4 { yazdir_metin("BASARISIZ: oku_satirlar satir sayisi (4 bekleniyor)"); h = h + 1; }
+            değilse {
+                eğer değil metin_esit(dizi_al(xs, 0), "çığ") { yazdir_metin("BASARISIZ: satir 0"); h = h + 1; }
+                eğer değil metin_esit(dizi_al(xs, 1), "ikinci") { yazdir_metin("BASARISIZ: satir 1"); h = h + 1; }
+                eğer değil metin_esit(dizi_al(xs, 2), "üç") { yazdir_metin("BASARISIZ: satir 2 (CR atilmali)"); h = h + 1; }
+                eğer değil metin_esit(dizi_al(xs, 3), "son") { yazdir_metin("BASARISIZ: satir 3"); h = h + 1; }
+            }
+        }
+        hata(e) => { yazdir_metin(metin_birlestir("BASARISIZ oku_satirlar: ", e)); h = h + 1; }
+    }
+    h = h + bekle_tamam_t("satir:sil", sil(yol));
+    eşleş oku_satirlar(yol) { tamam(xs) => { yazdir_metin("BASARISIZ: olmayan dosya tamam dondu"); h = h + 1; } hata(e) => { } }
+    ver h;
+}
+
 // ============================================================================
 // [D-804] D5g — ikili (bayt) G/Ç + dizin + yol yardımcıları
 // ============================================================================
@@ -468,6 +503,7 @@ işlev main() -> tam32 {
     eğer test_var_mi_dolu() { yazdir_metin("B: var_mi_dolu (yok olmali)"); h = h + 1; }
     // (4) GERÇEK I/O gidiş-dönüşü (kendi temizliğini yapar)
     h = h + gidis_donus();
+    h = h + satir_gidis_donus();   // [D-874] G19
     // (5) [D-804] D5g: ikili G/Ç (bayt-tam kopyala dahil) · ham uçlar · dizin · yol
     h = h + ikili_gidis_donus();
     h = h + ham_bayt_uclari();
