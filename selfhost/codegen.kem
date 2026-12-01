@@ -13882,6 +13882,11 @@ işlev ifade_tip(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             değişken st: metin = ikili_sol(ik);
             değişken gt: metin = ikili_sag(ik);
             eğer bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt) { ver "?"; }
+            // [D-858] E4z-b/c: bir taraf BİLİNMİYORSA ya da iki taraf (sabitsüre soyulmuş) FARKLIYSA sonuç da bilinmez —
+            // C'de uyumsuzluk T001 + TIP_HATA döner, hatalı operand TIP_HATA yayar. Önceden sol tipi dönüyordu: `1 + yok()`
+            // tam32 (art arda sahte T001, E4z-c) ve `3*s.sapma + fark` (alan tipi bilinmiyor) tam32 sayılıp sahte uyumsuzluk.
+            eğer metin_esit(st, "?") veya metin_esit(gt, "?") { ver "?"; }
+            eğer metin_esit(ss_soy(st), ss_soy(gt)) == yanlış { ver "?"; }
             ver st;
         }
         eğer sirali_kars_mi(op) {   // sayısal operand → mantıksal; değilse "?" (C: TIP_HATA)
@@ -14362,6 +14367,37 @@ işlev t003_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken gt: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 1), "?");
     eğer bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt) {
         dizi_ekle(p.th_kod, "T003");
+        dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+        dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+    }
+    ver 0;
+}
+// [D-858] E4z-b: aritmetik / sıralı karşılaştırma / eşitlik iki tarafı AYNI tip olmalı (C kontrol_ikili_sayisal,
+// OP_ESIT, OP_KUCUK.. T001 aynası; konum: IKILI düğümü). Operand tipleri C'nin literal uyarlama sırasıyla
+// (`ikili_tipleri`, D-732) belirlenir → `a == 2`, `b != 7` (tam64) geçer. `sabitsüre<T>` iç tipe soyulur (C
+// tip_ic_cek), vektör hattı kendi kodlarını verir (atla), "?" taraf atla (C TIP_HATA). T003'ü zaten alan
+// sayısal-olmayan operand burada TEKRAR raporlanmaz (C T003'ten sonra döner).
+işlev ss_soy(t: metin) -> metin {
+    değişken on: metin = "sabitsüre<";
+    değişken n: tam32 = metin_uzunluk(on);
+    eğer metin_baslar(t, on) ve metin_uzunluk(t) > n {
+        ver metin_kes(t, n, metin_uzunluk(t) - n - 1);
+    }
+    ver t;
+}
+işlev t001_ikili_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
+    değişken op: metin = dizi_al(p.a_deg, idx);
+    eğer (aritmetik_mi(op) veya karsilastirma_mi(op)) == yanlış { ver 0; }
+    değişken cb: tam32 = dizi_al(p.a_cb, idx);
+    değişken ik: metin = ikili_tipleri(p, dizi_al(p.cocuk, cb), dizi_al(p.cocuk, cb + 1), "?");
+    değişken st: metin = ikili_sol(ik);
+    değişken gt: metin = ikili_sag(ik);
+    eğer metin_esit(st, "?") veya metin_esit(gt, "?") { ver 0; }
+    eğer metin_baslar(st, "vektör<") veya metin_baslar(gt, "vektör<") { ver 0; }
+    eğer (aritmetik_mi(op) veya sirali_kars_mi(op))
+         ve (bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt)) { ver 0; }
+    eğer metin_esit(ss_soy(st), ss_soy(gt)) == yanlış {
+        dizi_ekle(p.th_kod, "T001");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
     }
@@ -17852,7 +17888,7 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken gb: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + dizi_al(p.a_cs, idx) - 1);
         eğer metin_esit(dizi_al(p.a_ad, gb), "BLOK") == yanlış { g006_denetle(p, gb); }
     }
-    eğer metin_esit(ad, "IKILI") { t003_kontrol(p, idx); t004_kontrol(p, idx); t028_kontrol(p, idx); ct_ikili_kontrol(p, idx); }   // TC3e/f + T028 + D-367
+    eğer metin_esit(ad, "IKILI") { t003_kontrol(p, idx); t001_ikili_kontrol(p, idx); t004_kontrol(p, idx); t028_kontrol(p, idx); ct_ikili_kontrol(p, idx); }   // TC3e/f + T028 + D-367
     eğer metin_esit(ad, "TEKLI") { tekli_kontrol(p, idx); }   // TC3f: neg/degil + TC5b L004
     eğer metin_esit(ad, "INDEKS") { indeks_kontrol(p, idx); }   // D-351 G001 + D-353 T005/T008
     // D-358 G002 + D-373 AS001: satıriçi_asm — [D-723] kontrol_dugum'un BAŞINDA

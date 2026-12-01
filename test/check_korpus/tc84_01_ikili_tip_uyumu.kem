@@ -1,0 +1,22 @@
+// [D-858] E4z-b/c: aritmetik / sıralı karşılaştırma / eşitlik iki tarafı AYNI tip olmalı (T001, IKILI düğümünde) ve
+// hatalı ya da bilinmeyen operandlı aritmetiğin sonucu bilinmez (art arda sahte T001 yok). Self önceden hepsini
+// geçiriyordu; `1 + yok()` sonucuna tam32 verip atamada ikinci bir T001 basıyordu. POZİTİF: literal uyarlaması iki
+// yönde (`a == 2`, `7 != b`, `b + 1`), aynı tipler, metin eşitliği.
+işlev main() -> tam32 {
+    değişken a: tam32 = 1;
+    değişken b: tam64 = 2;
+    değişken s: metin = "x";
+    değişken m: mantıksal = doğru;
+    eğer a == "x" { ver 1; }
+    eğer s != 3 { ver 2; }
+    eğer a == b { ver 3; }
+    eğer m == 1 { ver 4; }
+    eğer a < b { ver 5; }
+    değişken c: tam32 = a + b;
+    değişken x: metin = 1 + yok();
+    eğer a == 2 { ver 6; }
+    eğer 7 != b { ver 7; }
+    eğer s == "y" { ver 8; }
+    değişken e: tam64 = b + 1;
+    ver a;
+}
