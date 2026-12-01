@@ -6475,9 +6475,10 @@ make test_tumu 2>&1 | tee tumu.log; echo "rc=${PIPESTATUS[0]}"
   platformdan seçer ve harness'lara aktarır (D-469). PATH ayarı GEREKMEZ.
 - `rc=0` bir İDDİADIR: kapı sayısını ve "atla/atlandı" satırlarını AYRICA ölç (D-486).
 - Türkçe `.kem`/`.c` dosyasında `sed`/`awk`/`perl -i` KULLANMA → Edit aracı ya da
-  python (`encoding='utf-8'`, `newline=''`). **`runtime/kdl_runtime.c` geçerli UTF-8
-  DEĞİL** → yalnız ikili (bytes) modda düzenle; `open(...,'w')` hata verirse dosya
-  ÖNCE kesilmiş olur (D-633'te 2328 satır kaybedildi, git'ten geri alındı).
+  python (`encoding='utf-8'`, `newline=''`). Dosyayı ASLA `latin-1` ile açıp Türkçe karakter
+  yazma: `open(...,'w')` dosyayı ÖNCE keser, sonra kodlama hatası verir (D-633'te `kdl_runtime.c`
+  2328 satır kaybetti, git'ten geri alındı). ⚠ D-633 bunu "dosya geçerli UTF-8 değil" diye
+  kaydetmişti — YANLIŞ TEŞHİSTİ (D-870: dosyanın git'teki 102 sürümünün HEPSİ geçerli UTF-8).
 
 ### Hedef üçlüsü — ✅ ÖLÇÜLDÜ VE ONARILDI (2026-09-28)
 Bu bölüm önceden bir TAHMİN listesiydi ("beklenir", "ölçülmedi"). Artık ölçüm:

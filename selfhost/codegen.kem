@@ -1997,9 +1997,14 @@ işlev asm_kisit_al(p: &değişken Ayr) -> metin {
         // tırnaklarıyla, `r#"..."#` ise sınırlayıcılarıyla gelir. Soyulmazsa
         // IR'a `""=r""` ve `r#\22...\22#` sızıyordu (ölçüldü).
         değişken n: tam32 = metin_uzunluk(v);
-        eğer n >= 4 {
-            eğer bayt(v, 0) == 114 ve bayt(v, 1) == 35 ve bayt(v, 2) == 34 {
-                ver metin_kes(v, 3, n - 5);      // r#"..."#  → içerik
+        // [D-871] G16: r + N '#' + '"' ... '"' + N '#' (C parser.c metin_token_icerik aynası). Önceden yalnız
+        // N=1 soyuluyordu → `r##"nop"##` IR'a `r##\22nop\22##` olarak gidiyordu (LINK-RED, ölçüldü).
+        eğer n >= 4 ve bayt(v, 0) == 114 ve bayt(v, 1) == 35 {
+            değişken h: tam32 = 1;
+            iken (h + 1) < n ve bayt(v, h + 1) == 35 { h = h + 1; }
+            // açılış: 1 + h diyez + tırnak; kapanış: tırnak + h diyez
+            eğer (2 * h + 3) <= n ve bayt(v, h + 1) == 34 ve bayt(v, n - h - 1) == 34 {
+                ver metin_kes(v, h + 2, n - 2 * h - 3);
             }
         }
         eğer n >= 2 {

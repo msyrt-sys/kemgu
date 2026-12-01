@@ -1,0 +1,11 @@
+// [D-871] G16: satıriçi asm şablon / bozulan metni ÇOK DİYEZLİ ham dizgiyle (`r##"..."##`, `r###"..."###`). Self önceden
+// yalnız `r#"..."#`i soyuyordu → IR'a `r##\22nop\22##` gidiyordu (LINK-RED). `nop` + yalnız bellek bozulanı her iki
+// mimaride geçerli; arm64 ikizi; x86_64 ikizi cg_asm_cok_diyez.kem (`mimari:` zorunlu, P266). Beklenen çıkış 42.
+işlev main() -> tam32 {
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r##"nop"## bozulan(r##"~{memory}"##) }
+        satıriçi_asm { mimari: arm64 şablon: r###"nop"### }
+        satıriçi_asm { mimari: arm64 şablon: r#"nop"# bozulan(r#"~{memory}"#) }
+    }
+    ver 42;
+}
