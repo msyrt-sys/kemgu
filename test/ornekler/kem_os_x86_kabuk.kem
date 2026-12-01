@@ -3422,16 +3422,21 @@ işlev main() -> tam32 {
     güvensiz { eğer uefi_mi() { kap_tsc_bas=bm_tsc_oku(); } kgun_kur(malloc(KGUN_BOY) olarak tam64); }
     eğer uefi_mi() {
         eşleş uefi_bilgi() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(b) => {
+            erken_isaret(b, 1, 16711680);   // TANI 1 kırmızı: çekirdek başladı, UEFI bilgi okundu
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0");
-            eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { } }
+            erken_isaret(b, 2, 16744448);   // TANI 2 turuncu: UEFI dökümü bitti
+            eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); erken_isaret(b, 9, 8421504); kem_qemu_cik(1); } tamam(v) => { } }
+            erken_isaret(b, 3, 16776960);   // TANI 3 sarı: bellek haritası kuruldu
    kap_damga("bellek");
-   eşleş uefi_acpi_dok(b) { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { } }
+   eşleş uefi_acpi_dok(b) { hata(e) => { bm_yaz(e); erken_isaret(b, 10, 8421504); kem_qemu_cik(1); } tamam(v) => { } }
+   erken_isaret(b, 6, 255);   // TANI 6 mavi: ACPI + APIC bitti; sonraki PS/2
    kap_damga("acpi");
    eğer guc_ps2_izin() {
    değişken fare_kimlik: tam32 = ps2_kesme_kur();
    eğer fare_kimlik < 0 { bm_yaz(metin_birlestir("KABUK HATA ps2 baslatma ",tam_metin(fare_kimlik olarak tam64))); }
    değilse { kap_ps2_ac();bm_yaz("GIRDI PS2 IRQ1 IRQ12");eğer fare_kimlik == 3 { bm_yaz("PS2_FARE 3 4"); } değilse { bm_yaz("PS2_FARE 0 3"); } }
    } değilse { bm_yaz("GIRDI USB; PS2 FADT YOK (8042 yok)"); }
+   erken_isaret(b, 7, 16711935);   // TANI 7 mor: PS/2 bitti; sonraki ekran açılışı
         } }
     }
     eşleş ke_kur() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { değişken ke: KabukEkran = v;

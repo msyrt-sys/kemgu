@@ -28,6 +28,17 @@ genel yapı Ekran { fb: tam64; mmio: tam64; adim: tam64; gen: tam32; yuk: tam32;
     değişken i: tam64 = 0;
     iken i < n { değişken p: *dtam32 = (fb + i * 4) olarak *dtam32; *p = renk olarak dtam32; i = i + 1; }
 }
+// TANI (yerel, gerçek donanım): ekran açılmadan ÖNCEKİ adımlar için renk çubuğu. Yalnız UEFI bilgi sayfasındaki
+// GOP çerçeve tamponunu kullanır (yazı tipi / heap gerekmez). Çubuk k: y = 40 + 24k, yükseklik 16, tam genişlik.
+çıplak işlev erken_cubuk(fb: tam64, adim: tam64, gen: tam32, yuk: tam32, k: tam32, renk: tam64) {
+    değişken y: tam32 = 40 + 24 * k;
+    değişken yy: tam32 = 0;
+    iken yy < 16 {
+        değişken x: tam32 = 0;
+        iken x < gen { lfb_px(fb, adim, gen, yuk, x, y + yy, renk); x = x + 1; }
+        yy = yy + 1;
+    }
+}
 çıplak işlev lfb_px(fb: tam64, adim: tam64, gen: tam32, yuk: tam32, x: tam32, y: tam32, renk: tam64) {
     eğer x < 0 veya y < 0 veya x >= gen veya y >= yuk { ver; }
     değişken p: *dtam32 = (fb + (y olarak tam64) * adim + (x olarak tam64) * 4) olarak *dtam32;

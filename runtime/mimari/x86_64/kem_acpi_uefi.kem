@@ -74,9 +74,17 @@ işlev uefi_tablo_raporu(b: UefiBilgi,satirlar: Dizi<metin>,seri: mantıksal) ->
  } }
  ver tamam(doğru);
 }
+// TANI: UEFI bilgi sayfasından GOP alanlarıyla renk çubuğu çiz (alan 3 fb · 5 gen · 6 yuk · 7 satır adımı).
+işlev erken_isaret(b: UefiBilgi, k: tam32, renk: tam64) {
+ değişken a: Dizi<tam64> = b.alan;
+ eğer dizi_boyut(a) < 8 { ver; }
+ erken_cubuk(dizi_al(a,3), dizi_al(a,7), dizi_al(a,5) olarak tam32, dizi_al(a,6) olarak tam32, k, renk);
+}
 işlev uefi_acpi_dok(b: UefiBilgi) -> sonuç<mantıksal,metin> {
  değişken bos: Dizi<metin> = [];
  eşleş uefi_tablo_raporu(b,bos,doğru) { hata(e) => { ver hata(e); } tamam(v) => {} }
+ erken_isaret(b, 4, 65280);        // TANI: tablo raporu bitti (yeşil)
  eşleş uefi_guc_kur(b) { hata(e) => { ver hata(e); } tamam(v) => { } }
+ erken_isaret(b, 5, 65535);        // TANI: güç (FADT) bitti (camgöbeği); sonraki adım APIC + zamanlayıcı ayarı
  ver uefi_apic_kur(b);
 }
