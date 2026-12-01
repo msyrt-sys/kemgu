@@ -789,7 +789,7 @@
       GORUNDUGU denetlenmeli (D-446'nin onlemi).
 - [ ] G3  [S] `test_tumu` hedef listesi ile `.PHONY` listesi AYNI diziyi iki yerde
       tutuyor -> D-407 ayrisma yuzeyi (G2'nin kok nedeni).
-- [ ] G4  [S] `selfhost_driver_harness.sh:29` `kemgu_self2.exe` adini SABIT yaziyor
+- [x] G4  [S] ✓ D-865 `selfhost_driver_harness.sh:29` `kemgu_self2.exe` adini SABIT yaziyor
       (Linux'ta uzantisiz olmali; bugun calisiyor cunku adi harness kendi koyuyor,
       ama D-469 sinifinda bir artik).
 - [ ] G13 [S] `SIZINTI-MUAF` METRIGI DALGALANIYOR. D-648'de olculdu: dort
@@ -5278,6 +5278,9 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-865: G4 — `selfhost_driver_harness.sh` ikinci asama ikilisini `build/kemgu_self2${EXE}` olarak kurar
+  (Linux'ta uzantisiz, D-469). Olculdu: self_driver TUM MODLAR + FIXPOINT gecti, ikili `build/kemgu_self2`. Ayni sinif
+  icin test/*.sh + Makefile tarandi: kalan tek sabit `.exe` (`test_llvm.sh`) zaten uzantisiz ada dusuyor.
 - 2026-12-01 D-864: G1 — kapi-yuzey haritasi. `tools/kapi/yuzey_haritasi.py` kapi_haritasi.kaynak_grafi'den (tarif +
   harness + `kullan` ithalati) `belgeler/KAPI_YUZEY_HARITASI.md`yi URETIR; yeni kapi `calistir_kapi_yuzey` (test_tumu)
   (1) depodaki HER .kem dosyasinin en az bir kapica okundugunu, (2) belgenin guncel oldugunu denetler. Olculen: grafta
