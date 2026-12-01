@@ -1,0 +1,34 @@
+// [D-873] G18: self tutamaç disiplini (D-569..D-571) iki yerde C'den kaba idi: (1) `kd_kacti` "bilinen yerleşik"i
+// yalnız kilit ailesine soruyordu → `dosya_yaz(h, ..)` argümanı KAÇIŞ sayılıp izleme bırakılıyordu; (2) `DEGISKEN`de
+// annotasyon tip düğümü de geziliyordu → `değişken s: tam32 = 5` izlenen HER tutamacı bırakıyordu. İkisi de çift
+// kapatma/bırakmayı (L002) GİZLİYORDU. a() (1)i, b() (2)yi, c() ikisini birden ölçer; d() POZİTİF (temiz).
+işlev a() -> tam32 {
+    değişken h: metin = dosya_ac("x.txt", "w");
+    değişken n = dosya_yaz(h, "a");
+    dosya_kapat(h);
+    dosya_kapat(h);
+    ver n;
+}
+işlev b() -> tam32 {
+    değişken k: metin = kilit_olustur();
+    kilit_al(k);
+    değişken s: tam32 = 5;
+    kilit_birak(k);
+    kilit_birak(k);
+    kilit_yok(k);
+    ver s;
+}
+işlev c() -> tam32 {
+    değişken h: metin = dosya_ac("x.txt", "w");
+    değişken n: tam32 = dosya_yaz(h, "a");
+    dosya_kapat(h);
+    dosya_kapat(h);
+    ver n;
+}
+işlev d() -> tam32 {
+    değişken h: metin = dosya_ac("x.txt", "w");
+    değişken n: tam32 = dosya_yaz(h, "a");
+    dosya_kapat(h);
+    ver n;
+}
+işlev main() -> tam32 { ver a() + b() + c() + d(); }
