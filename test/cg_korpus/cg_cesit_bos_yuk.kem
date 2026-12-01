@@ -1,0 +1,25 @@
+// [D-863] E4r-b: `boş` (birim) yüklü çeşit. C önceden `%X = type { i8, void, i32 }` ve bağlamada `alloca void`
+// yayıyordu — GEÇERSİZ IR (self D-426'dan beri i8). Yuva i8: tip tanımı, mono satır içi agregat, `eşleş` bağlaması.
+// Generic çeşit `Secim<boş>` dahil. Beklenen çıkış 42.
+çeşit X { A, B(boş), C(tam32) }
+çeşit Secim<T> { Hic, Var(T) }
+işlev yap(k: tam32) -> X {
+    eğer k == 0 { ver X::A; }
+    eğer k == 1 { ver X::B(boş); }
+    ver X::C(k);
+}
+işlev puan(x: X) -> tam32 {
+    eşleş x {
+        X::A => { ver 1; }
+        X::B(b) => { ver 10; }
+        X::C(n) => { ver n; }
+    }
+}
+işlev sec(s: Secim<boş>) -> tam32 {
+    eşleş s { Secim::Hic => { ver 0; } Secim::Var(b) => { ver 2; } }
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<X> = [yap(0), yap(1), yap(29)];
+    değişken s: Secim<boş> = Secim::Var(boş);
+    ver puan(dizi_al(d, 0)) + puan(dizi_al(d, 1)) + puan(dizi_al(d, 2)) + sec(s);
+}

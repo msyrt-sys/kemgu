@@ -141,8 +141,14 @@ for f in test/cg_korpus/*.kem; do
     fi
     [ -s "$TMP/s.ll" ] || { echo "  🔴 $b — KEMGU codegen IR üretemedi"; fail=$((fail+1)); continue; }
 
-    grep "^define" "$TMP/c.ll" | sed 's/(.*//' | sort > "$TMP/c.d"
-    grep "^define" "$TMP/s.ll" | sed 's/(.*//' | sort > "$TMP/s.d"
+    # [D-863] E4r: C çeşidi ADLANDIRIR (`define %X @f`), self satır içi yazar (`define {i8, i8, i32} @f`).
+    # Düz `sed` karşılaştırması çeşit döndüren HER işlevi farklı sayıyordu → bu dosyalar korpusa
+    # konamıyordu. ir_donus_karsilastir.py adlı tipi YALNIZ karşı taraf satır içi yazmışsa gövdesine
+    # açar (baremetal_diff (1)/(6) ile aynı araç); iki taraf da adlıysa ad karşılaştırılır.
+    python3 tests/qemu/ir_donus_karsilastir.py "$TMP/c.ll" "$TMP/s.ll" 2> "$TMP/kars.err" \
+        || { echo "  🔴 $b — IR okunamadı:"; sed 's/^/      /' "$TMP/kars.err" | tail -2; fail=$((fail+1)); continue; }
+    # comm aşağıda yerel `sort` sırası ister (Python sıralaması farklı).
+    sort -o "$TMP/c.d" "$TMP/c.d"; sort -o "$TMP/s.d" "$TMP/s.d"
 
     if diff -q "$TMP/c.d" "$TMP/s.d" >/dev/null 2>&1; then
         # Muaf listesindeki bir dosya ARTIK EŞLEŞİYORSA listeden çıkarılmalıdır.
