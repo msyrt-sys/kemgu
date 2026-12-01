@@ -3419,6 +3419,7 @@ işlev ke_kur() -> sonuç<KabukEkran, metin> {
     } }
 }
 işlev main() -> tam32 {
+    güvensiz { erken_ham_cubuk(0, 16777215); }   // TANI 0 beyaz: main'e girildi (heap öncesi)
     güvensiz { eğer uefi_mi() { kap_tsc_bas=bm_tsc_oku(); } kgun_kur(malloc(KGUN_BOY) olarak tam64); }
     eğer uefi_mi() {
         eşleş uefi_bilgi() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(b) => {

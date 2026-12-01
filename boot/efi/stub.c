@@ -24,6 +24,11 @@ static void harita_tani(U64 lo,U64 hi){
  }
  s->servis->birak(buf);
 }
+/* TANI (yerel): GOP çerçeve tamponunun üst 12 satırına tek renk şerit (32 bpp; firmware sonrası da geçerli). */
+static void serit(Acilis *b,U32 renk){
+ U8 *fb=(U8*)b->alan[3];U64 gen=b->alan[5],adim=b->alan[7];if(!fb||!gen||!adim)return;
+ for(U64 y=0;y<12;y++){U32 *r=(U32*)(fb+y*adim);for(U64 x=0;x<gen;x++)r[x]=renk;}
+}
 static U64 sayfa(U64 n){U64 a=0x3fffffff;return s->servis->sayfa(1,2,n,&a)?0:a;}
 /* ACPI GUID varsayılmaz: imza ve iki sağlama doğrulanıp bulunan GUID taşınır. */
 static void acpi(Acilis *b){
@@ -108,11 +113,13 @@ Durum efi_main(void *handle,Sistem *system){
   rc=bs->harita(&n,map,&key,&adim,&ver);if(rc)break;
   b->alan[10]=n;b->alan[11]=adim;b->alan[12]=ver;b->alan[17]=dene+1;
   rc=bs->bitir(handle,key);if(!rc){
+   serit(b,0x0000ff00);   /* TANI: firmware'den çıkıldı, çekirdeğe atlanıyor (yeşil) */
    void (__attribute__((sysv_abi)) *gir)(Acilis*)=(void*)entry;gir(b);
    for(;;)__asm__ volatile("cli; hlt");
   }
   if(rc!=(HATA|2))break;
  }
+ serit(b,0x00ff0000);   /* TANI: ExitBootServices BAŞARISIZ (kırmızı) */
  /* Kısmen sonlandırılmış firmware'e dönülmez; görünür debug portu ve HLT. */
  const char *m="EFI HATA ExitBootServices\n";
  while(*m){U8 c=*m++;__asm__ volatile("outb %0,%1"::"a"(c),"Nd"((U16)0x3f8));}
