@@ -47,6 +47,9 @@ def tarifleri_oku(kok, makefile="Makefile"):
             str(makefile),
             "--eval=__kemgu_tarif_oku: ;",
             "__kemgu_tarif_oku",
+            # [D-864] Çağıran ortamdan bağımsız okuma isterse komut satırı atamaları (ör. QEMU/OVMF'ye bağlı
+            # `PAKET_DEPOSU_ON`u sabitlemek). Varsayılan boş → eski davranış.
+            *os.environ.get("KEMGU_TARIF_EK", "").split(),
         ],
         cwd=kok,
         env=env,

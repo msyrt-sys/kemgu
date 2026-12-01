@@ -10,10 +10,17 @@ okumadığı yere konursa sessizce dışarıda kalır (C0/C1, D-356 sınıfı). 
 Graf kapı tariflerini + harness'ları + KEMGU `kullan` ithalatlarını izler (kapi_haritasi.py).
 """
 import argparse
+import difflib
+import os
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
 
+# [D-864] Belge ORTAMDAN BAĞIMSIZ: Makefile QEMU/OVMF varsa paket deposu önkoşulunu ekliyor (PAKET_DEPOSU_ON);
+# yoksa birçok kapının girdi kümesi küçülüyordu (ölçüldü: `selfhost` 124 → 111 kapı) ve CI "bayat" diyordu.
+# Harita her zaman TAM KAPSAM varsayımıyla üretilir.
+os.environ["KEMGU_TARIF_EK"] = "PAKET_DEPOSU_ON=kem_os_paket_deposu"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kapi_haritasi import KOK, kaynak_grafi  # noqa: E402
 
@@ -22,6 +29,15 @@ GOSTER = 6
 
 
 def kem_dosyalari():
+    # [D-864] Yalnız GIT'TE İZLENEN dosyalar: takım paralel koşarken kapıların ürettiği geçici/üretilmiş
+    # .kem dosyaları (ör. `selfhost/konak.kem`, harness çalışma dosyaları) belgeyi ORTAMA bağlıyordu —
+    # CI'da yerel yeşil belge "bayat" göründü. Git yoksa (arşiv kopyası) dosya sistemi taranır.
+    try:
+        cikti = subprocess.run(["git", "ls-files", "-z", "--", "*.kem"], cwd=KOK, capture_output=True, check=True)
+        yield from sorted(x for x in cikti.stdout.decode("utf-8").split("\0") if x)
+        return
+    except (OSError, subprocess.CalledProcessError):
+        pass
     for p in sorted(KOK.rglob("*.kem")):
         r = p.relative_to(KOK)
         if r.parts[0] in ("build", ".git"):
@@ -79,6 +95,8 @@ def main():
     mevcut = BELGE.read_text(encoding="utf-8") if BELGE.is_file() else ""
     if mevcut != metin:
         print("  🔴 belgeler/KAPI_YUZEY_HARITASI.md bayat: python3 tools/kapi/yuzey_haritasi.py --yaz")
+        for satir in list(difflib.unified_diff(mevcut.splitlines(), metin.splitlines(), "belge", "üretilen", n=0, lineterm=""))[:12]:
+            print(f"      {satir}")
         hata = 1
     n = sum(1 for _ in kem_dosyalari())
     if not hata:

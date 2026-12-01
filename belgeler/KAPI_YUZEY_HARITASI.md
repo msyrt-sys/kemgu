@@ -34,7 +34,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/kullanici/x86_64` | 4 | 4 | 74 | arm_fd, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+68) |
 | `runtime/mimari/arm64` | 19 | 19 | 53 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+47) |
 | `runtime/mimari/x86_64` | 23 | 23 | 105 | arm_fd, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+99) |
-| `selfhost` | 5 | 5 | 124 | ag_kosum, arayuz, artimli, baremetal_diff, birim, bm_x86_acilis_suresi (+118) |
+| `selfhost` | 4 | 4 | 124 | ag_kosum, arayuz, artimli, baremetal_diff, birim, bm_x86_acilis_suresi (+118) |
 | `stdlib` | 27 | 27 | 8 | belge_kapisi, check_genis, check_kapisi, eszamanli_kosum, kripto_check, kripto_kosum (+2) |
 | `stdlib/kripto` | 5 | 5 | 76 | bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca, bm_x86_ag_pc (+70) |
 | `stdlib/temel` | 3 | 3 | 4 | check_kapisi, codegen_genis, stdlib_check, stdlib_ithal |

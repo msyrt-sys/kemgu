@@ -5291,6 +5291,10 @@
   kapi_secici gecti. Sabotaj 4/4 (yeni kapisiz dizin · dizin cozumleyici 32 dosya · selfhost oneki 3 dosya · konuk
   cozumleyici → belge bayat). ⚠ ilk konuk sabotaj olcumum yanlisti (yalniz "HİÇBİR KAPI" sayiyordu, belge bayatligini
   saymadi) → kodu silmek uzereydim; cikti okununca ayirt edici oldugu goruldu.
+  ⚠ CI (#335) belgeyi "bayat" buldu — belge ORTAMA bagliydi, iki kok olculdu: (a) git'te olmayan uretilmis
+  `selfhost/konak.kem` sayiliyordu (CI'da kapi kosarken henuz yoktu) → yalniz `git ls-files`; (b) Makefile
+  `PAKET_DEPOSU_ON` QEMU/OVMF varliginda onkosul ekliyor → OVMF'siz ortamda `selfhost` 124 → 111 kapi; harita artik
+  `KEMGU_TARIF_EK=PAKET_DEPOSU_ON=...` ile TAM KAPSAM varsayimiyla uretilir. Bayatlikta fark basilir.
 - 2026-12-01 D-863: E4r-b — C `boş` yuklu cesit: tip tanimi (`%X = type { i8, void, i32 }`), mono satir ici agregat ve
   `eşleş` baglamasi (`alloca void`) GECERSIZ IR uretiyordu; uc noktada birim yuk yuvasi i8 (yapici yolu zaten i8
   yapiyordu; seçimlik/sonuç ile ayni kural). Self D-426'dan beri dogruydu (parite TERS yonde). Fikstur
