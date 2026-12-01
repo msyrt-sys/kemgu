@@ -808,10 +808,20 @@
       ~~bekle_buyuk~~ (✓ D-802 → cagri yerine gore kod) · ~~asm_kisit_atla~~ (✓ D-803 silindi, cagirani yoktu) ·
       ~~asm_kisit_al~~ (✓ D-803 → P263; ulasilamaz); codegen asamasi (emniyet agina girmez): ifade_uret ·
       deyim_uret. D-797'den sonra 8 -> 7, D-799'dan sonra 7 -> 6, D-802'den sonra 6 -> 5, D-803'ten sonra 5 -> 3.
+      ✓ D-869: parse_parametre KAPANDI (3 -> 2; kalan yalniz codegen asamasi ifade_uret · deyim_uret, emniyet agina
+      girmez). ESKI NOT:
       SIRADAKI: parse_parametre — ULASILABILIR ve farkli (D-803'te olculdu): `işlev f(&değişken x: tam32)` icin C
       `değişken` belirtecinde P012 basip P016/P017/P001'i AYNI konumda verir; self `&değişken`i tanisiz sayacla
       tuketir, P012'yi basmaz, kalan tanilari baska konumda verir. Ayni yol `uygula` govdesinde de (P211 ile).
       (`codegen.kem` emniyet agi yorumundaki "Kalan 12 site" sayisi D-648'den kalma, bayat.)
+- [ ] G6b [M] ⚠ REFERANSLI ALICI (`&kendin` / `&değişken kendin`) YOK — D-869'da olculdu. Sozdizim C parser.c
+      yorumunda tanimli ama lookahead dali OLU (parametre basinda onizleme yuklu degil → P012). Onizleme acilinca
+      (`parser_onizle`) ayristiriliyor AMA IKI derleyici de alicıyı DEGERLE geciriyor (`define @Sayac.artir(ptr,
+      %Sayac %kendin, ...)`) → `&değişken kendin` ile mutasyon KAYBOLUYOR: `s.artir(11)` sonrasi `s.n` 10 kaliyor
+      (C=self=20, dogrusu 42) — sessiz yanlis cevap. Self onceden bu yolu KABUL ediyordu; D-869 onu C gibi P012'ye
+      cevirdi (sessiz → gurultulu). Yapilacak: imza `ptr` alici + cagri yerinde alicinin ADRESI + govdede ptr
+      uzerinden alan erisimi (iki codegen) + `&kendin` salt okunur / `&değişken kendin` yazilabilir denetimi; sonra
+      onizlemeyi ac. Dil yuzeyi karari gerekmez (sozdizim zaten tanimli), ama C oracle davranisi degisir.
 - [ ] G7  [S] `tumu*.log` .gitignore'a (loop.log ile ayni sinif: kosum ciktisi).
 - [x] G8  ✓ D-751 (369/429 bildirim genel; testler modül sistemiyle derleniyor, calistir_stdlib_ithal). [?] stdlib modulleri `genel` DEGIL -> secili import ile tuketilemiyorlar;
       bu yuzden testleri `cat` ile birlestiriliyor. Dil yuzeyi karari gerekebilir.
@@ -5278,6 +5288,16 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-869: G6 parse_parametre — self `&kendin`/`&değişken kendin`/`&değişken x: T` parametresinde C ile ayni
+  yolu izler: `&` tanimlayici degil → P012 (onceden self `&değişken`i tuketip TANISIZ sayac artiriyordu, kalan tanilar
+  baska sutunda). ⚠ Ilk onarim C'yi duzeltiyordu (lookahead `parser_onizle`): sozdizim ayristirildi ama olculunce
+  IKI derleyici de alicıyı DEGERLE geciriyordu → `&değişken kendin` mutasyonu kayboluyor (42 yerine 20). C'yi acmak
+  gurultulu bir reddi SESSIZ YANLIS CEVABA cevirecekti (D-295 sinifi) → geri alindi; self C'ye hizalandi (self'in
+  kendi sessiz yanlisi da boylece kapandi). Referanslı alıcı ayri kalem G6b. Fikstur tc88_01_ref_alici_red.kem;
+  checker_diff 487/487 · parser_diff 15/15; sabotaj (eski self) → checker_diff 486/487.
+  Yol ustu (G1 surtunmesi, olculdu): yeni fikstur `calistir_kapi_yuzey`i kirmizi yapti — belge dizin basina DOSYA SAYISI
+  tasiyordu, her fikstur onu bayatlatirdi. Sayi sutunlari kaldirildi (belge dizin → kapi iliskisini tasir; "her dosya
+  okunur" degismezi kapinin kendisinde).
 - 2026-12-01 D-868: G13 — ASan E2E ozet satiri KARARLI: `SIZINTI-MUAF=` artik liste buyuklugunu verir (2); o
   kosumda gozlenen LeakSanitizer sayisi ayri satirda "DALGALANIR; ozete girmez" diye isaretli. Bu oturumdaki 7 tam
   takimda gozlenen hep 2/2'ydi (D-648'de bir kez 1). Kural eklenmedi (rapor bicimi) → sabotaj yok. Bilinen sinir: bir

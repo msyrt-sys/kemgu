@@ -55,27 +55,24 @@ def metin_uret(tuketici):
         "# Kapı-Yüzey Haritası (ÜRETİLİR — elle düzenleme)",
         "",
         "Yenilemek: `python3 tools/kapi/yuzey_haritasi.py --yaz` · denetim: `make calistir_kapi_yuzey`.",
-        "Her `.kem` dizini için: dosya sayısı, en az bir kapının okuduğu dosya sayısı ve o kapılar",
+        "Her `.kem` dizini için onu okuyan kapılar. Dosya SAYISI bilerek yok: her yeni fikstür belgeyi bayatlatırdı",
+        "(D-869'da ölçüldü); \"her dosya en az bir kapıca okunur\" değişmezini kapının kendisi denetler.",
         "(`test_tumu` altında; tarif + harness + `kullan` ithalatı izlenir — `tools/kapi/kapi_haritasi.py`).",
         f"Kapı listesi {GOSTER}'dan uzunsa ilk {GOSTER}'sı + kalan sayı gösterilir.",
         "",
-        "| dizin | dosya | ölçülen | kapı | kapılar |",
-        "|---|---|---|---|---|",
+        "| dizin | kapı | kapılar |",
+        "|---|---|---|",
     ]
     for d in sorted(dizinler):
         dosyalar = dizinler[d]
         kapilar = set()
-        olculen = 0
         for f in dosyalar:
-            k = tuketici.get(f, set())
-            if k:
-                olculen += 1
-                kapilar |= k
+            kapilar |= tuketici.get(f, set())
         ks = sorted(kapilar)
         goster = ", ".join(k.removeprefix("calistir_") for k in ks[:GOSTER])
         if len(ks) > GOSTER:
             goster += f" (+{len(ks) - GOSTER})"
-        satirlar.append(f"| `{d}` | {len(dosyalar)} | {olculen} | {len(ks)} | {goster} |")
+        satirlar.append(f"| `{d}` | {len(ks)} | {goster} |")
     return "\n".join(satirlar) + "\n"
 
 
