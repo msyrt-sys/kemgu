@@ -63,6 +63,17 @@ işlev ke_ciz(ke: &değişken KabukEkran) {
     ekran_ayna_bosalt(&değişken ke.k);
     ekran_konsol_ciz(ke.e, ke.f, &değişken ke.k, 8, 8);
 }
+// TANI (yerel, gerçek donanım): çekirdek günlüğünün (kgun — bm_yaz dahil tüm seri baytlar) henüz ekrana
+// basılmamış kısmını + adım etiketini doğrudan ekrana çiz. Takılınca son satır takılan adımı gösterir.
+küresel değişken tani_gosterilen: tam64 = 0;
+işlev tani(ke: &değişken KabukEkran, adim: metin) {
+    eğer değil ke.var { ver; }
+    güvensiz {
+        iken tani_gosterilen < kgun_adet { ekran_ayna_bayt(kgun_oku(tani_gosterilen)); tani_gosterilen = tani_gosterilen + 1; }
+    }
+    ekran_ayna_yaz(metin_birlestir("[TANI] ", adim));
+    ke_ciz(ke);
+}
 // Girdi yalnız ekrana çizilir: seri ve konsol geçmişi Enter'a kadar değişmez.
 işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
     eğer değil ke.var { ver; }
@@ -3341,9 +3352,12 @@ işlev kh_kur(bar: tam64,x: &değişken XhciDurum) {
     }
 }
 işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
+    tani(ke, "xhci baslat + usb tarama (bd_xsur)");
     eğer xb != 0 { eşleş bd_xsur(xb,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        tani(ke, "usb hub kurulumu");
         eşleş bh_hublari_kur(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
+    tani(ke, "klavye/fare secimi");
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken indeks: tam32 = kl_indeks(); değişken fare_indeksi: tam32 = bh_fare();
     eğer indeks < 0 {
@@ -3351,16 +3365,23 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eğer değil ps2_kesme_etkin() { eğer ps2_kur() < 0 { ver hata("PS2 baslatilamadi"); } }
     }
     kap_damga("usb");
+    tani(ke, "disk tablosu");
     eşleş kd_yeni() { hata(e) => { ver hata(e); } tamam(v) => { değişken d: KabukDisk = v;
+        tani(ke, "disk arama (usb depo / nvme / ahci)");
         eşleş bd_bul(x,xb,uefi_mi()) { hata(e) => { ver hata(e); } tamam(xs) => { d.aygitlar=xs; } }
+        tani(ke, "disk baglama");
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        tani(ke, "ramdisk / gecici / kok");
         eğer uefi_mi() { eşleş kd_ramdisk_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ramdisk ",e)); } tamam(v) => { } } }
         eğer uefi_mi() { eşleş kd_gecici_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } } }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        tani(ke, "ag kurulumu");
         eğer uefi_mi() { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); } tamam(v) => { } }
             güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); } }
+        tani(ke, "ntp");
         eğer uefi_mi() { ag_ntp_kur(&değişken d); }
+        tani(ke, "donanim.txt");
         eğer uefi_mi() ve d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             eğer k.kayit.kok ve değil k.kayit.bolum.esp {
@@ -3370,7 +3391,9 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             }
         }
         kap_damga("diskler");
+        tani(ke, "girdi kurulumu");
         bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() { ag_ecm_sec(x,xb); }
+        tani(ke, "kabuk basliyor");
         ver kabuk(&değişken d,x,xb,indeks,ke);
     } }
 }
@@ -3412,6 +3435,7 @@ işlev main() -> tam32 {
         } }
     }
     eşleş ke_kur() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { değişken ke: KabukEkran = v;
+    tani(&değişken ke, "ekran acildi; xhci araniyor");
     değişken bar: tam64 = 0;
     eşleş bm_pci_bul(12,3,48) { hata(e) => { eğer uefi_mi() { bm_yaz("KABUK HATA xhci denetleyici yok"); } } tamam(bdf) => {
         güvensiz { kh_bdf=bdf; }
@@ -3419,9 +3443,10 @@ işlev main() -> tam32 {
         kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     } }
     kap_damga("pci");
-    eşleş xhci_yeni(bm_dma_al(),16384) { hata(e) => { ekran_cift_yaz(e); kem_qemu_cik(1); } tamam(v) => {
+    tani(&değişken ke, metin_birlestir("xhci bar=", tam_metin(bar)));
+    eşleş xhci_yeni(bm_dma_al(),16384) { hata(e) => { ekran_cift_yaz(e); tani(&değişken ke, "xhci_yeni HATA"); kem_qemu_cik(1); } tamam(v) => {
         değişken x: XhciDurum = v;
-        eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); kem_qemu_cik(1); } tamam(v) => { } }
+        eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); tani(&değişken ke, "hazir HATA (ustteki satir)"); kem_qemu_cik(1); } tamam(v) => { } }
     } }
     } } ver 0;
 }
