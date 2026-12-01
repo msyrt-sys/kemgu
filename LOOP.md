@@ -845,7 +845,7 @@
       Lexer cok diyezi taniyor (`--check` iki tarafta OK); C `metin_token_icerik` (parser.c) N diyezi sayiyor.
       Ayni yardimci kisit/bozulan metinlerini de soyar → onlar da etkileniyor. Onarim: diyez sayisini say; fikstur
       cg_korpus'ta (codegen_diff), sabotaj: tek diyeze geri don.
-- [ ] G17 [S] C ORACLE `hoist_renumber` ASM SABLONUNDAKI `%<rakam>`I YENIDEN NUMARALIYOR → SESSIZ YANLIS CEVAP
+- [x] G17 [S] ✓ D-872 C ORACLE `hoist_renumber` ASM SABLONUNDAKI `%<rakam>`I YENIDEN NUMARALIYOR → SESSIZ YANLIS CEVAP
       (D-803 yol ustu, onceden var; self DOGRU). `src/llvm.c` hoist_renumber satirdaki HER `%` + rakami SSA
       yazmaci sayiyor, tirnak icindeki asm sablonu dahil. OLCULDU (arm64): `şablon: r#"mov $0, #(101%1)"#` → C IR
       `#(101%2)`, exit 1; self `#(101%1)`, exit 0 (dogrusu 0). `#(100%2)` → C `#(100%0)` → assembler red. Gecerli
@@ -5289,6 +5289,11 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-872: G17 — C `hoist_renumber` cift tirnak icini atlar (iki gecis: en buyuk yazmac taramasi + yeniden
+  yazma). IR tirnagi `\22` ile kacislandigi icin tirnak sayarak acik/kapali izlenir; tirnak icinde yalniz asm sablonu,
+  `c"..."` sabiti ve tirnakli adlar olur — hicbiri SSA yazmaci degil. Onceden `#(101%1)` → `#(101%2)`: derleme temiz,
+  cevap yanlis (arm64 C=1, self=0; x86 AT&T `$(101%1)` da ayni, eski C `%2` uretiyordu — olculdu). Fikstur ikiz
+  cg_asm_sablon_yuzde(_arm64).kem, cikis 0. codegen_diff 240/240; sabotaj (eski C) → C exit=1 ≠ self 0, 239/240.
 - 2026-12-01 D-871: G16 — self `asm_kisit_al` ham dizgide N diyezi sayar (`r` + N `#` + `"` ... `"` + N `#`; C
   parser.c `metin_token_icerik` aynasi). Onceden yalniz N=1 soyuluyordu: `r##"nop"##` IR'a `r##\22nop\22##` gidiyordu
   (LINK-RED). Ayni yardimci kisit/bozulan metinlerini de soyar. Fikstur cg_asm_cok_diyez(_arm64).kem — `mimari:`

@@ -8911,8 +8911,14 @@ static void hoist_renumber(FILE *src, FILE *dst, const char *olu_bolge) {
 
     /* En buyuk reg numarasi -> map boyutu */
     long maxreg = -1;
+    /* [D-872] G17: ÇİFT TIRNAK İÇİ SSA DEĞİLDİR (asm şablonu, c"..." sabiti, tırnaklı ad). Önceden şablondaki
+     * `#(101%1)` yazmaç sanılıp `#(101%2)` oluyordu → derleme temiz, cevap YANLIŞ (ölçüldü, arm64; self doğru).
+     * IR tırnağı `\22` ile kaçışlar → tırnak sayarak açık/kapalı izlenir; satır sonu sıfırlar. */
+    int tirnak = 0;
     for (size_t i = 0; i + 1 < got; ) {
-        if (buf[i] == '%' && buf[i+1] >= '0' && buf[i+1] <= '9') {
+        if (buf[i] == '"') { tirnak = !tirnak; i++; continue; }
+        if (buf[i] == '\n') { tirnak = 0; i++; continue; }
+        if (!tirnak && buf[i] == '%' && buf[i+1] >= '0' && buf[i+1] <= '9') {
             long v = 0; size_t j = i + 1;
             while (j < got && buf[j] >= '0' && buf[j] <= '9') { v = v*10 + (buf[j]-'0'); j++; }
             if (v > maxreg) maxreg = v;
@@ -8927,8 +8933,10 @@ static void hoist_renumber(FILE *src, FILE *dst, const char *olu_bolge) {
     for (size_t k = 0; k < so; k++) {
         const char *s = satir[sira[k]];
         int len = suz[sira[k]];
+        int tr = 0;   /* [D-872] satır içi çift tırnak durumu */
         for (int i = 0; i < len; ) {
-            if (s[i] == '%' && i + 1 < len && s[i+1] >= '0' && s[i+1] <= '9') {
+            if (s[i] == '"') tr = !tr;
+            if (!tr && s[i] == '%' && i + 1 < len && s[i+1] >= '0' && s[i+1] <= '9') {
                 long v = 0; int j = i + 1;
                 while (j < len && s[j] >= '0' && s[j] <= '9') { v = v*10 + (s[j]-'0'); j++; }
                 int def = (j + 2 < len && s[j] == ' ' && s[j+1] == '=' && s[j+2] == ' ');
