@@ -5295,6 +5295,9 @@
   gurultulu bir reddi SESSIZ YANLIS CEVABA cevirecekti (D-295 sinifi) → geri alindi; self C'ye hizalandi (self'in
   kendi sessiz yanlisi da boylece kapandi). Referanslı alıcı ayri kalem G6b. Fikstur tc88_01_ref_alici_red.kem;
   checker_diff 487/487 · parser_diff 15/15; sabotaj (eski self) → checker_diff 486/487.
+  Yol ustu (G1 surtunmesi, olculdu): yeni fikstur `calistir_kapi_yuzey`i kirmizi yapti — belge dizin basina DOSYA SAYISI
+  tasiyordu, her fikstur onu bayatlatirdi. Sayi sutunlari kaldirildi (belge dizin → kapi iliskisini tasir; "her dosya
+  okunur" degismezi kapinin kendisinde).
 - 2026-12-01 D-868: G13 — ASan E2E ozet satiri KARARLI: `SIZINTI-MUAF=` artik liste buyuklugunu verir (2); o
   kosumda gozlenen LeakSanitizer sayisi ayri satirda "DALGALANIR; ozete girmez" diye isaretli. Bu oturumdaki 7 tam
   takimda gozlenen hep 2/2'ydi (D-648'de bir kez 1). Kural eklenmedi (rapor bicimi) → sabotaj yok. Bilinen sinir: bir
