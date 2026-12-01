@@ -706,7 +706,7 @@
 - [x] E4y [S] ✓ D-856 (tanilar raporlamada tekillesir) ARGÜMAN LAMBDASININ GÖVDESİ İKİ KEZ DENETLENİYOR: `uygula_g(|h| yok_iki())` → aynı T002 iki kez,
       İKİ TARAFTA AYNI (parite sorunu değil, kullanıcıya çift tanı). tc74_01 17:65 ×2 bunu SABİTLER — onarılınca
       fikstür beklentisi de güncellenmeli (sabitlenmiş gürültü, D-441 deseni). Kök ölçülmedi.
-- [ ] E4z [M] (a ✓ D-857; KALAN b + c) SELF-HOST İŞLEV-DIŞI UYUMLULUK BOŞLUKLARI (D-790 matrisinde ölçüldü, önceden var; üçü AYRI kök):
+- [x] E4z [M] ✓ (a D-857 · b + c D-858) SELF-HOST İŞLEV-DIŞI UYUMLULUK BOŞLUKLARI (D-790 matrisinde ölçüldü, önceden var; üçü AYRI kök):
       (a) `dizi_ekle(d, "a")` / `dizi_yaz(d, 0, "a")` (d: `Dizi<tam32>`) → C T001, self OK: eleman tipi HİÇ
       denetlenmiyor (lambdaya özgü değil; self'te bu iki yerleşik için T001 noktası YOK). Çalışma zamanı sonucu
       ölçülmedi. (b) `a == "x"` (a: tam32) → C T001 "ikili operator iki tarafi ayni tip olmali", self OK: eşitlik
@@ -5275,3 +5275,13 @@
   soyulur. Fikstur `tc83_01_dizi_eleman_tipi.kem` (4 negatif + literal / gecerli yazim / &değişken parametre pozitif).
   checker_diff 482/482; sabotaj → 481/482. Depo taramasi: self'in C'den fazla T001 verdigi 2 dosya bu degisiklikten
   ONCE de ayni (kem_os_x86_blok_ortak parca dosyasi, p4 ayristirma korpusu) → yeni yanlis pozitif yok.
+- 2026-12-01 D-858: E4z-b + E4z-c — self'te ikili tip uyumu. (b) aritmetik / sirali karsilastirma / esitlik iki tarafi AYNI
+  tip olmali (C kontrol_ikili_sayisal / OP_ESIT / OP_KUCUK T001 aynasi; konum IKILI dugumu). Yeni `t001_ikili_kontrol`
+  operand tiplerini C'nin literal uyarlama sirasiyla belirler (`ikili_tipleri`, D-732: `a == 2`, `7 != b` gecer),
+  `sabitsüre<T>` ic tipe soyulur (`ss_soy`), vektor hatti ve T003'u zaten alan operand atlanir. (c) `ifade_tip`
+  aritmetikte bir taraf bilinmiyorsa ya da taraflar farkliysa "?" doner (C TIP_HATA yayilimi) — onceden sol tipi
+  donuyordu: `1 + yok()` tam32 (art arda sahte T001) ve `3*s.sapma + fark` (alan tipi bilinmiyor) sahte uyumsuzluk
+  (depo taramasi drivers/ag/tcp.kem + tests/drivers/usb/sahte_depo.kem'de olculdu, onarimla kayboldu). Fikstur
+  `tc84_01_ikili_tip_uyumu.kem` (7 tani + pozitifler). checker_diff 483/483; sabotaj 2/2 (denetim yok · "?" kurali
+  yok) → 482/483. Kalan tek fark ayristirici korpusunda (p1_03, kapisiz; tanimsiz operandin `olarak` donusumu self'te
+  tip aliyor — onceden var olan nuans).
