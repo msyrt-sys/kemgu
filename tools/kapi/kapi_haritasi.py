@@ -18,9 +18,14 @@ TABLO = KOK / "test/kapi_haritasi.tsv"
 # Kabuğun ve Python'un yer tutucuları dosya deseni olarak genişletilir. Böylece
 # örneğin {MODE}_qtest.kem bütün olası kipleri kapsar.
 YOL = re.compile(
-    r"(?<![\w/])((?:test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler)/"
+    r"(?<![\w/])((?:test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler|selfhost)/"
     r"(?:[\w./*?-]|\$?\{\w+\}|\$\w+)+?\.(?:kem|py|sh|md))\b"
 )
+# [D-864] G1: harness'ın DİZİN olarak andığı korpus (`d=test/arayuz` + `$d/*.kem`) ve kâhinlerin çıplak adla
+# derlediği konuklar (`deney_derle(td, 'arm_x_konuk.kem')` → tests/qemu/). KONUK olmadan konuk dosyaları yalnız
+# dizin anan kapılara bağlanıyordu (yanlış kapı kümesi; ölçüldü: harita belgesi değişiyor).
+KONUK = re.compile(r"""deney_derle\([^,]+,\s*['"](\w+\.kem)['"]""")
+DIZIN = re.compile(r"(?<![\w/])((?:test|tests)/[\w/]+?)/?(?=[\s\"';)]|$)")
 KOK_GLOB = re.compile(r"""Path\(['"]([\w/-]+)['"]\)\.glob\(['"]([\w.*-]+\.kem)['"]\)""")
 BELGE_KAPILARI = ("calistir_belge_kapisi", "calistir_bm_x86_belge15")
 SURUCU_BASLIGI = "# Kaynak içe aktarmalarından üretilen sürücü satırları"
@@ -48,6 +53,10 @@ def kaynak_grafi(kok):
         # Bütün Python dosyalarını olası girdi saymak ilgisiz kapıları da seçer.
         desenler.discard("tests/qemu/$SUREC_KAHIN.py")
         desenler.update(f"{a}/{b}" for a, b in KOK_GLOB.findall(metin))
+        desenler.update(f"tests/qemu/{ad}" for ad in KONUK.findall(metin))
+        desenler.update(
+            f"{d}/*.kem" for d in DIZIN.findall(metin) if (kok / d).is_dir()
+        )
         desenler.update(
             f"tests/qemu/{ad}.py" for ad in re.findall(r"\bSUREC_KAHIN=(\w+)", metin)
         )

@@ -26,7 +26,7 @@ set -u
 KEMGU=${KEMGU:-build/kemgu${EXE}}
 RT=${RT:-build/kdl_runtime.o}
 SELF=${SELF:-build/kemgu_self${EXE}}
-SELF2=${SELF2:-build/kemgu_self2.exe}
+SELF2=${SELF2:-build/kemgu_self2${EXE}}   # [D-865] G4: Linux'ta uzantısız (D-469)
 SRC=${SRC:-selfhost/codegen.kem}
 # [D-562] GECICI DIZIN DEPO-GORELI. `/tmp` KULLANILAMAZ: Windows'ta
 # recipe kabugu (Git-for-Windows sh) ile MSYS2 araclari (diff, cmp)

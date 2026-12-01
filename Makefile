@@ -5785,6 +5785,23 @@ test_tumu: calistir_kapi_kapsam
 calistir_kapi_kapsam:
 	@python3 tools/kapi/kapsam_listesi.py
 
+# [D-867] G2/G3: test_tumu'daki her kapı .PHONY; .PHONY olup takımda olmayan her kapı test/olcum/kapi_disarida.tsv'de
+# gerekçeli. Aşağıdaki 16 kapı takımdaydı ama .PHONY değildi (aynı adlı bir dosya onları sessizce atlatırdı).
+.PHONY: calistir_asan_denetim calistir_asan_matris calistir_checker_diff calistir_ciplak_region_free \
+	calistir_codegen_bootstrap calistir_codegen_diff calistir_dizi_sinir_test calistir_drf_test \
+	calistir_kem_malloc_kompozisyon calistir_kem_os_arm calistir_lambda_test calistir_lexer_diff \
+	calistir_parser_diff calistir_ring3_page_test_x86 calistir_smp_mcs_test_arm calistir_smp_queue_test_arm
+.PHONY: calistir_kapi_kayit
+test_tumu: calistir_kapi_kayit
+calistir_kapi_kayit:
+	@python3 tools/kapi/kayit_denetimi.py
+
+# [D-864] G1: her .kem dosyası en az bir kapıca okunur + belgeler/KAPI_YUZEY_HARITASI.md güncel.
+.PHONY: calistir_kapi_yuzey
+test_tumu: calistir_kapi_yuzey
+calistir_kapi_yuzey:
+	@python3 tools/kapi/yuzey_haritasi.py
+
 .PHONY: test_secili calistir_kapi_secici
 TABAN ?= origin/main
 test_secili: export TABAN := $(TABAN)
