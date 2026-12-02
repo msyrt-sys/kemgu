@@ -78,8 +78,25 @@ küresel değişken kgun_uzun: mantıksal = yanlış;
     değişken p: *dtam8 = (kgun_adres+((kgun_bas+kgun_adet)%KGUN_BOY)) olarak *dtam8;
     *p=b olarak dtam8; kgun_adet=kgun_adet+1;
 }
+// [D-866] GERÇEK DONANIM: COM1 YOKSA (dizüstü — HP Pavilion x360 11, Braswell) LSR okuması THRE'yi hiç
+// göstermeyebilir → her bayt 100000 port okuması (~0,1 sn) → açılış dakikalarca DONMUŞ görünür (ekran aynası
+// kabuk döngüsüne kadar boşaltılmadığı için ekran boş mavi kalır; ilk gerçek-donanım denemesinde ölçüldü).
+// 16550 karalama yazmacı (0x3FF) ilk kullanımda iki desenle sınanır; yoksa port hiç yoklanmaz/yazılmaz.
+// QEMU 16550 karalama yazmacını uygular → seri çıktı DEĞİŞMEZ. 0 = bilinmiyor, 1 = var, 2 = yok.
+küresel değişken kem_uart_durum: tam32 = 0;
+çıplak işlev kem_uart_var() -> mantıksal {
+    eğer kem_uart_durum == 0 {
+        kem_port_yaz8(1023, 90 olarak dtam8);
+        değişken a: tam32 = kem_port_oku8(1023) olarak tam32;
+        kem_port_yaz8(1023, 165 olarak dtam8);
+        değişken b: tam32 = kem_port_oku8(1023) olarak tam32;
+        eğer a == 90 ve b == 165 { kem_uart_durum = 1; } değilse { kem_uart_durum = 2; }
+    }
+    ver kem_uart_durum == 1;
+}
 çıplak işlev kem_uart_bayt(b: tam32) {
     kgun_ekle(b);
+    eğer değil kem_uart_var() { ver; }
     değişken deneme: tam32 = 0;
     iken deneme < 100000 {
         değişken lsr: tam32 = kem_port_oku8(1021) olarak tam32;
@@ -95,6 +112,7 @@ küresel değişken kgun_uzun: mantıksal = yanlış;
 // [D-706] UART alma kancaları (kis_satir_oku, kem_gorev_cekirdek.kem). 16550: LSR (0x3FD =
 // 1021) bit0 = alınacak veri hazır; veri 0x3F8 (1016). arm64 ikizi kem_mmu.kem (PL011 RXFE).
 çıplak işlev kis_rx_hazir() -> tam32 {
+    eğer değil kem_uart_var() { ver 0; }   // [D-866] COM1 yok: LSR 0xFF'te "veri hazır" sahte 1 olurdu
     eğer ((kem_port_oku8(1021) olarak tam32) & 1) != 0 { ver 1; }
     ver 0;
 }

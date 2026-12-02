@@ -3395,6 +3395,52 @@ işlev ke_kur() -> sonuç<KabukEkran, metin> {
         }
     } }
 }
+// Gerçek donanım (HP x360 11): xHCI MMIO penceresinin GERÇEK boyu — PCI BAR boy ölçümü.
+// Bellek kod çözme kapatılır, BAR0'a hepsi-1 yazılır, geri okunan maske boyu verir, sonra eski değer
+// ve komut yazmacı geri konur. 16 KB varsayımı gerçek Intel xHCI'da (64 KB) "xhci bar araligi" veriyordu.
+işlev xhci_bar_boy_olc(bdf: tam32) -> tam64 {
+    değişken kmt: tam64 = kem_pci_oku32(bdf,4);
+    değişken kapali: tam64 = kmt; eğer (kapali&2) != 0 { kapali=kapali-2; }
+    kem_pci_yaz32(bdf,4,kapali);
+    değişken eski: tam64 = kem_pci_oku32(bdf,16);
+    kem_pci_yaz32(bdf,16,4294967295);
+    değişken m: tam64 = kem_pci_oku32(bdf,16)&4294967280;
+    kem_pci_yaz32(bdf,16,eski);
+    kem_pci_yaz32(bdf,4,kmt);
+    eğer m == 0 { ver 0; }
+    ver 4294967296-m;
+}
+
+// Gerçek donanım (HP x360 11): xHCI BIOS→OS sahiplik devri (USBLEGSUP, xHCI §7.1; Linux quirk_usb_handoff_xhci).
+// Firmware denetleyiciyi SMI ile tutuyorsa sıfırlama/çalıştırma onunla yarışır.
+işlev xhci_bios_devir(bar: tam64) -> metin {
+    eğer bar == 0 { ver "bar yok"; }
+    değişken ofs: tam64 = ((kem_mmio_oku32(bar+16)>>16)&65535)*4;
+    değişken tur: tam32 = 0;
+    iken ofs != 0 ve tur < 64 {
+        değişken v: tam64 = kem_mmio_oku32(bar+ofs);
+        eğer (v&255) == 1 {
+            değişken bios_once: mantıksal = (v&65536) != 0;
+            eğer (v&16777216) == 0 { kem_mmio_yaz32(bar+ofs,v|16777216); }
+            değişken t: tam32 = 0;
+            iken (kem_mmio_oku32(bar+ofs)&65536) != 0 ve t < 1000 { kem_bekle_us(1000); t=t+1; }
+            değişken son: tam64 = kem_mmio_oku32(bar+ofs);
+            değişken zorla: mantıksal = (son&65536) != 0;
+            eğer zorla { kem_mmio_yaz32(bar+ofs,son-65536); }
+            değişken c: tam64 = kem_mmio_oku32(bar+ofs+4);
+            kem_mmio_yaz32(bar+ofs+4,(c&925678)|3758096384);
+            değişken r: metin = "legsup bios=0";
+            eğer bios_once { r="legsup bios=1"; }
+            eğer zorla { ver metin_birlestir(r," devir ZAMAN ASIMI (zorla alindi)"); }
+            ver metin_birlestir(metin_birlestir(r," devir tamam ms="),tam_metin(t olarak tam64));
+        }
+        değişken sonraki: tam64 = ((v>>8)&255)*4;
+        eğer sonraki == 0 { ver "legsup yok"; }
+        ofs=ofs+sonraki; tur=tur+1;
+    }
+    ver "legsup yok";
+}
+
 işlev main() -> tam32 {
     güvensiz { eğer uefi_mi() { kap_tsc_bas=bm_tsc_oku(); } kgun_kur(malloc(KGUN_BOY) olarak tam64); }
     eğer uefi_mi() {
@@ -3412,14 +3458,26 @@ işlev main() -> tam32 {
         } }
     }
     eşleş ke_kur() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { değişken ke: KabukEkran = v;
-    değişken bar: tam64 = 0;
+    değişken bar: tam64 = 0; değişken bar_boy: tam64 = 0;
     eşleş bm_pci_bul(12,3,48) { hata(e) => { eğer uefi_mi() { bm_yaz("KABUK HATA xhci denetleyici yok"); } } tamam(bdf) => {
         güvensiz { kh_bdf=bdf; }
         bar=(kem_pci_oku32(bdf,16)&4294967280)|(kem_pci_oku32(bdf,20)<<32);
+        bar_boy=xhci_bar_boy_olc(bdf);
         kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     } }
     kap_damga("pci");
-    eşleş xhci_yeni(bm_dma_al(),16384) { hata(e) => { ekran_cift_yaz(e); kem_qemu_cik(1); } tamam(v) => {
+    eğer bar_boy < 16384 { bar_boy=65536; }   // ölçüm başarısızsa Intel xHCI tipik boyu
+    // Sonuç (legsup yok / devir tamam / zaman aşımı) seriye BASILMAZ: PVH/UEFI kabuk kâhinleri seri çıktıyı
+    // birebir karşılaştırır (ilk denemede `calistir_bm_x86_kabuk`/`_ps2` bu satırla kırmızıydı).
+    eğer bar != 0 {
+        değişken devir: metin = xhci_bios_devir(bar);
+        // HCRST öncesi bağlı portları kaydet (bd_baglanti_bekle bunlara göre karar verir).
+        değişken cl: tam64 = kem_mmio_oku32(bar)&255; değişken pn: tam64 = (kem_mmio_oku32(bar+4)>>24)&255;
+        değişken pi: tam64 = 0; değişken m: tam64 = 0;
+        iken pi < pn ve pi < 64 { eğer (kem_mmio_oku32(bar+cl+1024+pi*16)&1) != 0 { m=m|((1 olarak tam64)<<pi); } pi=pi+1; }
+        güvensiz { kh_onceki_bagli=m; }
+    }
+    eşleş xhci_yeni(bm_dma_al(),bar_boy) { hata(e) => { ekran_cift_yaz(e); kem_qemu_cik(1); } tamam(v) => {
         değişken x: XhciDurum = v;
         eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); kem_qemu_cik(1); } tamam(v) => { } }
     } }

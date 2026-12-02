@@ -5459,3 +5459,4 @@
   `tc84_01_ikili_tip_uyumu.kem` (7 tani + pozitifler). checker_diff 483/483; sabotaj 2/2 (denetim yok · "?" kurali
   yok) → 482/483. Kalan tek fark ayristirici korpusunda (p1_03, kapisiz; tanimsiz operandin `olarak` donusumu self'te
   tip aliyor — onceden var olan nuans).
+- 2026-12-02 D-879: ILK GERCEK x86 DONANIMI (HP x360 11) kabuga acildi; 9 urun duzeltmesi (COM1 yok, xHCI BAR olcumu, USBLEGSUP devri, port 500 ms, izokron 0, bilesik aygit uclari, 0x21 yalniz HID, Intel Stopped kod 27, GPT yedek baslik) donanim/tani dalindan main'e tasindi; tani kodu disarida.
