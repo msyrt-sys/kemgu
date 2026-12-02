@@ -4,10 +4,10 @@ kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-kullan drivers::ortak::bayt::{ oku_le32, yaz_u8, bayt_sifir };
-kullan tests::drivers::usb::sahte_xhci::{ XhciIz, SahteXhci, sahte_xhci_yanit };
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, yaz_u8, bayt_sifir };
+kullan tests::drivers::usb::sahte_xhci::{ XhciIz, SahteXhci, sahte_xhci_yanit, sahte_olay_ekle };
 kullan tests::drivers::usb::xhci_qemu_fikstur::{ xhci_qemu_izi };
-işlev dene(der: tam32, boz: tam32) -> mantıksal {
+işlev dene(der: tam32, boz: tam32, ek: tam32) -> mantıksal {
     değişken iz: Dizi<XhciIz> = xhci_qemu_izi(der); değişken i: tam32 = 0; değişken bozuldu: mantıksal = yanlış;
     eğer boz != 0 { iken i < dizi_boyut(iz) ve değil bozuldu { değişken r: XhciIz = dizi_al(iz,i);
         eğer r.tur == 5 ve dizi_boyut(r.baytlar) == 16 ve ((oku_le32(r.baytlar,12)>>10)&63) == 33 {
@@ -15,6 +15,29 @@ işlev dene(der: tam32, boz: tam32) -> mantıksal {
             dizi_yaz(iz,i,r); bozuldu=doğru;
         } i=i+1;
     } eğer değil bozuldu { ver yanlış; } }
+    eğer ek != 0 {
+        // HP kaydındaki Stopped olayı ve QEMU aktarımı önüne giren iki asenkron olay.
+        // Python: DW3 = (slot << 24) | (ep << 16) | (tur << 10) | cycle.
+        değişken bulundu: mantıksal = yanlış; değişken ikinci_yuva_etkin: mantıksal = yanlış;
+        iken i < dizi_boyut(iz) ve değil bulundu {
+            değişken kayit: XhciIz = dizi_al(iz,i);
+            eğer kayit.tur == 5 ve kayit.boy == 16 {
+                değişken dw: tam64 = oku_le32(kayit.baytlar,12);
+                değişken olay_turu: tam64 = (dw>>10)&63;
+                eğer olay_turu == 32 ve (dw>>24) == 2 { ikinci_yuva_etkin=doğru; }
+                eğer ek == 1 { bulundu=ikinci_yuva_etkin ve olay_turu == 33 ve (dw>>24) == 2; }
+                değilse { bulundu=olay_turu == 32; }
+            }
+            eğer değil bulundu { i=i+1; }
+        }
+        değişken b: Dizi<dtam8> = bayt_sifir(16); değişken tur: tam64 = 32;
+        değişken yuva: tam64 = 2; değişken uc: tam64 = 1; değişken kod: tam64 = 1;
+        eğer ek == 1 { kod=27; }
+        eğer ek == 3 { tur=34; yuva=0; uc=0; yaz_le32(b,0,16777216); }
+        yaz_le32(b,8,kod<<24); yaz_le32(b,12,(yuva<<24)|(uc<<16)|(tur<<10)|1);
+        iz=sahte_olay_ekle(iz,i,b);
+        eğer dizi_boyut(iz) == 0 { ver yanlış; }
+    }
     değişken m: SahteXhci = SahteXhci { iz: iz, konum: 0, bozuk: yanlış };
     eşleş xhci_yeni(1048576,16384) { hata(e) => { ver yanlış; } tamam(v) => {
         değişken s: XhciDurum = v; değişken y: GcYanit = gc_bos(); i=0;
@@ -23,13 +46,25 @@ işlev dene(der: tam32, boz: tam32) -> mantıksal {
             eşleş q {
                 GcIstek::Bitti => {
                     eğer boz != 0 veya m.bozuk veya m.konum != dizi_boyut(iz) veya dizi_boyut(s.aygitlar) != 2 { ver yanlış; }
+                    değişken bek: tam32 = 0; eğer ek == 1 veya ek == 2 { bek=1; }
+                    eğer s.yabanci != bek { ver yanlış; }
                     değişken a: XhciAygit = dizi_al(s.aygitlar,0); değişken b: XhciAygit = dizi_al(s.aygitlar,1);
                     ver a.kimlik.vid == 18164 ve b.kimlik.vid == 1575 ve dizi_boyut(a.yapi.uclar) == 2 ve dizi_boyut(b.yapi.uclar) == 1;
                 }
-                GcIstek::Hata(e) => { ver boz != 0 ve değil m.bozuk; }
+                GcIstek::Hata(e) => { eğer ek != 0 { yazdir(e); } ver boz != 0 ve değil m.bozuk; }
                 _ => { y=sahte_xhci_yanit(&değişken m,q); }
             } i=i+1;
         } ver yanlış;
     } }
 }
-işlev main() -> tam32 { değişken der: tam32 = 0; iken der < 2 { eğer değil dene(der,0) { ver 1; } eğer değil dene(der,1) { ver 2; } eğer değil dene(der,2) { ver 3; } der=der+1; } ver 0; }
+işlev main() -> tam32 {
+    değişken der: tam32 = 0;
+    iken der < 2 {
+        değişken boz: tam32 = 0;
+        iken boz < 3 { eğer değil dene(der,boz,0) { ver 1+boz; } boz=boz+1; }
+        değişken ek: tam32 = 1;
+        iken ek <= 3 { eğer değil dene(der,0,ek) { ver 10+ek; } ek=ek+1; }
+        der=der+1;
+    }
+    ver 0;
+}
