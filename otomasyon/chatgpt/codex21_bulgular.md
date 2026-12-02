@@ -55,3 +55,8 @@ CHATGPT_DOGRULA OK tests/drivers/usb/d21_asli.kem
 HATA[C çalıştır] tests/drivers/usb/xhci_qemu_model_test.kem exit=11
 xhci olay kimligi tur=32 yuva=2 uc=1 kod=27 bekl tur=33 yuva=2
 ```
+
+## Bölüm 2 — Sekiz xHCI olay türünü ayırt et
+
+xHCI olay dağıtıcısında 32–39 türleri iki kayıtlı izde sınandı. Tür 37 kod 21 ayrıntılı hata üretti. Aynı olayı tüketip atlayan sabotajda test 37 ile çıktı.
+HATA[C çalıştır] tests/drivers/usb/xhci_qemu_model_test.kem exit=37

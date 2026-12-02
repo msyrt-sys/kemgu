@@ -34,6 +34,8 @@ işlev dene(der: tam32, boz: tam32, ek: tam32) -> mantıksal {
         değişken yuva: tam64 = 2; değişken uc: tam64 = 1; değişken kod: tam64 = 1;
         eğer ek == 1 { kod=27; }
         eğer ek == 3 { tur=34; yuva=0; uc=0; yaz_le32(b,0,16777216); }
+        eğer ek >= 33 { tur=ek olarak tam64; yuva=0; uc=0; }
+        eğer ek == 37 { kod=21; }
         yaz_le32(b,8,kod<<24); yaz_le32(b,12,(yuva<<24)|(uc<<16)|(tur<<10)|1);
         iz=sahte_olay_ekle(iz,i,b);
         eğer dizi_boyut(iz) == 0 { ver yanlış; }
@@ -45,13 +47,15 @@ işlev dene(der: tam32, boz: tam32, ek: tam32) -> mantıksal {
             değişken q: GcIstek = xhci_adim(&değişken s,y);
             eşleş q {
                 GcIstek::Bitti => {
-                    eğer boz != 0 veya m.bozuk veya m.konum != dizi_boyut(iz) veya dizi_boyut(s.aygitlar) != 2 { ver yanlış; }
-                    değişken bek: tam32 = 0; eğer ek == 1 veya ek == 2 { bek=1; }
+                    eğer ek == 37 veya ek == 33 veya boz != 0 veya m.bozuk veya m.konum != dizi_boyut(iz) veya dizi_boyut(s.aygitlar) != 2 { ver yanlış; }
+                    değişken bek: tam32 = 0; eğer ek == 1 veya ek == 2 veya ek >= 35 { bek=1; }
                     eğer s.yabanci != bek { ver yanlış; }
                     değişken a: XhciAygit = dizi_al(s.aygitlar,0); değişken b: XhciAygit = dizi_al(s.aygitlar,1);
                     ver a.kimlik.vid == 18164 ve b.kimlik.vid == 1575 ve dizi_boyut(a.yapi.uclar) == 2 ve dizi_boyut(b.yapi.uclar) == 1;
                 }
-                GcIstek::Hata(e) => { eğer ek != 0 { yazdir(e); } ver boz != 0 ve değil m.bozuk; }
+                GcIstek::Hata(e) => { eğer ek == 37 { ver metin_esit(e,"xhci denetleyici olayi tur=37 yuva=0 uc=0 kod=21") ve değil m.bozuk; }
+                    eğer ek == 33 { ver metin_esit(e,"xhci olay kimligi tur=33 yuva=0 uc=0 kod=1 bekl tur=32 yuva=1") ve değil m.bozuk; }
+                    eğer ek != 0 { yazdir(e); } ver boz != 0 ve değil m.bozuk; }
                 _ => { y=sahte_xhci_yanit(&değişken m,q); }
             } i=i+1;
         } ver yanlış;
@@ -64,6 +68,9 @@ işlev main() -> tam32 {
         iken boz < 3 { eğer değil dene(der,boz,0) { ver 1+boz; } boz=boz+1; }
         değişken ek: tam32 = 1;
         iken ek <= 3 { eğer değil dene(der,0,ek) { ver 10+ek; } ek=ek+1; }
+        eğer değil dene(der,0,33) { ver 33; }
+        değişken tur: tam32 = 35;
+        iken tur <= 39 { eğer değil dene(der,0,tur) { ver tur; } tur=tur+1; }
         der=der+1;
     }
     ver 0;

@@ -349,6 +349,16 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
                 eğer o.tur == 34 { eğer o.port < 1 veya o.port > s.c.port_sayisi veya o.kod != 1 { ver hata_ver(s,"xhci port olayi"); } s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay)); }
                 değişken beklenen_olay: mantıksal = o.tur == s.bek_tur ve o.adres == s.bek_adres ve (s.bek_tur != 32 veya (o.yuva == s.yuva ve o.uc == s.bek_uc));
                 değişken olay_ozet: metin = metin_birlestir(metin_birlestir(metin_birlestir("tur=",tam_metin(o.tur olarak tam64)),metin_birlestir(" yuva=",tam_metin(o.yuva olarak tam64))),metin_birlestir(metin_birlestir(" uc=",tam_metin(o.uc olarak tam64)),metin_birlestir(" kod=",tam_metin(o.kod olarak tam64))));
+                // xHCI §6.4.2.6: halka dolduğunda beklenen komut hiç tamamlanmayabilir.
+                eğer o.tur == 37 {
+                    ver hata_ver(s,metin_birlestir("xhci denetleyici olayi ",olay_ozet));
+                }
+                // Bant genişliği, kapı zili, aygıt bildirimi ve zaman sayacı asenkrondur.
+                eğer o.tur >= 35 ve o.tur <= 39 {
+                    eğer o.kod != 1 { ver hata_ver(s,metin_birlestir("xhci bildirim hatasi ",olay_ozet)); }
+                    s.yabanci=s.yabanci+1; s.yabanci_son=olay_ozet;
+                    s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
+                }
                 // xHCI §4.6.9: Stop Endpoint komutu, uç boşta olsa bile (Intel denetleyicilerde gözlenir) komut
                 // tamamlanmadan ÖNCE "Stopped"(26)/"Stopped - Length Invalid"(27) aktarım olayı üretebilir; başka
                 // yuvanın aktarım olayı (ör. bekleyen HID) de araya girebilir. Bunlar beklenen olayın yerine geçmez:
