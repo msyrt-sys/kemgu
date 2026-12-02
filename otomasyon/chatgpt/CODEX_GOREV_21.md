@@ -110,8 +110,12 @@ kabuk ergonomisi zayıf, gerçek donanımda tanı almak her seferinde elle imaj 
   Aynı diskteki veri bölümü (`usb0p2`, FAT32, etiket KEMGU8) **otomatik yazılabilir bağlanmaz**.
 - Laptopta kök bulunamayan turda kabuk dahili diskin FAT32'sini (Windows ESP'si olabilir) salt okunur kök yaptı.
   **Güvenlik kuralı:** önyükleme diski dışındaki disklere kullanıcı açıkça istemeden ASLA yazılmaz.
-- Ağ sürücüleri: `drivers/ag/e1000.kem` (82540EM), `virtio_pci.kem`, USB CDC-ECM (`drivers/usb/cdc_ecm.kem`).
-  Laptopta kablolu ağ yok.
+- Ağ: `drivers/ag/e1000.kem` e1000 (82540EM), **e1000e (82574L) ve igb (82576) zaten destekleniyor**
+  (`drivers/ag/arayuz.kem`), ayrıca virtio-net-pci ve USB CDC-ECM (`drivers/usb/cdc_ecm.kem`). Laptopta kablolu ağ yok.
+- **Mevcut donanım matrisleri (YENİDEN YAZMA, GENİŞLET):** `tests/qemu/ag_pc_matris.py` (NIC × açılış diski ×
+  RAM: e1000/e1000e/igb/virtio-net-pci/usb-net/hub × usb/nvme/sata × 256M-1G), `tests/qemu/donanim_kahin.py`
+  (82574L kimliği, NIC kesmesi, SMP AP kayıtları), `tests/qemu/bm_uefi.py` (usb/nvme/ahci önyükleme). NVMe ve
+  AHCI'den açılış zaten kapılı.
 - QEMU kâhinleri: `tests/qemu/*.py` (142 dosya; `uefi_kabuk_kahin.py`, `usb_harness.py`, `usb_hub_kahin.py`,
   `bm_uefi.py`, `uefi_imaj.py` ...). Gerçek donanım imajı: `make kem_os_usb.img` → `build/kem_os_usb.img`.
 
@@ -255,28 +259,36 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
 - **Sabotaj:** veri bölümünü salt okunur bağla → açılış-2 kapısı kırmızı.
 - **ARA REGRESYON** (tam takım).
 
-### Bölüm 11 — x86 donanım matrisi kapısı (`calistir_x86_donanim_matrisi`)
-- Hücreler (en az 12): `-m 512M/2G/6G` (4 GB üstü RAM), `-smp 1/2/8`, makine `q35` ve `pc` (OVMF), GOP
-  çözünürlükleri (en az üç farklı; OVMF'te ayarlanabilen yolla), `-serial none` (COM1 yok — D-879/1), i8042'siz
-  makine (QEMU'nun izin verdiği yolla; mümkün değilse kanıtla ve yaz), USB depo yerine NVMe ve AHCI önyükleme.
+### Bölüm 11 — x86 donanım matrisini GENİŞLET (`ag_pc_matris.py` / `donanim_kahin.py` üstüne)
+- Önce mevcut matrislerin hücrelerini tablo hâlinde çıkar; bunları tekrarlama. Eksik eksenleri ekle (en az 10 yeni
+  hücre): `-m 6G` (4 GB üstü RAM, parçalı harita), `-smp 8`, makine `pc` (i440fx + OVMF), en az üç GOP
+  çözünürlüğü (OVMF'te ayarlanabilen yolla), `-serial none` (COM1 yok — D-879/1), i8042'siz makine (QEMU'nun izin
+  verdiği yolla; mümkün değilse kanıtla ve yaz).
 - Her hücre: KABUK_HAZIR, doğru çekirdek sayısı, doğru çözünürlük, klavye girişi.
 - 4 GB üstü RAM ve bellek haritası parçalı hücrelerinde çekirdeğin sabit adreslerinin (stub `AllocateAddress`)
   çakışmadığını ölç; çakışma olasılığını belgede yaz (ASUS hipotezi).
 - **Sabotaj:** COM1 algılamasını boz → `-serial none` hücresi zaman aşımı/kırmızı (D-879/1'in gerekçesi kanıtlanır).
 
-### Bölüm 12 — e1000e (Intel 82574L) sürücüsü
-- Gerçek masaüstü ve dizüstülerin çoğunda Intel I21x/82574 ailesi var; QEMU `-device e1000e` 82574L öykünür.
-  `drivers/ag/e1000.kem` (82540EM) ile ortaklaştır ya da yeni sürücü; MSI-X yoksa yoklama.
-- DHCP, ARP, ping, TCP (`indir`/`nc` ile QEMU iç ağında). Gerçek ağı taramak YASAK; konaktan dışarı paket
-  çıkmadığını ölç (pcap).
-- **Kapılar:** `calistir_x86_e1000e` (DHCP + ping + TCP aktarım bütünlüğü).
-- **Sabotaj:** RX halka kuyruk işaretçisi güncellemesini kaldır → ikinci paketten sonra RX durur, kırmızı.
-- I219 gibi gerçek aygıtlarla farkları (PHY erişimi, ME/ULP) belgede **doğrulanmamış** olarak listele.
+### Bölüm 12 — Gerçek USB Ethernet adaptörleri ve bağlantı dayanıklılığı
+- Laptop gibi kablolu portu olmayan makinelerde ağın en kısa yolu USB Ethernet adaptörüdür. Yaygın adaptörlerin
+  bir kısmı (ör. RTL8153 ailesi) CDC-ECM'i **ilk olmayan yapılandırmada** sunar. Bugün sürücü hangi yapılandırmayı
+  seçiyor? Ölç. Aygıtın tüm yapılandırma tanımlayıcılarını oku, ECM arayüzü olanı seç (SET_CONFIGURATION ile),
+  yoksa gürültülü "desteklenmeyen USB ağ aygıtı" de. QEMU `usb-net` RNDIS + ECM yapılandırmaları sunar: sıranın
+  önemsiz olduğunu kanıtla.
+- Bağlantı dayanıklılığı: QMP `set_link` ile bağlantı kopar/gelir (e1000e, igb, usb-net); DHCP yeniden alınır,
+  ping ve devam eden TCP indirmesi ya temiz hata verir ya da sürer (askı yok, kapıya `timeout`).
+- Gerçek ağı taramak YASAK; konaktan dışarı paket çıkmadığını ölç (pcap).
+- **Kapılar:** `calistir_x86_ag_dayaniklilik` (yapılandırma seçimi + bağlantı kopması senaryoları).
+- **Sabotaj:** yapılandırma seçimini "ilk yapılandırma"ya sabitle → ECM'i ikinci sunan hücre kırmızı.
+- RTL8153/AX88179 gibi gerçek adaptörlerin farkları belgede **doğrulanmamış** olarak listelensin.
 
-### Bölüm 13 — NVMe/AHCI önyükleme ve kök
-- OVMF ile NVMe diskten ve AHCI SATA diskten açılış; `ACILIS_BOLUMU` doğru aygıtı gösterir; veri bölümü `/ev`.
-- Aynı makinede iki disk (USB + NVMe) varken kök yalnız önyükleme aygıt yolundan seçilir (yanlış diske düşmez).
-- **Kapılar:** her önyükleme türü + iki-disk hücresi.
+### Bölüm 13 — Çok diskli makinede kök seçimi ve dahili disk güvenliği
+- NVMe/AHCI önyükleme zaten kapılı. Bu bölüm laptoptaki gerçek durumu kapılar: önyükleme USB'den, makinede
+  ayrıca dahili diskler var (biri başka bir işletim sisteminin FAT32 ESP'si). Kök YALNIZ önyükleme aygıt yolundan
+  seçilir; aygıt yolu çözülemezse "tek FAT32" sezgisi dahili diske DÜŞMEMELİ (laptopta düştü: kök dahili diskin
+  FAT32'si oldu). Dahili disklere hiçbir koşulda otomatik yazılmaz; `/ev` yalnız önyükleme diskinde.
+- **Kapılar:** USB önyükleme + NVMe'de yabancı FAT32 ESP + SATA'da veri; aygıt yolu bozuk/eksik hücre (OVMF'te
+  önyükleme sırası/aygıt yolu değiştirilerek); her hücrede kök ve `/ev` doğru, yabancı disklerin SHA256'sı değişmez.
 - **Sabotaj:** aygıt yolu eşleşmesini "ilk FAT32 bölümü" ile değiştir → iki-disk hücresi kırmızı.
 
 ### Bölüm 14 — Saat ve dosya zaman damgaları
@@ -319,7 +331,7 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
 - Taban ve son süre tablosu; yeni x86 QEMU kapıları ayrı satırlarda.
 
 ### Bölüm 20 — Belgeler ve teslim
-- `KEMGU_OS_Mimari.md`, `KEMGU_Test_Altyapisi.md`, `KEMGU_OS_Ag.md` (e1000e), yeni `KEMGU_OS_USB_Olaylari.md`.
+- `KEMGU_OS_Mimari.md`, `KEMGU_Test_Altyapisi.md`, `KEMGU_OS_Ag.md` (USB Ethernet, bağlantı kopması), yeni `KEMGU_OS_USB_Olaylari.md`.
 - `codex21_ilerleme.md` ve `codex21_bulgular.md` tamam.
 
 ---
@@ -341,7 +353,7 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
   - Port zamanlaması önce/sonra açılış süreleri.
   - ACPI: DSDT kök hipotezleri ve hangisinin sentetik testte nasıl ayırt edildiği.
   - Donanım matrisi sonuç tablosu (hücre başına süre ve sonuç).
-  - e1000e ölçümleri ve I21x farkları (doğrulanmamış).
+  - USB Ethernet yapılandırma seçimi ve bağlantı kopması ölçümleri; gerçek adaptör farkları (doğrulanmamış).
   - FAT zaman damgası kökü.
   - Derleyici bulguları (C21-xxx).
   - Kalanlar ve VARSAYIM'lar (her VARSAYIM'ı nasıl doğrulanacağıyla birlikte).
