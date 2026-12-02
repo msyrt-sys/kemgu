@@ -67,11 +67,12 @@ işlev ke_ciz(ke: &değişken KabukEkran) {
 // basılmamış kısmını + adım etiketini doğrudan ekrana çiz. Takılınca son satır takılan adımı gösterir.
 küresel değişken tani_gosterilen: tam64 = 0;
 işlev tani(ke: &değişken KabukEkran, adim: metin) {
+    // Etiket kgun'a da girer (seri + /tani.txt kaydı); ekrana kgun dökümüyle bir kez basılır.
+    bm_yaz(metin_birlestir("[TANI] ", adim));
     eğer değil ke.var { ver; }
     güvensiz {
         iken tani_gosterilen < kgun_adet { ekran_ayna_bayt(kgun_oku(tani_gosterilen)); tani_gosterilen = tani_gosterilen + 1; }
     }
-    ekran_ayna_yaz(metin_birlestir("[TANI] ", adim));
     ke_ciz(ke);
 }
 // Girdi yalnız ekrana çizilir: seri ve konsol geçmişi Enter'a kadar değişmez.
@@ -2788,6 +2789,24 @@ işlev kd_log_baytlari() -> Dizi<dtam8> {
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+// TANI (yerel, gerçek donanım): çekirdek günlüğünün tamamını (kgun) kök bölüme /tani.txt olarak yaz —
+// fotoğraf yerine USB'yi başka makinede okuyarak tam açılış kaydı alınır.
+// Hedef: USB'deki İLK ESP-dışı bölüm (KEMGU imajında veri bölümü KEMGU8). Yalnız /diskler/usb* —
+// gerçek makinenin dahili diskine ASLA yazılmaz; ESP zaten salt okunur (yazma_izni).
+işlev kd_tani_kaydet(d: &değişken KabukDisk) -> sonuç<metin,metin> {
+    için k: d.baglar {
+        eğer değil k.kayit.bolum.esp ve bm_esit(metin_kes(k.kayit.ad,0,12),"/diskler/usb") {
+            eşleş kd_yazilabilir(d,k.kayit.ad) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            değişken yol: metin = metin_birlestir(k.kayit.ad,"/tani.txt");
+            eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(y) => {
+                eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(kd_log_baytlari())) { hata(e) => { ver hata(e); } tamam(v) => {
+                    eşleş kd_sync(d) { hata(e) => { ver hata(e); } tamam(w) => { ver tamam(yol); } }
+                } }
+            } }
+        }
+    }
+    ver hata("USB veri bolumu yok");
+}
 işlev kd_log(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken veri: Dizi<dtam8> = kd_log_baytlari();
     değişken pos: tam32 = kd_bosluk(arg);
@@ -3389,6 +3408,10 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
                     hata(e) => { bm_yaz(metin_birlestir("KABUK HATA donanim.txt ",e)); } tamam(v) => { bm_yaz("DONANIM_KAYDI /donanim.txt"); }
                 }
             }
+        }
+        eğer uefi_mi() {
+            tani(ke, "tani.txt kaydi (USB veri bolumu)");
+            eşleş kd_tani_kaydet(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA tani.txt ",e)); } tamam(yol) => { bm_yaz(metin_birlestir("TANI_KAYDI ",yol)); } }
         }
         kap_damga("diskler");
         tani(ke, "girdi kurulumu");
