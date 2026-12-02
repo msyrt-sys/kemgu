@@ -29,6 +29,7 @@ kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay };
 kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir };
+kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
@@ -38,7 +39,7 @@ kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim
 kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
@@ -2794,6 +2795,60 @@ işlev kd_log_baytlari() -> Dizi<dtam8> {
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+// Yalnız temiz ve doğrulanmış açılış bölümündeki geçersiz FSInfo sayacını yenile.
+// Dosya zincirlerine müdahale edilmez. İmza ya da kirli bitinde belirsizlikte RO kalır.
+işlev kd_ev_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    eğer d.veri < 0 { ver tamam(yanlış); }
+    değişken k: KabukBag = dizi_al(d.baglar,d.veri);
+    güvensiz { kv_ev_sira=d.veri+1; }
+    d.cwd="/ev";
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    değişken denetim: sonuç<mantıksal,metin> = kd_ev_denetle(&değişken ay,k);
+    dizi_yaz(d.aygitlar,k.indeks,ay);
+    eşleş denetim { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    k.yazilabilir=doğru;
+    dizi_yaz(d.baglar,d.veri,k);kd_bag_degisti();
+    ver tamam(doğru);
+}
+
+// BPB ve FSInfo daha sonra kirli biti ve günlük için aynı sektör önbelleğinden kullanılır.
+işlev kd_ev_denetle(ay: &değişken BlokDonanim,k: KabukBag) -> sonuç<mantıksal,metin> {
+    eşleş bd_oku(ay,k.bolum.bas) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer (oku_u8(b,65)&1) != 0 { ver hata("kirli FAT32; /ev salt okunur"); }
+        değişken yedek: tam32 = oku_le16(b,50);
+        eğer yedek<1 veya yedek+k.bpb.fsinfo>=k.bpb.ayrilmis { ver hata("yedek BPB siniri; /ev salt okunur"); }
+        eşleş bd_oku(ay,k.bolum.bas+(yedek olarak tam64)) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            eğer (oku_u8(v,65)&1)!=0 { ver hata("kirli yedek FAT32; /ev salt okunur"); }
+        } }
+        ver kd_ev_fsinfo(ay,k,yedek);
+    } }
+}
+
+işlev kd_ev_fsinfo(ay: &değişken BlokDonanim,k: KabukBag,yedek: tam32) -> sonuç<mantıksal,metin> {
+    eğer k.bpb.fsinfo<1 veya k.bpb.fsinfo>=k.bpb.ayrilmis { ver hata("FSInfo alan siniri"); }
+    değişken lba: tam64=k.bolum.bas+(k.bpb.fsinfo olarak tam64);
+    eşleş bd_oku(ay,lba) { hata(e)=>{ver hata(e);} tamam(ana)=>{
+    eşleş bd_oku(ay,lba+(yedek olarak tam64)) { hata(e)=>{ver hata(e);} tamam(yk)=>{
+        eğer değil fsinfo_imzali(ana) veya değil fsinfo_imzali(yk) { ver hata("gecersiz FSInfo; /ev salt okunur"); }
+        değişken say: tam64=oku_le32(ana,488);
+        eğer say<=k.bpb.kume_sayisi ve say==oku_le32(yk,488) { ver tamam(doğru); }
+        güvensiz {
+        değişken bel: *tam8=malloc(131072);
+        eğer bel olarak tam64 == 0 { ver hata("FAT32 sayim bellegi"); }
+        değişken hedef: tam64=(((bel olarak tam64)+65535)/65536)*65536;
+        değişken r: sonuç<tam64,metin> = kd_fat_bos_kume(ay,k,hedef);
+        free(bel);
+        eşleş r { hata(e)=>{ver hata(e);} tamam(n)=>{
+            yaz_le32(ana,488,n);yaz_le32(yk,488,n);
+            yaz_le32(ana,492,4294967295);yaz_le32(yk,492,4294967295);
+            değişken sonuc: sonuç<mantıksal,metin> = bd_koy(ay,lba+(yedek olarak tam64),yk,doğru);
+            eşleş sonuc { hata(e)=>{} tamam(v)=>{sonuc=bd_koy(ay,lba,ana,doğru);} }
+            eşleş sonuc { hata(e)=>{} tamam(v)=>{sonuc=bd_bosalt(ay);} }
+            ver sonuc;
+        } } }
+    } } } }
+}
+
 işlev kd_kayit_yolu(d: &değişken KabukDisk,no: tam32) -> KabukYol {
     değişken ad: metin = "/kayit/acilis.txt";
     eğer no > 0 { ad=metin_birlestir("/kayit/acilis.",metin_birlestir(tam_metin(no olarak tam64),".txt")); }
@@ -2821,7 +2876,11 @@ işlev kd_kayit_dondur(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mant�
     eğer ilk {
         değişken dizin: KabukYol = KabukYol { indeks:d.veri,yol:"/kayit" };
         eşleş kd_kayit_var(d,dizin) { hata(e) => { ver hata(e); } tamam(varmi) => {
-            eğer değil varmi { eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) { hata(e) => { ver hata(e); } tamam(v) => { } } }
+            eğer değil varmi {
+                eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                // Yeni dizin yalnız . ve .. içerir. Döndürülecek eski günlük yoktur.
+                ver kd_mutasyon(d,kd_kayit_yolu(d,0),FatYazIslem::Yaz(kd_log_baytlari()));
+            }
         } }
         // Her hedefi kopyala. Sonraki kaynak ancak başarılı yazmadan sonra değişir.
         değişken i: tam32 = 4;
@@ -2843,6 +2902,7 @@ işlev kd_kayit_dondur(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mant�
 işlev kd_acilis_kaydi(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mantıksal,metin> {
     eğer d.veri < 0 { ver tamam(yanlış); }
     değişken k: KabukBag = dizi_al(d.baglar,d.veri);
+    eğer değil k.yazilabilir { ver tamam(yanlış); }
     eğer k.kesik veya değil kd_hub_bagli(d,k.indeks) { ver hata("veri bolumu ayrildi"); }
     eğer ilk { eşleş kd_oku(d,k.indeks,k.bolum.bas,1) { hata(e) => { ver hata(e); } tamam(bp) => {
         eğer (oku_u8(bp,65)&1) != 0 { d.veri=-1; ver hata("kirli FAT32; kayit ertelendi"); }
@@ -3034,7 +3094,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"mkdir") { ekran_cift_yaz("mkdir <yol> dizin oluşturur."); ver tamam(doğru); }
     eğer bm_esit(ad,"rmdir") { ekran_cift_yaz("rmdir <yol> boş dizini kaldırır."); ver tamam(doğru); }
     eğer bm_esit(ad,"diskler") { ekran_cift_yaz("diskler aygıtları ve bölümleri listeler."); ver tamam(doğru); }
-    eğer bm_esit(ad,"bagla") { ekran_cift_yaz("bagla --yazilabilir <bölüm> veri bölümünü yazmaya açar."); ver tamam(doğru); }
+    eğer bm_esit(ad,"bagla") { ekran_cift_yaz("bagla yaz <bölüm> veri bölümünü yazmaya açar."); ver tamam(doğru); }
     eğer bm_esit(ad,"sync") { ekran_cift_yaz("sync bekleyen disk yazılarını tamamlar."); ver tamam(doğru); }
     eğer bm_esit(ad,"saat") { ekran_cift_yaz("saat tarih ve saati yazar. baslat saat canlı saati açar."); ver tamam(doğru); }
     eğer bm_esit(ad,"calistir") { ekran_cift_yaz("calistir <yol> [argüman] ELF dosyasını çalıştırır."); ver tamam(doğru); }
@@ -3206,7 +3266,7 @@ işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,
     eğer bm_esit(cmd,"sync") { ver kd_sync(d); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
-        eğer değil bm_esit(kd_bas(arg,n),"--yazilabilir") veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
+        eğer (değil bm_esit(kd_bas(arg,n),"--yazilabilir") ve değil bm_esit(kd_bas(arg,n),"yaz")) veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
         ver kd_yazilabilir(d,kd_kalan(arg,n));
     }
     eğer bm_esit(cmd,"kopyala") { cmd="cp"; }
@@ -3443,6 +3503,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer uefi_mi() { eşleş kd_ramdisk_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ramdisk ",e)); } tamam(v) => { } } }
         eğer uefi_mi() { eşleş kd_gecici_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } } }
+        eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));} tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer uefi_mi() { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); } tamam(v) => { } }
             güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }

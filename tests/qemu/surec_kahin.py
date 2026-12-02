@@ -418,7 +418,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                 c.run("bagla --yazilabilir usb0p2")
                 c.run("calistir /diskler/usb0p2/bin/yazdene.elf /diskler/usb0p2/notlar /diskler/nvme0p1/yok.txt /diskler/usb0p1/yok.txt",
                       b"YAZDENE OK\n[yazdene.elf pid=2 cikis=0]\n")
-                c.run("pwd", b"/\n")
+                c.run("pwd", b"/ev\n")
             if kip in ("tus-usb", "tus-ps2"):
                 tus_kos(c, "calistir /diskler/usb0p2/bin/tus.elf", programlar["tus.elf"])
             if kip == "bolme":

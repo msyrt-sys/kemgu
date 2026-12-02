@@ -5938,3 +5938,8 @@ calistir_x86_erken_gop: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_acilis_kaydi
 calistir_x86_acilis_kaydi: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=acilis_kaydi bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_kalici_ev
+test_tumu: calistir_x86_kalici_ev
+calistir_x86_kalici_ev: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=kalici_ev bash test/bm_x86_surec_harness.sh

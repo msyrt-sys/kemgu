@@ -60,8 +60,8 @@ def hucre(kok,i):
             once=rapor_sayisi()
             q.call('human-monitor-command',{'command-line':f'sendkey {key} 30'})
             wait_for(p,lambda:rapor_sayisi()>=once+2)
-        wait_for(p,lambda:b'\n/\nKABUK_HAZIR\n' in ser.read_bytes())
-        c.expected+=b'/\nKABUK_HAZIR\n'
+        wait_for(p,lambda:b'\n/ev\nKABUK_HAZIR\n' in ser.read_bytes())
+        c.expected+=b'/ev\nKABUK_HAZIR\n'
         c.shutdown()
     print(f'USB_MATRIS {i} {denetleyici} derinlik={derinlik} kok_depo={int(kok_depo)} {a} {b} {time.monotonic()-bas:.2f} sn',flush=True)
 

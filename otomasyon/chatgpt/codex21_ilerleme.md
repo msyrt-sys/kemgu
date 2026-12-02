@@ -40,3 +40,7 @@ Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce 
 ## Bölüm 9 — Açılış günlüğünü önyükleme diskinin veri bölümünde döndür
 
 2 GiB'a büyütülmüş USB imajı altı defa açıldı. İki derleyicide açık oturuma özgü damga klavyeden girildi ve dört önceki günlüğün baytları bağımsız FAT okuyucusuyla denetlendi. Her kapanıştan sonra fsck ve FSInfo denetimleri geçti. Aygıt kimliği koşulu kaldırıldığında yabancı veri bölümlerini içeren seçim testi exit=2 verdi. Panikte kesilmiş bir disk yazımıyla yarışmamak için son güvenli açılış kaydı korunur. Ortak kapılar geçti. Süre 10 dakika.
+
+## Bölüm 10 — Önyükleme veri bölümünü kalıcı /ev olarak bağla
+
+Önyükleme diskinin temiz veri bölümü /ev olarak yazılabilir bağlandı. İki açılış arasında kullanıcı dosyası korundu, FSInfo sayacı onarıldı. Kirli veri bölümünün SHA256 değeri aynı kaldı. Salt okunur bağlama mutasyonunda yazma KEMGU kabuğunda reddedildi. Ara takım rc=2, 6 kırmızı hedefin her biri bağımsız tekrarda rc=0. Ortak kapılar geçti. Süre 69 dakika.

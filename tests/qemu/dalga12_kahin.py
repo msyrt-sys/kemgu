@@ -385,7 +385,7 @@ def run(w,mode):
         c.run('cat /diskler/nvme0p1/merhaba.txt',MERHABA+b'\n')
         c.run('cat /diskler/sata0p1/merhaba.txt',MERHABA+b'\n')
         expected=b'/diskler/nvme0p1 salt okunur\n/diskler/sata0p1 salt okunur\n'
-        expected+= b'/diskler/usb0p1 ESP salt okunur kok\n/diskler/usb0p2 salt okunur\n' if mode=='gpt' else b'/diskler/usb0p1 yazilabilir kok\n'
+        expected+= b'/diskler/usb0p1 ESP salt okunur kok\n/diskler/usb0p2 yazilabilir\n' if mode=='gpt' else b'/diskler/usb0p1 yazilabilir kok\n'
         c.run('diskler',expected)
         if mode=='gpt':
             c.run('bagla --yazilabilir usb0p1',b'HATA ESP salt okunur\n')
@@ -439,7 +439,7 @@ def write_matrix(w,mode):
         c.run('cat /diskler/nvme0p1/merhaba.txt',MERHABA+b'\n')
         c.run('cat /diskler/sata0p1/merhaba.txt',MERHABA+b'\n')
         expected=b'/diskler/nvme0p1 salt okunur\n/diskler/sata0p1 salt okunur\n'
-        expected+=b'/diskler/usb0p1 ESP salt okunur kok\n/diskler/usb0p2 salt okunur\n' if esp_hash else b'/diskler/usb0p1 yazilabilir kok\n'
+        expected+=b'/diskler/usb0p1 ESP salt okunur kok\n/diskler/usb0p2 yazilabilir\n' if esp_hash else b'/diskler/usb0p1 yazilabilir kok\n'
         c.run('diskler',expected)
         if esp_hash:
             c.run('yaz /n.txt yasak',b'HATA ESP salt okunur\n')

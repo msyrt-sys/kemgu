@@ -63,7 +63,7 @@ def kos(kok):
         assert agac()[(1,1)]==3
         assert int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'],4),'little',signed=True)>=0
         sayac=c.sayi('kl_rapor_sayisi')
-        komut(c,'pwd',b'/\n')
+        komut(c,'pwd',b'/ev\n')
         wait_for(p,lambda:c.sayi('kl_rapor_sayisi')>=sayac+8)
         print('USB_CIK 4 yeniden takılan klavyeden komut',flush=True)
         # Büyük dosya okunurken QEMU blok katmanında gerçek G/Ç tamamlanmasını bekle.

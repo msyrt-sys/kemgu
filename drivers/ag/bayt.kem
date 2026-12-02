@@ -1,12 +1,13 @@
 // Ağ sırası. Çağıran protokol önce gerçek çerçeve boyunu doğrular.
-genel işlev ag_b8(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (dizi_al(b,i) olarak tam32)&255; }
-genel işlev ag_be16(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (ag_b8(b,i)<<8)|ag_b8(b,i+1); }
-genel işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64); }
-genel işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
-genel işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y8(b,i,v>>8); ag_y8(b,i+1,v); }
-genel işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>16); ag_y16(b,i+2,v); }
+// Çerçeve önceden ayrılır. Alan okuma, yazma ve sağlama döngüleri bellek ayırmaz.
+genel çıplak işlev ag_b8(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (dizi_al(b,i) olarak tam32)&255; }
+genel çıplak işlev ag_be16(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (ag_b8(b,i)<<8)|ag_b8(b,i+1); }
+genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64); }
+genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
+genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y8(b,i,v>>8); ag_y8(b,i+1,v); }
+genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>16); ag_y16(b,i+2,v); }
 // RFC 1071. Tek kalan bayt üst sekiz bittir; ilk toplam sözde başlık için kullanılabilir.
-genel işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
+genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
     eğer i<0 veya n<0 veya n>dizi_boyut(b)-i veya ilk<0 veya ilk>4294967295 { ver -1; }
     değişken t: tam64 = ilk;
     iken n>=2 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; n=n-2; }
@@ -14,7 +15,7 @@ genel işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
     iken t>65535 { t=(t&65535)+(t>>16); }
     ver (65535^t) olarak tam32;
 }
-genel işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>,k: tam32,n: tam32) {
+genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>,k: tam32,n: tam32) {
     değişken i: tam32 = 0; iken i<n { dizi_yaz(hedef,h+i,dizi_al(kaynak,k+i)); i=i+1; }
 }
 genel işlev ag_ip_oku(s: metin) -> tam64 {

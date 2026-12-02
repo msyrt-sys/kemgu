@@ -298,3 +298,4 @@ calistir_x86_usb_cikar_tak	240	qemu-x86
 calistir_x86_dsdt	120	qemu-x86
 calistir_x86_erken_gop	120	qemu-x86
 calistir_x86_acilis_kaydi	180	qemu-x86
+calistir_x86_kalici_ev	150	qemu-x86

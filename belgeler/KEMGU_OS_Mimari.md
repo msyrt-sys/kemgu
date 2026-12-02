@@ -58,7 +58,7 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla --yazilabilir &lt;bölüm&gt; veri bölümünü yazmaya açar. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] ELF dosyasını çalıştırır. |

@@ -214,3 +214,38 @@ FSCK kayit5 rc=0
 ACILIS_KAYDI tur=6 boy=1965 USB=2GiB
 
 C21-001. İkinci açılışta self-host çekirdeğinin ürettiği `/kayit/acilis.txt` ve `/kayit/acilis.1.txt` aynı 11 baytlık `ACILIS~1TXT` adını taşıdı. `fsck.fat -n` bu iki dizin girdisini saptayıp 1 döndü. QEMU tanısında aday ve mevcut ad aynıydı (`IZ_AD ACILIS~1TXT / ACILIS~1TXT | . | .. | ACILIS~1TXT`). Aynı FAT dizin sektörünü bağımsız konak testinde kullanan iki derleyici doğru `ACILIS~2TXT` adını seçti. Çıplak çekirdeğin self-host LLVM çıktısında `var_mi` tanımı üç işaretçi (`rho`, ad, mevcut) alırken iki çağrısı yalnız ad ve mevcut işaretçilerini aktarıyordu. USB HID sürücüsünde de `var_mi` adlı, bölge parametresi almayan bir yardımcı var. Yalnız FAT yardımcısının adını `fat_kisa_ad_kullanimda` yapmak self-host çekirdeğinin her iki çağrısına da `%rho` eklemesini sağladı. Derleyici kaynaklarında değişiklik yapılmadı. İki farklı isimli dosyanın 8.3 kısa ad çakışmasını bağımsız fsck ve ayrı oturum damgaları sınadı.
+
+## Bölüm 10 — Önyükleme veri bölümünü kalıcı /ev olarak bağla
+
+Önyükleme diskinin temiz veri bölümü /ev olarak yazılabilir bağlandı. İki açılış arasında kullanıcı dosyası korundu, FSInfo sayacı onarıldı. Kirli veri bölümünün SHA256 değeri aynı kaldı. Salt okunur bağlama mutasyonunda yazma KEMGU kabuğunda reddedildi. Ara takım rc=2, 6 kırmızı hedefin her biri bağımsız tekrarda rc=0.
+KALICI_EV tur=1 kirli=0
+KALICI_EV tur=2 kirli=0
+KALICI_EV tur=3 kirli=1
+KALICI_EV tur=1 kirli=0
+KALICI_EV tur=2 kirli=0
+KALICI_EV tur=3 kirli=1
+
+`/ev` kalıcılık kapısında yazılan dosya ham FAT imajında 6 bayt (`Kalici`), `cat` çıktısında 7 bayttı (satır sonu dahil). İkinci açılıştan önce iki FSInfo kopyasındaki boş küme sayacı 0xffffffff yapıldı. Kapatınca Python tüm FAT girişlerini yeniden saydı ve iki FSInfo kaydıyla karşılaştırdı. Üçüncü açılışta iki BPB kirliydi. Dosya okundu, yazma reddedildi ve veri bölümünün tamamında SHA256 aynı kaldı.
+
+USB önyükleme diski çıkarıldığında konuk normal kapandı ve önce `UYARI kapanis kaydi veri bolumu ayrildi` iletisini verdi. Sağlamlık kâhini, tam seri akışta bu uyarının da gelmesini sökme hücrelerinde doğrulayacak şekilde güncellendi.
+
+x86 SMP sağlamlık kâhininde C çekirdeği ilk dört karma işlem için `kem_bump` sabitliğini sağlayamadı. Kontrol ve eşik korundu. Gerçek NVMe/ICMP/PS2 trafiğini QMP ile tekrar ölçtük. Bölüm 10 çekirdeğinde 2.436.240 baytlık tepe dördüncü işlemde 2.501.824 oldu. Aynı DMA ve test koduyla önceki bölümün kabuk ve VFS kaynakları kullanıldığında 2.305.072 baytlık tepe beşinci işlemde 2.370.656 oldu. Her ikisinde fark 65.584 bayt. 48 kez `echo sabit` çalıştırılan ayrı kontrolde tepe 2.436.240 baytta kaldı. Güncel çekirdekte 48 karma işlem ve ardından 32 fiziksel okuma, 32 PS/2 IRQ, 21 ICMP yanıtı boyunca 31.030 boş fiziksel çerçeve korundu. QMP durdur/oku/sürdür ile ölçülen kullanım (tepe eksi serbest liste) başlangıçta 1.845.760, sonda 1.714.560 bayttı. Dört işlem toplandı ve tüm CPU’lar panikte durdu. Bu ölçümler, tepe işaretçisinin bir tahsis bloğunda ilerlemesiyle kalıcı çerçeve kaybını ayırt eder. Uzun dönem tahsis davranışının tamamı bu deneyde ölçülmedi.
+
+
+FSInfo okumalarını tek DMA çerçevesinde birleştiren deneyde kalıcılık kapıları geçti ama C çekirdeği aynı dördüncü işlemde 65.584 bayt daha istedi. Bu deneme geri alındı. NVMe komut girdileri de dahil, boyu önceden bilinen sıfırlanmış dizileri hazırlayan `bayt_sifir` kapasiteyi sıfırdan art arda büyütüyordu. Başlangıçta n elemanlık yer ayırıp aynı n sıfırı ekleyince mevcut, değiştirilmemiş SMP kapısının C ve self-host turları geçti. C çekirdeğinde başlangıç ve bitiş tepesi 2.370.656, self-host'ta 3.542.368 bayt. İkisinde de 32 NVMe okuması ile 32 ayrı MSI-X, 32 PS/2 kesmesi ve 21 ICMP yanıtı doğrulandı. Fiziksel çerçeveler ve bütün panik kontrolleri geçti.
+
+Son karma ölçümünde dört NVMe grubunun her birinin sonunda tepe 1.986.864 baytta kaldı. Dördüncü ICMP yanıtından sonra 2.052.448 bayta geçti; 31.031 boş çerçeve değişmedi. Önceden ayrılmış ağ çerçevelerinde bayt okuma/yazma, sağlama ve kopyalama yardımcıları geçici bölge açmadan çalıştırıldı. Mevcut test hem C (1.986.864 bayt), hem self-host (3.345.488 bayt) çekirdeğinde 32 MSI-X, 32 klavye IRQ, 21 ICMP ve aynı başlangıç/bitiş tepesini gördü.
+
+Açılış zamanlaması için kirli-bit, FSInfo ve FAT yazma sırasını koruyarak BPB/FSInfo sektörleri bağlama önbelleğinde tutuldu. Yeni oluşturulan günlük dizininde eski kopyalar aranmadı. Sabit boylu tampon ve FAT sektör kopyalama döngülerinde geçici bölge kurulumu kaldırıldı. x86 DMA okuyucusu hizalı 64 bit okumaları azalan sırada yapmaya devam ediyor. QEMU zamanlama eşiği ve sayaçlar korundu. İlk tekil self-host tekrarında 772,6 ms görüldü. Son ölçümler:
+ACILIS_MEDYAN host=543.1 konuk=475.3 esik=650.0 cekisme=13
+ACILIS_MEDYAN host=635.8 konuk=552.1 esik=650.0 cekisme=13
+İlk tekil ARM SMP tekrarının bağımlılığında QMP bağlantısı aynı ARM imajı üretilirken sıfırlandı. Ortak imaj üretiminden sonra ayrı tekrarda TCG ve KVM turları geçti.
+
+Ara takım 37 dk 58 sn, rc=2.
+`calistir_arm_smp`. ARM TCG sekiz işlemcili konukta PPI sıklığı 51,4–61,7 Hz, alt sınır 75 Hz. Tek başına tekrar rc=0.
+`calistir_arm_smp_paralel`. Dört çekirdekli ARM ölçümünde hızlanma 1,036 kat, alt sınır 1,5 kat. Tek başına tekrar rc=0.
+`calistir_bm_x86_saglamlik`. Önyükleme diski sökülünce kapanış günlüğü yazılamadı. Konuk bunu bildirip kapandı. Kâhinin tam seri beklentisine yalnız sökme hücrelerinde bu uyarı eklendi. Tek başına tekrar rc=0.
+`calistir_bm_x86_belge15`. Belgedeki yardım satırında eski --yazilabilir yazımı kalmıştı. Bölüm 10 komutunun yardımıyla tablo eşleştirildi. İki çağırma biçimi desteklenir. Tek başına tekrar rc=0.
+`calistir_bm_x86_smp_saglamlik`. C çekirdeğinde dört karma disk/ICMP komutundan dördüncüsü kem_bump tepe işaretçisini 65.584 bayt yükseltti. QMP serbest-liste ölçümü ve bir önceki bölümün çekirdeği ile karşılaştırma aşağıda. Tek başına tekrar rc=0.
+`calistir_bm_x86_acilis_suresi`. Self-host için ilk medyan konak 881,5 / konuk 637,0 ms (15 eşzamanlı başka QEMU). 1.201 sn sonra 19 başka QEMU varken 787,3 / 658,8 ms. Eşik ikisi için de 650 ms. Tek başına tekrar rc=0.
+Takım sürerken 20 mantıksal işlemcide yük ortalaması 30,79 (1 dk), 31,31 (5 dk) olarak örneklendi. Aynı anda bu worktree’de 12, konakta toplam 26 QEMU süreci gözlendi. Eşikler korundu.

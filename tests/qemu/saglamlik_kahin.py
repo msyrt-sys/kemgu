@@ -40,6 +40,9 @@ def kos(dizin, durum):
             konsol.run('yaz /ram/deneme disksiz')
             konsol.run('cat /ram/deneme',b'disksiz\n')
         konsol.run("echo yasiyor", b"yasiyor\n")
+        if durum.startswith("usb-cikar"):
+            # Kök veri bölümü söküldü. Günlüğün yazılamaması kabukta bildirilir.
+            konsol.expected += b"UYARI kapanis kaydi veri bolumu ayrildi\n"
         konsol.shutdown()
     assert all(sha(yol) == ozet for yol, ozet in ilk.items())
     assert veri_haricinde_ozet(usb[1])==korunan
