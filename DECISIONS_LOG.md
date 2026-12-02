@@ -15,9 +15,12 @@ Yerel `donanim/tani` dalında (tanı satırları, renk çubukları, `/tani.txt` 
 2. **xHCI BAR boyu sabit 16 KB** → Intel xHCI 64 KB, `dboff/rtsoff` 16 KB dışında → "xhci bar araligi".
    Kabuk BAR'ı PCI boy ölçümüyle okur (`xhci_bar_boy_olc`; ölçüm başarısızsa 65536).
 3. **BIOS→OS devri (USBLEGSUP, xHCI §7.1) yoktu** → `xhci_bios_devir`; laptopta `bios=1 devir tamam ms=1`.
-4. **HCRST sonrası port taraması beklemesiz** → her port CCS=0 (USB2 debounce / USB3 link eğitimi). İlk port
-   okumasından önce 500 ms; SÜRÜCÜDE DEĞİL `bd_xsur`da — sürücüdeki bekleme kayıtlı QEMU izini
-   (`xhci_qemu_model_test`) kırıyordu.
+4. **HCRST sonrası port taraması beklemesiz** → her port CCS=0 (USB2 debounce / USB3 link eğitimi). BIOS'un
+   sıfırlamadan ÖNCE bağlı gördüğü portlar kaydedilir (`kh_onceki_bagli`); ilk port okumasında biri hâlâ bağlı
+   değilse 500 ms beklenir. SÜRÜCÜDE DEĞİL `bd_xsur`da — sürücüdeki bekleme kayıtlı QEMU izini
+   (`xhci_qemu_model_test`) kırıyordu. İlk sürüm koşulsuz 500 ms idi ve `calistir_bm_x86_acilis_suresi`
+   (eşik 650 ms) kırmızı verdi: 815 ms. Koşullu sürümle QEMU 445 ms; sabotaj (boş portu "bağlıydı" say) →
+   usb aşaması +500 ms, 947 ms, kırmızı.
 5. **Eş zamanlı uçta wMaxPacketSize=0 reddi** (USB 2.0 §5.6.3 sıfır bant genişliği) → yalnız isochronous'ta 0
    kabul; hata artık `adr/tur/max` basar.
 6. **Bileşik aygıtın fazla/desteklenmeyen uçları tüm açılışı düşürüyordu** ("ayni yon coklu uc") → genel

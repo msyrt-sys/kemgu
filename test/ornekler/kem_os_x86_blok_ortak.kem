@@ -491,14 +491,28 @@ işlev bh_yonet_bas(x: &değişken XhciDurum) {
         }
     }
 }
+// HCRST öncesi kök portların CCS biti (bit n = port n+1); 0 = bilinmiyor/yok → bekleme yok.
+küresel değişken kh_onceki_bagli: tam64 = 0;
+çıplak işlev bd_baglanti_bekle(bar: tam64,cl: tam64) -> mantıksal {
+    değişken i: tam64 = 0;
+    iken i < 64 {
+        eğer (kh_onceki_bagli & ((1 olarak tam64) << i)) != 0 ve (kem_mmio_oku32(bar+cl+1024+i*16)&1) == 0 { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     iken i < 100000 {
         değişken r: GcIstek = xhci_adim(x,y);
-        // Gerçek donanım (HP x360 11): HC çalıştıktan sonra İLK port okumasından önce 500 ms — HCRST sonrası bağlantı
-        // (USB2 debounce / USB3 link eğitimi) yeniden kurulur; hemen taranırsa her port CCS=0 görünür.
-        // Sürücünün içine konmaz: kayıtlı QEMU istek izi (xhci_qemu_model_test) birebir karşılaştırılır.
-        eğer değil bekledi ve x.evre == 10 ve x.port == 1 { bm_gc_bekle(500000); bekledi=doğru; }
+        // Gerçek donanım (HP x360 11, D-879): HCRST sonrası bağlantı (USB2 debounce / USB3 link eğitimi) yeniden
+        // kurulana kadar portlar CCS=0 görünür. BIOS'un sıfırlamadan ÖNCE bağlı gördüğü bir port (kh_onceki_bagli)
+        // ilk port okumasında hâlâ bağlı değilse 500 ms beklenir; QEMU bağlantıyı hemen bildirdiği için beklemez
+        // (açılış süresi kapısı 650 ms). Sürücünün içine konmaz: kayıtlı QEMU izi (xhci_qemu_model_test) birebir.
+        eğer değil bekledi ve x.evre == 10 ve x.port == 1 {
+            bekledi=doğru;
+            güvensiz { eğer bd_baglanti_bekle(bar,x.c.caplength olarak tam64) { bm_gc_bekle(500000); } }
+        }
         eşleş r {
             GcIstek::Bitti => {
                 güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
