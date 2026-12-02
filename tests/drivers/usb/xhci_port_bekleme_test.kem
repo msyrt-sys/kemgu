@@ -1,0 +1,21 @@
+// HP HCRST sonrası gecikmesini modelle. Python: 15 * 10 = 150 ms.
+kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
+işlev main() -> tam32 {
+    değişken bas: UsbPortZamani = UsbPortZamani { bas:-1 }; değişken ms: tam32 = 0; değişken bek: mantıksal = yanlış;
+    değişken goruldu: tam32 = -1;
+    iken usb_port_yoklama_sur(ms,bek) {
+        değişken port: tam64 = 0;
+        eğer ms >= 150 { port=3073; }
+        değişken durum: tam32 = usb_port_karar(port,ms,&değişken bas);
+        bek=durum == 1;
+        eğer durum == 2 ve goruldu < 0 { goruldu=ms; }
+        ms=ms+10;
+    }
+    eğer goruldu != 250 { ver 1; }
+    eğer usb_port_karar(0,260,&değişken bas) != 0 veya bas.bas != -1 { ver 2; }
+    eğer usb_port_karar(1025,270,&değişken bas) != 1 { ver 3; }
+    eğer usb_port_karar(4321,280,&değişken bas) != 1 { ver 4; }
+    eğer usb_port_karar(4097,281,&değişken bas) != 2 { ver 5; }
+    eğer usb_port_yoklama_sur(1000,doğru) { ver 6; }
+    ver 0;
+}

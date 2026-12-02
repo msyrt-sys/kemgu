@@ -7,3 +7,11 @@ HP günlüğündeki Stopped kodu, başka yuvanın tamamlaması ve port durum de�
 ## Bölüm 2 — Sekiz xHCI olay türünü ayırt et
 
 xHCI olay dağıtıcısında 32–39 türleri iki kayıtlı izde sınandı. Tür 37 kod 21 ayrıntılı hata üretti. Aynı olayı tüketip atlayan sabotajda test 37 ile çıktı. Ortak kapılar geçti. Süre 4 dakika.
+
+## Bölüm 3 — Kök port bağlantısını ölçerek bekle
+
+Kök portlar ortak saatle örneklendi. USB2 için 100 ms kesintisiz CCS, USB3 için U0 beklendi. 150 ms’de bağlanan aygıt 250 ms’de hazır oldu. Yoklama beklemesi kaldırılınca geç aygıt bulunamadı. Tarama, kayıtlı xHCI izini korumak için kabuk yürütücüsünde çalışıyor.
+build/d21/3/sonra.log:ACILIS_MEDYAN host=472.4 konuk=468.9 esik=650.0 cekisme=3
+build/d21/3/sonra.log:ACILIS_MEDYAN host=596.8 konuk=593.2 esik=650.0 cekisme=3
+build/d21/3/once.log:ACILIS_MEDYAN host=318.8 konuk=315.4 esik=650.0 cekisme=3
+build/d21/3/once.log:ACILIS_MEDYAN host=447.5 konuk=442.0 esik=650.0 cekisme=3 Ortak kapılar geçti. Süre 5 dakika.

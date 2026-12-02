@@ -1,3 +1,4 @@
+kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 // Sabit kapasiteli yazma-geri önbelleği + kapalı sans-IO blok çeşidinin yürütücüsü.
 kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc };
 kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay };
@@ -491,27 +492,44 @@ işlev bh_yonet_bas(x: &değişken XhciDurum) {
         }
     }
 }
-// HCRST öncesi kök portların CCS biti (bit n = port n+1); 0 = bilinmiyor/yok → bekleme yok.
 küresel değişken kh_onceki_bagli: tam64 = 0;
-çıplak işlev bd_baglanti_bekle(bar: tam64,cl: tam64) -> mantıksal {
-    değişken i: tam64 = 0;
-    iken i < 64 {
-        eğer (kh_onceki_bagli & ((1 olarak tam64) << i)) != 0 ve (kem_mmio_oku32(bar+cl+1024+i*16)&1) == 0 { ver doğru; }
-        i=i+1;
+
+// USB2 portlarında ortak saatle 100 ms kesintisiz CCS, SuperSpeed'de U0 aranır.
+// BIOS'un bağlı gördüğü veya henüz kararsız portlar için ortak üst sınır 1 sn.
+işlev bd_baglanti_bekle(bar: tam64, cl: tam64, adet: tam32) -> Dizi<mantıksal> {
+    değişken baslar: Dizi<tam32> = [];
+    değişken hazir: Dizi<mantıksal> = [];
+    değişken p: tam32 = 0;
+    iken p < adet { dizi_ekle(baslar,-1); dizi_ekle(hazir,yanlış); p=p+1; }
+    değişken ms: tam32 = 0; değişken sur: mantıksal = doğru;
+    değişken bas_tsc: tam64 = bm_tsc_oku();
+    iken sur {
+        değişken bek: mantıksal = yanlış; p=0;
+        iken p < adet {
+            değişken v: tam64 = kem_mmio_oku32(bar+cl+1024+(p olarak tam64)*16);
+            değişken zaman: UsbPortZamani = UsbPortZamani { bas:dizi_al(baslar,p) };
+            değişken durum: tam32 = usb_port_karar(v,ms,&değişken zaman);
+            dizi_yaz(baslar,p,zaman.bas); dizi_yaz(hazir,p,durum == 2);
+            eğer durum == 1 { bek=doğru; }
+            güvensiz { eğer durum == 0 ve p < 64 ve (kh_onceki_bagli&((1 olarak tam64)<<p)) != 0 { bek=doğru; } }
+            p=p+1;
+        }
+        sur=usb_port_yoklama_sur(ms,bek);
+        eğer sur {
+            eğer değil bm_gc_bekle(5000) { ver hazir; }
+            değişken gecen: tam64 = bm_tsc_oku()-bas_tsc;
+            güvensiz { eğer bm_cevrim_us <= 0 { ver hazir; } ms=(gecen/(bm_cevrim_us*1000)) olarak tam32; }
+        }
     }
-    ver yanlış;
+    ver hazir;
 }
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
+    değişken hazir: Dizi<mantıksal> = [];
     iken i < 100000 {
         değişken r: GcIstek = xhci_adim(x,y);
-        // Gerçek donanım (HP x360 11, D-879): HCRST sonrası bağlantı (USB2 debounce / USB3 link eğitimi) yeniden
-        // kurulana kadar portlar CCS=0 görünür. BIOS'un sıfırlamadan ÖNCE bağlı gördüğü bir port (kh_onceki_bagli)
-        // ilk port okumasında hâlâ bağlı değilse 500 ms beklenir; QEMU bağlantıyı hemen bildirdiği için beklemez
-        // (açılış süresi kapısı 650 ms). Sürücünün içine konmaz: kayıtlı QEMU izi (xhci_qemu_model_test) birebir.
-        eğer değil bekledi ve x.evre == 10 ve x.port == 1 {
-            bekledi=doğru;
-            güvensiz { eğer bd_baglanti_bekle(bar,x.c.caplength olarak tam64) { bm_gc_bekle(500000); } }
+        eğer değil bekledi ve x.evre == 10 ve x.port == 1 ve değil x.tek_port {
+            bekledi=doğru; hazir=bd_baglanti_bekle(bar,x.c.caplength olarak tam64,x.c.port_sayisi);
         }
         eşleş r {
             GcIstek::Bitti => {
@@ -533,6 +551,9 @@ işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> 
                 y=bm_yurut(bar,GcIstek::BellekOku(a,n));
             }
             _ => { y=bm_yurut(bar,r); }
+        }
+        eğer x.evre == 10 ve x.port > 0 ve x.port <= dizi_boyut(hazir) {
+            eğer değil dizi_al(hazir,x.port-1) { y.deger=y.deger & -2; }
         }
         i=i+1;
     }

@@ -44,7 +44,7 @@ Temiz tabandaki ağ matrisinin 4 numaralı hücresinde (`usb-net`, SATA, 512 MiB
 
 İlk koşumda başarısız olan hedefler: `calistir_bm_x86_ag_pc`, `calistir_kem_os_pc_matris_gpt`, `calistir_bm_x86_smp_tlb`.
 
-GPT matrisinin SATA/PS2 hücresinde beklenen komut metnindeki `yazilabilir` framebuffer kaydında `yazilabillir` oldu. Aynı matrisin bir başka turunda oluşturulması beklenen dosya bulunamadı. SMP TLB kapısında testin kullanıcı programı çıktı verirken seri bekleyici henüz tamamlanmamış komutu değerlendirdi. Ayrı hedef tekrarları izleniyor.
+GPT matrisinin SATA/PS2 hücresinde beklenen komut metnindeki `yazilabilir` framebuffer kaydında `yazilabillir` oldu. Aynı matrisin bir başka turunda oluşturulması beklenen dosya bulunamadı. SMP TLB kapısında testin kullanıcı programı çıktı verirken seri bekleyici henüz tamamlanmamış komutu değerlendirdi. Ürün koduna bu alanlarda değişiklik yapılmadan ayrı koşulan `calistir_bm_x86_smp_tlb` ve `calistir_kem_os_pc_matris_gpt` hedefleri 0 ile çıktı.
 
 ## Bölüm 1 — Gerçek cihazdaki asenkron olay
 
@@ -60,3 +60,12 @@ xhci olay kimligi tur=32 yuva=2 uc=1 kod=27 bekl tur=33 yuva=2
 
 xHCI olay dağıtıcısında 32–39 türleri iki kayıtlı izde sınandı. Tür 37 kod 21 ayrıntılı hata üretti. Aynı olayı tüketip atlayan sabotajda test 37 ile çıktı.
 HATA[C çalıştır] tests/drivers/usb/xhci_qemu_model_test.kem exit=37
+
+## Bölüm 3 — Kök port bağlantısını ölçerek bekle
+
+Kök portlar ortak saatle örneklendi. USB2 için 100 ms kesintisiz CCS, USB3 için U0 beklendi. 150 ms’de bağlanan aygıt 250 ms’de hazır oldu. Yoklama beklemesi kaldırılınca geç aygıt bulunamadı. Tarama, kayıtlı xHCI izini korumak için kabuk yürütücüsünde çalışıyor.
+build/d21/3/sonra.log:ACILIS_MEDYAN host=472.4 konuk=468.9 esik=650.0 cekisme=3
+build/d21/3/sonra.log:ACILIS_MEDYAN host=596.8 konuk=593.2 esik=650.0 cekisme=3
+build/d21/3/once.log:ACILIS_MEDYAN host=318.8 konuk=315.4 esik=650.0 cekisme=3
+build/d21/3/once.log:ACILIS_MEDYAN host=447.5 konuk=442.0 esik=650.0 cekisme=3
+HATA[C çalıştır] tests/drivers/usb/xhci_port_bekleme_test.kem exit=1
