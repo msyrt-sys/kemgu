@@ -20,7 +20,7 @@ genel işlev usb_yapilandirma_coz(b: Dizi<dtam8>) -> sonuç<UsbYapilandirma,meti
     değişken toplam: tam32 = oku_le16(b,2); değişken arayuz_sayisi: tam32 = oku_u8(b,4);
     eğer oku_u8(b,0) != 9 veya oku_u8(b,1) != 2 veya toplam < 9 veya toplam > dizi_boyut(b) veya oku_u8(b,5) == 0 veya (oku_u8(b,7)&159) != 128 { ver hata("usb yapi basligi"); }
     değişken arayuzlar: Dizi<UsbArayuz> = []; değişken uclar: Dizi<UsbUc> = []; değişken hidler: Dizi<UsbHid> = [];
-    değişken mevcut: tam32 = 0-1; değişken alternatif: tam32 = 0; değişken beklenen: tam32 = 0; değişken sayilan: tam32 = 0; değişken benzersiz: tam32 = 0;
+    değişken mevcut: tam32 = 0-1; değişken mevcut_sinif: tam32 = 0-1; değişken alternatif: tam32 = 0; değişken beklenen: tam32 = 0; değişken sayilan: tam32 = 0; değişken benzersiz: tam32 = 0;
     değişken ofs: tam32 = 9;
     iken ofs < toplam {
         eğer toplam-ofs < 2 { ver hata("usb tanimlayici kisa"); }
@@ -28,7 +28,7 @@ genel işlev usb_yapilandirma_coz(b: Dizi<dtam8>) -> sonuç<UsbYapilandirma,meti
         eğer n < 2 veya n > toplam-ofs { ver hata("usb tanimlayici boyu"); }
         eğer tur == 4 {
             eğer n != 9 veya (mevcut >= 0 ve sayilan != beklenen) { ver hata("usb arayuz boyu veya uc sayisi"); }
-            mevcut=oku_u8(b,ofs+2); alternatif=oku_u8(b,ofs+3); beklenen=oku_u8(b,ofs+4); sayilan=0;
+            mevcut=oku_u8(b,ofs+2); alternatif=oku_u8(b,ofs+3); beklenen=oku_u8(b,ofs+4); sayilan=0; mevcut_sinif=oku_u8(b,ofs+5);
             eğer mevcut >= arayuz_sayisi { ver hata("usb arayuz numarasi"); }
             değişken var: mantıksal = yanlış; değişken j: tam32 = 0;
             iken j < dizi_boyut(arayuzlar) { değişken a: UsbArayuz = dizi_al(arayuzlar,j); eğer a.no == mevcut { var=doğru; eğer a.alternatif == alternatif { ver hata("usb yinelenen arayuz"); } } j=j+1; }
@@ -50,7 +50,9 @@ genel işlev usb_yapilandirma_coz(b: Dizi<dtam8>) -> sonuç<UsbYapilandirma,meti
             iken j < dizi_boyut(uclar) { değişken e: UsbUc = dizi_al(uclar,j); eğer e.arayuz == mevcut ve e.alternatif == alternatif ve e.adres == adr { ver hata("usb yinelenen uc"); } j=j+1; }
             dizi_ekle(uclar,UsbUc { adres: adr, tur: aktarim, paket_bayt: paket, islemler: ek+1, aralik: oku_u8(b,ofs+6), arayuz: mevcut, alternatif: alternatif }); sayilan=sayilan+1;
         }
-        değilse eğer tur == 33 {
+        // 0x21 SINIFA ÖZGÜ tanımlayıcıdır: yalnız HID arayüzünde (sınıf 3) HID biçimidir. CCID (0x0B), DFU vb.
+        // aynı tipi farklı biçimle kullanır — HID sanmak geçerli aygıtı reddederdi (gerçek donanım + QEMU usb-ccid).
+        değilse eğer tur == 33 ve mevcut_sinif == 3 {
             eğer n < 9 veya mevcut < 0 { ver hata("usb hid baglami"); }
             değişken adet: tam32 = oku_u8(b,ofs+5); eğer adet < 1 veya n != 6+3*adet { ver hata("usb hid boyu"); }
             değişken ekler: Dizi<UsbHidEk> = []; değişken j: tam32 = 0;

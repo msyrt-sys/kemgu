@@ -156,10 +156,13 @@ işlev uclari_kur(s: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
             değişken son: tam32 = 1; değişken mask: tam64 = 1; değişken in_var: mantıksal = yanlış; değişken out_var: mantıksal = yanlış;
             değişken b: Dizi<dtam8> = bayt_sifir(s.c.baglam_boy*33);
             için u: y.uclar {
-                eğer ecm_uc_sec(s.ecm,u) {
+                değişken giris: mantıksal = (u.adres&128) != 0;
+                // Genel (ECM-dışı) aygıtta aygıt başına TEK giriş + TEK çıkış halkası vardır. Bileşik aygıtın
+                // (Bluetooth, kamera, kart okuyucu…) fazla ucu ya da eş zamanlı/denetim ucu KURULMAZ — atlanır;
+                // önceden tüm açılışı düşürüyordu (gerçek donanım, HP x360 11). ECM yolu katı kalır.
+                değişken atla: mantıksal = s.ecm.denetim<0 ve ((u.tur != 2 ve u.tur != 3) veya (giris ve in_var) veya (değil giris ve out_var));
+                eğer ecm_uc_sec(s.ecm,u) ve değil atla {
                     eğer u.tur != 2 ve u.tur != 3 { ver hata("xhci uc turu desteklenmiyor"); }
-                    değişken giris: mantıksal = (u.adres&128) != 0;
-                    eğer s.ecm.denetim<0 ve ((giris ve in_var) veya (değil giris ve out_var)) { ver hata("xhci ayni yon coklu uc destegi yok"); }
                     eğer giris { in_var=doğru; } değilse { out_var=doğru; }
                     değişken dci: tam32 = (u.adres&15)*2; değişken tur: tam32 = u.tur; değişken halka: tam64 = s.ddma;
                     eğer giris { dci=dci+1; tur=tur+4; halka=halka+64; }
