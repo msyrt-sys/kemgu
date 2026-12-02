@@ -17,7 +17,7 @@ genel yapı XhciAygit {
     ecm: CdcEcm;
     hid_hazir: mantıksal; depo_bagli: mantıksal; hub_hazir: mantıksal; hub_askida: mantıksal;
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
-     yuva: tam32; port: tam32; hiz: tam32; dma: tam64; kimlik: UsbAygit; yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; in_dongu: mantıksal; }
+     yuva: tam32; port: tam32; hiz: tam32; dma: tam64; kimlik: UsbAygit; yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; in_kullanilan: tam64; }
 genel yapı XhciDurum {
     ecm: CdcEcm; yapi_no: tam32; tek_port: mantıksal;
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
@@ -149,28 +149,52 @@ işlev burst(b: Dizi<dtam8>, adres: tam32) -> tam32 {
         i=i+n;
     } ver 0;
 }
+// BOT’un iki sabit halkasını ve ECM sözleşmesini koru. Diğer uçların DCI’leri
+// EP0 ve BOT olay bölgesinden ayrı, yuva içindeki 16 KiB alanında yer alır.
+genel işlev xhci_uc_halkasi(y: UsbYapilandirma, e: CdcEcm, u: UsbUc, dma: tam64) -> tam64 {
+    değişken yon: tam32 = u.adres&128;
+    değişken ilk: tam32 = -1; değişken bot: tam32 = -1;
+    eğer e.denetim >= 0 {
+        eğer u.adres == e.bildirim { ver dma+128; }
+        eğer yon != 0 { ver dma+64; }
+        ver dma;
+    }
+    için ar: y.arayuzlar {
+        eğer ar.alternatif == 0 ve ar.sinif == 8 ve ar.protokol == 80 { bot=ar.no; }
+    }
+    için aday: y.uclar {
+        eğer aday.alternatif == 0 ve (aday.tur == 2 veya aday.tur == 3) ve (aday.adres&128) == yon {
+            eğer ilk < 0 { ilk=aday.adres; }
+            eğer aday.arayuz == bot ve aday.tur == 2 { ilk=aday.adres; }
+        }
+    }
+    eğer ilk == u.adres {
+        eğer yon != 0 { ver dma+64; }
+        ver dma;
+    }
+    değişken dci: tam32 = (u.adres&15)*2;
+    eğer yon != 0 { dci=dci+1; }
+    ver dma+16384+(dci olarak tam64)*64;
+}
+
 işlev uclari_kur(s: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
     eşleş usb_yapilandirma_coz(s.yapi) {
         hata(e) => { ver hata(e); }
         tamam(y) => {
-            değişken son: tam32 = 1; değişken mask: tam64 = 1; değişken in_var: mantıksal = yanlış; değişken out_var: mantıksal = yanlış;
+            değişken son: tam32 = 1; değişken mask: tam64 = 1;
             değişken b: Dizi<dtam8> = bayt_sifir(s.c.baglam_boy*33);
             için u: y.uclar {
                 değişken giris: mantıksal = (u.adres&128) != 0;
-                // Genel (ECM-dışı) aygıtta aygıt başına TEK giriş + TEK çıkış halkası vardır. Bileşik aygıtın
-                // (Bluetooth, kamera, kart okuyucu…) fazla ucu ya da eş zamanlı/denetim ucu KURULMAZ — atlanır;
-                // önceden tüm açılışı düşürüyordu (gerçek donanım, HP x360 11). ECM yolu katı kalır.
-                değişken atla: mantıksal = s.ecm.denetim<0 ve ((u.tur != 2 ve u.tur != 3) veya (giris ve in_var) veya (değil giris ve out_var));
-                eğer ecm_uc_sec(s.ecm,u) ve değil atla {
-                    eğer u.tur != 2 ve u.tur != 3 { ver hata("xhci uc turu desteklenmiyor"); }
-                    eğer giris { in_var=doğru; } değilse { out_var=doğru; }
-                    değişken dci: tam32 = (u.adres&15)*2; değişken tur: tam32 = u.tur; değişken halka: tam64 = s.ddma;
-                    eğer giris { dci=dci+1; tur=tur+4; halka=halka+64; }
-                    eğer s.ecm.denetim>=0 ve u.adres==s.ecm.bildirim { halka=s.ddma+128; }
+                // Aktif olmayan alternatifler ve bant genişliği sıfır izokron uçlar çalıştırılmaz.
+                eğer ecm_uc_sec(s.ecm,u) ve u.tur != 0 ve u.paket_bayt > 0 {
+                    değişken dci: tam32 = (u.adres&15)*2; değişken tur: tam32 = u.tur;
+                    değişken halka: tam64 = xhci_uc_halkasi(y,s.ecm,u,s.ddma);
+                    eğer giris { dci=dci+1; tur=tur+4; }
+                    eğer (mask&((1 olarak tam64)<<dci)) != 0 { ver hata("xhci yinelenen etkin uc"); }
                     eğer dci > son { son=dci; } mask=mask|((1 olarak tam64)<<dci);
                     değişken aralik: tam32 = 0; değişken br: tam32 = 0;
                     eğer s.hiz == 4 { br=burst(s.yapi,u.adres); eğer br < 0 veya br > 15 { ver hata("xhci burst alani"); } }
-                    eğer u.tur == 3 {
+                    eğer u.tur == 3 veya u.tur == 1 {
                         eğer s.hiz >= 3 { aralik=u.aralik-1; }
                         değilse { değişken v: tam32 = u.aralik*8; iken v > 1 { aralik=aralik+1; v=v/2; } }
                         eğer aralik < 0 veya aralik > 15 { ver hata("xhci kesme araligi"); }
@@ -286,7 +310,7 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
     eğer s.evre == 51 { eşleş hub_tanim(s.sonuc) { hata(e) => { ver hata_ver(s,e); } tamam(h) => { s.hub=h; } } }
     eğer s.evre == 20 veya s.evre == 51 veya s.evre==57 { eşleş uclari_kur(s) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
     eğer s.evre == 21 {
-        eşleş usb_aygit_coz(s.kimlik) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { değişken a: XhciAygit = XhciAygit { ecm:s.ecm, hid_hazir:yanlış, depo_bagli:yanlış, hub_hazir:yanlış, hub_askida:yanlış, rota:s.rota, derinlik:s.derinlik, ust:s.ust, alt:s.alt, tt:s.tt, tt_port:s.tt_port, hub:s.hub, yuva: s.yuva, port: s.port, hiz: s.hiz, dma: s.ddma, kimlik: k, yapi: v, ctrl_dongu: s.ctrl_dongu, ctrl: s.ctrl, in_dongu: doğru };
+        eşleş usb_aygit_coz(s.kimlik) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { değişken a: XhciAygit = XhciAygit { ecm:s.ecm, hid_hazir:yanlış, depo_bagli:yanlış, hub_hazir:yanlış, hub_askida:yanlış, rota:s.rota, derinlik:s.derinlik, ust:s.ust, alt:s.alt, tt:s.tt, tt_port:s.tt_port, hub:s.hub, yuva: s.yuva, port: s.port, hiz: s.hiz, dma: s.ddma, kimlik: k, yapi: v, ctrl_dongu: s.ctrl_dongu, ctrl: s.ctrl, in_kullanilan: 0 };
             değişken i: tam32 = 0;
             değişken bulundu: mantıksal = yanlış;
             iken i < dizi_boyut(s.aygitlar) ve değil bulundu { değişken eski: XhciAygit = dizi_al(s.aygitlar,i); eğer eski.yuva == 0 { bulundu=doğru; } değilse { i=i+1; } }
@@ -414,25 +438,42 @@ genel işlev xhci_kontrol_yaz(s: &değişken XhciDurum,indeks: tam32,paket: Dizi
 }
 // QEMU ölçümü: önceki Link cycle korunur; ISP kısa IN paketini CC13 ile bildirir.
 // Python: IOC|ISP = (1<<5)|(1<<2) = 36; Link TC = 1<<1 = 2.
-genel işlev xhci_giris(s: &değişken XhciDurum, indeks: tam32, boy: tam32) -> sonuç<mantıksal,metin> {
+genel işlev xhci_arayuz_giris(s: &değişken XhciDurum, indeks: tam32, boy: tam32, protokol: tam32) -> sonuç<mantıksal,metin> {
     eğer boy < 1 veya boy > 4096 { ver hata("xhci giris boyu"); }
     eşleş aygit_sec(s,indeks) {
         hata(e) => { ver hata(e); }
         tamam(v) => {
             değişken a: XhciAygit = v; değişken dci: tam32 = 0;
-            için u: a.yapi.uclar { eğer u.alternatif == 0 ve u.tur == 3 ve (u.adres&128) != 0 { dci=(u.adres&15)*2+1; } }
+            değişken arno: tam32 = -1; değişken halka: tam64 = 0;
+            için ar: a.yapi.arayuzlar {
+                eğer ar.alternatif == 0 ve ((ar.sinif == 3 ve ar.protokol == protokol) veya (ar.sinif == 9 ve protokol == 9)) { arno=ar.no; }
+            }
+            için u: a.yapi.uclar {
+                eğer dci == 0 ve (arno < 0 veya u.arayuz == arno) ve u.alternatif == 0 ve u.tur == 3 ve (u.adres&128) != 0 {
+                    dci=(u.adres&15)*2+1;
+                    halka=xhci_uc_halkasi(a.yapi,a.ecm,u,a.dma);
+                }
+            }
             eğer dci == 0 { ver hata("xhci interrupt IN yok"); }
+            değişken bit: tam64 = (1 olarak tam64)<<dci;
+            değişken dongu: mantıksal = (a.in_kullanilan&bit) == 0;
+            değişken tampon: tam64 = a.dma+65536;
+            // Paralel HID arayüzü ile BOT veri alanı birbirini ezmesin.
+            eğer halka != a.dma+64 { tampon=a.dma+20480+(dci olarak tam64)*64; eğer boy > 64 { ver hata("xhci ek uc tampon boyu"); } }
             değişken b: Dizi<dtam8> = [];
-            eşleş xhci_trb_kur(a.dma+65536,boy olarak tam64,1,a.in_dongu,36) { hata(e) => { ver hata(e); } tamam(t) => { birlestir(b,t); } }
-            eşleş xhci_trb_kur(a.dma+64,0,6,değil a.in_dongu,2) { hata(e) => { ver hata(e); } tamam(t) => { birlestir(b,t); } }
-            a.in_dongu=değil a.in_dongu; dizi_yaz(s.aygitlar,indeks,a);
-            ekle(s,GcIstek::BellekYaz(a.dma+64,b)); ekle(s,GcIstek::Yaz32(s.c.dboff+(a.yuva olarak tam64)*4,dci olarak tam64));
-            s.veri_adres=a.dma+65536; s.bek_adres=a.dma+64; s.bek_tur=32; s.bek_uc=dci; s.boy=boy; s.giris=doğru; s.sonra=100; s.evre=900; s.bekleme=0; s.sonuc=[];
+            eşleş xhci_trb_kur(tampon,boy olarak tam64,1,dongu,36) { hata(e) => { ver hata(e); } tamam(t) => { birlestir(b,t); } }
+            eşleş xhci_trb_kur(halka,0,6,değil dongu,2) { hata(e) => { ver hata(e); } tamam(t) => { birlestir(b,t); } }
+            a.in_kullanilan=a.in_kullanilan^bit; dizi_yaz(s.aygitlar,indeks,a);
+            ekle(s,GcIstek::BellekYaz(halka,b)); ekle(s,GcIstek::Yaz32(s.c.dboff+(a.yuva olarak tam64)*4,dci olarak tam64));
+            s.veri_adres=tampon; s.bek_adres=halka; s.bek_tur=32; s.bek_uc=dci; s.boy=boy; s.giris=doğru; s.sonra=100; s.evre=900; s.bekleme=0; s.sonuc=[];
             ver tamam(doğru);
         }
     }
 }
 
+genel işlev xhci_giris(s: &değişken XhciDurum, indeks: tam32, boy: tam32) -> sonuç<mantıksal,metin> {
+    ver xhci_arayuz_giris(s,indeks,boy,1);
+}
 // BOT ve HID sırayla aynı olay halkasını kullanır; bekleyen BOT aktarımı olmamalıdır.
 // Çağıran BOT'un güncel tüketici konumunu verir, Bitti sonrası s.olay konumunu BOT'a döndürür.
 genel işlev xhci_depo_giris(s: &değişken XhciDurum, indeks: tam32, boy: tam32, bas: tam32, dongu: mantıksal) -> sonuç<mantıksal,metin> {

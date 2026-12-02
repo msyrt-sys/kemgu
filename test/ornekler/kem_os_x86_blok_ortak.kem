@@ -5,7 +5,7 @@ kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbell
 kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni } olarak bn;
 kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni } olarak ba;
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni } olarak bu;
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat } olarak bx;
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat } olarak bx;
 kullan drivers::usb::tanim::{ UsbArayuz };
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
 kullan drivers::ortak::bayt::{ oku_le32 } olarak hb;
@@ -170,12 +170,13 @@ küresel değişken bh_gorulen: tam64 = 0;
 // parametreler sabittir. Döngü bitlerini güncellemek yeni bir G/Ç listesi gerektirmez.
 çıplak işlev bh_giris_yenile(x: &değişken XhciDurum,bar: tam64,indeks: tam32,r: tam64,boy: tam32) -> mantıksal {
     değişken a: XhciAygit = dizi_al(x.aygitlar,indeks);
-    değişken halka: tam64 = a.dma+64;
+    değişken halka: tam64 = kem_mmio_oku64(r+8);
     değişken kimlik: tam64 = kem_mmio_oku64(r+16);
-    eğer a.yuva <= 0 veya kem_mmio_oku64(r+8) != halka veya (kimlik>>24) != (a.yuva olarak tam64) veya kem_mmio_oku64(r+24) != (boy olarak tam64) { ver yanlış; }
-    değişken dongu: tam64 = 0; eğer a.in_dongu { dongu=1; }
+    eğer a.yuva <= 0 veya (halka < a.dma veya halka >= a.dma+20480) veya (kimlik>>24) != (a.yuva olarak tam64) veya kem_mmio_oku64(r+24) != (boy olarak tam64) { ver yanlış; }
+    değişken bit: tam64 = (1 olarak tam64)<<((kimlik>>16)&31);
+    değişken dongu: tam64 = 0; eğer (a.in_kullanilan&bit) == 0 { dongu=1; }
     kem_mmio_yaz32(halka+28,(kem_mmio_oku32(halka+28)&4294967294)|(1-dongu));
-    a.in_dongu=değil a.in_dongu; dizi_yaz(x.aygitlar,indeks,a);
+    a.in_kullanilan=a.in_kullanilan^bit; dizi_yaz(x.aygitlar,indeks,a);
     // Normal TRB'nin sahiplik bitini en son yayımla, sonra kapı zilini çal.
     kem_mmio_yaz64(r,1);
     kem_mmio_yaz32(halka+12,(kem_mmio_oku32(halka+12)&4294967294)|dongu);
@@ -196,10 +197,11 @@ işlev bh_gonder(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tur: tam64) -
         eğer bh_giris_yenile(x,bar,indeks,r,boy) { ver 1; }
         değişken s: XhciDurum = *x;
         s.kuyruk=[]; s.q=0; s.evre=100; s.devredildi=yanlış;
-        eşleş xhci_giris(&değişken s,indeks,boy) { hata(e) => { ver -5; } tamam(v) => { } }
+        değişken protokol: tam32 = 1; eğer tur == 1 { protokol=2; } değilse eğer tur >= 2 { protokol=9; }
+        eşleş xhci_arayuz_giris(&değişken s,indeks,boy,protokol) { hata(e) => { ver -5; } tamam(v) => { } }
         kem_mmio_yaz64(r+8,s.bek_adres);
         kem_mmio_yaz64(r+16,((s.yuva olarak tam64)<<24)|((s.bek_uc olarak tam64)<<16));
-        kem_mmio_yaz64(r+24,s.boy olarak tam64); kem_mmio_yaz64(r+32,s.ddma+65536); kem_mmio_yaz64(r,1);
+        kem_mmio_yaz64(r+24,s.boy olarak tam64); kem_mmio_yaz64(r+32,s.veri_adres); kem_mmio_yaz64(r,1);
         değişken y: GcYanit = gc_bos();
         iken s.q < dizi_boyut(s.kuyruk) {
             değişken istek: GcIstek = xhci_adim(&değişken s,y);

@@ -5,7 +5,7 @@ import sys,struct,zlib,uuid,subprocess
 from calisma_dizini import calisma_dizini
 from fat_yazici import hazirla,oku,MERHABA,NOT,KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False):
+def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False):
     path=Path(path)
     with calisma_dizini(dir=path.parent) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -41,15 +41,20 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False):
     while b[end]!=0:end+=32
     assert end+96<=root+sb
     b[end:end+64]=entry(b'EFI        ',efidir,directory=True)+entry(b'KEMGU      ',kerneldir,directory=True)
+    ekler=[]
+    if hub_acilisi:
+        # OVMF iç kabuğu hub arkasındaki birimi FS0 olarak eşler. Gerçek EFI aygıt yolu korunur.
+        ekler.append((b'STARTUP NSH',b'fs0:\\EFI\\BOOT\\BOOTX64.EFI\r\n'))
     if ramdisk:
-        veri=Path(ramdisk).read_bytes()
-        yer=end+64
-        # Genişletilebilir kök dizinde dosya kaydı için bağımsız bir küme ekle.
-        if yer+32>root+sb:
+        ekler.append((b'RAMDISK IMG',Path(ramdisk).read_bytes()))
+    yer=end+64
+    for ad,veri in ekler:
+        if yer==root+sb:
             ek=ayir(bytes(sb))
             for kop in (ayr,ayr+fs): struct.pack_into('<I',b,kop*sb+8,ek)
             yer=(ilk+ek-2)*sb
-        b[yer:yer+32]=entry(b'RAMDISK IMG',ayir(veri),len(veri))
+        b[yer:yer+32]=entry(ad,ayir(veri),len(veri))
+        yer+=32
     label=b'KEMGU10    ';b[root:root+11]=label
     for off in (0,6*sb):
         b[off+71:off+82]=label;struct.pack_into('<I',b,off+28,2048)

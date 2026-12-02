@@ -69,3 +69,9 @@ build/d21/3/sonra.log:ACILIS_MEDYAN host=596.8 konuk=593.2 esik=650.0 cekisme=3
 build/d21/3/once.log:ACILIS_MEDYAN host=318.8 konuk=315.4 esik=650.0 cekisme=3
 build/d21/3/once.log:ACILIS_MEDYAN host=447.5 konuk=442.0 esik=650.0 cekisme=3
 HATA[C çalıştır] tests/drivers/usb/xhci_port_bekleme_test.kem exit=1
+
+## Bölüm 4 — USB uçlarının halkalarını ve HID arayüzlerini ayrı kullan
+
+Aynı aygıttaki altı ucun DCI ve DMA adresleri bağımsız sınandı. BOT/ECM yerleşimi korundu. HID beklemeleri arayüz protokolünü kullanıyor. İki IN halkasını aynı adrese yöneltmek kapıyı kırdı. QEMU’da hub arkasında CCID ve ses aygıtları takılıyken klavyeden önyükleme diski okundu.
+HATA[C çalıştır] tests/drivers/usb/xhci_cok_uc_test.kem exit=1
+İlk denemede OVMF hub arkasındaki GPT ESP'yi FS0 olarak eşledi, fakat iç kabuğa döndü. Yalnız hub açılışı fikstürüne STARTUP.NSH eklendi. Betik aynı ESP'deki EFI dosyasını çalıştırdı. Konuk aygıt yolunu usb0p1 olarak doğruladı. QMP aygıt bağlamlarında CCID'nin iki IN halkası farklıydı.
