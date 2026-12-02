@@ -17735,6 +17735,17 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer dolayli { lin_tuket_dugum(p, arg2); }
             k = k + 1;
         }
+        // [D-880] G23 R-KANAL gönderimi: işaretçi-benzeri yük (Dizi<T> / Dizi içeren yapı) gönderilince
+        // gönderenin bağlamından ÇIKAR → sonraki erişim L002 (C tip_kontrol.c `kanal_gönder` aynası; D-505 ile
+        // aynı yüklem `gtas_tasima_gerekli` ve aynı liste `gtas_ad`). Argümanlar gezildikten SONRA eklenir:
+        // gönderimin kendisi erişim sayılmaz. Skaler / `metin` / kanal yük muaf (yüklem onları kabul etmez).
+        eğer metin_esit(dizi_al(p.a_ad, hedef), "TANIMLAYICI") ve metin_esit(dizi_al(p.a_deg, hedef), "kanal_gönder") ve (hc == 3) {
+            değişken kv: tam32 = dizi_al(p.cocuk, hb + 2);
+            eğer metin_esit(dizi_al(p.a_ad, kv), "TANIMLAYICI") {
+                değişken kvad: metin = dizi_al(p.a_deg, kv);
+                eğer gtas_tasima_gerekli(p, var_tip(p, kvad), 0) ve (gtas_var_mi(p, kvad) == yanlış) { dizi_ekle(p.gtas_ad, kvad); }
+            }
+        }
         gtas_gorev_isaretle(p, idx);   // [D-505] gövde gezildi
         ver 0;
     }

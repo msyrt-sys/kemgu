@@ -3015,8 +3015,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     tk->l002_son_satir = d->satir;
                     tk->l002_son_sutun = d->sutun;
                     tip_hata(tk, d, "L002",
-                        "sahipligi goreve tasinmis baglamaya erisim "
-                        "(R-YAKALAMA-THREAD: kapanis yakalamasi TASIR)");
+                        "sahipligi goreve ya da kanala tasinmis baglamaya erisim "
+                        "(R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)");
                 }
             }
             /* G005: genel yakalama (lineer + lineer-olmayan) izle. */
@@ -4537,6 +4537,24 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 }
                 /* v tuketilir (lineer ise) — k tuketilmez (kanal yeniden kullanilir) */
                 lineer_tuket_eger_baglamaysa(tk, d->veri.cagri.argumanlar[1]);
+                /* [D-880] G23 R-KANAL gonderimi (KEMGU_Bellek_Modeli.md):
+                 *   sahiplik_transfer(v, rho_kanal(k)), Gamma' = Gamma \ {v}
+                 * Isaretci-benzeri yuk (Dizi<T> / Dizi iceren yapi) gonderilince
+                 * gonderenin baglamindan CIKAR: sonraki erisim L002 (D-505'in
+                 * kanal karsiligi, ayni yuklem ve ayni bayrak). Olculen yaris:
+                 * gonderen `dizi_yaz(d,..)` yaparken gorev ayni diziye `kanal_al`
+                 * ile ulasip yaziyordu, iki checker da OK. Skaler ve `metin`
+                 * (degismez) yuk MUAF; kanalin kendisi (kanal<kanal<T>>) MUAF. */
+                {
+                    const Dugum *va = d->veri.cagri.argumanlar[1];
+                    if (va && va->tip == DUGUM_TANIMLAYICI && v_tip->kategori != TIP_HATA
+                        && gorev_tasima_gerekli_dr(tk, v_tip, 0)
+                        && !gorev_tasima_muaf(v_tip)) {
+                        Sembol *vs = sembol_bul_yazilabilir(tk->scope,
+                            va->veri.tanimlayici.metin, va->veri.tanimlayici.uzunluk);
+                        if (vs) vs->gorev_tasindi = 1;
+                    }
+                }
                 return tip_olustur_basit(tk->arena, TIP_BOS);
             }
             /* kanal_al(k: kanal<T>) -> T — k tuketilmez */

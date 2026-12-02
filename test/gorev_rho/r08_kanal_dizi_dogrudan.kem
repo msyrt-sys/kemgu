@@ -1,6 +1,9 @@
 // [D-807] P5 — aynı açık, `kanal_al` doğrudan görev gövdesinde. Eski C: bayrak 1, normal koşum exit 42,
 // ASan heap-use-after-free (SESSİZ UAF).
 // RHO_BEKLE: 0
+// TIP_BEKLE: L002
+// [D-880] G23: kanaldan gönderilen dizi gönderenden TAŞINIR (R-KANAL) → buradaki `d` okuması artık L002.
+// Şekil iyi tiplenmiş programda oluşamaz; kâhin onu D-807 P5 UAF kanıtı için `--tip-atla` ile kurar.
 // [D-876] G21 onarıldı → koşuma alındı (self yakalama kaydı artık kanalın iç tipini taşıyor).
 işlev main() -> tam32 {
     değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);

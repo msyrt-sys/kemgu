@@ -1,0 +1,42 @@
+// [D-880] G23 — R-KANAL gönderimi TAŞIR (KEMGU_Bellek_Modeli.md: sahiplik_transfer(v, ρ_kanal(k)), Γ' = Γ \ {v}).
+// İşaretçi-benzeri yük (Dizi<T> ya da Dizi içeren yapı) gönderilince gönderen ona bir daha ERİŞEMEZ → L002.
+// Önceden iki checker da OK diyordu: gönderen `dizi_yaz(d, ..)` yaparken alıcı aynı diziye yazıyordu (veri yarışı).
+// POZİTİF şekiller (tanı ÜRETMEMELİ): skaler, `metin` (değişmez), skaler yapı, gönderilip bir daha kullanılmayan dizi.
+// Yalnız negatifler olsaydı "her kanal_gönder argümanını taşı" sabotajı kapıdan geçerdi (D-425).
+yapı Kutu { xs: Dizi<tam32>; }
+yapı Skaler { a: tam32; }
+
+işlev dizi_yaris() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [1];
+    kanal_gönder(k, d);
+    dizi_yaz(d, 0, 9);          // L002: gönderilmiş diziye yazma
+    ver 0;
+}
+
+işlev yapi_yaris() -> tam32 {
+    değişken k: kanal<Kutu> = kanal_oluştur(1);
+    değişken b: Kutu = Kutu { xs: [1] };
+    kanal_gönder(k, b);
+    ver dizi_al(b.xs, 0);       // L002: Dizi içeren yapı da taşınır
+}
+
+işlev pozitif() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [40];
+    kanal_gönder(k, d);         // gönderildi, bir daha kullanılmıyor
+    değişken e: Dizi<tam32> = kanal_al(k);
+    değişken km: kanal<metin> = kanal_oluştur(1);
+    değişken m: metin = "a";
+    kanal_gönder(km, m);
+    değişken n: tam32 = metin_uzunluk(m);      // metin değişmez: muaf
+    değişken kt: kanal<tam32> = kanal_oluştur(1);
+    değişken x: tam32 = 1;
+    kanal_gönder(kt, x);
+    değişken ks: kanal<Skaler> = kanal_oluştur(1);
+    değişken s: Skaler = Skaler { a: 0 };
+    kanal_gönder(ks, s);
+    ver dizi_al(e, 0) + n + x + s.a;           // skaler ve skaler yapı: muaf
+}
+
+işlev main() -> tam32 { ver dizi_yaris() + yapi_yaris() + pozitif(); }
