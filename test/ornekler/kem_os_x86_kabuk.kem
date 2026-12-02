@@ -1449,6 +1449,20 @@ işlev ag_vrx() {
     }
 küresel değişken ag_ecm_denetim: tam32=0;
 küresel değişken ag_ecm_veri: tam32=0;
+// Intel STATUS.LU bağlantı kenarı: her paket için MMIO okumak yerine zamanla sınırla.
+küresel değişken ag_son_link: tam32 = 0;
+küresel değişken ag_link_zamani: tam64 = 0;
+işlev ag_intel_link() {
+    güvensiz {
+        eğer ag_model<1 veya ag_model>3 veya ag_bar==0 veya ag_l5==0 { ver; }
+        değişken simdi: tam64=ag_us();
+        eğer simdi<ag_link_zamani { ver; }
+        ag_link_zamani=simdi+100000;
+        değişken link: tam32=ag_link() olarak tam32;
+        eğer ag_son_link!=0 ve ag_son_link!=link+1 { ag_ecm_adres(link!=0); }
+        ag_son_link=link+1;
+    }
+}
 işlev ag_ecm_adres(bagli: mantıksal) {
     güvensiz {
         eğer ag_l5==0 veya ag_l3_alan==0 { ver; }
@@ -1698,7 +1712,7 @@ işlev ag_al() {
     güvensiz {
         eğer ag_bar==0 { ver; }
         eğer ag_parca_aktif>0 { ag_parca_sure(ag_us()/1000); }
-        ag_bekleyenleri_isle(); ag_dhcp_adim(); ag_ntp_adim();
+        ag_intel_link(); ag_bekleyenleri_isle(); ag_dhcp_adim(); ag_ntp_adim();
         eğer ag_model==6 { ag_ecm_al(); }
         değilse eğer ag_model==4 { ag_vrx(); }
         değilse { ag_e1k_al(); }
@@ -3499,6 +3513,11 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
     }
     kap_damga("usb");
     eşleş kd_yeni() { hata(e) => { ver hata(e); } tamam(v) => { değişken d: KabukDisk = v;
+        için ay: x.aygitlar { eğer ay.yuva>0 ve ay.ecm.denetim<0 {
+            değişken ag_adayi: mantıksal=ay.kimlik.vid==3034 ve (ay.kimlik.pid==33107 veya ay.kimlik.pid==33106);
+            için ar: ay.yapi.arayuzlar { eğer ar.sinif==224 veya (ar.sinif==2 ve (ar.alt_sinif==6 veya ar.alt_sinif==13)) { ag_adayi=doğru; } }
+            eğer ag_adayi { bm_yaz("UYARI desteklenmeyen USB ag aygiti"); }
+        } }
         eşleş bd_bul(x,xb,uefi_mi()) { hata(e) => { ver hata(e); } tamam(xs) => { d.aygitlar=xs; } }
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer uefi_mi() { eşleş kd_ramdisk_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ramdisk ",e)); } tamam(v) => { } } }

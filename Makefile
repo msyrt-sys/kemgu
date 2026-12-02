@@ -5949,3 +5949,8 @@ test_tumu: calistir_x86_pc_genis
 calistir_x86_pc_genis: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=pc21_matris bash test/bm_x86_surec_harness.sh
 calistir_kem_os_pc_matris: calistir_x86_pc_genis
+
+.PHONY: calistir_x86_ag_dayaniklilik
+test_tumu: calistir_x86_ag_dayaniklilik
+calistir_x86_ag_dayaniklilik: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+	@bash test/bm_x86_nic_harness.sh dayaniklilik

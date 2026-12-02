@@ -1,6 +1,30 @@
 // Dizgi ve bildirimler QEMU CDC ECM'in sunduğu alan sırasındadır.
 kullan drivers::usb::cdc_ecm::{ ecm_mac_coz, ecm_baglanti };
 kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8 };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum,xhci_adim,xhci_yeni };
+kullan drivers::ortak::gc::{ GcIstek,gc_bos };
+
+// QEMU usb-net GET_DESCRIPTOR yanıtlarının usbmon kaydı. bConfigurationValue dizin sırasından bağımsızdır.
+işlev qemu_yapisi(sayilar: Dizi<tam32>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    için v: sayilar { dizi_ekle(b,v olarak dtam8); }
+    ver b;
+}
+işlev ecm_sira(ilk: Dizi<dtam8>, ikinci: Dizi<dtam8>) -> tam32 {
+    eşleş xhci_yeni(16777216,65536) { hata(e)=>{ver 7;} tamam(v)=>{
+        değişken s: XhciDurum=v;
+        s.kimlik=bayt_sifir(18); yaz_u8(s.kimlik,17,2);
+        s.ddma=18874368; s.yuva=1; s.ep0=64;
+        s.evre=19; s.sonuc=ilk;
+        eşleş xhci_adim(&değişken s,gc_bos()) { GcIstek::Hata(e)=>{ver 8;} _=>{} }
+        eğer s.yapi_no!=1 {ver 9;}
+        // İkinci kontrol okumasının gerçek veri aşamasını yeniden oynat.
+        s.kuyruk=[]; s.q=0; s.evre=19; s.sonuc=ikinci;
+        eşleş xhci_adim(&değişken s,gc_bos()) { GcIstek::Hata(e)=>{ver 10;} _=>{} }
+        eğer değil s.ecm_secildi veya s.ecm.denetim<0 veya dizi_al(s.yapi,5)!=1 {ver 11;}
+        ver 0;
+    } }
+}
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(26); yaz_u8(b,0,26); yaz_u8(b,1,3);
     değişken h: Dizi<tam32> = [52,48,53,52,48,48,49,55,48,48,49,54];
@@ -9,5 +33,21 @@ işlev main() -> tam32 {
     yaz_u8(b,25,1); eşleş ecm_mac_coz(b) { hata(e)=>{} tamam(m)=>{ver 3;} }
     eğer ecm_baglanti(161,0,1,1,0,0,1)!=1 veya ecm_baglanti(161,0,0,0,0,0,1)!=0 { ver 4; }
     eğer ecm_baglanti(161,42,1,1,0,0,1)>=0 veya ecm_baglanti(161,0,1,2,0,0,1)>=0 { ver 5; }
-    ver 0;
+    değişken rndis: Dizi<tam32> = [
+        9,2,67,0,2,2,9,192,50,9,4,0,0,1,2,2,
+        255,6,5,36,0,16,1,5,36,1,0,1,4,36,2,0,
+        5,36,6,0,1,7,5,129,3,16,0,32,9,4,1,0,
+        2,10,0,0,4,7,5,130,2,64,0,0,7,5,2,2,
+        64,0,0];
+    değişken ecm: Dizi<tam32> = [
+        9,2,80,0,2,1,7,192,50,9,4,0,0,1,2,6,
+        0,5,5,36,0,16,1,5,36,6,0,1,13,36,15,3,
+        0,0,0,0,234,5,0,0,0,7,5,129,3,16,0,32,
+        9,4,1,0,0,10,0,0,0,9,4,1,1,2,10,0,
+        0,4,7,5,130,2,64,0,0,7,5,2,2,64,0,0];
+    değişken r: Dizi<dtam8> =qemu_yapisi(rndis);
+    değişken e: Dizi<dtam8> =qemu_yapisi(ecm);
+    değişken ilk: tam32=ecm_sira(r,e);
+    eğer ilk!=0 {ver ilk;}
+    ver ecm_sira(e,r);
 }

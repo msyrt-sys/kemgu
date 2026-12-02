@@ -306,3 +306,18 @@ PC21 8 q35 6G cpu=1 GOP=(1280, 800) COM1=0 i8042=0 harita=133 ELF=2000000-3e4300
 PC21 9 q35 1G cpu=4 GOP=(1024, 768) COM1=1 i8042=0 harita=127 ELF=2000000-3e43000 5.51s
 
 Her PT_LOAD için çekirdeğin fiziksel aralığı tamamen bir EFI LoaderData tanımı içinde kaldı. 6 GiB bellekli üç hücrede 4 GiB sınırının üstünde EFI ConventionalMemory de bulundu. Bu sonuç OVMF'nin bu imajı belirtilen adreslerde ayırabildiğini gösteriyor. Fiziksel firmware bu aralığın bir kısmını önceden ayırırsa AllocateAddress başarısız olabilir. ASUS için bellek haritası ya da erken hata kodu henüz yok. COM1 yoklaması zorla başarılı sayılınca seri kablosuz beşinci indeksin QMP UART durumu denetimi düştü. Bu QEMU koşumunda hata bekleme süresi dolmadan ölçüldü.
+
+## Bölüm 12 — USB ağ yapılandırmasını seç ve bağlantı kopuşunu sına
+
+Tüm USB yapılandırmalarından ilk geçerli ECM seçildi. QEMU usb-net üzerindeki yapılandırma istekleri USB pcap kaydından okundu. e1000e, igb ve usb-net indirmeleri sırasında set_link uygulandı, yeniden DHCP ve ping ölçüldü. İlk yapılandırmaya sabitlemek ECM kapısını kırdı.
+AG_DAYANIKLILIK e1000e 43 çerçeve TCP b'indir hata -100' DHCP ve ping geçti
+AG_DAYANIKLILIK igb 46 çerçeve TCP b'indir hata -100' DHCP ve ping geçti
+AG_DAYANIKLILIK usb-net 1153 çerçeve TCP b'indir bayt 1048576' DHCP ve ping geçti
+AG_DAYANIKLILIK e1000e 34 çerçeve TCP b'indir hata -100' DHCP ve ping geçti
+AG_DAYANIKLILIK igb 40 çerçeve TCP b'indir hata -100' DHCP ve ping geçti
+AG_DAYANIKLILIK usb-net 1153 çerçeve TCP b'indir bayt 1048576' DHCP ve ping geçti
+Ethernet eşine trafik yerel datagram soketinden gitti. Pcap'ta eş/konuk/test yayın adresi dışı IPv4 hedefi yoktu. RTL8153 ve AX88179 fiziksel donanımları bu koşumda doğrulanmadı. Modele ve firmware’e göre üretici protokolü veya başka yapılandırma gerekebilir. Bir sonraki fiziksel testte tüm yapılandırma tanımlayıcıları ve ECM bağlantı bildirimleri kaydedilmeli.
+
+QEMU usbmon kaydında RNDIS yapılandırması 67 bayt ve bConfigurationValue=2, CDC-ECM yapılandırması 80 bayt ve bConfigurationValue=1 idi. Konuk tanımlayıcı dizini 1 için de GET_DESCRIPTOR gönderdi ve SET_CONFIGURATION(1) seçti. Aynı iki kayıt C ve self-host durum makinelerinde RNDIS → ECM ve ECM → RNDIS olarak yeniden oynatıldığında iki sıra da ECM seçti. İlk yapılandırma ile sınırlandırılan gerçek QEMU çekirdeği USB ağ kirasını alamadı ve 25 saniyelik sınırda kırmızı oldu.
+
+e1000e ile igb bağlantı kaybında TCP indirmesi konukta -100 ile bitti ve taşıyıcı geri gelince DHCP otomatik yenilendi. usb-net hücresinde TCP aktarımı tamamlandı ve imajda 1 MiB dosyanın her baytı eşteki kaynakla karşılaştırıldı. Bu modelde geri bağlantının ardından DHCP kabuk komutuyla yeniden istendi. USB için kendiliğinden kira yenileme bu koşumla kanıtlanmadı.

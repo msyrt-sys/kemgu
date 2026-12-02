@@ -48,3 +48,7 @@ Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce 
 ## Bölüm 11 — x86 makine, RAM, SMP, GOP ve seri portsuz açılışı ölç
 
 On yeni hücrede QMP belleğinden çekirdek sayısı, UART varlığı, ELF sayfalarının sahipliği, kgun ve klavye çıktısı ölçüldü. GOP üç farklı OVMF PlatformConfig ayarıyla ve screendump boyuyla doğrulandı. Seri port algılamasını sürekli açık yapan sabotaj COM1 bulunmayan hücreyi kırdı. Ortak kapılar geçti. Süre 6 dakika.
+
+## Bölüm 12 — USB ağ yapılandırmasını seç ve bağlantı kopuşunu sına
+
+Tüm USB yapılandırmalarından ilk geçerli ECM seçildi. QEMU usb-net üzerindeki yapılandırma istekleri USB pcap kaydından okundu. e1000e, igb ve usb-net indirmeleri sırasında set_link uygulandı, yeniden DHCP ve ping ölçüldü. İlk yapılandırmaya sabitlemek ECM kapısını kırdı. Ortak kapılar geçti. Süre 6 dakika.

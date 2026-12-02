@@ -19,7 +19,7 @@ genel yapı XhciAygit {
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
      yuva: tam32; port: tam32; hiz: tam32; dma: tam64; kimlik: UsbAygit; yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; in_kullanilan: tam64; }
 genel yapı XhciDurum {
-    ecm: CdcEcm; yapi_no: tam32; tek_port: mantıksal;
+    ecm: CdcEcm; secilen_yapi: Dizi<dtam8>; ecm_secildi: mantıksal; yapi_no: tam32; tek_port: mantıksal;
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
     dma: tam64; bar_boy: tam64; devredildi: mantıksal; c: XhciYetenek; evre: tam32; bekleme: tam32; sinir: tam32;
     kuyruk: Dizi<GcIstek>; q: tam32; cap: Dizi<dtam8>; cap_no: tam32;
@@ -38,7 +38,7 @@ genel işlev xhci_yeni(dma: tam64, bar_boy: tam64) -> sonuç<XhciDurum,metin> {
     değişken c: XhciYetenek = XhciYetenek { caplength: 0, surum: 0, yuva_sayisi: 0, kesme_sayisi: 0, port_sayisi: 0, adres64: yanlış, baglam_boy: 32, dboff: 0, rtsoff: 0, xecp: 0, scratchpad: 0 };
     değişken h: XhciHalka = XhciHalka { taban: dma+4096, adet: 64, son: 0, dongu: doğru, dolu: 0 };
     değişken o: XhciOlayHalkasi = XhciOlayHalkasi { taban: dma+8192, adet: 64, bas: 0, dongu: doğru };
-    ver tamam(XhciDurum { ecm:ecm_bos(), yapi_no:0, tek_port:yanlış, dma: dma, bar_boy: bar_boy, devredildi: yanlış, c: c, evre: 0, bekleme: 0, sinir: 4000,
+    ver tamam(XhciDurum { ecm:ecm_bos(), secilen_yapi:[], ecm_secildi:yanlış, yapi_no:0, tek_port:yanlış, dma: dma, bar_boy: bar_boy, devredildi: yanlış, c: c, evre: 0, bekleme: 0, sinir: 4000,
         kuyruk: [], q: 0, cap: bayt_sifir(32), cap_no: 0, komut: h, ctrl: h, olay: o, aygitlar: [],
         rota:0, derinlik:0, ust:0, alt:0, tt:0, tt_port:0, hub:UsbHub { portlar:0, guc_ms:0, tt_suresi:0 },
         port: 1, hiz: 0, yuva: 0, ddma: 0, ep0: 8, ctrl_dongu: doğru, kimlik: [], yapi: [], toplam: 0,
@@ -253,7 +253,7 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         eşleş komut_kur(s,9,0,0,13) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
     }
     eğer s.evre == 13 {
-        s.yapi_no=0; s.ecm=ecm_bos(); s.yuva=s.son_yuva; eğer s.yuva < 1 veya s.yuva > 16 { ver hata_ver(s,"xhci yuva siniri"); }
+        s.yapi_no=0; s.secilen_yapi=[]; s.ecm_secildi=yanlış; s.ecm=ecm_bos(); s.yuva=s.son_yuva; eğer s.yuva < 1 veya s.yuva > 16 { ver hata_ver(s,"xhci yuva siniri"); }
         s.ddma=s.dma+1048576+(s.yuva olarak tam64)*131072; s.ctrl_dongu=doğru;
         eşleş xhci_halka_yeni(s.ddma+4096,64) { hata(e) => { ver hata_ver(s,e); } tamam(h) => { s.ctrl=h; } }
         ekle(s,GcIstek::BellekYaz(s.ddma+4096,bayt_sifir(1024)));
@@ -276,17 +276,18 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
     eğer s.evre == 19 {
         s.yapi=s.sonuc;
         eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(yapi) => {
-            eşleş ecm_coz(s.yapi,yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { s.ecm=v; } }
-            // QEMU ilk sırada RNDIS sunar. Değer ile tanımlayıcı dizini farklıdır.
-            eğer s.ecm.denetim<0 ve s.yapi_no+1<oku_u8(s.kimlik,17) {
-                için a: yapi.arayuzlar {
-                    eğer a.sinif==2 veya a.sinif==224 {
-                        s.yapi_no=s.yapi_no+1;
-                        eşleş tanim_iste(s,2,9,18) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
-                    }
+            eşleş ecm_coz(s.yapi,yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => {
+                // İlk yapılandırma ağ dışı aygıtların varsayılanıdır. ECM ilk bulunduğu sırada saklanır.
+                eğer s.yapi_no==0 veya (v.denetim>=0 ve değil s.ecm_secildi) {
+                    s.secilen_yapi=s.yapi; s.ecm=v; s.ecm_secildi=v.denetim>=0;
                 }
+            } }
+            eğer s.yapi_no+1<oku_u8(s.kimlik,17) {
+                s.yapi_no=s.yapi_no+1;
+                eşleş tanim_iste(s,2,9,18) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
             }
-            ver ecm_iste(s,usb_set_configuration(yapi.deger),20);
+            s.yapi=s.secilen_yapi;
+            ver ecm_iste(s,usb_set_configuration(oku_u8(s.yapi,5)),20);
         } }
     }
     eğer s.evre==20 ve s.ecm.denetim>=0 { ver ecm_iste(s,usb_setup(1,11,s.ecm.alternatif,s.ecm.veri,0),54); }
