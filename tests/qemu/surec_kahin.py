@@ -57,12 +57,7 @@ class SurecConsole(Console):
               "-": ("equal", False), "_": ("equal", True)}
         for harf in text + "\n":
             ad, shift = tr.get(harf, keys(harf))
-            if shift:
-                self.key("shift", True)
-            self.key(ad, True)
-            self.key(ad, False)
-            if shift:
-                self.key("shift", False)
+            self.vurus(ad,'shift' if shift else None)
 
     def bosta_gozle(self, heap=True, seri=False):
         ilk=self.heap() if heap else None

@@ -332,7 +332,8 @@ sti"# çıktı("=r",&bayrak) bozulan("~{memory}") }
         değişken t: tam64 = bm_tsc_oku(); değişken i: tam32 = 0;
         // Arka uçta sıralanan disk isteği birden çok zamanlayıcı dilimi sürebilir.
         // TSC yanında bağımsız tur sınırı da bozuk saat yolunu sonlandırır.
-        değişken sinir: tam64 = 500*kap_tsc_ms;
+        // Bir IOPS arka ucunda geçerli bir okumanın kesmesi bir saniye sonra gelir.
+        değişken sinir: tam64 = 2000*kap_tsc_ms;
         değişken saat: mantıksal = yanlış;
         eğer kap_lapic!=0 {
             değişken lvt: tam64=kem_mmio_oku32(kap_lapic+800);

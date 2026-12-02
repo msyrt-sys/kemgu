@@ -5906,3 +5906,8 @@ calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 test_tumu: calistir_x86_usb_cok_uc
 calistir_x86_usb_cok_uc: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=usb_cok_uc bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_usb_matris
+test_tumu: calistir_x86_usb_matris
+calistir_x86_usb_matris: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=usb_aygit_matris bash test/bm_x86_surec_harness.sh

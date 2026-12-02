@@ -11,6 +11,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 
 from dalga12_imaj import images, gpt, DATA
 from fat_yazici import MERHABA
@@ -58,7 +59,8 @@ def wait_for(proc, fn, seconds=15):
 
 @contextmanager
 def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
-         acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None):
+         acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
+         usb_denetleyici="qemu-xhci", usb_depo_kok=False):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -89,7 +91,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
     def alt_port(n):
         return f',port={hub_yolu}.{n}' if hub_yolu else ''
     if xhci:
-        cmd.extend(['-device','qemu-xhci,id=x'])
+        cmd.extend(['-device',f'{usb_denetleyici},id=x'])
         for i in range(hub_derinligi):
             port = '.'.join(['1']*(i+1))
             cmd.extend(['-device',f'usb-hub,id=h{i+1},bus=x.0,port={port},ports=4,port-power=on'])
@@ -123,7 +125,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         cmd.extend(['-drive', f'if=none,id=ddevir,format=raw,file={usb.disk}',
                     '-device','virtio-scsi-pci,id=scsi',
                     '-device','scsi-hd,id=devir,drive=ddevir,bus=scsi.0,bootindex=1'])
-    for ad, aygit in [('usb','usb-storage,id=bellek,bus=x.0'+alt_port(2)), ('nvme',nvme_aygiti), ('sata',sata_aygiti)]:
+    for ad, aygit in [('usb','usb-storage,id=bellek,bus=x.0'+(',port=2' if usb_depo_kok else alt_port(2))), ('nvme',nvme_aygiti), ('sata',sata_aygiti)]:
         if yalniz_firmware_diski:
             continue
         if (ad == 'usb' and not xhci) or (ad == 'sata' and not sata_takili):
@@ -173,7 +175,17 @@ class Console:
     def __init__(self, w, q, p, ser, *, disk="USB"):
         self.w, self.q, self.p, self.ser = w,q,p,ser
         try:
-            start = wait_for(p,lambda: b'KABUK_HAZIR\n' in ser.read_bytes() if ser.exists() else False)
+            boy=-1
+            son=time.monotonic()
+            def kabuk_hazir():
+                nonlocal boy,son
+                veri=ser.read_bytes() if ser.exists() else b''
+                if len(veri)!=boy:
+                    boy=len(veri)
+                    son=time.monotonic()
+                assert time.monotonic()-son<15, 'Açılışta seri 15 sn ilerlemedi'
+                return b'KABUK_HAZIR\n' in veri
+            start=wait_for(p,kabuk_hazir,45)
         except AssertionError as exc:
             raise AssertionError(ser.read_text(encoding='utf-8',errors='replace')) from exc
         assert start
@@ -206,16 +218,47 @@ class Console:
         for c in text+'\n':
             k, shifted = tr[c] if c in tr else keys(c)
             assert k in self.qcodes,k
-            seq = [(k,True),(k,False)]
-            if shifted:
-                seq = [('shift',True),*seq,('shift',False)]
-            for name,down in seq:
-                self.key(name, down)
+            self.vurus(k,'shift' if shifted else None)
 
     def tus_gonder(self, ad, bas):
         assert ad in self.qcodes, ad
         self.q.call('input-send-event', {'events': [dict(type='key', data=dict(
             down=bas, key=dict(type='qcode', data=ad)))]})
+
+    def vurus(self, ad, *degistiriciler):
+        # Bırakmayı QEMU sanal saatine kur. Yüklü konakta iki QMP çağrısı
+        # arasındaki gecikme yazılımsal tuş tekrarını tetikleyebiliyor.
+        tuslar=[t for t in degistiriciler if t]+[ad]
+        assert all(t in self.qcodes for t in tuslar)
+        def say(ad,n=8):
+            return int.from_bytes(self.mem(self.symbols[ad],n),'little')
+        usb=say('kl_hid_indeksi',4)<0x80000000
+        if usb:
+            kayit=say('bh_kayitlar')
+            def baslangic_raporu():
+                rapor=self.mem(kayit+56,8)
+                # Boot klavyesinin 0x28 kullanımı Enter. Önceki komutun
+                # bırakmasını beklerken elle basılı tutulan AltGr vb. korunur.
+                return rapor if 0x28 not in rapor[2:] else None
+            once=bekle('Önceki Enter bırakıldı',baslangic_raporu,sure=8,surec=self.p,aralik=.002)
+            sayac=say('kl_rapor_sayisi')
+            def alindi():
+                # Ön planda uzun CPU işi başlatan Enter'ın bırakma raporunu
+                # kabuk ancak işi tamamladıktan sonra tüketebilir.
+                artis=say('kl_rapor_sayisi')-sayac
+                return artis>=1 if ad=='ret' else artis>=2 and self.mem(kayit+56,8)==once
+        else:
+            halka=say('ps2_irq_klavye')
+            def konum():
+                return struct.unpack('<QQ',self.mem(halka,16))
+            ilk=konum()[1]
+            def alindi():
+                r,w=konum()
+                # Enter komutu başlattıktan sonra tüketici bilerek bekleyebilir
+                # (girdisay). Donanımın bırakma baytını yayımlaması yeterlidir.
+                return (ad=='ret' or r==w) and (w-ilk)%1024>=2*len(tuslar)
+        self.q.call('send-key',{'keys':[dict(type='qcode',data=t) for t in tuslar],'hold-time':12})
+        bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002)
 
     def tik(self):
         return int.from_bytes(self.mem(self.symbols['kap_lapic_tik'], 8), 'little')
@@ -271,8 +314,7 @@ class Console:
 
     def shutdown(self):
         for harf in 'kapat':
-            self.key(harf, True)
-            self.key(harf, False)
+            self.vurus(harf)
         # Bu basış S5'i başlatır. Aygıt sökülürken tuş bırakma veya pmemsave isteme.
         try:
             self.tus_gonder('ret', True)

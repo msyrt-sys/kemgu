@@ -19,3 +19,8 @@ build/d21/3/once.log:ACILIS_MEDYAN host=447.5 konuk=442.0 esik=650.0 cekisme=3 O
 ## Bölüm 4 — USB uçlarının halkalarını ve HID arayüzlerini ayrı kullan
 
 Aynı aygıttaki altı ucun DCI ve DMA adresleri bağımsız sınandı. BOT/ECM yerleşimi korundu. HID beklemeleri arayüz protokolünü kullanıyor. İki IN halkasını aynı adrese yöneltmek kapıyı kırdı. QEMU’da hub arkasında CCID ve ses aygıtları takılıyken klavyeden önyükleme diski okundu. Ortak kapılar geçti. Süre 8 dakika.
+
+## Bölüm 5 — On USB donanım bileşimini gerçek QEMU ile sına
+
+İki xHCI denetleyicisinde on USB topolojisi her iki derleyiciyle çalıştı. Her hücrede klavye girdisi ve önyükleme bölümü doğrulandı. CCID tanımlayıcısının HID sanılması ve iki IN halkasının çakışması ayrı ayrı yakalandı. Ara tam takım kırmızı döndü. Ayrı koşumlar ve kök nedenler bulgulara işlendi. Yirmi hücre koşumu 5,83–12,16 sn sürdü. İkinci IN halkası bozulan iki uç aynı DMA adresini (66453568) verdi. Son ara takım 29 dk 37 sn, rc=2 (16 hedef). Disk zaman aşımı 1 IOPS ile bağımsız üretildi. Düzeltmeden sonra her iki derleyicide 1 ve 8 IOPS koşumlarında üçer fiziksel okuma ve çalışan MSI-X vektörü ölçüldü.
+Son düzeltmeyle on altı kırmızı hedefin tamamı bağımsız tekrarda rc=0 verdi. Ortak kapılar geçti. Süre 105 dakika.

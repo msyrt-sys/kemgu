@@ -29,12 +29,7 @@ class HttpKonsol(SurecConsole):
         tr = {':': ('slash', True), '-': ('equal', False), '&': ('6', True)}
         for char in text + '\n':
             ad, shift = tr.get(char, keys(char))
-            if shift:
-                self.key('shift', True)
-            self.key(ad, True)
-            self.key(ad, False)
-            if shift:
-                self.key('shift', False)
+            self.vurus(ad,'shift' if shift else None)
 
 
 @contextmanager

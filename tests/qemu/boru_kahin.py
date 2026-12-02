@@ -14,20 +14,10 @@ class BoruConsole(SurecConsole):
         for c in text+'\n':
             if c in '<>|':
                 mod = {'<':None,'>':'shift','|':'alt_r'}[c]
-                if mod:
-                    self.key(mod,True)
-                self.key('less',True)
-                self.key('less',False)
-                if mod:
-                    self.key(mod,False)
+                self.vurus('less',mod)
             else:
-                k,shift = {'-':('equal',False)}.get(c,keys(c))
-                if shift:
-                    self.key('shift',True)
-                self.key(k,True)
-                self.key(k,False)
-                if shift:
-                    self.key('shift',False)
+                k,shift={'-':('equal',False)}.get(c,keys(c))
+                self.vurus(k,'shift' if shift else None)
 
 
 def say(b):

@@ -293,3 +293,4 @@ calistir_olu_bolge	60	derleme
 calistir_tahliye_uret	120	derleme
 calistir_tahliye_dongu	120	derleme
 calistir_x86_usb_cok_uc	150	qemu-x86
+calistir_x86_usb_matris	240	qemu-x86

@@ -75,3 +75,61 @@ HATA[C çalıştır] tests/drivers/usb/xhci_port_bekleme_test.kem exit=1
 Aynı aygıttaki altı ucun DCI ve DMA adresleri bağımsız sınandı. BOT/ECM yerleşimi korundu. HID beklemeleri arayüz protokolünü kullanıyor. İki IN halkasını aynı adrese yöneltmek kapıyı kırdı. QEMU’da hub arkasında CCID ve ses aygıtları takılıyken klavyeden önyükleme diski okundu.
 HATA[C çalıştır] tests/drivers/usb/xhci_cok_uc_test.kem exit=1
 İlk denemede OVMF hub arkasındaki GPT ESP'yi FS0 olarak eşledi, fakat iç kabuğa döndü. Yalnız hub açılışı fikstürüne STARTUP.NSH eklendi. Betik aynı ESP'deki EFI dosyasını çalıştırdı. Konuk aygıt yolunu usb0p1 olarak doğruladı. QMP aygıt bağlamlarında CCID'nin iki IN halkası farklıydı.
+
+## Bölüm 5 — On USB donanım bileşimini gerçek QEMU ile sına
+
+İki xHCI denetleyicisinde on USB topolojisi her iki derleyiciyle çalıştı. Her hücrede klavye girdisi ve önyükleme bölümü doğrulandı. CCID tanımlayıcısının HID sanılması ve iki IN halkasının çakışması ayrı ayrı yakalandı. Ara tam takım kırmızı döndü. Ayrı koşumlar ve kök nedenler bulgulara işlendi.
+USB_MATRIS 1 nec-usb-xhci derinlik=2 kok_depo=1 usb-ccid usb-mouse 6.06 sn
+USB_MATRIS 0 qemu-xhci derinlik=1 kok_depo=0 usb-ccid usb-audio 10.89 sn
+USB_MATRIS 2 qemu-xhci derinlik=2 kok_depo=1 usb-tablet usb-serial 5.97 sn
+USB_MATRIS 3 nec-usb-xhci derinlik=1 kok_depo=1 usb-wacom-tablet usb-audio 6.23 sn
+USB_MATRIS 4 qemu-xhci derinlik=1 kok_depo=0 usb-mtp usb-mouse 10.94 sn
+USB_MATRIS 5 nec-usb-xhci derinlik=2 kok_depo=1 usb-net usb-serial 6.40 sn
+USB_MATRIS 6 nec-usb-xhci derinlik=1 kok_depo=0 usb-tablet usb-ccid 11.16 sn
+USB_MATRIS 7 qemu-xhci derinlik=1 kok_depo=0 usb-wacom-tablet usb-mtp 10.86 sn
+USB_MATRIS 8 nec-usb-xhci derinlik=1 kok_depo=1 usb-mouse usb-serial 6.04 sn
+USB_MATRIS 9 qemu-xhci derinlik=1 kok_depo=1 usb-net usb-audio 5.98 sn
+USB_MATRIS 1 nec-usb-xhci derinlik=2 kok_depo=1 usb-ccid usb-mouse 6.40 sn
+USB_MATRIS 0 qemu-xhci derinlik=1 kok_depo=0 usb-ccid usb-audio 11.39 sn
+USB_MATRIS 2 qemu-xhci derinlik=2 kok_depo=1 usb-tablet usb-serial 6.23 sn
+USB_MATRIS 3 nec-usb-xhci derinlik=1 kok_depo=1 usb-wacom-tablet usb-audio 6.40 sn
+USB_MATRIS 4 qemu-xhci derinlik=1 kok_depo=0 usb-mtp usb-mouse 12.16 sn
+USB_MATRIS 5 nec-usb-xhci derinlik=2 kok_depo=1 usb-net usb-serial 6.92 sn
+USB_MATRIS 7 qemu-xhci derinlik=1 kok_depo=0 usb-wacom-tablet usb-mtp 11.20 sn
+USB_MATRIS 6 nec-usb-xhci derinlik=1 kok_depo=0 usb-tablet usb-ccid 11.29 sn
+USB_MATRIS 9 qemu-xhci derinlik=1 kok_depo=1 usb-net usb-audio 5.83 sn
+USB_MATRIS 8 nec-usb-xhci derinlik=1 kok_depo=1 usb-mouse usb-serial 5.86 sn
+calistir_arm_smp.tek.rc = 0
+calistir_arm_zaman_orani.tek.rc = 0
+calistir_bm_x86_ag_iki.tek.rc = 0
+calistir_bm_x86_ag_pc.tek.rc = 0
+calistir_bm_x86_disk.tek.rc = 0
+calistir_bm_x86_dosyalar.tek.rc = 0
+calistir_bm_x86_kaynak_editor.tek.rc = 0
+calistir_bm_x86_klavye16.tek.rc = 0
+calistir_bm_x86_msi.tek.rc = 0
+calistir_bm_x86_smp_surec_boru.tek.rc = 0
+calistir_bm_x86_smp_surec_dosyalar.tek.rc = 0
+calistir_bm_x86_smp_surec_hesap.tek.rc = 0
+calistir_bm_x86_usb_ag.tek.rc = 0
+calistir_kem_os_pc_matris_gpt.tek.rc = 0
+calistir_kem_os_pc_matris_mbr.tek.rc = 0
+calistir_x86_usb_matris.tek.rc = 0
+
+QEMU PenPartner pcap kaydında VID:PID 056a:0000, arayüz 03/01/02 idi. SET_PROTOCOL(boot) isteği 21 0b sıfır değerinde STALL verdi (TRB yuva=4, uç=1, kod=6). Bu kaleme göreli fare için SET_PROTOCOL gönderilmesi engellendi. İzokron ses ve kalem takılı kalırken USB klavyeden pwd çalıştı. İki kat hub arkasında OVMF bu diskle “No mapping found” bildirdi. İki kat hub hücrelerinde klavye alt hub'da ve depo kökteydi; tek kat hücrelerde hub arkasından da önyükleme doğrulandı.
+
+İlk ara takımda TCP kapısının ekran aynası “ag tcp olcekk kapat” gösterdi. Konak tarafındaki iki QMP çağrısı arasında tuş tekrarı oluştu. Yazı girdisinin basıp bırakma zamanlaması QEMU sanal saatine taşındı, konukta iki HID raporu veya PS/2 halka tüketimi beklendi. GPT matrisi ve aynı TCP ölçek testi bağımsız tekrarda geçti. İkinci takımda değişmemiş ARM TCG dört-vCPU PPI kapısı seri 68.6–71.3 Hz, host 40.7–90.3 Hz ölçtü (eşik 75–125 Hz).
+Düzenleyici tekrarında bağımsız PSF gliflerinin QMP ekran görüntüsünden çözümü “/diskler/usb0p2/notlar/olcum.txtttttt  1:1” verdi. Gerçek hedef dosyanın içeriği o sırada “aa” idi. Dosya yöneticisi turu kapatırken “HATA bilinmeyen komut” yazdı. Elle basıp bırakan diğer metin yardımcıları da aynı sanal tuş vuruşunu kullanacak şekilde birleştirildi.
+
+18.54.52–19.24.29 arasındaki tam takım 29 dk 37 sn sürdü, rc=2 ve 16 kırmızı make hedefi verdi.
+
+Üçüncü ara takımda PS/2 taşma ölçümünün Enter bırakması üretici halkasına geldiğinde tüketici girdisay komutu gereği 12 sn duruyordu. Yeni test yardımcısının 8 sn içinde tüketim beklemesi her iki derleyicide yeniden üretildi. Enter için iki PS/2 baytının yayımlanması bekleniyor. Taşma, kayıp adedi ve gerçek HID doğrulamaları korunuyor.
+
+İki NVMe hatasında kayıtlı neden CQ1 MSI-X bekleyişinin 500 ms sınırıydı. MSI kapısında vektör 66 için önce “NVME YOL MSI-X CQ1”, ardından zaman aşımı ve yoklama satırı gözlendi. Ağ matrisinde aynı hata satırından sonra “indir tamam 881” basıldı. Testler kayda geçen geri dönüşü haklı olarak kırmızı saydı. ARM saat kapısında konuk 97,22 Hz, konak 68,05 Hz ölçüldü; sekiz vCPU PPI turunda konuk 18,46–22,90 Hz aralığındaydı.
+Ayrıca tablo matrisinde GPT 4-vCPU ve 2-vCPU NVMe çalışmalarında, MBR 2-vCPU SATA yazımında aynı bekleme sonunda yoklamaya geçildi. MBR USB/PS2/256M hücresinde OVMF aygıtı başlattığını bildirdi, gözlem süresinde KABUK_HAZIR görülmedi. Bu hücrenin seri izi tek başına önyüklemenin hangi adımda kaldığını belirlemiyor.
+USB Ethernet ve iki konuklu ağ kapılarında sırasıyla indir ve cd serileri hatayla döndü. Aynı yardımcıları kullanan SMP boru testinin ekran aynasında gerçek girilen dosya adı “izzzzzzzzzz.txt” idi. Boru ve HTTP konsolları ortak sanal tuş zamanlamasına geçirildi.
+SMP süreç ve USB matrisi koşumlarında 15 sn sınırı tetiklendiğinde bir kayıtta OVMF USB EFI yüklemekteydi; hub matrisinde çekirdek ACILIS_TSC bellek adımına ulaşmıştı. Kabuk hazırlığı beklenirken seri çıktısı ilerlerse süre bu ilerlemeye göre izleniyor (15 sn sessizlik, toplam 45 sn). Ayrı 650 ms çekirdek açılış kapısı kendi eşiğini koruyor. Disk yazma kapısında görülen beklenmeyen ek satır yine CQ1 zaman aşımıydı.
+Tam koşumun disk bulgusunu bağımsız olarak ürettim. Eski çekirdek ile yalnız QEMU NVMe okumaları 1 IOPS'a sınırlandığında dosya okuması sırasında MSI-X zaman aşımı görüldü (rc=1). İstek için sınırlı kesme beklemesi 2 saniyeye çıkarıldı. Aynı dosya, iki derleyicinin her biriyle 8 ve 1 IOPS'ta üçer fiziksel okumayla tamamlandı. Vektör 66'nın sayacı ilerledi ve IOAPIC pin sayıları sabit kaldı (rc=0).
+Tekil tekrarların her biri ayrı make çağrısıdır. Saat 19.34’te aynı makinede başka bir çalışma ağacında bağımsız bir -j10 tam takım da çalışıyordu; bu tekrarlar için konağın boş olduğu varsayılmadı.
+Bağımsız klavye tekrarında PS/2 taşma deneyi 1600 basış, 1022 tüketim ve 578 kayıpla geçti. USB düzen deneyinde AltGr bilerek basılı tutulduğunda test yardımcısı sekiz sıfır bayt beklediği için her iki derleyicide takıldı. Önceki Enter’ın HID kullanım kodu ve vuruştan önceki rapor artık ayrı izleniyor. Böylece AltGr basılıyken tuş, eski değiştirici durumuna dönebiliyor.
+Bu düzeltmeden sonra klavye16 iki derleyiciyle geçti. 8042 kapalı USB turunda ön plan sürecinde Enter bırakması 31 kez doğrulandı; heap farkı sıfırdı.

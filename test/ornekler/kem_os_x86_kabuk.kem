@@ -102,7 +102,10 @@ işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
         değişken a: XhciAygit = dizi_al(x.aygitlar,i);
         eğer a.yuva != 0 {
             için ar: a.yapi.arayuzlar {
-                eğer ar.alternatif == 0 ve ar.sinif == 3 ve (ar.protokol == 1 veya ar.protokol == 2) {
+                // PenPartner (056a:0000) fare protokolü bildirir, SET_PROTOCOL(boot)
+                // isteğini STALL ile bitirir. Kalem raporunu göreli fare olarak çözme.
+                değişken kalem: mantıksal = a.kimlik.vid == 1386 ve a.kimlik.pid == 0;
+                eğer değil kalem ve ar.alternatif == 0 ve ar.sinif == 3 ve ar.alt_sinif == 1 ve (ar.protokol == 1 veya ar.protokol == 2) {
                     eğer değil a.hid_hazir {
                         eşleş usb_hid_set_protocol(ar.no,doğru) { hata(e) => { ver hata(e); } tamam(p) => {
                             eşleş kl_usb_cagrisi(x,bar,i,p,bos) { hata(e) => { ver hata(e); } tamam(v) => { } }
