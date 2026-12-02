@@ -1,0 +1,27 @@
+// [D-883] G6b: `&değişken kendin` metodu alıcının `&değişken`ini ÖRTÜK alır → `&değişken`
+// ifadesiyle AYNI yol sınırı (alanlar soyulunca kök tanımlayıcı olmalı, aksi T022).
+// Ayrıca self artık dizi elemanı ve çağrı alıcısında metot denetimi yapıyor (T010).
+yapı Sayac { n: tam32; }
+yapı Kap { xs: Dizi<Sayac>; s: Sayac; }
+uygula Sayac {
+    işlev artir(&değişken kendin, k: tam32) { kendin.n = kendin.n + k; }
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }
+}
+işlev yap() -> Sayac { ver Sayac { n: 1 }; }
+işlev kotu(k: &değişken Kap) {
+    değişken xs: Dizi<Sayac> = [Sayac { n: 1 }];
+    xs[0].artir(1);              // T022: dizi elemanı
+    yap().artir(1);              // T022: geçici değer
+    k.xs[0].artir(1);            // T022: alan zincirinde indeks
+    xs[0].oku(1);                // T010: dizi elemanı alıcısında arite
+    yap().oku(2);                // T010: çağrı alıcısında arite
+}
+işlev iyi(k: &değişken Kap, r: &değişken Sayac) -> tam32 {
+    değişken s: Sayac = Sayac { n: 1 };
+    s.artir(1);                  // POZİTİF: yerel
+    k.s.artir(1);                // POZİTİF: alan zinciri
+    r.artir(1);                  // POZİTİF: `&değişken` parametre
+    değişken xs: Dizi<Sayac> = [Sayac { n: 1 }];
+    ver xs[0].oku() + yap().oku();   // POZİTİF: salt okunur alıcı geçici/elemanda serbest
+}
+işlev main() -> tam32 { ver 0; }
