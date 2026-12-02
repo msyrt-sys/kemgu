@@ -1,0 +1,8 @@
+// [D-890] G32: içe aktarılan modülün AYRIŞTIRMA tanıları içe aktarana taşınır, modül yüklenmez
+// (T040) ve seçili adı tanımlanmaz (kullanımda T002). Olmayan modülün seçili adı da T002.
+// Öncesinde self bozuk modülü sessizce yarım yüklüyordu ve iki durumda da adı tanımlı sayıyordu
+// (C P012/P016/T040/T002, self OK — ölçüldü). POZİTİF: geçerli modülden seçili import çalışır.
+kullan bozuk_mod::{g};
+kullan yok_mod::{k};
+kullan opak_mod::{sayac_yeni, sayac_oku};
+işlev main() -> tam32 { ver g() + k() + sayac_oku(sayac_yeni(1)); }
