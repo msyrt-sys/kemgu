@@ -389,6 +389,20 @@ static void isim_ekle(LlvmGen *g, const char *ad, int ad_uz,
     g->isimler = i;
 }
 
+/* [D-883] G6b: `kendin` parametresinin tipi uygula hedef tipinden atanir. Alici `&kendin` /
+ * `&değişken kendin` ise sentetik `&T` dugumu kurulur → imza `ptr` olur ve govde mevcut referans
+ * alan erisimi yolunu kullanir. Oncesinde alici DEGERLE geciyordu: `&değişken kendin` ile yapilan
+ * mutasyon cagirana YANSIMIYORDU (olculdu: s.artir(11) sonrasi s.n degismiyordu — sessiz yanlis cevap). */
+static void kendin_tip_ata(Arena *a, Dugum *p, Dugum *hedef) {
+    if (!p->veri.parametre.kendin_mi || p->veri.parametre.tip != NULL || !hedef) return;
+    if (!p->veri.parametre.referans_mi) { p->veri.parametre.tip = hedef; return; }
+    Dugum *r = dugum_olustur(a, DUGUM_TIP_REFERANS, p->satir, p->sutun);
+    if (!r) { p->veri.parametre.tip = hedef; return; }
+    r->veri.tip_referans.degisken_mi = p->veri.parametre.degisken_mi;
+    r->veri.tip_referans.hedef_tip = hedef;
+    p->veri.parametre.tip = r;
+}
+
 static LlvmIsim *isim_bul(LlvmGen *g, const char *ad, int ad_uz) {
     for (LlvmIsim *i = g->isimler; i; i = i->sonraki) {
         if (i->ad_uz == ad_uz && memcmp(i->ad, ad, (size_t)ad_uz) == 0) {
@@ -4927,6 +4941,33 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                                                   m_ad, m_ad_uz);
                 if (mik) { m_ad = mik->ad; m_ad_uz = mik->ad_uz; }
                 else mik = islev_bul(g, m_ad, m_ad_uz);
+                /* [D-883] G6b: REFERANSLI ALICI (`&kendin` / `&değişken kendin`) imzada `ptr`
+                 * ister. Alici bir yapi DEGERI ise ADRESI gecer: yerel/parametre degiskeninde
+                 * kendi yuvasi (mutasyon cagirana yansir), aksi halde gecici yuvaya
+                 * materyalize edilir (D-588'in `&f()` kalibi). Alici zaten `ptr` ise aynen gecer. */
+                if (mik && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.referans_mi &&
+                    args[0].tip && args[0].tip[0] == '%') {
+                    const Dugum *nes = erisim->veri.erisim.nesne;
+                    LlvmIsim *ai = (nes && nes->tip == DUGUM_TANIMLAYICI)
+                        ? isim_bul(g, nes->veri.tanimlayici.metin, nes->veri.tanimlayici.uzunluk)
+                        : NULL;
+                    const char *lv_ir = NULL;
+                    int lv = (nes && nes->tip == DUGUM_ERISIM)
+                        ? erisim_lvalue(g, nes, &lv_ir, NULL) : -1;
+                    if (ai && ai->llvm_tip && strcmp(ai->llvm_tip, args[0].tip) == 0) {
+                        args[0].reg = ai->reg_no;
+                    } else if (lv >= 0 && lv_ir && strcmp(lv_ir, args[0].tip) == 0) {
+                        args[0].reg = lv;   /* `k.s.artir()`: alanin KENDI adresi */
+                    } else {
+                        int t = yeni_reg(g);
+                        fprintf(g->out, "  %%%d = alloca %s\n", t, args[0].tip);
+                        fprintf(g->out, "  store %s %%%d, ptr %%%d\n", args[0].tip, args[0].reg, t);
+                        args[0].reg = t;
+                    }
+                    args[0].tip = "ptr";
+                }
                 /* [D-725] OTOMATIK DEREF: `kendin` YAPI DEGERI bekliyor ama alici
                  * `&Yapi` (ptr). Oncesinde ptr DOGRUDAN `%Kare` yerine geciriliyordu
                  * ve sonuc SESSIZCE YANLISTI (olculdu: IKI derleyicide de 0, dogrusu
@@ -10541,8 +10582,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
                 if (!m || m->tip != DUGUM_ISLEV || !m->veri.islev.govde) continue;
                 for (int k = 0; k < m->veri.islev.param_sayi; k++) {
                     Dugum *pp = m->veri.islev.parametreler[k];
-                    if (pp->veri.parametre.kendin_mi && pp->veri.parametre.tip == NULL)
-                        pp->veri.parametre.tip = uye->veri.uygula.tip;
+                    kendin_tip_ata(g.arena, pp, uye->veri.uygula.tip);
                 }
                 if (tad) {
                     int nuz = 0;
@@ -10651,10 +10691,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
                 /* kendin parametre var mi? Tipini hedef tipe ayarla */
                 for (int k = 0; k < m->veri.islev.param_sayi; k++) {
                     Dugum *p = m->veri.islev.parametreler[k];
-                    if (p->veri.parametre.kendin_mi &&
-                        p->veri.parametre.tip == NULL) {
-                        p->veri.parametre.tip = uye->veri.uygula.tip;
-                    }
+                    kendin_tip_ata(g.arena, p, uye->veri.uygula.tip);
                 }
                 /* IslevKayit'ta kayitli mi? Yoksa kayit et */
                 if (!islev_bul(&g, m->veri.islev.ad,

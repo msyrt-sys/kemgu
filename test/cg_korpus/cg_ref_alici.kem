@@ -1,0 +1,25 @@
+// [D-883] G6b: REFERANSLI ALICI (`&kendin` / `&değişken kendin`) ADRESLE geçer.
+// Öncesinde iki derleyici de alıcıyı DEĞERLE geçiriyordu → `&değişken kendin` ile
+// yapılan mutasyon çağırana yansımıyordu (sessiz yanlış cevap). Her alıcı biçimi
+// FARKLI bir katkı taşır; biri kaybolursa toplam 42'den sapar.
+yapı Sayac { n: tam32; }
+yapı Kap { s: Sayac; m: tam32; }
+uygula Sayac {
+    işlev artir(&değişken kendin, k: tam32) { kendin.n = kendin.n + k; }
+    işlev iki(&değişken kendin) { kendin.artir(1); kendin.artir(2); }   // ptr alıcı → ptr
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }
+    işlev deger(kendin) -> tam32 { ver kendin.n; }                      // POZİTİF: değerle alıcı
+}
+işlev dis(r: &değişken Sayac) { r.artir(4); }                          // alıcı `&değişken` parametre
+işlev yap(n: tam32) -> Sayac { ver Sayac { n: n }; }
+işlev main() -> tam32 {
+    değişken s: Sayac = Sayac { n: 0 };
+    dis(&değişken s);            // +4
+    s.iki();                     // +3   → s.n = 7
+    değişken k: Kap = Kap { s: Sayac { n: 0 }, m: 0 };
+    k.s.artir(20);               // alan alıcısı: alanın KENDİ adresi → k.s.n = 20
+    değişken xs: Dizi<Sayac> = [Sayac { n: 5 }];
+    değişken t: tam32 = xs[0].oku() + yap(3).oku();   // salt okunur alıcı geçici değerde: 8
+    // 7 + 20 + 8 + s.deger() (7) = 42
+    ver s.n + k.s.n + t + s.deger();
+}

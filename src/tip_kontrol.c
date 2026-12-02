@@ -4678,6 +4678,21 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                                 "method cagri arguman sayisi uyumsuz");
                             return t_hata(tk);
                         }
+                        /* [D-883] G6b: `&değişken kendin` metodu alicinin `&değişken`ini ORTUK alir →
+                         * OP_REF_DEGISKEN ile AYNI yol siniri: alan zinciri soyulunca kok tanimlayici
+                         * olmali. Aksi hâlde (`xs[0].artir()`, `f().artir()`) mutasyon gecici kopyaya
+                         * giderdi — iki derleyicide de olculdu: sessiz yanlis cevap. */
+                        if (has_kendin &&
+                            m->veri.islev.parametreler[0]->veri.parametre.referans_mi &&
+                            m->veri.islev.parametreler[0]->veri.parametre.degisken_mi) {
+                            const Dugum *kok = erisim->veri.erisim.nesne;
+                            while (kok && kok->tip == DUGUM_ERISIM) kok = kok->veri.erisim.nesne;
+                            if (!kok || kok->tip != DUGUM_TANIMLAYICI) {
+                                tip_hata(tk, erisim->veri.erisim.nesne, "T022",
+                                    "gecersiz &degisken yolu: elemani yerele al, "
+                                    "degistir, dizi_yaz ile geri yaz");
+                            }
+                        }
                         int offset = has_kendin ? 1 : 0;
                         for (int i = 0; i < beklenen_arg; i++) {
                             const Dugum *p = m->veri.islev.parametreler[i + offset];
