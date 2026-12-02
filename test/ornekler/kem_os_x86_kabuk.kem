@@ -3467,7 +3467,9 @@ işlev main() -> tam32 {
     } }
     kap_damga("pci");
     eğer bar_boy < 16384 { bar_boy=65536; }   // ölçüm başarısızsa Intel xHCI tipik boyu
-    eğer bar != 0 { bm_yaz(metin_birlestir("XHCI_DEVIR ",xhci_bios_devir(bar))); }
+    // Sonuç (legsup yok / devir tamam / zaman aşımı) seriye BASILMAZ: PVH/UEFI kabuk kâhinleri seri çıktıyı
+    // birebir karşılaştırır (ilk denemede `calistir_bm_x86_kabuk`/`_ps2` bu satırla kırmızıydı).
+    eğer bar != 0 { değişken devir: metin = xhci_bios_devir(bar); }
     eşleş xhci_yeni(bm_dma_al(),bar_boy) { hata(e) => { ekran_cift_yaz(e); kem_qemu_cik(1); } tamam(v) => {
         değişken x: XhciDurum = v;
         eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); kem_qemu_cik(1); } tamam(v) => { } }
