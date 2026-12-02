@@ -119,6 +119,10 @@ işlev gpt_test() -> mantıksal {
     değişken h: Dizi<dtam8> = baslik();
     değişken b: Dizi<dtam8> = girdiler();
     değişken yol: Dizi<dtam8> = dugum();
+    // 8192 sektörlük imaj daha BÜYÜK diske yazılmış: yedek başlık diskin sonunda değil, yine geçerli.
+    eşleş gpt_konum(h,1000000) { hata(e) => { yazdir_metin(e); ver yanlış; } tamam(k) => { } }
+    // Yedek başlık disk DIŞINDA: red.
+    eşleş gpt_konum(h,4096) { tamam(v) => { ver yanlış; } hata(e) => { } }
     eşleş gpt_konum(h,8192) { hata(e) => { ver yanlış; } tamam(k) => {
         eşleş gpt_kimlikli(k,b) { hata(e) => { ver yanlış; } tamam(xs) => {
             eğer dizi_boyut(xs) != 1 { ver yanlış; }

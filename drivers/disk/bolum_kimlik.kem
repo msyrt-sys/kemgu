@@ -75,7 +75,11 @@ genel işlev mbr_kimlikli(b: Dizi<dtam8>, kapasite: tam64) -> sonuç<Dizi<DiskBo
 genel işlev gpt_konum(b: Dizi<dtam8>, kapasite: tam64) -> sonuç<GptTabloKonumu,metin> {
     eğer dizi_boyut(b) != 512 veya kapasite < 6 veya değil imza_esit(b,0,"EFI PART") { ver hata("GPT baslik"); }
     değişken boy: tam64 = oku_le32(b,12);
-    eğer boy < 92 veya boy > 512 veya oku_le64(b,24) != 1 veya oku_le64(b,32) != kapasite-1 { ver hata("GPT baslik boyu"); }
+    // Yedek başlık (AlternateLBA) diskin İÇİNDE olmalı, tam sonunda olması GEREKMEZ: küçük bir imaj büyük bir
+    // belleğe `dd` ile yazılınca yedek imajın sonunda kalır (gerçek donanım: 135 MB imaj → 58,6 GB USB). Linux ve
+    // UEFI birincil başlığı kullanır; burada da yalnız yedeğin disk dışına/kullanılabilir alanın içine düşmesi red.
+    değişken yedek: tam64 = oku_le64(b,32);
+    eğer boy < 92 veya boy > 512 veya oku_le64(b,24) != 1 veya yedek < 2 veya yedek > kapasite-1 { ver hata("GPT baslik boyu"); }
     değişken kopya: Dizi<dtam8> = bk_kes(b,0,boy olarak tam32);
     yaz_le32(kopya,16,0);
     eğer crc32(kopya,0,boy olarak tam32) != oku_le32(b,16) { ver hata("GPT baslik CRC"); }
@@ -86,7 +90,7 @@ genel işlev gpt_konum(b: Dizi<dtam8>, kapasite: tam64) -> sonuç<GptTabloKonumu
     değişken gen: tam64 = oku_le32(b,84);
     eğer sayi < 1 veya sayi > 128 veya gen < 128 veya gen > 512 veya gen%128 != 0 { ver hata("GPT girdi boyu"); }
     değişken ns: tam64 = (sayi*gen+511)/512;
-    eğer bas < 2 veya ilk <= bas veya ns > ilk-bas veya son < ilk veya son >= kapasite-1 { ver hata("GPT alan siniri"); }
+    eğer bas < 2 veya ilk <= bas veya ns > ilk-bas veya son < ilk veya son >= kapasite-1 veya son >= yedek { ver hata("GPT alan siniri"); }
     ver tamam(GptTabloKonumu { lba:bas,sektor:ns olarak tam32,sayi:sayi olarak tam32,genislik:gen olarak tam32,crc:oku_le32(b,88),ilk:ilk,son:son });
 }
 genel işlev gpt_kimlikli(k: GptTabloKonumu,b: Dizi<dtam8>) -> sonuç<Dizi<DiskBolumu>,metin> {
