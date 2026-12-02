@@ -225,11 +225,9 @@ Dugum *parse_parametre(Parser *p) {
     int degisken_mi = 0;
     if (ad_tok.tip == TOK_VE_BIT) {
         /* "&" ile baslayabilir: &kendin / &değişken kendin */
-        /* ⚠ [D-869] G6: parametre başında lookahead HİÇ yüklü olmadığı için bu dal ÖLÜDÜR — `&kendin` /
-         * `&değişken kendin` aşağıdaki P012 yoluna düşer (ölçüldü). BİLEREK bırakıldı: önizleme açılınca
-         * sözdizimi ayrıştırılıyor ama İKİ derleyici de alıcıyı DEĞERLE geçiriyor (mutasyon kayboluyor,
-         * sessiz yanlış cevap) → referanslı alıcı ayrı iş (LOOP G6b). Self de aynı yolu izler. */
-        Token t2 = p->sonraki_var ? p->sonraki : (Token){0};
+        /* [D-869] bu dal ölüydü (önizleme yüklü değildi → P012). [D-883] G6b: önizleme açıldı;
+         * alıcı artık ADRESLE geçer (llvm.c kendin_tip_ata + çağrı yerinde alıcının adresi). */
+        Token t2 = parser_onizle(p);
         /* Lookahead — yetersizse normal parametre yoluna duser */
         if (t2.tip == TOK_KENDIN ||
             (t2.tip == TOK_DEGISKEN /* &değişken */)) {
