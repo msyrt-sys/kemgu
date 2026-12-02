@@ -1,0 +1,18 @@
+// [D-885] G27: YEREL kapanış bağlaması aynı adlı KÜRESEL işlevi sözcüksel olarak gölgeler.
+// Öncesinde self `f()`yi küresele bağlıyordu (C 42, self 41 — sessiz yanlış cevap). Her çağrı
+// FARKLI değer taşır: küresel 1, gölgeler 2 / 20; hangisi yanlış çözülürse toplam 42'den sapar.
+işlev f() -> tam32 { ver 1; }
+işlev g() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken f: işlev() -> tam32 = || 2;
+    değişken h: işlev() -> tam32 = || {
+        değişken g: işlev() -> tam32 = || 20;
+        ver g() + f();                     // lambda içi yerel gölge (20) + yakalanan gölge (2)
+    };
+    değişken t: tam32 = 0;
+    eşleş görev_başlat(|| { ver f() + 1; }) {   // görev gövdesinde yakalanan gölge: 3
+        tamam(k) => { t = görev_birleştir(k); }
+        hata(m) => { t = 0; }
+    }
+    ver f() + h() + g() + t + 14;          // 2 + 22 + 1 (POZİTİF: küresel g) + 3 + 14 = 42
+}

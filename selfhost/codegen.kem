@@ -7100,8 +7100,11 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         // ABI (C llvm.c aynası): fn(ptr %rho [, ptr %env], args...); env null ise
         // bare çağrı. İki dal AYRI `call` gerektirir (imza farklı) → sonuç slot'ta
         // buluşur. Argümanlar fat value YÜKLENMEDEN ÖNCE değerlendirilir (C sırası).
-        eğer fn_var_mi(p, fad) == yanlış {
-            eğer metin_esit(cg_var_tip_bul(p, fad), "{ ptr, ptr }") {
+        // [D-885] G27: YEREL bağlama aynı adlı KÜRESEL işlevden ÖNCE sorulur (C `cozum_sembol` sözcüksel sırası).
+        // Öncesinde koşul `fn_var_mi(p, fad) == yanlış` idi → `işlev f` varken yerel `değişken f = || 2`
+        // gölgelenmiyor, `call @f` küresele gidiyordu (ölçüldü: C 42, self 41 — sessiz yanlış cevap).
+        eğer metin_esit(cg_var_tip_bul(p, fad), "{ ptr, ptr }") {
+            eğer doğru {
                 değişken kargs: Dizi<metin> = [];
                 değişken kargt: Dizi<metin> = [];
                 değişken ki: tam32 = 1;
