@@ -898,7 +898,7 @@
       R-YAKALAMA-THREAD'i referansa uygula), sonra (a) — tersi sessiz UAF acar.
       ⚠ D-808: (b)'nin UAF yarisi P6 ile KAPANDI — yakalanan referans uzerinden buyutme kaniti dusuruyor (iki
       derleyicide bayrak 1 → 0). DRF yarisi (iki is parcacigi ayni diziye yazar) ve (a) ACIK.
-- [ ] G23 [M] R-KANAL GONDERIMDE TASIMA UYGULANMIYOR (D-807 yol ustu, onceden var). Spec (KEMGU_Bellek_Modeli.md
+- [x] G23 [M] ✓ D-880 (C + codegen.kem; gorev_rho r07/r08/r11 `TIP_BEKLE: L002` + `--tip-atla`; tc90_01) R-KANAL GONDERIMDE TASIMA UYGULANMIYOR (D-807 yol ustu, onceden var). Spec (KEMGU_Bellek_Modeli.md
       R-KANAL, Gonderim): `sahiplik_transfer(v, ρ_kanal(k))`, `Γ' = Γ \ {v}` — gonderilen deger gonderenin
       baglamindan CIKAR. OLCULDU: `kanal_gönder(k, d)` (d: Dizi<tam32>) sonrasi gonderen `dizi_yaz(d, 0, 9)`
       yapiyor, gorev ayni diziye `kanal_al` ile ulasip yaziyor → iki checker da OK (eszamanli yazma = veri
@@ -5460,3 +5460,4 @@
   yok) → 482/483. Kalan tek fark ayristirici korpusunda (p1_03, kapisiz; tanimsiz operandin `olarak` donusumu self'te
   tip aliyor — onceden var olan nuans).
 - 2026-12-02 D-879: ILK GERCEK x86 DONANIMI (HP x360 11) kabuga acildi; 9 urun duzeltmesi (COM1 yok, xHCI BAR olcumu, USBLEGSUP devri, port 500 ms, izokron 0, bilesik aygit uclari, 0x21 yalniz HID, Intel Stopped kod 27, GPT yedek baslik) donanim/tani dalindan main'e tasindi; tani kodu disarida.
+- 2026-12-02 D-880: G23 R-KANAL gonderimi TASIR — isaretci-benzeri yuk (Dizi<T> / Dizi iceren yapi) `kanal_gönder` sonrasi gonderenin baglamindan cikar, sonraki erisim L002 (D-505 ile ayni yuklem/bayrak; C + selfhost/codegen.kem). Etki alani olculdu: kanal kullanan 29 dosyadan yalniz gorev_rho r07/r08/r11 (D-807 P5 UAF kanitini bilerek bu sekille kuruyorlar) → harness `// TIP_BEKLE: L002` basligini iki checker'da dogrulayip yapisal+ASan kaniti `--tip-atla` ile suruyor. Fikstur tc90_01 (2 negatif + 4 pozitif: skaler, metin, skaler yapi, gonderilip kullanilmayan dizi). checker_diff 489/489, gorev_rho 34 parite + 22 fikstur. Sabotaj 2/2 (C kurali kapali · self kurali kapali) → 488/489.

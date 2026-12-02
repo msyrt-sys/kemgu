@@ -76,9 +76,22 @@ for f in test/gorev_rho/r*.kem; do
     [ -n "$bek" ] || { echo "  🔴 $b: RHO_BEKLE başlığı yok"; hata=1; continue; }
     kosum=1; grep -q "^// KOSUM: yok" "$f" && kosum=0
     m=$((m+1))
+    # [D-880] `// TIP_BEKLE: L002[,...]`: fikstür iyi tiplenmiş programda artık OLUŞAMAYAN bir şekli
+    # (ör. kanaldan gönderdiği diziyi okumak — R-KANAL taşıması, G23) BİLEREK kurar. Önce İKİ checker'ın
+    # tam o tanı kümesini verdiği ölçülür; sonra yapısal/ASan kanıtı `--tip-atla` ile sürer. Tanı kümesi
+    # boş çıkarsa (kural kaldırılmış) ya da farklıysa kırmızı.
+    ek=""
+    tbek=$(grep -m1 -oE "TIP_BEKLE: [A-Z0-9,]+" "$f" | awk '{print $2}')
+    if [ -n "$tbek" ]; then
+        ck=$(timeout 60 "$KEMGU" --checkdump "$f" 2>/dev/null | awk '$1 ~ /^[A-Z]+[0-9]+$/ {print $1}' | sort -u | paste -sd, -)
+        sk=$(timeout 60 "$CODEGEN" --check "$f" 2>/dev/null | awk '$1 ~ /^[A-Z]+[0-9]+$/ {print $1}' | sort -u | paste -sd, -)
+        [ "$ck" = "$tbek" ] || { echo "  🔴 $b C TİP: tanı=[$ck] beklenen=[$tbek]"; hata=1; }
+        [ "$sk" = "$tbek" ] || { echo "  🔴 $b self TİP: tanı=[$sk] beklenen=[$tbek]"; hata=1; }
+        ek="--tip-atla"
+    fi
     for et in C S; do
         cc="$KEMGU"; [ "$et" = S ] && cc="$CODEGEN"
-        if ! timeout 60 "$cc" --llvm "$f" > "$W/$et.ll" 2>/dev/null; then
+        if ! timeout 60 "$cc" --llvm $ek "$f" > "$W/$et.ll" 2>/dev/null; then
             echo "  🔴 $b $et: IR üretilemedi"; hata=1; continue
         fi
         g=$(bayrak "$W/$et.ll")
