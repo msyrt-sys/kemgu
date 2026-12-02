@@ -321,3 +321,16 @@ Ethernet eşine trafik yerel datagram soketinden gitti. Pcap'ta eş/konuk/test y
 QEMU usbmon kaydında RNDIS yapılandırması 67 bayt ve bConfigurationValue=2, CDC-ECM yapılandırması 80 bayt ve bConfigurationValue=1 idi. Konuk tanımlayıcı dizini 1 için de GET_DESCRIPTOR gönderdi ve SET_CONFIGURATION(1) seçti. Aynı iki kayıt C ve self-host durum makinelerinde RNDIS → ECM ve ECM → RNDIS olarak yeniden oynatıldığında iki sıra da ECM seçti. İlk yapılandırma ile sınırlandırılan gerçek QEMU çekirdeği USB ağ kirasını alamadı ve 25 saniyelik sınırda kırmızı oldu.
 
 e1000e ile igb bağlantı kaybında TCP indirmesi konukta -100 ile bitti ve taşıyıcı geri gelince DHCP otomatik yenilendi. usb-net hücresinde TCP aktarımı tamamlandı ve imajda 1 MiB dosyanın her baytı eşteki kaynakla karşılaştırıldı. Bu modelde geri bağlantının ardından DHCP kabuk komutuyla yeniden istendi. USB için kendiliğinden kira yenileme bu koşumla kanıtlanmadı.
+
+## Bölüm 13 — UEFI kökünü yalnız doğrulanmış açılış aygıtına bağla
+
+UEFI kökü yalnız aygıt yolunda bildirilen bölümle tekil eşleşmede bağlandı. Eşleşme olmayınca tek FAT32 dahi otomatik kök olmadı. USB ve iki yabancı disk, görünmeyen önyükleme taşıyıcısı ve tek yabancı ESP sınandı. Yabancı disk özetleri aynı kaldı. İlk FAT32'yi seçen sabotaj kök kapısını kırdı.
+COK_DISK usb NVMe ESP ve SATA SHA256 aynı
+COK_DISK iki-yabanci NVMe ESP ve SATA SHA256 aynı
+COK_DISK tek-yabanci NVMe ESP ve SATA SHA256 aynı
+COK_DISK usb NVMe ESP ve SATA SHA256 aynı
+COK_DISK iki-yabanci NVMe ESP ve SATA SHA256 aynı
+COK_DISK tek-yabanci NVMe ESP ve SATA SHA256 aynı
+
+Disk okuyucusu ilk normal koşumda kim.txt içeriğini üç bayt, hex 55 53 42 olarak verdi. Kabukta yaz komutu satır sonu eklemediği için ham dosya beklentisi buna göre düzeltildi.
+Eski UEFI kabuk fikstürü EFI uygulamasını vvfat diskinden açıyor, farklı bir NVMe FAT32 bölümünü kök bekliyordu. Gerçek önyükleme seçimi düzeldiğinde bu varsayım kırıldı. Geçerli kabuk turlarında EFI ve örnek dosyalar artık aynı NVMe ESP üzerinde. Eksik ve bozuk ELF negatif kontrolleri ayrı firmware diskinde kaldı. Konuk blok yazma sayacı ve SHA256 korunuyor.

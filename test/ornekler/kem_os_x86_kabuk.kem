@@ -406,12 +406,11 @@ işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         bm_yaz(metin_birlestir("ACILIS_BOLUMU ",k.kayit.ad));
     } değilse {
         d.kok=-1;
-        eğer dizi_boyut(d.baglar) == 1 ve eslesme == 0 {
+        eğer değil uefi_mi() ve dizi_boyut(d.baglar) == 1 ve eslesme == 0 {
             d.kok=0;
             d.uyari="UYARI acilis bolumu bilinmiyor; tek FAT32 salt okunur kok";
             // Eski PVH kabuğunun seri giriş protokolü sabittir. diskler ve yazma
             // reddi nedeni açıkça gösterir; tek bölüm asla yazılabilir varsayılmaz.
-            eğer uefi_mi() { bm_yaz(d.uyari); }
         } değilse {
             d.uyari="UYARI acilis bolumu belirsiz; tum bolumler salt okunur";
             bm_yaz(d.uyari);

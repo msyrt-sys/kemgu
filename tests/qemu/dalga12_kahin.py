@@ -61,7 +61,7 @@ def wait_for(proc, fn, seconds=15):
 def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
-         seri_var=True, gop_coz=None):
+         seri_var=True, gop_coz=None, firmware_yaninda_disk=False):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -134,7 +134,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
                     '-device','virtio-scsi-pci,id=scsi',
                     '-device','scsi-hd,id=devir,drive=ddevir,bus=scsi.0,bootindex=1'])
     for ad, aygit in [('usb','usb-storage,id=bellek,bus=x.0'+(',port=2' if usb_depo_kok else alt_port(2))), ('nvme',nvme_aygiti), ('sata',sata_aygiti)]:
-        if yalniz_firmware_diski:
+        if yalniz_firmware_diski and (not firmware_yaninda_disk or ad=='usb'):
             continue
         if (ad == 'usb' and not xhci) or (ad == 'sata' and not sata_takili):
             continue

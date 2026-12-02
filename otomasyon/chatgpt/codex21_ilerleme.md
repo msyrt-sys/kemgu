@@ -52,3 +52,7 @@ On yeni hücrede QMP belleğinden çekirdek sayısı, UART varlığı, ELF sayfa
 ## Bölüm 12 — USB ağ yapılandırmasını seç ve bağlantı kopuşunu sına
 
 Tüm USB yapılandırmalarından ilk geçerli ECM seçildi. QEMU usb-net üzerindeki yapılandırma istekleri USB pcap kaydından okundu. e1000e, igb ve usb-net indirmeleri sırasında set_link uygulandı, yeniden DHCP ve ping ölçüldü. İlk yapılandırmaya sabitlemek ECM kapısını kırdı. Ortak kapılar geçti. Süre 6 dakika.
+
+## Bölüm 13 — UEFI kökünü yalnız doğrulanmış açılış aygıtına bağla
+
+UEFI kökü yalnız aygıt yolunda bildirilen bölümle tekil eşleşmede bağlandı. Eşleşme olmayınca tek FAT32 dahi otomatik kök olmadı. USB ve iki yabancı disk, görünmeyen önyükleme taşıyıcısı ve tek yabancı ESP sınandı. Yabancı disk özetleri aynı kaldı. İlk FAT32'yi seçen sabotaj kök kapısını kırdı. Ortak kapılar geçti. Süre 7 dakika.

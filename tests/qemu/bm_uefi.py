@@ -6,6 +6,7 @@ import os,sys,shutil,subprocess,time,json,struct,re,uuid,hashlib
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 from acpi_uefi_kahin import denetle as acpi_denetle
 from fat_yazici import hazirla
+from uefi_imaj import hazirla_uefi
 from uefi_kabuk_kahin import denetle as kabuk_denetle
 W=Path(sys.argv[1]).resolve()
 PC=os.environ.get('UEFI_PC_IMG')
@@ -20,10 +21,15 @@ def boot(n=1,negative=False,ram='256M',mode='nvme'):
          '-serial',f'file:{ser}','-qmp',f'unix:{q},server=on,wait=off',
          '-device','isa-debug-exit,iobase=0xf4,iosize=0x04']
     if KABUK:
-        if PC:
-            shutil.copyfile(PC,W/'disk.img')
+        if negative:
+            hazirla(W/'disk.img',True,True)
+        else:
+            # Kabuk kökünü firmware'in gerçekten yüklediği diskte ölç.
+            kaynak=Path(PC) if PC else W/'kabuk-esp.img'
+            if not PC and not kaynak.exists():
+                hazirla_uefi(kaynak,W/'esp/EFI/BOOT/BOOTX64.EFI',W/'esp/KEMGU/CEKIRDEK.ELF')
+            shutil.copyfile(kaynak,W/'disk.img')
             i=cmd.index(f'format=raw,file=fat:rw:{W}/esp');del cmd[i-1:i+1]
-        else:hazirla(W/'disk.img',True,True)
         cmd+=['-device','qemu-xhci,id=x','-device','usb-kbd,bus=x.0','-drive',f'file={W}/disk.img,if=none,id=d0,format=raw']
         if os.environ.get('UEFI_PS2_IRQ')=='1':
             i=cmd.index('usb-kbd,bus=x.0');del cmd[i-1:i+1]
@@ -109,7 +115,7 @@ def boot(n=1,negative=False,ram='256M',mode='nvme'):
             pat_denetle(dump,W,symbols['uefi_pml4'],text,fields,command('query-pci'))
             assert int(re.search(r'GDT=\s*([0-9a-fA-F]+)',regs)[1],16)==symbols['kdl_x86_gdt'],regs
             if KABUK:
-                kabuk_denetle(command,response,f,W,ser,p,n,ram,W/'disk.img',mode=mode,esp=bool(PC))
+                kabuk_denetle(command,response,f,W,ser,p,n,ram,W/'disk.img',mode=mode,esp=True)
             else:
                 gw,gh,px=screendump(f,W/'gop.ppm',response)
                 font=font_yukle();exp=[0x102040]*(gw*gh)
