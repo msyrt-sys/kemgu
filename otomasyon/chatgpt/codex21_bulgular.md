@@ -165,3 +165,21 @@ ACPI_S5 OK DSDT=259497984 uzunluk=8424 guest-shutdown rc=0
 FADT içindeki X_DSDT ya da 32 bit DSDT adresi, işlem sırasında UEFI bellek tanımıyla karşılaştırılır. Ayrılmış (0), ACPI Reclaim (9) ve ACPI NVS (10) tanımlarında en fazla 512 KiB tek tanım içinde okunur. Tür 0 izni yalnız doğrulanmış FADT adresine bağlıdır. Başlık, uzunluk, imza ve sağlama toplamı denetimleri korunur. 4 GiB üstü için 4 KiB sayfa eşlemesi hazırlandı. Yüksek adres için sentetik sınır deneyi var. HP’nin fiziksel DSDT harita türü ve boyu sonraki donanım açılışından alınacak. [ACPI 6.5 §5.2](https://uefi.org/specs/ACPI/6.5/05_ACPI_Software_Programming_Model.html) · [UEFI 2.10 §7.2](https://uefi.org/specs/UEFI/2.10/07_Services_Boot_Services.html)
 
 QEMU 8.2.2, -acpitable ile 98.304 baytlık AML dosyasını 65.535 bayt sınırında reddetti. Q35’in kendi AML üreticisinde 240 olası CPU ile 28.978 bayt, 12 PCI köprüsüyle 53.077 bayt ve 24 köprüyle 94.029 bayt gerçek DSDT ölçüldü. Son konukta QMP fiziksel bellek okuması ve ACPI_DSDT satırı aynı adres ve boyu verdi.
+
+## Bölüm 8 — İlk çekirdek adımlarında GOP istisna ekranını kur
+
+Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce kurulur. Konukta #UD tetiklenince altı satırlık GOP ekranı ile seri iletinin vektör, hata, RIP, CR2 ve adım alanları doğrulandı. Tanı açıkken normal açılış satırları ekrana çizildi. IDT geciktirilince ilk adım testi kırmızı oldu.
+ERKEN_GOP 1 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 2 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 3 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 4 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 0 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 1 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 2 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 3 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 4 GOP renkleri ve seri kayıt geçti
+ERKEN_GOP 0 GOP renkleri ve seri kayıt geçti
+
+GOP RGBX/BGRX ve BitMask renkleri fiziksel kanal maskelerine göre paketlenir. Portatif C kapısı RGB565 ile kanalları yer değiştirmiş bir 32 bit maskeyi denetler. QEMU standart VGA ölçümünde çerçeve tamponu PCI'nin 32 bit BAR'ındadır. 4 GiB üstü çerçeve tamponunda fiziksel görüntü alma doğrulaması henüz yoktur.
+QEMU `query-pci` ile VGA, secondary-vga ve bochs-display için 16 MiB BAR0, virtio-vga için 8 MiB BAR0 ölçüldü. Dördünde de BAR0 32 bit. virtio-vga'nın 64 bit BAR2'si 16 KiB. Bu ölçümle yüksek adresli bir GOP görüntüsü elde edilmedi. İlk C derleyicisi koşumunda tanı yazıcısı RDI’yi değiştirdiği için seri baytları bozuldu. Dört #UD ekranı yine doğruydu. Çağrıda RDI saklanarak düzeltildi.
+IDT adım 1 sonrasına taşındığında firmware #UD kaydı var, KEMGU hata ekranı rengi 0 piksel.

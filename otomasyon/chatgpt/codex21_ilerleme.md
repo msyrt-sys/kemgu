@@ -32,3 +32,7 @@ USB disk ve klavye söküp takma, SCSI READ(10) sürerken diski sökme ve hub il
 ## Bölüm 7 — FADT kaynaklı DSDT sınırını ve güç yollarını doğrula
 
 FADT’nin işaret ettiği DSDT adresi, boyu ve UEFI bellek türü açılışta kaydediliyor. Sentetik 96 KiB tablo ve Q35’in 24 PCI köprüsü için ürettiği 94.029 baytlık gerçek DSDT işlendi. Her iki derleyiciyle ikinci açılış ve S5 kapanışı QMP üzerinden doğrulandı. 64 KiB sınırına dönünce saf test exit=1 verdi. PM1 yazımı kaldırılınca çalışan konuk kapanma süresini aştı. Ortak kapılar geçti. Süre 8 dakika.
+
+## Bölüm 8 — İlk çekirdek adımlarında GOP istisna ekranını kur
+
+Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce kurulur. Konukta #UD tetiklenince altı satırlık GOP ekranı ile seri iletinin vektör, hata, RIP, CR2 ve adım alanları doğrulandı. Tanı açıkken normal açılış satırları ekrana çizildi. IDT geciktirilince ilk adım testi kırmızı oldu. Ortak kapılar geçti. Süre 6 dakika.

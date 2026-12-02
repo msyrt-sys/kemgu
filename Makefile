@@ -1982,7 +1982,11 @@ $(BUILD)/bm_x86_bsp.o: boot/start_x86_64.S | $(BUILD)
 $(BUILD)/bm_x86_ap.o: boot/ap_x86_64.S | $(BUILD)
 	$(BM_X86) -c $< -o $@
 # Bütün x86 çağıranları ve çekirdek önbelleği aynı başlangıç nesnesini tüketir.
-$(BUILD)/bm_x86_start.o: $(BUILD)/bm_x86_bsp.o $(BUILD)/bm_x86_ap.o
+$(BUILD)/bm_x86_early_font.h: drivers/ekran/font_tr16.kem tools/codex/erken_font.py | $(BUILD)
+	python3 tools/codex/erken_font.py $< $@
+$(BUILD)/bm_x86_erken.o: boot/erken_x86.c $(BUILD)/bm_x86_early_font.h boot/erken_renk.h
+	$(BM_X86) $(BM_X86_CF) -mno-red-zone -fno-stack-protector -I$(BUILD) -c $< -o $@
+$(BUILD)/bm_x86_start.o: $(BUILD)/bm_x86_bsp.o $(BUILD)/bm_x86_ap.o $(BUILD)/bm_x86_erken.o
 	ld.lld -m elf_x86_64 -r -o $@ $^
 
 BM_X86_OBJS = $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o \
@@ -5922,3 +5926,10 @@ test_tumu: calistir_x86_dsdt
 calistir_x86_dsdt: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/dsdt_alan_test.kem
 	@SUREC_KAHIN=dsdt_kahin bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_erken_gop
+test_tumu: calistir_x86_erken_gop
+calistir_x86_erken_gop: $(X86_KAHIN_ON)
+	@$(CC) -std=c11 -Wall -Werror test/bare_metal/erken_renk_test.c -o $(BUILD)/erken_renk_test
+	@$(BUILD)/erken_renk_test
+	@SUREC_KAHIN=erken_gop bash test/bm_x86_surec_harness.sh

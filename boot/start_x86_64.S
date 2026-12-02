@@ -552,12 +552,19 @@ uefi_entry:
     cli
     cld
     movq %rdi, kdl_pvh_bilgi(%rip)
+    /* Firmware yığını geçerli. IDT kendi .data alanındadır, BSS temizliği onu silmez. */
+    movq $__stack_top, %rsp
+    call erken_idt_kur
+    movl $1,%edi
+    call erken_adim
     movq $__bss_start, %rdi
     movq $__bss_end, %rcx
     subq %rdi, %rcx
     xorl %eax, %eax
     rep stosb
     movq $__stack_top, %rsp
+    movl $2,%edi
+    call erken_adim
     leaq uefi_pd(%rip), %rdi
     movq $0x83, %rax
     movl $1024, %ecx
@@ -604,7 +611,10 @@ uefi_entry:
     orq $3, %rax
     movq %rax, uefi_pml4(%rip)
     leaq uefi_pml4(%rip), %rax
-    movq %rax, %cr3
+    leaq uefi_pml4(%rip),%rdi
+    call erken_gop_esle
+    movl $3,%edi
+    call erken_adim
     lgdt uefi_gdt_desc(%rip)
     pushq $8
     leaq 4f(%rip), %rax
@@ -616,6 +626,11 @@ uefi_entry:
     movw %ax, %ss
     movw %ax, %fs
     movw %ax, %gs
+    call erken_idt_kur
+    leaq uefi_pml4(%rip),%rax
+    movq %rax,%cr3
+    movl $4,%edi
+    call erken_adim
     call kdl_idt_kur
     movq $__heap_start, %rdi
     movq $__heap_end, %rsi
@@ -970,3 +985,69 @@ kdl_ipi_\n:
     cli
 3:  hlt
     jmp 3b
+
+/* Erken kapılarda çerçeve her vektör için [vektör, hata, RIP] ile başlar. */
+.section .text
+.code64
+.macro erken_kocan n, cpu_hata
+erken_v\n:
+    .if !\cpu_hata
+    pushq $0
+    .endif
+    pushq $\n
+    jmp erken_ortak
+.endm
+erken_kocan 0, 0
+erken_kocan 1, 0
+erken_kocan 2, 0
+erken_kocan 3, 0
+erken_kocan 4, 0
+erken_kocan 5, 0
+erken_kocan 6, 0
+erken_kocan 7, 0
+erken_kocan 8, 1
+erken_kocan 9, 0
+erken_kocan 10, 1
+erken_kocan 11, 1
+erken_kocan 12, 1
+erken_kocan 13, 1
+erken_kocan 14, 1
+erken_kocan 15, 0
+erken_kocan 16, 0
+erken_kocan 17, 1
+erken_kocan 18, 0
+erken_kocan 19, 0
+erken_kocan 20, 0
+erken_kocan 21, 1
+erken_kocan 22, 0
+erken_kocan 23, 0
+erken_kocan 24, 0
+erken_kocan 25, 0
+erken_kocan 26, 0
+erken_kocan 27, 0
+erken_kocan 28, 0
+erken_kocan 29, 1
+erken_kocan 30, 1
+erken_kocan 31, 0
+erken_ortak:
+    cli
+    cld
+    movq (%rsp),%rdi
+    movq 8(%rsp),%rsi
+    movq 16(%rsp),%rdx
+    movq %cr2,%rcx
+    leaq erken_yigin_son(%rip),%rsp
+    call erken_istisna
+    ud2
+.section .rodata
+.align 8
+.global erken_kocanlar
+erken_kocanlar:
+    .quad erken_v0,erken_v1,erken_v2,erken_v3,erken_v4,erken_v5,erken_v6,erken_v7
+    .quad erken_v8,erken_v9,erken_v10,erken_v11,erken_v12,erken_v13,erken_v14,erken_v15
+    .quad erken_v16,erken_v17,erken_v18,erken_v19,erken_v20,erken_v21,erken_v22,erken_v23
+    .quad erken_v24,erken_v25,erken_v26,erken_v27,erken_v28,erken_v29,erken_v30,erken_v31
+.section .bss
+.align 16
+erken_yigin: .skip 4096
+erken_yigin_son:

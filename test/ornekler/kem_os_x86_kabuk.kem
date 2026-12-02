@@ -3209,6 +3209,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken kayip1: tam64 = 0;değişken kayip12: tam64 = 0;değişken irqhata: tam64 = 0;
     güvensiz { eğer kap_tsc_bas != 0 { bm_yaz(metin_birlestir("ACILIS_CEVRIM_MS ",tam_metin(kap_tsc_ms))); } }
     kap_damga("kabuk");
+    güvensiz { kem_tani_canli=yanlış; }
         ekran_cift_yaz("KEMGU-OS kabuk v0");
         eğer d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
@@ -3458,6 +3459,11 @@ işlev main() -> tam32 {
     güvensiz { eğer uefi_mi() { kap_tsc_bas=bm_tsc_oku(); } kgun_kur(malloc(KGUN_BOY) olarak tam64); }
     eğer uefi_mi() {
         eşleş uefi_bilgi() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(b) => {
+            güvensiz {
+                değişken bilgi: tam64=kem_pvh_bilgi();
+                kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
+                eğer kem_tani_canli { bm_yaz("TANI ACILIS"); }
+            }
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0");
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { } }
    kap_damga("bellek");

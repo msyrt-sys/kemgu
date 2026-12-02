@@ -5,7 +5,7 @@ import sys,struct,zlib,uuid,subprocess
 from calisma_dizini import calisma_dizini
 from fat_yazici import hazirla,oku,MERHABA,NOT,KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False):
+def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -36,6 +36,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     cekirdek=entry(b'CEKIRDEKELF',elffile,len(elf))
     if ntp_otomatik:
         cekirdek+=entry(b'NTP     OTO',0)
+    if ayar is not None:
+        cekirdek+=entry(b'AYAR    TXT',ayir(ayar),len(ayar))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
