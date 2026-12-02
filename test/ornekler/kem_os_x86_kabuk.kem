@@ -3406,7 +3406,8 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
     tani(ke, "disk tablosu");
     eşleş kd_yeni() { hata(e) => { ver hata(e); } tamam(v) => { değişken d: KabukDisk = v;
         tani(ke, "disk arama (usb depo / nvme / ahci)");
-        eşleş bd_bul(x,xb,uefi_mi()) { hata(e) => { ver hata(e); } tamam(xs) => { d.aygitlar=xs; } }
+        eşleş bd_bul(x,xb,uefi_mi()) { hata(e) => { bm_yaz(metin_birlestir(kd_tamsayi("XHCI_YABANCI_OLAY",x.yabanci olarak tam64),metin_birlestir(" son ",x.yabanci_son))); ver hata(e); } tamam(xs) => { d.aygitlar=xs; } }
+        bm_yaz(metin_birlestir(kd_tamsayi("XHCI_YABANCI_OLAY",x.yabanci olarak tam64),metin_birlestir(" son ",x.yabanci_son)));
         tani(ke, "disk baglama");
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         tani(ke, "ramdisk / gecici / kok");
