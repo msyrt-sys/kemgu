@@ -214,6 +214,9 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
   `timeout` koy — asılan kapı sessiz kapı kadar kötüdür).
 
 ### Bölüm 7 — ACPI kapatma ve yeniden başlatma (laptopun S5 uyarısı)
+- **Bugün QEMU'da kapatma ÇALIŞIYOR** (`tests/qemu/kapat_kahin.py`, `dalga12_kahin.py`: seri `ACPI_S5 <dsdt> 0 0`
+  ve QMP kapanma olayı). Laptopta ise `ACPI_S5` satırı yerine `KABUK HATA ACPI S5 ACPI korunan harita disinda`
+  çıktı. Yani iş "kapatmayı yaz" değil, **gerçek firmware'in DSDT'sini okuyabilmek** ve geri dönüş yollarıdır.
 - Önce **ölç**: `uefi_acpi_izin` neden reddediyor olabilir? (a) DSDT > 64 KB, (b) DSDT UEFI haritasında tip 9/10
   dışında (ör. Reserved=0 ya da BootServicesData), (c) DSDT 4 GB üstünde (XDsdt). Açılışta DSDT adres/boy/harita
   tipini `ACPI_DSDT <adr> <boy> <tip>` satırıyla bas — bir sonraki gerçek donanım turu kökü söylesin.
@@ -222,7 +225,8 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
 - S5 uyku tipini (`\_S5_` paketi) çözen yol, PM1a/PM1b_CNT yazımı; geri dönüş: FADT reset register, 8042 sıfırlama,
   üçlü hata. `kapat` ve `yenidenbaslat` komutları.
 - **Kapılar:** sentetik UEFI haritası + DSDT ile saf mantık testleri (64 KB'tan büyük DSDT kabul, ACPI dışı adres
-  red); QEMU'da `kapat` → QEMU süreci kendiliğinden çıkar (zaman ölç); `yenidenbaslat` → ikinci açılış görülür.
+  red); QEMU'da büyük DSDT (ölçülebilir bir yolla: `-acpitable` ile büyük SSDT ya da OVMF değişkeni; bulamazsan
+  sentetik testle yetin ve yaz) ile `kapat`; mevcut `kapat_kahin.py` yeşil kalır; `yenidenbaslat` → ikinci açılış.
 - **Sabotaj:** boy sınırını 65536'ya geri koy → büyük DSDT testi kırmızı. PM1 yazımını kaldır → `kapat` kapısı
   zaman aşımıyla kırmızı.
 
@@ -300,6 +304,8 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
 - **Sabotaj:** BCD çözümünü atla → `-rtc base` kapısı kırmızı.
 
 ### Bölüm 15 — Kabuk ergonomisi
+- Önce ölç: bugün komut geçmişi ve Tab tamamlama YOK (kaynakta bulunamadı); Ctrl+C yalnız bazı komutlarda
+  (`sunucu`) belgelenmiş. Var olanı yeniden yazma.
 - Komut geçmişi (yukarı/aşağı ok, oturum içi en az 64 komut; `/ev/.gecmis`'e kalıcı), Tab ile komut ve yol
   tamamlama, Ctrl+C ile ön plandaki kullanıcı sürecini sonlandırma, `yardim <komut>` ayrıntılı yardım.
 - PS/2 ve USB klavyede aynı davranış (Türkçe Q düzeni korunur: `belgeler/KEMGU_OS_Klavye_Duzeni.md`).
