@@ -1,0 +1,19 @@
+// RHO_BEKLE: 1,1,0
+// [D-887] G29 — YAKALANAN dizinin elemanı (`d[i]`, `dizi_al(d, i)`): eleman tipi skalerse değer KOPYA
+// döner, ρ_sahip'e iç-işaretçi taşımaz → kanıt tutar. Self önceden dış bağlamayı "eleman tipi burada
+// bilinmez" diye toptan reddediyordu (C 1,1 — self 0,0). Üçüncü görev NEGATİF: yakalanan `Dizi<metin>`
+// elemanı (işaretçi) kanala gönderilir → P2 skaler yük ister → kanıt düşer (iki derleyicide 0).
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [7, 8];
+    değişken d2: Dizi<tam32> = [9, 10];
+    değişken ms: Dizi<metin> = ["ab", "c"];
+    değişken k: kanal<metin> = kanal_oluştur(1);
+    değişken t: tam32 = 0;
+    eşleş görev_başlat(|| d[0]) { tamam(g) => { t = t + görev_birleştir(g); } hata(h) => { ver 1; } }
+    eşleş görev_başlat(|| dizi_al(d2, 1)) { tamam(g) => { t = t + görev_birleştir(g); } hata(h) => { ver 1; } }
+    eşleş görev_başlat(|| { kanal_gönder(k, ms[0]); ver 0; }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 1; }
+    }
+    ver t + metin_uzunluk(kanal_al(k)) + 23;   // 7 + 10 + 0 + 2 + 23 = 42
+}

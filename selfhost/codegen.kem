@@ -9517,6 +9517,21 @@ işlev rho_kanal_yuku_skaler(p: &değişken Ayr, arg: tam32, kok: tam32) -> mant
     ver doğru;
 }
 // İfade KANITLI skaler mi? (kok = kapsayan fn gövdesi — ad çözümü için)
+// [D-887] G29: `d[i]` / `dizi_al(d, i)` eleman kopyası skaler mi? TANIMLAYICI dalının deseni: kökteki TÜM
+// bağlamalar `Dizi<skaler>` olmalı; (görev gövdesinde) DIŞ bağlama — yakalanan dizi — varsa eleman IR'ı
+// codegen tablosundan (`cg_aelem`; "" ya da `ptr` → DENY). D-805 dış bağlamayı "eleman tipi burada bilinmez"
+// diye toptan reddediyordu: yakalanan `Dizi<tam32>` için C 1, self 0 (ölçüldü; güvenli ama parite farkı).
+işlev rho_dizi_elem_skaler(p: &değişken Ayr, kok: tam32, ad: metin) -> mantıksal {
+    değişken ic: mantıksal = rho_ad_baglama_var(p, kok, ad);
+    değişken dis: mantıksal = yanlış;
+    eğer rho_dis_kapsam_mi(p, kok) { dis = metin_esit(cg_var_bul(p, ad), "") == yanlış; }
+    eğer ic == yanlış ve dis == yanlış { ver yanlış; }
+    eğer ic {
+        eğer rho_ad_hepsi_skaler(p, kok, ad, 1) == yanlış { ver yanlış; }
+    }
+    eğer dis { ver rho_skaler_ir(cg_var_elem_bul(p, ad)); }
+    ver doğru;
+}
 işlev rho_skaler_ifade(p: &değişken Ayr, idx: tam32, kok: tam32) -> mantıksal {
     eğer idx < 0 { ver yanlış; }
     değişken a: metin = dizi_al(p.a_ad, idx);
@@ -9565,12 +9580,7 @@ işlev rho_skaler_ifade(p: &değişken Ayr, idx: tam32, kok: tam32) -> mantıksa
         eğer metin_esit(dizi_al(p.a_ad, nes), "TANIMLAYICI") == yanlış { ver yanlış; }
         // [D-805] Aynı muhafazakâr kural: TÜM iç bağlamalar `Dizi<skaler>` olmalı; dış
         // bağlama varsa (eleman tipi burada bilinmez) kanıtlanamaz.
-        değişken xad: metin = dizi_al(p.a_deg, nes);
-        eğer rho_dis_kapsam_mi(p, kok) {
-            eğer metin_esit(cg_var_bul(p, xad), "") == yanlış { ver yanlış; }
-        }
-        eğer rho_ad_baglama_var(p, kok, xad) == yanlış { ver yanlış; }
-        ver rho_ad_hepsi_skaler(p, kok, xad, 1);
+        ver rho_dizi_elem_skaler(p, kok, dizi_al(p.a_deg, nes));
     }
     eğer metin_esit(a, "CAGRI") {
         // Kullanıcı işlevi + BİLDİRİLEN dönüşü skaler → sonuç kopya değer.
@@ -9592,12 +9602,7 @@ işlev rho_skaler_ifade(p: &değişken Ayr, idx: tam32, kok: tam32) -> mantıksa
         eğer metin_esit(fa, "dizi_al") ve (cs >= 2) {
             değişken dn: tam32 = dizi_al(p.cocuk, cb + 1);
             eğer metin_esit(dizi_al(p.a_ad, dn), "TANIMLAYICI") == yanlış { ver yanlış; }
-            değişken dad: metin = dizi_al(p.a_deg, dn);
-            eğer rho_dis_kapsam_mi(p, kok) {
-                eğer metin_esit(cg_var_bul(p, dad), "") == yanlış { ver yanlış; }
-            }
-            eğer rho_ad_baglama_var(p, kok, dad) == yanlış { ver yanlış; }
-            ver rho_ad_hepsi_skaler(p, kok, dad, 1);
+            ver rho_dizi_elem_skaler(p, kok, dizi_al(p.a_deg, dn));
         }
         ver yanlış;   // diğer yerleşikler/dolaylı → kanıtlanmaz
     }
