@@ -88,7 +88,10 @@ kabuk ergonomisi zayıf, gerçek donanımda tanı almak her seferinde elle imaj 
 1. COM1 yoksa seri port yoklanmaz (karalama yazmacı) — `runtime/mimari/x86_64/kem_uart.kem`.
 2. xHCI BAR boyu PCI boy ölçümüyle — `xhci_bar_boy_olc` (`test/ornekler/kem_os_x86_kabuk.kem`).
 3. USBLEGSUP BIOS→OS devri — `xhci_bios_devir` (aynı dosya); seri satır `XHCI_DEVIR ...`.
-4. HCRST sonrası ilk port okumasından önce **sabit 500 ms** — `bd_xsur` (`test/ornekler/kem_os_x86_blok_ortak.kem`).
+4. HCRST sonrası **koşullu 500 ms**: kabuk sıfırlamadan önce bağlı portları kaydeder (`kh_onceki_bagli`);
+   `bd_xsur` (`test/ornekler/kem_os_x86_blok_ortak.kem`) ilk port okumasında bunlardan biri hâlâ bağlı değilse
+   500 ms bekler. QEMU bağlantıyı hemen bildirdiği için beklemez (`calistir_bm_x86_acilis_suresi`, eşik 650 ms;
+   koşulsuz sürüm 815 ms ile kırmızıydı).
    Sürücünün İÇİNE konmadı: kayıtlı QEMU izi (`tests/drivers/usb/xhci_qemu_model_test.kem`) istek dizisini birebir
    karşılaştırır ve fazladan `Bekle` isteği izi kırıyordu.
 5. İzokron uçta wMaxPacketSize=0 kabul — `drivers/usb/tanim.kem`.
@@ -175,14 +178,16 @@ date > otomasyon/chatgpt/codex21_ilerleme.md
 - **Sabotaj:** 37'yi "atla" sınıfına taşı → kapı KIRMIZI.
 
 ### Bölüm 3 — Port bağlantı zamanlaması: sabit 500 ms yerine ölçülen bekleme
-- D-879/4'ün sabit 500 ms'si kaba bir yamadır. Yerine: HC çalıştıktan sonra her kök portu yokla; CCS=1 olan
+- D-879/4'ün 500 ms'si (koşullu: BIOS'un bağlı gördüğü port sıfırlamadan sonra hâlâ bağlı değilse) kaba bir
+  yamadır: sıfırlamadan önce bağlı olmayan geç takılan aygıtı hiç beklemez, bağlı olanı da gereğinden uzun bekler.
+  Yerine: HC çalıştıktan sonra her kök portu yokla; CCS=1 olan
   portta USB 2.0 §7.1.7.3 debounce (≥100 ms sabit CCS) sonra reset; USB3 portunda PLS U0 ya da Polling'den çıkışı
   bekle; tüm portlar için **üst sınır** (1 sn) aş → gürültülü değil, yalnız boş port say.
 - Sürücünün kayıtlı izini kırmamak için bekleme yine `bd_xsur`/kabuk katmanında ya da izi güncelleyerek (izin
   güncellenmesi ayrı commit, gerekçeli) yapılmalı. Hangisini seçtiğini ve neden seçtiğini yaz.
 - Sahte modele **geç bağlanan port** enjeksiyonu ekle (CCS ilk okumada 0, 150 ms sonra 1).
-- **Kapılar:** geç bağlanan port bulunur; QEMU x86 UEFI kabuk açılış süresi önce/sonra (en az 5 tur medyan) —
-  QEMU'da sabit 500 ms'den kısa olmalı.
+- **Kapılar:** geç bağlanan port bulunur; `calistir_bm_x86_acilis_suresi` (eşik 650 ms) yeşil kalır; açılış
+  süresi önce/sonra (en az 5 tur medyan).
 - **Sabotaj:** debounce beklemesini kaldır → geç bağlanan port kaçırılır, kırmızı.
 
 ### Bölüm 4 — Çok uçlu ve çok arayüzlü USB aygıtları
