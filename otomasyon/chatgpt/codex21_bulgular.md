@@ -249,3 +249,60 @@ Ara takım 37 dk 58 sn, rc=2.
 `calistir_bm_x86_smp_saglamlik`. C çekirdeğinde dört karma disk/ICMP komutundan dördüncüsü kem_bump tepe işaretçisini 65.584 bayt yükseltti. QMP serbest-liste ölçümü ve bir önceki bölümün çekirdeği ile karşılaştırma aşağıda. Tek başına tekrar rc=0.
 `calistir_bm_x86_acilis_suresi`. Self-host için ilk medyan konak 881,5 / konuk 637,0 ms (15 eşzamanlı başka QEMU). 1.201 sn sonra 19 başka QEMU varken 787,3 / 658,8 ms. Eşik ikisi için de 650 ms. Tek başına tekrar rc=0.
 Takım sürerken 20 mantıksal işlemcide yük ortalaması 30,79 (1 dk), 31,31 (5 dk) olarak örneklendi. Aynı anda bu worktree’de 12, konakta toplam 26 QEMU süreci gözlendi. Eşikler korundu.
+
+## Bölüm 11 — x86 makine, RAM, SMP, GOP ve seri portsuz açılışı ölç
+
+On yeni hücrede QMP belleğinden çekirdek sayısı, UART varlığı, ELF sayfalarının sahipliği, kgun ve klavye çıktısı ölçüldü. GOP üç farklı OVMF PlatformConfig ayarıyla ve screendump boyuyla doğrulandı. Seri port algılamasını sürekli açık yapan sabotaj COM1 bulunmayan hücreyi kırdı.
+
+Önceki kapıların hücreleri
+
+| Kapı | Aygıt | Disk | RAM | Klavye / tablo |
+|---|---|---|---|---|
+| ag_pc_matris | e1000 | usb | 256 MiB | USB |
+| ag_pc_matris | e1000e | nvme | 512 MiB | USB |
+| ag_pc_matris | igb | sata | 256 MiB | USB |
+| ag_pc_matris | virtio-net-pci | usb | 512 MiB | USB |
+| ag_pc_matris | usb-net | sata | 512 MiB | USB |
+| ag_pc_matris | hub | nvme | 256 MiB | USB |
+| ag_pc_matris | e1000e | sata | 1024 MiB | USB |
+| ag_pc_matris | virtio-net-pci | nvme | 256 MiB | USB |
+| pc_matris | varsayılan | usb | 256M | ps2 / mbr |
+| pc_matris | varsayılan | usb | 1G | ps2 / gpt |
+| pc_matris | varsayılan | usb | 1G | usb / mbr |
+| pc_matris | varsayılan | usb | 4G | usb / gpt |
+| pc_matris | varsayılan | nvme | 1G | ps2 / mbr |
+| pc_matris | varsayılan | nvme | 4G | ps2 / gpt |
+| pc_matris | varsayılan | nvme | 4G | usb / mbr |
+| pc_matris | varsayılan | nvme | 256M | usb / gpt |
+| pc_matris | varsayılan | sata | 4G | ps2 / mbr |
+| pc_matris | varsayılan | sata | 256M | ps2 / gpt |
+| pc_matris | varsayılan | sata | 256M | usb / mbr |
+| pc_matris | varsayılan | sata | 1G | usb / gpt |
+| donanim_kahin | PCI + ACPI + GOP | USB | varsayılan | gpt |
+| donanim_kahin | PCI + ACPI + GOP | USB | varsayılan | mbr |
+
+PlatformConfig iki UINT32 içerir. Değişkenin GUID ve öznitelikleri EDK II PlatformDxe ile doğrulandı. [EDK II PlatformConfig](https://github.com/tianocore/edk2/blob/master/OvmfPkg/PlatformDxe/PlatformConfig.c)
+
+QEMU ölçümünde ELF segmentlerinin kapsadığı adreslerde LoaderData görüldü. Gerçek ASUS firmware’i bu sabit aralıkları ayırmış olabilir. Ayrıma ilişkin stub çıktısı ve erken istisna ekranı gerçek makinede kaydedilmelidir.
+PC21 0 q35 6G cpu=1 GOP=(800, 600) COM1=1 i8042=1 harita=135 ELF=2000000-3de4000 4.79s
+PC21 1 q35 6G cpu=2 GOP=(1024, 768) COM1=1 i8042=0 harita=129 ELF=2000000-3de4000 4.93s
+PC21 2 q35 512M cpu=8 GOP=(1280, 800) COM1=1 i8042=1 harita=126 ELF=2000000-3de4000 5.24s
+PC21 3 pc 512M cpu=1 GOP=(1024, 768) COM1=1 i8042=1 harita=132 ELF=2000000-3de4000 5.00s
+PC21 4 pc 1G cpu=2 GOP=(800, 600) COM1=1 i8042=1 harita=133 ELF=2000000-3de4000 5.02s
+PC21 5 q35 512M cpu=1 GOP=(1024, 768) COM1=0 i8042=0 harita=131 ELF=2000000-3de4000 4.88s
+PC21 6 q35 512M cpu=2 GOP=(800, 600) COM1=0 i8042=1 harita=126 ELF=2000000-3de4000 5.07s
+PC21 7 pc 1G cpu=1 GOP=(1280, 800) COM1=0 i8042=1 harita=133 ELF=2000000-3de4000 4.88s
+PC21 8 q35 6G cpu=1 GOP=(1280, 800) COM1=0 i8042=0 harita=133 ELF=2000000-3de4000 4.85s
+PC21 9 q35 1G cpu=4 GOP=(1024, 768) COM1=1 i8042=0 harita=127 ELF=2000000-3de4000 5.07s
+PC21 0 q35 6G cpu=1 GOP=(800, 600) COM1=1 i8042=1 harita=135 ELF=2000000-3e43000 5.03s
+PC21 1 q35 6G cpu=2 GOP=(1024, 768) COM1=1 i8042=0 harita=129 ELF=2000000-3e43000 5.40s
+PC21 2 q35 512M cpu=8 GOP=(1280, 800) COM1=1 i8042=1 harita=126 ELF=2000000-3e43000 5.87s
+PC21 3 pc 512M cpu=1 GOP=(1024, 768) COM1=1 i8042=1 harita=132 ELF=2000000-3e43000 5.13s
+PC21 4 pc 1G cpu=2 GOP=(800, 600) COM1=1 i8042=1 harita=133 ELF=2000000-3e43000 5.42s
+PC21 5 q35 512M cpu=1 GOP=(1024, 768) COM1=0 i8042=0 harita=131 ELF=2000000-3e43000 5.14s
+PC21 6 q35 512M cpu=2 GOP=(800, 600) COM1=0 i8042=1 harita=126 ELF=2000000-3e43000 5.86s
+PC21 7 pc 1G cpu=1 GOP=(1280, 800) COM1=0 i8042=1 harita=133 ELF=2000000-3e43000 5.14s
+PC21 8 q35 6G cpu=1 GOP=(1280, 800) COM1=0 i8042=0 harita=133 ELF=2000000-3e43000 5.14s
+PC21 9 q35 1G cpu=4 GOP=(1024, 768) COM1=1 i8042=0 harita=127 ELF=2000000-3e43000 5.51s
+
+Her PT_LOAD için çekirdeğin fiziksel aralığı tamamen bir EFI LoaderData tanımı içinde kaldı. 6 GiB bellekli üç hücrede 4 GiB sınırının üstünde EFI ConventionalMemory de bulundu. Bu sonuç OVMF'nin bu imajı belirtilen adreslerde ayırabildiğini gösteriyor. Fiziksel firmware bu aralığın bir kısmını önceden ayırırsa AllocateAddress başarısız olabilir. ASUS için bellek haritası ya da erken hata kodu henüz yok. COM1 yoklaması zorla başarılı sayılınca seri kablosuz beşinci indeksin QMP UART durumu denetimi düştü. Bu QEMU koşumunda hata bekleme süresi dolmadan ölçüldü.

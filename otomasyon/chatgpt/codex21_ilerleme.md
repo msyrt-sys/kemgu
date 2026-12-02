@@ -44,3 +44,7 @@ Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce 
 ## Bölüm 10 — Önyükleme veri bölümünü kalıcı /ev olarak bağla
 
 Önyükleme diskinin temiz veri bölümü /ev olarak yazılabilir bağlandı. İki açılış arasında kullanıcı dosyası korundu, FSInfo sayacı onarıldı. Kirli veri bölümünün SHA256 değeri aynı kaldı. Salt okunur bağlama mutasyonunda yazma KEMGU kabuğunda reddedildi. Ara takım rc=2, 6 kırmızı hedefin her biri bağımsız tekrarda rc=0. Ortak kapılar geçti. Süre 69 dakika.
+
+## Bölüm 11 — x86 makine, RAM, SMP, GOP ve seri portsuz açılışı ölç
+
+On yeni hücrede QMP belleğinden çekirdek sayısı, UART varlığı, ELF sayfalarının sahipliği, kgun ve klavye çıktısı ölçüldü. GOP üç farklı OVMF PlatformConfig ayarıyla ve screendump boyuyla doğrulandı. Seri port algılamasını sürekli açık yapan sabotaj COM1 bulunmayan hücreyi kırdı. Ortak kapılar geçti. Süre 6 dakika.

@@ -60,7 +60,8 @@ def wait_for(proc, fn, seconds=15):
 @contextmanager
 def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
-         usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False):
+         usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
+         seri_var=True, gop_coz=None):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -68,13 +69,18 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
     shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.fd',w/'dalga12-vars.fd')
     aygitlar = {"usb": usb.disk, "nvme": nvme.disk, "sata": sata.disk}
     aygitlar["usb"], aygitlar[acilis] = aygitlar[acilis], usb.disk
+    if gop_coz:
+        from ovmf_gop_kipi import gop_kipi
+        gop_kipi(w/'dalga12-vars.fd',gop_coz)
+    if makine_turu=='pc' and pci_topolojisi=='duz':
+        pci_topolojisi='cf8'
     makine = 'pc' if pci_topolojisi == 'cf8' else 'q35'
     if not i8042:
         makine += ',i8042=off'
     cmd = ['qemu-system-x86_64','-M',makine,'-m',ram,'-vga','std','-display','none','-no-reboot',
            '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd',
            '-drive',f'if=pflash,format=raw,file={w}/dalga12-vars.fd',
-           '-serial',f'file:{ser}','-qmp',f'unix:{path},server=on,wait=off',
+           '-serial',f'file:{ser}' if seri_var else 'none','-qmp',f'unix:{path},server=on,wait=off',
            '-rtc',f'base={RTC.isoformat()},clock=vm']
     if yeniden_ac:
         cmd.remove('-no-reboot')

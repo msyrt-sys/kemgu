@@ -5943,3 +5943,9 @@ calistir_x86_acilis_kaydi: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_kalici_ev
 calistir_x86_kalici_ev: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=kalici_ev bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_pc_genis
+test_tumu: calistir_x86_pc_genis
+calistir_x86_pc_genis: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=pc21_matris bash test/bm_x86_surec_harness.sh
+calistir_kem_os_pc_matris: calistir_x86_pc_genis
