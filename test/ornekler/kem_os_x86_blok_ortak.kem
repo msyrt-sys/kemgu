@@ -492,9 +492,13 @@ işlev bh_yonet_bas(x: &değişken XhciDurum) {
     }
 }
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
-    değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0;
+    değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     iken i < 100000 {
         değişken r: GcIstek = xhci_adim(x,y);
+        // TANI (gerçek donanım): HC çalıştıktan sonra İLK port okumasından önce 500 ms — HCRST sonrası bağlantı
+        // (USB2 debounce / USB3 link eğitimi) yeniden kurulur; hemen taranırsa her port CCS=0 görünür.
+        // Sürücünün içine konmaz: kayıtlı QEMU istek izi (xhci_qemu_model_test) birebir karşılaştırılır.
+        eğer değil bekledi ve x.evre == 10 ve x.port == 1 { bm_gc_bekle(500000); bekledi=doğru; }
         eşleş r {
             GcIstek::Bitti => {
                 güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
