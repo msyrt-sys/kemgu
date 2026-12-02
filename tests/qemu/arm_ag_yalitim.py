@@ -1,7 +1,11 @@
 """Host arayüzüne bağlanmayan bir QEMU hub'ında tek çerçeveyi ölçer."""
 from pathlib import Path
+import json
+import re
 import socket
 import struct
+import threading
+import time
 
 from arm_deney_derle import deney_derle
 from arm_blok_kahin import kos, hizlandirici
@@ -12,25 +16,90 @@ def dene(dizin, imaj, hiz):
     pcap = dizin / 'kapali.pcap'
     seri = dizin / 'seri'
     mac = '52:54:00:20:00:01'
-    # İkinci hub ucu yalnız yerel Unix soketine yazar. Alıcı bu 60 baytı saklar.
-    yol = dizin / 'alici.sock'
+    # İkinci hub ucu yalnız yerel bir soket çiftine yazar. Alıcı bu 60 baytı saklar.
+    # [D-882] G31 (24 meşgul süreçle 4/12 kırmızı, ölçüldü). KÖK: konuk tek çerçevesini gönderip "SON" basıyor ve
+    # KENDİNİ KAPATIYOR; yük altında QEMU, çerçeveyi hub'dan `stream` ucuna geçiren ana döngü adımını çalıştırmadan
+    # çıkıyordu. Kırmızı turlarda pcap'te 60 bayt VAR (konuk gönderdi), akış BOŞ (`b''`). İki düzeltme birlikte:
+    #   (1) `-no-shutdown`: konuk kapanınca QEMU çıkmaz, durur → ana döngü çerçeveyi iletir;
+    #   (2) alıcı QEMU koşarken ayrı iş parçacığında okur; `kos(bekle=...)` çerçeve gelene kadar QEMU'yu öldürmez.
+    #   (3) asıl kök: `stream` ucu ana döngüde EŞZAMANSIZ bağlanır — konuk o arada çerçeveyi gönderirse çerçeve
+    #       kaybolur (1+2 ile 15 sn bekleyince bile gelmedi: 6/16 zaman aşımı, yük ~75). QEMU `-S` ile başlar,
+    #       uç bağlanınca QMP `cont`. Önceden bağlı soket çifti (`addr.type=fd`) tek başına YETMEDİ (4/12).
+    #   Sonuç 16/16 (yük ~83). Sabotaj: `-S` kaldırılınca 3/12 kırmızı → koruyan `-S` + gecikmeli `cont`.
+    #   `info network` denetimini kaldırmak 12/12 YEŞİL kaldı (QMP gidiş-dönüşü ana döngüye bağlanma fırsatı
+    #   veriyor); denetim savunma amaçlı tutuluyor, tek başına koruyucu olduğu ÖLÇÜLMEDİ.
+    alici, qemu_ucu = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    qmp_yol = dizin / 'q.sock'
+    fd = qemu_ucu.fileno()
     donanim = ['-display', 'none', '-kernel', str(imaj), '-global', 'virtio-mmio.force-legacy=false',
                '-netdev', 'hubport,id=kapali,hubid=20',
-               '-netdev', f'stream,id=alici,server=off,addr.type=unix,addr.path={yol}',
+               '-netdev', f'stream,id=alici,server=off,addr.type=fd,addr.str={fd}',
                '-netdev', 'hubport,id=alici-port,hubid=20,netdev=alici',
                '-device', f'virtio-net-device,netdev=kapali,mac={mac}',
-               '-object', f'filter-dump,id=yakala,netdev=kapali,file={pcap}']
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as soket:
-        soket.bind(str(yol))
-        soket.listen(1)
-        soket.settimeout(3)
-        kos(donanim, seri, 'ARM YALITIM (?:SON|HATA)', 15, hiz=hiz)
-        bag, _ = soket.accept()
-        with bag, bag.makefile('rb') as akim:
-            bag.settimeout(3)
-            boy, = struct.unpack('!I', akim.read(4))
-            assert boy == 60
-            yerel = akim.read(boy)
+               '-object', f'filter-dump,id=yakala,netdev=kapali,file={pcap}', '-no-shutdown',
+               '-S', '-qmp', f'unix:{qmp_yol},server=on,wait=off']
+    sonuc = {}
+    olay = threading.Event()
+
+    def oku():
+        try:
+            alici.settimeout(15)
+            with alici.makefile('rb') as akim:
+                bas = akim.read(4)
+                assert len(bas) == 4, ('çerçeve başlığı eksik', bas)
+                boy, = struct.unpack('!I', bas)
+                assert boy == 60, boy
+                sonuc['yerel'] = akim.read(boy)
+        except Exception as e:   # ana akışta yeniden fırlatılır
+            sonuc['hata'] = e
+        finally:
+            olay.set()
+
+    def baslat():
+        # QEMU `-S` ile DURAKLATILMIŞ başlar. `stream` ucu ana döngüde eşzamansız bağlanır (önceden bağlı fd'de
+        # bile); `info network` bağlı ucu `type=stream,unix:` olarak, bağlanmamışı `connection error` ya da boş
+        # gösterir (ölçüldü). Konuk ANCAK uç bağlandıktan sonra çalıştırılır (`cont`).
+        try:
+            bitis = time.monotonic() + 10
+            while not qmp_yol.exists() and time.monotonic() < bitis:
+                time.sleep(0.02)
+            with socket.socket(socket.AF_UNIX) as q, q.makefile('rw') as f:
+                q.connect(str(qmp_yol))
+                f.readline()
+
+                def komut(x):
+                    f.write(json.dumps(x) + '\n'); f.flush()
+                    while True:
+                        r = json.loads(f.readline())
+                        if 'return' in r or 'error' in r:
+                            return r
+
+                komut({'execute': 'qmp_capabilities'})
+                while True:
+                    bilgi = komut({'execute': 'human-monitor-command',
+                                   'arguments': {'command-line': 'info network'}})['return']
+                    if re.search(r'alici: index=\d+,type=stream,unix:', bilgi):
+                        break
+                    assert time.monotonic() < bitis, ('stream ucu bağlanmadı', bilgi)
+                    time.sleep(0.02)
+                komut({'execute': 'cont'})
+        except Exception as e:
+            sonuc['baslat_hata'] = e
+            olay.set()
+
+    with alici, qemu_ucu:
+        okuyucu = threading.Thread(target=oku, daemon=True)
+        okuyucu.start()
+        threading.Thread(target=baslat, daemon=True).start()
+        kos(donanim, seri, 'ARM YALITIM (?:SON|HATA)', 15, hiz=hiz, pass_fds=(fd,), bekle=olay)
+        qemu_ucu.close()   # QEMU çıktı; yerel kopya da kapanınca okuyucu EOF görür, asılmaz
+        okuyucu.join(20)
+    assert olay.is_set(), 'okuyucu bitmedi'
+    if 'baslat_hata' in sonuc:
+        raise sonuc['baslat_hata']
+    if 'hata' in sonuc:
+        raise sonuc['hata']
+    yerel = sonuc['yerel']
 
     assert b'ARM YALITIM SON' in seri.read_bytes()
     b = pcap.read_bytes()

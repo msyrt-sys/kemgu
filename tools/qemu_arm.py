@@ -58,7 +58,7 @@ def qemu_ac(cmd, **ayar):
             raise RuntimeError(f'QEMU başarısız: {p.returncode}')
 
 
-def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None, istem=None):
+def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None, istem=None, pass_fds=(), bekle=None):
     desen = re.compile(son.encode())
     cmd = komut([*secenekler, '-monitor', 'none', '-serial', 'stdio'], hiz=hiz, gic=gic)
     satirlar = iter(sys.stdin.buffer.readlines()) if istem else None
@@ -67,7 +67,8 @@ def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None, istem=None
     bas = time.monotonic()
     # Ayrı dosya tanıtıcıları: konuk yazarken host yalnız yeni gelen baytları okur.
     with seri.open('wb') as cikti, seri.open('rb') as okunan:
-        with qemu_ac(cmd, stdin=giris, stdout=cikti) as p:
+        # [D-882] pass_fds: önceden BAĞLI soket uçları (ör. `-netdev stream,addr.type=fd`) QEMU'ya devredilir.
+        with qemu_ac(cmd, stdin=giris, stdout=cikti, pass_fds=tuple(pass_fds)) as p:
             kalan_satir = b''
             bulundu = False
             while True:
@@ -95,6 +96,10 @@ def kos(secenekler, seri, son, sure, girdi=False, hiz=None, gic=None, istem=None
                     p.wait(timeout=min(0.02, kalan))
                 except subprocess.TimeoutExpired:
                     pass
+            # [D-882] bekle: seri satır görüldükten sonra konak tarafında bitmesi gereken bir ölçüm (ör. QEMU'nun
+            # soket arka ucuna iletilecek çerçeve) varsa QEMU, olay gelene kadar (üst sınır içinde) ÖLDÜRÜLMEZ.
+            if bulundu and bekle is not None:
+                bekle.wait(max(0.0, sure - (time.monotonic() - bas)))
             if not bulundu:
                 raise RuntimeError(f'Beklenen seri satırı gelmedi (üst sınır {sure} sn, {seri}): {son}')
 
