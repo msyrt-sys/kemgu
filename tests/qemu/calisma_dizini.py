@@ -10,6 +10,20 @@ from pathlib import Path
 
 BUILD = Path(__file__).resolve().parents[2] / 'build'
 
+# [D-888] G30: kâhinler QMP / `-netdev stream` UNIX soketlerini bu dizinin İÇİNE açar. `sun_path` 108 bayttır
+# (NUL dahil). 97 karakterlik bir worktree yolunda ~90 QEMU kapısı 1 sn'de rc=1 ile düştü ve kapılar bunu
+# `bekle` zaman aşımı olarak gösterdi — soket yolu hatası olarak DEĞİL (teşhis edilemez). Dizin açılırken
+# en uzun soket adı payıyla ölçülür; sığmıyorsa açık tanıyla durulur.
+SUN_PATH = 108
+SOKET_PAYI = 32   # '/' + en uzun soket adı ("dalga12.sock" 12) + alt dizin payı
+
+
+def soket_yolu_denetle(yol):
+    uz = len(os.fsencode(str(yol))) + SOKET_PAYI
+    if uz > SUN_PATH - 1:
+        raise RuntimeError(f'UNIX soket yolu sun_path sınırını aşar: {yol} ({uz} > {SUN_PATH - 1} bayt) — '
+                           'QEMU QMP/stream soketleri açılamaz; worktree yolunu kısalt')
+
 
 @contextmanager
 def calisma_dizini(prefix='qemu-', dir=None):
@@ -18,6 +32,11 @@ def calisma_dizini(prefix='qemu-', dir=None):
         kok = BUILD
     kok.mkdir(parents=True, exist_ok=True)
     yol = tempfile.mkdtemp(prefix='kemgu-py.' + prefix, dir=kok)
+    try:
+        soket_yolu_denetle(yol)
+    except RuntimeError:
+        guvenli_sil(yol)
+        raise
     try:
         yield yol
     except BaseException:
