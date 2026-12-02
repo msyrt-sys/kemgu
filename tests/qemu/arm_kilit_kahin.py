@@ -9,6 +9,7 @@ from time import monotonic
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import cpu_aff, makine
 from bekle import bekle
+from cpu_cekisme import canlilik_karar, cpu_mesgul, sessizi_bekle
 from calisma_dizini import calisma_dizini
 from smp_kahin import bellek, sayac, semboller
 from qemu_arm import hizlandirici
@@ -74,7 +75,10 @@ if __name__ == '__main__':
                 try:
                     for i in range(v.tur):
                         print(f'KVM aşırı abonelik {i+1}/{v.tur}, host CPU {sorted(secim)}', flush=True)
-                        dene(imaj, 'kvm', 3, 8, secim)
+                        # [D-892] G34: çekişme altındaki zaman aşımı karar sayılmaz (cpu_cekisme.py).
+                        mesgul = lambda: cpu_mesgul(secim)
+                        canlilik_karar(lambda: dene(imaj, 'kvm', 3, 8, secim), mesgul,
+                                       lambda: sessizi_bekle(mesgul))
                 finally:
                     os.sched_setaffinity(0, mevcut)
             else:

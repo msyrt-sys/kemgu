@@ -5108,6 +5108,7 @@ calistir_kapi_butcesi: | $(BUILD)
 test_tumu: calistir_acilis_karar
 calistir_acilis_karar: | $(BUILD)
 	@python3 test/acilis_karar_test.py
+	@python3 test/cpu_cekisme_test.py   # [D-892] G34: sabitlenmis CPU cekismesi + canlilik karari
 
 X86_UZUN_KAPILAR := $(addprefix calistir_bm_x86_,\
 	ag_saglamlik_c_aktarim ag_saglamlik_self_aktarim dosyalar ekran_fare kaynak \
