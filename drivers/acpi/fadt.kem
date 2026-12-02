@@ -60,3 +60,14 @@ genel işlev fadt_guc_reset_uygun(f: FadtGuc) -> mantıksal {
  eğer f.reset_alan == 1 { ver f.reset_adr <= 65535; }
  ver f.reset_alan == 0;
 }
+
+// Yalnız sağlama toplamı doğrulanmış FADT'nin gösterdiği DSDT için kullanılır.
+// Çıkarmalı sınır denetimi son baytın başka bir UEFI tanımına taşmasını önler.
+genel işlev dsdt_alan_uygun(adr: tam64, boy: tam64, bildirilen: tam64, tip: tam64, bas: tam64, sayfa: tam64) -> mantıksal {
+    eğer adr != bildirilen veya adr < 4096 veya adr >= 140737488355328 veya bas < 0 veya bas > adr { ver yanlış; }
+    eğer boy < 36 veya boy > 524288 veya boy > 140737488355328-adr { ver yanlış; }
+    eğer tip != 0 ve tip != 9 ve tip != 10 { ver yanlış; }
+    eğer sayfa <= 0 veya sayfa > (140737488355328-bas)/4096 { ver yanlış; }
+    değişken ofset: tam64 = adr-bas;
+    ver ofset <= sayfa*4096 ve boy <= sayfa*4096-ofset;
+}

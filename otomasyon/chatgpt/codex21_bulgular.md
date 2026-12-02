@@ -153,3 +153,15 @@ USB_CIK 6 hub ve alt aygıtları ayrıldı
 Gerçek QEMU önce hub EP0 isteği beklerken kök port bağlantısının kesildiğini gösterdi (beklenen tür 32, yuva 1, dönüş evresi 85). Fiziksel CCS sıfırsa bekleyen denetim aktarımı iptal ediliyor. Alt yuvalar en derinden başlayarak kapatılıyor. Çıkarılan neslin kirli dosya sistemi eşitlenmiyor. Yeni kapının 240 sn toplam süresi ve sonlandırma için 10 sn ek süresi var.
 
 Mutasyonda boştaki sökülmüş dosyaya erişim “usb bellek cikarildi” yerine “usb zaman asimi” verdi. Aynı bozulmuş çekirdekte READ(10) izinden sonra diski ayırınca BOT kendi zaman aşımını uyguladı. Süresiz askıda kalma gözlenmedi. Hostun çıkardığı depoyu hâlâ “USB 2 46f4:0001 8” olarak sayan konuk, envanter karşılaştırmasını bozdu.
+
+## Bölüm 7 — FADT kaynaklı DSDT sınırını ve güç yollarını doğrula
+
+FADT’nin işaret ettiği DSDT adresi, boyu ve UEFI bellek türü açılışta kaydediliyor. Sentetik 96 KiB tablo ve Q35’in 24 PCI köprüsü için ürettiği 94.029 baytlık gerçek DSDT işlendi. Her iki derleyiciyle ikinci açılış ve S5 kapanışı QMP üzerinden doğrulandı. 64 KiB sınırına dönünce saf test exit=1 verdi. PM1 yazımı kaldırılınca çalışan konuk kapanma süresini aştı.
+DSDT_KAPI adr=509861888 boy=94029 tip=9 FADT RESET ve S5 SHUTDOWN
+DSDT_KAPI adr=509861888 boy=94029 tip=9 FADT RESET ve S5 SHUTDOWN
+ACPI_S5 OK DSDT=259497984 uzunluk=8424 guest-shutdown rc=0
+ACPI_S5 OK DSDT=259497984 uzunluk=8424 guest-shutdown rc=0
+
+FADT içindeki X_DSDT ya da 32 bit DSDT adresi, işlem sırasında UEFI bellek tanımıyla karşılaştırılır. Ayrılmış (0), ACPI Reclaim (9) ve ACPI NVS (10) tanımlarında en fazla 512 KiB tek tanım içinde okunur. Tür 0 izni yalnız doğrulanmış FADT adresine bağlıdır. Başlık, uzunluk, imza ve sağlama toplamı denetimleri korunur. 4 GiB üstü için 4 KiB sayfa eşlemesi hazırlandı. Yüksek adres için sentetik sınır deneyi var. HP’nin fiziksel DSDT harita türü ve boyu sonraki donanım açılışından alınacak. [ACPI 6.5 §5.2](https://uefi.org/specs/ACPI/6.5/05_ACPI_Software_Programming_Model.html) · [UEFI 2.10 §7.2](https://uefi.org/specs/UEFI/2.10/07_Services_Boot_Services.html)
+
+QEMU 8.2.2, -acpitable ile 98.304 baytlık AML dosyasını 65.535 bayt sınırında reddetti. Q35’in kendi AML üreticisinde 240 olası CPU ile 28.978 bayt, 12 PCI köprüsüyle 53.077 bayt ve 24 köprüyle 94.029 bayt gerçek DSDT ölçüldü. Son konukta QMP fiziksel bellek okuması ve ACPI_DSDT satırı aynı adres ve boyu verdi.

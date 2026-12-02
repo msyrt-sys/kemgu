@@ -5916,3 +5916,9 @@ calistir_x86_usb_matris: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_usb_cikar_tak
 calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=usb_cikar_tak timeout -k 10s 240s bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_dsdt
+test_tumu: calistir_x86_dsdt
+calistir_x86_dsdt: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/dsdt_alan_test.kem
+	@SUREC_KAHIN=dsdt_kahin bash test/bm_x86_surec_harness.sh

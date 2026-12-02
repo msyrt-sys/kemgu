@@ -27,4 +27,8 @@ Son düzeltmeyle on altı kırmızı hedefin tamamı bağımsız tekrarda rc=0 v
 
 ## Bölüm 6 — USB kök portunun alt aygıtlarını güvenle ayır
 
-USB disk ve klavye söküp takma, SCSI READ(10) sürerken diski sökme ve hub ile alt ağacını ayırma senaryoları C ve self-host derleyicilerinde geçti (6 × 2). İmajın kirli biti 1 kaldı. Shift basılıyken USB klavye ayrıldıktan sonra PS/2’den, yeniden bağlandıktan sonra USB’den komut çalıştı. Hub değişim bildirimi engellendiğinde kapı kırmızı oldu. Sökme sırasında okuma 1,003 sn’de zaman aşımıyla kabuğa döndü ve bağımsız kontrolde sökülen disk konuk envanterinde kaldı. Ortak kapılar geçti. Süre 226 dakika.
+USB disk ve klavye söküp takma, SCSI READ(10) sürerken diski sökme ve hub ile alt ağacını ayırma senaryoları C ve self-host derleyicilerinde geçti (6 × 2). İmajın kirli biti 1 kaldı. Shift basılıyken USB klavye ayrıldıktan sonra PS/2’den, yeniden bağlandıktan sonra USB’den komut çalıştı. Hub değişim bildirimi engellendiğinde kapı kırmızı oldu. Sökme sırasında okuma 1,003 sn’de zaman aşımıyla kabuğa döndü ve bağımsız kontrolde sökülen disk konuk envanterinde kaldı. Uygulama ve kapılar 20.04–20.17 arasında 13 dakika sürdü. Bölüm commit’i 23.50’de atıldı.
+
+## Bölüm 7 — FADT kaynaklı DSDT sınırını ve güç yollarını doğrula
+
+FADT’nin işaret ettiği DSDT adresi, boyu ve UEFI bellek türü açılışta kaydediliyor. Sentetik 96 KiB tablo ve Q35’in 24 PCI köprüsü için ürettiği 94.029 baytlık gerçek DSDT işlendi. Her iki derleyiciyle ikinci açılış ve S5 kapanışı QMP üzerinden doğrulandı. 64 KiB sınırına dönünce saf test exit=1 verdi. PM1 yazımı kaldırılınca çalışan konuk kapanma süresini aştı. Ortak kapılar geçti. Süre 8 dakika.
