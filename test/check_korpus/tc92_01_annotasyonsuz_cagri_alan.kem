@@ -1,0 +1,22 @@
+// [D-889] G31b: annotasyonsuz `değişken s = f(..)` bağlamasında alan denetimi. Self çağrının dönüş
+// yapısını kaydetmiyordu → bilinmeyen alan (T009) ve metot ariteleri self'te KAÇIYORDU (C veriyor).
+yapı K { x: tam32; }
+yapı L { y: tam32; }
+uygula K { işlev al(kendin) -> tam32 { ver kendin.x; } }
+işlev yap() -> K { ver K { x: 1 }; }
+işlev yapL() -> L { ver L { y: 2 }; }
+işlev kotu() -> tam32 {
+    değişken s = yap();
+    değişken t: tam32 = s.yok;          // T009
+    ver t + s.al(1);                    // T010: metot aritesi
+}
+işlev iyi(b: mantıksal) -> tam32 {
+    değişken s = yap();
+    değişken u = yapL();
+    ver s.x + s.al() + u.y;             // POZİTİF: var olan alanlar / doğru arite
+}
+işlev belirsiz(b: mantıksal) -> tam32 {
+    eğer b { değişken s = yap(); ver s.x; }
+    değilse { değişken s = yapL(); ver s.y; }   // POZİTİF: aynı ad iki farklı yapı → belirsiz, tanı YOK
+}
+işlev main() -> tam32 { ver iyi(doğru) + belirsiz(yanlış); }

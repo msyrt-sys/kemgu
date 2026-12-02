@@ -1,0 +1,18 @@
+// [D-889] G31b: NİTELİKLİ yapı tipli bağlamada alan denetimi (`kullan m;` + `m::K`). Self önceden
+// nitelikli tip/nitelikli çağrı dönüşünü yapı adına çözmüyordu → bilinmeyen alan (T009) ve opak
+// yapının `genel` işaretsiz alanı (T045) self'te KAÇIYORDU (C ikisini de veriyor).
+kullan opak_mod;
+işlev a(s: opak_mod::Sayac) -> tam32 { ver s.yok; }                  // T009: annotasyonlu parametre
+işlev b() -> tam32 {
+    değişken s: opak_mod::Sayac = opak_mod::sayac_yeni(1);
+    ver s.deger;                                                       // T045: annotasyonlu yerel
+}
+işlev c() -> tam32 {
+    değişken s = opak_mod::sayac_yeni(1);
+    ver s.yok2;                                                        // T009: annotasyonsuz (nitelikli çağrı dönüşü)
+}
+işlev d(z: opak_mod::Saydam) -> tam32 {
+    değişken s = opak_mod::sayac_yeni(1);
+    ver s.etiket + z.x;                                                // POZİTİF: `genel` alan + saydam yapı
+}
+işlev main() -> tam32 { ver a(opak_mod::sayac_yeni(1)) + b() + c(); }
