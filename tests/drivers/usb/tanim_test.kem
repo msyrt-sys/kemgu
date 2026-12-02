@@ -24,6 +24,8 @@ işlev test_bozuk() -> mantıksal {
     b=usb_yapi_ornek(); yaz_le16(b,2,65535); eğer değil red(b) { ver yanlış; }
     b=usb_yapi_ornek(); yaz_u8(b,23,2); eğer değil red(b) { ver yanlış; }
     b=usb_yapi_ornek(); yaz_le16(b,31,0); eğer değil red(b) { ver yanlış; }
+    // Eş zamanlı uçta wMaxPacketSize=0 (sıfır bant genişliği, USB 2.0 §5.6.3) GEÇERLİ; kesme/yığın ucunda değil.
+    b=usb_yapi_ornek(); yaz_u8(b,30,1); yaz_le16(b,31,0); eğer red(b) { yazdir_metin("izokron sifir red"); ver yanlış; }
     b=usb_yapi_ornek(); yaz_u8(b,29,144); eğer değil red(b) { ver yanlış; }
     b=usb_yapi_ornek(); yaz_u8(b,36,0); eğer değil red(b) { ver yanlış; }
     değişken tam: Dizi<dtam8> = usb_yapi_ornek(); değişken kisa: Dizi<dtam8> = []; değişken i: tam32 = 0;

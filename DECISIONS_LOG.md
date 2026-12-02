@@ -5,6 +5,37 @@ Format: D-NNN | tarih | karar | gerekçe | kapsam/sınırlar. [YÜKSEK] = merge-
 
 ---
 
+## D-879 [YÜKSEK] — İLK GERÇEK x86 DONANIMI: KEMGU-OS HP Pavilion x360 11'de kabuğa açıldı; 9 kusur (2026-12-02)
+
+Yerel `donanim/tani` dalında (tanı satırları, renk çubukları, `/tani.txt` — main'e GİRMEZ) dokuz imajla
+(tani..tani9) adım adım ilerlendi. Hiçbirini QEMU göstermiyordu. Bu kayıt yalnız ÜRÜN düzeltmelerini taşır:
+
+1. **COM1 yok** (D-866, yerel dalda kalmıştı): her bayt 100000 LSR okuması bekliyordu → karalama yazmacı ile
+   algılanır, yoksa seri port yoklanmaz (`kem_uart.kem`).
+2. **xHCI BAR boyu sabit 16 KB** → Intel xHCI 64 KB, `dboff/rtsoff` 16 KB dışında → "xhci bar araligi".
+   Kabuk BAR'ı PCI boy ölçümüyle okur (`xhci_bar_boy_olc`; ölçüm başarısızsa 65536).
+3. **BIOS→OS devri (USBLEGSUP, xHCI §7.1) yoktu** → `xhci_bios_devir`; laptopta `bios=1 devir tamam ms=1`.
+4. **HCRST sonrası port taraması beklemesiz** → her port CCS=0 (USB2 debounce / USB3 link eğitimi). İlk port
+   okumasından önce 500 ms; SÜRÜCÜDE DEĞİL `bd_xsur`da — sürücüdeki bekleme kayıtlı QEMU izini
+   (`xhci_qemu_model_test`) kırıyordu.
+5. **Eş zamanlı uçta wMaxPacketSize=0 reddi** (USB 2.0 §5.6.3 sıfır bant genişliği) → yalnız isochronous'ta 0
+   kabul; hata artık `adr/tur/max` basar.
+6. **Bileşik aygıtın fazla/desteklenmeyen uçları tüm açılışı düşürüyordu** ("ayni yon coklu uc") → genel
+   (ECM-dışı) aygıtta ilk giriş + ilk çıkış kurulur, gerisi atlanır. ECM yolu katı kaldı.
+7. **0x21 her arayüzde HID sanılıyordu** (QEMU `usb-ccid` ile bulundu: CCID işlevsel tanımlayıcısı) → yalnız
+   sınıf 3'te HID.
+8. **Stop Endpoint sonrası Intel "Stopped - Length Invalid" (kod 27) aktarım olayı** komut tamamlanmadan önce
+   geliyor → "xhci olay kimligi". Laptopta ÖLÇÜLDÜ: `tur=32 yuva=2 uc=1 kod=27`. Kod 26/27 ve başka yuvanın
+   aktarım olayı atlanır + sayılır (`XhciDurum.yabanci`); kalan uyuşmazlıkta hata gelen/beklenen ayrıntısını basar.
+9. **GPT AlternateLBA = disk sonu şartı** → 135 MB imaj 58,6 GB USB'ye `dd` ile yazılınca bölümler okunmuyordu.
+   Yedek başlık diskin İÇİNDE olmalı (Linux/UEFI birincil başlığı kullanır). QEMU'da imaj 2 GB'a büyütülerek
+   birebir üretildi.
+
+**Testler:** `tanim_test` (izokron 0 kabul) ve `bolum_kimlik_test` (büyük disk kabul / disk dışı yedek red) —
+ikisi de eski kodda KIRMIZI (sabotaj). 8. madde için regresyon testi YOK: kayıtlı QEMU izleri bu olayı
+içermiyor; kanıtı gerçek donanım. **Açık:** ACPI S5 "korunan harita disinda" (kapatma), ASUS masaüstü
+"EFI DEVIR" sonrası siyah ekran.
+
 ## D-736 [YÜKSEK] — self-host `mmio_okuN/yazN` + `delege` codegen eşlemesi + davranışsal sürücü kapısı (2026-11-05)
 
 **ÖLÇÜLEN KUSUR:** self-host checker `mmio_oku16/32/64`, `mmio_yaz16/32/64` ve

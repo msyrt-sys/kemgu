@@ -27,7 +27,7 @@ genel yapı XhciDurum {
     port: tam32; hiz: tam32; yuva: tam32; ddma: tam64; ep0: tam32; ctrl_dongu: mantıksal;
     kimlik: Dizi<dtam8>; yapi: Dizi<dtam8>; toplam: tam32;
     bek_tur: tam32; bek_adres: tam64; bek_uc: tam32; sonra: tam32; son_yuva: tam32;
-    veri_adres: tam64; boy: tam32; gercek_boy: tam32; giris: mantıksal; sonuc: Dizi<dtam8>; olay_sayisi: tam32; kisa_sayisi: tam32;
+    veri_adres: tam64; boy: tam32; gercek_boy: tam32; giris: mantıksal; sonuc: Dizi<dtam8>; olay_sayisi: tam32; kisa_sayisi: tam32; yabanci: tam32; yabanci_son: metin;
 }
 işlev hata_ver(s: &değişken XhciDurum, e: metin) -> GcIstek { s.evre=-1; ver GcIstek::Hata(e); }
 işlev ekle(s: &değişken XhciDurum, i: GcIstek) { dizi_ekle(s.kuyruk,i); }
@@ -42,7 +42,7 @@ genel işlev xhci_yeni(dma: tam64, bar_boy: tam64) -> sonuç<XhciDurum,metin> {
         kuyruk: [], q: 0, cap: bayt_sifir(32), cap_no: 0, komut: h, ctrl: h, olay: o, aygitlar: [],
         rota:0, derinlik:0, ust:0, alt:0, tt:0, tt_port:0, hub:UsbHub { portlar:0, guc_ms:0, tt_suresi:0 },
         port: 1, hiz: 0, yuva: 0, ddma: 0, ep0: 8, ctrl_dongu: doğru, kimlik: [], yapi: [], toplam: 0,
-        bek_tur: 0, bek_adres: 0, bek_uc: 0, sonra: 0, son_yuva: 0, veri_adres:0, boy: 0, gercek_boy: 0, giris: yanlış, sonuc: [], olay_sayisi: 0, kisa_sayisi: 0 });
+        bek_tur: 0, bek_adres: 0, bek_uc: 0, sonra: 0, son_yuva: 0, veri_adres:0, boy: 0, gercek_boy: 0, giris: yanlış, sonuc: [], olay_sayisi: 0, kisa_sayisi: 0, yabanci: 0, yabanci_son: "" });
 }
 işlev bekle(s: &değişken XhciDurum, oku: GcIstek) -> GcIstek {
     s.bekleme=s.bekleme+1; eğer s.bekleme > s.sinir { ver hata_ver(s,"xhci zaman asimi"); }
@@ -156,10 +156,13 @@ işlev uclari_kur(s: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
             değişken son: tam32 = 1; değişken mask: tam64 = 1; değişken in_var: mantıksal = yanlış; değişken out_var: mantıksal = yanlış;
             değişken b: Dizi<dtam8> = bayt_sifir(s.c.baglam_boy*33);
             için u: y.uclar {
-                eğer ecm_uc_sec(s.ecm,u) {
+                değişken giris: mantıksal = (u.adres&128) != 0;
+                // Genel (ECM-dışı) aygıtta aygıt başına TEK giriş + TEK çıkış halkası vardır. Bileşik aygıtın
+                // (Bluetooth, kamera, kart okuyucu…) fazla ucu ya da eş zamanlı/denetim ucu KURULMAZ — atlanır;
+                // önceden tüm açılışı düşürüyordu (gerçek donanım, HP x360 11). ECM yolu katı kalır.
+                değişken atla: mantıksal = s.ecm.denetim<0 ve ((u.tur != 2 ve u.tur != 3) veya (giris ve in_var) veya (değil giris ve out_var));
+                eğer ecm_uc_sec(s.ecm,u) ve değil atla {
                     eğer u.tur != 2 ve u.tur != 3 { ver hata("xhci uc turu desteklenmiyor"); }
-                    değişken giris: mantıksal = (u.adres&128) != 0;
-                    eğer s.ecm.denetim<0 ve ((giris ve in_var) veya (değil giris ve out_var)) { ver hata("xhci ayni yon coklu uc destegi yok"); }
                     eğer giris { in_var=doğru; } değilse { out_var=doğru; }
                     değişken dci: tam32 = (u.adres&15)*2; değişken tur: tam32 = u.tur; değişken halka: tam64 = s.ddma;
                     eğer giris { dci=dci+1; tur=tur+4; halka=halka+64; }
@@ -344,7 +347,20 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
             tamam(o) => {
                 s.olay_sayisi=s.olay_sayisi+1;
                 eğer o.tur == 34 { eğer o.port < 1 veya o.port > s.c.port_sayisi veya o.kod != 1 { ver hata_ver(s,"xhci port olayi"); } s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay)); }
-                eğer o.tur != s.bek_tur veya o.adres != s.bek_adres veya (s.bek_tur == 32 ve (o.yuva != s.yuva veya o.uc != s.bek_uc)) { ver hata_ver(s,"xhci olay kimligi"); }
+                değişken beklenen_olay: mantıksal = o.tur == s.bek_tur ve o.adres == s.bek_adres ve (s.bek_tur != 32 veya (o.yuva == s.yuva ve o.uc == s.bek_uc));
+                değişken olay_ozet: metin = metin_birlestir(metin_birlestir(metin_birlestir("tur=",tam_metin(o.tur olarak tam64)),metin_birlestir(" yuva=",tam_metin(o.yuva olarak tam64))),metin_birlestir(metin_birlestir(" uc=",tam_metin(o.uc olarak tam64)),metin_birlestir(" kod=",tam_metin(o.kod olarak tam64))));
+                // xHCI §4.6.9: Stop Endpoint komutu, uç boşta olsa bile (Intel denetleyicilerde gözlenir) komut
+                // tamamlanmadan ÖNCE "Stopped"(26)/"Stopped - Length Invalid"(27) aktarım olayı üretebilir; başka
+                // yuvanın aktarım olayı (ör. bekleyen HID) de araya girebilir. Bunlar beklenen olayın yerine geçmez:
+                // sayılır ve atlanır. QEMU bu olayları üretmediği için kayıtlı izler etkilenmez.
+                eğer değil beklenen_olay ve o.tur == 32 ve (o.kod == 26 veya o.kod == 27 veya o.yuva != s.yuva) {
+                    s.yabanci=s.yabanci+1; s.yabanci_son=olay_ozet;
+                    s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
+                }
+                eğer değil beklenen_olay {
+                    değişken bek: metin = metin_birlestir(metin_birlestir(" bekl tur=",tam_metin(s.bek_tur olarak tam64)),metin_birlestir(" yuva=",tam_metin(s.yuva olarak tam64)));
+                    ver hata_ver(s,metin_birlestir(metin_birlestir("xhci olay kimligi ",olay_ozet),bek));
+                }
                 eğer o.kod != 1 ve (o.kod != 13 veya değil s.giris veya s.bek_tur != 32) { ver hata_ver(s,metin_birlestir("xhci tamamlanma kodu ",tam_metin(o.kod olarak tam64))); }
                 eğer o.artik > s.boy ve s.bek_tur == 32 { ver hata_ver(s,"xhci artik boyu"); }
                 s.gercek_boy=s.boy-o.artik; s.son_yuva=o.yuva; eğer o.kod == 13 { s.kisa_sayisi=s.kisa_sayisi+1; }
