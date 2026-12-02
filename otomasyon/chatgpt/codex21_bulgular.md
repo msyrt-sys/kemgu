@@ -133,3 +133,23 @@ Tam koşumun disk bulgusunu bağımsız olarak ürettim. Eski çekirdek ile yaln
 Tekil tekrarların her biri ayrı make çağrısıdır. Saat 19.34’te aynı makinede başka bir çalışma ağacında bağımsız bir -j10 tam takım da çalışıyordu; bu tekrarlar için konağın boş olduğu varsayılmadı.
 Bağımsız klavye tekrarında PS/2 taşma deneyi 1600 basış, 1022 tüketim ve 578 kayıpla geçti. USB düzen deneyinde AltGr bilerek basılı tutulduğunda test yardımcısı sekiz sıfır bayt beklediği için her iki derleyicide takıldı. Önceki Enter’ın HID kullanım kodu ve vuruştan önceki rapor artık ayrı izleniyor. Böylece AltGr basılıyken tuş, eski değiştirici durumuna dönebiliyor.
 Bu düzeltmeden sonra klavye16 iki derleyiciyle geçti. 8042 kapalı USB turunda ön plan sürecinde Enter bırakması 31 kez doğrulandı; heap farkı sıfırdı.
+
+## Bölüm 6 — USB kök portunun alt aygıtlarını güvenle ayır
+
+USB disk ve klavye söküp takma, SCSI READ(10) sürerken diski sökme ve hub ile alt ağacını ayırma senaryoları C ve self-host derleyicilerinde geçti (6 × 2). İmajın kirli biti 1 kaldı. Shift basılıyken USB klavye ayrıldıktan sonra PS/2’den, yeniden bağlandıktan sonra USB’den komut çalıştı. Hub değişim bildirimi engellendiğinde kapı kırmızı oldu. Sökme sırasında okuma 1,003 sn’de zaman aşımıyla kabuğa döndü ve bağımsız kontrolde sökülen disk konuk envanterinde kaldı.
+USB_CIK 1 boşta depo, kirli bit korundu 1
+USB_CIK 2 aynı depo yeniden bulundu
+USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir
+USB_CIK 4 yeniden takılan klavyeden komut
+USB_CIK 5 dosya okunurken çıkarıldı, kabuk geri geldi
+USB_CIK 6 hub ve alt aygıtları ayrıldı
+USB_CIK 1 boşta depo, kirli bit korundu 1
+USB_CIK 2 aynı depo yeniden bulundu
+USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir
+USB_CIK 4 yeniden takılan klavyeden komut
+USB_CIK 5 dosya okunurken çıkarıldı, kabuk geri geldi
+USB_CIK 6 hub ve alt aygıtları ayrıldı
+
+Gerçek QEMU önce hub EP0 isteği beklerken kök port bağlantısının kesildiğini gösterdi (beklenen tür 32, yuva 1, dönüş evresi 85). Fiziksel CCS sıfırsa bekleyen denetim aktarımı iptal ediliyor. Alt yuvalar en derinden başlayarak kapatılıyor. Çıkarılan neslin kirli dosya sistemi eşitlenmiyor. Yeni kapının 240 sn toplam süresi ve sonlandırma için 10 sn ek süresi var.
+
+Mutasyonda boştaki sökülmüş dosyaya erişim “usb bellek cikarildi” yerine “usb zaman asimi” verdi. Aynı bozulmuş çekirdekte READ(10) izinden sonra diski ayırınca BOT kendi zaman aşımını uyguladı. Süresiz askıda kalma gözlenmedi. Hostun çıkardığı depoyu hâlâ “USB 2 46f4:0001 8” olarak sayan konuk, envanter karşılaştırmasını bozdu.

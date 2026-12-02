@@ -75,7 +75,7 @@ küresel değişken be_kayit: tam64=0;
 küresel değişken be_zil: tam64=0;
 küresel değişken be_bagli: tam64=0;
 küresel değişken be_kok: tam32=0;
-küresel değişken be_kok_degisti: tam32=0;
+küresel değişken bh_kok_bekliyor: tam32=0;
 küresel değişken be_paket: tam32=0;
 küresel değişken be_zlp: mantıksal=yanlış;
 çıplak işlev be_iste(r: tam64,boy: tam64) {
@@ -128,7 +128,7 @@ küresel değişken be_zlp: mantıksal=yanlış;
     eğer (w&1) != dongu { ver yanlış; }
     // Port değişikliği iki HID isteğinden bağımsızdır. ERDP ilerlemezse klavye de susar.
     eğer ((w>>10)&63) == 34 {
-        eğer be_kok>0 ve ((kem_mmio_oku64(p)>>24)&255)==(be_kok olarak tam64) { be_kok_degisti=1; }
+        bh_kok_bekliyor=1;
         bh_ilerlet(taban,bas,dongu); ver doğru; }
     eğer ((w>>10)&63) != 32 { ver yanlış; }
     değişken trb: tam64 = kem_mmio_oku64(p);
@@ -526,6 +526,25 @@ işlev bd_baglanti_bekle(bar: tam64, cl: tam64, adet: tam32) -> Dizi<mantıksal>
     }
     ver hazir;
 }
+// Denetim aktarımındaki hub fiziksel kök porttan sökülürse EP0 olayı gelmeyebilir.
+// Komut halkası çalışmaya devam eder; bağlı alt ağacı Disable Slot ile topla.
+işlev bh_kontrol_ayrildi(x: &değişken XhciDurum,bar: tam64) -> mantıksal {
+    eğer x.bek_tur != 32 veya x.bek_uc != 1 veya x.sonra != 85 { ver yanlış; }
+    için a: x.aygitlar {
+        eğer a.yuva == x.yuva ve a.port > 0 ve a.port <= x.c.port_sayisi {
+            değişken adr: tam64=bar+(x.c.caplength olarak tam64)+1024+16*((a.port-1) olarak tam64);
+            eğer (kem_mmio_oku32(adr)&1) != 0 { ver yanlış; }
+            güvensiz {
+                bh_kok_bekliyor=1; bh_bas=x.olay.bas olarak tam64; bh_dongu=0;
+                eğer x.olay.dongu { bh_dongu=1; }
+                eğer bd_usb_olay==x.olay.taban { bd_usb_konum_koy(x.olay.taban,x.olay.bas,x.olay.dongu); }
+            }
+            x.evre=100;
+            ver doğru;
+        }
+    }
+    ver yanlış;
+}
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     değişken hazir: Dizi<mantıksal> = [];
@@ -542,13 +561,18 @@ işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> 
                 } }
                 ver tamam(doğru);
             }
-            GcIstek::Hata(e) => { ver hata(e); }
+            GcIstek::Hata(e) => {
+                eğer bh_kontrol_ayrildi(x,bar) { ver hata("USB denetim aktariminda aygit cikarildi"); }
+                kap_dok("XHCI_YONET_HATA",x.bek_tur olarak tam64,x.yuva olarak tam64,x.sonra olarak tam64);
+                ver hata(e);
+            }
             GcIstek::BellekOku(a,n) => {
                 güvensiz { eğer bh_halka != 0 ve n == 16 ve a == x.olay.taban+(x.olay.bas olarak tam64)*16 {
                     değişken d: tam64 = 0; eğer x.olay.dongu { d=1; }
                     iken bh_tuket(x.olay.taban,x.olay.bas olarak tam64,d) {
                         d=bh_dongu; x.olay.bas=bh_bas olarak tam32; x.olay.dongu=d != 0;
                     }
+                    eğer bh_kok_bekliyor != 0 ve bh_kontrol_ayrildi(x,bar) { ver hata("USB denetim aktariminda aygit cikarildi"); }
                     a=x.olay.taban+(x.olay.bas olarak tam64)*16;
                 } }
                 y=bm_yurut(bar,GcIstek::BellekOku(a,n));
@@ -585,16 +609,14 @@ işlev bh_onay(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,degisim:
     }
     ver tamam(doğru);
 }
-işlev bh_alt_kaldir(x: &değişken XhciDurum,bar: tam64,h: XhciAygit,port: tam32) -> sonuç<mantıksal,metin> {
-    değişken rota: tam32 = 0;
-    eşleş hub_rota(h.rota,h.derinlik,port) { hata(e) => { ver hata(e); } tamam(v) => { rota=v; } }
-    değişken maske: tam32 = (1<<((h.derinlik+1)*4))-1;
+// Alt ağaç, en derin yuvadan köke doğru kapatılır. Nesil artışı eski FAT tanıtıcısını ayırır.
+işlev bh_yolu_kaldir(x: &değişken XhciDurum,bar: tam64,kok: tam32,derinlik: tam32,maske: tam32,rota: tam32) -> sonuç<mantıksal,metin> {
     değişken d: tam32 = 5;
-    iken d > h.derinlik {
+    iken d >= derinlik {
         değişken j: tam32 = 0;
         iken j < dizi_boyut(x.aygitlar) {
             değişken a: XhciAygit = dizi_al(x.aygitlar,j);
-            eğer a.yuva != 0 ve a.port == h.port ve a.derinlik == d ve (a.rota&maske) == rota {
+            eğer a.yuva != 0 ve a.port == kok ve a.derinlik == d ve (a.rota&maske) == rota {
                 bh_yonet_bas(x);
                 eşleş xhci_alt_birak(x,j) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 eşleş bd_xsur(bar,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -615,6 +637,12 @@ işlev bh_alt_kaldir(x: &değişken XhciDurum,bar: tam64,h: XhciAygit,port: tam3
         d=d-1;
     }
     ver tamam(doğru);
+}
+işlev bh_alt_kaldir(x: &değişken XhciDurum,bar: tam64,h: XhciAygit,port: tam32) -> sonuç<mantıksal,metin> {
+    değişken rota: tam32 = 0;
+    eşleş hub_rota(h.rota,h.derinlik,port) { hata(e) => { ver hata(e); } tamam(v) => { rota=v; } }
+    değişken maske: tam32 = (1<<((h.derinlik+1)*4))-1;
+    ver bh_yolu_kaldir(x,bar,h.port,h.derinlik+1,maske,rota);
 }
 işlev bh_port_tara(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,ilk: mantıksal) -> sonuç<mantıksal,metin> {
     değişken durum: tam64 = 0;
@@ -667,7 +695,7 @@ işlev bh_hublari_kur(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
 }
 // Bir hub için bekleyen IN tamamlanana kadar yeni TRB hazırlanmaz.
 küresel değişken bh_hub_bekliyor: tam32 = 0;
-çıplak işlev bh_hub_olayi() -> mantıksal { ver bh_hub_bekliyor != 0 veya be_kok_degisti!=0; }
+çıplak işlev bh_hub_olayi() -> mantıksal { ver bh_hub_bekliyor != 0 veya bh_kok_bekliyor!=0; }
 işlev bh_hub_dinle(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(x.aygitlar) {
@@ -753,7 +781,7 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
      eşleş bd_yeni(metin_birlestir("usb",tam_metin(ui olarak tam64)),xb,ay) { hata(e) => { ver hata(e); } tamam(d) => {
       değişken depo: BlokDonanim = d;
       depo.usb_portsc=xb+(x.c.caplength olarak tam64)+1024+((a.port-1) olarak tam64)*16;
-      eğer a.derinlik > 0 { depo.nesil_adres=a.dma+8192; depo.nesil=kem_mmio_oku64(depo.nesil_adres); }
+      depo.nesil_adres=a.dma+8192; depo.nesil=kem_mmio_oku64(depo.nesil_adres);
       dizi_ekle(ds,depo); a.depo_bagli=doğru; dizi_yaz(x.aygitlar,i,a);
      } }
    } } ui=ui+1;

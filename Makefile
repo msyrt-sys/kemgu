@@ -5911,3 +5911,8 @@ calistir_x86_usb_cok_uc: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_usb_matris
 calistir_x86_usb_matris: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=usb_aygit_matris bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_usb_cikar_tak
+test_tumu: calistir_x86_usb_cikar_tak
+calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=usb_cikar_tak timeout -k 10s 240s bash test/bm_x86_surec_harness.sh

@@ -24,3 +24,7 @@ Aynı aygıttaki altı ucun DCI ve DMA adresleri bağımsız sınandı. BOT/ECM 
 
 İki xHCI denetleyicisinde on USB topolojisi her iki derleyiciyle çalıştı. Her hücrede klavye girdisi ve önyükleme bölümü doğrulandı. CCID tanımlayıcısının HID sanılması ve iki IN halkasının çakışması ayrı ayrı yakalandı. Ara tam takım kırmızı döndü. Ayrı koşumlar ve kök nedenler bulgulara işlendi. Yirmi hücre koşumu 5,83–12,16 sn sürdü. İkinci IN halkası bozulan iki uç aynı DMA adresini (66453568) verdi. Son ara takım 29 dk 37 sn, rc=2 (16 hedef). Disk zaman aşımı 1 IOPS ile bağımsız üretildi. Düzeltmeden sonra her iki derleyicide 1 ve 8 IOPS koşumlarında üçer fiziksel okuma ve çalışan MSI-X vektörü ölçüldü.
 Son düzeltmeyle on altı kırmızı hedefin tamamı bağımsız tekrarda rc=0 verdi. Ortak kapılar geçti. Süre 105 dakika.
+
+## Bölüm 6 — USB kök portunun alt aygıtlarını güvenle ayır
+
+USB disk ve klavye söküp takma, SCSI READ(10) sürerken diski sökme ve hub ile alt ağacını ayırma senaryoları C ve self-host derleyicilerinde geçti (6 × 2). İmajın kirli biti 1 kaldı. Shift basılıyken USB klavye ayrıldıktan sonra PS/2’den, yeniden bağlandıktan sonra USB’den komut çalıştı. Hub değişim bildirimi engellendiğinde kapı kırmızı oldu. Sökme sırasında okuma 1,003 sn’de zaman aşımıyla kabuğa döndü ve bağımsız kontrolde sökülen disk konuk envanterinde kaldı. Ortak kapılar geçti. Süre 226 dakika.

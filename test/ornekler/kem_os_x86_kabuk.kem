@@ -127,6 +127,15 @@ işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
     güvensiz { kl_arayuz=arno; kl_hid_indeksi=kl; bh_fare_indeks=fa; }
     ver tamam(doğru);
 }
+// Ayrılan klavyenin bırakma raporu gelmeyebilir. Kilitler ve düzen kullanıcıya aittir.
+işlev kl_aygit_degisti(h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {
+    güvensiz { *h=hid_klavye_yeni(); }
+    tr.sol_shift=yanlış; tr.sag_shift=yanlış; tr.ctrl=yanlış; tr.alt=yanlış; tr.altgr=yanlış;
+    tr.e0=yanlış; tr.kilit_basili=0; tr.dizi_adimi=0; tr.kisayol_basili=yanlış;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(tr.basili) { dizi_yaz(tr.basili,i,0); i=i+1; }
+    güvensiz { kt_kod=0; }
+}
 işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &değişken KlavyeDurumu,eski: tam32) {
     değişken yeni: tam32 = klavye_led(tr,indeks >= 0);
     eğer yeni == eski { ver; }
@@ -485,8 +494,8 @@ işlev kd_sync(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(d.baglar) {
         değişken k: KabukBag = dizi_al(d.baglar,i);
-        eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
-        eğer k.kirli {
+        eğer kd_hub_bagli(d,k.indeks) ve k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
+        eğer kd_hub_bagli(d,k.indeks) ve k.kirli {
             eşleş kd_durum(d,&değişken k,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
             dizi_yaz(d.baglar,i,k);
         }
@@ -846,8 +855,8 @@ işlev ks_sonlandir(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ver ks_birak(y,b);
 }
 işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64) -> sonuç<mantıksal,metin> {
-    eşleş ag_ecm_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken once: tam32=kd_bagli_say(d);
+    eşleş kd_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);
     eğer kd_bagli_say(d)!=once { kd_bag_degisti(); }
     eşleş olay { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -867,7 +876,9 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                 değişken i: tam32 = y olarak tam32;
                 değişken b: KsvBaglam = dizi_al(p.baglamlar,i);
                 eğer bh_hub_olayi() {
+                    değişken eski_klavye: tam32=kl_indeks();
                     eşleş kd_hub_olayi(&değişken b.disk,x,b.xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
+                    eğer eski_klavye!=kl_indeks() { kl_aygit_degisti(h,tr); }
                 }
                 b.klavye_indeksi=kl_indeks();
                 // İlk kullanıcı dilimini hemen başlat. Süren veya girdi bekleyen
@@ -1473,26 +1484,25 @@ işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
         }
     }
 }
-işlev ag_ecm_kok_olayi(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
+işlev kd_kok_olayi(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
     güvensiz {
-        eğer be_kok_degisti==0 { ver tamam(yanlış); } be_kok_degisti=0;
-        değişken adres: tam64=bar+(x.c.caplength olarak tam64)+1024+16*((be_kok-1) olarak tam64);
-        değişken durum: tam64=kem_mmio_oku32(adres);
-        kem_mmio_yaz32(adres,(durum&234930688)|(durum&16646144));
-        değişken i: tam32=0;
-        iken i<dizi_boyut(x.aygitlar) {
-            değişken a: XhciAygit=dizi_al(x.aygitlar,i);
-            eğer a.yuva>0 ve a.port==be_kok ve a.derinlik==0 {
-                eğer (durum&1)!=0 ve (durum&131072)==0 { ver tamam(yanlış); }
-                bh_yonet_bas(x); eşleş xhci_alt_birak(x,i) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-                eşleş bd_xsur(bar,x) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-                be_kayit=0; be_bagli=0; ag_ecm_adres(yanlış);
+        eğer bh_kok_bekliyor == 0 { ver tamam(yanlış); }
+        bh_kok_bekliyor=0;
+        değişken port: tam32 = 1;
+        iken port <= x.c.port_sayisi {
+            değişken adr: tam64=bar+(x.c.caplength olarak tam64)+1024+((port-1) olarak tam64)*16;
+            değişken durum: tam64=kem_mmio_oku32(adr);
+            eğer (durum&16646144) != 0 { kem_mmio_yaz32(adr,(durum&234930688)|(durum&16646144)); }
+            eğer (durum&131072) != 0 {
+                eşleş bh_yolu_kaldir(x,bar,port,0,0,0) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                eğer port == be_kok ve be_kayit == 0 { be_bagli=0; ag_ecm_adres(yanlış); }
+                eğer (durum&1) != 0 {
+                    bh_yonet_bas(x);
+                    eşleş xhci_kok_baslat(x,port) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    eşleş bd_xsur(bar,x) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
             }
-            i=i+1;
-        }
-        eğer (durum&1)!=0 {
-            bh_yonet_bas(x); eşleş xhci_kok_baslat(x,be_kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            eşleş bd_xsur(bar,x) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            port=port+1;
         }
         ver tamam(doğru);
     }
@@ -3216,7 +3226,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eşleş kd_hub_olayi(d,x,xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
         }
         eğer indeks != kl_indeks() {
-            indeks=kl_indeks(); h=hid_klavye_yeni(); güvensiz { kt_kod=0; }
+            indeks=kl_indeks(); kl_aygit_degisti(&değişken h,&değişken tr);
         }
         eğer indeks >= 0 {
             eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }

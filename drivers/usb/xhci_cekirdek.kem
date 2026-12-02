@@ -129,7 +129,7 @@ genel işlev xhci_alt_baslat(s: &değişken XhciDurum, indeks: tam32, port: tam3
 genel işlev xhci_alt_birak(s: &değişken XhciDurum, indeks: tam32) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya indeks < 0 veya indeks >= dizi_boyut(s.aygitlar) { ver hata("xhci birakma durumu"); }
     değişken a: XhciAygit = dizi_al(s.aygitlar,indeks);
-    eğer a.yuva == 0 veya (a.derinlik == 0 ve a.ecm.denetim < 0) { ver hata("xhci alt yuva yok"); }
+    eğer a.yuva == 0 { ver hata("xhci alt yuva yok"); }
     s.yuva=a.yuva; ver komut_kur(s,10,0,a.yuva,87);
 }
 işlev baglam(s: &değişken XhciDurum, son: tam32) -> sonuç<Dizi<dtam8>,metin> {
