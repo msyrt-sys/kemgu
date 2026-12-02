@@ -1,0 +1,21 @@
+// RHO_BEKLE: 0,0,1
+// [D-886] G28 — SEMBOL TABLOSU yerleşikleri (C `EKLE_BUILTIN`: `metin_uzunluk`, `tam_metin` …) P4'te
+// DOLAYLI sayılır → kanıt düşer (bayrak 0, bölge sızar ama UAF yok). Self önceden bunları kanıtlı
+// sayıyordu (C 0, self 1 — parite farkı). Üçüncü görev AYRILMIŞ yerleşik (`dizi_boyut`, sembolsüz)
+// kullanır → kanıt tutar (POZİTİF; yoksa "her yerleşiği reddet" sabotajı kapıdan geçerdi).
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    eşleş görev_başlat(|| { değişken n: tam32 = metin_uzunluk("ab"); ver n; }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 1; }
+    }
+    eşleş görev_başlat(|| { değişken m: metin = tam_metin(5); ver metin_uzunluk(m); }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 1; }
+    }
+    eşleş görev_başlat(|| { değişken d: Dizi<tam32> = [1, 2]; ver dizi_boyut(d); }) {
+        tamam(g) => { t = t + görev_birleştir(g); }
+        hata(h) => { ver 1; }
+    }
+    ver t + 37;   // 2 + 1 + 2 + 37 = 42
+}
