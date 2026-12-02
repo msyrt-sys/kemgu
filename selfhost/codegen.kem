@@ -9678,6 +9678,14 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
             // yeri) kapsam KAPANIR (`rho_dis_kapsam_mi`).
             eğer rho_ihlal_tara(p, fgov, fi, derinlik + 1) { ver doğru; }
         }
+        // [D-886] G28: SEMBOL TABLOSU YERLEŞİĞİ (C `EKLE_BUILTIN`: metin_*/dosya_*/kilit_*/…) → DENY (C aynası:
+        // "sembol var ama işlev kaydı yok" dalı). `builtin_kdl_ad` C'nin 82 sembol yerleşiğinin TAMAMINI
+        // tanır ve hiçbiri ayrılmış değildir (ölçüldü); ayrılmış dil içi yerleşikler (`dizi_*`, `kanal_*`)
+        // sembolsüzdür, yukarıdaki P2/P5/P6 kurallarıyla geçer. Öncesinde self bunları kanıtlı sayıyordu
+        // (görevde `metin_uzunluk`: C bayrak 0, self 1 — parite farkı; güvenli taraf C'nin DENY'idir).
+        eğer (fi < 0) ve metin_esit(ha, "TANIMLAYICI") ve (metin_esit(builtin_kdl_ad(fad), "") == yanlış) {
+            ver doğru;
+        }
         // Argümanları da tara (iç lambda/çağrı olabilir).
         değişken ai: tam32 = 1;
         iken ai < cs {
