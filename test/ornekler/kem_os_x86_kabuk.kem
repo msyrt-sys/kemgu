@@ -3370,9 +3370,28 @@ işlev kh_kur(bar: tam64,x: &değişken XhciDurum) {
         }
     }
 }
+// TANI: tarama sonrası her kök portun PORTSC'si (CCS bit0, PED bit1, PR bit4, PLS bit5-8, PP bit9, hız bit10-13).
+işlev xhci_port_dok(xb: tam64) {
+    eğer xb == 0 { ver; }
+    değişken cl: tam64 = kem_mmio_oku32(xb)&255;
+    değişken n: tam64 = (kem_mmio_oku32(xb+4)>>24)&255;
+    değişken i: tam64 = 1;
+    iken i <= n {
+        değişken v: tam64 = kem_mmio_oku32(xb+cl+1024+(i-1)*16);
+        değişken s: metin = metin_birlestir(kd_tamsayi("XHCI_PORT",i)," portsc=");
+        s=metin_birlestir(s,kd_hex_n(v,8));
+        s=kd_tamsayi(metin_birlestir(s," ccs"),v&1); s=kd_tamsayi(metin_birlestir(s," pls"),(v>>5)&15);
+        s=kd_tamsayi(metin_birlestir(s," pp"),(v>>9)&1); s=kd_tamsayi(metin_birlestir(s," hiz"),(v>>10)&15);
+        bm_yaz(s);
+        i=i+1;
+    }
+}
 işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     tani(ke, "xhci baslat + usb tarama (bd_xsur)");
-    eğer xb != 0 { eşleş bd_xsur(xb,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eğer xb != 0 { eşleş bd_xsur(xb,x) { hata(e) => { xhci_port_dok(xb); ver hata(e); } tamam(v) => { } }
+        xhci_port_dok(xb);
+        değişken usb_n: tam32 = 0; için a: x.aygitlar { eğer a.yuva != 0 { usb_n=usb_n+1; } }
+        bm_yaz(kd_tamsayi("XHCI_AYGIT sayisi",usb_n olarak tam64));
         tani(ke, "usb hub kurulumu");
         eşleş bh_hublari_kur(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }

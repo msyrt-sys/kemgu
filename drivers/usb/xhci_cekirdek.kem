@@ -210,7 +210,7 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         ekle(s,GcIstek::Yaz32(s.c.rtsoff+40,1)); ekle(s,GcIstek::Yaz64(s.c.rtsoff+48,s.dma+12288)); ekle(s,GcIstek::Yaz64(s.c.rtsoff+56,s.olay.taban));
         ekle(s,GcIstek::Yaz32(s.c.caplength olarak tam64,1)); ekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); s.evre=7; ver GcIstek::Bekle(0);
     }
-    eğer s.evre == 7 { eğer (y.deger&4096) != 0 { ver hata_ver(s,"xhci denetleyici hatasi"); } eğer (y.deger&1) != 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.evre=9; }
+    eğer s.evre == 7 { eğer (y.deger&4096) != 0 { ver hata_ver(s,"xhci denetleyici hatasi"); } eğer (y.deger&1) != 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.evre=9; ver GcIstek::Bekle(500000); }   // TANI: gerçek donanımda HCRST sonrası bağlantı (USB2 debounce / USB3 link eğitimi) ~100-300 ms sürer; hemen taranırsa her port CCS=0 görünür
     eğer s.evre == 9 { eğer s.port > s.c.port_sayisi { s.evre=100; ver GcIstek::Bitti; } s.evre=10; s.bekleme=0; ver GcIstek::Oku32((s.c.caplength olarak tam64)+1024+((s.port-1) olarak tam64)*16); }
     eğer s.evre == 10 {
         eğer (y.deger&1) == 0 { eğer s.tek_port { s.tek_port=yanlış; s.evre=100; ver GcIstek::Bitti; } s.port=s.port+1; s.evre=9; ver GcIstek::Bekle(0); }
