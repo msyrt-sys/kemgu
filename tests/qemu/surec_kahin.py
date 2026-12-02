@@ -11,6 +11,7 @@ import subprocess
 import time
 from hashlib import sha256
 from contextlib import contextmanager
+from dalga12_imaj import veri_haricinde_ozet
 from pathlib import Path
 
 from dalga12_fat import Fat
@@ -320,13 +321,15 @@ def tekrar_kos(c, exe, bos):
 
 
 @contextmanager
-def diskleri_koru(once, esp_bolum, esp):
+def diskleri_koru(once, esp_bolum, esp, veri, kullanici):
     # Seri kâhini önce kırılsa da gerçek disk mutasyonu mutlaka ölçülür.
     try:
         yield
     finally:
         assert all(sha(p) == h for p, h in once.items()), "salt okunur disk SHA256 değişti"
         assert sha256(esp_bolum.read()).digest() == esp, "ESP SHA256 değişti"
+        if kullanici is not None:
+            assert veri_haricinde_ozet(veri)==kullanici, "Kullanıcı dosyaları değişti"
 
 
 def kos(w, tekrar, senaryo, ilk=1):
@@ -341,10 +344,11 @@ def kos(w, tekrar, senaryo, ilk=1):
         usb, nvme, sata = imajlar(w, programlar)
         if kip.startswith("v1"): usb_dogrula(w,usb,programlar)
         once = {p.disk: sha(p.disk) for p in (nvme, sata)}
+        kullanici=None
         if kip not in ("kaynak-editor","yazma","duzenle-icerik","duzenle","gezgin","v1","v1-kesinti"):
-            once[usb[0].disk] = sha(usb[0].disk)
+            kullanici=veri_haricinde_ozet(usb[1])
         esp = sha256(usb[0].read()).digest()
-        with diskleri_koru(once, usb[0], esp), boot(w, usb[0], nvme, sata, smp=smp, klavye="ps2" if kip in ("tus-ps2","ekran-ps2") else "usb", fare="usb" if kip in ("ekran-usb","gezgin-salt","gezgin","v1","v1-kesinti") else "ps2") as (q, p, seri):
+        with diskleri_koru(once, usb[0], esp, usb[1], kullanici), boot(w, usb[0], nvme, sata, smp=smp, klavye="ps2" if kip in ("tus-ps2","ekran-ps2") else "usb", fare="usb" if kip in ("ekran-usb","gezgin-salt","gezgin","v1","v1-kesinti") else "ps2") as (q, p, seri):
             c = SurecConsole(w, q, p, seri)
             if smp:
                 cpular = q.call("query-cpus-fast")

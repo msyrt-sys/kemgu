@@ -29,7 +29,7 @@ kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay };
 kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir };
-kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, yazma_izni };
+kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 // Bare-metal xHCI + BOT: FAT32 metadata'sı ve dosya sektörleri ayrı okunur.
@@ -149,8 +149,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; cwd: metin; uyari: metin; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,cwd:"/",uyari:"" }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"" }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -358,6 +358,7 @@ işlev kd_hub_bagli(d: &değişken KabukDisk,i: tam32) -> mantıksal {
 }
 işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken eski_kok: tam32=d.kok;
+    d.veri=-1;
     değişken acilis: seçimlik<AcilisBolumu> = hiç;
     eşleş uefi_acilis_bolumu() {
         hata(e) => { bm_yaz(metin_birlestir("UYARI ",e)); }
@@ -396,6 +397,9 @@ işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     }
     eğer eslesme == 1 {
         değişken k: KabukBag = dizi_al(d.baglar,d.kok);
+        değişken adaylar: Dizi<BagBolum> = [];
+        için aday: d.baglar { dizi_ekle(adaylar,aday.kayit.bolum); }
+        d.veri=acilis_verisi(adaylar,d.kok);
         k.kayit.kok=doğru;
         dizi_yaz(d.baglar,d.kok,k);
         bm_yaz(metin_birlestir("ACILIS_BOLUMU ",k.kayit.ad));
@@ -2790,6 +2794,73 @@ işlev kd_log_baytlari() -> Dizi<dtam8> {
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+işlev kd_kayit_yolu(d: &değişken KabukDisk,no: tam32) -> KabukYol {
+    değişken ad: metin = "/kayit/acilis.txt";
+    eğer no > 0 { ad=metin_birlestir("/kayit/acilis.",metin_birlestir(tam_metin(no olarak tam64),".txt")); }
+    ver KabukYol { indeks:d.veri,yol:ad };
+}
+
+işlev kd_kayit_var(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
+    eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(v) => {
+        değişken f: FatSektor = v;
+        eşleş kv_bilgi(d,y,&değişken f) {
+            tamam(g) => { ver tamam(doğru); }
+            hata(e) => { eğer bm_esit(e,"bulunamadi") { ver tamam(yanlış); } ver hata(e); }
+        }
+    } }
+}
+
+işlev kd_kayit_yaz(d: &değişken KabukDisk,y: KabukYol,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eşleş kd_kayit_var(d,y) { hata(e) => { ver hata(e); } tamam(varmi) => {
+        eğer varmi { ver kd_mutasyon(d,y,FatYazIslem::Degistir(b)); }
+        ver kd_mutasyon(d,y,FatYazIslem::Yaz(b));
+    } }
+}
+
+işlev kd_kayit_dondur(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer ilk {
+        değişken dizin: KabukYol = KabukYol { indeks:d.veri,yol:"/kayit" };
+        eşleş kd_kayit_var(d,dizin) { hata(e) => { ver hata(e); } tamam(varmi) => {
+            eğer değil varmi { eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) { hata(e) => { ver hata(e); } tamam(v) => { } } }
+        } }
+        // Her hedefi kopyala. Sonraki kaynak ancak başarılı yazmadan sonra değişir.
+        değişken i: tam32 = 4;
+        iken i > 0 {
+            değişken src: KabukYol = kd_kayit_yolu(d,i-1);
+            eşleş kd_kayit_var(d,src) { hata(e) => { ver hata(e); } tamam(varmi) => {
+                eğer varmi {
+                    eşleş kd_icerik(d,src) { hata(e) => { ver hata(e); } tamam(b) => {
+                        eşleş kd_kayit_yaz(d,kd_kayit_yolu(d,i),b) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                    } }
+                }
+            } }
+            i=i-1;
+        }
+    }
+    ver kd_kayit_yaz(d,kd_kayit_yolu(d,0),kd_log_baytlari());
+}
+
+işlev kd_acilis_kaydi(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer d.veri < 0 { ver tamam(yanlış); }
+    değişken k: KabukBag = dizi_al(d.baglar,d.veri);
+    eğer k.kesik veya değil kd_hub_bagli(d,k.indeks) { ver hata("veri bolumu ayrildi"); }
+    eğer ilk { eşleş kd_oku(d,k.indeks,k.bolum.bas,1) { hata(e) => { ver hata(e); } tamam(bp) => {
+        eğer (oku_u8(bp,65)&1) != 0 { d.veri=-1; ver hata("kirli FAT32; kayit ertelendi"); }
+    } } }
+    değişken izin: mantıksal = k.yazilabilir;
+    eşleş kd_durum(d,&değişken k,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    k.yazilabilir=doğru;
+    dizi_yaz(d.baglar,d.veri,k);
+    değişken r: sonuç<mantıksal,metin> = kd_kayit_dondur(d,ilk);
+    k=dizi_al(d.baglar,d.veri);
+    k.yazilabilir=izin;
+    dizi_yaz(d.baglar,d.veri,k);
+    eşleş r { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_durum(d,&değişken k,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    dizi_yaz(d.baglar,d.veri,k);
+    ver tamam(doğru);
+}
+
 işlev kd_log(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken veri: Dizi<dtam8> = kd_log_baytlari();
     değişken pos: tam32 = kd_bosluk(arg);
@@ -3209,6 +3280,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken kayip1: tam64 = 0;değişken kayip12: tam64 = 0;değişken irqhata: tam64 = 0;
     güvensiz { eğer kap_tsc_bas != 0 { bm_yaz(metin_birlestir("ACILIS_CEVRIM_MS ",tam_metin(kap_tsc_ms))); } }
     kap_damga("kabuk");
+    eşleş kd_acilis_kaydi(d,doğru) { hata(e) => { bm_yaz(metin_birlestir("UYARI acilis kaydi ",e)); } tamam(v) => { } }
     güvensiz { kem_tani_canli=yanlış; }
         ekran_cift_yaz("KEMGU-OS kabuk v0");
         eğer d.kok >= 0 {
@@ -3286,6 +3358,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } değilse { eşleş satir_olay(&değişken satir,o) { hiç => { ke_girdi(ke,satir); } değer(s) => {
             ekran_ayna_yaz(metin_birlestir("> ", s));
             eğer bm_esit(s,"kapat") veya bm_esit(s,"yenidenbaslat") {
+                eşleş kd_acilis_kaydi(d,yanlış) { hata(e) => { bm_yaz(metin_birlestir("UYARI kapanis kaydi ",e)); } tamam(v) => { } }
                 eşleş kd_sync(d) {
                     hata(e) => { kabuk_hata(e); }
                     tamam(v) => {

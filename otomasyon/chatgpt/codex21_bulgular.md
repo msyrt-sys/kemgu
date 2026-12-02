@@ -183,3 +183,34 @@ ERKEN_GOP 0 GOP renkleri ve seri kayıt geçti
 GOP RGBX/BGRX ve BitMask renkleri fiziksel kanal maskelerine göre paketlenir. Portatif C kapısı RGB565 ile kanalları yer değiştirmiş bir 32 bit maskeyi denetler. QEMU standart VGA ölçümünde çerçeve tamponu PCI'nin 32 bit BAR'ındadır. 4 GiB üstü çerçeve tamponunda fiziksel görüntü alma doğrulaması henüz yoktur.
 QEMU `query-pci` ile VGA, secondary-vga ve bochs-display için 16 MiB BAR0, virtio-vga için 8 MiB BAR0 ölçüldü. Dördünde de BAR0 32 bit. virtio-vga'nın 64 bit BAR2'si 16 KiB. Bu ölçümle yüksek adresli bir GOP görüntüsü elde edilmedi. İlk C derleyicisi koşumunda tanı yazıcısı RDI’yi değiştirdiği için seri baytları bozuldu. Dört #UD ekranı yine doğruydu. Çağrıda RDI saklanarak düzeltildi.
 IDT adım 1 sonrasına taşındığında firmware #UD kaydı var, KEMGU hata ekranı rengi 0 piksel.
+
+## Bölüm 9 — Açılış günlüğünü önyükleme diskinin veri bölümünde döndür
+
+2 GiB'a büyütülmüş USB imajı altı defa açıldı. İki derleyicide açık oturuma özgü damga klavyeden girildi ve dört önceki günlüğün baytları bağımsız FAT okuyucusuyla denetlendi. Her kapanıştan sonra fsck ve FSInfo denetimleri geçti. Aygıt kimliği koşulu kaldırıldığında yabancı veri bölümlerini içeren seçim testi exit=2 verdi. Panikte kesilmiş bir disk yazımıyla yarışmamak için son güvenli açılış kaydı korunur.
+HATA[C çalıştır] tests/drivers/fs/acilis_verisi_test.kem exit=2
+FSCK kayit0 rc=0
+ACILIS_KAYDI tur=1 boy=1965 USB=2GiB
+FSCK kayit1 rc=0
+ACILIS_KAYDI tur=2 boy=1967 USB=2GiB
+FSCK kayit2 rc=0
+ACILIS_KAYDI tur=3 boy=1965 USB=2GiB
+FSCK kayit3 rc=0
+ACILIS_KAYDI tur=4 boy=1964 USB=2GiB
+FSCK kayit4 rc=0
+ACILIS_KAYDI tur=5 boy=1965 USB=2GiB
+FSCK kayit5 rc=0
+ACILIS_KAYDI tur=6 boy=1965 USB=2GiB
+FSCK kayit0 rc=0
+ACILIS_KAYDI tur=1 boy=1964 USB=2GiB
+FSCK kayit1 rc=0
+ACILIS_KAYDI tur=2 boy=1967 USB=2GiB
+FSCK kayit2 rc=0
+ACILIS_KAYDI tur=3 boy=1965 USB=2GiB
+FSCK kayit3 rc=0
+ACILIS_KAYDI tur=4 boy=1965 USB=2GiB
+FSCK kayit4 rc=0
+ACILIS_KAYDI tur=5 boy=1965 USB=2GiB
+FSCK kayit5 rc=0
+ACILIS_KAYDI tur=6 boy=1965 USB=2GiB
+
+C21-001. İkinci açılışta self-host çekirdeğinin ürettiği `/kayit/acilis.txt` ve `/kayit/acilis.1.txt` aynı 11 baytlık `ACILIS~1TXT` adını taşıdı. `fsck.fat -n` bu iki dizin girdisini saptayıp 1 döndü. QEMU tanısında aday ve mevcut ad aynıydı (`IZ_AD ACILIS~1TXT / ACILIS~1TXT | . | .. | ACILIS~1TXT`). Aynı FAT dizin sektörünü bağımsız konak testinde kullanan iki derleyici doğru `ACILIS~2TXT` adını seçti. Çıplak çekirdeğin self-host LLVM çıktısında `var_mi` tanımı üç işaretçi (`rho`, ad, mevcut) alırken iki çağrısı yalnız ad ve mevcut işaretçilerini aktarıyordu. USB HID sürücüsünde de `var_mi` adlı, bölge parametresi almayan bir yardımcı var. Yalnız FAT yardımcısının adını `fat_kisa_ad_kullanimda` yapmak self-host çekirdeğinin her iki çağrısına da `%rho` eklemesini sağladı. Derleyici kaynaklarında değişiklik yapılmadı. İki farklı isimli dosyanın 8.3 kısa ad çakışmasını bağımsız fsck ve ayrı oturum damgaları sınadı.

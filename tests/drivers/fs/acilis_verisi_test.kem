@@ -1,0 +1,17 @@
+kullan drivers::fs::bagla::{ BagBolum, acilis_verisi };
+işlev bol(t: metin,n: tam32,esp: mantıksal) -> BagBolum {
+    ver BagBolum { aygit:t,aygit_no:n,bolum_no:1,lba:2048,seri:42,esp:esp };
+}
+işlev main() -> tam32 {
+    değişken bs: Dizi<BagBolum> = [];
+    dizi_ekle(bs,bol("nvme",0,yanlış));
+    dizi_ekle(bs,bol("usb",0,doğru));
+    dizi_ekle(bs,bol("usb",1,yanlış));
+    eğer acilis_verisi(bs,1) != -1 { ver 1; }
+    dizi_ekle(bs,bol("usb",0,yanlış));
+    eğer acilis_verisi(bs,1) != 3 { ver 2; }
+    eğer acilis_verisi(bs,-1) != -1 veya acilis_verisi(bs,3) != -1 { ver 3; }
+    dizi_ekle(bs,bol("usb",0,yanlış));
+    eğer acilis_verisi(bs,1) != -1 { ver 4; }
+    ver 0;
+}

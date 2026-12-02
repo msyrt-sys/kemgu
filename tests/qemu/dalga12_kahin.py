@@ -353,7 +353,9 @@ def check_identity(c,part):
 
 def run(w,mode):
     usb,nvme,sata=images(w,mode)
-    before={p.disk:sha(p.disk) for p in [usb[0],nvme,sata]}
+    from dalga12_imaj import veri_haricinde_ozet
+    before={p.disk:sha(p.disk) for p in (nvme,sata)}
+    korunan=veri_haricinde_ozet(usb[1]) if mode=='gpt' else None
     if mode == 'mbr':
         from dalga12_fat import Fat
         def dosyalar(fat, yol=''):
@@ -391,6 +393,8 @@ def run(w,mode):
         q.call('quit')
         assert p.wait(timeout=5)==0
     assert before=={d:sha(d) for d in before}
+    if korunan is not None:
+        assert veri_haricinde_ozet(usb[1])==korunan
     print(f'DALGA12_BAG_OK {mode}: üç disk, EFI kimliği, tam seri/GOP, SHA256 aynı',flush=True)
 
 

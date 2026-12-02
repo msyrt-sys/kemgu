@@ -36,3 +36,7 @@ FADT’nin işaret ettiği DSDT adresi, boyu ve UEFI bellek türü açılışta 
 ## Bölüm 8 — İlk çekirdek adımlarında GOP istisna ekranını kur
 
 Stub GOP bilgilerini ve son devri bildiriyor. İlk IDT BSS temizliğinden önce kurulur. Konukta #UD tetiklenince altı satırlık GOP ekranı ile seri iletinin vektör, hata, RIP, CR2 ve adım alanları doğrulandı. Tanı açıkken normal açılış satırları ekrana çizildi. IDT geciktirilince ilk adım testi kırmızı oldu. Ortak kapılar geçti. Süre 6 dakika.
+
+## Bölüm 9 — Açılış günlüğünü önyükleme diskinin veri bölümünde döndür
+
+2 GiB'a büyütülmüş USB imajı altı defa açıldı. İki derleyicide açık oturuma özgü damga klavyeden girildi ve dört önceki günlüğün baytları bağımsız FAT okuyucusuyla denetlendi. Her kapanıştan sonra fsck ve FSInfo denetimleri geçti. Aygıt kimliği koşulu kaldırıldığında yabancı veri bölümlerini içeren seçim testi exit=2 verdi. Panikte kesilmiş bir disk yazımıyla yarışmamak için son güvenli açılış kaydı korunur. Ortak kapılar geçti. Süre 10 dakika.

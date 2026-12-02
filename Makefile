@@ -5933,3 +5933,8 @@ calistir_x86_erken_gop: $(X86_KAHIN_ON)
 	@$(CC) -std=c11 -Wall -Werror test/bare_metal/erken_renk_test.c -o $(BUILD)/erken_renk_test
 	@$(BUILD)/erken_renk_test
 	@SUREC_KAHIN=erken_gop bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_acilis_kaydi
+test_tumu: calistir_x86_acilis_kaydi
+calistir_x86_acilis_kaydi: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=acilis_kaydi bash test/bm_x86_surec_harness.sh

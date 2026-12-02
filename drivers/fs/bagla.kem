@@ -34,3 +34,21 @@ genel işlev yazma_izni(k: BagKaydi, yazilabilir: mantıksal) -> sonuç<mantıks
     eğer k.bolum.esp { ver hata("ESP salt okunur"); }
     eğer k.kok veya yazilabilir { ver tamam(doğru); } ver hata("bolum salt okunur");
 }
+
+// Firmware'in tekil eşleşen ESP'siyle aynı fiziksel aygıttaki tek veri bölümü.
+genel işlev acilis_verisi(bs: Dizi<BagBolum>, esp: tam32) -> tam32 {
+    eğer esp < 0 veya esp >= dizi_boyut(bs) { ver -1; }
+    değişken kok: BagBolum = dizi_al(bs,esp);
+    eğer değil kok.esp { ver -1; }
+    değişken sec: tam32 = -1;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(bs) {
+        değişken b: BagBolum = dizi_al(bs,i);
+        eğer değil b.esp ve metin_esit(b.aygit,kok.aygit) ve b.aygit_no == kok.aygit_no {
+            eğer sec >= 0 { ver -1; }
+            sec=i;
+        }
+        i=i+1;
+    }
+    ver sec;
+}
