@@ -2,6 +2,7 @@
 kullan drivers::acpi::s5::{ S5Tipleri, s5_coz, s5_pm1_degeri };
 kullan drivers::acpi::fadt::{ FadtGuc, fadt_guc_coz, fadt_guc_reset_uygun, dsdt_alan_uygun };
 küresel değişken guc_ps2_durum: tam32 = 2; // 2: eski FADT veya bilgi yok; mevcut yoklama davranışı.
+küresel değişken guc_rtc_yuzyil: tam32 = 0;
 küresel değişken guc_reset_alan: tam32 = 0;
 küresel değişken guc_reset_adr: tam64 = 0;
 küresel değişken guc_reset_deger: tam32 = 0;
@@ -97,6 +98,8 @@ işlev uefi_guc_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
    eğer f.ps2_bilgi { guc_ps2_durum=0;eğer f.ps2_var { guc_ps2_durum=1; } }
    eğer fadt_guc_reset_uygun(f) { guc_reset_alan=f.reset_alan;guc_reset_adr=f.reset_adr;guc_reset_deger=f.reset_deger; }
   }
+  // ACPI FADT Century byte 108, sıfırsa ek CMOS yazmacı yoktur.
+  eğer f.rtc_yuzyil>=14 ve f.rtc_yuzyil<128 { güvensiz { guc_rtc_yuzyil=f.rtc_yuzyil; } }
   kap_dok("FADT_DURUM",f.surum olarak tam64,f.boot_bayrak olarak tam64,f.bayraklar);
   kap_dok("FADT_RESET",f.reset_alan olarak tam64,f.reset_adr,f.reset_deger olarak tam64);
   kap_dok("FADT_GAS",f.reset_boy olarak tam64,f.reset_ofs olarak tam64,f.reset_erisim olarak tam64);

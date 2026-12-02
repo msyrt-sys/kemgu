@@ -56,3 +56,7 @@ Tüm USB yapılandırmalarından ilk geçerli ECM seçildi. QEMU usb-net üzerin
 ## Bölüm 13 — UEFI kökünü yalnız doğrulanmış açılış aygıtına bağla
 
 UEFI kökü yalnız aygıt yolunda bildirilen bölümle tekil eşleşmede bağlandı. Eşleşme olmayınca tek FAT32 dahi otomatik kök olmadı. USB ve iki yabancı disk, görünmeyen önyükleme taşıyıcısı ve tek yabancı ESP sınandı. Yabancı disk özetleri aynı kaldı. İlk FAT32'yi seçen sabotaj kök kapısını kırdı. Ortak kapılar geçti. Süre 7 dakika.
+
+## Bölüm 14 — RTC yüzyılını ve FAT32 zaman damgasını doğrula
+
+RTC BCD/ikili, 12/24 saat, çift örnek, UIP ve FADT Century yazmacı kapılandı. Konuk saatini 2031-06-15'e sabitleyen QEMU ile ham FAT dizin damgası karşılaştırıldı. BCD çözümü kaldırılınca tarih kapısı kırmızı oldu. Mevcut yazıcı başarılı RTC okumasında gerçek saati, okuma hatasında 1980-01-01 varsayılanını kullanıyordu. HP'deki 2016-05-12 tarihinin nedeni donanım RTC ölçümü olmadan belirlenemiyor. Ortak kapılar geçti. Süre 6 dakika.

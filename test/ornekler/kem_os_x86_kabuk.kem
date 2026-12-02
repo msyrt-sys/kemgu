@@ -547,6 +547,7 @@ işlev kd_yaz(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,isle
     eşleş islem {
         FatYazIslem::DosyaSil => { } FatYazIslem::DizinSil => { }
         _ => { eşleş rtc_oku() { hata(e) => { } tamam(rtc_an) => {
+            eğer rtc_an.yil<1980 veya rtc_an.yil>2107 { ver hata("RTC yili FAT tarih araligi disinda"); }
             saat.tarih=((rtc_an.yil-1980)<<9)|(rtc_an.ay<<5)|rtc_an.gun;
             saat.saat=(rtc_an.saat<<11)|(rtc_an.dakika<<5)|(rtc_an.saniye/2);
             saat.salise=(rtc_an.saniye%2)*100;

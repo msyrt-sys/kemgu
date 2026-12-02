@@ -334,3 +334,11 @@ COK_DISK tek-yabanci NVMe ESP ve SATA SHA256 aynı
 
 Disk okuyucusu ilk normal koşumda kim.txt içeriğini üç bayt, hex 55 53 42 olarak verdi. Kabukta yaz komutu satır sonu eklemediği için ham dosya beklentisi buna göre düzeltildi.
 Eski UEFI kabuk fikstürü EFI uygulamasını vvfat diskinden açıyor, farklı bir NVMe FAT32 bölümünü kök bekliyordu. Gerçek önyükleme seçimi düzeldiğinde bu varsayım kırıldı. Geçerli kabuk turlarında EFI ve örnek dosyalar artık aynı NVMe ESP üzerinde. Eksik ve bozuk ELF negatif kontrolleri ayrı firmware diskinde kaldı. Konuk blok yazma sayacı ve SHA256 korunuyor.
+
+## Bölüm 14 — RTC yüzyılını ve FAT32 zaman damgasını doğrula
+
+RTC BCD/ikili, 12/24 saat, çift örnek, UIP ve FADT Century yazmacı kapılandı. Konuk saatini 2031-06-15'e sabitleyen QEMU ile ham FAT dizin damgası karşılaştırıldı. BCD çözümü kaldırılınca tarih kapısı kırmızı oldu. Mevcut yazıcı başarılı RTC okumasında gerçek saati, okuma hatasında 1980-01-01 varsayılanını kullanıyordu. HP'deki 2016-05-12 tarihinin nedeni donanım RTC ölçümü olmadan belirlenemiyor.
+RTC_FAT 2031-06-15T10:20:35 2031-06-15T10:20:34 fark 1.0
+RTC_FAT 2031-06-15T10:20:35 2031-06-15T10:20:35 fark 0.0
+
+QMP fiziksel bellek okumasında Q35 FADT tablosunun 108. baytı 0x32 idi. Konuğun kullandığı CMOS yüzyıl yazmacı aynıydı. BCD dönüşümü kaldırıldığında aynı FADT doğrulaması geçti, ardından konuk dosyayı yazarken “RTC yili FAT tarih araligi disinda” dedi. Bu nedenle bozuk zaman damgası diske girmeden kapı kırmızı oldu.

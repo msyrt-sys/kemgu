@@ -1,9 +1,13 @@
 // Ports 0x70/0x71, register offsets: test/bare_metal/rtc_x86.c,
 // Status A/B bitleri: Linux include/linux/mc146818rtc.h.
-kullan drivers::zaman::rtc::{ RtcHam, RtcAn, rtc_coz, rtc_kodla };
+kullan drivers::zaman::rtc::{ RtcHam, RtcAn, rtc_coz_yuzyil, rtc_ornek_tutarli, rtc_kodla };
 işlev rtc_yazmac(i: tam32) -> tam32 {
     kem_port_yaz8(112,i olarak dtam8);
     ver kem_port_oku8(113) olarak tam32;
+}
+işlev rtc_yuzyil_oku() -> tam32 {
+    güvensiz { eğer guc_rtc_yuzyil>0 { ver rtc_yazmac(guc_rtc_yuzyil); } }
+    ver -1;
 }
 işlev rtc_ornek() -> RtcHam {
     ver RtcHam { kip:rtc_yazmac(11),yil:rtc_yazmac(9),ay:rtc_yazmac(8),
@@ -13,11 +17,12 @@ işlev rtc_oku() -> sonuç<RtcAn,metin> {
     değişken i: tam32 = 0;
     iken i < 2000 {
         eğer (rtc_yazmac(10)&128) == 0 {
+            değişken ilk: tam32=rtc_yuzyil_oku();
             değişken a: RtcHam = rtc_ornek();
             değişken b: RtcHam = rtc_ornek();
-            eğer (rtc_yazmac(10)&128) == 0 ve a.kip == b.kip ve a.yil == b.yil ve a.ay == b.ay ve a.gun == b.gun ve a.saat == b.saat ve a.dakika == b.dakika ve a.saniye == b.saniye {
-                ver rtc_coz(b);
-            }
+            değişken son: tam32=rtc_yuzyil_oku();
+            eğer rtc_ornek_tutarli(a,b,rtc_yazmac(10),ilk,son) { ver rtc_coz_yuzyil(b,son); }
+
         }
         kem_bekle_us(10);
         i=i+1;
@@ -49,7 +54,11 @@ işlev rtc_yaz(a: RtcAn,hafta_gunu: tam32) -> sonuç<mantıksal,metin> {
             değişken kip: tam32=rtc_yazmac(11);
             eşleş rtc_kodla(a,kip) { hata(e)=>{ver hata(e);} tamam(r)=>{
                 // SET, yedi alan aynı ana ait olana dek saniye güncellemesini durdurur.
-                rtc_koy(11,kip|128); rtc_koy(9,r.yil); rtc_koy(8,r.ay); rtc_koy(7,r.gun);
+                rtc_koy(11,kip|128);
+                güvensiz { eğer guc_rtc_yuzyil>0 {
+                    değişken yu: tam32=a.yil/100; eğer (kip&4)==0 { yu=(yu/10)*16+yu%10; }
+                    rtc_koy(guc_rtc_yuzyil,yu);
+                } } rtc_koy(9,r.yil); rtc_koy(8,r.ay); rtc_koy(7,r.gun);
                 rtc_koy(6,hafta_gunu); rtc_koy(4,r.saat); rtc_koy(2,r.dakika); rtc_koy(0,r.saniye);
                 rtc_koy(11,kip); ver tamam(doğru);
             } }

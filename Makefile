@@ -5959,3 +5959,8 @@ calistir_x86_ag_dayaniklilik: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/c
 test_tumu: calistir_x86_kok_guvenligi
 calistir_x86_kok_guvenligi: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=kok_guvenligi bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_rtc_fat
+test_tumu: calistir_x86_rtc_fat
+calistir_x86_rtc_fat: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=rtc_fat_damga bash test/bm_x86_surec_harness.sh
