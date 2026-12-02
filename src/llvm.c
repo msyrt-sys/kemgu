@@ -223,6 +223,12 @@ typedef struct BekleyenLambda {
     const char **capture_adlar;  /* yakalanan serbest değişken adları (ilk-görülme sıralı) */
     int *capture_uzlar;          /* paralel: ad uzunlukları */
     const char **capture_irler;  /* paralel: IR tipleri (env struct alanı + load) */
+    /* [D-881] G24: paralel: OLUŞTURMA anındaki ad kaydının KOPYASI (NULL = bulunamadı).
+     * Lifted gövde yakalanan bağlamayı yalnız IR tipiyle (`ptr`) yeniden kaydediyordu →
+     * Dizi<T>nin eleman tipi / heap-liği / işaretsizlik / metin-lik kayboluyordu:
+     * `|| dizi_al(d, 0)` (Dizi<tam64>) `_tam` + `define i32` (SESSİZ kırpma, C 40 ≠ 42) ve
+     * yakalanan diziye `d[0] = v` heap erişimcisi yerine HAM GEP+store (başlık bozulması, C 56). */
+    const struct LlvmIsim **capture_isim;
     int capture_sayi;
     /* D-304: bildirilen dönüş IR'ı (işlev()->T annotasyonundan). Blok-form
      * gövde son-`ver` çıkarsaması yapamadığı için (döngüsel) dönüş tipini
@@ -7109,14 +7115,24 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     sizeof(int) * (size_t)cc.sayi);
                 bl->capture_irler = (const char **)arena_ayir(g->arena,
                     sizeof(char *) * (size_t)cc.sayi);
+                bl->capture_isim = (const LlvmIsim **)arena_ayir(g->arena,
+                    sizeof(LlvmIsim *) * (size_t)cc.sayi);
                 for (int i = 0; i < cc.sayi; i++) {
                     bl->capture_adlar[i] = cc.adlar[i];
                     bl->capture_uzlar[i] = cc.uzlar[i];
                     bl->capture_irler[i] = cc.irler[i];
+                    /* [D-881] Kapsam emit anında YOK (deferred) → kaydı ŞİMDİ kopyala. */
+                    LlvmIsim *vi = isim_bul(g, cc.adlar[i], cc.uzlar[i]);
+                    LlvmIsim *kp = NULL;
+                    if (vi) {
+                        kp = (LlvmIsim *)arena_ayir(g->arena, sizeof(LlvmIsim));
+                        *kp = *vi;
+                    }
+                    bl->capture_isim[i] = kp;
                 }
             } else {
                 bl->capture_adlar = NULL; bl->capture_uzlar = NULL;
-                bl->capture_irler = NULL;
+                bl->capture_irler = NULL; bl->capture_isim = NULL;
             }
             bl->sonraki = g->bekleyen_lambdalar;
             g->bekleyen_lambdalar = bl;
@@ -9416,6 +9432,16 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
         fprintf(g->out, "  %%%d = alloca %s\n", ar, t);
         fprintf(g->out, "  store %s %%%d, ptr %%%d\n", t, lv, ar);
         isim_ekle(g, bl->capture_adlar[i], bl->capture_uzlar[i], 1, ar, t);
+        /* [D-881] G24: oluşturma anındaki kaydın tip yan kanallarını geri yükle (eleman tipi,
+         * heap-lik, işaretsizlik, metin-lik, kapanış/görev/kanal iç tipleri). Ad, kategori,
+         * yazmaç ve IR tipi YENİ yuvanınkidir; zincir bağı korunur. */
+        if (bl->capture_isim && bl->capture_isim[i]) {
+            LlvmIsim *y = g->isimler;
+            LlvmIsim k = *bl->capture_isim[i];
+            k.ad = y->ad; k.ad_uz = y->ad_uz; k.kategori = y->kategori;
+            k.reg_no = y->reg_no; k.llvm_tip = y->llvm_tip; k.sonraki = y->sonraki;
+            *y = k;
+        }
     }
 
     const Dugum *govde = d->veri.lambda.govde;
