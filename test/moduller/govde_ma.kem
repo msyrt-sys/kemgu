@@ -1,0 +1,3 @@
+// [D-898] G41 fikstürü: modül GÖVDESİNDE tanılar (T001 + T002).
+genel işlev h() -> tam32 { değişken x: tam32 = "a"; ver x; }
+genel işlev h2() -> tam32 { ver yok; }
