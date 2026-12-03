@@ -470,3 +470,26 @@ H8/H9 başlamadan H1c bitmiş olmalı (dosya önbelleği bellek geri ister).
 Tam ACPI/AML yorumlayıcısı · pencere yöneticisi / GUI araç takımı · ses · Realtek dahili Ethernet · GPU
 hızlandırma · I²C-HID dokunmatik yüzey · Wi-Fi/Bluetooth · Secure Boot imzalama ·
 ARM64 donanım hattı (ayrı: E1 + D-490).
+
+## Gerçek x86 makineler ve Dalga 21 ölçümleri
+
+| Makine | Ölçülen sonuç | Sonraki donanım ölçümü |
+|---|---|---|
+| HP Pavilion x360 11-u000nt, Intel Braswell | D-879 imajı USB'den kabuğa ulaştı. Kaydında 13 xHCI kök portu ve Stop Endpoint sonrası kod 27 görülüyor. | Yeni imajla güç kesilmesini, RTC saatini ve iki açılış günlüğünü karşılaştırın. |
+| ASUS masaüstü | Aynı imajda EFI devir satırından sonra ekran siyah kaldı. Nedeni henüz bilinmiyor. | GOP adresi ve biçimi ile ilk istisna ekranındaki adım, RIP ve CR2'yi kaydedin. |
+
+HP kaydının aslı [acilis_tani9.txt](donanim/hp_x360_11/acilis_tani9.txt) dosyasındadır. [Gerçek makine deneme kılavuzu](KEMGU_OS_Gercek_Donanim_Kilavuzu.md) doğru imajı, önyükleme seçimini ve kayıt toplamayı tarif eder.
+
+| D-879 | Davranış | QEMU veya kayıtla sınanan kapsam |
+|---|---|---|
+| 1 | COM1 karalama yazmacı ile yoklama | `calistir_x86_pc_genis` seri portsuz hücrede kgun, GOP ve klavye yanıtını okur. |
+| 2 | xHCI PCI BAR boyunu okuma | `calistir_x86_usb_matris` iki denetleyicide açılır. HP'deki 65536 baytlık BAR ayrıca fiziksel kayıtta bulunur. |
+| 3 | BIOS'tan xHCI devralma | HP'deki USBLEGSUP devir süresi fiziksel kayıtta bulunur. QEMU üzerinde BIOS'un bırakmadığı bir denetleyici doğrulanmış değildir. |
+| 4 | HCRST sonrasında geciken port | Port zamanlama deneyi 250 ms'de bağlanan portu ve açılış süresi kapısını karşılaştırır. |
+| 5 | İzokron uçta sıfır wMaxPacketSize | `calistir_x86_usb_cok_uc` ses aygıtının takılı kalmasını doğrular. Ses çıkışı ölçülmedi. |
+| 6 | Aynı yönde birden fazla uç | Aynı kapı, gerçek CCID aygıt bağlamından iki IN halkasının adresini okur. |
+| 7 | 0x21 tanımlayıcısının sınıfa göre anlamı | `calistir_x86_usb_matris` içinde usb-ccid ile ses/klavye çalışır. |
+| 8 | Stop Endpoint ve farklı yuva olayı | Intel HP olay alanlarının kayıtlı QEMU izine enjeksiyonu ve özgün izin karşılaştırması. |
+| 9 | Dosyadan büyük medyada GPT yedek başlığı | `calistir_x86_acilis_kaydi` fiziksel boyu 2 GiB'ye büyütülmüş diske iki açılış yaptırır. |
+
+RTL8153 ve AX88179 için aygıt sürümü, seçilen yapılandırma ve ECM bağlantı bildirimleri gerçek adaptörden toplanmalıdır. HP ile ASUS üzerinde Dalga 21 imajıyla ikinci bir fiziksel koşum henüz kayda geçmemiştir.

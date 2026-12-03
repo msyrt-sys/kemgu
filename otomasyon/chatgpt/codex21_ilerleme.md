@@ -68,3 +68,8 @@ Kabukta oklarla gezilen geçmiş 32’den 64’e çıkarıldı ve /ev/.gecmis ü
 ## Bölüm 16 — Gerçek makine tanı imajını ve Spark kılavuzunu hazırla
 
 Tanı imajı derlendi. QEMU dağıtım imajının kopyasını açtı. ESP ayarı, erken GOP ekranı, günlük ve fsck ölçüldü. Spark USB yazma ve okuma komutları kılavuzda belgelendi. Negatif kontrolde imajın bir kopyasında yalnız AYAR.TXT içindeki tani=1 baytı 0 yapıldı; QEMU normal kabuğa ulaştı ve tanı işareti denetimi kırmızı oldu. Ortak kapılar geçti. Süre 4 dakika.
+
+## Bölüm 17 — Fiziksel makine sonuçlarını ve aygıt kapsamını belgele
+
+HP ve ASUS fiziksel sonuçları ile D-879’un dokuz maddesi yol haritasına işlendi. Kökü bilinmeyen ASUS durumu ve gerçek USB Ethernet ölçümleri açık bırakıldı. Bu belge bölümünde tarif edilmiş bir sabotaj bulunmuyor.
+Belgedeki yerel bağlantılar doğrulandı. Bir kopyada donanim/hp_x360_11/acilis_tani9.txt bağlantısı bozulunca denetim kayıp dosyayı bildirdi ve rc=1 döndü. Ortak kapılar geçti. Süre 4 dakika.
