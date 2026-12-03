@@ -328,7 +328,12 @@ class Console:
             self.tus_gonder('ret', True)
         except (BrokenPipeError, ConnectionResetError, QmpKapandi):
             pass
-        kod = self.p.wait(timeout=5)
+        try:
+            kod = self.p.wait(timeout=5)
+        except subprocess.TimeoutExpired as hata:
+            # Matris sonraki hücrede seri dosyasını yeniler. Hatanın ait olduğu açılışı kaydet.
+            son = self.ser.read_bytes()[-230:].decode('utf-8', 'replace')
+            raise AssertionError(f'S5 için 5 sn doldu. Son konuk çıktısı {son!r}') from hata
         assert kod == 0, ('S5 QEMU çıkışı', kod, self.output()[-400:])
         assert self.output()==self.expected+'Sistem kapatılıyor.\n'.encode()
 

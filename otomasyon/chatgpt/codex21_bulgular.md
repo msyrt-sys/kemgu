@@ -412,3 +412,65 @@ Belgedeki yerel bağlantılar doğrulandı. Bir kopyada donanim/hp_x360_11/acili
 
 17–20. bölümler için görev metni ayrı bir ürün sabotajı tarif etmiyor. Bu bölümlerin imaj, harita, regresyon ve belge kontrolleri ilerleme kaydında yer alır.
   🔴 belgeler/KAPI_YUZEY_HARITASI.md bayat: python3 tools/kapi/yuzey_haritasi.py --yaz
+
+## Bölüm 19 — Üç normal takımın ve stres takımının sürelerini kaydet
+
+| Tur | İş | Süre | Çıkış | Konak yükü (1 dk, baş/son) |
+|---|---:|---:|---:|---:|
+| 1 | 10 | 2216.3 sn | 2 | 14.4 / 11.6 |
+| 2 | 10 | 1978.6 sn | 2 | 2.5 / 5.6 |
+| 3 | 10 | 1838.9 sn | 2 | 2.0 / 5.9 |
+| 4 | 20 | 1835.2 sn | 2 | 2.9 / 3.6 |
+
+=== ZAMAN RAPORU: duvar saati 27 dk 21 sn · 225 kapı · kapı toplamı 4 sa 05 dk 27 sn · derleme/diğer 00 dk 36 sn ===
+
+| Yeni kapı | -j10 #1 | -j10 #2 | -j10 #3 | -j20 |
+|---|---:|---:|---:|---:|
+| calistir_x86_acilis_kaydi | 52.13 sn | 63.74 sn | 83.79 sn | 124.01 sn |
+| calistir_x86_ag_dayaniklilik | 62.34 sn | 76.09 sn | 88.53 sn | 82.40 sn |
+| calistir_x86_dsdt | 31.37 sn | 36.91 sn | 54.56 sn | 74.80 sn |
+| calistir_x86_erken_gop | 43.67 sn | 53.10 sn | 71.09 sn | 111.03 sn |
+| calistir_x86_kabuk_gecmisi | 39.72 sn | 48.54 sn | 55.66 sn | 90.27 sn |
+| calistir_x86_kalici_ev | 36.42 sn | 49.53 sn | 57.48 sn | 94.08 sn |
+| calistir_x86_kok_guvenligi | 32.30 sn | 41.27 sn | 52.41 sn | 80.95 sn |
+| calistir_x86_pc_genis | 122.71 sn | 128.56 sn | 110.47 sn | 251.16 sn |
+| calistir_x86_rtc_fat | 22.50 sn | 29.88 sn | 38.25 sn | 57.29 sn |
+| calistir_x86_tani_imaji | 16.10 sn | 17.89 sn | 20.69 sn | 24.05 sn |
+| calistir_x86_usb_cikar_tak | 37.10 sn | 43.81 sn | 54.52 sn | 90.10 sn |
+| calistir_x86_usb_cok_uc | 42.25 sn | 33.14 sn | 41.75 sn | 71.75 sn |
+| calistir_x86_usb_matris | 78.33 sn | 69.07 sn | 88.81 sn | 141.14 sn |
+
+- Tur 1, `calistir_bm_x86_cok_surec_hesap`. Hesap 552 zaman diliminde tamamlandı. Seri kayıtta kapanış geçmişini yazarken USB zaman aşımı görüldü. Konuk kirli FAT bağını koruyarak kabuğa döndü, QEMU beş saniyede kapanmadı. Bağımsız tekrar rc=0.
+- Tur 1, `calistir_bm_x86_cok_surec_cocuk`. C çekirdeğinde ilk ELF açılırken konuk USB zaman aşımı verdi. Self-host ile on açılış tamamlandı. Bağımsız tekrar rc=0.
+- Tur 1, `calistir_kem_os_pc_matris_mbr`. C ile SATA/PS2/4 GiB/4 vCPU hücresinde QEMU zaman aşımı oldu. Matrisin öteki hücreleri ilerledi. Bağımsız tekrar rc=0.
+- Tur 1, `calistir_bm_x86_ag_iki`. Pcap kayıtlarında 1 MiB iki yönde eksiksizdi. ARM diskinde yalnız ilk 17 sektör eşleşti. Bağımsız tekrar rc=0.
+- Tur 2, `calistir_bm_x86_http`. Sekizinci yerel HTTP istemcisine yanıt başlığı gelmeden konuk FIN gönderdi. Self-host pcap kaydında sekiz GET ve sıfır yanıt baytı vardı. Bağımsız tekrar rc=0.
+- Tur 3, `calistir_bm_x86_ag_iki`. ARM ve x86 arasında 1 MiB her iki yönde içerik doğrulamasından geçti. ARM virtio diskinde ilk farklı bayt 670.208 (1.309 sektör) çıktı. Bağımsız tekrar rc=0.
+- Tur 4, `calistir_arm_smp`. TCG/GICv2 ve sekiz vCPU ile seri/QMP 50,4–74,2 Hz, konak/QMP 49,3–79,3 Hz ölçüldü. Kapının aralığı 75–125 Hz. Bağımsız tekrar rc=0.
+- Tur 4, `calistir_arm_smp_paralel`. Dört ARM KVM sürecinde hızlanma 0,927 kat çıktı. Kabul eşiği 1,50 kat. Bağımsız tekrar rc=0.
+- Tur 4, `calistir_bm_x86_ag_iki`. İki yönde de 1 MiB TCP içeriği doğru. ARM diskinde ilk farklı bayt 843.776. QMP d0 üzerinde 1.658 yazma, sıfır başarısız ve sıfır geçersiz yazma ölçtü. Bağımsız tekrar rc=0.
+
+=== ZAMAN RAPORU: duvar saati 04 dk 01 sn · 1 kapı · kapı toplamı 04 dk 01 sn · derleme/diğer 00 dk 00 sn ===
+       04 dk 01 sn  %100.0  calistir_x86_usb_cikar_tak  ⚠ BÜTÇE (241.000 sn > 240 sn)
+  disk: build/d21/19 8.1M · boş 293 GiB
+
+| Tur | Tamamlanan farklı kapı | Kırmızı kapı | Yeni x86 kapıları, geçen/toplam |
+|---:|---:|---:|---:|
+| 1 | 237 | 4 | 13/13 |
+| 2 | 237 | 1 | 13/13 |
+| 3 | 237 | 1 | 13/13 |
+| 4 | 237 | 3 | 13/13 |
+
+İlk -j10 turunda çok süreçli hesap kapısı sonuç ve çıkış kodu doğrulamasını geçti. Self-host çekirdeğinin dördüncü açılışında 552 zaman dilimi ölçüldü. Saklanan seri kayıt ardından `UYARI gecmis usb zaman asimi`, `UYARI kapanis kaydi veri bolumu ayrildi`, `HATA FAT32 kesik yazma; kirli bayrak korundu` ve yeni bir `KABUK_HAZIR` gösterdi. Kapanış kodunu bekleyen konak beş saniyede zaman aşımına uğradı. Konuğun hesap sonucunu üretmesi ile USB yazımının tamamlanması ayrı ayrı gözlendi. BOT tamamlamasının neden gelmediğini bu seri kayıt tek başına açıklamıyor.
+
+Aynı turdaki çocuk süreç kapısında C çekirdeği ilk kullanıcı ELF’ini USB’den açarken seri hatta `HATA usb zaman asimi` yazıp kabuğa döndü. Bu açılışta gerçek bir QMP sökme işlemi yoktu. Self-host tarafında on açılışın hepsi 100 çocuk, dosya tanımlayıcısı yalıtımı ve kapanış denetimlerini geçti. Bu hata ilk kapıdaki gibi hesap doğrulaması veya beş saniyelik QEMU kapanış süresiyle sınırlı değil.
+
+MBR PC matrisinde C çekirdeğinin SATA/PS2/4 GiB/4 vCPU hücresinde QEMU süre sınırı doldu. Aynı matris sonraki hücrede aynı seri dosyasını yeniden kullandığı ve istisnanın yalnız ilk 350 karakterini yazdığı için bu hücrenin son konuk mesajı ayırt edilemedi. İlk turdan sonra kapanış kâhini beş saniyeyi koruyarak süre aşımına ilgili açılışın son 230 seri baytını ekleyecek şekilde düzeltildi.
+
+İki konuk ağ kapısında ARM KVM yine `[43] AG TCP HATA` verdi. Her iki konuğun bağımsız pcap kaydında FIN/ACK tamamlandı. ARM→x86 ve x86→ARM yönlerinde 1.048.576’şar bayt aynı SHA256 değerini verdi (`a4a3ec30d6388244ded06c36c1c7f501ee42fd7940c04350c6e367a644220313`). Aynı oturumun sıfırdan hazırlanmış ARM virtio-blk imajında LBA 256’dan başlayarak yalnız ilk 17 sektör beklenen veriyle eşleşti. İlk farklı bayt 8.704’tü. `arm_ag_akisi_sur` TCP kapanışından sonra `arm_ag_kaydet` sonucunu döndürüyor. Ölçülen hata bu oturumda ARM diske kayıt sırasında çıktı. Disk durum baytı ile used.idx yoklama zaman aşımı seri kayıtta ayrı raporlanmadığı için bu ikisi arasındaki neden henüz açık.
+
+İkinci -j10 turunda HTTP sunucu kapısının C koşumu sekiz eşzamanlı istemciyle geçti. Self-host sunucusunda yerel pcap sekiz ayrı GET isteği ve her bağlantıda sıfır HTTP yanıt baytı gösterdi. Sekizinci akışta tam başlık 0,060 sn’de geldi, konuk 1,156 sn’de SYN-ACK’i yineledi, 34,351 sn’de veri olmadan FIN gönderdi. Konuğun seri kaydındaki son satır `HTTP dinliyor 9131` idi. Konuk alım halkası ile TCP durumunun hangisinin bu paketleri işleyemediğini bu kayıttan ayırmak mümkün olmadı.
+
+Üçüncü -j10 turunda disk karşılaştırması iki konuklu ağ kapısında ilk farklı baytı doğrudan 670.208 olarak verdi. Tam 1.309 sektör beklenen içerikteydi. ARM pcap akımları iki yönde yeniden 1 MiB ve aynı a4a3ec30… SHA256 ile doğrulandı. Birinci turda 17, üçüncü turda 1.309 sektör yazılabilmesi başarısızlığın sabit bir ağ paketine ya da sabit bir LBA’ya bağlı olmadığını gösteriyor.
+
+-j20 turunda her iki akımın 1 MiB SHA256 değeri yine a4a3ec30… çıktı. ARM imajında 1.648 doğru sektörün ardından ilk farklı bayt 843.776 idi. QMP d0 sayacı 1.658 yazma işlemi / 848.896 bayt, sıfır başarısız ve sıfır geçersiz yazma bildirdi. Virtio isteği başına kullanılan konuk bekleme döngüsünün bitişi ile used.idx yayım sırasını ayırt etmek için aynı olayda konuk dönüş kodu ve vring başları gerekir.

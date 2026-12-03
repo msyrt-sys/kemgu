@@ -78,3 +78,23 @@ Belgedeki yerel bağlantılar doğrulandı. Bir kopyada donanim/hp_x360_11/acili
 
 Uygulanan sabotajların ölçümleri envantere işlendi. İki kapı haritası yeniden üretildi ve yeni KEMGU dosyaları için okuyan kapı arandı. Harita, yüzey ve bütçe kapıları çalıştırıldı.
 Kapı yüzey haritasının kopyasından USB satırı silinince mevcut denetçi rc=1 verdi. Ortak kapılar geçti. Süre 4 dakika.
+
+## Bölüm 19 — Üç normal takımın ve stres takımının sürelerini kaydet
+
+| Tur | İş | Süre | Çıkış | Konak yükü (1 dk, baş/son) |
+|---|---:|---:|---:|---:|
+| 1 | 10 | 2216.3 sn | 2 | 14.4 / 11.6 |
+| 2 | 10 | 1978.6 sn | 2 | 2.5 / 5.6 |
+| 3 | 10 | 1838.9 sn | 2 | 2.0 / 5.9 |
+| 4 | 20 | 1835.2 sn | 2 | 2.9 / 3.6 |
+
+İlk tur ölçüm kopyasında USB çıkar/tak süresi bütçeyi bir saniye aşınca sıkı rapor rc=3 verdi.
+
+| Tur | Tamamlanan farklı kapı | Kırmızı kapı | Yeni x86 kapıları, geçen/toplam |
+|---:|---:|---:|---:|
+| 1 | 237 | 4 | 13/13 |
+| 2 | 237 | 1 | 13/13 |
+| 3 | 237 | 1 | 13/13 |
+| 4 | 237 | 3 | 13/13 |
+
+ Ortak kapılar geçti. Süre 156 dakika.

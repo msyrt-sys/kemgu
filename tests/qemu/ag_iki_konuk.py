@@ -63,10 +63,23 @@ def arm(kok,imaj):
             rx_yuva=rdlen//16
             assert rx_yuva>=4 and rdlen%16==0,rdlen
             def oturum():
-                with arm_ac(a,imaj,hat(yol,False),'192.0.2.1','192.0.2.2',9001,0) as (_,p,s):
+                with arm_ac(a, imaj, hat(yol, False), '192.0.2.1', '192.0.2.2', 9001, 0) as (q, p, s):
                     wait_for(p,lambda:s.exists() and b'KEMGU KEM-OS OK' in s.read_bytes(),seconds=100)
-                    seri=s.read_bytes()
-                    assert all(k in seri for k in (b'[9] NET ARP OK',b'[10] PING CANLI',b'[43] AG TCP 1048576 OK')),seri[-600:]
+                    seri = s.read_bytes()
+                    if b'[43] AG TCP HATA' in seri:
+                        for aygit in q.call('query-blockstats'):
+                            if aygit.get('device') == 'd0':
+                                alanlar = ('wr_bytes', 'wr_operations', 'failed_wr_operations', 'invalid_wr_operations')
+                                print('ARM virtio-blk QMP', {ad: aygit['stats'].get(ad) for ad in alanlar}, flush=True)
+                # Konuk [43] sonucunu TCP kapanışı ve ham diske kayıttan sonra üretir.
+                with (a / 'arm-disk.img').open('rb') as disk:
+                    disk.seek(256 * 512)
+                    kayit = disk.read(len(TCP))
+                if kayit != TCP:
+                    ilk = next((i for i, (okunan, beklenen) in enumerate(zip(kayit, TCP))
+                                if okunan != beklenen), len(kayit))
+                    raise AssertionError(('ARM TCP diski, ilk farklı bayt', ilk, len(kayit), seri[-600:]))
+                assert all(k in seri for k in (b'[9] NET ARP OK',b'[10] PING CANLI',b'[43] AG TCP 1048576 OK')),seri[-600:]
             # [D-853] E4e-2b: dış TCP alım yolunun ilk kullanımı heap tavanını yükseltir; kaç oturumda doyacağı blok
             # sınırına bağlı (D-827 ile ölçüldü: +65584, +65584, +0). Ölçüt: en az bir ısındırma oturumundan sonra
             # heap'i HİÇ değiştirmeyen bir oturum (en çok 4 oturum); çerçeveler her oturumda tam eşit. Sızıntı her
