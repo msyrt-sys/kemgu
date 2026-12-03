@@ -1261,6 +1261,23 @@ static TipBilgisi *substitusyon(TipKontrol *tk, const TipBilgisi *t,
 /* [D-897] G39: metodun içinde bulunduğu `uygula<..>` düğümü generic ise, tip parametrelerini geçici kapsama
  * (TIP_GENERIC_PARAM) ekler ve `substitusyon` için sahte bir yapı sembolü kurar: kapsamı uygula.tip'in
  * argüman ADLARINI sırasıyla taşır (alıcının tip_arg[i]'si i. ada eşlenir). Generic değilse 0, kapsam değişmez. */
+/* [D-904] G42b: metodun KENDİ tip parametreleri (`işlev esle<U>(kendin, u: U) -> U`) yeni bir kapsamda
+ * TIP_GENERIC_PARAM olarak — normal generic işlev gibi. Öncesinde metot imzası ve gövdesi U'yu çözemeyip
+ * T011 (+ çağrıda kaskad T001) veriyordu: generic OLMAYAN `uygula K` içinde bile; self OK ve derliyordu. */
+static void metot_ozgen_kapsam_kur(TipKontrol *tk, const Dugum *m) {
+    if (!m || m->veri.islev.tip_param_sayi == 0) return;
+    Scope *sc = scope_olustur(tk->arena, SCOPE_BLOK, tk->scope);
+    if (!sc) return;
+    for (int i = 0; i < m->veri.islev.tip_param_sayi; i++) {
+        const char *ad = m->veri.islev.tip_paramlar[i];
+        Sembol gp; memset(&gp, 0, sizeof(gp));
+        gp.ad = ad; gp.ad_uzunluk = (int)strlen(ad); gp.kategori = SEMBOL_GENERIC_PARAM;
+        gp.tip = tip_olustur_generic_param(tk->arena, ad, gp.ad_uzunluk);
+        sembol_ekle(sc, tk->arena, &gp);
+    }
+    tk->scope = sc;
+}
+
 static int metot_generic_kapsam_kur(TipKontrol *tk, const Dugum *m, Sembol *sahte) {
     for (const UygulaKaydi *k = tk->uygulamalar.bas; k; k = k->sonraki) {
         const Dugum *u = k->ast_dugumu;
@@ -4746,13 +4763,24 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                         Scope *g39_eski = tk->scope;
                         Sembol g39_sem; memset(&g39_sem, 0, sizeof(g39_sem));
                         int g39 = metot_generic_kapsam_kur(tk, m, &g39_sem);
+                        metot_ozgen_kapsam_kur(tk, m);   /* [D-904] */
+                        TipBilgisi **g42b_at = m->veri.islev.tip_param_sayi > 0 && beklenen_arg > 0
+                            ? (TipBilgisi **)arena_ayir_sifir(tk->arena, sizeof(TipBilgisi *) * (size_t)beklenen_arg)
+                            : NULL;
                         for (int i = 0; i < beklenen_arg; i++) {
                             const Dugum *p = m->veri.islev.parametreler[i + offset];
                             TipBilgisi *pt = ast_tip_to_bilgi(tk,
                                 p->veri.parametre.tip);
                             if (g39) pt = substitusyon(tk, pt, &g39_sem, nesne_tip);
+                            /* [D-904] metodun kendi tip parametresi (`u: U`): normal generic işlev çağrısı gibi her
+                             * argüman tipini kabul eder; tip dönüş çıkarsaması için saklanır. */
+                            if (g42b_at && pt && pt->kategori == TIP_GENERIC_PARAM) {
+                                g42b_at[i] = tip_belirle(tk, d->veri.cagri.argumanlar[i]);
+                                continue;
+                            }
                             TipBilgisi *at = tip_belirle_beklenen(tk,
                                 d->veri.cagri.argumanlar[i], pt);
+                            if (g42b_at) g42b_at[i] = at;
                             if (!tip_esit(at, pt) &&
                                 !tip_hata_icerir(at)) {   /* [D-791] D-789 kuralı */
                                 tip_hata(tk, d->veri.cagri.argumanlar[i],
@@ -4762,6 +4790,19 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                         if (m->veri.islev.donus_tipi) {
                             TipBilgisi *dt = ast_tip_to_bilgi(tk, m->veri.islev.donus_tipi);
                             if (g39) dt = substitusyon(tk, dt, &g39_sem, nesne_tip);
+                            /* [D-904] `-> U` (metodun kendi parametresi): çıplak `u: U` argümanının tipi. */
+                            if (g42b_at && dt && dt->kategori == TIP_GENERIC_PARAM) {
+                                for (int i = 0; i < beklenen_arg; i++) {
+                                    const Dugum *ptd = m->veri.islev.parametreler[i + offset]->veri.parametre.tip;
+                                    if (ptd && ptd->tip == DUGUM_TIP_BASIT && g42b_at[i] &&
+                                        ptd->veri.tip_basit.ad_uzunluk == dt->veri.generic_param.ad_uzunluk &&
+                                        memcmp(ptd->veri.tip_basit.ad, dt->veri.generic_param.ad,
+                                               (size_t)ptd->veri.tip_basit.ad_uzunluk) == 0) {
+                                        dt = g42b_at[i];
+                                        break;
+                                    }
+                                }
+                            }
                             tk->scope = g39_eski;
                             return dt;
                         }
@@ -7591,6 +7632,7 @@ static void tip_kontrol_tanim(TipKontrol *tk, const Dugum *d) {
 
                 Scope *eski_m = tk->scope;
                 TipBilgisi *eski_donus = tk->aktif_donus_tipi;
+                metot_ozgen_kapsam_kur(tk, m);   /* [D-904] metodun kendi tip parametreleri */
                 tk->scope = scope_olustur(tk->arena, SCOPE_ISLEV, tk->scope);
                 tk->aktif_donus_tipi = m->veri.islev.donus_tipi
                     ? ast_tip_to_bilgi(tk, m->veri.islev.donus_tipi)

@@ -5107,7 +5107,17 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 const char **g42_args = NULL;
                 int *g42_metin = NULL;
                 TipSubst *g42_eski = g->substler;
+                /* [D-904] G42b: generic OLMAYAN uygula'da metodun KENDİ tip parametreleri (`esle<U>`) → alıcının tip
+                 * argümanı yok; normal generic işlev gibi ARGÜMANLARDAN çıkarsanır (aşağıda g42_ozgen). */
+                int g42_ozgen = 0;
                 if (mik && mik->generic_mi && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi) {
+                    const Dugum *kt0 = mik->ast->veri.islev.parametreler[0]->veri.parametre.tip;
+                    while (kt0 && kt0->tip == DUGUM_TIP_REFERANS) kt0 = kt0->veri.tip_referans.hedef_tip;
+                    if (!kt0 || kt0->tip != DUGUM_TIP_KULLANICI || kt0->veri.tip_kullanici.tip_arg_sayi == 0)
+                        g42_ozgen = 1;
+                }
+                if (!g42_ozgen && mik && mik->generic_mi && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
                     mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi) {
                     g42_args = metot_tip_args(g, mik->ast, erisim->veri.erisim.nesne, receiver.tip, &g42_metin);
                     if (!g42_args)
@@ -5177,6 +5187,17 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     for (int i = 1; i < n + 1 && i < mik->ast->veri.islev.param_sayi; i++) {
                         const Dugum *pd = mik->ast->veri.islev.parametreler[i];
                         if (!pd || !pd->veri.parametre.tip || !args[i].tip) continue;
+                        /* [D-904] metodun KENDİ tip parametresi (`u: U`) burada çözülmez (ikame yok → "i32"
+                         * sanılır ve 2^33 KIRPILIRDI, ölçüldü); onu generic çıkarsama yolu belirler. */
+                        if (g42_ozgen && pd->veri.parametre.tip->tip == DUGUM_TIP_BASIT) {
+                            int ozp = 0;
+                            for (int ti = 0; ti < mik->ast->veri.islev.tip_param_sayi && !ozp; ti++)
+                                ozp = (int)strlen(mik->ast->veri.islev.tip_paramlar[ti]) ==
+                                          pd->veri.parametre.tip->veri.tip_basit.ad_uzunluk &&
+                                      memcmp(mik->ast->veri.islev.tip_paramlar[ti], pd->veri.parametre.tip->veri.tip_basit.ad,
+                                             (size_t)pd->veri.parametre.tip->veri.tip_basit.ad_uzunluk) == 0;
+                            if (ozp) continue;
+                        }
                         const char *pir = ast_tip_to_ir(g, pd->veri.parametre.tip);
                         if (!pir || tip_genisligi(pir) == 0 || tip_genisligi(args[i].tip) == 0 ||
                             strcmp(pir, args[i].tip) == 0) continue;
@@ -5184,6 +5205,9 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                         args[i].tip = pir;
                     }
                 }
+                if (g42_ozgen)
+                    return generic_islev_cagri_uret(g, d, mik->ast, args, n + 1,
+                        mik->donus_tip ? mik->donus_tip : "i32", NULL, NULL);
                 if (g42_args) {
                     g->substler = g42_eski;
                     return generic_islev_cagri_uret(g, d, mik->ast, args, n + 1,
