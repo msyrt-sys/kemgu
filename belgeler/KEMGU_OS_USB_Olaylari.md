@@ -14,3 +14,9 @@ Enumerasyon ve denetim aktarımları için bir bekleyen işlem vardır. Sürüc�
 | 39 | §6.4.2.8 MFINDEX Wrap | Mikroçerçeve sayacının sarması sayılır. |
 
 Bildirimlerin beklenmeyen tamamlanma kodları hata üretir. Tür 32 ve 33’ün olumlu örnekleri QEMU’nun kaydından gelir. HP Pavilion x360 kaydında tür 32, yuva 2, uç 1 ve kod 27 görüldü. Diğer zamanlamalar enjeksiyonla sınanır. [Intel xHCI belirtimi, §6.4.2](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/extensible-host-controler-interface-usb-xhci.pdf#page=472)
+
+### Uç halkaları ve bağımsız ölçümler
+
+Aynı USB yuvasında birden fazla IN ucu bulunabilir. DCBAA üzerinden okunan Slot Context ve her DCI için Endpoint Context, aktarım halkasının fiziksel adresini verir. `calistir_x86_usb_cok_uc` QMP ile bu adresleri ölçer. Klavyeyi ve depoyu aynı hub arkasında kullanırken CCID'nin bulk-IN ve interrupt-IN uçlarının ayrı halka kullandığını sınar.
+
+`calistir_x86_usb_matris` iki xHCI modeli, USB sınıfları ve hub derinlikleriyle on topoloji çalıştırır. `calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır. Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller. Sabotajların somut sonuçları [envanterde](KEMGU_OS_Sabotaj_Envanteri.md) yer alır.

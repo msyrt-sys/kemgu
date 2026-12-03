@@ -318,3 +318,10 @@ Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bö
 | 16 | Üretilen imaj kopyasında tani=1 yerine tani=0 yaz | x86_tani_imaji erken seri satırı | Kırmızı, AssertionError: KIRMIZI: kabuk açıldı, beklenen TANI ACILIS kaydı yok |
 
 17–20. bölümler için görev metni ayrı bir ürün sabotajı tarif etmiyor. Bu bölümlerin imaj, harita, regresyon ve belge kontrolleri ilerleme kaydında yer alır.
+
+### Belge ve ölçüm araçlarının negatif kontrolleri
+
+- Bölüm 17. HP seri kayıt bağlantısı değiştirildi. Çıktı `Eksik yerel belge: donanim/hp_x360_11/acilis_tani9.txt.eksik`.
+- Bölüm 18. Üretilen kapı yüzeyi kopyasındaki USB satırı kaldırıldı. Çıktı `🔴 belgeler/KAPI_YUZEY_HARITASI.md bayat: python3 tools/kapi/yuzey_haritasi.py --yaz`.
+- Bölüm 19. Gerçek süre kaydının kopyasındaki USB kapısı bütçeyi 1 sn aştı. Çıktı `04 dk 01 sn  %100.0  calistir_x86_usb_cikar_tak  ⚠ BÜTÇE (241.000 sn > 240 sn)`.
+- Bölüm 20. USB olay belgesindeki envanter bağlantısı değiştirildi. Çıktı `Eksik yerel belge: KEMGU_OS_Sabotaj_Envanteri.md.eksik`.

@@ -474,3 +474,19 @@ MBR PC matrisinde C çekirdeğinin SATA/PS2/4 GiB/4 vCPU hücresinde QEMU süre 
 Üçüncü -j10 turunda disk karşılaştırması iki konuklu ağ kapısında ilk farklı baytı doğrudan 670.208 olarak verdi. Tam 1.309 sektör beklenen içerikteydi. ARM pcap akımları iki yönde yeniden 1 MiB ve aynı a4a3ec30… SHA256 ile doğrulandı. Birinci turda 17, üçüncü turda 1.309 sektör yazılabilmesi başarısızlığın sabit bir ağ paketine ya da sabit bir LBA’ya bağlı olmadığını gösteriyor.
 
 -j20 turunda her iki akımın 1 MiB SHA256 değeri yine a4a3ec30… çıktı. ARM imajında 1.648 doğru sektörün ardından ilk farklı bayt 843.776 idi. QMP d0 sayacı 1.658 yazma işlemi / 848.896 bayt, sıfır başarısız ve sıfır geçersiz yazma bildirdi. Virtio isteği başına kullanılan konuk bekleme döngüsünün bitişi ile used.idx yayım sırasını ayırt etmek için aynı olayda konuk dönüş kodu ve vring başları gerekir.
+
+## Bölüm 20 — Dalga 21 mimari, test ve donanım belgelerini tamamla
+
+Mimari, test altyapısı, ağ ve USB olay belgeleri güncellendi. Her bölümün çalıştırılan kapıları, sabotajları ve süreleri ilerleme ve bulgu dosyalarında toplandı.
+Belgedeki yerel bağlantılar doğrulandı. Bir kopyada KEMGU_OS_Sabotaj_Envanteri.md bağlantısı bozulunca denetim kayıp dosyayı bildirdi ve rc=1 döndü.
+
+### Kalan donanım ölçümleri
+
+| Açık soru veya varsayım | Ayırt edecek ölçüm |
+|---|---|
+| HP’de S5’i hangi DSDT özelliği engelledi? | Yeni tanı imajıyla `ACPI_DSDT` adresini, uzunluğunu ve UEFI tipini kaydedip `kapat` sonrasında güç durumunu gözleyin. Q35’te 94.029 baytlık DSDT, yüksek adres için de sentetik harita sınandı. |
+| ASUS’ta EFI devir satırından sonra nerede duruluyor? | Stub’un son satırı, GOP tanımı, istisna ekranındaki RIP ve ADIM ile varsa açılış günlüğünü birlikte alın. Sabit çekirdek adreslerinin firmware yerleşimiyle çakışması bir varsayımdır. |
+| 4 GiB üzerindeki GOP tamponuna gerçek ekran erişilebiliyor mu? | Stub’un bildirdiği fiziksel taban ve maske ile görünür renkleri aynı donanım açılışında karşılaştırın. Standart QEMU VGA 32 bit BAR kullandı. |
+| HP’de FAT dosya tarihi neden 2016-05-12 göründü? | Aynı açılışta firmware saatini, kabuğun `saat` çıktısını ve ardından yazılan dosyanın ham FAT damgasını alın. |
+| RTL8153/AX88179 hangi arayüzü ve bağlantı bildirimini sunuyor? | Adaptör örneğinin sürümüyle birlikte yapılandırma ve arayüz tanımlayıcılarını, kablo kopup geri geldiğinde bildirimi ve DHCP sonucunu kaydedin. QEMU usb-net kira yenilemesi kabuk komutuyla ölçüldü. |
+| Veri bölümü hazır olmadan oluşan bir istisna diskte bulunabilir mi? | Erken istisna için GOP fotoğrafı ve seri kayıt alın. Kalıcı günlük için veri bölümünün doğrulanmış ve yazılabilir olması gerekir. |

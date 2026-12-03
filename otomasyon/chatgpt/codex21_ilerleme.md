@@ -1,5 +1,17 @@
 # Dalga 21 ilerleme kaydı
 
+Her bölümde x86 UEFI ve kabuk, USB/depo, dağıtım imajı ve FAT denetimleri, iki derleyiciyle sürücü testleri, ChatGPT köprüsü, kapı seçimi, bütçe ve yüzey haritası çalıştırıldı. Paylaşılan sürücü değişikliklerinde ARM önyükleme ve QEMU çekirdek kapıları da çalıştırıldı.
+
+| Bölüm | Bölüme özgü ölçüm |
+|---|---|
+| 1–2 | `xhci_qemu_model_test.kem` ile özgün ve değiştirilmiş QEMU izleri |
+| 3 | `xhci_port_bekleme_test.kem`, `calistir_bm_x86_acilis_suresi` |
+| 4–6 | `calistir_x86_usb_cok_uc`, `calistir_x86_usb_matris`, `calistir_x86_usb_cikar_tak` |
+| 7–10 | `calistir_x86_dsdt`, `calistir_x86_erken_gop`, `calistir_x86_acilis_kaydi`, `calistir_x86_kalici_ev` |
+| 11–14 | `calistir_x86_pc_genis`, `calistir_x86_ag_dayaniklilik`, `calistir_x86_kok_guvenligi`, `calistir_x86_rtc_fat` |
+| 15–16 | `calistir_x86_kabuk_gecmisi`, `kem_os_usb_tani.img`, `calistir_x86_tani_imaji` |
+| 17–20 | Donanım belgesi bağlantıları, üretilen haritalar, tam takım zamanları, sıkı bütçe negatif kontrolü ve teslim belgelerindeki bağlantılar |
+
 ## Bölüm 1 — xHCI olay enjeksiyonu
 
 HP günlüğündeki Stopped kodu, başka yuvanın tamamlaması ve port durum değişimi iki QEMU izinde oynatıldı. Sürücü sonraki TRB’ye ulaştı, ERDP yazıları ve yabancı olay sayacı doğrulandı. D-879/8 atlaması devre dışıyken özgün iz geçti, enjeksiyonlu test 11 ile çıktı. Bölümün x86 UEFI, USB/depo, imaj, iki derleyicili sürücü, köprü ve kapı altyapısı denetimleri geçti. Taban ölçümü dahil süre 30 dakika.
@@ -11,10 +23,7 @@ xHCI olay dağıtıcısında 32–39 türleri iki kayıtlı izde sınandı. Tür
 ## Bölüm 3 — Kök port bağlantısını ölçerek bekle
 
 Kök portlar ortak saatle örneklendi. USB2 için 100 ms kesintisiz CCS, USB3 için U0 beklendi. 150 ms’de bağlanan aygıt 250 ms’de hazır oldu. Yoklama beklemesi kaldırılınca geç aygıt bulunamadı. Tarama, kayıtlı xHCI izini korumak için kabuk yürütücüsünde çalışıyor.
-build/d21/3/sonra.log:ACILIS_MEDYAN host=472.4 konuk=468.9 esik=650.0 cekisme=3
-build/d21/3/sonra.log:ACILIS_MEDYAN host=596.8 konuk=593.2 esik=650.0 cekisme=3
-build/d21/3/once.log:ACILIS_MEDYAN host=318.8 konuk=315.4 esik=650.0 cekisme=3
-build/d21/3/once.log:ACILIS_MEDYAN host=447.5 konuk=442.0 esik=650.0 cekisme=3 Ortak kapılar geçti. Süre 5 dakika.
+C derleyicisinde açılış medyanı konakta 318,8 ms’den 472,4 ms’ye, konukta 315,4 ms’den 468,9 ms’ye çıktı. Self-host ile konakta 447,5 → 596,8 ms, konukta 442,0 → 593,2 ms ölçüldü. Dört medyan da 650 ms sınırı içindeydi. Ortak kapılar geçti. Süre 5 dakika.
 
 ## Bölüm 4 — USB uçlarının halkalarını ve HID arayüzlerini ayrı kullan
 
@@ -97,4 +106,11 @@ Kapı yüzey haritasının kopyasından USB satırı silinince mevcut denetçi r
 | 3 | 237 | 1 | 13/13 |
 | 4 | 237 | 3 | 13/13 |
 
- Ortak kapılar geçti. Süre 156 dakika.
+Yedi farklı hedef toplam dokuz kez kırmızı çıktı. Dokuz bağımsız tekrarın tümü rc=0 döndü. İki konuklu ağ kapısı üç turda aynı belirtiyi verdi. TCP akışlarında 1 MiB iki yönde de eksiksizdi, ARM virtio-blk imajına sırasıyla 17, 1.309 ve 1.648 sektör yazılmıştı. Diğer ölçümler USB zaman aşımı, PC matrisi kapanışı, eşzamanlı HTTP ve ARM zamanlama kapılarıyla ilgilidir. Ayrıntılar `otomasyon/chatgpt/codex21_bulgular.md` Bölüm 19’dadır.
+
+Ortak kapılar geçti. Süre 156 dakika.
+
+## Bölüm 20 — Dalga 21 mimari, test ve donanım belgelerini tamamla
+
+Mimari, test altyapısı, ağ ve USB olay belgeleri güncellendi. Her bölümün çalıştırılan kapıları, sabotajları ve süreleri ilerleme ve bulgu dosyalarında toplandı.
+Belgedeki yerel bağlantılar doğrulandı. Bir kopyada KEMGU_OS_Sabotaj_Envanteri.md bağlantısı bozulunca denetim kayıp dosyayı bildirdi ve rc=1 döndü. Ortak kapılar geçti. Süre 4 dakika.
