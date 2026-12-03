@@ -104,6 +104,14 @@ static void kdl_ayirici_ayarla(void) { }
  * ölçer — bitişte ölçülen bayt, işlev dönüşünde serbest kalan ρ_yerel büyümesini GÖREMEZ). */
 KDL_SAYAC_T kdl_bolge_canli_bayt = 0;
 KDL_SAYAC_T kdl_bolge_tepe_bayt = 0;
+/* [D-911] Teshis sayaclari: hosted'da RELAXED atomik (yaris-guvenli, D-665 TSan kapisi korunur; okuma
+ * birlestirme/join sonrasi oldugu icin sira gerekmez). Duz `++` _Atomic'te SIRALI TUTARLIDIR ve aarch64'te
+ * her islev/dongu turunda acq_rel atomik yardimci cagrisi oduyordu (orneklemenin ~%7'si). */
+#if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__)
+#  define KDL_SAYAC_ART(x) atomic_fetch_add_explicit(&(x), 1, memory_order_relaxed)
+#else
+#  define KDL_SAYAC_ART(x) ((x)++)
+#endif
 static void canli_ekle(uint64_t k) {
 #if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__)
     uint64_t v = atomic_fetch_add(&kdl_bolge_canli_bayt, k) + k;
@@ -136,7 +144,7 @@ KdlBolge *kdl_bolge_olustur(void) {
     b->bas = NULL;
     b->blok_sayisi = 0;
     b->sahip_ip = KDL_BOLGE_IP_ISARET;   /* [D-770] */
-    kdl_bolge_olustur_sayisi++;
+    KDL_SAYAC_ART(kdl_bolge_olustur_sayisi);
     return b;
 }
 
@@ -187,7 +195,7 @@ void kdl_bolge_serbest(KdlBolge *b) {
         blok = eski;
     }
     free(b);
-    kdl_bolge_serbest_sayisi++;
+    KDL_SAYAC_ART(kdl_bolge_serbest_sayisi);
 }
 
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b) {   /* [D-770] */
@@ -350,7 +358,7 @@ void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     }
     ust->blok_sayisi += alt->blok_sayisi;
     free(alt);
-    kdl_bolge_serbest_sayisi++;
+    KDL_SAYAC_ART(kdl_bolge_serbest_sayisi);
 }
 
 KdlBolge *kdl_tahliye_kaynak(const KdlTahliye *t) { return t ? t->kaynak : NULL; }
