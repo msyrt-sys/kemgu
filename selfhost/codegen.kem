@@ -6304,12 +6304,17 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             }
         }
         // D-253: küresel değişken → @ad'den load (local DEĞİL; sabit gibi inline değil).
-        değişken kt: metin = kuresel_tip_bul(p, dizi_al(p.a_deg, idx));
+        // [D-893] YEREL bağlama aynı adlı küreseli GÖLGELER (C sırası: yerel önce). Öncesinde küresel önce
+        // soruluyordu → `küresel x = 1` + yerel `değişken x = 42; ver x` self 1 (C 42 — sessiz yanlış cevap).
+        değişken kad: metin = "";
+        eğer metin_uzunluk(cg_var_bul(p, dizi_al(p.a_deg, idx))) == 0 { kad = kuresel_ad_coz(p, dizi_al(p.a_deg, idx)); }
+        değişken kt: metin = "";
+        eğer metin_uzunluk(kad) > 0 { kt = kuresel_tip_bul(p, kad); }
         eğer metin_uzunluk(kt) > 0 {
             değişken kr: tam32 = yeni_reg(p);
             değişken krs: metin = reg_str(kr);
             yaz_str("  "); yaz_str(krs); yaz_str(" = load "); yaz_str(kt);
-            yaz_str(", ptr @"); yaz_str(dizi_al(p.a_deg, idx)); yb(10);
+            yaz_str(", ptr @"); yaz_str(kad); yb(10);
             p.son_tip = kt;
             ver krs;
         }
@@ -7683,9 +7688,9 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 değişken on: metin = dizi_al(p.a_deg, opnode);
                 // [D-761] C13-002: yerel değilse ve küresel değişkense adres GERÇEK @ad'dır
                 // (eskiden cg_var_bul "" dönüyordu → `store ptr , ptr` = GEÇERSİZ IR).
-                eğer (metin_uzunluk(cg_var_bul(p, on)) == 0) ve (metin_uzunluk(kuresel_tip_bul(p, on)) > 0) {
+                eğer (metin_uzunluk(cg_var_bul(p, on)) == 0) ve (metin_uzunluk(kuresel_ad_coz(p, on)) > 0) {
                     değişken gr: metin = reg_str(yeni_reg(p));
-                    yaz_str("  "); yaz_str(gr); yaz_str(" = getelementptr i8, ptr @"); yaz_str(on);
+                    yaz_str("  "); yaz_str(gr); yaz_str(" = getelementptr i8, ptr @"); yaz_str(kuresel_ad_coz(p, on));
                     yaz_str(", i64 0"); yb(10);
                     p.son_tip = "ptr"; p.son_ref = "";
                     ver gr;
@@ -8994,11 +8999,14 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // CG3: lhs TANIMLAYICI → doğrudan store.
         eğer metin_esit(dizi_al(p.a_ad, lhs), "TANIMLAYICI") {
             // D-253: küresel değişken → store @ad (local DEĞİL).
-            değişken kt2: metin = kuresel_tip_bul(p, dizi_al(p.a_deg, lhs));
+            değişken kad2: metin = "";   // [D-893] yerel gölge önce (okuma yoluyla aynı)
+            eğer metin_uzunluk(cg_var_bul(p, dizi_al(p.a_deg, lhs))) == 0 { kad2 = kuresel_ad_coz(p, dizi_al(p.a_deg, lhs)); }
+            değişken kt2: metin = "";
+            eğer metin_uzunluk(kad2) > 0 { kt2 = kuresel_tip_bul(p, kad2); }
             eğer metin_uzunluk(kt2) > 0 {
                 değişken vk: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 1));
                 yaz_str("  store "); yaz_str(kt2); yaz_str(" "); yaz_str(vk);
-                yaz_str(", ptr @"); yaz_str(dizi_al(p.a_deg, lhs)); yb(10);
+                yaz_str(", ptr @"); yaz_str(kad2); yb(10);
                 ver 0;
             }
             // [D-465] ATAMA BAĞLAMI: hedefin IR tipi tagged-union (`{...}`) ise
@@ -11419,6 +11427,15 @@ işlev emit_tanimlar(p: &değişken Ayr, kok: tam32) -> tam32 {
     ver 0;
 }
 // D-253: küresel değişken (modül-mutable global) — C llvm.c parite.
+// [D-893] Tanımlayıcının KÜRESEL kayıt adı: önce aktif modül önekli (`m.x`), sonra düz ad; yoksa "".
+işlev kuresel_ad_coz(p: &değişken Ayr, ad: metin) -> metin {
+    eğer metin_uzunluk(p.mod_onek) > 0 {
+        değişken m: metin = mangle(p.mod_onek, ad);
+        eğer metin_uzunluk(kuresel_tip_bul(p, m)) > 0 { ver m; }
+    }
+    eğer metin_uzunluk(kuresel_tip_bul(p, ad)) > 0 { ver ad; }
+    ver "";
+}
 işlev kuresel_tip_bul(p: &değişken Ayr, ad: metin) -> metin {
     değişken n: tam32 = dizi_boyut(p.g_kuresel_ad);
     değişken i: tam32 = 0;
@@ -11551,14 +11568,21 @@ işlev sabit_topla(p: &değişken Ayr, kok: tam32, onek: metin) -> tam32 {
     ver 0;
 }
 // Üst-düzey KURESEL düğümlerini tara → kayıt + @ad = internal global <ir> <init>.
-işlev kuresel_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
+işlev kuresel_topla(p: &değişken Ayr, kok: tam32) -> tam32 { ver kuresel_topla_onek(p, kok, ""); }
+// [D-893] G35: modül (`modül m { küresel değişken x .. }`, içe aktarılan dosya modülü dâhil) küreselleri
+// `mangle(önek, ad)` adıyla kaydedilir (C `@m.x` aynası). Öncesinde yalnız kök tarandığı için modül
+// işlevindeki `x` küresel bulunamıyor, adı işlev-değeri sanılıp GEÇERSİZ IR yayılıyordu.
+işlev kuresel_topla_onek(p: &değişken Ayr, kok: tam32, onek: metin) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, kok);
     değişken cs: tam32 = dizi_al(p.a_cs, kok);
     değişken i: tam32 = 0;
     iken i < cs {
         değişken u: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer metin_esit(dizi_al(p.a_ad, u), "MODUL") {
+            kuresel_topla_onek(p, u, mangle(onek, dizi_al(p.a_deg, u)));
+        }
         eğer metin_esit(dizi_al(p.a_ad, u), "KURESEL") {
-            değişken ad: metin = dizi_al(p.a_deg, u);
+            değişken ad: metin = mangle(onek, dizi_al(p.a_deg, u));
             değişken ucb: tam32 = dizi_al(p.a_cb, u);
             değişken ir: metin = ll_tip(p, dizi_al(p.cocuk, ucb));
             dizi_ekle(p.g_kuresel_ad, ad);

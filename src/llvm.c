@@ -2439,6 +2439,26 @@ static int yol_noktali_ad(const Dugum *y, char *buf, int kap) {
 /* Modul uyelerini (islev + disa islev + ic ice modul) mangled adla
  * islev kayit tablosuna ekle. AST kopyasi arena'da kalici (kayit
  * ast pointer'i saklar; specialize_emit'in sahte-dugum deseni). */
+/* [D-893] G35: tanımlayıcının KÜRESEL kaydı — önce resolver'ın modül öneki (`cozum_modul_onek`), sonra
+ * aktif modül (modül işlev gövdesi: niteliksiz ad modülün KENDİ küreseli), sonra düz ad. Yerel bağlama
+ * zaten daha önce bulunduğu için gölgeleme bozulmaz. Yayılan ad kaydın adıdır (`@m.sayac`). */
+static SabitKayit *kuresel_coz(LlvmGen *g, const Dugum *d) {
+    const char *ad = d->veri.tanimlayici.metin;
+    int uz = d->veri.tanimlayici.uzunluk;
+    int muz = 0;
+    if (d->cozum_kategori == COZUM_MODUL_UYESI && d->cozum_modul_onek) {
+        const char *m = modul_mangle(g, d->cozum_modul_onek, d->cozum_modul_onek_uz, ad, uz, &muz);
+        SabitKayit *k = m ? kuresel_bul(g, m, muz) : NULL;
+        if (k) return k;
+    }
+    if (g->aktif_modul_onek) {
+        const char *m = modul_mangle(g, g->aktif_modul_onek, g->aktif_modul_onek_uz, ad, uz, &muz);
+        SabitKayit *k = m ? kuresel_bul(g, m, muz) : NULL;
+        if (k) return k;
+    }
+    return kuresel_bul(g, ad, uz);
+}
+
 static void modul_uyeleri_kayit(LlvmGen *g, const Dugum *m,
                                 const char *onek, int onek_uz) {
     for (int i = 0; i < m->veri.modul.sayi; i++) {
@@ -2474,6 +2494,20 @@ static void modul_uyeleri_kayit(LlvmGen *g, const Dugum *m,
             kopya->veri.sabit.ad = mangled;
             kopya->veri.sabit.ad_uzunluk = muz;
             sabit_kayit(g, kopya);
+        } else if (uye->tip == DUGUM_DEGISKEN && uye->veri.degisken.kuresel_mi) {
+            /* [D-893] G35: modül düzeyi `küresel değişken` de `<önek>.<ad>` ile kaydedilir (sabit yolunun
+             * aynası). Öncesinde küreseller yalnız PROGRAM üst düzeyinden toplanıyordu → modül işlevindeki
+             * referans "tanimsiz tanimlayici" veriyordu (iki `--check` OK iken). */
+            int muz = 0;
+            const char *mangled = modul_mangle(g, onek, onek_uz,
+                uye->veri.degisken.ad, uye->veri.degisken.ad_uzunluk, &muz);
+            if (!mangled) continue;
+            Dugum *kopya = (Dugum *)arena_ayir(g->arena, sizeof(Dugum));
+            if (!kopya) continue;
+            *kopya = *uye;
+            kopya->veri.degisken.ad = mangled;
+            kopya->veri.degisken.ad_uzunluk = muz;
+            kuresel_kayit(g, kopya);
         } else if (uye->tip == DUGUM_MODUL) {
             int yeni_uz = 0;
             const char *yeni_onek = modul_mangle(g, onek, onek_uz,
@@ -2755,15 +2789,13 @@ static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
         }
         /* D-252: küresel değişken → @ad'den load (mutable global; sabit gibi
          * inline DEĞİL). Erişim güvensiz-only (checker E010 enforce etti). */
-        SabitKayit *ku = kuresel_bul(g, d->veri.tanimlayici.metin,
-                                     d->veri.tanimlayici.uzunluk);
+        SabitKayit *ku = kuresel_coz(g, d);   /* [D-893] */
         if (ku) {
             const char *ir = ku->tip ? ast_tip_to_ir(g, ku->tip) : "i32";
             if (!ir) ir = "i32";
             int r = yeni_reg(g);
             fprintf(g->out, "  %%%d = load %s, ptr @", r, ir);
-            yerel_ad_yaz(g->out, d->veri.tanimlayici.metin,
-                         d->veri.tanimlayici.uzunluk);
+            yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
             fputc('\n', g->out);
             IfadeSonuc s = { r, ir, 0, 0};
             return s;
@@ -4740,13 +4772,11 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                      * Eskiden aşağıdaki geçici-yuva yoluna düşüp DEĞERİN KOPYASININ
                      * adresini veriyordu: `*(&küresel olarak *T) = v` küresele değil
                      * kopyaya yazıyordu (SESSİZ YANLIŞ CEVAP; ölçüldü 349 → exit 93). */
-                    SabitKayit *ku = kuresel_bul(g, op_d->veri.tanimlayici.metin,
-                                                 op_d->veri.tanimlayici.uzunluk);
+                    SabitKayit *ku = kuresel_coz(g, op_d);   /* [D-893] */
                     if (ku) {
                         int r = yeni_reg(g);
                         fprintf(g->out, "  %%%d = getelementptr i8, ptr @", r);
-                        yerel_ad_yaz(g->out, op_d->veri.tanimlayici.metin,
-                                     op_d->veri.tanimlayici.uzunluk);
+                        yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
                         fputs(", i64 0\n", g->out);
                         IfadeSonuc s = { r, "ptr", 0, 0};
                         return s;
@@ -7627,18 +7657,14 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 } else {
                     /* D-252: küresel değişken atama → store @ad (local DEĞİL;
                      * checker güvensiz-only enforce etti). */
-                    SabitKayit *ku = kuresel_bul(g,
-                        d->veri.atama.hedef->veri.tanimlayici.metin,
-                        d->veri.atama.hedef->veri.tanimlayici.uzunluk);
+                    SabitKayit *ku = kuresel_coz(g, d->veri.atama.hedef);   /* [D-893] */
                     if (ku) {
                         const char *ir = ku->tip ? ast_tip_to_ir(g, ku->tip) : "i32";
                         if (!ir) ir = "i32";
                         IfadeSonuc v = ifade_uret(g, d->veri.atama.deger, ir);
                         int rr = int_donustur(g, v.reg, v.tip, ir);
                         fprintf(g->out, "  store %s %%%d, ptr @", ir, rr);
-                        yerel_ad_yaz(g->out,
-                            d->veri.atama.hedef->veri.tanimlayici.metin,
-                            d->veri.atama.hedef->veri.tanimlayici.uzunluk);
+                        yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
                         fputc('\n', g->out);
                     }
                 }
