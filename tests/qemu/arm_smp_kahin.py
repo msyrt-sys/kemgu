@@ -130,6 +130,10 @@ def yerel_tik(q, w, seri, kayit, gic, hiz):
 
 
 def dene(elf, imaj, kullanici, n, hiz, gic):
+    # [D-899] Bant dışı ölçüm `OlcumDisi`si çalışma dizini bağlamı KAPANDIKTAN SONRA fırlatılır: içeride fırlatılınca
+    # dizin "Tanı dizini" olarak kalıyor, yeniden ölçüm geçse bile disk denetimi artığı yeni dizin sayıp takımı
+    # kırmızıya çeviriyordu (D-898 takımında ölçüldü: 2 `arm-smp-*` artığı). Ölçüm değerleri zaten basılıyor.
+    bant_disi = None
     with calisma_dizini(prefix='arm-smp-') as td:
         w = Path(td)
         sim = semboller(elf)
@@ -147,10 +151,12 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
             # [D-895] G37: saat oranı bandı bir ÖLÇÜMDÜR — yük altında konuk tarafı düşer (ölçüldü: tcg n=8 seri/QMP
             # 56-72 Hz, tek başına bantta). Çekişmede sessizlikte yeniden ölçülür (cpu_cekisme.canlilik_karar).
             if not all(75 <= v <= 125 for v in host + konuk):
-                raise OlcumDisi((host, konuk))
+                bant_disi = (host, konuk)
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
                   f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)
+    if bant_disi is not None:
+        raise OlcumDisi(bant_disi)
 
 
 if __name__ == '__main__':
