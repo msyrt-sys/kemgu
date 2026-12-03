@@ -191,11 +191,17 @@ class Console:
                 if len(veri)!=boy:
                     boy=len(veri)
                     son=time.monotonic()
-                assert time.monotonic()-son<15, 'Açılışta seri 15 sn ilerlemedi'
+                # [D-906] G37b: durma dedektörü seri BAŞLADIKTAN sonra işler (çekirdek koşuyor). İlk bayttan
+                # önceki evre firmware'dir (OVMF seriye yazmaz); ölçüldü: yüksüz ilk bayt ~2,4 sn, 60 süreç/20
+                # çekirdekte 7-12 sn → 15 sn penceresi boş evreyi de sayınca SAHTE kırmızı (`AssertionError('')`).
+                # Hiç bayt gelmezse aşağıdaki 45 sn toplam sınırı yine kırmızı verir (gizleme yok).
+                assert boy==0 or time.monotonic()-son<15, 'Açılışta seri 15 sn ilerlemedi'
                 return b'KABUK_HAZIR\n' in veri
             start=wait_for(p,kabuk_hazir,45)
         except AssertionError as exc:
-            raise AssertionError(ser.read_text(encoding='utf-8',errors='replace')) from exc
+            metin=ser.read_text(encoding='utf-8',errors='replace') if ser.exists() else ''
+            # [D-906] boş seri = firmware/EFI evresi (çekirdek hiç yazmadı); eskiden `AssertionError('')` idi.
+            raise AssertionError(metin or 'Açılışta seri çıktı YOK (firmware/EFI evresi; ilk bayt gelmedi): '+str(exc)) from exc
         assert start
         self.marker = b'KEMGU-OS kabuk v0\n'
         self.expected = self.marker+(f'DISK {disk}\n'.encode() if disk else b'')+b'KABUK_HAZIR\n'
