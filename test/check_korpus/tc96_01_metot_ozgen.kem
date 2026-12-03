@@ -1,0 +1,14 @@
+// [D-904] G42b: metodun KENDİ tip parametresi (`esle<U>`) imzada ve gövdede çözülür; `-> U` çıplak `u: U`
+// argümanının tipinden çıkarsanır. Öncesinde C T011 (imza) + T001 (çağrı), self OK → parite farkı.
+// İhlaller: dönüş `tam32` iken `metin` beklenen · `metin` iken `tam32` beklenen. Son satır POZİTİF.
+yapı K { v: tam32; }
+uygula K {
+    işlev esle<U>(kendin, u: U) -> U { ver u; }
+}
+işlev main() -> tam32 {
+    değişken k: K = K { v: 1 };
+    değişken s: metin = k.esle(42);
+    değişken t: tam32 = k.esle("x");
+    değişken z: metin = k.esle("y");
+    ver k.esle(0);
+}

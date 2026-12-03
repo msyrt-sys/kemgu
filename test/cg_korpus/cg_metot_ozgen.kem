@@ -1,0 +1,19 @@
+// [D-904] G42b: generic OLMAYAN `uygula K` içinde KENDİ tip parametresi olan metot (`esle<U>`). Öncesinde C
+// `--check` T011 (+ kaskad T001) veriyor, self kabul edip derliyordu; self özelleştirmede `kendin`i `i32`
+// imzalıyordu (çağrı `%K` geçer — imza uyuşmazlığı). Ayırt edici: tam64 + 2^33 (i32 varsayımı kırpar) · metin ·
+// aynı metodun iki örneği · `kendin`in İKİNCİ alanını kullanan generic metot (tek i32 alanlı yapı
+// register'da `i32` ile aynı bitleri taşır ve imza hatasını gizler — sabotajla ölçüldü).
+yapı K { a: tam64; v: tam32; }
+uygula K {
+    işlev esle<U>(kendin, u: U) -> U { ver u; }
+    işlev topla<U>(kendin, u: U, w: tam32) -> tam32 { ver kendin.v + w; }
+}
+işlev main() -> tam32 {
+    değişken k: K = K { a: 99 olarak tam64, v: 30 };
+    değişken b: tam64 = k.esle(8589934592);
+    eğer b != 8589934592 { ver 1; }
+    değişken s: metin = k.esle(metin_birlestir("ab", "c"));
+    eğer metin_uzunluk(s) != 3 { ver 2; }
+    eğer k.esle(7) != 7 { ver 3; }
+    ver k.topla("x", 12);
+}
