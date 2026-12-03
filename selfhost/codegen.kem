@@ -101,6 +101,18 @@ yapı Ayr {
     cg_base: tam32;      // CG3: mevcut işlevin değişken-slice başlangıcı (reset yerine)
     lbl: tam32;          // CG4: temel-blok etiket sayacı (bb0, bb1, ...)
     bb_term: tam32;      // CG4: mevcut blok terminatör (ret/br) ile bitti mi (1=evet)
+    fh_k: Dizi<tam32>;   // [D-909] fn_ad karma dizini (0 boş, aksi hâlde indeks+1)
+    fh_kap: tam32;
+    pih_k: Dizi<tam32>;  // [D-909] pi_ad karma dizini (son indeks)
+    pih_kap: tam32;
+    pih_boy: tam32;
+    sh_k: Dizi<tam32>;   // [D-909] str_deg karma dizini
+    sh_kap: tam32;
+    sh_boy: tam32;
+    gh_k: Dizi<tam32>;   // [D-909] g_isim karma dizini
+    gh_kap: tam32;
+    gh_boy: tam32;
+    fh_boy: tam32;
     fn_ad: Dizi<metin>;  // CG6: işlev adı (ön-pass imza tablosu — CAGRI dönüş tipi)
     fn_yerlesik_n: tam32; // [D-787] fn_ad'ın baştaki yerleşik-imza kayıt sayısı (checker)
     fn_ret: Dizi<metin>; // CG6: işlev dönüş LLVM tipi
@@ -3313,12 +3325,90 @@ işlev kullan_adlari(mp: &değişken Ayr, c: tam32, mdiz: metin) -> Dizi<metin> 
     ver r;
 }
 // D-398: bir işlev adının imza tablosunda kayıtlı olup olmadığı.
-işlev fn_kayitli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+// [D-909] E4q: `fn_ad` için TEMBEL KARMA DİZİN. Profil (IR -fprofile-generate, self kendini derlerken):
+// fn_*_bul doğrusal taramaları toplam ~100 M tur (ilk eşleşme). Dizin aramada ARTIMLI güncellenir (yeni
+// eklenen adlar); `fn_ad` yerinde değiştirilen sitelerde (`dizi_yaz`) `fh_kap = 0` ile tamamen yeniden kurulur.
+// Aynı ad birden çok kez kayıtlıysa İLK indeks tutulur (doğrusal taramanın anlamı).
+işlev fh_ozet(s: metin) -> tam64 {
+    değişken h: tam64 = 5381;
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ad) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver doğru; }
-        i = i + 1;
+    değişken n: tam32 = metin_uzunluk(s);
+    iken i < n { h = ((h * 33) + (bayt(s, i) olarak tam64)) % 2147483647; i = i + 1; }
+    ver h;
+}
+// Genel yardımcılar: `anahtar` dizisinin karma tablosu (`tablo[j]` 0 boş, aksi hâlde indeks+1; doğrusal yoklama).
+işlev kh_ekle(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, k: tam32) -> tam32 { ver kh_ekle_k(anahtar, tablo, kap, k, yanlış); }
+// `son`: aynı anahtarın SON indeksini tut (sondan tarayan aramaların anlamı); aksi hâlde ilk.
+işlev kh_ekle_k(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, k: tam32, son: mantıksal) -> tam32 {
+    değişken ad: metin = dizi_al(anahtar, k);
+    değişken j: tam32 = (fh_ozet(ad) % (kap olarak tam64)) olarak tam32;
+    iken dizi_al(tablo, j) != 0 {
+        eğer metin_esit(dizi_al(anahtar, dizi_al(tablo, j) - 1), ad) {
+            eğer son { dizi_yaz(tablo, j, k + 1); }
+            ver 0;
+        }
+        j = j + 1; eğer j >= kap { j = 0; }
     }
+    dizi_yaz(tablo, j, k + 1);
+    ver 0;
+}
+işlev kh_ara(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, ad: metin) -> tam32 {
+    değişken j: tam32 = (fh_ozet(ad) % (kap olarak tam64)) olarak tam32;
+    iken dizi_al(tablo, j) != 0 {
+        değişken k: tam32 = dizi_al(tablo, j) - 1;
+        eğer metin_esit(dizi_al(anahtar, k), ad) { ver k; }
+        j = j + 1; eğer j >= kap { j = 0; }
+    }
+    ver 0 - 1;
+}
+işlev kh_bos_tablo(n: tam32) -> Dizi<tam32> {
+    değişken kap: tam32 = 64;
+    iken kap < n * 4 + 64 { kap = kap * 2; }
+    değişken t: Dizi<tam32> = [];
+    değişken z: tam32 = 0;
+    iken z < kap { dizi_ekle(t, 0); z = z + 1; }
+    ver t;
+}
+işlev fn_idx(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.fn_ad);
+    eğer (p.fh_kap == 0) veya (n * 2 + 16 > p.fh_kap) veya (p.fh_boy > n) {
+        p.fh_k = kh_bos_tablo(n); p.fh_kap = dizi_boyut(p.fh_k); p.fh_boy = 0;
+    }
+    iken p.fh_boy < n { kh_ekle(p.fn_ad, p.fh_k, p.fh_kap, p.fh_boy); p.fh_boy = p.fh_boy + 1; }
+    ver kh_ara(p.fn_ad, p.fh_k, p.fh_kap, ad);
+}
+// [D-909] `pi_ad` (yalnız `param_ir_kaydet` ekler) — `param_ir_ara` SONDAN tarar → SON indeks tutulur.
+işlev pi_idx(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.pi_ad);
+    eğer (p.pih_kap == 0) veya (n * 2 + 16 > p.pih_kap) veya (p.pih_boy > n) {
+        p.pih_k = kh_bos_tablo(n); p.pih_kap = dizi_boyut(p.pih_k); p.pih_boy = 0;
+    }
+    iken p.pih_boy < n { kh_ekle_k(p.pi_ad, p.pih_k, p.pih_kap, p.pih_boy, doğru); p.pih_boy = p.pih_boy + 1; }
+    ver kh_ara(p.pi_ad, p.pih_k, p.pih_kap, ad);
+}
+// [D-909] `str_deg` (yalnız `str_id` ekler; tekil) — bul-ya-da-ekle.
+işlev str_idx(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.str_deg);
+    eğer (p.sh_kap == 0) veya (n * 2 + 16 > p.sh_kap) veya (p.sh_boy > n) {
+        p.sh_k = kh_bos_tablo(n); p.sh_kap = dizi_boyut(p.sh_k); p.sh_boy = 0;
+    }
+    iken p.sh_boy < n { kh_ekle(p.str_deg, p.sh_k, p.sh_kap, p.sh_boy); p.sh_boy = p.sh_boy + 1; }
+    ver kh_ara(p.str_deg, p.sh_k, p.sh_kap, ad);
+}
+// [D-909] `g_isim` (yalnız `g_ekle` ekler, yerinde değişmez) için aynı tembel dizin — `ad_tanimli_mi`
+// profilde ~45 M turla baş kalemdi.
+işlev g_isim_idx(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.g_isim);
+    eğer (p.gh_kap == 0) veya (n * 2 + 16 > p.gh_kap) veya (p.gh_boy > n) {
+        p.gh_k = kh_bos_tablo(n); p.gh_kap = dizi_boyut(p.gh_k); p.gh_boy = 0;
+    }
+    iken p.gh_boy < n { kh_ekle(p.g_isim, p.gh_k, p.gh_kap, p.gh_boy); p.gh_boy = p.gh_boy + 1; }
+    ver kh_ara(p.g_isim, p.gh_k, p.gh_kap, ad);
+}
+işlev fn_kayitli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver doğru; }
     ver yanlış;
 }
 // D-398: çağrı adını çöz — MODÜL-ÖNCE bağlama (C resolver davranışı).
@@ -3790,11 +3880,9 @@ işlev fn_generic_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
 }
 // Base ada karşılık gelen ISLEV düğümü (imza tablosundan).
 işlev fn_dugum_bul(p: &değişken Ayr, ad: metin) -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ad) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_node, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_node, i); }
     ver 0 - 1;
 }
 // `tp` generic param adı, `fn` düğümünün KAÇINCI parametresinin tipi?
@@ -4938,11 +5026,8 @@ işlev hex1(d: tam32) -> metin {
 işlev hex2(b: tam32) -> metin { ver metin_birlestir(hex1(b / 16), hex1(b % 16)); }
 // Metin literali → @.str.N id (find-or-add; dedup).
 işlev str_id(p: &değişken Ayr, val: metin) -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.str_deg) {
-        eğer metin_esit(dizi_al(p.str_deg, i), val) { ver i; }
-        i = i + 1;
-    }
+    değişken i: tam32 = str_idx(p, val);   // [D-909] karma dizin
+    eğer i >= 0 { ver i; }
     dizi_ekle(p.str_deg, val);
     ver dizi_boyut(p.str_deg) - 1;
 }
@@ -5572,11 +5657,9 @@ işlev yapi_tip_emit(p: &değişken Ayr) -> tam32 {
 }
 // CG6: çağrılan işlevin dönüş LLVM tipi (ön-pass tablosu).
 işlev fn_ret_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ad) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_ret, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_ret, i); }
     ver "i32";
 }
 // D-337: çağrılan işlevin dönüş tipi işaretsiz (dtamN) mi? (C donus_isaretsiz aynası)
@@ -5608,14 +5691,10 @@ işlev cagri_hedef_coz(p: &değişken Ayr, h: tam32) -> metin {
     ver "";
 }
 işlev fn_risz_bul(p: &değişken Ayr, ad: metin) -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_risz) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) {
-            eğer metin_esit(dizi_al(p.fn_risz, i), "1") { ver 1; }
-            ver 0;
-        }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_risz)) { eğer metin_esit(dizi_al(p.fn_risz, i), "1") { ver 1; }
+            ver 0; }
     ver 0;
 }
 // [D-452] İşlevin dönüşü `sonuç<K,E>` / `seçimlik<K>` ve K LİNEER YAPI ise
@@ -5679,11 +5758,9 @@ işlev islev_donus_yapi(p: &değişken Ayr, fn: tam32) -> metin {
     ver "";
 }
 işlev fn_ryapi_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ryapi) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_ryapi, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ryapi)) { ver dizi_al(p.fn_ryapi, i); }
     ver "";
 }
 // [D-889] Çağrı ifadesinin dönüş YAPI adı: hedef düz ad ya da nitelikli yol (`m::f`).
@@ -5716,23 +5793,17 @@ işlev bag_yapi_adi(p: &değişken Ayr, ad: metin) -> metin {
     ver bulunan;
 }
 işlev fn_rlin_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_rlin) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_rlin, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rlin)) { ver dizi_al(p.fn_rlin, i); }
     ver "";
 }
 // [D-449] işlevin dönüş tipi `metin` mi? (fn_risz deseni — kendi sınırıyla gez.)
 işlev fn_rmet_bul(p: &değişken Ayr, ad: metin) -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_rmet) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) {
-            eğer metin_esit(dizi_al(p.fn_rmet, i), "1") { ver 1; }
-            ver 0;
-        }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rmet)) { eğer metin_esit(dizi_al(p.fn_rmet, i), "1") { ver 1; }
+            ver 0; }
     ver 0;
 }
 // [D-449] Bir İFADENİN değeri KEMGU `metin` mi? `ifade_isz`in birebir aynası:
@@ -5846,20 +5917,16 @@ işlev ifade_metin(p: &değişken Ayr, idx: tam32) -> tam32 {
 // D-442: işlev dönüşünün ELEMAN IR'ı (`Dizi<E>` ise E, değilse ""). `fn_relem`
 // sınırıyla gezilir (fn_ad sınırı DEĞİL — D-337'nin `fn_risz` deseni).
 işlev fn_relem_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_relem) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_relem, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_relem)) { ver dizi_al(p.fn_relem, i); }
     ver "";
 }
 // CG7a: ad bir KULLANICI işlevi mi (imza tablosunda)? (built-in/user ayrımı için).
 işlev fn_var_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ad) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver doğru; }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver doğru; }
     ver yanlış;
 }
 // CG6: ISLEV'in dönüş LLVM tipi (PARAMETRE/BLOK olmayan çocuk = dönüş tip düğümü; yoksa i32).
@@ -5922,19 +5989,15 @@ işlev islev_donus_emet(p: &değişken Ayr, idx: tam32) -> tam32 {
     ver 0;
 }
 işlev fn_remet_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_remet) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_remet, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_remet)) { ver dizi_al(p.fn_remet, i); }
     ver "";
 }
 işlev fn_reisz_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_reisz) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_reisz, i); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_reisz)) { ver dizi_al(p.fn_reisz, i); }
     ver "";
 }
 işlev islev_donus_tip(p: &değişken Ayr, idx: tam32) -> metin {
@@ -11656,12 +11719,7 @@ işlev kuresel_init_yaz(p: &değişken Ayr, dv: tam32, ir: metin) -> tam32 {
 // IR tipine genişletilebilir. Ön-geçiş şart: bir çağrı, sonradan tanımlanan
 // bir işleve de gidebilir.
 işlev param_ir_ara(p: &değişken Ayr, ad: metin) -> tam32 {
-    değişken i: tam32 = dizi_boyut(p.pi_ad) - 1;
-    iken i >= 0 {
-        eğer metin_esit(dizi_al(p.pi_ad, i), ad) { ver i; }
-        i = i - 1;
-    }
-    ver 0 - 1;
+    ver pi_idx(p, ad);   // [D-909] karma dizin (son eşleşme — eski sondan tarama)
 }
 // SINIR-GÜVENLİ sorgu: kayıt yoksa ya da j arite dışındaysa "" döner.
 // (Checker'daki `fn_ptip_bul` sınır kontrolü YAPMAZ — D-392'de bu düşürmüştü.)
@@ -13021,11 +13079,9 @@ işlev yerel_baglama_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     ver yanlış;
 }
 işlev ad_tanimli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
-    değişken n: tam32 = dizi_boyut(p.g_isim);
-    değişken i: tam32 = 0;
-    iken i < n { eğer metin_esit(dizi_al(p.g_isim, i), ad) { ver doğru; } i = i + 1; }
-    n = dizi_boyut(p.yerel);
-    i = p.yerel_basla;
+    eğer g_isim_idx(p, ad) >= 0 { ver doğru; }   // [D-909] karma dizin
+    değişken n: tam32 = dizi_boyut(p.yerel);
+    değişken i: tam32 = p.yerel_basla;
     iken i < n { eğer metin_esit(dizi_al(p.yerel, i), ad) { ver doğru; } i = i + 1; }
     ver yanlış;
 }
@@ -13237,6 +13293,7 @@ işlev metot_imza_kaydet(p: &değişken Ayr, m: tam32, onek: metin) -> tam32 {
     imza_kaydet(p, m);
     değişken key: metin = metin_birlestir(metin_birlestir(onek, "."), dizi_al(p.a_deg, m));
     dizi_yaz(p.fn_ad, dizi_boyut(p.fn_ad) - 1, key);
+    p.fh_kap = 0;   // [D-909] fn_ad yerinde değişti → karma dizin yeniden kurulur
     değişken cb: tam32 = dizi_al(p.a_cb, m);
     eğer dizi_al(p.a_cs, m) > 0 {
         değişken c0: tam32 = dizi_al(p.cocuk, cb);
@@ -13592,6 +13649,7 @@ işlev nitelikli_imza_topla(p: &değişken Ayr, kok: tam32, onek: metin) -> tam3
             imza_kaydet(p, c);
             dizi_yaz(p.fn_ad, dizi_boyut(p.fn_ad) - 1,
                      metin_birlestir(metin_birlestir(onek, "."), dizi_al(p.a_deg, c)));
+            p.fh_kap = 0;   // [D-909]
             // [D-716] generic kaydı (turbofish) da nitelikli anahtarla kopyalanır.
             değişken gk: tam32 = 0;
             değişken gn: tam32 = dizi_boyut(p.fg_nd);
@@ -14076,26 +14134,23 @@ işlev imza_kaydet(p: &değişken Ayr, fn: tam32) -> tam32 {
 }
 // İşlev adı + param indeksi → param lineer mi (1/0; bulunamazsa 0).
 işlev fn_plin_bul(p: &değişken Ayr, ad: metin, j: tam32) -> tam32 {
-    değişken n: tam32 = dizi_boyut(p.fn_ad);
-    değişken i: tam32 = 0;
-    iken i < n {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_plin, dizi_al(p.fn_pbase, i) + j); }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_plin, dizi_al(p.fn_pbase, i) + j); }
     ver 0;
 }
 // İşlev adı → dönüş tipi ("?" = kullanıcı işlevi değil veya bilinmeyen dönüş).
 işlev fn_donus_bul(p: &değişken Ayr, ad: metin) -> metin {
-    değişken n: tam32 = dizi_boyut(p.fn_ad);
-    değişken i: tam32 = 0;
-    iken i < n { eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_donus, i); } i = i + 1; }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_donus, i); }
     ver "?";
 }
 // İşlev adı → parametre sayısı (-1 = kullanıcı işlevi değil).
 işlev fn_psay_bul(p: &değişken Ayr, ad: metin) -> tam32 {
-    değişken n: tam32 = dizi_boyut(p.fn_ad);
-    değişken i: tam32 = 0;
-    iken i < n { eğer metin_esit(dizi_al(p.fn_ad, i), ad) { ver dizi_al(p.fn_psay, i); } i = i + 1; }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_psay, i); }
     ver 0 - 1;
 }
 // İşlev adı + parametre indeksi → param tip-string'i ("?" = bilinmeyen/bileşik).
@@ -14103,25 +14158,15 @@ işlev fn_psay_bul(p: &değişken Ayr, ad: metin) -> tam32 {
 // yayar → `g(xs: Dizi<tam32>)` için `g([])` T014'ü YALNIZ BİR KEZ alır (ilk geçiş
 // bağlamsız). Param tipi skaler ise iki kez alır (ölçüldü).
 işlev fn_ptn_bul(p: &değişken Ayr, ad: metin, j: tam32) -> tam32 {
-    değişken n: tam32 = dizi_boyut(p.fn_ad);
-    değişken i: tam32 = 0;
-    iken i < n {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) {
-            ver dizi_al(p.fn_ptn, dizi_al(p.fn_pbase, i) + j);
-        }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_ptn, dizi_al(p.fn_pbase, i) + j); }
     ver 0 - 1;
 }
 işlev fn_ptip_bul(p: &değişken Ayr, ad: metin, j: tam32) -> metin {
-    değişken n: tam32 = dizi_boyut(p.fn_ad);
-    değişken i: tam32 = 0;
-    iken i < n {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) {
-            ver dizi_al(p.fn_ptip, dizi_al(p.fn_pbase, i) + j);
-        }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_ptip, dizi_al(p.fn_pbase, i) + j); }
     ver "?";
 }
 // ---- TC4: yapı tablosu kayıt + sorgu ----
@@ -16157,13 +16202,9 @@ işlev bag_biti(p: &değişken Ayr, ad: metin, hangi: tam32) -> mantıksal {
     ver yanlış;
 }
 işlev fn_pdizi_bul(p: &değişken Ayr, ad: metin, j: tam32) -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.fn_ad) {
-        eğer metin_esit(dizi_al(p.fn_ad, i), ad) {
-            ver dizi_al(p.fn_pdizi, dizi_al(p.fn_pbase, i) + j);
-        }
-        i = i + 1;
-    }
+    // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ad)) { ver dizi_al(p.fn_pdizi, dizi_al(p.fn_pbase, i) + j); }
     ver 0;
 }
 // G003: argüman düğümünde raporlanır (C ile aynı konum).
@@ -19195,7 +19236,7 @@ işlev yerlesik_golgele(p: &değişken Ayr, kok: tam32) -> tam32 {
             eğer ayrilmis_yerlesik_mi(ad) == yanlış {
                 değişken j: tam32 = 0;
                 iken j < p.fn_yerlesik_n {
-                    eğer metin_esit(dizi_al(p.fn_ad, j), ad) { dizi_yaz(p.fn_ad, j, ""); }
+                    eğer metin_esit(dizi_al(p.fn_ad, j), ad) { dizi_yaz(p.fn_ad, j, ""); p.fh_kap = 0; }   // [D-909]
                     j = j + 1;
                 }
             }
@@ -20710,7 +20751,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cc_ad: [], cc_node: [],
         lbl: 0, bb_term: 0,
-        ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_onb_ad: [], ds_onb_r: [], fn_ad: [], fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
+        ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_onb_ad: [], ds_onb_r: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, ky_lambda: 0, k_modu: 0, k_spawn: 0, k_join: 0, k_imha: 0, k_ver: 0, kanal_ad: [], rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", sc_slot: "", rho_iter: "", dongu_d: 0, ciplak_aktif: 0,
         pa_node: [], pa_reg: [], pa_base: 0,
         lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_capir: [], lam_capelem: [], lam_capelem2: [], lam_capic: [], lam_capref: [], lam_capbit: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], lam_bek_ret: "", son_lam_ret: "",
