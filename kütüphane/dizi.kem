@@ -57,7 +57,7 @@ genel işlev oluştur<T>(böl: yetki<Bellek>) -> Liste<T> {
 }
 
 // Kapasiteyi tam n'e ayır (içerik korunmaz — ilk ayırma için).
-genel işlev kapasiteAyır<T>(l: &Liste<T>, böl: yetki<Bellek>, n: tam64) {
+genel işlev kapasiteAyır<T>(l: &değişken Liste<T>, böl: yetki<Bellek>, n: tam64) {
     değişken yeni_veri: *T = bölge_al(böl, n);
     geri_al(böl);
     l.veri = yeni_veri;
@@ -67,7 +67,7 @@ genel işlev kapasiteAyır<T>(l: &Liste<T>, böl: yetki<Bellek>, n: tam64) {
 // Doluysa büyüt: 0 → 4, sonra 2×. İçerik eleman-eleman taşınır; eski tampon
 // bölgeye terk edilir (v1 malloc-vekâleten, free yok). geri_al KOŞULSUZ son
 // noktada (lineer denetçi akış-duyarsız — L005).
-genel işlev büyü<T>(l: &Liste<T>, böl: yetki<Bellek>) {
+genel işlev büyü<T>(l: &değişken Liste<T>, böl: yetki<Bellek>) {
     eğer l.boy == l.kapasite {
         değişken yeni_kap: tam64 = 4;
         eğer l.kapasite > (0 olarak tam64) {
@@ -90,7 +90,7 @@ genel işlev büyü<T>(l: &Liste<T>, böl: yetki<Bellek>) {
 }
 
 // Sona ekle; gerekirse büyür. Yetki büyü'ye MOVE edilir (tek tüketim).
-genel işlev ekle<T>(l: &Liste<T>, böl: yetki<Bellek>, v: T) {
+genel işlev ekle<T>(l: &değişken Liste<T>, böl: yetki<Bellek>, v: T) {
     büyü(l, böl);
     değişken d: *T = l.veri;
     güvensiz {

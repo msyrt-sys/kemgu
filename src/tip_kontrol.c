@@ -6696,6 +6696,20 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                          "atama hedefi lvalue olmali (tanimlayici/erisim/indeks"
                          "; *p yalniz guvensiz)");
             }
+            /* [D-896] G38: `&T` SALT OKUNURDUR. Alan/indeks zincirinin KÖKÜ `&T` (degisken_mi=0) bir bağlamaysa —
+             * `&kendin` alıcısı dâhil — yazma reddedilir (`&değişken T` gerekir). Öncesinde `işlev f(r: &K) { r.n = 5; }`
+             * kabul ediliyor VE gerçekten yazıyordu (çağıranın değeri değişiyordu); ayrım yalnız `*r = ..`da vardı.
+             * V1: yalnız kök bağlama (ara alanın `&T` olduğu zincir kapsam dışı). */
+            {
+                const Dugum *kk = hedef;
+                while (kk && (kk->tip == DUGUM_ERISIM || kk->tip == DUGUM_INDEKS))
+                    kk = kk->tip == DUGUM_ERISIM ? kk->veri.erisim.nesne : kk->veri.indeks.nesne;
+                if (kk != hedef && kk && kk->tip == DUGUM_TANIMLAYICI) {
+                    const Sembol *ks = sembol_bul(tk->scope, kk->veri.tanimlayici.metin, kk->veri.tanimlayici.uzunluk);
+                    if (ks && ks->tip && ks->tip->kategori == TIP_REFERANS && !ks->tip->veri.referans.degisken_mi)
+                        tip_hata(tk, d, "T022", "salt okunur referans (&T) uzerinden yazma: &degisken T gerekir");
+                }
+            }
             TipBilgisi *ht = tip_belirle(tk, hedef);
             /* D-071 (Sınıf B, lambda yeniden-atama): işlev/lambda TİPLİ bir
              * değişken YENİDEN atanamaz (G004). KARMA closure temsili değere

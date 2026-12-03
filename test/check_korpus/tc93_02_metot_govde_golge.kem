@@ -1,0 +1,11 @@
+// [D-896] (1) Self checker `uygula` metot GÖVDELERİNİ hiç denetlemiyordu (C T001, self OK). (2) Gövdeler
+// denetlenince ortaya çıkan: yerel kapanış parametresi aynı adlı üst düzey işlevi GÖLGELER — self çağrıyı
+// üst düzeye bağlayıp sahte T010 veriyordu (C OK; codegen yarısı D-885).
+yapı K { n: tam32; }
+işlev f(g: işlev() -> tam32) -> tam32 { ver g(); }
+uygula K {
+    işlev bozuk(kendin) -> tam32 { değişken x: tam32 = "a"; ver x; }      // T001: metot gövdesi
+    işlev golge(kendin, f: işlev() -> tam32) -> tam32 { ver f(); }         // POZİTİF: yerel f gölgeler
+}
+işlev x(f: işlev() -> tam32) -> tam32 { ver f(); }                       // POZİTİF: düz işlevde de
+işlev main() -> tam32 { ver x(|| 42); }

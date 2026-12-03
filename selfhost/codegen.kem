@@ -17494,6 +17494,21 @@ işlev yerel_topla(p: &değişken Ayr, idx: tam32) -> tam32 {
 // sızıyordu (`değişken d: Dizi<tam32> = [f(["a", "b"])]` → sahte T013, geçerli program reddediliyordu). Argümanın
 // bağlamı parametre tipinden kurulur (C ikinci geçiş; aşağıda kullanıcı işlevi argüman döngüsü). Çağrı dalının çok
 // sayıda çıkışı olduğu için kesme bu ince sarmalayıcıda yapılır.
+// [D-896] G38: bağlama salt okunur referans mı? Annotasyon düğümü `TIP_REFERANS` (a_deg "degisken" DEĞİL);
+// `kendin` için aktif metodun alıcı parametresi `&kendin` (kref'te, kref_dg'de değil). Belirsiz bağlama → hayır.
+işlev salt_okunur_ref_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    değişken tn: tam32 = bag_tn(p, ad);
+    eğer tn >= 0 {
+        ver metin_esit(dizi_al(p.a_ad, tn), "TIP_REFERANS") ve (metin_esit(dizi_al(p.a_deg, tn), "degisken") == yanlış);
+    }
+    eğer metin_esit(ad, "kendin") ve (p.aktif_fn >= 0) ve (dizi_al(p.a_cs, p.aktif_fn) > 0) {
+        değişken c0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, p.aktif_fn));
+        eğer metin_esit(dizi_al(p.a_ad, c0), "PARAMETRE") ve metin_esit(dizi_al(p.a_deg, c0), "kendin") {
+            ver ay_listede(p.kref, c0) ve (ay_listede(p.kref_dg, c0) == yanlış);
+        }
+    }
+    ver yanlış;
+}
 işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer metin_esit(dizi_al(p.a_ad, idx), "CAGRI") {
         değişken eski_db: metin = p.dizi_bek;
@@ -17878,7 +17893,10 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 lin_tuket_dugum(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
             }
             değişken imza: metin = secili_imza_anahtari(p, fad);
-            eğer fn_psay_bul(p, imza) >= 0 {   // kullanıcı işlevi → arite bilinir
+            // [D-896] YEREL bağlama (parametre/yerel kapanış) aynı adlı üst düzey işlevi GÖLGELER (C sözcüksel
+            // sırası; codegen yarısı D-885/G27). Öncesinde `işlev x(f: işlev()->tam32) { ver f(); }` + üst düzey
+            // `f(g)` → sahte T010 (C OK) — metot gövdeleri denetlenmeye başlayınca tc76_01'de ortaya çıktı.
+            eğer (yerel_var_mi(p, fad) == yanlış) ve (fn_psay_bul(p, imza) >= 0) {   // kullanıcı işlevi → arite bilinir
                 ver arite_arg_kontrol(p, idx, imza, fad);
             }
         }
@@ -18000,6 +18018,19 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             dizi_ekle(p.th_kod, "T022");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+        }
+        // [D-896] G38: `&T` SALT OKUNUR — alan/indeks zincirinin KÖKÜ `&T` bağlamaysa (ya da `&kendin`) T022 (C aynası,
+        // hedef değerlendirilmeden önce). Öncesinde iki derleyici de kabul edip gerçekten yazıyordu.
+        değişken skk: tam32 = hedef;
+        iken metin_esit(dizi_al(p.a_ad, skk), "ERISIM") veya metin_esit(dizi_al(p.a_ad, skk), "INDEKS") {
+            skk = dizi_al(p.cocuk, dizi_al(p.a_cb, skk));
+        }
+        eğer (skk != hedef) ve metin_esit(dizi_al(p.a_ad, skk), "TANIMLAYICI") {
+            eğer salt_okunur_ref_mi(p, dizi_al(p.a_deg, skk)) {
+                dizi_ekle(p.th_kod, "T022");
+                dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+                dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+            }
         }
         kontrol_dugum(p, hedef);
         // [D-793] değer alt ağacındaki tanı sayısı (C D-789 bastırmasının vekili) +
@@ -18566,6 +18597,20 @@ işlev kontrol_ust(p: &değişken Ayr, kok: tam32) -> tam32 {
                 p.yerel_basla = dizi_boyut(p.yerel);
         p.gtas_ad = []; p.kt_ad = [];   // [D-505]
                 kontrol_dugum(p, c);
+            } değilse eğer metin_esit(ad, "UYGULA") {
+                // [D-896] uygula metot GÖVDELERİ de denetlenir (C aynası). Öncesinde bu dal YOKTU → metot
+                // gövdesindeki her tanı (T001 vb.) self'te kaçıyordu (ölçüldü: C T001, self OK).
+                değişken ucb: tam32 = dizi_al(p.a_cb, c);
+                değişken ui: tam32 = 0;
+                iken ui < dizi_al(p.a_cs, c) {
+                    değişken um: tam32 = dizi_al(p.cocuk, ucb + ui);
+                    eğer metin_esit(dizi_al(p.a_ad, um), "ISLEV") {
+                        p.yerel_basla = dizi_boyut(p.yerel);
+                        p.gtas_ad = []; p.kt_ad = [];   // [D-505]
+                        yerel_topla(p, um); kontrol_govde(p, um);
+                    }
+                    ui = ui + 1;
+                }
             } değilse {
                 eğer metin_esit(ad, "MODUL") { kontrol_ust(p, c); }
                 değilse {

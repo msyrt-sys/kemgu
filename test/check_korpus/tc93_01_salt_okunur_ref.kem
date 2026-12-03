@@ -1,0 +1,15 @@
+// [D-896] G38: `&T` SALT OKUNURDUR — kökü `&T` bağlama olan alan/indeks zincirine yazma T022 (`&değişken T` gerekir).
+// Öncesinde iki derleyici kabul edip GERÇEKTEN yazıyordu (çağıranın değeri değişiyordu); ayrım yalnız `*r = ..`daydı.
+yapı K { n: tam32; ic: L; }
+yapı L { m: tam32; }
+uygula K {
+    işlev bozuk(&kendin) { kendin.n = 1; }                  // T022: `&kendin`
+    işlev iyi(&değişken kendin) { kendin.n = 2; }           // POZİTİF
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }           // POZİTİF: okuma serbest
+}
+işlev a(r: &K) { r.n = 5; }                                  // T022
+işlev b(r: &K) { r.ic.m = 5; }                               // T022: iç alan zinciri
+işlev c(xs: &Dizi<tam32>) { xs[0] = 1; }                     // T022: indeks
+işlev d(r: &değişken K) { r.n = 5; r.ic.m = 6; }             // POZİTİF
+işlev e(r: &K) -> tam32 { değişken k: K = *r; k.n = 9; ver k.n + r.n; }   // POZİTİF: kopyaya yazma
+işlev main() -> tam32 { ver 0; }

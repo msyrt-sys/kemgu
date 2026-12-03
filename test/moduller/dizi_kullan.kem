@@ -12,11 +12,11 @@ kullan dizi;
 işlev main() -> tam32 {
     değişken sifir: tam64 = 0;
     değişken l: dizi::Liste<tam64> = dizi::oluştur(yetki_olustur(3, 3));
-    dizi::ekle(&l, yetki_olustur(3, 3), 10 olarak tam64);
-    dizi::ekle(&l, yetki_olustur(3, 3), 1 olarak tam64);
-    dizi::ekle(&l, yetki_olustur(3, 3), 1 olarak tam64);
-    dizi::ekle(&l, yetki_olustur(3, 3), 1 olarak tam64);
-    dizi::ekle(&l, yetki_olustur(3, 3), 32 olarak tam64);
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 10 olarak tam64);
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 1 olarak tam64);
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 1 olarak tam64);
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 1 olarak tam64);
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 32 olarak tam64);
     eğer dizi::boy(&l) != (5 olarak tam64) { ver 50; }
     eğer dizi::al(&l, 9, sifir) != sifir { ver 51; }   // sınır-dışı çökmezlik
     değişken s: tam64 = dizi::al(&l, 0, sifir) + dizi::al(&l, 4, sifir);
