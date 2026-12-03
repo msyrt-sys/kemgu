@@ -1,0 +1,28 @@
+// [D-900] G42: generic `uygula<T>` metodunun ARGÜMAN (`x: T`) ve DÖNÜŞ (`-> T`) tipi çağrı yerinde alıcı
+// bağlamasının somut argümanlarıyla ikame edilir. Öncesinde self bunları "?" sayıp HİÇ denetlemiyordu (C T001).
+// Şekiller: değer alıcı · `&Kutu<tam64>` parametre alıcısı · uygula parametreleri hedefe göre TERS sıralı
+// (`uygula<Y, X> Cift<X, Y>`). Son satır POZİTİF: doğru tipli çağrı tanı üretmemeli.
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> {
+    işlev koy(kendin, x: T) -> Kutu<T> { ver Kutu { v: x }; }
+    işlev al(kendin) -> T { ver kendin.v; }
+}
+yapı Cift<A, B> { a: A; b: B; }
+uygula<Y, X> Cift<X, Y> {
+    işlev ilk(kendin) -> X { ver kendin.a; }
+    işlev iki(kendin, y: Y) -> Y { ver y; }
+}
+işlev f(r: &Kutu<tam64>) -> tam32 {
+    değişken a: Kutu<tam64> = r.koy("x");
+    değişken s: metin = r.al();
+    değişken iyi: tam64 = r.al();
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken c: Cift<tam32, metin> = Cift { a: 1, b: "b" };
+    değişken t: tam32 = c.iki("q");
+    değişken u: metin = c.ilk();
+    değişken w: metin = c.iki(5);
+    değişken iyi: metin = c.iki("tamam");
+    ver 0;
+}

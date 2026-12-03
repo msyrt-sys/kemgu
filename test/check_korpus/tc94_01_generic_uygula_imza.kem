@@ -1,6 +1,6 @@
 // [D-897] G39: generic `uygula<T> Kutu<T>` metodunun imzası (`x: T`, `-> T`, `-> Kutu<T>`) çağrı yerinde alıcının somut
 // argümanlarıyla ikame edilir. Öncesinde C imzayı çağıranın kapsamında çözüp T011 (+ kaskad T001) veriyordu, self OK.
-// Çok parametreli `Cift<X, Y>` uygula adları yapınınkinden farklı. (Codegen V1'de bu metotları REDDEDER — G42.)
+// Çok parametreli `Cift<X, Y>` uygula adları yapınınkinden farklı. (Codegen D-900/G42'den beri bu metotları alıcı argümanlarıyla monomorfize eder.)
 yapı Cift<A, B> { a: A; b: B; }
 uygula<X, Y> Cift<X, Y> {
     işlev ilk(kendin) -> X { ver kendin.a; }

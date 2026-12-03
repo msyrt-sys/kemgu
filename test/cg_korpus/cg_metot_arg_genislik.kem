@@ -1,0 +1,17 @@
+// [D-900] METOT ARGÜMANI bildirilen parametre tipine genişletilir (generic OLMAYAN metot). Öncesinde iki
+// derleyici de metot argümanlarını bağlamsız değerlendirip `x: tam64` parametresine `i32` geçiyordu; LLVM
+// sessizce kabul eder (D-295). NEGATİF değer ayırt edicidir: üst bitler işaret genişletmesi olmadan sıfır
+// kalır (pozitif küçük değer ABI şansıyla doğru görünür). İkinci argüman konumu da ölçülür
+// (`tam32` DEĞİŞKEN `tam64`e örtük dönüşmez — T001; genişletme yalnız bağlamsız literal/ifade içindir).
+yapı K { v: tam64; }
+uygula K {
+    işlev koy(kendin, x: tam64) -> K { ver K { v: x }; }
+    işlev topla(kendin, a: tam32, b: tam64) -> tam64 { ver kendin.v + b; }
+}
+işlev main() -> tam32 {
+    değişken k: K = K { v: 0 olarak tam64 };
+    değişken k3: K = k.koy(0 - 5);
+    eğer k3.v != 0 - 5 { ver 1; }
+    eğer k3.topla(1, 0 - 7) != 0 - 12 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,36 @@
+// [D-900] G42: generic `uygula<T>` metotlarının monomorfizasyonu (C ↔ self-host).
+// Ayırt edici şekiller: tam64 + 2^33 (i32 varsayımı kırpardı) · NEGATİF literal argümanın T=tam64
+// parametresine genişletilmesi (pozitif küçük değer ABI şansıyla geçer — sabotajla ölçüldü) · aynı metodun iki ayrı örneği · metin `==` (içerik; T=metin PARAMETRE — alan karşılaştırması ayrı kusur, LOOP G43) ·
+// referanslı alıcı (`&değişken kendin`) · `&` bağlama üzerinden çağrı · uygula tip
+// parametrelerinin hedefe GÖRE TERS sırası (`uygula<Y, X> Cift<X, Y>`).
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> {
+    işlev al(kendin) -> T { ver kendin.v; }
+    işlev koy(kendin, x: T) -> Kutu<T> { ver Kutu { v: x }; }
+    işlev esit(kendin, a: T, x: T) -> mantıksal { ver a == x; }
+    işlev artir(&değişken kendin, x: T) { kendin.v = kendin.v + x; }
+}
+yapı Cift<A, B> { a: A; b: B; }
+uygula<Y, X> Cift<X, Y> {
+    işlev ilk(kendin) -> X { ver kendin.a; }
+    işlev iki(kendin) -> Y { ver kendin.b; }
+}
+işlev main() -> tam32 {
+    değişken k: Kutu<tam64> = Kutu { v: 0 olarak tam64 };
+    değişken k2: Kutu<tam64> = k.koy(8589934592);
+    eğer k2.al() != 8589934592 { ver 1; }
+    değişken k3: Kutu<tam64> = k2.koy(0 - 5);
+    eğer k3.al() != 0 - 5 { ver 2; }
+    değişken k4: Kutu<tam32> = Kutu { v: 7 };
+    eğer k4.al() != 7 { ver 3; }
+    değişken m: Kutu<metin> = Kutu { v: metin_birlestir("ab", "c") };
+    eğer değil m.esit(m.al(), "abc") { ver 4; }
+    eğer m.esit(m.al(), "abd") { ver 5; }
+    k2.artir(10);
+    eğer k2.al() != 8589934602 { ver 6; }
+    değişken r: &Kutu<tam64> = &k2;
+    eğer r.al() != 8589934602 { ver 7; }
+    değişken c: Cift<tam32, metin> = Cift { a: 30, b: "dokuzlu1" };
+    eğer metin_uzunluk(c.iki()) != 8 { ver 8; }
+    ver c.ilk() + k4.al() + 5;
+}

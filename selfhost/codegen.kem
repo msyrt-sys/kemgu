@@ -301,6 +301,14 @@ yapı Ayr {
     mg_ic: Dizi<metin>;      // [D-898] yüklenen modüllerin kaynak metni (yükleme sırası) — gövde denetimi için
     mg_diz: Dizi<metin>;     // [D-898] mg_ic ile paralel: modülün kendi dizini (iç içe `kullan` araması)
     uyg_gen: Dizi<tam32>;   // [D-897] generic `uygula<..>` düğümleri (codegen kapısı G42)
+    ugp_uyg: Dizi<tam32>;   // [D-900] G42: generic uygula düğümü — ugp_ad ile paralel
+    ugp_ad: Dizi<metin>;    // [D-900] o uygula'nın tip parametre adları (bildirim sırası)
+    ugm_ozgen: Dizi<tam32>; // [D-900] generic uygula içinde KENDİ tip parametresi olan metotlar (V1 red)
+    fs_uh: Dizi<tam32>;     // [D-900] fs_* ile paralel: metot özelleştirmesinin uygula hedef tipi düğümü (-1 = işlev)
+    ugo_node: Dizi<tam32>;  // [D-900] generic uygula düğümü — ugo_onek ile paralel (imza ön-geçişi)
+    ugo_onek: Dizi<metin>;  // [D-900] o uygula'nın modül öneki (özelleştirme gövdesi modül-önce bağlansın, D-403)
+    g42_spec: metin;        // [D-900] çağrı yerinde kurulan metot özelleştirmesinin adı ("" = yok)
+    cg_olumcul: tam32;      // [D-900] emisyon sırasında ölümcül codegen hatası (yazdir_hata ile basıldı)
     yuk_hata_mod: Dizi<metin>;   // [D-890] T040 alan (yüklenemeyen) modül yolları — seçili adları tanımlanmaz
     ckok: tam32;   // [D-883] checker: kontrol edilen programın kök düğümü (-1 = yok)   // [D-883] ilk parametresi referanslı alıcı olan metot anahtarları ("Sayac.artir")
     asm_node: Dizi<tam32>;   // D-373: SATIRICI_ASM düğümü — `mimari:` etiketi (AS001)
@@ -2792,6 +2800,10 @@ işlev parse_uygula(p: &değişken Ayr) -> tam32 {
     ilerle(p);  // uygula
     değişken ugen: mantıksal = sim_mi(p, "KUCUK");   // [D-897] `uygula<..>` generic mi
     atla_tip_paramlar(p);
+    değişken utp: Dizi<metin> = [];   // [D-900] uygula'nın tip parametre ADLARI (tp_pending sonraki çağrıda sıfırlanır)
+    değişken uti: tam32 = 0;
+    iken uti < dizi_boyut(p.tp_pending) { dizi_ekle(utp, dizi_al(p.tp_pending, uti)); uti = uti + 1; }
+    değişken ozg: Dizi<tam32> = [];   // [D-900] kendi tip parametresi olan metotlar
     değişken birinci: tam32 = parse_tip(p);
     değişken kids: Dizi<tam32> = [];
     eğer sim_mi(p, "ICIN") {           // trait impl: tip için hedef
@@ -2805,7 +2817,10 @@ işlev parse_uygula(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "ISLEV") veya sim_mi(p, "GERCEKZAMANLI") veya sim_mi(p, "CIPLAK") {
-            dizi_ekle(kids, parse_islev(p));
+            değişken tpn: tam32 = dizi_boyut(p.tp_yad);
+            değişken mn: tam32 = parse_islev(p);
+            eğer dizi_boyut(p.tp_yad) > tpn { dizi_ekle(ozg, mn); }   // [D-900] metot kendi `<..>`ını kaydetti
+            dizi_ekle(kids, mn);
         } değilse eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") {
             devam = yanlış;
         } değilse {
@@ -2817,7 +2832,13 @@ işlev parse_uygula(p: &değişken Ayr) -> tam32 {
     }
     bekle_k(p, "SAG_SUSLU", "P212");   // [D-796] C parser.c:823
     değişken un: tam32 = dugum_n(p, "UYGULA", "", s, u, kids);
-    eğer ugen { dizi_ekle(p.uyg_gen, un); }
+    eğer ugen {
+        dizi_ekle(p.uyg_gen, un);
+        değişken ui2: tam32 = 0;
+        iken ui2 < dizi_boyut(utp) { dizi_ekle(p.ugp_uyg, un); dizi_ekle(p.ugp_ad, dizi_al(utp, ui2)); ui2 = ui2 + 1; }
+        ui2 = 0;
+        iken ui2 < dizi_boyut(ozg) { dizi_ekle(p.ugm_ozgen, dizi_al(ozg, ui2)); ui2 = ui2 + 1; }
+    }
     ver un;
 }
 işlev parse_sabit(p: &değişken Ayr) -> tam32 {
@@ -3598,6 +3619,15 @@ işlev cg_kapsam_kapat(p: &değişken Ayr, kapsam_bas: tam32) -> tam32 {
     ver 0;
 }
 // CG7c: değişkenin işaret ettiği yapı adı (ptr ise; değilse "").
+// [D-900] değişkenin tip DÜĞÜMÜ (cg_atn; -1 = yok).
+işlev cg_var_atn_bul(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken i: tam32 = dizi_boyut(p.cg_ad) - 1;
+    iken i >= p.cg_base {
+        eğer metin_esit(dizi_al(p.cg_ad, i), ad) { ver dizi_al(p.cg_atn, i); }
+        i = i - 1;
+    }
+    ver 0 - 1;
+}
 işlev cg_var_ref_bul(p: &değişken Ayr, ad: metin) -> metin {
     değişken i: tam32 = dizi_boyut(p.cg_ad) - 1;
     iken i >= p.cg_base {
@@ -4179,6 +4209,7 @@ işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm
         dizi_ekle(p.fs_sp, sp);
         dizi_ekle(p.fs_si, si);
         dizi_ekle(p.fs_sm, sm);   // [D-449]
+        dizi_ekle(p.fs_uh, 0 - 1);   // [D-900] işlev (metot değil)
         // D-403: MODÜL BAĞLAMINI da sakla. `fs_kuyruk_emit` `emit_tanimlar`dan
         // SONRA koşar ve orada `p.mod_onek` BOŞTUR → specialization gövdesindeki
         // kardeş çağrıları modül-önce bağlanamaz. Ölçüldü (D-401b): `arac::capraz`
@@ -7269,11 +7300,40 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         değişken mrv: metin = "";
         değişken mrt: metin = "";
         değişken mad2: metin = "";
+        değişken g42: metin = "";        // [D-900] generic uygula metodu özelleştirmesi ("" = yok)
+        değişken g42m: tam32 = 0 - 1;    // [D-900] metodun ISLEV düğümü
+        değişken g42ir: metin = "";      // [D-900] alıcı yapının ikame altındaki IR'ı (`%Kutu$i64`)
         eğer metin_esit(dizi_al(p.a_ad, hed), "ERISIM") {
             değişken mnes: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
             mrv = ifade_uret(p, mnes);
             mrt = p.son_tip;
             mad2 = metod_cagri_adi(p, mrt, mnes, fad_orj);
+            // [D-900] G42: generic `uygula<T>` metodu → tip argümanları alıcıdan, özelleştirme fs kuyruğuna.
+            // Çözülemezse GÜRÜLTÜLÜ red (taban gövde YOK; sessiz `i32` varsayımı = D-897'nin ölçtüğü UB).
+            eğer metin_uzunluk(mad2) > 0 {
+                g42m = fn_dugum_bul(p, mad2);
+                değişken gu: tam32 = metot_uyg_bul(p, g42m);
+                eğer gu >= 0 {
+                    değişken gir: metin = mrt;
+                    değişken gatn: tam32 = 0 - 1;
+                    eğer metin_esit(dizi_al(p.a_ad, mnes), "TANIMLAYICI") {
+                        gatn = cg_var_atn_bul(p, dizi_al(p.a_deg, mnes));
+                        eğer (metin_uzunluk(gir) == 0) veya (bayt(gir, 0) != 37) {
+                            değişken gref: metin = cg_var_ref_bul(p, dizi_al(p.a_deg, mnes));
+                            eğer metin_uzunluk(gref) > 0 { gir = metin_birlestir("%", gref); }
+                        }
+                    }
+                    g42 = metot_mono_kur(p, mad2, g42m, gu, gir, gatn);
+                    eğer metin_uzunluk(g42) == 0 {
+                        yazdir_hata("codegen hatasi: generic uygula metodu: alici tip argumanlari cozulemedi (G42)");
+                        p.cg_olumcul = 1;
+                    } değilse {
+                        değişken gbas: tam32 = fs_subst_ac(p, g42);
+                        g42ir = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, gu)));
+                        subst_kapat(p, gbas);
+                    }
+                }
+            }
             // [D-729] Metot VAR ama alıcı tipinden çözülemedi: generic işlevin
             // TABAN gövdesi (D-401 — T somut değil, `i32` sanılır). Özelleştirilmiş
             // sürümler (`topla$Kare`) doğru çözülür; taban gövde yalnız mono
@@ -7335,6 +7395,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                     değişken mtad: metin = metin_kes(mad2, 0, nk);
                     eğer yapi_var_mi(p, mtad) { kir = ir_tip_ad(mtad); }
                 }
+                eğer metin_uzunluk(g42ir) > 0 { kir = g42ir; }   // [D-900] generic yapı: mono IR
                 eğer (metin_uzunluk(kir) > 0) ve (bayt(kir, 0) == 37) {
                     değişken dr: metin = reg_str(yeni_reg(p));
                     yaz_str("  "); yaz_str(dr); yaz_str(" = load "); yaz_str(kir); yaz_str(", ptr "); yaz_str(mrv); yb(10);
@@ -7373,6 +7434,36 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         // ederdi (D-295) → çağrı yanlış register'lardan okurdu.
         değişken i: tam32 = 1;
         eğer metin_esit(fad, "soket_baglan") { i = 2; }
+        // [D-900] METOT parametre IR'ları (kendin hariç; generic metotta İKAME altında) — argüman genişletmesi
+        // bildirilen tipe göre yapılsın (D-393). Metotlar `param_ir_topla` tablosunda YOK → genişletme hiç
+        // yapılmıyordu: `x: tam64` metoduna `k.koy(0 - 5)` i32 geçiyordu (ölçüldü: generic olmayan metotta da
+        // exit 2, C aynı kusurlu; iki tarafta onarıldı).
+        değişken g42pt: Dizi<metin> = [];
+        değişken mkendin: mantıksal = yanlış;
+        eğer (metin_uzunluk(mad2) > 0) ve (g42m >= 0) {
+            değişken pk0: tam32 = 0;
+            iken (pk0 < dizi_al(p.a_cs, g42m)) ve (mkendin == yanlış) {
+                değişken pc0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, g42m) + pk0);
+                eğer metin_esit(dizi_al(p.a_ad, pc0), "PARAMETRE") {
+                    eğer metin_esit(dizi_al(p.a_deg, pc0), "kendin") { mkendin = doğru; }
+                    pk0 = dizi_al(p.a_cs, g42m);
+                }
+                pk0 = pk0 + 1;
+            }
+        }
+        eğer mkendin {
+            değişken pbas: tam32 = fs_subst_ac(p, g42);
+            değişken pk: tam32 = 0;
+            değişken pilk: mantıksal = doğru;
+            iken pk < dizi_al(p.a_cs, g42m) {
+                değişken pc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, g42m) + pk);
+                eğer metin_esit(dizi_al(p.a_ad, pc), "PARAMETRE") {
+                    eğer pilk { pilk = yanlış; } değilse { dizi_ekle(g42pt, param_tip(p, pc)); }
+                }
+                pk = pk + 1;
+            }
+            subst_kapat(p, pbas);
+        }
         iken i < cs {
             // [D-465] ARGÜMAN BAĞLAMI: parametrenin IR tipi bir tagged-union
             // (`{...}` = seçimlik/sonuç) ise `beklenen_ll`i ÖNCEDEN kur; yoksa
@@ -7406,6 +7497,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             // `fn_ptip` tablosu bu yolda BOŞTUR ve sınır-güvensizdir.
             eğer kullanici == 1 {
                 değişken pt: metin = tf_param_ir(p, idx, fname, i - 1);   // [D-711 turbofish]
+                eğer i - 1 < dizi_boyut(g42pt) { pt = dizi_al(g42pt, i - 1); }   // [D-900] metot parametresi
                 eğer metin_esit(pt, "i64") ve (metin_esit(at, "i64") == yanlış) {
                     av = i64_genislet(p, av, at);
                     at = "i64";
@@ -7441,7 +7533,14 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         // tiplerinden çıkarsanır ve `argt` ancak arg döngüsünden SONRA doludur.
         // Mono yapılamazsa (`""`) eski davranışa düşülür: yanlış bir ad uydurmak
         // yerine mevcut (kusurlu ama tanıdık) yolu korumak yeğdir.
-        eğer kullanici == 1 {
+        // [D-900] metot özelleştirmesi: dönüş tipi de T'ye bağlı → ikame altında; çağrı özelleştirmeye gider.
+        eğer metin_uzunluk(g42) > 0 {
+            değişken rbas: tam32 = fs_subst_ac(p, g42);
+            rt = islev_donus_tip(p, g42m);
+            subst_kapat(p, rbas);
+            fname = g42;
+        }
+        eğer (kullanici == 1) ve (metin_uzunluk(g42) == 0) {
             eğer fn_generic_mi(p, fname) {
                 değişken spec: metin = mono_islev_kayit(p, fname, argt, argm, arge, tf_acik_ir(p, idx), tf_acik_met(p, idx));
                 eğer metin_esit(spec, "") == yanlış {
@@ -11351,6 +11450,7 @@ işlev imza_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
             p.mod_onek = esk_mo;
         }
         eğer metin_esit(dizi_al(p.a_ad, c), "UYGULA") {   // B2: uygula metod imzaları (CAGRI dispatch için)
+            eğer ay_listede(p.uyg_gen, c) { dizi_ekle(p.ugo_node, c); dizi_ekle(p.ugo_onek, p.mod_onek); }   // [D-900]
             değişken ucb: tam32 = dizi_al(p.a_cb, c);
             değişken ucs: tam32 = dizi_al(p.a_cs, c);
             // [D-725] metot adı "<Tip>.<metod>" (C llvm.c metod_ad_kur aynası).
@@ -11420,11 +11520,14 @@ işlev emit_tanimlar(p: &değişken Ayr, kok: tam32) -> tam32 {
             değişken ucb: tam32 = dizi_al(p.a_cb, c);
             değişken ucs: tam32 = dizi_al(p.a_cs, c);
             değişken eski_uh: metin = p.uygula_hedef;
-            p.uygula_hedef = ll_tip(p, dizi_al(p.cocuk, ucb));
+            // [D-900] G42: generic `uygula<T>` metotları TEK BAŞINA yayılmaz (T somut değil; C aynası) —
+            // çağrı yerinde alıcının somut argümanlarıyla `<Tip>.<metod>$<..>` özelleştirilir (fs kuyruğu).
+            değişken ugen2: mantıksal = ay_listede(p.uyg_gen, c);
+            eğer değil ugen2 { p.uygula_hedef = ll_tip(p, dizi_al(p.cocuk, ucb)); }
             değişken ui: tam32 = 0;
             iken ui < ucs {
                 değişken m: tam32 = dizi_al(p.cocuk, ucb + ui);
-                eğer metin_esit(dizi_al(p.a_ad, m), "ISLEV") { islev_uret(p, m); }
+                eğer metin_esit(dizi_al(p.a_ad, m), "ISLEV") ve (değil ugen2) { islev_uret(p, m); }
                 ui = ui + 1;
             }
             p.uygula_hedef = eski_uh;
@@ -12388,7 +12491,11 @@ işlev fs_kuyruk_emit(p: &değişken Ayr) -> tam32 {
             p.mod_onek = dizi_al(p.fs_onek, i);
             değişken esk_fbb: tam32 = p.birim_bildir;   // [D-821] örnek gövdesi BU birimde
             p.birim_bildir = 0;
+            // [D-900] metot özelleştirmesi: `kendin`in tipi uygula hedefinin İKAME altındaki IR'ı (`%Kutu$i64`).
+            değişken esk_uh: metin = p.uygula_hedef;
+            eğer dizi_al(p.fs_uh, i) >= 0 { p.uygula_hedef = ll_tip(p, dizi_al(p.fs_uh, i)); }
             islev_uret(p, dizi_al(p.fs_node, i));
+            p.uygula_hedef = esk_uh;
             p.birim_bildir = esk_fbb;
             p.mod_onek = esk_mo;
             p.fn_ad_zorla = "";
@@ -13223,6 +13330,51 @@ işlev aktif_gp_mi(p: &değişken Ayr, t: metin) -> mantıksal {
     }
     ver yanlış;
 }
+// [D-900] G42: `key` ("Kutu.koy") bir generic `uygula<..>` metodu mu → metodun ISLEV düğümü (-1 = değil).
+// Checker yolunda fn_node DOLMAZ (D-420) → uygula düğümlerinden hedef adı + metot adıyla bulunur.
+işlev gmetot_dugum(p: &değişken Ayr, key: metin) -> tam32 {
+    değişken son: metin = nokta_son(key);
+    değişken onek: metin = nokta_onek(key);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.uyg_gen) {
+        değişken u: tam32 = dizi_al(p.uyg_gen, i);
+        eğer metin_esit(uyg_tip_adi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, u))), onek) {
+            değişken k: tam32 = 1;
+            iken k < dizi_al(p.a_cs, u) {
+                değişken m: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u) + k);
+                eğer metin_esit(dizi_al(p.a_ad, m), "ISLEV") ve metin_esit(nokta_son(dizi_al(p.a_deg, m)), son) { ver m; }
+                k = k + 1;
+            }
+        }
+        i = i + 1;
+    }
+    ver 0 - 1;
+}
+// [D-900] G42: generic metot imzasındaki ÇIPLAK tip parametresi `tn` (`x: T`, `-> T`) → alıcı bağlamasının
+// annotasyonundaki somut argümanın tip dizgisi (C `substitusyon` aynası). Çözülemezse "" (tanı yok —
+// muhafazakâr: eksik tanı, yanlış tanı DEĞİL).
+işlev gmetot_ikame(p: &değişken Ayr, m: tam32, nes: tam32, tn: tam32) -> metin {
+    eğer (m < 0) veya (tn < 0) { ver ""; }
+    eğer metin_esit(dizi_al(p.a_ad, tn), "TIP_BASIT") == yanlış { ver ""; }
+    eğer metin_esit(dizi_al(p.a_ad, nes), "TANIMLAYICI") == yanlış { ver ""; }
+    değişken u: tam32 = metot_uyg_bul(p, m);
+    eğer u < 0 { ver ""; }
+    değişken ht: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u));
+    eğer metin_esit(dizi_al(p.a_ad, ht), "TIP_KULLANICI") == yanlış { ver ""; }
+    değişken rt: tam32 = tn_soy(p, bag_tn(p, dizi_al(p.a_deg, nes)));
+    eğer rt < 0 { ver ""; }
+    eğer metin_esit(dizi_al(p.a_ad, rt), "TIP_KULLANICI") == yanlış { ver ""; }
+    eğer dizi_al(p.a_cs, rt) != dizi_al(p.a_cs, ht) { ver ""; }
+    değişken k: tam32 = 1;
+    iken k < dizi_al(p.a_cs, ht) {
+        değişken an: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ht) + k);
+        eğer metin_esit(dizi_al(p.a_ad, an), "TIP_BASIT") ve metin_esit(dizi_al(p.a_deg, an), dizi_al(p.a_deg, tn)) {
+            ver tip_str(p, dizi_al(p.cocuk, dizi_al(p.a_cb, rt) + k));
+        }
+        k = k + 1;
+    }
+    ver "";
+}
 işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     değişken hb: tam32 = dizi_al(p.a_cb, idx);
     değişken hc: tam32 = dizi_al(p.a_cs, idx);
@@ -13253,6 +13405,12 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
         değişken th_arg: tam32 = dizi_boyut(p.th_kod);   // [D-791] argümanda hata var mı
         kontrol_dugum(p, arg);
         değişken pt: metin = fn_ptip_bul(p, key, a - 1 + ofs);
+        // [D-900] G42: generic uygula metodunda `x: T` alıcının somut argümanıyla ikame edilir.
+        değişken gm: tam32 = gmetot_dugum(p, key);
+        eğer gm >= 0 {
+            değişken gs: metin = gmetot_ikame(p, gm, dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, hb))), fn_ptn_bul(p, key, a - 1 + ofs));
+            eğer metin_uzunluk(gs) > 0 { pt = gs; }
+        }
         eğer metin_esit(pt, "?") == yanlış {
             değişken at: metin = ifade_tip(p, arg, pt);
             eğer (metin_esit(at, "?") == yanlış) ve (metin_esit(at, pt) == yanlış) {
@@ -14254,7 +14412,15 @@ işlev ifade_tip(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
         // [D-728] `x.m(..)` → metot imzasının dönüş tipi.
         eğer metin_esit(dizi_al(p.a_ad, h), "ERISIM") ve (dizi_al(p.a_cs, h) > 0) {
             değişken mk2: metin = metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, h)), dizi_al(p.a_deg, h));
-            eğer metin_uzunluk(mk2) > 0 { ver fn_donus_bul(p, mk2); }
+            eğer metin_uzunluk(mk2) > 0 {
+                // [D-900] G42: generic uygula metodunun `-> T` dönüşü alıcının somut argümanıyla.
+                değişken gm2: tam32 = gmetot_dugum(p, mk2);
+                eğer gm2 >= 0 {
+                    değişken gd: metin = gmetot_ikame(p, gm2, dizi_al(p.cocuk, dizi_al(p.a_cb, h)), ds_donus_dugumu(p, gm2));
+                    eğer metin_uzunluk(gd) > 0 { ver gd; }
+                }
+                ver fn_donus_bul(p, mk2);
+            }
         }
         // [D-715] `m::f(..)` → nitelikli imzanın dönüş tipi (bulunamazsa "?").
         eğer metin_esit(dizi_al(p.a_ad, h), "YOL") {
@@ -15651,21 +15817,132 @@ işlev as001_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
 // [D-897] G39/G42: generic `uygula<T>` METOTLARI V1'de monomorfize edilmiyor (C `llvm.c` aynası): metot `%K$i32`
 // imzasıyla tanımlanıp `%K$i64` ile çağrılıyordu (iki derleyicide ölçüldü: imza uyuşmazlığı = tanımsız davranış).
 // Sessiz UB yerine GÜRÜLTÜLÜ red; depoda kullanım yok. Destek: LOOP G42.
+// [D-900] G42: metotlar artık çağrı yerinde özelleştiriliyor; V1'de kalan tek red KENDİ tip parametresi
+// olan metot (iki ikame katmanı — C `llvm.c` ön-geçiş aynası).
 işlev generic_uygula_kapisi(p: &değişken Ayr) -> tam32 {
+    eğer dizi_boyut(p.ugm_ozgen) > 0 {
+        yazdir_hata("codegen hatasi: generic uygula<T> icinde kendi tip parametresi olan metot desteklenmiyor (V1; G42)");
+        ver 1;
+    }
+    ver 0;
+}
+// [D-900] G42: m metodu bir generic uygula'nın üyesi mi → uygula düğümü (-1 = değil).
+işlev metot_uyg_bul(p: &değişken Ayr, m: tam32) -> tam32 {
+    eğer m < 0 { ver 0 - 1; }
     değişken i: tam32 = 0;
     iken i < dizi_boyut(p.uyg_gen) {
         değişken u: tam32 = dizi_al(p.uyg_gen, i);
         değişken k: tam32 = 0;
         iken k < dizi_al(p.a_cs, u) {
-            eğer metin_esit(dizi_al(p.a_ad, dizi_al(p.cocuk, dizi_al(p.a_cb, u) + k)), "ISLEV") {
-                yazdir_hata("codegen hatasi: generic uygula<T> metodu desteklenmiyor (V1 monomorfize etmiyor; G42)");
-                ver 1;
-            }
+            eğer dizi_al(p.cocuk, dizi_al(p.a_cb, u) + k) == m { ver u; }
             k = k + 1;
         }
         i = i + 1;
     }
-    ver 0;
+    ver 0 - 1;
+}
+// [D-900] G42: generic uygula metodunun özelleştirmesini kur — tip argümanları ALICININ mono IR adından
+// (`%Kutu$i64` / `%"Cift$i32$ptr"`, '$' ile bölünür) okunur ve uygula hedefi `K<A,B>`nin argüman adlarıyla
+// uygula'nın tip parametrelerine eşlenir. Dönüş: özelleştirme adı; çözülemezse "" (çağıran GÜRÜLTÜLÜ red).
+işlev metot_mono_kur(p: &değişken Ayr, mad: metin, m: tam32, u: tam32, alici: metin, atn: tam32) -> metin {
+    değişken ht: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u));   // uygula hedef tipi
+    eğer metin_esit(dizi_al(p.a_ad, ht), "TIP_KULLANICI") == yanlış { ver ""; }
+    değişken na: tam32 = dizi_al(p.a_cs, ht) - 1;
+    eğer na <= 0 { ver ""; }
+    değişken parca: Dizi<metin> = [];
+    değişken pmet: Dizi<metin> = [];
+    // (1) alıcı bağlamasının ANNOTASYONU (C aynası: metin-lik de buradan; IR adı onu taşımaz).
+    değişken at: tam32 = atn;
+    iken (at >= 0) ve metin_esit(dizi_al(p.a_ad, at), "TIP_REFERANS") ve (dizi_al(p.a_cs, at) > 0) {
+        at = dizi_al(p.cocuk, dizi_al(p.a_cb, at));
+    }
+    eğer (at >= 0) ve metin_esit(dizi_al(p.a_ad, at), "TIP_KULLANICI") ve (dizi_al(p.a_cs, at) - 1 == na) {
+        değişken k0: tam32 = 0;
+        iken k0 < na {
+            değişken an0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, at) + 1 + k0);
+            dizi_ekle(parca, ll_tip(p, an0));
+            eğer ds_tip_metin(p, an0) { dizi_ekle(pmet, "1"); } değilse { dizi_ekle(pmet, "0"); }
+            k0 = k0 + 1;
+        }
+    }
+    // (2) yoksa alıcının mono IR adı (metin-lik bilinmez → 0, C aynası).
+    eğer dizi_boyut(parca) == 0 {
+    eğer (metin_uzunluk(alici) < 2) veya (bayt(alici, 0) != 37) { ver ""; }
+    değişken a: tam32 = 1;
+    iken (a < metin_uzunluk(alici)) ve (bayt(alici, a) != 36) { a = a + 1; }
+    iken a < metin_uzunluk(alici) {
+        değişken b: tam32 = a + 1;
+        değişken e: tam32 = b;
+        iken (e < metin_uzunluk(alici)) ve (bayt(alici, e) != 36) { e = e + 1; }
+        değişken son: tam32 = e;
+        iken (son > b) ve (bayt(alici, son - 1) == 34) { son = son - 1; }
+        dizi_ekle(parca, metin_kes(alici, b, son - b));
+        dizi_ekle(pmet, "0");
+        a = e;
+    }
+    }
+    eğer dizi_boyut(parca) != na { ver ""; }
+    değişken sp: metin = "";  değişken si: metin = "";  değişken sm: metin = "";
+    değişken mang: metin = mad;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.ugp_uyg) {
+        eğer dizi_al(p.ugp_uyg, i) == u {
+            değişken tp: metin = dizi_al(p.ugp_ad, i);
+            değişken ir: metin = "";
+            değişken imet: metin = "0";
+            değişken k: tam32 = 0;
+            iken k < na {
+                değişken an: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ht) + 1 + k);
+                eğer metin_esit(dizi_al(p.a_ad, an), "TIP_BASIT") ve metin_esit(dizi_al(p.a_deg, an), tp) {
+                    ir = dizi_al(parca, k);
+                    imet = dizi_al(pmet, k);
+                }
+                k = k + 1;
+            }
+            eğer metin_uzunluk(ir) == 0 { ver ""; }
+            eğer metin_uzunluk(sp) > 0 { sp = metin_birlestir(sp, " "); si = metin_birlestir(si, " "); sm = metin_birlestir(sm, " "); }
+            sp = metin_birlestir(sp, tp);
+            si = metin_birlestir(si, ir);
+            sm = metin_birlestir(sm, imet);
+            // D-729 mangle aynası (`$_Kutu$i64` yapı argümanı).
+            eğer (metin_uzunluk(ir) > 1) ve (bayt(ir, 0) == 37) {
+                mang = metin_birlestir(metin_birlestir(mang, "$_"), metin_kes(ir, 1, metin_uzunluk(ir) - 1));
+            } değilse {
+                mang = metin_birlestir(metin_birlestir(mang, "$"), mono_ir_sanitize(ir));
+            }
+        }
+        i = i + 1;
+    }
+    eğer metin_esit(mang, mad) { ver ""; }
+    eğer fs_var_mi(p, mang) == yanlış {
+        dizi_ekle(p.fs_node, m);
+        dizi_ekle(p.fs_ad, mang);
+        dizi_ekle(p.fs_sp, sp);
+        dizi_ekle(p.fs_si, si);
+        dizi_ekle(p.fs_sm, sm);
+        dizi_ekle(p.fs_uh, ht);
+        değişken onek: metin = "";
+        değişken oi: tam32 = 0;
+        iken oi < dizi_boyut(p.ugo_node) {
+            eğer dizi_al(p.ugo_node, oi) == u { onek = dizi_al(p.ugo_onek, oi); }
+            oi = oi + 1;
+        }
+        dizi_ekle(p.fs_onek, onek);
+    }
+    ver mang;
+}
+// [D-900] Özelleştirmenin ikamesini mono yığınına it (taban döner; subst_kapat ile kapatılır).
+işlev fs_subst_ac(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken bas: tam32 = dizi_boyut(p.mono_sp);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.fs_ad) {
+        eğer metin_esit(dizi_al(p.fs_ad, i), ad) {
+            subst_it_liste(p, dizi_al(p.fs_sp, i), dizi_al(p.fs_si, i), dizi_al(p.fs_sm, i));
+            ver bas;
+        }
+        i = i + 1;
+    }
+    ver bas;
 }
 işlev as001_codegen_kapisi(p: &değişken Ayr) -> tam32 {
     değişken i: tam32 = 0;
@@ -20302,7 +20579,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_mangled: [], mono_yad: [], mono_fields: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
-        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
+        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [],
         uye_mod: [], uye_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
@@ -20643,5 +20920,6 @@ işlev main() -> tam32 {
     eğer generic_uygula_kapisi(&değişken p) > 0 { ver 1; }   // [D-897]
     program_uret(&değişken p, kok);
     eğer tahliye == 1 { tahliye_yuruyuculeri_emit(&değişken p); }   // [D-832] E4k-A1c
+    eğer p.cg_olumcul > 0 { ver 1; }   // [D-900]
     ver 0;
 }
