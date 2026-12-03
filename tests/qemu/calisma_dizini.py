@@ -14,6 +14,11 @@ BUILD = Path(__file__).resolve().parents[2] / 'build'
 # (NUL dahil). 97 karakterlik bir worktree yolunda ~90 QEMU kapısı 1 sn'de rc=1 ile düştü ve kapılar bunu
 # `bekle` zaman aşımı olarak gösterdi — soket yolu hatası olarak DEĞİL (teşhis edilemez). Dizin açılırken
 # en uzun soket adı payıyla ölçülür; sığmıyorsa açık tanıyla durulur.
+# [D-901] Denetim SOKET AÇAN çağıranlar içindir (`soket=True`, varsayılan). Soket açmayan çağıranlar
+# (`surec_elf.py` ELF derlemesi, `uefi_imaj.py` imaj kurulumu) iç içe bir `dir=` verir ve CI'da yol daha
+# uzundur (`/home/runner/work/kemgu/kemgu/build/surec.XXXXXX/kullanici/...` 112 bayt) → D-888 bu
+# çağıranları SAHTE kırmızıya çeviriyordu (#366 Linux CI, `kem_os_usb_tani.img` Error 1); yerelde
+# kısa worktree yolu yüzünden görünmezdi. Bunlar `soket=False` geçer.
 SUN_PATH = 108
 SOKET_PAYI = 32   # '/' + en uzun soket adı ("dalga12.sock" 12) + alt dizin payı
 
@@ -26,17 +31,18 @@ def soket_yolu_denetle(yol):
 
 
 @contextmanager
-def calisma_dizini(prefix='qemu-', dir=None):
+def calisma_dizini(prefix='qemu-', dir=None, soket=True):
     kok = Path(dir).resolve() if dir is not None else BUILD
     if kok != BUILD and BUILD not in kok.parents:
         kok = BUILD
     kok.mkdir(parents=True, exist_ok=True)
     yol = tempfile.mkdtemp(prefix='kemgu-py.' + prefix, dir=kok)
-    try:
-        soket_yolu_denetle(yol)
-    except RuntimeError:
-        guvenli_sil(yol)
-        raise
+    if soket:
+        try:
+            soket_yolu_denetle(yol)
+        except RuntimeError:
+            guvenli_sil(yol)
+            raise
     try:
         yield yol
     except BaseException:
