@@ -40,3 +40,21 @@ genel işlev xhci_port_ack(v: tam64, degisen: tam64) -> sonuç<tam64,metin> {
 }
 genel işlev xhci_durdu(sts: tam64) -> mantıksal { ver (sts&1) != 0; }
 genel işlev xhci_hazir(sts: tam64) -> mantıksal { ver (sts&2048) == 0; }
+
+// Bütün portlar aynı saatle örneklenir. -1 kopuk, diğer değer ilk kesintisiz CCS zamanıdır.
+genel yapı UsbPortZamani { bas: tam32; }
+genel işlev usb_port_karar(portsc: tam64, ms: tam32, saat: &değişken UsbPortZamani) -> tam32 {
+    eğer (portsc&1) == 0 { saat.bas=-1; ver 0; }
+    eğer saat.bas < 0 { saat.bas=ms; }
+    eğer ((portsc>>10)&15) >= 4 {
+        eğer ((portsc>>5)&15) == 0 { ver 2; }
+        ver 1;
+    }
+    eğer ms-saat.bas >= 100 { ver 2; }
+    ver 1;
+}
+
+// Yeni bağlantı için asgari gözlem penceresi ve tüm portların ortak son süresi.
+genel işlev usb_port_yoklama_sur(ms: tam32, bekleyen: mantıksal) -> mantıksal {
+    ver ms < 1000 ve (ms <= 150 veya bekleyen);
+}

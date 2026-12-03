@@ -1,0 +1,13 @@
+kullan drivers::zaman::rtc::{ RtcHam, rtc_coz_yuzyil, rtc_ornek_tutarli };
+işlev main() -> tam32 {
+    değişken b: RtcHam=RtcHam { kip:2,yil:49,ay:6,gun:21,saat:16,dakika:32,saniye:48 };
+    eşleş rtc_coz_yuzyil(b,32) { hata(e)=>{ver 1;} tamam(v)=>{eğer v.yil!=2031 veya v.saat!=10 veya v.gun!=15 { ver 2; }} }
+    eğer rtc_ornek_tutarli(b,b,128,32,32) veya rtc_ornek_tutarli(b,b,0,32,33) { ver 3; }
+    b.kip=4;b.saat=140;b.yil=99;b.gun=15;
+    eşleş rtc_coz_yuzyil(b,19) { hata(e)=>{ver 4;} tamam(v)=>{eğer v.yil!=1999 veya v.saat!=12 { ver 5; }} }
+    b.saat=12;
+    eşleş rtc_coz_yuzyil(b,19) { hata(e)=>{ver 6;} tamam(v)=>{eğer v.saat!=0 { ver 7; }} }
+    b.yil=0;b.ay=2;b.gun=29;
+    eşleş rtc_coz_yuzyil(b,21) { hata(e)=>{ } tamam(v)=>{ver 8;} }
+    ver 0;
+}

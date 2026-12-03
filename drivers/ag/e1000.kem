@@ -75,10 +75,10 @@ genel işlev e1k_adim(s: &değişken E1kKurulum,y: GcYanit) -> GcIstek {
     }
 }
 // Tek tanımlayıcıdaki çerçeveyi tamamla, FCS eklet ve DD geri yazımını iste.
-genel işlev e1k_tx_sozcugu(boy: tam32) -> tam64 {
+genel çıplak işlev e1k_tx_sozcugu(boy: tam32) -> tam64 {
     ver (boy olarak tam64)|184549376;
 }
-genel işlev e1k_rx_boyu(bilgi: tam64) -> tam32 {
+genel çıplak işlev e1k_rx_boyu(bilgi: tam64) -> tam32 {
     eğer ((bilgi>>32)&1) == 0 { ver 0; }
     değişken boy: tam32 = (bilgi&65535) olarak tam32;
     eğer ((bilgi>>32)&2) == 0 veya ((bilgi>>40)&255) != 0 veya boy < 14 veya boy > 1518 { ver -1; }
@@ -86,12 +86,12 @@ genel işlev e1k_rx_boyu(bilgi: tam64) -> tam32 {
 }
 
 // 82576 tek tamponlu gelişmiş tanımlayıcıda DD/EOP ve uzunluk ayrı sözcüklerdedir.
-genel işlev igb_rx_boyu(bilgi: tam64) -> tam32 {
+genel çıplak işlev igb_rx_boyu(bilgi: tam64) -> tam32 {
     eğer (bilgi&1)==0 { ver 0; }
     değişken n: tam32 = ((bilgi>>32)&65535) olarak tam32;
     eğer (bilgi&2)==0 veya (bilgi&2533359616)!=0 veya n<14 veya n>1518 { ver -1; }
     ver n;
 }
-genel işlev igb_tx_sozcugu(boy: tam32) -> tam64 {
+genel çıplak işlev igb_tx_sozcugu(boy: tam32) -> tam64 {
     ver ((boy olarak tam64)<<46)|724566016|(boy olarak tam64);
 }

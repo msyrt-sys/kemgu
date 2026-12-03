@@ -1,0 +1,19 @@
+// 96 KiB DSDT, iki baytlı uyku tipleri ve yüksek FADT X_DSDT adresi.
+kullan drivers::acpi::fadt::{ dsdt_alan_uygun };
+kullan drivers::acpi::s5::{ S5Tipleri, s5_coz };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8, yaz_ascii, yaz_le32, bayt_toplam8 };
+işlev main() -> tam32 {
+    değişken a: tam64=4294971392;
+    eğer değil dsdt_alan_uygun(a,98304,a,0,a,24) { ver 1; }
+    eğer değil dsdt_alan_uygun(a,98304,a,9,a,24) veya değil dsdt_alan_uygun(a,98304,a,10,a,24) { ver 2; }
+    eğer dsdt_alan_uygun(a,98304,a,7,a,24) veya dsdt_alan_uygun(a,98304,a+4096,0,a,24) { ver 3; }
+    eğer dsdt_alan_uygun(a,98305,a,9,a,24) veya dsdt_alan_uygun(a,524289,a,9,a,1024) { ver 4; }
+    değişken b: Dizi<dtam8> = bayt_sifir(98304);
+    yaz_ascii(b,0,"DSDT"); yaz_le32(b,4,98304);
+    değişken n: tam32=98292;
+    yaz_u8(b,n,8); yaz_ascii(b,n+1,"_S5_"); yaz_u8(b,n+5,18);
+    yaz_u8(b,n+6,6); yaz_u8(b,n+7,4);
+    yaz_u8(b,9,((256-bayt_toplam8(b,0,98304))&255) olarak tam64);
+    eşleş s5_coz(b) { hata(e)=>{ver 5;} tamam(t)=>{eğer t.a!=0 veya t.b!=0 {ver 6;} } }
+    ver 0;
+}

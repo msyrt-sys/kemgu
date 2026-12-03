@@ -195,3 +195,15 @@ Bu Track B (UART/Konsol) Hedef 3'ün **ilk işe yarayan adımıdır**:
    blok + inline asm benzeri primitif gerekir — yeni 🔴 keyword: `asm`).
 
 5. **Multi-core + MMU** — sayfa tablosu setup, SMP başlatma. Uzun vade.
+
+### x86_64 UEFI aygıt sınıfları
+
+| Sınıf | Bu dalgada ölçülen işlev |
+|---|---|
+| xHCI, USB hub | qemu-xhci ve nec-usb-xhci, kök ve hub altındaki aygıtların numaralandırılması, çıkarma ve yeniden bağlama |
+| USB HID | Önyükleme klavyesi ve göreli fare, sınıfa ve arayüz protokolüne göre giriş ucu seçimi |
+| USB BOT, AHCI ve NVMe | GPT/MBR bölüm kimliği, FAT32, önyükleme ESP'sinin korunması ve uygun veri bölümünde yazma |
+| CDC-ECM, e1000e, igb | Yerel Ethernet eşinde DHCP, ICMP ve HTTP, bağlantı kesilip geri geldiğinde gözlenen sonuç |
+| CCID, USB ses, MTP, Wacom | Klavye ve depo ile aynı topolojide birlikte bulunma. Akıllı kart işlemi, ses, dosya aktarımı veya kalem raporu işleme ölçülmedi. |
+
+Fiziksel HP/ASUS sonuçları, QEMU hücreleri ve açık donanım soruları [donanım yol haritasında](belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md) yer alır.

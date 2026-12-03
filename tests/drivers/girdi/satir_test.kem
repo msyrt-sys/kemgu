@@ -58,6 +58,21 @@ işlev test_gecmis_16() -> mantıksal {
     ver dizi_boyut(d.gecmis) == 16 ve metin_esit(dizi_al(d.gecmis, 0), "b") ve metin_esit(dizi_al(d.gecmis, 15), "q");
 }
 
+// Kabuktaki 64 komutluk sınırı doldurup en eski ve en yeni satıra dön.
+işlev test_gecmis_64() -> mantıksal {
+    değişken d: SatirDuzenleyici=satir_yeni(); d.sinir=64;
+    değişken i: tam32=0;
+    iken i<65 {
+        metin_ekle(&değişken d,tam_metin(i olarak tam64));
+        tus(&değişken d,1); i=i+1;
+    }
+    eğer dizi_boyut(d.gecmis)!=64 { ver yanlış; }
+    i=0; iken i<64 { tus(&değişken d,5); i=i+1; }
+    eğer değil metin_esit(satir_metni(d),"1") { ver yanlış; }
+    i=0; iken i<63 { tus(&değişken d,6); i=i+1; }
+    ver metin_esit(satir_metni(d),"64");
+}
+
 işlev test_kapasite() -> mantıksal {
     değişken d: SatirDuzenleyici = satir_yeni(); değişken i: tam32 = 0;
     iken i < 257 { satir_olay(&değişken d, TusOlayi::Karakter(128512)); i = i + 1; }
@@ -79,6 +94,7 @@ işlev main() -> tam32 {
     eğer değil test_bos_enter() { yazdir_metin("BASARISIZ bos_enter"); h = h + 1; }
     eğer değil test_gecmis() { yazdir_metin("BASARISIZ gecmis"); h = h + 1; }
     eğer değil test_tekrar() { yazdir_metin("BASARISIZ tekrar"); h = h + 1; }
+    eğer değil test_gecmis_64() { yazdir_metin("BASARISIZ gecmis_64"); h = h + 1; }
     eğer değil test_gecmis_16() { yazdir_metin("BASARISIZ gecmis_16"); h = h + 1; }
     eğer değil test_kapasite() { yazdir_metin("BASARISIZ kapasite"); h = h + 1; }
     eğer değil test_gecersiz() { yazdir_metin("BASARISIZ gecersiz"); h = h + 1; }

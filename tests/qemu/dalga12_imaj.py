@@ -107,3 +107,35 @@ def images(w, mode):
     else:
         usb = [mbr(w/'dalga12-usb.img',boot,2048,0x72CB901E)]
     return usb,nvme,sata
+
+def veri_haricinde_ozet(veri):
+    """Veri bölümünün dışı bayt bayt, içindeki kullanıcı dosyaları ad ve içerikle ölçülür."""
+    import hashlib
+    from dalga12_fat import Fat
+    h=hashlib.sha256()
+    with veri.disk.open('rb') as disk:
+        kalan=veri.start*512
+        while kalan:
+            b=disk.read(min(kalan,1024*1024))
+            assert b
+            h.update(b)
+            kalan-=len(b)
+        disk.seek((veri.start+veri.count)*512)
+        for b in iter(lambda:disk.read(1024*1024),b''):
+            h.update(b)
+    fat=Fat(veri.read())
+    atla={'.gecmis','kayit/acilis.txt',*(f'kayit/acilis.{i}.txt' for i in range(1,5))}
+    agac={}
+    def gez(kok,ust):
+        for ad,(k,boy,dizin) in fat.directory(kok).items():
+            if ad in ('.','..'):
+                continue
+            yol=(ust+'/'+ad).lstrip('/')
+            if dizin:
+                if yol.casefold()!='kayit':
+                    agac[yol]=None
+                gez(k,yol)
+            elif yol.casefold() not in atla:
+                agac[yol]=hashlib.sha256(fat.chain(k)[:boy] if boy else b'').digest()
+    gez(fat.root,'')
+    return h.digest(),agac

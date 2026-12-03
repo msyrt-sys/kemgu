@@ -17,6 +17,7 @@ KAPILAR = ('bm_x86_ag_saglamlik', 'bm_x86_cok_surec', 'bm_x86_kabuk14',
            'bm_x86_tcp_verim', 'bm_x86_v1', 'kem_os_pc_matris')
 sys.path.insert(0, str(KOK / 'tests/qemu'))
 from pc_matris import durumlar
+from pc21_matris import HUCRELER
 
 
 def olaylar(program, ortam, arg):
@@ -44,6 +45,10 @@ def olaylar(program, ortam, arg):
                     if ortam.get('PC_MATRIS_TABLO', durum[-1]) == durum[-1]:
                         for tur in range(1, 4):
                             yield d, 'pc_matris.py', *durum, str(tur)
+            elif ortam.get('SUREC_KAHIN') == 'pc21_matris':
+                for makine, ram, cpu, gop, seri, ps2 in HUCRELER:
+                    yield (d, 'pc21_matris.py', makine, ram, str(cpu),
+                           f'{gop[0]}x{gop[1]}', f'com1={int(seri)}', f'i8042={int(ps2)}')
             else:
                 ilk = int(ortam.get('SUREC_ILK', 1))
                 for senaryo in ortam['SUREC_SENARYO'].split():

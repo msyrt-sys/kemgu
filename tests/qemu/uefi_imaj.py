@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Bağımsız Python FAT32 + GPT ESP yazıcısı; KEMGU sürücüsü çağrılmaz."""
 from pathlib import Path
-import sys,struct,zlib,uuid,subprocess
+import sys,struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
 from fat_yazici import hazirla,oku,MERHABA,NOT,KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False):
+def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None):
     path=Path(path)
-    with calisma_dizini(dir=path.parent) as tmp:
+    with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
     sb=512;ayr=struct.unpack_from('<H',b,14)[0];fs=struct.unpack_from('<I',b,36)[0]
     ilk=ayr+2*fs;toplam=len(b)//sb
@@ -36,20 +36,27 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False):
     cekirdek=entry(b'CEKIRDEKELF',elffile,len(elf))
     if ntp_otomatik:
         cekirdek+=entry(b'NTP     OTO',0)
+    if ayar is not None:
+        cekirdek+=entry(b'AYAR    TXT',ayir(ayar),len(ayar))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
     assert end+96<=root+sb
     b[end:end+64]=entry(b'EFI        ',efidir,directory=True)+entry(b'KEMGU      ',kerneldir,directory=True)
+    ekler=[]
+    if hub_acilisi:
+        # OVMF iç kabuğu hub arkasındaki birimi FS0 olarak eşler. Gerçek EFI aygıt yolu korunur.
+        ekler.append((b'STARTUP NSH',b'fs0:\\EFI\\BOOT\\BOOTX64.EFI\r\n'))
     if ramdisk:
-        veri=Path(ramdisk).read_bytes()
-        yer=end+64
-        # Genişletilebilir kök dizinde dosya kaydı için bağımsız bir küme ekle.
-        if yer+32>root+sb:
+        ekler.append((b'RAMDISK IMG',Path(ramdisk).read_bytes()))
+    yer=end+64
+    for ad,veri in ekler:
+        if yer==root+sb:
             ek=ayir(bytes(sb))
             for kop in (ayr,ayr+fs): struct.pack_into('<I',b,kop*sb+8,ek)
             yer=(ilk+ek-2)*sb
-        b[yer:yer+32]=entry(b'RAMDISK IMG',ayir(veri),len(veri))
+        b[yer:yer+32]=entry(ad,ayir(veri),len(veri))
+        yer+=32
     label=b'KEMGU10    ';b[root:root+11]=label
     for off in (0,6*sb):
         b[off+71:off+82]=label;struct.pack_into('<I',b,off+28,2048)
@@ -76,7 +83,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False):
     assert oku(path,'/EFI/BOOT/BOOTX64.EFI')==efi
     assert oku(path,'/KEMGU/CEKIRDEK.ELF')==elf
     assert oku(path,'/merhaba.txt')==MERHABA and oku(path,'/belgeler/not.txt')==NOT and oku(path,'/kaydir.txt')==KAYDIR
-    with calisma_dizini(dir=path.parent) as tmp:
-        fat=Path(tmp)/'esp.fat';fat.write_bytes(b);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
-    print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + fsck temiz',flush=True)
+    # [D-903] `fsck.fat` (dosfstools) her konakta yok — Windows CI'da `FileNotFoundError` ile imaj kurulumu
+    # düşüyordu (#368). Emsal `tools/codex/b8.py`: varsa çalıştır, yoksa AÇIKÇA bildir (sessiz geçme yok);
+    # imaj içeriği yukarıdaki Python okuyucu ile her konakta doğrulanır.
+    fsck_var=shutil.which('fsck.fat') is not None
+    if fsck_var:
+        with calisma_dizini(dir=path.parent, soket=False) as tmp:
+            fat=Path(tmp)/'esp.fat';fat.write_bytes(b);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
+    else:
+        print('ATLANDI: fsck.fat yok — ESP yalnız Python okuyucuyla doğrulandı',flush=True)
+    print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
 if __name__=='__main__':hazirla_uefi(*sys.argv[1:])

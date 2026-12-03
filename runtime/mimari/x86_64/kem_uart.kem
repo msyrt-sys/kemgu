@@ -94,8 +94,27 @@ küresel değişken kem_uart_durum: tam32 = 0;
     }
     ver kem_uart_durum == 1;
 }
+küresel değişken kem_tani_canli: mantıksal = yanlış;
 çıplak işlev kem_uart_bayt(b: tam32) {
     kgun_ekle(b);
+    eğer kem_tani_canli {
+        güvensiz {
+            satıriçi_asm { mimari: x86_64 şablon: r#".weak erken_tani_bayt
+subq $$128,%rsp
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,8(%rsp)
+movq %rdi,(%rsp)
+call erken_tani_bayt
+movq (%rsp),%rdi
+movq 8(%rsp),%rsp
+addq $$128,%rsp"#
+                girdi("{rdi}",b) bozulan("~{rax}") bozulan("~{rcx}") bozulan("~{rdx}")
+                bozulan("~{rsi}") bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+                bozulan("~{memory}") bozulan("~{cc}") }
+        }
+    }
     eğer değil kem_uart_var() { ver; }
     değişken deneme: tam32 = 0;
     iken deneme < 100000 {

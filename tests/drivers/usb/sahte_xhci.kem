@@ -2,7 +2,7 @@
 // Bellek yazısının boyu ve her baytı etkileyen modüler özeti karşılaştırılır.
 // Bu sabit iz modeli genel bir xHCI emülatörü değildir; donanım kâhini qtest'tir.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::ortak::bayt::{ oku_u8, yaz_u8 };
 genel yapı XhciIz { tur: tam32; adres: tam64; deger: tam64; boy: tam32; ozet: tam64; yanit: tam64; baytlar: Dizi<dtam8>; }
 genel yapı SahteXhci { iz: Dizi<XhciIz>; konum: tam32; bozuk: mantıksal; }
 genel işlev sahte_xhci_yanit(s: &değişken SahteXhci, i: GcIstek) -> GcYanit {
@@ -28,4 +28,36 @@ genel işlev sahte_xhci_yanit(s: &değişken SahteXhci, i: GcIstek) -> GcYanit {
         eğer onceki.tur == 5 ve onceki.adres == a ve onceki.boy == boy { r.baytlar=onceki.baytlar; }
     }
     y.deger=r.yanit; y.baytlar=r.baytlar; ver y;
+}
+
+// İki QEMU izinin ERST girdisi aynı 64 TRB'lik DMA bölgesini bildirir.
+// Bir TRB eklenince kalan kayıtların veri adresi ve ERDP bir yuva ilerler.
+genel işlev sahte_olay_ekle(iz: Dizi<XhciIz>, konum: tam32, olay: Dizi<dtam8>) -> Dizi<XhciIz> {
+    değişken sonuc: Dizi<XhciIz> = [];
+    değişken taban: tam64 = 1056768;
+    değişken son: tam64 = taban+1024;
+    eğer konum < 0 veya konum >= dizi_boyut(iz) veya dizi_boyut(olay) != 16 { ver sonuc; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(iz) {
+        değişken r: XhciIz = dizi_al(iz,i);
+        eğer i == konum {
+            eğer r.tur != 5 veya r.boy != 16 veya r.adres < taban veya r.adres >= son { ver []; }
+            değişken okuma: XhciIz = r;
+            okuma.baytlar=olay;
+            dizi_ekle(sonuc,okuma); dizi_ekle(sonuc,okuma);
+            değişken yeni: tam64 = taban+(r.adres-taban+16)%1024;
+            dizi_ekle(sonuc,XhciIz { tur:4, adres:4152, deger:yeni|8, boy:0, ozet:0, yanit:0, baytlar:[] });
+        }
+        eğer i >= konum ve r.tur == 5 ve r.boy == 16 ve r.adres >= taban ve r.adres < son {
+            r.adres=taban+(r.adres-taban+16)%1024;
+            eğer r.adres == taban {
+                değişken b: Dizi<dtam8> = []; değişken j: tam32 = 0;
+                iken j < 16 { dizi_ekle(b,dizi_al(r.baytlar,j)); j=j+1; }
+                yaz_u8(b,12,(oku_u8(b,12)^1) olarak tam64); r.baytlar=b;
+            }
+        }
+        eğer i >= konum ve r.tur == 4 ve r.adres == 4152 { r.deger=taban+(r.deger-taban+16)%1024; }
+        dizi_ekle(sonuc,r); i=i+1;
+    }
+    ver sonuc;
 }

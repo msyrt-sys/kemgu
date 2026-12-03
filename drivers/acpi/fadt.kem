@@ -24,6 +24,7 @@ genel işlev dsdt_adresi(f: Fadt) -> tam64 {
 
 // FADT güç/8042 bilgisi: yalnız bayt çözümleme, donanım erişimi yok.
 genel yapı FadtGuc {
+ rtc_yuzyil: tam32;
  surum: tam32; boot_bayrak: tam32; bayraklar: tam64; ps2_bilgi: mantıksal; ps2_var: mantıksal;
  reset_var: mantıksal; reset_alan: tam32; reset_boy: tam32; reset_ofs: tam32; reset_erisim: tam32;
  reset_adr: tam64; reset_deger: tam32; pm_taban: tam64; dsdt_adr: tam64; pm1a: tam64; pm1b: tam64;
@@ -45,7 +46,7 @@ genel işlev fadt_guc_coz(b: Dizi<dtam8>) -> sonuç<FadtGuc,metin> {
  değişken surum: tam32 = oku_u8(b,8);değişken boot: tam32 = oku_le16(b,109);
  değişken bayrak: tam64 = oku_le32(b,112);değişken rv: mantıksal = (bayrak&1024) != 0;
  eğer rv ve n < 129 { ver hata("FADT reset kisa"); }
- değişken f: FadtGuc = FadtGuc { surum:surum,boot_bayrak:boot,bayraklar:bayrak,ps2_bilgi:surum>=3,ps2_var:surum>=3 ve (boot&2)!=0,
+ değişken f: FadtGuc = FadtGuc { rtc_yuzyil:oku_u8(b,108),surum:surum,boot_bayrak:boot,bayraklar:bayrak,ps2_bilgi:surum>=3,ps2_var:surum>=3 ve (boot&2)!=0,
   reset_var:rv,reset_alan:0,reset_boy:0,reset_ofs:0,reset_erisim:0,reset_adr:0,reset_deger:0,pm_taban:oku_le32(b,76),
   dsdt_adr:oku_le32(b,40),pm1a:fadt_pm1_portu(b,n,64,172),pm1b:fadt_pm1_portu(b,n,68,184) };
  eğer n >= 148 ve oku_le64(b,140) != 0 { f.dsdt_adr=oku_le64(b,140); }
@@ -59,4 +60,15 @@ genel işlev fadt_guc_reset_uygun(f: FadtGuc) -> mantıksal {
  eğer değil f.reset_var veya f.reset_boy != 8 veya f.reset_ofs != 0 veya f.reset_erisim < 0 veya f.reset_erisim > 1 veya f.reset_deger < 0 veya f.reset_deger > 255 veya f.reset_adr <= 0 { ver yanlış; }
  eğer f.reset_alan == 1 { ver f.reset_adr <= 65535; }
  ver f.reset_alan == 0;
+}
+
+// Yalnız sağlama toplamı doğrulanmış FADT'nin gösterdiği DSDT için kullanılır.
+// Çıkarmalı sınır denetimi son baytın başka bir UEFI tanımına taşmasını önler.
+genel işlev dsdt_alan_uygun(adr: tam64, boy: tam64, bildirilen: tam64, tip: tam64, bas: tam64, sayfa: tam64) -> mantıksal {
+    eğer adr != bildirilen veya adr < 4096 veya adr >= 140737488355328 veya bas < 0 veya bas > adr { ver yanlış; }
+    eğer boy < 36 veya boy > 524288 veya boy > 140737488355328-adr { ver yanlış; }
+    eğer tip != 0 ve tip != 9 ve tip != 10 { ver yanlış; }
+    eğer sayfa <= 0 veya sayfa > (140737488355328-bas)/4096 { ver yanlış; }
+    değişken ofset: tam64 = adr-bas;
+    ver ofset <= sayfa*4096 ve boy <= sayfa*4096-ofset;
 }

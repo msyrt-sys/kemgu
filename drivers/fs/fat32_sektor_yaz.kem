@@ -13,10 +13,14 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, y
 genel yapı FatDegisiklik { lba: tam64; asama: tam32; veri: Dizi<dtam8>; }
 yapı DizinParcasi { ilk_kume: tam64; veri: Dizi<dtam8>; sektorler: Dizi<tam64>; son_kume: tam64; }
 yapı Tahsis { kumeler: Dizi<tam64>; ipucu: tam64; }
+// FAT planında özgün sektör korunur. Bayt döngüsünün geçici bölgeye ihtiyacı yoktur.
+çıplak işlev fsy_sektor_ekle(hedef: Dizi<dtam8>, kaynak: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<512 { dizi_ekle(hedef,dizi_al(kaynak,i)); i=i+1; }
+}
 işlev fsy_kopya(b: Dizi<dtam8>) -> Dizi<dtam8> {
-    değişken out: Dizi<dtam8> = bayt_sifir(512);
-    değişken i: tam32 = 0;
-    iken i < 512 { yaz_u8(out,i,oku_u8(b,i) olarak tam64); i=i+1; }
+    değişken out: Dizi<dtam8> = dizi_olustur(512);
+    fsy_sektor_ekle(out,b);
     ver out;
 }
 // Daha eski aşamanın görüntüsü değiştirilmez; her aşamanın ayrı diske yazılacak baytları var.
@@ -82,8 +86,7 @@ işlev fsy_dizin(s: &değişken FatSektor,k: tam64) -> sonuç<DizinParcasi,metin
             iken j < s.bpb.kume_sektor {
                 eğer dizi_boyut(ls) >= 128 { ver hata("dizin sektor siniri"); }
                 eşleş fat_sektor_al(s,l) { hata(e) => { ver hata(e); } tamam(b) => {
-                    değişken i: tam32 = 0;
-                    iken i < 512 { dizi_ekle(v,oku_u8(b,i) olarak dtam8); i=i+1; }
+                    fsy_sektor_ekle(v,b);
                 } }
                 dizi_ekle(ls,l); j=j+1; l=l+1;
             }

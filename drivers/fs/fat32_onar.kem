@@ -4,6 +4,9 @@ kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_imaj::{ DizinResmi, FatKayit, imaj_bpb, imaj_fat_oku, imaj_zincir, imaj_dizin, imaj_kayitlar };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le32 };
 genel yapı Fat32Sayim { bos: tam64; sonraki: tam64; }
+genel işlev fsinfo_imzali(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)>=512 ve oku_le32(b,0)==1096897106 ve oku_le32(b,484)==1631679090 ve oku_le32(b,508)==2857697280;
+}
 genel işlev fsinfo_onar(imaj: Dizi<dtam8>) -> sonuç<Fat32Sayim, metin> {
     eşleş imaj_bpb(imaj) {
         hata(e) => { ver hata(e); }

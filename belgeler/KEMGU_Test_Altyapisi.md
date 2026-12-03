@@ -128,3 +128,25 @@ Aynı kısa worktree'de `KEMGU_ARM_HIZ=kvm` ve `KEMGU_ARM_HIZ=tcg` ile ayrı `ma
 | kvm-20 | — | 20:13 | 215 | 23 | 7:37 |
 
 [ARM kapılarının tek tek süreleri ve taban karşılaştırması](../otomasyon/chatgpt/codex20_bulgular.md)
+
+## Dalga 21 x86 QEMU kapıları
+
+Kapılar kısa worktree yolunda QMP, fiziksel bellek, GOP, FAT32 ve yerel Ethernet gözlemleriyle çalışır. USB matrisinde klavyeden gerçek komut gönderilir. Tam takım ve ölçüm komutları sırasıyla `make -j10 --output-sync=target test_tumu` ve `make -j10 --output-sync=target test_tumu_olcum`.
+
+=== ZAMAN RAPORU: duvar saati 27 dk 21 sn · 225 kapı · kapı toplamı 4 sa 05 dk 27 sn · derleme/diğer 00 dk 36 sn ===
+
+| Yeni kapı | -j10 #1 | -j10 #2 | -j10 #3 | -j20 |
+|---|---:|---:|---:|---:|
+| calistir_x86_acilis_kaydi | 52.13 sn | 63.74 sn | 83.79 sn | 124.01 sn |
+| calistir_x86_ag_dayaniklilik | 62.34 sn | 76.09 sn | 88.53 sn | 82.40 sn |
+| calistir_x86_dsdt | 31.37 sn | 36.91 sn | 54.56 sn | 74.80 sn |
+| calistir_x86_erken_gop | 43.67 sn | 53.10 sn | 71.09 sn | 111.03 sn |
+| calistir_x86_kabuk_gecmisi | 39.72 sn | 48.54 sn | 55.66 sn | 90.27 sn |
+| calistir_x86_kalici_ev | 36.42 sn | 49.53 sn | 57.48 sn | 94.08 sn |
+| calistir_x86_kok_guvenligi | 32.30 sn | 41.27 sn | 52.41 sn | 80.95 sn |
+| calistir_x86_pc_genis | 122.71 sn | 128.56 sn | 110.47 sn | 251.16 sn |
+| calistir_x86_rtc_fat | 22.50 sn | 29.88 sn | 38.25 sn | 57.29 sn |
+| calistir_x86_tani_imaji | 16.10 sn | 17.89 sn | 20.69 sn | 24.05 sn |
+| calistir_x86_usb_cikar_tak | 37.10 sn | 43.81 sn | 54.52 sn | 90.10 sn |
+| calistir_x86_usb_cok_uc | 42.25 sn | 33.14 sn | 41.75 sn | 71.75 sn |
+| calistir_x86_usb_matris | 78.33 sn | 69.07 sn | 88.81 sn | 141.14 sn |

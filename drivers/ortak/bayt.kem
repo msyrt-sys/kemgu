@@ -4,7 +4,7 @@
 // Sınır: okuma aralık dışına taşarsa runtime PANİKLER — çağıran önce
 // `bayt_sinirda(b, ofs, n)` ile denetlemelidir.
 
-genel işlev bayt_sinirda(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> mantıksal {
+genel çıplak işlev bayt_sinirda(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> mantıksal {
     // Toplama taşmasını önlemek için kalan uzunlukla karşılaştır.
     ver ofs >= 0 ve n >= 0 ve ofs <= dizi_boyut(b) ve n <= dizi_boyut(b) - ofs;
 }
@@ -14,7 +14,7 @@ genel çıplak işlev oku_u8(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
     ver dizi_al(b, ofs) olarak tam32;
 }
 
-genel işlev oku_le16(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
+genel çıplak işlev oku_le16(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
     ver oku_u8(b, ofs) | (oku_u8(b, ofs + 1) << 8);
 }
 
@@ -31,12 +31,12 @@ genel çıplak işlev oku_le32(b: Dizi<dtam8>, ofs: tam32) -> tam64 {
 }
 
 // 64-bit değer tam64'te döner (2^63 üstü negatif görünür — adres/LBA için yeterli).
-genel işlev oku_le64(b: Dizi<dtam8>, ofs: tam32) -> tam64 {
+genel çıplak işlev oku_le64(b: Dizi<dtam8>, ofs: tam32) -> tam64 {
     ver oku_le32(b, ofs) | (oku_le32(b, ofs + 4) << 32);
 }
 
 // `b[ofs..ofs+len(imza)]` ASCII imzaya eşit mi (ör. "RSD PTR ", "EFI PART").
-genel işlev imza_esit(b: Dizi<dtam8>, ofs: tam32, imza: metin) -> mantıksal {
+genel çıplak işlev imza_esit(b: Dizi<dtam8>, ofs: tam32, imza: metin) -> mantıksal {
     değişken n: tam32 = metin_uzunluk(imza) olarak tam32;
     eğer değil bayt_sinirda(b, ofs, n) {
         ver yanlış;
@@ -52,7 +52,7 @@ genel işlev imza_esit(b: Dizi<dtam8>, ofs: tam32, imza: metin) -> mantıksal {
 }
 
 // `b[ofs..ofs+n]` baytlarının toplamı mod 256 (ACPI sağlama toplamı: 0 olmalı).
-genel işlev bayt_toplam8(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam32 {
+genel çıplak işlev bayt_toplam8(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam32 {
     değişken t: tam32 = 0;
     değişken i: tam32 = 0;
     iken i < n {
@@ -64,32 +64,36 @@ genel işlev bayt_toplam8(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam32 {
 
 // Test/kurulum yardımcısı: n adet sıfır bayt.
 genel işlev bayt_sifir(n: tam32) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> = dizi_olustur(0);
-    değişken i: tam32 = 0;
-    iken i < n {
-        dizi_ekle(b, 0 olarak dtam8);
-        i = i + 1;
-    }
+    // Boyu bilinen sektör ve komut tamponlarının ara büyütmelerini önle.
+    değişken kapasite: tam32 = n;
+    eğer kapasite < 0 { kapasite = 0; }
+    değişken b: Dizi<dtam8> = dizi_olustur(kapasite);
+    bayt_sifir_doldur(b,n);
     ver b;
+}
+// Kapasite çağıranda ayrıldığı için bu döngü diziyi büyütmez.
+çıplak işlev bayt_sifir_doldur(b: Dizi<dtam8>, n: tam32) {
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(b,0 olarak dtam8); i=i+1; }
 }
 
 // Test/kurulum yardımcıları: little-endian yaz.
-genel işlev yaz_u8(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
+genel çıplak işlev yaz_u8(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
     // tam64 → dtam8 doğrudan YASAK (E004); tam32 üzerinden iki adım.
     dizi_yaz(b, ofs, ((v & 255) olarak tam32) olarak dtam8);
 }
 
-genel işlev yaz_le16(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
+genel çıplak işlev yaz_le16(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
     yaz_u8(b, ofs, v);
     yaz_u8(b, ofs + 1, v >> 8);
 }
 
-genel işlev yaz_le32(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
+genel çıplak işlev yaz_le32(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
     yaz_le16(b, ofs, v);
     yaz_le16(b, ofs + 2, v >> 16);
 }
 
-genel işlev yaz_le64(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
+genel çıplak işlev yaz_le64(b: Dizi<dtam8>, ofs: tam32, v: tam64) {
     yaz_le32(b, ofs, v);
     yaz_le32(b, ofs + 4, v >> 32);
 }
