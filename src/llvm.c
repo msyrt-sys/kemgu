@@ -3860,7 +3860,9 @@ static TipSubst *literal_dizi_subst_it(LlvmGen *g, const Dugum *islevd,
 static IfadeSonuc generic_islev_cagri_uret(LlvmGen *g, const Dugum *d,
                                            const Dugum *gislev,
                                            IfadeSonuc *args, int n,
-                                           const char *donus) {
+                                           const char *donus,
+                                           const char **hazir_tip_args,
+                                           const int *hazir_metin) {
     int tps = gislev->veri.islev.tip_param_sayi;
     const char **tip_args = (const char **)arena_ayir(g->arena,
         sizeof(const char *) * (size_t)tps);
@@ -3871,6 +3873,13 @@ static IfadeSonuc generic_islev_cagri_uret(LlvmGen *g, const Dugum *d,
     /* Her generic param icin: parametrelerde T'yi bulan ilk arg tipinden
      * çıkar */
     for (int ti = 0; ti < tps; ti++) {
+        /* [D-900] G42: METOT çağrısında tip argümanları ALICIDAN hesaplanır (çıkarsama atlanır; çağrının
+         * `argumanlar`ı alıcıyı içermediği için aşağıdaki döngü indeks kaydırırdı). */
+        if (hazir_tip_args) {
+            tip_args[ti] = hazir_tip_args[ti];
+            if (tip_args_metin && hazir_metin) tip_args_metin[ti] = hazir_metin[ti];
+            continue;
+        }
         const char *tp = gislev->veri.islev.tip_paramlar[ti];
         int tp_uz = (int)strlen(tp);
         const char *inferred = NULL;
@@ -4171,6 +4180,70 @@ static char *metod_ad_kur(LlvmGen *g, const char *tip, int tuz,
 /* Cagri yerinde: alicinin IR tipinden (`%Kare`, mono `%Cift$i32$i32` ya da
  * tirnakli `%"Cift$i32"`) tip adini cikar ve "<Tip>.<m>" kaydini bul. Bulunamazsa
  * (alici `ptr` vb.) ".<m>" ile biten TEK kayit varsa o; yoksa NULL (eski yol). */
+/* [D-900] G42: generic uygula metodunun tip argümanları ALICIDAN — metot imzasındaki `kendin` tipi `K<A,B>`
+ * (uygula.tip; `&` soyulur), alıcının somut argümanları (1) alıcı bağlamasının annotasyonundan, yoksa (2) alıcının
+ * mono IR adından (`%K$i32$ptr`, '$' ile bölünür) okunur ve metodun tip parametresi sırasına (uygula'nın adlarıyla)
+ * eşlenir. Çözülemezse NULL → çağıran GÜRÜLTÜLÜ hata verir (sessiz i32 varsayımı = D-897'nin ölçtüğü UB). */
+static const char **metot_tip_args(LlvmGen *g, const Dugum *m, const Dugum *nesne,
+                                   const char *alici_ir, int **metin_out) {
+    const Dugum *kt = m->veri.islev.parametreler[0]->veri.parametre.tip;
+    while (kt && kt->tip == DUGUM_TIP_REFERANS) kt = kt->veri.tip_referans.hedef_tip;
+    if (!kt || kt->tip != DUGUM_TIP_KULLANICI) return NULL;
+    int na = kt->veri.tip_kullanici.tip_arg_sayi, tps = m->veri.islev.tip_param_sayi;
+    if (na <= 0 || tps <= 0) return NULL;
+    const char **parca = (const char **)arena_ayir_sifir(g->arena, sizeof(char *) * (size_t)na);
+    int *pm = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)na);
+    if (!parca || !pm) return NULL;
+    int ok = 0;
+    if (nesne && nesne->tip == DUGUM_TANIMLAYICI) {
+        LlvmIsim *vi = isim_bul(g, nesne->veri.tanimlayici.metin, nesne->veri.tanimlayici.uzunluk);
+        const Dugum *at = vi ? vi->tip_ast : NULL;
+        while (at && at->tip == DUGUM_TIP_REFERANS) at = at->veri.tip_referans.hedef_tip;
+        if (at && at->tip == DUGUM_TIP_KULLANICI && at->veri.tip_kullanici.tip_arg_sayi == na) {
+            ok = 1;
+            for (int i = 0; i < na && ok; i++) {
+                parca[i] = ast_tip_to_ir(g, at->veri.tip_kullanici.tip_arg[i]);
+                pm[i] = tip_metin_mi_subst(g, at->veri.tip_kullanici.tip_arg[i]);
+                if (!parca[i]) ok = 0;
+            }
+        }
+    }
+    if (!ok && alici_ir && alici_ir[0] == '%') {
+        const char *d = strchr(alici_ir, '$');
+        int i = 0;
+        while (d && i < na) {
+            const char *bas = d + 1;
+            const char *son = strchr(bas, '$');
+            int uz = son ? (int)(son - bas) : (int)strlen(bas);
+            while (uz > 0 && bas[uz - 1] == '"') uz--;
+            char *k = (char *)arena_ayir(g->arena, (size_t)uz + 1);
+            if (!k) return NULL;
+            memcpy(k, bas, (size_t)uz); k[uz] = 0;
+            parca[i++] = k;
+            d = son;
+        }
+        ok = (i == na && !d);
+    }
+    if (!ok) return NULL;
+    const char **ta = (const char **)arena_ayir_sifir(g->arena, sizeof(char *) * (size_t)tps);
+    int *tm = (int *)arena_ayir_sifir(g->arena, sizeof(int) * (size_t)tps);
+    if (!ta || !tm) return NULL;
+    for (int ti = 0; ti < tps; ti++) {
+        const char *tp = m->veri.islev.tip_paramlar[ti];
+        int tuz = (int)strlen(tp), bulundu = 0;
+        for (int i = 0; i < na && !bulundu; i++) {
+            const Dugum *a = kt->veri.tip_kullanici.tip_arg[i];
+            if (a && a->tip == DUGUM_TIP_BASIT && a->veri.tip_basit.ad_uzunluk == tuz &&
+                memcmp(a->veri.tip_basit.ad, tp, (size_t)tuz) == 0) {
+                ta[ti] = parca[i]; tm[ti] = pm[i]; bulundu = 1;
+            }
+        }
+        if (!bulundu) return NULL;
+    }
+    *metin_out = tm;
+    return ta;
+}
+
 static IslevKayit *metod_kaydi_bul(LlvmGen *g, const char *alici_ir,
                                    const char *ref_tad, int ref_tuz,
                                    const char *m, int muz) {
@@ -4972,6 +5045,26 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                                                   m_ad, m_ad_uz);
                 if (mik) { m_ad = mik->ad; m_ad_uz = mik->ad_uz; }
                 else mik = islev_bul(g, m_ad, m_ad_uz);
+                /* [D-900] G42: generic uygula metodu → tip argümanları alıcıdan; aşağıdaki alıcı uyarlamaları
+                 * (D-883 adres, D-725 deref) `kendin` tipini İKAME altında çözsün diye ikameler şimdi kurulur. */
+                const char **g42_args = NULL;
+                int *g42_metin = NULL;
+                TipSubst *g42_eski = g->substler;
+                if (mik && mik->generic_mi && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi) {
+                    g42_args = metot_tip_args(g, mik->ast, erisim->veri.erisim.nesne, receiver.tip, &g42_metin);
+                    if (!g42_args)
+                        return hata(g, "generic uygula metodu: alici tip argumanlari cozulemedi (G42)");
+                    for (int ti = 0; ti < mik->ast->veri.islev.tip_param_sayi; ti++) {
+                        TipSubst *ts = (TipSubst *)arena_ayir_sifir(g->arena, sizeof(TipSubst));
+                        if (!ts) continue;
+                        ts->ad = mik->ast->veri.islev.tip_paramlar[ti];
+                        ts->ad_uz = (int)strlen(ts->ad);
+                        ts->ir = g42_args[ti];
+                        ts->sonraki = g->substler;
+                        g->substler = ts;
+                    }
+                }
                 /* [D-883] G6b: REFERANSLI ALICI (`&kendin` / `&değişken kendin`) imzada `ptr`
                  * ister. Alici bir yapi DEGERI ise ADRESI gecer: yerel/parametre degiskeninde
                  * kendi yuvasi (mutasyon cagirana yansir), aksi halde gecici yuvaya
@@ -5016,6 +5109,28 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                             args[0].tip = kir;
                         }
                     }
+                }
+                /* [D-900] METOT ARGÜMANLARI BİLDİRİLEN parametre tipine uyarlanır (generic metotta ikame
+                 * ALTINDA). Argümanlar yukarıda bağlamsız (`NULL`) değerlendiriliyor → `x: tam64` metoduna
+                 * `k.koy(0 - 5)` `i32` geçiyordu ve LLVM bunu sessizce kabul ediyordu (D-295): ölçüldü, iki
+                 * derleyicide GENERIC OLMAYAN metotta da exit 2 (doğrusu -5). Normal çağrı yolu (D-393) bunu
+                 * zaten yapıyordu; metot yolu eksikti. Yalnız tamsayı genişlik farkı (int_donustur). */
+                if (mik && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi) {
+                    for (int i = 1; i < n + 1 && i < mik->ast->veri.islev.param_sayi; i++) {
+                        const Dugum *pd = mik->ast->veri.islev.parametreler[i];
+                        if (!pd || !pd->veri.parametre.tip || !args[i].tip) continue;
+                        const char *pir = ast_tip_to_ir(g, pd->veri.parametre.tip);
+                        if (!pir || tip_genisligi(pir) == 0 || tip_genisligi(args[i].tip) == 0 ||
+                            strcmp(pir, args[i].tip) == 0) continue;
+                        args[i].reg = int_donustur_im(g, args[i].reg, args[i].tip, pir, args[i].isaretsiz);
+                        args[i].tip = pir;
+                    }
+                }
+                if (g42_args) {
+                    g->substler = g42_eski;
+                    return generic_islev_cagri_uret(g, d, mik->ast, args, n + 1,
+                        mik->donus_tip ? mik->donus_tip : "i32", g42_args, g42_metin);
                 }
                 const char *donus = mik ? mik->donus_tip : "i32";
                 if (strcmp(donus, "void") == 0) donus = "i32";
@@ -5120,7 +5235,7 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                         const char *gd = mik->donus_tip
                             ? mik->donus_tip : "i32";
                         return generic_islev_cagri_uret(g, d, mik->ast,
-                                                        args, n, gd);
+                                                        args, n, gd, NULL, NULL);
                     }
                     const char *donus = mik->donus_tip
                         ? mik->donus_tip : "i32";
@@ -6957,7 +7072,7 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
             /* Generic islev: ortak instantiation makinesine yonlendir
              * (capraz-modul YOL yolu da ayni helper'i kullanir). */
             if (ik && ik->generic_mi && ik->ast) {
-                return generic_islev_cagri_uret(g, d, ik->ast, args, n, donus);
+                return generic_islev_cagri_uret(g, d, ik->ast, args, n, donus, NULL, NULL);
             }
 
             /* V2-F4.2a: kullanıcı-fn (ik!=NULL) ρ ilk arg alır; built-in (ik==NULL:
@@ -10596,11 +10711,19 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
          * `kendin` parametre tipi burada atanir (eskiden emisyon dongusunde). */
         if (uye->tip == DUGUM_UYGULA && uye->veri.uygula.tip_param_sayi > 0 &&
             uye->veri.uygula.islev_sayi > 0) {
-            /* [D-897] G39/G42: generic `uygula<T>` METOTLARI V1'de MONOMORFİZE EDİLMİYOR — metot `%Kutu$i32`
-             * imzasıyla tanımlanıp `%Kutu$i64` ile çağrılıyordu (ölçüldü: iki derleyicide imza uyuşmazlığı =
-             * tanımsız davranış, sonuç ABI şansına kalıyor). Sessiz UB yerine GÜRÜLTÜLÜ red (self aynası
-             * `generic_uygula_kapisi`). Depoda kullanım yok (ölçüldü). Destek: LOOP G42. */
-            hata(&g, "generic uygula<T> metodu codegen'de desteklenmiyor (V1 monomorfize etmiyor; G42)");
+            /* [D-900] G42: metotlar uygula'nın tip parametreleriyle GENERIC İŞLEV yapılır → tek başına yayılmazlar;
+             * çağrı yerinde alıcının somut argümanlarıyla `<Tip>.<metod>$<..>` özelleştirilir (generic işlev
+             * monomorfizasyon yolu). Metodun kendi tip parametresi varsa (V1 kapsam dışı) gürültülü red. */
+            for (int j = 0; j < uye->veri.uygula.islev_sayi; j++) {
+                Dugum *m = uye->veri.uygula.islevler[j];
+                if (!m || m->tip != DUGUM_ISLEV) continue;
+                if (m->veri.islev.tip_param_sayi > 0) {
+                    hata(&g, "generic uygula<T> icinde kendi tip parametresi olan metot desteklenmiyor (V1; G42)");
+                    continue;
+                }
+                m->veri.islev.tip_paramlar = uye->veri.uygula.tip_paramlar;
+                m->veri.islev.tip_param_sayi = uye->veri.uygula.tip_param_sayi;
+            }
         }
         if (uye->tip == DUGUM_UYGULA) {
             int tuz = 0;
