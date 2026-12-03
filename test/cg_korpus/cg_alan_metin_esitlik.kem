@@ -1,0 +1,31 @@
+// [D-902] G43: ALAN ERİŞİMİNİN `metin`-liği. Alan erişimi `==`/`!=` için metin-lik taşımıyordu → HESAPLANMIŞ
+// dizgi içeren alan İŞARETÇİ karşılaştırılıyordu (generic OLMAYAN yapıda bile; iki derleyicide ölçüldü: exit 1).
+// Literal↔literal tekilleştirme yüzünden tesadüfen doğru çıkar → her şekilde dizgi `metin_birlestir` ile KURULUR.
+// Şekiller: düz alan (iki yönde, `!=`) · generic yapı alanı `Kutu<metin>` · iç içe alan · dizi elemanının alanı ·
+// generic işlevde `k.v == x` (T `Kutu<T>` parametresinden çıkarsanır) · uygula metodunda `kendin.v == x`.
+// POZİTİF: farklı içerik eşit DEĞİL; tamsayı alan karşılaştırması etkilenmez.
+yapı K { s: metin; n: tam32; }
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> {
+    işlev esit(kendin, x: T) -> mantıksal { ver kendin.v == x; }
+}
+yapı Dis { k: Kutu<metin>; }
+işlev esit_fn<T>(k: Kutu<T>, x: T) -> mantıksal { ver k.v == x; }
+işlev main() -> tam32 {
+    değişken k: K = K { s: metin_birlestir("ab", "c"), n: 7 };
+    eğer değil (k.s == "abc") { ver 1; }
+    eğer değil ("abc" == k.s) { ver 2; }
+    eğer k.s != "abc" { ver 3; }
+    eğer k.s == "abd" { ver 4; }
+    değişken g: Kutu<metin> = Kutu { v: metin_birlestir("ab", "c") };
+    eğer değil (g.v == "abc") { ver 5; }
+    değişken d: Dis = Dis { k: g };
+    eğer değil (d.k.v == "abc") { ver 6; }
+    değişken xs: Dizi<K> = [k];
+    eğer değil (xs[0].s == "abc") { ver 7; }
+    eğer değil esit_fn(g, "abc") { ver 8; }
+    eğer esit_fn(g, "x") { ver 9; }
+    eğer değil g.esit("abc") { ver 10; }
+    eğer k.n != 7 { ver 11; }
+    ver 42;
+}

@@ -3381,6 +3381,50 @@ static int gorev_rho_confined(LlvmGen *g, const Dugum *lambda_d) {
     return !c.ihlal;
 }
 
+/* [D-902] G43: ALAN ERISIMININ `metin`-ligi. Alan erisimi `metin_mi`yi HIC kurmuyordu → `k.s == "abc"`
+ * (hesaplanmis dizgi) ISARETCI karsilastiriyordu: generic OLMAYAN `yapı K { s: metin; }` dahil, iki
+ * derleyicide (olculdu: exit 1). D-449 yalniz yerel/parametre/generic T/`için` yollarini kapatmisti.
+ * Alicinin TIP DUGUMU kurulur (yerel/parametre tip_ast · ic ice alan · heap dizi elemani · cagri donusu);
+ * alan tipi `metin` ise 1; generic yapi alani `T` ise alici tipinin karsilik gelen ARGUMANI (ikame altinda). */
+static const Dugum *alici_tip_dugumu(LlvmGen *g, const Dugum *n);
+static const char *metod_tip_adi(const Dugum *t, int *uz);
+static const Dugum *alan_tip_cozumlu(LlvmGen *g, const Dugum *erisim) {
+    const Dugum *rt = alici_tip_dugumu(g, erisim->veri.erisim.nesne);
+    while (rt && rt->tip == DUGUM_TIP_REFERANS) rt = rt->veri.tip_referans.hedef_tip;
+    int tuz = 0;
+    const char *tad = rt ? metod_tip_adi(rt, &tuz) : NULL;
+    if (!tad) return NULL;
+    YapiKayit *yk = yapi_bul(g, tad, tuz);
+    const Dugum *at = yapi_alan_tip_dugumu(yk, erisim->veri.erisim.alan, erisim->veri.erisim.alan_uzunluk);
+    if (!at) return NULL;
+    if (at->tip == DUGUM_TIP_BASIT && yk->ast && yk->ast->tip == DUGUM_YAPI &&
+        rt->tip == DUGUM_TIP_KULLANICI) {
+        for (int i = 0; i < yk->ast->veri.yapi.tip_param_sayi && i < rt->veri.tip_kullanici.tip_arg_sayi; i++) {
+            const char *tp = yk->ast->veri.yapi.tip_paramlar[i];
+            if ((int)strlen(tp) == at->veri.tip_basit.ad_uzunluk &&
+                memcmp(tp, at->veri.tip_basit.ad, (size_t)at->veri.tip_basit.ad_uzunluk) == 0)
+                return rt->veri.tip_kullanici.tip_arg[i];
+        }
+    }
+    return at;
+}
+static const Dugum *alici_tip_dugumu(LlvmGen *g, const Dugum *n) {
+    if (!n) return NULL;
+    switch (n->tip) {
+    case DUGUM_TANIMLAYICI: {
+        LlvmIsim *vi = isim_bul(g, n->veri.tanimlayici.metin, n->veri.tanimlayici.uzunluk);
+        return vi ? vi->tip_ast : NULL;
+    }
+    case DUGUM_ERISIM: return alan_tip_cozumlu(g, n);
+    case DUGUM_INDEKS: return heap_dizi_eleman_ast(g, n->veri.indeks.nesne);
+    case DUGUM_CAGRI: {
+        IslevKayit *ik = cagri_hedef_kaydi(g, n->veri.cagri.hedef);
+        return (ik && ik->ast && !ik->generic_mi) ? ik->ast->veri.islev.donus_tipi : NULL;
+    }
+    default: return NULL;
+    }
+}
+
 static IfadeSonuc erisim_uret(LlvmGen *g, const Dugum *d) {
     IfadeSonuc nesne = ifade_uret(g, d->veri.erisim.nesne, NULL);
 
@@ -3993,6 +4037,15 @@ static IfadeSonuc generic_islev_cagri_uret(LlvmGen *g, const Dugum *d,
                         const char *d1 = strrchr(args[pi].tip, '$');
                         if (d1 && d1[1]) inferred = d1 + 1;
                     }
+                    /* [D-902] G43: T'nin `metin`-ligi argumanin TIP DUGUMUNDEN (IR `ptr` metni ayirt etmez).
+                     * Yoksa `esit<T>(k: Kutu<T>, x: T) { ver k.v == x; }` + `Kutu<metin>` isaretci
+                     * karsilastiriyordu (olculdu: iki derleyicide yanlis). */
+                    if (inferred && tip_args_metin) {
+                        const Dugum *at = alici_tip_dugumu(g, arg_d);
+                        while (at && at->tip == DUGUM_TIP_REFERANS) at = at->veri.tip_referans.hedef_tip;
+                        if (at && at->tip == DUGUM_TIP_KULLANICI && at->veri.tip_kullanici.tip_arg_sayi == 1)
+                            tip_args_metin[ti] = tip_metin_mi_subst(g, at->veri.tip_kullanici.tip_arg[0]);
+                    }
                 }
                 continue;
             }
@@ -4390,8 +4443,12 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
         case DUGUM_YAPI_OLUSTUR:
             return yapi_olustur_uret(g, d);
 
-        case DUGUM_ERISIM:
-            return erisim_uret(g, d);
+        case DUGUM_ERISIM: {
+            IfadeSonuc es = erisim_uret(g, d);
+            if (!es.metin_mi && es.tip && strcmp(es.tip, "ptr") == 0)   /* [D-902] G43 */
+                es.metin_mi = tip_metin_mi_subst(g, alan_tip_cozumlu(g, d));
+            return es;
+        }
 
         case DUGUM_YOL: {
             /* C2.7/C3: Cesit::Varyant (bare) → disc/struct. sol TANIMLAYICI
