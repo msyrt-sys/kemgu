@@ -60,3 +60,7 @@ UEFI kökü yalnız aygıt yolunda bildirilen bölümle tekil eşleşmede bağla
 ## Bölüm 14 — RTC yüzyılını ve FAT32 zaman damgasını doğrula
 
 RTC BCD/ikili, 12/24 saat, çift örnek, UIP ve FADT Century yazmacı kapılandı. Konuk saatini 2031-06-15'e sabitleyen QEMU ile ham FAT dizin damgası karşılaştırıldı. BCD çözümü kaldırılınca tarih kapısı kırmızı oldu. Mevcut yazıcı başarılı RTC okumasında gerçek saati, okuma hatasında 1980-01-01 varsayılanını kullanıyordu. HP'deki 2016-05-12 tarihinin nedeni donanım RTC ölçümü olmadan belirlenemiyor. Ortak kapılar geçti. Süre 6 dakika.
+
+## Bölüm 15 — Komut tamamlamasını ve kalıcı kabuk geçmişini ekle
+
+Kabukta oklarla gezilen geçmiş 32’den 64’e çıkarıldı ve /ev/.gecmis üzerinden ikinci açılışta geri yüklendi. Tab yerleşik komutları ve yolları tamamladı. Her iki derleyicide USB ve PS/2 klavyelerle sonsuz kullanıcı süreci Ctrl+C ile durdu. Ctrl+C kaldırılınca altı saniyelik kapı kırmızı oldu. Ara takım 35 dk 34 sn, rc=2; 14 kırmızı hedef düzeltmelerden sonraki ayrı koşumlarda geçti. Ortak kapılar geçti. Süre 90 dakika.

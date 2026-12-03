@@ -124,7 +124,7 @@ def veri_haricinde_ozet(veri):
         for b in iter(lambda:disk.read(1024*1024),b''):
             h.update(b)
     fat=Fat(veri.read())
-    atla={'kayit/acilis.txt',*(f'kayit/acilis.{i}.txt' for i in range(1,5))}
+    atla={'.gecmis','kayit/acilis.txt',*(f'kayit/acilis.{i}.txt' for i in range(1,5))}
     agac={}
     def gez(kok,ust):
         for ad,(k,boy,dizin) in fat.directory(kok).items():

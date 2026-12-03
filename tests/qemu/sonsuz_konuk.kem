@@ -1,0 +1,5 @@
+// Sistem çağrısı yapmayan ön plan sürecini zamanlayıcı Ctrl+C ile kesebilmelidir.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    iken doğru { }
+    ver 0;
+}

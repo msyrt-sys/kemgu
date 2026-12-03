@@ -25,10 +25,10 @@ def boot(n=1,negative=False,ram='256M',mode='nvme'):
             hazirla(W/'disk.img',True,True)
         else:
             # Kabuk kökünü firmware'in gerçekten yüklediği diskte ölç.
-            kaynak=Path(PC) if PC else W/'kabuk-esp.img'
-            if not PC and not kaynak.exists():
-                hazirla_uefi(kaynak,W/'esp/EFI/BOOT/BOOTX64.EFI',W/'esp/KEMGU/CEKIRDEK.ELF')
-            shutil.copyfile(kaynak,W/'disk.img')
+            if PC:
+                shutil.copyfile(PC,W/'disk.img')
+            else:
+                hazirla_uefi(W/'disk.img',W/'esp/EFI/BOOT/BOOTX64.EFI',W/'esp/KEMGU/CEKIRDEK.ELF')
             i=cmd.index(f'format=raw,file=fat:rw:{W}/esp');del cmd[i-1:i+1]
         cmd+=['-device','qemu-xhci,id=x','-device','usb-kbd,bus=x.0','-drive',f'file={W}/disk.img,if=none,id=d0,format=raw']
         if os.environ.get('UEFI_PS2_IRQ')=='1':

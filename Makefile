@@ -5964,3 +5964,8 @@ calistir_x86_kok_guvenligi: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_rtc_fat
 calistir_x86_rtc_fat: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=rtc_fat_damga bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_kabuk_gecmisi
+test_tumu: calistir_x86_kabuk_gecmisi
+calistir_x86_kabuk_gecmisi: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=kabuk21_kahin bash test/bm_x86_surec_harness.sh
