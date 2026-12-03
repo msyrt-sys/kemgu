@@ -5,7 +5,6 @@
 #include "tip.h"           /* D-309: ρ_sahip confinement — TipBilgisi kategorileri */
 #include "sembol.h"        /* D-309: cozum_sembol->tip erişimi */
 #include "escape.h"        /* F4.2b: escape analizi (bölge yönlendirme oracle'ı) */
-#include "bolge_atama.h"   /* F4.2b: R-* bölge atama (escape-driven) */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -288,7 +287,9 @@ typedef struct LlvmGen {
     /* F4.2b: aktif işlevin escape + bölge analizi (per-fn; ρ_yerel yönlendirme
      * oracle'ı). (a) IR-NÖTR: çalışır + saklanır, (c-d) tahsis sitelerinde okunur. */
     EscapeAnaliz *aktif_escape;
-    BolgeAtama *aktif_bolge;
+    /* [D-894] G36: `BolgeAtama *aktif_bolge` KALDIRILDI — her işlev için kurulup escape'e bağlanıyor ama
+     * sonucu HİÇ okunmuyordu (ρ_yerel yönlendirmesi `escape_kesin_yerel` kullanır). R-* bölge atama
+     * modeli `src/bolge_atama.c`de kalır ve kendi birim testiyle (test_bolge_atama) sınanır. */
     /* F4.2b (c-d): scope-yerel bölge IR ref'i ("%rho_yerel" reg) — fn girişinde
      * kdl_bolge_olustur ile açılır, TÜM ret'lerden önce kdl_bolge_serbest. Kaçmayan
      * (BOLGE_YEREL) tahsisler buraya; kaçanlar rho_ref'e (ρ_caller). NULL → yok. */
@@ -9073,23 +9074,17 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* Generic islev: tek basina emit etme — instantiation'lar cagri sirasinda */
     if (islev->veri.islev.tip_param_sayi > 0) return;
 
-    /* F4.2b (a): C-tarafı escape + bölge analizi — IR-NÖTR (R2). Per-fn çalışır,
-     * g->aktif_*'da saklanır. Bu adımda tahsis siteleri HÂLÂ rho_ref kullanır →
-     * IR DEĞİŞMEZ, fixpoint yeşil kalır. (c-d) ρ_yerel'i bolge_belirle ile yönlendirir. */
+    /* F4.2b (a): C-tarafı escape analizi — per-fn çalışır, g->aktif_escape'de saklanır; ρ_yerel
+     * yönlendirmesi onu `escape_kesin_yerel` ile okur. [D-894] Eskiden yanında `bolge_atama` da kurulup
+     * hiç okunmuyordu (ölü hesaplama) — kaldırıldı. */
     g->aktif_escape = NULL;
-    g->aktif_bolge = NULL;
     g->rho_yerel = NULL;
     {
         EscapeAnaliz *ea = (EscapeAnaliz *)arena_ayir_sifir(g->arena, sizeof(EscapeAnaliz));
-        BolgeAtama *ba = (BolgeAtama *)arena_ayir_sifir(g->arena, sizeof(BolgeAtama));
-        if (ea && ba) {
+        if (ea) {
             escape_baslat(ea, g->arena);
             escape_analiz_islev(ea, islev);
-            bolge_atama_baslat(ba, g->arena, islev->veri.islev.ad,
-                               islev->veri.islev.ad_uzunluk);
-            bolge_atama_escape_bagla(ba, ea);
             g->aktif_escape = ea;
-            g->aktif_bolge = ba;
         }
     }
 
@@ -9366,7 +9361,6 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     if (g->aktif_escape) {
         escape_serbest(g->aktif_escape);
         g->aktif_escape = NULL;
-        g->aktif_bolge = NULL;
     }
     g->rho_yerel = NULL;   /* F4.2b: sonraki fn'e sızmasın */
     g->guvensiz_derinlik = ciplak_onceki_guvensiz;   /* D-254: çıplak güvensiz-grant geri al */
