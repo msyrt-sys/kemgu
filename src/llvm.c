@@ -10594,6 +10594,14 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
         /* [D-725] uygula metotlari "<Tip>.<metod>" adiyla ONCEDEN kaydedilir
          * (cagri yeri `uygula` blogundan once gelse de donus tipini gorur).
          * `kendin` parametre tipi burada atanir (eskiden emisyon dongusunde). */
+        if (uye->tip == DUGUM_UYGULA && uye->veri.uygula.tip_param_sayi > 0 &&
+            uye->veri.uygula.islev_sayi > 0) {
+            /* [D-897] G39/G42: generic `uygula<T>` METOTLARI V1'de MONOMORFİZE EDİLMİYOR — metot `%Kutu$i32`
+             * imzasıyla tanımlanıp `%Kutu$i64` ile çağrılıyordu (ölçüldü: iki derleyicide imza uyuşmazlığı =
+             * tanımsız davranış, sonuç ABI şansına kalıyor). Sessiz UB yerine GÜRÜLTÜLÜ red (self aynası
+             * `generic_uygula_kapisi`). Depoda kullanım yok (ölçüldü). Destek: LOOP G42. */
+            hata(&g, "generic uygula<T> metodu codegen'de desteklenmiyor (V1 monomorfize etmiyor; G42)");
+        }
         if (uye->tip == DUGUM_UYGULA) {
             int tuz = 0;
             const char *tad = metod_tip_adi(uye->veri.uygula.tip, &tuz);

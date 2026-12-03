@@ -297,6 +297,7 @@ yapı Ayr {
     kref_dg: Dizi<tam32>;   // [D-883] `&değişken kendin` PARAMETRE düğümleri (kref'in altkümesi)
     kref_dfn: Dizi<metin>;  // [D-883] checker: ilk parametresi `&değişken kendin` olan metot anahtarları
     kref_fn: Dizi<metin>;
+    uyg_gen: Dizi<tam32>;   // [D-897] generic `uygula<..>` düğümleri (codegen kapısı G42)
     yuk_hata_mod: Dizi<metin>;   // [D-890] T040 alan (yüklenemeyen) modül yolları — seçili adları tanımlanmaz
     ckok: tam32;   // [D-883] checker: kontrol edilen programın kök düğümü (-1 = yok)   // [D-883] ilk parametresi referanslı alıcı olan metot anahtarları ("Sayac.artir")
     asm_node: Dizi<tam32>;   // D-373: SATIRICI_ASM düğümü — `mimari:` etiketi (AS001)
@@ -2786,6 +2787,7 @@ işlev parse_ozellik(p: &değişken Ayr) -> tam32 {
 işlev parse_uygula(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     ilerle(p);  // uygula
+    değişken ugen: mantıksal = sim_mi(p, "KUCUK");   // [D-897] `uygula<..>` generic mi
     atla_tip_paramlar(p);
     değişken birinci: tam32 = parse_tip(p);
     değişken kids: Dizi<tam32> = [];
@@ -2811,7 +2813,9 @@ işlev parse_uygula(p: &değişken Ayr) -> tam32 {
         }
     }
     bekle_k(p, "SAG_SUSLU", "P212");   // [D-796] C parser.c:823
-    ver dugum_n(p, "UYGULA", "", s, u, kids);
+    değişken un: tam32 = dugum_n(p, "UYGULA", "", s, u, kids);
+    eğer ugen { dizi_ekle(p.uyg_gen, un); }
+    ver un;
 }
 işlev parse_sabit(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
@@ -15641,6 +15645,25 @@ işlev as001_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
 // ölümcüldür. Veri parse anında hazır (`asm_node`/`asm_mim`), yani checker'ı
 // yeniden koşturmak GEREKMEZ — aynı soruyu ikinci bir yerde yanıtlamıyoruz
 // (D-407): eşanlamlı kuralı `as001_kontrol` ile BİREBİR aynı tutulur.
+// [D-897] G39/G42: generic `uygula<T>` METOTLARI V1'de monomorfize edilmiyor (C `llvm.c` aynası): metot `%K$i32`
+// imzasıyla tanımlanıp `%K$i64` ile çağrılıyordu (iki derleyicide ölçüldü: imza uyuşmazlığı = tanımsız davranış).
+// Sessiz UB yerine GÜRÜLTÜLÜ red; depoda kullanım yok. Destek: LOOP G42.
+işlev generic_uygula_kapisi(p: &değişken Ayr) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.uyg_gen) {
+        değişken u: tam32 = dizi_al(p.uyg_gen, i);
+        değişken k: tam32 = 0;
+        iken k < dizi_al(p.a_cs, u) {
+            eğer metin_esit(dizi_al(p.a_ad, dizi_al(p.cocuk, dizi_al(p.a_cb, u) + k)), "ISLEV") {
+                yazdir_hata("codegen hatasi: generic uygula<T> metodu desteklenmiyor (V1 monomorfize etmiyor; G42)");
+                ver 1;
+            }
+            k = k + 1;
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev as001_codegen_kapisi(p: &değişken Ayr) -> tam32 {
     değişken i: tam32 = 0;
     değişken kotu: tam32 = 0;
@@ -20246,7 +20269,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_mangled: [], mono_yad: [], mono_fields: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
-        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
+        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], uyg_gen: [], yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [],
         uye_mod: [], uye_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
@@ -20584,6 +20607,7 @@ işlev main() -> tam32 {
     // Ölçüldü (x86 hedef, arm64 etiketli fikstür): C rc=1 / 0 define,
     // self rc=0 / 2 define.
     eğer as001_codegen_kapisi(&değişken p) > 0 { ver 1; }
+    eğer generic_uygula_kapisi(&değişken p) > 0 { ver 1; }   // [D-897]
     program_uret(&değişken p, kok);
     eğer tahliye == 1 { tahliye_yuruyuculeri_emit(&değişken p); }   // [D-832] E4k-A1c
     ver 0;
