@@ -11,6 +11,8 @@ karar verir (aşım yine kırmızı). Yani sessiz ortamda eşiği aşan hiçbir 
 import os
 import time
 
+from cpu_cekisme import ESIK as CPU_ESIK, cpu_mesgul, tum_cpular
+
 
 def yabanci_qemu(proc='/proc'):
     """Çalışan qemu-system süreçlerinin sayısı.
@@ -37,8 +39,18 @@ def yabanci_qemu(proc='/proc'):
     return say
 
 
-def sessizi_bekle(sure, *, say=yabanci_qemu, uyku=time.sleep, saat=time.monotonic, yerles=3.0):
-    """Başka QEMU süreci kalmayana dek bekle; `yerles` sn kesintisiz sıfır gerekir.
+def cekisme_olc(*, qemu=yabanci_qemu, mesgul=lambda: cpu_mesgul(tum_cpular(), 1.0), esik=CPU_ESIK):
+    """[D-907] Çekişme = başka QEMU süreçleri + (konak CPU'ları meşgulse) 1.
+
+    Yalnız QEMU saymak YETMİYORDU: tam takımda başka QEMU kalmayınca karar ölçümü "sessiz, çekişme=0"
+    sayıyordu ama derleme/self_driver yükü sürüyordu → self-host açılışı 654,5 ms (tek başına 641,3 ms;
+    eşik 650) ve kapı sessiz-ortam kırmızısı verdi. Kendi QEMU'muz kapalıyken çağrılır.
+    """
+    return qemu() + (1 if mesgul() >= esik else 0)
+
+
+def sessizi_bekle(sure, *, say=cekisme_olc, uyku=time.sleep, saat=time.monotonic, yerles=3.0):
+    """Başka QEMU süreci kalmayana VE konak CPU'ları sakinleşene dek bekle ([D-907]); `yerles` sn kesintisiz sıfır gerekir.
 
     `sure` dolarsa False döner (çağıran yine ölçer ve karar o ölçümün olur).
     """

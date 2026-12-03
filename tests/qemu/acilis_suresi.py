@@ -1,5 +1,5 @@
 """OVMF seri devir işaretini gerçek kabuk istemi ve konuk TSC ölçümüyle eşler."""
-from acilis_karar import karar, yabanci_qemu
+from acilis_karar import cekisme_olc, karar
 from bekle import bekle, seri_oku
 import argparse
 import re
@@ -15,7 +15,7 @@ ASAMALAR = ['devir','bellek','acpi','pci','usb','diskler','kabuk']
 
 def olc(w):
     # [D-794] Çekişme örneği kendi QEMU'muz kapalıyken alınır (açılıştan önce ve sonra).
-    cekisme=yabanci_qemu()
+    cekisme=cekisme_olc()
     usb,nvme,sata=imajlar(w,{})
     with boot(w,usb[0],nvme,sata) as (q,p,s):
         ilk=None
@@ -39,7 +39,7 @@ def olc(w):
         print('ACILIS_MS', ' '.join(f'{ad}={v/hiz:.1f}' for ad,v in damgalar),f'host={host:.1f}',flush=True)
         c=Console(w,q,p,s)
         c.shutdown()
-    return host,guest,max(cekisme,yabanci_qemu())
+    return host,guest,max(cekisme,cekisme_olc())
 
 
 def tur(w,tekrar,esik):

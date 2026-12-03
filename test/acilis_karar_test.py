@@ -6,7 +6,7 @@ from pathlib import Path
 
 DIZIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(DIZIN.parent / "tests" / "qemu"))
-from acilis_karar import karar, sessizi_bekle, yabanci_qemu  # noqa: E402
+from acilis_karar import cekisme_olc, karar, sessizi_bekle, yabanci_qemu  # noqa: E402
 
 ESIK = 650.0
 
@@ -110,16 +110,31 @@ def kahin_baglantisi():
     """Kâhin bu kararı GERÇEKTEN kullanmalı: eski `assert median(..) < esik` dönerse bu test
     hiçbir şey ölçmüyor olurdu (birim testi yeşil, kapı eski davranışta)."""
     metin = (DIZIN.parent / "tests" / "qemu" / "acilis_suresi.py").read_text(encoding="utf-8")
-    for parca in ("from acilis_karar import", "assert karar(", "cekisme=yabanci_qemu()",
-                  "max(cekisme,yabanci_qemu())"):
+    for parca in ("from acilis_karar import", "assert karar(", "cekisme=cekisme_olc()",
+                  "max(cekisme,cekisme_olc())"):
         if parca not in metin:
             raise AssertionError(f"acilis_suresi.py karar bağlantısını kaybetti: '{parca}' yok")
 
 
+def cekisme_olcusu():
+    """[D-907] Çekişme yalnız QEMU sayısı DEĞİL: QEMU yokken konak CPU'ları meşgulse de çekişme var.
+    Yoksa tam takımdaki derleme yükü altında alınan ölçüm "sessiz" sayılıp kırmızı karar veriyordu."""
+    if cekisme_olc(qemu=lambda: 0, mesgul=lambda: 0.05) != 0:
+        raise AssertionError("sakin konak + QEMU yok: çekişme 0 olmalı")
+    if cekisme_olc(qemu=lambda: 0, mesgul=lambda: 0.9) != 1:
+        raise AssertionError("meşgul konak, QEMU yok: çekişme VAR sayılmalı (derleme yükü)")
+    if cekisme_olc(qemu=lambda: 3, mesgul=lambda: 0.9) != 4:
+        raise AssertionError("QEMU + meşgul konak: 3+1 beklenir")
+    # Sessizlik beklemesinin varsayılan ölçüsü bu birleşik ölçü olmalı.
+    if sessizi_bekle.__kwdefaults__["say"] is not cekisme_olc:
+        raise AssertionError("sessizi_bekle varsayılan ölçüsü cekisme_olc değil")
+
+
 if __name__ == "__main__":
     karar_durumlari()
+    cekisme_olcusu()
     proc_sayimi()
     bekleme_mantigi()
     kahin_baglantisi()
     print("ACILIS_KARAR OK: eşik altı, çekişmesiz aşım, çekişmeli aşım (sessiz geçer / aşar / "
-          "sessizlik yok), iki medyan, eşiğe eşit, /proc sayımı, sessizlik bekleme, kâhin bağlantısı")
+          "sessizlik yok), iki medyan, eşiğe eşit, /proc sayımı, CPU çekişmesi, sessizlik bekleme, kâhin bağlantısı")
