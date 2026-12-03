@@ -73,3 +73,8 @@ Tanı imajı derlendi. QEMU dağıtım imajının kopyasını açtı. ESP ayarı
 
 HP ve ASUS fiziksel sonuçları ile D-879’un dokuz maddesi yol haritasına işlendi. Kökü bilinmeyen ASUS durumu ve gerçek USB Ethernet ölçümleri açık bırakıldı. Bu belge bölümünde tarif edilmiş bir sabotaj bulunmuyor.
 Belgedeki yerel bağlantılar doğrulandı. Bir kopyada donanim/hp_x360_11/acilis_tani9.txt bağlantısı bozulunca denetim kayıp dosyayı bildirdi ve rc=1 döndü. Ortak kapılar geçti. Süre 4 dakika.
+
+## Bölüm 18 — Sabotaj ölçümlerini ve kapı yüzeyini kayda geçir
+
+Uygulanan sabotajların ölçümleri envantere işlendi. İki kapı haritası yeniden üretildi ve yeni KEMGU dosyaları için okuyan kapı arandı. Harita, yüzey ve bütçe kapıları çalıştırıldı.
+Kapı yüzey haritasının kopyasından USB satırı silinince mevcut denetçi rc=1 verdi. Ortak kapılar geçti. Süre 4 dakika.

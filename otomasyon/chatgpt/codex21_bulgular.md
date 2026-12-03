@@ -384,3 +384,31 @@ TANI_IMAJ OK komut satırı, GOP pikseli ve kalıcı açılış günlüğü
 
 HP ve ASUS fiziksel sonuçları ile D-879’un dokuz maddesi yol haritasına işlendi. Kökü bilinmeyen ASUS durumu ve gerçek USB Ethernet ölçümleri açık bırakıldı. Bu belge bölümünde tarif edilmiş bir sabotaj bulunmuyor.
 Belgedeki yerel bağlantılar doğrulandı. Bir kopyada donanim/hp_x360_11/acilis_tani9.txt bağlantısı bozulunca denetim kayıp dosyayı bildirdi ve rc=1 döndü.
+
+## Bölüm 18 — Sabotaj ölçümlerini ve kapı yüzeyini kayda geçir
+
+## Dalga 21
+
+| Bölüm | Değişiklik | Kapı | Gözlenen sonuç |
+|---:|---|---|---|
+| 1 | Stopped/farklı yuva atlamasını kaldır | xhci_qemu_model_test | Kırmızı, HATA[C çalıştır] tests/drivers/usb/xhci_qemu_model_test.kem exit=11 |
+| 2 | Host Controller Event hatasını tüketip geç | xhci_qemu_model | Kırmızı, HATA[C çalıştır] tests/drivers/usb/xhci_qemu_model_test.kem exit=37 |
+| 3 | Geciken port beklemesini kaldır | kök port zamanlaması | Kırmızı, HATA[C çalıştır] tests/drivers/usb/xhci_port_bekleme_test.kem exit=1 |
+| 4 | Aynı yöndeki iki halkayı çakıştır | xhci_cok_uc | Kırmızı, HATA[C çalıştır] tests/drivers/usb/xhci_cok_uc_test.kem exit=1 |
+| 5 | 0x21 için HID sınıf denetimini kaldır | x86_usb_matris | Kırmızı, KABUK HATA usb hid boyu |
+| 5 | İki IN ucunu aynı DMA halkasına bağla | x86_usb_matris | Kırmızı, AssertionError: ('IN halkaları çakışıyor', 4, [66453568, 66453568]) |
+| 6 | Hub değişim olayını yok say | x86_usb_cikar_tak | Kırmızı, AssertionError: ('cat /diskler/usb0p1/iz.txt', b'HATA usb zaman asimi KABUK_HAZIR ') |
+| 7 | DSDT üst sınırını 65536 bayta indir | acpi_dsdt | Kırmızı, HATA[C çalıştır] tests/drivers/acpi/dsdt_alan_test.kem exit=1 |
+| 7 | PM1 port yazımını kaldır | bm_x86_kapat | Kırmızı, subprocess.TimeoutExpired: Command '['qemu-system-x86_64', '-M', 'q35', '-m', '256M', '-vga', 'std', '-display', 'none', '-no-reboot', '-drive', 'if=pflash,format=ra |
+| 8 | Erken IDT yüklemesini ilk adımdan sonraya taşı | x86_erken_gop | Kırmızı, AssertionError: erken_gop.py:29 kos.<locals>.<lambda>: 20 sn sınırı, süreç rc=None, son durum=None |
+| 9 | Veri seçiminde aygıt eşitliğini kaldır | acilis_verisi | Kırmızı, HATA[C çalıştır] tests/drivers/fs/acilis_verisi_test.kem exit=2 |
+| 10 | /ev bağını salt okunur yap | x86_kalici_ev | Kırmızı, AssertionError: ('yaz not.txt Kalici', b'KEMGU-OS kabuk v0 DISK USB KABUK_HAZIR /ev KABUK_HAZIR HATA bolum salt okunur KABUK_HAZIR ', b'KEMGU-OS kabuk v0 DIS |
+| 11 | COM1 karalama sınamasını sürekli başarılı yap | x86_pc_genis | Kırmızı, AssertionError |
+| 12 | USB yapılandırmasını birinciye sabitle | x86_ag_dayaniklilik | Kırmızı, AssertionError: ag_dayaniklilik.py:53 kos.<locals>.<lambda>: 25 sn sınırı, süreç rc=None, son durum=False |
+| 13 | Aygıt yolu yerine ilk FAT32 bölümünü seç | x86_kok_guvenligi | Kırmızı, AssertionError: b'KEMGU-OS kabuk v0 DISK NVMe KABUK_HAZIR ' |
+| 14 | RTC BCD dönüşümünü atla | x86_rtc_fat | Kırmızı, AssertionError: ('yaz saat.txt Deneme', b'KEMGU-OS kabuk v0 DISK USB KABUK_HAZIR HATA RTC yili FAT tarih araligi disinda KABUK_HAZIR ', b'KEMGU-OS kabuk v0 DIS |
+| 15 | Ön plan Ctrl+C tüketicisini kaldır | x86_kabuk_gecmisi | Kırmızı, AssertionError: kabuk21_kahin.py:32 kos.<locals>.<lambda>: 6 sn sınırı, süreç rc=None, son durum=False |
+| 16 | Üretilen imaj kopyasında tani=1 yerine tani=0 yaz | x86_tani_imaji erken seri satırı | Kırmızı, AssertionError: KIRMIZI: kabuk açıldı, beklenen TANI ACILIS kaydı yok |
+
+17–20. bölümler için görev metni ayrı bir ürün sabotajı tarif etmiyor. Bu bölümlerin imaj, harita, regresyon ve belge kontrolleri ilerleme kaydında yer alır.
+  🔴 belgeler/KAPI_YUZEY_HARITASI.md bayat: python3 tools/kapi/yuzey_haritasi.py --yaz
