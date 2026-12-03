@@ -1,0 +1,24 @@
+// Python: DCI = 2 * (adres & 15) + bool(adres & 128).
+kullan drivers::usb::xhci_cekirdek::{ xhci_uc_halkasi };
+kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_bos };
+kullan drivers::usb::tanim::{ UsbYapilandirma, UsbUc, UsbArayuz, UsbHid, UsbHidEk };
+işlev main() -> tam32 {
+    değişken y: UsbYapilandirma = UsbYapilandirma { deger:1, ozellik:0, guc_birimi:0, arayuzlar:[], uclar:[], hidler:[] };
+    dizi_ekle(y.arayuzlar,UsbArayuz { no:0, alternatif:0, uc_sayisi:4, sinif:3, alt_sinif:1, protokol:1 });
+    dizi_ekle(y.arayuzlar,UsbArayuz { no:1, alternatif:0, uc_sayisi:2, sinif:8, alt_sinif:6, protokol:80 });
+    değişken adresler: Dizi<tam32> = [129,130,131,132,133,6];
+    değişken i: tam32 = 0;
+    iken i < 6 {
+        değişken sinif: tam32 = 0; değişken tur: tam32 = 3;
+        eğer i >= 4 { sinif=1; tur=2; }
+        dizi_ekle(y.uclar,UsbUc { adres:dizi_al(adresler,i), tur:tur, paket_bayt:8, islemler:1, aralik:1, arayuz:sinif, alternatif:0 });
+        i=i+1;
+    }
+    değişken beklenen: Dizi<tam64> = [16576,16704,16832,16960,64,0];
+    i=0;
+    için u: y.uclar {
+        eğer xhci_uc_halkasi(y,ecm_bos(),u,1048576) != 1048576+dizi_al(beklenen,i) { ver i+1; }
+        i=i+1;
+    }
+    ver 0;
+}

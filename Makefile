@@ -1982,7 +1982,11 @@ $(BUILD)/bm_x86_bsp.o: boot/start_x86_64.S | $(BUILD)
 $(BUILD)/bm_x86_ap.o: boot/ap_x86_64.S | $(BUILD)
 	$(BM_X86) -c $< -o $@
 # Bütün x86 çağıranları ve çekirdek önbelleği aynı başlangıç nesnesini tüketir.
-$(BUILD)/bm_x86_start.o: $(BUILD)/bm_x86_bsp.o $(BUILD)/bm_x86_ap.o
+$(BUILD)/bm_x86_early_font.h: drivers/ekran/font_tr16.kem tools/codex/erken_font.py | $(BUILD)
+	python3 tools/codex/erken_font.py $< $@
+$(BUILD)/bm_x86_erken.o: boot/erken_x86.c $(BUILD)/bm_x86_early_font.h boot/erken_renk.h
+	$(BM_X86) $(BM_X86_CF) -mno-red-zone -fno-stack-protector -I$(BUILD) -c $< -o $@
+$(BUILD)/bm_x86_start.o: $(BUILD)/bm_x86_bsp.o $(BUILD)/bm_x86_ap.o $(BUILD)/bm_x86_erken.o
 	ld.lld -m elf_x86_64 -r -o $@ $^
 
 BM_X86_OBJS = $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o \
@@ -5903,3 +5907,76 @@ calistir_tahliye_uret: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 test_tumu: calistir_tahliye_dongu
 calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_dongu_harness.sh
+
+.PHONY: calistir_x86_usb_cok_uc
+test_tumu: calistir_x86_usb_cok_uc
+calistir_x86_usb_cok_uc: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=usb_cok_uc bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_usb_matris
+test_tumu: calistir_x86_usb_matris
+calistir_x86_usb_matris: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=usb_aygit_matris bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_usb_cikar_tak
+test_tumu: calistir_x86_usb_cikar_tak
+calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=usb_cikar_tak timeout -k 10s 240s bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_dsdt
+test_tumu: calistir_x86_dsdt
+calistir_x86_dsdt: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/dsdt_alan_test.kem
+	@SUREC_KAHIN=dsdt_kahin bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_erken_gop
+test_tumu: calistir_x86_erken_gop
+calistir_x86_erken_gop: $(X86_KAHIN_ON)
+	@$(CC) -std=c11 -Wall -Werror test/bare_metal/erken_renk_test.c -o $(BUILD)/erken_renk_test
+	@$(BUILD)/erken_renk_test
+	@SUREC_KAHIN=erken_gop bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_acilis_kaydi
+test_tumu: calistir_x86_acilis_kaydi
+calistir_x86_acilis_kaydi: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=acilis_kaydi bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_kalici_ev
+test_tumu: calistir_x86_kalici_ev
+calistir_x86_kalici_ev: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=kalici_ev bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_pc_genis
+test_tumu: calistir_x86_pc_genis
+calistir_x86_pc_genis: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=pc21_matris bash test/bm_x86_surec_harness.sh
+calistir_kem_os_pc_matris: calistir_x86_pc_genis
+
+.PHONY: calistir_x86_ag_dayaniklilik
+test_tumu: calistir_x86_ag_dayaniklilik
+calistir_x86_ag_dayaniklilik: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+	@bash test/bm_x86_nic_harness.sh dayaniklilik
+
+.PHONY: calistir_x86_kok_guvenligi
+test_tumu: calistir_x86_kok_guvenligi
+calistir_x86_kok_guvenligi: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=kok_guvenligi bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_rtc_fat
+test_tumu: calistir_x86_rtc_fat
+calistir_x86_rtc_fat: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=rtc_fat_damga bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_kabuk_gecmisi
+test_tumu: calistir_x86_kabuk_gecmisi
+calistir_x86_kabuk_gecmisi: $(X86_KAHIN_ON)
+	@SUREC_KAHIN=kabuk21_kahin bash test/bm_x86_surec_harness.sh
+
+.PHONY: kem_os_usb_tani.img
+kem_os_usb_tani.img: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+	@SUREC_TANI_IMAJ=1 SUREC_USB_CIKTI=$(BUILD)/kem_os_usb_tani.img SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_tani_imaji
+test_tumu: calistir_x86_tani_imaji
+calistir_x86_tani_imaji: kem_os_usb_tani.img $(X86_KAHIN_ON)
+	@SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) SUREC_KAHIN=tani_urun bash test/bm_x86_surec_harness.sh

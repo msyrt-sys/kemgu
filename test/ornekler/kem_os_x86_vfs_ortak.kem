@@ -513,12 +513,17 @@ işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
     }
     dizi_ekle(b.olaylar,o); ver 0;
 }
+// Tüketiciye ulaşmış farklı HID raporları; basıp bırakma bekleyişi host hızına bağlı değildir.
+küresel değişken kl_rapor_sayisi: tam64 = 0;
 çıplak işlev ksv_hid_oku(h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,tampon: Dizi<TusHamOlay>) -> tam32 {
     değişken rapor: tam64 = 0;
     eğer değil bh_klavye_raporu(&değişken rapor) { ver -1; }
     değişken n: tam32=hid_klavye_ham_doldur(h,tr,rapor,tampon);
     // Aktarım kaydının son sözcüğü tüketicinin çözümlediği son geçerli rapordur.
-    güvensiz { eğer n>=0 { kem_mmio_yaz64(bh_kayitlar+56,rapor); } }
+    güvensiz { eğer n>=0 {
+        eğer kem_mmio_oku64(bh_kayitlar+56)!=rapor { kl_rapor_sayisi=kl_rapor_sayisi+1; }
+        kem_mmio_yaz64(bh_kayitlar+56,rapor);
+    } }
     ver n;
 }
 işlev ksv_tus_doldur(b: &değişken KsvBaglam) -> tam64 {

@@ -50,7 +50,7 @@ genel işlev xhci_olay_halkasi_yeni(taban: tam64, adet: tam32) -> sonuç<XhciOla
 genel işlev xhci_olay_coz(b: Dizi<dtam8>) -> sonuç<XhciOlay,metin> {
     eşleş xhci_trb_coz(b) {
         hata(e) => { ver hata(e); }
-        tamam(t) => { eğer t.tur != 32 ve t.tur != 33 ve t.tur != 34 { ver hata("xhci olay turu"); } değişken kod: tam32 = ((t.durum>>24)&255) olarak tam32; eğer kod == 0 { ver hata("xhci olay kodu"); } ver tamam(XhciOlay { tur: t.tur, adres: t.parametre, kod: kod, artik: (t.durum&16777215) olarak tam32, yuva: ((t.denetim>>24)&255) olarak tam32, uc: ((t.denetim>>16)&31) olarak tam32, port: ((t.parametre>>24)&255) olarak tam32, dongu: t.dongu }); }
+        tamam(t) => { eğer t.tur < 32 veya t.tur > 39 { ver hata("xhci olay turu"); } değişken kod: tam32 = ((t.durum>>24)&255) olarak tam32; eğer kod == 0 { ver hata("xhci olay kodu"); } ver tamam(XhciOlay { tur: t.tur, adres: t.parametre, kod: kod, artik: (t.durum&16777215) olarak tam32, yuva: ((t.denetim>>24)&255) olarak tam32, uc: ((t.denetim>>16)&31) olarak tam32, port: ((t.parametre>>24)&255) olarak tam32, dongu: t.dongu }); }
     }
 }
 genel işlev xhci_olay_al(h: &değişken XhciOlayHalkasi, b: Dizi<dtam8>) -> sonuç<XhciOlay,metin> {

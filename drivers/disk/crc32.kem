@@ -1,19 +1,36 @@
 // IEEE yansıtılmış CRC32; geçersiz aralık için güvenli nötr sonuç 0.
 kullan drivers::ortak::bayt::{ oku_u8 };
-genel işlev crc32(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam64 {
+// Dört düşük bitin 0xEDB88320 polinomu ile kalanları.
+çıplak işlev crc_dort(c: tam64) -> tam64 {
+    değişken kalan: tam64 = 0;
+    eşleş ((c&15) olarak tam32) {
+        0 => { kalan=0; }
+        1 => { kalan=498536548; }
+        2 => { kalan=997073096; }
+        3 => { kalan=651767980; }
+        4 => { kalan=1994146192; }
+        5 => { kalan=1802195444; }
+        6 => { kalan=1303535960; }
+        7 => { kalan=1342533948; }
+        8 => { kalan=3988292384; }
+        9 => { kalan=4027552580; }
+        10 => { kalan=3604390888; }
+        11 => { kalan=3412177804; }
+        12 => { kalan=2607071920; }
+        13 => { kalan=2262029012; }
+        14 => { kalan=2685067896; }
+        _ => { kalan=3183342108; }
+    }
+    ver (c>>4)^kalan;
+}
+genel çıplak işlev crc32(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam64 {
     eğer ofs < 0 veya n < 0 veya ofs > dizi_boyut(b) { ver 0; }
     eğer n > dizi_boyut(b) - ofs { ver 0; }
     değişken c: tam64 = 4294967295;
     değişken i: tam32 = 0;
     iken i < n {
         c = c ^ (oku_u8(b, ofs + i) olarak tam64);
-        değişken j: tam32 = 0;
-        iken j < 8 {
-            eğer (c & 1) != 0 { c = (c >> 1) ^ 3988292384; }
-            değilse { c = c >> 1; }
-            c = c & 4294967295;
-            j = j + 1;
-        }
+        c=crc_dort(crc_dort(c));
         i = i + 1;
     }
     ver c ^ 4294967295;

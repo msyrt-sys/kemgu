@@ -14,6 +14,24 @@ static U64 le(const U8 *p,unsigned n){U64 v=0;for(unsigned i=0;i<n;i++)v|=(U64)p
 static int saglama(const U8 *p,U64 n){U8 v=0;while(n--)v+=*p++;return v==0;}
 static Durum hata(U16 *m,Durum rc){s->cikti->yaz(s->cikti,L"EFI HATA ");s->cikti->yaz(s->cikti,m);s->cikti->yaz(s->cikti,L"\r\n");return rc?rc:HATA|1;}
 static void hex(U16 *ad,U64 v){U16 b[19];const U16 *d=L"0123456789abcdef";for(unsigned i=0;i<16;i++)b[i]=d[(v>>((15-i)*4))&15];b[16]='\r';b[17]='\n';b[18]=0;s->cikti->yaz(s->cikti,ad);s->cikti->yaz(s->cikti,b);}
+/* Eksik dosya olağan açılıştır. Tanı anahtarları yalnız tam satır olarak tanınır. */
+static void tani_ayar(Dosya *kok,U64 *etkin,U64 *istisna) {
+ Dosya *f=0;
+ if(kok->ac(kok,&f,L"\\KEMGU\\AYAR.TXT",1,0))return;
+ char b[257];U64 n=sizeof(b);
+ Durum rc=f->oku(f,&n,b);f->kapat(f);
+ if(rc||n>=sizeof(b))return;
+ for(U64 i=0;i<n;){
+  U64 son=i;while(son<n&&b[son]!='\n')++son;
+  U64 boy=son-i;if(boy&&b[i+boy-1]=='\r')--boy;
+  const char *ac="tani=1",*test="tani_istisna=";U64 j=0;
+  while(j<boy&&ac[j]&&b[i+j]==ac[j])++j;
+  if(j==6&&boy==6)*etkin=1;
+  j=0;while(j<boy&&test[j]&&b[i+j]==test[j])++j;
+  if(j==13&&boy==14&&b[i+j]>='1'&&b[i+j]<='4')*istisna=(U64)(b[i+j]-'0');
+  i=son+1;
+ }
+}
 static void harita_tani(U64 lo,U64 hi){
  void *buf=0;if(s->servis->havuz(2,65536,&buf))return;
  U64 n=65536,key=0,step=0;U32 ver=0;
@@ -70,6 +88,7 @@ Durum efi_main(void *handle,Sistem *system){
  if(boy<64||boy>64*1024*1024)return hata(L"ELF sinir",0);
  U8 *elf=0;if((rc=bs->havuz(2,boy,(void**)&elf)))return hata(L"ELF tampon",rc);
  U64 okunan=boy;if((rc=f->oku(f,&okunan,elf))||okunan!=boy)return hata(L"ELF oku",rc);
+ U64 tani=0,istisna=0;tani_ayar(root,&tani,&istisna);
  f->kapat(f);root->kapat(root);
  if(le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=62||le(elf+54,2)!=56)return hata(L"ELF baslik",0);
  U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8),alt=~0ULL,ust=0;int giris=0;
@@ -97,10 +116,21 @@ Durum efi_main(void *handle,Sistem *system){
  if((rc=bs->bul(&gop_guid,0,(void**)&g)))return hata(L"GOP yok",rc);
  b->alan[3]=g->kip->fb;b->alan[4]=g->kip->fb_boy;b->alan[5]=g->kip->bilgi->gen;b->alan[6]=g->kip->bilgi->yuk;
  b->alan[7]=(U64)g->kip->bilgi->satir*4;b->alan[8]=g->kip->bilgi->bicim;
+ U64 *gop_ek=(U64*)((U8*)b+280);
+ gop_ek[0]=g->kip->bilgi->bicim;
+ for(U32 i=0;i<4;i++)gop_ek[i+1]=g->kip->bilgi->maskeler[i];
+ if(gop_ek[0]==2){
+  U32 kullanilan=(U32)(gop_ek[1]|gop_ek[2]|gop_ek[3]|gop_ek[4]);
+  unsigned bayt=1;while(bayt<4 && (kullanilan>>(bayt*8)))++bayt;
+  b->alan[7]=(U64)g->kip->bilgi->satir*bayt;
+  if(bayt==4 && gop_ek[1]==0xff0000 && gop_ek[2]==0xff00 && gop_ek[3]==0xff)b->alan[8]=1;
+ }
  b->alan[9]=(U64)map;b->alan[14]=alt;b->alan[15]=ust;b->alan[16]=65536;
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
+ U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  acilis_bolumu(b,bs,image->aygit);
  acpi(b);if(!b->alan[13])return hata(L"gecerli RSDP yok",0);
+ hex(L"GOP adres ",b->alan[3]);hex(L"GOP bayt ",b->alan[4]);hex(L"GOP bicim ",gop_ek[0]);
  s->cikti->yaz(s->cikti,L"KEMGU EFI DEVIR\r\n");
  /* Başarısız ExitBootServices sonrası yalnız harita/çıkış yeniden denenir. */
  for(unsigned dene=0;dene<8;dene++){

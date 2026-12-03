@@ -172,3 +172,9 @@ Sık görülen diğer hatalar geçersiz argüman için -22, bloksuz işlemde haz
 ## Destek sınırı
 
 Ağ yığını yerel IPv4 ve tek dış arayüz içindir. IPv6, TLS, kablosuz ağ, IP yönlendirme/NAT, multicast ve Realtek dahili NIC sürücüleri bu sürümün dışında tutulmuştur. USB sınıf desteği CDC-ECM ile sınırlıdır. Fiziksel bilgisayar için ağ adımları ve teşhis raporu aktarımı donanım kontrol listesinde yer alır.
+
+### USB yapılandırma seçimi ve bağlantının geri gelmesi
+
+xHCI her yapılandırmanın dokuz baytlık başlığını, ardından bildirilen uzunluktaki tanımlayıcıyı okur. İlk kullanılabilir CDC-ECM yapılandırmasını korur. SET_CONFIGURATION paketi tanımlayıcıdaki değeri taşır. Veri arayüzünün alternatif ayarı ve paket filtresi seçildikten sonra Ethernet trafiği başlar. Yapılandırması bulunmayan ağ aygıtının kimliği sonraki fiziksel denemede denetlenmelidir.
+
+`calistir_x86_ag_dayaniklilik` e1000e, igb ve usb-net üzerinde devam eden HTTP aktarımı sırasında QMP ile bağlantıyı kesip geri getirir. DHCP ve ping'i yerel Ethernet eşi ve pcap ile doğrular. Intel arayüzü DHCP kullanıyorsa taşıyıcı kaybında etkin TCP bağlantısı hata verir. Taşıyıcı geri gelince konuk yeniden kira alır. Elle ayarlanmış IPv4 adresi kısa kesintide korunur ve TCP onaylanmamış veriyi yeniden yollar. ECM için bağlantı bildirimini sürücü işler. Bildirim üretmeyen USB modeli için `ag dhcp` kira alımını yeniden başlatır. Gerçek adaptör sonuçları [uyumluluk tablosunda](KEMGU_OS_Donanim_Yol_Haritasi.md) izlenir.

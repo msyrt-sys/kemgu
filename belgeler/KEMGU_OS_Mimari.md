@@ -58,7 +58,7 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla --yazilabilir &lt;bölüm&gt; veri bölümünü yazmaya açar. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] ELF dosyasını çalıştırır. |
@@ -95,3 +95,11 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `sunucu` | sunucu &lt;port&gt; &lt;dizin&gt; dizini HTTP ile sunar. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
+
+### x86 UEFI açılışında tanı ve veri bağları
+
+EFI stub'u GOP çerçeve tamponunun tanımını, firmware bellek haritasını ve açılış aygıt yolundaki bölüm kimliğini çekirdeğe iletir. `KEMGU/AYAR.TXT` içindeki `tani=1` erken metin çıktısını açar. Erken IDT, normal kesme ve heap kurulmadan önceki istisnalarda vektör, hata kodu, RIP, CR2 ve adım değerini görüntüler.
+
+Açılış bölümü tekil olarak eşleştiğinde ESP kökte okunur. Aynı fiziksel aygıttaki tek FAT32 veri bölümü `/ev` olur. Kirli veri bölümü salt okunur kalır. Diğer bağlar `/diskler` altında görünür. Kullanıcı bir veri bölümüne yazma iznini `bagla yaz <ad>` ile verir. Günlükler açılış diskinin veri bölümündeki `/kayit` dizininde, kabuk geçmişi `/ev/.gecmis` dosyasındadır.
+
+Fiziksel makine gözlemleri, açık hipotezler ve deneme adımları [donanım yol haritasında](KEMGU_OS_Donanim_Yol_Haritasi.md) ve [USB deneme kılavuzunda](KEMGU_OS_Gercek_Donanim_Kilavuzu.md) yer alır.

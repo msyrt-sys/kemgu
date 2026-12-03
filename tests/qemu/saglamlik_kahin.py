@@ -19,7 +19,9 @@ DURUMLAR = {
 def kos(dizin, durum):
     secim, hata = DURUMLAR[durum]
     usb, nvme, sata = imajlar(dizin, {})
-    ilk = {p.disk: sha(p.disk) for p in (usb[0], nvme, sata)}
+    ilk = {p.disk: sha(p.disk) for p in (nvme, sata)}
+    from dalga12_imaj import veri_haricinde_ozet
+    korunan=veri_haricinde_ozet(usb[1])
     with boot(dizin, usb[0], nvme, sata, **({"klavye": "ps2"} | secim)) as (q, p, ser):
         disk = {"xhci-yok":"NVMe", "disksiz":None}.get(durum, "USB")
         konsol = SurecConsole(dizin, q, p, ser, disk=disk)
@@ -38,8 +40,12 @@ def kos(dizin, durum):
             konsol.run('yaz /ram/deneme disksiz')
             konsol.run('cat /ram/deneme',b'disksiz\n')
         konsol.run("echo yasiyor", b"yasiyor\n")
+        if durum.startswith("usb-cikar"):
+            # Kök veri bölümü söküldü. Günlüğün yazılamaması kabukta bildirilir.
+            konsol.expected += b"UYARI kapanis kaydi veri bolumu ayrildi\n"
         konsol.shutdown()
     assert all(sha(yol) == ozet for yol, ozet in ilk.items())
+    assert veri_haricinde_ozet(usb[1])==korunan
     print(f"✓ {durum} tek açılış, hata satırı, kabuk komutu, kapanış ve disk özetleri", flush=True)
 
 

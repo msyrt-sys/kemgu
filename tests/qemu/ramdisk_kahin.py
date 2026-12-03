@@ -31,7 +31,8 @@ def ramdisk(w,tur):
     esp=w/'esp-ram.img'
     hazirla_uefi(esp,w/'esp/EFI/BOOT/BOOTX64.EFI',w/'k.elf',ic)
     usb=gpt(w/'ram-kaynak.img',[(esp,2048,ESP),(w/'dalga12-fs.fat',0,DATA)])
-    once=sha(usb[0].disk)
+    from dalga12_imaj import veri_haricinde_ozet
+    once=veri_haricinde_ozet(usb[1])
     aygit='nvme' if tur=='gpt' else 'usb'
     with boot(w,usb[0],nvme,sata,acilis=aygit,ram='512M') as (q,p,ser):
         c=Console(w,q,p,ser,disk='NVMe' if aygit=='nvme' else 'USB')
@@ -51,7 +52,7 @@ def ramdisk(w,tur):
         degisen=Fat(c.mem(adres+2048*512,boy*512))
         assert degisen.get('/ucucu.txt')==b'bellek'
         c.shutdown()
-    assert sha(usb[0].disk)==once
+    assert veri_haricinde_ozet(usb[1])==once
     assert Fat(usb[0].read()).get('/RAMDISK.IMG')==hedef
     print('RAMDISK OK',tur,aygit,adres,n,oz,flush=True)
 

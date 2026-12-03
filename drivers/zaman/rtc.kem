@@ -9,6 +9,10 @@ işlev rtc_ondalik(x: tam32,ikili: mantıksal) -> tam32 {
     ver (x/16)*10+(x&15);
 }
 genel işlev rtc_coz(r: RtcHam) -> sonuç<RtcAn,metin> {
+    ver rtc_coz_yuzyil(r,-1);
+}
+// ACPI Century yoksa 2000–2099 penceresi; varsa aynı Status B kodlaması geçerlidir.
+genel işlev rtc_coz_yuzyil(r: RtcHam,ham: tam32) -> sonuç<RtcAn,metin> {
     eğer r.kip < 0 veya r.kip > 255 veya r.saat < 0 veya r.saat > 255 { ver hata("RTC yazmac boyu"); }
     eğer (r.kip&128) != 0 { ver hata("RTC durdurulmus"); }
     değişken ikili: mantıksal = (r.kip&4) != 0;
@@ -19,11 +23,17 @@ genel işlev rtc_coz(r: RtcHam) -> sonuç<RtcAn,metin> {
     değişken dakika: tam32 = rtc_ondalik(r.dakika,ikili);
     değişken saniye: tam32 = rtc_ondalik(r.saniye,ikili);
     eğer yil < 0 veya yil > 99 veya ay < 1 veya ay > 12 veya gun < 1 veya dakika < 0 veya dakika > 59 veya saniye < 0 veya saniye > 59 { ver hata("RTC tarih"); }
+    değişken yuzyil: tam32 = 20;
+    eğer ham != -1 {
+        yuzyil=rtc_ondalik(ham,ikili);
+        eğer yuzyil<1 veya yuzyil>99 { ver hata("RTC yuzyil"); }
+    }
+    değişken tam_yil: tam32=yuzyil*100+yil;
     değişken son_gun: tam32 = 31;
     eğer ay == 4 veya ay == 6 veya ay == 9 veya ay == 11 { son_gun=30; }
     eğer ay == 2 {
         son_gun=28;
-        eğer yil%4 == 0 { son_gun=29; }
+        eğer tam_yil%4==0 ve (tam_yil%100!=0 veya tam_yil%400==0) { son_gun=29; }
     }
     eğer gun > son_gun { ver hata("RTC gun"); }
     eğer (r.kip&2) == 0 {
@@ -31,7 +41,7 @@ genel işlev rtc_coz(r: RtcHam) -> sonuç<RtcAn,metin> {
         saat=saat%12;
         eğer (r.saat&128) != 0 { saat=saat+12; }
     } değilse eğer saat < 0 veya saat > 23 veya (r.saat&128) != 0 { ver hata("RTC 24 saat"); }
-    ver tamam(RtcAn { yil:2000+yil,ay:ay,gun:gun,saat:saat,dakika:dakika,saniye:saniye });
+    ver tamam(RtcAn { yil:tam_yil,ay:ay,gun:gun,saat:saat,dakika:dakika,saniye:saniye });
 }
 
 işlev rtc_hane_yaz(v: tam32,kip: tam32) -> tam32 {
@@ -49,4 +59,8 @@ genel işlev rtc_kodla(a: RtcAn,kip: tam32) -> sonuç<RtcHam,metin> {
         eğer v.yil!=a.yil veya v.ay!=a.ay veya v.gun!=a.gun veya v.saat!=a.saat veya v.dakika!=a.dakika veya v.saniye!=a.saniye { ver hata("RTC tarih"); }
         ver tamam(r);
     } }
+}
+
+genel işlev rtc_ornek_tutarli(a: RtcHam,b: RtcHam,uip: tam32,ilk: tam32,son: tam32) -> mantıksal {
+    ver (uip&128)==0 ve ilk==son ve a.kip==b.kip ve a.yil==b.yil ve a.ay==b.ay ve a.gun==b.gun ve a.saat==b.saat ve a.dakika==b.dakika ve a.saniye==b.saniye;
 }

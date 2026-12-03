@@ -155,7 +155,8 @@ def kos(w,kip):
                 sure,h,olcum_port=verim(es,64*1024*1024,olcek)
                 cpu=None if ilk is None else cpu_s(p)-ilk
                 wait_for(p,lambda:c.sayi('ag_tcp_bitti')==2,seconds=9)
-            assert (c.heap(),c.bos_cerceve())==(heap,bos)
+            son=c.heap(),c.bos_cerceve()
+            assert son==(heap,bos), (kip,(heap,bos),son)
             c.shutdown()
         with pcap.open('rb') as f:
             paketler=pcap_kayitlari(f)

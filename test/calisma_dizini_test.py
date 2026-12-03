@@ -22,13 +22,19 @@ def main():
                 raise SystemExit(f'🔴 beklenmeyen tanı: {e}')
         if list(uzun.iterdir()):
             raise SystemExit('🔴 reddedilen dizin silinmedi: ' + str(list(uzun.iterdir())))
+        # [D-901] POZİTİF: soket açmayan çağıran (`soket=False`) aynı uzun yolda KABUL edilmeli
+        # (#366 CI: `surec_elf.py` 112 baytlık iç içe dizinde sahte RuntimeError ile düşüyordu).
+        with cd.calisma_dizini(prefix='elf-', soket=False) as yol:
+            assert Path(yol).is_dir()
+        if list(uzun.iterdir()):
+            raise SystemExit('🔴 soket=False dizini silinmedi: ' + str(list(uzun.iterdir())))
         kisa = Path(kok) / 'build'
         kisa.mkdir()
         cd.BUILD = kisa
         with cd.calisma_dizini(prefix='soket-') as yol:   # POZİTİF: kısa yol geçer
             assert Path(yol).is_dir()
         cd.BUILD = asil
-    print('✓ calisma_dizini: uzun yol sun_path tanısıyla reddedildi, kısa yol kabul edildi')
+    print('✓ calisma_dizini: uzun yol sun_path tanısıyla reddedildi, soket=False ve kısa yol kabul edildi')
 
 
 if __name__ == '__main__':

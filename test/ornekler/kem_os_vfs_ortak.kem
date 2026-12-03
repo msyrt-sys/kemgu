@@ -141,12 +141,20 @@ işlev kd_kalan(s: metin,i: tam32) -> metin {
     ver metin_kes(s,i+1,n-i-1);
 }
 
+// Tek bağlama ad alanında doğrulanmış /ev hedefi. İlk değer tüm mimarilerde kapalıdır.
+küresel değişken kv_ev_sira: tam32 = 0;
 işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
-        eğer d.ram_bag >= 0 ve dizi_boyut(xs) >= 1 ve bm_esit(dizi_al(xs,0),"ram") {
+        değişken takma: tam32 = -1;
+        eğer dizi_boyut(xs)>=1 {
+            değişken ad: metin=dizi_al(xs,0);
+            eğer bm_esit(ad,"ram") { takma=d.ram_bag; }
+            eğer bm_esit(ad,"ev") { güvensiz { takma=kv_ev_sira-1; } }
+        }
+        eğer takma>=0 ve takma<dizi_boyut(d.baglar) {
             değişken alt: Dizi<metin> = []; değişken n: tam32 = 1;
             iken n < dizi_boyut(xs) { dizi_ekle(alt,dizi_al(xs,n)); n=n+1; }
-            ver tamam(KabukYol {indeks:d.ram_bag,yol:yol_birlestir(alt)});
+            ver tamam(KabukYol {indeks:takma,yol:yol_birlestir(alt)});
         }
         eğer dizi_boyut(xs) >= 2 ve bm_esit(dizi_al(xs,0),"diskler") {
             değişken ad: metin = metin_birlestir("/diskler/",dizi_al(xs,1));

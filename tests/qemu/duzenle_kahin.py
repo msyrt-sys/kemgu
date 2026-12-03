@@ -9,12 +9,7 @@ from uefi_kabuk_kahin import keys
 ARKA = 0x102040
 
 def tus(c,ad,ctrl=False,shift=False):
-    if ctrl: c.key("ctrl",True)
-    if shift: c.key("shift",True)
-    c.key(ad,True)
-    c.key(ad,False)
-    if shift: c.key("shift",False)
-    if ctrl: c.key("ctrl",False)
+    c.vurus(ad,"ctrl" if ctrl else None,"shift" if shift else None)
 
 def yaz(c,s):
     for ch in s:

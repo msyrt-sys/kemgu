@@ -217,6 +217,16 @@ calistir_bm_x86_v1	kemgu	surec_kahin.py	v1-kesinti	7
 calistir_bm_x86_v1	kemgu	surec_kahin.py	v1-kesinti	8
 calistir_bm_x86_v1	kemgu	surec_kahin.py	v1-kesinti	9
 calistir_kem_os_pc_matris	codegen	ag_pc_matris.py
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	pc	1G	1	1280x800	com1=0	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	pc	1G	2	800x600	com1=1	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	pc	512M	1	1024x768	com1=1	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	1G	4	1024x768	com1=1	i8042=0
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	512M	1	1024x768	com1=0	i8042=0
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	512M	2	800x600	com1=0	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	512M	8	1280x800	com1=1	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	6G	1	1280x800	com1=0	i8042=0
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	6G	1	800x600	com1=1	i8042=1
+calistir_kem_os_pc_matris	codegen	pc21_matris.py	q35	6G	2	1024x768	com1=1	i8042=0
 calistir_kem_os_pc_matris	codegen	pc_matris.py	nvme	ps2	1G	mbr	1
 calistir_kem_os_pc_matris	codegen	pc_matris.py	nvme	ps2	1G	mbr	2
 calistir_kem_os_pc_matris	codegen	pc_matris.py	nvme	ps2	1G	mbr	3
@@ -254,6 +264,16 @@ calistir_kem_os_pc_matris	codegen	pc_matris.py	usb	usb	4G	gpt	1
 calistir_kem_os_pc_matris	codegen	pc_matris.py	usb	usb	4G	gpt	2
 calistir_kem_os_pc_matris	codegen	pc_matris.py	usb	usb	4G	gpt	3
 calistir_kem_os_pc_matris	kemgu	ag_pc_matris.py
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	pc	1G	1	1280x800	com1=0	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	pc	1G	2	800x600	com1=1	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	pc	512M	1	1024x768	com1=1	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	1G	4	1024x768	com1=1	i8042=0
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	512M	1	1024x768	com1=0	i8042=0
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	512M	2	800x600	com1=0	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	512M	8	1280x800	com1=1	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	6G	1	1280x800	com1=0	i8042=0
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	6G	1	800x600	com1=1	i8042=1
+calistir_kem_os_pc_matris	kemgu	pc21_matris.py	q35	6G	2	1024x768	com1=1	i8042=0
 calistir_kem_os_pc_matris	kemgu	pc_matris.py	nvme	ps2	1G	mbr	1
 calistir_kem_os_pc_matris	kemgu	pc_matris.py	nvme	ps2	1G	mbr	2
 calistir_kem_os_pc_matris	kemgu	pc_matris.py	nvme	ps2	1G	mbr	3
