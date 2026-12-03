@@ -42,7 +42,8 @@ static void test_blok_ici(void) {
 /* === T2: blok-sınırı aşımı (büyüme) — 2x40KB (>64KB) ayrı bloklara düşer === */
 static void test_buyume(void) {
     KdlBolge *b = kdl_bolge_olustur();
-    onayla("buyume: baslangicta 1 blok", kdl_bolge_blok_sayisi(b) == 1);
+    /* [D-910] TEMBEL blok: olusturulunca blok YOK; ilk kdl_bolge_ayir alir. */
+    onayla("buyume: baslangicta 0 blok (tembel)", kdl_bolge_blok_sayisi(b) == 0);
     unsigned char *p1 = (unsigned char *)kdl_bolge_ayir(b, 40000);
     onayla("buyume: ilk 40KB tahsis", p1 != NULL);
     onayla("buyume: ilk tahsis hala 1 blok", kdl_bolge_blok_sayisi(b) == 1);
@@ -68,8 +69,9 @@ static void test_oversized(void) {
     unsigned char *p = (unsigned char *)kdl_bolge_ayir(b, n);
     onayla("oversized: 128KB tahsis NULL degil", p != NULL);
     onayla("oversized: 16-hizali", hizali16(p));
-    /* oversized fresh bölgede adanmış 2. blok yaratır (1. blok 64KB sığmaz). */
-    onayla("oversized: adanmis blok (blok sayisi 2)", kdl_bolge_blok_sayisi(b) == 2);
+    /* [D-910] tembel: taze bolgede bos 64 KB blok YOK → yalniz adanmis blok (eskiden 2: kullanilmayan
+     * varsayilan blok + adanmis). */
+    onayla("oversized: yalniz adanmis blok (tembel, blok sayisi 1)", kdl_bolge_blok_sayisi(b) == 1);
     if (p) {
         memset(p, 0x7E, (size_t)n);
         onayla("oversized: ilk+son bayt yazilabilir",

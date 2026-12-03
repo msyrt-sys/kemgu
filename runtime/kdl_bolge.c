@@ -131,9 +131,10 @@ KdlBolge *kdl_bolge_olustur(void) {
     kdl_ayirici_ayarla();   /* [D-783] */
     KdlBolge *b = (KdlBolge *)malloc(sizeof(KdlBolge));
     if (!b) return NULL;
-    b->bas = blok_olustur(KDL_BOLGE_VARSAYILAN);
-    if (!b->bas) { free(b); return NULL; }
-    b->blok_sayisi = 1;
+    /* [D-910] E4e-s (b): TEMBEL blok — ilk kdl_bolge_ayir'da alınır (o yol bas == NULL'u zaten
+     * ele alıyor). Tahsis etmeyen işlev/döngü turu artık 64 KB blok malloc/free ödemez. */
+    b->bas = NULL;
+    b->blok_sayisi = 0;
     b->sahip_ip = KDL_BOLGE_IP_ISARET;   /* [D-770] */
     kdl_bolge_olustur_sayisi++;
     return b;
