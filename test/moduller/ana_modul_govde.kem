@@ -1,0 +1,6 @@
+// [D-898] G41: içe aktarılan modüllerin GÖVDELERİ tip denetlenir. Self önceden yalnız imza/yapı tablolarını
+// taşıyordu → modül gövdesindeki her tanı kaçıyordu (C T001, self OK). Sıra C ile birebir: yükleme tanıları →
+// modül gövdeleri (yükleme sırası: ma, mc, geçişli mb) → giriş dosyası. Konumlar modül dosyasındaki konumlardır.
+kullan govde_ma::{h, h2};
+kullan govde_mc::{r};
+işlev main() -> tam32 { değişken y: tam32 = "b"; ver h() + h2() + r(); }

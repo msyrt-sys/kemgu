@@ -1,0 +1,2 @@
+// [D-898] G41 fikstürü: geçişli yüklenen modül (gövdesinde T002) — sırası ara modülden SONRA (C).
+genel işlev q() -> tam32 { ver dogru_degil; }

@@ -1,0 +1,3 @@
+// [D-898] G41 fikstürü: GEÇİŞLİ içe aktaran ara modül (gövdesinde T001).
+kullan govde_mb::{q};
+genel işlev r() -> tam32 { değişken z: metin = 5; ver q(); }
