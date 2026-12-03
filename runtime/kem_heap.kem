@@ -103,17 +103,17 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     ver blk;
 }
 
-// kdl_bolge_olustur() -> KdlBolge* : yeni bölge. [D-912] TEMBEL blok (konak D-910 aynası): blok ilk
-// kdl_bolge_ayir'da alınır (o yol bas == 0'ı zaten ele alıyor; kullanim/bayt/icerir/ekle de). Tahsis
-// etmeyen işlev/döngü turu artık 64 KB malloc + free ödemez.
+// kdl_bolge_olustur() -> KdlBolge* : yeni bölge (KdlBolge + ilk 64KB blok).
 çıplak işlev kdl_bolge_olustur() -> *tam8 {
     değişken b: *tam8 = malloc(16);
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
+    değişken blk: *tam8 = kem_blok_olustur(65536);
+    eğer (blk olarak tam64) == 0 { free(b); ver 0 olarak *tam8; }
     değişken ba: tam64 = b olarak tam64;
     değişken basp: *tam64 = ba olarak *tam64;
-    *basp = 0;                                     // bas = yok (tembel)
+    *basp = blk olarak tam64;                      // bas = ilk blok
     değişken bsp: *tam32 = (ba + 8) olarak *tam32;
-    *bsp = 0;                                      // blok_sayisi = 0
+    *bsp = 1;                                      // blok_sayisi = 1
     ver b;
 }
 
