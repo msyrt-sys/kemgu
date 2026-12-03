@@ -426,6 +426,11 @@ def check_stamp(fat,path):
 
 
 def fsck(w,part,suffix,dirty=False):
+    # [D-903] `fsck.fat` (dosfstools) her konakta yok (Windows CI: imaj kurulumu `usb14_imaj.py` bu yardımcıyı
+    # QEMU'suz çağırır ve FileNotFoundError ile düşüyordu, #368). Yoksa AÇIKÇA bildir; sessiz geçme yok.
+    if shutil.which('fsck.fat') is None:
+        print(f'FSCK {suffix} ATLANDI (fsck.fat yok)',flush=True)
+        return
     volume=w/f'dalga12-{suffix}.fat'
     volume.write_bytes(part.read())
     p=subprocess.run(['fsck.fat','-n',str(volume)],capture_output=True,text=True)
