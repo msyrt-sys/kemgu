@@ -1,0 +1,7 @@
+// [D-905] G6: CODEGEN AŞAMASI REDDİ — `için` koleksiyonu heap Dizi<T> değil (`için x: 5`). Tip denetimi reddeder; codegen_diff `--tip-atla` geçtiği
+// için şekil codegen'e ulaşır: C ölümcül hata (rc=1), self de reddetmeli (öncesinde rc=0 ile IR üretiyordu).
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    için x: 5 { t = t + 1; }
+    ver t;
+}

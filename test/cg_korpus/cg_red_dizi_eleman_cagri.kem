@@ -1,0 +1,6 @@
+// [D-905] G6: CODEGEN AŞAMASI REDDİ — dizi elemanı kapanış değilken çağrılıyor (`xs[0]()`). Tip denetimi reddeder; codegen_diff `--tip-atla` geçtiği
+// için şekil codegen'e ulaşır: C ölümcül hata (rc=1), self de reddetmeli (öncesinde rc=0 ile IR üretiyordu).
+işlev main() -> tam32 {
+    değişken xs: Dizi<tam32> = [1];
+    ver xs[0]();
+}

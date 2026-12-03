@@ -134,6 +134,20 @@ for f in "$KORPUS"/*.kem; do
         echo "  🔴 $(basename "$f") — ORACLE IR URETIMI ASILDI/OLDURULDU (rc=$oir, sinir ${KAP_SN}s/${KAP_KB}KB)"
         fail=$((fail+1)); continue
     fi
+    # [D-905] G6: `cg_red_*` fikstürleri CODEGEN AŞAMASINDA reddedilmesi gereken şekillerdir (tip denetimi
+    # `--tip-atla` ile atlanır). Oracle reddediyorsa (rc≠0) self de reddetmeli — POZİTİF iddia (D-424 deseni).
+    # Öncesinde self bu siteleri tanısız sayaçla geçiyor, rc=0 ile IR üretiyordu (hata yalnız bağlamada).
+    case "$b" in cg_red_*)
+        if [ "$oir" -eq 0 ]; then
+            echo "  🔴 $(basename "$f") — cg_red_ fikstürü ama ORACLE REDDETMEDİ (rc=0)"; fail=$((fail+1)); continue
+        fi
+        ir_uret "$TMP/$b.k.ll" "$CODEGEN" --llvm --tip-atla "$f"; kir=$?
+        if [ "$kir" -eq 0 ]; then
+            echo "  🔴 $(basename "$f") — C codegen REDDEDİYOR (rc=$oir), KEMGU rc=0 ile IR ÜRETİYOR (loud→silent)"
+            fail=$((fail+1)); continue
+        fi
+        pass=$((pass+1)); continue ;;
+    esac
     if ! link_retry "$TMP/$b.c.ll" "$TMP/$b.c.exe"; then
         # [D-518] ATLAMA ARTIK KÜRATE LİSTEYE BAĞLI — eskiden HER oracle-link
         # hatası sessizce atlanıyordu ve bu, C tarafındaki GERİLEMELERİ YUTUYORDU.
