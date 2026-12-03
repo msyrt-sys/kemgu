@@ -64,3 +64,7 @@ RTC BCD/ikili, 12/24 saat, çift örnek, UIP ve FADT Century yazmacı kapıland�
 ## Bölüm 15 — Komut tamamlamasını ve kalıcı kabuk geçmişini ekle
 
 Kabukta oklarla gezilen geçmiş 32’den 64’e çıkarıldı ve /ev/.gecmis üzerinden ikinci açılışta geri yüklendi. Tab yerleşik komutları ve yolları tamamladı. Her iki derleyicide USB ve PS/2 klavyelerle sonsuz kullanıcı süreci Ctrl+C ile durdu. Ctrl+C kaldırılınca altı saniyelik kapı kırmızı oldu. Ara takım 35 dk 34 sn, rc=2; 14 kırmızı hedef düzeltmelerden sonraki ayrı koşumlarda geçti. Ortak kapılar geçti. Süre 90 dakika.
+
+## Bölüm 16 — Gerçek makine tanı imajını ve Spark kılavuzunu hazırla
+
+Tanı imajı derlendi. QEMU dağıtım imajının kopyasını açtı. ESP ayarı, erken GOP ekranı, günlük ve fsck ölçüldü. Spark USB yazma ve okuma komutları kılavuzda belgelendi. Negatif kontrolde imajın bir kopyasında yalnız AYAR.TXT içindeki tani=1 baytı 0 yapıldı; QEMU normal kabuğa ulaştı ve tanı işareti denetimi kırmızı oldu. Ortak kapılar geçti. Süre 4 dakika.

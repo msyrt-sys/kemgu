@@ -33,10 +33,11 @@ def dogrula(w,parcalar,programlar):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("dizin",type=Path);p.add_argument("hedef",type=Path)
+    p.add_argument("--tani",action="store_true")
     a=p.parse_args()
     programlar={f.name:f.read_bytes() for f in (a.dizin/"kullanici").glob("*.elf")}
     assert {"duzenle.elf","dosyalar.elf","hesap.elf","kedi.elf","say.elf"}<=programlar.keys()
-    parcalar=usb_hazirla(a.dizin,programlar)
+    parcalar=usb_hazirla(a.dizin,programlar,ayar=b"tani=1\r\n" if a.tani else None)
     dogrula(a.dizin,parcalar,programlar)
     os.replace(parcalar[0].disk,a.hedef)
     print(f"{a.hedef.resolve()} — {a.hedef.stat().st_size} bayt, {len(programlar)} ELF")

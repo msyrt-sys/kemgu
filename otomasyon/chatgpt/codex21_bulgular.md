@@ -373,3 +373,9 @@ Son olay tamponu değişikliğini içeren C çekirdeğinde Ctrl+C tüketicisi ik
 Ayrı bir C/OVMF kontrolünde QMP ile 65 farklı echo komutu girildi. Kapanıştan sonra bağımsız FAT okuyucusu .gecmis içinde tam 64 satır, ilk satırda “echo 01” ve son satırda “echo 64” buldu. İkinci açılış ve kapanış içeriği aynen korudu; fsck rc=0.
 
 Açılış süresi kapısının yüksüz self-host ölçümü ilk olarak 665,7 ms oldu. Blok önbelleğinin bağımsız sektör kopyası kapasitesini baştan ayırınca 660,7 ms ölçüldü. GPT CRC32 aynı IEEE polinomunun dört bitlik kalanlarıyla hesaplandı ve iki derleyicide disk testleri geçti. Beş yüksüz açılışta self-host medyanı 649,8 ms oldu. Son bağımsız `make calistir_bm_x86_acilis_suresi` koşumunda C için konak/konuk 541,1/485,1 ms, self-host için 630,2/554,6 ms ölçüldü. Kabul sınırı 650 ms.
+
+## Bölüm 16 — Gerçek makine tanı imajını ve Spark kılavuzunu hazırla
+
+Tanı imajı derlendi. QEMU dağıtım imajının kopyasını açtı. ESP ayarı, erken GOP ekranı, günlük ve fsck ölçüldü. Spark USB yazma ve okuma komutları kılavuzda belgelendi. Negatif kontrolde imajın bir kopyasında yalnız AYAR.TXT içindeki tani=1 baytı 0 yapıldı; QEMU normal kabuğa ulaştı ve tanı işareti denetimi kırmızı oldu.
+FSCK tani-urun rc=0
+TANI_IMAJ OK komut satırı, GOP pikseli ve kalıcı açılış günlüğü

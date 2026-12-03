@@ -304,3 +304,4 @@ calistir_x86_ag_dayaniklilik	300	qemu-x86
 calistir_x86_kok_guvenligi	160	qemu-x86
 calistir_x86_rtc_fat	120	qemu-x86
 calistir_x86_kabuk_gecmisi	240	qemu-x86
+calistir_x86_tani_imaji	140	qemu-x86

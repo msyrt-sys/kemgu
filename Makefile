@@ -5969,3 +5969,12 @@ calistir_x86_rtc_fat: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_kabuk_gecmisi
 calistir_x86_kabuk_gecmisi: $(X86_KAHIN_ON)
 	@SUREC_KAHIN=kabuk21_kahin bash test/bm_x86_surec_harness.sh
+
+.PHONY: kem_os_usb_tani.img
+kem_os_usb_tani.img: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+	@SUREC_TANI_IMAJ=1 SUREC_USB_CIKTI=$(BUILD)/kem_os_usb_tani.img SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+
+.PHONY: calistir_x86_tani_imaji
+test_tumu: calistir_x86_tani_imaji
+calistir_x86_tani_imaji: kem_os_usb_tani.img $(X86_KAHIN_ON)
+	@SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) SUREC_KAHIN=tani_urun bash test/bm_x86_surec_harness.sh

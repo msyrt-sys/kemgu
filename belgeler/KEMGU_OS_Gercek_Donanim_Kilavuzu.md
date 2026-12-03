@@ -1,0 +1,52 @@
+# KEMGU-OS gerçek donanım denemesi
+
+## Spark'ta USB belleği hazırlama
+
+Depo kökünde `make -j10 kem_os_usb_tani.img` çalıştırın. Çıktı `build/kem_os_usb_tani.img` dosyasıdır. ESP üzerindeki `KEMGU/AYAR.TXT` içinde `tani=1` bulunur. İkinci FAT32 bölümüne açılış günlüğü yazılır.
+
+Aşağıdaki komutlar Spark kullanıcısı Mehmet içindir. Hedef belleğin modelini, seri numarasını, taşıma türünü ve kapasitesini ilk komutla belirleyin. `disk` değişkenine bu belleğin **tam aygıtını** yazın. Yazma işlemi üzerindeki bölümleri ve dosyaları değiştirir.
+
+```bash
+lsblk -o NAME,PATH,TYPE,TRAN,MODEL,SERIAL,SIZE,MOUNTPOINTS
+read -r -p 'Hedef USB tam aygıt yolu: ' disk
+lsblk -o NAME,PATH,TYPE,TRAN,MODEL,SERIAL,SIZE,MOUNTPOINTS "$disk"
+lsblk -lnpo NAME,TYPE,MOUNTPOINT "$disk" |
+  while read -r bolum tur bag; do
+    if [ "$tur" = part ] && [ -n "$bag" ]; then udisksctl unmount -b "$bolum" || exit 1; fi
+  done
+```
+
+Bağlı bölümlerin ayrıldığını ve `disk` değerinin seçtiğiniz USB belleğe ait olduğunu doğruladıktan sonra yazın. `cmp` için karşılaştırma uzunluğu imajın boyudur. Komutlar başarıyla bitince belleğin gücü kesilir.
+
+```bash
+imaj=build/kem_os_usb_tani.img
+sudo dd if="$imaj" of="$disk" bs=4M conv=fsync status=progress &&
+  sudo cmp -n "$(stat -c %s "$imaj")" "$imaj" "$disk" &&
+  udisksctl power-off -b "$disk"
+```
+
+## Bilgisayarda açılış
+
+UEFI ayarlarında Secure Boot'u kapatın. USB belleği takın, tek seferlik önyükleme menüsünden belleğin UEFI girişini seçin. Firmware'in GOP adresi, boyu, piksel biçimi ve devir satırını kaydedin. `TANI ACILIS`, USB aygıt satırları ve ardından kabuk beklenir. Kabukta `pwd`, `diskler`, `saat` ve `donanim` çalıştırın. Temiz kapanış için `kapat` yazın.
+
+## ASUS siyah ekranını ayırma
+
+- Firmware'in son satırı görünüyorsa ve çekirdek metni gelmiyorsa son görülen satırı fotoğraflayın. GOP adresi ve biçimini kaydedin.
+- İstisna ekranı çıkarsa `VEKTOR`, `HATA`, `RIP`, `CR2` ve `ADIM` alanlarını aynı kareye alın.
+- Monitör sinyali kesiliyorsa bunu, ekran aydınlık kalıp tek renk gösteriyorsa rengini ve son değişim zamanını kaydedin.
+- Kabuk açılırsa sistem saatini gerçek saatle karşılaştırın. Kapanışta ACPI uyarısı varsa mesajı ve güç durumunu kaydedin.
+
+## Günlüğü Spark'ta okuma
+
+Belleği yeniden takıp `lsblk -f` çıktısından ikinci FAT32 bölümünün yolunu belirleyin. Bu bölümü salt okunur bağlayın ve bildirilen bağlama dizininden güncel dosyayı okuyun.
+
+```bash
+read -r -p 'USB veri bölümünün yolu: ' veri
+udisksctl mount -b "$veri" -o ro
+nokta=$(findmnt -nr -o TARGET -S "$veri")
+cat "$nokta/kayit/acilis.txt"
+ls -l "$nokta/kayit"
+udisksctl unmount -b "$veri"
+```
+
+Önceki dört günlük `acilis.1.txt` ile `acilis.4.txt` arasında sıralanır. Veri bölümü henüz bağlanmadan açılış durursa son görülen ekran ve firmware devir satırı tanı için kullanılır.

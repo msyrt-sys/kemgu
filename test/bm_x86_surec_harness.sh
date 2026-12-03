@@ -37,7 +37,9 @@ tur() (
     UEFI_CALISMA_DIZINI="$w" UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         UEFI_DERLEYICI="$derleyici" bash test/bm_x86_uefi_harness.sh
     if [[ -n "${SUREC_USB_CIKTI:-}" ]]; then
-        python3 tests/qemu/usb14_imaj.py "$w" "$SUREC_USB_CIKTI"
+        yerel_ayar=()
+        if [[ ${SUREC_TANI_IMAJ:-0} == 1 ]]; then yerel_ayar+=(--tani); fi
+        python3 tests/qemu/usb14_imaj.py "$w" "$SUREC_USB_CIKTI" "${yerel_ayar[@]}"
         return 0
     fi
     echo "Süreç derleyicisi: $derleyici; ölçüm dizini: $w"
