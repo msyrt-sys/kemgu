@@ -1,4 +1,5 @@
 """Dalga 18'in aynı eleğini EL0 bölümüne bağla, host eleğiyle her PID'yi denetle."""
+from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular
 from pathlib import Path
 from statistics import median
 import struct
@@ -51,7 +52,10 @@ def hucre(img,sim,hiz,cpular,n,sekiz):
 def hizlanma(tek, dort):
     oran = tek/dort
     print(f'ARM ASAL 4 süreç KVM hızlanma={oran:.3f} eşik=1.50', flush=True)
-    assert oran > 1.50, oran
+    # [D-895] G37: hızlanma bir ÖLÇÜMDÜR — makine doluyken paralellik kazancı ölçülemez (ölçüldü: yük ~15'te 0.94,
+    # tek başına 3.65). Çekişmede sessizlikte yeniden ölçülür (takim → canlilik_karar).
+    if not oran > 1.50:
+        raise OlcumDisi(oran)
 
 
 def takim(img):
@@ -64,7 +68,15 @@ def takim(img):
                 tekrar = 3 if hiz=='kvm' and c in (1,4) and n==4 else 1
                 olcum[c,n] = median(hucre(img,sim,hiz,c,n,sekiz) for _ in range(tekrar))
         if hiz=='kvm':
-            hizlanma(olcum[1,4],olcum[4,4])
+            ilk = [True]
+            def dene():
+                if not ilk[0]:   # yeniden ölçüm: iki hücre aynı medyan kuralıyla tazelenir
+                    for c in (1, 4):
+                        olcum[c,4] = median(hucre(img,sim,hiz,c,4,sekiz) for _ in range(3))
+                ilk[0] = False
+                hizlanma(olcum[1,4],olcum[4,4])
+            mesgul = lambda: cpu_mesgul(tum_cpular())
+            canlilik_karar(dene, mesgul, lambda: sessizi_bekle(mesgul), yeniden_mi=olcum_disi_mi)
 
 
 if __name__ == '__main__':
