@@ -9,11 +9,11 @@ kullan kap;
 işlev main() -> tam32 {
     değişken sifir: tam64 = 0;
     değişken l = kap::olustur(sifir);
-    kap::ekle(&l, 10 olarak tam64);
-    kap::ekle(&l, 1 olarak tam64);
-    kap::ekle(&l, 1 olarak tam64);
-    kap::ekle(&l, 1 olarak tam64);
-    kap::ekle(&l, 32 olarak tam64);
+    kap::ekle(&değişken l, 10 olarak tam64);
+    kap::ekle(&değişken l, 1 olarak tam64);
+    kap::ekle(&değişken l, 1 olarak tam64);
+    kap::ekle(&değişken l, 1 olarak tam64);
+    kap::ekle(&değişken l, 32 olarak tam64);
     değişken s: tam64 = kap::al(&l, 0, sifir) + kap::al(&l, 4, sifir);
     ver s olarak tam32;
 }

@@ -21,7 +21,7 @@ genel işlev olustur<T>(taban: T) -> Liste<T> {
 
 // Doluysa büyüt: 0 -> 4, sonra 2x. İçerik eleman-eleman taşınır.
 // taban: T yalnız tip-tanık (inference); değer kullanılmaz.
-genel işlev büyü<T>(l: &Liste<T>, taban: T) {
+genel işlev büyü<T>(l: &değişken Liste<T>, taban: T) {
     eğer l.boy == l.kapasite {
         değişken böl: yetki<Bellek> = yetki_olustur(3, 3);
         değişken yeni_kap: tam64 = 4;
@@ -44,7 +44,7 @@ genel işlev büyü<T>(l: &Liste<T>, taban: T) {
 }
 
 // Sona ekle; gerekirse büyür (transitif kardeş generic çağrısı büyü<T>).
-genel işlev ekle<T>(l: &Liste<T>, v: T) {
+genel işlev ekle<T>(l: &değişken Liste<T>, v: T) {
     büyü(l, v);
     değişken d: *T = l.veri;
     güvensiz {
