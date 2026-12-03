@@ -1,5 +1,6 @@
 """ARM OS çekirdek kayıtlarını gerçek QEMU topolojisi ve konuk DTB'siyle karşılaştırır."""
 import argparse
+from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -143,7 +144,10 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
             konuk = yerel_tik(q, w, kayit, sonuc, gic, hiz)
             print(f'ARM PPI {hiz} v{gic} n={n} seri/QMP={[round(v, 1) for v in konuk]} '
                   f'host/QMP={[round(v, 1) for v in host]} Hz', flush=True)
-            assert all(75 <= v <= 125 for v in host + konuk), (host, konuk)
+            # [D-895] G37: saat oranı bandı bir ÖLÇÜMDÜR — yük altında konuk tarafı düşer (ölçüldü: tcg n=8 seri/QMP
+            # 56-72 Hz, tek başına bantta). Çekişmede sessizlikte yeniden ölçülür (cpu_cekisme.canlilik_karar).
+            if not all(75 <= v <= 125 for v in host + konuk):
+                raise OlcumDisi((host, konuk))
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
                   f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)
@@ -160,4 +164,6 @@ if __name__ == '__main__':
         if v.hiz and v.hiz != hiz:
             continue
         for n in v.smp:
-            dene(v.elf, v.imaj, v.kullanici, n, hiz, gic)
+            mesgul = lambda: cpu_mesgul(tum_cpular())
+            canlilik_karar(lambda: dene(v.elf, v.imaj, v.kullanici, n, hiz, gic), mesgul,
+                           lambda: sessizi_bekle(mesgul), yeniden_mi=olcum_disi_mi)
