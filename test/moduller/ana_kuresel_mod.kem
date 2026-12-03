@@ -1,0 +1,5 @@
+// [D-893] G35: modül küreseli iki derleyicide derlenmiyordu (C "tanimsiz tanimlayici", self GEÇERSİZ IR —
+// ad işlev-değeri sanılıyordu). Artık `@kuresel_mod.sayac`. POZİTİF: modül işlevindeki yerel gölge küresele
+// dokunmaz (101 döner, küresel 41 kalır).
+kullan kuresel_mod::{kur_art, kur_al, golge};
+işlev main() -> tam32 { kur_art(); ver kur_al() + golge() - 100; }   // 41 + 101 - 100 = 42

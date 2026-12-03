@@ -1,0 +1,41 @@
+// [D-881] G24 — GENEL KAPANIŞA YAKALANAN Dizi<T>NİN TİP YAN KANALLARI. C'nin lifted gövdesi yakalanan
+// bağlamayı yalnız IR tipiyle (`ptr`) kaydediyordu: eleman tipi / heap-lik kayboluyordu.
+//   (a) Dizi<tam64> okuma → `_tam` + `define i32`: 2^33 SESSİZCE kırpılıyordu (C 40, doğrusu 42).
+//   (b) yakalanan diziye `d[0] = v` → heap erişimcisi yerine HAM GEP+store: KdlDizi başlığı bozuluyordu
+//       (C 56; D-808 bellek güvenliği — `güvensiz` yok, `--check` temiz).
+//   (c) iç içe dizi + literal yazma, `Dizi<metin>` içerik eşitliği, `Dizi<tam64>` indeks ataması.
+// 2^33 ayırt edicidir: `tam32` eleman aynı IR'ı üretir ve bu sınıfı GÖSTEREMEZ (D-535).
+işlev oku64() -> tam32 {
+    değişken d: Dizi<tam64> = [8589934592, 2];
+    değişken f: işlev() -> tam64 = || dizi_al(d, 0);
+    değişken x: tam64 = f();
+    eğer (x / 4294967296) != 2 { ver 1; }
+    ver 0;
+}
+işlev ata32() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken f: işlev() -> tam32 = || { d[0] = 40; ver d[0] + d[1]; };
+    eğer f() != 42 { ver 2; }
+    ver 0;
+}
+işlev karma() -> tam32 {
+    değişken dd: Dizi<Dizi<tam32>> = [[1, 2], [3, 4]];
+    değişken m: Dizi<metin> = ["ab", "c"];
+    değişken t: Dizi<tam64> = [8589934592];
+    değişken f: işlev() -> tam32 = || {
+        dizi_yaz(dd, 0, [40, 2]);
+        değişken s: tam32 = dizi_al(dizi_al(dd, 0), 0) + dizi_al(dizi_al(dd, 0), 1);
+        eğer metin_esit(dizi_al(m, 0), "ab") == yanlış { ver 4; }
+        eğer dizi_al(m, 1) != "c" { ver 5; }
+        t[0] = t[0] + 4294967296;
+        eğer t[0] != 12884901888 { ver 6; }
+        eğer s != 42 { ver 7; }
+        ver 0;
+    };
+    ver f();
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = oku64() + ata32() + karma();
+    eğer h != 0 { ver h; }
+    ver 42;
+}

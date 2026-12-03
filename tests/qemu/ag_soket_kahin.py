@@ -1,5 +1,6 @@
 """Üç sürecin ayrı TCP akışlarını ve klavyeyle birlikte beklenen iki UDP fd'sini gözler."""
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -10,6 +11,7 @@ from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
 MAC = bytes.fromhex('525400170010')
+TAM_CIKIS = re.compile(rb'cikis=-?\d+\]')
 
 
 def seri_bekle(c, konum, isaret):
@@ -17,7 +19,10 @@ def seri_bekle(c, konum, isaret):
         metin = c.ser.read_bytes()[konum:]
         if isaret in metin:
             return True
-        if b'cikis=' in metin or b'KABUK HATA' in metin:
+        # [D-891] G33: yalnız TAMAMLANMIŞ `cikis=N]` satırında düş. Seri tampon `[x.elf pid=4 cikis=0` iken
+        # (kapanış `]` henüz gelmemiş) okununca `cikis=` görüp düşüyordu — çıkış 0 olduğu hâlde (-j10 yükünde
+        # ölçüldü). Kısmi satır bekleme sürer; işaret gelince yukarıdaki dal geçer.
+        if TAM_CIKIS.search(metin) or b'KABUK HATA' in metin:
             raise AssertionError((isaret, metin))
         return False
     wait_for(c.p, sonuc, seconds=18)

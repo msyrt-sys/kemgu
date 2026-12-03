@@ -5,7 +5,6 @@
 #include "tip.h"           /* D-309: ρ_sahip confinement — TipBilgisi kategorileri */
 #include "sembol.h"        /* D-309: cozum_sembol->tip erişimi */
 #include "escape.h"        /* F4.2b: escape analizi (bölge yönlendirme oracle'ı) */
-#include "bolge_atama.h"   /* F4.2b: R-* bölge atama (escape-driven) */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -223,6 +222,12 @@ typedef struct BekleyenLambda {
     const char **capture_adlar;  /* yakalanan serbest değişken adları (ilk-görülme sıralı) */
     int *capture_uzlar;          /* paralel: ad uzunlukları */
     const char **capture_irler;  /* paralel: IR tipleri (env struct alanı + load) */
+    /* [D-881] G24: paralel: OLUŞTURMA anındaki ad kaydının KOPYASI (NULL = bulunamadı).
+     * Lifted gövde yakalanan bağlamayı yalnız IR tipiyle (`ptr`) yeniden kaydediyordu →
+     * Dizi<T>nin eleman tipi / heap-liği / işaretsizlik / metin-lik kayboluyordu:
+     * `|| dizi_al(d, 0)` (Dizi<tam64>) `_tam` + `define i32` (SESSİZ kırpma, C 40 ≠ 42) ve
+     * yakalanan diziye `d[0] = v` heap erişimcisi yerine HAM GEP+store (başlık bozulması, C 56). */
+    const struct LlvmIsim **capture_isim;
     int capture_sayi;
     /* D-304: bildirilen dönüş IR'ı (işlev()->T annotasyonundan). Blok-form
      * gövde son-`ver` çıkarsaması yapamadığı için (döngüsel) dönüş tipini
@@ -282,7 +287,9 @@ typedef struct LlvmGen {
     /* F4.2b: aktif işlevin escape + bölge analizi (per-fn; ρ_yerel yönlendirme
      * oracle'ı). (a) IR-NÖTR: çalışır + saklanır, (c-d) tahsis sitelerinde okunur. */
     EscapeAnaliz *aktif_escape;
-    BolgeAtama *aktif_bolge;
+    /* [D-894] G36: `BolgeAtama *aktif_bolge` KALDIRILDI — her işlev için kurulup escape'e bağlanıyor ama
+     * sonucu HİÇ okunmuyordu (ρ_yerel yönlendirmesi `escape_kesin_yerel` kullanır). R-* bölge atama
+     * modeli `src/bolge_atama.c`de kalır ve kendi birim testiyle (test_bolge_atama) sınanır. */
     /* F4.2b (c-d): scope-yerel bölge IR ref'i ("%rho_yerel" reg) — fn girişinde
      * kdl_bolge_olustur ile açılır, TÜM ret'lerden önce kdl_bolge_serbest. Kaçmayan
      * (BOLGE_YEREL) tahsisler buraya; kaçanlar rho_ref'e (ρ_caller). NULL → yok. */
@@ -381,6 +388,20 @@ static void isim_ekle(LlvmGen *g, const char *ad, int ad_uz,
     i->llvm_tip = tip;
     i->sonraki = g->isimler;
     g->isimler = i;
+}
+
+/* [D-883] G6b: `kendin` parametresinin tipi uygula hedef tipinden atanir. Alici `&kendin` /
+ * `&değişken kendin` ise sentetik `&T` dugumu kurulur → imza `ptr` olur ve govde mevcut referans
+ * alan erisimi yolunu kullanir. Oncesinde alici DEGERLE geciyordu: `&değişken kendin` ile yapilan
+ * mutasyon cagirana YANSIMIYORDU (olculdu: s.artir(11) sonrasi s.n degismiyordu — sessiz yanlis cevap). */
+static void kendin_tip_ata(Arena *a, Dugum *p, Dugum *hedef) {
+    if (!p->veri.parametre.kendin_mi || p->veri.parametre.tip != NULL || !hedef) return;
+    if (!p->veri.parametre.referans_mi) { p->veri.parametre.tip = hedef; return; }
+    Dugum *r = dugum_olustur(a, DUGUM_TIP_REFERANS, p->satir, p->sutun);
+    if (!r) { p->veri.parametre.tip = hedef; return; }
+    r->veri.tip_referans.degisken_mi = p->veri.parametre.degisken_mi;
+    r->veri.tip_referans.hedef_tip = hedef;
+    p->veri.parametre.tip = r;
 }
 
 static LlvmIsim *isim_bul(LlvmGen *g, const char *ad, int ad_uz) {
@@ -2419,6 +2440,26 @@ static int yol_noktali_ad(const Dugum *y, char *buf, int kap) {
 /* Modul uyelerini (islev + disa islev + ic ice modul) mangled adla
  * islev kayit tablosuna ekle. AST kopyasi arena'da kalici (kayit
  * ast pointer'i saklar; specialize_emit'in sahte-dugum deseni). */
+/* [D-893] G35: tanımlayıcının KÜRESEL kaydı — önce resolver'ın modül öneki (`cozum_modul_onek`), sonra
+ * aktif modül (modül işlev gövdesi: niteliksiz ad modülün KENDİ küreseli), sonra düz ad. Yerel bağlama
+ * zaten daha önce bulunduğu için gölgeleme bozulmaz. Yayılan ad kaydın adıdır (`@m.sayac`). */
+static SabitKayit *kuresel_coz(LlvmGen *g, const Dugum *d) {
+    const char *ad = d->veri.tanimlayici.metin;
+    int uz = d->veri.tanimlayici.uzunluk;
+    int muz = 0;
+    if (d->cozum_kategori == COZUM_MODUL_UYESI && d->cozum_modul_onek) {
+        const char *m = modul_mangle(g, d->cozum_modul_onek, d->cozum_modul_onek_uz, ad, uz, &muz);
+        SabitKayit *k = m ? kuresel_bul(g, m, muz) : NULL;
+        if (k) return k;
+    }
+    if (g->aktif_modul_onek) {
+        const char *m = modul_mangle(g, g->aktif_modul_onek, g->aktif_modul_onek_uz, ad, uz, &muz);
+        SabitKayit *k = m ? kuresel_bul(g, m, muz) : NULL;
+        if (k) return k;
+    }
+    return kuresel_bul(g, ad, uz);
+}
+
 static void modul_uyeleri_kayit(LlvmGen *g, const Dugum *m,
                                 const char *onek, int onek_uz) {
     for (int i = 0; i < m->veri.modul.sayi; i++) {
@@ -2454,6 +2495,20 @@ static void modul_uyeleri_kayit(LlvmGen *g, const Dugum *m,
             kopya->veri.sabit.ad = mangled;
             kopya->veri.sabit.ad_uzunluk = muz;
             sabit_kayit(g, kopya);
+        } else if (uye->tip == DUGUM_DEGISKEN && uye->veri.degisken.kuresel_mi) {
+            /* [D-893] G35: modül düzeyi `küresel değişken` de `<önek>.<ad>` ile kaydedilir (sabit yolunun
+             * aynası). Öncesinde küreseller yalnız PROGRAM üst düzeyinden toplanıyordu → modül işlevindeki
+             * referans "tanimsiz tanimlayici" veriyordu (iki `--check` OK iken). */
+            int muz = 0;
+            const char *mangled = modul_mangle(g, onek, onek_uz,
+                uye->veri.degisken.ad, uye->veri.degisken.ad_uzunluk, &muz);
+            if (!mangled) continue;
+            Dugum *kopya = (Dugum *)arena_ayir(g->arena, sizeof(Dugum));
+            if (!kopya) continue;
+            *kopya = *uye;
+            kopya->veri.degisken.ad = mangled;
+            kopya->veri.degisken.ad_uzunluk = muz;
+            kuresel_kayit(g, kopya);
         } else if (uye->tip == DUGUM_MODUL) {
             int yeni_uz = 0;
             const char *yeni_onek = modul_mangle(g, onek, onek_uz,
@@ -2735,15 +2790,13 @@ static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
         }
         /* D-252: küresel değişken → @ad'den load (mutable global; sabit gibi
          * inline DEĞİL). Erişim güvensiz-only (checker E010 enforce etti). */
-        SabitKayit *ku = kuresel_bul(g, d->veri.tanimlayici.metin,
-                                     d->veri.tanimlayici.uzunluk);
+        SabitKayit *ku = kuresel_coz(g, d);   /* [D-893] */
         if (ku) {
             const char *ir = ku->tip ? ast_tip_to_ir(g, ku->tip) : "i32";
             if (!ir) ir = "i32";
             int r = yeni_reg(g);
             fprintf(g->out, "  %%%d = load %s, ptr @", r, ir);
-            yerel_ad_yaz(g->out, d->veri.tanimlayici.metin,
-                         d->veri.tanimlayici.uzunluk);
+            yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
             fputc('\n', g->out);
             IfadeSonuc s = { r, ir, 0, 0};
             return s;
@@ -4720,13 +4773,11 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                      * Eskiden aşağıdaki geçici-yuva yoluna düşüp DEĞERİN KOPYASININ
                      * adresini veriyordu: `*(&küresel olarak *T) = v` küresele değil
                      * kopyaya yazıyordu (SESSİZ YANLIŞ CEVAP; ölçüldü 349 → exit 93). */
-                    SabitKayit *ku = kuresel_bul(g, op_d->veri.tanimlayici.metin,
-                                                 op_d->veri.tanimlayici.uzunluk);
+                    SabitKayit *ku = kuresel_coz(g, op_d);   /* [D-893] */
                     if (ku) {
                         int r = yeni_reg(g);
                         fprintf(g->out, "  %%%d = getelementptr i8, ptr @", r);
-                        yerel_ad_yaz(g->out, op_d->veri.tanimlayici.metin,
-                                     op_d->veri.tanimlayici.uzunluk);
+                        yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
                         fputs(", i64 0\n", g->out);
                         IfadeSonuc s = { r, "ptr", 0, 0};
                         return s;
@@ -4921,6 +4972,33 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                                                   m_ad, m_ad_uz);
                 if (mik) { m_ad = mik->ad; m_ad_uz = mik->ad_uz; }
                 else mik = islev_bul(g, m_ad, m_ad_uz);
+                /* [D-883] G6b: REFERANSLI ALICI (`&kendin` / `&değişken kendin`) imzada `ptr`
+                 * ister. Alici bir yapi DEGERI ise ADRESI gecer: yerel/parametre degiskeninde
+                 * kendi yuvasi (mutasyon cagirana yansir), aksi halde gecici yuvaya
+                 * materyalize edilir (D-588'in `&f()` kalibi). Alici zaten `ptr` ise aynen gecer. */
+                if (mik && mik->ast && mik->ast->veri.islev.param_sayi > 0 &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.kendin_mi &&
+                    mik->ast->veri.islev.parametreler[0]->veri.parametre.referans_mi &&
+                    args[0].tip && args[0].tip[0] == '%') {
+                    const Dugum *nes = erisim->veri.erisim.nesne;
+                    LlvmIsim *ai = (nes && nes->tip == DUGUM_TANIMLAYICI)
+                        ? isim_bul(g, nes->veri.tanimlayici.metin, nes->veri.tanimlayici.uzunluk)
+                        : NULL;
+                    const char *lv_ir = NULL;
+                    int lv = (nes && nes->tip == DUGUM_ERISIM)
+                        ? erisim_lvalue(g, nes, &lv_ir, NULL) : -1;
+                    if (ai && ai->llvm_tip && strcmp(ai->llvm_tip, args[0].tip) == 0) {
+                        args[0].reg = ai->reg_no;
+                    } else if (lv >= 0 && lv_ir && strcmp(lv_ir, args[0].tip) == 0) {
+                        args[0].reg = lv;   /* `k.s.artir()`: alanin KENDI adresi */
+                    } else {
+                        int t = yeni_reg(g);
+                        fprintf(g->out, "  %%%d = alloca %s\n", t, args[0].tip);
+                        fprintf(g->out, "  store %s %%%d, ptr %%%d\n", args[0].tip, args[0].reg, t);
+                        args[0].reg = t;
+                    }
+                    args[0].tip = "ptr";
+                }
                 /* [D-725] OTOMATIK DEREF: `kendin` YAPI DEGERI bekliyor ama alici
                  * `&Yapi` (ptr). Oncesinde ptr DOGRUDAN `%Kare` yerine geciriliyordu
                  * ve sonuc SESSIZCE YANLISTI (olculdu: IKI derleyicide de 0, dogrusu
@@ -7109,14 +7187,24 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     sizeof(int) * (size_t)cc.sayi);
                 bl->capture_irler = (const char **)arena_ayir(g->arena,
                     sizeof(char *) * (size_t)cc.sayi);
+                bl->capture_isim = (const LlvmIsim **)arena_ayir(g->arena,
+                    sizeof(LlvmIsim *) * (size_t)cc.sayi);
                 for (int i = 0; i < cc.sayi; i++) {
                     bl->capture_adlar[i] = cc.adlar[i];
                     bl->capture_uzlar[i] = cc.uzlar[i];
                     bl->capture_irler[i] = cc.irler[i];
+                    /* [D-881] Kapsam emit anında YOK (deferred) → kaydı ŞİMDİ kopyala. */
+                    LlvmIsim *vi = isim_bul(g, cc.adlar[i], cc.uzlar[i]);
+                    LlvmIsim *kp = NULL;
+                    if (vi) {
+                        kp = (LlvmIsim *)arena_ayir(g->arena, sizeof(LlvmIsim));
+                        *kp = *vi;
+                    }
+                    bl->capture_isim[i] = kp;
                 }
             } else {
                 bl->capture_adlar = NULL; bl->capture_uzlar = NULL;
-                bl->capture_irler = NULL;
+                bl->capture_irler = NULL; bl->capture_isim = NULL;
             }
             bl->sonraki = g->bekleyen_lambdalar;
             g->bekleyen_lambdalar = bl;
@@ -7570,18 +7658,14 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 } else {
                     /* D-252: küresel değişken atama → store @ad (local DEĞİL;
                      * checker güvensiz-only enforce etti). */
-                    SabitKayit *ku = kuresel_bul(g,
-                        d->veri.atama.hedef->veri.tanimlayici.metin,
-                        d->veri.atama.hedef->veri.tanimlayici.uzunluk);
+                    SabitKayit *ku = kuresel_coz(g, d->veri.atama.hedef);   /* [D-893] */
                     if (ku) {
                         const char *ir = ku->tip ? ast_tip_to_ir(g, ku->tip) : "i32";
                         if (!ir) ir = "i32";
                         IfadeSonuc v = ifade_uret(g, d->veri.atama.deger, ir);
                         int rr = int_donustur(g, v.reg, v.tip, ir);
                         fprintf(g->out, "  store %s %%%d, ptr @", ir, rr);
-                        yerel_ad_yaz(g->out,
-                            d->veri.atama.hedef->veri.tanimlayici.metin,
-                            d->veri.atama.hedef->veri.tanimlayici.uzunluk);
+                        yerel_ad_yaz(g->out, ku->ad, ku->ad_uz);
                         fputc('\n', g->out);
                     }
                 }
@@ -8990,23 +9074,17 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     /* Generic islev: tek basina emit etme — instantiation'lar cagri sirasinda */
     if (islev->veri.islev.tip_param_sayi > 0) return;
 
-    /* F4.2b (a): C-tarafı escape + bölge analizi — IR-NÖTR (R2). Per-fn çalışır,
-     * g->aktif_*'da saklanır. Bu adımda tahsis siteleri HÂLÂ rho_ref kullanır →
-     * IR DEĞİŞMEZ, fixpoint yeşil kalır. (c-d) ρ_yerel'i bolge_belirle ile yönlendirir. */
+    /* F4.2b (a): C-tarafı escape analizi — per-fn çalışır, g->aktif_escape'de saklanır; ρ_yerel
+     * yönlendirmesi onu `escape_kesin_yerel` ile okur. [D-894] Eskiden yanında `bolge_atama` da kurulup
+     * hiç okunmuyordu (ölü hesaplama) — kaldırıldı. */
     g->aktif_escape = NULL;
-    g->aktif_bolge = NULL;
     g->rho_yerel = NULL;
     {
         EscapeAnaliz *ea = (EscapeAnaliz *)arena_ayir_sifir(g->arena, sizeof(EscapeAnaliz));
-        BolgeAtama *ba = (BolgeAtama *)arena_ayir_sifir(g->arena, sizeof(BolgeAtama));
-        if (ea && ba) {
+        if (ea) {
             escape_baslat(ea, g->arena);
             escape_analiz_islev(ea, islev);
-            bolge_atama_baslat(ba, g->arena, islev->veri.islev.ad,
-                               islev->veri.islev.ad_uzunluk);
-            bolge_atama_escape_bagla(ba, ea);
             g->aktif_escape = ea;
-            g->aktif_bolge = ba;
         }
     }
 
@@ -9283,7 +9361,6 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
     if (g->aktif_escape) {
         escape_serbest(g->aktif_escape);
         g->aktif_escape = NULL;
-        g->aktif_bolge = NULL;
     }
     g->rho_yerel = NULL;   /* F4.2b: sonraki fn'e sızmasın */
     g->guvensiz_derinlik = ciplak_onceki_guvensiz;   /* D-254: çıplak güvensiz-grant geri al */
@@ -9416,6 +9493,16 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
         fprintf(g->out, "  %%%d = alloca %s\n", ar, t);
         fprintf(g->out, "  store %s %%%d, ptr %%%d\n", t, lv, ar);
         isim_ekle(g, bl->capture_adlar[i], bl->capture_uzlar[i], 1, ar, t);
+        /* [D-881] G24: oluşturma anındaki kaydın tip yan kanallarını geri yükle (eleman tipi,
+         * heap-lik, işaretsizlik, metin-lik, kapanış/görev/kanal iç tipleri). Ad, kategori,
+         * yazmaç ve IR tipi YENİ yuvanınkidir; zincir bağı korunur. */
+        if (bl->capture_isim && bl->capture_isim[i]) {
+            LlvmIsim *y = g->isimler;
+            LlvmIsim k = *bl->capture_isim[i];
+            k.ad = y->ad; k.ad_uz = y->ad_uz; k.kategori = y->kategori;
+            k.reg_no = y->reg_no; k.llvm_tip = y->llvm_tip; k.sonraki = y->sonraki;
+            *y = k;
+        }
     }
 
     const Dugum *govde = d->veri.lambda.govde;
@@ -10507,6 +10594,14 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
         /* [D-725] uygula metotlari "<Tip>.<metod>" adiyla ONCEDEN kaydedilir
          * (cagri yeri `uygula` blogundan once gelse de donus tipini gorur).
          * `kendin` parametre tipi burada atanir (eskiden emisyon dongusunde). */
+        if (uye->tip == DUGUM_UYGULA && uye->veri.uygula.tip_param_sayi > 0 &&
+            uye->veri.uygula.islev_sayi > 0) {
+            /* [D-897] G39/G42: generic `uygula<T>` METOTLARI V1'de MONOMORFİZE EDİLMİYOR — metot `%Kutu$i32`
+             * imzasıyla tanımlanıp `%Kutu$i64` ile çağrılıyordu (ölçüldü: iki derleyicide imza uyuşmazlığı =
+             * tanımsız davranış, sonuç ABI şansına kalıyor). Sessiz UB yerine GÜRÜLTÜLÜ red (self aynası
+             * `generic_uygula_kapisi`). Depoda kullanım yok (ölçüldü). Destek: LOOP G42. */
+            hata(&g, "generic uygula<T> metodu codegen'de desteklenmiyor (V1 monomorfize etmiyor; G42)");
+        }
         if (uye->tip == DUGUM_UYGULA) {
             int tuz = 0;
             const char *tad = metod_tip_adi(uye->veri.uygula.tip, &tuz);
@@ -10515,8 +10610,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
                 if (!m || m->tip != DUGUM_ISLEV || !m->veri.islev.govde) continue;
                 for (int k = 0; k < m->veri.islev.param_sayi; k++) {
                     Dugum *pp = m->veri.islev.parametreler[k];
-                    if (pp->veri.parametre.kendin_mi && pp->veri.parametre.tip == NULL)
-                        pp->veri.parametre.tip = uye->veri.uygula.tip;
+                    kendin_tip_ata(g.arena, pp, uye->veri.uygula.tip);
                 }
                 if (tad) {
                     int nuz = 0;
@@ -10625,10 +10719,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
                 /* kendin parametre var mi? Tipini hedef tipe ayarla */
                 for (int k = 0; k < m->veri.islev.param_sayi; k++) {
                     Dugum *p = m->veri.islev.parametreler[k];
-                    if (p->veri.parametre.kendin_mi &&
-                        p->veri.parametre.tip == NULL) {
-                        p->veri.parametre.tip = uye->veri.uygula.tip;
-                    }
+                    kendin_tip_ata(g.arena, p, uye->veri.uygula.tip);
                 }
                 /* IslevKayit'ta kayitli mi? Yoksa kayit et */
                 if (!islev_bul(&g, m->veri.islev.ad,

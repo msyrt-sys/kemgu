@@ -1257,6 +1257,51 @@ static void bolge_yetki_kontrol(TipKontrol *tk, const Dugum *arg) {
 static TipBilgisi *substitusyon(TipKontrol *tk, const TipBilgisi *t,
                                  const Sembol *yapi_sem,
                                  const TipBilgisi *yapi_tipi);
+
+/* [D-897] G39: metodun içinde bulunduğu `uygula<..>` düğümü generic ise, tip parametrelerini geçici kapsama
+ * (TIP_GENERIC_PARAM) ekler ve `substitusyon` için sahte bir yapı sembolü kurar: kapsamı uygula.tip'in
+ * argüman ADLARINI sırasıyla taşır (alıcının tip_arg[i]'si i. ada eşlenir). Generic değilse 0, kapsam değişmez. */
+static int metot_generic_kapsam_kur(TipKontrol *tk, const Dugum *m, Sembol *sahte) {
+    for (const UygulaKaydi *k = tk->uygulamalar.bas; k; k = k->sonraki) {
+        const Dugum *u = k->ast_dugumu;
+        if (!u || u->tip != DUGUM_UYGULA || u->veri.uygula.tip_param_sayi == 0) continue;
+        int icinde = 0;
+        for (int i = 0; i < u->veri.uygula.islev_sayi && !icinde; i++) icinde = u->veri.uygula.islevler[i] == m;
+        if (!icinde) continue;
+        const Dugum *ht = u->veri.uygula.tip;
+        if (!ht || ht->tip != DUGUM_TIP_KULLANICI) return 0;
+        Scope *gs = scope_olustur(tk->arena, SCOPE_BLOK, tk->scope);
+        Scope *ss = scope_olustur(tk->arena, SCOPE_BLOK, NULL);
+        if (!gs || !ss) return 0;
+        for (int i = 0; i < u->veri.uygula.tip_param_sayi; i++) {
+            const char *ad = u->veri.uygula.tip_paramlar[i];
+            int uz = (int)strlen(ad);
+            Sembol gp; memset(&gp, 0, sizeof(gp));
+            gp.ad = ad; gp.ad_uzunluk = uz; gp.kategori = SEMBOL_GENERIC_PARAM;
+            gp.tip = tip_olustur_generic_param(tk->arena, ad, uz);
+            sembol_ekle(gs, tk->arena, &gp);
+        }
+        for (int i = 0; i < ht->veri.tip_kullanici.tip_arg_sayi; i++) {
+            const Dugum *a = ht->veri.tip_kullanici.tip_arg[i];
+            Sembol gp; memset(&gp, 0, sizeof(gp));
+            gp.kategori = SEMBOL_GENERIC_PARAM;
+            if (a && a->tip == DUGUM_TIP_BASIT) { gp.ad = a->veri.tip_basit.ad; gp.ad_uzunluk = a->veri.tip_basit.ad_uzunluk; }
+            else {   /* somut argüman: BENZERSİZ konum tutucu (tanımlayıcı olamaz → hiçbir T ile eşleşmez; aynı ad
+                      * iki kez eklenemeyeceği için boş ad sırayı kaydırırdı) */
+                char *yer = (char *)arena_ayir(tk->arena, 12);
+                if (!yer) return 0;
+                snprintf(yer, 12, "#%d", i);
+                gp.ad = yer; gp.ad_uzunluk = (int)strlen(yer);
+            }
+            sembol_ekle(ss, tk->arena, &gp);
+        }
+        sahte->yapi_scope = ss;
+        tk->scope = gs;
+        return 1;
+    }
+    return 0;
+}
+
 /* ===================================================================
  * [D-499] G006 — YERELIN ADRESI CERCEVEYI ASAMAZ
  * ===================================================================
@@ -3015,8 +3060,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     tk->l002_son_satir = d->satir;
                     tk->l002_son_sutun = d->sutun;
                     tip_hata(tk, d, "L002",
-                        "sahipligi goreve tasinmis baglamaya erisim "
-                        "(R-YAKALAMA-THREAD: kapanis yakalamasi TASIR)");
+                        "sahipligi goreve ya da kanala tasinmis baglamaya erisim "
+                        "(R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)");
                 }
             }
             /* G005: genel yakalama (lineer + lineer-olmayan) izle. */
@@ -4537,6 +4582,24 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 }
                 /* v tuketilir (lineer ise) — k tuketilmez (kanal yeniden kullanilir) */
                 lineer_tuket_eger_baglamaysa(tk, d->veri.cagri.argumanlar[1]);
+                /* [D-880] G23 R-KANAL gonderimi (KEMGU_Bellek_Modeli.md):
+                 *   sahiplik_transfer(v, rho_kanal(k)), Gamma' = Gamma \ {v}
+                 * Isaretci-benzeri yuk (Dizi<T> / Dizi iceren yapi) gonderilince
+                 * gonderenin baglamindan CIKAR: sonraki erisim L002 (D-505'in
+                 * kanal karsiligi, ayni yuklem ve ayni bayrak). Olculen yaris:
+                 * gonderen `dizi_yaz(d,..)` yaparken gorev ayni diziye `kanal_al`
+                 * ile ulasip yaziyordu, iki checker da OK. Skaler ve `metin`
+                 * (degismez) yuk MUAF; kanalin kendisi (kanal<kanal<T>>) MUAF. */
+                {
+                    const Dugum *va = d->veri.cagri.argumanlar[1];
+                    if (va && va->tip == DUGUM_TANIMLAYICI && v_tip->kategori != TIP_HATA
+                        && gorev_tasima_gerekli_dr(tk, v_tip, 0)
+                        && !gorev_tasima_muaf(v_tip)) {
+                        Sembol *vs = sembol_bul_yazilabilir(tk->scope,
+                            va->veri.tanimlayici.metin, va->veri.tanimlayici.uzunluk);
+                        if (vs) vs->gorev_tasindi = 1;
+                    }
+                }
                 return tip_olustur_basit(tk->arena, TIP_BOS);
             }
             /* kanal_al(k: kanal<T>) -> T — k tuketilmez */
@@ -4660,11 +4723,34 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                                 "method cagri arguman sayisi uyumsuz");
                             return t_hata(tk);
                         }
+                        /* [D-883] G6b: `&değişken kendin` metodu alicinin `&değişken`ini ORTUK alir →
+                         * OP_REF_DEGISKEN ile AYNI yol siniri: alan zinciri soyulunca kok tanimlayici
+                         * olmali. Aksi hâlde (`xs[0].artir()`, `f().artir()`) mutasyon gecici kopyaya
+                         * giderdi — iki derleyicide de olculdu: sessiz yanlis cevap. */
+                        if (has_kendin &&
+                            m->veri.islev.parametreler[0]->veri.parametre.referans_mi &&
+                            m->veri.islev.parametreler[0]->veri.parametre.degisken_mi) {
+                            const Dugum *kok = erisim->veri.erisim.nesne;
+                            while (kok && kok->tip == DUGUM_ERISIM) kok = kok->veri.erisim.nesne;
+                            if (!kok || kok->tip != DUGUM_TANIMLAYICI) {
+                                tip_hata(tk, erisim->veri.erisim.nesne, "T022",
+                                    "gecersiz &degisken yolu: elemani yerele al, "
+                                    "degistir, dizi_yaz ile geri yaz");
+                            }
+                        }
                         int offset = has_kendin ? 1 : 0;
+                        /* [D-897] G39: generic `uygula<T> Kutu<T>` metodunun imzası çağrı yerinin kapsamında
+                         * çözülüyordu → `x: T` / `-> T` için T011 (+ kaskad T001). Uygula'nın tip parametreleri
+                         * geçici kapsama eklenir, imza TIP_GENERIC_PARAM olarak çözülür ve alıcının somut
+                         * argümanlarıyla ikame edilir (uygula.tip'teki argüman ADLARININ sırası, yapının değil). */
+                        Scope *g39_eski = tk->scope;
+                        Sembol g39_sem; memset(&g39_sem, 0, sizeof(g39_sem));
+                        int g39 = metot_generic_kapsam_kur(tk, m, &g39_sem);
                         for (int i = 0; i < beklenen_arg; i++) {
                             const Dugum *p = m->veri.islev.parametreler[i + offset];
                             TipBilgisi *pt = ast_tip_to_bilgi(tk,
                                 p->veri.parametre.tip);
+                            if (g39) pt = substitusyon(tk, pt, &g39_sem, nesne_tip);
                             TipBilgisi *at = tip_belirle_beklenen(tk,
                                 d->veri.cagri.argumanlar[i], pt);
                             if (!tip_esit(at, pt) &&
@@ -4674,8 +4760,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                             }
                         }
                         if (m->veri.islev.donus_tipi) {
-                            return ast_tip_to_bilgi(tk, m->veri.islev.donus_tipi);
+                            TipBilgisi *dt = ast_tip_to_bilgi(tk, m->veri.islev.donus_tipi);
+                            if (g39) dt = substitusyon(tk, dt, &g39_sem, nesne_tip);
+                            tk->scope = g39_eski;
+                            return dt;
                         }
+                        tk->scope = g39_eski;
                         return tip_olustur_basit(tk->arena, TIP_BOS);
                     }
                     /* Method bulunamadi — duser asagi normal alan erisim
@@ -6662,6 +6752,20 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                 tip_hata(tk, d, "T022",
                          "atama hedefi lvalue olmali (tanimlayici/erisim/indeks"
                          "; *p yalniz guvensiz)");
+            }
+            /* [D-896] G38: `&T` SALT OKUNURDUR. Alan/indeks zincirinin KÖKÜ `&T` (degisken_mi=0) bir bağlamaysa —
+             * `&kendin` alıcısı dâhil — yazma reddedilir (`&değişken T` gerekir). Öncesinde `işlev f(r: &K) { r.n = 5; }`
+             * kabul ediliyor VE gerçekten yazıyordu (çağıranın değeri değişiyordu); ayrım yalnız `*r = ..`da vardı.
+             * V1: yalnız kök bağlama (ara alanın `&T` olduğu zincir kapsam dışı). */
+            {
+                const Dugum *kk = hedef;
+                while (kk && (kk->tip == DUGUM_ERISIM || kk->tip == DUGUM_INDEKS))
+                    kk = kk->tip == DUGUM_ERISIM ? kk->veri.erisim.nesne : kk->veri.indeks.nesne;
+                if (kk != hedef && kk && kk->tip == DUGUM_TANIMLAYICI) {
+                    const Sembol *ks = sembol_bul(tk->scope, kk->veri.tanimlayici.metin, kk->veri.tanimlayici.uzunluk);
+                    if (ks && ks->tip && ks->tip->kategori == TIP_REFERANS && !ks->tip->veri.referans.degisken_mi)
+                        tip_hata(tk, d, "T022", "salt okunur referans (&T) uzerinden yazma: &degisken T gerekir");
+                }
             }
             TipBilgisi *ht = tip_belirle(tk, hedef);
             /* D-071 (Sınıf B, lambda yeniden-atama): işlev/lambda TİPLİ bir

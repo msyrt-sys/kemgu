@@ -1,0 +1,11 @@
+// [D-893] YEREL bağlama aynı adlı küreseli gölgeler — okuma VE atama. Self önceden küreseli önce soruyordu
+// (`ver x` → 1, `x = 7` küresele yazıyordu; C 42 — sessiz yanlış cevap). Küresel 1'de kalmalı.
+küresel değişken x: tam32 = 1;
+işlev yaz() { değişken x: tam32 = 5; x = 7; }
+işlev main() -> tam32 {
+    yaz();
+    değişken k: tam32 = 0;
+    güvensiz { k = x; }             // POZİTİF: gölgesiz okuma küreseli verir (1; yaz() dokunmamış olmalı)
+    değişken x: tam32 = 40;
+    ver x + k + 1;                  // 40 + 1 + 1 = 42
+}

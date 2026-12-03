@@ -828,7 +828,7 @@ calistir_modul_codegen: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/cod
 
 # SELF-HOST bootstrap (Aşama 5): KEMGU-codegen-built lexer, C-codegen-built lexer ile
 # byte-identik mi (codegen self-host'un uçtan-uca doğruluğu). Korpus: selfhost + ornekler.
-calistir_codegen_bootstrap: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+calistir_codegen_bootstrap: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o selfhost/konak.kem
 	@bash test/codegen_bootstrap_harness.sh
 
 # D-256: çıplak işlev "sıfır region-symbol" IR-İÇERİK parite gate'i (Bulgu #1 regresyonu).
@@ -843,7 +843,7 @@ calistir_ciplak_region_free: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD
 # (küresel + çıplak) bir arada çalışan allocator verir + bootstrap-circularity kırar.
 # HER İKİ codegen (C + self-host): kem_malloc IR'inde circularity-sembol=0 + C-harness
 # 2-çağrı→2-farklı-adres+yazılabilir→exit 42. "circularity kırıldı → saf-.kem runtime açık".
-calistir_kem_malloc_kompozisyon: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+calistir_kem_malloc_kompozisyon: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o selfhost/konak.kem
 	@bash test/kem_malloc_kompozisyon_harness.sh
 
 # AŞAMA 4 (driver) — TEK self-host KEMGU binary (selfhost/codegen.kem → kemgu_self.exe).
@@ -5104,6 +5104,7 @@ X86_KAHIN_ON := $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_star
 test_tumu: calistir_kapi_butcesi
 calistir_kapi_butcesi: | $(BUILD)
 	@python3 test/kapi_butce_test.py
+	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,
 # çekişmeli aşımda kararı sessiz yeniden ölçüm verir. Karar mantığı tests/qemu/acilis_karar.py.
@@ -5111,6 +5112,7 @@ calistir_kapi_butcesi: | $(BUILD)
 test_tumu: calistir_acilis_karar
 calistir_acilis_karar: | $(BUILD)
 	@python3 test/acilis_karar_test.py
+	@python3 test/cpu_cekisme_test.py   # [D-892] G34: sabitlenmis CPU cekismesi + canlilik karari
 
 X86_UZUN_KAPILAR := $(addprefix calistir_bm_x86_,\
 	ag_saglamlik_c_aktarim ag_saglamlik_self_aktarim dosyalar ekran_fare kaynak \

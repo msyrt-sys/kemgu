@@ -1,0 +1,6 @@
+// [D-893] G35 fikstürü (modül tarafı): modül düzeyi `küresel değişken`. Modül dışına özeldir (`genel
+// küresel` P051), yalnız modülün kendi işlevleri erişir; işlevde aynı adlı YEREL küreseli gölgeler.
+küresel değişken sayac: tam32 = 40;
+genel işlev kur_art() { güvensiz { sayac = sayac + 1; } }
+genel işlev kur_al() -> tam32 { güvensiz { ver sayac; } }
+genel işlev golge() -> tam32 { değişken sayac: tam32 = 100; sayac = sayac + 1; ver sayac; }
