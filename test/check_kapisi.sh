@@ -75,6 +75,9 @@ muaf() {
     # ⚠ Bayat muafiyet ZARARSIZ DEĞİLDİR: o dosya bir gün GERÇEKTEN kırılsa
     #   kapı susardı — muafiyet listesi bir KÖR NOKTA ENVANTERİDİR (D-419).
     *test/cg_korpus/cg_deref_pointer.kem) echo "kasıtlı ham-pointer arg (T001)" ;;
+    # [D-905] G6: CODEGEN AŞAMASI red fikstürleri — tip denetimi reddeder (T006/T027) TASARIM GEREĞİ;
+    # codegen_diff `--tip-atla` ile codegen redinin iki derleyicide de olduğunu ölçer.
+    *test/cg_korpus/cg_red_*.kem)        echo "kasıtlı codegen-aşaması reddi (codegen_diff cg_red_ kuralı)" ;;
     *) return 1 ;;
   esac
   return 0

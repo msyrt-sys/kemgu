@@ -7355,7 +7355,10 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 // hatası. Sessizce "0" dönmek yanlış cevap üretirdi (D-326).
                 yaz_str("  ; HATA: dizi elemani cagrilabilir degil (kapanis bekleniyor)"); yb(10);
                 yaz_str("  call void @kdl_cg_hata_kapanis_bekleniyor()"); yb(10);
-                p.hata_say = p.hata_say + 1;
+                // [D-905] G6: codegen aşamasında `hata_say` artırmak ETKİSİZDİ (yalnız parse sonrası okunur) →
+                // rc=0 ile IR çıkıyordu. C aynası: ölümcül codegen hatası (rc=1).
+                yazdir_hata("codegen hatasi (desteklenmeyen sekil): dizi elemani cagrilabilir degil (kapanis bekleniyor)");
+                p.cg_olumcul = 1;
                 p.son_tip = "i32"; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
                 ver "0";
             }
@@ -8677,8 +8680,8 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer metin_esit(et, "") veya metin_esit(p.son_tip, "ptr") == yanlış {
             yaz_str("  ; HATA: icin koleksiyonu heap Dizi<T> degil"); yb(10);
             yaz_str("  call void @kdl_cg_hata_icin_koleksiyon()"); yb(10);
-            yazdir_hata("icin: koleksiyon heap Dizi<T> degil (once Dizi<T> annotasyonlu degiskene baglayin)");
-            p.hata_say = p.hata_say + 1;
+            yazdir_hata("codegen hatasi (desteklenmeyen sekil): icin: koleksiyon heap Dizi<T> degil (once Dizi<T> annotasyonlu degiskene baglayin)");
+            p.cg_olumcul = 1;   // [D-905] G6 (C aynası; `hata_say` codegen aşamasında etkisizdi)
             ver 0;
         }
         değişken emet: tam32 = 0;
