@@ -1,0 +1,7 @@
+// [D-919] D7c2 1. adım fikstürü: SAYDAM yapının `genel` işaretsiz alanı (`gizli`).
+// Modül İÇİNDEN erişim uyarı ALMAZ (kutu_yap gövdesi).
+genel yapı Kutu { genel acik: tam32; gizli: tam32; }
+genel işlev kutu_yap() -> Kutu {
+    değişken k: Kutu = Kutu { acik: 40, gizli: 2 };
+    ver Kutu { acik: k.acik, gizli: k.gizli };
+}

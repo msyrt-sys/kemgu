@@ -23,6 +23,8 @@ void tip_kontrol_baslat(TipKontrol *tk, Arena *a, Scope *global,
     tk->aktif_islev = NULL;   /* [D-727] alanlar TEK TEK baslatiliyor (D-504) */
     uygula_tablosu_baslat(&tk->uygulamalar);
     tk->hata_sayisi = 0;
+    tk->uyari_etkin = 0;
+    tk->uyari_sayisi = 0;
     tk->guvensiz_baglam = 0;
     /* [D-505] ⚠ BU ALANLAR BASLATILMAZSA COP OLUR: TipKontrol tek tek
      * baslatiliyor (memset/arena_ayir_sifir DEGIL) -> eklenen her alan
@@ -850,6 +852,26 @@ static int alan_gizli_disaridan(const TipKontrol *tk, const Sembol *yapi_sem,
     return 1;
 }
 
+/* [D-919] D7c2 1. adim (Mehmet karari: kademeli goc, once UYARI). alan_gizli_disaridan'in
+ * SAYDAM (opak OLMAYAN) yapi karsiligi: alan varsayilan gizli olunca T045 alacak erisim
+ * bugun U045 UYARISI alir (olumcul degil). Kosullar opak yuklemle birebir (dosya-modulu,
+ * modul disindan, `genel` isaretsiz alan) — tek fark opak_mi. */
+#define U045_MESAJ "yapi alani 'genel' degil: alanlar varsayilan gizli olunca (D7c2) " \
+    "modul disindan erisilemeyecek; alani 'genel' isaretle"
+static int alan_ileride_gizli(const TipKontrol *tk, const Sembol *yapi_sem,
+                              const Sembol *alan) {
+    if (!tk->uyari_etkin) return 0;
+    if (!yapi_sem || !yapi_sem->yapi_scope || !alan || alan->genel) return 0;
+    const Dugum *yd = yapi_sem->ast_dugumu;
+    if (!yd || yd->tip != DUGUM_YAPI || yd->veri.yapi.opak_mi) return 0;
+    const Scope *msc = yapi_sem->yapi_scope->parent;
+    if (!msc || !msc->dosya_modulu) return 0;
+    for (const Scope *s = tk->scope; s; s = s->parent) {
+        if (s == msc) return 0;
+    }
+    return 1;
+}
+
 /* D-315 (V2.1): erisim nesnesi BASIT bir baglama mi? (s.x -> s'nin sembolu).
  * Gecici deger / ic-ice erisim -> NULL (kismi tasima muhafazakar reddedilir). */
 static Sembol *erisim_baglama_sembolu(TipKontrol *tk, const Dugum *nesne) {
@@ -1147,6 +1169,15 @@ void tip_hata(TipKontrol *tk, const Dugum *d,
     tk->hata_sayisi++;
     hata_raporla(tk->dosya_adi, tk->kaynak,
                  d->satir, d->sutun, kod, mesaj, NULL);
+}
+
+/* [D-919] D7c2 1. adim: olumcul olmayan tani (yalniz uyari_etkin iken). */
+static void tip_uyari(TipKontrol *tk, const Dugum *d,
+                      const char *kod, const char *mesaj) {
+    if (!tk || !d || !tk->uyari_etkin) return;
+    tk->uyari_sayisi++;
+    uyari_raporla(tk->dosya_adi, tk->kaynak,
+                  d->satir, d->sutun, kod, mesaj, NULL);
 }
 
 /* === Yardimci: hata tipi === */
@@ -2733,6 +2764,8 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
                 "yapi alani 'genel' degil (modul disindan kurulamaz)");
             hata = 1;
         }
+        else if (alan_ileride_gizli(tk, yapi_sem, alan))   /* [D-919] */
+            tip_uyari(tk, aa, "U045", U045_MESAJ);
         /* Generic substitusyon (beklenen Kutu<tam32> ise alan T -> tam32) */
         TipBilgisi *alan_tipi = generic_var
             ? substitusyon(tk, alan->tip, yapi_sem, beklenen)
@@ -5049,6 +5082,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     "yapi alani 'genel' degil (modul disindan erisilemez)");
                 return t_hata(tk);
             }
+            if (alan_ileride_gizli(tk, yapi_sem, alan))   /* [D-919] */
+                tip_uyari(tk, d, "U045", U045_MESAJ);
             /* D-313 (Linear V2) — KISMİ TAŞIMA YASAĞI: lineer bir yapının
              * LINEER alanını dışarı okumak UNSOUND olurdu. Okunan değer kendi
              * başına tüketilmesi gereken bir lineer bağlama olur; yapı da hâlâ
@@ -7136,6 +7171,8 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                                     tip_hata(tk, desen, "T045",
                                         "yapi alani 'genel' degil (modul "
                                         "disindan desende acilamaz)");
+                                else if (alan_ileride_gizli(tk, ysem, alan))  /* [D-919] */
+                                    tip_uyari(tk, desen, "U045", U045_MESAJ);
                                 Sembol fs;
                                 memset(&fs, 0, sizeof(fs));
                                 fs.ad = fad;
