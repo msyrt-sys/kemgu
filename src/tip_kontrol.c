@@ -29,6 +29,7 @@ void tip_kontrol_baslat(TipKontrol *tk, Arena *a, Scope *global,
      * ACIKCA sifirlanmali. Atlandiginda `tasinan_sayi` cop okundu ve
      * --checkdump SEGFAULT verdi (exit 139, olculdu). */
     tk->gorev_kapanis_derinlik = 0;
+    tk->gorev_dis_scope = NULL;
     tk->tasinan_sayi = 0;
     tk->lambda_yakalama_tasima = 0;   /* [D-575] */
     tk->lambda_tasima_sonuc = 0;      /* [D-575] */
@@ -1064,6 +1065,17 @@ static void genel_yakalama_kontrol(TipKontrol *tk, const Dugum *d) {
                 yetki_kacis_kontrol(tk, d, sem->tip);
             }
             return;
+        }
+        /* [D-916] G22 DRF008 (Mehmet karari 2026-12-04): gorev kapanisi REFERANS yakalayamaz. Referansi
+         * TASIMAK yetmez — gosterilen deger ana is parcaciginda yazilabilir kalir → iki is parcacigi ayni
+         * diziye yazar (D-807 olcumu: iki checker OK, kosum SEGV). Kanala referans muaf (kanal es zamanlilik
+         * icin tasarlanmis, D-505). Kullaniciya yol: degeri tasi ya da kanal kullan. */
+        if (sem && sem->tip && tk->gorev_kapanis_derinlik > 0 && sem->tip->kategori == TIP_REFERANS
+            && tk->gorev_dis_scope
+            && sembol_bul(tk->gorev_dis_scope, d->veri.tanimlayici.metin, d->veri.tanimlayici.uzunluk) == sem
+            && !gorev_tasima_muaf(sem->tip->veri.referans.hedef)) {
+            tip_hata(tk, d, "DRF008",
+                "gorev kapanisi referans yakalayamaz (degeri tasi ya da kanal kullan)");
         }
         /* Sembol/tip cozulemezse isaretci VARSAY (default-deny). */
         if (!sem || yakalama_isaretci_benzeri(sem->tip))
@@ -4464,9 +4476,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                  * KENDISI tuketiliyordu; YAKALANANLAR tasinmiyordu -> iki
                  * gorev ayni Dizi<T>ye yaziyordu (D-504, olculdu). */
                 int tas_eski = tk->tasinan_sayi;
+                Scope *dis_eski = tk->gorev_dis_scope;   /* [D-916] */
+                tk->gorev_dis_scope = tk->scope;
                 tk->gorev_kapanis_derinlik++;
                 TipBilgisi *c_tip = tip_belirle(tk, d->veri.cagri.argumanlar[0]);
                 tk->gorev_kapanis_derinlik--;
+                tk->gorev_dis_scope = dis_eski;
                 for (int i = tas_eski; i < tk->tasinan_sayi; i++) {
                     Sembol *ts = sembol_bul_yazilabilir(tk->scope,
                         tk->tasinan_ad[i], tk->tasinan_uz[i]);

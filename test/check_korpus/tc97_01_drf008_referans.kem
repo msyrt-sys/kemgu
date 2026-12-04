@@ -1,0 +1,29 @@
+// [D-916] G22 DRF008 (Mehmet kararı 2026-12-04): görev kapanışı DIŞARIDAN bir referans bağlamasını yakalayamaz —
+// referansı taşımak yetmez (gösterilen değer ana iş parçacığında yazılabilir kalır; D-807: iki checker OK, koşum
+// SEGV). İhlaller: parametre referansı · iç içe kapanış üzerinden. POZİTİF: görevin KENDİ içinde kurulan referans;
+// değer yakalama (tam32) · görev-içi referansı yakalayan İÇ kapanış (dış kapsam denetimi).
+işlev isci(r: &değişken Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { dizi_ekle(r, 5); ver 0; }) {
+        tamam(g) => { görev_birleştir(g); }
+        hata(e) => { ver 1; }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken r: &değişken Dizi<tam32> = &değişken d;
+    eşleş görev_başlat(|| { değişken f = || { dizi_ekle(r, 7); ver 0; }; ver f(); }) {
+        tamam(g) => { görev_birleştir(g); }
+        hata(e) => { ver 1; }
+    }
+    eşleş görev_başlat(|| { değişken x: Dizi<tam32> = [2]; değişken q: &Dizi<tam32> = &x; değişken h = || dizi_boyut(q); ver h(); }) {
+        tamam(g) => { görev_birleştir(g); }
+        hata(e) => { ver 1; }
+    }
+    değişken n: tam32 = 3;
+    eşleş görev_başlat(|| { ver n + 1; }) {
+        tamam(g) => { görev_birleştir(g); }
+        hata(e) => { ver 1; }
+    }
+    ver 42 + isci(&değişken d);
+}
