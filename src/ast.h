@@ -482,6 +482,7 @@ struct Dugum {
             int tip_ad_uzunluk;
             Dugum **alanlar;       /* DUGUM_ALAN_ATAMA listesi */
             int alan_sayi;
+            Dugum *tip_yol;        /* [D-917] nitelikli literal `m::K { .. }` → DUGUM_YOL (tip_ad = son segment); yoksa NULL */
         } yapi_olustur;
 
         struct {

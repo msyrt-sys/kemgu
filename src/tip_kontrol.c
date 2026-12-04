@@ -2189,6 +2189,22 @@ static int cesit_varyant_payload_sayi(const Dugum *cd, int vi) {
 
 /* === AST tip -> TipBilgisi cevirici === */
 
+/* [D-917] Nitelikli tip yolu `m::K` → o modul kapsamindaki sembol (DUGUM_TIP_KULLANICI ve nitelikli yapi literali
+ * ORTAK; ayni soruyu iki yerde ayri yanitlamamak icin — D-407). sol → hedef modul scope; sag_ad → o scope'taki
+ * sembol (sembol_bul_yerel: parent'a bakmaz — value-path cozumuyle ayni kapsam zinciri). Faz-1 (pre_populate)
+ * `kullan` gorunur-alias'indan ONCE calisir → yalniz GIZLI kanonik dosya-modulu builtin_scope'ta var; tip
+ * pozisyonu modulu acikca adlandirdigi icin gizli kanonige dus (tek-segment). */
+static const Sembol *yol_tip_sembol_coz(TipKontrol *tk, const Dugum *yol) {
+    Scope *msc = yol_modul_scope_coz(tk, yol->veri.yol.sol);
+    if (!msc && yol->veri.yol.sol && yol->veri.yol.sol->tip == DUGUM_TANIMLAYICI) {
+        const Sembol *km = sembol_bul_yerel(tk->builtin_scope,
+            yol->veri.yol.sol->veri.tanimlayici.metin,
+            yol->veri.yol.sol->veri.tanimlayici.uzunluk);
+        if (km && km->kategori == SEMBOL_MODUL && km->modul_scope) msc = km->modul_scope;
+    }
+    return msc ? sembol_bul_yerel(msc, yol->veri.yol.sag_ad, yol->veri.yol.sag_ad_uzunluk) : NULL;
+}
+
 TipBilgisi *ast_tip_to_bilgi(TipKontrol *tk, const Dugum *tip_d) {
     if (!tip_d) return t_hata(tk);
 
@@ -2473,29 +2489,7 @@ TipBilgisi *ast_tip_to_bilgi(TipKontrol *tk, const Dugum *tip_d) {
                 s = sembol_bul(tk->scope, yol->veri.tanimlayici.metin,
                                yol->veri.tanimlayici.uzunluk);
             } else if (yol && yol->tip == DUGUM_YOL) {
-                /* Nitelikli tip: sol → hedef modül scope; sağ_ad → o
-                 * scope'taki yapı (sembol_bul_yerel: parent'a bakmaz —
-                 * value-path çözümüyle aynı kapsam zinciri). */
-                Scope *msc = yol_modul_scope_coz(tk, yol->veri.yol.sol);
-                /* Faz-1 (pre_populate: param/dönüş imzaları) `kullan`
-                 * görünür-alias'ından ÖNCE çalışır → görünür `dizi` yok,
-                 * yalnız GİZLİ kanonik dosya-modülü builtin_scope'ta var.
-                 * Tip pozisyonu modülü açıkça adlandırdığı + modül zaten
-                 * yüklü olduğu (bir yerde kullan var) için gizli kanoniğe
-                 * düş (tek-segment; iç-içe yol görünür-alias faz-3'te). */
-                if (!msc && yol->veri.yol.sol &&
-                    yol->veri.yol.sol->tip == DUGUM_TANIMLAYICI) {
-                    const Sembol *km = sembol_bul_yerel(tk->builtin_scope,
-                        yol->veri.yol.sol->veri.tanimlayici.metin,
-                        yol->veri.yol.sol->veri.tanimlayici.uzunluk);
-                    if (km && km->kategori == SEMBOL_MODUL && km->modul_scope) {
-                        msc = km->modul_scope;
-                    }
-                }
-                if (msc) {
-                    s = sembol_bul_yerel(msc, yol->veri.yol.sag_ad,
-                                         yol->veri.yol.sag_ad_uzunluk);
-                }
+                s = yol_tip_sembol_coz(tk, yol);   /* [D-917] ortak (yapi literali de kullanir) */
             }
             {
                 int n = tip_d->veri.tip_kullanici.tip_arg_sayi;
@@ -2710,7 +2704,10 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
                                             const TipBilgisi *beklenen) {
     const char *tip_ad = d->veri.yapi_olustur.tip_ad;
     int tip_ad_uz = d->veri.yapi_olustur.tip_ad_uzunluk;
-    const Sembol *yapi_sem = sembol_bul(tk->scope, tip_ad, tip_ad_uz);
+    /* [D-917] G40: nitelikli literal `m::K { .. }` — tip annotasyonuyla AYNI cozum (yol_tip_sembol_coz). */
+    const Sembol *yapi_sem = d->veri.yapi_olustur.tip_yol
+        ? yol_tip_sembol_coz(tk, d->veri.yapi_olustur.tip_yol)
+        : sembol_bul(tk->scope, tip_ad, tip_ad_uz);
     if (!yapi_sem || yapi_sem->kategori != SEMBOL_YAPI) {
         tip_hata(tk, d, "T002", "yapi tipi tanimsiz");
         return t_hata(tk);
