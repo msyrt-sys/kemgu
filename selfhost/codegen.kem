@@ -17565,6 +17565,45 @@ işlev gtas_gorev_isaretle(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer metin_esit(dizi_al(p.a_ad, glam), "LAMBDA") == yanlış { ver 0; }
     değişken ggv: tam32 = son_cocuk(p, glam);
     eğer ggv >= 0 { gtas_topla(p, ggv, glam, ggv); }
+    eğer ggv >= 0 { drf008_tara(p, ggv, glam); }   // [D-916]
+    ver 0;
+}
+// [D-916] G22 DRF008 (Mehmet kararı 2026-12-04; C `genel_yakalama_kontrol` aynası): görev kapanışı DIŞARIDAN bir
+// REFERANS bağlamasını yakalayamaz — iç içe kapanış üzerinden dahil. Görev gövdesinde (iç lambdalar dahil)
+// PARAMETRE/DEGISKEN olarak bildirilen ad dışarıda bırakılır (C kapsam zincirinin muhafazakâr eşi: gölgeleme
+// şeklinde tanı EKSİK kalabilir, yanlış tanı üretmez). Kanala referans muaf.
+işlev drf008_bildirildi(p: &değişken Ayr, node: tam32, ad: metin) -> mantıksal {
+    eğer node < 0 { ver yanlış; }
+    değişken t: metin = dizi_al(p.a_ad, node);
+    eğer (metin_esit(t, "PARAMETRE") veya metin_esit(t, "DEGISKEN")) ve metin_esit(dizi_al(p.a_deg, node), ad) { ver doğru; }
+    değişken cb: tam32 = dizi_al(p.a_cb, node);
+    değişken cs: tam32 = dizi_al(p.a_cs, node);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        eğer drf008_bildirildi(p, dizi_al(p.cocuk, cb + i), ad) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev drf008_tara(p: &değişken Ayr, node: tam32, glam: tam32) -> tam32 {
+    eğer node < 0 { ver 0; }
+    eğer metin_esit(dizi_al(p.a_ad, node), "TANIMLAYICI") {
+        değişken ad: metin = dizi_al(p.a_deg, node);
+        eğer drf008_bildirildi(p, glam, ad) { ver 0; }
+        eğer g005_yerel_mi(p, ad) == yanlış { ver 0; }
+        değişken tn: tam32 = bag_tn(p, ad);
+        eğer tn < 0 { ver 0; }
+        eğer metin_esit(dizi_al(p.a_ad, tn), "TIP_REFERANS") ve (dizi_al(p.a_cs, tn) > 0) {
+            değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, tn));
+            // Yetki ödüncü CP006'nın alanı (C `genel_yakalama_kontrol` orada döner); kanal eşzamanlılık için muaf.
+            eğer (metin_esit(dizi_al(p.a_ad, h), "TIP_KANAL") == yanlış) ve (metin_esit(dizi_al(p.a_ad, h), "TIP_YETKI") == yanlış) { sekil_hata(p, node, "DRF008"); }
+        }
+        ver 0;
+    }
+    değişken cb: tam32 = dizi_al(p.a_cb, node);
+    değişken cs: tam32 = dizi_al(p.a_cs, node);
+    değişken i: tam32 = 0;
+    iken i < cs { drf008_tara(p, dizi_al(p.cocuk, cb + i), glam); i = i + 1; }
     ver 0;
 }
 işlev g005_lam_ptr_mi(p: &değişken Ayr, lam: tam32) -> mantıksal {

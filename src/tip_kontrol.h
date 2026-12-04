@@ -124,6 +124,7 @@ typedef struct TipKontrol {
      *   (tarama sirasinda isaretlemek ayni lambda icindeki 2. kullanimi
      *    sahte L002 yapardi). */
     int gorev_kapanis_derinlik;
+    Scope *gorev_dis_scope;   /* [D-916] gorev_baslat cagrisinin DIS kapsami (DRF008: yalniz disaridan yakalanan) */
     /* [D-575] Icinde bulunulan lambda tasima-gerektiren bir sey yakaladi mi.
      * `lambda_yakalama_isaretci` ile ayni kaydet/geri-yukle disiplini. */
     int lambda_yakalama_tasima;
