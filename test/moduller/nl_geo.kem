@@ -1,0 +1,3 @@
+// [D-917] G40 fikstür modülü: nitelikli yapı literali için genel yapı + genel işlev.
+genel yapı Nokta { genel x: tam32; genel y: tam32; }
+genel işlev topla(n: Nokta) -> tam32 { ver n.x + n.y; }

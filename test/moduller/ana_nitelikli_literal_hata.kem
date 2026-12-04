@@ -1,0 +1,10 @@
+// [D-917] G40 olumsuz: nitelikli literal yapıyı ADLANDIRILAN modülde arar (tip annotasyonuyla aynı çözüm).
+// `nl_geo::Yerel` — Yerel bu dosyada tanımlı ama nl_geo'da değil → T002 (çıplak adla bulunması yetmez);
+// `yok::Nokta` — böyle bir modül yok → T002. Self çıplak tabloya bakıp ilkini sessizce kabul ediyordu (ölçüldü).
+kullan nl_geo;
+yapı Yerel { z: tam32; }
+işlev f() -> tam32 {
+    değişken a = nl_geo::Yerel { z: 1 };
+    değişken b = yok::Nokta { x: 1, y: 2 };
+    ver 0;
+}
