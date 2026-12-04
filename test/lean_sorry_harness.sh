@@ -100,4 +100,4 @@ fi
 # Bu kapı yalnız SAYAR; tip denetimi ötekinin işidir. İkisi birbirini tamamlar:
 # `sorry`suz ama DERLENMEYEN bir dosya hiçbir şey kanıtlamaz.
 echo "=== Lean ispat borcu: $dosya dosya, 0 sorry/admit; lakefile 'require' artigi YOK ==="
-echo "    (GERÇEK tip denetimi ELLE: make calistir_lean_tam — lean/lake bu ortamda YOK)"
+echo "    (GERÇEK tip denetimi: calistir_lean_tam — [D-915] test_tumu'da; lake yoksa açıkça ATLANDI basar)"

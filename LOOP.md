@@ -333,7 +333,7 @@
 - [x] D7e2b -> D-823 (ITHAL kip ayrintisi [`-`/`*`/`{`/`olarak`] + ITHAL/YENIDEN imza kaynagina `kullan`/`genel kullan`
       olarak doner + yukleyici arayuzden gelen modulun ithalatini KAYNAK dizinine gore cozer; 34 programda 45 modul arayuzden,
       kaynaga dusen 6 modulun 6'si JENERIK). JENERIK ayri madde: D7e2c.
-- [ ] D7e2c [L] ⏸ KARAR BEKLIYOR (A2, Mehmet) — muhafazakar secim uygulandi: JENERIK arayuz kaynaga duser (D-824 Gunluk).
+- [x] D7e2c [L] ✓ D-915 KARAR (Mehmet, 2026-12-04): muhafazakar secim KALICI — gizli yardimci cagiran jenerik govde kaynaga duser; gizli adlar arayuze yazilmaz (kapsulleme korunur, bedel yalniz derleme suresi). ESKI: ⏸ KARAR BEKLIYOR (A2, Mehmet) — muhafazakar secim uygulandi: JENERIK arayuz kaynaga duser (D-824 Gunluk).
       JENERIK arayuz tuketimi: K4 `KAYNAK` kaydi (jenerik bildirimin kaynak metni, kacisli; iki derleyicide
       BAYT BAYT ayni) + govdenin cagirdigi GIZLI yardimcilar. ⚠ A2 ACIK KARAR (Mehmet): gizli yardimcilari arayuze
       `gizli` isaretli ISLEV kaydi olarak yazmak modulun ic adlarini arayuze tasir; muhafazakar alternatif — gizli
@@ -365,7 +365,7 @@
       (`cagri_hedef`). D-728 metot denetimi de ayni cozumu kullaniyor (referans alici). Fikstur tc65.
 - [x] D8c -> D-369 (T030/T031 bound) + D-727 (bound uzerinden metot).
 - [x] D8d -> D-725 + D-729 (monomorfizasyonda alici tipinden "<Tip>.<metod>").
-- [ ] D8e [L] ERTELENDI (KARAR 2026-11-06): surucu cokbicimliligi `çeşit`+`eşleş` ile (kapali kume +
+- [ ] D8e [L] ERTELENDI (KARAR 2026-11-06; D-915'te YENIDEN TEYIT 2026-12-04 — `çeşit`+`eşleş` ihtiyaci karsiliyor, gercek dinamik dispatch ihtiyaci olculmeden acilmaz): surucu cokbicimliligi `çeşit`+`eşleş` ile (kapali kume +
       M001). Gercek ihtiyac olculurse acilir. Eski metin: DINAMIK dispatch (vtable) — ayri bir KARAR (ozellik nesnesi sozdizimi ve sahiplik
       kurali Mehmet'te). Statik dispatch bitti (D-729); oneri: once gercek bir kullanim ihtiyaci olcmek.
 - [x] D8f -> D-728 + D-730 (metot cagrisi + alan T009 parite; generic yollar D-727'li C ile birebir).
@@ -419,7 +419,7 @@
       kapi `calistir_spark_imaj_denetimi`); LOOP guncellenmemisti — D-826'da olculdu.
 - [ ] E1c [-] ERTELENDI (KARAR 2026-11-06): x86 PC yolunda cikti cerceve tamponunda; ikinci makine gereksiz.
       Eski metin: Seri yakalama duzenegi — IKINCI MAKINE.
-- [ ] E1d [M] ⏸ FIZIKSEL (kullanici eylemi): Spark'ta imaji acmak (kexec Linux'u dusurur; seri okuyucu gerekir).
+- [ ] E1d [M] ⏸ ERTELENDI (D-915 KARAR 2026-12-04: seri kablolu kurulum olana kadar; x86 dizustu ARM zayif bellegini olcemez) FIZIKSEL (kullanici eylemi): Spark'ta imaji acmak (kexec Linux'u dusurur; seri okuyucu gerekir).
       Fiziksel taban kosum (SMP QUEUE OK, toplam=20540).
 - [ ] E1e [M] ⏸ FIZIKSEL (E1d'ye bagli). Bariyer sabotaji + sonucu D-490'a yaz.
 - [x] E2a-E2e -> CODEX DALGA 18-20 (D-826'da olculdu; kapilar test_tumu'da): `calistir_arm_smp` · `_kilit` · `_ipi`
@@ -763,7 +763,7 @@
       C6-002 [S] self: `s.xs = []` (Dizi<Cesit> alani) sonraki payload'i bozuyor.
       C6-004 [S] self: yapi dizisi literalini dogrudan `ver [R{..}]` -> alanlar bozuk.
       Sonra: dalga 6 dolanmalarini kaldir (codex6_bulgular.md "kalan dolanmalar").
-- [ ] F1a [L] ⏸ ARAC GEREKIR (D-913 olcumu): Spark'ta Lean arac zinciri YOK (`lake`/`lean`/`elan` yok; proje `leanprover/lean4:v4.29.0` pinliyor) → ispat yazilsa DERLENEMEZ/dogrulanamaz. Kullanici eylemi: elan + v4.29.0 kurulumu (ag indirmesi). F1b-F1f ayni on kosulda. DRF V2: per-thread bolgeler (mevcut L0/L1 lemmalarina EN YAKIN olan;
+- [ ] F1a [L] (D-915: Lean 4.29.0 Spark'ta KURULDU — elan 4.5.0; proje sifirdan 33 is, 0 hata, ~6 sn; `calistir_lean_tam` artik test_tumu'da. On kosul KALKTI.) DRF V2: per-thread bolgeler (mevcut L0/L1 lemmalarina EN YAKIN olan;
       once bu onerilir).
 - [ ] F1b [L] DRF V2: tam-dil kapsami.
 - [ ] F1c [L] DRF V2: operasyonel/runtime tanik.
@@ -5505,3 +5505,4 @@
 - 2026-12-03 D-912: E4e-s cekirdek tarafi. (1) NEGATIF: konak bolge BASLIGI icin is parcacigi-yerel havuz (64 girdi) olculdu — 0,53-0,54 vs 0,54-0,56 sn, gurultu icinde → D-430 geregi GERI ALINDI (ASan UAF gorunurlugunu da azaltirdi). (2) `kem_heap.kem` `kdl_bolge_olustur` TEMBEL blok (konak D-910 aynasi): bas = 0, blok_sayisi = 0; `kdl_bolge_ayir` bos bolgeyi zaten ele aliyordu, `kem_tahliye.kem` okuyuculari (kullanim/bayt/icerir/ekle) de (olculdu; `ekle` bos ust'te alt'in listesini devralir — konak `kdl_bolge_birlestir` ile ayni anlam). Olcum `calistir_bm_x86_acilis_suresi`: self cekirdek konuk 555 → 522 ms, host 649 → 601 ms; C cekirdek degismedi (~478; C olu ρ_yerel'i zaten dusuruyor, D-827) — fark self'in olu bolge acilisiydi. ⛔ TAM TAKIM: 7 cekirdek heap kapisi KIRMIZI (tcp_verim_c olcekli/olceksiz, tcp_secenek, tcp_kayip, e1000, nic_matris, kabuk_tahliye). Ikisi sinif: (a) ilk-kullanim doymasi olcum penceresine kaydi (+65584 = bir blok; E4e/D-852 gecmisi); (b) `kabuk_tahliye` 150 turda +327920 (5 blok) — doyma degil BUYUME. Olasi kok (kod okundu, ayrica olculmedi): `kem_heap_ayir` ILK-UYUM ve bloku BOLMEDEN verir; esgudumlu "baslik 16 + blok 64K" LIFO duzeni bozulunca 16 baytlik bolge basliklari serbest listedeki 64 KB bloklari butunuyle alabiliyor (parcalanma). Cekirdek degisikligi GERI ALINDI; konak D-910/D-911 etkilenmez (glibc boyut siniflari).
 - 2026-12-03 D-913: Sirada taramasi. E4q KAPANDI (hedef "C ile fark ~5,5×" → ~1,6×; D-909 karma dizin, D-910 tembel konak blogu, D-911 relaxed sayaclar). F1a-F1f: Spark'ta Lean arac zinciri yok (olculdu: lake/lean/elan PATH'te ve ~/.elan'da yok) → ispat isi dogrulanamaz; kurulum ag indirmesi gerektirdigi icin kullanici eylemi olarak isaretlendi. Kalan acik maddelerin tamami karar (D7e2c, D7c2, D8e, G22, G40), fiziksel (E1d/E1e), ertelenmis (E1c), yol haritasi/Codex (E4), uretilemeyen (G37b kalan) ya da arac bekleyen (F1*).
 - 2026-12-03 D-914: G37b kalan belirtiler icin agir yuk denemesi: `calistir_kem_os_pc_matris_gpt` 120 mesgul surec / 20 cekirdek (6× asiri abonelik) altinda 920 sn, 36/36 MATRIS OK, `KABUK HATA ahci MSI` YOK (60 surecte de yoktu). Gozlem Codex takimiyla es zamanli koşuda goruldu (CPU disinda bellek/G/C baskisi olasi; olculmedi). Uretilemeyen belirti icin kod degisikligi yapilmadi (D-515); madde kapatildi, tekrarlanirsa seri/gunluk kaydiyla yeni madde. ARAC NOTU: `pkill -f yuk.py` kendi kabugunu da oldurdu (komut satirinda ayni metin) → rc=144 ve sonraki grep'ler kosmadi; desen icin `pkill -f 'python3 /tmp/.*/yuk.py'` kullan.
+- 2026-12-04 D-915: Mehmet kararlari (Claude onerileri onaylandi). Lean 4.29.0 Spark'a kuruldu (elan 4.5.0, resmi kurucu; varsayilan toolchain v4.29.0) → `proofs/drf-v2-lean` sifirdan 33 is 0 hata ~6 sn; `calistir_lean_tam` test_tumu'ya baglandi (lake yoksa ACIK "ATLANDI" — CI), lean_sorry'deki bayat "lean/lake bu ortamda YOK" notu duzeltildi. D7e2c KAPANDI (muhafazakar secim kalici). D8e ertelemesi teyit. E1d/E1e ertelendi (seri kablolu kurulum yok). Onaylanan diger kararlar ayri PR'larda: G22 → DRF008, G40 → nitelikli yapi literali, D7c2 → kademeli (once uyari), kem_heap → bolme/boyut sinifi.

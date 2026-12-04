@@ -12,6 +12,7 @@
 # HICBIRI Mathlib'i import etmiyor (tum importlar ic: `Kemgu.*`) -> bagimlilik
 # bildirim artigiydi. Kaldirilinca proje CEVRIMDISI 45 saniyede derleniyor.
 #
+# [D-915] ARTIK `test_tumu`ya BAGLI: Spark'ta Lean 4.29.0 kurulu (elan). ESKI NOT:
 # ⚠ `test_tumu`ya BAGLANMADI (bilincli): lean/lake bu depoda WSL'de DEGIL,
 #   Windows'ta (~/.elan/bin) kurulu; takim WSL'de kosuyor. Opt-in hedef olarak
 #   durur — kuruluysa kosar, degilse ACIKCA bildirip atlar (D-453'un QEMU
