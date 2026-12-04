@@ -7,7 +7,6 @@ calistir_bm_x86_rtc_self_*	RTC stres örnekleri (self derleyici); şemsiye calis
 calistir_disk_denetimi	takım SONRASI disk sızıntı denetimi; kendisi test_tumu_olcum koşturur (özyineleme)
 calistir_drf_lean_proof	Lean ispatları opt-in (Makefile: "test_tumu zincirine eklenmez — C ve Lean tarafı izole")
 calistir_lean_aksiyom	Lean opt-in (lean/lake PATH'te yoksa atlar)
-calistir_lean_tam	Lean opt-in (D-529/D-548/D-549: WSL fs'te UNC cwd)
 calistir_kem_os_x86	D-701: QEMU yoksa SERT hata verir; x86 kapsamı calistir_bm_x86_* kapılarıyla takımda
 calistir_kem_os_dtb_arm	ARM DTB iki bellek boyutu kanıtı; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
 calistir_panik_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)

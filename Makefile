@@ -5268,6 +5268,9 @@ calistir_anahtar_kelime_kapisi:
 # [D-529] Lean ispatlari GERCEKTEN derleniyor mu? `lean_sorry` yalniz SAYAR;
 # sorry'suz ama derlenmeyen dosya hicbir sey kanitlamaz. test_tumu'ya BAGLI
 # DEGIL (opt-in): lean/lake bu depoda Windows'ta kurulu, takim WSL'de kosuyor.
+# [D-915] Mehmet karari (2026-12-04): Spark'ta Lean 4.29.0 kurulu (elan) → ispatlar her tam takimda
+# GERCEKTEN derlenir (~6 sn). Lake olmayan ortamda (CI) kapi ACIKCA "lake YOK — ATLANDI" basar (sessiz degil).
+test_tumu: calistir_lean_tam
 calistir_lean_tam:
 	@bash test/lean_tam_harness.sh
 
