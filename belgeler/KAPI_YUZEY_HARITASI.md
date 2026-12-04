@@ -9,7 +9,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | dizin | kapı | kapılar |
 |---|---|---|
 | `drivers/acilis` | 108 | baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+102) |
-| `drivers/acpi` | 111 | baremetal_diff, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+105) |
+| `drivers/acpi` | 112 | alan_uyari, baremetal_diff, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki (+106) |
 | `drivers/ag` | 124 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+118) |
 | `drivers/ahci` | 113 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+107) |
 | `drivers/bellek` | 108 | baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+102) |
@@ -18,19 +18,19 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/duzenle` | 85 | bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca, bm_x86_ag_pc (+79) |
 | `drivers/ekran` | 142 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+136) |
 | `drivers/elf` | 110 | arm_fd, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+104) |
-| `drivers/fs` | 136 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+130) |
+| `drivers/fs` | 137 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+131) |
 | `drivers/girdi` | 104 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+98) |
 | `drivers/nvme` | 113 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+107) |
-| `drivers/ortak` | 145 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+139) |
+| `drivers/ortak` | 146 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+140) |
 | `drivers/pci` | 109 | baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+103) |
-| `drivers/ps2` | 109 | asan_denetim, baremetal_diff, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki (+103) |
+| `drivers/ps2` | 110 | alan_uyari, asan_denetim, baremetal_diff, birim, bm_x86_acilis_suresi, bm_x86_ag_arac (+104) |
 | `drivers/sim` | 1 | chatgpt_kopru |
 | `drivers/smp` | 108 | baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+102) |
 | `drivers/usb` | 113 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+107) |
 | `drivers/uygulama` | 86 | bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca, bm_x86_ag_pc (+80) |
 | `drivers/virtio` | 4 | checker_diff, self_driver, surucu_diff, surucu_kosum |
 | `drivers/zaman` | 111 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+105) |
-| `kütüphane` | 3 | birim, checker_diff, modul_codegen |
+| `kütüphane` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
 | `runtime` | 136 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+130) |
 | `runtime/kullanici/x86_64` | 87 | arm_fd, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+81) |
 | `runtime/mimari/arm64` | 54 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+48) |
@@ -55,11 +55,11 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/kaydirma` | 1 | sifir_bolme |
 | `test/kullanici` | 86 | arm_smp_paralel, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+80) |
 | `test/lex_korpus` | 3 | dizi_sinir_test, lexer_diff, self_driver |
-| `test/moduller` | 3 | birim, checker_diff, modul_codegen |
-| `test/moduller/f005/sag` | 92 | asan_denetim, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+86) |
-| `test/moduller/f005/sol` | 92 | asan_denetim, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+86) |
-| `test/moduller/ic` | 3 | birim, checker_diff, modul_codegen |
-| `test/moduller/ye2` | 3 | birim, checker_diff, modul_codegen |
+| `test/moduller` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
+| `test/moduller/f005/sag` | 93 | alan_uyari, asan_denetim, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki (+87) |
+| `test/moduller/f005/sol` | 93 | alan_uyari, asan_denetim, birim, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki (+87) |
+| `test/moduller/ic` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
+| `test/moduller/ye2` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
 | `test/olcum` | 2 | eszamanli_kosum, stdlib_check |
 | `test/olu_bolge` | 1 | olu_bolge |
 | `test/ornekler` | 142 | arm64_test, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+136) |

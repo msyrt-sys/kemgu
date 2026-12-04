@@ -71,6 +71,10 @@ typedef struct TipKontrol {
     const Dugum *aktif_islev;      /* [D-727] govdesi denetlenen islev (generic bound metot cozumu) */
     UygulaTablosu uygulamalar;     /* (Tip, Ozellik) -> impl registry */
     int hata_sayisi;
+    /* [D-919] D7c2 1. adim: uyari (U045) yalniz --check/--checkdump'ta ACIK;
+     * --llvm ve LSP'de 0 (derleme gunlugu gurultusu yok). Sayac hata_sayisi'na KATILMAZ. */
+    int uyari_etkin;
+    int uyari_sayisi;
     const char *dosya_adi;
     const char *kaynak;
     /* === Linear Types Spec V1 takibi === */
