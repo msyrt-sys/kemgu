@@ -6,9 +6,9 @@
 // ile sağlar. kdl_bare_heap.c'de bu ikisi `#ifndef KEMGU_KEM_MALLOC` ile devre
 // dışı (memcpy/memset/kdl_global_bolge_al/kdl_dizi orada KALIR — K4).
 //
-// Model (C kdl_bare_heap ile birebir): her tahsis 16-hizalı, {boyut, sonraki}
+// Model (C kdl_bare_heap ile aynı başlık düzeni; seçim/bölme/birleştirme D-918'de ayrıştı): her tahsis 16-hizalı, {boyut, sonraki}
 // 16-baytlık header. free() bloğu LIFO serbest-listeye iter; malloc() önce
-// ilk-uyan serbest bloğu arar (F4.3 per-iter region-free frame'lerini geri
+// en-uygun serbest bloğu arar ([D-918]; D-260'ta ilk-uyumdu) (F4.3 per-iter region-free frame'lerini geri
 // kazanır → sınırlı 64KB heap'te döngü OOM'unu önler), yoksa bump'lar.
 // Çıplak = güvensiz-tier → ham-pointer (inttoptr/ptrtoint/deref) + küresel
 // erişimi explicit `güvensiz {}` gerektirmez.
@@ -35,7 +35,13 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     eğer istek == 0 { istek = 1; }               // 0-bayt → benzersiz geçerli ptr
     değişken toplam: tam64 = ((istek + 31) / 16) * 16;   // header(16)+istek, 16-hizalı
 
-    // 1) Serbest-liste ilk-uyum (header'ı KORU → böl/küçült yok, bloğu bütün ver).
+    // 1) Serbest-liste EN-UYGUN (best-fit) [D-918], gerekirse BÖLEREK.
+    // İlk-uyum (D-260) LIFO listede 16 baytlık bölge başlığı isteğine serbest 64 KB bloğu bütünüyle
+    // verebiliyordu (parçalanma; D-912 tembel blokla kırılan 7 kapının 6'sının kökü buydu — D-918 ölçümü). En-uygun en küçük yeterli bloğu
+    // seçer, tam eşleşmede erken çıkar; artan büyükse BÖLER (aşağıda).
+    değişken en_onceki: tam64 = 0;
+    değişken en_cur: tam64 = 0;
+    değişken en_boyut: tam64 = 0;
     değişken onceki: tam64 = 0;
     değişken cur: tam64 = kem_bos;
     iken cur != 0 {
@@ -44,17 +50,44 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
         değişken hnext_p: *tam64 = (cur + 8) olarak *tam64;       // header.sonraki @ +8
         değişken bnext: tam64 = *hnext_p;
         eğer bsize >= toplam {
-            eğer onceki == 0 {
-                kem_bos = bnext;                                  // liste başından çıkar
+            eğer en_cur == 0 veya bsize < en_boyut {
+                en_onceki = onceki;
+                en_cur = cur;
+                en_boyut = bsize;
+                eğer bsize == toplam { cur = 0; }                 // tam eşleşme → dur
             }
-            değilse {
-                değişken op_p: *tam64 = (onceki + 8) olarak *tam64;
-                *op_p = bnext;                                    // önceki.sonraki = bnext
-            }
-            ver (cur + 16) olarak *tam8;                          // blok + header
         }
-        onceki = cur;
-        cur = bnext;
+        eğer cur != 0 {
+            onceki = cur;
+            cur = bnext;
+        }
+    }
+    eğer en_cur != 0 {
+        // [D-918] BÖLME: artan ≥ 64 bayt ise bloğun KUYRUĞU verilir; baş kısım boyutu küçülerek listede KALIR
+        // (yeniden bağlama gerekmez). BİRLEŞTİRME BİLEREK YOK: iade'de liste taraması (O(n)) kullanıcı
+        // süreçlerinde (`nc` 1 MiB boru) aktarımı zaman aşımına düşürdü (bm_x86_ag_arac -110, 3/3) ve heap
+        // tavanına hiçbir katkısı yoktu (ölçüldü: bölmeli/birleştirmeli tavan birebir aynı).
+        değişken kalan: tam64 = en_boyut - toplam;
+        eğer kalan >= 64 {
+            değişken ebs_p: *tam64 = en_cur olarak *tam64;
+            *ebs_p = kalan;
+            değişken kuyruk: tam64 = en_cur + kalan;
+            değişken ks_p: *tam64 = kuyruk olarak *tam64;
+            *ks_p = toplam;
+            değişken kn_p: *tam64 = (kuyruk + 8) olarak *tam64;
+            *kn_p = 0;
+            ver (kuyruk + 16) olarak *tam8;
+        }
+        değişken enx_p: *tam64 = (en_cur + 8) olarak *tam64;
+        değişken en_next: tam64 = *enx_p;
+        eğer en_onceki == 0 {
+            kem_bos = en_next;                                    // liste başından çıkar
+        }
+        değilse {
+            değişken op_p: *tam64 = (en_onceki + 8) olarak *tam64;
+            *op_p = en_next;                                      // önceki.sonraki = sonraki
+        }
+        ver (en_cur + 16) olarak *tam8;                           // blok + header
     }
 
     // 2) Bump tahsis (sınır + OOM korumalı; bump zaten 16-hizalı, toplam 16-katı).
@@ -75,7 +108,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     eğer pa == 0 { ver; }
     değişken h: tam64 = pa - 16;                 // header
     değişken hn_p: *tam64 = (h + 8) olarak *tam64;
-    *hn_p = kem_bos;                             // header.sonraki = eski baş (LIFO it)
+    *hn_p = kem_bos;
     kem_bos = h;
 }
 
@@ -104,6 +137,9 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
 }
 
 // kdl_bolge_olustur() -> KdlBolge* : yeni bölge (KdlBolge + ilk 64KB blok).
+// [D-918] TEMBEL blok (D-912) YENİDEN denendi: en-uygun ayırıcıyla 7 kapının 6'sı yeşile döndü ama
+// `bm_x86_kabuk_tahliye` hâlâ büyüyor (150 turda +5, 300 turda +7 blok; bölme + birleştirme eklemek de
+// değiştirmedi → kök parçalanma DEĞİL). Ölçülmeden açıklanamayan büyüme göndermiyoruz → blok yine HEMEN alınır.
 çıplak işlev kdl_bolge_olustur() -> *tam8 {
     değişken b: *tam8 = malloc(16);
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
