@@ -548,6 +548,7 @@ static int mode_check(const char *kaynak, const char *dosya_adi) {
         Scope *g = scope_olustur(a, SCOPE_GLOBAL, NULL);
         TipKontrol tk;
         tip_kontrol_baslat(&tk, a, g, dosya_adi, kaynak);
+        tk.uyari_etkin = 1;   /* [D-919] D7c2 1. adim: U045 yalniz --check'te (stderr) */
         tip_kontrol_program(&tk, prog);
         tk_hata = tk.hata_sayisi;
 
@@ -606,6 +607,10 @@ static int mode_checkdump(const char *kaynak, const char *dosya_adi) {
         Scope *g = scope_olustur(a, SCOPE_GLOBAL, NULL);
         TipKontrol tk;
         tip_kontrol_baslat(&tk, a, g, dosya_adi, kaynak);
+        /* [D-919] U045 BILEREK KAPALI: --checkdump self --check ile birebir
+         * karsilastirilir ve self ice aktarilan islevin `esles` baglamasinin yapi
+         * tipini bilmedigi icin uyarinin yalniz bir kismini uretebilir (olculdu:
+         * 249 dosyanin 169'unda eksik). Uyari insan icin --check stderr'indedir. */
         tip_kontrol_program(&tk, prog);
         WcetKontrol wk;
         wcet_kontrol_baslat(&wk, a, g, dosya_adi, kaynak);

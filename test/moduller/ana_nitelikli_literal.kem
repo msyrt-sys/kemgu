@@ -1,0 +1,10 @@
+// [D-917] G40 (Mehmet kararı 2026-12-04): NİTELİKLİ YAPI LİTERALİ `m::K { .. }`. Öncesinde nitelikli tip ve
+// nitelikli çağrı çalışıyor ama literal iki ayrıştırıcıda P082 alıyordu. Şekiller: modül adıyla · takma adla ·
+// fonksiyon argümanında doğrudan literal. POZİTİF: çıplak literal (seçili import) yanında çalışmaya devam eder.
+kullan nl_geo;
+kullan nl_geo olarak g;
+işlev main() -> tam32 {
+    değişken a: nl_geo::Nokta = nl_geo::Nokta { x: 10, y: 2 };
+    değişken b: g::Nokta = g::Nokta { x: 20, y: 0 };
+    ver nl_geo::topla(a) + g::topla(b) + nl_geo::topla(nl_geo::Nokta { x: 7, y: 3 });
+}

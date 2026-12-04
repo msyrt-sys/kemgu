@@ -23,6 +23,8 @@ void tip_kontrol_baslat(TipKontrol *tk, Arena *a, Scope *global,
     tk->aktif_islev = NULL;   /* [D-727] alanlar TEK TEK baslatiliyor (D-504) */
     uygula_tablosu_baslat(&tk->uygulamalar);
     tk->hata_sayisi = 0;
+    tk->uyari_etkin = 0;
+    tk->uyari_sayisi = 0;
     tk->guvensiz_baglam = 0;
     /* [D-505] ⚠ BU ALANLAR BASLATILMAZSA COP OLUR: TipKontrol tek tek
      * baslatiliyor (memset/arena_ayir_sifir DEGIL) -> eklenen her alan
@@ -850,6 +852,26 @@ static int alan_gizli_disaridan(const TipKontrol *tk, const Sembol *yapi_sem,
     return 1;
 }
 
+/* [D-919] D7c2 1. adim (Mehmet karari: kademeli goc, once UYARI). alan_gizli_disaridan'in
+ * SAYDAM (opak OLMAYAN) yapi karsiligi: alan varsayilan gizli olunca T045 alacak erisim
+ * bugun U045 UYARISI alir (olumcul degil). Kosullar opak yuklemle birebir (dosya-modulu,
+ * modul disindan, `genel` isaretsiz alan) — tek fark opak_mi. */
+#define U045_MESAJ "yapi alani 'genel' degil: alanlar varsayilan gizli olunca (D7c2) " \
+    "modul disindan erisilemeyecek; alani 'genel' isaretle"
+static int alan_ileride_gizli(const TipKontrol *tk, const Sembol *yapi_sem,
+                              const Sembol *alan) {
+    if (!tk->uyari_etkin) return 0;
+    if (!yapi_sem || !yapi_sem->yapi_scope || !alan || alan->genel) return 0;
+    const Dugum *yd = yapi_sem->ast_dugumu;
+    if (!yd || yd->tip != DUGUM_YAPI || yd->veri.yapi.opak_mi) return 0;
+    const Scope *msc = yapi_sem->yapi_scope->parent;
+    if (!msc || !msc->dosya_modulu) return 0;
+    for (const Scope *s = tk->scope; s; s = s->parent) {
+        if (s == msc) return 0;
+    }
+    return 1;
+}
+
 /* D-315 (V2.1): erisim nesnesi BASIT bir baglama mi? (s.x -> s'nin sembolu).
  * Gecici deger / ic-ice erisim -> NULL (kismi tasima muhafazakar reddedilir). */
 static Sembol *erisim_baglama_sembolu(TipKontrol *tk, const Dugum *nesne) {
@@ -1147,6 +1169,15 @@ void tip_hata(TipKontrol *tk, const Dugum *d,
     tk->hata_sayisi++;
     hata_raporla(tk->dosya_adi, tk->kaynak,
                  d->satir, d->sutun, kod, mesaj, NULL);
+}
+
+/* [D-919] D7c2 1. adim: olumcul olmayan tani (yalniz uyari_etkin iken). */
+static void tip_uyari(TipKontrol *tk, const Dugum *d,
+                      const char *kod, const char *mesaj) {
+    if (!tk || !d || !tk->uyari_etkin) return;
+    tk->uyari_sayisi++;
+    uyari_raporla(tk->dosya_adi, tk->kaynak,
+                  d->satir, d->sutun, kod, mesaj, NULL);
 }
 
 /* === Yardimci: hata tipi === */
@@ -2189,6 +2220,22 @@ static int cesit_varyant_payload_sayi(const Dugum *cd, int vi) {
 
 /* === AST tip -> TipBilgisi cevirici === */
 
+/* [D-917] Nitelikli tip yolu `m::K` → o modul kapsamindaki sembol (DUGUM_TIP_KULLANICI ve nitelikli yapi literali
+ * ORTAK; ayni soruyu iki yerde ayri yanitlamamak icin — D-407). sol → hedef modul scope; sag_ad → o scope'taki
+ * sembol (sembol_bul_yerel: parent'a bakmaz — value-path cozumuyle ayni kapsam zinciri). Faz-1 (pre_populate)
+ * `kullan` gorunur-alias'indan ONCE calisir → yalniz GIZLI kanonik dosya-modulu builtin_scope'ta var; tip
+ * pozisyonu modulu acikca adlandirdigi icin gizli kanonige dus (tek-segment). */
+static const Sembol *yol_tip_sembol_coz(TipKontrol *tk, const Dugum *yol) {
+    Scope *msc = yol_modul_scope_coz(tk, yol->veri.yol.sol);
+    if (!msc && yol->veri.yol.sol && yol->veri.yol.sol->tip == DUGUM_TANIMLAYICI) {
+        const Sembol *km = sembol_bul_yerel(tk->builtin_scope,
+            yol->veri.yol.sol->veri.tanimlayici.metin,
+            yol->veri.yol.sol->veri.tanimlayici.uzunluk);
+        if (km && km->kategori == SEMBOL_MODUL && km->modul_scope) msc = km->modul_scope;
+    }
+    return msc ? sembol_bul_yerel(msc, yol->veri.yol.sag_ad, yol->veri.yol.sag_ad_uzunluk) : NULL;
+}
+
 TipBilgisi *ast_tip_to_bilgi(TipKontrol *tk, const Dugum *tip_d) {
     if (!tip_d) return t_hata(tk);
 
@@ -2473,29 +2520,7 @@ TipBilgisi *ast_tip_to_bilgi(TipKontrol *tk, const Dugum *tip_d) {
                 s = sembol_bul(tk->scope, yol->veri.tanimlayici.metin,
                                yol->veri.tanimlayici.uzunluk);
             } else if (yol && yol->tip == DUGUM_YOL) {
-                /* Nitelikli tip: sol → hedef modül scope; sağ_ad → o
-                 * scope'taki yapı (sembol_bul_yerel: parent'a bakmaz —
-                 * value-path çözümüyle aynı kapsam zinciri). */
-                Scope *msc = yol_modul_scope_coz(tk, yol->veri.yol.sol);
-                /* Faz-1 (pre_populate: param/dönüş imzaları) `kullan`
-                 * görünür-alias'ından ÖNCE çalışır → görünür `dizi` yok,
-                 * yalnız GİZLİ kanonik dosya-modülü builtin_scope'ta var.
-                 * Tip pozisyonu modülü açıkça adlandırdığı + modül zaten
-                 * yüklü olduğu (bir yerde kullan var) için gizli kanoniğe
-                 * düş (tek-segment; iç-içe yol görünür-alias faz-3'te). */
-                if (!msc && yol->veri.yol.sol &&
-                    yol->veri.yol.sol->tip == DUGUM_TANIMLAYICI) {
-                    const Sembol *km = sembol_bul_yerel(tk->builtin_scope,
-                        yol->veri.yol.sol->veri.tanimlayici.metin,
-                        yol->veri.yol.sol->veri.tanimlayici.uzunluk);
-                    if (km && km->kategori == SEMBOL_MODUL && km->modul_scope) {
-                        msc = km->modul_scope;
-                    }
-                }
-                if (msc) {
-                    s = sembol_bul_yerel(msc, yol->veri.yol.sag_ad,
-                                         yol->veri.yol.sag_ad_uzunluk);
-                }
+                s = yol_tip_sembol_coz(tk, yol);   /* [D-917] ortak (yapi literali de kullanir) */
             }
             {
                 int n = tip_d->veri.tip_kullanici.tip_arg_sayi;
@@ -2710,7 +2735,10 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
                                             const TipBilgisi *beklenen) {
     const char *tip_ad = d->veri.yapi_olustur.tip_ad;
     int tip_ad_uz = d->veri.yapi_olustur.tip_ad_uzunluk;
-    const Sembol *yapi_sem = sembol_bul(tk->scope, tip_ad, tip_ad_uz);
+    /* [D-917] G40: nitelikli literal `m::K { .. }` — tip annotasyonuyla AYNI cozum (yol_tip_sembol_coz). */
+    const Sembol *yapi_sem = d->veri.yapi_olustur.tip_yol
+        ? yol_tip_sembol_coz(tk, d->veri.yapi_olustur.tip_yol)
+        : sembol_bul(tk->scope, tip_ad, tip_ad_uz);
     if (!yapi_sem || yapi_sem->kategori != SEMBOL_YAPI) {
         tip_hata(tk, d, "T002", "yapi tipi tanimsiz");
         return t_hata(tk);
@@ -2736,6 +2764,8 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
                 "yapi alani 'genel' degil (modul disindan kurulamaz)");
             hata = 1;
         }
+        else if (alan_ileride_gizli(tk, yapi_sem, alan))   /* [D-919] */
+            tip_uyari(tk, aa, "U045", U045_MESAJ);
         /* Generic substitusyon (beklenen Kutu<tam32> ise alan T -> tam32) */
         TipBilgisi *alan_tipi = generic_var
             ? substitusyon(tk, alan->tip, yapi_sem, beklenen)
@@ -5052,6 +5082,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     "yapi alani 'genel' degil (modul disindan erisilemez)");
                 return t_hata(tk);
             }
+            if (alan_ileride_gizli(tk, yapi_sem, alan))   /* [D-919] */
+                tip_uyari(tk, d, "U045", U045_MESAJ);
             /* D-313 (Linear V2) — KISMİ TAŞIMA YASAĞI: lineer bir yapının
              * LINEER alanını dışarı okumak UNSOUND olurdu. Okunan değer kendi
              * başına tüketilmesi gereken bir lineer bağlama olur; yapı da hâlâ
@@ -7139,6 +7171,8 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                                     tip_hata(tk, desen, "T045",
                                         "yapi alani 'genel' degil (modul "
                                         "disindan desende acilamaz)");
+                                else if (alan_ileride_gizli(tk, ysem, alan))  /* [D-919] */
+                                    tip_uyari(tk, desen, "U045", U045_MESAJ);
                                 Sembol fs;
                                 memset(&fs, 0, sizeof(fs));
                                 fs.ad = fad;

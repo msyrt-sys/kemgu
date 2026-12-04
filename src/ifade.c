@@ -598,6 +598,19 @@ static Dugum *parse_sonek_op(Parser *p, Dugum *sol) {
                                        sag_tok.baslangic, sag_tok.uzunluk);
                 yeni->veri.yol.sag_ad_uzunluk = sag_tok.uzunluk;
             }
+            /* [D-917] G40 (Mehmet karari 2026-12-04): NITELIKLI YAPI LITERALI `m::K { x: 1 }`. Nitelikli tip ve
+             * nitelikli cagri calisiyordu ama literal yalniz ciplak adla kurulabiliyordu (P082). Tip adi SON
+             * segmenttir (kod uretimi modul yapilarini ciplak adla kaydeder); yol tip denetimi icin `tip_yol`da.
+             * Konum en soldaki segmenttir (ciplak literalle ayni: tip adinin basladigi yer). */
+            if (yeni && p->yapi_olusturma_izni && parser_eslesir(p, TOK_SOL_SUSLU)) {
+                const Dugum *ilk = yeni;
+                while (ilk && ilk->tip == DUGUM_YOL) ilk = ilk->veri.yol.sol;
+                int ys = ilk ? ilk->satir : yeni->satir, yu = ilk ? ilk->sutun : yeni->sutun;
+                Dugum *id = dugum_tanimlayici(p->arena, yeni->veri.yol.sag_ad, yeni->veri.yol.sag_ad_uzunluk, ys, yu);
+                Dugum *yo = parse_yapi_olusturma(p, id);
+                if (yo) yo->veri.yapi_olustur.tip_yol = yeni;
+                return yo;
+            }
             return yeni;
         }
 

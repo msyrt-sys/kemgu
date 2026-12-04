@@ -53,7 +53,8 @@ static int satir_uzunlugu_bul(const char *satir_bas) {
     return uz;
 }
 
-void hata_raporla(
+static void raporla_ic(
+    const char *onek,
     const char *dosya_adi,
     const char *kaynak,
     int satir,
@@ -73,7 +74,7 @@ void hata_raporla(
     int s = satir;
     while (s >= 10) { satir_genislik++; s /= 10; }
 
-    fprintf(stderr, "hata[%s]: %s\n", kod, mesaj);
+    fprintf(stderr, "%s[%s]: %s\n", onek, kod, mesaj);
     fprintf(stderr, "%*s--> %s:%d:%d\n", satir_genislik + 1, "", dosya_adi, satir, sutun);
     fprintf(stderr, "%*s|\n", satir_genislik + 1, "");
 
@@ -94,4 +95,16 @@ void hata_raporla(
     }
 
     fprintf(stderr, "\n");
+}
+
+void hata_raporla(const char *dosya_adi, const char *kaynak, int satir, int sutun,
+                  const char *kod, const char *mesaj, const char *ipucu) {
+    raporla_ic("hata", dosya_adi, kaynak, satir, sutun, kod, mesaj, ipucu);
+}
+
+/* [D-919] D7c2 1. adim: OLUMCUL OLMAYAN tani. Bicim ve geri cagirma yolu hata ile
+ * AYNI (LSP/--checkdump toplar), yalniz onek "uyari"; sayaclara hic dokunulmaz. */
+void uyari_raporla(const char *dosya_adi, const char *kaynak, int satir, int sutun,
+                   const char *kod, const char *mesaj, const char *ipucu) {
+    raporla_ic("uyari", dosya_adi, kaynak, satir, sutun, kod, mesaj, ipucu);
 }

@@ -34,4 +34,15 @@ void hata_raporla(
     const char *ipucu
 );
 
+/* [D-919] Olumcul olmayan tani: ayni bicim, onek "uyari[KOD]". */
+void uyari_raporla(
+    const char *dosya_adi,
+    const char *kaynak,
+    int satir,
+    int sutun,
+    const char *kod,
+    const char *mesaj,
+    const char *ipucu
+);
+
 #endif /* KEMGU_HATA_H */

@@ -1,0 +1,9 @@
+// [D-919] D7c2 1. adım: işaretsiz alana modül DIŞINDAN erişim → U045 UYARISI (ölümcül değil, çıkış 0).
+// Üç site: yapı literali alanı, yapı deseni, alan erişimi. `genel acik` hiçbir sitede uyarı almaz.
+kullan uy_mod::{ Kutu, kutu_yap };
+işlev main() -> tam32 {
+    değişken k: Kutu = kutu_yap();
+    değişken y: Kutu = Kutu { acik: 0, gizli: 0 };
+    eşleş y { Kutu { acik, gizli } => { eğer acik + gizli != 0 { ver 1; } } }
+    ver k.acik + k.gizli;
+}
