@@ -195,6 +195,7 @@ calistir_surucu_kosum	60	host
 calistir_tasma	60	host
 calistir_tip_kontrol_test	60	host
 calistir_tip_test	60	host
+calistir_u045_tavan	60	host
 calistir_uart_16550_test	60	host
 calistir_uart_merhaba_bare_metal	60	derleme
 calistir_uart_pl011_test	60	host

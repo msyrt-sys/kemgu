@@ -41,3 +41,23 @@ Sabotajlar, yama eşleşmesi `grep -Fc` ile her iki durumda da 1.
 Ek kapılar 151 sn'de rc=0 verdi. `calistir_chatgpt_kopru`, `calistir_ag_kosum`,
 `calistir_surucu_diff`, `calistir_surucu_kosum`, `calistir_kem_os_arm_ag`,
 `calistir_qemu_cekirdek`. Bölüm süresi 43 dk 6 sn.
+
+## Bölüm 2 · U045 tavanı
+
+- Taban öncesi tam envanter 250 dosyada 19.405 uyarı. Üç derleyici fikstür
+  dizini 17 dosyada 136 uyarı taşıyor. Kapsam içi başlangıç 233 dosyada
+  19.269 uyarı ve 127 yapıda 705 alan.
+- `calistir_u045_tavan`, C `--check` ile 858 kaynak dosyasını depo kökünden
+  tarıyor. Derleyici 247 dosyada hata özeti döndürdü. Bağımsız denetimde hata
+  veren fikstürler ve birleşik kaynak parçalarının stderr'i de sayılıyor.
+  Derleyici çağrısı tanı özeti üretmezse kapı kırmızı.
+- Taban yazımı, tavan, alan uyarısı, bütçe, seçici, kapı kaydı ve yüzey
+  denetimi yeşil. Kayıt `test_tumu` altında 251 kapı buldu. Yüzey denetimi
+  1.633 kaynak dosyasını doğruladı. Toplu U045 taraması mevcut fikstür
+  kapsam denetiminde ek ölçüm olarak tutuluyor.
+- Sabotaj `drivers/ag/http.kem` içinde `TcpBaslik.h` erişimi ekledi.
+  `grep -Fc` 1, doğrudan C `--check` rc=0 ve U045, Make kapısı rc=2.
+  `drivers/ag/http.kem: U045 tavanı aşıldı (0 → 1)`. İçe aktaran dosyalarla
+  birlikte toplam 19.278 uyarı görüldü. Erişim geri alınınca kapı rc=0
+  ve 19.269 uyarıya döndü. `--check` nesne veya ikili üretmedi.
+- Tavan denetimi 5 sn'nin altında, bütçesi 60 sn. Bölüm yaklaşık 25 sn.

@@ -5812,6 +5812,11 @@ calistir_kapi_kayit:
 	@python3 tools/kapi/kayit_denetimi.py
 
 # [D-864] G1: her .kem dosyası en az bir kapıca okunur + belgeler/KAPI_YUZEY_HARITASI.md güncel.
+.PHONY: calistir_u045_tavan
+test_tumu: calistir_u045_tavan
+calistir_u045_tavan: $(BUILD)/kemgu$(EXE)
+	@python3 tools/kapi/u045_tavan.py --derleyici "$(BUILD)/kemgu$(EXE)"
+
 .PHONY: calistir_kapi_yuzey
 test_tumu: calistir_kapi_yuzey
 calistir_kapi_yuzey:

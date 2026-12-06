@@ -85,7 +85,8 @@ def main():
     ):
         dene([yol, "LOOP.md"], TAM)
     # Sabit beklenenler gerçek kabuk, qtest, ARM ve host giriş noktalarından gelir.
-    dene(["drivers/sim/kabuk.kem"], {"calistir_chatgpt_kopru"})
+    dene(["tools/kapi/u045_tavan.py", "test/olcum/u045_taban.tsv"], {"calistir_u045_tavan"})
+    dene(["drivers/sim/kabuk.kem"], {"calistir_chatgpt_kopru", "calistir_u045_tavan"})
     for alan, kapilar in {
         "nvme": {"calistir_qtest", "calistir_bm_x86_nvme", "calistir_chatgpt_kopru"},
         "usb": {"calistir_qtest", "calistir_bm_x86_usb", "calistir_bm_x86_usb_ag"},
@@ -99,7 +100,7 @@ def main():
         dene([f"drivers/{alan}/yeni.kem"], kapilar, tam_esit=False)
     dene(
         ["LOOP.md", "drivers/sim/kabuk.kem"],
-        {*BELGE_KAPILARI, "calistir_chatgpt_kopru"},
+        {*BELGE_KAPILARI, "calistir_chatgpt_kopru", "calistir_u045_tavan"},
     )
     dene(["drivers/bilinmeyen/yeni.kem"], TAM)
     dogrula(
