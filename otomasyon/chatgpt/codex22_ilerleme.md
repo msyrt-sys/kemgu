@@ -154,3 +154,24 @@ Dizinler, uyarının bildirildiği kaynak dosyasına göre sayıldı.
 | `tests/qemu` | 1731 | 370 | 0 |
 | `tools/codex` | 89 | 89 | 0 |
 | **Toplam** | **19269** | **6266** | **0** |
+
+
+## Bölüm 5 · Teslim doğrulaması
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` iki kez rc=0.
+  Bölüm 3'te 240 kapı, 21 dk 00 sn. Teslimde 240 kapı, 20 dk 51 sn.
+  Her iki koşumda da sonda sıfır geçici dizin.
+- Teslim günlüğünde `ATLANDI` geçen 18 satır bulunuyor. Üst bellek
+  senaryosunun düşük RAM dalları ve artımlı derlemenin önbellek sonuçları
+  bu sayıya dahil. Ölçümlü raporda 0 bütçe aşımı ve 6 mevcut
+  kapıda eksik bütçe kaydı.
+- Kapsam içindeki 858 kaynak dosyasında son U045 sayısı 0.
+  Ayrı fikstür taraması 40 kapsam dışı uyarı buldu. Başlangıçtaki 136'nın
+  96'sı sürücü yapılarını içe aktaran fikstürlerdeydi ve göçle kalktı.
+  D-920'nin `Kutu.gizli` kapısı üç uyarıyı doğruladı.
+- `make -f tests/drivers/Makefile.drivers` iki VirtIO sürücü testini geçti.
+  `make lint` hedefi depoda bulunmuyor. Değiştirilen yedi Python dosyasının
+  sözdizimi ve `git diff --check` doğrulandı.
+- D-921, koşum sırasında main'e belge güncellemesi olarak geldi.
+  `git merge-tree` dalın güncel main ile temiz birleşim ağacını üretti.
+- Bölüm süresi 20 dk 51 sn. Doğrulama bitiminde toplam 1 sa 36 dk 30 sn.
