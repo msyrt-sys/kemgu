@@ -83,3 +83,74 @@ Ek kapılar 151 sn'de rc=0 verdi. `calistir_chatgpt_kopru`, `calistir_ag_kosum`,
 - Tam takım `make -k -j10 --output-sync=target test_tumu_olcum` rc=0.
   Ölçülen 240 kapı, duvar saati 21 dk 00 sn.
   Günlükte `ATLANDI` geçen 18 satır. Bölüm süresi 27 dk 51 sn.
+
+
+## Bölüm 4 · Kalan alanlar
+
+| Tanım dizini | Genel yapılan alan | Toplam U045 | Hedefli kapılar |
+|---|---:|---:|---:|
+| `drivers` | 454 | 6266 → 41 | rc=0, 104 sn |
+| `tests/drivers` | 18 | 41 → 1 | rc=0, 57 sn |
+| `tests/qemu` | 1 | 1 → 0 | rc=0, 58 sn |
+
+- `test/kullanici`, `test/ornekler` ve `runtime/mimari` altındaki uyarılar
+  içe aktarılan sürücü ya da test alanlarının göçüyle sıfırlandı.
+- Son taramada 858 kapsam içi `.kem` dosyasında sıfır U045. Taban boş.
+  Toplam 705 alan `genel` olarak işaretlendi.
+- Her değişiklik grubunda tavan, sürücü farkı, geniş tip kontrolü,
+  tip kontrol kapısı, köprü ve ilgili QEMU kapıları yeşil.
+- Sıfır taban sabotajı `TcpBaslik.h` alanının `genel` işaretini geçici
+  kaldırdı. `grep -Fc` 1, make rc=2, `test/ornekler/kem_os_x86_kabuk.kem: U045 tavanı aşıldı (0 → 2)`.
+  İşaret geri konunca kapı rc=0 verdi. `--check` nesne veya ikili üretmedi.
+  Bölüm süresi 4 dk 2 sn.
+
+Dizinler, uyarının bildirildiği kaynak dosyasına göre sayıldı.
+
+| Dizin | Göç öncesi | Bölüm 3 sonu | Bölüm 4 sonu |
+|---|---:|---:|---:|
+| `drivers/acilis` | 8 | 8 | 0 |
+| `drivers/acpi` | 18 | 18 | 0 |
+| `drivers/ag` | 37 | 37 | 0 |
+| `drivers/ahci` | 44 | 44 | 0 |
+| `drivers/bellek` | 19 | 19 | 0 |
+| `drivers/blok` | 124 | 115 | 0 |
+| `drivers/duzenle` | 36 | 36 | 0 |
+| `drivers/ekran` | 45 | 45 | 0 |
+| `drivers/fs` | 453 | 12 | 0 |
+| `drivers/girdi` | 210 | 210 | 0 |
+| `drivers/nvme` | 43 | 43 | 0 |
+| `drivers/ortak` | 3 | 3 | 0 |
+| `drivers/sim` | 36 | 0 | 0 |
+| `drivers/smp` | 8 | 8 | 0 |
+| `drivers/usb` | 337 | 61 | 0 |
+| `drivers/virtio` | 41 | 41 | 0 |
+| `runtime` | 70 | 70 | 0 |
+| `runtime/kullanici` | 26 | 26 | 0 |
+| `runtime/mimari/arm64` | 185 | 5 | 0 |
+| `runtime/mimari/x86_64` | 214 | 214 | 0 |
+| `test/kullanici` | 111 | 111 | 0 |
+| `test/ornekler` | 2527 | 838 | 0 |
+| `tests/drivers/acilis` | 53 | 53 | 0 |
+| `tests/drivers/acpi` | 137 | 137 | 0 |
+| `tests/drivers/ag` | 199 | 199 | 0 |
+| `tests/drivers/ahci` | 407 | 343 | 0 |
+| `tests/drivers/bellek` | 54 | 54 | 0 |
+| `tests/drivers/blok` | 234 | 146 | 0 |
+| `tests/drivers/bulanik` | 155 | 138 | 0 |
+| `tests/drivers/disk` | 11 | 11 | 0 |
+| `tests/drivers/ekran` | 140 | 140 | 0 |
+| `tests/drivers/elf` | 25 | 25 | 0 |
+| `tests/drivers/fs` | 880 | 53 | 0 |
+| `tests/drivers/girdi` | 592 | 592 | 0 |
+| `tests/drivers/nvme` | 401 | 337 | 0 |
+| `tests/drivers/ortak` | 75 | 18 | 0 |
+| `tests/drivers/pci` | 23 | 23 | 0 |
+| `tests/drivers/ps2` | 479 | 479 | 0 |
+| `tests/drivers/sim` | 362 | 197 | 0 |
+| `tests/drivers/sinir` | 945 | 428 | 0 |
+| `tests/drivers/smp` | 21 | 21 | 0 |
+| `tests/drivers/usb` | 7561 | 349 | 0 |
+| `tests/drivers/virtio` | 100 | 100 | 0 |
+| `tests/qemu` | 1731 | 370 | 0 |
+| `tools/codex` | 89 | 89 | 0 |
+| **Toplam** | **19269** | **6266** | **0** |
