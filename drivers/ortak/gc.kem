@@ -10,7 +10,7 @@ genel çeşit GcIstek {
     BellekOku(tam64,tam32), BellekYaz(tam64,Dizi<dtam8>), Bekle(tam32), Hata(metin)
 }
 // Başarısız yanıt taşıyıcıdaki hatadır; aygıt durum kodları deger/baytlar içinde kalır.
-genel yapı GcYanit { deger: tam64; baytlar: Dizi<dtam8>; basarili: mantıksal; }
+genel yapı GcYanit { genel deger: tam64; genel baytlar: Dizi<dtam8>; genel basarili: mantıksal; }
 genel işlev gc_bos() -> GcYanit { değişken b: Dizi<dtam8> = []; ver GcYanit { deger: 0, baytlar: b, basarili: doğru }; }
 genel işlev gc_aralik(adres: tam64, boy: tam64) -> mantıksal {
     ver adres >= 0 ve boy >= 0 ve boy <= 9223372036854775807 - adres;

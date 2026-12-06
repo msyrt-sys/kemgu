@@ -1,8 +1,8 @@
 // RFC 1350 octet aktarımı. Bir sonraki blok ancak beklenen onay geldiğinde üretilir.
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_y8, ag_y16 };
 genel sabit TFTP_BLOK: tam32=512;
-genel yapı TftpPaket { op: tam32; blok: tam32; boy: tam32; }
-genel yapı TftpAkis { yaz: mantıksal; blok: tam32; son: mantıksal; bitti: mantıksal; tekrar: tam32; sure_ms: tam32; }
+genel yapı TftpPaket { genel op: tam32; genel blok: tam32; genel boy: tam32; }
+genel yapı TftpAkis { yaz: mantıksal; genel blok: tam32; genel son: mantıksal; genel bitti: mantıksal; tekrar: tam32; genel sure_ms: tam32; }
 genel işlev tftp_yeni(yaz: mantıksal) -> TftpAkis {
     değişken blok: tam32=1; eğer yaz { blok=0; }
     ver TftpAkis {yaz:yaz,blok:blok,son:yanlış,bitti:yanlış,tekrar:0,sure_ms:200};

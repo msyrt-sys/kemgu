@@ -7,12 +7,12 @@ kullan drivers::ahci::kayit::{ AhciCap, ahci_cap_coz, ahci_tfd_hata, ahci_tfd_me
 kullan drivers::ahci::komut::{ AhciKomut, ahci_komut_kur };
 kullan drivers::ahci::ata_kimlik::{ AtaKimlik, ata_kimlik_coz };
 genel yapı AhciDurum {
-    cerceve_hedefi: tam64;
-    deneme: tam32; son_is: tam64; son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; adim: tam32; taban: tam64; secim: tam32; port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
-    portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; yuva: tam32; mesgul: mantıksal;
-    beklenen: tam32; sinir: tam32; hazir: mantıksal; mesaj: metin; kapasite: tam64; blok_bayt: tam32;
-    islem: tam32; lba: tam64; kalan: tam32; parca: tam32; tamamlanan: tam32; bayt: tam32;
-    veri: Dizi<dtam8>; sonuc: Dizi<dtam8>; baslik: Dizi<dtam8>; tablo: Dizi<dtam8>;
+    genel cerceve_hedefi: tam64;
+    genel deneme: tam32; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
+    genel portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; genel yuva: tam32; mesgul: mantıksal;
+    beklenen: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
+    genel islem: tam32; genel lba: tam64; kalan: tam32; parca: tam32; tamamlanan: tam32; bayt: tam32;
+    veri: Dizi<dtam8>; genel sonuc: Dizi<dtam8>; baslik: Dizi<dtam8>; tablo: Dizi<dtam8>;
 }
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }

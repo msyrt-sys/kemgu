@@ -3,8 +3,8 @@ kullan drivers::ag::ipv4::{ ip4_baslik };
 
 genel sabit PARCA_SINIR: tam32 = 12288;
 genel yapı ParcaYuvasi {
-    kaynak: tam64; hedef: tam64; kim: tam32; protokol: tam32;
-    bitis_ms: tam64; baslik: tam32; alinan: tam32; en_uzak: tam32; son: tam32;
+    genel kaynak: tam64; genel hedef: tam64; genel kim: tam32; genel protokol: tam32;
+    genel bitis_ms: tam64; genel baslik: tam32; genel alinan: tam32; genel en_uzak: tam32; genel son: tam32;
 }
 genel işlev parca_es(s: &değişken ParcaYuvasi,b: Dizi<dtam8>) -> mantıksal {
     ver s.bitis_ms!=0 ve s.kim==ag_be16(b,18) ve s.kaynak==ag_be32(b,26) ve s.hedef==ag_be32(b,30) ve s.protokol==ag_b8(b,23);

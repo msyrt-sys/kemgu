@@ -1,5 +1,5 @@
 // Tek geçiş bir bilet alma, girme veya bırakma adımıdır.
-genel yapı BiletModeli { sonraki: tam64; sunulan: tam64; sahip: tam32; }
+genel yapı BiletModeli { genel sonraki: tam64; genel sunulan: tam64; genel sahip: tam32; }
 genel işlev bilet_yeni() -> BiletModeli {
     ver BiletModeli { sonraki: 0, sunulan: 0, sahip: -1 };
 }

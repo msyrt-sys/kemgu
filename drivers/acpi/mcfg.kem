@@ -1,7 +1,7 @@
 // PCI Firmware MCFG, 44 baytlık başlığı 16 baytlık pencere kayıtları izler.
 kullan drivers::acpi::tablo::{ SdtBaslik, sdt_coz };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le64, imza_esit };
-genel yapı McfgPencere { taban: tam64; kesim: tam32; ilk: tam32; son: tam32; }
+genel yapı McfgPencere { genel taban: tam64; genel kesim: tam32; genel ilk: tam32; genel son: tam32; }
 genel işlev mcfg_coz(b: Dizi<dtam8>) -> sonuç<Dizi<McfgPencere>,metin> {
     değişken n: tam32 = 0;
     eşleş sdt_coz(b) { hata(e) => { ver hata("MCFG SDT"); } tamam(h) => { n=h.uzunluk olarak tam32; } }

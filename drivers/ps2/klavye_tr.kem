@@ -1,9 +1,9 @@
 // Türkçe Q, set 1: yalnız saf bayt çözümü.
 genel yapı KlavyeDurumu {
-    sol_shift: mantıksal; sag_shift: mantıksal; ctrl: mantıksal; alt: mantıksal;
-    altgr: mantıksal; caps: mantıksal; e0: mantıksal;
-    num: mantıksal; scroll: mantıksal; us: mantıksal;
-    kilit_basili: tam32; dizi_adimi: tam32; kisayol_basili: mantıksal; basili: Dizi<tam32>;
+    genel sol_shift: mantıksal; genel sag_shift: mantıksal; genel ctrl: mantıksal; genel alt: mantıksal;
+    genel altgr: mantıksal; genel caps: mantıksal; genel e0: mantıksal;
+    genel num: mantıksal; scroll: mantıksal; genel us: mantıksal;
+    genel kilit_basili: tam32; genel dizi_adimi: tam32; genel kisayol_basili: mantıksal; genel basili: Dizi<tam32>;
 }
 genel çeşit TusOlayi { Yok, Karakter(tam32), Ozel(tam32, mantıksal) }
 genel sabit OZEL_ENTER: tam32 = 1;
@@ -243,7 +243,7 @@ genel işlev klavye_bayt(d: &değişken KlavyeDurumu,b: tam32) -> TusOlayi {
 }
 
 // ABI olayında her iki geçiş de görünür. E0 öneki birleşik kodun bit 8'idir.
-genel yapı TusHamOlay { kod: tam32; unicode: tam32; bas: tam32; degistirici: tam32; }
+genel yapı TusHamOlay { genel kod: tam32; genel unicode: tam32; genel bas: tam32; genel degistirici: tam32; }
 genel çıplak işlev klavye_degistiriciler(d: &değişken KlavyeDurumu) -> tam32 {
     değişken m: tam32 = 0;
     eğer d.sol_shift veya d.sag_shift { m=m|1; }

@@ -1,7 +1,7 @@
 // EFI köprüsü sözleşmesi: 24 little-endian u64; boot/efi/uefi.h ile aynı.
 // Python: int.from_bytes(b'KEMUEFI1','little')=3551447044756161867, 24*8=192.
 kullan drivers::ortak::bayt::{ oku_le64 };
-genel yapı UefiBilgi { alan: Dizi<tam64>; }
+genel yapı UefiBilgi { genel alan: Dizi<tam64>; }
 genel işlev uefi_coz(b: Dizi<dtam8>) -> sonuç<UefiBilgi,metin> {
     eğer dizi_boyut(b) < 192 { ver hata("UEFI bilgi kisa"); }
     eğer oku_le64(b,0) != 3551447044756161867 veya oku_le64(b,8) != 192 veya oku_le64(b,16) != 1 { ver hata("UEFI bilgi surumu"); }

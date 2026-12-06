@@ -2,7 +2,7 @@
 kullan drivers::ps2::klavye_tr::{ TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_SIL, OZEL_SOL, OZEL_SAG, OZEL_YUKARI, OZEL_ASAGI };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla };
 genel yapı SatirDuzenleyici {
-    kodlar: Dizi<tam32>; imlec: tam32; gecmis: Dizi<metin>; sinir: tam32; konum: tam32; taslak: metin;
+    genel kodlar: Dizi<tam32>; genel imlec: tam32; genel gecmis: Dizi<metin>; genel sinir: tam32; genel konum: tam32; taslak: metin;
 }
 genel işlev satir_yeni() -> SatirDuzenleyici {
     değişken k: Dizi<tam32> = []; değişken g: Dizi<metin> = [];

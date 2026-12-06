@@ -1,8 +1,8 @@
 // PS/2 hareket paketleri; Y ekseninin doğal yukarı-pozitif yönü korunur.
-genel yapı FareDurumu { paket_boyu: tam32; n: tam32; b0: tam32; b1: tam32; b2: tam32; }
+genel yapı FareDurumu { genel paket_boyu: tam32; genel n: tam32; b0: tam32; b1: tam32; b2: tam32; }
 genel yapı FareOlayi {
-    dx: tam32; dy: tam32; dz: tam32;
-    sol: mantıksal; sag: mantıksal; orta: mantıksal;
+    genel dx: tam32; genel dy: tam32; genel dz: tam32;
+    genel sol: mantıksal; genel sag: mantıksal; genel orta: mantıksal;
 }
 genel işlev fare_yeni(dort_bayt: mantıksal) -> FareDurumu {
     değişken boy: tam32 = 3;

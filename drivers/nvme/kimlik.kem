@@ -1,7 +1,7 @@
 // NVMe Identify: alan ofsetleri tools/codex/dalga4_nvme_kimlik.py ile doğrulanır.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, oku_le64 };
-genel yapı NvmeDenetleyici { vid: tam32; seri: metin; model: metin; surum: metin; mdts: tam32; ad_alani_sayisi: tam64; }
-genel yapı NvmeAdAlani { blok_sayisi: tam64; blok_bayt: tam64; format: tam32; meta_bayt: tam32; meta_bitisik: mantıksal; goreli_basari: tam32; }
+genel yapı NvmeDenetleyici { genel vid: tam32; genel seri: metin; genel model: metin; genel surum: metin; genel mdts: tam32; genel ad_alani_sayisi: tam64; }
+genel yapı NvmeAdAlani { genel blok_sayisi: tam64; genel blok_bayt: tam64; genel format: tam32; genel meta_bayt: tam32; genel meta_bitisik: mantıksal; genel goreli_basari: tam32; }
 işlev ascii_alan(b: Dizi<dtam8>, ofs: tam32, boy: tam32) -> sonuç<metin,metin> {
     değişken son: tam32 = boy;
     iken son > 0 ve oku_u8(b,ofs+son-1) == 32 { son=son-1; }

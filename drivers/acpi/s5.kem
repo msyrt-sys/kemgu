@@ -1,7 +1,7 @@
 // Name(_S5_, Package(...)) için sabit AML alt kümesi. Hiçbir yöntem çalıştırılmaz.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, imza_esit };
 kullan drivers::acpi::tablo::{ sdt_coz };
-genel yapı S5Tipleri { a: tam32; b: tam32; }
+genel yapı S5Tipleri { genel a: tam32; genel b: tam32; }
 yapı S5Sabit { deger: tam32; sonraki: tam32; }
 
 işlev s5_sabit(b: Dizi<dtam8>, p: tam32, son: tam32) -> sonuç<S5Sabit,metin> {

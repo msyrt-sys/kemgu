@@ -1,6 +1,6 @@
 // AHCI H2D FIS / komut tablosu. Kâhin: tools/codex/dalga4_ahci_komut.py.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le32, yaz_le64 };
-genel yapı AhciKomut { baslik: Dizi<dtam8>; tablo: Dizi<dtam8>; toplam_bayt: tam64; }
+genel yapı AhciKomut { genel baslik: Dizi<dtam8>; genel tablo: Dizi<dtam8>; genel toplam_bayt: tam64; }
 genel işlev ahci_fis_kur(op: tam32, lba: tam64, sayi: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer op != 37 ve op != 53 ve op != 236 ve op != 234 { ver hata("ahci islem kodu"); }
     eğer op == 37 veya op == 53 {

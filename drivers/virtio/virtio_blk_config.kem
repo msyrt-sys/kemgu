@@ -20,10 +20,10 @@ genel çeşit YapilandirmaHatasi {
 }
 
 genel yapı BlkYapilandirma {
-    kapasite_sektor: tam64;
-    blok_boyut: tam32;
-    size_max: tam32;
-    seg_max: tam32;
+    genel kapasite_sektor: tam64;
+    genel blok_boyut: tam32;
+    genel size_max: tam32;
+    genel seg_max: tam32;
 }
 
 genel işlev blk_cfg_adres(taban: tam64, alan: tam64) -> tam64 {

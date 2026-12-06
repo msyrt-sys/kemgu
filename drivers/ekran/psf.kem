@@ -2,8 +2,8 @@
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32 };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz };
 genel yapı PsfFont {
-    genislik: tam32; yukseklik: tam32; glif_sayisi: tam32; glif_bayt: tam32; veri_ofseti: tam32;
-    unicode_tablo: mantıksal; veri: Dizi<dtam8>; kodlar: Dizi<tam32>; indeksler: Dizi<tam32>;
+    genel genislik: tam32; genel yukseklik: tam32; genel glif_sayisi: tam32; genel glif_bayt: tam32; genel veri_ofseti: tam32;
+    unicode_tablo: mantıksal; genel veri: Dizi<dtam8>; genel kodlar: Dizi<tam32>; genel indeksler: Dizi<tam32>;
 }
 işlev unicode2_ekle(b: Dizi<dtam8>, bas: tam32, son: tam32, glif: tam32, dizi_mi: mantıksal, kodlar: Dizi<tam32>, indeksler: Dizi<tam32>) -> mantıksal {
     değişken xs: Dizi<tam32> = utf8_bayt_coz(b, bas, son - bas);

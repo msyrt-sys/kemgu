@@ -8,12 +8,12 @@ kullan drivers::nvme::kayit::{ NvmeCap, nvme_cap_coz, nvme_hazir, nvme_fatal };
 kullan drivers::nvme::komut::{ NvmePrp, PrpSayfa, NvmeTamamlanma, nvme_identify, nvme_kuyruk_olustur, nvme_io_kur, nvme_flush_kur, nvme_prp_listesi, nvme_cq_coz };
 kullan drivers::nvme::kimlik::{ NvmeDenetleyici, NvmeAdAlani, nvme_denetleyici_coz, nvme_ad_alani_coz };
 genel yapı NvmeDurum {
-    cerceve_hedefi: tam64;
-    deneme: tam32; son_sc: tam32; son_sct: tam32; cq1_kesmeli: mantıksal; adim: tam32; taban: tam64; qboy: tam32; dstrd: tam32; sinir: tam32; beklenen: tam32;
-    hazir: mantıksal; mesaj: metin; yonetim: tam32; cid: tam32;
+    genel cerceve_hedefi: tam64;
+    deneme: tam32; genel son_sc: tam32; genel son_sct: tam32; genel cq1_kesmeli: mantıksal; genel adim: tam32; taban: tam64; qboy: tam32; dstrd: tam32; sinir: tam32; beklenen: tam32;
+    genel hazir: mantıksal; mesaj: metin; genel yonetim: tam32; cid: tam32;
     aq_son: tam32; aq_bas: tam32; aq_faz: mantıksal; io_son: tam32; io_bas: tam32; io_faz: mantıksal;
-    azami: tam32; blok_bayt: tam32; kapasite: tam64; islem: tam32; lba: tam64;
-    kalan: tam32; tamamlanan: tam32; parca: tam32; veri: Dizi<dtam8>; sonuc: Dizi<dtam8>;
+    genel azami: tam32; genel blok_bayt: tam32; genel kapasite: tam64; genel islem: tam32; genel lba: tam64;
+    kalan: tam32; tamamlanan: tam32; parca: tam32; veri: Dizi<dtam8>; genel sonuc: Dizi<dtam8>;
     komut: Dizi<dtam8>; prp: Dizi<dtam8>;
 }
 genel işlev nvme_yeni(taban: tam64, qboy: tam32) -> sonuç<NvmeDurum,metin> {

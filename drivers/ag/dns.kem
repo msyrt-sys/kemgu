@@ -1,5 +1,5 @@
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_kopyala };
-genel yapı DnsA { kod: tam32; adres: tam64; ttl: tam64; }
+genel yapı DnsA { genel kod: tam32; genel adres: tam64; genel ttl: tam64; }
 işlev dns_kucuk(k: tam32) -> tam32 { eğer k>=65 ve k<=90 { ver k+32; } ver k; }
 // Kanonik biçim: küçük harfli, etiket uzunluklarıyla birlikte ve son sıfırla.
 genel işlev dns_ad_yaz(ad: metin,b: Dizi<dtam8>,ofs: tam32) -> tam32 {

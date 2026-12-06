@@ -1,6 +1,6 @@
 // 32bpp BGRX çerçeve; adım bayttır, dolgu baytları çizimden etkilenmez.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
-genel yapı Cerceve { genislik: tam32; yukseklik: tam32; adim: tam32; bpp: tam32; veri: Dizi<dtam8>; }
+genel yapı Cerceve { genel genislik: tam32; genel yukseklik: tam32; genel adim: tam32; genel bpp: tam32; genel veri: Dizi<dtam8>; }
 genel işlev cerceve_gecerli(c: Cerceve) -> mantıksal {
     eğer c.bpp != 32 veya c.genislik < 0 veya c.yukseklik < 0 veya c.adim < 0 veya c.genislik > 16384 veya c.yukseklik > 16384 { ver yanlış; }
     eğer c.genislik > c.adim / 4 { ver yanlış; }
