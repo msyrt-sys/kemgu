@@ -4,13 +4,13 @@ kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_bicimle::{ FAT32_IMAJ_SINIRI };
 kullan drivers::fs::yol::{ yol_bol };
-genel yapı DizinResmi { baytlar: Dizi<dtam8>; konumlar: Dizi<tam32>; zincir: Dizi<tam64>; }
+genel yapı DizinResmi { genel baytlar: Dizi<dtam8>; genel konumlar: Dizi<tam32>; genel zincir: Dizi<tam64>; }
 genel işlev dizin_resmi_bos() -> DizinResmi {
     ver DizinResmi { baytlar: [], konumlar: [], zincir: [] };
 }
 genel yapı FatKayit {
-    ad: metin; kisa: metin; ozellik: tam32; ilk: tam64; boyut: tam64;
-    bas: tam32; son: tam32;
+    genel ad: metin; genel kisa: metin; genel ozellik: tam32; genel ilk: tam64; genel boyut: tam64;
+    genel bas: tam32; genel son: tam32;
 }
 genel işlev imaj_bpb(imaj: Dizi<dtam8>) -> sonuç<Fat32Bpb, metin> {
     eşleş bpb_coz(imaj) {

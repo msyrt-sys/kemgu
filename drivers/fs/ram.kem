@@ -3,8 +3,8 @@ kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi };
-genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; sayfalar: Dizi<tam32>; }
-genel yapı RamDosyalar { taban: tam64; dolu: Dizi<tam32>; dugumler: Dizi<RamDugum>; }
+genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; genel sayfalar: Dizi<tam32>; }
+genel yapı RamDosyalar { genel taban: tam64; genel dolu: Dizi<tam32>; dugumler: Dizi<RamDugum>; }
 genel yapı RamYer { ust: tam32; ad: metin; no: tam32; }
 genel işlev ramfs_yeni(taban: tam64,say: tam32) -> RamDosyalar {
     değişken dolu: Dizi<tam32> = []; değişken i: tam32 = 0;

@@ -1,9 +1,9 @@
 // FAT32 BPB ve FAT zinciri; disk erişimi yapmaz.
 kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, oku_le16, oku_le32 };
 genel yapı Fat32Bpb {
-    sektor_bayt: tam32; kume_sektor: tam32; ayrilmis: tam32; fat_sayisi: tam32;
-    toplam_sektor: tam64; fat_sektor: tam64; kok_kume: tam64; fsinfo: tam32;
-    ilk_veri_sektoru: tam64; kume_sayisi: tam64;
+    genel sektor_bayt: tam32; genel kume_sektor: tam32; genel ayrilmis: tam32; genel fat_sayisi: tam32;
+    genel toplam_sektor: tam64; genel fat_sektor: tam64; genel kok_kume: tam64; genel fsinfo: tam32;
+    genel ilk_veri_sektoru: tam64; genel kume_sayisi: tam64;
 }
 genel çeşit BpbHatasi { KisaGirdi, ImzaYok, SektorBoyu, KumeBoyu, Fat32Degil }
 genel işlev bpb_coz(lba0: Dizi<dtam8>) -> sonuç<Fat32Bpb, BpbHatasi> {

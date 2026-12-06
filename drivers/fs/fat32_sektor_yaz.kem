@@ -10,7 +10,7 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_ascii, yaz_le16, yaz_le32 };
 
-genel yapı FatDegisiklik { lba: tam64; asama: tam32; veri: Dizi<dtam8>; }
+genel yapı FatDegisiklik { genel lba: tam64; genel asama: tam32; genel veri: Dizi<dtam8>; }
 yapı DizinParcasi { ilk_kume: tam64; veri: Dizi<dtam8>; sektorler: Dizi<tam64>; son_kume: tam64; }
 yapı Tahsis { kumeler: Dizi<tam64>; ipucu: tam64; }
 // FAT planında özgün sektör korunur. Bayt döngüsünün geçici bölgeye ihtiyacı yoktur.
