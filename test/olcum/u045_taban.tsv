@@ -1,8 +1,1 @@
-tests/drivers/ahci/cekirdek_test.kem	5
-tests/drivers/ahci/e2e_test.kem	7
-tests/drivers/nvme/cekirdek_test.kem	6
-tests/drivers/nvme/e2e_test.kem	6
-tests/drivers/nvme/yirtik_test.kem	4
-tests/drivers/ortak/gc_test.kem	1
-tests/drivers/sim/depolama_matrisi_test.kem	11
 tests/qemu/usb_depo_qtest.kem	1
