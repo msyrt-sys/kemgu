@@ -7,7 +7,7 @@
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::pci::yapilandirma::{ PciAygit, pci_coz };
 
-genel yapı Qt { h: metin; tampon: metin; hata_sayisi: tam32; xhci_mfindex: tam64; }
+genel yapı Qt { h: metin; tampon: metin; hata_sayisi: tam32; genel xhci_mfindex: tam64; }
 
 genel işlev qt_ac(port: tam32) -> sonuç<Qt, metin> {
     değişken y: yetki<Soket> = yetki_olustur(2, 1);
