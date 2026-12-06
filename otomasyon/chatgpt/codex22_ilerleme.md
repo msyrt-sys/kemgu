@@ -61,3 +61,25 @@ Ek kapılar 151 sn'de rc=0 verdi. `calistir_chatgpt_kopru`, `calistir_ag_kosum`,
   birlikte toplam 19.278 uyarı görüldü. Erişim geri alınınca kapı rc=0
   ve 19.269 uyarıya döndü. `--check` nesne veya ikili üretmedi.
 - Tavan denetimi 5 sn'nin altında, bütçesi 60 sn. Bölüm yaklaşık 25 sn.
+
+
+## Bölüm 3 · USB ve dosya sistemi
+
+| Tanım dizini | Genel yapılan alan | Toplam U045 | Hedefli kapılar |
+|---|---:|---:|---:|
+| `drivers/usb` | 148 | 19269 → 14948 | rc=0, 155 sn |
+| `drivers/fs` | 66 | 14948 → 12035 | rc=0, 177 sn |
+| `tests/drivers/usb` | 18 | 12035 → 6266 | rc=0, 56 sn |
+
+- `tests/drivers/fs` içindeki uyarılar içe aktarılan tanımlardan geldi.
+  Bu dizinde alan değişikliği yok, köprü 21 dosyada C ve self ile yeşil.
+- Her değişiklik grubunda tavan, sürücü farkı, geniş tip kontrolü,
+  tip kontrol kapısı, köprü ve mimariye uygun QEMU kapıları geçti.
+  USB için qtest, birleşik aygıt matrisi, çıkar/tak ve CDC ECM çalıştı.
+  FS için ARM FAT32/kabuk/bölüm ile x86 blok, disk ve RTC/FAT çalıştı.
+- Artışsızlık denetimi her adımda geçti. İlk USB adımında eski tabanla
+  `drivers/usb/cdc_ecm.kem: U045 tabanı bayat (33 → 0)` ve make rc=2
+  görüldü. Taban yazıldıktan sonra aynı kapı rc=0 verdi.
+- Tam takım `make -k -j10 --output-sync=target test_tumu_olcum` rc=0.
+  Ölçülen 240 kapı, duvar saati 21 dk 00 sn.
+  Günlükte `ATLANDI` geçen 18 satır. Bölüm süresi 27 dk 51 sn.
