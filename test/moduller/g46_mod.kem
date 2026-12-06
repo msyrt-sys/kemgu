@@ -1,0 +1,5 @@
+// [D-922] G46 fikstür modülü: OPAK yapılar sonuç/seçimlik yükünde.
+genel yapı opak K { x: tam32; genel y: tam32; }
+genel yapı opak H { kod: tam32; }
+genel işlev yap() -> sonuç<K, H> { ver tamam(K { x: 40, y: 2 }); }
+genel işlev bul() -> seçimlik<K> { ver değer(K { x: 40, y: 2 }); }
