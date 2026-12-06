@@ -1,0 +1,43 @@
+# Dalga 22 · ilerleme
+
+Başlangıç 6 Aralık 2026, 19.56 TRT. aarch64, 20 işlemci, QEMU 8.2.2,
+x86_64 konuk TCG. `make -j10` rc=0.
+
+## Bölüm 1 · G47 ağ kâhinleri
+
+- ARP önbellek ömrü 30.000 konuk ms. İlk ping turu aralıksız 20 yankı çalıştırır.
+  Kâhin aynı monoton saati `ag saat` komutuyla örnekler. PCAP soğuk çözümlemeyi,
+  sıcak turun sıfır yeni sorgusunu ve süre dolduktan sonraki yeni sorgu/yanıtı denetler.
+  Dışarıdan 100 yankı, loopback ve SLIRP denetimleri de çalıştı.
+- Eski ARP kâhini QMP ile 5 sn duraklatıldığında 31 host saniyesinden sonra
+  `AssertionError: 1` verdi. Yeni kâhin aynı duraklatmada `L3 OK dgram 250` ve
+  `ARP OK: ilk ve süre sonu çözümlemesi, 2 tel sorgusu` verdi. Konuk saati örneği
+  sıcak turda 911 ms, yaşlanma boyunca 31.666 ms.
+- TCP'de FIN ACK'sini 17 sn geciktirince 15 sn'lik sabit FIN zaman aşımı, RTO
+  yeniden iletimleri sürerken yuvayı kapattı. Sonraki ACK telde `flags=4`,
+  `ag_tcp_rst=1`, `ag_tcp_red=1` ve `Konuk RST gönderdi` üretti. Düzeltmeyle
+  aynı sonda dört FIN yeniden iletimi, `ag_tcp_bitti=1`, `ag_tcp_rst=0`,
+  `ag_tcp_red=0` ve sağlam 65.536 bayt verdi. Onaylanmamış FIN, sürücünün
+  mevcut RTO bütçesini kullanıyor. QEMU TCP temel kapısı aynı FIN'in dört
+  yeniden iletimini C ve self ile gördü (91 sn, bütçe 137 sn).
+
+18 ayrı Python CPU işçisi altında kapılar eşzamanlı, her kapı içinde turlar ardışık.
+Başlangıç işçileri ilk sonraki üç turla çakıştı. İşçiler kapatıldı, 18 etkin işçi
+doğrulandı ve çakışan turların yerine üç yeni ölçüm alındı.
+
+| Kapı | Önce kırmızı | Süre | Sonra kırmızı | Süre |
+|---|---:|---:|---:|---:|
+| `calistir_bm_x86_ag_l3` | 0/10 | 100–119 sn | 0/10 | 99–104 sn |
+| `calistir_bm_x86_tcp_verim_self_olcekli` | 0/10 | 99–135 sn | 0/10 | 103–115 sn |
+
+Sabotajlar, yama eşleşmesi `grep -Fc` ile her iki durumda da 1.
+
+- ARP süre kontrolünü kaldırma → make rc=2, `süresi dolan ARP kaydı yeniden çözülmedi`.
+  PCAP'te yalnız ilk sorgu ve yanıt görüldü.
+- FIN'e 15 sn sınırını geri koyma → make rc=2, `FIN yeniden iletimi 4/4 gelmedi`.
+- Sabotaj kaynakları geri alındı. Üretilen nesneler, konuk ikilileri ve sabotaj önbelleği silindi.
+  QEMU TCP temel kapısı C ve self ile yeniden rc=0 verdi.
+
+Ek kapılar 151 sn'de rc=0 verdi. `calistir_chatgpt_kopru`, `calistir_ag_kosum`,
+`calistir_surucu_diff`, `calistir_surucu_kosum`, `calistir_kem_os_arm_ag`,
+`calistir_qemu_cekirdek`. Bölüm süresi 43 dk 6 sn.

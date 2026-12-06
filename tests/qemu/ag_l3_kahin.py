@@ -1,5 +1,4 @@
 """Gerçek kullanıcı ELF'i, teldeki ARP/ICMP paketleri ve bağımsız pcap okuması."""
-from protokol_suresi import ARP_YASLANMA
 import argparse
 import contextlib
 from pathlib import Path
@@ -9,8 +8,10 @@ import threading
 import time
 
 from ag_es import ES_IP, ES_MAC, KONUK_IP, EthernetEs, arp, ethernet, ipv4, yankilama
+from bekle import bekle
 from dalga12_kahin import boot
 from pcap_oku import cerceve_oku, pcap_kayitlari
+from protokol_suresi import ARP_OMUR_MS
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
@@ -26,6 +27,39 @@ def ping(c, ip, adet):
         s = re.search(rb'RTT us min ort max (\d+) (\d+) (\d+)', cikti)
         assert s and [int(t) for t in s.groups()] == [min(sureler), sum(sureler)//adet,max(sureler)]
     c.run(f'ping {ip} {adet} 0 1000',bak)
+
+
+def konuk_ms(c):
+    simdi = None
+
+    def kaydet(cikti):
+        nonlocal simdi
+        eslesme = re.fullmatch(rb'AG SAAT ms (\d+)\n', cikti)
+        assert eslesme, cikti
+        simdi = int(eslesme[1])
+
+    c.run('ag saat', kaydet)
+    return simdi
+
+
+def arp_denetle(kayit):
+    konumlar = [i for i, v in enumerate(kayit)
+                if v.protokol == 1 and v.icmp_tur == 8 and v.kaynak == MAC]
+    sorgular = [i for i, v in enumerate(kayit)
+                if v.tur == 2054 and v.kaynak == MAC
+                and v.yuk[6:8] == b'\0\1' and v.yuk[24:28] == ES_IP]
+    yanitlar = [i for i, v in enumerate(kayit)
+                if v.tur == 2054 and v.kaynak == ES_MAC and v.hedef == MAC
+                and v.yuk[:28] == arp(2, ES_MAC, ES_IP, MAC, KONUK_IP)]
+    assert len(konumlar) == 21
+    ilk, sicak_son, son = konumlar[0], konumlar[-2], konumlar[-1]
+    # İlk ICMP ancak çözümlemeden sonra çıkar. Isınmış 20 yankı boyunca
+    # ikinci çözümleme olmaz. Son yankı, süre dolunca yeni bir çözümleme ister.
+    assert any(s < y < ilk for s in sorgular for y in yanitlar), ('ilk ARP çözümlemesi', sorgular, yanitlar)
+    assert all(s < ilk or sicak_son < s < son for s in sorgular), ('sıcak önbellekte ARP', sorgular, konumlar)
+    assert any(sicak_son < s < y < son for s in sorgular for y in yanitlar), (
+        'süresi dolan ARP kaydı yeniden çözülmedi', sorgular, yanitlar, konumlar)
+    print(f'ARP OK: ilk ve süre sonu çözümlemesi, {len(sorgular)} tel sorgusu', flush=True)
 
 
 def kos(w, slirp=False):
@@ -87,11 +121,21 @@ def kos(w, slirp=False):
                 t=threading.Thread(target=yansit)
                 t.start()
                 try:
+                    bas_ms = konuk_ms(c)
                     ping(c,gecit,20)
+                    sicak_ms = konuk_ms(c)
+                    assert 0 <= sicak_ms - bas_ms < ARP_OMUR_MS, (bas_ms, sicak_ms)
                     once_pcap=pcap.stat().st_size
                     ping(c,'127.0.0.1',3)
                     assert pcap.stat().st_size==once_pcap,'loopback sırasında dış trafik'
-                    time.sleep(ARP_YASLANMA)
+                    # Öğrenme, ilk ping ile sıcak turun bitişi arasındadır.
+                    # Süreyi konuğun ARP ile aynı monoton saatinden ölç.
+                    bitis_ms = bekle('ARP komşu kaydının ömrü', lambda: konuk_ms(c),
+                                     lambda ms: ms >= sicak_ms + ARP_OMUR_MS,
+                                     sure=90, aralik=2, surec=p)
+                    assert pcap.stat().st_size == once_pcap, 'boşta ARP yenilemesi'
+                    print(f'ARP konuk saati: sıcak tur {sicak_ms-bas_ms} ms, '
+                          f'yaşlanma {bitis_ms-sicak_ms} ms', flush=True)
                     ping(c,gecit,1)
                 finally:
                     bitti.set()
@@ -106,8 +150,7 @@ def kos(w, slirp=False):
         assert len(istek)==len(yanit)==(2 if slirp else 21)
         assert [v.yuk[4:] for v in istek]==[v.yuk[4:] for v in yanit]
         if not slirp:
-            sorgu=[v for v in kayit if v.tur==2054 and v.kaynak==MAC and v.yuk[6:8]==b'\0\1' and v.yuk[24:28]==ES_IP]
-            assert len(sorgu)==2,len(sorgu)
+            arp_denetle(kayit)
             assert sum(v.protokol==1 and v.icmp_tur==0 and v.kaynak==MAC for v in kayit)==100
         print('L3 OK', 'slirp' if slirp else 'dgram', len(kayit), flush=True)
 

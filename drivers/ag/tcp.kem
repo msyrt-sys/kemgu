@@ -280,7 +280,9 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
             değişken i: tam32 = 0; iken i<n { dizi_yaz(b,o+sec_boy+i,dizi_al(s.tx,(s.tx_ilk+s.tx_ucus+i)%dizi_boyut(s.tx))); i=i+1; }
             fl=24; s.tx_ucus=s.tx_ucus+n; ilerle=n;
         } değilse eğer s.tx_boy==0 ve s.kapat ve değil s.fin_yolda {
-            fl=17; ilerle=1; s.fin_yolda=doğru; s.son_ms=ms+15000;
+            // Onaylanmamış FIN, veri gibi RTO ve yeniden iletim sınırını kullanır.
+            // FIN_WAIT_2'nin 15 sn bütçesi ancak FIN onaylanınca başlar.
+            fl=17; ilerle=1; s.fin_yolda=doğru;
             eğer s.durum==TCP_BAGLI { s.durum=TCP_FIN_1; } değilse { s.durum=TCP_SON_ACK; }
         } değilse eğer s.tx_boy>0 ve s.pencere==0 ve ms>=s.yokla_ms {
             // Son onaylanan sıra uzayından tek baytlık yoklama yeni veri tüketmez.
