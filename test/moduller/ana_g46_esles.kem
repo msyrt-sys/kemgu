@@ -1,0 +1,14 @@
+// [D-922] G46: içe aktarılan işlevin `sonuç<K,H>`/`seçimlik<K>` dönüşünden `eşleş` ile bağlanan OPAK yapının
+// gizli alanı → T045 (C ile birebir). Self öncesinde bağlama tipini "?" sayıp HİÇ denetlemiyordu.
+// Pozitif: `genel y` erişimi temiz.
+kullan g46_mod::{ yap, bul, K, H };
+işlev main() -> tam32 {
+    eşleş yap() { hata(h) => { ver h.kod; } tamam(k) => { ver k.x + k.y; } }
+}
+işlev ikinci() -> tam32 {
+    değişken s: sonuç<K, H> = yap();
+    eşleş s { hata(h) => { ver 0; } tamam(k) => { ver k.x; } }
+}
+işlev ucuncu() -> tam32 {
+    eşleş bul() { hiç => { ver 0; } değer(k) => { ver k.y + k.x; } }
+}
