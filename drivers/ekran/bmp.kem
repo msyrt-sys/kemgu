@@ -2,7 +2,7 @@
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32 };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_gecerli, piksel_yaz };
 genel yapı Bmp {
-    genislik: tam32; yukseklik: tam32; yukaridan: mantıksal; adim: tam32;
+    genel genislik: tam32; genel yukseklik: tam32; yukaridan: mantıksal; genel adim: tam32;
     ofset: tam32; bpp: tam32; kirmizi: tam64; yesil: tam64; mavi: tam64; veri: Dizi<dtam8>;
 }
 işlev maske_gecerli(m: tam64) -> mantıksal {

@@ -1,7 +1,7 @@
 // ELF64 LE yükleme planı; hiçbir segment belleğe yüklenmez veya çalıştırılmaz.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, oku_le64 };
-genel yapı ElfSegment { bayraklar: tam32; dosya_ofseti: tam64; sanal_adres: tam64; dosya_boyu: tam64; bellek_boyu: tam64; hiza: tam64; }
-genel yapı Elf64 { tur: tam32; makine: tam32; giris: tam64; yuklemeler: Dizi<ElfSegment>; }
+genel yapı ElfSegment { genel bayraklar: tam32; genel dosya_ofseti: tam64; genel sanal_adres: tam64; genel dosya_boyu: tam64; genel bellek_boyu: tam64; genel hiza: tam64; }
+genel yapı Elf64 { genel tur: tam32; genel makine: tam32; genel giris: tam64; genel yuklemeler: Dizi<ElfSegment>; }
 genel işlev elf64_coz(b: Dizi<dtam8>) -> sonuç<Elf64, metin> {
     eğer dizi_boyut(b) < 64 { ver hata("kisa elf"); }
     ver elf64_plan(b,b,oku_le64(b,32),dizi_boyut(b) olarak tam64);

@@ -4,8 +4,8 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, oku_be32,
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::usb::xhci_trb::{ xhci_normal, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
 kullan drivers::usb::tanim::{ usb_setup };
-genel yapı ScsiKapasite { adet: tam64; blok: tam32; }
-genel yapı ScsiDuyu { anahtar: tam32; asc: tam32; ascq: tam32; }
+genel yapı ScsiKapasite { genel adet: tam64; genel blok: tam32; }
+genel yapı ScsiDuyu { genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; }
 genel işlev bot_cbw(etiket: tam64, boy: tam32, giris: mantıksal, lun: tam32, cdb: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     değişken n: tam32 = dizi_boyut(cdb); eğer etiket < 0 veya etiket > 4294967295 veya boy < 0 veya lun < 0 veya lun > 15 veya n < 1 veya n > 16 { ver hata("bot cbw alani"); }
     değişken b: Dizi<dtam8> = bayt_sifir(31); yaz_le32(b,0,1128420181); yaz_le32(b,4,etiket); yaz_le32(b,8,boy olarak tam64); eğer giris { yaz_u8(b,12,128); } yaz_u8(b,13,lun olarak tam64); yaz_u8(b,14,n olarak tam64);
@@ -43,11 +43,11 @@ genel işlev scsi_duyu(b: Dizi<dtam8>) -> sonuç<ScsiDuyu,metin> {
 genel yapı UsbDepo {
     cerceve_hedefi: tam64;
     dma: tam64; zil: tam64; erdp: tam64; yuva: tam32; out_uc: tam32; in_uc: tam32; arayuz: tam32;
-    out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal; olay_taban: tam64; olay_adet: tam32; olay_bas: tam32; olay_dongu: mantıksal;
-    t: tam32; giris: mantıksal; kontrol: mantıksal; boy: tam32; paket: Dizi<dtam8>; yanit: Dizi<dtam8>; bekleme: tam32; trb_adres: tam64; hedef: tam32;
-    evre: tam32; is: tam32; etiket: tam64; cdb: Dizi<dtam8>; veri: Dizi<dtam8>; veri_boy: tam32; veri_giris: mantıksal;
-    kapasite: tam64; blok_bayt: tam32; lba: tam64; kalan: tam32; parca: tam32; konum: tam32; girdi: Dizi<dtam8>; sonuc: Dizi<dtam8>;
-    anahtar: tam32; asc: tam32; ascq: tam32; kurtarma: tam32; onceki_is: tam32; ua_deneme: tam32; deneme: tam32;
+    out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal; genel olay_taban: tam64; genel olay_adet: tam32; genel olay_bas: tam32; genel olay_dongu: mantıksal;
+    genel t: tam32; giris: mantıksal; kontrol: mantıksal; genel boy: tam32; paket: Dizi<dtam8>; yanit: Dizi<dtam8>; bekleme: tam32; genel trb_adres: tam64; genel hedef: tam32;
+    genel evre: tam32; genel is: tam32; etiket: tam64; cdb: Dizi<dtam8>; veri: Dizi<dtam8>; veri_boy: tam32; veri_giris: mantıksal;
+    genel kapasite: tam64; genel blok_bayt: tam32; genel lba: tam64; kalan: tam32; parca: tam32; konum: tam32; girdi: Dizi<dtam8>; genel sonuc: Dizi<dtam8>;
+    genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; genel kurtarma: tam32; onceki_is: tam32; genel ua_deneme: tam32; genel deneme: tam32;
 }
 genel işlev usb_depo_yeni(dma: tam64, zil: tam64, erdp: tam64, yuva: tam32, out_adres: tam32, in_adres: tam32, arayuz: tam32) -> sonuç<UsbDepo,metin> {
     eğer dma <= 0 veya dma%65536 != 0 veya dma > 9223372036854644735 veya zil < 0 veya zil%4 != 0 veya zil > 9223372036854775803 veya erdp < 0 veya erdp%8 != 0 veya erdp > 9223372036854775799 veya yuva < 1 veya yuva > 255 veya out_adres < 1 veya out_adres > 15 veya in_adres < 129 veya in_adres > 143 veya arayuz < 0 veya arayuz > 255 { ver hata("usb depo yapilandirma"); }

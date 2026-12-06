@@ -57,6 +57,7 @@ def metin_uret(tuketici):
         "Yenilemek: `python3 tools/kapi/yuzey_haritasi.py --yaz` · denetim: `make calistir_kapi_yuzey`.",
         "Her `.kem` dizini için onu okuyan kapılar. Dosya SAYISI bilerek yok: her yeni fikstür belgeyi bayatlatırdı",
         "(D-869'da ölçüldü); \"her dosya en az bir kapıca okunur\" değişmezini kapının kendisi denetler.",
+        "U045 uyarı sayımı bu kapsam denetiminde ek bir ölçümdür.",
         "(`test_tumu` altında; tarif + harness + `kullan` ithalatı izlenir — `tools/kapi/kapi_haritasi.py`).",
         f"Kapı listesi {GOSTER}'dan uzunsa ilk {GOSTER}'sı + kalan sayı gösterilir.",
         "",
@@ -87,7 +88,9 @@ def main():
         print(f"yazıldı: {BELGE.relative_to(KOK)}")
         return 0
     hata = 0
-    olcusuz = [f for f in kem_dosyalari() if not tuketici.get(f)]
+    # Toplu uyarı sayımı, dosyaya özgü bir korpus kapısının eksikliğini örtmesin.
+    olcusuz = [f for f in kem_dosyalari()
+               if not (tuketici.get(f, set()) - {"calistir_u045_tavan"})]
     for f in olcusuz:
         print(f"  🔴 {f} — HİÇBİR KAPI OKUMUYOR (korpusa konmuş ama ölçülmüyor; bir harness'a bağla)")
         hata = 1

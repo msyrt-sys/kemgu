@@ -17,7 +17,7 @@ genel sabit AHCI_SSTS: tam64 = 40;
 genel sabit AHCI_SCTL: tam64 = 44;
 genel sabit AHCI_SERR: tam64 = 48;
 genel sabit AHCI_CI: tam64 = 56;
-genel yapı AhciCap { port_sayisi: tam32; yuva_sayisi: tam32; adres64: mantıksal; }
+genel yapı AhciCap { genel port_sayisi: tam32; genel yuva_sayisi: tam32; genel adres64: mantıksal; }
 genel işlev ahci_cap_coz(cap: tam64) -> sonuç<AhciCap,metin> {
     eğer cap < 0 veya cap > 4294967295 { ver hata("ahci cap boyu"); }
     ver tamam(AhciCap { port_sayisi: (cap&31) olarak tam32+1, yuva_sayisi: ((cap>>8)&31) olarak tam32+1, adres64: (cap&2147483648) != 0 });

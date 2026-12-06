@@ -1,7 +1,7 @@
 kullan drivers::ag::bayt::{ ag_be32, ag_b8, ag_y8, ag_y32 };
 kullan drivers::ag::eth::{ eth_mac, eth_mac_yaz };
 // 0 kapalı, 1 seçim, 2 istek, 3 kiralı, 4 yenileme, 5 yeniden bağlama.
-genel yapı DhcpKirasi { durum: tam32; xid: tam64; adres: tam64; sunucu: tam64; maske: tam64; gecit: tam64; dns: tam64; dns2: tam64; ntp: tam64; t1: tam64; t2: tam64; son: tam64; tekrar: tam64; deneme: tam32; }
+genel yapı DhcpKirasi { genel durum: tam32; genel xid: tam64; genel adres: tam64; genel sunucu: tam64; genel maske: tam64; genel gecit: tam64; genel dns: tam64; genel dns2: tam64; genel ntp: tam64; genel t1: tam64; genel t2: tam64; genel son: tam64; genel tekrar: tam64; deneme: tam32; }
 genel işlev dhcp_yeni(x: tam64) -> DhcpKirasi {
     ver DhcpKirasi {durum:1,xid:x,adres:0,sunucu:0,maske:0,gecit:0,dns:0,dns2:0,ntp:0,t1:0,t2:0,son:0,tekrar:0,deneme:0};
 }

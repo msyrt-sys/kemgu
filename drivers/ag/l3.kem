@@ -4,10 +4,10 @@ kullan drivers::ag::arp::{ arp_islem, arp_yaz, arp_bul, arp_kaydet };
 kullan drivers::ag::ipv4::{ ip4_baslik, ip4_yaz, ip4_sonraki };
 kullan drivers::ag::icmp::{ icmp_tur, icmp_yanki };
 genel yapı AgL3 {
-    mac: tam64; ip: tam64; onek: tam32; gecit: tam64; arp: Dizi<tam64>;
+    genel mac: tam64; genel ip: tam64; genel onek: tam32; genel gecit: tam64; genel arp: Dizi<tam64>;
     // Bekleyen echo için yalnız eşleşen adres, kimlik ve sıra numarası kabul edilir.
-    ping_ip: tam64; ping_kim: tam32; ping_sira: tam32; ping_sonuc: tam32;
-    kisa: tam64; saglama_hatasi: tam64; bilinmeyen: tam64; arp_dolu: tam64; cakisma: tam64; ttl: tam64; icmp_hata: tam64;
+    ping_ip: tam64; ping_kim: tam32; ping_sira: tam32; genel ping_sonuc: tam32;
+    genel kisa: tam64; genel saglama_hatasi: tam64; genel bilinmeyen: tam64; genel arp_dolu: tam64; genel cakisma: tam64; ttl: tam64; icmp_hata: tam64;
 }
 genel işlev l3_yeni(mac: tam64,tablo: Dizi<tam64>) -> AgL3 {
     ver AgL3 {mac:mac,ip:0,onek:0,gecit:0,arp:tablo,ping_ip:0,ping_kim:0,ping_sira:0,ping_sonuc:0,kisa:0,saglama_hatasi:0,bilinmeyen:0,arp_dolu:0,cakisma:0,ttl:0,icmp_hata:0};

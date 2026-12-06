@@ -1,9 +1,9 @@
 // NVMe SQ/CQ ve bitişik DMA alanından PRP planı; hiçbir donanım erişimi yapmaz.
 // Kaynak/hesap: tools/codex/dalga4_nvme_komut.py, Linux nvme.h.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, yaz_le32, yaz_le64 };
-genel yapı PrpSayfa { adres: tam64; baytlar: Dizi<dtam8>; }
-genel yapı NvmePrp { bir: tam64; iki: tam64; listeler: Dizi<PrpSayfa>; }
-genel yapı NvmeTamamlanma { sq_bas: tam32; sqid: tam32; cid: tam32; faz: mantıksal; durum: tam32; sc: tam32; sct: tam32; dnr: mantıksal; }
+genel yapı PrpSayfa { genel adres: tam64; genel baytlar: Dizi<dtam8>; }
+genel yapı NvmePrp { genel bir: tam64; genel iki: tam64; genel listeler: Dizi<PrpSayfa>; }
+genel yapı NvmeTamamlanma { genel sq_bas: tam32; genel sqid: tam32; genel cid: tam32; genel faz: mantıksal; genel durum: tam32; genel sc: tam32; genel sct: tam32; genel dnr: mantıksal; }
 genel işlev nvme_sq_kur(op: tam32, fuse: tam32, psdt: tam32, cid: tam32, nsid: tam64, mptr: tam64, prp1: tam64, prp2: tam64, cdw: Dizi<tam64>) -> sonuç<Dizi<dtam8>,metin> {
     eğer op < 0 veya op > 255 veya fuse < 0 veya fuse > 3 veya psdt < 0 veya psdt > 3 veya cid < 0 veya cid > 65535 veya nsid < 0 veya nsid > 4294967295 veya mptr < 0 veya prp1 < 0 veya prp2 < 0 veya dizi_boyut(cdw) != 6 { ver hata("nvme sq alan"); }
     değişken i: tam32 = 0;

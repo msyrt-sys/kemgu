@@ -3,9 +3,9 @@
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64, yaz_be32 };
 genel yapı SahteDepo {
-    bellek: Dizi<dtam8>; disk: Dizi<dtam8>; out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal;
+    bellek: Dizi<dtam8>; genel disk: Dizi<dtam8>; out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal;
     olay_son: tam32; olay_dongu: mantıksal; faz: tam32; op: tam32; etiket: tam64; boy: tam32; giris: mantıksal; lba: tam64; adet: tam32;
-    ua_kalan: tam32; ua_sense: mantıksal; ariza: tam32; kurtarma: tam32; io_sayisi: tam32; flush_sayisi: tam32; sense_sayisi: tam32; ack_sayisi: tam32;
+    genel ua_kalan: tam32; ua_sense: mantıksal; genel ariza: tam32; genel kurtarma: tam32; genel io_sayisi: tam32; genel flush_sayisi: tam32; genel sense_sayisi: tam32; genel ack_sayisi: tam32;
 }
 genel işlev sahte_depo_yeni() -> SahteDepo { ver SahteDepo { bellek: bayt_sifir(131072), disk: [], out_dongu: doğru, in_dongu: doğru, ctrl_dongu: doğru, olay_son: 0, olay_dongu: doğru, faz: 0, op: 0, etiket: 0, boy: 0, giris: yanlış, lba: 0, adet: 0, ua_kalan: 0, ua_sense: yanlış, ariza: 0, kurtarma: 0, io_sayisi: 0, flush_sayisi: 0, sense_sayisi: 0, ack_sayisi: 0 }; }
 işlev be32(b: Dizi<dtam8>, i: tam32) -> tam64 { ver ((oku_u8(b,i) olarak tam64)<<24)|((oku_u8(b,i+1) olarak tam64)<<16)|((oku_u8(b,i+2) olarak tam64)<<8)|(oku_u8(b,i+3) olarak tam64); }

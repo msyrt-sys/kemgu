@@ -1,6 +1,6 @@
 // A1'in durum/özel tuş çekirdeğini kullanır; karakter düzeni tablo parametresidir.
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, klavye_bayt };
-genel yapı TusEsleme { tarama: tam32; alt: tam32; ust: tam32; harf: mantıksal; }
+genel yapı TusEsleme { genel tarama: tam32; genel alt: tam32; genel ust: tam32; genel harf: mantıksal; }
 genel işlev duzen_bayt(d: &değişken KlavyeDurumu, b: tam32, tablo: Dizi<TusEsleme>) -> TusOlayi {
     değişken uzatilmis: mantıksal = d.e0;
     değişken olay: TusOlayi = klavye_bayt(d, b);

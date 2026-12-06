@@ -1,6 +1,6 @@
 // Yalnız test aygıtı; sürücüler bu modülü içe aktarmaz.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-genel yapı SahteGc { r32: tam64; r64: tam64; bellek: Dizi<dtam8>; beklenen: tam32; }
+genel yapı SahteGc { r32: tam64; r64: tam64; bellek: Dizi<dtam8>; genel beklenen: tam32; }
 genel işlev sahte_yeni() -> SahteGc { değişken b: Dizi<dtam8> = []; ver SahteGc { r32: 0, r64: 0, bellek: b, beklenen: 0 }; }
 genel işlev sahte_yanit(s: &değişken SahteGc, i: GcIstek) -> GcYanit {
     değişken y: GcYanit = gc_bos();

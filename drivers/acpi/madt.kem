@@ -2,10 +2,10 @@
 kullan drivers::acpi::tablo::{ SdtBaslik, AcpiHatasi, sdt_coz };
 kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, oku_le32, oku_le64 };
 genel yapı MadtGirdisi {
-    tur: tam32; islemci: tam32; apic: tam32; bayraklar: tam64;
-    adres: tam64; gsi: tam64; veriyolu: tam32; kaynak: tam32; lint: tam32;
+    genel tur: tam32; genel islemci: tam32; genel apic: tam32; genel bayraklar: tam64;
+    genel adres: tam64; genel gsi: tam64; genel veriyolu: tam32; genel kaynak: tam32; genel lint: tam32;
 }
-genel yapı Madt { lapic_adresi: tam64; bayraklar: tam64; girdiler: Dizi<MadtGirdisi>; }
+genel yapı Madt { genel lapic_adresi: tam64; genel bayraklar: tam64; genel girdiler: Dizi<MadtGirdisi>; }
 genel işlev madt_coz(b: Dizi<dtam8>) -> sonuç<Madt, metin> {
     değişken boy: tam32 = 0;
     eşleş sdt_coz(b) { hata(e) => { ver hata("sdt"); } tamam(v) => { değişken h: SdtBaslik = v; boy = h.uzunluk olarak tam32; } }

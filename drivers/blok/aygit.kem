@@ -5,7 +5,7 @@ kullan drivers::usb::depo::{ UsbDepo, usb_depo_cerceve, usb_depo_adim, usb_depo_
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni, ram_blok_iste, ram_blok_adim };
 genel çeşit BlokCesidi { Nvme(NvmeDurum), Ahci(AhciDurum), Usb(UsbDepo), Ram(RamBlok) }
-genel yapı BlokAygiti { durum: BlokCesidi; }
+genel yapı BlokAygiti { genel durum: BlokCesidi; }
 genel işlev blok_adim(s: &değişken BlokAygiti, y: GcYanit) -> GcIstek {
  eşleş s.durum {
   BlokCesidi::Nvme(v) => { değişken d: NvmeDurum = v; değişken r: GcIstek = nvme_adim(&değişken d,y); s.durum=BlokCesidi::Nvme(d); ver r; }

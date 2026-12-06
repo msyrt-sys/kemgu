@@ -1,6 +1,6 @@
 // Dolu tamponda en yeni girdiyi atar; eski girdilerin sırası korunur.
 genel yapı Halka {
-    veri: Dizi<tam64>; kapasite: tam32; bas: tam32; adet: tam32; kayip: tam64;
+    genel veri: Dizi<tam64>; kapasite: tam32; bas: tam32; adet: tam32; genel kayip: tam64;
 }
 genel işlev halka_yeni(kapasite: tam32) -> sonuç<Halka, metin> {
     eğer kapasite < 0 veya kapasite > 1048576 { ver hata("kapasite"); }

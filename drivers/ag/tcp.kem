@@ -14,7 +14,7 @@ genel sabit TCP_KAPANIYOR: tam32 = 8;
 genel sabit TCP_SON_ACK: tam32 = 9;
 genel sabit TCP_SURE_BEKLE: tam32 = 10;
 genel yapı TcpBaslik {
-    h: tam32; n: tam32; sp: tam32; dp: tam32; seq: tam64; ack: tam64; bayrak: tam32; pencere: tam32; mss: tam32; olcek: tam32; damga: tam64; yanki: tam64;
+    genel h: tam32; n: tam32; genel sp: tam32; genel dp: tam32; genel seq: tam64; genel ack: tam64; genel bayrak: tam32; genel pencere: tam32; genel mss: tam32; genel olcek: tam32; genel damga: tam64; genel yanki: tam64;
 }
 işlev tcp_onek(ip: tam64,es: tam64,n: tam32) -> tam64 {
     ver (ip>>16)+(ip&65535)+(es>>16)+(es&65535)+6+(n olarak tam64);
@@ -49,16 +49,16 @@ genel işlev tcp_baslik(b: Dizi<dtam8>,o: tam32,n: tam32,ip: tam64,es: tam64) ->
     s.h=h; s.n=n-h; ver s;
 }
 genel yapı TcpBag {
-    durum: tam32; ip: tam64; es: tam64; port: tam32; es_port: tam32;
-    una: tam64; sonraki: tam64; beklenen: tam64; pencere: tam32; mss: tam32;
-    rx: Dizi<dtam8>; tx: Dizi<dtam8>; rx_ilk: tam32; rx_boy: tam32; tx_ilk: tam32; tx_boy: tam32; tx_ucus: tam32;
-    olcek_iste: tam32; biz_olcek: tam32; es_olcek: tam32; damga_iste: mantıksal; damgali: mantıksal;
-    ts_son: tam64; ts_ms: tam64; gecikmeli: mantıksal; ack_ms: tam64; nagle: mantıksal;
-    canli_ms: tam64; canli_son: tam64; canli_adet: tam32; yoklama_adet: tam64;
-    srtt: tam64; sapma: tam64; rto: tam64; alarm: tam64; olcum_ms: tam64; olcum_son: tam64;
-    cwnd: tam32; esik: tam32; artis: tam64; yinelenen: tam32; hizli: mantıksal; kurtar: mantıksal; kurtar_son: tam64;
-    deneme: tam32; yeniden: tam64; sira_disi: mantıksal; ara_bas: tam64; ara_son: tam64;
-    syn: tam32; onay: mantıksal; kapat: mantıksal; fin_yolda: mantıksal; son_ms: tam64; yokla_ms: tam64; hata_kodu: tam32;
+    genel durum: tam32; genel ip: tam64; genel es: tam64; genel port: tam32; genel es_port: tam32;
+    genel una: tam64; genel sonraki: tam64; genel beklenen: tam64; genel pencere: tam32; genel mss: tam32;
+    genel rx: Dizi<dtam8>; genel tx: Dizi<dtam8>; genel rx_ilk: tam32; genel rx_boy: tam32; genel tx_ilk: tam32; genel tx_boy: tam32; genel tx_ucus: tam32;
+    genel olcek_iste: tam32; biz_olcek: tam32; genel es_olcek: tam32; genel damga_iste: mantıksal; genel damgali: mantıksal;
+    ts_son: tam64; ts_ms: tam64; genel gecikmeli: mantıksal; ack_ms: tam64; genel nagle: mantıksal;
+    genel canli_ms: tam64; genel canli_son: tam64; canli_adet: tam32; genel yoklama_adet: tam64;
+    genel srtt: tam64; genel sapma: tam64; genel rto: tam64; genel alarm: tam64; olcum_ms: tam64; olcum_son: tam64;
+    genel cwnd: tam32; genel esik: tam32; artis: tam64; yinelenen: tam32; genel hizli: mantıksal; genel kurtar: mantıksal; kurtar_son: tam64;
+    genel deneme: tam32; genel yeniden: tam64; genel sira_disi: mantıksal; ara_bas: tam64; ara_son: tam64;
+    syn: tam32; genel onay: mantıksal; genel kapat: mantıksal; fin_yolda: mantıksal; son_ms: tam64; yokla_ms: tam64; genel hata_kodu: tam32;
 }
 genel işlev tcp_yeni(ip: tam64,es: tam64,port: tam32,ep: tam32,isn: tam64,rx: Dizi<dtam8>,tx: Dizi<dtam8>) -> TcpBag {
     ver TcpBag {durum:0,ip:ip,es:es,port:port,es_port:ep,una:tcp_sira(isn),sonraki:tcp_sira(isn),beklenen:0,pencere:0,mss:536,rx:rx,tx:tx,
@@ -280,7 +280,9 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
             değişken i: tam32 = 0; iken i<n { dizi_yaz(b,o+sec_boy+i,dizi_al(s.tx,(s.tx_ilk+s.tx_ucus+i)%dizi_boyut(s.tx))); i=i+1; }
             fl=24; s.tx_ucus=s.tx_ucus+n; ilerle=n;
         } değilse eğer s.tx_boy==0 ve s.kapat ve değil s.fin_yolda {
-            fl=17; ilerle=1; s.fin_yolda=doğru; s.son_ms=ms+15000;
+            // Onaylanmamış FIN, veri gibi RTO ve yeniden iletim sınırını kullanır.
+            // FIN_WAIT_2'nin 15 sn bütçesi ancak FIN onaylanınca başlar.
+            fl=17; ilerle=1; s.fin_yolda=doğru;
             eğer s.durum==TCP_BAGLI { s.durum=TCP_FIN_1; } değilse { s.durum=TCP_SON_ACK; }
         } değilse eğer s.tx_boy>0 ve s.pencere==0 ve ms>=s.yokla_ms {
             // Son onaylanan sıra uzayından tek baytlık yoklama yeni veri tüketmez.

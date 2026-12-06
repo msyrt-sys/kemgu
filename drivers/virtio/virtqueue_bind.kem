@@ -27,10 +27,10 @@ genel çeşit BagHatasi {
 }
 
 genel yapı Virtqueue {
-    boyut: tam32;
-    desc_adres: tam64;
-    avail_adres: tam64;
-    used_adres: tam64;
+    genel boyut: tam32;
+    genel desc_adres: tam64;
+    genel avail_adres: tam64;
+    genel used_adres: tam64;
 }
 
 işlev virtqueue_min(a: tam32, b: tam32) -> tam32 {

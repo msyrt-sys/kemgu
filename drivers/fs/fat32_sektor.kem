@@ -6,9 +6,9 @@ kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
-genel yapı FatSektorKaydi { lba: tam64; veri: Dizi<dtam8>; }
-genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; kayitlar: Dizi<FatKayit>; }
-genel yapı FatSektor { bpb: Fat32Bpb; kayitlar: Dizi<FatSektorKaydi>; gerekli: tam64; dizinler: Dizi<FatDizinKaydi>; cozum_sayisi: tam32; bag_surumu: tam64; }
+genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
+genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; }
+genel yapı FatSektor { genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
     ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
@@ -134,7 +134,7 @@ genel işlev fat_sektor_bilgi(s: &değişken FatSektor, yol: metin) -> sonuç<Di
     s.gerekli=0;
     ver bul(s,yol);
 }
-genel yapı FatOkumaParcasi { lba: tam64; sektor: tam32; bas: tam32; bayt: tam32; }
+genel yapı FatOkumaParcasi { genel lba: tam64; genel sektor: tam32; genel bas: tam32; genel bayt: tam32; }
 genel işlev fat_sektor_okuma_plani(s: &değişken FatSektor, kayit: DizinGirdisi, konum: tam64, istek: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     s.gerekli=0;
     eğer kayit.dizin_mi veya konum < 0 veya istek < 0 veya istek > 65536 { ver hata("okuma araligi"); }

@@ -3,7 +3,7 @@ kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, oku_le16, oku_le32, oku_le6
 // C001: aynı adlı modül/üye seçili ithalatı T024 verir; nitelikli çağrı korunur.
 kullan drivers::disk::crc32;
 kullan drivers::ortak::utf8::{ utf16le_coz, utf8_kodla };
-genel yapı Bolum { tur: tam32; baslangic_lba: tam64; sektor_sayisi: tam64; ad: metin; }
+genel yapı Bolum { genel tur: tam32; genel baslangic_lba: tam64; genel sektor_sayisi: tam64; genel ad: metin; }
 genel çeşit BolumHatasi { KisaGirdi, ImzaYok, KorumaciMBRDegil, GptImzaYok, GptBaslikCrc, GptGirdiCrc, GptBoyut }
 genel işlev mbr_coz(lba0: Dizi<dtam8>) -> sonuç<Dizi<Bolum>, BolumHatasi> {
     eğer değil bayt_sinirda(lba0, 0, 512) { ver hata(BolumHatasi::KisaGirdi); }

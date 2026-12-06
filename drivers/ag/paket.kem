@@ -1,7 +1,7 @@
 // Bildirim satırları ASCII'dir. Dizin bilgisi ve hedef adları yerel olarak kurulur.
 kullan drivers::ag::http::{http_kes};
 genel sabit PK_AZAMI_BOY: tam64=16777216;
-genel yapı PaketGirdi { ad: metin; surum: metin; dosya: metin; boy: tam64; sha: metin; satir: metin; }
+genel yapı PaketGirdi { genel ad: metin; surum: metin; genel dosya: metin; genel boy: tam64; genel sha: metin; genel satir: metin; }
 işlev pk_harf(c: tam32) -> mantıksal { ver c>=97 ve c<=122; }
 işlev pk_rakam(c: tam32) -> mantıksal { ver c>=48 ve c<=57; }
 genel işlev pk_ad_mi(s: metin) -> mantıksal {

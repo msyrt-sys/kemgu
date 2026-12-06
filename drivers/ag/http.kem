@@ -1,8 +1,8 @@
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
 genel işlev http_satir_sonu(once: tam32,son: tam32) -> mantıksal { ver once==13 ve son==10; }
 genel yapı HttpBaslik {
-    kod: tam32; boy: tam64; parcali: mantıksal; kapat: mantıksal;
-    sayi: tam32; bayt: tam32; konum: metin; hedef: metin; sunucu: metin;
+    genel kod: tam32; genel boy: tam64; genel parcali: mantıksal; genel kapat: mantıksal;
+    sayi: tam32; genel bayt: tam32; genel konum: metin; genel hedef: metin; genel sunucu: metin;
 }
 genel işlev http_yeni() -> HttpBaslik {
     ver HttpBaslik { kod:0,boy:-1,parcali:yanlış,kapat:yanlış,sayi:0,bayt:0,konum:"",hedef:"",sunucu:"" };
@@ -175,7 +175,7 @@ genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
     }
     ver tamam(yol);
 }
-genel yapı HttpUrl { yetkili: metin; ad: metin; port: tam64; yol: metin; }
+genel yapı HttpUrl { genel yetkili: metin; genel ad: metin; genel port: tam64; genel yol: metin; }
 genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<8 veya n>2048 veya değil http_es(s,0,7,"http://",yanlış) { ver hata("http URL"); }

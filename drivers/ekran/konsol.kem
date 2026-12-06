@@ -1,9 +1,9 @@
 // Unicode hücre ızgarası; ön/arka renkler ve kirli satırlar ayrı dizilerdedir.
 kullan drivers::ortak::utf8::{ utf8_coz };
 genel yapı Konsol {
-    sutunlar: tam32; satirlar: tam32; x: tam32; y: tam32;
-    kodlar: Dizi<tam32>; renkler: Dizi<tam32>; arkalar: Dizi<tam32>; kirli: Dizi<tam32>;
-    on: tam32; arka: tam32;
+    genel sutunlar: tam32; genel satirlar: tam32; genel x: tam32; genel y: tam32;
+    genel kodlar: Dizi<tam32>; genel renkler: Dizi<tam32>; genel arkalar: Dizi<tam32>; kirli: Dizi<tam32>;
+    genel on: tam32; genel arka: tam32;
 }
 genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam32) -> sonuç<Konsol, metin> {
     eğer sutunlar < 1 veya satirlar < 1 veya sutunlar > 4096 veya satirlar > 4096 { ver hata("boyut"); }

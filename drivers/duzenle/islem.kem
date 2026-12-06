@@ -3,7 +3,7 @@ kullan drivers::duzenle::tampon::{ DuTampon, du_bayt, du_ileri, du_geri, du_son 
 kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
 genel yapı DuAdim { bas: tam32; eski: Dizi<dtam8>; yeni: Dizi<dtam8>; once: tam32; sonra: tam32; ilk_sur: tam64; son_sur: tam64; }
-genel yapı DuGecmis { kayit: Dizi<DuAdim>; ilk: tam32; boy: tam32; konum: tam32; sira: tam64; surum: tam64; kayitli: tam64; }
+genel yapı DuGecmis { kayit: Dizi<DuAdim>; ilk: tam32; boy: tam32; konum: tam32; sira: tam64; genel surum: tam64; genel kayitli: tam64; }
 
 genel işlev du_gecmis() -> DuGecmis {
     ver DuGecmis {kayit:[],ilk:0,boy:0,konum:0,sira:0,surum:0,kayitli:0};

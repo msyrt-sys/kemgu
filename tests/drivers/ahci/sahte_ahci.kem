@@ -3,7 +3,7 @@
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64 };
 kullan tests::drivers::ahci::kimlik_fikstur::{ ata_ornek };
-genel yapı SahteAhci { taban: tam64; bellek: Dizi<dtam8>; disk: Dizi<dtam8>; kapasite: tam64; ghc: tam64; clb: tam64; fb: tam64; cmd: tam64; pis: tam64; tfd: tam64; ci: tam64; ariza: tam32; bekleme: tam32; gc_sayisi: tam32; flush_sayisi: tam32; }
+genel yapı SahteAhci { taban: tam64; bellek: Dizi<dtam8>; genel disk: Dizi<dtam8>; kapasite: tam64; ghc: tam64; clb: tam64; fb: tam64; cmd: tam64; pis: tam64; tfd: tam64; genel ci: tam64; genel ariza: tam32; genel bekleme: tam32; genel gc_sayisi: tam32; genel flush_sayisi: tam32; }
 genel işlev sahte_ahci_yeni() -> SahteAhci {
     değişken b: Dizi<dtam8> = bayt_sifir(73728); değişken d: Dizi<dtam8> = [];
     ver SahteAhci { taban: 65536, bellek: b, disk: d, kapasite: 80000, ghc: 0, clb: 0, fb: 0, cmd: 17, pis: 0, tfd: 0, ci: 0, ariza: 0, bekleme: 0, gc_sayisi: 0, flush_sayisi: 0 };

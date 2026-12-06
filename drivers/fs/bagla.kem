@@ -2,9 +2,9 @@
 kullan drivers::ortak::bayt::{ oku_le32 };
 kullan drivers::disk::guid::{ guid_bicimle };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz };
-genel yapı BagBolum { aygit: metin; aygit_no: tam32; bolum_no: tam32; lba: tam64; seri: tam64; esp: mantıksal; }
-genel yapı BagKaydi { ad: metin; bolum: BagBolum; kok: mantıksal; }
-genel yapı BagTablo { kayitlar: Dizi<BagKaydi>; ramdisk: mantıksal; uyari: metin; }
+genel yapı BagBolum { genel aygit: metin; genel aygit_no: tam32; genel bolum_no: tam32; genel lba: tam64; genel seri: tam64; genel esp: mantıksal; }
+genel yapı BagKaydi { genel ad: metin; genel bolum: BagBolum; genel kok: mantıksal; }
+genel yapı BagTablo { genel kayitlar: Dizi<BagKaydi>; genel ramdisk: mantıksal; genel uyari: metin; }
 genel işlev bag_bolum(aygit: metin, no: tam32, pno: tam32, lba: tam64, bpb: Dizi<dtam8>, gpt_tur: Dizi<dtam8>, mbr_tur: tam32) -> sonuç<BagBolum,metin> {
     eğer (değil metin_esit(aygit,"nvme") ve değil metin_esit(aygit,"sata") ve değil metin_esit(aygit,"usb") ve değil metin_esit(aygit,"ram") ve değil metin_esit(aygit,"virtio")) veya no < 0 veya pno < 1 veya lba < 0 veya mbr_tur < 0 veya mbr_tur > 255 { ver hata("baglama bolum kimligi"); }
     eşleş bpb_coz(bpb) { hata(e) => { ver hata("baglama fat32 degil"); } tamam(v) => { } }

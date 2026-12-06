@@ -4,12 +4,12 @@ kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le16, yaz_le32, yaz_le64 };
 kullan tests::drivers::nvme::kimlik_fikstur::{ denetleyici_ornek, ad_alani_ornek };
 genel yapı SahteNvme {
-    taban: tam64; bellek: Dizi<dtam8>; disk: Dizi<dtam8>; ek_disk: Dizi<dtam8>; ek_lba: tam64; kapasite: tam64;
+    taban: tam64; bellek: Dizi<dtam8>; genel disk: Dizi<dtam8>; genel ek_disk: Dizi<dtam8>; genel ek_lba: tam64; genel kapasite: tam64;
     cc: tam64; aqa: tam64; asq: tam64; acq: tam64; isq: tam64; icq: tam64;
     aqboy: tam32; iqboy: tam32; aqbas: tam32; iqbas: tam32; aqson: tam32; iqson: tam32;
     aqfaz: mantıksal; iqfaz: mantıksal; aqbekleyen: tam32; iqbekleyen: tam32;
-    yirtik: mantıksal; yirtik_adres: tam64; eski_cid: tam32; yirtik_sayisi: tam32;
-    ariza: tam32; bekleme: tam32; yonetim: tam32; gc_sayisi: tam32; flush_sayisi: tam32;
+    genel yirtik: mantıksal; yirtik_adres: tam64; eski_cid: tam32; genel yirtik_sayisi: tam32;
+    genel ariza: tam32; genel bekleme: tam32; genel yonetim: tam32; genel gc_sayisi: tam32; genel flush_sayisi: tam32;
 }
 genel işlev sahte_nvme_yeni() -> SahteNvme {
     değişken bellek: Dizi<dtam8> = bayt_sifir(86016); değişken disk: Dizi<dtam8> = [];

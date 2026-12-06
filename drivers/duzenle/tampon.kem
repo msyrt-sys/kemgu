@@ -1,6 +1,6 @@
 // Konumlar UTF-8 bayt sınırlarıdır. Görünümün satır ve sütunları karakter sayar.
 genel yapı DuTampon {
-    veri: Dizi<dtam8>; boy: tam32; yer: tam32; ust: tam32; sol: tam32; kirli: mantıksal;
+    genel veri: Dizi<dtam8>; genel boy: tam32; genel yer: tam32; genel ust: tam32; genel sol: tam32; genel kirli: mantıksal;
 }
 genel işlev du_bos() -> DuTampon {
     değişken v: Dizi<dtam8> = [];

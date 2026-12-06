@@ -2,8 +2,8 @@
 kullan drivers::ekran::konsol::{ Konsol, konsol_kod, konsol_imlec, konsol_alan_sil };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz };
 genel yapı VtDurumu {
-    kip: tam32; parametreler: Dizi<tam32>; sayi: tam32; ozel: mantıksal;
-    utf8: Dizi<dtam8>; beklenen: tam32; varsayilan_on: tam32; varsayilan_arka: tam32;
+    kip: tam32; genel parametreler: Dizi<tam32>; sayi: tam32; ozel: mantıksal;
+    genel utf8: Dizi<dtam8>; beklenen: tam32; varsayilan_on: tam32; varsayilan_arka: tam32;
     on_indeks: tam32; arka_indeks: tam32; kalin: mantıksal;
 }
 genel işlev vt_yeni(on: tam32, arka: tam32) -> VtDurumu {

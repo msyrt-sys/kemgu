@@ -2,7 +2,7 @@
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 genel sabit E1K_ADET: tam32 = 8;
 genel sabit E1K_SAYFA: tam32 = 11;
-genel yapı E1kKurulum { model: tam32; sira: tam32; bekleme: tam32; dma: tam64; ctrl: tam64; mac: tam64; }
+genel yapı E1kKurulum { genel model: tam32; genel sira: tam32; genel bekleme: tam32; dma: tam64; ctrl: tam64; genel mac: tam64; }
 genel işlev e1k_yeni(dma: tam64) -> E1kKurulum {
     ver E1kKurulum {model:1,sira:0,bekleme:0,dma:dma,ctrl:0,mac:0};
 }

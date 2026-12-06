@@ -1,5 +1,5 @@
 // Üretim: python3 tools/codex/f4.py; Python Unicode 15.0.0, Türkçe i/I istisnaları.
-genel yapı HarfEsleme { kod: tam32; metin: metin; }
+genel yapı HarfEsleme { genel kod: tam32; genel metin: metin; }
 genel işlev ust_eslemeler() -> Dizi<HarfEsleme> {
     değişken xs: Dizi<HarfEsleme> = [];
     dizi_ekle(xs, HarfEsleme { kod: 97, metin: "A" });

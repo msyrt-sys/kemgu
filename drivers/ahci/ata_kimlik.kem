@@ -1,7 +1,7 @@
 // ATA IDENTIFY: ASCII her 16 bit kelimede ters bayt sırasındadır.
 // Kaynak/hesap: tools/codex/dalga4_ata_kimlik.py; Linux include/linux/ata.h.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, oku_le64 };
-genel yapı AtaKimlik { seri: metin; model: metin; lba48: mantıksal; blok_sayisi: tam64; blok_bayt: tam64; }
+genel yapı AtaKimlik { genel seri: metin; genel model: metin; genel lba48: mantıksal; genel blok_sayisi: tam64; genel blok_bayt: tam64; }
 işlev ata_metin(b: Dizi<dtam8>, kelime: tam32, boy: tam32) -> sonuç<metin,metin> {
     değişken s: metin = ""; değişken son: tam32 = boy;
     iken son > 0 ve oku_u8(b,kelime*2+((son-1)^1)) == 32 { son=son-1; }

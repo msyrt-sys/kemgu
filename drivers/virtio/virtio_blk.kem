@@ -67,12 +67,12 @@ genel çeşit BaslatHatasi {
 }
 
 genel yapı BlkAygit {
-    kapasite_sektor: tam64;
-    blok_boyut: tam32;
-    accepted_features: dtam64;
-    queue_num: tam32;
-    queue_size: tam32;
-    final_status: tam32;
+    genel kapasite_sektor: tam64;
+    genel blok_boyut: tam32;
+    genel accepted_features: dtam64;
+    genel queue_num: tam32;
+    genel queue_size: tam32;
+    genel final_status: tam32;
 }
 
 işlev blk_driver_supported_features() -> dtam64 {

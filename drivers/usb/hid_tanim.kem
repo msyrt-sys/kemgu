@@ -1,6 +1,6 @@
 // HID 1.11 rapor tanımlayıcısının öğe sınırları, koleksiyonları ve rapor bit uzunlukları.
 kullan drivers::ortak::bayt::{ oku_u8 };
-genel yapı HidRaporBoylari { bitler: Dizi<tam32>; koleksiyonlar: tam32; }
+genel yapı HidRaporBoylari { bitler: Dizi<tam32>; genel koleksiyonlar: tam32; }
 yapı HidKuresel { boy: tam32; sayi: tam32; kimlik: tam32; }
 
 genel işlev hid_tanim_coz(b: Dizi<dtam8>) -> sonuç<HidRaporBoylari,metin> {

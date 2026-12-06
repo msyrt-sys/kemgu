@@ -1,5 +1,5 @@
 // PCI kimliği sürücünün aktarım biçimini belirler. Üst katmanlar yalnız çerçeve görür.
-genel yapı AgArayuz { model: tam32; mac: tam64; bagli: mantıksal; rx: tam64; tx: tam64; rx_bayt: tam64; tx_bayt: tam64; atilan: tam64; }
+genel yapı AgArayuz { genel model: tam32; genel mac: tam64; genel bagli: mantıksal; genel rx: tam64; genel tx: tam64; genel rx_bayt: tam64; genel tx_bayt: tam64; genel atilan: tam64; }
 genel işlev ag_pci_model(kim: tam64) -> tam32 {
     eşleş kim {
         269385862 => { ver 1; }

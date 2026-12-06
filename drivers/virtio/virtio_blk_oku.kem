@@ -67,7 +67,7 @@ genel çeşit IOHatasi {
 
 // Caller'ın 512B okuma tamponunun mock-fiziksel adresi (zero-copy DMA hedefi).
 genel yapı Tampon512 {
-    adres: tam64;
+    genel adres: tam64;
 }
 
 // MMIO yetkisi sektör okuma boyunca sahiplenilir ve fonksiyon sonunda tek

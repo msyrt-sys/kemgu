@@ -50,12 +50,12 @@ sabit VIRTIO_MMIO_HATA_FEATURES_OK: tam32 = 106;
 genel sabit VIRTIO_MMIO_HATA_QUEUE: tam32 = 107;
 
 genel yapı VirtioMmioProbeSonuc {
-    magic: tam32;
-    version: tam32;
-    device_id: tam32;
+    genel magic: tam32;
+    genel version: tam32;
+    genel device_id: tam32;
     vendor_id: tam32;
-    modern: mantıksal;
-    block: mantıksal;
+    genel modern: mantıksal;
+    genel block: mantıksal;
 }
 
 yapı VirtioMmioInitSonuc {
@@ -69,15 +69,15 @@ yapı VirtioMmioInitSonuc {
 }
 
 genel yapı VirtioMmioInitDurum {
-    basarili: mantıksal;
-    hata_kodu: tam32;
+    genel basarili: mantıksal;
+    genel hata_kodu: tam32;
     magic: tam32;
     version: tam32;
     device_id: tam32;
-    accepted_features: dtam64;
-    queue_num_max: tam32;
-    queue_size: tam32;
-    final_status: tam32;
+    genel accepted_features: dtam64;
+    genel queue_num_max: tam32;
+    genel queue_size: tam32;
+    genel final_status: tam32;
 }
 
 genel işlev virtio_mmio_adres(taban: tam64, offset: tam64) -> tam64 {

@@ -2,7 +2,7 @@
 kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_be32, ag_y32 };
 kullan drivers::zaman::rtc::{ RtcAn };
 sabit NTP_DONEM: tam64 = 2208988800;
-genel yapı NtpOlcum { kod: tam32; ofset_us: tam64; gecikme_us: tam64; zaman_us: tam64; }
+genel yapı NtpOlcum { genel kod: tam32; genel ofset_us: tam64; genel gecikme_us: tam64; genel zaman_us: tam64; }
 işlev ntp_ay_gun(y: tam32,a: tam32) -> tam32 {
     eğer a==2 { eğer y%4==0 ve (y%100!=0 veya y%400==0) { ver 29; } ver 28; }
     eğer a==4 veya a==6 veya a==9 veya a==11 { ver 30; } ver 31;

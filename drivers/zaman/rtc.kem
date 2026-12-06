@@ -1,7 +1,7 @@
 // MC146818 ham alanları: Status B, iki tarih biçimi ve 12/24 saat.
 // Tarih penceresi mevcut bare-metal RTC ile aynı yüzyılı kullanır (2000–2099).
-genel yapı RtcHam { kip: tam32; yil: tam32; ay: tam32; gun: tam32; saat: tam32; dakika: tam32; saniye: tam32; }
-genel yapı RtcAn { yil: tam32; ay: tam32; gun: tam32; saat: tam32; dakika: tam32; saniye: tam32; }
+genel yapı RtcHam { genel kip: tam32; genel yil: tam32; genel ay: tam32; genel gun: tam32; genel saat: tam32; genel dakika: tam32; genel saniye: tam32; }
+genel yapı RtcAn { genel yil: tam32; genel ay: tam32; genel gun: tam32; genel saat: tam32; genel dakika: tam32; genel saniye: tam32; }
 işlev rtc_ondalik(x: tam32,ikili: mantıksal) -> tam32 {
     eğer x < 0 veya x > 255 { ver -1; }
     eğer ikili { ver x; }

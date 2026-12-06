@@ -5,11 +5,11 @@ kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::disk::bolum::{ mbr_coz, gpt_mi };
 
 genel yapı DiskBolumu {
-    no: tam32; bas: tam64; adet: tam64; tur: Dizi<dtam8>; mbr_tur: tam32;
-    kimlik: Dizi<dtam8>;
+    genel no: tam32; genel bas: tam64; genel adet: tam64; genel tur: Dizi<dtam8>; genel mbr_tur: tam32;
+    genel kimlik: Dizi<dtam8>;
 }
 genel yapı GptTabloKonumu {
-    lba: tam64; sektor: tam32; sayi: tam32; genislik: tam32;
+    genel lba: tam64; genel sektor: tam32; sayi: tam32; genislik: tam32;
     crc: tam64; ilk: tam64; son: tam64;
 }
 genel yapı AcilisBolumu { tur: tam32; no: tam64; bas: tam64; adet: tam64; kimlik: Dizi<dtam8>; }

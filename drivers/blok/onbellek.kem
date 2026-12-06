@@ -1,7 +1,7 @@
 // Saf sektör önbelleği. Kirli LRU girdisi onaylanmış geri yazma olmadan atılmaz.
-genel yapı OnbellekKaydi { lba: tam64; veri: Dizi<dtam8>; kirli: mantıksal; surum: tam64; }
-genel yapı Onbellek { sektor: tam32; azami: tam32; saat: tam64; kayitlar: Dizi<OnbellekKaydi>; }
-genel yapı BlokParcasi { lba: tam64; adet: tam32; }
+genel yapı OnbellekKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; kirli: mantıksal; genel surum: tam64; }
+genel yapı Onbellek { sektor: tam32; azami: tam32; saat: tam64; genel kayitlar: Dizi<OnbellekKaydi>; }
+genel yapı BlokParcasi { genel lba: tam64; genel adet: tam32; }
 // Önbellek, çağıranın değiştirebileceği sektörden bağımsız bir kopya saklar.
 çıplak işlev onbellek_baytlari(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,n: tam32) {
     değişken i: tam32=0;

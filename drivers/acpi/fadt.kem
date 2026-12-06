@@ -1,10 +1,10 @@
 // FADT ve Generic Address Structure; adresler yalnız veri olarak taşınır.
 kullan drivers::acpi::tablo::{ SdtBaslik, AcpiHatasi, sdt_coz };
 kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, oku_le32, oku_le64 };
-genel yapı Gas { alan_turu: tam32; bit_genisligi: tam32; bit_ofseti: tam32; erisim_boyu: tam32; adres: tam64; }
+genel yapı Gas { genel alan_turu: tam32; genel bit_genisligi: tam32; genel bit_ofseti: tam32; genel erisim_boyu: tam32; genel adres: tam64; }
 genel yapı Fadt {
-    firmware_ctrl: tam64; dsdt: tam64; sci_int: tam32; smi_cmd: tam64;
-    pm1a_evt_blok: tam64; pm1a_cnt_blok: tam64; reset_reg: Gas; reset_degeri: tam32; x_dsdt: tam64;
+    genel firmware_ctrl: tam64; genel dsdt: tam64; genel sci_int: tam32; genel smi_cmd: tam64;
+    genel pm1a_evt_blok: tam64; genel pm1a_cnt_blok: tam64; genel reset_reg: Gas; genel reset_degeri: tam32; x_dsdt: tam64;
 }
 genel işlev fadt_coz(b: Dizi<dtam8>) -> sonuç<Fadt, metin> {
     değişken boy: tam32 = 0;
@@ -24,10 +24,10 @@ genel işlev dsdt_adresi(f: Fadt) -> tam64 {
 
 // FADT güç/8042 bilgisi: yalnız bayt çözümleme, donanım erişimi yok.
 genel yapı FadtGuc {
- rtc_yuzyil: tam32;
- surum: tam32; boot_bayrak: tam32; bayraklar: tam64; ps2_bilgi: mantıksal; ps2_var: mantıksal;
- reset_var: mantıksal; reset_alan: tam32; reset_boy: tam32; reset_ofs: tam32; reset_erisim: tam32;
- reset_adr: tam64; reset_deger: tam32; pm_taban: tam64; dsdt_adr: tam64; pm1a: tam64; pm1b: tam64;
+ genel rtc_yuzyil: tam32;
+ genel surum: tam32; genel boot_bayrak: tam32; genel bayraklar: tam64; genel ps2_bilgi: mantıksal; genel ps2_var: mantıksal;
+ reset_var: mantıksal; genel reset_alan: tam32; genel reset_boy: tam32; genel reset_ofs: tam32; genel reset_erisim: tam32;
+ genel reset_adr: tam64; genel reset_deger: tam32; genel pm_taban: tam64; genel dsdt_adr: tam64; genel pm1a: tam64; genel pm1b: tam64;
 }
 // Genişletilmiş PM1 denetim yazmacı varsa onun adres uzayı önceliklidir.
 işlev fadt_pm1_portu(b: Dizi<dtam8>, n: tam64, eski: tam32, gas: tam32) -> tam64 {

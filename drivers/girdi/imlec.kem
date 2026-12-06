@@ -2,8 +2,8 @@
 kullan drivers::ps2::fare::{ FareOlayi };
 genel çeşit DugmeOlayi { Basildi(tam32), Birakildi(tam32) }
 genel yapı Imlec {
-    x: tam32; y: tam32; genislik: tam32; yukseklik: tam32; hiz: tam32;
-    dugmeler: tam32; tekerlek: tam32;
+    genel x: tam32; genel y: tam32; genislik: tam32; yukseklik: tam32; hiz: tam32;
+    genel dugmeler: tam32; genel tekerlek: tam32;
 }
 genel işlev imlec_yeni(genislik: tam32, yukseklik: tam32, hiz: tam32) -> sonuç<Imlec, metin> {
     eğer genislik <= 0 veya yukseklik <= 0 veya hiz < 0 veya hiz > 1024 { ver hata("boyut veya hiz"); }

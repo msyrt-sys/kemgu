@@ -9,6 +9,7 @@ from functools import cache
 from pathlib import Path
 
 from make_tarifleri import onkosul_agaci, tarifleri_oku
+from u045_tavan import kem_dosyalari as u045_dosyalari
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "test"))
@@ -112,7 +113,11 @@ def kaynak_grafi(kok):
     for kapi in onkosul_agaci(tarifler, "test_tumu"):
         if not kapi.startswith("calistir_") or not tarifler[kapi].komut:
             continue
-        bekleyen = list(yapim_girdileri(kapi))
+        girdiler_kapi = yapim_girdileri(kapi)
+        if kapi == "calistir_u045_tavan":
+            # Kaynak kümesi tarifteki globdan değil, git ve fikstür hariçlerinden gelir.
+            girdiler_kapi.update(u045_dosyalari(kok))
+        bekleyen = list(girdiler_kapi)
         gorulen = set()
         while bekleyen:
             ad = bekleyen.pop()

@@ -1,10 +1,10 @@
 // PCI tip-0 yapılandırma alanını çöz; BAR boyutu için donanımı yoklamaz.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32 };
-genel yapı PciBar { indeks: tam32; g_c: mantıksal; genis64: mantıksal; onceden_getirilebilir: mantıksal; adres: tam64; }
+genel yapı PciBar { genel indeks: tam32; genel g_c: mantıksal; genel genis64: mantıksal; genel onceden_getirilebilir: mantıksal; genel adres: tam64; }
 genel yapı PciAygit {
-    satici: tam32; aygit: tam32; komut: tam32; durum: tam32; revizyon: tam32;
-    prog_if: tam32; alt_sinif: tam32; sinif: tam32; baslik_turu: tam32; cok_islevli: mantıksal;
-    kesme_hatti: tam32; kesme_pini: tam32; barlar: Dizi<PciBar>;
+    genel satici: tam32; genel aygit: tam32; genel komut: tam32; genel durum: tam32; genel revizyon: tam32;
+    genel prog_if: tam32; genel alt_sinif: tam32; genel sinif: tam32; genel baslik_turu: tam32; genel cok_islevli: mantıksal;
+    genel kesme_hatti: tam32; genel kesme_pini: tam32; genel barlar: Dizi<PciBar>;
 }
 genel işlev pci_coz(b: Dizi<dtam8>) -> seçimlik<PciAygit> {
     eğer dizi_boyut(b) < 256 { ver hiç; }

@@ -2681,6 +2681,9 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eğer bm_esit(arg,"parca") {
             ekran_cift_yaz(ag_parca_satir()); ver tamam(doğru);
         }
+        eğer bm_esit(arg,"saat") {
+            ekran_cift_yaz(kd_tamsayi("AG SAAT ms",ag_us()/1000)); ver tamam(doğru);
+        }
         eğer bm_esit(arg,"sayac") {
             eğer ag_l3_alan==0 { ver hata("L3 tablosu yok"); }
             değişken s: *AgL3 = ag_l3_alan olarak *AgL3;

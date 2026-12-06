@@ -1,7 +1,7 @@
 // ACPI tabloları saf bayt dizileri üzerinde doğrulanır; bellek okuma çağıranındır.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, imza_esit, bayt_toplam8 };
-genel yapı Rsdp { revizyon: tam32; rsdt: tam64; xsdt: tam64; oem: metin; }
-genel yapı SdtBaslik { imza: metin; uzunluk: tam64; revizyon: tam32; oem: metin; }
+genel yapı Rsdp { genel revizyon: tam32; genel rsdt: tam64; genel xsdt: tam64; genel oem: metin; }
+genel yapı SdtBaslik { genel imza: metin; genel uzunluk: tam64; genel revizyon: tam32; genel oem: metin; }
 genel çeşit AcpiHatasi { KisaGirdi, ImzaYok, Saglama, GenisSaglama, Uzunluk }
 işlev ascii_oku(b: Dizi<dtam8>, ofs: tam32, n: tam32, kirp: mantıksal) -> metin {
     değişken son: tam32 = n;

@@ -1,7 +1,7 @@
 // Kullanılabilir hizalı sayfaların sıkıştırılmış bit eşlemi; fiziksel boşluklar bit tüketmez.
 kullan drivers::bellek::harita::{ BellekBolgesi, harita_duzenle };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
-genel yapı CerceveAyirici { bolgeler: Dizi<BellekBolgesi>; bitmap: Dizi<dtam8>; sabit_bitmap: Dizi<dtam8>; toplam: tam32; }
+genel yapı CerceveAyirici { bolgeler: Dizi<BellekBolgesi>; genel bitmap: Dizi<dtam8>; sabit_bitmap: Dizi<dtam8>; genel toplam: tam32; }
 genel işlev cerceve_yeni(harita: Dizi<BellekBolgesi>) -> sonuç<CerceveAyirici, metin> {
     değişken xs: Dizi<BellekBolgesi> = [];
     eşleş harita_duzenle(harita) { hata(e) => { ver hata(e); } tamam(v) => { xs = v; } }

@@ -77,6 +77,16 @@ def aktif(es):
         if p.bayrak&1:
             ack+=1;break
     assert bytes(veri)==bytes((i*37+i//251)&255 for i in range(65536))
+    # FIN ACK'si, konuk RTO geri çekilmesinden dört yeniden iletim
+    # gözlenene kadar tutulur (en az 1+2+4+8 konuk saniyesi).
+    for tekrar in range(1, 5):
+        try:
+            p,b=es.al(45)
+        except TimeoutError as hata:
+            raise AssertionError(f'FIN yeniden iletimi {tekrar}/4 gelmedi') from hata
+        geri(p,ack-1,seq,17)
+        assert not b and p.kaynak_port==port
+    print('TCP FIN: onay öncesi 4 yeniden iletim', flush=True)
     es.yolla(9001,port,seq,ack,17);seq+=1
     p,b=es.al();geri(p,ack,seq,16)
     assert not b
@@ -156,8 +166,8 @@ def kos(w):
         with pcap.open('rb') as f: kayit=[p for p in pcap_kayitlari(f) if p.protokol==6]
         kaynak=[p for p in kayit if p.kaynak==MAC and p.kaynak_port==9001 and p.hedef_port==17001]
         assert hashlib.sha256(b''.join(p.yuk[4*(p.yuk[12]>>4):] for p in kaynak)).hexdigest()==h1
-        # [D-848] iki kapasite turu: FIN 20 + 16, RST 3 + 1 (ölçüldü, tahliyeli ve tahliyesiz kabukta aynı)
-        assert sum(bool(p.bayrak&1) for p in kayit)==36 and sum(bool(p.bayrak&4) for p in kayit)==4
+        # [D-848] iki kapasite turunun 36 FIN'i ve G47'nin 4 etkin FIN tekrarı.
+        assert sum(bool(p.bayrak&1) for p in kayit)==40 and sum(bool(p.bayrak&4) for p in kayit)==4
         assert all(p.ip_kaynak[0]!=127 and p.ip_hedef[0]!=127 for p in kayit)
         print(f'TCP OK 65536 bayt pasif={h1} aktif={h2}, loopback 65536, pcap={len(kayit)}, heap={heap} boş={bos}',flush=True)
 

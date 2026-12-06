@@ -1,8 +1,8 @@
 // MADT ISA yolları ve IOAPIC yönlendirme sözcükleri; donanım erişimi yok.
 // Sabitler: tools/codex/dalga11_sabit.py; gerçek QEMU IRQ0→GSI2 ölçümü.
 kullan drivers::acpi::madt::{ Madt, MadtGirdisi };
-genel yapı KesmeYolu { gsi: tam64; dusuk: mantıksal; seviye: mantıksal; }
-genel yapı KesmeGirdisi { alt: tam64; ust: tam64; }
+genel yapı KesmeYolu { genel gsi: tam64; genel dusuk: mantıksal; genel seviye: mantıksal; }
+genel yapı KesmeGirdisi { genel alt: tam64; genel ust: tam64; }
 genel işlev isa_yolu(m: Madt, irq: tam32) -> sonuç<KesmeYolu,metin> {
  eğer irq < 0 veya irq > 15 { ver hata("ISA IRQ araligi"); }
  değişken y: KesmeYolu = KesmeYolu { gsi:irq olarak tam64, dusuk:yanlış, seviye:yanlış };

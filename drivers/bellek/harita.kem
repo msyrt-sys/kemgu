@@ -1,6 +1,6 @@
 // E820 / Multiboot2 bellek haritası; işaretli tam64 adres aralığıyla sınırlıdır.
 kullan drivers::ortak::bayt::{ oku_le32, oku_le64 };
-genel yapı BellekBolgesi { taban: tam64; uzunluk: tam64; tur: tam32; }
+genel yapı BellekBolgesi { genel taban: tam64; genel uzunluk: tam64; genel tur: tam32; }
 // C10-002: self-host döngüde yapı okuması için alloca üretir. Dar yardımcı
 // çağrı geçici yapının yığın ömrünü bir karşılaştırmayla sınırlar; kural değişmez.
 işlev harita_kapsar(xs: Dizi<BellekBolgesi>, i: tam32, bas: tam64, son: tam64) -> mantıksal {
