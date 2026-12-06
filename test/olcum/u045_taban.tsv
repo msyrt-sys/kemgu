@@ -140,7 +140,7 @@ tests/drivers/ps2/fare_test.kem	27
 tests/drivers/ps2/klavye16_test.kem	30
 tests/drivers/ps2/klavye_tr_test.kem	420
 tests/drivers/ps2/qemu_set1_test.kem	2
-tests/drivers/sim/depolama_matrisi_test.kem	166
+tests/drivers/sim/depolama_matrisi_test.kem	164
 tests/drivers/sim/masaustu_sim_test.kem	33
 tests/drivers/sinir/acpi_fadt_test.kem	2
 tests/drivers/sinir/acpi_madt_test.kem	2
@@ -167,11 +167,11 @@ tests/drivers/sinir/ps2_fare_test.kem	6
 tests/drivers/smp/islemci_test.kem	17
 tests/drivers/smp/kilit_model_test.kem	4
 tests/drivers/usb/cdc_ecm_test.kem	28
-tests/drivers/usb/depo_cekirdek_test.kem	23
-tests/drivers/usb/depo_qemu_model_test.kem	20
+tests/drivers/usb/depo_cekirdek_test.kem	16
+tests/drivers/usb/depo_qemu_model_test.kem	16
 tests/drivers/usb/depo_test.kem	9
 tests/drivers/usb/depo_yirtik_test.kem	16
-tests/drivers/usb/e2e_test.kem	25
+tests/drivers/usb/e2e_test.kem	20
 tests/drivers/usb/fare_qemu_test.kem	18
 tests/drivers/usb/hid_fare_test.kem	16
 tests/drivers/usb/hid_klavye_test.kem	28
@@ -181,8 +181,8 @@ tests/drivers/usb/sahte_depo_sur.kem	16
 tests/drivers/usb/sahte_xhci.kem	4
 tests/drivers/usb/xhci_cekirdek_test.kem	36
 tests/drivers/usb/xhci_cok_uc_test.kem	28
-tests/drivers/usb/xhci_qemu_fikstur.kem	2874
-tests/drivers/usb/xhci_qemu_model_test.kem	2913
+tests/drivers/usb/xhci_qemu_fikstur.kem	4
+tests/drivers/usb/xhci_qemu_model_test.kem	32
 tests/drivers/usb/xhci_yirtik_test.kem	35
 tests/drivers/virtio/virtio_blk_config_test.kem	12
 tests/drivers/virtio/virtio_blk_init_test.kem	21
