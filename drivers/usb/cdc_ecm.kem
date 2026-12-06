@@ -3,8 +3,8 @@ kullan drivers::ortak::bayt::{ oku_u8, oku_le16 };
 kullan drivers::usb::tanim::{ UsbYapilandirma, UsbUc };
 
 genel yapı CdcEcm {
-    denetim: tam32; veri: tam32; alternatif: tam32; mac_no: tam32; cerceve: tam32;
-    bildirim: tam32; giris: tam32; cikis: tam32; paket: tam32; mac: tam64;
+    genel denetim: tam32; genel veri: tam32; genel alternatif: tam32; genel mac_no: tam32; cerceve: tam32;
+    genel bildirim: tam32; genel giris: tam32; genel cikis: tam32; genel paket: tam32; genel mac: tam64;
 }
 genel işlev ecm_bos() -> CdcEcm {
     ver CdcEcm {denetim:-1,veri:-1,alternatif:-1,mac_no:0,cerceve:0,bildirim:0,giris:0,cikis:0,paket:0,mac:0};

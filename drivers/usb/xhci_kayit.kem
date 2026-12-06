@@ -9,8 +9,8 @@ genel sabit XHCI_CONFIG: tam64 = 56;
 genel sabit XHCI_CMD_RUN: tam64 = 1;
 genel sabit XHCI_CMD_RESET: tam64 = 2;
 genel sabit XHCI_CMD_INTE: tam64 = 4;
-genel yapı XhciYetenek { caplength: tam32; surum: tam32; yuva_sayisi: tam32; kesme_sayisi: tam32; port_sayisi: tam32; adres64: mantıksal; baglam_boy: tam32; dboff: tam64; rtsoff: tam64; xecp: tam64; scratchpad: tam32; }
-genel yapı XhciPort { bagli: mantıksal; etkin: mantıksal; reset: mantıksal; link: tam32; guc: mantıksal; hiz: tam32; baglanti_degisti: mantıksal; reset_bitti: mantıksal; }
+genel yapı XhciYetenek { genel caplength: tam32; genel surum: tam32; genel yuva_sayisi: tam32; genel kesme_sayisi: tam32; genel port_sayisi: tam32; genel adres64: mantıksal; genel baglam_boy: tam32; genel dboff: tam64; genel rtsoff: tam64; genel xecp: tam64; genel scratchpad: tam32; }
+genel yapı XhciPort { genel bagli: mantıksal; genel etkin: mantıksal; reset: mantıksal; link: tam32; genel guc: mantıksal; genel hiz: tam32; genel baglanti_degisti: mantıksal; genel reset_bitti: mantıksal; }
 genel işlev xhci_yetenek_coz(b: Dizi<dtam8>, bar_boy: tam64) -> sonuç<XhciYetenek,metin> {
     eğer dizi_boyut(b) < 32 veya bar_boy < 32 { ver hata("xhci yetenek kisa"); }
     değişken uzun: tam32 = oku_u8(b,0); değişken hcs: tam64 = oku_le32(b,4); değişken hcs2: tam64 = oku_le32(b,8); değişken hcc: tam64 = oku_le32(b,16);
@@ -42,7 +42,7 @@ genel işlev xhci_durdu(sts: tam64) -> mantıksal { ver (sts&1) != 0; }
 genel işlev xhci_hazir(sts: tam64) -> mantıksal { ver (sts&2048) == 0; }
 
 // Bütün portlar aynı saatle örneklenir. -1 kopuk, diğer değer ilk kesintisiz CCS zamanıdır.
-genel yapı UsbPortZamani { bas: tam32; }
+genel yapı UsbPortZamani { genel bas: tam32; }
 genel işlev usb_port_karar(portsc: tam64, ms: tam32, saat: &değişken UsbPortZamani) -> tam32 {
     eğer (portsc&1) == 0 { saat.bas=-1; ver 0; }
     eğer saat.bas < 0 { saat.bas=ms; }

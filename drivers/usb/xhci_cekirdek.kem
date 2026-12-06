@@ -14,20 +14,20 @@ kullan drivers::usb::hub::{ UsbHub, hub_tanim, hub_tanim_iste, hub_rota };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_bos, ecm_coz, ecm_uc_sec, ecm_mac_coz };
 
 genel yapı XhciAygit {
-    ecm: CdcEcm;
-    hid_hazir: mantıksal; depo_bagli: mantıksal; hub_hazir: mantıksal; hub_askida: mantıksal;
-    rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
-     yuva: tam32; port: tam32; hiz: tam32; dma: tam64; kimlik: UsbAygit; yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; in_kullanilan: tam64; }
+    genel ecm: CdcEcm;
+    genel hid_hazir: mantıksal; genel depo_bagli: mantıksal; genel hub_hazir: mantıksal; genel hub_askida: mantıksal;
+    genel rota: tam32; genel derinlik: tam32; genel ust: tam32; genel alt: tam32; tt: tam32; tt_port: tam32; genel hub: UsbHub;
+     genel yuva: tam32; genel port: tam32; genel hiz: tam32; genel dma: tam64; genel kimlik: UsbAygit; genel yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; genel in_kullanilan: tam64; }
 genel yapı XhciDurum {
-    ecm: CdcEcm; secilen_yapi: Dizi<dtam8>; ecm_secildi: mantıksal; yapi_no: tam32; tek_port: mantıksal;
+    genel ecm: CdcEcm; secilen_yapi: Dizi<dtam8>; genel ecm_secildi: mantıksal; genel yapi_no: tam32; genel tek_port: mantıksal;
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
-    dma: tam64; bar_boy: tam64; devredildi: mantıksal; c: XhciYetenek; evre: tam32; bekleme: tam32; sinir: tam32;
-    kuyruk: Dizi<GcIstek>; q: tam32; cap: Dizi<dtam8>; cap_no: tam32;
-    komut: XhciHalka; ctrl: XhciHalka; olay: XhciOlayHalkasi; aygitlar: Dizi<XhciAygit>;
-    port: tam32; hiz: tam32; yuva: tam32; ddma: tam64; ep0: tam32; ctrl_dongu: mantıksal;
-    kimlik: Dizi<dtam8>; yapi: Dizi<dtam8>; toplam: tam32;
-    bek_tur: tam32; bek_adres: tam64; bek_uc: tam32; sonra: tam32; son_yuva: tam32;
-    veri_adres: tam64; boy: tam32; gercek_boy: tam32; giris: mantıksal; sonuc: Dizi<dtam8>; olay_sayisi: tam32; kisa_sayisi: tam32; yabanci: tam32; yabanci_son: metin;
+    genel dma: tam64; bar_boy: tam64; genel devredildi: mantıksal; genel c: XhciYetenek; genel evre: tam32; bekleme: tam32; sinir: tam32;
+    genel kuyruk: Dizi<GcIstek>; genel q: tam32; cap: Dizi<dtam8>; cap_no: tam32;
+    komut: XhciHalka; ctrl: XhciHalka; genel olay: XhciOlayHalkasi; genel aygitlar: Dizi<XhciAygit>;
+    genel port: tam32; hiz: tam32; genel yuva: tam32; genel ddma: tam64; genel ep0: tam32; ctrl_dongu: mantıksal;
+    genel kimlik: Dizi<dtam8>; genel yapi: Dizi<dtam8>; toplam: tam32;
+    genel bek_tur: tam32; genel bek_adres: tam64; genel bek_uc: tam32; genel sonra: tam32; son_yuva: tam32;
+    veri_adres: tam64; genel boy: tam32; genel gercek_boy: tam32; genel giris: mantıksal; genel sonuc: Dizi<dtam8>; olay_sayisi: tam32; genel kisa_sayisi: tam32; genel yabanci: tam32; yabanci_son: metin;
 }
 işlev hata_ver(s: &değişken XhciDurum, e: metin) -> GcIstek { s.evre=-1; ver GcIstek::Hata(e); }
 işlev ekle(s: &değişken XhciDurum, i: GcIstek) { dizi_ekle(s.kuyruk,i); }

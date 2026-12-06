@@ -1,11 +1,11 @@
 // xHCI TRB/halkalar/bağlamlar. Kaynak: Linux v6.17 xhci.h; dalga4_xhci_trb.py.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64 };
 kullan drivers::ortak::gc::{ GcIstek };
-genel yapı XhciTrb { parametre: tam64; durum: tam64; denetim: tam64; tur: tam32; dongu: mantıksal; }
-genel yapı XhciOlay { tur: tam32; adres: tam64; kod: tam32; artik: tam32; yuva: tam32; uc: tam32; port: tam32; dongu: mantıksal; }
-genel yapı XhciYazim { adres: tam64; baytlar: Dizi<dtam8>; }
-genel yapı XhciHalka { taban: tam64; adet: tam32; son: tam32; dongu: mantıksal; dolu: tam32; }
-genel yapı XhciOlayHalkasi { taban: tam64; adet: tam32; bas: tam32; dongu: mantıksal; }
+genel yapı XhciTrb { parametre: tam64; durum: tam64; denetim: tam64; genel tur: tam32; genel dongu: mantıksal; }
+genel yapı XhciOlay { genel tur: tam32; genel adres: tam64; genel kod: tam32; genel artik: tam32; genel yuva: tam32; genel uc: tam32; genel port: tam32; dongu: mantıksal; }
+genel yapı XhciYazim { genel adres: tam64; genel baytlar: Dizi<dtam8>; }
+genel yapı XhciHalka { genel taban: tam64; genel adet: tam32; genel son: tam32; genel dongu: mantıksal; genel dolu: tam32; }
+genel yapı XhciOlayHalkasi { genel taban: tam64; genel adet: tam32; genel bas: tam32; genel dongu: mantıksal; }
 genel işlev xhci_trb_kur(param: tam64, durum: tam64, tur: tam32, dongu: mantıksal, bayrak: tam64) -> sonuç<Dizi<dtam8>,metin> {
     eğer durum < 0 veya durum > 4294967295 veya tur < 1 veya tur > 63 veya bayrak < 0 veya bayrak > 4294967295 veya (bayrak&64513) != 0 { ver hata("xhci trb alani"); }
     değişken b: Dizi<dtam8> = bayt_sifir(16); değişken c: tam64 = ((tur olarak tam64)<<10)|bayrak; eğer dongu { c=c|1; }

@@ -2,7 +2,7 @@
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16 };
 kullan drivers::usb::tanim::{ usb_setup };
 
-genel yapı UsbHub { portlar: tam32; guc_ms: tam32; tt_suresi: tam32; }
+genel yapı UsbHub { genel portlar: tam32; genel guc_ms: tam32; genel tt_suresi: tam32; }
 genel işlev hub_tanim(b: Dizi<dtam8>) -> sonuç<UsbHub,metin> {
     eğer dizi_boyut(b) < 7 veya oku_u8(b,1) != 41 { ver hata("USB hub tanimlayicisi"); }
     değişken n: tam32 = oku_u8(b,2);
