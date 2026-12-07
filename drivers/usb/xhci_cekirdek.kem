@@ -27,7 +27,7 @@ genel yapı XhciDurum {
     genel port: tam32; hiz: tam32; genel yuva: tam32; genel ddma: tam64; genel ep0: tam32; ctrl_dongu: mantıksal;
     genel kimlik: Dizi<dtam8>; genel yapi: Dizi<dtam8>; toplam: tam32;
     genel bek_tur: tam32; genel bek_adres: tam64; genel bek_uc: tam32; genel sonra: tam32; son_yuva: tam32;
-    veri_adres: tam64; genel boy: tam32; genel gercek_boy: tam32; genel giris: mantıksal; genel sonuc: Dizi<dtam8>; olay_sayisi: tam32; genel kisa_sayisi: tam32; genel yabanci: tam32; yabanci_son: metin;
+    genel veri_adres: tam64; genel boy: tam32; genel gercek_boy: tam32; genel giris: mantıksal; genel sonuc: Dizi<dtam8>; olay_sayisi: tam32; genel kisa_sayisi: tam32; genel yabanci: tam32; yabanci_son: metin;
 }
 işlev hata_ver(s: &değişken XhciDurum, e: metin) -> GcIstek { s.evre=-1; ver GcIstek::Hata(e); }
 işlev ekle(s: &değişken XhciDurum, i: GcIstek) { dizi_ekle(s.kuyruk,i); }

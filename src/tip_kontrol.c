@@ -1153,6 +1153,16 @@ void tip_hata(TipKontrol *tk, const Dugum *d,
                  d->satir, d->sutun, kod, mesaj, NULL);
 }
 
+/* [D-926] T045 metni yapi ve alan ADINI tasir (`Yapi.alan`) — gocte tanimi bulmak icin (D-920 deseni). */
+static void t045_hata(TipKontrol *tk, const Dugum *d, const Sembol *yapi_sem,
+                      const Sembol *alan, const char *neden) {
+    char m[320];
+    snprintf(m, sizeof(m), "yapi alani 'genel' degil: %.*s.%.*s (%s)",
+             yapi_sem ? (int)yapi_sem->ad_uzunluk : 1, yapi_sem ? yapi_sem->ad : "?",
+             alan ? (int)alan->ad_uzunluk : 1, alan ? alan->ad : "?", neden);
+    tip_hata(tk, d, "T045", m);
+}
+
 /* === Yardimci: hata tipi === */
 
 static TipBilgisi *t_hata(TipKontrol *tk) {
@@ -2753,8 +2763,7 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
             continue;
         }
         if (alan_gizli_disaridan(tk, yapi_sem, alan)) {   /* [D-818] */
-            tip_hata(tk, aa, "T045",
-                "yapi alani 'genel' degil (modul disindan kurulamaz)");
+            t045_hata(tk, aa, yapi_sem, alan, "modul disindan kurulamaz");
             hata = 1;
         }
         /* Generic substitusyon (beklenen Kutu<tam32> ise alan T -> tam32) */
@@ -5069,8 +5078,7 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 return t_hata(tk);
             }
             if (alan_gizli_disaridan(tk, yapi_sem, alan)) {   /* [D-818] */
-                tip_hata(tk, d, "T045",
-                    "yapi alani 'genel' degil (modul disindan erisilemez)");
+                t045_hata(tk, d, yapi_sem, alan, "modul disindan erisilemez");
                 return t_hata(tk);
             }
             /* D-313 (Linear V2) — KISMİ TAŞIMA YASAĞI: lineer bir yapının
@@ -7157,9 +7165,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                                     continue;
                                 }
                                 if (alan_gizli_disaridan(tk, ysem, alan))  /* [D-818] */
-                                    tip_hata(tk, desen, "T045",
-                                        "yapi alani 'genel' degil (modul "
-                                        "disindan desende acilamaz)");
+                                    t045_hata(tk, desen, ysem, alan, "modul disindan desende acilamaz");
                                 Sembol fs;
                                 memset(&fs, 0, sizeof(fs));
                                 fs.ad = fad;

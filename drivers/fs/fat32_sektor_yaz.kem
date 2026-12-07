@@ -394,7 +394,7 @@ genel işlev fat_yaz_plan_saat(s: &değişken FatSektor,yol: metin,islem: FatYaz
     } }
 }
 
-genel yapı FatDosyaYeri { lba: tam64; ofset: tam32; ilk: tam64; boy: tam64; }
+genel yapı FatDosyaYeri { genel lba: tam64; genel ofset: tam32; genel ilk: tam64; genel boy: tam64; }
 genel işlev fat_dosya_yeri(s: &değişken FatSektor,yol: metin) -> sonuç<FatDosyaYeri,metin> {
     s.gerekli= -1;
     eşleş yol_bol(yol) { hata(e)=>{ver hata(e);} tamam(xs)=>{
