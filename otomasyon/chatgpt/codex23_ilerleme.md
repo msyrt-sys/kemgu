@@ -96,8 +96,10 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   U045 sıfır.
 - Ara takım 16 dk 21 sn, 240 kapı, rc=2. Tek kırmızı
   `calistir_bm_x86_belge15`, eksik yardım satırları düzeltildikten
-  sonra C ve self-host ile 6 örnek ve 51 komutta geçti. Düzeltme
-  sonrası tam takım aynı commit'ten ayrı çalışma ağacında yinelenecek.
+  sonra C ve self-host ile 6 örnek ve 51 komutta geçti.
+- Aynı commit'in temiz çalışma ağacındaki tam takım tekrarı
+  17 dk 07 sn, rc=0, 241 ölçülen kapı, 18 atlama satırı ve
+  sıfır geçici dizin. Ek kayıt, bu ağaçtaki UART merhaba derlemesinden geldi.
 
 ## Bölüm 6 · metin araçları
 
@@ -112,3 +114,16 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   kâhini yedisinde rc=1 verdi.
 - Kapı-yüzey, ChatGPT köprüsü ve hedefli kapılar geçti. Son
   tek ve dört vCPU kapıları paralel 143,59 sn, bölüm yaklaşık 13 dk.
+
+## Bölüm 7 · dosya araçları
+
+- `find`, `cp -r`, `rm -r`, `df` ve `du` eklendi. FAT32
+  zincirleri ve küme sayıları bağımsız disk okuyucusuyla,
+  yazma yasakları üç SHA-256 karşılaştırmasıyla sınandı.
+- C ve self-host ile RAM sayfaları 0 → 2 → 0. Alanı aşan
+  özyinelemeli kopya oluşturduğu hedefi kaldırdı. Kök, çalışma
+  dizini, ESP ve yazılabilir yabancı NVMe silme girişimleri reddedildi.
+- Altı sabotaj derlendi ve QEMU kâhininde rc=1 verdi. RAM disk
+  kapısı 97,78 sn, 55 komutlu belge kapısı 78,86 sn. ARM FAT
+  kabuğu TCG/KVM, kapı-yüzey, ChatGPT köprüsü ve U045 geçti.
+  Bölüm yaklaşık 9 dk.

@@ -14,7 +14,7 @@ from uefi_kabuk_kahin import keys
 
 class BoruConsole(SurecConsole):
     def input(self,text):
-        kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'),
+        kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
                  '[': ('8', 'alt_r'), '^': ('3', 'shift')}
         for c in text+'\n':
             if c in kabuk:

@@ -271,3 +271,38 @@ sınırı vardır. `tail` ve `sort` 16.384 satır ve 2 MiB tampon,
 
 Yedi kaynakta da sabotaj işareti tek, ELF derlemesi rc=0.
 Kırmızı QEMU turlarından sonra sabote edilen ELF dosyaları silindi.
+
+## Bölüm 7
+
+`find` tek bağlama noktasında yürür. `*` sıfır ya da daha çok
+karakteri, `?` tek UTF-8 karakteri eşler. Ağaç planı 32 seviye
+ve 1.024 kayıtla sınırlı, yinelenen dizin kümesini reddeder.
+`cp -r` var olan bir dizinin içine kaynak adıyla kopyalar.
+Yeni dizin ağacına yazma yarıda kalırsa bu koşumda oluşturulan
+girdileri ters sırada geri alır. Önceden var olan hedef dizin
+ağaçlarını birleştirmez. Dosya başına 64 KiB, mevcut kopyalama
+işlevinin sınırıdır.
+
+`rm -r` yalnız doğrulanmış açılış veri bölümü veya `/ram` üzerinde
+çalışır. Bağlama kökünü, geçerli dizini ya da atasını ve ESP'yi
+reddeder. Yazılabilir olarak açık yabancı NVMe ayrı sınandı.
+ESP, NVMe ve SATA bölüm/aygıt SHA-256 özetleri eşleşti.
+
+`df` toplam, dolu, boş küme ve küme bayt boyunu verir. Linux
+tarafındaki bağımsız FAT okuyucusu, kullanılabilir FAT girdilerini
+doğrudan saydı ve `du` sonucunu dosya/dizin zinciri boylarıyla
+karşılaştırdı. `/ram` 8 sayfada 0 → 2 → 0 dolu sayfa gösterdi.
+33.001 baytlık dosya kopyası alan sınırında durdu, önceden
+kopyalanan küçük dosya ve geçici hedef dizin geri alındı.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| `find` desenini yok say | Dizin ve `.bin` dosyaları da listelendi | rc=1 |
+| `cp -r` yalnız hedef dizini oluştur | FAT kopyasında `alt` girdisi yoktu | rc=1 |
+| `rm -r` yabancı aygıt sınırını atla | NVMe isteği izin hatası yerine FAT zincir hatasına ulaştı | rc=1 |
+| `rm -r` kök denetimini atla | `/ram` ağacının çocukları silindi, kökte `bulunamadi` geldi | rc=1 |
+| `df` dolu sayısını bir artır | 605 yerine 606 dolu küme | rc=1 |
+| `du` toplamını sıfırla | Kopyanın ayrılmış boyu sıfır yazıldı | rc=1 |
+
+Altı kaynakta sabotaj işareti tek, derleme rc=0. Her QEMU
+koşumunun ardından sabote edilen nesneler ve ELF silindi.

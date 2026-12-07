@@ -1,5 +1,5 @@
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
-kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani };
+kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
@@ -173,6 +173,136 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
         eğer d.kok < 0 { ver hata("kok bulunamadi; /diskler kullanin"); }
         ver tamam(KabukYol { indeks:d.kok,yol:yol_birlestir(xs) });
     } }
+}
+
+yapı KdAgacDugum { yol: metin; girdi: DizinGirdisi; ust: tam32; derinlik: tam32; }
+yapı KdAgac { dugumler: Dizi<KdAgacDugum>; ayrili: tam64; }
+
+işlev kd_alt_yol(yol: metin,ad: metin) -> metin {
+    eğer bm_esit(yol,"/") { ver metin_birlestir("/",ad); }
+    ver metin_birlestir(metin_birlestir(yol,"/"),ad);
+}
+
+işlev kd_yol_kapsar(ata: KabukYol,alt: KabukYol) -> mantıksal {
+    eğer ata.indeks!=alt.indeks { ver yanlış; }
+    eşleş yol_bol(ata.yol) { hata(e) => { ver yanlış; } tamam(a) => {
+        eşleş yol_bol(alt.yol) { hata(e) => { ver yanlış; } tamam(b) => {
+            eğer dizi_boyut(a)>dizi_boyut(b) { ver yanlış; }
+            değişken i: tam32 = 0;
+            iken i<dizi_boyut(a) {
+                eğer değil yol_bilesen_esit(dizi_al(a,i),dizi_al(b,i)) { ver yanlış; }
+                i=i+1;
+            }
+            ver doğru;
+        } }
+    } }
+}
+
+işlev kd_yol_bilgisi(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DizinGirdisi,metin> {
+    eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(v) => {
+        değişken f: FatSektor = v;
+        ver kv_bilgi(d,y,&değişken f);
+    } }
+}
+
+işlev kd_agac_ad_gecerli(ad: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    değişken boy: tam32 = metin_uzunluk(ad);
+    iken i<boy {
+        değişken b: tam32 = metin_bayt(ad,i) olarak tam32;
+        eğer b==0 veya b==47 veya b==92 { ver yanlış; }
+        i=i+1;
+    }
+    ver boy>0;
+}
+
+// Plan her düğümü tek bağlama noktasında tutar. Yinelenen dizin kümesi bozuk ağaçtır.
+işlev kd_agac_oku(d: &değişken KabukDisk,kok: KabukYol,boyut: mantıksal) -> sonuç<KdAgac,metin> {
+    değişken k: KabukBag = dizi_al(d.baglar,kok.indeks);
+    değişken birim: tam64 = (k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
+    değişken ram: mantıksal = kok.indeks==d.ram_bag;
+    eğer ram { birim=4096; }
+    değişken agac: KdAgac = KdAgac {dugumler:[],ayrili:0};
+    eşleş kd_yol_bilgisi(d,kok) { hata(e) => { ver hata(e); } tamam(g) => {
+        dizi_ekle(agac.dugumler,KdAgacDugum {yol:kok.yol,girdi:g,ust:-1,derinlik:0});
+    } }
+    değişken gezilen: Dizi<tam64> = [];
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(agac.dugumler) {
+        değişken n: KdAgacDugum = dizi_al(agac.dugumler,i);
+        eğer n.girdi.dizin_mi {
+            için c: gezilen { eğer c==n.girdi.ilk_kume { ver hata("dizin dongusu"); } }
+            dizi_ekle(gezilen,n.girdi.ilk_kume);
+            değişken y: KabukYol = KabukYol {indeks:kok.indeks,yol:n.yol};
+            eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(v) => {
+                değişken f: FatSektor = v;
+                eşleş kd_liste(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(xs) => {
+                    eğer boyut ve değil ram {
+                        değişken ayrili: tam64 = fat_sektor_dizin_boyu(&değişken f,n.girdi.ilk_kume);
+                        eğer ayrili<0 { ver hata("dizin alan bilgisi"); }
+                        agac.ayrili=agac.ayrili+ayrili;
+                    }
+                    için g: xs {
+                        eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") {
+                            eğer değil kd_agac_ad_gecerli(g.ad) { ver hata("dizin girdisi adi"); }
+                            eğer n.derinlik>=32 veya dizi_boyut(agac.dugumler)>=1024 { ver hata("dizin agaci siniri"); }
+                            dizi_ekle(agac.dugumler,KdAgacDugum {yol:kd_alt_yol(n.yol,g.ad),girdi:g,ust:i,derinlik:n.derinlik+1});
+                        }
+                    }
+                } }
+            } }
+        } değilse eğer boyut {
+            eğer birim<=0 { ver hata("dosya alan birimi"); }
+            agac.ayrili=agac.ayrili+((n.girdi.boyut+birim-1)/birim)*birim;
+        }
+        i=i+1;
+    }
+    ver tamam(agac);
+}
+
+işlev kd_agac_sil(d: &değişken KabukDisk,indeks: tam32,n: KdAgacDugum) -> sonuç<mantıksal,metin> {
+    değişken y: KabukYol = KabukYol {indeks:indeks,yol:n.yol};
+    eğer n.girdi.dizin_mi { ver kd_mutasyon(d,y,FatYazIslem::DizinSil); }
+    ver kd_mutasyon(d,y,FatYazIslem::DosyaSil);
+}
+
+işlev kd_agac_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,agac: KdAgac) -> sonuç<mantıksal,metin> {
+    değişken hedefler: Dizi<KdAgacDugum> = [];
+    için n: agac.dugumler {
+        eğer değil n.girdi.dizin_mi ve n.girdi.boyut>65536 { ver hata("dosya siniri"); }
+        değişken hedef: KdAgacDugum = n;
+        hedef.yol=dst.yol;
+        eğer n.ust>=0 {
+            değişken ust: KdAgacDugum = dizi_al(hedefler,n.ust);
+            hedef.yol=kd_alt_yol(ust.yol,n.girdi.ad);
+        }
+        dizi_ekle(hedefler,hedef);
+    }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(hedefler) {
+        değişken n: KdAgacDugum = dizi_al(hedefler,i);
+        değişken y: KabukYol = KabukYol {indeks:dst.indeks,yol:n.yol};
+        değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+        eğer n.girdi.dizin_mi { r=kd_mutasyon(d,y,FatYazIslem::DizinOlustur); }
+        değilse {
+            değişken eski: KdAgacDugum = dizi_al(agac.dugumler,i);
+            r=kd_kopyala(d,KabukYol {indeks:src.indeks,yol:eski.yol},y,yanlış);
+        }
+        eşleş r { hata(e) => {
+            // Yalnız bu çalıştırmanın oluşturduğu hedefleri ters sırada geri al.
+            değişken geri: mantıksal = doğru;
+            iken i>0 {
+                i=i-1;
+                eşleş kd_agac_sil(d,dst.indeks,dizi_al(hedefler,i)) {
+                    hata(silme) => { geri=yanlış; } tamam(v) => { }
+                }
+            }
+            eğer değil geri { ver hata(metin_birlestir(e," (kopya temizlenemedi)")); }
+            ver hata(e);
+        } tamam(v) => { } }
+        i=i+1;
+    }
+    ver tamam(doğru);
 }
 
 işlev kd_komut_yol(d: &değişken KabukDisk,cmd: metin,yol: metin,son: metin) -> sonuç<mantıksal,metin> {

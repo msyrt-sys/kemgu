@@ -52,7 +52,11 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
-| `cp` | cp &lt;kaynak&gt; &lt;hedef&gt; dosyayı kopyalar. |
+| `cp` | cp [-r] &lt;kaynak&gt; &lt;hedef&gt; dosyayı veya -r ile dizini kopyalar. |
+| `rm` | rm -r &lt;yol&gt; açılış verisi veya /ram altında bir ağacı siler. |
+| `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
+| `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
+| `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
 | `mv` | mv &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır. |
 | `sil` | sil &lt;dosya&gt; dosyayı siler. |
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
