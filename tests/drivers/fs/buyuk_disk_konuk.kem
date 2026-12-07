@@ -1,0 +1,81 @@
+sabit BUYUK_BOY: tam64 = 67108864;
+sabit BUYUK_PARCA: tam64 = 16384;
+
+işlev buyuk_esit(a: tam64,b: tam64) -> mantıksal {
+    değişken i: tam64 = 0;
+    iken i<BUYUK_PARCA {
+        eğer sis_bayt_al(a+i)!=sis_bayt_al(b+i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev buyuk_adim(fd: tam64,p: tam64,q: tam64,yaz: mantıksal) -> mantıksal {
+    eğer yaz { ver sis_yaz(fd,p,BUYUK_PARCA)==BUYUK_PARCA; }
+    ver sis_oku(fd,q,BUYUK_PARCA)==BUYUK_PARCA ve buyuk_esit(p,q);
+}
+
+işlev buyuk_baslat(yol: metin,yaz: mantıksal,sinir: tam64) -> tam64 {
+    değişken kip: tam64 = 0;
+    değişken islem: tam64 = 1;
+    eğer yaz { kip=3; islem=2; }
+    değişken fd: tam64 = sis_ac(yol,kip);
+    eğer fd<0 { ver fd; }
+    değişken r: tam64 = sis_dosya_akis(fd,islem,sinir);
+    eğer r<0 { sis_kapat(fd); ver r; }
+    ver fd;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc<3 veya argc>4 { ver 10; }
+    değişken kip: metin = sis_argv(argv,1);
+    değişken yol: metin = sis_argv(argv,2);
+    eğer kag_esit(kip,"sinir") {
+        eğer buyuk_baslat(yol,doğru,BUYUK_BOY+1)!= -22 { ver 11; }
+        kag_satir("BUYUK SINIR OK"); ver 0;
+    }
+    değişken yaz: mantıksal = kag_esit(kip,"yaz");
+    eğer değil yaz ve değil kag_esit(kip,"oku") { ver 12; }
+    değişken p: tam64 = kag_ayir(2*BUYUK_PARCA);
+    eğer p==0 { ver 13; }
+    değişken q: tam64 = p+BUYUK_PARCA;
+    değişken i: tam64 = 16;
+    iken i<BUYUK_PARCA { sis_bayt_koy(p+i,((i*31+i/251)&255) olarak tam32); i=i+1; }
+
+    kag_satir("BUYUK AC 1");
+    değişken ilk: tam64 = buyuk_baslat(yol,yaz,BUYUK_BOY);
+    eğer ilk<3 { ver 14; }
+    kag_satir("BUYUK HAZIR 1");
+    değişken ikinci: tam64 = 0;
+    eğer argc==4 {
+        kag_satir("BUYUK AC 2");
+        ikinci=buyuk_baslat(sis_argv(argv,3),yaz,BUYUK_BOY);
+        eğer ikinci<3 { ver 15; }
+        kag_satir("BUYUK HAZIR 2");
+    }
+    değişken konum: tam64 = 0;
+    iken konum<BUYUK_BOY {
+        kag_koy(p,0,konum); kag_koy(p,1,1);
+        eğer değil buyuk_adim(ilk,p,q,yaz) { ver 16; }
+        eğer ikinci!=0 {
+            kag_koy(p,1,2);
+            eğer değil buyuk_adim(ikinci,p,q,yaz) { ver 17; }
+        }
+        konum=konum+BUYUK_PARCA;
+    }
+    eğer yaz {
+        kag_satir("BUYUK YAYIN 1");
+        eğer sis_dosya_akis(ilk,3,0)!=0 { ver 18; }
+        kag_satir("BUYUK TAMAM 1");
+        eğer ikinci!=0 {
+            kag_satir("BUYUK YAYIN 2");
+            eğer sis_dosya_akis(ikinci,3,0)!=0 { ver 19; }
+            kag_satir("BUYUK TAMAM 2");
+        }
+    } değilse {
+        eğer sis_oku(ilk,q,1)!=0 { ver 20; }
+        eğer ikinci!=0 ve sis_oku(ikinci,q,1)!=0 { ver 21; }
+    }
+    eğer sis_kapat(ilk)!=0 veya (ikinci!=0 ve sis_kapat(ikinci)!=0) { ver 22; }
+    kag_satir("BUYUK VERI OK"); ver 0;
+}

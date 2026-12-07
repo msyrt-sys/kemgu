@@ -1185,6 +1185,7 @@ movq (%rsp), %rsp"#
 
 // Akış tanımlayıcısında ilk çerçeve tür, kapasite ve geçerli uzunluğu tutar.
 // Ardındaki paketlenmiş baytlar yalnız ilgili sürecin denetlenmiş çağrısıyla taşınır.
+sabit KSA_DOSYA_SINIRI: tam64 = 67108864;
 işlev ksa_kopya(hedef: tam64,kaynak: tam64,n: tam64) {
     güvensiz { memcpy(hedef olarak *tam8,kaynak olarak *tam8,n); }
 }
@@ -1431,7 +1432,7 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
         güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
         ksa_birak(f.akis); f.akis=0; dizi_yaz(b.fds,fd olarak tam32,f); ver 0;
     }
-    eğer f.akis!=0 veya (islem!=1 ve islem!=2) veya sinir<0 veya sinir>16777216 { ver -22; }
+    eğer f.akis!=0 veya (islem!=1 ve islem!=2) veya sinir<0 veya sinir>KSA_DOSYA_SINIRI { ver -22; }
     eğer islem==1 {
         eşleş ksv_yoldan_bilgi(b,f.yol) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
             eğer g.boyut>sinir { ver -27; } sinir=g.boyut;

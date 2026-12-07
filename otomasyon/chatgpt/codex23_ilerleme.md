@@ -230,3 +230,18 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   tekrar geçti. Disk ve U045 tekrarları da yeşil. Sıkı bütçe rc=0.
 - İki QEMU sabotajı ve dört birim sabotajı rc=1 verdi.
   Bu oturumda Bölüm 15 yaklaşık 30 dk sürdü.
+
+## Bölüm 16 · büyük dosya ve çok aygıt
+
+- x86 dosya akışı sınırı 64 MiB oldu. C ve self-host ile AHCI,
+  NVMe ve USB BOT üzerinde 67.108.864 bayt yazıldı ve yeniden
+  açılışta okundu. QMP sayaçları, SHA-256, FAT kopyaları,
+  FSInfo ve `fsck.fat` üç diskte geçti.
+- AHCI ve NVMe akışları aynı konukta birlikte açık tutuldu.
+  16 KiB parçalar dönüşümlü işlendi. Yayım çağrıları sırayla
+  tamamlandı. 64 MiB + 1 bayt isteği `-22` döndürdü.
+- Eski 16 MiB tavanına dönüş ve NVMe içeriğine AHCI etiketi
+  yazma sabotajları derlendi. İkisinde de gerçek QEMU kapısı rc=1.
+- Birleşik disk kapısı 204,87 sn'de geçti. %20 payla bütçe
+  246 sn. Bellek çerçevesi, C/self-host IR, belge, U045 ve
+  kapı-yüzey denetimleri geçti. Bölüm yaklaşık 10 dk sürdü.

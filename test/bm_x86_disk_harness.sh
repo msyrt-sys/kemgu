@@ -24,6 +24,10 @@ tur() (
         python3 tests/qemu/surec_elf.py "$W/guckes.elf" --kaynak tests/drivers/fs/guckes_konuk.kem --derleyici "$c"
         python3 tests/drivers/fs/guckes_kahin.py "$W"
     fi
+    if [[ "${DALGA23_BUYUK_DISK:-1}" == 1 ]]; then
+        python3 tests/qemu/surec_elf.py "$W/buyuk.elf" --kaynak tests/drivers/fs/buyuk_disk_konuk.kem --derleyici "$c"
+        python3 tests/drivers/fs/buyuk_disk_kahin.py "$W"
+    fi
 )
 derleyiciler=(${DALGA12_DERLEYICILER:-build/kemgu build/codegen})
 if [[ -z ${DALGA12_CALISMA_DIZINI:-} && ${#derleyiciler[@]} == 2 && ${DALGA12_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then

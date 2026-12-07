@@ -55,7 +55,7 @@ calistir_bm_x86_cok_surec	898	qemu-x86
 calistir_bm_x86_cok_surec_arka	302	qemu-x86
 calistir_bm_x86_cok_surec_cocuk	408	qemu-x86
 calistir_bm_x86_cok_surec_hesap	262	qemu-x86
-calistir_bm_x86_disk	158	qemu-x86
+calistir_bm_x86_disk	246	qemu-x86
 calistir_bm_x86_disk_hata	102	qemu-x86
 calistir_bm_x86_donanim	60	qemu-x86
 calistir_bm_x86_dosyalar	674	qemu-x86

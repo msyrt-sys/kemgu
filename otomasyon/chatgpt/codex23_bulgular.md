@@ -654,3 +654,34 @@ işlev main() -> tam32 {
 Aynı çağrıda `build/codegen`, `load volatile %Kayit, ptr %3`
 üretti. `ksa_bag(k)` mevcut ortak yapı kopyasını kullanır ve
 iki derleyicide de aynı `volatile` yükü üretir.
+
+## Bölüm 16 · 64 MiB akış
+
+Üç sentetik 96 MiB FAT32 bölüm aynı 384 MiB x86 QEMU
+konuğuna AHCI, NVMe ve USB BOT üzerinden bağlandı. Konuk
+dosyaları yazdı ve yeniden açılışta her baytı doğruladı.
+Kâhin yazma ve okumaları QMP blok sayaçlarından gözledi ve
+her dosyanın SHA-256 özetini bağımsız FAT okuyucusuyla hesapladı.
+ESP SHA-256 özeti eşleşti.
+
+AHCI ve NVMe iki ayrı akış tanımlayıcısını birlikte açık
+tuttu. Konuk 16 KiB parçaları dönüşümlü yazdı ve okudu.
+Fiziksel disk yayımı mevcut ABI'de akış başına sırayla gerçekleşti.
+Komut bittiğinde çerçeve sayacının başlangıç değerine dönmesi
+de kapının koşulu.
+
+| Aygıt | C yazma / okuma (sn) | Self-host yazma / okuma (sn) |
+|---|---:|---:|
+| AHCI | 0,203 / 0,192 | 0,689 / 0,416 |
+| NVMe | 0,203 / 0,183 | 0,619 / 0,324 |
+| USB BOT | 1,206 / 0,811 | 0,865 / 0,608 |
+
+Yazma süresi yayın çağrısını, okuma süresi akış açılışındaki
+fiziksel yüklemeyi kapsar. İki akışın başlatma, aktarım ve
+kapatma dahil yazma süresi C/self-host için 4,292/5,384 sn,
+okuma süresi 5,068/22,791 sn.
+
+| Sabotaj | Ölçüm | Sonuç |
+|---|---|---|
+| 16 MiB akış sınırını geri getir | İlk 64 MiB açma isteği konukta çıkış 14 üretti | rc=1 |
+| NVMe dosyasına AHCI veri etiketi yaz | Konuk denetimi geçti. Bağımsız kâhin NVMe'nin yanlış SHA-256 özetini reddetti | rc=1 |
