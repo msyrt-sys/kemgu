@@ -12,6 +12,18 @@ from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
 
+def yuva_bekle(c):
+    ilk = c.tik()
+    wait_for(c.p, lambda:c.tik()-ilk>=80)
+
+
+def kaldir(c, ad):
+    c.q.call('device_del', {'id':ad})
+    wait_for(c.p, lambda:any(e['event']=='DEVICE_DELETED' and e['data'].get('device')==ad for e in c.q.olaylar) or
+             ad not in c.q.call('human-monitor-command', {'command-line':'info qtree'}))
+    yuva_bekle(c)
+
+
 def hmp_agaci(q):
     bilgi = q.call('human-monitor-command', {'command-line':'info usb'})
     siniflar = {'Hub':9,'Keyboard':3,'Mouse':3,'Tablet':3,'MSD':8}

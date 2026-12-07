@@ -10,7 +10,7 @@ from dalga12_kahin import boot, wait_for
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
-from usb_hub_kahin import envanter, hmp_agaci
+from usb_hub_kahin import envanter, hmp_agaci, kaldir, yuva_bekle
 
 
 def komut(c,metin,parca):
@@ -23,18 +23,6 @@ def komut(c,metin,parca):
     assert parca in ham,(metin,ham[-400:])
     c.expected=c.output()
     return ham
-
-
-def yuva_bekle(c):
-    ilk = c.tik()
-    wait_for(c.p, lambda:c.tik()-ilk>=80)
-
-
-def kaldir(c, ad):
-    c.q.call('device_del', {'id':ad})
-    wait_for(c.p, lambda:any(e['event']=='DEVICE_DELETED' and e['data'].get('device')==ad for e in c.q.olaylar) or
-             ad not in c.q.call('human-monitor-command', {'command-line':'info qtree'}))
-    yuva_bekle(c)
 
 
 def veri_tak(c, disk):

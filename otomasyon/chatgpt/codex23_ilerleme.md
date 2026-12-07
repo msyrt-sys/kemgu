@@ -265,3 +265,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   kapısı da ayrı açılışta geçti.
 - İki sabotaj derlendi ve QEMU'da rc=1 verdi. Kapı 30,45 sn.
   Kapı-yüzey ve U045 geçti. Bölüm yaklaşık 12 dk sürdü.
+
+## Bölüm 18 · USB hub topolojileri
+
+- USB matrisine qemu-xhci ve nec-usb-xhci için iki seviyeli,
+  iç hub'ın arkasında dört aygıtlı koşum eklendi. İki derleyici
+  24/24 matris hücresini geçti.
+- QEMU ve konuk ağacı eşleşti. Fare çıkarılınca yalnız o port
+  kayboldu. Kardeş depodaki FAT32 dosyası okunabildi.
+- Alt aygıt temizliğini atlayan derleme QEMU'da rc=1 verdi.
+  Matris 49,40 sn, hub kapısı 40,54 sn. Sıcak takma, U045,
+  kapı-yüzey ve sıkı bütçe geçti. Bölüm yaklaşık 6 dk sürdü.

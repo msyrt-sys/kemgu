@@ -733,3 +733,18 @@ Etkin `READ(10)` ortasında çıkarma ayrı açılışta korundu.
 |---|---|---|
 | Açık dosya için USB sökme hatasını sıfıra çevir | Konuk `USB FD ACIK` sonrası çıkış 13 verdi | rc=1 |
 | HID fare hareketinin yönünü ters çevir | Gerçek QMP hareketinde konuk çıkış 17 verdi | rc=1 |
+
+## Bölüm 18 · Dört aygıtlı iç USB hub
+
+Matrisin 10 ve 11 numaralı hücrelerinde qemu-xhci ve nec-usb-xhci
+altında `1.1` konumundaki iç hub'a klavye, BOT depo, fare ve tablet
+takıldı. NVMe'den açılış, sınanan USB diski UEFI açılışından
+bağımsız tuttu. HMP ağacındaki her yaprak konuk xHCI bağlamındaki
+kök, rota, üst yuva ve portla eşleşti.
+
+QMP `device_del alt3`, `1.1.3` faresini çıkardı. Diğer üç
+yaprak kaldı ve USB depodaki dosya bağımsız FAT okuyucusunun
+gördüğü baytlarla eşleşti. Her iki derleyicide 12 hücre geçti.
+`bh_port_tara` sökülmüş yaprağın temizliğini atladığında
+QEMU `1.1.3` portunu kaldırdı, konuk ağacıyla karşılaştırma
+rc=1 verdi.
