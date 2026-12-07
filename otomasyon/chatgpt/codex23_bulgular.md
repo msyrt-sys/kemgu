@@ -748,3 +748,25 @@ gördüğü baytlarla eşleşti. Her iki derleyicide 12 hücre geçti.
 `bh_port_tara` sökülmüş yaprağın temizliğini atladığında
 QEMU `1.1.3` portunu kaldırdı, konuk ağacıyla karşılaştırma
 rc=1 verdi.
+
+## Bölüm 19 · GOP piksel ve geçmiş kâhini
+
+| QEMU yüzeyi | Boyut | C | Self-host |
+|---|---|---|---|
+| GOP BGRX | 800×600 | Piksel piksel geçti | Piksel piksel geçti |
+| GOP BGRX | 1280×800 | Piksel piksel geçti | Piksel piksel geçti |
+| RAMFB RGBX | 800×600 | Piksel ve fiziksel baytlar geçti | Piksel ve fiziksel baytlar geçti |
+
+OVMF RAMFB'yi BGRX olarak başlatır. RGBX koşumu yerel qtest
+üzerinden QEMU RAMFB'yi XBGR8888'e geçirir ve konuktaki
+etkin ekran biçimini RGBX yapar. Kabuk bundan sonra kendi
+temizleme ve çizim yollarını çalıştırır. Arka planın fiziksel
+baytları `10 20 40 00` ve QMP ekran görüntüsü denetlenir.
+Biçimi kabul etme ve diğer GOP biçimlerini reddetme ayrıca
+birim kapısında ölçülür.
+
+| Sabotaj | İlk fark | Sonuç |
+|---|---|---|
+| Shift+PgUp tarama kodunu değiştir | Geçmiş görünümünde 1.969 farklı piksel | rc=1 |
+| Konsol akışında kırmızı hata rengini atla | Beyaz yerine kırmızı beklenen 298 piksel | rc=1 |
+| RGBX glif dönüşümünü atla | `(8, 8)` arkasında `0x402010`, beklenen `0x102040` | rc=1 |

@@ -9,11 +9,12 @@
 // Gerçek PC yolu (yol haritası H4a, GOP/multiboot2 etiketi) çekirdeğin modu AYARLAMADIĞI
 // yoldur; o gün yalnız ekran_bga_ac'ın yerini alan bir açıcı gelir, çizim ortak kalır.
 kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
-kullan drivers::ekran::konsol::{ Konsol, konsol_kod, kirli_satirlar };
+kullan drivers::ekran::konsol::{ Konsol, konsol_kabuk_akisi, kirli_satirlar };
+kullan drivers::acilis::uefi::{ gop_renk };
 kullan drivers::ortak::bayt::{ oku_u8 };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_bayt_coz };
 
-genel yapı Ekran { fb: tam64; mmio: tam64; adim: tam64; gen: tam32; yuk: tam32; kimlik: tam32; }
+genel yapı Ekran { fb: tam64; mmio: tam64; adim: tam64; gen: tam32; yuk: tam32; kimlik: tam32; genel bicim: tam32; }
 
 çıplak işlev dispi_yaz(mmio: tam64, indeks: tam32, v: tam32) {
     değişken p: *dtam16 = (mmio + 1280 + ((indeks * 2) olarak tam64)) olarak *dtam16;
@@ -53,7 +54,7 @@ işlev ekran_bga_ac(gen: tam32, yuk: tam32, arka: tam64) -> sonuç<Ekran, metin>
     dispi_yaz(mmio, 4, 65);
     eğer dispi_oku(mmio, 1) != gen veya dispi_oku(mmio, 2) != yuk veya dispi_oku(mmio, 3) != 32 { ver hata("DISPI kip reddedildi"); }
     değişken vw: tam32 = dispi_oku(mmio, 6);
-    değişken e: Ekran = Ekran { fb: fb, mmio: mmio, adim: (vw olarak tam64) * 4, gen: gen, yuk: yuk, kimlik: kimlik };
+    değişken e: Ekran = Ekran { fb: fb, mmio: mmio, adim: (vw olarak tam64) * 4, gen: gen, yuk: yuk, kimlik: kimlik, bicim: 1 };
     lfb_doldur(fb, (vw olarak tam64) * (yuk olarak tam64), arka);
     ver tamam(e);
 }
@@ -67,6 +68,7 @@ işlev ekran_glif(f: PsfFont, kod: tam32) -> tam32 {
 }
 işlev ekran_kod(e: Ekran, f: PsfFont, x: tam32, y: tam32, kod: tam32, on: tam64, arka: tam64) {
     değişken g: tam32 = ekran_glif(f, kod);
+    on=gop_renk(e.bicim,on); arka=gop_renk(e.bicim,arka);
     değişken sb: tam32 = (f.genislik + 7) / 8;
     değişken r: tam32 = 0;
     iken r < f.yukseklik {
@@ -140,14 +142,14 @@ işlev ekran_ayna_yaz(m: metin) {
 // dizisi bir sonraki boşaltmaya bırakılmaz (çıktı satır sonuyla biter); bozuk bayt
 // utf8_bayt_coz kuralıyla U+FFFD olur.
 çıplak işlev ekran_ayna_tabani() -> tam64 { ver EKRAN_AYNA_TABAN; }
-işlev ekran_ayna_bosalt(k: &değişken Konsol) {
+işlev ekran_ayna_bosalt(k: &değişken Konsol, normal_on: tam32) {
     değişken n: tam64 = ekran_ayna_uzunluk();
     eğer n == 0 { ver; }
     değişken b: Dizi<dtam8> = [];
     değişken i: tam64 = 0;
     iken i < n { dizi_ekle(b, kem_fiz_oku8(ekran_ayna_tabani() + i) olarak dtam8); i = i + 1; }
     ekran_ayna_sifirla();
-    için kod: utf8_bayt_coz(b, 0, n olarak tam32) { konsol_kod(k, kod); }
+    konsol_kabuk_akisi(k,utf8_bayt_coz(b,0,n olarak tam32),normal_on);
 }
 
 // PVH panik varsayılanı: Python 200*1024*1024+65536=209780736; UEFI tahsis eder.

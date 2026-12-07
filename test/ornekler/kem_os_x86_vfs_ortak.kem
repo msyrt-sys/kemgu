@@ -721,7 +721,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             değişken i: tam64 = 0;
             iken i < d {
                 değişken renk: *dtam32 = (c+i*4) olarak *dtam32;
-                kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,((*renk) olarak tam64)&16777215);
+                kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
                 i=i+1;
             }
             ksv_ekran_sahibi=kxs_pid; ver 0;
@@ -729,7 +729,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         eğer num == 63 {
             eğer a < 0 veya a > 16777215 { ver -22; }
             ksv_ekran_sahibi=kxs_pid; ksv_imlec_acik=0;
-            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),a);
+            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,a));
             ver 0;
         }
         eğer a < 0 veya a >= sat veya c < 0 veya c >= sut { ver -22; }
@@ -761,7 +761,7 @@ işlev ksv_kabugu_ciz() {
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
         ksv_imlec_acik=0; ksv_ekran_sahibi=0;
-        lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),KE_ARKA);
+        lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,KE_ARKA));
         değişken i: tam32 = 0;
         iken i < ke.k.satirlar { dizi_yaz(ke.k.kirli,i,1); i=i+1; }
         ke_ciz(&değişken ke); *ptr=ke;

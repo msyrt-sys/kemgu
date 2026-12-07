@@ -44,7 +44,7 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64,
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
-kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_alan_sil, konsol_imlec };
+kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_alan_sil, konsol_imlec, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_tumu_kirli };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 
 // Bare-metal metin runtime'ında metin_esit yok; baytları mevcut ilkellerle karşılaştır.
@@ -59,15 +59,28 @@ işlev bm_esit(a: metin, b: metin) -> mantıksal {
 // kem_ekran_bga.kem). Ekran açılamazsa kabuk yalnız seriyle sürer (var = yanlış).
 sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
-yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; }
+yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; }
 işlev ke_ciz(ke: &değişken KabukEkran) {
     eğer değil ke.var { ver; }
-    ekran_ayna_bosalt(&değişken ke.k);
-    ekran_konsol_ciz(ke.e, ke.f, &değişken ke.k, 8, 8);
+    değişken once: tam64 = ke.k.gecmis_toplam;
+    ekran_ayna_bosalt(&değişken ke.k,KE_ON);
+    eğer ke.geriye==0 { ekran_konsol_ciz(ke.e,ke.f,&değişken ke.k,8,8); ver; }
+    ke.geriye=ke.geriye+((ke.k.gecmis_toplam-once) olarak tam32);
+    eğer ke.geriye>ke.k.gecmis_boy { ke.geriye=ke.k.gecmis_boy; }
+    değişken satir: tam32=0;
+    iken satir<ke.k.satirlar {
+        değişken sutun: tam32=0;
+        iken sutun<ke.k.sutunlar {
+            değişken h: KonsolHucre = konsol_gecmis_hucre(&ke.k,ke.geriye,satir,sutun);
+            ekran_kod(ke.e,ke.f,8+sutun*ke.f.genislik,8+satir*ke.f.yukseklik,h.kod,h.on olarak tam64,h.arka olarak tam64);
+            sutun=sutun+1;
+        }
+        satir=satir+1;
+    }
 }
 // Girdi yalnız ekrana çizilir: seri ve konsol geçmişi Enter'a kadar değişmez.
 işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
-    eğer değil ke.var { ver; }
+    eğer değil ke.var veya ke.geriye!=0 { ver; }
     değişken bas: tam32 = girdi_bas(satir.imlec,ke.k.sutunlar);
     değişken x: tam32 = 0;
     iken x < ke.k.sutunlar {
@@ -77,6 +90,23 @@ işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
             girdi_kod(satir.kodlar,bas,x),on,arka);
         x=x+1;
     }
+}
+işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHamOlay) -> mantıksal {
+    eğer değil ke.var veya o.bas==0 { ver yanlış; }
+    // E0 49 ve E0 51, klavye sürücüsünde 329 ve 337 olur.
+    eğer (o.degistirici&1)!=0 ve (o.kod==329 veya o.kod==337) {
+        değişken adim: tam32=ke.k.satirlar;
+        eğer o.kod==337 { adim=0-adim; }
+        ke.geriye=ke.geriye+adim;
+        eğer ke.geriye<0 { ke.geriye=0; }
+        eğer ke.geriye>ke.k.gecmis_boy { ke.geriye=ke.k.gecmis_boy; }
+        eğer ke.geriye==0 { konsol_tumu_kirli(&değişken ke.k); }
+        ke_ciz(ke); ke_girdi(ke,satir); ver doğru;
+    }
+    eğer ke.geriye>0 ve (o.unicode!=0 veya o.kod==1 veya o.kod==28 veya o.kod==284 veya o.kod==14) {
+        ke.geriye=0; konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke);
+    }
+    ver yanlış;
 }
 işlev ke_arka_girdi(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &değişken EkranFare) {
     eğer değil ke.var veya ekran_ayna_uzunluk()==0 { ver; }
@@ -1165,6 +1195,7 @@ işlev kd_temizle() {
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
         eğer ke.var {
+            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,KE_ARKA));
             ekran_ayna_sifirla(); konsol_alan_sil(&değişken ke.k,0,ke.k.satirlar*ke.k.sutunlar);
             konsol_imlec(&değişken ke.k,0,0); *ptr=ke;
         }
@@ -4113,7 +4144,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         ekran_fare_sil(ke.e,&değişken im);
         hi=0;
         iken hi<olay_sayisi {
-            değişken o: TusOlayi=kt_satir(dizi_al(kabuk_olaylari,hi)); hi=hi+1;
+            değişken ham: TusHamOlay=dizi_al(kabuk_olaylari,hi); hi=hi+1;
+            eğer değil ke_gecmis_tus(ke,satir,ham) {
+            değişken o: TusOlayi=kt_satir(ham);
             eğer kd_tab_mi(o) {
                 eşleş kd_tab(d,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 ke_ciz(ke); ke_girdi(ke,satir);
@@ -4135,7 +4168,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             } değilse { eşleş komut(d,&değişken p,s,x,xb,indeks,&değişken h,&değişken tr) { hata(e) => { kabuk_hata(e); } tamam(v) => { } } }
             ekran_cift_yaz("KABUK_HAZIR");ke_ciz(ke);ke_girdi(ke,satir);
-        } } } }
+        } } } } }
         ekran_fare_ciz(ke.e,&değişken im);
     } ver tamam(doğru);
 }
@@ -4231,7 +4264,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
 }
 işlev ke_kur() -> sonuç<KabukEkran, metin> {
     eşleş psf_coz(font_tr16()) { hata(m) => { ver hata(metin_birlestir("psf ", m)); } tamam(f) => {
-        değişken e: Ekran = Ekran { fb:0, mmio:0, adim:0, gen:640, yuk:480, kimlik:0 };
+        değişken e: Ekran = Ekran { fb:0, mmio:0, adim:0, gen:640, yuk:480, kimlik:0, bicim:1 };
         değişken var: mantıksal = yanlış;
         eğer uefi_mi() {
             eşleş uefi_bilgi() { hata(m) => { ver hata(m); } tamam(b) => {
@@ -4242,8 +4275,10 @@ işlev ke_kur() -> sonuç<KabukEkran, metin> {
         }
         eşleş konsol_yeni((e.gen-16)/f.genislik,(e.yuk-16)/f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
             hata(m) => { ver hata(metin_birlestir("konsol ",m)); }
-            tamam(k) => {
-                değişken ke: KabukEkran = KabukEkran { var:var, e:e, f:f, k:k };
+            tamam(g) => {
+                değişken k: Konsol=g;
+                eğer var { konsol_gecmis_ac(&değişken k,64); }
+                değişken ke: KabukEkran = KabukEkran { var:var, e:e, f:f, k:k, geriye:0 };
                 eğer var { ekran_panik_kur(e,f); ekran_ayna_ac(); }
                 ver tamam(ke);
             }

@@ -276,3 +276,18 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Alt aygıt temizliğini atlayan derleme QEMU'da rc=1 verdi.
   Matris 49,40 sn, hub kapısı 40,54 sn. Sıcak takma, U045,
   kapı-yüzey ve sıkı bütçe geçti. Bölüm yaklaşık 6 dk sürdü.
+
+## Bölüm 19 · GOP renk biçimleri ve konsol geçmişi
+
+- C ve self-host QEMU'da 800×600 ve 1280×800 BGRX ekran
+  görüntülerini birebir doğruladı. Shift+PgUp/PgDn geçmişi
+  dolaştı, 64 satırlık sınır korundu ve yazmaya başlayınca
+  canlı istem geri geldi. Seri çıktı aynı baytları verdi.
+- QEMU RAMFB 800×600 RGBX kipinde fiziksel piksel baytları,
+  arka plan ve kırmızı hata satırı ekran kâhiniyle eşleşti.
+  RGBX/BGRX denetimi ve geçmiş halkası birim testleri iki
+  derleyicide geçti.
+- Kayıtlı geçmiş tuşu, kırmızı etiket ve RGBX glif dönüşümü
+  ayrı ayrı kaldırıldı. Üç QEMU koşumu rc=1 verdi. Erken GOP
+  ve 42/42 bare-metal parite geçti. U045 artışı ve C uyarısı
+  sıfır. Birleşik GOP kapısı 73 sn içinde tamamlandı.
