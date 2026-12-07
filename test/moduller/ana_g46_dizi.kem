@@ -1,0 +1,12 @@
+// [D-924] `için` döngü değişkeni ve `dizi_al(xs, i)` üzerinden OPAK yapının gizli alanı → T045 (C ile birebir).
+// Self öncesinde döngü değişkeninin tipini "?" sayıp HİÇ denetlemiyordu. Pozitif: `genel y` temiz.
+kullan g46_dizi_mod::{ kap_yap, k_liste, K, Kap };
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken m: Kap = kap_yap();
+    için g: m.ks { t = t + g.x; }
+    değişken xs: Dizi<K> = k_liste();
+    için h: xs { t = t + h.y; }
+    için j: k_liste() { t = t + j.x + j.y; }
+    ver t + dizi_al(xs, 0).x + dizi_al(xs, 0).y;
+}

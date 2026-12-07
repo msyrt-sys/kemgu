@@ -85,6 +85,7 @@ yapı Ayr {
     // mahkûm etme.
     fn_rlin: Dizi<metin>;
     fn_ryapi: Dizi<metin>;   // [D-889] fn_ad ile PARALEL: dönüş YAPI adı ("" = yapı değil/bilinmez)
+    fn_rdizi: Dizi<metin>;   // [D-924] fn_ad ile PARALEL: `Dizi<K>` dönüşünde eleman YAPI adı ("" = yok)
     fn_rsar: Dizi<metin>;    // [D-922] fn_ad ile PARALEL: `sonuç<K,E>`/`seçimlik<K>` dönüşünde "K|E" yapı adları ("" = yok)
     // [D-449] generic tip param adı → o instantiation'da metin mi ("1"/"")
     mono_smet: Dizi<metin>;  // [D-449] mono_sp ile paralel: o ikame metin mi ("1"/"")
@@ -5819,6 +5820,60 @@ işlev cagri_sarmal_yapi(p: &değişken Ayr, c: tam32, hk: mantıksal) -> metin 
     değişken i: tam32 = fn_idx(p, ad);
     eğer (i >= 0) ve (i < dizi_boyut(p.fn_rsar)) { ver sar_parca(dizi_al(p.fn_rsar, i), hk); }
     ver "";
+}
+// [D-924] Tip düğümü `Dizi<K>` (ya da `&Dizi<K>`) ve K bir YAPI ise adı.
+işlev tn_dizi_yapi(p: &değişken Ayr, t: tam32) -> metin {
+    değişken bt: tam32 = t;
+    iken (bt >= 0) ve metin_esit(dizi_al(p.a_ad, bt), "TIP_REFERANS") ve (dizi_al(p.a_cs, bt) > 0) {
+        bt = dizi_al(p.cocuk, dizi_al(p.a_cb, bt));
+    }
+    eğer bt < 0 { ver ""; }
+    eğer metin_esit(dizi_al(p.a_ad, bt), "TIP_DIZI") == yanlış { ver ""; }
+    eğer dizi_al(p.a_cs, bt) < 1 { ver ""; }
+    değişken a: metin = uyg_tip_adi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, bt)));
+    eğer (metin_uzunluk(a) > 0) ve yapi_var_mi(p, a) { ver a; }
+    ver "";
+}
+// [D-924] Bir dizi İFADESİNİN eleman yapı adı: bildirilen tip düğümünden (yerel/alan/yerel işlev dönüşü) ya da
+// içe aktarılan işlevin `fn_rdizi` kaydından. Checker tip dizgisi `Dizi<K>`yi "?"e düşürür (D-378), bu yüzden
+// `için g: xs { g.alan }` ve `dizi_al(xs, i).alan` alan denetimi (T045/T009) HİÇ yapılmıyordu.
+işlev ifade_dizi_yapi(p: &değişken Ayr, e: tam32) -> metin {
+    eğer e < 0 { ver ""; }
+    değişken a: metin = tn_dizi_yapi(p, ifade_tip_dugumu(p, e));
+    eğer metin_uzunluk(a) > 0 { ver a; }
+    eğer metin_esit(dizi_al(p.a_ad, e), "CAGRI") ve (dizi_al(p.a_cs, e) > 0) {
+        değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, e));
+        değişken ad: metin = "";
+        eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") { ad = dizi_al(p.a_deg, h); }
+        eğer metin_esit(dizi_al(p.a_ad, h), "YOL") { ad = yol_noktali(p, h); }
+        eğer metin_uzunluk(ad) > 0 {
+            değişken i: tam32 = fn_idx(p, ad);
+            eğer (i >= 0) ve (i < dizi_boyut(p.fn_rdizi)) { ver dizi_al(p.fn_rdizi, i); }
+        }
+    }
+    eğer metin_esit(dizi_al(p.a_ad, e), "TANIMLAYICI") {
+        // annotasyonsuz bağlama: tek çağrı kaynağı varsa onun Dizi<K> dönüşü
+        ver bag_dizi_yapi_cagri(p, dizi_al(p.a_deg, e));
+    }
+    ver "";
+}
+işlev bag_dizi_yapi_cagri(p: &değişken Ayr, ad: metin) -> metin {
+    değişken n: tam32 = dizi_boyut(p.yerel);
+    değişken i: tam32 = p.yerel_basla;
+    değişken bulunan: metin = "";
+    değişken var: mantıksal = yanlış;
+    iken i < n {
+        eğer metin_esit(dizi_al(p.yerel, i), ad) {
+            değişken y: metin = "";
+            eğer dizi_al(p.yerel_tn, i) >= 0 { y = tn_dizi_yapi(p, dizi_al(p.yerel_tn, i)); }
+            değilse eğer dizi_al(p.yerel_cagri, i) >= 0 { y = ifade_dizi_yapi(p, dizi_al(p.yerel_cagri, i)); }
+            eğer metin_uzunluk(y) == 0 { ver ""; }
+            eğer var ve (metin_esit(y, bulunan) == yanlış) { ver ""; }
+            bulunan = y; var = doğru;
+        }
+        i = i + 1;
+    }
+    ver bulunan;
 }
 // [D-922] Skrutiniden (çağrı ya da annotasyonlu bağlama) yük yapı adı.
 işlev skr_sarmal_yapi(p: &değişken Ayr, skr: tam32, hk: mantıksal) -> metin {
@@ -11649,6 +11704,7 @@ işlev imza_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
             dizi_ekle(p.fn_rlin, islev_donus_lin(p, c));   // [D-452]
             dizi_ekle(p.fn_ryapi, "");   // [D-889] hizası (codegen yolu okumaz)
             dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
+            dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
             dizi_ekle(p.fn_relem, islev_donus_elem(p, c));   // D-442
             dizi_ekle(p.fn_reisz, isz_str(islev_donus_eisz(p, c)));   // [D-747]
             dizi_ekle(p.fn_remet, isz_str(islev_donus_emet(p, c)));   // [D-749]
@@ -11683,6 +11739,7 @@ işlev imza_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
                     dizi_ekle(p.fn_rlin, islev_donus_lin(p, m));   // [D-452]
                     dizi_ekle(p.fn_ryapi, "");   // [D-889] hizası
                     dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
+                    dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
                     dizi_ekle(p.fn_relem, islev_donus_elem(p, m));   // D-442
                     dizi_ekle(p.fn_reisz, isz_str(islev_donus_eisz(p, m)));   // [D-747]
                     dizi_ekle(p.fn_remet, isz_str(islev_donus_emet(p, m)));   // [D-749]
@@ -13400,6 +13457,13 @@ işlev erisim_yapi_adi(p: &değişken Ayr, n: tam32) -> metin {
     eğer metin_esit(na, "CAGRI") {
         değişken ctn: tam32 = ifade_tip_dugumu(p, n);
         eğer ctn >= 0 { ver uyg_tip_adi(p, ctn); }
+        // [D-924] `dizi_al(xs, i)`: eleman yapı adı xs'ten.
+        eğer dizi_al(p.a_cs, n) > 1 {
+            değişken dh: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+            eğer metin_esit(dizi_al(p.a_ad, dh), "TANIMLAYICI") ve metin_esit(dizi_al(p.a_deg, dh), "dizi_al") {
+                ver ifade_dizi_yapi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + 1));
+            }
+        }
     }
     // [D-883] dizi ELEMANI alıcısı `xs[i].m()`: tabanın tip düğümü `Dizi<K>` (ya da `&Dizi<K>`)
     // ise eleman K. Öncesinde "" dönüyordu → metot denetimi HİÇ yapılmıyordu (C: T010/T001/T022;
@@ -14056,6 +14120,7 @@ işlev yerlesik_ekle(p: &değişken Ayr, ad: metin, dt: metin, pt: Dizi<metin>) 
     dizi_ekle(p.fn_rlin, "");
     dizi_ekle(p.fn_ryapi, "");   // [D-889] D-452 hizası
     dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
+    dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
     dizi_ekle(p.fn_donus, dt);
     dizi_ekle(p.fn_psay, dizi_boyut(pt));
     dizi_ekle(p.fn_pbase, dizi_boyut(p.fn_ptip));
@@ -14180,6 +14245,7 @@ işlev imza_kaydet(p: &değişken Ayr, fn: tam32) -> tam32 {
     // `sonuç<Dosya,metin>` sızıntısı self-host'ta sessiz kalmıştı.
     dizi_ekle(p.fn_rlin, islev_donus_lin(p, fn));
     dizi_ekle(p.fn_ryapi, islev_donus_yapi(p, fn));   // [D-889]
+    dizi_ekle(p.fn_rdizi, tn_dizi_yapi(p, donus_tn(p, fn)));   // [D-924]
     dizi_ekle(p.fn_rsar, metin_birlestir(sarmal_yapi(p, donus_tn(p, fn), yanlış),
                                          metin_birlestir("|", sarmal_yapi(p, donus_tn(p, fn), doğru))));   // [D-922]
     dizi_ekle(p.fn_psay, param_say(p, fn));
@@ -18356,6 +18422,14 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken ic: tam32 = dizi_al(p.a_cs, idx);
         eğer ic > 0 { kontrol_dugum(p, dizi_al(p.cocuk, ib)); }
         eğer ic > 0 { t027_kontrol(p, idx, dizi_al(p.cocuk, ib)); }   // D-353 T027
+        // [D-924] döngü değişkeninin tipi dizgide "?" (eleman kullanıcı yapısı) ise yapı adı.
+        eğer ic > 0 {
+            değişken dv: metin = dizi_al(p.a_deg, idx);
+            eğer metin_esit(var_tip(p, dv), "?") veya metin_esit(var_tip(p, dv), "") {
+                değişken dy: metin = ifade_dizi_yapi(p, dizi_al(p.cocuk, ib));
+                eğer metin_uzunluk(dy) > 0 { yerel_tip_ata(p, dv, dy); }
+            }
+        }
         değişken in0: tam32 = lin_dilim_n(p);
         değişken ib0: tam32 = lin_snap_it(p);
         eğer ic > 1 { kontrol_dugum(p, dizi_al(p.cocuk, ib + 1)); }
@@ -19758,6 +19832,8 @@ işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
             değilse { dizi_ekle(p.fn_rlin, ""); }
             eğer i < dizi_boyut(mp.fn_ryapi) { dizi_ekle(p.fn_ryapi, dizi_al(mp.fn_ryapi, i)); }   // [D-889]
             değilse { dizi_ekle(p.fn_ryapi, ""); }
+            eğer i < dizi_boyut(mp.fn_rdizi) { dizi_ekle(p.fn_rdizi, dizi_al(mp.fn_rdizi, i)); }   // [D-924]
+            değilse { dizi_ekle(p.fn_rdizi, ""); }
             eğer i < dizi_boyut(mp.fn_rsar) { dizi_ekle(p.fn_rsar, dizi_al(mp.fn_rsar, i)); }   // [D-922]
             değilse { dizi_ekle(p.fn_rsar, ""); }
             değişken ps: tam32 = dizi_al(mp.fn_psay, i);
@@ -20884,7 +20960,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         sk_pending: 0,
         reg: 0,
         cg_ad: [], cg_areg: [], cg_atip: [], cg_aref: [], son_ref: "", cg_base: 0,
-        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rsar: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", birlestir_bek: "", beklenen_yapi: "",
+        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rsar: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", birlestir_bek: "", beklenen_yapi: "",
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cc_ad: [], cc_node: [],
         lbl: 0, bb_term: 0,

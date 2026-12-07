@@ -1,0 +1,5 @@
+// [D-924] fikstür modülü: OPAK yapı dizileri (alan, işlev dönüşü).
+genel yapı opak K { x: tam32; genel y: tam32; }
+genel yapı Kap { genel ks: Dizi<K>; }
+genel işlev kap_yap() -> Kap { değişken d: Dizi<K> = []; dizi_ekle(d, K { x: 1, y: 2 }); ver Kap { ks: d }; }
+genel işlev k_liste() -> Dizi<K> { ver kap_yap().ks; }
