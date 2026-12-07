@@ -387,3 +387,12 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   denetimi kaldırılınca kâhin kurulumun gerçekleştiğini yakaladı
   ve rc=1 verdi. Birleşik çevrimdışı ve HTTP kapısı 52,18 sn.
   Kılavuza QEMU'da koşulan beş komut eklendi.
+
+## Ek 2 · SNTP ve RTC
+
+- Konaktaki Python eşiyle açılış ve elle eşitleme C ve
+  self-host'ta geçti. Yanlış eşleştirme damgası `-110` verdi,
+  RTC olağan ilerledi. Geçerli yanıt CMOS'u ayarladı. QMP RTC,
+  `saat.elf` ve tel damgaları aynı sonucu verdi.
+- RTC yazımını atlayan çekirdek kâhinde rc=1 verdi. İki
+  derleyicinin kapısı 20,36 sn, sıkı süre raporu yeşil.

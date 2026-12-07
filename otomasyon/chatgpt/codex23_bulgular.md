@@ -997,6 +997,7 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | 22 | ARM çift derleyicili KVM kabuk paritesi | ESP yazma kontrollerini atla | Ayrı sentetik ESP'ye yönlendirme reddedilmedi | rc=1 |
 | 25 | TCP kayıp sürücü testi | Önünde onaysız veri olan yeni kesiti RTT örneği seç | Birikimli ACK kurtarma gecikmesini RTT tahmini saydı, birim çıkışı 19 | rc=19 |
 | Ek 1 | Çevrimdışı FAT32 paket deposu | Yerel kaynağın SHA-256 karşılaştırmasını atla | Konuk aynı boydaki bozuk paketi kurdu, kâhin reddetti | QEMU kâhini rc=1 |
+| Ek 2 | Yerel SNTP ve QMP RTC | RTC'ye yazmadan başarı bildir | QMP 2026-07-14 09:42:04, beklenen 2031-07-15 12:34:56 | QEMU kâhini rc=1 |
 
 ## Bölüm 25 · regresyon
 
@@ -1107,3 +1108,13 @@ listesini ve geçici dosya temizliğini doğruladı. Dört yerel
 imaj denetiminde `fsck.fat` rc=0. Yerel SHA-256 sabotajı
 QEMU kâhininde rc=1, Make rc=2. HTTP ve 524.349 baytlık
 paket doğrulamalarıyla birleşik C/self-host kapısı 52,18 sn.
+
+## Ek 2 · Yerel SNTP ve RTC
+
+Python eşi QEMU'nun yerel soketinde DHCP seçenek 42 ile açılış
+eşitlemesini ve elle başlatılan iki isteği yanıtladı. İstek
+damgası uyuşmayan yanıt PCAP'te görüldü, kabuk `-110` bildirdi
+ve QMP RTC iki saniye olağan ilerledi. Son geçerli yanıt RTC'yi
+13:34:56'ya kurdu. `saat.elf` ve PCAP ofset hesabı eşleşti.
+C ve self-host kapısı 20,36 sn. RTC yazımını atlayan çekirdek
+derlendi, QEMU kâhini rc=1 verdi. Sıkı bütçe raporu yeşil.
