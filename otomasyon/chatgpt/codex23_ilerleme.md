@@ -396,3 +396,11 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   `saat.elf` ve tel damgaları aynı sonucu verdi.
 - RTC yazımını atlayan çekirdek kâhinde rc=1 verdi. İki
   derleyicinin kapısı 20,36 sn, sıkı süre raporu yeşil.
+
+## Ek 3 · Çok çekirdekli kullanıcı süreçleri
+
+- Dört canlı kullanıcı süreci QMP ile tek ve dört vCPU'da
+  ölçüldü. Jain 0,9991 ve 1,0000. Dört vCPU hızlanması C'de
+  3,753×, self-host'ta 3,790×. Sonuçlar ve CPL3/CR3 geçti.
+- Bir sürece dört sırada bir dilim veren gerçek çekirdek
+  sabotajı 0,8622 ile rc=1. İki kapı parçası toplam 100,71 sn.

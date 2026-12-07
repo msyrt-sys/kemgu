@@ -998,6 +998,7 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | 25 | TCP kayıp sürücü testi | Önünde onaysız veri olan yeni kesiti RTT örneği seç | Birikimli ACK kurtarma gecikmesini RTT tahmini saydı, birim çıkışı 19 | rc=19 |
 | Ek 1 | Çevrimdışı FAT32 paket deposu | Yerel kaynağın SHA-256 karşılaştırmasını atla | Konuk aynı boydaki bozuk paketi kurdu, kâhin reddetti | QEMU kâhini rc=1 |
 | Ek 2 | Yerel SNTP ve QMP RTC | RTC'ye yazmadan başarı bildir | QMP 2026-07-14 09:42:04, beklenen 2031-07-15 12:34:56 | QEMU kâhini rc=1 |
+| Ek 3 | QMP canlı süreç dilimleri | Tek vCPU'da PID 2'nin dört sırasından üçünü atla | Dilimler 5/20/20/20, Jain 0,8622 | QEMU kâhini rc=1 |
 
 ## Bölüm 25 · regresyon
 
@@ -1118,3 +1119,15 @@ ve QMP RTC iki saniye olağan ilerledi. Son geçerli yanıt RTC'yi
 13:34:56'ya kurdu. `saat.elf` ve PCAP ofset hesabı eşleşti.
 C ve self-host kapısı 20,36 sn. RTC yazımını atlayan çekirdek
 derlendi, QEMU kâhini rc=1 verdi. Sıkı bütçe raporu yeşil.
+
+## Ek 3 · Dört kullanıcı sürecinin adaleti
+
+QMP makineyi durdurup sekiz gerçek süreç kaydından PID,
+çalışabilir durum ve dilim sayacını iki anda okudu. Dört
+çocuk henüz sonuç vermeden ölçülen en az 64 dilimde Jain
+eşiği 0,95. İki derleyicide tek vCPU dağılımı 17/17/16/16
+ve Jain 0,9991, dört vCPU 16/16/16/16 ve Jain 1,0000.
+Bağımsız CPL3/PID/CR3 ve hesap sonuçları koşulları da geçti.
+Dört vCPU hızlanması C'de 3,753×, self-host'ta 3,790×.
+PID 2'nin dört sırasından üçünü atlayan tek vCPU sabotajı
+0,8622 ile reddedildi. Kapının iki parçası 20,40 ve 80,31 sn.
