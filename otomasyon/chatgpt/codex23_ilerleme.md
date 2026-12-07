@@ -314,9 +314,26 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 ## Bölüm 21 · ARM kabuk envanteri
 
 - ARM `virt`, KVM ve GICv3 üzerinde C ve self-host
-  çekirdekleriyle aynı 37 komut koşuldu. Konuk süreleri
+  çekirdekleriyle aynı 38 komut koşuldu. Konuk süreleri
   1,108 sn ve 1,083 sn.
 - 4–6, 8 ve 9'daki komut ailelerinin eksikleri ile 7'deki
   temel dosya işlemleri ve 10'daki FAT32 uzun ad desteği
   bulgu tablosunda kayıtlı. Türkçe iki dosya, çakışan
   8.3 takma adları ve `fsck.fat` iki imajda doğrulandı.
+
+## Bölüm 22 · ARM kabuk paritesi
+
+- ARM ve x86 artık ortam, boru ayrıştırma ve ağaç komutlarını
+  paylaşıyor. ARM seri kabuğunda yönlendirme, üç aşamalı
+  boru, betik ve yedi metin aracı doğrulandı. `/ev/.kabukrc`
+  açılışta okundu. ARM dosya/boru sınırı 64 KiB.
+- Seri düzenleyici ortak UTF-8 tamponu ve düzenleme
+  işlemleriyle arama, satıra gitme, geri alma, kaydetme
+  ve çıkış uyarısı verdi. Arka plan betikleri her satırda
+  UART'a sıra verdi. Başlayan betik iptal edildi ve
+  arka plan çıktısı `onplan` çağrısına kadar saklandı.
+- C ve self-host KVM kabukları 1,06/1,11 sn sürdü.
+  GNU araçları, FAT, FSInfo, `fsck.fat` ve ESP özeti
+  eşleşti. Yedi sabotajın her biri rc=1. ARM ağ ve FAT
+  kapıları, x86 borusu, 42/42 bare-metal parite, U045
+  ve sıkı süre raporları geçti.

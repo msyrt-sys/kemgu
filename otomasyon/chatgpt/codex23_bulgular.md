@@ -863,3 +863,40 @@ aynı seri komutlar gönderildi. C 1,108 sn ve self-host
 | 8 | `duzenle`, arama, satıra git, geri al, kayıtsız çıkış | Eksik | `duzenle ES.TXT` bilinmeyen komut. Ortak UTF-8 düzenleyici sürücüleri mevcut. |
 | 9 | `&`, `isler`, `sonlandir %N`, `onplan %N` | Eksik | `cat ES.TXT &` yol hatası. Diğerleri bilinmeyen komut. |
 | 10 | Türkçe LFN, UTF-16 kaydı ve 8.3 çakışması | Çalışıyor | İki dosyada konuk ve konak baytları eşleşti. Kısa adlar `_AL__M~1.TXT` ve `_AL__M~2.TXT`. İki imaj `fsck.fat -n` rc=0. |
+
+## Bölüm 22 · ARM ve x86 ortak kabuk işlemleri
+
+Çalışan ARM kapısı yönlendirmeyi ve üç aşamalı bir boruyu
+hem seri çıktı hem bağımsız FAT baytlarıyla ölçer. Betik
+ilk hatada durur ve normal kipte devam eder. `wc`, `head`,
+`tail`, `sort`, `uniq`, `grep` ve `diff` GNU çıktılarına
+karşı sınanır. ARM'da boru aşaması, dosya ve arka plan
+çıktı tamponu en çok 64 KiB. Açık arka plan betiği satır
+sınırlarında UART'a döner. İptalde ilk dosya var, betiğin
+son dosyası yok ve durum kodu 130. ARM düzenleyicisinde
+klavye olayları PL011 üzerinden gerçek KVM konuğuna girer.
+
+| Sabotaj | Kâhinin gördüğü | Sonuç |
+|---|---|---|
+| Ekleme kipinde üzerine yaz | Üç aşamalı boruda `ilk\nson\n` yerine `son\n` | rc=1 |
+| Ortam genişletmesini atla | `echo $KONU` sonucu `$KONU` | rc=1 |
+| Metin aracı durumunu sıfırla | Eşleşmeyen `grep` sonrası `$?` sıfır | rc=1 |
+| Ağaç kopyasında dosyayı atla | `find` kopyada `ILK.TXT` bulamadı | rc=1 |
+| Düzenleyici geri almasını atla | FAT dosyasında `Yikinci` yerine `XYikinci` | rc=1 |
+| İş çıktısını doğrudan UART'a yaz | `arka` istemden sonra kendiliğinden göründü | rc=1 |
+| ESP yazma kontrollerini atla | Ayrı sentetik ESP'ye yönlendirme reddedilmedi | rc=1 |
+
+### C23-002 · Birleşik ARM çekirdeğinde boş dizi alan ataması
+
+`make calistir_kem_os_arm` ile üretilen `build/kem_os_comb.kem`
+kopyasında `av_is_komut` içindeki iki tipli dizi değişkeni
+yerine alanlara doğrudan `[]` ata.
+
+```kemgu
+p.son_kod=y.kod; y.durum=0; y.cikti=[]; y.ortam=[];
+```
+
+Aynı kopya `--llvm --mimari arm64` ile C'de rc=0,
+self-host'ta iki T014 ve rc=1 verir. Bağımsız küçük yapı
+örneği iki derleyicide de geçti. Ortak düzeltme, boş
+dizileri tipli yerel değişkenler üzerinden atamak oldu.

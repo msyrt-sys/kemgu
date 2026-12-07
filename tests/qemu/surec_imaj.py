@@ -73,6 +73,12 @@ def dosyali_fat(yol, dizinler):
             alias = f"F{i + 1:07d}"
             uzanti = ad.rsplit(".", 1)[-1].upper()[:3].ljust(3)
             girdiler += uzun(ad, (alias + uzanti).encode("ascii"), zincir(data), len(data))
+        if not dizin:
+            if kok_son + len(girdiler) >= konum(3):
+                raise ValueError("Test kök dizini doldu")
+            buf[kok_son:kok_son + len(girdiler)] = girdiler
+            kok_son += len(girdiler)
+            continue
         bas = gel
         tumu = (kisa(b".          ", bas, 0, 16)
                 + kisa(b"..         ", 0, 0, 16) + girdiler + bytes(32))
