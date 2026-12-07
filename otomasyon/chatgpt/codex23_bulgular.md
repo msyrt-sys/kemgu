@@ -770,3 +770,78 @@ birim kapısında ölçülür.
 | Shift+PgUp tarama kodunu değiştir | Geçmiş görünümünde 1.969 farklı piksel | rc=1 |
 | Konsol akışında kırmızı hata rengini atla | Beyaz yerine kırmızı beklenen 298 piksel | rc=1 |
 | RGBX glif dönüşümünü atla | `(8, 8)` arkasında `0x402010`, beklenen `0x102040` | rc=1 |
+
+## Bölüm 20 · Tembel bölge ve tahliye eşiği
+
+Tek vCPU'lu gerçek QEMU'da aynı `merhaba.elf` süreci 300
+kez çalıştırıldı. İlk komuttan sonra taban alındı. Geçici
+sayaçlar birleşik çekirdeğin test kopyasındaydı. Özellikle
+self-host'un boşta hızlı bölge açıp kapatması sırasında
+aynı anı ölçmek için QMP, örnekleme boyunca vCPU'yu durdurdu.
+Sayaçlar 150 ve 300 turda başlangıca göre kaydedildi.
+
+| İlk blok | Derleyici | Eşik | Taban (B) | 150 tur heap artışı | 300 tur heap artışı | 150/300 turda tahliye |
+|---|---|---:|---:|---:|---:|---:|
+| Peşin | C | 512 KiB | 2.031.648 | 65.584 | 196.752 | 0 / 1 |
+| Peşin | Self-host | 512 KiB | 2.876.032 | 0 | 0 | 0 / 1 |
+| Tembel | C | 512 KiB | 1.506.976 | 327.920 | 524.672 | 0 / 1 |
+| Tembel | Self-host | 512 KiB | 1.375.968 | 327.920 | 590.256 | 0 / 1 |
+| Tembel | C | 128 KiB | 1.441.392 | 131.168 | 131.168 | 2 / 4 |
+| Tembel | Self-host | 128 KiB | 1.375.968 | 196.752 | 196.752 | 2 / 5 |
+
+| İlk blok ve eşik | Derleyici | 150 tur bölge al/ver | 150 tur blok al/ver | 300 tur bölge al/ver | 300 tur blok al/ver |
+|---|---|---:|---:|---:|---:|
+| Peşin 512 KiB | C | 56.037 / 56.037 | 56.042 / 56.037 | 111.741 / 111.741 | 111.750 / 111.749 |
+| Peşin 512 KiB | Self-host | 284.929.611 / 284.929.610 | 284.929.616 / 284.929.610 | 576.514.465 / 576.514.463 | 576.514.475 / 576.514.471 |
+| Tembel 512 KiB | C | 55.954 / 55.954 | 305 / 300 | 111.621 / 111.621 | 610 / 609 |
+| Tembel 512 KiB | Self-host | 284.973.197 / 284.973.198 | 5 / 0 | 576.588.938 / 576.588.939 | 11 / 9 |
+| Tembel 128 KiB | C | 55.693 / 55.695 | 307 / 306 | 111.727 / 111.729 | 613 / 612 |
+| Tembel 128 KiB | Self-host | 284.947.383 / 284.947.381 | 7 / 6 | 576.551.126 / 576.551.124 | 16 / 15 |
+
+**Kök.** Etkin kabuk bölgesi komut başına yaklaşık 1,9–2,2
+KiB kullanıyor. 150 turda bölge her iki ayırıcıda altı
+blokta. Peşin kip ilk komuttan sonra 8 C ve 13 self-host
+yeniden kullanılabilir 64 KiB blok tutuyordu. Tembel kipte
+bu sayılar 1 ve 0. Aynı büyüme tembel kipte daha fazla
+`kem_bump` hareketi olarak görünüyor. 512 KiB eşiğinde
+ilk tahliye 524.312 C ve 524.360 self-host baytını taradı.
+Sırasıyla 5.368 ve 5.912 bayt yaşadı. Etkin bölge blokları
+serbest listeye döndü. Önceden ulaşılan `kem_bump` değeri
+korundu. Küresel bölge kullanımı ve her koşumun fiziksel
+çerçeve sayısı sabit kaldı. Her kullanıcı sürecinin
+giriş-çıkış heap farkı sıfırdı.
+
+128 KiB adayının 300 tur mutlak tavanı C'de 1.572.560 B,
+self-host'ta 1.572.720 B. Sayaçsız 150 tur kapısındaki
+tavan 1.638.144 B ve 1.638.304 B. Aday ayrıca tahliye,
+heap uzatma, SMP bellek, TCP verim (dört kip), TCP seçenek,
+TCP kayıp, e1000, NIC matris, kabuk, ağ araçları ve açılış
+kapılarını geçti. Açılış konuk medyanları 489,1 ve 533,9 ms.
+Tembel kipi koruyup eşiği 512 KiB'ye döndüren deneme, iki
+blokluk büyüme sınırını iki derleyicide 150 turda aştı.
+
+**Aday kararı.** Geniş koşumda self-host `calistir_bm_x86_buyuk_elf`
+kapısı ilk süreç sonrasında `boşta heap değişti` verdi.
+QMP ile duran konukta istem hazırken ayna boştu. Etkin bölgede
+182.888 B ve üç blok vardı. Sonraki boşta adımda tahliye
+sayacı 1'den 2'ye çıktı. Hedef kurulurken `kem_bump`
+1.572.720 B'den 1.638.304 B'ye yükseldi, ardından eski
+bölge serbest kalınca üç adet yeniden kullanılabilir tam
+blok oluştu. Etkin bölgede 10.440 B ve tek blok kaldı.
+128 KiB eşiği bu işte tahliyeyi boşta ilk adıma taşıdığı
+için aday reddedildi. Üretim heap'i peşin ayırmayı ve
+512 KiB eşiğini koruyor.
+
+Adayın self-host büyük ELF kapısı üç tekil koşumda
+3/3 aynı hata ile rc=2 verdi. Bu ölçüm üretim dalından
+ayrı bir çalışma ağacında yapıldı.
+
+**Ara tam takım.** Üretim yapılandırmasında 240/240 kapı
+yeşil ve geçici dizin sıfır. Eşzamanlı aday koşumunda
+açılış ilk ölçümü 31 başka QEMU altında host 952,2 ms,
+konuk 765,6 ms raporladı. Sessiz tekrar 673 sn sonra
+host 739,8 ms ve konuk 588,9 ms verdi. `test_tumu_olcum`
+rc=0, 25 dk 22 sn. Sıkı rapor rc=3 ve tek aşım açılış
+kapısının 77 sn bütçesinde. Ölçümün beklemesi dahil
+kapı 761,114 sn sürdü. İki disk turunda toplam 42
+gerçek SIGKILL ve bütün `fsck.fat` kontrolleri geçti.

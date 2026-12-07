@@ -291,3 +291,22 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   ayrı ayrı kaldırıldı. Üç QEMU koşumu rc=1 verdi. Erken GOP
   ve 42/42 bare-metal parite geçti. U045 artışı ve C uyarısı
   sıfır. Birleşik GOP kapısı 73 sn içinde tamamlandı.
+
+## Bölüm 20 · Bölge bloğu büyümesinin kökü
+
+- C ve self-host, üç ayırıcı/eşik birleşiminde 150 ve 300
+  tur ölçüldü. Tembel ilk blok ve 512 KiB eşik 150 turda
+  beş ek blok aldı. 300 turda C sekiz, self-host dokuz ek
+  blok aldı. İlk tahliye sonrası etkin bölgede yaklaşık
+  5–6 KiB veri yaşadı. Küresel bölge ve fiziksel çerçeve
+  sayısı sabit kaldı.
+- 128 KiB adayı 12 heap kapısı ve açılışı geçti. Geniş
+  koşumda büyük ELF kapısı self-host'ta kırıldı. Üç tekil
+  tekrarda aynı hata görüldü. Boştaki tahliye hedefi bir
+  64 KiB blok daha istedi. Aday ayrı çalışma ağacında
+  elendi, yalnız kök raporu eklendi.
+- Üretim yapılandırmasıyla ara tam takım 240/240 geçti
+  ve geçici dizin kalmadı. Eşzamanlı aday koşumu ilk açılış
+  ölçümünde çekişme yarattı. 673 sn sonra sessiz yeniden
+  ölçüm geçti. Toplam 25 dk 22 sn ve sıkı raporda açılış
+  bütçesi aşıldı. Disk kapısı 232,38 sn, GOP 71,09 sn.
