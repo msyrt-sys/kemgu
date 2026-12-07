@@ -2054,10 +2054,30 @@ static Scope *yol_modul_scope_coz(TipKontrol *tk, const Dugum *d) {
  * alan erişimi (n.x) tip kontrolde yapının ALAN listesini ister; ad
  * codegen'in düz IR-ad uzayıyla tutarlıdır (D-011; per-modül ayrım D
  * ileri dilim). Görünür çözüm her zaman önce gelir (gölgeleme korunur). */
+/* [D-923] G45: satir ici (ve ic ice) `modül` bloklarinin kapsamlarinda duz adla yapi ara. Nitelikli annotasyon
+ * (`k: ic::Kutu`) yapi TIPINI dogru cozer ama tip yalniz ADI tasir; alan erisimi yapiyi bu adla yeniden arar ve
+ * eskiden yalniz gorunur kapsam + yuklenen DOSYA modullerine bakiyordu → satir ici modul yapisinda sahte T002. */
+#define YAPI_MODUL_DERINLIK_MAX 16
+static const Sembol *modul_agacinda_yapi_bul(const Scope *sc, const char *ad, int uz, int derinlik) {
+    if (!sc || derinlik > YAPI_MODUL_DERINLIK_MAX) return NULL;
+    for (const SembolLink *l = sc->bas; l; l = l->sonraki) {
+        if (l->sembol.kategori != SEMBOL_MODUL || !l->sembol.modul_scope) continue;
+        const Sembol *ys = sembol_bul_yerel(l->sembol.modul_scope, ad, uz);
+        if (ys && ys->kategori == SEMBOL_YAPI) return ys;
+        ys = modul_agacinda_yapi_bul(l->sembol.modul_scope, ad, uz, derinlik + 1);
+        if (ys) return ys;
+    }
+    return NULL;
+}
+
 static const Sembol *yapi_sembol_capraz_bul(TipKontrol *tk,
                                             const char *ad, int uz) {
     const Sembol *s = sembol_bul(tk->scope, ad, uz);
     if (s && s->kategori == SEMBOL_YAPI) return s;
+    for (const Scope *sc = tk->scope; sc; sc = sc->parent) {   /* [D-923] */
+        const Sembol *ms = modul_agacinda_yapi_bul(sc, ad, uz, 0);
+        if (ms) return ms;
+    }
     if (tk->builtin_scope) {
         for (const SembolLink *l = tk->builtin_scope->bas; l; l = l->sonraki) {
             if (l->sembol.kategori == SEMBOL_MODUL && l->sembol.modul_scope) {

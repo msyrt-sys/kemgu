@@ -1,0 +1,12 @@
+// [D-923] G45: satır içi (ve iç içe) modül yapısına NİTELİKLİ annotasyonla bağlanan değerin alanı.
+// C eskiden alan erişiminde yapıyı bulamayıp sahte T002 veriyordu (self OK). Pozitif: k.v, d.w temiz; negatif: k.yok → T009.
+modül ic {
+    genel yapı Kutu { genel v: tam32; }
+    genel işlev yap() -> Kutu { ver Kutu { v: 42 }; }
+    modül derin { genel yapı Ic { genel w: tam32; } genel işlev ic_yap() -> Ic { ver Ic { w: 2 }; } }
+}
+işlev main() -> tam32 {
+    değişken k: ic::Kutu = ic::yap();
+    değişken d: ic::derin::Ic = ic::derin::ic_yap();
+    ver k.v + d.w + k.yok;
+}
