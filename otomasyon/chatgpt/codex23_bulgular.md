@@ -1212,3 +1212,15 @@ satır 3, sütun 55'te T001 ve rc=1 verir. Aynı `build/codegen`
 komutu LLVM üretir ve rc=0 verir. Ön okuma işlevine yalnız
 kullanılan başlangıç LBA'sı geçirildi. Birleşik IR paritesi
 yeniden 42/42 geçti.
+
+## Son teslim doğrulaması
+
+İlk teslim tam takımı 19 dk 17 sn ve 240 kapı. Paket yardımının
+mimari belgedeki karşılığı ve MMIO kâhininin xHCI döngü sembolü
+güncellendi. Hedefli tekrarlar 57 komut ve dokuz MMIO bekleme
+döngüsünü iki derleyicide doğruladı.
+
+Son sıkı tam takım 18 dk 55 sn ve 240 kapı. Takım rc=0,
+bütçe rc=0, yeni geçici dizin sıfır. Platforma bağlı 18 atlama
+satırı var. `git diff --check origin/main` geçti. Teslim farkı
+101 yol. Ham kayıtlar `build/dalga23/bolum25-tam-teslim-son.*`.

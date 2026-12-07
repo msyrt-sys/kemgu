@@ -440,3 +440,6 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Belge yeniden C ve self-host ile altı kaynak ve 57 komutu,
   MMIO kapısı iki derleyicide dokuz bekleme döngüsünü geçti.
   Süreler 72 ve 11 sn, sıkı süre raporu rc=0.
+- Son `ZAMAN_BUTCE_SIKI=1 make -k -j10 --output-sync=target test_tumu_olcum`
+  koşumu 18 dk 55 sn'de 240 kapıyla geçti. Takım ve bütçe rc=0.
+  Platforma bağlı 18 atlama satırı kaydedildi. Geçici dizin sıfır.
