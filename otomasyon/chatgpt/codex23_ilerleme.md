@@ -366,3 +366,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   Güç tekil 36,67–37,06 sn, yüklü 45,25–50,64 sn. TCP tekil
   145,78–155,21 sn, yüklü 150,59–164,39 sn. U045 sıfır, C uyarısı
   sıfır, kapı bütçe, kayıt ve yüzey denetimleri geçti. Bölüm 90 dk sürdü.
+
+## Bölüm 26 · Teslim
+
+- Bölüm 1–25 ölçümleri, yeniden çalıştırma komutları ve bozma
+  sonuçları ilerleme ile bulgular dosyalarında toplandı.
+- C23-001 x86 yapı okuması ve C23-002 birleşik ARM boş dizi
+  ataması, derleyici komutları ve sonuçlarıyla kayda geçirildi.
+- `git diff --check origin/main` ve bağımsız sürücü alt makefile'ı
+  geçti. Bu noktadaki 89 dosya yolu aşağıdaki teslim kapsamına uyuyor.
+  Taslak PR ek havuz ve son doğrulama bittiğinde açılacak.

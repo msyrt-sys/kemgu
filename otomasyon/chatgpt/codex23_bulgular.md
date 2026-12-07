@@ -1078,3 +1078,18 @@ Yeniden iletim ve sabit kaynak kontrolleri geçti. Ham ölçümler
 |---|---:|---:|---:|
 | Güç | 1 kırmızı / 3 | 0 kırmızı / 3 | 0 kırmızı / 3 |
 | Kayıplı TCP | 1 kırmızı / 3 | 0 kırmızı / 3 | 0 kırmızı / 3 |
+
+## Bölüm 26 · Teslim kapsamı
+
+Ana bölümlerin tamamlandığı ağaçta `git diff --name-only origin/main`
+89 yol verdi. Bunlar `belgeler` (4), `drivers` (14), `otomasyon`
+(3), `runtime` (6), `test` (20), `tests` (41) ve `tools` (1)
+altındaki görev dosyalarıdır. `git diff --check origin/main`
+ve `make -f tests/drivers/Makefile.drivers` geçti. x86 sonuçları
+TCG, ARM kabuk ve zamanlama sonuçları KVM ortamından alındı.
+
+Derleyiciye iletilecek iki kayıt [C23-001](#c23-001--yapı-referansının-değer-argümanına-çevrilmesi)
+ve [C23-002](#c23-002--birleşik-arm-çekirdeğinde-boş-dizi-alan-ataması).
+Bölüm 2'nin son medyanı 970,1 sn ve hedef farkı +10,1 sn.
+Bölüm 20'de 128 KiB adayının üç tekil self-host büyük ELF
+denemesi aynı tavanı aştı. Taban ayırıcıyla devam edildi.
