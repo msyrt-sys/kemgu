@@ -158,3 +158,33 @@ PS/2 IRQ ve karma hedefleri C ve self-host toplamında 40/40 olumlu
 açılış ve 8/8 negatif firmware kontrolü kaydetti. HTTP, ARP,
 NIC matrisi, TCP temel ve iki konuk QEMU hedefleri aynı doğrulamada
 yeşil. Kapı kayıt, yüzey ve paylaşım denetimleri geçti. U045 sıfır.
+
+## Bölüm 3
+
+Tam takım bütçeleri, üç taban kaydının en yüksek süresinin 1,5 katı
+ve 60 saniye alt sınırından çıkarıldı.
+
+| Kapı | Taban en uzun (sn) | Bütçe (sn) |
+|---|---:|---:|
+| `calistir_alan_uyari` | 0,023 | 60 |
+| `calistir_gorev_rho` | 7,284 | 60 |
+| `calistir_kapi_kayit` | 0,092 | 60 |
+| `calistir_kapi_yuzey` | 0,609 | 60 |
+| `calistir_lean_tam` | 6,971 | 60 |
+| `calistir_smp_mcs_test_arm` | 0,222 | 60 |
+
+Takım dışındaki 29 bütçesiz tarif de ölçüldü. 28 başarılı tarifin
+süreleri `build/dalga23/dis-butce-olcum.tsv` altında, bütçeleri
+`test/kapi_butce.tsv` içinde. Lean ispat ve aksiyom kapıları
+`build/` altındaki bir kaynak kopyasında geçti.
+`calistir_uart_echo_bare_metal` ortak ve bağımsız koşumlarda rc=2.
+Hedef, `boot/start_aarch64.S` girişini eski UART çalışma zamanı
+listesiyle bağlarken `kdl_irq_isle`, `kem_heap_kur` ve beş başka
+sembolü çözemiyor. Başarılı tamamlanma süresi ölçülebildiğinde
+bu opt-in tarife bütçe verilebilir.
+
+Yapay tarif `test/zaman_kabuk.sh` üzerinden koştu. Sağlam 0,10 sn
+bekleme sıkı raporda rc=0. Bekleme 1,25 sn'ye çıkarılınca ölçüm
+1,254 sn, Make rc=0 ve sıkı rapor rc=3. Çıktı
+`calistir_dalga23_butce_ornegi ⚠ BÜTÇE (1.254 sn > 1 sn)`.
+Son üç tam takım ölçümünde sıkı rapor rc=0 ve bütçesiz kapı sıfır.

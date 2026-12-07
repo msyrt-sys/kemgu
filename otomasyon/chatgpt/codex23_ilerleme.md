@@ -59,3 +59,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Son zamanlar 967.4, 970.8, 970.1 sn. Üçünde aynı 240 kapı, rc=0 ve 18 atlama satırı.
   Son medyan 970.1 sn, hedef farkı +10.1 sn.
   PS/2 tekrar sabotajı rc=1. Bölüm yaklaşık 2 sa 54 dk sürdü.
+
+## Bölüm 3 · kapı bütçeleri
+
+- Tam takımda eksik olan altı kapıya ve başarıyla ölçülen 28
+  takım dışı kapıya bütçe eklendi. Son üç tam takım kaydında sıkı
+  rapor rc=0, eksik bütçe ve aşım sıfır.
+- Yapay yavaş tarif ölçümünde 1 sn bütçeye karşı 1,254 sn kaydedildi.
+  Make rc=0, sıkı rapor rc=3, sağlam tarifin sıkı raporu rc=0.
+- Takım dışı UART echo hedefi tek başına da rc=2 verdi. Bağlayıcı
+  eski hedefin çekirdek başlangıç sembollerini çözemedi.
+- Bütçe, kayıt, yüzey ve seçici kapıları geçti. Bölüm yaklaşık 3 dk.
