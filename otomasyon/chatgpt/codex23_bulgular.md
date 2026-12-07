@@ -900,3 +900,98 @@ Aynı kopya `--llvm --mimari arm64` ile C'de rc=0,
 self-host'ta iki T014 ve rc=1 verir. Bağımsız küçük yapı
 örneği iki derleyicide de geçti. Ortak düzeltme, boş
 dizileri tipli yerel değişkenler üzerinden atamak oldu.
+
+## Bölüm 24 · Sabotaj envanteri
+
+Dalga 23'te kullanılan bozma denemelerinin tek tablosu.
+Satırlar ilgili bölümün tekrar kayıtlarına dayanır.
+Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
+ölçümleri kayda geçirir.
+
+| Bölüm | Kapı veya koşum | Sabotaj | Kâhin çıktısı | Sonuç |
+|---:|---|---|---|---|
+| 1 | 18 işçili tarama sarmalayıcısı | Sakin tekrar olayını yoksay | Olaylı koşumda sakin_tekrar 0 | rc=1 |
+| 2 | Kullanıcı ELF önbelleği | İçe aktarılan modülü anahtardan çıkar | Modül değişince eski ELF önbellek isabeti | rc=1 |
+| 2 | Seyrek GPT ve MBR hazırlığı | İlk bloktan sonraki dolu blokları atla | FAT zinciri doğrulaması AssertionError | rc=1 |
+| 2 | Paralel iki derleyici fikstürü | İkinci derleyici çağrısını atla | Self-host sonuç satırı eksik | rc=1 |
+| 2 | PS/2 iki olumlu açılış | İkinci turu atla | Açılış sayısında (1, 2) farkı | rc=1 |
+| 3 | Sıkı kapı bütçesi | 1 sn bütçeli tarifi 1,25 sn beklet | 1,254 sn bütçeyi aştı | Make rc=0, rapor rc=3 |
+| 4 | x86 boru | Ortadaki aşamanın kodunu son aşamayla ört | Ortadaki Aşama 2 iken sonuc sıfır | rc=1 |
+| 5 | x86 boru ve açılış profili | Ortam aramasını devre dışı bırak | `echo $AD` boş çıktı verdi | rc=1 |
+| 5 | x86 boru ve açılış profili | Çıkış kodunu sıfırla | Hatalı komuttan sonra `echo $?` 1 yerine 0 dedi | rc=1 |
+| 5 | x86 boru ve açılış profili | `-e` hatasını yoksay | Betik duracağı yerden sonraki satırları da yazdı | rc=1 |
+| 5 | x86 boru ve açılış profili | Açılış profilini atla | Yeniden açılışta `echo $YUK` boş çıktı verdi | rc=1 |
+| 6 | x86 boru metin araçları | `wc` satırı iki kez say | Altı satır yerine 12 | rc=1 |
+| 6 | x86 boru metin araçları | `head` bir satır erken dur | İkinci satır eksik | rc=1 |
+| 6 | x86 boru metin araçları | `tail` halka başını sıfırla | Son iki satırın sırası bozuk | rc=1 |
+| 6 | x86 boru metin araçları | `sort` sıralamayı atla | Özgün sıra korundu | rc=1 |
+| 6 | x86 boru metin araçları | `uniq` tekrar denetimini atla | İkinci bitişik `ağaç` kaldı | rc=1 |
+| 6 | x86 boru metin araçları | `grep` NFA sonucunu ters çevir | Eşleşmesiz desen kodu 1 yerine 0 | rc=1 |
+| 6 | x86 boru metin araçları | `diff` içeriği atlayıp uzunluğu karşılaştır | `çığ` → `ağaç` değişimi kayboldu | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `find` desenini yok say | Dizin ve `.bin` dosyaları da listelendi | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `cp -r` yalnız hedef dizini oluştur | FAT kopyasında `alt` girdisi yoktu | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `rm -r` yabancı aygıt sınırını atla | NVMe isteği izin hatası yerine FAT zincir hatasına ulaştı | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `rm -r` kök denetimini atla | `/ram` ağacının çocukları silindi, kökte `bulunamadi` geldi | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `df` dolu sayısını bir artır | 605 yerine 606 dolu küme | rc=1 |
+| 7 | x86 ramdisk ve FAT ağacı | `du` toplamını sıfırla | Kopyanın ayrılmış boyu sıfır yazıldı | rc=1 |
+| 8 | x86 araç16 | İleri aramayı geri yürüt | İmleç yanlış eşleşmede, 41 piksel | rc=1 |
+| 8 | x86 araç16 | Geri aramayı ileri yürüt | İmleç yanlış eşleşmede, 41 piksel | rc=1 |
+| 8 | x86 araç16 | Girilen satır yerine ikinciye git | İmleç hedefi yanlış, 55 piksel | rc=1 |
+| 8 | x86 araç16 | Ctrl+Z iki adım geri alsın | İlk karakter de silindi, 334 piksel | rc=1 |
+| 8 | x86 araç16 | İlk Ctrl+Q doğrudan çıksın | Editör onaydan önce kapandı, 12.616 piksel | rc=1 |
+| 8 | x86 araç16 | Esc onayı iptal etmesin | Uyarı kaldı, 4.352 piksel | rc=1 |
+| 8 | x86 araç16 | İmleç hareketi uyarıyı temizlemesin | Uyarı kaldı, 4.352 piksel | rc=1 |
+| 9 | x86 çok süreç arka plan | Doğrudan `&` ayrımını atla | `isden&` dosya adı sanıldı | rc=1 |
+| 9 | x86 çok süreç arka plan | İş numarasını sıfırla | Canlı süreç iş listesinde görünmedi | rc=1 |
+| 9 | x86 çok süreç arka plan | Ön plan PID'sini atama | İş klavye sahipliğini alamadı | rc=1 |
+| 9 | x86 çok süreç arka plan | `sonlandir` için `%N` çözümünü atla | Geçerli iş, PID hatası verdi | rc=1 |
+| 9 | x86 çok süreç arka plan | Arka plan çizimini atla | Yazılı komutun ekranı arka plan satırını göstermedi | rc=1 |
+| 9 | x86 çok süreç arka plan | Son yarım satırı kapatma | Arka plan çıktısının satır sonu gelmedi | rc=1 |
+| 10 | x86 disk ve uzun ad | Gelen adın kısa ad denetimini atla | `ABCDEF~2.TXT` yeniden yazılabildi | rc=1 |
+| 10 | x86 disk ve uzun ad | Görünen 8.3 biçimli adı ayırma | `ABCDEF~5.TXT` kısa girdisi bulunamadı | rc=1 |
+| 10 | x86 disk ve uzun ad | ASCII dışı UTF-16 birimlerini değiştir | Bağımsız okuyucu `çalışma_günlüğü.txt` adını bulamadı | rc=1 |
+| 11 | x86 HTTP istemci | `Content-Length` değerini bir azalt | Küçük dosya 1.807 yerine 1.806 bayt | rc=1 |
+| 11 | x86 HTTP istemci | HTTP parçasını bir bayt eksik oku | Parça çerçevesi `-74` verdi | rc=1 |
+| 11 | x86 HTTP istemci | Yönlendirme sınırını dörde indir | `/yon5` isteği eksik kaldı | rc=1 |
+| 11 | x86 HTTP istemci | Okuma zaman aşımını 1 sn yap | Sağlıklı aktarım `-110` verdi | rc=1 |
+| 11 | x86 HTTP istemci | Okuma zaman aşımını 40 sn yap | Başlık beklemesi 35 sn kâhin sınırında tamamlanmadı | rc=1 |
+| 12 | x86 HTTP sunucu | Varsayılan portu 8081 yap | 8080 dinleme bildirimi gelmedi | rc=1 |
+| 12 | x86 HTTP sunucu | `/ev` dizin yanıtını değiştir | `/` 200 yerine 403 | rc=1 |
+| 12 | x86 HTTP sunucu | Olmayan dosyayı başarılı say | `/yok.txt` 404 yerine 200 | rc=1 |
+| 12 | x86 HTTP sunucu | UTF-8 baytlarını reddet | Yüzde kodlu Türkçe dosya 403 | rc=1 |
+| 12 | x86 HTTP sunucu | Büyük dosyanın gövdesini değiştir | Boy aynı, SHA-256 farklı | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | Her e1000 TX tanımlayıcısında bildirim | 46.383 çerçeve, 46.383 bildirim. Toplu TX iddiası | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | Her e1000 RX tanımlayıcısında ek bildirim | 46.353 çerçeve, 47.825 bildirim. Toplu RX iddiası | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | DMA'ya yazılan yük baytını değiştir | Bağımsız PCAP okuyucusu taşıma sağlamasını reddetti | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | Her virtio TX tanımlayıcısında bildirim | 46.351 çerçeve, 46.351 bildirim. Toplu TX iddiası | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | Tam ACK alındığında eski hızlı yeniden iletim isteğini temizleme | Aynı alım grubunun son ACK'sinden sonra yeniden iletim sayacı arttı | rc=1 |
+| 13 | x86 TCP verim, TCP seçenek ve HTTP PCAP | HTTP PCAP örtüşmesinde bir bayt değiştir ve taşıma sağlamasını yeniden yaz | 7.579.076 sıra ofsetinde 588 baytlık örtüşme reddedildi | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | IPv4 ayrılmış bayrak denetimini sök | Bozuk datagram yanıtlandı, tel kimliği 3 | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | DNS işlem kimliği denetimini sök | Bozuk yanıttaki 198.51.100.253 kabul edildi | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | DNS önbellek isabetini kapat | TTL dolmadan yeni yanıt, 198.51.100.19 | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | DNS'yi tek denemeyle sınırla | Geçerli yedekten önce zaman aşımı | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | Yalnız üç parça yuvasını dolaş | Dört etkin yuva iddiası başarısız | rc=1 |
+| 14 | x86 AG L3 ve IPv4 parça | Üst sınırı 12.280 bayta indir | Geçerli 12.288 baytlık yankı gelmedi | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Etkin günlüğü yeniden yürütme | İlk sürümde 77. blok yazısında 21 sahipsiz küme. Son sürümde 80. blok yazısında iki FAT kopyası farklı ve 64 sahipsiz küme | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Kayıt veri sağlamasını atla | Bozuk sektör kabul edildi. Birim çıkışı 3 | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Hedef sektör sınırını atla | Günlük sektörü hedef olarak kabul edildi. Birim çıkışı 4 | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Başlık sağlamasını atla | Değiştirilmiş başlık kabul edildi. Birim çıkışı 4 | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Küçük pozitif pencerenin yeniden ilanını atla | İkinci okumadan sonra ACK üretilmedi. Birim çıkışı 12 | rc=1 |
+| 15 | FAT32 günlük, disk güç kesintisi, kalıcı ev ve TCP birim | Temiz günlüğün yabancı kirli biti denetimini atla | Üçüncü QEMU açılışında gerekli salt okunur uyarısı kayboldu | rc=1 |
+| 15 | Olay güdümlü FAT ayna kesimi | Günlüğü yeniden yürüten çağrıyı atla | FAT ayna farkı ve 21 sahipsiz küme | rc=1 |
+| 16 | x86 disk 64 MiB | 16 MiB akış sınırını geri getir | İlk 64 MiB açma isteği konukta çıkış 14 üretti | rc=1 |
+| 16 | x86 disk 64 MiB | NVMe dosyasına AHCI veri etiketi yaz | Konuk denetimi geçti. Bağımsız kâhin NVMe'nin yanlış SHA-256 özetini reddetti | rc=1 |
+| 17 | x86 USB çıkar/tak | Açık dosya için USB sökme hatasını sıfıra çevir | Konuk `USB FD ACIK` sonrası çıkış 13 verdi | rc=1 |
+| 17 | x86 USB çıkar/tak | HID fare hareketinin yönünü ters çevir | Gerçek QMP hareketinde konuk çıkış 17 verdi | rc=1 |
+| 18 | x86 USB matrisi | Sökülen iç hub yaprağını temizleme | QEMU portu kaldırdı, konuk ağacında yaprak kaldı | rc=1 |
+| 19 | x86 erken GOP | Shift+PgUp tarama kodunu değiştir | Geçmiş görünümünde 1.969 farklı piksel | rc=1 |
+| 19 | x86 erken GOP | Konsol akışında kırmızı hata rengini atla | Beyaz yerine kırmızı beklenen 298 piksel | rc=1 |
+| 19 | x86 erken GOP | RGBX glif dönüşümünü atla | `(8, 8)` arkasında `0x402010`, beklenen `0x102040` | rc=1 |
+| 20 | 150 turluk kabuk tahliye ölçümü | Tembel ilk blokta eşiği 512 KiB yap | İki derleyicide de ek beş blok, iki blok sınırı aşıldı | QMP ölçümü |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | Ekleme kipinde üzerine yaz | Üç aşamalı boruda `ilk\nson\n` yerine `son\n` | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | Ortam genişletmesini atla | `echo $KONU` sonucu `$KONU` | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | Metin aracı durumunu sıfırla | Eşleşmeyen `grep` sonrası `$?` sıfır | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | Ağaç kopyasında dosyayı atla | `find` kopyada `ILK.TXT` bulamadı | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | Düzenleyici geri almasını atla | FAT dosyasında `Yikinci` yerine `XYikinci` | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | İş çıktısını doğrudan UART'a yaz | `arka` istemden sonra kendiliğinden göründü | rc=1 |
+| 22 | ARM çift derleyicili KVM kabuk paritesi | ESP yazma kontrollerini atla | Ayrı sentetik ESP'ye yönlendirme reddedilmedi | rc=1 |

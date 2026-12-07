@@ -345,3 +345,9 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   düzenleyiciyi, iş denetimini ve yerel HTTP kullanımını
   anlatıyor. Kılavuzdaki 36 komut, yedi gerçek QEMU
   kapısındaki komutlarla ve kâhin bağlantılarıyla eşleştirildi.
+
+## Bölüm 24 · Sabotaj envanteri
+
+- Bulgularda 85 sabotaj ve karşı ölçüm tek tabloda toplandı.
+  Her satırda bölüm, kapı, yapılan değişiklik, kâhinin
+  yakaladığı sonuç ve çıkış durumu yer alıyor.
