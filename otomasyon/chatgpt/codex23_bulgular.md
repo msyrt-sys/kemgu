@@ -845,3 +845,21 @@ rc=0, 25 dk 22 sn. Sıkı rapor rc=3 ve tek aşım açılış
 kapısının 77 sn bütçesinde. Ölçümün beklemesi dahil
 kapı 761,114 sn sürdü. İki disk turunda toplam 42
 gerçek SIGKILL ve bütün `fsck.fat` kontrolleri geçti.
+
+## Bölüm 21 · ARM kabuğunun Bölüm 4–10 envanteri
+
+KVM ve GICv3 ile iki yerel ARM `virt` konuğu açıldı.
+İlk çekirdek C, ikinci çekirdek aynı birleşik kaynaktan
+self-host ile üretildi. UART istemi beklenerek ikisine
+aynı seri komutlar gönderildi. C 1,108 sn ve self-host
+1,083 sn. İki seri çıktının komut bölümü eşleşti.
+
+| Bölüm | Özellikler | ARM başlangıç durumu | Ölçüm |
+|---|---|---|---|
+| 4 | `>`, `>>`, `<`, üç aşamalı boru | Eksik | `cat` işlemci işaretlerini yolun parçası kabul edip `HATA bulunamadi` verdi. Hedef dosya oluşmadı. |
+| 5 | Betik, `-e`, `$?`, ortam ve `.kabukrc` | Eksik | `calistir`, `ayarla`, `ortam` bilinmiyor. `$A` ve `$?` için dosya arandı. Başlangıç kaynak kodunda `.kabukrc` çağrısı yok. |
+| 6 | `wc`, `head`, `tail`, `sort`, `uniq`, `grep`, `diff` | Eksik | UTF-8 dosya ile yedi komutun her biri `HATA bilinmeyen komut` verdi. |
+| 7 | `find`, `cp -r`, `rm -r`, `df`, `du` | Kısmi | Normal `cp` başarılı. `cp -r` hedefi oluşmadı. Diğer dört komut bilinmiyor. Mevcut ARM FAT kapısı `cd`, `mkdir`, `mv`, `rmdir` ve `sil` işlemlerini ölçüyor. |
+| 8 | `duzenle`, arama, satıra git, geri al, kayıtsız çıkış | Eksik | `duzenle ES.TXT` bilinmeyen komut. Ortak UTF-8 düzenleyici sürücüleri mevcut. |
+| 9 | `&`, `isler`, `sonlandir %N`, `onplan %N` | Eksik | `cat ES.TXT &` yol hatası. Diğerleri bilinmeyen komut. |
+| 10 | Türkçe LFN, UTF-16 kaydı ve 8.3 çakışması | Çalışıyor | İki dosyada konuk ve konak baytları eşleşti. Kısa adlar `_AL__M~1.TXT` ve `_AL__M~2.TXT`. İki imaj `fsck.fat -n` rc=0. |

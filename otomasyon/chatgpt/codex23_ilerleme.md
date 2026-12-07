@@ -310,3 +310,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   ölçümünde çekişme yarattı. 673 sn sonra sessiz yeniden
   ölçüm geçti. Toplam 25 dk 22 sn ve sıkı raporda açılış
   bütçesi aşıldı. Disk kapısı 232,38 sn, GOP 71,09 sn.
+
+## Bölüm 21 · ARM kabuk envanteri
+
+- ARM `virt`, KVM ve GICv3 üzerinde C ve self-host
+  çekirdekleriyle aynı 37 komut koşuldu. Konuk süreleri
+  1,108 sn ve 1,083 sn.
+- 4–6, 8 ve 9'daki komut ailelerinin eksikleri ile 7'deki
+  temel dosya işlemleri ve 10'daki FAT32 uzun ad desteği
+  bulgu tablosunda kayıtlı. Türkçe iki dosya, çakışan
+  8.3 takma adları ve `fsck.fat` iki imajda doğrulandı.
