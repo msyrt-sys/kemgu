@@ -59,12 +59,42 @@ def durum(part):
     return bpb[65]&1, fat1 == fat2, gunluk
 
 
-def kes(w, esp, veri, sira, hedef):
-    alt = Path(tempfile.mkdtemp(prefix=f'g{sira:02d}.',dir=w))
+def imajlar(w, esp, veri, ad):
+    alt = Path(tempfile.mkdtemp(prefix=ad,dir=w))
     (alt/'k.elf').symlink_to(w/'k.elf')
     usb = gpt(alt/'usb.img', [(esp, 2048, ESP), (veri, 0, DATA)])
     nvme, = gpt(alt/'nvme.img', [(veri, 0, DATA)])
     sata = mbr(alt/'sata.img', veri, 0, 0x98F0D0C2)
+    return alt,usb,nvme,sata
+
+
+def ilk_baslik(w, esp, veri):
+    alt,usb,nvme,sata = imajlar(w,esp,veri,'ilk.')
+    part = usb[1]
+    assert durum(part)==(0,True,None)
+    with boot(alt,usb[0],nvme,sata,ag_aygitlari=AG_KAPALI) as (q,p,seri):
+        sinir = {'device':'dusb','bps':0,'bps_rd':0,'bps_wr':0,'iops':0,'iops_rd':0,'iops_wr':5}
+        q.call('block_set_io_throttle',sinir)
+
+        def yayinlandi():
+            with part.disk.open('rb') as disk:
+                disk.seek((part.start+8)*512)
+                b = disk.read(12)
+            return struct.unpack_from('<I',b,8) if b[:4]==b'KGJ1' else None
+
+        ilk, = wait_for(p,yayinlandi,seconds=15)
+        assert ilk==GUNLUK_ACIK, ('ilk kalıcı günlük durumu',ilk,GUNLUK_ACIK)
+        sinir['iops_wr']=0
+        q.call('block_set_io_throttle',sinir)
+        c = SurecConsole(alt,q,p,seri)
+        assert durum(part)==(0,True,0), 'açılış kaydı tamamlanınca günlük temizlenmedi'
+        c.shutdown()
+    fsck(alt,part,'guckes-ilk-baslik')
+    print('GÜÇ KES ilk yazma başlığı AÇIK, açılış kaydından sonra TEMİZ',flush=True)
+
+
+def kes(w, esp, veri, sira, hedef):
+    alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
     part = usb[1]
     once = sha256(usb[0].read()).hexdigest()
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
@@ -123,6 +153,7 @@ def kos(w, hedefler):
     if hedefler:
         noktalar = hedefler
     else:
+        ilk_baslik(w,esp,veri)
         # Veri, günlük hazırlığı ve meta veri yayımının her biri örneklenir.
         noktalar = sorted(rastgele.sample(range(1,65),12) + rastgele.sample(range(65,74),4)
                           + rastgele.sample(range(74,82),4))
@@ -145,5 +176,10 @@ if __name__ == '__main__':
     secim = parser.add_mutually_exclusive_group()
     secim.add_argument('--hedef',type=int,action='append')
     secim.add_argument('--ayna-kes',action='store_true')
+    secim.add_argument('--ilk-baslik',action='store_true')
     a=parser.parse_args()
-    kos(a.dizin.resolve(),[None] if a.ayna_kes else a.hedef)
+    w=a.dizin.resolve()
+    if a.ilk_baslik:
+        ilk_baslik(w,*kaynaklar(w))
+    else:
+        kos(w,[None] if a.ayna_kes else a.hedef)

@@ -26,8 +26,17 @@ genel yapı Ekran { fb: tam64; mmio: tam64; adim: tam64; gen: tam32; yuk: tam32;
     ver v olarak tam32;
 }
 çıplak işlev lfb_doldur(fb: tam64, n: tam64, renk: tam64) {
-    değişken i: tam64 = 0;
-    iken i < n { değişken p: *dtam32 = (fb + i * 4) olarak *dtam32; *p = renk olarak dtam32; i = i + 1; }
+    eğer n<=0 { ver; }
+    // Adım dolgusu dahil her piksel için aynı 32 bit yazma yapılır.
+    güvensiz { satıriçi_asm {
+        mimari:x86_64 şablon:r#"movq $0,%rdi
+movq $1,%rcx
+movq $2,%rax
+cld
+rep stosl"#
+        girdi("r",fb) girdi("r",n) girdi("r",renk)
+        bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{dirflag}") bozulan("~{memory}")
+    } }
 }
 çıplak işlev lfb_px(fb: tam64, adim: tam64, gen: tam32, yuk: tam32, x: tam32, y: tam32, renk: tam64) {
     eğer x < 0 veya y < 0 veya x >= gen veya y >= yuk { ver; }

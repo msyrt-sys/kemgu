@@ -414,3 +414,19 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Türkçe UTF-8 birim testi ve geçmiş kalıcılığı geçti. Dört
   kısayolun ayrı sabotajı QEMU kâhininde rc=1. Kapı 55,89 sn.
 - Erken GOP 60,60 sn, bare-metal IR paritesi 42/42, U045 sıfır.
+
+## Ek 5 · Self-host açılış süresi
+
+- Beşer OVMF açılışından üç sessiz host medyanı 643,7 / 644,7 /
+  646,2 ms. 650 ms kapısı ve sıkı süre raporu üçünde de rc=0.
+  Tabanın ortanca medyanı 724,0 ms, teslimde 644,7 ms.
+- Ağ tamponlarını toplu sıfırlama, hizalı DMA kopyalama,
+  FAT32 ön okuması, GOP dolgusu ve xHCI beklerken sabit disk
+  hazırlığı ölçüldü. USB2'nin 100 ms bağlantı koşulu sürüyor.
+  Örtüşme kaldırıldığında 664,7 ms ve rc=1.
+- C23-003 C bootstrap referans çağrısında T001 verdi. Ön
+  okumaya başlangıç LBA'sı geçirilince bare-metal parite 42/42.
+- QMP ilk FAT32 günlük başlığını AÇIK, açılış kaydı bittiğinde
+  TEMİZ gördü. Erken TEMİZ sabotajı rc=1. Son kodla 21'er
+  SIGKILL, yeniden açılış ve `fsck.fat` C ve self-host'ta geçti.
+  USB matrisi, GOP, NTP, blok ve RAM disk kapıları da geçti.

@@ -1003,6 +1003,8 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | Ek 4 | USB/PS/2 kabuk satırı | Ctrl+E eşlemesini kaldır | `bas son` yerine `baseson ` | QEMU kâhini rc=1 |
 | Ek 4 | USB/PS/2 kabuk satırı | Ctrl+K eşlemesini kaldır | Silinecek kuyruk seri çıktıda kaldı | QEMU kâhini rc=1 |
 | Ek 4 | USB/PS/2 kabuk araması | Ctrl+R eşlemesini kaldır | QMP ekranında arama satırı 8 sn içinde oluşmadı | QEMU kâhini rc=1 |
+| Ek 5 | Sıkı self-host açılış süresi | NVMe/AHCI hazırlığını USB gözlemi sonrasına al | Çekişmesiz host medyanı 664,7 ms, eşik 650 ms | QEMU kâhini rc=1 |
+| Ek 5 | FAT32 ilk kalıcı günlük başlığı | Boş günlüğe açılışta erken TEMİZ başlığı yaz | İlk kalıcı durum 0 (TEMİZ), beklenen 3 (AÇIK) | QEMU kâhini rc=1 |
 
 ## Bölüm 25 · regresyon
 
@@ -1145,3 +1147,68 @@ Eşleşmesiz Enter seri çıktı üretmedi. Esc taslağı ve imleci
 geri getirdi. UTF-8 birim sınaması, geçmiş kalıcılığı, Tab ve
 Ctrl+C geçti. Dört kısayol ayrı ayrı kaldırıldı ve QEMU her
 birini rc=1 ile yakaladı. Birleşik kapı 55,89 sn.
+
+## Ek 5 · Self-host açılış süresi
+
+Her ölçüm beş gerçek OVMF açılışında aynı EFI devir işaretini
+ve ilk `KABUK_HAZIR` istemini kullandı. Tabanın üç sessiz host
+medyanı 715,2 / 724,0 / 724,5 ms. Ekran dolgusu, geçmiş halkası
+ve hizalı disk kopyası adayı 714,1 ms. Ağ tamponlarının bütün
+çerçevelerini toplu sıfırlama 665,6 ms. xHCI bağlantı gözlemiyle
+NVMe/AHCI hazırlığını örtüştüren aday 646,4 / 657,4 / 641,1 ms
+verdi. USB2'nin 100 ms kesintisiz CCS süresi ilk ölçülen CCS'den
+başlıyor. 50 ms'yi aşan disk hazırlığında tam gözlem süresi
+yeniden başlatılıyor.
+
+FAT32 `/ev` aynı okumada BPB, yedek BPB, FSInfo ve günlük
+başlığını önbelleğe alır. Toplu okuma başarısızsa aynı sektörler
+tek tek doğrulanır. Sıfır dolu günlük, ilk değişikliğin kalıcı
+başlığına kadar diskte boş kalır. Bu değişiklikle güç kesintisi
+kâhini ilk kalıcı başlığı AÇIK olarak görür. Kabuk açılış
+kaydını tamamladığında başlık yine TEMİZ olur. Disk
+DMA kopyalarında hizalı okumaların azalan sırası ve yazımların
+artan sırası korunur. Okunan tamponun uzunluğu ancak tüm baytlar
+kopyalandığında yayımlanır.
+
+650 ms sınırını `KEMGU_ACILIS_ESIK=650 SUREC_DERLEYICILER=build/codegen`
+ile mevcut `calistir_bm_x86_acilis_suresi` kapısı uygular.
+Yüklü tam takımın mevcut 900 ms ölçümü de aynı işaretleri kullanır.
+Örtüşmeyi kaldıran self-host çekirdeği 664,7 ms host ve 518,8 ms
+konuk medyanıyla kırmızı verdi.
+
+Teslim kodunun üç sessiz host medyanı 643,7 / 644,7 / 646,2 ms,
+konuk medyanları 498,8 / 502,7 / 500,7 ms. Üç kapının ve
+üç sıkı süre raporunun çıkışı rc=0. Taban turlarının ortanca
+host medyanı 724,0 ms, teslimde 644,7 ms. Fark 79,3 ms
+(%11,0). Ham kayıtlar `build/dalga23/ek5-teslim-650-{1,2,3}.*`.
+
+İlk hazır istemden önce kabuğun açılış kaydı yazdığı, tekrar
+disk görüntüsünde doğrulandı. Kâhin bu yüzden QMP yazma sınırı
+altında ilk kalıcı başlığı izliyor. İki derleyicide ilk başlık
+AÇIK, kayıt bitince TEMİZ ve `fsck.fat` rc=0. Eski erken
+TEMİZ yazımı gerçek QEMU'da durum 0 ile rc=1 verdi. Bu kapıdan
+sonraki 21'er güç kesintisi de geçti. C ve self-host süreleri
+85,57 ve 91,33 sn.
+
+### C23-003 · Değişebilir referansın değişmez parametreye geçirilmesi
+
+FAT32 başlangıç ön okumasının ilk halinde C bootstrap, birleşik
+x86 kabuğunda `kd_gunluk_on_oku(a,k)` çağrısındaki `k` için T001
+verdi. Self-host aynı birimi derledi. Küçük tekrar üretimi
+`build/dalga23/c23003.kem`.
+
+```kem
+yapı Kayit { bas: tam64; }
+işlev oku(k: &Kayit) -> tam64 { ver k.bas; }
+işlev aktar(k: &değişken Kayit) -> tam64 { ver oku(k); }
+işlev main() -> tam32 {
+    değişken k: Kayit = Kayit {bas:42};
+    ver aktar(&değişken k) olarak tam32;
+}
+```
+
+`build/kemgu --llvm --tahliye --mimari x86_64-none <dosya>`
+satır 3, sütun 55'te T001 ve rc=1 verir. Aynı `build/codegen`
+komutu LLVM üretir ve rc=0 verir. Ön okuma işlevine yalnız
+kullanılan başlangıç LBA'sı geçirildi. Birleşik IR paritesi
+yeniden 42/42 geçti.

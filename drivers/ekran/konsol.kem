@@ -22,8 +22,6 @@ genel işlev konsol_gecmis_ac(k: &değişken Konsol, satir: tam32) {
     eğer satir<1 veya satir>128 { ver; }
     değişken adet: tam32 = 3*k.sutunlar*satir;
     değişken gecmis: Dizi<tam32> = dizi_olustur(adet);
-    değişken i: tam32 = 0;
-    iken i<adet { dizi_ekle(gecmis,0); i=i+1; }
     k.gecmis=gecmis; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
 }
 genel işlev konsol_tumu_kirli(k: &değişken Konsol) {
@@ -58,16 +56,22 @@ genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
 işlev konsol_kaydir(k: &değişken Konsol) {
     eğer k.gecmis_sinir>0 {
         değişken satir: tam32 = (k.gecmis_toplam%(k.gecmis_sinir olarak tam64)) olarak tam32;
+        değişken ilk: mantıksal = k.gecmis_boy<k.gecmis_sinir;
         değişken sutun: tam32 = 0;
         iken sutun<k.sutunlar {
-            değişken p: tam32 = (satir*k.sutunlar+sutun)*3;
-            dizi_yaz(k.gecmis,p,dizi_al(k.kodlar,sutun));
-            dizi_yaz(k.gecmis,p+1,dizi_al(k.renkler,sutun));
-            dizi_yaz(k.gecmis,p+2,dizi_al(k.arkalar,sutun));
+            değişken kod: tam32 = dizi_al(k.kodlar,sutun);
+            değişken on: tam32 = dizi_al(k.renkler,sutun);
+            değişken arka: tam32 = dizi_al(k.arkalar,sutun);
+            eğer ilk {
+                dizi_ekle(k.gecmis,kod); dizi_ekle(k.gecmis,on); dizi_ekle(k.gecmis,arka);
+            } değilse {
+                değişken p: tam32 = (satir*k.sutunlar+sutun)*3;
+                dizi_yaz(k.gecmis,p,kod); dizi_yaz(k.gecmis,p+1,on); dizi_yaz(k.gecmis,p+2,arka);
+            }
             sutun=sutun+1;
         }
         k.gecmis_toplam=k.gecmis_toplam+1;
-        eğer k.gecmis_boy<k.gecmis_sinir { k.gecmis_boy=k.gecmis_boy+1; }
+        eğer ilk { k.gecmis_boy=k.gecmis_boy+1; }
     }
     değişken i: tam32 = 0;
     değişken son: tam32 = (k.satirlar - 1) * k.sutunlar;

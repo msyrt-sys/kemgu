@@ -2,6 +2,7 @@
 from acilis_karar import cekisme_olc, karar
 from bekle import bekle, seri_oku
 import argparse
+import os
 import re
 import time
 from statistics import median
@@ -59,8 +60,8 @@ if __name__ == '__main__':
     # ölçümleri, kem_apic_hw) ve xHCI port gözlem penceresi ≥150 ms (USB debounce, usb_port_yoklama_sur).
     # Bugün sessizde C ~541/476, self ~641-649/555 ms (host/konuk) → 650 eşiği %0,5-1 pay bırakıyordu.
     # 900 aynı anlamı korur: 1,5 sn'lik yapay gerileme (usb gözlemi 150 → 1650 ms) 2051,8 ms ile kırmızı.
-    p.add_argument('--esik',type=float,default=900)
+    p.add_argument('--esik',type=float,default=os.environ.get('KEMGU_ACILIS_ESIK','900'))
     a=p.parse_args()
-    assert a.tekrar > 0
+    assert a.tekrar > 0 and a.esik > 0
     w=a.dizin.resolve()
     assert karar(lambda: tur(w,a.tekrar,a.esik),a.esik),'açılış süresi eşiği aşıldı'
