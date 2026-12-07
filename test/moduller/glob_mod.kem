@@ -1,7 +1,7 @@
 // [D-814] D7b glob import fikstür modülü: iki `genel` işlev, bir `genel` sabit, bir `genel` yapı,
 // bir GİZLİ işlev. `kullan glob_mod::*;` yalnız `genel` olanları getirmeli.
 genel sabit GLOB_TABAN: tam32 = 30;
-genel yapı GlobKutu { deger: tam32; }
+genel yapı GlobKutu { genel deger: tam32; }
 genel işlev glob_on() -> tam32 { ver 10; }
 genel işlev glob_kutu_al(k: GlobKutu) -> tam32 { ver k.deger + glob_gizli(); }
 işlev glob_gizli() -> tam32 { ver 0; }

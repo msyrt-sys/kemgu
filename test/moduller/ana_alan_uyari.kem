@@ -1,4 +1,4 @@
-// [D-919] D7c2 1. adım: işaretsiz alana modül DIŞINDAN erişim → U045 UYARISI (ölümcül değil, çıkış 0).
+// [D-919 → D-926] D7c2: işaretsiz alana modül DIŞINDAN erişim → T045 HATASI (2. adım; 1. adımda U045 uyarısıydı).
 // Üç site: yapı literali alanı, yapı deseni, alan erişimi. `genel acik` hiçbir sitede uyarı almaz.
 kullan uy_mod::{ Kutu, kutu_yap };
 işlev main() -> tam32 {

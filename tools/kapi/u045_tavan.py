@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""C --check'in dosya başına U045 sayısını göç tabanıyla karşılaştırır."""
+"""C --check'in dosya başına alan gizliliği ihlali sayısını göç tabanıyla karşılaştırır.
+
+[D-926] D7c2 2. adım: U045 uyarısı T045 HATASINA dönüştü; kapı artık `hata[T045]:` sayar (ad tarihî).
+Taban boştur: kapsam içinde gizli alana modül dışından erişim çıkarsa kırmızı."""
 import argparse
 import os
 from pathlib import Path, PurePosixPath
@@ -41,7 +44,7 @@ def tara(derleyici, dosyalar):
             raise RuntimeError(f"{yol}: --check tamamlanmadı (rc={kosum.returncode}): "
                                f"{os.fsdecode(kosum.stderr).strip()}")
         hatali += kosum.returncode
-        sayi = sum(satir.startswith(b"uyari[U045]:") for satir in kosum.stderr.splitlines())
+        sayi = sum(satir.startswith(b"hata[T045]:") for satir in kosum.stderr.splitlines())   # [D-926]
         if sayi:
             sayilar[yol] = sayi
     return sayilar, hatali
@@ -81,8 +84,8 @@ def main():
         if not dosyalar:
             raise RuntimeError("Taranacak .kem dosyası bulunamadı")
         sayilar, hatali = tara(KOK / secim.derleyici, dosyalar)
-        print(f"U045: {len(dosyalar)} dosya tarandı, {len(sayilar)} dosyada "
-              f"{sum(sayilar.values())} uyarı ({hatali} --check tanı hatası)")
+        print(f"T045 (alan gizliliği, eski U045): {len(dosyalar)} dosya tarandı, {len(sayilar)} dosyada "
+              f"{sum(sayilar.values())} ihlal ({hatali} --check tanı hatası)")
         dosya = KOK / TABAN
         if secim.yaz:
             dosya.write_text("".join(f"{yol}\t{sayi}\n" for yol, sayi in sayilar.items()),
