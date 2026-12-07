@@ -1,7 +1,9 @@
 """Boru ve yönlendirme çıktısını gerçek diskteki baytlardan doğrular."""
 import argparse
 from hashlib import sha256
+import os
 from pathlib import Path
+import subprocess
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
@@ -12,7 +14,8 @@ from uefi_kabuk_kahin import keys
 
 class BoruConsole(SurecConsole):
     def input(self,text):
-        kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift')}
+        kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'),
+                 '[': ('8', 'alt_r'), '^': ('3', 'shift')}
         for c in text+'\n':
             if c in kabuk:
                 self.vurus(*kabuk[c])
@@ -56,7 +59,74 @@ def betik_kos(c):
     c.run('yaz /ev/.kabukrc ayarla YUK=kalici')
 
 
-def kos(w,tur):
+METIN_GIRDI = {
+    'utf.txt': 'çığ\nağaç\nağaç\n\nİş\tiki\nağaç bir\nağaç'.encode(),
+    'eski.txt': 'baş\nsilinecek\nortak\nçığ\nson\nkapanış'.encode(),
+    'yeni.txt': 'baş\nortak\nağaç\nson\nek\nkapanış\n'.encode(),
+    'uzun.txt': ('ağaç\nçığ\n' * 600).encode(),
+}
+
+
+def metin_kos(c, w, secim):
+    girdi = w / 'gnu'
+    girdi.mkdir(exist_ok=True)
+    for ad, veri in METIN_GIRDI.items():
+        (girdi / ad).write_bytes(veri)
+    bek = {}
+
+    def karsilastir(ad, komut, argv, stdin='utf.txt', kod=0, boru=False):
+        ham = METIN_GIRDI[stdin] if stdin else None
+        yerel = 'C.UTF-8' if argv[0] in ('wc', 'grep') else 'C'
+        sonuc = subprocess.run(argv, input=ham, capture_output=True, cwd=girdi,
+                              env={**os.environ, 'LC_ALL': yerel}, check=False)
+        assert sonuc.returncode == kod, (argv, sonuc.stderr)
+        cikis = f'{ad}.txt'
+        seri = f'HATA boru asamasi cikis {kod}\n'.encode() if kod and boru else b''
+        c.run(f'{komut} > {cikis}', seri)
+        c.run('echo $?', f'{kod}\n'.encode())
+        bek[cikis] = sonuc.stdout
+
+    if secim in (None, 'wc'):
+        karsilastir('wcout', 'kedi < utf.txt | wc', ['wc'])
+        karsilastir('wcw', 'wc -w < utf.txt', ['wc', '-w'])
+        karsilastir('wcc', 'wc -c utf.txt', ['wc', '-c', 'utf.txt'], None)
+        c.run('wc yok.txt > hata.txt', b'HATA wc dosya\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'head'):
+        karsilastir('headout', 'kedi < utf.txt | head -n 2', ['head', '-n', '2'])
+        karsilastir('headson', 'head -n 99 < utf.txt', ['head', '-n', '99'])
+        c.run('head -n x < utf.txt > hata.txt', b'HATA head [-n adet] [dosya]\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'tail'):
+        karsilastir('tailout', 'kedi < utf.txt | tail -n 2', ['tail', '-n', '2'])
+        karsilastir('tailson', 'tail -n 0 < utf.txt', ['tail', '-n', '0'])
+        c.run('tail -n x < utf.txt > hata.txt', b'HATA tail [-n 0..16384] [dosya]\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'sort'):
+        karsilastir('sortout', 'kedi < utf.txt | sort', ['sort'])
+        c.run('sort yok.txt > hata.txt', b'HATA sort dosya\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'uniq'):
+        karsilastir('uniqout', 'kedi < utf.txt | uniq', ['uniq'])
+        c.run('uniq yok.txt > hata.txt', b'HATA uniq dosya\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'grep'):
+        karsilastir('grepout', 'kedi < utf.txt | grep ^ağa.$', ['grep', '-E', '^ağa.$'])
+        karsilastir('grepyok', 'grep zzz < utf.txt', ['grep', '-E', 'zzz'], kod=1)
+        karsilastir('grepuzun', 'grep ^ağa.$ < uzun.txt', ['grep', '-E', '^ağa.$'], 'uzun.txt')
+        c.run('grep [ < utf.txt > hata.txt', b'HATA grep desen\n')
+        c.run('echo $?', b'2\n')
+    if secim in (None, 'diff'):
+        karsilastir('diffout', 'kedi < eski.txt | diff - yeni.txt',
+                    ['diff', '-', 'yeni.txt'], 'eski.txt', kod=1, boru=True)
+        karsilastir('diffayni', 'diff - utf.txt < utf.txt', ['diff', '-', 'utf.txt'])
+        c.run('diff utf.txt yok.txt > hata.txt', b'HATA diff dosya\n')
+        c.run('echo $?', b'2\n')
+    bek['hata.txt'] = b''
+    return bek
+
+
+def kos(w,tur, secim=None):
     notlar='ilk\nağaç bir\nson\nağaç iki\n'.encode()
     buyuk=b'kesintisiz baytlar\n'*1401
     dosyalar={p.name:p.read_bytes() for p in (w/'kullanici').glob('*.elf')}
@@ -67,6 +137,8 @@ def kos(w,tur):
             'cikis.ks': b'bul\necho ulasma\n',
             'dongu.ks': b'calistir -e dongu.ks\n',
         })
+    if tur == 'metin':
+        dosyalar.update(METIN_GIRDI)
     usb,nvme,sata=imajlar(w,dosyalar)
     bek={}
     ilk={p:sha(p) for p in (nvme.disk,sata.disk)}
@@ -90,6 +162,8 @@ def kos(w,tur):
         elif tur == 'betik':
             betik_kos(c)
             bek['durum.txt'] = b'ikinci\n'
+        elif tur == 'metin':
+            bek.update(metin_kos(c,w,secim))
         else:
             c.run('echo ilk > n.txt')
             c.run('echo ikinci >> n.txt')
@@ -119,7 +193,9 @@ def kos(w,tur):
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
-    p.add_argument('--tur',choices=('dolu','zincir','yon','abi','betik'))
+    turlar = ('dolu','zincir','yon','abi','betik','metin')
+    p.add_argument('--tur',choices=turlar)
+    p.add_argument('--metin-araci',choices=('wc','head','tail','sort','uniq','grep','diff'))
     a=p.parse_args()
-    for tur in ([a.tur] if a.tur else ('dolu','zincir','yon','abi','betik')):
-        kos(a.dizin.resolve(),tur)
+    for tur in ([a.tur] if a.tur else turlar):
+        kos(a.dizin.resolve(),tur,a.metin_araci)

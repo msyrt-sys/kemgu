@@ -1,0 +1,38 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken g: MtSayiliGirdi = mt_sayili_girdi(argc,argv);
+    eğer g.fd<0 veya g.adet>16384 { ver mt_hata("HATA tail [-n 0..16384] [dosya]"); }
+    eğer g.adet==0 { ver 0; }
+    değişken p: tam64 = mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    eğer p==0 { ver mt_hata("HATA tail bellek"); }
+    değişken o: MtOkuyucu = mt_okuyucu(g.fd,p);
+    değişken satirlar: Dizi<MtSatir> = [];
+    değişken toplam: tam64 = 0;
+    değişken i: tam32 = 0;
+    değişken halka: tam32 = g.adet olarak tam32;
+    değişken n: tam64 = mt_siradaki(&değişken o,p+MT_BLOK);
+    iken n>0 {
+        değişken dolu: mantıksal = dizi_boyut(satirlar)==halka;
+        eğer dolu {
+            değişken eski: MtSatir = dizi_al(satirlar,i);
+            toplam=toplam-eski.boy; mt_iade(eski.adres);
+        }
+        toplam=toplam+n;
+        eğer toplam>MT_LISTE_BAYT { ver mt_hata("HATA tail girdi siniri"); }
+        değişken s: MtSatir = mt_satir_kopya(p+MT_BLOK,n);
+        eğer s.adres==0 { ver mt_hata("HATA tail bellek"); }
+        eğer dolu { dizi_yaz(satirlar,i,s); }
+        değilse { dizi_ekle(satirlar,s); }
+        i=(i+1)%halka;
+        n=mt_siradaki(&değişken o,p+MT_BLOK);
+    }
+    eğer n<0 { ver mt_hata("HATA tail okuma veya satir siniri"); }
+    değişken son: tam32 = dizi_boyut(satirlar);
+    eğer son<halka { i=0; }
+    değişken j: tam32 = 0;
+    iken j<son {
+        değişken s: MtSatir = dizi_al(satirlar,(i+j)%halka);
+        eğer değil mt_aktar(s.adres,s.boy) { ver mt_hata("HATA tail yazma"); }
+        j=j+1;
+    }
+    ver mt_bitir(0);
+}

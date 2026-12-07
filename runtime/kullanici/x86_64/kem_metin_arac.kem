@@ -1,0 +1,193 @@
+// Metin araçları aynı tamponlu okuyucu ile dosyadan ve borudan çalışır.
+sabit MT_BLOK: tam64 = 4096;
+sabit MT_SATIR_SINIRI: tam64 = 65536;
+sabit MT_LISTE_BAYT: tam64 = 2097152;
+yapı MtOkuyucu { fd: tam64; baytlar: tam64; konum: tam64; boy: tam64; }
+yapı MtSatir { adres: tam64; boy: tam64; }
+yapı MtSayiliGirdi { fd: tam64; adet: tam64; }
+küresel değişken mt_cikti: tam64 = 0;
+küresel değişken mt_cikti_boy: tam64 = 0;
+
+işlev mt_arg_esit(a: metin, b: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(a);
+    eğer n != metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev mt_fd(yol: metin) -> tam64 {
+    eğer mt_arg_esit(yol, "-") { ver 0; }
+    ver sis_ac(yol,0);
+}
+
+işlev mt_ayir(n: tam64) -> tam64 {
+    güvensiz { ver malloc(n) olarak tam64; }
+}
+
+işlev mt_iade(p: tam64) {
+    güvensiz { eğer p!=0 { free(p olarak *tam8); } }
+}
+
+işlev mt_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
+    güvensiz { memcpy(hedef olarak *tam8,kaynak olarak *tam8,n); }
+}
+
+işlev mt_okuyucu(fd: tam64,b: tam64) -> MtOkuyucu {
+    ver MtOkuyucu {fd:fd,baytlar:b,konum:0,boy:0};
+}
+
+// Satır sonu varsa boyuta dâhildir. Sıfır dosya sonu, eksi değer hatadır.
+işlev mt_siradaki(o: &değişken MtOkuyucu,p: tam64) -> tam64 {
+    değişken n: tam64 = 0;
+    iken doğru {
+        eğer o.konum==o.boy {
+            değişken boy: tam64 = sis_oku(o.fd,o.baytlar,MT_BLOK);
+            eğer boy<0 { ver boy; }
+            o.konum=0; o.boy=boy;
+            eğer boy==0 { ver n; }
+        }
+        eğer n==MT_SATIR_SINIRI { ver -75; }
+        değişken b: tam32 = sis_bayt_al(o.baytlar+o.konum);
+        sis_bayt_koy(p+n,b);
+        n=n+1; o.konum=o.konum+1;
+        eğer b==10 { ver n; }
+    }
+    ver -1;
+}
+
+işlev mt_icerik_boyu(p: tam64,n: tam64) -> tam64 {
+    eğer n>0 ve sis_bayt_al(p+n-1)==10 { ver n-1; }
+    ver n;
+}
+
+işlev mt_ham_yaz(fd: tam64,p: tam64,n: tam64) -> mantıksal {
+    değişken i: tam64 = 0;
+    iken i<n {
+        değişken adet: tam64 = sis_yaz(fd,p+i,n-i);
+        eğer adet<=0 { ver yanlış; }
+        i=i+adet;
+    }
+    ver doğru;
+}
+
+// FAT dosyasında her yazma ayrı bir güncellemedir. Küçük parçaları birleştir.
+işlev mt_bosalt() -> mantıksal {
+    güvensiz {
+        değişken n: tam64 = mt_cikti_boy;
+        mt_cikti_boy=0;
+        ver mt_ham_yaz(1,mt_cikti,n);
+    }
+}
+
+işlev mt_cikti_hazir() -> mantıksal {
+    güvensiz {
+        eğer mt_cikti==0 { mt_cikti=mt_ayir(MT_BLOK); }
+        ver mt_cikti!=0;
+    }
+}
+
+işlev mt_aktar(p: tam64,n: tam64) -> mantıksal {
+    güvensiz {
+        eğer n==0 { ver doğru; }
+        eğer mt_cikti_boy+n>MT_BLOK ve değil mt_bosalt() { ver yanlış; }
+        eğer n>=MT_BLOK { ver mt_ham_yaz(1,p,n); }
+        eğer değil mt_cikti_hazir() { ver yanlış; }
+        mt_kopyala(mt_cikti+mt_cikti_boy,p,n);
+        mt_cikti_boy=mt_cikti_boy+n;
+        ver doğru;
+    }
+}
+
+işlev mt_bayt_yaz(b: tam32) -> mantıksal {
+    güvensiz {
+        eğer mt_cikti_boy==MT_BLOK ve değil mt_bosalt() { ver yanlış; }
+        eğer değil mt_cikti_hazir() { ver yanlış; }
+        sis_bayt_koy(mt_cikti+mt_cikti_boy,b);
+        mt_cikti_boy=mt_cikti_boy+1;
+        ver doğru;
+    }
+}
+
+işlev mt_yaz(s: metin) -> mantıksal {
+    ver mt_aktar(sis_metin_adres(s),metin_uzunluk(s) olarak tam64);
+}
+
+işlev mt_satir_yaz(p: tam64,n: tam64) -> mantıksal {
+    ver mt_aktar(p,n) ve mt_bayt_yaz(10);
+}
+
+işlev mt_hata(m: metin) -> tam64 {
+    mt_bosalt();
+    mt_ham_yaz(2,sis_metin_adres(m),metin_uzunluk(m) olarak tam64);
+    sis_bayt_yaz(2,10);
+    ver 2;
+}
+
+işlev mt_bitir(kod: tam64) -> tam64 {
+    eğer değil mt_bosalt() { ver mt_hata("HATA metin yazma"); }
+    ver kod;
+}
+
+işlev mt_adet(s: metin) -> tam64 {
+    değişken boy: tam32 = metin_uzunluk(s);
+    eğer boy==0 veya boy>9 { ver -1; }
+    değişken n: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i<boy {
+        değişken b: tam64 = metin_bayt(s,i) olarak tam64;
+        eğer b<48 veya b>57 { ver -1; }
+        n=n*10+b-48;
+        i=i+1;
+    }
+    ver n;
+}
+
+işlev mt_sayili_girdi(argc: tam64,argv: tam64) -> MtSayiliGirdi {
+    değişken i: tam64 = 1;
+    değişken adet: tam64 = 10;
+    değişken fd: tam64 = 0;
+    eğer argc>=3 ve mt_arg_esit(sis_argv(argv,1),"-n") {
+        adet=mt_adet(sis_argv(argv,2)); i=3;
+    }
+    eğer argc>i+1 veya adet<0 { ver MtSayiliGirdi {fd:-1,adet:-1}; }
+    eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
+    ver MtSayiliGirdi {fd:fd,adet:adet};
+}
+
+işlev mt_karsilastir(a: tam64,an: tam64,b: tam64,bn: tam64) -> tam64 {
+    değişken i: tam64 = 0;
+    iken i<an ve i<bn {
+        değişken fark: tam32 = sis_bayt_al(a+i)-sis_bayt_al(b+i);
+        eğer fark!=0 { ver fark olarak tam64; }
+        i=i+1;
+    }
+    ver an-bn;
+}
+
+işlev mt_satir_kopya(p: tam64,n: tam64) -> MtSatir {
+    değişken adres: tam64 = mt_ayir(n+1);
+    eğer adres==0 { ver MtSatir {adres:0,boy:0}; }
+    mt_kopyala(adres,p,n);
+    ver MtSatir {adres:adres,boy:n};
+}
+
+işlev mt_liste(fd: tam64,p: tam64,sinir: tam32) -> sonuç<Dizi<MtSatir>,metin> {
+    değişken o: MtOkuyucu = mt_okuyucu(fd,p);
+    değişken satirlar: Dizi<MtSatir> = [];
+    değişken toplam: tam64 = 0;
+    değişken n: tam64 = mt_siradaki(&değişken o,p+MT_BLOK);
+    iken n>0 {
+        toplam=toplam+n;
+        eğer toplam>MT_LISTE_BAYT veya dizi_boyut(satirlar)>=sinir { ver hata("HATA metin girdi siniri"); }
+        değişken s: MtSatir = mt_satir_kopya(p+MT_BLOK,n);
+        eğer s.adres==0 { ver hata("HATA metin bellek"); }
+        dizi_ekle(satirlar,s);
+        n=mt_siradaki(&değişken o,p+MT_BLOK);
+    }
+    eğer n<0 { ver hata("HATA metin okuma veya satir siniri"); }
+    ver tamam(satirlar);
+}

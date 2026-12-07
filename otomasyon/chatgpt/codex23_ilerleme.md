@@ -98,3 +98,17 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   `calistir_bm_x86_belge15`, eksik yardım satırları düzeltildikten
   sonra C ve self-host ile 6 örnek ve 51 komutta geçti. Düzeltme
   sonrası tam takım aynı commit'ten ayrı çalışma ağacında yinelenecek.
+
+## Bölüm 6 · metin araçları
+
+- `wc`, `head -n`, `tail -n`, `sort`, `uniq`, Thompson NFA
+  ile `grep` ve satır LCS ile `diff` kullanıcı ELF'leri eklendi.
+- Türkçe girdiyle 14 GNU karşılaştırması ve yedi araç hata
+  senaryosu gerçek FAT32 diskte geçti. Her iki derleyicide
+  tek ve dört vCPU ile altı boru senaryosu yeşil, U045 sıfır.
+- 4 KiB çıktı tamponu `wc` komutundaki heap artışını C için
+  9.509.680'den 787.008 bayta, self-host için 10.952.528'den
+  1.377.264 bayta indirdi. Her araç sabotajı derlendi, QEMU
+  kâhini yedisinde rc=1 verdi.
+- Kapı-yüzey, ChatGPT köprüsü ve hedefli kapılar geçti. Son
+  tek ve dört vCPU kapıları paralel 143,59 sn, bölüm yaklaşık 13 dk.

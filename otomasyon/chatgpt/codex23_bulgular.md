@@ -231,3 +231,43 @@ QEMU koşumundan, sabotaj nesneleri ve ELF'leri silindi.
 komutları ile `calistir` açıklamasını mimari belgesindeki yardım
 tablosuyla eşleştiremedi. Tablo güncellendi. Altı kaynak örneği
 ve 51 komut C ve self-host QEMU turlarında geçti.
+
+## Bölüm 6
+
+İlk metin zincirinde çıktıdaki her boşluk ve satır sonu ayrı
+sistem çağrısıydı. FAT32 çıktı dosyasına her çağrı ayrı yazma
+işlemi yaptırdı. `wc` tek başına C turunda 9.509.680, self-host
+turunda 10.952.528 bayt çekirdek heap büyümesi üretti. Aynı
+oturum `uniq` aşamasına geldiğinde C yazma hatası, self-host
+tahsis paniği verdi. Kullanıcı çıktısı 4 KiB tamponla birleştirildi.
+Tamponlu `wc` ölçümü C turunda 787.008, self-host turunda
+1.377.264 bayta düştü. İki oturum en çok sırasıyla 8.468.640 ve
+10.296.784 bayt heap kullandı, `fsck.fat` temiz çıktı.
+
+Kâhin GNU `wc` ve `grep -E` için `C.UTF-8`, sıralama ve
+diğer satır araçları için `C` kullanır. GNU `wc` aynı dosyada
+`C` ile altı, `C.UTF-8` ile sekiz kelime saydı. Girdi Türkçe
+UTF-8, boş satır, sekme ve satır sonu olmayan son satır içerir.
+Uzun grep girdisi 1.200 satırla okuma ve yazma tamponu sınırını
+aşar. `diff` aynı dosyayı, silmeyi ve değiştirmeyi dener.
+
+Desteklenen alt küme tek girdi dosyası ya da standart girdi,
+`wc -l/-w/-c` için ASCII boşluklar ve `head/tail -n` için
+sıfır veya pozitif sayıdır. `sort` bayt sırası kullanır, `uniq`
+yalnız bitişik tekrarları atar. Satır araçlarında 64 KiB satır
+sınırı vardır. `tail` ve `sort` 16.384 satır ve 2 MiB tampon,
+`diff` girdi başına 512 satır ve 2 MiB ile sınırlıdır. Birden
+çok eşdeğer LCS varsa `diff` silmeye öncelik verir.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| `wc` satırı iki kez say | Altı satır yerine 12 | rc=1 |
+| `head` bir satır erken dur | İkinci satır eksik | rc=1 |
+| `tail` halka başını sıfırla | Son iki satırın sırası bozuk | rc=1 |
+| `sort` sıralamayı atla | Özgün sıra korundu | rc=1 |
+| `uniq` tekrar denetimini atla | İkinci bitişik `ağaç` kaldı | rc=1 |
+| `grep` NFA sonucunu ters çevir | Eşleşmesiz desen kodu 1 yerine 0 | rc=1 |
+| `diff` içeriği atlayıp uzunluğu karşılaştır | `çığ` → `ağaç` değişimi kayboldu | rc=1 |
+
+Yedi kaynakta da sabotaj işareti tek, ELF derlemesi rc=0.
+Kırmızı QEMU turlarından sonra sabote edilen ELF dosyaları silindi.
