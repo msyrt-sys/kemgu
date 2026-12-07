@@ -409,3 +409,36 @@ ile iş denetiminin yeni yardım satırlarını beklemiyordu. Kâhin
 6 yeni komutun tamamını sıra ve satır sonlarıyla karşılaştıracak
 biçimde güncellendi. İki tek vCPU kapısı ve dört vCPU kapısı,
 C ve self-host ile 22/22 QEMU turunda geçti.
+
+## Bölüm 11
+
+`indir` soketi açarken 10.000 ms okuma zaman aşımını kuruyor.
+Bu ayar reddedilirse bağlantıyı kapatıp hatayı döndürüyor.
+Yerel HTTP/1.1 kâhini 301, 302 ve 307 yanıtlarını, göreli
+konumu, tam beş yönlendirmeli başarıyı ve altıncı yönlendirme
+yanıtının reddini ölçtü.
+
+Bağımsız `python3 -m http.server` 1.049.289 baytlık sabit
+uzunluklu dosyayı verdi. Konuk FAT32 SHA-256 özeti
+`f8b123cf0718e1d6c6ab38605ce19223560306f4f7ea94f122a923f8f407bfb3`.
+Bağımsız parçalı sunucu 8.388.608 bayt, parça uzantısı ve son
+alanı gönderdi. Disk ile PCAP'ten yeniden kurulan gövde özeti
+`1c9f2482f5b03efac6b414668dd3263702fa646d8cf9522d6c0b79a9a3f4c82f`.
+Linux `fsck.fat` temiz, boş çerçeve sayıları korunmuş.
+
+Başlığı göndermeyen ve gövdeyi yarım bırakan sunucu bağlantıyı
+açık tuttu. C ve self-host `-110` verdi. Komut girişi dâhil
+başlık denemeleri 1.155 ve 1.166, gövde denemeleri 1.142 ve
+1.149 konuk tiki sürdü. Zaman aşımıyla yarım kalan gövde,
+önceden indirilen dosyayı değiştirmedi.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| `Content-Length` değerini bir azalt | Küçük dosya 1.807 yerine 1.806 bayt | rc=1 |
+| HTTP parçasını bir bayt eksik oku | Parça çerçevesi `-74` verdi | rc=1 |
+| Yönlendirme sınırını dörde indir | `/yon5` isteği eksik kaldı | rc=1 |
+| Okuma zaman aşımını 1 sn yap | Sağlıklı aktarım `-110` verdi | rc=1 |
+| Okuma zaman aşımını 40 sn yap | Başlık beklemesi 35 sn kâhin sınırında tamamlanmadı | rc=1 |
+
+Beş sabotajın işaret sayısı bir ve derlemesi rc=0. Sabote
+edilen kullanıcı ELF'leri ve üretilen nesne dosyaları silindi.

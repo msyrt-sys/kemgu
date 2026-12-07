@@ -168,3 +168,15 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   Yalnız bu iki kapı kırmızı, sıkı bütçe raporu rc=0.
   Düzeltilmiş commit'in tam takım tekrarı ayrı ağaçta koşuluyor.
   Bölüm ilk ara takım dahil yaklaşık 26 dk.
+
+## Bölüm 11 · HTTP istemcisi
+
+- Beş yönlendirme izlendi, altıncı yönlendirme yanıtı reddedildi.
+  Başlık ve gövde zaman aşımı `-110`. Yarım gövde önceden
+  indirilen dosyayı değiştirmedi.
+- Yerel Python HTTP/1.1 sunucusuyla 1.049.289 bayt sabit uzunluklu
+  dosya ve 8 MiB parçalı aktarımın SHA-256 özetleri eşleşti.
+  Parçalı gövde PCAP'ten de doğrulandı.
+- C ve self-host HTTP kapısı 139,97 sn. Sıkı bütçe, kapı-yüzey
+  ve U045 geçti. Beş sabotaj derlendi, QEMU'da rc=1 verdi.
+  Bölüm yaklaşık 6 dk.
