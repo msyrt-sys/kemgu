@@ -92,6 +92,12 @@ varsa açılışta okunur ve değişkenler açılan kabuğa geçer.
 
 ## Düzenleyici, geçmiş ve işler
 
+x86 kabuk isteminde `Ctrl+A` satır başına, `Ctrl+E` satır
+sonuna gider. `Ctrl+K` imleçten satır sonuna kadar siler.
+`Ctrl+R` geçmişte yazdığınız metni sondan başa arar. Yeniden
+`Ctrl+R` daha eski eşleşmeye geçer. Enter bulunan komutu
+çalıştırır. Esc önceki taslağı ve imleci geri getirir.
+
 x86 ekranında aşağıdaki komut düzenleyiciyi açar.
 `Ctrl+S` diske kaydeder. `Ctrl+Q` değişiklik varsa
 uyarır. İkinci `Ctrl+Q` kaydetmeden çıkar.
@@ -178,6 +184,7 @@ duzenle GIRDI/ESKI.TXT
 | Dizin ağacı, Türkçe ad, `find`, `cp -r`, `du`, `df` | `calistir_bm_x86_ramdisk` | [ramdisk_kahin.py](../tests/qemu/ramdisk_kahin.py) |
 | Düzenleyiciyi açma, kaydetme ve çıkma | `calistir_bm_x86_duzenle` | [duzenle_kahin.py](../tests/qemu/duzenle_kahin.py) |
 | Ekran geçmişi ve hata rengi | `calistir_x86_erken_gop` | [gop_konsol_kahin.py](../tests/qemu/gop_konsol_kahin.py) |
+| USB ve PS/2 klavyeyle satır düzenleme ve arama | `calistir_x86_kabuk_gecmisi` | [kabuk21_kahin.py](../tests/qemu/kabuk21_kahin.py) |
 | Arka plan, iş durumu, ön plan, sonlandırma ve Slirp adresi | `calistir_bm_x86_cok_surec_arka` | [is_kahin.py](../tests/qemu/is_kahin.py) |
 | HTTP istemcisi, sunucu, 404 ve Ctrl+C | `calistir_bm_x86_http` | [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py) |
 | Yerel paket deposu, SHA-256 ve kaldırma | `calistir_bm_x86_paket` | [ag_paket_kahin.py](../tests/qemu/ag_paket_kahin.py) |

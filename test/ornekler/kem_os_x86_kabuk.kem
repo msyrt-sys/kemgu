@@ -25,7 +25,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir };
@@ -81,13 +81,16 @@ işlev ke_ciz(ke: &değişken KabukEkran) {
 // Girdi yalnız ekrana çizilir: seri ve konsol geçmişi Enter'a kadar değişmez.
 işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
     eğer değil ke.var veya ke.geriye!=0 { ver; }
-    değişken bas: tam32 = girdi_bas(satir.imlec,ke.k.sutunlar);
+    değişken kodlar: Dizi<tam32> = satir.kodlar;
+    değişken imlec: tam32 = satir.imlec;
+    eğer satir_ariyor(satir) { kodlar=satir_arama_ekrani(satir); imlec=dizi_boyut(kodlar); }
+    değişken bas: tam32 = girdi_bas(imlec,ke.k.sutunlar);
     değişken x: tam32 = 0;
     iken x < ke.k.sutunlar {
         değişken on: tam64 = KE_ON olarak tam64; değişken arka: tam64 = KE_ARKA;
-        eğer x == 2 + satir.imlec - bas { on=KE_ARKA; arka=KE_ON olarak tam64; }
+        eğer x == 2 + imlec - bas { on=KE_ARKA; arka=KE_ON olarak tam64; }
         ekran_kod(ke.e,ke.f,8+x*ke.f.genislik,8+ke.k.y*ke.f.yukseklik,
-            girdi_kod(satir.kodlar,bas,x),on,arka);
+            girdi_kod(kodlar,bas,x),on,arka);
         x=x+1;
     }
 }
@@ -103,7 +106,7 @@ işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHa
         eğer ke.geriye==0 { konsol_tumu_kirli(&değişken ke.k); }
         ke_ciz(ke); ke_girdi(ke,satir); ver doğru;
     }
-    eğer ke.geriye>0 ve (o.unicode!=0 veya o.kod==1 veya o.kod==28 veya o.kod==284 veya o.kod==14) {
+    eğer ke.geriye>0 ve (o.unicode!=0 veya o.kod==1 veya o.kod==28 veya o.kod==284 veya o.kod==14 veya kt_kisayol(o)!=0) {
         ke.geriye=0; konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke);
     }
     ver yanlış;
@@ -3761,8 +3764,16 @@ işlev kabuk_fare(ke: &değişken KabukEkran, fd: &değişken FareDurumu, im: &d
   b=ps2_kesme_fare_oku();
  }
 }
+işlev kt_kisayol(o: TusHamOlay) -> tam32 {
+    eğer (o.degistirici&14)!=2 { ver 0; }
+    eğer o.kod==30 { ver SATIR_BAS; }
+    eğer o.kod==18 { ver SATIR_SON; }
+    eğer o.kod==37 { ver SATIR_KES; }
+    eğer o.kod==19 { ver SATIR_ARA; }
+    ver 0;
+}
 işlev kt_satir(o: TusHamOlay) -> TusOlayi {
-    değişken k: tam32 = o.kod; değişken oz: tam32 = 0;
+    değişken k: tam32 = o.kod; değişken oz: tam32 = kt_kisayol(o);
     eğer k == 28 veya k == 284 { oz=1; }
     eğer k == 14 { oz=2; } eğer k == 15 { oz=3; } eğer k == 1 { oz=4; }
     eğer k == 328 { oz=5; } eğer k == 336 { oz=6; } eğer k == 331 { oz=7; }
@@ -3888,7 +3899,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değişken ham: TusHamOlay=dizi_al(kabuk_olaylari,hi); hi=hi+1;
             eğer değil ke_gecmis_tus(ke,satir,ham) {
             değişken o: TusOlayi=kt_satir(ham);
-            eğer kd_tab_mi(o) {
+            eğer kd_tab_mi(o) ve değil satir_ariyor(satir) {
                 eşleş kd_tab(d,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 ke_ciz(ke); ke_girdi(ke,satir);
             } değilse {

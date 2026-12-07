@@ -999,6 +999,10 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | Ek 1 | Çevrimdışı FAT32 paket deposu | Yerel kaynağın SHA-256 karşılaştırmasını atla | Konuk aynı boydaki bozuk paketi kurdu, kâhin reddetti | QEMU kâhini rc=1 |
 | Ek 2 | Yerel SNTP ve QMP RTC | RTC'ye yazmadan başarı bildir | QMP 2026-07-14 09:42:04, beklenen 2031-07-15 12:34:56 | QEMU kâhini rc=1 |
 | Ek 3 | QMP canlı süreç dilimleri | Tek vCPU'da PID 2'nin dört sırasından üçünü atla | Dilimler 5/20/20/20, Jain 0,8622 | QEMU kâhini rc=1 |
+| Ek 4 | USB/PS/2 kabuk satırı | Ctrl+A eşlemesini kaldır | `bas son` yerine `gorunmezaecho bas son` | QEMU kâhini rc=1 |
+| Ek 4 | USB/PS/2 kabuk satırı | Ctrl+E eşlemesini kaldır | `bas son` yerine `baseson ` | QEMU kâhini rc=1 |
+| Ek 4 | USB/PS/2 kabuk satırı | Ctrl+K eşlemesini kaldır | Silinecek kuyruk seri çıktıda kaldı | QEMU kâhini rc=1 |
+| Ek 4 | USB/PS/2 kabuk araması | Ctrl+R eşlemesini kaldır | QMP ekranında arama satırı 8 sn içinde oluşmadı | QEMU kâhini rc=1 |
 
 ## Bölüm 25 · regresyon
 
@@ -1131,3 +1135,13 @@ Bağımsız CPL3/PID/CR3 ve hesap sonuçları koşulları da geçti.
 Dört vCPU hızlanması C'de 3,753×, self-host'ta 3,790×.
 PID 2'nin dört sırasından üçünü atlayan tek vCPU sabotajı
 0,8622 ile reddedildi. Kapının iki parçası 20,40 ve 80,31 sn.
+
+## Ek 4 · Kabuk satırı ve ters geçmiş araması
+
+USB ve PS/2 üzerinden C ve self-host ile Ctrl+A/E/K, ardından
+Ctrl+R ile güncel ve daha eski eşleşme denendi. QMP görüntüsü
+eşleşmeyi ve `eşleşme yok` durumunu piksel düzeyinde doğruladı.
+Eşleşmesiz Enter seri çıktı üretmedi. Esc taslağı ve imleci
+geri getirdi. UTF-8 birim sınaması, geçmiş kalıcılığı, Tab ve
+Ctrl+C geçti. Dört kısayol ayrı ayrı kaldırıldı ve QEMU her
+birini rc=1 ile yakaladı. Birleşik kapı 55,89 sn.

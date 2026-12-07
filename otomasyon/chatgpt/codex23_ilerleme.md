@@ -404,3 +404,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   3,753×, self-host'ta 3,790×. Sonuçlar ve CPL3/CR3 geçti.
 - Bir sürece dört sırada bir dilim veren gerçek çekirdek
   sabotajı 0,8622 ile rc=1. İki kapı parçası toplam 100,71 sn.
+
+## Ek 4 · Satır düzenleme ve geçmiş arama
+
+- Ctrl+A/E/K ve artımlı ters Ctrl+R araması artık x86 kabuğunda
+  var. USB ve PS/2'yle C ve self-host dört pozitif koşumu
+  geçti. QMP ekranı yeni/eski eşleşmeyi ve eşleşme yok satırını
+  doğruladı. Esc taslağı geri verir, eşleşmesiz Enter bekler.
+- Türkçe UTF-8 birim testi ve geçmiş kalıcılığı geçti. Dört
+  kısayolun ayrı sabotajı QEMU kâhininde rc=1. Kapı 55,89 sn.
+- Erken GOP 60,60 sn, bare-metal IR paritesi 42/42, U045 sıfır.
