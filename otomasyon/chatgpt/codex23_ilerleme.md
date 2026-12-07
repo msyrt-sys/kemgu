@@ -70,3 +70,15 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Takım dışı UART echo hedefi tek başına da rc=2 verdi. Bağlayıcı
   eski hedefin çekirdek başlangıç sembollerini çözemedi.
 - Bütçe, kayıt, yüzey ve seçici kapıları geçti. Bölüm yaklaşık 3 dk.
+
+## Bölüm 4 · yönlendirme ve boru çıkış kodu
+
+- `>`, `>>`, `<` ve üç aşamalı boru tabanda çalıştı. Eksik
+  girdi rc=-2, ESP'ye yazma rc=-30 verdi. `bul` ortada rc=2
+  verdiğinde son aşama borunun çıkışını yanlışlıkla sıfırlıyordu.
+- Kabuk, tüm aşamalar tamamlandıktan sonra sağdaki son başarısız
+  aşamanın kodunu bildiriyor. Sonraki sağlıklı boru kodu sıfırlıyor.
+- `calistir_bm_x86_boru` C ve self-host ile dört senaryoda
+  yeşil. ESP'nin bölüm SHA-256 özeti eşleşti. U045 sıfır.
+- Son aşamanın önceki hatayı örtmesi sabotajı derlendi (rc=0)
+  ve QEMU kâhininde rc=1 verdi. Bölüm yaklaşık 4 dk.

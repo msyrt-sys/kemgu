@@ -3123,13 +3123,22 @@ işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
         } tamam(v) => { } }
         değişken son: tam64 = dizi_al(ys,dizi_boyut(ys)-1);
         güvensiz { kxs_on_pid=ks_pid(son); }
+        değişken boru_kodu: tam64 = 0;
         için y: ys {
             iken değil ks_bitti(ks_durum(y)) { eğer değil ks_adim(p,x,h,tr) { ks_hlt(); } }
             değişken c: KxsSonuc = KxsSonuc {pid:0,ebeveyn:0,bitti:yanlış,kod:0,vektor:0,hata_kodu:0,rip:0,cr2:0};
-            kxs_sonuc_al(y,&değişken c); p.son_kod=c.kod;
-            eğer değil c.bitti { p.son_kod=128+c.vektor; }
+            kxs_sonuc_al(y,&değişken c);
+            değişken kod: tam64 = c.kod;
+            eğer değil c.bitti { kod=128+c.vektor; }
+            // Sağdan ilk başarısız aşamanın kodunu borunun sonucu olarak sakla.
+            eğer kod != 0 { boru_kodu=kod; }
         }
-        güvensiz { kxs_on_pid=0; } ver tamam(doğru);
+        güvensiz { kxs_on_pid=0; }
+        p.son_kod=boru_kodu;
+        eğer dizi_boyut(ys)>1 ve boru_kodu!=0 {
+            ver hata(metin_birlestir("boru asamasi cikis ",tam_metin(boru_kodu)));
+        }
+        ver tamam(doğru);
     } }
 }
 

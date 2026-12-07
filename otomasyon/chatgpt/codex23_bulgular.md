@@ -188,3 +188,17 @@ bekleme sıkı raporda rc=0. Bekleme 1,25 sn'ye çıkarılınca ölçüm
 1,254 sn, Make rc=0 ve sıkı rapor rc=3. Çıktı
 `calistir_dalga23_butce_ornegi ⚠ BÜTÇE (1.254 sn > 1 sn)`.
 Son üç tam takım ölçümünde sıkı rapor rc=0 ve bütçesiz kapı sıfır.
+
+## Bölüm 4
+
+Gerçek OVMF/QEMU tabanı C ve self-host ile aynı sonucu verdi.
+Var olmayan girdi `HATA yonlendirme -2`, salt okunur ESP
+`HATA yonlendirme -30`. `kedi < iz.txt | bul | say` koşumunda
+`bul` kullanım satırını yazdı ve 2 döndürdü. `say` başarıyla
+tamamlanınca taban kabuğunun `sonuc` komutu 0 gösterdi.
+
+Yeni kâhin aynı boru çıktısına ek olarak `HATA boru asamasi cikis 2`
+ve `sonuc` çıktısında 2 bekliyor. Sağlıklı borudan sonra 0,
+normal ve eklemeli yazmada dosya baytları, başarısız ESP yazmasında
+bölümün SHA-256 özeti doğrulandı. Son aşamanın önceki kodu örttüğü
+sabotajda `grep -Fc` 1, derleme rc=0, kâhin rc=1 verdi.
