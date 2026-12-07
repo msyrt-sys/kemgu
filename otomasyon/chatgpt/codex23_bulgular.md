@@ -667,6 +667,23 @@ satırın istem olduğu doğrulandı. Kâhin artık iki satırı birlikte
 bekler. Teşhis alt kapısı C ve self-host ile üçer QEMU tekrarında
 rc=0 verdi. Her koşum iki teşhis SHA-256 karşılaştırmasını da geçti.
 
+### FAT ayna ayrışmasını doğrudan gözleyen kesim
+
+Kısa yoldaki ara takım 18 dk sürdü. 240 kapının ikisi kırmızıydı.
+Teşhis dışındaki kırmızıda self-host ile 20 kesimin tamamı temiz
+çıktı. 79 ve 80 yazı eşiğinin ikisinde de geçerli günlük vardı,
+ancak kesim iki ayna yazımı arasına denk gelmedi. QMP yazma
+sayacı tek başına bu aralığı zamanlamadan bağımsız göstermiyor.
+
+20 tohumlu kesim korundu. Ek kesim, etkin günlükle birlikte
+gerçek imajdaki FAT kopyalarının ayrışmasını okuyup QEMU'yu
+öldürüyor. Süreç durduktan sonra ayrışmayı yeniden doğruluyor.
+`--ayna-kes` C ile 78/77/78, self-host ile 78/78/78 yazıda
+kesildi. Altı ayrı QEMU koşumunda ayna ayrıştı ve yeniden
+açılışta `fsck.fat` rc=0 verdi. Yeniden yürütmeyi devre
+dışı bırakan derleme ayna farkı ve 21 sahipsiz küme ile
+kâhinde rc=1 verdi.
+
 ## Bölüm 16 · 64 MiB akış
 
 Üç sentetik 96 MiB FAT32 bölüm aynı 384 MiB x86 QEMU

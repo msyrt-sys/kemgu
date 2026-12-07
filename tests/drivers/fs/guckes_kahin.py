@@ -45,12 +45,18 @@ def yazma_sayisi(q):
                 if v.get('device') == 'dusb')
 
 
-def durum(ham):
-    ayr, = struct.unpack_from('<H', ham, 14)
-    sektor, = struct.unpack_from('<I', ham, 36)
-    bas, son = ayr*512, (ayr+sektor)*512
-    gunluk = struct.unpack_from('<I', ham, 8*512+8)[0] if ham[8*512:8*512+4] == b'KGJ1' else None
-    return ham[65]&1, ham[bas:son]==ham[son:son+sektor*512], gunluk
+def durum(part):
+    with part.disk.open('rb') as disk:
+        disk.seek(part.start*512)
+        bpb = disk.read(512)
+        ayr, = struct.unpack_from('<H', bpb, 14)
+        sektor, = struct.unpack_from('<I', bpb, 36)
+        disk.seek((part.start+8)*512)
+        baslik = disk.read(512)
+        disk.seek((part.start+ayr)*512)
+        fat1, fat2 = disk.read(sektor*512), disk.read(sektor*512)
+    gunluk = struct.unpack_from('<I', baslik, 8)[0] if baslik[:4] == b'KGJ1' else None
+    return bpb[65]&1, fat1 == fat2, gunluk
 
 
 def kes(w, esp, veri, sira, hedef):
@@ -63,8 +69,9 @@ def kes(w, esp, veri, sira, hedef):
     once = sha256(usb[0].read()).hexdigest()
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri)
+        iops = 10 if hedef is None else 90
         q.call('block_set_io_throttle', {'device': 'dusb', 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
-                                        'iops': 0, 'iops_rd': 0, 'iops_wr': 90})
+                                        'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
         konum = seri.stat().st_size
         c.input('calistir /ev/bin/guckes.elf')
         wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10)
@@ -72,7 +79,12 @@ def kes(w, esp, veri, sira, hedef):
         alinan = []
         def yeter():
             n = yazma_sayisi(q)-bas
-            if n>=hedef:
+            if hedef is None:
+                _, ayna, gunluk = durum(part)
+                kesilsin = gunluk == 1 and not ayna
+            else:
+                kesilsin = n >= hedef
+            if kesilsin:
                 alinan.append(n)
                 return True
             return False
@@ -80,7 +92,9 @@ def kes(w, esp, veri, sira, hedef):
         assert b'KESINTI YAZ BITTI\n' not in seri.read_bytes()[konum:], (sira,hedef,alinan)
         p.kill()
         assert p.wait(timeout=5) == -signal.SIGKILL, (sira,hedef)
-    kirli, ayna, gunluk = durum(part.read())
+    kirli, ayna, gunluk = durum(part)
+    if hedef is None:
+        assert gunluk == 1 and not ayna, (sira, alinan, gunluk, ayna)
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri)
         c.run('cat /ev/notlar/kardeş.txt',KORU)
@@ -97,7 +111,8 @@ def kes(w, esp, veri, sira, hedef):
     assert kalan in (ESKI,SON), (sira,hedef,sha256(kalan).hexdigest())
     fat.verify_info()
     assert sha256(usb[0].read()).hexdigest() == once
-    print(f'GÜÇ KES {sira:02d} yazı {alinan[0]} ({hedef}), kirli={kirli}, ayna={ayna}, günlük={gunluk}, '
+    secim = hedef if hedef is not None else 'FAT ayna ayrışması'
+    print(f'GÜÇ KES {sira:02d} yazı {alinan[0]} ({secim}), kirli={kirli}, ayna={ayna}, günlük={gunluk}, '
           f'{"eski" if kalan==ESKI else "yeni"} dosya, fsck temiz',flush=True)
     return gunluk,kalan==SON,ayna
 
@@ -117,13 +132,18 @@ def kos(w, hedefler):
         sonuclar = [islem.result() for islem in isler]
     if not hedefler:
         assert (GUNLUK_ACIK,False,True) in sonuclar and any(g==1 and yeni for g,yeni,_ in sonuclar), sonuclar
-        assert any(g==1 and not ayni for g,_,ayni in sonuclar), sonuclar
+        # Yazı sayacının örnekleme anı, iki ayna arasındaki yazıya denk gelmeyebilir.
+        # Bu ek kesim, ayrışmayı QEMU'nun gerçek imaj baytlarından gördüğünde tetiklenir.
+        kes(w,esp,veri,len(noktalar)+1,None)
+        noktalar.append(None)
     print(f'GÜÇ KES OK {len(noktalar)} SIGKILL, tohum={TOHUM}, {time.monotonic()-bas:.3f}s',flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin',type=Path)
-    parser.add_argument('--hedef',type=int,action='append')
+    secim = parser.add_mutually_exclusive_group()
+    secim.add_argument('--hedef',type=int,action='append')
+    secim.add_argument('--ayna-kes',action='store_true')
     a=parser.parse_args()
-    kos(a.dizin.resolve(),a.hedef)
+    kos(a.dizin.resolve(),[None] if a.ayna_kes else a.hedef)

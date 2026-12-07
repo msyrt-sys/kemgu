@@ -234,6 +234,11 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   yolda TFTP aktarımı iki derleyicide geçti. Teşhis alt kapısının
   seri istemi bekleme yarışı düzeltildi ve C/self-host için
   ayrı komutla üçer tekrar geçti.
+- Kısa yoldaki tam takım 18 dk, 240 kapı. İki kırmızıdan
+  diğeri FAT kopyalarının ayrıştığı aralığı kaçıran kesinti
+  kâhiniydi. Mevcut 20 tohumlu kesime, ayrışmayı imajdan
+  görüp süreci öldüren bir kesim eklendi. C ve self-host
+  üçer ayrı tekrarda temiz. Günlük sabotajı yeni kesimde rc=1.
 
 ## Bölüm 16 · büyük dosya ve çok aygıt
 
