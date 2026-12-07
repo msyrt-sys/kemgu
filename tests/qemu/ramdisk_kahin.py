@@ -10,6 +10,7 @@ from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, gpt, images
 from dalga12_kahin import Console, boot, fsck, sha
 from fat_yazici import hazirla
+from lfn_kahin import lfn_kos
 from surec_imaj import imajlar
 from uefi_imaj import hazirla_uefi
 
@@ -178,10 +179,11 @@ def dosya_araclari(w):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
-    p.add_argument('--tur',choices=('mbr','gpt','gecici','arac'))
+    p.add_argument('--tur',choices=('mbr','gpt','gecici','arac','lfn'))
     p.add_argument('--kisa',action='store_true')
     a=p.parse_args()
-    for tur in ([a.tur] if a.tur else ('gpt','mbr','gecici','arac')):
+    for tur in ([a.tur] if a.tur else ('gpt','mbr','gecici','arac','lfn')):
         if tur=='gecici': gecici(a.dizin.resolve(),a.kisa)
         elif tur=='arac': dosya_araclari(a.dizin.resolve())
+        elif tur=='lfn': lfn_kos(a.dizin.resolve())
         else: ramdisk(a.dizin.resolve(),tur)

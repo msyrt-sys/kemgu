@@ -61,6 +61,19 @@ genel işlev lfn_gerekli_mi(ad: metin) -> mantıksal {
     eğer nokta < 0 { ver n > 8; }
     ver nokta > 8 veya n - nokta - 1 > 3;
 }
+// Görünen bir 8.3 adını, harf durumundan bağımsız olarak ham FAT alanına çevir.
+genel işlev kisa_ad_duz(ad: metin) -> metin {
+    değişken n: tam32 = metin_uzunluk(ad);
+    eğer n==0 veya n>12 { ver ""; }
+    değişken a: metin = buyuk_ascii(ad);
+    eğer lfn_gerekli_mi(a) { ver ""; }
+    değişken nokta: tam32 = 0;
+    iken nokta<n ve metin_bayt(a,nokta)!=46 { nokta=nokta+1; }
+    değişken govde: metin = doldur(metin_kes(a,0,nokta),8);
+    değişken uzanti: metin = "";
+    eğer nokta<n { uzanti=metin_kes(a,nokta+1,n-nokta-1); }
+    ver metin_birlestir(govde,doldur(uzanti,3));
+}
 genel işlev kisa_ad_uret(ad: metin, mevcut: Dizi<metin>) -> sonuç<metin, metin> {
     değişken k: Dizi<tam32> = utf8_coz(ad);
     değişken bas: tam32 = 0;

@@ -149,3 +149,22 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Altı sabotaj derlendi ve QEMU'da rc=1 verdi. Belge kapısı
   57 komut, U045 sıfır. Boru ölçümü 118,79 sn, yeni bütçe
   179 sn. Bölüm yaklaşık 10 dk.
+
+## Bölüm 10 · FAT32 uzun adlar
+
+- İki FAT32 yazıcısı görünen 8.3 biçimli adları ve ham kısa
+  adları birlikte koruyor. Türkçe adlar UTF-16LE baytlarına,
+  sağlama değerlerine ve küme sınırındaki sıraya kadar doğrulandı.
+- Altı uzun ad ve bir kısa ad C ve self-host ile yeniden
+  açılışta okundu. `fsck.fat -nl` temiz. `mdir` kurulu olmadığı
+  için Linux listelemesi `fsck.fat` ile ölçüldü.
+- Üç sabotaj derlendi ve QEMU'da rc=1 verdi. RAM disk, ARM FAT32,
+  üç FAT sürücü testi, kapı-yüzey, ChatGPT köprüsü ve U045 geçti.
+- RAM disk kapısı 111,48 sn. Sıkı hedefli raporda bütçe aşımı
+  ve eksik bütçe sıfır. Ara takımın erken iki `kabuk14` hatası
+  eski yardım beklentisinden geldi. Düzeltilen tek ve dört vCPU
+  kapılarında iki derleyiciyle 22/22 tur geçti.
+- İlk ara takım 16 dk 52 sn, 240 kapı, 18 atlama satırı.
+  Yalnız bu iki kapı kırmızı, sıkı bütçe raporu rc=0.
+  Düzeltilmiş commit'in tam takım tekrarı ayrı ağaçta koşuluyor.
+  Bölüm ilk ara takım dahil yaklaşık 26 dk.

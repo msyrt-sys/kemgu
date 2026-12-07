@@ -4,7 +4,7 @@ kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_al, fat_sektor_dizin_c
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli, FatZaman, fat_zaman_koy, fat_zaman_varsayilan };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
-kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_ad_esit };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_ad_esit, imaj_kisa_alanlari };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
@@ -240,8 +240,8 @@ işlev fsy_olustur(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam
         eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
             için k: xs {
                 eğer fsy_ad_esit(k,ad) { ver hata("var"); }
-                dizi_ekle(eski,k.kisa);
             }
+            eşleş imaj_kisa_alanlari(xs,ad) { hata(e) => { ver hata(e); } tamam(v) => { eski=v; } }
         } }
         değişken kisa: metin = ""; değişken tek: Dizi<metin> = []; değişken dogrudan: metin = "";
         eşleş kisa_ad_uret(ad,eski) { hata(e) => { ver hata(e); } tamam(v) => { kisa=v; } }

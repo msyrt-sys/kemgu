@@ -369,3 +369,43 @@ olay kaydı düzeniyle okudu. Program basma ve Unicode alanlarını
 32 baytlık ABI'ye göre okuyunca C ile tek ve dört vCPU turları
 geçti. Boru kapısı altı senaryoyla 118,79 sn ölçüldü. Mevcut
 1,5 kat hesabıyla bütçesi 107'den 179 sn'ye güncellendi.
+
+## Bölüm 10
+
+Taban QEMU'da `abcdef_çalışma.txt` için `ABCDEF~2.TXT` kısa
+adı yazıldı. Sonraki `yaz /ev/LFN/ABCDEF~2.TXT zarar` başarılı
+oldu. Ham dizin okuyucusu iki ayrı dosya ve yeni kayıtta
+`zarar` baytlarını buldu. Bellek içi ve sektör yazıcısı yeni
+kayıttan önce görünen 8.3 biçimli uzun adları ve ham kısa adları
+birlikte hesaba katıyor. Var olan kısa ada çarpan oluşturma
+reddediliyor. `abcdef~4.txt` örneğinde kuyruk `~3`'ten `~5`'e
+geçiyor. Türkçe örneklerin ham kısa adları `_AL__M~1.TXT`,
+`_AL__M~2.TXT` ve `_AL__M~3.TXT` olarak okundu.
+
+C ve self-host QEMU turları altı uzun ad ile bir 8.3 adı yazdı
+ve yeniden açılışta içerikleri okudu. FAT zinciri ikinci kümeye
+uzandı. Python kâhini UTF-16LE dizisini, sıra ve sağlama
+baytlarını, kısa adları ve FSInfo sayaçlarını doğruladı. Kurulu
+`fsck.fat -nl` 20 dosya ve 542 dolu küme ile temiz çıktı,
+Türkçe adları ve kısa adları birlikte listeledi. Yerel ortamda
+`mdir` ve önbelleğe alınmış mtools paketi yoktu. Kapı `mdir`
+bulunursa onun listesini de doğruluyor. ESP ve yabancı NVMe/SATA
+SHA-256 özetleri aynı kaldı.
+
+Bellek içi yazıcının bağımsız testi `~1`, `~2`, `~4` alanlarını
+ve reddedilen yazmadan sonra imaj CRC'sinin eşitliğini doğruladı.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| Gelen adın kısa ad denetimini atla | `ABCDEF~2.TXT` yeniden yazılabildi | rc=1 |
+| Görünen 8.3 biçimli adı ayırma | `ABCDEF~5.TXT` kısa girdisi bulunamadı | rc=1 |
+| ASCII dışı UTF-16 birimlerini değiştir | Bağımsız okuyucu `çalışma_günlüğü.txt` adını bulamadı | rc=1 |
+
+Her kaynakta işaret bir, çekirdek derlemesi rc=0. Kaynaklar
+geri alındı ve sabote edilen nesneler ile ELF'ler silindi.
+
+Ara takımın ilk koşumunda iki `kabuk14` kapısı dosya araçları
+ile iş denetiminin yeni yardım satırlarını beklemiyordu. Kâhin
+6 yeni komutun tamamını sıra ve satır sonlarıyla karşılaştıracak
+biçimde güncellendi. İki tek vCPU kapısı ve dört vCPU kapısı,
+C ve self-host ile 22/22 QEMU turunda geçti.

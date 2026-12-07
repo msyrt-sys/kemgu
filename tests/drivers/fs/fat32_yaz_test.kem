@@ -113,6 +113,19 @@ işlev test_var() -> mantıksal {
     ver red(fat32_yaz::dosya_yaz(b, "/foo", veri_yeni(2)), "var") ve crc32::crc32(b, 0, dizi_boyut(b)) == once;
 }
 
+işlev test_kisa_ad_alani() -> mantıksal {
+    değişken b: Dizi<dtam8> = imaj_yeni();
+    değişken bos: Dizi<dtam8> = veri_yeni(0);
+    eğer değil yazildi(fat32_yaz::dosya_yaz(b,"/abcdef~3.txt",bos),0) { ver yanlış; }
+    eğer değil yazildi(fat32_yaz::dosya_yaz(b,"/abcdef_ilk.txt",bos),0) { ver yanlış; }
+    eğer değil yazildi(fat32_yaz::dosya_yaz(b,"/abcdef_ikinci.txt",bos),0) { ver yanlış; }
+    // Bağımsız hesap: python3 -c 'print([568320 + 32*i for i in (1,4,7)])'
+    eğer değil imza_esit(b,568352,"ABCDEF~1TXT") veya değil imza_esit(b,568448,"ABCDEF~2TXT") veya
+         değil imza_esit(b,568544,"ABCDEF~4TXT") { ver yanlış; }
+    değişken once: tam64 = crc32::crc32(b,0,dizi_boyut(b));
+    ver red(fat32_yaz::dosya_yaz(b,"/ABCDEF~1.TXT",veri_yeni(2)),"var") ve crc32::crc32(b,0,dizi_boyut(b))==once;
+}
+
 işlev test_disk_dolu() -> mantıksal {
     değişken b: Dizi<dtam8> = imaj_yeni();
     değişken i: tam32 = 3;
@@ -165,6 +178,7 @@ işlev main() -> tam32 {
     eğer değil test_goreli() { yazdir_metin("BASARISIZ goreli"); h = h + 1; }
     eğer değil test_yasak() { yazdir_metin("BASARISIZ yasak"); h = h + 1; }
     eğer değil test_var() { yazdir_metin("BASARISIZ var"); h = h + 1; }
+    eğer değil test_kisa_ad_alani() { yazdir_metin("BASARISIZ kisa_ad_alani"); h = h + 1; }
     eğer değil test_disk_dolu() { yazdir_metin("BASARISIZ disk_dolu"); h = h + 1; }
     eğer değil test_bozuk_fsinfo() { yazdir_metin("BASARISIZ bozuk_fsinfo"); h = h + 1; }
     eğer değil test_bozuk_zincir() { yazdir_metin("BASARISIZ bozuk_zincir"); h = h + 1; }
