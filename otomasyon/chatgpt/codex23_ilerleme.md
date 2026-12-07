@@ -337,3 +337,11 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   eşleşti. Yedi sabotajın her biri rc=1. ARM ağ ve FAT
   kapıları, x86 borusu, 42/42 bare-metal parite, U045
   ve sıkı süre raporları geçti.
+
+## Bölüm 23 · Kullanıcı kılavuzu
+
+- `belgeler/KEMGU_OS_Kullanici_Kilavuzu.md` x86 ve ARM
+  konsollarını, dosyaları, yönlendirmeyi, betikleri,
+  düzenleyiciyi, iş denetimini ve yerel HTTP kullanımını
+  anlatıyor. Kılavuzdaki 36 komut, yedi gerçek QEMU
+  kapısındaki komutlarla ve kâhin bağlantılarıyla eşleştirildi.
