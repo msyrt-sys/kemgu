@@ -75,6 +75,16 @@ genel işlev tcp_yaz(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
     değişken i: tam32 = 0; iken i<adet { dizi_yaz(s.tx,(s.tx_ilk+s.tx_boy+i)%kap,dizi_al(b,ofs+i)); i=i+1; }
     s.tx_boy=s.tx_boy+adet; ver adet;
 }
+genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
+    eğer n<=0 veya n>s.rx_boy { ver; }
+    değişken kap: tam32 = dizi_boyut(s.rx);
+    değişken bos: tam32 = kap-s.rx_boy;
+    değişken esik: tam32 = s.mss;
+    eğer esik>kap/2 { esik=kap/2; }
+    // Eş küçük pozitif pencereyi bekliyor olabilir. Bir kesit sığar sığmaz ilan et.
+    eğer bos==0 veya (bos<esik ve bos+n>=esik) { s.onay=doğru; }
+    s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n;
+}
 genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
     eğer ofs<0 veya n<0 veya n>dizi_boyut(b)-ofs { ver -22; }
     eğer s.rx_boy==0 {
@@ -83,8 +93,7 @@ genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
     }
     değişken kap: tam32 = dizi_boyut(s.rx); eğer n>s.rx_boy { n=s.rx_boy; }
     değişken i: tam32 = 0; iken i<n { dizi_yaz(b,ofs+i,dizi_al(s.rx,(s.rx_ilk+i)%kap)); i=i+1; }
-    eğer s.rx_boy==kap ve n>0 { s.onay=doğru; }
-    s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n; ver n;
+    tcp_rx_tuket(s,n); ver n;
 }
 genel işlev tcp_kapat_iste(s: &değişken TcpBag) { s.kapat=doğru; }
 işlev tcp_zaman_bekle(s: &değişken TcpBag,ms: tam64) { s.durum=TCP_SURE_BEKLE; s.son_ms=ms+4000; }

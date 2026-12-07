@@ -214,3 +214,19 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   Altı gerçek QEMU sabotajı rc=1. Parça kapısı 57,39 sn,
   UDP/DNS kapısı 91,82 sn. U045 ve sıkı bütçe geçti.
   Bölüm yaklaşık 4 dk.
+
+## Bölüm 15 · FAT32 güç kesintisi
+
+- x86 `/ev`, ayrılmış sektörlere küçük yazımların meta veri
+  günlüğünü kaydediyor ve geçerli günlüğü açılışta yeniden
+  yürütüyor. Kapsam ve yazma sırası bulgular dosyasında.
+- 23015 tohumuyla C ve self-host için 20'şer QEMU `SIGKILL`
+  uygulandı. Son koşumda iki derlemede de 18 eski ve 2 yeni dosya bütünü
+  doğrulandı, FAT kopyalarının ayrıştığı kesimde de `fsck.fat -n`
+  rc=0 verdi. Döngüler sırasıyla 69,77 ve 73,97 sn sürdü.
+- İlk ara takım 17 dk 48 sn, 240 kapı, rc=2. FAT32'nin
+  yabancı kirli biti, IR paritesi (C23-001), e1000 DMA sayımı
+  ve TCP küçük pencere bildirimi düzeltildi. Altı kırmızı kapı
+  tekrar geçti. Disk ve U045 tekrarları da yeşil. Sıkı bütçe rc=0.
+- İki QEMU sabotajı ve dört birim sabotajı rc=1 verdi.
+  Bu oturumda Bölüm 15 yaklaşık 30 dk sürdü.

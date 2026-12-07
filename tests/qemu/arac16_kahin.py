@@ -9,6 +9,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck
 from duzenle_kahin import ARKA, du_ekran, ge_ekran, piksel, tamam, tus, yaz
 from surec_imaj import imajlar
+from surec_kahin import e1000_dma_sayfalari
 
 KOK = "/diskler/usb0p2"
 VERI = bytes(range(251)) * 5 + b'kismi son'
@@ -44,7 +45,8 @@ def cerceveler(c):
     tablo_sayfalari = sayfalar & {p//4096 for p in tablolar}
     assert tablo_sayfalari
     # Ağın sabit tamponlarını QMP'den okunan fiziksel tabanlarından say.
-    ag_sayfalari = set()
+    ag_sayfalari = e1000_dma_sayfalari(c)
+    assert ag_sayfalari <= sayfalar and ag_sayfalari.isdisjoint(tablo_sayfalari)
     for ad, adet in (('ag_l3_alan', 7), ('ag_l5', 3), ('ag_parca_alan', 77),
                      ('ag_tcp_alan', 2060), ('sk_alan', 208)):
         taban, = struct.unpack('<Q', c.mem(c.symbols[ad], 8))

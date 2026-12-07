@@ -582,3 +582,75 @@ taşındı. İki geçerli sınır aktarımının gövde SHA-256 özeti
 | DNS'yi tek denemeyle sınırla | Geçerli yedekten önce zaman aşımı | rc=1 |
 | Yalnız üç parça yuvasını dolaş | Dört etkin yuva iddiası başarısız | rc=1 |
 | Üst sınırı 12.280 bayta indir | Geçerli 12.288 baytlık yankı gelmedi | rc=1 |
+
+## Bölüm 15 · FAT32 güç kesintisi
+
+QEMU blok yazma sayacı, 32 KiB'lık uzun adlı dosyanın iki sektöre
+yayılan 18 baytlık yazımı sırasında ölçüldü. 23015 tohumu veri,
+günlük hazırlığı ve meta veri yayımı aralıklarından 20 kesim
+seçti. Her kesimde QEMU `SIGKILL` ile sonlandı. Aynı GPT imajı
+yeniden açıldı. Konuk salt okunur ESP'ye dokunmadan kardeş
+dosyayı okuyabildi. Konakta `fsck.fat -n`, bağımsız FAT okuyucusu,
+FSInfo ve ESP SHA-256 karşılaştırmaları geçti.
+
+Günlük, FAT32'nin 8–31 arası ayrılmış sektörleri boş ve
+birincil/yedek FSInfo yerleşimi uyumlu olduğunda etkinleşir.
+Veri, yeniden yürütülecek meta veri görüntüleri ve sağlama
+değerli etkin başlık sırayla kalıcılaştırılır. Açılışta tüm
+kayıtlar doğrulandıktan sonra aynı sektörler yazılır. Akış
+yazımı ve günlüğe sığmayan planlarda kesik yazma kaydı korunur.
+Kirli ve günlüğün kapsamadığı bir bölüm salt okunur kalır.
+
+**VARSAYIM** Kesinti QEMU sürecine uygulanır. Konak disk
+önbelleği ve sektör yazımının atomikliği bu deneyin dışında
+kalır.
+
+İlk ara takım 17 dk 48 sn sürdü. Ölçülen 240 kapıdan altısı
+kırmızıydı. Güç kesintisi dahil disk kapısı 130,19 sn'de geçti.
+
+- Kalıcı `/ev` kâhini, kapanıştan sonra dışarıdan kirli işaretlenen
+  imajın salt okunur kalması gerektiğini gösterdi. Açık KEMGU yazımı
+  artık temiz günlükten ayrı bir durumla kaydediliyor. `sync`, BPB
+  kirli bitlerini kalıcı olarak sildikten sonra günlüğü temiz işaretliyor.
+- Bellek tahliyesi, SMP bellek ve `bilgi` kâhinleri Bölüm 13'ün
+  e1000 DMA sayfalarını saymıyordu. QMP, 32 RX ve 32 TX girdisinde
+  iki tampon aralığını DMA tabanına göre 45.056–110.592 ve
+  110.592–176.128 olarak gösterdi. 43 sayfa için mevcut toplam
+  korunuyor. `bilgi` kâhini ayırmayı firmware haritasına ve
+  diğer ayırmaların adreslerine karşı da denetliyor.
+- Ağ araçları kapısında konuk FIN'i gönderdi ve 1.048.576 baytın
+  tamamı sunucuya ulaştı. Karşı yönde PCAP 1.000.576 baytta durdu.
+  Son ACK, 704 bayt pencere ilan etti. Alıcı uygulama küçük pozitif
+  pencereyi açtığında sıra ilerlemeden de güncel pencereyi bildiriyor.
+
+| Sabotaj | Ölçüm | Sonuç |
+|---|---|---|
+| Etkin günlüğü yeniden yürütme | İlk sürümde 77. blok yazısında 21 sahipsiz küme. Son sürümde 80. blok yazısında iki FAT kopyası farklı ve 64 sahipsiz küme | rc=1 |
+| Kayıt veri sağlamasını atla | Bozuk sektör kabul edildi. Birim çıkışı 3 | rc=1 |
+| Hedef sektör sınırını atla | Günlük sektörü hedef olarak kabul edildi. Birim çıkışı 4 | rc=1 |
+| Başlık sağlamasını atla | Değiştirilmiş başlık kabul edildi. Birim çıkışı 4 | rc=1 |
+| Küçük pozitif pencerenin yeniden ilanını atla | İkinci okumadan sonra ACK üretilmedi. Birim çıkışı 12 | rc=1 |
+| Temiz günlüğün yabancı kirli biti denetimini atla | Üçüncü QEMU açılışında gerekli salt okunur uyarısı kayboldu | rc=1 |
+
+### C23-001 · Yapı referansının değer argümanına çevrilmesi
+
+`calistir_baremetal_diff` ilk ara takımda birleşik x86 kabuk
+için 464 C ve 469 self-host `volatile` işlemi saydı. Fazladan
+beş yükün tümü `kd_gunluk_ac` içindeki `kd_ev_denetle(a,*k)`
+çağrılarına ait. En küçük örnek `build/d15c23/volatile.kem`.
+
+```kem
+yapı Kayit { deger: tam64; }
+işlev oku(k: Kayit) -> tam64 { ver k.deger; }
+işlev getir(k: &değişken Kayit) -> tam64 { ver oku(*k); }
+işlev main() -> tam32 {
+    değişken k: Kayit = Kayit {deger:42};
+    ver getir(&değişken k) olarak tam32;
+}
+```
+
+`build/kemgu --llvm --tahliye --mimari x86_64-none <dosya>`
+`getir` içinde `load %Kayit, ptr %1` üretti.
+Aynı çağrıda `build/codegen`, `load volatile %Kayit, ptr %3`
+üretti. `ksa_bag(k)` mevcut ortak yapı kopyasını kullanır ve
+iki derleyicide de aynı `volatile` yükü üretir.

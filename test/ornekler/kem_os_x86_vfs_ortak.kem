@@ -1353,6 +1353,7 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
         ksa_kisa_yaz(kay+22,((t.saat<<11)|(t.dakika<<5)|(t.saniye/2)) olarak tam64);
         ksa_kisa_yaz(kay+24,(((t.yil-1980)<<9)|(t.ay<<5)|t.gun) olarak tam64);
     } }
+    eşleş kd_gunluk_isaret(a,k,FAT_GUNLUK_DIS) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eğer değil k.kirli { eşleş kd_durum_aygit(a,k,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
     eğer boy%512!=0 { ksa_sifir(adres+boy,512-boy%512); }
     eşleş ksa_zincir(a,ksa_bag(k),fat,ilk,boy,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -1383,7 +1384,7 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
         eşleş ksa_disk(a,k.bolum.bas+bilgi+yedek,1,fs+512,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     }
     eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    k.kesik=yanlış; ver tamam(doğru);
+    k.kesik=yanlış; ver kd_gunluk_isaret(a,k,FAT_GUNLUK_ACIK);
 }
 işlev ksa_ham(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDosyaYeri,adres: tam64,boy: tam64,yaz: mantıksal,n: tam64,tab: tam64) -> sonuç<mantıksal,metin> {
     eşleş bd_bosalt(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }

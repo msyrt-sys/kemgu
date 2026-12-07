@@ -10,7 +10,7 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_ascii, yaz_le16, yaz_le32 };
 
-genel yapı FatDegisiklik { genel lba: tam64; genel asama: tam32; genel veri: Dizi<dtam8>; }
+genel yapı FatDegisiklik { genel lba: tam64; genel asama: tam32; genel veri: Dizi<dtam8>; genel yeni_veri: mantıksal; }
 yapı DizinParcasi { ilk_kume: tam64; veri: Dizi<dtam8>; sektorler: Dizi<tam64>; son_kume: tam64; }
 yapı Tahsis { kumeler: Dizi<tam64>; ipucu: tam64; }
 // FAT planında özgün sektör korunur. Bayt döngüsünün geçici bölgeye ihtiyacı yoktur.
@@ -31,14 +31,14 @@ işlev fsy_duzenle(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,lba: tam64,as
         eğer k.lba == lba {
             eğer k.asama == asama { ver tamam(k.veri); }
             değişken b: Dizi<dtam8> = fsy_kopya(k.veri);
-            dizi_ekle(p,FatDegisiklik { lba:lba,asama:asama,veri:b });
+            dizi_ekle(p,FatDegisiklik { lba:lba,asama:asama,veri:b,yeni_veri:yanlış });
             ver tamam(b);
         }
         i=i-1;
     }
     eşleş fat_sektor_al(s,lba) { hata(e) => { ver hata(e); } tamam(eski) => {
         değişken b: Dizi<dtam8> = fsy_kopya(eski);
-        dizi_ekle(p,FatDegisiklik { lba:lba,asama:asama,veri:b });
+        dizi_ekle(p,FatDegisiklik { lba:lba,asama:asama,veri:b,yeni_veri:yanlış });
         ver tamam(b);
     } }
 }
@@ -208,7 +208,7 @@ işlev fsy_veri_kur(b: Fat32Bpb,p: Dizi<FatDegisiklik>,d: DizinParcasi,ts: Tahsi
                     pos=pos+1; konum=konum+1;
                 }
             }
-            dizi_ekle(p,FatDegisiklik { lba:l,asama:0,veri:blok });
+            dizi_ekle(p,FatDegisiklik { lba:l,asama:0,veri:blok,yeni_veri:doğru });
             l=l+1; j=j+1;
         }
         i=i+1;

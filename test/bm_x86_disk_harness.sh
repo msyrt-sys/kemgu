@@ -20,6 +20,10 @@ tur() (
         UEFI_DERLEYICI="$c" bash test/bm_x86_uefi_harness.sh
     DALGA12_YAZ=1 DALGA12_COK_USB="${DALGA12_COK_USB:-1}" DALGA12_KESINTI="${DALGA12_KESINTI:-1}" \
         DALGA12_TEKRAR="${DALGA12_TEKRAR:-1}" python3 tests/qemu/dalga12_kahin.py "$W"
+    if [[ "${DALGA23_GUC_KES:-1}" == 1 ]]; then
+        python3 tests/qemu/surec_elf.py "$W/guckes.elf" --kaynak tests/drivers/fs/guckes_konuk.kem --derleyici "$c"
+        python3 tests/drivers/fs/guckes_kahin.py "$W"
+    fi
 )
 derleyiciler=(${DALGA12_DERLEYICILER:-build/kemgu build/codegen})
 if [[ -z ${DALGA12_CALISMA_DIZINI:-} && ${#derleyiciler[@]} == 2 && ${DALGA12_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
