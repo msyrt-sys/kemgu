@@ -210,22 +210,21 @@ def tel_dogrula(pcap,port):
             if p.protokol!=6 or p.kaynak_port!=port:
                 continue
             if p.bayrak&2:
-                akislar[p.hedef_port]=(p.sira+1,{})
+                akislar[p.hedef_port]=(p.sira+1,[])
             if p.hedef_port not in akislar:
                 continue
             bas,veri=akislar[p.hedef_port]
             b=p.yuk[(p.yuk[12]>>4)*4:]
             if b:
                 ofs=(p.sira-bas)&0xffffffff
-                if ofs in veri:
-                    assert veri[ofs]==b
-                veri[ofs]=b
+                # Aynı sıra numarasıyla yeniden iletim farklı uzunlukta olabilir.
+                veri.append((ofs,b))
     for _,paket in akislar.values():
         tel=bytearray()
-        for i,b in sorted(paket.items()):
+        for i,b in sorted(paket,key=lambda parca:parca[0]):
             assert i<=len(tel)
             ortak=min(len(tel)-i,len(b))
-            assert tel[i:i+ortak]==b[:ortak]
+            assert tel[i:i+ortak]==b[:ortak], ('HTTP PCAP örtüşmesi farklı',i,ortak)
             tel.extend(b[ortak:])
         if b'Transfer-Encoding: chunked\r\n' not in tel[:512]:
             continue

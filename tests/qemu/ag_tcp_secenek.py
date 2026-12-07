@@ -123,11 +123,58 @@ def verim(es,adet,olcek):
     return sure,digest.hexdigest(),port
 
 
-def kos(w,kip):
+def toplu_onay(w):
+    disk,nvme,sata=imajlar(w,{})
+    pcap=w/'tcp-toplu-onay.pcap'
+    with EthernetEs() as hat:
+        net=('-netdev',hat.qemu_netdev(),'-device',f'e1000,id=ag0,netdev=n0,mac={MAC.hex(":")}',
+             '-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
+        with boot(w,disk[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
+            c=SurecConsole(w,q,p,seri)
+            c.run('ag ayarla 192.0.2.2/24 192.0.2.1',b'AG AYAR OK\n')
+            while True:
+                g=cerceve_oku(hat.al(3))
+                if g.tur==2054 and g.yuk[24:28]==KONUK_IP:
+                    break
+            es=TcpEs(hat,MAC)
+            c.run('ag tcp 64m',b'TCP 67108864\n')
+            c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
+            syn,_=es.al()
+            assert syn.bayrak==2
+            bas=(syn.sira+1)&MASKE
+            port=syn.kaynak_port
+            pencere=4*1460
+            es.yolla(9001,port,59999,bas,18,win=pencere,sec=MSS)
+            for i in range(4):
+                paket,yuk=es.al()
+                assert paket.sira==(bas+i*1460)&MASKE and len(yuk)==1460
+            son=(bas+pencere)&MASKE
+            once=c.sayi('ag_tcp_tekrar')
+            # VM dururken ACK grubu yerel QEMU hattında kuyruklanır.
+            q.call('stop')
+            for _ in range(3):
+                es.yolla(9001,port,60000,bas,16,win=pencere)
+            es.yolla(9001,port,60000,son,16,win=pencere)
+            q.call('cont')
+            paket,yuk=es.al()
+            assert (paket.sira,len(yuk))==(son,1460), (paket.sira,son,len(yuk))
+            assert c.sayi('ag_tcp_tekrar')==once, 'tam ACK sonrasında eski yeniden iletim'
+            c.shutdown()
+        with pcap.open('rb') as f:
+            akis=[v for v in pcap_kayitlari(f) if v.protokol==6 and port in (v.kaynak_port,v.hedef_port)]
+        ack=[v.onay for v in akis if v.kaynak!=MAC and v.bayrak==16]
+        assert ack==[bas,bas,bas,son], ack
+        print('TCP TOPLU ACK OK üç kopya ve bir tam ACK, ardından yeni segment, tekrar 0',flush=True)
+
+
+PROFIL_SAYACLARI = ('ag_tx_sayi','ag_rx_sayi','ag_tx_bildirim','ag_rx_bildirim','ag_profil_rx','ag_profil_tcp','ag_tcp_tekrar')
+
+
+def kos(w,kip,model='e1000',toplu_dogrula=False):
     disk,nvme,sata=imajlar(w,{})
     pcap=w/f'tcp-{kip}.pcap'
     with EthernetEs() as hat:
-        net=('-netdev',hat.qemu_netdev(),'-device',f'e1000,id=ag0,netdev=n0,mac={MAC.hex(":")}',
+        net=('-netdev',hat.qemu_netdev(),'-device',f'{model},id=ag0,netdev=n0,mac={MAC.hex(":")}',
              '-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
         with boot(w,disk[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
             c=SurecConsole(w,q,p,seri)
@@ -150,11 +197,27 @@ def kos(w,kip):
                 olcek=kip=='olcekli'
                 if not olcek: c.run('ag tcp olcek kapat',b'TCP olcek kapali\n')
                 c.run('ag tcp 64m',b'TCP 67108864\n')
+                profil=toplu_dogrula or os.environ.get('KEMGU_TCP_PROFIL')=='1'
+                if profil:
+                    c.run('ag tcp profil',b'TCP PROFIL\n')
+                    taban={ad:c.sayi(ad) for ad in PROFIL_SAYACLARI}
                 c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
                 ilk=cpu_s(p)
+                py_ilk=time.process_time()
                 sure,h,olcum_port=verim(es,64*1024*1024,olcek)
+                py_cpu=time.process_time()-py_ilk
                 cpu=None if ilk is None else cpu_s(p)-ilk
                 wait_for(p,lambda:c.sayi('ag_tcp_bitti')==2,seconds=9)
+                if profil:
+                    fark={ad:c.sayi(ad)-taban[ad] for ad in PROFIL_SAYACLARI}
+                    hz=c.sayi('bm_cevrim_us')*1000000
+                    assert hz>0 and all(fark[ad]>0 for ad in PROFIL_SAYACLARI[:-1]), (hz,fark)
+                    if toplu_dogrula:
+                        assert 4*fark['ag_tx_bildirim']<=fark['ag_tx_sayi'], ('toplu TX',model,fark)
+                        assert 2*fark['ag_rx_bildirim']<=fark['ag_rx_sayi'], ('toplu RX',model,fark)
+                    for ad in ('ag_profil_rx','ag_profil_tcp'):
+                        fark[ad]=round(fark[ad]/hz,3)
+                    print('TCP PROFIL', model,kip,'KONAK_CPU',round(py_cpu,3),'KONUK saniye ve halkalar',fark,flush=True)
             son=c.heap(),c.bos_cerceve()
             assert son==(heap,bos), (kip,(heap,bos),son)
             c.shutdown()
@@ -175,5 +238,11 @@ def kos(w,kip):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin',type=Path)
-    parser.add_argument('kip',choices=('secenek','olcekli','olceksiz'))
-    a=parser.parse_args();kos(a.dizin.resolve(),a.kip)
+    parser.add_argument('kip',choices=('secenek','olcekli','olceksiz','toplu'))
+    parser.add_argument('--model',choices=('e1000','virtio-net-pci'),default='e1000')
+    parser.add_argument('--toplu-dogrula',action='store_true',help='DMA bildirimlerinin toplandığını doğrula')
+    a=parser.parse_args()
+    if a.kip=='toplu':
+        toplu_onay(a.dizin.resolve())
+    else:
+        kos(a.dizin.resolve(),a.kip,a.model,a.toplu_dogrula)

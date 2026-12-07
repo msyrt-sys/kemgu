@@ -166,7 +166,8 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   kapılarında iki derleyiciyle 22/22 tur geçti.
 - İlk ara takım 16 dk 52 sn, 240 kapı, 18 atlama satırı.
   Yalnız bu iki kapı kırmızı, sıkı bütçe raporu rc=0.
-  Düzeltilmiş commit'in tam takım tekrarı ayrı ağaçta koşuluyor.
+  Düzeltilmiş commit'in ayrı ağaçtaki tam takım tekrarı 17 dk 19 sn,
+  241 kapı, rc=0, 18 atlama satırı ve sıfır geçici dizin. Sıkı bütçe rc=0.
   Bölüm ilk ara takım dahil yaklaşık 26 dk.
 
 ## Bölüm 11 · HTTP istemcisi
@@ -190,3 +191,16 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   Bölümün beş sabotajı derlendi ve QEMU'da rc=1 verdi.
 - HTTP kapısı 179,76 sn, belge kapısı 58,56 sn. Sıkı bütçe,
   ChatGPT köprüsü, kapı-yüzey ve U045 geçti. Bölüm yaklaşık 8 dk.
+
+## Bölüm 13 · TCP verimi
+
+- Ölçekli 64 MiB aktarım e1000'de 1,10–1,14'ten 4,42 MiB/s'ye,
+  virtio-net'te 1,09'dan 4,25–4,33 MiB/s'ye çıktı. e1000 TX/RX
+  bildirimleri yaklaşık 46 bin/46 binden 1.548/1.501'e düştü.
+  TCP seçenekleri, pencere, PCAP SHA-256 ve ölçümde sabit heap geçti.
+- C/self kayıp kapısı, üç tek başına tekrar ve düzeltmeden sonraki
+  koşum geçti. Aynı grupta kopya ACK ve tam ACK sırası doğrulandı.
+  Beş konuk sabotajı ve bir gerçek PCAP örtüşme sabotajı rc=1 verdi.
+- NIC matrisi, USB ağ, temel TCP, IPv4 parçaları, HTTP ve U045 geçti.
+  Paralel TCP seçenek kapısı 51,88 sn, HTTP tekrar kapısı 118,39 sn.
+  Bölüm yaklaşık 31 dk.

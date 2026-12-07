@@ -471,3 +471,80 @@ Sekiz eşzamanlı eski istemci, keep-alive ve Ctrl+C de geçti.
 
 Beş kaynakta işaret sayısı bir ve ELF derleme rc=0. QEMU
 karşılaştırmalarından sonra sabote edilen kullanıcı ELF'leri silindi.
+
+## Bölüm 13 · TCP aktarım profili
+
+QEMU 8.2.2, x86 TCG, yerel Ethernet eşi, 64 MiB, pencere
+ölçeği 2. Kâhin her segmentin sıra numarasını, içeriğini ve ilan
+edilen pencereye sığmasını ölçüyor. Tam akış ile bağımsız PCAP
+yeniden birleştirmesinin SHA-256 özeti
+`9de7fd40017b1af57ae88b1b75ce0efe74b9b464b7a71009ae1b0dfccdb1b814`.
+QEMU CPU süresi `/proc` kullanıcı + sistem süresi, konuk süreleri
+kalibre edilmiş TSC farkı. Python eşinin CPU süresi ayrıca ölçüldü.
+
+| Derleyici, NIC | Önce duvar (sn), 2 ölçüm | Sonra duvar (sn) | Önce → sonra QEMU CPU (sn) | Önce → sonra RX / TCP konuk süresi (sn) |
+|---|---:|---:|---:|---:|
+| C, e1000 | 55,890 / 56,880 | 14,470 | 23,09 → 6,87 | 1,905 / 19,478 → 1,071 / 5,563 |
+| self, e1000 | 58,050 / 57,950 | 14,494 | 37,81 → 7,73 | 1,531 / 34,335 → 1,398 / 6,086 |
+| self, virtio-net | 58,728 / 58,745 | 15,057 | 36,56 → 8,13 | 1,303 / 31,857 → 1,397 / 6,186 |
+
+PCAP'te 5 ms ve üzeri boşluklar arasındaki medyan çıkış grubu
+8 segmentten e1000'de 31, virtio-net'te 32 segmente çıktı.
+Sekiz yuvalı ilk toplama denemesi e1000 TX bildirimini
+46.364'ten 7.019'a düşürdü, ancak aktarım 66,993 saniyeye çıktı.
+Halkalara 32 yuva verildi. Intel alım kuyruğu işlenen grubun
+sonunda bir kez iade ediliyor. Virtio alım ve gönderim halkaları
+32'ye kadar aygıtın sunduğu boyu kullanıyor. Alım ağı ayrıştırıcısı
+DNS, UDP ve TCP için DMA tamponundan çalışıyor, tanılama için
+yalnız son ham çerçeveyi saklıyor. Gönderim L3 hücrelerini doğrudan
+son DMA yuvasına sıkıştırıyor. TCP gönderim halkasının saran
+kopyası en çok iki bitişik aralığa ayrıldı. Sağlama toplamı ve
+kopya, aralık ve dört baytlı hücre kontrolünü bir kez yapıyor.
+USB ECM kendi sıkışık tamponunu koruyor.
+
+Ölçekli son aktarım e1000'de 4,42 MiB/s, virtio-net'te
+4,25 MiB/s. e1000 C TX/RX bildirimleri 46.364/46.363'ten
+1.548/1.501'e, virtio-net self 46.365/5.871'den
+2.955/1.509'a düştü. Eş CPU süresi 4,66–4,93 sn'den
+1,37–1,74 sn'ye indi. Ölçülen temiz akışlarda dört yeniden
+iletimden sıfıra inildi. Ölçeksiz kipte de SYN seçeneğinin yokluğu,
+ilan edilen pencereye uyum, SHA-256 ve bellek eşitliği ölçüldü.
+Bu düşük gecikmeli yerel eşte ölçeksiz son ölçümler 11,07–12,81
+MiB/s. Ağ gecikmesi arttığında iki kipin hız sıralaması bu
+ölçümden çıkarılamaz.
+
+| Sabotaj | Gözlenen fark | Sonuç |
+|---|---|---|
+| Her e1000 TX tanımlayıcısında bildirim | 46.383 çerçeve, 46.383 bildirim. Toplu TX iddiası | rc=1 |
+| Her e1000 RX tanımlayıcısında ek bildirim | 46.353 çerçeve, 47.825 bildirim. Toplu RX iddiası | rc=1 |
+| DMA'ya yazılan yük baytını değiştir | Bağımsız PCAP okuyucusu taşıma sağlamasını reddetti | rc=1 |
+| Her virtio TX tanımlayıcısında bildirim | 46.351 çerçeve, 46.351 bildirim. Toplu TX iddiası | rc=1 |
+| Tam ACK alındığında eski hızlı yeniden iletim isteğini temizleme | Aynı alım grubunun son ACK'sinden sonra yeniden iletim sayacı arttı | rc=1 |
+| HTTP PCAP örtüşmesinde bir bayt değiştir ve taşıma sağlamasını yeniden yaz | 7.579.076 sıra ofsetinde 588 baytlık örtüşme reddedildi | rc=1 |
+
+İlk geniş regresyonda C kayıp akışı 2.796.995 baytta durdu.
+PCAP son yeniden iletim aralıklarının 8 ve 16 sn'ye çıktığını
+gösterdi. Kapının tek başına üç tekrarı 147,07 / 136,94 / 157,28
+sn sürdü ve iki derleyici üçünde de geçti. Artık yeniden
+iletim yalnız çakışan RTT örneğini geçersiz kılıyor. Tam ACK
+aynı RX grubunda daha önce kuyruklanan hızlı yeniden iletim
+isteğini temizliyor. QMP üç kopya ACK ve bir tam ACK'yi aynı
+grupta gönderdi. Eski istek temizlenmediğinde aynı tel dizisi
+yeniden iletim sayacını artırdı. Düzeltilen iki yönlü 4 MiB kayıp
+kapısı C/self 111,58 / 121,81 sn ve her birinde 131 konuk/PCAP
+yeniden iletimiyle geçti.
+
+HTTP regresyonunda C'nin hedef FAT32 dosyaları ve SHA-256
+doğrulandı. Eski PCAP kâhini aynı sırada gelen 588 ve 1.440
+baytlık segmentlerin bütün uzunluklarının eşit olmasını
+bekliyordu. Gerçek kayıtta ortak 588 bayt birebir aynıydı.
+Akış birleştiricisi her ortak baytı doğruluyor ve en uzun
+geçerli aralığı koruyor. Özgün kaydın iki HTTP yanıtı bu
+kâhinle geçti. Çelişen örtüşme sabotajı reddedildi.
+
+ARM için ek denemede eski `calistir_dns_test_arm` hedefi
+yanlışlıkla varsayılan SLIRP DNS yönlendirmesiyle bir kez çalıştı.
+Bu koşum kanıt olarak kullanılmadı. Aynı ARM imajı sadece
+`127.0.0.1` üzerindeki bağımsız DNS eşinden alınan yanıtla KVM'de
+`DNS REPLY OK` verdi. TCP ARM hedefi kapalı yerel SLIRP portuna
+bağlanan mevcut testle geçti.

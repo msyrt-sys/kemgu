@@ -95,9 +95,11 @@ tur() (
         python3 tests/qemu/ag_soket_kahin.py "$w"
     elif [[ "${1:-e1000}" == secenek ]]; then
         python3 tests/qemu/ag_tcp_secenek.py "$w" secenek
+        python3 tests/qemu/ag_tcp_secenek.py "$w" toplu
+        python3 tests/qemu/ag_tcp_secenek.py "$w" olcekli --model virtio-net-pci --toplu-dogrula
     elif [[ "${1:-e1000}" == verim ]]; then
         for nokta in ${NIC_VERIM_KIPI:-olcekli olceksiz}; do
-            python3 tests/qemu/ag_tcp_secenek.py "$w" "$nokta"
+            python3 tests/qemu/ag_tcp_secenek.py "$w" "$nokta" --toplu-dogrula
         done
     elif [[ "${1:-e1000}" == kayip ]]; then
         python3 tests/qemu/ag_tcp_kayip.py "$w"
@@ -130,7 +132,7 @@ derleyiciler=(${NIC_DERLEYICILER:-build/kemgu build/codegen})
 # Yalnız bağımsız çalışma dizini ve Eş/SLIRP ağ ucu kullanan uzun
 # senaryoların C/self turlarını birlikte başlat. Öteki çağrılar seri kalır.
 case "${1:-e1000}" in
-    kayip|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk)
+    kayip|secenek|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk)
         if [[ ${#derleyiciler[@]} == 2 && ${NIC_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
             calisma_iki_tur NIC build/nic_gunluk tur "${derleyiciler[@]}" "$@"
             exit $?

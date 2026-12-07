@@ -306,7 +306,7 @@ işlev pat_gop_kur(d: &değişken CerceveAyirici, b: UefiBilgi) -> sonuç<mantı
 
 // Mevcut alçak PMM 4 GiB altında kalır. UEFI'nin yalnız ConventionalMemory,
 // WB özellikli tam bir 2 MiB penceresini NIC için bağımsız ayırıcıya veririz.
-işlev uefi_nic_ust_dma() -> sonuç<tam64,metin> {
+işlev uefi_nic_ust_dma(sayfa: tam32) -> sonuç<tam64,metin> {
     eşleş uefi_bilgi() { hata(e) => { ver hata(e); } tamam(b) => {
         değişken ham: tam64 = dizi_al(b.alan,9);
         değişken adim: tam64 = dizi_al(b.alan,11);
@@ -335,7 +335,7 @@ işlev uefi_nic_ust_dma() -> sonuç<tam64,metin> {
                     değişken xs: Dizi<BellekBolgesi> = [BellekBolgesi {taban:a,uzunluk:2097152,tur:1}];
                     eşleş cerceve_yeni(xs) { hata(e) => { ver hata(e); } tamam(h) => {
                         değişken havuz: CerceveAyirici = h;
-                        eşleş ayir_ardisik(&değişken havuz,11) { hiç => { ver hata("NIC ust RAM yetmedi"); } değer(t) => { ver tamam(t); } }
+                        eşleş ayir_ardisik(&değişken havuz,sayfa) { hiç => { ver hata("NIC ust RAM yetmedi"); } değer(t) => { ver tamam(t); } }
                     } }
                 }
             }
