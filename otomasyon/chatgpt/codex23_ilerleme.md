@@ -351,3 +351,18 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Bulgularda 85 sabotaj ve karşı ölçüm tek tabloda toplandı.
   Her satırda bölüm, kapı, yapılan değişiklik, kâhinin
   yakaladığı sonuç ve çıkış durumu yer alıyor.
+
+## Bölüm 25 · Regresyon
+
+- İki ardışık sıkı tam takım 240/240 kapı geçti. 19 dk 24 sn
+  ve 18 dk 56 sn. Takım ve bütçe raporları rc=0, geçici dizin yok.
+- Bölüm 1 yük taraması, 18 CPU işçisiyle 75 karar verdi. 32 dk
+  14 sn, 73 yeşil ve 2 kırmızı. Altı açılış ilk örnekte sınırın
+  altında. ARM üst bellek alt senaryosunda 30 atlama satırı.
+- Güç kâhini PS/2 tuş tüketimini bekliyor. Kayıplı TCP sürücüsü,
+  önünde onaysız veri olan yeni kesitle RTT ölçmüyor. İki derleyiciyle
+  üç TCP sürücü testi geçti. Eski RTT seçimi regresyon testinde rc=19.
+- Her iki düzeltme de üçer tekil ve 18 işçiyle üçer tekrarda geçti.
+  Güç tekil 36,67–37,06 sn, yüklü 45,25–50,64 sn. TCP tekil
+  145,78–155,21 sn, yüklü 150,59–164,39 sn. U045 sıfır, C uyarısı
+  sıfır, kapı bütçe, kayıt ve yüzey denetimleri geçti. Bölüm 90 dk sürdü.

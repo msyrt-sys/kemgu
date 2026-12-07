@@ -329,7 +329,8 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
     eğer ilerle>0 {
         s.sonraki=tcp_sira(s.sonraki+(ilerle olarak tam64));
         eğer s.alarm==0 { s.alarm=ms+s.rto; }
-        eğer s.olcum_ms==0 { s.olcum_ms=ms; s.olcum_bas=seq; s.olcum_son=s.sonraki; }
+        // Zaman damgası yoksa öndeki kayıp kesit, birikimli ACK ölçümünü şişirebilir.
+        eğer s.olcum_ms==0 ve (s.damgali veya s.una==seq) { s.olcum_ms=ms; s.olcum_bas=seq; s.olcum_son=s.sonraki; }
     }
     s.onay=yanlış; s.ack_ms=0; ver boy;
 }

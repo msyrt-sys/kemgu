@@ -1,6 +1,9 @@
 """FADT ham RAM karşılaştırması + gerçek reset/kapanış; -no-reboot zorunlu."""
 import os,re,struct,hashlib
 from subprocess import TimeoutExpired
+from types import SimpleNamespace
+
+from dalga12_kahin import Console
 from uefi_kabuk_kahin import keys
 
 def denetle(command,dump,w,descriptors,text,serial,p):
@@ -30,16 +33,21 @@ def denetle(command,dump,w,descriptors,text,serial,p):
         assert serial.read_bytes()[start:]==prefix
     tail={'yenidenbaslat':b'GUC YENIDENBASLAT FADT\n','8042':b'GUC YENIDENBASLAT 8042\n','uclu':b'GUC YENIDENBASLAT UCLU\n','kapat':'Sistem kapatılıyor.\n'.encode()}[mode]
     expected=prefix+tail;before=hashlib.sha256((w/'disk.img').read_bytes()).hexdigest() if not direct else None
-    schema=command('query-qmp-schema');allowed=next({m['name'] for m in e['members']} for e in schema if any(m.get('name')=='apostrophe' for m in e.get('members',[])))
-    def press(c):
-        key,shift=keys(c);assert key in allowed and not shift
-        command('input-send-event',{'events':[{'type':'key','data':{'down':v,'key':{'type':'qcode','data':key}}} for v in (True,False)]})
-
+    if not direct:
+        konsol=Console(w,SimpleNamespace(call=command),p,serial,disk='NVMe')
+        # Her tuş bırakması PS/2 halkasında tüketildikten sonra yeni tuşa geç.
+        for c in request:
+            key,shift=keys(c)
+            assert not shift
+            konsol.vurus(key)
     try:
-        if direct:press('r')
+        if direct:
+            command('input-send-event',{'events':[
+                {'type':'key','data':{'down':basili,'key':{'type':'qcode','data':'r'}}}
+                for basili in (True,False)
+            ]})
         else:
-            for c in request:press(c)
-            press('\n')
+            konsol.vurus('ret')
     except (AssertionError,BrokenPipeError,ConnectionResetError):
         # Reset son key komutunun QMP yanıtından önce gelebilir; aşağıda çıkış/seri tamlığı zorunlu.
         pass

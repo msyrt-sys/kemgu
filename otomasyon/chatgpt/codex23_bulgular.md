@@ -995,3 +995,86 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | 22 | ARM çift derleyicili KVM kabuk paritesi | Düzenleyici geri almasını atla | FAT dosyasında `Yikinci` yerine `XYikinci` | rc=1 |
 | 22 | ARM çift derleyicili KVM kabuk paritesi | İş çıktısını doğrudan UART'a yaz | `arka` istemden sonra kendiliğinden göründü | rc=1 |
 | 22 | ARM çift derleyicili KVM kabuk paritesi | ESP yazma kontrollerini atla | Ayrı sentetik ESP'ye yönlendirme reddedilmedi | rc=1 |
+| 25 | TCP kayıp sürücü testi | Önünde onaysız veri olan yeni kesiti RTT örneği seç | Birikimli ACK kurtarma gecikmesini RTT tahmini saydı, birim çıkışı 19 | rc=19 |
+
+## Bölüm 25 · regresyon
+
+Sıkı bütçeyle `make -k -j10 --output-sync=target test_tumu_olcum`
+iki ardışık turda 240/240 kapıyı geçti. Duvar süreleri 19 dk 24 sn
+ve 18 dk 56 sn. İki turda da takım ve sıkı rapor rc=0, geçici
+derleme dizini sıfır. Günlükler `build/dalga23/bolum25-tam-{1,2}.*`.
+
+Bölüm 20 tabanının ayrık açılış tekrarlarında üç takım ve üç
+sıkı rapor kararı da rc=0. Sırasıyla C host medyanları
+593,0 / 591,8 / 597,7 ms, self-host medyanları 713,0 / 721,7 /
+709,6 ms. Bunlar çekişmeli ara takım açılışından ayrı ölçümlerdir.
+
+- İlk yük taramasında güç kapısının self-host `yenidenbaslat`
+  komutu, yoğun QMP tuş dizisi sonrası `HATA bilinmeyen komut`
+  üretti. Kâhin artık iki PS/2 tarama baytının tüketimini gözleyip
+  sonraki harfi veriyor. Tam seri çıktı, tek açılış, QEMU çıkış
+  kodu ve disk SHA-256 karşılaştırması korunuyor.
+- Kayıplı TCP'nin üçüncü C turu 2.797.319 baytta kaldı. PCAP
+  yeniden iletim aralıklarını yaklaşık 6,8, 13,6 ve son olarak
+  27,1 sn kaydetti. Yeniden iletilen ön kesit, ardındaki yeni
+  kesitin birikimli onayını geciktiriyor ve mevcut seçim bu
+  beklemeyi RTT sayıyordu. Zaman damgasız akış için yeni örnek
+  yalnız gönderim sırasında onay kuyruğunun başındaki kesitten
+  başlatılıyor. Karn iptali ve geçerli yeni ölçümde RTO'nun düşmesi
+  korunuyor. Birim testi, eski seçimle rc=19 ve yeni seçimle
+  rc=0 verdi. Tel kaydı `build/dalga23/bolum25-tcp-ilk-kirmizi.pcap`.
+  [RFC 6298 §3 ve §5](https://www.rfc-editor.org/rfc/rfc6298.html#section-3)
+
+### 18 işçiyle tarama
+
+Bölüm 1 planı 32 dk 14 sn'de tamamlandı. 75 kararın 73'ü geçti.
+Tablodaki 30 atlama satırı ARM üst bellek alt senaryosuna ait.
+KVM zaman ve SMP kapıları çalıştı. Altı açılış kararı da ilk
+ölçümde geçti. C host medyanları 648,1 / 652,1 / 644,5 ms,
+self-host 861,9 / 869,7 / 874,5 ms. Sınır 900 ms.
+
+| Kapı | Tur | Kırmızı | Atlama satırı | Duvar (sn) | Sakin tekrar |
+|---|---:|---:|---:|---:|---:|
+| `calistir_arm_smp_saglamlik` | 3 | 0 | 15 | 28,64–32,84 | 0 |
+| `calistir_arm_zaman_orani` | 3 | 0 | 15 | 27,04–31,45 | 0 |
+| `calistir_bm_x86_acilis_suresi` (`codegen`) | 3 | 0 | 0 | 72,26–76,88 | 0 |
+| `calistir_bm_x86_acilis_suresi` (`kemgu`) | 3 | 0 | 0 | 63,66–68,08 | 0 |
+| `calistir_bm_x86_ag_l3` | 3 | 0 | 0 | 55,28–61,07 | 0 |
+| `calistir_bm_x86_ag_parca` | 3 | 0 | 0 | 49,85–52,87 | 0 |
+| `calistir_bm_x86_guc` | 3 | 1 | 0 | 44,26–64,08 | 0 |
+| `calistir_bm_x86_nic_matris` | 3 | 0 | 0 | 105,16–122,97 | 0 |
+| `calistir_bm_x86_ntp` | 3 | 0 | 0 | 20,83–21,83 | 0 |
+| `calistir_bm_x86_program15` | 3 | 0 | 0 | 71,11–77,71 | 0 |
+| `calistir_bm_x86_smp_ap` | 3 | 0 | 0 | 58,66–60,87 | 0 |
+| `calistir_bm_x86_smp_saglamlik` | 3 | 0 | 0 | 34,66–43,68 | 0 |
+| `calistir_bm_x86_smp_surec_boru` | 3 | 0 | 0 | 212,87–222,47 | 0 |
+| `calistir_bm_x86_smp_tik` | 3 | 0 | 0 | 57,86–62,70 | 0 |
+| `calistir_bm_x86_smp_tlb` | 3 | 0 | 0 | 118,56–136,19 | 0 |
+| `calistir_bm_x86_tcp_kayip` | 3 | 1 | 0 | 153,60–161,80 | 0 |
+| `calistir_bm_x86_tcp_temel` | 3 | 0 | 0 | 34,84–37,65 | 0 |
+| `calistir_bm_x86_tcp_verim_self_olcekli` | 3 | 0 | 0 | 39,65–41,66 | 0 |
+| `calistir_bm_x86_usb` | 3 | 0 | 0 | 11,81–12,42 | 0 |
+| `calistir_bm_x86_usb_ag` | 3 | 0 | 0 | 122,14–126,97 | 0 |
+| `calistir_bm_x86_usb_hub` | 3 | 0 | 0 | 80,91–86,09 | 0 |
+| `calistir_x86_rtc_fat` | 3 | 0 | 0 | 39,27–43,28 | 0 |
+| `calistir_x86_usb_cikar_tak` | 3 | 0 | 0 | 71,10–74,71 | 0 |
+| `calistir_x86_usb_cok_uc` | 3 | 0 | 0 | 42,85–45,67 | 0 |
+| `calistir_x86_usb_matris` | 3 | 0 | 0 | 93,72–101,54 | 0 |
+
+Güç kapısının tekil tekrarları 37,06 / 36,75 / 36,67 sn.
+Her birinde C ve self-host `yenidenbaslat`, `kapat`, 8042
+ve üçlü hata senaryoları geçti. Ham süre ve seri karşılaştırmaları
+`build/dalga23/bolum25-guc-tek-{1,2,3}.*` altında.
+18 işçiyle sonraki üç karar da yeşil, 46,63 / 50,64 / 45,25 sn.
+
+Kayıplı TCP'nin tekil tekrarları 148,08 / 155,21 / 145,78 sn.
+C ve self-host her turda iki yöne 4.194.304 bayt aktardı.
+Konuk ve bağımsız PCAP SHA-256 değeri `fd9565e7e4f3b08e85dee2ccabed09e07c3e34756de9d801dd6c44455135090b`.
+Yeniden iletim ve sabit kaynak kontrolleri geçti. Ham ölçümler
+`build/dalga23/bolum25-tcp-tek-{1,2,3}.*` altında.
+18 işçiyle sonraki üç karar da yeşil, 150,59 / 164,39 / 153,98 sn.
+
+| Kapı | İlk yük taraması | Düzeltme sonrası tekil tekrar | Düzeltme sonrası 18 işçi |
+|---|---:|---:|---:|
+| Güç | 1 kırmızı / 3 | 0 kırmızı / 3 | 0 kırmızı / 3 |
+| Kayıplı TCP | 1 kırmızı / 3 | 0 kırmızı / 3 | 0 kırmızı / 3 |
