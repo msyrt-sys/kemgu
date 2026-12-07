@@ -697,3 +697,22 @@ okuma süresi 5,068/22,791 sn.
 |---|---|---|
 | 16 MiB akış sınırını geri getir | İlk 64 MiB açma isteği konukta çıkış 14 üretti | rc=1 |
 | NVMe dosyasına AHCI veri etiketi yaz | Konuk denetimi geçti. Bağımsız kâhin NVMe'nin yanlış SHA-256 özetini reddetti | rc=1 |
+
+## Bölüm 17 · USB sıcak takma ve çıkarma
+
+Fare hub'ın üçüncü portuna QMP ile eklendi. Konuk `sis_fare_bekle`
+ile gerçek HID hareketinde `dx=12` aldı. Sökme sonrası port hem
+QEMU envanterinden hem konuk xHCI ağacından çıktı. Klavye
+takma, PS/2'ye dönüş ve yeniden takılan klavyeden komut
+alma iki derlemede de geçti.
+
+Bağımsız açılışta aynı kullanıcı süreci eski FAT32 dosya
+tanımlayıcısını kapatmadan USB depoyu söktü ve yeniden taktı.
+Eski tanımlayıcı iki okumada da `EIO` verdi. Yeni bağlamadan
+açılan tanımlayıcı aynı dosyanın ilk dokuz baytını okudu.
+Etkin `READ(10)` ortasında çıkarma ayrı açılışta korundu.
+
+| Sabotaj | Ölçüm | Sonuç |
+|---|---|---|
+| Açık dosya için USB sökme hatasını sıfıra çevir | Konuk `USB FD ACIK` sonrası çıkış 13 verdi | rc=1 |
+| HID fare hareketinin yönünü ters çevir | Gerçek QMP hareketinde konuk çıkış 17 verdi | rc=1 |

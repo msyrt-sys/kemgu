@@ -249,3 +249,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - Birleşik disk kapısı 204,87 sn'de geçti. %20 payla bütçe
   246 sn. Bellek çerçevesi, C/self-host IR, belge, U045 ve
   kapı-yüzey denetimleri geçti. Bölüm yaklaşık 10 dk sürdü.
+
+## Bölüm 17 · USB sıcak takma ve çıkarma
+
+- QMP ile klavye, fare ve depo takma/çıkarma C ve self-host
+  ile geçti. Konuk fare hareketinin `dx=12` olduğunu doğruladı.
+- Depo sökülürken açık dosya `-5` verdi. Aynı medya yeniden
+  bağlanınca eski tanımlayıcı yine `-5`, yeni tanımlayıcı
+  beklenen baytları verdi. Etkin `READ(10)` sırasında çıkarma
+  kapısı da ayrı açılışta geçti.
+- İki sabotaj derlendi ve QEMU'da rc=1 verdi. Kapı 30,45 sn.
+  Kapı-yüzey ve U045 geçti. Bölüm yaklaşık 12 dk sürdü.
