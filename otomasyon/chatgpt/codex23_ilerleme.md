@@ -82,3 +82,19 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   yeşil. ESP'nin bölüm SHA-256 özeti eşleşti. U045 sıfır.
 - Son aşamanın önceki hatayı örtmesi sabotajı derlendi (rc=0)
   ve QEMU kâhininde rc=1 verdi. Bölüm yaklaşık 4 dk.
+
+## Bölüm 5 · betikler ve ortam
+
+- `calistir [-e] betik.ks`, satır başı yorumları, CRLF ve
+  son satırı satır sonu baytı olmadan işliyor. `-e`, kabuk
+  ve kullanıcı programı hatalarında duruyor.
+- `ayarla AD=deger`, `ortam`, `$AD`, `$?` ve yeniden açılışta
+  `/ev/.kabukrc` C ve self-host QEMU kâhinlerinde geçti.
+  Dosya adı ve boru argümanı genişletmesi de ölçüldü.
+- Ortam, çıkış kodu, durma ve açılış profili sabotajları
+  derlendi ve ilgili QEMU karşılaştırmasında rc=1 verdi.
+  U045 sıfır.
+- Ara takım 16 dk 21 sn, 240 kapı, rc=2. Tek kırmızı
+  `calistir_bm_x86_belge15`, eksik yardım satırları düzeltildikten
+  sonra C ve self-host ile 6 örnek ve 51 komutta geçti. Düzeltme
+  sonrası tam takım aynı commit'ten ayrı çalışma ağacında yinelenecek.

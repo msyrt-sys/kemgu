@@ -202,3 +202,32 @@ ve `sonuc` çıktısında 2 bekliyor. Sağlıklı borudan sonra 0,
 normal ve eklemeli yazmada dosya baytları, başarısız ESP yazmasında
 bölümün SHA-256 özeti doğrulandı. Son aşamanın önceki kodu örttüğü
 sabotajda `grep -Fc` 1, derleme rc=0, kâhin rc=1 verdi.
+
+## Bölüm 5
+
+VARSAYIM olarak `-e` ilk hatada durma seçeneği, varsayılan
+kip ise hata satırını gösterip devam etme olarak seçildi.
+Ortam adları ASCII harf veya alt çizgiyle başlar. Kabuk 64
+değişken, 64 KiB betik ve sekiz iç içe betik çağrısı kabul eder.
+
+C ve self-host ile yorum, CRLF, sonlandırılmamış son satır,
+başarısız kullanıcı ELF'i, iç içe betik sınırı ve `/ev/.kabukrc`
+yeniden açılışı ölçüldü. FAT32 kâhini `durum.txt` ve
+`/.kabukrc` dosyalarının beklenen baytlarını doğruladı.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| Ortam aramasını devre dışı bırak | `echo $AD` boş çıktı verdi | rc=1 |
+| Çıkış kodunu sıfırla | Hatalı komuttan sonra `echo $?` 1 yerine 0 dedi | rc=1 |
+| `-e` hatasını yoksay | Betik duracağı yerden sonraki satırları da yazdı | rc=1 |
+| Açılış profilini atla | Yeniden açılışta `echo $YUK` boş çıktı verdi | rc=1 |
+
+İlk üç kaynak kopyasındaki satır sonu sabotaj işareti ayrıştırmayı
+bozdu. İşaret ayrı satıra taşınınca dört sabotaj da derlendi.
+`grep -Fc` her kaynakta 1 verdi. Kırmızı kararlar düzeltilen dört
+QEMU koşumundan, sabotaj nesneleri ve ELF'leri silindi.
+
+İlk ara takımda `calistir_bm_x86_belge15` yeni `ayarla` ve `ortam`
+komutları ile `calistir` açıklamasını mimari belgesindeki yardım
+tablosuyla eşleştiremedi. Tablo güncellendi. Altı kaynak örneği
+ve 51 komut C ve self-host QEMU turlarında geçti.

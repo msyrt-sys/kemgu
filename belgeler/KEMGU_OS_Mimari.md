@@ -61,7 +61,9 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
-| `calistir` | calistir &lt;yol&gt; [argüman] ELF dosyasını çalıştırır. |
+| `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks bir betik çalıştırır. -e ilk hatada durur. |
+| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
+| `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
