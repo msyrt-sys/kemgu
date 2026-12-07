@@ -100,7 +100,7 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu &lt;port&gt; &lt;dizin&gt; dizini HTTP ile sunar. Ctrl+C ile kapanır. |
+| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 

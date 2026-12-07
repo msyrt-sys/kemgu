@@ -18,7 +18,7 @@ from pcap_oku import pcap_kayitlari
 from uefi_kabuk_kahin import keys
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
-from surec_imaj import imajlar
+from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
 
 BUYUK = bytes((i * 43 + i // 197) & 255 for i in range(65536)) * 128
@@ -251,10 +251,10 @@ def tel_dogrula(pcap,port):
 
 def sunucu_kos(w):
     dosyalar={f'd{i}.bin':bytes([i+51])* (1801+i*3491) for i in range(8)}
-    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),**dosyalar}
+    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'webbuyuk.bin':BUYUK,**dosyalar}
     usb,nvme,sata=imajlar(w,program)
     pcap=w/'http-sunucu.pcap'
-    net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131',
+    net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
          '-device','e1000,netdev=n0','-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
     with boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
         c=HttpKonsol(w,q,p,seri)
@@ -302,6 +302,38 @@ def sunucu_kos(w):
         c.key('ctrl',True); c.key('c',True); c.key('c',False); c.key('ctrl',False)
         wait_for(p,lambda:seri.read_bytes()[ilk:].endswith(b'KABUK_HAZIR\n'),seconds=12)
         assert b'HTTP 403 Forbidden GET ' in seri.read_bytes()[ilk:]
+        bekle('HTTP sunucu TCP yuvalarının iadesi',lambda:int.from_bytes(c.mem(c.symbols['ag_tcp_etkin'],4),'little'),
+              lambda n:n==0,sure=18,aralik=.05,surec=p)
+
+        c.expected=c.output()
+        def olmayan(veri):
+            assert re.fullmatch(rb'sunucu dizin bulunamadi\n\[sunucu\.elf pid=\d+ cikis=1\]\n',veri),veri
+        c.run('sunucu http /ev/yok',olmayan)
+        yeni=int(re.search(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+8080',yon)[1])
+        ilk=seri.stat().st_size
+        c.input('sunucu http /ev')
+        wait_for(p,lambda:b'HTTP dinliyor 8080\n' in seri.read_bytes()[ilk:],seconds=20)
+
+        def curl(yol, durum):
+            sonuc=subprocess.run(['curl','--noproxy','*','--silent','--show-error','--path-as-is',
+                                  '--connect-timeout','5','--max-time','55','--output','-',
+                                  '--write-out','%{http_code}',f'http://127.0.0.1:{yeni}{yol}'],
+                                 capture_output=True,check=True)
+            assert sonuc.stdout[-3:]==durum,(yol,sonuc.stdout[-80:])
+            return sonuc.stdout[:-3]
+
+        liste=curl('/',b'200')
+        assert {b'BIN/',b'NOTLAR/'}<=set(liste.splitlines()),liste
+        assert curl('/notlar/g%C3%BCnl%C3%BCk.txt',b'200')==GUNLUK
+        assert curl('/yok.txt',b'404')==b''
+        assert curl('/%2e%2e/gizli',b'403')==b''
+        assert curl('/%C0%AFgizli',b'403')==b''
+        veri=curl('/bin/webbuyuk.bin',b'200')
+        ozet=hashlib.sha256(veri).hexdigest()
+        assert len(veri)==len(BUYUK) and ozet==hashlib.sha256(BUYUK).hexdigest(),(len(veri),ozet)
+        print('HTTP /ev curl',len(veri),ozet,'dizin, UTF-8, 403/404',flush=True)
+        c.key('ctrl',True); c.key('c',True); c.key('c',False); c.key('ctrl',False)
+        wait_for(p,lambda:seri.read_bytes()[ilk:].endswith(b'KABUK_HAZIR\n'),seconds=12)
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP sunucu heap/boş çerçeve',once,son,flush=True)

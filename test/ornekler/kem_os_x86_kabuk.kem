@@ -3486,7 +3486,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"cozumle") { ekran_cift_yaz("cozumle <ad> IPv4 adresini DNS ile çözer."); ver tamam(doğru); }
     eğer bm_esit(ad,"nc") { ekran_cift_yaz("nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler."); ver tamam(doğru); }
     eğer bm_esit(ad,"indir") { ekran_cift_yaz("indir <http-url> <dosya> HTTP gövdesini diske veya geçici dosya sistemine yazar."); ver tamam(doğru); }
-    eğer bm_esit(ad,"sunucu") { ekran_cift_yaz("sunucu <port> <dizin> dizini HTTP ile sunar. Ctrl+C ile kapanır."); ver tamam(doğru); }
+    eğer bm_esit(ad,"sunucu") { ekran_cift_yaz("sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. Ctrl+C ile kapanır."); ver tamam(doğru); }
     eğer bm_esit(ad,"tftp") { ekran_cift_yaz("tftp al <ip> <uzak> <yerel> indirir. tftp gonder <ip> <yerel> <uzak> gönderir."); ver tamam(doğru); }
     eğer bm_esit(ad,"paket") { ekran_cift_yaz("paket guncelle <url> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."); ver tamam(doğru); }
     ver hata("yardim konusu bulunamadi");

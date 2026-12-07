@@ -442,3 +442,32 @@ başlık denemeleri 1.155 ve 1.166, gövde denemeleri 1.142 ve
 
 Beş sabotajın işaret sayısı bir ve derlemesi rc=0. Sabote
 edilen kullanıcı ELF'leri ve üretilen nesne dosyaları silindi.
+
+## Bölüm 12
+
+`sunucu http /ev` varsayılan 8080 portunu kullanıyor. Açık
+port belirten eski çağrı da aynı sunucuya giriyor. Konakta
+yalnız `127.0.0.1` QEMU hostfwd üzerinden `curl` ile istek yapıldı.
+Var olmayan dizin sunucu açılırken hata verdi. Mevcut dizinin
+listesi, eksik dosyada 404 ve iki bozuk yolda 403 doğrulandı.
+
+İlk QEMU turunda `/notlar/g%C3%BCnl%C3%BCk.txt` 403 döndü.
+Yüzde çözücü yüzde kodunu Unicode karakteri olarak değil önce
+bayt olarak topluyor. UTF-8 çözümünün özgün baytlarla geri
+dönüşü doğrulanıyor. Yüzde kodlu ayırıcılar, ikinci yüzde
+çözümü, denetim baytları ve geçersiz UTF-8 reddediliyor.
+Konuk `günlük.txt` içeriğini ve 8.388.608 baytlık dosyayı
+`curl` ile iki derleyicide de sundu. Büyük dosyanın SHA-256
+özeti `1c9f2482f5b03efac6b414668dd3263702fa646d8cf9522d6c0b79a9a3f4c82f`.
+Sekiz eşzamanlı eski istemci, keep-alive ve Ctrl+C de geçti.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| Varsayılan portu 8081 yap | 8080 dinleme bildirimi gelmedi | rc=1 |
+| `/ev` dizin yanıtını değiştir | `/` 200 yerine 403 | rc=1 |
+| Olmayan dosyayı başarılı say | `/yok.txt` 404 yerine 200 | rc=1 |
+| UTF-8 baytlarını reddet | Yüzde kodlu Türkçe dosya 403 | rc=1 |
+| Büyük dosyanın gövdesini değiştir | Boy aynı, SHA-256 farklı | rc=1 |
+
+Beş kaynakta işaret sayısı bir ve ELF derleme rc=0. QEMU
+karşılaştırmalarından sonra sabote edilen kullanıcı ELF'leri silindi.

@@ -180,3 +180,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - C ve self-host HTTP kapısı 139,97 sn. Sıkı bütçe, kapı-yüzey
   ve U045 geçti. Beş sabotaj derlendi, QEMU'da rc=1 verdi.
   Bölüm yaklaşık 6 dk.
+
+## Bölüm 12 · HTTP sunucusu
+
+- `sunucu http /ev`, QEMU hostfwd üzerinden `curl` ile 8080
+  portunda doğrulandı. Dizin listesi, Türkçe dosya, 404 ve
+  bozuk yollara 403, 8 MiB gövde ve Ctrl+C iki derleyicide geçti.
+- Sunucu yüzde kodlu yolu UTF-8 baytları olarak çözüyor.
+  Bölümün beş sabotajı derlendi ve QEMU'da rc=1 verdi.
+- HTTP kapısı 179,76 sn, belge kapısı 58,56 sn. Sıkı bütçe,
+  ChatGPT köprüsü, kapı-yüzey ve U045 geçti. Bölüm yaklaşık 8 dk.

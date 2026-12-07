@@ -1,4 +1,5 @@
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel işlev http_satir_sonu(once: tam32,son: tam32) -> mantıksal { ver once==13 ve son==10; }
 genel yapı HttpBaslik {
     genel kod: tam32; genel boy: tam64; genel parcali: mantıksal; genel kapat: mantıksal;
@@ -143,26 +144,33 @@ genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
         değişken c: tam32=47; eğer i<n { c=http_bayt(hedef,i); }
         eğer c==47 veya c==63 {
             eğer i==bas ve i<n ve c!=63 { ver hata("bos yol bileseni"); }
-            değişken parca: metin=""; değişken j: tam32=bas; değişken blok: tam32=j;
+            değişken baytlar: Dizi<dtam8> = []; değişken j: tam32=bas;
             iken j<i {
                 değişken b: tam32=http_bayt(hedef,j);
                 eğer b==37 {
                     eğer j+2>=i { ver hata("yuzde kodu"); }
                     değişken bir: tam32=http_hane(http_bayt(hedef,j+1)); değişken iki: tam32=http_hane(http_bayt(hedef,j+2));
                     eğer bir<0 veya iki<0 { ver hata("yuzde kodu"); }
-                    parca=metin_birlestir(parca,http_kes(hedef,blok,j));
                     b=bir*16+iki;
                     // VFS ayıracı ve ikinci bir yüzde çözümü dosya adına giremez.
                     eğer b==47 veya b==37 { ver hata("kodlu ayirac"); }
-                    eğer b<32 veya b>=127 { ver hata("desteklenmeyen ad"); }
-                    parca=metin_birlestir(parca,kod_metin(b)); j=j+2; blok=j+1;
+                    j=j+2;
                 }
-                eğer b<32 veya b>=127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124 { ver hata("dosya adi"); }
+                eğer b<32 veya b==127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124 { ver hata("dosya adi"); }
+                dizi_ekle(baytlar,b olarak dtam8);
                 j=j+1;
             }
-            parca=metin_birlestir(parca,http_kes(hedef,blok,i));
-            değişken uzun: tam32=metin_uzunluk(parca);
+            değişken uzun: tam32=dizi_boyut(baytlar);
             eğer uzun>0 {
+                eğer uzun>255 { ver hata("uzun yol bileseni"); }
+                değişken parca: metin=utf8_kodla(utf8_bayt_coz(baytlar,0,uzun));
+                // Bozuk ya da fazla uzun UTF-8 biçimi çözülünce aynı baytları vermez.
+                eğer metin_uzunluk(parca)!=uzun { ver hata("UTF-8 yol bileseni"); }
+                j=0;
+                iken j<uzun {
+                    eğer http_bayt(parca,j)!=((dizi_al(baytlar,j) olarak tam32)&255) { ver hata("UTF-8 yol bileseni"); }
+                    j=j+1;
+                }
                 // FAT kısa/uzun ad eşlemesinde sondaki nokta veya boşluk belirsizdir.
                 eğer http_bayt(parca,uzun-1)==46 veya http_bayt(parca,uzun-1)==32 { ver hata("yol bileseni"); }
                 eğer metin_uzunluk(yol)>0 { yol=metin_birlestir(yol,"/"); }
