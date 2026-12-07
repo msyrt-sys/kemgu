@@ -1,0 +1,7 @@
+// [D-925] G49 fikstür modülü: OPAK yapılar çeşit payload'ında, sonuç yükünde ve yapı alanında.
+genel yapı opak K { x: tam32; genel y: tam32; genel ks: Dizi<K>; }
+genel çeşit Kab { Bos, Dolu(K), Iki(tam32, K) }
+genel yapı Tasiyici { genel durum: Kab; }
+genel işlev yap() -> sonuç<K, metin> { değişken d: Dizi<K> = []; ver tamam(K { x: 1, y: 2, ks: d }); }
+genel işlev kab() -> Kab { değişken d: Dizi<K> = []; ver Kab::Dolu(K { x: 1, y: 2, ks: d }); }
+genel işlev tasiyici() -> Tasiyici { ver Tasiyici { durum: kab() }; }

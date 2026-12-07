@@ -1,0 +1,24 @@
+// [D-925] G49: self'in yapı tipi kör noktaları — C ile birebir T045.
+// (a) çeşit payload deseni (skrutini bağlama ve alan erişimi), (b) aynı işlevde aynı adlı desen bağlamaları,
+// (c) desen bağlamasının alanı üzerinden döngü. Pozitif: `genel y` erişimleri temiz.
+kullan g49_mod::{ yap, kab, tasiyici, K, Kab, Tasiyici };
+işlev main() -> tam32 {
+    değişken k: Kab = kab();
+    eşleş k { Kab::Bos => { ver 0; } Kab::Dolu(u) => { ver u.x + u.y; } Kab::Iki(n, w) => { ver n + w.y; } }
+}
+işlev alan_skrutini() -> tam32 {
+    değişken t: Tasiyici = tasiyici();
+    eşleş t.durum { Kab::Dolu(u) => { ver u.x; } _ => { ver 0; } }
+}
+işlev ayni_ad() -> tam32 {
+    eşleş yap() { hata(e) => { ver 0; } tamam(f) => { ver f.x; } }
+    eşleş yap() { hata(e) => { ver 0; } tamam(f) => { ver f.y; } }
+}
+işlev dongu() -> tam32 {
+    değişken s: tam32 = 0;
+    eşleş yap() { hata(e) => { ver 0; } tamam(m) => { için g: m.ks { s = s + g.y + g.x; } } }
+    değişken ys: Dizi<tam32> = [1, 2];
+    için g: ys { s = s + g; }
+    eşleş yap() { hata(e) => { ver 0; } tamam(m) => { için g: m.ks { s = s + g.x; } } }
+    ver s;
+}
