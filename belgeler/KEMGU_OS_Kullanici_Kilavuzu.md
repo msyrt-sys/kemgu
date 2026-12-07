@@ -137,6 +137,22 @@ yalnız `127.0.0.1` üzerinde açılan yönlendirilmiş porttan
 dizin listesini ve dosyaları alır. Olmayan dosya 404
 verir. `Ctrl+C` sunucuyu durdurur.
 
+## Yerel paket deposu
+
+Yerel depo dizini bir `paketler.txt` bildirimi ve bildirimin
+işaret ettiği ELF dosyalarını içerir. Her satır paket adını,
+sürümünü, ELF adını, bayt uzunluğunu ve SHA-256 özetini taşır.
+Paket aracı kurulumdan önce dosyanın boyunu ve özetini doğrular.
+Bu oturum, çalışma dizini `/ev` olan bir x86 kabuğunda çalışır.
+
+```text
+paket guncelle ./depo
+paket liste
+paket kur hesapla
+hesapla 44-2
+paket kaldir hesapla
+```
+
 ## ARM seri kabuğu
 
 ARM64 seri kabuğunda `/ev` yazılabilir köke işaret eder.
@@ -164,4 +180,5 @@ duzenle GIRDI/ESKI.TXT
 | Ekran geçmişi ve hata rengi | `calistir_x86_erken_gop` | [gop_konsol_kahin.py](../tests/qemu/gop_konsol_kahin.py) |
 | Arka plan, iş durumu, ön plan, sonlandırma ve Slirp adresi | `calistir_bm_x86_cok_surec_arka` | [is_kahin.py](../tests/qemu/is_kahin.py) |
 | HTTP istemcisi, sunucu, 404 ve Ctrl+C | `calistir_bm_x86_http` | [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py) |
+| Yerel paket deposu, SHA-256 ve kaldırma | `calistir_bm_x86_paket` | [ag_paket_kahin.py](../tests/qemu/ag_paket_kahin.py) |
 | ARM seri yönlendirme, düzenleyici ve iş denetimi | `calistir_kem_os_arm_ag` | [arm_kabuk_parite.py](../tests/qemu/arm_kabuk_parite.py) |

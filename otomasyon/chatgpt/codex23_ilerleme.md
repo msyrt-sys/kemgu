@@ -376,3 +376,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - `git diff --check origin/main` ve bağımsız sürücü alt makefile'ı
   geçti. Bu noktadaki 89 dosya yolu aşağıdaki teslim kapsamına uyuyor.
   Taslak PR ek havuz ve son doğrulama bittiğinde açılacak.
+
+## Ek 1 · Yerel paket deposu
+
+- `paket guncelle ./depo` ile ağ aygıtı olmadan listeleme,
+  kurulum, çalıştırma ve kaldırma C ile self-host'ta geçti.
+  Kurulu kayıt yeniden açılışta okundu. Kaynak dosyalar,
+  SHA-256, geçici dosyalar ve `fsck.fat` doğrulandı.
+- Aynı boyda, yanlış özetli paket reddedildi. Yerel özet
+  denetimi kaldırılınca kâhin kurulumun gerçekleştiğini yakaladı
+  ve rc=1 verdi. Birleşik çevrimdışı ve HTTP kapısı 52,18 sn.
+  Kılavuza QEMU'da koşulan beş komut eklendi.

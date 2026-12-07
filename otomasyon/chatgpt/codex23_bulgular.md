@@ -996,6 +996,7 @@ Bölüm 21 KVM envanteri ve Bölüm 23 kılavuzu mevcut
 | 22 | ARM çift derleyicili KVM kabuk paritesi | İş çıktısını doğrudan UART'a yaz | `arka` istemden sonra kendiliğinden göründü | rc=1 |
 | 22 | ARM çift derleyicili KVM kabuk paritesi | ESP yazma kontrollerini atla | Ayrı sentetik ESP'ye yönlendirme reddedilmedi | rc=1 |
 | 25 | TCP kayıp sürücü testi | Önünde onaysız veri olan yeni kesiti RTT örneği seç | Birikimli ACK kurtarma gecikmesini RTT tahmini saydı, birim çıkışı 19 | rc=19 |
+| Ek 1 | Çevrimdışı FAT32 paket deposu | Yerel kaynağın SHA-256 karşılaştırmasını atla | Konuk aynı boydaki bozuk paketi kurdu, kâhin reddetti | QEMU kâhini rc=1 |
 
 ## Bölüm 25 · regresyon
 
@@ -1093,3 +1094,16 @@ ve [C23-002](#c23-002--birleşik-arm-çekirdeğinde-boş-dizi-alan-ataması).
 Bölüm 2'nin son medyanı 970,1 sn ve hedef farkı +10,1 sn.
 Bölüm 20'de 128 KiB adayının üç tekil self-host büyük ELF
 denemesi aynı tavanı aştı. Taban ayırıcıyla devam edildi.
+
+## Ek 1 · Yerel paket deposu
+
+`paket guncelle ./depo` VFS üzerinden mutlak depo yolunu
+çözer. Yerel dosya mevcut geçici dosya ve işlem günlüğüyle
+kurulur. Ağ aygıtı kapalıyken göreli yol, liste, kurma,
+çalıştırma, yeniden açılıştan sonra bilgi ve kaldırma geçti.
+Eksik yol `-2`, dosya yolu `-20`, yanlış özet `-74` verdi.
+Bağımsız FAT okuyucusu paket ve depo baytlarını, kurulu
+listesini ve geçici dosya temizliğini doğruladı. Dört yerel
+imaj denetiminde `fsck.fat` rc=0. Yerel SHA-256 sabotajı
+QEMU kâhininde rc=1, Make rc=2. HTTP ve 524.349 baytlık
+paket doğrulamalarıyla birleşik C/self-host kapısı 52,18 sn.

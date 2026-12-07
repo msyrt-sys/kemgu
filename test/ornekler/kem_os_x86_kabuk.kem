@@ -3481,7 +3481,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"indir") { ekran_cift_yaz("indir <http-url> <dosya> HTTP gövdesini diske veya geçici dosya sistemine yazar."); ver tamam(doğru); }
     eğer bm_esit(ad,"sunucu") { ekran_cift_yaz("sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. Ctrl+C ile kapanır."); ver tamam(doğru); }
     eğer bm_esit(ad,"tftp") { ekran_cift_yaz("tftp al <ip> <uzak> <yerel> indirir. tftp gonder <ip> <yerel> <uzak> gönderir."); ver tamam(doğru); }
-    eğer bm_esit(ad,"paket") { ekran_cift_yaz("paket guncelle <url> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."); ver tamam(doğru); }
+    eğer bm_esit(ad,"paket") { ekran_cift_yaz("paket guncelle <url veya dizin> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."); ver tamam(doğru); }
     ver hata("yardim konusu bulunamadi");
 }
 işlev kd_teshis_baytlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,log_mu: mantıksal) -> sonuç<Dizi<dtam8>,metin> {

@@ -134,7 +134,7 @@ derleyiciler=(${NIC_DERLEYICILER:-build/kemgu build/codegen})
 # Yalnız bağımsız çalışma dizini ve Eş/SLIRP ağ ucu kullanan uzun
 # senaryoların C/self turlarını birlikte başlat. Öteki çağrılar seri kalır.
 case "${1:-e1000}" in
-    kayip|secenek|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk)
+    kayip|secenek|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk|paket)
         if [[ ${#derleyiciler[@]} == 2 && ${NIC_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
             calisma_iki_tur NIC build/nic_gunluk tur "${derleyiciler[@]}" "$@"
             exit $?
