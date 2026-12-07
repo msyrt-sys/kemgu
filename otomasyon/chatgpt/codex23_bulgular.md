@@ -655,6 +655,18 @@ Aynı çağrıda `build/codegen`, `load volatile %Kayit, ptr %3`
 üretti. `ksa_bag(k)` mevcut ortak yapı kopyasını kullanır ve
 iki derleyicide de aynı `volatile` yükü üretir.
 
+### Ayrı tam takım tekrarındaki teşhis kapısı
+
+İlk ayrı çalışma ağacının yolu `sun_path` sınırını aştı.
+Kısa çalışma ağacındaki `calistir_bm_x86_tftp_teshis` koşumunda
+2 MiB'lık iki yönlü TFTP aktarımı C ve self-host ile geçti.
+C teşhis turunda `c.expected`, `HATA teshis ag yok` satırı
+yazıldıktan sonra, `KABUK_HAZIR` satırı yazılmadan önce alındı.
+Seri kayıtta S5'in başarıyla tamamlandığı ve fazladan görülen
+satırın istem olduğu doğrulandı. Kâhin artık iki satırı birlikte
+bekler. Teşhis alt kapısı C ve self-host ile üçer QEMU tekrarında
+rc=0 verdi. Her koşum iki teşhis SHA-256 karşılaştırmasını da geçti.
+
 ## Bölüm 16 · 64 MiB akış
 
 Üç sentetik 96 MiB FAT32 bölüm aynı 384 MiB x86 QEMU

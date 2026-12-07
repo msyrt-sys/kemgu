@@ -230,6 +230,10 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   tekrar geçti. Disk ve U045 tekrarları da yeşil. Sıkı bütçe rc=0.
 - İki QEMU sabotajı ve dört birim sabotajı rc=1 verdi.
   Bu oturumda Bölüm 15 yaklaşık 30 dk sürdü.
+- İlk ayrı tekrar ağacı QMP soket yolu sınırını aştı. Kısa
+  yolda TFTP aktarımı iki derleyicide geçti. Teşhis alt kapısının
+  seri istemi bekleme yarışı düzeltildi ve C/self-host için
+  ayrı komutla üçer tekrar geçti.
 
 ## Bölüm 16 · büyük dosya ve çok aygıt
 
