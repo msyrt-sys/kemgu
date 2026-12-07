@@ -67,20 +67,29 @@ def glif_ciz(img, gen, yuk, font, x0, y0, kod, on, arka):
 def font_yukle():
     d = font_baytlari(); return d, psf(d)
 
-def konsol(metin, sutun, satir, imlec=False):
+def konsol(metin, sutun, satir, imlec=False, *, ayrinti=False):
     """drivers/ekran/konsol.kem konsol_kod modeli: 10 alt satır, 13 satır başı, 9 sekme (8'e),
     8 geri sil, diğer <32 ve 127 yok sayılır, sütun sonunda kaydırarak satır atla, son satırdan
     sonra yukarı kaydır. Hücre ızgarası (kod listesi) döner."""
-    izg = [32] * (sutun * satir); x = y = 0
+    izg = [(32, False)] * (sutun * satir); x = y = 0
+    gecmis = []
+    hata = False
     def atla():
         nonlocal x, y, izg
         x = 0; y += 1
-        if y >= satir: izg = izg[sutun:] + [32] * sutun; y = satir - 1
+        if y >= satir:
+            if ayrinti:
+                gecmis.append(izg[:sutun])
+                if len(gecmis) > 64:
+                    gecmis.pop(0)
+            izg = izg[sutun:] + [(32, False)] * sutun; y = satir - 1
     def yaz(k):
         nonlocal x
-        izg[y * sutun + x] = k; x += 1
+        izg[y * sutun + x] = (k, hata); x += 1
         if x >= sutun: atla()
-    for ch in metin:
+    for i, ch in enumerate(metin):
+        if i == 0 or metin[i-1] == '\n':
+            hata = metin.startswith(('HATA ', 'KABUK HATA '), i)
         k = ord(ch)
         if k == 10: atla()
         elif k == 13: x = 0
@@ -90,10 +99,13 @@ def konsol(metin, sutun, satir, imlec=False):
             if x > 0: x -= 1
             elif y > 0: y -= 1; x = sutun - 1
             else: continue
-            izg[y * sutun + x] = 32
+            izg[y * sutun + x] = (32, False)
         elif k < 32 or k == 127: pass
         else: yaz(k)
-    return (izg, (x, y)) if imlec else izg
+    if ayrinti:
+        return izg, (x, y), gecmis
+    kodlar = [kod for kod, _ in izg]
+    return (kodlar, (x, y)) if imlec else kodlar
 
 def screendump(f, yol, yanit):
     f.write(json.dumps({'execute': 'screendump', 'arguments': {'filename': str(yol)}}).encode() + b'\n'); yanit()
@@ -125,25 +137,30 @@ def karsilastir(px, beklenen, gen):
             if ilk is None: ilk = (i % gen, i // gen, hex(g), hex(e))
     return fark, ilk
 
-def kabuk_goruntu(akis, girdi='', imlec=None, gen=640, yuk=480):
+def kabuk_goruntu(akis, girdi='', imlec=None, gen=640, yuk=480, geriye=0):
     """Bağımsız model: çıktı kayar; girdi bir satırda yatay kayar, imleç ters renktir."""
     on,arka=0xFFFFFF,0x102040
     font=font_yukle();fw,fh=font[1][:2];sut,sat=(gen-16)//fw,(yuk-16)//fh
-    izg,(x,y)=konsol(akis,sut,sat,True)
+    izg,(_,y),gecmis=konsol(akis,sut,sat,ayrinti=True)
+    geriye = min(geriye, len(gecmis))
     imlec=len(girdi) if imlec is None else imlec
     bas=max(0,imlec-(sut-3)) if imlec>=sut-2 else 0
-    satir=('> '+girdi[bas:]).ljust(sut)[:sut]
-    for c,ch in enumerate(satir):izg[y*sut+c]=ord(ch)
+    if geriye:
+        izg = ([hucre for satir in gecmis[-geriye:] for hucre in satir] + izg)[:sut*sat]
+    else:
+        satir=('> '+girdi[bas:]).ljust(sut)[:sut]
+        for c,ch in enumerate(satir):izg[y*sut+c]=(ord(ch),False)
     img=[arka]*(gen*yuk)
     # Hücreler örtüşmez. Aynı glifi aynı renklerde yalnız bir kez hesapla.
     glifler = {}
-    for i, kod in enumerate(izg):
+    for i, (kod, hata) in enumerate(izg):
         r, c = divmod(i, sut)
-        ters = r == y and c == 2 + imlec - bas
-        anahtar = kod, ters
+        ters = not geriye and r == y and c == 2 + imlec - bas
+        anahtar = kod, ters, hata
         if anahtar not in glifler:
             hucre = [arka] * (fw * fh)
-            glif_ciz(hucre, fw, fh, font, 0, 0, kod, arka if ters else on, on if ters else arka)
+            on_renk = 0xFF5555 if hata else on
+            glif_ciz(hucre, fw, fh, font, 0, 0, kod, arka if ters else on_renk, on if ters else arka)
             glifler[anahtar] = [(j, hucre[j*fw:(j+1)*fw]) for j in range(fh)
                                 if any(v != arka for v in hucre[j*fw:(j+1)*fw])]
         baslangic = (8+r*fh)*gen + 8+c*fw

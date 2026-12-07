@@ -1,0 +1,11 @@
+// Kayıt dizinini ve dosya boyunu koruyarak iki sektöre yayılan kısa yazma yap.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken fd: tam64 = sis_ac("/ev/notlar/korunacak uzun dosya.bin",1);
+    eğer fd<3 { ver 11; }
+    eğer sis_konumla(fd,508,0)!=508 { ver 12; }
+    sis_metin("KESINTI YAZ BASLADI"); sis_bayt_yaz(1,10);
+    eğer sis_yaz(fd,sis_metin_adres("TOHUMLU-KESINTI-23"),18)!=18 { ver 13; }
+    sis_metin("KESINTI YAZ BITTI"); sis_bayt_yaz(1,10);
+    eğer sis_kapat(fd)!=0 { ver 14; }
+    ver 0;
+}

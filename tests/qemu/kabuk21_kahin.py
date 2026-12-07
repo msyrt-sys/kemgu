@@ -8,7 +8,72 @@ from acilis_kaydi import icerik
 from dalga12_fat import Fat
 from dalga12_kahin import Console,boot,wait_for
 from duzenle_kahin import tus,yaz
+from psf_kahin import font_yukle, glif_ciz, screendump
 from surec_imaj import imajlar
+
+
+def arama_satiri(c, metin):
+    font = font_yukle()
+    satir_boyu = len(metin)*8
+    beklenen = [0x102040]*(satir_boyu*16)
+    for i, harf in enumerate(metin):
+        glif_ciz(beklenen, satir_boyu, 16, font, i*8, 0, ord(harf), 0xffffff, 0x102040)
+    rgb = b''.join(renk.to_bytes(3,'big') for renk in beklenen)
+    bayt_boyu = satir_boyu*3
+
+    def cizildi():
+        gen, yuk, piksel = screendump(c.q.f, c.w/'gecmis-ara.ppm', c.q.response)
+        for y in range(8, yuk-15, 16):
+            if all(piksel[3*((y+i)*gen+8):3*((y+i)*gen+8)+bayt_boyu] ==
+                   rgb[i*bayt_boyu:(i+1)*bayt_boyu] for i in range(16)):
+                return True
+        return False
+
+    wait_for(c.p, cizildi, seconds=8)
+
+
+def satir_kisayollari(c):
+    def gonder(cikti):
+        once = c.expected
+        tus(c, 'ret')
+        beklenen = cikti+b'KABUK_HAZIR\n'
+
+        def yazildi():
+            s = c.output()[len(once):]
+            if s.endswith(b'KABUK_HAZIR\n'):
+                assert s==beklenen, (s,beklenen)
+                return True
+            return False
+
+        wait_for(c.p, yazildi)
+        c.expected += beklenen
+
+    yaz(c, 'echo gorunmez')
+    tus(c, 'a', ctrl=True)
+    yaz(c, 'echo bas ')
+    tus(c, 'k', ctrl=True)
+    tus(c, 'left')
+    tus(c, 'e', ctrl=True)
+    yaz(c, 'son')
+    gonder(b'bas son\n')
+    c.run('echo arama eski',b'arama eski\n')
+    c.run('echo arama yeni',b'arama yeni\n')
+    tus(c, 'r', ctrl=True)
+    yaz(c, 'arama')
+    arama_satiri(c, "> ara 'arama': echo arama yeni")
+    tus(c, 'r', ctrl=True)
+    arama_satiri(c, "> ara 'arama': echo arama eski")
+    gonder(b'arama eski\n')
+
+    yaz(c, 'echo iptal')
+    tus(c, 'r', ctrl=True)
+    yaz(c, 'yokz')
+    arama_satiri(c, "> ara 'yokz': eşleşme yok")
+    tus(c, 'ret')
+    arama_satiri(c, "> ara 'yokz': eşleşme yok")
+    assert c.output()==c.expected
+    tus(c, 'esc')
+    gonder(b'iptal\n')
 
 
 def kos(w,klavye):
@@ -33,14 +98,16 @@ def kos(w,klavye):
                 if klavye=='usb':
                     kayit=int.from_bytes(c.mem(c.symbols['bh_kayitlar'],8),'little')
                     wait_for(p,lambda:c.mem(kayit+56,8)==bytes(8),seconds=5)
-                c.expected=c.output();c.run('echo kalici',b'kalici\n')
+                c.expected=c.output()
+                satir_kisayollari(c)
+                c.run('echo kalici',b'kalici\n')
             else:
                 tus(c,'up');tus(c,'ret')
                 wait_for(p,lambda:b'kalici\nKABUK_HAZIR\n' in c.output())
                 c.expected=c.output()
             c.shutdown()
         assert b'echo kalici\n' in icerik(Fat(usb[1].read()),'.gecmis')
-    print('KABUK21',klavye,'iki açılış, geçmiş, Tab, yardım ve Ctrl+C',flush=True)
+    print('KABUK21',klavye,'iki açılış, geçmiş, Ctrl+A/E/K/R, Tab, yardım ve Ctrl+C',flush=True)
 
 
 if __name__=='__main__':

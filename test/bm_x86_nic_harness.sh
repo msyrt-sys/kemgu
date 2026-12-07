@@ -6,9 +6,11 @@ if ! command -v qemu-system-x86_64 >/dev/null || [[ ! -r /usr/share/OVMF/OVMF_CO
     echo 'ATLANDI (QEMU veya OVMF yok): NIC gidiş dönüşü'
     exit 0
 fi
-for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
-    w=$(mktemp -d build/nic.XXXXXX)
-    trap 'calisma_hatasi "$?" "$w" || exit "$?"' EXIT
+tur() (
+    local derleyici=$1 w
+    shift
+    w=$(calisma_ac build/nic)
+    calisma_izle "$w"
     echo "NIC derleyicisi $derleyici ($w)"
     kaynak=test/ornekler/kem_os_x86_kabuk.kem
     if [[ "${1:-e1000}" == saglamlik_ag ]]; then
@@ -93,9 +95,11 @@ for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
         python3 tests/qemu/ag_soket_kahin.py "$w"
     elif [[ "${1:-e1000}" == secenek ]]; then
         python3 tests/qemu/ag_tcp_secenek.py "$w" secenek
+        python3 tests/qemu/ag_tcp_secenek.py "$w" toplu
+        python3 tests/qemu/ag_tcp_secenek.py "$w" olcekli --model virtio-net-pci --toplu-dogrula
     elif [[ "${1:-e1000}" == verim ]]; then
         for nokta in ${NIC_VERIM_KIPI:-olcekli olceksiz}; do
-            python3 tests/qemu/ag_tcp_secenek.py "$w" "$nokta"
+            python3 tests/qemu/ag_tcp_secenek.py "$w" "$nokta" --toplu-dogrula
         done
     elif [[ "${1:-e1000}" == kayip ]]; then
         python3 tests/qemu/ag_tcp_kayip.py "$w"
@@ -103,9 +107,11 @@ for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
         python3 tests/qemu/ag_tcp_kahin.py "$w"
     elif [[ "${1:-e1000}" == parca ]]; then
         python3 tests/qemu/ag_parca_kahin.py "$w"
+        python3 tests/qemu/ag_gercek_sinir.py "$w"
     elif [[ "${1:-e1000}" == udp ]]; then
         python3 tests/qemu/ag_udp_kahin.py "$w"
         python3 tests/qemu/ag_udp_kahin.py "$w" --slirp
+        python3 tests/qemu/ag_dns_kahin.py "$w"
     elif [[ "${1:-e1000}" == l3 ]]; then
         python3 tests/qemu/surec_elf.py "$w/ping.elf" --kaynak test/kullanici/ping.kem --derleyici "$derleyici"
         python3 tests/qemu/ag_l3_kahin.py "$w"
@@ -122,7 +128,19 @@ for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
         python3 tests/qemu/e1000_kahin.py "$w"
         python3 tests/qemu/e1000_kahin.py "$w" --kopru
     fi
-    # [D-771] Başarılı turun çalışma dizini silinir (her tam koşum ~25 GB bırakıp diski dolduruyordu);
-    # başarısız turda set -e erken çıkar ve dizin teşhis için kalır.
-    rm -rf "$w"
+)
+derleyiciler=(${NIC_DERLEYICILER:-build/kemgu build/codegen})
+
+# Yalnız bağımsız çalışma dizini ve Eş/SLIRP ağ ucu kullanan uzun
+# senaryoların C/self turlarını birlikte başlat. Öteki çağrılar seri kalır.
+case "${1:-e1000}" in
+    kayip|secenek|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk|paket)
+        if [[ ${#derleyiciler[@]} == 2 && ${NIC_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
+            calisma_iki_tur NIC build/nic_gunluk tur "${derleyiciler[@]}" "$@"
+            exit $?
+        fi
+        ;;
+esac
+for derleyici in "${derleyiciler[@]}"; do
+    tur "$derleyici" "$@"
 done

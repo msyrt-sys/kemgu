@@ -98,4 +98,9 @@ if [ "${UEFI_PC_URET:-0}" = 1 ]; then
  python3 tests/qemu/uefi_imaj.py "$UEFI_PC_IMG" "$W/esp/EFI/BOOT/BOOTX64.EFI" "$W/k.elf"
 fi
 if [ "${UEFI_YALNIZ_DERLE:-0}" = 1 ]; then exit 0; fi
+if [[ -n "$KENDI_W" && ${KEMGU_TAM_TAKIM:-0} == 1 && -z ${UEFI_ACILIS_ISCISI+x} ]] &&
+   [[ ${UEFI_PS2_IRQ:-0} == 1 || ${UEFI_PS2_KARMA:-0} == 1 ]] &&
+   calisma_iki_tur_sigar; then
+    export UEFI_ACILIS_ISCISI=2
+fi
 python3 tests/qemu/bm_uefi.py "$W"

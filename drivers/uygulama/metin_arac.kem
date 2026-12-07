@@ -1,0 +1,196 @@
+kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+kullan stdlib::regex::{ Regex, derle, eslesir };
+
+genel yapı MetinAracCiktisi { genel baytlar: Dizi<dtam8>; genel kod: tam64; }
+yapı MaSatir { bas: tam32; son: tam32; sonlu: mantıksal; }
+
+işlev ma_satirlar(b: Dizi<dtam8>) -> Dizi<MaSatir> {
+    değişken xs: Dizi<MaSatir> = [];
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        eğer oku_u8(b,i)==10 {
+            dizi_ekle(xs,MaSatir {bas:bas,son:i,sonlu:doğru}); bas=i+1;
+        }
+        i=i+1;
+    }
+    eğer bas<i { dizi_ekle(xs,MaSatir {bas:bas,son:i,sonlu:yanlış}); }
+    ver xs;
+}
+işlev ma_kopyala(c: Dizi<dtam8>,b: Dizi<dtam8>,bas: tam32,son: tam32) {
+    değişken i: tam32=bas;
+    iken i<son { dizi_ekle(c,dizi_al(b,i)); i=i+1; }
+}
+işlev ma_yaz(c: Dizi<dtam8>,s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(c,metin_bayt(s,i) olarak dtam8); i=i+1; }
+}
+işlev ma_satir_yaz(c: Dizi<dtam8>,b: Dizi<dtam8>,s: MaSatir,ekle: mantıksal) {
+    ma_kopyala(c,b,s.bas,s.son);
+    eğer s.sonlu veya ekle { dizi_ekle(c,10 olarak dtam8); }
+}
+işlev ma_kar(a: Dizi<dtam8>,x: MaSatir,b: Dizi<dtam8>,y: MaSatir) -> tam32 {
+    değişken i: tam32=0;
+    iken x.bas+i<x.son ve y.bas+i<y.son {
+        değişken fark: tam32=oku_u8(a,x.bas+i)-oku_u8(b,y.bas+i);
+        eğer fark!=0 { ver fark; }
+        i=i+1;
+    }
+    ver (x.son-x.bas)-(y.son-y.bas);
+}
+işlev ma_kucuk(a: tam32,b: tam32) -> tam32 {
+    eğer a<b { ver a; } ver b;
+}
+genel işlev ma_wc(b: Dizi<dtam8>,kip: tam32,yol: metin) -> MetinAracCiktisi {
+    değişken satir: tam64=0; değişken soz: tam64=0;
+    değişken icinde: mantıksal=yanlış;
+    değişken i: tam32=0;
+    değişken bayt: tam64=dizi_boyut(b) olarak tam64;
+    iken i<dizi_boyut(b) {
+        değişken k: tam32=oku_u8(b,i);
+        eğer k==10 { satir=satir+1; }
+        eğer k==32 veya (k>=9 ve k<=13) { icinde=yanlış; }
+        değilse eğer değil icinde { soz=soz+1; icinde=doğru; }
+        i=i+1;
+    }
+    değişken c: Dizi<dtam8> = [];
+    eğer kip==0 {
+        değişken genislik: tam32=7;
+        eğer metin_uzunluk(yol)>0 { genislik=metin_uzunluk(tam_metin(bayt)); }
+        değişken sayilar: Dizi<tam64> = [satir,soz,bayt];
+        değişken j: tam32=0;
+        için n: sayilar {
+            eğer j!=0 { dizi_ekle(c,32 olarak dtam8); }
+            değişken s: metin=tam_metin(n);
+            değişken bos: tam32=metin_uzunluk(s);
+            iken bos<genislik { dizi_ekle(c,32 olarak dtam8); bos=bos+1; }
+            ma_yaz(c,s); j=j+1;
+        }
+    }
+    eğer kip==1 { ma_yaz(c,tam_metin(satir)); }
+    eğer kip==2 { ma_yaz(c,tam_metin(soz)); }
+    eğer kip==3 { ma_yaz(c,tam_metin(bayt)); }
+    eğer metin_uzunluk(yol)>0 { dizi_ekle(c,32 olarak dtam8); ma_yaz(c,yol); }
+    dizi_ekle(c,10 olarak dtam8);
+    ver MetinAracCiktisi {baytlar:c,kod:0};
+}
+genel işlev ma_uc(b: Dizi<dtam8>,n: tam32,sondan: mantıksal) -> MetinAracCiktisi {
+    değişken satirlar: Dizi<MaSatir> = ma_satirlar(b);
+    değişken boy: tam32=dizi_boyut(satirlar);
+    değişken c: Dizi<dtam8> = [];
+    değişken bas: tam32=0;
+    değişken son: tam32=ma_kucuk(n,boy);
+    eğer sondan { bas=boy-son; son=boy; }
+    iken bas<son { ma_satir_yaz(c,b,dizi_al(satirlar,bas),yanlış); bas=bas+1; }
+    ver MetinAracCiktisi {baytlar:c,kod:0};
+}
+işlev ma_sirala(b: Dizi<dtam8>,xs: Dizi<MaSatir>) -> Dizi<MaSatir> {
+    değişken kaynak: Dizi<MaSatir> = xs;
+    değişken n: tam32=dizi_boyut(xs);
+    değişken adim: tam32=1;
+    değişken hedef: Dizi<MaSatir> = dizi_olustur(n);
+    için s: xs { dizi_ekle(hedef,s); }
+    iken adim<n {
+        değişken bas: tam32=0;
+        iken bas<n {
+            değişken orta: tam32=ma_kucuk(bas+adim,n);
+            değişken son: tam32=ma_kucuk(orta+adim,n);
+            değişken sol: tam32=bas; değişken sag: tam32=orta; değişken k: tam32=bas;
+            iken k<son {
+                eğer sag==son veya (sol<orta ve ma_kar(b,dizi_al(kaynak,sol),b,dizi_al(kaynak,sag))<=0) {
+                    dizi_yaz(hedef,k,dizi_al(kaynak,sol)); sol=sol+1;
+                } değilse { dizi_yaz(hedef,k,dizi_al(kaynak,sag)); sag=sag+1; }
+                k=k+1;
+            }
+            bas=son;
+        }
+        değişken gecer: Dizi<MaSatir> = kaynak;
+        kaynak=hedef; hedef=gecer; adim=adim*2;
+    }
+    ver kaynak;
+}
+genel işlev ma_liste(b: Dizi<dtam8>,sirala: mantıksal) -> MetinAracCiktisi {
+    değişken xs: Dizi<MaSatir> = ma_satirlar(b);
+    eğer sirala { xs=ma_sirala(b,xs); }
+    değişken c: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    için s: xs {
+        eğer sirala veya i==0 veya ma_kar(b,dizi_al(xs,i-1),b,s)!=0 { ma_satir_yaz(c,b,s,doğru); }
+        i=i+1;
+    }
+    ver MetinAracCiktisi {baytlar:c,kod:0};
+}
+genel işlev ma_grep(b: Dizi<dtam8>,desen: metin) -> sonuç<MetinAracCiktisi,metin> {
+    eğer metin_uzunluk(desen)>128 { ver hata("grep desen siniri"); }
+    eşleş derle(desen) { hata(e) => { ver hata(e); } tamam(r) => {
+        değişken reg: Regex=r;
+        değişken c: Dizi<dtam8> = [];
+        değişken xs: Dizi<MaSatir> = ma_satirlar(b);
+        için s: xs {
+            değişken i: tam32=s.bas;
+            iken i<s.son { eğer oku_u8(b,i)==0 { ver hata("grep NUL bayti"); } i=i+1; }
+            eğer eslesir(&değişken reg,utf8_kodla(utf8_bayt_coz(b,s.bas,s.son-s.bas))) { ma_satir_yaz(c,b,s,doğru); }
+        }
+        değişken kod: tam64=0;
+        eğer dizi_boyut(c)==0 { kod=1; }
+        ver tamam(MetinAracCiktisi {baytlar:c,kod:kod});
+    } }
+}
+işlev ma_diff_esit(a: Dizi<dtam8>,x: MaSatir,b: Dizi<dtam8>,y: MaSatir) -> mantıksal {
+    ver x.sonlu==y.sonlu ve ma_kar(a,x,b,y)==0;
+}
+işlev ma_diff_aralik(c: Dizi<dtam8>,bas: tam32,son: tam32) {
+    eğer bas==son { ma_yaz(c,tam_metin(bas olarak tam64)); ver; }
+    ma_yaz(c,tam_metin((bas+1) olarak tam64));
+    eğer son>bas+1 { ma_yaz(c,","); ma_yaz(c,tam_metin(son olarak tam64)); }
+}
+işlev ma_diff_satir(c: Dizi<dtam8>,b: Dizi<dtam8>,s: MaSatir,on: metin) {
+    ma_yaz(c,on); ma_satir_yaz(c,b,s,doğru);
+    eğer değil s.sonlu { dizi_ekle(c,92 olarak dtam8); ma_yaz(c," No newline at end of file"); dizi_ekle(c,10 olarak dtam8); }
+}
+genel işlev ma_diff(a: Dizi<dtam8>,b: Dizi<dtam8>) -> sonuç<MetinAracCiktisi,metin> {
+    değişken x: Dizi<MaSatir> = ma_satirlar(a);
+    değişken y: Dizi<MaSatir> = ma_satirlar(b);
+    değişken nx: tam32=dizi_boyut(x); değişken ny: tam32=dizi_boyut(y);
+    eğer nx>512 veya ny>512 { ver hata("diff satir siniri"); }
+    değişken g: tam32=ny+1;
+    değişken n: tam32=(nx+1)*g;
+    değişken t: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(t,0); i=i+1; }
+    i=nx-1;
+    iken i>=0 {
+        değişken j: tam32=ny-1;
+        iken j>=0 {
+            değişken k: tam32=i*g+j;
+            değişken deger: tam32=dizi_al(t,k+g);
+            eğer ma_diff_esit(a,dizi_al(x,i),b,dizi_al(y,j)) { deger=1+dizi_al(t,k+g+1); }
+            değilse eğer dizi_al(t,k+1)>deger { deger=dizi_al(t,k+1); }
+            dizi_yaz(t,k,deger); j=j-1;
+        }
+        i=i-1;
+    }
+    değişken c: Dizi<dtam8> = [];
+    i=0; değişken j: tam32=0;
+    iken i<nx veya j<ny {
+        eğer i<nx ve j<ny ve ma_diff_esit(a,dizi_al(x,i),b,dizi_al(y,j)) { i=i+1; j=j+1; }
+        değilse {
+            değişken p: tam32=i; değişken q: tam32=j;
+            iken (i<nx veya j<ny) ve (i==nx veya j==ny veya değil ma_diff_esit(a,dizi_al(x,i),b,dizi_al(y,j))) {
+                eğer j==ny veya (i<nx ve dizi_al(t,(i+1)*g+j)>=dizi_al(t,i*g+j+1)) { i=i+1; }
+                değilse { j=j+1; }
+            }
+            ma_diff_aralik(c,p,i);
+            eğer p==i { ma_yaz(c,"a"); } değilse eğer q==j { ma_yaz(c,"d"); } değilse { ma_yaz(c,"c"); }
+            ma_diff_aralik(c,q,j); dizi_ekle(c,10 olarak dtam8);
+            değişken k: tam32=p;
+            iken k<i { ma_diff_satir(c,a,dizi_al(x,k),"< "); k=k+1; }
+            eğer p<i ve q<j { ma_yaz(c,"---"); dizi_ekle(c,10 olarak dtam8); }
+            k=q; iken k<j { ma_diff_satir(c,b,dizi_al(y,k),"> "); k=k+1; }
+        }
+    }
+    değişken kod: tam64=0;
+    eğer dizi_boyut(c)>0 { kod=1; }
+    ver tamam(MetinAracCiktisi {baytlar:c,kod:kod});
+}

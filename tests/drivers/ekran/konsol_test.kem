@@ -1,5 +1,20 @@
 // Beklentiler: python3 tools/codex/d4.py; ord ve 8-(x%8) sekme hesabı.
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_kod, konsol_metin, konsol_imlec, konsol_alan_sil, kirli_satirlar, konsol_satir };
+kullan drivers::ekran::konsol::{ KonsolHucre, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_kabuk_akisi };
+
+işlev test_gecmis() -> mantıksal {
+    eşleş konsol_yeni(8, 2, 7, 0) { hata(e) => { ver yanlış; } tamam(v) => {
+        değişken k: Konsol = v;
+        konsol_gecmis_ac(&değişken k,2);
+        değişken akis: Dizi<tam32> = [65,10,72,65,84,65,32,88,10,67,10,68,10];
+        konsol_kabuk_akisi(&değişken k,akis,7);
+        değişken eski: KonsolHucre = konsol_gecmis_hucre(&k,2,0,5);
+        değişken sonra: KonsolHucre = konsol_gecmis_hucre(&k,2,1,0);
+        değişken canli: KonsolHucre = konsol_gecmis_hucre(&k,0,0,0);
+        değişken sinir: KonsolHucre = konsol_gecmis_hucre(&k,3,0,0);
+        ver k.gecmis_boy==2 ve eski.kod==88 ve eski.on==16733525 ve sonra.kod==67 ve sonra.on==7 ve canli.kod==68 ve sinir.kod==32;
+    } }
+}
 
 işlev test_sarma() -> mantıksal {
     eşleş konsol_yeni(4, 3, 7, 0) { hata(e) => { ver yanlış; } tamam(v) => {
@@ -115,6 +130,7 @@ işlev main() -> tam32 {
     eğer değil test_unicode() { yazdir_metin("BASARISIZ unicode"); h = h + 1; }
     eğer değil test_kirli() { yazdir_metin("BASARISIZ kirli"); h = h + 1; }
     eğer değil test_renk_kaydir() { yazdir_metin("BASARISIZ renk_kaydir"); h = h + 1; }
+    eğer değil test_gecmis() { yazdir_metin("BASARISIZ gecmis"); h = h + 1; }
     eğer değil test_sil_ve_imlec() { yazdir_metin("BASARISIZ sil_ve_imlec"); h = h + 1; }
     eğer değil test_gecersiz_kod() { yazdir_metin("BASARISIZ gecersiz_kod"); h = h + 1; }
     eğer değil test_boyut_0() { yazdir_metin("BASARISIZ boyut_0"); h = h + 1; }

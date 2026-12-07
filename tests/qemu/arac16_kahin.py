@@ -9,6 +9,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck
 from duzenle_kahin import ARKA, du_ekran, ge_ekran, piksel, tamam, tus, yaz
 from surec_imaj import imajlar
+from surec_kahin import e1000_dma_sayfalari
 
 KOK = "/diskler/usb0p2"
 VERI = bytes(range(251)) * 5 + b'kismi son'
@@ -44,7 +45,8 @@ def cerceveler(c):
     tablo_sayfalari = sayfalar & {p//4096 for p in tablolar}
     assert tablo_sayfalari
     # Ağın sabit tamponlarını QMP'den okunan fiziksel tabanlarından say.
-    ag_sayfalari = set()
+    ag_sayfalari = e1000_dma_sayfalari(c)
+    assert ag_sayfalari <= sayfalar and ag_sayfalari.isdisjoint(tablo_sayfalari)
     for ad, adet in (('ag_l3_alan', 7), ('ag_l5', 3), ('ag_parca_alan', 77),
                      ('ag_tcp_alan', 2060), ('sk_alan', 208)):
         taban, = struct.unpack('<Q', c.mem(c.symbols[ad], 8))
@@ -90,25 +92,42 @@ def editor(c, part):
     yol = KOK+'/notlar/ara.txt'
     baslat(c,'duzenle',yol)
     du_ekran(c,yol,[],0,0)
+    tus(c,'z',ctrl=True)
+    du_ekran(c,yol,[],0,0,False,'  Geçmiş sınırı')
     yaz(c,'ab')
     tus(c,'z',ctrl=True)
     du_ekran(c,yol,['a'],0,1,True)
     tus(c,'y',ctrl=True)
     du_ekran(c,yol,['ab'],0,2,True)
-    yaz(c,'\nAğaç')
+    yaz(c,'\nAğaç\nAğaç')
+    satirlar=['ab','Ağaç','Ağaç']
     tus(c,'g',ctrl=True); yaz(c,'1\n')
-    du_ekran(c,yol,['ab','Ağaç'],0,0,True)
+    du_ekran(c,yol,satirlar,0,0,True)
     tus(c,'i',ctrl=True)
     tus(c,'f',ctrl=True); yaz(c,'ağaç\n')
-    du_ekran(c,yol,['ab','Ağaç'],1,0,True,'  Bulundu')
-    tus(c,'b',ctrl=True); yaz(c,'ab\n')
-    du_ekran(c,yol,['ab','Ağaç'],0,0,True,'  Bulundu')
+    du_ekran(c,yol,satirlar,1,0,True,'  Bulundu')
+    tus(c,'f',ctrl=True); yaz(c,'ağaç\n')
+    du_ekran(c,yol,satirlar,2,0,True,'  Bulundu')
+    tus(c,'b',ctrl=True); yaz(c,'ağaç\n')
+    du_ekran(c,yol,satirlar,1,0,True,'  Bulundu')
+    tus(c,'f',ctrl=True); yaz(c,'yok\n')
+    du_ekran(c,yol,satirlar,1,0,True,'  Bulunamadı')
+    tus(c,'g',ctrl=True); yaz(c,'99\n')
+    du_ekran(c,yol,satirlar,1,0,True,'  Satır bulunamadı')
     tus(c,'h',ctrl=True); yaz(c,'ağaç\nx\n2\n'); tus(c,'e')
-    du_ekran(c,yol,['ab','x'],1,1,True,'  Değiştirilen 1')
-    tus(c,'s',ctrl=True); du_ekran(c,yol,['ab','x'],1,1,False,'  Kaydedildi')
+    du_ekran(c,yol,['ab','x','x'],2,1,True,'  Değiştirilen 2')
+    tus(c,'s',ctrl=True); du_ekran(c,yol,['ab','x','x'],2,1,False,'  Kaydedildi')
+    yaz(c,'z')
+    kirli=['ab','x','xz']
+    uyari='  Kaydedilmedi. Çıkmak için Ctrl+Q'
+    tus(c,'q',ctrl=True); du_ekran(c,yol,kirli,2,2,True,uyari)
+    tus(c,'esc'); du_ekran(c,yol,kirli,2,2,True)
+    tus(c,'q',ctrl=True); du_ekran(c,yol,kirli,2,2,True,uyari)
+    tus(c,'home'); du_ekran(c,yol,kirli,2,0,True)
+    tus(c,'q',ctrl=True); du_ekran(c,yol,kirli,2,0,True,uyari)
     tus(c,'q',ctrl=True); tamam(c,'duzenle',1)
     c.shutdown()
-    assert Fat(part.read()).get('/NOTLAR/ara.txt') == b'ab\nx'
+    assert Fat(part.read()).get('/NOTLAR/ara.txt') == b'ab\nx\nx'
     fsck(c.w,part,'arac16-duzenle')
 
 

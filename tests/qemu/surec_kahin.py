@@ -74,6 +74,21 @@ class SurecConsole(Console):
         return fiziksel_cerceve_haritasi(self.mem, self.sayi("uefi_surec_ayirici"))[1]
 
 
+def e1000_dma_sayfalari(c):
+    model, = struct.unpack('<I', c.mem(c.symbols['ag_model'], 4))
+    if model == 0:
+        return set()
+    assert model in (1, 2, 3), model
+    taban = c.sayi('ag_dma')
+    assert taban and taban % SAYFA == 0, taban
+    rx = [adres for adres, in struct.iter_unpack('<Q8x', c.mem(taban, 32*16))]
+    tx = [adres for adres, in struct.iter_unpack('<Q8x', c.mem(taban+SAYFA, 32*16))]
+    # python3 -c 'print((45056+2*32*2048)//4096)' → 43 sayfa.
+    assert rx == list(range(taban+45056, taban+110592, 2048)), rx
+    assert tx == list(range(taban+110592, taban+176128, 2048)), tx
+    return set(range(taban//SAYFA, (tx[-1]+2048)//SAYFA))
+
+
 def uefi_alan_denetle(c, taban):
     assert taban % SAYFA == 0 and taban >= 0x100000
     b = int(re.search(rb"BILGI_ADRES (\d+)", c.ser.read_bytes())[1])
@@ -302,9 +317,12 @@ def tekrar_kos(c, exe, bos):
             if tip == 1 and boy:
                 alanlar.append((fizik//4096, (fizik+boy+4095)//4096))
         sayfa = max(b for _, b in alanlar) - min(a for a, _ in alanlar)
-        print(f"SMP tek vCPU: boş={bos}, ELF={sayfa} sayfa, toplam={bos+sayfa}, "
+        nic = e1000_dma_sayfalari(c)
+        assert not any(bas <= p < son for bas, son in alanlar for p in nic), nic
+        toplam = bos + sayfa + len(nic)
+        print(f"SMP tek vCPU: boş={bos}, ELF={sayfa} sayfa, NIC={len(nic)}, toplam={toplam}, "
               f"kabuk heap={once}/{sonra}, süreç artışı={surec_artisi}", flush=True)
-        assert bos + sayfa == 53132, (bos, sayfa)
+        assert toplam == 53132, (bos, sayfa, len(nic))
         # [D-784] Kesin (önce, sonra) çiftleri D-772 ayırıcısına göre ölçülmüştü (C 4788464/5247552;
         # self-host dört çift, 5,05-5,18 MB → zamanlamaya bağlı ±1 blok oynuyordu). D-777 (yerinde
         # uzatma) ve D-778 (dar eleman) sonrası aynı senaryo C 2820848/2886432, self-host

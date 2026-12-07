@@ -6,7 +6,7 @@ kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::fat32_imaj::{ DizinResmi, dizin_resmi_bos, FatKayit, imaj_bpb, imaj_fat_oku, imaj_fat_yaz, imaj_kume_bayt,
-    imaj_konum, imaj_buyut, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_ad_esit, imaj_dizin_yolu, imaj_bul };
+    imaj_konum, imaj_buyut, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_ad_esit, imaj_kisa_alanlari, imaj_dizin_yolu, imaj_bul };
 işlev fsinfo_gecerli(imaj: Dizi<dtam8>, b: Fat32Bpb) -> mantıksal {
     eğer b.fsinfo < 1 veya b.fsinfo >= b.ayrilmis { ver yanlış; }
     değişken o: tam32 = b.fsinfo * b.sektor_bayt;
@@ -46,13 +46,10 @@ işlev kayit_yaz(imaj: Dizi<dtam8>, b: Fat32Bpb, yol: metin, veri: Dizi<dtam8>, 
     eşleş imaj_dizin(imaj, b, ebeveyn) { hata(e) => { ver hata(e); } tamam(v) => { r = v; } }
     değişken kayitlar: Dizi<FatKayit> = [];
     eşleş imaj_kayitlar(r) { hata(e) => { ver hata(e); } tamam(v) => { kayitlar = v; } }
+    için k: kayitlar { eğer imaj_ad_esit(k,ad) { ver hata("var"); } }
     değişken mevcut: Dizi<metin> = [];
+    eşleş imaj_kisa_alanlari(kayitlar,ad) { hata(e) => { ver hata(e); } tamam(v) => { mevcut=v; } }
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(kayitlar) {
-        değişken k: FatKayit = dizi_al(kayitlar, i);
-        eğer imaj_ad_esit(k, ad) { ver hata("var"); }
-        dizi_ekle(mevcut, k.kisa); i = i + 1;
-    }
     değişken kisa: metin = "";
     eşleş kisa_ad_uret(ad, mevcut) { hata(e) => { ver hata(e); } tamam(v) => { kisa = v; } }
     değişken lfn: tam32 = 0;

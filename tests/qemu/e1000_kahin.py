@@ -96,7 +96,7 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
             bos = c.bos_cerceve()
             heap = c.heap()
             gelen = []
-            for i in range(18):
+            for i in range(66):
                 ham = ethernet(mac,ES_MAC,0x88b5,bytes([i+29])*46)
                 if not yoklama:
                     rx_once = int.from_bytes(c.mem(irq,8),'little')

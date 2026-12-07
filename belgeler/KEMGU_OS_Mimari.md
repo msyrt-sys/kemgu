@@ -52,7 +52,11 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
-| `cp` | cp &lt;kaynak&gt; &lt;hedef&gt; dosyayı kopyalar. |
+| `cp` | cp [-r] &lt;kaynak&gt; &lt;hedef&gt; dosyayı veya -r ile dizini kopyalar. |
+| `rm` | rm -r &lt;yol&gt; açılış verisi veya /ram altında bir ağacı siler. |
+| `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
+| `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
+| `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
 | `mv` | mv &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır. |
 | `sil` | sil &lt;dosya&gt; dosyayı siler. |
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
@@ -61,11 +65,15 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
-| `calistir` | calistir &lt;yol&gt; [argüman] ELF dosyasını çalıştırır. |
+| `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks bir betik çalıştırır. -e ilk hatada durur. |
+| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
+| `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
+| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
-| `sonlandir` | sonlandir &lt;pid&gt; süreci durdurur. |
+| `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
@@ -92,9 +100,9 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu &lt;port&gt; &lt;dizin&gt; dizini HTTP ile sunar. Ctrl+C ile kapanır. |
+| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
-| `paket` | paket guncelle &lt;url&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
+| `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 
 ### x86 UEFI açılışında tanı ve veri bağları
 

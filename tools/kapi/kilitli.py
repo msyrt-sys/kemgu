@@ -1,5 +1,6 @@
 """Sabit ürünü kullanan alt süreci POSIX veya Windows dosya kilidi altında çalıştır."""
 
+from contextlib import contextmanager
 import errno
 import os
 import shutil
@@ -9,7 +10,8 @@ import time
 from pathlib import Path
 
 
-def calistir(yol, komut):
+@contextmanager
+def kilit_al(yol):
     yol.parent.mkdir(parents=True, exist_ok=True)
     with yol.open("a+b") as dosya:
         if os.name == "nt":
@@ -29,6 +31,11 @@ def calistir(yol, komut):
             import fcntl
 
             fcntl.flock(dosya, fcntl.LOCK_EX)
+        yield
+
+
+def calistir(yol, komut):
+    with kilit_al(yol):
         komut[0] = shutil.which(komut[0]) or komut[0]
         # GNU make iş sunucusunun devrettiği borular alt make'e ulaşmalı.
         return subprocess.run(komut, close_fds=False, check=False).returncode

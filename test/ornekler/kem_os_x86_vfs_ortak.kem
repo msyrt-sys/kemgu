@@ -721,7 +721,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             değişken i: tam64 = 0;
             iken i < d {
                 değişken renk: *dtam32 = (c+i*4) olarak *dtam32;
-                kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,((*renk) olarak tam64)&16777215);
+                kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
                 i=i+1;
             }
             ksv_ekran_sahibi=kxs_pid; ver 0;
@@ -729,7 +729,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         eğer num == 63 {
             eğer a < 0 veya a > 16777215 { ver -22; }
             ksv_ekran_sahibi=kxs_pid; ksv_imlec_acik=0;
-            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),a);
+            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,a));
             ver 0;
         }
         eğer a < 0 veya a >= sat veya c < 0 veya c >= sut { ver -22; }
@@ -761,7 +761,7 @@ işlev ksv_kabugu_ciz() {
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
         ksv_imlec_acik=0; ksv_ekran_sahibi=0;
-        lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),KE_ARKA);
+        lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,KE_ARKA));
         değişken i: tam32 = 0;
         iken i < ke.k.satirlar { dizi_yaz(ke.k.kirli,i,1); i=i+1; }
         ke_ciz(&değişken ke); *ptr=ke;
@@ -1185,6 +1185,7 @@ movq (%rsp), %rsp"#
 
 // Akış tanımlayıcısında ilk çerçeve tür, kapasite ve geçerli uzunluğu tutar.
 // Ardındaki paketlenmiş baytlar yalnız ilgili sürecin denetlenmiş çağrısıyla taşınır.
+sabit KSA_DOSYA_SINIRI: tam64 = 67108864;
 işlev ksa_kopya(hedef: tam64,kaynak: tam64,n: tam64) {
     güvensiz { memcpy(hedef olarak *tam8,kaynak olarak *tam8,n); }
 }
@@ -1353,6 +1354,7 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
         ksa_kisa_yaz(kay+22,((t.saat<<11)|(t.dakika<<5)|(t.saniye/2)) olarak tam64);
         ksa_kisa_yaz(kay+24,(((t.yil-1980)<<9)|(t.ay<<5)|t.gun) olarak tam64);
     } }
+    eşleş kd_gunluk_isaret(a,k,FAT_GUNLUK_DIS) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eğer değil k.kirli { eşleş kd_durum_aygit(a,k,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
     eğer boy%512!=0 { ksa_sifir(adres+boy,512-boy%512); }
     eşleş ksa_zincir(a,ksa_bag(k),fat,ilk,boy,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -1383,7 +1385,7 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
         eşleş ksa_disk(a,k.bolum.bas+bilgi+yedek,1,fs+512,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     }
     eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    k.kesik=yanlış; ver tamam(doğru);
+    k.kesik=yanlış; ver kd_gunluk_isaret(a,k,FAT_GUNLUK_ACIK);
 }
 işlev ksa_ham(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDosyaYeri,adres: tam64,boy: tam64,yaz: mantıksal,n: tam64,tab: tam64) -> sonuç<mantıksal,metin> {
     eşleş bd_bosalt(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -1430,7 +1432,7 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
         güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
         ksa_birak(f.akis); f.akis=0; dizi_yaz(b.fds,fd olarak tam32,f); ver 0;
     }
-    eğer f.akis!=0 veya (islem!=1 ve islem!=2) veya sinir<0 veya sinir>16777216 { ver -22; }
+    eğer f.akis!=0 veya (islem!=1 ve islem!=2) veya sinir<0 veya sinir>KSA_DOSYA_SINIRI { ver -22; }
     eğer islem==1 {
         eşleş ksv_yoldan_bilgi(b,f.yol) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
             eğer g.boyut>sinir { ver -27; } sinir=g.boyut;

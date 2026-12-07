@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Gerçek OVMF: EFI yükleme, ABI ve kendi CR3/GDT'si; KEMGU'dan bağımsız kâhin."""
 from bekle import bekle, seri_oku, qmp_baglan
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import os,sys,shutil,subprocess,time,json,struct,re,uuid,hashlib
+from calisma_dizini import calisma_dizini
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 from acpi_uefi_kahin import denetle as acpi_denetle
 from fat_yazici import hazirla
@@ -12,7 +15,7 @@ W=Path(sys.argv[1]).resolve()
 PC=os.environ.get('UEFI_PC_IMG')
 KABUK=os.environ.get('UEFI_KABUK')=='1' or bool(PC)
 
-def boot(n=1,negative=False,ram='256M',mode='nvme'):
+def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
     q=W/'qmp.sock';ser=W/'seri.txt';q.unlink(missing_ok=True);ser.unlink(missing_ok=True)
     shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.fd',W/'vars.fd')
     cmd=['qemu-system-x86_64','-M','q35','-m',ram,'-vga','std','-display','none','-no-reboot',
@@ -140,6 +143,19 @@ def boot(n=1,negative=False,ram='256M',mode='nvme'):
             if p.poll() is None:p.kill()
             p.wait()
 
+def ayri_acilis(girdi):
+    n, ram, mode = girdi
+    with calisma_dizini(prefix='uefi-', dir=W) as temp:
+        w = Path(temp)
+        shutil.copytree(W / 'esp', w / 'esp')
+        shutil.copyfile(W / 'k.elf', w / 'k.elf')
+        gunluk = w / 'acilis.log'
+        with gunluk.open('w', encoding='utf-8') as log, redirect_stdout(log), redirect_stderr(log):
+            boot(n, ram=ram, mode=mode, W=w)
+        for seri in w.glob('*.seri'):
+            shutil.copyfile(seri, W / seri.name)
+        return gunluk.read_text(encoding='utf-8')
+
 if __name__=='__main__':
     if not PC:
         kernel=W/'esp/KEMGU/CEKIRDEK.ELF';save=kernel.read_bytes()
@@ -151,6 +167,16 @@ if __name__=='__main__':
             kernel.write_bytes(bad);boot(negative='ELF LOAD')
         finally:kernel.write_bytes(save)
     modes=os.environ.get('UEFI_PC_TURLER','usb ahci').split() if PC else ['nvme']
-    for mode in modes:
-        for ram in os.environ.get('UEFI_RAM','256M' if PC or not KABUK else '256M 512M 2G').split():
-            for n in range(1,int(os.environ.get('UEFI_TEKRAR','5'))+1):boot(n,ram=ram,mode=mode)
+    ramlar = os.environ.get('UEFI_RAM', '256M' if PC or not KABUK else '256M 512M 2G').split()
+    turlar = range(1, int(os.environ.get('UEFI_TEKRAR', '5')) + 1)
+    acilislar = [(n, ram, mode) for mode in modes for ram in ramlar for n in turlar]
+    if os.environ.get('UEFI_ACILIS_ISCISI') == '2' and len(acilislar) > 1:
+        tamamlanan = 0
+        with ProcessPoolExecutor(2) as havuz:
+            for log in havuz.map(ayri_acilis, acilislar):
+                print(log, end='', flush=True)
+                tamamlanan += 1
+        assert tamamlanan == len(acilislar), (tamamlanan, len(acilislar))
+    else:
+        for n, ram, mode in acilislar:
+            boot(n, ram=ram, mode=mode)

@@ -1,0 +1,57 @@
+işlev wc_sayi(n: tam64,genislik: tam32) -> mantıksal {
+    değişken s: metin = tam_metin(n);
+    değişken i: tam32 = metin_uzunluk(s);
+    iken i<genislik {
+        eğer değil mt_bayt_yaz(32) { ver yanlış; }
+        i=i+1;
+    }
+    ver mt_yaz(s);
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64 = 1;
+    değişken kip: tam32 = 0;
+    eğer argc>1 {
+        değişken s: metin = sis_argv(argv,1);
+        eğer mt_arg_esit(s,"-l") { kip=1; }
+        eğer mt_arg_esit(s,"-w") { kip=2; }
+        eğer mt_arg_esit(s,"-c") { kip=3; }
+        eğer kip!=0 { i=2; }
+    }
+    eğer argc>i+1 { ver mt_hata("HATA wc [-l|-w|-c] [dosya]"); }
+    değişken yol: metin = "";
+    değişken fd: tam64 = 0;
+    eğer i<argc { yol=sis_argv(argv,i); fd=mt_fd(yol); }
+    eğer fd<0 { ver mt_hata("HATA wc dosya"); }
+    değişken p: tam64 = mt_ayir(MT_BLOK);
+    eğer p==0 { ver mt_hata("HATA wc bellek"); }
+    değişken satir: tam64 = 0;
+    değişken kelime: tam64 = 0;
+    değişken bayt: tam64 = 0;
+    değişken sozde: mantıksal = yanlış;
+    değişken n: tam64 = sis_oku(fd,p,MT_BLOK);
+    iken n>0 {
+        değişken j: tam64 = 0;
+        iken j<n {
+            değişken b: tam32 = sis_bayt_al(p+j);
+            eğer b==10 { satir=satir+1; }
+            eğer b==32 veya (b>=9 ve b<=13) { sozde=yanlış; }
+            değilse eğer değil sozde { kelime=kelime+1; sozde=doğru; }
+            j=j+1;
+        }
+        bayt=bayt+n; n=sis_oku(fd,p,MT_BLOK);
+    }
+    eğer n<0 { ver mt_hata("HATA wc okuma"); }
+    değişken basarili: mantıksal = doğru;
+    eğer kip==0 {
+        değişken genislik: tam32 = 7;
+        eğer fd>0 { genislik=metin_uzunluk(tam_metin(bayt)); }
+        basarili=wc_sayi(satir,genislik) ve mt_yaz(" ") ve wc_sayi(kelime,genislik) ve mt_yaz(" ") ve wc_sayi(bayt,genislik);
+    }
+    eğer kip==1 { basarili=wc_sayi(satir,0); }
+    eğer kip==2 { basarili=wc_sayi(kelime,0); }
+    eğer kip==3 { basarili=wc_sayi(bayt,0); }
+    eğer metin_uzunluk(yol)>0 { basarili=basarili ve mt_yaz(" ") ve mt_yaz(yol); }
+    eğer değil basarili veya değil mt_bayt_yaz(10) { ver mt_hata("HATA wc yazma"); }
+    ver mt_bitir(0);
+}

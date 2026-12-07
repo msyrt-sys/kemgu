@@ -1,4 +1,4 @@
-"""İki denetleyici, kök/hub depolama ve on USB aygıt bileşimi."""
+"""İki denetleyicide kök/hub depolama ve USB aygıt bileşimleri."""
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -7,9 +7,12 @@ import sys
 import time
 
 from ag_iki_konuk import hazir
+from dalga12_fat import Fat
 from dalga12_kahin import Console, boot, wait_for
 from surec_imaj import imajlar
+from surec_kahin import SurecConsole
 from usb_cok_uc import iki_giris
+from usb_hub_kahin import envanter, hmp_agaci, kaldir
 
 # Denetleyici, hub derinliği, depoyu kökte tut, birinci ve ikinci aksesuar.
 Q='qemu-xhci'
@@ -20,15 +23,18 @@ HUCRELER=(
     (Q,1,False,'usb-mtp','usb-mouse'), (N,2,True,'usb-net','usb-serial'),
     (N,1,False,'usb-tablet','usb-ccid'), (Q,1,False,'usb-wacom-tablet','usb-mtp'),
     (N,1,True,'usb-mouse','usb-serial'), (Q,1,True,'usb-net','usb-audio'),
+    (Q,2,False,'usb-mouse','usb-tablet'), (N,2,False,'usb-mouse','usb-tablet'),
 )
 
 
 def hucre(kok,i):
     denetleyici,derinlik,kok_depo,a,b=HUCRELER[i]
     w=hazir(kok,'u'+str(i))
-    usb,nvme,sata=imajlar(w,{},hub_acilisi=not kok_depo)
+    dort_alt = derinlik==2 and not kok_depo
+    usb,nvme,sata=imajlar(w,{},hub_acilisi=not kok_depo and not dort_alt)
     yol='.'.join(['1']*derinlik)
-    ek=[];bas=time.monotonic()
+    ek=['-nic','none'] if dort_alt else []
+    bas=time.monotonic()
     for port,ad in enumerate((a,b),3):
         secim=''
         if ad=='usb-audio':
@@ -44,12 +50,16 @@ def hucre(kok,i):
         elif ad=='usb-net':
             ek.extend(['-netdev','hubport,id=yalniz,hubid=21'])
             secim=',netdev=yalniz'
+        if dort_alt:
+            secim+=f',id=alt{port}'
         ek.extend(['-device',f'{ad},bus=x.0,port={yol}.{port}{secim}'])
     with boot(w,usb[0],nvme,sata,i8042=False,hub_derinligi=derinlik,
-              usb_denetleyici=denetleyici,usb_depo_kok=kok_depo,ag_aygitlari=ek) as (q,p,ser):
-        c=Console(w,q,p,ser)
+              usb_denetleyici=denetleyici,usb_depo_kok=kok_depo,ag_aygitlari=ek,
+              acilis='nvme' if dort_alt else 'usb') as (q,p,ser):
+        c=SurecConsole(w,q,p,ser,disk='NVMe') if dort_alt else Console(w,q,p,ser)
         s=ser.read_bytes()
-        assert b'ACILIS_BOLUMU /diskler/usb0p1' in s,s[-1500:]
+        acilis = b'nvme0p1' if dort_alt else b'usb0p1'
+        assert b'ACILIS_BOLUMU /diskler/'+acilis in s,s[-1500:]
         assert not re.search(rb'^(?:XHCI_YABANCI_OLAY|KABUK HATA.*(?:USB|xhci))',s,re.M),s[-1500:]
         if 'usb-ccid' in (a,b):
             iki_giris(c)
@@ -62,6 +72,15 @@ def hucre(kok,i):
             wait_for(p,lambda:rapor_sayisi()>=once+2)
         wait_for(p,lambda:b'\n/ev\nKABUK_HAZIR\n' in ser.read_bytes())
         c.expected+=b'/ev\nKABUK_HAZIR\n'
+        if dort_alt:
+            beklenen = {(1,):9, (1,1):9, (1,1,1):3, (1,1,2):8, (1,1,3):3, (1,1,4):3}
+            assert envanter(c) == hmp_agaci(q) == beklenen
+            kaldir(c,'alt3')
+            del beklenen[(1,1,3)]
+            assert envanter(c) == hmp_agaci(q) == beklenen
+            veri = Fat(nvme.read()).get('/merhaba.txt')
+            c.run('cat /diskler/usb0p1/merhaba.txt',veri+b'\n')
+            print(f'USB_MATRIS İÇ İÇE {denetleyici}: dört alt aygıt, bir çıkarma, kardeş depo sağlam',flush=True)
         c.shutdown()
     print(f'USB_MATRIS {i} {denetleyici} derinlik={derinlik} kok_depo={int(kok_depo)} {a} {b} {time.monotonic()-bas:.2f} sn',flush=True)
 

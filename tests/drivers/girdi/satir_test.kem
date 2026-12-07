@@ -1,6 +1,6 @@
 // Beklentiler: python3 tools/codex/d6.py; Python Unicode dilimleri ve ord.
 kullan drivers::ps2::klavye_tr::{ TusOlayi, KlavyeDurumu, klavye_yeni, klavye_bayt };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_metni };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_metni, satir_ariyor, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::ortak::utf8::{ utf8_coz };
 işlev metin_ekle(d: &değişken SatirDuzenleyici, s: metin) {
     değişken ks: Dizi<tam32> = utf8_coz(s); değişken i: tam32 = 0;
@@ -84,6 +84,32 @@ işlev test_gecersiz() -> mantıksal {
     iken i < dizi_boyut(ks) { satir_olay(&değişken d, TusOlayi::Karakter(dizi_al(ks, i))); i = i + 1; } ver dizi_boyut(d.kodlar) == 0;
 }
 
+işlev test_kisayollar() -> mantıksal {
+    değişken d: SatirDuzenleyici=satir_yeni(); metin_ekle(&değişken d,"ağ😀");
+    tus(&değişken d,SATIR_BAS); metin_ekle(&değişken d,"ö");
+    tus(&değişken d,SATIR_SON); tus(&değişken d,7); tus(&değişken d,SATIR_KES);
+    ver metin_esit(satir_metni(d),"öağ") ve d.imlec==3;
+}
+
+işlev test_arama() -> mantıksal {
+    değişken d: SatirDuzenleyici=satir_yeni();
+    metin_ekle(&değişken d,"Ağaç bir"); tus(&değişken d,1);
+    metin_ekle(&değişken d,"Ağaç iki"); tus(&değişken d,1);
+    metin_ekle(&değişken d,"taslak"); tus(&değişken d,7); tus(&değişken d,SATIR_ARA);
+    metin_ekle(&değişken d,"ğaç"); eğer değil metin_esit(satir_metni(d),"Ağaç iki") { ver yanlış; }
+    tus(&değişken d,SATIR_ARA); tus(&değişken d,SATIR_ARA);
+    eğer değil metin_esit(satir_metni(d),"Ağaç bir") { ver yanlış; }
+    tus(&değişken d,4);
+    eğer satir_ariyor(d) veya değil metin_esit(satir_metni(d),"taslak") veya d.imlec!=5 { ver yanlış; }
+    tus(&değişken d,SATIR_ARA); metin_ekle(&değişken d,"ğaçx");
+    eşleş satir_olay(&değişken d,TusOlayi::Ozel(1,doğru)) { değer(s)=>{ver yanlış;} hiç=>{} }
+    eğer değil satir_ariyor(d) veya dizi_boyut(d.gecmis)!=2 { ver yanlış; }
+    tus(&değişken d,2);
+    eşleş satir_olay(&değişken d,TusOlayi::Ozel(1,doğru)) {
+        hiç=>{ver yanlış;} değer(s)=>{ver metin_esit(s,"Ağaç iki") ve değil satir_ariyor(d);}
+    }
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     eğer değil test_unicode_ekle() { yazdir_metin("BASARISIZ unicode_ekle"); h = h + 1; }
@@ -98,5 +124,7 @@ işlev main() -> tam32 {
     eğer değil test_gecmis_16() { yazdir_metin("BASARISIZ gecmis_16"); h = h + 1; }
     eğer değil test_kapasite() { yazdir_metin("BASARISIZ kapasite"); h = h + 1; }
     eğer değil test_gecersiz() { yazdir_metin("BASARISIZ gecersiz"); h = h + 1; }
+    eğer değil test_kisayollar() { yazdir_metin("BASARISIZ kisayollar"); h = h + 1; }
+    eğer değil test_arama() { yazdir_metin("BASARISIZ arama"); h = h + 1; }
     ver h;
 }

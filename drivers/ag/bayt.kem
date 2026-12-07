@@ -6,17 +6,59 @@ genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(
 genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
 genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y8(b,i,v>>8); ag_y8(b,i+1,v); }
 genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>16); ag_y16(b,i+2,v); }
+// Dizi başlığındaki gerçek hücre boyunu doğrula. Sıkışık diziler yerleşik yolu izler.
+çıplak işlev ag_dizi32_adres(dizi: Dizi<dtam8>) -> tam64 {
+    değişken tutamac: *tam64 = (&dizi) olarak *tam64;
+    değişken baslik: tam64 = *tutamac;
+    eğer baslik==0 { ver 0; }
+    değişken genislik: *tam32 = (baslik+16) olarak *tam32;
+    eğer *genislik!=4 { ver 0; }
+    değişken veri: *tam64 = baslik olarak *tam64;
+    ver *veri;
+}
 // RFC 1071. Tek kalan bayt üst sekiz bittir; ilk toplam sözde başlık için kullanılabilir.
 genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
     eğer i<0 veya n<0 veya n>dizi_boyut(b)-i veya ilk<0 veya ilk>4294967295 { ver -1; }
     değişken t: tam64 = ilk;
-    iken n>=2 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; n=n-2; }
-    eğer n==1 { t=t+((ag_b8(b,i) olarak tam64)<<8); }
+    değişken veri: tam64 = ag_dizi32_adres(b);
+    eğer veri==0 {
+        iken n>=2 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; n=n-2; }
+        eğer n==1 { t=t+((ag_b8(b,i) olarak tam64)<<8); }
+    } değilse {
+        değişken p: tam64 = veri+(i olarak tam64)*4;
+        iken n>=2 {
+            değişken ust: *tam32 = p olarak *tam32;
+            değişken alt: *tam32 = (p+4) olarak *tam32;
+            t=t+(((((*ust)&255)<<8)|((*alt)&255)) olarak tam64);
+            p=p+8; n=n-2;
+        }
+        eğer n==1 {
+            değişken ust: *tam32 = p olarak *tam32;
+            t=t+((((*ust)&255) olarak tam64)<<8);
+        }
+    }
     iken t>65535 { t=(t&65535)+(t>>16); }
     ver (65535^t) olarak tam32;
 }
 genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>,k: tam32,n: tam32) {
-    değişken i: tam32 = 0; iken i<n { dizi_yaz(hedef,h+i,dizi_al(kaynak,k+i)); i=i+1; }
+    eğer n<=0 { ver; }
+    değişken h_veri: tam64 = ag_dizi32_adres(hedef);
+    değişken k_veri: tam64 = ag_dizi32_adres(kaynak);
+    eğer h_veri==0 veya k_veri==0 veya h<0 veya k<0 veya n>dizi_boyut(hedef)-h veya n>dizi_boyut(kaynak)-k {
+        // Dar hücreler ve geçersiz aralıklar yerleşiğin davranışını korur.
+        değişken i: tam32=0;
+        iken i<n { dizi_yaz(hedef,h+i,dizi_al(kaynak,k+i)); i=i+1; }
+        ver;
+    }
+    değişken yaz: tam64 = h_veri+(h olarak tam64)*4;
+    değişken oku: tam64 = k_veri+(k olarak tam64)*4;
+    değişken son: tam64 = oku+(n olarak tam64)*4;
+    iken oku<son {
+        değişken src: *tam32 = oku olarak *tam32;
+        değişken dst: *tam32 = yaz olarak *tam32;
+        *dst=*src;
+        oku=oku+4; yaz=yaz+4;
+    }
 }
 genel işlev ag_ip_oku(s: metin) -> tam64 {
     değişken i: tam32 = 0; değişken alan: tam32 = 0; değişken n: tam32 = 0;

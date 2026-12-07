@@ -6,7 +6,7 @@ import struct
 import uuid
 import zlib
 
-from fat_yazici import hazirla
+from fat_yazici import BLOK_BOYU, BOS_BLOK, hazirla
 from uefi_imaj import hazirla_uefi
 
 SECTOR = 512
@@ -39,10 +39,13 @@ def guid(name):
 def kopyala(dst, src, bas=0):
     with src.open('rb') as f:
         f.seek(bas*SECTOR)
-        for _ in range(FAT_LEN // 2048):
-            chunk = f.read(2048*SECTOR)
-            assert len(chunk) == 2048*SECTOR
-            dst.write(chunk)
+        for _ in range(FAT_LEN * SECTOR // BLOK_BOYU):
+            chunk = f.read(BLOK_BOYU)
+            assert len(chunk) == BLOK_BOYU
+            if chunk == BOS_BLOK:
+                dst.seek(BLOK_BOYU, 1)
+            else:
+                dst.write(chunk)
 
 
 def gpt(path, volumes):
@@ -92,6 +95,7 @@ def mbr(path, source, offset, signature):
         f.write(boot)
         f.seek(2048*SECTOR)
         kopyala(f,source,offset)
+        f.truncate()
     return Parti(path,1,2048,FAT_LEN,struct.pack('<I',signature),1)
 
 

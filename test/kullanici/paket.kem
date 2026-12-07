@@ -2,7 +2,7 @@
 kullan drivers::ag::paket::{PaketGirdi, pk_satir, pk_ad_mi, PK_AZAMI_BOY};
 kullan drivers::ag::http::{http_kes} olarak ph;
 
-yapı PkDepo { kok: metin; dizin: metin; url: metin; p: tam64; liste: Dizi<PaketGirdi>; kurulu: Dizi<PaketGirdi>; }
+yapı PkDepo { kok: metin; dizin: metin; kaynak: metin; yerel: mantıksal; p: tam64; liste: Dizi<PaketGirdi>; kurulu: Dizi<PaketGirdi>; }
 işlev pk_yol(d: &değişken PkDepo,ad: metin) -> metin { ver metin_birlestir(d.dizin,ad); }
 işlev pk_hedef(d: &değişken PkDepo,ad: metin) -> metin { ver metin_birlestir(metin_birlestir(metin_birlestir(d.kok,"/bin/"),ad),".elf"); }
 işlev pk_bul(xs: Dizi<PaketGirdi>,ad: metin) -> tam32 {
@@ -39,7 +39,7 @@ işlev pk_oku(ad: metin,p: tam64,eksik: mantıksal) -> tam64 {
     sis_kapat(fd); eğer n<0 { ver n; } sis_bayt_koy(p+n,0); değişken i: tam64=0;
     iken i<n {
         değişken c: tam32=sis_bayt_al(p+i);
-        eğer c!=10 ve (c<32 veya c>126) { ver -74; } i=i+1;
+        eğer c!=10 ve (c<32 veya c==127) { ver -74; } i=i+1;
     } ver n;
 }
 işlev pk_ayristir(p: tam64,n: tam64,xs: Dizi<PaketGirdi>) -> tam64 {
@@ -65,26 +65,57 @@ işlev pk_http(d: &değişken PkDepo,url: metin,yol: metin,azami: tam64) -> tam6
     değişken o: KhOturum=KhOturum {ag:-1,ad:"",port:0,tampon:d.p+20000};
     değişken r: tam64=kh_indir_sinir(&değişken o,url,yol,azami); kh_kapat(&değişken o); ver r;
 }
-işlev pk_guncelle(d: &değişken PkDepo,url: metin) -> tam64 {
-    değişken n: tam32=metin_uzunluk(url); eğer n<8 veya n>500 { ver -22; }
-    eşleş http_url(url) { hata(e)=>{ver -22;} tamam(u)=>{} }
-    değişken bas: metin=url;
-    eğer n>=13 ve kag_esit(http_kes(url,n-13,n),"/paketler.txt") { bas=http_kes(url,0,n-12); }
-    değilse eğer metin_bayt(url,n-1)!=47 { bas=metin_birlestir(url,"/"); }
+işlev pk_yerel_yol(girdi: metin,p: tam64) -> sonuç<metin,tam64> {
+    // Çalışma dizini çağrıları VFS'nin mutlak yolunu ve dizin denetimini kullanır.
+    değişken r: tam64=sis_calisma_dizini_al(p,4096); eğer r<0 { ver hata(r); }
+    değişken once: metin=http_kes(sis_dize(p),0,r olarak tam32);
+    r=sis_calisma_dizini_degistir(girdi); eğer r<0 { ver hata(r); }
+    r=sis_calisma_dizini_al(p,4096);
+    değişken geri: tam64=sis_calisma_dizini_degistir(once);
+    eğer r<0 { ver hata(r); } eğer geri<0 { ver hata(geri); }
+    eğer r<1 veya r>500 { ver hata(-22 olarak tam64); }
+    değişken n: tam32=r olarak tam32;
+    değişken yol: metin=http_kes(sis_dize(p),0,n);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken b: tam32=(metin_bayt(yol,i) olarak tam32)&255;
+        eğer b<32 veya b==127 { ver hata(-22 olarak tam64); } i=i+1;
+    }
+    eğer n>1 { yol=metin_birlestir(yol,"/"); } ver tamam(yol);
+}
+işlev pk_guncelle(d: &değişken PkDepo,kaynak: metin) -> tam64 {
+    değişken n: tam32=metin_uzunluk(kaynak); eğer n<1 veya n>500 { ver -22; }
+    değişken bas: metin=kaynak;
+    değişken http: mantıksal=n>=7 ve kag_esit(http_kes(kaynak,0,7),"http://");
+    eğer http {
+        eşleş http_url(kaynak) { hata(e)=>{ver -22;} tamam(u)=>{} }
+        eğer n>=13 ve kag_esit(http_kes(kaynak,n-13,n),"/paketler.txt") { bas=http_kes(kaynak,0,n-12); }
+        değilse eğer metin_bayt(kaynak,n-1)!=47 { bas=metin_birlestir(kaynak,"/"); }
+    } değilse {
+        eşleş pk_yerel_yol(kaynak,d.p) { hata(e)=>{ver e;} tamam(yol)=>{bas=yol;} }
+    }
     değişken tmp: metin=pk_yol(d,"paketler.tmp");
-    değişken r: tam64=pk_http(d,metin_birlestir(bas,"paketler.txt"),tmp,16384);
-    eğer r>=0 { r=pk_oku(tmp,d.p,yanlış); }
+    değişken bildirim: metin=metin_birlestir(bas,"paketler.txt");
+    değişken r: tam64=0;
+    eğer http {
+        r=pk_http(d,bildirim,tmp,16384);
+        eğer r>=0 { r=pk_oku(tmp,d.p,yanlış); }
+    } değilse { r=pk_oku(bildirim,d.p,yanlış); }
     eğer r>=0 { r=pk_ayristir(d.p,r,d.liste); }
     eğer r>=0 ve dizi_boyut(d.liste)==0 { r= -74; }
     eğer r>=0 { değişken s: metin=metin_birlestir(metin_birlestir(bas,kod_metin(10)),pk_liste_metin(d.liste,"")); r=pk_yaz(pk_yol(d,"depo.txt"),s,d.p); }
-    değişken sil: tam64=pk_sil(tmp,d.p); eğer r<0 { ver r; } eğer sil<0 { ver sil; } kag_satir("paket bildirimi guncellendi"); ver 0;
+    değişken sil: tam64=0; eğer http { sil=pk_sil(tmp,d.p); }
+    eğer r<0 { ver r; } eğer sil<0 { ver sil; } kag_satir("paket bildirimi guncellendi"); ver 0;
 }
 işlev pk_depo_oku(d: &değişken PkDepo) -> tam64 {
     değişken n: tam64=pk_oku(pk_yol(d,"depo.txt"),d.p,yanlış); eğer n<0 { ver n; }
     değişken i: tam64=0; iken i<n ve sis_bayt_al(d.p+i)!=10 { i=i+1; }
-    eğer i<8 veya i>=n veya i>501 { ver -74; }
-    sis_bayt_koy(d.p+i,0); d.url=http_kes(sis_dize(d.p),0,i olarak tam32);
-    eşleş http_url(d.url) { hata(e)=>{ver -74;} tamam(u)=>{} }
+    eğer i<1 veya i>=n veya i>501 { ver -74; }
+    sis_bayt_koy(d.p+i,0); d.kaynak=http_kes(sis_dize(d.p),0,i olarak tam32);
+    d.yerel=metin_bayt(d.kaynak,0)==47;
+    eğer d.yerel {
+        eğer metin_bayt(d.kaynak,(i-1) olarak tam32)!=47 { ver -74; }
+    } değilse { eşleş http_url(d.kaynak) { hata(e)=>{ver -74;} tamam(u)=>{} } }
     ver pk_ayristir(d.p+i+1,n-i-1,d.liste);
 }
 // Her sıkıştırmadan sonra çalışma bölgesi ve sha256_K tablosu birlikte geri verilir.
@@ -150,22 +181,32 @@ işlev pk_ozet_ac(d: &değişken PkDepo,g: PaketGirdi,yol: metin) -> tam64 {
     eğer r<0 { sis_kapat(fd); ver r; } ver fd;
 }
 // Karma ve kopyalama aynı salt okunur dosya görüntüsünde çalışır.
-işlev pk_yayin(d: &değişken PkDepo,g: PaketGirdi,kaynak: tam64) -> tam64 {
-    değişken hedef: metin=pk_hedef(d,g.ad); değişken once: tam64=sis_bilgi(hedef,d.p);
+işlev pk_akis_yaz(d: &değişken PkDepo,hedef: metin,boy: tam64,kaynak: tam64) -> tam64 {
+    değişken once: tam64=sis_bilgi(hedef,d.p);
     eğer once<0 ve once!= -2 { ver once; }
     değişken fd: tam64=sis_ac(hedef,3); eğer fd<0 { ver fd; }
-    değişken r: tam64=sis_dosya_akis(fd,2,g.boy); değişken pos: tam64=0;
-    iken r>=0 ve pos<g.boy {
-        değişken n: tam64=g.boy-pos; eğer n>4096 { n=4096; }
+    değişken r: tam64=sis_dosya_akis(fd,2,boy); değişken pos: tam64=0;
+    iken r>=0 ve pos<boy {
+        değişken n: tam64=boy-pos; eğer n>4096 { n=4096; }
         r=sis_oku(kaynak,d.p,n); eğer r!=n { r= -5; }
         eğer r>0 { r=kag_hepsini_yaz(fd,d.p,n); pos=pos+n; }
     }
     eğer r>=0 { r=sis_dosya_akis(fd,3,0); }
     sis_kapat(fd); eğer r<0 ve once== -2 { sis_sil(hedef); } ver r;
 }
+işlev pk_yerel_al(d: &değişken PkDepo,g: PaketGirdi,yol: metin,hedef: metin) -> tam64 {
+    değişken r: tam64=sis_bilgi(yol,d.p); eğer r<0 { ver r; }
+    eğer sis_alan(d.p,1)==1 { ver -21; }
+    eğer sis_alan(d.p,0)!=g.boy { kag_satir("paket boy uyusmuyor"); ver -74; }
+    değişken fd: tam64=sis_ac(yol,0); eğer fd<0 { ver fd; }
+    r=sis_dosya_akis(fd,1,g.boy);
+    eğer r>=0 { r=pk_akis_yaz(d,hedef,g.boy,fd); }
+    sis_kapat(fd); ver r;
+}
 işlev pk_gorev(d: &değişken PkDepo,g: PaketGirdi,kur: mantıksal,kaynak: tam64) -> tam64 {
     değişken r: tam64=0;
-    eğer kur { r=pk_yayin(d,g,kaynak); } değilse { r=pk_sil(pk_hedef(d,g.ad),d.p); }
+    değişken hedef: metin=pk_hedef(d,g.ad);
+    eğer kur { r=pk_akis_yaz(d,hedef,g.boy,kaynak); } değilse { r=pk_sil(hedef,d.p); }
     eğer r<0 { ver r; }
     değişken s: metin=pk_liste_metin(d.kurulu,g.ad);
     eğer kur { s=metin_birlestir(metin_birlestir(s,g.satir),kod_metin(10)); }
@@ -206,8 +247,10 @@ işlev pk_islem(d: &değişken PkDepo,g: PaketGirdi,kur: mantıksal) -> tam64 {
             eğer eski<0 { kag_satir("hedef baska bir programa ait"); ver -17; } sis_kapat(eski);
         }
         değişken tmp: metin=pk_yol(d,"yuk.tmp");
-        r=pk_http(d,metin_birlestir(d.url,g.dosya),tmp,g.boy);
-        eğer r>=0 { fd=pk_ozet_ac(d,g,pk_yol(d,"yuk.tmp")); r=fd; }
+        değişken kaynak: metin=metin_birlestir(d.kaynak,g.dosya);
+        eğer d.yerel { r=pk_yerel_al(d,g,kaynak,tmp); }
+        değilse { r=pk_http(d,kaynak,tmp,g.boy); }
+        eğer r>=0 { fd=pk_ozet_ac(d,g,tmp); r=fd; }
         eğer r<0 {
             değişken temiz: tam64=pk_sil(tmp,d.p);
             eğer temiz<0 { kag_satir(metin_birlestir("gecici dosya temizlenemedi ",tam_metin(temiz))); }
@@ -251,7 +294,7 @@ işlev pk_calistir(d: &değişken PkDepo,komut: metin,arg: metin) -> tam64 {
     eğer r<0 { ver r; } ver pk_islem(d,g,doğru);
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc<2 veya argc>3 { kag_satir("paket guncelle <url> | liste | bilgi <ad> | kur <ad> | kaldir <ad>"); ver 2; }
+    eğer argc<2 veya argc>3 { kag_satir("paket guncelle <url|dizin> | liste | bilgi <ad> | kur <ad> | kaldir <ad>"); ver 2; }
     değişken cmd: metin=sis_argv(argv,1); değişken arg: metin="";
     eğer argc==3 { arg=sis_argv(argv,2); }
     eğer kag_esit(cmd,"liste") { eğer argc!=2 { ver 2; } }
@@ -262,7 +305,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer r>=0 {
         değişken kok: metin=http_kes(sis_dize(p),0,metin_uzunluk(sis_dize(p)));
         değişken musait: Dizi<PaketGirdi> = []; değişken kurulu: Dizi<PaketGirdi> = [];
-        değişken d: PkDepo=PkDepo {kok:kok,dizin:metin_birlestir(kok,"/paket/"),url:"",p:p,liste:musait,kurulu:kurulu};
+        değişken d: PkDepo=PkDepo {kok:kok,dizin:metin_birlestir(kok,"/paket/"),kaynak:"",yerel:yanlış,p:p,liste:musait,kurulu:kurulu};
         r=pk_calistir(&değişken d,cmd,arg);
     }
     eğer r<0 {

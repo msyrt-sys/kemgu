@@ -6,6 +6,20 @@ SEKTOR=512
 MERHABA='Merhaba Dünya — ğüşıöç'.encode()
 NOT=b'Bagimsiz FAT32 yazicisi\n'
 KAYDIR=''.join(f'Satır {i:02d} ğ\n' for i in range(70)).encode('utf-8')
+BLOK_BOYU = 1024 * 1024
+BOS_BLOK = bytes(BLOK_BOYU)
+
+def seyrek_yaz(path, veri):
+    """Sıfır dolu alanları dosyada boşluk olarak bırak, boyu koru."""
+    with Path(path).open("wb") as dosya:
+        for bas in range(0, len(veri), BLOK_BOYU):
+            parca = veri[bas:bas + BLOK_BOYU]
+            if parca == BOS_BLOK[:len(parca)]:
+                dosya.seek(len(parca), 1)
+            else:
+                dosya.write(parca)
+        dosya.truncate()
+
 def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
     ayr=32; fs=1
     while fs*128 < toplam-ayr-2*fs+2:fs+=1
@@ -54,7 +68,7 @@ def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
         for taban in (512,7*512):struct.pack_into('<II',b,taban+488,kume-7-adet,9+adet)
         put(2,root+named('kaydir.txt',b'KAYDIR  TXT',9,len(KAYDIR)))
         put(9,KAYDIR)
-    if not gpt:Path(path).write_bytes(b);return
+    if not gpt:seyrek_yaz(path,b);return
     bas=2048;son=bas+toplam-1;n=son+34
     disk=bytearray(n*512);disk[bas*512:(son+1)*512]=b
     disk[510:512]=b'\x55\xaa';disk[446+4]=0xee;struct.pack_into('<II',disk,446+8,1,n-1)
@@ -67,14 +81,17 @@ def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
         struct.pack_into('<I',h,16,zlib.crc32(h[:92]));return h
     disk[2*512:34*512]=entries;disk[(n-33)*512:(n-1)*512]=entries
     disk[512:1024]=header(1,n-1,2);disk[(n-1)*512:]=header(n-1,1,n-33)
-    Path(path).write_bytes(disk)
+    seyrek_yaz(path,disk)
 def bolum(path):
     b=Path(path).read_bytes()
     if b[512:520]==b'EFI PART':
         bas,son=struct.unpack_from('<QQ',b,1024+32);b=b[bas*512:(son+1)*512]
     return b
-def oku(path,ad):
-    b=bolum(path);sb=struct.unpack_from('<H',b,11)[0];ks=b[13];ayr=struct.unpack_from('<H',b,14)[0];fs=struct.unpack_from('<I',b,36)[0];ilk=ayr+b[16]*fs
+def oku(path, ad):
+    return bolumden_oku(bolum(path), ad)
+
+def bolumden_oku(b, ad):
+    sb=struct.unpack_from('<H',b,11)[0];ks=b[13];ayr=struct.unpack_from('<H',b,14)[0];fs=struct.unpack_from('<I',b,36)[0];ilk=ayr+b[16]*fs
     def chain(c):
         seen=set();out=bytearray()
         while c<0x0ffffff8:

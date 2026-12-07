@@ -124,7 +124,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             eğer ctrl ve kod == 16 {
                 eğer değil t.kirli veya onay { ver 0; }
                 onay=doğru; ileti="  Kaydedilmedi. Çıkmak için Ctrl+Q";
+            } değilse eğer onay ve kod == 1 {
+                onay=yanlış; ileti="";
             } değilse {
+                değişken onceki_ileti: metin = ileti;
+                eğer onay { ileti=""; }
                 eğer ctrl ve kod == 31 {
                     r=du_kaydet(&değişken t,yol,p);
                     eğer r == 0 { gecmis.kayitli=gecmis.surum; t.kirli=yanlış; ileti="  Kaydedildi"; }
@@ -158,6 +162,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                     eğer değil du_duzelt(&değişken t,&değişken gecmis,t.yer,t.yer,du_metin_baytlari(harf)) { ileti="  Tampon dolu"; }
                 } değilse { ciz=yanlış; }
                 eğer ciz { onay=yanlış; }
+                değilse { ileti=onceki_ileti; }
             }
             eğer ciz { du_ciz(&değişken t,yol,ileti,p,sat,sut); }
         }

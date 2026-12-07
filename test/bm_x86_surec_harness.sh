@@ -49,6 +49,7 @@ tur() (
     fi
     for senaryo in ${SUREC_SENARYO:-matris}; do
         SUREC_KAHIN_DERLEYICI="$derleyici" python3 tests/qemu/surec_kahin.py "$w" --ilk "${SUREC_ILK:-1}" --tekrar "${SUREC_TEKRAR:-10}" --senaryo "$senaryo"
+        if [[ "$senaryo" == arka ]]; then python3 tests/qemu/is_kahin.py "$w"; fi
     done
     # [D-771] Başarılı turun çalışma dizini silinir (her tam koşum ~25 GB bırakıp diski dolduruyordu);
     # başarısız turda set -e erken çıkar ve dizin teşhis için kalır.
