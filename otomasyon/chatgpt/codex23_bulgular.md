@@ -548,3 +548,37 @@ Bu koşum kanıt olarak kullanılmadı. Aynı ARM imajı sadece
 `127.0.0.1` üzerindeki bağımsız DNS eşinden alınan yanıtla KVM'de
 `DNS REPLY OK` verdi. TCP ARM hedefi kapalı yerel SLIRP portuna
 bağlanan mevcut testle geçti.
+
+## Bölüm 14 · DNS ve IPv4 sınırları
+
+Yerel Ethernet eşi DHCP ile iki DNS sunucusu yayımladı. Büyük
+harf ve son noktayla sorulan ad kanonik önbellekten yanıtlandı.
+Kâhin konuk saatindeki dört saniyelik TTL bitişini bekledi.
+Sıfır TTL'li yanıt iki ayrı tel sorgusu üretti. Yedi bozuk yanıt
+birincilde reddedildi ve yedek sunucu doğru adresi verdi.
+Sessiz senaryoda PCAP birincile bir ve yedeğe iki sorgu gösterdi.
+C ve self-host zaman aşımı duvar süreleri 2,459 ve 2,635 sn.
+
+IPv4 yeniden birleştirme üst sınırı 12.288 bayt. Bunun
+12.280 baytlık UDP yükü dokuz parçayla iki kez geri döndü.
+Bir bayt fazlası ve sekize bölünmeyen son olmayan parça reddedildi.
+Dört yuva dolduğunda beşinci ayrı akış reddedildi. Üç saniyede
+yuvalar boşaldı ve yeni geçerli aktarım aynı SHA-256'yı verdi.
+Her iki derleyicide 128 bozuk çerçevenin tamamı özgün baytlarıyla
+PCAP'te görüldü. Tohum 23014. Konuk yanıtı, heap artışı ve boş
+fiziksel çerçeve kaybı oluşmadı.
+
+İlk QEMU korpusunda IPv4 ayrılmış bayrağı set edilmiş 16
+parçasız UDP datagramı yankılandı. Bu bayrak yalnız parça
+yolunda denetleniyordu. Reddetme ortak IPv4 başlık doğrulamasına
+taşındı. İki geçerli sınır aktarımının gövde SHA-256 özeti
+`e728be17cce8cb6f2061fa4fa3d7fd2f36a02a7bb596300a59872150643f0ee2`.
+
+| Sabotaj | QEMU çıktısı | Sonuç |
+|---|---|---|
+| IPv4 ayrılmış bayrak denetimini sök | Bozuk datagram yanıtlandı, tel kimliği 3 | rc=1 |
+| DNS işlem kimliği denetimini sök | Bozuk yanıttaki 198.51.100.253 kabul edildi | rc=1 |
+| DNS önbellek isabetini kapat | TTL dolmadan yeni yanıt, 198.51.100.19 | rc=1 |
+| DNS'yi tek denemeyle sınırla | Geçerli yedekten önce zaman aşımı | rc=1 |
+| Yalnız üç parça yuvasını dolaş | Dört etkin yuva iddiası başarısız | rc=1 |
+| Üst sınırı 12.280 bayta indir | Geçerli 12.288 baytlık yankı gelmedi | rc=1 |

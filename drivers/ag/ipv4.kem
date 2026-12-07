@@ -3,7 +3,7 @@ genel işlev ip4_baslik(b: Dizi<dtam8>,n: tam32) -> tam32 {
     eğer n<34 veya n>dizi_boyut(b) { ver -1; }
     değişken v: tam32 = ag_b8(b,14); değişken h: tam32 = (v&15)*4;
     değişken t: tam32 = ag_be16(b,16);
-    eğer v>>4!=4 veya h<20 veya h>n-14 veya t<h veya t>n-14 { ver -1; }
+    eğer v>>4!=4 veya h<20 veya h>n-14 veya t<h veya t>n-14 veya (ag_be16(b,20)&32768)!=0 { ver -1; }
     eğer ag_saglama(b,14,h,0)!=0 { ver -2; }
     eğer ag_b8(b,22)==0 { ver -3; } ver 14+h;
 }

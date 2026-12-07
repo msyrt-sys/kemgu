@@ -204,3 +204,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
 - NIC matrisi, USB ağ, temel TCP, IPv4 parçaları, HTTP ve U045 geçti.
   Paralel TCP seçenek kapısı 51,88 sn, HTTP tekrar kapısı 118,39 sn.
   Bölüm yaklaşık 31 dk.
+
+## Bölüm 14 · DNS ve IPv4 sınırları
+
+- TTL 4 ve 0, yedi bozuk DNS yanıtı, üç denemeli zaman aşımı
+  ve yedek sunucu tel kaydıyla doğrulandı. IPv4 12.288 bayt sınırı,
+  dört parçalama yuvası ve 128 tohumlu bozuk çerçeve C/self geçti.
+- Ortak IPv4 başlığı artık ayrılmış bayrağı reddediyor.
+  Altı gerçek QEMU sabotajı rc=1. Parça kapısı 57,39 sn,
+  UDP/DNS kapısı 91,82 sn. U045 ve sıkı bütçe geçti.
+  Bölüm yaklaşık 4 dk.
