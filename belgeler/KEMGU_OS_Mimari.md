@@ -102,7 +102,7 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
-| `paket` | paket guncelle &lt;url&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
+| `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 
 ### x86 UEFI açılışında tanı ve veri bağları
 

@@ -430,3 +430,13 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   TEMİZ gördü. Erken TEMİZ sabotajı rc=1. Son kodla 21'er
   SIGKILL, yeniden açılış ve `fsck.fat` C ve self-host'ta geçti.
   USB matrisi, GOP, NTP, blok ve RAM disk kapıları da geçti.
+
+## Son regresyon
+
+- İlk teslim koşumunda iki bağımsız beklenti güncellendi.
+  Mimari belgesindeki paket yardımı yerel dizin seçeneğini
+  içeriyor. MMIO denetimi xHCI'nin gerçek bekleme döngüsünü
+  taşıyan `bd_xsur_ortak` işlevini izliyor.
+- Belge yeniden C ve self-host ile altı kaynak ve 57 komutu,
+  MMIO kapısı iki derleyicide dokuz bekleme döngüsünü geçti.
+  Süreler 72 ve 11 sn, sıkı süre raporu rc=0.
