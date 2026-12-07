@@ -1,0 +1,22 @@
+// UDP işareti geldiğinde çıktı ver. Konak işareti komut satırı yazılırken gönderir.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64 = kag_ayir(256);
+    eğer p==0 { ver 2; }
+    değişken fd: tam64 = kag_dinle(9123,2,0);
+    eğer fd<0 { ver 2; }
+    kag_bekleme(p,fd,1);
+    kag_satir("IS HAZIR");
+    eğer sis_bekle_coklu(p,1,15000)!=1 { ver 3; }
+    değişken n: tam64 = sis_al(fd,p+24,128);
+    sis_kapat(fd);
+    eğer n<=0 { ver 4; }
+    eğer argc<2 { sis_metin("arka çıktı"); ver 7; }
+    kag_satir("ONPLAN TUS");
+    iken doğru {
+        eğer sis_tus_bekle(p)<0 { ver 5; }
+        eğer sis_alan(p,2)!=0 ve sis_alan(p,1)==107 {
+            kag_satir("TUS k"); ver 0;
+        }
+    }
+    ver 6;
+}

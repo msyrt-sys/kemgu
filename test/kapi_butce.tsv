@@ -49,7 +49,7 @@ calistir_bm_x86_apic	412	qemu-x86
 calistir_bm_x86_arac16	130	qemu-x86
 calistir_bm_x86_belge15	142	qemu-x86
 calistir_bm_x86_blok	60	qemu-x86
-calistir_bm_x86_boru	107	qemu-x86
+calistir_bm_x86_boru	179	qemu-x86
 calistir_bm_x86_buyuk_elf	299	qemu-x86
 calistir_bm_x86_cok_surec	898	qemu-x86
 calistir_bm_x86_cok_surec_arka	302	qemu-x86

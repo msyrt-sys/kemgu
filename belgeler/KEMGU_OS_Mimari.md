@@ -70,8 +70,10 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
+| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
-| `sonlandir` | sonlandir &lt;pid&gt; süreci durdurur. |
+| `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |

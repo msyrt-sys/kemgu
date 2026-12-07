@@ -138,3 +138,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   50,01 sn. `calistir_bm_x86_duzenle` toplam 20/20 QEMU
   açılışı, 201,11 sn. Yedi sabotaj derlendi, her biri piksel
   karşılaştırmasında rc=1 verdi. Bölüm yaklaşık 5 dk.
+
+## Bölüm 9 · iş denetimi
+
+- ELF çağrısında `&`, `isler`, `sonlandir %N` ve `onplan %N`
+  eklendi. Arka plan satırı çizilirken yazılan komut ve imleç
+  korundu. Canlı ön plan işi QMP klavye olayını aldı.
+- C ve self-host ile 20/20 arka plan regresyonu ve iki yeni
+  iş denetimi turu geçti, 131,09 sn. C ile dört vCPU turu da yeşil.
+- Altı sabotaj derlendi ve QEMU'da rc=1 verdi. Belge kapısı
+  57 komut, U045 sıfır. Boru ölçümü 118,79 sn, yeni bütçe
+  179 sn. Bölüm yaklaşık 10 dk.

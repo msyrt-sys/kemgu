@@ -333,3 +333,39 @@ temizdi ve son kaydedilmiş `ab\nx\nx` içeriği değişmedi.
 
 Yedi sabotajda işaret sayısı bir, ELF derlemesi rc=0.
 QEMU karşılaştırmasından sonra sabote edilen ELF'ler silindi.
+
+## Bölüm 9
+
+Kabuk doğrudan kullanıcı programı çağrısının sonundaki `&` ile
+iş başlatır. Aynı ek `baslat` ve ELF çalıştıran `calistir` için
+geçerlidir. `isler` numarayı, PID'yi ve durumu gösterir.
+`sonlandir %N` iş numarasını, `sonlandir PID` süreç numarasını
+kullanır. `onplan %N` klavyeyi canlı işe verir ve `bekle` gibi
+çıkış durumunu toplar. Tamamlanan işler toplanana kadar sekiz
+süreç yuvasından birinde görünür.
+
+Yerel QEMU slirp UDP kapısı, konuk programına komut satırının
+pikselleri doğrulandıktan sonra işaret verdi. Arka plan çıktısı
+ayrı satırda çizildi ve yazılmış komut ile imleç korundu. Canlı
+ön plan işi, QMP ile verilen `k` tuşunu aldı. Ön plan PID'si
+işaret gönderilmeden önce konuk belleğinden doğrulandı. Biten
+iş kodu 7, sonlandırılan iş kodu 143 verdi. Toplanan iş numarası
+ikinci kez kullanılamadı.
+
+| Sabotaj | QEMU'da görülen fark | Sonuç |
+|---|---|---|
+| Doğrudan `&` ayrımını atla | `isden&` dosya adı sanıldı | rc=1 |
+| İş numarasını sıfırla | Canlı süreç iş listesinde görünmedi | rc=1 |
+| Ön plan PID'sini atama | İş klavye sahipliğini alamadı | rc=1 |
+| `sonlandir` için `%N` çözümünü atla | Geçerli iş, PID hatası verdi | rc=1 |
+| Arka plan çizimini atla | Yazılı komutun ekranı arka plan satırını göstermedi | rc=1 |
+| Son yarım satırı kapatma | Arka plan çıktısının satır sonu gelmedi | rc=1 |
+
+Altı sabotajda işaret sayısı bir ve çekirdek derleme rc=0.
+Sabote edilen çekirdek nesneleri ve ELF'ler koşumlardan sonra silindi.
+
+İlk kâhin programı eski klavye syscall'ının dört alanını geniş
+olay kaydı düzeniyle okudu. Program basma ve Unicode alanlarını
+32 baytlık ABI'ye göre okuyunca C ile tek ve dört vCPU turları
+geçti. Boru kapısı altı senaryoyla 118,79 sn ölçüldü. Mevcut
+1,5 kat hesabıyla bütçesi 107'den 179 sn'ye güncellendi.
