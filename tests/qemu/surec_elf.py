@@ -112,7 +112,7 @@ def denetle(elf):
 
 def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski):
     ozet = hashlib.sha256()
-    for yol in (birlesik, Path(arac(derleyici)), Path("build/kemgu"), baglayici,
+    for yol in (birlesik, Path(arac(derleyici)), Path(arac("build/kemgu")), baglayici,   # Windows: .exe (arac/PATHEXT)
                 Path("test/strip_defined_declares.awk"), Path(__file__)):
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
