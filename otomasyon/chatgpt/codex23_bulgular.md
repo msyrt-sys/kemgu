@@ -306,3 +306,30 @@ kopyalanan küçük dosya ve geçici hedef dizin geri alındı.
 
 Altı kaynakta sabotaj işareti tek, derleme rc=0. Her QEMU
 koşumunun ardından sabote edilen nesneler ve ELF silindi.
+
+## Bölüm 8
+
+İleri/geri arama, satıra gitme ve geri alma zaten editörde vardı.
+Kaydetmeden çıkış onayı Esc'yi yoksayıyor ve bir imleç hareketi
+sonrasında uyarıyı ekranda bırakıyordu. İki iptal yolu da
+artık uyarıyı kaldırıyor. İki ardışık Ctrl+Q kaydedilmemiş
+değişikliği atarak çıkıyor.
+
+QMP klavyesi iki `Ağaç` eşleşmesi arasında yönleri ayrı sınadı.
+Bulunamayan desen ve geçersiz satırda imleç aynı kaldı. Tek
+Ctrl+Z yalnız son değişikliği geri aldı, boş geçmiş bildirildi.
+Ekran kâhini piksel ve imleci karşılaştırdı. Konakta `fsck.fat`
+temizdi ve son kaydedilmiş `ab\nx\nx` içeriği değişmedi.
+
+| Sabotaj | Piksel kâhinindeki fark | Sonuç |
+|---|---|---|
+| İleri aramayı geri yürüt | İmleç yanlış eşleşmede, 41 piksel | rc=1 |
+| Geri aramayı ileri yürüt | İmleç yanlış eşleşmede, 41 piksel | rc=1 |
+| Girilen satır yerine ikinciye git | İmleç hedefi yanlış, 55 piksel | rc=1 |
+| Ctrl+Z iki adım geri alsın | İlk karakter de silindi, 334 piksel | rc=1 |
+| İlk Ctrl+Q doğrudan çıksın | Editör onaydan önce kapandı, 12.616 piksel | rc=1 |
+| Esc onayı iptal etmesin | Uyarı kaldı, 4.352 piksel | rc=1 |
+| İmleç hareketi uyarıyı temizlemesin | Uyarı kaldı, 4.352 piksel | rc=1 |
+
+Yedi sabotajda işaret sayısı bir, ELF derlemesi rc=0.
+QEMU karşılaştırmasından sonra sabote edilen ELF'ler silindi.

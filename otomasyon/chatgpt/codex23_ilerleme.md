@@ -127,3 +127,14 @@ inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
   kapısı 97,78 sn, 55 komutlu belge kapısı 78,86 sn. ARM FAT
   kabuğu TCG/KVM, kapı-yüzey, ChatGPT köprüsü ve U045 geçti.
   Bölüm yaklaşık 9 dk.
+
+## Bölüm 8 · editör
+
+- Esc ya da bir düzenleme hareketi kaydetmeden çıkış onayını
+  temizliyor. QMP klavyesi ve GOP piksel kâhini iki yönlü arama,
+  geçerli/geçersiz satıra gitme, tek adım geri alma ve kayıtsız
+  çıkış uyarısını doğruladı. Son kaydedilen dosya baytları eşleşti.
+- `calistir_bm_x86_arac16` C ve self-host ile 3/3 senaryo,
+  50,01 sn. `calistir_bm_x86_duzenle` toplam 20/20 QEMU
+  açılışı, 201,11 sn. Yedi sabotaj derlendi, her biri piksel
+  karşılaştırmasında rc=1 verdi. Bölüm yaklaşık 5 dk.
