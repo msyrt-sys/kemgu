@@ -3,7 +3,7 @@
 import struct
 
 from dalga12_imaj import DATA, ESP, gpt, mbr
-from fat_yazici import hazirla
+from fat_yazici import hazirla, seyrek_yaz
 from uefi_imaj import hazirla_uefi
 
 SEKTOR = 512
@@ -84,7 +84,7 @@ def dosyali_fat(yol, dizinler):
     for info in (1, 7):
         bos, = struct.unpack_from("<I", buf, info * SEKTOR + 488)
         struct.pack_into("<II", buf, info * SEKTOR + 488, bos - (gel - baslangic), gel)
-    yol.write_bytes(buf)
+    seyrek_yaz(yol, buf)
 
 
 def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None):

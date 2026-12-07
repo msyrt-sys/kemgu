@@ -80,3 +80,81 @@ Ayrık ortamda altı ilk örneğin tamamı 900 ms altında kaldı.
 IPv4 parça ayrık süreleri 24.42, 24.63, 24.43 sn.
 Kontrollü SIGTERM denemesinde sarmalayıcı rc=130 döndürdü
 ve çalışan yapay kapı süreci kapandı.
+
+## Bölüm 2
+
+### Taban
+| Tur | Duvar (sn) | Ölçülen kapı | Kırmızı |
+|---:|---:|---:|---:|
+| 1 | 1256.2 | 240 | 0 |
+| 2 | 1243.0 | 240 | 0 |
+| 3 | 1242.3 | 240 | 0 |
+
+### İlk hızlandırma
+| Tur | Duvar (sn) | Ölçülen kapı | Kırmızı |
+|---:|---:|---:|---:|
+| 1 | 1043.4 | 240 | 0 |
+| 2 | 1039.8 | 240 | 0 |
+| 3 | 1045.8 | 240 | 0 |
+
+### İkinci hızlandırma ölçümleri
+| Tur | Duvar (sn) | Ölçülen kapı | Kırmızı |
+|---:|---:|---:|---:|
+| 1 | 967.4 | 240 | 0 |
+| 2 | 970.8 | 240 | 0 |
+| 3 | 970.1 | 240 | 0 |
+
+| Kapı | Taban turları (sn) | Taban medyanı (sn) | İlk hızlandırma turları (sn) | İkinci hızlandırma turları (sn) |
+|---|---:|---:|---:|---:|
+| `calistir_bm_x86_tftp_teshis` | 373.8, 373.3, 372.7 | 373.3 | 184.4, 184.6, 184.5 | 184.8, 184.7, 184.6 |
+| `calistir_bm_x86_ekran_fare` | 356.1, 355.9, 355.0 | 355.9 | 336.7, 329.8, 329.8 | 329.8, 329.8, 329.9 |
+| `calistir_bm_x86_ps2_irq_self` | 345.9, 344.3, 345.8 | 345.8 | 339.6, 339.7, 339.7 | 181.0, 182.1, 182.0 |
+| `calistir_bm_x86_dosyalar` | 317.5, 317.0, 317.4 | 317.4 | 297.6, 288.8, 288.2 | 288.0, 288.1, 288.6 |
+| `calistir_bm_x86_cok_surec_cocuk` | 285.1, 283.8, 285.2 | 285.1 | 250.9, 252.6, 251.5 | 251.0, 251.9, 250.8 |
+| `calistir_bm_x86_tcp_kayip` | 281.5, 276.6, 283.5 | 281.5 | 158.8, 156.1, 154.9 | 155.6, 153.0, 159.9 |
+| `calistir_bm_x86_apic` | 265.6, 265.5, 265.9 | 265.6 | 267.5, 268.3, 267.4 | 272.8, 274.4, 273.5 |
+| `calistir_bm_x86_v1_tam` | 264.4, 264.0, 262.2 | 264.0 | 237.9, 238.0, 236.5 | 237.4, 236.5, 237.5 |
+| `calistir_bm_x86_ps2_irq_c` | 260.6, 262.0, 261.1 | 261.1 | 255.9, 256.1, 255.9 | 140.3, 140.5, 140.4 |
+| `calistir_bm_x86_kabuk_tahliye` | 255.4, 253.8, 252.6 | 253.8 | 229.8, 230.3, 230.6 | 231.8, 229.8, 230.2 |
+| `calistir_bm_x86_kaynak_editor` | 247.7, 242.7, 243.4 | 243.4 | 226.0, 218.3, 217.6 | 218.0, 216.7, 217.8 |
+| `calistir_bm_x86_kaynak_cocuk` | 244.1, 242.3, 242.5 | 242.5 | 224.1, 216.9, 217.6 | 216.7, 216.0, 216.9 |
+| `calistir_codegen_bootstrap` | 233.6, 233.2, 235.2 | 233.6 | 232.7, 235.5, 234.8 | 232.8, 235.4, 233.6 |
+| `calistir_kem_os_pc_matris_gpt` | 230.4, 228.3, 229.9 | 229.9 | 187.5, 187.4, 188.7 | 186.5, 187.5, 186.7 |
+| `calistir_kem_os_pc_matris_mbr` | 233.7, 228.2, 229.0 | 229.0 | 187.2, 187.3, 187.2 | 187.2, 187.6, 186.7 |
+
+Dokuz tam koşumda aynı 240 kapı ölçüldü ve hepsi geçti. Taban medyanı 1243.0 sn, son medyan 970.1 sn. Duvar süresi 273.0 sn (%22.0) kısaldı. Son medyan 16 dk hedefinin 10.1 sn üstünde. Koşum sonlarında yeni geçici dizin kalmadı.
+
+### Hızlandırma kanıtları
+
+- FAT32, ESP, GPT ve MBR denemesinde dokuz imajın boyutu ve SHA-256
+  özeti eşleşti. Ayrılan disk alanı 643,17 MiB'den 30,17 MiB'ye,
+  tek hazırlık turu 1,337 sn'den 0,629 sn'ye indi. UEFI hazırlığı
+  diskteki ESP'yi bir kez okuyup beş dosyayı aynı bölümden denetler.
+- C ve self-host için önbelleksiz ELF ile isabet ELF'i bayt eşit.
+  Üç eşzamanlı çağrı her derleyicide bir derleme ve iki isabet verdi.
+  Sıcak isabetler 0,059 ve 0,061 sn, önbelleksiz derlemeler
+  0,296 ve 0,345 sn. İçe aktarılan modül güncellenince iki
+  derleyicide anahtar değişti ve ELF yeniden üretildi.
+- Paralel tur fikstürü iki derleyici satırını yazdı. İkinci
+  turun yapay rc=7 çıkışını üst koşum rc=7 olarak taşıdı.
+  `-j10` 20 işlemciye sığdı, `-j20` seri turu seçti.
+- Üç sabotajda yama sayısı 1 ve çıkış rc=1. ELF anahtarından modül
+  özeti çıkarılınca değişmiş modülde eski ELF'e isabet edildi.
+  İlk bloktan sonraki dolu imaj blokları atılınca FAT zinciri
+  doğrulaması `AssertionError` verdi. İkinci derleyici çağrısı
+  atlanınca self-host sonuç satırı bulunamadı. Sabotajlar geçici
+  kopyalarda koştu, üretilen sabotaj ELF'leri silindi.
+
+### İkinci hızlandırma
+
+PS/2 donanım kâhinindeki iki olumlu açılış, her tur için ayrık QMP,
+seri ve disk yolları kullanılarak eşzamanlı çalıştırıldı. İki açılış
+69 sn yerine 47 sn sürdü. Seri ve eşzamanlı koşumların her birinde
+dört negatif firmware örneği ile iki salt okunur disk denetimi geçti.
+İkinci turu atlayan sabotaj `grep -Fc` 1, rc=1 ve
+`AssertionError: (1, 2)` verdi.
+
+PS/2 IRQ ve karma hedefleri C ve self-host toplamında 40/40 olumlu
+açılış ve 8/8 negatif firmware kontrolü kaydetti. HTTP, ARP,
+NIC matrisi, TCP temel ve iki konuk QEMU hedefleri aynı doğrulamada
+yeşil. Kapı kayıt, yüzey ve paylaşım denetimleri geçti. U045 sıfır.

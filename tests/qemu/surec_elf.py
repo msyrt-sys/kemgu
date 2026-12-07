@@ -2,12 +2,22 @@
 """Bağımsız x86_64 kullanıcı ELF derlemesi ve program başlığı denetimi."""
 
 import argparse
+import hashlib
+import os
 import re
-import struct
 import shutil
+import struct
 import subprocess
-from calisma_dizini import calisma_dizini
+import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+from calisma_dizini import calisma_dizini
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.extend((str(KOK / "test"), str(KOK / "tools/kapi")))
+from cekirdek_modulleri import modul_ozeti  # noqa: E402
+from kilitli import kilit_al  # noqa: E402
 
 PENCERE = 0x54200000
 HEAP = 0x54600000
@@ -99,6 +109,34 @@ def denetle(elf):
     print(f"✓ {elf.name}: ET_EXEC x86_64, {len(veri)} bayt, {len(bolgeler)} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
 
 
+def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski):
+    ozet = hashlib.sha256()
+    for yol in (birlesik, Path(arac(derleyici)), Path("build/kemgu"), baglayici,
+                Path("test/strip_defined_declares.awk"), Path(__file__)):
+        ozet.update(hashlib.sha256(yol.read_bytes()).digest())
+    ozet.update(modul_ozeti(birlesik).encode("ascii"))
+    ozet.update(str(eski).encode("ascii"))
+    ozet.update(kaynak.stem.encode("utf-8"))
+    for ad in ("clang", "ld.lld", "awk"):
+        yol = Path(arac(ad)).resolve(strict=True)
+        bilgi = yol.stat()
+        ozet.update(f"{yol}\0{bilgi.st_size}\0{bilgi.st_mtime_ns}\0{bilgi.st_ctime_ns}\0".encode("utf-8"))
+    return ozet.hexdigest()
+
+
+def derleme_kaydet(elf, kayit):
+    ara = None
+    try:
+        with NamedTemporaryFile(dir=kayit.parent, prefix=".yaz-", delete=False) as dosya:
+            ara = Path(dosya.name)
+            with elf.open("rb") as girdi:
+                shutil.copyfileobj(girdi, dosya)
+        ara.replace(kayit)
+    finally:
+        if ara:
+            ara.unlink(missing_ok=True)
+
+
 def derle(derleyici, kaynak, hedef, eski=False):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
@@ -117,28 +155,48 @@ def derle(derleyici, kaynak, hedef, eski=False):
             ld = linker.read_text().replace("0x54200000", "0x54000000").replace("0x54600000", "0x54100000").replace("0x54e00000", "0x541ef000")
             linker = w / "eski.ld"
             linker.write_text(ld)
-        subprocess.run(["build/kemgu", "--check", "--mimari", "x86_64-none", birlesik], check=True)
-        with ham.open("wb") as cikti:
-            subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
-        with ir.open("wb") as cikti:
-            subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-        if Path(kaynak).stem == "paket":
-            # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
-            # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
-            kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
-                                          b'call void asm sideeffect "lfence", "~{memory}"()')
-            ir.write_bytes(kod)
-        subprocess.run([
-            arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
-            "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
-            "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
-        ], check=True)
-        subprocess.run([
-            arac("ld.lld"), "-m", "elf_x86_64", "--gc-sections", "-T", linker,
-            "-z", "max-page-size=4096", "-o", elf, nesne,
-        ], check=True)
-        denetle(elf)
+        onbellek = os.environ.get("KEMGU_ELF_ONBELLEK", os.environ.get("KEMGU_TAM_TAKIM")) == "1"
+        if onbellek:
+            kok = Path(os.environ.get("KEMGU_ELF_ONBELLEK_KOK", "build/surec_elf_onbellek"))
+            kok.mkdir(parents=True, exist_ok=True)
+            anahtar = derleme_anahtari(birlesik, derleyici, linker, Path(kaynak), eski)
+            kayit = kok / (anahtar + ".elf")
+            with kilit_al(kok / (anahtar + ".lock")):
+                if kayit.exists():
+                    shutil.copyfile(kayit, elf)
+                    print(f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})")
+                    denetle(elf)
+                else:
+                    derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker)
+                    derleme_kaydet(elf, kayit)
+                    print(f"KULLANICI_ELF_ONBELLEK derlendi {anahtar[:12]} ({derleyici})")
+        else:
+            derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker)
         elf.replace(hedef)
+
+
+def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker):
+    subprocess.run(["build/kemgu", "--check", "--mimari", "x86_64-none", birlesik], check=True)
+    with ham.open("wb") as cikti:
+        subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
+    with ir.open("wb") as cikti:
+        subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
+    if Path(kaynak).stem == "paket":
+        # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
+        # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
+        kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
+                                      b'call void asm sideeffect "lfence", "~{memory}"()')
+        ir.write_bytes(kod)
+    subprocess.run([
+        arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
+        "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
+        "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
+    ], check=True)
+    subprocess.run([
+        arac("ld.lld"), "-m", "elf_x86_64", "--gc-sections", "-T", linker,
+        "-z", "max-page-size=4096", "-o", elf, nesne,
+    ], check=True)
+    denetle(elf)
 
 
 if __name__ == "__main__":

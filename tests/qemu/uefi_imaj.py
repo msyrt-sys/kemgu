@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys,struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
-from fat_yazici import hazirla,oku,MERHABA,NOT,KAYDIR
+from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None):
     path=Path(path)
@@ -79,17 +79,20 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         struct.pack_into('<I',h,16,zlib.crc32(h[:92]));return h
     disk[2*sb:34*sb]=entries;disk[(n-33)*sb:(n-1)*sb]=entries
     disk[sb:2*sb]=header(1,n-1,2);disk[(n-1)*sb:]=header(n-1,1,n-33)
-    path.write_bytes(disk)
-    assert oku(path,'/EFI/BOOT/BOOTX64.EFI')==efi
-    assert oku(path,'/KEMGU/CEKIRDEK.ELF')==elf
-    assert oku(path,'/merhaba.txt')==MERHABA and oku(path,'/belgeler/not.txt')==NOT and oku(path,'/kaydir.txt')==KAYDIR
+    seyrek_yaz(path, disk)
+    esp = bolum(path)
+    assert bolumden_oku(esp, '/EFI/BOOT/BOOTX64.EFI') == efi
+    assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
+    assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
+    assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
+    assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR
     # [D-903] `fsck.fat` (dosfstools) her konakta yok — Windows CI'da `FileNotFoundError` ile imaj kurulumu
     # düşüyordu (#368). Emsal `tools/codex/b8.py`: varsa çalıştır, yoksa AÇIKÇA bildir (sessiz geçme yok);
     # imaj içeriği yukarıdaki Python okuyucu ile her konakta doğrulanır.
     fsck_var=shutil.which('fsck.fat') is not None
     if fsck_var:
         with calisma_dizini(dir=path.parent, soket=False) as tmp:
-            fat=Path(tmp)/'esp.fat';fat.write_bytes(b);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
+            fat=Path(tmp)/'esp.fat';seyrek_yaz(fat,b);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
     else:
         print('ATLANDI: fsck.fat yok — ESP yalnız Python okuyucuyla doğrulandı',flush=True)
     print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)

@@ -63,3 +63,39 @@ calisma_cikti_yaz() {
     shift
     "$@" > "$yol" 2>&1
 }
+
+# Tam takımda iki konuk bir make yuvasını paylaşır. İki kat iş sayısı
+# konak işlemcilerine sığmadığında turlar seri yürür.
+calisma_iki_tur_sigar() {
+    local isci=1
+    [[ ${KEMGU_TAM_TAKIM:-0} == 1 ]] || return 0
+    if [[ ${MAKEFLAGS:-} =~ (^|[[:space:]])-j([0-9]+)($|[[:space:]]) ]]; then
+        isci=${BASH_REMATCH[2]}
+    elif [[ ${MAKEFLAGS:-} =~ (^|[[:space:]])-j($|[[:space:]]) ]]; then
+        return 1
+    fi
+    if command -v nproc >/dev/null; then
+        (( isci * 2 <= $(nproc) ))
+    fi
+}
+
+# Ayrık çalışma dizinli iki turun çıktısını derleyici sırasıyla bas.
+# Her iki tur biter. Başarısız turun günlüğü ve tanı dizini kalır.
+calisma_iki_tur() (
+    local ad=$1 kok=$2 islev=$3 gunluk kod=0 i sonuc
+    local -a derleyiciler=("$4" "$5") pidler=()
+    shift 5
+    gunluk=$(calisma_ac "$kok") || return 1
+    calisma_izle "$gunluk"
+    for i in "${!derleyiciler[@]}"; do
+        (set -euo pipefail; "$islev" "${derleyiciler[i]}" "$@") > "$gunluk/$i.log" 2>&1 &
+        pidler+=("$!")
+    done
+    for i in "${!pidler[@]}"; do
+        if wait "${pidler[i]}"; then sonuc=0; else sonuc=$?; fi
+        printf '%s turu %s (rc=%s)\n' "$ad" "${derleyiciler[i]}" "$sonuc"
+        cat "$gunluk/$i.log" || kod=$?
+        if (( sonuc != 0 )); then kod=$sonuc; fi
+    done
+    return "$kod"
+)

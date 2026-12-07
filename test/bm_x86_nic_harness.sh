@@ -6,9 +6,11 @@ if ! command -v qemu-system-x86_64 >/dev/null || [[ ! -r /usr/share/OVMF/OVMF_CO
     echo 'ATLANDI (QEMU veya OVMF yok): NIC gidiş dönüşü'
     exit 0
 fi
-for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
-    w=$(mktemp -d build/nic.XXXXXX)
-    trap 'calisma_hatasi "$?" "$w" || exit "$?"' EXIT
+tur() (
+    local derleyici=$1 w
+    shift
+    w=$(calisma_ac build/nic)
+    calisma_izle "$w"
     echo "NIC derleyicisi $derleyici ($w)"
     kaynak=test/ornekler/kem_os_x86_kabuk.kem
     if [[ "${1:-e1000}" == saglamlik_ag ]]; then
@@ -122,7 +124,19 @@ for derleyici in ${NIC_DERLEYICILER:-build/kemgu build/codegen}; do
         python3 tests/qemu/e1000_kahin.py "$w"
         python3 tests/qemu/e1000_kahin.py "$w" --kopru
     fi
-    # [D-771] Başarılı turun çalışma dizini silinir (her tam koşum ~25 GB bırakıp diski dolduruyordu);
-    # başarısız turda set -e erken çıkar ve dizin teşhis için kalır.
-    rm -rf "$w"
+)
+derleyiciler=(${NIC_DERLEYICILER:-build/kemgu build/codegen})
+
+# Yalnız bağımsız çalışma dizini ve Eş/SLIRP ağ ucu kullanan uzun
+# senaryoların C/self turlarını birlikte başlat. Öteki çağrılar seri kalır.
+case "${1:-e1000}" in
+    kayip|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk)
+        if [[ ${#derleyiciler[@]} == 2 && ${NIC_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
+            calisma_iki_tur NIC build/nic_gunluk tur "${derleyiciler[@]}" "$@"
+            exit $?
+        fi
+        ;;
+esac
+for derleyici in "${derleyiciler[@]}"; do
+    tur "$derleyici" "$@"
 done

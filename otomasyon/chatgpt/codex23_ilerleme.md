@@ -15,7 +15,7 @@ ardışık. Seçilen 24 kapının her biri üç kez ölçülüyor.
 Grup üst sınırları sırasıyla 8.088, 6.744, 7.164 ve 3.768 saniye.
 Ham günlükler ve koşum başına işçi sayısı `build/dalga23/` altında.
 
-VARSAYIM: İlk tarama, ağdaki önceki iki aralıklı kapıyı ve
+**VARSAYIM** İlk tarama, ağdaki önceki iki aralıklı kapıyı ve
 USB, SMP, zamanlama, QMP senaryolarını örnekliyor. Mevcut bütçe
 tablosundaki ilgili kapıların tamamını seri olarak üçer kez
 çalıştırmanın üst sınırı dört saati aşıyor.
@@ -28,3 +28,34 @@ tablosundaki ilgili kapıların tamamını seri olarak üçer kez
   sabotajı rc=1 ve `sakin_tekrar=0` ile yakalandı.
 - Tekrar komutu `python3 tests/drivers/dalga23_yuk.py build/dalga23/son`.
   Planın üst sınırı 14.061 sn. Bölüm süresi yaklaşık 49 dk.
+
+## Bölüm 2 · takım süresi
+
+08.29 TRT'de üç ardışık taban koşumu başlatıldı.
+Komut `make -k -j10 --output-sync=target test_tumu_olcum`.
+Her tur için günlük, süre TSV'si ve rapor `build/dalga23/` altında.
+Gereksiz ELF derlemeleri ile imaj yazma ve yeniden okuma işi
+inceleniyor. Aday değişiklikler taban koşum alanından ayrı tutuluyor.
+
+- İlk taban koşumu rc=0 verdi. 240 kapı, 20 dk 56 sn ölçülen duvar
+  süresi, 18 atlama satırı, 0 bütçe aşımı, 6 bütçesiz kapı ve 0 geçici
+  dizin kaydedildi. En uzun kapı TFTP teşhisi (373,8 sn). Kayıplı TCP
+  907,1–1.188,6 sn aralığında, disk kapısı 1.148,9–1.256,2 sn
+  aralığında koştu. Disk kapısı takımı kapatan son kapıydı.
+- İkinci ve üçüncü taban sırasıyla 20 dk 43 sn ve 20 dk 42 sn.
+  İki koşum da rc=0, 240 kapı ve 18 atlama satırı.
+- Dokuz imaj bayt eşit. C ve self-host ELF isabetleri
+  önbelleksiz çıktıyla eşit, bağımlılık değişikliği yeniden
+  derleme üretti. Üç sabotaj rc=1 verdi.
+- Disk, TFTP teşhisi, kayıplı TCP, USB ağ ve ağ dayanıklılığı
+  QEMU kapıları rc=0. Kapı-yüzey, kayıt, seçici ve paylaşım
+  denetimleri ile U045 tavanı geçti. Değişiklik sonrası üç
+  tam takım koşumu 09.36 TRT'de başlatıldı.
+- İlk hızlandırma 17 dk 23 sn, 17 dk 20 sn ve 17 dk 26 sn.
+  Üçünde rc=0, 240 kapı ve 18 atlama satırı. 16 dk hedefi için
+  PS/2 tekrarları ve ek ağ kâhinleri eşzamanlı çalışacak biçimde
+  ayrıldı. Hedefli kapılar geçti. Son üç tam takım ölçümü 10.34
+  TRT'de başlatıldı.
+- Son zamanlar 967.4, 970.8, 970.1 sn. Üçünde aynı 240 kapı, rc=0 ve 18 atlama satırı.
+  Son medyan 970.1 sn, hedef farkı +10.1 sn.
+  PS/2 tekrar sabotajı rc=1. Bölüm yaklaşık 2 sa 54 dk sürdü.
