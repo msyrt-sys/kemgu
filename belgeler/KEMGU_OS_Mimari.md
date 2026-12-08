@@ -73,6 +73,7 @@ Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adlar
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
+| `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. |

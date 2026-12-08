@@ -23,7 +23,7 @@ def kabuk14_kos(c):
           b"calistir baslat bekle ps sonlandir sonuc temizle yardim kapat yenidenbaslat ayarla ortam\n"
           b"donanim islemci log hassasiyet goster bul hesapla duzenle dosyalar\n"
           b"bilgi duzen kopyala tasi girdisay kesme pci\n"
-          b"ag ping cozumle nc indir sunucu tftp paket\nfind rm df du\nisler onplan top fsck seri\n")
+          b"ag ping cozumle nc indir sunucu tftp paket\nfind rm df du\nisler onplan top fsck seri rota\n")
     c.run("merhaba",b"/diskler/usb0p2/bin/merhaba.elf\n[merhaba.elf pid=2 cikis=1]\n")
     c.run("sonuc",b"1\n")
     c.run("kedi /diskler/usb0p2/notlar/günlük.txt","Ağaç ve İş\n[kedi.elf pid=3 cikis=0]\n".encode())

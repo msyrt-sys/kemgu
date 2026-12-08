@@ -1,0 +1,63 @@
+// IPv4 yönlendirmede en uzun ağ öneki kullanılır.
+genel sabit ROTA_ETH: tam32 = 1;
+genel sabit ROTA_LO: tam32 = 2;
+genel yapı AgRota {
+    genel ag: tam64; genel onek: tam32; genel gecit: tam64; genel arayuz: tam32;
+}
+genel işlev rota_maske(onek: tam32) -> tam64 {
+    eğer onek<=0 veya onek>32 { ver 0; }
+    değişken bitler: tam64=4294967295;
+    ver (bitler<<(32-onek))&bitler;
+}
+genel işlev rota_ekle(t: Dizi<AgRota>,r: AgRota) -> sonuç<mantıksal,metin> {
+    eğer r.onek<0 veya r.onek>32 veya r.ag!=(r.ag&rota_maske(r.onek)) veya r.gecit<0 veya r.gecit>4294967295 {
+        ver hata("rota ag veya gecit araligi");
+    }
+    eğer r.arayuz==ROTA_LO {
+        eğer r.onek<8 veya r.ag>>24!=127 veya r.gecit!=0 { ver hata("rota lo agi veya gecidi"); }
+    } değilse eğer r.arayuz!=ROTA_ETH veya r.ag>>24==127 veya r.gecit>>24==127 veya r.gecit>>24>=224 {
+        ver hata("rota arayuzu veya gecidi");
+    }
+    değişken i: tam32=0; değişken bos: tam32=-1;
+    için y: t {
+        eğer y.arayuz==r.arayuz ve y.ag==r.ag ve y.onek==r.onek {
+            dizi_yaz(t,i,r); ver tamam(doğru);
+        }
+        eğer y.arayuz==0 { bos=i; }
+        i=i+1;
+    }
+    eğer bos>=0 { dizi_yaz(t,bos,r); ver tamam(doğru); }
+    eğer i>=16 { ver hata("rota tablosu dolu"); }
+    dizi_ekle(t,r);
+    ver tamam(doğru);
+}
+genel işlev rota_sil(t: Dizi<AgRota>,ag: tam64,onek: tam32,arayuz: tam32) -> mantıksal {
+    değişken i: tam32=0;
+    için r: t {
+        eğer r.arayuz==arayuz ve r.ag==ag ve r.onek==onek {
+            değişken bos: AgRota=AgRota {ag:0,onek:0,gecit:0,arayuz:0};
+            dizi_yaz(t,i,bos); ver doğru;
+        }
+        i=i+1;
+    }
+    ver yanlış;
+}
+genel işlev rota_bul(t: Dizi<AgRota>,hedef: tam64,ip: tam64,onek: tam32,gecit: tam64) -> AgRota {
+    değişken r: AgRota=AgRota {ag:0,onek:-1,gecit:0,arayuz:0};
+    değişken ar: tam32=ROTA_ETH;
+    eğer hedef>>24==127 {
+        ar=ROTA_LO;
+        r=AgRota {ag:2130706432,onek:8,gecit:0,arayuz:ROTA_LO};
+    } değilse eğer ip>0 ve onek>=0 ve onek<=32 {
+        değişken maske: tam64=rota_maske(onek);
+        eğer (ip&maske)==(hedef&maske) { r=AgRota {ag:ip&maske,onek:onek,gecit:0,arayuz:ROTA_ETH}; }
+        değilse eğer gecit>0 { r=AgRota {ag:0,onek:0,gecit:gecit,arayuz:ROTA_ETH}; }
+    }
+    değişken en_iyi: tam32=r.onek;
+    için y: t {
+        eğer y.arayuz==ar ve y.onek>=en_iyi ve (hedef&rota_maske(y.onek))==y.ag {
+            r=y; en_iyi=y.onek;
+        }
+    }
+    ver r;
+}

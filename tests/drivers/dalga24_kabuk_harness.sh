@@ -8,6 +8,7 @@ case "$senaryo" in
     tcp_coklu) kahin=tests/drivers/ag/tcp_coklu.py ;;
     dhcp_kira) kahin=tests/drivers/ag/dhcp_kira.py ;;
     http_kalici) kahin=tests/drivers/ag/http_kalici.py ;;
+    rota_qmp) kahin=tests/drivers/ag/rota_qmp.py ;;
     fsck_qmp) kahin=tests/drivers/fs/fsck_qmp.py ;;
     seri_qmp) kahin=tests/drivers/usb/seri_qmp.py ;;
     ps_qmp) kahin=tests/drivers/uygulama/ps_qmp.py ;;
@@ -30,6 +31,9 @@ tur() (
         http_kalici)
             python3 tests/qemu/surec_elf.py "$w/sunucu.elf" \
                 --kaynak "${DALGA24_HTTP_KAYNAK:-test/kullanici/sunucu.kem}" --derleyici "$derleyici" ;;
+        rota_qmp)
+            python3 tests/qemu/surec_elf.py "$w/ping.elf" \
+                --kaynak test/kullanici/ping.kem --derleyici "$derleyici" ;;
         ps_qmp)
             python3 tests/qemu/surec_elf.py "$w/hesap.elf" \
                 --kaynak test/kullanici/hesap.kem --derleyici "$derleyici"

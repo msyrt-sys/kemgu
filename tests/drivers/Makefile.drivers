@@ -24,7 +24,8 @@ DTESTS := tests/drivers/virtio
 	calistir_tcp_coklu _calistir_tcp_coklu calistir_dhcp_kira _calistir_dhcp_kira \
 	calistir_http_kalici _calistir_http_kalici calistir_usb_yuk _calistir_usb_yuk \
 	calistir_disk_dolu _calistir_disk_dolu calistir_ps_qmp _calistir_ps_qmp \
-	calistir_seri_qmp _calistir_seri_qmp calistir_fsck_qmp _calistir_fsck_qmp
+	calistir_seri_qmp _calistir_seri_qmp calistir_fsck_qmp _calistir_fsck_qmp \
+	calistir_rota_qmp _calistir_rota_qmp
 
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
@@ -59,7 +60,7 @@ calistir_tcp_kayip_pcap:
 _calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
 
-calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp:
+calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp calistir_rota_qmp:
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
 		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@; \
 	else \
@@ -74,6 +75,9 @@ _calistir_dhcp_kira: $(X86_KAHIN_ON)
 
 _calistir_http_kalici: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga24_kabuk_harness.sh http_kalici
+
+_calistir_rota_qmp: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh rota_qmp
 
 _calistir_fsck_qmp: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga24_kabuk_harness.sh fsck_qmp

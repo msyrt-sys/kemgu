@@ -9,6 +9,7 @@ kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
+kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
 kullan drivers::ortak::bayt::{ imza_esit };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu };
@@ -1133,7 +1134,7 @@ işlev kd_komut_satirlari() -> Dizi<metin> {
     dizi_ekle(xs,"bilgi duzen kopyala tasi girdisay kesme pci");
     dizi_ekle(xs,"ag ping cozumle nc indir sunucu tftp paket");
     dizi_ekle(xs,"find rm df du");
-    dizi_ekle(xs,"isler onplan top fsck seri");
+    dizi_ekle(xs,"isler onplan top fsck seri rota");
     ver xs;
 }
 işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
@@ -2095,7 +2096,7 @@ işlev ag_ntp_gonder(ip: tam64) -> tam32 {
         değişken s: tam64=0; eşleş rtc_oku() { hata(e)=>{ver -5;} tamam(a)=>{s=ntp_unix(a);} }
         eğer s<0 { ver -34; }
         ag_ntp_bas=ag_us(); ag_ntp_t1=s*1000000+ag_ntp_bas%1000000;
-        değişken hop: tam64=ip4_sonraki((*l).ip,(*l).onek,(*l).gecit,ip);
+        değişken hop: tam64=ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,ip);
         eğer hop<=0 { ver -113; }
         ag_ntp_birak(0); ag_ntp_port=sk_port_sec(2); eğer ag_ntp_port==0 { ver -98; }
         ag_ntp_soket=sk_yeni(2); eğer ag_ntp_soket==0 { ag_ntp_port=0; ver -105; }
@@ -2270,7 +2271,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
             ag_dns_port=49152+(ag_dns_id&16383); ag_dns_sonuc= -11;
             değişken n: tam32 = dns_sorgu(tx,42,ag_dns_id,isim,boy);
             n=ag_udp_cerceve(tx,(*l).ip,ag_dns_sunucu,ag_dns_port,53,n,0);
-            değişken hop: tam64 = ip4_sonraki((*l).ip,(*l).onek,(*l).gecit,ag_dns_sunucu);
+            değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,ag_dns_sunucu);
             eğer hop>0 ve n>0 ve ag_ip_cik(tx,n,hop,600)==0 {
                 değişken son: tam64 = ag_us()+650000;
                 iken ag_dns_sonuc== -11 ve ag_us()<son { ag_al(); }
@@ -2392,7 +2393,7 @@ işlev sk_udp_cik(k: tam64,b: Dizi<dtam8>,n: tam32,hedef: tam64,dp: tam32) -> ta
         }
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
         eğer (*l).ip==0 { ver -99; }
-        değişken hop: tam64 = ip4_sonraki((*l).ip,(*l).onek,(*l).gecit,hedef); eğer hop<=0 { ver -113; }
+        değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,hedef); eğer hop<=0 { ver -113; }
         değişken ms: tam64 = ag_us()/1000; değişken mac: tam64 = arp_bul((*l).arp,hop,ms);
         eğer mac==0 {
             eğer ms>=s.arp_ms {
@@ -2467,7 +2468,7 @@ işlev ag_tcp_paket(b: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 {
             ag_tcp_girdi(b,34+n,doğru); ver 0;
         }
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        değişken hop: tam64 = ip4_sonraki((*l).ip,(*l).onek,(*l).gecit,es);
+        değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,es);
         eğer hop<=0 { ver -113; } ver ag_ip_cik(b,34+n,hop,1000);
     }
 }
@@ -2872,7 +2873,7 @@ işlev ag_ping_iste(hedef: tam64,sira: tam64,ms: tam64) -> tam64 {
         } değilse {
             eğer ag_bar==0 veya ag_link()==0 { ver -100; }
             eğer (*s).ip==0 { ver -99; }
-            değişken hop: tam64 = ip4_sonraki((*s).ip,(*s).onek,(*s).gecit,hedef);
+            değişken hop: tam64 = ag_rota_sonraki((*s).ip,(*s).onek,(*s).gecit,hedef);
             eğer hop<=0 { ver -101; }
             değişken n: tam32 = ag_l3_ping(tx,(*s).ip,0,hedef,kim,sira olarak tam32);
             değişken g: tam32 = ag_ip_cik(tx,n,hop,ms); eğer g<0 { ver g olarak tam64; }
@@ -2912,6 +2913,114 @@ işlev ag_satir() -> metin {
 işlev ag_parca_satir() -> metin {
     güvensiz { ver kd_tamsayi(kd_tamsayi(kd_tamsayi("PARCA birlesen atilan giden",ag_parca_birlesen),ag_parca_atilan),ag_parca_giden); }
 }
+yapı AgRotaTablo { yollar: Dizi<AgRota>; }
+küresel değişken ag_rota_adresi: tam64=0;
+işlev ag_rota_ac() -> mantıksal {
+    güvensiz {
+        eğer ag_rota_adresi!=0 { ver doğru; }
+        değişken p: tam64=malloc(64) olarak tam64;
+        eğer p==0 { ver yanlış; }
+        değişken tablo: *AgRotaTablo=p olarak *AgRotaTablo;
+        *tablo=AgRotaTablo {yollar:[]}; ag_rota_adresi=p;
+        ver doğru;
+    }
+}
+işlev ag_rota_yollari() -> Dizi<AgRota> {
+    güvensiz {
+        değişken p: *AgRotaTablo=ag_rota_adresi olarak *AgRotaTablo;
+        ver (*p).yollar;
+    }
+}
+işlev ag_rota_sonraki(ip: tam64,onek: tam32,gecit: tam64,hedef: tam64) -> tam64 {
+    güvensiz {
+        eğer ag_rota_adresi==0 { ver ip4_sonraki(ip,onek,gecit,hedef); }
+    }
+    değişken r: AgRota=rota_bul(ag_rota_yollari(),hedef,ip,onek,gecit);
+    eğer r.arayuz==0 { ver 0; }
+    eğer r.gecit==0 { ver hedef; }
+    ver r.gecit;
+}
+işlev ag_rota_arayuz(ar: tam32) -> metin {
+    eğer ar==ROTA_LO { ver "lo"; }
+    ver "eth0";
+}
+işlev ag_rota_satir(r: AgRota) -> metin {
+    değişken m: metin=metin_birlestir(ag_ip_metin(r.ag),"/");
+    m=metin_birlestir(m,tam_metin(r.onek olarak tam64));
+    m=metin_birlestir(metin_birlestir(m," "),ag_ip_metin(r.gecit));
+    ver metin_birlestir(metin_birlestir(m," "),ag_rota_arayuz(r.arayuz));
+}
+işlev ag_rota_bak(tab: Dizi<AgRota>,hedef: tam64) -> AgRota {
+    güvensiz {
+        eğer ag_l3_alan==0 veya ag_bar==0 { ver rota_bul(tab,hedef,0,0,0); }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        ver rota_bul(tab,hedef,(*l).ip,(*l).onek,(*l).gecit);
+    }
+}
+işlev ag_rota_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    eğer değil ag_rota_ac() { ver hata("rota bellegi"); }
+    değişken tab: Dizi<AgRota> = ag_rota_yollari();
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken adet: tam32=dizi_boyut(xs);
+        eğer adet==0 {
+            değişken lo: AgRota=AgRota {ag:2130706432,onek:8,gecit:0,arayuz:ROTA_LO};
+            ekran_cift_yaz(ag_rota_satir(lo));
+            güvensiz {
+                eğer ag_l3_alan!=0 ve ag_bar!=0 {
+                    değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+                    eğer (*l).ip>0 {
+                        değişken dogrudan: AgRota=AgRota {ag:(*l).ip&rota_maske((*l).onek),onek:(*l).onek,gecit:0,arayuz:ROTA_ETH};
+                        ekran_cift_yaz(ag_rota_satir(dogrudan));
+                        eğer (*l).gecit>0 {
+                            değişken varsayilan: AgRota=AgRota {ag:0,onek:0,gecit:(*l).gecit,arayuz:ROTA_ETH};
+                            ekran_cift_yaz(ag_rota_satir(varsayilan));
+                        }
+                    }
+                }
+            }
+            için r: tab { eğer r.arayuz!=0 { ekran_cift_yaz(ag_rota_satir(r)); } }
+            ver tamam(doğru);
+        }
+        değişken kip: metin=dizi_al(xs,0);
+        eğer bm_esit(kip,"bak") ve adet==2 {
+            değişken hedef: tam64=ag_ip_oku(dizi_al(xs,1));
+            eğer hedef<=0 { ver hata("rota hedef adresi"); }
+            değişken r: AgRota=ag_rota_bak(tab,hedef);
+            eğer r.arayuz==0 { ver hata("rota yok"); }
+            ekran_cift_yaz(ag_rota_satir(r)); ver tamam(doğru);
+        }
+        değişken ekle: mantıksal=bm_esit(kip,"ekle") ve adet==4;
+        eğer değil ekle ve değil (bm_esit(kip,"sil") ve adet==3) { ver hata("rota [bak hedef | ekle ag/onek gecit eth0/lo | sil ag/onek eth0/lo]"); }
+        değişken ar: metin=dizi_al(xs,adet-1);
+        değişken no: tam32=ROTA_ETH;
+        eğer bm_esit(ar,"lo") { no=ROTA_LO; }
+        değilse eğer değil bm_esit(ar,"eth0") { ver hata("rota arayuzu"); }
+        değişken ad: metin=dizi_al(xs,1);
+        değişken ayr: tam32=0;
+        değişken n: tam32=metin_uzunluk(ad);
+        iken ayr<n ve metin_bayt(ad,ayr)!=47 { ayr=ayr+1; }
+        eğer ayr+1>=n { ver hata("rota ag/onek"); }
+        değişken ag: tam64=ag_ip_oku(kd_bas(ad,ayr));
+        değişken onek: tam64=kd_sayi_arg(kd_kalan(ad,ayr));
+        eğer ag<0 veya onek<0 veya onek>32 { ver hata("rota ag/onek"); }
+        eğer ekle {
+            değişken gecit: tam64=ag_ip_oku(dizi_al(xs,2));
+            eğer gecit<0 { ver hata("rota gecidi"); }
+            güvensiz {
+                eğer no==ROTA_ETH ve gecit>0 {
+                    eğer ag_l3_alan==0 veya ag_bar==0 { ver hata("rota arayuzu"); }
+                    değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+                    değişken m: tam64=rota_maske((*l).onek);
+                    eğer (*l).ip==0 veya ((*l).ip&m)!=(gecit&m) { ver hata("rota gecidi dogrudan degil"); }
+                }
+            }
+            ver rota_ekle(tab,AgRota {ag:ag,onek:onek olarak tam32,gecit:gecit,arayuz:no});
+        }
+        eğer değil rota_sil(tab,ag,onek olarak tam32,no) { ver hata("rota yok"); }
+        ver tamam(doğru);
+    } }
+}
+
 işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
     güvensiz {
         eğer bm_esit(arg,"lo") {
@@ -3484,6 +3593,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"bekle") { ekran_cift_yaz("bekle <pid> süreç sonlanınca çıkış kodunu toplar."); ver tamam(doğru); }
     eğer bm_esit(ad,"isler") { ekran_cift_yaz("isler arka plandaki işlerin numarasını ve durumunu listeler."); ver tamam(doğru); }
     eğer bm_esit(ad,"onplan") { ekran_cift_yaz("onplan %N işi ön plana alır ve çıkış kodunu toplar."); ver tamam(doğru); }
+    eğer bm_esit(ad,"rota") { ekran_cift_yaz("rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak <hedef> en uzun öneki seçer."); ver tamam(doğru); }
     eğer bm_esit(ad,"fsck") { ekran_cift_yaz("fsck [--onar] <bağlama noktası> FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır."); ver tamam(doğru); }
     eğer bm_esit(ad,"seri") { ekran_cift_yaz("seri USB aygıtını gösterir. seri oku veya seri yaz <metin> ile aktarım yapar."); ver tamam(doğru); }
     eğer bm_esit(ad,"top") { ekran_cift_yaz("top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer."); ver tamam(doğru); }
@@ -3937,6 +4047,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         için sat: kd_komut_satirlari() { ekran_cift_yaz(sat); }
         ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"rota") { ver ag_rota_komut(arg); }
     eğer bm_esit(cmd,"fsck") { ver kd_fsck(d,arg); }
     eğer bm_esit(cmd,"seri") { ver kd_seri(x,xb,arg); }
     eğer bm_esit(cmd,"top") {

@@ -373,3 +373,18 @@ erken bitti. Normal açılış kapısı iki medyanı da 650 ms
 altında buldu. Kasıtlı 60 kesmeli denemede konak/konuk
 medyanları C için 1075,3/939,2 ms, self-host için
 1139,5/1008,3 ms oldu. APIC IRQ ve yönlendirme kapısı geçti.
+
+## Ek 1 — IPv4 yolları
+
+`rota ekle/sil/bak` tablosu ve en uzun önek seçimi x86
+giden NTP, DNS, UDP, TCP ve ICMP yollarına bağlandı.
+QEMU kâhini `lo` trafiğinin Ethernet'e çıkmadığını, aynı
+hedefe /32 yoluyla 192.0.2.3 ve /24 yoluyla 192.0.2.1
+üzerinden ARP ve ICMP gönderildiğini doğruladı. İki
+derleyici de geçti. En kısa öneği seçen değişiklik
+her ikisini de rc=1 ile düşürdü.
+
+Uygulama `lo` ve mevcut tek etkin fiziksel arayüz
+`eth0` üzerinde çalışıyor. Birden fazla fiziksel NIC'in
+aynı anda kullandığı alım, ARP ve sürücü durumunun
+ayrılması açık.
