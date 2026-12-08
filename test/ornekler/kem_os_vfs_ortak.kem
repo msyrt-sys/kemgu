@@ -568,10 +568,6 @@ işlev kb_ortam_yaz(ortam: Dizi<KbOrtamGirdisi>,arg: metin) -> sonuç<mantıksal
     eğer j >= 64 { ver hata("ortam degisken siniri"); }
     dizi_ekle(ortam,g); ver tamam(doğru);
 }
-işlev kb_genislet(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64) -> metin {
-    değişken bos: Dizi<metin> = [];
-    ver kb_genislet_arg(s,ortam,onceki,bos);
-}
 işlev kb_genislet_arg(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64,args: Dizi<metin>) -> metin {
     değişken n: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;

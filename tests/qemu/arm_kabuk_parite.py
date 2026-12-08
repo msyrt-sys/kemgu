@@ -50,6 +50,9 @@ class ArmKabuk:
 def dil(c):
     c.komut('ortam', b'KONU=ARM\n')
     c.komut('echo $KONU', b'ARM\n')
+    c.komut('calistir -e GIRDI/AKIS.KS iki uc', b'2:iki:uc:\nolmadi\nbir\niki\n1:uc\n2:iki\n')
+    c.komut('calistir -e GIRDI/EKSIK.KS', b'HATA betik son eksik\n')
+    c.komut('calistir -e GIRDI/SONSUZ.KS', b'HATA betik adim siniri\n')
     c.komut('echo ilk > YON.TXT', b'')
     c.komut('echo son >> YON.TXT', b'')
     c.komut('cat < YON.TXT | kedi | cat', b'ilk\nson\n')
@@ -150,8 +153,18 @@ def duzenle(c):
     c.bekle(b'DUZENLE BELGE GIRDI/PANO.TXT\n')
     c.yaz(b'\x16\x1a')
     assert b'DUZENLE YAPISTIRILDI\n' in c.bekle(b'DUZENLE GERI ALINDI\n')
-    c.yaz(b'\x16\x13')
-    assert b'DUZENLE YAPISTIRILDI\n' in c.bekle(b'DUZENLE KAYDEDILDI\n')
+    c.yaz(b'\x19\x09')
+    assert b'DUZENLE YINELENDI\n' in c.bekle(b'DUZENLE HARFE DUYARSIZ\n')
+    c.yaz(b'\x17')
+    c.bekle(b'DUZENLE DEGISTIR\n')
+    c.yaz('AĞAÇ\n'.encode())
+    c.bekle(b'DUZENLE YERINE\n')
+    c.yaz('İş\n'.encode())
+    c.bekle(b'DUZENLE 1 TEK 2 TUMU\n')
+    c.yaz(b'2\n')
+    c.bekle(b'DUZENLE DEGISEN 1\n')
+    c.yaz(b'\x13')
+    c.bekle(b'DUZENLE KAYDEDILDI\n')
     c.yaz(b'\x14')
     c.bekle(b'DUZENLE BELGE GIRDI/UTF.TXT\n')
     c.yaz(b'\x11')
@@ -176,6 +189,8 @@ def is_kos(c):
     b=c.komut('onplan %2')
     assert not b.replace(METIN,b''), b
     c.komut('echo $?',b'130\n')
+    c.komut('calistir -e GIRDI/ALT.KS arka &', b'IS %3\n')
+    c.komut('onplan %3', b'1:arka\n')
 
 
 def kos(w,imaj,*,hiz=None):
@@ -187,6 +202,17 @@ def kos(w,imaj,*,hiz=None):
     dosyali_fat(data,{'':{'.kabukrc': b'# ARM\nayarla KONU=ARM\necho ARM-RC\n'},
                       'GIRDI':{'BETIK.KS': b'# yorum\necho betik\ncat YOK.TXT\necho bitis\n',
                                'UZUN.KS': b'yaz BASLADI.TXT evet\n'+b'cat GIRDI/UTF.TXT\n'*2000+b'yaz BITTI.TXT hayir\n',
+                               'AKIS.KS': (
+                                   'echo $#:$1:$2:$3\n'
+                                   'eğer cd /bulunmaz\necho hatali\ndeğilse\necho olmadi\nson\n'
+                                   'ayarla HEDEF=/\niken cd $HEDEF\n'
+                                   '  eğer cd /ev\n    echo bir\n  son\n'
+                                   '  echo $1\n  ayarla HEDEF=/bulunmaz\nson\n'
+                                   'cd /\ncalistir -e GIRDI/ALT.KS $2\necho $#:$1\n'
+                               ).encode(),
+                               'ALT.KS': b'echo $#:$1\n',
+                               'EKSIK.KS': 'echo yan_etki\neğer cd /\n'.encode(),
+                               'SONSUZ.KS': b'iken ayarla SABIT=1\nson\n',
                                'UTF.TXT':METIN,'ESKI.TXT':ESKI,'YENI.TXT':YENI}})
     gpt(disk,[(esp,0,ESP),(data,0,DATA)])
     (_,lba_esp,uzun),(_,lba,_)=host_liste(disk)
@@ -209,7 +235,7 @@ def kos(w,imaj,*,hiz=None):
         f.seek(lba_esp*512)
         assert sha256(f.read(uzun*512)).digest()==sha256(esp.read_bytes()).digest(), 'ESP yazıldı'
     fat=host_fat(disk,lba)
-    beklenen.update({'GIRDI/PANO.TXT':'ağaç\n'.encode(),'GIRDI/ESKI.TXT':b'bir\nYikinci\nson\n','YON.TXT':b'baska\n','çalışma_günlüğü.txt':b'Merhaba'})
+    beklenen.update({'GIRDI/PANO.TXT':'İş\n'.encode(),'GIRDI/ESKI.TXT':b'bir\nYikinci\nson\n','YON.TXT':b'baska\n','çalışma_günlüğü.txt':b'Merhaba'})
     for ad, veri in beklenen.items():
         assert fat.get(ad)==veri,(ad,fat.get(ad),veri)
     for ad in ('HATA.TXT','KOPYA','BITTI.TXT'):

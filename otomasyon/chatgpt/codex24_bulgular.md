@@ -339,3 +339,18 @@ self-host `calistir_kem_os_arm_ag` çıktılarından yeniden denetlendi.
 | `duzenle` harf duyarlılığı, değiştir ve yinele | x86 arayüzünde vardı | Bölüm 20 KVM kapısında düzenleme ve FAT baytları |
 | `&`, `isler`, `onplan`, `sonlandir` | Çalışıyor | Tamponlanmış çıktı, iptal kodu 130, işlem ortasında dosya durumu |
 | Türkçe FAT32 uzun adlar | Çalışıyor | UTF-16 uzun dizin girdisi ve `fsck.fat -n` |
+
+## Bölüm 20 — ARM betikleri ve düzenleyici
+
+`calistir_kem_os_arm_ag` her iki derleyiciyle KVM/GICv3
+konuğunda geçti. Ön planda iç içe bloklar, koşulun iki dalı,
+argüman devri ve dönüşü, eksik blok ve 4096 adım sınırı
+sınandı. Arka plan betiğine verilen argüman `onplan` ile
+toplanan çıktıda doğrulandı. Seri düzenleyicide Ctrl+I/W/Y
+ile harf duyarsız değiştirme ve yineleme yapıldı. Bağımsız
+FAT okuyucusu `PANO.TXT` içindeki Türkçe UTF-8 baytlarını
+ve `fsck.fat -n` bütünlüğü doğruladı.
+
+Dalda tek bir koşul karşılaştırması ters çevrildiğinde
+`AKIS.KS` C ve self-host ile yanlış dalı çalıştırdı ve
+iki ARM kâhini rc=1 verdi. Kopya derleme ürünleri silindi.

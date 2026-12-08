@@ -81,21 +81,26 @@ genel işlev du_bul(t: &değişken DuTampon,aranan: metin,geri: mantıksal,katla
     } ver -1;
 }
 genel işlev du_degistir(t: &değişken DuTampon,g: &değişken DuGecmis,aranan: metin,yeni: metin,tumu: mantıksal,katla: mantıksal) -> tam32 {
+    ver du_degistir_sinir(t,g,aranan,yeni,tumu,katla,262144);
+}
+genel işlev du_degistir_sinir(t: &değişken DuTampon,g: &değişken DuGecmis,aranan: metin,yeni: metin,tumu: mantıksal,katla: mantıksal,sinir: tam32) -> tam32 {
     değişken ks: Dizi<tam32> = utf8_coz(aranan); değişken y: Dizi<dtam8> = du_metin_baytlari(yeni);
     eğer dizi_boyut(ks) == 0 { ver 0; }
     eğer değil tumu {
+        değişken ilk: tam32=t.yer;
         eğer du_bul(t,aranan,yanlış,katla) < 0 { ver 0; }
         değişken son: tam32 = du_eslesme_sonu(t,t.yer,ks,katla);
+        eğer dizi_boyut(y)>sinir-t.boy+(son-t.yer) { t.yer=ilk; ver -1; }
         eğer değil du_duzelt(t,g,t.yer,son,y) { ver -1; } ver 1;
     }
     değişken b: Dizi<dtam8> = []; değişken p: tam32 = 0; değişken n: tam32 = 0;
     iken p < t.boy {
         değişken son: tam32 = du_eslesme_sonu(t,p,ks,katla);
         eğer son > p {
-            eğer dizi_boyut(y) > 262144-dizi_boyut(b) { ver -1; }
+            eğer dizi_boyut(y) > sinir-dizi_boyut(b) { ver -1; }
             için x: y { dizi_ekle(b,x); } n=n+1; p=son;
         } değilse {
-            son=du_ileri(t,p); eğer son-p > 262144-dizi_boyut(b) { ver -1; }
+            son=du_ileri(t,p); eğer son-p > sinir-dizi_boyut(b) { ver -1; }
             iken p < son { dizi_ekle(b,dizi_al(t.veri,p)); p=p+1; }
         }
     }

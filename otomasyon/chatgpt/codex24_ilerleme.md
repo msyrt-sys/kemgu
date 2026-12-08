@@ -122,3 +122,11 @@
 - Dalga 23 Bölüm 4–10, iki ARM KVM derlemesinin kapılarıyla
   karşılaştırıldı. Betik blokları ve düzenleyicinin bazı kısayolları
   Bölüm 20 için kaydedildi.
+
+## Bölüm 20 — ARM paritesi
+
+- ARM seri kabuğu ortak betik ayrıştırıcısını kullanıyor. Koşul,
+  döngü ve argümanlar ön plan ve arka plan betiklerine bağlandı.
+- ARM düzenleyici harf duyarlılığı, değiştir ve yinele kısayollarını
+  kazandı. C/self-host ARM KVM kapısı ve FAT kâhini geçti. Koşul
+  sonucunu ters çeviren sabotaj iki derlemeyi düşürdü.
