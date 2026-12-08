@@ -52,3 +52,7 @@
 ## Bölüm 9 — Konsol geçmişinde arama
 
 - konsol ara en yeni eşleşmeyi ekranın üstüne taşır. Boş, bulunamayan ve halka tarafından atılmış girdiler sınanır. Gerçek QEMU ekranı bağımsız PSF modeliyle karşılaştırılır.
+
+## Bölüm 10 — Klavye düzeni
+
+- klavye tr|us fiziksel düzeni seçer. /ev/.kabukrc içine yazılan komut yeni açılışta çalışır. Aynı USB tuşunun iki düzende farklı karakter üretmesi QEMU ile denetlendi.

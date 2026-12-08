@@ -3611,6 +3611,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"kesme") { ekran_cift_yaz("kesme sina vektör kayıt çakışmasını sınar."); ver tamam(doğru); }
     eğer bm_esit(ad,"pci") { ekran_cift_yaz("pci yapılandırma alanını ve BAR eşlemelerini gösterir."); ver tamam(doğru); }
     eğer bm_esit(ad,"ls") { ekran_cift_yaz("ls [yol] dizindeki adları gösterir."); ver tamam(doğru); }
+    eğer bm_esit(ad,"klavye") { ekran_cift_yaz("klavye tr|us düzeni seçer. Açılışta uygulamak için komutu /ev/.kabukrc dosyasına ekleyin."); ver tamam(doğru); }
     eğer bm_esit(ad,"cd") { ekran_cift_yaz("cd [yol] çalışma dizinini değiştirir."); ver tamam(doğru); }
     eğer bm_esit(ad,"pwd") { ekran_cift_yaz("pwd çalışma dizinini gösterir."); ver tamam(doğru); }
     eğer bm_esit(ad,"cat") { ekran_cift_yaz("cat <dosya> içeriği ekrana yazar."); ver tamam(doğru); }
@@ -4153,8 +4154,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         kap_dok("PS2_SAY",bas,birak,ps2_kesme_kayip(yanlış)-ilk);
         ver tamam(doğru);
     }
-    eğer bm_esit(cmd,"duzen") {
-        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") { ver hata("duzen tr|us"); }
+    eğer bm_esit(cmd,"duzen") veya bm_esit(cmd,"klavye") {
+        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") { ver hata(metin_birlestir(cmd," tr|us")); }
         tr.us=bm_esit(arg,"us"); ver tamam(doğru);
     }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat")) ve kb_yildiz_var(arg) {
