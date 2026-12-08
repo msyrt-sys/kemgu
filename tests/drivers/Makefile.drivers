@@ -3,6 +3,7 @@
 # Kullanım (repo kökünden):
 #   make -f tests/drivers/Makefile.drivers                       # tüm yeşil sürücü testleri
 #   make -f tests/drivers/Makefile.drivers calistir_blk_oku_test
+#   make -f tests/drivers/Makefile.drivers calistir_tcp_kayip_pcap # x86 QEMU, C ve self-host
 #
 # Önkoşul kemgu + runtime: kök Makefile target'ları ile derlenir (kök Makefile
 # DEĞİŞTİRİLMEZ, yalnız çağrılır). Recipe: `kullan` import'ları kemgu tarafından
@@ -18,7 +19,8 @@ KEMGU  := build/kemgu$(EXE)
 RT     := build/kdl_runtime.o build/kdl_runtime_mmio.o
 DTESTS := tests/drivers/virtio
 
-.PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test
+.PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test \
+	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap
 
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
@@ -39,6 +41,16 @@ calistir_mmio_mock_test: onkosul
 	clang -x ir build/_d_mmiomock.ll -x none $(RT) -o build/_d_mmiomock$(EXE) 2>build/_d_mmiomock.cerr
 	./build/_d_mmiomock$(EXE)
 	@echo "  virtio_mmio_mock: GECTI (exit 0)"
+
+calistir_tcp_kayip_pcap:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_tcp_kayip_pcap; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): TCP yeniden iletim pcap sayımı'; \
+	fi
+
+_calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
+	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
 
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)
