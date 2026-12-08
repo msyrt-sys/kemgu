@@ -1,6 +1,7 @@
 """DHCP ile verilen yerel DNS uçlarında TTL, yeniden deneme ve bozuk yanıt."""
 import argparse
 from pathlib import Path
+import re
 import struct
 import threading
 import time
@@ -106,6 +107,13 @@ def kos(w):
                 c.run('cozumle cache.test', b'198.51.100.19\n')
                 assert len(sorgular) == 3 and c.sayi('ag_dns_ttl') == 0, sorgular
                 c.run('cozumle bozuk.test', b'198.51.100.19\n')
+                def onbellek_oku(yanit):
+                    assert re.fullmatch(rb'DNS ONBELLEK 198\.51\.100\.19 [1-5]\n', yanit), yanit
+                c.run('ag dns', onbellek_oku)
+                c.run('ag dns temizle', b'DNS ONBELLEK BOS\n')
+                c.run('ag dns', b'DNS ONBELLEK BOS\n')
+                assert c.sayi('ag_dns_on_son') == 0
+                c.run('ag dns bozuk.test', b'198.51.100.19\n')
                 bas = time.monotonic()
                 c.run('cozumle sessiz.test', b'HATA DNS zaman asimi\n')
                 gecen = time.monotonic() - bas
@@ -115,13 +123,13 @@ def kos(w):
         finally:
             dur.set()
             isci.join()
-        beklenen = [(ONBELLEK, BIRINCIL)] * 3 + [(BOZUK, BIRINCIL), (BOZUK, ES_IP)] + [
+        beklenen = [(ONBELLEK, BIRINCIL)] * 3 + [(BOZUK, BIRINCIL), (BOZUK, ES_IP)] * 2 + [
             (SESSIZ, BIRINCIL), (SESSIZ, ES_IP), (SESSIZ, ES_IP)]
         assert [(a, ip) for a, ip, _ in sorgular] == beklenen, sorgular
         with pcap.open('rb') as f:
             paketler = list(pcap_kayitlari(f))
         assert [(v.yuk[20:-4], v.ip_hedef) for v in paketler if v.hedef_port == 53] == beklenen
-        assert sum(v.kaynak == ES_MAC and v.kaynak_port in (53, 54) for v in paketler) == 11
+        assert sum(v.kaynak == ES_MAC and v.kaynak_port in (53, 54) for v in paketler) == 19
         print(f'DNS23 OK TTL 4→0, 7 bozuk yanıt, sessiz eşte 3 sorgu {gecen:.3f}s, pcap={len(paketler)}')
 
 

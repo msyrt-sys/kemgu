@@ -3114,6 +3114,18 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
         }
         eğer ag_bar==0 { ver hata("ag arayuzu yok"); }
         ag_al();
+        eğer bm_esit(arg,"dns temizle") {
+            ag_dns_on_son=0;
+            ekran_cift_yaz("DNS ONBELLEK BOS");
+            ver tamam(doğru);
+        }
+        eğer bm_esit(arg,"dns") {
+            değişken kalan: tam64=ag_dns_on_son-ag_us()/1000;
+            eğer kalan<=0 { ekran_cift_yaz("DNS ONBELLEK BOS"); }
+            değilse { ekran_cift_yaz(kd_tamsayi(metin_birlestir("DNS ONBELLEK ",ag_ip_metin(ag_dns_ip)),(kalan+999)/1000)); }
+            ver tamam(doğru);
+        }
+        eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"dns") { ver ag_cozumle(kd_kalan(arg,kd_bosluk(arg))); }
         eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"ntp") { ver ag_ntp_komut(arg); }
         eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"tcp") { ver ag_tcp_komut(arg); }
         eğer bm_esit(arg,"parca") {

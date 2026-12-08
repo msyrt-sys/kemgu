@@ -60,3 +60,7 @@
 ## Bölüm 11 — Çözünürlük
 
 - UEFI'nin etkin GOP kipini ve kullanılabilir QEMU BGA seçeneklerini gösterir. C ve self-host, 800×600'den 1024×768'e geçişi QMP screendump ile doğruladı. Tam firmware kip listesi açık.
+
+## Bölüm 12 — Yerel DNS önbelleği
+
+- ag dns, ag dns temizle ve ad sorgusu komutları eklendi. C/self-host gerçek QEMU eşinde PCAP, önbellek isabetini ve temizleme sonrası yeni sorguyu doğruladı.
