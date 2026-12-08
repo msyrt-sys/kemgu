@@ -45,8 +45,15 @@ DENEYLER = {
                   'hs_liste_sirala(s.liste,0)', 'http', r'AssertionError:.*webbuyuk\.bin|AssertionError:.*d0\.bin'),
     'aktar': Deney(KABUK,
                    'ks_komut(d,p,metin_birlestir("indir ",kalan),x,xb,indeks,h,tr,yanlış,doğru)',
-                   'ks_komut(d,p,metin_birlestir("sunucu ",kalan),x,xb,indeks,h,tr,yanlış,doğru)',
-                   ('make', 'calistir_bm_x86_ag_iki'), r"indir tamam 4099.*aktar al"),
+                   'ks_komut(d,p,metin_birlestir("indir-yok ",kalan),x,xb,indeks,h,tr,yanlış,doğru)',
+                   ('make', 'calistir_bm_x86_ag_iki'), r'AssertionError:.*aktar al'),
+    'takma': deney(KABUK, 'değişken karsilik: metin=kb_ortam_oku(p.takmalar,ad);',
+                   'değişken karsilik: metin="";', 'takma', r'AssertionError:.*gun merhaba'),
+    'renk': deney('test/kullanici/duzenle.kem', 'sis_dize(p),65495,1056832);',
+                  'sis_dize(p),16711935,1056832);', 'renk', r'AssertionError:.*renkli_kare'),
+    'bul': Deney('test/kullanici/bul.kem', 'sinir>0 ve toplam>=sinir', 'sinir>0 ve toplam>sinir',
+                 ('env', 'PROGRAM15_TEK=bul', 'make', 'calistir_bm_x86_program15'),
+                 r'AssertionError:.*baslat bul --sinir 1'),
 }
 
 

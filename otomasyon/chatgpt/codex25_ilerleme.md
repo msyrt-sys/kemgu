@@ -30,7 +30,7 @@
 ## Bölüm 4 — Derin dosya yolları
 
 - Kabuk satır sınırı 1024 Unicode kod noktası. Geçmiş, 64 KiB içinde kalan en yeni komutları koruyor.
-- Self-host QEMU'da dokuz dizin, 255 baytlık ad, 256 bayt reddi ve göreli yol gezintisi geçti. Python FAT okuyucusu ve fsck.fat doğruladı. mtools konakta yok.
+- C ve self-host QEMU'da dokuz dizin, 255 baytlık ad, 256 bayt reddi ve göreli yol gezintisi geçti. Python FAT okuyucusu ve fsck.fat doğruladı. mtools konakta yok.
 
 ## Bölüm 5 — Taşıma ve kopyalama ilerlemesi
 
@@ -71,15 +71,15 @@
 
 ## Bölüm 14 — İki konuk arasında aktarım
 
-- aktar ver ve aktar al kabuktan HTTP aktarımı başlatır. QEMU Unix soket hattı senaryosu dosyayı ve bağımsız FAT içeriğini karşılaştırır.
+- aktar ver ve aktar al kabuktan HTTP aktarımı başlatır. QEMU Unix soket hattı senaryosu dosyayı ve bağımsız FAT içeriğini iki derleyicide karşılaştırdı. Alıcıyı devre dışı bırakan sabotaj iki derleyicide yakalandı.
 
 ## Bölüm 15 — ARM SMP
 
-- Dört ARM KVM vCPU'da dört eşzamanlı EL0 bağlamı iki derleyiciyle QMP'den görüldü. Çıkış kodları sıfır ve disk doğrulaması geçti. top paritesi açık.
+- Dört ARM KVM vCPU'da dört eşzamanlı EL0 bağlamı iki derleyiciyle QMP'den görüldü. Çıkış kodları sıfır ve disk doğrulaması geçti. İş çalmayı kapatan sabotaj iki derleyicide yakalandı. top paritesi açık.
 
 ## Bölüm 16 — ARM ağ envanteri
 
-- Seri kabuk virtio-mmio aygıtının MAC adresini ag arayuzler ile gösteriyor. C/self-host ARM KVM'de ag aktarımının tel ve disk kâhini geçti. USB ve çapraz mimari komut eşliği açık.
+- Seri kabuk virtio-mmio aygıtının MAC adresini ag arayuzler ile gösteriyor. C/self-host ARM KVM'de ag aktarımının tel ve disk kâhini geçti. Konuğun gösterdiği MAC'i değiştiren sabotaj iki derleyicide yakalandı. USB ve çapraz mimari komut eşliği açık.
 
 ## Bölüm 17 — Kullanıcı kılavuzu
 
@@ -91,15 +91,15 @@
 
 ## Ek 1 — Takma adlar
 
-- takma ad=komut, listeleme ve .kabukrc üzerinden açılışta yükleme. C/self-host QEMU yeniden açılış kapısı geçti.
+- takma ad=komut, listeleme ve .kabukrc üzerinden açılışta yükleme. C/self-host QEMU yeniden açılış kapısı geçti. Çözümlemeyi kapatan sabotaj iki derleyicide yakalandı.
 
 ## Ek 2 — Düzenleyici renklendirmesi
 
-- .kem dosyalarında KEMGU anahtar kelimeleri renkli. Bayt aralığı testi ve QEMU ekran rengi C/self-host ile geçti.
+- .kem dosyalarında KEMGU anahtar kelimeleri renkli. Bayt aralığı testi ve QEMU ekran rengi C/self-host ile geçti. Rengi değiştiren sabotaj iki derleyicide yakalandı.
 
 ## Ek 3 — İçerik arama sınırı
 
-- bul --sinir N, birden fazla dosyada toplam N eşleşme yazdıktan sonra okumayı bırakır. Sıfır ve geçersiz sayı reddedilir.
+- bul --sinir N, birden fazla dosyada toplam N eşleşme yazdıktan sonra okumayı bırakır. Sıfır ve geçersiz sayı reddedilir. Sınırda fazla dosya okutan sabotaj iki derleyicide yakalandı.
 
 ## Ek 4 — Açılış çizimi
 

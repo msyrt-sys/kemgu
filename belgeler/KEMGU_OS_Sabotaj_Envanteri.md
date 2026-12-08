@@ -367,6 +367,12 @@ ağacına uygular, sayar ve kapının beklenen davranış hatasını arar.
 | 11 | 1024×768 kipini yanlış yükseklikle aç | İki derlemede bildirilen ve beklenen kip farklı |
 | 12 | Canlı DNS kaydını boş göster | İki derlemede önbellek çıktısı tel kaydıyla uyuşmadı |
 | 13 | HTTP dizin sıralamasını boş tamponla çağır | İki derlemede gerçek HTTP dizin sırası beklentiden farklı |
+| 14 | `aktar al` komutunun indirme çağrısını geçersiz kıl | İki x86 derlemesinde alıcı komutu bilinmeyen komut hatası verdi |
+| 15 | ARM iş çalmayı kapat | İki KVM derlemesinde dört sürecin maskesi `1` kaldı ve eşzamanlı dört vCPU görülmedi |
+| 16 | ARM envanterinde her MAC baytını bir artır | İki KVM derlemesinde QEMU'nun MAC adresiyle konuk çıktısı uyuşmadı |
+| Ek 1 | Takma ad çözümlemesini kapat | İki derlemede `gun merhaba` bilinmeyen komut hatası verdi |
+| Ek 2 | Anahtar kelime rengini değiştir | İki derlemede QMP ekran karesi beklenen turkuaz rengi göstermedi |
+| Ek 3 | Dosyalar arasında eşleşme sınırına eşitken taramaya devam et | İki derlemede `--sinir 1` ikinci dosyadan beklenmeyen eşleşme yazdı |
 
 Kapıları yeniden koşmak için
 `PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/dalga25_sabotaj.py --help`
