@@ -1,4 +1,6 @@
 kullan drivers::ag::http::{ http_crlf } olarak satir_sonu;
+kullan drivers::ag::http::{ http_mime };
+kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_liste };
 sabit HS_HTTP_PORT: tam64 = 8080;
 // Her bağlantının ayrı istek ve yanıt tamponu ile dosya konumu vardır.
 yapı HsIstemci {
@@ -13,17 +15,31 @@ işlev hs_kapat(s: &değişken HsIstemci) {
     eğer s.dosya>=0 { sis_kapat(s.dosya); s.dosya= -1; }
     eğer s.fd>=0 { sis_kapat(s.fd); s.fd= -1; }
 }
-işlev hs_yanit(s: &değişken HsIstemci,kod: tam32,n: tam64) {
+işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     değişken ad: metin="200 OK";
     eşleş kod { 400=>{ad="400 Bad Request";} 403=>{ad="403 Forbidden";} 404=>{ad="404 Not Found";} 500=>{ad="500 Internal Server Error";} _=>{} }
     değişken cr: metin=http_crlf();
     değişken h: metin=metin_birlestir(metin_birlestir("HTTP/1.1 ",ad),cr);
     h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Length: "),tam_metin(n)),cr);
+    h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Type: "),tur),cr);
     eğer s.kapat { h=metin_birlestir(h,"Connection: close"); } değilse { h=metin_birlestir(h,"Connection: keep-alive"); }
     h=metin_birlestir(metin_birlestir(h,cr),cr);
     s.kod=kod; s.veri=sis_metin_adres(h); s.boy=metin_uzunluk(h) olarak tam64; s.giden=0; s.kalan=n; s.evre=3;
     değişken log: metin=metin_birlestir(metin_birlestir("HTTP ",ad)," GET ");
     log=metin_birlestir(log,s.yol); sis_yaz(2,sis_metin_adres(log),metin_uzunluk(log) olarak tam64); sis_bayt_yaz(2,10);
+}
+işlev hs_yanit(s: &değişken HsIstemci,kod: tam32,n: tam64) {
+    hs_yanit_tur(s,kod,n,"text/plain");
+}
+işlev hs_liste_sirala(adres: tam64,n: tam64) -> mantıksal {
+    değişken b: Dizi<dtam8> = dizi_olustur(n olarak tam32);
+    değişken i: tam64=0;
+    iken i<n { dizi_ekle(b,sis_bayt_al(adres+i) olarak dtam8); i=i+1; }
+    değişken sonuc: MetinAracCiktisi=ma_liste(b,doğru);
+    eğer (dizi_boyut(sonuc.baytlar) olarak tam64)!=n { ver yanlış; }
+    i=0;
+    için bayt: sonuc.baytlar { sis_bayt_koy(adres+i,(bayt olarak tam32)&255); i=i+1; }
+    ver doğru;
 }
 işlev hs_ac(s: &değişken HsIstemci) {
     değişken bilgi: tam64=s.tampon+8192;
@@ -42,13 +58,14 @@ işlev hs_ac(s: &değişken HsIstemci) {
         }
         eğer n==32768 { r=sis_dizin_oku(fd,bilgi,4096); }
         sis_kapat(fd);
-        eğer r!=0 { hs_yanit(s,500,0); ver; } s.liste_boy=n; hs_yanit(s,200,n); ver;
+        eğer r!=0 veya değil hs_liste_sirala(s.liste,n) { hs_yanit(s,500,0); ver; }
+        s.liste_boy=n; hs_yanit(s,200,n); ver;
     }
     değişken n: tam64=sis_alan(bilgi,0);
     eğer n>16384 {
         eğer sis_dosya_akis(fd,1,16777216)<0 { sis_kapat(fd); hs_yanit(s,500,0); ver; }
     }
-    s.dosya=fd; hs_yanit(s,200,n);
+    s.dosya=fd; hs_yanit_tur(s,200,n,http_mime(s.yol));
 }
 // Tam başlığın sonunda artan baytlar aynı bağlantının sonraki isteğine kalır.
 işlev hs_iste(s: &değişken HsIstemci,kok: metin) {

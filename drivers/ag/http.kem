@@ -229,3 +229,29 @@ genel işlev http_yon(u: HttpUrl,s: metin) -> sonuç<HttpUrl,metin> {
     eğer http_bayt(s,0)==63 { bas=i; }
     ver http_url(metin_birlestir(metin_birlestir(taban,http_kes(u.yol,0,bas)),s));
 }
+işlev http_son_ek(yol: metin,ek: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ek);
+    değişken bas: tam32=metin_uzunluk(yol)-n;
+    eğer bas<0 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(yol,bas+i) olarak tam32;
+        eğer c>=65 ve c<=90 { c=c+32; }
+        eğer c!=(metin_bayt(ek,i) olarak tam32) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev http_mime(yol: metin) -> metin {
+    eğer http_son_ek(yol,".html") veya http_son_ek(yol,".htm") { ver "text/html"; }
+    eğer http_son_ek(yol,".css") { ver "text/css"; }
+    eğer http_son_ek(yol,".js") { ver "text/javascript"; }
+    eğer http_son_ek(yol,".txt") veya http_son_ek(yol,".log") { ver "text/plain"; }
+    eğer http_son_ek(yol,".json") { ver "application/json"; }
+    eğer http_son_ek(yol,".png") { ver "image/png"; }
+    eğer http_son_ek(yol,".jpg") veya http_son_ek(yol,".jpeg") { ver "image/jpeg"; }
+    eğer http_son_ek(yol,".svg") { ver "image/svg+xml"; }
+    eğer http_son_ek(yol,".pdf") { ver "application/pdf"; }
+    ver "application/octet-stream";
+}

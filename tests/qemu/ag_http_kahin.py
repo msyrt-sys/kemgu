@@ -250,7 +250,8 @@ def tel_dogrula(pcap,port):
 
 def sunucu_kos(w):
     dosyalar={f'd{i}.bin':bytes([i+51])* (1801+i*3491) for i in range(8)}
-    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'webbuyuk.bin':BUYUK,**dosyalar}
+    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'webbuyuk.bin':BUYUK,
+             'sayfa.HTML':b'<!doctype html><title>KEMGU</title>\n', **dosyalar}
     usb,nvme,sata=imajlar(w,program)
     pcap=w/'http-sunucu.pcap'
     net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
@@ -313,21 +314,25 @@ def sunucu_kos(w):
         c.input('sunucu http /ev')
         wait_for(p,lambda:b'HTTP dinliyor 8080\n' in seri.read_bytes()[ilk:],seconds=20)
 
-        def curl(yol, durum):
+        def curl(yol, durum, tur):
             sonuc=subprocess.run(['curl','--noproxy','*','--silent','--show-error','--path-as-is',
                                   '--connect-timeout','5','--max-time','55','--output','-',
-                                  '--write-out','%{http_code}',f'http://127.0.0.1:{yeni}{yol}'],
+                                  '--write-out','\n%{http_code} %{content_type}',f'http://127.0.0.1:{yeni}{yol}'],
                                  capture_output=True,check=True)
-            assert sonuc.stdout[-3:]==durum,(yol,sonuc.stdout[-80:])
-            return sonuc.stdout[:-3]
+            govde, baslik = sonuc.stdout.rsplit(b'\n', 1)
+            assert baslik == durum + b' ' + tur, (yol, baslik)
+            return govde
 
-        liste=curl('/',b'200')
+        liste=curl('/',b'200',b'text/plain')
         assert {b'BIN/',b'NOTLAR/'}<=set(liste.splitlines()),liste
-        assert curl('/notlar/g%C3%BCnl%C3%BCk.txt',b'200')==GUNLUK
-        assert curl('/yok.txt',b'404')==b''
-        assert curl('/%2e%2e/gizli',b'403')==b''
-        assert curl('/%C0%AFgizli',b'403')==b''
-        veri=curl('/bin/webbuyuk.bin',b'200')
+        liste=curl('/bin',b'200',b'text/plain')
+        assert liste.splitlines()==sorted(k.encode() for k in program),liste
+        assert curl('/bin/sayfa.HTML',b'200',b'text/html')==program['sayfa.HTML']
+        assert curl('/notlar/g%C3%BCnl%C3%BCk.txt',b'200',b'text/plain')==GUNLUK
+        assert curl('/yok.txt',b'404',b'text/plain')==b''
+        assert curl('/%2e%2e/gizli',b'403',b'text/plain')==b''
+        assert curl('/%C0%AFgizli',b'403',b'text/plain')==b''
+        veri=curl('/bin/webbuyuk.bin',b'200',b'application/octet-stream')
         ozet=hashlib.sha256(veri).hexdigest()
         assert len(veri)==len(BUYUK) and ozet==hashlib.sha256(BUYUK).hexdigest(),(len(veri),ozet)
         print('HTTP /ev curl',len(veri),ozet,'dizin, UTF-8, 403/404',flush=True)

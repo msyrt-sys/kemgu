@@ -64,3 +64,7 @@
 ## Bölüm 12 — Yerel DNS önbelleği
 
 - ag dns, ag dns temizle ve ad sorgusu komutları eklendi. C/self-host gerçek QEMU eşinde PCAP, önbellek isabetini ve temizleme sonrası yeni sorguyu doğruladı.
+
+## Bölüm 13 — HTTP listesi ve MIME
+
+- Dizin satırları sıralı, Content-Type uzantıdan seçiliyor. C/self-host yerel curl kâhini sıra, HTML, metin, ikili gövde ve 403/404 kapılarını geçti.
