@@ -289,3 +289,13 @@ açıldığında mevcut tampon seçilir. `calistir_duzenle_pano` iki
 derleyicide geçti. UTF-8 karakter sınırı denetimi kaldırıldığında
 C ve self-host çıkış kodu 3 verdi. x86 ve ARM kullanıcı arayüzü
 bağlantıları kendi kapsam dışı kaynaklarında duruyor.
+
+## Bölüm 18 — Süreç durumu
+
+`calistir_ps_qmp`, `ps` üzerindeki PID, sonlanma durumu ve dilim
+sayısını QMP fiziksel bellek kaydıyla karşılaştırdı. Pozitif
+koşumda C 30, self-host 33 dilim bildirdi. `bekle` sonrasında
+kayıt ve `ps` çıktısı boştu. Denetlenen dilim sayısını bir
+artıran kopya iki derlemede rc=1 verdi. `top`, CPU yüzdesi ve
+süreç belleği gösterimleri kapsam dışı kabuk/zamanlayıcı
+bağlantısını gerektiriyor.

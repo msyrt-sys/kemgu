@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../.."
 source test/calisma_dizini.sh
 
 senaryo=$1
@@ -8,6 +8,7 @@ case "$senaryo" in
     tcp_coklu) kahin=tests/drivers/ag/tcp_coklu.py ;;
     dhcp_kira) kahin=tests/drivers/ag/dhcp_kira.py ;;
     http_kalici) kahin=tests/drivers/ag/http_kalici.py ;;
+    ps_qmp) kahin=tests/drivers/uygulama/ps_qmp.py ;;
     *) exit 2 ;;
 esac
 
@@ -27,9 +28,12 @@ tur() (
         http_kalici)
             python3 tests/qemu/surec_elf.py "$w/sunucu.elf" \
                 --kaynak "${DALGA24_HTTP_KAYNAK:-test/kullanici/sunucu.kem}" --derleyici "$derleyici" ;;
+        ps_qmp)
+            python3 tests/qemu/surec_elf.py "$w/hesap.elf" \
+                --kaynak test/kullanici/hesap.kem --derleyici "$derleyici" ;;
     esac
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/qemu \
-        python3 "${DALGA24_AG_KAHIN:-$kahin}" "$w"
+        python3 "${DALGA24_KABUK_KAHIN:-$kahin}" "$w"
 )
 
 calisma_iki_tur "$senaryo" "build/$senaryo-gunluk" tur build/kemgu build/codegen

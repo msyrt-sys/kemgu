@@ -97,3 +97,8 @@
 - Ortak tampon/pano, UTF-8 ve geri alma iki derlemede geçti. UTF-8
   sınır sabotajı iki derlemede kırmızı. Kısayollar ve belge seçimi
   arayüzüne bağlantı açık.
+
+## Bölüm 18 — Süreç ölçümü
+
+- `ps` PID, durum, dilim ve kayıt iadesi C/self-host QMP ile geçti.
+  Bir dilim fark sabotajı kırmızı. CPU yüzdesi, bellek ve `top` açık.
