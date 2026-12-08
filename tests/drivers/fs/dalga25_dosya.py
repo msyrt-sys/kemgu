@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
+from boru_kahin import BoruConsole
 from surec_imaj import imajlar
-from surec_kahin import SurecConsole
 
 RTC = datetime(2031, 6, 15, 10, 20, 30)
 UZUN_AD = 'a' * 251 + '.txt'
@@ -70,9 +70,10 @@ def saat_satiri(yanit, ad, boy):
 
 
 def kos(w, bolum):
-    usb, nvme, sata = imajlar(w, {})
+    programlar = {'echo.elf': (w / 'echo.elf').read_bytes()} if bolum == 'saat' else {}
+    usb, nvme, sata = imajlar(w, programlar)
     with boot(w, usb[0], nvme, sata, rtc_baslangic=RTC, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
-        c = SurecConsole(w, q, p, seri)
+        c = BoruConsole(w, q, p, seri)
         beklenen = {'yol': derin, 'tasi': tasi, 'saat': saat}[bolum](c)
         c.shutdown()
     veri = usb[1].read()

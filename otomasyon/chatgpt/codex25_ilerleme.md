@@ -84,3 +84,7 @@
 ## Bölüm 17 — Kullanıcı kılavuzu
 
 - Dosya yolları, zaman damgaları, klavye, kaydırma, çözünürlük, DNS ve HTTP örnekleri ilgili QEMU kapılarıyla eşlendi.
+
+## Bölüm 18 — Teslim doğrulaması
+
+- Dalga kapıları, bozma koşucusu ve derleyici bulgusu kaydedildi. Ara takım günlükleri ve son koşumların sonuçları bulgulara eklenir.

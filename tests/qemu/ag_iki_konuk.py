@@ -154,7 +154,8 @@ def x86(kok,arp_kapali=False):
                 isaret(c,i,b'HTTP dinliyor 9119')
                 url='http://192.0.2.1:9119'
                 assert b'indir tamam 4099' in komut(d,'aktar al '+url+'/iz.bin iz.bin')
-                assert b'HATA aktar al ' in komut(d,'aktar al')
+                d.expected = d.output()
+                d.run('aktar al', b'HATA aktar al <http-url> <dosya> veya aktar ver <port> <dizin>\n')
                 assert b'paket bildirimi guncellendi' in komut(d,'paket guncelle '+url)
                 assert b'paket kuruldu hesapla' in komut(d,'paket kur hesapla')
                 assert b'42\n' in komut(d,'hesapla 44-2')

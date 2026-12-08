@@ -95,6 +95,18 @@ _calistir_usb_yuk: $(X86_KAHIN_ON)
 _calistir_disk_dolu: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga24_depolama_harness.sh disk_dolu
 
+DALGA25_KAPI ?= gecmis
+.PHONY: calistir_dalga25 _calistir_dalga25
+calistir_dalga25:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga25; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): Dalga 25 $(DALGA25_KAPI)'; \
+	fi
+
+_calistir_dalga25: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga25_kapi.sh "$(DALGA25_KAPI)"
+
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)
 #   virtio_blk_config_test   -> assertion exit 1 (D4/D5)
