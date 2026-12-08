@@ -74,3 +74,9 @@
 
 - QEMU 8.2.2 `usb-serial` C/self-host envanterinde ve pcap'te FTDI
   0403:6001, sınıf 255. CDC-ACM ile çift yön ve `seri` açık.
+
+## Bölüm 14 — FAT32 bütünlüğü
+
+- Sürücü zincir boyu uyuşmazlığını bildiriyor. İki derleyici ve
+  fsck.fat kâhini doğruladı. Boy denetimi sabotajı iki derlemede kırmızı.
+- Kabuk komutu ile zincir onarımı açık.

@@ -1,7 +1,7 @@
 // Hesap: python3 tools/codex/f2.py; 68890 küme, kök ve sahipsiz tahsisleri çıkartılır.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
-kullan drivers::fs::fat32_imaj::{ FatKayit, DizinResmi, imaj_bpb, imaj_fat_yaz };
+kullan drivers::fs::fat32_imaj::{ FatKayit, DizinResmi, imaj_bpb, imaj_fat_yaz, imaj_konum };
 kullan drivers::fs::fat32_bicimle;
 kullan drivers::fs::fat32_yaz;
 kullan drivers::fs::fat32_onar::{ Fat32Sayim, fsinfo_onar, sahipsiz_kumeler };
@@ -61,6 +61,20 @@ işlev test_bozuk_kok() -> mantıksal {
     değişken b: Dizi<dtam8> = imaj_yeni(); fat_yaz(b, 2 olarak tam64, 0 olarak tam64);
     eşleş sahipsiz_kumeler(b) { tamam(v) => { ver yanlış; } hata(e) => { ver metin_esit(e, "bozuk zincir"); } }
 }
+işlev test_dosya_boyu(boy: tam64) -> mantıksal {
+    değişken b: Dizi<dtam8> = imaj_yeni();
+    eşleş fat32_yaz::dosya_yaz(b, "/A.TXT", bayt_sifir(512)) { hata(e) => { ver yanlış; } tamam(v) => { } }
+    değişken kok: tam32 = 0;
+    eşleş imaj_bpb(b) { hata(e) => { ver yanlış; } tamam(bp) => {
+        eşleş imaj_konum(bp,bp.kok_kume) { hata(e) => { ver yanlış; } tamam(o) => { kok=o; } }
+    } }
+    // Kısa dizin girdisinde dosya boyu son dört bayttır (32 - 4).
+    yaz_le32(b,kok+28,boy);
+    eşleş sahipsiz_kumeler(b) {
+        tamam(v) => { ver boy==512 ve dizi_boyut(v)==0; }
+        hata(e) => { ver boy!=512 ve metin_esit(e,"dosya zinciri boyutu"); }
+    }
+}
 
 işlev test_fsinfo_red() -> mantıksal {
     değişken b: Dizi<dtam8> = imaj_yeni(); yaz_u8(b, 512, 0);
@@ -82,6 +96,9 @@ işlev main() -> tam32 {
     eğer değil test_sahipsiz_dongu() { yazdir_metin("BASARISIZ sahipsiz_dongu"); h = h + 1; }
     eğer değil test_capraz() { yazdir_metin("BASARISIZ capraz"); h = h + 1; }
     eğer değil test_bozuk_kok() { yazdir_metin("BASARISIZ bozuk_kok"); h = h + 1; }
+    eğer değil test_dosya_boyu(512) veya değil test_dosya_boyu(513) veya değil test_dosya_boyu(0) {
+        yazdir_metin("BASARISIZ dosya_boyu"); h = h + 1;
+    }
     eğer değil test_fsinfo_red() { yazdir_metin("BASARISIZ fsinfo_red"); h = h + 1; }
     eğer değil test_kisa() { yazdir_metin("BASARISIZ kisa"); h = h + 1; }
     ver h;

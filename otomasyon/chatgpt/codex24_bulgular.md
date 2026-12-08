@@ -242,3 +242,15 @@ iki x86 derlemesinin `donanim` çıktısı kimliği ve sınıfı gösterdi.
 İki USB pcap de gerçek aygıt tanımlayıcısını içeriyor.
 Bu QEMU aygıtıyla CDC-ACM çift yön doğrulaması yapılamadı.
 `seri` kabuk kaydı da izin listesi dışındaki kabuk kaynağını gerektiriyor.
+
+## Bölüm 14 — FAT32 bütünlük denetimi
+
+Var olan salt-okunur zincir taraması, dosya boyunun gerektirdiği
+küme adedini gerçek zincirle karşılaştırıyor. 512 baytlık tek kümeli
+dosya geçti. 0 ve 513 bayt olarak bildirilen aynı zincir reddedildi.
+`fsck.fat -n` her iki boy farkını ve ayrı çapraz zincir imajını
+tanıdı. Mevcut Linux kâhini üç sahipsiz küme için aynı kümeleri
+buldu ve FSInfo onarımından sonraki imajı temiz okudu.
+Boy denetimini kaldıran kopya C ve self-host ile rc=1 verdi.
+Kabuk `fsck` kaydı ve etkileşimli onarım için izin listesi dışındaki
+kabuk kaynaklarına değişiklik gerekiyor.
