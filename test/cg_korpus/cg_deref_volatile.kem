@@ -1,0 +1,17 @@
+// [D-927] C23-001: `*k` okuması YALNIZ güvensiz bağlamda volatile (C guvensiz_derinlik > 0).
+// Güvenli `&değişken` referansından okuma (D-305) volatile DEĞİL; `güvensiz` blokta ve çıplak işlevde
+// ham işaretçi okuması volatile. Self eskiden HER `*x`i volatile basıyordu.
+yapı Kayit { deger: tam64; }
+işlev oku(k: Kayit) -> tam64 { ver k.deger; }
+işlev getir(k: &değişken Kayit) -> tam64 { ver oku(*k); }
+çıplak işlev ham_oku(p: *tam32) -> tam32 { ver *p; }
+işlev main() -> tam32 {
+    değişken k: Kayit = Kayit { deger: 40 };
+    değişken a: tam32 = 2;
+    değişken b: tam32 = 0;
+    güvensiz {
+        değişken p: *tam32 = (&a) olarak *tam32;
+        b = *p + ham_oku(p) - 2;
+    }
+    ver (getir(&değişken k) olarak tam32) + b;
+}

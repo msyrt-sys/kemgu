@@ -152,6 +152,15 @@ for f in test/cg_korpus/*.kem; do
     # comm aşağıda yerel `sort` sırası ister (Python sıralaması farklı).
     sort -o "$TMP/c.d" "$TMP/c.d"; sort -o "$TMP/s.d" "$TMP/s.d"
 
+    # [D-927] C23-001: volatile bellek erişimi sayısı (MUAF DEĞİL — define kümesinden bağımsız).
+    # Self eskiden güvenli `&T`'den `*v` okumasını da volatile basıyordu; davranış aynı kaldığı için
+    # codegen_diff görmüyordu, define kümesi de görmüyordu.
+    cvo=$(grep -cE "load volatile|store volatile" "$TMP/c.ll"); svo=$(grep -cE "load volatile|store volatile" "$TMP/s.ll")
+    if [ "$cvo" != "$svo" ]; then
+        echo "  🔴 $b — volatile erişim sayısı farklı (C=$cvo KEMGU=$svo)"
+        fail=$((fail+1)); continue
+    fi
+
     if diff -q "$TMP/c.d" "$TMP/s.d" >/dev/null 2>&1; then
         # Muaf listesindeki bir dosya ARTIK EŞLEŞİYORSA listeden çıkarılmalıdır.
         if muaf_mi "$b"; then
