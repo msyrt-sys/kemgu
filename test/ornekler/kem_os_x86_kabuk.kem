@@ -1133,7 +1133,7 @@ işlev kd_komut_satirlari() -> Dizi<metin> {
     dizi_ekle(xs,"bilgi duzen kopyala tasi girdisay kesme pci");
     dizi_ekle(xs,"ag ping cozumle nc indir sunucu tftp paket");
     dizi_ekle(xs,"find rm df du");
-    dizi_ekle(xs,"isler onplan top");
+    dizi_ekle(xs,"isler onplan top fsck seri");
     ver xs;
 }
 işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {

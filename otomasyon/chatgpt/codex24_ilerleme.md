@@ -139,3 +139,10 @@
 - `calistir_bm_x86_acilis_suresi` 650 ms eşiğinde geçti.
   Kalibrasyon beklemesini 60 kesmeye çıkaran sabotaj iki
   derlemede eşiği aştı.
+
+## Bölüm 22 — Kullanıcı kılavuzu
+
+- Betik yapıları, düzenleyici kısayolları, süreç ölçümü, USB
+  seri ve FAT32 onarımı ilgili QEMU kapılarıyla eşlendi.
+- `calistir_bm_x86_belge15` C/self-host ile altı program
+  örneğini ve 60 komutun yardım metnini doğruladı.

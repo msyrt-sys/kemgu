@@ -48,6 +48,19 @@ boyutunu verir. x86'da `rm -r` önyükleme verisinde ve
 `/ram` içinde çalışır. Kök ve geçerli dizin korunur.
 `sync` bekleyen disk yazmalarını tamamlar.
 
+x86 kabuğunda `fsck` FAT32 tablosunu ve dizin zincirlerini
+denetler. Aşağıdaki örnek ikinci bir QEMU diskinde sahipsiz
+kümeleri bulur. Yazma izni verildikten sonra `--onar` bu
+kümeleri boşaltır ve FSInfo sayaçlarını yeniler. Çapraz zincir
+veya dosya boyu hatası işlemi durdurur.
+
+```text
+fsck /diskler/nvme0p1
+bagla --yazilabilir nvme0p1
+fsck --onar /diskler/nvme0p1
+fsck /diskler/nvme0p1
+```
+
 ## Yönlendirme ve boru
 
 `>` dosyayı oluşturur veya içeriğini değiştirir, `>>`
@@ -90,6 +103,16 @@ Kapıdaki `deneme.ks` örneğinde ilk koşum 1 döndürür.
 `-e` olmadan sonraki satırlar çalışır. `/ev/.kabukrc`
 varsa açılışta okunur ve değişkenler açılan kabuğa geçer.
 
+`eğer komut` sıfır çıkış kodunda ilk bloğu, sıfır dışı kodda
+varsa `değilse` bloğunu çalıştırır. `iken komut` koşul sıfır
+döndükçe bloğu tekrarlar. Her iki yapı `son` ile kapanır.
+`$1`–`$9` konumsal argüman, `$#` argüman sayısıdır.
+Aşağıdaki kapı örneği iki metin argümanıyla çalışır.
+
+```text
+calistir -e akis.ks iki uc
+```
+
 ## Düzenleyici, geçmiş ve işler
 
 x86 kabuk isteminde `Ctrl+A` satır başına, `Ctrl+E` satır
@@ -99,8 +122,12 @@ sonuna gider. `Ctrl+K` imleçten satır sonuna kadar siler.
 çalıştırır. Esc önceki taslağı ve imleci geri getirir.
 
 x86 ekranında aşağıdaki komut düzenleyiciyi açar.
-`Ctrl+S` diske kaydeder. `Ctrl+Q` değişiklik varsa
-uyarır. İkinci `Ctrl+Q` kaydetmeden çıkar.
+`Ctrl+Insert` geçerli satırı varsa satır sonuyla birlikte
+kopyalar. `Ctrl+V` yapıştırır. `Ctrl+O` yeni belge açar ve
+`Ctrl+T` açık belgeler arasında sırayla geçer. Her belgede
+imleç ve düzenleme geçmişi korunur. `Ctrl+S` etkin belgeyi
+kaydeder. `Ctrl+Q` açık belgelerden biri değişmişse uyarır.
+İkinci `Ctrl+Q` kaydetmeden çıkar.
 
 ```text
 calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt
@@ -124,6 +151,35 @@ numarasını ve durumunu listeler. `onplan` işi ön plana
 alır ve çıkış kodunu toplar. Örnekteki `%3` kapının
 üçüncü işidir. Kendi oturumunuzda `isler` çıktısındaki
 numarayı kullanın.
+
+`ps` süreçleri ve zamanlayıcı dilimlerini listeler. x86
+`top` tek örnek alır ve süreç başına CPU yüzdesini,
+ayrılmış bellek baytlarını ve durumu gösterir. Belleğe
+sayfa tabloları dahildir. Örnek, hesaplama yapan bir
+sürecin çalışmasını gösterir.
+
+```text
+baslat hesap uzun &
+top
+sonlandir 1
+ps
+bekle 1
+```
+
+Örnekteki PID 1, kapı konuğunun ilk sürecidir. Kendi
+oturumunuzda `baslat` çıktısındaki PID'yi kullanın.
+
+## USB seri bağlantı
+
+x86 `seri` tanınan USB seri aygıtını bildirir. QEMU'nun
+`usb-serial` aygıtı FTDI olarak görünür. Kâhin konak soketinden
+giden baytları alır ve karşı yönde kendi yanıtını yollar.
+
+```text
+seri
+seri yaz Merhaba seri
+seri oku
+```
 
 ## Yerel ağ ve HTTP
 
@@ -164,28 +220,34 @@ paket kaldir hesapla
 ARM64 seri kabuğunda `/ev` yazılabilir köke işaret eder.
 Yönlendirme ve metin araçlarının dosya ve boru tamponu
 sınırı 64 KiB'dir. Düzenleyicide `Ctrl+F` ve `Ctrl+R`
-ileri ve geri arar, `Ctrl+G` satıra gider, `Ctrl+Z`
-geri alır. `Ctrl+S` kaydeder ve `Ctrl+Q` çıkar.
-Arka plan betikleri satır sınırlarında seri kabuğa sıra
-verir. Saklanan iş çıktısı `onplan` ile okunur.
+ileri ve geri arar, `Ctrl+I` harf duyarlılığını değiştirir,
+`Ctrl+W` değiştirir, `Ctrl+G` satıra gider. `Ctrl+Z/Y` geri
+alır veya yineler. `Ctrl+C` satırı kopyalar, `Ctrl+V`
+yapıştırır, `Ctrl+O/T` belge açar veya değiştirir. `Ctrl+S`
+etkin belgeyi kaydeder ve `Ctrl+Q` çıkar. Arka plan betikleri
+adımlar arasında seri kabuğa sıra verir. Saklanan iş çıktısı `onplan` ile okunur.
 
 ```text
 echo ilk > YON.TXT
 echo son >> YON.TXT
 cat < YON.TXT | kedi | cat
 duzenle GIRDI/ESKI.TXT
+calistir -e GIRDI/AKIS.KS iki uc
 ```
 
 ## Örneklerin doğrulandığı kapılar
 
 | Örnek | Kapı | Kâhin |
 |---|---|---|
-| Oturum, borular, metin araçları ve betik | `calistir_bm_x86_boru` | [boru_kahin.py](../tests/qemu/boru_kahin.py) |
+| Oturum, borular, metin araçları, betik koşulları ve argümanlar | `calistir_bm_x86_boru` | [boru_kahin.py](../tests/qemu/boru_kahin.py) |
 | Dizin ağacı, Türkçe ad, `find`, `cp -r`, `du`, `df` | `calistir_bm_x86_ramdisk` | [ramdisk_kahin.py](../tests/qemu/ramdisk_kahin.py) |
-| Düzenleyiciyi açma, kaydetme ve çıkma | `calistir_bm_x86_duzenle` | [duzenle_kahin.py](../tests/qemu/duzenle_kahin.py) |
+| Düzenleyicide pano, belgeler, geri alma, kaydetme ve çıkma | `calistir_bm_x86_duzenle` | [duzenle_kahin.py](../tests/qemu/duzenle_kahin.py) |
 | Ekran geçmişi ve hata rengi | `calistir_x86_erken_gop` | [gop_konsol_kahin.py](../tests/qemu/gop_konsol_kahin.py) |
 | USB ve PS/2 klavyeyle satır düzenleme ve arama | `calistir_x86_kabuk_gecmisi` | [kabuk21_kahin.py](../tests/qemu/kabuk21_kahin.py) |
 | Arka plan, iş durumu, ön plan, sonlandırma ve Slirp adresi | `calistir_bm_x86_cok_surec_arka` | [is_kahin.py](../tests/qemu/is_kahin.py) |
 | HTTP istemcisi, sunucu, 404 ve Ctrl+C | `calistir_bm_x86_http` | [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py) |
 | Yerel paket deposu, SHA-256 ve kaldırma | `calistir_bm_x86_paket` | [ag_paket_kahin.py](../tests/qemu/ag_paket_kahin.py) |
-| ARM seri yönlendirme, düzenleyici ve iş denetimi | `calistir_kem_os_arm_ag` | [arm_kabuk_parite.py](../tests/qemu/arm_kabuk_parite.py) |
+| ARM seri yönlendirme, düzenleyici, betik ve iş denetimi | `calistir_kem_os_arm_ag` | [arm_kabuk_parite.py](../tests/qemu/arm_kabuk_parite.py) |
+| FAT32 denetimi ve sahipsiz küme onarımı | `make -f tests/drivers/Makefile.drivers calistir_fsck_qmp` | [fsck_qmp.py](../tests/drivers/fs/fsck_qmp.py) |
+| USB seri okuma ve yazma | `make -f tests/drivers/Makefile.drivers calistir_seri_qmp` | [seri_qmp.py](../tests/drivers/usb/seri_qmp.py) |
+| Süreç durumu, CPU payı ve bellek | `make -f tests/drivers/Makefile.drivers calistir_ps_qmp` | [ps_qmp.py](../tests/drivers/uygulama/ps_qmp.py) |
