@@ -1227,6 +1227,7 @@ işlev ks_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin
         }
     }
     eğer dizi_boyut(argv) == 0 { ver hata("calistir <yol> [arg...]"); }
+    eşleş kb_joker_args(d,argv,1) { hata(e)=>{ver hata(e);} tamam(v)=>{argv=v;} }
     değişken ad: metin = dizi_al(argv,0);
     eğer ara ve metin_bayt(ad,0) != 47 { eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(argv,0,yol); } } }
     değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
@@ -3473,9 +3474,11 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
         iken j<dizi_boyut(a.argv) {
             dizi_yaz(a.argv,j,kb_genislet_arg(dizi_al(a.argv,j),p.ortam,onceki,p.betik_args)); j=j+1;
         }
-        değişken ad: metin = dizi_al(a.argv,0);
-        eşleş ks_program_adi(&değişken b.disk,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(a.argv,0,yol); } }
-        eşleş ks_baslat(p,b,a.argv,0) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yuvalar,y); } }
+        eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
+            değişken ad: metin=dizi_al(args,0);
+            eşleş ks_program_adi(&değişken b.disk,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(args,0,yol); } }
+            eşleş ks_baslat(p,b,args,0) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yuvalar,y); } }
+        } }
     }
     değişken i: tam32 = 0;
     iken i < dizi_boyut(yuvalar) {
@@ -4113,6 +4116,9 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"duzen") {
         eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") { ver hata("duzen tr|us"); }
         tr.us=bm_esit(arg,"us"); ver tamam(doğru);
+    }
+    eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat")) ve kb_yildiz_var(arg) {
+        ver kb_joker_dogrudan(d,cmd,arg);
     }
     eğer bm_esit(cmd,"echo") { ekran_cift_yaz(arg); ver tamam(doğru); }
     eğer bm_esit(cmd,"kesme") ve bm_esit(arg,"sina") { ver kd_kesme_sina(); }

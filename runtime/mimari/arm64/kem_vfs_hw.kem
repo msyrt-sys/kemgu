@@ -439,6 +439,9 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
+        ver kb_joker_dogrudan(d,cmd,arg);
+    }
     eğer bm_esit(cmd,"echo") { ekran_cift_yaz(arg); ver tamam(doğru); }
     eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"ortam") {
@@ -545,9 +548,11 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
             }
             değişken args: Dizi<metin> = [];
             için sozcuk: a.argv { dizi_ekle(args,kb_genislet_arg(sozcuk,p.ortam,onceki,p.betik_args)); }
-            eşleş av_yon_asama(d,p,args,akis,i>0 veya metin_uzunluk(a.gir)>0) {
-                hata(e) => { ver hata(e); } tamam(b) => { akis=b; }
-            }
+            eşleş kb_joker_args(d,args,1) { hata(e)=>{ver hata(e);} tamam(genis)=>{
+                eşleş av_yon_asama(d,p,genis,akis,i>0 veya metin_uzunluk(a.gir)>0) {
+                    hata(e) => { ver hata(e); } tamam(b) => { akis=b; }
+                }
+            } }
             eğer metin_uzunluk(a.cik)>0 { ver av_yol_yaz(d,kb_genislet_arg(a.cik,p.ortam,onceki,p.betik_args),akis,a.ekle); }
             i=i+1;
         }

@@ -63,6 +63,14 @@ def betik_kos(c):
     c.run('calistir -e eksik.ks', b'HATA betik son eksik\n')
     c.run('calistir -e sonsuz.ks', b'HATA betik adim siniri\n')
     c.run('echo $?', b'1\n')
+    c.run('mkdir /ram/joker')
+    c.run('yaz /ram/joker/b.txt ikinci')
+    c.run('yaz /ram/joker/a.txt ilk')
+    c.run('yaz /ram/joker/.gizli.txt gizli')
+    c.run('echo /ram/joker/*.txt', b'/ram/joker/a.txt /ram/joker/b.txt\n')
+    c.run('cat /ram/joker/*.txt', b'ilk\nikinci\n')
+    c.run('echo /ram/joker/yok*.txt', b'/ram/joker/yok*.txt\n')
+    c.run('echo /ram/joker/*.txt | say', say(b'/ram/joker/a.txt /ram/joker/b.txt\n'))
     c.run('yaz /ev/.kabukrc ayarla YUK=kalici')
 
 

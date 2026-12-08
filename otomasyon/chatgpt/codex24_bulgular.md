@@ -388,3 +388,10 @@ Uygulama `lo` ve mevcut tek etkin fiziksel arayüz
 `eth0` üzerinde çalışıyor. Birden fazla fiziksel NIC'in
 aynı anda kullandığı alım, ARP ve sürücü durumunun
 ayrılması açık.
+
+## Ek 2 — Dosya adı jokeri
+
+x86 ve ARM kabukları son yol bileşeninde `*` açıyor. Kapılar
+sıralama, gizli dosya, eşleşmesiz sözcüğü koruma, `cat` ve
+borudaki veri akışını C ve self-host çekirdekleriyle doğruladı.
+Ad eşleşmesini tersine çeviren sabotaj dört koşuda da düştü.

@@ -435,6 +435,104 @@ işlev kd_ad_eslesir(ad: metin,desen: metin) -> mantıksal {
     ver j==dl;
 }
 
+// Yalnız son yol bileşenindeki yıldız açılır. Eşleşmeyen sözcük olduğu gibi kalır.
+işlev kb_yildiz_var(s: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        eğer metin_bayt(s,i)==42 { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
+işlev kb_yol_once(a: metin,b: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(a) ve i<metin_uzunluk(b) {
+        değişken x: tam32=(metin_bayt(a,i) olarak tam32)&255;
+        değişken y: tam32=(metin_bayt(b,i) olarak tam32)&255;
+        eğer x!=y { ver x<y; }
+        i=i+1;
+    }
+    ver metin_uzunluk(a)<metin_uzunluk(b);
+}
+işlev kb_joker_dizin(d: &değişken KabukDisk,kok: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eşleş kd_mutlak(d.cwd,kok) { hata(e)=>{ver hata(e);} tamam(yol)=>{
+        eşleş kd_yol(d,yol) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+                değişken f: FatSektor=fat;
+                ver kd_liste(d,y,&değişken f);
+            } }
+        } }
+    } }
+}
+işlev kb_joker_sozcuk(d: &değişken KabukDisk,s: metin,son: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    eğer dizi_boyut(son)>=32 { ver hata("cok arguman"); }
+    eğer değil kb_yildiz_var(s) { dizi_ekle(son,s); ver tamam(doğru); }
+    değişken ayr: tam32=0;
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n { eğer metin_bayt(s,i)==47 { ayr=i+1; } i=i+1; }
+    değişken kok: metin=metin_kes(s,0,ayr);
+    değişken desen: metin=metin_kes(s,ayr,n-ayr);
+    eğer metin_uzunluk(desen)==0 veya kb_yildiz_var(kok) { dizi_ekle(son,s); ver tamam(doğru); }
+    değişken taban: tam32=dizi_boyut(son);
+    eşleş kb_joker_dizin(d,kok) { hata(e)=>{} tamam(girdiler)=>{
+        için g: girdiler {
+            eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") ve
+                (metin_bayt(g.ad,0)!=46 veya metin_bayt(desen,0)==46) ve kd_ad_eslesir(g.ad,desen) {
+                değişken yuva: tam32=dizi_boyut(son);
+                eğer yuva>=32 { ver hata("cok arguman"); }
+                değişken yol: metin=metin_birlestir(kok,g.ad);
+                dizi_ekle(son,yol);
+                iken yuva>taban ve kb_yol_once(yol,dizi_al(son,yuva-1)) {
+                    dizi_yaz(son,yuva,dizi_al(son,yuva-1)); yuva=yuva-1;
+                }
+                dizi_yaz(son,yuva,yol);
+            }
+        }
+    } }
+    eğer dizi_boyut(son)==taban { dizi_ekle(son,s); }
+    ver tamam(doğru);
+}
+işlev kb_joker_args(d: &değişken KabukDisk,argv: Dizi<metin>,bas: tam32) -> sonuç<Dizi<metin>,metin> {
+    değişken ara: tam32=bas;
+    iken ara<dizi_boyut(argv) ve değil kb_yildiz_var(dizi_al(argv,ara)) { ara=ara+1; }
+    eğer ara==dizi_boyut(argv) { ver tamam(argv); }
+    değişken son: Dizi<metin> = [];
+    değişken i: tam32=0;
+    için s: argv {
+        eğer i<bas { dizi_ekle(son,s); }
+        değilse { eşleş kb_joker_sozcuk(d,s,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+        i=i+1;
+    }
+    ver tamam(son);
+}
+işlev kb_joker_dogrudan(d: &değişken KabukDisk,cmd: metin,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        eşleş kb_joker_args(d,xs,0) { hata(e)=>{ver hata(e);} tamam(args)=>{
+            eğer bm_esit(cmd,"echo") {
+                değişken degisti: mantıksal=dizi_boyut(args)!=dizi_boyut(xs);
+                değişken i: tam32=0;
+                iken değil degisti ve i<dizi_boyut(xs) {
+                    degisti=değil bm_esit(dizi_al(xs,i),dizi_al(args,i)); i=i+1;
+                }
+                eğer değil degisti { ekran_cift_yaz(arg); ver tamam(doğru); }
+                değişken s: metin=""; i=0;
+                için a: args {
+                    eğer i>0 { s=metin_birlestir(s," "); }
+                    s=metin_birlestir(s,a); i=i+1;
+                }
+                ekran_cift_yaz(s); ver tamam(doğru);
+            }
+            için a: args {
+                eşleş kd_mutlak(d.cwd,a) { hata(e)=>{ver hata(e);} tamam(yol)=>{
+                    eşleş kd_komut_yol(d,"cat",yol,"") { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                } }
+            }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
 işlev kd_find(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken bos: tam32 = kd_bosluk(arg);
     değişken yol: metin = kd_bas(arg,bos);
