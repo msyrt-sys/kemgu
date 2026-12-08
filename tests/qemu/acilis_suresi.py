@@ -54,13 +54,9 @@ if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
     p.add_argument('--tekrar',type=int,default=5)
-    # [D-908] G44: eşik 650 → 900 ms. Özgün gerekçe (codex15): "normal dağılımın üstünde, eklenen 1,5 sn'lik
-    # gecikmenin altında"; o gün medyan ~267 ms idi. Sonradan iki KASITLI donanım beklemesi eklendi (ölçüldü,
-    # ACILIS_ARA ara damgalarıyla): APIC/TSC kalibrasyonu ~150 ms (PIT 10 tik = 100 ms penceresi + kanal-2
-    # ölçümleri, kem_apic_hw) ve xHCI port gözlem penceresi ≥150 ms (USB debounce, usb_port_yoklama_sur).
-    # Bugün sessizde C ~541/476, self ~641-649/555 ms (host/konuk) → 650 eşiği %0,5-1 pay bırakıyordu.
-    # 900 aynı anlamı korur: 1,5 sn'lik yapay gerileme (usb gözlemi 150 → 1650 ms) 2051,8 ms ile kırmızı.
-    p.add_argument('--esik',type=float,default=os.environ.get('KEMGU_ACILIS_ESIK','900'))
+    # Dalga 24: PIT kanalları aynı aralıkta ölçülür. USB port gözlemi ve
+    # APIC kalibrasyon örnekleri korunur. Her iki medyan 650 ms altında olmalı.
+    p.add_argument('--esik',type=float,default=os.environ.get('KEMGU_ACILIS_ESIK','650'))
     a=p.parse_args()
     assert a.tekrar > 0 and a.esik > 0
     w=a.dizin.resolve()

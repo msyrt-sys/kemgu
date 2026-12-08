@@ -172,6 +172,14 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eğer değil kap_pit_bekle(2) { kg_irq_kapat();ver hata("APIC PIT ISO zaman asimi"); }
   kem_mmio_yaz32(a+896,4294967295);
   değişken bas: tam64 = kap_pit_oku(); değişken tsc_ilk: tam64 = bm_tsc_oku();
+  // İki PIT kanalı bağımsızdır. Kanal 2'nin üç ölçümü sürerken
+  // kanal 0, LAPIC için gereken on kesmeyi saymaya devam eder.
+  değişken en_iyi: tam64=0; değişken i: tam32=0;
+  iken i<3 {
+   değişken hiz: tam64=bm_pit_olc();
+   eğer hiz>0 ve (en_iyi==0 veya hiz<en_iyi) { en_iyi=hiz; }
+   i=i+1;
+  }
   eğer değil kap_pit_bekle(bas+10) { kg_irq_kapat();ver hata("APIC PIT kalibrasyon zaman asimi"); }
   kg_irq_kapat();
   değişken fark: tam64 = 4294967295-kem_mmio_oku32(a+912);
@@ -181,14 +189,7 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eğer tsc_farki<=0 { ver hata("TSC kalibrasyon araligi"); }
   değişken periyot: tam64 = fark/sure;
   değişken tsc_ms: tam64 = tsc_farki/(sure*10);
-  // Kanal 0 tek atımı IRQ'da yeniden kurulur. Geciken teslimi 10 ms saymak
-  // yerine kanal 2 ile TSC hızını, aynı TSC aralığıyla LAPIC hızını ölç.
-  değişken en_iyi: tam64=0; değişken i: tam32=0;
-  iken i<3 {
-   değişken hiz: tam64=bm_pit_olc();
-   eğer hiz>0 ve (en_iyi==0 veya hiz<en_iyi) { en_iyi=hiz; }
-   i=i+1;
-  }
+  // Geciken IRQ tesliminde duvar zamanını kanal 2'den düzelt.
   eğer en_iyi>0 ve en_iyi<=100000 {
    tsc_ms=en_iyi*1000;
    periyot=(fark*(tsc_ms*10))/tsc_farki;

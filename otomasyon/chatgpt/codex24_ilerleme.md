@@ -130,3 +130,12 @@
 - ARM düzenleyici harf duyarlılığı, değiştir ve yinele kısayollarını
   kazandı. C/self-host ARM KVM kapısı ve FAT kâhini geçti. Koşul
   sonucunu ters çeviren sabotaj iki derlemeyi düşürdü.
+
+## Bölüm 21 — Açılış süresi
+
+- PIT'in bağımsız kanallarının ölçümleri örtüştürüldü. Eşli
+  self-host medyanı konakta 609,6'dan 597,0 ms'ye, konukta
+  491,7'den 467,1 ms'ye indi.
+- `calistir_bm_x86_acilis_suresi` 650 ms eşiğinde geçti.
+  Kalibrasyon beklemesini 60 kesmeye çıkaran sabotaj iki
+  derlemede eşiği aştı.

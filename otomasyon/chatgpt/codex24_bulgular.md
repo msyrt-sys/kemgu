@@ -354,3 +354,22 @@ ve `fsck.fat -n` bütünlüğü doğruladı.
 Dalda tek bir koşul karşılaştırması ters çevrildiğinde
 `AKIS.KS` C ve self-host ile yanlış dalı çalıştırdı ve
 iki ARM kâhini rc=1 verdi. Kopya derleme ürünleri silindi.
+
+## Bölüm 21 — Açılış süresi
+
+PIT kanal 2'nin üç adet 10 ms TSC ölçümü, LAPIC'i ölçen
+kanal 0'ın on kesmesi sırasında yapılıyor. İki kanalın
+ölçüm sayıları, kalibrasyon aralığı ve USB bağlantı
+beklemesi korundu. Yakın konak yükü için taban ve aday
+görüntüleri her derleyicide beş kez dönüşümlü açıldı.
+
+| Derleyici | Önce konak / konuk (ms) | Sonra konak / konuk (ms) |
+|---|---:|---:|
+| C | 542,8 / 426,2 | 516,1 / 402,7 |
+| Self-host | 609,6 / 491,7 | 597,0 / 467,1 |
+
+Açılış damgalarında self-host ACPI evresi yaklaşık 30 ms
+erken bitti. Normal açılış kapısı iki medyanı da 650 ms
+altında buldu. Kasıtlı 60 kesmeli denemede konak/konuk
+medyanları C için 1075,3/939,2 ms, self-host için
+1139,5/1008,3 ms oldu. APIC IRQ ve yönlendirme kapısı geçti.
