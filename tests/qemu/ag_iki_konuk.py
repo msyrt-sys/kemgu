@@ -150,10 +150,11 @@ def x86(kok,arp_kapali=False):
                     komut(k,'bagla --yazilabilir usb0p2')
                     komut(k,'cd /diskler/usb0p2/bin')
                 i=c.ser.stat().st_size
-                c.input('sunucu 9119 /diskler/usb0p2/bin')
+                c.input('aktar ver 9119 /diskler/usb0p2/bin')
                 isaret(c,i,b'HTTP dinliyor 9119')
                 url='http://192.0.2.1:9119'
-                assert b'indir tamam 4099' in komut(d,'indir '+url+'/iz.bin iz.bin')
+                assert b'indir tamam 4099' in komut(d,'aktar al '+url+'/iz.bin iz.bin')
+                assert b'HATA aktar al ' in komut(d,'aktar al')
                 assert b'paket bildirimi guncellendi' in komut(d,'paket guncelle '+url)
                 assert b'paket kuruldu hesapla' in komut(d,'paket kur hesapla')
                 assert b'42\n' in komut(d,'hesapla 44-2')

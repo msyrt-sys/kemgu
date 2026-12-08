@@ -68,3 +68,7 @@
 ## Bölüm 13 — HTTP listesi ve MIME
 
 - Dizin satırları sıralı, Content-Type uzantıdan seçiliyor. C/self-host yerel curl kâhini sıra, HTML, metin, ikili gövde ve 403/404 kapılarını geçti.
+
+## Bölüm 14 — İki konuk arasında aktarım
+
+- aktar ver ve aktar al kabuktan HTTP aktarımı başlatır. QEMU Unix soket hattı senaryosu dosyayı ve bağımsız FAT içeriğini karşılaştırır.
