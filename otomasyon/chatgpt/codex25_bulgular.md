@@ -44,8 +44,21 @@ konuk medyanı 876,2 → 992,4 ms. Koşumlar eşzamanlı tam takım yükü
 altında 40–45 konak işiyle ölçüldü. Seri açılış işareti ilk konsol
 karesi çizilmeden önce çıkıyor. Açılış medyanı hedefi açık.
 
-## Ara takım ortamı
+## Ara tam takımlar
 
-Bölüm 5 ve 10'un ilk çalışma ağaçları iç içe kurulmuştu. Bazı
-QMP ve qtest yolları Unix soket sınırını aştı. Bölüm 15 ve son
-tam takımlar kısa yollu ayrı çalışma ağaçlarında koşturuldu.
+| Kontrol noktası | Duvar süresi | Kapı | Kırmızı | Çıkış |
+|---|---:|---:|---:|---:|
+| Bölüm 5 | 36 dk 37 sn | 221 | 9 | 2 |
+| Bölüm 10 | 35 dk 44 sn | 221 | 11 | 2 |
+| Bölüm 15 | 32 dk 49 sn | 241 | 5 | 2 |
+
+- Bölüm 5 ve 10 için çalışma ağaçlarını derin bir yola kurdum. QMP ve
+  qtest yolları 107 baytlık Unix soket sınırını aştı. Bölüm 10'da
+  ekran geçmişinin 800×600 QMP kare karşılaştırması da kırmızı verdi.
+- Bölüm 15 kısa yollu ağaçta koştu. ARM zaman oranı, ARM SMP ve
+  ARM SMP kilit kapıları ile x86 SMP bellek stresi üst üste binen
+  takımlar sırasında ölçüm veya bekleme sınırına ulaştı.
+- Bölüm 15'in aktarım kâhini kullanım hatasını beklerken hata
+  metnini yasaklayan yardımcısını çağırıyordu. Bölüm 18'de doğru
+  seri karşılaştırma kullanıldı. Düzeltilen iki konuk kapısı iki
+  derleyicide geçti.

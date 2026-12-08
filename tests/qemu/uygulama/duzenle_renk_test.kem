@@ -9,7 +9,7 @@ işlev main() -> tam32 {
     t.boy=dizi_boyut(t.veri);
     değişken xs: Dizi<DuRenkAlani> = du_anahtarlar(&değişken t,0,t.boy);
     eğer dizi_boyut(xs)!=2 { ver 1; }
-    // Python UTF-8 bayt aralıkları, işlev 0..6 ve ver 17..20.
+    // UTF-8 bayt aralıkları işlev için 0..6, ver için 17..20.
     değişken a: DuRenkAlani=dizi_al(xs,0); değişken b: DuRenkAlani=dizi_al(xs,1);
     eğer a.bas!=0 veya a.son!=6 veya b.bas!=17 veya b.son!=20 { ver 2; }
     eğer dizi_boyut(du_anahtarlar(&değişken t,0,1))!=0 { ver 3; }

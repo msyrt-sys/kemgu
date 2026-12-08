@@ -1,6 +1,7 @@
 """Dört kullanıcı ELF'inin seri çıktısı ve QEMU'nun gerçek ekranı."""
 import argparse
 import os
+import subprocess
 import time
 from bekle import bekle
 from pathlib import Path
@@ -137,5 +138,8 @@ if __name__ == '__main__':
     p.add_argument('dizin',type=Path)
     p.add_argument('--program',default=os.environ.get('PROGRAM15_TEK'),choices=('hesapla','bul','goster','saat'))
     a = p.parse_args()
+    if not a.program:
+        subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh',
+                        'tests/qemu/uygulama/duzenle_renk_test.kem'], check=True)
     for ad in ([a.program] if a.program else ('hesapla','bul','goster','saat')):
         kos(a.dizin.resolve(),ad)
