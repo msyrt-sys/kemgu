@@ -72,3 +72,7 @@
 ## Bölüm 14 — İki konuk arasında aktarım
 
 - aktar ver ve aktar al kabuktan HTTP aktarımı başlatır. QEMU Unix soket hattı senaryosu dosyayı ve bağımsız FAT içeriğini karşılaştırır.
+
+## Bölüm 15 — ARM SMP
+
+- Dört ARM KVM vCPU'da dört eşzamanlı EL0 bağlamı iki derleyiciyle QMP'den görüldü. Çıkış kodları sıfır ve disk doğrulaması geçti. top paritesi açık.
