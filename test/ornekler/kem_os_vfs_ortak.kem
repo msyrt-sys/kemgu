@@ -1,5 +1,6 @@
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
+kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
@@ -205,6 +206,34 @@ işlev kd_yol_bilgisi(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DizinGirdi
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(v) => {
         değişken f: FatSektor = v;
         ver kv_bilgi(d,y,&değişken f);
+    } }
+}
+
+işlev kd_uzun_girdi(g: DizinGirdisi) {
+    değişken tur: metin="-";
+    değişken ad: metin=g.ad;
+    eğer g.dizin_mi { tur="d"; ad=metin_birlestir(ad,"/"); }
+    değişken bas: metin=kd_tamsayi(tur,g.boyut);
+    değişken zaman: metin=fat_damga_metin(g.tarih,g.saat);
+    ekran_cift_yaz(metin_birlestir(metin_birlestir(metin_birlestir(metin_birlestir(bas," "),zaman)," "),ad));
+}
+
+işlev kd_uzun_liste(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(yol) => {
+        eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(y) => {
+            eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
+                değişken f: FatSektor=fat;
+                eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eğer değil g.dizin_mi { kd_uzun_girdi(g); ver tamam(doğru); }
+                } }
+                eşleş kd_liste(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(xs) => {
+                    için g: xs {
+                        eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") { kd_uzun_girdi(g); }
+                    }
+                    ver tamam(doğru);
+                } }
+            } }
+        } }
     } }
 }
 

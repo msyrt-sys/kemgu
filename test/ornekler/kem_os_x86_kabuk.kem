@@ -4158,6 +4158,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"find") { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }
     eğer bm_esit(cmd,"du") { ver kd_du(d,arg); }
+    eğer bm_esit(cmd,"ls") {
+        değişken yer: tam32=kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,yer),"-l") { ver kd_uzun_liste(d,kd_kalan(arg,yer)); }
+    }
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);

@@ -36,3 +36,7 @@
 
 - mv için mevcut bir hedef dizini seçilebilir. cp -r --ilerleme, başarılı her adımın sayacını gösterir.
 - C ve self-host QEMU'da iki dizin arasında taşıma, var olan hedefi koruma, kaynak ve kopya içeriği ile FAT bütünlüğü geçti.
+
+## Bölüm 6 — FAT32 zaman damgası
+
+- ls -l dosya boyunu ve değiştirme damgasını gösterir. RTC ve ham FAT dizin alanları x86 C/self-host QEMU'da karşılaştırıldı. mdir konakta yok.
