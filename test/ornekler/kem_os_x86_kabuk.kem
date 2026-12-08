@@ -1478,6 +1478,7 @@ küresel değişken ag_tx_bayt: tam64 = 0;
 küresel değişken ag_tx_bildirim: tam64 = 0;
 küresel değişken ag_rx_bildirim: tam64 = 0;
 küresel değişken ag_tx_toplu: mantıksal = yanlış;
+küresel değişken ag_tx_bagli: mantıksal = yanlış;
 küresel değişken ag_tx_bekleyen: tam32 = 0;
 küresel değişken ag_profil_acik: mantıksal = yanlış;
 küresel değişken ag_profil_rx: tam64 = 0;
@@ -1603,7 +1604,11 @@ işlev ag_virtio_kur(bdf: tam32) -> sonuç<mantıksal,metin> {
 çıplak işlev ag_tx_yayim() {
     eğer ag_tx_bekleyen==0 { ver; }
     kem_dma_bariyeri();
-    eğer ag_model==4 { vblk_y16(ag_vtx_bildir,1 olarak dtam16); }
+    eğer ag_model==4 {
+        vblk_y16(ag_dma+4096+AG_V_AVAIL+2,ag_vtx_uretilen olarak dtam16);
+        kem_dma_bariyeri();
+        vblk_y16(ag_vtx_bildir,1 olarak dtam16);
+    }
     değilse { kem_mmio_yaz32(ag_bar+14360,ag_tx olarak tam64); }
     ag_tx_bildirim=ag_tx_bildirim+1; ag_tx_bekleyen=0;
 }
@@ -1642,7 +1647,7 @@ işlev ag_virtio_kur(bdf: tam32) -> sonuç<mantıksal,metin> {
     kem_mmio_yaz64(a+16*slot,buf); kem_mmio_yaz32(a+16*slot+8,(n+12) olarak tam64);
     vblk_y16(a+AG_V_AVAIL+4+2*slot,(slot olarak tam32) olarak dtam16);
     ag_vtx_uretilen=(ag_vtx_uretilen+1)&65535;
-    kem_dma_bariyeri(); vblk_y16(a+AG_V_AVAIL+2,ag_vtx_uretilen olarak dtam16); ag_tx_hazir();
+    ag_tx_hazir();
     ver n;
 }
 // Son ham çerçeveyi halka aygıta dönmeden tanılama için sakla.
@@ -1660,8 +1665,14 @@ işlev ag_vrx() {
         değişken son_boy: tam32 = 0;
         değişken adet: tam64 = 0;
         değişken bayt: tam64 = 0;
-        iken tur<ag_vrx_adet ve (vblk_o16(a+AG_V_USED+2) olarak tam32)!=ag_vrx_gorulen {
-            kem_dma_bariyeri();
+        // Aygıtın yayımladığı tamamlanma kümesi tek okuma bariyeri ile alınır.
+        değişken biten: tam32 = ((vblk_o16(a+AG_V_USED+2) olarak tam32)-ag_vrx_gorulen)&65535;
+        eğer biten>ag_vrx_adet {
+            ag_atilan=ag_atilan+1; kem_fiz_yaz8(ag_bar+20,143); ver;
+        }
+        eğer biten==0 { ver; }
+        kem_dma_bariyeri();
+        iken tur<biten {
             değişken sira: tam64 = (ag_vrx_gorulen%ag_vrx_adet) olarak tam64;
             değişken p: tam64 = a+AG_V_USED+4+sira*8;
             değişken id: tam64 = kem_mmio_oku32(p);
@@ -1939,7 +1950,10 @@ işlev ag_kur() -> sonuç<mantıksal,metin> {
 işlev ag_gonder(adres: tam64,boy: tam32) -> tam32 { ver ag_donanim_gonder(adres,boy,yanlış); }
 işlev ag_donanim_gonder(adres: tam64,boy: tam32,genis: mantıksal) -> tam32 {
     güvensiz {
-    eğer ag_bar==0 veya ag_link()==0 { ver -100; }
+    eğer ag_bar==0 { ver -100; }
+    eğer ag_tx_toplu {
+        eğer değil ag_tx_bagli { ver -100; }
+    } değilse eğer ag_link()==0 { ver -100; }
     eğer boy<14 veya boy>1518 { ver -90; }
     eğer ag_model==6 {
         eğer değil genis { ver ag_ecm_gonder(adres,boy); }
@@ -1956,7 +1970,8 @@ işlev ag_donanim_gonder(adres: tam64,boy: tam32,genis: mantıksal) -> tam32 {
         ag_tx_yayim();
         eğer (kem_fiz_oku8(t+12)&1)==0 { ver -11; }
     }
-    değişken a: tam64 = kem_mmio_oku64(t);
+    // Gönderim tanımlayıcısının tampon adresi kurulumdan beri sabit.
+    değişken a: tam64 = ag_dma+AG_TX_BUF+(ag_tx olarak tam64)*2048;
     değişken n: tam32=ag_tx_kopyala(a,adres,boy,genis);
     eğer ag_model==3 { kem_mmio_yaz64(t+8,igb_tx_sozcugu(n)); }
     değilse { kem_mmio_yaz64(t+8,e1k_tx_sozcugu(n)); }
@@ -2588,6 +2603,7 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
 işlev ag_tcp_adim() {
     güvensiz {
         eğer ag_tcp_etkin==0 { ver; }
+        ag_tx_bagli=ag_bar!=0 ve ag_link()!=0;
         ag_tx_toplu=doğru;
         değişken ms: tam64 = ag_us()/1000;
         değişken buf: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421408); değişken tx: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421376);
