@@ -20,8 +20,10 @@ tur() (
         bash test/bm_x86_uefi_harness.sh
     case "$senaryo" in
         tcp_coklu)
+            # Slirp eş adresiyle koşuma ait konuk kaynağını üret.
+            sed 's/@ES_ADRESI@/10.0.2.2/' tests/drivers/ag/tcp_coklu_konuk.kem.in > "$w/tcpcoklu.kem"
             python3 tests/qemu/surec_elf.py "$w/tcpcoklu.elf" \
-                --kaynak tests/drivers/ag/tcp_coklu_konuk.kem --derleyici "$derleyici" ;;
+                --kaynak "$w/tcpcoklu.kem" --derleyici "$derleyici" ;;
         http_kalici)
             python3 tests/qemu/surec_elf.py "$w/sunucu.elf" \
                 --kaynak "${DALGA24_HTTP_KAYNAK:-test/kullanici/sunucu.kem}" --derleyici "$derleyici" ;;
