@@ -87,7 +87,7 @@
 
 ## Bölüm 18 — Teslim doğrulaması
 
-- Dalga kapıları, bozma koşucusu ve derleyici bulgusu kaydedildi. Ara takım günlükleri ve son koşumların sonuçları bulgulara eklenir.
+- Dalga kapıları, bozma koşucusu ve derleyici bulgusu kaydedildi. Son iki ölçümlü tam takım 240'ar kapı, çıkış 0 ve sıfır yeni geçici dizin ile tamamlandı. Ara takım ve son koşum kayıtları bulgular dosyasında.
 
 ## Ek 1 — Takma adlar
 
@@ -103,7 +103,7 @@
 
 ## Ek 4 — Açılış çizimi
 
-- Aygıt arka planı doldurduğunda boş konsol satırları ikinci kez çizilmiyor. Beş eşli self-host koşumunda yük altındaki açılış medyanı düşmedi.
+- Aygıt arka planı doldurduğunda boş konsol satırları ikinci kez çizilmiyor. Altı eşli çekişmesiz self-host koşumunda konak medyanı 566,7 → 570,0 ms ve konuk medyanı 460,9 → 459,0 ms oldu. Açılış kazanımı doğrulanmadı.
 
 ## Hedefli doğrulama sonuçları
 
@@ -111,3 +111,4 @@
 - QEMU ekran kâhini USB kaydırma, arama, kip, klavye, takma ad ve düzenleyici rengini C/self-host ile doğruladı. Bul sınırı için iki ayrı dosya ve geçersiz sınır sınandı.
 - Yerel iki x86 konukta 4099 bayt HTTP aktarımı ve FAT32 karşılaştırması iki derleyicide geçti. Aynı kapıda x86–ARM 1 MiB SHA-256, iki yönlü aktarım ve ARP zaman aşımı doğrulandı.
 - ChatGPT köprüsü 175/175, sürücü test hedefi yeşil. Derleyici uyarı denetimi 40 dosyada sıfır uyarı, T045 taraması 879 dosyada sıfır alan erişimi ihlali verdi.
+- Ara takımda aralıklı kırmızı veren beş kapının tekil tekrarları 15/15 geçti. Son iki tam takım aynı 240 kapıyı çalıştırdı.

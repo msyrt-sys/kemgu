@@ -41,8 +41,11 @@ Ekran kipi komutu mevcut `bm_esit` karşılaştırmasını kullanıyor.
 
 Beş eşli self-host ölçümünde konak medyanı 1190,6 → 1410,2 ms,
 konuk medyanı 876,2 → 992,4 ms. Koşumlar eşzamanlı tam takım yükü
-altında 40–45 konak işiyle ölçüldü. Seri açılış işareti ilk konsol
-karesi çizilmeden önce çıkıyor. Açılış medyanı hedefi açık.
+altında 40–45 konak işiyle ölçüldü. Tam takımlardan sonra çekişme
+görülmeyen altı eşli, dönüşümlü self-host ölçümünde konak medyanı
+566,7 → 570,0 ms ve konuk medyanı 460,9 → 459,0 ms oldu. Seri
+açılış işareti ilk konsol karesi çizilmeden önce çıkıyor. Bu
+ölçümde açılış medyanı hedefi doğrulanmadı.
 
 ## Ara tam takımlar
 
@@ -70,4 +73,42 @@ karesi çizilmeden önce çıkıyor. Açılış medyanı hedefi açık.
   güncellendi. Yüzey, seçici ve renk birim denetimleri geçti.
 - `bul` komutunun argümansız kullanım metni boru hattında
   işleniyor. Son koşumda iki derleyicide çıktı değişikliği
-  yakalandı, var olan metin korundu. `--sinir` ayrı kapıda sınandı.
+  yakalandı, var olan metin korundu. Düzeltilen boru hattı ve
+  `--sinir` kapıları C ve self-host ile geçti.
+
+## Son iki ardışık tam takım
+
+İki koşum `159138a9` üzerinden, kısa çalışma ağacında, yalnız
+loopback açık bir ağ ad alanında ve `make -k -j10 --output-sync=target
+test_tumu_olcum` ile yapıldı. Her koşum öncesi geçici yapım dizinleri
+temizlendi.
+
+| Koşum | Duvar süresi | Ölçülen kapı | Kırmızı | Yeni geçici dizin | Çıkış |
+|---|---:|---:|---:|---:|---:|
+| 1 | 18 dk 43 sn | 240 | 0 | 0 | 0 |
+| 2 | 18 dk 28 sn | 240 | 0 | 0 | 0 |
+
+- Her iki koşumda TCP kayıp/sıra ve toplu ACK, x86–ARM SHA-256,
+  C/self-host x86 GOP kareleri, ARM SMP ve x86 SMP bellek kapıları geçti.
+- Açılış kapısının 650 ms konak eşiği iki koşumda da geçildi.
+  C medyanları 481,4 ve 454,7 ms. Self-host medyanları 587,3 ve
+  558,1 ms. Bunlar mevcut eşik denetimidir.
+- Kök `lint` hedefi bulunmadı. `calistir_sifir_uyari` denetimi
+  40 dosyada sıfır GCC uyarısı verdi. T045 taraması 879 dosyada
+  sıfır alan erişimi ihlali verdi.
+
+## Tekil tekrarlar
+
+Ara takımın aralıklı kapıları son kod üzerinden, tam takımların
+ardından birer hedef halinde üçer kez çalıştırıldı.
+
+| Kapı | Geçen tur |
+|---|---:|
+| `calistir_arm_smp` | 3/3 |
+| `calistir_arm_smp_kilit` | 3/3 |
+| `calistir_arm_zaman_orani` | 3/3 |
+| `calistir_bm_x86_smp_bellek` | 3/3 |
+| `calistir_x86_erken_gop` | 3/3 |
+
+Kısa yollu son iki tam takım, ilk iki ara takımda soket
+uzunluğuna takılan QMP ve qtest kapılarını da geçti.
