@@ -918,7 +918,7 @@ küresel değişken ks_yonetim: tam64 = 0;
 yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
-    ortam: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>;
+    ortam: Dizi<KbOrtamGirdisi>; takmalar: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>;
     isler: Dizi<tam64>; son_is: tam64;
 }
 
@@ -4083,6 +4083,19 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
+    eğer bm_esit(cmd,"takma") {
+        eğer metin_uzunluk(arg)==0 {
+            için g: p.takmalar { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
+            ver tamam(doğru);
+        }
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(arg) ve metin_bayt(arg,i)!=61 { i=i+1; }
+        eğer i+1>=metin_uzunluk(arg) veya bm_esit(kd_bas(arg,i),"takma") { ver hata("takma ad=komut"); }
+        eşleş kb_ortam_yaz(p.takmalar,arg) {
+            hata(e) => { ver hata("takma ad=komut"); }
+            tamam(v) => { ver tamam(v); }
+        }
+    }
     eğer bm_esit(cmd,"aktar") {
         değişken ayir: tam32=kd_bosluk(arg);
         değişken yon: metin=kd_bas(arg,ayir);
@@ -4286,12 +4299,21 @@ işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken onceki: tam64 = p.son_kod;
     değişken r: sonuç<mantıksal,metin> = tamam(doğru);
-    eğer kb_hat_mi(satir) {
+    değişken ayr: tam32=kd_bosluk(satir);
+    değişken ad: metin=kd_bas(satir,ayr);
+    değişken tanim: mantıksal=bm_esit(ad,"takma");
+    değişken ham: metin=satir;
+    eğer değil tanim {
+        değişken karsilik: metin=kb_ortam_oku(p.takmalar,ad);
+        eğer metin_uzunluk(karsilik)>0 { ham=metin_birlestir(karsilik,metin_kes(satir,ayr,metin_uzunluk(satir)-ayr)); }
+    }
+    eğer değil tanim ve kb_hat_mi(ham) {
         p.son_kod=0;
         değişken bos: Dizi<dtam8> = [];
-        r=kb_calistir(d,p,satir,x,h,tr,bos,onceki);
+        r=kb_calistir(d,p,ham,x,h,tr,bos,onceki);
     } değilse {
-        değişken acik: metin = kb_genislet_arg(satir,p.ortam,onceki,p.betik_args);
+        değişken acik: metin=ham;
+        eğer değil tanim { acik=kb_genislet_arg(ham,p.ortam,onceki,p.betik_args); }
         eğer değil bm_esit(kd_bas(acik,kd_bosluk(acik)),"sonuc") { p.son_kod=0; }
         r=kb_tek_komut(d,p,acik,x,xb,indeks,h,tr);
     }
@@ -4366,7 +4388,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken bos_program: KsProgram = KsProgram {onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
-        ortam:[],betik_derinligi:0,betik_args:[],isler:[],son_is:0};
+        ortam:[],takmalar:[],betik_derinligi:0,betik_args:[],isler:[],son_is:0};
     // Kabuk ve ön plan süreci fiziksel klavyeyi sırayla okur.
     değişken hid_tampon: Dizi<TusHamOlay> = hid_ham_tampon();
     // Yirmi fiziksel olayın ardına en çok bir yazılımsal tekrar eklenir.

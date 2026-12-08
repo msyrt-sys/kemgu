@@ -88,3 +88,7 @@
 ## Bölüm 18 — Teslim doğrulaması
 
 - Dalga kapıları, bozma koşucusu ve derleyici bulgusu kaydedildi. Ara takım günlükleri ve son koşumların sonuçları bulgulara eklenir.
+
+## Ek 1 — Takma adlar
+
+- takma ad=komut, listeleme ve .kabukrc üzerinden açılışta yükleme. C/self-host QEMU yeniden açılış kapısı geçti.
