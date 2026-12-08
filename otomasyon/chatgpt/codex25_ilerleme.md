@@ -15,3 +15,9 @@
   Her turda SHA-256 ve tel sırası doğrulandı. Her paketten sonra
   bildirim yapan sabotaj C ve self-host ile `toplu TX` denetiminde
   kırmızı verdi.
+
+## Bölüm 2 — Büyük FAT32 okuması
+
+- 64 MiB okuma yolunda tam FAT tahsisi yerine en çok 64 KiB FAT penceresi kullanılıyor. Ardışık veri kümeleri aynı blok planında kalıyor.
+- USB QEMU'da C ve self-host için bayt karşılaştırması ve disk SHA-256 kapısı geçti. C okuma tabanı 0,225 sn; pencere ile 0,173 ve 0,226 sn ölçüldü. Kalıcı bir süre iyileşmesi doğrulanmadı.
+- Son FAT girdisini kendisine bağlayan negatif imaj senaryosu eklendi.

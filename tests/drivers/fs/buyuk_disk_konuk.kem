@@ -31,6 +31,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc<3 veya argc>4 { ver 10; }
     değişken kip: metin = sis_argv(argv,1);
     değişken yol: metin = sis_argv(argv,2);
+    eğer kag_esit(kip,"oku-bozuk") {
+        değişken r: tam64=buyuk_baslat(yol,yanlış,BUYUK_BOY);
+        eğer r!= -5 { eğer r>=0 { sis_kapat(r); } ver 23; }
+        kag_satir("BUYUK BOZUK ZINCIR OK"); ver 0;
+    }
     eğer kag_esit(kip,"sinir") {
         eğer buyuk_baslat(yol,doğru,BUYUK_BOY+1)!= -22 { ver 11; }
         kag_satir("BUYUK SINIR OK"); ver 0;
