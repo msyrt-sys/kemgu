@@ -56,3 +56,7 @@
 ## Bölüm 10 — Klavye düzeni
 
 - klavye tr|us fiziksel düzeni seçer. /ev/.kabukrc içine yazılan komut yeni açılışta çalışır. Aynı USB tuşunun iki düzende farklı karakter üretmesi QEMU ile denetlendi.
+
+## Bölüm 11 — Çözünürlük
+
+- UEFI'nin etkin GOP kipini ve kullanılabilir QEMU BGA seçeneklerini gösterir. C ve self-host, 800×600'den 1024×768'e geçişi QMP screendump ile doğruladı. Tam firmware kip listesi açık.

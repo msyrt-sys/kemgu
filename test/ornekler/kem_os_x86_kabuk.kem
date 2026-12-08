@@ -116,6 +116,58 @@ işlev ke_ara(ke: &değişken KabukEkran,sorgu: metin) -> sonuç<mantıksal,meti
     ekran_cift_yaz("KONSOL ESLESTI");
     ver tamam(doğru);
 }
+işlev ke_cozunurluk(gen: tam32,yuk: tam32) -> metin {
+    ver metin_birlestir(metin_birlestir(tam_metin(gen olarak tam64),"x"),tam_metin(yuk olarak tam64));
+}
+işlev ke_dispi_kip(gen: tam32,yuk: tam32) -> sonuç<Ekran,metin> {
+    eğer değil uefi_mi() { ver ekran_bga_ac(gen,yuk,KE_ARKA); }
+    eşleş bm_pci_bul(3,0,0) { hata(e) => { ver hata("VGA yok"); } tamam(bdf) => {
+        eğer kem_pci_oku32(bdf,0)!=286331444 { ver hata("VGA 1234:1111 degil"); }
+        değişken fb: tam64=ag_pci_pencere(bdf,0,0,(gen olarak tam64)*(yuk olarak tam64)*4);
+        değişken mmio: tam64=ag_pci_pencere(bdf,2,0,1312);
+        eğer fb==0 veya mmio==0 { ver hata("VGA BAR alani yetersiz"); }
+        kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|2);
+        ver ekran_dispi_kip(fb,mmio,gen,yuk,KE_ARKA);
+    } }
+}
+işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -> sonuç<mantıksal,metin> {
+    eğer değil ke.var { ver hata("ekran yok"); }
+    eğer metin_uzunluk(kip)==0 {
+        ekran_cift_yaz(metin_birlestir("EKRAN ",ke_cozunurluk(ke.e.gen,ke.e.yuk)));
+        eğer uefi_mi() {
+            eşleş uefi_bilgi() { hata(e) => { ver hata(e); } tamam(b) => {
+                ekran_cift_yaz(metin_birlestir("GOP ",
+                    ke_cozunurluk(dizi_al(b.alan,5) olarak tam32,dizi_al(b.alan,6) olarak tam32)));
+            } }
+        }
+        eşleş bm_pci_bul(3,0,0) { hata(e) => { } tamam(bdf) => {
+            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800"); }
+        } }
+        ver tamam(doğru);
+    }
+    değişken gen: tam32=0; değişken yuk: tam32=0;
+    eğer bm_esit(kip,"640x480") { gen=640; yuk=480; }
+    değilse eğer bm_esit(kip,"800x600") { gen=800; yuk=600; }
+    değilse eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
+    değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
+    değilse { ver hata("ekran kipi desteklenmiyor"); }
+    eğer ke.e.gen==gen ve ke.e.yuk==yuk { ver tamam(doğru); }
+    eşleş konsol_yeni((gen-16)/ke.f.genislik,(yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
+        hata(e) => { ver hata(e); }
+        tamam(k) => {
+            ekran_fare_sil(ke.e,im);
+            eşleş ke_dispi_kip(gen,yuk) { hata(e) => { ver hata(e); } tamam(e) => {
+                ke.e=e; ke.k=k; ke.geriye=0;
+                konsol_gecmis_ac(&değişken ke.k,64);
+                ekran_panik_kur(e,ke.f);
+                ekran_ayna_sifirla();
+                ekran_fare_hareket(e,im,0,0);
+                ekran_cift_yaz(metin_birlestir("EKRAN ",ke_cozunurluk(gen,yuk)));
+                ver tamam(doğru);
+            } }
+        }
+    }
+}
 işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHamOlay) -> mantıksal {
     eğer değil ke.var veya o.bas==0 { ver yanlış; }
     // E0 49 ve E0 51, klavye sürücüsünde 329 ve 337 olur.
@@ -4423,6 +4475,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                         ekran_cift_yaz("Sistem kapatılıyor.");ke_ciz(ke);guc_kapat();
                     }
                 }
+            } değilse eğer bm_esit(s,"ekran kip") veya (metin_uzunluk(s)>=10 ve bm_esit(metin_kes(s,0,10),"ekran kip ")) {
+                eşleş ke_kip(ke,&değişken im,metin_kes(s,10,metin_uzunluk(s))) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
             } değilse eğer bm_esit(s,"konsol ara") veya (metin_uzunluk(s)>=11 ve bm_esit(metin_kes(s,0,11),"konsol ara ")) {
                 eşleş ke_ara(ke,metin_kes(s,11,metin_uzunluk(s)-11)) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
             } değilse { eşleş komut(d,&değişken p,s,x,xb,indeks,&değişken h,&değişken tr) { hata(e) => { kabuk_hata(e); } tamam(v) => { } } }
