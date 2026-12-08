@@ -1,5 +1,6 @@
 """QMP tuşları, i8042 izi ve USBmon PCAP üzerinden klavyenin iki yolunu ölçer."""
 import argparse
+from html import unescape
 import re
 import struct
 from pathlib import Path
@@ -38,27 +39,54 @@ def duzen(c):
     tus(c, 'ret')
     satir(c, 'i@')
     tus(c, 'spc', ctrl=True)
-    # Her fiziksel tuş için üçüncü katmandaki yazılabilir Türkçe Q karşılığı.
-    esleme = [('q', '@'), ('e', '€'), ('7', '{'), ('0', '}'), ('8', '['), ('9', ']'),
-              ('minus', chr(92)), ('equal', '|'), ('bracket_right', '~'), ('1', '>'),
-              ('2', '£'), ('3', '#'), ('4', '$'), ('5', '½'), ('6', '¾'), ('r', '¶'),
-              ('t', '₺'), ('y', '←'), ('u', 'û'), ('i', 'î'), ('o', 'ô'), ('a', 'â'),
-              ('s', 'ß'), ('f', 'ª'), ('semicolon', '´'), ('apostrophe', "'"),
-              ('grave_accent', '<'), ('backslash', chr(96)), ('z', '«'), ('x', '»'),
-              ('c', '¢'), ('v', '„'), ('b', '“'), ('n', '”'), ('m', 'µ'),
-              ('comma', '×'), ('dot', '·'), ('less', '|')]
-    yaz(c, 'tusum ')
-    c.key('alt_r', True)
-    for ad, _ in esleme:
-        tus(c, ad)
-    c.key('alt_r', False)
-    tus(c, 'ret')
-    # Boru ve yönlendirme karakterleri de içeren gerçek satırı, ayrıştırılmadan
-    # önce konsola aktarılan UTF-8 tamponundan QMP ile oku.
-    beklenen = ('> tusum ' + ''.join(k for _, k in esleme) + chr(10)).encode()
     adres = c.sayi('EKRAN_AYNA_TABAN')
-    wait_for(c.p, lambda: c.mem(adres, len(beklenen)) == beklenen)
+    esleme = tr_tablo()
+    for kip, degistiriciler in (
+        ('normal', ()), ('shift', ('shift',)), ('altgr', ('alt_r',)),
+        ('shift-altgr', ('shift', 'alt_r')),
+    ):
+        yaz(c, 'tusum ')
+        for d in degistiriciler:
+            c.key(d, True)
+        for tus_adi, _, _, _ in esleme:
+            tus(c, tus_adi)
+        for d in reversed(degistiriciler):
+            c.key(d, False)
+        tus(c, 'ret')
+        kodlar = ''.join(
+            (altgr if 'alt_r' in degistiriciler else '') or (shift if 'shift' in degistiriciler else normal)
+            for _, normal, shift, altgr in esleme
+        )
+        beklenen = ('> tusum ' + kodlar + chr(10)).encode()
+        # Çıktı çizimini ve kabuk işleçlerini atlayarak ham UTF-8 satırı karşılaştır.
+        try:
+            wait_for(c.p, lambda: c.mem(adres, len(beklenen)) == beklenen)
+        except AssertionError as exc:
+            raise AssertionError((kip, c.mem(adres, len(beklenen)), beklenen)) from exc
+        print(f'Türkçe Q {kip}: {len(esleme)} QMP tuşu', flush=True)
 
+
+def tr_tablo():
+    siralar = {
+        0x02: '1 2 3 4 5 6 7 8 9 0 minus equal',
+        0x10: 'q w e r t y u i o p bracket_left bracket_right',
+        0x1e: 'a s d f g h j k l semicolon apostrophe grave_accent',
+        0x2b: 'backslash z x c v b n m comma dot slash',
+        0x39: 'spc',
+        0x56: 'less',
+    }
+    qkod = {ilk+i: ad for ilk, sira in siralar.items() for i, ad in enumerate(sira.split())}
+    metin = Path('belgeler/KEMGU_OS_Klavye_Duzeni.md').read_text(encoding='utf-8')
+    satirlar = re.findall(r'^\| `([0-9A-F]{2})` \|([^|]+)\|([^|]+)\|([^|]*)\|$', metin, re.M)
+    assert len(satirlar) == len(qkod)
+    sonuc = []
+    for kod, *hucreler in satirlar:
+        tus_adi = qkod.pop(int(kod,16))
+        degerler = [unescape(h.strip()).replace('Boşluk',' ') for h in hucreler]
+        assert all(len(v) <= 1 for v in degerler)
+        sonuc.append((tus_adi, *degerler))
+    assert not qkod
+    return sonuc
 
 
 def kilit(c, tur):

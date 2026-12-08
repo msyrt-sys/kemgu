@@ -54,6 +54,10 @@ PS/2 denetleyicisi klavyeyi set 2 moduna alır ve i8042’de set 1 çevirisini a
 | `39` | Boşluk | Boşluk |  |
 | `56` | &lt; | &gt; | &#124; |
 
+AltGr sütunu boşsa tuş Normal veya Shift sütununa göre
+karakter üretir. AltGr sütunu doluysa Shift ile beraber
+basıldığında da AltGr karakteri kullanılır.
+
 Sol ve sağ Shift (2A, 36) ayrı izlenir. Caps Lock (3A) harfleri değiştirir. Shift ile Caps birlikteyken küçük harf çıkar. Türkçe çiftler i/İ ve ı/I olarak eşlenir. Ctrl (1D), Alt (38) ve AltGr (E0 38) olay kaydında değiştirici bitlerini taşır. Uygulama ABI’sinde Shift, Ctrl, Alt, AltGr ve Caps sırasıyla 1, 2, 4, 8 ve 16 değerindedir.
 
 | Set 1 | İşlev |

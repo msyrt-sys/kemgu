@@ -395,3 +395,11 @@ x86 ve ARM kabukları son yol bileşeninde `*` açıyor. Kapılar
 sıralama, gizli dosya, eşleşmesiz sözcüğü koruma, `cat` ve
 borudaki veri akışını C ve self-host çekirdekleriyle doğruladı.
 Ad eşleşmesini tersine çeviren sabotaj dört koşuda da düştü.
+
+## Ek 3 — AltGr klavye tablosu
+
+QMP PS/2 ve USB klavyelerde 49 fiziksel tuşu normal, Shift,
+AltGr ve Shift+AltGr katmanlarında bağımsız Türkçe Q tablosuyla
+karşılaştırdı. Her iki derleyicide 38 AltGr eşlemesi dahil
+dört koşu geçti. Türk lirası işaretini avroya çeviren üretim
+sabotajı bu dört koşunun tümünü düşürdü.
