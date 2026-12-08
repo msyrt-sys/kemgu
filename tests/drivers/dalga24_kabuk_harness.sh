@@ -30,7 +30,9 @@ tur() (
                 --kaynak "${DALGA24_HTTP_KAYNAK:-test/kullanici/sunucu.kem}" --derleyici "$derleyici" ;;
         ps_qmp)
             python3 tests/qemu/surec_elf.py "$w/hesap.elf" \
-                --kaynak test/kullanici/hesap.kem --derleyici "$derleyici" ;;
+                --kaynak test/kullanici/hesap.kem --derleyici "$derleyici"
+            python3 tests/qemu/surec_elf.py "$w/uyuyan.elf" \
+                --kaynak tests/drivers/uygulama/top_uyuyan.kem --derleyici "$derleyici" ;;
     esac
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/qemu \
         python3 "${DALGA24_KABUK_KAHIN:-$kahin}" "$w"

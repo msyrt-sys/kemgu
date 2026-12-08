@@ -106,5 +106,8 @@
 
 ## Bölüm 18 — Süreç ölçümü
 
-- `ps` PID, durum, dilim ve kayıt iadesi C/self-host QMP ile geçti.
-  Bir dilim fark sabotajı kırmızı. CPU yüzdesi, bellek ve `top` açık.
+- x86 `top`, yaklaşık 100 ms'lik örnekte süreç başına CPU payını,
+  ayrılmış belleği ve durumu gösteriyor. `ps` satır biçimi korundu.
+- C/self-host QMP, tek ve iki vCPU'da yürüyen ile uyuyan süreçleri,
+  çerçeve hesabını ve iadesini doğruladı. Belleği bir sayfa fazla
+  gösteren sabotaj iki derlemede kırmızı.

@@ -1131,7 +1131,7 @@ işlev kd_komut_satirlari() -> Dizi<metin> {
     dizi_ekle(xs,"bilgi duzen kopyala tasi girdisay kesme pci");
     dizi_ekle(xs,"ag ping cozumle nc indir sunucu tftp paket");
     dizi_ekle(xs,"find rm df du");
-    dizi_ekle(xs,"isler onplan");
+    dizi_ekle(xs,"isler onplan top");
     ver xs;
 }
 işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
@@ -3482,6 +3482,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"bekle") { ekran_cift_yaz("bekle <pid> süreç sonlanınca çıkış kodunu toplar."); ver tamam(doğru); }
     eğer bm_esit(ad,"isler") { ekran_cift_yaz("isler arka plandaki işlerin numarasını ve durumunu listeler."); ver tamam(doğru); }
     eğer bm_esit(ad,"onplan") { ekran_cift_yaz("onplan %N işi ön plana alır ve çıkış kodunu toplar."); ver tamam(doğru); }
+    eğer bm_esit(ad,"top") { ekran_cift_yaz("top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer."); ver tamam(doğru); }
     eğer bm_esit(ad,"ps") { ekran_cift_yaz("ps süreç durumlarını listeler."); ver tamam(doğru); }
     eğer bm_esit(ad,"duzen") { ekran_cift_yaz("duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir."); ver tamam(doğru); }
     eğer bm_esit(ad,"girdisay") { ekran_cift_yaz("girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir."); ver tamam(doğru); }
@@ -3573,6 +3574,55 @@ işlev kb_betik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,
         } }
     } }
 }
+işlev kd_surec_durumu(y: tam64) -> metin {
+    değişken durum: tam64=ks_durum(y);
+    güvensiz {
+        eğer smp_cevrimici>1 ve durum==KXS_KOSUYOR {
+            eğer ipi_oku(kzs_is(y))==2 { ver "kosuyor"; }
+            ver "hazir";
+        }
+    }
+    ver ks_durum_adi(durum);
+}
+
+işlev kd_top(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {
+    değişken pidler: Dizi<tam64> = [];
+    değişken cevrimler: Dizi<tam64> = [];
+    değişken y: tam64=0;
+    değişken bas: tam64=bm_tsc_oku();
+    iken y<KXS_YUVA_ADEDI {
+        dizi_ekle(pidler,ks_pid(y));
+        dizi_ekle(cevrimler,kxm_o64(kxs_baglam(y)+KXS_CPU_OFS));
+        y=y+1;
+    }
+    // PIT 100 Hz. Örnekleme sırasında boşta ve hazır işler normal sırada yürür.
+    değişken son: tam64=kem_tik_oku()+10;
+    iken kem_tik_oku()<son {
+        eğer değil ks_adim(p,x,h,tr) { ks_hlt(); }
+    }
+    değişken pencere: tam64=bm_tsc_oku()-bas;
+    eğer pencere<1 { pencere=1; }
+    ekran_cift_yaz(kd_tamsayi("TOP PENCERE",pencere));
+    ekran_cift_yaz("PID CPU% BELLEK CEVRIM DURUM AD");
+    y=0;
+    iken y<KXS_YUVA_ADEDI {
+        eğer ks_durum(y)!=KXS_BOS {
+            değişken pid: tam64=ks_pid(y);
+            değişken deger: tam64=kxm_o64(kxs_baglam(y)+KXS_CPU_OFS);
+            eğer pid==dizi_al(pidler,y olarak tam32) { deger=deger-dizi_al(cevrimler,y olarak tam32); }
+            eğer deger<0 { deger=0; }
+            // SMP'de pencereyi aşan bir dilim en fazla bir tam CPU sayılır.
+            değişken pay: tam64=100;
+            eğer deger<pencere { pay=deger*100/pencere; }
+            değişken m: metin=kd_tamsayi(tam_metin(pid),pay);
+            m=kd_tamsayi(kd_tamsayi(m,kxs_bellek_bayti(y)),deger);
+            m=metin_birlestir(metin_birlestir(m," "),kd_surec_durumu(y));
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(m," "),dizi_al(p.adlar,y olarak tam32)));
+        }
+        y=y+1;
+    }
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -3651,16 +3701,16 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         için sat: kd_komut_satirlari() { ekran_cift_yaz(sat); }
         ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"top") {
+        eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
+        kd_top(p,x,h,tr); ver tamam(doğru);
+    }
     eğer bm_esit(cmd,"ps") {
         değişken y: tam64 = 0;
         iken y < KXS_YUVA_ADEDI {
             eğer ks_durum(y) != KXS_BOS {
                 değişken m: metin = metin_birlestir(tam_metin(ks_pid(y))," ");
-                değişken ad:metin=ks_durum_adi(ks_durum(y));
-                güvensiz { eğer smp_cevrimici>1 ve ks_durum(y)==KXS_KOSUYOR {
-                    eğer ipi_oku(kzs_is(y))==2 { ad="kosuyor"; } değilse { ad="hazir"; }
-                } }
-                m=metin_birlestir(m,ad);
+                m=metin_birlestir(m,kd_surec_durumu(y));
                 m=metin_birlestir(metin_birlestir(m," "),dizi_al(p.adlar,y olarak tam32));
                 ekran_cift_yaz(metin_birlestir(metin_birlestir(m," "),tam_metin(kxm_o64(kxs_baglam(y)+KXS_DILIM_OFS))));
             }

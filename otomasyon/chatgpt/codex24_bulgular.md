@@ -306,10 +306,13 @@ GOP turu ve her iki ARM seri turu rc=1 verdi.
 
 ## Bölüm 18 — Süreç durumu
 
-`calistir_ps_qmp`, `ps` üzerindeki PID, sonlanma durumu ve dilim
-sayısını QMP fiziksel bellek kaydıyla karşılaştırdı. Pozitif
-koşumda C 30, self-host 33 dilim bildirdi. `bekle` sonrasında
-kayıt ve `ps` çıktısı boştu. Denetlenen dilim sayısını bir
-artıran kopya iki derlemede rc=1 verdi. `top`, CPU yüzdesi ve
-süreç belleği gösterimleri kapsam dışı kabuk/zamanlayıcı
-bağlantısını gerektiriyor.
+`top`, zamanlayıcının her dilim dönüşünde tuttuğu TSC farkını
+örnekleme penceresinde ölçüyor. Bellek, süreç için ayrılmış
+fiziksel çerçevelerin bayt karşılığıdır ve sayfa tablolarını içerir.
+`calistir_ps_qmp` tek vCPU'da çalışan süreç için C/self-host
+%99 ve uyuyan süreç için %0 ölçtü. İki vCPU'da çalışan süreç
+%96/%93, uyuyan yine %0 ölçüldü. QMP çerçeve haritasında her
+iki süreç 14.721.024 bayt yer tuttu ve bitişte çerçeveler iade
+edildi. `ps` durum, dilim ve kayıt iadesi karşılaştırmaları geçti.
+Bellek hesabına tek bir 4096 baytlık sayfa ekleyen sabotaj
+C ve self-host ile rc=1 verdi.

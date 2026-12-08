@@ -1,4 +1,4 @@
-"""Kabuktaki ps satırını gerçek süreç kaydıyla karşılaştırır."""
+"""Kabuktaki ps ve top satırlarını QMP süreç kaydı ve ayırıcıyla karşılaştırır."""
 
 from pathlib import Path
 import re
@@ -12,18 +12,63 @@ from surec_kahin import SurecConsole
 
 
 def kos(w):
-    usb, nvme, sata = imajlar(w, {'hesap.elf': (w / 'hesap.elf').read_bytes()})
+    usb, nvme, sata = imajlar(w, {ad: (w / ad).read_bytes() for ad in ('hesap.elf','uyuyan.elf')})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
         tablo = c.symbols['kdl_dilim_tablo']
 
-        def kayit():
+        def kayit(aranan=1):
             # KXS_KAYIT_BOYU, KXS_DURUM_OFS ve ardışık PID/çıkış/dilim alanları.
             ham = c.mem(tablo, 8*272)
             return next((r for i in range(8)
-                         if (r := struct.unpack_from('<4Q', ham, 272*i+160))[1] == 1), (0, 0, 0, 0))
+                         if (r := struct.unpack_from('<4Q', ham, 272*i+160))[1] == aranan), (0, 0, 0, 0))
 
+        def cevrimler():
+            ham = c.mem(tablo, 8*272)
+            return {pid: cpu for i in range(8)
+                    if (pid := struct.unpack_from('<Q', ham, i*272+168)[0])
+                    for cpu in [struct.unpack_from('<Q', ham, i*272+264)[0]]}
+
+        def top_satirlari(s):
+            pencere, baslik, *satirlar = s.decode().splitlines()
+            assert baslik == 'PID CPU% BELLEK CEVRIM DURUM AD', baslik
+            es = re.fullmatch(r'TOP PENCERE ([1-9]\d*)', pencere)
+            assert es, pencere
+            return int(es[1]), {int(pid): (int(yuzde), int(bellek), int(cpu), durum, ad)
+                                for pid, yuzde, bellek, cpu, durum, ad in (r.split(maxsplit=5) for r in satirlar)}
+
+        c.run('top x', b'HATA top arguman almaz\n')
+        def bos_top(s):
+            assert top_satirlari(s)[1] == {}, s
+
+        c.run('top', bos_top)
+        bos = c.bos_cerceve()
         c.run('baslat hesap uzun &', b'pid=1\n')
+        hesap_bos = c.bos_cerceve()
+        c.run('baslat uyuyan &', b'pid=2\n')
+        uyuyan_bos = c.bos_cerceve()
+        bekle('uyuyan süreç', lambda: kayit(2), lambda r: r[0] == 5, sure=10, surec=p)
+        ilk = cevrimler()
+
+        def top_sonuc(s):
+            pencere, satirlar = top_satirlari(s)
+            assert satirlar.keys() == {1, 2}, satirlar
+            son = cevrimler()
+            bellek = {1: (bos-hesap_bos)*4096, 2: (hesap_bos-uyuyan_bos)*4096}
+            for pid, (pay, bayt, calisma, durum, ad) in satirlar.items():
+                assert bayt == bellek[pid] > 0 and 0 <= calisma <= son[pid]-ilk[pid], satirlar
+                assert pay == min(100, calisma*100//pencere), (pid, pay, calisma, pencere)
+                assert ad.endswith(('hesap.elf', 'uyuyan.elf')[pid-1]), ad
+                if pid == 1:
+                    assert calisma > 0 and pay > 0 and durum in {'hazir','kosuyor'}, satirlar
+                else:
+                    assert calisma == pay == 0 and durum == 'uyuyor' and son[pid] == ilk[pid], satirlar
+            print(f'TOP/QMP pencere={pencere} hesap={satirlar[1]} uyuyan={satirlar[2]}')
+
+        c.run('top', top_sonuc)
+        c.run('sonlandir 2')
+        assert c.bos_cerceve() == hesap_bos
+        c.run('bekle 2', b'[uyuyan.elf pid=2 SONLANDIRILDI: sonlandir (kullanici)]\n')
         bekle('ilk süreç dilimi', kayit, lambda r: r[3] > 0, sure=10, surec=p)
         c.run('sonlandir 1')
         durum, pid, _, dilim = kayit()
@@ -37,6 +82,8 @@ def kos(w):
         c.run('bekle 1', b'[hesap.elf pid=1 SONLANDIRILDI: sonlandir (kullanici)]\n')
         assert kayit() == (0, 0, 0, 0), kayit()
         c.run('ps')
+        c.run('top', bos_top)
+        assert c.bos_cerceve() == bos
         c.shutdown()
     print(f'PS/QMP PID={pid} durum={durum} dilim={dilim}, bekle sonrasında kayıt boş')
 
