@@ -92,3 +92,7 @@
 ## Ek 1 — Takma adlar
 
 - takma ad=komut, listeleme ve .kabukrc üzerinden açılışta yükleme. C/self-host QEMU yeniden açılış kapısı geçti.
+
+## Ek 2 — Düzenleyici renklendirmesi
+
+- .kem dosyalarında KEMGU anahtar kelimeleri renkli. Bayt aralığı testi ve QEMU ekran rengi C/self-host ile geçti.

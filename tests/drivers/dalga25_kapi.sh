@@ -29,7 +29,11 @@ tur() (
             python3 tests/qemu/surec_elf.py "$w/kullanici/dosyalar.elf" --derleyici "$derleyici" \
                 --kaynak test/kullanici/dosyalar.kem
             python3 tests/qemu/usb_hub_kahin.py "$w" --derinlik 2 ;;
-        gecmis|klavye|ekran)
+        gecmis|klavye|ekran|takma)
+            python3 tests/drivers/ekran/dalga25_ekran.py "$w" "$senaryo" ;;
+        renk)
+            python3 tests/qemu/surec_elf.py "$w/duzenle.elf" --derleyici "$derleyici" \
+                --kaynak test/kullanici/duzenle.kem
             python3 tests/drivers/ekran/dalga25_ekran.py "$w" "$senaryo" ;;
         dns)
             python3 tests/qemu/ag_dns_kahin.py "$w" ;;

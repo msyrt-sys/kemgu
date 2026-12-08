@@ -5,7 +5,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 
-from dalga12_kahin import boot
+from dalga12_kahin import boot, wait_for
+from boru_kahin import BoruConsole
 from fat_yazici import KAYDIR
 from gop_konsol_kahin import kare
 from psf_kahin import konsol, screendump
@@ -49,6 +50,14 @@ def klavye(c):
     c.run('yaz /ev/.kabukrc klavye us')
 
 
+def takma(c):
+    c.run('takma gun=echo')
+    c.run('gun merhaba', b'merhaba\n')
+    c.run('takma', b'gun=echo\n')
+    c.run('takma gun=', b'HATA takma ad=komut\n')
+    c.run('yaz /ev/.kabukrc takma gun=echo')
+
+
 def ekran(c):
     c.run('ekran kip', b'EKRAN 800x600\nGOP 800x600\nBGA 640x480 800x600 1024x768 1280x800\n')
     c.run('ekran kip 1x1', b'HATA ekran kipi desteklenmiyor\n')
@@ -59,12 +68,33 @@ def ekran(c):
     print('DALGA25 EKRAN KİPİ OK', flush=True)
 
 
+def renk(c):
+    c.run('yaz ornek.kem işlev ana')
+    ilk = len(c.output())
+    c.input('duzenle ornek.kem')
+
+    def renkli_kare():
+        gen, yuk, veri = screendump(c.q.f, c.w / 'dalga25-renk.ppm', c.q.response)
+        assert (gen, yuk) == BOYUT
+        turkuaz = bytes.fromhex('00ffd7')
+        ilk_sozcuk = [veri[(y * gen + x) * 3:(y * gen + x + 1) * 3] for y in range(16) for x in range(40)]
+        ad = [veri[(y * gen + x) * 3:(y * gen + x + 1) * 3] for y in range(16) for x in range(48, 72)]
+        return turkuaz in ilk_sozcuk and b'\xff\xff\xff' in ad and turkuaz not in ad
+
+    wait_for(c.p, renkli_kare, seconds=10)
+    c.vurus('q', 'ctrl')
+    wait_for(c.p, lambda: c.output()[ilk:].endswith(b'KABUK_HAZIR\n'))
+    c.expected = c.output()
+    print('DALGA25 DÜZENLEYİCİ ANAHTAR KELİME RENGİ OK', flush=True)
+
+
 def kos(w, bolum):
-    usb, nvme, sata = imajlar(w, {})
+    programlar = {'duzenle.elf': (w / 'duzenle.elf').read_bytes()} if bolum == 'renk' else {}
+    usb, nvme, sata = imajlar(w, programlar)
     ayar = {'gop_coz': BOYUT, 'fare': 'usb', 'ag_aygitlari': ('-nic', 'none')}
     with boot(w, usb[0], nvme, sata, **ayar) as (q, p, seri):
-        c = SurecConsole(w, q, p, seri)
-        {'gecmis': gecmis, 'klavye': klavye, 'ekran': ekran}[bolum](c)
+        c = BoruConsole(w, q, p, seri) if bolum == 'takma' else SurecConsole(w, q, p, seri)
+        {'gecmis': gecmis, 'klavye': klavye, 'ekran': ekran, 'takma': takma, 'renk': renk}[bolum](c)
         c.shutdown()
     if bolum == 'klavye':
         with boot(w, usb[0], nvme, sata, **ayar) as (q, p, seri):
@@ -74,11 +104,17 @@ def kos(w, bolum):
             c.run('echo i', b'i\n')
             c.shutdown()
         print('DALGA25 KLAVYE VE KABUKRC OK', flush=True)
+    if bolum == 'takma':
+        with boot(w, usb[0], nvme, sata, **ayar) as (q, p, seri):
+            c = BoruConsole(w, q, p, seri)
+            c.run('gun yeniden', b'yeniden\n')
+            c.shutdown()
+        print('DALGA25 TAKMA VE KABUKRC OK', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin', type=Path)
-    parser.add_argument('bolum', choices=('gecmis', 'klavye', 'ekran'))
+    parser.add_argument('bolum', choices=('gecmis', 'klavye', 'ekran', 'takma', 'renk'))
     secim = parser.parse_args()
     kos(secim.dizin.resolve(), secim.bolum)
