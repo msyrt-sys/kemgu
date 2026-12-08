@@ -388,6 +388,7 @@ işlev kd_hub_diskleri(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam
     değişken no: tam32 = 0;
     için a: d.aygitlar { eğer bm_esit(kd_tur(a),"usb") { no=no+1; } }
     eşleş bd_usb_diskleri(x,xb,d.aygitlar) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eğer i<dizi_boyut(d.aygitlar) { kd_bag_degisti(); }
     iken i < dizi_boyut(d.aygitlar) {
         eşleş kd_bolumler(d,i) { hata(e) => { ver hata(e); } tamam(xs) => {
             için p: xs { eşleş kd_bolum_ekle(d,i,p,"usb",no) { hata(e) => { ver hata(e); } tamam(v) => { } } }

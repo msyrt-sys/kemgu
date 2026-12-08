@@ -40,3 +40,7 @@
 ## Bölüm 6 — FAT32 zaman damgası
 
 - ls -l dosya boyunu ve değiştirme damgasını gösterir. RTC ve ham FAT dizin alanları x86 C/self-host QEMU'da karşılaştırıldı. mdir konakta yok.
+
+## Bölüm 7 — Hub arkasında ortam değişimi
+
+- Yeni aygıt bağlandığında dosya görünümünün nesli ilerler. İki seviyeli QEMU hub kâhini aynı porta farklı USB disk takar, eski dosyanın dönmediğini, kardeş klavyenin çalıştığını ve ortamın değişmediğini denetler.
