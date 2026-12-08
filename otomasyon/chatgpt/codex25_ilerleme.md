@@ -80,3 +80,7 @@
 ## Bölüm 16 — ARM ağ envanteri
 
 - Seri kabuk virtio-mmio aygıtının MAC adresini ag arayuzler ile gösteriyor. C/self-host ARM KVM'de ag aktarımının tel ve disk kâhini geçti. USB ve çapraz mimari komut eşliği açık.
+
+## Bölüm 17 — Kullanıcı kılavuzu
+
+- Dosya yolları, zaman damgaları, klavye, kaydırma, çözünürlük, DNS ve HTTP örnekleri ilgili QEMU kapılarıyla eşlendi.
