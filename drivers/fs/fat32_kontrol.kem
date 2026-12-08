@@ -1,0 +1,63 @@
+// Diskteki FAT tablosu ve erişilebilir kümelerin sahiplik bit haritası.
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, yaz_u8 };
+
+genel yapı FatKontrol {
+    bpb: Fat32Bpb; tablo: Dizi<dtam8>; gorulen: Dizi<dtam8>;
+}
+genel yapı FatKontrolRaporu {
+    genel bos: tam64; genel sonraki: tam64; genel sahipsiz: Dizi<tam64>;
+}
+genel işlev fat_kontrol_yeni(b: Fat32Bpb,tablo: Dizi<dtam8>) -> sonuç<FatKontrol,metin> {
+    eğer b.sektor_bayt!=512 veya b.kume_sayisi<1 veya b.kume_sayisi+2>(dizi_boyut(tablo) olarak tam64)/4 {
+        ver hata("FAT32 kontrol geometrisi");
+    }
+    ver tamam(FatKontrol {bpb:b,tablo:tablo,gorulen:bayt_sifir(((b.kume_sayisi+9)/8) olarak tam32)});
+}
+işlev fk_deger(f: FatKontrol,k: tam64) -> tam64 {
+    ver oku_le32(f.tablo,(k*4) olarak tam32)&268435455;
+}
+işlev fk_isaret(f: FatKontrol,k: tam64) -> mantıksal {
+    değişken i: tam32=(k/8) olarak tam32;
+    değişken m: tam32=1<<((k%8) olarak tam32);
+    değişken v: tam32=oku_u8(f.gorulen,i);
+    eğer (v&m)!=0 { ver yanlış; }
+    yaz_u8(f.gorulen,i,(v|m) olarak tam64);
+    ver doğru;
+}
+genel işlev fat_kontrol_zincir(f: FatKontrol,ilk: tam64,dizin: mantıksal,boy: tam64) -> sonuç<Dizi<tam64>,metin> {
+    değişken xs: Dizi<tam64> = [];
+    değişken adet: tam64=0;
+    değişken k: tam64=ilk;
+    eğer değil dizin ve ilk==0 ve boy==0 { ver tamam(xs); }
+    iken doğru {
+        eğer k<2 veya k>=f.bpb.kume_sayisi+2 { ver hata("bozuk zincir"); }
+        eğer değil fk_isaret(f,k) { ver hata("capraz zincir veya dongu"); }
+        adet=adet+1;
+        eğer dizin { dizi_ekle(xs,k); }
+        k=fk_deger(f,k);
+        eğer k>=268435448 {
+            değişken kb: tam64=(f.bpb.kume_sektor olarak tam64)*512;
+            eğer değil dizin ve adet!=(boy+kb-1)/kb { ver hata("dosya zinciri boyutu"); }
+            ver tamam(xs);
+        }
+        eğer k>=268435440 { ver hata("bozuk zincir"); }
+    }
+    ver hata("bozuk zincir");
+}
+genel işlev fat_kontrol_rapor(f: FatKontrol) -> FatKontrolRaporu {
+    değişken r: FatKontrolRaporu=FatKontrolRaporu {bos:0,sonraki:4294967295,sahipsiz:[]};
+    değişken k: tam64=2;
+    değişken son: tam64=f.bpb.kume_sayisi+2;
+    iken k<son {
+        değişken v: tam64=fk_deger(f,k);
+        eğer v==0 {
+            r.bos=r.bos+1;
+            eğer r.sonraki==4294967295 { r.sonraki=k; }
+        } değilse eğer ((v>=2 ve v<son) veya v>=268435448) ve (oku_u8(f.gorulen,(k/8) olarak tam32)&(1<<((k%8) olarak tam32)))==0 {
+            dizi_ekle(r.sahipsiz,k);
+        }
+        k=k+1;
+    }
+    ver r;
+}

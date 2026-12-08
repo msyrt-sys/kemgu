@@ -1,0 +1,30 @@
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, yaz_u8 };
+kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
+kullan drivers::usb::tanim::{ usb_aygit_coz, usb_yapilandirma_coz };
+
+işlev dizi_bayt(sayilar: Dizi<tam32>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    için v: sayilar { dizi_ekle(b,v olarak dtam8); }
+    ver b;
+}
+işlev main() -> tam32 {
+    // USB 2.0 aygıtı, ACM denetim ve veri arayüzü, Union ve üç uç.
+    değişken kimlik: Dizi<dtam8> = dizi_bayt([18,1,0,2,2,0,0,64,52,18,120,86,0,1,0,0,0,1]);
+    değişken ham: Dizi<dtam8> = dizi_bayt([
+        9,2,57,0,2,1,0,128,50,
+        9,4,0,0,1,2,2,1,0,4,36,2,2,5,36,6,0,1,7,5,129,3,16,0,32,
+        9,4,1,0,2,10,0,0,0,7,5,130,2,64,0,0,7,5,2,2,64,0,0
+    ]);
+    eşleş usb_aygit_coz(kimlik) { hata(e)=>{ver 1;} tamam(k)=>{
+        eşleş usb_yapilandirma_coz(ham) { hata(e)=>{ver 2;} tamam(y)=>{
+            eşleş usb_seri_uclari(k,y,ham) { hata(e)=>{ver 3;} tamam(v)=>{
+                eğer v.ftdi veya v.denetim!=0 veya v.giris.adres!=130 veya v.cikis.adres!=2 { ver 4; }
+            } }
+            yaz_u8(ham,26,0); // Union'ın veri arayüzü artık denetimin kendisi.
+            eşleş usb_seri_uclari(k,y,ham) { hata(e)=>{} tamam(v)=>{ver 5;} }
+        } }
+    } }
+    değişken kod: Dizi<dtam8> = usb_acm_satir();
+    eğer dizi_boyut(kod)!=7 veya oku_le32(kod,0)!=115200 veya oku_u8(kod,6)!=8 { ver 6; }
+    ver 0;
+}

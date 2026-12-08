@@ -58,6 +58,19 @@ def betik_kos(c):
     c.run('calistir -e cikis.ks', kullanici_hatasi)
     c.run('echo $?', b'2\n')
     c.run('calistir -e dongu.ks', b'HATA betik derinlik siniri\n')
+    c.run('calistir -e akis.ks iki uc', b'2:iki:uc:\nolmadi\nbir\niki\n1:uc\n2:iki\n')
+    c.run('cd /diskler/usb0p2/bin')
+    c.run('calistir -e eksik.ks', b'HATA betik son eksik\n')
+    c.run('calistir -e sonsuz.ks', b'HATA betik adim siniri\n')
+    c.run('echo $?', b'1\n')
+    c.run('mkdir /ram/joker')
+    c.run('yaz /ram/joker/b.txt ikinci')
+    c.run('yaz /ram/joker/a.txt ilk')
+    c.run('yaz /ram/joker/.gizli.txt gizli')
+    c.run('echo /ram/joker/*.txt', b'/ram/joker/a.txt /ram/joker/b.txt\n')
+    c.run('cat /ram/joker/*.txt', b'ilk\nikinci\n')
+    c.run('echo /ram/joker/yok*.txt', b'/ram/joker/yok*.txt\n')
+    c.run('echo /ram/joker/*.txt | say', say(b'/ram/joker/a.txt /ram/joker/b.txt\n'))
     c.run('yaz /ev/.kabukrc ayarla YUK=kalici')
 
 
@@ -138,6 +151,17 @@ def kos(w,tur, secim=None):
             'deneme.ks': b'  # yorum\r\n\r\necho basla\r\ncat /ev/yok.txt\r\necho $?\r\necho devam',
             'cikis.ks': b'bul\necho ulasma\n',
             'dongu.ks': b'calistir -e dongu.ks\n',
+            'akis.ks': (
+                'echo $#:$1:$2:$3\n'
+                + 'eğer cd /bulunmaz\necho hatali\ndeğilse\necho olmadi\nson\n'
+                + 'ayarla YOL=/\niken cd $YOL\n'
+                + '  eğer cd /ev\n    echo bir\n  değilse\n    echo hatali\n  son\n'
+                + '  echo $1\n  ayarla YOL=/bulunmaz\nson\n'
+                + 'calistir -e /diskler/usb0p2/bin/alt.ks $2\necho $#:$1\n'
+            ).encode(),
+            'alt.ks': b'echo $#:$1\n',
+            'eksik.ks': 'echo yan_etki\neğer cd /\n'.encode(),
+            'sonsuz.ks': b'iken ayarla SABIT=1\nson\n',
         })
     if tur == 'metin':
         dosyalar.update(METIN_GIRDI)

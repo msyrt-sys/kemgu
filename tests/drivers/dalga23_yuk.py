@@ -13,6 +13,10 @@ import sys
 from threading import Event
 import time
 
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools/kapi"))
+from make_tarifleri import onkosul_agaci, tarifleri_oku
+
 
 ACILIS = "calistir_bm_x86_acilis_suresi"
 GRUPLAR = (
@@ -112,17 +116,31 @@ def kes(_sinyal, _cerceve):
     raise KeyboardInterrupt
 
 
-def main():
+def butce_oku(kapilar):
+    with (KOK / "test/kapi_butce.tsv").open(encoding="utf-8") as dosya:
+        tarif_butceleri = {r["kapi"]: int(r["butce_sn"])
+                          for r in csv.DictReader(dosya, delimiter="\t")}
+    tarifler = tarifleri_oku(KOK)
+    butceler = {}
+    for kapi in kapilar:
+        agac = onkosul_agaci(tarifler, kapi)
+        if not agac:
+            raise ValueError(f"Make hedefi bulunamadı: {kapi}")
+        # Ölçüm tablosu ayrı Make tariflerini, dış sınır bütün çağrıyı ölçer.
+        toplam = sum(tarif_butceleri[ad] for ad in agac if ad.startswith("calistir_"))
+        butceler[kapi] = max(120, (6 * toplam + 4) // 5)
+    return butceler
+
+
+def main(kapi_gruplari=GRUPLAR):
     ayrac = argparse.ArgumentParser(description=__doc__)
     ayrac.add_argument("cikti", type=Path, help="Günlükler için yeni dizin")
-    ayrac.add_argument("--kapi", choices=(ACILIS, *(k for grup in GRUPLAR for k in grup)))
+    ayrac.add_argument("--kapi", choices=(ACILIS, *(k for grup in kapi_gruplari for k in grup)))
     ayrac.add_argument("--plan", action="store_true", help="Bütçeyi yaz ve QEMU başlatma")
     args = ayrac.parse_args()
-    with Path("test/kapi_butce.tsv").open(encoding="utf-8") as dosya:
-        butceler = {r["kapi"]: max(120, (6 * int(r["butce_sn"]) + 4) // 5)
-                    for r in csv.DictReader(dosya, delimiter="\t")}
-    gruplar = [tuple(k for k in grup if args.kapi in (None, k)) for grup in GRUPLAR]
+    gruplar = [tuple(k for k in grup if args.kapi in (None, k)) for grup in kapi_gruplari]
     gruplar = [g for g in gruplar if g]
+    butceler = butce_oku(k for grup in gruplar for k in grup)
     acilis = args.kapi in (None, ACILIS)
     grup_sureleri = [len(TUR) * sum(butceler[k] + SURE_DOLUNCA for k in grup) for grup in gruplar]
     acilis_suresi = len(TUR) * 2 * (ACILIS_SINIR + SURE_DOLUNCA) if acilis else 0

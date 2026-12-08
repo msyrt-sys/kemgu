@@ -1,0 +1,60 @@
+// CDC ACM denetim/veri çifti ve QEMU usb-serial için FT232 uç seçimi.
+kullan drivers::ortak::bayt::{ oku_u8, bayt_sifir, yaz_u8, yaz_le32 };
+kullan drivers::usb::tanim::{ UsbAygit, UsbUc, UsbYapilandirma };
+
+genel yapı UsbSeriUclari {
+    genel ftdi: mantıksal; genel denetim: tam32; genel giris: UsbUc; genel cikis: UsbUc;
+}
+
+genel işlev usb_seri_uclari(k: UsbAygit,y: UsbYapilandirma,ham: Dizi<dtam8>) -> sonuç<UsbSeriUclari,metin> {
+    değişken ftdi: mantıksal=k.vid==1027 ve k.pid==24577;
+    değişken denetim: tam32=-1; değişken veri: tam32=-1;
+    için ar: y.arayuzlar {
+        eğer ar.alternatif==0 ve ((ftdi ve ar.sinif==255) veya (ar.sinif==2 ve ar.alt_sinif==2 ve ar.protokol<=1)) {
+            eğer denetim>=0 { ver hata("USB seri birden cok denetim"); }
+            denetim=ar.no;
+        }
+    }
+    eğer denetim<0 { ver hata("USB seri aygiti yok"); }
+    eğer ftdi { veri=denetim; }
+    değilse {
+        // CDC Union, veri arayüzünü denetim arayüzünün numarasıyla eşler.
+        değişken i: tam32=9; değişken arayuz: tam32=-1;
+        değişken n: tam32=dizi_boyut(ham);
+        iken i+2<=n {
+            değişken boy: tam32=oku_u8(ham,i);
+            değişken tur: tam32=oku_u8(ham,i+1);
+            eğer boy<2 veya boy>n-i { ver hata("USB seri tanim boyu"); }
+            eğer tur==4 ve boy==9 { arayuz=oku_u8(ham,i+2); }
+            eğer tur==36 ve boy>=3 ve arayuz==denetim ve oku_u8(ham,i+2)==6 {
+                eğer boy!=5 veya veri>=0 veya oku_u8(ham,i+3)!=denetim { ver hata("CDC ACM Union"); }
+                veri=oku_u8(ham,i+4);
+            }
+            i=i+boy;
+        }
+        değişken gecerli: mantıksal=yanlış;
+        için ar: y.arayuzlar { eğer ar.no==veri ve ar.alternatif==0 ve ar.sinif==10 { gecerli=doğru; } }
+        eğer değil gecerli { ver hata("CDC ACM veri arayuzu"); }
+    }
+    değişken giris: UsbUc=UsbUc{adres:0,tur:0,paket_bayt:0,islemler:0,aralik:0,arayuz:0,alternatif:0};
+    değişken cikis: UsbUc=giris;
+    için u: y.uclar {
+        eğer u.arayuz==veri ve u.alternatif==0 ve u.tur==2 {
+            eğer (u.adres&128)!=0 {
+                eğer giris.adres!=0 { ver hata("USB seri giris ucu"); }
+                giris=u;
+            } değilse {
+                eğer cikis.adres!=0 { ver hata("USB seri cikis ucu"); }
+                cikis=u;
+            }
+        }
+    }
+    eğer giris.adres==0 veya cikis.adres==0 veya (ftdi ve giris.paket_bayt<=2) { ver hata("USB seri uc takimi"); }
+    ver tamam(UsbSeriUclari {ftdi:ftdi,denetim:denetim,giris:giris,cikis:cikis});
+}
+genel işlev usb_acm_satir() -> Dizi<dtam8> {
+    // dwDTERate 115200, bCharFormat 0 (1 stop), bParityType 0, bDataBits 8.
+    değişken b: Dizi<dtam8> = bayt_sifir(7);
+    yaz_le32(b,0,115200); yaz_u8(b,6,8);
+    ver b;
+}

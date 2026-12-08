@@ -45,6 +45,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 eğer kag_esit(kip,"fd-b") { ver fd_cocuk(p); }
                 ver fd_ebeveyn(sis_argv(argv,0),p);
             }
+            eğer kag_esit(kip,"uzun-uyku") { ver sis_uyu(60000); }
             surec_nobet=benim;
             değişken sure: tam64 = 40;
             eğer benim <= 9 { sure=1200; }

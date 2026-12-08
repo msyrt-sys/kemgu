@@ -1,0 +1,10 @@
+# Ölçümde geç başlayan uzun kapıları öne al. Repo kökünden:
+# MAKEFILES="$PWD/tests/drivers/Makefile.oncelik" make -k -j10 --output-sync=target test_tumu_olcum
+override X86_UZUN_KAPILAR := \
+	calistir_bm_x86_ramdisk calistir_bm_x86_disk \
+	calistir_bm_x86_smp_surec_boru calistir_bm_x86_smp_surec_hesap calistir_bm_x86_smp_bellek \
+	calistir_bm_x86_ag_saglamlik_c_aktarim calistir_bm_x86_ag_saglamlik_self_aktarim \
+	calistir_bm_x86_dosyalar calistir_bm_x86_ekran_fare calistir_bm_x86_kaynak \
+	calistir_bm_x86_kabuk14 calistir_bm_x86_v1 calistir_bm_x86_tftp_teshis \
+	calistir_bm_x86_tcp_verim calistir_bm_x86_ps2_irq calistir_bm_x86_ps2_karma \
+	calistir_x86_usb_matris calistir_x86_erken_gop calistir_x86_kabuk_gecmisi

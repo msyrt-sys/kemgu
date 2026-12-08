@@ -50,6 +50,8 @@ sabit KXS_HATA_OFS: tam64 = 208;
 sabit KXS_RIP_OFS: tam64 = 216;
 sabit KXS_CR2_OFS: tam64 = 224;
 sabit KXS_EBEVEYN_OFS: tam64 = 232;
+// Etkin yürütücü bu alana her dilim dönüşünde TSC farkını ekler.
+sabit KXS_CPU_OFS: tam64 = 264;
 sabit KXS_UYUYOR: tam64 = 5;
 sabit KXS_COCUK_BEKLIYOR: tam64 = 6;
 sabit KXS_BORU_BEKLIYOR: tam64 = 8;
@@ -403,6 +405,15 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ebeveyn: tam64) 
         ipi_yaz(cpu+224,ipi_oku(cpu+224)+1);
     }
 }
+çıplak işlev kxs_cpu_ekle(kayit: tam64,bas: tam64) {
+    değişken sure: tam64=bm_tsc_oku()-bas;
+    eğer sure>0 { kxm_y64(kayit+KXS_CPU_OFS,kxm_o64(kayit+KXS_CPU_OFS)+sure); }
+}
+çıplak işlev kxs_bellek_bayti(yuva: tam64) -> tam64 {
+    eğer (kxs_havuz_dolu&(1<<yuva))==0 { ver 0; }
+    değişken yer: KxsYer=kxs_yer(kxm_o64(kxs_baglam(yuva)+256));
+    ver (kxs_cerceve_sayisi(yer) olarak tam64)*4096;
+}
 çıplak işlev kxs_bir_dilim(yuva: tam64) {
     değişken kayit: tam64 = kxs_baglam(yuva);
     eğer kxm_o64(kayit+KXS_DURUM_OFS) != KXS_HAZIR { ver; }
@@ -423,7 +434,9 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ebeveyn: tam64) 
     değişken cpu:tam64=smp_bsp_verisi();
     ipi_yaz(cpu+192,ipi_oku(cpu+192)+1);
     kzs_surec_say(cpu,yuva,kxs_pid);
+    değişken bas: tam64=bm_tsc_oku();
     değişken durdu: tam64 = kxs_dilim(kayit);
+    kxs_cpu_ekle(kayit,bas);
     smp_alan_degistir(ana,0);
     kxs_fpu_geri(cr0);
     kx_sis_vekil=0;
@@ -608,7 +621,9 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken cr0:tam64=kxs_fpu_kapat();
     smp_alan_degistir(kxm_o64(r+KXS_CR3_OFS),kxm_o64(r+KXS_PID_OFS));
     kzs_surec_say(cpu,y,kxm_o64(r+KXS_PID_OFS));
+    değişken bas: tam64=bm_tsc_oku();
     kxs_smp_gir(r);
+    kxs_cpu_ekle(r,bas);
     smp_alan_degistir(ana,0);
     kxs_fpu_geri(cr0);
     f=kilit_al_kesmesiz(kzs_kilit());

@@ -1,6 +1,6 @@
 // Girdi sektörleri salt okunur. Plan tamamen doğrulanmadan hiçbir yazma yayımlanmaz.
 // Oluşturma: veri -> FAT -> dizin -> FSInfo. Silme: dizin -> FAT -> FSInfo.
-kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_al, fat_sektor_dizin_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatTarama, fat_tarama_yeni, fat_sektor_al, fat_sektor_dizin_coz };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli, FatZaman, fat_zaman_koy, fat_zaman_varsayilan };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
@@ -127,25 +127,43 @@ işlev fsy_fsinfo_gecerli(b: Dizi<dtam8>) -> mantıksal {
     ver oku_le32(b,0) == 1096897106 ve oku_le32(b,484) == 1631679090 ve oku_le32(b,508) == 2857697280;
 }
 işlev fsy_tahsis(s: &değişken FatSektor,ipucu: tam64,adet: tam32) -> sonuç<Tahsis,metin> {
-    değişken xs: Dizi<tam64> = [];
-    eğer adet == 0 { ver tamam(Tahsis { kumeler:xs,ipucu:ipucu }); }
-    değişken k: tam64 = ipucu;
-    değişken son: tam64 = s.bpb.kume_sayisi+2;
-    eğer k < 2 veya k >= son { k=2; }
-    değişken bakilan: tam64 = 0;
-    iken bakilan < s.bpb.kume_sayisi {
-        eşleş fsy_fat_oku(s,k) { hata(e) => { ver hata(e); } tamam(v) => {
-            eğer v == 0 {
-                eğer dizi_boyut(xs) == adet { ver tamam(Tahsis { kumeler:xs,ipucu:k }); }
-                dizi_ekle(xs,k);
-            }
-        } }
-        k=k+1; bakilan=bakilan+1;
-        eğer k == son { k=2; }
+    eğer adet == 0 { değişken bos: Dizi<tam64> = []; ver tamam(Tahsis { kumeler:bos,ipucu:ipucu }); }
+    değişken t: FatTarama=s.tarama;
+    değişken son: tam64=s.bpb.kume_sayisi+2;
+    eğer t.adet!=adet veya t.ipucu!=ipucu {
+        t=fat_tarama_yeni();
+        t.adet=adet; t.ipucu=ipucu; t.kume=ipucu;
+        eğer t.kume<2 veya t.kume>=son { t.kume=2; }
     }
-    eğer dizi_boyut(xs) == adet { ver tamam(Tahsis { kumeler:xs,ipucu:4294967295 }); }
+    eğer t.sonraki>=0 { ver tamam(Tahsis {kumeler:t.kumeler,ipucu:t.sonraki}); }
+    iken t.bakilan<s.bpb.kume_sayisi {
+        değişken sektor: tam64=t.kume/128;
+        değişken sinir: tam64=(sektor+1)*128;
+        eğer sinir>son { sinir=son; }
+        eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+sektor) {
+            hata(e) => { s.tarama=t; ver hata(e); }
+            tamam(b) => {
+                iken t.kume<sinir ve t.bakilan<s.bpb.kume_sayisi {
+                    eğer (oku_le32(b,((t.kume%128)*4) olarak tam32)&268435455)==0 {
+                        eğer dizi_boyut(t.kumeler)==adet {
+                            t.sonraki=t.kume; s.tarama=t;
+                            ver tamam(Tahsis {kumeler:t.kumeler,ipucu:t.sonraki});
+                        }
+                        dizi_ekle(t.kumeler,t.kume);
+                    }
+                    t.kume=t.kume+1; t.bakilan=t.bakilan+1;
+                }
+            }
+        }
+        eğer t.kume==son { t.kume=2; }
+    }
+    eğer dizi_boyut(t.kumeler)==adet {
+        t.sonraki=4294967295; s.tarama=t;
+        ver tamam(Tahsis {kumeler:t.kumeler,ipucu:t.sonraki});
+    }
     ver hata("disk dolu");
 }
+
 işlev fsy_fsinfo_yaz(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,yedek: tam32,fark: tam32,ipucu: tam64) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < 2 {

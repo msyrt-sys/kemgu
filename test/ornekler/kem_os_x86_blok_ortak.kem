@@ -78,15 +78,17 @@ küresel değişken be_kok: tam32=0;
 küresel değişken bh_kok_bekliyor: tam32=0;
 küresel değişken be_paket: tam32=0;
 küresel değişken be_zlp: mantıksal=yanlış;
-çıplak işlev be_iste(r: tam64,boy: tam64) {
+küresel değişken bs_kayit: tam64=0;
+çıplak işlev bh_toplu_iste(zil: tam64,r: tam64,boy: tam64) {
     değişken h: tam64=kem_mmio_oku64(r+8);
     değişken dongu: tam64=kem_mmio_oku64(r+48);
     kem_mmio_yaz64(h+16,h); kem_mmio_yaz32(h+24,0); kem_mmio_yaz32(h+28,6146|(1-dongu));
     kem_mmio_yaz64(h,kem_mmio_oku64(r+32)); kem_mmio_yaz32(h+8,boy);
     kem_mmio_yaz64(r+24,boy); kem_mmio_yaz64(r+48,1-dongu); kem_mmio_yaz64(r,1);
     kem_dma_bariyeri(); kem_mmio_yaz32(h+12,1060|dongu);
-    kem_mmio_yaz32(be_zil,(kem_mmio_oku64(r+16)>>16)&31);
+    kem_mmio_yaz32(zil,(kem_mmio_oku64(r+16)>>16)&31);
 }
+çıplak işlev be_iste(r: tam64,boy: tam64) { bh_toplu_iste(be_zil,r,boy); }
 çıplak işlev be_uc(r: tam64,a: XhciAygit,ep: tam32,halka: tam64,tampon: tam64) {
     değişken dci: tam32=(ep&15)*2+(ep>>7);
     kem_mmio_yaz64(r+8,a.dma+halka); kem_mmio_yaz64(r+16,((a.yuva olarak tam64)<<24)|((dci olarak tam64)<<16));
@@ -101,18 +103,27 @@ küresel değişken be_zlp: mantıksal=yanlış;
     be_uc(be_kayit+128,a,a.ecm.bildirim,128,69632);
     be_iste(be_kayit+64,1536); be_iste(be_kayit+128,16);
 }
+çıplak işlev bh_toplu_tuket(r: tam64,trb: tam64,kim: tam64,durum: tam64) -> mantıksal {
+    eğer kem_mmio_oku64(r)!=1 veya kem_mmio_oku64(r+8)!=trb veya kem_mmio_oku64(r+16)!=kim { ver yanlış; }
+    değişken n: tam64=kem_mmio_oku64(r+24);
+    değişken kalan: tam64=durum&16777215;
+    değişken kod: tam64=durum>>24;
+    eğer (kod!=1 ve kod!=13) veya kalan>n { kem_mmio_yaz64(r,-1); }
+    değilse { kem_mmio_yaz64(r+40,n-kalan); kem_mmio_yaz64(r,2); }
+    ver doğru;
+}
+çıplak işlev bs_tuket(trb: tam64,kim: tam64,durum: tam64) -> mantıksal {
+    eğer bs_kayit==0 { ver yanlış; }
+    ver bh_toplu_tuket(bs_kayit,trb,kim,durum) veya bh_toplu_tuket(bs_kayit+64,trb,kim,durum);
+}
 çıplak işlev be_tuket(trb: tam64,kim: tam64,durum: tam64) -> mantıksal {
     eğer be_kayit==0 { ver yanlış; }
     değişken i: tam32=0;
     iken i<3 {
         değişken r: tam64=be_kayit+(i olarak tam64)*64;
-        eğer kem_mmio_oku64(r)==1 ve kem_mmio_oku64(r+8)==trb ve kem_mmio_oku64(r+16)==kim {
-            değişken n: tam64=kem_mmio_oku64(r+24); değişken kalan: tam64=durum&16777215;
-            değişken kod: tam64=durum>>24;
-            eğer (kod!=1 ve kod!=13) veya kalan>n { kem_mmio_yaz64(r,-1); ver doğru; }
-            kem_mmio_yaz64(r+40,n-kalan); kem_mmio_yaz64(r,2);
+        eğer bh_toplu_tuket(r,trb,kim,durum) {
             // Tam paket katındaki OUT sonunu ayrı bir sıfır boyutlu USB paketi bildirir.
-            eğer i==0 ve be_zlp { be_zlp=yanlış; be_iste(r,0); }
+            eğer kem_mmio_oku64(r)==2 ve i==0 ve be_zlp { be_zlp=yanlış; be_iste(r,0); }
             ver doğru;
         }
         i=i+1;
@@ -132,7 +143,7 @@ küresel değişken be_zlp: mantıksal=yanlış;
         bh_ilerlet(taban,bas,dongu); ver doğru; }
     eğer ((w>>10)&63) != 32 { ver yanlış; }
     değişken trb: tam64 = kem_mmio_oku64(p);
-    eğer be_tuket(trb,w&4294901760,kem_mmio_oku32(p+8)) { bh_ilerlet(taban,bas,dongu); ver doğru; }
+    eğer be_tuket(trb,w&4294901760,kem_mmio_oku32(p+8)) veya bs_tuket(trb,w&4294901760,kem_mmio_oku32(p+8)) { bh_ilerlet(taban,bas,dongu); ver doğru; }
     değişken i: tam64 = 0;
     iken i < bh_kayit_sayisi {
         değişken r: tam64 = bh_kayitlar+i*64;
@@ -158,7 +169,7 @@ küresel değişken bh_gorulen: tam64 = 0;
     eğer bh_kayitlar == 0 { ver; }
     // BOT ilerlediyse yeni başı da denetle. Boşta aynı olayı yoklama.
     // Eşzamanlı soket çağrısı sırasında IF kapalı olabilir. Bekleyen ECM uçlarını da yokla.
-    eğer be_kayit==0 ve bh_kesmeli != 0 ve bh_gorulen == bh_bildirim ve (bd_usb_olay != bh_halka veya bh_bas == (bd_usb_bas olarak tam64)) { ver; }
+    eğer be_kayit==0 ve bs_kayit==0 ve bh_kesmeli != 0 ve bh_gorulen == bh_bildirim ve (bd_usb_olay != bh_halka veya bh_bas == (bd_usb_bas olarak tam64)) { ver; }
     bh_gorulen=bh_bildirim;
     eğer bd_usb_olay == bh_halka {
         bh_bas=bd_usb_bas olarak tam64; bh_dongu=0; eğer bd_usb_dongu { bh_dongu=1; }
@@ -641,6 +652,7 @@ işlev bh_yolu_kaldir(x: &değişken XhciDurum,bar: tam64,kok: tam32,derinlik: t
                 eşleş bd_xsur(bar,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 güvensiz {
                     eğer be_kayit==a.dma+12288 { be_bagli=0; be_kayit=0; }
+                    eğer bs_kayit==a.dma+12544 { bs_kayit=0; }
                     değişken k: tam64 = 0;
                     iken k < bh_kayit_sayisi {
                         değişken kayit: tam64 = bh_kayitlar+k*64;

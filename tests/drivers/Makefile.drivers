@@ -3,6 +3,7 @@
 # Kullanım (repo kökünden):
 #   make -f tests/drivers/Makefile.drivers                       # tüm yeşil sürücü testleri
 #   make -f tests/drivers/Makefile.drivers calistir_blk_oku_test
+#   make -f tests/drivers/Makefile.drivers calistir_tcp_kayip_pcap # x86 QEMU, C ve self-host
 #
 # Önkoşul kemgu + runtime: kök Makefile target'ları ile derlenir (kök Makefile
 # DEĞİŞTİRİLMEZ, yalnız çağrılır). Recipe: `kullan` import'ları kemgu tarafından
@@ -18,9 +19,15 @@ KEMGU  := build/kemgu$(EXE)
 RT     := build/kdl_runtime.o build/kdl_runtime_mmio.o
 DTESTS := tests/drivers/virtio
 
-.PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test
+.PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test calistir_duzenle_pano \
+	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap \
+	calistir_tcp_coklu _calistir_tcp_coklu calistir_dhcp_kira _calistir_dhcp_kira \
+	calistir_http_kalici _calistir_http_kalici calistir_usb_yuk _calistir_usb_yuk \
+	calistir_disk_dolu _calistir_disk_dolu calistir_ps_qmp _calistir_ps_qmp \
+	calistir_seri_qmp _calistir_seri_qmp calistir_fsck_qmp _calistir_fsck_qmp \
+	calistir_rota_qmp _calistir_rota_qmp
 
-drivers_test: calistir_mmio_mock_test calistir_blk_oku_test
+drivers_test: calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
 
 onkosul:
@@ -39,6 +46,54 @@ calistir_mmio_mock_test: onkosul
 	clang -x ir build/_d_mmiomock.ll -x none $(RT) -o build/_d_mmiomock$(EXE) 2>build/_d_mmiomock.cerr
 	./build/_d_mmiomock$(EXE)
 	@echo "  virtio_mmio_mock: GECTI (exit 0)"
+
+calistir_duzenle_pano:
+	@bash tests/drivers/uygulama/duzenle_pano_harness.sh
+
+calistir_tcp_kayip_pcap:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_tcp_kayip_pcap; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): TCP yeniden iletim pcap sayımı'; \
+	fi
+
+_calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
+	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
+
+calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp calistir_rota_qmp:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): $@'; \
+	fi
+
+_calistir_tcp_coklu: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh tcp_coklu
+
+_calistir_dhcp_kira: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh dhcp_kira
+
+_calistir_http_kalici: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh http_kalici
+
+_calistir_rota_qmp: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh rota_qmp
+
+_calistir_fsck_qmp: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh fsck_qmp
+
+_calistir_seri_qmp: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/seri_test.kem
+	@bash tests/drivers/dalga24_kabuk_harness.sh seri_qmp
+
+_calistir_ps_qmp: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga24_kabuk_harness.sh ps_qmp
+
+_calistir_usb_yuk: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga24_depolama_harness.sh usb_yuk
+
+_calistir_disk_dolu: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga24_depolama_harness.sh disk_dolu
 
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)

@@ -1,0 +1,28 @@
+# Repo kökünden:
+# MAKEFILES="$PWD/tests/drivers/Makefile.oncelik" make -k -j10 --output-sync=target \
+#   -f tests/drivers/Makefile.takim dalga24_takim_olcum
+DALGA24_TAKIM_MAKEFILE := $(abspath $(lastword $(MAKEFILE_LIST)))
+include Makefile
+
+.PHONY: dalga24_takim_olcum _dalga24_takim_olcum _dalga24_takim _dalga24_disk _dalga24_diger
+dalga24_takim_olcum: | $(BUILD)
+	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory -f $(DALGA24_TAKIM_MAKEFILE) _dalga24_takim_olcum
+
+_dalga24_takim_olcum: | $(BUILD)
+	@python3 test/disk_denetimi.py basla $(BUILD) $(BUILD)/disk_baslangic.json
+	+@rm -f $(BUILD)/zaman.tsv; takim=0; rapor=0; disk=0; \
+	 $(MAKE) -k --no-print-directory -f $(DALGA24_TAKIM_MAKEFILE) _dalga24_takim || takim=$$?; \
+	 python3 test/zaman_raporu.py $(BUILD)/zaman.tsv $(BUILD) 15 > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
+	 python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json >> $(BUILD)/zaman_raporu.txt || disk=$$?; \
+	 cat $(BUILD)/zaman_raporu.txt || exit $$?; \
+	 if [ "$$takim" -ne 0 ]; then exit "$$takim"; fi; \
+	 if [ "$$disk" -ne 0 ]; then exit "$$disk"; fi; exit "$$rapor"
+
+_dalga24_takim: _dalga24_disk _dalga24_diger
+_dalga24_disk _dalga24_diger: $(X86_KAHIN_ON)
+_dalga24_disk: export KEMGU_TAM_TAKIM := 1
+_dalga24_disk:
+	+@$(MAKE) -k --no-print-directory -f Makefile ZAMAN_KAYDI=$(BUILD)/zaman.tsv calistir_bm_x86_disk
+_dalga24_diger:
+	+@$(MAKE) -k --no-print-directory -f Makefile ZAMAN_KAYDI=$(BUILD)/zaman.tsv \
+	 -o calistir_bm_x86_ramdisk -o calistir_bm_x86_disk test_tumu

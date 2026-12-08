@@ -1,0 +1,23 @@
+kullan drivers::duzenle::islem::{ DuOturum, DuBelge, du_oturum, du_belge_ac, du_belge_sec, du_kopyala, du_yapistir, du_geri_al };
+kullan drivers::duzenle::tampon::{ du_bayt };
+
+işlev main() -> tam32 {
+    değişken s: DuOturum=du_oturum();
+    eğer du_yapistir(&değişken s) veya du_belge_sec(&değişken s,0) { ver 1; }
+    eğer değil du_belge_ac(&değişken s,"a","Ağaç") { ver 2; }
+    // Python: list("ğ".encode("utf-8")) == [196,159].
+    eğer değil du_kopyala(&değişken s,1,3) veya du_kopyala(&değişken s,2,3) { ver 3; }
+    eğer değil du_belge_ac(&değişken s,"b","B") veya değil du_yapistir(&değişken s) { ver 4; }
+    değişken b: DuBelge=dizi_al(s.belgeler,1);
+    eğer b.tampon.boy!=3 veya b.tampon.yer!=2 veya değil b.tampon.kirli { ver 5; }
+    eğer du_bayt(&değişken b.tampon,0)!=@ILK@ veya du_bayt(&değişken b.tampon,1)!=@IKINCI@ veya du_bayt(&değişken b.tampon,2)!=66 { ver 6; }
+    eğer değil du_geri_al(&değişken b.tampon,&değişken b.gecmis,yanlış) veya b.tampon.kirli veya b.tampon.boy!=1 { ver 7; }
+    eğer değil du_belge_ac(&değişken s,"a","önceki içeriği değiştir") veya s.etkin!=0 { ver 8; }
+    değişken a: DuBelge=dizi_al(s.belgeler,s.etkin);
+    eğer a.tampon.boy!=6 veya a.tampon.kirli veya a.tampon.yer!=0 veya dizi_boyut(s.belgeler)!=2 { ver 9; }
+    eğer du_belge_sec(&değişken s,2) veya s.etkin!=0 { ver 10; }
+    değişken i: tam32=2;
+    iken i<8 { eğer değil du_belge_ac(&değişken s,tam_metin(i olarak tam64),"") { ver 11; } i=i+1; }
+    eğer du_belge_ac(&değişken s,"dokuz","") veya s.etkin!=7 { ver 12; }
+    ver 0;
+}

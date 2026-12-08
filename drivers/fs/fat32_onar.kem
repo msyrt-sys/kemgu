@@ -1,7 +1,7 @@
 // FSInfo sayımı ve erişilemeyen küme tespiti; dosya zincirlerini değiştirmez.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
-kullan drivers::fs::fat32_imaj::{ DizinResmi, FatKayit, imaj_bpb, imaj_fat_oku, imaj_zincir, imaj_dizin, imaj_kayitlar };
+kullan drivers::fs::fat32_imaj::{ DizinResmi, FatKayit, imaj_bpb, imaj_fat_oku, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_kume_bayt };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le32 };
 genel yapı Fat32Sayim { genel bos: tam64; genel sonraki: tam64; }
 genel işlev fsinfo_imzali(b: Dizi<dtam8>) -> mantıksal {
@@ -51,6 +51,7 @@ işlev zincir_isaretle(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, gorulen: Dizi
 }
 işlev sahipsiz_ic(imaj: Dizi<dtam8>, b: Fat32Bpb) -> sonuç<Dizi<tam64>, metin> {
     değişken gorulen: Dizi<dtam8> = bayt_sifir(((b.kume_sayisi + 9) / 8) olarak tam32);
+    değişken kume_bayt: tam64 = imaj_kume_bayt(b) olarak tam64;
     değişken dizinler: Dizi<tam64> = []; dizi_ekle(dizinler, b.kok_kume); değişken d: tam32 = 0;
     iken d < dizi_boyut(dizinler) {
         değişken ilk: tam64 = dizi_al(dizinler, d);
@@ -69,7 +70,13 @@ işlev sahipsiz_ic(imaj: Dizi<dtam8>, b: Fat32Bpb) -> sonuç<Dizi<tam64>, metin>
                                     eğer (dizi_boyut(dizinler) olarak tam64) >= b.kume_sayisi { ver hata("dizin dongusu"); }
                                     dizi_ekle(dizinler, k.ilk);
                                 } değilse eğer k.ilk != 0 {
-                                    eşleş zincir_isaretle(imaj, b, k.ilk, gorulen) { hata(e) => { ver hata(e); } tamam(n) => { } }
+                                    eşleş zincir_isaretle(imaj, b, k.ilk, gorulen) {
+                                        hata(e) => { ver hata(e); }
+                                        tamam(n) => {
+                                            değişken beklenen: tam64 = (k.boyut + kume_bayt - 1) / kume_bayt;
+                                            eğer (n olarak tam64) != beklenen { ver hata("dosya zinciri boyutu"); }
+                                        }
+                                    }
                                 } değilse eğer k.boyut != 0 { ver hata("kisa dosya"); }
                             }
                             i = i + 1;
