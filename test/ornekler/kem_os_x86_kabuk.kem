@@ -4644,7 +4644,12 @@ işlev ke_kur() -> sonuç<KabukEkran, metin> {
             hata(m) => { ver hata(metin_birlestir("konsol ",m)); }
             tamam(g) => {
                 değişken k: Konsol=g;
-                eğer var { konsol_gecmis_ac(&değişken k,64); }
+                eğer var {
+                    konsol_gecmis_ac(&değişken k,64);
+                    // Aygıt açılırken arka plan dolduruldu. Yalnız çıktı alan satırlar çizilir.
+                    değişken i: tam32=0;
+                    iken i<k.satirlar { dizi_yaz(k.kirli,i,0); i=i+1; }
+                }
                 değişken ke: KabukEkran = KabukEkran { var:var, e:e, f:f, k:k, geriye:0 };
                 eğer var { ekran_panik_kur(e,f); ekran_ayna_ac(); }
                 ver tamam(ke);

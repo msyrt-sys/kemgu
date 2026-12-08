@@ -100,3 +100,7 @@
 ## Ek 3 — İçerik arama sınırı
 
 - bul --sinir N, birden fazla dosyada toplam N eşleşme yazdıktan sonra okumayı bırakır. Sıfır ve geçersiz sayı reddedilir.
+
+## Ek 4 — Açılış çizimi
+
+- Aygıt arka planı doldurduğunda boş konsol satırları ikinci kez çizilmiyor. Ölçüm sonucu bulgulara eklenir.

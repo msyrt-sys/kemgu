@@ -36,9 +36,8 @@ DENEYLER = {
                     'klavye', r'AssertionError:.*echo i'),
     'ekran': deney(KABUK, 'gen=1024; yuk=768;', 'gen=1024; yuk=600;',
                    'ekran', r'AssertionError:.*ekran kip 1024x768'),
-    'dns': deney(KABUK, 'eğer bm_esit(arg,"dns temizle") {\n            ag_dns_on_son=0;',
-                 'eğer bm_esit(arg,"dns temizle") {\n            ag_dns_on_son=ag_dns_on_son;',
-                 'dns', r'AssertionError:.*ag dns'),
+    'dns': deney(KABUK, 'değişken kalan: tam64=ag_dns_on_son-ag_us()/1000;',
+                 'değişken kalan: tam64=0;', 'dns', r'AssertionError:.*DNS ONBELLEK BOS'),
     'http': deney('test/kullanici/sunucu.kem', 'hs_liste_sirala(s.liste,n)',
                   'hs_liste_sirala(s.liste,0)', 'http', r'AssertionError:.*webbuyuk\.bin|AssertionError:.*d0\.bin'),
 }

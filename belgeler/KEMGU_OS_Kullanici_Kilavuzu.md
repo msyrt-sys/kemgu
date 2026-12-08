@@ -188,6 +188,14 @@ ekranın üstüne getirir.
 Her açılışta aynı düzeni seçmek için ilgili komutu
 `/ev/.kabukrc` dosyasına bir satır olarak ekleyin.
 
+`takma gun=echo` ile tanımlanan kısayol, `gun merhaba`
+komutunda `echo merhaba` olarak açılır. `takma` tanımları
+listeler. Kalıcı tanımı `/ev/.kabukrc` dosyasına ekleyin.
+
+x86 düzenleyicisi `.kem` dosyalarında anahtar kelimeleri
+renkli gösterir. `baslat bul --sinir 1 -i ağaç a.txt b.txt`
+dosyaların tamamında toplam bir eşleşme gösterir.
+
 `ekran kip` etkin çözünürlüğü, UEFI'nin devrettiği GOP kipini
 ve QEMU standart VGA'da kullanılabilen BGA kiplerini gösterir.
 `ekran kip 1024x768` desteklenen VGA üzerinde çözünürlüğü
@@ -289,6 +297,8 @@ calistir -e GIRDI/AKIS.KS iki uc
 | USB tekerleği, konsol araması, `.kabukrc` ve ekran kipi | `calistir_dalga25 DALGA25_KAPI=gecmis`, `klavye`, `ekran` | [dalga25_ekran.py](../tests/drivers/ekran/dalga25_ekran.py) |
 | DNS önbelleği ve MIME başlıkları | `calistir_dalga25 DALGA25_KAPI=dns`, `http` | [ag_dns_kahin.py](../tests/qemu/ag_dns_kahin.py), [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py) |
 | İki konuk arasında aktarım ve disk karşılaştırması | `calistir_bm_x86_ag_iki` | [ag_iki_konuk.py](../tests/qemu/ag_iki_konuk.py) |
+| Kalıcı takma ad ve KEMGU anahtar kelime rengi | `calistir_dalga25 DALGA25_KAPI=takma`, `renk` | [dalga25_ekran.py](../tests/drivers/ekran/dalga25_ekran.py) |
+| İçerik arama ve sonuç sınırı | `calistir_bm_x86_program15` | [program15_kahin.py](../tests/qemu/program15_kahin.py) |
 
 Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
 ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini
