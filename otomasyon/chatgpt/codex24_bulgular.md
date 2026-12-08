@@ -254,3 +254,19 @@ buldu ve FSInfo onarımından sonraki imajı temiz okudu.
 Boy denetimini kaldıran kopya C ve self-host ile rc=1 verdi.
 Kabuk `fsck` kaydı ve etkileşimli onarım için izin listesi dışındaki
 kabuk kaynaklarına değişiklik gerekiyor.
+
+## Bölüm 15 — Disk doluluğu ve kota
+
+FAT taraması her küme için sektör önbelleğini aramak yerine
+sektördeki girdileri birlikte dolaşıyor. İki derleyiciyle
+`calistir_disk_dolu` geçti. 12 MiB açık FAT32 imajında son küme
+yazıldı, sonraki yazı `HATA disk dolu` verdi, silmeden sonra
+aynı kapasite yeniden kullanılabildi. Başlangıç ve bitişte
+`fsck.fat -n` temizdi, iki FAT kopyası ve FSInfo uyuştu.
+İki boş kümeli sabotajda beklenen doluluk sınırı oluşmadığı için
+iki derleme de rc=1 verdi.
+
+64 MiB imajda bir boş küme kalmasına rağmen küçük dosya yazma
+yolu iki derlemede de `HATA sektor onbellegi siniri` verdi.
+Çekirdeğin sektör getirme döngüsü bu senaryoda 256 kayıtla sınırlı.
+Bu yolun daha büyük imajlara taşınması ve süreç kotası açık.

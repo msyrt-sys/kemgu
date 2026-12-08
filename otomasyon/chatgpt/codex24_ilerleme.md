@@ -80,3 +80,9 @@
 - Sürücü zincir boyu uyuşmazlığını bildiriyor. İki derleyici ve
   fsck.fat kâhini doğruladı. Boy denetimi sabotajı iki derlemede kırmızı.
 - Kabuk komutu ile zincir onarımı açık.
+
+## Bölüm 15 — Disk doluluğu
+
+- C/self-host QEMU, 12 MiB FAT32 son küme, ENOSPC ve silme sonrası
+  yeniden yazma geçti. İki boş kümeli sabotaj kırmızı.
+- 64 MiB küçük-yazma yolu önbellek sınırına takıldı. Kota açık.

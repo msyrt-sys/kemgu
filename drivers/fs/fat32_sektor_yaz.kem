@@ -134,13 +134,19 @@ işlev fsy_tahsis(s: &değişken FatSektor,ipucu: tam64,adet: tam32) -> sonuç<T
     eğer k < 2 veya k >= son { k=2; }
     değişken bakilan: tam64 = 0;
     iken bakilan < s.bpb.kume_sayisi {
-        eşleş fsy_fat_oku(s,k) { hata(e) => { ver hata(e); } tamam(v) => {
-            eğer v == 0 {
-                eğer dizi_boyut(xs) == adet { ver tamam(Tahsis { kumeler:xs,ipucu:k }); }
-                dizi_ekle(xs,k);
+        değişken sektor: tam64 = k/128;
+        değişken sinir: tam64 = (sektor+1)*128;
+        eğer sinir > son { sinir=son; }
+        eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+sektor) { hata(e) => { ver hata(e); } tamam(b) => {
+            // Aynı sektörün 128 girdisi için önbelleği bir kez ara.
+            iken k < sinir ve bakilan < s.bpb.kume_sayisi {
+                eğer (oku_le32(b,((k%128)*4) olarak tam32)&268435455) == 0 {
+                    eğer dizi_boyut(xs) == adet { ver tamam(Tahsis { kumeler:xs,ipucu:k }); }
+                    dizi_ekle(xs,k);
+                }
+                k=k+1; bakilan=bakilan+1;
             }
         } }
-        k=k+1; bakilan=bakilan+1;
         eğer k == son { k=2; }
     }
     eğer dizi_boyut(xs) == adet { ver tamam(Tahsis { kumeler:xs,ipucu:4294967295 }); }
