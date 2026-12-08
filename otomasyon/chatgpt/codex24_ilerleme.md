@@ -86,3 +86,8 @@
 - C/self-host QEMU, 12 MiB FAT32 son küme, ENOSPC ve silme sonrası
   yeniden yazma geçti. İki boş kümeli sabotaj kırmızı.
 - 64 MiB küçük-yazma yolu önbellek sınırına takıldı. Kota açık.
+
+## Bölüm 16 — Kabuk betikleri
+
+- C/self-host mevcut betik, ortam ve çıkış kodu kapısı yeşil.
+- Koşul, döngü ve konumsal argümanlar kapsam dışı kabuk bağlantısına bağlı.

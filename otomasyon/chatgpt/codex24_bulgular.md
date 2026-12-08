@@ -270,3 +270,11 @@ iki derleme de rc=1 verdi.
 yolu iki derlemede de `HATA sektor onbellegi siniri` verdi.
 Çekirdeğin sektör getirme döngüsü bu senaryoda 256 kayıtla sınırlı.
 Bu yolun daha büyük imajlara taşınması ve süreç kotası açık.
+
+## Bölüm 16 — Kabuk betikleri
+
+`calistir_bm_x86_boru` iki derleyicide geçti. Mevcut betik kapısı
+`calistir -e`, `$?`, ortam ve yuvalanma sınırını doğruladı.
+x86 yürütücüsü `test/ornekler/kem_os_x86_kabuk.kem` içinde her satırı
+ayrı komut olarak çalıştırıyor. Koşul, döngü ve konumsal argümanların
+bağlanması bu kapsam dışı yürütücüyü değiştirmeyi gerektiriyor.
