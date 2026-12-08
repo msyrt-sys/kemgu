@@ -48,3 +48,7 @@
 ## Bölüm 8 — USB tekerleği
 
 - x86 kabuğu USB fare raporlarını bekleme sırasında işler. Dikey tekerlek üç satır kaydırır ve gerçek GOP kareleri ile doğrulanır. Yatay HID kaydırma açık.
+
+## Bölüm 9 — Konsol geçmişinde arama
+
+- konsol ara en yeni eşleşmeyi ekranın üstüne taşır. Boş, bulunamayan ve halka tarafından atılmış girdiler sınanır. Gerçek QEMU ekranı bağımsız PSF modeliyle karşılaştırılır.

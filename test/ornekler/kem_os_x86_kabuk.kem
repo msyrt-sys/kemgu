@@ -47,7 +47,7 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64,
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
-kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_alan_sil, konsol_imlec, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_tumu_kirli };
+kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_alan_sil, konsol_imlec, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_tumu_kirli };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 
 // Bare-metal metin runtime'ında metin_esit yok; baytları mevcut ilkellerle karşılaştır.
@@ -106,6 +106,15 @@ işlev ke_kaydir(ke: &değişken KabukEkran,satir: SatirDuzenleyici,adim: tam32)
     ke.geriye=yeni;
     eğer yeni==0 { konsol_tumu_kirli(&değişken ke.k); }
     ke_ciz(ke); ke_girdi(ke,satir);
+}
+işlev ke_ara(ke: &değişken KabukEkran,sorgu: metin) -> sonuç<mantıksal,metin> {
+    eğer değil ke.var { ver hata("ekran yok"); }
+    eğer metin_uzunluk(sorgu)==0 { ver hata("konsol ara <metin>"); }
+    değişken geri: tam32=konsol_gecmis_ara(&ke.k,sorgu);
+    eğer geri==0 { ver hata("konsol eslesme yok"); }
+    ke.geriye=geri;
+    ekran_cift_yaz("KONSOL ESLESTI");
+    ver tamam(doğru);
 }
 işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHamOlay) -> mantıksal {
     eğer değil ke.var veya o.bas==0 { ver yanlış; }
@@ -4413,6 +4422,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                         ekran_cift_yaz("Sistem kapatılıyor.");ke_ciz(ke);guc_kapat();
                     }
                 }
+            } değilse eğer bm_esit(s,"konsol ara") veya (metin_uzunluk(s)>=11 ve bm_esit(metin_kes(s,0,11),"konsol ara ")) {
+                eşleş ke_ara(ke,metin_kes(s,11,metin_uzunluk(s)-11)) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
             } değilse { eşleş komut(d,&değişken p,s,x,xb,indeks,&değişken h,&değişken tr) { hata(e) => { kabuk_hata(e); } tamam(v) => { } } }
             ekran_cift_yaz("KABUK_HAZIR");ke_ciz(ke);ke_girdi(ke,satir);
         } } } } }

@@ -41,6 +41,28 @@ genel işlev konsol_gecmis_hucre(k: &Konsol, geri: tam32, satir: tam32, sutun: t
     değişken i: tam32 = kaynak*k.sutunlar+sutun;
     ver KonsolHucre {kod:dizi_al(k.kodlar,i),on:dizi_al(k.renkler,i),arka:dizi_al(k.arkalar,i)};
 }
+
+// En yeni eşleşmeyi, görünümün üstüne getirecek satır uzaklığıyla döndür.
+genel işlev konsol_gecmis_ara(k: &Konsol,metin_sorgu: metin) -> tam32 {
+    eğer k.gecmis_boy==0 { ver 0; }
+    değişken sorgu: Dizi<tam32> = utf8_coz(metin_sorgu);
+    değişken n: tam32=dizi_boyut(sorgu);
+    eğer n==0 veya n>k.sutunlar { ver 0; }
+    değişken geri: tam32=1;
+    iken geri<=k.gecmis_boy {
+        değişken satir: tam64=(k.gecmis_toplam-(geri olarak tam64))%(k.gecmis_sinir olarak tam64);
+        değişken bas: tam32=(satir olarak tam32)*k.sutunlar;
+        değişken sutun: tam32=0;
+        iken sutun<=k.sutunlar-n {
+            değişken i: tam32=0;
+            iken i<n ve dizi_al(k.gecmis,3*(bas+sutun+i))==dizi_al(sorgu,i) { i=i+1; }
+            eğer i==n { ver geri; }
+            sutun=sutun+1;
+        }
+        geri=geri+1;
+    }
+    ver 0;
+}
 genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
     eğer adet <= 0 { ver; }
     değişken ilk: tam64 = bas olarak tam64;

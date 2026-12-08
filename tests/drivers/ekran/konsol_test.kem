@@ -1,6 +1,18 @@
 // Beklentiler: python3 tools/codex/d4.py; ord ve 8-(x%8) sekme hesabı.
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_kod, konsol_metin, konsol_imlec, konsol_alan_sil, kirli_satirlar, konsol_satir };
-kullan drivers::ekran::konsol::{ KonsolHucre, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_kabuk_akisi };
+kullan drivers::ekran::konsol::{ KonsolHucre, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_kabuk_akisi };
+
+işlev test_gecmis_ara() -> mantıksal {
+    eşleş konsol_yeni(8,1,7,0) { hata(e) => { ver yanlış; } tamam(v) => {
+        değişken k: Konsol=v;
+        konsol_gecmis_ac(&değişken k,2);
+        konsol_metin(&değişken k,"silinen"); konsol_kod(&değişken k,10);
+        konsol_metin(&değişken k,"ağaç"); konsol_kod(&değişken k,10);
+        konsol_metin(&değişken k,"bu ağaç"); konsol_kod(&değişken k,10);
+        ver konsol_gecmis_ara(&k,"ağaç")==1 ve konsol_gecmis_ara(&k,"bu")==1 ve
+            konsol_gecmis_ara(&k,"silinen")==0 ve konsol_gecmis_ara(&k,"")==0;
+    } }
+}
 
 işlev test_gecmis() -> mantıksal {
     eşleş konsol_yeni(8, 2, 7, 0) { hata(e) => { ver yanlış; } tamam(v) => {
@@ -131,6 +143,7 @@ işlev main() -> tam32 {
     eğer değil test_kirli() { yazdir_metin("BASARISIZ kirli"); h = h + 1; }
     eğer değil test_renk_kaydir() { yazdir_metin("BASARISIZ renk_kaydir"); h = h + 1; }
     eğer değil test_gecmis() { yazdir_metin("BASARISIZ gecmis"); h = h + 1; }
+    eğer değil test_gecmis_ara() { yazdir_metin("BASARISIZ gecmis_ara"); h = h + 1; }
     eğer değil test_sil_ve_imlec() { yazdir_metin("BASARISIZ sil_ve_imlec"); h = h + 1; }
     eğer değil test_gecersiz_kod() { yazdir_metin("BASARISIZ gecersiz_kod"); h = h + 1; }
     eğer değil test_boyut_0() { yazdir_metin("BASARISIZ boyut_0"); h = h + 1; }
