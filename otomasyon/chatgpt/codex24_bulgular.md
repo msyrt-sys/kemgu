@@ -250,15 +250,15 @@ Canlı CDC ACM uçtan uca koşumu bu ortamda doğrulanamadı.
 
 ## Bölüm 14 — FAT32 bütünlük denetimi
 
-Var olan salt-okunur zincir taraması, dosya boyunun gerektirdiği
-küme adedini gerçek zincirle karşılaştırıyor. 512 baytlık tek kümeli
-dosya geçti. 0 ve 513 bayt olarak bildirilen aynı zincir reddedildi.
-`fsck.fat -n` her iki boy farkını ve ayrı çapraz zincir imajını
-tanıdı. Mevcut Linux kâhini üç sahipsiz küme için aynı kümeleri
-buldu ve FSInfo onarımından sonraki imajı temiz okudu.
-Boy denetimini kaldıran kopya C ve self-host ile rc=1 verdi.
-Kabuk `fsck` kaydı ve etkileşimli onarım için izin listesi dışındaki
-kabuk kaynaklarına değişiklik gerekiyor.
+`calistir_fsck_qmp`, 64 MiB FAT32 bölümlerinde üç sahipsiz küme,
+çapraz zincir ve 513 bayt görünen tek kümeli dosyayı x86 QEMU
+ve `fsck.fat -n` ile karşılaştırdı. Salt-okunur taramada disk
+birebir aynı kaldı. `--onar`, yazma izni verilince sahipsiz
+kümeleri iki FAT kopyasında boşalttı ve iki FSInfo sayacını
+yeniledi. Son imaj temizdi ve özgün dosya baytları korundu.
+Çapraz zincir veya boy farkında onarım planı kurulmaz.
+Tek kümelik boy hatasını kabul eden değişiklik iki derleyicide
+de rc=1 verdi.
 
 ## Bölüm 15 — Disk doluluğu ve kota
 

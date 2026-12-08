@@ -80,9 +80,11 @@
 
 ## Bölüm 14 — FAT32 bütünlüğü
 
-- Sürücü zincir boyu uyuşmazlığını bildiriyor. İki derleyici ve
-  fsck.fat kâhini doğruladı. Boy denetimi sabotajı iki derlemede kırmızı.
-- Kabuk komutu ile zincir onarımı açık.
+- `fsck` sahipsiz kümeyi, çapraz zinciri ve dosya boyu farkını
+  bildiriyor. `fsck --onar` yazılabilir bağda sahipsiz kümeleri
+  serbest bırakıyor ve FSInfo'yu güncelliyor.
+- C/self-host QEMU, salt-okunur disk karşılaştırması ve `fsck.fat`
+  doğrulaması geçti. Boy denetimi sabotajı iki turda kırmızı.
 
 ## Bölüm 15 — Disk doluluğu
 
