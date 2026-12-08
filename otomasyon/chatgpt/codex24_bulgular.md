@@ -233,3 +233,12 @@ Bekleme toplam sınırı 999 ms, BOT komut boyları ve doğrulamalar aynı.
 ile geçti. Hız sınırlı gerçek USB QEMU qtest kapısı ve iki sürücü
 testi C/self-host ile geçti. Yazılan parçanın son baytını sıfırlayan
 kopyada iki derleme de okurken konuk çıkış kodu 16 ve kâhin rc=1 verdi.
+
+## Bölüm 13 — USB seri
+
+QEMU 8.2.2'nin sunduğu `usb-serial` aygıtı CDC-ACM yerine FTDI
+0403:6001 ve üretici sınıfı 255 bildiriyor. QMP aygıtı gördü,
+iki x86 derlemesinin `donanim` çıktısı kimliği ve sınıfı gösterdi.
+İki USB pcap de gerçek aygıt tanımlayıcısını içeriyor.
+Bu QEMU aygıtıyla CDC-ACM çift yön doğrulaması yapılamadı.
+`seri` kabuk kaydı da izin listesi dışındaki kabuk kaynağını gerektiriyor.

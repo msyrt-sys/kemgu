@@ -69,3 +69,8 @@
   izinde toplu komut 64 KiB. İlk olay yoklaması 125 µs aralığa inince
   iki tekrarın ikisinde de C ve self-host yazma/okuma süreleri düştü.
 - USB qtest ve zaman bütçesi yeşil. Tek bayt sabotajı iki derlemede kırmızı.
+
+## Bölüm 13 — USB seri
+
+- QEMU 8.2.2 `usb-serial` C/self-host envanterinde ve pcap'te FTDI
+  0403:6001, sınıf 255. CDC-ACM ile çift yön ve `seri` açık.
