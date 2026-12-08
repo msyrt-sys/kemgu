@@ -198,3 +198,17 @@ QMP bağlantıyı kapattı, konuk adresi bıraktı. Bağlantı yeniden
 açıldığında konuk 192.0.2.33 adresini yeni DISCOVER ile aldı.
 Kapanmış pcap üç ayrı işlem kimliği ve üç ACK gösterdi.
 T1 ACK'sini göndermeyen eş iki derlemede de 7 sn sınırında rc=1 verdi.
+
+## Bölüm 10 — Kalıcı HTTP/1.1
+
+Mevcut `calistir_bm_x86_http` C ve self-host ile geçti. `indir` iki
+isteği aynı TCP kaynak portundan tamamladı. Yanıt başlığı ve gövdesi
+kesilen iki senaryo her iki derlemede de -110 verdi. FAT32 ve SHA-256
+doğrulamaları da geçti.
+
+Yeni `calistir_http_kalici`, `sunucu http` üzerinde iki yanıtın aynı
+soketten HTTP/1.1 ile geldiğini ve boşta kalınca 3001 konuk tikinde
+FIN görüldüğünü ölçtü. Ardından yeni bir istekte açık `Connection: close`
+kapanışı geçti. QEMU pcap'te yalnız iki TCP bağlantısı açıldı.
+Zaman aşımını 1000 tike indiren üç değişiklik iki derlemede de
+1000 tik, kâhin rc=1 verdi.

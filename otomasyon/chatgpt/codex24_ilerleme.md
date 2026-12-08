@@ -56,3 +56,9 @@
 - C ve self-host x86 QEMU'da 8 sn kira, T1 unicast yenileme, bağlantı
   kapanınca adresin bırakılması ve farklı adresle dönüş yeşil.
 - T1 ACK atlama sabotajı iki derlemede de kırmızı.
+
+## Bölüm 10 — HTTP/1.1
+
+- Mevcut istemci ve sunucu kapısı iki derlemede yeşil.
+- Yeni kapıda aynı sokette iki yanıt ve 3001 tik sonra boşta FIN görüldü.
+  1000 tiklik zaman aşımı sabotajı iki derlemede de kırmızı.
