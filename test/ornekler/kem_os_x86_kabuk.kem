@@ -26,7 +26,7 @@ kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, h
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir };
 kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
@@ -643,7 +643,9 @@ işlev kd_yaz(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,isle
         } } }
     }
     değişken i: tam32 = 0;
-    iken i < 257 {
+    // Aynı planın I/O tekrarları tarama imlecini paylaşır.
+    f.tarama=fat_tarama_yeni();
+    iken i <= fat_sektor_butcesi(k.bpb) {
         eşleş fat_yaz_plan_saat(f,y.yol,islem,saat) {
             hata(e) => { eğer f.gerekli < 0 { ver hata(e); } }
             tamam(p) => {

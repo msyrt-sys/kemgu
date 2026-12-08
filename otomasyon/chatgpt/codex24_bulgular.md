@@ -266,10 +266,16 @@ aynı kapasite yeniden kullanılabildi. Başlangıç ve bitişte
 İki boş kümeli sabotajda beklenen doluluk sınırı oluşmadığı için
 iki derleme de rc=1 verdi.
 
-64 MiB imajda bir boş küme kalmasına rağmen küçük dosya yazma
-yolu iki derlemede de `HATA sektor onbellegi siniri` verdi.
-Çekirdeğin sektör getirme döngüsü bu senaryoda 256 kayıtla sınırlı.
-Bu yolun daha büyük imajlara taşınması ve süreç kotası açık.
+64 MiB imajda bir boş küme kalınca önceki kapı iki derlemede
+`HATA sektor onbellegi siniri` verdi. Yalnız bütçe artırılınca
+her eksik sektörde baştan tarama 15 sn komut süresini aştı.
+Yazma planı şimdi tarama imlecini ve bulunan kümeleri saklıyor.
+Bütçe FAT kopyalarının sektör sayısına göre yükseliyor ve 4096
+sektörde sınırlanıyor. Son küme, ENOSPC ve silmeden sonra yazma,
+C ve self-host ile geçti. `fsck.fat -n`, iki FAT kopyası,
+FSInfo ve geri yazılan içeriği doğruladı. Eski 256 kayıt sınırı
+bir noktada geri getirildi ve iki tur rc=1 verdi. Süreç kaynak
+kotası Bölüm 6 işine ait.
 
 ## Bölüm 16 — Kabuk betikleri
 

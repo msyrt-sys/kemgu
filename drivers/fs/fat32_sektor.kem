@@ -1,5 +1,5 @@
 // İsteğe bağlı FAT32 okuma. Eksik sektör gerekli alanında döner; çağıran yükleyip tekrarlar.
-// Bellek-içi fat32_oku API'si değişmez. En çok 256 sektör, dosya/dizin başına 64 KiB.
+// Dosya/dizin başına 64 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari };
@@ -8,15 +8,28 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
 genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; ayrili: tam64; }
-genel yapı FatSektor { genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
+genel yapı FatTarama {
+    genel adet: tam32; genel ipucu: tam64; genel kume: tam64; genel bakilan: tam64;
+    genel kumeler: Dizi<tam64>; genel sonraki: tam64;
+}
+genel işlev fat_tarama_yeni() -> FatTarama {
+    ver FatTarama {adet:0,ipucu:-1,kume:0,bakilan:0,kumeler:[],sonraki:-1};
+}
+genel yapı FatSektor { genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
+    ver tamam(FatSektor { tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
+}
+// FAT kopyalarına ek olarak dizin, veri ve FSInfo sektörlerine yer ayır.
+genel işlev fat_sektor_butcesi(b: Fat32Bpb) -> tam32 {
+    değişken adet: tam64 = 256+b.fat_sektor*(b.fat_sayisi olarak tam64);
+    eğer adet>4096 { ver 4096; }
+    ver adet olarak tam32;
 }
 genel işlev fat_sektor_koy(s: &değişken FatSektor, lba: tam64, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer lba < 0 veya lba >= s.bpb.toplam_sektor veya dizi_boyut(veri) != 512 { ver hata("sektor araligi"); }
     için k: s.kayitlar { eğer k.lba == lba { ver hata("tekrar sektor"); } }
-    eğer dizi_boyut(s.kayitlar) >= 256 { ver hata("sektor onbellegi siniri"); }
+    eğer dizi_boyut(s.kayitlar) >= fat_sektor_butcesi(s.bpb) { ver hata("sektor onbellegi siniri"); }
     dizi_ekle(s.kayitlar,FatSektorKaydi { lba: lba, veri: veri }); ver tamam(doğru);
 }
 genel işlev fat_sektor_al(s: &değişken FatSektor, lba: tam64) -> sonuç<Dizi<dtam8>,metin> {

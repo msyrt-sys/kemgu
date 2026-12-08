@@ -2,7 +2,7 @@ kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar, ramfs_liste };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
-kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan };
 kullan drivers::fs::bagla::{ BagKaydi, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, bayt_sifir, yaz_u8 } olarak av_bayt;
@@ -73,7 +73,7 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
-        iken i<257 {
+        iken i<=fat_sektor_butcesi(k.bpb) {
             eşleş fat_yaz_plan(&değişken f,y.yol,islem) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {

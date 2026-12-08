@@ -16,14 +16,14 @@ from surec_kahin import SurecConsole
 
 def hazir(w):
     yol = w / 'doluluk.img'
-    # Sektör önbelleği sınırı içinde kalacak küçük, açık FAT32 biçimi.
-    hazirla(yol, gpt=True, toplam=24576)
+    hazirla(yol, gpt=True)  # 64 MiB ve bir küme başına bir sektör
     with yol.open('rb') as f:
         f.seek(2*512+16)
         kimlik, bas, bitis = struct.unpack('<16sQQ', f.read(32))
     nvme = Parti(yol, 1, bas, bitis-bas+1, kimlik, 2)
     veri = bytearray(nvme.read())
     fat = Fat(veri)
+    assert len(veri) == 64 * 1024**2 and len(fat.fat) // 512 > 256
     ayr, = struct.unpack_from('<H', veri, 14)
     ilk, son = 9, fat.count+1
     for k in range(ilk, son):
@@ -33,7 +33,7 @@ def hazir(w):
     while veri[kok]:
         kok += 32
     veri[kok:kok+12] = b'DOLGU   BIN\x20'
-    struct.pack_into('<HHI', veri, kok+24, 0x5c21, ilk, (son-ilk)*512)
+    struct.pack_into('<HHI', veri, kok+24, 0x5c21, ilk, (son-ilk)*fat.spc*512)
     for bilgi in (fat.info, fat.info+fat.backup):
         struct.pack_into('<II', veri, bilgi*512+488, 1, son)
     with yol.open('r+b') as f:
