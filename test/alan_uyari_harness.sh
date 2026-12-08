@@ -12,9 +12,9 @@ cd test/moduller || exit 2
 fail=0
 "$KEMGU" --check ana_alan_uyari.kem >/dev/null 2>&1; rc=$?
 [ $rc -eq 1 ] || { echo "🔴 --check rc=$rc (T045 hata olmalı → 1)"; fail=1; }
-d=$("$KEMGU" --checkdump ana_alan_uyari.kem 2>/dev/null | tr '\n' ' ')
+d=$("$KEMGU" --checkdump ana_alan_uyari.kem 2>/dev/null | tr -d '\r' | tr '\n' ' ')   # Windows: CRLF
 [ "$d" = "T045	6	42 T045	7	17 T045	8	19 " ] || { echo "🔴 T045 konumları beklenmedik: [$d] (beklenen 6:42 7:17 8:19)"; fail=1; }
-m=$("$KEMGU" --checkdump uy_mod.kem 2>/dev/null)
+m=$("$KEMGU" --checkdump uy_mod.kem 2>/dev/null | tr -d '\r')
 [ "$m" = "OK" ] || { echo "🔴 modül İÇİ erişim reddedildi: $m"; fail=1; }
 e=$("$KEMGU" --check ana_alan_uyari.kem 2>&1 >/dev/null)
 printf '%s\n' "$e" | grep -q 'uyari\[' && { echo "🔴 eski U045 uyarısı hâlâ basılıyor"; fail=1; }
