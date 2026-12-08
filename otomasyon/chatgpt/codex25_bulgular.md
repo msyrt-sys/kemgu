@@ -62,3 +62,12 @@ karesi çizilmeden önce çıkıyor. Açılış medyanı hedefi açık.
   metnini yasaklayan yardımcısını çağırıyordu. Bölüm 18'de doğru
   seri karşılaştırma kullanıldı. Düzeltilen iki konuk kapısı iki
   derleyicide geçti.
+
+## Son koşum öncesi düzeltmeler
+
+- Renklendirme birim testi `program15` altına alındı. Kökteki
+  `test/kapi_haritasi.tsv` içeriği aynı kaldı, yüzey belgesi
+  güncellendi. Yüzey, seçici ve renk birim denetimleri geçti.
+- `bul` komutunun argümansız kullanım metni boru hattında
+  işleniyor. Son koşumda iki derleyicide çıktı değişikliği
+  yakalandı, var olan metin korundu. `--sinir` ayrı kapıda sınandı.
