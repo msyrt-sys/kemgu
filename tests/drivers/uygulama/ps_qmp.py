@@ -12,7 +12,7 @@ from surec_kahin import SurecConsole
 
 
 def kos(w):
-    usb, nvme, sata = imajlar(w, {ad: (w / ad).read_bytes() for ad in ('hesap.elf','uyuyan.elf')})
+    usb, nvme, sata = imajlar(w, {ad: (w / ad).read_bytes() for ad in ('hesap.elf','surecden.elf')})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
         tablo = c.symbols['kdl_dilim_tablo']
@@ -45,7 +45,7 @@ def kos(w):
         bos = c.bos_cerceve()
         c.run('baslat hesap uzun &', b'pid=1\n')
         hesap_bos = c.bos_cerceve()
-        c.run('baslat uyuyan &', b'pid=2\n')
+        c.run('baslat surecden uzun-uyku &', b'pid=2\n')
         uyuyan_bos = c.bos_cerceve()
         bekle('uyuyan süreç', lambda: kayit(2), lambda r: r[0] == 5, sure=10, surec=p)
         ilk = cevrimler()
@@ -58,7 +58,7 @@ def kos(w):
             for pid, (pay, bayt, calisma, durum, ad) in satirlar.items():
                 assert bayt == bellek[pid] > 0 and 0 <= calisma <= son[pid]-ilk[pid], satirlar
                 assert pay == min(100, calisma*100//pencere), (pid, pay, calisma, pencere)
-                assert ad.endswith(('hesap.elf', 'uyuyan.elf')[pid-1]), ad
+                assert ad.endswith(('hesap.elf', 'surecden.elf')[pid-1]), ad
                 if pid == 1:
                     assert calisma > 0 and pay > 0 and durum in {'hazir','kosuyor'}, satirlar
                 else:
@@ -68,7 +68,7 @@ def kos(w):
         c.run('top', top_sonuc)
         c.run('sonlandir 2')
         assert c.bos_cerceve() == hesap_bos
-        c.run('bekle 2', b'[uyuyan.elf pid=2 SONLANDIRILDI: sonlandir (kullanici)]\n')
+        c.run('bekle 2', b'[surecden.elf pid=2 SONLANDIRILDI: sonlandir (kullanici)]\n')
         bekle('ilk süreç dilimi', kayit, lambda r: r[3] > 0, sure=10, surec=p)
         c.run('sonlandir 1')
         durum, pid, _, dilim = kayit()

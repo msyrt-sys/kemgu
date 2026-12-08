@@ -33,8 +33,8 @@ tur() (
         ps_qmp)
             python3 tests/qemu/surec_elf.py "$w/hesap.elf" \
                 --kaynak test/kullanici/hesap.kem --derleyici "$derleyici"
-            python3 tests/qemu/surec_elf.py "$w/uyuyan.elf" \
-                --kaynak tests/drivers/uygulama/top_uyuyan.kem --derleyici "$derleyici" ;;
+            python3 tests/qemu/surec_elf.py "$w/surecden.elf" \
+                --kaynak test/kullanici/surecden.kem --derleyici "$derleyici" ;;
     esac
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/qemu \
         python3 "${DALGA24_KABUK_KAHIN:-$kahin}" "$w"
