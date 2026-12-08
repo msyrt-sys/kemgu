@@ -62,3 +62,10 @@
 - Mevcut istemci ve sunucu kapısı iki derlemede yeşil.
 - Yeni kapıda aynı sokette iki yanıt ve 3001 tik sonra boşta FIN görüldü.
   1000 tiklik zaman aşımı sabotajı iki derlemede de kırmızı.
+
+## Bölüm 12 — USB depolama
+
+- 64 MiB yazma/okuma ve SHA-256, C/self-host QEMU'da geçti. QEMU BOT
+  izinde toplu komut 64 KiB. İlk olay yoklaması 125 µs aralığa inince
+  iki tekrarın ikisinde de C ve self-host yazma/okuma süreleri düştü.
+- USB qtest ve zaman bütçesi yeşil. Tek bayt sabotajı iki derlemede kırmızı.

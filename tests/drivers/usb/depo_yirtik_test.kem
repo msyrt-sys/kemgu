@@ -24,11 +24,31 @@ işlev dene(kisa: mantıksal, kalici: mantıksal, faz: mantıksal) -> mantıksal
         }
     } }
 }
+işlev bekleme_butcesi() -> mantıksal {
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,129,0) { hata(e) => { ver yanlış; } tamam(v) => {
+        değişken s: UsbDepo = v; s.t=4;
+        değişken y: GcYanit = gc_bos(); y.baytlar=bayt_sifir(16);
+        değişken toplam: tam32=0;
+        iken toplam<=999000 {
+            eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => { } _ => { ver yanlış; } }
+            eşleş usb_depo_adim(&değişken s,y) {
+                GcIstek::Bekle(us) => {
+                    değişken beklenen: tam32=1000; eğer toplam<1000 { beklenen=125; }
+                    eğer us!=beklenen { ver yanlış; } toplam=toplam+us;
+                }
+                GcIstek::Hata(e) => { ver toplam==999000 ve metin_esit(e,"usb zaman asimi"); }
+                _ => { ver yanlış; }
+            }
+        }
+        ver yanlış;
+    } }
+}
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     eğer değil dene(yanlış,yanlış,doğru) { h=h+1; }
     eğer değil dene(doğru,yanlış,doğru) { h=h+1; }
     eğer değil dene(yanlış,doğru,doğru) { h=h+1; }
     eğer değil dene(yanlış,yanlış,yanlış) { h=h+1; }
+    eğer değil bekleme_butcesi() { h=h+1; }
     ver h;
 }

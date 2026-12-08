@@ -1,5 +1,6 @@
 """Üç gerçek QEMU depolama aygıtında 64 MiB FAT32 akışı."""
 import argparse
+from collections import Counter
 import hashlib
 from pathlib import Path
 import re
@@ -73,32 +74,51 @@ def sayac(q, alan):
     return {stat['device']: stat['stats'][alan] for stat in q.call('query-blockstats') if 'device' in stat}
 
 
-def kos(w):
+def usb_iz_boylari(iz, kip):
+    bayrak = '00' if kip == 'yaz' else '80'
+    satirlar = iz.read_text(encoding='utf-8')
+    boylar = Counter(int(n) for n in re.findall(
+        rf'usb_msd_cmd_submit .*flags 0x000000{bayrak}, len 10, data-len (\d+)', satirlar))
+    assert sum(boy * adet for boy, adet in boylar.items()) >= BOY, (kip, boylar)
+    assert all(0 <= boy <= 65536 for boy in boylar), (kip, boylar)
+    print(f'USB BOT {kip} bayt:adet', ' '.join(f'{n}:{boylar[n]}' for n in sorted(boylar)),
+          flush=True)
+
+
+def kos(w, yalniz_usb=False):
     usb = usb_hazirla(w, {'buyuk.elf': (w/'buyuk.elf').read_bytes()})
     sata, nvme, usb2 = (buyuk_bolum(w/f'B16-{ad}.img') for ad in ('sata', 'nvme', 'usb'))
-    secenekler = {'usb2': usb2, 'ram': '384M', 'ag_aygitlari': ('-nic', 'none')}
+    aygitlar = AYGITLAR[2:] if yalniz_usb else AYGITLAR
     esp_ozet = hashlib.sha256(usb[0].read()).digest()
     for kip in ('yaz', 'oku'):
-        with boot(w, usb[0], nvme, sata, **secenekler) as (q, p, seri):
+        ag = ('-nic', 'none')
+        iz = w / f'usb-bot-{kip}.log'
+        if yalniz_usb:
+            ag += ('-trace', f'enable=usb_msd_cmd_submit,file={iz}')
+        with boot(w, usb[0], nvme, sata, usb2=usb2, ram='384M', ag_aygitlari=ag) as (q, p, seri):
             c = SurecConsole(w, q, p, seri)
             if kip == 'yaz':
-                for ad, _, _ in AYGITLAR:
+                for ad, _, _ in aygitlar:
                     c.run(f'bagla --yazilabilir {ad}')
             alan = 'wr_bytes' if kip == 'yaz' else 'rd_bytes'
             once = sayac(q, alan)
             bos = c.bos_cerceve()
-            komut(c, kip, AYGITLAR[:2])
-            assert c.bos_cerceve() == bos, (kip, 'iki akışın çerçeveleri')
+            if not yalniz_usb:
+                komut(c, kip, AYGITLAR[:2])
+                assert c.bos_cerceve() == bos, (kip, 'iki akışın çerçeveleri')
             komut(c, kip, AYGITLAR[2:])
             assert c.bos_cerceve() == bos, (kip, 'USB akışının çerçeveleri')
             sonra = sayac(q, alan)
-            for ad, aygit, _ in AYGITLAR:
+            for ad, aygit, _ in aygitlar:
                 assert sonra[aygit] - once[aygit] >= BOY, (ad, alan, once, sonra)
             if kip == 'yaz':
                 komut(c, 'sinir', AYGITLAR[2:])
                 c.run('sync')
             c.shutdown()
-    for part, (ad, _, tohum) in zip((sata, nvme, usb2), AYGITLAR):
+        if yalniz_usb:
+            usb_iz_boylari(iz, kip)
+    bolumler = (usb2,) if yalniz_usb else (sata, nvme, usb2)
+    for part, (ad, _, tohum) in zip(bolumler, aygitlar):
         fat = Fat(part.read())
         icerik = fat.get('/'+DOSYA)
         ozet = hashlib.sha256(icerik).hexdigest()
@@ -112,4 +132,6 @@ def kos(w):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin', type=Path)
-    kos(parser.parse_args().dizin.resolve())
+    parser.add_argument('--yalniz-usb', action='store_true')
+    sec = parser.parse_args()
+    kos(sec.dizin.resolve(), sec.yalniz_usb)

@@ -212,3 +212,24 @@ FIN görüldüğünü ölçtü. Ardından yeni bir istekte açık `Connection: c
 kapanışı geçti. QEMU pcap'te yalnız iki TCP bağlantısı açıldı.
 Zaman aşımını 1000 tike indiren üç değişiklik iki derlemede de
 1000 tik, kâhin rc=1 verdi.
+
+## Bölüm 12 — USB depolama
+
+| Derleyici | Taban yaz/oku (sn) | Yeni yaz/oku (sn) | Yeni tekrar (sn) |
+|---|---:|---:|---:|
+| C | 1,253 / 0,935 | 0,214 / 0,152 | 0,234 / 0,153 |
+| Self-host | 1,722 / 1,344 | 0,849 / 0,553 | 0,834 / 0,615 |
+
+`calistir_usb_yuk` gerçek QEMU USB diskine 64 MiB yazar, sistemi
+kapatıp tekrar açar ve dosyayı okur. QEMU BOT izi, her derlemede
+yazma koşumunda 1037 ve okuma koşumunda 1034 adet 64 KiB komut
+gösterdi. Sayıya dosya sistemi ve açılış trafiği dahildir.
+İlk milisaniyede olay halkasını 125 µs aralıkla yoklayınca tabloda
+görülen süreler düştü. Ardından önceki 1 ms aralık korunur.
+Bekleme toplam sınırı 999 ms, BOT komut boyları ve doğrulamalar aynı.
+
+Üç koşum çifti, `fsck.fat` ve SHA-256
+`a711c42af236026fde48002ee62604b473e58e87d2cce521ce0ab937c212fc7f`
+ile geçti. Hız sınırlı gerçek USB QEMU qtest kapısı ve iki sürücü
+testi C/self-host ile geçti. Yazılan parçanın son baytını sıfırlayan
+kopyada iki derleme de okurken konuk çıkış kodu 16 ve kâhin rc=1 verdi.
