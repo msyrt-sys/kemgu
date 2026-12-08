@@ -321,3 +321,21 @@ iki süreç 14.721.024 bayt yer tuttu ve bitişte çerçeveler iade
 edildi. `ps` durum, dilim ve kayıt iadesi karşılaştırmaları geçti.
 Bellek hesabına tek bir 4096 baytlık sayfa ekleyen sabotaj
 C ve self-host ile rc=1 verdi.
+
+## Bölüm 19 — ARM kabuk envanteri
+
+Dalga 23 Bölüm 4–10'un karşılığı, ARM KVM ve GICv3 ile C ve
+self-host `calistir_kem_os_arm_ag` çıktılarından yeniden denetlendi.
+
+| Özellik | ARM gözlemi | Kâhin |
+|---|---|---|
+| `<`, `>`, `>>` ve üç aşamalı boru | Çalışıyor | Seri çıktı, FAT kopyaları ve ESP'nin SHA-256 özeti |
+| Betik, `-e`, ortam, `$?`, `/ev/.kabukrc` | Çalışıyor | Başlangıç çıktısı, hata sonrası çıkış kodu ve devam durumu |
+| Betik koşulu, döngü ve argümanlar | x86'da vardı, ARM yürütücüsü satırlarla ilerliyordu | Bölüm 20 KVM kapısında aynı blok dili |
+| `wc`, `head`, `tail`, `sort`, `uniq`, `grep`, `diff` | Çalışıyor | Türkçe UTF-8 girdide GNU araçları |
+| `find`, `cp -r`, `rm -r`, `df`, `du` | Çalışıyor | Konuk çıktı dizisi ve bağımsız FAT ağacı |
+| `duzenle` arama, satıra git, geri al, kaydet, çık | Çalışıyor | PL011 girdisi ve FAT dosyası |
+| `duzenle` pano ve belge tamponları | Bölüm 17 ile çalışıyor | PL011 girdisi, geri alma ve UTF-8 dosyası |
+| `duzenle` harf duyarlılığı, değiştir ve yinele | x86 arayüzünde vardı | Bölüm 20 KVM kapısında düzenleme ve FAT baytları |
+| `&`, `isler`, `onplan`, `sonlandir` | Çalışıyor | Tamponlanmış çıktı, iptal kodu 130, işlem ortasında dosya durumu |
+| Türkçe FAT32 uzun adlar | Çalışıyor | UTF-16 uzun dizin girdisi ve `fsck.fat -n` |

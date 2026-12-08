@@ -116,3 +116,9 @@
 - C/self-host QMP, tek ve iki vCPU'da yürüyen ile uyuyan süreçleri,
   çerçeve hesabını ve iadesini doğruladı. Belleği bir sayfa fazla
   gösteren sabotaj iki derlemede kırmızı.
+
+## Bölüm 19 — ARM envanteri
+
+- Dalga 23 Bölüm 4–10, iki ARM KVM derlemesinin kapılarıyla
+  karşılaştırıldı. Betik blokları ve düzenleyicinin bazı kısayolları
+  Bölüm 20 için kaydedildi.
