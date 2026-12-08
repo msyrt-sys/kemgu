@@ -97,17 +97,23 @@ işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
         x=x+1;
     }
 }
+işlev ke_kaydir(ke: &değişken KabukEkran,satir: SatirDuzenleyici,adim: tam32) {
+    eğer değil ke.var veya adim==0 { ver; }
+    değişken yeni: tam32=ke.geriye+adim;
+    eğer yeni<0 { yeni=0; }
+    eğer yeni>ke.k.gecmis_boy { yeni=ke.k.gecmis_boy; }
+    eğer yeni==ke.geriye { ver; }
+    ke.geriye=yeni;
+    eğer yeni==0 { konsol_tumu_kirli(&değişken ke.k); }
+    ke_ciz(ke); ke_girdi(ke,satir);
+}
 işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHamOlay) -> mantıksal {
     eğer değil ke.var veya o.bas==0 { ver yanlış; }
     // E0 49 ve E0 51, klavye sürücüsünde 329 ve 337 olur.
     eğer (o.degistirici&1)!=0 ve (o.kod==329 veya o.kod==337) {
         değişken adim: tam32=ke.k.satirlar;
         eğer o.kod==337 { adim=0-adim; }
-        ke.geriye=ke.geriye+adim;
-        eğer ke.geriye<0 { ke.geriye=0; }
-        eğer ke.geriye>ke.k.gecmis_boy { ke.geriye=ke.k.gecmis_boy; }
-        eğer ke.geriye==0 { konsol_tumu_kirli(&değişken ke.k); }
-        ke_ciz(ke); ke_girdi(ke,satir); ver doğru;
+        ke_kaydir(ke,satir,adim); ver doğru;
     }
     eğer ke.geriye>0 ve (o.unicode!=0 veya o.kod==1 veya o.kod==28 veya o.kod==284 veya o.kod==14 veya kt_kisayol(o)!=0) {
         ke.geriye=0; konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke);
@@ -4232,6 +4238,20 @@ işlev kabuk_fare(ke: &değişken KabukEkran, fd: &değişken FareDurumu, im: &d
   b=ps2_kesme_fare_oku();
  }
 }
+işlev kabuk_usb_fare(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &değişken EkranFare,x: &değişken XhciDurum,xb: tam64) {
+    değişken indeks: tam32=bh_fare();
+    eğer indeks<0 veya değil ke.var { ver; }
+    eğer bh_gonder(x,xb,indeks,1)<0 veya bh_durum(1)!=2 { ver; }
+    eşleş hid_fare_rapor(bh_rapor(1)) {
+        hata(e) => { }
+        tamam(o) => {
+            ekran_fare_sil(ke.e,im);
+            ke_kaydir(ke,satir,o.dz*3);
+            eğer o.dx!=0 veya o.dy!=0 { ekran_fare_hareket(ke.e,im,ksv_hareket(o.dx),ksv_hareket(o.dy)); }
+            değilse { ekran_fare_ciz(ke.e,im); }
+        }
+    }
+}
 işlev kt_kisayol(o: TusHamOlay) -> tam32 {
     eğer (o.degistirici&14)!=2 { ver 0; }
     eğer o.kod==30 { ver SATIR_BAS; }
@@ -4318,6 +4338,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 değişken kos: mantıksal = yanlış;
                 eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ke_arka_girdi(ke,satir,&değişken im);
+                kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 eğer değil kos { güvensiz { eğer kap_lapic != 0 { ks_hlt(); } değilse { kem_bekle_us(50); } } }
                 ag_al(); bh_olaylar();
             }
@@ -4326,13 +4347,17 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             iken ks_etkin_mi() ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
                 değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
                 ke_arka_girdi(ke,satir,&değişken im);
+                kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 eğer değil kos { ks_hlt(); }
             }
             eğer değil ks_etkin_mi() {
-                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() { ks_hlt(); ag_al(); bh_olaylar(); }
+                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
+                    ks_hlt(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                }
             }
         }
         kabuk_fare(ke,&değişken fd,&değişken im);
+        kabuk_usb_fare(ke,satir,&değişken im,x,xb);
         değişken k1: tam64 = ps2_kesme_kayip(yanlış);değişken k12: tam64 = ps2_kesme_kayip(doğru);değişken kh: tam64 = ps2_kesme_hata_oku();
         eğer k1 != kayip1 veya k12 != kayip12 veya kh != irqhata {
             kap_dok("PS2_KAYIP",k1,k12,kh);kayip1=k1;kayip12=k12;irqhata=kh;

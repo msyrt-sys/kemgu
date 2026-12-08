@@ -44,3 +44,7 @@
 ## Bölüm 7 — Hub arkasında ortam değişimi
 
 - Yeni aygıt bağlandığında dosya görünümünün nesli ilerler. İki seviyeli QEMU hub kâhini aynı porta farklı USB disk takar, eski dosyanın dönmediğini, kardeş klavyenin çalıştığını ve ortamın değişmediğini denetler.
+
+## Bölüm 8 — USB tekerleği
+
+- x86 kabuğu USB fare raporlarını bekleme sırasında işler. Dikey tekerlek üç satır kaydırır ve gerçek GOP kareleri ile doğrulanır. Yatay HID kaydırma açık.
