@@ -26,3 +26,8 @@
 
 - FAT dizin kopyası için kapasite baştan ayrıldı. Tek, tam hizalı bir veri parçası yeniden kopyalanmadan döndürülüyor.
 - C, taban → sonraki QEMU örneği. Açılış 3471,7 → 3668,5 ms. ls 21,280 → 11,981 ms; cat 19,914 → 20,688 ms; cp 21,189 → 22,167 ms. Komut ölçümü QMP Enter yolunu içerir. Açılış, cat ve cp hızlanması doğrulanmadı.
+
+## Bölüm 4 — Derin dosya yolları
+
+- Kabuk satır sınırı 1024 Unicode kod noktası. Geçmiş, 64 KiB içinde kalan en yeni komutları koruyor.
+- Self-host QEMU'da dokuz dizin, 255 baytlık ad, 256 bayt reddi ve göreli yol gezintisi geçti. Python FAT okuyucusu ve fsck.fat doğruladı. mtools konakta yok.

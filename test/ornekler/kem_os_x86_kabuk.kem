@@ -1179,7 +1179,7 @@ işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonu�
     }
     eğer dizi_boyut(bulunan) == 0 { ver tamam(yanlış); }
     eğer dizi_boyut(bulunan) > 1 { için ad: bulunan { ekran_cift_yaz(ad); } }
-    eğer dizi_boyut(s.kodlar)+ortak-on > 256 { ver hata("komut uzun"); }
+    eğer dizi_boyut(s.kodlar)+ortak-on > s.kod_siniri { ver hata("komut uzun"); }
     değişken yeni: Dizi<tam32> = []; i=0;
     iken i < s.imlec { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
     değişken j: tam32 = on; iken j < ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
@@ -3423,10 +3423,18 @@ işlev kd_gecmis(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici,kaydet
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/.gecmis"};
     eğer kaydet {
         eğer değil bol.yazilabilir { ver tamam(yanlış); }
-        eşleş kd_satir_baytlari(s.gecmis,s.sinir*1025,"gecmis boyutu") { hata(e)=>{ver hata(e);} tamam(b)=>{ver kd_kayit_yaz(d,y,b);} }
+        // 64 KiB dolduğunda en yeni komutları koru.
+        değişken bas: tam32=dizi_boyut(s.gecmis);
+        değişken kalan: tam32=65536;
+        iken bas>0 ve metin_uzunluk(dizi_al(s.gecmis,bas-1))<kalan {
+            değişken adet: tam32=metin_uzunluk(dizi_al(s.gecmis,bas-1))+1;
+            kalan=kalan-adet; bas=bas-1;
+        }
+        değişken kayitlar: Dizi<metin> = [];
+        iken bas<dizi_boyut(s.gecmis) { dizi_ekle(kayitlar,dizi_al(s.gecmis,bas)); bas=bas+1; }
+        eşleş kd_satir_baytlari(kayitlar,65536,"gecmis boyutu") { hata(e)=>{ver hata(e);} tamam(b)=>{ver kd_kayit_yaz(d,y,b);} }
     }
-    // Bir komutta en çok 256 Unicode kod noktası ile satır sonu bulunur.
-    eşleş kv_tum(d,y,s.sinir*1025) { hata(e)=>{
+    eşleş kv_tum(d,y,65536) { hata(e)=>{
         eğer bm_esit(e,"bulunamadi") { ver tamam(yanlış); }
         ver hata(e);
     } tamam(b)=>{
@@ -3438,7 +3446,7 @@ işlev kd_gecmis(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici,kaydet
                 eğer i>ilk {
                     eğer dizi_boyut(kayit)>=s.sinir { ver hata("gecmis satir siniri"); }
                     değişken kodlar: Dizi<tam32> = utf8_bayt_coz(b,ilk,i-ilk);
-                    eğer dizi_boyut(kodlar)>256 { ver hata("gecmis komut uzunlugu"); }
+                    eğer dizi_boyut(kodlar)>s.kod_siniri { ver hata("gecmis komut uzunlugu"); }
                     dizi_ekle(kayit,utf8_kodla(kodlar));
                 }
                 ilk=i+1;
@@ -4238,7 +4246,8 @@ işlev kt_satir(o: TusHamOlay) -> TusOlayi {
     ver TusOlayi::Yok;
 }
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
-    değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni(); satir.sinir=64;
+    değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
+    satir.sinir=64; satir.kod_siniri=1024;
     eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
     güvensiz { değişken gp: *KabukEkran = ke olarak *KabukEkran; ksv_ekran_adr=gp olarak tam64; }
     değişken fd: FareDurumu = fare_yeni(ps2_teker_var());değişken im: EkranFare = ekran_fare_yeni();
