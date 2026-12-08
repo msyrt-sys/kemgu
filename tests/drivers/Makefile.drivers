@@ -20,7 +20,7 @@ RT     := build/kdl_runtime.o build/kdl_runtime_mmio.o
 DTESTS := tests/drivers/virtio
 
 .PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test \
-	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap
+	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap calistir_tcp_coklu _calistir_tcp_coklu
 
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
@@ -51,6 +51,12 @@ calistir_tcp_kayip_pcap:
 
 _calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
+
+calistir_tcp_coklu:
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_tcp_coklu
+
+_calistir_tcp_coklu: $(X86_KAHIN_ON)
+	@bash tests/drivers/ag/tcp_coklu_harness.sh
 
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)

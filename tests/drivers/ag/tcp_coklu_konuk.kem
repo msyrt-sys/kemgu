@@ -1,0 +1,29 @@
+// Sekiz örnek aynı anda kabuktan başlatılır; kimlik her akışın baytlarını ayırır.
+işlev coklu_bayt(no: tam64,i: tam64) -> tam32 {
+    // Konak kâhiniyle ortak dizi: (no * 13 + i * 37 + i // 251) & 255.
+    ver ((no*13+i*37+i/251)&255) olarak tam32;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 1; }
+    değişken no: tam64=kag_sayi(sis_argv(argv,1),8);
+    değişken port: tam64=kag_sayi(sis_argv(argv,2),65535);
+    eğer no<0 veya port<1 { ver 1; }
+    değişken p: tam64=kag_ayir(8193); eğer p==0 { ver 2; }
+    değişken fd: tam64=kag_bagla_sureli("10.0.2.2",port,1,45000); eğer fd<0 { ver 3; }
+    değişken i: tam64=0;
+    iken i<8193 { sis_bayt_koy(p+i,coklu_bayt(no,i)); i=i+1; }
+    eğer kag_hepsini_yaz(fd,p,8193)!=8193 veya sis_yazmayi_kapat(fd)!=0 { ver 4; }
+    eğer sis_soket_secenek(fd,4,45000)!=0 { ver 5; }
+    i=0;
+    iken i<8193 {
+        değişken n: tam64=sis_al(fd,p+i,8193-i);
+        eğer n<=0 { ver 5; } i=i+n;
+    }
+    i=0;
+    iken i<8193 {
+        eğer sis_bayt_al(p+i)!=coklu_bayt(no,8192-i) { ver 6; } i=i+1;
+    }
+    eğer sis_al(fd,p,1)!=0 veya sis_kapat(fd)!=0 { ver 7; }
+    kag_satir(metin_birlestir("COKLU OK ",tam_metin(no)));
+    ver 0;
+}

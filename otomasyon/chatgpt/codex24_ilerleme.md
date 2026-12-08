@@ -44,3 +44,9 @@
 - 64 MiB okuma denetimi aynı baytları tam64 sözcüklerle
   karşılaştırıyor. Son bayt sabotajı iki derleyicide de
   kırmızı. Kapsam denetimi fazladan kapı sabotajını yakaladı.
+
+## Bölüm 8 — Eşzamanlı TCP
+
+- C ve self-host x86 QEMU'da 8 eşzamanlı akış, dokuzuncu başlatma
+  sınırı ve iş toplandıktan sonra yuva kullanımı doğrulandı.
+- Tek bayt sabotajı iki derlemede de kırmızı. ChatGPT köprüsü yeşil.

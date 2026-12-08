@@ -1,5 +1,7 @@
 # Dalga 24 bulguları
 
+Bölüm 4-7 ve 11 Claude'a devredildi
+
 ## Başlangıç
 
 Çalışma dalı `codex/dalga24`, görev commit'i `6fd7d8c3` ve çalışma tabanı
@@ -170,3 +172,19 @@ MAKEFILES="$PWD/tests/drivers/Makefile.oncelik" \
 
 Tam takım günlükleri `build/dalga24/bolum03/taban` ve
 `build/dalga24/bolum03/ayrik` altında.
+
+## Bölüm 8 — Eşzamanlı TCP
+
+`calistir_tcp_coklu`, sekiz ayrı kullanıcı sürecini gerçek x86 QEMU
+kabuğunda başlatıyor. Her eş 8193 bayt gönderiyor ve 8193 bayt alıyor.
+Yükler kimliğe göre değişiyor. Konak yanıtları iki turda gönderiyor.
+İlk turdan önce QMP sekiz etkin yuva ölçtü. Dokuzuncu süreç bu noktada
+`surec tablosu dolu` döndürdü. Sekiz iş `bekle` ile toplandıktan sonra
+dokuzuncu akış başarıyla tamamlandı. İki TCP yuva ve çerçeve iadesi
+denetimiyle birlikte pcap'te dokuz farklı SYN ve iki yönde FIN görüldü.
+
+İlk denemede arka plan yönlendirmesi kabuk tarafından reddedildi.
+İkinci denemede `bekle` olmadan biten işlerin süreç tablosunda kaldığı
+görüldü. Üçüncü deneme C ve self-host ile geçti. Dokuzuncu yanıtın son
+baytı değiştirilen kopya iki derleyicide de konuk çıkış kodu 6 ve
+kâhin rc=1 verdi. ChatGPT köprüsünde kart + 173 test geçti.
