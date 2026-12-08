@@ -31,3 +31,8 @@
 
 - Kabuk satır sınırı 1024 Unicode kod noktası. Geçmiş, 64 KiB içinde kalan en yeni komutları koruyor.
 - Self-host QEMU'da dokuz dizin, 255 baytlık ad, 256 bayt reddi ve göreli yol gezintisi geçti. Python FAT okuyucusu ve fsck.fat doğruladı. mtools konakta yok.
+
+## Bölüm 5 — Taşıma ve kopyalama ilerlemesi
+
+- mv için mevcut bir hedef dizini seçilebilir. cp -r --ilerleme, başarılı her adımın sayacını gösterir.
+- C ve self-host QEMU'da iki dizin arasında taşıma, var olan hedefi koruma, kaynak ve kopya içeriği ile FAT bütünlüğü geçti.
