@@ -21,3 +21,8 @@
 - 64 MiB okuma yolunda tam FAT tahsisi yerine en çok 64 KiB FAT penceresi kullanılıyor. Ardışık veri kümeleri aynı blok planında kalıyor.
 - USB QEMU'da C ve self-host için bayt karşılaştırması ve disk SHA-256 kapısı geçti. C okuma tabanı 0,225 sn; pencere ile 0,173 ve 0,226 sn ölçüldü. Kalıcı bir süre iyileşmesi doğrulanmadı.
 - Son FAT girdisini kendisine bağlayan negatif imaj senaryosu eklendi.
+
+## Bölüm 3 — Açılış ve dosya komutu ölçümü
+
+- FAT dizin kopyası için kapasite baştan ayrıldı. Tek, tam hizalı bir veri parçası yeniden kopyalanmadan döndürülüyor.
+- C, taban → sonraki QEMU örneği. Açılış 3471,7 → 3668,5 ms. ls 21,280 → 11,981 ms; cat 19,914 → 20,688 ms; cp 21,189 → 22,167 ms. Komut ölçümü QMP Enter yolunu içerir. Açılış, cat ve cp hızlanması doğrulanmadı.

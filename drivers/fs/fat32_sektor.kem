@@ -141,7 +141,7 @@ genel işlev fat_sektor_listele(s: &değişken FatSektor, yol: metin) -> sonuç<
         eğer değil k.dizin_mi { ver hata("dizin degil"); } eşleş liste(s,k.ilk_kume) {
             hata(e)=>{ver hata(e);} tamam(xs)=>{
                 // Genel çağıran sonuç dizisini değiştirebilir; önbelleğin dizisini paylaşma.
-                değişken kopya: Dizi<DizinGirdisi> = [];
+                değişken kopya: Dizi<DizinGirdisi> = dizi_olustur(dizi_boyut(xs));
                 için g: xs { dizi_ekle(kopya,g); } ver tamam(kopya);
             }
         }

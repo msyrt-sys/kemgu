@@ -35,12 +35,15 @@ işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g
     kv_bag_guncelle(f,k);
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş kv_parcalar(d,k,f,g,ofs,n) { hata(e) => { ver hata(e); } tamam(ps) => {
-        değişken out: Dizi<dtam8> = [];
+        değişken out: Dizi<dtam8> = dizi_olustur(n);
         için p: ps {
             eğer p.lba < 0 veya p.lba >= k.bpb.toplam_sektor veya (p.sektor olarak tam64) > k.bpb.toplam_sektor-p.lba {
                 ver hata("bolum disi okuma");
             }
             eşleş kd_oku(d,k.indeks,k.bolum.bas+p.lba,p.sektor) { hata(e) => { ver hata(e); } tamam(b) => {
+                eğer p.bas == 0 ve dizi_boyut(ps) == 1 ve p.bayt == dizi_boyut(b) {
+                    ver tamam(b);
+                }
                 değişken i: tam32 = 0;
                 iken i < p.bayt {
                     dizi_ekle(out,(oku_u8(b,p.bas+i)&255) olarak dtam8);
