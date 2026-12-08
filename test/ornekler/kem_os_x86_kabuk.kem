@@ -36,9 +36,10 @@ kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 // Bare-metal xHCI + BOT: FAT32 metadata'sı ve dosya sektörleri ayrı okunur.
 // Python kâhini: tests/qemu/fat_yazici.py; 1300 bayt, üç küme.
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris, xhci_uc_halkasi };
 kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
+kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
@@ -3482,6 +3483,7 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(ad,"bekle") { ekran_cift_yaz("bekle <pid> süreç sonlanınca çıkış kodunu toplar."); ver tamam(doğru); }
     eğer bm_esit(ad,"isler") { ekran_cift_yaz("isler arka plandaki işlerin numarasını ve durumunu listeler."); ver tamam(doğru); }
     eğer bm_esit(ad,"onplan") { ekran_cift_yaz("onplan %N işi ön plana alır ve çıkış kodunu toplar."); ver tamam(doğru); }
+    eğer bm_esit(ad,"seri") { ekran_cift_yaz("seri USB aygıtını gösterir. seri oku veya seri yaz <metin> ile aktarım yapar."); ver tamam(doğru); }
     eğer bm_esit(ad,"top") { ekran_cift_yaz("top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer."); ver tamam(doğru); }
     eğer bm_esit(ad,"ps") { ekran_cift_yaz("ps süreç durumlarını listeler."); ver tamam(doğru); }
     eğer bm_esit(ad,"duzen") { ekran_cift_yaz("duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir."); ver tamam(doğru); }
@@ -3623,6 +3625,103 @@ işlev kd_top(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değişk
     }
 }
 
+küresel değişken bs_zil: tam64=0;
+küresel değişken bs_paket: tam64=0;
+küresel değişken bs_ftdi: mantıksal=yanlış;
+işlev kd_seri_denetim(x: &değişken XhciDurum,bar: tam64,i: tam32,istek: sonuç<Dizi<dtam8>,metin>,veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    bh_yonet_bas(x);
+    eşleş istek { hata(e) => { ver hata(e); } tamam(p) => {
+        eşleş xhci_kontrol_yaz(x,i,p,veri) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    } }
+    ver bd_xsur(bar,x);
+}
+işlev kd_seri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
+    güvensiz { eğer bs_kayit!=0 { ver tamam(doğru); } }
+    eğer bar==0 veya değil bh_halka_etkin() { ver hata("USB seri aygiti yok"); }
+    değişken i: tam32=0;
+    için a: x.aygitlar {
+        eğer a.yuva!=0 {
+            eşleş usb_seri_uclari(a.kimlik,a.yapi,a.ham_yapi) { hata(e) => {} tamam(u) => {
+                // QEMU FTDI soket arka ucu doğrudan bayt taşır.
+                eğer değil u.ftdi {
+                    değişken bos: Dizi<dtam8> = [];
+                    eşleş kd_seri_denetim(x,bar,i,usb_setup(33,32,0,u.denetim,7),usb_acm_satir()) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    eşleş kd_seri_denetim(x,bar,i,usb_setup(33,34,3,u.denetim,0),bos) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
+                değişken g: UsbUc=u.giris; değişken c: UsbUc=u.cikis;
+                değişken gh: tam64=xhci_uc_halkasi(a.yapi,a.ecm,g,a.dma)-a.dma;
+                değişken ch: tam64=xhci_uc_halkasi(a.yapi,a.ecm,c,a.dma)-a.dma;
+                güvensiz {
+                    bs_zil=bar+x.c.dboff+(a.yuva olarak tam64)*4;
+                    bs_ftdi=u.ftdi; bs_paket=g.paket_bayt olarak tam64; bs_kayit=a.dma+12544;
+                    memset(bs_kayit olarak *tam8,0,128);
+                    be_uc(bs_kayit,a,c.adres,ch,126976);
+                    be_uc(bs_kayit+64,a,g.adres,gh,127488);
+                }
+                ver tamam(doğru);
+            } }
+        }
+        i=i+1;
+    }
+    ver hata("USB seri aygiti yok");
+}
+çıplak işlev kd_seri_bekle(r: tam64,son: tam64) -> tam64 {
+    iken kem_mmio_oku64(r)==1 ve kem_tik_oku()<son ve bh_kok_bekliyor==0 {
+        bh_olaylar(); kem_bekle_us(50);
+    }
+    ver kem_mmio_oku64(r);
+}
+işlev kd_seri(x: &değişken XhciDurum,bar: tam64,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=kd_bosluk(arg);
+    değişken kip: metin=kd_bas(arg,i);
+    değişken veri: metin=kd_kalan(arg,i);
+    değişken boy: tam32=metin_uzunluk(veri);
+    eğer (bm_esit(kip,"yaz") ve (boy<1 veya boy>256)) veya
+        (değil bm_esit(kip,"yaz") ve değil bm_esit(arg,"oku") ve metin_uzunluk(arg)!=0) {
+        ver hata("seri [oku | yaz <metin>]");
+    }
+    eşleş kd_seri_sec(x,bar) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    güvensiz {
+        eğer metin_uzunluk(arg)==0 {
+            eğer bs_ftdi { ekran_cift_yaz("USB SERI FTDI"); }
+            değilse { ekran_cift_yaz("USB SERI CDC ACM"); }
+            ver tamam(doğru);
+        }
+        değişken r: tam64=bs_kayit;
+        değişken son: tam64=kem_tik_oku()+100;
+        eğer bm_esit(kip,"yaz") {
+            değişken durum: tam64=kd_seri_bekle(r,son);
+            eğer durum==1 { ver hata("USB seri yazma zaman asimi"); }
+            eğer durum<0 { ver hata("USB seri yazma"); }
+            değişken p: tam64=kem_mmio_oku64(r+32); i=0;
+            iken i<boy { kem_fiz_yaz8(p+(i olarak tam64),metin_bayt(veri,i) olarak tam32); i=i+1; }
+            bh_toplu_iste(bs_zil,r,boy olarak tam64);
+            eğer kd_seri_bekle(r,son)!=2 veya kem_mmio_oku64(r+40)!=(boy olarak tam64) { ver hata("USB seri yazma"); }
+            ver tamam(doğru);
+        }
+        r=r+64;
+        değişken bas: tam64=0;
+        eğer bs_ftdi { bas=2; } // FTDI'da her USB paketinin ilk iki baytı durum.
+        iken kem_tik_oku()<son ve bh_kok_bekliyor==0 {
+            değişken durum: tam64=kem_mmio_oku64(r);
+            eğer durum==0 { bh_toplu_iste(bs_zil,r,bs_paket); }
+            durum=kd_seri_bekle(r,son);
+            eğer durum<0 { ver hata("USB seri okuma"); }
+            eğer durum==2 {
+                değişken n: tam64=kem_mmio_oku64(r+40);
+                kem_mmio_yaz64(r,0);
+                eğer n<bas { ver hata("USB seri paket boyu"); }
+                eğer n>bas {
+                    değişken p: tam64=kem_mmio_oku64(r+32);
+                    iken bas<n { ekran_cift_bayt(kem_fiz_oku8(p+bas) olarak tam32); bas=bas+1; }
+                    ekran_cift_bayt(10); ver tamam(doğru);
+                }
+            }
+        }
+        ver hata("USB seri okuma zaman asimi");
+    }
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -3701,6 +3800,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         için sat: kd_komut_satirlari() { ekran_cift_yaz(sat); }
         ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"seri") { ver kd_seri(x,xb,arg); }
     eğer bm_esit(cmd,"top") {
         eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
         kd_top(p,x,h,tr); ver tamam(doğru);

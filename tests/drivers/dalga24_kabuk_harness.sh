@@ -8,6 +8,7 @@ case "$senaryo" in
     tcp_coklu) kahin=tests/drivers/ag/tcp_coklu.py ;;
     dhcp_kira) kahin=tests/drivers/ag/dhcp_kira.py ;;
     http_kalici) kahin=tests/drivers/ag/http_kalici.py ;;
+    seri_qmp) kahin=tests/drivers/usb/seri_qmp.py ;;
     ps_qmp) kahin=tests/drivers/uygulama/ps_qmp.py ;;
     *) exit 2 ;;
 esac

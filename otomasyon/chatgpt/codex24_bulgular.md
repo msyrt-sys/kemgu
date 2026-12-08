@@ -236,12 +236,17 @@ kopyada iki derleme de okurken konuk çıkış kodu 16 ve kâhin rc=1 verdi.
 
 ## Bölüm 13 — USB seri
 
-QEMU 8.2.2'nin sunduğu `usb-serial` aygıtı CDC-ACM yerine FTDI
-0403:6001 ve üretici sınıfı 255 bildiriyor. QMP aygıtı gördü,
-iki x86 derlemesinin `donanim` çıktısı kimliği ve sınıfı gösterdi.
-İki USB pcap de gerçek aygıt tanımlayıcısını içeriyor.
-Bu QEMU aygıtıyla CDC-ACM çift yön doğrulaması yapılamadı.
-`seri` kabuk kaydı da izin listesi dışındaki kabuk kaynağını gerektiriyor.
+QEMU 8.2.2 `usb-serial` aygıtı FTDI 0403:6001 bildiriyor.
+`calistir_seri_qmp` C ve self-host ile gerçek aygıta Unix soketi
+üzerinden iki gidiş-dönüş yaptı. UTF-8 baytları eşleşti ve veri
+olmayan okuma zaman aşımı verdi. Tek PID karşılaştırması
+değiştirilince iki derleme `USB seri aygiti yok` ile düştü.
+
+CDC ACM denetim yolu Union ile veri uçlarını seçiyor, 115200 8N1
+hat ayarını ve DTR/RTS'yi gönderiyor. Tanımlayıcı, yanlış Union
+bağı ve yedi baytlık hat verisi iki derleyicide host testinde
+sınandı. QEMU'nun FTDI aygıtı CDC ACM denetim isteklerini sunmuyor.
+Canlı CDC ACM uçtan uca koşumu bu ortamda doğrulanamadı.
 
 ## Bölüm 14 — FAT32 bütünlük denetimi
 

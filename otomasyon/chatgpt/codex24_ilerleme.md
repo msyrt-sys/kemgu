@@ -72,8 +72,11 @@
 
 ## Bölüm 13 — USB seri
 
-- QEMU 8.2.2 `usb-serial` C/self-host envanterinde ve pcap'te FTDI
-  0403:6001, sınıf 255. CDC-ACM ile çift yön ve `seri` açık.
+- `seri oku` ve `seri yaz <metin>` QEMU FTDI ile C/self-host
+  çekirdeğinde çift yönlü çalıştı. USB aygıt kimliğini değiştiren
+  sabotaj iki turda kırmızı.
+- CDC ACM uç seçimi, Union doğrulaması ve hat ayarı iki derleyicide
+  geçti. Canlı CDC ACM aygıtıyla aktarım doğrulaması açık.
 
 ## Bölüm 14 — FAT32 bütünlüğü
 
