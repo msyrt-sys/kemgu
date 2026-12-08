@@ -278,3 +278,14 @@ Bu yolun daha büyük imajlara taşınması ve süreç kotası açık.
 x86 yürütücüsü `test/ornekler/kem_os_x86_kabuk.kem` içinde her satırı
 ayrı komut olarak çalıştırıyor. Koşul, döngü ve konumsal argümanların
 bağlanması bu kapsam dışı yürütücüyü değiştirmeyi gerektiriyor.
+
+## Bölüm 17 — Düzenleyici panosu ve tamponlar
+
+Ortak düzenleyici sürücüsü sekiz ayrı belge tamponu, belge başına
+imleç ve geri alma geçmişi, ortak UTF-8 pano sağlıyor. Bayt sınırı
+bir karakterin ortasına düşerse kopyalama reddedilir ve önceki
+pano korunur. Yapıştırma geri alınabilir. Aynı belge yeniden
+açıldığında mevcut tampon seçilir. `calistir_duzenle_pano` iki
+derleyicide geçti. UTF-8 karakter sınırı denetimi kaldırıldığında
+C ve self-host çıkış kodu 3 verdi. x86 ve ARM kullanıcı arayüzü
+bağlantıları kendi kapsam dışı kaynaklarında duruyor.

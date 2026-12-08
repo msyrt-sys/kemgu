@@ -91,3 +91,9 @@
 
 - C/self-host mevcut betik, ortam ve çıkış kodu kapısı yeşil.
 - Koşul, döngü ve konumsal argümanlar kapsam dışı kabuk bağlantısına bağlı.
+
+## Bölüm 17 — Düzenleyici
+
+- Ortak tampon/pano, UTF-8 ve geri alma iki derlemede geçti. UTF-8
+  sınır sabotajı iki derlemede kırmızı. Kısayollar ve belge seçimi
+  arayüzüne bağlantı açık.
