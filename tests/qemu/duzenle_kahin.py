@@ -66,6 +66,24 @@ def duzenle_kos(c,part,yalniz_icerik=False):
         fsck(c.w,part,"duzenle-kaydet")
         assert Fat(part.read()).get("/NOTLAR/deneme.txt")=="Ağaç\nİş".encode(), "kaydedilen UTF-8 içerik farklı"
     finally: c.q.call("cont")
+    if not yalniz_icerik:
+        satirlar=["Ağaç","İş"]
+        tus(c,"v",ctrl=True)
+        du_ekran(c,yol,satirlar,1,2,False,"  Yapıştırılamadı")
+        tus(c,"up"); tus(c,"home"); tus(c,"insert",ctrl=True)
+        du_ekran(c,yol,satirlar,0,0,False,"  Kopyalandı")
+        diger="/diskler/usb0p2/notlar/pano.txt"
+        tus(c,"o",ctrl=True); yaz(c,diger+"\n")
+        du_ekran(c,diger,[],0,0)
+        tus(c,"v",ctrl=True)
+        du_ekran(c,diger,["Ağaç"],1,0,True,"  Yapıştırıldı")
+        tus(c,"z",ctrl=True)
+        du_ekran(c,diger,[],0,0)
+        tus(c,"y",ctrl=True); tus(c,"s",ctrl=True)
+        du_ekran(c,diger,["Ağaç"],1,0,False,"  Kaydedildi")
+        tus(c,"t",ctrl=True)
+        du_ekran(c,yol,satirlar,0,0)
+        assert Fat(part.read()).get("/NOTLAR/pano.txt")=="Ağaç\n".encode()
     tus(c,"q",ctrl=True); tamam(c,"duzenle",2)
 
 def ge_ekran(c,yol,adlar,sec):

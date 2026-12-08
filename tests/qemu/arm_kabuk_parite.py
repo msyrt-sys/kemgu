@@ -136,6 +136,27 @@ def duzenle(c):
     c.yaz(b'\x11')
     c.bekle(ISTEM)
 
+    c.yaz(b'duzenle GIRDI/UTF.TXT\n')
+    c.bekle(b'Ctrl+Q cik\n')
+    c.yaz(b'\x16')
+    c.bekle(b'DUZENLE YAPISTIRILAMADI\n')
+    c.yaz(b'\x07')
+    c.bekle(b'DUZENLE GIT\n')
+    c.yaz(b'2\n')
+    c.bekle(b'DUZENLE SATIR 2\n')
+    c.yaz(b'\x03\x0f')
+    assert b'DUZENLE KOPYALANDI\n' in c.bekle(b'DUZENLE AC\n')
+    c.yaz(b'GIRDI/PANO.TXT\n')
+    c.bekle(b'DUZENLE BELGE GIRDI/PANO.TXT\n')
+    c.yaz(b'\x16\x1a')
+    assert b'DUZENLE YAPISTIRILDI\n' in c.bekle(b'DUZENLE GERI ALINDI\n')
+    c.yaz(b'\x16\x13')
+    assert b'DUZENLE YAPISTIRILDI\n' in c.bekle(b'DUZENLE KAYDEDILDI\n')
+    c.yaz(b'\x14')
+    c.bekle(b'DUZENLE BELGE GIRDI/UTF.TXT\n')
+    c.yaz(b'\x11')
+    c.bekle(ISTEM)
+
 
 def is_kos(c):
     c.komut('echo arka &',b'IS %1\n')
@@ -188,7 +209,7 @@ def kos(w,imaj,*,hiz=None):
         f.seek(lba_esp*512)
         assert sha256(f.read(uzun*512)).digest()==sha256(esp.read_bytes()).digest(), 'ESP yazıldı'
     fat=host_fat(disk,lba)
-    beklenen.update({'GIRDI/ESKI.TXT':b'bir\nYikinci\nson\n','YON.TXT':b'baska\n','çalışma_günlüğü.txt':b'Merhaba'})
+    beklenen.update({'GIRDI/PANO.TXT':'ağaç\n'.encode(),'GIRDI/ESKI.TXT':b'bir\nYikinci\nson\n','YON.TXT':b'baska\n','çalışma_günlüğü.txt':b'Merhaba'})
     for ad, veri in beklenen.items():
         assert fat.get(ad)==veri,(ad,fat.get(ad),veri)
     for ad in ('HATA.TXT','KOPYA','BITTI.TXT'):

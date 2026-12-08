@@ -97,9 +97,12 @@
 
 ## Bölüm 17 — Düzenleyici
 
-- Ortak tampon/pano, UTF-8 ve geri alma iki derlemede geçti. UTF-8
-  sınır sabotajı iki derlemede kırmızı. Kısayollar ve belge seçimi
-  arayüzüne bağlantı açık.
+- x86 ve ARM `duzenle`, satır panosunu ve sekiz belge tamponunu
+  kullanıyor. Ctrl+O açar, Ctrl+T belge değiştirir, Ctrl+V yapıştırır.
+  Satır kopyalama x86'da Ctrl+Insert, ARM'da Ctrl+C.
+- Unicode kopyalama, boş pano, belge değiştirme, geri alma ve disk
+  içeriği x86 ve ARM KVM'de C/self-host ile doğrulandı. Boş aralık
+  kopyalayan sabotaj dört koşumda kırmızı.
 
 ## Bölüm 18 — Süreç ölçümü
 

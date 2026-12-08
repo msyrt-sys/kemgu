@@ -10,7 +10,8 @@ kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste, ma_grep, ma_diff };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, du_son, du_satir };
-kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_bul, du_goto, du_geri_al };
+kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
+    du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_goto, du_geri_al };
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
@@ -291,8 +292,11 @@ işlev av_du_tus(taban: tam64,c: tam32) -> AvDuTusu {
     }
     ver AvDuTusu {baytlar:b,bekleyen:-1};
 }
-işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+işlev av_du_oturum_ac(d: &değişken KabukDisk,s: &değişken DuOturum,ad: metin) -> sonuç<mantıksal,metin> {
     eğer metin_uzunluk(ad)==0 { ver hata("duzenle <dosya>"); }
+    değişken i: tam32=du_belge_bul(s,ad);
+    eğer i>=0 { ver tamam(du_belge_sec(s,i)); }
+    eğer dizi_boyut(s.belgeler)>=8 { ver hata("duzenle tampon siniri"); }
     değişken t: DuTampon=du_bos();
     eşleş av_yol_oku(d,ad) {
         hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
@@ -301,21 +305,51 @@ işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> 
             t.veri=b; t.boy=dizi_boyut(b);
         }
     }
-    değişken g: DuGecmis=du_gecmis();
+    ver tamam(du_belge_ekle(s,ad,t));
+}
+işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+    değişken s: DuOturum=du_oturum();
+    eşleş av_du_oturum_ac(d,&değişken s,ad) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    değişken ilk: DuBelge=dizi_al(s.belgeler,s.etkin);
+    değişken t: DuTampon=ilk.tampon;
+    değişken g: DuGecmis=ilk.gecmis;
+    değişken yol: metin=ad;
     değişken taban: tam64=kmmu_uart_taban();
     değişken uyari: mantıksal=yanlış;
     değişken bekleyen: tam32=-1;
-    uart_satir("DUZENLE Ctrl+F/R ara Ctrl+G git Ctrl+Z geri al Ctrl+S kaydet Ctrl+Q cik");
+    uart_satir("DUZENLE Ctrl+F/R ara Ctrl+G git Ctrl+Z geri al Ctrl+C kopyala Ctrl+V yapistir Ctrl+O ac Ctrl+T gec Ctrl+S kaydet Ctrl+Q cik");
     iken doğru {
         değişken c: tam32=bekleyen;
         bekleyen=-1;
         eğer c<0 { c=av_uart_tus(taban); }
         eğer c==17 {
-            eğer değil t.kirli veya uyari { ver tamam(doğru); }
+            du_etkin_yaz(&değişken s,yol,t,g);
+            eğer değil du_kirli_belge(&değişken s) veya uyari { ver tamam(doğru); }
             uart_satir("DUZENLE KAYDEDILMEDI"); uyari=doğru;
         } değilse {
             uyari=yanlış;
-            eğer c==6 veya c==18 {
+            eğer c==15 veya c==20 veya c==3 veya c==22 {
+                du_etkin_yaz(&değişken s,yol,t,g);
+                eğer c==15 {
+                    değişken ac: metin=av_du_soru(taban,"DUZENLE AC");
+                    eşleş av_du_oturum_ac(d,&değişken s,ac) {
+                        hata(e) => { uart_satir(metin_birlestir("HATA ",e)); }
+                        tamam(v) => { uart_satir(metin_birlestir("DUZENLE BELGE ",ac)); }
+                    }
+                } değilse eğer c==20 {
+                    du_sonraki_belge(&değişken s);
+                    değişken secili: DuBelge=dizi_al(s.belgeler,s.etkin);
+                    uart_satir(metin_birlestir("DUZENLE BELGE ",secili.ad));
+                } değilse eğer c==3 {
+                    eğer du_satir_kopyala(&değişken s,&değişken t) { uart_satir("DUZENLE KOPYALANDI"); }
+                    değilse { uart_satir("DUZENLE BOS SATIR"); }
+                } değilse {
+                    eğer t.boy<=AV_AKIS_SINIR-du_pano_boyu(&değişken s) ve du_yapistir(&değişken s) { uart_satir("DUZENLE YAPISTIRILDI"); }
+                    değilse { uart_satir("DUZENLE YAPISTIRILAMADI"); }
+                }
+                değişken secili: DuBelge=dizi_al(s.belgeler,s.etkin);
+                yol=secili.ad; t=secili.tampon; g=secili.gecmis;
+            } değilse eğer c==6 veya c==18 {
                 değişken aranan: metin=av_du_soru(taban,"DUZENLE ARA");
                 değişken yer: tam32=du_bul(&değişken t,aranan,c==18,yanlış);
                 eğer yer<0 { uart_satir("DUZENLE BULUNAMADI"); }
@@ -331,7 +365,7 @@ işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> 
                 değişken b: Dizi<dtam8> = [];
                 değişken i: tam32=0;
                 iken i<t.boy { dizi_ekle(b,du_bayt(&değişken t,i) olarak dtam8); i=i+1; }
-                eşleş av_yol_yaz(d,ad,b,yanlış) {
+                eşleş av_yol_yaz(d,yol,b,yanlış) {
                     hata(e) => { uart_satir(metin_birlestir("HATA ",e)); }
                     tamam(v) => { g.kayitli=g.surum; t.kirli=yanlış; uart_satir("DUZENLE KAYDEDILDI"); }
                 }

@@ -1,5 +1,5 @@
 // Geçmiş kaydı yalnız değişen UTF-8 baytlarını tutar. İmleç konumu da geri yüklenir.
-kullan drivers::duzenle::tampon::{ DuTampon, du_bayt, du_bos, du_ekle, du_ileri, du_geri, du_son };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bayt, du_bos, du_ekle, du_ileri, du_geri, du_bas, du_son };
 kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
 genel yapı DuAdim { bas: tam32; eski: Dizi<dtam8>; yeni: Dizi<dtam8>; once: tam32; sonra: tam32; ilk_sur: tam64; son_sur: tam64; }
@@ -119,17 +119,56 @@ genel işlev du_belge_sec(s: &değişken DuOturum,no: tam32) -> mantıksal {
     eğer no<0 veya no>=dizi_boyut(s.belgeler) { ver yanlış; }
     s.etkin=no; ver doğru;
 }
-genel işlev du_belge_ac(s: &değişken DuOturum,ad: metin,icerik: metin) -> mantıksal {
+// Kullanıcı ELF'i de aynı bayt karşılaştırmasını kullanır.
+işlev du_ad_esit(a: metin,b: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(a);
+    eğer n!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+genel işlev du_belge_bul(s: &değişken DuOturum,ad: metin) -> tam32 {
     değişken i: tam32=0;
     için b: s.belgeler {
-        eğer metin_esit(b.ad,ad) { ver du_belge_sec(s,i); } i=i+1;
+        eğer du_ad_esit(b.ad,ad) { ver i; }
+        i=i+1;
     }
-    eğer i>=8 { ver yanlış; }
+    ver -1;
+}
+genel işlev du_belge_ekle(s: &değişken DuOturum,ad: metin,t: DuTampon) -> mantıksal {
+    değişken i: tam32=du_belge_bul(s,ad);
+    eğer i>=0 { ver du_belge_sec(s,i); }
+    eğer dizi_boyut(s.belgeler)>=8 { ver yanlış; }
+    dizi_ekle(s.belgeler,DuBelge {ad:ad,tampon:t,gecmis:du_gecmis()});
+    ver du_belge_sec(s,dizi_boyut(s.belgeler)-1);
+}
+genel işlev du_belge_ac(s: &değişken DuOturum,ad: metin,icerik: metin) -> mantıksal {
+    değişken i: tam32=du_belge_bul(s,ad);
+    eğer i>=0 { ver du_belge_sec(s,i); }
     değişken t: DuTampon=du_bos();
     eğer değil du_ekle(&değişken t,icerik) { ver yanlış; }
     t.yer=0; t.kirli=yanlış;
-    dizi_ekle(s.belgeler,DuBelge {ad:ad,tampon:t,gecmis:du_gecmis()});
-    ver du_belge_sec(s,i);
+    ver du_belge_ekle(s,ad,t);
+}
+genel işlev du_sonraki_belge(s: &değişken DuOturum) {
+    eğer s.etkin>=0 { s.etkin=(s.etkin+1)%dizi_boyut(s.belgeler); }
+}
+genel işlev du_etkin_yaz(s: &değişken DuOturum,ad: metin,t: DuTampon,g: DuGecmis) {
+    dizi_yaz(s.belgeler,s.etkin,DuBelge {ad:ad,tampon:t,gecmis:g});
+}
+genel işlev du_kirli_belge(s: &değişken DuOturum) -> mantıksal {
+    için b: s.belgeler { eğer b.tampon.kirli { ver doğru; } }
+    ver yanlış;
+}
+genel işlev du_pano_boyu(s: &değişken DuOturum) -> tam32 { ver dizi_boyut(s.pano); }
+genel işlev du_satir_kopyala(s: &değişken DuOturum,t: &değişken DuTampon) -> mantıksal {
+    değişken bas: tam32=du_bas(t,t.yer);
+    değişken son: tam32=du_son(t,t.yer);
+    eğer son<t.boy { son=son+1; }
+    ver du_kopyala(s,bas,son);
 }
 işlev du_karakter_siniri(t: &değişken DuTampon,i: tam32) -> mantıksal {
     ver i>=0 ve i<=t.boy ve (i==t.boy veya (du_bayt(t,i)&192)!=128);

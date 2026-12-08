@@ -290,14 +290,19 @@ C ve self-host QEMU'da rc=1 verdi.
 
 ## Bölüm 17 — Düzenleyici panosu ve tamponlar
 
-Ortak düzenleyici sürücüsü sekiz ayrı belge tamponu, belge başına
-imleç ve geri alma geçmişi, ortak UTF-8 pano sağlıyor. Bayt sınırı
-bir karakterin ortasına düşerse kopyalama reddedilir ve önceki
-pano korunur. Yapıştırma geri alınabilir. Aynı belge yeniden
-açıldığında mevcut tampon seçilir. `calistir_duzenle_pano` iki
-derleyicide geçti. UTF-8 karakter sınırı denetimi kaldırıldığında
-C ve self-host çıkış kodu 3 verdi. x86 ve ARM kullanıcı arayüzü
-bağlantıları kendi kapsam dışı kaynaklarında duruyor.
+Her belge kendi imlecini, görünümünü ve geri alma geçmişini tutuyor.
+Ctrl+Q herhangi bir tampon kirliyse onay istiyor. Pano, satırın son
+karakteriyle beraber varsa satır sonunu da kopyalıyor. x86'da Ctrl+C
+ön plan sürecini sonlandırdığı için satır kopyalama Ctrl+Insert'e
+bağlandı. ARM seri düzenleyicide Ctrl+C kullanılıyor.
+
+`calistir_bm_x86_duzenle` C/self-host için onar QEMU turunu
+geçti. QMP ekran görüntüsü, imleç, boş pano, UTF-8, Ctrl+O/T
+ve geri alma/yineleme, bağımsız FAT okuyucusu da kaydedilen
+dosyayı doğruladı. `calistir_kem_os_arm_ag` ARM KVM'de iki
+derleyiciyle seri kısayolları ve aynı disk içeriğini doğruladı.
+Kopyalanan aralığı bir noktada sıfır bayta indirince her iki x86
+GOP turu ve her iki ARM seri turu rc=1 verdi.
 
 ## Bölüm 18 — Süreç durumu
 

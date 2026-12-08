@@ -1,4 +1,5 @@
-kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_degistir, du_goto };
+kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
+    du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_degistir, du_goto };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_satir, du_sutun };
 
 işlev du_yukle(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
@@ -96,6 +97,16 @@ işlev du_ara_komutu(t: &değişken DuTampon,g: &değişken DuGecmis,kod: tam64,
         } }
     } }
 }
+işlev du_oturum_ac(s: &değişken DuOturum,yol: metin,p: tam64) -> tam64 {
+    değişken i: tam32=du_belge_bul(s,yol);
+    eğer i>=0 { du_belge_sec(s,i); ver 0; }
+    eğer dizi_boyut(s.belgeler)>=8 { ver -24; }
+    değişken t: DuTampon=du_bos();
+    değişken r: tam64=du_yukle(&değişken t,yol,p);
+    eğer r<0 { ver r; }
+    eğer değil du_belge_ekle(s,yol,t) { ver -24; }
+    ver 0;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     eğer argc != 2 { sis_metin("duzenle <dosya>"); sis_bayt_yaz(1,10); ver 2; }
     değişken yol: metin = sis_argv(argv,1);
@@ -103,13 +114,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     eğer p == 0 veya sis_ekran_bilgi(p) < 0 { ver 3; }
     değişken sut: tam32 = sis_alan(p,0) olarak tam32; değişken sat: tam32 = sis_alan(p,1) olarak tam32;
     eğer sat < 2 veya sut < 1 veya sut > 2048 { ver 4; }
-    değişken t: DuTampon = du_bos();
-    değişken r: tam64 = du_yukle(&değişken t,yol,p);
+    değişken oturum: DuOturum=du_oturum();
+    değişken r: tam64=du_oturum_ac(&değişken oturum,yol,p);
     eğer r < 0 { sis_metin("Dosya açılamadı "); sis_metin(tam_metin(r)); sis_bayt_yaz(1,10); ver 5; }
     değişken probe: tam64 = sis_ac(yol,1);
     eğer probe >= 0 { sis_kapat(probe); }
     değişken ileti: metin = ""; eğer probe == -30 { ileti="  Salt okunur"; }
-    değişken gecmis: DuGecmis = du_gecmis(); değişken katla: mantıksal = yanlış;
+    değişken ilk: DuBelge=dizi_al(oturum.belgeler,oturum.etkin);
+    değişken t: DuTampon=ilk.tampon;
+    değişken gecmis: DuGecmis=ilk.gecmis;
+    değişken katla: mantıksal=yanlış;
     değişken onay: mantıksal = yanlış;
     du_ciz(&değişken t,yol,ileti,p,sat,sut);
     iken doğru {
@@ -122,14 +136,39 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             değişken ctrl: mantıksal = (sis_alan(p,4)&2) != 0;
             değişken ciz: mantıksal = doğru;
             eğer ctrl ve kod == 16 {
-                eğer değil t.kirli veya onay { ver 0; }
+                du_etkin_yaz(&değişken oturum,yol,t,gecmis);
+                eğer değil du_kirli_belge(&değişken oturum) veya onay { ver 0; }
                 onay=doğru; ileti="  Kaydedilmedi. Çıkmak için Ctrl+Q";
             } değilse eğer onay ve kod == 1 {
                 onay=yanlış; ileti="";
             } değilse {
                 değişken onceki_ileti: metin = ileti;
                 eğer onay { ileti=""; }
-                eğer ctrl ve kod == 31 {
+                eğer ctrl ve (kod==24 veya kod==20 veya kod==338 veya kod==47) {
+                    du_etkin_yaz(&değişken oturum,yol,t,gecmis);
+                    eğer kod==24 {
+                        eşleş kul_metin_al(p+8192,sat-1,"Belge aç: ") {
+                            hiç => { ileti="  İptal"; }
+                            değer(ad) => {
+                                eğer metin_uzunluk(ad)>0 {
+                                    r=du_oturum_ac(&değişken oturum,ad,p);
+                                    eğer r<0 { ileti=metin_birlestir("  Belge açılamadı ",tam_metin(r)); }
+                                    değilse { ileti=""; }
+                                }
+                            }
+                        }
+                    } değilse eğer kod==20 { du_sonraki_belge(&değişken oturum); ileti=""; }
+                    değilse eğer kod==338 {
+                        ileti="  Boş satır";
+                        eğer du_satir_kopyala(&değişken oturum,&değişken t) { ileti="  Kopyalandı"; }
+                    } değilse {
+                        ileti="  Yapıştırılamadı";
+                        eğer du_yapistir(&değişken oturum) { ileti="  Yapıştırıldı"; }
+                    }
+                    değişken secili: DuBelge=dizi_al(oturum.belgeler,oturum.etkin);
+                    yol=secili.ad; t=secili.tampon; gecmis=secili.gecmis;
+                }
+                değilse eğer ctrl ve kod == 31 {
                     r=du_kaydet(&değişken t,yol,p);
                     eğer r == 0 { gecmis.kayitli=gecmis.surum; t.kirli=yanlış; ileti="  Kaydedildi"; }
                     değilse eğer r == -27 { ileti="  Kayıt sınırı 64 KiB"; }
