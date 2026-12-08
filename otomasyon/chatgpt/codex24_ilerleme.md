@@ -50,3 +50,9 @@
 - C ve self-host x86 QEMU'da 8 eşzamanlı akış, dokuzuncu başlatma
   sınırı ve iş toplandıktan sonra yuva kullanımı doğrulandı.
 - Tek bayt sabotajı iki derlemede de kırmızı. ChatGPT köprüsü yeşil.
+
+## Bölüm 9 — DHCP
+
+- C ve self-host x86 QEMU'da 8 sn kira, T1 unicast yenileme, bağlantı
+  kapanınca adresin bırakılması ve farklı adresle dönüş yeşil.
+- T1 ACK atlama sabotajı iki derlemede de kırmızı.

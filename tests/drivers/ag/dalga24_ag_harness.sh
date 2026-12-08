@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+source test/calisma_dizini.sh
+
+senaryo=$1
+case "$senaryo" in
+    tcp_coklu) kahin=tests/drivers/ag/tcp_coklu.py ;;
+    dhcp_kira) kahin=tests/drivers/ag/dhcp_kira.py ;;
+    *) exit 2 ;;
+esac
+
+tur() (
+    local derleyici=$1 w
+    w=$(calisma_ac "build/$senaryo")
+    calisma_izle "$w"
+    UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
+        UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
+        bash test/bm_x86_uefi_harness.sh
+    if [[ "$senaryo" == tcp_coklu ]]; then
+        python3 tests/qemu/surec_elf.py "$w/tcpcoklu.elf" \
+            --kaynak tests/drivers/ag/tcp_coklu_konuk.kem --derleyici "$derleyici"
+    fi
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/qemu \
+        python3 "${DALGA24_AG_KAHIN:-$kahin}" "$w"
+)
+
+calisma_iki_tur "$senaryo" "build/$senaryo-gunluk" tur build/kemgu build/codegen

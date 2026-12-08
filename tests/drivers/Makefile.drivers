@@ -20,7 +20,8 @@ RT     := build/kdl_runtime.o build/kdl_runtime_mmio.o
 DTESTS := tests/drivers/virtio
 
 .PHONY: drivers_test onkosul calistir_blk_oku_test calistir_mmio_mock_test \
-	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap calistir_tcp_coklu _calistir_tcp_coklu
+	calistir_tcp_kayip_pcap _calistir_tcp_kayip_pcap \
+	calistir_tcp_coklu _calistir_tcp_coklu calistir_dhcp_kira _calistir_dhcp_kira
 
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
@@ -52,11 +53,18 @@ calistir_tcp_kayip_pcap:
 _calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
 
-calistir_tcp_coklu:
-	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_tcp_coklu
+calistir_tcp_coklu calistir_dhcp_kira:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): $@'; \
+	fi
 
 _calistir_tcp_coklu: $(X86_KAHIN_ON)
-	@bash tests/drivers/ag/tcp_coklu_harness.sh
+	@bash tests/drivers/ag/dalga24_ag_harness.sh tcp_coklu
+
+_calistir_dhcp_kira: $(X86_KAHIN_ON)
+	@bash tests/drivers/ag/dalga24_ag_harness.sh dhcp_kira
 
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)

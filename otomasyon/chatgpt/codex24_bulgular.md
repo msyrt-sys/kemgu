@@ -188,3 +188,13 @@ denetimiyle birlikte pcap'te dokuz farklı SYN ve iki yönde FIN görüldü.
 görüldü. Üçüncü deneme C ve self-host ile geçti. Dokuzuncu yanıtın son
 baytı değiştirilen kopya iki derleyicide de konuk çıkış kodu 6 ve
 kâhin rc=1 verdi. ChatGPT köprüsünde kart + 173 test geçti.
+
+## Bölüm 9 — DHCP kirası ve bağlantı dönüşü
+
+`calistir_dhcp_kira` her iki derleyicide geçti. Loopback üzerindeki
+Python eşi ilk adres için 8 sn kira verdi. Aynı adresin T1
+yenilemesini tekil DHCPREQUEST ve 12 sn'lik ACK ile doğruladı.
+QMP bağlantıyı kapattı, konuk adresi bıraktı. Bağlantı yeniden
+açıldığında konuk 192.0.2.33 adresini yeni DISCOVER ile aldı.
+Kapanmış pcap üç ayrı işlem kimliği ve üç ACK gösterdi.
+T1 ACK'sini göndermeyen eş iki derlemede de 7 sn sınırında rc=1 verdi.
