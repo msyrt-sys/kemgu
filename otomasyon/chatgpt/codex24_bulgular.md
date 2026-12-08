@@ -71,3 +71,55 @@ Mevcut SHA-256, kaynak kullanımı ve S5 denetimlerini çalıştırır.
 Kapanmış kayıttaki SYN, veri ve FIN tekrarlarını konuk sayacıyla
 eşitlik üzerinden sınar. Kapı ayrı sürücü Makefile'ında bulunuyor.
 Ham günlükler ve pcap'ler `build/dalga24/` altında.
+
+## Bölüm 2 — QEMU yük taraması
+
+Dalga 23'ün dört tarama grubuna DNS, HTTP, FAT32 günlük ve büyük
+disk, FAT32 uzun ad, GOP, iş denetimi, metin araçları ve ARM kabuk
+paritesi kâhinleri eklendi. IPv4 sınırı ve açık USB dosyası
+senaryolarını önceki kapılar zaten çalıştırıyor. Plan 31 genel
+kapıdan 93 karar ve C/self-host açılışlarından 6 karar içeriyor.
+Tarama 18 CPU işçisi ve yalnız loopback arayüzü bulunan ağ alanında
+koştu. Ham günlükler `build/dalga24/bolum02/` altında.
+
+İlk tarama diskte üç kez rc=124 verdi. Ölçüm tablosundaki disk
+tarif bütçesi 246 sn. Tek başına `make calistir_bm_x86_disk`
+262 sn bütçeli `calistir_bm_x86_ramdisk` tarifini de çağırıyor.
+Eski dış sınır 296 sn'de bütün çağrıyı durdurdu. Yeni araç
+Make'in bağımlılık ağacındaki tarif bütçelerini birer kez toplayıp
+aynı %20 payla 610 sn hesaplıyor. İç QEMU süreleri ve kabul
+koşulları aynı. Yalnız disk tarifini hesaba katan kopya 296 sn
+hesapladı ve bütçe denemesi rc=1 verdi. Bağımlılığı olmayan UDP
+kapısının dış sınırı iki durumda da 173 sn.
+
+`calistir_arm_zaman_orani`, `calistir_arm_smp_saglamlik` ve
+`calistir_kem_os_arm_ag` aynı çekirdek hedefini çağırıyor.
+Genişletilmiş planda tek grupta sıraya giriyorlar. DNS kapısını
+seçim listesinden çıkaran kopya `--kapi calistir_bm_x86_ag_udp --plan`
+çağrısını rc=2 ile reddetti. Asıl plan rc=0 verdi.
+ARM ağ kapısını ayrı gruba alan kopya da Make bağımlılığına göre
+yapılan grup denetiminde rc=1 verdi.
+
+İlk tarama 35 dk 55 sn sürdü. 99 kararın 96'sı yeşil,
+üçü disk dış süre kesimi. ARM kapılarında görülen 45 atlama
+satırının tamamı 1 GiB ve altı konuklara ait üst bellek
+alt denetiminden geldi. ARM kabuk paritesi C ve self-host ile
+KVM üzerinde üçer kez çalıştı. Açılış yük ölçümleri C ve self-host
+için üçer kez geçti.
+
+Düzeltilen dış sınırla ilk kesintisiz yük ölçümü 527,60 sn ve rc=0.
+Her iki çekirdek de 21 güç kesintisini, FAT32 bütünlüğünü ve
+büyük dosya SHA-256 denetimlerini geçti. Sonraki 475,05 sn
+koşumu rc=0 verdi. Bu koşum sırasında ilk tarama açılış
+ölçümlerine geçti ve CPU işçilerini yeniledi.
+
+İki ayrık tekrar, aynı 18 CPU işçisiyle 458,04 ve 455,04 sn'de
+rc=0 verdi. Üç kesintisiz yük kaydının her birinde iki güç
+kesintisi sonuç satırı ve altı büyük disk SHA-256 sonucu var.
+Bu üç geçerli disk tekrarıyla planlanan 99 kararın tamamı
+doğrulandı. Tarama ve tekrarlar yaklaşık 51 dk sürdü.
+
+`python3 tests/drivers/dalga24_yuk.py build/dalga24/tarama --plan`
+kapıları ve bütçeyi hesaplar. Aynı komut `--plan` olmadan QEMU
+taramasını başlatır. Bu dalgada komut normal kullanıcı ağ
+alanında, loopback açık ve varsayılan rota bulunmadan çalıştı.
