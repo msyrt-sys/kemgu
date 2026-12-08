@@ -76,3 +76,7 @@
 ## Bölüm 15 — ARM SMP
 
 - Dört ARM KVM vCPU'da dört eşzamanlı EL0 bağlamı iki derleyiciyle QMP'den görüldü. Çıkış kodları sıfır ve disk doğrulaması geçti. top paritesi açık.
+
+## Bölüm 16 — ARM ağ envanteri
+
+- Seri kabuk virtio-mmio aygıtının MAC adresini ag arayuzler ile gösteriyor. C/self-host ARM KVM'de ag aktarımının tel ve disk kâhini geçti. USB ve çapraz mimari komut eşliği açık.

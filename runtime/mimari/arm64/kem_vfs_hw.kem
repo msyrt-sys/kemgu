@@ -429,6 +429,22 @@ işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> 
     }
     ver tamam(doğru);
 }
+işlev av_ag_arayuzler() -> sonuç<mantıksal,metin> {
+    değişken taban: tam64=vnet_bul();
+    eğer taban==0 { ver hata("ag arayuzu yok"); }
+    değişken m: metin="virtio-net-mmio MAC ";
+    değişken i: tam32=0;
+    iken i<6 {
+        eğer i>0 { m=metin_birlestir(m,":"); }
+        değişken b: tam32=(vnet_mac_bayt(taban,i) olarak tam32)&255;
+        m=metin_birlestir(m,metin_kes("0123456789abcdef",b>>4,1));
+        m=metin_birlestir(m,metin_kes("0123456789abcdef",b&15,1));
+        i=i+1;
+    }
+    ekran_cift_yaz(m);
+    ver tamam(doğru);
+}
+
 işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayir: tam32=kd_bosluk(s);
     değişken cmd: metin=kd_bas(s,ayir);
@@ -439,6 +455,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
     }

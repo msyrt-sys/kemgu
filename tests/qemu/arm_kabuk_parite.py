@@ -224,13 +224,16 @@ def kos(w,imaj,*,hiz=None):
     gpt(disk,[(esp,0,ESP),(data,0,DATA)])
     (_,lba_esp,uzun),(_,lba,_)=host_liste(disk)
     seri=w/'seri'
-    cmd=komut(['-nic','none','-display','none','-kernel',str(imaj),
+    cmd=komut(['-netdev','user,id=parite,restrict=on',
+               '-device','virtio-net-device,netdev=parite,mac=52:54:00:25:00:01',
+               '-display','none','-kernel',str(imaj),
                '-global','virtio-mmio.force-legacy=false',
                '-drive',f'file={disk},format=raw,if=none,id=d0','-device','virtio-blk-device,drive=d0',
                '-serial','stdio','-monitor','none'],hiz=hiz)
     with seri.open('wb') as f, qemu_ac(cmd,stdin=subprocess.PIPE,stdout=f) as p:
         c=ArmKabuk(seri,p)
         assert b'ARM-RC\n' in c.bekle(ISTEM)
+        c.komut('ag arayuzler', b'virtio-net-mmio MAC 52:54:00:25:00:01\n')
         dil(c)
         beklenen=arac(c,w)
         dizin(c)
