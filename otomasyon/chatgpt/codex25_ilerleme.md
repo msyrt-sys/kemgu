@@ -96,3 +96,7 @@
 ## Ek 2 — Düzenleyici renklendirmesi
 
 - .kem dosyalarında KEMGU anahtar kelimeleri renkli. Bayt aralığı testi ve QEMU ekran rengi C/self-host ile geçti.
+
+## Ek 3 — İçerik arama sınırı
+
+- bul --sinir N, birden fazla dosyada toplam N eşleşme yazdıktan sonra okumayı bırakır. Sıfır ve geçersiz sayı reddedilir.

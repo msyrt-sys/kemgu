@@ -1,5 +1,5 @@
 kullan drivers::uygulama::bul::{ satirda_bul };
-işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantıksal,p: tam64,satir: tam64) -> tam64 {
+işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantıksal,p: tam64,satir: tam64,sinir: tam64) -> tam64 {
     değişken sira: tam64 = 1; değişken boy: tam64 = 0; değişken adet: tam64 = 0;
     iken doğru {
         değişken n: tam64 = sis_oku(fd,p,1024);
@@ -13,6 +13,7 @@ işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantı
                     eğer adli { eğer sis_metin(yol) < 0 veya sis_bayt_yaz(1,58) != 1 { ver -1; } }
                     eğer sis_metin(tam_metin(sira)) < 0 veya sis_bayt_yaz(1,58) != 1 veya sis_yaz(1,satir,boy) != boy veya sis_bayt_yaz(1,10) != 1 { ver -1; }
                     adet=adet+1;
+                    eğer sinir>0 ve adet>=sinir { ver adet; }
                 }
                 boy=0; sira=sira+1;
             } değilse {
@@ -25,10 +26,18 @@ işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantı
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken a: tam64 = 1; değişken katla: mantıksal = yanlış;
-    eğer argc > 1 { değişken secenek: metin = sis_argv(argv,1);
-        eğer metin_uzunluk(secenek) == 2 ve metin_bayt(secenek,0) == 45 ve metin_bayt(secenek,1) == 105 { katla=doğru; a=2; }
+    değişken sinir: tam64=0; değişken secenek_var: mantıksal=doğru;
+    iken a<argc ve secenek_var {
+        değişken secenek: metin = sis_argv(argv,a);
+        eğer kag_esit(secenek,"-i") { katla=doğru; a=a+1; }
+        değilse eğer kag_esit(secenek,"--sinir") {
+            eğer a+1>=argc { kag_satir("HATA bul --sinir <pozitif sayi>"); ver 2; }
+            sinir=kag_sayi(sis_argv(argv,a+1),2147483647);
+            eğer sinir<1 { kag_satir("HATA bul --sinir <pozitif sayi>"); ver 2; }
+            a=a+2;
+        } değilse { secenek_var=yanlış; }
     }
-    eğer a >= argc { sis_metin("bul [-i] metin [dosya...]"); sis_bayt_yaz(1,10); ver 2; }
+    eğer a >= argc { kag_satir("bul [-i] [--sinir adet] metin [dosya...]"); ver 2; }
     değişken aranan: metin = sis_argv(argv,a); a=a+1;
     değişken p: tam64 = malloc(5121) olarak tam64; eğer p == 0 { ver 3; }
     değişken adli: mantıksal = argc-a > 1; değişken toplam: tam64 = 0;
@@ -36,9 +45,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
         değişken yol: metin = ""; değişken fd: tam64 = 0;
         eğer a < argc { yol=sis_argv(argv,a); fd=sis_ac(yol,0); }
         eğer fd < 0 { sis_metin(metin_birlestir("HATA dosya ",yol)); sis_bayt_yaz(1,10); ver 2; }
-        değişken n: tam64 = bul_oku(fd,yol,aranan,katla,adli,p,p+1024);
+        değişken n: tam64 = bul_oku(fd,yol,aranan,katla,adli,p,p+1024,sinir-toplam);
         eğer a < argc { sis_kapat(fd); }
         eğer n < 0 { sis_metin("HATA metin okuma veya 4096 bayt satir siniri"); sis_bayt_yaz(1,10); ver 2; }
-        toplam=toplam+n; a=a+1; eğer a >= argc { eğer toplam == 0 { ver 1; } ver 0; }
+        toplam=toplam+n; a=a+1;
+        eğer a >= argc veya (sinir>0 ve toplam>=sinir) { eğer toplam == 0 { ver 1; } ver 0; }
     } ver 2;
 } }

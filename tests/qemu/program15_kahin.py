@@ -121,6 +121,8 @@ def kos(w, ad):
         elif ad == 'bul':
             c.run('cd /diskler/usb0p2/bin')
             c.run('baslat bul -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\nb.txt:1:ağaç var\n[bul.elf pid=1 cikis=0]\n'.encode())
+            c.run('baslat bul --sinir 1 -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\n[bul.elf pid=2 cikis=0]\n'.encode())
+            c.run('baslat bul --sinir 0 ağaç a.txt',b'HATA bul --sinir <pozitif sayi>\n[bul.elf pid=3 cikis=2]\n')
             c.screen()
         elif ad == 'goster':
             goster(c)
