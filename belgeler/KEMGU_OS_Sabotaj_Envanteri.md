@@ -325,3 +325,27 @@ Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bö
 - Bölüm 18. Üretilen kapı yüzeyi kopyasındaki USB satırı kaldırıldı. Çıktı `🔴 belgeler/KAPI_YUZEY_HARITASI.md bayat: python3 tools/kapi/yuzey_haritasi.py --yaz`.
 - Bölüm 19. Gerçek süre kaydının kopyasındaki USB kapısı bütçeyi 1 sn aştı. Çıktı `04 dk 01 sn  %100.0  calistir_x86_usb_cikar_tak  ⚠ BÜTÇE (241.000 sn > 240 sn)`.
 - Bölüm 20. USB olay belgesindeki envanter bağlantısı değiştirildi. Çıktı `Eksik yerel belge: KEMGU_OS_Sabotaj_Envanteri.md.eksik`.
+
+## Dalga 24
+
+| Bölüm | Değişiklik | Kapı ve gözlenen kırmızı |
+|---|---|---|
+| 1 | FIN tekrarını veya kısmi sıra aralığı çakışmasını sayma | Pcap ve konuk sayaçları ayrıldı. FIN deneyinde 5'e 4. |
+| 2 | Disk önkoşulunun bütçesini, DNS kapısını veya ARM grup birliğini kaldır | Bütçe 610 yerine 296 sn. Seçim ve grup denetimleri rc=2 ve rc=1. |
+| 3 | 64 MiB okumanın son baytını değiştir veya Make koluna fazladan hedef koy | İki QEMU derlemesinde konuk rc=16. Hedef kümesi rc=1. |
+| 8 | Dokuzuncu TCP cevabının son baytını değiştir | `calistir_tcp_coklu`, iki derlemede konuk rc=6. |
+| 9 | T1 DHCP ACK'sini gönderme | `calistir_dhcp_kira`, iki derlemede 7 sn sonunda rc=1. |
+| 10 | Boşta HTTP süresini 3000 yerine 1000 tik yap | `calistir_http_kalici`, iki derlemede yanlış FIN zamanı. |
+| 12 | USB depoya yazılan parçanın son baytını sıfırla | `calistir_usb_yuk`, iki derlemede konuk rc=16. |
+| 13 | FTDI ürün kimliğini 6001 yerine 6002 kabul et | `calistir_seri_qmp`, iki derlemede `USB seri aygiti yok`. |
+| 14 | Dosya zincirinde bir kümelik boy farkını kabul et | `calistir_fsck_qmp`, iki derlemede bozuk üçüncü bölümü sağlam saydı. |
+| 15 | İmaja ikinci boş kümeyi ekle veya önbellek sınırını 256'ya indir | `calistir_disk_dolu`, iki derlemede ENOSPC beklentisi veya sektör sınırı. |
+| 16 | Betik koşulunun çıkış kodunu ters yorumla | `calistir_bm_x86_boru`, iki derlemede `akis.ks` yanlış dala girdi. |
+| 17 | Kısmi UTF-8'i kabul et veya kopyalanacak satır aralığını boşalt | Tampon testinde iki rc=3. x86 GOP ve ARM seri kapılarında dört rc=1. |
+| 18 | Süreç dilimine 1 veya bellek hesabına 4096 bayt ekle | `calistir_ps_qmp`, iki derlemede QMP kayıtlarıyla karşılaştırma düştü. |
+| 20 | ARM betik koşulunun çıkış kodunu ters yorumla | İki ARM KVM derlemesinde `AKIS.KS` yanlış dala girdi. |
+| 21 | PIT kalibrasyonunda 10 yerine 60 kesme bekle | 650 ms eşiğinde C 1075,3 ms ve self-host 1139,5 ms konak medyanı. |
+
+`python3 tests/drivers/dalga24_sabotaj.py --help` tekrar üretilebilen
+denemeleri listeler. Araç kaynak değişikliğini geçici Git çalışma
+ağacına uygular, sayar ve kapının beklenen davranış hatasını arar.

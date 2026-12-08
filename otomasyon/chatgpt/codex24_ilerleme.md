@@ -146,3 +146,9 @@
   seri ve FAT32 onarımı ilgili QEMU kapılarıyla eşlendi.
 - `calistir_bm_x86_belge15` C/self-host ile altı program
   örneğini ve 60 komutun yardım metnini doğruladı.
+
+## Bölüm 23 — Sabotaj envanteri
+
+- Uygulanan bozma denemeleri OS envanterine işlendi. Tekrar
+  çalıştırma aracı değişikliği ayrı Git çalışma ağacında
+  sayıyor ve her kapıda beklenen davranış hatasını arıyor.
