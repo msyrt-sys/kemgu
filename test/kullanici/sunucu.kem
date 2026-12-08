@@ -1,4 +1,5 @@
 kullan drivers::ag::http::{ http_crlf } olarak satir_sonu;
+sabit HS_HTTP_PORT: tam64 = 8080;
 // Her bağlantının ayrı istek ve yanıt tamponu ile dosya konumu vardır.
 yapı HsIstemci {
     fd: tam64; tampon: tam64; alinan: tam64; evre: tam32; hazir: tam64; sure: tam64;
@@ -105,8 +106,11 @@ işlev hs_gonder(s: &değişken HsIstemci,kok: metin) -> mantıksal {
     s.evre=1; s.liste_boy=0; s.yol=""; hs_iste(s,kok); ver doğru;
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc!=3 { kag_satir("sunucu <port> <dizin>"); ver 2; }
-    değişken port: tam64=kag_sayi(sis_argv(argv,1),65535); eğer port<1 { ver 2; }
+    eğer argc!=3 { kag_satir("sunucu http <dizin> veya sunucu <port> <dizin>"); ver 2; }
+    değişken secenek: metin=sis_argv(argv,1);
+    değişken port: tam64=HS_HTTP_PORT;
+    eğer değil kag_esit(secenek,"http") { port=kag_sayi(secenek,65535); }
+    eğer port<1 { ver 2; }
     değişken kok: metin=sis_argv(argv,2);
     değişken p: tam64=kag_ayir(8*49152+256); eğer p==0 { ver 1; }
     eğer sis_bilgi(kok,p)<0 veya sis_alan(p,1)==0 { kag_satir("sunucu dizin bulunamadi"); ver 1; }

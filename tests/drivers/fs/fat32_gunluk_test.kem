@@ -1,0 +1,40 @@
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
+kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_ETKIN, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ACIK, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_durum, fat_gunluk_dogrula };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32, yaz_u8 };
+
+işlev durum(b: Dizi<dtam8>,seri: tam64) -> tam32 {
+    eşleş fat_gunluk_durum(b,seri) { tamam(d) => { ver d; } hata(e) => { ver -1; } }
+}
+
+işlev hedef(b: Dizi<dtam8>,i: tam32,veri: Dizi<dtam8>,bp: Fat32Bpb) -> tam64 {
+    eşleş fat_gunluk_dogrula(b,i,veri,bp) { tamam(l) => { ver l; } hata(e) => { ver -1; } }
+}
+
+işlev main() -> tam32 {
+    değişken bp: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,
+        toplam_sektor:70000,fat_sektor:547,kok_kume:2,fsinfo:1,ilk_veri_sektoru:1126,kume_sayisi:68874};
+    değişken veri: Dizi<dtam8> = bayt_sifir(512);
+    değişken b: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ETKIN,1);
+    fat_gunluk_kayit(b,0,32,veri);
+    fat_gunluk_imzala(b);
+    // Python: struct.pack_into('<4sIIIII', h, 0, b'KGJ1', 23015, 1, 1, 32, zlib.crc32(bytes(512))).
+    // Beklenen sağlama: zlib.crc32(h[:508]), h = bytearray(512).
+    eğer oku_le32(b,508)!=3898785040 veya durum(b,23015)!=FAT_GUNLUK_ETKIN veya hedef(b,0,veri,bp)!=32 { ver 1; }
+    eğer durum(b,23016)!=-1 veya durum(bayt_sifir(511),23015)!=-1 veya hedef(b,1,veri,bp)!=-1 { ver 2; }
+    yaz_u8(veri,511,1);
+    eğer hedef(b,0,veri,bp)!=-1 { ver 3; }
+    fat_gunluk_kayit(b,0,8,veri);
+    eğer hedef(b,0,veri,bp)!=-1 veya durum(b,23015)!=-1 { ver 4; }
+    fat_gunluk_imzala(b);
+    eğer hedef(b,0,veri,bp)!=-1 { ver 5; }
+    yaz_le32(b,12,24);
+    fat_gunluk_imzala(b);
+    eğer durum(b,23015)!=-1 { ver 6; }
+    değişken temiz: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_TEMIZ,0);
+    fat_gunluk_imzala(temiz);
+    eğer durum(temiz,23015)!=FAT_GUNLUK_TEMIZ { ver 7; }
+    değişken acik: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ACIK,0);
+    fat_gunluk_imzala(acik);
+    eğer durum(acik,23015)!=FAT_GUNLUK_ACIK { ver 8; }
+    ver 0;
+}

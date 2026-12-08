@@ -499,13 +499,26 @@ küresel değişken kh_onceki_bagli: tam64 = 0;
 
 // USB2 portlarında ortak saatle 100 ms kesintisiz CCS, SuperSpeed'de U0 aranır.
 // BIOS'un bağlı gördüğü veya henüz kararsız portlar için ortak üst sınır 1 sn.
-işlev bd_baglanti_bekle(bar: tam64, cl: tam64, adet: tam32) -> Dizi<mantıksal> {
+işlev bd_baglanti_bekle(bar: tam64, cl: tam64, adet: tam32, diskler: seçimlik<Dizi<BlokDonanim>>) -> sonuç<Dizi<mantıksal>,metin> {
     değişken baslar: Dizi<tam32> = [];
     değişken hazir: Dizi<mantıksal> = [];
     değişken p: tam32 = 0;
     iken p < adet { dizi_ekle(baslar,-1); dizi_ekle(hazir,yanlış); p=p+1; }
     değişken ms: tam32 = 0; değişken sur: mantıksal = doğru;
     değişken bas_tsc: tam64 = bm_tsc_oku();
+    eşleş diskler {
+        hiç => {}
+        değer(ds) => {
+            // Denetleyici çalışırken bağımsız NVMe/AHCI aygıtlarını hazırla.
+            eşleş bd_sabit_bul(ds,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            güvensiz {
+                eğer bm_cevrim_us>0 { ms=((bm_tsc_oku()-bas_tsc)/(bm_cevrim_us*1000)) olarak tam32; }
+                // Yavaş disk hazırlığı, portların sonraki tam gözlem süresinden düşülmez.
+                eğer ms>50 veya bm_cevrim_us<=0 { ms=0; bas_tsc=bm_tsc_oku(); }
+            }
+        }
+    }
+    // USB2'nin kesintisiz 100 ms süresi gerçek ilk CCS örneğiyle başlar.
     iken sur {
         değişken bek: mantıksal = yanlış; p=0;
         iken p < adet {
@@ -519,12 +532,12 @@ işlev bd_baglanti_bekle(bar: tam64, cl: tam64, adet: tam32) -> Dizi<mantıksal>
         }
         sur=usb_port_yoklama_sur(ms,bek);
         eğer sur {
-            eğer değil bm_gc_bekle(5000) { ver hazir; }
+            eğer değil bm_gc_bekle(5000) { ver tamam(hazir); }
             değişken gecen: tam64 = bm_tsc_oku()-bas_tsc;
-            güvensiz { eğer bm_cevrim_us <= 0 { ver hazir; } ms=(gecen/(bm_cevrim_us*1000)) olarak tam32; }
+            güvensiz { eğer bm_cevrim_us <= 0 { ver tamam(hazir); } ms=(gecen/(bm_cevrim_us*1000)) olarak tam32; }
         }
     }
-    ver hazir;
+    ver tamam(hazir);
 }
 // Denetim aktarımındaki hub fiziksel kök porttan sökülürse EP0 olayı gelmeyebilir.
 // Komut halkası çalışmaya devam eder; bağlı alt ağacı Disable Slot ile topla.
@@ -546,12 +559,18 @@ işlev bh_kontrol_ayrildi(x: &değişken XhciDurum,bar: tam64) -> mantıksal {
     ver yanlış;
 }
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
+    ver bd_xsur_ortak(bar,x,hiç);
+}
+işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi<BlokDonanim>>) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     değişken hazir: Dizi<mantıksal> = [];
     iken i < 100000 {
         değişken r: GcIstek = xhci_adim(x,y);
         eğer değil bekledi ve x.evre == 10 ve x.port == 1 ve değil x.tek_port {
-            bekledi=doğru; hazir=bd_baglanti_bekle(bar,x.c.caplength olarak tam64,x.c.port_sayisi);
+            bekledi=doğru;
+            eşleş bd_baglanti_bekle(bar,x.c.caplength olarak tam64,x.c.port_sayisi,diskler) {
+                hata(e)=>{ver hata(e);} tamam(v)=>{hazir=v;}
+            }
         }
         eşleş r {
             GcIstek::Bitti => {
@@ -789,8 +808,8 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
  }
  ver tamam(doğru);
 }
-işlev bd_bul(x: &değişken XhciDurum,xb: tam64,uyar: mantıksal) -> sonuç<Dizi<BlokDonanim>,metin> {
- değişken ds: Dizi<BlokDonanim> = [];değişken dma: tam64 = bm_disk_dma_al();
+işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal,metin> {
+ değişken dma: tam64 = bm_disk_dma_al();
  değişken ni: tam32 = 0;değişken ai: tam32 = 0;
  için bdf: kem_pci_islevler() {
   eğer (kem_pci_oku32(bdf,0)&65535) != 65535 {
@@ -838,6 +857,11 @@ işlev bd_bul(x: &değişken XhciDurum,xb: tam64,uyar: mantıksal) -> sonuç<Diz
   }
   eğer dma-bm_disk_dma_al() > 16777216-131072 { ver hata("blok DMA siniri"); }
  }
+ ver tamam(doğru);
+}
+işlev bd_bul(x: &değişken XhciDurum,xb: tam64,uyar: mantıksal) -> sonuç<Dizi<BlokDonanim>,metin> {
+ değişken ds: Dizi<BlokDonanim> = [];
+ eşleş bd_sabit_bul(ds,uyar) { hata(e) => { ver hata(e); } tamam(v) => { } }
  eşleş bd_usb_diskleri(x,xb,ds) { hata(e) => { ver hata(e); } tamam(v) => { } }
  eğer dizi_boyut(ds) == 0 { bm_yaz("KABUK HATA disk bulunamadi"); } ver tamam(ds);
 }

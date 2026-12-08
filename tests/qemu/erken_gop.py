@@ -5,6 +5,7 @@ import sys
 
 from ag_iki_konuk import hazir
 from dalga12_kahin import Console,boot,wait_for
+from gop_konsol_kahin import kos as konsol_kos
 from surec_imaj import imajlar
 
 
@@ -49,6 +50,7 @@ def kos(kok):
                 assert b.count(bytes.fromhex('182818'))>100
                 c=Console(w,q,p,ser);c.shutdown()
         print('ERKEN_GOP',adim,'GOP renkleri ve seri kayıt geçti',flush=True)
+    konsol_kos(kok)
 
 
 if __name__=='__main__':kos(Path(sys.argv[1]).resolve())

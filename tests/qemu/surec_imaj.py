@@ -3,7 +3,7 @@
 import struct
 
 from dalga12_imaj import DATA, ESP, gpt, mbr
-from fat_yazici import hazirla
+from fat_yazici import hazirla, seyrek_yaz
 from uefi_imaj import hazirla_uefi
 
 SEKTOR = 512
@@ -73,6 +73,12 @@ def dosyali_fat(yol, dizinler):
             alias = f"F{i + 1:07d}"
             uzanti = ad.rsplit(".", 1)[-1].upper()[:3].ljust(3)
             girdiler += uzun(ad, (alias + uzanti).encode("ascii"), zincir(data), len(data))
+        if not dizin:
+            if kok_son + len(girdiler) >= konum(3):
+                raise ValueError("Test kök dizini doldu")
+            buf[kok_son:kok_son + len(girdiler)] = girdiler
+            kok_son += len(girdiler)
+            continue
         bas = gel
         tumu = (kisa(b".          ", bas, 0, 16)
                 + kisa(b"..         ", 0, 0, 16) + girdiler + bytes(32))
@@ -84,7 +90,7 @@ def dosyali_fat(yol, dizinler):
     for info in (1, 7):
         bos, = struct.unpack_from("<I", buf, info * SEKTOR + 488)
         struct.pack_into("<II", buf, info * SEKTOR + 488, bos - (gel - baslangic), gel)
-    yol.write_bytes(buf)
+    seyrek_yaz(yol, buf)
 
 
 def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None):

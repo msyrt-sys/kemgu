@@ -1,7 +1,7 @@
 // Bellek aygıtının bütün adresleri çağıranın ayırdığı fiziksel aralıkla sınırlıdır.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_aralik };
 genel yapı RamBlok {
-    taban: tam64; genel sektor: tam64; genel evre: tam32; adres: tam64; boy: tam32; genel veri: Dizi<dtam8>;
+    genel taban: tam64; genel sektor: tam64; genel evre: tam32; adres: tam64; boy: tam32; genel veri: Dizi<dtam8>;
 }
 genel işlev ram_blok_yeni(taban: tam64,boy: tam64) -> sonuç<RamBlok,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya boy <= 0 veya boy%512 != 0 veya değil gc_aralik(taban,boy) { ver hata("ramdisk fiziksel araligi"); }

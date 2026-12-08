@@ -205,7 +205,8 @@ def teshis(w):
         q.call('set_link',{'name':'nic0','up':False})
         ilk = seri.stat().st_size
         c.input('log gonder 10.0.2.2 1234')
-        wait_for(p,lambda:b'HATA teshis ag yok' in seri.read_bytes()[ilk:],seconds=5)
+        # Hata satırından sonra seri istem de tamamlanmadan kapanış beklentisini kurma.
+        wait_for(p,lambda:b'HATA teshis ag yok\nKABUK_HAZIR\n' in seri.read_bytes()[ilk:],seconds=5)
         q.call('set_link',{'name':'nic0','up':True})
         print('Teşhis heap/boş çerçeve',once,son, flush=True)
         c.expected = c.output()

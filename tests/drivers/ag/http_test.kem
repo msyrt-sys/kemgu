@@ -17,5 +17,11 @@ işlev main() -> tam32 {
     } }
     değişken istek: metin=http_istek("/a","ad");
     eğer metin_uzunluk(istek)!=53 veya (metin_bayt(istek,15) olarak tam32)!=13 veya (metin_bayt(istek,16) olarak tam32)!=10 { ver 15; }
+    eşleş http_goreli("/notlar/g%C3%BCnl%C3%BCk.txt") { hata(e)=>{ver 16;} tamam(y)=>{
+        eğer değil metin_esit(y,"notlar/günlük.txt") { ver 17; }
+    } }
+    eşleş http_goreli("/%C0%AFgizli") { tamam(y)=>{ver 18;} hata(e)=>{} }
+    eşleş http_goreli("/bozuk%C3") { tamam(y)=>{ver 19;} hata(e)=>{} }
+    eşleş http_goreli("/kodlu%2Fayirac") { tamam(y)=>{ver 20;} hata(e)=>{} }
     ver 0;
 }

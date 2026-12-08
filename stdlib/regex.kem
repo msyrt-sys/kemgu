@@ -95,8 +95,8 @@ yapı RxAyr {
 
 // ---- Eşleşme sonucu ---------------------------------------------------------
 genel yapı Eslesme {
-    baslangic: tam32;   // BAYT indeksi (metin_kes ile doğrudan kullanılır)
-    uzunluk: tam32;
+    genel baslangic: tam32;   // BAYT indeksi (metin_kes ile doğrudan kullanılır) — [D-926] genel API
+    genel uzunluk: tam32;
 }
 
 // -----------------------------------------------------------------------------

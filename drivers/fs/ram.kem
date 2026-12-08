@@ -4,8 +4,8 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi };
 genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; genel sayfalar: Dizi<tam32>; }
-genel yapı RamDosyalar { genel taban: tam64; genel dolu: Dizi<tam32>; dugumler: Dizi<RamDugum>; }
-genel yapı RamYer { ust: tam32; ad: metin; no: tam32; }
+genel yapı RamDosyalar { genel taban: tam64; genel dolu: Dizi<tam32>; genel dugumler: Dizi<RamDugum>; }
+genel yapı RamYer { ust: tam32; ad: metin; genel no: tam32; }
 genel işlev ramfs_yeni(taban: tam64,say: tam32) -> RamDosyalar {
     değişken dolu: Dizi<tam32> = []; değişken i: tam32 = 0;
     iken i < say { dizi_ekle(dolu,0); i=i+1; }

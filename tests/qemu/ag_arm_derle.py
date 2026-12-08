@@ -49,6 +49,9 @@ def takim(w):
         return
     kos(w/'c',Path('build/kem_os.img').resolve())
     kos(w/'self',imaj)
+    from arm_kabuk_parite import kos as kabuk_kos
+    kabuk_kos(w/'kabuk-c',Path('build/kem_os.img').resolve())
+    kabuk_kos(w/'kabuk-self',imaj)
 
 
 if __name__=='__main__':

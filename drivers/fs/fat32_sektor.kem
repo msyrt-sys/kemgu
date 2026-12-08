@@ -7,7 +7,7 @@ kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
-genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; }
+genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; ayrili: tam64; }
 genel yapı FatSektor { genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
@@ -74,10 +74,17 @@ genel işlev fat_sektor_dizin_coz(s: &değişken FatSektor, c: tam64, b: Dizi<dt
     s.cozum_sayisi=s.cozum_sayisi+1;
     eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(g)=>{
         eşleş imaj_girdi_kayitlari(b,dizi_boyut(b)/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
-            değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs };
+            değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs, ayrili:dizi_boyut(b) olarak tam64 };
             dizi_ekle(s.dizinler,k); ver tamam(k);
         } }
     } }
+}
+// Listeleme zinciri zaten okuduğunda ayrılmış dizin boyu yeniden I/O gerektirmez.
+genel işlev fat_sektor_dizin_boyu(s: &değişken FatSektor,c: tam64) -> tam64 {
+    değişken i: tam32 = fat_dizin_indisi(s,c);
+    eğer i<0 { ver -1; }
+    değişken k: FatDizinKaydi = dizi_al(s.dizinler,i);
+    ver k.ayrili;
 }
 işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,metin> {
     değişken i: tam32 = fat_dizin_indisi(s,c);

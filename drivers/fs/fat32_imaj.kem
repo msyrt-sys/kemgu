@@ -3,6 +3,7 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, yaz_u8, yaz_le32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_bicimle::{ FAT32_IMAJ_SINIRI };
+kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_duz };
 kullan drivers::fs::yol::{ yol_bol };
 genel yapı DizinResmi { genel baytlar: Dizi<dtam8>; genel konumlar: Dizi<tam32>; genel zincir: Dizi<tam64>; }
 genel işlev dizin_resmi_bos() -> DizinResmi {
@@ -134,6 +135,20 @@ genel işlev imaj_ad_esit(k: FatKayit, ad: metin) -> mantıksal {
     // LFN varsa tam eşitlik; kısa ad girdisinde ASCII harf duyarsızlığı.
     eğer k.bas < k.son { ver metin_esit(k.ad, ad); }
     ver ascii_esit(k.ad, ad);
+}
+// Yeni kayıt, görünen uzun adları ve ham kısa adları aynı ad alanında korur.
+genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<metin>,metin> {
+    değişken aranan: metin = kisa_ad_duz(ad);
+    değişken mevcut: Dizi<metin> = [];
+    için k: ks {
+        eğer metin_uzunluk(aranan)>0 ve ascii_esit(k.kisa,aranan) { ver hata("var"); }
+        dizi_ekle(mevcut,k.kisa);
+        eğer k.bas<k.son {
+            değişken gorunen: metin = kisa_ad_duz(k.ad);
+            eğer metin_uzunluk(gorunen)>0 ve değil ascii_esit(k.kisa,gorunen) { dizi_ekle(mevcut,gorunen); }
+        }
+    }
+    ver tamam(mevcut);
 }
 genel işlev imaj_bul(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, ad: metin) -> sonuç<FatKayit, metin> {
     değişken r: DizinResmi = dizin_resmi_bos();

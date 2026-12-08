@@ -56,6 +56,41 @@ def eszamanli(q, w, cpu_adresleri, tablo):
         q.call("cont")
 
 
+def dilim_adaleti(q, w, c, kuyruk, cpu_adedi):
+    cocuklar = set(range(2, 6))
+    tablo = c.symbols["kdl_dilim_tablo"]
+
+    def ornekle():
+        assert b"SMP SONUC " not in kuyruk(), "canlı dilim örneğinden önce çocuk tamamlandı"
+        q.call("stop")
+        try:
+            ham = bellek(q, w, tablo, 8 * 272)
+            sayilar = {}
+            for ofset in range(160, len(ham), 272):
+                durum, pid, dilim = struct.unpack_from("<QQ8xQ", ham, ofset)
+                if pid in cocuklar and durum in (1, 2):
+                    sayilar[pid] = dilim
+            return sayilar if sayilar.keys() == cocuklar else None
+        finally:
+            q.call("cont")
+
+    once = bekle("dört çalışabilir çocuk", ornekle, sure=10, aralik=.04, surec=c.p)
+
+    def yeterli_dilim():
+        sonra = ornekle()
+        if sonra is None:
+            return None
+        fark = {pid: sonra[pid] - once[pid] for pid in sorted(cocuklar)}
+        assert min(fark.values()) >= 0, (once, sonra)
+        return fark if sum(fark.values()) >= 64 else None
+
+    fark = bekle("64 canlı zaman dilimi", yeterli_dilim, sure=10, aralik=.04, surec=c.p)
+    paylar = fark.values()
+    jain = sum(paylar)**2 / (len(fark) * sum(dilim**2 for dilim in paylar))
+    assert min(paylar) > 0 and jain >= .95, (cpu_adedi, fark, jain)
+    print(f"SMP {cpu_adedi} vCPU canlı dilim/PID {fark}, Jain={jain:.4f}", flush=True)
+
+
 def tur(w, n):
     usb, nvme, sata = imajlar(
         w, {"smpden.elf": (w / "kullanici/smpden.elf").read_bytes()}
@@ -149,6 +184,7 @@ def tur(w, n):
                 aralik=0.04,
                 surec=p,
             )
+        dilim_adaleti(q, w, c, kuyruk, n)
         son = bekle(
             "çocuk sonuçları ve bekle sonrası kabuk",
             kuyruk,

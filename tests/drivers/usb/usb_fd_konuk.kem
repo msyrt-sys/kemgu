@@ -1,0 +1,49 @@
+işlev usb_fd_oku(fd: tam64,p: tam64) -> mantıksal {
+    değişken beklenen: metin = "usb veri";
+    değişken n: tam64 = sis_oku(fd,p,9);
+    eğer n!=9 { kag_satir(metin_birlestir("USB FD OKUMA ",tam_metin(n))); ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<8 {
+        eğer sis_bayt_al(p+i olarak tam64)!=metin_bayt(beklenen,i) olarak tam32 {
+            kag_satir(metin_birlestir("USB FD BAYT ",tam_metin(i olarak tam64)));
+            ver yanlış;
+        }
+        i=i+1;
+    }
+    ver sis_bayt_al(p+8)==10;
+}
+
+işlev usb_fd_tus(p: tam64,kod: tam64) -> mantıksal {
+    iken doğru {
+        eğer sis_tus_bekle(p)<0 { ver yanlış; }
+        eğer sis_alan(p,2)!=0 ve sis_alan(p,1)==kod { ver doğru; }
+    }
+    ver yanlış;
+}
+
+işlev usb_fd_yol(ad: metin) -> metin {
+    ver metin_birlestir("/diskler/",metin_birlestir(ad,"/bin/sok.txt"));
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64 = kag_ayir(64);
+    eğer p==0 { ver 11; }
+    eğer argc==1 {
+        kag_satir("USB FARE BEKLIYOR");
+        eğer sis_fare_bekle(p)!=0 veya sis_alan(p,0)!=12 { ver 17; }
+        kag_satir("USB FARE HAREKET"); ver 0;
+    }
+    eğer argc!=3 { ver 10; }
+    değişken eski: tam64 = sis_ac(usb_fd_yol(sis_argv(argv,1)),0);
+    eğer eski<3 { kag_satir(metin_birlestir("USB FD AC ",tam_metin(eski))); ver 12; }
+    eğer değil usb_fd_oku(eski,p) { ver 18; }
+    kag_satir("USB FD ACIK");
+    eğer değil usb_fd_tus(p+16,114) veya sis_oku(eski,p,9)!= -5 { ver 13; }
+    kag_satir("USB FD SOKULDU EIO");
+    eğer değil usb_fd_tus(p+16,110) veya sis_oku(eski,p,9)!= -5 { ver 14; }
+    değişken yeni: tam64 = sis_ac(usb_fd_yol(sis_argv(argv,2)),0);
+    eğer yeni<3 veya yeni==eski veya değil usb_fd_oku(yeni,p) { ver 15; }
+    eğer sis_kapat(eski)!=0 veya sis_kapat(yeni)!=0 { ver 16; }
+    kag_satir("USB FD YENI OK");
+    ver 0;
+}

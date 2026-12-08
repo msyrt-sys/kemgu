@@ -2,9 +2,12 @@
 kullan drivers::ortak::utf8::{ utf8_coz };
 genel yapı Konsol {
     genel sutunlar: tam32; genel satirlar: tam32; genel x: tam32; genel y: tam32;
-    genel kodlar: Dizi<tam32>; genel renkler: Dizi<tam32>; genel arkalar: Dizi<tam32>; kirli: Dizi<tam32>;
+    genel kodlar: Dizi<tam32>; genel renkler: Dizi<tam32>; genel arkalar: Dizi<tam32>; genel kirli: Dizi<tam32>;
     genel on: tam32; genel arka: tam32;
+    gecmis: Dizi<tam32>; gecmis_sinir: tam32; genel gecmis_boy: tam32; genel gecmis_toplam: tam64;
+    kabuk_satir_basi: mantıksal;
 }
+genel yapı KonsolHucre { genel kod: tam32; genel on: tam32; genel arka: tam32; }
 genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam32) -> sonuç<Konsol, metin> {
     eğer sutunlar < 1 veya satirlar < 1 veya sutunlar > 4096 veya satirlar > 4096 { ver hata("boyut"); }
     eğer sutunlar * satirlar > 1048576 { ver hata("boyut"); }
@@ -12,7 +15,31 @@ genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam3
     değişken i: tam32 = 0;
     iken i < sutunlar * satirlar { dizi_ekle(kodlar, 32); dizi_ekle(renkler, on); dizi_ekle(arkalar, arka); i = i + 1; }
     i = 0; iken i < satirlar { dizi_ekle(kirli, 1); i = i + 1; }
-    ver tamam(Konsol { sutunlar: sutunlar, satirlar: satirlar, x: 0, y: 0, kodlar: kodlar, renkler: renkler, arkalar: arkalar, kirli: kirli, on: on, arka: arka });
+    ver tamam(Konsol { sutunlar: sutunlar, satirlar: satirlar, x: 0, y: 0, kodlar: kodlar, renkler: renkler, arkalar: arkalar, kirli: kirli, on: on, arka: arka,
+        gecmis: [], gecmis_sinir: 0, gecmis_boy: 0, gecmis_toplam: 0, kabuk_satir_basi: doğru });
+}
+genel işlev konsol_gecmis_ac(k: &değişken Konsol, satir: tam32) {
+    eğer satir<1 veya satir>128 { ver; }
+    değişken adet: tam32 = 3*k.sutunlar*satir;
+    değişken gecmis: Dizi<tam32> = dizi_olustur(adet);
+    k.gecmis=gecmis; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
+}
+genel işlev konsol_tumu_kirli(k: &değişken Konsol) {
+    değişken i: tam32 = 0;
+    iken i<k.satirlar { dizi_yaz(k.kirli,i,1); i=i+1; }
+}
+genel işlev konsol_gecmis_hucre(k: &Konsol, geri: tam32, satir: tam32, sutun: tam32) -> KonsolHucre {
+    eğer geri<0 veya geri>k.gecmis_boy veya satir<0 veya satir>=k.satirlar veya sutun<0 veya sutun>=k.sutunlar {
+        ver KonsolHucre {kod:32,on:k.on,arka:k.arka};
+    }
+    değişken kaynak: tam32 = satir-geri;
+    eğer kaynak<0 {
+        değişken eski: tam64 = (k.gecmis_toplam+(kaynak olarak tam64))%(k.gecmis_sinir olarak tam64);
+        değişken p: tam32 = ((eski olarak tam32)*k.sutunlar+sutun)*3;
+        ver KonsolHucre {kod:dizi_al(k.gecmis,p),on:dizi_al(k.gecmis,p+1),arka:dizi_al(k.gecmis,p+2)};
+    }
+    değişken i: tam32 = kaynak*k.sutunlar+sutun;
+    ver KonsolHucre {kod:dizi_al(k.kodlar,i),on:dizi_al(k.renkler,i),arka:dizi_al(k.arkalar,i)};
 }
 genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
     eğer adet <= 0 { ver; }
@@ -27,6 +54,25 @@ genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
     }
 }
 işlev konsol_kaydir(k: &değişken Konsol) {
+    eğer k.gecmis_sinir>0 {
+        değişken satir: tam32 = (k.gecmis_toplam%(k.gecmis_sinir olarak tam64)) olarak tam32;
+        değişken ilk: mantıksal = k.gecmis_boy<k.gecmis_sinir;
+        değişken sutun: tam32 = 0;
+        iken sutun<k.sutunlar {
+            değişken kod: tam32 = dizi_al(k.kodlar,sutun);
+            değişken on: tam32 = dizi_al(k.renkler,sutun);
+            değişken arka: tam32 = dizi_al(k.arkalar,sutun);
+            eğer ilk {
+                dizi_ekle(k.gecmis,kod); dizi_ekle(k.gecmis,on); dizi_ekle(k.gecmis,arka);
+            } değilse {
+                değişken p: tam32 = (satir*k.sutunlar+sutun)*3;
+                dizi_yaz(k.gecmis,p,kod); dizi_yaz(k.gecmis,p+1,on); dizi_yaz(k.gecmis,p+2,arka);
+            }
+            sutun=sutun+1;
+        }
+        k.gecmis_toplam=k.gecmis_toplam+1;
+        eğer ilk { k.gecmis_boy=k.gecmis_boy+1; }
+    }
     değişken i: tam32 = 0;
     değişken son: tam32 = (k.satirlar - 1) * k.sutunlar;
     iken i < son {
@@ -36,7 +82,7 @@ işlev konsol_kaydir(k: &değişken Konsol) {
         dizi_yaz(k.kodlar, i, kod); dizi_yaz(k.renkler, i, on); dizi_yaz(k.arkalar, i, arka); i = i + 1;
     }
     konsol_alan_sil(k, son, k.sutunlar);
-    i = 0; iken i < k.satirlar { dizi_yaz(k.kirli, i, 1); i = i + 1; }
+    konsol_tumu_kirli(k);
     k.y = k.satirlar - 1;
 }
 işlev satir_atla(k: &değişken Konsol) {
@@ -71,6 +117,33 @@ genel işlev konsol_kod(k: &değişken Konsol, kod: tam32) {
 genel işlev konsol_metin(k: &değişken Konsol, s: metin) {
     değişken xs: Dizi<tam32> = utf8_coz(s); değişken i: tam32 = 0;
     iken i < dizi_boyut(xs) { konsol_kod(k, dizi_al(xs, i)); i = i + 1; }
+}
+işlev konsol_etiket(xs: Dizi<tam32>, bas: tam32, etiket: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(etiket);
+    eğer dizi_boyut(xs)-bas<n { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<n {
+        eğer dizi_al(xs,bas+i)!=metin_bayt(etiket,i) olarak tam32 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+// Kabuk hata etiketleri mantıksal satırın sonuna kadar kırmızı kalır.
+genel işlev konsol_kabuk_akisi(k: &değişken Konsol,xs: Dizi<tam32>,normal_on: tam32) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(xs) {
+        değişken kod: tam32 = dizi_al(xs,i);
+        eğer k.kabuk_satir_basi {
+            k.on=normal_on;
+            eğer (kod==72 ve konsol_etiket(xs,i,"HATA ")) veya (kod==75 ve konsol_etiket(xs,i,"KABUK HATA ")) {
+                k.on=16733525; // 0xFF5555
+            }
+        }
+        konsol_kod(k,kod);
+        k.kabuk_satir_basi=kod==10;
+        eğer k.kabuk_satir_basi { k.on=normal_on; }
+        i=i+1;
+    }
 }
 genel işlev konsol_imlec(k: &değişken Konsol, x: tam32, y: tam32) {
     değişken px: tam32 = x; değişken py: tam32 = y;

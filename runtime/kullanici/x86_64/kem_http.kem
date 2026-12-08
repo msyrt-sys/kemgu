@@ -50,6 +50,7 @@ işlev kh_govde(r: &değişken KagOkuyucu,h: HttpBaslik,fd: tam64,p: tam64,sinir
     } ver -74;
 }
 yapı KhOturum { ag: tam64; ad: metin; port: tam64; tampon: tam64; }
+sabit KH_OKUMA_MS: tam64 = 10000;
 işlev kh_kapat(o: &değişken KhOturum) { eğer o.ag>=0 { sis_kapat(o.ag); o.ag= -1; } }
 işlev kh_indir_sinir(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam64) -> tam64 {
     eğer azami<0 veya azami>16777216 { ver -22; }
@@ -60,7 +61,9 @@ işlev kh_indir_sinir(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam
         eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port) { kh_kapat(o); }
         eğer o.ag<0 {
             o.ag=kag_ad_ile_bagla(u.ad,u.port,1); eğer o.ag<0 { ver o.ag; }
-            o.ad=u.ad; o.port=u.port; sis_soket_secenek(o.ag,4,10000);
+            değişken zaman: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
+            eğer zaman<0 { kh_kapat(o); ver zaman; }
+            o.ad=u.ad; o.port=u.port;
         }
         değişken istek: metin=http_istek(u.yol,u.yetkili);
         değişken q: tam64=kag_hepsini_yaz(o.ag,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64); eğer q<0 { ver q; }

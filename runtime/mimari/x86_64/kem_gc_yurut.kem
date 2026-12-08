@@ -15,26 +15,37 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 // okumak NVMe tamamlama girdisinde komut kimliğini (bayt 12-13) ESKİ, faz bitini
 // (bayt 14) YENİ görebilir (ölçüldü: "nvme tamamlanma kimligi", gecikmeyle kayboluyor).
 // Hizalı 8 baytlık okuma + AZALAN sıra: üst parça yeniyse altı da (TSO, artan yazım) yenidir.
-çıplak işlev bm_bellek_kopyala(b: Dizi<dtam8>, a: tam64, n: tam32) {
+çıplak işlev bm_bellek_kopyala(veri: tam64, a: tam64, n: tam32) {
     eğer a % 8 == 0 ve n % 8 == 0 {
         değişken p: tam32 = n;
         iken p > 0 {
             p = p - 8;
-            değişken w: tam64 = kem_mmio_oku64(a + (p olarak tam64));
-            değişken j: tam32 = 0;
-            iken j < 8 {
-                dizi_yaz(b,p+j,(((w >> (j*8)) & 255) olarak tam32) olarak dtam8);
-                j = j + 1;
-            }
+            değişken ofset: tam64 = p olarak tam64;
+            // x86 küçük uçlu. Sekiz baytı aynı sırayla sıkışık dtam8 dizisine yaz.
+            kem_mmio_yaz64(veri+ofset,kem_mmio_oku64(a+ofset));
         }
         ver;
     }
     değişken i: tam32 = 0;
-    iken i < n { dizi_yaz(b,i,kem_fiz_oku8(a+(i olarak tam64)) olarak dtam8); i=i+1; }
+    iken i < n {
+        değişken ofset: tam64=i olarak tam64;
+        kem_fiz_yaz8(veri+ofset,kem_fiz_oku8(a+ofset)); i=i+1;
+    }
 }
 işlev bm_bellek_oku(a: tam64, n: tam32) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> = bayt_sifir(n);
-    bm_bellek_kopyala(b,a,n);
+    eğer n<=0 { ver bayt_sifir(0); }
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    güvensiz {
+        değişken baslik: *tam64=(&b) olarak *tam64;
+        değişken d: *tam8=(*baslik) olarak *tam8;
+        eğer (d olarak tam64)==0 veya kem_dizi_alan32(d,12)<n { ver b; }
+        değişken veri: tam64=kem_dizi_veri(d);
+        eğer veri==0 veya kem_dizi_alan32(d,16)!=1 { ver b; }
+        bm_bellek_kopyala(veri,a,n);
+        // Bütün öğeler aygıttan kopyalandıktan sonra dizinin boyunu yayımla.
+        değişken boy: *tam32=((d olarak tam64)+8) olarak *tam32;
+        *boy=n;
+    }
     ver b;
 }
 
@@ -84,6 +95,18 @@ işlev bm_gc_bekle(us: tam32) -> mantıksal {
 // Başlatılan DMA tamponuna aynı sırayla yaz. Döngü geçici bellek ayırmaz.
 çıplak işlev bm_bellek_yaz(a: tam64,b: Dizi<dtam8>) {
     değişken i: tam32=0; değişken n: tam32=dizi_boyut(b);
+    eğer a%8==0 ve n%8==0 ve n>0 {
+        değişken baslik: *tam64=(&b) olarak *tam64;
+        değişken d: *tam8=(*baslik) olarak *tam8;
+        eğer kem_dizi_alan32(d,16)==1 {
+            değişken veri: tam64=kem_dizi_veri(d);
+            iken i<n {
+                değişken ofset: tam64=i olarak tam64;
+                kem_mmio_yaz64(a+ofset,kem_mmio_oku64(veri+ofset)); i=i+8;
+            }
+            ver;
+        }
+    }
     iken i<n { kem_fiz_yaz8(a+(i olarak tam64),dizi_al(b,i) olarak tam32); i=i+1; }
 }
 

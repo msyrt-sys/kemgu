@@ -11,9 +11,10 @@ import threading
 from ag_arac_kahin import komut, MAC
 from ag_http_kahin import HttpKonsol
 from dalga12_fat import Fat
+from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import boot, fsck, wait_for
 from pcap_oku import pcap_kayitlari
-from surec_imaj import imajlar
+from surec_imaj import dosyali_fat, imajlar
 
 
 @contextmanager
@@ -44,6 +45,50 @@ def fat_oku(fat,yol):
         girdiler = {s.lower():v for s,v in fat.directory(k).items()}
         k,n,d = girdiler[ad]
     return {a.lower() for a in fat.directory(k)} if d else fat.chain(k)[:n] if n else b''
+
+
+def yerel_depo(w, nvme, sata, depo, hesapla, sha):
+    kaynak = w/'paket-yerel.fat'
+    dosyalar = {ad: (depo/ad).read_bytes() for ad in ('paketler.txt', 'hesapla.elf', 'bozuk.elf')}
+    dosyali_fat(kaynak, {'bin': {'paket.elf': (w/'paket.elf').read_bytes()}, 'depo': dosyalar})
+    usb = gpt(w/'paket-yerel.img', [(w/'surec-boot.img', 2048, ESP), (kaynak, 0, DATA)])
+    ag_yok = ('-nic', 'none')
+    with boot(w, usb[0], nvme, sata, ag_aygitlari=ag_yok) as (q, p, seri):
+        c = HttpKonsol(w, q, p, seri)
+        assert c.mem(c.symbols['ag_model'], 4) == bytes(4)
+        assert b'paket hata -2' in komut(c, 'paket guncelle /ev/yok')
+        assert b'paket hata -20' in komut(c, 'paket guncelle /ev/depo/paketler.txt')
+        assert b'paket bildirimi guncellendi' in komut(c, 'paket guncelle ./depo')
+        liste = komut(c, 'paket liste')
+        assert b'hesapla 1\n' in liste and b'bozuk 1\n' in liste, liste
+        komut(c, 'cd /ev/bin')
+        assert b'paket kuruldu hesapla' in komut(c, 'paket kur hesapla')
+        assert b'42\n' in komut(c, 'hesapla 44-2')
+        bozuk = komut(c, 'paket kur bozuk')
+        assert b'paket SHA256 uyusmuyor' in bozuk and b'paket hata -74' in bozuk, bozuk
+        c.expected = c.output()
+        c.shutdown()
+    fsck(w, usb[1], 'paket-yerel-kuruldu')
+    fat = Fat(usb[1].read())
+    assert fat_oku(fat, 'bin/hesapla.elf') == hesapla
+    assert fat_oku(fat, 'bin') - {'.', '..', 'paket.elf', 'hesapla.elf'} == set()
+    assert fat_oku(fat, 'paket/depo.txt').startswith(b'/ev/depo/\n')
+    assert fat_oku(fat, 'paket/kurulu.txt') == f'hesapla 1 hesapla.elf {len(hesapla)} {sha}\n'.encode()
+    with boot(w, usb[0], nvme, sata, ag_aygitlari=ag_yok) as (q, p, seri):
+        c = HttpKonsol(w, q, p, seri)
+        bilgi = komut(c, 'paket bilgi hesapla')
+        assert sha.encode() in bilgi and b'kurulu 1\n' in bilgi, bilgi
+        assert b'paket kaldirildi hesapla' in komut(c, 'paket kaldir hesapla')
+        assert b'kurulu degil\n' in komut(c, 'paket bilgi hesapla')
+        c.expected = c.output()
+        c.shutdown()
+    fat = Fat(usb[1].read())
+    assert fat_oku(fat, 'paket/kurulu.txt') == b''
+    assert fat_oku(fat, 'paket') - {'depo.txt', 'kurulu.txt', '.', '..'} == set()
+    assert 'hesapla.elf' not in fat_oku(fat, 'bin')
+    assert {ad: fat_oku(fat, 'depo/'+ad) for ad in dosyalar} == dosyalar
+    fsck(w, usb[1], 'paket-yerel-kaldirildi')
+    print('✓ Paket yerel FAT32 depo, ağ aygıtı yok, SHA256', sha, 'yeniden açılış ve kaldırma', flush=True)
 
 
 def kos(w):
@@ -120,6 +165,7 @@ def kos(w):
                     veri.extend(p.yuk[4*(p.yuk[12]>>4):])
     assert all(f'GET {y} HTTP/1.1'.encode() in veri for y in istekler)
     print('✓ Paket HTTP + FAT32 SHA256',sha,'çalıştırma 42, bozuk paket ve geçici dosya yok, fsck temiz',flush=True)
+    yerel_depo(w, nvme, sata, depo, hesapla, sha)
 
 
 if __name__=='__main__':

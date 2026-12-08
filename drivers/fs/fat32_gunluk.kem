@@ -1,0 +1,53 @@
+// FAT32 kısa yazımlarının yeniden yürütme başlığı. İlk 8 ayrılmış sektör
+// önyükleme ve FSInfo'ya, 8 başlığa, 9..31 sektör görüntülerine ayrılır.
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+
+genel sabit FAT_GUNLUK_BAS: tam64 = 8;
+genel sabit FAT_GUNLUK_ADET: tam32 = 23;
+genel sabit FAT_GUNLUK_TEMIZ: tam32 = 0;
+genel sabit FAT_GUNLUK_ETKIN: tam32 = 1;
+genel sabit FAT_GUNLUK_DIS: tam32 = 2;
+genel sabit FAT_GUNLUK_ACIK: tam32 = 3;
+// python3 -c "print(int.from_bytes(b'KGJ1', 'little'))"
+sabit FAT_GUNLUK_IMZA: tam64 = 826951499;
+
+genel işlev fat_gunluk_var(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==512 ve oku_le32(b,0)==FAT_GUNLUK_IMZA;
+}
+genel işlev fat_gunluk_baslik(seri: tam64,durum: tam32,adet: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_le32(b,0,FAT_GUNLUK_IMZA); yaz_le32(b,4,seri);
+    yaz_le32(b,8,durum olarak tam64); yaz_le32(b,12,adet olarak tam64);
+    ver b;
+}
+genel işlev fat_gunluk_kayit(b: Dizi<dtam8>,i: tam32,lba: tam64,veri: Dizi<dtam8>) {
+    değişken p: tam32 = 16+i*8;
+    yaz_le32(b,p,lba); yaz_le32(b,p+4,crc32(veri,0,512));
+}
+genel işlev fat_gunluk_imzala(b: Dizi<dtam8>) {
+    yaz_le32(b,508,crc32(b,0,508));
+}
+genel işlev fat_gunluk_hedef(b: Fat32Bpb,lba: tam64) -> mantıksal {
+    ver lba==1 veya lba==7 veya (lba>=(b.ayrilmis olarak tam64) ve lba<b.toplam_sektor);
+}
+genel işlev fat_gunluk_durum(b: Dizi<dtam8>,seri: tam64) -> sonuç<tam32,metin> {
+    eğer değil fat_gunluk_var(b) veya oku_le32(b,4)!=seri veya oku_le32(b,508)!=crc32(b,0,508) { ver hata("FAT32 gunluk basligi"); }
+    değişken durum: tam64 = oku_le32(b,8);
+    değişken adet: tam64 = oku_le32(b,12);
+    eğer durum>(FAT_GUNLUK_ACIK olarak tam64) veya adet>(FAT_GUNLUK_ADET olarak tam64)
+        veya ((durum==(FAT_GUNLUK_ETKIN olarak tam64))!=(adet>0)) { ver hata("FAT32 gunluk durumu"); }
+    ver tamam(durum olarak tam32);
+}
+genel işlev fat_gunluk_dogrula(b: Dizi<dtam8>,i: tam32,girdi: Dizi<dtam8>,bp: Fat32Bpb) -> sonuç<tam64,metin> {
+    eğer dizi_boyut(b)!=512 veya i<0 veya i>=FAT_GUNLUK_ADET veya (i olarak tam64)>=oku_le32(b,12) {
+        ver hata("FAT32 gunluk kayit siniri");
+    }
+    değişken p: tam32 = 16+i*8;
+    değişken lba: tam64 = oku_le32(b,p);
+    eğer değil fat_gunluk_hedef(bp,lba) veya dizi_boyut(girdi)!=512 veya oku_le32(b,p+4)!=crc32(girdi,0,512) {
+        ver hata("FAT32 gunluk sektor saglamasi");
+    }
+    ver tamam(lba);
+}

@@ -2,6 +2,7 @@
 import hashlib
 import re
 import http.client
+import subprocess
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -17,11 +18,12 @@ from pcap_oku import pcap_kayitlari
 from uefi_kabuk_kahin import keys
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
-from surec_imaj import imajlar
+from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
 
 BUYUK = bytes((i * 43 + i // 197) & 255 for i in range(65536)) * 128
 KUCUK = bytes(range(255, -1, -1)) * 7 + b'HTTP dosya sonu'
+STANDART = BUYUK[:1048576+713]
 
 
 class HttpKonsol(SurecConsole):
@@ -33,7 +35,9 @@ class HttpKonsol(SurecConsole):
 
 
 @contextmanager
-def http_es():
+def http_es(geciken=None):
+    if geciken is None:
+        geciken={}
     kayit = []
     class Es(BaseHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
@@ -43,7 +47,21 @@ def http_es():
 
         def do_GET(self):
             kayit.append((self.path, self.client_address[1], self.headers['Host']))
-            if self.path.startswith('/yon') and self.path[4:].isdigit():
+            if self.path.startswith('/tam') and self.path[4:].isdigit() and int(self.path[4:])<5:
+                self.send_response(302)
+                self.send_header('Location',f'/tam{int(self.path[4:])+1}')
+                self.send_header('Content-Length','0')
+                self.end_headers()
+            elif self.path in geciken:
+                if self.path=='/govde-bekle':
+                    self.send_response(200)
+                    self.send_header('Content-Length','4096')
+                    self.end_headers()
+                    self.wfile.write(b'tamamlanmamis')
+                    self.wfile.flush()
+                geciken[self.path].wait(60)
+                self.close_connection=True
+            elif self.path.startswith('/yon') and self.path[4:].isdigit():
                 no=int(self.path[4:])
                 self.send_response(302)
                 self.send_header('Location',f'/yon{no+1}' if no<6 else '/son')
@@ -85,7 +103,33 @@ def http_es():
         try:
             yield sunucu.server_port,kayit
         finally:
+            for olay in geciken.values():
+                olay.set()
             sunucu.shutdown(); t.join()
+
+
+@contextmanager
+def python_http(w):
+    kok=w/'python-http'
+    kok.mkdir(exist_ok=True)
+    (kok/'standart.bin').write_bytes(STANDART)
+    gunluk=w/'python-http.log'
+    with gunluk.open('wb') as cikti:
+        args=[sys.executable,'-u','-m','http.server','--bind','127.0.0.1','--protocol','HTTP/1.1',
+              '--directory',str(kok),'0']
+        with subprocess.Popen(args,stdout=cikti,stderr=subprocess.STDOUT) as surec:
+            try:
+                m=bekle('Python HTTP bağlama noktası',
+                        lambda:re.search(rb'Serving HTTP on 127\.0\.0\.1 port (\d+)',gunluk.read_bytes()),
+                        sure=10,surec=surec)
+                yield int(m[1])
+            finally:
+                surec.terminate()
+                try:
+                    surec.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    surec.kill()
+                    surec.wait(timeout=5)
 
 
 def kos(w):
@@ -94,7 +138,9 @@ def kos(w):
     pcap=w/'http-istemci.pcap'
     net=('-netdev','user,id=n0','-device','e1000,netdev=n0',
          '-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
-    with http_es() as (port,kayit), boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
+    geciken={yol:threading.Event() for yol in ('/baslik-bekle','/govde-bekle')}
+    with http_es(geciken) as (port,kayit), python_http(w) as standart_port, boot(
+            w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
         c=HttpKonsol(w,q,p,seri)
         once=c.heap(),c.bos_cerceve()
         wait_for(p,lambda:int.from_bytes(c.mem(c.sayi('ag_l5'),4),'little')==3,seconds=15)
@@ -123,6 +169,25 @@ def kos(w):
         kapanislari_bekle()
         s=komut(c,f'indir {url}/eksik kisa.bin',35)
         assert b'indir hata -74' in s and kayit[-1][0]=='/eksik',(s,kayit[-1])
+        kapanislari_bekle()
+        ilk_kayit=len(kayit)
+        s=komut(c,f'indir {url}/tam0 bes.bin',35)
+        assert f'indir tamam {len(KUCUK)}\n'.encode() in s,s
+        assert [r[0] for r in kayit[ilk_kayit:]]==[f'/tam{i}' for i in range(6)],kayit[ilk_kayit:]
+        kapanislari_bekle()
+        s=komut(c,f'indir http://10.0.2.2:{standart_port}/standart.bin standart.bin',50)
+        assert f'indir tamam {len(STANDART)}\n'.encode() in s,s
+        assert b'GET /standart.bin HTTP/1.1' in (w/'python-http.log').read_bytes()
+        for yol,hedef in (('/baslik-bekle','bekleyen.bin'),('/govde-bekle','kisa.bin')):
+            ilk_tik=c.sayi('kap_lapic_tik')
+            try:
+                s=komut(c,f'indir {url}{yol} {hedef}',35)
+            finally:
+                geciken[yol].set()
+            tik=c.sayi('kap_lapic_tik')-ilk_tik
+            assert b'indir hata -110\n' in s and kayit[-1][0]==yol and tik>=950,(yol,tik,s)
+            print('HTTP zaman aşımı',yol,'konuk tik',tik,flush=True)
+        kapanislari_bekle()
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP istemci heap/boş çerçeve',once,son,flush=True)
@@ -130,9 +195,10 @@ def kos(w):
         c.shutdown()
     fsck(w,usb[1],'http-istemci')
     fat=Fat(usb[1].read())
-    for ad,veri in [('buyuk.bin',BUYUK),('kisa.bin',KUCUK)]:
+    for ad,veri in [('buyuk.bin',BUYUK),('kisa.bin',KUCUK),('bes.bin',KUCUK),('standart.bin',STANDART)]:
         b=fat.get('/BIN/'+ad); assert b==veri
         print('HTTP FAT32',ad,len(b),hashlib.sha256(b).hexdigest(),flush=True)
+    assert 'bekleyen.bin' not in fat.get('/BIN')
     tel_dogrula(pcap,port)
 
 
@@ -144,22 +210,21 @@ def tel_dogrula(pcap,port):
             if p.protokol!=6 or p.kaynak_port!=port:
                 continue
             if p.bayrak&2:
-                akislar[p.hedef_port]=(p.sira+1,{})
+                akislar[p.hedef_port]=(p.sira+1,[])
             if p.hedef_port not in akislar:
                 continue
             bas,veri=akislar[p.hedef_port]
             b=p.yuk[(p.yuk[12]>>4)*4:]
             if b:
                 ofs=(p.sira-bas)&0xffffffff
-                if ofs in veri:
-                    assert veri[ofs]==b
-                veri[ofs]=b
+                # Aynı sıra numarasıyla yeniden iletim farklı uzunlukta olabilir.
+                veri.append((ofs,b))
     for _,paket in akislar.values():
         tel=bytearray()
-        for i,b in sorted(paket.items()):
+        for i,b in sorted(paket,key=lambda parca:parca[0]):
             assert i<=len(tel)
             ortak=min(len(tel)-i,len(b))
-            assert tel[i:i+ortak]==b[:ortak]
+            assert tel[i:i+ortak]==b[:ortak], ('HTTP PCAP örtüşmesi farklı',i,ortak)
             tel.extend(b[ortak:])
         if b'Transfer-Encoding: chunked\r\n' not in tel[:512]:
             continue
@@ -185,10 +250,10 @@ def tel_dogrula(pcap,port):
 
 def sunucu_kos(w):
     dosyalar={f'd{i}.bin':bytes([i+51])* (1801+i*3491) for i in range(8)}
-    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),**dosyalar}
+    program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'webbuyuk.bin':BUYUK,**dosyalar}
     usb,nvme,sata=imajlar(w,program)
     pcap=w/'http-sunucu.pcap'
-    net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131',
+    net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
          '-device','e1000,netdev=n0','-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
     with boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
         c=HttpKonsol(w,q,p,seri)
@@ -236,6 +301,38 @@ def sunucu_kos(w):
         c.key('ctrl',True); c.key('c',True); c.key('c',False); c.key('ctrl',False)
         wait_for(p,lambda:seri.read_bytes()[ilk:].endswith(b'KABUK_HAZIR\n'),seconds=12)
         assert b'HTTP 403 Forbidden GET ' in seri.read_bytes()[ilk:]
+        bekle('HTTP sunucu TCP yuvalarının iadesi',lambda:int.from_bytes(c.mem(c.symbols['ag_tcp_etkin'],4),'little'),
+              lambda n:n==0,sure=18,aralik=.05,surec=p)
+
+        c.expected=c.output()
+        def olmayan(veri):
+            assert re.fullmatch(rb'sunucu dizin bulunamadi\n\[sunucu\.elf pid=\d+ cikis=1\]\n',veri),veri
+        c.run('sunucu http /ev/yok',olmayan)
+        yeni=int(re.search(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+8080',yon)[1])
+        ilk=seri.stat().st_size
+        c.input('sunucu http /ev')
+        wait_for(p,lambda:b'HTTP dinliyor 8080\n' in seri.read_bytes()[ilk:],seconds=20)
+
+        def curl(yol, durum):
+            sonuc=subprocess.run(['curl','--noproxy','*','--silent','--show-error','--path-as-is',
+                                  '--connect-timeout','5','--max-time','55','--output','-',
+                                  '--write-out','%{http_code}',f'http://127.0.0.1:{yeni}{yol}'],
+                                 capture_output=True,check=True)
+            assert sonuc.stdout[-3:]==durum,(yol,sonuc.stdout[-80:])
+            return sonuc.stdout[:-3]
+
+        liste=curl('/',b'200')
+        assert {b'BIN/',b'NOTLAR/'}<=set(liste.splitlines()),liste
+        assert curl('/notlar/g%C3%BCnl%C3%BCk.txt',b'200')==GUNLUK
+        assert curl('/yok.txt',b'404')==b''
+        assert curl('/%2e%2e/gizli',b'403')==b''
+        assert curl('/%C0%AFgizli',b'403')==b''
+        veri=curl('/bin/webbuyuk.bin',b'200')
+        ozet=hashlib.sha256(veri).hexdigest()
+        assert len(veri)==len(BUYUK) and ozet==hashlib.sha256(BUYUK).hexdigest(),(len(veri),ozet)
+        print('HTTP /ev curl',len(veri),ozet,'dizin, UTF-8, 403/404',flush=True)
+        c.key('ctrl',True); c.key('c',True); c.key('c',False); c.key('ctrl',False)
+        wait_for(p,lambda:seri.read_bytes()[ilk:].endswith(b'KABUK_HAZIR\n'),seconds=12)
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP sunucu heap/boş çerçeve',once,son,flush=True)

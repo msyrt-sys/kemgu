@@ -1,4 +1,4 @@
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_FIN_1, TCP_KAPANIYOR, TCP_SURE_BEKLE, TCP_KAPALI, tcp_once, tcp_sira, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_bas_yaz, tcp_al, tcp_yaz, tcp_kapat_iste, tcp_sure };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_FIN_1, TCP_KAPANIYOR, TCP_SURE_BEKLE, TCP_KAPALI, tcp_once, tcp_sira, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_bas_yaz, tcp_al, tcp_yaz, tcp_oku, tcp_kapat_iste, tcp_sure };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(1600);
@@ -22,5 +22,16 @@ işlev main() -> tam32 {
     eğer s.durum!=TCP_KAPANIYOR veya s.beklenen!=11 { ver 7; }
     n=tcp_bas_yaz(b,0,0,2,1,20,10,11,24,16,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,9);
     eğer s.durum!=TCP_SURE_BEKLE { ver 8; }
-    tcp_sure(&değişken s,4009); eğer s.durum!=TCP_KAPALI { ver 9; } ver 0;
+    tcp_sure(&değişken s,4009); eğer s.durum!=TCP_KAPALI { ver 9; }
+
+    değişken dar: TcpBag = tcp_yeni(1,2,10,20,100,rx,tx);
+    dar.durum=TCP_BAGLI; dar.beklenen=10; dar.mss=1440; dar.rx_boy=1344;
+    // Python: 2048 - 1344 + 2 * 256 == 1216. 960 bayt yarım tamponun altında.
+    eğer tcp_oku(&değişken dar,b,0,256)!=256 veya tcp_cikar(&değişken dar,b,0,1)!=0 { ver 10; }
+    eğer tcp_oku(&değişken dar,b,0,256)!=256 { ver 11; }
+    n=tcp_cikar(&değişken dar,b,0,2);
+    eğer n!=20 { ver 12; }
+    v=tcp_baslik(b,0,n,1,2);
+    eğer v.bayrak!=16 veya v.ack!=10 veya v.pencere!=1216 { ver 13; }
+    ver 0;
 }

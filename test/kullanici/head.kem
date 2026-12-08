@@ -1,0 +1,17 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken g: MtSayiliGirdi = mt_sayili_girdi(argc,argv);
+    eğer g.fd<0 { ver mt_hata("HATA head [-n adet] [dosya]"); }
+    eğer g.adet==0 { ver 0; }
+    değişken p: tam64 = mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    eğer p==0 { ver mt_hata("HATA head bellek"); }
+    değişken o: MtOkuyucu = mt_okuyucu(g.fd,p);
+    değişken i: tam64 = 0;
+    iken i<g.adet {
+        değişken n: tam64 = mt_siradaki(&değişken o,p+MT_BLOK);
+        eğer n<0 { ver mt_hata("HATA head okuma veya satir siniri"); }
+        eğer n==0 { ver mt_bitir(0); }
+        eğer değil mt_aktar(p+MT_BLOK,n) { ver mt_hata("HATA head yazma"); }
+        i=i+1;
+    }
+    ver mt_bitir(0);
+}
