@@ -349,3 +349,25 @@ Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bö
 `python3 tests/drivers/dalga24_sabotaj.py --help` tekrar üretilebilen
 denemeleri listeler. Araç kaynak değişikliğini geçici Git çalışma
 ağacına uygular, sayar ve kapının beklenen davranış hatasını arar.
+
+## Dalga 25
+
+| Bölüm | Uygulanan bozma | Gözlem |
+|---|---|---|
+| 1 | TX bildirimini her tanımlayıcıdan sonra yap | C ve self-host 64 MiB kapısı bildirim oranında kırmızı |
+| 2 | FAT zincirinin son işaretini denetleme | İki derlemede döngülü 64 MiB imajı beklenen G/Ç hatasını vermedi |
+| 3 | FAT aralığına sonraki baytlar yerine ilk baytı kopyala | İki derlemede `cat` gövdesi farklı |
+| 4 | Kabuk giriş sınırını yeniden 256'ya düşür | İki derlemede 255 baytlık adla dosya yazılamadı |
+| 5 | Mevcut hedef dizinine doğrudan dosya gibi yaz | İki derlemede dizinler arası taşıma kırmızı |
+| 6 | FAT ay alanının bitlerini eksik al | İki derlemede `ls -l` tarihi sanal RTC ile uyuşmadı |
+| 7 | Yeni USB diskini kabukta kaydetme | İki derlemede hub arkasında tekrar takılan ortam okunamadı |
+| 8 | USB tekerlek adımını sıfırla | İki derlemede GOP görüntüsü üç satır kaymadı |
+| 9 | Eşleşme bulunsa da sıfır döndür | İki derlemede konsol araması beklenen satırı seçmedi |
+| 10 | ABD düzeni seçimini yok say | İki derlemede aynı USB tuşu iki düzeni ayırt etmedi |
+| 11 | 1024×768 kipini yanlış yükseklikle aç | İki derlemede bildirilen ve beklenen kip farklı |
+| 12 | Canlı DNS kaydını boş göster | İki derlemede önbellek çıktısı tel kaydıyla uyuşmadı |
+| 13 | HTTP dizin sıralamasını boş tamponla çağır | İki derlemede gerçek HTTP dizin sırası beklentiden farklı |
+
+Kapıları yeniden koşmak için
+`PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/dalga25_sabotaj.py --help`
+kullanın.

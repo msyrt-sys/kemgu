@@ -18,6 +18,9 @@ DENEYLER = {
                  'eğer c<268435448 { ver hata("FAT zincir sonu"); }',
                  'eğer c<2 { ver hata("FAT zincir sonu"); }',
                  'fat', r'AssertionError:.*cikis=23'),
+    'gecikme': deney(VFS, '(oku_u8(b,p.bas+i)&255) olarak dtam8',
+                     '(oku_u8(b,p.bas)&255) olarak dtam8',
+                     'gecikme', r"AssertionError: \('cat /merhaba.txt'"),
     'yol': deney(KABUK, 'satir.kod_siniri=1024;', 'satir.kod_siniri=256;',
                  'yol', r'AssertionError:.*iki arguman gerekli'),
     'tasi': deney(VFS, 'ver kd_tasi_hedef(d,ky,dst);', 'ver kd_kopyala(d,ky,dst,doğru);',
@@ -40,6 +43,10 @@ DENEYLER = {
                  'değişken kalan: tam64=0;', 'dns', r'AssertionError:.*DNS ONBELLEK BOS'),
     'http': deney('test/kullanici/sunucu.kem', 'hs_liste_sirala(s.liste,n)',
                   'hs_liste_sirala(s.liste,0)', 'http', r'AssertionError:.*webbuyuk\.bin|AssertionError:.*d0\.bin'),
+    'aktar': Deney(KABUK,
+                   'ks_komut(d,p,metin_birlestir("indir ",kalan),x,xb,indeks,h,tr,yanlış,doğru)',
+                   'ks_komut(d,p,metin_birlestir("sunucu ",kalan),x,xb,indeks,h,tr,yanlış,doğru)',
+                   ('make', 'calistir_bm_x86_ag_iki'), r"indir tamam 4099.*aktar al"),
 }
 
 

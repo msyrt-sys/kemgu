@@ -103,4 +103,11 @@
 
 ## Ek 4 — Açılış çizimi
 
-- Aygıt arka planı doldurduğunda boş konsol satırları ikinci kez çizilmiyor. Ölçüm sonucu bulgulara eklenir.
+- Aygıt arka planı doldurduğunda boş konsol satırları ikinci kez çizilmiyor. Beş eşli self-host koşumunda yük altındaki açılış medyanı düşmedi.
+
+## Hedefli doğrulama sonuçları
+
+- TCP kayıp/sıra ve toplu ACK kapıları iki derleyicide geçti. 64 MiB FAT32 akışı, zincir sonu döngüsü, uzun yol, taşıma, RTC oluşturma/değiştirme tarihleri ve USB ortam değişimi iki derleyicide geçti.
+- QEMU ekran kâhini USB kaydırma, arama, kip, klavye, takma ad ve düzenleyici rengini C/self-host ile doğruladı. Bul sınırı için iki ayrı dosya ve geçersiz sınır sınandı.
+- Yerel iki x86 konukta 4099 bayt HTTP aktarımı ve FAT32 karşılaştırması iki derleyicide geçti. Aynı kapıda x86–ARM 1 MiB SHA-256, iki yönlü aktarım ve ARP zaman aşımı doğrulandı.
+- ChatGPT köprüsü 175/175, sürücü test hedefi yeşil. Derleyici uyarı denetimi 40 dosyada sıfır uyarı, T045 taraması 879 dosyada sıfır alan erişimi ihlali verdi.
