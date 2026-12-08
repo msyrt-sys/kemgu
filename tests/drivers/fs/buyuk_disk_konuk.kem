@@ -2,9 +2,10 @@ sabit BUYUK_BOY: tam64 = 67108864;
 sabit BUYUK_PARCA: tam64 = 16384;
 
 işlev buyuk_esit(a: tam64,b: tam64) -> mantıksal {
+    // İki tampon sekiz bayta hizalıdır ve parça boyu sekizin katıdır.
     değişken i: tam64 = 0;
-    iken i<BUYUK_PARCA {
-        eğer sis_bayt_al(a+i)!=sis_bayt_al(b+i) { ver yanlış; }
+    iken i<BUYUK_PARCA/8 {
+        eğer sis_alan(a,i)!=sis_alan(b,i) { ver yanlış; }
         i=i+1;
     }
     ver doğru;

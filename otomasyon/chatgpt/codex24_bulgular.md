@@ -123,3 +123,50 @@ doğrulandı. Tarama ve tekrarlar yaklaşık 51 dk sürdü.
 kapıları ve bütçeyi hesaplar. Aynı komut `--plan` olmadan QEMU
 taramasını başlatır. Bu dalgada komut normal kullanıcı ağ
 alanında, loopback açık ve varsayılan rota bulunmadan çalıştı.
+
+## Bölüm 3 — Tam takım süresi
+
+| Tur | Taban (sn) | Ayrık düzen (sn) | Kapı | Atlama satırı |
+|---:|---:|---:|---:|---:|
+| 1 | 1164,28 | 970,74 | 240 | 18 |
+| 2 | 1139,73 | 973,32 | 240 | 18 |
+| 3 | 1141,78 | 978,49 | 240 | 18 |
+
+Altı koşum rc=0 verdi. Ölçülen 240 kapının 529 tarif kaydı,
+kapı adı, çıkış kodu ve tekrar sayısı üzerinden birebir eşit.
+Altı koşumun sonunda geçici çalışma dizini sayısı sıfır.
+Medyan 19:01,78'den 16:13,32'ye indi. **16 dakika hedefi
+13,32 sn farkla açık.**
+
+Disk tarifi tabanda 930,30–953,50. saniyelerde başladı.
+`X86_UZUN_KAPILAR` sırasının tek başına değiştirildiği pilot
+1114,52 sn ve rc=0 verdi. RAM disk pilotta erken bitti, disk
+tarifi 926,05. saniyede başladı.
+
+Ayrık düzende disk ve RAM disk kapıları bir Make kolunda,
+diğer 249 kayıtlı kapı ikinci kolda aynı iş sunucusuyla
+çalışır. Disk tarifi üç koşumda 99,08–100,08. saniyelerde
+başladı. Make kapsam denetimi iki kolun kesişiminde kapı
+bulmadı ve birleşimi orijinal 251 kayıtlı kapıyla eşleşti.
+Öncelik dosyasına fazladan hedef eklenen kopya, erişilen
+hedef kümesi denetimini rc=1 ile düşürdü.
+
+64 MiB okuma testi hizalı 16 KiB tamponları mevcut
+`sis_alan` yordamıyla sekizer bayt karşılaştırıyor.
+Bağımsız QEMU denemesinde self-host okuma süreleri toplamı
+34,41 sn'den 11,43 sn'ye, C 8,60 sn'den 7,35 sn'ye indi.
+İki derleyicide üçer disk SHA-256 ve `fsck.fat` doğrulaması
+aynı sonucu verdi. Okunan son baytı değiştiren kopya iki
+derleyicide de konuk çıkış kodu 16 ve kâhin rc=1 ile yakalandı.
+ASCII çözümleme adayı ayrı konak deneyinde ölçüldü. Tam takım
+süresi üzerindeki etkisi ölçülmediği için çalışma ağacına alınmadı.
+
+Ayrık ölçüm komutu, repo kökünden:
+
+```sh
+MAKEFILES="$PWD/tests/drivers/Makefile.oncelik" \
+  make -k -j10 --output-sync=target -f tests/drivers/Makefile.takim dalga24_takim_olcum
+```
+
+Tam takım günlükleri `build/dalga24/bolum03/taban` ve
+`build/dalga24/bolum03/ayrik` altında.

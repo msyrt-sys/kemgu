@@ -31,3 +31,16 @@
   alındı. ARM kabuk paritesi KVM'de iki derleyiciyle üçer kez
   geçti. DNS seçimi, disk önkoşul bütçesi ve ARM grup ayrımı
   sabotajları beklenen kırmızıyı verdi.
+
+## Bölüm 3 — Tam takım süresi
+
+- Taban 1164,28 / 1139,73 / 1141,78 sn. Ayrık düzen
+  970,74 / 973,32 / 978,49 sn. Altı tur rc=0 ve 240
+  kapıda aynı 529 tarif sonucu. Geçici dizin sıfır.
+- Disk zinciri aynı Make iş sunucusunu paylaşan iki koldan
+  birine alındı. Disk tarifi yaklaşık 15 dakika yerine
+  100. saniyede başladı. 16 dakika medyan hedefi 13,32 sn
+  farkla açık kaldı.
+- 64 MiB okuma denetimi aynı baytları tam64 sözcüklerle
+  karşılaştırıyor. Son bayt sabotajı iki derleyicide de
+  kırmızı. Kapsam denetimi fazladan kapı sabotajını yakaladı.
