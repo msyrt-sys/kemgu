@@ -279,11 +279,14 @@ kotası Bölüm 6 işine ait.
 
 ## Bölüm 16 — Kabuk betikleri
 
-`calistir_bm_x86_boru` iki derleyicide geçti. Mevcut betik kapısı
-`calistir -e`, `$?`, ortam ve yuvalanma sınırını doğruladı.
-x86 yürütücüsü `test/ornekler/kem_os_x86_kabuk.kem` içinde her satırı
-ayrı komut olarak çalıştırıyor. Koşul, döngü ve konumsal argümanların
-bağlanması bu kapsam dışı yürütücüyü değiştirmeyi gerektiriyor.
+`calistir_bm_x86_boru` iki derleyicide geçti. Yeni senaryolar, doğru
+ve yanlış koşulu, iç içe `eğer/iken` bloklarını, iç betiğe argüman
+aktarımını ve dönüşte üst argümanların korunmasını doğruladı.
+Eksik `son` ilk satırın yan etkisinden önce reddedildi. Sonsuz
+döngü 4096 adımda durdu. Önceki CRLF, `-e`, `$?` ve sekiz
+yuvalama derinliği kontrolleri de geçti. Atlamada sıfır ve
+sıfır dışını yer değiştiren tek değişiklik `akis.ks` için
+C ve self-host QEMU'da rc=1 verdi.
 
 ## Bölüm 17 — Düzenleyici panosu ve tamponlar
 

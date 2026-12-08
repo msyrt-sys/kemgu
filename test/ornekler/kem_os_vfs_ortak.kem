@@ -569,6 +569,10 @@ işlev kb_ortam_yaz(ortam: Dizi<KbOrtamGirdisi>,arg: metin) -> sonuç<mantıksal
     dizi_ekle(ortam,g); ver tamam(doğru);
 }
 işlev kb_genislet(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64) -> metin {
+    değişken bos: Dizi<metin> = [];
+    ver kb_genislet_arg(s,ortam,onceki,bos);
+}
+işlev kb_genislet_arg(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64,args: Dizi<metin>) -> metin {
     değişken n: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
     değişken bas: tam32 = 0;
@@ -579,6 +583,12 @@ işlev kb_genislet(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64) -> metin 
         eğer metin_bayt(s,i) == 36 {
             değişken c: tam32 = metin_bayt(s,son) olarak tam32;
             eğer c == 63 { deger=tam_metin(onceki); son=son+1; }
+            değilse eğer c == 35 { deger=tam_metin(dizi_boyut(args) olarak tam64); son=son+1; }
+            değilse eğer c >= 49 ve c <= 57 {
+                değişken no: tam32=c-49;
+                eğer no<dizi_boyut(args) { deger=dizi_al(args,no); }
+                son=son+1;
+            }
             değilse eğer kb_ad_harfi(c) {
                 iken son < n ve kb_ad_devami(metin_bayt(s,son) olarak tam32) { son=son+1; }
                 deger=kb_ortam_oku(ortam,metin_kes(s,i+1,son-i-1));
@@ -593,6 +603,101 @@ işlev kb_genislet(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64) -> metin 
     eğer bas==0 { ver s; }
     ver metin_birlestir(out,metin_kes(s,bas,n-bas));
 }
+sabit KB_BETIK_KOMUT: tam32 = 0;
+sabit KB_BETIK_EGER: tam32 = 1;
+sabit KB_BETIK_DEGILSE: tam32 = 2;
+sabit KB_BETIK_IKEN: tam32 = 3;
+sabit KB_BETIK_SON: tam32 = 4;
+sabit KB_BETIK_ADIM_SINIRI: tam32 = 4096;
+yapı KbBetikAdimi { tur: tam32; komut: metin; hedef: tam32; }
+
+işlev kb_betik_bos(c: tam32) -> mantıksal { ver c==32 veya c==9; }
+işlev kb_betik_sozcukler(s: metin) -> sonuç<Dizi<metin>,metin> {
+    değişken args: Dizi<metin> = [];
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n {
+        iken i<n ve kb_betik_bos(metin_bayt(s,i) olarak tam32) { i=i+1; }
+        değişken bas: tam32=i;
+        iken i<n ve değil kb_betik_bos(metin_bayt(s,i) olarak tam32) { i=i+1; }
+        eğer bas<i {
+            eğer dizi_boyut(args)>=32 { ver hata("cok arguman"); }
+            dizi_ekle(args,metin_kes(s,bas,i-bas));
+        }
+    }
+    ver tamam(args);
+}
+
+işlev kb_betik_adimi(s: metin) -> sonuç<KbBetikAdimi,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken ayr: tam32=0;
+    iken ayr<n ve değil kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
+    değişken ad: metin=kd_bas(s,ayr);
+    değişken t: tam32=KB_BETIK_KOMUT;
+    eğer bm_esit(ad,"eğer") veya bm_esit(ad,"eger") { t=KB_BETIK_EGER; }
+    değilse eğer bm_esit(ad,"değilse") veya bm_esit(ad,"degilse") { t=KB_BETIK_DEGILSE; }
+    değilse eğer bm_esit(ad,"iken") { t=KB_BETIK_IKEN; }
+    değilse eğer bm_esit(ad,"son") { t=KB_BETIK_SON; }
+    eğer t==KB_BETIK_KOMUT { ver tamam(KbBetikAdimi {tur:t,komut:s,hedef:-1}); }
+    iken ayr<n ve kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
+    eğer t==KB_BETIK_EGER veya t==KB_BETIK_IKEN {
+        eğer ayr==n { ver hata("betik kosulu eksik"); }
+    } değilse eğer ayr<n { ver hata("betik blok sonu arguman almaz"); }
+    ver tamam(KbBetikAdimi {tur:t,komut:metin_kes(s,ayr,n-ayr),hedef:-1});
+}
+
+// Her atlama çalıştırmadan önce bağlanır; hatalı blok yan etki üretmez.
+işlev kb_betik_plan(b: Dizi<dtam8>) -> sonuç<Dizi<KbBetikAdimi>,metin> {
+    değişken plan: Dizi<KbBetikAdimi> = [];
+    değişken acik: Dizi<tam32> = [];
+    değişken derinlik: tam32=0;
+    değişken n: tam32=dizi_boyut(b);
+    değişken i: tam32=0;
+    değişken bas: tam32=0;
+    iken i<=n {
+        eğer i<n ve oku_u8(b,i)==0 { ver hata("betik NUL bayti"); }
+        eğer i==n veya oku_u8(b,i)==10 {
+            değişken son: tam32=i;
+            eğer son>bas ve oku_u8(b,son-1)==13 { son=son-1; }
+            iken bas<son ve kb_betik_bos(oku_u8(b,bas)) { bas=bas+1; }
+            eğer bas<son ve oku_u8(b,bas)!=35 {
+                değişken no: tam32=dizi_boyut(plan);
+                eğer no==KB_BETIK_ADIM_SINIRI { ver hata("betik satir siniri"); }
+                eşleş kb_betik_adimi(utf8_kodla(utf8_bayt_coz(b,bas,son-bas))) {
+                    hata(e) => { ver hata(e); }
+                    tamam(v) => {
+                        değişken adim: KbBetikAdimi=v;
+                        eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN {
+                            eğer derinlik>=32 { ver hata("betik blok derinligi"); }
+                            eğer derinlik==dizi_boyut(acik) { dizi_ekle(acik,no); }
+                            değilse { dizi_yaz(acik,derinlik,no); }
+                            derinlik=derinlik+1;
+                        } değilse eğer adim.tur!=KB_BETIK_KOMUT {
+                            eğer derinlik==0 { ver hata("betik beklenmeyen blok sonu"); }
+                            değişken ust: tam32=dizi_al(acik,derinlik-1);
+                            değişken eski: KbBetikAdimi=dizi_al(plan,ust);
+                            eğer adim.tur==KB_BETIK_DEGILSE {
+                                eğer eski.tur!=KB_BETIK_EGER { ver hata("betik beklenmeyen degilse"); }
+                                dizi_yaz(acik,derinlik-1,no);
+                            } değilse {
+                                derinlik=derinlik-1;
+                                eğer eski.tur==KB_BETIK_IKEN { adim.hedef=ust; }
+                            }
+                            eski.hedef=no+1;
+                            dizi_yaz(plan,ust,eski);
+                        }
+                        dizi_ekle(plan,adim);
+                    }
+                }
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    eğer derinlik!=0 { ver hata("betik son eksik"); }
+    ver tamam(plan);
+}
+
 // Sözcükleri ve <, >, >>, | işleçlerini boşluk olmasa da ayrı tanı.
 yapı KbAsama { argv: Dizi<metin>; gir: metin; cik: metin; ekle: mantıksal; }
 işlev kb_islec(c: tam32) -> mantıksal { ver c == 124 veya c == 60 veya c == 62; }

@@ -89,8 +89,11 @@
 
 ## Bölüm 16 — Kabuk betikleri
 
-- C/self-host mevcut betik, ortam ve çıkış kodu kapısı yeşil.
-- Koşul, döngü ve konumsal argümanlar kapsam dışı kabuk bağlantısına bağlı.
+- x86 yürütücüsü `eğer/değilse/son`, `iken/son`, `$1..$9` ve
+  `$#` ile çalışıyor. İç içe çağrılar üst betiğin argümanlarını koruyor.
+- C/self-host QEMU'da koşul, döngü, argüman, eksik blok ve sonsuz
+  döngü kapıları geçti. Koşul sonucunu ters çeviren sabotaj iki
+  derlemede rc=1 verdi.
 
 ## Bölüm 17 — Düzenleyici
 
