@@ -123,6 +123,8 @@
 - Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. Bölüm 15 ara takımı 241 kapı, çıkış 0, 19 dk 26 sn. Üç koşumda da yeni geçici dizin kalmadı.
 - Bare-metal parite kapısı ayrı ARM USB yürütücü dosyasını sınıflandırılmamış buldu. Yürütücüyü genel ARM birimine almak kapı haritasını değiştirdi. `virt`e özgü yürütücü onu kullanan USB deneme çekirdeğine alındı. Parite 42/42, kapı yüzeyi 1.665 `.kem` dosyası ve kapı seçici doğrulandı. Son iki tam takım bu düzenle yeniden başlatıldı.
 - Yeniden koşulan tam takımda self-host HTTP kapısında yerel eşin sekiz isteğinden biri QEMU Ethernet kaydına ulaşmadan bağlantı sıfırlandı. Kapı, her kısmi isteğin telde görüldüğünü denetledikten sonra bir sonrakini açacak şekilde düzenlendi. Yedi açık kısmi istek ile sekizinci isteğin tamamlanması hâlâ doğrulanıyor.
+- HTTP kapısı ilk biçimiyle tek başına üç kez, tel doğrulaması eklendikten sonra üç kez daha geçti. Son iki tam takımda da C ve self-host HTTP kapıları geçti.
+- `5018e977` üzerinde `make -j10 --output-sync=target test_tumu_olcum` ardışık iki kez geçti. İlk koşum 18 dk 31 sn, ikinci 18 dk 30 sn. Her koşum 240 kapı, çıkış 0 ve 0 yeni geçici dizin. C uyarı denetimi 40 dosyada 0 uyarı verdi. D-926 denetimi 882 dosyada 0 T045 ve 261 ayrı `--check` tanısı bildirdi. Kök `make lint` hedefi bulunmuyor.
 
 ## Ek 1 — Kabuk geçmişi
 
