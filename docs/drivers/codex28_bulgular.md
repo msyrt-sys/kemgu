@@ -64,3 +64,18 @@ build/kdl_runtime.o -o IKILI` ile bağlanan ikililerin ikisi de beklenen
 0 yerine 1 döndü. IR çağrı yerinde çıplak işlevin imzasında bulunmayan
 örtük bölge argümanı var. Gzip, çıplak bayt G/Ç'sini normal işlev
 sarmallarıyla çağırıyor.
+
+## C28-004 — İşaretçi çözme ile dönüştürmede tanı paritesi
+
+```kemgu
+çıplak işlev oku(p: *tam8) -> tam32 {
+    ver *p olarak tam32;
+}
+işlev main() -> tam32 { ver 0; }
+```
+
+C `--llvm` çıkış 1 ve T001 verdi. Self-host `--llvm` çıkış 0
+verip `load volatile i32, ptr %3` üretti. `clang -x ir -c`
+çıktıyı `'%3' defined with type 'i32' but expected 'ptr'` ile
+reddetti. Çalışma zamanı çözme işlemini `(*p) olarak tam32`
+biçiminde parantezli yazıyor.

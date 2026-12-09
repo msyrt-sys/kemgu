@@ -18,13 +18,7 @@ genel işlev kb_ikame_son(s: metin,bas: tam32) -> tam32 {
     ver -1;
 }
 
-genel işlev kb_yazi_kirp(s: metin) -> metin {
-    değişken bas: tam32 = 0;
-    değişken son: tam32 = metin_uzunluk(s);
-    iken bas<son ve (metin_bayt(s,bas)==32 veya metin_bayt(s,bas)==9) { bas=bas+1; }
-    iken son>bas ve (metin_bayt(s,son-1)==32 veya metin_bayt(s,son-1)==9) { son=son-1; }
-    ver metin_kes(s,bas,son-bas);
-}
+genel işlev kb_yazi_kirp(s: metin) -> metin { ver metin_kirp(s); }
 
 // Zincirleri genişletmeden önce ayır. Bir ikamenin içi kendi komutuna aittir.
 genel yapı KbZincirUcu { genel komut: metin; genel op: tam32; }

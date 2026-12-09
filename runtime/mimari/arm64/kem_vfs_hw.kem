@@ -213,18 +213,40 @@ işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: man
         i=i+1;
     } ver yanlış;
 }
-çıplak işlev kdl_metin_kes(s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
+çıplak işlev kdl_metin_kes_r(rho: *tam8,s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
     eğer (s olarak tam64) == 0 { ver s; }
     değişken n: tam32 = kem_strlen(s) olarak tam32;
     eğer baslangic < 0 { baslangic=0; } eğer baslangic > n { baslangic=n; }
     değişken kalan: tam32 = n-baslangic;
     eğer uzunluk < 0 veya uzunluk > kalan { uzunluk=kalan; }
-    değişken out: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(),(uzunluk olarak tam64)+1);
+    eğer (rho olarak tam64)==0 { rho=kdl_global_bolge_al(); }
+    değişken out: *tam8 = kdl_bolge_ayir(rho,(uzunluk olarak tam64)+1);
     eğer (out olarak tam64) == 0 { ver out; }
     memcpy(out,((s olarak tam64)+(baslangic olarak tam64)) olarak *tam8,uzunluk olarak tam64);
     kem_bayt_yaz((out olarak tam64)+(uzunluk olarak tam64),0);
     ver out;
 }
+çıplak işlev kdl_metin_kes(s: *tam8,baslangic: tam32,uzunluk: tam32) -> *tam8 {
+    ver kdl_metin_kes_r(kdl_global_bolge_al(),s,baslangic,uzunluk);
+}
+
+// ASCII boşlukları önce sınırlar, sonra çağıranın bölgesine tek kopya alır.
+çıplak işlev kdl_kirp_bos(p: tam64) -> mantıksal {
+    değişken b: *tam8=p olarak *tam8;
+    değişken c: tam32=(*b) olarak tam32;
+    ver c==32 veya c==9 veya c==10 veya c==13;
+}
+çıplak işlev kdl_metin_kirp_r(rho: *tam8,s: *tam8) -> *tam8 {
+    eğer (s olarak tam64)==0 { ver s; }
+    değişken bas: tam32 = 0;
+    değişken son: tam32 = kem_strlen(s) olarak tam32;
+    değişken p: tam64 = s olarak tam64;
+    iken bas<son ve kdl_kirp_bos(p+(bas olarak tam64)) { bas=bas+1; }
+    iken son>bas ve kdl_kirp_bos(p+(son olarak tam64)-1) { son=son-1; }
+    ver kdl_metin_kes_r(rho,s,bas,son-bas);
+}
+çıplak işlev kdl_metin_kirp(s: *tam8) -> *tam8 { ver kdl_metin_kirp_r(kdl_global_bolge_al(),s); }
+
 
 işlev av_yol_oku(d: &değişken KabukDisk,ad: metin) -> sonuç<Dizi<dtam8>,metin> {
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(yol) => {

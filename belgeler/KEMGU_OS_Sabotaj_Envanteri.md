@@ -453,3 +453,8 @@ bozulan davranışa verdiği sonucu kaydeder.
 | 16 | Geri tuşuna mevcut sayfayı yazdırma | C/self-host. İkinci sayfa yeniden yazıldı. |
 | 17 | CSV karşılaştırmasını tersine çevirme | C/self-host. Python csv sırası tutmadı. |
 | 18 | Örnekte kâhinde bulunmayan dosya adı | Kılavuz eşleme denetimi örneği reddetti. |
+| Ek 1 | gzip çıktısının CRC32 bitini değiştirme | C/self-host. `gunzip -t` çıkış 1. |
+| Ek 2 | Boş sorguda ikinci Ctrl+R seçimini kaldırma | C/self-host. Eski komut 8 sn içinde çizilmedi. |
+| Ek 3 | ext2 sayaç farkı kaydını kapatma | C/self-host. Dört fark kayboldu. |
+| Ek 4 | ARM geri döngü RX baytını her pingde artırma | C/self-host. RX 296 yerine 298 bayt. |
+| Ek 5 | Kabuk kırpmasını geçme ve ELF diliminde son baytı atlama | C/self-host. Komut ikamesi ve numara sütunu ayrı ayrı kırmızı. |

@@ -272,3 +272,15 @@
   5 RX / 5 TX paket ve 858 RX / 892 TX bayt pcap ile eşit.
 - Lo RX sayımına bir bayt eklenince iki konuk da beklenen
   296 yerine 298 bildirdi ve kapı kırmızıya döndü.
+
+## Ek 5. Çıplak metal ve kullanıcı ELF metin sembolleri
+
+- x86 ve ARM çalışma zamanında kırpma, sonucu verilen bölgeye
+  yazar. Kabuk ortak ayrıştırıcısı `metin_kirp` kullanır.
+  x86 kullanıcı ELF'i kendi `metin_kes` simgesini sağlar.
+  Düzenleyicide numara sütunu ve satıra gitme bu simgeyi kullanır.
+- x86 komut ikamesinde boşlukla çevrili Türkçe metin iki
+  derleyicide doğrulandı. ARM betik ve ağ yolları da çalıştı.
+- Kırpma özgün metni döndürdüğünde iki x86 konuk da komut
+  hatası verdi. ELF dilimi son baytı kopyalamadığında
+  iki düzenleyici numara sütununda piksel kâhinini geçemedi.

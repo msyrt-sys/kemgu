@@ -220,3 +220,20 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
     eğer (rho olarak tam64) == 0 { ver kdl_metin_kes_b(kdl_global_bolge_al(), s, baslangic, uzunluk); }
     ver kdl_metin_kes_b(rho, s, baslangic, uzunluk);
 }
+
+// ASCII boşlukları önce sınırlar, sonra çağıranın bölgesine tek kopya alır.
+çıplak işlev kdl_kirp_bos(p: tam64) -> mantıksal {
+    değişken b: *tam8=p olarak *tam8;
+    değişken c: tam32=(*b) olarak tam32;
+    ver c==32 veya c==9 veya c==10 veya c==13;
+}
+çıplak işlev kdl_metin_kirp_r(rho: *tam8,s: *tam8) -> *tam8 {
+    eğer (s olarak tam64)==0 { ver s; }
+    değişken bas: tam32 = 0;
+    değişken son: tam32 = kem_strlen(s) olarak tam32;
+    değişken p: tam64 = s olarak tam64;
+    iken bas<son ve kdl_kirp_bos(p+(bas olarak tam64)) { bas=bas+1; }
+    iken son>bas ve kdl_kirp_bos(p+(son olarak tam64)-1) { son=son-1; }
+    ver kdl_metin_kes_r(rho,s,bas,son-bas);
+}
+çıplak işlev kdl_metin_kirp(s: *tam8) -> *tam8 { ver kdl_metin_kirp_r(kdl_global_bolge_al(),s); }
