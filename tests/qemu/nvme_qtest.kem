@@ -3,7 +3,7 @@
 // ana makinede bağımsız doğrular). Argüman 1: qtest TCP portu.
 // Disk deseni (harness yazar): sektör s'nin j. baytı = (s * 7 + j * 13 + 5) & 255.
 // Yazma deseni (bu program yazar, harness doğrular): LBA 200.. bayt j = (j * 31 + 11) & 255.
-kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_adim, nvme_oku, nvme_yaz, nvme_flush };
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni_kuyruklu, nvme_adim, nvme_oku, nvme_yaz, nvme_flush };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan tests::qemu::qtest::{ Qt, qt_ac, qt_kapat, qt_pci_bul, qt_pci_bar_ata, qt_desen, qt_yurut };
 
@@ -32,7 +32,7 @@ işlev calis(q: &değişken Qt) -> sonuç<metin, metin> {
     değişken aygit: tam32 = 0;
     eşleş qt_pci_bul(q, 1, 8, 2) { hata(e) => { ver hata(e); } tamam(a) => { aygit = a; } }
     eşleş qt_pci_bar_ata(q, aygit, 16, BAR0_TABANI, doğru) { hata(e) => { ver hata(e); } tamam(x) => { } }
-    eşleş nvme_yeni(DMA_TABANI, 16) {
+    eşleş nvme_yeni_kuyruklu(DMA_TABANI, 4, 2) {
         hata(e) => { ver hata(e); }
         tamam(d) => { değişken s: NvmeDurum = d; ver akis(q, &değişken s); }
     }
@@ -73,8 +73,22 @@ işlev akis(q: &değişken Qt, s: &değişken NvmeDurum) -> sonuç<metin, metin>
         eğer (dizi_al(s.sonuc, i) olarak tam32) != ((i * 31 + 11) & 255) { ver hata("geri okuma deseni bozuk"); }
         i = i + 1;
     }
-    ver tamam(metin_birlestir(metin_birlestir("kapasite=", tam_metin(s.kapasite)),
-        metin_birlestir(" blok=", tam_metin(s.blok_bayt olarak tam64))));
+    // Her çift kendi tamamlama fazını en az bir defa çevirir.
+    değişken lba: tam64 = 21;
+    iken lba < 29 {
+        eşleş nvme_oku(s,lba,1) { hata(e)=>{ver hata(e);} tamam(x)=>{} }
+        eşleş sur(q,s) { hata(e)=>{ver hata(e);} tamam(x)=>{} }
+        i=0;
+        iken i<512 {
+            eğer (dizi_al(s.sonuc,i) olarak tam32)!=qt_desen(lba,i) { ver hata("kuyruk sarmasi verisi"); }
+            i=i+1;
+        }
+        lba=lba+1;
+    }
+    eğer s.kuyruk_cifti!=2 veya s.k1_tamam!=6 veya s.k2_tamam!=6 veya s.en_cok_bekleyen!=1 {
+        ver hata("coklu kuyruk derinligi veya tamamlama sayisi");
+    }
+    ver tamam("2 cift, derinlik 4, tepede 1 etkin komut, her ciftte 6 tamamlama");
 }
 
 işlev main() -> tam32 {

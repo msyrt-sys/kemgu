@@ -30,3 +30,9 @@
 
 - On iki hücreli QEMU USB kapısı her hücrede i8042 kapalıyken USB tuş vuruşunu ve USB dosyasını doğrular. C ve self-host için konuk çıktısı bağımsız FAT okuyucusuyla karşılaştırılır ve eksik dosya reddedilir.
 - NEC hücresinde QMP ile USB bellek çıkarıldığında klavye hâlâ çalıştı ve pozitif dosya denetimi konuk `usb bellek cikarildi` çıktısıyla kırmızı verdi.
+
+## Bölüm 6 — NVMe kuyruk çiftleri
+
+- x86, NVMe denetleyicisinden iki G/Ç çifti ister ve verilen çiftler arasında istek başına sıra değiştirir. Tek çift verilirse sürücü o çiftle çalışır. İki çift kendi SQ/CQ indislerini ve tamamlama fazını tutar.
+- Gerçek QEMU qtest, C ve self-host ile derinlik 4, çift başına altışar tamamlama, faz dönüşü, tepe 1 etkin komut ve bağımsız disk baytları doğruladı. Ortak DMA veri alanı nedeniyle istekler sıralı işlenir. Tek çiftin üç mevcut host kapısı da geçti.
+- İkinci çiftin kapı zilini birinci çifte yönlendiren sabotaj, her iki derleyicide yazma tamamlanma zaman aşımı verdi.
