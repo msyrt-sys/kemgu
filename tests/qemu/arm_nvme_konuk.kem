@@ -1,0 +1,35 @@
+// ARM virt üzerinde PCIe NVMe okuma yolu. Ortak NVMe durum makinesi değiştirilmez.
+
+sabit AN_ECAM: tam64 = 0x3f000000;
+sabit AN_BAR: tam64 = 0x10000000;
+sabit AN_DMA: tam64 = 0x47300000;
+
+işlev an_oku() -> sonuç<tam64,metin> {
+    eşleş arm_nvme_pci(AN_ECAM,AN_BAR) { hata(e) => { ver hata(e); } tamam(bdf) => {
+        uart_metin("ARM NVME PCI "); uart_satir(tam_metin(bdf));
+    } }
+    // Ayrı kimlik eşlenmiş DMA penceresini bu denetleyiciye ver.
+    değişken dma: tekkez<tam64> = tekkez_olustur(AN_DMA);
+    eşleş arm_nvme_yeni(dma) { hata(e) => { ver hata(e); } tamam(v) => {
+        değişken s: NvmeDurum = v;
+        eşleş arm_nvme_yurut(&değişken s,AN_BAR,AN_DMA) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+        eşleş arm_nvme_oku(&değişken s,AN_BAR,AN_DMA,s.kapasite,1) {
+            hata(e) => { eğer değil metin_esit(e,"nvme istek araligi") { ver hata(e); } }
+            tamam(ok) => { ver hata("nvme sinir denetimi"); }
+        }
+        eşleş arm_nvme_oku(&değişken s,AN_BAR,AN_DMA,17,2) { hata(e) => { ver hata(e); } tamam(b) => {
+            eğer s.blok_bayt!=512 veya dizi_boyut(b)!=1024 { ver hata("nvme veri boyu"); }
+            değişken h: tam64 = 2166136261;
+            için c: b { h=((h^(c olarak tam64))*16777619)&4294967295; }
+            ver tamam(h);
+        } }
+    } }
+}
+
+işlev main() -> tam32 {
+    kdl_kesme_kur();
+    eşleş an_oku() {
+        hata(e) => { uart_metin("ARM NVME HATA "); uart_satir(e); ver 1; }
+        tamam(x) => { uart_metin("ARM NVME OK "); uart_satir(tam_metin(x)); ver 0; }
+    }
+}

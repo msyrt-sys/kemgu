@@ -1,0 +1,8 @@
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son };
+
+işlev main() -> tam32 {
+    eğer değil kb_ikame_mi("echo $(pwd)",5) veya kb_ikame_mi("echo $A",5) { ver 1; }
+    eğer kb_ikame_son("echo $(echo $((2+3)))!",5)!=21 { ver 2; }
+    eğer kb_ikame_son("x$((2+3)",1)!= -1 veya kb_ikame_son("x",1)!= -1 { ver 3; }
+    ver 0;
+}

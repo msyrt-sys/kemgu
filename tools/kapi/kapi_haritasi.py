@@ -16,6 +16,7 @@ sys.path.insert(0, str(KOK / "test"))
 from cekirdek_modulleri import dogrudan_moduller
 
 TABLO = KOK / "test/kapi_haritasi.tsv"
+SURUCU_TABLOSU = Path(__file__).with_name("surucu_kapilari.tsv")
 # Kabuğun ve Python'un yer tutucuları dosya deseni olarak genişletilir. Böylece
 # örneğin {MODE}_qtest.kem bütün olası kipleri kapsar.
 YOL = re.compile(
@@ -141,6 +142,13 @@ def surucu_kapilari(kok, tuketici):
     return sonuc
 
 
+def harita_oku():
+    sabit, ayir, _ = TABLO.read_text(encoding="utf-8").partition(SURUCU_BASLIGI + "\n")
+    if not ayir:
+        raise ValueError("Tabloda sürücü bölümü bulunamadı")
+    return sabit + ayir + SURUCU_TABLOSU.read_text(encoding="utf-8")
+
+
 def harita_metni(alanlar, metin):
     sabit, ayir, _ = metin.partition(SURUCU_BASLIGI + "\n")
     if not ayir:
@@ -161,6 +169,7 @@ if __name__ == "__main__":
         surucu_kapilari(KOK, kaynak_grafi(KOK)), TABLO.read_text(encoding="utf-8")
     )
     if a.yaz:
-        TABLO.write_text(metin, encoding="utf-8")
+        _, _, suruculer = metin.partition(SURUCU_BASLIGI + "\n")
+        SURUCU_TABLOSU.write_text(suruculer, encoding="utf-8")
     else:
         print(metin, end="")

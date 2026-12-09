@@ -136,7 +136,18 @@ küresel değişken ekran_ayna_acik: tam64 = 0;
 çıplak işlev ekran_ayna_uzunluk() -> tam64 { ver ekran_ayna_n; }
 çıplak işlev ekran_ayna_sifirla() { ekran_ayna_n = 0; }
 // Seri + ayna: kabuğun bayt çıkışı.
-çıplak işlev ekran_cift_bayt(b: tam32) { kem_uart_bayt(b); ekran_ayna_bayt(b); }
+sabit EKRAN_IKAME_BOY: tam32 = 4096;
+küresel değişken ekran_ikame_taban: tam64 = 0;
+küresel değişken ekran_ikame_n: tam32 = 0;
+küresel değişken ekran_ikame_derinlik: tam32 = 0;
+çıplak işlev ekran_gercek_bayt(b: tam32) { kem_uart_bayt(b); ekran_ayna_bayt(b); }
+çıplak işlev ekran_cift_bayt(b: tam32) {
+    eğer ekran_ikame_taban==0 { ekran_gercek_bayt(b); ver; }
+    eğer ekran_ikame_n>=EKRAN_IKAME_BOY { ekran_ikame_n=EKRAN_IKAME_BOY+1; ver; }
+    değişken p: *dtam8 = (ekran_ikame_taban+(ekran_ikame_n olarak tam64)) olarak *dtam8;
+    *p=b olarak dtam8;
+    ekran_ikame_n=ekran_ikame_n+1;
+}
 işlev ekran_cift_yaz(m: metin) {
     değişken i: tam32 = 0;
     değişken n: tam32 = metin_uzunluk(m) olarak tam32;

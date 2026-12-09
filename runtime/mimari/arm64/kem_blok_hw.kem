@@ -60,3 +60,137 @@ işlev ab_acilis(base: tam64) -> tam32 {
         }
     }
 }
+
+// ARM PCIe aygıtları için kök veri yolu ve ayrılmış DMA penceresi.
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_adim, nvme_oku };
+
+işlev arm_gc_oku32(a: tam64) -> tam64 {
+    // ECAM veya PCI yazmacının okunması süresince MMIO erişimini ödünç al.
+    değişken y: yetki<MMIO> = yetki_olustur(6,1);
+    değişken v: tam32 = mmio_oku32(y,a);
+    geri_al(y);
+    ver (v olarak tam64)&4294967295;
+}
+işlev arm_gc_yaz32(a: tam64,v: tam64) {
+    // ECAM veya PCI yazmacına tek yazım için MMIO erişimini ödünç al.
+    değişken y: yetki<MMIO> = yetki_olustur(6,2);
+    mmio_yaz32(y,a,v olarak tam32);
+    geri_al(y);
+}
+
+işlev arm_gc_dma_oku(a: tam64,n: tam32) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(d,0 olarak dtam8); i=i+1; }
+    // Olayın faz bitini taşıyan üst sözcük önce görülür. Bariyer alt sözcüğün
+    // yüklenmesini üst sözcüğün önüne geçirmez.
+    eğer a%8==0 ve n%8==0 {
+        iken i>0 {
+            i=i-8;
+            değişken v: tam64=kg_oku64(a+(i olarak tam64));
+            kem_dma_bariyeri();
+            değişken j: tam32=0;
+            iken j<8 { dizi_yaz(d,i+j,(((v>>(j*8))&255) olarak tam32) olarak dtam8); j=j+1; }
+        }
+        ver d;
+    }
+    i=0;
+    iken i<n { dizi_yaz(d,i,vblk_o8(a+(i olarak tam64))); i=i+1; }
+    ver d;
+}
+
+işlev arm_gc_yurut(bar: tam64,dma: tam64,r: GcIstek) -> GcYanit {
+    değişken y: GcYanit=gc_bos();
+    eşleş r {
+        GcIstek::Oku32(a) => { eğer a<0 veya a>16380 { y.basarili=yanlış; } değilse { y.deger=arm_gc_oku32(bar+a); } }
+        GcIstek::Yaz32(a,v) => {
+            eğer a<0 veya a>16380 { y.basarili=yanlış; }
+            değilse { kem_dma_bariyeri(); arm_gc_yaz32(bar+a,v); }
+        }
+        GcIstek::Oku64(a) => {
+            eğer a<0 veya a>16376 { y.basarili=yanlış; }
+            değilse { y.deger=arm_gc_oku32(bar+a)|(arm_gc_oku32(bar+a+4)<<32); }
+        }
+        GcIstek::Yaz64(a,v) => {
+            eğer a<0 veya a>16376 { y.basarili=yanlış; }
+            değilse { kem_dma_bariyeri(); arm_gc_yaz32(bar+a,v&4294967295); arm_gc_yaz32(bar+a+4,v>>32); }
+        }
+        GcIstek::BellekOku(a,n) => {
+            eğer a<dma veya n<0 veya a-dma>8388608-(n olarak tam64) { y.basarili=yanlış; }
+            değilse { y.baytlar=arm_gc_dma_oku(a,n); }
+        }
+        GcIstek::BellekYaz(a,b) => {
+            değişken n: tam32=dizi_boyut(b);
+            eğer a<dma veya a-dma>8388608-(n olarak tam64) { y.basarili=yanlış; }
+            değilse {
+                değişken i: tam32=0;
+                iken i<n { vblk_y8(a+(i olarak tam64),dizi_al(b,i)); i=i+1; }
+                kem_dma_bariyeri();
+            }
+        }
+        GcIstek::Bekle(us) => {
+            eğer us<0 veya us>1000000 { y.basarili=yanlış; }
+            değilse {
+                değişken son: tam64=kgic_sayac()+(us olarak tam64)*kz_cntfrq()/1000000;
+                iken kgic_sayac()<son { }
+            }
+        }
+        _ => { y.basarili=yanlış; }
+    }
+    ver y;
+}
+
+işlev arm_nvme_pci(taban: tam64,bar: tam64) -> sonuç<tam64,metin> {
+    eğer taban%4096!=0 veya bar<0 veya bar%16384!=0 veya bar>4294950912 { ver hata("nvme PCI penceresi"); }
+    değişken i: tam64 = 0;
+    iken i<256 {
+        değişken ecam: tam64 = taban+i*4096;
+        eğer arm_gc_oku32(ecam+8)>>8==0x010802 {
+            değişken komut: tam64 = arm_gc_oku32(ecam+4)&65535;
+            değişken alt: tam64 = arm_gc_oku32(ecam+16);
+            değişken ust: tam64 = arm_gc_oku32(ecam+20);
+            eğer (alt&15)!=4 { ver hata("nvme 64 bit bellek BAR gerekli"); }
+            arm_gc_yaz32(ecam+4,komut&65529);
+            arm_gc_yaz32(ecam+16,4294967295); arm_gc_yaz32(ecam+20,4294967295);
+            değişken boy: tam64 = 0-((arm_gc_oku32(ecam+16)&4294967280)|(arm_gc_oku32(ecam+20)<<32));
+            eğer boy!=16384 {
+                arm_gc_yaz32(ecam+16,alt); arm_gc_yaz32(ecam+20,ust); arm_gc_yaz32(ecam+4,komut);
+                ver hata("nvme BAR boyutu");
+            }
+            arm_gc_yaz32(ecam+16,bar); arm_gc_yaz32(ecam+20,0);
+            arm_gc_yaz32(ecam+4,komut|6);
+            kem_dma_bariyeri();
+            ver tamam(i);
+        }
+        i=i+1;
+    }
+    ver hata("nvme PCI aygiti yok");
+}
+
+işlev arm_nvme_yurut(s: &değişken NvmeDurum,bar: tam64,dma: tam64) -> sonuç<mantıksal,metin> {
+    değişken y: GcYanit = gc_bos();
+    değişken i: tam32 = 0;
+    iken i<10000 {
+        değişken r: GcIstek = nvme_adim(s,y);
+        eşleş r {
+            GcIstek::Bitti => { ver tamam(doğru); }
+            GcIstek::Hata(e) => { ver hata(e); }
+            _ => { y=arm_gc_yurut(bar,dma,r); }
+        }
+        i=i+1;
+    }
+    ver hata("nvme adim siniri");
+}
+
+işlev arm_nvme_yeni(
+    // Ayrılmış DMA penceresinin tek sahibi NVMe denetleyicisidir.
+    adres: tekkez<tam64>
+) -> sonuç<NvmeDurum,metin> {
+    ver nvme_yeni(kullan(adres),8);
+}
+
+işlev arm_nvme_oku(s: &değişken NvmeDurum,bar: tam64,dma: tam64,lba: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş nvme_oku(s,lba,adet) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+    eşleş arm_nvme_yurut(s,bar,dma) { hata(e) => { ver hata(e); } tamam(ok) => { ver tamam(s.sonuc); } }
+}

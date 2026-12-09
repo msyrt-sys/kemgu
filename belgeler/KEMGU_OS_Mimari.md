@@ -44,69 +44,7 @@ x86 kullanıcı programları süreç fd tablosu üzerinden soketlere erişir. Ha
 
 Aşağıdaki açıklamalar `yardim <komut>` ile okunabilir. Yalın program adları boru hattında aranır. Tek program için `baslat` komutu aynı aramayı yapar. Bir hat en fazla üç program içerir. `<` ilk aşamanın girdisini, `>` ve `>>` son aşamanın çıktısını açar. `>` dosyayı keser, `>>` sonuna ekler. Bir borudaki son yazıcı kapanınca okur kalan veriyi ve ardından EOF'u alır.
 
-| Komut | Kabukta gösterilen açıklama |
-|---|---|
-| `ls` | ls [yol] dizindeki adları gösterir. |
-| `cd` | cd [yol] çalışma dizinini değiştirir. |
-| `pwd` | pwd çalışma dizinini gösterir. |
-| `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
-| `echo` | echo &lt;metin&gt; satırı yazar. |
-| `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
-| `cp` | cp [-r] &lt;kaynak&gt; &lt;hedef&gt; dosyayı veya -r ile dizini kopyalar. |
-| `rm` | rm -r &lt;yol&gt; açılış verisi veya /ram altında bir ağacı siler. |
-| `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
-| `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
-| `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
-| `mv` | mv &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır. |
-| `sil` | sil &lt;dosya&gt; dosyayı siler. |
-| `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
-| `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
-| `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. |
-| `sync` | sync bekleyen disk yazılarını tamamlar. |
-| `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
-| `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
-| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
-| `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
-| `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
-| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
-| `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
-| `ps` | ps süreç durumlarını listeler. |
-| `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
-| `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. |
-| `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. |
-| `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
-| `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
-| `temizle` | temizle konsol ekranını siler. |
-| `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
-| `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
-| `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
-| `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
-| `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
-| `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
-| `goster` | baslat goster &lt;BMP&gt; resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
-| `bul` | baslat bul [-i] &lt;metin&gt; [dosya...] eşleşen satırları numaralandırır. |
-| `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
-| `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
-| `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
-| `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
-| `tasi` | tasi &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır veya adını değiştirir. |
-| `kesme` | kesme sina vektör kayıt çakışmasını sınar. |
-| `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
-| `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
-| `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
-| `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
-| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
-| `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
-| `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. Ctrl+C ile kapanır. |
-| `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
-| `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
+Komutların kısa açıklamaları [kullanıcı kılavuzundaki başvuruda](KEMGU_OS_Kullanici_Kilavuzu.md#kabuk-komut-başvurusu) yer alır.
 
 ### x86 UEFI açılışında tanı ve veri bağları
 

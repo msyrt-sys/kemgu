@@ -1,0 +1,60 @@
+// Bir $(...) ifadesinin bitişi. İç parantezli ifadeler ve iç içe ikameler dengelenir.
+genel işlev kb_ikame_mi(s: metin,i: tam32) -> mantıksal {
+    ver i>=0 ve i+1<metin_uzunluk(s) ve metin_bayt(s,i)==36 ve metin_bayt(s,i+1)==40;
+}
+genel işlev kb_ikame_son(s: metin,bas: tam32) -> tam32 {
+    eğer değil kb_ikame_mi(s,bas) { ver -1; }
+    değişken i: tam32 = bas+2;
+    değişken acik: tam32 = 1;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+        eğer c==40 { acik=acik+1; }
+        değilse eğer c==41 {
+            acik=acik-1;
+            eğer acik==0 { ver i+1; }
+        }
+        i=i+1;
+    }
+    ver -1;
+}
+
+genel işlev kb_yazi_kirp(s: metin) -> metin {
+    değişken bas: tam32 = 0;
+    değişken son: tam32 = metin_uzunluk(s);
+    iken bas<son ve (metin_bayt(s,bas)==32 veya metin_bayt(s,bas)==9) { bas=bas+1; }
+    iken son>bas ve (metin_bayt(s,son-1)==32 veya metin_bayt(s,son-1)==9) { son=son-1; }
+    ver metin_kes(s,bas,son-bas);
+}
+
+// Zincirleri genişletmeden önce ayır. Bir ikamenin içi kendi komutuna aittir.
+genel yapı KbZincirUcu { genel komut: metin; genel op: tam32; }
+genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken op: tam32 = 0;
+    değişken xs: Dizi<KbZincirUcu> = [];
+    iken i+1<n {
+        eğer kb_ikame_mi(s,i) {
+            i=kb_ikame_son(s,i);
+            eğer i<0 { ver hata("ikame kapanis parantezi eksik"); }
+        } değilse {
+            değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+            eğer (c==38 veya c==124) ve metin_bayt(s,i+1)==(c olarak tam8) {
+                değişken kom: metin = kb_yazi_kirp(metin_kes(s,bas,i-bas));
+                eğer metin_uzunluk(kom)==0 { ver hata("eksik zincir komutu"); }
+                eğer dizi_boyut(xs)>=31 { ver hata("zincir komut siniri"); }
+                dizi_ekle(xs,KbZincirUcu {komut:kom,op:op});
+                op=c;
+                i=i+2;
+                bas=i;
+            } değilse { i=i+1; }
+        }
+    }
+    eğer bas!=0 {
+        değişken son: metin = kb_yazi_kirp(metin_kes(s,bas,n-bas));
+        eğer metin_uzunluk(son)==0 { ver hata("eksik zincir komutu"); }
+        dizi_ekle(xs,KbZincirUcu {komut:son,op:op});
+    }
+    ver tamam(xs);
+}

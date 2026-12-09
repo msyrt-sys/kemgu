@@ -14,7 +14,12 @@ from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
 
 
+from yardim_kayit import yardim_satirlari
+
+
 def kos(w):
+    subprocess.run(['python3','tools/codex/dalga27_yardim.py'], check=True)
+    subprocess.run(['python3','tools/codex/dalga27_kilavuz.py'], check=True)
     metin=Path('belgeler/KEMGU_OS_Program_Yazma.md').read_text(encoding='utf-8')
     ornekler=re.findall(r'<!-- program: (\w+) -->\s*```kem\n(.*?)\n```',metin,re.S)
     assert len(ornekler)==metin.count('```kem\n')==6
@@ -56,8 +61,7 @@ def kos(w):
                 cevap.result()
         son_cpu = len(q.call('query-cpus-fast')) - 1
         c.run('baslat yakornek', f'CPU {son_cpu}\n[yakornek.elf pid=7 cikis=0]\n'.encode())
-        tablo=Path('belgeler/KEMGU_OS_Mimari.md').read_text(encoding='utf-8').split('## Kabuk komutları')[1]
-        yardim=re.findall(r'^\| `(\w+)` \| ([^|]+) \|$',tablo,re.M)
+        yardim=yardim_satirlari()
         assert {'bilgi','kopyala','tasi','duzen','girdisay','kesme','pci','islemci'} <= dict(yardim).keys()
         assert len(dict(yardim))==len(yardim)
         def adlari_denetle(ham):
