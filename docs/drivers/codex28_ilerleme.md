@@ -106,3 +106,14 @@
   Bozuk CRC ve saklı blok boyu ayrı ayrı reddedildi. FAT temiz.
 - CRC32 karşılaştırması kaldırılınca bozuk dosya iki QEMU turunda da
   kabul edildi ve kapılar kırmızıya döndü.
+
+## 10. tar.gz ve USTAR yazma
+
+- `arsiv liste` ve `arsiv ac` tar.gz üyelerini doğrulanmış gzip
+  çıktısından işler. `arsiv olustur` dosya ve dizinleri sıkıştırmasız
+  USTAR olarak yazar.
+- C ve self-host QEMU turlarında bozuk gzip ve yinelenen arşiv üyesi
+  reddedildi. Konuğun ürettiği arşivi GNU `tar -tvf` kabul etti.
+  Listelenen adlar ve `tar -xOf` baytları konak referansıyla eşit.
+- USTAR yazıcısındaki başlık sağlamasına bir eklenince GNU tar
+  her iki turdaki arşivi çıkış 2 ile reddetti.

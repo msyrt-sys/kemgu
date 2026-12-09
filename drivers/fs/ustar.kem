@@ -1,5 +1,5 @@
 // USTAR listeleme; arşiv adları yalnız veridir, host dosya sistemine çıkarılmaz.
-kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, imza_esit, yaz_u8, yaz_ascii };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel yapı TarGirdisi { genel ad: metin; genel boyut: tam64; genel dizin_mi: mantıksal; veri_ofseti: tam32; }
 işlev sifir_blok(b: Dizi<dtam8>, ofs: tam32) -> mantıksal {
@@ -114,4 +114,72 @@ genel işlev tar_yol(ad: metin,dizin: mantıksal) -> sonuç<Dizi<metin>,metin> {
     }
     eğer dizi_boyut(adlar)==0 ve değil dizin { ver hata("arsiv gecersiz yol"); }
     ver tamam(adlar);
+}
+
+genel yapı TarYazGirdisi { genel ad: metin; genel dizin: mantıksal; genel veri: Dizi<dtam8>; }
+
+işlev tar_sekizlik(b: Dizi<dtam8>,ofs: tam32,n: tam32,v: tam64) {
+    değişken i: tam32 = n-2;
+    değişken kalan: tam64 = v;
+    iken i>=0 {
+        yaz_u8(b,ofs+i,48+(kalan&7));
+        kalan=kalan>>3; i=i-1;
+    }
+}
+
+işlev tar_ad_yaz(b: Dizi<dtam8>,ofs: tam32,ad: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(ad);
+    eğer n<=100 { yaz_ascii(b,ofs,ad); ver doğru; }
+    değişken i: tam32 = n-2;
+    iken i>=n-101 ve i>0 {
+        eğer i<=155 ve metin_bayt(ad,i)==47 {
+            yaz_ascii(b,ofs+345,metin_kes(ad,0,i));
+            yaz_ascii(b,ofs,metin_kes(ad,i+1,n-i-1));
+            ver doğru;
+        }
+        i=i-1;
+    }
+    ver yanlış;
+}
+
+genel işlev tar_yaz(xs: Dizi<TarYazGirdisi>,sinir: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken toplam: tam64 = 1024;
+    değişken oncekiler: Dizi<metin> = [];
+    için g: xs {
+        eşleş tar_yol(g.ad,g.dizin) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        için ad: oncekiler { eğer metin_esit(ad,g.ad) { ver hata("arsiv uye adi yinelendi"); } }
+        dizi_ekle(oncekiler,g.ad);
+        değişken n: tam64 = dizi_boyut(g.veri) olarak tam64;
+        eğer g.dizin ve n!=0 { ver hata("arsiv dizin verisi"); }
+        toplam=toplam+512+((n+511)/512)*512;
+        eğer toplam>(sinir olarak tam64) { ver hata("arsiv boy siniri"); }
+    }
+    eğer toplam>(sinir olarak tam64) { ver hata("arsiv boy siniri"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(toplam olarak tam32);
+    değişken ofs: tam32 = 0;
+    için g: xs {
+        değişken n: tam32 = dizi_boyut(g.veri);
+        eğer değil tar_ad_yaz(b,ofs,g.ad) { ver hata("arsiv uye adi uzun"); }
+        değişken kip: tam64 = 420;
+        değişken tur: tam64 = 48;
+        eğer g.dizin { kip=493; tur=53; }
+        tar_sekizlik(b,ofs+100,8,kip);
+        tar_sekizlik(b,ofs+108,8,0); tar_sekizlik(b,ofs+116,8,0);
+        tar_sekizlik(b,ofs+124,12,n olarak tam64);
+        tar_sekizlik(b,ofs+136,12,0);
+        yaz_u8(b,ofs+156,tur);
+        yaz_ascii(b,ofs+257,"ustar");
+        yaz_ascii(b,ofs+263,"00");
+        değişken i: tam32 = 148;
+        iken i<156 { yaz_u8(b,ofs+i,32); i=i+1; }
+        değişken saglama: tam64 = 0;
+        i=0;
+        iken i<512 { saglama=saglama+(oku_u8(b,ofs+i) olarak tam64); i=i+1; }
+        yaz_u8(b,ofs+154,0);
+        tar_sekizlik(b,ofs+148,7,saglama);
+        i=0;
+        iken i<n { dizi_yaz(b,ofs+512+i,dizi_al(g.veri,i)); i=i+1; }
+        ofs=ofs+512+((n+511)/512)*512;
+    }
+    ver tamam(b);
 }

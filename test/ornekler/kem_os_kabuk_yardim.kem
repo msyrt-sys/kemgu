@@ -6,7 +6,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"cd",aciklama:"cd [yol] çalışma dizinini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"pwd",aciklama:"pwd çalışma dizinini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip_ac",aciklama:"gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste dosya.tar üyeleri gösterir. arsiv ac dosya.tar çalışma dizinine çıkarır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cat",aciklama:"cat <dosya> içeriği ekrana yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"echo",aciklama:"echo <metin> satırı yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yaz",aciklama:"yaz <dosya> <metin> dosya içeriğini değiştirir."});

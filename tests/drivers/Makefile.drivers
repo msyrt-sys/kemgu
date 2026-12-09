@@ -289,3 +289,9 @@ calistir_dalga28_gzip:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_gzip
 _calistir_dalga28_gzip: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_kabuk.sh gzip
+
+.PHONY: calistir_dalga28_targz _calistir_dalga28_targz
+calistir_dalga28_targz:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_targz
+_calistir_dalga28_targz: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga28_kabuk.sh targz

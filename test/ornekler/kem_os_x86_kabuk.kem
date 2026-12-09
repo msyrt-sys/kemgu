@@ -1,5 +1,5 @@
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz };
-kullan drivers::fs::ustar::{ TarGirdisi, tar_listele, tar_verisi, tar_yol };
+kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle, ext2_tasi };
 kullan drivers::ortak::bayt::{ imza_esit };
 kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
@@ -4615,16 +4615,74 @@ işlev kd_arsiv_icerik(d: &değişken KabukDisk,tar: Dizi<dtam8>,cikar: mantıks
         ver tamam(doğru);
     } }
 }
+yapı KdArsivPlan { toplam: tam64; uyeler: Dizi<TarYazGirdisi>; }
+işlev kd_arsive_ekle(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,ad: metin,plan: &değişken KdArsivPlan) -> sonuç<mantıksal,metin> {
+    eşleş kd_agac_oku(d,src,yanlış) { hata(e) => { ver hata(e); } tamam(agac) => {
+        değişken n: tam32 = metin_uzunluk(src.yol);
+        için dugum: agac.dugumler {
+            eğer src.indeks==dst.indeks ve yol_bilesen_esit(dugum.yol,dst.yol) { ver hata("arsiv hedefi kaynakta"); }
+            değişken uye: metin = metin_birlestir(ad,metin_kes(dugum.yol,n,metin_uzunluk(dugum.yol)-n));
+            değişken veri: Dizi<dtam8> = [];
+            değişken boy: tam64 = dugum.girdi.boyut;
+            eğer dugum.girdi.dizin_mi { boy=0; uye=metin_birlestir(uye,"/"); }
+            plan.toplam=plan.toplam+512+((boy+511)/512)*512;
+            eğer plan.toplam>65536 { ver hata("arsiv boy siniri"); }
+            eğer değil dugum.girdi.dizin_mi {
+                değişken y: KabukYol = KabukYol {indeks:src.indeks,yol:dugum.yol};
+                eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(b) => { veri=b; } }
+            }
+            dizi_ekle(plan.uyeler,TarYazGirdisi {ad:uye,dizin:dugum.girdi.dizin_mi,veri:veri});
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev kd_arsiv_kaynak(d: &değişken KabukDisk,dst: KabukYol,girdi: metin,plan: &değişken KdArsivPlan) -> sonuç<mantıksal,metin> {
+    eşleş kd_mutlak(d.cwd,girdi) { hata(e) => { ver hata(e); } tamam(m) => {
+        eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(src) => {
+            eşleş yol_bol(src.yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
+                eğer dizi_boyut(adlar)==0 { ver hata("arsiv kaynak kok"); }
+                ver kd_arsive_ekle(d,src,dst,dizi_al(adlar,dizi_boyut(adlar)-1),plan);
+            } }
+        } }
+    } }
+}
+işlev kd_arsiv_olustur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
+        eğer dizi_boyut(args)<2 { ver hata("arsiv olustur <dosya.tar> <kaynak> ..."); }
+        eşleş kd_mutlak(d.cwd,dizi_al(args,0)) { hata(e) => { ver hata(e); } tamam(m) => {
+            eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(dst) => {
+                değişken plan: KdArsivPlan = KdArsivPlan {toplam:1024,uyeler:[]};
+                değişken i: tam32 = 1;
+                iken i<dizi_boyut(args) {
+                    eşleş kd_arsiv_kaynak(d,dst,dizi_al(args,i),&değişken plan) {
+                        hata(e) => { ver hata(e); } tamam(v) => { }
+                    }
+                    i=i+1;
+                }
+                eşleş tar_yaz(plan.uyeler,65536) { hata(e) => { ver hata(e); } tamam(b) => {
+                    ver kd_mutasyon(d,dst,FatYazIslem::Yaz(b));
+                } }
+            } }
+        } }
+    } }
+}
 işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken bos: tam32 = kd_bosluk(arg);
     değişken komut: metin = kd_bas(arg,bos);
     değişken yol: metin = kd_kalan(arg,bos);
+    eğer bm_esit(komut,"olustur") { ver kd_arsiv_olustur(d,yol); }
     değişken cikar: mantıksal = bm_esit(komut,"ac");
     eğer (değil cikar ve değil bm_esit(komut,"liste")) veya metin_uzunluk(yol)==0 {
         ver hata("arsiv liste|ac <dosya.tar>");
     }
     eşleş kd_mutlak(d.cwd,yol) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
+            değişken n: tam32 = metin_uzunluk(yol);
+            eğer n>=3 ve bm_esit(metin_kes(yol,n-3,3),".gz") {
+                değişken kip: tam32 = 1;
+                eğer cikar { kip=2; }
+                ver kd_gzip_dosya(d,y,y,kip);
+            }
             eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(tar) => { ver kd_arsiv_icerik(d,tar,cikar); } }
         } }
     } }
@@ -4636,9 +4694,9 @@ işlev kd_gzip_bayt(adres: tam64,ofs: tam32,bayt: tam32) -> tam32 {
     ver 0;
 }
 
-işlev kd_gzip_yayinla(d: &değişken KabukDisk,hedef: KabukYol,giris: tam64,n: tam32) -> sonuç<mantıksal,metin> {
+işlev kd_gzip_yayinla(d: &değişken KabukDisk,hedef: KabukYol,giris: tam64,n: tam32,kip: tam32) -> sonuç<mantıksal,metin> {
     eşleş gzip_boyut(giris,kd_gzip_oku,n) { hata(e) => { ver hata(e); } tamam(boy) => {
-        eğer boy>KD_GZIP_SINIR { ver hata("gzip cikti siniri"); }
+        eğer boy>KD_GZIP_SINIR veya (kip!=0 ve boy>65536) { ver hata("gzip cikti siniri"); }
         değişken sayfa: tam32 = ((boy+4095)/4096) olarak tam32;
         eğer sayfa==0 { sayfa=1; }
         değişken adres: tam64 = uefi_surec_ayir(sayfa);
@@ -4648,15 +4706,26 @@ işlev kd_gzip_yayinla(d: &değişken KabukDisk,hedef: KabukYol,giris: tam64,n: 
         değişken r: sonuç<mantıksal,metin> = hata("gzip cikti");
         eşleş gzip_coz(giris,kd_gzip_oku,n,adres,kd_gzip_bayt,boy olarak tam32) {
             hata(e) => { r=hata(e); }
-            tamam(yazilan) => { r=kd_buyuk_hedef(d,hedef,adres,yazilan olarak tam64); }
+            tamam(yazilan) => {
+                eğer kip==0 { r=kd_buyuk_hedef(d,hedef,adres,yazilan olarak tam64); }
+                değilse {
+                    değişken b: Dizi<dtam8> = dizi_olustur(yazilan);
+                    değişken i: tam32 = 0;
+                    iken i<yazilan { dizi_ekle(b,kis_buf_oku8(adres,i) olarak dtam8); i=i+1; }
+                    r=kd_arsiv_icerik(d,b,kip==2);
+                }
+            }
         }
         uefi_surec_iade(kullan(alan),sayfa);
         ver r;
     } }
 }
-işlev kd_gzip_ac(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) -> sonuç<mantıksal,metin> {
-    eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
-    eşleş kd_yazma_izni(d,dst) { hata(e) => { ver hata(e); } tamam(v) => { } }
+işlev kd_gzip_dosya(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,kip: tam32) -> sonuç<mantıksal,metin> {
+    eğer değil uefi_mi() { ver hata("gzip_ac UEFI gerektirir"); }
+    eğer kip==0 {
+        eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
+        eşleş kd_yazma_izni(d,dst) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    }
     eşleş kd_yol_bilgisi(d,src) { hata(e) => { ver hata(e); } tamam(g) => {
         eğer g.dizin_mi { ver hata("dosya degil"); }
         eğer g.boyut<18 { ver hata("gzip baslik"); }
@@ -4667,7 +4736,7 @@ işlev kd_gzip_ac(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) -> sonu�
         // Sıkıştırılmış dosya bir kez okunur ve çerçeveleri sonuçtan bağımsız iade edilir.
         değişken alan: tekkez<tam64> = tekkez_olustur(adres);
         değişken r: sonuç<mantıksal,metin> = ksa_dosya(d,src,adres,g.boyut,yanlış);
-        eşleş r { hata(e) => { } tamam(v) => { r=kd_gzip_yayinla(d,dst,adres,g.boyut olarak tam32); } }
+        eşleş r { hata(e) => { } tamam(v) => { r=kd_gzip_yayinla(d,dst,adres,g.boyut olarak tam32,kip); } }
         uefi_surec_iade(kullan(alan),sayfa);
         ver r;
     } }
@@ -4687,7 +4756,7 @@ işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,m
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(src) => {
             eşleş kd_mutlak(d.cwd,hedef) { hata(e) => { ver hata(e); } tamam(h) => {
                 eşleş kd_yol(d,h) { hata(e) => { ver hata(e); } tamam(dst) => {
-                    ver kd_gzip_ac(d,src,dst);
+                    ver kd_gzip_dosya(d,src,dst,0);
                 } }
             } }
         } }
