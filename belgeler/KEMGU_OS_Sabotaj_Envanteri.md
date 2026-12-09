@@ -21,6 +21,10 @@
 | 15 | Geri sayım beklemesini kaldırma | C ve self-host. Konuk kesme tıkı denetimi kırmızı. |
 | 16 | Paket SHA-256 karşılaştırmasını kaldırma | C ve self-host. Bozuk paket kuruldu, kapı kırmızı. |
 | 17 | Kılavuz komutlarının uygulama bozması | Aynı konuk komutları 1–16 kapılarında ölçüldü. Ayrı belge sabotajı uygulanmadı. |
+| Ek 1 | Geçmiş komutundan önceki x86 ikilisi | C. `geçmiş` tanınmadı ve seri çıktı kapısı kırmızı. |
+| Ek 2 | ARM yazı ölçeğini 1'e sabitleme | C ve self-host. 2× piksel karşılaştırması kırmızı. |
+| Ek 3 | `ping` ortalaması yerine RTT toplamını yazma | Ortalamayı bağımsız hesaplayan kapı kırmızı. |
+| Ek 4 | ARM açılış üst sınırını 1 ms'ye indirme | İlk gerçek kabuk istemi eşiği aştı ve kapı kırmızı. |
 
 “Açılış” sütunu kırmızı açılış sayısını verir. “Host” denetimleri konuk başlatmadan sonuçlanır. Adet yayımlanmayan satırlarda kaynak kaydının sınırı belirtilmiştir.
 

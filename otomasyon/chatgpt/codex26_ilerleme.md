@@ -108,3 +108,7 @@
 ## Ek 3 — Ping istatistikleri
 
 - `ping 127.0.0.1 5 0 1000` çıktısındaki beş RTT örneğinden min, ortalama ve maks konakta bağımsız yeniden hesaplandı. Her iki konuk sonuçları doğruladı ve sıfır istek düşürüldü. Ortalamanın yerine toplam yazıldığında karşılaştırma kırmızı verdi.
+
+## Ek 4 — ARM açılış süresi
+
+- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_acilis` QEMU açılışından ilk seri kabuk istemine kadar geçen süreyi ölçer. Üç bağımsız KVM açılışında C 212,7 / 213,2 / 212,9 ms, self-host 231,4 / 223,5 / 223,4 ms. QMP çalışan konuğu doğrular. Eşik 1 ms'ye çekilince kapı kırmızı verdi.
