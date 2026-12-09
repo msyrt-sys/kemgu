@@ -24,13 +24,17 @@ def derle(w, kaynak):
         yield exe
 
 
-def imaj_yap(w, *, boy=1024, secenek='filetype', mib=12, dosyalar=None):
+def imaj_yap(w, *, boy=1024, secenek='filetype', mib=12, dosyalar=None, baglantilar=None):
     kok = w / 'kok'
     kok.mkdir()
     for ad, b in (dosyalar or {'çizgi.txt': b'ust\n', 'alt/z.txt': b'alt'}).items():
         hedef = kok / ad
         hedef.parent.mkdir(parents=True, exist_ok=True)
         hedef.write_bytes(b)
+    for ad, hedef in (baglantilar or {}).items():
+        bag = kok / ad
+        bag.parent.mkdir(parents=True, exist_ok=True)
+        bag.symlink_to(hedef)
     imaj = w / 'ext2.img'
     with imaj.open('wb') as f:
         f.truncate(mib * 1024**2)

@@ -17,7 +17,10 @@ def main(w):
     usb, nvme, _ = imajlar(w, {'echo.elf': (w / 'echo.elf').read_bytes()})
     fikstur = w / 'ext2'
     fikstur.mkdir(exist_ok=True)
-    imaj = imaj_yap(fikstur, dosyalar={'alt/konuk.txt': b'ext2 icerigi\n', 'dosya.txt': b'disk\n'})
+    imaj = imaj_yap(fikstur, dosyalar={'alt/konuk.txt': b'ext2 icerigi\n', 'dosya.txt': b'disk\n'},
+                    baglantilar={'alt/ic': '../dosya.txt', 'alt/dizin': '/alt',
+                                 'alt/uzun': './'*34+'konuk.txt', 'alt/yanlis': 'yok',
+                                 'alt/dongu': 'dongu', 'alt/ust': 'dizin/../dosya.txt'})
     linux = UUID('0FC63DAF-8483-4772-8E79-3D69D8477DE4')
     with imaj.open('r+b') as f:
         f.truncate(FAT_LEN * 512)
@@ -32,6 +35,12 @@ def main(w):
         c.run('cd /mnt/veri/alt', b'')
         c.run('cat konuk.txt', beklenen)
         c.run('cat KONUK.TXT', b'HATA bulunamadi\n')
+        c.run('cat ic', b'disk\n')
+        c.run('cat dizin/konuk.txt', beklenen)
+        c.run('cat uzun', beklenen)
+        c.run('cat ust', b'disk\n')
+        c.run('cat yanlis', b'HATA bulunamadi\n')
+        c.run('cat dongu', b'HATA ext2 baglanti dongusu veya siniri\n')
         c.run('yaz konuk.txt degisti', b'HATA ext2 salt okunur\n')
         c.run('echo degisti > konuk.txt', b'HATA yonlendirme -30\n')
         c.run('cat konuk.txt', beklenen)

@@ -38,7 +38,7 @@ işlev ext2_blok_birim() -> tam32 {
         grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış};
     değişken v: Dizi<dtam8> = bayt_sifir(60);
     yaz_le32(v,0,3);
-    değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2};
+    değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2,xattr_bloku:0};
     değişken b: Ext2Imaj = Ext2Imaj {baytlar:bayt_sifir(4096)};
     yaz_u8(b.baytlar,4095,42);
     eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {

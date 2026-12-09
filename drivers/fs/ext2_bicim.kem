@@ -18,6 +18,7 @@ genel yapı Ext2Inode {
     genel boyut: tam64;
     genel veri: Dizi<dtam8>;
     genel sektor_sayisi: tam64;
+    genel xattr_bloku: tam64;
 }
 
 genel yapı Ext2Girdi {
@@ -91,7 +92,7 @@ genel işlev ext2_inode(b: Dizi<dtam8>, ofs: tam32) -> sonuç<Ext2Inode,metin> {
     değişken veri: Dizi<dtam8> = dizi_olustur(60);
     değişken i: tam32 = 0;
     iken i < 60 { dizi_ekle(veri,dizi_al(b,ofs+40+i)); i=i+1; }
-    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:oku_le32(b,ofs+28)});
+    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:oku_le32(b,ofs+28),xattr_bloku:oku_le32(b,ofs+104)});
 }
 
 genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {

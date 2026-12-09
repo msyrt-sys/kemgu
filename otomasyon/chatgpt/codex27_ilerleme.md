@@ -163,3 +163,10 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   `:n` veya bir sayı ile satıra gitmeyi destekliyor.
 - Mevcut düzenleyici kâhini numara sütununu ve imleç konumunu QMP
   ekranından ölçüyor. Geçersiz satırda imlecin yerinde kaldığını denetliyor.
+
+## Ek 3 — ext2 sembolik bağlantılar
+
+- Kısa ve veri bloğundaki hedefler destekleniyor. Göreli hedef bağlantının
+  dizininden, mutlak hedef bağlı ext2 bölümünün kökünden çözülür.
+- C/self-host QEMU turu dosya, dizin, göreli üst dizin ve uzun bağları geçti.
+  Sallanan ve döngü oluşturan bağlar reddedildi.
