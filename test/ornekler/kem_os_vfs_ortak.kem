@@ -24,13 +24,23 @@ işlev kv_ext2_oku(a: &değişken KvExt2Aygit,ofs: tam64,n: tam32) -> sonuç<Diz
         ver tamam(cikti);
     } }
 }
+// Opaque bağlam yalnız eşzamanlı ext2 okumasının çağrı ömrü boyunca geçerlidir.
+işlev kv_ext2_baglami(a: &değişken KvExt2Aygit) -> tam64 {
+    güvensiz { ver (a olarak *KvExt2Aygit) olarak tam64; }
+}
+işlev kv_ext2_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz { değişken p: *KvExt2Aygit = alan olarak *KvExt2Aygit;
+        değişken a: KvExt2Aygit = *p;
+        ver kv_ext2_oku(&değişken a,ofs,n);
+    }
+}
 işlev kv_ext2_aygit(d: &değişken KabukDisk,k: KabukBag) -> KvExt2Aygit {
     ver KvExt2Aygit {disk:*d,indeks:k.indeks,bas:k.bolum.bas,adet:k.bolum.adet};
 }
 işlev kv_ext2_inode(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Ext2Inode,metin> {
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
-        eşleş ext2_yol(a,kv_ext2_oku,s,xs) { hata(e) => { ver hata(e); } tamam(no) => {
-            ver ext2_inode_oku(a,kv_ext2_oku,s,no);
+        eşleş ext2_yol(kv_ext2_baglami(a),kv_ext2_okuyucu,s,xs) { hata(e) => { ver hata(e); } tamam(no) => {
+            ver ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,no);
         } }
     } }
 }
@@ -42,14 +52,14 @@ işlev kv_ext2_girdi(ad: metin,i: Ext2Inode) -> DizinGirdisi {
 }
 işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eşleş kv_ext2_inode(a,s,yol) { hata(e) => { ver hata(e); } tamam(i) => {
-        eşleş ext2_dizin(a,kv_ext2_oku,s,i,"") { hata(e) => { ver hata(e); } tamam(gs) => {
+        eşleş ext2_dizin(kv_ext2_baglami(a),kv_ext2_okuyucu,s,i,"") { hata(e) => { ver hata(e); } tamam(gs) => {
             değişken xs: Dizi<DizinGirdisi> = [];
             değişken girdiler: Dizi<Ext2Girdi> = gs;
             değişken j: tam32 = 0;
             iken j<dizi_boyut(girdiler) {
                 değişken g: Ext2Girdi = dizi_al(girdiler,j);
                 j=j+1;
-                eşleş ext2_inode_oku(a,kv_ext2_oku,s,g.inode) { hata(e) => { ver hata(e); } tamam(k) => {
+                eşleş ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,g.inode) { hata(e) => { ver hata(e); } tamam(k) => {
                     dizi_ekle(xs,kv_ext2_girdi(g.ad,k));
                 } }
             }
@@ -98,7 +108,7 @@ işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g
     eşleş k.ext2 { hiç => { } değer(s) => {
         değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
         eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e) => { ver hata(e); } tamam(i) => {
-            ver ext2_oku(&değişken a,kv_ext2_oku,s,i,ofs,n);
+            ver ext2_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s,i,ofs,n);
         } }
     } }
     kv_bag_guncelle(f,k);

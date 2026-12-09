@@ -36,3 +36,12 @@ Dalga 27 değişiklikleri `47dbe7b2..HEAD` aralığında.
 `metin_kirp` için iki derleyicinin ürettiği `kdl_metin_kirp_r` sembolü
 mevcut x86 çıplak metal bağlamasında yok. Kabuk yalnız baştaki ve sondaki
 ASCII boşluk/sekme karakterlerini kendi sınır taramasıyla kırpıyor.
+
+## C27-004 — Çıplak metalde genel işlev tanımı paritesi
+
+İlk ara takımda ext2'nin genel okuyucu yordamları için self-host,
+özelleştirilmiş sürümlerin yanında sekiz genel IR gövdesi daha üretti.
+C yalnız kullanılan özelleştirmeleri yayımladı. Sürücü bir sayısal
+okuyucu bağlamı ve tek işlev imzası kullanacak şekilde değiştirildi.
+`calistir_baremetal_diff` 42/42 geçti. Derleyiciye ve parite kapısına
+değişiklik yapılmadı.

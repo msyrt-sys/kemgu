@@ -14,10 +14,19 @@ işlev imaj_oku(b: &değişken Ext2Imaj,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam
     ver tamam(veri);
 }
 
+işlev imaj_baglami(b: &değişken Ext2Imaj) -> tam64 {
+    güvensiz { ver (b olarak *Ext2Imaj) olarak tam64; }
+}
+işlev imaj_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz { değişken p: *Ext2Imaj = alan olarak *Ext2Imaj;
+        değişken b: Ext2Imaj = *p;
+        ver imaj_oku(&değişken b,ofs,n);
+    }
+}
 işlev al(b: &değişken Ext2Imaj,s: Ext2Super,no: tam64,yol: metin) -> sonuç<tam32,metin> {
-    eşleş ext2_inode_oku(b,imaj_oku,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
+    eşleş ext2_inode_oku(imaj_baglami(b),imaj_okuyucu,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
         eğer i.boyut!=16777216 { ver hata("16 MiB inode bekleniyor"); }
-        eşleş ext2_oku(b,imaj_oku,s,i,0,16777217) { hata(e) => { ver hata(e); } tamam(veri) => {
+        eşleş ext2_oku(imaj_baglami(b),imaj_okuyucu,s,i,0,16777217) { hata(e) => { ver hata(e); } tamam(veri) => {
             ver ikili_yaz(yol,veri);
         } }
     } }
@@ -32,11 +41,11 @@ işlev ext2_blok_birim() -> tam32 {
     değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2};
     değişken b: Ext2Imaj = Ext2Imaj {baytlar:bayt_sifir(4096)};
     yaz_u8(b.baytlar,4095,42);
-    eşleş ext2_oku(&değişken b,imaj_oku,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {
+    eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {
         eğer dizi_boyut(xs)!=2 veya oku_u8(xs,0)!=42 veya oku_u8(xs,1)!=0 { ver 2; }
     } }
     yaz_le32(v,0,4);
-    eşleş ext2_oku(&değişken b,imaj_oku,s,i,1023,1) {
+    eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,1) {
         hata(e) => { eğer metin_esit(e,"ext2 blok aralik disi") { ver 0; } }
         tamam(xs) => { }
     }

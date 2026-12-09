@@ -1,7 +1,7 @@
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_girdi };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 
-genel işlev ext2_dizin<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                          s: Ext2Super,dugum: Ext2Inode,ad: metin) -> sonuç<Dizi<Ext2Girdi>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;
     eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
@@ -29,12 +29,12 @@ genel işlev ext2_dizin<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,
     ver tamam(xs);
 }
 
-genel işlev ext2_yol<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+genel işlev ext2_yol(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        s: Ext2Super,bilesenler: Dizi<metin>) -> sonuç<tam64,metin> {
     değişken no: tam64 = 2;
     için ad: bilesenler {
         eşleş ext2_inode_oku(aygit,oku,s,no) { hata(e) => { ver hata(e); } tamam(dugum) => {
-            eşleş ext2_dizin::<T>(aygit,oku,s,dugum,ad) { hata(e) => { ver hata(e); } tamam(xs) => {
+            eşleş ext2_dizin(aygit,oku,s,dugum,ad) { hata(e) => { ver hata(e); } tamam(xs) => {
                 eğer dizi_boyut(xs)==0 { ver hata("bulunamadi"); }
                 değişken girdiler: Dizi<Ext2Girdi> = xs;
                 değişken g: Ext2Girdi = dizi_al(girdiler,0);

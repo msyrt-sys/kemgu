@@ -274,7 +274,7 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
     değişken a: KvExt2Aygit = KvExt2Aygit {disk:*d,indeks:indeks,bas:p.bas,adet:p.adet};
     eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
         eşleş ext2_super(b,p.adet*512) { hata(e) => { ver hata(e); } tamam(s) => {
-            eşleş ext2_inode_oku(&değişken a,kv_ext2_oku,s,2) { hata(e) => { ver hata(e); } tamam(kok) => {
+            eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s,2) { hata(e) => { ver hata(e); } tamam(kok) => {
                 eğer kok.kip!=0x4000 { ver hata("ext2 kok dizin degil"); }
                 değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
                 // Ortak VFS'deki sektör istemi ext2 için FAT verisine ulaşmaz.
