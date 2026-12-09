@@ -128,7 +128,8 @@ x86 kabuk isteminde `Ctrl+A` satır başına, `Ctrl+E` satır
 sonuna gider. `Ctrl+K` imleçten satır sonuna kadar siler.
 `Ctrl+R` geçmişte yazdığınız metni sondan başa arar. Yeniden
 `Ctrl+R` daha eski eşleşmeye geçer. Enter bulunan komutu
-çalıştırır. Esc önceki taslağı ve imleci geri getirir.
+çalıştırır. Boş sorguda ikinci Ctrl+R en yeni kaydı seçer.
+Esc önceki taslağı ve imleci geri getirir.
 
 `geçmiş` x86 kabuğunda tutulan komutları eskiden yeniye numaralandırır.
 `!1` o anki listenin ilk komutunu yürütür. Tekrar edilen komut geçmişte
@@ -461,7 +462,8 @@ desteklenir. Başarısız yanıt hedef dosyayı açmaz.
 x86 üzerinde `ext2-rw` mevcut temiz bölümü yazılabilir açar.
 Salt okunur `ext2` bağlama kipi x86 ve ARM'da kullanılabilir.
 ext2 yol adları harfe duyarlıdır. Dosya veya inode alanı
-tükendiğinde yazma hata döndürür.
+tükendiğinde yazma hata döndürür. x86 `fsck /mnt/ad`
+ext2 blok ve inode sayaçlarını salt okunur denetler.
 
 <!-- dalga28-kapi: tests/drivers/fs/ext2_yaz_kahin.py -->
 ```text
@@ -560,6 +562,11 @@ gövde 400 döndürür ve önceki dosya korunur.
 sunucu 9131 /diskler/usb0p2/bin
 ```
 
+ARM `top` bir ölçüm penceresinde arka plan işlerinin CPU
+payını, bekleyen çıktı baytını ve durumunu gösterir.
+ARM `ag istatistik` geri döngü ve varsa virtio arayüzünün
+paket, bayt ve hata sayaçlarını gösterir.
+
 ### Sayfalayıcı ve CSV
 
 `daha` dosyayı 20 satırlık sayfalara böler. Boşluk ve Enter
@@ -613,13 +620,13 @@ calistir tablo.elf veri.csv --sirala 2
 | ARM NVMe PCI BAR ve iki sektör DMA okuması | `calistir_dalga27_arm_nvme` | [arm_nvme_kahin.py](../tests/qemu/arm_nvme_kahin.py) |
 | GOP açılış evreleri ve kalıcı hata | `calistir_dalga27_acilis_ekran` | [dalga27_acilis_ekran.py](../tests/qemu/dalga27_acilis_ekran.py) |
 | ARM ICMP ve HTTP dosya indirme | `calistir_dalga27_arm_ag` | [dalga27_arm_ag_kahin.py](../tests/qemu/dalga27_arm_ag_kahin.py) |
-
 | ext2 yazma ve büyük dosya | `calistir_dalga28_ext2`, `calistir_dalga28_ext2_dizin` | [ext2_yaz_kahin.py](../tests/drivers/fs/ext2_yaz_kahin.py) |
 | ARM ext2 ve sembolik bağlantılar | `calistir_dalga28_arm_ext2` | [dalga28_arm_ext2_kahin.py](../tests/qemu/dalga28_arm_ext2_kahin.py) |
 | Döngü, koşul ve ortam | `calistir_dalga28_betik`, `calistir_dalga28_ortam` | [dalga28_betik_kahin.py](../tests/qemu/dalga28_betik_kahin.py), [dalga28_ortam_kahin.py](../tests/qemu/dalga28_ortam_kahin.py) |
 | USTAR, gzip ve tar.gz | `calistir_dalga28_arsiv`, `calistir_dalga28_gzip`, `calistir_dalga28_targz` | [dalga28_targz_kahin.py](../tests/qemu/dalga28_targz_kahin.py) |
 | NTP, HTTP PUT ve TCP/UDP uçları | `calistir_bm_x86_ntp`, `calistir_bm_x86_http`, `calistir_bm_x86_ag_arac` | [ag_ntp_kahin.py](../tests/qemu/ag_ntp_kahin.py), [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py), [ag_arac_es.py](../tests/qemu/ag_arac_es.py) |
 | Sayfalayıcı ve CSV | `calistir_dalga28_daha`, `calistir_dalga28_tablo` | [dalga28_daha_kahin.py](../tests/qemu/dalga28_daha_kahin.py), [dalga28_tablo_kahin.py](../tests/qemu/dalga28_tablo_kahin.py) |
+| gzip yazma, ext2 sayaç denetimi, ARM izleme | `calistir_dalga28_gzip_yaz`, `calistir_dalga28_ext2_fsck`, `calistir_dalga28_arm_izleme` | [gzip yazma](../tests/qemu/dalga28_gzip_yaz_kahin.py), [ext2 denetimi](../tests/qemu/dalga28_ext2_fsck_kahin.py), [ARM izleme](../tests/qemu/dalga28_arm_izleme_kahin.py) |
 
 `calistir_dalga28_*` kapılarını `make -f tests/drivers/Makefile.drivers`
 ile çalıştırın.
@@ -676,8 +683,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ps` | ps süreç durumlarını listeler. |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
-| `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. |
-| `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. |
+| `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
+| `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |

@@ -261,15 +261,15 @@ yapı AvBetik {
 }
 yapı AvIs {
     no: tam32; komut: metin; yol: metin; ortam: Dizi<KbOrtamGirdisi>;
-    durum: tam32; kod: tam64; cikti: Dizi<dtam8>;
+    durum: tam32; kod: tam64; cevrim: tam64; cikti: Dizi<dtam8>;
     betik: AvBetik; satirli: mantıksal;
 }
 yapı AvKabuk {
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
-    betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; arka: mantıksal; ag: seçimlik<ArmAg>;
+    betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; arka: mantıksal; ag: seçimlik<ArmAg>; lo: seçimlik<ArmAg>;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
-    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka,ag:hiç};
+    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka,ag:hiç,lo:hiç};
 }
 
 yapı AvBetikCagri { yol: metin; args: Dizi<metin>; dur: mantıksal; }
@@ -498,6 +498,24 @@ işlev av_ag_arayuzler() -> sonuç<mantıksal,metin> {
     ver tamam(doğru);
 }
 
+işlev av_ag_istatistik_satir(ad: metin,a: AgArayuz,hata_sayisi: tam64) {
+    değişken s: metin=kd_tamsayi(metin_birlestir("AG ISTATISTIK ",ad),a.rx);
+    s=kd_tamsayi(kd_tamsayi(kd_tamsayi(s,a.tx),a.rx_bayt),a.tx_bayt);
+    ekran_cift_yaz(kd_tamsayi(s,hata_sayisi));
+}
+işlev av_ag_istatistik(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    ekran_cift_yaz("AG ISTATISTIK arayuz rx tx rx_bayt tx_bayt rx_hata");
+    eşleş p.lo {
+        hiç => { ekran_cift_yaz("AG ISTATISTIK lo 0 0 0 0 0"); }
+        değer(a) => { av_ag_istatistik_satir("lo",a.ar,a.l3.kisa+a.l3.saglama_hatasi); }
+    }
+    eşleş p.ag {
+        hiç => { eğer vnet_bul()!=0 { ekran_cift_yaz("AG ISTATISTIK eth0 0 0 0 0 0"); } }
+        değer(a) => { av_ag_istatistik_satir("eth0",a.ar,a.ar.atilan+a.l3.kisa+a.l3.saglama_hatasi); }
+    }
+    ver tamam(doğru);
+}
+
 // ARM kabuğu DHCP'yi ilk fiziksel ağ komutunda başlatır.
 işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
     eşleş p.ag { değer(a) => { ver tamam(a); } hiç => { } }
@@ -521,7 +539,8 @@ işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
         eğer metin_esit(ad,"localhost") { ip=2130706433; }
         değişken yerel: mantıksal=ip>=0 ve (ip>>24)==127;
         değişken a: ArmAg=arm_ag_yeni(0);
-        eğer değil yerel {
+        eğer yerel { eşleş p.lo { hiç => { } değer(v) => { a=v; } } }
+        değilse {
             eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => { a=v; } }
             ip=arm_ag_ad(&değişken a,ad);
             eğer ip<=0 { p.son_kod=2; ver hata("ping adresi"); }
@@ -545,7 +564,7 @@ işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
                 }
             }
         }
-        eğer değil yerel { p.ag=değer(a); }
+        eğer yerel { p.lo=değer(a); } değilse { p.ag=değer(a); }
         ekran_cift_yaz(kd_tamsayi(metin_birlestir(kd_tamsayi("PING alinan",alinan olarak tam64)," /"),adet olarak tam64));
         eğer alinan>0 { ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("RTT us min ort max",az),toplam/(alinan olarak tam64)),cok)); }
         eğer alinan!=adet { p.son_kod=1; }
@@ -616,6 +635,8 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer bm_esit(cmd,"ping") { ver av_ping(p,arg); }
         ver av_indir(d,p,arg);
     }
+    eğer bm_esit(cmd,"top") { ver av_top(d,p,arg); }
+    eğer bm_esit(cmd,"ag") ve bm_esit(arg,"istatistik") { ver av_ag_istatistik(p); }
     eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
@@ -794,7 +815,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     değişken ortam: Dizi<KbOrtamGirdisi> = [];
     için g: p.ortam { dizi_ekle(ortam,g); }
     p.son_is=p.son_is+1;
-    değişken y: AvIs=AvIs {no:p.son_is,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cikti:[],
+    değişken y: AvIs=AvIs {no:p.son_is,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cevrim:0,cikti:[],
         betik:AvBetik {plan:[],args:p.betik_args,konum:0,adim:0,ilk_hata:yanlış,donguler:kb_donguler_yeni()},satirli:yanlış};
     eğer değil kb_hat_mi(s) {
         değişken acik: metin=kb_genislet_arg(s,ortam,onceki,p.betik_args);
@@ -817,6 +838,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
 işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);
     eğer y.durum!=1 { ver; }
+    değişken bas: tam64=kgic_sayac();
     değişken alt: AvKabuk=av_kabuk_yeni(doğru);
     alt.ortam=y.ortam; alt.son_kod=y.kod; alt.betik_args=y.betik.args;
     değişken eski_yol: metin=d.cwd; d.cwd=y.yol;
@@ -848,16 +870,49 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     y.yol=d.cwd; y.ortam=alt.ortam;
     d.cwd=eski_yol;
     y.kod=alt.son_kod; y.cikti=cikti.baytlar;
+    y.cevrim=y.cevrim+kgic_sayac()-bas;
     eğer cikti.tasma { y.kod=2; y.durum=2; }
     dizi_yaz(p.isler,i,y);
 }
-işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) {
+işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal {
     değişken i: tam32=0;
     iken i<dizi_boyut(p.isler) {
         değişken y: AvIs=dizi_al(p.isler,i);
-        eğer y.durum==1 { av_is_kos(d,p,i,yanlış); ver; }
+        eğer y.durum==1 { av_is_kos(d,p,i,yanlış); ver doğru; }
         i=i+1;
     }
+    ver yanlış;
+}
+işlev av_top(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
+    eğer p.arka { ver hata("top on plan gerektirir"); }
+    değişken once: Dizi<tam64> = [];
+    için y: p.isler { dizi_ekle(once,y.cevrim); }
+    değişken bas: tam64=kgic_sayac();
+    değişken bitis: tam64=bas+kz_cntfrq()/10;
+    iken kgic_sayac()<bitis {
+        eğer değil av_is_adim(d,p) {
+            güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfi"# } }
+        }
+    }
+    değişken pencere: tam64=kgic_sayac()-bas;
+    eğer pencere<1 { pencere=1; }
+    ekran_cift_yaz(kd_tamsayi("TOP PENCERE",pencere));
+    ekran_cift_yaz("TOP is cpu_yuzde cikti_bayt durum komut");
+    değişken i: tam32=0;
+    için y: p.isler {
+        eğer y.durum!=0 {
+            değişken durum: metin=" hazir ";
+            eğer y.durum==2 { durum=" bitti "; }
+            eğer y.durum==3 { durum=" sonlandirildi "; }
+            değişken yuzde: tam64=(y.cevrim-dizi_al(once,i))*100/pencere;
+            değişken satir: metin=kd_tamsayi(kd_tamsayi("TOP",y.no olarak tam64),yuzde);
+            satir=kd_tamsayi(satir,dizi_boyut(y.cikti) olarak tam64);
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(satir,durum),y.komut));
+        }
+        i=i+1;
+    }
+    ver tamam(doğru);
 }
 işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,arg: metin) -> sonuç<mantıksal,metin> {
     eğer bm_esit(cmd,"isler") {

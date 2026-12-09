@@ -260,3 +260,15 @@
   ile eşit. Her iki imajın baytları değişmedi.
 - Fark kaydetme kapatılınca iki konuk da bozuk bölümün
   sayaçlarını temiz bildirdi.
+
+## Ek 4. ARM top ve ağ istatistikleri
+
+- `top` ARM seri kabuğunun arka plan işlerinde 100 ms'lik
+  pencerede CPU payı, çıktı tamponu baytı ve durum gösterir.
+  `ag istatistik`, x86 ile aynı başlıkta lo ve varsa eth0
+  sayaçlarını verir.
+- C ve self-host KVM'de işin durumu ve çıktı boyu, NIC'siz
+  tablo ve iki arabirimden ping ölçüldü. Fiziksel arayüz
+  5 RX / 5 TX paket ve 858 RX / 892 TX bayt pcap ile eşit.
+- Lo RX sayımına bir bayt eklenince iki konuk da beklenen
+  296 yerine 298 bildirdi ve kapı kırmızıya döndü.

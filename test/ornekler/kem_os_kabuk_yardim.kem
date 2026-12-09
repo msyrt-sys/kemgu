@@ -42,8 +42,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ps",aciklama:"ps süreç durumlarını listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rota",aciklama:"rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak <hedef> en uzun öneki seçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"seri",aciklama:"seri USB aygıtını gösterir. seri oku veya seri yaz <metin> ile aktarım yapar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"fsck",aciklama:"fsck [--onar] <bağlama noktası> FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"top",aciklama:"top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"fsck",aciklama:"fsck [--onar] <bağlama noktası> FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"top",aciklama:"top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sonlandir",aciklama:"sonlandir <pid|%N> süreci veya arka plan işini durdurur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sonuc",aciklama:"sonuc en son toplanan çıkış kodunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"temizle",aciklama:"temizle konsol ekranını siler."});
