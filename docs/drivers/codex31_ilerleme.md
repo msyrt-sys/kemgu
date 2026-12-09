@@ -188,3 +188,15 @@
 - H tuşu değiştirme yapacak şekilde bozulunca iki kâhin de
   ilk atlamadaki piksel farkını yakaladı (rc=1). Kaynak geri
   alındı ve iki tur yeniden geçti.
+
+## 14. GOP yılan oyunu
+
+- `yilan` x86 kullanıcı ELF'i olarak çalışır. Yön tuşları
+  yılanı döndürür. Yem uzunluğu ve skoru artırır. Duvar veya
+  gövde çarpması yeni bir oyun başlayana kadar hareketi durdurur.
+- İki x86 QEMU turunda QMP klavyesi ve PPM kareleri ilk
+  durum, ters dönüşün reddi, yem, yön değişimi, duvar çarpması
+  ve yeniden başlamayı doğruladı. Birim kapısı gövdeye
+  çarpmayı da sınadı.
+- Skor artışı kaldırılınca birim kapısı ve iki GOP kâhini
+  rc=1 döndü. Kaynak geri alındı ve kapılar yeniden geçti.

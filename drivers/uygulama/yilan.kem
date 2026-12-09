@@ -1,0 +1,61 @@
+genel sabit YILAN_GEN: tam32=20;
+genel sabit YILAN_YUK: tam32=12;
+sabit YILAN_HUCRE: tam32=YILAN_GEN*YILAN_YUK;
+genel yapı Yilan {
+    govde: Dizi<tam32>; bas: tam32; boy: tam32; yon: tam32; secim: tam32; sira: tam32;
+    yem: tam32; genel skor: tam32; genel bitti: mantıksal;
+}
+
+genel işlev yilan_yeni() -> Yilan {
+    değişken g: Dizi<tam32> = dizi_olustur(YILAN_HUCRE);
+    dizi_ekle(g,5*YILAN_GEN+5); dizi_ekle(g,5*YILAN_GEN+6); dizi_ekle(g,5*YILAN_GEN+7);
+    iken dizi_boyut(g)<YILAN_HUCRE { dizi_ekle(g,-1); }
+    ver Yilan {govde:g,bas:2,boy:3,yon:1,secim:1,sira:0,yem:5*YILAN_GEN+8,skor:0,bitti:yanlış};
+}
+
+işlev yilan_dolu(y: Yilan,yer: tam32,adet: tam32) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<adet {
+        eğer dizi_al(y.govde,(y.bas+YILAN_HUCRE-i)%YILAN_HUCRE)==yer { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
+
+// Hücre kodu zemin, gövde, baş ve yem için sırasıyla 0–3.
+genel işlev yilan_hucre(y: Yilan,yer: tam32) -> tam32 {
+    eğer yer==y.yem { ver 3; }
+    eğer yer==dizi_al(y.govde,y.bas) { ver 2; }
+    eğer yilan_dolu(y,yer,y.boy) { ver 1; }
+    ver 0;
+}
+
+genel işlev yilan_don(y: &değişken Yilan,yon: tam32) {
+    // Bir adımda tek dönüş kabul edilir. Gövdenin içine ters dönüş yasaktır.
+    eğer yon>=0 ve yon<=3 ve y.secim==y.yon ve (y.yon+2)%4!=yon { y.secim=yon; }
+}
+
+genel işlev yilan_adim(y: &değişken Yilan) {
+    eğer y.bitti { ver; }
+    y.yon=y.secim;
+    değişken bas: tam32=dizi_al(y.govde,y.bas);
+    değişken sut: tam32=bas%YILAN_GEN; değişken sat: tam32=bas/YILAN_GEN;
+    eğer y.yon==0 { sat=sat-1; }
+    değilse eğer y.yon==1 { sut=sut+1; }
+    değilse eğer y.yon==2 { sat=sat+1; }
+    değilse { sut=sut-1; }
+    eğer sut<0 veya sut>=YILAN_GEN veya sat<0 veya sat>=YILAN_YUK { y.bitti=doğru; ver; }
+    değişken yer: tam32=sat*YILAN_GEN+sut;
+    değişken denetle: tam32=y.boy;
+    eğer yer!=y.yem { denetle=denetle-1; }
+    eğer yilan_dolu(*y,yer,denetle) { y.bitti=doğru; ver; }
+    y.bas=(y.bas+1)%YILAN_HUCRE;
+    dizi_yaz(y.govde,y.bas,yer);
+    eğer yer==y.yem {
+        y.boy=y.boy+1; y.skor=y.skor+1;
+        eğer y.boy==YILAN_HUCRE { y.yem=-1; y.bitti=doğru; ver; }
+        y.sira=(y.sira+89)%YILAN_HUCRE;
+        iken yilan_dolu(*y,y.sira,y.boy) { y.sira=(y.sira+1)%YILAN_HUCRE; }
+        y.yem=y.sira;
+    }
+}

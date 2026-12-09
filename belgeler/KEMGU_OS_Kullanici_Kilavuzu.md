@@ -1066,6 +1066,18 @@ ile iki adımı yineleyin. Ctrl+Z ve Ctrl+Y tek adım işler.
 calistir /ev/bin/duzenle.elf /ev/veri/duz.txt
 ```
 
+### Yılan
+
+`/ev/bin/yilan.elf` kuruluysa `yilan` oyunu açar. Enter
+başlatır. Yön tuşları yılanı döndürür. Her yem bir puan
+kazandırır. Duvara veya gövdeye çarpınca Enter yeni bir oyun
+başlatır. Q ve Esc kabuğa döner.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_yilan_kahin.py -->
+```text
+yilan
+```
+
 ### Zamanlanmış işler
 
 `zamanla` komutu verilen dakika geçince bir kez yürütür. Dakika
@@ -1148,6 +1160,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `yilan` | Yılan oyununu açar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
