@@ -221,3 +221,42 @@ genel işlev gpt_girdiler_esit(k: GptTabloKonumu,a: Dizi<dtam8>,b: Dizi<dtam8>) 
     }
     ver doğru;
 }
+
+genel yapı GptBuyutme {
+    genel ana: Dizi<dtam8>; genel yedek: Dizi<dtam8>;
+    genel tablo: Dizi<dtam8>; genel yedek_tablo: Dizi<dtam8>;
+}
+işlev gpt_baslik_crc(b: Dizi<dtam8>,crc: tam64) -> Dizi<dtam8> {
+    değişken v: Dizi<dtam8> = bk_kes(b,0,512);
+    yaz_le32(v,88,crc); yaz_le32(v,16,0);
+    yaz_le32(v,16,crc32(v,0,oku_le32(b,12) olarak tam32));
+    ver v;
+}
+
+genel işlev gpt_buyut(k: GptTabloKonumu,ana: Dizi<dtam8>,yedek: Dizi<dtam8>,tablo: Dizi<dtam8>,
+                      yedek_tablo: Dizi<dtam8>,no: tam32,adet: tam64) -> sonuç<GptBuyutme,metin> {
+    eşleş gpt_yedek_konum(ana,yedek,k) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer dizi_boyut(tablo)!=k.sektor*512 veya dizi_boyut(yedek_tablo)!=k.sektor*512 veya
+        değil gpt_girdiler_esit(k,tablo,yedek_tablo) { ver hata("GPT tablo kopyalari farkli"); }
+    eşleş gpt_kimlikli(k,tablo) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken bas: tam64= -1;
+        için p: xs {
+            eğer p.no==no {
+                eğer adet<=p.adet { ver hata("GPT yeni boyut daha buyuk olmali"); }
+                bas=p.bas;
+            }
+        }
+        eğer bas<0 { ver hata("GPT bolumu bulunamadi"); }
+        eğer adet-1>k.son-bas { ver hata("GPT buyutme alan siniri"); }
+        değişken son: tam64=bas+adet-1;
+        için p: xs {
+            eğer p.no!=no ve p.bas<=son ve bas<p.bas+p.adet { ver hata("cakisan bolumler"); }
+        }
+        değişken a: Dizi<dtam8> = bk_kes(tablo,0,dizi_boyut(tablo));
+        değişken b: Dizi<dtam8> = bk_kes(yedek_tablo,0,dizi_boyut(yedek_tablo));
+        değişken o: tam32=(no-1)*k.genislik+40;
+        yaz_le64(a,o,son); yaz_le64(b,o,son);
+        değişken crc: tam64=crc32(a,0,k.sayi*k.genislik);
+        ver tamam(GptBuyutme {ana:gpt_baslik_crc(ana,crc),yedek:gpt_baslik_crc(yedek,crc),tablo:a,yedek_tablo:b});
+    } }
+}

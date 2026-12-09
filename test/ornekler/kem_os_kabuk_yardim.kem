@@ -128,7 +128,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"yonetici",aciklama:"Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ayna",aciklama:"İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bicimle",aciklama:"bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bolumle",aciklama:"bolumle listele <aygıt> GPT kopyalarını doğrular. bolumle olustur <aygıt> <ilk LBA> <sektör> çiftleriyle yeni GPT yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bolumle",aciklama:"bolumle listele <aygıt> GPT kopyalarını doğrular. bolumle olustur <aygıt> <ilk LBA> <sektör> çiftleriyle yeni GPT yazar. bolumle buyut <aygıt> <no> <sektör> bağlı olmayan veri bölümünün toplam uzunluğunu artırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ext2_buyut",aciklama:"ext2_buyut <aygıt> <no> bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kullanici",aciklama:"kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. Parola ayrı bir istemde yazılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"base64",aciklama:"base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"takvim",aciklama:"takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler."});

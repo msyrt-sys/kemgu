@@ -339,3 +339,20 @@
   açıldığında Ada'nın GOP karesinde rekor geri geldi.
 - Dosyaya yazım yerine başarı kodu dönülünce iki FAT
   karşılaştırması da boş kaydı reddetti (rc=1). Kaynak geri alındı.
+
+## Ek 5. GPT ve ext2 büyütme
+
+- `bolumle buyut` boş komşu sektörleri bağlı olmayan veri bölümüne
+  ekler. Yedek ve birincil başlıkları ve girdi tablosu CRC'lerini
+  tazeler. Kısmi yazım hatasında önceki kopyaları geri yükler.
+- `ext2_buyut` bağlı olmayan temiz ext2'yi mevcut tek grubun sınırına
+  kadar büyütür. Yeni blokların bitlerini boşaltır, grup ve süper
+  blok sayaçlarını yazar. Bu sınır 4 KiB bloklarda 128 MiB'dır.
+- Her iki x86 QEMU turu 32.768 sektörü 65.536'ya, 4.096 ext2
+  bloğunu 8.192'ye çıkardı. Python ve `sgdisk` her iki GPT'yi,
+  komşu bölümü ve GUID'leri denetledi. `e2fsck -fn` temiz geçti.
+  `debugfs` eski ve yeni dosya baytlarını okudu. Bağlı bölüm,
+  çakışma ve aynı boyut istekleri reddedildi.
+- Grup boş blok sayacı bir artırılınca `e2fsck -fn` iki turda
+  da 7.925 kayıtlı bloğa karşı 7.924 blok saydı (rc=1).
+  Kaynak geri alındı.

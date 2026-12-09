@@ -1221,6 +1221,19 @@ bicimle fat32 nvme0p1
 bicimle ext2 nvme0p2
 ```
 
+`bolumle buyut` bölüm numarasını ve 512 baytlık sektör
+cinsinden yeni toplam uzunluğu alır. Bölümü ayırdıktan sonra
+yöneticinin aşağıdaki iki komutu sırayla çalıştırması, boş
+alanı önce GPT bölümüne, sonra ext2'ye ekler. Örnekte bölüm
+32.768 sektörden 65.536 sektöre çıkar. Ext2 temiz ve tek
+gruplu olmalı. Yeni boyut mevcut grup sınırına sığmalı.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_buyut_kahin.py -->
+```text
+bolumle buyut nvme0 1 65536
+ext2_buyut nvme0 1
+```
+
 `ayna kur` eş kapasiteli iki PCI VirtIO blok aygıtında ayna
 kurar. İlk üyeden ikinciye kopyalar. `ayna durum` etkin
 üyelerin bit maskesini gösterir. Ayrılan ilk üye yeniden
@@ -1378,7 +1391,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
-| `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. |
+| `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
+| `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |

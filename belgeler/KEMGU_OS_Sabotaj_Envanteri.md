@@ -522,3 +522,4 @@ geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
 | Ek 2 | Paketli PNG palet indeksi sıfıra sabitlendi | İki GOP kâhini ilk paletli görüntünün piksellerini reddetti. |
 | Ek 3 | Arka planda kopyalanmış sektöre gelen yeni yazım hedeften çıkarıldı | İki QEMU turunda hedefte eski sektör kaldı. |
 | Ek 4 | Yılan rekor yazımı başarı koduna çevrildi | GOP rekoru çizse de iki bağımsız FAT okuyucusu boş skor kaydını reddetti. |
+| Ek 5 | Büyütülen ext2'nin grup boş blok sayacı bir artırıldı | İki e2fsck denetimi 7.925 kayıtlı bloğa karşı 7.924 blok saydı. |
