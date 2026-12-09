@@ -20,24 +20,30 @@ from qemu_arm import komut, qemu_ac, hizlandirici
 
 
 @contextmanager
-def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b''):
-    disk = w / 'disk.img'
-    with disk.open('wb') as f:
-        f.truncate(128 * 512)
-        if len(deney_parametresi) > 512:
-            raise ValueError("Deney parametresi bir sektörü aşıyor")
-        f.seek(7 * 512)
-        f.write(deney_parametresi)
-        f.seek(8 * 512)
-        f.write(kullanici.read_bytes())
+def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None, netdev='user,id=n0', pcap=None):
+    if disk is None:
+        disk = w / 'disk.img'
+        with disk.open('wb') as f:
+            f.truncate(128 * 512)
+            if len(deney_parametresi) > 512:
+                raise ValueError("Deney parametresi bir sektörü aşıyor")
+            f.seek(7 * 512)
+            f.write(deney_parametresi)
+            f.seek(8 * 512)
+            f.write(kullanici.read_bytes())
     seri = w / 'seri'
     seri.touch()
     soket = Path(os.path.relpath(w / 'qmp'))
     sec = ['-smp', str(n), '-display', 'none', '-serial', f'file:{seri}',
            '-qmp', f'unix:{soket},server=on,wait=off', '-no-reboot', '-kernel', str(imaj),
            '-global', 'virtio-mmio.force-legacy=false', '-drive', f'file={disk},format=raw,if=none,id=d0',
-           '-device', 'virtio-blk-device,drive=d0', '-netdev', 'user,id=n0',
-           '-device', 'virtio-net-device,netdev=n0']
+           '-device', 'virtio-blk-device,drive=d0']
+    if netdev:
+        sec += ['-netdev', netdev, '-device', 'virtio-net-device,netdev=n0']
+    else:
+        sec += ['-nic', 'none']
+    if pcap:
+        sec += ['-object', f'filter-dump,id=tel,netdev=n0,file={pcap}']
     with (w / 'qemu.log').open('wb') as log, qemu_ac(komut(sec, hiz=hiz, gic=gic), stdout=log, stderr=log) as p:
         with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
             yield Qmp(f, f), p, seri

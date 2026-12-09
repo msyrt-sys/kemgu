@@ -75,3 +75,9 @@
 çıplak işlev kdl_idle() {
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"hlt"# bozulan("~{memory}") } }
 }
+
+çıplak işlev profil_taban() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"leaq kdl_profil_tablo(%rip), $0"# çıktı("=r",&a) bozulan("~{memory}") } }
+    ver a;
+}

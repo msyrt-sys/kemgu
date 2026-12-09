@@ -1,5 +1,6 @@
 """Q35'in ürettiği büyük DSDT ile güç kesme ve ikinci açılışı ölç."""
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -17,7 +18,8 @@ def kos(w):
                 '-device', 'pcie-pci-bridge,id=alt,bus=ust']
     for i in range(24):
         aygitlar.extend(['-device', f'pci-bridge,bus=alt,chassis_nr={i+1}'])
-    with boot(w, usb[0], nvme, sata, ram='512M', yeniden_ac=True,
+    yeniden_ac = os.environ.get('KEMGU_DSDT_BOZ') != 'reset-cikis'
+    with boot(w, usb[0], nvme, sata, ram='512M', yeniden_ac=yeniden_ac,
               debug_cikis=False, ag_aygitlari=aygitlar) as (q, p, ser):
         c = Console(w, q, p, ser)
         ilk = ser.read_bytes()
@@ -50,8 +52,9 @@ def kos(w):
             mesaj = json.loads(line)
             if 'event' in mesaj:
                 q.olaylar.append(mesaj)
-        assert any(e['event'] == 'RESET' and e['data']['guest'] for e in q.olaylar)
-        assert any(e['event'] == 'SHUTDOWN' and e['data']['reason'] == 'guest-shutdown' for e in q.olaylar)
+        guc = [(e['event'], e['data']['reason']) for e in q.olaylar
+               if e['event'] in ('RESET', 'SHUTDOWN') and e.get('data', {}).get('guest')]
+        assert guc == [('RESET', 'guest-reset'), ('SHUTDOWN', 'guest-shutdown')], guc
         print(f'DSDT_KAPI adr={adr} boy={boy} tip={tip} FADT RESET ve S5 SHUTDOWN', flush=True)
 
 

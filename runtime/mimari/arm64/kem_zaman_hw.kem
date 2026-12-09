@@ -71,11 +71,29 @@ ldr $0, [x9]"#
             kz_cntv_tval(kg_oku64(p + 184));
             kas_tik_artir(p + 128);
         }
-        eğer p == 0 veya kg_oku64(p) == 0 { kem_tik = kem_tik + 1; }
+        eğer p == 0 veya kg_oku64(p) == 0 {
+            kem_tik = kem_tik + 1;
+            // Kesme çerçevesindeki ELR, zamanlayıcının kestiği komutu gösterir.
+            değişken tablo: tam64 = profil_taban();
+            eğer kg_oku64(tablo) != 0 {
+                değişken n: tam64 = kg_oku64(tablo+8);
+                eğer n < 4096 {
+                    kg_yaz64(tablo+16+n*8,kg_oku64(sp+248));
+                    kg_yaz64(tablo+8,n+1);
+                }
+            }
+        }
     }
     kgic_eoi(iar);
     eğer p != 0 ve kg_oku64(p) != 0 { ver sp; }
     ver kem_preempt(sp);                                   // A4: scheduler (aktif değilse sp döner)
+}
+
+çıplak işlev profil_taban() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp $0, kdl_profil_tablo
+add $0, $0, :lo12:kdl_profil_tablo"# çıktı("=r",&a) bozulan("~{memory}") } }
+    ver a;
 }
 
 // KVM ve TCG için aynı duvar zamanı. Kesme gelmezse fiziksel sayaç ilerler.

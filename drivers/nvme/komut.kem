@@ -3,7 +3,7 @@
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, yaz_le32, yaz_le64 };
 genel yapı PrpSayfa { genel adres: tam64; genel baytlar: Dizi<dtam8>; }
 genel yapı NvmePrp { genel bir: tam64; genel iki: tam64; genel listeler: Dizi<PrpSayfa>; }
-genel yapı NvmeTamamlanma { genel sq_bas: tam32; genel sqid: tam32; genel cid: tam32; genel faz: mantıksal; genel durum: tam32; genel sc: tam32; genel sct: tam32; genel dnr: mantıksal; }
+genel yapı NvmeTamamlanma { genel sonuc: tam64; genel sq_bas: tam32; genel sqid: tam32; genel cid: tam32; genel faz: mantıksal; genel durum: tam32; genel sc: tam32; genel sct: tam32; genel dnr: mantıksal; }
 genel işlev nvme_sq_kur(op: tam32, fuse: tam32, psdt: tam32, cid: tam32, nsid: tam64, mptr: tam64, prp1: tam64, prp2: tam64, cdw: Dizi<tam64>) -> sonuç<Dizi<dtam8>,metin> {
     eğer op < 0 veya op > 255 veya fuse < 0 veya fuse > 3 veya psdt < 0 veya psdt > 3 veya cid < 0 veya cid > 65535 veya nsid < 0 veya nsid > 4294967295 veya mptr < 0 veya prp1 < 0 veya prp2 < 0 veya dizi_boyut(cdw) != 6 { ver hata("nvme sq alan"); }
     değişken i: tam32 = 0;
@@ -17,6 +17,13 @@ genel işlev nvme_identify(cid: tam32, nsid: tam64, cns: tam32, adres: tam64) ->
     eğer cns < 0 veya cns > 1 veya adres <= 0 veya adres%4096 != 0 { ver hata("nvme identify alan"); }
     değişken dw: Dizi<tam64> = [cns olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64];
     ver nvme_sq_kur(6,0,0,cid,nsid,0,adres,0,dw);
+}
+genel işlev nvme_kuyruk_sayisi_iste(cid: tam32,adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer adet < 1 veya adet > 65535 { ver hata("nvme kuyruk sayisi"); }
+    // Set Features, Number of Queues: her iki alan da sıfır tabanlıdır.
+    değişken n: tam64 = (adet-1) olarak tam64;
+    değişken dw: Dizi<tam64> = [7 olarak tam64,n|(n<<16),0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64];
+    ver nvme_sq_kur(9,0,0,cid,0,0,0,0,dw);
 }
 genel işlev nvme_kuyruk_olustur(cq: mantıksal, cid: tam32, qid: tam32, boy: tam32, adres: tam64, hedef_cq: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer qid < 1 veya qid > 65535 veya boy < 2 veya boy > 65536 veya adres <= 0 veya adres%4096 != 0 veya hedef_cq < 1 veya hedef_cq > 65535 { ver hata("nvme kuyruk alan"); }
@@ -39,7 +46,7 @@ genel işlev nvme_flush_kur(cid: tam32, nsid: tam64) -> sonuç<Dizi<dtam8>,metin
 genel işlev nvme_cq_coz(b: Dizi<dtam8>) -> sonuç<NvmeTamamlanma,metin> {
     eğer dizi_boyut(b) != 16 { ver hata("nvme cq boyu"); }
     değişken dw3: tam64 = oku_le32(b,12);
-    ver tamam(NvmeTamamlanma { sq_bas: oku_le16(b,8), sqid: oku_le16(b,10), cid: (dw3&65535) olarak tam32, faz: (dw3&65536) != 0, durum: ((dw3>>17)&32767) olarak tam32, sc: ((dw3>>17)&255) olarak tam32, sct: ((dw3>>25)&7) olarak tam32, dnr: (dw3&2147483648) != 0 });
+    ver tamam(NvmeTamamlanma { sonuc: oku_le32(b,0), sq_bas: oku_le16(b,8), sqid: oku_le16(b,10), cid: (dw3&65535) olarak tam32, faz: (dw3&65536) != 0, durum: ((dw3>>17)&32767) olarak tam32, sc: ((dw3>>17)&255) olarak tam32, sct: ((dw3>>25)&7) olarak tam32, dnr: (dw3&2147483648) != 0 });
 }
 // Plan başına 16 MiB üst sınırı; daha büyük G/Ç çekirdek tarafından bölünür.
 genel işlev nvme_prp_kur(adres: tam64, boy: tam64, sayfa: tam32, liste_bas: tam64) -> sonuç<NvmePrp,metin> {

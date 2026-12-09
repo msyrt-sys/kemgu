@@ -56,6 +56,7 @@ işlev uart_bayt(b: tam32) {
     }
     mmio_yaz32(y, t + UART_DR, b);
     geri_al(y);
+    arf_bayt(b&255);
 }
 
 // Metni bayt-bayt yaz (metin_bayt bare-metal, kdl_metin_bare.c/bm_a64_metin.o).

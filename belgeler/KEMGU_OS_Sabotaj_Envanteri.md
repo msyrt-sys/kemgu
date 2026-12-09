@@ -1,5 +1,31 @@
 # KEMGU OS sabotaj envanteri
 
+## Dalga 26
+
+| Bölüm | Bozma | Sonuç |
+| --- | --- | --- |
+| 1 | x86 RIP yerine CS, ARM ELR yerine SPSR | C ve self-host. Örneklerin tamamı sembolsüz, kırmızı. |
+| 2 | Gönderimden sonra eski kesme beklemesi | C 14,485 sn ile süre kapısında kırmızı. Self-host medyanı 14,610 sn, kısa yoklama ile 5,765 sn. Tel doğrulaması iki derleyicide geçti. |
+| 3 | Büyük kopya yolunu kaldırma | C ve self-host. 64 MiB kopyası boyut sınırında reddedildi. |
+| 4 | Nehalem hücresinde qemu64 | C ve self-host. QMP model karşılaştırması kırmızı. |
+| 5 | NEC denetleyicisinden depoyu QMP ile çıkarma | C ve self-host. Klavye çalıştı, veri okuması aygıt ayrılmasıyla kırmızı. |
+| 6 | İkinci NVMe çiftinin kapı zilini birinci çifte yöneltme | C ve self-host. Tamamlama zaman aşımı, kırmızı. |
+| 7 | Yeniden başlatmada QEMU'yu kapatma | C ve self-host. İkinci kabuk istemi gelmedi, kırmızı. |
+| 8 | Tanı imajına daha eski çekirdeği koyma | C ve self-host. Otomatik donanım kaydı işareti gelmedi, kırmızı. |
+| 9 | ARM USB BOT okumasını bir sonraki sektöre kaydırma | C ve self-host. Bağımsız sektör karşılaştırması kırmızı. |
+| 10 | RAMFB ön plan rengini değiştirme | C ve self-host. Bağımsız PSF piksel karşılaştırması kırmızı. |
+| 11 | ARM EL0 süreç döngüsünü bir tur erken bitirme, TCP halkalarını her bağlantıda yeniden ayırma | İki derleyicide QMP 999 süreç turu okudu. Ayrı TCP halkaları yaklaşık 8,7 MB heap artışıyla kırmızı. Gerçek FAT32 yükü ve x86 süreç heap eşitliği de kırmızı. |
+| 12 | Karışık yük betiğinin bitiş işaretini değiştirme | C ve self-host. Betik çıktı kapısı kırmızı. |
+| 13 | F5 kopyalama yerine taşıma | C ve self-host. Panel piksel karşılaştırması kırmızı. |
+| 14 | Kullanıcının ifadesi yerine sabit ifade | C ve self-host. Ondalık sonuç kırmızı. |
+| 15 | Geri sayım beklemesini kaldırma | C ve self-host. Konuk kesme tıkı denetimi kırmızı. |
+| 16 | Paket SHA-256 karşılaştırmasını kaldırma | C ve self-host. Bozuk paket kuruldu, kapı kırmızı. |
+| 17 | Kılavuz komutlarının uygulama bozması | Aynı konuk komutları 1–16 kapılarında ölçüldü. Ayrı belge sabotajı uygulanmadı. |
+| Ek 1 | Geçmiş komutundan önceki x86 ikilisi | C ve self-host. `geçmiş` tanınmadı ve seri çıktı kapısı kırmızı. |
+| Ek 2 | ARM yazı ölçeğini 1'e sabitleme | C ve self-host. 2× piksel karşılaştırması kırmızı. |
+| Ek 3 | `ping` ortalaması yerine RTT toplamını yazma | C ve self-host. Ortalamayı bağımsız hesaplayan kapı kırmızı. |
+| Ek 4 | ARM açılış üst sınırını 1 ms'ye indirme | C ve self-host. İlk gerçek kabuk istemi eşiği aştı ve kapı kırmızı. |
+
 “Açılış” sütunu kırmızı açılış sayısını verir. “Host” denetimleri konuk başlatmadan sonuçlanır. Adet yayımlanmayan satırlarda kaynak kaydının sınırı belirtilmiştir.
 
 | Kimlik | Bölüm | Değiştirilen davranış | Kırmızı kapı | Açılış |

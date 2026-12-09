@@ -2,19 +2,19 @@ kullan drivers::uygulama::gezgin::{ gezgin_hedef };
 // Seçilen satır aynı dizin kaydını klavyeden ve fareyle açar.
 yapı GeGirdi { ad: metin; etiket: metin; dizin: mantıksal; }
 yapı GeDurum { yol: metin; girdiler: Dizi<GeGirdi>; sec: tam32; ust: tam32; ileti: metin; }
-işlev ge_kes(s: metin,n: tam32) -> metin {
+işlev ge_kes(s: metin,bas: tam32,n: tam32) -> metin {
     güvensiz {
         değişken p: tam64 = malloc((n olarak tam64)+1) olarak tam64;
         eğer p == 0 { sis_cik(12); }
         değişken i: tam32 = 0;
-        iken i < n { sis_bayt_koy(p+(i olarak tam64),metin_bayt(s,i) olarak tam32); i=i+1; }
+        iken i < n { sis_bayt_koy(p+(i olarak tam64),metin_bayt(s,bas+i) olarak tam32); i=i+1; }
         sis_bayt_koy(p+(n olarak tam64),0); ver sis_dize(p);
     }
 }
 işlev ge_ust(s: metin) -> metin {
     değişken i: tam32 = metin_uzunluk(s)-1;
     iken i > 0 ve metin_bayt(s,i) != 47 { i=i-1; }
-    eğer i < 1 { ver "/"; } ver ge_kes(s,i);
+    eğer i < 1 { ver "/"; } ver ge_kes(s,0,i);
 }
 işlev ge_yol(y: metin,ad: metin) -> metin {
     eğer metin_uzunluk(y) == 1 ve metin_bayt(y,0) == 47 { ver metin_birlestir(y,ad); }
@@ -33,7 +33,7 @@ işlev ge_liste(g: &değişken GeDurum,y: metin,p: tam64) -> tam64 {
                 eğer dizi_boyut(xs) >= 512 { sis_kapat(fd); ver -34; }
                 değişken diz: mantıksal = i > bas ve sis_bayt_al(p+i-1) == 47;
                 değişken boy: tam64 = i-bas; eğer diz { boy=boy-1; }
-                değişken ad: metin = ge_kes(sis_dize(p+bas),boy olarak tam32);
+                değişken ad: metin = ge_kes(sis_dize(p+bas),0,boy olarak tam32);
                 değişken etiket: metin = ad;
                 eğer diz { etiket=metin_birlestir(ad,"/"); }
                 değilse {
@@ -62,6 +62,38 @@ işlev ge_ciz(g: &değişken GeDurum,sat: tam32) {
     }
     sis_hucre((sat-1) olarak tam64,0,g.ileti,16777215,1056832);
 }
+işlev ge_panel(g: &değişken GeDurum,sat: tam32,bas: tam64,gen: tam32,etkin: mantıksal) {
+    değişken renk: tam64=1056832;
+    eğer etkin { renk=3158192; }
+    değişken baslik: metin=g.yol;
+    eğer metin_uzunluk(baslik)>gen { baslik=metin_birlestir("…/",ge_ad(g.yol)); }
+    eğer metin_uzunluk(baslik)>gen { baslik="[uzun yol]"; }
+    sis_hucre(0,bas,baslik,16777215,renk);
+    eğer g.sec<g.ust { g.ust=g.sec; }
+    eğer g.sec>=g.ust+sat-2 { g.ust=g.sec-sat+3; }
+    değişken i: tam32=g.ust;
+    iken i<dizi_boyut(g.girdiler) ve i-g.ust<sat-2 {
+        değişken on: tam64=16777215; değişken arka: tam64=1056832;
+        eğer etkin ve i==g.sec { on=0; arka=16777215; }
+        değişken k: GeGirdi=dizi_al(g.girdiler,i);
+        değişken yazi: metin=k.etiket;
+        eğer metin_uzunluk(yazi)>gen { yazi="[uzun ad]"; }
+        sis_hucre((1+i-g.ust) olarak tam64,bas,yazi,on,arka);
+        i=i+1;
+    }
+}
+işlev ge_ad(yol: metin) -> metin {
+    değişken i: tam32=metin_uzunluk(yol)-1;
+    iken i>=0 ve metin_bayt(yol,i)!=47 { i=i-1; }
+    ver ge_kes(yol,i+1,metin_uzunluk(yol)-i-1);
+}
+işlev ge_iki_ciz(g: &değişken GeDurum,diger: &değişken GeDurum,sat: tam32,yari: tam64,sag: mantıksal) {
+    sis_ekran_temizle(1056832);
+    değişken gen: tam32=yari olarak tam32;
+    eğer sag { ge_panel(diger,sat,0,gen-1,yanlış); ge_panel(g,sat,yari,gen,doğru); }
+    değilse { ge_panel(g,sat,0,gen-1,doğru); ge_panel(diger,sat,yari,gen,yanlış); }
+    sis_hucre((sat-1) olarak tam64,0,g.ileti,16777215,1056832);
+}
 işlev ge_ac(g: &değişken GeDurum,editor: metin,p: tam64) -> tam64 {
     değişken k: GeGirdi = dizi_al(g.girdiler,g.sec);
     değişken yol: metin = ge_yol(g.yol,k.ad);
@@ -77,7 +109,7 @@ işlev ge_ac(g: &değişken GeDurum,editor: metin,p: tam64) -> tam64 {
     değişken sec: tam32 = g.sec; r=ge_liste(g,g.yol,p);
     eğer r == 0 ve sec < dizi_boyut(g.girdiler) { g.sec=sec; } ver r;
 }
-işlev ge_islem(g: &değişken GeDurum,p: tam64,sat: tam32,kod: tam64) {
+işlev ge_islem(g: &değişken GeDurum,p: tam64,sat: tam32,kod: tam64,diger_yol: metin) {
     eğer g.sec == 0 ve kod != 65 { g.ileti="Bir girdi seçin"; ver; }
     değişken secili: GeGirdi = dizi_al(g.girdiler,g.sec);
     değişken kaynak: metin = ge_yol(g.yol,secili.ad);
@@ -85,6 +117,12 @@ işlev ge_islem(g: &değişken GeDurum,p: tam64,sat: tam32,kod: tam64) {
     eğer kod == 339 {
         eğer değil kul_onay(p+8192,sat-1,"Seçili girdiyi sil? E/H") { g.ileti=""; ver; }
         eğer secili.dizin { r=sis_sil_dizin(kaynak); } değilse { r=sis_sil(kaynak); }
+    } değilse eğer metin_uzunluk(diger_yol)>0 ve kod!=65 {
+        değişken hedef: metin=ge_yol(diger_yol,secili.ad);
+        değişken onay: metin="Diğer panele kopyala? E/H";
+        eğer kod==64 { onay="Diğer panele taşı? E/H"; }
+        eğer değil kul_onay(p+8192,sat-1,onay) { g.ileti=""; ver; }
+        eğer kod==63 { r=sis_kopyala(kaynak,hedef); } değilse { r=sis_tasi(kaynak,hedef); }
     } değilse {
         değişken etiket: metin = "Kopyala, hedef: ";
         eğer kod == 64 { etiket="Taşı, hedef: "; } eğer kod == 65 { etiket="Yeni dizin: "; }
@@ -104,15 +142,22 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken p: tam64 = malloc(16384) olarak tam64;
     eğer p == 0 veya sis_ekran_bilgi(p) < 0 { ver 2; }
     değişken sat: tam32 = sis_alan(p,1) olarak tam32;
+    değişken yari: tam64 = sis_alan(p,0)/2;
     eğer sis_calisma_dizini_al(p,4096) < 0 { ver 2; }
-    değişken yol: metin = ge_kes(sis_dize(p),metin_uzunluk(sis_dize(p)));
+    değişken yol: metin = ge_kes(sis_dize(p),0,metin_uzunluk(sis_dize(p)));
     eğer argc > 1 { yol=sis_argv(argv,1); }
     değişken editor: metin = ge_yol(ge_ust(sis_argv(argv,0)),"duzenle.elf");
     değişken g: GeDurum = GeDurum {yol:yol,girdiler:[],sec:0,ust:0,ileti:""};
+    değişken diger: GeDurum = GeDurum {yol:"",girdiler:[],sec:0,ust:0,ileti:""};
+    değişken iki: mantıksal=argc>2;
+    değişken sag: mantıksal=yanlış;
     değişken r: tam64 = ge_liste(&değişken g,yol,p);
     eğer r < 0 { sis_metin("Dizin açılamadı "); sis_metin(tam_metin(r)); sis_bayt_yaz(1,10); ver 3; }
     değişken sol: mantıksal = yanlış; değişken eski: tam32 = -1; değişken tik: tam64 = -100;
-    ge_ciz(&değişken g,sat);
+    eğer iki {
+        eğer yari<12 veya ge_liste(&değişken diger,sis_argv(argv,2),p)<0 { kag_satir("Diğer panel açılamadı"); ver 3; }
+        ge_iki_ciz(&değişken g,&değişken diger,sat,yari,sag);
+    } değilse { ge_ciz(&değişken g,sat); }
     iken doğru {
         eğer sis_olay_bekle(p,3,-1) < 0 { ver 4; }
         değişken ac: mantıksal = yanlış; değişken ciz: mantıksal = yanlış;
@@ -122,7 +167,15 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             eğer kod == 328 ve g.sec > 0 { g.sec=g.sec-1; ciz=doğru; }
             eğer kod == 336 ve g.sec+1 < dizi_boyut(g.girdiler) { g.sec=g.sec+1; ciz=doğru; }
             eğer kod == 28 { ac=doğru; }
-            eğer kod == 63 veya kod == 64 veya kod == 65 veya kod == 339 { ge_islem(&değişken g,p,sat,kod); eski=-1; ciz=doğru; }
+            eğer iki ve kod==15 {
+                değişken once: GeDurum=g; g=diger; diger=once;
+                sag=değil sag; eski=-1; ciz=doğru;
+            }
+            eğer kod == 63 veya kod == 64 veya kod == 65 veya kod == 339 {
+                ge_islem(&değişken g,p,sat,kod,diger.yol);
+                eğer iki { ge_liste(&değişken diger,diger.yol,p); }
+                eski=-1; ciz=doğru;
+            }
         }
         eğer sis_alan(p,0) == 2 {
             değişken teker: tam32 = sis_alan(p,6) olarak tam32;
@@ -145,7 +198,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             r=ge_ac(&değişken g,editor,p); eski=-1; ciz=doğru;
             eğer r < 0 { g.ileti=metin_birlestir("Açma hatası ",tam_metin(r)); }
         }
-        eğer ciz { ge_ciz(&değişken g,sat); }
+        eğer ciz {
+            eğer iki { ge_iki_ciz(&değişken g,&değişken diger,sat,yari,sag); }
+            değilse { ge_ciz(&değişken g,sat); }
+        }
     }
     ver 0;
 } }

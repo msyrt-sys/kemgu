@@ -7,6 +7,8 @@ kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan
 kullan drivers::fs::bagla::{ BagKaydi, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, bayt_sifir, yaz_u8 } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste, ma_grep, ma_diff };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, du_son, du_satir };
@@ -450,6 +452,8 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     değişken cmd: metin=kd_bas(s,ayir);
     değişken arg: metin=kd_kalan(s,ayir);
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
+    eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
+    eğer bm_esit(cmd,"ekran") { ver arf_olcekle(arg); }
     eğer bm_esit(cmd,"ayir") {
         eğer p.arka { ver hata("ayir on plan gerektirir"); }
         av_ayir(d); ver tamam(doğru);
@@ -746,6 +750,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
     değişken p: tam64=0;
     güvensiz { p=malloc(4096) olarak tam64; }
     eğer p==0 { uart_satir("HATA kabuk tamponu"); ver; }
+    arf_kur();
     değişken taban: tam64=kmmu_uart_taban();
     değişken i: tam32=0; değişken uzun: mantıksal=yanlış; değişken cr: mantıksal=yanlış;
     değişken durum: AvKabuk=av_kabuk_yeni(yanlış);
@@ -775,6 +780,175 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 değilse eğer ch>=32 { uzun=doğru; }
             }
         } değilse { av_is_adim(d,&değişken durum); }
+    }
+}
+
+// QEMU virt fw_cfg: seri kabuğun ikinci çıktısı, RAMFB yoksa yalnız PL011 kullanılır.
+sabit ARF_GENISLIK: tam64=640;
+sabit ARF_YUKSEKLIK: tam64=400;
+sabit ARF_SATIR: tam64=2560;
+sabit ARF_BOY: tam64=1024000;
+yapı ArfEkran { taban: tam64; font: PsfFont; x: tam64; y: tam64; olcek: tam64; }
+küresel değişken arf_adres: tam64=0;
+küresel değişken arf_kalan: tam32=0;
+küresel değişken arf_kod: tam32=0;
+küresel değişken arf_alt: tam32=0;
+
+çıplak işlev arf_oku8(a: tam64) -> tam32 {
+    değişken b: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"ldrb w9, [$1]
+mov $0, x9"# çıktı("=r",&b) girdi("r",a) bozulan("~{x9}") bozulan("~{memory}") } }
+    ver b olarak tam32;
+}
+çıplak işlev arf_ters(v: tam64,n: tam32) -> tam64 {
+    değişken sonuc: tam64=0;
+    iken n>0 { sonuc=(sonuc<<8)|(v&255); v=v>>8; n=n-1; }
+    ver sonuc;
+}
+çıplak işlev arf_fw_sayi(taban: tam64,n: tam32) -> tam64 {
+    değişken deger: tam64=0;
+    iken n>0 { deger=deger*256+(arf_oku8(taban) olarak tam64); n=n-1; }
+    ver deger;
+}
+işlev arf_secici(taban: tam64) -> tam64 {
+    vblk_y16(taban+8,6400 olarak dtam16);
+    değişken adet: tam64=arf_fw_sayi(taban,4);
+    eğer adet>1024 { ver 0; }
+    iken adet>0 {
+        değişken boy: tam64=arf_fw_sayi(taban,4);
+        değişken secici: tam64=arf_fw_sayi(taban,2);
+        arf_fw_sayi(taban,2);
+        değişken ad: metin="etc/ramfb";
+        değişken ayni: mantıksal=doğru;
+        değişken i: tam32=0;
+        iken i<56 {
+            değişken b: tam32=arf_oku8(taban);
+            eğer i<9 ve b!=(metin_bayt(ad,i) olarak tam32) { ayni=yanlış; }
+            eğer i==9 ve b!=0 { ayni=yanlış; }
+            i=i+1;
+        }
+        eğer ayni ve boy==28 { ver secici; }
+        adet=adet-1;
+    }
+    ver 0;
+}
+işlev arf_kur() {
+    güvensiz {
+        eğer arf_adres!=0 { ver; }
+        değişken dtb: tam64=kdtb_adres();
+        eğer dtb==0 veya kdtb_gecerli_mi(dtb)!=1 { ver; }
+        değişken dugum: tam64=kdtb_uyumlu_ara(dtb,"qemu,fw-cfg-mmio");
+        değişken taban: tam64=kdtb_reg(dtb,dugum,0);
+        eğer taban==0 veya kdtb_reg(dtb,dugum,1)<24 { ver; }
+        // DMA kaydının okunması QEMU CFG imzasını verir.
+        eğer arf_ters(kg_oku64(taban+16),8)!=5856171918474036807 { ver; }
+        değişken secici: tam64=arf_secici(taban);
+        eğer secici==0 { ver; }
+        eşleş psf_coz(font_tr16()) { hata(e)=>{ver;} tamam(font)=>{
+            eğer font.genislik!=8 veya font.yukseklik!=16 { ver; }
+            değişken alan: tam64=malloc(ARF_BOY+64) olarak tam64;
+            değişken durum: tam64=malloc(160) olarak tam64;
+            eğer alan==0 veya durum==0 { free(alan olarak *tam8); free(durum olarak *tam8); ver; }
+            // DMA kurulurken tek sahibi olan alanı, başarıda ekran durumuna devret.
+            değişken pencere: tekkez<tam64> = tekkez_olustur(alan);
+            değişken yapi: tam64=alan+ARF_BOY;
+            değişken dma: tam64=yapi+32;
+            memset(alan olarak *tam8,0,ARF_BOY);
+            kg_yaz64(yapi,arf_ters(alan,8));
+            // DRM XRGB8888, QEMU fw_cfg'nin çok baytlı alanları büyük uçludur.
+            vblk_y32(yapi+8,arf_ters(875713112,4) olarak tam32);
+            vblk_y32(yapi+12,0);
+            vblk_y32(yapi+16,arf_ters(ARF_GENISLIK,4) olarak tam32);
+            vblk_y32(yapi+20,arf_ters(ARF_YUKSEKLIK,4) olarak tam32);
+            vblk_y32(yapi+24,arf_ters(ARF_SATIR,4) olarak tam32);
+            vblk_y32(dma,arf_ters((secici<<16)|24,4) olarak tam32);
+            vblk_y32(dma+4,arf_ters(28,4) olarak tam32);
+            kg_yaz64(dma+8,arf_ters(yapi,8));
+            kem_dma_bariyeri();
+            vblk_y64(taban+16,arf_ters(dma,8));
+            kem_dma_bariyeri();
+            değişken sonuc: tam32=vblk_o32(dma);
+            eğer sonuc!=0 {
+                // Tamamlanmamış bir DMA'nın belleğini geri kullanma.
+                eğer sonuc==16777216 { free(kullan(pencere) olarak *tam8); }
+                değilse { imha(pencere); }
+                free(durum olarak *tam8);
+            } değilse {
+                değişken p: *ArfEkran=durum olarak *ArfEkran;
+                *p=ArfEkran {taban:kullan(pencere),font:font,x:0,y:0,olcek:1};
+                arf_adres=durum;
+            }
+        } }
+    }
+}
+işlev arf_olcekle(arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
+    eğer arf_adres==0 { ver hata("ramfb yok"); }
+    değişken olcek: tam64=1;
+    eğer bm_esit(arg,"olcek 2") { olcek=2; }
+    değilse eğer değil bm_esit(arg,"olcek 1") { ver hata("ekran olcek 1|2"); }
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    e.olcek=olcek; e.x=0; e.y=0; *kayit=e;
+    memset(e.taban olarak *tam8,0,ARF_BOY);
+    ver tamam(doğru);
+} }
+işlev arf_satir(e: &değişken ArfEkran) {
+    e.x=0; e.y=e.y+1;
+    değişken adim: tam64=16*e.olcek;
+    değişken satir: tam64=ARF_YUKSEKLIK/adim;
+    eğer e.y<satir { ver; }
+    e.y=satir-1;
+    değişken ofset: tam64=adim*ARF_SATIR;
+    değişken i: tam64=0;
+    iken i<ARF_BOY-ofset {
+        kg_yaz64(e.taban+i,kg_oku64(e.taban+i+ofset)); i=i+8;
+    }
+    iken i<ARF_BOY { kg_yaz64(e.taban+i,0); i=i+8; }
+}
+işlev arf_karakter(kod: tam32) { güvensiz {
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    eğer kod==10 { arf_satir(&değişken e); *kayit=e; ver; }
+    eğer kod==8 { eğer e.x>0 { e.x=e.x-1; *kayit=e; } ver; }
+    eğer kod<32 { ver; }
+    eğer e.x>=ARF_GENISLIK/(8*e.olcek) { arf_satir(&değişken e); }
+    değişken glif: tam32=0;
+    eşleş glif_indeksi(e.font,kod) { hiç=>{} değer(i)=>{glif=i;} }
+    değişken p: tam64=e.taban+e.y*16*e.olcek*ARF_SATIR+e.x*32*e.olcek;
+    değişken y: tam64=0;
+    iken y<16*e.olcek {
+        değişken b: tam32=oku_u8(e.font.veri,e.font.veri_ofseti+glif*e.font.glif_bayt+(y/e.olcek) olarak tam32);
+        değişken x: tam64=0;
+        iken x<8*e.olcek {
+            değişken renk: tam32=0;
+            eğer (b&(128>>((x/e.olcek) olarak tam32)))!=0 { renk=16777215; }
+            vblk_y32(p+x*4,renk); x=x+1;
+        }
+        p=p+ARF_SATIR; y=y+1;
+    }
+    e.x=e.x+1; *kayit=e;
+} }
+işlev arf_bayt(b: tam32) {
+    güvensiz {
+        eğer arf_adres==0 { ver; }
+        eğer arf_kalan>0 {
+            eğer b>=128 ve b<192 {
+                arf_kod=(arf_kod<<6)|(b&63); arf_kalan=arf_kalan-1;
+                eğer arf_kalan==0 {
+                    eğer arf_kod<arf_alt veya arf_kod>1114111 veya (arf_kod>=55296 ve arf_kod<=57343) {
+                        arf_kod=65533;
+                    }
+                    arf_karakter(arf_kod);
+                }
+                ver;
+            }
+            arf_kalan=0; arf_karakter(65533);
+        }
+        eğer b<128 { arf_karakter(b); }
+        değilse eğer b>=194 ve b<=223 { arf_kalan=1; arf_kod=b&31; arf_alt=128; }
+        değilse eğer b>=224 ve b<=239 { arf_kalan=2; arf_kod=b&15; arf_alt=2048; }
+        değilse eğer b>=240 ve b<=244 { arf_kalan=3; arf_kod=b&7; arf_alt=65536; }
+        değilse { arf_karakter(65533); }
     }
 }
 
