@@ -354,3 +354,10 @@ calistir_dalga29_ipv6:
 _calistir_dalga29_ipv6: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ipv6_test.kem tests/drivers/ag/ipv6_metin_test.kem tests/drivers/ag/slaac_test.kem tests/drivers/ag/tasima6_test.kem tests/drivers/ag/http_test.kem
 	@bash tests/drivers/dalga29_ipv6.sh
+
+.PHONY: calistir_dalga29_arac _calistir_dalga29_arac
+calistir_dalga29_arac:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_arac
+
+_calistir_dalga29_arac: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga29_arac.sh

@@ -88,8 +88,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"wc",aciklama:"wc [-lwc] satır, kelime veya bayt sayar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"head",aciklama:"head [-n sayı] girdinin başındaki satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tail",aciklama:"tail [-n sayı] girdinin sonundaki satırları gösterir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"sort",aciklama:"sort satırları sıralar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"uniq",aciklama:"uniq bitişik yinelenen satırları birleştirir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"sort",aciklama:"sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"uniq",aciklama:"uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"grep",aciklama:"grep <desen> düzenli ifadeyle eşleşen satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diff",aciklama:"diff <ilk> <ikinci> iki dosyadaki satır farklarını gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"teshis",aciklama:"teshis kabuk ve aygıt tanı bilgilerini işler."});

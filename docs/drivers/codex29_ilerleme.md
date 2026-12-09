@@ -46,3 +46,13 @@
   döndürdü. Kaynak geri alındı.
 - IPv6 TCP bağlantıları aynı Ethernet bağlantısındaki bağlantı-yerel
   adreslere ve edinilmiş /64 ön ekine açılır.
+
+## 5. sirala, tekil ve say
+
+- `sirala` metin ve taşmasız ondalık sayı sıralamasını, ters sıralamayı
+  ve alan aralığı anahtarını destekler. `tekil -c` ardışık tekrarları
+  sayar. `say -l -w -c` seçilen satır, sözcük ve bayt sayılarını yazar.
+- İki QEMU konuğunun yedi çıktı dosyası GNU `sort`, `uniq`, `wc`
+  ile bayt düzeyinde eşleşti. Sıfır başlangıç alanı hata verdi.
+- Ters sıralama etkisiz bırakılınca iki derleyicide de `sr.txt`
+  konak kâhininden ayrıldı. Kaynak geri alındı.
