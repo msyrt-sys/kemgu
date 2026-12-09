@@ -72,14 +72,21 @@ def hucre(kok,i):
             wait_for(p,lambda:rapor_sayisi()>=once+2)
         wait_for(p,lambda:b'\n/ev\nKABUK_HAZIR\n' in ser.read_bytes())
         c.expected+=b'/ev\nKABUK_HAZIR\n'
+        # USB'den açılan hücrelerde veri bölümünü, NVMe'den açılanlarda
+        # USB'ye takılmış bağımsız bölümün içeriğini konak okuyucusuyla eşle.
+        usb_bolumu, usb_yolu = (nvme, '/diskler/usb0p1') if dort_alt else (usb[1], '/ev')
+        gercek = Fat(usb_bolumu.read()).get('/merhaba.txt')
+        if os.environ.get('KEMGU_USB_MATRIS_BOZ') == 'depo':
+            kaldir(c, 'bellek')
+        c.run(f'cat {usb_yolu}/merhaba.txt', gercek.rstrip(b'\n') + b'\n')
+        c.run(f'cat {usb_yolu}/eksik.txt', b'HATA bulunamadi\n')
         if dort_alt:
             beklenen = {(1,):9, (1,1):9, (1,1,1):3, (1,1,2):8, (1,1,3):3, (1,1,4):3}
             assert envanter(c) == hmp_agaci(q) == beklenen
             kaldir(c,'alt3')
             del beklenen[(1,1,3)]
             assert envanter(c) == hmp_agaci(q) == beklenen
-            veri = Fat(nvme.read()).get('/merhaba.txt')
-            c.run('cat /diskler/usb0p1/merhaba.txt',veri+b'\n')
+            c.run('cat /diskler/usb0p1/merhaba.txt',gercek.rstrip(b'\n')+b'\n')
             print(f'USB_MATRIS İÇ İÇE {denetleyici}: dört alt aygıt, bir çıkarma, kardeş depo sağlam',flush=True)
         c.shutdown()
     print(f'USB_MATRIS {i} {denetleyici} derinlik={derinlik} kok_depo={int(kok_depo)} {a} {b} {time.monotonic()-bas:.2f} sn',flush=True)

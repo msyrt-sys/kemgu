@@ -25,3 +25,8 @@
 
 - `pc` ve `q35`, QEMU `qemu64`, `Nehalem` ve `max` ile önyüklendi. QMP PCI kimliği, QMP CPU modeli, konuk CPUID raporu ve S5 çıkışı C ile self-host için altışar hücrede geçti.
 - Nehalem hücresini qemu64 ile açan bozma QMP model karşılaştırmasında kırmızı verdi.
+
+## Bölüm 5 — NEC ve QEMU xHCI
+
+- On iki hücreli QEMU USB kapısı her hücrede i8042 kapalıyken USB tuş vuruşunu ve USB dosyasını doğrular. C ve self-host için konuk çıktısı bağımsız FAT okuyucusuyla karşılaştırılır ve eksik dosya reddedilir.
+- NEC hücresinde QMP ile USB bellek çıkarıldığında klavye hâlâ çalıştı ve pozitif dosya denetimi konuk `usb bellek cikarildi` çıktısıyla kırmızı verdi.
