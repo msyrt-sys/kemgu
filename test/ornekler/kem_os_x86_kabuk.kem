@@ -1903,8 +1903,8 @@ işlev ag_ecm_adres(bagli: mantıksal) {
         değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi; değişken d: DhcpKirasi=dhcp_yeni((ag_mac^ag_us())&4294967295);
         eğer değil bagli { d.durum=0; } *p=d;
         değişken i: tam32=0;
-        iken ag_tcp_alan!=0 ve i<8 {
-            değişken k: tam64=ag_tcp_alan+1052672*(i olarak tam64);
+        iken ag_tcp_alan!=0 ve i<ag_tcp_yuva_sayisi {
+            değişken k: tam64=ag_tcp_yuva(i);
             eğer kem_mmio_oku32(k+576)!=0 {
                 değişken t: *TcpBag=k olarak *TcpBag; değişken b: TcpBag=*t; b.durum=TCP_KAPALI; b.hata_kodu= -100; *t=b;
             }
@@ -2605,8 +2605,15 @@ işlev sk_udp_cik(k: tam64,b: Dizi<dtam8>,n: tam32,hedef: tam64,dp: tam32) -> ta
     }
 }
 
-// Sekiz bağlantının halkaları ve iki ayrı çalışma tamponu fiziksel sayfalardadır.
+// Varsayılan tablo ve çalışma tamponları sabittir. 32 istemci kipi
+// diğer 24 veri halkasını yalnız dinleyici açılırken ayırır.
+sabit AG_TCP_TEMEL: tam32 = 8;
+sabit AG_TCP_COKLU: tam32 = 32;
+sabit AG_TCP_YUVA_BAYT: tam64 = 1052672;
 küresel değişken ag_tcp_alan: tam64 = 0;
+küresel değişken ag_tcp_ek_alan: tam64 = 0;
+küresel değişken ag_tcp_yuva_sayisi: tam32 = 8;
+küresel değişken ag_tcp_sira: tam32 = 0;
 küresel değişken ag_tcp_etkin: tam32 = 0;
 küresel değişken ag_tcp_yeniden_yokla: mantıksal = yanlış;
 küresel değişken ag_tcp_dinle: tam32 = 0;
@@ -2624,13 +2631,32 @@ küresel değişken ag_tcp_canli_ms: tam64 = 0;
 küresel değişken ag_tcp_yoklama: tam64 = 0;
 küresel değişken ag_tcp_tek_yon: mantıksal = yanlış;
 küresel değişken ag_tcp_hedef_boy: tam64 = 65536;
+çıplak işlev ag_tcp_yuva(i: tam32) -> tam64 {
+    eğer i<AG_TCP_TEMEL { ver ag_tcp_alan+AG_TCP_YUVA_BAYT*(i olarak tam64); }
+    ver ag_tcp_ek_alan+AG_TCP_YUVA_BAYT*((i-AG_TCP_TEMEL) olarak tam64);
+}
+çıplak işlev ag_tcp_halka_kur(k: tam64) {
+    ag_dizi_baslik(k+512,k+1024,131072,4);
+    ag_dizi_baslik(k+544,k+525312,131072,4);
+}
+işlev ag_tcp_genislet() -> mantıksal {
+    güvensiz {
+        eğer ag_tcp_ek_alan!=0 { ver doğru; }
+        değişken adet: tam32 = AG_TCP_COKLU-AG_TCP_TEMEL;
+        değişken a: tam64 = uefi_surec_sifir_ayir(adet*((AG_TCP_YUVA_BAYT/4096) olarak tam32));
+        eğer a==0 { ver yanlış; }
+        değişken i: tam32 = 0;
+        iken i<adet { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
+        ag_tcp_ek_alan=a;
+        ag_tcp_yuva_sayisi=AG_TCP_COKLU;
+        ver doğru;
+    }
+}
 işlev ag_tcp_kur() -> mantıksal {
     güvensiz {
         değişken a: tam64 = uefi_surec_sifir_ayir(2060); eğer a==0 { ver yanlış; }
-        değişken i: tam32 = 0; iken i<8 {
-            değişken k: tam64 = a+1052672*(i olarak tam64);
-            ag_dizi_baslik(k+512,k+1024,131072,4); ag_dizi_baslik(k+544,k+525312,131072,4); i=i+1;
-        }
+        değişken i: tam32 = 0;
+        iken i<AG_TCP_TEMEL { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
         ag_dizi_baslik(a+8421376,a+8421888,1536,4); ag_dizi_baslik(a+8421408,a+8429568,1536,4);
         ag_tcp_alan=a; ver sk_kur();
     }
@@ -2638,8 +2664,8 @@ işlev ag_tcp_kur() -> mantıksal {
 işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: mantıksal) -> tam64 {
     güvensiz {
         eğer ag_tcp_alan==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<8 {
-            değişken k: tam64 = ag_tcp_alan+1052672*(i olarak tam64); i=i+1;
+        iken i<ag_tcp_yuva_sayisi {
+            değişken k: tam64 = ag_tcp_yuva(i); i=i+1;
             eğer kem_mmio_oku32(k+576)==0 {
                 // Küçük E1000 halkasında yankının her MSS'si için bir veri ve bir
                 // onay tanımlayıcısı gerekir. İki yuva denetim trafiğine ayrılır.
@@ -2682,8 +2708,8 @@ işlev ag_tcp_girdi(b: Dizi<dtam8>,n: tam32,lo: mantıksal) -> mantıksal {
             değişken y: AgL3 = *l; eğer v.h== -2 { y.saglama_hatasi=y.saglama_hatasi+1; } değilse { y.kisa=y.kisa+1; } *l=y; ver doğru;
         }
         değişken k: tam64 = 0; değişken i: tam32 = 0;
-        iken i<8 ve k==0 {
-            değişken a: tam64 = ag_tcp_alan+1052672*(i olarak tam64); i=i+1;
+        iken i<ag_tcp_yuva_sayisi ve k==0 {
+            değişken a: tam64 = ag_tcp_yuva(i); i=i+1;
             eğer kem_mmio_oku32(a+576)>0 {
                 değişken p: *TcpBag = a olarak *TcpBag;
                 eğer (*p).ip==ip ve (*p).es==es ve (*p).port==v.dp ve (*p).es_port==v.sp { k=a; }
@@ -2792,13 +2818,16 @@ işlev ag_tcp_adim() {
         değişken ms: tam64 = ag_us()/1000;
         değişken buf: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421408); değişken tx: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421376);
         değişken i: tam32 = 0;
-        iken i<8 {
-            değişken k: tam64 = ag_tcp_alan+1052672*(i olarak tam64); i=i+1;
+        değişken bas: tam32 = ag_tcp_sira;
+        eğer ag_tcp_yuva_sayisi>AG_TCP_TEMEL { ag_tcp_sira=(bas+1)%ag_tcp_yuva_sayisi; }
+        iken i<ag_tcp_yuva_sayisi {
+            değişken k: tam64 = ag_tcp_yuva((bas+i)%ag_tcp_yuva_sayisi); i=i+1;
             değişken uyg: tam32 = kem_mmio_oku32(k+576) olarak tam32;
             eğer uyg>0 {
                 değişken p: *TcpBag = k olarak *TcpBag; değişken s: TcpBag = *p;
                 // Bir aygıt yoklamasında hazır veriyi gönder; dolu NIC veya TCP penceresi işi sonraki tura bırakır.
                 değişken kalan:tam32=32;
+                eğer ag_tcp_etkin>AG_TCP_TEMEL { kalan=4; }
                 iken kalan>0 {
                     ag_tcp_uygulama(&değişken s,uyg,buf);
                     değişken once:TcpBag=s;
@@ -2846,6 +2875,13 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eğer bm_esit(arg,"tcp olcek kapat") { ag_tcp_olcek= -1; ekran_cift_yaz("TCP olcek kapali"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp sessiz") { ag_tcp_dinle=9001; ag_tcp_dinleyen_uyg=3; ag_tcp_canli_ms=500; ekran_cift_yaz("TCP sessiz 9001"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp 4m") { ag_tcp_hedef_boy=4194304; ekran_cift_yaz("TCP 4194304"); ver tamam(doğru); }
+        eğer bm_esit(arg,"tcp dinle 32") {
+            eğer değil ag_tcp_genislet() { ver hata("TCP ek halka bellegi"); }
+            ag_tcp_dinle=9001;
+            ag_tcp_dinleyen_uyg=1;
+            ekran_cift_yaz("TCP dinle 9001 32");
+            ver tamam(doğru);
+        }
         eğer bm_esit(arg,"tcp dinle") { ag_tcp_dinle=9001; ekran_cift_yaz("TCP dinle 9001"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp durum") {
             ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(kd_tamsayi("TCP yazilan okunan hata kapanan",ag_tcp_yazilan),ag_tcp_okunan),ag_tcp_veri_hatasi),ag_tcp_bitti));
@@ -2855,8 +2891,8 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
             değişken ip: tam64 = ag_ip_oku(kd_kalan(arg,9)); değişken l: *AgL3 = ag_l3_alan olarak *AgL3; değişken yer: tam64 = (*l).ip;
             eğer ip<=0 { ver hata("TCP hedef adresi"); }
             eğer ip>>24==127 { yer=2130706433; } eğer yer==0 { ver hata("TCP yerel adres yok"); }
-            değişken i: tam32 = 0; iken i<8 {
-                eğer kem_mmio_oku32(ag_tcp_alan+1052672*(i olarak tam64)+576)==2 { ver hata("TCP aktarimi suruyor"); } i=i+1;
+            değişken i: tam32 = 0; iken i<ag_tcp_yuva_sayisi {
+                eğer kem_mmio_oku32(ag_tcp_yuva(i)+576)==2 { ver hata("TCP aktarimi suruyor"); } i=i+1;
             }
             ag_tcp_yazilan=0; ag_tcp_okunan=0; ag_tcp_veri_hatasi=0;
             eğer ag_tcp_ac(yer,ip,49152+(ag_tcp_kim%16384) olarak tam32,9001,2,doğru)==0 { ver hata("TCP tablosu dolu"); }

@@ -199,3 +199,9 @@ calistir_dalga27_kabuk:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_kabuk
 _calistir_dalga27_kabuk: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga27_x86.sh "$(DALGA27_KABUK)"
+
+.PHONY: calistir_dalga27_tcp32 _calistir_dalga27_tcp32
+calistir_dalga27_tcp32:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_tcp32
+_calistir_dalga27_tcp32: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga27_x86.sh tcp32

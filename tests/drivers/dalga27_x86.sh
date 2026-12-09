@@ -22,6 +22,7 @@ tur() (
                 python3 tests/qemu/surec_elf.py "$w/kedi.elf" --derleyici "$derleyici" --kaynak test/kullanici/kedi.kem
             fi
             python3 tests/drivers/dalga27_kabuk.py "$w" "$senaryo" ;;
+        tcp32) python3 tests/qemu/dalga27_tcp32_kahin.py "$w" ;;
         *) printf 'Bilinmeyen Dalga 27 kapısı: %s\n' "$senaryo" >&2; exit 2 ;;
     esac
 )

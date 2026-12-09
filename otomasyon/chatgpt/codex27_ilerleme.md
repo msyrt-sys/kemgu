@@ -74,3 +74,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   kılavuzdaki altı KEMGU örneğini gerçek QEMU'da doğruladı.
 - Üretilen pwd metni değiştirilince kaynak eşitliği kapısı kırmızı verdi.
   Üretilen kaynak geri alındı.
+
+## 8 — 32 TCP istemcisi
+
+- ag tcp dinle 32, yankı sunucusu için 24 ilave halkayı isteğe bağlı ayırır.
+  Sunucu yoğun yükte bağlantı başına sınırlı iş yapar ve tarama başlangıcını
+  döndürür. Varsayılan sekiz halkalı kip korunuyor.
+- calistir_dalga27_tcp32 iki derleyicide 32 yerel bağlantı, istemci başına
+  doğru yanıt, ilk istemci okumayı bekletirken diğer 31'ine hizmet ve
+  QMP tablosunda 32 → 0 doğruladı. Pcap'te 32 ayrı SYN-ACK görüldü.
+- 31 yuva sabotajında iki konuk da 32. bağlantıyı sıfırladı. Kaynak geri alındı.
