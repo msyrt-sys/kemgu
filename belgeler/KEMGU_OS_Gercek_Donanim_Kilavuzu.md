@@ -70,3 +70,13 @@ ARM virt üzerinde `-device ramfb` ilk seri kabuk istemini 640×400
 QEMU piksel doğrulaması için
 `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_ramfb`
 çalıştırın. Fiziksel kart ekranı için ayrı sürücü gerekir.
+
+`make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_usb`
+ARM deneme çekirdeğinde kök PCI veri yoluna bağlı `qemu-xhci` ile
+HID klavye raporunu ve USB depodan sektör okumasını ölçer. Deney
+`virt,highmem-ecam=off` kullanır. Genel ARM kabuğunun klavye ve VFS
+bağlantıları C26-009 kaydında izlenir.
+
+`make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_acilis`
+C ve self-host çekirdeklerinde ilk seri kabuk istemine kadar geçen
+süreyi üçer bağımsız QEMU açılışında ölçer.

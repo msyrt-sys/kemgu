@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1 | x86 RIP yerine CS, ARM ELR yerine SPSR | C ve self-host. Örneklerin tamamı sembolsüz, kırmızı. |
 | 2 | Gönderimden sonra eski kesme beklemesi | C 14,485 sn ile süre kapısında kırmızı. Self-host medyanı 14,610 sn, kısa yoklama ile 5,765 sn. Tel doğrulaması iki derleyicide geçti. |
-| 3 | Büyük kopya yolundan önceki x86 ikilisi | C. 64 MiB kopyası boyut sınırında reddedildi. |
+| 3 | Büyük kopya yolunu kaldırma | C ve self-host. 64 MiB kopyası boyut sınırında reddedildi. |
 | 4 | Nehalem hücresinde qemu64 | C ve self-host. QMP model karşılaştırması kırmızı. |
 | 5 | NEC denetleyicisinden depoyu QMP ile çıkarma | C ve self-host. Klavye çalıştı, veri okuması aygıt ayrılmasıyla kırmızı. |
 | 6 | İkinci NVMe çiftinin kapı zilini birinci çifte yöneltme | C ve self-host. Tamamlama zaman aşımı, kırmızı. |
@@ -21,10 +21,10 @@
 | 15 | Geri sayım beklemesini kaldırma | C ve self-host. Konuk kesme tıkı denetimi kırmızı. |
 | 16 | Paket SHA-256 karşılaştırmasını kaldırma | C ve self-host. Bozuk paket kuruldu, kapı kırmızı. |
 | 17 | Kılavuz komutlarının uygulama bozması | Aynı konuk komutları 1–16 kapılarında ölçüldü. Ayrı belge sabotajı uygulanmadı. |
-| Ek 1 | Geçmiş komutundan önceki x86 ikilisi | C. `geçmiş` tanınmadı ve seri çıktı kapısı kırmızı. |
+| Ek 1 | Geçmiş komutundan önceki x86 ikilisi | C ve self-host. `geçmiş` tanınmadı ve seri çıktı kapısı kırmızı. |
 | Ek 2 | ARM yazı ölçeğini 1'e sabitleme | C ve self-host. 2× piksel karşılaştırması kırmızı. |
-| Ek 3 | `ping` ortalaması yerine RTT toplamını yazma | Ortalamayı bağımsız hesaplayan kapı kırmızı. |
-| Ek 4 | ARM açılış üst sınırını 1 ms'ye indirme | İlk gerçek kabuk istemi eşiği aştı ve kapı kırmızı. |
+| Ek 3 | `ping` ortalaması yerine RTT toplamını yazma | C ve self-host. Ortalamayı bağımsız hesaplayan kapı kırmızı. |
+| Ek 4 | ARM açılış üst sınırını 1 ms'ye indirme | C ve self-host. İlk gerçek kabuk istemi eşiği aştı ve kapı kırmızı. |
 
 “Açılış” sütunu kırmızı açılış sayısını verir. “Host” denetimleri konuk başlatmadan sonuçlanır. Adet yayımlanmayan satırlarda kaynak kaydının sınırı belirtilmiştir.
 

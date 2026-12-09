@@ -16,12 +16,30 @@
 - Yalnız hazır grup bütçesi dolunca yeniden yoklayan iki ara deney 4,41–4,42 MiB/s verdi. Bu denemeler teslim edilen uygulamaya dahil edilmedi.
 - Beklemeyi geri getiren C ikilisi aynı tel denetimlerinden geçti ve 14,485 sn ile 12,25 sn'lik süre kapısında kırmızı verdi.
 
+İlk C aktarımının konuk PC örnekleri. Paylar her sütunun toplam örnek sayısına göre hesaplandı.
+
+| İşlev | Taban, 1.937 örnek | Kısa yoklama, 942 örnek |
+| --- | ---: | ---: |
+| `kabuk` | 1.913 (%98,8) | 476 (%50,5) |
+| `ag_aktarim_doldur` | 5 (%0,3) | 179 (%19,0) |
+| `drivers.ag.bayt.ag_kopyala` | 3 (%0,2) | 65 (%6,9) |
+| Diğer işlevler | 16 (%0,8) | 222 (%23,6) |
+
 ## Bölüm 3 — FAT32 ve kabuk kopyası
 
 - x86 UEFI `cp`, 64 MiB'a kadar dosyalar için mevcut doğrudan FAT32 yolunu kullanır. QEMU USB kaynağından SATA hedefi oluşturuldu. Eş kaynak/hedef ve yazma izni reddi, çerçeve iadesi, bağımsız SHA-256 ve `fsck.fat` sınandı.
 - Kopya için ayrılan çerçeveler `tekkez` ile bir kez iade edilir.
 - C USB okuması tabanda 0,164 / 0,215 / 0,224 sn, yeni ikilide 0,257 / 0,233 / 0,163 sn sürdü. Profil kaydında girdi bekleyişi baskındı ve QEMU BOT izlemi iki ikilide de okumanın çoğunu 64 KiB istekler olarak gösterdi. Okumada %15 kazanım doğrulanmadı.
 - C ile başarılı kabuk kopyaları 559,8 / 397,7 / 457,8 ms sürdü. Self-host kopyası 1298,6 ms sürdü. Taban ikilisi 64 MiB kopyalarını boyut sınırında reddetti. Süre farkı, aynı işlemin hızlanması olarak yorumlanamaz.
+
+| Ölçüm | Örnek | `kabuk` | Diğer belirgin örnekler |
+| --- | ---: | ---: | --- |
+| Taban okuma | 268 | 176 (%65,7) | 52 `kullanici_main` (%19,4), 18 `ekran_kod` (%6,7) |
+| Yeni okuma | 267 | 181 (%67,8) | 53 `kullanici_main` (%19,9), 9 `memset` (%3,4) |
+| Taban kopya isteği, boyut hatası | 231 | 198 (%85,7) | 22 `ekran_kod` (%9,5) |
+| Başarılı yeni kopya | 276 | 183 (%66,3) | 30 `ekran_kod` (%10,9), 18 `bd_msi_komut` (%6,5) |
+
+Çekirdek ELF'iyle eşleşmeyen okuma PC'leri `buyuk.elf` içindeki `kullanici_main` sembolünde çözüldü. Kabuk girdisi ve çıktı çizimi profil penceresine dahil. 64 MiB USB aktarımının aygıt tarafındaki dağılımını QEMU BOT izlemi tamamlar.
 
 ## Bölüm 4 — PC açılış matrisi
 
@@ -103,10 +121,11 @@
 
 - Sabotaj envanteri işlendi. Sürücü host hedefi geçti. Derleyici uyarı kapısı 40 dosyada 0 uyarı, D-926 denetimi 880 dosyada 0 T045 bildirdi.
 - Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. Bölüm 15 ara takımı 241 kapı, çıkış 0, 19 dk 26 sn. Üç koşumda da yeni geçici dizin kalmadı.
+- Bare-metal parite kapısı ayrı ARM USB yürütücü dosyasını sınıflandırılmamış buldu. Yürütücü birleştirilmiş ARM donanım birimine alındı. Parite 42/42, her iki USB konuk kapısı yeşil. Son iki tam takım bu düzeltmeden sonra yeniden başlatıldı.
 
 ## Ek 1 — Kabuk geçmişi
 
-- x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi. Önceki C ikilisi yeni komutu tanımadı ve kapı kırmızı verdi.
+- x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi. Önceki iki ikili yeni komutu tanımadı ve kapı kırmızı verdi.
 
 ## Ek 2 — ARM ekran ölçeği
 
@@ -114,8 +133,8 @@
 
 ## Ek 3 — Ping istatistikleri
 
-- `ping 127.0.0.1 5 0 1000` çıktısındaki beş RTT örneğinden min, ortalama ve maks konakta bağımsız yeniden hesaplandı. Her iki konuk sonuçları doğruladı ve sıfır istek düşürüldü. Ortalamanın yerine toplam yazıldığında karşılaştırma kırmızı verdi.
+- `ping 127.0.0.1 5 0 1000` çıktısındaki beş RTT örneğinden min, ortalama ve maks konakta bağımsız yeniden hesaplandı. Her iki konuk sonuçları doğruladı ve sıfır istek düşürüldü. Ortalamanın yerine toplam yazıldığında iki derleyiciyle karşılaştırma kırmızı verdi.
 
 ## Ek 4 — ARM açılış süresi
 
-- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_acilis` QEMU açılışından ilk seri kabuk istemine kadar geçen süreyi ölçer. Üç bağımsız KVM açılışında C 212,7 / 213,2 / 212,9 ms, self-host 231,4 / 223,5 / 223,4 ms. QMP çalışan konuğu doğrular. Eşik 1 ms'ye çekilince kapı kırmızı verdi.
+- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_acilis` QEMU açılışından ilk seri kabuk istemine kadar geçen süreyi ölçer. Üç bağımsız KVM açılışında C 212,7 / 213,2 / 212,9 ms, self-host 231,4 / 223,5 / 223,4 ms. Son kaynakta ölçülen medyanlar 203,1 ve 212,8 ms. QMP çalışan konuğu doğrular. Eşik 1 ms'ye çekilince iki derleyicide kapı kırmızı verdi.
