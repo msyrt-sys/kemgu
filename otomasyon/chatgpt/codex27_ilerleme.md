@@ -209,9 +209,8 @@ DHCP ve `dalga.test` DNS A sorgusunu da doğruladı.
 | 15 | 41 dk 04 sn | 241 | Çıkış 2. ARM SMP/kilit, üretilen kapı haritaları ve FAT32 önkoşulu |
 
 - Bölüm 5 tekrarında kırmızı olan dört kapı son kaynakla bağımsız
-  komutlarda üçer kez yeniden çalıştırıldı. TCP, erken GOP ve SMP
-  bellek tekrarları yeşil. USB çıkar/tak tekrarlarının sonucu yerel
-  koşum kayıtlarında.
+  komutlarda üçer kez yeniden çalıştırıldı. TCP, erken GOP, SMP
+  bellek ve USB çıkar/tak tekrarlarının tamamı yeşil.
 - Bölüm 15'te FAT32'nin C turunda disk ve QMP doğrulandı. Aynı hedefin
   self-host turu ilk derlemede `build/codegen` hazır olmadan başlamıştı.
   İki derleyicili kapı, derleyici bağımlılığı olan
@@ -220,3 +219,19 @@ DHCP ve `dalga.test` DNS A sorgusunu da doğruladı.
 - Sürücü testi, kapı-yüzey haritası ve seçici yeşil. C uyumlu derleme
   taraması 40 dosyada sıfır uyarı buldu. T045 taraması 893 kaynakta
   sıfır alan gizliliği ihlali bildirdi.
+
+
+Son kaynakla iki ardışık teslim takımı `make -j8 --output-sync=target
+test_tumu_olcum` ile geçti. İkisinde de çıkış kodu 0 ve geçici test
+dizini sayısı 0.
+
+| Teslim takımı | Duvar süresi | Raporlanan kapı çalıştırması |
+|---|---:|---:|
+| 1 | 22 dk 16 sn | 241 |
+| 2 | 22 dk 13 sn | 240 |
+
+Çekişmesiz x86 karşılaştırmasında self-host konuk medyanı 462,9 ms'den
+390,9 ms'ye indi. Konak medyanı 572,7 ms'den 491,0 ms'ye indi. Son
+çekirdeğin ayrı 420 ms kapısı, CPU sabitlemeden, beş açılışın
+395,8 ms konuk medyanıyla geçti. Son kılavuz dokuz örneği altı kâhine
+eşledi. 81 yardım konusu, iki derleyicide gerçek QEMU çıktısıyla aynıydı.
