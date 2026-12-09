@@ -20,7 +20,7 @@ from qemu_arm import komut, qemu_ac, hizlandirici
 
 
 @contextmanager
-def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None, nic=True):
+def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None, netdev='user,id=n0', pcap=None):
     if disk is None:
         disk = w / 'disk.img'
         with disk.open('wb') as f:
@@ -38,8 +38,12 @@ def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None,
            '-qmp', f'unix:{soket},server=on,wait=off', '-no-reboot', '-kernel', str(imaj),
            '-global', 'virtio-mmio.force-legacy=false', '-drive', f'file={disk},format=raw,if=none,id=d0',
            '-device', 'virtio-blk-device,drive=d0']
-    if nic:
-        sec += ['-netdev', 'user,id=n0', '-device', 'virtio-net-device,netdev=n0']
+    if netdev:
+        sec += ['-netdev', netdev, '-device', 'virtio-net-device,netdev=n0']
+    else:
+        sec += ['-nic', 'none']
+    if pcap:
+        sec += ['-object', f'filter-dump,id=tel,netdev=n0,file={pcap}']
     with (w / 'qemu.log').open('wb') as log, qemu_ac(komut(sec, hiz=hiz, gic=gic), stdout=log, stderr=log) as p:
         with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
             yield Qmp(f, f), p, seri

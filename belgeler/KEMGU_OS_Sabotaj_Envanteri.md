@@ -14,7 +14,7 @@
 | 8 | Tanı imajına daha eski çekirdeği koyma | C. Otomatik donanım kaydı işareti gelmedi, kırmızı. |
 | 9 | ARM USB BOT okumasını bir sonraki sektöre kaydırma | C ve self-host. Bağımsız sektör karşılaştırması kırmızı. |
 | 10 | RAMFB ön plan rengini değiştirme | C ve self-host. Bağımsız PSF piksel karşılaştırması kırmızı. |
-| 11 | ARM EL0 süreç döngüsünü bir tur erken bitirme | İki derleyicide QMP 999 tur okudu, kapı kırmızı. Gerçek FAT32 yükü ve x86 süreç heap eşitliği de kırmızı. |
+| 11 | ARM EL0 süreç döngüsünü bir tur erken bitirme, TCP halkalarını her bağlantıda yeniden ayırma | İki derleyicide QMP 999 süreç turu okudu. Ayrı TCP halkaları yaklaşık 8,7 MB heap artışıyla kırmızı. Gerçek FAT32 yükü ve x86 süreç heap eşitliği de kırmızı. |
 | 12 | Karışık yük betiğinin bitiş işaretini değiştirme | C. Betik çıktı kapısı kırmızı. |
 | 13 | F5 kopyalama yerine taşıma | C ve self-host. Panel piksel karşılaştırması kırmızı. |
 | 14 | Kullanıcının ifadesi yerine sabit ifade | C ve self-host. Ondalık sonuç kırmızı. |

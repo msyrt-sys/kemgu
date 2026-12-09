@@ -61,7 +61,8 @@
 
 - x86 QEMU kâhini gerçek süreç, FAT32 ve 127.0.0.1 TCP işlemlerini çalıştırır. QMP üzerinden canlı heap'i, boş çerçeveyi, süreç ve soket tablolarını karşılaştırır.
 - C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. x86 C konuğunda 1.000 TCP bağlantısı 610,18 sn'de tamamlandı. Canlı heap 1.473.920 baytta, boş çerçeve 45.395'te ve üç tablo sıfırda kaldı. FAT32 denetimi geçti.
-- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_omur` iki ARM derleyicisiyle 1.000 EL0 bağlamı kurup topladı. Canlı heap C'de 1.175.040, self-host'ta 1.306.272 baytta, boş çerçeve 256'da, süreç tablosu sıfırda kaldı. `DALGA26_ARM_OMUR=dosya` ile FAT32 testinde C 251 turda, self-host 232 turda kırmızı verdi. ARM TCP yaşam döngüsü açık.
+- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_omur` iki ARM derleyicisiyle 1.000 EL0 bağlamı kurup topladı. Canlı heap C'de 1.175.040, self-host'ta 1.306.272 baytta, boş çerçeve 256'da, süreç tablosu sıfırda kaldı. `DALGA26_ARM_OMUR=dosya` ile FAT32 testinde C 251 turda, self-host 232 turda kırmızı verdi.
+- ARM TCP akışları bir ağ bağlamının veri halkalarını paylaşır. `DALGA26_ARM_OMUR=tcp` koşumunda iki derleyicide 1.000 bağlantı ve bir ısınma bağlantısı için ayrı SYN ve FIN yerel tel kaydında görüldü. Konak eşi `127.0.0.1` üzerinde karşılıklı baytları onayladı. Canlı heap C'de 1.175.040, self-host'ta 1.371.888 baytta, boş çerçeve 256'da, süreç ve etkin TCP sayaçları sıfırda kaldı. Her bağlantıya ayrı dizi ayıran sürümde iki derleyicide de canlı heap yaklaşık 8,7 MB büyüdü.
 
 ## Bölüm 12 — Karışık yük
 

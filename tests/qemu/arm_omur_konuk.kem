@@ -14,11 +14,13 @@ add $0, $0, :lo12:__heap_start"# çıktı("=r",&taban) } }
     ver toplam;
 }
 küresel değişken ao_sayac: tam64=0;
+küresel değişken ao_tcp_etkin: tam64=0;
 işlev ao_yaz(ad: metin) {
     uart_metin(ad); uart_bayt(32); uart_metin(tam_metin(ao_heap()));
     güvensiz {
         uart_bayt(32); uart_metin(tam_metin(kg_oku64(kaf_yonetim+136)));
-        uart_bayt(32); uart_satir(tam_metin(kap_etkin));
+        uart_bayt(32); uart_metin(tam_metin(kap_etkin));
+        uart_bayt(32); uart_satir(tam_metin(ao_tcp_etkin));
     }
 }
 işlev ao_dosya_turu(d: &değişken KabukDisk,y: KabukYol,b: Dizi<dtam8>) -> mantıksal {
@@ -56,10 +58,56 @@ işlev ao_dosya() -> tam32 {
     }
     ver 1;
 }
+işlev ao_tcp_turu(a: &değişken ArmAg,mac: tam64,yerel: tam32) -> mantıksal {
+    değişken s: TcpBag=arm_ag_tcp_yeni(a,a.l3.gecit,yerel,AO_TCP_PORT);
+    değişken b: Dizi<dtam8> = a.tcp_bayt;
+    dizi_yaz(b,0,37 olarak dtam8);
+    değişken gitti: mantıksal=yanlış; değişken alindi: mantıksal=yanlış;
+    tcp_aktif(&değişken s,arm_ag_ms(a));
+    değişken son: tam64=arm_ag_ms(a)+3000;
+    iken arm_ag_ms(a)<son {
+        değişken n: tam32=arm_ag_oku(a);
+        eğer n>0 { arm_ag_tcp_girdi(a,&değişken s,n); }
+        eğer s.durum==TCP_BAGLI ve değil gitti {
+            eğer tcp_yaz(&değişken s,b,0,1)!=1 { ver yanlış; }
+            gitti=doğru;
+        }
+        eğer s.rx_boy>0 {
+            eğer alindi veya tcp_oku(&değişken s,b,0,1)!=1 veya dizi_al(b,0)!=90 { ver yanlış; }
+            alindi=doğru; tcp_kapat_iste(&değişken s);
+        }
+        değişken g: tam32=tcp_cikar(&değişken s,a.tx,34,arm_ag_ms(a));
+        eğer g>0 {
+            eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,s.ip,s.es,6,g,yerel);
+            eğer değil arm_ag_gonder(a,34+g) { ver yanlış; }
+        }
+        eğer s.durum==TCP_KAPALI veya s.durum==TCP_SURE_BEKLE { ver alindi ve s.hata_kodu==0; }
+    }
+    ver yanlış;
+}
+işlev ao_tcp() -> tam32 {
+    değişken base: tam64=vnet_bul();
+    eğer base==0 veya vnet_kur(base)!=0 { uart_satir("PANIK: TCP virtio-net"); ver 1; }
+    değişken a: ArmAg=arm_ag_yeni(1);
+    eğer değil arm_ag_kira(&değişken a) { uart_satir("PANIK: TCP DHCP"); ver 1; }
+    değişken mac: tam64=arm_ag_komsu(&değişken a,a.l3.gecit);
+    eğer mac<=0 veya değil ao_tcp_turu(&değişken a,mac,20000) { uart_satir("PANIK: TCP isinma"); ver 1; }
+    ao_yaz("ARM OMUR BAS");
+    güvensiz {
+        iken ao_sayac<AO_TUR {
+            ao_tcp_etkin=1;
+            eğer değil ao_tcp_turu(&değişken a,mac,20001+(ao_sayac olarak tam32)) { ao_yaz("ARM OMUR HATA"); ver 1; }
+            ao_tcp_etkin=0; ao_sayac=ao_sayac+1;
+            eğer ao_sayac%100==0 { ao_yaz("ARM OMUR ARA"); }
+        }
+    }
+    ao_yaz("ARM OMUR SON"); ver 0;
+}
 işlev main() -> tam32 {
     kdl_kesme_kur(); kdl_timer_baslat();
     eğer kas_baslat()!=2 { uart_satir("ARM OMUR ISLEMCI HATA"); ver 1; }
     eğer AO_DOSYA { ver ao_dosya(); }
+    eğer AO_TCP_PORT>0 { ver ao_tcp(); }
     eğer değil kap_kimlik_dene(1) { uart_satir("ARM OMUR ISINMA HATA"); ver 1; }
     ao_yaz("ARM OMUR BAS");
     güvensiz {
