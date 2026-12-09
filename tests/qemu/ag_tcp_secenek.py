@@ -5,6 +5,8 @@ import heapq
 import os
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import time
 
 from ag_es import ES_IP, KONUK_IP, EthernetEs, TcpEs
@@ -170,7 +172,7 @@ def toplu_onay(w):
 PROFIL_SAYACLARI = ('ag_tx_sayi','ag_rx_sayi','ag_tx_bildirim','ag_rx_bildirim','ag_profil_rx','ag_profil_tcp','ag_tcp_tekrar')
 
 
-def kos(w,kip,model='e1000',toplu_dogrula=False):
+def kos(w,kip,model='e1000',toplu_dogrula=False,ornekle=False,azami_sure=None):
     disk,nvme,sata=imajlar(w,{})
     pcap=w/f'tcp-{kip}.pcap'
     with EthernetEs() as hat:
@@ -201,6 +203,8 @@ def kos(w,kip,model='e1000',toplu_dogrula=False):
                 if profil:
                     c.run('ag tcp profil',b'TCP PROFIL\n')
                     taban={ad:c.sayi(ad) for ad in PROFIL_SAYACLARI}
+                if ornekle:
+                    c.run('profil baslat')
                 c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
                 ilk=cpu_s(p)
                 py_ilk=time.process_time()
@@ -208,6 +212,8 @@ def kos(w,kip,model='e1000',toplu_dogrula=False):
                 py_cpu=time.process_time()-py_ilk
                 cpu=None if ilk is None else cpu_s(p)-ilk
                 wait_for(p,lambda:c.sayi('ag_tcp_bitti')==2,seconds=9)
+                if ornekle:
+                    c.run('profil durdur')
                 if profil:
                     fark={ad:c.sayi(ad)-taban[ad] for ad in PROFIL_SAYACLARI}
                     hz=c.sayi('bm_cevrim_us')*1000000
@@ -220,6 +226,11 @@ def kos(w,kip,model='e1000',toplu_dogrula=False):
                     print('TCP PROFIL', model,kip,'KONAK_CPU',round(py_cpu,3),'KONUK saniye ve halkalar',fark,flush=True)
             son=c.heap(),c.bos_cerceve()
             assert son==(heap,bos), (kip,(heap,bos),son)
+            if ornekle and kip != 'secenek':
+                # Ölçümün ekran dökümü, aktarımın heap denetiminden sonra alınır.
+                rapor = []
+                c.run('profil oku', rapor.append)
+                (w/'tcp-profil.seri').write_bytes(rapor[0])
             c.shutdown()
         with pcap.open('rb') as f:
             paketler=pcap_kayitlari(f)
@@ -232,6 +243,8 @@ def kos(w,kip,model='e1000',toplu_dogrula=False):
             print(f'TCP SECENEK OK ACK {gecikme:.3f}s, pencere {pencere}, keepalive=3 heap={heap} boş={bos}',flush=True)
         else:
             assert 64/sure>=.25
+            if azami_sure is not None:
+                assert sure <= azami_sure, ('64 MiB süre bütçesi', sure, azami_sure)
             print(f'TCP VERIM OK {kip} 64 MiB süre={sure:.3f}s hız={64/sure:.3f} MiB/s QEMU_CPU={cpu} SHA256={h} heap={heap} boş={bos}',flush=True)
 
 
@@ -241,12 +254,21 @@ if __name__=='__main__':
     parser.add_argument('kip',choices=('secenek','olcekli','olceksiz','toplu'))
     parser.add_argument('--model',choices=('e1000','virtio-net-pci'),default='e1000')
     parser.add_argument('--toplu-dogrula',action='store_true',help='DMA bildirimlerinin toplandığını doğrula')
+    parser.add_argument('--ornekle', action='store_true', help='kesilen konuk adreslerini seri dosyaya yaz')
+    parser.add_argument('--azami-sure', type=float, help='64 MiB için bu makinede seçilen saniye sınırı')
     parser.add_argument('--tekrar',type=int,default=1,help='aynı çekirdeği ayrı VM örneklerinde ölç')
     a=parser.parse_args()
     if a.tekrar<1:
         parser.error('--tekrar pozitif olmalı')
+    if a.azami_sure is not None and (a.azami_sure <= 0 or a.kip not in ('olcekli', 'olceksiz')):
+        parser.error('--azami-sure pozitif olmalı ve yalnız 64 MiB kiplerinde kullanılabilir')
     for _ in range(a.tekrar):
         if a.kip=='toplu':
             toplu_onay(a.dizin.resolve())
         else:
-            kos(a.dizin.resolve(),a.kip,a.model,a.toplu_dogrula)
+            kos(a.dizin.resolve(),a.kip,a.model,a.toplu_dogrula,a.ornekle,a.azami_sure)
+            if a.ornekle and a.kip != 'secenek':
+                subprocess.run([
+                    sys.executable, 'tools/kapi/profil_rapor.py',
+                    a.dizin/'k.elf', a.dizin/'tcp-profil.seri',
+                ], check=True)

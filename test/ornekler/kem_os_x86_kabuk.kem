@@ -2495,6 +2495,7 @@ işlev sk_udp_cik(k: tam64,b: Dizi<dtam8>,n: tam32,hedef: tam64,dp: tam32) -> ta
 // Sekiz bağlantının halkaları ve iki ayrı çalışma tamponu fiziksel sayfalardadır.
 küresel değişken ag_tcp_alan: tam64 = 0;
 küresel değişken ag_tcp_etkin: tam32 = 0;
+küresel değişken ag_tcp_yeniden_yokla: mantıksal = yanlış;
 küresel değişken ag_tcp_dinle: tam32 = 0;
 küresel değişken ag_tcp_red: tam64 = 0;
 küresel değişken ag_tcp_tekrar: tam64 = 0;
@@ -2670,7 +2671,9 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
 }
 işlev ag_tcp_adim() {
     güvensiz {
+        ag_tcp_yeniden_yokla=yanlış;
         eğer ag_tcp_etkin==0 { ver; }
+        değişken yollanan: tam64=ag_tx_sayi;
         ag_tx_bagli=ag_bar!=0 ve ag_link()!=0;
         ag_tx_toplu=doğru;
         değişken ms: tam64 = ag_us()/1000;
@@ -2710,7 +2713,14 @@ işlev ag_tcp_adim() {
             }
         }
         ag_tx_yayim(); ag_tx_toplu=yanlış;
+        ag_tcp_yeniden_yokla=ag_tx_sayi!=yollanan;
     }
+}
+
+çıplak işlev ag_kesme_bekle() {
+    // Yeni yayımlanan gönderimlerin ACK'lerini bir kez kısa aralıkla yokla.
+    // İlerleme olmayan tur tekrar kesme bekleyişine döner.
+    eğer ag_tcp_yeniden_yokla { kem_bekle_us(500); } değilse { ks_hlt(); }
 }
 işlev ag_tcp_sayac_satir() -> metin {
     güvensiz { ver kd_tamsayi(kd_tamsayi(kd_tamsayi("TCP tekrar red hata",ag_tcp_tekrar),ag_tcp_red),ag_tcp_rst); }
@@ -4449,7 +4459,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ke_arka_girdi(ke,satir,&değişken im);
                 kabuk_usb_fare(ke,satir,&değişken im,x,xb);
-                eğer değil kos { güvensiz { eğer kap_lapic != 0 { ks_hlt(); } değilse { kem_bekle_us(50); } } }
+                eğer değil kos { güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } } }
                 ag_al(); bh_olaylar();
             }
         } değilse eğer ps2_kesme_etkin() {
@@ -4462,7 +4472,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
             eğer değil ks_etkin_mi() {
                 iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
-                    ks_hlt(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                    ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 }
             }
         }
