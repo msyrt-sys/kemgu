@@ -793,6 +793,19 @@ bagla ext3 nvme0p1 /mnt/gunluk
 cat /mnt/gunluk/yeni.txt
 ```
 
+### Dosya kilitleri
+
+x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
+milisaniye boyunca tutar. Bir dosyada birden çok paylaşımlı kilit
+olabilir. Özel kilit başka süreçlerin kilitleriyle çakışır. Çakışma
+çıkış kodu 1 verir. Süreç sonlandığında çekirdek kilitlerini bırakır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_kilitle_kahin.py -->
+```text
+kilitle paylasimli deneme.txt 60000 &
+kilitle ozel DENEME.TXT 0
+```
+
 ### ext4 ve disk alanı
 
 x86 `bagla ext4` salt okunur çalışır. `df` toplam, dolu, boş blok
@@ -1356,6 +1369,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
+| `kilitle` | x86 kilitle.elf programı kilitle paylasimli\|ozel &lt;yol&gt; &lt;ms&gt; ile dosya kilidini alır, verilen süre tutar ve çıkınca bırakır. Çakışmada çıkış kodu 1 olur. |
 | `tasi` | tasi &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır veya adını değiştirir. |
 | `kesme` | kesme sina vektör kayıt çakışmasını sınar. |
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |

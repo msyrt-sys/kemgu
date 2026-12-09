@@ -74,6 +74,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 92 | islemci_no | 0 | — | Çağrının kullanıcı kipinden geldiği anda işlemcinin sıfır tabanlı sıra numarası. | x86_64 |
 | 93 | yakinlik_ayarla | 1 | İşlemci numarası | Çağıran sürecin sonraki dilimini bu işlemciye bağlar. −1 bağı kaldırır. Başarıda 0, aralık dışı numarada −22. | x86_64 |
 | 94 | islemci_kayit | 3 | İşlemci, tampon, boy | 64 bayt yazar ve 0 döner. Boy 64'ten küçükse veya işlemci geçersizse −22, aralık yazılamıyorsa −14. | x86_64 |
+| 95 | kilitle | 2 | Dosya tanıtıcısı, kip | 0 bırakır, 1 paylaşımlı kilit alır, 2 özel kilit alır. Başarıda 0, başka bir süreçle çakışmada −11 döner. | x86_64 |
 
 IPv6 TCP bağlantısı için üçüncü argüman `65536 | port` biçimindedir.
 İkinci argüman, kullanıcı alanında 16 baytlık bir adresin işaretçisidir.
@@ -170,6 +171,14 @@ APIC kimliği, LAPIC tıkı, bu işlemcide çalıştırılan farklı PID sayıs�
 tık yüzdesi, başka kuyruktan çalınan dilim sayısı, çalışan PID ve hazır süreç
 sayısıdır. PID sıfırsa o anda kullanıcı süreci yoktur. Bir süreç başka bir işlemcide
 devam edebileceğinden iki bağımsız çağrı arasındaki işlemci numarası değişebilir.
-95–99 sonraki genişletmelere ayrılmıştır.
+96–99 sonraki genişletmelere ayrılmıştır.
+
+Dosya kilitleri danışmalıdır. Süreçler çakışmayı `kilitle` çağrısıyla
+denetler. FAT32 dizin kaydı ve ext inode numarası, aynı dosyanın farklı
+adlarını ortak anahtara çözer. RAM dosyalarında bağlama içindeki yol
+kullanılır. Tanıtıcı kapanınca kendi kilidi, süreç çıkınca o sürecin
+bütün kilitleri bırakılır. Geçersiz tanıtıcı −9, geçersiz kip ya da
+dosya olmayan uç −22, dolu kilit tablosu −37, desteklenmeyen dosya
+sistemi −95 döndürür. Başarısız yükseltme mevcut kilidi korur.
 
 `sis_yakinlik_ayarla(sis_islemci_sayisi()-1)` son çevrimiçi işlemciyi seçer. Başarıdan sonra `sis_islemci_no()` ile seçimi okuyun. `sis_yakinlik_ayarla(-1)` süreç için iş çalmaya yeniden izin verir. `calistir_bm_x86_belge15` örneğin çıktısını QMP'deki işlemci sayısıyla karşılaştırır. [Çalışan kullanıcı programı](KEMGU_OS_Program_Yazma.md#süreci-bir-işlemciye-bağlama)

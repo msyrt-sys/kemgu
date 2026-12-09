@@ -1,0 +1,19 @@
+kullan drivers::fs::dosya_kilit::{ DosyaKilitAnahtari, DosyaKilidi, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
+
+işlev main() -> tam32 {
+    değişken xs: Dizi<DosyaKilidi> = dosya_kilit_yeni(3);
+    değişken a: DosyaKilitAnahtari=DosyaKilitAnahtari {aygit:1,bas:50,nesne:42,yol:""};
+    değişken b: DosyaKilitAnahtari=DosyaKilitAnahtari {aygit:1,bas:51,nesne:42,yol:""};
+    eğer dosya_kilit_al(xs,a,1,3,1)!=0 veya dosya_kilit_al(xs,a,2,3,1)!=0 { ver 1; }
+    eğer dosya_kilit_al(xs,a,1,3,2)!= -11 veya dosya_kilit_al(xs,a,3,3,2)!= -11 { ver 2; }
+    eğer dosya_kilit_al(xs,b,3,3,2)!=0 veya dosya_kilit_al(xs,a,4,3,1)!= -37 { ver 3; }
+    dosya_kilit_birak(xs,3,4);
+    eğer dosya_kilit_al(xs,b,4,3,1)!= -11 { ver 4; }
+    dosya_kilit_birak(xs,3,-1);
+    eğer dosya_kilit_al(xs,b,4,3,1)!=0 { ver 5; }
+    dosya_kilit_birak(xs,2,3);
+    eğer dosya_kilit_al(xs,a,1,3,2)!=0 veya dosya_kilit_al(xs,a,2,3,1)!= -11 { ver 6; }
+    dosya_kilit_birak(xs,1,-1);
+    eğer dosya_kilit_al(xs,a,2,3,1)!=0 veya dosya_kilit_al(xs,a,2,3,3)!= -22 { ver 7; }
+    ver 0;
+}

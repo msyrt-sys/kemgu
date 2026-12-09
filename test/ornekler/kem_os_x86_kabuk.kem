@@ -1418,6 +1418,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
         hata(e) => { bm_yaz(e); kem_qemu_cik(1); }
         tamam(v) => { }
     }
+    dosya_kilit_birak(b.kilitler,ks_pid(y),-1);
     kxs_yuva_serbest(y);
     değişken yarim_satir: mantıksal = kxm_o64(kxs_satir_adresi(y))>0;
     kxs_satir_bosalt(y);
@@ -7187,6 +7188,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     // Ön plan süreci HID tamponunu yeniden kullanırken bu kopya geçerlidir.
     değişken kabuk_olaylari: Dizi<TusHamOlay> = hid_ham_tampon();
     dizi_ekle(kabuk_olaylari,TusHamOlay {kod:0,unicode:0,bas:0,degistirici:0});
+    değişken dosya_kilitleri: Dizi<DosyaKilidi> = dosya_kilit_yeni((KXS_YUVA_ADEDI olarak tam32)*KSV_FD_AZAMI);
     değişken y: tam64 = 0;
     iken y < KXS_YUVA_ADEDI {
         güvensiz {
@@ -7195,7 +7197,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             için eski: p.baglamlar {
                 eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
             }
-            dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,
+            dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,kilitler:dosya_kilitleri,
                 x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:[],olay_konum:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
         }
         dizi_ekle(p.adlar,""); dizi_ekle(p.isler,0); dizi_ekle(p.duraklar,0); y=y+1;

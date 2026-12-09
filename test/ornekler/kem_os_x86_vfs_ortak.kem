@@ -1,5 +1,7 @@
 // Yalnız kullanıcı komutu süresince canlıdır. Kabuk disk tablosunu paylaşır,
 // konum ve çalışma dizini süreç kopyasındadır.
+kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
+sabit KX_SIS_KILITLE: tam64 = 95;
 sabit KX_SIS_SOKET: tam64 = 74;
 sabit KX_SIS_BAGLA: tam64 = 75;
 sabit KX_SIS_BAGLAN_DINLE: tam64 = 76;
@@ -54,6 +56,7 @@ sabit KSV_STDERR_KONSOL: tam32 = -9;
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; }
 yapı KsvBaglam {
     disk: KabukDisk; fds: Dizi<KsvFd>; ortam: Dizi<metin>; kabuk_cwd: metin; degisti: mantıksal;
+    kilitler: Dizi<DosyaKilidi>;
     x: XhciDurum; xb: tam64; klavye_indeksi: tam32; h: HidKlavye; tr: KlavyeDurumu;
     hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
 }
@@ -1183,7 +1186,42 @@ işlev ksv_paket_hedef(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     iken i<boy { kis_buf_yaz8(p,i,metin_bayt(yol,i) olarak tam32); i=i+1; }
     kis_buf_yaz8(p,boy,0); güvensiz { ksv_paket_sahibi=kxs_pid; } ver 0;
 }
+
+işlev ksv_kilit_anahtari(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DosyaKilitAnahtari,metin> {
+    eğer y.indeks==d.ram_bag { ver tamam(DosyaKilitAnahtari {aygit:-1,bas:0,nesne:0,yol:y.yol}); }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    değişken anahtar: DosyaKilitAnahtari=DosyaKilitAnahtari {aygit:k.indeks,bas:k.bolum.bas,nesne:0,yol:""};
+    eğer k.kesik { ver hata("bolum ayrildi"); }
+    eşleş k.ext2 { hiç=>{} değer(s)=>{
+        değişken aygit: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş kv_ext2_no(&değişken aygit,s,y.yol) { hata(e)=>{ver hata(e);} tamam(no)=>{
+            anahtar.nesne=no;
+            ver tamam(anahtar);
+        } }
+    } }
+    eğer k.bpb.fat_sayisi==0 { ver hata("kilit dosya sistemi"); }
+    eşleş ksa_yer(d,y,k) { hata(e)=>{ver hata(e);} tamam(yer)=>{
+        // Kısa ve uzun ad ile boş dosya aynı FAT32 dizin yuvasına çözülür.
+        anahtar.nesne=yer.lba*16+((yer.ofset/32) olarak tam64);
+        ver tamam(anahtar);
+    } }
+}
+işlev ksv_kilitle(b: &değişken KsvBaglam,fd: tam64,kip: tam64) -> tam64 {
+    eğer değil ksv_fd_gecerli(b,fd) { ver -9; }
+    eğer kip<0 veya kip>2 { ver -22; }
+    değişken f: KsvFd=dizi_al(b.fds,fd olarak tam32);
+    eğer f.yol.indeks<0 veya f.kip==KSV_DIZIN { ver -22; }
+    değişken pid: tam64=0;
+    güvensiz { pid=kxs_pid; }
+    eğer kip==0 { dosya_kilit_birak(b.kilitler,pid,fd); ver 0; }
+    eşleş ksv_kilit_anahtari(&değişken b.disk,f.yol) {
+        hata(e)=>{eğer bm_esit(e,"kilit dosya sistemi") { ver -95; } ver ksv_hata(e);}
+        tamam(a)=>{ver dosya_kilit_al(b.kilitler,a,pid,fd,kip);}
+    }
+}
+
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_PAKET_HEDEF { ver ksv_paket_hedef(b,a,c); }
     eğer num == KX_SIS_DOSYA_AKIS { ver ksa_islem(b,a,c,d); }
     eğer num == KX_SIS_AG_KAYIT { ver sk_ag_kayit(a,c,d); }
@@ -1239,6 +1277,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
         eğer a==1 ve hata_ucu.acik ve hata_ucu.yol.indeks==KSV_STDERR_ESLE {
             dizi_yaz(b.fds,2,f);
         } değilse { kb_birak(f); }
+        güvensiz { dosya_kilit_birak(b.kilitler,kxs_pid,a); }
         dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
         ver 0;
     }

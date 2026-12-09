@@ -1,0 +1,46 @@
+// Dosya kilitleri danışmalıdır. VFS anahtarı çözer ve tabloya erişimi sıralar.
+genel yapı DosyaKilitAnahtari { genel aygit: tam32; genel bas: tam64; genel nesne: tam64; genel yol: metin; }
+genel yapı DosyaKilidi { anahtar: DosyaKilitAnahtari; pid: tam64; fd: tam64; kip: tam64; }
+
+işlev dosya_kilit_bos() -> DosyaKilidi {
+    ver DosyaKilidi {anahtar:DosyaKilitAnahtari {aygit:0,bas:0,nesne:0,yol:""},pid:0,fd:0,kip:0};
+}
+
+genel işlev dosya_kilit_yeni(adet: tam32) -> Dizi<DosyaKilidi> {
+    değişken xs: Dizi<DosyaKilidi> = dizi_olustur(adet);
+    değişken i: tam32=0;
+    iken i<adet { dizi_ekle(xs,dosya_kilit_bos()); i=i+1; }
+    ver xs;
+}
+
+işlev dosya_kilit_esit(a: DosyaKilitAnahtari,b: DosyaKilitAnahtari) -> mantıksal {
+    ver a.aygit==b.aygit ve a.bas==b.bas ve a.nesne==b.nesne ve metin_esit(a.yol,b.yol);
+}
+
+genel işlev dosya_kilit_birak(xs: Dizi<DosyaKilidi>,pid: tam64,fd: tam64) {
+    eğer pid<=0 { ver; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(xs) {
+        değişken k: DosyaKilidi=dizi_al(xs,i);
+        eğer k.pid==pid ve (fd<0 veya k.fd==fd) { dizi_yaz(xs,i,dosya_kilit_bos()); }
+        i=i+1;
+    }
+}
+
+genel işlev dosya_kilit_al(xs: Dizi<DosyaKilidi>,anahtar: DosyaKilitAnahtari,pid: tam64,fd: tam64,kip: tam64) -> tam64 {
+    eğer pid<=0 veya fd<0 veya (kip!=1 ve kip!=2) { ver -22; }
+    değişken bos: tam32= -1;
+    değişken kendisi: tam32= -1;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(xs) {
+        değişken k: DosyaKilidi=dizi_al(xs,i);
+        eğer k.pid==0 { eğer bos<0 { bos=i; } }
+        değilse eğer k.pid==pid { eğer k.fd==fd { kendisi=i; } }
+        değilse eğer (kip==2 veya k.kip==2) ve dosya_kilit_esit(k.anahtar,anahtar) { ver -11; }
+        i=i+1;
+    }
+    eğer kendisi<0 { kendisi=bos; }
+    eğer kendisi<0 { ver -37; }
+    dizi_yaz(xs,kendisi,DosyaKilidi {anahtar:anahtar,pid:pid,fd:fd,kip:kip});
+    ver 0;
+}

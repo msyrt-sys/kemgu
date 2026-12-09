@@ -67,11 +67,14 @@ işlev kv_ext2_aygit(d: &değişken KabukDisk,k: KabukBag) -> KvExt2Aygit {
 // C31-001: C ve öz derleyici için çağıranın değişken başvuru türü kullanılır.
 işlev kv_kimlik(d: &değişken KabukDisk) -> Ext2Kimlik { ver Ext2Kimlik {uid:d.uid olarak tam64,gid:d.gid olarak tam64}; }
 
-işlev kv_ext2_inode(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Ext2Inode,metin> {
+işlev kv_ext2_no(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<tam64,metin> {
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
-        eşleş ext2_yol_izin(kv_ext2_baglami(a),kv_ext2_okuyucu,s,xs,kv_kimlik(&değişken a.disk)) { hata(e) => { ver hata(e); } tamam(no) => {
-            ver ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,no);
-        } }
+        ver ext2_yol_izin(kv_ext2_baglami(a),kv_ext2_okuyucu,s,xs,kv_kimlik(&değişken a.disk));
+    } }
+}
+işlev kv_ext2_inode(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Ext2Inode,metin> {
+    eşleş kv_ext2_no(a,s,yol) { hata(e)=>{ver hata(e);} tamam(no)=>{
+        ver ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,no);
     } }
 }
 işlev kv_sistem_korumali(d: &değişken KabukDisk,y: KabukYol) -> mantıksal {

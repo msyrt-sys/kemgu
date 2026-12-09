@@ -1,0 +1,33 @@
+işlev kilit_sure(m: metin) -> tam64 {
+    değişken n: tam64=0;
+    değişken i: tam32=0;
+    eğer metin_uzunluk(m)==0 { ver -1; }
+    iken i<metin_uzunluk(m) {
+        değişken b: tam32=metin_bayt(m,i) olarak tam32;
+        eğer b<48 veya b>57 { ver -1; }
+        n=n*10+((b-48) olarak tam64);
+        eğer n>60000 { ver -1; }
+        i=i+1;
+    }
+    ver n;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken kip: tam64=0;
+    değişken ms: tam64= -1;
+    eğer argc==4 {
+        değişken ad: metin=sis_argv(argv,1);
+        eğer kag_esit(ad,"paylasimli") { kip=1; }
+        eğer kag_esit(ad,"ozel") { kip=2; }
+        ms=kilit_sure(sis_argv(argv,3));
+    }
+    eğer kip==0 veya ms<0 { kag_satir("kilitle paylasimli|ozel <yol> <ms>"); ver 2; }
+    değişken fd: tam64=sis_ac(sis_argv(argv,2),0);
+    eğer fd<0 { kag_satir(metin_birlestir("KILIT ACMA ",tam_metin(fd))); ver 2; }
+    değişken r: tam64=sis_kilitle(fd,kip);
+    eğer r== -11 { kag_satir("KILIT MESGUL"); ver 1; }
+    eğer r<0 { kag_satir(metin_birlestir("KILIT HATA ",tam_metin(r))); ver 2; }
+    kag_satir("KILIT ALINDI");
+    eğer ms>0 { sis_uyu(ms); }
+    // Çıkışta açık tanıtıcı ile ona bağlı kilidi çekirdek bırakır.
+    ver 0;
+}

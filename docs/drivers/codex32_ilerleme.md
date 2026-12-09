@@ -70,3 +70,18 @@
 - İptal kayıtlarının uygulanması kaldırılınca hem C hem öz derleyiciyle
   QEMU yanlış `hata` içeriğini gördü. Kaynak geri alındı. ELF doğrulaması
   eklendikten sonra iki QEMU turu yeniden geçti.
+
+## 5. VFS dosya kilitleri
+
+- x86 `kilitle` sistem çağrısı açık tanıtıcıya paylaşımlı veya özel
+  danışmalı kilit alıyor ve çakışmada `-11` dönüyor. FAT32 katalog
+  yuvası ve ext inode'u dosyayı tanımlıyor. Süreç çıkınca veya
+  tanıtıcı kapanınca ilgili kilitler bırakılıyor.
+- `kilitle.elf` ile iki süreç aynı FAT32 dosyasını farklı büyük/küçük
+  harfle açtı. Paylaşımlı kilitler birlikte çalıştı. Özel kilit her iki
+  yönde çakışmayı yakaladı. Normal çıkış ve sonlandırmadan sonra yeni
+  kilit alındı. C ve öz derleyici turları geçti.
+- Süreç çıkışındaki kilit bırakma kaldırılınca iki QEMU turu da
+  bırakılmış olması gereken dosyayı meşgul gördü. Kaynak geri alındı
+  ve iki tur yeniden geçti. Birim kapısı ve 60 çağrılık ABI kapısı
+  geçti. Boru ABI kâhini dosya kilidi senaryosunu da çalıştırıyor.

@@ -37,6 +37,7 @@
 
 çıplak işlev sis_ac(yol: metin, kip: tam64) -> tam64 { ver sis_cagir(41,sis_metin_adres(yol),kip,0); }
 çıplak işlev sis_kapat(fd: tam64) -> tam64 { ver sis_cagir(42,fd,0,0); }
+çıplak işlev sis_kilitle(fd: tam64,kip: tam64) -> tam64 { ver sis_cagir(95,fd,kip,0); }
 çıplak işlev sis_oku(fd: tam64, buf: tam64, n: tam64) -> tam64 { ver sis_cagir(43,fd,buf,n); }
 çıplak işlev sis_konumla(fd: tam64, ofs: tam64, nereden: tam64) -> tam64 { ver sis_cagir(45,fd,ofs,nereden); }
 çıplak işlev sis_bilgi(yol: metin, buf: tam64) -> tam64 { ver sis_cagir(46,sis_metin_adres(yol),buf,0); }
