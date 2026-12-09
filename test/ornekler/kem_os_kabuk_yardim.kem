@@ -6,10 +6,10 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"cd",aciklama:"cd [yol] çalışma dizinini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"pwd",aciklama:"pwd çalışma dizinini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"daha",aciklama:"daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"tablo",aciklama:"tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"tablo",aciklama:"tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip",aciklama:"gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip_ac",aciklama:"gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cat",aciklama:"cat <dosya> içeriği ekrana yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"echo",aciklama:"echo <metin> satırı yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yaz",aciklama:"yaz <dosya> <metin> dosya içeriğini değiştirir."});
@@ -23,7 +23,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"mkdir",aciklama:"mkdir <yol> dizin oluşturur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rmdir",aciklama:"rmdir <yol> boş dizini kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diskler",aciklama:"diskler aygıtları ve bölümleri listeler."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 ve FAT12/16 okur."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sync",aciklama:"sync bekleyen disk yazılarını tamamlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"calistir <yol> [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur."});

@@ -965,6 +965,44 @@ ekran olcek 1
 cal SES/IYI.WAV 75
 ```
 
+### Dalga 30 ek işlemler
+
+Statik FAT dosyalarını sunarken `Last-Modified` GMT tarihini
+verir. Aynı tarihle yapılan `If-Modified-Since` isteği
+gövdesiz 304 alır. ISO9660 bağlama, Joliet tanımlayıcısı
+varsa uzun adları kullanır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_joliet_kahin.py -->
+```text
+bagla iso 2 /mnt/cd
+cat /mnt/cd/Bir_Uzun_Dosya_Adi_Joliet.tar
+```
+
+ZIP arşivi varsayılan olarak saklı yazılır. `--deflate`
+sabit Huffman sıkıştırmasını seçer.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_zipyaz_kahin.py -->
+```text
+arsiv olustur sakli.zip --sakli girdi.bin bos.txt
+arsiv olustur deflate.zip --deflate girdi.bin bos.txt
+arsiv liste deflate.zip
+```
+
+Ctrl+Shift+C geçerli giriş satırını kopyalar. Alt+F1–F4
+ile başka konsola geçip Ctrl+Shift+V ile imlecin konumuna
+ekleyin. QMP pano kâhini Türkçe biçimi ve diğer konsoldaki
+imlecin korunduğunu denetler.
+
+`tablo --suz N deger` N numaralı sütunda tam eşleşen
+satırları seçer. `--toplam N` filtrelenmiş sayısal sütunu
+toplar ve birden çok kez verilebilir. Boş sayısal hücre
+sıfır sayılır. Toplamlar üç ondalık basamakla yazılır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_tablo_kahin.py -->
+```text
+calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -977,10 +1015,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
-| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar. |
+| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
-| `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar. |
+| `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
@@ -994,7 +1032,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 ve FAT12/16 okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |

@@ -485,3 +485,8 @@ geri alındı.
 | 15 | ARM Echo kimliği eşitlik denetimi tersine çevrildi | İki turda geçerli ICMPv6 yankısı zaman aşımına uğradı. |
 | 16 | ARM PCM çıkışı sıfırlandı ve ayrı turda çizgi rengi bir bit değişti | İki derleyicide WAV kaydında ölçülebilir PCM yoktu ve ayrı turlarda QMP piksel farkı görüldü. |
 | 17 | Kılavuzdaki doğrulanmış DHCP örneğinin adresi değiştirildi | Konak örnek eşleme denetimi yeni satırı reddetti. |
+| Ek 1 | Değişiklik zamanına eşit isteğe 304 verilmedi | İki turda Python istemcisi 200 gördü. |
+| Ek 2 | Joliet tanımlayıcısı yok sayıldı | İki turda uzun ve Türkçe adlar birincil kısa adlara döndü. |
+| Ek 3 | Yazılan ZIP CRC32 değeri bir bit değişti | İki turda `unzip -tq` arşivi reddetti. |
+| Ek 4 | Konsol kopyalama işlemi panoyu boş bıraktı | İki turda panodan eklenen Türkçe metin eksik kaldı. |
+| Ek 5 | CSV sütun süzgecinin koşulu ters çevrildi | İki turda satırlar ve Python Decimal toplamları farklıydı. |

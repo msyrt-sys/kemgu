@@ -259,3 +259,15 @@
   imlecin iki yanında kalan metni ve Ctrl+C ayrımını doğruladı.
   Kopyalama kaldırılınca iki turda eklenen metin eksik kaldı.
   Kaynak geri alındı.
+
+## Ek 5. CSV tablo süzgeci ve sütun toplamları
+
+- `--suz N değer` belirtilen sütunda tam eşleşen satırları seçer.
+  Birden çok `--toplam N` aynı seçim üzerinden hesaplanabilir.
+  İşaretli ve üç basamağa kadar ondalık değerler sabit nokta ile
+  toplanır. Geçersiz sütun veya sayısal alan hata verir.
+- İki x86 QEMU derleyicisinde satırlar Python `csv` ve toplamlar
+  `Decimal` ile eşleşti. Süzgecin koşulu ters çevrilince iki turda
+  toplamlar yanlış satırdan geldi. Kaynak geri alındı.
+- Kılavuz doğrulaması ana ve ek örneklerle 54 blok ve 51 kâhinde
+  tamamlandı.
