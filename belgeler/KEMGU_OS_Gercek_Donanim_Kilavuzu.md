@@ -65,6 +65,8 @@ klavye ve depoyu doğrular. `make calistir_x86_dsdt` q35 ACPI yeniden
 başlatma ve S5 kapatma olaylarını QMP'den ölçer.
 
 ARM virt üzerinde `-device ramfb` ilk seri kabuk istemini 640×400
-çerçeve tamponuna da yazar. QEMU piksel doğrulaması için
+çerçeve tamponuna da yazar. `ekran olcek 2` yazıyı iki kat büyütür,
+`ekran olcek 1` olağan boyuta döner. Ölçek değişince ekran temizlenir.
+QEMU piksel doğrulaması için
 `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_ramfb`
 çalıştırın. Fiziksel kart ekranı için ayrı sürücü gerekir.

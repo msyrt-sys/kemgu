@@ -100,3 +100,7 @@
 ## Ek 1 — Kabuk geçmişi
 
 - x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi.
+
+## Ek 2 — ARM ekran ölçeği
+
+- `ekran olcek 1|2` ARM RAMFB konsolunda yazıyı seçilen ölçekle çizer. C ve self-host 1× ve 2× piksel denetimlerini geçti. Hatalı ölçek ve RAMFB bulunmayan konuk sınandı.

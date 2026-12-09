@@ -1,7 +1,9 @@
 """ARM virt RAMFB'yi PL011 çıktısı ve bağımsız PSF pikselleriyle ölç."""
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 import subprocess
+from time import monotonic_ns
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ArmKabuk, ISTEM
@@ -14,7 +16,8 @@ from qemu_arm import komut, qemu_ac
 from surec_imaj import dosyali_fat
 
 
-def kos(w, imaj, aygit):
+@contextmanager
+def kabuk_ac(w, imaj, aygit=False):
     w.mkdir()
     esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
     dosyali_fat(esp, {})
@@ -28,29 +31,47 @@ def kos(w, imaj, aygit):
                   '-drive', f'file={disk},format=raw,if=none,id=d0',
                   '-device', 'virtio-blk-device,drive=d0', '-serial', 'stdio',
                   *(['-device', 'ramfb'] if aygit else [])])
-    with seri.open('wb') as f, qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
-        c = ArmKabuk(seri, p)
-        c.bekle(ISTEM)
+    with seri.open('wb') as f:
+        bas = monotonic_ns()
+        with qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
+            c = ArmKabuk(seri, p)
+            c.bekle(ISTEM)
+            olcum = (monotonic_ns()-bas)/1e6
+            with qmp_baglan(soket, p) as sock, sock.makefile('wb', buffering=0) as fw, sock.makefile('rb') as fr:
+                yield c, Qmp(fw, fr), olcum
+
+
+def piksel_denetle(w, q, yazi, olcek):
+    gen, yuk, pc = screendump(q.f, w/'ramfb.ppm', q.response)
+    assert (gen, yuk) == (640, 400), (gen, yuk)
+    sutun = gen // olcek
+    beklenen = [0] * (sutun * 48)
+    font = font_yukle()
+    satirlar = (f'kemgu> echo {yazi}', yazi, 'kemgu> ')
+    for satir, xs in enumerate(satirlar):
+        for x, harf in enumerate(xs):
+            glif_ciz(beklenen, sutun, 48, font, x*8, satir*16, ord(harf), 0xFFFFFF, 0)
+    if olcek == 2:
+        beklenen = [beklenen[y//2*sutun + x//2] for y in range(96) for x in range(gen)]
+    boy = len(beklenen)*3
+    assert karsilastir(pc[:boy], beklenen, gen) == (0, None)
+    assert not any(pc[boy:])
+
+
+def kos(w, imaj, aygit):
+    with kabuk_ac(w, imaj, aygit) as (c, q, _):
         yazi = 'Ağaç ve İş'
         c.komut(f'echo {yazi}', (yazi+'\n').encode())
-        with qmp_baglan(soket, p) as sock, sock.makefile('wb', buffering=0) as fw, sock.makefile('rb') as fr:
-            q = Qmp(fw, fr)
-            if aygit:
-                ad = w/'ramfb.ppm'
-                gen, yuk, pc = screendump(q.f, ad, q.response)
-                assert (gen, yuk) == (640, 400), (gen, yuk)
-                # İlk iki satır, konuğun yazdığı komut ve sonucudur.
-                beklenen = [0] * (gen * 48)
-                font = font_yukle()
-                satirlar = (f'kemgu> echo {yazi}', yazi, 'kemgu> ')
-                for satir, xs in enumerate(satirlar):
-                    for sutun, harf in enumerate(xs):
-                        glif_ciz(beklenen, gen, 48, font, sutun*8, satir*16, ord(harf), 0xFFFFFF, 0)
-                assert karsilastir(pc[:gen*48*3], beklenen, gen) == (0, None)
-                assert not any(pc[gen*48*3:])
-            else:
-                agac = q.call('human-monitor-command', {'command-line': 'info qtree'})
-                assert 'dev: ramfb' not in agac
+        if aygit:
+            piksel_denetle(w, q, yazi, 1)
+            c.komut('ekran olcek 3', b'HATA ekran olcek 1|2\n')
+            c.komut('ekran olcek 2', b'')
+            c.komut(f'echo {yazi}', (yazi+'\n').encode())
+            piksel_denetle(w, q, yazi, 2)
+        else:
+            c.komut('ekran olcek 2', b'HATA ramfb yok\n')
+            agac = q.call('human-monitor-command', {'command-line': 'info qtree'})
+            assert 'dev: ramfb' not in agac
     print('ARM RAMFB OK' if aygit else 'ARM RAMFB YOK: PL011 OK', flush=True)
 
 

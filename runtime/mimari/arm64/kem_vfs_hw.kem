@@ -453,6 +453,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     değişken arg: metin=kd_kalan(s,ayir);
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
+    eğer bm_esit(cmd,"ekran") { ver arf_olcekle(arg); }
     eğer bm_esit(cmd,"ayir") {
         eğer p.arka { ver hata("ayir on plan gerektirir"); }
         av_ayir(d); ver tamam(doğru);
@@ -787,7 +788,7 @@ sabit ARF_GENISLIK: tam64=640;
 sabit ARF_YUKSEKLIK: tam64=400;
 sabit ARF_SATIR: tam64=2560;
 sabit ARF_BOY: tam64=1024000;
-yapı ArfEkran { taban: tam64; font: PsfFont; x: tam64; y: tam64; }
+yapı ArfEkran { taban: tam64; font: PsfFont; x: tam64; y: tam64; olcek: tam64; }
 küresel değişken arf_adres: tam64=0;
 küresel değişken arf_kalan: tam32=0;
 küresel değişken arf_kod: tam32=0;
@@ -871,16 +872,29 @@ işlev arf_kur() {
                 free(durum olarak *tam8); ver;
             }
             değişken p: *ArfEkran=durum olarak *ArfEkran;
-            *p=ArfEkran {taban:alan,font:font,x:0,y:0};
+            *p=ArfEkran {taban:alan,font:font,x:0,y:0,olcek:1};
             arf_adres=durum;
         } }
     }
 }
+işlev arf_olcekle(arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
+    eğer arf_adres==0 { ver hata("ramfb yok"); }
+    değişken olcek: tam64=1;
+    eğer bm_esit(arg,"olcek 2") { olcek=2; }
+    değilse eğer değil bm_esit(arg,"olcek 1") { ver hata("ekran olcek 1|2"); }
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    e.olcek=olcek; e.x=0; e.y=0; *kayit=e;
+    memset(e.taban olarak *tam8,0,ARF_BOY);
+    ver tamam(doğru);
+} }
 işlev arf_satir(e: &değişken ArfEkran) {
     e.x=0; e.y=e.y+1;
-    eğer e.y<25 { ver; }
-    e.y=24;
-    değişken ofset: tam64=16*ARF_SATIR;
+    değişken adim: tam64=16*e.olcek;
+    değişken satir: tam64=ARF_YUKSEKLIK/adim;
+    eğer e.y<satir { ver; }
+    e.y=satir-1;
+    değişken ofset: tam64=adim*ARF_SATIR;
     değişken i: tam64=0;
     iken i<ARF_BOY-ofset {
         kg_yaz64(e.taban+i,kg_oku64(e.taban+i+ofset)); i=i+8;
@@ -893,18 +907,18 @@ işlev arf_karakter(kod: tam32) { güvensiz {
     eğer kod==10 { arf_satir(&değişken e); *kayit=e; ver; }
     eğer kod==8 { eğer e.x>0 { e.x=e.x-1; *kayit=e; } ver; }
     eğer kod<32 { ver; }
-    eğer e.x>=80 { arf_satir(&değişken e); }
+    eğer e.x>=ARF_GENISLIK/(8*e.olcek) { arf_satir(&değişken e); }
     değişken glif: tam32=0;
     eşleş glif_indeksi(e.font,kod) { hiç=>{} değer(i)=>{glif=i;} }
-    değişken p: tam64=e.taban+e.y*16*ARF_SATIR+e.x*32;
-    değişken y: tam32=0;
-    iken y<16 {
-        değişken b: tam32=oku_u8(e.font.veri,e.font.veri_ofseti+glif*e.font.glif_bayt+y);
-        değişken x: tam32=0;
-        iken x<8 {
+    değişken p: tam64=e.taban+e.y*16*e.olcek*ARF_SATIR+e.x*32*e.olcek;
+    değişken y: tam64=0;
+    iken y<16*e.olcek {
+        değişken b: tam32=oku_u8(e.font.veri,e.font.veri_ofseti+glif*e.font.glif_bayt+(y/e.olcek) olarak tam32);
+        değişken x: tam64=0;
+        iken x<8*e.olcek {
             değişken renk: tam32=0;
-            eğer (b&(128>>x))!=0 { renk=16777215; }
-            vblk_y32(p+(x olarak tam64)*4,renk); x=x+1;
+            eğer (b&(128>>((x/e.olcek) olarak tam32)))!=0 { renk=16777215; }
+            vblk_y32(p+x*4,renk); x=x+1;
         }
         p=p+ARF_SATIR; y=y+1;
     }
