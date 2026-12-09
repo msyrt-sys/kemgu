@@ -286,3 +286,11 @@ kaynak geri alındı.
   dosya/dizin tür farkı ve 0, 1, 2 çıkış kodları doğrulandı.
 - Alt dizine iniş kapatılınca her iki kâhinde birleşik hunk
   eksik kaldı. Kaynak geri alındı.
+
+## Ek 5. WAV kaynaklı ses girişi
+
+- QEMU 8.2.2, `-audiodev wav` için `in.path` parametresini
+  reddetti. Intel HDA ve `hda-duplex` ile WAV arka ucu denenince
+  QEMU ADC giriş sesi için arka uç oluşturamadığını bildirdi.
+- WAV kaynaklı giriş koşulu sağlanmadığı için HDA kayıt
+  sürücüsü ve `kaydet` kapsamı atlandı.
