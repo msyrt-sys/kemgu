@@ -1,0 +1,109 @@
+// IPv6 metin biçimi: sekiz onaltılı alan veya bir kez :: ile kısaltma.
+kullan drivers::ag::ipv6::{ Ip6Adres };
+
+işlev ip6_hex(k: tam32) -> tam32 {
+    eğer k>=48 ve k<=57 { ver k-48; }
+    eğer k>=65 ve k<=70 { ver k-55; }
+    eğer k>=97 ve k<=102 { ver k-87; }
+    ver -1;
+}
+
+genel işlev ip6_metin_oku(s: metin) -> seçimlik<Ip6Adres> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<2 veya n>39 { ver hiç; }
+    değişken alanlar: Dizi<tam32> = [0,0,0,0,0,0,0,0];
+    değişken i: tam32=0;
+    değişken adet: tam32=0;
+    değişken bosluk: tam32=-1;
+    eğer metin_bayt(s,0)==58 {
+        eğer metin_bayt(s,1)!=58 { ver hiç; }
+        bosluk=0;
+        i=2;
+    }
+    iken i<n {
+        eğer adet==8 { ver hiç; }
+        değişken bas: tam32=i;
+        değişken hane: tam32=0;
+        iken i<n ve metin_bayt(s,i)!=58 {
+            değişken k: tam32=ip6_hex(metin_bayt(s,i) olarak tam32);
+            eğer k<0 veya i-bas==4 { ver hiç; }
+            hane=hane*16+k;
+            i=i+1;
+        }
+        eğer i==bas { ver hiç; }
+        dizi_yaz(alanlar,adet,hane);
+        adet=adet+1;
+        eğer i<n {
+            i=i+1;
+            eğer i<n ve metin_bayt(s,i)==58 {
+                eğer bosluk>=0 { ver hiç; }
+                bosluk=adet;
+                i=i+1;
+            } değilse eğer i==n { ver hiç; }
+        }
+    }
+    eğer bosluk<0 ve adet!=8 { ver hiç; }
+    eğer bosluk>=0 {
+        eğer adet==8 { ver hiç; }
+        değişken eklenecek: tam32=8-adet;
+        i=adet-1;
+        iken i>=bosluk {
+            dizi_yaz(alanlar,i+eklenecek,dizi_al(alanlar,i));
+            i=i-1;
+        }
+        i=bosluk;
+        iken i<bosluk+eklenecek { dizi_yaz(alanlar,i,0); i=i+1; }
+    }
+    değişken u: dtam64=0;
+    değişken a: dtam64=0;
+    i=0;
+    iken i<4 {
+        u=(u<<16)|(dizi_al(alanlar,i) olarak dtam64);
+        a=(a<<16)|(dizi_al(alanlar,i+4) olarak dtam64);
+        i=i+1;
+    }
+    ver değer(Ip6Adres {ust:u,alt:a});
+}
+
+işlev ip6_alan(a: Ip6Adres,i: tam32) -> tam32 {
+    eğer i<4 { ver ((a.ust>>(48-16*i))&65535) olarak tam32; }
+    ver ((a.alt>>(112-16*i))&65535) olarak tam32;
+}
+
+işlev ip6_hex_metin(x: tam32) -> metin {
+    değişken met: metin="";
+    değişken kay: tam32=12;
+    iken kay>0 ve x>>kay==0 { kay=kay-4; }
+    iken kay>=0 {
+        değişken h: tam32=(x>>kay)&15;
+        eğer h<10 { h=h+48; } değilse { h=h+87; }
+        met=metin_birlestir(met,kod_metin(h));
+        kay=kay-4;
+    }
+    ver met;
+}
+
+genel işlev ip6_metin(a: Ip6Adres) -> metin {
+    değişken bas: tam32=-1;
+    değişken en: tam32=1;
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken ilk: tam32=i;
+        iken i<8 ve ip6_alan(a,i)==0 { i=i+1; }
+        eğer i-ilk>en { bas=ilk; en=i-ilk; }
+        eğer i==ilk { i=i+1; }
+    }
+    değişken met: metin="";
+    i=0;
+    iken i<8 {
+        eğer i==bas {
+            met=metin_birlestir(met,"::");
+            i=i+en;
+        } değilse {
+            eğer i>0 ve (bas<0 veya i!=bas+en) { met=metin_birlestir(met,":"); }
+            met=metin_birlestir(met,ip6_hex_metin(ip6_alan(a,i)));
+            i=i+1;
+        }
+    }
+    ver met;
+}

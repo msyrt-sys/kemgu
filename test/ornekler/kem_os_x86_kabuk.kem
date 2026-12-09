@@ -1,5 +1,6 @@
-kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_coklu, ip6_coklu_mac, ip6_yerel };
-kullan drivers::ag::icmp6::{ icmp6_komsu_yanit };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yerel };
+kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
@@ -3256,15 +3257,94 @@ işlev ag_l3_ping(tx: Dizi<dtam8>,ip: tam64,mac: tam64,hedef: tam64,kim: tam32,s
         i=i+1;
     }
 }
+// Tek kabuk komutu bir seferde komşu sorgular ve Echo yanıtını bekler.
+küresel değişken ag_ip6_bekleme: tam32 = 0;
+küresel değişken ag_ip6_hedef_ust: dtam64 = 0;
+küresel değişken ag_ip6_hedef_alt: dtam64 = 0;
+küresel değişken ag_ip6_es_mac: tam64 = 0;
+küresel değişken ag_ip6_kimlik: tam32 = 0;
+
+işlev ag_ip6_komsuyu_al(rx: Dizi<dtam8>,n: tam32,kaynak: Ip6Adres,yerel_bir: mantıksal) {
+    güvensiz {
+        eğer ag_ip6_bekleme!=1 veya değil yerel_bir veya kaynak.ust!=ag_ip6_hedef_ust veya kaynak.alt!=ag_ip6_hedef_alt { ver; }
+        eşleş icmp6_komsu_oku(rx,n) {
+            hiç => { }
+            değer(k) => {
+                eğer k.tur==136 ve k.istekli ve ip6_esit(k.hedef,kaynak) ve k.mac!=0 ve k.mac==eth_mac(rx,6) {
+                    ag_ip6_es_mac=k.mac;
+                    ag_ip6_bekleme=2;
+                }
+            }
+        }
+    }
+}
+
 işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
     güvensiz {
-        eğer ip6_baslik(rx,n)<0 { ver; }
+        değişken yuk: tam32=ip6_baslik(rx,n);
+        eğer yuk<8 veya ag_b8(rx,20)!=58 { ver; }
         değişken alici: Ip6Adres=ip6_adres_oku(rx,38);
         değişken beklenen: tam64=ag_mac;
         eğer ip6_coklu(alici) { beklenen=ip6_coklu_mac(alici); }
         eğer eth_mac(rx,0)!=beklenen { ver; }
-        değişken boy: tam32=icmp6_komsu_yanit(rx,n,tx,ag_mac,ip6_yerel(ag_mac));
+        değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
+        değişken yerel_bir: mantıksal=ip6_esit(alici,yerel);
+        değişken tur: tam32=ag_b8(rx,54);
+        değişken boy: tam32=0;
+        eğer tur==135 { boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,yerel); }
+        değilse eğer tur==136 { ag_ip6_komsuyu_al(rx,n,ip6_adres_oku(rx,22),yerel_bir); }
+        değilse eğer tur==128 ve yerel_bir { boy=icmp6_yanki_yanit(rx,yuk,tx,ag_mac,yerel); }
+        değilse eğer tur==129 ve yerel_bir ve ag_ip6_bekleme==3 ve yuk==16 {
+            değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
+            eğer kaynak.ust==ag_ip6_hedef_ust ve kaynak.alt==ag_ip6_hedef_alt ve eth_mac(rx,6)==ag_ip6_es_mac ve
+                ag_b8(rx,55)==0 ve ag_be16(rx,58)==ag_ip6_kimlik ve ag_be16(rx,60)==1 ve icmp6_tur(rx,yuk)==129 {
+                ag_ip6_bekleme=4;
+            }
+        }
         eğer boy>0 ve ag_dizi_gonder(tx,boy)<0 { ag_atilan=ag_atilan+1; }
+    }
+}
+
+işlev ag_ip6_bekle(kip: tam32, bitis: tam64) {
+    güvensiz {
+        iken ag_ip6_bekleme==kip ve ag_us()<bitis { ag_al(); kem_bekle_us(100); }
+    }
+}
+
+işlev ag_ip6_ping(hedef: Ip6Adres) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer değil ip6_baglanti_yerel(hedef) { ver hata("ping6 baglanti-yerel adres gerekli"); }
+        eğer ag_l3_alan==0 veya ag_bar==0 veya ag_link()==0 { ver hata("ping6 ag arayuzu yok"); }
+        değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
+        eğer ip6_esit(yerel,hedef) { ver hata("ping6 hedef yerel arayuz adresi"); }
+        değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
+        ag_ip6_hedef_ust=hedef.ust;
+        ag_ip6_hedef_alt=hedef.alt;
+        ag_ip6_es_mac=0;
+        ag_ip6_bekleme=1;
+        değişken n: tam32=icmp6_komsu_sor(tx,ag_mac,yerel,hedef);
+        eğer ag_dizi_gonder(tx,n)>=0 { ag_ip6_bekle(1,ag_us()+1000000); }
+        eğer ag_ip6_bekleme!=2 {
+            ag_ip6_bekleme=0;
+            ver hata("ping6 komsu zaman asimi");
+        }
+        değişken bas: tam64=ag_us();
+        ag_ip6_kimlik=((bas^ag_mac)&65535) olarak tam32;
+        ag_ip6_bekleme=3;
+        n=icmp6_yanki_iste(tx,ag_mac,ag_ip6_es_mac,yerel,hedef,ag_ip6_kimlik,1);
+        eğer ag_dizi_gonder(tx,n)>=0 { ag_ip6_bekle(3,bas+1000000); }
+        değişken cevap: mantıksal=ag_ip6_bekleme==4;
+        ag_ip6_bekleme=0;
+        eğer değil cevap { ver hata("ping6 yanki zaman asimi"); }
+        ekran_cift_yaz(kd_tamsayi(metin_birlestir("PING6 ",ip6_metin(hedef)),ag_us()-bas));
+        ver tamam(doğru);
+    }
+}
+
+işlev ag_ping6_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş ip6_metin_oku(arg) {
+        hiç => { ver hata("ping6 <IPv6-adresi>"); }
+        değer(ip) => { ver ag_ip6_ping(ip); }
     }
 }
 işlev ag_l3_girdi(adres: tam64, boy: tam32) {
@@ -4887,6 +4967,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
     eğer bm_esit(cmd,"ag") ve değil bm_esit(arg,"arp") ve değil bm_esit(arg,"baglantilar") ve değil bm_esit(arg,"arayuzler") { ver ag_komut(arg); }
+    eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
     eğer bm_esit(cmd,"bilgi") { ver kd_bilgi(d,indeks,tr.us); }
     eğer (bm_esit(cmd,"log") veya bm_esit(cmd,"donanim")) ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"gonder") {
         güvensiz { eğer ag_bar==0 veya ag_link()==0 { ver hata("teshis ag yok"); } }

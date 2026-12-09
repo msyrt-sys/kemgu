@@ -1,5 +1,5 @@
 // ICMPv6 ve IPv6 komşu keşfi (Ethernet).
-kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_y16, ag_y32 };
+kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_y16, ag_y32, ag_kopyala };
 kullan drivers::ag::eth::{ eth_mac, eth_mac_yaz };
 kullan drivers::ag::ipv6::{
     Ip6Adres, ip6_adres_oku, ip6_adres_yaz, ip6_baslik, ip6_belirsiz, ip6_coklu,
@@ -94,4 +94,27 @@ genel işlev icmp6_komsu_yanit(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>, mac: 
             ver icmp6_komsu_yaz(tx,mac,hmac,yerel,kaynak,yerel,136,0x60000000);
         }
     }
+}
+
+// Echo istemcisi sekiz baytlık sabit bir yük kullanır. Yanıt veren uç her yükü yansıtır.
+genel işlev icmp6_yanki_iste(b: Dizi<dtam8>, mac: tam64, hmac: tam64, kaynak: Ip6Adres,
+                           hedef: Ip6Adres, kimlik: tam32, sira: tam32) -> tam32 {
+    eğer dizi_boyut(b)<70 { ver 0; }
+    ip6_yaz(b,mac,hmac,kaynak,hedef,58,64,16);
+    ag_y16(b,58,kimlik olarak tam64);
+    ag_y16(b,60,sira olarak tam64);
+    ag_y32(b,62,1262832967); // "KEMG"
+    ag_y32(b,66,1430868022); // "UIP6"
+    icmp6_imzala(b,128,16);
+    ver 70;
+}
+genel işlev icmp6_yanki_yanit(rx: Dizi<dtam8>, boy: tam32, tx: Dizi<dtam8>,
+                            mac: tam64, yerel: Ip6Adres) -> tam32 {
+    eğer boy<8 veya boy>dizi_boyut(tx)-54 veya icmp6_tur(rx,boy)!=128 veya ag_b8(rx,55)!=0 { ver 0; }
+    değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
+    eğer ip6_belirsiz(kaynak) veya ip6_coklu(kaynak) { ver 0; }
+    ip6_yaz(tx,mac,eth_mac(rx,6),yerel,kaynak,58,64,boy);
+    ag_kopyala(tx,58,rx,58,boy-4);
+    icmp6_imzala(tx,129,boy);
+    ver 54+boy;
 }

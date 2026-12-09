@@ -84,6 +84,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"hesap",aciklama:"hesap <ifade> üç basamaklı sabit noktalı ondalık hesaplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kedi",aciklama:"kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"say",aciklama:"say standart girdideki satır, kelime ve bayt sayılarını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ping6",aciklama:"ping6 <IPv6-adresi> bağlantı-yerel eşi sınar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"wc",aciklama:"wc [-lwc] satır, kelime veya bayt sayar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"head",aciklama:"head [-n sayı] girdinin başındaki satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tail",aciklama:"tail [-n sayı] girdinin sonundaki satırları gösterir."});
