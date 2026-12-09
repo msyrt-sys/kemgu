@@ -82,8 +82,8 @@ def kos(w):
     with boot(w, usb[0], nvme, sata, usb2=SimpleNamespace(disk=fat12), ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         c.run('bagla fat sata0 /mnt/no', b'HATA FAT12/16 BPB\n')
-        for ad, bit, veri in (('usb1', 12, a), ('nvme0p1', 16, b)):
-            c.run(f'bagla fat {ad} /mnt/fat{bit}', f'FAT BAGLI /mnt/fat{bit} {bit}\n'.encode())
+        for bagla, bit, veri in (('bagla fat usb1 /mnt/fat12', 12, a), ('bagla fat nvme0p1 /mnt/fat16', 16, b)):
+            c.run(bagla, f'FAT BAGLI /mnt/fat{bit} {bit}\n'.encode())
             assert b'AD.TXT\n' in komut(c, f'ls /mnt/fat{bit}/alt')
             c.expected = c.output()
             c.run(f'cat /mnt/fat{bit}/alt/ad.txt', veri)

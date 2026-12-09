@@ -33,7 +33,8 @@ def paket(kuyruk, tur, sure=4):
 
 
 def ping(c, hat, kuyruk, gecerli):
-    c.yaz(f'ping6 {IPv6Address(ES)}\n'.encode())
+    assert IPv6Address(ES) == IPv6Address('fe80::51:59ff:fe17:1')
+    c.yaz(b'ping6 fe80::51:59ff:fe17:1\n')
     ns = paket(kuyruk, 135)
     grup = komsu_grubu(ES)
     assert (ns.hedef, ns.ip_hedef, ns.ip_kaynak, ns.ham[21]) == (b'\x33\x33' + grup[-4:], grup, KONUK, 255)

@@ -180,3 +180,12 @@
   değişince piksel karşılaştırması iki derleyicide kırmızı oldu.
   Kaynaklar geri alındı. QEMU'nun WAV arka ucu giriş sesi açamadı
   uyarısı verdi. Kapı çıkış sinyalini ölçer.
+
+## 17. Kullanıcı kılavuzu
+
+- Ağ sunucuları, depolama, kabuk, araçlar ve ARM örnekleri kullanıcı
+  kılavuzuna eklendi. İşaretli 15 Dalga 30 komut bloğu gerçek QEMU
+  kâhini girdileriyle eşlendi. `yardim` tablosu kılavuzdan yeniden
+  üretildi.
+- Geçici kılavuz kopyasındaki DHCP havuz adresi değiştirilince örnek
+  eşleme denetimi kopyayı reddetti.
