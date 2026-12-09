@@ -25,6 +25,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ayarla",aciklama:"ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"koşul",aciklama:"koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kosul",aciklama:"koşul komutunun ASCII yazımı."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"dışa",aciklama:"dışa AD=değer değişkeni alt süreçlerin ortamına ekler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"disa",aciklama:"dışa komutunun ASCII yazımı."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ortam",aciklama:"ortam kabuk değişkenlerini AD=deger biçiminde listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"baslat",aciklama:"baslat <ad> [argüman] program arar. Sona & eklenirse arka planda çalışır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bekle",aciklama:"bekle <pid> süreç sonlanınca çıkış kodunu toplar."});

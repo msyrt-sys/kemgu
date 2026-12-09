@@ -72,3 +72,13 @@
   `sayi-kucuk` satırının eksikliğini yakaladı.
 - Ara takımdaki kapı kapsamı hatası için ext2 tükenme ELF'i mevcut
   kullanıcı ELF derleme zincirine taşındı.
+
+## 7. Ortam değişkenleri
+
+- `dışa` işaretli değişkenleri ELF başlangıç yığınındaki ortam
+  vektörüne yazar. Alt süreç kendi çocuklarına aldığı ortamı aktarır.
+  `ortam` kabuktaki değişkenleri gösterir.
+- İki x86 QEMU turunda boş değer, UTF-8 ve boşluk içeren değer,
+  yeniden atama, işaretlenmemiş değişken ve geçersiz ad sınandı.
+- Çocuğa ortam aktarmayan sabotaj her iki turda da ikinci süreçten
+  beklenen ortam satırlarını kaybettirdi.
