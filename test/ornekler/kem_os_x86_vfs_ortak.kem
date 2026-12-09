@@ -49,6 +49,8 @@ sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
+sabit KSV_STDERR_ESLE: tam32 = -8;
+sabit KSV_STDERR_KONSOL: tam32 = -9;
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; }
 yapı KsvBaglam {
     disk: KabukDisk; fds: Dizi<KsvFd>; ortam: Dizi<metin>; kabuk_cwd: metin; degisti: mantıksal;
@@ -291,6 +293,8 @@ işlev ksv_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
 işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer fd >= 0 ve fd < (KSV_FD_AZAMI olarak tam64) {
         değişken f: KsvFd = dizi_al(b.fds,fd olarak tam32);
+        eğer fd==2 ve f.acik ve f.yol.indeks==KSV_STDERR_ESLE { ver ksv_yaz(b,1,p,n); }
+        eğer fd==2 ve f.acik ve f.yol.indeks==KSV_STDERR_KONSOL { ver kxs_konsol_yaz(1,p,n); }
         eğer f.acik ve f.akis!=0 { ver ksa_veri(b,fd,p,n,doğru); }
         eğer f.acik ve f.yol.indeks== -5 { ver sk_veri(b,fd,p,n,0,doğru,44); }
         eğer f.acik ve (f.yol.indeks == -3 veya f.yol.indeks == -4) { ver kb_aktar(f,fd,p,n,doğru); }
@@ -329,6 +333,7 @@ işlev ksv_konumla(b: &değişken KsvBaglam,fd: tam64,ofset: tam64,nereden: tam6
     eğer değil ksv_fd_gecerli(b,fd) { ver 0-KX_HATA_BADF; }
     değişken i: tam32 = fd olarak tam32;
     değişken a: KsvFd = dizi_al(b.fds,i);
+    eğer fd==2 ve a.yol.indeks==KSV_STDERR_ESLE { ver ksv_konumla(b,1,ofset,nereden); }
     eğer a.yol.indeks < -2 { ver -29; }
     eğer a.kip == KSV_DIZIN veya nereden < 0 veya nereden > 2 { ver 0-KX_HATA_INVAL; }
     değişken bas: tam64 = 0;
@@ -863,9 +868,45 @@ işlev sk_beklet(b: &değişken KsvBaglam,r: tam64,ms: tam64,num: tam64) -> tam6
     eğer tik>=b.son_tik { b.bekleme_kurulu=yanlış; ver -110; }
     ver kxs_beklet(KXS_UYUYOR,tik+1,num);
 }
+// Bağlan çağrısında portun üst biti açılırsa ikinci argüman iki
+// 64 bitlik IPv6 adres sözcüğünün kullanıcı adresidir.
+işlev sk_bagla6(b: &değişken KsvBaglam,k: tam64,adres: tam64,port: tam32) -> tam64 {
+    güvensiz {
+        eğer değil kxs_aralik(adres,16,yanlış) { ver -14; }
+        değişken ip: Ip6Adres=ag_tcp6_adres(adres);
+        eğer ip6_belirsiz(ip) veya ip6_coklu(ip) { ver -22; }
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken s: SkKayit=*p;
+        eğer s.tur!=1 veya s.durum==3 { ver -93; }
+        eğer s.durum==4 {
+            b.bekleme_kurulu=yanlış;
+            eğer s.hata_kodu!=0 { ver s.hata_kodu; }
+            ver -107;
+        }
+        eğer s.durum==0 {
+            s.port=sk_port_sec(1);
+            eğer s.port==0 { ver -98; }
+            değişken k6: tam64=ag_tcp6_ac(ip,s.port,port);
+            eğer k6<0 { ver k6; }
+            s.tcp=k6; s.uzak_port=port; s.durum=1;
+            *p=s; kxm_y64(k6+608,k);
+            değişken t: *TcpBag=k6 olarak *TcpBag;
+            değişken akis: TcpBag=*t;
+            akis.nagle=s.nagle; akis.canli_ms=s.canli; *t=akis;
+        }
+        eğer s.tcp==0 veya kxm_o64(s.tcp+616)!=6 veya s.uzak_port!=port veya değil ip6_esit(ag_tcp6_adres(s.tcp+640),ip) { ver -106; }
+        değişken t: *TcpBag=s.tcp olarak *TcpBag;
+        eğer (*t).durum==TCP_BAGLI veya (*t).durum==TCP_KAPAT_BEKLE {
+            s.durum=2; *p=s; b.bekleme_kurulu=yanlış; ver 0;
+        }
+        eğer s.blok_yok { ver -11; }
+        ver sk_beklet(b,-11,10000,75);
+    }
+}
 işlev sk_bagla(b: &değişken KsvBaglam,fd: tam64,ip: tam64,port: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
+        eğer port>65536 ve port<=131071 { ver sk_bagla6(b,k,ip,(port&65535) olarak tam32); }
         eğer ip<=0 veya ip>=3758096384 veya port<=0 veya port>65535 { ver -22; }
         değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
         eğer s.durum==4 { b.bekleme_kurulu=yanlış; eğer s.hata_kodu!=0 { ver s.hata_kodu; } ver -107; }
@@ -1181,7 +1222,13 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
-        kb_birak(dizi_al(b.fds,a olarak tam32)); dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
+        değişken f: KsvFd=dizi_al(b.fds,a olarak tam32);
+        değişken hata_ucu: KsvFd=dizi_al(b.fds,2);
+        // Aynı açık dosyayı paylaşan stderr, stdout kapandığında konumu devralır.
+        eğer a==1 ve hata_ucu.acik ve hata_ucu.yol.indeks==KSV_STDERR_ESLE {
+            dizi_yaz(b.fds,2,f);
+        } değilse { kb_birak(f); }
+        dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
         ver 0;
     }
     ver 0-KX_HATA_NOSYS;

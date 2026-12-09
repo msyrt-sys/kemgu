@@ -1,0 +1,79 @@
+// IPv6 adresinin iki 64 bitlik sözcüğü ağ sırasındadır.
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_y32, ag_saglama };
+kullan drivers::ag::eth::{ eth_yaz };
+
+genel yapı Ip6Adres {
+    genel ust: dtam64;
+    genel alt: dtam64;
+}
+genel işlev ip6_esit(a: Ip6Adres, b: Ip6Adres) -> mantıksal {
+    ver a.ust==b.ust ve a.alt==b.alt;
+}
+genel işlev ip6_belirsiz(a: Ip6Adres) -> mantıksal { ver a.ust==0 ve a.alt==0; }
+genel işlev ip6_coklu(a: Ip6Adres) -> mantıksal { ver a.ust>>56==255; }
+genel işlev ip6_baglanti_yerel(a: Ip6Adres) -> mantıksal { ver a.ust>>54==1018; }
+genel işlev ip6_herkes() -> Ip6Adres {
+    ver Ip6Adres {ust:18375249429625044992,alt:1};
+}
+genel işlev ip6_komsu_grubu(a: Ip6Adres) -> Ip6Adres {
+    ver Ip6Adres {ust:18375249429625044992,alt:8573157376|(a.alt&16777215)};
+}
+genel işlev ip6_coklu_mac(a: Ip6Adres) -> tam64 {
+    değişken m: tam64=13107;
+    değişken i: tam32=0;
+    iken i<4 {
+        m=m|((((a.alt>>(24-8*i))&255) olarak tam64)<<(16+8*i));
+        i=i+1;
+    }
+    ver m;
+}
+genel işlev ip6_yerel(mac: tam64) -> Ip6Adres {
+    // MAC'in en düşük baytı teldeki ilk bayttır. U/L biti ters çevrilir.
+    değişken a: dtam64=((mac&255)^2) olarak dtam64;
+    a=(a<<8)|(((mac>>8)&255) olarak dtam64);
+    a=(a<<8)|(((mac>>16)&255) olarak dtam64);
+    a=(a<<16)|65534;
+    değişken i: tam32=3;
+    iken i<6 { a=(a<<8)|(((mac>>(8*i))&255) olarak dtam64); i=i+1; }
+    ver Ip6Adres {ust:18338657682652659712,alt:a};
+}
+genel işlev ip6_adres_oku(b: Dizi<dtam8>, i: tam32) -> Ip6Adres {
+    değişken u: dtam64=((ag_be32(b,i) olarak dtam64)<<32)|(ag_be32(b,i+4) olarak dtam64);
+    değişken a: dtam64=((ag_be32(b,i+8) olarak dtam64)<<32)|(ag_be32(b,i+12) olarak dtam64);
+    ver Ip6Adres {ust:u,alt:a};
+}
+genel işlev ip6_adres_yaz(b: Dizi<dtam8>, i: tam32, a: Ip6Adres) {
+    ag_y32(b,i,(a.ust>>32) olarak tam64);
+    ag_y32(b,i+4,(a.ust&4294967295) olarak tam64);
+    ag_y32(b,i+8,(a.alt>>32) olarak tam64);
+    ag_y32(b,i+12,(a.alt&4294967295) olarak tam64);
+}
+// Ethernet dolgusu yükün parçası değildir. Yük sınırı IPv6 başlığından gelir.
+genel işlev ip6_baslik(b: Dizi<dtam8>, n: tam32) -> tam32 {
+    eğer n<54 veya n>dizi_boyut(b) { ver -1; }
+    eğer ag_be16(b,12)!=34525 veya ag_b8(b,14)>>4!=6 { ver -1; }
+    değişken boy: tam32=ag_be16(b,18);
+    eğer boy>n-54 { ver -1; }
+    ver boy;
+}
+genel işlev ip6_yaz(b: Dizi<dtam8>, kmac: tam64, hmac: tam64,
+                   kaynak: Ip6Adres, hedef: Ip6Adres, sonraki: tam32, atlama: tam32, boy: tam32) {
+    eth_yaz(b,hmac,kmac,34525);
+    ag_y32(b,14,1610612736);
+    ag_y16(b,18,boy olarak tam64);
+    ag_y8(b,20,sonraki olarak tam64);
+    ag_y8(b,21,atlama olarak tam64);
+    ip6_adres_yaz(b,22,kaynak);
+    ip6_adres_yaz(b,38,hedef);
+}
+// Üst katman uzunluğu 32 bit, ardından üç sıfır bayt ve protokol numarası gelir.
+genel işlev ip6_sozde_toplam(b: Dizi<dtam8>, boy: tam32, protokol: tam32) -> tam64 {
+    değişken t: tam64=((boy>>16)+(boy&65535)+protokol) olarak tam64;
+    değişken i: tam32=22;
+    iken i<54 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; }
+    ver t;
+}
+genel işlev ip6_saglama(b: Dizi<dtam8>, ofs: tam32, boy: tam32, protokol: tam32) -> tam32 {
+    eğer dizi_boyut(b)<54 veya ofs<54 veya boy<0 veya protokol<0 veya protokol>255 { ver -1; }
+    ver ag_saglama(b,ofs,boy,ip6_sozde_toplam(b,boy,protokol));
+}

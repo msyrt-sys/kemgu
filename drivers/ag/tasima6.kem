@@ -1,0 +1,41 @@
+// IPv6 UDP ve ortak TCP durum makinesi için Ethernet bağdaştırıcısı.
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_y16 };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_saglama, ip6_sozde_toplam, ip6_yaz };
+kullan drivers::ag::tcp::{ TcpBaslik, TcpBag, tcp_baslik_sozde, tcp_cikar };
+
+genel işlev udp6_oku(b: Dizi<dtam8>, n: tam32) -> tam32 {
+    eğer n<8 veya n>dizi_boyut(b)-54 veya ag_b8(b,20)!=17 veya ag_be16(b,58)!=n { ver -1; }
+    eğer ag_be16(b,60)==0 veya ip6_saglama(b,54,n,17)!=0 { ver -2; }
+    ver n-8;
+}
+
+genel işlev udp6_yaz(b: Dizi<dtam8>, n: tam32, sp: tam32, dp: tam32) -> tam32 {
+    eğer n<0 veya n>65527 veya n>dizi_boyut(b)-62 veya sp<0 veya sp>65535 veya dp<=0 veya dp>65535 { ver -1; }
+    değişken boy: tam32=n+8;
+    ag_y16(b,54,sp olarak tam64);
+    ag_y16(b,56,dp olarak tam64);
+    ag_y16(b,58,boy olarak tam64);
+    ag_y16(b,60,0);
+    değişken kontrol: tam32=ip6_saglama(b,54,boy,17);
+    eğer kontrol==0 { kontrol=65535; }
+    ag_y16(b,60,kontrol olarak tam64);
+    ver 54+boy;
+}
+
+genel işlev tcp6_baslik(b: Dizi<dtam8>, n: tam32) -> TcpBaslik {
+    değişken toplam: tam64=-1;
+    eğer dizi_boyut(b)>=54 ve ag_b8(b,20)==6 { toplam=ip6_sozde_toplam(b,n,6); }
+    değişken v: TcpBaslik=tcp_baslik_sozde(b,54,n,toplam);
+    eğer v.mss>1440 { v.mss=1440; }
+    ver v;
+}
+genel işlev tcp6_cikar(s: &değişken TcpBag, b: Dizi<dtam8>, ms: tam64, mac: tam64, es: tam64,
+                       kaynak: Ip6Adres, hedef: Ip6Adres) -> tam32 {
+    değişken n: tam32=tcp_cikar(s,b,54,ms);
+    eğer n<=0 { ver n; }
+    ip6_yaz(b,mac,es,kaynak,hedef,6,64,n);
+    eğer (ag_b8(b,67)&2)!=0 { ag_y16(b,76,1440); }
+    ag_y16(b,70,0);
+    ag_y16(b,70,ip6_saglama(b,54,n,6) olarak tam64);
+    ver 54+n;
+}

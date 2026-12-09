@@ -1,18 +1,103 @@
+yapı SortAyar { sayisal: mantıksal; ters: mantıksal; ilk: tam32; son: tam32; }
+yapı SortAlan { bas: tam64; boy: tam64; }
+yapı SortSayi { eksi: mantıksal; ilk: tam64; tam_boy: tam64; kesir: tam64; kesir_boy: tam64; }
+
+işlev sort_bosluk(b: tam32) -> mantıksal { ver b==32 veya b==9; }
+işlev sort_rakam(p: tam64) -> mantıksal {
+    değişken k: tam32=sis_bayt_al(p);
+    ver k>=48 ve k<=57;
+}
+
+işlev sort_alan(s: MtSatir,ilk: tam32,son: tam32) -> SortAlan {
+    değişken ad: tam64=s.adres;
+    değişken bitis: tam64=ad+mt_icerik_boyu(ad,s.boy);
+    eğer ilk==0 { ver SortAlan {bas:ad,boy:bitis-ad}; }
+    değişken i: tam32=1;
+    değişken bas: tam64=bitis;
+    iken ad<bitis {
+        eğer i==ilk { bas=ad; }
+        iken ad<bitis ve sort_bosluk(sis_bayt_al(ad)) { ad=ad+1; }
+        iken ad<bitis ve değil sort_bosluk(sis_bayt_al(ad)) { ad=ad+1; }
+        eğer i==son { ver SortAlan {bas:bas,boy:ad-bas}; }
+        i=i+1;
+    }
+    ver SortAlan {bas:bas,boy:bitis-bas};
+}
+
+işlev sort_sayi(a: SortAlan) -> SortSayi {
+    değişken p: tam64=a.bas;
+    değişken son: tam64=p+a.boy;
+    iken p<son ve sort_bosluk(sis_bayt_al(p)) { p=p+1; }
+    değişken eksi: mantıksal=p<son ve sis_bayt_al(p)==45;
+    eğer eksi { p=p+1; }
+    iken p<son ve sis_bayt_al(p)==48 { p=p+1; }
+    değişken ilk: tam64=p;
+    iken p<son ve sort_rakam(p) { p=p+1; }
+    değişken tam_boy: tam64=p-ilk;
+    eğer p>=son veya sis_bayt_al(p)!=46 {
+        ver SortSayi {eksi:eksi ve tam_boy>0,ilk:ilk,tam_boy:tam_boy,kesir:p,kesir_boy:0};
+    }
+    p=p+1;
+    değişken kesir: tam64=p;
+    iken p<son ve sort_rakam(p) { p=p+1; }
+    iken p>kesir ve sis_bayt_al(p-1)==48 { p=p-1; }
+    ver SortSayi {eksi:eksi ve (tam_boy>0 veya p>kesir),ilk:ilk,tam_boy:tam_boy,kesir:kesir,kesir_boy:p-kesir};
+}
+
+işlev sort_sayilari_karsilastir(a: SortAlan,b: SortAlan) -> tam64 {
+    değişken x: SortSayi=sort_sayi(a);
+    değişken y: SortSayi=sort_sayi(b);
+    eğer x.eksi ve değil y.eksi { ver -1; }
+    eğer y.eksi ve değil x.eksi { ver 1; }
+    değişken isaret: tam64=1;
+    eğer x.eksi { isaret=-1; }
+    eğer x.tam_boy<y.tam_boy { ver -isaret; }
+    eğer x.tam_boy>y.tam_boy { ver isaret; }
+    değişken sonuc: tam64=mt_karsilastir(x.ilk,x.tam_boy,y.ilk,y.tam_boy);
+    eğer sonuc==0 { sonuc=mt_karsilastir(x.kesir,x.kesir_boy,y.kesir,y.kesir_boy); }
+    ver sonuc*isaret;
+}
+
+işlev sort_karsilastir(a: MtSatir,b: MtSatir,ayar: SortAyar) -> tam64 {
+    değişken ka: SortAlan=sort_alan(a,ayar.ilk,ayar.son);
+    değişken kb: SortAlan=sort_alan(b,ayar.ilk,ayar.son);
+    değişken s: tam64=0;
+    eğer ayar.sayisal { s=sort_sayilari_karsilastir(ka,kb); }
+    değilse { s=mt_karsilastir(ka.bas,ka.boy,kb.bas,kb.boy); }
+    eğer s==0 { s=mt_karsilastir(a.adres,mt_icerik_boyu(a.adres,a.boy),b.adres,mt_icerik_boyu(b.adres,b.boy)); }
+    eğer ayar.ters { ver -s; }
+    ver s;
+}
+
+işlev sort_anahtar(s: metin,ayar: &değişken SortAyar) -> mantıksal {
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n ve metin_bayt(s,i)!=44 { i=i+1; }
+    değişken ilk: tam64=mt_adet(metin_kes(s,0,i));
+    eğer ilk<=0 { ver yanlış; }
+    değişken son: tam64=0;
+    eğer i<n {
+        son=mt_adet(metin_kes(s,i+1,n-i-1));
+        eğer son<ilk { ver yanlış; }
+    }
+    ayar.ilk=ilk olarak tam32; ayar.son=son olarak tam32;
+    ver doğru;
+}
+
 // Aralıklı sıralama için girdi listesinin dışında ikinci kopya gerekmez.
-işlev mt_sirala(satirlar: Dizi<MtSatir>) {
-    değişken n: tam32 = dizi_boyut(satirlar);
-    değişken aralik: tam32 = 1;
+işlev mt_sirala(satirlar: Dizi<MtSatir>,ayar: SortAyar) {
+    değişken n: tam32=dizi_boyut(satirlar);
+    değişken aralik: tam32=1;
     iken aralik<n/3 { aralik=3*aralik+1; }
     iken aralik>0 {
-        değişken i: tam32 = aralik;
+        değişken i: tam32=aralik;
         iken i<n {
-            değişken s: MtSatir = dizi_al(satirlar,i);
-            değişken j: tam32 = i;
-            değişken kaydir: mantıksal = doğru;
+            değişken s: MtSatir=dizi_al(satirlar,i);
+            değişken j: tam32=i;
+            değişken kaydir: mantıksal=doğru;
             iken j>=aralik ve kaydir {
-                değişken onceki: MtSatir = dizi_al(satirlar,j-aralik);
-                kaydir=mt_karsilastir(onceki.adres,mt_icerik_boyu(onceki.adres,onceki.boy),
-                                      s.adres,mt_icerik_boyu(s.adres,s.boy))>0;
+                değişken onceki: MtSatir=dizi_al(satirlar,j-aralik);
+                kaydir=sort_karsilastir(onceki,s,ayar)>0;
                 eğer kaydir { dizi_yaz(satirlar,j,onceki); j=j-aralik; }
             }
             dizi_yaz(satirlar,j,s);
@@ -23,16 +108,45 @@ işlev mt_sirala(satirlar: Dizi<MtSatir>) {
 }
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc>2 { ver mt_hata("HATA sort [dosya]"); }
-    değişken fd: tam64 = 0;
-    eğer argc==2 { fd=mt_fd(sis_argv(argv,1)); }
+    değişken i: tam64=1;
+    değişken ayar: SortAyar=SortAyar {sayisal:yanlış,ters:yanlış,ilk:0,son:0};
+    değişken secenek: mantıksal=doğru;
+    iken i<argc ve secenek {
+        değişken s: metin=sis_argv(argv,i);
+        değişken n: tam32=metin_uzunluk(s);
+        eğer n<2 veya metin_bayt(s,0)!=45 { secenek=yanlış; }
+        değilse {
+            i=i+1;
+            eğer mt_arg_esit(s,"--") { secenek=yanlış; }
+            değilse eğer metin_bayt(s,1)==107 {
+                değişken anahtar: metin=metin_kes(s,2,n-2);
+                eğer n==2 {
+                    eğer i==argc { ver mt_hata("HATA sort anahtar"); }
+                    anahtar=sis_argv(argv,i); i=i+1;
+                }
+                eğer değil sort_anahtar(anahtar,&değişken ayar) { ver mt_hata("HATA sort anahtar"); }
+            } değilse {
+                değişken k: tam32=1;
+                iken k<n {
+                    değişken b: tam32=metin_bayt(s,k) olarak tam32;
+                    eğer b==110 { ayar.sayisal=doğru; }
+                    değilse eğer b==114 { ayar.ters=doğru; }
+                    değilse { ver mt_hata("HATA sort [-nr] [-k ilk[,son]] [dosya]"); }
+                    k=k+1;
+                }
+            }
+        }
+    }
+    eğer argc>i+1 { ver mt_hata("HATA sort bir dosya bekliyor"); }
+    değişken fd: tam64=0;
+    eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
     eğer fd<0 { ver mt_hata("HATA sort dosya"); }
-    değişken p: tam64 = mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
     eğer p==0 { ver mt_hata("HATA sort bellek"); }
     eşleş mt_liste(fd,p,16384) {
         hata(e) => { ver mt_hata(e); }
         tamam(satirlar) => {
-            mt_sirala(satirlar);
+            mt_sirala(satirlar,ayar);
             için s: satirlar {
                 eğer değil mt_satir_yaz(s.adres,mt_icerik_boyu(s.adres,s.boy)) { ver mt_hata("HATA sort yazma"); }
             }

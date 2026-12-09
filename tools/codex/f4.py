@@ -12,13 +12,63 @@ for cp in range(0x110000):
  if u!=c:upper.append((cp,u))
  if l!=c:lower.append((cp,l))
 s=f'// Üretim: python3 tools/codex/f4.py; Python Unicode {unicodedata.unidata_version}, Türkçe i/I istisnaları.\n'
-s+='genel yapı HarfEsleme { kod: tam32; metin: metin; }\n'
-for fn,rows in [('ust_eslemeler',upper),('alt_eslemeler',lower)]:
- s+=f'genel işlev {fn}() -> Dizi<HarfEsleme> {{\n    değişken xs: Dizi<HarfEsleme> = [];\n'
+out_width=max(len(out.encode('utf-8')) for _,out in upper+lower)
+assert out_width <= 9
+s+=f'''genel yapı HarfEsleme {{ genel kod: tam32; genel metin: metin; }}
+
+// Kayıt: yedi ondalık hane, bir uzunluk hanesi ve {out_width} baytlık UTF-8 alanı.
+işlev kayit_kodu(veri: metin, yer: tam32) -> tam32 {{
+    değişken kod: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < 7 {{
+        kod = kod * 10 + (metin_bayt(veri, yer + i) olarak tam32) - 48;
+        i = i + 1;
+    }}
+    ver kod;
+}}
+
+işlev kayit_metni(veri: metin, yer: tam32) -> metin {{
+    değişken boy: tam32 = (metin_bayt(veri, yer + 7) olarak tam32) - 48;
+    ver metin_kes(veri, yer + 8, boy);
+}}
+
+işlev tum_eslemeler(veri: metin) -> Dizi<HarfEsleme> {{
+    değişken dizi: Dizi<HarfEsleme> = [];
+    değişken yer: tam32 = 0;
+    iken yer < metin_uzunluk(veri) {{
+        dizi_ekle(dizi, HarfEsleme {{ kod: kayit_kodu(veri, yer), metin: kayit_metni(veri, yer) }});
+        yer = yer + {8+out_width};
+    }}
+    ver dizi;
+}}
+
+işlev kayit_bul(veri: metin, kod: tam32) -> metin {{
+    değişken sol: tam32 = 0;
+    değişken sag: tam32 = (metin_uzunluk(veri) olarak tam32) / {8+out_width};
+    iken sol < sag {{
+        değişken orta: tam32 = sol + (sag - sol) / 2;
+        değişken yer: tam32 = orta * {8+out_width};
+        değişken aday: tam32 = kayit_kodu(veri, yer);
+        eğer aday == kod {{ ver kayit_metni(veri, yer); }}
+        eğer aday < kod {{ sol = orta + 1; }} değilse {{ sag = orta; }}
+    }}
+    ver kod_metin(kod);
+}}
+'''
+for name,rows in [('ust',upper),('alt',lower)]:
+ records=[]
  for cp,out in rows:
   assert '"' not in out and '\\' not in out and '\n' not in out
-  s+=f'    dizi_ekle(xs, HarfEsleme {{ kod: {cp}, metin: "{out}" }});\n'
- s+='    ver xs;\n}\n'
+  size=len(out.encode('utf-8'))
+  records.append(f'{cp:07d}{size}{out}'+(' '*(out_width-size)))
+ s+=f'''
+işlev {name}_veri() -> metin {{
+    ver "{''.join(records)}";
+}}
+
+genel işlev {name}_eslemeler() -> Dizi<HarfEsleme> {{ ver tum_eslemeler({name}_veri()); }}
+genel işlev {name}_esleme(kod: tam32) -> metin {{ ver kayit_bul({name}_veri(), kod); }}
+'''
 yaz('drivers/ortak/harf_veri.kem',s)
 header=f'''// Kahin: python3 tools/codex/f4.py; Python Unicode {unicodedata.unidata_version}, Türkçe özel çiftleri.
 kullan drivers::ortak::harf_veri::{{ HarfEsleme }};

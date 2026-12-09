@@ -1,0 +1,117 @@
+yapı KesAlan { ilk: tam64; son: tam64; }
+
+işlev kes_aralik(s: metin) -> seçimlik<KesAlan> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n ve metin_bayt(s,i)!=45 { i=i+1; }
+    eğer i==n {
+        değişken adet: tam64=mt_adet(s);
+        eğer adet<=0 { ver hiç; }
+        ver değer(KesAlan {ilk:adet,son:adet});
+    }
+    eğer n==1 { ver hiç; }
+    değişken ilk: tam64=1;
+    değişken son: tam64=2147483647;
+    eğer i>0 { ilk=mt_adet(metin_kes(s,0,i)); }
+    eğer i<n-1 { son=mt_adet(metin_kes(s,i+1,n-i-1)); }
+    eğer ilk<=0 veya son<ilk { ver hiç; }
+    ver değer(KesAlan {ilk:ilk,son:son});
+}
+
+işlev kes_alanlar(s: metin) -> sonuç<Dizi<KesAlan>,metin> {
+    değişken alanlar: Dizi<KesAlan> = [];
+    değişken i: tam32=0;
+    değişken bas: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<=n {
+        eğer i==n veya metin_bayt(s,i)==44 {
+            eşleş kes_aralik(metin_kes(s,bas,i-bas)) {
+                hiç => { ver hata("HATA kes alan listesi"); }
+                değer(a) => { dizi_ekle(alanlar,a); }
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    ver tamam(alanlar);
+}
+
+işlev kes_dahil(alanlar: Dizi<KesAlan>,i: tam64) -> mantıksal {
+    için a: alanlar { eğer i>=a.ilk ve i<=a.son { ver doğru; } }
+    ver yanlış;
+}
+
+işlev kes_satir(p: tam64,boy: tam64,ayrac: tam32,alanlar: Dizi<KesAlan>) -> mantıksal {
+    değişken ilk_ayrac: tam64=0;
+    iken ilk_ayrac<boy ve sis_bayt_al(p+ilk_ayrac)!=ayrac { ilk_ayrac=ilk_ayrac+1; }
+    eğer ilk_ayrac==boy { ver mt_satir_yaz(p,boy); }
+    değişken i: tam64=ilk_ayrac;
+    değişken bas: tam64=0;
+    değişken alan: tam64=1;
+    değişken yazildi: mantıksal=yanlış;
+    iken i<=boy {
+        eğer i==boy veya sis_bayt_al(p+i)==ayrac {
+            eğer kes_dahil(alanlar,alan) {
+                eğer yazildi ve değil mt_bayt_yaz(ayrac) { ver yanlış; }
+                eğer değil mt_aktar(p+bas,i-bas) { ver yanlış; }
+                yazildi=doğru;
+            }
+            alan=alan+1; bas=i+1;
+        }
+        i=i+1;
+    }
+    ver mt_bayt_yaz(10);
+}
+
+işlev kes_uygula(fd: tam64,ayrac: tam32,alanlar: Dizi<KesAlan>) -> tam64 {
+    değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    eğer p==0 { ver mt_hata("HATA kes bellek"); }
+    değişken o: MtOkuyucu=mt_okuyucu(fd,p);
+    değişken satir: tam64=p+MT_BLOK;
+    değişken boy: tam64=mt_siradaki(&değişken o,satir);
+    iken boy>0 {
+        eğer değil kes_satir(satir,mt_icerik_boyu(satir,boy),ayrac,alanlar) { ver mt_hata("HATA kes yazma"); }
+        boy=mt_siradaki(&değişken o,satir);
+    }
+    eğer boy<0 { ver mt_hata("HATA kes okuma veya satir siniri"); }
+    ver mt_bitir(0);
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    değişken ayrac: tam32=9;
+    değişken liste: metin="";
+    değişken secenek: mantıksal=doğru;
+    iken i<argc ve secenek {
+        değişken arg: metin=sis_argv(argv,i);
+        değişken n: tam32=metin_uzunluk(arg);
+        eğer n<2 veya metin_bayt(arg,0)!=45 { secenek=yanlış; }
+        değilse {
+            i=i+1;
+            eğer mt_arg_esit(arg,"--") { secenek=yanlış; }
+            değilse {
+                değişken ad: tam32=metin_bayt(arg,1) olarak tam32;
+                değişken deger: metin=metin_kes(arg,2,n-2);
+                eğer n==2 {
+                    eğer i==argc { ver mt_hata("HATA kes secenek degeri"); }
+                    deger=sis_argv(argv,i); i=i+1;
+                }
+                eğer ad==100 {
+                    eğer metin_uzunluk(deger)!=1 { ver mt_hata("HATA kes ayrac bir bayt olmali"); }
+                    ayrac=(metin_bayt(deger,0) olarak tam32)&255;
+                } değilse eğer ad==102 { liste=deger; }
+                değilse { ver mt_hata("HATA kes [-d ayrac] -f alanlar [dosya]"); }
+            }
+        }
+    }
+    eğer argc>i+1 { ver mt_hata("HATA kes bir dosya bekliyor"); }
+    eşleş kes_alanlar(liste) {
+        hata(e) => { ver mt_hata(e); }
+        tamam(a) => {
+            değişken fd: tam64=0;
+            eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
+            eğer fd<0 { ver mt_hata("HATA kes dosya"); }
+            ver kes_uygula(fd,ayrac,a);
+        }
+    }
+}

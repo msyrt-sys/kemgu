@@ -205,7 +205,7 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     eğer num == KX_SIS_ISLEMCI_NO { ver kzs_kaynak(); }
     eğer num == KX_SIS_YAKINLIK_AYARLA { ver kzs_yakinlik(a); }
     eğer num == KX_SIS_ISLEMCI_KAYIT { ver kzs_kayit(a,b,c); }
-    eğer num == KX_SIS_YAZ ve (a == 2 veya (a == 1 ve değil kxs_cikis_eslendi)) { ver kxs_konsol_yaz(a,b,c); }
+    eğer num == KX_SIS_YAZ ve ((a == 2 ve kxs_ek_vekil==0) veya (a == 1 ve değil kxs_cikis_eslendi)) { ver kxs_konsol_yaz(a,b,c); }
     eğer num == 5 {
         değişken n: tam64 = kxs_dize_boyu(a, 4096);
         eğer n < 0 { ver 0 - 1; }

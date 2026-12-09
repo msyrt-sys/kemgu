@@ -1,23 +1,41 @@
+işlev uniq_satir(p: tam64,boy: tam64,adet: tam64,say: mantıksal) -> mantıksal {
+    eğer say {
+        değişken s: metin=tam_metin(adet);
+        değişken i: tam32=metin_uzunluk(s);
+        iken i<7 { eğer değil mt_bayt_yaz(32) { ver yanlış; } i=i+1; }
+        eğer değil mt_yaz(s) veya değil mt_bayt_yaz(32) { ver yanlış; }
+    }
+    ver mt_satir_yaz(p,boy);
+}
+
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc>2 { ver mt_hata("HATA uniq [dosya]"); }
-    değişken fd: tam64 = 0;
-    eğer argc==2 { fd=mt_fd(sis_argv(argv,1)); }
+    değişken i: tam64=1;
+    değişken say: mantıksal=argc>1 ve mt_arg_esit(sis_argv(argv,1),"-c");
+    eğer say { i=i+1; }
+    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"--") { i=i+1; }
+    eğer argc>i+1 { ver mt_hata("HATA uniq [-c] [dosya]"); }
+    değişken fd: tam64=0;
+    eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
     eğer fd<0 { ver mt_hata("HATA uniq dosya"); }
-    değişken p: tam64 = mt_ayir(MT_BLOK+2*MT_SATIR_SINIRI);
+    değişken p: tam64=mt_ayir(MT_BLOK+2*MT_SATIR_SINIRI);
     eğer p==0 { ver mt_hata("HATA uniq bellek"); }
-    değişken o: MtOkuyucu = mt_okuyucu(fd,p);
-    değişken satir: tam64 = p+MT_BLOK;
-    değişken onceki: tam64 = satir+MT_SATIR_SINIRI;
-    değişken onceki_boy: tam64 = -1;
-    değişken n: tam64 = mt_siradaki(&değişken o,satir);
+    değişken o: MtOkuyucu=mt_okuyucu(fd,p);
+    değişken satir: tam64=p+MT_BLOK;
+    değişken onceki: tam64=satir+MT_SATIR_SINIRI;
+    değişken onceki_boy: tam64=0;
+    değişken adet: tam64=0;
+    değişken n: tam64=mt_siradaki(&değişken o,satir);
     iken n>0 {
-        değişken boy: tam64 = mt_icerik_boyu(satir,n);
-        eğer mt_karsilastir(satir,boy,onceki,onceki_boy)!=0 {
-            eğer değil mt_satir_yaz(satir,boy) { ver mt_hata("HATA uniq yazma"); }
+        değişken boy: tam64=mt_icerik_boyu(satir,n);
+        eğer adet==0 veya mt_karsilastir(satir,boy,onceki,onceki_boy)!=0 {
+            eğer adet>0 ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
             mt_kopyala(onceki,satir,boy); onceki_boy=boy;
+            adet=0;
         }
+        adet=adet+1;
         n=mt_siradaki(&değişken o,satir);
     }
     eğer n<0 { ver mt_hata("HATA uniq okuma veya satir siniri"); }
+    eğer adet>0 ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
     ver mt_bitir(0);
 }

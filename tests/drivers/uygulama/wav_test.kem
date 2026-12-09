@@ -1,0 +1,27 @@
+kullan drivers::ses::wav::{ WavPcm, wav_coz };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8, yaz_le16, yaz_le32 };
+
+işlev wav_imza(b: Dizi<dtam8>,o: tam32,s: metin) {
+    değişken i: tam32=0;
+    iken i<4 { yaz_u8(b,o+i,metin_bayt(s,i) olarak tam64); i=i+1; }
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(56);
+    wav_imza(b,0,"RIFF"); yaz_le32(b,4,48); wav_imza(b,8,"WAVE");
+    wav_imza(b,12,"JUNK"); yaz_le32(b,16,1);
+    wav_imza(b,22,"fmt "); yaz_le32(b,26,16); yaz_le16(b,30,1);
+    yaz_le16(b,32,1); yaz_le32(b,34,48000); yaz_le32(b,38,96000);
+    yaz_le16(b,42,2); yaz_le16(b,44,16);
+    wav_imza(b,46,"data"); yaz_le32(b,50,2);
+    eşleş wav_coz(b) {
+        hata(e) => { ver 1; }
+        tamam(w) => {
+            eğer w.kanallar!=1 veya w.hiz!=48000 veya w.bit!=16 veya w.bas!=54 veya w.boy!=2 { ver 2; }
+        }
+    }
+    yaz_le32(b,50,3);
+    eşleş wav_coz(b) { tamam(w) => { ver 3; } hata(e) => { } }
+    yaz_le32(b,50,2); yaz_le16(b,42,4);
+    eşleş wav_coz(b) { tamam(w) => { ver 4; } hata(e) => { } }
+    ver 0;
+}

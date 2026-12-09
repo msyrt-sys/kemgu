@@ -6,7 +6,7 @@ from fat_yazici import MERHABA,NOT,KAYDIR
 from psf_kahin import screendump,kabuk_goruntu,karsilastir
 
 def keys(c):
-    special={'/':('7',True),'.':('slash',False),' ':('spc',False),'\n':('ret',False),'ğ':('bracket_left',False),'ç':('dot',False),'ş':('semicolon',False),'İ':('apostrophe',True),'i':('apostrophe',False),'ı':('i',False)}
+    special={'/':('7',True),'.':('slash',False),':':('slash',True),' ':('spc',False),'\n':('ret',False),'ğ':('bracket_left',False),'ç':('dot',False),'ş':('semicolon',False),'İ':('apostrophe',True),'i':('apostrophe',False),'ı':('i',False)}
     return special.get(c,(c.lower(),c.isupper()))
 
 def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):

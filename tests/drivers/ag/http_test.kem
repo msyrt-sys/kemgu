@@ -23,5 +23,13 @@ işlev main() -> tam32 {
     eşleş http_goreli("/%C0%AFgizli") { tamam(y)=>{ver 18;} hata(e)=>{} }
     eşleş http_goreli("/bozuk%C3") { tamam(y)=>{ver 19;} hata(e)=>{} }
     eşleş http_goreli("/kodlu%2Fayirac") { tamam(y)=>{ver 20;} hata(e)=>{} }
+    eşleş http_url("http://[::1]:8080/dosya") {
+        hata(e) => { ver 21; }
+        tamam(u) => {
+            eğer u.port!=8080 veya değil metin_esit(u.ad,"::1") veya değil metin_esit(u.yetkili,"[::1]:8080") { ver 22; }
+        }
+    }
+    eşleş http_url("http://[fe80::1/dosya") { tamam(u) => { ver 23; } hata(e) => { } }
+    eşleş http_url("http://[2001::g]/dosya") { tamam(u) => { ver 24; } hata(e) => { } }
     ver 0;
 }

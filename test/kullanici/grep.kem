@@ -1,21 +1,94 @@
 kullan stdlib::regex::{ Regex, derle, eslesir };
 
-işlev grep_oku(r: &değişken Regex,fd: tam64) -> tam64 {
-    değişken p: tam64 = mt_ayir(MT_BLOK+MT_SATIR_SINIRI+1);
+yapı GrepAyar { numara: mantıksal; duyarsiz: mantıksal; ters: mantıksal; }
+yapı GrepSinif { met: metin; son: tam32; }
+
+işlev grep_bayt(s: metin,i: tam32) -> tam32 {
+    eğer i>=metin_uzunluk(s) { ver -1; }
+    ver (metin_bayt(s,i) olarak tam32)&255;
+}
+işlev grep_diger(k: tam32) -> tam32 {
+    eğer k>=65 ve k<=90 { ver k+32; }
+    eğer k>=97 ve k<=122 { ver k-32; }
+    ver k;
+}
+
+işlev grep_sinif(s: metin,bas: tam32) -> GrepSinif {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=bas+1;
+    eğer grep_bayt(s,i)==94 { i=i+1; }
+    değişken ilk: mantıksal=doğru;
+    değişken harfler: Dizi<tam32> = [];
+    iken i<n {
+        değişken a: tam32=grep_bayt(s,i);
+        eğer a==93 ve değil ilk {
+            değişken son: metin=metin_kes(s,bas,i-bas);
+            için h: harfler { son=metin_birlestir(son,kod_metin(h)); }
+            ver GrepSinif {met:metin_birlestir(son,"]"),son:i+1};
+        }
+        ilk=yanlış;
+        i=i+1;
+        eğer a==92 ve i<n { a=grep_bayt(s,i); i=i+1; }
+        değişken b: tam32=a;
+        eğer grep_bayt(s,i)==45 ve i+1<n ve grep_bayt(s,i+1)!=93 {
+            b=grep_bayt(s,i+1);
+            i=i+2;
+        }
+        değişken k: tam32=a;
+        eğer k<65 { k=65; }
+        iken k<=b ve k<=122 {
+            değişken ters: tam32=grep_diger(k);
+            eğer ters!=k ve (ters<a veya ters>b) { dizi_ekle(harfler,ters); }
+            k=k+1;
+        }
+    }
+    // Kapanmayan sınıfı mevcut Regex ayrıştırıcısı reddeder.
+    ver GrepSinif {met:metin_kes(s,bas,n-bas),son:n};
+}
+
+işlev grep_duyarsiz(s: metin) -> metin {
+    değişken met: metin="";
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken k: tam32=grep_bayt(s,i);
+        eğer k==91 {
+            değişken sinif: GrepSinif=grep_sinif(s,i);
+            met=metin_birlestir(met,sinif.met);
+            i=sinif.son;
+        } değilse {
+            değişken bas: tam32=i;
+            i=i+1;
+            eğer k==92 ve i<metin_uzunluk(s) { k=grep_bayt(s,i); i=i+1; }
+            değişken ters: tam32=grep_diger(k);
+            değişken ozel: mantıksal=i-bas==2 ve (k==68 veya k==87 veya k==83 veya
+                k==100 veya k==119 veya k==115 veya k==110 veya k==116 veya k==114);
+            eğer k!=ters ve değil ozel {
+                met=metin_birlestir(metin_birlestir(metin_birlestir(metin_birlestir(met,"["),kod_metin(k)),kod_metin(ters)),"]");
+            } değilse { met=metin_birlestir(met,metin_kes(s,bas,i-bas)); }
+        }
+    }
+    ver met;
+}
+
+işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {
+    değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI+1);
     eğer p==0 { ver mt_hata("HATA grep bellek"); }
-    değişken o: MtOkuyucu = mt_okuyucu(fd,p);
-    değişken satir: tam64 = p+MT_BLOK;
-    değişken bulundu: mantıksal = yanlış;
-    değişken n: tam64 = mt_siradaki(&değişken o,satir);
+    değişken o: MtOkuyucu=mt_okuyucu(fd,p);
+    değişken satir: tam64=p+MT_BLOK;
+    değişken bulundu: mantıksal=yanlış;
+    değişken n: tam64=mt_siradaki(&değişken o,satir);
+    değişken sira: tam64=1;
     iken n>0 {
-        değişken boy: tam64 = mt_icerik_boyu(satir,n);
+        değişken boy: tam64=mt_icerik_boyu(satir,n);
         sis_bayt_koy(satir+boy,0);
-        değişken metin_degeri: metin = sis_dize(satir);
+        değişken metin_degeri: metin=sis_dize(satir);
         eğer (metin_uzunluk(metin_degeri) olarak tam64)!=boy { ver mt_hata("HATA grep NUL bayti"); }
-        eğer eslesir(r,metin_degeri) {
+        eğer eslesir(r,metin_degeri)!=ayar.ters {
             bulundu=doğru;
+            eğer ayar.numara ve (değil mt_yaz(tam_metin(sira)) veya değil mt_bayt_yaz(58)) { ver mt_hata("HATA grep yazma"); }
             eğer değil mt_satir_yaz(satir,boy) { ver mt_hata("HATA grep yazma"); }
         }
+        sira=sira+1;
         n=mt_siradaki(&değişken o,satir);
     }
     eğer n<0 { ver mt_hata("HATA grep okuma veya satir siniri"); }
@@ -24,14 +97,37 @@ işlev grep_oku(r: &değişken Regex,fd: tam64) -> tam64 {
 }
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc<2 veya argc>3 { ver mt_hata("HATA grep desen [dosya]"); }
-    değişken desen: metin = sis_argv(argv,1);
+    değişken i: tam64=1;
+    değişken a: GrepAyar=GrepAyar {numara:yanlış,duyarsiz:yanlış,ters:yanlış};
+    değişken secenek: mantıksal=doğru;
+    iken i<argc ve secenek {
+        değişken s: metin=sis_argv(argv,i);
+        eğer metin_uzunluk(s)<2 veya metin_bayt(s,0)!=45 { secenek=yanlış; }
+        değilse {
+            i=i+1;
+            eğer mt_arg_esit(s,"--") { secenek=yanlış; }
+            değilse {
+                değişken j: tam32=1;
+                iken j<metin_uzunluk(s) {
+                    değişken k: tam32=grep_bayt(s,j);
+                    eğer k==110 { a.numara=doğru; }
+                    değilse eğer k==105 { a.duyarsiz=doğru; }
+                    değilse eğer k==118 { a.ters=doğru; }
+                    değilse { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
+                    j=j+1;
+                }
+            }
+        }
+    }
+    eğer argc<i+1 veya argc>i+2 { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
+    değişken desen: metin=sis_argv(argv,i);
     eğer metin_uzunluk(desen)>128 { ver mt_hata("HATA grep desen siniri"); }
-    değişken fd: tam64 = 0;
-    eğer argc==3 { fd=mt_fd(sis_argv(argv,2)); }
+    eğer a.duyarsiz { desen=grep_duyarsiz(desen); }
+    değişken fd: tam64=0;
+    eğer argc==i+2 { fd=mt_fd(sis_argv(argv,i+1)); }
     eğer fd<0 { ver mt_hata("HATA grep dosya"); }
     eşleş derle(desen) {
         hata(e) => { ver mt_hata("HATA grep desen"); }
-        tamam(r) => { değişken gecici: Regex = r; ver grep_oku(&değişken gecici,fd); }
+        tamam(r) => { değişken gecici: Regex=r; ver grep_oku(&değişken gecici,fd,a); }
     }
 }

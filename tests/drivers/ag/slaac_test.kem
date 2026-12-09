@@ -1,0 +1,31 @@
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_yaz, ip6_herkes, ip6_yaz, ip6_yerel };
+kullan drivers::ag::icmp6::{ icmp6_imzala };
+kullan drivers::ag::bayt::{ ag_y8, ag_y32 };
+kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak_bayt;
+
+işlev main() -> tam32 {
+    değişken ra: Dizi<dtam8> = bayt_sifir(110);
+    değişken yerel: Ip6Adres=ip6_yerel(0x110017005452);
+    değişken kaynak: Ip6Adres=ip6_yerel(0x010017595102);
+    // int(IPv6Address("2001:db8:1234:56::")) >> 64
+    değişken onek: Ip6Adres=Ip6Adres {ust:0x20010db812340056,alt:0};
+    ip6_yaz(ra,0x010017595102,0x010000003333,kaynak,ip6_herkes(),58,255,48);
+    ag_y8(ra,70,3); ag_y8(ra,71,4); ag_y8(ra,72,64); ag_y8(ra,73,64);
+    ag_y32(ra,74,3600); ag_y32(ra,78,900);
+    ip6_adres_yaz(ra,86,onek);
+    icmp6_imzala(ra,134,48);
+    eşleş slaac_ra_oku(ra,102,yerel) {
+        hiç => { ver 1; }
+        değer(k) => { eğer k.ust!=onek.ust veya k.gecerli!=3600 veya k.tercih!=900 { ver 2; } }
+    }
+    ag_y8(ra,72,63); icmp6_imzala(ra,134,48);
+    eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 3; } hiç => { } }
+    ag_y8(ra,72,64); ag_y8(ra,73,128); icmp6_imzala(ra,134,48);
+    eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 4; } hiç => { } }
+    ag_y8(ra,73,64); ag_y32(ra,78,4000); icmp6_imzala(ra,134,48);
+    eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 5; } hiç => { } }
+    ag_y32(ra,78,900); ag_y8(ra,71,0); icmp6_imzala(ra,134,48);
+    eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 6; } hiç => { } }
+    ver 0;
+}

@@ -1,0 +1,74 @@
+// durum <metin> { desen|desen) komut; *) komut; }
+işlev durum_bayt(s: metin,i: tam32) -> tam32 {
+    eğer i<0 veya i>=metin_uzunluk(s) { ver -1; }
+    ver (metin_bayt(s,i) olarak tam32)&255;
+}
+
+işlev durum_kenar(s: metin,a: tam32,b: tam32) -> metin {
+    değişken ilk: tam32=a;
+    değişken son: tam32=b;
+    iken ilk<son ve (durum_bayt(s,ilk)==32 veya durum_bayt(s,ilk)==9) { ilk=ilk+1; }
+    iken son>ilk ve (durum_bayt(s,son-1)==32 veya durum_bayt(s,son-1)==9) { son=son-1; }
+    ver metin_kes(s,ilk,son-ilk);
+}
+
+// Yıldız sıfır ya da daha çok, soru işareti bir UTF-8 karakteri tüketir.
+işlev durum_adim(s: metin,i: tam32) -> tam32 {
+    değişken p: tam32=i+1;
+    iken (durum_bayt(s,p)&192)==128 { p=p+1; }
+    ver p;
+}
+işlev durum_esles(ad: metin,desen: metin) -> mantıksal {
+    değişken i: tam32=0;
+    değişken j: tam32=0;
+    değişken yildiz: tam32=-1;
+    değişken tekrar: tam32=0;
+    iken i<metin_uzunluk(ad) {
+        değişken k: tam32=durum_bayt(desen,j);
+        eğer k==42 {
+            j=j+1; yildiz=j; tekrar=i;
+        } değilse eğer k==63 {
+            i=durum_adim(ad,i); j=j+1;
+        } değilse eğer k==durum_bayt(ad,i) {
+            i=i+1; j=j+1;
+        } değilse eğer yildiz>=0 {
+            tekrar=durum_adim(ad,tekrar); i=tekrar; j=yildiz;
+        } değilse { ver yanlış; }
+    }
+    iken durum_bayt(desen,j)==42 { j=j+1; }
+    ver j==metin_uzunluk(desen);
+}
+
+genel işlev durum_sec(s: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n ve durum_bayt(s,i)!=123 { i=i+1; }
+    eğer i==n veya durum_bayt(s,n-1)!=125 { ver hata("durum <metin> { desen) komut; }"); }
+    değişken ad: metin=durum_kenar(s,0,i);
+    i=i+1; n=n-1;
+    değişken secilen: metin="";
+    iken i<n {
+        iken i<n ve (durum_bayt(s,i)==32 veya durum_bayt(s,i)==9) { i=i+1; }
+        eğer i==n { ver tamam(secilen); }
+        değişken eslesti: mantıksal=yanlış;
+        değişken kapali: mantıksal=yanlış;
+        iken i<n ve değil kapali {
+            değişken bas: tam32=i;
+            iken i<n ve durum_bayt(s,i)!=124 ve durum_bayt(s,i)!=41 ve durum_bayt(s,i)!=59 { i=i+1; }
+            eğer i==n veya durum_bayt(s,i)==59 { ver hata("durum desen kapanisi"); }
+            değişken desen: metin=durum_kenar(s,bas,i);
+            eğer metin_uzunluk(desen)==0 { ver hata("durum bos desen"); }
+            eslesti=eslesti veya durum_esles(ad,desen);
+            kapali=durum_bayt(s,i)==41;
+            i=i+1;
+        }
+        eğer değil kapali { ver hata("durum desen kapanisi"); }
+        değişken bas: tam32=i;
+        iken i<n ve durum_bayt(s,i)!=59 { i=i+1; }
+        değişken komut: metin=durum_kenar(s,bas,i);
+        eğer metin_uzunluk(komut)==0 { ver hata("durum bos komut"); }
+        eğer eslesti ve metin_uzunluk(secilen)==0 { secilen=komut; }
+        i=i+1;
+    }
+    ver tamam(secilen);
+}

@@ -13,8 +13,12 @@ işlev maske_gecerli(m: tam64) -> mantıksal {
     ver v == 0;
 }
 genel işlev bmp_coz(b: Dizi<dtam8>) -> sonuç<Bmp, metin> {
-    değişken n: tam64 = dizi_boyut(b) olarak tam64;
-    eğer n < 54 { ver hata("kisa"); }
+    ver bmp_baslik(b,dizi_boyut(b) olarak tam64);
+}
+
+// Akış okuyucusu ilk 66 baytı ve dosyanın ölçülen boyunu verir.
+genel işlev bmp_baslik(b: Dizi<dtam8>, n: tam64) -> sonuç<Bmp, metin> {
+    eğer n < 54 veya dizi_boyut(b)<54 { ver hata("kisa"); }
     eğer oku_u8(b, 0) != 66 veya oku_u8(b, 1) != 77 { ver hata("imza"); }
     değişken dib: tam64 = oku_le32(b, 14); değişken ofset: tam64 = oku_le32(b, 10);
     eğer dib < 40 veya dib > n - 14 veya ofset < 14 + dib veya ofset > n { ver hata("baslik"); }
@@ -27,7 +31,7 @@ genel işlev bmp_coz(b: Dizi<dtam8>) -> sonuç<Bmp, metin> {
     eğer sik != 0 ve (sik != 3 veya bpp != 32) { ver hata("sikistirma"); }
     değişken r: tam64 = 16711680; değişken g: tam64 = 65280; değişken m: tam64 = 255;
     eğer sik == 3 {
-        eğer n < 66 veya ofset < 66 veya (dib != 40 ve dib < 52) { ver hata("maskeler kisa"); }
+        eğer n < 66 veya dizi_boyut(b)<66 veya ofset < 66 veya (dib != 40 ve dib < 52) { ver hata("maskeler kisa"); }
         r = oku_le32(b, 54); g = oku_le32(b, 58); m = oku_le32(b, 62);
         eğer değil maske_gecerli(r) veya değil maske_gecerli(g) veya değil maske_gecerli(m) veya (r & g) != 0 veya (r & m) != 0 veya (g & m) != 0 { ver hata("maskeler"); }
     }
@@ -44,16 +48,29 @@ işlev renk_bileseni(v: tam64, m: tam64) -> tam32 {
     iken (maske & 1) == 0 { maske = maske >> 1; deger = deger >> 1; }
     ver ((deger * 255) / maske) olarak tam32;
 }
+genel işlev bmp_satir_ofset(b: Bmp,y: tam32) -> tam64 {
+    eğer y<0 veya y>=b.yukseklik { ver -1; }
+    değişken satir: tam32=y;
+    eğer değil b.yukaridan { satir=b.yukseklik-1-y; }
+    ver (b.ofset olarak tam64)+(satir olarak tam64)*(b.adim olarak tam64);
+}
+
+işlev bmp_ham_renk(b: Bmp,veri: Dizi<dtam8>,o: tam32) -> tam32 {
+    değişken ham: tam64=(oku_u8(veri,o) olarak tam64)|((oku_u8(veri,o+1) olarak tam64)<<8)|((oku_u8(veri,o+2) olarak tam64)<<16);
+    eğer b.bpp==32 { ham=ham|((oku_u8(veri,o+3) olarak tam64)<<24); }
+    ver (renk_bileseni(ham,b.kirmizi)<<16)|(renk_bileseni(ham,b.yesil)<<8)|renk_bileseni(ham,b.mavi);
+}
+
+genel işlev bmp_satir_renk(b: Bmp,veri: Dizi<dtam8>,bas: tam32,x: tam32) -> tam32 {
+    eğer x<0 veya x>=b.genislik veya bas<0 veya bas>dizi_boyut(veri)-b.adim { ver -1; }
+    ver bmp_ham_renk(b,veri,bas+x*(b.bpp/8));
+}
+
 // bmp_coz ile doğrulanmış bir görüntüden tek piksel al.
 genel işlev bmp_renk(b: Bmp,x: tam32,y: tam32) -> tam32 {
-    eğer x < 0 veya y < 0 veya x >= b.genislik veya y >= b.yukseklik { ver -1; }
-    değişken satir: tam32 = y;
-    eğer değil b.yukaridan { satir=b.yukseklik-1-y; }
-    değişken o: tam32 = b.ofset + satir * b.adim + x * (b.bpp / 8);
-    değişken ham: tam64 = (oku_u8(b.veri, o) olarak tam64) | ((oku_u8(b.veri, o + 1) olarak tam64) << 8) | ((oku_u8(b.veri, o + 2) olarak tam64) << 16);
-    eğer b.bpp == 32 { ham = ham | ((oku_u8(b.veri, o + 3) olarak tam64) << 24); }
-    değişken renk: tam32 = (renk_bileseni(ham, b.kirmizi) << 16) | (renk_bileseni(ham, b.yesil) << 8) | renk_bileseni(ham, b.mavi);
-    ver renk;
+    değişken satir: tam64=bmp_satir_ofset(b,y);
+    eğer x<0 veya x>=b.genislik veya satir<0 veya satir+(b.adim olarak tam64)>(dizi_boyut(b.veri) olarak tam64) { ver -1; }
+    ver bmp_ham_renk(b,b.veri,(satir olarak tam32)+x*(b.bpp/8));
 }
 genel işlev bmp_ciz(c: Cerceve, veri: Dizi<dtam8>, x: tam32, y: tam32) -> sonuç<tam32, metin> {
     eğer değil cerceve_gecerli(c) { ver hata("cerceve"); }

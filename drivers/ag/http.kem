@@ -1,3 +1,4 @@
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel işlev http_satir_sonu(once: tam32,son: tam32) -> mantıksal { ver once==13 ve son==10; }
@@ -190,12 +191,27 @@ genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<8 veya n>2048 veya değil http_es(s,0,7,"http://",yanlış) { ver hata("http URL"); }
     değişken i: tam32=7;
-    iken i<n ve http_bayt(s,i)!=47 ve http_bayt(s,i)!=63 ve http_bayt(s,i)!=35 ve http_bayt(s,i)!=58 {
-        değişken c: tam32=http_harf(http_bayt(s,i));
-        eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); } i=i+1;
+    değişken ad: metin="";
+    eğer http_bayt(s,i)==91 {
+        i=i+1;
+        iken i<n ve http_bayt(s,i)!=93 { i=i+1; }
+        eğer i==n { ver hata("IPv6 adresi"); }
+        ad=http_kes(s,8,i);
+        eşleş ip6_metin_oku(ad) {
+            hiç => { ver hata("IPv6 adresi"); }
+            değer(ip) => { }
+        }
+        i=i+1;
+    } değilse {
+        iken i<n ve http_bayt(s,i)!=47 ve http_bayt(s,i)!=63 ve http_bayt(s,i)!=35 ve http_bayt(s,i)!=58 {
+            değişken c: tam32=http_harf(http_bayt(s,i));
+            eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
+            i=i+1;
+        }
+        eğer i==7 veya i>260 { ver hata("sunucu adi"); }
+        ad=http_kes(s,7,i);
     }
-    eğer i==7 veya i>260 { ver hata("sunucu adi"); }
-    değişken ad: metin=http_kes(s,7,i); değişken port: tam64=80;
+    değişken port: tam64=80;
     eğer i<n ve http_bayt(s,i)==58 {
         i=i+1; değişken bas: tam32=i;
         iken i<n ve http_bayt(s,i)>=48 ve http_bayt(s,i)<=57 { i=i+1; }
