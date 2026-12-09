@@ -1,6 +1,57 @@
 işlev sa_iki(n: tam64) -> metin { eğer n < 10 { ver metin_birlestir("0",tam_metin(n)); } ver tam_metin(n); }
+işlev sa_iki_oku(m: metin,i: tam32) -> tam64 {
+    değişken a: tam32=(metin_bayt(m,i) olarak tam32)-48;
+    değişken b: tam32=(metin_bayt(m,i+1) olarak tam32)-48;
+    eğer a<0 veya a>9 veya b<0 veya b>9 { ver -1; }
+    ver (a*10+b) olarak tam64;
+}
+işlev sa_alarm_saniye(m: metin) -> tam64 {
+    değişken n: tam32=metin_uzunluk(m);
+    eğer (n!=5 ve n!=8) veya metin_bayt(m,2)!=58 { ver -1; }
+    değişken h: tam64=sa_iki_oku(m,0);
+    değişken d: tam64=sa_iki_oku(m,3);
+    değişken s: tam64=0;
+    eğer n==8 {
+        eğer metin_bayt(m,5)!=58 { ver -1; }
+        s=sa_iki_oku(m,6);
+    }
+    eğer h<0 veya h>23 veya d<0 veya d>59 veya s<0 veya s>59 { ver -1; }
+    ver h*3600+d*60+s;
+}
+işlev sa_rtc(p: tam64) -> tam64 {
+    eğer sis_saat(p)!=0 { ver -1; }
+    ver sis_alan(p,3)*3600+sis_alan(p,4)*60+sis_alan(p,5);
+}
+işlev sa_bekle(kip: metin,hedef: metin,p: tam64) -> tam64 {
+    eğer kag_esit(kip,"geri") {
+        değişken saniye: tam64=kag_sayi(hedef,86400);
+        eğer saniye<1 { kag_satir("HATA geri sayim 1..86400 saniye"); ver 2; }
+        değişken son: tam64=sis_tik()+saniye*100;
+        kag_satir(metin_birlestir("SAAT GERI ",tam_metin(saniye)));
+        iken sis_tik()<son { eğer sis_uyu(100)!=0 { ver 3; } }
+        kag_satir("SAAT BITTI");
+        ver 0;
+    }
+    eğer değil kag_esit(kip,"alarm") { ver 2; }
+    değişken hedef_sn: tam64=sa_alarm_saniye(hedef);
+    eğer hedef_sn<0 { kag_satir("HATA alarm saat:dakika[:saniye]"); ver 2; }
+    değişken bas: tam64=sa_rtc(p);
+    eğer bas<0 { kag_satir("HATA RTC"); ver 3; }
+    değişken sure: tam64=(hedef_sn+86400-bas)%86400;
+    kag_satir(metin_birlestir("SAAT ALARM ",hedef));
+    değişken gecti: tam64=0;
+    iken gecti<sure {
+        eğer sis_uyu(100)!=0 { ver 3; }
+        değişken an: tam64=sa_rtc(p);
+        eğer an<0 { kag_satir("HATA RTC"); ver 3; }
+        gecti=(an+86400-bas)%86400;
+    }
+    kag_satir("SAAT ALARM CALDI");
+    ver 0;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken p: tam64 = malloc(56) olarak tam64;
+    eğer argc==3 ve p!=0 { ver sa_bekle(sis_argv(argv,1),sis_argv(argv,2),p); }
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"metin") {
         eğer p==0 veya sis_saat(p)!=0 { ver 2; }
         sis_metin(tam_metin(sis_alan(p,0))); sis_metin("-"); sis_metin(sa_iki(sis_alan(p,1))); sis_metin("-");

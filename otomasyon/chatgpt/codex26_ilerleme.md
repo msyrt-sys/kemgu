@@ -77,3 +77,8 @@
 
 - `hesap <ifade>` parantez, işlem önceliği ve üç basamaklı sabit noktalı ondalık hesaplama yapar. `hesap gecmis` FAT32'deki başarılı işlemleri gösterir. Var olan süreç yükü için argümansız ve `uzun` çağrıları korunur.
 - C ve self-host gerçek konuklarında pozitif ve negatif ondalık, sıfıra bölme, hassasiyet reddi ve kalıcı geçmiş geçti. Girdiyi sabit ifadeye çeviren sabotaj iki derleyicide kırmızı verdi.
+
+## Bölüm 15 — Saat
+
+- `baslat saat geri 2` kesme tıklarına göre geri sayar. `baslat saat alarm 09:42:18` RTC hedefinde uyarı verir. Saat biçimi ve aralıkları denetlenir.
+- C ve self-host QEMU'da geçersiz saat, geri sayımın süresi ve alarm anındaki QMP RTC doğrulandı. Geri sayım beklemesini kaldıran sabotaj iki derleyicide süre kapısında kırmızı verdi.
