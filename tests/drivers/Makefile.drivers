@@ -524,3 +524,13 @@ calistir_dalga30_armmedya:
 
 _calistir_dalga30_armmedya: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga30_armmedya_kahin.py
+
+.PHONY: test_dalga30 _test_dalga30
+test_dalga30:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _test_dalga30
+
+_test_dalga30: $(X86_KAHIN_ON) _calistir_dalga30_arm6 _calistir_dalga30_armmedya calistir_bm_x86_belge15
+	@for kapi in dhcp dns cgi iso zip fat usbnet sanal dizi tuzak oku ozet takvim bul; do \
+		bash tests/drivers/dalga30_x86.sh "$$kapi" || exit $$?; \
+	done
+	@python3 tools/codex/dalga27_kilavuz.py

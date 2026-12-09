@@ -459,3 +459,29 @@ bozulan davranışa verdiği sonucu kaydeder.
 | Ek 3 | ext2 sayaç farkı kaydını kapatma | C/self-host. Dört fark kayboldu. |
 | Ek 4 | ARM geri döngü RX baytını her pingde artırma | C/self-host. RX 296 yerine 298 bayt. |
 | Ek 5 | Kabuk kırpmasını geçme ve ELF diliminde son baytı atlama | C/self-host. Komut ikamesi ve numara sütunu ayrı ayrı kırmızı. |
+
+## Dalga 30
+
+QEMU sütununda C bootstrap ve self-host turları ayrı çekirdek veya
+kullanıcı programı ile çalışır. Değişikliklerin tamamı ölçümden sonra
+geri alındı.
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+| --- | --- | --- |
+| 1 | Yenilemeye DHCP NAK döndürme | İki QEMU turunda yenileme beklenen ACK ile eşleşmedi. |
+| 2 | DNS yanıtında RA biti açıldı | İki turda Python sorgucusu yanlış özyineleme bayrağını gördü. |
+| 3 | CGI çıktı sınırı gevşetildi | İki turda Python istemcisi 413 yerine betik çıktısı aldı. |
+| 4 | ISO büyük uçlu sektör adedi farklılığı kabul edildi | İki turda bozuk birim bağlandı. |
+| 5 | ZIP saklı girdi CRC32 denetimi atlandı | İki turda bozuk girdi reddedilmedi. |
+| 6 | FAT12 tek indisinin dört bitlik kaydırması kaldırıldı | İki turda çok sektörlü dosya bağımsız imajla eşleşmedi. |
+| 7 | Aynı MAC ile USB dönüşünde statik IPv4 geri yüklenmedi | İki turda yeniden takma sonrası adres eşleşmesi kırmızı. |
+| 8 | Yeni sanal konsol öncekinin ortamını devraldı | İki turda yalıtım denetimi önceki konsolun değerini gördü. |
+| 9 | Dizi döngüsü yalnız ilk öğeyi aldı | İki turda ikinci ve üçüncü döngü satırları eksik. |
+| 10 | İşlev erken dönüşte yürüyüşü durdurmadı | İki turda atlanması gereken satırlar yazıldı. |
+| 11 | Dosyanın son LF'siz satırı atlandı | İki turda son satır eksik. |
+| 12 | SHA-256 ilk tur sabiti değişti | İki turda konuk özeti GNU sha256sum ile eşleşmedi. |
+| 13 | Ayın ilk haftası bir gün kaydırıldı | İki turda Python takvim modeliyle sütunlar farklı. |
+| 14 | `-yeni` karşılaştırması tersine çevrildi | İki turda GNU find beklenen yeni dosya yerine eski dosya geldi. |
+| 15 | ARM Echo kimliği eşitlik denetimi tersine çevrildi | İki turda geçerli ICMPv6 yankısı zaman aşımına uğradı. |
+| 16 | ARM PCM çıkışı sıfırlandı ve ayrı turda çizgi rengi bir bit değişti | İki derleyicide WAV kaydında ölçülebilir PCM yoktu ve ayrı turlarda QMP piksel farkı görüldü. |
+| 17 | Kılavuzdaki doğrulanmış DHCP örneğinin adresi değiştirildi | Konak örnek eşleme denetimi yeni satırı reddetti. |

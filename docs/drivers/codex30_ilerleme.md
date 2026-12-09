@@ -189,3 +189,12 @@
   üretildi.
 - Geçici kılavuz kopyasındaki DHCP havuz adresi değiştirilince örnek
   eşleme denetimi kopyayı reddetti.
+
+## 18. Sabotaj ve teslim
+
+- 1–17. bölümün bozma sonuçları `belgeler/KEMGU_OS_Sabotaj_Envanteri.md`
+  altında toplandı. Çalışma zamanı ve kâhin değişiklikleri bölümlere
+  göre ayrı commitlerde tutuldu.
+- `make -f tests/drivers/Makefile.drivers test_dalga30` bölüm
+  kapılarını ve kılavuz eşlemesini toplar. Tam takımın ölçüm
+  kaydı ve ek havuz sonuçları aşağıda tutulur.
