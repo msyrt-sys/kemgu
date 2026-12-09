@@ -32,3 +32,50 @@ görüntü kaydırma kapısı iki derleyiciyle birer kez geçti.
 
 ARM gzip olumsuz fikstüründe CRC32 değiştirilirken ISIZE alanı
 korundu. Böylece iki derleyicide de beklenen CRC32 hatası ölçüldü.
+
+## Kabuk derleme belleği
+
+`calistir_derleme_olcum`, `d10e36fd` sürümünde self-host kabuk
+derlemesi için 364.740 KiB tepe RSS ölçtü. Sabit sınır 360.816 KiB.
+Tek başına üç tekrarda 364.604, 364.612 ve 364.612 KiB ölçüldü.
+En büyük iki IR işlevi her Unicode kaydı için ayrı dizi ekleme
+ifadeleri üreten büyük ve küçük harf tablolarıydı.
+
+Tablo sabit boylu UTF-8 kayıtlarına dönüştürüldü. Harf dönüşümü
+eşleme dizisini kurmadan ikili arama yapıyor. Eski ve yeni veri
+çıktısındaki 1.525 üst ve 1.433 alt eşleme birebir karşılaştırıldı.
+Unicode, Türkçe harf ve yol karşılaştırma sınır testleri C ve
+self-host ile geçti. Düzenleme sonrası kabuk derlemesinde C
+63.320 KiB, self-host 309.080 KiB tepe RSS ölçüldü.
+
+## ARM TCP kapatma kâhinindeki sıra
+
+Yerel eş TCP RST gönderdiğinde ilk seri sorgu ağ kartının
+çerçeveyi işlemesinden önce dönebiliyordu. Kâhin etkin bağlantıyı
+ve dinleyicileri doğruladıktan sonra RST gönderiyor ve yalnız
+dinleyici satırları kalana kadar sınırlı süreyle sorguluyor.
+Düzeltmeyle ARM ağ kapısı tek başına üç kez C ve self-host ile geçti.
+
+## Tam takım ölçüm tekrarları
+
+Ara 15, ara 20 ve bölüm 19'un ilk tam takımı farklı sabit çalışma
+ağaçlarında eşzamanlı koştu. X86 NTP/PS2 ve ARM CNTV/SMP
+ölçümlerinin kırmızı turları aşağıdaki hedeflerle tekrarlandı.
+Teslim sürümünün iki tam takımı sırayla ve sekiz iş yuvasıyla koştu.
+
+- 15 koşumundaki `calistir_bm_x86_acilis_suresi` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 15 koşumundaki `calistir_bm_x86_ntp` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 15 koşumundaki `calistir_bm_x86_smp_bellek` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 15 koşumundaki `calistir_x86_erken_gop` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 20 koşumundaki `calistir_arm_smp` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 20 koşumundaki `calistir_arm_smp_kilit` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 20 koşumundaki `calistir_arm_zaman_orani` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+- 20 koşumundaki `calistir_bm_x86_ps2_irq_self` tek başına tekrarlandı. Üç rc değeri 0, 0, 0.
+
+## IPv6 kâhinindeki bekleme yarışı
+
+Toplu koşumda ilk DAD çerçevesi telde görüldükten hemen sonra konuk
+arayüzünün aday öneki henüz yayımlanmamış olabiliyordu. Kâhin önce
+yayımlanan öneki gördükten sonra DAD sonucunu bekler. HTTP kâhininde
+kılavuza alınan örnek için Host başlığı da aynı adresle karşılaştırılır.
+Düzeltmeden sonra IPv6 kapısı tek başına ardışık üç koşumda geçti.

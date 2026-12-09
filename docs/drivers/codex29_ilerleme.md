@@ -254,6 +254,28 @@ Davranış sabotajları C ve self-host QEMU kâhinlerinde kırmızıya
 döndü. Bölüm 18'de değişen kaynak kılavuzdu. Her denemeden sonra
 kaynak geri alındı.
 
+### Tam takım ve teslim denetimleri
+
+- Bölüm 19'un ilk tam takımı rc 2, 241 kapı, 40 dk 06 sn. Kırmızı kapılar `calistir_arm_smp`, `calistir_bm_x86_kabuk_tahliye`, `calistir_bm_x86_ps2_irq_self`.
+- `3be88bf22016` teslim kaynaklarında aynı test sırasıyla iki ardışık
+  `SUREC_PARALEL=0 make -j8 --output-sync=target test_tumu_olcum` koştu.
+  ARM ağ kâhininin RST beklemesi ayrı sürücü takımında `32e6c137`
+  sürümüyle doğrulandı.
+- Unicode tablosu düzenlemesinden önceki koşum rc 2, 241 kapı, 32 dk 10 sn. Kırmızı kapılar `calistir_derleme_olcum`.
+- Birinci teslim koşumu rc 0, 241 kapı, 32 dk 06 sn. Kırmızı kapı yok.
+  Zaman bütçesi uyarıları `calistir_bm_x86_cok_surec_cocuk` (472.923 sn > 408 sn), `calistir_bm_x86_boru` (199.215 sn > 179 sn), `calistir_bm_x86_belge15` (142.027 sn > 142 sn).
+- İkinci teslim koşumu rc 0, 240 kapı, 31 dk 21 sn. Kırmızı kapı yok.
+  Zaman bütçesi uyarıları `calistir_bm_x86_cok_surec_cocuk` (472.111 sn > 408 sn), `calistir_bm_x86_boru` (199.064 sn > 179 sn).
+  Hazır `build/kernel.elf` nedeniyle Make UART derleme önkoşulunu
+  yeniden çalıştırmadı. Aynı teslim çalışma ağacında ayrıca çalıştırılan
+  `calistir_uart_merhaba_bare_metal` rc 0 verdi.
+- Ayrı `test_dalga29` takımı 18 çift derleyicili QEMU kapısını ve
+  kılavuz denetimini kapsadı. 36 örnek 33 kâhine eşlendi.
+- Derleme ölçeği kapısı kabuk için self-host tepe RSS
+  değerini 309.080 KiB ölçtü. Sınır 360.816 KiB.
+- Sürücü takımı, kapı haritası ve seçici denetimi geçti. 40 C
+  dosyasında sıfır uyarı, 928 kaynakta sıfır T045 ihlali ölçüldü.
+
 ## Ek 1 ve 20. bölüm — IPv6 DNS
 
 - `cozumle6 ad DNS-adresi` bağlantı-yerel IPv6 DNS eşine AAAA
