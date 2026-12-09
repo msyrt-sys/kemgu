@@ -175,3 +175,16 @@
 - Sondan seçim zorla son kayda kaydırılınca iki kâhin de
   `!-3` çıktısındaki yanlış komutu yakaladı (rc=1).
   Kaynak geri alındı ve iki tur yeniden geçti.
+
+## 13. Düzenleyicide onaylı değiştirme ve çoklu geçmiş
+
+- `Ctrl+H` ile bütün eşleşmeler tek adımda veya her eşleşme
+  ayrı onaylanarak değiştirilebilir. Esc komut alanındaki
+  `u N` ve `y N` mevcut 64 adımlık geçmişi kullanır.
+- İki x86 QEMU turunda GOP kareleri arama imlecini, atlanan
+  ve onaylanan sonuçları, iki adımlı geri alma/yinelemeyi ve
+  iptali doğruladı. Bağımsız FAT okuyucusu kaydı doğruladı.
+  Mevcut pano birim kapısı da geçti.
+- H tuşu değiştirme yapacak şekilde bozulunca iki kâhin de
+  ilk atlamadaki piksel farkını yakaladı (rc=1). Kaynak geri
+  alındı ve iki tur yeniden geçti.

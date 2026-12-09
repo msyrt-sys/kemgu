@@ -1051,6 +1051,21 @@ calistir -x /ev/veri/iz.ks
 calistir -x /ev/veri/dur.ks
 ```
 
+### Düzenleyicide onaylı değiştirme
+
+x86 düzenleyicisinde `Ctrl+H` aranan metni ve yeni metni alır.
+`2` bütün eşleşmeleri tek adımda değiştirir. `3` eşleşmeleri
+baştan sona gösterir. `E` etkin eşleşmeyi değiştirir, `H`
+atlar, Esc kalan eşleşmeleri olduğu gibi bırakır.
+Onaylanan her değiştirme ayrı bir geçmiş adımıdır. Esc ile
+komut alanını açıp `u 2` ile iki adımı geri alın veya `y 2`
+ile iki adımı yineleyin. Ctrl+Z ve Ctrl+Y tek adım işler.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_duzelt_kahin.py -->
+```text
+calistir /ev/bin/duzenle.elf /ev/veri/duz.txt
+```
+
 ### Zamanlanmış işler
 
 `zamanla` komutu verilen dakika geçince bir kez yürütür. Dakika
@@ -1132,7 +1147,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `goster` | goster &lt;BMP veya PNG&gt; 24 veya 32 bit BMP ve 8 bit RGB veya RGBA PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
