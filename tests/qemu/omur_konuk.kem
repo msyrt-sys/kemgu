@@ -1,0 +1,62 @@
+// Aynı süreç ısınma ve ölçüm turlarında aynı kaynakları edinip iade eder.
+çıplak işlev om_yaz(p: tam64,i: tam64,v: tam64) {
+    değişken a: *tam64=(p+i*8) olarak *tam64;
+    *a=v;
+}
+işlev om_surec(yol: metin,p: tam64) -> tam64 {
+    om_yaz(p,0,sis_metin_adres("cocuk")); om_yaz(p,1,0);
+    değişken pid: tam64=sis_baslat(yol,p);
+    eğer pid<1 veya sis_bekle(pid,p+32)<0 { ver 11; }
+    eğer sis_alan(p+32,0)!=0 veya sis_alan(p+32,1)!=0 { ver 12; }
+    ver 0;
+}
+işlev om_dosya(yol: metin,p: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,11);
+    eğer fd<0 { ver 21; }
+    eğer sis_bayt_yaz(fd,65)!=1 veya sis_kapat(fd)!=0 { ver 22; }
+    fd=sis_ac(yol,0);
+    eğer fd<0 veya sis_oku(fd,p,1)!=1 veya sis_bayt_al(p)!=65 veya sis_kapat(fd)!=0 { ver 23; }
+    eğer sis_sil(yol)!=0 veya sis_ac(yol,0)!= -2 { ver 24; }
+    ver 0;
+}
+işlev om_tcp(dinle: tam64,p: tam64) -> tam64 {
+    değişken a: tam64=kag_bagla_sureli("127.0.0.1",39090,1,1000);
+    eğer a<0 { ver 31; }
+    değişken b: tam64=sis_kabul(dinle);
+    eğer b<0 { ver 32; }
+    eğer sis_soket_secenek(b,4,1000)!=0 veya sis_soket_secenek(a,4,1000)!=0 { ver 33; }
+    eğer sis_bayt_yaz(a,65)!=1 veya sis_oku(b,p,1)!=1 veya sis_bayt_al(p)!=65 { ver 34; }
+    eğer sis_yazmayi_kapat(a)!=0 veya sis_oku(b,p,1)!=0 { ver 35; }
+    eğer sis_yazmayi_kapat(b)!=0 veya sis_oku(a,p,1)!=0 { ver 36; }
+    eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 37; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"cocuk") { ver 0; }
+    eğer argc!=4 { ver 2; }
+    değişken kip: metin=sis_argv(argv,1);
+    değişken n: tam64=kag_sayi(sis_argv(argv,2),1000);
+    değişken hedef: metin=sis_argv(argv,3);
+    eğer n<1 { ver 2; }
+    değişken p: tam64=kag_ayir(128);
+    eğer p==0 { ver 3; }
+    değişken l: tam64= -1;
+    eğer kag_esit(kip,"tcp") {
+        l=sis_soket(1);
+        eğer l<0 veya sis_baglan_dinle(l,39090,2)!=0 veya sis_soket_secenek(l,4,1000)!=0 { ver 30; }
+    }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken r: tam64=2;
+        eğer kag_esit(kip,"surec") { r=om_surec(hedef,p); }
+        değilse eğer kag_esit(kip,"dosya") { r=om_dosya(hedef,p); }
+        değilse eğer l>=0 { r=om_tcp(l,p); }
+        eğer r!=0 { kag_satir(metin_birlestir("OMUR HATA ",tam_metin(i))); ver r; }
+        i=i+1;
+        // Sekiz girişli TCP tablosunda dört saniyelik TIME_WAIT doğal olarak dolar.
+        eğer l>=0 ve i<n ve sis_uyu(550)!=0 { ver 39; }
+    }
+    eğer l>=0 ve sis_kapat(l)!=0 { ver 38; }
+    kag_satir(metin_birlestir(metin_birlestir(metin_birlestir("OMUR ",kip)," "),tam_metin(n)));
+    ver 0;
+}

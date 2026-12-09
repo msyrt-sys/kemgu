@@ -56,3 +56,8 @@
 - ARM, DTB'den QEMU fw_cfg'yi bulur. RAMFB varsa 640×400 XRGB8888 çerçeve tamponunu kurar ve PL011 kabuk çıktısını PSF16 glifleriyle ekrana yazar.
 - C ve self-host ile QEMU KVM'de Türkçe komut, çıktı ve istemin pikselleri bağımsız PSF modeliyle eşleşti. RAMFB'siz açılışta PL011 kabuğu geçti.
 - Ön plan rengini değiştiren sabotaj iki derleyicide de piksel kâhininde kırmızı verdi.
+
+## Bölüm 11 — Kaynak ömrü
+
+- x86 QEMU kâhini gerçek süreç, FAT32 ve 127.0.0.1 TCP işlemlerini çalıştırır. QMP üzerinden canlı heap'i, boş çerçeveyi, süreç ve soket tablolarını karşılaştırır.
+- C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. ARM için 1.000 çevrim kapısı açık.
