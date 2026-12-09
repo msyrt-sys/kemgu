@@ -254,3 +254,14 @@
 - ARM işine zorla uid 0 verilince iki kâhin de yanlış
   `onplan` çıktısını yakaladı (rc=1). Kaynak geri alındı.
   Dört x86 hesap/izin gerileme kapısı da geçti.
+
+## 18. Kullanıcı kılavuzu ve Dalga 31 takım kapısı
+
+- Kılavuzdaki 18 Dalga 31 örnek bloğu, komutların tam
+  satırlarını çalıştıran QEMU kâhinlerine bağlı. Kılavuz
+  denetimi bütün dalgalarda 72 blok ve 68 kâhin buldu.
+- `make -f tests/drivers/Makefile.drivers test_dalga31`
+  15 x86, 2 ARM ve 10 birim kapısını iki derleyiciyle çalıştırır.
+  QEMU yardım çıktısını ve kılavuz eşlemesini de denetler.
+- Kılavuzun geçici kopyasındaki `nvme0` örneği `nvme99` oldu.
+  Konak denetimi tam komut satırını kâhinde bulamadı (rc=1).

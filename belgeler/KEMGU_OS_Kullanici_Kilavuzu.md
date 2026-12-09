@@ -1155,6 +1155,72 @@ zamanla listele
 zamanla iptal 2
 ```
 
+### x86 hesapları ve disk araçları
+
+Hesap tablosu yokken yerel kabukta ilk hesap eklenebilir.
+`kullanici listele` kimlik alanlarını gösterir. Parola
+özetleri ve tuzlar sistem veri bölümünde saklanır.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_kullanici_kahin.py -->
+```text
+kullanici listele
+kullanici sil bora
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
+```text
+kullanici ekle ada 1000 42 /ev
+sahiplik 1000:42 /mnt/a/sahip
+kip 600 /mnt/a/sahip
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_giris_kahin.py -->
+```text
+giris ada
+kimlik
+cikis
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_yonetici_kahin.py -->
+```text
+yonetici kimlik; kimlik
+```
+
+Boş QEMU disk imajında `bolumle olustur` 512 baytlık sektör
+numarası ile uzunluk çiftlerini alır. Birincil ve yedek GPT
+başlıkları ile bölüm tablosunu doğrulamak için `listele`
+kullanın. Biçimleme komutları bağlı olmayan veri bölümü ister.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bolumle_kahin.py -->
+```text
+bolumle olustur nvme0 2048 65536 131072 98304
+bolumle listele nvme0
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bicimle_kahin.py -->
+```text
+bicimle fat32 nvme0p1
+bicimle ext2 nvme0p2
+```
+
+`ayna kur` eş kapasiteli iki PCI VirtIO blok aygıtında ayna
+kurar. İlk üyeden ikinciye kopyalar. `ayna durum` etkin
+üyelerin bit maskesini gösterir. Ayrılan ilk üye yeniden
+takıldıktan sonra `ayna esitle 0` güncel üyeden geri yükler.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ayna_kahin.py -->
+```text
+ayna kur
+ayna durum
+ayna esitle 0
+```
+
+Dalga 31 kapılarını iki derleyiciyle çalıştırın.
+
+```bash
+make -f tests/drivers/Makefile.drivers test_dalga31
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
