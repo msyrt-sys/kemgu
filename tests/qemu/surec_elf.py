@@ -26,7 +26,7 @@ SAYFA = 4096
 ORTAK = (
     "runtime/kem_heap.kem",
     "runtime/kem_dizi_genis.kem",
-    "runtime/mimari/x86_64/kem_metin_elf.kem",
+    "runtime/mimari/x86_64/kullanici/kem_metin_elf.kem",
     "runtime/kullanici/x86_64/kem_sis.kem",
     "runtime/kullanici/x86_64/kem_ag.kem",
     "runtime/kullanici/x86_64/kem_basla.kem",

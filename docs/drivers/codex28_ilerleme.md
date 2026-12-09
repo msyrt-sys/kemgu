@@ -188,6 +188,11 @@
 - Kapı konuk sayaç medyanını 40 ms ile sınırlar. Erken yol
   kapatılınca C 118,36 ms ve self-host 116,97 ms ile sınırı aştı.
 
+## Ara tam takım 15
+
+- Çıkış 0, 241 kapı, 19 dk 47 sn. Kırmızı yok.
+- Bu takım `cfc6cc65` ağacında çalıştı.
+
 ## 16. Daha
 
 - `daha` bir metin dosyasını 20 satırlık sayfalarda gösterir.
@@ -281,6 +286,14 @@
   Düzenleyicide numara sütunu ve satıra gitme bu simgeyi kullanır.
 - x86 komut ikamesinde boşlukla çevrili Türkçe metin iki
   derleyicide doğrulandı. ARM betik ve ağ yolları da çalıştı.
+  x86 düzenleyici kapısı iki derleyicide onar QEMU açılışını
+  tamamladı.
 - Kırpma özgün metni döndürdüğünde iki x86 konuk da komut
   hatası verdi. ELF dilimi son baytı kopyalamadığında
   iki düzenleyici numara sütununda piksel kâhinini geçemedi.
+
+- Birleşik çıplak metal kapısı, kullanıcı ELF'i metin
+  birimini x86 çekirdek kaynakları arasında sınıflandırdı.
+  Birim `runtime/mimari/x86_64/kullanici` altına taşındı.
+  Kullanıcı ELF kapıları birimi ölçüyor. Çekirdek yapısal
+  paritesi yeniden 42/42 geçti.
