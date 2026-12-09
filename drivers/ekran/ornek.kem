@@ -1,0 +1,13 @@
+kullan drivers::ekran::cerceve::{ Cerceve, dikdortgen_doldur };
+kullan drivers::ekran::cizim::{ cizgi, daire };
+kullan drivers::ekran::psf::{ PsfFont };
+kullan drivers::ekran::yazi::{ metin_ciz };
+
+// İki mimarinin çizim örneği aynı kırpma, şekil ve PSF yolunu kullanır.
+genel işlev ciz_resim(c: Cerceve,f: PsfFont) {
+    dikdortgen_doldur(c,9,13,41,26,0xf56132);
+    cizgi(c,-8,19,85,19,0x70ff81);
+    cizgi(c,110,16,78,48,0x107fff);
+    daire(c,72,57,17,0x00cacc);
+    metin_ciz(c,f,6,84,"KEMGU",0xfafaec,0);
+}

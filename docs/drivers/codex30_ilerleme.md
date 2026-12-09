@@ -166,3 +166,17 @@
   RS, NS/NA, yanlış atlama sınırı, /63 reddi, DAD çakışması, SLAAC adresi
   ve hatalı yankı kimliğini doğruladı. Kimlik eşitliği tersine
   çevrilince iki geçerli yankı zaman aşımına uğradı. Kaynak geri alındı.
+
+## 16. ARM ses ve çizim
+
+- `cal` ARM'da modern virtio-sound MMIO çıkışından 8 veya 16 bit PCM
+  WAV çalar. Çalma DMA'sı aygıt sıfırlanıp kuyruğu bırakınca iade edilir.
+  `ekran ciz` RAMFB'ye x86 örneğiyle aynı çizim yordamını uygular.
+- İki derleyicide RAMFB'nin 128×112 bölgesi bağımsız Python modeliyle
+  piksel piksel eşleşti. QEMU WAV kaydı 1500 Hz ve %75 düzeyde 4500
+  tepe genliği verdi. Bozuk WAV, geçersiz düzey ve aygıtsız açılış
+  denetlendi. Ortak yordamın x86 çizim kapısı iki derleyicide yeşil.
+- PCM örnekleri sıfırlanınca WAV çıkışı, çizgi rengi bir bit
+  değişince piksel karşılaştırması iki derleyicide kırmızı oldu.
+  Kaynaklar geri alındı. QEMU'nun WAV arka ucu giriş sesi açamadı
+  uyarısı verdi. Kapı çıkış sinyalini ölçer.

@@ -1,8 +1,7 @@
-kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, dikdortgen_doldur, piksel_oku };
-kullan drivers::ekran::cizim::{ cizgi, daire };
+kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
+kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
-kullan drivers::ekran::psf::{ PsfFont, psf_coz };
-kullan drivers::ekran::yazi::{ metin_ciz };
+kullan drivers::ekran::psf::{ psf_coz };
 
 işlev ciz_dikey(c: Cerceve,p: tam64,y: tam32,mx: tam32,my: tam32) -> mantıksal {
     değişken i: tam32=0;
@@ -50,14 +49,6 @@ işlev ciz_pencere(c: Cerceve,p: tam64) -> tam64 {
     }
     ver 0;
 }
-işlev ciz_resim(c: Cerceve,f: PsfFont) {
-    dikdortgen_doldur(c,9,13,41,26,0xf56132);
-    cizgi(c,-8,19,85,19,0x70ff81);
-    cizgi(c,110,16,78,48,0x107fff);
-    daire(c,72,57,17,0x00cacc);
-    metin_ciz(c,f,6,84,"KEMGU",0xfafaec,0);
-}
-
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc!=1 { ver 2; }
     değişken p: tam64=kag_ayir(128*4);
