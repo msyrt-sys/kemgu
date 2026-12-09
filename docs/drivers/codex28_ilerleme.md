@@ -170,3 +170,15 @@
   ve yazma isteği reddedildi. Bağlanan bölüm değişmedi.
 - Sembolik bağlantı çözümü kaldırılınca iki konuk da göreli
   bağlantıda dosya içeriği yerine hata üretti.
+
+## 15. ARM açılış süresi
+
+- Bölümlenmiş disk doğrulanınca kesmeler ve zamanlayıcı kurulur,
+  ardından FAT kabuğuna geçilir. Bölümlenmemiş disk ve disksiz
+  açılış mevcut tanı dizisini çalıştırır.
+- Beşer KVM açılışında, çekirdek girişinden ilk isteme konuk
+  medyanı C'de 112,75 → 10,77 ms, self-host'ta 115,05 → 12,96 ms.
+  QEMU başlatılmasından ilk isteme konak medyanı sırasıyla
+  213,47 → 111,68 ms ve 224,51 → 122,43 ms.
+- Kapı konuk sayaç medyanını 40 ms ile sınırlar. Erken yol
+  kapatılınca C 118,36 ms ve self-host 116,97 ms ile sınırı aştı.
