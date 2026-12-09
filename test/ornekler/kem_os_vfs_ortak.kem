@@ -3,7 +3,6 @@ kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sekto
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir };
-kullan drivers::ortak::bayt::{ imza_esit };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
@@ -912,6 +911,14 @@ işlev kb_betik_adimi(s: metin,islevli: mantıksal) -> sonuç<KbBetikAdimi,metin
     ver tamam(KbBetikAdimi {tur:t,komut:metin_kes(s,ayr,n-ayr),hedef:-1,girdi:[],burada:yanlış});
 }
 
+işlev kb_etiket_esit(b: Dizi<dtam8>,ofs: tam32,s: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i<metin_uzunluk(s) {
+        eğer oku_u8(b,ofs+i)!=((metin_bayt(s,i) olarak tam32)&255) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
 yapı KbBurada { komut: metin; girdi: Dizi<dtam8>; var_mi: mantıksal; son: tam32; }
 işlev kb_burada_oku(s: metin,b: Dizi<dtam8>,bas: tam32,destek: mantıksal) -> sonuç<KbBurada,metin> {
     değişken bos: Dizi<dtam8> = [];
@@ -939,7 +946,7 @@ işlev kb_burada_oku(s: metin,b: Dizi<dtam8>,bas: tam32,destek: mantıksal) -> s
                 eğer son==dizi_boyut(b) veya oku_u8(b,son)==10 {
                     değişken l: tam32 = son-satir;
                     eğer l>0 ve oku_u8(b,son-1)==13 { l=l-1; }
-                    eğer l==en ve imza_esit(b,satir,etiket) {
+                    eğer l==en ve kb_etiket_esit(b,satir,etiket) {
                         değişken veri: Dizi<dtam8> = dizi_olustur(satir-bas);
                         j=bas;
                         iken j<satir { dizi_ekle(veri,dizi_al(b,j)); j=j+1; }
