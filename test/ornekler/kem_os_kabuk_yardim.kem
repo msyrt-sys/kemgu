@@ -28,6 +28,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hata_durdur",aciklama:"İçinde çalıştığı betiğin kalanını ilk hatada durdurur."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"zamanla",aciklama:"zamanla dakika komut bir iş ekler. zamanla listele bekleyenleri gösterir, zamanla iptal numara işi siler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ayarla",aciklama:"ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"koşul",aciklama:"koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kosul",aciklama:"koşul komutunun ASCII yazımı."});

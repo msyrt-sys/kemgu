@@ -1034,6 +1034,20 @@ calistir -x /ev/veri/iz.ks
 calistir -x /ev/veri/dur.ks
 ```
 
+### Zamanlanmış işler
+
+`zamanla` komutu verilen dakika geçince bir kez yürütür. Dakika
+en çok iki ondalık basamak alır. Komut ilk kaydedildiği dizinde,
+oturumun yürütme anındaki ortamıyla çalışır. Oturum kapanınca
+bekleyen işler silinir. Aynı oturumda 16 iş bekleyebilir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_zaman_kahin.py -->
+```text
+zamanla 0.01 echo vakit
+zamanla listele
+zamanla iptal 2
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1068,6 +1082,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
 | `hata_durdur` | İçinde çalıştığı betiğin kalanını ilk hatada durdurur. |
+| `zamanla` | zamanla dakika komut bir iş ekler. zamanla listele bekleyenleri gösterir, zamanla iptal numara işi siler. |
 | `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
 | `kosul` | koşul komutunun ASCII yazımı. |

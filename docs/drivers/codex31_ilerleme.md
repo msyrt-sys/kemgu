@@ -153,3 +153,14 @@
   24 geçici yol `build` dışına taşındı. Ham ölçüm
   `build/d31-ara10.log`, `build/d31-ara10-zaman.tsv` ve
   `build/d31-ara10.sonuc` içinde.
+
+## 11. Zamanlanmış işler
+
+- `zamanla` bir işe numara ve monoton süre sonu atar.
+  `listele` ve `iptal` oturumun iş kuyruğunu kullanır. İş,
+  giriş bekleyen kabukta kaydedildiği dizinde bir kez yürütülür.
+- İki x86 QEMU turunda konak saati 0,6 ve 3 saniyelik
+  işleri ölçtü. Kâhin iptal, geçersiz süre, çalışma dizini
+  ve son ortam değerinin dosyaya yazılmasını doğruladı.
+- Süre sonu hemen dolmuş sayılınca her iki kâhin erken
+  yürütmeyi yakaladı (rc=1). Kaynak geri alındı ve iki tur geçti.

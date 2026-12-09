@@ -1343,6 +1343,7 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
 }
 küresel değişken ks_yonetim: tam64 = 0;
 
+yapı KbZamanliIs { no: tam64; bitis: tam64; kom: metin; cwd: metin; }
 yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
@@ -1350,6 +1351,7 @@ yapı KsKabukSureci {
     isler: Dizi<tam64>; duraklar: Dizi<tam64>; son_is: tam64;
     islevler: Dizi<KbIslev>; islev_derinligi: tam32;
     donuyor: mantıksal;
+    zamanli: Dizi<KbZamanliIs>; zaman_no: tam64;
     tuzak_int: metin; tuzak_cikis: metin; tuzak_etkin: mantıksal; tuzak_kesildi: mantıksal;
 }
 
@@ -6350,6 +6352,94 @@ işlev kb_yonetici(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: me
     ver r;
 }
 
+işlev kb_zaman_tik(m: metin) -> tam64 {
+    değişken i: tam32=0; değişken dakika: tam64=0; değişken kesir: tam64=0;
+    değişken n: tam32=metin_uzunluk(m);
+    iken i<n ve metin_bayt(m,i)!=46 {
+        değişken b: tam32=metin_bayt(m,i) olarak tam32;
+        eğer b<48 veya b>57 { ver 0; }
+        dakika=dakika*10+((b-48) olarak tam64);
+        eğer dakika>1440 { ver 0; }
+        i=i+1;
+    }
+    eğer i==0 { ver 0; }
+    eğer i<n {
+        i=i+1;
+        değişken bas: tam32=i;
+        iken i<n {
+            değişken b: tam32=metin_bayt(m,i) olarak tam32;
+            eğer b<48 veya b>57 veya i-bas==2 { ver 0; }
+            kesir=kesir*10+((b-48) olarak tam64); i=i+1;
+        }
+        eğer i==bas { ver 0; }
+        eğer i-bas==1 { kesir=kesir*10; }
+    }
+    eğer dakika==1440 ve kesir!=0 { ver 0; }
+    ver dakika*6000+kesir*60;
+}
+
+işlev kb_zamanla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken satir: metin=kb_yazi_kirp(arg);
+    değişken ayr: tam32=kd_bosluk(satir);
+    değişken alt: metin=kd_bas(satir,ayr);
+    değişken kom: metin=kb_yazi_kirp(kd_kalan(satir,ayr));
+    eğer bm_esit(alt,"listele") ve metin_uzunluk(kom)==0 {
+        için is: p.zamanli {
+            eğer is.no!=0 { ekran_cift_yaz(metin_birlestir(kd_tamsayi("ZAMANLA",is.no),metin_birlestir(" ",is.kom))); }
+        }
+        ver tamam(doğru);
+    }
+    değişken i: tam32=0; değişken bos: tam32=-1;
+    değişken no: tam64=kd_sayi_arg(kom);
+    iken i<dizi_boyut(p.zamanli) {
+        değişken is: KbZamanliIs=dizi_al(p.zamanli,i);
+        eğer is.no==0 { bos=i; }
+        değilse eğer bm_esit(alt,"iptal") ve is.no==no {
+            dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:""});
+            ekran_cift_yaz(kd_tamsayi("ZAMANLA iptal",no)); ver tamam(doğru);
+        }
+        i=i+1;
+    }
+    eğer bm_esit(alt,"iptal") { ver hata("zamanla is bulunamadi"); }
+    değişken tik: tam64=kb_zaman_tik(alt);
+    eğer tik==0 veya metin_uzunluk(kom)==0 { ver hata("zamanla <dakika> <komut> | listele | iptal <no>"); }
+    eğer bos<0 ve i>=16 { ver hata("zamanla dolu"); }
+    p.zaman_no=p.zaman_no+1;
+    değişken kayit: KbZamanliIs=KbZamanliIs {no:p.zaman_no,bitis:kem_tik_oku()+tik,kom:kom,cwd:d.cwd};
+    eğer bos<0 { dizi_ekle(p.zamanli,kayit); }
+    değilse { dizi_yaz(p.zamanli,bos,kayit); }
+    ekran_cift_yaz(kd_tamsayi("ZAMANLA kayit",kayit.no));
+    ver tamam(doğru);
+}
+
+işlev kb_zaman_hazir(p: &değişken KsKabukSureci) -> tam32 {
+    eğer dizi_boyut(p.zamanli)==0 { ver -1; }
+    değişken simdi: tam64=kem_tik_oku();
+    değişken i: tam32=0; değişken sec: tam32=-1; değişken son: tam64=simdi; değişken no: tam64=0;
+    iken i<dizi_boyut(p.zamanli) {
+        değişken is: KbZamanliIs=dizi_al(p.zamanli,i);
+        eğer is.no!=0 ve (is.bitis<son veya (is.bitis==son ve (no==0 veya is.no<no))) {
+            sec=i; son=is.bitis; no=is.no;
+        }
+        i=i+1;
+    }
+    ver sec;
+}
+
+işlev kb_zaman_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
+            h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
+    değişken i: tam32=kb_zaman_hazir(p);
+    eğer i<0 { ver yanlış; }
+    değişken is: KbZamanliIs=dizi_al(p.zamanli,i);
+    dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:""});
+    değişken cwd: metin=d.cwd; değişken kod: tam64=p.son_kod;
+    d.cwd=is.cwd;
+    ekran_cift_yaz(kd_tamsayi("ZAMANLA calisti",is.no));
+    eşleş komut(d,p,is.kom,x,xb,indeks,h,tr) { hata(e)=>{kabuk_hata(e);} tamam(v)=>{} }
+    d.cwd=cwd; p.son_kod=kod;
+    ver doğru;
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -6380,6 +6470,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer p.betik_derinligi==0 veya metin_uzunluk(arg)>0 { ver hata("hata_durdur betik icinde argumansiz"); }
         p.betik_dur=doğru; ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"zamanla") { ver kb_zamanla(d,p,arg); }
     eğer bm_esit(cmd,"kaynak") {
         eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(xs) => {
             eğer dizi_boyut(xs)!=1 { ver hata("kaynak <betik>"); }
@@ -6933,7 +7024,7 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             }
         }
     }
-    değişken tanim: mantıksal=bm_esit(ad,"takma") veya bm_esit(ad,"tuzak");
+    değişken tanim: mantıksal=bm_esit(ad,"takma") veya bm_esit(ad,"tuzak") veya bm_esit(ad,"zamanla");
     değişken ham: metin=satir;
     eğer değil tanim {
         değişken karsilik: metin=kb_ortam_oku(p.takmalar,ad);
@@ -7061,6 +7152,7 @@ işlev ks_sanal_gec(yerler: Dizi<KsSanalKonsol>,yeni: tam32,ke: &değişken Kabu
 işlev ks_oturum_temizle(p: &değişken KsKabukSureci,ke: &değişken KabukEkran,
     yerler: Dizi<KsSanalKonsol>,satir: &değişken SatirDuzenleyici) {
     p.ortam=[]; p.disari=[]; p.takmalar=[]; p.islevler=[]; p.son_kod=0; p.son_is=0;
+    p.zamanli=[]; p.zaman_no=0;
     p.tuzak_int=""; p.tuzak_cikis=""; p.son_program.var=yanlış; p.son_program.sicak=yanlış;
     değişken s: SatirDuzenleyici=satir_yeni(); s.sinir=64; s.kod_siniri=1024;
     güvensiz { *satir=s; }
@@ -7094,7 +7186,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,islevler:[],islev_derinligi:0,donuyor:yanlış,
-        tuzak_int:"",tuzak_cikis:"",tuzak_etkin:yanlış,tuzak_kesildi:yanlış};
+        zamanli:[],zaman_no:0,tuzak_int:"",tuzak_cikis:"",tuzak_etkin:yanlış,tuzak_kesildi:yanlış};
     // Kabuk ve ön plan süreci fiziksel klavyeyi sırayla okur.
     değişken hid_tampon: Dizi<TusHamOlay> = hid_ham_tampon();
     // Yirmi fiziksel olayın ardına en çok bir yazılımsal tekrar eklenir.
@@ -7149,6 +7241,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ekran_cift_yaz("KABUK_HAZIR");ke_ciz(ke);ke_girdi(ke,satir);
     iken doğru {
         ag_al();
+        eğer d.uid>=0 ve kb_zaman_yurut(d,&değişken p,x,xb,indeks,&değişken h,&değişken tr) {
+            ke_ciz(ke); ke_girdi(ke,satir);
+        }
         eğer bh_hub_olayi() {
             eşleş kd_hub_olayi(d,x,xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
         }
@@ -7158,7 +7253,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         eğer indeks >= 0 {
             eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
             bh_olaylar();
-            iken bh_durum(0) == 1 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
+            iken bh_durum(0) == 1 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
                 değişken kos: mantıksal = yanlış;
                 eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ke_arka_girdi(ke,satir,&değişken im);
@@ -7168,14 +7263,14 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
         } değilse eğer ps2_kesme_etkin() {
             bh_olaylar();
-            iken ks_etkin_mi() ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
+            iken ks_etkin_mi() ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
                 değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
                 ke_arka_girdi(ke,satir,&değişken im);
                 kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 eğer değil kos { ks_hlt(); }
             }
             eğer değil ks_etkin_mi() {
-                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() {
+                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
                     ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 }
             }
@@ -7189,7 +7284,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 { yoklanan=ps2_bekle(); }
+            iken yoklanan < 0 ve kb_zaman_hazir(&değişken p)<0 { yoklanan=ps2_bekle(); }
         }
         değişken olay_sayisi: tam32 = 0;
         değişken adet: tam32 = 0;
