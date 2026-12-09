@@ -1,4 +1,6 @@
-kullan drivers::disk::guid::{ guid_coz };
+kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
+kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
+kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
 kullan drivers::uygulama::kullanici::{ Kullanici, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::takvim::{ takvim_ay, tarih_bicim };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
@@ -5900,6 +5902,97 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     } }
 }
 
+işlev kd_bicim_aygit_no(ad: metin) -> tam32 {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(ad) ve (metin_bayt(ad,i)<48 veya metin_bayt(ad,i)>57) { i=i+1; }
+    ver kd_sayi_arg(metin_kes(ad,i,metin_uzunluk(ad)-i)) olarak tam32;
+}
+
+işlev kd_bicim_veri(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<dtam8> {
+    değişken parca: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(parca,dizi_al(b,bas+i)); i=i+1; }
+    ver parca;
+}
+
+işlev kd_bicim_yayinla(a: &değişken BlokDonanim,p: DiskBolumu,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken boy: tam32=dizi_boyut(b);
+    eğer boy<4096 veya boy%512!=0 veya ((boy/512) olarak tam64)>p.adet { ver hata("bicimleme bolum siniri"); }
+    // İmza son yazımdadır. Kesilen biçimleme yarım meta veriyi bağlanabilir göstermez.
+    eşleş bd_ham_yaz(a,p.bas,bayt_sifir(4096)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken ofs: tam32=4096;
+    iken ofs<boy {
+        değişken n: tam32=boy-ofs;
+        eğer n>65536 { n=65536; }
+        eşleş bd_ham_yaz(a,p.bas+((ofs/512) olarak tam64),kd_bicim_veri(b,ofs,n)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ofs=ofs+n;
+    }
+    eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_ham_yaz(a,p.bas,kd_bicim_veri(b,0,4096)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver bd_flush(a);
+}
+
+işlev kd_bicim_fat32(p: DiskBolumu,tuz: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer p.bas>4294967295 { ver hata("fat32 gizli sektor araligi"); }
+    değişken ks: tam32=1;
+    iken p.adet/(ks olarak tam64)>1048576 ve ks<128 { ks=ks*2; }
+    eşleş fat32_bicimle(p.adet,ks,"") { hata(e)=>{ver hata(e);} tamam(b)=>{
+        değişken seri: tam64=oku_le32(tuz,0);
+        yaz_le32(b,28,p.bas); yaz_le32(b,3072+28,p.bas);
+        yaz_le32(b,67,seri); yaz_le32(b,3072+67,seri);
+        ver tamam(b);
+    } }
+}
+
+işlev kd_bicim_bolum(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,aygit: metin,fat: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer p.bas<1 veya p.mbr_tur==239 { ver hata("ESP veya gecersiz bolum"); }
+    eğer dizi_boyut(p.tur)>0 {
+        eşleş guid_bicimle(p.tur) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer bm_esit(g,"C12A7328-F81F-11D2-BA4B-00A0C93EC93B") { ver hata("ESP veya gecersiz bolum"); }
+        } }
+    }
+    için k: d.baglar {
+        eğer k.indeks==i ve k.bolum.bas<p.bas+p.adet ve p.bas<k.bolum.bas+k.bolum.adet {
+            ver hata("bicimlenecek bolum bagli");
+        }
+    }
+    değişken veri: Dizi<dtam8> = [];
+    eşleş kd_gpt_tohum(aygit) { hata(e)=>{ver hata(e);} tamam(id)=>{
+        değişken plan: sonuç<Dizi<dtam8>,metin> = hata("bicim");
+        eğer fat { plan=kd_bicim_fat32(p,id); }
+        değilse { plan=ext2_bicimle(p.adet,id,kv_ext2_zaman()); }
+        eşleş plan { hata(e)=>{ver hata(e);} tamam(v)=>{veri=v;} }
+    } }
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken r: sonuç<mantıksal,metin> = kd_bicim_yayinla(&değişken a,p,veri);
+    dizi_yaz(d.aygitlar,i,a);
+    eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer fat { ver kd_bolum_ekle(d,i,p,kd_tur(a),kd_bicim_aygit_no(aygit)); }
+    kd_bag_degisti();
+    ver tamam(doğru);
+}
+
+işlev kd_bicimle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken tur: metin=kd_bas(arg,ayr);
+    değişken fat: mantıksal=bm_esit(tur,"fat32");
+    eğer değil fat ve değil bm_esit(tur,"ext2") { ver hata("bicimle fat32|ext2 <bolum>"); }
+    değişken ad: metin=kd_kalan(arg,ayr);
+    değişken b: tam32=metin_uzunluk(ad)-1;
+    iken b>0 ve metin_bayt(ad,b)!=112 { b=b-1; }
+    eğer b<=0 veya b+1>=metin_uzunluk(ad) { ver hata("bicimle fat32|ext2 <bolum>"); }
+    değişken no: tam64=kd_sayi_arg(metin_kes(ad,b+1,metin_uzunluk(ad)-b-1));
+    değişken aygit: metin=kd_bas(ad,b);
+    eşleş kd_disk_aygiti(d,aygit) { hata(e)=>{ver hata(e);} tamam(i)=>{
+        eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+            için p: ps { eğer (p.no olarak tam64)==no { ver kd_bicim_bolum(d,i,p,aygit,fat); } }
+            ver hata("bicimlenecek bolum bulunamadi");
+        } }
+    } }
+}
+
 işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal) -> sonuç<mantıksal,metin> {
     değişken alan: Dizi<metin> = [];
     eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(v)=>{alan=v;} }
@@ -6014,7 +6107,7 @@ işlev kb_yonetici(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: me
     // Yükseltilmiş çağrı kabuk durumu kuramaz ve program ya da betik başlatamaz.
     değişken uygun: mantıksal=bm_esit(cmd,"kimlik") veya bm_esit(cmd,"sahiplik") veya bm_esit(cmd,"kip") veya
         bm_esit(cmd,"cat") veya bm_esit(cmd,"bagla") veya bm_esit(cmd,"kullanici") veya
-        bm_esit(cmd,"fsck") veya bm_esit(cmd,"sync") veya bm_esit(cmd,"bolumle");
+        bm_esit(cmd,"fsck") veya bm_esit(cmd,"sync") veya bm_esit(cmd,"bolumle") veya bm_esit(cmd,"bicimle");
     eğer değil uygun { ver hata("yonetici komutu desteklenmiyor"); }
     değişken uid: tam32=d.uid;
     d.uid=0;
@@ -6067,6 +6160,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ver tamam(doğru);
     }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log")) { ver hata("EACCES"); }
+    eğer bm_esit(cmd,"bicimle") { ver kd_bicimle(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }

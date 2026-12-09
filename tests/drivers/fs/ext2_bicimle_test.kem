@@ -1,0 +1,25 @@
+kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
+kullan drivers::fs::ext2_bicim::{ ext2_super, ext2_inode, ext2_girdi };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32 };
+kullan drivers::fs::ext2_degisim::{ ext2_kopya };
+
+işlev main() -> tam32 {
+    değişken kimlik: Dizi<dtam8> = bayt_sifir(16);
+    eşleş ext2_bicimle(511,kimlik,0) { hata(e)=>{} tamam(v)=>{ver 1;} }
+    eşleş ext2_bicimle(262145,kimlik,0) { hata(e)=>{} tamam(v)=>{ver 2;} }
+    eşleş ext2_bicimle(131072,kimlik,1767225600) { hata(e)=>{ver 3;} tamam(b)=>{
+        // Python: (64*1024**2)//4096 - 37 == 16347
+        eğer oku_le32(b,1024+12)!=16347 { ver 10; }
+        eşleş ext2_super(ext2_kopya(b,1024,1024),67108864) { hata(e)=>{ver 4;} tamam(s)=>{
+            eğer s.blok_sayisi!=16384 veya s.inode_sayisi!=1024 veya s.blok_boyu!=4096 { ver 5; }
+            eşleş ext2_inode(b,4*4096+128) { hata(e)=>{ver 6;} tamam(i)=>{
+                eğer i.uid!=0 veya i.gid!=0 veya i.kip!=0x4000 veya i.izin!=493 { ver 7; }
+            } }
+            değişken kok: Dizi<dtam8> = ext2_kopya(b,36*4096,4096);
+            eşleş ext2_girdi(s,kok,12) { hata(e)=>{ver 8;} tamam(g)=>{
+                eğer g.inode!=2 veya değil metin_esit(g.ad,"..") veya g.sonraki!=4096 { ver 9; }
+            } }
+        } }
+    } }
+    ver 0;
+}

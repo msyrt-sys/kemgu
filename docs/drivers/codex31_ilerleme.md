@@ -81,3 +81,16 @@
 - Otomatik komut denetimi toplu silmeyi reddetti. İstenen 41
   geçici yol koşumdan önce `build` dışına taşındı.
   Ham ölçüm `build/d31-ara5.log` ve `build/d31-ara5.sonuc` içinde.
+
+## 6. FAT32 ve ext2 biçimleme
+
+- `bicimle fat32|ext2 <bolum>` veri bölümü içinde imzayı son
+  aşamada yazar. ESP ve bağlı bölümler reddedilir. Ext2 biçimleyici
+  4 KiB bloklu, en çok 128 MiB'lık tek grup oluşturur.
+- İki x86 QEMU turunda `fsck.fat -n` ve `e2fsck -fn` imajları
+  önce boşken, sonra konuk her birine dosya yazdıktan sonra denetledi.
+  Bölümün önündeki işaret baytları korundu.
+- Ext2 boş blok sayacı bir artırılınca birim kapısı rc=1 döndü.
+  `e2fsck` ilk turda sayaç tutarsızlığını yazdığı halde rc=0 verdi.
+  Kâhin düzeltme tanısını da denetleyince aynı sabotaj iki QEMU
+  turunda kırmızı oldu. Kaynak geri alındı ve kapılar yeniden geçti.
