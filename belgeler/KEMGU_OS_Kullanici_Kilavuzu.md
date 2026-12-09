@@ -695,6 +695,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
+| `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `goster` | baslat goster &lt;BMP&gt; resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
 | `bul` | baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |

@@ -54,6 +54,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"donanim",aciklama:"donanim aygıtları listeler. donanim kaydet <yol> raporu yazar. donanim gonder <ip> <port> kaydı yollar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"log",aciklama:"log [sayfa] günlük halkasını gösterir. log kaydet <yol> dosyaya yazar. log gonder <ip> <port> bir anlık görüntü yollar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hassasiyet",aciklama:"hassasiyet <1..4> fare hızını ayarlar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ciz",aciklama:"baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın."});
     dizi_ekle(xs,KbYardimKaydi {ad:"goster",aciklama:"baslat goster <BMP> resmi gösterir. Oklarla kaydırın, Q ile çıkın."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesapla",aciklama:"baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar."});

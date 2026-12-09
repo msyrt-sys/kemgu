@@ -108,3 +108,13 @@
   İki turda da PCM dışı biçim başlığı anlamlı hata verdi.
 - PCM biçim denetimi kaldırılınca iki kâhin bozuk dosyanın çalındığını
   gördü. Kaynak geri alındı.
+
+## 10. Çerçeve tamponu çizimi
+
+- Çizgi ve daire API'si mevcut dikdörtgen ve PSF metin çizimiyle
+  birleşti. `baslat ciz` dört biçimi aynı ekranda gösterir.
+- C ve self-host QEMU ekranının tüm RGB baytları bağımsız Python
+  modeliyle eşleşti. Konak kapısı çerçevenin dışında kalan çizgileri,
+  dolgu baytlarını, negatif ve sıfır yarıçapı da sınadı.
+- Daire yarıçapı 17 yerine 16 piksel olunca iki ekran kapısı kırmızıya
+  döndü. Kaynak geri alındı ve iki normal tur geçti.

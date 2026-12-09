@@ -1,0 +1,32 @@
+kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
+kullan drivers::ekran::cizim::{ cizgi, daire };
+
+işlev rengidir(c: Cerceve,x: tam32,y: tam32,renk: tam32) -> mantıksal {
+    eşleş piksel_oku(c,x,y) {
+        hiç => { ver yanlış; }
+        değer(v) => { ver v==renk; }
+    }
+}
+işlev main() -> tam32 {
+    eşleş cerceve_yeni(16,12,68) {
+        hata(e) => { ver 1; }
+        tamam(c) => {
+            cizgi(c,-2147483648,3,2147483647,3,0x123456);
+            değişken x: tam32=0;
+            iken x<16 {
+                eğer değil rengidir(c,x,3,0x123456) veya değil rengidir(c,x,4,0) { ver 2; }
+                x=x+1;
+            }
+            cizgi(c,-1000,-200,-1,-900,0xabcdef);
+            eğer değil rengidir(c,0,0,0) { ver 3; }
+            daire(c,8,7,3,0xfedc01);
+            eğer değil rengidir(c,5,7,0xfedc01) veya değil rengidir(c,8,10,0xfedc01) { ver 4; }
+            eğer değil rengidir(c,8,7,0) { ver 5; }
+            daire(c,8,7,-1,0x102436);
+            eğer değil rengidir(c,8,7,0) { ver 6; }
+            daire(c,8,7,0,0x102436);
+            eğer değil rengidir(c,8,7,0x102436) { ver 7; }
+        }
+    }
+    ver 0;
+}
