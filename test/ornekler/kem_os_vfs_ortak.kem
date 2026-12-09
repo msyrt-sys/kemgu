@@ -1,3 +1,4 @@
+kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
 kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
@@ -111,9 +112,20 @@ işlev kv_iso_aralik(d: &değişken KabukDisk,k: KabukBag,s: IsoBirim,g: DizinGi
     } }
 }
 
+işlev kv_fk_yol(a: &değişken KvExt2Aygit,s: FatKucuk,t: Dizi<dtam8>,yol: metin) -> sonuç<DizinGirdisi,metin> {
+    eşleş yol_bol(yol) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        ver fk_yol(kv_ext2_baglami(a),kv_ext2_okuyucu,s,t,xs);
+    } }
+}
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.fatk { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş fk_tablo(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{
+            ver kv_fk_yol(&değişken a,s,t,y.yol);
+        } }
+    } }
     eşleş k.iso { hiç=>{} değer(s)=>{
         değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
         eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{ver tamam(kv_iso_girdi(g));} }
@@ -152,6 +164,11 @@ işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor
 }
 işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.fatk { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        değişken alan: tam64=kv_ext2_baglami(&değişken a);
+        eşleş fk_tablo(alan,kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{ver fk_oku(alan,kv_ext2_okuyucu,s,t,g,ofs,n);} }
+    } }
     eşleş k.iso { hiç=>{} değer(s)=>{ver kv_iso_aralik(d,k,s,g,ofs,n);} }
     eşleş k.ext2 { hiç => { } değer(s) => {
         değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
@@ -228,6 +245,13 @@ işlev ksv_hata(e: metin) -> tam64 {
 işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_liste(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.fatk { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        değişken alan: tam64=kv_ext2_baglami(&değişken a);
+        eşleş fk_tablo(alan,kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{
+            eşleş kv_fk_yol(&değişken a,s,t,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{ver fk_liste(alan,kv_ext2_okuyucu,s,t,g);} }
+        } }
+    } }
     eşleş k.iso { hiç=>{} değer(s)=>{
         değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
         eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{
@@ -591,6 +615,7 @@ küresel değişken kd_icerik_surumu: tam64=0;
 işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birlestir(s," "),tam_metin(v)); }
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.fatk { hiç=>{} değer(s)=>{ver hata("bolum salt okunur");} }
     eşleş k.iso { hiç=>{} değer(s)=>{ver hata("bolum salt okunur");} }
     eşleş k.ext2 { değer(s) => {
         eğer s.ext4 { ver hata("ext4 salt okunur"); }
@@ -604,6 +629,15 @@ işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,
     ver yazma_izni(k.kayit,k.yazilabilir);
 }
 işlev kd_df_satir(d: &değişken KabukDisk,k: KabukBag) -> sonuç<mantıksal,metin> {
+    eşleş k.fatk { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş fk_tablo(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{
+            değişken bos: tam64=fk_bos(s,t) olarak tam64;
+            değişken adet: tam64=s.adet olarak tam64;
+            değişken satir: metin=kd_tamsayi(metin_birlestir("DF fat ",k.kayit.ad),adet);
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(satir,adet-bos),bos),(s.kume olarak tam64)*512)); ver tamam(doğru);
+        } }
+    } }
     eşleş k.iso { hiç=>{} değer(s)=>{
         değişken satir: metin=kd_tamsayi(metin_birlestir("DF iso ",k.kayit.ad),s.adet);
         ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(satir,s.adet),0),2048)); ver tamam(doğru);

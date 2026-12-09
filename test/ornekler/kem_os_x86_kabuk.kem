@@ -275,7 +275,7 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
     }
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
-yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
+yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
 yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; }
 işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"" }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
@@ -298,7 +298,7 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
                 // Ortak VFS'deki sektör istemi ext2 için FAT verisine ulaşmaz.
                 değişken bpb: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
                     toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
-                dizi_ekle(d.baglar,KabukBag {indeks:indeks,bolum:p,kayit:k,bpb:bpb,ext2:değer(s),iso:hiç,
+                dizi_ekle(d.baglar,KabukBag {indeks:indeks,bolum:p,kayit:k,bpb:bpb,ext2:değer(s),iso:hiç,fatk:hiç,
                     yazilabilir:yazilabilir,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
                 kd_bag_degisti();
                 ver tamam(doğru);
@@ -362,11 +362,68 @@ işlev kd_iso_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,me
             değişken bp: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
                 toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
             d.aygitlar=ys;
-            dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:değer(s),
+            dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:değer(s),fatk:hiç,
                 yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
             kd_bag_degisti(); ekran_cift_yaz(metin_birlestir("ISO BAGLI ",hedef)); ver tamam(doğru);
         } }
     } }
+}
+işlev kd_fk_kur(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,kim: BagBolum,hedef: metin) -> sonuç<mantıksal,metin> {
+    eşleş kd_oku(d,i,p.bas,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş fk_bpb(b,p.adet) { hata(e)=>{ver hata(e);} tamam(s)=>{
+            değişken a: KvExt2Aygit=KvExt2Aygit {disk:*d,indeks:i,bas:p.bas,adet:s.sektor};
+            değişken alan: tam64=kv_ext2_baglami(&değişken a);
+            değişken kok: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
+            eşleş fk_tablo(alan,kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                eşleş fk_liste(alan,kv_ext2_okuyucu,s,t,kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            } }
+            değişken k: BagKaydi=BagKaydi {ad:hedef,bolum:kim,kok:yanlış};
+            değişken bp: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
+                toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
+            dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:değer(s),
+                yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
+            kd_bag_degisti(); ekran_cift_yaz(kd_tamsayi(metin_birlestir("FAT BAGLI ",hedef),s.bit olarak tam64)); ver tamam(doğru);
+        } }
+    } }
+}
+işlev kd_fk_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken src: metin=kd_bas(arg,bos);
+    değişken hedef: metin=kd_kalan(arg,bos);
+    eşleş yol_bol(hedef) { hata(e)=>{ver hata("bagla fat <aygit-veya-bolum> /mnt/<ad>");} tamam(xs)=>{
+        eğer dizi_boyut(xs)!=2 veya değil bm_esit(dizi_al(xs,0),"mnt") veya değil bm_esit(hedef,yol_birlestir(xs)) {
+            ver hata("bagla fat <aygit-veya-bolum> /mnt/<ad>");
+        }
+    } }
+    için k: d.baglar { eğer bm_esit(k.kayit.ad,hedef) { ver hata("baglama noktasi dolu"); } }
+    değişken nvme: tam32=0; değişken sata: tam32=0; değişken usb: tam32=0;
+    değişken i: tam32=0;
+    değişken aygitlar: Dizi<BlokDonanim> = d.aygitlar;
+    için ay: aygitlar {
+        değişken tur: metin=kd_tur(ay);
+        değişken no: tam32=usb;
+        eğer bm_esit(tur,"nvme") { no=nvme; nvme=nvme+1; }
+        değilse eğer bm_esit(tur,"sata") { no=sata; sata=sata+1; }
+        değilse eğer bm_esit(tur,"usb") { usb=usb+1; }
+        eğer blok_sektor(ay.aygit)==512 ve kd_hub_bagli(d,i) {
+            değişken aygit: metin=metin_birlestir(tur,tam_metin(no olarak tam64));
+            eğer bm_esit(src,aygit) {
+                değişken b: Dizi<dtam8> = [];
+                değişken p: DiskBolumu=DiskBolumu {bas:0,adet:blok_kapasite(ay.aygit),no:1,mbr_tur:0,tur:b,kimlik:b};
+                değişken k: BagBolum=BagBolum {aygit:tur,aygit_no:no,bolum_no:1,lba:0,seri:0,esp:yanlış};
+                ver kd_fk_kur(d,i,p,k,hedef);
+            }
+            eşleş kd_bolumler(d,i) { hata(e)=>{} tamam(ps)=>{
+                için p: ps {
+                    değişken k: BagBolum=BagBolum {aygit:tur,aygit_no:no,bolum_no:p.no,lba:p.bas,seri:0,esp:yanlış};
+                    değişken ad: metin=bag_ad(k);
+                    eğer bm_esit(ad,src) veya bm_esit(ad,metin_birlestir("/diskler/",src)) { ver kd_fk_kur(d,i,p,k,hedef); }
+                }
+            } }
+        }
+        i=i+1;
+    }
+    ver hata("FAT12/16 aygiti bulunamadi");
 }
 işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal,ext4: mantıksal) -> sonuç<mantıksal,metin> {
     değişken n: tam32 = kd_bosluk(arg);
@@ -443,7 +500,7 @@ işlev kd_bolum_ekle(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: m
                 eşleş bag_bolum(tur,no,p.no,p.bas,b,p.tur,p.mbr_tur) { hata(e) => { ver hata(e); } tamam(bol) => {
                     değişken k: BagKaydi = BagKaydi { ad:bag_ad(bol),bolum:bol,kok:yanlış };
                     eğer (oku_u8(b,65)&1) != 0 { bm_yaz(metin_birlestir("UYARI kirli FAT32 ",k.ad)); }
-                    değişken yeni: KabukBag = KabukBag { indeks:indeks,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış };
+                    değişken yeni: KabukBag = KabukBag { indeks:indeks,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış };
                     dizi_ekle(d.baglar,yeni); kd_bag_degisti();
                     ver tamam(doğru);
                 } }
@@ -474,7 +531,7 @@ işlev kd_gecici_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
                 değişken kayit: BagKaydi = BagKaydi {ad:"/ram",bolum:bol,kok:yanlış};
                 değişken geo: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:8,ayrilmis:0,fat_sayisi:0,toplam_sektor:adet,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:say olarak tam64};
                 d.ram_bag=dizi_boyut(d.baglar); d.ram=ramfs_yeni(taban,say); kd_bag_degisti();
-                dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:kayit,bpb:geo,ext2:hiç,iso:hiç,yazilabilir:doğru,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
+                dizi_ekle(d.baglar,KabukBag {indeks:i,bolum:p,kayit:kayit,bpb:geo,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:doğru,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
                 ver tamam(doğru);
             } }
         } }
@@ -5695,6 +5752,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,n),"fat") { ver kd_fk_bagla(d,kd_kalan(arg,n)); }
         eğer bm_esit(kd_bas(arg,n),"iso") { ver kd_iso_bagla(d,kd_kalan(arg,n)); }
         eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,yanlış); }
         eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,yanlış); }

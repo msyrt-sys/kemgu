@@ -58,3 +58,16 @@
   tanımlayıcılı arşiv de açıldı.
 - Saklı dosya CRC32 denetimi kaldırılınca iki kapı da bozuk arşivin
   hata vermeden yazıldığını yakaladı. Kaynak geri alındı.
+
+## 6. FAT12 ve FAT16 okuma
+
+- `bagla fat <aygıt-veya-bölüm> /mnt/<ad>` FAT12 veya FAT16 biçimini
+  küme sayısından belirler. Sabit kök dizin, alt dizinler, küme zinciri
+  ve boş alan hesabı VFS üzerinden okunur. Bağlama salt okunurdur.
+- Python 1,44 MiB disket ve 8 MiB FAT16 bölüm imajı üretti.
+  `fsck.fat -n` ikisini de kabul etti. Her iki derleyicinin QEMU
+  konuğunda disket imajı USB blok aygıtında, FAT16 bölümü NVMe'de
+  bağlandı. Alt dizin, birden çok kümeye yayılan içerik ve yazma reddi
+  doğrulandı.
+- FAT12'nin sektör sınırındaki tek numaralı girişinde bit kaydırma
+  kaldırılınca iki QEMU kapısı dosya zincirini reddetti. Kaynak geri alındı.
