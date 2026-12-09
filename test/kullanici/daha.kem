@@ -1,0 +1,133 @@
+sabit DAHA_SATIR: tam32 = 20;
+
+yapı DahaDosya { yer: tam64; uzunluk: tam64; satir: Dizi<tam64>; }
+
+işlev daha_oku(yol: metin,p: tam64) -> sonuç<DahaDosya,metin> {
+    eğer sis_bilgi(yol,p)<0 veya sis_alan(p,1)!=0 { ver hata("daha dosya bulunamadi"); }
+    değişken boy: tam64 = sis_alan(p,0);
+    eğer boy<0 veya boy>1048576 { ver hata("daha dosya siniri"); }
+    değişken buf: tam64 = kag_ayir(boy+1);
+    eğer buf==0 { ver hata("daha bellek"); }
+    değişken fd: tam64 = sis_ac(yol,0);
+    eğer fd<0 { ver hata("daha dosya acilamadi"); }
+    değişken adet: tam64 = 0;
+    iken adet<boy {
+        değişken n: tam64 = boy-adet;
+        eğer n>16384 { n=16384; }
+        değişken r: tam64 = sis_oku(fd,buf+adet,n);
+        eğer r<=0 { sis_kapat(fd); ver hata("daha kisa okuma"); }
+        adet=adet+r;
+    }
+    sis_kapat(fd);
+    değişken satir: Dizi<tam64> = [];
+    eğer boy>0 { dizi_ekle(satir,0 olarak tam64); }
+    değişken i: tam64 = 0;
+    iken i+1<boy {
+        eğer sis_bayt_al(buf+i)==10 { dizi_ekle(satir,i+1); }
+        i=i+1;
+    }
+    ver tamam(DahaDosya {yer:buf,uzunluk:boy,satir:satir});
+}
+işlev daha_son(d: DahaDosya,i: tam32) -> tam64 {
+    eğer i<dizi_boyut(d.satir) { ver dizi_al(d.satir,i); }
+    ver d.uzunluk;
+}
+işlev daha_sayfa(d: DahaDosya,no: tam32,toplam: tam32) -> mantıksal {
+    eğer toplam>0 {
+        değişken bas: tam64 = dizi_al(d.satir,no*DAHA_SATIR);
+        değişken son: tam64 = daha_son(d,(no+1)*DAHA_SATIR);
+        eğer kag_hepsini_yaz(1,d.yer+bas,son-bas)!=son-bas { ver yanlış; }
+        eğer sis_bayt_al(d.yer+son-1)!=10 { sis_bayt_yaz(1,10); }
+    }
+    değişken gorunen: tam64 = 0;
+    eğer toplam>0 { gorunen=(no+1) olarak tam64; }
+    sis_metin("daha "); sis_metin(tam_metin(gorunen)); sis_metin("/");
+    kag_satir(tam_metin(toplam olarak tam64));
+    ver doğru;
+}
+işlev daha_tus(p: tam64) -> tam64 {
+    iken doğru {
+        eğer sis_tus_bekle(p)<0 { ver -1; }
+        eğer sis_alan(p,2)!=0 {
+            eğer sis_alan(p,0)==28 { ver 10; }
+            ver sis_alan(p,1);
+        }
+    }
+}
+işlev daha_desen(p: tam64,b: tam64) -> tam32 {
+    kag_satir("ara:");
+    değişken n: tam32 = 0;
+    iken doğru {
+        değişken c: tam64 = daha_tus(p);
+        eğer c==10 veya c==13 { ver n; }
+        eğer c<0 veya sis_alan(p,0)==1 { ver -1; }
+        eğer sis_alan(p,0)==14 ve n>0 {
+            n=n-1;
+            iken n>0 ve (sis_bayt_al(b+(n olarak tam64))&192)==128 { n=n-1; }
+        } değilse eğer c>=32 ve c<=1114111 {
+            değişken s: metin = kod_metin(c olarak tam32);
+            değişken boy: tam32 = metin_uzunluk(s);
+            eğer boy<=256-n {
+                değişken j: tam32 = 0;
+                iken j<boy { sis_bayt_koy(b+(n olarak tam64),(metin_bayt(s,j) olarak tam32)&255); n=n+1; j=j+1; }
+            }
+        }
+    }
+}
+işlev daha_es(d: DahaDosya,b: tam64,n: tam32,satir: tam32) -> mantıksal {
+    değişken i: tam64 = dizi_al(d.satir,satir);
+    değişken son: tam64 = daha_son(d,satir+1);
+    iken (n olarak tam64)<=son-i {
+        değişken j: tam32 = 0;
+        iken j<n ve sis_bayt_al(d.yer+i+(j olarak tam64))==sis_bayt_al(b+(j olarak tam64)) { j=j+1; }
+        eğer j==n { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
+işlev daha_bul(d: DahaDosya,b: tam64,n: tam32,bas: tam32) -> tam32 {
+    değişken i: tam32 = bas;
+    iken i<dizi_boyut(d.satir) {
+        eğer daha_es(d,b,n,i) { ver i; }
+        i=i+1;
+    }
+    ver -1;
+}
+işlev daha_gezin(d: DahaDosya,p: tam64) -> tam64 {
+    değişken toplam: tam32 = (dizi_boyut(d.satir)+DAHA_SATIR-1)/DAHA_SATIR;
+    değişken sayfa: tam32 = 0;
+    değişken onceki: tam32 = -1;
+    değişken desen_boy: tam32 = 0;
+    değişken desen: tam64 = p+64;
+    eğer değil daha_sayfa(d,sayfa,toplam) { ver 1; }
+    iken doğru {
+        değişken c: tam64 = daha_tus(p);
+        eğer c==113 veya c<0 { ver 0; }
+        eğer (c==32 veya c==10 veya c==13) ve sayfa+1<toplam {
+            sayfa=sayfa+1;
+            eğer değil daha_sayfa(d,sayfa,toplam) { ver 1; }
+        } değilse eğer c==98 ve sayfa>0 {
+            sayfa=sayfa-1;
+            eğer değil daha_sayfa(d,sayfa,toplam) { ver 1; }
+        } değilse eğer c==47 veya c==110 {
+            eğer c==47 { desen_boy=daha_desen(p,desen); onceki=sayfa*DAHA_SATIR-1; }
+            eğer desen_boy>0 {
+                değişken bul: tam32 = daha_bul(d,desen,desen_boy,onceki+1);
+                eğer bul<0 { kag_satir("daha bulunamadi"); }
+                değilse {
+                    onceki=bul; sayfa=bul/DAHA_SATIR;
+                    eğer değil daha_sayfa(d,sayfa,toplam) { ver 1; }
+                }
+            }
+        }
+    }
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { kag_satir("daha <dosya>  Bosluk ileri, b geri, / ara, n sonraki, q cikis"); ver 2; }
+    değişken p: tam64 = kag_ayir(320);
+    eğer p==0 { ver 1; }
+    eşleş daha_oku(sis_argv(argv,1),p) {
+        hata(e) => { kag_satir(e); ver 1; }
+        tamam(d) => { ver daha_gezin(d,p); }
+    }
+}

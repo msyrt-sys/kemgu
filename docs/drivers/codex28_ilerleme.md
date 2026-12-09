@@ -182,3 +182,13 @@
   213,47 → 111,68 ms ve 224,51 → 122,43 ms.
 - Kapı konuk sayaç medyanını 40 ms ile sınırlar. Erken yol
   kapatılınca C 118,36 ms ve self-host 116,97 ms ile sınırı aştı.
+
+## 16. Daha
+
+- `daha` bir metin dosyasını 20 satırlık sayfalarda gösterir.
+  Boşluk ve Enter ileri gider, `b` geri döner. `/` arar,
+  `n` sonraki eşleşmeye gider, `q` kapatır.
+- İki x86 QEMU konuğunda QMP klavyesi ve konak satır dilimleri,
+  UTF-8 sayfaları, son satır, arama ve olmayan dosyayı doğruladı.
+- Geri tuşu mevcut sayfayı tekrar yazınca iki tur da seri
+  çıktı karşılaştırmasında kırmızıya döndü.
