@@ -45,3 +45,27 @@ C yalnız kullanılan özelleştirmeleri yayımladı. Sürücü bir sayısal
 okuyucu bağlamı ve tek işlev imzası kullanacak şekilde değiştirildi.
 `calistir_baremetal_diff` 42/42 geçti. Derleyiciye ve parite kapısına
 değişiklik yapılmadı.
+
+## C27-005 — Kullanıcı ELF'inde metin dilimleme sembolü
+
+x86 kullanıcı ELF'inde `metin_kes` çağrısı derlendi ancak bağlayıcı
+`kdl_metin_kes` simgesini bulamadı. Düzenleyici numara sütununu mevcut
+bayt tamponuna yazıyor ve sayıyı başlangıç ofsetinden ayrıştırıyor.
+İki derleyicinin kullanıcı ELF'i bu yolla bağlandı.
+
+## Çalışma ağacı ve ölçüm
+
+Dalga 26 PR'ı koşum sırasında birleştirildi. `origin/main` işaretçisi
+`be429923` ve birleştirme ağacı `86ee15ff` ile aynı. Başlangıçtaki
+`47dbe7b2` görev commit'i korundu.
+
+Aynı konakta birden çok ara takım varken ölçülen x86 TSC, TCG zamanlaması
+nedeniyle çekişmeden etkilendi. İki ayrı self-host imajının bu koşuldaki
+medyanı önce 1380,3 ms, sonra 1372,2 ms, çekişme sayıları 49 ve 52 idi.
+Bu ölçüm 420 ms eşiği için karar olarak kullanılmadı.
+Dalga 26 profil kâhini önce 131, sonra 103 gerçek zamanlayıcı örneği okudu.
+
+Sürücü bağımlılıkları ARM NVMe ile genişledi. Üretilen satırlar
+`tools/kapi/surucu_kapilari.tsv`'ye ayrıldı. Sabit girişler mevcut
+`test/kapi_haritasi.tsv` içinden okunuyor. Kapı seçici tazelik denetimi
+ve kapı-yüzey denetimi yeni tabloyu doğruladı.

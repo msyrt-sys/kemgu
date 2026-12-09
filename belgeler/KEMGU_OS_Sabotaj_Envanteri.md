@@ -403,3 +403,26 @@ ağacına uygular, sayar ve kapının beklenen davranış hatasını arar.
 Kapıları yeniden koşmak için
 `PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/dalga25_sabotaj.py --help`
 kullanın.
+
+## Dalga 27
+
+| Bölüm | Uygulanan bozma | Gözlem |
+|---|---|---|
+| 1 | ext2 süper blok imzasının doğrulamasını çıkar | Bozuk imajı kabul eden iki okuyucuyu konak kâhini reddetti |
+| 2 | Çift dolaylı tablonun ilk girdisini sabitle | 16 MiB okuma SHA-256 karşılaştırması kırmızı |
+| 3 | ext2 dizin adını yalnız bayt boyuyla karşılaştır | İki QEMU konuğu yanlış harf büyüklüğündeki yolu kabul etti |
+| 4 | Aritmetik sonucuna 1 ekle | İki QEMU konuğu 14 yerine 15 yazdı |
+| 5 | İşlev sonunda kabuk ortamını geri yükleme | İki QEMU konuğunda dış değişken `dis` yerine `ic` kaldı |
+| 6 | Burada-belgeyi süreç girdisine bağlama | İki QEMU konuğunda `kedi` çıkış kodu 6 verdi |
+| 7 | Üretilen `pwd` yardımını değiştir | Üretecin kaynak eşitliği denetimi kırmızı |
+| 8 | TCP tablo kapasitesini 31'e düşür | İki QEMU konuğunda 32. bağlantı sıfırlandı |
+| 9 | UDP yanıt portunu bir artır | İki derleyicide dinleyen eş beklenen yanıtı alamadı |
+| 10 | TX baytını RX baytından yazdır | İki konukta seri çıktı ve QMP/pcap sayaçları eşleşmedi |
+| 11 | ARM FAT32 aşamalarındaki flush çağrısını çıkar | C ve self-host QMP 22 yazma ve 0 flush gösterdi |
+| 12 | ARM NVMe isteğini LBA 17 yerine 18'den yap | İki derleyicide 1024 baytın FNV özeti değişti |
+| 14 | GOP hata bölümünü kırmızı yerine boş çubuk renginde çiz | İki QEMU konuğunda hata rengi piksel karşılaştırması kırmızı |
+| 15 | Kılavuzda SATA bölüm numarasını tek taraflı değiştir | Örnek ve gerçek QEMU kâhini girdisi eşleşmedi |
+| Ek 1 | Regex eşleşmesini düz metin aramasına çevir | İki derleyicide desen eşleşme satırları yerine çıkış 1 verdi |
+| Ek 2 | Satır numarası sütununu sıfır genişliğe indir | İki derleyicide QMP görüntü karşılaştırması kırmızı |
+| Ek 3 | ext2 sembolik bağ çözümlemesini kapat | Göreli bağ okuması `ext2 okunabilir dosya degil` döndürdü |
+| Ek 4 | ARM HTTP gövdesinin her baytında bir biti değiştir | İki derleyicide konak FAT32 bayt kâhini farkı gördü |
