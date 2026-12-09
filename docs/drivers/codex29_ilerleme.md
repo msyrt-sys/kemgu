@@ -118,3 +118,13 @@
   dolgu baytlarını, negatif ve sıfır yarıçapı da sınadı.
 - Daire yarıçapı 17 yerine 16 piksel olunca iki ekran kapısı kırmızıya
   döndü. Kaynak geri alındı ve iki normal tur geçti.
+
+## 11. BMP görüntüleme
+
+- `baslat goster dosya.bmp` BMP'yi satır satır okur. 24 ve 32 bit,
+  üstten veya alttan sıralama ve 32 bit kanal maskeleri desteklenir.
+- QMP ekranındaki RGB baytları C ve self-host turlarında Python modeliyle
+  eşleşti. Kâhin 24 bit satır dolgusunu, 256 KiB üzerindeki 32 bit resmi,
+  RGB maskelerini ve kesik dosyanın reddini denetledi.
+- Alttan sıralama kaldırılınca iki kâhin de 24 bit ekranı reddetti.
+  Kaynak geri alındı.

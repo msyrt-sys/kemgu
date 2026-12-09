@@ -399,3 +399,11 @@ calistir_dalga29_ciz:
 _calistir_dalga29_ciz: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/cizim_test.kem
 	@bash tests/drivers/dalga29_x86.sh ciz
+
+.PHONY: calistir_dalga29_bmp _calistir_dalga29_bmp
+calistir_dalga29_bmp:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_bmp
+
+_calistir_dalga29_bmp: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/bmp_test.kem
+	@bash tests/drivers/dalga29_x86.sh bmp
