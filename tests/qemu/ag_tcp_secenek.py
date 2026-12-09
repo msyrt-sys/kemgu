@@ -48,7 +48,7 @@ def cpu_s(p):
     return (int(a[11])+int(a[12]))/os.sysconf('SC_CLK_TCK')
 
 
-def secenek(es,c,p):
+def secenek(es,c,p,q):
     sp,dp=22000,9001
     client_isn=914
     es.yolla(sp,dp,client_isn,0,2,win=32000,sec=MSS+b'\1\3\3\3'+ts(811,0))
@@ -66,6 +66,17 @@ def secenek(es,c,p):
     assert .008<=gecikme<=.65,gecikme
     pencere=int.from_bytes(cevap.yuk[14:16],'big')<<2
     assert 131067<=pencere<=131071,pencere
+    # Gecikmeli ACK, tek ACK ile iki kesiti doğrulayınca ilk damgayı yankılar.
+    son_damga=zaman(cevap)[0]
+    q.call('stop')
+    try:
+        es.yolla(sp,dp,seq,ack,24,b'Y',sec=ts(814,son_damga))
+        es.yolla(sp,dp,seq+1,ack,24,b'Z',sec=ts(815,son_damga))
+    finally:
+        q.call('cont')
+    cevap,b=es.al(1.5)
+    assert not b and cevap.bayrak==16 and cevap.onay==seq+2
+    assert zaman(cevap)[1]==814, ('gecikmeli ACK yankısı', zaman(cevap)[1])
     # Eşin sessiz kaldığı açık bağlantıda üç ayrı yoklama ve sonrasında kapanış.
     for _ in range(3):
         cevap,b=es.al(2.5)
@@ -194,7 +205,7 @@ def kos(w,kip,model='e1000',toplu_dogrula=False,ornekle=False,azami_sure=None):
             olcum_port=None
             if kip=='secenek':
                 c.run('ag tcp sessiz',b'TCP sessiz 9001\n')
-                gecikme,pencere=secenek(es,c,p)
+                gecikme,pencere=secenek(es,c,p,q)
             else:
                 olcek=kip=='olcekli'
                 if not olcek: c.run('ag tcp olcek kapat',b'TCP olcek kapali\n')

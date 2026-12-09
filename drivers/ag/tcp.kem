@@ -56,7 +56,8 @@ genel yapı TcpBag {
     genel una: tam64; genel sonraki: tam64; genel beklenen: tam64; genel pencere: tam32; genel mss: tam32;
     genel rx: Dizi<dtam8>; genel tx: Dizi<dtam8>; genel rx_ilk: tam32; genel rx_boy: tam32; genel tx_ilk: tam32; genel tx_boy: tam32; genel tx_ucus: tam32;
     genel olcek_iste: tam32; biz_olcek: tam32; genel es_olcek: tam32; genel damga_iste: mantıksal; genel damgali: mantıksal;
-    ts_son: tam64; ts_ms: tam64; genel gecikmeli: mantıksal; ack_ms: tam64; genel nagle: mantıksal;
+    pencere_sira: tam64; pencere_onay: tam64;
+    ts_son: tam64; ts_ms: tam64; ts_onay_sira: tam64; genel gecikmeli: mantıksal; ack_ms: tam64; genel nagle: mantıksal;
     genel canli_ms: tam64; genel canli_son: tam64; canli_adet: tam32; genel yoklama_adet: tam64;
     genel srtt: tam64; genel sapma: tam64; genel rto: tam64; genel alarm: tam64; olcum_ms: tam64; olcum_bas: tam64; olcum_son: tam64;
     genel cwnd: tam32; genel esik: tam32; artis: tam64; yinelenen: tam32; genel hizli: mantıksal; genel kurtar: mantıksal; kurtar_son: tam64;
@@ -65,7 +66,8 @@ genel yapı TcpBag {
 }
 genel işlev tcp_yeni(ip: tam64,es: tam64,port: tam32,ep: tam32,isn: tam64,rx: Dizi<dtam8>,tx: Dizi<dtam8>) -> TcpBag {
     ver TcpBag {durum:0,ip:ip,es:es,port:port,es_port:ep,una:tcp_sira(isn),sonraki:tcp_sira(isn),beklenen:0,pencere:0,mss:536,rx:rx,tx:tx,
-        rx_ilk:0,rx_boy:0,tx_ilk:0,tx_boy:0,tx_ucus:0,olcek_iste:-1,biz_olcek:-1,es_olcek:-1,damga_iste:yanlış,damgali:yanlış,ts_son:0,ts_ms:0,
+        rx_ilk:0,rx_boy:0,tx_ilk:0,tx_boy:0,tx_ucus:0,olcek_iste:-1,biz_olcek:-1,es_olcek:-1,damga_iste:yanlış,damgali:yanlış,
+        pencere_sira:0,pencere_onay:0,ts_son:0,ts_ms:0,ts_onay_sira:0,
         gecikmeli:yanlış,ack_ms:0,nagle:yanlış,canli_ms:0,canli_son:0,canli_adet:0,yoklama_adet:0,srtt:0,sapma:0,rto:1000,alarm:0,olcum_ms:0,olcum_bas:0,olcum_son:0,
         cwnd:5360,esik:65535,artis:0,yinelenen:0,hizli:yanlış,kurtar:yanlış,kurtar_son:0,deneme:0,yeniden:0,sira_disi:yanlış,ara_bas:0,ara_son:0,syn:0,onay:yanlış,kapat:yanlış,fin_yolda:yanlış,son_ms:0,yokla_ms:0,hata_kodu:0};
 }
@@ -105,10 +107,12 @@ genel işlev tcp_sure(s: &değişken TcpBag,ms: tam64) {
         eğer s.durum!=TCP_SURE_BEKLE { s.hata_kodu= -110; } s.durum=TCP_KAPALI; s.son_ms=0;
     }
 }
-işlev tcp_es_ayar(s: &değişken TcpBag,v: &TcpBaslik) {
+işlev tcp_es_ayar(s: &değişken TcpBag,v: &TcpBaslik,ms: tam64) {
     s.pencere=v.pencere; s.mss=v.mss; eğer s.mss>1460 { s.mss=1460; } s.cwnd=10*s.mss;
+    s.pencere_sira=v.seq; s.pencere_onay=v.ack;
     eğer s.olcek_iste>=0 ve v.olcek>=0 { s.biz_olcek=s.olcek_iste; s.es_olcek=v.olcek; }
-    s.damgali=s.damga_iste ve v.damga>=0; eğer s.damgali { s.ts_son=v.damga; }
+    s.damgali=s.damga_iste ve v.damga>=0;
+    eğer s.damgali { s.ts_son=v.damga; s.ts_ms=ms; s.ts_onay_sira=s.beklenen; }
 }
 // RTT tahmini milisaniye. Yeniden yollanan aralıktan örnek alınmaz (Karn).
 işlev tcp_rtt(s: &değişken TcpBag,ms: tam64,ack: tam64) {
@@ -172,22 +176,21 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     değişken fin: mantıksal = (v.bayrak&1)!=0; değişken rst: mantıksal = (v.bayrak&4)!=0;
     eğer s.durum==TCP_DINLE {
         eğer syn ve değil rst ve değil ack {
-            s.beklenen=tcp_sira(v.seq+1); tcp_es_ayar(s,v); s.durum=TCP_SYN_GELDI; s.syn=18; s.son_ms=ms+10000;
+            s.beklenen=tcp_sira(v.seq+1); tcp_es_ayar(s,v,ms); s.durum=TCP_SYN_GELDI; s.syn=18; s.son_ms=ms+10000;
         } ver;
     }
     eğer s.durum==TCP_SYN_GITTI {
         eğer değil ack veya v.ack!=s.sonraki veya s.una==s.sonraki { ver; }
         eğer rst { s.durum=TCP_KAPALI; s.hata_kodu= -111; ver; }
-        eğer syn { tcp_onay_ilerledi(s,v.ack,0,ms); s.una=v.ack; s.beklenen=tcp_sira(v.seq+1); tcp_es_ayar(s,v); s.durum=TCP_BAGLI; s.onay=doğru; s.son_ms=0; } ver;
+        eğer syn { tcp_onay_ilerledi(s,v.ack,0,ms); s.una=v.ack; s.beklenen=tcp_sira(v.seq+1); tcp_es_ayar(s,v,ms); s.durum=TCP_BAGLI; s.onay=doğru; s.son_ms=0; } ver;
     }
     eğer s.durum==TCP_KAPALI { ver; }
     eğer s.damgali ve değil rst {
         eğer v.damga<0 { ver; }
-        eğer s.ts_ms!=0 ve ms-s.ts_ms<2073600000 ve tcp_once(v.damga,s.ts_son) {
+        eğer ms-s.ts_ms<2073600000 ve tcp_once(v.damga,s.ts_son) {
             eğer v.n>0 veya fin { s.onay=doğru; } ver;
         }
     }
-    eğer s.damgali ve v.damga>=0 ve v.seq==s.beklenen { s.ts_son=v.damga; s.ts_ms=ms; }
     eğer v.seq!=s.beklenen {
         eğer syn ve s.durum==TCP_SYN_GELDI ve tcp_sira(v.seq+1)==s.beklenen { s.hizli=doğru; ver; }
         eğer fin ve s.durum==TCP_SURE_BEKLE ve tcp_sira(v.seq+1)==s.beklenen { s.son_ms=ms+4000; }
@@ -203,11 +206,20 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
         eğer v.ack!=s.sonraki veya s.sonraki==s.una { ver; }
         tcp_onay_ilerledi(s,v.ack,0,ms); s.durum=TCP_BAGLI; s.son_ms=0; s.una=v.ack;
     }
+    // Son yollanan ACK'nin sol kenarındaki geçerli kesitin damgası yankılanır.
+    // Gecikmeli ACK sırasında gelen sonraki kesitler bu damgayı değiştirmez.
+    eğer s.damgali ve v.seq==s.beklenen ve değil tcp_once(s.ts_onay_sira,v.seq) {
+        s.ts_son=v.damga; s.ts_ms=ms;
+    }
     eğer değil tcp_once(v.ack,s.una) {
         değişken al: tam64 = tcp_sira(v.ack-s.una);
         değişken ilan: tam32 = v.pencere; eğer s.es_olcek>=0 { ilan=ilan<<s.es_olcek; }
         eğer al==0 ve v.n==0 ve değil fin ve s.tx_ucus>0 ve s.pencere==ilan { tcp_kopya_onay(s); }
-        s.una=v.ack; s.pencere=ilan;
+        s.una=v.ack;
+        // Sırası eski bir kesit, daha güncel pencere ilanının üstüne yazamaz.
+        eğer tcp_once(s.pencere_sira,v.seq) veya (s.pencere_sira==v.seq ve değil tcp_once(v.ack,s.pencere_onay)) {
+            s.pencere=ilan; s.pencere_sira=v.seq; s.pencere_onay=v.ack;
+        }
         değişken veri: tam32 = s.tx_ucus; eğer al<(veri olarak tam64) { veri=al olarak tam32; }
         eğer al>0 {
             eğer s.damgali ve v.yanki>0 ve s.olcum_ms!=0 {
@@ -278,6 +290,15 @@ genel işlev tcp_sec_yaz(b: Dizi<dtam8>,o: tam32,n: tam32,src: tam64,dst: tam64,
 }
 genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) -> tam32 {
     tcp_sure(s,ms); eğer s.durum<2 veya o<0 veya o>dizi_boyut(b)-24 { ver 0; }
+    değişken kapasite: tam32 = dizi_boyut(b)-o;
+    değişken baslik: tam32 = 20;
+    eğer s.durum==TCP_SYN_GITTI veya s.durum==TCP_SYN_GELDI {
+        baslik=24;
+        eğer s.biz_olcek>=0 veya (s.durum==TCP_SYN_GITTI ve s.olcek_iste>=0) { baslik=baslik+4; }
+    }
+    eğer s.damgali veya (s.durum==TCP_SYN_GITTI ve s.damga_iste) { baslik=baslik+12; }
+    // Başlık sığmazsa SYN, yeniden iletim ve bekleyen ACK durumu korunur.
+    eğer kapasite<baslik { ver 0; }
     eğer s.ack_ms!=0 ve ms>=s.ack_ms { s.onay=doğru; }
     değişken sec_boy: tam32 = 20; değişken en_cok: tam32 = s.mss;
     eğer s.damgali { sec_boy=32; en_cok=en_cok-12; eğer en_cok<1 { en_cok=1; } }
@@ -314,7 +335,7 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
             // FIN_WAIT_2'nin 15 sn bütçesi ancak FIN onaylanınca başlar.
             fl=17; ilerle=1; s.fin_yolda=doğru;
             eğer s.durum==TCP_BAGLI { s.durum=TCP_FIN_1; } değilse { s.durum=TCP_SON_ACK; }
-        } değilse eğer s.tx_boy>0 ve s.pencere==0 ve ms>=s.yokla_ms {
+        } değilse eğer s.tx_boy>0 ve s.pencere==0 ve ms>=s.yokla_ms ve kapasite>sec_boy {
             // Son onaylanan sıra uzayından tek baytlık yoklama yeni veri tüketmez.
             s.yokla_ms=ms+1000; seq=tcp_sira(s.una-1); n=1; ag_y8(b,o+sec_boy,0);
         } değilse eğer s.canli_ms>0 ve s.durum==TCP_BAGLI ve s.tx_boy==0 ve ms-s.canli_son>=s.canli_ms ve değil s.onay {
@@ -335,6 +356,7 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
         // Zaman damgası yoksa öndeki kayıp kesit, birikimli ACK ölçümünü şişirebilir.
         eğer s.olcum_ms==0 ve (s.damgali veya s.una==seq) { s.olcum_ms=ms; s.olcum_bas=seq; s.olcum_son=s.sonraki; }
     }
+    eğer (fl&16)!=0 { s.ts_onay_sira=s.beklenen; }
     s.onay=yanlış; s.ack_ms=0; ver boy;
 }
 genel işlev tcp_red(b: Dizi<dtam8>,o: tam32,ip: tam64,es: tam64,v: &TcpBaslik) -> tam32 {
