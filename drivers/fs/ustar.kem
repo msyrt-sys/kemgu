@@ -73,14 +73,45 @@ genel işlev tar_bul(b: Dizi<dtam8>, ad: metin) -> seçimlik<Dizi<dtam8>> {
             iken i < dizi_boyut(xs) {
                 değişken g: TarGirdisi = dizi_al(xs, i);
                 eğer değil g.dizin_mi ve metin_esit(g.ad, ad) {
-                    değişken veri: Dizi<dtam8> = [];
-                    değişken j: tam32 = 0;
-                    iken j < (g.boyut olarak tam32) { dizi_ekle(veri, oku_u8(b, g.veri_ofseti + j) olarak dtam8); j = j + 1; }
-                    ver değer(veri);
+                    eşleş tar_verisi(b,g) { hata(e) => { ver hiç; } tamam(veri) => { ver değer(veri); } }
                 }
                 i = i + 1;
             }
         }
     }
     ver hiç;
+}
+
+genel işlev tar_verisi(b: Dizi<dtam8>,g: TarGirdisi) -> sonuç<Dizi<dtam8>,metin> {
+    eğer g.dizin_mi veya g.veri_ofseti<0 veya g.veri_ofseti>dizi_boyut(b)
+        veya g.boyut<0 veya g.boyut>((dizi_boyut(b)-g.veri_ofseti) olarak tam64) { ver hata("arsiv veri siniri"); }
+    değişken n: tam32 = g.boyut olarak tam32;
+    değişken veri: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i<n { dizi_ekle(veri,dizi_al(b,g.veri_ofseti+i)); i=i+1; }
+    ver tamam(veri);
+}
+
+// Arşiv üyeleri çalışma dizinine bağlı göreli adlardır.
+genel işlev tar_yol(ad: metin,dizin: mantıksal) -> sonuç<Dizi<metin>,metin> {
+    değişken n: tam32 = metin_uzunluk(ad);
+    eğer n<1 veya metin_bayt(ad,0)==47 { ver hata("arsiv gecersiz yol"); }
+    değişken adlar: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    iken i<=n {
+        eğer i==n veya metin_bayt(ad,i)==47 {
+            eğer i>bas {
+                değişken parca: metin = metin_kes(ad,bas,i-bas);
+                eğer metin_esit(parca,"..") { ver hata("arsiv gecersiz yol"); }
+                eğer değil metin_esit(parca,".") { dizi_ekle(adlar,parca); }
+            }
+            bas=i+1;
+        } değilse eğer ((metin_bayt(ad,i) olarak tam32)&255)<32 veya metin_bayt(ad,i)==127 {
+            ver hata("arsiv gecersiz yol");
+        }
+        i=i+1;
+    }
+    eğer dizi_boyut(adlar)==0 ve değil dizin { ver hata("arsiv gecersiz yol"); }
+    ver tamam(adlar);
 }

@@ -277,3 +277,9 @@ calistir_dalga28_ortam:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_ortam
 _calistir_dalga28_ortam: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_kabuk.sh ortam
+
+.PHONY: calistir_dalga28_arsiv _calistir_dalga28_arsiv
+calistir_dalga28_arsiv:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_arsiv
+_calistir_dalga28_arsiv: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga28_kabuk.sh arsiv

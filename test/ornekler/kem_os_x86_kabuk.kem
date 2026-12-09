@@ -1,3 +1,4 @@
+kullan drivers::fs::ustar::{ TarGirdisi, tar_listele, tar_verisi, tar_yol };
 kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle, ext2_tasi };
 kullan drivers::ortak::bayt::{ imza_esit };
 kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
@@ -4546,11 +4547,93 @@ işlev kb_disa_yaz(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal
     dizi_ekle(p.disari,ad);
     ver tamam(doğru);
 }
+işlev kd_arsiv_bagli_yol(d: &değişken KabukDisk,b: KabukYol,yol: metin) -> sonuç<KabukYol,metin> {
+    eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(y) => {
+        eğer y.indeks!=b.indeks veya değil kd_yol_kapsar(b,y) { ver hata("arsiv baglama disinda"); }
+        ver tamam(y);
+    } }
+}
+işlev kd_arsiv_dizin(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,yol: metin) -> sonuç<mantıksal,metin> {
+    için once: acilanlar { eğer bm_esit(once,yol) { ver tamam(doğru); } }
+    eşleş kd_arsiv_bagli_yol(d,b,yol) { hata(e) => { ver hata(e); } tamam(y) => {
+        eşleş kd_mutasyon(d,y,FatYazIslem::DizinOlustur) { hata(e) => { ver hata(e); } tamam(v) => {
+            dizi_ekle(acilanlar,yol);
+            ver tamam(doğru);
+        } }
+    } }
+}
+işlev kd_arsiv_yaz(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,tar: Dizi<dtam8>,g: TarGirdisi,
+                     parcalar: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    değişken yol: metin = d.cwd;
+    değişken i: tam32 = 0;
+    değişken n: tam32 = dizi_boyut(parcalar);
+    iken i<n {
+        yol=kd_alt_yol(yol,dizi_al(parcalar,i));
+        i=i+1;
+        eğer i<n veya g.dizin_mi {
+            eşleş kd_arsiv_dizin(d,b,acilanlar,yol) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        } değilse {
+            eşleş kd_arsiv_bagli_yol(d,b,yol) { hata(e) => { ver hata(e); } tamam(y) => {
+                eşleş kd_yol_bilgisi(d,y) {
+                    hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+                    tamam(v) => { ver hata("arsiv hedefi var"); }
+                }
+                eşleş tar_verisi(tar,g) { hata(e) => { ver hata(e); } tamam(veri) => {
+                    ver kd_mutasyon(d,y,FatYazIslem::Yaz(veri));
+                } }
+            } }
+        }
+    }
+    ver tamam(doğru);
+}
+işlev kd_arsiv_cikar(d: &değişken KabukDisk,tar: Dizi<dtam8>,xs: Dizi<TarGirdisi>) -> sonuç<mantıksal,metin> {
+    // Bütün adlar ilk yazmadan önce doğrulanır.
+    değişken yollar: Dizi<Dizi<metin>> = dizi_olustur(dizi_boyut(xs));
+    için g: xs {
+        eşleş tar_yol(g.ad,g.dizin_mi) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yollar,y); } }
+    }
+    eşleş kd_yol(d,d.cwd) { hata(e) => { ver hata(e); } tamam(b) => {
+        eşleş kd_yazma_izni(d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        değişken acilanlar: Dizi<metin> = [];
+        değişken i: tam32 = 0;
+        için g: xs {
+            eşleş kd_arsiv_yaz(d,b,acilanlar,tar,g,dizi_al(yollar,i)) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            i=i+1;
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev kd_arsiv_icerik(d: &değişken KabukDisk,tar: Dizi<dtam8>,cikar: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş tar_listele(tar) { hata(e) => { ver hata(metin_birlestir("arsiv ",e)); } tamam(xs) => {
+        eğer cikar { ver kd_arsiv_cikar(d,tar,xs); }
+        için g: xs {
+            değişken tur: metin = "dosya";
+            eğer g.dizin_mi { tur="dizin"; }
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(kd_tamsayi(tur,g.boyut)," "),g.ad));
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32 = kd_bosluk(arg);
+    değişken komut: metin = kd_bas(arg,bos);
+    değişken yol: metin = kd_kalan(arg,bos);
+    değişken cikar: mantıksal = bm_esit(komut,"ac");
+    eğer (değil cikar ve değil bm_esit(komut,"liste")) veya metin_uzunluk(yol)==0 {
+        ver hata("arsiv liste|ac <dosya.tar>");
+    }
+    eşleş kd_mutlak(d.cwd,yol) { hata(e) => { ver hata(e); } tamam(m) => {
+        eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
+            eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(tar) => { ver kd_arsiv_icerik(d,tar,cikar); } }
+        } }
+    } }
+}
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
+    eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"takma") {
         eğer metin_uzunluk(arg)==0 {

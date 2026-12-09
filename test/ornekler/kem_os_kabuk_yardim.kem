@@ -5,6 +5,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ls",aciklama:"ls [yol] dizindeki adları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cd",aciklama:"cd [yol] çalışma dizinini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"pwd",aciklama:"pwd çalışma dizinini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste dosya.tar üyeleri gösterir. arsiv ac dosya.tar çalışma dizinine çıkarır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cat",aciklama:"cat <dosya> içeriği ekrana yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"echo",aciklama:"echo <metin> satırı yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yaz",aciklama:"yaz <dosya> <metin> dosya içeriğini değiştirir."});

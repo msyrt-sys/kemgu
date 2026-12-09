@@ -82,3 +82,14 @@
   yeniden atama, işaretlenmemiş değişken ve geçersiz ad sınandı.
 - Çocuğa ortam aktarmayan sabotaj her iki turda da ikinci süreçten
   beklenen ortam satırlarını kaybettirdi.
+
+## 8. USTAR okuma ve çıkarma
+
+- `arsiv liste` USTAR üye türlerini, boylarını ve adlarını gösterir.
+  `arsiv ac` çalışma dizinine çıkarır. Üye adları, bağlama noktası ve
+  hedef çakışması yazma öncesinde denetlenir.
+- x86 QEMU'da C ve self-host listeleri `tar -tvf` ile eşleşti.
+  Çıkarılan metin ve ikili dosyalar `tar -xOf` ile bayt eşit,
+  FAT denetimi temiz.
+- USTAR başlık sağlama denetimi kaldırılınca bozuk arşivin
+  reddedilmesini bekleyen iki konuk kapısı kırmızıya döndü.

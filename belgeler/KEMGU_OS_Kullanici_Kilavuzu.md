@@ -500,6 +500,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ls` | ls [yol] dizindeki adları gösterir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
+| `arsiv` | arsiv liste dosya.tar üyeleri gösterir. arsiv ac dosya.tar çalışma dizinine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
