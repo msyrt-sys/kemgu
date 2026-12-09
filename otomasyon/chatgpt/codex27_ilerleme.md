@@ -156,3 +156,10 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   çağırır. Mevcut Türkçe `-i` ve sonuç sınırı kipi korunur.
 - `PROGRAM15_TEK=bul make calistir_bm_x86_program15` C/self-host ile
   UTF-8 desen, eşleşme yok, geçersiz desen ve seçenek birleşimini doğruladı.
+
+## Ek 2 — Düzenleyici satır numarası
+
+- x86 düzenleyici `--satir` ve Ctrl+L ile numaralı görünüm, Esc ardından
+  `:n` veya bir sayı ile satıra gitmeyi destekliyor.
+- Mevcut düzenleyici kâhini numara sütununu ve imleç konumunu QMP
+  ekranından ölçüyor. Geçersiz satırda imlecin yerinde kaldığını denetliyor.

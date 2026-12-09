@@ -84,6 +84,17 @@ def duzenle_kos(c,part,yalniz_icerik=False):
         tus(c,"t",ctrl=True)
         du_ekran(c,yol,satirlar,0,0)
         assert Fat(part.read()).get("/NOTLAR/pano.txt")=="Ağaç\n".encode()
+        # Sayılar ve imleç ayrı sütunlara çizilir. Esc iki satırı da seçebilir.
+        def numarali(row, mesaj=""):
+            durum = f"{yol}  {row+1}:1" + mesaj
+            sat = [(i, 0, f"{i+1:7} ", 10531008, ARKA) for i in range(2)]
+            sat += [(i, 8, s, 0xffffff, ARKA) for i,s in enumerate(satirlar)]
+            piksel(c,sat+[(-1,0,durum,0,0xffffff)],(row,8))
+        tus(c,"l",ctrl=True); numarali(0)
+        tus(c,"esc"); yaz(c,"n 2\n"); numarali(1)
+        tus(c,"esc"); yaz(c,"99\n"); numarali(1,"  Satır bulunamadı")
+        tus(c,"esc"); yaz(c,"1\n"); numarali(0)
+        tus(c,"l",ctrl=True); du_ekran(c,yol,satirlar,0,0)
     tus(c,"q",ctrl=True); tamam(c,"duzenle",2)
 
 def ge_ekran(c,yol,adlar,sec):

@@ -37,8 +37,10 @@ işlev du_kaydet(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
     ver sis_esitle();
 }
 
-işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam32,sut: tam32) {
-    du_goster(t,sat-1,sut);
+işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam32,sut: tam32,numara: mantıksal) {
+    değişken pay: tam32 = 0;
+    eğer numara ve sut>8 { pay=8; }
+    du_goster(t,sat-1,sut-pay);
     sis_ekran_temizle(1056832);
     değişken bas: tam32 = 0; değişken y: tam32 = 0;
     değişken n: tam32=metin_uzunluk(yol);
@@ -47,12 +49,23 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
     iken y < t.ust { bas=du_son(t,bas)+1; y=y+1; }
     y=0;
     iken y < sat-1 ve bas <= t.boy {
+        eğer pay>0 {
+            değişken sayi: metin = tam_metin((t.ust+y+1) olarak tam64);
+            değişken bos: tam32=7-metin_uzunluk(sayi);
+            değişken j: tam32=0;
+            iken j<bos { sis_bayt_koy(p+(j olarak tam64),32); j=j+1; }
+            iken j<7 {
+                sis_bayt_koy(p+(j olarak tam64),metin_bayt(sayi,j-bos) olarak tam32); j=j+1;
+            }
+            sis_bayt_koy(p+7,32); sis_bayt_koy(p+8,0);
+            sis_hucre(y olarak tam64,0,sis_dize(p),10531008,1056832);
+        }
         değişken i: tam32 = du_atla(t,bas,t.sol);
-        değişken son: tam32 = du_atla(t,i,sut);
+        değişken son: tam32 = du_atla(t,i,sut-pay);
         değişken j: tam32 = 0;
         iken i+j < son { sis_bayt_koy(p+(j olarak tam64),du_bayt(t,i+j)); j=j+1; }
         sis_bayt_koy(p+(j olarak tam64),0);
-        eğer j > 0 { sis_hucre(y olarak tam64,0,sis_dize(p),16777215,1056832); }
+        eğer j > 0 { sis_hucre(y olarak tam64,pay olarak tam64,sis_dize(p),16777215,1056832); }
         eğer renkli ve j>0 {
             için alan: du_anahtarlar(t,bas,son) {
                 değişken ilk: tam32=alan.bas;
@@ -63,7 +76,7 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
                     değişken k: tam32=0;
                     iken k<uzunluk { sis_bayt_koy(p+(k olarak tam64),du_bayt(t,ilk+k)); k=k+1; }
                     sis_bayt_koy(p+(k olarak tam64),0);
-                    sis_hucre(y olarak tam64,sutun olarak tam64,sis_dize(p),65495,1056832);
+                    sis_hucre(y olarak tam64,(pay+sutun) olarak tam64,sis_dize(p),65495,1056832);
                 }
             }
         }
@@ -77,20 +90,31 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
     durum=metin_birlestir(durum,ileti);
     // Uzun yol durum satırını taşırsa iletinin görünmesine öncelik ver.
     eğer sis_hucre((sat-1) olarak tam64,0,durum,0,16777215) < 0 { sis_hucre((sat-1) olarak tam64,0,ileti,0,16777215); }
-    sis_imlec((sy-t.ust) olarak tam64,(sx-t.sol) olarak tam64,1);
+    sis_imlec((sy-t.ust) olarak tam64,(pay+sx-t.sol) olarak tam64,1);
 }
 
-işlev du_satir_girdisi(s: metin) -> tam32 {
-    değişken n: tam32 = 0; değişken i: tam32 = 0;
+işlev du_satir_girdisi(s: metin,bas: tam32) -> tam32 {
+    değişken n: tam32 = 0; değişken i: tam32 = bas;
     iken i < metin_uzunluk(s) {
         değişken b: tam32 = metin_bayt(s,i) olarak tam32;
         eğer b < 48 veya b > 57 veya n > 262144 { ver -1; } n=n*10+b-48; i=i+1;
     } ver n;
 }
+// Esc komut satırını açar. :12 ve :n 12 aynı satırı seçer.
+işlev du_kolon(t: &değişken DuTampon,p: tam64,sat: tam32) -> metin {
+    eşleş kul_metin_al(p,sat,":") { hiç => { ver "  İptal"; } değer(g) => {
+        değişken i: tam32 = 0;
+        değişken n: tam32 = metin_uzunluk(g);
+        eğer n>0 ve metin_bayt(g,0)==110 { i=1; }
+        iken i<n ve metin_bayt(g,i)==32 { i=i+1; }
+        eğer du_goto(t,du_satir_girdisi(g,i)) { ver ""; }
+        ver "  Satır bulunamadı";
+    } }
+}
 işlev du_ara_komutu(t: &değişken DuTampon,g: &değişken DuGecmis,kod: tam64,katla: mantıksal,p: tam64,sat: tam32) -> metin {
     eğer kod == 34 {
         eşleş kul_metin_al(p,sat,"Satıra git: ") { hiç => { ver "  İptal"; } değer(s) => {
-            eğer du_goto(t,du_satir_girdisi(s)) { ver ""; } ver "  Satır bulunamadı";
+            eğer du_goto(t,du_satir_girdisi(s,0)) { ver ""; } ver "  Satır bulunamadı";
         } }
     }
     değişken etiket: metin = "İleri ara: "; eğer kod == 48 { etiket="Geri ara: "; }
@@ -126,8 +150,11 @@ işlev du_oturum_ac(s: &değişken DuOturum,yol: metin,p: tam64) -> tam64 {
     ver 0;
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
-    eğer argc != 2 { sis_metin("duzenle <dosya>"); sis_bayt_yaz(1,10); ver 2; }
-    değişken yol: metin = sis_argv(argv,1);
+    değişken numara: mantıksal = argc==3 ve kag_esit(sis_argv(argv,1),"--satir");
+    eğer argc!=2 ve değil numara { sis_metin("duzenle [--satir] <dosya>"); sis_bayt_yaz(1,10); ver 2; }
+    değişken arg: tam64 = 1;
+    eğer numara { arg=2; }
+    değişken yol: metin = sis_argv(argv,arg);
     değişken p: tam64 = malloc(16384) olarak tam64;
     eğer p == 0 veya sis_ekran_bilgi(p) < 0 { ver 3; }
     değişken sut: tam32 = sis_alan(p,0) olarak tam32; değişken sat: tam32 = sis_alan(p,1) olarak tam32;
@@ -143,13 +170,13 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken gecmis: DuGecmis=ilk.gecmis;
     değişken katla: mantıksal=yanlış;
     değişken onay: mantıksal = yanlış;
-    du_ciz(&değişken t,yol,ileti,p,sat,sut);
+    du_ciz(&değişken t,yol,ileti,p,sat,sut,numara);
     iken doğru {
         eğer sis_olay_bekle(p,3,-1) < 0 { ver 6; }
         değişken kod: tam64 = sis_alan(p,1); değişken un: tam64 = sis_alan(p,2);
         eğer sis_alan(p,0) == 2 {
             değişken teker: tam32 = sis_alan(p,6) olarak tam32;
-            eğer teker != 0 { du_dikey(&değişken t,teker*3); du_ciz(&değişken t,yol,ileti,p,sat,sut); }
+            eğer teker != 0 { du_dikey(&değişken t,teker*3); du_ciz(&değişken t,yol,ileti,p,sat,sut,numara); }
         } değilse eğer sis_alan(p,3) != 0 {
             değişken ctrl: mantıksal = (sis_alan(p,4)&2) != 0;
             değişken ciz: mantıksal = doğru;
@@ -200,6 +227,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer ctrl ve kod == 23 {
                     katla=değil katla; ileti="  Harfe duyarlı"; eğer katla { ileti="  Harfe duyarsız"; }
                 }
+                değilse eğer ctrl ve kod == 38 { numara=değil numara; ileti=""; }
+                değilse eğer kod == 1 { ileti=du_kolon(&değişken t,p+8192,sat-1); }
                 değilse eğer ctrl ve (kod == 33 veya kod == 48 veya kod == 35 veya kod == 34) {
                     ileti=du_ara_komutu(&değişken t,&değişken gecmis,kod,katla,p+8192,sat-1);
                 }
@@ -221,7 +250,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 eğer ciz { onay=yanlış; }
                 değilse { ileti=onceki_ileti; }
             }
-            eğer ciz { du_ciz(&değişken t,yol,ileti,p,sat,sut); }
+            eğer ciz { du_ciz(&değişken t,yol,ileti,p,sat,sut,numara); }
         }
     }
     ver 0;
