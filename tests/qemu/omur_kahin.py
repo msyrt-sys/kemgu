@@ -12,12 +12,6 @@ from surec_kahin import SurecConsole
 
 YOL = '/ev/bin/omur.elf'
 ISTEM = b'KABUK_HAZIR\n'
-BETIK = b'''calistir /ev/bin/omur.elf surec 5 /ev/bin/omur.elf
-calistir /ev/bin/omur.elf dosya 5 /ev/omur.tmp
-calistir /ev/bin/omur.elf tcp 5 /ev/omur.tmp
-df /ev
-echo KARISIK_OK
-'''
 
 
 def sayaclar(c):
@@ -81,8 +75,11 @@ def karisik(c, saniye):
     assert turlar and sonra[1:] == once[1:], (turlar, once, sonra)
 
 
-def kos(w, adet, kipler, karisik_saniye, isinma):
-    usb, nvme, sata = imajlar(w, {'omur.elf': (w/'omur.elf').read_bytes(), 'karisik.ks': BETIK})
+def kos(w, adet, kipler, karisik_saniye, isinma, betik):
+    programlar = {'omur.elf': (w/'omur.elf').read_bytes()}
+    if karisik_saniye:
+        programlar['karisik.ks'] = betik.read_bytes()
+    usb, nvme, sata = imajlar(w, programlar)
     ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0')
     with boot(w, usb[0], nvme, sata, ag_aygitlari=ag) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
@@ -112,10 +109,11 @@ if __name__ == '__main__':
     p.add_argument('--isinma', type=int, default=5)
     p.add_argument('--kip', action='append', choices=('surec', 'dosya', 'tcp'))
     p.add_argument('--karisik-saniye', type=int, help='betik yükünün süresi (1..1800)')
+    p.add_argument('--betik', type=Path, default=Path('tests/drivers/karisik.ks'))
     a = p.parse_args()
     if not 1 <= a.adet <= 1000 or not 1 <= a.isinma <= 1000:
         p.error('adet ve ısınma 1..1000 olmalı')
     if a.karisik_saniye is not None and not 1 <= a.karisik_saniye <= 1800:
         p.error('karışık süre 1..1800 sn olmalı')
     kipler = a.kip or (() if a.karisik_saniye else ('surec', 'dosya', 'tcp'))
-    kos(a.dizin.resolve(), a.adet, kipler, a.karisik_saniye, a.isinma)
+    kos(a.dizin.resolve(), a.adet, kipler, a.karisik_saniye, a.isinma, a.betik)

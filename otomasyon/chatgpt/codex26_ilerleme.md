@@ -61,3 +61,9 @@
 
 - x86 QEMU kâhini gerçek süreç, FAT32 ve 127.0.0.1 TCP işlemlerini çalıştırır. QMP üzerinden canlı heap'i, boş çerçeveyi, süreç ve soket tablolarını karşılaştırır.
 - C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. ARM için 1.000 çevrim kapısı açık.
+
+## Bölüm 12 — Karışık yük
+
+- `tests/drivers/karisik.ks` süreç, FAT32 ve yerel TCP işlemlerini beşer kez çalıştırır. QMP sayaçları ve FAT32 bütünlüğü her koşum sonunda ölçülür.
+- Kısaltılmış biçimde C 32,31 sn, self-host 26,29 sn çalıştı. İkisinde üç ölçüm turu, temiz FAT32, sabit boş çerçeve ve kapanmış süreç/soket tabloları doğrulandı. Canlı heap C'de 3.572.608 → 9.671.920, self-host'ta 3.769.456 → 9.606.432 bayt oldu.
+- Bitirme işaretini değiştiren betik kâhinde kırmızı verdi. 30 dakikalık biçim tanımlı. C26-011 açıkken uzun koşu kabulü doğrulanmadı.
