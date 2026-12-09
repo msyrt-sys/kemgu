@@ -20,3 +20,8 @@
 - x86 UEFI `cp`, 64 MiB'a kadar dosyalar için mevcut doğrudan FAT32 yolunu kullanır. QEMU USB kaynağından SATA hedefi oluşturuldu. Eş kaynak/hedef ve yazma izni reddi, çerçeve iadesi, bağımsız SHA-256 ve `fsck.fat` sınandı.
 - C USB okuması tabanda 0,164 / 0,215 / 0,224 sn, yeni ikilide 0,257 / 0,233 / 0,163 sn sürdü. Profil kaydında girdi bekleyişi baskındı ve QEMU BOT izlemi iki ikilide de okumanın çoğunu 64 KiB istekler olarak gösterdi. Okumada %15 kazanım doğrulanmadı.
 - C ile başarılı kabuk kopyaları 559,8 / 397,7 / 457,8 ms sürdü. Self-host kopyası 1298,6 ms sürdü. Taban ikilisi 64 MiB kopyalarını boyut sınırında reddetti. Süre farkı, aynı işlemin hızlanması olarak yorumlanamaz.
+
+## Bölüm 4 — PC açılış matrisi
+
+- `pc` ve `q35`, QEMU `qemu64`, `Nehalem` ve `max` ile önyüklendi. QMP PCI kimliği, QMP CPU modeli, konuk CPUID raporu ve S5 çıkışı C ile self-host için altışar hücrede geçti.
+- Nehalem hücresini qemu64 ile açan bozma QMP model karşılaştırmasında kırmızı verdi.
