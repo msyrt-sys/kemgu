@@ -67,3 +67,8 @@
 - `tests/drivers/karisik.ks` süreç, FAT32 ve yerel TCP işlemlerini beşer kez çalıştırır. QMP sayaçları ve FAT32 bütünlüğü her koşum sonunda ölçülür.
 - Kısaltılmış biçimde C 32,31 sn, self-host 26,29 sn çalıştı. İkisinde üç ölçüm turu, temiz FAT32, sabit boş çerçeve ve kapanmış süreç/soket tabloları doğrulandı. Canlı heap C'de 3.572.608 → 9.671.920, self-host'ta 3.769.456 → 9.606.432 bayt oldu.
 - Bitirme işaretini değiştiren betik kâhinde kırmızı verdi. 30 dakikalık biçim tanımlı. C26-011 açıkken uzun koşu kabulü doğrulanmadı.
+
+## Bölüm 13 — Dosyalar
+
+- İki dizinle açılan `dosyalar` iki panel gösterir. Tab odağı değiştirir. F5 ve F6 karşı panele onayla kopyalar veya taşır. Delete onayla siler.
+- C ve self-host ile QEMU GOP ekranı, iptal ve onay akışı, bağımsız dosya içeriği ve FAT32 bütünlüğü geçti. F5'i taşıma işlemine çeviren sabotaj iki derleyicide de piksel karşılaştırmasında kırmızı verdi.
