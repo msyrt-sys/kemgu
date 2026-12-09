@@ -249,3 +249,14 @@
   taslağa dönüş ve Enter ile yürütme geçti.
 - Boş sorguda geçmiş seçimi kapatılınca piksel kâhini iki
   derleyicide de son komutu 8 saniye içinde göremedi.
+
+## Ek 3. Salt okunur ext2 fsck
+
+- `fsck /mnt/ad` blok ve inode bit eşlemlerini sayar. Grup
+  tanımlayıcıları ve birincil süperblok için kayıtlı ve
+  sayılan değerleri karşılaştırır. `--onar` reddedilir.
+- İki x86 konuğunda temiz bölüm geçti. Dört sayaç farkının
+  grubu, türü, kayıtlı ve hesaplanan değeri `e2fsck -fn`
+  ile eşit. Her iki imajın baytları değişmedi.
+- Fark kaydetme kapatılınca iki konuk da bozuk bölümün
+  sayaçlarını temiz bildirdi.

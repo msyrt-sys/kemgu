@@ -330,3 +330,9 @@ calistir_dalga28_gzip_yaz:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_gzip_yaz
 _calistir_dalga28_gzip_yaz: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_kabuk.sh gzip_yaz
+
+.PHONY: calistir_dalga28_ext2_fsck _calistir_dalga28_ext2_fsck
+calistir_dalga28_ext2_fsck:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_ext2_fsck
+_calistir_dalga28_ext2_fsck: $(X86_KAHIN_ON)
+	@PYTHONPATH=tests/drivers/fs bash tests/drivers/dalga28_kabuk.sh ext2_fsck

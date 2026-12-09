@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source test/calisma_dizini.sh
-export PYTHONPATH=tests/qemu:tools
+export PYTHONPATH=tests/qemu:tools${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:?Dalga 28 kabuk kapısı gerekli}
 

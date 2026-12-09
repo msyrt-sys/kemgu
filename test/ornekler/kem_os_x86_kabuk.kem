@@ -1,3 +1,4 @@
+kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle, ext2_tasi };
@@ -4503,6 +4504,19 @@ işlev kd_fsck_plan(d: &değişken KabukDisk,k: KabukBag,tablo: Dizi<dtam8>,r: F
         ver tamam(p);
     } }
 }
+işlev kd_fsck_ext2(d: &değişken KabukDisk,k: KabukBag,s: Ext2Super) -> sonuç<mantıksal,metin> {
+    değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+    eşleş ext2_kontrol(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s) { hata(e) => { ver hata(e); } tamam(xs) => {
+        için x: xs {
+            değişken bas: metin="FSCK EXT2 blok";
+            eğer x.inode { bas="FSCK EXT2 inode"; }
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(bas,x.grup),x.kayitli),x.bulunan));
+        }
+        eğer dizi_boyut(xs)>0 { ver hata("ext2 sayac tutarsizligi"); }
+        ekran_cift_yaz("FSCK EXT2 sayaclar temiz");
+        ver tamam(doğru);
+    } }
+}
 işlev kd_fsck(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken ayr: tam32=kd_bosluk(arg);
     değişken onar: mantıksal=bm_esit(kd_bas(arg,ayr),"--onar");
@@ -4512,6 +4526,10 @@ işlev kd_fsck(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
         eşleş kd_yol(d,mutlak) { hata(e)=>{ver hata(e);} tamam(y)=>{
             eğer y.indeks==d.ram_bag veya değil bm_esit(y.yol,"/") { ver hata("fsck FAT32 baglama noktasi gerekli"); }
             değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+            eşleş k.ext2 { hiç => { } değer(s) => {
+                eğer onar { ver hata("ext2 fsck salt okunur"); }
+                ver kd_fsck_ext2(d,k,s);
+            } }
             eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
             eğer onar { eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
             eşleş kd_fsck_fat(d,k) { hata(e)=>{ver hata(e);} tamam(tablo)=>{
