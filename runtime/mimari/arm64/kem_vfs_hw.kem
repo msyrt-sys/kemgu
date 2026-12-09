@@ -594,6 +594,50 @@ işlev av_ag_arayuzler() -> sonuç<mantıksal,metin> {
     ver tamam(doğru);
 }
 
+işlev av_ag_bag_satir(tur: metin,ip: tam64,port: tam32,es: tam64,es_port: tam32,durum: tam32,tx: tam32,rx: tam32) {
+    değişken s: metin=metin_birlestir(tur,ag_ip_metin(ip));
+    s=metin_birlestir(metin_birlestir(s,":"),tam_metin(port olarak tam64));
+    s=metin_birlestir(metin_birlestir(s," "),ag_ip_metin(es));
+    s=metin_birlestir(metin_birlestir(s,":"),tam_metin(es_port olarak tam64));
+    ekran_cift_yaz(kd_tamsayi(metin_birlestir(s," durum"),durum olarak tam64));
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi("TX RX kuyruk",tx olarak tam64),rx olarak tam64));
+}
+işlev av_ag_baglantilar(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    eşleş p.ag {
+        hiç => { }
+        değer(a) => {
+            eşleş a.gelen {
+                hiç => { }
+                değer(s) => { av_ag_bag_satir("TCP ",s.ip,s.port,s.es,s.es_port,s.durum,s.tx_boy,s.rx_boy); }
+            }
+            eğer a.udp_yanki { av_ag_bag_satir("UDP ",0,9000,0,0,1,0,0); }
+            eğer a.tcp_dinle { av_ag_bag_satir("TCP ",0,9001,0,0,1,0,0); }
+        }
+    }
+    ver tamam(doğru);
+}
+işlev av_ag_servis(p: &değişken AvKabuk,tcp: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => {
+        değişken a: ArmAg=v;
+        eğer tcp { a.tcp_dinle=doğru; ekran_cift_yaz("TCP dinle 9001"); }
+        değilse { a.udp_yanki=doğru; ekran_cift_yaz("UDP yanki 9000"); }
+        p.ag=değer(a);
+        ver tamam(doğru);
+    } }
+}
+işlev av_ag_bosta(p: &değişken AvKabuk) {
+    eşleş p.ag {
+        hiç => { }
+        değer(a) => {
+            eğer a.udp_yanki veya a.tcp_dinle {
+                değişken yeni: ArmAg=a;
+                arm_ag_bosta(&değişken yeni);
+                p.ag=değer(yeni);
+            }
+        }
+    }
+}
+
 işlev av_ag_istatistik_satir(ad: metin,a: AgArayuz,hata_sayisi: tam64) {
     değişken s: metin=kd_tamsayi(metin_birlestir("AG ISTATISTIK ",ad),a.rx);
     s=kd_tamsayi(kd_tamsayi(kd_tamsayi(s,a.tx),a.rx_bayt),a.tx_bayt);
@@ -805,6 +849,11 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         ver av_indir(d,p,arg);
     }
     eğer bm_esit(cmd,"top") { ver av_top(d,p,arg); }
+    eğer bm_esit(cmd,"ag") ve bm_esit(arg,"baglantilar") { ver av_ag_baglantilar(p); }
+    eğer bm_esit(cmd,"ag") ve (bm_esit(arg,"yanki") veya bm_esit(arg,"tcp dinle")) {
+        eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+        ver av_ag_servis(p,bm_esit(arg,"tcp dinle"));
+    }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"istatistik") { ver av_ag_istatistik(p); }
     eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
@@ -1168,7 +1217,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 değilse eğer ch>=32 ve i<4095 { kis_buf_yaz8(p,i,ch); i=i+1; uart_bayt(ch); }
                 değilse eğer ch>=32 { uzun=doğru; }
             }
-        } değilse { av_is_adim(d,&değişken durum); }
+        } değilse { av_is_adim(d,&değişken durum); av_ag_bosta(&değişken durum); }
     }
 }
 

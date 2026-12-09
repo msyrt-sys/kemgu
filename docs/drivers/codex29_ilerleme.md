@@ -186,3 +186,16 @@
   `gzip` ve `tarfile` ile doğrulandı. Bozuk CRC reddedildi.
 - Sektör yazma hizası bozulunca iki tur dizin oluşturma adımında
   kırmızıya döndü. Kaynak geri alındı.
+
+## 17. ARM izleme ve bağlantılar
+
+- ARM `ag baglantilar` UDP dinleyicisini, TCP dinleyicisini ve bağlı
+  TCP ucunu gösterir. Seri kabuk boşta iken VirtIO üzerinden gelen
+  çerçeveler işlenir. Fiziksel arayüzde tek eşzamanlı TCP yankı
+  bağlantısı desteklenir.
+- C ve self-host QEMU'da yerel eş UDP yankısını, TCP el sıkışmasını,
+  veri aktarımını ve kapanınca bağlantının kayıttan düşmesini doğruladı.
+  Mevcut `top` ve `ag istatistik` kapıları da geçti. Beş alım ve
+  beş gönderim için konuk sayaçları kaydedilen pcap ile eşleşti.
+- Bağlı TCP ucu zorla dinleme durumuyla gösterilince iki kâhin gelen
+  satırı reddetti. Kaynak geri alındı.

@@ -13,6 +13,8 @@ kullan drivers::ortak::bayt::{ bayt_sifir } olarak a_bayt;
 yapı ArmAg {
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
+    udp_yanki: mantıksal; tcp_dinle: mantıksal; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
+    gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
     tcp_rx: Dizi<dtam8>; tcp_tx: Dizi<dtam8>; tcp_bayt: Dizi<dtam8>; tcp_sira: tam32;
 }
 çıplak işlev arm_ag_sayac() -> tam64 {
@@ -33,6 +35,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken frekans: tam64=kz_cntfrq()/1000; eğer frekans<1 { frekans=1; base=0; }
     ver ArmAg {taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
+        udp_yanki:yanlış,tcp_dinle:yanlış,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
@@ -54,6 +57,7 @@ işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 {
     a.ar.rx=a.ar.rx+1; a.ar.rx_bayt=a.ar.rx_bayt+(n olarak tam64); ver n;
 }
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {
+    eğer arm_ag_udp_yanki(a,n) veya arm_ag_tcp_pasif(a,n) { ver; }
     değişken g: tam32=l3_al(&değişken a.l3,a.rx,n,a.tx,arm_ag_ms(a),yanlış);
     eğer g>0 { arm_ag_gonder(a,g); }
 }
@@ -177,7 +181,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon };
 
 // Ayrı QEMU ağ denemesinde LBA 128 konuk için hedef ve iki TCP portu içerir.
@@ -311,6 +315,7 @@ işlev arm_ag_uygulama(s: &değişken TcpBag,u: &değişken ArmAgAkis,b: Dizi<dt
     ver doğru;
 }
 işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {
+    eğer arm_ag_tcp_pasif(a,n) { ver; }
     eğer eth_tur(a.rx,n,a.ar.mac)==2048 ve ag_b8(a.rx,23)==6 {
         değişken h: tam32=ip4_baslik(a.rx,n);
         eğer h<0 veya (ag_be16(a.rx,20)&16383)!=0 veya ag_be32(a.rx,26)!=s.es veya ag_be32(a.rx,30)!=s.ip { ver; }
@@ -357,5 +362,83 @@ işlev arm_ag_aktar(a: &değişken ArmAg,ip: tam64,port: tam32,http: mantıksal)
         değişken v: mantıksal=arm_ag_akisi_sur(a,ip,port,&değişken u);
         eğer v { v=arm_ag_kaydet(alan,u.alinan,http); }
         free(alan olarak *tam8); ver v;
+    }
+}
+
+// ARM kabuk servisleri aynı IPv4, UDP ve TCP tel ayrıştırıcılarını paylaşır.
+işlev arm_ag_udp_yanki(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    eğer değil a.udp_yanki veya n<42 veya eth_tur(a.rx,n,a.ar.mac)!=2048 veya ag_b8(a.rx,23)!=17 { ver yanlış; }
+    değişken h: tam32=ip4_baslik(a.rx,n);
+    eğer h<0 veya (ag_be16(a.rx,20)&16383)!=0 veya ag_be32(a.rx,30)!=a.l3.ip
+          veya ag_be16(a.rx,h+2)!=9000 { ver yanlış; }
+    değişken ip: tam64=ag_be32(a.rx,26);
+    değişken boy: tam32=udp_oku(a.rx,h,ag_be16(a.rx,16)+14-h,ip,a.l3.ip);
+    eğer boy<0 veya boy>1472 { a.l3.saglama_hatasi=a.l3.saglama_hatasi+1; ver doğru; }
+    değişken i: tam32=0;
+    iken i<boy { dizi_yaz(a.tx,42+i,dizi_al(a.rx,h+8+i)); i=i+1; }
+    değişken u: tam32=udp_yaz(a.tx,34,boy,a.l3.ip,ip,9000,ag_be16(a.rx,h));
+    eğer u>0 {
+        eth_yaz(a.tx,eth_mac(a.rx,6),a.ar.mac,2048);
+        ip4_yaz(a.tx,a.l3.ip,ip,17,u,ag_be16(a.rx,18));
+        arm_ag_gonder(a,34+u);
+    }
+    ver doğru;
+}
+işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    eğer değil a.tcp_dinle veya n<54 veya eth_tur(a.rx,n,a.ar.mac)!=2048 veya ag_b8(a.rx,23)!=6 { ver yanlış; }
+    değişken h: tam32=ip4_baslik(a.rx,n);
+    eğer h<0 veya (ag_be16(a.rx,20)&16383)!=0 veya ag_be32(a.rx,30)!=a.l3.ip { ver yanlış; }
+    değişken ip: tam64=ag_be32(a.rx,26);
+    değişken v: TcpBaslik=tcp_baslik(a.rx,h,ag_be16(a.rx,16)+14-h,ip,a.l3.ip);
+    eğer v.h<20 veya v.dp!=9001 { ver yanlış; }
+    eşleş a.gelen {
+        değer(s) => {
+            eğer ip==s.es ve v.sp==s.es_port {
+                değişken yeni: TcpBag=s;
+                tcp_al(&değişken yeni,&v,a.rx,h,arm_ag_ms(a));
+                a.gelen=değer(yeni);
+            }
+        }
+        hiç => {
+            eğer (v.bayrak&22)==2 ve v.sp>0 {
+                eğer dizi_boyut(a.gelen_rx)==0 {
+                    a.gelen_rx=bayt_sifir(8192); a.gelen_tx=bayt_sifir(8192); a.gelen_bayt=bayt_sifir(1024);
+                }
+                değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,9001,v.sp,arm_ag_sayac()&4294967295,a.gelen_rx,a.gelen_tx);
+                s.durum=TCP_DINLE;
+                tcp_al(&değişken s,&v,a.rx,h,arm_ag_ms(a));
+                a.gelen=değer(s); a.gelen_mac=eth_mac(a.rx,6);
+            }
+        }
+    }
+    ver doğru;
+}
+işlev arm_ag_bosta(a: &değişken ArmAg) {
+    eğer değil a.udp_yanki ve değil a.tcp_dinle { ver; }
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken n: tam32=arm_ag_oku(a);
+        eğer n==0 { i=8; } değilse { arm_ag_l3(a,n); i=i+1; }
+    }
+    eşleş a.gelen {
+        hiç => { }
+        değer(s) => {
+            değişken b: TcpBag=s;
+            değişken bos: tam32=dizi_boyut(b.tx)-b.tx_boy;
+            eğer bos>1024 { bos=1024; }
+            eğer bos>0 ve b.rx_boy>0 {
+                değişken n: tam32=tcp_oku(&değişken b,a.gelen_bayt,0,bos);
+                eğer n>0 { tcp_yaz(&değişken b,a.gelen_bayt,0,n); }
+            }
+            eğer b.durum==TCP_KAPAT_BEKLE ve b.rx_boy==0 { tcp_kapat_iste(&değişken b); }
+            değişken n: tam32=tcp_cikar(&değişken b,a.tx,34,arm_ag_ms(a));
+            eğer n>0 {
+                eth_yaz(a.tx,a.gelen_mac,a.ar.mac,2048);
+                ip4_yaz(a.tx,b.ip,b.es,6,n,1);
+                arm_ag_gonder(a,34+n);
+            }
+            eğer b.durum==TCP_KAPALI { a.gelen=hiç; }
+            değilse { a.gelen=değer(b); }
+        }
     }
 }

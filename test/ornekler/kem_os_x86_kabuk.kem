@@ -2689,10 +2689,6 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
         ver doğru;
     }
 }
-işlev ag_ip_metin(ip: tam64) -> metin {
-    değişken m: metin = tam_metin((ip>>24)&255); değişken kay: tam32 = 16;
-    iken kay>=0 { m=metin_birlestir(metin_birlestir(m,"."),tam_metin((ip>>kay)&255)); kay=kay-8; } ver m;
-}
 işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
     güvensiz {
         eğer ag_l5==0 veya ag_bar==0 { ver hata("ag yok"); }

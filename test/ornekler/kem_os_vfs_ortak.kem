@@ -1443,3 +1443,8 @@ işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin>
         } }
     } }
 }
+
+işlev ag_ip_metin(ip: tam64) -> metin {
+    değişken m: metin = tam_metin((ip>>24)&255); değişken kay: tam32 = 16;
+    iken kay>=0 { m=metin_birlestir(metin_birlestir(m,"."),tam_metin((ip>>kay)&255)); kay=kay-8; } ver m;
+}
