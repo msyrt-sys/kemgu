@@ -8,9 +8,6 @@ from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from surec_imaj import imajlar
 
-KOK = '/diskler/usb0p2/bin'
-
-
 def main(w):
     elf = w/'daha.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', elf, '--derleyici',
@@ -20,7 +17,9 @@ def main(w):
     usb, nvme, sata = imajlar(w, {'daha.elf': elf.read_bytes(), 'gunluk.txt': b''.join(lines)})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
-        c.run(f'cd {KOK}')
+        c.run('cd /diskler/usb0p2/bin')
+        c.run('yardim daha',
+              'daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış.\n'.encode())
         c.run('calistir daha.elf yok.txt', b'daha dosya bulunamadi\n[daha.elf pid=1 cikis=1]\n')
         konum = len(c.output())
         c.input('calistir daha.elf gunluk.txt')

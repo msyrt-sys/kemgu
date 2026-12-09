@@ -319,3 +319,8 @@ calistir_dalga28_tablo:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_tablo
 _calistir_dalga28_tablo: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_kabuk.sh tablo
+
+.PHONY: calistir_dalga28_kilavuz
+calistir_dalga28_kilavuz:
+	@python3 tools/codex/dalga27_kilavuz.py
+	@python3 tools/codex/dalga27_yardim.py

@@ -204,3 +204,12 @@
   reddedildi.
 - Karşılaştırma yönü tersine çevrilince iki kapı da sıralanmış
   seri çıktıyı reddetti.
+
+## 18. Kullanıcı kılavuzu
+
+- ext2 bağları, iş denetimi, döngü/ortam, arşiv, yerel ağ ve
+  uygulama örnekleri kâhin kaynaklarına bağlandı.
+- Kılavuz denetimi toplam 20 örnek ve 17 kâhin eşleştirdi.
+  Üretilen `yardim daha` metni iki x86 QEMU konuğunda doğrulandı.
+- Kılavuzdaki sayfalayıcı örneğinde dosya adı değiştirilince eşleme
+  denetimi komutu kendi kâhininde bulamadı ve kırmızıya döndü.

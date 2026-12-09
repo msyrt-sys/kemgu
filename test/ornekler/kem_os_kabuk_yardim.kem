@@ -5,6 +5,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ls",aciklama:"ls [yol] dizindeki adları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cd",aciklama:"cd [yol] çalışma dizinini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"pwd",aciklama:"pwd çalışma dizinini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"daha",aciklama:"daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"tablo",aciklama:"tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip_ac",aciklama:"gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular."});
     dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cat",aciklama:"cat <dosya> içeriği ekrana yazar."});
@@ -20,7 +22,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"mkdir",aciklama:"mkdir <yol> dizin oluşturur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rmdir",aciklama:"rmdir <yol> boş dizini kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diskler",aciklama:"diskler aygıtları ve bölümleri listeler."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. x86 ext2-rw ile yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sync",aciklama:"sync bekleyen disk yazılarını tamamlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"calistir <yol> [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur."});
@@ -63,12 +65,12 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"pci",aciklama:"pci yapılandırma alanını ve BAR eşlemelerini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzen",aciklama:"duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"girdisay",aciklama:"girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saat eşitlemesini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saat eşitlemesini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ping",aciklama:"ping <adres> [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle",aciklama:"cozumle <ad> IPv4 adresini DNS ile çözer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"nc",aciklama:"nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"indir",aciklama:"indir <http-url> <dosya> HTTP gövdesini diske veya geçici dosya sistemine yazar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"sunucu",aciklama:"sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. Ctrl+C ile kapanır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"sunucu",aciklama:"sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. Ctrl+C ile kapanır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tftp",aciklama:"tftp al <ip> <uzak> <yerel> indirir. tftp gonder <ip> <yerel> <uzak> gönderir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"paket",aciklama:"paket guncelle <url veya dizin> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"aktar",aciklama:"aktar al <URL> <dosya> indirir. aktar ver <port> <dizin> HTTP sunar."});
