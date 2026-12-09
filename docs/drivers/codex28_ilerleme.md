@@ -238,3 +238,14 @@
   reddedildi. FAT denetimi temiz.
 - Çıktı CRC32'sinin tek biti değiştirilince `gunzip -t`
   iki konuğun dosyasını çıkış 1 ile reddetti.
+
+## Ek 2. Ctrl+R
+
+- İkinci Ctrl+R, boş sorguda en yeni geçmiş kaydını seçer.
+  Sonraki Ctrl+R, eşleşen eski kayıtlara gider. UTF-8 sorguda
+  son karakter silindiğinde eşleşme yeniden hesaplanır.
+- USB ve PS/2 klavyeli x86 QEMU turlarında iki derleyiciyle
+  piksel kâhini, Türkçe arama, eşleşmesiz sorgu, Esc ile
+  taslağa dönüş ve Enter ile yürütme geçti.
+- Boş sorguda geçmiş seçimi kapatılınca piksel kâhini iki
+  derleyicide de son komutu 8 saniye içinde göremedi.

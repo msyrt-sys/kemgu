@@ -44,7 +44,7 @@ işlev satir_icerir(s: metin,sorgu: metin) -> mantıksal {
 işlev satir_ara(d: &değişken SatirDuzenleyici,ilk: tam32,koru: mantıksal) {
     değişken sorgu: metin=utf8_kodla(d.arama.sorgu);
     değişken i: tam32=ilk;
-    iken i>=0 ve metin_uzunluk(sorgu)>0 {
+    iken i>=0 {
         değişken s: metin=dizi_al(d.gecmis,i);
         eğer satir_icerir(s,sorgu) {
             d.arama.es=i; d.kodlar=utf8_coz(s); d.imlec=dizi_boyut(d.kodlar); ver;
@@ -67,8 +67,9 @@ işlev satir_arama_olay(d: &değişken SatirDuzenleyici,olay: TusOlayi) -> mant�
             } değilse eğer k==OZEL_GERI ve dizi_boyut(d.arama.sorgu)>0 {
                 d.arama.sorgu=satir_on_kopya(d.arama.sorgu,dizi_boyut(d.arama.sorgu)-1);
                 satir_ara(d,dizi_boyut(d.gecmis)-1,yanlış);
-            } değilse eğer k==SATIR_ARA ve d.arama.es>=0 {
-                satir_ara(d,d.arama.es-1,doğru);
+            } değilse eğer k==SATIR_ARA {
+                eğer d.arama.es>=0 { satir_ara(d,d.arama.es-1,doğru); }
+                değilse eğer dizi_boyut(d.arama.sorgu)==0 { satir_ara(d,dizi_boyut(d.gecmis)-1,doğru); }
             } değilse eğer k==OZEL_ENTER ve d.arama.es>=0 {
                 d.arama=satir_arama_bos(); ver doğru;
             }
