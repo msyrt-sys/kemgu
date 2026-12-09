@@ -16,7 +16,7 @@ tur() (
         ext2)
             python3 tests/qemu/surec_elf.py "$w/echo.elf" --derleyici "$derleyici" --kaynak test/kullanici/echo.kem
             python3 tests/drivers/fs/ext2_vfs_kahin.py "$w" ;;
-        ikame)
+        ikame|islev)
             python3 tests/qemu/surec_elf.py "$w/echo.elf" --derleyici "$derleyici" --kaynak test/kullanici/echo.kem
             python3 tests/drivers/dalga27_kabuk.py "$w" "$senaryo" ;;
         *) printf 'Bilinmeyen Dalga 27 kapısı: %s\n' "$senaryo" >&2; exit 2 ;;

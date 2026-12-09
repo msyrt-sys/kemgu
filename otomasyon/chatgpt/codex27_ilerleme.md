@@ -45,3 +45,14 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   bölme ve eksik kapanış parantezi ölçüldü.
 - Sabotaj aritmetik sonuca 1 ekledi. İki QEMU turu 14 yerine 15 verdi ve
   kırmızıya döndü. Geri alma sonrası hedefli kapı yine yeşil.
+
+## 5 — Betik işlevleri
+
+- x86 kabuğunda `islev ad {` ve kapanış `}` arasında betik işlevi tanımlanır.
+  İşlevler kendi konumsal argümanları ve ortam kopyasıyla çalışıyor.
+  `yerel AD=deger` yalnız işlev içinde kabul ediliyor.
+- `DALGA27_KABUK=islev calistir_dalga27_kabuk` iki derleyicide yeşil.
+  İç içe çağrı, argüman/ortam iadesi, yinelenen ad, kapanış eksiği ve
+  özyineleme sınırı doğrulandı.
+- Ortam iadesi kaldırıldığında iki QEMU turunda dış değişken `dis`
+  yerine `ic` kaldı ve kapı kırmızı verdi. Kaynak geri alındı.

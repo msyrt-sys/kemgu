@@ -242,7 +242,7 @@ işlev av_betik_cagri(arg: metin) -> sonuç<AvBetikCagri,metin> {
     } }
 }
 işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri) -> sonuç<AvBetik,metin> {
-    eşleş kb_betik_plan(b) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+    eşleş kb_betik_plan(b,yanlış) { hata(e)=>{ver hata(e);} tamam(plan)=>{
         ver tamam(AvBetik {plan:plan,args:c.args,konum:0,adim:0,ilk_hata:c.dur});
     } }
 }

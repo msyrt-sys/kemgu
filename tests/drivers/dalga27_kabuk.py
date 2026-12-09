@@ -37,12 +37,31 @@ def ikame(c):
     c.run('pwd', b'/ev\n')
 
 
+def islev(c):
+    c.run('ayarla A=dis')
+    c.run('calistir -e /ev/bin/yerel.ks son', b'ic-bir\nic-bir\ndis-son\n')
+    c.run('echo $A', b'dis\n')
+    c.run('yerel A=yok', b'HATA yerel yalniz islev icinde\n')
+    c.run('calistir -e /ev/bin/bozuk.ks', b'HATA betik son eksik\n')
+    c.run('calistir -e /ev/bin/yine.ks', b'HATA betik islev adi yinelendi\n')
+    c.run('calistir -e /ev/bin/dongu.ks', b'HATA islev derinlik siniri\n')
+
+
 def main(w, senaryo):
     programlar = {'echo.elf': (w/'echo.elf').read_bytes()}
+    if senaryo == 'islev':
+        programlar.update({
+            'yerel.ks': b'islev selam {\n yerel A=ic\n echo $A-$1\n}\n'
+                        b'islev cagir {\n selam $1\n}\n'
+                        b'cagir bir\nselam bir\necho $A-$1\n',
+            'bozuk.ks': b'echo yan-etki\nislev acik {\n echo ulasilmaz\n',
+            'yine.ks': b'echo yan-etki\nislev x {\n}\nislev x {\n}\n',
+            'dongu.ks': b'islev don {\n don\n}\ndon\n',
+        })
     usb, nvme, sata = imajlar(w, programlar)
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = Console(w, q, p, seri)
-        {'ikame': ikame}[senaryo](c)
+        {'ikame': ikame, 'islev': islev}[senaryo](c)
         c.shutdown()
     print(f'QEMU kabuk {senaryo} OK')
 

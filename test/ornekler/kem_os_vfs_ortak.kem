@@ -852,6 +852,8 @@ sabit KB_BETIK_EGER: tam32 = 1;
 sabit KB_BETIK_DEGILSE: tam32 = 2;
 sabit KB_BETIK_IKEN: tam32 = 3;
 sabit KB_BETIK_SON: tam32 = 4;
+sabit KB_BETIK_ISLEV: tam32 = 5;
+sabit KB_BETIK_ISLEV_SON: tam32 = 6;
 sabit KB_BETIK_ADIM_SINIRI: tam32 = 4096;
 yapı KbBetikAdimi { tur: tam32; komut: metin; hedef: tam32; }
 
@@ -872,7 +874,7 @@ işlev kb_betik_sozcukler(s: metin) -> sonuç<Dizi<metin>,metin> {
     ver tamam(args);
 }
 
-işlev kb_betik_adimi(s: metin) -> sonuç<KbBetikAdimi,metin> {
+işlev kb_betik_adimi(s: metin,islevli: mantıksal) -> sonuç<KbBetikAdimi,metin> {
     değişken n: tam32=metin_uzunluk(s);
     değişken ayr: tam32=0;
     iken ayr<n ve değil kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
@@ -882,6 +884,15 @@ işlev kb_betik_adimi(s: metin) -> sonuç<KbBetikAdimi,metin> {
     değilse eğer bm_esit(ad,"değilse") veya bm_esit(ad,"degilse") { t=KB_BETIK_DEGILSE; }
     değilse eğer bm_esit(ad,"iken") { t=KB_BETIK_IKEN; }
     değilse eğer bm_esit(ad,"son") { t=KB_BETIK_SON; }
+    değilse eğer islevli ve (bm_esit(ad,"islev") veya bm_esit(ad,"işlev")) {
+        değişken ad_arg: metin = kb_yazi_kirp(metin_kes(s,ayr,n-ayr));
+        değişken boy: tam32 = metin_uzunluk(ad_arg);
+        eğer boy<2 veya değil kb_ad_harfi(metin_bayt(ad_arg,0) olarak tam32) { ver hata("islev ad {"); }
+        değişken son: tam32 = 1;
+        iken son<boy ve kb_ad_devami(metin_bayt(ad_arg,son) olarak tam32) { son=son+1; }
+        eğer değil metin_esit(kb_yazi_kirp(metin_kes(ad_arg,son,boy-son)),"{") { ver hata("islev ad {"); }
+        ver tamam(KbBetikAdimi {tur:KB_BETIK_ISLEV,komut:metin_kes(ad_arg,0,son),hedef:-1});
+    } değilse eğer islevli ve bm_esit(kb_yazi_kirp(s),"}") { t=KB_BETIK_ISLEV_SON; }
     eğer t==KB_BETIK_KOMUT { ver tamam(KbBetikAdimi {tur:t,komut:s,hedef:-1}); }
     iken ayr<n ve kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
     eğer t==KB_BETIK_EGER veya t==KB_BETIK_IKEN {
@@ -891,7 +902,7 @@ işlev kb_betik_adimi(s: metin) -> sonuç<KbBetikAdimi,metin> {
 }
 
 // Her atlama çalıştırmadan önce bağlanır; hatalı blok yan etki üretmez.
-işlev kb_betik_plan(b: Dizi<dtam8>) -> sonuç<Dizi<KbBetikAdimi>,metin> {
+işlev kb_betik_plan(b: Dizi<dtam8>,islevli: mantıksal) -> sonuç<Dizi<KbBetikAdimi>,metin> {
     değişken plan: Dizi<KbBetikAdimi> = [];
     değişken acik: Dizi<tam32> = [];
     değişken derinlik: tam32=0;
@@ -907,11 +918,12 @@ işlev kb_betik_plan(b: Dizi<dtam8>) -> sonuç<Dizi<KbBetikAdimi>,metin> {
             eğer bas<son ve oku_u8(b,bas)!=35 {
                 değişken no: tam32=dizi_boyut(plan);
                 eğer no==KB_BETIK_ADIM_SINIRI { ver hata("betik satir siniri"); }
-                eşleş kb_betik_adimi(utf8_kodla(utf8_bayt_coz(b,bas,son-bas))) {
+                eşleş kb_betik_adimi(utf8_kodla(utf8_bayt_coz(b,bas,son-bas)),islevli) {
                     hata(e) => { ver hata(e); }
                     tamam(v) => {
                         değişken adim: KbBetikAdimi=v;
-                        eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN {
+                        eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN veya adim.tur==KB_BETIK_ISLEV {
+                            eğer adim.tur==KB_BETIK_ISLEV ve derinlik!=0 { ver hata("islev tanimi ust duzeyde olmali"); }
                             eğer derinlik>=32 { ver hata("betik blok derinligi"); }
                             eğer derinlik==dizi_boyut(acik) { dizi_ekle(acik,no); }
                             değilse { dizi_yaz(acik,derinlik,no); }
@@ -920,6 +932,9 @@ işlev kb_betik_plan(b: Dizi<dtam8>) -> sonuç<Dizi<KbBetikAdimi>,metin> {
                             eğer derinlik==0 { ver hata("betik beklenmeyen blok sonu"); }
                             değişken ust: tam32=dizi_al(acik,derinlik-1);
                             değişken eski: KbBetikAdimi=dizi_al(plan,ust);
+                            eğer (adim.tur==KB_BETIK_ISLEV_SON)!=(eski.tur==KB_BETIK_ISLEV) {
+                                ver hata("betik islev blok sonu");
+                            }
                             eğer adim.tur==KB_BETIK_DEGILSE {
                                 eğer eski.tur!=KB_BETIK_EGER { ver hata("betik beklenmeyen degilse"); }
                                 dizi_yaz(acik,derinlik-1,no);
