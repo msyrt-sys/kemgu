@@ -19,6 +19,8 @@ kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, du_son, du_satir };
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
+kullan drivers::ag::dhcp_sunucu::{ DHCP_HAVUZ };
+kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle };
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
@@ -32,6 +34,10 @@ işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer indeks != 0 { ver hata("blok aygiti"); }
     ver ab_oku(d.taban,lba,n);
+}
+işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer lba<0 veya lba>(9223372036854775807-bas)/4 veya n<1 veya n>1024 { ver hata("ISO blok araligi"); }
+    ver kd_oku(d,indeks,bas+lba*4,n*4);
 }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
@@ -80,18 +86,33 @@ işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef
         } }
     } }
 }
-işlev av_ext2_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+işlev av_iso_kur(d: &değişken KabukDisk,p: DiskBolumu,kim: BagBolum,hedef: metin) -> sonuç<mantıksal,metin> {
+    değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:0,bas:p.bas};
+    değişken alan: tam64=kv_iso_baglam(&değişken a);
+    eşleş iso_birim(alan,kv_iso_okuyucu,p.adet/4) { hata(e)=>{ver hata(e);} tamam(s)=>{
+        eşleş iso_liste(alan,kv_iso_okuyucu,s,s.kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        değişken geo: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
+            toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
+        değişken k: BagKaydi=BagKaydi {ad:hedef,bolum:kim,kok:yanlış};
+        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:hiç,iso:değer(s),fatk:hiç,yazilabilir:yanlış,kesik:yanlış});
+        kd_bag_degisti(); ekran_cift_yaz(metin_birlestir("ISO BAGLI ",hedef)); ver tamam(doğru);
+    } }
+}
+işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken ilk: tam32 = kd_bosluk(arg);
     değişken kip: metin=kd_bas(arg,ilk);
     değişken yazilabilir: mantıksal=bm_esit(kip,"ext2-rw");
-    eğer değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw <bolum> /mnt/<ad>"); }
+    değişken iso: mantıksal=bm_esit(kip,"iso");
+    eğer değil iso ve değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw <bolum> /mnt/<ad>"); }
+    değişken ornek: metin="bagla ext2 <bolum> /mnt/<ad>";
+    eğer iso { ornek="bagla iso <bolum> /mnt/<ad>"; }
     değişken kalan: metin = kd_kalan(arg,ilk);
     değişken bos: tam32 = kd_bosluk(kalan);
     değişken kaynak: metin = kd_bas(kalan,bos);
     değişken hedef: metin = kd_kalan(kalan,bos);
-    eşleş yol_bol(hedef) { hata(e) => { ver hata("bagla ext2 <bolum> /mnt/<ad>"); } tamam(xs) => {
+    eşleş yol_bol(hedef) { hata(e) => { ver hata(ornek); } tamam(xs) => {
         eğer dizi_boyut(xs)!=2 veya değil bm_esit(dizi_al(xs,0),"mnt") veya değil bm_esit(yol_birlestir(xs),hedef) {
-            ver hata("bagla ext2 <bolum> /mnt/<ad>");
+            ver hata(ornek);
         }
     } }
     için k: d.baglar { eğer bm_esit(k.kayit.ad,hedef) { ver hata("baglama noktasi dolu"); } }
@@ -103,10 +124,12 @@ işlev av_ext2_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,m
                 için mevcut: d.baglar {
                     eğer mevcut.bolum.bas==p.bas ve (yazilabilir veya mevcut.yazilabilir) { ver hata("ext2 bolum zaten bagli"); }
                 }
+                eğer iso { ver av_iso_kur(d,p,k,hedef); }
                 ver av_ext2_kur(d,p,k,hedef,yazilabilir);
             }
         }
     } }
+    eğer iso { ver hata("ISO aygit bolumu bulunamadi"); }
     ver hata("ext2 aygit bolumu bulunamadi");
 }
 // Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
@@ -367,12 +390,51 @@ yapı AvIs {
     durum: tam32; kod: tam64; cevrim: tam64; cikti: Dizi<dtam8>;
     betik: AvBetik; satirli: mantıksal;
 }
+yapı AvKonsol { cwd: metin; ortam: Dizi<KbOrtamGirdisi>; kod: tam64; son_is: tam32; kare: tam64; x: tam64; y: tam64; olcek: tam64; }
 yapı AvKabuk {
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
     betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; arka: mantıksal; ag: seçimlik<ArmAg>; lo: seçimlik<ArmAg>;
+    konsollar: Dizi<AvKonsol>; etkin_konsol: tam32;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
-    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka,ag:hiç,lo:hiç};
+    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka,ag:hiç,lo:hiç,konsollar:[],etkin_konsol:0};
+}
+işlev av_konsol_bos(cwd: metin) -> AvKonsol {
+    ver AvKonsol {cwd:cwd,ortam:[],kod:0,son_is:0,kare:0,x:0,y:0,olcek:1};
+}
+işlev av_konsol_temizle(p: &değişken AvKabuk) {
+    için k: p.konsollar {
+        eğer k.kare!=0 { güvensiz { free(k.kare olarak *tam8); } }
+    }
+    p.konsollar=[]; p.etkin_konsol=0;
+}
+işlev av_konsol(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer p.arka veya p.derinlik>0 { ver hata("konsol etkilesimli komut"); }
+    eğer bm_esit(arg,"listele") {
+        değişken i: tam32=0;
+        iken i<4 {
+            değişken satir: metin=kd_tamsayi("KONSOL",(i+1) olarak tam64);
+            eğer i==p.etkin_konsol { satir=metin_birlestir(satir," etkin"); }
+            ekran_cift_yaz(satir); i=i+1;
+        }
+        ver tamam(doğru);
+    }
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken no: tam32=av_sayi(kd_kalan(arg,ayr),4);
+    eğer değil bm_esit(kd_bas(arg,ayr),"sec") veya no<1 { ver hata("konsol listele | konsol sec 1..4"); }
+    değişken hedef: tam32=no-1;
+    eğer hedef!=p.etkin_konsol {
+        iken dizi_boyut(p.konsollar)<4 { dizi_ekle(p.konsollar,av_konsol_bos("/")); }
+        değişken eski: AvKonsol=dizi_al(p.konsollar,p.etkin_konsol);
+        değişken yeni: AvKonsol=dizi_al(p.konsollar,hedef);
+        eğer değil arf_konsol_gec(&değişken eski,yeni) { ver hata("konsol ekran bellegi"); }
+        eski.cwd=d.cwd; eski.ortam=p.ortam; eski.kod=p.son_kod; eski.son_is=p.son_is;
+        dizi_yaz(p.konsollar,p.etkin_konsol,eski);
+        d.cwd=yeni.cwd; p.ortam=yeni.ortam; p.son_kod=yeni.kod; p.son_is=yeni.son_is;
+        p.etkin_konsol=hedef;
+    }
+    ekran_cift_yaz(kd_tamsayi("KONSOL etkin",no olarak tam64));
+    ver tamam(doğru);
 }
 
 yapı AvBetikCagri { yol: metin; args: Dizi<metin>; dur: mantıksal; }
@@ -636,11 +698,9 @@ işlev av_ag_bosta(p: &değişken AvKabuk) {
     eşleş p.ag {
         hiç => { }
         değer(a) => {
-            eğer a.udp_yanki veya a.tcp_dinle veya a.ip6.acik {
-                değişken yeni: ArmAg=a;
-                arm_ag_bosta(&değişken yeni);
-                p.ag=değer(yeni);
-            }
+            değişken yeni: ArmAg=a;
+            arm_ag_bosta(&değişken yeni);
+            p.ag=değer(yeni);
         }
     }
 }
@@ -682,6 +742,100 @@ işlev av_ag6_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
     değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
     eğer a.taban==0 { ver hata("ping6 ag arayuzu yok"); }
     ver tamam(a);
+}
+işlev av_ag_ayarla(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg); değişken adres: metin=kd_bas(arg,bos);
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(adres) ve metin_bayt(adres,i)!=47 { i=i+1; }
+    değişken ip: tam64=ag_ip_oku(kd_bas(adres,i));
+    değişken onek: tam32=av_sayi(kd_kalan(adres,i),32);
+    değişken gecit: tam64=ag_ip_oku(kd_kalan(arg,bos));
+    eğer ip<1 veya ip>=3758096384 veya onek<1 veya gecit<0 veya gecit>=3758096384 {
+        ver hata("ag ayarla adres/onek gecit");
+    }
+    eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        a.l3.ip=ip; a.l3.onek=onek; a.l3.gecit=gecit; a.dhcp_acik=yanlış; a.dhcp_mac=0; a.dhcp_s=hiç;
+        a.kira=dhcp_yeni(0); a.kira.durum=0;
+        değişken j: tam32=0;
+        iken j<dizi_boyut(a.l3.arp) { dizi_yaz(a.l3.arp,j,0 olarak tam64); j=j+1; }
+        p.ag=değer(a); ekran_cift_yaz("AG AYAR OK"); ver tamam(doğru);
+    } }
+}
+işlev av_ag_dhcp(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        eğer bm_esit(arg,"istemci") {
+            eğer değil a.dhcp_acik { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; a.dhcp_s=hiç; }
+            değişken ok: mantıksal=arm_ag_kira(&değişken a);
+            p.ag=değer(a);
+            eğer değil ok { ver hata("ag DHCP zaman asimi"); }
+            ekran_cift_yaz(metin_birlestir("DHCP IP ",ag_ip_metin(a.l3.ip)));
+            ver tamam(doğru);
+        }
+        değişken ayr: tam32=kd_bosluk(arg);
+        eğer değil bm_esit(kd_bas(arg,ayr),"sunucu") { ver hata("ag dhcp istemci | sunucu"); }
+        değişken kar: metin=kd_kalan(arg,ayr);
+        eğer bm_esit(kar,"kapat") {
+            a.dhcp_s=hiç; p.ag=değer(a); ekran_cift_yaz("DHCP SUNUCU KAPALI"); ver tamam(doğru);
+        }
+        eğer a.dhcp_acik veya a.l3.ip==0 { ver hata("DHCP sunucusu icin once ag ayarla"); }
+        eğer a.l3.onek<=0 veya a.l3.onek>27 { ver hata("DHCP sunucusu agi kucuk veya yok"); }
+        değişken bos: tam32=kd_bosluk(kar);
+        değişken ilk: tam64=ag_ip_oku(kd_bas(kar,bos));
+        değişken saniye: tam32=av_sayi(kd_kalan(kar,bos),86400);
+        değişken tum: tam64=4294967295;
+        değişken maske: tam64=(tum<<(32-a.l3.onek))&tum;
+        değişken ag: tam64=a.l3.ip&maske;
+        değişken son: tam64=ilk+(DHCP_HAVUZ olarak tam64)-1;
+        eğer saniye<4 veya ilk<=ag veya son>=(ag|(maske^4294967295)) veya (ilk<=a.l3.ip ve a.l3.ip<=son) {
+            ver hata("ag dhcp sunucu <ilk-ip> <4-86400 saniye>");
+        }
+        değişken kiralar: Dizi<tam64> = [];
+        iken dizi_boyut(kiralar)<DHCP_HAVUZ*3 { dizi_ekle(kiralar,0 olarak tam64); }
+        a.dhcp_s=değer(DhcpSunucu {adres:a.l3.ip,ilk:ilk,maske:maske,saniye:saniye olarak tam64,kiralar:kiralar});
+        p.ag=değer(a); ekran_cift_yaz("DHCP SUNUCU HAZIR"); ver tamam(doğru);
+    } }
+}
+işlev av_ag_dns(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken ayr: tam32=kd_bosluk(arg); değişken ad: metin=kd_kalan(arg,ayr);
+    eğer değil bm_esit(kd_bas(arg,ayr),"sunucu") veya metin_uzunluk(ad)==0 { ver hata("ag dns sunucu <dosya|kapat>"); }
+    eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        eğer bm_esit(ad,"kapat") {
+            a.dns_adet=0; p.ag=değer(a); ekran_cift_yaz("DNS SUNUCU KAPALI"); ver tamam(doğru);
+        }
+        eğer a.l3.ip==0 { ver hata("DNS sunucusu icin ag adresi gerekli"); }
+        eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+            eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                eşleş kv_tum(d,y,8192) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                    değişken kayit: Dizi<dtam8> = av_bayt::bayt_sifir(DNS_S_KAPASITE);
+                    değişken n: tam32=dns_s_yukle(b,kayit);
+                    eğer n<1 { ver hata("DNS kayit dosyasi gecersiz"); }
+                    a.dns_kayit=kayit; a.dns_adet=n; a.dns_ad=av_bayt::bayt_sifir(256);
+                    p.ag=değer(a); ekran_cift_yaz(kd_tamsayi("DNS SUNUCU KAYIT",n olarak tam64)); ver tamam(doğru);
+                } }
+            } }
+        } }
+    } }
+}
+işlev av_ag_durum(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    eşleş p.ag { hiç=>{ekran_cift_yaz("DHCP 0 ip 0.0.0.0 dns 0.0.0.0");} değer(a)=>{
+        değişken durum: tam64=0; eğer a.dhcp_acik { durum=a.kira.durum olarak tam64; }
+        değişken satir: metin=metin_birlestir(kd_tamsayi("DHCP",durum),metin_birlestir(" ip ",ag_ip_metin(a.l3.ip)));
+        ekran_cift_yaz(metin_birlestir(satir,metin_birlestir(" dns ",ag_ip_metin(a.kira.dns))));
+    } }
+    ver tamam(doğru);
+}
+işlev av_cozumle(p: &değişken AvKabuk,ad: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ad)==0 { ver hata("cozumle <ad>"); }
+    eşleş av_ag_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        değişken ip: tam64=arm_ag_ad(&değişken a,ad);
+        p.ag=değer(a);
+        eğer ip<0 { ver hata("DNS cozumlenemedi"); }
+        ekran_cift_yaz(metin_birlestir("DNS ",ag_ip_metin(ip))); ver tamam(doğru);
+    } }
 }
 işlev av_ag6_adres(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
     eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
@@ -878,7 +1032,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     değişken cmd: metin=kd_bas(s,ayir);
     değişken arg: metin=kd_kalan(s,ayir);
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
-    eğer bm_esit(cmd,"bagla") { ver av_ext2_bagla(d,arg); }
+    eğer bm_esit(cmd,"bagla") { ver av_dosya_sistemi_bagla(d,arg); }
     eğer bm_esit(cmd,"gzip") { ver av_gzip(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver av_gzip(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
@@ -901,6 +1055,21 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         ver av_ping6(p,arg);
     }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"adres") { ver av_ag6_adres(p); }
+    eğer bm_esit(cmd,"cozumle") {
+        eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+        ver av_cozumle(p,arg);
+    }
+    eğer bm_esit(cmd,"ag") {
+        değişken n: tam32=kd_bosluk(arg); değişken alt: metin=kd_bas(arg,n);
+        eğer bm_esit(alt,"durum") { ver av_ag_durum(p); }
+        eğer bm_esit(alt,"ayarla") veya bm_esit(alt,"dhcp") veya bm_esit(alt,"dns") {
+            eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+            değişken kalan: metin=kd_kalan(arg,n);
+            eğer bm_esit(alt,"ayarla") { ver av_ag_ayarla(p,kalan); }
+            eğer bm_esit(alt,"dhcp") { ver av_ag_dhcp(p,kalan); }
+            ver av_ag_dns(d,p,kalan);
+        }
+    }
     eğer bm_esit(cmd,"ping") veya bm_esit(cmd,"indir") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         eğer bm_esit(cmd,"ping") { ver av_ping(p,arg); }
@@ -1226,6 +1395,8 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
     ver hata("is bulunamadi");
 }
 işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
+    değişken ayr: tam32=kd_bosluk(s);
+    eğer bm_esit(kd_bas(s,ayr),"konsol") { ver av_konsol(d,p,kd_kalan(s,ayr)); }
     değişken onceki: tam64=p.son_kod; p.son_kod=0;
     değişken r: sonuç<mantıksal,metin> = tamam(doğru);
     değişken n: tam32=metin_uzunluk(s);
@@ -1270,7 +1441,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                         hata(e) => { uart_metin("HATA "); uart_satir(e); } tamam(v) => { }
                     }
                 }
-                eğer d.kok<0 { güvensiz { free(p olarak *tam8); } ver; }
+                eğer d.kok<0 { av_konsol_temizle(&değişken durum); güvensiz { free(p olarak *tam8); } ver; }
                 i=0; uzun=yanlış; uart_metin("kemgu> ");
             } değilse {
                 cr=yanlış;
@@ -1390,6 +1561,19 @@ işlev arf_olcekle(arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
     e.olcek=olcek; e.x=0; e.y=0; *kayit=e;
     memset(e.taban olarak *tam8,0,ARF_BOY);
     ver tamam(doğru);
+} }
+işlev arf_konsol_gec(eski: &değişken AvKonsol,yeni: AvKonsol) -> mantıksal { güvensiz {
+    eğer arf_adres==0 { ver doğru; }
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    eğer eski.kare==0 { eski.kare=malloc(ARF_BOY) olarak tam64; }
+    eğer eski.kare==0 { ver yanlış; }
+    memcpy(eski.kare olarak *tam8,e.taban olarak *tam8,ARF_BOY);
+    eski.x=e.x; eski.y=e.y; eski.olcek=e.olcek;
+    e.x=yeni.x; e.y=yeni.y; e.olcek=yeni.olcek; *kayit=e;
+    eğer yeni.kare==0 { memset(e.taban olarak *tam8,0,ARF_BOY); }
+    değilse { memcpy(e.taban olarak *tam8,yeni.kare olarak *tam8,ARF_BOY); }
+    ver doğru;
 } }
 işlev arf_ciz() -> sonuç<mantıksal,metin> { güvensiz {
     eğer arf_adres==0 { ver hata("ramfb yok"); }

@@ -221,3 +221,18 @@
   24 geçici yol `build` dışına taşındı. Ham ölçüm
   `build/d31-ara15.log`, `build/d31-ara15-zaman.tsv` ve
   `build/d31-ara15.sonuc` içinde.
+
+## 16. ARM sanal konsol, ISO/ZIP ve DHCP/DNS paritesi
+
+- PL011 üzerinden dört sanal konsol seçilir. Çalışma dizini,
+  ortam, son durum ve RAMFB ekranı konsol başına saklanır.
+  VirtIO üzerinde ISO9660/Joliet salt okunur bağlanır.
+- İki ARM QEMU turunda kâhin RAMFB piksellerini, xorriso
+  dosya çıktısını, Python ZIP CRC ve FAT baytlarını ölçtü.
+  FAT üzerinde büyük harfli ZIP uzantısı ASCII katlamayla tanınır.
+- Yerel UNIX dgram eşi DHCP OFFER/ACK ve istemci yenilemesi,
+  DNS A/AAAA/NXDOMAIN ve istemci sorgusunu telden denetledi.
+  DHCP sunucu cevabı kesilince iki tur OFFER beklerken kırmızı
+  oldu (rc=1). Kaynak geri alındı ve iki tur yeniden geçti.
+- x86 ATAPI ve ZIP yazma, ARM IPv6 ve önceki TCP/HTTP/kabuk
+  gerileme kapıları geçti.

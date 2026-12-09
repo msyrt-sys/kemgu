@@ -12,6 +12,8 @@ kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
 kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
+kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, dhcp_s_cevap };
+kullan drivers::ag::dns_sunucu::{ dns_s_cevap };
 kullan drivers::ortak::bayt::{ bayt_sifir } olarak a_bayt;
 
 yapı ArmAg6 {
@@ -22,6 +24,8 @@ yapı ArmAg6 {
 yapı ArmAg {
     ip6: ArmAg6;
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
+    dhcp_acik: mantıksal; dhcp_mac: tam64; dhcp_s: seçimlik<DhcpSunucu>;
+    dns_adet: tam32; dns_kayit: Dizi<dtam8>; dns_ad: Dizi<dtam8>;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
     udp_yanki: mantıksal; tcp_dinle: mantıksal; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
     gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
@@ -48,6 +52,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
         hedef:bos,kaynak:bos,mac:0,bekleme:0,kimlik:0};
     ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
+        dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
         udp_yanki:yanlış,tcp_dinle:yanlış,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
@@ -178,34 +183,86 @@ işlev arm_ag6_ping(a: &değişken ArmAg,hedef: Ip6Adres) -> sonuç<tam64,metin>
 }
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {
     eğer ag_be16(a.rx,12)==34525 { arm_ag6_girdi(a,n); ver; }
-    eğer arm_ag_udp_yanki(a,n) veya arm_ag_tcp_pasif(a,n) { ver; }
+    eğer arm_ag_udp_yonet(a,n) veya arm_ag_udp_yanki(a,n) veya arm_ag_tcp_pasif(a,n) { ver; }
     değişken g: tam32=l3_al(&değişken a.l3,a.rx,n,a.tx,arm_ag_ms(a),yanlış);
     eğer g>0 { arm_ag_gonder(a,g); }
 }
-işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal {
-    eğer a.taban==0 { ver yanlış; }
-    değişken son: tam64=arm_ag_ms(a)+2500;
-    iken arm_ag_ms(a)<son {
-        değişken tur: tam32=dhcp_tick(&değişken a.kira,arm_ag_ms(a));
-        eğer tur>0 {
-            değişken boy: tam32=dhcp_istek(&a.kira,a.tx,42,a.ar.mac,tur);
-            değişken u: tam32=udp_yaz(a.tx,34,boy,0,4294967295,68,67);
-            eğer u<0 { ver yanlış; }
-            eth_yaz(a.tx,281474976710655,a.ar.mac,2048); ip4_yaz(a.tx,0,4294967295,17,u,tur);
+işlev arm_ag_dhcp_tik(a: &değişken ArmAg) {
+    eğer değil a.dhcp_acik { ver; }
+    değişken once: tam32=a.kira.durum;
+    değişken tur: tam32=dhcp_tick(&değişken a.kira,arm_ag_ms(a));
+    eğer once>=3 ve a.kira.durum<3 { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; }
+    eğer tur==0 { ver; }
+    değişken kaynak: tam64=0; değişken hedef: tam64=4294967295; değişken mac: tam64=281474976710655;
+    eğer a.kira.durum>=4 { kaynak=a.l3.ip; }
+    eğer a.kira.durum==4 ve a.dhcp_mac!=0 { hedef=a.kira.sunucu; mac=a.dhcp_mac; }
+    değişken boy: tam32=dhcp_istek(&a.kira,a.tx,42,a.ar.mac,tur);
+    eğer boy<0 { ver; }
+    değişken u: tam32=udp_yaz(a.tx,34,boy,kaynak,hedef,68,67);
+    eğer u>0 {
+        eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,kaynak,hedef,17,u,tur);
+        arm_ag_gonder(a,34+u);
+    }
+}
+
+işlev arm_ag_udp_yonet(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    eğer n<42 veya ag_b8(a.rx,23)!=17 veya eth_tur(a.rx,n,a.ar.mac)!=2048 { ver yanlış; }
+    değişken h: tam32=ip4_baslik(a.rx,n);
+    eğer h<0 veya n-h<8 veya (ag_be16(a.rx,20)&16383)!=0 { ver yanlış; }
+    değişken kaynak: tam64=ag_be32(a.rx,26); değişken hedef: tam64=ag_be32(a.rx,30);
+    değişken sp: tam32=ag_be16(a.rx,h); değişken dp: tam32=ag_be16(a.rx,h+2);
+    değişken mac: tam64=eth_mac(a.rx,6); değişken cevap: tam32=0;
+    değişken udp_boy: tam32=ag_be16(a.rx,16)+14-h;
+    eğer dp==68 ve sp==67 ve a.dhcp_acik ve
+        (hedef==4294967295 veya (hedef!=0 ve (hedef==a.l3.ip veya hedef==a.kira.adres))) {
+        değişken boy: tam32=udp_oku(a.rx,h,udp_boy,kaynak,hedef);
+        eğer boy>=0 {
+            değişken olay: tam32=dhcp_al(&değişken a.kira,a.rx,h+8,boy,a.ar.mac,arm_ag_ms(a));
+            eğer olay==2 veya olay==5 { a.dhcp_mac=mac; }
+            eğer olay==5 { a.l3.ip=a.kira.adres; a.l3.gecit=a.kira.gecit; a.l3.onek=dhcp_onek(a.kira.maske); }
+            eğer olay==6 { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; }
+        }
+        ver doğru;
+    }
+    değişken port: tam32=sp;
+    eğer dp==67 ve sp==68 ve (hedef==4294967295 veya hedef==a.l3.ip) {
+        eşleş a.dhcp_s { hiç=>{ver yanlış;} değer(s)=>{
+            değişken boy: tam32=udp_oku(a.rx,h,udp_boy,kaynak,hedef);
+            eğer boy<0 { ver doğru; }
+            cevap=dhcp_s_cevap(&s,a.rx,h+8,boy,mac,arm_ag_ms(a),a.tx,42);
+            kaynak=ag_be32(a.rx,h+20);
+            eğer kaynak==0 veya ag_b8(a.tx,284)==6 veya (ag_b8(a.rx,h+18)&128)!=0 {
+                kaynak=4294967295; mac=281474976710655;
+            }
+        } }
+    } değilse eğer dp==53 ve a.dns_adet>0 ve hedef==a.l3.ip ve kaynak!=0 ve sp>0 {
+        değişken boy: tam32=udp_oku(a.rx,h,udp_boy,kaynak,hedef);
+        eğer boy<0 { ver doğru; }
+        cevap=dns_s_cevap(a.dns_kayit,a.dns_adet,a.rx,h+8,boy,a.dns_ad,a.tx,42);
+    } değilse { ver yanlış; }
+    eğer cevap>0 {
+        değişken u: tam32=udp_yaz(a.tx,34,cevap,a.l3.ip,kaynak,dp,port);
+        eğer u>0 {
+            eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,a.l3.ip,kaynak,17,u,ag_be16(a.rx,18));
             arm_ag_gonder(a,34+u);
         }
-        değişken n: tam32=arm_ag_oku(a);
-        eğer n>=42 ve eth_tur(a.rx,n,a.ar.mac)==2048 {
-            değişken h: tam32=ip4_baslik(a.rx,n);
-            eğer h>=0 ve n-h>=8 ve ag_b8(a.rx,23)==17 ve (ag_be16(a.rx,20)&16383)==0 ve ag_be16(a.rx,h)==67 ve ag_be16(a.rx,h+2)==68 {
-                değişken boy: tam32=udp_oku(a.rx,h,ag_be16(a.rx,16)+14-h,ag_be32(a.rx,26),ag_be32(a.rx,30));
-                eğer boy>=0 ve dhcp_al(&değişken a.kira,a.rx,h+8,boy,a.ar.mac,arm_ag_ms(a))==5 {
-                    a.l3.ip=a.kira.adres; a.l3.gecit=a.kira.gecit; a.l3.onek=dhcp_onek(a.kira.maske); ver doğru;
-                }
-            }
-        }
     }
-    ver yanlış;
+    ver doğru;
+}
+
+işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal {
+    eğer a.taban==0 { ver yanlış; }
+    eğer değil a.dhcp_acik {
+        a.kira=dhcp_yeni((a.ar.mac^arm_ag_sayac())&4294967295);
+        a.dhcp_acik=doğru; a.dhcp_mac=0;
+    }
+    değişken son: tam64=arm_ag_ms(a)+2500;
+    iken a.l3.ip==0 ve arm_ag_ms(a)<son {
+        arm_ag_dhcp_tik(a);
+        değişken n: tam32=arm_ag_oku(a);
+        eğer n>0 { arm_ag_l3(a,n); }
+    }
+    ver a.l3.ip!=0;
 }
 işlev arm_ag_komsu_sure(a: &değişken ArmAg,ip: tam64,sure: tam64) -> tam64 {
     eğer a.l3.ip==0 veya ip==0 { ver 0; }
@@ -535,7 +592,11 @@ işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
     ver doğru;
 }
 işlev arm_ag_bosta(a: &değişken ArmAg) {
-    eğer değil a.udp_yanki ve değil a.tcp_dinle ve değil a.ip6.acik { ver; }
+    eğer değil a.udp_yanki ve değil a.tcp_dinle ve değil a.ip6.acik ve değil a.dhcp_acik ve
+        a.dns_adet==0 {
+        eşleş a.dhcp_s { hiç=>{ver;} değer(s)=>{} }
+    }
+    arm_ag_dhcp_tik(a);
     eğer a.ip6.acik { arm_ag6_tik(a); }
     değişken i: tam32=0;
     iken i<8 {

@@ -23,7 +23,8 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"mkdir",aciklama:"mkdir <yol> dizin oluşturur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rmdir",aciklama:"rmdir <yol> boş dizini kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diskler",aciklama:"diskler aygıtları ve bölümleri listeler."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"konsol",aciklama:"x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sync",aciklama:"sync bekleyen disk yazılarını tamamlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur."});
@@ -71,7 +72,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"pci",aciklama:"pci yapılandırma alanını ve BAR eşlemelerini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzen",aciklama:"duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"girdisay",aciklama:"girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ping",aciklama:"ping <adres> [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle6",aciklama:"cozumle6 <ad> <DNS-IPv6> bağlantı-yerel DNS eşinden AAAA kaydı okur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle",aciklama:"cozumle <ad> IPv4 adresini DNS ile çözer."});

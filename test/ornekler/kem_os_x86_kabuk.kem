@@ -291,6 +291,9 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
     dizi_yaz(d.aygitlar,indeks,a);
     ver r;
 }
+işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    ver kd_oku(d,indeks,bas+lba,n);
+}
 işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal,ext4: mantıksal) -> sonuç<mantıksal,metin> {
     eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
     değişken a: KvExt2Aygit = KvExt2Aygit {disk:*d,indeks:indeks,bas:p.bas,adet:p.adet};
@@ -354,7 +357,7 @@ işlev kd_iso_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,me
     }
     eşleş kd_iso_aygit(no olarak tam32) { hata(e)=>{ver hata(e);} tamam(ay)=>{
         değişken i: tam32=dizi_boyut(d.aygitlar);
-        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:i};
+        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:i,bas:0};
         // Önce aday aygıtla birimi doğrula, ardından bağlama tablosunu yayımla.
         değişken ys: Dizi<BlokDonanim> = [];
         için g: d.aygitlar { dizi_ekle(ys,g); }

@@ -349,6 +349,34 @@ duzenle GIRDI/ESKI.TXT
 calistir -e GIRDI/AKIS.KS iki uc
 ```
 
+### ARM sanal konsolları, ISO ve ağ
+
+PL011 isteminde `konsol sec 1`–`konsol sec 4` ayrı çalışma
+dizini ve ortam taşıyan konsolları seçer. RAMFB takılıysa
+önceki konsolun ekranı ve imleci de geri yüklenir.
+`bagla iso` ARM'da 512 baytlık VirtIO bölümünden 2048
+baytlık ISO9660 bloklarını salt okunur açar. `arsiv` hem ZIP
+çıkarabilir hem de yeni ZIP yazabilir.
+
+ARM'da DHCP istemcisini açıkça başlatabilir veya bir IPv4
+ağ komutuyla ilk kirayı alabilirsiniz. Sunucu için önce
+statik adres verin. DHCP havuzu ilk adresten başlayarak 16
+adres tutar. DNS sunucusu A ve AAAA kayıtlarını dosyadan okur.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_parite_kahin.py -->
+```text
+konsol sec 2
+konsol listele
+bagla iso virtio0p3 /mnt/cd
+arsiv liste /ev/VERI/IN.ZIP
+arsiv olustur CIKTI.ZIP --deflate PARCA.TXT
+ag ayarla 192.0.2.2/24 0.0.0.0
+ag dhcp sunucu 192.0.2.40 8
+ag dns sunucu /ev/VERI/DNS.TXT
+ag dhcp istemci
+cozumle kontrol.test
+```
+
 ## Dalga 27 kabuk örnekleri
 
 ### ext2 okuma
@@ -1131,7 +1159,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
+| `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
@@ -1179,7 +1208,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |

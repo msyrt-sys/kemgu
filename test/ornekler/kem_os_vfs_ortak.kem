@@ -119,7 +119,7 @@ işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonu
     } }
 }
 
-yapı KvIsoAygit { disk: KabukDisk; indeks: tam32; }
+yapı KvIsoAygit { disk: KabukDisk; indeks: tam32; bas: tam64; }
 işlev kv_iso_baglam(a: &değişken KvIsoAygit) -> tam64 {
     güvensiz { ver (a olarak *KvIsoAygit) olarak tam64; }
 }
@@ -127,7 +127,7 @@ işlev kv_iso_okuyucu(alan: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,met
     güvensiz {
         değişken p: *KvIsoAygit=alan olarak *KvIsoAygit;
         değişken a: KvIsoAygit=*p;
-        ver kd_oku(&değişken a.disk,a.indeks,lba,n);
+        ver kd_iso_oku(&değişken a.disk,a.indeks,a.bas,lba,n);
     }
 }
 işlev kv_iso_yol(a: &değişken KvIsoAygit,s: IsoBirim,yol: metin) -> sonuç<IsoGirdi,metin> {
@@ -148,7 +148,7 @@ işlev kv_iso_aralik(d: &değişken KabukDisk,k: KabukBag,s: IsoBirim,g: DizinGi
     değişken kayma: tam32=(ofs%2048) olarak tam32;
     değişken blok: tam32=(((al olarak tam64)+(kayma olarak tam64)+2047)/2048) olarak tam32;
     eğer lba<0 veya lba>=s.adet veya (blok olarak tam64)>s.adet-lba { ver hata("ISO dosya konumu"); }
-    eşleş kd_oku(d,k.indeks,lba,blok) { hata(e)=>{ver hata(e);} tamam(b)=>{
+    eşleş kd_iso_oku(d,k.indeks,k.bolum.bas,lba,blok) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eğer dizi_boyut(b)!=blok*ISO_BLOK { ver hata("ISO kisa okuma"); }
         cikti=dizi_olustur(al);
         değişken i: tam32=0; iken i<al { dizi_ekle(cikti,dizi_al(b,i+kayma)); i=i+1; }
@@ -172,7 +172,7 @@ işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
         } }
     } }
     eşleş k.iso { hiç=>{} değer(s)=>{
-        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
+        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks,bas:k.bolum.bas};
         eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{ver tamam(kv_iso_girdi(g));} }
     } }
     eşleş k.ext2 { hiç => { } değer(s) => {
@@ -308,7 +308,7 @@ işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
         } }
     } }
     eşleş k.iso { hiç=>{} değer(s)=>{
-        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
+        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks,bas:k.bolum.bas};
         eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{
             eşleş iso_liste(kv_iso_baglam(&değişken a),kv_iso_okuyucu,s,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
                 değişken ys: Dizi<DizinGirdisi> = [];
@@ -1766,12 +1766,26 @@ işlev kd_arsiv_kaynak(d: &değişken KabukDisk,dst: KabukYol,girdi: metin,plan:
         } }
     } }
 }
+// Arşiv uzantıları ASCII'dir. Dosya adı karşılaştırmasındaki Türkçe
+// I/ı eşlemesi uzantının biçimini belirlemez.
+işlev kd_arsiv_sonek(yol: metin,sonek: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(sonek);
+    değişken bas: tam32=metin_uzunluk(yol)-n;
+    eğer bas<0 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(yol,bas+i) olarak tam32;
+        eğer c>=65 ve c<=90 { c=c+32; }
+        eğer c!=(metin_bayt(sonek,i) olarak tam32) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
 işlev kd_arsiv_olustur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
         eğer dizi_boyut(args)<2 { ver hata("arsiv olustur <dosya.tar|.zip> <kaynak> ..."); }
         değişken ad: metin=dizi_al(args,0);
-        değişken n: tam32=metin_uzunluk(ad);
-        değişken zip: mantıksal=n>=4 ve bm_esit(metin_kes(ad,n-4,4),".zip");
+        değişken zip: mantıksal=kd_arsiv_sonek(ad,".zip");
         değişken sikistir: mantıksal=yanlış;
         değişken ilk: tam32=1;
         eğer zip ve (bm_esit(dizi_al(args,1),"--deflate") veya bm_esit(dizi_al(args,1),"--sakli")) {
@@ -1869,14 +1883,13 @@ işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin>
     }
     eşleş kd_mutlak(d.cwd,yol) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
-            değişken n: tam32 = metin_uzunluk(yol);
-            eğer n>=3 ve bm_esit(metin_kes(yol,n-3,3),".gz") {
+            eğer kd_arsiv_sonek(yol,".gz") {
                 değişken kip: tam32 = 1;
                 eğer cikar { kip=2; }
                 ver kd_gzip_dosya(d,y,y,kip);
             }
             eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(tar) => {
-                eğer n>=4 ve bm_esit(metin_kes(yol,n-4,4),".zip") { ver kd_zip_icerik(d,tar,cikar); }
+                eğer kd_arsiv_sonek(yol,".zip") { ver kd_zip_icerik(d,tar,cikar); }
                 ver kd_arsiv_icerik(d,tar,cikar);
             } }
         } }
