@@ -1,6 +1,7 @@
 // UEFI 2.10 §5 ve §10.3.5.1. Sektör kaynağı çağırana aittir.
 // Başlık ve girdi sağlama toplamları ayrı denetlenir; yedek GPT'ye otomatik geçilmez.
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_u8, yaz_le32, imza_esit };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64, yaz_ascii, imza_esit };
+kullan drivers::disk::guid::{ guid_coz };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::disk::bolum::{ mbr_coz, gpt_mi };
 
@@ -110,4 +111,113 @@ genel işlev gpt_kimlikli(k: GptTabloKonumu,b: Dizi<dtam8>) -> sonuç<Dizi<DiskB
         i=i+1;
     }
     ver tamam(sonuc);
+}
+
+// GPT 128 adet 128 baytlık girdi kullanır. 512 baytlık aygıtta tablo 32 sektördür.
+genel sabit GPT_YENI_TABLO_SEKTOR: tam32 = 32;
+genel yapı GptYeniBolum { genel bas: tam64; genel adet: tam64; }
+genel yapı GptYazim {
+    genel mbr: Dizi<dtam8>;
+    genel ana: Dizi<dtam8>;
+    genel yedek: Dizi<dtam8>;
+    genel girdiler: Dizi<dtam8>;
+    genel yedek_tablo: tam64;
+}
+
+işlev gpt_bayt_kopyala(hedef: Dizi<dtam8>,ofs: tam32,kaynak: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    için c: kaynak { dizi_yaz(hedef,ofs+i,c); i=i+1; }
+}
+işlev gpt_yeni_guid(tohum: Dizi<dtam8>,no: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bk_kes(tohum,0,16);
+    yaz_le32(b,0,oku_le32(b,0)^(no olarak tam64));
+    yaz_u8(b,7,((oku_u8(b,7)&15)|64) olarak tam64);
+    yaz_u8(b,8,((oku_u8(b,8)&63)|128) olarak tam64);
+    ver b;
+}
+işlev gpt_yeni_baslik(kapasite: tam64,kimlik: Dizi<dtam8>,crc: tam64,yedek: mantıksal) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    değişken kendisi: tam64=1; değişken digeri: tam64=kapasite-1;
+    değişken tablo: tam64=2; değişken yedek_tablo: tam64=kapasite-1-(GPT_YENI_TABLO_SEKTOR olarak tam64);
+    eğer yedek { kendisi=kapasite-1; digeri=1; tablo=yedek_tablo; }
+    yaz_ascii(b,0,"EFI PART"); yaz_le32(b,8,0x10000); yaz_le32(b,12,92);
+    yaz_le64(b,24,kendisi); yaz_le64(b,32,digeri);
+    yaz_le64(b,40,2+(GPT_YENI_TABLO_SEKTOR olarak tam64)); yaz_le64(b,48,yedek_tablo-1);
+    gpt_bayt_kopyala(b,56,kimlik);
+    yaz_le64(b,72,tablo); yaz_le32(b,80,128); yaz_le32(b,84,128); yaz_le32(b,88,crc);
+    yaz_le32(b,16,crc32(b,0,92));
+    ver b;
+}
+işlev gpt_koruyucu_mbr(kapasite: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    değişken n: tam64=kapasite-1;
+    eğer n>4294967295 { n=4294967295; }
+    yaz_u8(b,448,2); yaz_u8(b,450,238);
+    yaz_u8(b,451,255); yaz_u8(b,452,255); yaz_u8(b,453,255);
+    yaz_le32(b,454,1); yaz_le32(b,458,n);
+    yaz_u8(b,510,85); yaz_u8(b,511,170);
+    ver b;
+}
+
+genel işlev gpt_olustur(kapasite: tam64,bolumler: Dizi<GptYeniBolum>,tohum: Dizi<dtam8>) -> sonuç<GptYazim,metin> {
+    eğer kapasite<68 veya dizi_boyut(bolumler)<1 veya dizi_boyut(bolumler)>128 veya dizi_boyut(tohum)!=16 {
+        ver hata("GPT olusturma geometrisi");
+    }
+    değişken tablo_boy: tam32=GPT_YENI_TABLO_SEKTOR*512;
+    değişken ilk: tam64=2+(GPT_YENI_TABLO_SEKTOR olarak tam64);
+    değişken yedek_tablo: tam64=kapasite-1-(GPT_YENI_TABLO_SEKTOR olarak tam64);
+    değişken g: Dizi<dtam8> = bayt_sifir(tablo_boy);
+    değişken kimlik: Dizi<dtam8> = gpt_yeni_guid(tohum,0);
+    değişken tur: Dizi<dtam8> = [];
+    eşleş guid_coz("EBD0A0A2-B9E5-4433-87C0-68B6B72699C7") { hata(e)=>{ver hata(e);} tamam(v)=>{tur=v;} }
+    değişken xs: Dizi<DiskBolumu> = [];
+    değişken i: tam32=0;
+    için b: bolumler {
+        eğer b.bas<ilk veya b.bas>=yedek_tablo veya b.adet<1 veya b.adet>yedek_tablo-b.bas {
+            ver hata("GPT bolum siniri");
+        }
+        değişken id: Dizi<dtam8> = gpt_yeni_guid(tohum,i+1);
+        değişken p: DiskBolumu=DiskBolumu {no:i+1,bas:b.bas,adet:b.adet,tur:tur,mbr_tur:0,kimlik:id};
+        eşleş bk_ekle(xs,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        değişken o: tam32=i*128;
+        gpt_bayt_kopyala(g,o,tur); gpt_bayt_kopyala(g,o+16,id);
+        yaz_le64(g,o+32,b.bas); yaz_le64(g,o+40,b.bas+b.adet-1);
+        i=i+1;
+    }
+    değişken crc: tam64=crc32(g,0,tablo_boy);
+    ver tamam(GptYazim {mbr:gpt_koruyucu_mbr(kapasite),ana:gpt_yeni_baslik(kapasite,kimlik,crc,yanlış),
+        yedek:gpt_yeni_baslik(kapasite,kimlik,crc,doğru),girdiler:g,yedek_tablo:yedek_tablo});
+}
+
+genel işlev gpt_yedek_konum(ana: Dizi<dtam8>,yedek: Dizi<dtam8>,k: GptTabloKonumu) -> sonuç<GptTabloKonumu,metin> {
+    eğer dizi_boyut(ana)!=512 veya dizi_boyut(yedek)!=512 veya değil imza_esit(yedek,0,"EFI PART") { ver hata("GPT yedek baslik"); }
+    değişken boy: tam64=oku_le32(yedek,12);
+    eğer boy<92 veya boy>512 veya oku_le64(yedek,24)!=oku_le64(ana,32) veya oku_le64(yedek,32)!=1 {
+        ver hata("GPT yedek konum");
+    }
+    değişken kopya: Dizi<dtam8> = bk_kes(yedek,0,boy olarak tam32);
+    yaz_le32(kopya,16,0);
+    eğer crc32(kopya,0,boy olarak tam32)!=oku_le32(yedek,16) { ver hata("GPT yedek baslik CRC"); }
+    değişken i: tam32=8;
+    iken i<92 {
+        eğer (i<16 veya (i>=40 ve i<72) veya i>=80) ve oku_u8(ana,i)!=oku_u8(yedek,i) {
+            ver hata("GPT baslik kopyalari farkli");
+        }
+        i=i+1;
+    }
+    değişken tablo: tam64=oku_le64(yedek,72);
+    değişken baslik: tam64=oku_le64(yedek,24);
+    eğer tablo<=k.son veya tablo>=baslik veya (k.sektor olarak tam64)>baslik-tablo { ver hata("GPT yedek tablo siniri"); }
+    ver tamam(GptTabloKonumu {lba:tablo,sektor:k.sektor,sayi:k.sayi,genislik:k.genislik,crc:k.crc,ilk:k.ilk,son:k.son});
+}
+
+genel işlev gpt_girdiler_esit(k: GptTabloKonumu,a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=k.sayi*k.genislik;
+    eğer dizi_boyut(a)<n veya dizi_boyut(b)<n { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer oku_u8(a,i)!=oku_u8(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
 }

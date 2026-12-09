@@ -57,3 +57,16 @@
 - Kâhin üç günlük satırını doğrudan FAT imajından okudu. Zaman
   damgası sıfıra sabitlenince iki tur da kırmızı oldu. Kaynak
   geri alındı. Kapı-yüzey haritası 1736 dosyada geçti.
+
+## 5. GPT oluşturma ve listeleme
+
+- `bolumle olustur` boş tablo alanlarına koruyucu MBR ve birincil
+  ve yedek GPT kopyalarını yazar. Takılı dosya sistemli aygıtı,
+  mevcut tabloyu ve çakışan bölümleri reddeder. `bolumle listele`
+  iki kopyayı karşılaştırır.
+- İki x86 QEMU turunda konak `sgdisk -p -v` ile bölüm aralıklarını,
+  Python `zlib` ile iki başlık ve girdi tablosu CRC'sini doğruladı.
+  Yedek başlığın diskteki CRC'si bozulunca listeleme hata verdi.
+- Yazıcıda yedek başlık CRC'sinin bir biti terslenince saf sürücü
+  kapısı rc=1, birleşik QEMU kapısı rc=2 verdi. Python kâhini
+  iki diskte de hatalı CRC'yi yakaladı. Geri alma sonrası kapılar geçti.
