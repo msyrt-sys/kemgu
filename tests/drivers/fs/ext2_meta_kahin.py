@@ -71,7 +71,7 @@ def main():
         return
     with TemporaryDirectory(prefix='ext2-meta-', dir='build') as tmp:
         w = Path(tmp)
-        exe = list(derle(w, 'tests/drivers/fs/ext2_kahin.kem'))
+        exe = list(derle(w, 'tests/drivers/fs/ext2_meta_test.kem'))
         for boy, secenek in ((1024, 'filetype'), (4096, '^filetype')):
             vaka = w / str(boy)
             vaka.mkdir()

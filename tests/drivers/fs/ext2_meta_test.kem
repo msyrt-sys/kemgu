@@ -1,5 +1,5 @@
 kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super, ext2_grup_ofset, ext2_inode_ofset, ext2_inode, ext2_girdi };
-kullan drivers::ortak::bayt::{ oku_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le16, yaz_le32, yaz_u8 };
 kullan stdlib::dosya::{ ikili_oku };
 
 işlev kes(b: Dizi<dtam8>, ofset: tam32, adet: tam32) -> Dizi<dtam8> {
@@ -42,7 +42,24 @@ işlev dizin(s: Ext2Super,b: Dizi<dtam8>,no: tam64) -> sonuç<mantıksal,metin> 
     } }
 }
 
+// Köprü argümansız koşar. Python ofsetleri: 5*1024+128 == 5248, 7*1024 == 7168.
+işlev ext2_meta_birim() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(16384);
+    yaz_le32(b,1024,8); yaz_le32(b,1028,16); yaz_le32(b,1044,1);
+    yaz_le32(b,1056,16); yaz_le32(b,1060,16); yaz_le32(b,1064,8); yaz_le16(b,1080,0xef53);
+    yaz_le32(b,2056,5); yaz_le16(b,5248,0x4000); yaz_le32(b,5252,1024);
+    yaz_le16(b,5274,1); yaz_le32(b,5288,7);
+    yaz_le32(b,7168,2); yaz_le16(b,7172,1024); yaz_le16(b,7174,1); yaz_u8(b,7176,46);
+    eşleş ext2_super(kes(b,1024,1024),16384) { hata(e) => { ver 1; } tamam(s) => {
+        eşleş dizin(s,b,2) { hata(e) => { ver 2; } tamam(v) => { } }
+        yaz_le16(b,7172,4);
+        eşleş dizin(s,b,2) { hata(e) => { eğer değil metin_esit(e,"ext2 dizin kaydi boyu") { ver 3; } } tamam(v) => { ver 4; } }
+    } }
+    ver 0;
+}
+
 işlev main() -> tam32 {
+    eğer arg_sayi()<2 { ver ext2_meta_birim(); }
     eşleş ikili_oku(arg_al(1)) { hata(e) => { yazdir_metin(e); ver 2; } tamam(b) => {
         eşleş ext2_super(kes(b,1024,1024),dizi_boyut(b) olarak tam64) {
             hata(e) => { yazdir_metin(e); ver 1; }

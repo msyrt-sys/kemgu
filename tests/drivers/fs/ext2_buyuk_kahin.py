@@ -28,7 +28,7 @@ def main():
         debugfs(imaj, f'dump /buyuk.bin {referans}')
         ozet = sha256(referans.read_bytes()).hexdigest()
         assert ozet == sha256(veri).hexdigest()
-        ikililer = list(derle(w, 'tests/drivers/fs/ext2_buyuk_kahin.kem'))
+        ikililer = list(derle(w, 'tests/drivers/fs/ext2_buyuk_test.kem'))
         for ikili in ikililer:
             cikti = w / 'cikti.bin'
             kos(ikili, imaj, no, cikti, timeout=90)
