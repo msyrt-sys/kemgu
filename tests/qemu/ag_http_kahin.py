@@ -268,10 +268,16 @@ def sunucu_kos(w):
         # Sekiz ayrı soket yalnız başlığın son LF'sini eksik bırakır. Tümü bağlandıktan sonra tamamlarlar.
         geldi=threading.Barrier(8,timeout=20)
         sekiz_bitti=threading.Event()
+        giris_sirasi=threading.Lock()
         class Bag(http.client.HTTPConnection):
             def send(self,data):
                 if isinstance(data,bytes) and data.endswith(b'\r\n\r\n') and not data.startswith(b'GET /d7.bin '):
-                    super().send(data[:-1])
+                    # Sonraki yönlendirilmiş bağlantıyı, önceki istek QEMU'nun
+                    # konuk hattına düştükten sonra aç. Yedi istek son LF'yi bekler.
+                    satir=data.split(b'\r\n',1)[0]+b'\r\n'
+                    with giris_sirasi:
+                        super().send(data[:-1])
+                        wait_for(p,lambda:satir in pcap.read_bytes(),seconds=5)
                     geldi.wait()
                     assert sekiz_bitti.wait(20),'sekizinci istemci ilk yedisini bekledi'
                     return super().send(data[-1:])

@@ -14,6 +14,8 @@ C ile derlenen x86 QEMU konuğunda beş ısınma işlemi sonrasında on FAT32 ol
 
 İkinci C ölçümünde QMP, on dosya turunda `kem_global_bolge` kapasitesini 3.267.088 → 7.068.176 bayt, kullanılan veriyi 3.094.344 → 6.926.040 bayt olarak ölçtü. Küresel bölgenin kapasite farkı, o koşumdaki 3.869.456 bayt canlı heap artışının yaklaşık %98'ini açıklıyor. Küresel bölgedeki tahsislerin hangi çağrılardan kaldığı ayrıştırılmadı. 1.000 tur hedefinde C 67 turdan sonra dosya hatası verdi, self-host tahsis paniği verdi. Self-host 1.000 süreç ölçümünde heap 2.064.432 → 2.261.248 bayt oldu.
 
+Dalga 26'nın ilk profil ikilisinde de artış ölçüldü. Aynı testle on FAT32 turu 3.441.440 → 7.310.896 bayt, 1.000 süreç 1.473.920 → 1.539.504 bayt canlı heap verdi. İki taban ölçümünde boş çerçeve 45.398, üç tablo sıfırda kaldı.
+
 ARM'da FAT32 oluşturma–okuma–silme çevrimi C ile 251 tamamlanmış turdan sonra hata verdi. Canlı heap 1.240.624 → 16.521.696 bayt oldu. Self-host 232 tamamlanmış turdan sonra tahsis paniği verdi. Son tamamlanmış onluk örnekte canlı heap 16.128.320 bayttı. İki koşumda 256 boş çerçeve ve 0 etkin süreç korundu.
 
 ## C26-012 — 30 dakikalık karışık yükün kesilmesi

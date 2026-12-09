@@ -122,6 +122,7 @@
 - Sabotaj envanteri işlendi. Sürücü host hedefi geçti. Derleyici uyarı kapısı 40 dosyada 0 uyarı, D-926 denetimi 880 dosyada 0 T045 bildirdi.
 - Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. Bölüm 15 ara takımı 241 kapı, çıkış 0, 19 dk 26 sn. Üç koşumda da yeni geçici dizin kalmadı.
 - Bare-metal parite kapısı ayrı ARM USB yürütücü dosyasını sınıflandırılmamış buldu. Yürütücüyü genel ARM birimine almak kapı haritasını değiştirdi. `virt`e özgü yürütücü onu kullanan USB deneme çekirdeğine alındı. Parite 42/42, kapı yüzeyi 1.665 `.kem` dosyası ve kapı seçici doğrulandı. Son iki tam takım bu düzenle yeniden başlatıldı.
+- Yeniden koşulan tam takımda self-host HTTP kapısında yerel eşin sekiz isteğinden biri QEMU Ethernet kaydına ulaşmadan bağlantı sıfırlandı. Kapı, her kısmi isteğin telde görüldüğünü denetledikten sonra bir sonrakini açacak şekilde düzenlendi. Yedi açık kısmi istek ile sekizinci isteğin tamamlanması hâlâ doğrulanıyor.
 
 ## Ek 1 — Kabuk geçmişi
 
