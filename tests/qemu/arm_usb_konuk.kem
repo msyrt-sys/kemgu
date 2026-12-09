@@ -1,5 +1,5 @@
 // virt,highmem-ecam=off ve 128 MiB ile sınanan PCI pencereleri.
-kullan drivers::usb::xhci_cekirdek::{ XhciAygit, xhci_yeni, xhci_giris, xhci_kontrol, xhci_depo_hazir };
+kullan drivers::usb::xhci_cekirdek::{ XhciAygit, xhci_giris, xhci_kontrol, xhci_depo_hazir };
 kullan drivers::usb::depo::{ usb_depo_yeni, usb_depo_oku };
 kullan drivers::usb::tanim::{ usb_setup };
 sabit AU_ECAM: tam64=1056964608; // 0x3f000000
@@ -69,7 +69,9 @@ işlev main() -> tam32 {
         hata(e) => { uart_metin("ARM USB HATA "); uart_satir(e); ver 1; }
         tamam(bdf) => { uart_metin("ARM USB PCI "); uart_satir(tam_metin(bdf)); }
     }
-    eşleş xhci_yeni(AU_DMA,16384) {
+    // Bu deney için ayrılan 8 MiB DMA penceresini tek denetleyiciye geçir.
+    değişken pencere: tekkez<tam64> = tekkez_olustur(AU_DMA);
+    eşleş au_xhci_yeni(pencere) {
         hata(e) => { uart_metin("ARM USB HATA "); uart_satir(e); }
         tamam(durum) => {
             değişken s: XhciDurum=durum;

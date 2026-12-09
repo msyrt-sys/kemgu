@@ -849,6 +849,8 @@ işlev arf_kur() {
             değişken alan: tam64=malloc(ARF_BOY+64) olarak tam64;
             değişken durum: tam64=malloc(160) olarak tam64;
             eğer alan==0 veya durum==0 { free(alan olarak *tam8); free(durum olarak *tam8); ver; }
+            // DMA kurulurken tek sahibi olan alanı, başarıda ekran durumuna devret.
+            değişken pencere: tekkez<tam64> = tekkez_olustur(alan);
             değişken yapi: tam64=alan+ARF_BOY;
             değişken dma: tam64=yapi+32;
             memset(alan olarak *tam8,0,ARF_BOY);
@@ -868,12 +870,14 @@ işlev arf_kur() {
             değişken sonuc: tam32=vblk_o32(dma);
             eğer sonuc!=0 {
                 // Tamamlanmamış bir DMA'nın belleğini geri kullanma.
-                eğer sonuc==16777216 { free(alan olarak *tam8); }
-                free(durum olarak *tam8); ver;
+                eğer sonuc==16777216 { free(kullan(pencere) olarak *tam8); }
+                değilse { imha(pencere); }
+                free(durum olarak *tam8);
+            } değilse {
+                değişken p: *ArfEkran=durum olarak *ArfEkran;
+                *p=ArfEkran {taban:kullan(pencere),font:font,x:0,y:0,olcek:1};
+                arf_adres=durum;
             }
-            değişken p: *ArfEkran=durum olarak *ArfEkran;
-            *p=ArfEkran {taban:alan,font:font,x:0,y:0,olcek:1};
-            arf_adres=durum;
         } }
     }
 }

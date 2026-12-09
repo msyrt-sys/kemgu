@@ -1,10 +1,28 @@
 // GIC kesmesi kullanmadan ARM PCIe xHCI durum makinesini çalıştırır.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, xhci_adim };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, xhci_adim, xhci_yeni };
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_adim };
 
-çıplak işlev au_oku32(a: tam64) -> tam64 { ver (vblk_o32(a) olarak tam64)&4294967295; }
-çıplak işlev au_yaz32(a: tam64,v: tam64) { vblk_y32(a,v olarak tam32); }
+işlev au_oku32(a: tam64) -> tam64 {
+    // ECAM veya xHCI yazmacının okunması süresince MMIO erişimini ödünç al.
+    değişken y: yetki<MMIO> = yetki_olustur(6,1);
+    değişken v: tam32 = mmio_oku32(y,a);
+    geri_al(y);
+    ver (v olarak tam64)&4294967295;
+}
+işlev au_yaz32(a: tam64,v: tam64) {
+    // ECAM veya xHCI yazmacına tek yazım için MMIO erişimini ödünç al.
+    değişken y: yetki<MMIO> = yetki_olustur(6,2);
+    mmio_yaz32(y,a,v olarak tam32);
+    geri_al(y);
+}
+
+işlev au_xhci_yeni(
+    // Ayrılan DMA penceresinin sahipliğini bu denetleyici durumuna devret.
+    alan: tekkez<tam64>
+) -> sonuç<XhciDurum,metin> {
+    ver xhci_yeni(kullan(alan),16384);
+}
 
 // Doğrudan açılan virt'in kök veri yolundaki tek xHCI için bir BAR ayır.
 // Pencere adreslerini platform seçer. Köprü arkası aygıtlar bu yola girmez.

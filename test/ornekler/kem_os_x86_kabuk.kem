@@ -776,12 +776,14 @@ işlev kd_buyuk_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) ->
             değişken sayfa: tam32=((g.boyut+4095)/4096) olarak tam32;
             değişken adres: tam64=uefi_surec_ayir(sayfa);
             eğer adres==0 { ver hata("cerceve yok"); }
+            // Disk aktarımı için ayrılan çerçeveler, kopya sonucundan bağımsız olarak bir kez iade edilir.
+            değişken alan: tekkez<tam64> = tekkez_olustur(adres);
             değişken r: sonuç<mantıksal,metin> = ksa_dosya(d,src,adres,g.boyut,yanlış);
             eşleş r {
                 hata(e)=>{}
                 tamam(v)=>{r=kd_buyuk_hedef(d,dst,adres,g.boyut);}
             }
-            uefi_surec_iade(adres,sayfa);
+            uefi_surec_iade(kullan(alan),sayfa);
             ver r;
         }
     }

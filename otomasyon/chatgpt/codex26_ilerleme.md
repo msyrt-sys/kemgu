@@ -12,24 +12,26 @@
 
 - Taban profilinin %98,8'i kabuğun `hlt` sonrasındaki dönüş adresine düştü. Bu adres ağ işleme süresini değil, zamanlayıcı kesmesinin uyandırdığı beklemeyi gösterir. TCP yeni bir gönderim yayımladıktan sonra kabuk bir kez 500 µs içinde yeniden yoklar. İlerleme yoksa kesme bekler.
 - C ve e1000 QEMU, üçer bağımsız aktarım. Taban 14,467 / 14,456 / 14,497 sn. Yeni yol 4,530 / 4,511 / 4,528 sn. Medyan süre %68,7 azaldı, aktarım hızı 4,424 → 14,133 MiB/s oldu. Self-host yeni yol 5,414 sn sürdü. 64 MiB tel SHA-256, paket sırası ve kaynak sayaçları her turda doğrulandı.
+- Self-host ile aynı son kaynakta kısa yoklama kapalıyken 14,612 / 14,610 / 14,510 sn, açıkken 5,684 / 5,765 / 5,926 sn. Medyan süre %60,5 azaldı. Altı aktarımda aynı tel SHA-256 ve sabit kaynak sayaçları doğrulandı.
 - Yalnız hazır grup bütçesi dolunca yeniden yoklayan iki ara deney 4,41–4,42 MiB/s verdi. Bu denemeler teslim edilen uygulamaya dahil edilmedi.
 - Beklemeyi geri getiren C ikilisi aynı tel denetimlerinden geçti ve 14,485 sn ile 12,25 sn'lik süre kapısında kırmızı verdi.
 
 ## Bölüm 3 — FAT32 ve kabuk kopyası
 
 - x86 UEFI `cp`, 64 MiB'a kadar dosyalar için mevcut doğrudan FAT32 yolunu kullanır. QEMU USB kaynağından SATA hedefi oluşturuldu. Eş kaynak/hedef ve yazma izni reddi, çerçeve iadesi, bağımsız SHA-256 ve `fsck.fat` sınandı.
+- Kopya için ayrılan çerçeveler `tekkez` ile bir kez iade edilir.
 - C USB okuması tabanda 0,164 / 0,215 / 0,224 sn, yeni ikilide 0,257 / 0,233 / 0,163 sn sürdü. Profil kaydında girdi bekleyişi baskındı ve QEMU BOT izlemi iki ikilide de okumanın çoğunu 64 KiB istekler olarak gösterdi. Okumada %15 kazanım doğrulanmadı.
 - C ile başarılı kabuk kopyaları 559,8 / 397,7 / 457,8 ms sürdü. Self-host kopyası 1298,6 ms sürdü. Taban ikilisi 64 MiB kopyalarını boyut sınırında reddetti. Süre farkı, aynı işlemin hızlanması olarak yorumlanamaz.
 
 ## Bölüm 4 — PC açılış matrisi
 
 - `pc` ve `q35`, QEMU `qemu64`, `Nehalem` ve `max` ile önyüklendi. QMP PCI kimliği, QMP CPU modeli, konuk CPUID raporu ve S5 çıkışı C ile self-host için altışar hücrede geçti.
-- Nehalem hücresini qemu64 ile açan bozma QMP model karşılaştırmasında kırmızı verdi.
+- Nehalem hücresini qemu64 ile açan bozma iki derleyicide QMP model karşılaştırmasında kırmızı verdi.
 
 ## Bölüm 5 — NEC ve QEMU xHCI
 
 - On iki hücreli QEMU USB kapısı her hücrede i8042 kapalıyken USB tuş vuruşunu ve USB dosyasını doğrular. C ve self-host için konuk çıktısı bağımsız FAT okuyucusuyla karşılaştırılır ve eksik dosya reddedilir.
-- NEC hücresinde QMP ile USB bellek çıkarıldığında klavye hâlâ çalıştı ve pozitif dosya denetimi konuk `usb bellek cikarildi` çıktısıyla kırmızı verdi.
+- NEC hücresinde QMP ile USB bellek çıkarıldığında iki derleyicide klavye hâlâ çalıştı ve pozitif dosya denetimi konuk `usb bellek cikarildi` çıktısıyla kırmızı verdi.
 
 ## Bölüm 6 — NVMe kuyruk çiftleri
 
@@ -40,20 +42,22 @@
 ## Bölüm 7 — q35 ACPI güç denetimi
 
 - 94.029 bayt DSDT ile iki derleyicide konuğun FADT üzerinden yeniden başlaması, ikinci kabuk istemi, sıralı tek QMP `guest-reset` ve `guest-shutdown` olayları ve QEMU çıkış kodu 0 doğrulandı.
-- Yeniden başlatmada QEMU'yu kapatan senaryo ikinci kabuk isteminde kırmızı verdi.
+- Yeniden başlatmada QEMU'yu kapatan senaryo iki derleyicide ikinci kabuk isteminde kırmızı verdi.
 
 ## Bölüm 8 — Tanı imajı
 
 - `tani=1` ile açılan x86 USB imajı ikinci FAT32 bölümündeki `kayit/donanim.txt` dosyasına CPU, PCI, USB ve ACPI özetini yazar. C ve self-host imajlarının gerçek GOP çıktısı, QMP PCI envanteri ve FAT32 dosyası doğrulandı.
-- Eski çekirdeği aynı tanı kipiyle açan sabotaj yeni rapor yazım işaretinde kırmızı verdi.
+- Eski çekirdeği aynı tanı kipiyle açan sabotaj iki derleyicide yeni rapor yazım işaretinde kırmızı verdi.
 
 ## Bölüm 9 — ARM USB
 
 - `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_usb` ARM deneme çekirdeğinde xHCI PCI BAR'ını kurdu. Her iki derleyicide QMP `x` basma ve bırakma olaylarının gerçek HID raporlarını, ayrıca bağımsız desenli 512 baytlık USB BOT okumasını doğruladı. Denetleyicisiz ve deposuz konuklar beklenen hatayı verdi. Yanlış LBA her iki derleyicide kapıyı düşürdü. Genel ARM kabuğuna klavye/VFS bağlama açık (C26-009).
+- ECAM ve xHCI yazmaçları `yetki<MMIO>` ile, denetleyiciye verilen DMA penceresi `tekkez` ile açılır.
 
 ## Bölüm 10 — ARM RAMFB
 
 - ARM, DTB'den QEMU fw_cfg'yi bulur. RAMFB varsa 640×400 XRGB8888 çerçeve tamponunu kurar ve PL011 kabuk çıktısını PSF16 glifleriyle ekrana yazar.
+- DMA penceresi `tekkez` ile kurulumdan ekran durumuna devredilir.
 - C ve self-host ile QEMU KVM'de Türkçe komut, çıktı ve istemin pikselleri bağımsız PSF modeliyle eşleşti. RAMFB'siz açılışta PL011 kabuğu geçti.
 - Ön plan rengini değiştiren sabotaj iki derleyicide de piksel kâhininde kırmızı verdi.
 
@@ -61,6 +65,7 @@
 
 - x86 QEMU kâhini gerçek süreç, FAT32 ve 127.0.0.1 TCP işlemlerini çalıştırır. QMP üzerinden canlı heap'i, boş çerçeveyi, süreç ve soket tablolarını karşılaştırır.
 - C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. x86 C konuğunda 1.000 TCP bağlantısı 610,18 sn'de tamamlandı. Canlı heap 1.473.920 baytta, boş çerçeve 45.395'te ve üç tablo sıfırda kaldı. FAT32 denetimi geçti.
+- x86 self-host süreçleri 78,56 sn'de tamamladı. Canlı heap 196.816 bayt arttı. 1.000 TCP bağlantısı 610,92 sn'de tamamlandı, heap 1.736.352 baytta ve boş çerçeve 45.290'da sabit kaldı. 1.000 FAT32 döngüsü denemesi C'de 67 işlemden sonra hata verdi, self-host'ta tahsis paniğiyle kesildi.
 - `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_omur` iki ARM derleyicisiyle 1.000 EL0 bağlamı kurup topladı. Canlı heap C'de 1.175.040, self-host'ta 1.306.272 baytta, boş çerçeve 256'da, süreç tablosu sıfırda kaldı. `DALGA26_ARM_OMUR=dosya` ile FAT32 testinde C 251 turda, self-host 232 turda kırmızı verdi.
 - ARM TCP akışları bir ağ bağlamının veri halkalarını paylaşır. `DALGA26_ARM_OMUR=tcp` koşumunda iki derleyicide 1.000 bağlantı ve bir ısınma bağlantısı için ayrı SYN ve FIN yerel tel kaydında görüldü. Konak eşi `127.0.0.1` üzerinde karşılıklı baytları onayladı. Canlı heap C'de 1.175.040, self-host'ta 1.371.888 baytta, boş çerçeve 256'da, süreç ve etkin TCP sayaçları sıfırda kaldı. Her bağlantıya ayrı dizi ayıran sürümde iki derleyicide de canlı heap yaklaşık 8,7 MB büyüdü.
 
@@ -68,7 +73,7 @@
 
 - `tests/drivers/karisik.ks` süreç, FAT32 ve yerel TCP işlemlerini beşer kez çalıştırır. QMP sayaçları ve FAT32 bütünlüğü her koşum sonunda ölçülür.
 - Kısaltılmış biçimde C 32,31 sn, self-host 26,29 sn çalıştı. İkisinde üç ölçüm turu, temiz FAT32, sabit boş çerçeve ve kapanmış süreç/soket tabloları doğrulandı. Canlı heap C'de 3.572.608 → 9.671.920, self-host'ta 3.769.456 → 9.606.432 bayt oldu.
-- Bitirme işaretini değiştiren betik kâhinde kırmızı verdi. 30 dakikalık deneme iki derleyicide kırmızı. Dosya alt komutu C konuğunda 21 ile çıktı, self-host konuğu bellek tahsis paniğine düştü (C26-012).
+- Bitirme işaretini değiştiren betik iki derleyicide kırmızı verdi. 30 dakikalık deneme iki derleyicide kırmızı. Dosya alt komutu C konuğunda 21 ile çıktı, self-host konuğu bellek tahsis paniğine düştü (C26-012).
 
 ## Bölüm 13 — Dosyalar
 
@@ -97,7 +102,7 @@
 ## Bölüm 18 — Teslim doğrulaması
 
 - Sabotaj envanteri işlendi. Sürücü host hedefi geçti. Derleyici uyarı kapısı 40 dosyada 0 uyarı, D-926 denetimi 880 dosyada 0 T045 bildirdi.
-- Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. İki koşumda yeni geçici dizin kalmadı.
+- Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. Bölüm 15 ara takımı 241 kapı, çıkış 0, 19 dk 26 sn. Üç koşumda da yeni geçici dizin kalmadı.
 
 ## Ek 1 — Kabuk geçmişi
 
