@@ -212,3 +212,12 @@
 - Faz artışı ikiye katlanınca birim kapısı rc=1 döndü ve
   her iki WAV kâhini 750 Hz yerine 1500 Hz ölçtü (rc=1).
   Kaynak geri alındı ve kapılar yeniden geçti.
+
+## Ara tam takım 15
+
+- Kaynak commit'i `c7bf2747`. `make -k -j10 --output-sync=target
+  test_tumu_olcum` rc=0 verdi. **240 kapı, 18 dk 56 sn.**
+- Kırmızı kapı veya süre bütçesi aşımı yok. Koşum başında
+  24 geçici yol `build` dışına taşındı. Ham ölçüm
+  `build/d31-ara15.log`, `build/d31-ara15-zaman.tsv` ve
+  `build/d31-ara15.sonuc` içinde.
