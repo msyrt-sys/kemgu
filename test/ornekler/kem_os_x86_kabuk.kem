@@ -4958,6 +4958,27 @@ işlev kh_kur(bar: tam64,x: &değişken XhciDurum) {
         }
     }
 }
+işlev acilis_goster(adim: tam32,ariza: tam32) {
+    eğer değil uefi_mi() { ver; }
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: r#".weak erken_acilis_goster
+subq $$128,%rsp
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$32,%rsp
+movq %r11,16(%rsp)
+movq %rdi,(%rsp)
+movq %rsi,8(%rsp)
+call erken_acilis_goster
+movq (%rsp),%rdi
+movq 8(%rsp),%rsi
+movq 16(%rsp),%rsp
+addq $$128,%rsp"#
+        girdi("{rdi}",adim) girdi("{rsi}",ariza) bozulan("~{rax}") bozulan("~{rcx}")
+        bozulan("~{rdx}") bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}")
+        bozulan("~{r11}") bozulan("~{memory}") bozulan("~{cc}") }
+    }
+}
 işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken diskler: Dizi<BlokDonanim> = [];
     değişken erken: seçimlik<Dizi<BlokDonanim>> = hiç;
@@ -4971,6 +4992,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eğer değil guc_ps2_izin() { ver hata("8042 yok; USB klavye gerekli"); }
         eğer değil ps2_kesme_etkin() { eğer ps2_kur() < 0 { ver hata("PS2 baslatilamadi"); } }
     }
+    acilis_goster(3,0);
     kap_damga("usb");
     eşleş kd_yeni() { hata(e) => { ver hata(e); } tamam(v) => { değişken d: KabukDisk = v;
         için ay: x.aygitlar { eğer ay.yuva>0 ve ay.ecm.denetim<0 {
@@ -5000,6 +5022,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
                 }
             }
         }
+        acilis_goster(4,0);
         kap_damga("diskler");
         bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() { ag_ecm_sec(x,xb); }
         ver kabuk(&değişken d,x,xb,indeks,ke);
@@ -5088,10 +5111,12 @@ işlev main() -> tam32 {
                 kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
                 eğer kem_tani_canli { bm_yaz("TANI ACILIS"); }
             }
+            acilis_goster(0,0);
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0");
-            eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { } }
+            eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    kap_damga("bellek");
-   eşleş uefi_acpi_dok(b) { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { } }
+   eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
+   acilis_goster(1,0);
    kap_damga("acpi");
    eğer guc_ps2_izin() {
    değişken fare_kimlik: tam32 = ps2_kesme_kur();
@@ -5100,7 +5125,7 @@ işlev main() -> tam32 {
    } değilse { bm_yaz("GIRDI USB; PS2 FADT YOK (8042 yok)"); }
         } }
     }
-    eşleş ke_kur() { hata(e) => { bm_yaz(e); kem_qemu_cik(1); } tamam(v) => { değişken ke: KabukEkran = v;
+    eşleş ke_kur() { hata(e) => { bm_yaz(e); acilis_goster(5,1); kem_qemu_cik(1); ver 1; } tamam(v) => { değişken ke: KabukEkran = v;
     değişken bar: tam64 = 0; değişken bar_boy: tam64 = 0;
     eşleş bm_pci_bul(12,3,48) { hata(e) => { eğer uefi_mi() { bm_yaz("KABUK HATA xhci denetleyici yok"); } } tamam(bdf) => {
         güvensiz { kh_bdf=bdf; }
@@ -5108,6 +5133,7 @@ işlev main() -> tam32 {
         bar_boy=xhci_bar_boy_olc(bdf);
         kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     } }
+    acilis_goster(2,0);
     kap_damga("pci");
     eğer bar_boy < 16384 { bar_boy=65536; }   // ölçüm başarısızsa Intel xHCI tipik boyu
     // Sonuç (legsup yok / devir tamam / zaman aşımı) seriye BASILMAZ: PVH/UEFI kabuk kâhinleri seri çıktıyı
@@ -5120,9 +5146,9 @@ işlev main() -> tam32 {
         iken pi < pn ve pi < 64 { eğer (kem_mmio_oku32(bar+cl+1024+pi*16)&1) != 0 { m=m|((1 olarak tam64)<<pi); } pi=pi+1; }
         güvensiz { kh_onceki_bagli=m; }
     }
-    eşleş xhci_yeni(bm_dma_al(),bar_boy) { hata(e) => { ekran_cift_yaz(e); kem_qemu_cik(1); } tamam(v) => {
+    eşleş xhci_yeni(bm_dma_al(),bar_boy) { hata(e) => { ekran_cift_yaz(e); acilis_goster(5,1); kem_qemu_cik(1); ver 1; } tamam(v) => {
         değişken x: XhciDurum = v;
-        eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); kem_qemu_cik(1); } tamam(v) => { } }
+        eşleş hazir(bar,&değişken x,&değişken ke) { hata(e) => { ekran_cift_yaz(metin_birlestir("KABUK HATA ",e)); acilis_goster(5,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
     } }
     } } ver 0;
 }

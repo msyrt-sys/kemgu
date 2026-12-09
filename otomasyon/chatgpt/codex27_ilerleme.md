@@ -132,3 +132,12 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - APIC kapısında gerçek kesmeler, QMP ve zamanlayıcı sayacından doğrulandı.
   Dalga 26 kâhini ve 420 ms self-host konuk eşiği için
   `calistir_dalga27_acilis` eklendi. Karşılaştırmalı ölçüm teslim notunda.
+
+## 14 — GOP açılış ekranı
+
+- x86 UEFI açılışında ACPI, PCI, USB ve disk aşamaları görünür. Ölümcül
+  hata yazısı ve kırmızı bölüm konsol kurulmasa bile GOP'ta kalır.
+- C ve self-host gerçek OVMF/QEMU konuğunda QMP, aşama durumunu, ekran
+  pikselini ve çalışan konuğun kalıcı ACPI hata mesajını doğruladı.
+- Kırmızı bölüm boş çubuk rengine döndürülünce hata ekranı kâhini her iki
+  derleyicide renk karşılaştırmasında kırmızı verdi.

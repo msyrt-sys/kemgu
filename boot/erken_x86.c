@@ -54,6 +54,49 @@ static void karakter(unsigned c,unsigned olcek,uint32_t arka) {
     x+=8*olcek;
 }
 
+
+/* ACPI kurulmadan önce de çizilebilen, biçimi doğrulanmış GOP çubuğu. */
+volatile uint32_t erken_acilis_durum;
+volatile uint32_t erken_acilis_asamalar;
+
+void erken_acilis_goster(unsigned n, unsigned hata) {
+    static const char *const adlar[] = {"ACPI", "PCI", "USB", "DISKLER", "HAZIR"};
+    const uint64_t *b = kdl_pvh_bilgi;
+    if (n == 5 && hata) {
+        unsigned son = erken_acilis_durum & 255;
+        n = son ? son - 1 : 0;
+    }
+    if (n > 4 || !ekran() || b[4] > 64*1024*1024 ||
+        b[3] >= (UINT64_C(1)<<47) || b[4] > (UINT64_C(1)<<47)-b[3]) return;
+    unsigned eski_x = x, eski_y = y;
+    x = 8; y = 8;
+    uint32_t zemin = hata ? 0x702027 : 0x182134;
+    if (hata) {
+        for (const char *p = "ACILIS HATASI: "; *p; ++p) karakter(*p,1,zemin);
+    } else {
+        for (const char *p = "KEMGU  "; *p; ++p) karakter(*p,1,zemin);
+    }
+    for (const char *p = adlar[n]; *p; ++p) karakter(*p,1,zemin);
+    for (unsigned i = 0; i < 12; ++i) karakter(' ',1,zemin);
+    x = eski_x; y = eski_y;
+
+    unsigned gen = (unsigned)b[5] - 16;
+    if (gen > 256) gen = 256;
+    unsigned bayt = piksel_bayti(b);
+    uint32_t dolu = renk(b,0x50d28c), bos = renk(b,0x344063), kirmizi = renk(b,0xf65764);
+    for (unsigned row = 24; row < 30; ++row) {
+        volatile uint8_t *satir = (void *)(uintptr_t)(b[3] + row*b[7]);
+        for (unsigned col = 0; col < gen; ++col) {
+            unsigned bolum = col*4/gen;
+            uint32_t px = hata && bolum == n ? kirmizi : bolum < n ? dolu : bos;
+            for (unsigned k = 0; k < bayt; ++k)
+                satir[(8+col)*bayt+k] = (uint8_t)(px>>(8*k));
+        }
+    }
+    erken_acilis_durum = (n+1) | (hata ? 256 : 0);
+    if (!hata) erken_acilis_asamalar |= 1u<<n;
+}
+
 static inline uint8_t oku(uint16_t port) {
     uint8_t v; __asm__ volatile("inb %1,%0":"=a"(v):"Nd"(port));return v;
 }

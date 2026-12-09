@@ -229,3 +229,9 @@ calistir_dalga27_acilis:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_acilis
 _calistir_dalga27_acilis: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga27_acilis.sh
+
+.PHONY: calistir_dalga27_acilis_ekran _calistir_dalga27_acilis_ekran
+calistir_dalga27_acilis_ekran:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_acilis_ekran
+_calistir_dalga27_acilis_ekran: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga27_x86.sh acilis-ekran

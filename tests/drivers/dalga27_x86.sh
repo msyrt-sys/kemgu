@@ -29,6 +29,24 @@ tur() (
         istatistik)
             python3 tests/qemu/surec_elf.py "$w/ping.elf" --derleyici "$derleyici" --kaynak test/kullanici/ping.kem
             python3 tests/qemu/dalga27_istatistik_kahin.py "$w" ;;
+        acilis-ekran)
+            python3 tests/qemu/dalga27_acilis_ekran.py "$w"
+            local hata
+            hata=$(calisma_ac "build/d27-acilis-hata")
+            calisma_izle "$hata"
+            python3 - "$hata/kem_os_x86_kabuk.kem" <<'KEM'
+from pathlib import Path
+import sys
+s = Path("test/ornekler/kem_os_x86_kabuk.kem").read_text()
+a = 'eşleş uefi_acpi_dok(b)'
+assert s.count(a) == 1
+s = s.replace(a, 'eşleş dalga27_acpi_hatasi(b)')
+s += '\nişlev dalga27_acpi_hatasi(b: UefiBilgi) -> sonuç<mantıksal,metin> { ver hata("ACPI KAPI DENEMESI"); }\n'
+Path(sys.argv[1]).write_text(s)
+KEM
+            UEFI_CALISMA_DIZINI="$hata" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
+                UEFI_KAYNAK="$hata/kem_os_x86_kabuk.kem" bash test/bm_x86_uefi_harness.sh
+            python3 tests/qemu/dalga27_acilis_ekran.py "$hata" --hata ;;
         *) printf 'Bilinmeyen Dalga 27 kapısı: %s\n' "$senaryo" >&2; exit 2 ;;
     esac
 )
