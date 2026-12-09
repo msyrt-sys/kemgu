@@ -22,3 +22,14 @@
   Birim kapısı kesik ve çok sorulu istekleri de sınadı.
 - Sabotajda RA biti açılınca iki QEMU turu da `0x8500` yerine
   `0x8580` gördü ve kırmızıya döndü. Kaynak geri alındı.
+
+## 3. HTTP betik uçları
+
+- `sunucu http <dizin> --cgi <betik-dizini>` etkinleştirildiğinde
+  `/cgi/<ad>.ks` seçilen dizindeki betiğin `echo` ve `bekle` satırlarını
+  işler. Betik girişi 8 KiB, çıktı 4 KiB ve yürütme bütçesi 1 saniyedir.
+  CGI etkin sunucu yazma isteğini reddeder.
+- Python HTTP istemcisi iki QEMU turunda betik çıktısını, statik dosyayı,
+  eksik/geçersiz betiği ve 403, 413, 500, 504 yanıtlarını doğruladı.
+- Çıktı sınırı 8 KiB'a çıkarılınca iki QEMU turu da uzun betiğin
+  413 yerine 200 ve 4098 bayt döndürdüğünü yakaladı. Kaynak geri alındı.
