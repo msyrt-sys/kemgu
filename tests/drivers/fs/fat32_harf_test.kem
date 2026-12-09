@@ -1,0 +1,19 @@
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_ad_esit, imaj_ad_sec };
+
+işlev uzun(ad: metin) -> FatKayit {
+    ver FatKayit {ad:ad,kisa:"F0000001TXT",ozellik:32,ilk:3,boyut:4,bas:0,son:1};
+}
+
+işlev main() -> tam32 {
+    eğer değil imaj_ad_esit(uzun("Москва.txt"),"мОСКВА.TXT") { ver 1; }
+    eğer değil imaj_ad_esit(uzun("Κόσμος.txt"),"ΚΌΣΜΟΣ.TXT") { ver 2; }
+    eğer değil imaj_ad_esit(uzun("Straße.txt"),"STRASSE.txt") { ver 3; }
+    eğer değil imaj_ad_esit(uzun("Işık.txt"),"ışık.TXT") veya imaj_ad_esit(uzun("Işık.txt"),"işık.TXT") { ver 4; }
+    eğer değil imaj_ad_esit(uzun("İş.txt"),"iş.TXT") veya imaj_ad_esit(uzun("İş.txt"),"ış.TXT") { ver 5; }
+    eğer imaj_ad_esit(uzun("AGIR.txt"),"agir.TXT") { ver 6; }
+    değişken kisa: FatKayit=uzun("IS.TXT"); kisa.bas=kisa.son;
+    eğer değil imaj_ad_esit(kisa,"is.txt") { ver 7; }
+    değişken ks: Dizi<FatKayit> = [uzun("Straße.txt"),uzun("STRASSE.txt")];
+    eğer imaj_ad_sec(ks,"STRASSE.txt")!=1 veya imaj_ad_sec(ks,"strasse.TXT")!=0 { ver 8; }
+    ver 0;
+}

@@ -2,9 +2,8 @@
 // Dosya/dizin başına 64 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
-kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari, imaj_ad_sec };
 kullan drivers::fs::yol::{ yol_bol };
-kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
 genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; ayrili: tam64; }
@@ -106,25 +105,17 @@ işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,me
         eşleş fat_sektor_dizin_coz(s,c,b) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.girdiler);} }
     } }
 }
-işlev esit(a: metin, b: metin) -> mantıksal {
-    eğer metin_uzunluk(a) != metin_uzunluk(b) { ver yanlış; }
-    değişken i: tam32 = 0;
-    iken i < metin_uzunluk(a) {
-        değişken x: tam32 = (metin_bayt(a,i) olarak tam32)&255; değişken y: tam32 = (metin_bayt(b,i) olarak tam32)&255;
-        eğer x >= 65 ve x <= 90 { x=x+32; } eğer y >= 65 ve y <= 90 { y=y+32; }
-        eğer x != y { ver yanlış; } i=i+1;
-    } ver doğru;
-}
 işlev bul(s: &değişken FatSektor, yol: metin) -> sonuç<DizinGirdisi,metin> {
     değişken sonuc: DizinGirdisi = DizinGirdisi { ad: "/", ozellik: 16, ilk_kume: s.bpb.kok_kume, boyut: 0, dizin_mi: doğru, tarih: 0, saat: 0 };
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         için ad: xs {
             eğer değil sonuc.dizin_mi { ver hata("dizin degil"); }
-            değişken bulundu: mantıksal = yanlış;
             eşleş liste(s,sonuc.ilk_kume) { hata(e) => { ver hata(e); } tamam(kayitlar) => {
-                için k: kayitlar { eğer esit(k.ad,ad) veya yol_bilesen_esit(k.ad,ad) { sonuc=k; bulundu=doğru; } }
+                değişken dizin: FatDizinKaydi=dizi_al(s.dizinler,fat_dizin_indisi(s,sonuc.ilk_kume));
+                değişken i: tam32=imaj_ad_sec(dizin.kayitlar,ad);
+                eğer i<0 { ver hata("bulunamadi"); }
+                sonuc=dizi_al(kayitlar,i);
             } }
-            eğer değil bulundu { ver hata("bulunamadi"); }
         }
     } }
     ver tamam(sonuc);

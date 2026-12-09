@@ -109,3 +109,17 @@
   dizin yok. Öz derleyici tepe RSS yük altında 353.076 KiB.
   `build/d32-ara5-geri.log`, `build/d32-ara5-geri-rapor.txt` ve
   `build/d32-ara5-geri-zaman.tsv` tam kaydı içerir.
+
+## 6. FAT32 uzun adlarda Unicode eşleştirme
+
+- Okuma, yazma ve VFS dosya kimliği uzun adları aynı karşılaştırmayla
+  çözüyor. Tam yazım öncelikli. Noktalı ve noktasız Türkçe I çiftleri
+  ayrı kalıyor. 8.3 kayıtlarında ASCII eşleştirmesi sürüyor.
+- C ve öz derleyiciyle x86 QEMU, Kiril, Yunanca sigma, Almanca ß,
+  Türkçe çiftler ve Deseret için altı olumlu ve iki olumsuz aramayı
+  geçti. Salt okunur bölümün disk özeti aynı kaldı. Python FAT
+  okuyucusu ve `fsck.fat` konak imajını doğruladı. Bu makinede mtools
+  yok. Kâhin `mtype` bulunduğunda aynı dosyaları onunla da okuyor.
+- Unicode eşlemesi kaldırılınca birim kapısı Kiril adında çıkış 1
+  verdi. Kaynak geri alındı. Altı FAT32 birim kapısı iki derleyicide
+  ve ortak kodu içeren ARM açılışı geçti.

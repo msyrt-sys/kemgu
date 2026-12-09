@@ -1,7 +1,6 @@
 // İsteğe bağlı Türkçe harf duyarsız karşılaştırma; normal dosya erişimini değiştirmez.
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
-kullan drivers::ortak::harf_veri::{ HarfEsleme };
-kullan drivers::ortak::harf::{ kucuk_harf };
+kullan drivers::ortak::harf::{ kucuk_harf, buyuk_harf };
 genel işlev yol_esit(a: metin, b: metin, harf_duyarsiz: mantıksal) -> sonuç<mantıksal, metin> {
     değişken x: metin = ""; değişken y: metin = "";
     eşleş yol_bol(a) { hata(e) => { ver hata(e); } tamam(v) => { değişken p: Dizi<metin> = v; x = yol_birlestir(p); } }
@@ -36,4 +35,21 @@ genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
         i=i+1;
     }
     ver doğru;
+}
+
+işlev yol_ascii_mi(ad: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(ad) {
+        eğer ((metin_bayt(ad,i) olarak tam32)&128)!=0 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+// Önce Türkçe eşlemeyi uygula. İkinci eşleme Yunanca son sigma ve
+// Almanca ß gibi yalnız büyük harfte birleşen biçimleri de kapsar.
+genel işlev yol_uzun_ad_esit(a: metin,b: metin) -> mantıksal {
+    eğer yol_bilesen_esit(a,b) { ver doğru; }
+    eğer yol_ascii_mi(a) ve yol_ascii_mi(b) { ver yanlış; }
+    ver metin_esit(buyuk_harf(kucuk_harf(a)),buyuk_harf(kucuk_harf(b)));
 }
