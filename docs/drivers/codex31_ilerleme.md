@@ -371,3 +371,19 @@
 - Üç yalıtılmış ölçüm 357.700, 357.540 ve 357.556 KiB ile
   geçti. Ölçüm eşiği 360.816 KiB. Ham sonuçlar
   `build/d31-son-tam.log` ve `build/d31-rss-son-{1,2,3}.log` içinde.
+
+## Son doğrulama
+
+- Kaynak `2cb6ec59` üzerinde `make -k -j10 --output-sync=target
+  test_tumu_olcum` **240 kapı, 19 dk 01 sn, rc=0** verdi.
+  Kırmızı kapı, süre bütçesi aşımı ve yeni geçici dizin yok.
+  Derleme kapısı öz derleyicide 357.412 KiB ölçtü. Ham ölçüm
+  `build/d31-duzeltme-tam.log` ve `build/d31-duzeltme-tam-zaman.tsv` içinde.
+- `test_dalga31` 18 x86 ve iki ARM QEMU kâhinini ve 10 birim
+  kapısını C ve öz derleyiciyle geçti. Dokuz yeni birim testi
+  ve 20 yeni QEMU kâhini eklendi. Sürücü alt takımı,
+  kapı haritaları ve tam takımın sıfır uyarı kapısı geçti.
+- 19 bölüm ve beş ek tamamlandı. Tümüne ait 24 sabotaj
+  envanterde. Görev başlangıcı ile teslim arasındaki 72 dosya
+  Dalga 31 kapsamına uyuyor. Son ölçüm, görev commit'inden
+  5 saat 08 dakika sonra tamamlandı.
