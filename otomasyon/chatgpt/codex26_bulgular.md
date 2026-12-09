@@ -11,3 +11,9 @@ ARM çekirdeğinin PCI ECAM/BAR kurulumu, xHCI yürütücüsü ve VFS için USB 
 C ile derlenen x86 QEMU konuğunda beş ısınma işlemi sonrasında on FAT32 oluşturma, yazma, okuma ve silme çevrimi canlı heap'i 3.507.024 → 7.442.064 bayta çıkardı. Boş fiziksel çerçeve 45.395, süreç ve soket tabloları sıfırda kaldı. Kâhin canlı heap'i ayırıcının serbest listesi ile ayırma üst sınırının farkından ölçer. Büyümenin kaynağı giderilene kadar 1.000 FAT32 çevrimi sızıntısızlık kapısı açık.
 
 1.000 süreç başlatıp toplayan ilk ölçümde heap 1.473.920 → 1.605.088 bayt oldu. Fiziksel çerçeve, süreç, soket ve TCP sayaçları başlangıca döndü.
+
+ARM'da FAT32 oluşturma–okuma–silme çevrimi C ile 251 tamamlanmış turdan sonra hata verdi. Canlı heap 1.240.624 → 16.521.696 bayt oldu. Self-host 232 tamamlanmış turdan sonra tahsis paniği verdi. Son tamamlanmış onluk örnekte canlı heap 16.128.320 bayttı. İki koşumda 256 boş çerçeve ve 0 etkin süreç korundu.
+
+## C26-012 — 30 dakikalık karışık yükün kesilmesi
+
+Kısa karışık yük iki derleyiciyle tamamlandı. 1.800 saniyelik denemede C konuğu 29.314.592 bayt heap üst sınırından sonra dosya alt komutunda çıkış 21 verdi. Self-host 29.175.216 bayttan sonra `dizi buyutulemedi (tahsis basarisiz)` paniğine düştü. İki koşum 1.800 saniyeden önce kırmızı verdi.

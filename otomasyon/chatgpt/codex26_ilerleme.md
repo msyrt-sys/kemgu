@@ -60,13 +60,14 @@
 ## Bölüm 11 — Kaynak ömrü
 
 - x86 QEMU kâhini gerçek süreç, FAT32 ve 127.0.0.1 TCP işlemlerini çalıştırır. QMP üzerinden canlı heap'i, boş çerçeveyi, süreç ve soket tablolarını karşılaştırır.
-- C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. ARM için 1.000 çevrim kapısı açık.
+- C ile 1.000 süreç 95,79 sn'de tamamlandı. Canlı heap 131.168 bayt arttı. On FAT32 çevrimi +3.935.040 bayt verdi. Kesin eşitlik kapısı iki durumda da kırmızı. x86 C konuğunda 1.000 TCP bağlantısı 610,18 sn'de tamamlandı. Canlı heap 1.473.920 baytta, boş çerçeve 45.395'te ve üç tablo sıfırda kaldı. FAT32 denetimi geçti.
+- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_omur` iki ARM derleyicisiyle 1.000 EL0 bağlamı kurup topladı. Canlı heap C'de 1.175.040, self-host'ta 1.306.272 baytta, boş çerçeve 256'da, süreç tablosu sıfırda kaldı. `DALGA26_ARM_OMUR=dosya` ile FAT32 testinde C 251 turda, self-host 232 turda kırmızı verdi. ARM TCP yaşam döngüsü açık.
 
 ## Bölüm 12 — Karışık yük
 
 - `tests/drivers/karisik.ks` süreç, FAT32 ve yerel TCP işlemlerini beşer kez çalıştırır. QMP sayaçları ve FAT32 bütünlüğü her koşum sonunda ölçülür.
 - Kısaltılmış biçimde C 32,31 sn, self-host 26,29 sn çalıştı. İkisinde üç ölçüm turu, temiz FAT32, sabit boş çerçeve ve kapanmış süreç/soket tabloları doğrulandı. Canlı heap C'de 3.572.608 → 9.671.920, self-host'ta 3.769.456 → 9.606.432 bayt oldu.
-- Bitirme işaretini değiştiren betik kâhinde kırmızı verdi. 30 dakikalık biçim tanımlı. C26-011 açıkken uzun koşu kabulü doğrulanmadı.
+- Bitirme işaretini değiştiren betik kâhinde kırmızı verdi. 30 dakikalık deneme iki derleyicide kırmızı. Dosya alt komutu C konuğunda 21 ile çıktı, self-host konuğu bellek tahsis paniğine düştü (C26-012).
 
 ## Bölüm 13 — Dosyalar
 
