@@ -114,3 +114,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   flush saydı. Salt okunur diskin SHA-256 özeti değişmedi.
 - Flush kaldırılınca her iki derleyicide QMP 22 yazma ve sıfır flush gösterdi.
   Kapı kırmızı verdi.
+
+## 12 — ARM NVMe okuma
+
+- ARM kök PCIe yoluna NVMe 64 bit BAR tanıma ve ayrılmış DMA üzerinden
+  okuma eklendi. xHCI kâhini aynı MMIO ve DMA taşıyıcısını kullanıyor.
+- C ve self-host QEMU konuğunda iki sektör (1024 bayt), konak FNV özeti,
+  QMP BAR0 ve blok istatistikleri eşleşti. Aygıtsız konuk ve bölüm kapasitesi
+  dışındaki istek açık hata verdi. Test diskinin SHA-256 özeti değişmedi.
+- Test isteği LBA 17'den 18'e kaydırılınca iki derleyicide de checksum
+  yanlış çıktı ve kapı kırmızı verdi.
