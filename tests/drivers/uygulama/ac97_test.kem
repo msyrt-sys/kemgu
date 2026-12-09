@@ -1,0 +1,11 @@
+kullan drivers::ses::ac97::{ ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi };
+işlev main() -> tam32 {
+    // 33000 stereo örneği = 32768 + 232. Son tanımlayıcıda IOC biti 31.
+    eğer ac97_son_tanimlayici(33000)!=1 veya ac97_tanimlayici(33000,0)!=32768 veya
+        ac97_tanimlayici(33000,1)!=(2147483648|232) { ver 1; }
+    eğer ac97_son_tanimlayici(0)!= -1 veya ac97_son_tanimlayici(3)!= -1 veya
+        ac97_son_tanimlayici(1048578)!= -1 veya ac97_tanimlayici(33000,2)!= -1 { ver 2; }
+    eğer ac97_ses_duzeyi(0)!=32768 veya ac97_ses_duzeyi(100)!=0 veya ac97_ses_duzeyi(50)!=4112 { ver 3; }
+    eğer ac97_ses_duzeyi(101)!= -1 veya ac97_ses_duzeyi(-1)!= -1 { ver 4; }
+    ver 0;
+}

@@ -1,3 +1,5 @@
+kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi };
+
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
 kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
@@ -5105,6 +5107,135 @@ işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin,sikistir: mantıksal) -
         } }
     } }
 }
+
+yapı Ac97Donanim { nabm: tam32; }
+işlev ac97_port(a: tam32) -> dtam16 { ver a olarak dtam16; }
+işlev ac97_kur(hiz: tam32,ses: tam32) -> sonuç<Ac97Donanim,metin> {
+    eşleş bm_pci_bul(4,1,0) {
+        hata(e) => { ver hata("AC97 bulunamadi"); }
+        tamam(bdf) => {
+            eğer kem_pci_oku32(bdf,0)!=605388934 { ver hata("Intel AC97 bulunamadi"); }
+            değişken nam_bar: tam64=kem_pci_oku32(bdf,16);
+            değişken nabm_bar: tam64=kem_pci_oku32(bdf,20);
+            değişken nam: tam32=(nam_bar&65532) olarak tam32;
+            değişken nabm: tam32=(nabm_bar&65532) olarak tam32;
+            eğer (nam_bar&1)==0 veya (nabm_bar&1)==0 veya nam<4 veya nabm<4 veya
+                nam>65408 veya nabm>65472 { ver hata("AC97 G/C BAR gecersiz"); }
+            kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|5);
+            kem_port_yaz32(ac97_port(nabm+44),2);
+            değişken bekle: tam32=0;
+            iken (kem_port_oku32(ac97_port(nabm+48))&256)==0 ve bekle<100 {
+                kem_bekle_us(1000); bekle=bekle+1;
+            }
+            eğer (kem_port_oku32(ac97_port(nabm+48))&256)==0 { ver hata("AC97 codec zaman asimi"); }
+            kem_port_yaz16(ac97_port(nam+0),0);
+            kem_port_yaz16(ac97_port(nam+2),ses olarak dtam16);
+            // PCM kanalını tam ölçekte tut; çıkış düzeyini master yazmacı belirler.
+            kem_port_yaz16(ac97_port(nam+24),0);
+            eğer hiz!=48000 {
+                eğer (kem_port_oku16(ac97_port(nam+40))&1)==0 { ver hata("AC97 degisken hiz desteklenmiyor"); }
+                kem_port_yaz16(ac97_port(nam+42),1);
+                kem_port_yaz16(ac97_port(nam+44),hiz olarak dtam16);
+                eğer kem_port_oku16(ac97_port(nam+44))!=(hiz olarak dtam16) { ver hata("AC97 PCM hizi kabul edilmedi"); }
+            }
+            ver tamam(Ac97Donanim {nabm:nabm});
+        }
+    }
+}
+işlev ac97_akisi_sur(k: Ac97Donanim,
+    // Tanımlayıcılar ve PCM tamponu aygıt durana dek tek sahip tarafından taşınır.
+    pencere: tekkez<tam64>,sayfa: tam32,son: tam32,ornek: tam32,hiz: tam32
+) -> sonuç<mantıksal,metin> {
+    değişken alan: tam64=kullan(pencere);
+    değişken taban: tam32=k.nabm+16;
+    kem_port_yaz8(ac97_port(taban+11),2);
+    kem_port_yaz16(ac97_port(taban+6),28);
+    kem_port_yaz32(ac97_port(taban),alan olarak dtam32);
+    kem_port_yaz8(ac97_port(taban+5),son olarak dtam8);
+    kem_dma_bariyeri();
+    kem_port_yaz8(ac97_port(taban+11),1);
+    // G/Ç gecikme döngüsünü zaman sayma. QEMU'da PCM sanal saatle ilerler.
+    değişken bitis: tam64=kem_tik_oku()+((ornek olarak tam64)*50)/(hiz olarak tam64)+100;
+    değişken durum: dtam16=kem_port_oku16(ac97_port(taban+6));
+    iken (durum&17)==0 ve kem_tik_oku()<bitis {
+        kem_bekle_us(100);
+        durum=kem_port_oku16(ac97_port(taban+6));
+    }
+    kem_port_yaz8(ac97_port(taban+11),0);
+    kem_port_yaz8(ac97_port(taban+11),2);
+    kem_dma_bariyeri();
+    uefi_surec_iade(alan,sayfa);
+    eğer (durum&16)!=0 { ver hata("AC97 PCM fifo"); }
+    eğer (durum&1)==0 { ver hata("AC97 PCM zaman asimi"); }
+    ver tamam(doğru);
+}
+
+işlev ac97_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit: tam32,
+                    hiz: tam32,duzey: tam32) -> sonuç<mantıksal,metin> {
+    eğer cerceve<=0 veya cerceve>524288 veya (kanallar!=1 ve kanallar!=2) veya
+        (bit!=8 ve bit!=16) veya hiz<8000 veya hiz>48000 { ver hata("AC97 PCM bicimi"); }
+    değişken adim: tam32=kanallar*(bit/8);
+    eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("AC97 PCM verisi"); }
+    değişken ornek: tam32=cerceve*2;
+    değişken son: tam32=ac97_son_tanimlayici(ornek);
+    değişken ses: tam32=ac97_ses_duzeyi(duzey);
+    eğer son<0 veya ses<0 { ver hata("AC97 PCM siniri"); }
+    eşleş ac97_kur(hiz,ses) {
+        hata(e) => { ver hata(e); }
+        tamam(k) => {
+            değişken sayfa: tam32=1+(4*cerceve+4095)/4096;
+            değişken alan: tam64=uefi_surec_sifir_ayir(sayfa);
+            eğer alan==0 { ver hata("AC97 DMA alan yok"); }
+            eğer alan>=4294967296-(4096*(sayfa olarak tam64)) {
+                uefi_surec_iade(alan,sayfa); ver hata("AC97 DMA 32 bit disinda");
+            }
+            // DMA halkası ve örnek alanı tek bir çerçeve grubu olarak devredilir.
+            değişken pencere: tekkez<tam64> = tekkez_olustur(alan);
+            değişken veri: tam64=alan+4096;
+            değişken i: tam32=0;
+            iken i<=son {
+                kem_mmio_yaz32(alan+8*(i olarak tam64),veri+2*((i*AC97_PARCA_ORNEK) olarak tam64));
+                kem_mmio_yaz32(alan+8*(i olarak tam64)+4,ac97_tanimlayici(ornek,i));
+                i=i+1;
+            }
+            i=0;
+            iken i<cerceve {
+                değişken o: tam32=bas+i*adim;
+                değişken sol: tam32=0;
+                değişken sag: tam32=0;
+                eğer bit==8 {
+                    sol=(oku_u8(b,o)-128)*256; sag=sol;
+                    eğer kanallar==2 { sag=(oku_u8(b,o+1)-128)*256; }
+                } değilse {
+                    sol=oku_le16(b,o); sag=sol;
+                    eğer kanallar==2 { sag=oku_le16(b,o+2); }
+                }
+                değişken p: tam64=veri+4*(i olarak tam64);
+                kem_fiz_yaz8(p,sol&255); kem_fiz_yaz8(p+1,(sol>>8)&255);
+                kem_fiz_yaz8(p+2,sag&255); kem_fiz_yaz8(p+3,(sag>>8)&255);
+                i=i+1;
+            }
+            ver ac97_akisi_sur(k,pencere,sayfa,son,ornek,hiz);
+        }
+    }
+}
+işlev ac97_dene() -> sonuç<mantıksal,metin> {
+    // Python: [round(7000*sin(2*pi*i/48)) for i in range(48)]
+    değişken periyot: Dizi<tam32> = [0,914,1812,2679,3500,4261,4950,5553,6062,6467,6761,6940,7000,6940,6761,6467,6062,5553,4950,4261,3500,2679,1812,914,0,-914,-1812,-2679,-3500,-4261,-4950,-5553,-6062,-6467,-6761,-6940,-7000,-6940,-6761,-6467,-6062,-5553,-4950,-4261,-3500,-2679,-1812,-914];
+    değişken pcm: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<12000 {
+        değişken n: tam32=dizi_al(periyot,i%48);
+        dizi_ekle(pcm,(n&255) olarak dtam8);
+        dizi_ekle(pcm,((n>>8)&255) olarak dtam8);
+        i=i+1;
+    }
+    eşleş ac97_pcm_cal(pcm,0,12000,1,16,48000,100) {
+        hata(e) => { ver hata(e); }
+        tamam(ok) => { ekran_cift_yaz("AC97 PCM OK"); ver tamam(ok); }
+    }
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -5173,6 +5304,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
     eğer bm_esit(cmd,"ag") ve değil bm_esit(arg,"arp") ve değil bm_esit(arg,"baglantilar") ve değil bm_esit(arg,"arayuzler") { ver ag_komut(arg); }
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
+    eğer bm_esit(cmd,"ses") {
+        eğer değil bm_esit(arg,"dene") { ver hata("ses dene"); }
+        ver ac97_dene();
+    }
     eğer bm_esit(cmd,"bilgi") { ver kd_bilgi(d,indeks,tr.us); }
     eğer (bm_esit(cmd,"log") veya bm_esit(cmd,"donanim")) ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"gonder") {
         güvensiz { eğer ag_bar==0 veya ag_link()==0 { ver hata("teshis ag yok"); } }

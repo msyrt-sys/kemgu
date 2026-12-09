@@ -726,6 +726,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
+| `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |

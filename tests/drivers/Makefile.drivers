@@ -375,3 +375,11 @@ calistir_dalga29_fark_ara:
 
 _calistir_dalga29_fark_ara: $(X86_KAHIN_ON)
 	@DALGA29_ARAC=fark bash tests/drivers/dalga29_arac.sh
+
+.PHONY: calistir_dalga29_ses _calistir_dalga29_ses
+calistir_dalga29_ses:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ses
+
+_calistir_dalga29_ses: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ac97_test.kem
+	@bash tests/drivers/dalga29_x86.sh ses

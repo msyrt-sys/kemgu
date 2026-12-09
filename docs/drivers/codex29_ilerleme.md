@@ -88,3 +88,13 @@
   eşit dosyalar, harf sınıfı ve eşleşmeyen desen sınandı.
 - Ön bağlam üç satırdan ikiye indirildiğinde iki kapı da ikinci hunk
   aralığındaki farkı yakaladı. Kaynak geri alındı.
+
+## 8. AC97 PCM çalma
+
+- QEMU Intel AC97 denetleyicisine tek sahipli DMA alanı üzerinden
+  PCM çıkışı eklendi. `ses dene` 48 kHz hızında 1 kHz tonu çalar.
+- Her iki derleyicinin QEMU WAV kaydında FFT tepe noktası 1001,95 Hz,
+  genlik 7000 ve hizalanmış örnek farkı sıfırdı. Negatif konak testleri
+  geçersiz DMA boyları ve ses düzeylerini reddetti.
+- Ton dizisi iki kat hızda okutulunca iki QEMU kaydında 1998,05 Hz
+  ölçüldü. İki kapı kırmızıya döndü. Kaynak geri alındı.
