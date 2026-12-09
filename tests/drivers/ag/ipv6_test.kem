@@ -1,0 +1,47 @@
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_y8 };
+kullan drivers::ag::ipv6::{
+    Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu_mac,
+    ip6_esit, ip6_herkes, ip6_komsu_grubu, ip6_yerel
+};
+kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_imzala, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit };
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak_bayt;
+kullan drivers::ag::eth::{ eth_mac };
+
+işlev main() -> tam32 {
+    // Python: int.from_bytes(bytes.fromhex("025400123456"), "little")
+    değişken mac: tam64=94781640299522;
+    değişken yerel: Ip6Adres=ip6_yerel(mac);
+    değişken es: Ip6Adres=ip6_yerel(121403286018);
+    değişken rx: Dizi<dtam8> = bayt_sifir(96);
+    değişken tx: Dizi<dtam8> = bayt_sifir(96);
+    // Python: int.from_bytes(bytes.fromhex("005400fffe123456"), "big")
+    eğer değil ip6_baglanti_yerel(yerel) veya yerel.alt!=23644997522961494 { ver 1; }
+    // Ethernet: 33:33:ff:12:34:56.
+    eğer ip6_coklu_mac(ip6_komsu_grubu(yerel))!=94781657002803 { ver 2; }
+    değişken boy: tam32=icmp6_komsu_sor(rx,121403286018,es,yerel);
+    eğer boy!=86 veya ip6_baslik(rx,96)!=32 veya ip6_baslik(rx,85)!=-1 { ver 3; }
+    eğer icmp6_komsu_yanit(rx,boy,tx,mac,yerel)!=86 { ver 4; }
+    eşleş icmp6_komsu_oku(tx,86) {
+        hiç => { ver 5; }
+        değer(k) => {
+            eğer k.tur!=136 veya değil k.istekli veya k.mac!=mac veya değil ip6_esit(k.hedef,yerel) { ver 6; }
+        }
+    }
+    eğer değil ip6_esit(ip6_adres_oku(tx,38),es) veya eth_mac(tx,0)!=121403286018 { ver 7; }
+    ag_y8(rx,21,64);
+    eğer icmp6_komsu_yanit(rx,boy,tx,mac,yerel)!=0 { ver 8; }
+    ag_y8(rx,21,255);
+    ag_y8(rx,79,0);
+    // Bozuk seçenek, doğru sağlama ile de reddedilir.
+    icmp6_imzala(rx,135,32);
+    eğer icmp6_komsu_yanit(rx,boy,tx,mac,yerel)!=0 { ver 9; }
+    değişken bos_adres: Ip6Adres=Ip6Adres {ust:0,alt:0};
+    boy=icmp6_komsu_sor(rx,mac,bos_adres,yerel);
+    eğer boy!=78 veya değil ip6_belirsiz(ip6_adres_oku(rx,22)) { ver 10; }
+    eğer icmp6_komsu_yanit(rx,boy,tx,mac,yerel)!=86 { ver 11; }
+    eğer değil ip6_esit(ip6_adres_oku(tx,38),ip6_herkes()) veya ag_b8(tx,58)!=32 { ver 12; }
+    değişken saglama: tam32=ag_be16(rx,56);
+    ag_y8(rx,56,((saglama>>8)^1) olarak tam64);
+    eğer icmp6_komsu_yanit(rx,boy,tx,mac,yerel)!=0 { ver 13; }
+    ver 0;
+}

@@ -1,0 +1,97 @@
+// ICMPv6 ve IPv6 komşu keşfi (Ethernet).
+kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_y16, ag_y32 };
+kullan drivers::ag::eth::{ eth_mac, eth_mac_yaz };
+kullan drivers::ag::ipv6::{
+    Ip6Adres, ip6_adres_oku, ip6_adres_yaz, ip6_baslik, ip6_belirsiz, ip6_coklu,
+    ip6_coklu_mac, ip6_esit, ip6_herkes, ip6_komsu_grubu, ip6_saglama, ip6_yaz
+};
+
+genel işlev icmp6_tur(b: Dizi<dtam8>, boy: tam32) -> tam32 {
+    eğer boy<8 veya dizi_boyut(b)<54 veya ag_b8(b,20)!=58 veya ag_b8(b,21)==0 { ver -1; }
+    eğer ip6_saglama(b,54,boy,58)!=0 { ver -2; }
+    ver ag_b8(b,54);
+}
+
+genel işlev icmp6_imzala(b: Dizi<dtam8>, tur: tam32, boy: tam32) {
+    ag_y8(b,54,tur olarak tam64);
+    ag_y8(b,55,0);
+    ag_y16(b,56,0);
+    ag_y16(b,56,ip6_saglama(b,54,boy,58) olarak tam64);
+}
+
+genel yapı Ip6Komsu {
+    genel tur: tam32;
+    genel hedef: Ip6Adres;
+    genel mac: tam64;
+    genel istekli: mantıksal;
+}
+
+genel işlev icmp6_komsu_oku(b: Dizi<dtam8>, n: tam32) -> seçimlik<Ip6Komsu> {
+    değişken boy: tam32=ip6_baslik(b,n);
+    eğer boy<24 veya ag_b8(b,21)!=255 veya ag_b8(b,55)!=0 { ver hiç; }
+    değişken tur: tam32=icmp6_tur(b,boy);
+    eğer tur!=135 ve tur!=136 { ver hiç; }
+    değişken hedef: Ip6Adres=ip6_adres_oku(b,62);
+    değişken kaynak: Ip6Adres=ip6_adres_oku(b,22);
+    değişken alici: Ip6Adres=ip6_adres_oku(b,38);
+    eğer ip6_coklu(hedef) veya ip6_belirsiz(hedef) veya ip6_coklu(kaynak) { ver hiç; }
+    değişken istekli: mantıksal=tur==136 ve (ag_b8(b,58)&64)!=0;
+    eğer tur==136 ve (ip6_belirsiz(kaynak) veya (istekli ve ip6_coklu(alici))) { ver hiç; }
+    eğer tur==135 ve (ip6_coklu(alici) veya ip6_belirsiz(kaynak)) ve değil ip6_esit(alici,ip6_komsu_grubu(hedef)) { ver hiç; }
+    değişken i: tam32=78;
+    değişken son: tam32=54+boy;
+    değişken mac: tam64=0;
+    iken i<son {
+        eğer son-i<2 { ver hiç; }
+        değişken genislik: tam32=ag_b8(b,i+1)*8;
+        eğer genislik==0 veya genislik>son-i { ver hiç; }
+        değişken secenek: tam32=ag_b8(b,i);
+        eğer (tur==135 ve secenek==1) veya (tur==136 ve secenek==2) {
+            eğer genislik!=8 veya mac!=0 veya ip6_belirsiz(kaynak) { ver hiç; }
+            mac=eth_mac(b,i+2);
+            eğer mac==0 veya (mac&1)!=0 { ver hiç; }
+        }
+        i=i+genislik;
+    }
+    ver değer(Ip6Komsu {tur:tur,hedef:hedef,mac:mac,istekli:istekli});
+}
+
+işlev icmp6_komsu_yaz(b: Dizi<dtam8>, mac: tam64, hmac: tam64, kaynak: Ip6Adres,
+                       alici: Ip6Adres, hedef: Ip6Adres, tur: tam32, bayrak: tam64) -> tam32 {
+    eğer dizi_boyut(b)<86 { ver 0; }
+    değişken boy: tam32=32;
+    eğer ip6_belirsiz(kaynak) { boy=24; }
+    ip6_yaz(b,mac,hmac,kaynak,alici,58,255,boy);
+    ag_y32(b,58,bayrak);
+    ip6_adres_yaz(b,62,hedef);
+    eğer boy==32 {
+        ag_y8(b,78,(tur-134) olarak tam64);
+        ag_y8(b,79,1);
+        eth_mac_yaz(b,80,mac);
+    }
+    icmp6_imzala(b,tur,boy);
+    ver 54+boy;
+}
+
+genel işlev icmp6_komsu_sor(b: Dizi<dtam8>, mac: tam64, kaynak: Ip6Adres, hedef: Ip6Adres) -> tam32 {
+    değişken grup: Ip6Adres=ip6_komsu_grubu(hedef);
+    ver icmp6_komsu_yaz(b,mac,ip6_coklu_mac(grup),kaynak,grup,hedef,135,0);
+}
+
+genel işlev icmp6_komsu_yanit(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>, mac: tam64, yerel: Ip6Adres) -> tam32 {
+    eşleş icmp6_komsu_oku(rx,n) {
+        hiç => { ver 0; }
+        değer(k) => {
+            eğer k.tur!=135 veya değil ip6_esit(k.hedef,yerel) { ver 0; }
+            değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
+            değişken alici: Ip6Adres=ip6_adres_oku(rx,38);
+            eğer değil ip6_esit(alici,yerel) ve değil ip6_esit(alici,ip6_komsu_grubu(yerel)) { ver 0; }
+            değişken hmac: tam64=eth_mac(rx,6);
+            eğer ip6_belirsiz(kaynak) {
+                kaynak=ip6_herkes();
+                ver icmp6_komsu_yaz(tx,mac,ip6_coklu_mac(kaynak),yerel,kaynak,yerel,136,0x20000000);
+            }
+            ver icmp6_komsu_yaz(tx,mac,hmac,yerel,kaynak,yerel,136,0x60000000);
+        }
+    }
+}

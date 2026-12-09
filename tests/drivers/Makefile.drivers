@@ -346,3 +346,11 @@ _calistir_dalga28_arm_izleme: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 .PHONY: calistir_dalga28_qmp_akisi
 calistir_dalga28_qmp_akisi:
 	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/qmp_akisi_test.py
+
+.PHONY: calistir_dalga29_ipv6 _calistir_dalga29_ipv6
+calistir_dalga29_ipv6:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ipv6
+
+_calistir_dalga29_ipv6: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ipv6_test.kem
+	@bash tests/drivers/dalga29_ipv6.sh

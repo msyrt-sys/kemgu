@@ -1,4 +1,4 @@
-"""QEMU Ethernet pcap kaydını okuyup IPv4 ve taşıma sağlamalarını denetler."""
+"""QEMU Ethernet pcap kaydını okuyup IPv4/IPv6 ve taşıma sağlamalarını denetler."""
 import argparse
 import struct
 from dataclasses import dataclass
@@ -38,6 +38,8 @@ def cerceve_oku(ham):
         raise ValueError('kısa Ethernet')
     hedef, kaynak, tur = struct.unpack_from('!6s6sH', ham)
     veri = ham[14:]
+    if tur == 0x86dd:
+        return ipv6_oku(ham, hedef, kaynak, veri)
     if tur != 0x0800:
         return Cerceve(ham, hedef, kaynak, tur, veri)
     if len(veri) < 20 or veri[0] >> 4 != 4:
@@ -77,6 +79,37 @@ def cerceve_oku(ham):
             if check and not saglama_gecerli(onek + yuk):
                 raise ValueError('taşıma sağlaması')
     return Cerceve(ham, hedef, kaynak, tur, yuk, **alan)
+
+
+def ipv6_oku(ham, hedef, kaynak, veri):
+    if len(veri) < 40 or veri[0] >> 4 != 6:
+        raise ValueError('IPv6 sürümü veya boyu')
+    boy, protokol = struct.unpack_from('!HB', veri, 4)
+    if boy > len(veri) - 40:
+        raise ValueError('kesik IPv6 yükü')
+    ip1, ip2 = veri[8:24], veri[24:40]
+    yuk = veri[40:40 + boy]
+    alan = dict(ip_kaynak=ip1, ip_hedef=ip2, protokol=protokol)
+    if protokol in (6, 17, 58):
+        alt_sinir = {6: 20, 17: 8, 58: 4}[protokol]
+        if boy < alt_sinir:
+            raise ValueError('kısa IPv6 üst katman başlığı')
+        if protokol == 17 and (int.from_bytes(yuk[4:6], 'big') != boy or yuk[6:8] == bytes(2)):
+            raise ValueError('IPv6 UDP boyu veya sağlaması')
+        onek = struct.pack('!16s16sI3xB', ip1, ip2, boy, protokol)
+        if not saglama_gecerli(onek + yuk):
+            raise ValueError('IPv6 üst katman sağlaması')
+        if protokol == 58:
+            alan.update(icmp_tur=yuk[0], icmp_kod=yuk[1])
+        else:
+            sp, dp = struct.unpack_from('!HH', yuk)
+            alan.update(kaynak_port=sp, hedef_port=dp)
+            if protokol == 6:
+                if not 20 <= (yuk[12] >> 4) * 4 <= boy:
+                    raise ValueError('IPv6 TCP başlık boyu')
+                seq, ack = struct.unpack_from('!II', yuk, 4)
+                alan.update(sira=seq, onay=ack, bayrak=yuk[13])
+    return Cerceve(ham, hedef, kaynak, 0x86dd, yuk, **alan)
 
 
 def pcap_kayitlari(f):

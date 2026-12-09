@@ -1,3 +1,5 @@
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_coklu, ip6_coklu_mac, ip6_yerel };
+kullan drivers::ag::icmp6::{ icmp6_komsu_yanit };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
@@ -3213,6 +3215,10 @@ işlev ag_l3_kur() -> mantıksal {
         ag_dizi_baslik(a+320,a+512,48,8); ag_dizi_baslik(a+352,a+1024,16,8);
         değişken s: *AgL3 = a olarak *AgL3;
         *s=l3_yeni(ag_mac,ag_dizi64(a+320)); ag_l3_alan=a;
+        // Intel RCTL.MPE. IPv6, 33:33 çerçevelerinden katıldığı grubu yazılımda seçer.
+        eğer ag_model>=1 ve ag_model<=3 {
+            kem_mmio_yaz32(ag_bar+256,kem_mmio_oku32(ag_bar+256)|16);
+        }
         eğer değil ag_l5_kur() { ver yanlış; } ver ag_parca_kur();
     }
 }
@@ -3250,14 +3256,26 @@ işlev ag_l3_ping(tx: Dizi<dtam8>,ip: tam64,mac: tam64,hedef: tam64,kim: tam32,s
         i=i+1;
     }
 }
+işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
+    güvensiz {
+        eğer ip6_baslik(rx,n)<0 { ver; }
+        değişken alici: Ip6Adres=ip6_adres_oku(rx,38);
+        değişken beklenen: tam64=ag_mac;
+        eğer ip6_coklu(alici) { beklenen=ip6_coklu_mac(alici); }
+        eğer eth_mac(rx,0)!=beklenen { ver; }
+        değişken boy: tam32=icmp6_komsu_yanit(rx,n,tx,ag_mac,ip6_yerel(ag_mac));
+        eğer boy>0 ve ag_dizi_gonder(tx,boy)<0 { ag_atilan=ag_atilan+1; }
+    }
+}
 işlev ag_l3_girdi(adres: tam64, boy: tam32) {
     güvensiz {
         eğer ag_l3_alan==0 veya boy<14 veya boy>1518 { ver; }
         değişken t: tam32 = (kem_fiz_oku8(adres+12)<<8)|kem_fiz_oku8(adres+13);
         değişken s: *AgL3 = ag_l3_alan olarak *AgL3;
-        eğer t!=2048 ve t!=2054 { değişken yeni: AgL3 = *s; yeni.bilinmeyen=yeni.bilinmeyen+1; *s=yeni; ver; }
+        eğer t!=2048 ve t!=2054 ve t!=34525 { değişken yeni: AgL3 = *s; yeni.bilinmeyen=yeni.bilinmeyen+1; *s=yeni; ver; }
         değişken rx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+256); değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         ag_tel_ac(adres,kem_mmio_oku64(ag_l3_alan+256),boy);
+        eğer t==34525 { ag_ip6_girdi(rx,boy,tx); ver; }
         eğer t==2048 ve (ag_be16(rx,20)&16383)!=0 ve ip4_baslik(rx,boy)>=0 { ag_parca_girdi(rx,boy,ag_us()/1000); ver; }
         eğer t==2048 ve (ag_udp_girdi(rx,boy) veya ag_tcp_girdi(rx,boy,yanlış)) { ver; }
         değişken once: tam64 = (*s).cakisma;
