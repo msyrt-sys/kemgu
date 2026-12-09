@@ -6414,6 +6414,13 @@ işlev yigin_geri(s: metin) -> tam32 {
     yaz_str("  call void @llvm.stackrestore.p0(ptr "); yaz_str(s); yaz_str(")"); yb(10);
     ver 0;
 }
+// [C30-001] Dizi elemanı etiketli birlik (`seçimlik<T>`/`sonuç<T,H>` → "{i8, ..}") ise eleman
+// değeri yapıcısı (`hiç`/`değer(..)`/`tamam(..)`) beklenen IR'ı buradan alır; yoksa `@değer`/
+// `@hiç` tanımsız sembol yayılır (LLVM-RED). Kapanış fat value "{ ptr, ptr }" HARİÇ.
+işlev dizi_eleman_bek_ll(elem: metin) -> metin {
+    eğer metin_baslar(elem, "{i8") { ver elem; }
+    ver "";
+}
 işlev dizi_yapi_ekle_emit(p: &değişken Ayr, bolge: metin, dr: metin,
                           et: metin, val: metin) -> tam32 {
     değişken ts: tam32 = yeni_reg(p);
@@ -7405,7 +7412,10 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             // yalnız DEĞER bozuluyordu; taşıyıcı mantığını diziden beslemeden
             // eklemek kusuru bellek-güvenliği sınıfına taşıyordu — ölçüldü.)
             değişken dizi_elem: metin = p.son_elem;
+            değişken ebll: metin = p.beklenen_ll;
+            p.beklenen_ll = dizi_eleman_bek_ll(dizi_elem);   // [C30-001]
             değişken e: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 2));
+            p.beklenen_ll = ebll;
             e = dizi_deger_uyarla(p, dizi_elem, e, dizi_al(p.cocuk, cb + 2));
             değişken et: metin = p.son_tip;
             eğer dizi_eleman_yapi_mi(et) {   // D-342: by-value eleman
@@ -7432,7 +7442,10 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             // yarısına yazılıyordu = sessiz yanlış cevap + komşu eleman bozulması.
             değişken dizi_elem_y: metin = p.son_elem;
             değişken iy: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 2));
+            değişken ybll: metin = p.beklenen_ll;
+            p.beklenen_ll = dizi_eleman_bek_ll(dizi_elem_y);   // [C30-001]
             değişken vy: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 3));
+            p.beklenen_ll = ybll;
             vy = dizi_deger_uyarla(p, dizi_elem_y, vy, dizi_al(p.cocuk, cb + 3));
             değişken vty: metin = p.son_tip;
             eğer dizi_eleman_yapi_mi(vty) {   // D-342: by-value eleman
@@ -8365,7 +8378,10 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             eğer dizi_eleman_yapi_mi(elem) {
                 eğer metin_esit(elem_ic, "") == yanlış { p.lam_bek_ret = elem_ic; }
             }
+            değişken lbll: metin = p.beklenen_ll;
+            p.beklenen_ll = dizi_eleman_bek_ll(elem);   // [C30-001]
             değişken e: metin = ifade_uret(p, dizi_al(p.cocuk, cb + i));
+            p.beklenen_ll = lbll;
             değişken et: metin = p.son_tip;
             p.lam_bek_ret = eski_lbr2;   // RESET (sızdırma)
             eğer dizi_eleman_yapi_mi(et) {

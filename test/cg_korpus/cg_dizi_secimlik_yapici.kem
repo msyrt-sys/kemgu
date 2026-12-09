@@ -1,0 +1,29 @@
+// [C30-001] `Dizi<seçimlik<T>>` / `Dizi<sonuç<T,H>>` elemanını yapıcıyla kurmak: literal (`[hiç]`,
+// `[değer(..)]`), `dizi_ekle(xs, değer(..))`, `dizi_yaz(xs, i, hiç)`. Eskiden C `@değer` tanımsız
+// (dizi_* yerleşiği eleman tipini yapıcıya geçirmiyordu), self ayrıca literalde `@hiç` yayıyordu
+// (iki tarafta LLVM-RED). Yapı yüklü seçimlik (Codex'in sanal konsol şekli) ve tam64 2^33 dahil.
+yapı S { n: tam32; }
+işlev secimlik_say(xs: Dizi<seçimlik<tam32>>) -> tam32 {
+    değişken t: tam32 = 0;
+    için x: xs { eşleş x { hiç => { t = t + 1; } değer(v) => { t = t + v; } } }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<seçimlik<tam32>> = [hiç, değer(5)];   // 1 + 5
+    dizi_ekle(a, değer(10));                                 // + 10
+    dizi_ekle(a, hiç);                                       // + 1
+    dizi_yaz(a, 0, değer(3));                                // hiç(1) → 3: +2
+    değişken s: tam32 = secimlik_say(a);                     // 3 + 5 + 10 + 1 = 19
+    değişken ys: Dizi<seçimlik<S>> = [hiç];
+    dizi_yaz(ys, 0, değer(S { n: 13 }));
+    eşleş dizi_al(ys, 0) { hiç => { ver 1; } değer(v) => { s = s + v.n; } }   // 32
+    değişken rs: Dizi<sonuç<tam64, metin>> = [];
+    dizi_ekle(rs, hata("yok"));
+    dizi_ekle(rs, tamam(8589934592));
+    eşleş dizi_al(rs, 0) { hata(e) => { s = s + metin_uzunluk(e); } tamam(v) => { ver 2; } }   // 35
+    eşleş dizi_al(rs, 1) {
+        hata(e) => { ver 3; }
+        tamam(v) => { eğer v != 8589934592 { ver 4; } s = s + 7; }   // 42
+    }
+    ver s;
+}
