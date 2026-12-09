@@ -267,32 +267,42 @@ genel işlev gzip_boyut(yer: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32) -
     eşleş gz_baslik(yer,oku,n) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(gz_le32(yer,oku,n-4)); } }
 }
 
+genel yapı DeflateCikti { genel adet: tam32; genel crc: tam64; }
+// Gzip ve ZIP aynı DEFLATE bit akışını ve çıktı sınırını kullanır.
+genel işlev deflate_coz(yer: tam64,oku: işlev(tam64,tam32) -> tam32,bas: tam32,bitis: tam32,
+                         hedef: tam64,yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<DeflateCikti,metin> {
+    eğer bas<0 veya bitis<=bas veya sinir<0 { ver hata("deflate araligi"); }
+    değişken b: GzBit = GzBit {yer:yer,ofs:bas,son:bitis,bekleyen:0,bit:0};
+    değişken c: GzCikti = GzCikti {yer:hedef,adet:0,sinir:sinir,crc:4294967295};
+    değişken son: tam32 = 0;
+    iken son==0 {
+        eşleş gz_bit(&değişken b,oku,1) { hata(e) => { ver hata(e); } tamam(v) => { son=v; } }
+        eşleş gz_bit(&değişken b,oku,2) { hata(e) => { ver hata(e); } tamam(tur) => {
+            eğer tur==0 {
+                eşleş gz_sakli(&değişken b,&değişken c,oku,yaz) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            } değilse {
+                değişken sonuc: sonuç<GzKodlar,metin> = hata("gzip ayrilmis blok turu");
+                eğer tur==1 { sonuc=gz_sabit(); }
+                değilse eğer tur==2 { sonuc=gz_dinamik(&değişken b,oku); }
+                eşleş sonuc { hata(e) => { ver hata(e); } tamam(a) => {
+                    eşleş gz_kodlu(&değişken b,&değişken c,oku,yaz,a) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                } }
+            }
+        } }
+    }
+    eğer b.ofs!=b.son { ver hata("gzip beklenmeyen ek veri"); }
+    ver tamam(DeflateCikti {adet:c.adet,crc:c.crc^4294967295});
+}
+
 genel işlev gzip_coz(yer: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,
                       hedef: tam64,yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<tam32,metin> {
     eşleş gz_baslik(yer,oku,n) { hata(e) => { ver hata(e); } tamam(bas) => {
         eğer sinir<0 veya gz_le32(yer,oku,n-4)>(sinir olarak tam64) { ver hata("gzip cikti siniri"); }
-        değişken b: GzBit = GzBit {yer:yer,ofs:bas,son:n-8,bekleyen:0,bit:0};
-        değişken c: GzCikti = GzCikti {yer:hedef,adet:0,sinir:sinir,crc:4294967295};
-        değişken son: tam32 = 0;
-        iken son==0 {
-            eşleş gz_bit(&değişken b,oku,1) { hata(e) => { ver hata(e); } tamam(v) => { son=v; } }
-            eşleş gz_bit(&değişken b,oku,2) { hata(e) => { ver hata(e); } tamam(tur) => {
-                eğer tur==0 {
-                    eşleş gz_sakli(&değişken b,&değişken c,oku,yaz) { hata(e) => { ver hata(e); } tamam(v) => { } }
-                } değilse {
-                    değişken sonuc: sonuç<GzKodlar,metin> = hata("gzip ayrilmis blok turu");
-                    eğer tur==1 { sonuc=gz_sabit(); }
-                    değilse eğer tur==2 { sonuc=gz_dinamik(&değişken b,oku); }
-                    eşleş sonuc { hata(e) => { ver hata(e); } tamam(a) => {
-                        eşleş gz_kodlu(&değişken b,&değişken c,oku,yaz,a) { hata(e) => { ver hata(e); } tamam(v) => { } }
-                    } }
-                }
-            } }
-        }
-        eğer b.ofs!=b.son { ver hata("gzip beklenmeyen ek veri"); }
-        eğer gz_le32(yer,oku,n-4)!=(c.adet olarak tam64) { ver hata("gzip ISIZE"); }
-        eğer gz_le32(yer,oku,n-8)!=(c.crc^4294967295) { ver hata("gzip CRC32"); }
-        ver tamam(c.adet);
+        eşleş deflate_coz(yer,oku,bas,n-8,hedef,yaz,sinir) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            eğer gz_le32(yer,oku,n-4)!=(c.adet olarak tam64) { ver hata("gzip ISIZE"); }
+            eğer gz_le32(yer,oku,n-8)!=c.crc { ver hata("gzip CRC32"); }
+            ver tamam(c.adet);
+        } }
     } }
 }
 
@@ -331,15 +341,12 @@ işlev gz_yaz_yinele(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> t
     gz_yaz_bit(s,yaz,0,5);
 }
 
-genel işlev gzip_yaz_sinir(n: tam32) -> tam32 { ver 18+(9*n+17)/8; }
+genel işlev deflate_yaz_sinir(n: tam32) -> tam32 { ver (9*n+17)/8; }
+genel işlev gzip_yaz_sinir(n: tam32) -> tam32 { ver 18+deflate_yaz_sinir(n); }
 
-genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
-                     yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<tam32,metin> {
-    eğer n<0 veya n>8388608 veya sinir<gzip_yaz_sinir(n) { ver hata("gzip cikti siniri"); }
-    değişken j: tam32 = 0;
-    iken j<10 { yaz(cikis,j,0); j=j+1; }
-    yaz(cikis,0,31); yaz(cikis,1,139); yaz(cikis,2,8); yaz(cikis,9,255);
-    değişken s: GzYazici = GzYazici {yer:cikis,adet:10,bekle:0,bit:0};
+işlev gz_yaz_govde(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
+                    yaz: işlev(tam64,tam32,tam32) -> tam32,bas: tam32) -> DeflateCikti {
+    değişken s: GzYazici = GzYazici {yer:cikis,adet:bas,bekle:0,bit:0};
     gz_yaz_bit(&değişken s,yaz,3,3);
     değişken crc: tam64 = 4294967295;
     değişken i: tam32 = 0;
@@ -362,11 +369,27 @@ genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,ci
     gz_yaz_sabit(&değişken s,yaz,256);
     eğer s.bit>0 { gz_yaz_bit(&değişken s,yaz,0,8-s.bit); }
     crc=crc^4294967295;
+    ver DeflateCikti {adet:s.adet,crc:crc};
+}
+genel işlev deflate_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
+                        yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<DeflateCikti,metin> {
+    eğer n<0 veya n>8388608 veya sinir<deflate_yaz_sinir(n) { ver hata("deflate cikti siniri"); }
+    ver tamam(gz_yaz_govde(giris,oku,n,cikis,yaz,0));
+}
+
+genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
+                     yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<tam32,metin> {
+    eğer n<0 veya n>8388608 veya sinir<gzip_yaz_sinir(n) { ver hata("gzip cikti siniri"); }
+    değişken j: tam32 = 0;
+    iken j<10 { yaz(cikis,j,0); j=j+1; }
+    yaz(cikis,0,31); yaz(cikis,1,139); yaz(cikis,2,8); yaz(cikis,9,255);
+    değişken g: DeflateCikti=gz_yaz_govde(giris,oku,n,cikis,yaz,10);
+    değişken crc: tam64=g.crc;
     j=0;
     iken j<4 {
-        yaz(cikis,s.adet+j,((crc>>(j*8))&255) olarak tam32);
-        yaz(cikis,s.adet+4+j,(n>>(j*8))&255);
+        yaz(cikis,g.adet+j,((crc>>(j*8))&255) olarak tam32);
+        yaz(cikis,g.adet+4+j,(n>>(j*8))&255);
         j=j+1;
     }
-    ver tamam(s.adet+8);
+    ver tamam(g.adet+8);
 }

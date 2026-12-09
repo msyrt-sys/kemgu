@@ -1,0 +1,176 @@
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::fs::gzip::{ deflate_yaz, deflate_yaz_sinir };
+kullan drivers::fs::ustar::{ TarYazGirdisi, tar_yol };
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32, oku_u8, bayt_sifir, yaz_ascii, yaz_le16, yaz_le32 };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+
+genel yapı ZipGirdi {
+    genel ad: metin; genel dizin: mantıksal; genel yontem: tam32;
+    genel bas: tam32; genel sikismis: tam32; genel boy: tam32; genel crc: tam64;
+}
+
+işlev zip_son(b: Dizi<dtam8>) -> tam32 {
+    değişken n: tam32=dizi_boyut(b);
+    değişken k: tam32=n-22;
+    iken k>=0 ve n-k<=65557 {
+        eğer oku_le32(b,k)==101010256 ve oku_le16(b,k+20)==n-k-22 { ver k; }
+        k=k-1;
+    }
+    ver -1;
+}
+// Yerel başlık, merkez dizinin ilan ettiği ada ve koda karşı doğrulanır.
+işlev zip_girdi(b: Dizi<dtam8>,k: tam32,merkez: tam32) -> sonuç<ZipGirdi,metin> {
+    değişken n: tam32=oku_le16(b,k+28);
+    değişken op: tam32=oku_le16(b,k+10);
+    değişken fl: tam32=oku_le16(b,k+8);
+    değişken boy: tam64=oku_le32(b,k+24);
+    değişken ku: tam64=oku_le32(b,k+20);
+    değişken crc: tam64=oku_le32(b,k+16);
+    değişken yer: tam64=oku_le32(b,k+42);
+    eğer (fl&63473)!=0 veya (op!=0 ve op!=8) veya (op==0 ve boy!=ku) veya oku_le16(b,k+34)!=0 {
+        ver hata("ZIP desteklenmeyen girdi");
+    }
+    değişken kip: tam64=oku_le32(b,k+38)>>16;
+    eğer ((kip&61440)!=0 ve (kip&61440)!=32768 ve (kip&61440)!=16384) veya n<1 veya n>1024 { ver hata("ZIP girdi turu veya ad boyu"); }
+    eğer boy>65536 veya yer>((merkez-30) olarak tam64) { ver hata("ZIP girdi siniri"); }
+    değişken o: tam32=yer olarak tam32;
+    eğer oku_le32(b,o)!=67324752 veya oku_le16(b,o+6)!=fl veya oku_le16(b,o+8)!=op veya oku_le16(b,o+26)!=n { ver hata("ZIP yerel baslik"); }
+    değişken bas: tam32=o+30;
+    eğer n>merkez-bas { ver hata("ZIP kesik yerel ad"); }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=oku_u8(b,k+46+i);
+        eğer c!=oku_u8(b,bas+i) veya c<32 veya c==127 veya c==92 veya c==58 veya (c>=128 ve (fl&2048)==0) { ver hata("ZIP girdi adi"); }
+        i=i+1;
+    }
+    değişken ad: metin=utf8_kodla(utf8_bayt_coz(b,bas,n));
+    eğer metin_uzunluk(ad)!=n { ver hata("ZIP ad kodlamasi"); }
+    i=0; iken i<n {
+        eğer ((metin_bayt(ad,i) olarak tam32)&255)!=oku_u8(b,bas+i) { ver hata("ZIP ad kodlamasi"); }
+        i=i+1;
+    }
+    değişken dizin: mantıksal=oku_u8(b,bas+n-1)==47;
+    eğer dizin ve boy!=0 { ver hata("ZIP dizin boyu"); }
+    bas=bas+n+oku_le16(b,o+28);
+    eğer bas>merkez veya ku>((merkez-bas) olarak tam64) { ver hata("ZIP veri siniri"); }
+    eğer (fl&8)==0 {
+        eğer oku_le32(b,o+14)!=crc veya oku_le32(b,o+18)!=ku veya oku_le32(b,o+22)!=boy { ver hata("ZIP yerel boy veya CRC32"); }
+    } değilse {
+        değişken z: tam32=bas+(ku olarak tam32);
+        eğer merkez-z>=16 ve oku_le32(b,z)==134695760 { z=z+4; }
+        eğer merkez-z<12 veya oku_le32(b,z)!=crc veya oku_le32(b,z+4)!=ku veya oku_le32(b,z+8)!=boy { ver hata("ZIP veri tanimlayici"); }
+    }
+    ver tamam(ZipGirdi {ad:ad,dizin:dizin,yontem:op,bas:bas,sikismis:ku olarak tam32,boy:boy olarak tam32,crc:crc});
+}
+
+genel işlev zip_liste(b: Dizi<dtam8>) -> sonuç<Dizi<ZipGirdi>,metin> {
+    değişken son: tam32=zip_son(b);
+    eğer son<0 { ver hata("ZIP merkez dizin sonu"); }
+    değişken adet: tam32=oku_le16(b,son+10);
+    değişken bas: tam64=oku_le32(b,son+16);
+    değişken boy: tam64=oku_le32(b,son+12);
+    eğer oku_le16(b,son+4)!=0 veya oku_le16(b,son+6)!=0 veya oku_le16(b,son+8)!=adet veya adet>256 veya bas+boy!=(son olarak tam64) {
+        ver hata("ZIP merkez dizin siniri");
+    }
+    değişken xs: Dizi<ZipGirdi> = [];
+    değişken k: tam32=bas olarak tam32;
+    değişken i: tam32=0;
+    değişken toplam: tam32=0;
+    iken i<adet {
+        eğer son-k<46 veya oku_le32(b,k)!=33639248 { ver hata("ZIP merkez dizin girdisi"); }
+        değişken sonraki: tam64=(k olarak tam64)+46+(oku_le16(b,k+28) olarak tam64)+(oku_le16(b,k+30) olarak tam64)+(oku_le16(b,k+32) olarak tam64);
+        eğer sonraki>(son olarak tam64) { ver hata("ZIP kesik merkez dizin"); }
+        eşleş zip_girdi(b,k,bas olarak tam32) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            toplam=toplam+g.boy; eğer toplam>524288 { ver hata("ZIP cikti siniri"); }
+            dizi_ekle(xs,g);
+        } }
+        i=i+1; k=sonraki olarak tam32;
+    }
+    eğer k!=son { ver hata("ZIP merkez dizin uzunlugu"); }
+    ver tamam(xs);
+}
+
+// Saklı girdiler ve sabit Huffman. Bir üyenin CRC değeri merkez ve yerel başlıkta aynıdır.
+işlev zip_yaz_oku(alan: tam64,i: tam32) -> tam32 {
+    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; ver oku_u8(*p,i); }
+}
+işlev zip_yaz_bayt(alan: tam64,i: tam32,v: tam32) -> tam32 {
+    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; dizi_yaz(*p,i,v olarak dtam8); }
+    ver 0;
+}
+
+işlev zip_yaz_veri(veri: Dizi<dtam8>,sikistir: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    eğer değil sikistir { ver tamam(veri); }
+    değişken n: tam32=dizi_boyut(veri);
+    değişken ku: tam32=deflate_yaz_sinir(n);
+    değişken b: Dizi<dtam8> = bayt_sifir(ku);
+    güvensiz {
+        değişken src: tam64=((&veri) olarak *Dizi<dtam8>) olarak tam64;
+        değişken dst: tam64=((&b) olarak *Dizi<dtam8>) olarak tam64;
+        eşleş deflate_yaz(src,zip_yaz_oku,n,dst,zip_yaz_bayt,ku) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            değişken cikti: Dizi<dtam8> = dizi_olustur(g.adet);
+            değişken i: tam32=0;
+            iken i<g.adet { dizi_ekle(cikti,dizi_al(b,i)); i=i+1; }
+            ver tamam(cikti);
+        } }
+    }
+}
+
+işlev zip_yaz_bilgiler(b: Dizi<dtam8>,o: tam32,g: ZipGirdi) {
+    yaz_le16(b,o,20);
+    yaz_le16(b,o+2,2048);
+    yaz_le16(b,o+4,g.yontem olarak tam64);
+    // VFS kaynağı zaman taşımıyorsa geçerli DOS başlangıç tarihi.
+    yaz_le16(b,o+8,33);
+    yaz_le32(b,o+10,g.crc);
+    yaz_le32(b,o+14,g.sikismis olarak tam64);
+    yaz_le32(b,o+18,g.boy olarak tam64);
+    yaz_le16(b,o+22,metin_uzunluk(g.ad) olarak tam64);
+}
+
+genel işlev zip_yaz(xs: Dizi<TarYazGirdisi>,sikistir: mantıksal,sinir: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken adet: tam32=dizi_boyut(xs);
+    eğer adet>256 veya sinir<22 veya sinir>524288 { ver hata("ZIP yazma siniri"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(sinir);
+    değişken meta: Dizi<ZipGirdi> = [];
+    değişken p: tam32=0;
+    değişken merkez_boy: tam32=22;
+    için x: xs {
+        değişken n: tam32=metin_uzunluk(x.ad);
+        değişken boy: tam32=dizi_boyut(x.veri);
+        eğer n<1 veya n>1024 veya boy>65536 veya (x.dizin ve boy!=0) { ver hata("ZIP girdi siniri"); }
+        eşleş tar_yol(x.ad,x.dizin) { hata(e)=>{ver hata(e);} tamam(y)=>{} }
+        için eski: meta { eğer metin_esit(eski.ad,x.ad) { ver hata("ZIP yinelenen ad"); } }
+        değişken op: tam32=0;
+        eğer sikistir ve değil x.dizin { op=8; }
+        eşleş zip_yaz_veri(x.veri,op==8) { hata(e)=>{ver hata(e);} tamam(veri)=>{
+            değişken k: tam32=dizi_boyut(veri);
+            merkez_boy=merkez_boy+46+n;
+            eğer 30+n+k>sinir-p-merkez_boy { ver hata("ZIP cikti siniri"); }
+            değişken g: ZipGirdi=ZipGirdi {ad:x.ad,dizin:x.dizin,yontem:op,bas:p,sikismis:k,boy:boy,crc:crc32(x.veri,0,boy)};
+            dizi_ekle(meta,g);
+            yaz_le32(b,p,67324752);
+            zip_yaz_bilgiler(b,p+4,g);
+            yaz_ascii(b,p+30,x.ad);
+            p=p+30+n;
+            için v: veri { dizi_yaz(b,p,v); p=p+1; }
+        } }
+    }
+    değişken merkez: tam32=p;
+    için g: meta {
+        yaz_le32(b,p,33639248);
+        yaz_le16(b,p+4,20);
+        zip_yaz_bilgiler(b,p+6,g);
+        eğer g.dizin { yaz_le32(b,p+38,16); }
+        yaz_le32(b,p+42,g.bas olarak tam64);
+        yaz_ascii(b,p+46,g.ad);
+        p=p+46+metin_uzunluk(g.ad);
+    }
+    yaz_le32(b,p,101010256);
+    yaz_le16(b,p+8,adet olarak tam64); yaz_le16(b,p+10,adet olarak tam64);
+    yaz_le32(b,p+12,(p-merkez) olarak tam64); yaz_le32(b,p+16,merkez olarak tam64);
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(p+22);
+    değişken i: tam32=0;
+    iken i<p+22 { dizi_ekle(sonuc,dizi_al(b,i)); i=i+1; }
+    ver tamam(sonuc);
+}

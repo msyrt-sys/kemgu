@@ -72,6 +72,22 @@ işlev kb_onek_esit(s: metin,bas: tam32,onek: metin) -> mantıksal {
     ver doğru;
 }
 
+genel işlev kb_iken_oku_mi(s: metin,bas: tam32) -> mantıksal {
+    ver kb_onek_esit(s,bas,"iken oku ");
+}
+genel işlev kb_iken_oku_ac(s: metin,bas: tam32) -> tam32 {
+    değişken i: tam32=bas+9;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
+    eğer i==n { ver -1; }
+    ver i;
+}
+genel işlev kb_iken_oku_son(s: metin,bas: tam32) -> tam32 {
+    değişken i: tam32=kb_iken_oku_ac(s,bas);
+    eğer i<0 { ver -1; }
+    ver kb_grup_son(s,i);
+}
+
 genel yapı KbZincirUcu { genel komut: metin; genel op: tam32; }
 genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
     değişken n: tam32=metin_uzunluk(s);
@@ -89,6 +105,11 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
         } değilse eğer c==39 veya c==34 {
             tirnak=c; ilk=yanlış; i=i+1;
         } değilse eğer ilk ve c==32 { i=i+1; }
+        değilse eğer ilk ve kb_iken_oku_mi(s,i) {
+            i=kb_iken_oku_son(s,i);
+            eğer i<0 { ver hata("iken oku blok kapanisi eksik"); }
+            ilk=yanlış;
+        }
         değilse eğer ilk ve ((c==100 ve kb_onek_esit(s,i,"durum ")) veya
                                   (c==101 ve kb_onek_esit(s,i,"eşleş "))) {
             iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }

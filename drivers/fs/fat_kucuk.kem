@@ -1,0 +1,162 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, oku_u8 };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
+kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
+
+genel yapı FatKucuk {
+    genel bit: tam32; genel sektor: tam64; genel kume: tam32; genel fat: tam32;
+    genel fat_sektor: tam32; genel kok: tam32; genel kok_girdi: tam32;
+    genel veri: tam32; genel adet: tam32;
+}
+
+genel işlev fk_bpb(b: Dizi<dtam8>,kap: tam64) -> sonuç<FatKucuk,metin> {
+    eğer dizi_boyut(b)!=512 veya oku_le16(b,510)!=43605 veya oku_le16(b,11)!=512 { ver hata("FAT12/16 BPB"); }
+    değişken k: tam32=oku_u8(b,13);
+    değişken fat: tam32=oku_le16(b,14);
+    değişken kopya: tam32=oku_u8(b,16);
+    değişken kok_adet: tam32=oku_le16(b,17);
+    değişken toplam: tam64=oku_le16(b,19) olarak tam64;
+    değişken genis: tam64=oku_le32(b,32);
+    eğer toplam==0 { toplam=genis; } değilse eğer genis!=0 { ver hata("FAT12/16 toplam sektor"); }
+    değişken fs: tam32=oku_le16(b,22);
+    eğer k==0 veya (k&(k-1))!=0 veya k>128 veya fat==0 veya kopya<1 veya kopya>2 veya kok_adet==0 veya fs==0 veya toplam>kap {
+        ver hata("FAT12/16 geometri");
+    }
+    değişken kok: tam32=fat+kopya*fs;
+    değişken veri: tam32=kok+(kok_adet+15)/16;
+    eğer toplam<=(veri olarak tam64) { ver hata("FAT12/16 veri bolgesi"); }
+    değişken adet: tam64=(toplam-(veri olarak tam64))/(k olarak tam64);
+    eğer adet==0 veya adet>=65525 { ver hata("FAT12/16 kume sayisi"); }
+    değişken bit: tam32=12; eğer adet>=4085 { bit=16; }
+    eğer (adet+2)*(bit olarak tam64)>(fs olarak tam64)*4096 veya fs>256 { ver hata("FAT12/16 tablo boyu"); }
+    ver tamam(FatKucuk {bit:bit,sektor:toplam,kume:k,fat:fat,fat_sektor:fs,kok:kok,kok_girdi:kok_adet,veri:veri,adet:adet olarak tam32});
+}
+
+işlev fk_deger(s: FatKucuk,b: Dizi<dtam8>,k: tam32) -> tam32 {
+    eğer s.bit==16 { ver oku_le16(b,k*2); }
+    değişken f: tam32=oku_le16(b,k+k/2);
+    eğer k%2!=0 { ver f>>4; }
+    ver f&4095;
+}
+işlev fk_sonraki(s: FatKucuk,b: Dizi<dtam8>,k: tam32) -> tam32 {
+    değişken f: tam32=fk_deger(s,b,k);
+    eğer s.bit==12 {
+        eğer f>=4088 { ver 0; }
+        eğer f>=4080 { ver -1; }
+    } değilse {
+        eğer f>=65528 { ver 0; }
+        eğer f>=65520 { ver -1; }
+    }
+    eğer f<2 veya f>s.adet+1 { ver -1; }
+    ver f;
+}
+genel işlev fk_bos(s: FatKucuk,b: Dizi<dtam8>) -> tam32 {
+    eğer dizi_boyut(b)!=s.fat_sektor*512 { ver -1; }
+    değişken k: tam32=2;
+    değişken bos: tam32=0;
+    iken k<=s.adet+1 {
+        eğer fk_deger(s,b,k)==0 { bos=bos+1; }
+        k=k+1;
+    }
+    ver bos;
+}
+işlev fk_dolu(iz: Dizi<dtam8>,k: tam32) -> mantıksal {
+    değişken once: tam32=oku_u8(iz,k/8);
+    değişken mask: tam32=1<<(k%8);
+    dizi_yaz(iz,k/8,(once|mask) olarak dtam8);
+    ver (once&mask)!=0;
+}
+işlev fk_konum(s: FatKucuk,k: tam32) -> tam64 {
+    ver ((s.veri olarak tam64)+((k-2) olarak tam64)*(s.kume olarak tam64))*512;
+}
+işlev fk_temiz_dizin(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken ys: Dizi<DizinGirdisi> = [];
+        için x: xs {
+            eğer değil metin_esit(x.ad,".") ve değil metin_esit(x.ad,"..") {
+                değişken g: DizinGirdisi=x;
+                g.ilk_kume=g.ilk_kume&65535;
+                dizi_ekle(ys,g);
+            }
+        }
+        ver tamam(ys);
+    } }
+}
+işlev fk_dizin_ham(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk,tablo: Dizi<dtam8>,kume: tam32) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eğer kume==0 {
+        eşleş oku(a,(s.kok olarak tam64)*512,s.kok_girdi*32) { hata(e)=>{ver hata(e);} tamam(b)=>{ver fk_temiz_dizin(b);} }
+    }
+    değişken iz: Dizi<dtam8> = bayt_sifir((s.adet+9)/8);
+    değişken veri: Dizi<dtam8> = [];
+    değişken k: tam32=kume;
+    değişken bitis: mantıksal=yanlış;
+    iken k!=0 ve değil bitis {
+        eğer k<2 veya k>s.adet+1 veya fk_dolu(iz,k) { ver hata("FAT12/16 kume zinciri"); }
+        eğer dizi_boyut(veri)>524288-s.kume*512 { ver hata("FAT12/16 dizin siniri"); }
+        eşleş oku(a,fk_konum(s,k),s.kume*512) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eğer dizi_boyut(b)!=s.kume*512 { ver hata("FAT12/16 kisa kume"); }
+            değişken j: tam32=0;
+            iken j<dizi_boyut(b) ve değil bitis {
+                eğer oku_u8(b,j)==0 { bitis=doğru; }
+                değilse {
+                    değişken h: tam32=0;
+                    iken h<32 { dizi_ekle(veri,dizi_al(b,j+h)); h=h+1; }
+                }
+                j=j+32;
+            }
+        } }
+        k=fk_sonraki(s,tablo,k);
+        eğer k<0 { ver hata("FAT12/16 kume zinciri"); }
+    }
+    ver fk_temiz_dizin(veri);
+}
+genel işlev fk_tablo(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş oku(a,(s.fat olarak tam64)*512,s.fat_sektor*512) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=s.fat_sektor*512 { ver hata("FAT12/16 kisa tablo"); }
+        ver tamam(b);
+    } }
+}
+genel işlev fk_yol(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk,t: Dizi<dtam8>,ys: Dizi<metin>) -> sonuç<DizinGirdisi,metin> {
+    değişken g: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
+    için ad: ys {
+        değişken bulundu: mantıksal=yanlış;
+        eşleş fk_liste(a,oku,s,t,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+            için x: xs { eğer değil bulundu ve yol_bilesen_esit(x.ad,ad) { bulundu=doğru; g=x; } }
+        } }
+        eğer değil bulundu { ver hata("bulunamadi"); }
+    }
+    ver tamam(g);
+}
+genel işlev fk_liste(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk,t: Dizi<dtam8>,g: DizinGirdisi) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eğer değil g.dizin_mi { ver hata("dizin degil"); }
+    eğer (g.ilk_kume==0 ve metin_uzunluk(g.ad)>0) veya g.ilk_kume<0 veya g.ilk_kume>((s.adet+1) olarak tam64) veya dizi_boyut(t)!=s.fat_sektor*512 { ver hata("FAT12/16 dizin kumesi"); }
+    ver fk_dizin_ham(a,oku,s,t,g.ilk_kume olarak tam32);
+}
+genel işlev fk_oku(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk,t: Dizi<dtam8>,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer g.dizin_mi veya ofs<0 veya n<0 veya dizi_boyut(t)!=s.fat_sektor*512 { ver hata("FAT12/16 dosya araligi"); }
+    değişken b: Dizi<dtam8> = [];
+    eğer n==0 veya ofs>=g.boyut { ver tamam(b); }
+    değişken al: tam32=n; eğer (n olarak tam64)>g.boyut-ofs { al=(g.boyut-ofs) olarak tam32; }
+    eğer g.ilk_kume<2 veya g.ilk_kume>((s.adet+1) olarak tam64) { ver hata("FAT12/16 dosya kumesi"); }
+    değişken k: tam32=g.ilk_kume olarak tam32;
+    değişken iz: Dizi<dtam8> = bayt_sifir((s.adet+9)/8);
+    değişken boy: tam32=s.kume*512;
+    değişken kalan: tam64=ofs;
+    b=dizi_olustur(al);
+    iken dizi_boyut(b)<al {
+        eğer k<2 veya k>s.adet+1 veya fk_dolu(iz,k) { ver hata("FAT12/16 kume zinciri"); }
+        eğer kalan<(boy olarak tam64) {
+            değişken y: tam32=kalan olarak tam32;
+            değişken parca: tam32=al-dizi_boyut(b);
+            eğer parca>boy-y { parca=boy-y; }
+            eşleş oku(a,fk_konum(s,k)+kalan,parca) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                eğer dizi_boyut(v)!=parca { ver hata("FAT12/16 kisa dosya"); }
+                değişken veri: Dizi<dtam8> = v;
+                için x: veri { dizi_ekle(b,x); }
+            } }
+            kalan=0;
+        } değilse { kalan=kalan-(boy olarak tam64); }
+        k=fk_sonraki(s,t,k);
+    }
+    eğer ofs+(al olarak tam64)==g.boyut ve k!=0 { ver hata("FAT12/16 dosya zinciri uzunlugu"); }
+    ver tamam(b);
+}

@@ -1,0 +1,86 @@
+kullan drivers::zaman::rtc::{ RtcAn };
+
+// Gregoryen takviminde Pazartesi ilk sütundur.
+işlev takvim_gun_sayisi(y: tam32,ay: tam32) -> tam32 {
+    eğer ay==2 {
+        eğer y%4==0 ve (y%100!=0 veya y%400==0) { ver 29; }
+        ver 28;
+    }
+    eğer ay==4 veya ay==6 veya ay==9 veya ay==11 { ver 30; }
+    ver 31;
+}
+işlev takvim_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
+işlev takvim_yil(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    iken metin_uzunluk(s)<4 { s=metin_birlestir("0",s); }
+    ver s;
+}
+genel işlev takvim_fat(tarih: tam32,saat: tam32) -> RtcAn {
+    ver RtcAn {yil:1980+(tarih>>9),ay:(tarih>>5)&15,gun:tarih&31,
+        saat:(saat>>11)&31,dakika:(saat>>5)&63,saniye:(saat&31)*2};
+}
+genel işlev takvim_unix(a: RtcAn) -> tam64 {
+    eğer a.yil<1970 veya a.yil>9999 veya a.ay<1 veya a.ay>12 veya a.gun<1 veya a.gun>takvim_gun_sayisi(a.yil,a.ay)
+        veya a.saat<0 veya a.saat>23 veya a.dakika<0 veya a.dakika>59 veya a.saniye<0 veya a.saniye>59 { ver -1; }
+    değişken y: tam32=a.yil-1;
+    değişken gun: tam64=(y*365+y/4-y/100+y/400-719162+a.gun-1) olarak tam64;
+    değişken ay: tam32=1;
+    iken ay<a.ay { gun=gun+(takvim_gun_sayisi(a.yil,ay) olarak tam64); ay=ay+1; }
+    ver gun*86400+((a.saat*3600+a.dakika*60+a.saniye) olarak tam64);
+}
+genel işlev takvim_ay(yil: tam32,ay: tam32,bugun: RtcAn) -> sonuç<Dizi<metin>,metin> {
+    eğer yil<1 veya yil>9999 veya ay<1 veya ay>12 { ver hata("takvim ay/yil araligi"); }
+    değişken y: tam32=yil-1;
+    değişken once: tam32=y*365+y/4-y/100+y/400;
+    değişken a: tam32=1;
+    iken a<ay { once=once+takvim_gun_sayisi(yil,a); a=a+1; }
+    değişken cikti: Dizi<metin> = [];
+    dizi_ekle(cikti,metin_birlestir(metin_birlestir(takvim_yil(yil),"-"),takvim_iki(ay)));
+    dizi_ekle(cikti," Pzt Sal Çar Per Cum Cmt Paz");
+    değişken gun: tam32=1-once%7;
+    değişken son: tam32=takvim_gun_sayisi(yil,ay);
+    iken gun<=son {
+        değişken satir: metin="";
+        değişken sutun: tam32=0;
+        iken sutun<7 {
+            değişken h: metin="    ";
+            eğer gun>0 ve gun<=son {
+                eğer bugun.yil==yil ve bugun.ay==ay ve bugun.gun==gun {
+                    h=metin_birlestir(metin_birlestir("[",takvim_iki(gun)),"]");
+                } değilse { h=metin_birlestir(metin_birlestir(" ",takvim_iki(gun))," "); }
+            }
+            satir=metin_birlestir(satir,h); gun=gun+1; sutun=sutun+1;
+        }
+        dizi_ekle(cikti,satir);
+    }
+    ver tamam(cikti);
+}
+genel işlev tarih_bicim(a: RtcAn,bicim: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=metin_uzunluk(bicim);
+    eğer n>128 { ver hata("tarih bicim siniri"); }
+    değişken i: tam32=0;
+    değişken s: metin="";
+    iken i<n {
+        değişken h: metin=metin_kes(bicim,i,1);
+        eğer metin_bayt(bicim,i)==37 {
+            i=i+1;
+            eğer i>=n { ver hata("tarih eksik bicim"); }
+            eşleş metin_bayt(bicim,i) olarak tam32 {
+                37=>{h="%";}
+                89=>{h=takvim_yil(a.yil);}
+                109=>{h=takvim_iki(a.ay);}
+                100=>{h=takvim_iki(a.gun);}
+                72=>{h=takvim_iki(a.saat);}
+                77=>{h=takvim_iki(a.dakika);}
+                83=>{h=takvim_iki(a.saniye);}
+                _=>{ver hata("tarih bilinmeyen bicim");}
+            }
+        }
+        s=metin_birlestir(s,h); i=i+1;
+    }
+    ver tamam(s);
+}

@@ -4,10 +4,11 @@ kullan drivers::blok::kurtarma::{ disk_yeniden_dene };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32 };
 kullan drivers::ahci::kayit::{ AhciCap, ahci_cap_coz, ahci_tfd_hata, ahci_tfd_mesgul, ahci_tfes };
-kullan drivers::ahci::komut::{ AhciKomut, ahci_komut_kur };
+kullan drivers::ahci::komut::{ AhciKomut, ahci_komut_kur, ahci_atapi_komut };
+kullan drivers::ag::bayt::{ ag_be32 } olarak ab;
 kullan drivers::ahci::ata_kimlik::{ AtaKimlik, ata_kimlik_coz };
 genel yapı AhciDurum {
-    genel cerceve_hedefi: tam64;
+    genel cerceve_hedefi: tam64; atapi: mantıksal;
     genel deneme: tam32; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
     genel portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; genel yuva: tam32; mesgul: mantıksal;
     beklenen: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
@@ -17,7 +18,14 @@ genel yapı AhciDurum {
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }
     değişken b: Dizi<dtam8> = []; değişken ps: Dizi<tam32> = [];
-    ver tamam(AhciDurum { cerceve_hedefi:0, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
+    ver tamam(AhciDurum { cerceve_hedefi:0, atapi:yanlış, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
+}
+genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
+    eğer port<0 { ver hata("ATAPI port gerekli"); }
+    eşleş ahci_yeni(taban,port) { hata(e)=>{ver hata(e);} tamam(s)=>{
+        değişken aygit: AhciDurum=s; aygit.atapi=doğru; aygit.blok_bayt=2048;
+        ver tamam(aygit);
+    } }
 }
 işlev hata_ver(s: &değişken AhciDurum, m: metin) -> GcIstek { s.adim=0-1; s.hazir=yanlış; s.mesaj=m; ver GcIstek::Hata(m); }
 işlev p(s: &değişken AhciDurum, o: tam64) -> tam64 { ver 256+(s.port olarak tam64)*128+o; }
@@ -40,7 +48,10 @@ işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     }
     değişken tampon: tam64 = s.taban+8192;
     eğer s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.tamamlanan olarak tam64)*(s.blok_bayt olarak tam64); }
-    eşleş ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { s.baslik=k.baslik; s.tablo=k.tablo; s.bayt=k.toplam_bayt olarak tam32; } }
+    değişken emir: sonuç<AhciKomut,metin> = hata("ahci islem");
+    eğer s.atapi { emir=ahci_atapi_komut(lba,sayi,tampon,s.taban+4096); }
+    değilse { emir=ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096); }
+    eşleş emir { hata(e) => { ver hata_ver(s,e); } tamam(k) => { s.baslik=k.baslik; s.tablo=k.tablo; s.bayt=k.toplam_bayt olarak tam32; } }
     eğer s.hazir ve s.islem == 2 ve s.cerceve_hedefi == 0 {
         değişken b: Dizi<dtam8> = []; değişken i: tam32 = 0;
         iken i < s.bayt { dizi_ekle(b,dizi_al(s.veri,s.tamamlanan*s.blok_bayt+i)); i=i+1; }
@@ -110,7 +121,8 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         // alımı (PxFB + PxCMD.FRE) açılınca gelir. Taramada henüz 0xFFFFFFFF olabilir
         // (gerçek QEMU ICH9 AHCI'de ÖLÇÜLDÜ: SSTS=0x113, SIG=0xFFFFFFFF). Böyle port
         // ADAY sayılır; SATA olduğu FRE sonrası adım 26-28'de doğrulanır.
-        eğer y.deger == 257 veya y.deger == 4294967295 { dizi_ekle(s.portlar,s.aranan); eğer s.port < 0 ve (s.secim < 0 veya s.secim == s.aranan) { s.port=s.aranan; } }
+        değişken imza: tam64=257; eğer s.atapi { imza=3943956737; }
+        eğer y.deger == imza veya y.deger == 4294967295 { dizi_ekle(s.portlar,s.aranan); eğer s.port < 0 ve (s.secim < 0 veya s.secim == s.aranan) { s.port=s.aranan; } }
         s.aranan=s.aranan+1; ver tara(s);
     }
     eğer s.adim == 7 { s.cmd=y.deger&4294967294; s.adim=8; ver GcIstek::Yaz32(p(s,24),s.cmd); }
@@ -135,7 +147,8 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         eğer y.deger == 4294967295 { ver bekle(s,28); }
         // Aday ATAPI/başka imza çıktıysa kullanıcı açısından "SATA disk yok" ile aynıdır
         // (taramadaki mesajla AYNI — imza artık taramada bilinemiyor).
-        eğer y.deger != 257 { ver hata_ver(s,"ahci sata aygiti yok"); }
+        eğer s.atapi { eğer y.deger!=3943956737 { ver hata_ver(s,"ATAPI aygiti yok"); } }
+        değilse eğer y.deger!=257 { ver hata_ver(s,"ahci sata aygiti yok"); }
         ver komut_baslat(s);
     }
     eğer s.adim == 25 veya s.adim == 29 { ver komut_baslat(s); }
@@ -171,7 +184,10 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     }
     eğer s.adim == 45 {
         eğer dizi_boyut(y.baytlar) != s.bayt { ver hata_ver(s,"ahci kisa veri"); }
-        eğer değil s.hazir {
+        eğer değil s.hazir ve s.atapi {
+            eğer s.bayt!=8 veya ag_be32(y.baytlar,4)!=2048 veya ag_be32(y.baytlar,0)==4294967295 { ver hata_ver(s,"ATAPI kapasite"); }
+            s.kapasite=ag_be32(y.baytlar,0)+1;
+        } değilse eğer değil s.hazir {
             eşleş ata_kimlik_coz(y.baytlar) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eğer k.blok_bayt > 65536 veya (k.blok_bayt&(k.blok_bayt-1)) != 0 { ver hata_ver(s,"ahci sektor destegi"); } s.kapasite=k.blok_sayisi; s.blok_bayt=k.blok_bayt olarak tam32; } }
         }
         değilse { değişken sonuc: Dizi<dtam8> = s.sonuc; değişken j: tam32 = 0; iken j < s.bayt { dizi_ekle(sonuc,dizi_al(y.baytlar,j)); j=j+1; } }
@@ -181,6 +197,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
 }
 işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
+    eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
     eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
     değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }

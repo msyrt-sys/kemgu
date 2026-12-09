@@ -1,0 +1,24 @@
+kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
+kullan drivers::ortak::bayt::{ yaz_u8 };
+
+// Python zipfile.ZipFile(BytesIO(), 'w').writestr(zipfile.ZipInfo('a.txt'), b'abc')
+// Python zlib.crc32(b'abc') == 891568578.
+işlev main() -> tam32 {
+    değişken v: Dizi<dtam8> = [
+    80, 75, 3, 4, 20, 0, 0, 0, 0, 0, 0, 0, 33, 0, 194, 65,
+    36, 53, 3, 0, 0, 0, 3, 0, 0, 0, 5, 0, 0, 0, 97, 46,
+    116, 120, 116, 97, 98, 99, 80, 75, 1, 2, 20, 3, 20, 0, 0, 0,
+    0, 0, 0, 0, 33, 0, 194, 65, 36, 53, 3, 0, 0, 0, 3, 0,
+    0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 1,
+    0, 0, 0, 0, 97, 46, 116, 120, 116, 80, 75, 5, 6, 0, 0, 0,
+    0, 1, 0, 1, 0, 51, 0, 0, 0, 38, 0, 0, 0, 0, 0
+    ];
+    eşleş zip_liste(v) { hata(e)=>{ver 1;} tamam(gs)=>{
+        eğer dizi_boyut(gs)!=1 { ver 2; }
+        değişken g: ZipGirdi=dizi_al(gs,0);
+        eğer g.boy!=3 veya g.crc!=891568578 veya g.bas!=35 { ver 3; }
+    } }
+    yaz_u8(v,30,98);
+    eşleş zip_liste(v) { tamam(gs)=>{ver 4;} hata(e)=>{} }
+    ver 0;
+}

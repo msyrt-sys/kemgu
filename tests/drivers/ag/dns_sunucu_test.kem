@@ -1,0 +1,29 @@
+kullan drivers::ag::bayt::{ ag_be16, ag_y16 };
+kullan drivers::ag::dns::{ dns_ad_yaz, dns_sorgu_tur };
+kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_cevap, dns_s_yukle };
+
+işlev tampon(n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken j: tam32=0;
+    iken j<n { dizi_ekle(b,0 olarak dtam8); j=j+1; }
+    ver b;
+}
+
+işlev main() -> tam32 {
+    değişken k: Dizi<dtam8> = tampon(DNS_S_KAPASITE);
+    değişken b: Dizi<dtam8> = [];
+    değişken s: metin="a.test AAAA 2001:db8::1";
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    eğer dns_s_yukle(b,k)!=1 { ver 1; }
+    değişken ad: Dizi<dtam8> = tampon(256);
+    değişken soru: Dizi<dtam8> = tampon(512);
+    değişken cevap: Dizi<dtam8> = tampon(512);
+    değişken boy: tam32=dns_ad_yaz("a.test",ad,0);
+    değişken n: tam32=dns_sorgu_tur(soru,0,42,ad,boy,28);
+    eğer dns_s_cevap(k,1,soru,0,n-1,ad,cevap,0)!=0 { ver 2; }
+    eğer dns_s_cevap(k,1,soru,0,n,ad,cevap,0)!=n+28 veya ag_be16(cevap,6)!=1 { ver 3; }
+    ag_y16(soru,4,2);
+    eğer dns_s_cevap(k,1,soru,0,n,ad,cevap,0)!=0 { ver 4; }
+    ver 0;
+}

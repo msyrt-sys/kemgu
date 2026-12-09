@@ -1,0 +1,13 @@
+kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
+// Python hashlib.sha256(b'abc').hexdigest() ve hashlib.md5(b'abc').hexdigest().
+işlev main() -> tam32 {
+    değişken abc: Dizi<dtam8> =[97,98,99];
+    eğer değil metin_esit(ozet_sha256(abc),"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") { ver 1; }
+    eğer değil metin_esit(ozet_md5(abc),"900150983cd24fb0d6963f7d28e17f72") { ver 2; }
+    değişken b: Dizi<dtam8> = ozet_b64_kodla(abc);
+    eğer dizi_boyut(b)!=5 veya dizi_al(b,0)!=89 veya dizi_al(b,3)!=106 { ver 3; }
+    eşleş ozet_b64_coz(b) { hata(e)=>{ver 4;} tamam(v)=>{eğer dizi_boyut(v)!=3 veya dizi_al(v,2)!=99 { ver 5; }} }
+    değişken bozuk: Dizi<dtam8> = [90,103,61,75];
+    eşleş ozet_b64_coz(bozuk) { hata(e)=>{} tamam(v)=>{ver 6;} }
+    ver 0;
+}

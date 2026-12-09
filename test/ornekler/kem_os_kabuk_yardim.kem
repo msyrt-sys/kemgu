@@ -6,10 +6,10 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"cd",aciklama:"cd [yol] çalışma dizinini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"pwd",aciklama:"pwd çalışma dizinini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"daha",aciklama:"daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"tablo",aciklama:"tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"tablo",aciklama:"tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip",aciklama:"gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"gzip_ac",aciklama:"gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"arsiv",aciklama:"arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cat",aciklama:"cat <dosya> içeriği ekrana yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"echo",aciklama:"echo <metin> satırı yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yaz",aciklama:"yaz <dosya> <metin> dosya içeriğini değiştirir."});
@@ -23,7 +23,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"mkdir",aciklama:"mkdir <yol> dizin oluşturur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rmdir",aciklama:"rmdir <yol> boş dizini kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diskler",aciklama:"diskler aygıtları ve bölümleri listeler."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sync",aciklama:"sync bekleyen disk yazılarını tamamlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"calistir <yol> [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur."});
@@ -56,7 +56,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"hassasiyet",aciklama:"hassasiyet <1..4> fare hızını ayarlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ciz",aciklama:"baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın."});
     dizi_ekle(xs,KbYardimKaydi {ad:"goster",aciklama:"baslat goster <BMP> 24 veya 32 bit resmi gösterir. Oklarla kaydırın, Q ile çıkın."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"bul <yol> -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesapla",aciklama:"baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzenle",aciklama:"duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık."});
     dizi_ekle(xs,KbYardimKaydi {ad:"dosyalar",aciklama:"dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık."});
@@ -67,13 +67,13 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"pci",aciklama:"pci yapılandırma alanını ve BAR eşlemelerini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzen",aciklama:"duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"girdisay",aciklama:"girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saat eşitlemesini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ping",aciklama:"ping <adres> [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle6",aciklama:"cozumle6 <ad> <DNS-IPv6> bağlantı-yerel DNS eşinden AAAA kaydı okur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle",aciklama:"cozumle <ad> IPv4 adresini DNS ile çözer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"nc",aciklama:"nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"indir",aciklama:"indir <http-url> <dosya> HTTP gövdesini diske veya geçici dosya sistemine yazar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"sunucu",aciklama:"sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. Ctrl+C ile kapanır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"sunucu",aciklama:"sunucu http <dizin> 8080 portunu, sunucu <port> <dizin> seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. --cgi <dizin> kısıtlı betik uçlarını açar. Ctrl+C ile kapanır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tftp",aciklama:"tftp al <ip> <uzak> <yerel> indirir. tftp gonder <ip> <yerel> <uzak> gönderir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"paket",aciklama:"paket guncelle <url veya dizin> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"aktar",aciklama:"aktar al <URL> <dosya> indirir. aktar ver <port> <dizin> HTTP sunar."});
@@ -84,7 +84,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"islev",aciklama:"islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"durum",aciklama:"durum $x { a|b) komut; *) komut; } ilk eşleşen kolu çalıştırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"eşleş",aciklama:"durum komutunun diğer yazımı."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"oku",aciklama:"oku AD klavyeden veya oku AD < dosya ilk satırı okuyup AD değişkenine yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"oku",aciklama:"oku AD klavyeden veya oku AD < dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } < dosya satırları döngüde işler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kaynak",aciklama:"kaynak betik.ks betiği geçerli ortamda çalıştırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yerel",aciklama:"yerel AD=deger bir işlevin yerel kabuk değişkenini atar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesap",aciklama:"hesap <ifade> üç basamaklı sabit noktalı ondalık hesaplar."});
@@ -109,5 +109,12 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"teshis",aciklama:"teshis kabuk ve aygıt tanı bilgilerini işler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"merhaba",aciklama:"merhaba uygulaması ELF yürütme örneğidir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sohbet",aciklama:"sohbet gonder/dinle <yerel port> <eş IPv4> <eş port> <metin> UDP ile bir mesaj çifti aktarır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"dön",aciklama:"dön N işlevi bitirir ve $? durumunu N olarak ayarlar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"don",aciklama:"dön komutunun ASCII yazımı."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"tuzak",aciklama:"tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ozet",aciklama:"ozet sha256 veya ozet md5 dosya özetini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"base64",aciklama:"base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"takvim",aciklama:"takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"tarih",aciklama:"tarih -I ISO tarih, tarih +biçim özel tarih gösterir."});
     ver xs;
 }

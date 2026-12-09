@@ -1,0 +1,164 @@
+kullan drivers::ortak::bayt::{ imza_esit, oku_le16, oku_le32, oku_u8 };
+kullan drivers::ag::bayt::{ ag_be16, ag_be32 } olarak ab;
+
+genel sabit ISO_BLOK: tam32 = 2048;
+genel yapı IsoGirdi { genel ad: metin; genel lba: tam64; genel boy: tam64; genel dizin: mantıksal; }
+genel yapı IsoBirim { genel adet: tam64; genel kok: IsoGirdi; joliet: tam32; }
+
+// Joliet dosya adları UCS-2BE, nokta girdileri ECMA-119 biçimindedir.
+işlev iso_joliet_ad(b: Dizi<dtam8>,bas: tam32,n: tam32,dizin: mantıksal) -> sonuç<metin,metin> {
+    eğer (n&1)!=0 { ver hata("Joliet ad hizasi"); }
+    değişken s: metin=""; değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=ag_be16(b,bas+i);
+        eğer c==59 ve değil dizin {
+            eğer i==0 veya i+2==n { ver hata("Joliet dosya surumu"); }
+            i=i+2;
+            iken i<n {
+                değişken h: tam32=ag_be16(b,bas+i);
+                eğer h<48 veya h>57 { ver hata("Joliet dosya surumu"); }
+                i=i+2;
+            }
+            ver tamam(s);
+        }
+        eğer c<32 veya c==47 veya c==58 veya c==59 veya c==92 veya c==127
+            veya (c>=55296 ve c<=57343) veya c>=65534 { ver hata("Joliet dosya adi"); }
+        s=metin_birlestir(s,kod_metin(c)); i=i+2;
+    }
+    ver tamam(s);
+}
+
+işlev iso_joliet_duzey(b: Dizi<dtam8>) -> tam32 {
+    eğer değil imza_esit(b,88,"%/") { ver 0; }
+    eşleş oku_u8(b,90) { 64=>{ver 1;} 67=>{ver 2;} 69=>{ver 3;} _=>{ver 0;} }
+}
+işlev iso_girdi(b: Dizi<dtam8>,o: tam32,son: tam32,adet: tam64,joliet: tam32) -> sonuç<IsoGirdi,metin> {
+    eğer o<0 veya o>=son veya son>dizi_boyut(b) { ver hata("ISO dizin siniri"); }
+    değişken uzun: tam32=oku_u8(b,o);
+    eğer uzun<34 veya uzun>son-o { ver hata("ISO dizin kaydi boyu"); }
+    değişken n: tam32=oku_u8(b,o+32);
+    değişken tavan: tam32=31;
+    eğer joliet>0 { tavan=128; }
+    eğer n<1 veya n>tavan veya 33+n+(1-n%2)>uzun { ver hata("ISO dizin adi boyu"); }
+    değişken lba: tam64=oku_le32(b,o+2);
+    değişken boy: tam64=oku_le32(b,o+10);
+    eğer lba!=ag_be32(b,o+6) veya boy!=ag_be32(b,o+14) veya lba>=adet veya (boy+2047)/2048>adet-lba {
+        ver hata("ISO dizin konumu");
+    }
+    eğer oku_le16(b,o+28)!=1 veya ag_be16(b,o+30)!=1 veya oku_u8(b,o+1)!=0 veya oku_le16(b,o+26)!=0 veya (oku_u8(b,o+25)&128)!=0 {
+        ver hata("ISO tek olmayan extent veya dis birim");
+    }
+    değişken dizin: mantıksal=(oku_u8(b,o+25)&2)!=0;
+    değişken ilk: tam32=oku_u8(b,o+33);
+    eğer n==1 ve ilk<=1 {
+        eğer değil dizin { ver hata("ISO nokta kaydi"); }
+        ver tamam(IsoGirdi {ad:"",lba:lba,boy:boy,dizin:dizin});
+    }
+    eğer joliet>0 {
+        eşleş iso_joliet_ad(b,o+33,n,dizin) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            ver tamam(IsoGirdi {ad:y,lba:lba,boy:boy,dizin:dizin});
+        } }
+    }
+    değişken ad: metin="";
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=oku_u8(b,o+33+i);
+        eğer c==59 ve değil dizin {
+            eğer i==0 veya i+1==n { ver hata("ISO dosya surumu"); }
+            değişken k: tam32=i+1;
+            iken k<n {
+                değişken h: tam32=oku_u8(b,o+33+k); eğer h<48 veya h>57 { ver hata("ISO dosya surumu"); }
+                k=k+1;
+            }
+            eğer metin_bayt(ad,i-1)==46 { ad=metin_kes(ad,0,i-1); }
+            eğer metin_uzunluk(ad)==0 { ver hata("ISO bos ad"); }
+            ver tamam(IsoGirdi {ad:ad,lba:lba,boy:boy,dizin:dizin});
+        }
+        eğer değil ((c>=65 ve c<=90) veya (c>=48 ve c<=57) veya c==46 veya c==95) { ver hata("ISO dosya adi"); }
+        ad=metin_birlestir(ad,kod_metin(c)); i=i+1;
+    }
+    ver tamam(IsoGirdi {ad:ad,lba:lba,boy:boy,dizin:dizin});
+}
+
+genel işlev iso_birim(ortam: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,kapasite: tam64) -> sonuç<IsoBirim,metin> {
+    değişken lba: tam64=16;
+    değişken birim: seçimlik<IsoBirim> = hiç;
+    değişken ek: seçimlik<IsoBirim> = hiç;
+    değişken duzey: tam32=0;
+    iken lba<64 ve lba<kapasite {
+        eşleş oku(ortam,lba,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eğer dizi_boyut(b)!=ISO_BLOK veya değil imza_esit(b,1,"CD001") veya oku_u8(b,6)!=1 { ver hata("ISO birim imzasi"); }
+            değişken tur: tam32=oku_u8(b,0);
+            eğer tur==255 {
+                eşleş birim { hiç=>{ver hata("ISO birincil birim yok");} değer(s)=>{
+                    eşleş ek { hiç=>{ver tamam(s);} değer(j)=>{ver tamam(j);} }
+                } }
+            }
+            değişken j: tam32=0;
+            eğer tur==2 { j=iso_joliet_duzey(b); }
+            eğer tur==1 veya j>duzey {
+                değişken adet: tam64=oku_le32(b,80);
+                eğer adet<=lba veya adet>kapasite veya adet!=ag_be32(b,84) veya oku_le16(b,128)!=2048 veya ag_be16(b,130)!=2048 {
+                    ver hata("ISO birim geometrisi");
+                }
+                eşleş iso_girdi(b,156,190,adet,j) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(k)=>{
+                        eğer değil k.dizin veya metin_uzunluk(k.ad)!=0 veya oku_u8(b,189)!=0 { ver hata("ISO kok dizin"); }
+                        değişken okunan: IsoBirim=IsoBirim {adet:adet,kok:k,joliet:j};
+                        eğer tur==1 { birim=değer(okunan); }
+                        değilse { ek=değer(okunan); duzey=j; }
+                    }
+                }
+            }
+        } }
+        lba=lba+1;
+    }
+    ver hata("ISO birim sonu yok");
+}
+
+genel işlev iso_liste(ortam: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: IsoBirim,dir: IsoGirdi) -> sonuç<Dizi<IsoGirdi>,metin> {
+    eğer değil dir.dizin { ver hata("dizin degil"); }
+    eğer dir.boy<=0 veya dir.boy%2048!=0 veya dir.boy>16777216 veya dir.lba<0 veya dir.lba>=s.adet veya dir.boy/2048>s.adet-dir.lba { ver hata("ISO dizin siniri"); }
+    değişken ys: Dizi<IsoGirdi> = [];
+    değişken l: tam64=0;
+    iken l<dir.boy/2048 {
+        eşleş oku(ortam,dir.lba+l,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eğer dizi_boyut(b)!=ISO_BLOK { ver hata("ISO kisa sektor"); }
+            değişken i: tam32=0;
+            iken i<ISO_BLOK ve oku_u8(b,i)!=0 {
+                eşleş iso_girdi(b,i,ISO_BLOK,s.adet,s.joliet) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                    eğer metin_uzunluk(g.ad)>0 { dizi_ekle(ys,g); }
+                } }
+                i=i+oku_u8(b,i);
+            }
+        } }
+        l=l+1;
+    }
+    ver tamam(ys);
+}
+
+işlev iso_esit(a: metin,b: metin,joliet: mantıksal) -> mantıksal {
+    eğer metin_uzunluk(a)!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(a) {
+        değişken c: tam32=metin_bayt(b,i) olarak tam32;
+        eğer c>=97 ve c<=122 { c=c-32; }
+        değişken x: tam32=metin_bayt(a,i) olarak tam32;
+        eğer joliet ve x>=97 ve x<=122 { x=x-32; }
+        eğer x!=c { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+genel işlev iso_yol(ortam: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: IsoBirim,xs: Dizi<metin>) -> sonuç<IsoGirdi,metin> {
+    değişken g: IsoGirdi=s.kok;
+    için ad: xs {
+        değişken bulundu: mantıksal=yanlış;
+        eşleş iso_liste(ortam,oku,s,g) { hata(e)=>{ver hata(e);} tamam(liste)=>{
+            için x: liste { eğer değil bulundu ve iso_esit(x.ad,ad,s.joliet>0) { g=x; bulundu=doğru; } }
+        } }
+        eğer değil bulundu { ver hata("bulunamadi"); }
+    }
+    ver tamam(g);
+}

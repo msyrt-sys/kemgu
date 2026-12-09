@@ -46,7 +46,7 @@ işlev ext2_yaz_inode(b: Dizi<dtam8>,ofs: tam32,ip: Ext2Inode) {
 }
 
 işlev ext2_bos_inode(kip: tam32) -> Ext2Inode {
-    ver Ext2Inode {kip:kip,boyut:0,veri:bayt_sifir(60),sektor_sayisi:0,xattr_bloku:0,bayraklar:0};
+    ver Ext2Inode {kip:kip,boyut:0,veri:bayt_sifir(60),sektor_sayisi:0,xattr_bloku:0,degisim:0,bayraklar:0};
 }
 
 işlev ext2_yer(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,ebeveyn: Ext2Inode,ad: metin) -> sonuç<Ext2DizinYer,metin> {

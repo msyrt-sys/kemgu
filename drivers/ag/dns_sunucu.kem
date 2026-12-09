@@ -1,0 +1,107 @@
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_ip_oku, ag_kopyala, ag_y8, ag_y16, ag_y32 };
+kullan drivers::ag::dns::{ dns_ad_ac, dns_ad_esit, dns_ad_yaz };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_yaz };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
+
+// Her satırda tel biçiminde ad (256), tür (1), adres (16) saklanır.
+sabit DS_KAYIT: tam32 = 273;
+sabit DS_ADET: tam32 = 16;
+genel sabit DNS_S_KAPASITE: tam32 = DS_KAYIT*DS_ADET;
+
+işlev ds_bosluktur(c: tam32) -> mantıksal { ver c==32 veya c==9 veya c==13; }
+işlev ds_satir(kaynak: Dizi<dtam8>,bas: tam32,son: tam32,kayit: Dizi<dtam8>,adet: tam32) -> tam32 {
+    değişken xs: Dizi<metin> = [];
+    iken bas<son ve ag_b8(kaynak,bas)!=35 {
+        eğer ds_bosluktur(ag_b8(kaynak,bas)) { bas=bas+1; }
+        değilse {
+            eğer dizi_boyut(xs)==3 { ver -1; }
+            değişken s: metin = "";
+            iken bas<son ve değil ds_bosluktur(ag_b8(kaynak,bas)) ve ag_b8(kaynak,bas)!=35 {
+                değişken c: tam32=ag_b8(kaynak,bas);
+                eğer c<33 veya c>126 veya metin_uzunluk(s)>=254 { ver -1; }
+                s=metin_birlestir(s,kod_metin(c)); bas=bas+1;
+            }
+            dizi_ekle(xs,s);
+        }
+    }
+    eğer dizi_boyut(xs)==0 { ver adet; }
+    eğer dizi_boyut(xs)!=3 veya adet>=DS_ADET { ver -1; }
+    değişken o: tam32=adet*DS_KAYIT;
+    eğer dns_ad_yaz(dizi_al(xs,0),kayit,o)<0 { ver -1; }
+    değişken tur: metin=dizi_al(xs,1);
+    değişken adres: metin=dizi_al(xs,2);
+    eğer metin_esit(tur,"A") {
+        değişken ip: tam64=ag_ip_oku(adres); eğer ip<0 { ver -1; }
+        ag_y8(kayit,o+256,1); ag_y32(kayit,o+257,ip);
+    } değilse eğer metin_esit(tur,"AAAA") {
+        eşleş ip6_metin_oku(adres) {
+            hiç => { ver -1; }
+            değer(v) => { ag_y8(kayit,o+256,28); ip6_adres_yaz(kayit,o+257,v); }
+        }
+    } değilse { ver -1; }
+    ver adet+1;
+}
+
+genel işlev dns_s_yukle(kaynak: Dizi<dtam8>, kayit: Dizi<dtam8>) -> tam32 {
+    değişken son: tam32=dizi_boyut(kaynak);
+    eğer son>8192 veya dizi_boyut(kayit)<DNS_S_KAPASITE { ver -1; }
+    değişken bas: tam32=0;
+    değişken k: tam32=0;
+    değişken adet: tam32=0;
+    iken k<son {
+        eğer ag_b8(kaynak,k)==10 {
+            adet=ds_satir(kaynak,bas,k,kayit,adet); eğer adet<0 { ver -1; }
+            bas=k+1;
+        }
+        k=k+1;
+    }
+    ver ds_satir(kaynak,bas,k,kayit,adet);
+}
+
+// UDP/53, bir IN sorusu ve klasik 512 baytlık yanıt. RD yankılanır, RA sıfırdır.
+genel işlev dns_s_cevap(kayit: Dizi<dtam8>,adet: tam32,soru: Dizi<dtam8>,o: tam32,n: tam32,
+                       ad: Dizi<dtam8>,cikis: Dizi<dtam8>,p: tam32) -> tam32 {
+    eğer adet<0 veya adet>DS_ADET veya dizi_boyut(kayit)<adet*DS_KAYIT { ver 0; }
+    eğer o<0 veya n<17 veya n>512 veya n>dizi_boyut(soru)-o veya p<0 veya p>dizi_boyut(cikis)-512 { ver 0; }
+    değişken bayrak: tam32=ag_be16(soru,o+2);
+    eğer (bayrak&65231)!=0 veya ag_be16(soru,o+4)!=1 veya ag_be16(soru,o+6)!=0 veya ag_be16(soru,o+8)!=0 { ver 0; }
+    değişken k: tam32=dns_ad_ac(soru,o,o+n,o+12,ad,0);
+    eğer k<0 veya k>o+n-4 veya (ag_be16(soru,k+2)!=1 ve ag_be16(soru,k+2)!=255) { ver 0; }
+    değişken tur: tam32=ag_be16(soru,k);
+    değişken b: tam32=k+4-o;
+    değişken ek: tam32=ag_be16(soru,o+10);
+    eğer ek==0 { eğer b!=n { ver 0; } }
+    değilse {
+        // Geçerli tek OPT arkasından veri kabul edilmez. Uzantı yokmuş gibi yanıtla.
+        eğer ek!=1 veya n-b<11 veya ag_b8(soru,o+b)!=0 veya ag_be16(soru,o+b+1)!=41 veya ag_be16(soru,o+b+9)!=n-b-11 { ver 0; }
+    }
+    ag_kopyala(cikis,p,soru,o,b);
+    değişken i: tam32=0;
+    değişken sayi: tam32=0;
+    değişken var_mi: mantıksal=yanlış;
+    değişken kesik: mantıksal=yanlış;
+    iken i<adet {
+        değişken r: tam32=i*DS_KAYIT;
+        eğer dns_ad_esit(ad,0,kayit,r) {
+            var_mi=doğru;
+            değişken rt: tam32=ag_b8(kayit,r+256);
+            eğer rt==tur veya tur==255 {
+                değişken l: tam32=4; eğer rt==28 { l=16; }
+                eğer b+12+l>512 { kesik=doğru; }
+                değilse eğer değil kesik {
+                    ag_y16(cikis,p+b,49164); ag_y16(cikis,p+b+2,rt olarak tam64);
+                    ag_y16(cikis,p+b+4,1); ag_y32(cikis,p+b+6,60); ag_y16(cikis,p+b+10,l olarak tam64);
+                    ag_kopyala(cikis,p+b+12,kayit,r+257,l); b=b+12+l;
+                    sayi=sayi+1;
+                }
+            }
+        }
+        i=i+1;
+    }
+    değişken sonuc: tam32=33792|(bayrak&256);
+    eğer kesik { sonuc=sonuc|512; }
+    eğer değil var_mi { sonuc=sonuc|3; }
+    ag_y16(cikis,p+2,sonuc olarak tam64);
+    ag_y16(cikis,p+6,sayi olarak tam64); ag_y16(cikis,p+10,0);
+    ver b;
+}

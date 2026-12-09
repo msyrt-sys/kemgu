@@ -1,7 +1,11 @@
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
+kullan drivers::ag::icmp6::{ icmp6_tur, icmp6_imzala, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_yanki_iste, icmp6_yanki_yanit };
+kullan drivers::ag::slaac::{ slaac_ra_oku };
 // ARM virtio-mmio yalnız çerçeve taşır. İki mimari aynı tel ayrıştırıcılarını ve zamanlayıcıları çağırır.
 kullan drivers::ag::arayuz::{ AgArayuz };
-kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_ip_oku };
-kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac };
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y32, ag_ip_oku };
+kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac, eth_mac_yaz };
 kullan drivers::ag::arp::{ arp_yaz, arp_bul };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
@@ -10,7 +14,13 @@ kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
 kullan drivers::ortak::bayt::{ bayt_sifir } olarak a_bayt;
 
+yapı ArmAg6 {
+    acik: mantıksal; yerel: Ip6Adres; adres: Ip6Adres; aday_son: tam64;
+    gecerli_son: tam64; tercih_son: tam64;
+    hedef: Ip6Adres; kaynak: Ip6Adres; mac: tam64; bekleme: tam32; kimlik: tam32;
+}
 yapı ArmAg {
+    ip6: ArmAg6;
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
     udp_yanki: mantıksal; tcp_dinle: mantıksal; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
@@ -33,7 +43,10 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken t: Dizi<tam64> =[]; değişken j: tam32=0;
     iken j<48 { dizi_ekle(t,0 olarak tam64); j=j+1; }
     değişken frekans: tam64=kz_cntfrq()/1000; eğer frekans<1 { frekans=1; base=0; }
-    ver ArmAg {taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
+    değişken bos: Ip6Adres=Ip6Adres {ust:0,alt:0};
+    değişken ip6: ArmAg6=ArmAg6 {acik:yanlış,yerel:ip6_yerel(mac),adres:bos,aday_son:0,gecerli_son:0,tercih_son:0,
+        hedef:bos,kaynak:bos,mac:0,bekleme:0,kimlik:0};
+    ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         udp_yanki:yanlış,tcp_dinle:yanlış,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
@@ -56,7 +69,115 @@ işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 {
     eğer n<14 veya n>1518 { a.ar.atilan=a.ar.atilan+1; ver 0; }
     a.ar.rx=a.ar.rx+1; a.ar.rx_bayt=a.ar.rx_bayt+(n olarak tam64); ver n;
 }
+işlev arm_ag6_ac(a: &değişken ArmAg) {
+    eğer a.ip6.acik veya a.taban==0 { ver; }
+    a.ip6.acik=doğru;
+    değişken grup: Ip6Adres=Ip6Adres {ust:0xff02000000000000,alt:2};
+    ip6_yaz(a.tx,a.ar.mac,ip6_coklu_mac(grup),a.ip6.yerel,grup,58,255,16);
+    ag_y32(a.tx,58,0); ag_y8(a.tx,62,1); ag_y8(a.tx,63,1); eth_mac_yaz(a.tx,64,a.ar.mac);
+    icmp6_imzala(a.tx,133,16); arm_ag_gonder(a,70);
+}
+işlev arm_ag6_tik(a: &değişken ArmAg) {
+    değişken simdi: tam64=arm_ag_ms(a);
+    eğer a.ip6.gecerli_son>0 ve simdi>=a.ip6.gecerli_son {
+        a.ip6.adres=Ip6Adres {ust:0,alt:0}; a.ip6.aday_son=0; a.ip6.gecerli_son=0;
+    }
+    eğer a.ip6.aday_son>0 ve simdi>=a.ip6.aday_son { a.ip6.aday_son=0; }
+}
+işlev arm_ag6_ra(a: &değişken ArmAg,n: tam32) {
+    eşleş slaac_ra_oku(a.rx,n,a.ip6.yerel) { hiç=>{} değer(p)=>{
+        değişken simdi: tam64=arm_ag_ms(a);
+        değişken gecerli: tam64=p.gecerli*1000;
+        eğer a.ip6.adres.ust==p.ust ve a.ip6.gecerli_son>simdi {
+            değişken kalan: tam64=a.ip6.gecerli_son-simdi;
+            eğer gecerli>7200000 veya gecerli>kalan { a.ip6.gecerli_son=simdi+gecerli; }
+            değilse eğer kalan>7200000 { a.ip6.gecerli_son=simdi+7200000; }
+            a.ip6.tercih_son=simdi+p.tercih*1000;
+            ver;
+        }
+        eğer gecerli==0 { ver; }
+        değişken aday: Ip6Adres=Ip6Adres {ust:p.ust,alt:a.ip6.yerel.alt};
+        değişken bos: Ip6Adres=Ip6Adres {ust:0,alt:0};
+        değişken boy: tam32=icmp6_komsu_sor(a.tx,a.ar.mac,bos,aday);
+        eğer değil arm_ag_gonder(a,boy) { ver; }
+        a.ip6.adres=aday; a.ip6.aday_son=simdi+1000;
+        a.ip6.gecerli_son=simdi+gecerli; a.ip6.tercih_son=simdi+p.tercih*1000;
+    } }
+}
+işlev arm_ag6_nd(a: &değişken ArmAg,n: tam32,kaynak: Ip6Adres,hedef: Ip6Adres) {
+    eşleş icmp6_komsu_oku(a.rx,n) { hiç=>{} değer(k)=>{
+        değişken mac: tam64=eth_mac(a.rx,6);
+        eğer a.ip6.aday_son!=0 ve mac!=a.ar.mac ve ip6_esit(a.ip6.adres,k.hedef) ve (k.tur==136 veya ip6_belirsiz(kaynak)) {
+            a.ip6.adres=Ip6Adres {ust:0,alt:0}; a.ip6.aday_son=0; a.ip6.gecerli_son=0;
+            ver;
+        }
+        eğer k.tur==135 {
+            değişken yerel: Ip6Adres=a.ip6.yerel;
+            eğer a.ip6.aday_son==0 ve a.ip6.gecerli_son>0 ve ip6_esit(k.hedef,a.ip6.adres) { yerel=a.ip6.adres; }
+            değişken boy: tam32=icmp6_komsu_yanit(a.rx,n,a.tx,a.ar.mac,yerel);
+            eğer boy>0 { arm_ag_gonder(a,boy); }
+        } değilse eğer a.ip6.bekleme==1 ve k.istekli ve k.mac!=0 ve k.mac==mac ve ip6_esit(k.hedef,kaynak)
+            ve ip6_esit(a.ip6.hedef,kaynak) ve ip6_esit(a.ip6.kaynak,hedef) {
+            a.ip6.mac=mac; a.ip6.bekleme=2;
+        }
+    } }
+}
+işlev arm_ag6_girdi(a: &değişken ArmAg,n: tam32) {
+    eğer değil a.ip6.acik { ver; }
+    arm_ag6_tik(a);
+    değişken boy: tam32=ip6_baslik(a.rx,n);
+    eğer boy<8 { ver; }
+    değişken hedef: Ip6Adres=ip6_adres_oku(a.rx,38);
+    değişken kaynak: Ip6Adres=ip6_adres_oku(a.rx,22);
+    değişken mac: tam64=a.ar.mac; eğer ip6_coklu(hedef) { mac=ip6_coklu_mac(hedef); }
+    eğer eth_mac(a.rx,0)!=mac { ver; }
+    değişken tur: tam32=icmp6_tur(a.rx,boy);
+    eğer tur==134 { arm_ag6_ra(a,n); ver; }
+    eğer tur==135 veya tur==136 { arm_ag6_nd(a,n,kaynak,hedef); ver; }
+    eğer değil ip6_esit(hedef,a.ip6.yerel) ve (a.ip6.aday_son!=0 veya a.ip6.gecerli_son==0 veya değil ip6_esit(hedef,a.ip6.adres)) { ver; }
+    eğer tur==128 {
+        değişken cevap: tam32=icmp6_yanki_yanit(a.rx,boy,a.tx,a.ar.mac,hedef);
+        eğer cevap>0 { arm_ag_gonder(a,cevap); }
+    } değilse eğer tur==129 ve a.ip6.bekleme==3 ve ag_b8(a.rx,55)==0 ve ag_be16(a.rx,58)==a.ip6.kimlik
+        ve ag_be16(a.rx,60)==1 ve ip6_esit(kaynak,a.ip6.hedef) ve ip6_esit(hedef,a.ip6.kaynak) {
+        a.ip6.bekleme=4;
+    }
+}
+işlev arm_ag6_ping(a: &değişken ArmAg,hedef: Ip6Adres) -> sonuç<tam64,metin> {
+    arm_ag6_tik(a);
+    değişken yerel: Ip6Adres=a.ip6.yerel;
+    eğer değil ip6_baglanti_yerel(hedef) {
+        eğer a.ip6.aday_son!=0 veya a.ip6.gecerli_son==0 veya hedef.ust!=a.ip6.adres.ust { ver hata("ping6 ayni baglanti gerekli"); }
+        yerel=a.ip6.adres;
+    }
+    eğer ip6_esit(hedef,yerel) { ver hata("ping6 hedef yerel arayuz adresi"); }
+    a.ip6.hedef=hedef; a.ip6.kaynak=yerel; a.ip6.bekleme=1;
+    değişken sure: tam64=arm_ag_ms(a)+1300;
+    değişken tekrar: tam64=0;
+    iken a.ip6.bekleme==1 ve arm_ag_ms(a)<sure {
+        eğer arm_ag_ms(a)>=tekrar {
+            değişken boy: tam32=icmp6_komsu_sor(a.tx,a.ar.mac,yerel,hedef);
+            arm_ag_gonder(a,boy); tekrar=arm_ag_ms(a)+350;
+        }
+        değişken n: tam32=arm_ag_oku(a); eğer n>0 { arm_ag_l3(a,n); }
+    }
+    eğer a.ip6.bekleme!=2 { a.ip6.bekleme=0; ver hata("ping6 komsu zaman asimi"); }
+    değişken bas: tam64=arm_ag_sayac();
+    a.ip6.bekleme=3; a.ip6.kimlik=((bas^a.ar.mac)&65535) olarak tam32;
+    değişken n: tam32=icmp6_yanki_iste(a.tx,a.ar.mac,a.ip6.mac,yerel,hedef,a.ip6.kimlik,1);
+    eğer arm_ag_gonder(a,n) {
+        sure=arm_ag_ms(a)+1000;
+        iken a.ip6.bekleme==3 ve arm_ag_ms(a)<sure {
+            n=arm_ag_oku(a); eğer n>0 { arm_ag_l3(a,n); }
+        }
+    }
+    değişken alindi: mantıksal=a.ip6.bekleme==4;
+    a.ip6.bekleme=0;
+    eğer değil alindi { ver hata("ping6 yanki zaman asimi"); }
+    ver tamam((arm_ag_sayac()-bas)*1000/a.frekans);
+}
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {
+    eğer ag_be16(a.rx,12)==34525 { arm_ag6_girdi(a,n); ver; }
     eğer arm_ag_udp_yanki(a,n) veya arm_ag_tcp_pasif(a,n) { ver; }
     değişken g: tam32=l3_al(&değişken a.l3,a.rx,n,a.tx,arm_ag_ms(a),yanlış);
     eğer g>0 { arm_ag_gonder(a,g); }
@@ -414,7 +535,8 @@ işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
     ver doğru;
 }
 işlev arm_ag_bosta(a: &değişken ArmAg) {
-    eğer değil a.udp_yanki ve değil a.tcp_dinle { ver; }
+    eğer değil a.udp_yanki ve değil a.tcp_dinle ve değil a.ip6.acik { ver; }
+    eğer a.ip6.acik { arm_ag6_tik(a); }
     değişken i: tam32=0;
     iken i<8 {
         değişken n: tam32=arm_ag_oku(a);

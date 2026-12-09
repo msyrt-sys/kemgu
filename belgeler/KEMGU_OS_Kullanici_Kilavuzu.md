@@ -812,6 +812,197 @@ Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
 ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini
 ve senaryoyu seçin.
 
+## Dalga 30 ağ, dosya sistemleri ve kabuk örnekleri
+
+Ağ sunucularını yalıtılmış QEMU Ethernet hattında çalıştırın.
+DHCP komutunu ayrı sunucu konuğuna girin. Bu örnekte sekiz
+saniyelik kiraların adres havuzu `192.0.2.40` ile başlar.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dhcp_kahin.py -->
+```text
+ag dhcp sunucu 192.0.2.40 8
+```
+
+DNS kayıt dosyasında her satır `ad A IPv4` veya `ad AAAA IPv6`
+biçimindedir. Sunucu dosyadaki adlara yetkili yanıt verir ve
+özyinelemeyi kapalı tutar.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dns_kahin.py -->
+```text
+ag dns sunucu /diskler/usb0p2/veri/dns.txt
+```
+
+`--cgi` ile seçilen dizindeki güvenilir `.ks` dosyaları
+`/cgi/<betik>` altında `echo` ve `bekle` çalıştırabilir.
+İstek parametreleri betiğe aktarılmaz. Çıktı 4 KiB ve
+çalışma süresi bir saniye ile sınırlıdır. CGI kipinde PUT kapalıdır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_cgi_kahin.py -->
+```text
+sunucu http /diskler/usb0p2/bin --cgi /diskler/usb0p2/veri
+```
+
+Aşağıdaki oturumda QEMU CD-ROM AHCI port 2'ye bağlıdır.
+ISO9660 ve küçük FAT imajları salt okunur bağlanır.
+`bagla fat` ham FAT12 imajı ve FAT16 bölümü kabul eder.
+ZIP okuma saklı ve deflate girdilerinin CRC32 değerini denetler.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_iso_kahin.py -->
+```text
+bagla iso 2 /mnt/cd
+ls /mnt/cd/alt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_fat_kahin.py -->
+```text
+bagla fat usb1 /mnt/fat12
+bagla fat nvme0p1 /mnt/fat16
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_zip_kahin.py -->
+```text
+arsiv liste girdi.zip
+arsiv ac girdi.zip
+```
+
+USB CDC-ECM arayüzü DHCP ile adres alır. Aşağıdaki örnekte
+eş, QEMU ağındaki yerel HTTP dosyasını sunar.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_usbnet_kahin.py -->
+```text
+ping 192.0.2.1 1 0 1000
+bagla --yazilabilir usb0p2
+indir http://192.0.2.1:8016/veri.bin /diskler/usb0p2/veri.bin
+```
+
+Alt+F1 ile Alt+F4 arasında dört x86 konsolunu seçin. Her konsol
+kendi ortamını, geçmişini ve ekran konumunu saklar.
+Shift+PageUp geçmiş ekranı açar. Bu tuşlar sanal konsolun
+QMP ekran kâhininde ölçülür.
+
+Diziler sıfırdan başlayan indis kullanır. Aşağıdaki satırları
+bir `.ks` dosyasına kaydedin. Döngü, dizi öğelerini sırayla
+`x` değişkenine verir.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dizi_kahin.py -->
+```text
+d=(a b c)
+echo ${d[1]}
+echo ${#d[@]}
+echo ${d[@]}
+için x içinde ${d[@]} { echo dizi-$x }
+```
+
+`dön N` işlevi bitirir ve çağıran kabukta `$?` değerini
+ayarlar. Ctrl+C tuzağına durum 130 gelir.
+`tuzak INT -` INT tuzağını kaldırır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_tuzak_kahin.py -->
+```text
+tuzak INT echo kesildi-$?
+tuzak INT -
+tuzak CIKIS echo dogru-cikis
+kapat
+```
+
+`iken oku` her giriş satırını değişkene verir. Son satır
+satır sonu olmadan da işlenir. Örnekte `parca.txt` önceden
+hazırlanmıştır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_oku_kahin.py -->
+```text
+iken oku s { echo ok; echo gec } < parca.txt
+```
+
+`ozet` SHA-256 ve MD5 özetini dosya adıyla gösterir.
+Base64 dönüştürme sonucu bir hedef dosyaya yazılabilir.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_ozet_kahin.py -->
+```text
+base64 kodla veri.bin kod.b64
+base64 coz kod.b64 sonuc.bin
+```
+
+`takvim` RTC'nin bulunduğu günü köşeli ayraç içine alır.
+`tarih -I` ISO tarih, `tarih +biçim` özel tarih üretir.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_takvim_kahin.py -->
+```text
+takvim
+takvim 2 2100
+tarih -I
+tarih +%d/%m/%Y %%
+```
+
+`bul` ile tür, boyut ve değiştirme zamanını birlikte süzün.
+`+1024`, 1024 bayttan büyük girdileri seçer. `-yeni` eşikten
+kesin olarak daha yeni girdileri döndürür.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_bul_kahin.py -->
+```text
+bul /mnt/a -tip f -boyut +1024 -yeni /mnt/a/esik.txt
+```
+
+ARM virtio-net konuğunda `ag adres` IPv6'yı başlatır. Bir
+yönlendirici duyurusu gelirse DAD sonrasında SLAAC adresi
+görünür. Aşağıdaki `ping6` komutu QEMU eşinin link-local
+adresine yönelir.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_arm6_kahin.py -->
+```text
+ag adres
+ping6 fe80::51:59ff:fe17:1
+```
+
+ARM RAMFB ile `ekran ciz` x86 çizim örneğinin piksellerini
+üretir. `ekran olcek 1` ekranı temizleyip metin ölçeğini sıfırlar.
+Bir virtio-sound çıkışı varken `cal` PCM WAV çalar.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_armmedya_kahin.py -->
+```text
+ekran ciz
+ekran olcek 1
+cal SES/IYI.WAV 75
+```
+
+### Dalga 30 ek işlemler
+
+Statik FAT dosyalarını sunarken `Last-Modified` GMT tarihini
+verir. Aynı tarihle yapılan `If-Modified-Since` isteği
+gövdesiz 304 alır. ISO9660 bağlama, Joliet tanımlayıcısı
+varsa uzun adları kullanır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_joliet_kahin.py -->
+```text
+bagla iso 2 /mnt/cd
+cat /mnt/cd/Bir_Uzun_Dosya_Adi_Joliet.tar
+```
+
+ZIP arşivi varsayılan olarak saklı yazılır. `--deflate`
+sabit Huffman sıkıştırmasını seçer.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_zipyaz_kahin.py -->
+```text
+arsiv olustur sakli.zip --sakli girdi.bin bos.txt
+arsiv olustur deflate.zip --deflate girdi.bin bos.txt
+arsiv liste deflate.zip
+```
+
+Ctrl+Shift+C geçerli giriş satırını kopyalar. Alt+F1–F4
+ile başka konsola geçip Ctrl+Shift+V ile imlecin konumuna
+ekleyin. QMP pano kâhini Türkçe biçimi ve diğer konsoldaki
+imlecin korunduğunu denetler.
+
+`tablo --suz N deger` N numaralı sütunda tam eşleşen
+satırları seçer. `--toplam N` filtrelenmiş sayısal sütunu
+toplar ve birden çok kez verilebilir. Boş sayısal hücre
+sıfır sayılır. Toplamlar üç ondalık basamakla yazılır.
+
+<!-- dalga30-kapi: tests/qemu/dalga30_tablo_kahin.py -->
+```text
+calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -824,10 +1015,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
-| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar. |
+| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
-| `arsiv` | arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar. |
+| `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
@@ -841,7 +1032,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
@@ -874,7 +1065,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `goster` | baslat goster &lt;BMP&gt; 24 veya 32 bit resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
-| `bul` | baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
+| `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
@@ -885,13 +1076,13 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. Ctrl+C ile kapanır. |
+| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
@@ -902,7 +1093,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |
-| `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. |
+| `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks betiği geçerli ortamda çalıştırır. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
@@ -927,3 +1118,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
 | `merhaba` | merhaba uygulaması ELF yürütme örneğidir. |
 | `sohbet` | sohbet gonder/dinle &lt;yerel port&gt; &lt;eş IPv4&gt; &lt;eş port&gt; &lt;metin&gt; UDP ile bir mesaj çifti aktarır. |
+| `dön` | dön N işlevi bitirir ve $? durumunu N olarak ayarlar. |
+| `don` | dön komutunun ASCII yazımı. |
+| `tuzak` | tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır. |
+| `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
+| `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
+| `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |
+| `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |

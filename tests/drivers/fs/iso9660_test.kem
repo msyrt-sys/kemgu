@@ -1,0 +1,31 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
+kullan drivers::ag::bayt::{ ag_y16, ag_y32 } olarak ab;
+kullan drivers::fs::iso9660::{ IsoBirim, iso_birim, iso_liste };
+
+// Python struct biçimleri: birim sayısı '<I'/'>I', blok boyu '<H'/'>'H.
+işlev sektor(kip: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer n!=1 { ver hata("test sektor boyu"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(2048);
+    eğer lba==16 veya lba==17 {
+        yaz_ascii(b,1,"CD001"); yaz_u8(b,6,1);
+        eğer lba==17 { yaz_u8(b,0,255); ver tamam(b); }
+        yaz_u8(b,0,1); yaz_le32(b,80,20); ag_y32(b,84,20+kip);
+        yaz_le16(b,128,2048); ag_y16(b,130,2048);
+        yaz_u8(b,156,34); yaz_le32(b,158,18); ag_y32(b,162,18);
+        yaz_le32(b,166,2048); ag_y32(b,170,2048); yaz_u8(b,181,2);
+        yaz_le16(b,184,1); ag_y16(b,186,1); yaz_u8(b,188,1);
+        ver tamam(b);
+    }
+    eğer lba==18 {
+        yaz_u8(b,0,10); ver tamam(b);
+    }
+    ver hata("test LBA");
+}
+işlev main() -> tam32 {
+    eşleş iso_birim(1,sektor,20) { tamam(s)=>{ver 1;} hata(e)=>{} }
+    eşleş iso_birim(0,sektor,20) { hata(e)=>{ver 2;} tamam(s)=>{
+        eğer s.adet!=20 veya s.kok.lba!=18 { ver 3; }
+        eşleş iso_liste(0,sektor,s,s.kok) { tamam(xs)=>{ver 4;} hata(e)=>{} }
+    } }
+    ver 0;
+}

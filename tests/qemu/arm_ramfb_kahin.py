@@ -17,11 +17,11 @@ from surec_imaj import dosyali_fat
 
 
 @contextmanager
-def kabuk_ac(w, imaj, aygit=False):
+def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, ek=()):
     w.mkdir()
     esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
     dosyali_fat(esp, {})
-    dosyali_fat(veri, {})
+    dosyali_fat(veri, dosyalar or {})
     gpt(disk, [(esp, 0, ESP), (veri, 0, DATA)])
     soket = w/'qmp'
     seri = w/'seri'
@@ -30,7 +30,7 @@ def kabuk_ac(w, imaj, aygit=False):
                   '-global', 'virtio-mmio.force-legacy=false',
                   '-drive', f'file={disk},format=raw,if=none,id=d0',
                   '-device', 'virtio-blk-device,drive=d0', '-serial', 'stdio',
-                  *(['-device', 'ramfb'] if aygit else [])])
+                  *(['-device', 'ramfb'] if aygit else []), *ek])
     with seri.open('wb') as f:
         bas = monotonic_ns()
         with qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:

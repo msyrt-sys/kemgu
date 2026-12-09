@@ -149,16 +149,114 @@ işlev csv_dosya(yol: metin) -> sonuç<CsvTablo,metin> {
     sis_kapat(fd);
     ver csv_coz(p,boy);
 }
+işlev csv_suz(t: CsvTablo,sutun: tam32,aranan: metin) -> CsvTablo {
+    değişken yeni: Dizi<CsvSatir> = [];
+    değişken en: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    için s: t.satirlar {
+        eğer i==0 veya kag_esit(dizi_al(s.hucre,sutun),aranan) {
+            dizi_ekle(yeni,s);
+            değişken j: tam32=0;
+            için h: s.hucre {
+                değişken n: tam32=dizi_boyut(utf8_coz(h));
+                eğer i==0 { dizi_ekle(en,n); }
+                değilse eğer n>dizi_al(en,j) { dizi_yaz(en,j,n); }
+                j=j+1;
+            }
+        }
+        i=i+1;
+    }
+    ver CsvTablo {satirlar:yeni,en:en};
+}
+
+// İşaretli, en çok üç ondalık basamak. 1024 satırın toplamı tam64'e sığar.
+işlev csv_milli(s: metin) -> sonuç<tam64,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n==0 { ver tamam(0 olarak tam64); }
+    değişken i: tam32=0;
+    değişken eksi: mantıksal=metin_bayt(s,0)==45;
+    eğer eksi veya metin_bayt(s,0)==43 { i=1; }
+    değişken p: tam32=i;
+    değişken v: tam64=0;
+    iken i<n ve metin_bayt(s,i)!=46 {
+        değişken h: tam64=(metin_bayt(s,i) olarak tam64)-48;
+        eğer h<0 veya h>9 { ver hata("tablo sayisal olmayan alan"); }
+        v=v*10+h; i=i+1;
+        eğer v>2147483647 { ver hata("tablo sayi siniri"); }
+    }
+    eğer i==p { ver hata("tablo sayisal olmayan alan"); }
+    v=v*1000;
+    eğer i<n {
+        i=i+1;
+        eğer i==n veya n-i>3 { ver hata("tablo ondalik basamak"); }
+        değişken carpan: tam64=100;
+        iken i<n {
+            değişken h: tam64=(metin_bayt(s,i) olarak tam64)-48;
+            eğer h<0 veya h>9 { ver hata("tablo sayisal olmayan alan"); }
+            v=v+h*carpan; carpan=carpan/10; i=i+1;
+        }
+    }
+    eğer eksi { ver tamam(0-v); }
+    ver tamam(v);
+}
+
+işlev csv_topla(t: CsvTablo,sutun: tam32) -> sonuç<tam64,metin> {
+    değişken toplam: tam64=0;
+    değişken i: tam32=1;
+    iken i<dizi_boyut(t.satirlar) {
+        değişken s: CsvSatir=dizi_al(t.satirlar,i);
+        eşleş csv_milli(dizi_al(s.hucre,sutun)) { hata(e)=>{ver hata(e);} tamam(v)=>{toplam=toplam+v;} }
+        i=i+1;
+    }
+    ver tamam(toplam);
+}
+
+işlev csv_toplam_yaz(sutun: tam32,toplam: tam64) {
+    sis_metin("TOPLAM "); sis_metin(tam_metin(sutun olarak tam64)); sis_metin(" ");
+    değişken n: tam64=toplam;
+    eğer n<0 { sis_metin("-"); n=0-n; }
+    sis_metin(tam_metin(n/1000)); sis_metin(".");
+    eğer n%1000<100 { sis_metin("0"); }
+    eğer n%1000<10 { sis_metin("0"); }
+    kag_satir(tam_metin(n%1000));
+}
+
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    değişken sutun: tam64 = 0;
-    eğer argc==4 ve kag_esit(sis_argv(argv,2),"--sirala") {
-        sutun=kag_sayi(sis_argv(argv,3),32);
-        eğer sutun<1 { kag_satir("tablo gecersiz sutun"); ver 2; }
-    } değilse eğer argc!=2 { kag_satir("tablo <csv> [--sirala N]"); ver 2; }
-    eşleş csv_dosya(sis_argv(argv,1)) { hata(e) => { kag_satir(e); ver 1; } tamam(t) => {
-        eğer sutun>(dizi_boyut(t.en) olarak tam64) { kag_satir("tablo gecersiz sutun"); ver 2; }
-        eğer sutun>0 { csv_sirala(t,(sutun-1) olarak tam32); }
-        csv_yaz(t);
+    eğer argc<2 { kag_satir("tablo <csv> [--sirala N] [--suz N deger] [--toplam N]"); ver 2; }
+    değişken sira: tam32=0;
+    değişken suz: tam32=0;
+    değişken aranacak: metin="";
+    değişken toplamlar: Dizi<tam32> = [];
+    değişken i: tam64=2;
+    iken i<argc {
+        değişken kip: metin=sis_argv(argv,i);
+        değişken n: tam32=0;
+        eğer i+1<argc { n=kag_sayi(sis_argv(argv,i+1),32) olarak tam32; }
+        eğer n<1 { kag_satir("tablo gecersiz sutun"); ver 2; }
+        eğer kag_esit(kip,"--sirala") ve sira==0 { sira=n; }
+        değilse eğer kag_esit(kip,"--suz") ve suz==0 ve i+2<argc {
+            suz=n; aranacak=sis_argv(argv,i+2); i=i+1;
+        } değilse eğer kag_esit(kip,"--toplam") { dizi_ekle(toplamlar,n); }
+        değilse { kag_satir("tablo secenek"); ver 2; }
+        i=i+2;
+    }
+    eşleş csv_dosya(sis_argv(argv,1)) { hata(e)=>{kag_satir(e); ver 1;} tamam(t)=>{
+        değişken sutunlar: tam32=dizi_boyut(t.en);
+        eğer sira>sutunlar veya suz>sutunlar { kag_satir("tablo gecersiz sutun"); ver 2; }
+        değişken secilen: CsvTablo=t;
+        eğer suz>0 { secilen=csv_suz(t,suz-1,aranacak); }
+        eğer sira>0 { csv_sirala(secilen,sira-1); }
+        değişken sonuclar: Dizi<tam64> = [];
+        için n: toplamlar {
+            eğer n>sutunlar { kag_satir("tablo gecersiz sutun"); ver 2; }
+            eşleş csv_topla(secilen,n-1) {
+                hata(e)=>{kag_satir(e); ver 1;}
+                tamam(v)=>{dizi_ekle(sonuclar,v);}
+            }
+        }
+        csv_yaz(secilen);
+        değişken j: tam32=0;
+        için n: toplamlar { csv_toplam_yaz(n,dizi_al(sonuclar,j)); j=j+1; }
         ver 0;
     } }
 }

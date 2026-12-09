@@ -21,6 +21,7 @@ genel yapı Ext2Inode {
     genel veri: Dizi<dtam8>;
     genel sektor_sayisi: tam64;
     genel xattr_bloku: tam64;
+    genel degisim: tam64;
     genel bayraklar: tam64;
 }
 
@@ -135,7 +136,7 @@ genel işlev ext_inode(b: Dizi<dtam8>,ofs: tam32,ext4: mantıksal,blok: tam32) -
         xattr=xattr+((oku_le16(b,ofs+118) olarak tam64)<<32);
         eğer (bayraklar&0x40000)!=0 { sektor=sektor*((blok/512) olarak tam64); }
     }
-    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:sektor,xattr_bloku:xattr,bayraklar:bayraklar});
+    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:sektor,xattr_bloku:xattr,degisim:oku_le32(b,ofs+16),bayraklar:bayraklar});
 }
 
 genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {

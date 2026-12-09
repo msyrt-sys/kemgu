@@ -1,3 +1,6 @@
+kullan drivers::ekran::ornek::{ ciz_resim };
+kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
+kullan drivers::ses::wav::{ WavPcm, wav_coz };
 kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle };
 kullan drivers::fs::gzip::{ gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
@@ -17,7 +20,7 @@ kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, d
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 
-yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; yazilabilir: mantıksal; kesik: mantıksal; }
+yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
@@ -43,7 +46,7 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
                         değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
                         eğer kok { d.kok=dizi_boyut(d.baglar); }
                         değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
-                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,yazilabilir:kok,kesik:yanlış});
+                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:kok,kesik:yanlış});
                     } }
                 } }
             } }
@@ -67,7 +70,7 @@ işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef
             değişken geo: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
                 toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
             değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
-            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:değer(s),yazilabilir:yazilabilir,kesik:yanlış});
+            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:değer(s),iso:hiç,fatk:hiç,yazilabilir:yazilabilir,kesik:yanlış});
             kd_bag_degisti();
             ver tamam(doğru);
         } }
@@ -629,7 +632,7 @@ işlev av_ag_bosta(p: &değişken AvKabuk) {
     eşleş p.ag {
         hiç => { }
         değer(a) => {
-            eğer a.udp_yanki veya a.tcp_dinle {
+            eğer a.udp_yanki veya a.tcp_dinle veya a.ip6.acik {
                 değişken yeni: ArmAg=a;
                 arm_ag_bosta(&değişken yeni);
                 p.ag=değer(yeni);
@@ -658,12 +661,51 @@ işlev av_ag_istatistik(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
 
 // ARM kabuğu DHCP'yi ilk fiziksel ağ komutunda başlatır.
 işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
-    eşleş p.ag { değer(a) => { ver tamam(a); } hiç => { } }
+    eşleş p.ag { değer(a) => {
+        eğer a.l3.ip!=0 { ver tamam(a); }
+        değişken yeni: ArmAg=a;
+        eğer değil arm_ag_kira(&değişken yeni) { ver hata("ag DHCP zaman asimi"); }
+        p.ag=değer(yeni); ver tamam(yeni);
+    } hiç => { } }
     değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
     eğer a.taban==0 { ver hata("ag arayuzu yok"); }
     eğer değil arm_ag_kira(&değişken a) { ver hata("ag DHCP zaman asimi"); }
     p.ag=değer(a);
     ver tamam(a);
+}
+işlev av_ag6_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
+    eşleş p.ag { değer(a)=>{ver tamam(a);} hiç=>{} }
+    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer a.taban==0 { ver hata("ping6 ag arayuzu yok"); }
+    ver tamam(a);
+}
+işlev av_ag6_adres(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        arm_ag6_ac(&değişken a); arm_ag_bosta(&değişken a);
+        p.ag=değer(a);
+        eğer a.l3.ip!=0 { ekran_cift_yaz(metin_birlestir("IPv4 ",ag_ip_metin(a.l3.ip))); }
+        ekran_cift_yaz(metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(a.ip6.yerel)),"/64"));
+        eğer a.ip6.gecerli_son>0 ve a.ip6.aday_son==0 {
+            değişken satir: metin=metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(a.ip6.adres)),"/64");
+            eğer arm_ag_ms(&değişken a)>=a.ip6.tercih_son { satir=metin_birlestir(satir," tercih disi"); }
+            ekran_cift_yaz(satir);
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev av_ping6(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş ip6_metin_oku(arg) { hiç=>{ver hata("ping6 IPv6 adresi");} değer(hedef)=>{
+        eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken a: ArmAg=v;
+            arm_ag6_ac(&değişken a);
+            değişken sonuc: sonuç<tam64,metin> = arm_ag6_ping(&değişken a,hedef);
+            p.ag=değer(a);
+            eşleş sonuc { hata(e)=>{ver hata(e);} tamam(us)=>{
+                ekran_cift_yaz(kd_tamsayi(metin_birlestir("PING6 ",ip6_metin(hedef)),us)); ver tamam(doğru);
+            } }
+        } }
+    } }
 }
 işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
@@ -837,12 +879,24 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"gzip_ac") { ver av_gzip(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
-    eğer bm_esit(cmd,"ekran") { ver arf_olcekle(arg); }
+    eğer bm_esit(cmd,"ekran") {
+        eğer bm_esit(arg,"ciz") { ver arf_ciz(); }
+        ver arf_olcekle(arg);
+    }
+    eğer bm_esit(cmd,"cal") {
+        eğer p.arka { ver hata("cal on plan gerektirir"); }
+        ver av_cal(d,arg);
+    }
     eğer bm_esit(cmd,"ayir") {
         eğer p.arka { ver hata("ayir on plan gerektirir"); }
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer bm_esit(cmd,"ping6") {
+        eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+        ver av_ping6(p,arg);
+    }
+    eğer bm_esit(cmd,"ag") ve bm_esit(arg,"adres") { ver av_ag6_adres(p); }
     eğer bm_esit(cmd,"ping") veya bm_esit(cmd,"indir") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         eğer bm_esit(cmd,"ping") { ver av_ping(p,arg); }
@@ -876,7 +930,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"calistir") {
         eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{ver av_betik(d,p,c,yanlış);} }
     }
-    eğer bm_esit(cmd,"find") { ver kd_find(d,arg); }
+    eğer bm_esit(cmd,"find") veya (bm_esit(cmd,"bul") ve kd_bul_dosya_mi(arg)) { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }
     eğer bm_esit(cmd,"du") { ver kd_du(d,arg); }
     eğer bm_esit(cmd,"ls") {
@@ -1177,7 +1231,10 @@ işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> son
         iken n>0 ve metin_bayt(s,n-1)==32 { n=n-1; }
         r=av_is_al(d,p,metin_kes(s,0,n),onceki);
     }
-    değilse {
+    değilse eğer kb_dizi_atama_yeri(kb_yazi_kirp(s))>=0 {
+        değişken atama: metin=kb_yazi_kirp(s);
+        r=kb_dizi_ata(p.ortam,atama,kb_dizi_atama_yeri(atama),onceki,p.betik_args);
+    } değilse {
         değişken ad: metin=kb_genislet_arg(kd_bas(s,kd_bosluk(s)),p.ortam,onceki,p.betik_args);
         eğer kb_hat_mi(s) veya av_metin_komutu(ad) { r=av_yon_hat(d,p,s,onceki); }
         değilse { r=av_tek_komut(d,p,kb_genislet_arg(s,p.ortam,onceki,p.betik_args)); }
@@ -1330,6 +1387,26 @@ işlev arf_olcekle(arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
     memset(e.taban olarak *tam8,0,ARF_BOY);
     ver tamam(doğru);
 } }
+işlev arf_ciz() -> sonuç<mantıksal,metin> { güvensiz {
+    eğer arf_adres==0 { ver hata("ramfb yok"); }
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    eşleş cerceve_yeni(128,112,512) { hata(h)=>{ver hata(h);} tamam(c)=>{
+        ciz_resim(c,e.font);
+        değişken y: tam32=0;
+        iken y<c.yukseklik {
+            değişken x: tam32=0;
+            iken x<c.genislik {
+                eşleş piksel_oku(c,x,y) { hiç=>{} değer(renk)=>{
+                    vblk_y32(e.taban+(128+(y olarak tam64))*ARF_SATIR+(x olarak tam64)*4,renk);
+                } }
+                x=x+1;
+            }
+            y=y+1;
+        }
+        ver tamam(doğru);
+    } }
+} }
 işlev arf_satir(e: &değişken ArfEkran) {
     e.x=0; e.y=e.y+1;
     değişken adim: tam64=16*e.olcek;
@@ -1408,4 +1485,203 @@ işlev av_ayir(d: &değişken KabukDisk) {
         d.kok= -1; d.baglar=[]; d.cwd="/"; kd_bag_degisti();
         güvensiz { kv_ev_sira=0; }
     }
+}
+
+// VirtIO-MMIO v2, DeviceID 25. Denetim ve çıkış kuyrukları eşzamanlı tüketilir.
+sabit AVS_KUYRUK: tam32=8;
+sabit AVS_PERIYOT: tam32=2048;
+sabit AVS_ISTEK: tam64=1024;
+sabit AVS_YANIT: tam64=1152;
+sabit AVS_VERI: tam64=1280;
+
+işlev avs_bul() -> tam64 {
+    değişken i: tam32=0;
+    iken i<VM_YUVA_SAYISI {
+        değişken taban: tam64=VM_TARAMA_TABAN+(i olarak tam64)*512;
+        eğer arm_gc_oku32(taban+VM_MAGIC)==(VBLK_MAGIC_DEG olarak tam64) ve arm_gc_oku32(taban+VM_DEVICE_ID)==25 { ver taban; }
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev avs_yaz_adres(taban: tam64,kayit: tam64,adres: tam64) {
+    arm_gc_yaz32(taban+kayit,adres&4294967295);
+    arm_gc_yaz32(taban+kayit+4,adres>>32);
+}
+
+işlev avs_kur(taban: tam64,dma: tam64) -> mantıksal {
+    eğer arm_gc_oku32(taban+VM_VERSION)!=2 { ver yanlış; }
+    arm_gc_yaz32(taban+VM_STATUS,0); arm_gc_yaz32(taban+VM_STATUS,1); arm_gc_yaz32(taban+VM_STATUS,3);
+    arm_gc_yaz32(taban+VM_DEV_FEAT_SEL,1);
+    eğer (arm_gc_oku32(taban+VM_DEV_FEAT)&1)==0 { ver yanlış; }
+    arm_gc_yaz32(taban+VM_DRV_FEAT_SEL,0); arm_gc_yaz32(taban+VM_DRV_FEAT,0);
+    arm_gc_yaz32(taban+VM_DRV_FEAT_SEL,1); arm_gc_yaz32(taban+VM_DRV_FEAT,1);
+    arm_gc_yaz32(taban+VM_STATUS,11);
+    eğer (arm_gc_oku32(taban+VM_STATUS)&8)==0 { ver yanlış; }
+    değişken q: tam32=0;
+    iken q<4 {
+        değişken d: tam64=dma+(q olarak tam64)*256;
+        arm_gc_yaz32(taban+VM_QUEUE_SEL,q olarak tam64);
+        eğer arm_gc_oku32(taban+VM_QUEUE_NUM_MAX)<(AVS_KUYRUK olarak tam64) { ver yanlış; }
+        arm_gc_yaz32(taban+VM_QUEUE_NUM,AVS_KUYRUK olarak tam64);
+        avs_yaz_adres(taban,VM_Q_DESC_LO,d);
+        avs_yaz_adres(taban,VM_Q_DRV_LO,d+128);
+        avs_yaz_adres(taban,VM_Q_DEV_LO,d+160);
+        arm_gc_yaz32(taban+VM_QUEUE_READY,1);
+        q=q+1;
+    }
+    kem_dma_bariyeri();
+    arm_gc_yaz32(taban+VM_STATUS,15);
+    ver doğru;
+}
+
+işlev avs_tanim(d: tam64,p: tam64,boy: tam32,bayrak: dtam16,sonraki: dtam16) {
+    vblk_y64(d,p); vblk_y32(d+8,boy);
+    vblk_y16(d+12,bayrak); vblk_y16(d+14,sonraki);
+}
+
+işlev avs_iste(taban: tam64,dma: tam64,q: tam32,istek: tam32,veri: tam32,yanit: tam32) -> tam32 {
+    değişken d: tam64=dma+(q olarak tam64)*256;
+    değişken a: tam64=d+128; değişken u: tam64=d+160;
+    avs_tanim(d,dma+AVS_ISTEK,istek,1 olarak dtam16,1 olarak dtam16);
+    değişken cevap: tam64=d+16;
+    eğer veri>0 {
+        avs_tanim(d+16,dma+AVS_VERI,veri,1 olarak dtam16,2 olarak dtam16);
+        cevap=d+32;
+    }
+    avs_tanim(cevap,dma+AVS_YANIT,yanit,2 olarak dtam16,0 olarak dtam16);
+    vblk_y32(dma+AVS_YANIT,0);
+    değişken idx: tam32=vblk_o16(a+2) olarak tam32;
+    değişken once: tam32=vblk_o16(u+2) olarak tam32;
+    vblk_y16(a+4+((idx%AVS_KUYRUK) olarak tam64)*2,0 olarak dtam16);
+    kem_dma_bariyeri();
+    vblk_y16(a+2,((idx+1)&65535) olarak dtam16);
+    kem_dma_bariyeri();
+    arm_gc_yaz32(taban+VM_QUEUE_NOTIFY,q olarak tam64);
+    değişken son: tam64=arm_ag_sayac()+kz_cntfrq()*2;
+    iken (vblk_o16(u+2) olarak tam32)==once {
+        eğer arm_ag_sayac()>=son { ver -1; }
+    }
+    kem_dma_bariyeri();
+    // Tek istek uçuşta iken aygıtın döndürdüğü kimlik ve yanıt boyu sabittir.
+    değişken k: tam64=u+4+((once%AVS_KUYRUK) olarak tam64)*8;
+    eğer vblk_o32(k)!=0 veya vblk_o32(k+4)<4 veya vblk_o32(k+4)>yanit { ver -2; }
+    ver vblk_o32(dma+AVS_YANIT);
+}
+
+işlev avs_komut(taban: tam64,dma: tam64,kod: tam32,akim: tam32,boy: tam32) -> tam32 {
+    vblk_y32(dma+AVS_ISTEK,kod); vblk_y32(dma+AVS_ISTEK+4,akim);
+    ver avs_iste(taban,dma,0,boy,0,4);
+}
+
+işlev avs_akim(taban: tam64,dma: tam64,hiz: tam32) -> tam32 {
+    değişken adet: tam32=arm_gc_oku32(taban+260) olarak tam32;
+    eğer adet<1 veya adet>32 { ver -1; }
+    değişken i: tam32=0;
+    iken i<adet {
+        vblk_y32(dma+AVS_ISTEK+8,1);
+        vblk_y32(dma+AVS_ISTEK+12,32);
+        vblk_y32(dma+AVS_ISTEK,256); vblk_y32(dma+AVS_ISTEK+4,i);
+        değişken y: tam32=avs_iste(taban,dma,0,16,0,36);
+        eğer y==32768 ve (vblk_o32(dma+AVS_YANIT+12)&32)!=0 ve (vblk_o32(dma+AVS_YANIT+20)&(1<<hiz))!=0
+            ve vblk_o8(dma+AVS_YANIT+28)==0 ve vblk_o8(dma+AVS_YANIT+29)<=2 ve vblk_o8(dma+AVS_YANIT+30)>=2 { ver i; }
+        eğer y<0 { ver -1; }
+        i=i+1;
+    }
+    ver -1;
+}
+
+işlev avs_hiz(hz: tam32) -> tam32 {
+    eğer hz==8000 { ver 1; } eğer hz==11025 { ver 2; } eğer hz==16000 { ver 3; }
+    eğer hz==22050 { ver 4; } eğer hz==32000 { ver 5; } eğer hz==44100 { ver 6; }
+    eğer hz==48000 { ver 7; } ver -1;
+}
+
+işlev avs_pcm(b: Dizi<dtam8>,w: WavPcm,veri: tam64,ilk: tam32,adet: tam32,ses: tam32) {
+    değişken i: tam32=0;
+    değişken bs: tam32=w.bit/8;
+    iken i<adet {
+        değişken o: tam32=w.bas+(ilk+i)*w.kanallar*bs;
+        değişken j: tam32=0;
+        iken j<2 {
+            değişken konum: tam32=o;
+            eğer j==1 ve w.kanallar==2 { konum=konum+bs; }
+            değişken n: tam32=(((dizi_al(b,konum) olarak tam32)-128)<<8);
+            eğer bs==2 {
+                n=av_bayt::oku_le16(b,konum);
+                eğer n>=32768 { n=n-65536; }
+            }
+            vblk_y16(veri+(i olarak tam64)*4+(j olarak tam64)*2,(n*ses/100) olarak dtam16);
+            j=j+1;
+        }
+        i=i+1;
+    }
+}
+
+işlev avs_cal(taban: tam64,dma: tam64,b: Dizi<dtam8>,w: WavPcm,hiz: tam32,ses: tam32) -> sonuç<tam32,metin> {
+    eğer değil avs_kur(taban,dma) { ver hata("virtio-sound MMIO veya kuyruk"); }
+    değişken akim: tam32=avs_akim(taban,dma,hiz);
+    eğer akim<0 { ver hata("virtio-sound PCM cikisi veya hiz"); }
+    vblk_y32(dma+AVS_ISTEK+8,AVS_PERIYOT*4); vblk_y32(dma+AVS_ISTEK+12,AVS_PERIYOT);
+    vblk_y32(dma+AVS_ISTEK+16,0);
+    vblk_y32(dma+AVS_ISTEK+20,2|(5<<8)|(hiz<<16));
+    eğer avs_komut(taban,dma,257,akim,24)!=32768 { ver hata("virtio-sound PCM SET_PARAMS"); }
+    eğer avs_komut(taban,dma,258,akim,8)!=32768 { ver hata("virtio-sound PCM PREPARE"); }
+    eğer avs_komut(taban,dma,260,akim,8)!=32768 { ver hata("virtio-sound PCM START"); }
+    değişken cerceve: tam32=w.boy/(w.kanallar*(w.bit/8));
+    değişken i: tam32=0;
+    iken i<cerceve {
+        değişken n: tam32=cerceve-i; eğer n>AVS_PERIYOT/4 { n=AVS_PERIYOT/4; }
+        vblk_y32(dma+AVS_ISTEK,akim);
+        avs_pcm(b,w,dma+AVS_VERI,i,n,ses);
+        eğer avs_iste(taban,dma,2,4,n*4,8)!=32768 { ver hata("virtio-sound PCM TX"); }
+        i=i+n;
+    }
+    eğer avs_komut(taban,dma,261,akim,8)!=32768 { ver hata("virtio-sound PCM STOP"); }
+    eğer avs_komut(taban,dma,259,akim,8)!=32768 { ver hata("virtio-sound PCM RELEASE"); }
+    ver tamam(cerceve);
+}
+
+işlev avs_bellek(taban: tam64,b: Dizi<dtam8>,w: WavPcm,hiz: tam32,ses: tam32) -> sonuç<tam32,metin> {
+    güvensiz {
+        değişken bellek: tam64=malloc(4096+15) olarak tam64;
+        eğer bellek==0 { ver hata("virtio-sound DMA bellek"); }
+        // DMA belleği aygıt sıfırlanıp kuyrukları bırakana kadar tek sahibinde kalır.
+        değişken alan: tekkez<tam64> = tekkez_olustur(bellek);
+        değişken dma: tam64=(bellek+15)&-16;
+        memset(dma olarak *tam8,0,4096);
+        değişken r: sonuç<tam32,metin> = avs_cal(taban,dma,b,w,hiz,ses);
+        arm_gc_yaz32(taban+VM_STATUS,0);
+        değişken son: tam64=arm_ag_sayac()+kz_cntfrq();
+        iken arm_gc_oku32(taban+VM_STATUS)!=0 ve arm_ag_sayac()<son { }
+        eğer arm_gc_oku32(taban+VM_STATUS)==0 { free(kullan(alan) olarak *tam8); }
+        değilse { imha(alan); ver hata("virtio-sound sifirlama zaman asimi"); }
+        ver r;
+    }
+}
+
+işlev av_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,bos);
+    değişken duz: metin=kd_kalan(arg,bos);
+    eğer metin_uzunluk(ad)==0 { ver hata("cal <dosya.wav> [0..100]"); }
+    değişken ses: tam32=100;
+    eğer metin_uzunluk(duz)>0 { ses=av_sayi(duz,100); }
+    eğer ses<0 veya ses>100 { ver hata("cal ses duzeyi 0..100"); }
+    değişken taban: tam64=avs_bul();
+    eğer taban==0 { ver hata("virtio-sound aygiti yok"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kv_tum(d,y,2097152) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eşleş wav_coz(b) { hata(e)=>{ver hata(e);} tamam(w)=>{
+                    değişken hiz: tam32=avs_hiz(w.hiz);
+                    eğer hiz<0 { ver hata("virtio-sound PCM hizi"); }
+                    eşleş avs_bellek(taban,b,w,hiz,ses) { hata(e)=>{ver hata(e);} tamam(n)=>{
+                        ekran_cift_yaz(kd_tamsayi("CAL PCM cerceve",n olarak tam64));
+                        ver tamam(doğru);
+                    } }
+                } }
+            } }
+        } }
+    } }
 }

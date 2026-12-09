@@ -14,7 +14,7 @@ from uefi_kabuk_kahin import keys
 
 class BoruConsole(SurecConsole):
     def input(self,text):
-        kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
+        kabuk = {'+': ('4', 'shift'), '$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
                  '%': ('5', 'shift'), '&': ('6', 'shift'),
                  '(': ('8', 'shift'), ')': ('9', 'shift'), ';': ('backslash', 'shift'),
                  '{': ('7', 'alt_r'), '}': ('0', 'alt_r'),
