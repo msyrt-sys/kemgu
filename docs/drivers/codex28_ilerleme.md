@@ -93,3 +93,7 @@
   FAT denetimi temiz.
 - USTAR başlık sağlama denetimi kaldırılınca bozuk arşivin
   reddedilmesini bekleyen iki konuk kapısı kırmızıya döndü.
+
+- Ara takım, Ctrl+Z'nin tam ekran düzenleyicide geri almayı engellediğini
+  gösterdi. Ekranın sahibi olan süreç artık tuşu alıyor. Mevcut
+  `calistir_bm_x86_duzenle` senaryosu iki derleyicide yeniden geçti.

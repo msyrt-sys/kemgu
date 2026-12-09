@@ -502,7 +502,10 @@ işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
         güvensiz { kt_kod=0; } ver 2;
     }
     eğer o.bas==1 ve o.kod==44 ve (o.degistirici&2)!=0 {
-        güvensiz { kt_kod=0; } ver 3;
+        // Ekranı devralmış uygulamalar Ctrl+Z'yi kendi kısayolları için kullanabilir.
+        güvensiz {
+            eğer ksv_ekran_sahibi==0 veya ksv_ekran_sahibi!=kxs_on_pid { kt_kod=0; ver 3; }
+        }
     }
     eğer değil kt_izle(o) { ver 0; }
     eğer b.ilk_tus ve o.kod == 28 ve o.bas == 0 { ver 0; }
