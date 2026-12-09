@@ -1,3 +1,4 @@
+from yardim_kayit import yardim_satirlari
 """Geçmiş, imleç ve tamamlama için bağımsız kabuk ekranı."""
 from dalga12_kahin import wait_for
 from duzenle_kahin import tus, yaz
@@ -19,7 +20,6 @@ def enter(c,s,out):
     wait_for(c.p,lambda:c.output()==c.expected)
 
 def kabuk14_kos(c):
-    from belge15_kahin import yardim_satirlari
     adlar = [ad for ad, _ in yardim_satirlari()]
     yardim = ''.join(' '.join(adlar[i:i+8])+'\n' for i in range(0,len(adlar),8))
     c.run("yardim",yardim.encode())
