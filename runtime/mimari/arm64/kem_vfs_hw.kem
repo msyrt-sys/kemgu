@@ -876,7 +876,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"calistir") {
         eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{ver av_betik(d,p,c,yanlış);} }
     }
-    eğer bm_esit(cmd,"find") { ver kd_find(d,arg); }
+    eğer bm_esit(cmd,"find") veya (bm_esit(cmd,"bul") ve kd_bul_dosya_mi(arg)) { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }
     eğer bm_esit(cmd,"du") { ver kd_du(d,arg); }
     eğer bm_esit(cmd,"ls") {

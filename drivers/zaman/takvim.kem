@@ -19,6 +19,15 @@ işlev takvim_yil(n: tam32) -> metin {
     iken metin_uzunluk(s)<4 { s=metin_birlestir("0",s); }
     ver s;
 }
+genel işlev takvim_unix(a: RtcAn) -> tam64 {
+    eğer a.yil<1970 veya a.yil>9999 veya a.ay<1 veya a.ay>12 veya a.gun<1 veya a.gun>takvim_gun_sayisi(a.yil,a.ay)
+        veya a.saat<0 veya a.saat>23 veya a.dakika<0 veya a.dakika>59 veya a.saniye<0 veya a.saniye>59 { ver -1; }
+    değişken y: tam32=a.yil-1;
+    değişken gun: tam64=(y*365+y/4-y/100+y/400-719162+a.gun-1) olarak tam64;
+    değişken ay: tam32=1;
+    iken ay<a.ay { gun=gun+(takvim_gun_sayisi(a.yil,ay) olarak tam64); ay=ay+1; }
+    ver gun*86400+((a.saat*3600+a.dakika*60+a.saniye) olarak tam64);
+}
 genel işlev takvim_ay(yil: tam32,ay: tam32,bugun: RtcAn) -> sonuç<Dizi<metin>,metin> {
     eğer yil<1 veya yil>9999 veya ay<1 veya ay>12 { ver hata("takvim ay/yil araligi"); }
     değişken y: tam32=yil-1;

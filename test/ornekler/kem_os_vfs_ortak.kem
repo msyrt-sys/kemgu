@@ -1,3 +1,5 @@
+kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
+kullan drivers::zaman::takvim::{ takvim_unix } olarak damga;
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
 kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
@@ -67,7 +69,9 @@ işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonu
                 değişken g: Ext2Girdi = dizi_al(girdiler,j);
                 j=j+1;
                 eşleş ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,g.inode) { hata(e) => { ver hata(e); } tamam(k) => {
-                    dizi_ekle(xs,kv_ext2_girdi(g.ad,k));
+                    değişken v: DizinGirdisi=kv_ext2_girdi(g.ad,k);
+                    v.ilk_kume=g.inode;
+                    dizi_ekle(xs,v);
                 } }
             }
             ver tamam(xs);
@@ -804,12 +808,86 @@ işlev kb_joker_dogrudan(d: &değişken KabukDisk,cmd: metin,arg: metin) -> sonu
     } }
 }
 
+yapı KdBulFiltre { desen: metin; tur: tam32; boy: tam64; karsilastir: tam32; yeni: tam64; }
+işlev kd_bul_dosya_mi(s: metin) -> mantıksal {
+    iken metin_uzunluk(s)>0 {
+        değişken k: tam32=kd_bosluk(s);
+        değişken v: metin=kd_bas(s,k);
+        eğer bm_esit(v,"-boyut") veya bm_esit(v,"-tip") veya bm_esit(v,"-yeni") { ver doğru; }
+        s=kd_kalan(s,k);
+    }
+    ver yanlış;
+}
+işlev kd_bul_zaman(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi) -> tam64 {
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e)=>{ver -1;} tamam(v)=>{ver v.degisim;} }
+    } }
+    eğer g.tarih==0 { ver -1; }
+    ver takvim_unix(RtcAn {yil:1980+(g.tarih>>9),ay:(g.tarih>>5)&15,gun:g.tarih&31,
+        saat:(g.saat>>11)&31,dakika:(g.saat>>5)&63,saniye:(g.saat&31)*2});
+}
+işlev kd_bul_yeni(d: &değişken KabukDisk,ad: metin) -> sonuç<tam64,metin> {
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                değişken z: tam64=kd_bul_zaman(d,y,g);
+                eğer z<0 { ver hata("bul referans tarihi yok"); }
+                ver tamam(z);
+            } }
+        } }
+    } }
+}
+işlev kd_bul_filtre(d: &değişken KabukDisk,arg: metin) -> sonuç<KdBulFiltre,metin> {
+    değişken f: KdBulFiltre=KdBulFiltre {desen:"*",tur:0,boy:-1,karsilastir:0,yeni:-1};
+    iken metin_uzunluk(arg)>0 {
+        değişken i: tam32=kd_bosluk(arg);
+        değişken sec: metin=kd_bas(arg,i);
+        arg=kd_kalan(arg,i); i=kd_bosluk(arg);
+        değişken v: metin=kd_bas(arg,i);
+        eğer metin_uzunluk(v)==0 { ver hata("bul suzgec degeri eksik"); }
+        arg=kd_kalan(arg,i);
+        eğer bm_esit(sec,"-tip") {
+            eğer bm_esit(v,"f") veya bm_esit(v,"dosya") { f.tur=1; }
+            değilse eğer bm_esit(v,"d") veya bm_esit(v,"dizin") { f.tur=2; }
+            değilse { ver hata("bul -tip f|d"); }
+        } değilse eğer bm_esit(sec,"-boyut") {
+            değişken isaret: tam32=metin_bayt(v,0) olarak tam32;
+            f.karsilastir=0;
+            eğer isaret==43 veya isaret==45 {
+                f.karsilastir=isaret; v=metin_kes(v,1,metin_uzunluk(v)-1);
+                eğer metin_uzunluk(v)==0 veya metin_bayt(v,0)<48 veya metin_bayt(v,0)>57 { ver hata("bul -boyut [+-]bayt"); }
+            }
+            eşleş kb_kosul_sayi(v) { hata(e)=>{ver hata("bul -boyut [+-]bayt");} tamam(n)=>{f.boy=n;} }
+        } değilse eğer bm_esit(sec,"-yeni") {
+            eşleş kd_bul_yeni(d,v) { hata(e)=>{ver hata(e);} tamam(z)=>{f.yeni=z;} }
+        } değilse eğer bm_esit(sec,"-name") { f.desen=v; }
+        değilse { ver hata("bul [yol] [-boyut [+-]bayt] [-yeni dosya] [-tip f|d]"); }
+    }
+    ver tamam(f);
+}
+işlev kd_bul_esles(d: &değişken KabukDisk,y: KabukYol,g: KdAgacDugum,f: KdBulFiltre) -> mantıksal {
+    eğer (f.tur==1 ve g.girdi.dizin_mi) veya (f.tur==2 ve değil g.girdi.dizin_mi) { ver yanlış; }
+    eğer f.boy>=0 {
+        eğer f.karsilastir==43 ve g.girdi.boyut<=f.boy { ver yanlış; }
+        eğer f.karsilastir==45 ve g.girdi.boyut>=f.boy { ver yanlış; }
+        eğer f.karsilastir==0 ve g.girdi.boyut!=f.boy { ver yanlış; }
+    }
+    eğer değil kd_ad_eslesir(g.girdi.ad,f.desen) { ver yanlış; }
+    eğer f.yeni>=0 { ver kd_bul_zaman(d,KabukYol {indeks:y.indeks,yol:g.yol},g.girdi)>f.yeni; }
+    ver doğru;
+}
 işlev kd_find(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken bos: tam32 = kd_bosluk(arg);
     değişken yol: metin = kd_bas(arg,bos);
     değişken secenek: metin = kd_kalan(arg,bos);
-    değişken desen: metin = "*";
-    eğer metin_uzunluk(secenek)>0 {
+    değişken f: KdBulFiltre=KdBulFiltre {desen:"*",tur:0,boy:-1,karsilastir:0,yeni:-1};
+    eğer kd_bul_dosya_mi(arg) {
+        eğer metin_uzunluk(yol)>0 ve metin_bayt(yol,0)==45 { yol=""; secenek=arg; }
+        eşleş kd_bul_filtre(d,secenek) { hata(e)=>{ver hata(e);} tamam(v)=>{f=v;} }
+    } değilse eğer metin_uzunluk(secenek)>0 {
+        değişken desen: metin="*";
         değişken i: tam32 = kd_bosluk(secenek);
         eğer değil bm_esit(kd_bas(secenek,i),"-name") { ver hata("find [yol] [-name desen]"); }
         desen=kd_kalan(secenek,i);
@@ -818,6 +896,7 @@ işlev kd_find(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
         eğer n>1 ve (metin_bayt(desen,0)==39 veya metin_bayt(desen,0)==34) ve metin_bayt(desen,0)==metin_bayt(desen,n-1) {
             desen=metin_kes(desen,1,n-2);
         }
+        f.desen=desen;
     }
     eşleş kd_mutlak(d.cwd,yol) { hata(e) => { ver hata(e); } tamam(mutlak) => {
         eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
@@ -825,7 +904,7 @@ işlev kd_find(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
                 değişken bas: tam32 = metin_uzunluk(y.yol)+1;
                 eğer bm_esit(y.yol,"/") { bas=1; }
                 için g: a.dugumler {
-                    eğer kd_ad_eslesir(g.girdi.ad,desen) {
+                    eğer kd_bul_esles(d,y,g,f) {
                         değişken ad: metin = mutlak;
                         eğer g.ust>=0 { ad=kd_alt_yol(mutlak,metin_kes(g.yol,bas,metin_uzunluk(g.yol)-bas)); }
                         ekran_cift_yaz(ad);

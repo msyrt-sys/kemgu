@@ -145,3 +145,14 @@
   artık yıl olmayan 2100'ü, bugünün işaretini ve biçim hatasını doğruladı.
   İlk haftanın başlangıcı bir gün kaydırılınca iki kapı da kırmızıya
   döndü. Kaynak geri alındı.
+
+## 14. `bul` dosya süzgeçleri
+
+- `bul <yol> -tip f|d -boyut [+-]bayt -yeni <dosya>` seçenekleri
+  birlikte veya ayrı çalışır. Karşılaştırma ext2 inode ve FAT dizin
+  zamanını ortak saniye gösterimine çevirir.
+- C ve self-host x86 QEMU turlarında ext2 ağacının sonuçları
+  `debugfs` ile çıkarılan aynı ağaca uygulanan GNU `find` ile eşleşti.
+  Geçersiz tür ve eksik referans reddedildi. `-yeni` karşılaştırması
+  ters çevrilince iki kapı da eski dosyayı döndürerek kırmızı yandı.
+  Kaynak geri alındı.
