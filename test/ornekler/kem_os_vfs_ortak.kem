@@ -1,4 +1,4 @@
-kullan drivers::uygulama::kullanici::{ Kullanici, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
+kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
 kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
@@ -843,6 +843,39 @@ işlev kd_kullanici_yaz(d: &değişken KabukDisk,xs: Dizi<Kullanici>) -> sonuç<
 }
 
 yapı KdKullaniciTaslak { hesaplar: Dizi<Kullanici>; ad: metin; uid: tam32; gid: tam32; ev: metin; }
+yapı KdGirisDeneme { uid: tam32; deneme: tam32; kilit_sonu: tam64; }
+sabit KD_GIRIS_SINIR: tam32=5;
+sabit KD_GIRIS_KILIT_MS: tam64=30000;
+işlev kd_giris_yuva(d: &değişken KabukDisk,uid: tam32) -> tam32 {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.giris_denemeleri) {
+        eğer dizi_al(d.giris_denemeleri,i).uid==uid { ver i; }
+        i=i+1;
+    }
+    ver -1;
+}
+işlev kd_giris_sil(d: &değişken KabukDisk,uid: tam32) {
+    değişken i: tam32=kd_giris_yuva(d,uid);
+    eğer i>=0 { dizi_yaz(d.giris_denemeleri,i,KdGirisDeneme {uid:-1,deneme:0,kilit_sonu:0}); }
+}
+işlev kd_giris_izin(d: &değişken KabukDisk,uid: tam32,dogru: mantıksal) -> mantıksal {
+    eğer uid<0 { ver yanlış; }
+    değişken simdi: tam64=kd_giris_ms();
+    değişken i: tam32=kd_giris_yuva(d,uid);
+    değişken k: KdGirisDeneme=KdGirisDeneme {uid:uid,deneme:0,kilit_sonu:0};
+    eğer i>=0 {
+        k=dizi_al(d.giris_denemeleri,i);
+        eğer k.kilit_sonu>simdi { ver yanlış; }
+        eğer k.kilit_sonu>0 { k.kilit_sonu=0; k.deneme=0; }
+    }
+    eğer dogru { kd_giris_sil(d,uid); ver doğru; }
+    k.deneme=k.deneme+1;
+    eğer k.deneme>=KD_GIRIS_SINIR { k.kilit_sonu=simdi+KD_GIRIS_KILIT_MS; }
+    eğer i<0 { i=kd_giris_yuva(d,-1); }
+    eğer i>=0 { dizi_yaz(d.giris_denemeleri,i,k); }
+    değilse eğer dizi_boyut(d.giris_denemeleri)<KULLANICI_SINIR { dizi_ekle(d.giris_denemeleri,k); }
+    ver yanlış;
+}
 işlev kd_kullanici_hazir(d: &değişken KabukDisk,arg: metin) -> sonuç<seçimlik<KdKullaniciTaslak>,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
     değişken kullanim: metin="kullanici ekle <ad> <uid> <gid> <ev> veya sil <ad> veya listele";
@@ -858,12 +891,14 @@ işlev kd_kullanici_hazir(d: &değişken KabukDisk,arg: metin) -> sonuç<seçiml
     }
     eğer bm_esit(tur,"sil") ve dizi_boyut(args)==2 {
         değişken kalan: Dizi<Kullanici> = [];
+        değişken uid: tam32= -1;
         için k: xs {
             eğer değil bm_esit(k.ad,dizi_al(args,1)) { dizi_ekle(kalan,k); }
             değilse eğer k.uid==0 { ver hata("kok hesabi silinemez"); }
+            değilse { uid=k.uid; }
         }
         eğer dizi_boyut(kalan)==dizi_boyut(xs) { ver hata("kullanici bulunamadi"); }
-        eşleş kd_kullanici_yaz(d,kalan) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(hiç);} }
+        eşleş kd_kullanici_yaz(d,kalan) { hata(e)=>{ver hata(e);} tamam(v)=>{kd_giris_sil(d,uid); ver tamam(hiç);} }
     }
     eğer değil bm_esit(tur,"ekle") veya dizi_boyut(args)!=5 { ver hata(kullanim); }
     değişken ad: metin=dizi_al(args,1);
@@ -879,11 +914,14 @@ işlev kd_kullanici_hazir(d: &değişken KabukDisk,arg: metin) -> sonuç<seçiml
     ver tamam(değer(KdKullaniciTaslak {hesaplar:xs,ad:ad,uid:uid,gid:gid,ev:ev}));
 }
 
+işlev kd_parola_tuz(ad: metin,sayac: tam64) -> metin {
+    // Tuz gizli değildir. Zaman, çevrim sayacı ve hesap adı olağan kullanımdaki tekrarları ayırır.
+    değişken tohum: metin=metin_birlestir(ad,kd_tamsayi(tam_metin(kv_ext2_zaman()),sayac));
+    ver metin_kes(kullanici_parola_ozet("",tohum),0,32);
+}
 işlev kd_kullanici_tamamla(d: &değişken KabukDisk,t: KdKullaniciTaslak,parola: metin,sayac: tam64) -> sonuç<mantıksal,metin> {
     eğer metin_uzunluk(parola)<8 veya metin_uzunluk(parola)>128 { ver hata("parola 8-128 bayt"); }
-    // Tuz gizli değildir. Zaman, çevrim sayacı ve hesap adı olağan kullanımdaki tekrarları ayırır.
-    değişken tohum: metin=metin_birlestir(t.ad,kd_tamsayi(tam_metin(kv_ext2_zaman()),sayac));
-    değişken tuz: metin=metin_kes(kullanici_parola_ozet("",tohum),0,32);
+    değişken tuz: metin=kd_parola_tuz(t.ad,sayac);
     değişken k: Kullanici=Kullanici {ad:t.ad,uid:t.uid,gid:t.gid,ev:t.ev,tuz:tuz,ozet:kullanici_parola_ozet(tuz,parola)};
     eşleş kullanici_ekle(t.hesaplar,k) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     ver kd_kullanici_yaz(d,t.hesaplar);
@@ -901,9 +939,38 @@ işlev kd_oturum_adayi(d: &değişken KabukDisk,ad: metin) -> sonuç<Kullanici,m
 }
 işlev kd_oturum_kur(d: &değişken KabukDisk,k: Kullanici,parola: metin) -> mantıksal {
     değişken gecerli: mantıksal=kullanici_parola_dogrula(k,parola);
-    eğer değil gecerli veya k.uid<0 { ver yanlış; }
+    eğer değil kd_giris_izin(d,k.uid,gecerli) { ver yanlış; }
     d.uid=k.uid; d.gid=k.gid; d.hesap=k.ad; d.ev=k.ev; d.cwd=k.ev; d.oturum=doğru;
     ver doğru;
+}
+
+işlev kd_parola_adayi(d: &değişken KabukDisk,arg: metin) -> sonuç<Kullanici,metin> {
+    eğer metin_uzunluk(arg)!=0 { ver hata("parola arguman almaz"); }
+    eğer değil d.oturum veya d.uid<0 { ver hata("oturum gerekli"); }
+    eşleş kd_oturum_adayi(d,d.hesap) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        eğer k.uid!=d.uid { ver hata("kullanici bulunamadi"); }
+        ver tamam(k);
+    } }
+}
+işlev kd_parola_degistir(d: &değişken KabukDisk,k: Kullanici,yeni: metin,tekrar: metin,sayac: tam64) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(yeni)<8 veya metin_uzunluk(yeni)>128 { ver hata("parola 8-128 bayt"); }
+    eğer değil bm_esit(yeni,tekrar) { ver hata("parolalar farkli"); }
+    eşleş kd_kullanicilar(d) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken i: tam32=0;
+        iken i<dizi_boyut(xs) {
+            değişken g: Kullanici=dizi_al(xs,i);
+            eğer g.uid==k.uid ve bm_esit(g.ad,k.ad) ve bm_esit(g.ozet,k.ozet) {
+                g.tuz=kd_parola_tuz(g.ad,sayac); g.ozet=kullanici_parola_ozet(g.tuz,yeni);
+                dizi_yaz(xs,i,g);
+                değişken uid: tam32=d.uid; d.uid=0;
+                değişken r: sonuç<mantıksal,metin> = kd_kullanici_yaz(d,xs);
+                d.uid=uid;
+                eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{kd_giris_sil(d,uid); ekran_cift_yaz("PAROLA DEGISTI"); ver tamam(doğru);} }
+            }
+            i=i+1;
+        }
+        ver hata("kullanici kaydi degisti");
+    } }
 }
 
 işlev kd_kilitle(d: &değişken KabukDisk) {

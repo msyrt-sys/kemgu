@@ -518,3 +518,4 @@ geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
 | 17 | ARM arka plan işi uid 0 ile çalıştırıldı | Seri çıktı ada 1000 42 yerine ada 0 42 oldu. |
 | 18 | Kılavuz örneğinde nvme0, nvme99 yapıldı | Tam komut satırı ilgili QEMU kâhininde bulunamadı. |
 | 19 | Envanterin geçici kopyasından 16. satır çıkarıldı | Sıra denetimi eksik bölümü bildirdi. |
+| Ek 1 | Hesap kilidi eşiği beşten altıya çıkarıldı | Beş hatadan sonra doğru parola oturum açtı ve x86 ile ARM kâhinleri kırmızı oldu. |

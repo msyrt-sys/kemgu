@@ -283,8 +283,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; ayna: XaAyna; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0}} }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0}} }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -5636,6 +5636,25 @@ işlev kd_giris_bekle() {
     değişken son: tam64=kem_tik_oku()+50;
     iken kem_tik_oku()<son { ag_al(); ag_kesme_bekle(); }
 }
+işlev kd_giris_ms() -> tam64 { ver kem_tik_oku()*10; }
+
+işlev kb_parola(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("parola etkilesimli komut"); }
+    eşleş kd_parola_adayi(d,arg) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        ekran_cift_yaz("PAROLA");
+        eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(eski)=>{
+            eğer değil kullanici_parola_dogrula(k,eski) { kd_giris_bekle(); ver hata("parola yanlis"); }
+            ekran_cift_yaz("YENI PAROLA");
+            eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(yeni)=>{
+                ekran_cift_yaz("YENI PAROLA TEKRAR");
+                eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(tekrar)=>{
+                    ver kd_parola_degistir(d,k,yeni,tekrar,bm_tsc_oku());
+                } }
+            } }
+        } }
+    } }
+}
 
 işlev kd_oturum_ac(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
@@ -6295,6 +6314,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"yonetici") { ver kb_yonetici(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"kullanici") { ver kd_kullanici_komut(d,p,arg,x,xb,indeks,h,tr); }
+    eğer bm_esit(cmd,"parola") { ver kb_parola(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }

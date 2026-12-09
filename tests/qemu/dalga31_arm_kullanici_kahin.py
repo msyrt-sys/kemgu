@@ -107,10 +107,23 @@ def kos(w, imaj):
         c.komut('cikis', b'GIRIS HAZIR\n')
         parola_yurut(c, 'giris eda', 'edayeniparola', b'GIRIS eda\n')
         c.komut('onplan %1', b'HATA is bulunamadi\n')
+        c.yaz(b'parola\n')
+        assert c.bekle(b'PAROLA\n') == b'parola\nPAROLA\n'
+        c.yaz(b'edayeniparola\n')
+        assert c.bekle(b'YENI PAROLA\n') == b'YENI PAROLA\n'
+        c.yaz(b'edasondan\n')
+        assert c.bekle(b'YENI PAROLA TEKRAR\n') == b'YENI PAROLA TEKRAR\n'
+        c.yaz(b'edasondan\n')
+        assert c.bekle(ISTEM) == b'PAROLA DEGISTI\n' + ISTEM
+        c.komut('cikis', b'GIRIS HAZIR\n')
+        for parola in ('edayeniparola', 'yanlisparola', 'yanlisparola', 'yanlisparola', 'yanlisparola'):
+            parola_yurut(c, 'giris eda', parola, b'HATA giris basarisiz\n')
+        parola_yurut(c, 'giris eda', 'edasondan', b'HATA giris basarisiz\n')
+        parola_yurut(c, 'giris yon', 'yonparola', b'GIRIS yon\n')
         q.call('quit')
         assert c.surec.wait(timeout=8) == 0
     seri = (w / 'kos/seri').read_bytes()
-    for parola in (b'yonparola', b'yerelparola', b'edayeniparola', b'silparola', b'yanlisparola'):
+    for parola in (b'yonparola', b'yerelparola', b'edayeniparola', b'edasondan', b'silparola', b'yanlisparola'):
         assert parola not in seri
     disk = w / 'kos/disk.img'
     fat = Fat(disk_bolum(disk, 2))
@@ -118,7 +131,7 @@ def kos(w, imaj):
     assert len(satirlar) == 3 and satirlar[:2] == ilk.splitlines()
     ad, uid, gid, ev, tuz, ozet = satirlar[2].split(b':')
     assert (ad, uid, gid, ev) == (b'eda', b'1050', b'42', b'/ev')
-    assert len(tuz) == 32 and ozet == sha256(tuz + b'edayeniparola').hexdigest().encode()
+    assert len(tuz) == 32 and ozet == sha256(tuz + b'edasondan').hexdigest().encode()
     kayitlar = [s.split() for s in fat.get('/SISTEM/yonetici.log').splitlines()]
     assert len(kayitlar) == 18 and all(int(s[0]) > 0 and s[1:3] == [b'yon', b'1001'] for s in kayitlar)
     e.write_bytes(disk_bolum(disk, 3))

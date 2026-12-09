@@ -1181,6 +1181,16 @@ kimlik
 cikis
 ```
 
+`parola` açık hesaptaki parolayı değiştirir. Eski parolayı ve
+ardından yeni parolayı iki kez gizli istemde yazın. Ardışık
+beş başarısız giriş hesabı 30 saniye kilitler. Süre aynı
+açılışta monoton saatle ölçülür ve diğer hesapları etkilemez.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_parola_kahin.py -->
+```text
+parola
+```
+
 <!-- dalga31-kapi: tests/qemu/dalga31_yonetici_kahin.py -->
 ```text
 yonetici kimlik; kimlik
@@ -1347,6 +1357,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tuzak` | tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır. |
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
 | `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
+| `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |

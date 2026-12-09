@@ -286,3 +286,17 @@
   Ham ölçümler `build/d31-d19-yesil1.log` ve
   `build/d31-d19-yesil2.log` ile ilgili TSV dosyalarında.
 - `make -f tests/drivers/Makefile.drivers drivers_test` geçti.
+
+## Ek 1. Parola değiştirme ve hesap kilidi
+
+- `parola` eski parolayı doğrular, yeni parolanın tekrarını
+  alır ve yeni tuzu ortak FAT veritabanına yazar. Beş hatadan
+  sonra yalnız ilgili hesap 30 saniye kilitlenir. Denemeler
+  açılışa ait monoton saatle izlenir.
+- İki x86 ve iki ARM QEMU turunda yeni özet Python hashlib
+  ile eşleşti. Parola istemleri gizli kaldı. Kilitli hesap
+  doğru parolayla reddedilirken diğer hesap açıldı. x86
+  kapısı süre sonunda doğru parolanın kabulünü de doğruladı.
+- Eşik altıya çıkarılınca beş hatadan sonra giriş açıldı.
+  C ve öz derleyici kâhinleri iki mimaride de kırmızı oldu.
+  Kaynak geri alındı.

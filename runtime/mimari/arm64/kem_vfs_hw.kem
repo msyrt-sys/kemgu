@@ -24,7 +24,7 @@ kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle };
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
     taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin;
-    oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin;
+    oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>;
 }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
@@ -47,7 +47,7 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,cwd:"/",
-        oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/"};
+        oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[]};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {
             eşleş ab_oku(base,p.bas,1) { hata(e) => { ver hata(e); } tamam(b) => {
@@ -501,8 +501,8 @@ işlev av_uart_tus(taban: tam64) -> tam32 {
     iken (vblk_o32(taban+24)&16)!=0 { }
     ver vblk_o32(taban)&255;
 }
-işlev av_parola_oku(p: &değişken AvKabuk) -> sonuç<metin,metin> {
-    ekran_cift_yaz("PAROLA");
+işlev av_parola_oku(p: &değişken AvKabuk,etiket: metin) -> sonuç<metin,metin> {
+    ekran_cift_yaz(etiket);
     değişken taban: tam64=kmmu_uart_taban();
     değişken b: Dizi<dtam8> = av_bayt::bayt_sifir(128);
     değişken n: tam32=0; değişken bitti: mantıksal=yanlış; değişken fazla: mantıksal=yanlış;
@@ -536,8 +536,30 @@ işlev av_kullanici(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) 
     eğer p.arka veya p.derinlik>0 { ver hata("kullanici etkilesimli komut"); }
     eşleş kd_kullanici_hazir(d,arg) { hata(e)=>{ver hata(e);} tamam(r)=>{
         eşleş r { hiç=>{ver tamam(doğru);} değer(t)=>{
-            eşleş av_parola_oku(p) { hata(e)=>{ver hata(e);} tamam(s)=>{
+            eşleş av_parola_oku(p,"PAROLA") { hata(e)=>{ver hata(e);} tamam(s)=>{
                 ver kd_kullanici_tamamla(d,t,s,arm_ag_sayac());
+            } }
+        } }
+    } }
+}
+işlev kd_giris_ms() -> tam64 {
+    değişken birim: tam64=kz_cntfrq()/1000;
+    eğer birim<1 { ver 0; }
+    ver arm_ag_sayac()/birim;
+}
+işlev av_giris_bekle(p: &değişken AvKabuk) {
+    değişken son: tam64=arm_ag_sayac()+kz_cntfrq()/2;
+    iken arm_ag_sayac()<son { av_ag_bosta(p); }
+}
+işlev av_parola(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer p.arka veya p.derinlik>0 { ver hata("parola etkilesimli komut"); }
+    eşleş kd_parola_adayi(d,arg) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        eşleş av_parola_oku(p,"PAROLA") { hata(e)=>{ver hata(e);} tamam(eski)=>{
+            eğer değil kullanici_parola_dogrula(k,eski) { av_giris_bekle(p); ver hata("parola yanlis"); }
+            eşleş av_parola_oku(p,"YENI PAROLA") { hata(e)=>{ver hata(e);} tamam(yeni)=>{
+                eşleş av_parola_oku(p,"YENI PAROLA TEKRAR") { hata(e)=>{ver hata(e);} tamam(tekrar)=>{
+                    ver kd_parola_degistir(d,k,yeni,tekrar,arm_ag_sayac());
+                } }
             } }
         } }
     } }
@@ -545,10 +567,9 @@ işlev av_kullanici(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) 
 işlev av_giris(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin) -> sonuç<mantıksal,metin> {
     eğer d.oturum ve d.uid>=0 { ver hata("once cikis"); }
     eşleş kd_oturum_adayi(d,ad) { hata(e)=>{ver hata(e);} tamam(k)=>{
-        eşleş av_parola_oku(p) { hata(e)=>{ver hata(e);} tamam(s)=>{
+        eşleş av_parola_oku(p,"PAROLA") { hata(e)=>{ver hata(e);} tamam(s)=>{
             eğer kd_oturum_kur(d,k,s) { ver tamam(doğru); }
-            değişken son: tam64=arm_ag_sayac()+kz_cntfrq()/2;
-            iken arm_ag_sayac()<son { av_ag_bosta(p); }
+            av_giris_bekle(p);
             ver hata("giris basarisiz");
         } }
     } }
@@ -1101,6 +1122,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         ekran_cift_yaz(kd_tamsayi(kd_tamsayi(d.hesap,d.uid olarak tam64),d.gid olarak tam64)); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"kullanici") { ver av_kullanici(d,p,arg); }
+    eğer bm_esit(cmd,"parola") { ver av_parola(d,p,arg); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"yonetici") { ver av_yonetici(d,p,arg); }
