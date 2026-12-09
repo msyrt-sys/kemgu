@@ -91,3 +91,8 @@
 ## Bölüm 17 — Kılavuzlar
 
 - Kullanıcı kılavuzu, gerçek donanım kılavuzu ve karışık yük koşumuna iki panelli dosyalar, ondalık hesap, alarm, yerel paket deposu, profil, tanı dosyası ve QEMU kapıları eklendi. Uygulama ve sanal donanım örnekleri ilgili hedefli kapılarda çalıştırıldı.
+
+## Bölüm 18 — Teslim doğrulaması
+
+- Sabotaj envanteri işlendi. Sürücü host hedefi geçti. Derleyici uyarı kapısı 40 dosyada 0 uyarı, D-926 denetimi 880 dosyada 0 T045 bildirdi.
+- Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. İki koşumda yeni geçici dizin kalmadı.

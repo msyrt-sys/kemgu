@@ -53,6 +53,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         değilse eğer l>=0 { r=om_tcp(l,p); }
         eğer r!=0 { kag_satir(metin_birlestir("OMUR HATA ",tam_metin(i))); ver r; }
         i=i+1;
+        eğer i%100==0 { kag_satir(metin_birlestir("OMUR ILERLEME ",tam_metin(i))); }
         // Sekiz girişli TCP tablosunda dört saniyelik TIME_WAIT doğal olarak dolar.
         eğer l>=0 ve i<n ve sis_uyu(550)!=0 { ver 39; }
     }

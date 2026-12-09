@@ -1,5 +1,27 @@
 # KEMGU OS sabotaj envanteri
 
+## Dalga 26
+
+| Bölüm | Bozma | Sonuç |
+| --- | --- | --- |
+| 1 | x86 RIP yerine CS, ARM ELR yerine SPSR | C ve self-host. Örneklerin tamamı sembolsüz, kırmızı. |
+| 2 | Gönderimden sonra eski kesme beklemesi | C. Tel doğrulaması geçti, 14,485 sn ile hedef süre kırmızı. |
+| 3 | Büyük kopya yolundan önceki x86 ikilisi | C. 64 MiB kopyası boyut sınırında reddedildi. |
+| 4 | Nehalem hücresinde qemu64 | C. QMP model karşılaştırması kırmızı. |
+| 5 | NEC denetleyicisinden depoyu QMP ile çıkarma | C. Klavye çalıştı, veri okuması aygıt ayrılmasıyla kırmızı. |
+| 6 | İkinci NVMe çiftinin kapı zilini birinci çifte yöneltme | C ve self-host. Tamamlama zaman aşımı, kırmızı. |
+| 7 | Yeniden başlatmada QEMU'yu kapatma | C. İkinci kabuk istemi gelmedi, kırmızı. |
+| 8 | Tanı imajına daha eski çekirdeği koyma | C. Otomatik donanım kaydı işareti gelmedi, kırmızı. |
+| 9 | ARM USB konuk sabotajı | Uygulanmadı. Konuk PCI/xHCI bağlama yolu açık. |
+| 10 | RAMFB ön plan rengini değiştirme | C ve self-host. Bağımsız PSF piksel karşılaştırması kırmızı. |
+| 11 | Kaynak iadesi bozması | Uygulanmadı. Asıl kaynak eşitliği FAT32 ve süreç ölçümünde kırmızı. |
+| 12 | Karışık yük betiğinin bitiş işaretini değiştirme | C. Betik çıktı kapısı kırmızı. |
+| 13 | F5 kopyalama yerine taşıma | C ve self-host. Panel piksel karşılaştırması kırmızı. |
+| 14 | Kullanıcının ifadesi yerine sabit ifade | C ve self-host. Ondalık sonuç kırmızı. |
+| 15 | Geri sayım beklemesini kaldırma | C ve self-host. Konuk kesme tıkı denetimi kırmızı. |
+| 16 | Paket SHA-256 karşılaştırmasını kaldırma | C ve self-host. Bozuk paket kuruldu, kapı kırmızı. |
+| 17 | Kılavuz komutlarının uygulama bozması | Aynı konuk komutları 1–16 kapılarında ölçüldü. Ayrı belge sabotajı uygulanmadı. |
+
 “Açılış” sütunu kırmızı açılış sayısını verir. “Host” denetimleri konuk başlatmadan sonuçlanır. Adet yayımlanmayan satırlarda kaynak kaydının sınırı belirtilmiştir.
 
 | Kimlik | Bölüm | Değiştirilen davranış | Kırmızı kapı | Açılış |

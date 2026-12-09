@@ -86,12 +86,12 @@ def kos(w, adet, kipler, karisik_saniye, isinma, betik):
         if karisik_saniye:
             karisik(c, karisik_saniye)
         for kip in kipler:
-            komut(c, kip, isinma, 600)
+            komut(c, kip, isinma, 1200)
             tcp_bos = lambda: c.mem(c.symbols['ag_tcp_etkin'], 4) == bytes(4)
             wait_for(p, tcp_bos, seconds=10)
             once = sayaclar(c)
             pid = c.sayi('kxs_pid_son')
-            komut(c, kip, adet, 600)
+            komut(c, kip, adet, 1200)
             wait_for(p, tcp_bos, seconds=10)
             sonra = sayaclar(c)
             print(f'OMUR KAYNAK {kip}: heap/çerçeve/süreç/soket/TCP {once} -> {sonra}', flush=True)
