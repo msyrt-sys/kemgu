@@ -50,3 +50,9 @@
 ## Bölüm 9 — ARM USB
 
 - Gerçek ARM virt QEMU, xHCI ile klavye ve depoyu QMP üzerinden gösterdi. Konuk sürücüsü, mimari bağlama ve konuk sabotajı açık. Ayrıntı C26-009 kaydında.
+
+## Bölüm 10 — ARM RAMFB
+
+- ARM, DTB'den QEMU fw_cfg'yi bulur. RAMFB varsa 640×400 XRGB8888 çerçeve tamponunu kurar ve PL011 kabuk çıktısını PSF16 glifleriyle ekrana yazar.
+- C ve self-host ile QEMU KVM'de Türkçe komut, çıktı ve istemin pikselleri bağımsız PSF modeliyle eşleşti. RAMFB'siz açılışta PL011 kabuğu geçti.
+- Ön plan rengini değiştiren sabotaj iki derleyicide de piksel kâhininde kırmızı verdi.
