@@ -29,6 +29,13 @@ char *ast_string_kopyala(Arena *a, const char *kaynak, int uzunluk) {
 
 /* === Generic olusturucu === */
 
+static const char *g_kaynak_dosya = NULL;   /* [G48] */
+static const char *g_kaynak_metin = NULL;
+void ast_kaynak_ayarla(const char *dosya, const char *metin) {
+    g_kaynak_dosya = dosya;
+    g_kaynak_metin = metin;
+}
+
 Dugum *dugum_olustur(Arena *a, DugumTipi tip, int satir, int sutun) {
     if (!a) return NULL;
     Dugum *d = (Dugum *)arena_ayir_sifir(a, sizeof(Dugum));
@@ -36,6 +43,8 @@ Dugum *dugum_olustur(Arena *a, DugumTipi tip, int satir, int sutun) {
     d->tip = tip;
     d->satir = satir;
     d->sutun = sutun;
+    d->kaynak_dosya = g_kaynak_dosya;
+    d->kaynak_metin = g_kaynak_metin;
     return d;
 }
 
