@@ -3,7 +3,7 @@ kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sekto
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir };
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super, ext4_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
 
@@ -534,6 +534,7 @@ işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birles
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     eşleş k.ext2 { değer(s) => {
+        eğer s.ext4 { ver hata("ext4 salt okunur"); }
         eğer değil k.yazilabilir veya k.kesik { ver hata("ext2 salt okunur"); }
         ver tamam(doğru);
     } hiç => { } }

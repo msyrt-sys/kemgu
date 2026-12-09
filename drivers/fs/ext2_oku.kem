@@ -1,5 +1,6 @@
 // ext2 blok eşleme ve aralık okuma. Okuyucu ofseti bölüm başlangıcına göre alır.
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, ext2_grup_ofset, ext2_inode_ofset, ext2_inode };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, ext2_grup_ofset, ext2_inode_ofset, ext_inode };
+kullan drivers::fs::ext4_extent::{ ext4_extent_blok };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32 };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 
@@ -14,10 +15,10 @@ işlev ext2_tam_oku(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<d
 genel işlev ext2_inode_oku(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                              s: Ext2Super,no: tam64) -> sonuç<Ext2Inode,metin> {
     eşleş ext2_grup_ofset(s,no) { hata(e) => { ver hata(e); } tamam(g) => {
-        eşleş ext2_tam_oku(aygit,oku,g,32) { hata(e) => { ver hata(e); } tamam(b) => {
+        eşleş ext2_tam_oku(aygit,oku,g,s.tanimlayici_boyu) { hata(e) => { ver hata(e); } tamam(b) => {
             eşleş ext2_inode_ofset(s,no,b,0) { hata(e) => { ver hata(e); } tamam(ofs) => {
                 eşleş ext2_tam_oku(aygit,oku,ofs,128) { hata(e) => { ver hata(e); } tamam(kayit) => {
-                    ver ext2_inode(kayit,0);
+                    ver ext_inode(kayit,0,s.ext4,s.blok_boyu);
                 } }
             } }
         } }
@@ -41,6 +42,7 @@ işlev ext2_dolayli(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<d
 
 işlev ext2_blok_no(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        s: Ext2Super,i: Ext2Inode,sira: tam64) -> sonuç<tam64,metin> {
+    eğer s.ext4 ve (i.bayraklar&0x80000)!=0 { ver ext4_extent_blok(aygit,oku,s,i.veri,sira); }
     eğer sira < 12 { ver tamam(oku_le32(i.veri,(sira*4) olarak tam32)); }
     değişken kapasite: tam64 = (s.blok_boyu olarak tam64)/4;
     değişken n: tam64 = sira-12;

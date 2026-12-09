@@ -128,3 +128,15 @@
   RGB maskelerini ve kesik dosyanın reddini denetledi.
 - Alttan sıralama kaldırılınca iki kâhin de 24 bit ekranı reddetti.
   Kaynak geri alındı.
+
+## 12. ext4 salt okunur
+
+- `bagla ext4 bölüm /mnt/ad` x86'da ext4'ü salt okunur bağlar.
+  Sürücü, extent düğümlerini gezer ve 64 bit grup tanımlayıcıları
+  ile yüksek blok adreslerini okur.
+- C ve self-host QEMU konukları derinliği 1 olan extent ağacındaki
+  17.408 baytlık seyrek dosyayı `debugfs` ile aynı okudu. Yazma
+  reddedildi ve disk özeti eşit kaldı. Sentetik kapı 32 bit üstündeki
+  düğüm ve veri adreslerini ayrıca sınadı.
+- İç düğümlere iniş kapatılınca iki kâhin de dosya karşılaştırmasında
+  kırmızıya döndü. Kaynak geri alındı.

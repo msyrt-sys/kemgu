@@ -282,12 +282,14 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
     dizi_yaz(d.aygitlar,indeks,a);
     ver r;
 }
-işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal,ext4: mantıksal) -> sonuç<mantıksal,metin> {
     eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
     değişken a: KvExt2Aygit = KvExt2Aygit {disk:*d,indeks:indeks,bas:p.bas,adet:p.adet};
     eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
         eğer yazilabilir ve oku_le16(b,58)!=1 { ver hata("ext2 temiz degil"); }
-        eşleş ext2_super(b,p.adet*512) { hata(e) => { ver hata(e); } tamam(s) => {
+        değişken fs: sonuç<Ext2Super,metin> = ext2_super(b,p.adet*512);
+        eğer ext4 { fs=ext4_super(b,p.adet*512); }
+        eşleş fs { hata(e) => { ver hata(e); } tamam(s) => {
             eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s,2) { hata(e) => { ver hata(e); } tamam(kok) => {
                 eğer kok.kip!=0x4000 { ver hata("ext2 kok dizin degil"); }
                 değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
@@ -302,7 +304,7 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
         } }
     } }
 }
-işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal,ext4: mantıksal) -> sonuç<mantıksal,metin> {
     değişken n: tam32 = kd_bosluk(arg);
     değişken kaynak: metin = kd_bas(arg,n);
     değişken hedef: metin = kd_kalan(arg,n);
@@ -335,7 +337,7 @@ işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal
                                 ver hata("ext2 bolum zaten bagli");
                             }
                         }
-                        ver kd_ext2_kur(d,i,p,k,hedef,yazilabilir);
+                        ver kd_ext2_kur(d,i,p,k,hedef,yazilabilir,ext4);
                     }
                 }
             } }
@@ -5495,8 +5497,9 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
-        eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru); }
-        eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış); }
+        eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,yanlış); }
+        eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,yanlış); }
+        eğer bm_esit(kd_bas(arg,n),"ext4") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,doğru); }
         eğer (değil bm_esit(kd_bas(arg,n),"--yazilabilir") ve değil bm_esit(kd_bas(arg,n),"yaz")) veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
         ver kd_yazilabilir(d,kd_kalan(arg,n));
     }

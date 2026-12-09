@@ -5,6 +5,7 @@ genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Di
                          s: Ext2Super,dugum: Ext2Inode,ad: metin) -> sonuç<Dizi<Ext2Girdi>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;
     eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
+    eğer s.ext4 ve (dugum.bayraklar&0x1000)!=0 { ver hata("ext4 dir_index desteklenmiyor"); }
     eğer dugum.boyut<=0 veya dugum.boyut%boy!=0 { ver hata("ext2 dizin boyu"); }
     değişken xs: Dizi<Ext2Girdi> = [];
     değişken ofs: tam64 = 0;

@@ -23,7 +23,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"mkdir",aciklama:"mkdir <yol> dizin oluşturur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rmdir",aciklama:"rmdir <yol> boş dizini kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diskler",aciklama:"diskler aygıtları ve bölümleri listeler."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. x86 ext2-rw ile yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bagla",aciklama:"bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. x86 ext2-rw ile yazar ve ext4 ile salt okunur bağlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sync",aciklama:"sync bekleyen disk yazılarını tamamlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"saat",aciklama:"saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"calistir",aciklama:"calistir <yol> [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur."});

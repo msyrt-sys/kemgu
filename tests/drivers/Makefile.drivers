@@ -407,3 +407,11 @@ calistir_dalga29_bmp:
 _calistir_dalga29_bmp: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/bmp_test.kem
 	@bash tests/drivers/dalga29_x86.sh bmp
+
+.PHONY: calistir_dalga29_ext4 _calistir_dalga29_ext4
+calistir_dalga29_ext4:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ext4
+
+_calistir_dalga29_ext4: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/ext4_extent_test.kem tests/drivers/fs/ext2_buyuk_test.kem
+	@bash tests/drivers/dalga29_x86.sh ext4
