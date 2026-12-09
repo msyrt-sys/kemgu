@@ -20026,6 +20026,42 @@ işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
     }
     ver 0;
 }
+// [C27-001] İçe aktarılan generic işlevin `fg_*` kaydı (turbofish arite denetimi,
+// `tf_fg`). Yalnız `fn_*` imzaları taşınıyordu → `kimlik::<tam32>(x)` hem seçili
+// (`kimlik`) hem nitelikli (`m::kimlik`) biçimde sahte T044 alıyordu (C kabul eder).
+// Param adları `gp_ad`/`gp_bl`'ye YENİDEN TABANLANIR; düğümler taşınamaz: dönüş
+// tipi düğümü -1 (`tf_tip_coz` "?" → denetim atlanır), `fg_nd` -2 (`aktif_fn`
+// ile asla eşleşmez — -1 kök durumunda eşleşebilirdi).
+işlev capraz_generic_tasi(p: &değişken Ayr, mp: &değişken Ayr, onek: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(mp.fg_ad) {
+        değişken ad: metin = dizi_al(mp.fg_ad, i);
+        değişken k: tam32 = 0;
+        iken k < 2 {
+            değişken anahtar: metin = ad;
+            eğer k == 1 { anahtar = metin_birlestir(metin_birlestir(onek, "."), ad); }
+            eğer fg_bul(p, anahtar) < 0 {
+                değişken gb: tam32 = dizi_al(mp.fg_gb, i);
+                değişken gs: tam32 = dizi_al(mp.fg_gs, i);
+                dizi_ekle(p.fg_ad, anahtar);
+                dizi_ekle(p.fg_gb, dizi_boyut(p.gp_ad));
+                dizi_ekle(p.fg_gs, gs);
+                dizi_ekle(p.fg_dn, 0 - 1);
+                dizi_ekle(p.fg_nd, 0 - 2);
+                değişken j: tam32 = 0;
+                iken j < gs {
+                    dizi_ekle(p.gp_ad, dizi_al(mp.gp_ad, gb + j));
+                    eğer gb + j < dizi_boyut(mp.gp_bl) { dizi_ekle(p.gp_bl, dizi_al(mp.gp_bl, gb + j)); }
+                    değilse { dizi_ekle(p.gp_bl, ""); }
+                    j = j + 1;
+                }
+            }
+            k = k + 1;
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev gizli_alan_tasi(p: &değişken Ayr, yad: metin, ys: Dizi<metin>, als: Dizi<metin>) -> tam32 {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(ys) {
@@ -20269,6 +20305,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     // Ayr'inde koşulur (indeksler orada doğru), sonra capraz_imza_tasi taşır.
     nitelikli_imza_topla(&değişken mp, mkok, son_segment(modul_yol));
     capraz_imza_tasi(p, &değişken mp);
+    capraz_generic_tasi(p, &değişken mp, son_segment(modul_yol));   // [C27-001]
     dizi_ekle(p.yuklu_mod, son_segment(modul_yol));   // [D-824]
     değişken cb: tam32 = dizi_al(mp.a_cb, mkok);
     değişken cs: tam32 = dizi_al(mp.a_cs, mkok);
