@@ -58,6 +58,17 @@ for f in *.kem; do
         done < "$W/$b.dep"
         nk=$("$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' | command grep -c $'\tarayuz$')
         [ "$nk" -gt 0 ] || continue
+        # [D-929] Red MODÜLÜN KENDİ gövdesinden geliyorsa (G48 fikstürü) arayüz yolunun kabul etmesi
+        # loud→silent DEĞİLDİR: ayrık derlemede o modülün KENDİ birimi reddedilir. Yalnız arayüz yolu
+        # kabul ettiğinde sorulur; bağımlı modül tek başına `--check`ten geçiyorsa kırmızı korunur.
+        govde_red=0
+        while IFS=$'\t' read -r _y dosya _k; do
+            dosya="${dosya%$'\r'}"; [ -n "$dosya" ] || continue
+            "$KOK/$KEMGU" --check "$dosya" > /dev/null 2>&1 || govde_red=1
+        done < "$W/$b.dep"
+        if [ $govde_red -eq 1 ] && "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
+            echo "  ⚪ $b: red bağımlı modülün KENDİ biriminde (ayrık derlemede orada reddedilir)"; continue
+        fi
         negatif=$((negatif+1))
         if "$KOK/$KEMGU" --check --arayuz-dizini "$AY" "$f" > /dev/null 2>&1; then
             echo "  🔴 $b: kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
