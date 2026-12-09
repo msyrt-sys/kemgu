@@ -1,21 +1,35 @@
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_girdi };
+kullan drivers::fs::ext4_htree::{ ext4_dx_yapraklar };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_girdi_aranan };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_baglanti };
 
 genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                          s: Ext2Super,dugum: Ext2Inode,ad: metin) -> sonuç<Dizi<Ext2Girdi>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;
     eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
-    eğer s.ext4 ve (dugum.bayraklar&0x1000)!=0 { ver hata("ext4 dir_index desteklenmiyor"); }
     eğer dugum.boyut<=0 veya dugum.boyut%boy!=0 { ver hata("ext2 dizin boyu"); }
     değişken xs: Dizi<Ext2Girdi> = [];
-    değişken ofs: tam64 = 0;
-    iken ofs<dugum.boyut {
+    değişken yapraklar: Dizi<tam64> = [];
+    değişken indeksli: mantıksal=s.ext4 ve (dugum.bayraklar&0x1000)!=0;
+    eğer indeksli {
+        eşleş ext4_dx_yapraklar(aygit,oku,s,dugum) {
+            hata(e) => { ver hata(e); } tamam(v) => { yapraklar=v; }
+        }
+    }
+    değişken aranan: metin="";
+    eğer indeksli { aranan=ad; }
+    değişken blok: tam64=0;
+    değişken adet: tam64=dugum.boyut/boy;
+    eğer indeksli { adet=dizi_boyut(yapraklar) olarak tam64; }
+    iken blok<adet {
+        değişken mantiksal: tam64=blok;
+        eğer indeksli { mantiksal=dizi_al(yapraklar,blok olarak tam32); }
+        değişken ofs: tam64=mantiksal*boy;
         eşleş ext2_oku(aygit,oku,s,dugum,ofs,s.blok_boyu) {
             hata(e) => { ver hata(e); }
             tamam(b) => {
                 değişken i: tam32 = 0;
                 iken i<s.blok_boyu {
-                    eşleş ext2_girdi(s,b,i) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eşleş ext2_girdi_aranan(s,b,i,aranan) { hata(e) => { ver hata(e); } tamam(g) => {
                         i=g.sonraki;
                         eğer g.inode!=0 {
                             eğer metin_uzunluk(ad)==0 { dizi_ekle(xs,g); }
@@ -25,7 +39,7 @@ genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Di
                 }
             }
         }
-        ofs=ofs+boy;
+        blok=blok+1;
     }
     ver tamam(xs);
 }

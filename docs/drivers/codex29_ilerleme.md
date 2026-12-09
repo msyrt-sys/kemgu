@@ -265,3 +265,14 @@ kaynak geri alındı.
   piksel eşleşti. Q ile çıkış korundu.
 - Sarı imleç eflatuna çevrilince iki kâhin ilk fare konumunda ekranı
   reddetti. Kaynak geri alındı.
+
+## Ek 3. ext4 HTree
+
+- `dir_index` dizinleri kök ve iç dx düğümlerinden yapraklara
+  doğru okunur. Düğüm ve yaprak ofsetleri, sayaçlar ve döngüler
+  denetlenir. Ad aramasında eşleşmeyen kayıtlar metne çevrilmez.
+- C ve self-host QEMU'da `debugfs` ile 370 dizin girdisi ve dört
+  dosya karşılaştırıldı. Dosyalardan biri iç düğümlü ikinci indeks
+  ağacından geldi. Eksik ad hata verdi.
+- İlk indeks girdisi atlanınca her iki konuk 370 yerine 329 ad
+  listeledi. Kaynak geri alındı.

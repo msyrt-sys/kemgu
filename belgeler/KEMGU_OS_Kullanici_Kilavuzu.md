@@ -683,6 +683,15 @@ df /mnt/dort
 du /mnt/dort/dal
 ```
 
+İndeksli ext4 dizinleri de salt okunur listelenir.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_htree_kahin.py -->
+```text
+bagla ext4 nvme0p1 /mnt/dx
+ls /mnt/dx/kalabalik
+cat /mnt/dx/derin/kisa.txt
+```
+
 ### Kabuk dili
 
 `>` dosyayı değiştirir, `>>` sonuna ekler, `<` dosyayı girdi

@@ -139,6 +139,10 @@ genel işlev ext_inode(b: Dizi<dtam8>,ofs: tam32,ext4: mantıksal,blok: tam32) -
 }
 
 genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {
+    ver ext2_girdi_aranan(s,b,ofs,"");
+}
+
+genel işlev ext2_girdi_aranan(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,aranan: metin) -> sonuç<Ext2Girdi,metin> {
     eğer ofs < 0 veya ofs >= s.blok_boyu veya (ofs&3)!=0 veya değil bayt_sinirda(b,ofs,8) {
         ver hata("ext2 kisa dizin kaydi");
     }
@@ -156,6 +160,16 @@ genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Gi
         değişken c: tam32 = oku_u8(b,ofs+8+i);
         eğer c==0 veya c==47 { ver hata("ext2 dizin adi"); }
         i=i+1;
+    }
+    // Büyük dizinde yalnız aranan ad için UTF-8 metni ayır.
+    eğer metin_uzunluk(aranan)>0 {
+        değişken ayni: mantıksal=metin_uzunluk(aranan)==n;
+        i=0;
+        iken ayni ve i<n {
+            ayni=(metin_bayt(aranan,i) olarak dtam8)==dizi_al(b,ofs+8+i);
+            i=i+1;
+        }
+        eğer değil ayni { ver tamam(Ext2Girdi {inode:0,ad:"",sonraki:ofs+kayit}); }
     }
     değişken ad: metin = utf8_kodla(utf8_bayt_coz(b,ofs+8,n));
     // Geçersiz UTF-8 adlar başka bir dosyanın adıyla eşleştirilmez.
