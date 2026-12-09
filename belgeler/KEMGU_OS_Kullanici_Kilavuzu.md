@@ -419,7 +419,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
+| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |

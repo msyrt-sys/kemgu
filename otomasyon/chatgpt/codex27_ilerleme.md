@@ -94,3 +94,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   kapısı da uygulama dönüşünü çalıştırır.
 - Çıkış portuna 1 ekleyen sabotaj, beklenen eşten yanıt alınamadığı için
   iki turda da kırmızı verdi. Kaynak geri alındı.
+
+## 10 — Arayüz sayaçları
+
+- ag istatistik, lo ve etkin eth0 için alınan/gönderilen paket, bayt ve
+  alım hatalarını gösterir.
+- calistir_dalga27_istatistik ile iki derleyicide QMP sayacı ve Ethernet
+  pcap baytları eşleşti. Yanlış IPv4 sağlaması hata sayacını bir artırdı.
+  Döngü arayüzü bir ping için iki paket ve 148 bayt kaydetti.
+- Gönderilen paket sütununa alınan paketleri yazan sabotaj, iki kâhini
+  kırmızıya döndürdü. Kaynak geri alındı.

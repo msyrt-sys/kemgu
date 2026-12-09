@@ -211,3 +211,9 @@ calistir_dalga27_sohbet:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_sohbet
 _calistir_dalga27_sohbet: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga27_x86.sh sohbet
+
+.PHONY: calistir_dalga27_istatistik _calistir_dalga27_istatistik
+calistir_dalga27_istatistik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_istatistik
+_calistir_dalga27_istatistik: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga27_x86.sh istatistik

@@ -3265,8 +3265,31 @@ işlev ag_rota_komut(arg: metin) -> sonuç<mantıksal,metin> {
     } }
 }
 
+işlev ag_istatistik_satir(ad: metin,a: AgArayuz,hata_sayisi: tam64) -> metin {
+    değişken s: metin = kd_tamsayi(metin_birlestir("AG ISTATISTIK ",ad),a.rx);
+    s=kd_tamsayi(kd_tamsayi(kd_tamsayi(s,a.tx),a.rx_bayt),a.tx_bayt);
+    ver kd_tamsayi(s,hata_sayisi);
+}
+işlev ag_istatistik() -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer ag_bar!=0 { ag_al(); }
+        ekran_cift_yaz("AG ISTATISTIK arayuz rx tx rx_bayt tx_bayt rx_hata");
+        ekran_cift_yaz(ag_istatistik_satir("lo",ag_durumu(doğru),0));
+        eğer ag_bar!=0 {
+            değişken ar: AgArayuz = ag_durumu(yanlış);
+            değişken h: tam64 = ar.atilan;
+            eğer ag_l3_alan!=0 {
+                değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
+                h=h+(*l).kisa+(*l).saglama_hatasi;
+            }
+            ekran_cift_yaz(ag_istatistik_satir("eth0",ar,h));
+        }
+        ver tamam(doğru);
+    }
+}
 işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
     güvensiz {
+        eğer bm_esit(arg,"istatistik") { ver ag_istatistik(); }
         eğer bm_esit(arg,"lo") {
             değişken ar: AgArayuz = ag_durumu(doğru);
             ekran_cift_yaz(kd_tamsayi(kd_tamsayi("lo 127.0.0.1/8 rx tx",ar.rx),ar.tx)); ver tamam(doğru);

@@ -26,6 +26,9 @@ tur() (
         sohbet)
             python3 tests/qemu/surec_elf.py "$w/sohbet.elf" --derleyici "$derleyici" --kaynak test/kullanici/sohbet.kem
             python3 tests/qemu/dalga27_sohbet_kahin.py "$w" ;;
+        istatistik)
+            python3 tests/qemu/surec_elf.py "$w/ping.elf" --derleyici "$derleyici" --kaynak test/kullanici/ping.kem
+            python3 tests/qemu/dalga27_istatistik_kahin.py "$w" ;;
         *) printf 'Bilinmeyen Dalga 27 kapısı: %s\n' "$senaryo" >&2; exit 2 ;;
     esac
 )
