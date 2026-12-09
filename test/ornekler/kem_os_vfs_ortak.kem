@@ -1,7 +1,7 @@
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
 kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
-kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
+kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz };
 kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -1675,16 +1675,30 @@ işlev kd_arsiv_kaynak(d: &değişken KabukDisk,dst: KabukYol,girdi: metin,plan:
 }
 işlev kd_arsiv_olustur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
-        eğer dizi_boyut(args)<2 { ver hata("arsiv olustur <dosya.tar> <kaynak> ..."); }
-        eşleş kd_mutlak(d.cwd,dizi_al(args,0)) { hata(e) => { ver hata(e); } tamam(m) => {
+        eğer dizi_boyut(args)<2 { ver hata("arsiv olustur <dosya.tar|.zip> <kaynak> ..."); }
+        değişken ad: metin=dizi_al(args,0);
+        değişken n: tam32=metin_uzunluk(ad);
+        değişken zip: mantıksal=n>=4 ve bm_esit(metin_kes(ad,n-4,4),".zip");
+        değişken sikistir: mantıksal=yanlış;
+        değişken ilk: tam32=1;
+        eğer zip ve (bm_esit(dizi_al(args,1),"--deflate") veya bm_esit(dizi_al(args,1),"--sakli")) {
+            sikistir=bm_esit(dizi_al(args,1),"--deflate"); ilk=2;
+        }
+        eğer ilk>=dizi_boyut(args) { ver hata("arsiv kaynak gerekli"); }
+        eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
             eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(dst) => {
                 değişken plan: KdArsivPlan = KdArsivPlan {toplam:1024,uyeler:[]};
-                değişken i: tam32 = 1;
+                değişken i: tam32 = ilk;
                 iken i<dizi_boyut(args) {
                     eşleş kd_arsiv_kaynak(d,dst,dizi_al(args,i),&değişken plan) {
                         hata(e) => { ver hata(e); } tamam(v) => { }
                     }
                     i=i+1;
+                }
+                eğer zip {
+                    eşleş zip_yaz(plan.uyeler,sikistir,65536) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                        ver kd_mutasyon(d,dst,FatYazIslem::Yaz(b));
+                    } }
                 }
                 eşleş tar_yaz(plan.uyeler,65536) { hata(e) => { ver hata(e); } tamam(b) => {
                     ver kd_mutasyon(d,dst,FatYazIslem::Yaz(b));

@@ -238,3 +238,14 @@
 - `calistir_x86_usb_cikar_tak` tuş tüketiminde zaman aşımına uğradı.
   `calistir_x86_erken_gop` geçmiş görseliyle eşleşmedi. Bu iki
   kapı ayrı tekrar ölçümüne alındı.
+
+## Ek 3. ZIP yazma
+
+- `arsiv olustur hedef.zip [--sakli|--deflate] kaynak...` ZIP
+  yerel başlıklarını, merkez dizini ve CRC32 alanlarını yazar.
+  Saklı kip varsayılandır. Deflate, gzip'in sabit Huffman
+  kodlayıcısını paylaşır.
+- C ve self-host x86 QEMU turlarında çıkan dosyalar `unzip`,
+  Python `zipfile` ve ham `zlib` ile karşılaştırıldı. Boş üye
+  ve yinelenen ad da sınandı. Yazılan CRC bir bit değişince
+  `unzip` iki arşivi reddetti. Kaynak geri alındı.
