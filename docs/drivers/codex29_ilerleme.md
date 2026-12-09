@@ -175,3 +175,14 @@
   doğruladı.
 - Desen eşleşmesi zorla kapatılınca iki kâhin ilk kolun beklenen
   çıktısını alamadı. Kaynak geri alındı.
+
+## 16. ARM ext2 yazma, gzip ve tar
+
+- ARM'da `bagla ext2-rw` temiz ext2 bölümünde dosya ve dizin
+  oluşturmayı, yazmayı ve silmeyi mevcut işlem planı ve VirtIO
+  eşitlemesiyle yapar. Aynı bölüm eşzamanlı yazılabilir bağlanamaz.
+- ARM `gzip`, `gzip_ac` ile USTAR ve tar.gz kabuk komutları eklendi.
+  C ve self-host QEMU diskleri `e2fsck -fn`, `debugfs`, Python
+  `gzip` ve `tarfile` ile doğrulandı. Bozuk CRC reddedildi.
+- Sektör yazma hizası bozulunca iki tur dizin oluşturma adımında
+  kırmızıya döndü. Kaynak geri alındı.
