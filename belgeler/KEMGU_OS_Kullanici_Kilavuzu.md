@@ -634,6 +634,14 @@ fark ilk.txt ikinci.txt
 ara -niv alpha ara.txt
 ```
 
+İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
+taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_fark_r_kahin.py -->
+```text
+fark -r sol sag > /diskler/usb0p2/agac.txt
+```
+
 ### Çalma ve ekran
 
 AC97 bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
@@ -914,7 +922,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
-| `fark` | fark &lt;ilk&gt; &lt;ikinci&gt; iki dosyanın birleşik farkını gösterir. |
+| `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |
 | `ara` | ara [-niv] &lt;desen&gt; [dosya] eşleşen satırları gösterir. |
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
 | `merhaba` | merhaba uygulaması ELF yürütme örneğidir. |

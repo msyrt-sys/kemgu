@@ -137,7 +137,7 @@ işlev diff_birlesik(a: Dizi<MtSatir>,b: Dizi<MtSatir>,ds: Dizi<DiffDegisim>,ad_
     ver doğru;
 }
 
-işlev diff_kos(a: Dizi<MtSatir>,b: Dizi<MtSatir>,birlesik: mantıksal,ad_a: metin,ad_b: metin) -> tam64 {
+işlev diff_kos(a: Dizi<MtSatir>,b: Dizi<MtSatir>,birlesik: mantıksal,ad_a: metin,ad_b: metin,baslik: metin) -> tam64 {
     değişken na: tam32=dizi_boyut(a);
     değişken nb: tam32=dizi_boyut(b);
     değişken boy: tam64=(4*(na+1)*(nb+1)) olarak tam64;
@@ -148,6 +148,7 @@ işlev diff_kos(a: Dizi<MtSatir>,b: Dizi<MtSatir>,birlesik: mantıksal,ad_a: met
     değişken ds: Dizi<DiffDegisim> = diff_degisimler(a,b,p);
     mt_iade(p);
     eğer dizi_boyut(ds)==0 { ver mt_bitir(0); }
+    eğer metin_uzunluk(baslik)>0 ve (değil mt_yaz(baslik) veya değil mt_bayt_yaz(10)) { ver mt_hata("HATA fark yazma"); }
     eğer birlesik {
         eğer değil diff_birlesik(a,b,ds,ad_a,ad_b) { ver mt_hata("HATA diff yazma"); }
     } değilse {
@@ -158,26 +159,161 @@ işlev diff_kos(a: Dizi<MtSatir>,b: Dizi<MtSatir>,birlesik: mantıksal,ad_a: met
     ver mt_bitir(1);
 }
 
+işlev fark_satirlar(yol: metin,p: tam64) -> sonuç<Dizi<MtSatir>,metin> {
+    değişken fd: tam64=mt_fd(yol);
+    eğer fd<0 { ver hata("HATA diff dosya"); }
+    değişken r: sonuç<Dizi<MtSatir>,metin> = mt_liste(fd,p,DIFF_SATIR);
+    eğer fd>0 { sis_kapat(fd); }
+    ver r;
+}
+işlev fark_dosya(ad_a: metin,ad_b: metin,birlesik: mantıksal,baslik: metin,p: tam64) -> tam64 {
+    eğer mt_arg_esit(ad_a,"-") ve mt_arg_esit(ad_b,"-") { ver mt_hata("HATA diff dosya"); }
+    eşleş fark_satirlar(ad_a,p) {
+        hata(e) => { ver mt_hata(e); }
+        tamam(a) => {
+            değişken r: tam64=2;
+            eşleş fark_satirlar(ad_b,p) {
+                hata(e) => { r=mt_hata(e); }
+                tamam(b) => {
+                    r=diff_kos(a,b,birlesik,ad_a,ad_b,baslik);
+                    için satir: b { mt_iade(satir.adres); }
+                }
+            }
+            için satir: a { mt_iade(satir.adres); }
+            ver r;
+        }
+    }
+}
+
+yapı FarkGirdi { ad: metin; dizin: mantıksal; }
+işlev fark_ad(p: tam64,n: tam64) -> metin {
+    değişken deger: tam64=mt_ayir(n+1);
+    eğer deger==0 { ver ""; }
+    mt_kopyala(deger,p,n);
+    sis_bayt_koy(deger+n,0);
+    ver sis_dize(deger);
+}
+işlev fark_ad_karsilastir(a: metin,b: metin) -> tam32 {
+    ver mt_karsilastir(sis_metin_adres(a),metin_uzunluk(a) olarak tam64,
+                       sis_metin_adres(b),metin_uzunluk(b) olarak tam64) olarak tam32;
+}
+işlev fark_yol(yol: metin,ad: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(yol);
+    eğer n>0 ve metin_bayt(yol,n-1)==47 { ver metin_birlestir(yol,ad); }
+    ver metin_birlestir(metin_birlestir(yol,"/"),ad);
+}
+işlev fark_dizin_satirlari(fd: tam64,p: tam64) -> sonuç<Dizi<FarkGirdi>,metin> {
+    değişken xs: Dizi<FarkGirdi> = [];
+    değişken n: tam64=sis_dizin_oku(fd,p,4096);
+    iken n>0 {
+        değişken bas: tam64=0;
+        değişken i: tam64=0;
+        iken i<n {
+            eğer sis_bayt_al(p+i)==10 {
+                eğer i==bas veya dizi_boyut(xs)>=512 { ver hata("HATA fark dizin siniri"); }
+                değişken diz: mantıksal=sis_bayt_al(p+i-1)==47;
+                değişken boy: tam64=i-bas;
+                eğer diz { boy=boy-1; }
+                değişken ad: metin=fark_ad(p+bas,boy);
+                eğer metin_uzunluk(ad)==0 { ver hata("HATA fark dizin adi"); }
+                değişken g: FarkGirdi=FarkGirdi {ad:ad,dizin:diz};
+                değişken j: tam32=dizi_boyut(xs);
+                dizi_ekle(xs,g);
+                iken j>0 ve fark_ad_karsilastir(dizi_al(xs,j-1).ad,ad)>0 {
+                    dizi_yaz(xs,j,dizi_al(xs,j-1));
+                    j=j-1;
+                }
+                dizi_yaz(xs,j,g);
+                bas=i+1;
+            }
+            i=i+1;
+        }
+        eğer bas!=n { ver hata("HATA fark kesik dizin girdisi"); }
+        n=sis_dizin_oku(fd,p,4096);
+    }
+    eğer n<0 { ver hata("HATA fark dizin okuma"); }
+    ver tamam(xs);
+}
+işlev fark_dizin_listele(yol: metin,p: tam64) -> sonuç<Dizi<FarkGirdi>,metin> {
+    değişken fd: tam64=sis_ac(yol,16);
+    eğer fd<0 { ver hata("HATA fark -r iki dizin gerekli"); }
+    değişken r: sonuç<Dizi<FarkGirdi>,metin> = fark_dizin_satirlari(fd,p);
+    sis_kapat(fd);
+    ver r;
+}
+işlev fark_tek_girdi(yol: metin,ad: metin) -> mantıksal {
+    ver mt_yaz("Only in ") ve mt_yaz(yol) ve mt_yaz(": ") ve mt_yaz(ad) ve mt_bayt_yaz(10);
+}
+işlev fark_tur(a: metin,ad: mantıksal,b: metin) -> mantıksal {
+    değişken ak: metin="a regular file"; değişken bk: metin="a directory";
+    eğer ad { ak="a directory"; bk="a regular file"; }
+    ver mt_yaz("File ") ve mt_yaz(a) ve mt_yaz(" is ") ve mt_yaz(ak) ve mt_yaz(" while file ")
+       ve mt_yaz(b) ve mt_yaz(" is ") ve mt_yaz(bk) ve mt_bayt_yaz(10);
+}
+işlev fark_dizin_es(a: metin,b: metin,p: tam64,birlesik: mantıksal,derin: tam32) -> tam64 {
+    eğer derin>32 { ver mt_hata("HATA fark dizin derinligi"); }
+    eşleş fark_dizin_listele(a,p) { hata(e) => { ver mt_hata(e); } tamam(xs) => {
+        eşleş fark_dizin_listele(b,p) { hata(e) => { ver mt_hata(e); } tamam(ys) => {
+            ver fark_dizin_gez(a,b,p,birlesik,derin,xs,ys);
+        } }
+    } }
+}
+işlev fark_dizin_gez(a: metin,b: metin,p: tam64,birlesik: mantıksal,derin: tam32,
+                      xs: Dizi<FarkGirdi>,ys: Dizi<FarkGirdi>) -> tam64 {
+    değişken i: tam32=0; değişken j: tam32=0;
+    değişken n: tam32=dizi_boyut(xs); değişken m: tam32=dizi_boyut(ys);
+    değişken kod: tam64=0;
+    iken i<n veya j<m {
+        değişken k: tam32=0;
+        eğer i==n { k=1; } değilse eğer j==m { k=-1; }
+        değilse { k=fark_ad_karsilastir(dizi_al(xs,i).ad,dizi_al(ys,j).ad); }
+        eğer k<0 {
+            eğer değil fark_tek_girdi(a,dizi_al(xs,i).ad) { ver mt_hata("HATA fark yazma"); }
+            kod=1; i=i+1;
+        } değilse eğer k>0 {
+            eğer değil fark_tek_girdi(b,dizi_al(ys,j).ad) { ver mt_hata("HATA fark yazma"); }
+            kod=1; j=j+1;
+        } değilse {
+            değişken x: FarkGirdi=dizi_al(xs,i); değişken y: FarkGirdi=dizi_al(ys,j);
+            değişken ax: metin=fark_yol(a,x.ad); değişken by: metin=fark_yol(b,y.ad);
+            değişken r: tam64=0;
+            eğer x.dizin ve y.dizin { r=fark_dizin_es(ax,by,p,birlesik,derin+1); }
+            değilse eğer x.dizin!=y.dizin {
+                eğer değil fark_tur(ax,x.dizin,by) { ver mt_hata("HATA fark yazma"); }
+                r=1;
+            } değilse {
+                değişken komut: metin="diff -r ";
+                eğer birlesik { komut="diff -ru "; }
+                değişken satir: metin=metin_birlestir(metin_birlestir(komut,ax),metin_birlestir(" ",by));
+                r=fark_dosya(ax,by,birlesik,satir,p);
+            }
+            eğer r==2 { ver 2; }
+            eğer r==1 { kod=1; }
+            i=i+1; j=j+1;
+        }
+    }
+    ver mt_bitir(kod);
+}
+
 işlev fark_main(argc: tam64,argv: tam64,varsayilan: mantıksal) -> tam64 {
     değişken i: tam64=1;
     değişken birlesik: mantıksal=varsayilan;
-    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"-u") { birlesik=doğru; i=i+1; }
-    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"--") { i=i+1; }
-    eğer argc!=i+2 { ver mt_hata("HATA fark [-u] ilk ikinci"); }
-    değişken ad_a: metin=sis_argv(argv,i);
-    değişken ad_b: metin=sis_argv(argv,i+1);
-    değişken x: tam64=mt_fd(ad_a);
-    değişken y: tam64=mt_fd(ad_b);
-    eğer x<0 veya y<0 veya (x==0 ve y==0) { ver mt_hata("HATA diff dosya"); }
+    değişken dizin: mantıksal=yanlış;
+    değişken secenek: mantıksal=doğru;
+    iken i<argc ve secenek {
+        değişken ad: metin=sis_argv(argv,i);
+        eğer mt_arg_esit(ad,"--") { i=i+1; secenek=yanlış; }
+        değilse eğer mt_arg_esit(ad,"-u") { birlesik=doğru; i=i+1; }
+        değilse eğer mt_arg_esit(ad,"-r") { dizin=doğru; i=i+1; }
+        değilse { secenek=yanlış; }
+    }
+    eğer argc!=i+2 { ver mt_hata("HATA fark [-u] [-r] ilk ikinci"); }
+    değişken a: metin=sis_argv(argv,i); değişken b: metin=sis_argv(argv,i+1);
     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
     eğer p==0 { ver mt_hata("HATA diff bellek"); }
-    eşleş mt_liste(x,p,DIFF_SATIR) {
-        hata(e) => { ver mt_hata(e); }
-        tamam(a) => {
-            eşleş mt_liste(y,p,DIFF_SATIR) {
-                hata(e) => { ver mt_hata(e); }
-                tamam(b) => { ver diff_kos(a,b,birlesik,ad_a,ad_b); }
-            }
-        }
-    }
+    değişken r: tam64=0;
+    eğer dizin { r=fark_dizin_es(a,b,p,birlesik,0); }
+    değilse { r=fark_dosya(a,b,birlesik,"",p); }
+    mt_iade(p);
+    ver r;
 }

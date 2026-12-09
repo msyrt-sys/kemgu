@@ -276,3 +276,13 @@ kaynak geri alındı.
   ağacından geldi. Eksik ad hata verdi.
 - İlk indeks girdisi atlanınca her iki konuk 370 yerine 329 ad
   listeledi. Kaynak geri alındı.
+
+## Ek 4. Dizin farkı
+
+- `fark -r` alt dizinleri ad sırasıyla gezer ve değişen
+  dosyalar için birleşik çıktı üretir.
+- C ve self-host QEMU'da iki düzeyli dosya ağacı GNU
+  `diff -ru` ile karşılaştırıldı. Tek taraftaki adlar,
+  dosya/dizin tür farkı ve 0, 1, 2 çıkış kodları doğrulandı.
+- Alt dizine iniş kapatılınca her iki kâhinde birleşik hunk
+  eksik kaldı. Kaynak geri alındı.

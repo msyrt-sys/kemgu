@@ -104,7 +104,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"uniq",aciklama:"uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"grep",aciklama:"grep <desen> düzenli ifadeyle eşleşen satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"diff",aciklama:"diff [-u] <ilk> <ikinci> iki dosyadaki satır farklarını gösterir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"fark",aciklama:"fark <ilk> <ikinci> iki dosyanın birleşik farkını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"fark",aciklama:"fark [-r] <ilk> <ikinci> birleşik farkı, -r ile alt dizinleri gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ara",aciklama:"ara [-niv] <desen> [dosya] eşleşen satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"teshis",aciklama:"teshis kabuk ve aygıt tanı bilgilerini işler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"merhaba",aciklama:"merhaba uygulaması ELF yürütme örneğidir."});

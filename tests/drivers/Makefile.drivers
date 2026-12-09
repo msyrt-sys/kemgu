@@ -493,3 +493,12 @@ _calistir_dalga29_htree: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga29_x86.sh htree
 
 _test_dalga29: _calistir_dalga29_htree
+
+.PHONY: calistir_dalga29_fark_r _calistir_dalga29_fark_r
+calistir_dalga29_fark_r:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_fark_r
+
+_calistir_dalga29_fark_r: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga29_x86.sh fark_r
+
+_test_dalga29: _calistir_dalga29_fark_r
