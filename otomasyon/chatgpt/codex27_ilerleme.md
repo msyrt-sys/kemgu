@@ -178,3 +178,6 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - C/self-host, gerçek ARP/ICMP pcap'i, yerel HTTP 200/302/404, sabit ve
   parçalı gövde kâhini, FAT32 dosya baytları ve 404 sonrası eksik dosya
   doğrulandı. Her iki konuğun telinde yalnız iki fiziksel ping görüldü.
+
+ARM ek ağ kapısı, iki derleyicide aynı yerel Ethernet kâhini üzerinden
+DHCP ve `dalga.test` DNS A sorgusunu da doğruladı.
