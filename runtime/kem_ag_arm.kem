@@ -1,18 +1,19 @@
 // ARM virtio-mmio yalnız çerçeve taşır. İki mimari aynı tel ayrıştırıcılarını ve zamanlayıcıları çağırır.
 kullan drivers::ag::arayuz::{ AgArayuz };
-kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8 };
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_ip_oku };
 kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac };
 kullan drivers::ag::arp::{ arp_yaz, arp_bul };
-kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik };
+kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
 kullan drivers::ortak::bayt::{ bayt_sifir } olarak a_bayt;
 
 yapı ArmAg {
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
-    tcp_rx: Dizi<dtam8>; tcp_tx: Dizi<dtam8>; tcp_bayt: Dizi<dtam8>;
+    tcp_rx: Dizi<dtam8>; tcp_tx: Dizi<dtam8>; tcp_bayt: Dizi<dtam8>; tcp_sira: tam32;
 }
 çıplak işlev arm_ag_sayac() -> tam64 {
     değişken v: tam64=0;
@@ -32,7 +33,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken frekans: tam64=kz_cntfrq()/1000; eğer frekans<1 { frekans=1; base=0; }
     ver ArmAg {taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
-        tcp_rx:[],tcp_tx:[],tcp_bayt:[]};
+        tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     eğer değil vnet_bagli(a.taban) veya n<14 veya n>1518 { ver yanlış; }
@@ -81,9 +82,9 @@ işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal {
     }
     ver yanlış;
 }
-işlev arm_ag_komsu(a: &değişken ArmAg,ip: tam64) -> tam64 {
+işlev arm_ag_komsu_sure(a: &değişken ArmAg,ip: tam64,sure: tam64) -> tam64 {
     eğer a.l3.ip==0 veya ip==0 { ver 0; }
-    değişken son: tam64=arm_ag_ms(a)+1500; değişken tekrar: tam64=0;
+    değişken son: tam64=arm_ag_ms(a)+sure; değişken tekrar: tam64=0;
     iken arm_ag_ms(a)<son {
         değişken mac: tam64=arp_bul(a.l3.arp,ip,arm_ag_ms(a)); eğer mac>0 { ver mac; }
         eğer arm_ag_ms(a)>=tekrar {
@@ -93,24 +94,84 @@ işlev arm_ag_komsu(a: &değişken ArmAg,ip: tam64) -> tam64 {
     }
     ver 0;
 }
+işlev arm_ag_komsu(a: &değişken ArmAg,ip: tam64) -> tam64 {
+    ver arm_ag_komsu_sure(a,ip,1500);
+}
 işlev net_arp_testi(a: &değişken ArmAg) -> tam32 {
     eğer arm_ag_komsu(a,a.l3.gecit)>0 { ver 1; } ver 0;
 }
-işlev net_icmp_testi(a: &değişken ArmAg) -> tam32 {
-    değişken mac: tam64=arm_ag_komsu(a,a.l3.gecit); eğer mac<=0 { ver 0; }
-    değişken g: tam32=l3_ping(&değişken a.l3,a.tx,a.l3.ip,mac,a.l3.gecit,17,1); arm_ag_gonder(a,g);
-    değişken son: tam64=arm_ag_ms(a)+1500;
-    iken arm_ag_ms(a)<son {
-        değişken n: tam32=arm_ag_oku(a); eğer n>0 { arm_ag_l3(a,n); }
-        eğer a.l3.ping_sonuc==1 { ver 1; }
+işlev arm_ag_ping(a: &değişken ArmAg,ip: tam64,kim: tam32,sira: tam32,sure: tam64) -> tam64 {
+    değişken ilk: tam64=arm_ag_sayac();
+    değişken son: tam64=arm_ag_ms(a)+sure;
+    eğer (ip>>24)==127 {
+        değişken g: tam32=l3_ping(&değişken a.l3,a.tx,2130706433,a.ar.mac,ip,kim,sira);
+        değişken n: tam32=l3_al(&değişken a.l3,a.tx,g,a.rx,arm_ag_ms(a),doğru);
+        l3_al(&değişken a.l3,a.rx,n,a.tx,arm_ag_ms(a),doğru);
+    } değilse {
+        değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);
+        eğer a.taban==0 veya a.l3.ip==0 veya komsu<=0 { ver -113; }
+        değişken mac: tam64=arm_ag_komsu_sure(a,komsu,sure);
+        eğer mac<=0 { ver -110; }
+        değişken g: tam32=l3_ping(&değişken a.l3,a.tx,a.l3.ip,mac,ip,kim,sira);
+        eğer değil arm_ag_gonder(a,g) { ver -113; }
+        iken arm_ag_ms(a)<son ve a.l3.ping_sonuc==0 {
+            değişken n: tam32=arm_ag_oku(a); eğer n>0 { arm_ag_l3(a,n); }
+        }
     }
+    eğer a.l3.ping_sonuc==1 { ver (arm_ag_sayac()-ilk)*1000/a.frekans; }
+    eğer a.l3.ping_sonuc<0 { ver a.l3.ping_sonuc olarak tam64; }
+    ver -110;
+}
+işlev net_icmp_testi(a: &değişken ArmAg) -> tam32 {
+    eğer arm_ag_ping(a,a.l3.gecit,17,1,1500)>=0 { ver 1; }
     ver 0;
+}
+işlev arm_ag_dns(a: &değişken ArmAg,ad: metin,dns: tam64) -> tam64 {
+    eğer dns==0 { ver -2; }
+    değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,dns);
+    değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 { ver -113; }
+    değişken isim: Dizi<dtam8> = bayt_sifir(256);
+    değişken ad_boyu: tam32=dns_ad_yaz(ad,isim,0); eğer ad_boyu<0 { ver ad_boyu olarak tam64; }
+    değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
+    değişken port: tam32=49152+(id&16383);
+    değişken alan: Dizi<dtam8> = bayt_sifir(768);
+    değişken boy: tam32=dns_sorgu(a.tx,42,id,isim,ad_boyu);
+    değişken u: tam32=udp_yaz(a.tx,34,boy,a.l3.ip,dns,port,53);
+    eğer u<0 { ver -22; }
+    eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,a.l3.ip,dns,17,u,id);
+    eğer değil arm_ag_gonder(a,34+u) { ver -113; }
+    değişken son: tam64=arm_ag_ms(a)+1200;
+    iken arm_ag_ms(a)<son {
+        değişken n: tam32=arm_ag_oku(a);
+        eğer n>=42 ve eth_tur(a.rx,n,a.ar.mac)==2048 {
+            değişken h: tam32=ip4_baslik(a.rx,n);
+            eğer h>=0 ve n-h>=8 ve ag_b8(a.rx,23)==17 ve (ag_be16(a.rx,20)&16383)==0 ve
+                 ag_be32(a.rx,26)==dns ve ag_be32(a.rx,30)==a.l3.ip ve ag_be16(a.rx,h)==53 ve ag_be16(a.rx,h+2)==port {
+                değişken b: tam32=udp_oku(a.rx,h,ag_be16(a.rx,16)+14-h,dns,a.l3.ip);
+                eğer b>=0 {
+                    değişken r: DnsA=dns_cevap(a.rx,h+8,b,id,isim,alan);
+                    eğer r.kod==0 { ver r.adres; }
+                    eğer r.kod== -2 { ver -2; }
+                }
+            }
+        }
+        eğer n>0 { arm_ag_l3(a,n); }
+    }
+    ver -110;
+}
+işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
+    değişken ip: tam64=ag_ip_oku(ad);
+    eğer ip>=0 { ver ip; }
+    eğer metin_esit(ad,"localhost") { ver 2130706433; }
+    ip=arm_ag_dns(a,ad,a.kira.dns);
+    eğer ip<0 ve a.kira.dns2!=0 { ip=arm_ag_dns(a,ad,a.kira.dns2); }
+    ver ip;
 }
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
-kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek };
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon };
 
 // Ayrı QEMU ağ denemesinde LBA 128 konuk için hedef ve iki TCP portu içerir.
 yapı ArmAgHedef { es: tam64; yerel: tam64; tcp: tam32; http: tam32; }
@@ -143,33 +204,75 @@ işlev arm_ag_kaydet(alan: tam64,n: tam32,http: mantıksal) -> mantıksal {
     ver doğru;
 }
 yapı ArmAgAkis {
-    http: mantıksal; istek: metin; giden: tam32; alinan: tam32; alan: tam64;
-    baslik: HttpBaslik; satir: metin; ilk: mantıksal; cr: mantıksal; govde: mantıksal;
+    http: mantıksal; istek: metin; giden: tam32; alinan: tam32; alan: tam64; sinir: tam32;
+    baslik: HttpBaslik; satir: metin; ilk: mantıksal; cr: mantıksal; govde: mantıksal; bitti: mantıksal;
+    parca: tam64; evre: tam32;
+}
+işlev arm_ag_akis(http: mantıksal,istek: metin,alan: tam64,sinir: tam32) -> ArmAgAkis {
+    ver ArmAgAkis {http:http,istek:istek,giden:0,alinan:0,alan:alan,sinir:sinir,
+        baslik:http_yeni(),satir:"",ilk:doğru,cr:yanlış,govde:yanlış,bitti:yanlış,parca:0,evre:0};
 }
 işlev arm_ag_bayt(i: tam32) -> tam32 { ver (i*37+i/251)&255; }
+işlev arm_ag_akis_yaz(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
+    eğer u.alinan>=u.sinir { ver yanlış; }
+    vblk_y8(u.alan+(u.alinan olarak tam64),v olarak dtam8); u.alinan=u.alinan+1;
+    ver doğru;
+}
+işlev arm_ag_http_satir(u: &değişken ArmAgAkis) -> mantıksal {
+    eğer u.ilk {
+        eğer değil http_ilk(&değişken u.baslik,u.satir,doğru) { ver yanlış; }
+        u.ilk=yanlış;
+    } değilse eğer değil u.govde {
+        eğer metin_uzunluk(u.satir)==0 {
+            u.govde=doğru;
+            eğer u.baslik.kod!=200 { u.bitti=doğru; }
+            değilse eğer u.baslik.boy>(u.sinir olarak tam64) { ver yanlış; }
+            değilse eğer u.baslik.boy==0 ve değil u.baslik.parcali { u.bitti=doğru; }
+        } değilse eğer değil http_alan(&değişken u.baslik,u.satir) { ver yanlış; }
+    } değilse eğer u.evre==0 {
+        u.parca=http_parca_boyu(u.satir,(u.sinir-u.alinan) olarak tam64);
+        eğer u.parca<0 veya u.parca>((u.sinir-u.alinan) olarak tam64) { ver yanlış; }
+        eğer u.parca==0 { u.evre=4; } değilse { u.evre=1; }
+    } değilse {
+        eğer metin_uzunluk(u.satir)==0 { u.bitti=doğru; }
+        değilse {
+            değişken son: HttpBaslik=http_yeni();
+            eğer değil http_alan(&değişken son,u.satir) veya son.boy>=0 veya son.parcali { ver yanlış; }
+        }
+    }
+    u.satir="";
+    ver doğru;
+}
+işlev arm_ag_http_bayt(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
+    eğer u.bitti { ver u.baslik.kod!=200; }
+    eğer u.govde ve değil u.baslik.parcali {
+        eğer değil arm_ag_akis_yaz(u,v) { ver yanlış; }
+        eğer (u.alinan olarak tam64)==u.baslik.boy { u.bitti=doğru; }
+        ver doğru;
+    }
+    eğer u.govde {
+        eğer u.evre==1 {
+            eğer değil arm_ag_akis_yaz(u,v) { ver yanlış; }
+            u.parca=u.parca-1; eğer u.parca==0 { u.evre=2; } ver doğru;
+        }
+        eğer u.evre==2 { eğer v!=13 { ver yanlış; } u.evre=3; ver doğru; }
+        eğer u.evre==3 { eğer v!=10 { ver yanlış; } u.evre=0; ver doğru; }
+    }
+    eğer u.cr {
+        eğer v!=10 { ver yanlış; }
+        u.cr=yanlış; ver arm_ag_http_satir(u);
+    }
+    eğer v==13 { u.cr=doğru; ver doğru; }
+    eğer v<32 veya v>126 veya metin_uzunluk(u.satir)>=1024 { ver yanlış; }
+    u.satir=metin_birlestir(u.satir,kod_metin(v)); ver doğru;
+}
 işlev arm_ag_veri_al(u: &değişken ArmAgAkis,b: Dizi<dtam8>,n: tam32) -> mantıksal {
     değişken i: tam32=0;
     iken i<n {
         değişken v: tam32=ag_b8(b,i);
-        eğer u.http ve değil u.govde {
-            eğer u.cr {
-                eğer v!=10 { ver yanlış; } u.cr=yanlış;
-                eğer u.ilk {
-                    eğer değil http_ilk(&değişken u.baslik,u.satir,doğru) veya u.baslik.kod!=200 { ver yanlış; } u.ilk=yanlış;
-                } değilse eğer metin_uzunluk(u.satir)==0 {
-                    eğer u.baslik.boy<0 veya u.baslik.boy>1048576 veya u.baslik.parcali { ver yanlış; } u.govde=doğru;
-                } değilse eğer değil http_alan(&değişken u.baslik,u.satir) { ver yanlış; }
-                u.satir="";
-            } değilse eğer v==13 { u.cr=doğru; }
-            değilse {
-                eğer v<32 veya v>126 veya metin_uzunluk(u.satir)>=1024 { ver yanlış; }
-                u.satir=metin_birlestir(u.satir,kod_metin(v));
-            }
-        } değilse {
-            eğer u.alinan>=1048576 veya (u.http ve (u.alinan olarak tam64)>=u.baslik.boy) { ver yanlış; }
-            eğer değil u.http ve v!=arm_ag_bayt(u.alinan) { ver yanlış; }
-            vblk_y8(u.alan+(u.alinan olarak tam64),v olarak dtam8); u.alinan=u.alinan+1;
-        }
+        eğer u.http {
+            eğer değil arm_ag_http_bayt(u,v) { ver yanlış; }
+        } değilse eğer v!=arm_ag_bayt(u.alinan) veya değil arm_ag_akis_yaz(u,v) { ver yanlış; }
         i=i+1;
     }
     ver doğru;
@@ -194,7 +297,8 @@ işlev arm_ag_uygulama(s: &değişken TcpBag,u: &değişken ArmAgAkis,b: Dizi<dt
         değişken n: tam32=tcp_oku(s,b,0,dizi_boyut(b));
         eğer n<=0 veya değil arm_ag_veri_al(u,b,n) { ver yanlış; }
     }
-    eğer (u.http ve u.govde ve (u.alinan olarak tam64)==u.baslik.boy) veya (değil u.http ve u.alinan==1048576 ve u.giden==1048576) {
+    eğer u.http ve u.govde ve u.baslik.boy<0 ve değil u.baslik.parcali ve s.durum==TCP_KAPAT_BEKLE { u.bitti=doğru; }
+    eğer (u.http ve u.bitti) veya (değil u.http ve u.alinan==1048576 ve u.giden==1048576) {
         tcp_kapat_iste(s);
     }
     ver doğru;
@@ -215,24 +319,25 @@ işlev arm_ag_tcp_yeni(a: &değişken ArmAg,ip: tam64,yerel: tam32,port: tam32) 
     }
     ver tcp_yeni(a.l3.ip,ip,yerel,port,arm_ag_sayac()&4294967295,a.tcp_rx,a.tcp_tx);
 }
-işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,http: mantıksal,alan: tam64) -> mantıksal {
-    değişken mac: tam64=arm_ag_komsu(a,ip); eğer mac<=0 veya port<=0 { ver yanlış; }
-    değişken yerel: tam32=17170; eğer http { yerel=17171; }
+işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişken ArmAgAkis) -> mantıksal {
+    değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);
+    değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 veya port<=0 { ver yanlış; }
+    a.tcp_sira=(a.tcp_sira+1)&16383;
+    değişken yerel: tam32=49152+a.tcp_sira;
     değişken s: TcpBag=arm_ag_tcp_yeni(a,ip,yerel,port);
-    değişken u: ArmAgAkis=ArmAgAkis {http:http,istek:"",giden:0,alinan:0,alan:alan,baslik:http_yeni(),satir:"",ilk:doğru,cr:yanlış,govde:yanlış};
-    eğer http { u.istek=http_istek("/veri.bin","kemgu.test"); }
     değişken b: Dizi<dtam8> = a.tcp_bayt;
-    tcp_aktif(&değişken s,arm_ag_ms(a)); değişken son: tam64=arm_ag_ms(a)+18000; değişken kim: tam32=17;
+    değişken zaman: tam64=18000; eğer u.sinir<1048576 { zaman=8000; }
+    tcp_aktif(&değişken s,arm_ag_ms(a)); değişken son: tam64=arm_ag_ms(a)+zaman; değişken kim: tam32=17;
     iken arm_ag_ms(a)<son {
         değişken n: tam32=arm_ag_oku(a); eğer n>0 { arm_ag_tcp_girdi(a,&değişken s,n); }
         değişken once: tam32=u.alinan;
-        eğer değil arm_ag_uygulama(&değişken s,&değişken u,b) { ver yanlış; }
-        eğer u.alinan!=once { son=arm_ag_ms(a)+18000; }
+        eğer değil arm_ag_uygulama(&değişken s,u,b) { ver yanlış; }
+        eğer u.alinan!=once { son=arm_ag_ms(a)+zaman; }
         değişken g: tam32=tcp_cikar(&değişken s,a.tx,34,arm_ag_ms(a));
         eğer g>0 { eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,s.ip,s.es,6,g,kim); kim=(kim+1)&65535; eğer değil arm_ag_gonder(a,34+g) { ver yanlış; } }
         eğer s.durum==TCP_SURE_BEKLE veya s.durum==TCP_KAPALI {
             eğer s.hata_kodu!=0 veya değil s.kapat { ver yanlış; }
-            ver arm_ag_kaydet(alan,u.alinan,http);
+            ver doğru;
         }
     }
     ver yanlış;
@@ -240,7 +345,10 @@ işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,http: mantık
 işlev arm_ag_aktar(a: &değişken ArmAg,ip: tam64,port: tam32,http: mantıksal) -> mantıksal {
     güvensiz {
         değişken alan: tam64=malloc(1048576) olarak tam64; eğer alan==0 { ver yanlış; }
-        değişken v: mantıksal=arm_ag_akisi_sur(a,ip,port,http,alan);
+        değişken istek: metin=""; eğer http { istek=http_istek("/veri.bin","kemgu.test"); }
+        değişken u: ArmAgAkis=arm_ag_akis(http,istek,alan,1048576);
+        değişken v: mantıksal=arm_ag_akisi_sur(a,ip,port,&değişken u);
+        eğer v { v=arm_ag_kaydet(alan,u.alinan,http); }
         free(alan olarak *tam8); ver v;
     }
 }

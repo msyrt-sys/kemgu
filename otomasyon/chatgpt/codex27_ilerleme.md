@@ -170,3 +170,11 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   dizininden, mutlak hedef bağlı ext2 bölümünün kökünden çözülür.
 - C/self-host QEMU turu dosya, dizin, göreli üst dizin ve uzun bağları geçti.
   Sallanan ve döngü oluşturan bağlar reddedildi.
+
+## Ek 4 — ARM ping ve indir
+
+- ARM seri kabuğunda DHCP ve DNS üzerinden ICMP ping ile HTTP indirme
+  çalışıyor. HTTP için gövde sınırı 64 KiB, yönlendirme sınırı beş.
+- C/self-host, gerçek ARP/ICMP pcap'i, yerel HTTP 200/302/404, sabit ve
+  parçalı gövde kâhini, FAT32 dosya baytları ve 404 sonrası eksik dosya
+  doğrulandı. Her iki konuğun telinde yalnız iki fiziksel ping görüldü.
