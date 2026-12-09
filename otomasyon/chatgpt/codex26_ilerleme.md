@@ -87,3 +87,7 @@
 
 - Aynı QEMU konuğunda `sunucu` ile `127.0.0.1:18080` deposu kuruldu. C ve self-host `paket` ELF'i bildirimi okuyup doğru paketi kurdu, çalıştırma sonucu 42 verdi ve bozuk paketi SHA-256 uyuşmazlığıyla reddetti.
 - Konak FAT32 okuyucusu kurulan ELF baytlarını, dosya yokluğunu ve geçici dosya temizliğini doğruladı. PCAP yerel HTTP'nin Ethernet hattına çıkmadığını gösterdi. SHA-256 karşılaştırması kaldırıldığında iki derleyicide de bozuk paket kuruldu ve kapı kırmızı verdi.
+
+## Bölüm 17 — Kılavuzlar
+
+- Kullanıcı kılavuzu, gerçek donanım kılavuzu ve karışık yük koşumuna iki panelli dosyalar, ondalık hesap, alarm, yerel paket deposu, profil, tanı dosyası ve QEMU kapıları eklendi. Uygulama ve sanal donanım örnekleri ilgili hedefli kapılarda çalıştırıldı.

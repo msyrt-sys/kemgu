@@ -2,7 +2,7 @@
 
 ## Spark'ta USB belleği hazırlama
 
-Depo kökünde `make -j10 kem_os_usb_tani.img` çalıştırın. Çıktı `build/kem_os_usb_tani.img` dosyasıdır. ESP üzerindeki `KEMGU/AYAR.TXT` içinde `tani=1` bulunur. İkinci FAT32 bölümüne açılış günlüğü yazılır.
+Depo kökünde `make -j10 kem_os_usb_tani.img` çalıştırın. Çıktı `build/kem_os_usb_tani.img` dosyasıdır. ESP üzerindeki `KEMGU/AYAR.TXT` içinde `tani=1` bulunur. İkinci FAT32 bölümüne açılış günlüğü ve CPU, PCI, USB ile ACPI özeti yazılır.
 
 Aşağıdaki komutlar Spark kullanıcısı Mehmet içindir. Hedef belleğin modelini, seri numarasını, taşıma türünü ve kapasitesini ilk komutla belirleyin. `disk` değişkenine bu belleğin **tam aygıtını** yazın. Yazma işlemi üzerindeki bölümleri ve dosyaları değiştirir.
 
@@ -45,8 +45,26 @@ read -r -p 'USB veri bölümünün yolu: ' veri
 udisksctl mount -b "$veri" -o ro
 nokta=$(findmnt -nr -o TARGET -S "$veri")
 cat "$nokta/kayit/acilis.txt"
+cat "$nokta/kayit/donanim.txt"
 ls -l "$nokta/kayit"
 udisksctl unmount -b "$veri"
 ```
 
 Önceki dört günlük `acilis.1.txt` ile `acilis.4.txt` arasında sıralanır. Veri bölümü henüz bağlanmadan açılış durursa son görülen ekran ve firmware devir satırı tanı için kullanılır.
+
+## QEMU doğrulaması
+
+`make calistir_x86_tani_imaji` üretilen tanı imajının kopyasını açar.
+CPU, PCI, USB ve ACPI satırlarını FAT32 dosyasından okur, PCI listesini
+QMP ile karşılaştırır ve konuk kapandıktan sonra `fsck.fat` çalıştırır.
+
+`make -f tests/drivers/Makefile.drivers calistir_dalga26_pc` q35 ve pc
+makine türlerini qemu64, Nehalem ve max CPU modelleriyle sınar.
+`make calistir_x86_usb_matris` qemu-xhci ve nec-usb-xhci üzerinde USB
+klavye ve depoyu doğrular. `make calistir_x86_dsdt` q35 ACPI yeniden
+başlatma ve S5 kapatma olaylarını QMP'den ölçer.
+
+ARM virt üzerinde `-device ramfb` ilk seri kabuk istemini 640×400
+çerçeve tamponuna da yazar. QEMU piksel doğrulaması için
+`make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_ramfb`
+çalıştırın. Fiziksel kart ekranı için ayrı sürücü gerekir.

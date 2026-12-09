@@ -257,6 +257,56 @@ hesapla 44-2
 paket kaldir hesapla
 ```
 
+Konuk içinde çalışan bir HTTP deposuna aynı konuğun geri döngü adresinden
+erişebilirsiniz. Örnekte `/ev/bin/paketler.txt` bildirimi, `kurulan`
+paketinin kaynak dosyası olarak `aritmetik.elf` dosyasını gösterir.
+
+```text
+sunucu 18080 /ev/bin &
+paket guncelle http://127.0.0.1:18080
+paket kur kurulan
+```
+
+Kurulum indirilen ELF'i bildirimin SHA-256 değeriyle karşılaştırır.
+Uyuşmazlık halinde kurulum hata verir ve geçici indirme dosyası silinir.
+
+## İki panelli dosyalar, hesap ve saat
+
+```text
+dosyalar /ev/sol /ev/sag
+hesap (1.25+2.5)*2
+hesap gecmis
+baslat saat geri 2
+baslat saat alarm 09:42:18
+```
+
+- İki paneli açmadan önce iki dizini oluşturun. Tab ile paneli değiştirin.
+  F5 ve F6 seçili dosyayı karşı panele kopyalar veya taşır. Delete siler.
+  Onay için E, vazgeçmek için H kullanın.
+- `hesap` üç ondalık basamak kullanır. Çarpma ve bölmede daha küçük
+  kesirler sıfıra doğru kesilir. Başarılı işlemler `/ev/.hesap-gecmis`
+  dosyasına eklenir. Örneğin sonucu `7.5` değeridir.
+- `baslat saat` saat uygulamasını açar. `geri` saniye, `alarm`
+  `saat:dakika` veya `saat:dakika:saniye` alır. Geçmiş saat için
+  bir sonraki günün aynı saati beklenir.
+
+## Zamanlayıcı profili ve 64 MiB kopya
+
+```text
+profil baslat
+cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN
+profil durdur
+profil oku
+```
+
+Kopya örneği yazılabilir SATA FAT32 hedefi ve mevcut 64 MiB USB kaynak dosyası
+gerektirir. Profil komutu ARM ve x86 kabuğunda en fazla 4.096 kesilen adresi
+kaydeder. Ham seri günlüğündeki adresleri aynı açılışın ELF dosyasıyla çözün.
+
+```bash
+python3 tools/kapi/profil_rapor.py build/kem_os.elf build/profil.seri
+```
+
 ## ARM seri kabuğu
 
 ARM64 seri kabuğunda `/ev` yazılabilir köke işaret eder.

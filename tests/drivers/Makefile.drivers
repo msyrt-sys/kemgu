@@ -140,6 +140,14 @@ calistir_dalga26_uygulama:
 _dalga26_uygulama: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga26_uygulama.sh "$(DALGA26_UYGULAMA)"
 
+DALGA26_KARISIK_SANIYE ?= 25
+.PHONY: calistir_dalga26_karisik _dalga26_karisik
+calistir_dalga26_karisik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga26_karisik
+
+_dalga26_karisik: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga26_omur.sh --karisik-saniye "$(DALGA26_KARISIK_SANIYE)"
+
 # DAHIL DEĞİL (origin/main'de zaten kırık — D9 scope dışı):
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)
 #   virtio_blk_config_test   -> assertion exit 1 (D4/D5)
