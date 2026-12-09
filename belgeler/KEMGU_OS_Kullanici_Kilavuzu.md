@@ -500,6 +500,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ls` | ls [yol] dizindeki adları gösterir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
+| `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste dosya.tar üyeleri gösterir. arsiv ac dosya.tar çalışma dizinine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |

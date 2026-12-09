@@ -45,6 +45,9 @@
 - Bitiş çağrısı kaldırılınca iki konuk da arka plan uygulamasının
   çıktısını verdi ancak bildirim gelmedi. Seri kâhini iki turda
   15 saniye sınırında kırmızıya döndü.
+- Ara takım, Ctrl+Z'nin tam ekran düzenleyicide geri almayı engellediğini
+  gösterdi. Ekranın sahibi olan süreç artık tuşu alıyor. Mevcut
+  `calistir_bm_x86_duzenle` senaryosu iki derleyicide yeniden geçti.
 
 ## 5. Sekme tamamlama
 
@@ -94,6 +97,12 @@
 - USTAR başlık sağlama denetimi kaldırılınca bozuk arşivin
   reddedilmesini bekleyen iki konuk kapısı kırmızıya döndü.
 
-- Ara takım, Ctrl+Z'nin tam ekran düzenleyicide geri almayı engellediğini
-  gösterdi. Ekranın sahibi olan süreç artık tuşu alıyor. Mevcut
-  `calistir_bm_x86_duzenle` senaryosu iki derleyicide yeniden geçti.
+## 9. gzip ve DEFLATE açma
+
+- `gzip_ac` saklı, sabit Huffman ve dinamik Huffman bloklarını açar.
+  Tek gzip üyesinde çıktı boyunu, ISIZE ve CRC32 değerlerini denetler.
+- Konak zlib ile üretilen 1 MiB rastgele veri, 1 MiB metin ve
+  16.256 bayt sabit Huffman örneği iki x86 turunda bayt eşit.
+  Bozuk CRC ve saklı blok boyu ayrı ayrı reddedildi. FAT temiz.
+- CRC32 karşılaştırması kaldırılınca bozuk dosya iki QEMU turunda da
+  kabul edildi ve kapılar kırmızıya döndü.

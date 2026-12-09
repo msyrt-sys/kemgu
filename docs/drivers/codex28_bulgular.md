@@ -47,3 +47,20 @@ işlev main() -> tam32 {
 `codegen hatasi (desteklenmeyen sekil): tanimsiz tanimlayici`.
 `build/codegen --llvm build/d28_c002.kem` IR üretiyor ve clang ile bağlı
 ikili çıkış 0 veriyor. Çerçeve aktarım çağrısını kabuk giriş noktası sağlıyor.
+
+## C28-003 — Çıplak işlevin sıradan geri çağrı olarak geçirilmesi
+
+```kemgu
+çıplak işlev ayni(x: tam32) -> tam32 { ver x; }
+işlev cagir(f: işlev(tam32) -> tam32) -> tam32 { ver f(23); }
+işlev main() -> tam32 {
+    eğer cagir(ayni)==23 { ver 0; }
+    ver 1;
+}
+```
+
+Her iki `--llvm` temiz IR üretti. `clang -x ir DOSYA.ll -x none
+build/kdl_runtime.o -o IKILI` ile bağlanan ikililerin ikisi de beklenen
+0 yerine 1 döndü. IR çağrı yerinde çıplak işlevin imzasında bulunmayan
+örtük bölge argümanı var. Gzip, çıplak bayt G/Ç'sini normal işlev
+sarmallarıyla çağırıyor.
