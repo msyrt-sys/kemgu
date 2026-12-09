@@ -180,3 +180,9 @@ drivers_test: calistir_ext2_meta
 calistir_ext2_meta:
 	+$(MAKE) -f Makefile build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
 	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/ext2_meta_kahin.py
+
+.PHONY: calistir_ext2_buyuk
+drivers_test: calistir_ext2_buyuk
+calistir_ext2_buyuk:
+	+$(MAKE) -f Makefile build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/ext2_buyuk_kahin.py

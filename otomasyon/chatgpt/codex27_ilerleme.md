@@ -13,3 +13,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - Sabotajda imza denetimi çıkarıldı. Bozuk imaj kabul edildi ve kapı
   `returncode=0` ile gelen yanlış dizin listesini reddetti. Geri alınınca yeşil.
 - Dil kartı iki derleyiciyle yeşil. Gerçek QEMU disk yolunun kapısı bölüm 3'te.
+
+## 2 — ext2 dosya verisi
+
+- Doğrudan, tek ve çift dolaylı bloklar, seyrek sıfır blokları ve dosya sonu
+  aralık okuması eklendi. Üçlü dolaylı blok için açık hata dönüyor.
+- `calistir_ext2_buyuk` 16 MiB çıktıyı C/self-host ve `debugfs` arasında
+  SHA-256 ile doğruladı. Aralık dışı çift dolaylı işaretçi iki derleyicide reddedildi.
+- Sabotaj çift dolaylı tablonun hep ilk girdisini seçti. SHA-256 karşılaştırması
+  kırmızı oldu. Kaynak geri alındı, kapı yeşil.
+- Bölüm 1 sonrası dil kartı ve 174 testlik `calistir_chatgpt_kopru` yeşil.

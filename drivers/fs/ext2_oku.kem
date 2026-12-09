@@ -1,0 +1,93 @@
+// ext2 blok eşleme ve aralık okuma. Okuyucu ofseti bölüm başlangıcına göre alır.
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, ext2_grup_ofset, ext2_inode_ofset, ext2_inode };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32 };
+
+işlev ext2_tam_oku<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                      ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş oku(aygit,ofs,n) { hata(e) => { ver hata(e); } tamam(b) => {
+        eğer dizi_boyut(b)!=n { ver hata("ext2 kisa okuma"); }
+        ver tamam(b);
+    } }
+}
+
+genel işlev ext2_inode_oku<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                             s: Ext2Super,no: tam64) -> sonuç<Ext2Inode,metin> {
+    eşleş ext2_grup_ofset(s,no) { hata(e) => { ver hata(e); } tamam(g) => {
+        eşleş ext2_tam_oku::<T>(aygit,oku,g,32) { hata(e) => { ver hata(e); } tamam(b) => {
+            eşleş ext2_inode_ofset(s,no,b,0) { hata(e) => { ver hata(e); } tamam(ofs) => {
+                eşleş ext2_tam_oku::<T>(aygit,oku,ofs,128) { hata(e) => { ver hata(e); } tamam(kayit) => {
+                    ver ext2_inode(kayit,0);
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev ext2_blok_konumu(s: Ext2Super,blok: tam64) -> sonuç<tam64,metin> {
+    eğer blok < 1 veya blok >= s.blok_sayisi { ver hata("ext2 blok aralik disi"); }
+    ver tamam(blok*(s.blok_boyu olarak tam64));
+}
+
+işlev ext2_dolayli<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,blok: tam64,sira: tam64) -> sonuç<tam64,metin> {
+    eğer blok==0 { ver tamam(0 olarak tam64); }
+    eşleş ext2_blok_konumu(s,blok) { hata(e) => { ver hata(e); } tamam(ofs) => {
+        eşleş ext2_tam_oku::<T>(aygit,oku,ofs+sira*4,4) { hata(e) => { ver hata(e); } tamam(b) => {
+            ver tamam(oku_le32(b,0));
+        } }
+    } }
+}
+
+işlev ext2_blok_no<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,i: Ext2Inode,sira: tam64) -> sonuç<tam64,metin> {
+    eğer sira < 12 { ver tamam(oku_le32(i.veri,(sira*4) olarak tam32)); }
+    değişken kapasite: tam64 = (s.blok_boyu olarak tam64)/4;
+    değişken n: tam64 = sira-12;
+    eğer n < kapasite { ver ext2_dolayli::<T>(aygit,oku,s,oku_le32(i.veri,48),n); }
+    n=n-kapasite;
+    eğer n >= kapasite*kapasite { ver hata("ext2 uclu dolayli blok desteklenmiyor"); }
+    eşleş ext2_dolayli::<T>(aygit,oku,s,oku_le32(i.veri,52),n/kapasite) {
+        hata(e) => { ver hata(e); }
+        tamam(alt) => { ver ext2_dolayli::<T>(aygit,oku,s,alt,n%kapasite); }
+    }
+}
+
+işlev ext2_dosya_parcasi<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                            s: Ext2Super,i: Ext2Inode,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken boy: tam64 = s.blok_boyu olarak tam64;
+    eşleş ext2_blok_no::<T>(aygit,oku,s,i,ofs/boy) { hata(e) => { ver hata(e); } tamam(blok) => {
+        eğer blok==0 { ver tamam(bayt_sifir(n)); }
+        eşleş ext2_blok_konumu(s,blok) { hata(e) => { ver hata(e); } tamam(adres) => {
+            ver ext2_tam_oku::<T>(aygit,oku,adres+ofs%boy,n);
+        } }
+    } }
+}
+
+// EOF'ta aralığı kısaltır. Ayrılmamış ext2 veri blokları sıfır bayt üretir.
+genel işlev ext2_oku<T>(aygit: &değişken T,oku: işlev(&değişken T,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,i: Ext2Inode,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer ofs < 0 veya n < 0 veya i.boyut < 0 veya dizi_boyut(i.veri)!=60 { ver hata("ext2 okuma araligi"); }
+    eğer i.kip!=0x8000 ve i.kip!=0x4000 { ver hata("ext2 okunabilir dosya degil"); }
+    eğer ofs>=i.boyut veya n==0 { değişken bos: Dizi<dtam8> = []; ver tamam(bos); }
+    değişken kalan: tam32 = n;
+    eğer (n olarak tam64)>i.boyut-ofs { kalan=(i.boyut-ofs) olarak tam32; }
+    değişken boy: tam64 = s.blok_boyu olarak tam64;
+    değişken ilk: tam32 = (boy-ofs%boy) olarak tam32;
+    eğer kalan<=ilk { ver ext2_dosya_parcasi::<T>(aygit,oku,s,i,ofs,kalan); }
+    değişken cikti: Dizi<dtam8> = dizi_olustur(kalan);
+    değişken konum: tam64 = ofs;
+    iken kalan>0 {
+        değişken parca: tam32 = (boy-konum%boy) olarak tam32;
+        eğer parca>kalan { parca=kalan; }
+        eşleş ext2_dosya_parcasi::<T>(aygit,oku,s,i,konum,parca) {
+            hata(e) => { ver hata(e); }
+            tamam(b) => {
+                değişken j: tam32 = 0;
+                iken j<parca { dizi_ekle(cikti,dizi_al(b,j)); j=j+1; }
+            }
+        }
+        konum=konum+(parca olarak tam64);
+        kalan=kalan-parca;
+    }
+    ver tamam(cikti);
+}

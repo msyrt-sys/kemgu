@@ -5,3 +5,18 @@
   alt Makefile kullanıldı. Kurulu araçlar sayesinde sudo gerekmedi.
 - Bölüm 1 için `mke2fs -d` ile üretilen 1 KiB ve 4 KiB imajlarında
   `debugfs -R 'ls -p /'` ve `stat` bağımsız kâhin olarak kullanıldı.
+
+## C27-001 — İçe aktarılan genel işlevin açık tip argümanı
+
+`build/c27_001_modul.kem` içeriği
+`genel işlev kimlik<T>(x: T) -> T { ver x; }`.
+
+```kemgu
+kullan build::c27_001_modul::{ kimlik };
+işlev main() -> tam32 { ver kimlik::<tam32>(0); }
+```
+
+`build/kemgu --check build/c27_001.kem` başarılı.
+`build/codegen --check build/c27_001.kem` → `T044 2 45`.
+Sürücü çağıranları işlev tipini argümandan çıkarıyor. C ve self-host koşumları
+bu biçimle eşleşti.

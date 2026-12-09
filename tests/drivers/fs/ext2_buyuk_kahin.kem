@@ -1,0 +1,38 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
+kullan drivers::ortak::bayt::{ bayt_sinirda };
+kullan stdlib::dosya::{ ikili_oku, ikili_yaz };
+
+yapı Ext2Imaj { baytlar: Dizi<dtam8>; }
+
+işlev imaj_oku(b: &değişken Ext2Imaj,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken bas: tam32 = ofs olarak tam32;
+    eğer (bas olarak tam64)!=ofs veya değil bayt_sinirda(b.baytlar,bas,n) { ver hata("imaj disi"); }
+    değişken veri: Dizi<dtam8> = dizi_olustur(n);
+    değişken j: tam32 = 0;
+    iken j<n { dizi_ekle(veri,dizi_al(b.baytlar,bas+j)); j=j+1; }
+    ver tamam(veri);
+}
+
+işlev al(b: &değişken Ext2Imaj,s: Ext2Super,no: tam64,yol: metin) -> sonuç<tam32,metin> {
+    eşleş ext2_inode_oku(b,imaj_oku,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
+        eğer i.boyut!=16777216 { ver hata("16 MiB inode bekleniyor"); }
+        eşleş ext2_oku(b,imaj_oku,s,i,0,16777217) { hata(e) => { ver hata(e); } tamam(veri) => {
+            ver ikili_yaz(yol,veri);
+        } }
+    } }
+}
+
+işlev main() -> tam32 {
+    eşleş ikili_oku(arg_al(1)) { hata(e) => { yazdir_metin(e); ver 2; } tamam(imaj) => {
+        değişken b: Ext2Imaj = Ext2Imaj {baytlar:imaj};
+        eşleş imaj_oku(&değişken b,1024,1024) { hata(e) => { yazdir_metin(e); ver 2; } tamam(sb) => {
+            eşleş ext2_super(sb,dizi_boyut(imaj) olarak tam64) { hata(e) => { yazdir_metin(e); ver 2; } tamam(s) => {
+                eşleş al(&değişken b,s,metin_tam(arg_al(2)) olarak tam64,arg_al(3)) {
+                    hata(e) => { yazdir_metin(e); ver 1; }
+                    tamam(n) => { yazdir_tam(n); ver 0; }
+                }
+            } }
+        } }
+    } }
+}
