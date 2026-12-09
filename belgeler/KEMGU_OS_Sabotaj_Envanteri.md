@@ -12,7 +12,7 @@
 | 6 | İkinci NVMe çiftinin kapı zilini birinci çifte yöneltme | C ve self-host. Tamamlama zaman aşımı, kırmızı. |
 | 7 | Yeniden başlatmada QEMU'yu kapatma | C. İkinci kabuk istemi gelmedi, kırmızı. |
 | 8 | Tanı imajına daha eski çekirdeği koyma | C. Otomatik donanım kaydı işareti gelmedi, kırmızı. |
-| 9 | ARM USB konuk sabotajı | Uygulanmadı. Konuk PCI/xHCI bağlama yolu açık. |
+| 9 | ARM USB BOT okumasını bir sonraki sektöre kaydırma | C ve self-host. Bağımsız sektör karşılaştırması kırmızı. |
 | 10 | RAMFB ön plan rengini değiştirme | C ve self-host. Bağımsız PSF piksel karşılaştırması kırmızı. |
 | 11 | ARM EL0 süreç döngüsünü bir tur erken bitirme | İki derleyicide QMP 999 tur okudu, kapı kırmızı. Gerçek FAT32 yükü ve x86 süreç heap eşitliği de kırmızı. |
 | 12 | Karışık yük betiğinin bitiş işaretini değiştirme | C. Betik çıktı kapısı kırmızı. |

@@ -4,7 +4,7 @@
 
 ARM virt QEMU 8.2.2, `qemu-xhci` denetleyicisini PCI `00:01.0` üzerinde gösterdi. QMP, aynı denetleyicide klavye ve USB MSD doğruladı. BAR0, 16 KiB ve 64 bit. Doğrudan çekirdek açılışından önce adres atanmamıştı.
 
-ARM çekirdeğinin PCI ECAM/BAR kurulumu, xHCI yürütücüsü ve VFS için USB blok bağlama yolu tamamlanmadı. Bu konak ölçümü, konukta klavye veya depolama desteğini kanıtlamaz.
+Deneme çekirdeği `virt,highmem-ecam=off` ile kök veri yolunda BAR0'ı `0x10000000` adresine kurdu. C ve self-host ile klavye basma ve bırakma raporları, USB BOT sektör verisi ve hata yolları doğrulandı. Açık iş genel ARM imajında DTB'den PCI pencerelerinin seçimi, kabuk klavye girdisinin bağlanması ve USB blok aygıtının VFS'de sunulması.
 
 ## C26-011 — FAT32 işlemlerinde canlı heap büyümesi
 

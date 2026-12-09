@@ -1,0 +1,83 @@
+// virt,highmem-ecam=off ve 128 MiB ile sınanan PCI pencereleri.
+kullan drivers::usb::xhci_cekirdek::{ XhciAygit, xhci_yeni, xhci_giris, xhci_kontrol, xhci_depo_hazir };
+kullan drivers::usb::depo::{ usb_depo_yeni, usb_depo_oku };
+kullan drivers::usb::tanim::{ usb_setup };
+sabit AU_ECAM: tam64=1056964608; // 0x3f000000
+sabit AU_BAR: tam64=268435456;   // 0x10000000
+sabit AU_DMA: tam64=1194328064;  // 0x47300000
+
+işlev au_rapor(s: &değişken XhciDurum,hid: tam32) -> sonuç<tam32,metin> {
+    eşleş xhci_giris(s,hid,8) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eşleş au_xhci_sur(AU_BAR,s) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eğer dizi_boyut(s.sonuc)!=8 { ver hata("hid raporu uzunlugu"); }
+    ver tamam(dizi_al(s.sonuc,2) olarak tam32);
+}
+
+işlev au_depo_dene(s: &değişken XhciDurum,i: tam32,a: XhciAygit,no: tam32) -> sonuç<tam64,metin> {
+    değişken gir: tam32=0; değişken cik: tam32=0;
+    için u: a.yapi.uclar {
+        eğer u.arayuz==no ve u.tur==2 {
+            eğer (u.adres&128)!=0 { gir=u.adres; } değilse { cik=u.adres; }
+        }
+    }
+    eşleş xhci_depo_hazir(s,i) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eşleş au_xhci_sur(AU_BAR,s) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eşleş usb_depo_yeni(a.dma,s.c.dboff+(a.yuva olarak tam64)*4,s.c.rtsoff+56,a.yuva,cik,gir,no) {
+        hata(e) => { ver hata(e); }
+        tamam(durum) => {
+            değişken d: UsbDepo=durum;
+            eşleş au_depo_sur(AU_BAR,AU_DMA,&değişken d) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eşleş usb_depo_oku(&değişken d,17,1) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eşleş au_depo_sur(AU_BAR,AU_DMA,&değişken d) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eğer dizi_boyut(d.sonuc)!=512 { ver hata("usb sektor boyutu"); }
+            değişken h: tam64=2166136261;
+            için b: d.sonuc { h=((h^(b olarak tam64))*16777619)&4294967295; }
+            ver tamam(h);
+        }
+    }
+}
+
+işlev au_dene(s: &değişken XhciDurum) -> sonuç<tam64,metin> {
+    eşleş au_xhci_sur(AU_BAR,s) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    değişken klavye: tam32= -1; değişken hid_no: tam32= -1;
+    değişken disk: tam32= -1; değişken no: tam32= -1;
+    değişken i: tam32=0;
+    için a: s.aygitlar {
+        için ar: a.yapi.arayuzlar {
+            eğer ar.sinif==3 ve ar.protokol==1 { klavye=i; hid_no=ar.no; }
+            eğer ar.sinif==8 { disk=i; no=ar.no; }
+        }
+        i=i+1;
+    }
+    eğer klavye<0 { ver hata("usb klavye yok"); }
+    eğer disk<0 { ver hata("usb depo yok"); }
+    eşleş usb_setup(33,11,0,hid_no,0) {
+        hata(e) => { ver hata(e); }
+        tamam(p) => { eşleş xhci_kontrol(s,klavye,p) { hata(e) => { ver hata(e); } tamam(v) => {} } }
+    }
+    eşleş au_xhci_sur(AU_BAR,s) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    uart_satir("ARM USB HID HAZIR");
+    eşleş au_rapor(s,klavye) { hata(e) => { ver hata(e); } tamam(r) => { uart_metin("ARM USB TUS "); uart_satir(tam_metin(r olarak tam64)); } }
+    uart_satir("ARM USB HID BIRAK");
+    eşleş au_rapor(s,klavye) { hata(e) => { ver hata(e); } tamam(r) => { uart_metin("ARM USB TUS "); uart_satir(tam_metin(r olarak tam64)); } }
+    ver au_depo_dene(s,disk,dizi_al(s.aygitlar,disk),no);
+}
+
+işlev main() -> tam32 {
+    kdl_kesme_kur();
+    eşleş au_pci_kur(AU_ECAM,AU_BAR) {
+        hata(e) => { uart_metin("ARM USB HATA "); uart_satir(e); ver 1; }
+        tamam(bdf) => { uart_metin("ARM USB PCI "); uart_satir(tam_metin(bdf)); }
+    }
+    eşleş xhci_yeni(AU_DMA,16384) {
+        hata(e) => { uart_metin("ARM USB HATA "); uart_satir(e); }
+        tamam(durum) => {
+            değişken s: XhciDurum=durum;
+            eşleş au_dene(&değişken s) {
+                hata(e) => { uart_metin("ARM USB HATA "); uart_satir(e); }
+                tamam(h) => { uart_metin("ARM USB SEKTOR "); uart_satir(tam_metin(h)); ver 0; }
+            }
+        }
+    }
+    ver 1;
+}

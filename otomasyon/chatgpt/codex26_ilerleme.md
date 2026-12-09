@@ -49,7 +49,7 @@
 
 ## Bölüm 9 — ARM USB
 
-- Gerçek ARM virt QEMU, xHCI ile klavye ve depoyu QMP üzerinden gösterdi. Konuk sürücüsü, mimari bağlama ve konuk sabotajı açık. Ayrıntı C26-009 kaydında.
+- `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_usb` ARM deneme çekirdeğinde xHCI PCI BAR'ını kurdu. Her iki derleyicide QMP `x` basma ve bırakma olaylarının gerçek HID raporlarını, ayrıca bağımsız desenli 512 baytlık USB BOT okumasını doğruladı. Denetleyicisiz ve deposuz konuklar beklenen hatayı verdi. Yanlış LBA her iki derleyicide kapıyı düşürdü. Genel ARM kabuğuna klavye/VFS bağlama açık (C26-009).
 
 ## Bölüm 10 — ARM RAMFB
 
