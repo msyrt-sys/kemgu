@@ -279,3 +279,10 @@
   yeni ARM/x86 sürücü bağımlılıkları yüzünden eski üretilmiş
   eşlemeleri reddetti. İki harita yeniden üretildi ve iki
   kapı tek başına geçti. Ham rapor `build/d31-d19-tam1.log`.
+- Düzeltilen `4e0a567a` üzerinde iki ardışık
+  `make -k -j10 --output-sync=target test_tumu_olcum` koşumu
+  geçti. Her birinde **240 kapı, rc=0**, kırmızı veya süre
+  bütçesi aşımı yok. Duvar süreleri 18 dk 49 sn ve 18 dk 47 sn.
+  Ham ölçümler `build/d31-d19-yesil1.log` ve
+  `build/d31-d19-yesil2.log` ile ilgili TSV dosyalarında.
+- `make -f tests/drivers/Makefile.drivers drivers_test` geçti.
