@@ -18,3 +18,20 @@
 - Son ACK'nin sıra denetimini kaldırınca TCP seçenek birim kapısı C'de
   çıkış 17 verdi. Eski çekirdekte yeni QEMU kâhini de ilk damga 814
   yerine 815 yankısını yakaladı. Kaynak geri alındı ve birim kapısı geçti.
+
+## 2. TCP seçici onayı
+
+- x86 TCP uçları SYN'de SACK izni sunuyor. Eş de izin verirse alıcı
+  bellekte tuttuğu bir bitişik sıra dışı aralığı ilan ediyor. Gönderici
+  en çok dört bloklu seçeneği okuyup hızlı yeniden iletimi geçerli ilk
+  deliğe sınırlıyor. Birikimli onay gelene kadar veri halkada tutuluyor.
+- Yerel Python eş 64 MiB aktarımın ilk 300 baytını bir defa attı.
+  Kapanmış pcap, her iki derleyicide SACK'siz ve SACK'li birer yeniden
+  iletim saydı. Yeniden yollanan yük 1.448 bayttan 300 bayta düştü.
+  Dört akışın tamamı aynı SHA-256'yı verdi.
+- `calistir_tcp_sack` ve `calistir_bm_x86_tcp_secenek` geçti. İkinci
+  kapı telde SACK aralığının oluşmasını ve boşluk kapanınca silinmesini
+  doğruladı. Birim kapısı bozuk seçeneği ve uçuş dışındaki aralığı
+  sınadı. ChatGPT köprüsü 201 testle geçti.
+- Hızlı yeniden iletimin SACK sınırı kaldırılınca birim kapısı C'de
+  çıkış 5 verdi. Kaynak geri alındı ve iki derleyicide kapı geçti.

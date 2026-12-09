@@ -1,0 +1,43 @@
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_bas_yaz, tcp_yaz, tcp_al };
+kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_y16, ag_y32, ag_saglama };
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak_bayt;
+
+// Eş 0.0.0.2 -> 0.0.0.1 için pseudo-header toplamı 2+1+6+n.
+işlev secenek(b: Dizi<dtam8>,h: tam32) {
+    ag_y8(b,12,((h/4)*16) olarak tam64); ag_y16(b,16,0);
+    ag_y16(b,16,ag_saglama(b,0,h,9+(h olarak tam64)) olarak tam64);
+}
+
+işlev aktar(sol: tam64,sag: tam64,beklenen: tam32) -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken s: TcpBag = tcp_yeni(1,2,10,20,500,bayt_sifir(4096),bayt_sifir(4096));
+    s.sack_iste=doğru;
+    tcp_aktif(&değişken s,100);
+    eğer tcp_cikar(&değişken s,b,0,100)!=28 veya ag_b8(b,24)!=4 veya ag_b8(b,25)!=2 { ver 1; }
+    tcp_bas_yaz(b,0,0,2,1,20,10,1500,501,18,100);
+    ag_y8(b,24,4); ag_y8(b,25,2); ag_y8(b,26,1); ag_y8(b,27,1); secenek(b,28);
+    değişken v: TcpBaslik = tcp_baslik(b,0,28,2,1); tcp_al(&değişken s,&v,b,0,101);
+    eğer tcp_yaz(&değişken s,b,0,600)!=600 veya tcp_cikar(&değişken s,b,0,102)!=120 { ver 2; }
+    tcp_bas_yaz(b,0,0,2,1,20,10,1501,501,16,600);
+    v=tcp_baslik(b,0,20,2,1); tcp_al(&değişken s,&v,b,0,103);
+    eğer tcp_cikar(&değişken s,b,0,104)!=520 { ver 3; }
+    tcp_bas_yaz(b,0,0,2,1,20,10,1501,501,16,600);
+    ag_y8(b,20,5); ag_y8(b,21,9); ag_y8(b,30,1); ag_y8(b,31,1); secenek(b,32);
+    v=tcp_baslik(b,0,32,2,1);
+    eğer v.h>=0 { ver 4; }
+    ag_y8(b,21,10); ag_y32(b,22,sol); ag_y32(b,26,sag); secenek(b,32);
+    v=tcp_baslik(b,0,32,2,1);
+    değişken i: tam32=0;
+    iken i<3 { tcp_al(&değişken s,&v,b,0,(105+i) olarak tam64); i=i+1; }
+    değişken n: tam32=tcp_cikar(&değişken s,b,0,108);
+    v=tcp_baslik(b,0,n,1,2);
+    eğer n!=beklenen+20 veya v.seq!=501 veya s.tx_boy!=600 veya s.yeniden!=1 { ver 5; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken r: tam32 = aktar(601,1101,100);
+    eğer r!=0 { ver r; }
+    // Uçuşun dışına taşan SACK, yeniden iletimde kullanılmaz.
+    ver aktar(601,1102,600);
+}
