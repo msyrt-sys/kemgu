@@ -124,3 +124,11 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   dışındaki istek açık hata verdi. Test diskinin SHA-256 özeti değişmedi.
 - Test isteği LBA 17'den 18'e kaydırılınca iki derleyicide de checksum
   yanlış çıktı ve kapı kırmızı verdi.
+
+## 13 — x86 açılış süresi
+
+- PIT kanal 0 örnek aralığı 10 ms'den 4 ms'ye alındı. Örnek adedi ve
+  çalışma zamanındaki 10 ms LAPIC hedefi korundu.
+- APIC kapısında gerçek kesmeler, QMP ve zamanlayıcı sayacından doğrulandı.
+  Dalga 26 kâhini ve 420 ms self-host konuk eşiği için
+  `calistir_dalga27_acilis` eklendi. Karşılaştırmalı ölçüm teslim notunda.
