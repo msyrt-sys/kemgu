@@ -47,10 +47,13 @@ genel işlev kb_grup_son(s: metin,bas: tam32) -> tam32 {
                 değilse { dizi_yaz(yigin,derin,c); }
                 derin=derin+1;
             } değilse eğer c==41 veya c==125 {
-                derin=derin-1;
-                değişken acan: tam32=dizi_al(yigin,derin);
-                eğer (c==41 ve acan!=40) veya (c==125 ve acan!=123) { ver -1; }
-                eğer derin==0 { ver i+1; }
+                değişken acan: tam32=dizi_al(yigin,derin-1);
+                eğer c==125 ve acan!=123 { ver -1; }
+                // Bir durum kolundaki tek başına ')' kapanış parantezi değildir.
+                eğer c==125 veya acan==40 {
+                    derin=derin-1;
+                    eğer derin==0 { ver i+1; }
+                }
             }
             i=i+1;
         }
@@ -75,6 +78,15 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
         } değilse eğer c==39 veya c==34 {
             tirnak=c; ilk=yanlış; i=i+1;
         } değilse eğer ilk ve c==32 { i=i+1; }
+        değilse eğer ilk ve (metin_esit(metin_kes(s,i,6),"durum ") veya
+                                  metin_esit(metin_kes(s,i,8),"eşleş ")) {
+            iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
+            eğer i<n {
+                i=kb_grup_son(s,i);
+                eğer i<0 { ver hata("durum kapanisi eksik"); }
+            }
+            ilk=yanlış;
+        }
         değilse eğer ilk ve (c==40 veya c==123) {
             i=kb_grup_son(s,i);
             eğer i<0 { ver hata("grup kapanisi eksik veya eslesmiyor"); }

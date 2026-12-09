@@ -163,3 +163,15 @@
   doğrulandı.
 - Yönlendirme sırası yok sayılınca `2>&1` çıktısı iki konuğun da
   konsoluna sızdı. İki kapı kırmızıya döndü. Kaynak geri alındı.
+
+## 15. durum, oku ve kaynak
+
+- `durum` ve `eşleş` seçenekli desenlerde ilk eşleşen kolu
+  çalıştırır. `oku` klavyeden, yönlendirilen dosyadan veya
+  burada-belgeden bir satır alır. `kaynak` değişkenleri, çalışma
+  dizinini ve işlevleri çağıran kabuğa taşır.
+- İki QEMU turu UTF-8 soru işareti desenini, yıldız desenini,
+  boş girdiyi, hatalı adı, bozuk durum kolunu ve klavye girişini
+  doğruladı.
+- Desen eşleşmesi zorla kapatılınca iki kâhin ilk kolun beklenen
+  çıktısını alamadı. Kaynak geri alındı.

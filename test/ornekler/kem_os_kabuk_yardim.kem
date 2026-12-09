@@ -81,6 +81,10 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"profil",aciklama:"profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"geçmiş",aciklama:"geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"islev",aciklama:"islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"durum",aciklama:"durum $x { a|b) komut; *) komut; } ilk eşleşen kolu çalıştırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"eşleş",aciklama:"durum komutunun diğer yazımı."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"oku",aciklama:"oku AD klavyeden veya oku AD < dosya ilk satırı okuyup AD değişkenine yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"kaynak",aciklama:"kaynak betik.ks betiği geçerli ortamda çalıştırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yerel",aciklama:"yerel AD=deger bir işlevin yerel kabuk değişkenini atar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesap",aciklama:"hesap <ifade> üç basamaklı sabit noktalı ondalık hesaplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kedi",aciklama:"kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar."});

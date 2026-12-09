@@ -1,0 +1,13 @@
+kullan drivers::uygulama::durum::{ durum_sec };
+işlev main() -> tam32 {
+    eşleş durum_sec("ağaç { a|b) yanlış; a*) tamam; }") {
+        hata(e) => { ver 1; } tamam(v) => { eğer değil metin_esit(v,"tamam") { ver 2; } }
+    }
+    eşleş durum_sec("ağ { a?) tamam; *) yanlış; }") {
+        hata(e) => { ver 3; } tamam(v) => { eğer değil metin_esit(v,"tamam") { ver 4; } }
+    }
+    eşleş durum_sec("b { b) bir; |*) iki; }") {
+        hata(e) => { } tamam(v) => { ver 5; }
+    }
+    ver 0;
+}

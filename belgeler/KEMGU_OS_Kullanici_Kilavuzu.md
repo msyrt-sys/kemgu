@@ -722,6 +722,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
 | `geçmiş` | geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
+| `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
+| `eşleş` | durum komutunun diğer yazımı. |
+| `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. |
+| `kaynak` | kaynak betik.ks betiği geçerli ortamda çalıştırır. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |

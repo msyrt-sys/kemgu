@@ -430,3 +430,11 @@ calistir_dalga29_grup:
 _calistir_dalga29_grup: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/kabuk_ikame_test.kem
 	@bash tests/drivers/dalga29_x86.sh grup
+
+.PHONY: calistir_dalga29_durum _calistir_dalga29_durum
+calistir_dalga29_durum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_durum
+
+_calistir_dalga29_durum: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/durum_test.kem
+	@bash tests/drivers/dalga29_x86.sh durum
