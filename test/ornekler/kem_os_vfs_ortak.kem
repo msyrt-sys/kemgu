@@ -1,5 +1,5 @@
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
-kullan drivers::zaman::takvim::{ takvim_unix } olarak damga;
+kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
 kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
@@ -825,8 +825,7 @@ işlev kd_bul_zaman(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi) -> tam
         eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e)=>{ver -1;} tamam(v)=>{ver v.degisim;} }
     } }
     eğer g.tarih==0 { ver -1; }
-    ver takvim_unix(RtcAn {yil:1980+(g.tarih>>9),ay:(g.tarih>>5)&15,gun:g.tarih&31,
-        saat:(g.saat>>11)&31,dakika:(g.saat>>5)&63,saniye:(g.saat&31)*2});
+    ver takvim_unix(takvim_fat(g.tarih,g.saat));
 }
 işlev kd_bul_yeni(d: &değişken KabukDisk,ad: metin) -> sonuç<tam64,metin> {
     eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{

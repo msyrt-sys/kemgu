@@ -1,5 +1,7 @@
 kullan drivers::ag::http::{ http_crlf } olarak satir_sonu;
-kullan drivers::ag::http::{ http_mime };
+kullan drivers::ag::http::{ http_mime, http_tarih };
+kullan drivers::zaman::rtc::{ RtcAn };
+kullan drivers::zaman::takvim::{ takvim_fat, takvim_unix };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_liste };
 sabit HS_HTTP_PORT: tam64 = 8080;
 sabit HS_PUT_AZAMI: tam64 = 262144;
@@ -12,10 +14,10 @@ yapı HsIstemci {
     fd: tam64; tampon: tam64; alinan: tam64; evre: tam32; hazir: tam64; sure: tam64;
     dosya: tam64; yol: metin; kalan: tam64; veri: tam64; boy: tam64; giden: tam64;
     yuk: tam64; yuk_boy: tam64; yuklanan: tam64; put: mantıksal;
-    liste: tam64; liste_boy: tam64; kod: tam32; kapat: mantıksal; betik: mantıksal;
+    liste: tam64; liste_boy: tam64; kod: tam32; kapat: mantıksal; betik: mantıksal; ims: tam64; degisim: metin;
 }
 işlev hs_yeni(p: tam64) -> HsIstemci {
-    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış};
+    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış,ims:-1,degisim:""};
 }
 işlev hs_kapat(s: &değişken HsIstemci) {
     eğer s.dosya>=0 { sis_kapat(s.dosya); s.dosya= -1; }
@@ -24,15 +26,20 @@ işlev hs_kapat(s: &değişken HsIstemci) {
 işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     değişken ad: metin="200 OK";
     eşleş kod {
-        201=>{ad="201 Created";} 204=>{ad="204 No Content";}
+        201=>{ad="201 Created";} 204=>{ad="204 No Content";} 304=>{ad="304 Not Modified";}
         400=>{ad="400 Bad Request";} 403=>{ad="403 Forbidden";} 404=>{ad="404 Not Found";}
         411=>{ad="411 Length Required";} 413=>{ad="413 Content Too Large";}
         500=>{ad="500 Internal Server Error";} 504=>{ad="504 Gateway Timeout";} _=>{}
     }
     değişken cr: metin=http_crlf();
     değişken h: metin=metin_birlestir(metin_birlestir("HTTP/1.1 ",ad),cr);
-    h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Length: "),tam_metin(n)),cr);
-    h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Type: "),tur),cr);
+    eğer kod!=304 {
+        h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Length: "),tam_metin(n)),cr);
+        h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Type: "),tur),cr);
+    }
+    eğer metin_uzunluk(s.degisim)>0 ve (kod==200 veya kod==304) {
+        h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Last-Modified: "),s.degisim),cr);
+    }
     eğer s.kapat { h=metin_birlestir(h,"Connection: close"); } değilse { h=metin_birlestir(h,"Connection: keep-alive"); }
     h=metin_birlestir(metin_birlestir(h,cr),cr);
     s.kod=kod; s.veri=sis_metin_adres(h); s.boy=metin_uzunluk(h) olarak tam64; s.giden=0; s.kalan=n; s.evre=3;
@@ -147,6 +154,15 @@ işlev hs_ac(s: &değişken HsIstemci) {
         eğer r!=0 veya değil hs_liste_sirala(s.liste,n) { hs_yanit(s,500,0); ver; }
         s.liste_boy=n; hs_yanit(s,200,n); ver;
     }
+    değişken t: tam32=sis_alan(bilgi,2) olarak tam32;
+    eğer t!=0 {
+        değişken tarih: RtcAn=takvim_fat(t,sis_alan(bilgi,3) olarak tam32);
+        değişken degisim: tam64=takvim_unix(tarih);
+        eğer degisim>=0 {
+            s.degisim=http_tarih(tarih);
+            eğer s.ims>=degisim { sis_kapat(fd); hs_yanit(s,304,0); ver; }
+        }
+    }
     değişken n: tam64=sis_alan(bilgi,0);
     eğer n>16384 {
         eğer sis_dosya_akis(fd,1,16777216)<0 { sis_kapat(fd); hs_yanit(s,500,0); ver; }
@@ -237,7 +253,8 @@ işlev hs_iste(s: &değişken HsIstemci,kok: metin,cgi: metin) {
             }
         } i=i+1;
     }
-    s.yol=h.hedef; s.put=h.put; s.betik=yanlış;
+    s.yol=h.hedef; s.put=h.put; s.betik=yanlış; s.degisim=""; s.ims= -1;
+    eğer değil h.etiket_var { s.ims=h.ims; }
     eğer değil iyi veya metin_uzunluk(h.sunucu)==0 veya h.parcali veya (değil h.put ve h.boy>0) {
         s.kapat=doğru; hs_yanit(s,400,0); ver;
     }

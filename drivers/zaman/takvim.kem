@@ -19,6 +19,10 @@ işlev takvim_yil(n: tam32) -> metin {
     iken metin_uzunluk(s)<4 { s=metin_birlestir("0",s); }
     ver s;
 }
+genel işlev takvim_fat(tarih: tam32,saat: tam32) -> RtcAn {
+    ver RtcAn {yil:1980+(tarih>>9),ay:(tarih>>5)&15,gun:tarih&31,
+        saat:(saat>>11)&31,dakika:(saat>>5)&63,saniye:(saat&31)*2};
+}
 genel işlev takvim_unix(a: RtcAn) -> tam64 {
     eğer a.yil<1970 veya a.yil>9999 veya a.ay<1 veya a.ay>12 veya a.gun<1 veya a.gun>takvim_gun_sayisi(a.yil,a.ay)
         veya a.saat<0 veya a.saat>23 veya a.dakika<0 veya a.dakika>59 veya a.saniye<0 veya a.saniye>59 { ver -1; }

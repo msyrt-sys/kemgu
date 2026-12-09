@@ -198,3 +198,24 @@
 - `make -f tests/drivers/Makefile.drivers test_dalga30` bölüm
   kapılarını ve kılavuz eşlemesini toplar. Tam takımın ölçüm
   kaydı ve ek havuz sonuçları aşağıda tutulur.
+
+## Ek 1. HTTP koşullu GET
+
+- FAT zaman damgası olan statik dosyalarda `Last-Modified` GMT
+  biçiminde yayınlanır. Geçerli `If-Modified-Since` güncel dosya için
+  içeriksiz 304 üretir. Geçersiz tarih veya `If-None-Match` varlığında
+  tarih koşulu uygulanmaz.
+- C ve self-host x86 QEMU turlarında Python istemcisi aynı kalıcı
+  bağlantıda 200 ve 304 geçişlerini, başlıkları ve yanıt baytlarını
+  doğruladı. Eşit zaman damgası koşuldan çıkarılınca iki kapı 200 gördü.
+  Kaynak geri alındı.
+
+## Ara tam takım 5
+
+- İlk uzun çalışma yolu UNIX soket sınırını aştı. 16 dk 42 sn
+  sonra koşum durduruldu ve kısa yolda tekrarlandı.
+- Kısa yol tekrarında rc=2, 241 kapı, 37 dk 10 sn. Kırmızılar
+  `calistir_kapi_secici` ve `calistir_bm_x86_acilis_suresi`.
+  İlkinde eski üretilmiş harita vardı, güncel harita ile hedef geçti.
+  İkincisinde 1201 sn beklemeden sonra 26 eşzamanlı QEMU ve host
+  medyanı 850,7 ms ölçüldü. Sınır 650 ms idi.

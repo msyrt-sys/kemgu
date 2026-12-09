@@ -1,13 +1,15 @@
+kullan drivers::zaman::rtc::{ RtcAn };
+kullan drivers::zaman::takvim::{ takvim_unix, tarih_bicim };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel işlev http_satir_sonu(once: tam32,son: tam32) -> mantıksal { ver once==13 ve son==10; }
 genel yapı HttpBaslik {
     genel kod: tam32; genel put: mantıksal; genel boy: tam64; genel parcali: mantıksal; genel kapat: mantıksal;
-    sayi: tam32; genel bayt: tam32; genel konum: metin; genel hedef: metin; genel sunucu: metin;
+    sayi: tam32; genel bayt: tam32; genel konum: metin; genel hedef: metin; genel sunucu: metin; genel ims: tam64; ims_var: mantıksal; genel etiket_var: mantıksal;
 }
 genel işlev http_yeni() -> HttpBaslik {
-    ver HttpBaslik { kod:0,put:yanlış,boy:-1,parcali:yanlış,kapat:yanlış,sayi:0,bayt:0,konum:"",hedef:"",sunucu:"" };
+    ver HttpBaslik { kod:0,put:yanlış,boy:-1,parcali:yanlış,kapat:yanlış,sayi:0,bayt:0,konum:"",hedef:"",sunucu:"",ims:-1,ims_var:yanlış,etiket_var:yanlış };
 }
 işlev http_harf(c: tam32) -> tam32 {
     eğer c>=65 ve c<=90 { ver c+32; }
@@ -124,11 +126,52 @@ genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     } değilse eğer http_es(s,0,i,"location",doğru) {
         eğer son==bas veya metin_uzunluk(h.konum)>0 { ver yanlış; }
         h.konum=http_kes(s,bas,son);
+    } değilse eğer http_es(s,0,i,"if-modified-since",doğru) {
+        eğer h.ims_var veya son-bas!=29 { h.ims= -1; }
+        değilse { h.ims=http_tarih_oku(http_kes(s,bas,son)); }
+        h.ims_var=doğru;
+    } değilse eğer http_es(s,0,i,"if-none-match",doğru) {
+        h.etiket_var=doğru;
     } değilse eğer http_es(s,0,i,"host",doğru) {
         eğer son==bas veya metin_uzunluk(h.sunucu)>0 { ver yanlış; }
         h.sunucu=http_kes(s,bas,son);
     }
     ver doğru;
+}
+// RFC 9110 IMF-fixdate biçiminde GMT tarihleri.
+işlev http_hafta(t: tam64) -> metin {
+    değişken adlar: Dizi<metin> = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    ver dizi_al(adlar,(((t/86400)+4)%7) olarak tam32);
+}
+işlev http_aylar() -> Dizi<metin> {
+    ver ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+}
+işlev http_tarih_oku(s: metin) -> tam64 {
+    eğer metin_uzunluk(s)!=29 veya değil http_es(s,3,5,", ",yanlış) veya değil http_es(s,25,29," GMT",yanlış)
+        veya http_bayt(s,7)!=32 veya http_bayt(s,11)!=32 veya http_bayt(s,16)!=32
+        veya http_bayt(s,19)!=58 veya http_bayt(s,22)!=58 { ver -1; }
+    değişken aylar: Dizi<metin> = http_aylar();
+    değişken ay: tam32=0; değişken i: tam32=0;
+    için ad: aylar {
+        i=i+1;
+        eğer http_es(s,8,11,ad,yanlış) { ay=i; }
+    }
+    değişken a: RtcAn=RtcAn {yil:http_sayi(s,12,16,10,9999) olarak tam32,ay:ay,
+        gun:http_sayi(s,5,7,10,31) olarak tam32,saat:http_sayi(s,17,19,10,23) olarak tam32,
+        dakika:http_sayi(s,20,22,10,59) olarak tam32,saniye:http_sayi(s,23,25,10,59) olarak tam32};
+    değişken t: tam64=takvim_unix(a);
+    eğer t<0 veya değil http_es(s,0,3,http_hafta(t),yanlış) { ver -1; }
+    ver t;
+}
+genel işlev http_tarih(a: RtcAn) -> metin {
+    değişken t: tam64=takvim_unix(a);
+    eğer t<0 { ver ""; }
+    değişken aylar: Dizi<metin> = http_aylar();
+    eşleş tarih_bicim(a,"%d %Y %H:%M:%S") { hata(e)=>{ver "";} tamam(s)=>{
+        değişken h: metin=metin_birlestir(http_hafta(t),", ");
+        h=metin_birlestir(metin_birlestir(h,metin_kes(s,0,3)),dizi_al(aylar,a.ay-1));
+        ver metin_birlestir(metin_birlestir(h,metin_kes(s,2,metin_uzunluk(s)-2))," GMT");
+    } }
 }
 genel işlev http_crlf() -> metin { ver metin_birlestir(kod_metin(13),kod_metin(10)); }
 genel işlev http_istek(yol: metin,yetkili: metin) -> metin {
