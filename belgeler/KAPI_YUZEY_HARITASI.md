@@ -31,7 +31,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/usb` | 114 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+108) |
 | `drivers/uygulama` | 125 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+119) |
 | `drivers/virtio` | 5 | checker_diff, self_driver, surucu_diff, surucu_kosum, u045_tavan |
-| `drivers/zaman` | 112 | asan_denetim, baremetal_diff, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3 (+106) |
+| `drivers/zaman` | 132 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+126) |
 | `kütüphane` | 5 | alan_uyari, birim, checker_diff, modul_codegen, u045_tavan |
 | `runtime` | 137 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+131) |
 | `runtime/kullanici/x86_64` | 88 | arm_fd, bm_x86_acilis_suresi, bm_x86_ag_arac, bm_x86_ag_iki, bm_x86_ag_l3, bm_x86_ag_parca (+82) |

@@ -629,7 +629,7 @@ işlev av_ag_bosta(p: &değişken AvKabuk) {
     eşleş p.ag {
         hiç => { }
         değer(a) => {
-            eğer a.udp_yanki veya a.tcp_dinle {
+            eğer a.udp_yanki veya a.tcp_dinle veya a.ip6.acik {
                 değişken yeni: ArmAg=a;
                 arm_ag_bosta(&değişken yeni);
                 p.ag=değer(yeni);
@@ -658,12 +658,51 @@ işlev av_ag_istatistik(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
 
 // ARM kabuğu DHCP'yi ilk fiziksel ağ komutunda başlatır.
 işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
-    eşleş p.ag { değer(a) => { ver tamam(a); } hiç => { } }
+    eşleş p.ag { değer(a) => {
+        eğer a.l3.ip!=0 { ver tamam(a); }
+        değişken yeni: ArmAg=a;
+        eğer değil arm_ag_kira(&değişken yeni) { ver hata("ag DHCP zaman asimi"); }
+        p.ag=değer(yeni); ver tamam(yeni);
+    } hiç => { } }
     değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
     eğer a.taban==0 { ver hata("ag arayuzu yok"); }
     eğer değil arm_ag_kira(&değişken a) { ver hata("ag DHCP zaman asimi"); }
     p.ag=değer(a);
     ver tamam(a);
+}
+işlev av_ag6_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
+    eşleş p.ag { değer(a)=>{ver tamam(a);} hiç=>{} }
+    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer a.taban==0 { ver hata("ping6 ag arayuzu yok"); }
+    ver tamam(a);
+}
+işlev av_ag6_adres(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken a: ArmAg=v;
+        arm_ag6_ac(&değişken a); arm_ag_bosta(&değişken a);
+        p.ag=değer(a);
+        eğer a.l3.ip!=0 { ekran_cift_yaz(metin_birlestir("IPv4 ",ag_ip_metin(a.l3.ip))); }
+        ekran_cift_yaz(metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(a.ip6.yerel)),"/64"));
+        eğer a.ip6.gecerli_son>0 ve a.ip6.aday_son==0 {
+            değişken satir: metin=metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(a.ip6.adres)),"/64");
+            eğer arm_ag_ms(&değişken a)>=a.ip6.tercih_son { satir=metin_birlestir(satir," tercih disi"); }
+            ekran_cift_yaz(satir);
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev av_ping6(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş ip6_metin_oku(arg) { hiç=>{ver hata("ping6 IPv6 adresi");} değer(hedef)=>{
+        eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken a: ArmAg=v;
+            arm_ag6_ac(&değişken a);
+            değişken sonuc: sonuç<tam64,metin> = arm_ag6_ping(&değişken a,hedef);
+            p.ag=değer(a);
+            eşleş sonuc { hata(e)=>{ver hata(e);} tamam(us)=>{
+                ekran_cift_yaz(kd_tamsayi(metin_birlestir("PING6 ",ip6_metin(hedef)),us)); ver tamam(doğru);
+            } }
+        } }
+    } }
 }
 işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
@@ -843,6 +882,11 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer bm_esit(cmd,"ping6") {
+        eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+        ver av_ping6(p,arg);
+    }
+    eğer bm_esit(cmd,"ag") ve bm_esit(arg,"adres") { ver av_ag6_adres(p); }
     eğer bm_esit(cmd,"ping") veya bm_esit(cmd,"indir") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         eğer bm_esit(cmd,"ping") { ver av_ping(p,arg); }

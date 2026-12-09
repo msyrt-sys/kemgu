@@ -156,3 +156,13 @@
   Geçersiz tür ve eksik referans reddedildi. `-yeni` karşılaştırması
   ters çevrilince iki kapı da eski dosyayı döndürerek kırmızı yandı.
   Kaynak geri alındı.
+
+## 15. ARM IPv6
+
+- ARM virtio-net üzerinden `ag adres` bağlantı-yerel adresi açar ve RS
+  yollar. Geçerli /64 RA, DAD ve adres ömrü izlenir. `ping6` aynı
+  bağlantıdaki komşuya ND ve Echo çalıştırır.
+- C ve self-host AArch64 QEMU turları bağımsız Python eşi ve pcap ile
+  RS, NS/NA, yanlış atlama sınırı, /63 reddi, DAD çakışması, SLAAC adresi
+  ve hatalı yankı kimliğini doğruladı. Kimlik eşitliği tersine
+  çevrilince iki geçerli yankı zaman aşımına uğradı. Kaynak geri alındı.
