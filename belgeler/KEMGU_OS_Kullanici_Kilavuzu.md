@@ -517,7 +517,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
-| `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
+| `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
 | `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |

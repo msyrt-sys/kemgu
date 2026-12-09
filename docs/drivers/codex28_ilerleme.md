@@ -117,3 +117,14 @@
   Listelenen adlar ve `tar -xOf` baytları konak referansıyla eşit.
 - USTAR yazıcısındaki başlık sağlamasına bir eklenince GNU tar
   her iki turdaki arşivi çıkış 2 ile reddetti.
+
+## 11. Saat eşitleme
+
+- `saat esitle [ipv4]` mevcut SNTP istemcisini çağırır. Sunucu
+  verilmezse DHCP'deki NTP adresi kullanılır.
+- İki QEMU turunda yerel Python Ethernet eşi, pcap ve QMP RTC
+  ölçümü geçti. Hedef 2031-07-15 13:34:56 UTC iki konukta da
+  doğrulandı. Ölçülen gidiş dönüş gecikmesi 130–131 ms.
+- İstek damgası uyuşmayan yanıt RTC'yi değiştirmedi. Kabuk
+  yönlendirmesi kaldırıldığında iki tur da beklenen zaman aşımı
+  yerine kullanım hatası aldı ve kapı kırmızıya döndü.

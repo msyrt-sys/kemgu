@@ -64,7 +64,7 @@ def kos(w):
                 assert abs((saat-ZAMAN).total_seconds())<=2,(saat,ZAMAN)
                 once=c.heap(),c.bos_cerceve()
                 ilk=seri.stat().st_size
-                c.input('ag ntp 192.0.2.1')
+                c.input('saat esitle 192.0.2.1')
                 def biten_yanit():
                     sonuc=seri.read_bytes()[ilk:]
                     return sonuc if sonuc.endswith(b'KABUK_HAZIR\n') else None
@@ -74,7 +74,7 @@ def kos(w):
                 assert 0<=(sonraki-saat).total_seconds()<=5,(saat,sonraki)
                 assert b'NTP durum oto -110 2\n' in komut(c,'ag ntp durum')
                 print('SNTP uyumsuz damga reddedildi, QMP RTC',saat.isoformat(),sonraki.isoformat(),flush=True)
-                s=komut(c,'ag ntp 192.0.2.1')
+                s=komut(c,'saat esitle')
                 es=re.search(rb'NTP ofset_us gecikme_us (-?\d+) (\d+)',s)
                 assert es,s
                 ofset,gecikme=map(int,es.groups())

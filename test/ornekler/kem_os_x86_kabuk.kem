@@ -4966,6 +4966,11 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"pci") { kd_pci_tani(); ver tamam(doğru); }
     eğer bm_esit(cmd,"diskler") { kd_diskler(d); ver tamam(doğru); }
     eğer bm_esit(cmd,"saat") {
+        değişken bos: tam32 = kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,bos),"esitle") {
+            ver ag_ntp_komut(metin_birlestir("ntp ",kd_kalan(arg,bos)));
+        }
+        eğer metin_uzunluk(arg)!=0 { ver hata("saat [esitle [ipv4]]"); }
         eşleş rtc_oku() { hata(e) => { ver hata(e); } tamam(a) => {
             ekran_cift_yaz(rtc_metin(a)); ver tamam(doğru);
         } }
