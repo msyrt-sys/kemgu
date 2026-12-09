@@ -1346,7 +1346,7 @@ küresel değişken ks_yonetim: tam64 = 0;
 yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
-    ortam: Dizi<KbOrtamGirdisi>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>;
+    ortam: Dizi<KbOrtamGirdisi>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>; betik_iz: mantıksal; betik_dur: mantıksal;
     isler: Dizi<tam64>; duraklar: Dizi<tam64>; son_is: tam64;
     islevler: Dizi<KbIslev>; islev_derinligi: tam32;
     donuyor: mantıksal;
@@ -4991,7 +4991,7 @@ işlev kb_islev_cagir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,f: K
 
 işlev kb_betik_satirlari(d: &değişken KabukDisk,p: &değişken KsKabukSureci,b: Dizi<dtam8>,dur: mantıksal,kaynak: mantıksal,
                        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
-    eşleş kb_betik_plan(b,doğru) { hata(e) => { ver hata(e); } tamam(plan) => {
+    eşleş kb_betik_plan_konum(b,doğru,doğru) { hata(e) => { ver hata(e); } tamam(plan) => {
         değişken eski: Dizi<KbIslev> = p.islevler;
         değişken yeni: Dizi<KbIslev> = [];
         eşleş kb_islev_kur(yeni,plan,dur) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -5012,45 +5012,67 @@ işlev kb_betik_satirlari(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
         ver r;
     } }
 }
+işlev kb_betik_izle(p: &değişken KsKabukSureci,satir: tam32,s: metin) {
+    eğer satir>0 ve p.betik_iz {
+        ekran_cift_yaz(metin_birlestir(kd_tamsayi("+",satir olarak tam64),metin_birlestir(" ",s)));
+    }
+}
+
+işlev kb_betik_sonuc(p: &değişken KsKabukSureci,satir: tam32,dur: mantıksal,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    eğer p.donuyor { ver tamam(doğru); }
+    değişken duracak: mantıksal=dur veya p.betik_dur;
+    eşleş r {
+        hata(e)=>{
+            eğer p.son_kod==0 { p.son_kod=1; }
+            değişken tani: metin=kb_betik_konum(satir,e);
+            eğer duracak { ver hata(tani); }
+            kabuk_hata(tani);
+        }
+        tamam(v)=>{
+            eğer duracak ve p.son_kod!=0 {
+                ver hata(kb_betik_konum(satir,metin_birlestir("betik cikis ",tam_metin(p.son_kod))));
+            }
+        }
+    }
+    ver tamam(doğru);
+}
+
 işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,plan: Dizi<KbBetikAdimi>,bas: tam32,son: tam32,dur: mantıksal,
                        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken i: tam32=bas;
     değişken adim: tam32=0;
     değişken donguler: KbDonguler = kb_donguler_yeni();
     iken i<son {
-        eğer adim==KB_BETIK_ADIM_SINIRI { ver hata("betik adim siniri"); }
-        adim=adim+1;
         değişken a: KbBetikAdimi=dizi_al(plan,i);
-        i=i+1;
+        eğer adim==KB_BETIK_ADIM_SINIRI { ver hata(kb_betik_konum(a.satir,"betik adim siniri")); }
+        adim=adim+1; i=i+1;
         eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
+            kb_betik_izle(p,a.satir,a.komut);
             eşleş komut(d,p,a.komut,x,xb,indeks,h,tr) { hata(e) => {} tamam(v) => {} }
             eğer p.donuyor { ver tamam(doğru); }
             eğer p.son_kod!=0 { i=a.hedef; }
         } değilse eğer a.tur==KB_BETIK_ICIN {
+            kb_betik_izle(p,a.satir,a.komut);
             eşleş kb_dongu_adim(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
-                hata(e) => { ver hata(e); } tamam(sonraki) => { i=sonraki; }
+                hata(e) => { ver hata(kb_betik_konum(a.satir,e)); } tamam(sonraki) => { i=sonraki; }
             }
         } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
             eğer a.hedef>=0 { i=a.hedef; }
         } değilse {
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
             eğer a.burada {
+                kb_betik_izle(p,a.satir,a.komut);
                 değişken onceki: tam64 = p.son_kod;
                 p.son_kod=0;
                 r=kb_calistir(d,p,a.komut,x,xb,indeks,h,tr,a.girdi,doğru,onceki);
-            } değilse { r=komut(d,p,a.komut,x,xb,indeks,h,tr); }
+            } değilse { r=kb_zincir_yurut(d,p,a.komut,a.satir,dur,x,xb,indeks,h,tr); }
             eğer p.donuyor { ver tamam(doğru); }
-            eşleş r {
-                hata(e) => { eğer p.son_kod==0 { p.son_kod=1; } eğer dur { ver hata(e); } kabuk_hata(e); }
-                tamam(v) => {
-                    eğer dur ve p.son_kod!=0 { ver hata(metin_birlestir("betik cikis ",tam_metin(p.son_kod))); }
-                }
-            }
+            eşleş kb_betik_sonuc(p,a.satir,dur,r) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         }
     }
     ver tamam(doğru);
 }
-işlev kb_betik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,args: Dizi<metin>,dur: mantıksal,acilis: mantıksal,kaynak: mantıksal,
+işlev kb_betik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,args: Dizi<metin>,dur: mantıksal,iz: mantıksal,acilis: mantıksal,kaynak: mantıksal,
                x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer p.betik_derinligi>=8 { ver hata("betik derinlik siniri"); }
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
@@ -5062,9 +5084,13 @@ işlev kb_betik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,
                 }
                 tamam(b) => {
                     değişken eski_args: Dizi<metin> = p.betik_args; p.betik_args=args;
+                    değişken eski_iz: mantıksal=p.betik_iz;
+                    değişken eski_dur: mantıksal=p.betik_dur;
+                    p.betik_iz=iz veya eski_iz; p.betik_dur=dur;
                     p.betik_derinligi=p.betik_derinligi+1;
                     değişken r: sonuç<mantıksal,metin> = kb_betik_satirlari(d,p,b,dur,kaynak,x,xb,indeks,h,tr);
                     p.betik_derinligi=p.betik_derinligi-1; p.betik_args=eski_args;
+                    p.betik_iz=eski_iz; p.betik_dur=eski_dur;
                     ver r;
                 }
             }
@@ -6350,10 +6376,14 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer değil kb_oku_ad(arg) { ver hata("oku degisken adi"); }
         ver kb_oku_kaydet(p,arg,kb_oku_klavye(p,x,xb,indeks,h,tr));
     }
+    eğer bm_esit(cmd,"hata_durdur") {
+        eğer p.betik_derinligi==0 veya metin_uzunluk(arg)>0 { ver hata("hata_durdur betik icinde argumansiz"); }
+        p.betik_dur=doğru; ver tamam(doğru);
+    }
     eğer bm_esit(cmd,"kaynak") {
         eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(xs) => {
             eğer dizi_boyut(xs)!=1 { ver hata("kaynak <betik>"); }
-            ver kb_betik(d,p,dizi_al(xs,0),p.betik_args,yanlış,yanlış,doğru,x,xb,indeks,h,tr);
+            ver kb_betik(d,p,dizi_al(xs,0),p.betik_args,yanlış,yanlış,yanlış,doğru,x,xb,indeks,h,tr);
         } }
     }
     eğer bm_esit(cmd,"ag") ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"dns") {
@@ -6476,9 +6506,14 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(sozcukler) => {
                 değişken adet: tam32=dizi_boyut(sozcukler);
                 değişken i: tam32=0;
-                değişken dur: mantıksal=yanlış;
-                eğer adet>0 { dur=bm_esit(dizi_al(sozcukler,0),"-e"); }
-                eğer dur { i=1; }
+                değişken dur: mantıksal=yanlış; değişken iz: mantıksal=yanlış;
+                değişken secenek: mantıksal=doğru;
+                iken i<adet ve secenek {
+                    değişken a: metin=dizi_al(sozcukler,i);
+                    eğer bm_esit(a,"-e") { dur=doğru; i=i+1; }
+                    değilse eğer bm_esit(a,"-x") { iz=doğru; i=i+1; }
+                    değilse { secenek=yanlış; }
+                }
                 eğer i<adet {
                     değişken yol: metin=dizi_al(sozcukler,i);
                     değişken boy: tam32=metin_uzunluk(yol);
@@ -6486,10 +6521,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
                         değişken args: Dizi<metin> = [];
                         i=i+1;
                         iken i<adet { dizi_ekle(args,dizi_al(sozcukler,i)); i=i+1; }
-                        ver kb_betik(d,p,yol,args,dur,yanlış,yanlış,x,xb,indeks,h,tr);
+                        ver kb_betik(d,p,yol,args,dur,iz,yanlış,yanlış,x,xb,indeks,h,tr);
                     }
                 }
-                eğer dur { ver hata("calistir -e betik.ks [arg...]"); }
+                eğer dur veya iz { ver hata("calistir [-e] [-x] betik.ks [arg...]"); }
             } }
         }
         ver ks_komut(d,p,arg,x,xb,indeks,h,tr,ks_arkali(arg),arama);
@@ -6726,16 +6761,30 @@ işlev kb_genislet(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
 
 işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    ver kb_zincir_yurut(d,p,s,0,yanlış,x,xb,indeks,h,tr);
+}
+
+işlev kb_zincir_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,satir: tam32,dur: mantıksal,
+            x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken cmd: metin=kd_bas(s,kd_bosluk(s));
-    eğer bm_esit(cmd,"takma") veya bm_esit(cmd,"tuzak") { ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
+    eğer bm_esit(cmd,"takma") veya bm_esit(cmd,"tuzak") { kb_betik_izle(p,satir,s); ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
     eşleş kb_zincir(s) { hata(e) => { p.son_kod=1; ver hata(e); } tamam(xs) => {
         değişken komutlar: Dizi<KbZincirUcu> = xs;
-        eğer dizi_boyut(komutlar)==0 { ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
+        eğer dizi_boyut(komutlar)==0 { kb_betik_izle(p,satir,s); ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
         değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+        değişken i: tam32=0;
         için a: komutlar {
+            i=i+1;
             eğer a.op==0 veya a.op==59 veya (a.op==38 ve p.son_kod==0) veya (a.op==124 ve p.son_kod!=0) {
+                kb_betik_izle(p,satir,a.komut);
                 r=kb_komut_tek(d,p,a.komut,x,xb,indeks,h,tr);
                 eğer p.donuyor { ver r; }
+                eğer satir>0 ve i<dizi_boyut(komutlar) {
+                    değişken sonraki: KbZincirUcu=dizi_al(komutlar,i);
+                    eğer sonraki.op==59 {
+                        eşleş kb_betik_sonuc(p,satir,dur,r) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    }
+                }
             }
         }
         ver r;
@@ -7044,7 +7093,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken bos_program: KsProgram = KsProgram {onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
-        ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],isler:[],duraklar:[],son_is:0,islevler:[],islev_derinligi:0,donuyor:yanlış,
+        ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,islevler:[],islev_derinligi:0,donuyor:yanlış,
         tuzak_int:"",tuzak_cikis:"",tuzak_etkin:yanlış,tuzak_kesildi:yanlış};
     // Kabuk ve ön plan süreci fiziksel klavyeyi sırayla okur.
     değişken hid_tampon: Dizi<TusHamOlay> = hid_ham_tampon();
@@ -7091,7 +7140,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş bh_hub_dinle(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     eğer d.veri>=0 ve değil d.oturum {
         değişken baslangic_args: Dizi<metin> = [];
-        eşleş kb_betik(d,&değişken p,"/ev/.kabukrc",baslangic_args,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
+        eşleş kb_betik(d,&değişken p,"/ev/.kabukrc",baslangic_args,yanlış,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
             hata(e) => { kabuk_hata(e); }
             tamam(v) => { }
         }

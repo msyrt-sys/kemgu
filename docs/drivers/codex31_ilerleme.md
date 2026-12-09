@@ -132,3 +132,15 @@
 - Kırpmanın yatay başlangıcı etkisiz bırakılınca birim kapısı
   rc=1, iki QEMU turunun birleşik kapısı rc=2 verdi. Bağımsız
   PNG okuyucusu yanlış pikselleri yakaladı. Kaynak geri alındı.
+
+## 10. Betik izleme ve hata konumu
+
+- `calistir -x` komutları fiziksel kaynak satırlarıyla yazar.
+  `-e` ve betik içindeki `hata_durdur` ilk başarısız komutta
+  durur. Kipler betik kapsamındadır. Ayraçlı satırda her
+  komutun sonucu ayrı denetlenir.
+- x86 C ve öz derleyici turları CRLF, yorum, boş satır,
+  sözdizimi hatası ve tek satırdaki çoklu komut vakalarını
+  geçti. Boru, dizi ve ARM kabuğu gerileme kapıları geçti.
+- `hata_durdur` kipi açılmazsa iki QEMU turu da yasak
+  devam satırını yakaladı (her tur rc=1). Kaynak geri alındı.

@@ -1022,6 +1022,18 @@ sıfır sayılır. Toplamlar üç ondalık basamakla yazılır.
 calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
 ```
 
+### Betik izleme ve hata konumu
+
+`calistir -x` yürütülen kaynak komutlarını fiziksel satır numarasıyla
+gösterir. Hata satırları boş satır ve yorumları da sayar.
+`hata_durdur` çalıştığı betikte ilk hatada yürütmeyi keser.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_betik_kahin.py -->
+```text
+calistir -x /ev/veri/iz.ks
+calistir -x /ev/veri/dur.ks
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1054,7 +1066,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
-| `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
+| `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
+| `hata_durdur` | İçinde çalıştığı betiğin kalanını ilk hatada durdurur. |
 | `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
 | `kosul` | koşul komutunun ASCII yazımı. |

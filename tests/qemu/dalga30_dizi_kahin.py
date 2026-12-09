@@ -23,7 +23,7 @@ def kos(w):
         c = BoruConsole(w, q, p, seri)
         c.run('cd /diskler/usb0p2/veri')
         c.run('calistir -e dizi.ks', b'b\n3\na b c\ndizi-a\ndizi-b\ndizi-c\nbos-\n0\n')
-        c.run('calistir -e bozuk.ks', b'HATA dizi atama kapanisi eksik\n')
+        c.run('calistir -e bozuk.ks', b'HATA betik satir 1: dizi atama kapanisi eksik\n')
         c.run('echo $?', b'1\n')
     print('Dizi indeks, uzunluk, bütün elemanlar, döngü ve geçersiz atama geçti')
 
