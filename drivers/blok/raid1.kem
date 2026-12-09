@@ -48,18 +48,30 @@ genel işlev raid1_ayir(s: &değişken Raid1,i: tam32) -> sonuç<mantıksal,meti
     ver tamam(doğru);
 }
 
-genel işlev raid1_esitle(s: &değişken Raid1,alan: tam64,hedef: tam32,
+genel işlev raid1_esitle_adim(s: &değişken Raid1,alan: tam64,hedef: tam32,bas: tam64,adet: tam64,
     oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>,
-    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<tam64,metin> {
     eğer hedef<0 veya hedef>1 { ver hata("ayna uye numarasi"); }
     eğer s.etkin!=(1<<(1-hedef)) { ver hata("ayna kaynak veya hedef durumu"); }
-    değişken i: tam64=0;
-    iken i<s.sektor {
+    eğer bas<0 veya bas>=s.sektor veya adet<=0 { ver hata("ayna esitle araligi"); }
+    değişken son: tam64=s.sektor;
+    eğer adet<son-bas { son=bas+adet; }
+    değişken i: tam64=bas;
+    iken i<son {
         eşleş raid1_oku(s,alan,i,oku) { hata(e)=>{ver hata(e);} tamam(b)=>{
             eşleş yaz(alan,hedef,i,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         } }
         i=i+1;
     }
-    s.etkin=3;
-    ver tamam(doğru);
+    eğer son==s.sektor { s.etkin=3; }
+    ver tamam(son);
+}
+
+genel işlev raid1_esitle(s: &değişken Raid1,alan: tam64,hedef: tam32,
+    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    değişken sektor: tam64=s.sektor;
+    eşleş raid1_esitle_adim(s,alan,hedef,0,sektor,oku,yaz) {
+        hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(doğru);}
+    }
 }

@@ -1,4 +1,4 @@
-kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle };
+kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
@@ -284,7 +284,7 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
 yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0}} }); }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""} }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -5798,8 +5798,11 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
 sabit XA_VIRTIO_BLK: tam64=0x10011af4;
 sabit XA_DMA_SAYFA: tam32=4;
 sabit XA_TAMPON: tam64=12288;
-yapı XaUye { bdf: tam32; yuva: tam32; kap: tam32; port: tam32; dma: tam64; adet: tam32; kullanilan: tam64; }
-yapı XaAyna { dma: tam64; uyeler: Dizi<XaUye>; ayna: Raid1; }
+yapı XaUye { bdf: tam32; yuva: tam32; kap: tam32; port: tam32; dma: tam64; adet: tam32; kullanilan: tam64; okuma: Dizi<dtam8>; }
+yapı XaAyna {
+    dma: tam64; uyeler: Dizi<XaUye>; ayna: Raid1;
+    arka_hedef: tam32; arka_lba: tam64; arka_tik: tam64; arka_hata: metin;
+}
 
 işlev xa_port(a: XaUye,n: tam32) -> dtam16 { ver (a.port+n) olarak dtam16; }
 
@@ -5818,7 +5821,7 @@ işlev xa_yuva(bdf: tam32,aygitlar: Dizi<tam32>,dma: tam64) -> sonuç<XaUye,meti
             değişken cap: tam32=bd_pci_yetenek(kopru,16);
             eğer cap!=0 {
                 ver tamam(XaUye {bdf:bdf,yuva:kopru,kap:cap,port:(bar&4294967292) olarak tam32,
-                    dma:dma,adet:0,kullanilan:0});
+                    dma:dma,adet:0,kullanilan:0,okuma:bayt_sifir(512)});
             }
         }
     }
@@ -5892,10 +5895,12 @@ işlev xa_oku(alan: tam64,i: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> { g�
     değişken st: *XaAyna=alan olarak *XaAyna;
     değişken x: XaAyna=*st;
     değişken a: XaUye=dizi_al(x.uyeler,i);
-    değişken b: Dizi<dtam8> = dizi_olustur(512);
+    // Sektör bir sonraki okumaya kadar geçerlidir. Kopya adımı
+    // tek tüketicide yazmayı bitirmeden aynı tamponu kullanmaz.
+    değişken b: Dizi<dtam8> = a.okuma;
     eşleş xa_istek(a,lba,0,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     değişken j: tam32=0;
-    iken j<512 { dizi_ekle(b,vblk_o8(a.dma+XA_TAMPON+16+(j olarak tam64))); j=j+1; }
+    iken j<512 { dizi_yaz(b,j,vblk_o8(a.dma+XA_TAMPON+16+(j olarak tam64))); j=j+1; }
     ver tamam(b);
 } }
 
@@ -5947,6 +5952,26 @@ işlev xa_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin>
     ver xa_islem(&değişken d.ayna,arg);
 }
 
+işlev xa_arka_hazir(st: &değişken XaAyna) -> mantıksal {
+    ver st.arka_hedef>=0 ve kem_tik_oku()>=st.arka_tik;
+}
+işlev xa_arka_dur(st: &değişken XaAyna,e: metin) {
+    st.arka_hedef=-1; st.arka_hata=e;
+}
+işlev xa_arka_adim(st: &değişken XaAyna) { güvensiz {
+    eğer değil xa_arka_hazir(st) { ver; }
+    değişken alan: tam64=(st olarak *XaAyna) olarak tam64;
+    değişken s: Raid1=st.ayna;
+    eşleş raid1_esitle_adim(&değişken s,alan,st.arka_hedef,st.arka_lba,16,xa_oku,xa_yaz) {
+        hata(e)=>{xa_arka_dur(st,e);}
+        tamam(son)=>{
+            st.arka_lba=son; st.arka_tik=kem_tik_oku()+2;
+            eğer son==s.sektor { xa_arka_dur(st,""); }
+        }
+    }
+    st.ayna=s;
+} }
+
 işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
     değişken alan: tam64=(st olarak *XaAyna) olarak tam64;
     değişken ayir: tam32=kd_bosluk(arg);
@@ -5957,13 +5982,21 @@ işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> {
     eğer s.sektor==0 { ver hata("ayna kurulu degil"); }
     eğer bm_esit(cmd,"durum") ve metin_uzunluk(kalan)==0 {
         ekran_cift_yaz(kd_tamsayi("AYNA ETKIN",s.etkin olarak tam64));
+        eğer st.arka_hedef>=0 {
+            değişken baslik: metin=kd_tamsayi("AYNA ESITLE",st.arka_hedef olarak tam64);
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(baslik,st.arka_lba),s.sektor));
+        } değilse eğer metin_uzunluk(st.arka_hata)>0 {
+            ekran_cift_yaz(metin_birlestir("AYNA ESITLE HATA ",st.arka_hata));
+        }
         ver tamam(doğru);
     }
     değişken j: tam32=kd_bosluk(kalan);
     değişken no: tam64=kd_sayi_arg(kd_bas(kalan,j));
     eğer j==0 veya no<0 { ver hata("ayna kur|durum|oku|yaz|ayir|esitle"); }
     eğer bm_esit(cmd,"ayir") veya bm_esit(cmd,"esitle") {
-        eğer no>1 veya j!=metin_uzunluk(kalan) { ver hata("ayna uye numarasi"); }
+        değişken arka: mantıksal=bm_esit(cmd,"esitle") ve bm_esit(kd_kalan(kalan,j),"arka");
+        eğer no>1 veya (j!=metin_uzunluk(kalan) ve değil arka) { ver hata("ayna uye numarasi"); }
+        eğer st.arka_hedef>=0 { ver hata("ayna arka esitleme suruyor"); }
         değişken i: tam32=no olarak tam32;
         değişken a: XaUye=dizi_al(st.uyeler,i);
         eğer bm_esit(cmd,"ayir") {
@@ -5976,6 +6009,11 @@ işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> {
             eğer kap!=s.sektor { ver hata("ayna uye kapasitesi"); }
         } }
         dizi_yaz(st.uyeler,i,a);
+        st.arka_hata="";
+        eğer arka {
+            st.arka_lba=0; st.arka_tik=kem_tik_oku(); st.arka_hedef=i;
+            ekran_cift_yaz(kd_tamsayi("AYNA ARKA",no)); ver tamam(doğru);
+        }
         değişken r: sonuç<mantıksal,metin> = raid1_esitle(&değişken s,alan,i,xa_oku,xa_yaz);
         st.ayna=s; ver r;
     }
@@ -5995,7 +6033,19 @@ işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> {
         değişken i: tam32=0;
         iken i<n { dizi_yaz(b,i,metin_bayt(m,i) olarak dtam8); i=i+1; }
         değişken r: sonuç<mantıksal,metin> = raid1_yaz(&değişken s,alan,no,b,xa_yaz);
-        st.ayna=s; ver r;
+        st.ayna=s;
+        eğer st.arka_hedef>=0 {
+            eşleş r {
+                hata(e)=>{xa_arka_dur(st,e);}
+                tamam(v)=>{
+                    // Kopyalanmış sektörün yeni sürümü de hedefe yazılır.
+                    eğer no<st.arka_lba {
+                        eşleş xa_yaz(alan,st.arka_hedef,no,b) { hata(e)=>{xa_arka_dur(st,e);} tamam(ok)=>{} }
+                    }
+                }
+            }
+        }
+        ver r;
     }
     ver hata("ayna kur|durum|oku|yaz|ayir|esitle");
 } }
@@ -7067,6 +7117,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ekran_cift_yaz("KABUK_HAZIR");ke_ciz(ke);ke_girdi(ke,satir);
     iken doğru {
         ag_al();
+        xa_arka_adim(&değişken d.ayna);
         eğer d.uid>=0 ve kb_zaman_yurut(d,&değişken p,x,xb,indeks,&değişken h,&değişken tr) {
             ke_ciz(ke); ke_girdi(ke,satir);
         }
@@ -7079,7 +7130,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         eğer indeks >= 0 {
             eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
             bh_olaylar();
-            iken bh_durum(0) == 1 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
+            iken bh_durum(0) == 1 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                 değişken kos: mantıksal = yanlış;
                 eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ke_arka_girdi(ke,satir,&değişken im);
@@ -7089,14 +7141,16 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
         } değilse eğer ps2_kesme_etkin() {
             bh_olaylar();
-            iken ks_etkin_mi() ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
+            iken ks_etkin_mi() ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                 değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
                 ke_arka_girdi(ke,satir,&değişken im);
                 kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 eğer değil kos { ks_hlt(); }
             }
             eğer değil ks_etkin_mi() {
-                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve kb_zaman_hazir(&değişken p)<0 {
+                iken değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                    kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                     ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                 }
             }
@@ -7110,7 +7164,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 ve kb_zaman_hazir(&değişken p)<0 { yoklanan=ps2_bekle(); }
+            iken yoklanan < 0 ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) { yoklanan=ps2_bekle(); }
         }
         değişken olay_sayisi: tam32 = 0;
         değişken adet: tam32 = 0;

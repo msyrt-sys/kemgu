@@ -1,4 +1,4 @@
-kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle };
+kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 
 işlev dene_oku(alan: tam64,i: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
@@ -33,5 +33,14 @@ işlev main() -> tam32 {
         eşleş raid1_yaz(&değişken s,4,0,b,dene_yaz) { hata(e)=>{ver 13;} tamam(y)=>{} }
         eğer s.etkin!=1 { ver 14; }
     } }
+    değişken k: Raid1=Raid1 {sektor:4,etkin:1};
+    eşleş raid1_esitle_adim(&değişken k,3,1,0,2,dene_oku,dene_yaz) {
+        hata(e)=>{ver 15;}
+        tamam(v)=>{eğer v!=2 veya k.etkin!=1 { ver 16; }}
+    }
+    eşleş raid1_esitle_adim(&değişken k,3,1,2,16,dene_oku,dene_yaz) {
+        hata(e)=>{ver 17;}
+        tamam(v)=>{eğer v!=4 veya k.etkin!=3 { ver 18; }}
+    }
     ver 0;
 }

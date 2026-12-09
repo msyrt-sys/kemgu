@@ -126,7 +126,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"sahiplik",aciklama:"sahiplik <uid:gid> <yol> yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kip",aciklama:"kip <000-777> <yol> yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yonetici",aciklama:"Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"ayna",aciklama:"İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri gösterir, ayna esitle çıkarılan üyenin kopyasını yeniler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ayna",aciklama:"İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bicimle",aciklama:"bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bolumle",aciklama:"bolumle listele <aygıt> GPT kopyalarını doğrular. bolumle olustur <aygıt> <ilk LBA> <sektör> çiftleriyle yeni GPT yazar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kullanici",aciklama:"kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. Parola ayrı bir istemde yazılır."});

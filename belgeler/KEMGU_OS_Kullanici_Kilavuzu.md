@@ -1223,12 +1223,17 @@ bicimle ext2 nvme0p2
 kurar. İlk üyeden ikinciye kopyalar. `ayna durum` etkin
 üyelerin bit maskesini gösterir. Ayrılan ilk üye yeniden
 takıldıktan sonra `ayna esitle 0` güncel üyeden geri yükler.
+`arka` ile eşitleme kabuk boşta kaldıkça sınırlı gruplar
+halinde ilerler. `ayna durum`, hedef üye, kopyalanan sektör
+sayısı ve toplam sektör sayısını gösterir. Ayna bu sırada
+etkin üyeden okur ve yeni yazımları kabul eder.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_ayna_kahin.py -->
 ```text
 ayna kur
 ayna durum
 ayna esitle 0
+ayna esitle 0 arka
 ```
 
 Dalga 31 kapılarını iki derleyiciyle çalıştırın.
@@ -1369,7 +1374,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
 | `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
-| `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri gösterir, ayna esitle çıkarılan üyenin kopyasını yeniler. |
+| `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |

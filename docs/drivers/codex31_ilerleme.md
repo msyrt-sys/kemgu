@@ -313,3 +313,18 @@
   saydamlıklarıyla karşılaştırıldı.
 - Palet indeksi sıfıra sabitlenince iki GOP kâhini de
   ilk palet görüntüsünü reddetti (rc=1). Kaynak geri alındı.
+
+## Ek 3. RAID-1 arka plan eşitlemesi
+
+- `ayna esitle 0 arka` boş beklemede en çok 16 sektör
+  kopyalayan adımlar başlatır. `ayna durum` hedefi, biten
+  sektörleri ve toplamı gösterir. Hedef son adıma kadar
+  etkin maskeye katılmaz.
+- İki x86 QEMU turunda gerçek PCIe çıkarma ve takmadan
+  sonra 4096 sektör eşitlendi. Konak daha önce kopyalanan
+  sektörün yazımını iki imajda hemen gördü. İleri bir
+  sektördeki yazım daha sonra kopyalandı. İki imaj sonunda
+  bayt bayt eşleşti. Okuma tamponu üye başına yeniden kullanılır.
+- Arka planda kopyalanmış sektörün ikinci yazımı kaldırılınca
+  iki QEMU turu da hedefte eski veriyi gördü (rc=1).
+  Kaynak geri alındı.
