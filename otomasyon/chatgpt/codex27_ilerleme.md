@@ -181,3 +181,17 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 
 ARM ek ağ kapısı, iki derleyicide aynı yerel Ethernet kâhini üzerinden
 DHCP ve `dalga.test` DNS A sorgusunu da doğruladı.
+
+## Açılış ölçümü ve bağımsız yeniden koşular
+
+- Aynı ARM64 performans çekirdeklerinde (CPU 15–19) eski ve yeni x86
+  self-host imajı dönüşümlü üçer kez koştu. Konuk medyanı 496,0 ms'den
+  424,3 ms'ye, konak medyanı 639,1 ms'den 573,2 ms'ye indi.
+- Son çekirdekle `taskset -c 15-19 make -f tests/drivers/Makefile.drivers
+  calistir_dalga27_acilis` geçti. Beş örnekte konuk 395,1 ms, konak
+  516,1 ms medyanı görüldü. Dalga 26 profil kâhini 65 örnek okudu.
+- Kabuk TSC damgasından önce 250 ms ekleyen sabotajda konuk 641,1 ms
+  medyanla eşiği geçtiği için kapı kırmızı.
+- 05b takımında zaman aşımına giren TCP temel kapısı üç bağımsız
+  `calistir_bm_x86_tcp_temel` tekrarında yeşil. Üçünde de aktif, pasif ve
+  loopback 65536 bayt ile eşleşti.

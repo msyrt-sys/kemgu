@@ -420,6 +420,7 @@ kullanın.
 | 10 | TX baytını RX baytından yazdır | İki konukta seri çıktı ve QMP/pcap sayaçları eşleşmedi |
 | 11 | ARM FAT32 aşamalarındaki flush çağrısını çıkar | C ve self-host QMP 22 yazma ve 0 flush gösterdi |
 | 12 | ARM NVMe isteğini LBA 17 yerine 18'den yap | İki derleyicide 1024 baytın FNV özeti değişti |
+| 13 | Self-host çekirdeğinde kabuk damgasından önce 250 ms bekle | Konuk medyanı 641,1 ms ile 420 ms eşiğini aştı |
 | 14 | GOP hata bölümünü kırmızı yerine boş çubuk renginde çiz | İki QEMU konuğunda hata rengi piksel karşılaştırması kırmızı |
 | 15 | Kılavuzda SATA bölüm numarasını tek taraflı değiştir | Örnek ve gerçek QEMU kâhini girdisi eşleşmedi |
 | Ek 1 | Regex eşleşmesini düz metin aramasına çevir | İki derleyicide desen eşleşme satırları yerine çıkış 1 verdi |
