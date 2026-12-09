@@ -75,6 +75,18 @@ genel işlev kullanici_parola_ozet(tuz: metin,parola: metin) -> metin {
     ver ozet_sha256(b);
 }
 
+genel işlev kullanici_parola_dogrula(k: Kullanici,parola: metin) -> mantıksal {
+    değişken ozet: metin=kullanici_parola_ozet(k.tuz,parola);
+    eğer metin_uzunluk(k.ozet)!=64 { ver yanlış; }
+    değişken fark: tam32=0;
+    değişken i: tam32=0;
+    iken i<64 {
+        fark=fark|((metin_bayt(ozet,i) olarak tam32)^(metin_bayt(k.ozet,i) olarak tam32));
+        i=i+1;
+    }
+    ver fark==0;
+}
+
 genel işlev kullanici_ara(xs: Dizi<Kullanici>,ad: metin) -> seçimlik<Kullanici> {
     için x: xs { eğer metin_esit(x.ad,ad) { ver değer(x); } }
     ver hiç;

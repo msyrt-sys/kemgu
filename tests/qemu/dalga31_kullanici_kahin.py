@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import sys
+from time import monotonic
 
 from ag_arac_kahin import komut
 from boru_kahin import BoruConsole
@@ -10,13 +11,19 @@ from dalga12_kahin import boot, wait_for
 from surec_imaj import imajlar
 
 
-def ekle(c, ad, uid, parola, sonuc=b''):
-    c.input(f'kullanici ekle {ad} {uid} 100 /ev/{ad}')
+def parola_komut(c, komut, parola, sonuc=b''):
+    c.input(komut)
     bek = c.expected + b'PAROLA\nOKU HAZIR\n'
     wait_for(c.p, lambda: c.output() == bek)
     c.input(parola)
+    bas = monotonic()
     c.expected = bek + sonuc + b'KABUK_HAZIR\n'
     wait_for(c.p, lambda: c.output() == c.expected)
+    return monotonic() - bas
+
+
+def ekle(c, ad, uid, parola, sonuc=b''):
+    parola_komut(c, f'kullanici ekle {ad} {uid} 100 /ev/{ad}', parola, sonuc)
 
 
 def kos(w):
@@ -49,8 +56,9 @@ def kos(w):
     assert len(tuz) == 32 and len(bytes.fromhex(tuz.decode())) == 16
     assert ozet == sha256(tuz + b'yerelparola').hexdigest().encode(), b
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
-        c = BoruConsole(w, q, p, seri)
-        c.run('kullanici listele', b'ada 1000 100 /ev/ada\n')
+        c = BoruConsole(w, q, p, seri, acilis_cikti=b'GIRIS HAZIR\n')
+        parola_komut(c, 'giris ada', 'yerelparola', b'GIRIS ada\n')
+        c.run('kimlik', b'ada 1000 100\n')
     print('Kullanıcı kaydı ve yeniden açılış, parola özeti ve hata şekilleri doğrulandı')
 
 

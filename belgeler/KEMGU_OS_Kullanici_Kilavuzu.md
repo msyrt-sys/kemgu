@@ -1122,6 +1122,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `don` | dön komutunun ASCII yazımı. |
 | `tuzak` | tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır. |
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
+| `giris` | giris &lt;ad&gt; parolayı ayrı klavye isteminde okuyup oturum açar. |
+| `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
+| `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |
