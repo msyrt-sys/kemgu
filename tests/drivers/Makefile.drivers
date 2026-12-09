@@ -475,3 +475,12 @@ _calistir_dalga29_dns6: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga29_x86.sh dns6
 
 _test_dalga29: _calistir_dalga29_dns6
+
+.PHONY: calistir_dalga29_fare _calistir_dalga29_fare
+calistir_dalga29_fare:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_fare
+
+_calistir_dalga29_fare: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga29_x86.sh fare
+
+_test_dalga29: _calistir_dalga29_fare

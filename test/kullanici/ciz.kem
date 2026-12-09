@@ -4,23 +4,51 @@ kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
 kullan drivers::ekran::yazi::{ metin_ciz };
 
-işlev ciz_goster(c: Cerceve,p: tam64) -> mantıksal {
-    değişken y: tam32=0;
-    iken y<c.yukseklik {
-        değişken i: tam32=0;
-        iken i<c.genislik {
-            eşleş piksel_oku(c,i,y) {
-                hiç => { ver yanlış; }
-                değer(rgb) => {
-                    güvensiz { değişken k: *tam32=(p+(i olarak tam64)*4) olarak *tam32; *k=rgb; }
+işlev ciz_dikey(c: Cerceve,p: tam64,y: tam32,mx: tam32,my: tam32) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<c.genislik {
+        eşleş piksel_oku(c,i,y) {
+            hiç => { ver yanlış; }
+            değer(rgb) => {
+                değişken renk: tam32=rgb;
+                eğer mx>=0 ve ((y==my ve i>=mx-4 ve i<=mx+4) veya (i==mx ve y>=my-4 ve y<=my+4)) {
+                    renk=0xffff00;
                 }
+                güvensiz { değişken k: *tam32=(p+(i olarak tam64)*4) olarak *tam32; *k=renk; }
             }
-            i=i+1;
         }
-        eğer sis_piksel_satiri(y olarak tam64,p,c.genislik olarak tam64)<0 { ver yanlış; }
+        i=i+1;
+    }
+    ver sis_piksel_satiri(y olarak tam64,p,c.genislik olarak tam64)>=0;
+}
+işlev ciz_satirlar(c: Cerceve,p: tam64,bas: tam32,son: tam32,mx: tam32,my: tam32) -> mantıksal {
+    değişken y: tam32=bas;
+    eğer y<0 { y=0; }
+    iken y<son ve y<c.yukseklik {
+        eğer değil ciz_dikey(c,p,y,mx,my) { ver yanlış; }
         y=y+1;
     }
     ver doğru;
+}
+işlev ciz_pencere(c: Cerceve,p: tam64) -> tam64 {
+    eğer sis_ekran_temizle(0)<0 veya değil ciz_satirlar(c,p,0,c.yukseklik,-1,-1) { ver 3; }
+    değişken mx: tam32=-1;
+    değişken my: tam32=-1;
+    iken doğru {
+        eğer sis_olay_bekle(p,3,-1)<0 { ver 3; }
+        değişken tur: tam64=sis_alan(p,0);
+        eğer tur==1 ve sis_alan(p,3)!=0 ve (sis_alan(p,1)==16 veya sis_alan(p,1)==1) { ver 0; }
+        eğer tur==2 {
+            değişken x: tam32=sis_alan(p,3) olarak tam32;
+            değişken y: tam32=sis_alan(p,4) olarak tam32;
+            eğer x>=c.genislik { x=c.genislik-1; }
+            eğer y>=c.yukseklik { y=c.yukseklik-1; }
+            eğer mx>=0 ve değil ciz_satirlar(c,p,my-4,my+5,x,y) { ver 3; }
+            eğer değil ciz_satirlar(c,p,y-4,y+5,x,y) { ver 3; }
+            mx=x; my=y;
+        }
+    }
+    ver 0;
 }
 işlev ciz_resim(c: Cerceve,f: PsfFont) {
     dikdortgen_doldur(c,9,13,41,26,0xf56132);
@@ -41,14 +69,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 hata(e) => { ver 3; }
                 tamam(f) => {
                     ciz_resim(c,f);
-                    eğer sis_ekran_temizle(0)<0 veya değil ciz_goster(c,p) { ver 3; }
+                    ver ciz_pencere(c,p);
                 }
             }
         }
     }
-    iken doğru {
-        eğer sis_olay_bekle(p,1,-1)<0 { ver 3; }
-        eğer sis_alan(p,3)!=0 ve (sis_alan(p,1)==16 veya sis_alan(p,1)==1) { ver 0; }
-    }
-    ver 0;
+    ver 3;
 }

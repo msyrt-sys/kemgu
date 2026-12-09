@@ -256,3 +256,12 @@ kaynak geri alındı.
   doğruladı. Kâhin UDP sağlamasını pcap'ten okudu.
 - İşlem kimliği denetimi kaldırılınca iki konuk yanlış kimlikle
   gönderilen `2001:db8::dead` yanıtını kabul etti. Kaynak geri alındı.
+
+## Ek 2. USB fare ile ciz
+
+- `ciz` USB fare olaylarından konumu alır ve çizim alanında
+  imleci gösterir. Hareketten önceki pikseller çizimden geri yüklenir.
+- C ve self-host ekranları iki hareketten sonra QMP üzerinden piksel
+  piksel eşleşti. Q ile çıkış korundu.
+- Sarı imleç eflatuna çevrilince iki kâhin ilk fare konumunda ekranı
+  reddetti. Kaynak geri alındı.

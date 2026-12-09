@@ -651,7 +651,7 @@ bagla ext2 nvme0p1 /mnt/ses
 cal /mnt/ses/iyi.wav 75
 ```
 
-`ciz` çizgi, dikdörtgen, daire ve metni gösterir. `goster` 24 ve
+`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder. `goster` 24 ve
 32 bit BMP'yi açar. Ok tuşları görüntüyü kaydırır, Q çıkış yapar.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
