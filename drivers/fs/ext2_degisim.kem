@@ -1,5 +1,5 @@
 // ext2 meta veri değişiklikleri yayınlanana kadar bellekte tutulur.
-kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_inode_ofset };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_inode_ofset, ext2_super };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32 };
 
 yapı Ext2Yama {
@@ -211,5 +211,67 @@ genel işlev ext2_dizin_say(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,t
         eğer yeni<0 veya (yeni olarak tam64)>ext2_grup_boy(t.s,doğru,g) { ver hata("ext2 dizin sayaci"); }
         yaz_le16(b,ofs,yeni olarak tam64);
         ver tamam(doğru);
+    } }
+}
+
+// Bağlı olmayan tek gruplu ext2 mevcut grup sınırına kadar büyür.
+işlev ex_buyut_bitmap(b: Dizi<dtam8>,eski: tam32,yeni: tam32,bos: tam64) -> mantıksal {
+    değişken i: tam32=0; değişken say: tam64=0;
+    iken i<eski {
+        eğer (oku_u8(b,i/8)&(1<<(i%8)))==0 { say=say+1; }
+        i=i+1;
+    }
+    eğer say!=bos { ver yanlış; }
+    iken i<yeni {
+        değişken yer: tam32=i/8; değişken bit: tam32=1<<(i%8);
+        değişken bayt: tam32=oku_u8(b,yer);
+        eğer (bayt&bit)==0 { ver yanlış; }
+        yaz_u8(b,yer,(bayt^bit) olarak tam64); i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev ext2_buyut(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,
+    esitle: işlev(tam64) -> sonuç<mantıksal,metin>,kapasite: tam64) -> sonuç<tam64,metin> {
+    eşleş oku(alan,1024,1024) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş ext2_super(b,kapasite) { hata(e)=>{ver hata(e);} tamam(s)=>{
+            eğer oku_le16(b,58)!=1 { ver hata("ext2 temiz degil"); }
+            değişken boy: tam64=s.blok_boyu olarak tam64;
+            değişken yeni: tam64=kapasite/boy;
+            eğer yeni<=s.blok_sayisi { ver hata("ext2 buyume alani yok"); }
+            eğer yeni-s.ilk_blok>s.grup_blok { ver hata("ext2 tek grup siniri"); }
+            değişken gno: tam64=s.ilk_blok+1;
+            değişken t: Ext2Degisim=ext2_degisim(alan,s);
+            eşleş oku(alan,gno*boy,s.blok_boyu) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                eğer dizi_boyut(g)!=s.blok_boyu { ver hata("ext2 kisa grup"); }
+                değişken bos: tam64=oku_le32(b,12);
+                eğer bos!=(oku_le16(g,12) olarak tam64) { ver hata("ext2 bos blok sayaci"); }
+                değişken bitno: tam64=oku_le32(g,0);
+                değişken inode_bit: tam64=oku_le32(g,4);
+                değişken inode_ilk: tam64=oku_le32(g,8);
+                değişken inode_son: tam64=inode_ilk+(s.grup_inode*(s.inode_boyu olarak tam64)+boy-1)/boy;
+                eğer bitno<=gno veya bitno>=s.blok_sayisi veya inode_bit<=gno veya inode_bit>=s.blok_sayisi
+                    veya inode_ilk<=gno veya inode_son>s.blok_sayisi veya bitno==inode_bit
+                    veya (bitno>=inode_ilk ve bitno<inode_son) veya (inode_bit>=inode_ilk ve inode_bit<inode_son) {
+                    ver hata("ext2 grup metaverisi");
+                }
+                eşleş ext2_yama(&değişken t,oku,bitno) { hata(e)=>{ver hata(e);} tamam(bitler)=>{
+                    değişken eski: tam32=(s.blok_sayisi-s.ilk_blok) olarak tam32;
+                    değişken son: tam32=(yeni-s.ilk_blok) olarak tam32;
+                    eğer değil ex_buyut_bitmap(bitler,eski,son,bos) { ver hata("ext2 blok bit eslemi"); }
+                } }
+                değişken bos_yeni: tam64=bos+yeni-s.blok_sayisi;
+                eşleş ext2_yama(&değişken t,oku,gno) { hata(e)=>{ver hata(e);} tamam(grup)=>{
+                    yaz_le16(grup,12,bos_yeni);
+                } }
+                // Büyüyen boyut, bit eşlemi ve grup sayacı hazır olduğunda yayımlanır.
+                eşleş ext2_yama(&değişken t,oku,s.ilk_blok) { hata(e)=>{ver hata(e);} tamam(super_blok)=>{
+                    değişken o: tam32=1024%s.blok_boyu;
+                    yaz_le32(super_blok,o+4,yeni); yaz_le32(super_blok,o+12,bos_yeni);
+                } }
+                eşleş ext2_yayinla(&değişken t,yaz,esitle) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(yeni);} }
+            } }
+        } }
     } }
 }

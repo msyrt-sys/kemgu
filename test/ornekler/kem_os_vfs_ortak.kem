@@ -9,12 +9,12 @@ kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_list
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
-kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_izin, ext2_super, ext4_super };
-kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi_sahip, ext2_dizin_isle_sahip, ext2_nitelik_yaz };
+kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi_sahip, ext2_dizin_isle_sahip, ext2_nitelik_yaz };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
 

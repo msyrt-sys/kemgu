@@ -1,77 +1,70 @@
-kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
-kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
-kullan drivers::fs::ext2_buyut::{ ext2_buyut };
+// Öz derleyici modül metinlerini sırayla birleştirir. Büyük bağımlılıklar sona bırakılır.
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
-
 kullan drivers::zaman::takvim::{ takvim_ay, tarih_bicim };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
-kullan drivers::uygulama::durum::{ durum_sec };
-kullan drivers::ses::wav::{ WavPcm, wav_coz };
-kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
-
-kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
-kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
-kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
-kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
-kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
-kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
-kullan drivers::fs::ext2_yaz::{ ext2_tasi };
-kullan drivers::ortak::bayt::{ imza_esit };
-kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
-kullan drivers::ortak::aritmetik::{ aritmetik_tam };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_baglanti };
-kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
-kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
-kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
-kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
-kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
-kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
-kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
-kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
-kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
-kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
-kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
-kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
-kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu };
-kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
-kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
-kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni };
 kullan drivers::blok::aygit::{ blok_cerceve_oku, blok_cerceve_aktar } olarak rblok;
-kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
-kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat };
-kullan drivers::usb::hid_fare::{ hid_fare_rapor };
-kullan drivers::ps2::fare::{ FareDurumu, FareOlayi, fare_yeni, fare_bayt };
-kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
-kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, GptBuyutme, gpt_buyut };
-kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
-kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
-kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
-kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, gpt_bolum_sonu, gpt_buyuk_baslik, gpt_buyuk_tablo };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
-// Bare-metal xHCI + BOT: FAT32 metadata'sı ve dosya sektörleri ayrı okunur.
-// Python kâhini: tests/qemu/fat_yazici.py; 1300 bayt, üç küme.
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris, xhci_uc_halkasi };
 kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
-kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le32, imza_esit };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
-kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
 kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_alan_sil, konsol_imlec, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_tumu_kirli };
+kullan drivers::fs::ext2_degisim::{ ext2_buyut };
+kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
+kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
+kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
+kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
+kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
+kullan drivers::ps2::fare::{ FareDurumu, FareOlayi, fare_yeni, fare_bayt };
+kullan drivers::usb::hid_fare::{ hid_fare_rapor };
+kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
+kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
+kullan drivers::ses::wav::{ WavPcm, wav_coz };
+kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
+kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
+kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
+kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
+kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
+kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
+kullan drivers::uygulama::durum::{ durum_sec };
+kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
+kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
+kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
+kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
+kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix };
+kullan drivers::ortak::aritmetik::{ aritmetik_tam };
+kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
+kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
+kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu };
+kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
+kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
+kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
+kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
+kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
+kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
+kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
+kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
+kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
+kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 
 // Bare-metal metin runtime'ında metin_esit yok; baytları mevcut ilkellerle karşılaştır.
@@ -5695,43 +5688,6 @@ işlev kd_disk_aygiti(d: &değişken KabukDisk,ad: metin) -> sonuç<tam32,metin>
     ver hata("disk aygiti bulunamadi");
 }
 
-yapı KdGptDisk {
-    konum: GptTabloKonumu; yedek_konum: GptTabloKonumu;
-    ana: Dizi<dtam8>; yedek: Dizi<dtam8>; tablo: Dizi<dtam8>; yedek_tablo: Dizi<dtam8>;
-    bolumler: Dizi<DiskBolumu>;
-}
-işlev kd_gpt_oku(d: &değişken KabukDisk,i: tam32,kapasite: tam64) -> sonuç<KdGptDisk,metin> {
-    eşleş kd_oku(d,i,0,1) { hata(e)=>{ver hata(e);} tamam(mbr)=>{
-        eğer değil gpt_mi(mbr) { ver hata("GPT bulunamadi"); }
-    } }
-    eşleş kd_oku(d,i,1,1) { hata(e)=>{ver hata(e);} tamam(ana)=>{
-        eşleş gpt_konum(ana,kapasite) { hata(e)=>{ver hata(e);} tamam(k)=>{
-            eşleş kd_oku(d,i,oku_le64(ana,32),1) { hata(e)=>{ver hata(e);} tamam(yedek)=>{
-                eşleş gpt_yedek_konum(ana,yedek,k) { hata(e)=>{ver hata(e);} tamam(y)=>{
-                    eşleş kd_oku(d,i,k.lba,k.sektor) { hata(e)=>{ver hata(e);} tamam(g)=>{
-                        eşleş kd_oku(d,i,y.lba,y.sektor) { hata(e)=>{ver hata(e);} tamam(yg)=>{
-                            eğer değil gpt_girdiler_esit(k,g,yg) { ver hata("GPT tablo kopyalari farkli"); }
-                            eşleş gpt_kimlikli(k,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
-                                ver tamam(KdGptDisk {konum:k,yedek_konum:y,ana:ana,yedek:yedek,
-                                    tablo:g,yedek_tablo:yg,bolumler:xs});
-                            } }
-                        } }
-                    } }
-                } }
-            } }
-        } }
-    } }
-}
-
-işlev kd_gpt_liste(d: &değişken KabukDisk,i: tam32,kapasite: tam64) -> sonuç<mantıksal,metin> {
-    eşleş kd_gpt_oku(d,i,kapasite) { hata(e)=>{ver hata(e);} tamam(g)=>{
-        için b: g.bolumler {
-            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("GPT",b.no olarak tam64),b.bas),b.adet));
-        }
-        ver tamam(doğru);
-    } }
-}
-
 işlev kd_gpt_bos(d: &değişken KabukDisk,i: tam32,bas: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eşleş kd_oku(d,i,bas,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eğer dizi_boyut(b)!=n*512 { ver hata("GPT kisa okuma"); }
@@ -5740,64 +5696,45 @@ işlev kd_gpt_bos(d: &değişken KabukDisk,i: tam32,bas: tam64,n: tam32) -> sonu
     } }
 }
 
-işlev kd_gpt_yayinla(a: &değişken BlokDonanim,plan: GptYazim,son: tam64) -> sonuç<mantıksal,metin> {
-    eşleş bd_ham_yaz(a,plan.yedek_tablo,plan.girdiler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_ham_yaz(a,son,plan.yedek) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_ham_yaz(a,2,plan.girdiler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_ham_yaz(a,1,plan.ana) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_ham_yaz(a,0,plan.mbr) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    ver bd_flush(a);
-}
-
-işlev kd_gpt_yaz(d: &değişken KabukDisk,i: tam32,plan: GptYazim,son: tam64) -> sonuç<mantıksal,metin> {
-    için k: d.baglar { eğer k.indeks==i { ver hata("GPT aygiti bagli"); } }
-    değişken ana: Dizi<dtam8> = []; değişken yedek: Dizi<dtam8> = [];
-    eşleş kd_gpt_bos(d,i,0,GPT_YENI_TABLO_SEKTOR+2) { hata(e)=>{ver hata(e);} tamam(b)=>{ana=b;} }
-    eşleş kd_gpt_bos(d,i,plan.yedek_tablo,GPT_YENI_TABLO_SEKTOR+1) { hata(e)=>{ver hata(e);} tamam(b)=>{yedek=b;} }
-    değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
-    değişken r: sonuç<mantıksal,metin> = kd_gpt_yayinla(&değişken a,plan,son);
-    eşleş r {
-        hata(e)=>{
-            değişken geri: mantıksal=doğru;
-            eşleş bd_ham_yaz(&değişken a,0,ana) { hata(ee)=>{geri=yanlış;} tamam(v)=>{} }
-            eşleş bd_ham_yaz(&değişken a,plan.yedek_tablo,yedek) { hata(ee)=>{geri=yanlış;} tamam(v)=>{} }
-            eşleş bd_flush(&değişken a) { hata(ee)=>{geri=yanlış;} tamam(v)=>{} }
-            eğer değil geri { r=hata("GPT geri alma basarisiz"); }
-        }
-        tamam(v)=>{kd_bag_degisti();}
-    }
-    dizi_yaz(d.aygitlar,i,a);
-    ver r;
-}
-
 yapı KdGptYama { lba: tam64; once: Dizi<dtam8>; sonra: Dizi<dtam8>; }
-işlev kd_gpt_duzenle(a: &değişken BlokDonanim,g: KdGptDisk,yeni: GptBuyutme) -> sonuç<mantıksal,metin> {
-    değişken y: Dizi<KdGptYama> = [
-        KdGptYama {lba:g.yedek_konum.lba,once:g.yedek_tablo,sonra:yeni.yedek_tablo},
-        KdGptYama {lba:oku_le64(g.ana,32),once:g.yedek,sonra:yeni.yedek},
-        KdGptYama {lba:g.konum.lba,once:g.tablo,sonra:yeni.tablo},
-        KdGptYama {lba:1,once:g.ana,sonra:yeni.ana}
-    ];
+işlev kd_gpt_yayinla(d: &değişken KabukDisk,indeks: tam32,y: Dizi<KdGptYama>) -> sonuç<mantıksal,metin> {
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,indeks);
     değişken i: tam32=0;
     değişken sorun: metin="";
     iken i<dizi_boyut(y) ve metin_uzunluk(sorun)==0 {
         değişken adim: KdGptYama=dizi_al(y,i);
-        eşleş bd_ham_yaz(a,adim.lba,adim.sonra) { hata(e)=>{sorun=e;} tamam(v)=>{} }
-        eğer i%2==1 ve metin_uzunluk(sorun)==0 {
-            eşleş bd_flush(a) { hata(e)=>{sorun=e;} tamam(v)=>{} }
+        eşleş bd_ham_yaz(&değişken a,adim.lba,adim.sonra) { hata(e)=>{sorun=e;} tamam(v)=>{} }
+        eğer (i==1 veya i+1==dizi_boyut(y)) ve metin_uzunluk(sorun)==0 {
+            eşleş bd_flush(&değişken a) { hata(e)=>{sorun=e;} tamam(v)=>{} }
         }
         i=i+1;
     }
-    eğer metin_uzunluk(sorun)==0 { ver tamam(doğru); }
+    eğer metin_uzunluk(sorun)==0 {
+        dizi_yaz(d.aygitlar,indeks,a); kd_bag_degisti(); ver tamam(doğru);
+    }
     değişken geri: mantıksal=doğru;
     iken i>0 {
         i=i-1; değişken adim: KdGptYama=dizi_al(y,i);
-        eşleş bd_ham_yaz(a,adim.lba,adim.once) { hata(e)=>{geri=yanlış;} tamam(v)=>{} }
+        eşleş bd_ham_yaz(&değişken a,adim.lba,adim.once) { hata(e)=>{geri=yanlış;} tamam(v)=>{} }
     }
-    eşleş bd_flush(a) { hata(e)=>{geri=yanlış;} tamam(v)=>{} }
+    eşleş bd_flush(&değişken a) { hata(e)=>{geri=yanlış;} tamam(v)=>{} }
+    dizi_yaz(d.aygitlar,indeks,a);
     eğer değil geri { ver hata("GPT geri alma basarisiz"); }
     ver hata(sorun);
+}
+işlev kd_gpt_yaz(d: &değişken KabukDisk,i: tam32,plan: GptYazim,son: tam64) -> sonuç<mantıksal,metin> {
+    için k: d.baglar { eğer k.indeks==i { ver hata("GPT aygiti bagli"); } }
+    eşleş kd_gpt_bos(d,i,0,GPT_YENI_TABLO_SEKTOR+2) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
+    eşleş kd_gpt_bos(d,i,plan.yedek_tablo,GPT_YENI_TABLO_SEKTOR+1) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
+    değişken bos: Dizi<dtam8> = bayt_sifir(512);
+    değişken tablo: Dizi<dtam8> = bayt_sifir(GPT_YENI_TABLO_SEKTOR*512);
+    ver kd_gpt_yayinla(d,i,[
+        KdGptYama {lba:plan.yedek_tablo,once:tablo,sonra:plan.girdiler},
+        KdGptYama {lba:son,once:bos,sonra:plan.yedek},
+        KdGptYama {lba:2,once:tablo,sonra:plan.girdiler},
+        KdGptYama {lba:1,once:bos,sonra:plan.ana},
+        KdGptYama {lba:0,once:bos,sonra:plan.mbr}
+    ]);
 }
 işlev kd_bolum_bagli(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> mantıksal {
     için k: d.baglar {
@@ -5805,21 +5742,57 @@ işlev kd_bolum_bagli(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> mantı
     }
     ver yanlış;
 }
-işlev kd_gpt_buyut(d: &değişken KabukDisk,i: tam32,kapasite: tam64,no: tam32,adet: tam64) -> sonuç<mantıksal,metin> {
-    eşleş kd_gpt_oku(d,i,kapasite) { hata(e)=>{ver hata(e);} tamam(g)=>{
-        için p: g.bolumler {
-            eğer p.no==no {
-                eğer kd_bolum_bagli(d,i,p) { ver hata("GPT bolumu bagli"); }
-                eşleş guid_bicimle(p.tur) { hata(e)=>{ver hata(e);} tamam(t)=>{
-                    eğer bm_esit(t,"C12A7328-F81F-11D2-BA4B-00A0C93EC93B") { ver hata("GPT ESP buyutulemez"); }
-                } }
-            }
+işlev kd_bolum_esp(p: DiskBolumu) -> mantıksal {
+    eğer p.mbr_tur==239 { ver doğru; }
+    eşleş guid_bicimle(p.tur) {
+        hata(e)=>{ver yanlış;}
+        tamam(g)=>{ver bm_esit(g,"C12A7328-F81F-11D2-BA4B-00A0C93EC93B");}
+    }
+}
+işlev kd_gpt_buyut(d: &değişken KabukDisk,i: tam32,k: GptTabloKonumu,y: GptTabloKonumu,
+        ana: Dizi<dtam8>,yedek: Dizi<dtam8>,tablo: Dizi<dtam8>,yedek_tablo: Dizi<dtam8>,
+        ps: Dizi<DiskBolumu>,no: tam32,adet: tam64) -> sonuç<mantıksal,metin> {
+    için p: ps {
+        eğer p.no==no {
+            eğer kd_bolum_bagli(d,i,p) { ver hata("GPT bolumu bagli"); }
+            eğer kd_bolum_esp(p) { ver hata("GPT ESP buyutulemez"); }
+            eşleş gpt_bolum_sonu(k,ps,p,adet) { hata(e)=>{ver hata(e);} tamam(son)=>{
+                değişken a: Dizi<dtam8> = gpt_buyuk_tablo(k,tablo,no,son);
+                değişken b: Dizi<dtam8> = gpt_buyuk_tablo(y,yedek_tablo,no,son);
+                ver kd_gpt_yayinla(d,i,[
+                    KdGptYama {lba:y.lba,once:yedek_tablo,sonra:b},
+                    KdGptYama {lba:oku_le64(ana,32),once:yedek,sonra:gpt_buyuk_baslik(y,yedek,b)},
+                    KdGptYama {lba:k.lba,once:tablo,sonra:a},
+                    KdGptYama {lba:1,once:ana,sonra:gpt_buyuk_baslik(k,ana,a)}
+                ]);
+            } }
         }
-        eşleş gpt_buyut(g.konum,g.ana,g.yedek,g.tablo,g.yedek_tablo,no,adet) { hata(e)=>{ver hata(e);} tamam(plan)=>{
-            değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
-            değişken r: sonuç<mantıksal,metin> = kd_gpt_duzenle(&değişken a,g,plan);
-            dizi_yaz(d.aygitlar,i,a);
-            eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{kd_bag_degisti(); ver tamam(doğru);} }
+    }
+    ver hata("GPT bolumu bulunamadi");
+}
+
+işlev kd_gpt_islem(d: &değişken KabukDisk,i: tam32,kapasite: tam64,no: tam32,adet: tam64) -> sonuç<mantıksal,metin> {
+    eşleş kd_oku(d,i,0,1) { hata(e)=>{ver hata(e);} tamam(mbr)=>{
+        eğer değil gpt_mi(mbr) { ver hata("GPT bulunamadi"); }
+    } }
+    eşleş kd_oku(d,i,1,1) { hata(e)=>{ver hata(e);} tamam(ana)=>{
+        eşleş gpt_konum(ana,kapasite) { hata(e)=>{ver hata(e);} tamam(k)=>{
+            eşleş kd_oku(d,i,oku_le64(ana,32),1) { hata(e)=>{ver hata(e);} tamam(yedek)=>{
+                eşleş gpt_yedek_konum(ana,yedek,k) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                    eşleş kd_oku(d,i,k.lba,k.sektor) { hata(e)=>{ver hata(e);} tamam(tablo)=>{
+                        eşleş kd_oku(d,i,y.lba,y.sektor) { hata(e)=>{ver hata(e);} tamam(yt)=>{
+                            eğer değil gpt_girdiler_esit(k,tablo,yt) { ver hata("GPT tablo kopyalari farkli"); }
+                            eşleş gpt_kimlikli(k,tablo) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+                                eğer no>0 { ver kd_gpt_buyut(d,i,k,y,ana,yedek,tablo,yt,ps,no,adet); }
+                                için p: ps {
+                                    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("GPT",p.no olarak tam64),p.bas),p.adet));
+                                }
+                                ver tamam(doğru);
+                            } }
+                        } }
+                    } }
+                } }
+            } }
         } }
     } }
 }
@@ -5847,12 +5820,12 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
         değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
         değişken kapasite: tam64=blok_kapasite(a.aygit);
-        eğer liste { ver kd_gpt_liste(d,i,kapasite); }
+        eğer liste { ver kd_gpt_islem(d,i,kapasite,0,0); }
         eğer buyut {
             değişken no: tam64=kd_sayi_arg(dizi_al(xs,2));
             değişken adet: tam64=kd_sayi_arg(dizi_al(xs,3));
             eğer no<1 veya no>128 veya adet<1 { ver hata(kullanim); }
-            ver kd_gpt_buyut(d,i,kapasite,no olarak tam32,adet);
+            ver kd_gpt_islem(d,i,kapasite,no olarak tam32,adet);
         }
         değişken bolumler: Dizi<GptYeniBolum> = [];
         değişken j: tam32=2;
@@ -6168,12 +6141,7 @@ işlev kd_bicim_fat32(p: DiskBolumu,tuz: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,meti
 }
 
 işlev kd_bicim_bolum(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,aygit: metin,fat: mantıksal) -> sonuç<mantıksal,metin> {
-    eğer p.bas<1 veya p.mbr_tur==239 { ver hata("ESP veya gecersiz bolum"); }
-    eğer dizi_boyut(p.tur)>0 {
-        eşleş guid_bicimle(p.tur) { hata(e)=>{ver hata(e);} tamam(g)=>{
-            eğer bm_esit(g,"C12A7328-F81F-11D2-BA4B-00A0C93EC93B") { ver hata("ESP veya gecersiz bolum"); }
-        } }
-    }
+    eğer p.bas<1 veya kd_bolum_esp(p) { ver hata("ESP veya gecersiz bolum"); }
     eğer kd_bolum_bagli(d,i,p) { ver hata("bicimlenecek bolum bagli"); }
     değişken veri: Dizi<dtam8> = [];
     eşleş kd_gpt_tohum(aygit) { hata(e)=>{ver hata(e);} tamam(id)=>{

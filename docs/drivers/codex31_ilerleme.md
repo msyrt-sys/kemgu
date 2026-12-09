@@ -356,3 +356,18 @@
 - Grup boş blok sayacı bir artırılınca `e2fsck -fn` iki turda
   da 7.925 kayıtlı bloğa karşı 7.924 blok saydı (rc=1).
   Kaynak geri alındı.
+
+## Ek havuz sonrası derleme ölçümü
+
+- İlk ek havuz tam takımı `a8eec371` üzerinde **240 kapı,
+  19 dk 41 sn, rc=2** verdi. Tek kırmızı kapı
+  `calistir_derleme_olcum` oldu. x86 kabuğunun öz derleyici
+  tepe RSS değeri 367.316 KiB, mevcut sınır 360.816 KiB idi.
+  Üç yalıtılmış ölçüm 367.620, 367.484 ve 367.492 KiB verdi.
+- GPT oluşturma ve büyütme aynı disk yazım ve geri alma yolunu
+  kullanıyor. Ext2 büyütme mevcut üstveri işlem modülüne taşındı.
+  Büyük x86 bağımlılıklarını sona almak ve yinelenen içe
+  aktarımları birleştirmek, öz derleyicinin kaynak kopyalarını azalttı.
+- Üç yalıtılmış ölçüm 357.700, 357.540 ve 357.556 KiB ile
+  geçti. Ölçüm eşiği 360.816 KiB. Ham sonuçlar
+  `build/d31-son-tam.log` ve `build/d31-rss-son-{1,2,3}.log` içinde.
