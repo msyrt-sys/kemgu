@@ -6,9 +6,8 @@ işlev go_dizi(boy: tam32) -> Dizi<dtam8> {
     ver b;
 }
 
-işlev go_oku(fd: tam64,ofs: tam64,p: tam64,veri: Dizi<dtam8>) -> mantıksal {
-    eğer sis_konumla(fd,ofs,0)!=ofs { ver yanlış; }
-    değişken boy: tam32=dizi_boyut(veri);
+işlev go_oku(fd: tam64,ofs: tam64,p: tam64,veri: Dizi<dtam8>,boy: tam32) -> mantıksal {
+    eğer boy<0 veya boy>dizi_boyut(veri) veya sis_konumla(fd,ofs,0)!=ofs { ver yanlış; }
     değişken i: tam32=0;
     iken i<boy {
         değişken kalan: tam32=boy-i;
@@ -25,15 +24,30 @@ işlev go_oku(fd: tam64,ofs: tam64,p: tam64,veri: Dizi<dtam8>) -> mantıksal {
     ver doğru;
 }
 işlev go_ciz(b: Bmp,fd: tam64,ara: tam64,veri: Dizi<dtam8>,p: tam64,x: tam32,y: tam32,pay: tam64,payda: tam64,gen: tam32,yuk: tam32) -> mantıksal {
+    // Tam satırlardan oluşan bir küme, bitişik okumaları aynı tamponda tutar.
+    değişken ilk: tam64=bmp_satir_ofset(b,0);
+    değişken alt: tam64=bmp_satir_ofset(b,b.yukseklik-1);
+    eğer alt<ilk { ilk=alt; }
+    değişken son: tam64=ilk+(b.adim olarak tam64)*(b.yukseklik olarak tam64);
+    değişken boy: tam64=dizi_boyut(veri) olarak tam64;
+    değişken tutulan: tam64=-1;
+    değişken tutulan_son: tam64=-1;
     değişken j: tam32 = 0;
     iken j < yuk {
         değişken sy: tam32 = y+(((j olarak tam64)*pay/payda) olarak tam32);
         değişken ofs: tam64=bmp_satir_ofset(b,sy);
-        eğer ofs<0 veya değil go_oku(fd,ofs,ara,veri) { ver yanlış; }
+        eğer ofs<ilk veya ofs>=son { ver yanlış; }
+        eğer ofs<tutulan veya ofs+(b.adim olarak tam64)>tutulan_son {
+            tutulan=ofs-(ofs-ilk)%boy;
+            tutulan_son=tutulan+boy;
+            eğer tutulan_son>son { tutulan_son=son; }
+            eğer değil go_oku(fd,tutulan,ara,veri,(tutulan_son-tutulan) olarak tam32) { ver yanlış; }
+        }
+        değişken satir: tam32=(ofs-tutulan) olarak tam32;
         değişken i: tam32 = 0;
         iken i < gen {
             değişken sx: tam32 = x+(((i olarak tam64)*pay/payda) olarak tam32);
-            değişken rgb: tam32 = bmp_satir_renk(b,veri,sx);
+            değişken rgb: tam32 = bmp_satir_renk(b,veri,satir,sx);
             güvensiz { değişken hucre: *dtam32 = (p+(i olarak tam64)*4) olarak *dtam32; *hucre=rgb olarak dtam32; }
             i=i+1;
         }
@@ -50,12 +64,14 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken baslik_boyu: tam32=66;
     eğer boy<66 { baslik_boyu=boy olarak tam32; }
     değişken baslik: Dizi<dtam8> = go_dizi(baslik_boyu);
-    eğer değil go_oku(fd,0,p,baslik) veya sis_ekran_bilgi(p)<0 { ver 3; }
+    eğer değil go_oku(fd,0,p,baslik,baslik_boyu) veya sis_ekran_bilgi(p)<0 { ver 3; }
     değişken gen: tam32=sis_alan(p,2) olarak tam32; değişken yuk: tam32=sis_alan(p,3) olarak tam32;
     değişken satir: tam64=malloc((gen olarak tam64)*4) olarak tam64;
     eğer satir==0 { ver 3; }
     eşleş bmp_baslik(baslik,boy) { hata(e) => { sis_metin(metin_birlestir("HATA BMP ",e)); sis_bayt_yaz(1,10); ver 2; } tamam(b) => {
-        değişken veri: Dizi<dtam8> = go_dizi(b.adim);
+        değişken satir_adedi: tam32=16384/b.adim;
+        eğer satir_adedi<1 { satir_adedi=1; }
+        değişken veri: Dizi<dtam8> = go_dizi(satir_adedi*b.adim);
         değişken x: tam32 = 0; değişken y: tam32 = 0;
         değişken pay: tam64 = 1; değişken payda: tam64 = 1;
         eğer b.genislik > gen { pay=b.genislik olarak tam64; payda=gen olarak tam64; }

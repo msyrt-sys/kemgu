@@ -61,9 +61,9 @@ işlev bmp_ham_renk(b: Bmp,veri: Dizi<dtam8>,o: tam32) -> tam32 {
     ver (renk_bileseni(ham,b.kirmizi)<<16)|(renk_bileseni(ham,b.yesil)<<8)|renk_bileseni(ham,b.mavi);
 }
 
-genel işlev bmp_satir_renk(b: Bmp,veri: Dizi<dtam8>,x: tam32) -> tam32 {
-    eğer x<0 veya x>=b.genislik veya dizi_boyut(veri)<b.adim { ver -1; }
-    ver bmp_ham_renk(b,veri,x*(b.bpp/8));
+genel işlev bmp_satir_renk(b: Bmp,veri: Dizi<dtam8>,bas: tam32,x: tam32) -> tam32 {
+    eğer x<0 veya x>=b.genislik veya bas<0 veya bas>dizi_boyut(veri)-b.adim { ver -1; }
+    ver bmp_ham_renk(b,veri,bas+x*(b.bpp/8));
 }
 
 // bmp_coz ile doğrulanmış bir görüntüden tek piksel al.
