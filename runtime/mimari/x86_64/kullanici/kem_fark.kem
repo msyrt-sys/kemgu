@@ -1,0 +1,183 @@
+// En uzun ortak alt dizi, değişen satırları normal diff biçiminde gruplar.
+sabit DIFF_SATIR: tam32 = 512;
+
+işlev diff_esit(a: MtSatir,b: MtSatir) -> mantıksal {
+    ver a.boy==b.boy ve mt_karsilastir(a.adres,a.boy,b.adres,b.boy)==0;
+}
+
+işlev diff_deger(p: tam64,genislik: tam32,i: tam32,j: tam32) -> tam32 {
+    güvensiz { ver *((p+4*((i*genislik+j) olarak tam64)) olarak *tam32); }
+}
+
+işlev diff_yaz(p: tam64,genislik: tam32,i: tam32,j: tam32,v: tam32) {
+    güvensiz { değişken yer: *tam32 = (p+4*((i*genislik+j) olarak tam64)) olarak *tam32; *yer=v; }
+}
+
+işlev diff_tablo(a: Dizi<MtSatir>,b: Dizi<MtSatir>,p: tam64) {
+    değişken na: tam32 = dizi_boyut(a);
+    değişken nb: tam32 = dizi_boyut(b);
+    değişken i: tam32 = na-1;
+    iken i>=0 {
+        değişken j: tam32 = nb-1;
+        iken j>=0 {
+            değişken n: tam32 = 0;
+            eğer diff_esit(dizi_al(a,i),dizi_al(b,j)) { n=1+diff_deger(p,nb+1,i+1,j+1); }
+            değilse {
+                n=diff_deger(p,nb+1,i+1,j);
+                değişken sag: tam32 = diff_deger(p,nb+1,i,j+1);
+                eğer sag>n { n=sag; }
+            }
+            diff_yaz(p,nb+1,i,j,n);
+            j=j-1;
+        }
+        i=i-1;
+    }
+}
+
+işlev diff_aralik(bas: tam32,son: tam32) -> mantıksal {
+    eğer bas==son { ver mt_yaz(tam_metin(bas olarak tam64)); }
+    eğer değil mt_yaz(tam_metin((bas+1) olarak tam64)) { ver yanlış; }
+    ver bas+1==son veya (mt_yaz(",") ve mt_yaz(tam_metin(son olarak tam64)));
+}
+
+işlev diff_satirlar(satirlar: Dizi<MtSatir>,bas: tam32,son: tam32,on: metin) -> mantıksal {
+    değişken i: tam32 = bas;
+    iken i<son {
+        değişken s: MtSatir = dizi_al(satirlar,i);
+        eğer değil mt_yaz(on) veya değil mt_satir_yaz(s.adres,mt_icerik_boyu(s.adres,s.boy)) { ver yanlış; }
+        eğer mt_icerik_boyu(s.adres,s.boy)==s.boy {
+            eğer değil mt_bayt_yaz(92) veya değil mt_yaz(" No newline at end of file") veya değil mt_bayt_yaz(10) { ver yanlış; }
+        }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev diff_degisim(a: Dizi<MtSatir>,b: Dizi<MtSatir>,ai: tam32,as: tam32,bi: tam32,bs: tam32) -> mantıksal {
+    değişken tur: metin = "c";
+    eğer ai==as { tur="a"; }
+    eğer bi==bs { tur="d"; }
+    eğer değil diff_aralik(ai,as) veya değil mt_yaz(tur) veya değil diff_aralik(bi,bs) veya değil mt_bayt_yaz(10) { ver yanlış; }
+    eğer değil diff_satirlar(a,ai,as,"< ") { ver yanlış; }
+    eğer ai!=as ve bi!=bs ve (değil mt_yaz("---") veya değil mt_bayt_yaz(10)) { ver yanlış; }
+    ver diff_satirlar(b,bi,bs,"> ");
+}
+
+yapı DiffDegisim { ai: tam32; as: tam32; bi: tam32; bs: tam32; }
+
+işlev diff_degisimler(a: Dizi<MtSatir>,b: Dizi<MtSatir>,p: tam64) -> Dizi<DiffDegisim> {
+    değişken na: tam32=dizi_boyut(a);
+    değişken nb: tam32=dizi_boyut(b);
+    değişken sonuclar: Dizi<DiffDegisim> = [];
+    değişken i: tam32=0;
+    değişken j: tam32=0;
+    iken i<na veya j<nb {
+        eğer i<na ve j<nb ve diff_esit(dizi_al(a,i),dizi_al(b,j)) {
+            i=i+1; j=j+1;
+        } değilse {
+            değişken ai: tam32=i;
+            değişken bi: tam32=j;
+            iken (i<na veya j<nb) ve (i==na veya j==nb veya değil diff_esit(dizi_al(a,i),dizi_al(b,j))) {
+                eğer j==nb veya (i<na ve diff_deger(p,nb+1,i+1,j)>=diff_deger(p,nb+1,i,j+1)) { i=i+1; }
+                değilse { j=j+1; }
+            }
+            dizi_ekle(sonuclar,DiffDegisim {ai:ai,as:i,bi:bi,bs:j});
+        }
+    }
+    ver sonuclar;
+}
+
+işlev diff_u_aralik(bas: tam32,son: tam32) -> mantıksal {
+    değişken boy: tam32=son-bas;
+    değişken numara: tam32=bas+1;
+    eğer boy==0 { numara=bas; }
+    eğer değil mt_yaz(tam_metin(numara olarak tam64)) { ver yanlış; }
+    ver boy==1 veya (mt_yaz(",") ve mt_yaz(tam_metin(boy olarak tam64)));
+}
+
+işlev diff_yakin(a: Dizi<MtSatir>,b: Dizi<MtSatir>,ds: Dizi<DiffDegisim>,bas: tam32,son: tam32) -> mantıksal {
+    değişken ilk: DiffDegisim=dizi_al(ds,bas);
+    değişken bitis: DiffDegisim=dizi_al(ds,son-1);
+    değişken once: tam32=3;
+    eğer ilk.ai<once { once=ilk.ai; }
+    eğer ilk.bi<once { once=ilk.bi; }
+    değişken sonra: tam32=3;
+    eğer dizi_boyut(a)-bitis.as<sonra { sonra=dizi_boyut(a)-bitis.as; }
+    eğer dizi_boyut(b)-bitis.bs<sonra { sonra=dizi_boyut(b)-bitis.bs; }
+    eğer değil (mt_yaz("@@ -") ve diff_u_aralik(ilk.ai-once,bitis.as+sonra) ve mt_yaz(" +") ve
+               diff_u_aralik(ilk.bi-once,bitis.bs+sonra) ve mt_yaz(" @@") ve mt_bayt_yaz(10)) { ver yanlış; }
+    değişken i: tam32=bas;
+    değişken konum: tam32=ilk.ai-once;
+    iken i<son {
+        değişken d: DiffDegisim=dizi_al(ds,i);
+        eğer değil diff_satirlar(a,konum,d.ai," ") veya değil diff_satirlar(a,d.ai,d.as,"-") veya
+            değil diff_satirlar(b,d.bi,d.bs,"+") { ver yanlış; }
+        konum=d.as; i=i+1;
+    }
+    ver diff_satirlar(a,konum,bitis.as+sonra," ");
+}
+
+işlev diff_birlesik(a: Dizi<MtSatir>,b: Dizi<MtSatir>,ds: Dizi<DiffDegisim>,ad_a: metin,ad_b: metin) -> mantıksal {
+    eğer değil (mt_yaz("--- ") ve mt_yaz(ad_a) ve mt_bayt_yaz(10) ve mt_yaz("+++ ") ve mt_yaz(ad_b) ve mt_bayt_yaz(10)) { ver yanlış; }
+    değişken i: tam32=0;
+    değişken n: tam32=dizi_boyut(ds);
+    iken i<n {
+        değişken son: tam32=i+1;
+        değişken once: DiffDegisim=dizi_al(ds,i);
+        değişken ayni: mantıksal=doğru;
+        iken son<n ve ayni {
+            değişken sonraki: DiffDegisim=dizi_al(ds,son);
+            eğer sonraki.ai-once.as<=6 {
+                once=sonraki; son=son+1;
+            } değilse { ayni=yanlış; }
+        }
+        eğer değil diff_yakin(a,b,ds,i,son) { ver yanlış; }
+        i=son;
+    }
+    ver doğru;
+}
+
+işlev diff_kos(a: Dizi<MtSatir>,b: Dizi<MtSatir>,birlesik: mantıksal,ad_a: metin,ad_b: metin) -> tam64 {
+    değişken na: tam32=dizi_boyut(a);
+    değişken nb: tam32=dizi_boyut(b);
+    değişken boy: tam64=(4*(na+1)*(nb+1)) olarak tam64;
+    değişken p: tam64=mt_ayir(boy);
+    eğer p==0 { ver mt_hata("HATA diff tablo bellek"); }
+    güvensiz { memset(p olarak *tam8,0,boy); }
+    diff_tablo(a,b,p);
+    değişken ds: Dizi<DiffDegisim> = diff_degisimler(a,b,p);
+    mt_iade(p);
+    eğer dizi_boyut(ds)==0 { ver mt_bitir(0); }
+    eğer birlesik {
+        eğer değil diff_birlesik(a,b,ds,ad_a,ad_b) { ver mt_hata("HATA diff yazma"); }
+    } değilse {
+        için d: ds {
+            eğer değil diff_degisim(a,b,d.ai,d.as,d.bi,d.bs) { ver mt_hata("HATA diff yazma"); }
+        }
+    }
+    ver mt_bitir(1);
+}
+
+işlev fark_main(argc: tam64,argv: tam64,varsayilan: mantıksal) -> tam64 {
+    değişken i: tam64=1;
+    değişken birlesik: mantıksal=varsayilan;
+    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"-u") { birlesik=doğru; i=i+1; }
+    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"--") { i=i+1; }
+    eğer argc!=i+2 { ver mt_hata("HATA fark [-u] ilk ikinci"); }
+    değişken ad_a: metin=sis_argv(argv,i);
+    değişken ad_b: metin=sis_argv(argv,i+1);
+    değişken x: tam64=mt_fd(ad_a);
+    değişken y: tam64=mt_fd(ad_b);
+    eğer x<0 veya y<0 veya (x==0 ve y==0) { ver mt_hata("HATA diff dosya"); }
+    değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    eğer p==0 { ver mt_hata("HATA diff bellek"); }
+    eşleş mt_liste(x,p,DIFF_SATIR) {
+        hata(e) => { ver mt_hata(e); }
+        tamam(a) => {
+            eşleş mt_liste(y,p,DIFF_SATIR) {
+                hata(e) => { ver mt_hata(e); }
+                tamam(b) => { ver diff_kos(a,b,birlesik,ad_a,ad_b); }
+            }
+        }
+    }
+}

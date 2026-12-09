@@ -368,3 +368,10 @@ calistir_dalga29_kes_cevir:
 
 _calistir_dalga29_kes_cevir: $(X86_KAHIN_ON)
 	@DALGA29_ARAC=kes bash tests/drivers/dalga29_arac.sh
+
+.PHONY: calistir_dalga29_fark_ara _calistir_dalga29_fark_ara
+calistir_dalga29_fark_ara:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_fark_ara
+
+_calistir_dalga29_fark_ara: $(X86_KAHIN_ON)
+	@DALGA29_ARAC=fark bash tests/drivers/dalga29_arac.sh

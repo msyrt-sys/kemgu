@@ -88,10 +88,16 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"wc",aciklama:"wc [-lwc] satır, kelime veya bayt sayar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"head",aciklama:"head [-n sayı] girdinin başındaki satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tail",aciklama:"tail [-n sayı] girdinin sonundaki satırları gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bas",aciklama:"bas [-n sayı] [dosya] girdinin başındaki satırları gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"son",aciklama:"son [-n sayı] [dosya] girdinin sonundaki satırları gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"kes",aciklama:"kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"cevir",aciklama:"cevir kaynak hedef standart girdideki baytları iki küme arasında eşler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sort",aciklama:"sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"uniq",aciklama:"uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"grep",aciklama:"grep <desen> düzenli ifadeyle eşleşen satırları gösterir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"diff",aciklama:"diff <ilk> <ikinci> iki dosyadaki satır farklarını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"diff",aciklama:"diff [-u] <ilk> <ikinci> iki dosyadaki satır farklarını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"fark",aciklama:"fark <ilk> <ikinci> iki dosyanın birleşik farkını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ara",aciklama:"ara [-niv] <desen> [dosya] eşleşen satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"teshis",aciklama:"teshis kabuk ve aygıt tanı bilgilerini işler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"merhaba",aciklama:"merhaba uygulaması ELF yürütme örneğidir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sohbet",aciklama:"sohbet gonder/dinle <yerel port> <eş IPv4> <eş port> <metin> UDP ile bir mesaj çifti aktarır."});

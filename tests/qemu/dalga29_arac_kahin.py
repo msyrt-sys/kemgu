@@ -45,6 +45,22 @@ ARACLAR_6 = (
 )
 
 
+VERI_7 = {
+    'ilk.txt': b'\n'.join(f'line{i:02d}'.encode() for i in range(1, 22)),
+    'ikinci.txt': b'\n'.join(({2: b'bas', 20: b'son'}.get(i, f'line{i:02d}'.encode()))
+                            for i in range(1, 22)) + b'\n',
+    'ara.txt': b'ALPHA\nbeta\nAlPhA bir\nAlpHA\n\nson',
+}
+ARACLAR_7 = (
+    ('fark ilk.txt ikinci.txt', ['diff', '-u', 'ilk.txt', 'ikinci.txt'], 'fark.txt', 1),
+    ('fark ilk.txt ilk.txt', ['diff', '-u', 'ilk.txt', 'ilk.txt'], 'bos.txt', 0),
+    ('ara -ni alpha ara.txt', ['grep', '-Eni', 'alpha', 'ara.txt'], 'aran.txt', 0),
+    ('ara -niv alpha ara.txt', ['grep', '-Eniv', 'alpha', 'ara.txt'], 'arav.txt', 0),
+    ('ara -ni [A-C]lpha ara.txt', ['grep', '-Eni', '[A-C]lpha', 'ara.txt'], 'arak.txt', 0),
+    ('ara yok ara.txt', ['grep', '-E', 'yok', 'ara.txt'], 'aray.txt', 1),
+)
+
+
 def kos(w, senaryo):
     programlar = {}
     if senaryo == 'sira':
@@ -52,11 +68,16 @@ def kos(w, senaryo):
         girdiler = GIRDILER
         ornekler = tuple((*o, 0) for o in ORNEKLER)
         olumsuz = ('sirala -k 0 sayi.txt', b'HATA sort anahtar')
-    else:
+    elif senaryo == 'kes':
         adlar = ('head', 'tail', 'kes', 'cevir')
         girdiler = VERI_6
         ornekler = ARACLAR_6
         olumsuz = ('kes -d aa -f 1 kes.txt', b'HATA kes ayrac bir bayt olmali')
+    else:
+        adlar = ('fark', 'grep')
+        girdiler = VERI_7
+        ornekler = ARACLAR_7
+        olumsuz = ('ara -z alpha ara.txt', b'HATA ara')
     for ad in adlar:
         elf = w / (ad + '.elf')
         derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici') / (ad + '.kem'), elf)
@@ -89,6 +110,9 @@ def kos(w, senaryo):
     fat = Fat(usb[1].read())
     for hedef, referans in beklenen.items():
         sonuc = fat.get('/VERI/' + hedef)
+        if hedef == 'fark.txt':
+            assert sonuc.startswith(b'--- ilk.txt\n+++ ikinci.txt\n'), sonuc
+            sonuc, referans = (b''.join(v.splitlines(keepends=True)[2:]) for v in (sonuc, referans))
         assert sonuc == referans, (hedef, sonuc, referans)
     fat.verify_info()
     print(f'{len(beklenen)} konuk dosyası GNU kâhiniyle aynı ve FAT sayaçları tutarlı', flush=True)

@@ -1,0 +1,3 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    ver fark_main(argc,argv,doğru);
+}

@@ -729,10 +729,16 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |
+| `bas` | bas [-n sayı] [dosya] girdinin başındaki satırları gösterir. |
+| `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
+| `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
+| `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
 | `sort` | sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar. |
 | `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
-| `diff` | diff &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
+| `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
+| `fark` | fark &lt;ilk&gt; &lt;ikinci&gt; iki dosyanın birleşik farkını gösterir. |
+| `ara` | ara [-niv] &lt;desen&gt; [dosya] eşleşen satırları gösterir. |
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
 | `merhaba` | merhaba uygulaması ELF yürütme örneğidir. |
 | `sohbet` | sohbet gonder/dinle &lt;yerel port&gt; &lt;eş IPv4&gt; &lt;eş port&gt; &lt;metin&gt; UDP ile bir mesaj çifti aktarır. |

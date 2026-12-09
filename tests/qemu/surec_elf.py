@@ -31,7 +31,7 @@ ORTAK = (
     "runtime/kullanici/x86_64/kem_ag.kem",
     "runtime/kullanici/x86_64/kem_basla.kem",
 )
-METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir"}
+METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
     "_start", "__heap_start", "__heap_end", "memset", "memcpy", "malloc", "free",
@@ -151,6 +151,8 @@ def derle(derleyici, kaynak, hedef, eski=False):
             ek += ("stdlib/kripto/karma.kem",)
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
+        if Path(kaynak).stem in {"diff", "fark"}:
+            ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
         linker = Path("linker/user-x86_64.ld")
         if eski:

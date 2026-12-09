@@ -64,7 +64,9 @@
   `calistir_bm_x86_kabuk14_6`, `calistir_bm_x86_smp_surec_kabuk14`.
 - Dört kapı aynı kılavuz/yardım ayrışmasını ölçtü. Kılavuzdaki komut
   tablosu güncellendi ve yardım modülü yeniden üretildi.
-- Tam takım loopback dışında arabirimi olmayan ağ ad alanında koştu.
+- Tam takım loopback dışında arabirimi olmayan ağ ad alanında koştu. Dört kapı
+  düzeltmeden sonra geçti. Sürücü testleri ve 40 C dosyasının sıfır uyarı
+  denetimi de geçti.
 
 ## 6. bas, son, kes ve cevir
 
@@ -75,3 +77,14 @@
   `cut` ve `tr` ile eşleşti. Geçersiz, iki baytlık ayırıcı reddedildi.
 - `cevir` eşlemesi etkisiz bırakılınca iki kapı da büyük harfe
   dönüşmeyen `cv.txt` içeriğini reddetti. Kaynak geri alındı.
+
+## 7. fark ve ara
+
+- `fark` üç bağlam satırlı birleşik çıktı verir. `diff -u` aynı
+  biçimi seçer. `ara` satır numarası, ASCII büyük/küçük harf duyarsız
+  eşleşme ve eşleşmeyi ters çevirme seçeneklerini destekler.
+- İki QEMU konuğunun altı çıktısı GNU `diff -u` ve `grep -E` ile
+  karşılaştırıldı. İki ayrı hunk, son satırda eksik yeni satır,
+  eşit dosyalar, harf sınıfı ve eşleşmeyen desen sınandı.
+- Ön bağlam üç satırdan ikiye indirildiğinde iki kapı da ikinci hunk
+  aralığındaki farkı yakaladı. Kaynak geri alındı.
