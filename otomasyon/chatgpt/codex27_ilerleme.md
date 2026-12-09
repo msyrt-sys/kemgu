@@ -195,3 +195,28 @@ DHCP ve `dalga.test` DNS A sorgusunu da doğruladı.
 - 05b takımında zaman aşımına giren TCP temel kapısı üç bağımsız
   `calistir_bm_x86_tcp_temel` tekrarında yeşil. Üçünde de aktif, pasif ve
   loopback 65536 bayt ile eşleşti.
+
+## 16 — Teslim doğrulaması
+
+`make test_tumu_olcum` ile alınan ara takım raporları:
+
+| Nokta | Duvar süresi | Kapı | Sonuç |
+|---|---:|---:|---|
+| 5, ilk | 16 dk 54 sn | 240 | Çıkış 2. ext2 paritesi, kaynak eşlemesi ve birleşik ARM derlemesi düzeltildi |
+| 5, tekrar | 37 dk 29 sn | 240 | Çıkış 2. TCP temel, SMP bellek, erken GOP ve USB çıkar/tak kırmızı |
+| 10, ilk | 41 dk 20 sn | 221 | Çıkış 2. ARM ortak içe aktarma çakışması ve kapı eşlemesi düzeltildi |
+| 10, tekrar | 47 dk 56 sn | 241 | Çıkış 2. ARM SMP/kilit/paralellik ve x86 PS/2 kesme/karma kapıları kırmızı |
+| 15 | 41 dk 04 sn | 241 | Çıkış 2. ARM SMP/kilit, üretilen kapı haritaları ve FAT32 önkoşulu |
+
+- Bölüm 5 tekrarında kırmızı olan dört kapı son kaynakla bağımsız
+  komutlarda üçer kez yeniden çalıştırıldı. TCP, erken GOP ve SMP
+  bellek tekrarları yeşil. USB çıkar/tak tekrarlarının sonucu yerel
+  koşum kayıtlarında.
+- Bölüm 15'te FAT32'nin C turunda disk ve QMP doğrulandı. Aynı hedefin
+  self-host turu ilk derlemede `build/codegen` hazır olmadan başlamıştı.
+  İki derleyicili kapı, derleyici bağımlılığı olan
+  `calistir_dalga27_arm_fat32` hedefinden çalışıyor. Son koşuda C ve
+  self-host için hem TCG hem KVM geçti. Kök kapının C koşumu korunuyor.
+- Sürücü testi, kapı-yüzey haritası ve seçici yeşil. C uyumlu derleme
+  taraması 40 dosyada sıfır uyarı buldu. T045 taraması 893 kaynakta
+  sıfır alan gizliliği ihlali bildirdi.
