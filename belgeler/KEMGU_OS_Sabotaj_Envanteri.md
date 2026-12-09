@@ -435,8 +435,8 @@ bozulan davranışa verdiği sonucu kaydeder.
 
 | Bölüm | Bozma | Kırmızı sonuç |
 |---|---|---|
-| 1 | Grup boş blok ve inode sayaçlarını güncelleme | C/self-host. `e2fsck -fn` grup farklarını bildirdi. |
-| 2 | Dizin taşımasında yeni üst dizinin bağ sayısını artırma | C/self-host. `e2fsck -fn` inode 16 bağ sayısını reddetti. |
+| 1 | Grup boş blok ve inode sayaçlarını sabit tutma | C/self-host. `e2fsck -fn` grup farklarını bildirdi. |
+| 2 | Dizin taşımasında yeni üst dizinin bağ sayısındaki artışı atlama | C/self-host. `e2fsck -fn` inode 16 bağ sayısını reddetti. |
 | 3 | Blok tükenmesinde ENOSPC eşlemesini kaldırma | C/self-host. ELF çıkış durumu 0 yerine 4. |
 | 4 | Arka plan bitiş bildirimini kaldırma | C/self-host. Uygulama yazdı, bildirim 15 sn içinde gelmedi. |
 | 5 | Dizin sonundaki eğik çizgiyi kaldırma | C/self-host. Ekran kâhini `NOTLAR/` göremedi. |
@@ -453,6 +453,7 @@ bozulan davranışa verdiği sonucu kaydeder.
 | 16 | Geri tuşuna mevcut sayfayı yazdırma | C/self-host. İkinci sayfa yeniden yazıldı. |
 | 17 | CSV karşılaştırmasını tersine çevirme | C/self-host. Python csv sırası tutmadı. |
 | 18 | Örnekte kâhinde bulunmayan dosya adı | Kılavuz eşleme denetimi örneği reddetti. |
+| 19 | QMP olayından sonra karşılama mesajını beklememe | Kâhin karşılama denetiminde kırmızı. |
 | Ek 1 | gzip çıktısının CRC32 bitini değiştirme | C/self-host. `gunzip -t` çıkış 1. |
 | Ek 2 | Boş sorguda ikinci Ctrl+R seçimini kaldırma | C/self-host. Eski komut 8 sn içinde çizilmedi. |
 | Ek 3 | ext2 sayaç farkı kaydını kapatma | C/self-host. Dört fark kayboldu. |

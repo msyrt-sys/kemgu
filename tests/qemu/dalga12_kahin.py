@@ -41,6 +41,7 @@ class Qmp:
             reply = json.loads(line)
             if 'event' in reply:
                 self.olaylar.append(reply)
+                continue
             assert 'error' not in reply, reply
             if greeting or 'return' in reply:
                 return reply if greeting else reply['return']

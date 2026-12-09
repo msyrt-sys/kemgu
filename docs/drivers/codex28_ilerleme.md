@@ -297,3 +297,19 @@
   Birim `runtime/mimari/x86_64/kullanici` altına taşındı.
   Kullanıcı ELF kapıları birimi ölçüyor. Çekirdek yapısal
   paritesi yeniden 42/42 geçti.
+
+## Son takımın ilk denemesi
+
+- `6881674d` ağacında çıkış 2, 241 kapı, 19 dk 21 sn.
+  Tek kırmızı `calistir_baremetal_diff` idi. Kullanıcı ELF
+  birimi çekirdek kaynak dizininden kullanıcı çalışma zamanı
+  dizinine taşındı. Düzeltilen parite ve düzenleyici kapıları
+  yeniden geçti. Ardışık tam takımlar `4f20a9f7` ağacında
+  tekrar başlatıldı.
+
+- `4f20a9f7` ağacındaki ilk takım 18 dk 39 sn, 240 ölçülen kapı
+  ve çıkış 0 verdi. Sonraki koşumda ağ PC matrisi, karşılama
+  mesajı öncesindeki QMP olayını yanlış sınıflandırdı. QMP
+  okuyucu olayı saklayıp karşılama mesajını okumaya devam eder.
+  Olay, karşılama ve komut yanıtının ayrılması host kapısında
+  doğrulandı. Bekleme kaldırılınca aynı kapı kırmızıya döndü.
