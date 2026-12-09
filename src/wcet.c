@@ -14,7 +14,8 @@ static void rt_hata(WcetKontrol *wk, const Dugum *d,
      * raporlanir). Sayac da artmaz — aksi halde ayni kusur iki kez sayilir. */
     if (wk->sessiz) return;
     wk->hata_sayisi++;
-    hata_raporla(wk->dosya_adi, wk->kaynak,
+    hata_raporla(d->kaynak_dosya ? d->kaynak_dosya : wk->dosya_adi,   /* [G48] */
+                 d->kaynak_dosya ? d->kaynak_metin : wk->kaynak,
                  d->satir, d->sutun, kod, mesaj, NULL);
 }
 

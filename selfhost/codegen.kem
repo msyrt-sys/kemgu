@@ -6524,19 +6524,34 @@ işlev dizi_ic_bul(p: &değişken Ayr, node: tam32) -> metin {
 // referans hedefi). Kapanış alanıysa dönüş IR'ı, değilse "" döner ("" → metod
 // dispatch'e düş, eski davranış). C llvm.c alıcıyı ÜRETİP tipe bakar; burada
 // statik çözüm seçildi — üretim iki kez yapılırsa yan etki tekrarlanırdı.
-işlev erisim_kapanis_ic(p: &değişken Ayr, hed: tam32) -> metin {
-    değişken nesne: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
-    eğer metin_esit(dizi_al(p.a_ad, nesne), "TANIMLAYICI") == yanlış { ver ""; }
-    değişken vad: metin = dizi_al(p.a_deg, nesne);
-    değişken vt: metin = cg_var_tip_bul(p, vad);
+// [C28-001] Alıcının yapı adını STATİK çöz: TANIMLAYICI (D-341) ya da iç içe alan
+// erişimi `t.a` (iç alıcının yapısındaki alanın tipi `%A`). Öncesinde yalnız
+// TANIMLAYICI vardı → `t.a.oku(4)` metod sayılıp `@oku` çağrılıyor ya da kapanış
+// değeri sonuç diye kullanılıyordu (LLVM-RED; C kabul eder).
+işlev kapanis_alici_yapi(p: &değişken Ayr, nesne: tam32) -> metin {
     değişken yad: metin = "";
-    eğer bayt(vt, 0) == 37 { yad = ir_tip_soy(vt); }
-    değilse { yad = cg_var_ref_bul(p, vad); }
+    eğer metin_esit(dizi_al(p.a_ad, nesne), "TANIMLAYICI") {
+        değişken vad: metin = dizi_al(p.a_deg, nesne);
+        değişken vt: metin = cg_var_tip_bul(p, vad);
+        eğer bayt(vt, 0) == 37 { yad = ir_tip_soy(vt); }
+        değilse { yad = cg_var_ref_bul(p, vad); }
+    } değilse eğer metin_esit(dizi_al(p.a_ad, nesne), "ERISIM") ve (dizi_al(p.a_cs, nesne) > 0) {
+        değişken ic: metin = kapanis_alici_yapi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, nesne)));
+        eğer metin_esit(ic, "") { ver ""; }
+        değişken at: metin = yapi_alan_tip(p, ic, dizi_al(p.a_deg, nesne));
+        eğer bayt(at, 0) == 37 { yad = ir_tip_soy(at); }
+    }
     eğer metin_esit(yad, "") { ver ""; }
     // D-307: mangled mono tip ("Kutu$i32") → base yapı adı.
     değişken mi: tam32 = mono_bul(p, yad);
     eğer mi >= 0 { yad = dizi_al(p.mono_yad, mi); }
     eğer yapi_var_mi(p, yad) == yanlış { ver ""; }
+    ver yad;
+}
+işlev erisim_kapanis_ic(p: &değişken Ayr, hed: tam32) -> metin {
+    değişken nesne: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
+    değişken yad: metin = kapanis_alici_yapi(p, nesne);
+    eğer metin_esit(yad, "") { ver ""; }
     değişken alan: metin = dizi_al(p.a_deg, hed);
     eğer dizi_eleman_yapi_dar_mi(yapi_alan_tip(p, yad, alan)) == yanlış { ver ""; }
     değişken ic: metin = yapi_alan_ic(p, yad, alan);

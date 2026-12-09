@@ -1,0 +1,5 @@
+// [G48] Govdesinde tip hatasi olan ice aktarilan modul: tani BU dosyanin adiyla basilmali.
+genel işlev g48_f() -> tam32 {
+    değişken x: tam32 = "a";
+    ver x;
+}
