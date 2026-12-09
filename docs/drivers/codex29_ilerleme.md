@@ -209,3 +209,30 @@
   ve 30 kâhin eşleşmesi buldu.
 - Kılavuzdaki gerçek WAV ses düzeyi 75 yerine 76 yazıldığında
   örnek eşleme kapısı kırmızıya döndü. Kılavuz geri alındı.
+
+## 19. Sabotaj envanteri
+
+| Bölüm | Bozulan davranış | Kâhinin yakaladığı fark |
+|---|---|---|
+| 1 | Neighbor Solicitation atlama sınırı kaldırıldı | Beklenmeyen Neighbor Advertisement |
+| 2 | Echo Reply kimlik denetimi kaldırıldı | Yanlış kimliğe başarı |
+| 3 | /63 Router Advertisement kabul edildi | Beklenmeyen SLAAC/DAD |
+| 4 | TCP IPv6 sözde başlığında boy bir azaltıldı | Pcap SYN sağlaması geçersiz |
+| 5 | Ters sıralama kapatıldı | GNU `sort` ile farklı baytlar |
+| 6 | `cevir` eşlemesi etkisizleştirildi | GNU `tr` ile farklı baytlar |
+| 7 | Ön bağlam üç yerine iki satır oldu | Birleşik hunk aralığı farklı |
+| 8 | Sınama tonu iki kat hızlı okutuldu | 1001,95 Hz yerine 1998,05 Hz |
+| 9 | WAV PCM biçim denetimi kaldırıldı | Bozuk başlıkla çalma |
+| 10 | Çizilen daire yarıçapı küçültüldü | QMP ekran pikselleri farklı |
+| 11 | Alttan üste BMP satır dönüşümü kaldırıldı | QMP 24 bit ekranı farklı |
+| 12 | İç extent düğümlerine iniş kapatıldı | Seyrek dosya `debugfs` ile farklı |
+| 13 | Inode sektörünün bayt çarpanı ikiye katlandı | 5120 yerine 10240 bayt |
+| 14 | Stderr yönlendirme sırası yok sayıldı | Dosya yerine konsola yazılan bayt |
+| 15 | Durum desen eşleşmesi kapatıldı | Seçilen kolun çıktısı eksik |
+| 16 | VirtIO ext2 yazma hizası yanlış arandı | Dizin oluşturma ve geri alma başarısız |
+| 17 | Bağlı TCP ucu dinlemede gösterildi | Seri bağlantı durumu pcap ile farklı |
+| 18 | Kılavuzda sınanmayan ses düzeyi yazıldı | Kılavuz ile QEMU girdisi farklı |
+
+Davranış sabotajları C ve self-host QEMU kâhinlerinde kırmızıya
+döndü. Bölüm 18'de değişen kaynak kılavuzdu. Her denemeden sonra
+kaynak geri alındı.
