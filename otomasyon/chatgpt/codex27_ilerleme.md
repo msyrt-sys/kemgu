@@ -149,3 +149,10 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - Örnek denetimi, yardım doğrulamasını da yapan `calistir_bm_x86_belge15`
   kapısından çalışır. Sabotajda SATA bölüm numarasının kılavuzda tek taraflı
   değiştirilmesi denetimi kırmızıya döndürdü.
+
+## Ek 1 — bul düzenli ifade
+
+- `-E` ve `--regex`, stdlib düzenli ifade motorunu satır başına
+  çağırır. Mevcut Türkçe `-i` ve sonuç sınırı kipi korunur.
+- `PROGRAM15_TEK=bul make calistir_bm_x86_program15` C/self-host ile
+  UTF-8 desen, eşleşme yok, geçersiz desen ve seçenek birleşimini doğruladı.

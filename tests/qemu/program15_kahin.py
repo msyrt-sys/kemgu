@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 from datetime import datetime, timedelta
 
+from boru_kahin import BoruConsole
 from dalga12_kahin import boot, RTC, wait_for
 from duzenle_kahin import tus, tamam
 from psf_kahin import screendump, font_yukle, glif_ciz
@@ -111,10 +112,11 @@ def saat(c):
 
 def kos(w, ad):
     programlar = {ad+'.elf': (w/'kullanici'/(ad+'.elf')).read_bytes(), 'test.bmp':bmp(),
-                  'a.txt':'bir\nAĞAÇ\nson\n'.encode(), 'b.txt':'ağaç var'.encode()}
+                  'a.txt':'bir\nAĞAÇ\nson\n'.encode(), 'b.txt':'ağaç var'.encode(),
+                  'desen.txt':'ağaç\nağaç var\nçığ\nağac'.encode()}
     usb,nvme,sata = imajlar(w,programlar)
     with boot(w,usb[0],nvme,sata,klavye='ps2') as (q,p,s):
-        c = ProgramConsole(w,q,p,s)
+        c = (BoruConsole if ad == 'bul' else ProgramConsole)(w,q,p,s)
         if ad == 'hesapla':
             c.run('baslat hesapla (2+3)*4',b'20\n[hesapla.elf pid=1 cikis=0]\n')
             c.run('baslat hesapla 1/0',b'HATA sifira bolme\n[hesapla.elf pid=2 cikis=2]\n')
@@ -124,6 +126,10 @@ def kos(w, ad):
             c.run('baslat bul -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\nb.txt:1:ağaç var\n[bul.elf pid=1 cikis=0]\n'.encode())
             c.run('baslat bul --sinir 1 -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\n[bul.elf pid=2 cikis=0]\n'.encode())
             c.run('baslat bul --sinir 0 ağaç a.txt',b'HATA bul --sinir <pozitif sayi>\n[bul.elf pid=3 cikis=2]\n')
+            c.run('baslat bul -E ^ağa.$ desen.txt','1:ağaç\n4:ağac\n[bul.elf pid=4 cikis=0]\n'.encode())
+            c.run('baslat bul --regex ^yok$ desen.txt',b'[bul.elf pid=5 cikis=1]\n')
+            c.run('baslat bul -E [ desen.txt',b'HATA bul desen\n[bul.elf pid=6 cikis=2]\n')
+            c.run('baslat bul -i -E desen desen.txt',b'HATA bul -i ve -E birlikte kullanilamaz\n[bul.elf pid=7 cikis=2]\n')
             c.screen()
         elif ad == 'goster':
             goster(c)

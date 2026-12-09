@@ -1,5 +1,16 @@
 kullan drivers::uygulama::bul::{ satirda_bul };
-işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantıksal,p: tam64,satir: tam64,sinir: tam64) -> tam64 {
+kullan stdlib::regex::{ Regex, derle, eslesir };
+
+yapı BulDesen { metin_degeri: metin; katla: mantıksal; ifade: seçimlik<Regex>; }
+
+işlev bul_esles(d: &değişken BulDesen,satir: metin) -> mantıksal {
+    eşleş d.ifade {
+        hiç => { ver satirda_bul(satir,d.metin_degeri,d.katla); }
+        değer(r) => { değişken rx: Regex = r; ver eslesir(&değişken rx,satir); }
+    }
+}
+
+işlev bul_oku(fd: tam64,yol: metin,desen: &değişken BulDesen,adli: mantıksal,p: tam64,satir: tam64,sinir: tam64) -> tam64 {
     değişken sira: tam64 = 1; değişken boy: tam64 = 0; değişken adet: tam64 = 0;
     iken doğru {
         değişken n: tam64 = sis_oku(fd,p,1024);
@@ -9,7 +20,7 @@ işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantı
             değişken b: tam32 = 10; eğer i < n { b=sis_bayt_al(p+i); }
             eğer b == 10 {
                 sis_bayt_koy(satir+boy,0);
-                eğer satirda_bul(sis_dize(satir),aranan,katla) {
+                eğer bul_esles(desen,sis_dize(satir)) {
                     eğer adli { eğer sis_metin(yol) < 0 veya sis_bayt_yaz(1,58) != 1 { ver -1; } }
                     eğer sis_metin(tam_metin(sira)) < 0 veya sis_bayt_yaz(1,58) != 1 veya sis_yaz(1,satir,boy) != boy veya sis_bayt_yaz(1,10) != 1 { ver -1; }
                     adet=adet+1;
@@ -26,10 +37,12 @@ işlev bul_oku(fd: tam64,yol: metin,aranan: metin,katla: mantıksal,adli: mantı
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken a: tam64 = 1; değişken katla: mantıksal = yanlış;
+    değişken regex: mantıksal = yanlış;
     değişken sinir: tam64=0; değişken secenek_var: mantıksal=doğru;
     iken a<argc ve secenek_var {
         değişken secenek: metin = sis_argv(argv,a);
         eğer kag_esit(secenek,"-i") { katla=doğru; a=a+1; }
+        değilse eğer kag_esit(secenek,"-E") veya kag_esit(secenek,"--regex") { regex=doğru; a=a+1; }
         değilse eğer kag_esit(secenek,"--sinir") {
             eğer a+1>=argc { kag_satir("HATA bul --sinir <pozitif sayi>"); ver 2; }
             sinir=kag_sayi(sis_argv(argv,a+1),2147483647);
@@ -37,15 +50,24 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             a=a+2;
         } değilse { secenek_var=yanlış; }
     }
-    eğer a >= argc { kag_satir("bul [-i] metin [dosya...]"); ver 2; }
+    eğer a >= argc { kag_satir("bul [-i|-E] desen [dosya...]"); ver 2; }
     değişken aranan: metin = sis_argv(argv,a); a=a+1;
+    değişken d: BulDesen = BulDesen {metin_degeri:aranan,katla:katla,ifade:hiç};
+    eğer regex {
+        eğer katla { kag_satir("HATA bul -i ve -E birlikte kullanilamaz"); ver 2; }
+        eğer metin_uzunluk(aranan)>128 { kag_satir("HATA bul desen siniri"); ver 2; }
+        eşleş derle(aranan) {
+            hata(e) => { kag_satir("HATA bul desen"); ver 2; }
+            tamam(r) => { d.ifade=değer(r); }
+        }
+    }
     değişken p: tam64 = malloc(5121) olarak tam64; eğer p == 0 { ver 3; }
     değişken adli: mantıksal = argc-a > 1; değişken toplam: tam64 = 0;
     iken doğru {
         değişken yol: metin = ""; değişken fd: tam64 = 0;
         eğer a < argc { yol=sis_argv(argv,a); fd=sis_ac(yol,0); }
         eğer fd < 0 { sis_metin(metin_birlestir("HATA dosya ",yol)); sis_bayt_yaz(1,10); ver 2; }
-        değişken n: tam64 = bul_oku(fd,yol,aranan,katla,adli,p,p+1024,sinir-toplam);
+        değişken n: tam64 = bul_oku(fd,yol,&değişken d,adli,p,p+1024,sinir-toplam);
         eğer a < argc { sis_kapat(fd); }
         eğer n < 0 { sis_metin("HATA metin okuma veya 4096 bayt satir siniri"); sis_bayt_yaz(1,10); ver 2; }
         toplam=toplam+n; a=a+1;
