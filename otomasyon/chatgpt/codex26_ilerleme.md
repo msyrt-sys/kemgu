@@ -46,3 +46,7 @@
 
 - `tani=1` ile açılan x86 USB imajı ikinci FAT32 bölümündeki `kayit/donanim.txt` dosyasına CPU, PCI, USB ve ACPI özetini yazar. C ve self-host imajlarının gerçek GOP çıktısı, QMP PCI envanteri ve FAT32 dosyası doğrulandı.
 - Eski çekirdeği aynı tanı kipiyle açan sabotaj yeni rapor yazım işaretinde kırmızı verdi.
+
+## Bölüm 9 — ARM USB
+
+- Gerçek ARM virt QEMU, xHCI ile klavye ve depoyu QMP üzerinden gösterdi. Konuk sürücüsü, mimari bağlama ve konuk sabotajı açık. Ayrıntı C26-009 kaydında.
