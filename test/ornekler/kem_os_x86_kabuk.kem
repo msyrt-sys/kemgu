@@ -1,4 +1,4 @@
-kullan drivers::ortak::aritmetik::{ ifade_hesapla };
+kullan drivers::ortak::aritmetik::{ aritmetik_tam };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_baglanti };
 kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
@@ -4589,7 +4589,7 @@ işlev kb_genislet(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
                 eğer metin_bayt(s,son-2)!=41 { ver hata("aritmetik ikame kapanis parantezi eksik"); }
                 değişken ifade: metin = metin_kes(s,i+3,son-i-5);
                 ifade=kb_genislet_arg(ifade,p.ortam,onceki,p.betik_args);
-                eşleş ifade_hesapla(ifade) { hata(e) => { ver hata(e); } tamam(v) => {
+                eşleş aritmetik_tam(ifade) { hata(e) => { ver hata(e); } tamam(v) => {
                     sonuc=metin_birlestir(sonuc,tam_metin(v));
                 } }
             } değilse {

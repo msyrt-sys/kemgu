@@ -1,5 +1,4 @@
-kullan drivers::ortak::aritmetik::{ ifade_hesapla } olarak ortak_tam;
-kullan drivers::ortak::aritmetik::{ ifade_ondalik } olarak ortak_ondalik;
+kullan drivers::ortak::aritmetik::{ aritmetik_tam, aritmetik_ondalik };
 
-genel işlev ifade_hesapla(m: metin) -> sonuç<tam64,metin> { ver ortak_tam(m); }
-genel işlev ifade_ondalik(m: metin) -> sonuç<metin,metin> { ver ortak_ondalik(m); }
+genel işlev ifade_hesapla(m: metin) -> sonuç<tam64,metin> { ver aritmetik_tam(m); }
+genel işlev ifade_ondalik(m: metin) -> sonuç<metin,metin> { ver aritmetik_ondalik(m); }

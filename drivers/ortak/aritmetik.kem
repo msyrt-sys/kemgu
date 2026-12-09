@@ -67,8 +67,8 @@ işlev hp_ifade(m: metin,olcek: tam64) -> sonuç<tam64,metin> {
     eğer metin_uzunluk(s.hata_iletisi) > 0 { ver hata(s.hata_iletisi); }
     eğer hp_bak(&değişken s) != 0 { ver hata("beklenmeyen karakter"); } ver tamam(n);
 }
-genel işlev ifade_hesapla(m: metin) -> sonuç<tam64,metin> { ver hp_ifade(m,1); }
-genel işlev ifade_ondalik(m: metin) -> sonuç<metin,metin> {
+genel işlev aritmetik_tam(m: metin) -> sonuç<tam64,metin> { ver hp_ifade(m,1); }
+genel işlev aritmetik_ondalik(m: metin) -> sonuç<metin,metin> {
     eşleş hp_ifade(m,1000) {
         hata(e)=>{ver hata(e);}
         tamam(v)=>{
