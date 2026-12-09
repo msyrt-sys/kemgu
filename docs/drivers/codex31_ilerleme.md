@@ -70,3 +70,14 @@
 - Yazıcıda yedek başlık CRC'sinin bir biti terslenince saf sürücü
   kapısı rc=1, birleşik QEMU kapısı rc=2 verdi. Python kâhini
   iki diskte de hatalı CRC'yi yakaladı. Geri alma sonrası kapılar geçti.
+
+## Ara tam takım 5
+
+- Kaynak commit'i `03b89b0c`. `make -k -j10 --output-sync=target
+  test_tumu_olcum` rc=0 verdi. **241 kapı, 19 dk 03 sn.**
+- Kırmızı kapı, süre bütçesi aşımı veya yeni geçici dizin yok.
+  Korpus içi koşullu atlamalar günlüğe yazıldı. ASan 134 geçti,
+  49 kapsam atlaması bildirdi. Bare-metal yapı paritesi 42/42 geçti.
+- Otomatik komut denetimi toplu silmeyi reddetti. İstenen 41
+  geçici yol koşumdan önce `build` dışına taşındı.
+  Ham ölçüm `build/d31-ara5.log` ve `build/d31-ara5.sonuc` içinde.
