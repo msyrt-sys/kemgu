@@ -11,7 +11,7 @@ from psf_kahin import font_yukle, glif_ciz, screendump
 from surec_imaj import imajlar
 
 
-def ekran(c, bas, govde, yem, skor, bitti=False):
+def ekran(c, bas, govde, yem, skor, bitti=False, rekor=None):
     font = font_yukle()
     renkler = {yer: 0x258869 for yer in govde}
     renkler[bas] = 0xc94b51 if bitti else 0x73d993
@@ -19,7 +19,7 @@ def ekran(c, bas, govde, yem, skor, bitti=False):
     satirlar = [b''.join(renkler.get((x, y), 0x102033).to_bytes(3, 'big') * 10
                          for x in range(20))
                 for y in range(12)]
-    sk_yazisi = f'Skor {skor}'
+    sk_yazisi = f'Skor {skor}' if rekor is None else f'Skor {skor}  Rekor {rekor}'
     metin_gen = len(sk_yazisi) * 8
     metin = [0] * (metin_gen * 16)
     for i, harf in enumerate(sk_yazisi):

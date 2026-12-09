@@ -521,3 +521,4 @@ geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
 | Ek 1 | Hesap kilidi eşiği beşten altıya çıkarıldı | Beş hatadan sonra doğru parola oturum açtı ve x86 ile ARM kâhinleri kırmızı oldu. |
 | Ek 2 | Paketli PNG palet indeksi sıfıra sabitlendi | İki GOP kâhini ilk paletli görüntünün piksellerini reddetti. |
 | Ek 3 | Arka planda kopyalanmış sektöre gelen yeni yazım hedeften çıkarıldı | İki QEMU turunda hedefte eski sektör kaldı. |
+| Ek 4 | Yılan rekor yazımı başarı koduna çevrildi | GOP rekoru çizse de iki bağımsız FAT okuyucusu boş skor kaydını reddetti. |

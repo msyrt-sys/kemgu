@@ -3,11 +3,51 @@ kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yila
 sabit YILAN_KARE: tam32=10;
 sabit YILAN_TIK: tam64=50;
 
-işlev oyun_ciz(y: Yilan,p: tam64,basladi: mantıksal) -> mantıksal {
+işlev oyun_rekor_yol(argc: tam64,argv: tam64) -> metin {
+    değişken i: tam64=argc+1; değişken ev: metin="/ev";
+    iken i<argc+66 ve sis_alan(argv,i)!=0 {
+        değişken satir: metin=sis_argv(argv,i);
+        eğer metin_uzunluk(satir)>=5 ve kag_esit(metin_kes(satir,0,5),"HOME=") {
+            ev=metin_kes(satir,5,metin_uzunluk(satir)-5);
+        }
+        i=i+1;
+    }
+    eğer metin_uzunluk(ev)<1 veya metin_uzunluk(ev)>240 veya metin_bayt(ev,0)!=47 { ver ""; }
+    ver metin_birlestir(ev,"/.yilan-rekor");
+}
+işlev oyun_rekor_oku(yol: metin,p: tam64) -> tam32 {
+    eğer metin_uzunluk(yol)==0 { ver 0; }
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { ver 0; }
+    değişken n: tam64=sis_oku(fd,p,8); sis_kapat(fd);
+    eğer n<2 veya n>4 veya sis_bayt_al(p+n-1)!=10 { ver 0; }
+    sis_bayt_koy(p+n-1,0);
+    değişken deger: tam64=kag_sayi(sis_dize(p),((YILAN_GEN*YILAN_YUK-3) olarak tam64));
+    eğer deger<0 { ver 0; }
+    ver deger olarak tam32;
+}
+işlev oyun_rekor_yaz(yol: metin,p: tam64,skor: tam32) -> sonuç<tam32,metin> {
+    eğer metin_uzunluk(yol)==0 { ver hata("rekor yolu"); }
+    değişken mevcut: tam32=oyun_rekor_oku(yol,p);
+    eğer mevcut>=skor { ver tamam(mevcut); }
+    değişken fd: tam64=sis_ac(yol,11);
+    eğer fd<0 { ver hata("rekor acma"); }
+    değişken s: metin=metin_birlestir(tam_metin(skor olarak tam64),kod_metin(10));
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    değişken r: tam64=sis_yaz(fd,sis_metin_adres(s),n);
+    değişken son: tam64=sis_kapat(fd);
+    eğer r!=n veya son<0 veya sis_esitle()<0 { ver hata("rekor yazma"); }
+    ver tamam(skor);
+}
+
+işlev oyun_ciz(y: Yilan,p: tam64,basladi: mantıksal,rekor: tam32,kayit: mantıksal) -> mantıksal {
     değişken bilgi: metin="Enter baslat, Q cikis";
     eğer y.bitti { bilgi="Oyun bitti, Enter yeniden, Q cikis"; }
     değilse eğer basladi { bilgi="Oklar yon, Q cikis"; }
-    sis_hucre(0,0,metin_birlestir(metin_birlestir("Skor ",tam_metin(y.skor olarak tam64)),"    "),16777215,0);
+    değişken skor: metin=metin_birlestir("Skor ",tam_metin(y.skor olarak tam64));
+    değişken en: metin=metin_birlestir("  Rekor ",tam_metin(rekor olarak tam64));
+    eğer değil kayit { en=metin_birlestir(en,"  kaydedilemedi"); }
+    sis_hucre(0,0,metin_birlestir(metin_birlestir(skor,en),"                     "),16777215,0);
     sis_hucre(1,0,metin_birlestir(bilgi,"                     "),16777215,0);
     değişken sat: tam32=0;
     iken sat<YILAN_YUK {
@@ -46,8 +86,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer olay==0 veya sis_ekran_bilgi(olay)<0 veya sis_alan(olay,2)<gen veya
         sis_alan(olay,3)<yuk veya sis_ekran_temizle(0)<0 { ver 3; }
     değişken y: Yilan=yilan_yeni();
+    değişken yol: metin=oyun_rekor_yol(argc,argv);
+    değişken rekor: tam32=oyun_rekor_oku(yol,olay);
+    değişken kayit: mantıksal=doğru;
     değişken basladi: mantıksal=yanlış; değişken sonraki: tam64=0;
-    eğer değil oyun_ciz(y,olay+64,basladi) { ver 3; }
+    eğer değil oyun_ciz(y,olay+64,basladi,rekor,kayit) { ver 3; }
     iken doğru {
         değişken ms: tam64=-1;
         eğer basladi ve değil y.bitti {
@@ -60,8 +103,9 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             eğer kod==16 veya kod==1 { ver 0; }
             eğer kod==28 ve (değil basladi veya y.bitti) {
                 eğer y.bitti { y=yilan_yeni(); }
-                basladi=doğru; sonraki=sis_tik()+YILAN_TIK;
-                eğer değil oyun_ciz(y,olay+64,basladi) { ver 3; }
+                basladi=doğru;
+                eğer değil oyun_ciz(y,olay+64,basladi,rekor,kayit) { ver 3; }
+                sonraki=sis_tik()+YILAN_TIK;
             } değilse eğer basladi ve değil y.bitti {
                 eğer kod==328 { yilan_don(&değişken y,0); }
                 değilse eğer kod==333 { yilan_don(&değişken y,1); }
@@ -70,8 +114,15 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             }
         }
         eğer basladi ve değil y.bitti ve sis_tik()>=sonraki {
-            yilan_adim(&değişken y); sonraki=sis_tik()+YILAN_TIK;
-            eğer değil oyun_ciz(y,olay+64,basladi) { ver 3; }
+            yilan_adim(&değişken y);
+            eğer y.skor>rekor {
+                eşleş oyun_rekor_yaz(yol,olay,y.skor) {
+                    hata(e)=>{rekor=y.skor; kayit=yanlış;}
+                    tamam(v)=>{rekor=v; kayit=doğru;}
+                }
+            }
+            eğer değil oyun_ciz(y,olay+64,basladi,rekor,kayit) { ver 3; }
+            sonraki=sis_tik()+YILAN_TIK;
         }
     }
     ver 0;

@@ -328,3 +328,14 @@
 - Arka planda kopyalanmış sektörün ikinci yazımı kaldırılınca
   iki QEMU turu da hedefte eski veriyi gördü (rc=1).
   Kaynak geri alındı.
+
+## Ek 4. Kullanıcı evinde yılan rekoru
+
+- Yılan uygulaması en yüksek skoru `$HOME/.yilan-rekor`
+  dosyasına yazar ve bir daha açıldığında okur. Yeni oyun
+  sıfır skorla başlarken kayıtlı rekor ekranda kalır.
+- İki x86 QEMU turunda FAT okuyucusu skoru Ada'nın evinde
+  buldu. Bora'nın ekranı ayrı rekor gösterdi. Konuk yeniden
+  açıldığında Ada'nın GOP karesinde rekor geri geldi.
+- Dosyaya yazım yerine başarı kodu dönülünce iki FAT
+  karşılaştırması da boş kaydı reddetti (rc=1). Kaynak geri alındı.

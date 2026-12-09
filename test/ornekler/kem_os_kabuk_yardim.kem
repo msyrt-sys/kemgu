@@ -63,7 +63,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"bul <yol> -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesapla",aciklama:"baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzenle",aciklama:"duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"yilan",aciklama:"Yılan oyununu açar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"yilan",aciklama:"Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"dosyalar",aciklama:"dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bilgi",aciklama:"bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kopyala",aciklama:"kopyala <kaynak> <hedef> dosyayı aynı veya farklı bağlama noktasına kopyalar."});
