@@ -1,4 +1,5 @@
 """ARM virtio-blk yazma, QMP flush ve host FAT32 baytları."""
+import argparse
 from hashlib import file_digest
 from pathlib import Path
 import shutil
@@ -95,7 +96,11 @@ def dene(w,imaj,hiz):
 
 
 if __name__=='__main__':
-    for derleyici in ('kemgu','codegen'):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--iki-derleyici',action='store_true')
+    a = p.parse_args()
+    derleyiciler = ('kemgu','codegen') if a.iki_derleyici else ('kemgu',)
+    for derleyici in derleyiciler:
         with calisma_dizini(prefix='arm-fat-derle-') as td:
             imaj=deney_derle(Path(td),'arm_fat_konuk.kem',derleyici=Path('build')/derleyici)
             for hiz in ['tcg']+(['kvm'] if hizlandirici()=='kvm' else []):

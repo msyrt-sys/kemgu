@@ -480,7 +480,7 @@ desteklenir. Başarısız yanıt hedef dosyayı açmaz.
 | Komut ve aritmetik ikamesi, işlev, zincir ve burada-belge | `calistir_dalga27_kabuk DALGA27_KABUK=ikame`, `islev`, `zincir` | [dalga27_kabuk.py](../tests/drivers/dalga27_kabuk.py) |
 | 32 TCP istemcisi ve arayüz sayaçları | `calistir_dalga27_tcp32`, `calistir_dalga27_istatistik` | [dalga27_tcp32_kahin.py](../tests/qemu/dalga27_tcp32_kahin.py), [dalga27_istatistik_kahin.py](../tests/qemu/dalga27_istatistik_kahin.py) |
 | İki konukta UDP sohbeti | `calistir_dalga27_sohbet` | [dalga27_sohbet_kahin.py](../tests/qemu/dalga27_sohbet_kahin.py) |
-| ARM FAT32 yazma ve salt okunur aygıt | `calistir_arm_fat32` | [arm_fat_kahin.py](../tests/qemu/arm_fat_kahin.py) |
+| ARM FAT32 yazma ve salt okunur aygıt | `calistir_dalga27_arm_fat32` | [arm_fat_kahin.py](../tests/qemu/arm_fat_kahin.py) |
 | ARM NVMe PCI BAR ve iki sektör DMA okuması | `calistir_dalga27_arm_nvme` | [arm_nvme_kahin.py](../tests/qemu/arm_nvme_kahin.py) |
 | GOP açılış evreleri ve kalıcı hata | `calistir_dalga27_acilis_ekran` | [dalga27_acilis_ekran.py](../tests/qemu/dalga27_acilis_ekran.py) |
 | ARM ICMP ve HTTP dosya indirme | `calistir_dalga27_arm_ag` | [dalga27_arm_ag_kahin.py](../tests/qemu/dalga27_arm_ag_kahin.py) |
