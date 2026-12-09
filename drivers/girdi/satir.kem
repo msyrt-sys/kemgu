@@ -31,6 +31,25 @@ işlev satir_on_kopya(xs: Dizi<tam32>,adet: tam32) -> Dizi<tam32> {
 işlev satir_kod_mu(k: tam32) -> mantıksal {
     ver k>=32 ve k!=127 ve k<=1114111 ve değil (k>=55296 ve k<=57343);
 }
+// Pano metnini imlece ekler, satırın sonunu ve komut geçmişini korur.
+genel işlev satir_yapistir(d: &değişken SatirDuzenleyici,s: metin) {
+    eğer satir_ariyor(*d) veya metin_uzunluk(s)==0 { ver; }
+    değişken xs: Dizi<tam32> = utf8_coz(s);
+    değişken adet: tam32=dizi_boyut(d.kodlar);
+    değişken kalan: tam32=d.kod_siniri-adet;
+    eğer kalan<=0 { ver; }
+    değişken yeni: Dizi<tam32> = dizi_olustur(d.kod_siniri);
+    değişken i: tam32=0;
+    iken i<d.imlec { dizi_ekle(yeni,dizi_al(d.kodlar,i)); i=i+1; }
+    değişken eklenen: tam32=0;
+    için k: xs {
+        eğer eklenen<kalan ve satir_kod_mu(k) {
+            dizi_ekle(yeni,k); eklenen=eklenen+1;
+        }
+    }
+    iken i<adet { dizi_ekle(yeni,dizi_al(d.kodlar,i)); i=i+1; }
+    d.kodlar=yeni; d.imlec=d.imlec+eklenen; d.konum=dizi_boyut(d.gecmis);
+}
 işlev satir_icerir(s: metin,sorgu: metin) -> mantıksal {
     değişken q: tam32=metin_uzunluk(sorgu);
     değişken sinir: tam32=metin_uzunluk(s)-q;

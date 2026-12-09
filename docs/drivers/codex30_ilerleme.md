@@ -249,3 +249,13 @@
   Python `zipfile` ve ham `zlib` ile karşılaştırıldı. Boş üye
   ve yinelenen ad da sınandı. Yazılan CRC bir bit değişince
   `unzip` iki arşivi reddetti. Kaynak geri alındı.
+
+## Ek 4. Sanal konsol panosu
+
+- Ctrl+Shift+C giriş satırını ortak panoya alır. Ctrl+Shift+V,
+  Alt+F1–F4 ile seçilen konsolda, komut çalıştırmadan imlece ekler.
+  Ekleme satır sınırını ve Unicode kod noktalarını korur.
+- C ve self-host QEMU turları boş panoyu, Türkçe karakterleri,
+  imlecin iki yanında kalan metni ve Ctrl+C ayrımını doğruladı.
+  Kopyalama kaldırılınca iki turda eklenen metin eksik kaldı.
+  Kaynak geri alındı.
