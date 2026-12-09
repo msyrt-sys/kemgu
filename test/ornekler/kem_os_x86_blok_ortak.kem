@@ -3,7 +3,7 @@ kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yokla
 kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc };
 kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay };
 kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni_kuyruklu } olarak bn;
-kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni } olarak ba;
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_atapi_yeni } olarak ba;
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni } olarak bu;
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat } olarak bx;
 kullan drivers::usb::tanim::{ UsbArayuz };
@@ -436,10 +436,13 @@ işlev bd_sur(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  } ver hata("blok adim siniri");
 }
 işlev bd_yeni(ad: metin, bar: tam64, a: BlokAygiti) -> sonuç<BlokDonanim,metin> {
- eşleş onbellek_yeni(512,64) { hata(e) => { ver hata(e); } tamam(c) => {
+ ver bd_yeni_boy(ad,bar,a,512);
+}
+işlev bd_yeni_boy(ad: metin, bar: tam64, a: BlokAygiti,boy: tam32) -> sonuç<BlokDonanim,metin> {
+ eşleş onbellek_yeni(boy,64) { hata(e) => { ver hata(e); } tamam(c) => {
   değişken d: BlokDonanim = BlokDonanim { msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c };
   eşleş bd_sur(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
-  eğer blok_sektor(d.aygit) != 512 { ver hata("blok sektor boyu desteklenmiyor"); }
+  eğer blok_sektor(d.aygit) != boy { ver hata("blok sektor boyu desteklenmiyor"); }
   ver tamam(d);
  } }
 }

@@ -1,3 +1,4 @@
+kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
@@ -70,9 +71,50 @@ işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonu
     } }
 }
 
+yapı KvIsoAygit { disk: KabukDisk; indeks: tam32; }
+işlev kv_iso_baglam(a: &değişken KvIsoAygit) -> tam64 {
+    güvensiz { ver (a olarak *KvIsoAygit) olarak tam64; }
+}
+işlev kv_iso_okuyucu(alan: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz {
+        değişken p: *KvIsoAygit=alan olarak *KvIsoAygit;
+        değişken a: KvIsoAygit=*p;
+        ver kd_oku(&değişken a.disk,a.indeks,lba,n);
+    }
+}
+işlev kv_iso_yol(a: &değişken KvIsoAygit,s: IsoBirim,yol: metin) -> sonuç<IsoGirdi,metin> {
+    eşleş yol_bol(yol) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        ver iso_yol(kv_iso_baglam(a),kv_iso_okuyucu,s,xs);
+    } }
+}
+işlev kv_iso_girdi(g: IsoGirdi) -> DizinGirdisi {
+    değişken ozellik: tam32=0; eğer g.dizin { ozellik=16; }
+    ver DizinGirdisi {ad:g.ad,ozellik:ozellik,ilk_kume:g.lba,boyut:g.boy,dizin_mi:g.dizin,tarih:0,saat:0};
+}
+işlev kv_iso_aralik(d: &değişken KabukDisk,k: KabukBag,s: IsoBirim,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken cikti: Dizi<dtam8> = [];
+    eğer ofs<0 veya n<0 veya g.dizin_mi { ver hata("ISO dosya araligi"); }
+    eğer ofs>=g.boyut veya n==0 { ver tamam(cikti); }
+    değişken al: tam32=n; eğer (al olarak tam64)>g.boyut-ofs { al=(g.boyut-ofs) olarak tam32; }
+    değişken lba: tam64=g.ilk_kume+ofs/2048;
+    değişken kayma: tam32=(ofs%2048) olarak tam32;
+    değişken blok: tam32=(((al olarak tam64)+(kayma olarak tam64)+2047)/2048) olarak tam32;
+    eğer lba<0 veya lba>=s.adet veya (blok olarak tam64)>s.adet-lba { ver hata("ISO dosya konumu"); }
+    eşleş kd_oku(d,k.indeks,lba,blok) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=blok*ISO_BLOK { ver hata("ISO kisa okuma"); }
+        cikti=dizi_olustur(al);
+        değişken i: tam32=0; iken i<al { dizi_ekle(cikti,dizi_al(b,i+kayma)); i=i+1; }
+        ver tamam(cikti);
+    } }
+}
+
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.iso { hiç=>{} değer(s)=>{
+        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
+        eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{ver tamam(kv_iso_girdi(g));} }
+    } }
     eşleş k.ext2 { hiç => { } değer(s) => {
         değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
         eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e) => { ver hata(e); } tamam(i) => {
@@ -107,6 +149,7 @@ işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor
 }
 işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.iso { hiç=>{} değer(s)=>{ver kv_iso_aralik(d,k,s,g,ofs,n);} }
     eşleş k.ext2 { hiç => { } değer(s) => {
         değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
         eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e) => { ver hata(e); } tamam(i) => {
@@ -182,6 +225,16 @@ işlev ksv_hata(e: metin) -> tam64 {
 işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_liste(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.iso { hiç=>{} değer(s)=>{
+        değişken a: KvIsoAygit=KvIsoAygit {disk:*d,indeks:k.indeks};
+        eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eşleş iso_liste(kv_iso_baglam(&değişken a),kv_iso_okuyucu,s,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+                değişken ys: Dizi<DizinGirdisi> = [];
+                için x: xs { dizi_ekle(ys,kv_iso_girdi(x)); }
+                ver tamam(ys);
+            } }
+        } }
+    } }
     eşleş k.ext2 { hiç => { } değer(s) => {
         değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
         ver kv_ext2_liste(&değişken a,s,y.yol);
@@ -535,6 +588,7 @@ küresel değişken kd_icerik_surumu: tam64=0;
 işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birlestir(s," "),tam_metin(v)); }
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.iso { hiç=>{} değer(s)=>{ver hata("bolum salt okunur");} }
     eşleş k.ext2 { değer(s) => {
         eğer s.ext4 { ver hata("ext4 salt okunur"); }
         eğer değil k.yazilabilir veya k.kesik { ver hata("ext2 salt okunur"); }
@@ -547,6 +601,10 @@ işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,
     ver yazma_izni(k.kayit,k.yazilabilir);
 }
 işlev kd_df_satir(d: &değişken KabukDisk,k: KabukBag) -> sonuç<mantıksal,metin> {
+    eşleş k.iso { hiç=>{} değer(s)=>{
+        değişken satir: metin=kd_tamsayi(metin_birlestir("DF iso ",k.kayit.ad),s.adet);
+        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(satir,s.adet),0),2048)); ver tamam(doğru);
+    } }
     eşleş k.ext2 { değer(s) => {
         değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
         eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {

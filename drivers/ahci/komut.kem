@@ -46,3 +46,28 @@ genel işlev ahci_komut_kur(op: tam32, lba: tam64, sayi: tam32, blok: tam32, adr
     i=0; iken i < dizi_boyut(prdt) { yaz_u8(tablo,128+i,oku_u8(prdt,i) olarak tam64); i=i+1; }
     ver tamam(AhciKomut { baslik: baslik, tablo: tablo, toplam_bayt: boy });
 }
+
+// ATA PACKET içinde SCSI READ CAPACITY(10) veya READ(12), ikisi de DMA okur.
+genel işlev ahci_atapi_komut(lba: tam64,sayi: tam32,adres: tam64,ctba: tam64) -> sonuç<AhciKomut,metin> {
+    eğer lba<0 veya lba>4294967295 veya sayi<0 veya sayi>32 veya (sayi==0 ve lba!=0) { ver hata("ATAPI blok araligi"); }
+    değişken boy: tam64=(sayi olarak tam64)*2048;
+    eğer sayi==0 { boy=8; }
+    eşleş ahci_prdt_kur(adres,boy) { hata(e)=>{ver hata(e);} tamam(prdt)=>{
+        eşleş ahci_baslik_kur(ctba,1,yanlış) { hata(e)=>{ver hata(e);} tamam(baslik)=>{
+            yaz_u8(baslik,0,37);
+            değişken t: Dizi<dtam8> = bayt_sifir(144);
+            yaz_u8(t,0,39); yaz_u8(t,1,128); yaz_u8(t,2,160); yaz_u8(t,3,1);
+            yaz_u8(t,5,boy); yaz_u8(t,6,boy>>8);
+            eğer sayi==0 { yaz_u8(t,64,37); }
+            değilse {
+                yaz_u8(t,64,168);
+                değişken i: tam32=0;
+                iken i<4 { yaz_u8(t,66+i,lba>>(24-i*8)); i=i+1; }
+                yaz_u8(t,73,sayi olarak tam64);
+            }
+            değişken i: tam32=0;
+            iken i<16 { yaz_u8(t,128+i,oku_u8(prdt,i) olarak tam64); i=i+1; }
+            ver tamam(AhciKomut {baslik:baslik,tablo:t,toplam_bayt:boy});
+        } }
+    } }
+}

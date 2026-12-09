@@ -33,3 +33,16 @@
   eksik/geçersiz betiği ve 403, 413, 500, 504 yanıtlarını doğruladı.
 - Çıktı sınırı 8 KiB'a çıkarılınca iki QEMU turu da uzun betiğin
   413 yerine 200 ve 4098 bayt döndürdüğünü yakaladı. Kaynak geri alındı.
+
+## 4. ISO9660 salt okunur bağlama
+
+- `bagla iso <AHCI-port> /mnt/<ad>` gerçek QEMU AHCI CD-ROM'unda ATAPI
+  READ CAPACITY(10) ve READ(12) kullanır. ISO9660 birincil dizinlerini ve
+  tek parçalı dosyaları okur. Joliet ve Rock Ridge bu bölümde kapalıdır.
+- C ve self-host QEMU turları `xorriso` ile üretilen iki düzeyde dizin
+  adlarını, birden çok bloktaki dosya baytlarını, olmayan yolu ve salt
+  okunur bağlamayı doğruladı. Ortak VFS değişikliğinden sonra ARM açılış
+  kapısı da geçti.
+- Birim blok sayısının iki endian kopyasını karşılaştıran denetim
+  kaldırılınca iki QEMU turu bozuk ISO'yu bağladı ve kâhin reddetti.
+  Saf sürücü kapısı ayrıca kısa dizin kaydını reddetti. Kaynak geri alındı.
