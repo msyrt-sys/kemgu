@@ -4188,6 +4188,7 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
                        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken i: tam32=bas;
     değişken adim: tam32=0;
+    değişken donguler: KbDonguler = kb_donguler_yeni();
     iken i<son {
         eğer adim==KB_BETIK_ADIM_SINIRI { ver hata("betik adim siniri"); }
         adim=adim+1;
@@ -4196,7 +4197,11 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
         eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
             eşleş komut(d,p,a.komut,x,xb,indeks,h,tr) { hata(e) => {} tamam(v) => {} }
             eğer p.son_kod!=0 { i=a.hedef; }
-        } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV {
+        } değilse eğer a.tur==KB_BETIK_ICIN {
+            eşleş kb_dongu_adim(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
+                hata(e) => { ver hata(e); } tamam(sonraki) => { i=sonraki; }
+            }
+        } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
             eğer a.hedef>=0 { i=a.hedef; }
         } değilse {
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
@@ -4547,6 +4552,13 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             ver ks_komut(d,p,metin_birlestir("sunucu ",kalan),x,xb,indeks,h,tr,yanlış,doğru);
         }
         ver hata("aktar al <http-url> <dosya> veya aktar ver <port> <dizin>");
+    }
+    eğer bm_esit(cmd,"koşul") veya bm_esit(cmd,"kosul") {
+        eşleş kb_kosul(d,arg) { hata(e) => { ver hata(e); } tamam(uydu) => {
+            p.son_kod=1;
+            eğer uydu { p.son_kod=0; }
+            ver tamam(doğru);
+        } }
     }
     eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"yerel") {

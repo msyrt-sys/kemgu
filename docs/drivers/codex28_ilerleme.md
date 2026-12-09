@@ -57,3 +57,18 @@
   QMP klavyesi ve ekran kâhiniyle doğrulandı.
 - Dizin sonuna eğik çizgi eklenmeyen sabotaj iki turda da
   `echo NOTLAR/` ekran denetiminde yakalandı.
+
+## 6. Betik döngüsü ve koşullar
+
+- Tek satırlı ve çok satırlı `için … içinde … { … }`, iç içe
+  döngüler ve başlıkta bir kez değerlendirilen değerler eklendi.
+  `koşul` dosya türü, metin ve işaretli tam sayı karşılaştırmalarını
+  betik çıkış durumuna yansıtır.
+- x86 QEMU kapısında C ve self-host koşuları geçti. Hatalı döngü
+  başlığı çalıştırma öncesinde, taşan sayı ve bilinmeyen işleç ayrı
+  komutlarda reddedildi. ARM kabuk paritesi iki derleyiciyle KVM'de
+  yeni döngü ve dosya koşulunu da geçti.
+- `-lt` karşılaştırması tersine çevrilince iki x86 turu da
+  `sayi-kucuk` satırının eksikliğini yakaladı.
+- Ara takımdaki kapı kapsamı hatası için ext2 tükenme ELF'i mevcut
+  kullanıcı ELF derleme zincirine taşındı.
