@@ -7,7 +7,7 @@ export PYTHONPATH=tests/qemu:tools
 
 uygulama=$1
 case "$uygulama" in
-    dosyalar|hesap|saat) elfler=("$uygulama") ;;
+    dosyalar|hesap|saat|ping) elfler=("$uygulama") ;;
     paket) elfler=(paket sunucu hesapla) ;;
     gecmis) elfler=() ;;
     *) exit 2 ;;

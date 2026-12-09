@@ -99,8 +99,12 @@
 
 ## Ek 1 — Kabuk geçmişi
 
-- x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi.
+- x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi. Önceki C ikilisi yeni komutu tanımadı ve kapı kırmızı verdi.
 
 ## Ek 2 — ARM ekran ölçeği
 
-- `ekran olcek 1|2` ARM RAMFB konsolunda yazıyı seçilen ölçekle çizer. C ve self-host 1× ve 2× piksel denetimlerini geçti. Hatalı ölçek ve RAMFB bulunmayan konuk sınandı.
+- `ekran olcek 1|2` ARM RAMFB konsolunda yazıyı seçilen ölçekle çizer. C ve self-host 1× ve 2× piksel denetimlerini geçti. Hatalı ölçek ve RAMFB bulunmayan konuk sınandı. Ölçeği 1'e sabitleyen değişiklik iki derleyicide kırmızı verdi.
+
+## Ek 3 — Ping istatistikleri
+
+- `ping 127.0.0.1 5 0 1000` çıktısındaki beş RTT örneğinden min, ortalama ve maks konakta bağımsız yeniden hesaplandı. Her iki konuk sonuçları doğruladı ve sıfır istek düşürüldü. Ortalamanın yerine toplam yazıldığında karşılaştırma kırmızı verdi.

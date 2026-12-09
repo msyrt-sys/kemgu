@@ -7,6 +7,7 @@ import re
 import sys
 
 from ag_arac_kahin import komut, dinleyici_bekle
+from ag_l3_kahin import ping as ping_dogrula
 from ag_paket_kahin import fat_oku
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
@@ -134,6 +135,10 @@ def gecmis(c):
     c.run('!x', b'HATA gecmis numarasi gecersiz\n')
     c.run('gecmis', b'1 echo bir\n2 echo iki\n3 echo bir\n')
 
+def ping(c):
+    ping_dogrula(c, '127.0.0.1', 5)
+    c.run('ping 127.0.0.1 0 0 1000', b'HATA ping argumanlari\n[ping.elf pid=2 cikis=2]\n')
+
 
 def kos(w, ad):
     uygulamalar = {}
@@ -154,9 +159,12 @@ def kos(w, ad):
     if ad == 'paket':
         ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0',
               '-object', f'filter-dump,id=paket,netdev=n0,file={tel}')
+    elif ad == 'ping':
+        ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0')
     with boot(w, usb[0], nvme, sata, ag_aygitlari=ag) as (q, p, seri):
         c = Console(w, q, p, seri)
-        veri = {'dosyalar': dosyalar, 'hesap': hesap, 'saat': saat, 'paket': paket, 'gecmis': gecmis}[ad](c)
+        veri = {'dosyalar': dosyalar, 'hesap': hesap, 'saat': saat, 'paket': paket,
+                'gecmis': gecmis, 'ping': ping}[ad](c)
         c.shutdown()
     fat = Fat(usb[1].read())
     if ad == 'dosyalar':
