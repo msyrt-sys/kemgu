@@ -4345,6 +4345,14 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
             değişken sonraki: KsvBaglam = dizi_al(p.baglamlar,dizi_al(yuvalar,i+1) olarak tam32);
             dizi_yaz(cocuk.fds,1,kb_uc(halka,doğru)); dizi_yaz(sonraki.fds,0,kb_uc(halka,yanlış));
         }
+        eğer metin_uzunluk(a.hata_yolu)>0 {
+            eşleş kb_dosya(&değişken cocuk,2,a.hata_yolu,11) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        } değilse eğer a.hata_dup {
+            değişken fd: KsvFd=ksv_fd_bos();
+            fd.acik=doğru; fd.yol.indeks=KSV_STDERR_KONSOL;
+            eğer a.hata_sonra veya i+1<dizi_boyut(yuvalar) { fd.yol.indeks=KSV_STDERR_ESLE; }
+            dizi_yaz(cocuk.fds,2,fd);
+        }
         dizi_yaz(p.baglamlar,y,cocuk); i=i+1;
     }
     // Yerel kabuğun seçtiği anlık görüntü yalnız ilk sürecin standart girdisine bağlanır.
@@ -4377,6 +4385,9 @@ işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
             }
             eşleş kb_genislet(d,p,a.gir,onceki,x,xb,indeks,h,tr) { hata(e) => { ver hata(e); } tamam(v) => { a.gir=v; } }
             eşleş kb_genislet(d,p,a.cik,onceki,x,xb,indeks,h,tr) { hata(e) => { ver hata(e); } tamam(v) => { a.cik=v; } }
+            eşleş kb_genislet(d,p,a.hata_yolu,onceki,x,xb,indeks,h,tr) {
+                hata(e) => { ver hata(e); } tamam(v) => { a.hata_yolu=v; }
+            }
             dizi_yaz(adim,i,a);
             i=i+1;
         }
@@ -5621,7 +5632,7 @@ işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &
         eğer dizi_boyut(komutlar)==0 { ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
         değişken r: sonuç<mantıksal,metin> = tamam(doğru);
         için a: komutlar {
-            eğer a.op==0 veya (a.op==38 ve p.son_kod==0) veya (a.op==124 ve p.son_kod!=0) {
+            eğer a.op==0 veya a.op==59 veya (a.op==38 ve p.son_kod==0) veya (a.op==124 ve p.son_kod!=0) {
                 r=kb_komut_tek(d,p,a.komut,x,xb,indeks,h,tr);
             }
         }
@@ -5629,8 +5640,34 @@ işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &
     } }
 }
 
+işlev kb_grup_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,alt: mantıksal,
+        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer değil alt { ver komut(d,p,s,x,xb,indeks,h,tr); }
+    değişken cwd: metin=d.cwd;
+    değişken ortam: Dizi<KbOrtamGirdisi> = p.ortam;
+    değişken takmalar: Dizi<KbOrtamGirdisi> = p.takmalar;
+    değişken disari: Dizi<metin> = p.disari;
+    değişken islevler: Dizi<KbIslev> = p.islevler;
+    p.ortam=kb_ortam_kopya(ortam); p.takmalar=kb_ortam_kopya(takmalar);
+    p.disari=[]; p.islevler=[];
+    için ad: disari { dizi_ekle(p.disari,ad); }
+    için f: islevler { dizi_ekle(p.islevler,f); }
+    değişken r: sonuç<mantıksal,metin> = komut(d,p,s,x,xb,indeks,h,tr);
+    d.cwd=cwd; p.ortam=ortam; p.takmalar=takmalar; p.disari=disari; p.islevler=islevler;
+    ver r;
+}
+
 işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    değişken grup: metin=kb_yazi_kirp(satir);
+    değişken acan: tam32=metin_bayt(grup,0) olarak tam32;
+    eğer acan==40 veya acan==123 {
+        değişken son: tam32=kb_grup_son(grup,0);
+        eğer son!=metin_uzunluk(grup) veya son<=2 { p.son_kod=1; ver hata("gecersiz kabuk grubu"); }
+        değişken govde: metin=kb_yazi_kirp(metin_kes(grup,1,son-2));
+        eğer metin_uzunluk(govde)==0 { p.son_kod=1; ver hata("bos kabuk grubu"); }
+        ver kb_grup_yurut(d,p,govde,acan==40,x,xb,indeks,h,tr);
+    }
     değişken onceki: tam64 = p.son_kod;
     değişken r: sonuç<mantıksal,metin> = tamam(doğru);
     değişken ayr: tam32=kd_bosluk(satir);

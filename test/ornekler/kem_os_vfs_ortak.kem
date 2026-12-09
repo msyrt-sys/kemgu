@@ -3,7 +3,7 @@ kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
-kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir };
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super, ext4_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
@@ -1203,7 +1203,7 @@ işlev kb_kosul(d: &değişken KabukDisk,m: metin) -> sonuç<mantıksal,metin> {
 }
 
 // Sözcükleri ve <, >, >>, | işleçlerini boşluk olmasa da ayrı tanı.
-yapı KbAsama { argv: Dizi<metin>; gir: metin; cik: metin; ekle: mantıksal; }
+yapı KbAsama { argv: Dizi<metin>; gir: metin; cik: metin; ekle: mantıksal; hata_yolu: metin; hata_dup: mantıksal; hata_sonra: mantıksal; }
 işlev kb_islec(c: tam32) -> mantıksal { ver c == 124 veya c == 60 veya c == 62; }
 işlev kb_hat_mi(s: metin) -> mantıksal {
     değişken i: tam32 = 0;
@@ -1212,18 +1212,30 @@ işlev kb_hat_mi(s: metin) -> mantıksal {
 }
 işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
     değişken asamalar: Dizi<KbAsama> = [];
-    değişken a: KbAsama = KbAsama {argv:[],gir:"",cik:"",ekle:yanlış};
+    değişken a: KbAsama = KbAsama {argv:[],gir:"",cik:"",ekle:yanlış,hata_yolu:"",hata_dup:yanlış,hata_sonra:yanlış};
     değişken i: tam32 = 0; değişken kip: tam32 = 0;
     iken i < metin_uzunluk(s) {
         değişken c: tam32 = metin_bayt(s,i) olarak tam32;
         eğer c == 32 { i=i+1; }
-        değilse eğer kb_islec(c) {
+        değilse eğer c==50 ve i+1<metin_uzunluk(s) ve metin_bayt(s,i+1)==62 {
+            eğer kip!=0 veya a.hata_dup veya metin_uzunluk(a.hata_yolu)>0 { ver hata("gecersiz stderr yonlendirme"); }
+            i=i+2;
+            eğer i<metin_uzunluk(s) ve metin_bayt(s,i)==38 {
+                eğer i+1>=metin_uzunluk(s) veya metin_bayt(s,i+1)!=49 { ver hata("2>&1 bekleniyor"); }
+                i=i+2;
+                eğer i<metin_uzunluk(s) ve metin_bayt(s,i)!=32 ve değil kb_islec(metin_bayt(s,i) olarak tam32) {
+                    ver hata("2>&1 sonu gecersiz");
+                }
+                a.hata_dup=doğru;
+                a.hata_sonra=metin_uzunluk(a.cik)>0;
+            } değilse { kip=50; }
+        } değilse eğer kb_islec(c) {
             eğer kip != 0 { ver hata("yonlendirme yolu eksik"); }
             i=i+1;
             eğer c == 124 {
                 eğer dizi_boyut(a.argv) == 0 veya metin_uzunluk(a.cik) > 0 { ver hata("boru asamasi"); }
                 eğer dizi_boyut(asamalar) >= 2 { ver hata("boru 3 asama siniri"); }
-                dizi_ekle(asamalar,a); a=KbAsama {argv:[],gir:"",cik:"",ekle:yanlış};
+                dizi_ekle(asamalar,a); a=KbAsama {argv:[],gir:"",cik:"",ekle:yanlış,hata_yolu:"",hata_dup:yanlış,hata_sonra:yanlış};
             } değilse {
                 kip=c;
                 eğer c==60 ve i<metin_uzunluk(s) ve metin_bayt(s,i)==60 { ver hata("burada belge yalniz betikte"); }
@@ -1242,7 +1254,8 @@ işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
                 eğer metin_uzunluk(a.gir) != 0 veya dizi_boyut(asamalar) != 0 { ver hata("birden cok giris"); } a.gir=m;
             } değilse eğer kip == 62 {
                 eğer metin_uzunluk(a.cik) != 0 { ver hata("birden cok cikis"); } a.cik=m;
-            } değilse {
+            } değilse eğer kip==50 { a.hata_yolu=m; }
+            değilse {
                 eğer dizi_boyut(a.argv) >= 32 { ver hata("cok arguman"); } dizi_ekle(a.argv,m);
             }
             kip=0;
@@ -1251,6 +1264,7 @@ işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
     eğer kip != 0 veya dizi_boyut(a.argv) == 0 { ver hata("eksik boru komutu"); }
     dizi_ekle(asamalar,a); ver tamam(asamalar);
 }
+
 
 çıplak işlev profil_oku64(adres: tam64) -> tam64 {
     değişken p: *tam64 = adres olarak *tam64;

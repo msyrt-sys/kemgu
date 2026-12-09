@@ -151,3 +151,15 @@
   2560, 5120 ve 5120 bayttı.
 - `du` için sektör çarpanı 512'den 1024'e çıkarılınca iki kâhin de
   beklenen 5120 yerine 10240 bayt gördü. Kaynak geri alındı.
+
+## 14. Yönlendirme ve kabuk grupları
+
+- x86 kabuğu `<`, `>>`, `2>` ve `2>&1` akışlarını bağlar.
+  Dosyaya çoğaltılan stderr, stdout ile aynı yazma konumunu
+  kullanır. Yönlendirmeler soldan sağa değerlendirilir.
+- Parantezli grup ortamı ve çalışma dizinini geri yükler. Süslü
+  parantezli grup çağıranın ortamını kullanır. İki derleyicide
+  GNU Bash dosyalarıyla eşitlik, iç içe gruplar ve hatalı sözdizimi
+  doğrulandı.
+- Yönlendirme sırası yok sayılınca `2>&1` çıktısı iki konuğun da
+  konsoluna sızdı. İki kapı kırmızıya döndü. Kaynak geri alındı.

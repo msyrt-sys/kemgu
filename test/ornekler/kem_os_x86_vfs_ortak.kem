@@ -49,6 +49,8 @@ sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
+sabit KSV_STDERR_ESLE: tam32 = -8;
+sabit KSV_STDERR_KONSOL: tam32 = -9;
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; }
 yapı KsvBaglam {
     disk: KabukDisk; fds: Dizi<KsvFd>; ortam: Dizi<metin>; kabuk_cwd: metin; degisti: mantıksal;
@@ -291,6 +293,8 @@ işlev ksv_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
 işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer fd >= 0 ve fd < (KSV_FD_AZAMI olarak tam64) {
         değişken f: KsvFd = dizi_al(b.fds,fd olarak tam32);
+        eğer fd==2 ve f.acik ve f.yol.indeks==KSV_STDERR_ESLE { ver ksv_yaz(b,1,p,n); }
+        eğer fd==2 ve f.acik ve f.yol.indeks==KSV_STDERR_KONSOL { ver kxs_konsol_yaz(1,p,n); }
         eğer f.acik ve f.akis!=0 { ver ksa_veri(b,fd,p,n,doğru); }
         eğer f.acik ve f.yol.indeks== -5 { ver sk_veri(b,fd,p,n,0,doğru,44); }
         eğer f.acik ve (f.yol.indeks == -3 veya f.yol.indeks == -4) { ver kb_aktar(f,fd,p,n,doğru); }
@@ -329,6 +333,7 @@ işlev ksv_konumla(b: &değişken KsvBaglam,fd: tam64,ofset: tam64,nereden: tam6
     eğer değil ksv_fd_gecerli(b,fd) { ver 0-KX_HATA_BADF; }
     değişken i: tam32 = fd olarak tam32;
     değişken a: KsvFd = dizi_al(b.fds,i);
+    eğer fd==2 ve a.yol.indeks==KSV_STDERR_ESLE { ver ksv_konumla(b,1,ofset,nereden); }
     eğer a.yol.indeks < -2 { ver -29; }
     eğer a.kip == KSV_DIZIN veya nereden < 0 veya nereden > 2 { ver 0-KX_HATA_INVAL; }
     değişken bas: tam64 = 0;
@@ -1217,7 +1222,13 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
-        kb_birak(dizi_al(b.fds,a olarak tam32)); dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
+        değişken f: KsvFd=dizi_al(b.fds,a olarak tam32);
+        değişken hata_ucu: KsvFd=dizi_al(b.fds,2);
+        // Aynı açık dosyayı paylaşan stderr, stdout kapandığında konumu devralır.
+        eğer a==1 ve hata_ucu.acik ve hata_ucu.yol.indeks==KSV_STDERR_ESLE {
+            dizi_yaz(b.fds,2,f);
+        } değilse { kb_birak(f); }
+        dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
         ver 0;
     }
     ver 0-KX_HATA_NOSYS;

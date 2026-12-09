@@ -775,6 +775,7 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
         değişken akis: Dizi<dtam8> = [];
         değişken i: tam32=0;
         için a: adimlar {
+            eğer a.hata_dup veya metin_uzunluk(a.hata_yolu)>0 { ver hata("ARM stderr yonlendirmesi desteklenmiyor"); }
             eğer metin_uzunluk(a.gir)>0 {
                 eşleş av_yol_oku(d,kb_genislet_arg(a.gir,p.ortam,onceki,p.betik_args)) { hata(e) => { ver hata(e); } tamam(b) => { akis=b; } }
             }
