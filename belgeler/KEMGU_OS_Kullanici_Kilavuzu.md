@@ -339,6 +339,9 @@ x86 kabuğunda ext2 bölümü `/mnt` altında boş bir ada bağlanır.
 Yol adları büyük ve küçük harfe duyarlıdır. Dosyalar doğrudan,
 tek ve çift dolaylı adreslemeyle okunur. Bağ içindeki dosya
 ve dizinler salt okunurdur.
+Kısa ve blokta saklanan sembolik bağlantılar izlenir.
+Mutlak bağlantı hedefleri bağlı ext2 bölümünün kökünden başlar.
+
 
 <!-- dalga27-kapi: tests/drivers/fs/ext2_vfs_kahin.py -->
 ```text
@@ -392,6 +395,22 @@ $AD
 SON
 ```
 
+### Düzenli ifade ve düzenleyici
+
+`bul -E` ve `bul --regex` düzenli ifade kabul eder ve satır
+numaralarını yazdırır. `-i` harfe duyarsız düz metin kipidir.
+Eşleşme yoksa çıkış kodu 1, geçersiz desen veya seçenek için 2'dir.
+
+<!-- dalga27-kapi: tests/qemu/program15_kahin.py -->
+```text
+baslat bul -E ^ağa.$ desen.txt
+```
+
+x86 düzenleyicide Ctrl+L satır numaralarını açıp kapatır.
+Numaraları başlangıçta görmek için `duzenle --satir <dosya>` kullanın.
+Esc ile komut satırını açıp `n 12` veya `12` girerek 12. satıra
+gidin. Bulunmayan satırda imleç yerinde kalır.
+
 ### Ağ ve açılış
 
 TCP yankı sunucusu 9001 numaralı konuk portunu dinler.
@@ -424,6 +443,17 @@ FAT32 değişiklikleri aşama aşama diske yazılır ve flush
 özelliği sunuluyorsa her aşamada diske eşitlenir.
 Salt okunur aygıttaki yazma isteği hata döndürür.
 
+x86 UEFI başlangıcında GOP çubuğu ACPI, PCI, USB ve disk
+aşamalarını gösterir. Ölümcül açılış hatasında son aşama
+kırmızı işaretlenir ve hata mesajı ekranda kalır.
+
+ARM seri kabuğunda `ping` sayıyı, aralığı ve zaman aşımını
+kabul eder. İlk fiziksel ağ komutu DHCP ile bağlantıyı hazırlar.
+`indir` her URL ve dosya çifti için en çok 64 KiB HTTP gövdesini
+FAT32'ye yazar. Sabit uzunluk, parçalı gövde ve beş yönlendirme
+desteklenir. Başarısız yanıt hedef dosyayı açmaz.
+
+
 ## Örneklerin doğrulandığı kapılar
 
 | Örnek | Kapı | Kâhin |
@@ -451,6 +481,9 @@ Salt okunur aygıttaki yazma isteği hata döndürür.
 | 32 TCP istemcisi ve arayüz sayaçları | `calistir_dalga27_tcp32`, `calistir_dalga27_istatistik` | [dalga27_tcp32_kahin.py](../tests/qemu/dalga27_tcp32_kahin.py), [dalga27_istatistik_kahin.py](../tests/qemu/dalga27_istatistik_kahin.py) |
 | İki konukta UDP sohbeti | `calistir_dalga27_sohbet` | [dalga27_sohbet_kahin.py](../tests/qemu/dalga27_sohbet_kahin.py) |
 | ARM FAT32 yazma ve salt okunur aygıt | `calistir_arm_fat32` | [arm_fat_kahin.py](../tests/qemu/arm_fat_kahin.py) |
+| ARM NVMe PCI BAR ve iki sektör DMA okuması | `calistir_dalga27_arm_nvme` | [arm_nvme_kahin.py](../tests/qemu/arm_nvme_kahin.py) |
+| GOP açılış evreleri ve kalıcı hata | `calistir_dalga27_acilis_ekran` | [dalga27_acilis_ekran.py](../tests/qemu/dalga27_acilis_ekran.py) |
+| ARM ICMP ve HTTP dosya indirme | `calistir_dalga27_arm_ag` | [dalga27_arm_ag_kahin.py](../tests/qemu/dalga27_arm_ag_kahin.py) |
 
 Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
 ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini
@@ -506,9 +539,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `goster` | baslat goster &lt;BMP&gt; resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
-| `bul` | baslat bul [-i] &lt;metin&gt; [dosya...] eşleşen satırları numaralandırır. |
+| `bul` | baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |

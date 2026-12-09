@@ -44,9 +44,9 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"log",aciklama:"log [sayfa] günlük halkasını gösterir. log kaydet <yol> dosyaya yazar. log gonder <ip> <port> bir anlık görüntü yollar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hassasiyet",aciklama:"hassasiyet <1..4> fare hızını ayarlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"goster",aciklama:"baslat goster <BMP> resmi gösterir. Oklarla kaydırın, Q ile çıkın."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"baslat bul [-i] <metin> [dosya...] eşleşen satırları numaralandırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesapla",aciklama:"baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"duzenle",aciklama:"duzenle: Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"duzenle",aciklama:"duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık."});
     dizi_ekle(xs,KbYardimKaydi {ad:"dosyalar",aciklama:"dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bilgi",aciklama:"bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kopyala",aciklama:"kopyala <kaynak> <hedef> dosyayı aynı veya farklı bağlama noktasına kopyalar."});
