@@ -16,7 +16,7 @@ class BoruConsole(SurecConsole):
     def input(self,text):
         kabuk = {'$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
                  '%': ('5', 'shift'), '&': ('6', 'shift'),
-                 '[': ('8', 'alt_r'), '^': ('3', 'shift'), '~': ('bracket_right', 'alt_r'),
+                 '[': ('8', 'alt_r'), ']': ('9', 'alt_r'), '^': ('3', 'shift'), '~': ('bracket_right', 'alt_r'),
                  'ü': ('bracket_right', None), 'ö': ('comma', None), '_': ('equal', 'shift')}
         for c in text+'\n':
             if c in kabuk:

@@ -863,9 +863,45 @@ işlev sk_beklet(b: &değişken KsvBaglam,r: tam64,ms: tam64,num: tam64) -> tam6
     eğer tik>=b.son_tik { b.bekleme_kurulu=yanlış; ver -110; }
     ver kxs_beklet(KXS_UYUYOR,tik+1,num);
 }
+// Bağlan çağrısında portun üst biti açılırsa ikinci argüman iki
+// 64 bitlik IPv6 adres sözcüğünün kullanıcı adresidir.
+işlev sk_bagla6(b: &değişken KsvBaglam,k: tam64,adres: tam64,port: tam32) -> tam64 {
+    güvensiz {
+        eğer değil kxs_aralik(adres,16,yanlış) { ver -14; }
+        değişken ip: Ip6Adres=ag_tcp6_adres(adres);
+        eğer ip6_belirsiz(ip) veya ip6_coklu(ip) { ver -22; }
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken s: SkKayit=*p;
+        eğer s.tur!=1 veya s.durum==3 { ver -93; }
+        eğer s.durum==4 {
+            b.bekleme_kurulu=yanlış;
+            eğer s.hata_kodu!=0 { ver s.hata_kodu; }
+            ver -107;
+        }
+        eğer s.durum==0 {
+            s.port=sk_port_sec(1);
+            eğer s.port==0 { ver -98; }
+            değişken k6: tam64=ag_tcp6_ac(ip,s.port,port);
+            eğer k6<0 { ver k6; }
+            s.tcp=k6; s.uzak_port=port; s.durum=1;
+            *p=s; kxm_y64(k6+608,k);
+            değişken t: *TcpBag=k6 olarak *TcpBag;
+            değişken akis: TcpBag=*t;
+            akis.nagle=s.nagle; akis.canli_ms=s.canli; *t=akis;
+        }
+        eğer s.tcp==0 veya kxm_o64(s.tcp+616)!=6 veya s.uzak_port!=port veya değil ip6_esit(ag_tcp6_adres(s.tcp+640),ip) { ver -106; }
+        değişken t: *TcpBag=s.tcp olarak *TcpBag;
+        eğer (*t).durum==TCP_BAGLI veya (*t).durum==TCP_KAPAT_BEKLE {
+            s.durum=2; *p=s; b.bekleme_kurulu=yanlış; ver 0;
+        }
+        eğer s.blok_yok { ver -11; }
+        ver sk_beklet(b,-11,10000,75);
+    }
+}
 işlev sk_bagla(b: &değişken KsvBaglam,fd: tam64,ip: tam64,port: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
+        eğer port>65536 ve port<=131071 { ver sk_bagla6(b,k,ip,(port&65535) olarak tam32); }
         eğer ip<=0 veya ip>=3758096384 veya port<=0 veya port>65535 { ver -22; }
         değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
         eğer s.durum==4 { b.bekleme_kurulu=yanlış; eğer s.hata_kodu!=0 { ver s.hata_kodu; } ver -107; }

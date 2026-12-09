@@ -1,5 +1,6 @@
+kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
-kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yerel };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
 kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
@@ -11,7 +12,7 @@ kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu }
 kullan drivers::ortak::aritmetik::{ aritmetik_tam };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_baglanti };
 kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
 kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
@@ -2910,9 +2911,83 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.gecikmeli=doğru; b.nagle=doğru; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
                 değişken p: *TcpBag = k olarak *TcpBag; *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
-                kxm_y64(k+608,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
+                kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
             }
         } ver 0;
+    }
+}
+// TCP yuvasının +616 alanı aileyi, ardından IPv6 uçları ve NDP durumunu tutar.
+işlev ag_tcp6_adres(k: tam64) -> Ip6Adres {
+    ver Ip6Adres {ust:kxm_o64(k) olarak dtam64,alt:kxm_o64(k+8) olarak dtam64};
+}
+işlev ag_tcp6_ac(hedef: Ip6Adres,port: tam32,ep: tam32) -> tam64 {
+    güvensiz {
+        eğer ag_bar==0 veya ag_l3_alan==0 veya ag_link()==0 { ver -100; }
+        değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
+        eğer değil ip6_baglanti_yerel(hedef) {
+            eğer ag_ip6_slaac_mac!=ag_mac veya ag_ip6_onek==0 veya ag_ip6_aday_son!=0 veya
+                ag_us()>=ag_ip6_gecerli_son veya hedef.ust!=ag_ip6_onek { ver -113; }
+            yerel.ust=ag_ip6_onek;
+        }
+        eğer ip6_esit(yerel,hedef) { ver -99; }
+        değişken k: tam64=ag_tcp_ac(0,0,port,ep,4,doğru);
+        eğer k==0 { ver -105; }
+        kxm_y64(k+616,6);
+        kxm_y64(k+624,yerel.ust olarak tam64); kxm_y64(k+632,yerel.alt olarak tam64);
+        kxm_y64(k+640,hedef.ust olarak tam64); kxm_y64(k+648,hedef.alt olarak tam64);
+        kxm_y64(k+656,0); kxm_y64(k+664,0);
+        ver k;
+    }
+}
+işlev ag_tcp6_komsu(kaynak: Ip6Adres, alici: Ip6Adres, mac: tam64) {
+    güvensiz {
+        değişken i: tam32=0;
+        iken i<ag_tcp_yuva_sayisi {
+            değişken k: tam64=ag_tcp_yuva(i);
+            i=i+1;
+            eğer kem_mmio_oku32(k+576)>0 ve kxm_o64(k+616)==6 ve kxm_o64(k+656)==0 ve
+                ip6_esit(ag_tcp6_adres(k+624),alici) ve ip6_esit(ag_tcp6_adres(k+640),kaynak) {
+                kxm_y64(k+656,mac);
+            }
+        }
+    }
+}
+işlev ag_tcp6_girdi(rx: Dizi<dtam8>, n: tam32, kaynak: Ip6Adres, alici: Ip6Adres) {
+    güvensiz {
+        eğer ag_tcp_etkin==0 { ver; }
+        değişken v: TcpBaslik=tcp6_baslik(rx,n);
+        eğer v.h<0 { ver; }
+        değişken mac: tam64=eth_mac(rx,6);
+        değişken i: tam32=0;
+        iken i<ag_tcp_yuva_sayisi {
+            değişken k: tam64=ag_tcp_yuva(i);
+            i=i+1;
+            eğer kem_mmio_oku32(k+576)>0 ve kxm_o64(k+616)==6 ve kxm_o64(k+656)==mac ve
+                ip6_esit(ag_tcp6_adres(k+624),alici) ve ip6_esit(ag_tcp6_adres(k+640),kaynak) {
+                değişken p: *TcpBag=k olarak *TcpBag;
+                değişken t: TcpBag=*p;
+                eğer t.port==v.dp ve t.es_port==v.sp {
+                    tcp_al(&değişken t,&v,rx,54,ag_us()/1000); *p=t;
+                    ver;
+                }
+            }
+        }
+    }
+}
+işlev ag_tcp6_cik(k: tam64,t: &değişken TcpBag,tx: Dizi<dtam8>,ms: tam64) -> tam32 {
+    güvensiz {
+        değişken yerel: Ip6Adres=ag_tcp6_adres(k+624);
+        değişken hedef: Ip6Adres=ag_tcp6_adres(k+640);
+        değişken mac: tam64=kxm_o64(k+656);
+        eğer mac==0 {
+            tcp_sure(t,ms);
+            eğer t.durum!=TCP_KAPALI ve ms>=kxm_o64(k+664) {
+                değişken boy: tam32=icmp6_komsu_sor(tx,ag_mac,yerel,hedef);
+                eğer ag_dizi_gonder(tx,boy)>=0 { kxm_y64(k+664,ms+1000); }
+            }
+            ver 0;
+        }
+        ver tcp6_cikar(t,tx,ms,ag_mac,mac,yerel,hedef);
     }
 }
 işlev ag_tcp_paket(b: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 {
@@ -2941,7 +3016,7 @@ işlev ag_tcp_girdi(b: Dizi<dtam8>,n: tam32,lo: mantıksal) -> mantıksal {
         değişken k: tam64 = 0; değişken i: tam32 = 0;
         iken i<ag_tcp_yuva_sayisi ve k==0 {
             değişken a: tam64 = ag_tcp_yuva(i); i=i+1;
-            eğer kem_mmio_oku32(a+576)>0 {
+            eğer kem_mmio_oku32(a+576)>0 ve kxm_o64(a+616)!=6 {
                 değişken p: *TcpBag = a olarak *TcpBag;
                 eğer (*p).ip==ip ve (*p).es==es ve (*p).port==v.dp ve (*p).es_port==v.sp { k=a; }
             }
@@ -3062,10 +3137,18 @@ işlev ag_tcp_adim() {
                 iken kalan>0 {
                     ag_tcp_uygulama(&değişken s,uyg,buf);
                     değişken once:TcpBag=s;
-                    değişken n:tam32=tcp_cikar(&değişken s,tx,34,ms);
+                    değişken ipv6: mantıksal=kxm_o64(k+616)==6;
+                    değişken n:tam32=0;
+                    eğer ipv6 { n=ag_tcp6_cik(k,&değişken s,tx,ms); }
+                    değilse { n=tcp_cikar(&değişken s,tx,34,ms); }
                     *p=s;
+                    değişken gonderim: tam32=0;
+                    eğer n>0 {
+                        eğer ipv6 { gonderim=ag_dizi_gonder(tx,n); }
+                        değilse { gonderim=ag_tcp_paket(tx,n,s.ip,s.es); }
+                    }
                     eğer n<=0 { kalan=0; }
-                    değilse eğer ag_tcp_paket(tx,n,s.ip,s.es)<0 { s=once; *p=s; kalan=0; }
+                    değilse eğer gonderim<0 { s=once; *p=s; kalan=0; }
                     değilse {
                         ag_tcp_tekrar=ag_tcp_tekrar+s.yeniden-once.yeniden;
                         ag_tcp_yoklama=ag_tcp_yoklama+s.yoklama_adet-once.yoklama_adet;
@@ -3330,13 +3413,16 @@ işlev ag_ip6_aday_catisti(rx: Dizi<dtam8>,n: tam32,kuresel: Ip6Adres) -> mantı
     }
 }
 
-işlev ag_ip6_komsuyu_al(rx: Dizi<dtam8>,n: tam32,kaynak: Ip6Adres,yerel_bir: mantıksal) {
+işlev ag_ip6_komsuyu_al(rx: Dizi<dtam8>,n: tam32,kaynak: Ip6Adres,alici: Ip6Adres) {
     güvensiz {
-        eğer ag_ip6_bekleme!=1 veya değil yerel_bir veya kaynak.ust!=ag_ip6_hedef_ust veya kaynak.alt!=ag_ip6_hedef_alt { ver; }
+        eğer ag_ip6_bekleme!=1 ve ag_tcp_etkin==0 { ver; }
         eşleş icmp6_komsu_oku(rx,n) {
             hiç => { }
             değer(k) => {
-                eğer k.tur==136 ve k.istekli ve ip6_esit(k.hedef,kaynak) ve k.mac!=0 ve k.mac==eth_mac(rx,6) {
+                eğer k.tur!=136 veya değil k.istekli veya değil ip6_esit(k.hedef,kaynak) veya k.mac==0 veya k.mac!=eth_mac(rx,6) { ver; }
+                ag_tcp6_komsu(kaynak,alici,k.mac);
+                eğer ag_ip6_bekleme==1 ve ip6_esit(alici,ip6_yerel(ag_mac)) ve
+                    kaynak.ust==ag_ip6_hedef_ust ve kaynak.alt==ag_ip6_hedef_alt {
                     ag_ip6_es_mac=k.mac;
                     ag_ip6_bekleme=2;
                 }
@@ -3345,10 +3431,20 @@ işlev ag_ip6_komsuyu_al(rx: Dizi<dtam8>,n: tam32,kaynak: Ip6Adres,yerel_bir: ma
     }
 }
 
+işlev ag_udp6_yanki(rx: Dizi<dtam8>,n: tam32,tx: Dizi<dtam8>,kaynak: Ip6Adres,alici: Ip6Adres) {
+    güvensiz {
+        eğer ag_udp_port!=9000 veya udp6_oku(rx,n)<0 veya ag_be16(rx,56)!=9000 veya ag_be16(rx,54)==0 { ver; }
+        ip6_yaz(tx,ag_mac,eth_mac(rx,6),alici,kaynak,17,64,n);
+        ag_kopyala(tx,62,rx,62,n-8);
+        değişken boy: tam32=udp6_yaz(tx,n-8,9000,ag_be16(rx,54));
+        eğer boy>0 ve ag_dizi_gonder(tx,boy)<0 { ag_atilan=ag_atilan+1; }
+    }
+}
+
 işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
     güvensiz {
         değişken yuk: tam32=ip6_baslik(rx,n);
-        eğer yuk<8 veya ag_b8(rx,20)!=58 { ver; }
+        eğer yuk<8 veya ag_b8(rx,21)==0 { ver; }
         değişken alici: Ip6Adres=ip6_adres_oku(rx,38);
         değişken beklenen: tam64=ag_mac;
         eğer ip6_coklu(alici) { beklenen=ip6_coklu_mac(alici); }
@@ -3359,6 +3455,16 @@ işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
         değişken yerel_bir: mantıksal=ip6_esit(alici,yerel);
         değişken kuresel_hazir: mantıksal=kuresel.ust!=0 ve ag_ip6_aday_son==0 ve ag_us()<ag_ip6_gecerli_son;
         değişken kuresel_bir: mantıksal=kuresel_hazir ve ip6_esit(alici,kuresel);
+        değişken protokol: tam32=ag_b8(rx,20);
+        eğer protokol==6 veya protokol==17 {
+            eğer değil yerel_bir ve değil kuresel_bir { ver; }
+            değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
+            eğer ip6_belirsiz(kaynak) veya ip6_coklu(kaynak) { ver; }
+            eğer protokol==6 { ag_tcp6_girdi(rx,yuk,kaynak,alici); }
+            değilse { ag_udp6_yanki(rx,yuk,tx,kaynak,alici); }
+            ver;
+        }
+        eğer protokol!=58 { ver; }
         değişken tur: tam32=ag_b8(rx,54);
         değişken boy: tam32=0;
         eğer tur==134 { ag_ip6_ra_al(rx,n,tx,yerel); ver; }
@@ -3366,7 +3472,7 @@ işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
         eğer tur==135 {
             boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,yerel);
             eğer boy==0 ve kuresel_hazir { boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,kuresel); }
-        } değilse eğer tur==136 { ag_ip6_komsuyu_al(rx,n,ip6_adres_oku(rx,22),yerel_bir); }
+        } değilse eğer tur==136 { ag_ip6_komsuyu_al(rx,n,ip6_adres_oku(rx,22),alici); }
         değilse eğer tur==128 ve (yerel_bir veya kuresel_bir) { boy=icmp6_yanki_yanit(rx,yuk,tx,ag_mac,alici); }
         değilse eğer tur==129 ve yerel_bir ve ag_ip6_bekleme==3 ve yuk==16 {
             değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);

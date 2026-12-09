@@ -31,3 +31,18 @@
   sonraki geçerli /64 adresi Echo isteğine yanıt verdi.
 - /64 denetimi çıkarıldığında iki konuğun pcap kaydında /63 adresi için
   DAD görüldü. İki kapı da kırmızıya döndü. Kaynak geri alındı.
+
+## 4. IPv6 UDP, TCP ve indir
+
+- IPv6 UDP ve TCP için 128 bit adresli sözde başlık sağlaması eklendi.
+  `ag yanki` UDP/9000'de IPv6 paketlerini de yansıtır. `indir` köşeli
+  ayraçlı IPv6 adresiyle yerel e1000 bağlantısı kurar ve mevcut HTTP
+  okuma/yazma yolunu kullanır.
+- İki QEMU konuğunda UDP yankısı, kullanılmayan portun sessizliği,
+  TCP SYN/MSS, HTTP Host başlığı ve FAT'a yazılan dosya baytları ölçüldü.
+  Hatalı IPv6 URL ve sıfır UDP sağlaması reddedildi.
+- TCP sözde başlık boyundan bir bayt çıkarıldığında iki konuk da geçersiz
+  SYN sağlaması üretti. Bağımsız pcap ayrıştırıcısı iki kapıyı kırmızıya
+  döndürdü. Kaynak geri alındı.
+- IPv6 TCP bağlantıları aynı Ethernet bağlantısındaki bağlantı-yerel
+  adreslere ve edinilmiş /64 ön ekine açılır.

@@ -67,10 +67,13 @@ genel işlev ip6_yaz(b: Dizi<dtam8>, kmac: tam64, hmac: tam64,
     ip6_adres_yaz(b,38,hedef);
 }
 // Üst katman uzunluğu 32 bit, ardından üç sıfır bayt ve protokol numarası gelir.
-genel işlev ip6_saglama(b: Dizi<dtam8>, ofs: tam32, boy: tam32, protokol: tam32) -> tam32 {
-    eğer dizi_boyut(b)<54 veya ofs<54 veya boy<0 veya protokol<0 veya protokol>255 { ver -1; }
+genel işlev ip6_sozde_toplam(b: Dizi<dtam8>, boy: tam32, protokol: tam32) -> tam64 {
     değişken t: tam64=((boy>>16)+(boy&65535)+protokol) olarak tam64;
     değişken i: tam32=22;
     iken i<54 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; }
-    ver ag_saglama(b,ofs,boy,t);
+    ver t;
+}
+genel işlev ip6_saglama(b: Dizi<dtam8>, ofs: tam32, boy: tam32, protokol: tam32) -> tam32 {
+    eğer dizi_boyut(b)<54 veya ofs<54 veya boy<0 veya protokol<0 veya protokol>255 { ver -1; }
+    ver ag_saglama(b,ofs,boy,ip6_sozde_toplam(b,boy,protokol));
 }
