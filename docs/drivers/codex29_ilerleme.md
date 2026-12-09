@@ -56,3 +56,12 @@
   ile bayt düzeyinde eşleşti. Sıfır başlangıç alanı hata verdi.
 - Ters sıralama etkisiz bırakılınca iki derleyicide de `sr.txt`
   konak kâhininden ayrıldı. Kaynak geri alındı.
+
+## Ara tam takım 5
+
+- Çıkış 2, 241 kapı, 17 dk 49 sn. Kırmızı
+  `calistir_bm_x86_belge15`, `calistir_bm_x86_kabuk14_1`,
+  `calistir_bm_x86_kabuk14_6`, `calistir_bm_x86_smp_surec_kabuk14`.
+- Dört kapı aynı kılavuz/yardım ayrışmasını ölçtü. Kılavuzdaki komut
+  tablosu güncellendi ve yardım modülü yeniden üretildi.
+- Tam takım loopback dışında arabirimi olmayan ağ ad alanında koştu.

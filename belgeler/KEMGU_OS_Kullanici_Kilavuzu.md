@@ -707,7 +707,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
@@ -724,12 +724,13 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
-| `say` | say standart girdideki satır, kelime ve bayt sayılarını gösterir. |
+| `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
+| `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |
-| `sort` | sort satırları sıralar. |
-| `uniq` | uniq bitişik yinelenen satırları birleştirir. |
+| `sort` | sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar. |
+| `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
