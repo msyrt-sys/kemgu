@@ -30,39 +30,69 @@ ORNEKLER = (
 )
 
 
-def kos(w):
+# Mevcut araç kapısına Dalga 29 senaryoları 6 ve 7 eklenecek.
+VERI_6 = {
+    'kes.txt': b'a:b:c:d\nabc\n:x::z:\nson:alan:uc\n',
+    'yazi.txt': b'Bir iki\ncizgi J\nSON!\nbitis',
+}
+ARACLAR_6 = (
+    ('bas -n 2 yazi.txt', ['head', '-n', '2', 'yazi.txt'], 'bas.txt', 0),
+    ('son -n 2 yazi.txt', ['tail', '-n', '2', 'yazi.txt'], 'son.txt', 0),
+    ('son -n 0 yazi.txt', ['tail', '-n', '0', 'yazi.txt'], 'bos.txt', 0),
+    ('kes -d : -f 2,4- kes.txt', ['cut', '-d', ':', '-f', '2,4-', 'kes.txt'], 'ks.txt', 0),
+    ('cevir a-z A-Z < yazi.txt', ['tr', 'a-z', 'A-Z'], 'cv.txt', 0),
+    ('cevir ABC x < yazi.txt', ['tr', 'ABC', 'x'], 'cv2.txt', 0),
+)
+
+
+def kos(w, senaryo):
     programlar = {}
-    for ad in ('sort', 'uniq', 'say'):
+    if senaryo == 'sira':
+        adlar = ('sort', 'uniq', 'say')
+        girdiler = GIRDILER
+        ornekler = tuple((*o, 0) for o in ORNEKLER)
+        olumsuz = ('sirala -k 0 sayi.txt', b'HATA sort anahtar')
+    else:
+        adlar = ('head', 'tail', 'kes', 'cevir')
+        girdiler = VERI_6
+        ornekler = ARACLAR_6
+        olumsuz = ('kes -d aa -f 1 kes.txt', b'HATA kes ayrac bir bayt olmali')
+    for ad in adlar:
         elf = w / (ad + '.elf')
         derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici') / (ad + '.kem'), elf)
         programlar[elf.name] = elf.read_bytes()
 
-    for ad, veri in GIRDILER.items():
+    for ad, veri in girdiler.items():
         (w / ad).write_bytes(veri)
     konak = dict(os.environ, LC_ALL='C')
-    beklenen = {hedef: subprocess.check_output(argv, cwd=w, env=konak) for _, argv, hedef in ORNEKLER}
+    beklenen = {}
+    for girdi, argv, hedef, rc in ornekler:
+        std = girdiler['yazi.txt'] if '< yazi.txt' in girdi else None
+        sonuc = subprocess.run(argv, cwd=w, env=konak, input=std, capture_output=True)
+        assert sonuc.returncode == rc, (argv, sonuc.returncode, sonuc.stderr)
+        beklenen[hedef] = sonuc.stdout
 
-    usb, nvme, sata = imajlar(w, programlar, dosyalar=GIRDILER)
+    usb, nvme, sata = imajlar(w, programlar, dosyalar=girdiler)
     with boot(w, usb[0], nvme, sata) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         komut(c, 'bagla --yazilabilir usb0p2')
         komut(c, 'cd /diskler/usb0p2/veri')
-        for girdi, _, hedef in ORNEKLER:
+        for girdi, _, hedef, rc in ornekler:
             komut(c, f'{girdi} > {hedef}')
             cikti = komut(c, 'echo $?')
-            assert cikti == b'0\nKABUK_HAZIR\n', (girdi, cikti)
+            assert cikti == b'%d\nKABUK_HAZIR\n' % rc, (girdi, cikti)
         ilk = seri.stat().st_size
-        c.input('sirala -k 0 sayi.txt')
+        c.input(olumsuz[0])
         cikti = wait_for(p, lambda: (v if (v := seri.read_bytes()[ilk:]).endswith(b'KABUK_HAZIR\n') else None))
-        assert b'HATA sort anahtar\n' in cikti and b'cikis=2]' in cikti, cikti
+        assert olumsuz[1] in cikti and b'cikis=2]' in cikti, cikti
 
     fat = Fat(usb[1].read())
     for hedef, referans in beklenen.items():
         sonuc = fat.get('/VERI/' + hedef)
         assert sonuc == referans, (hedef, sonuc, referans)
     fat.verify_info()
-    print(f'{len(beklenen)} konuk dosyası GNU sort/uniq/wc ile aynı ve FAT sayaçları tutarlı', flush=True)
+    print(f'{len(beklenen)} konuk dosyası GNU kâhiniyle aynı ve FAT sayaçları tutarlı', flush=True)
 
 
 if __name__ == '__main__':
-    kos(Path(sys.argv[1]).resolve())
+    kos(Path(sys.argv[1]).resolve(), os.environ.get("DALGA29_ARAC", "sira"))

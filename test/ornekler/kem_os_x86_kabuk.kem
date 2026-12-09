@@ -1491,6 +1491,8 @@ işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin>
     }
     eğer bm_esit(ad,"sirala") { ver ks_program_adi(d,"sort"); }
     eğer bm_esit(ad,"tekil") { ver ks_program_adi(d,"uniq"); }
+    eğer bm_esit(ad,"bas") { ver ks_program_adi(d,"head"); }
+    eğer bm_esit(ad,"son") { ver ks_program_adi(d,"tail"); }
     ver hata("bilinmeyen komut");
 }
 işlev kd_komut_satirlari() -> Dizi<metin> {

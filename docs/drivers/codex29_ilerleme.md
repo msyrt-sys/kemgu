@@ -65,3 +65,13 @@
 - Dört kapı aynı kılavuz/yardım ayrışmasını ölçtü. Kılavuzdaki komut
   tablosu güncellendi ve yardım modülü yeniden üretildi.
 - Tam takım loopback dışında arabirimi olmayan ağ ad alanında koştu.
+
+## 6. bas, son, kes ve cevir
+
+- `bas` ve `son` mevcut satır araçlarına kabuktan erişir. `kes` tek
+  baytlık ayırıcı ve birden fazla alan/aralık seçimi, `cevir` basit
+  bayt kümeleri ve aralıklar getirir.
+- C ve self-host QEMU turlarında altı FAT dosyası GNU `head`, `tail`,
+  `cut` ve `tr` ile eşleşti. Geçersiz, iki baytlık ayırıcı reddedildi.
+- `cevir` eşlemesi etkisiz bırakılınca iki kapı da büyük harfe
+  dönüşmeyen `cv.txt` içeriğini reddetti. Kaynak geri alındı.
