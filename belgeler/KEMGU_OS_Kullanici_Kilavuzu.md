@@ -331,6 +331,99 @@ duzenle GIRDI/ESKI.TXT
 calistir -e GIRDI/AKIS.KS iki uc
 ```
 
+## Dalga 27 kabuk örnekleri
+
+### ext2 okuma
+
+x86 kabuğunda ext2 bölümü `/mnt` altında boş bir ada bağlanır.
+Yol adları büyük ve küçük harfe duyarlıdır. Dosyalar doğrudan,
+tek ve çift dolaylı adreslemeyle okunur. Bağ içindeki dosya
+ve dizinler salt okunurdur.
+
+<!-- dalga27-kapi: tests/drivers/fs/ext2_vfs_kahin.py -->
+```text
+bagla ext2 sata0p1 /mnt/veri
+ls /mnt/veri
+cd /mnt/veri/alt
+cat konuk.txt
+```
+
+### Komut, aritmetik ve betik
+
+`$(komut)` çıktıyı metne dönüştürür, `$((ifade))` tam sayı
+aritmetiği yapar. İkame içindeki çalışma dizini ve kabuk
+değişkenleri dış oturumdan ayrıdır. İkame çıktısının sonundaki
+satır sonları ayıklanır.
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+echo $(pwd)
+echo $(echo $((2+3*4)))
+```
+
+Betikte `islev` kendi konumsal argümanlarını kullanır.
+`yerel` ile tanımlanan ad işlev bitince kaybolur.
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+islev selam {
+ yerel A=ic
+ echo $A-$1
+}
+```
+
+`&&` önceki komut başarılı olduğunda, `||` başarısız
+olduğunda sıradaki komutu yürütür. Zincir soldan sağa
+işlenir. Betikteki `<<SON` komuta satırları olduğu gibi
+verir. Bitiş etiketi tek başına kendi satırına yazılır.
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+echo bas && echo son
+cat /ev/yok && echo hata || echo yedek
+```
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+kedi <<SON
+ilk
+  iki && uc
+$AD
+SON
+```
+
+### Ağ ve açılış
+
+TCP yankı sunucusu 9001 numaralı konuk portunu dinler.
+Aşağıdaki kip 32 eşe kadar eşzamanlı hizmet verir.
+`ag istatistik` fiziksel arayüz ve yerel döngü için alınan ve
+gönderilen paketleri, baytları ve hataları gösterir.
+
+<!-- dalga27-kapi: tests/qemu/dalga27_tcp32_kahin.py -->
+```text
+ag tcp dinle 32
+```
+
+<!-- dalga27-kapi: tests/qemu/dalga27_istatistik_kahin.py -->
+```text
+ag istatistik
+```
+
+Birbirine doğrudan bağlı iki konuğun ilkinde dinleme komutunu,
+ikincisinde gönderme komutunu çalıştırın. Mesaj alınınca
+dinleyen konuk aynı oturumda yanıt verir.
+
+<!-- dalga27-kapi: tests/qemu/dalga27_sohbet_kahin.py -->
+```text
+sohbet dinle 9171 192.0.2.2 9172 iki taraftan
+sohbet gonder 9172 192.0.2.1 9171 ilk mesaj
+```
+
+ARM virtio-blk sürücüsü yazma özelliğini aygıtla uzlaşır.
+FAT32 değişiklikleri aşama aşama diske yazılır ve flush
+özelliği sunuluyorsa her aşamada diske eşitlenir.
+Salt okunur aygıttaki yazma isteği hata döndürür.
+
 ## Örneklerin doğrulandığı kapılar
 
 | Örnek | Kapı | Kâhin |
@@ -353,6 +446,11 @@ calistir -e GIRDI/AKIS.KS iki uc
 | İki konuk arasında aktarım ve disk karşılaştırması | `calistir_bm_x86_ag_iki` | [ag_iki_konuk.py](../tests/qemu/ag_iki_konuk.py) |
 | Kalıcı takma ad ve KEMGU anahtar kelime rengi | `calistir_dalga25 DALGA25_KAPI=takma`, `renk` | [dalga25_ekran.py](../tests/drivers/ekran/dalga25_ekran.py) |
 | İçerik arama ve sonuç sınırı | `calistir_bm_x86_program15` | [program15_kahin.py](../tests/qemu/program15_kahin.py) |
+| ext2 bağlama, listeleme ve okuma | `calistir_ext2_vfs` | [ext2_vfs_kahin.py](../tests/drivers/fs/ext2_vfs_kahin.py) |
+| Komut ve aritmetik ikamesi, işlev, zincir ve burada-belge | `calistir_dalga27_kabuk DALGA27_KABUK=ikame`, `islev`, `zincir` | [dalga27_kabuk.py](../tests/drivers/dalga27_kabuk.py) |
+| 32 TCP istemcisi ve arayüz sayaçları | `calistir_dalga27_tcp32`, `calistir_dalga27_istatistik` | [dalga27_tcp32_kahin.py](../tests/qemu/dalga27_tcp32_kahin.py), [dalga27_istatistik_kahin.py](../tests/qemu/dalga27_istatistik_kahin.py) |
+| İki konukta UDP sohbeti | `calistir_dalga27_sohbet` | [dalga27_sohbet_kahin.py](../tests/qemu/dalga27_sohbet_kahin.py) |
+| ARM FAT32 yazma ve salt okunur aygıt | `calistir_arm_fat32` | [arm_fat_kahin.py](../tests/qemu/arm_fat_kahin.py) |
 
 Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
 ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini

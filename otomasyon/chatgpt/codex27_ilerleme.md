@@ -141,3 +141,11 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   pikselini ve çalışan konuğun kalıcı ACPI hata mesajını doğruladı.
 - Kırmızı bölüm boş çubuk rengine döndürülünce hata ekranı kâhini her iki
   derleyicide renk karşılaştırmasında kırmızı verdi.
+
+## 15 — Kullanıcı kılavuzu
+
+- ext2, kabuk dili, TCP, arayüz istatistikleri ve UDP sohbet bölümlerindeki
+  sekiz örnek, beş gerçek QEMU kâhininin girdisine eşleniyor.
+- Örnek denetimi, yardım doğrulamasını da yapan `calistir_bm_x86_belge15`
+  kapısından çalışır. Sabotajda SATA bölüm numarasının kılavuzda tek taraflı
+  değiştirilmesi denetimi kırmızıya döndürdü.

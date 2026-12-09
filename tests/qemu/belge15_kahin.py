@@ -19,6 +19,7 @@ from yardim_kayit import yardim_satirlari
 
 def kos(w):
     subprocess.run(['python3','tools/codex/dalga27_yardim.py'], check=True)
+    subprocess.run(['python3','tools/codex/dalga27_kilavuz.py'], check=True)
     metin=Path('belgeler/KEMGU_OS_Program_Yazma.md').read_text(encoding='utf-8')
     ornekler=re.findall(r'<!-- program: (\w+) -->\s*```kem\n(.*?)\n```',metin,re.S)
     assert len(ornekler)==metin.count('```kem\n')==6
