@@ -22,3 +22,28 @@ C derleyicisiyle ikili çıkış kodu 0. Self-host IR'sinde
 `icmp eq { ptr, ptr } %20, 6` için clang
 `error: integer constant must have integer type` veriyor.
 ext2 değişiklik planı G/Ç işlevlerini doğrudan parametre olarak alıyor.
+
+## C28-002 — İçe aktarılan modülün yerel işlevini değer olarak geçirme
+
+`build/d28_c002_mod.kem`:
+
+```kemgu
+işlev ekle_iki(x: tam32) -> tam32 { ver x+2; }
+işlev cagir(f: işlev(tam32) -> tam32) -> tam32 { ver f(4); }
+genel işlev dene() -> tam32 { ver cagir(ekle_iki); }
+```
+
+`build/d28_c002.kem`:
+
+```kemgu
+kullan build::d28_c002_mod::{ dene };
+işlev main() -> tam32 {
+    eğer dene()==6 { ver 0; }
+    ver 1;
+}
+```
+
+`build/kemgu --llvm build/d28_c002.kem` çıkış 1 ve
+`codegen hatasi (desteklenmeyen sekil): tanimsiz tanimlayici`.
+`build/codegen --llvm build/d28_c002.kem` IR üretiyor ve clang ile bağlı
+ikili çıkış 0 veriyor. Çerçeve aktarım çağrısını kabuk giriş noktası sağlıyor.

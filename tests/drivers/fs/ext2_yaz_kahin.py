@@ -1,5 +1,7 @@
 """Konuğun yazdığı ext2 dosyalarını bağımsız e2fsprogs ile doğrular."""
+from hashlib import sha256
 from pathlib import Path
+from random import Random
 import subprocess
 import sys
 from uuid import UUID
@@ -14,11 +16,12 @@ from surec_imaj import imajlar
 LINUX = UUID('0FC63DAF-8483-4772-8E79-3D69D8477DE4')
 
 
-def main(w):
-    usb, nvme, _ = imajlar(w, {})
+def main(w, senaryo):
+    buyuk = Random(2028).randbytes(16 * 1024**2) if senaryo == 'dizin' else b''
+    usb, nvme, _ = imajlar(w, {'buyuk.bin': buyuk} if buyuk else {})
     fikstur = w / 'ext2'
     fikstur.mkdir()
-    imaj = imaj_yap(fikstur, dosyalar={'alt/eski.txt': b'onceki uzun icerik\n'})
+    imaj = imaj_yap(fikstur, mib=24 if buyuk else 12, dosyalar={'alt/eski.txt': b'onceki uzun icerik\n'})
     boyut = imaj.stat().st_size
     with imaj.open('r+b') as f:
         f.truncate(FAT_LEN * 512)
@@ -31,17 +34,40 @@ def main(w):
         c.run('cat /mnt/veri/alt/eski.txt', b'kisa\n')
         c.run('yaz /mnt/veri/olmayan/yok.txt olusmaz', b'HATA bulunamadi\n')
         c.run('yaz /mnt/veri/alt olusmaz', b'HATA dosya degil\n')
+        if buyuk:
+            c.run('mkdir /mnt/veri/yeni', b'')
+            c.run('mkdir /mnt/veri/diger', b'')
+            c.run('yaz /mnt/veri/yeni/sil.txt silinecek', b'')
+            c.run('rmdir /mnt/veri/yeni', b'HATA dizin bos degil\n')
+            c.run('sil /mnt/veri/yeni/sil.txt', b'')
+            c.run('rmdir /mnt/veri/yeni', b'')
+            c.run('mv /mnt/veri/yeni.txt /mnt/veri/diger/yeniden.txt', b'')
+            c.run('mv /mnt/veri/alt /mnt/veri/diger', b'')
+            c.run('cat /mnt/veri/diger/alt/eski.txt', b'kisa\n')
+            c.run('mv /mnt/veri/diger /mnt/veri/diger/alt', b'HATA dizin kendi altina tasinamaz\n')
+            c.run('cp /diskler/usb0p2/bin/buyuk.bin /mnt/veri/buyuk.bin', b'')
         c.shutdown()
     with sata.disk.open('rb') as f:
         f.seek(sata.start * 512)
         imaj.write_bytes(f.read(boyut))
     sonuc = subprocess.run(['e2fsck', '-fn', imaj], capture_output=True)
     assert sonuc.returncode == 0, (sonuc.stdout, sonuc.stderr)
-    for yol, veri in (('/yeni.txt', b'yeni-dosya'), ('/alt/eski.txt', b'kisa')):
+    onek = '/diger' if buyuk else ''
+    dosya = '/diger/yeniden.txt' if buyuk else '/yeni.txt'
+    for yol, veri in ((dosya, b'yeni-dosya'), (onek + '/alt/eski.txt', b'kisa')):
         cikti = subprocess.check_output(['debugfs', '-R', f'cat {yol}', imaj])
         assert cikti == veri, (yol, cikti)
-    print('QEMU ext2: olusturma, ustune yazma, hata ve e2fsck/debugfs gecti')
+    if buyuk:
+        stat = subprocess.check_output(['debugfs', '-R', 'stat /buyuk.bin', imaj])
+        assert b'(IND)' in stat and b'(DIND)' in stat, stat
+        dump = w / 'buyuk-dump.bin'
+        subprocess.run(['debugfs', '-R', f'dump /buyuk.bin {dump}', imaj], check=True)
+        beklenen = sha256(buyuk).hexdigest()
+        assert sha256(dump.read_bytes()).hexdigest() == beklenen
+        print(f'QEMU ext2: dizin, tasima ve 16 MiB SHA-256 {beklenen}')
+    else:
+        print('QEMU ext2: olusturma, ustune yazma, hata ve e2fsck/debugfs gecti')
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), sys.argv[2])

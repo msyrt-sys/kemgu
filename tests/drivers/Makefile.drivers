@@ -253,3 +253,9 @@ calistir_dalga28_ext2:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_ext2
 _calistir_dalga28_ext2: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_ext2.sh
+
+.PHONY: calistir_dalga28_ext2_dizin _calistir_dalga28_ext2_dizin
+calistir_dalga28_ext2_dizin:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_ext2_dizin
+_calistir_dalga28_ext2_dizin: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga28_ext2.sh dizin

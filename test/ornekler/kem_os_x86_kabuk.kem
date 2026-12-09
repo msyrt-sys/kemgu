@@ -1,4 +1,4 @@
-kullan drivers::fs::ext2_yaz::{ ext2_dosya_yaz };
+kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle, ext2_tasi };
 kullan drivers::ortak::bayt::{ imza_esit };
 kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
 kullan drivers::ortak::aritmetik::{ aritmetik_tam };
@@ -825,6 +825,9 @@ işlev kv_ext2_esitle(alan: tam64) -> sonuç<mantıksal,metin> {
         ver r;
     }
 }
+işlev kv_ext2_zaman() -> tam64 {
+    eşleş rtc_oku() { hata(e) => { ver 0; } tamam(a) => { ver ntp_unix(a); } }
+}
 işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Super,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     eşleş kd_yazma_izni(d,y) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
@@ -832,21 +835,66 @@ işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Sup
     eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         değişken r: sonuç<mantıksal,metin> = hata("ext2 yazma islemi desteklenmiyor");
         eşleş islem {
-            FatYazIslem::Yaz(b) => { r=ext2_dosya_yaz(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,b,doğru); }
-            FatYazIslem::Degistir(b) => { r=ext2_dosya_yaz(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,b,yanlış); }
-            _ => { }
+            FatYazIslem::Yaz(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
+                r=ext2_dosya_akisi(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,doğru); }
+            FatYazIslem::Degistir(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
+                r=ext2_dosya_akisi(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,yanlış); }
+            FatYazIslem::DizinOlustur => { r=ext2_dizin_isle(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::Olustur,0); }
+            FatYazIslem::DizinSil => { r=ext2_dizin_isle(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DizinSil,kv_ext2_zaman()); }
+            FatYazIslem::DosyaSil => { r=ext2_dizin_isle(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DosyaSil,kv_ext2_zaman()); }
         }
-        eşleş r {
-            hata(e) => {
-                eğer bm_esit(e,"ext2 geri alma basarisiz") {
-                    değişken kesik: KabukBag = k;
-                    kesik.kesik=doğru;
-                    dizi_yaz(d.baglar,y.indeks,kesik);
-                }
+        ver kv_ext2_bitis(d,y,k,r);
+    } }
+}
+işlev kv_ext2_bitis(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    eşleş r {
+        hata(e) => {
+            eğer bm_esit(e,"ext2 geri alma basarisiz") {
+                değişken kesik: KabukBag = k;
+                kesik.kesik=doğru;
+                dizi_yaz(d.baglar,y.indeks,kesik);
             }
-            tamam(v) => { kd_bag_degisti(); }
         }
+        tamam(v) => { kd_bag_degisti(); }
+    }
+    ver r;
+}
+işlev kd_ext2_tasi(d: &değişken KabukDisk,k: KabukBag,s: Ext2Super,kaynak: KabukYol,hedef: KabukYol) -> sonuç<mantıksal,metin> {
+    eşleş kd_yazma_izni(d,kaynak) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+    eşleş yol_bol(kaynak.yol) { hata(e) => { ver hata(e); } tamam(src) => {
+        eşleş yol_bol(hedef.yol) { hata(e) => { ver hata(e); } tamam(dst) => {
+            değişken r: sonuç<mantıksal,metin> = ext2_tasi(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
+                kv_ext2_yazici,kv_ext2_esitle,s,src,dst);
+            ver kv_ext2_bitis(d,kaynak,k,r);
+        } }
+    } }
+}
+işlev kv_ext2_ham_yaz(alan: tam64,ofs: tam64,adres: tam64,bayt: tam32) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken p: *KvExt2Aygit = alan olarak *KvExt2Aygit;
+        değişken a: KvExt2Aygit = *p;
+        değişken n: tam64 = (bayt/512) olarak tam64;
+        eğer ofs<0 veya ofs%512!=0 veya n<=0 veya bayt%512!=0 veya ofs/512>a.adet-n {
+            ver hata("ext2 bolum disi yazma");
+        }
+        değişken ay: BlokDonanim = dizi_al(a.disk.aygitlar,a.indeks);
+        değişken r: sonuç<mantıksal,metin> = ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru);
+        dizi_yaz(a.disk.aygitlar,a.indeks,ay);
         ver r;
+    }
+}
+işlev kd_ext2_buyuk_yaz(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Super,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    eşleş kd_yazma_izni(d,y) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+    değişken son: tam32 = (((boy+4095)/4096)*4096) olarak tam32;
+    değişken i: tam32 = boy olarak tam32;
+    iken i<son { kis_buf_yaz8(adres,i,0); i=i+1; }
+    değişken kaynak: Ext2Veri = Ext2Veri {uzunluk:boy olarak tam32,adres:adres,baytlar:[]};
+    eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+        değişken r: sonuç<mantıksal,metin> = ext2_dosya_akisi(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
+            kv_ext2_yazici,kv_ext2_esitle,s,xs,kaynak,kv_ext2_ham_yaz,doğru);
+        ver kv_ext2_bitis(d,y,k,r);
     } }
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
@@ -862,6 +910,8 @@ işlev kd_icerik(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,met
 }
 
 işlev kd_buyuk_hedef(d: &değişken KabukDisk,yol: KabukYol,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag = dizi_al(d.baglar,yol.indeks);
+    eşleş k.ext2 { değer(s) => { ver kd_ext2_buyuk_yaz(d,yol,k,s,adres,boy); } hiç => { } }
     değişken yeni: mantıksal=yanlış;
     eşleş kd_yol_bilgisi(d,yol) {
         tamam(g)=>{ eğer g.dizin_mi { ver hata("dosya degil"); } }
@@ -908,6 +958,10 @@ işlev kd_buyuk_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) ->
 
 işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
     eğer src.indeks == dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
+    eğer tasi ve src.indeks==dst.indeks {
+        değişken k: KabukBag = dizi_al(d.baglar,src.indeks);
+        eşleş k.ext2 { değer(s) => { ver kd_ext2_tasi(d,k,s,src,dst); } hiç => { } }
+    }
     eğer tasi ve src.indeks == d.ram_bag ve dst.indeks == d.ram_bag {
         eşleş ramfs_yer(&d.ram,src.yol) { hata(e) => { ver hata(e); } tamam(a) => {
             eşleş ramfs_yer(&d.ram,dst.yol) { hata(e) => { ver hata(e); } tamam(b) => {

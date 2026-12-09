@@ -4,6 +4,7 @@ cd "$(dirname "$0")/../.."
 source test/calisma_dizini.sh
 export PYTHONPATH=tests/qemu:tools:tests/drivers/fs
 export PYTHONDONTWRITEBYTECODE=1
+senaryo=${1:-yaz}
 
 tur() (
     local derleyici=$1 w
@@ -11,7 +12,7 @@ tur() (
     calisma_izle "$w"
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-    python3 tests/drivers/fs/ext2_yaz_kahin.py "$w"
+    python3 tests/drivers/fs/ext2_yaz_kahin.py "$w" "$senaryo"
 )
 
 calisma_iki_tur dalga28-ext2 build/dalga28-ext2-gunluk tur build/kemgu build/codegen

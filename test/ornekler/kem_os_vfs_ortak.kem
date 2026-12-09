@@ -446,7 +446,12 @@ işlev kd_tasi_hedef(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) -> so
             eğer g.dizin_mi {
                 eşleş kd_yol_bilgisi(d,src) {
                     hata(e) => { ver hata(e); }
-                    tamam(k) => { hedef.yol=kd_alt_yol(dst.yol,k.ad); }
+                    tamam(k) => {
+                        eşleş yol_bol(src.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                            eğer dizi_boyut(xs)==0 { ver hata("kok dizin"); }
+                            hedef.yol=kd_alt_yol(dst.yol,dizi_al(xs,dizi_boyut(xs)-1));
+                        } }
+                    }
                 }
             }
         }

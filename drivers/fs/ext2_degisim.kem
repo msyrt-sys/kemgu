@@ -198,3 +198,18 @@ genel işlev ext2_birak(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32
         } }
     } }
 }
+
+genel işlev ext2_dizin_say(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                            no: tam64,fark: tam32) -> sonuç<mantıksal,metin> {
+    eğer no<1 veya no>t.s.inode_sayisi { ver hata("ext2 inode numarasi"); }
+    değişken g: tam64 = (no-1)/t.s.grup_inode;
+    değişken boy: tam64 = t.s.blok_boyu olarak tam64;
+    değişken adres: tam64 = ext2_grup_adres(t.s,g);
+    değişken ofs: tam32 = (adres%boy) olarak tam32+16;
+    eşleş ext2_yama(t,oku,adres/boy) { hata(e) => { ver hata(e); } tamam(b) => {
+        değişken yeni: tam32 = oku_le16(b,ofs)+fark;
+        eğer yeni<0 veya (yeni olarak tam64)>ext2_grup_boy(t.s,doğru,g) { ver hata("ext2 dizin sayaci"); }
+        yaz_le16(b,ofs,yeni olarak tam64);
+        ver tamam(doğru);
+    } }
+}
