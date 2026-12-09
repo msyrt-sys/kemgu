@@ -82,3 +82,8 @@
 
 - `baslat saat geri 2` kesme tıklarına göre geri sayar. `baslat saat alarm 09:42:18` RTC hedefinde uyarı verir. Saat biçimi ve aralıkları denetlenir.
 - C ve self-host QEMU'da geçersiz saat, geri sayımın süresi ve alarm anındaki QMP RTC doğrulandı. Geri sayım beklemesini kaldıran sabotaj iki derleyicide süre kapısında kırmızı verdi.
+
+## Bölüm 16 — Yerel HTTP paket deposu
+
+- Aynı QEMU konuğunda `sunucu` ile `127.0.0.1:18080` deposu kuruldu. C ve self-host `paket` ELF'i bildirimi okuyup doğru paketi kurdu, çalıştırma sonucu 42 verdi ve bozuk paketi SHA-256 uyuşmazlığıyla reddetti.
+- Konak FAT32 okuyucusu kurulan ELF baytlarını, dosya yokluğunu ve geçici dosya temizliğini doğruladı. PCAP yerel HTTP'nin Ethernet hattına çıkmadığını gösterdi. SHA-256 karşılaştırması kaldırıldığında iki derleyicide de bozuk paket kuruldu ve kapı kırmızı verdi.

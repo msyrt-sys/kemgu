@@ -11,6 +11,7 @@ from ag_paket_kahin import fat_oku
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
 from duzenle_kahin import ARKA, piksel, tamam, tus
+from pcap_oku import pcap_kayitlari
 from program15_kahin import ProgramConsole, rtc_yolu
 from surec_imaj import imajlar
 
@@ -149,8 +150,10 @@ def kos(w, ad):
                             'yanlis.elf': hesap_elf[:-1] + bytes([hesap_elf[-1] ^ 1])})
     usb, nvme, sata = imajlar(w, uygulamalar)
     ag = ('-nic', 'none')
+    tel = w/'paket-tel.pcap'
     if ad == 'paket':
-        ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0')
+        ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0',
+              '-object', f'filter-dump,id=paket,netdev=n0,file={tel}')
     with boot(w, usb[0], nvme, sata, ag_aygitlari=ag) as (q, p, seri):
         c = Console(w, q, p, seri)
         veri = {'dosyalar': dosyalar, 'hesap': hesap, 'saat': saat, 'paket': paket, 'gecmis': gecmis}[ad](c)
@@ -165,6 +168,9 @@ def kos(w, ad):
         assert fat_oku(fat,'bin/kurulan.elf') == hesap_elf
         assert 'bozuk.elf' not in fat_oku(fat,'bin')
         assert 'yuk.tmp' not in fat_oku(fat,'paket')
+        with tel.open('rb') as f:
+            assert not any(p.protokol==6 and 18080 in (p.kaynak_port,p.hedef_port)
+                           for p in pcap_kayitlari(f)), 'yerel HTTP Ethernet hattına çıktı'
     elif ad == 'gecmis':
         assert fat_oku(fat,'.gecmis') == b'echo bir\necho iki\necho bir\n'
     fsck(w, usb[1], f'dalga26-{ad}')
