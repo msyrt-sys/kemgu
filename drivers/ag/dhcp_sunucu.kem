@@ -1,0 +1,107 @@
+kullan drivers::ag::bayt::{ ag_b8, ag_be32, ag_y8, ag_y32, ag_kopyala };
+kullan drivers::ag::eth::{ eth_mac };
+
+// Havuzdaki her adres için MAC, bitiş ve durum (1 teklif, 2 kira).
+genel sabit DHCP_HAVUZ: tam32 = 16;
+genel yapı DhcpSunucu {
+    genel adres: tam64;
+    genel ilk: tam64;
+    genel maske: tam64;
+    genel saniye: tam64;
+    genel kiralar: Dizi<tam64>;
+}
+
+// DHCP relay ve Ethernet dışı donanım türleri bu sunucuda desteklenmez.
+yapı DhcpSunucuIstek { tur: tam64; ip: tam64; sunucu: tam64; }
+işlev dhcp_s_istek(b: Dizi<dtam8>, o: tam32, n: tam32, mac: tam64) -> DhcpSunucuIstek {
+    değişken bos: DhcpSunucuIstek = DhcpSunucuIstek {tur:0,ip:0,sunucu:0};
+    değişken r: DhcpSunucuIstek = bos;
+    eğer o<0 veya n<241 veya n>dizi_boyut(b)-o { ver bos; }
+    eğer ag_b8(b,o)!=1 veya ag_b8(b,o+1)!=1 veya ag_b8(b,o+2)!=6 veya ag_b8(b,o+3)!=0 veya ag_be32(b,o+24)!=0 { ver bos; }
+    eğer mac==0 veya (mac&1)!=0 veya eth_mac(b,o+28)!=mac veya ag_be32(b,o+236)!=1669485411 { ver bos; }
+    değişken k: tam32 = o+240;
+    değişken son: tam32 = o+n;
+    iken k<son {
+        değişken kod: tam32 = ag_b8(b,k); k=k+1;
+        eğer kod==255 { ver r; }
+        eğer kod!=0 {
+            eğer k==son { ver bos; }
+            değişken boy: tam32 = ag_b8(b,k); k=k+1;
+            eğer boy>son-k { ver bos; }
+            eğer kod==53 {
+                eğer boy!=1 veya r.tur!=0 { ver bos; }
+                r.tur=ag_b8(b,k) olarak tam64;
+            }
+            eğer kod==50 veya kod==54 {
+                eğer boy!=4 { ver bos; }
+                değişken ip: tam64=ag_be32(b,k); eğer ip==0 { ver bos; }
+                eğer kod==50 { eğer r.ip!=0 { ver bos; } r.ip=ip; }
+                değilse { eğer r.sunucu!=0 { ver bos; } r.sunucu=ip; }
+            }
+            k=k+boy;
+        }
+    }
+    ver bos;
+}
+
+// Dönüş, yük boyudur. Sıfır cevap yok; NAK ve ilk kiralama yayınlanır.
+genel işlev dhcp_s_cevap(s: &DhcpSunucu,b: Dizi<dtam8>,o: tam32,n: tam32,mac: tam64,ms: tam64,out: Dizi<dtam8>,p: tam32) -> tam32 {
+    eğer p<0 veya p>dizi_boyut(out)-300 veya dizi_boyut(s.kiralar)<DHCP_HAVUZ*3 { ver 0; }
+    değişken r: DhcpSunucuIstek = dhcp_s_istek(b,o,n,mac);
+    değişken tur: tam64 = r.tur;
+    eğer tur!=1 ve tur!=3 ve tur!=7 { ver 0; }
+    değişken sid: tam64 = r.sunucu;
+    eğer sid!=0 ve sid!=s.adres { ver 0; }
+    değişken ci: tam64 = ag_be32(b,o+12);
+    değişken ip: tam64 = r.ip;
+    değişken bos: tam32 = -1;
+    değişken yuva: tam32 = -1;
+    değişken i: tam32 = 0;
+    iken i<DHCP_HAVUZ {
+        eğer dizi_al(s.kiralar,i*3+1)<=ms {
+            eğer bos<0 { bos=i; }
+        } değilse eğer dizi_al(s.kiralar,i*3)==mac { yuva=i; }
+        i=i+1;
+    }
+    değişken cevap: tam64 = 6;
+    eğer tur==1 {
+        eğer ci!=0 veya sid!=0 { ver 0; }
+        eğer yuva<0 {
+            yuva=bos; eğer yuva<0 { ver 0; }
+            dizi_yaz(s.kiralar,yuva*3,mac);
+            dizi_yaz(s.kiralar,yuva*3+1,ms+5000);
+            dizi_yaz(s.kiralar,yuva*3+2,1 olarak tam64);
+        }
+        cevap=2;
+    } değilse eğer tur==7 {
+        eğer sid==s.adres ve yuva>=0 ve ci==s.ilk+(yuva olarak tam64) ve dizi_al(s.kiralar,yuva*3+2)==2 {
+            dizi_yaz(s.kiralar,yuva*3+1,0 olarak tam64);
+        }
+        ver 0;
+    } değilse {
+        eğer ci!=0 ve ip!=0 { ver 0; }
+        eğer ci!=0 { ip=ci; }
+        eğer ip==0 { ver 0; }
+        eğer yuva>=0 ve ip==s.ilk+(yuva olarak tam64) {
+            eğer (sid==s.adres ve ci==0) veya (sid==0 ve dizi_al(s.kiralar,yuva*3+2)==2) {
+                cevap=5;
+                dizi_yaz(s.kiralar,yuva*3+1,ms+s.saniye*1000);
+                dizi_yaz(s.kiralar,yuva*3+2,2 olarak tam64);
+            }
+        }
+    }
+    i=0; iken i<300 { ag_y8(out,p+i,0); i=i+1; }
+    ag_y8(out,p,2); ag_y8(out,p+1,1); ag_y8(out,p+2,6);
+    ag_kopyala(out,p+4,b,o+4,8); ag_kopyala(out,p+28,b,o+28,6);
+    ag_y32(out,p+236,1669485411);
+    ag_y8(out,p+240,53); ag_y8(out,p+241,1); ag_y8(out,p+242,cevap);
+    ag_y8(out,p+243,54); ag_y8(out,p+244,4); ag_y32(out,p+245,s.adres);
+    değişken k: tam32 = p+249;
+    eğer cevap!=6 {
+        ag_y32(out,p+16,s.ilk+(yuva olarak tam64));
+        ag_y8(out,k,51); ag_y8(out,k+1,4); ag_y32(out,k+2,s.saniye); k=k+6;
+        ag_y8(out,k,1); ag_y8(out,k+1,4); ag_y32(out,k+2,s.maske); k=k+6;
+    }
+    ag_y8(out,k,255);
+    ver 300;
+}

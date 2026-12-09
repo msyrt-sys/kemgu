@@ -19,6 +19,7 @@ kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BE
 kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
+kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
@@ -2471,6 +2472,10 @@ küresel değişken ag_sonraki_kim: tam32 = 1;
 çıplak işlev ag_us() -> tam64 { eğer bm_cevrim_us<=0 { ver 0; } ver bm_tsc_oku()/bm_cevrim_us; }
 // Kiralama, port tablosu, DNS sorgu ve cevap tamponları fiziksel sayfalarda.
 küresel değişken ag_l5: tam64 = 0;
+küresel değişken ag_dhcp_s_ip: tam64 = 0;
+küresel değişken ag_dhcp_s_ilk: tam64 = 0;
+küresel değişken ag_dhcp_s_maske: tam64 = 0;
+küresel değişken ag_dhcp_s_saniye: tam64 = 0;
 küresel değişken ag_dns_id: tam32 = 0;
 küresel değişken ag_dns_port: tam32 = 0;
 küresel değişken ag_dns_sunucu: tam64 = 0;
@@ -2485,6 +2490,7 @@ küresel değişken ag_udp_son_icmp: tam64 = 0;
 işlev ag_l5_kur() -> mantıksal {
     güvensiz {
         değişken a: tam64 = uefi_surec_sifir_ayir(3); eğer a==0 { ver yanlış; }
+        ag_dizi_baslik(a+384,a+2048,DHCP_HAVUZ*3,8);
         ag_dizi_baslik(a+256,a+512,16,8); ag_dizi_baslik(a+288,a+1024,256,4);
         ag_dizi_baslik(a+320,a+4096,768,4); ag_dizi_baslik(a+352,a+8192,256,4);
         değişken p: *DhcpKirasi = a olarak *DhcpKirasi;
@@ -2652,6 +2658,42 @@ işlev ag_dhcp_girdi(b: Dizi<dtam8>,ofs: tam32,boy: tam32,smac: tam64) {
         eğer olay==6 { ag_ip_sil(); }
     }
 }
+işlev ag_dhcp_s_girdi(rx: Dizi<dtam8>, tx: Dizi<dtam8>, o: tam32, u: tam32, mac: tam64) {
+    güvensiz {
+        değişken s: DhcpSunucu=DhcpSunucu {adres:ag_dhcp_s_ip,ilk:ag_dhcp_s_ilk,maske:ag_dhcp_s_maske,
+            saniye:ag_dhcp_s_saniye,kiralar:ag_dizi64(ag_l5+384)};
+        değişken n: tam32=dhcp_s_cevap(&s,rx,o,u,mac,ag_us()/1000,tx,42);
+        eğer n==0 { ver; }
+        değişken hedef: tam64=ag_be32(rx,o+12);
+        eğer hedef==0 veya ag_b8(tx,284)==6 veya (ag_b8(rx,o+10)&128)!=0 {
+            hedef=4294967295; mac=281474976710655;
+        }
+        n=ag_udp_cerceve(tx,s.adres,hedef,67,68,n,mac);
+        eğer n>0 { ag_dizi_gonder(tx,n); }
+    }
+}
+işlev ag_dhcp_s_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer bm_esit(arg,"kapat") { ag_dhcp_s_ip=0; ekran_cift_yaz("DHCP SUNUCU KAPALI"); ver tamam(doğru); }
+        eğer ag_l5==0 veya ag_otomatik_adres { ver hata("DHCP sunucusu icin once ag ayarla"); }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        değişken ip: tam64=(*l).ip; değişken onek: tam32=(*l).onek;
+        eğer ip==0 veya onek<=0 veya onek>27 { ver hata("DHCP sunucusu agi kucuk veya yok"); }
+        değişken bos: tam32=kd_bosluk(arg);
+        değişken ilk: tam64=ag_ip_oku(kd_bas(arg,bos));
+        değişken sn: tam64=kd_sayi_arg(kd_kalan(arg,bos));
+        değişken tum: tam64=4294967295;
+        değişken maske: tam64=(tum<<(32-onek))&tum;
+        değişken ag: tam64=ip&maske; değişken son: tam64=ilk+(DHCP_HAVUZ olarak tam64)-1;
+        eğer sn<4 veya sn>86400 veya ilk<=ag veya son>=(ag|(maske^4294967295)) veya (ilk<=ip ve ip<=son) {
+            ver hata("ag dhcp sunucu <ilk-ip> <4-86400 saniye>");
+        }
+        değişken t: Dizi<tam64> = ag_dizi64(ag_l5+384);
+        değişken i: tam32=0; iken i<DHCP_HAVUZ*3 { dizi_yaz(t,i,0 olarak tam64); i=i+1; }
+        ag_dhcp_s_ilk=ilk; ag_dhcp_s_saniye=sn; ag_dhcp_s_maske=maske; ag_dhcp_s_ip=ip;
+        ekran_cift_yaz("DHCP SUNUCU HAZIR"); ver tamam(doğru);
+    }
+}
 işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
     güvensiz {
         eğer ag_l5==0 veya n<34 veya ag_b8(rx,23)!=17 veya eth_tur(rx,n,ag_mac)!=2048 { ver yanlış; }
@@ -2665,6 +2707,9 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
         değişken sp: tam32 = ag_be16(rx,h); değişken dp: tam32 = ag_be16(rx,h+2);
         değişken mac: tam64 = eth_mac(rx,6); değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         eğer sp==67 ve dp==68 { ag_dhcp_girdi(rx,h+8,u,mac); ver doğru; }
+        eğer sp==68 ve dp==67 ve ag_dhcp_s_ip!=0 ve ag_dhcp_s_ip==(*l).ip ve (dst==4294967295 veya dst==(*l).ip) {
+            ag_dhcp_s_girdi(rx,tx,h+8,u,mac); ver doğru;
+        }
         eğer (*l).ip==0 veya dst!=(*l).ip { ver doğru; }
         eğer ag_ntp_durum==1 ve sp==123 ve dp==ag_ntp_port ve src==ag_ntp_sunucu { ag_ntp_al(rx,h+8,u); ver doğru; }
         eğer dp==ag_dns_port ve sp==53 ve src==ag_dns_sunucu {
@@ -3928,7 +3973,12 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             ekran_cift_yaz(ag_parca_satir()); ekran_cift_yaz(ag_tcp_sayac_satir());
             ver tamam(doğru);
         }
+        eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"dhcp") {
+            değişken alt: metin=kd_kalan(arg,kd_bosluk(arg));
+            eğer bm_esit(kd_bas(alt,kd_bosluk(alt)),"sunucu") { ver ag_dhcp_s_komut(kd_kalan(alt,kd_bosluk(alt))); }
+        }
         eğer bm_esit(arg,"dhcp") veya bm_esit(arg,"dhcp kapat") {
+            ag_dhcp_s_ip=0;
             eğer ag_l5==0 { ver hata("DHCP tablosu yok"); }
             değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = dhcp_yeni((ag_us()^ag_mac)&4294967295);
             ag_otomatik_adres=değil bm_esit(arg,"dhcp kapat");
@@ -3962,7 +4012,7 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             }
             eğer ag_ip_ayarla(ag_ip_oku(kd_bas(sol,k)),onek,ag_ip_oku(kd_kalan(kal,bos)))<0 { ver hata("ag adresi uygulanamadi"); }
             eğer ag_l5!=0 { değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = *p; v.durum=0; *p=v; }
-            ag_otomatik_adres=yanlış;
+            ag_otomatik_adres=yanlış; ag_dhcp_s_ip=0;
             ekran_cift_yaz("AG AYAR OK"); ver tamam(doğru);
         }
         eğer bm_esit(arg,"") { ekran_cift_yaz(ag_satir()); ver tamam(doğru); }

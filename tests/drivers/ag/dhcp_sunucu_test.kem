@@ -1,0 +1,46 @@
+kullan drivers::ag::bayt::{ ag_b8, ag_be32, ag_y8, ag_y32 };
+kullan drivers::ag::eth::{ eth_mac_yaz };
+kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
+
+// python3 -c 'import ipaddress as i; print(*(int(i.IPv4Address(a)) for a in ("192.0.2.1", "192.0.2.40", "255.255.255.0")))'
+sabit SUNUCU: tam64=3221225985;
+sabit ILK: tam64=3221226024;
+sabit MASKE: tam64=4294967040;
+
+işlev istek(b: Dizi<dtam8>,mac: tam64,tur: tam32,ci: tam64,ip: tam64,sid: tam64) -> tam32 {
+    değişken i: tam32=0; iken i<300 { ag_y8(b,i,0); i=i+1; }
+    ag_y8(b,0,1); ag_y8(b,1,1); ag_y8(b,2,6);
+    eth_mac_yaz(b,28,mac); ag_y32(b,12,ci); ag_y32(b,236,1669485411);
+    ag_y8(b,240,53); ag_y8(b,241,1); ag_y8(b,242,tur olarak tam64);
+    i=243;
+    eğer ip!=0 { ag_y8(b,i,50); ag_y8(b,i+1,4); ag_y32(b,i+2,ip); i=i+6; }
+    eğer sid!=0 { ag_y8(b,i,54); ag_y8(b,i+1,4); ag_y32(b,i+2,sid); i=i+6; }
+    ag_y8(b,i,255); ver i+1;
+}
+
+işlev main() -> tam32 {
+    değişken k: Dizi<tam64> = [];
+    değişken b: Dizi<dtam8> = [];
+    değişken c: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<300 {
+        eğer i<DHCP_HAVUZ*3 { dizi_ekle(k,0 olarak tam64); }
+        dizi_ekle(b,0 olarak dtam8); dizi_ekle(c,0 olarak dtam8); i=i+1;
+    }
+    değişken s: DhcpSunucu=DhcpSunucu {adres:SUNUCU,ilk:ILK,maske:MASKE,saniye:8,kiralar:k};
+    değişken n: tam32=istek(b,2,1,0,0,0);
+    eğer dhcp_s_cevap(&s,b,0,n-1,2,0,c,0)!=0 { ver 1; }
+    eğer dhcp_s_cevap(&s,b,0,n,2,0,c,0)!=300 veya ag_b8(c,242)!=2 veya ag_be32(c,16)!=ILK { ver 2; }
+    n=istek(b,2,3,0,ILK,SUNUCU+1);
+    eğer dhcp_s_cevap(&s,b,0,n,2,10,c,0)!=0 { ver 3; }
+    n=istek(b,4,3,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&s,b,0,n,4,10,c,0)!=300 veya ag_b8(c,242)!=6 { ver 4; }
+    n=istek(b,2,3,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&s,b,0,n,2,100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 5; }
+    n=istek(b,2,3,ILK,0,0);
+    eğer dhcp_s_cevap(&s,b,0,n,2,4100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 6; }
+    n=istek(b,4,1,0,0,0);
+    eğer dhcp_s_cevap(&s,b,0,n,4,8100,c,0)!=300 veya ag_be32(c,16)!=ILK+1 { ver 7; }
+    eğer dhcp_s_cevap(&s,b,0,n,4,13100,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 8; }
+    ver 0;
+}
