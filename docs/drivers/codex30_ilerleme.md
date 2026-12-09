@@ -103,3 +103,14 @@
   atamanın hata kodunu doğruladı.
 - Döngüde yalnız ilk öğe bırakılınca iki kapı da `b` ve `c` adımlarının
   eksildiğini gördü. Kaynak geri alındı.
+
+## 10. İşlev dönüşü ve kabuk tuzakları
+
+- `dön N` işlevin kalan adımlarını durdurur ve 0–255 durum kodunu
+  `$?` ile çağırana bırakır. İç içe işlev çağrıları da sınandı.
+- `tuzak INT <komut>` Ctrl+C anında, `tuzak CIKIS <komut>` kapanışta
+  komutu çalıştırır. `-` mevcut tuzağı kaldırır. INT tuzağı kesilme
+  durumunu görür ve işleyici çıkınca önceki durum geri yüklenir.
+- C ve self-host QEMU turlarında INT, CIKIS, geçersiz tuzak türü ve
+  işlev dışı `dön` doğrulandı. Erken dönüş bozularak iki kapıda da
+  atlanması gereken satırların çalıştığı gösterildi. Kaynak geri alındı.
