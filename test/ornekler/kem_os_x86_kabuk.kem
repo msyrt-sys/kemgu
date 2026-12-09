@@ -4713,7 +4713,22 @@ işlev kb_oku_satir(b: Dizi<dtam8>) -> sonuç<metin,metin> {
     }
     eğer i>4096 { ver hata("oku satir siniri"); }
     eğer i>0 ve oku_u8(b,i-1)==13 { i=i-1; }
-    ver tamam(utf8_kodla(utf8_bayt_coz(b,0,i)));
+    değişken kodlar: Dizi<tam32> = utf8_bayt_coz(b,0,i);
+    güvensiz {
+        değişken alan: tam64=malloc((4*i+1) olarak tam64) olarak tam64;
+        eğer alan==0 { ver hata("oku metin bellegi"); }
+        değişken n: tam32=0;
+        için kod: kodlar {
+            değişken glif: metin=kod_metin(kod);
+            değişken j: tam32=0;
+            iken j<metin_uzunluk(glif) {
+                kis_buf_yaz8(alan,n,(metin_bayt(glif,j) olarak tam32)&255);
+                n=n+1; j=j+1;
+            }
+        }
+        kis_buf_yaz8(alan,n,0);
+        ver tamam(ksv_metin(alan));
+    }
 }
 işlev kb_oku_kaydet(p: &değişken KsKabukSureci,ad: metin,r: sonuç<metin,metin>) -> sonuç<mantıksal,metin> {
     eşleş r { hata(e) => { ver hata(e); } tamam(s) => {
@@ -5952,12 +5967,84 @@ işlev kb_grup_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: me
     ver r;
 }
 
+işlev kb_iken_oku_satir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,b: Dizi<dtam8>,n: tam32,ad: metin,plan: Dizi<KbBetikAdimi>,
+        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    dizi_yaz(b,n,10 olarak dtam8);
+    eşleş kb_oku_kaydet(p,ad,kb_oku_satir(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver kb_betik_aralik(d,p,plan,0,dizi_boyut(plan),yanlış,x,xb,indeks,h,tr);
+}
+işlev kb_iken_oku_dosya(d: &değişken KabukDisk,p: &değişken KsKabukSureci,y: KabukYol,ad: metin,plan: Dizi<KbBetikAdimi>,
+        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer g.dizin_mi { ver hata("dosya degil"); }
+            değişken satir: Dizi<dtam8> = bayt_sifir(4097);
+            değişken n: tam32=0;
+            değişken konum: tam64=0;
+            iken konum<g.boyut {
+                değişken al: tam32=4096;
+                eğer g.boyut-konum<4096 { al=(g.boyut-konum) olarak tam32; }
+                eşleş kv_aralik(d,y,&değişken f,g,konum,al) { hata(e)=>{ver hata(e);} tamam(girdi)=>{
+                    eğer dizi_boyut(girdi)!=al { ver hata("oku kisa dosya"); }
+                    değişken i: tam32=0;
+                    iken i<al {
+                        değişken c: tam32=oku_u8(girdi,i);
+                        eğer c==10 {
+                            eşleş kb_iken_oku_satir(d,p,satir,n,ad,plan,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(z)=>{} }
+                            eğer p.donuyor { ver tamam(doğru); }
+                            n=0;
+                        } değilse {
+                            eğer n==4096 { ver hata("oku satir siniri"); }
+                            eğer c==0 { ver hata("oku NUL bayti"); }
+                            dizi_yaz(satir,n,c olarak dtam8); n=n+1;
+                        }
+                        i=i+1;
+                    }
+                } }
+                konum=konum+(al olarak tam64);
+            }
+            eğer n>0 { ver kb_iken_oku_satir(d,p,satir,n,ad,plan,x,xb,indeks,h,tr); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+işlev kb_iken_oku_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,
+        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    değişken ac: tam32=kb_iken_oku_ac(s,0);
+    değişken son: tam32=kb_iken_oku_son(s,0);
+    eğer ac<0 veya son<0 { ver hata("iken oku blok kapanisi eksik"); }
+    değişken ad: metin=kb_yazi_kirp(metin_kes(s,9,ac-9));
+    eğer değil kb_oku_ad(ad) { ver hata("oku degisken adi"); }
+    değişken n: tam32=metin_uzunluk(s);
+    değişken yon: metin=kb_yazi_kirp(metin_kes(s,son,n-son));
+    eğer metin_uzunluk(yon)<2 veya metin_bayt(yon,0)!=60 { ver hata("iken oku dosya yonlendirmesi gerekli"); }
+    değişken dosya: metin=kb_yazi_kirp(metin_kes(yon,1,metin_uzunluk(yon)-1));
+    değişken kaynak: Dizi<dtam8> = [];
+    değişken i: tam32=ac+1;
+    iken i<son-1 { dizi_ekle(kaynak,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    eşleş kb_betik_plan(kaynak,doğru) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+        eşleş kb_genislet(d,p,dosya,p.son_kod,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(adres)=>{
+            eşleş kd_mutlak(d.cwd,adres) { hata(e)=>{ver hata(e);} tamam(m)=>{
+                eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                    p.son_kod=0;
+                    ver kb_iken_oku_dosya(d,p,y,ad,plan,x,xb,indeks,h,tr);
+                } }
+            } }
+        } }
+    } }
+}
 işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken yer: tam32=0;
     iken yer<metin_uzunluk(satir) ve metin_bayt(satir,yer)==32 { yer=yer+1; }
     eğer yer>=metin_uzunluk(satir) { ver tamam(doğru); }
     değişken atama: metin=kb_yazi_kirp(satir);
+    eğer kb_iken_oku_mi(atama,0) {
+        değişken r: sonuç<mantıksal,metin> = kb_iken_oku_yurut(d,p,atama,x,xb,indeks,h,tr);
+        eşleş r { hata(e)=>{p.son_kod=1;} tamam(v)=>{} }
+        ver r;
+    }
     değişken dizi_yeri: tam32=kb_dizi_atama_yeri(atama);
     eğer dizi_yeri>=0 {
         değişken r: sonuç<mantıksal,metin> = kb_dizi_ata(p.ortam,atama,dizi_yeri,p.son_kod,p.betik_args);

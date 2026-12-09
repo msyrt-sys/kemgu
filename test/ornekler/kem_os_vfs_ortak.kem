@@ -9,7 +9,7 @@ kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
-kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son };
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super, ext4_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
@@ -1137,6 +1137,7 @@ işlev kb_betik_adimi(s: metin,islevli: mantıksal) -> sonuç<KbBetikAdimi,metin
     iken ayr<n ve değil kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
     değişken ad: metin=kd_bas(s,ayr);
     eğer kb_betik_icinin_adi(ad) { ver kb_betik_icinin_adimi(kb_yazi_kirp(metin_kes(s,ayr,n-ayr))); }
+    eğer kb_iken_oku_mi(s,0) { ver tamam(KbBetikAdimi {tur:KB_BETIK_KOMUT,komut:s,hedef:-1,girdi:[],burada:yanlış}); }
     değişken t: tam32=KB_BETIK_KOMUT;
     eğer bm_esit(ad,"eğer") veya bm_esit(ad,"eger") { t=KB_BETIK_EGER; }
     değilse eğer bm_esit(ad,"değilse") veya bm_esit(ad,"degilse") { t=KB_BETIK_DEGILSE; }
@@ -1254,6 +1255,17 @@ işlev kb_betik_plan(b: Dizi<dtam8>,islevli: mantıksal) -> sonuç<Dizi<KbBetikA
             iken bas<son ve kb_betik_bos(oku_u8(b,bas)) { bas=bas+1; }
             eğer bas<son ve oku_u8(b,bas)!=35 {
                 değişken met: metin = utf8_kodla(utf8_bayt_coz(b,bas,son-bas));
+                eğer kb_iken_oku_mi(met,0) {
+                    iken i<n ve kb_iken_oku_son(met,0)<0 {
+                        değişken a: tam32=i+1; i=a;
+                        iken i<n ve oku_u8(b,i)!=10 {
+                            eğer oku_u8(b,i)==0 { ver hata("betik NUL bayti"); }
+                            i=i+1;
+                        }
+                        met=metin_birlestir(metin_birlestir(met,kod_metin(10)),utf8_kodla(utf8_bayt_coz(b,a,i-a)));
+                    }
+                    eğer kb_iken_oku_son(met,0)<0 { ver hata("iken oku blok kapanisi eksik"); }
+                }
                 eşleş kb_burada_oku(met,b,i+1,islevli) { hata(e) => { ver hata(e); } tamam(belge) => {
                     i=belge.son-1;
                     için komut: kb_betik_satir_ac(belge.komut) {

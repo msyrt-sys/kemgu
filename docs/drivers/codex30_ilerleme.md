@@ -114,3 +114,13 @@
 - C ve self-host QEMU turlarında INT, CIKIS, geçersiz tuzak türü ve
   işlev dışı `dön` doğrulandı. Erken dönüş bozularak iki kapıda da
   atlanması gereken satırların çalıştığı gösterildi. Kaynak geri alındı.
+
+## 11. Dosyadan `oku` döngüsü
+
+- `iken oku satir { ... } < dosya` 4 KiB parçalar halinde okur. Tek
+  satırlık ve çok satırlı gövdeleri, boş satırı, CRLF'yi ve son LF'si
+  olmayan satırı işler. Geçersiz yönlendirme ve 4096 baytı aşan satır
+  hata verir.
+- C ve self-host QEMU kapıları parça sınırına denk gelen CRLF dahil
+  bu durumları doğruladı. Son LF'si olmayan satırın yürütülmesi
+  kaldırılınca iki konuk da son satırı atladı. Kaynak geri alındı.
