@@ -4,7 +4,7 @@ kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan };
-kullan drivers::fs::bagla::{ BagKaydi, bag_bolum, bag_ad, yazma_izni };
+kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, bayt_sifir, yaz_u8 } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
@@ -51,6 +51,48 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     eğer değil av_kok_sec(&değişken d,ilk) { ver hata("FAT32 kok yok"); }
     ver tamam(d);
 }
+işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef: metin) -> sonuç<mantıksal,metin> {
+    eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
+    değişken a: KvExt2Aygit = KvExt2Aygit {disk:*d,indeks:0,bas:p.bas,adet:p.adet};
+    eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
+        eşleş ext2_super(b,p.adet*512) { hata(e) => { ver hata(e); } tamam(s) => {
+            eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s,2) {
+                hata(e) => { ver hata(e); }
+                tamam(i) => { eğer i.kip!=0x4000 { ver hata("ext2 kok dizin degil"); } }
+            }
+            değişken geo: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
+                toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
+            değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
+            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:değer(s),yazilabilir:yanlış,kesik:yanlış});
+            kd_bag_degisti();
+            ver tamam(doğru);
+        } }
+    } }
+}
+işlev av_ext2_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken ilk: tam32 = kd_bosluk(arg);
+    eğer değil bm_esit(kd_bas(arg,ilk),"ext2") { ver hata("bagla ext2 <bolum> /mnt/<ad>"); }
+    değişken kalan: metin = kd_kalan(arg,ilk);
+    değişken bos: tam32 = kd_bosluk(kalan);
+    değişken kaynak: metin = kd_bas(kalan,bos);
+    değişken hedef: metin = kd_kalan(kalan,bos);
+    eşleş yol_bol(hedef) { hata(e) => { ver hata("bagla ext2 <bolum> /mnt/<ad>"); } tamam(xs) => {
+        eğer dizi_boyut(xs)!=2 veya değil bm_esit(dizi_al(xs,0),"mnt") veya değil bm_esit(yol_birlestir(xs),hedef) {
+            ver hata("bagla ext2 <bolum> /mnt/<ad>");
+        }
+    } }
+    için k: d.baglar { eğer bm_esit(k.kayit.ad,hedef) { ver hata("baglama noktasi dolu"); } }
+    eşleş ab_bolumler(d.taban) { hata(e) => { ver hata(e); } tamam(ps) => {
+        için p: ps {
+            değişken k: BagBolum = BagBolum {aygit:"virtio",aygit_no:0,bolum_no:p.no,lba:p.bas,seri:0,esp:yanlış};
+            değişken ad: metin = bag_ad(k);
+            eğer bm_esit(ad,kaynak) veya bm_esit(metin_birlestir("/diskler/",kaynak),ad) {
+                ver av_ext2_kur(d,p,k,hedef);
+            }
+        }
+    } }
+    ver hata("ext2 aygit bolumu bulunamadi");
+}
 // Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
 işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
     için s: p {
@@ -74,6 +116,7 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mant�
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { değer(v) => { ver hata("ext2 salt okunur"); } hiç => { } }
     eğer vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
@@ -560,6 +603,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     değişken cmd: metin=kd_bas(s,ayir);
     değişken arg: metin=kd_kalan(s,ayir);
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
+    eğer bm_esit(cmd,"bagla") { ver av_ext2_bagla(d,arg); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"ekran") { ver arf_olcekle(arg); }
     eğer bm_esit(cmd,"ayir") {

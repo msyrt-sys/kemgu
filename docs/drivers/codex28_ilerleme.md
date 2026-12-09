@@ -160,3 +160,13 @@
   akışı ve UDP 9000'den dönen sekiz datagram doğrulandı.
 - UDP 9000 kaydı gizlendiğinde TCP satırı kaldı ancak iki turda da
   UDP satırı eksikliği kapıyı kırmızıya döndürdü.
+
+## 14. ARM ext2 okuma
+
+- ARM kabuğu GPT'deki ext2 bölümlerini mevcut ortak sürücüyle
+  `/mnt` altında salt okunur bağlar.
+- İki ARM KVM konuğunda göreli, mutlak ve blokta saklanan sembolik
+  bağlantılar `debugfs` ile bayt eşit. Döngü, geçersiz süperblok
+  ve yazma isteği reddedildi. Bağlanan bölüm değişmedi.
+- Sembolik bağlantı çözümü kaldırılınca iki konuk da göreli
+  bağlantıda dosya içeriği yerine hata üretti.
