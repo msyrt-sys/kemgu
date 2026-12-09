@@ -6642,6 +6642,15 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                             g->beklenen_tip = pp->veri.parametre.tip;
                         }
                     }
+                    /* [C30-001] `dizi_ekle(xs, değer(..))` / `dizi_yaz(xs, i, hiç)`:
+                     * eleman `seçimlik<T>`/`sonuç<T,H>` ise yapıcı beklenen tipi
+                     * ELEMAN AST'inden almalı (D-465 yalnız kullanıcı işlevi
+                     * parametresini kapsıyordu) — yoksa `@değer` tanımsız (LLVM-RED). */
+                    if (!ik && i == dizi_deger_arg && dizi_built_in && dizi_deger_eleman_ast &&
+                        (dizi_deger_eleman_ast->tip == DUGUM_TIP_SECIMLIK ||
+                         dizi_deger_eleman_ast->tip == DUGUM_TIP_SONUC)) {
+                        g->beklenen_tip = dizi_deger_eleman_ast;
+                    }
                     /* [D-711 turbofish] `ilk::<tam64>([8589934592])`: literal dizi
                      * argumani beklenen `Dizi<T>` ile kurulur; T acik argumanla
                      * IKAME edilmeli, yoksa eleman genisligi ikamesiz `T`den
