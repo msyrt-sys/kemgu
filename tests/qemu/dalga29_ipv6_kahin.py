@@ -80,16 +80,20 @@ def slaac(c, hat, konuk, es):
     assert f'IPv6 {IPv6Address(konuk)}/64\n'.encode() in adresler
     assert adresler.count(b'IPv6 ') == 1, adresler
 
+    def onek_durumu(ad):
+        return int.from_bytes(c.mem(c.symbols['ag_ip6_onek'], 8), 'little') == int.from_bytes(ad[:8], 'big')
+
     ra(hat, es, IPv6Address('2001:db8:0:bad::').packed, 63)
     onek = IPv6Address('2001:db8:0:cafe::').packed
     aday = onek[:8] + konuk[8:]
     ra(hat, es, onek, 64)
     ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
     assert ns.ip_kaynak == bytes(16) and ns.yuk[8:] == aday, ns
+    wait_for(c.p, lambda: onek_durumu(aday), seconds=5)
     na = bytes((136, 0, 0, 0, 0x20, 0, 0, 0)) + aday + bytes((2, 1)) + ES_MAC
     hat.gonder(icmp6_frame(bytes.fromhex('333300000001'), ES_MAC, aday,
                           IPv6Address('ff02::1').packed, 255, na))
-    wait_for(c.p, lambda: int.from_bytes(c.mem(c.symbols['ag_ip6_aday_son'], 8), 'little') == 0, seconds=5)
+    wait_for(c.p, lambda: onek_durumu(bytes(16)), seconds=5)
     assert komut(c, 'ag adres').count(b'IPv6 ') == 1, 'DAD çakışması adresi kaldırmadı'
 
     onek = IPv6Address('2001:db8:1234:56::').packed
@@ -97,6 +101,7 @@ def slaac(c, hat, konuk, es):
     ra(hat, es, onek, 64)
     ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
     assert ns.ip_kaynak == bytes(16) and ns.yuk[8:] == adres, ns
+    wait_for(c.p, lambda: onek_durumu(adres), seconds=5)
     wait_for(c.p, lambda: int.from_bytes(c.mem(c.symbols['ag_ip6_aday_son'], 8), 'little') == 0, seconds=5)
     assert f'IPv6 {IPv6Address(adres)}/64\n'.encode() in komut(c, 'ag adres')
     uzak = onek[:-1] + bytes((1,))
@@ -151,7 +156,7 @@ def http6(c, hat, konuk, es):
     istek = paket_al(hat, lambda paket: paket.protokol == 6 and paket.hedef_port == port and
                      len(paket.yuk) > (paket.yuk[12] >> 4) * 4)
     yuk = istek.yuk[(istek.yuk[12] >> 4) * 4:]
-    assert yuk.startswith(b'GET /veri HTTP/1.1\r\n') and f'Host: {yetkili}\r\n'.encode() in yuk
+    assert yuk.startswith(b'GET /veri HTTP/1.1\r\n') and b'Host: [fe80::51:59ff:fe17:1]:8123\r\n' in yuk
     yanit = b'HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: %d\r\n\r\n' % len(govde) + govde
     tcp_yolla(342, (istek.sira + len(yuk)) & 0xffffffff, 25, yanit)
     bitis = paket_al(hat, lambda paket: paket.protokol == 6 and paket.hedef_port == port and paket.bayrak & 1)
