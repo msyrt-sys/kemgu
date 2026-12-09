@@ -7,6 +7,7 @@ from threading import Event, Thread
 from ag_arm_derle import derle
 from ag_es import ES_IP, ES_MAC, KONUK_IP, EthernetEs, ethernet, ipv4, tcp_paket, udp
 from arm_kabuk_parite import ArmKabuk, ISTEM
+from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga12_imaj import DATA, gpt
 from dalga28_arm_izleme_kahin import MAC, kos as izleme
@@ -94,7 +95,9 @@ def baglantilar(w, cekirdek):
                 assert aktif.startswith(b'TCP 192.0.2.2:9001 192.0.2.1:40001 durum 4\n'), aktif
                 assert aktif.endswith(UDP + TCP), aktif
                 tcp(es, 1001 + len(YUK), (yanit.sira + len(YUK)) & 0xffffffff, 20)
-                c.komut('ag baglantilar', UDP + TCP)
+                # Seri komut, sanal ağ kartı RST çerçevesini işlemeden tamamlanabilir.
+                bekle('ARM TCP RST sonrası dinleyiciler', lambda: c.komut('ag baglantilar'),
+                      lambda cikti: cikti == UDP + TCP, sure=2, surec=p)
             finally:
                 dur.set()
                 t.join()
