@@ -1,0 +1,6 @@
+// [C28-002] İçe aktarılan modülün kendi işlevini değer olarak geçirmesi: C eskiden "tanimsiz
+// tanimlayici" ile duruyordu. Ana dosyada AYNI adlı işlev var: modülün kendisi seçilmeli
+// (yanlış seçim 140 verir), doğrusu 42.
+kullan c28_deger_mod::{ dene };
+işlev ekle_iki(x: tam32) -> tam32 { ver x + 100; }
+işlev main() -> tam32 { ver dene(40); }

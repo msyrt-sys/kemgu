@@ -1,0 +1,4 @@
+// [C28-002] Modül gövdesinde kardeş işlevi DEĞER olarak geçirme (çıplak ad).
+işlev ekle_iki(x: tam32) -> tam32 { ver x + 2; }
+işlev cagir(f: işlev(tam32) -> tam32, x: tam32) -> tam32 { ver f(x); }
+genel işlev dene(x: tam32) -> tam32 { ver cagir(ekle_iki, x); }
