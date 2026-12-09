@@ -5865,6 +5865,42 @@ işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eşleş tarih_bicim(a,f) { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz(v); ver tamam(doğru);} }
     } }
 }
+işlev kd_yonetici_gunluk(d: &değişken KabukDisk,ad: metin,uid: tam32,cmd: metin) -> sonuç<mantıksal,metin> {
+    eğer d.veri<0 { ver hata("yonetici gunluk bolumu yok"); }
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/sistem/yonetici.log"};
+    değişken b: Dizi<dtam8> = [];
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{eğer değil bm_esit(e,"bulunamadi") { ver hata(e); }}
+        tamam(v)=>{b=v;}
+    }
+    değişken satir: metin=metin_birlestir(kd_tamsayi(ad,uid olarak tam64),metin_birlestir(" ",cmd));
+    satir=metin_birlestir(tam_metin(kv_ext2_zaman()),metin_birlestir(" ",satir));
+    değişken n: tam32=metin_uzunluk(satir);
+    eğer n+1>65536-dizi_boyut(b) { ver hata("yonetici gunlugu dolu"); }
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,metin_bayt(satir,i) olarak dtam8); i=i+1; }
+    dizi_ekle(b,10 olarak dtam8);
+    eşleş kd_kayit_yaz(d,y,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver kd_sync(d);
+}
+
+işlev kb_yonetici(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer değil d.oturum veya d.gid!=0 { ver hata("EACCES"); }
+    değişken cmd: metin=kd_bas(arg,kd_bosluk(arg));
+    // Yükseltilmiş çağrı kabuk durumu kuramaz ve program ya da betik başlatamaz.
+    değişken uygun: mantıksal=bm_esit(cmd,"kimlik") veya bm_esit(cmd,"sahiplik") veya bm_esit(cmd,"kip") veya
+        bm_esit(cmd,"cat") veya bm_esit(cmd,"bagla") veya bm_esit(cmd,"kullanici") veya
+        bm_esit(cmd,"fsck") veya bm_esit(cmd,"sync");
+    eğer değil uygun { ver hata("yonetici komutu desteklenmiyor"); }
+    değişken uid: tam32=d.uid;
+    d.uid=0;
+    değişken r: sonuç<mantıksal,metin> = kd_yonetici_gunluk(d,d.hesap,uid,cmd);
+    eşleş r { hata(e)=>{} tamam(v)=>{r=kb_tek_komut(d,p,arg,x,xb,indeks,h,tr);} }
+    d.uid=uid;
+    ver r;
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -5910,6 +5946,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log")) { ver hata("EACCES"); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"yonetici") { ver kb_yonetici(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"kullanici") { ver kd_kullanici_komut(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }

@@ -45,3 +45,15 @@
   yakaladı. Kaynak geri alındı ve kapılar yeniden geçti.
 - ARM açılış kapısı geçti. `calistir_u045_tavan` 945 dosyada sıfır
   T045 saydı. Derleyici farkı C31-001 bulgular dosyasında.
+
+## 4. Tek komutluk yönetici yükseltmesi
+
+- Grup 0 üyesi, `yonetici` ile bir yerleşik yönetim komutunu yükseltir.
+  Komutun gerçek hesap adı, uid, zamanı ve adı
+  `/sistem/yonetici.log` dosyasına yazılır.
+- İki x86 QEMU turunda normal kullanıcı reddi ve yönetici başarısı
+  ile aynı satırdaki sonraki komutun normal uid ile çalıştığı görüldü.
+  Başarısız yükseltilmiş çağrıdan sonra da uid geri döndü.
+- Kâhin üç günlük satırını doğrudan FAT imajından okudu. Zaman
+  damgası sıfıra sabitlenince iki tur da kırmızı oldu. Kaynak
+  geri alındı. Kapı-yüzey haritası 1736 dosyada geçti.

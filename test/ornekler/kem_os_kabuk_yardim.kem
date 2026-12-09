@@ -118,6 +118,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"kimlik",aciklama:"Geçerli hesap adı ile uid ve gid değerlerini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sahiplik",aciklama:"sahiplik <uid:gid> <yol> yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kip",aciklama:"kip <000-777> <yol> yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"yonetici",aciklama:"Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kullanici",aciklama:"kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. Parola ayrı bir istemde yazılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"base64",aciklama:"base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"takvim",aciklama:"takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler."});
