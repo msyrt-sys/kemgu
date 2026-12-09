@@ -29,3 +29,19 @@
 - Yarım saniyelik gecikme kaldırılınca iki tur sırasıyla 10,09 ve
   10,28 ms ölçtü. İki kâhin de 400 ms alt sınırını reddetti.
   Kaynak geri alındı.
+
+## 3. Ext2 sahiplik ve erişim kipi
+
+- `sahiplik <uid:gid> <yol>` ve `kip <000-777> <yol>` ext2 inode
+  niteliklerini günceller. VFS yol çözümünde dizin geçişini ve dosya
+  işlemlerinde sahip, grup ve diğer izinlerini denetler. Ret,
+  kullanıcı sürecine `-13` (EACCES) olarak döner.
+- İki x86 QEMU turunda sahip, grup ve diğer okuma izinleri, yazma
+  reddi, dizin geçişi, yeni dosyanın sahibi ve bir ext2 ELF'inin
+  çalıştırma biti ölçüldü. Konak `debugfs stat` uid/gid ve kipleri
+  doğruladı. İki imaj da `e2fsck -fn` ile temiz çıktı.
+- Kip maskesi denetimi kaldırılınca birim kapısı rc=1, iki QEMU
+  turlarının birleşik kapısı rc=2 verdi. Kâhin korunan dosyayı okumayı
+  yakaladı. Kaynak geri alındı ve kapılar yeniden geçti.
+- ARM açılış kapısı geçti. `calistir_u045_tavan` 945 dosyada sıfır
+  T045 saydı. Derleyici farkı C31-001 bulgular dosyasında.

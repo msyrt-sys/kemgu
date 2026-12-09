@@ -17,12 +17,26 @@ genel yapı Ext2Super {
 
 genel yapı Ext2Inode {
     genel kip: tam32;
+    genel izin: tam32;
+    genel uid: tam64;
+    genel gid: tam64;
     genel boyut: tam64;
     genel veri: Dizi<dtam8>;
     genel sektor_sayisi: tam64;
     genel xattr_bloku: tam64;
     genel degisim: tam64;
     genel bayraklar: tam64;
+}
+
+genel yapı Ext2Kimlik { genel uid: tam64; genel gid: tam64; }
+
+genel işlev ext2_izin(i: Ext2Inode,k: Ext2Kimlik,maske: tam32) -> mantıksal {
+    eğer k.uid<0 veya k.gid<0 veya maske<0 veya maske>7 { ver yanlış; }
+    eğer k.uid==0 { ver (maske&1)==0 veya i.kip==0x4000 veya (i.izin&73)!=0; }
+    değişken kayma: tam32=0;
+    eğer k.uid==i.uid { kayma=6; }
+    değilse eğer k.gid==i.gid { kayma=3; }
+    ver ((i.izin>>kayma)&maske)==maske;
 }
 
 genel yapı Ext2Girdi {
@@ -116,7 +130,8 @@ genel işlev ext2_inode(b: Dizi<dtam8>, ofs: tam32) -> sonuç<Ext2Inode,metin> {
 }
 genel işlev ext_inode(b: Dizi<dtam8>,ofs: tam32,ext4: mantıksal,blok: tam32) -> sonuç<Ext2Inode,metin> {
     eğer değil bayt_sinirda(b,ofs,128) { ver hata("ext2 kisa inode"); }
-    değişken kip: tam32 = oku_le16(b,ofs)&0xf000;
+    değişken mod: tam32 = oku_le16(b,ofs);
+    değişken kip: tam32 = mod&0xf000;
     eğer kip == 0 veya oku_le16(b,ofs+26) == 0 { ver hata("ext2 bos inode"); }
     değişken bayraklar: tam64=oku_le32(b,ofs+32);
     eğer değil ext4 ve (bayraklar&0x80000)!=0 { ver hata("ext2 extent inode"); }
@@ -136,7 +151,9 @@ genel işlev ext_inode(b: Dizi<dtam8>,ofs: tam32,ext4: mantıksal,blok: tam32) -
         xattr=xattr+((oku_le16(b,ofs+118) olarak tam64)<<32);
         eğer (bayraklar&0x40000)!=0 { sektor=sektor*((blok/512) olarak tam64); }
     }
-    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:sektor,xattr_bloku:xattr,degisim:oku_le32(b,ofs+16),bayraklar:bayraklar});
+    değişken uid: tam64=(oku_le16(b,ofs+2) olarak tam64)|((oku_le16(b,ofs+120) olarak tam64)<<16);
+    değişken gid: tam64=(oku_le16(b,ofs+24) olarak tam64)|((oku_le16(b,ofs+122) olarak tam64)<<16);
+    ver tamam(Ext2Inode {kip:kip,izin:mod&4095,uid:uid,gid:gid,boyut:boy,veri:veri,sektor_sayisi:sektor,xattr_bloku:xattr,degisim:oku_le32(b,ofs+16),bayraklar:bayraklar});
 }
 
 genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {
