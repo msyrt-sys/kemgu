@@ -37,3 +37,19 @@ C çıktısında `use of undefined value '@değer'`, self-host çıktısında
 `insertvalue { ptr, ptr } undef, ptr @hiç, 0` satırında `expected ',' as
 start of index list` tanısı var. Sanal konsol dizisinde doluluk bir yapı
 alanı olarak saklandı.
+
+## GOP geçmişi ve yazılımsal tuş tekrarı
+
+Ara takım 10'daki `calistir_x86_erken_gop` üç kez yeniden koştu.
+Return kodları sırasıyla 2, 0 ve 2. `origin/main` üzerindeki
+`0b5838cf` ile alınan tek başına ölçüm de rc=2 verdi.
+
+1280×800 çekiminde tek `x` basışından sonra hedef modelle 240 piksel
+farkı vardı. Aynı çekim `xx` girişiyle modellenince fark sıfırdı.
+Tam ekran geçmiş çizimi sırasında fiziksel bırakma raporu
+işlenmeden tuş tekrar süresi dolabiliyordu. Geçmiş çiziminden
+sonra yalnız izlenen tuş için ilk tekrar penceresi yeniden başlatıldı.
+
+Düzeltme ile 800×600 ve 1280×800 GOP geçmişi ve RGBX RAMFB
+kapıları C ve self-host ile geçti. Mevcut PS/2 ve USB tekrar
+hızı denetimi de iki derleyicide geçti.

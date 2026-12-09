@@ -192,10 +192,10 @@ işlev ke_gecmis_tus(ke: &değişken KabukEkran,satir: SatirDuzenleyici,o: TusHa
     eğer (o.degistirici&1)!=0 ve (o.kod==329 veya o.kod==337) {
         değişken adim: tam32=ke.k.satirlar;
         eğer o.kod==337 { adim=0-adim; }
-        ke_kaydir(ke,satir,adim); ver doğru;
+        ke_kaydir(ke,satir,adim); kt_cizim_sonrasi(o.kod); ver doğru;
     }
     eğer ke.geriye>0 ve (o.unicode!=0 veya o.kod==1 veya o.kod==28 veya o.kod==284 veya o.kod==14 veya kt_kisayol(o)!=0) {
-        ke.geriye=0; konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke);
+        ke.geriye=0; konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke); kt_cizim_sonrasi(o.kod);
     }
     ver yanlış;
 }

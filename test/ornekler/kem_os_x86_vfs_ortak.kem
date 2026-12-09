@@ -484,7 +484,13 @@ işlev ksv_fdleri_birak(b: &değişken KsvBaglam) {
 küresel değişken kt_kod: tam32 = 0;
 küresel değişken kt_unicode: tam32 = 0;
 küresel değişken kt_mod: tam32 = 0;
+sabit KT_ILK_BEKLEME: tam64=50;
 küresel değişken kt_sonraki: tam64 = 0;
+// Tam kare çizilirken giriş kuyruğu işlenmez. Çizim tamamlandıktan sonra
+// fiziksel bırakma raporuna, yazılımsal tekrar üretilmeden önce süre ver.
+çıplak işlev kt_cizim_sonrasi(kod: tam32) {
+    eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME; }
+}
 çıplak işlev kt_hazir() -> mantıksal { ver kt_kod != 0 ve kem_tik_oku() >= kt_sonraki; }
 çıplak işlev kt_izle(o: TusHamOlay) -> mantıksal {
     eğer o.bas == 0 {
@@ -492,7 +498,7 @@ küresel değişken kt_sonraki: tam64 = 0;
     }
     eğer o.kod == kt_kod { ver yanlış; }
     eğer o.unicode > 0 veya o.kod == 14 veya (o.kod >= 327 ve o.kod <= 339) {
-        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+50;
+        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME;
     } değilse { kt_kod=0; }
     ver doğru;
 }
