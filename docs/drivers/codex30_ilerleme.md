@@ -135,3 +135,13 @@
   `base64` ile eşleşti. Hatalı dolguda hedef oluşmadı.
 - İlk SHA-256 tur sabiti değişince iki kâhin de ilk özeti reddetti.
   Kaynak geri alındı.
+
+## 13. Takvim ve tarih
+
+- `takvim [ay yıl]` RTC'nin bugünü ile Pazartesi başlangıçlı ay
+  görünümünü üretir. `tarih -I` ve `tarih +biçim` yıl, ay, gün, saat,
+  dakika, saniye ve yüzde alanlarını destekler.
+- C ve self-host QEMU turları Python `calendar` ile artık yıl 2024'ü,
+  artık yıl olmayan 2100'ü, bugünün işaretini ve biçim hatasını doğruladı.
+  İlk haftanın başlangıcı bir gün kaydırılınca iki kapı da kırmızıya
+  döndü. Kaynak geri alındı.

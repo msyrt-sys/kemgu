@@ -1,3 +1,4 @@
+kullan drivers::zaman::takvim::{ takvim_ay, tarih_bicim };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
 kullan drivers::ses::wav::{ WavPcm, wav_coz };
@@ -5578,6 +5579,32 @@ işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> son
         } }
     } }
 }
+işlev kd_takvim_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken ay: tam64=a.ay olarak tam64; değişken yil: tam64=a.yil olarak tam64;
+        eğer metin_uzunluk(arg)>0 {
+            değişken bos: tam32=kd_bosluk(arg);
+            ay=kd_sayi_arg(kd_bas(arg,bos)); yil=kd_sayi_arg(kd_kalan(arg,bos));
+        }
+        eğer ay<1 veya ay>12 veya yil<1 veya yil>9999 { ver hata("takvim ay/yil araligi"); }
+        eşleş takvim_ay(yil olarak tam32,ay olarak tam32,a) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+            değişken satirlar: Dizi<metin> = xs;
+            için satir: satirlar { ekran_cift_yaz(satir); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken f: metin="%Y-%m-%d %H:%M:%S";
+    eğer bm_esit(arg,"-I") { f="%Y-%m-%d"; }
+    değilse eğer metin_uzunluk(arg)>0 {
+        eğer metin_bayt(arg,0)!=43 { ver hata("tarih [-I|+bicim]"); }
+        f=metin_kes(arg,1,metin_uzunluk(arg)-1);
+    }
+    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{
+        eşleş tarih_bicim(a,f) { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz(v); ver tamam(doğru);} }
+    } }
+}
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -5822,6 +5849,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"kesme") ve bm_esit(arg,"sina") { ver kd_kesme_sina(); }
     eğer bm_esit(cmd,"pci") { kd_pci_tani(); ver tamam(doğru); }
     eğer bm_esit(cmd,"diskler") { kd_diskler(d); ver tamam(doğru); }
+    eğer bm_esit(cmd,"tarih") { ver kd_tarih_komut(arg); }
+    eğer bm_esit(cmd,"takvim") { ver kd_takvim_komut(arg); }
     eğer bm_esit(cmd,"saat") {
         değişken bos: tam32 = kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,bos),"esitle") {
