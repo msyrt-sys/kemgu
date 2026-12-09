@@ -104,3 +104,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   Döngü arayüzü bir ping için iki paket ve 148 bayt kaydetti.
 - Gönderilen paket sütununa alınan paketleri yazan sabotaj, iki kâhini
   kırmızıya döndürdü. Kaynak geri alındı.
+
+## 11 — ARM virtio-blk ve FAT32 yazma
+
+- VirtIO salt okunur ve flush özellikleri uzlaşılıyor. FAT32 her değişiklik
+  grubunu sonraki grubun yazımından önce diske eşitliyor.
+- C ve self-host ile TCG ve KVM üzerinde 8193 baytlık konak dosyası okundu,
+  dönüştürülüp yazıldı ve mtools ile doğrulandı. QMP her turda 22 yazma ve 4
+  flush saydı. Salt okunur diskin SHA-256 özeti değişmedi.
+- Flush kaldırılınca her iki derleyicide QMP 22 yazma ve sıfır flush gösterdi.
+  Kapı kırmızı verdi.

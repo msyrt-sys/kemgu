@@ -58,19 +58,23 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mant�
     }
     değişken asama: tam32 = 0;
     iken asama<4 {
+        değişken yazildi: mantıksal = yanlış;
         için s: p {
             eğer s.asama==asama {
                 değişken i: tam32=0;
                 iken i<512 { vblk_data_yaz(i,dizi_al(s.veri,i)); i=i+1; }
                 eğer vblk_yaz(base,k.bolum.bas+s.lba)!=0 { ver hata("FAT32 yazma"); }
+                yazildi=doğru;
             }
         }
+        eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }
         asama=asama+1;
     }
     ver tamam(doğru);
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eğer vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
@@ -961,7 +965,7 @@ işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
         değişken eski: KabukBag=dizi_al(d.baglar,d.kok);
         eski.yazilabilir=yanlış; eski.kayit.kok=yanlış; dizi_yaz(d.baglar,d.kok,eski);
     }
-    d.kok=no; yeni.yazilabilir=doğru; yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
+    d.kok=no; yeni.yazilabilir=değil vblk_salt_okunur(); yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
     güvensiz { kv_ev_sira=no+1; }
     d.cwd="/"; kd_bag_degisti(); ver doğru;
 }
