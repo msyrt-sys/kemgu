@@ -554,6 +554,14 @@ _test_dalga30_birim: $(BUILD)/codegen$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_ru
 		bash otomasyon/chatgpt/dogrula.sh "tests/drivers/$${dosya}_test.kem" || rc=1; \
 	done; exit $$rc
 
+DALGA32_X86 ?= ext3
+.PHONY: calistir_dalga32_x86 _calistir_dalga32_x86
+calistir_dalga32_x86:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga32_x86
+
+_calistir_dalga32_x86: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga32_x86.sh "$(DALGA32_X86)"
+
 DALGA31_X86 ?= kullanici
 .PHONY: calistir_dalga31_x86 _calistir_dalga31_x86
 calistir_dalga31_x86:

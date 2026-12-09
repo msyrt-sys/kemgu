@@ -2,6 +2,8 @@
 kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, oku_le16, oku_le32 };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 
+genel yapı Ext3Yama { genel hedef: tam64; genel kaynak: tam64; genel kacis: mantıksal; }
+
 genel yapı Ext2Super {
     genel blok_boyu: tam32;
     genel ilk_blok: tam64;
@@ -13,6 +15,8 @@ genel yapı Ext2Super {
     genel dosya_turu: mantıksal;
     genel ext4: mantıksal;
     genel tanimlayici_boyu: tam32;
+    genel ext3_gunluk: tam64;
+    genel ext3_yamalar: seçimlik<Dizi<Ext3Yama>>;
 }
 
 genel yapı Ext2Inode {
@@ -46,12 +50,15 @@ genel yapı Ext2Girdi {
 }
 
 genel işlev ext2_super(b: Dizi<dtam8>, disk_boyu: tam64) -> sonuç<Ext2Super,metin> {
-    ver ext_super(b,disk_boyu,yanlış);
+    ver ext_super(b,disk_boyu,2);
+}
+genel işlev ext3_super(b: Dizi<dtam8>, disk_boyu: tam64) -> sonuç<Ext2Super,metin> {
+    ver ext_super(b,disk_boyu,3);
 }
 genel işlev ext4_super(b: Dizi<dtam8>, disk_boyu: tam64) -> sonuç<Ext2Super,metin> {
-    ver ext_super(b,disk_boyu,doğru);
+    ver ext_super(b,disk_boyu,4);
 }
-işlev ext_super(b: Dizi<dtam8>, disk_boyu: tam64, ext4: mantıksal) -> sonuç<Ext2Super,metin> {
+işlev ext_super(b: Dizi<dtam8>, disk_boyu: tam64, tur: tam32) -> sonuç<Ext2Super,metin> {
     eğer değil bayt_sinirda(b,0,1024) veya oku_le16(b,56)!=0xef53 { ver hata("ext2 super blok imzasi"); }
     değişken boy_us: tam64=oku_le32(b,24);
     değişken surum: tam64=oku_le32(b,76);
@@ -59,11 +66,19 @@ işlev ext_super(b: Dizi<dtam8>, disk_boyu: tam64, ext4: mantıksal) -> sonuç<E
     eğer oku_le32(b,28)!=boy_us veya oku_le32(b,36)!=oku_le32(b,32) { ver hata("ext2 desteklenmeyen ozellik"); }
     değişken uyumsuz: tam64=oku_le32(b,96);
     değişken salt: tam64=oku_le32(b,100);
+    değişken ext4: mantıksal=tur==4;
+    değişken gunluk: tam64=0;
     eğer ext4 {
         // Filetype, extent, 64bit, flex_bg. RECOVER açıksa günlük yeniden oynatılmalıdır.
         eğer (uyumsuz&0x40)==0 veya (uyumsuz&0xfffffd3d)!=0 veya (salt&0xfffffb84)!=0 {
             ver hata("ext4 desteklenmeyen ozellik veya oynatilmamis gunluk");
         }
+    } değilse eğer tur==3 {
+        eğer (oku_le32(b,92)&4)==0 veya (uyumsuz&0xfffffff9)!=0 veya (salt&0xfffffff8)!=0
+            veya oku_le32(b,228)!=0 { ver hata("ext3 desteklenmeyen ozellik"); }
+        değişken no: tam64=oku_le32(b,224);
+        eğer no<1 veya no>oku_le32(b,0) { ver hata("ext3 gunluk inode"); }
+        eğer (uyumsuz&4)!=0 { gunluk=no; }
     } değilse eğer (oku_le32(b,92)&4)!=0 veya (uyumsuz&4294967293)!=0 veya (salt&4294967288)!=0 {
         ver hata("ext2 desteklenmeyen ozellik");
     }
@@ -96,7 +111,8 @@ işlev ext_super(b: Dizi<dtam8>, disk_boyu: tam64, ext4: mantıksal) -> sonuç<E
         ver hata("ext2 grup sayisi");
     }
     ver tamam(Ext2Super {blok_boyu:boy,ilk_blok:ilk,blok_sayisi:bloklar,inode_sayisi:inodelar,
-        grup_blok:gb,grup_inode:gi,inode_boyu:ib,dosya_turu:(uyumsuz&2)!=0,ext4:ext4,tanimlayici_boyu:tanim});
+        grup_blok:gb,grup_inode:gi,inode_boyu:ib,dosya_turu:(uyumsuz&2)!=0,ext4:ext4,tanimlayici_boyu:tanim,
+        ext3_gunluk:gunluk,ext3_yamalar:hiç});
 }
 
 // Tanımlayıcı ve inode adresleri, dosya sistemi başlangıcına göre bayt ofsetidir.

@@ -13,13 +13,14 @@ kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_butces
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_izin, ext2_super, ext4_super };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
+kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, ext3_imza_bayti };
 kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi_sahip, ext2_dizin_isle_sahip, ext2_nitelik_yaz };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
 
 // ext2 I/O katmanı bölüm sınırını sektör okumalarından önce uygular.
-yapı KvExt2Aygit { disk: KabukDisk; indeks: tam32; bas: tam64; adet: tam64; }
+yapı KvExt2Aygit { disk: KabukDisk; indeks: tam32; bas: tam64; adet: tam64; blok_boyu: tam32; yamalar: seçimlik<Dizi<Ext3Yama>>; }
 
 işlev kv_ext2_oku(a: &değişken KvExt2Aygit,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken kapasite: tam64 = a.adet*512;
@@ -39,14 +40,29 @@ işlev kv_ext2_oku(a: &değişken KvExt2Aygit,ofs: tam64,n: tam32) -> sonuç<Diz
 işlev kv_ext2_baglami(a: &değişken KvExt2Aygit) -> tam64 {
     güvensiz { ver (a olarak *KvExt2Aygit) olarak tam64; }
 }
-işlev kv_ext2_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+işlev kv_ext2_ham_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     güvensiz { değişken p: *KvExt2Aygit = alan olarak *KvExt2Aygit;
         değişken a: KvExt2Aygit = *p;
         ver kv_ext2_oku(&değişken a,ofs,n);
     }
 }
+işlev kv_ext2_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz {
+        değişken p: *KvExt2Aygit=alan olarak *KvExt2Aygit;
+        değişken a: KvExt2Aygit=*p;
+        eşleş a.yamalar {
+            hiç=>{ver kv_ext2_oku(&değişken a,ofs,n);}
+            değer(ys)=>{ver ext3_yamali_oku(alan,kv_ext2_ham_okuyucu,ys,a.blok_boyu,ofs,n);}
+        }
+    }
+}
+işlev kv_ext2_ham_aygit(d: &değişken KabukDisk,indeks: tam32,bas: tam64,adet: tam64) -> KvExt2Aygit {
+    ver KvExt2Aygit {disk:*d,indeks:indeks,bas:bas,adet:adet,blok_boyu:0,yamalar:hiç};
+}
 işlev kv_ext2_aygit(d: &değişken KabukDisk,k: KabukBag) -> KvExt2Aygit {
-    ver KvExt2Aygit {disk:*d,indeks:k.indeks,bas:k.bolum.bas,adet:k.bolum.adet};
+    değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,k.indeks,k.bolum.bas,k.bolum.adet);
+    eşleş k.ext2 { hiç=>{} değer(s)=>{a.blok_boyu=s.blok_boyu; a.yamalar=s.ext3_yamalar;} }
+    ver a;
 }
 // C31-001: C ve öz derleyici için çağıranın değişken başvuru türü kullanılır.
 işlev kv_kimlik(d: &değişken KabukDisk) -> Ext2Kimlik { ver Ext2Kimlik {uid:d.uid olarak tam64,gid:d.gid olarak tam64}; }

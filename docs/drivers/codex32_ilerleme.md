@@ -53,3 +53,20 @@
   hızlı yeniden iletimi ve zaman aşımını doğruladı. Eşiği dördüncü
   kopya ACK'ye kaydıran sabotaj birim kapısını çıkış 5 ile durdurdu.
   Kaynak geri alındı. SACK pcap kapısı iki derleyicide yeniden geçti.
+
+## 4. ext3 günlüğünün salt okunur oynatılması
+
+- `bagla ext3 <bölüm> /mnt/<ad>` iç JBD günlüğünün kesinleşmiş
+  işlemlerini bellekte uygular. Normal dosya okumaları, dizinler ve
+  ELF yükleme aynı oynatılmış blok görünümünü kullanıyor.
+- `mke2fs -t ext3` ve `debugfs journal_write` ile hazırlanan iki x86
+  turunda dizin adı ve veri değişikliği göründü. İptal edilen blok ham
+  içeriğini korudu, eksik işlem atıldı ve ELF oynatılmış dizgiyi bastı.
+  Bozuk JBD imzası ve yazma denemesi reddedildi.
+- Konak `debugfs journal_run` ve `e2fsck -fn` temiz kopyayı doğruladı.
+  Bağlama öncesi ve kapatma sonrası GPT disk SHA-256 değerleri eşitti.
+  `calistir_dalga32_x86 DALGA32_X86=ext3`, `calistir_kem_os_arm` ve
+  `ext2_buyuk_test.kem` geçti.
+- İptal kayıtlarının uygulanması kaldırılınca hem C hem öz derleyiciyle
+  QEMU yanlış `hata` içeriğini gördü. Kaynak geri alındı. ELF doğrulaması
+  eklendikten sonra iki QEMU turu yeniden geçti.
