@@ -528,7 +528,10 @@ küresel değişken kd_icerik_surumu: tam64=0;
 işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birlestir(s," "),tam_metin(v)); }
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
-    eşleş k.ext2 { değer(s) => { ver hata("ext2 salt okunur"); } hiç => { } }
+    eşleş k.ext2 { değer(s) => {
+        eğer değil k.yazilabilir veya k.kesik { ver hata("ext2 salt okunur"); }
+        ver tamam(doğru);
+    } hiç => { } }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eğer y.indeks == d.kok ve değil k.kayit.kok ve değil k.yazilabilir {
         ver hata("acilis bolumu bilinmiyor; kok salt okunur");
