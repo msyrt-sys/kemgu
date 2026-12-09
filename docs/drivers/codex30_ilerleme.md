@@ -124,3 +124,14 @@
 - C ve self-host QEMU kapıları parça sınırına denk gelen CRLF dahil
   bu durumları doğruladı. Son LF'si olmayan satırın yürütülmesi
   kaldırılınca iki konuk da son satırı atladı. Kaynak geri alındı.
+
+## 12. SHA-256, MD5 ve Base64
+
+- `ozet sha256|md5 <dosya>` özet satırı üretir. `base64 kodla|coz
+  <dosya> [hedef]` baytlarla çalışır ve yazmadan önce dolguyu denetler.
+  Komutlar mevcut kabuk dosya okuma sınırını kullanır (64 KiB).
+- C ve self-host QEMU turlarında boş ve ikili dosya özetleri `sha256sum`
+  ve `md5sum` ile eşleşti. Base64 çıktısı ve çözülen FAT dosyası GNU
+  `base64` ile eşleşti. Hatalı dolguda hedef oluşmadı.
+- İlk SHA-256 tur sabiti değişince iki kâhin de ilk özeti reddetti.
+  Kaynak geri alındı.

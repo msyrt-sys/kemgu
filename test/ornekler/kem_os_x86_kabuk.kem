@@ -1,3 +1,4 @@
+kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
 kullan drivers::ses::wav::{ WavPcm, wav_coz };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi };
@@ -5540,6 +5541,43 @@ işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     } }
 }
 
+işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken tur: metin=kd_bas(arg,bos);
+    değişken kalan: metin=kd_kalan(arg,bos);
+    değişken ad: metin=kalan; değişken hedef: metin="";
+    eğer b64 {
+        eğer değil bm_esit(tur,"kodla") ve değil bm_esit(tur,"coz") ve değil bm_esit(tur,"çöz") { ver hata("base64 kodla|coz <dosya> [hedef]"); }
+        değişken i: tam32=kd_bosluk(kalan);
+        ad=kd_bas(kalan,i); hedef=kd_kalan(kalan,i);
+    } değilse eğer değil bm_esit(tur,"sha256") ve değil bm_esit(tur,"md5") { ver hata("ozet sha256|md5 <dosya>"); }
+    eğer metin_uzunluk(ad)==0 { ver hata("girdi dosyasi gerekli"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(src)=>{
+            eşleş kd_icerik(d,src) { hata(e)=>{ver hata(e);} tamam(veri)=>{
+                eğer değil b64 {
+                    değişken h: metin="";
+                    eğer bm_esit(tur,"sha256") { h=ozet_sha256(veri); } değilse { h=ozet_md5(veri); }
+                    ekran_cift_yaz(metin_birlestir(metin_birlestir(h,"  "),ad)); ver tamam(doğru);
+                }
+                değişken cikti: Dizi<dtam8> = [];
+                eğer bm_esit(tur,"kodla") { cikti=ozet_b64_kodla(veri); }
+                değilse { eşleş ozet_b64_coz(veri) { hata(e)=>{ver hata(e);} tamam(v)=>{cikti=v;} } }
+                eğer metin_uzunluk(hedef)==0 {
+                    için c: cikti { ekran_cift_bayt(c olarak tam32); }
+                    ver tamam(doğru);
+                }
+                eğer dizi_boyut(cikti)>65536 { ver hata("base64 cikti dosya siniri"); }
+                eşleş kd_mutlak(d.cwd,hedef) { hata(e)=>{ver hata(e);} tamam(h)=>{
+                    eşleş kd_yol(d,h) { hata(e)=>{ver hata(e);} tamam(dst)=>{
+                        eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
+                        ver kd_kayit_yaz(d,dst,cikti);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -5576,6 +5614,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         değişken alt: metin=kd_kalan(arg,kd_bosluk(arg));
         eğer bm_esit(kd_bas(alt,kd_bosluk(alt)),"sunucu") { ver ag_dns_s_kur(d,kd_kalan(alt,kd_bosluk(alt))); }
     }
+    eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver kd_gzip_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
