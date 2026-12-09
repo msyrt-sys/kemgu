@@ -11,6 +11,18 @@ from surec_elf import derle
 from surec_imaj import imajlar
 
 
+HATA_UCU = """// Kapı, iki çıktı akışının sırasını kullanıcı kipinden ayırt eder.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    sis_bayt_yaz(1,65);
+    sis_bayt_yaz(2,66);
+    sis_bayt_yaz(1,67);
+    sis_bayt_yaz(2,68);
+    sis_bayt_yaz(2,10);
+    ver 0;
+}
+"""
+
+
 def referans(w):
     konak = w / 'konak'
     konak.mkdir()
@@ -29,8 +41,9 @@ def referans(w):
 def kos(w):
     bek = referans(w)
     programlar = {}
-    for ad, yol in [('hatucu', 'tests/drivers/uygulama/hatucu.kem'),
-                    ('kedi', 'test/kullanici/kedi.kem')]:
+    kaynak = w / 'hatucu.kem'
+    kaynak.write_text(HATA_UCU)
+    for ad, yol in [('hatucu', kaynak), ('kedi', Path('test/kullanici/kedi.kem'))]:
         elf = w / f'{ad}.elf'
         derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path(yol), elf)
         programlar[elf.name] = elf.read_bytes()
