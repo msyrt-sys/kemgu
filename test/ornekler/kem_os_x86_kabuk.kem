@@ -1,4 +1,5 @@
-kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yerel };
+kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yerel };
 kullan drivers::ag::icmp6::{ Ip6Komsu, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
@@ -2406,7 +2407,7 @@ işlev ag_al() {
             ag_profil_rx=ag_profil_rx+simdi-bas; bas=simdi;
         }
         // Yeni veri veya ACK'den doğan gönderim, bir sonraki kesmeyi beklemesin.
-        ag_tcp_adim();
+        ag_tcp_adim(); ag_ip6_slaac_adim();
         eğer ag_profil_acik { ag_profil_tcp=ag_profil_tcp+bm_tsc_oku()-bas; }
     }
 }
@@ -3264,6 +3265,71 @@ küresel değişken ag_ip6_hedef_alt: dtam64 = 0;
 küresel değişken ag_ip6_es_mac: tam64 = 0;
 küresel değişken ag_ip6_kimlik: tam32 = 0;
 
+// Ethernet arayüzü için bir özerk /64 ön ek tutulur.
+küresel değişken ag_ip6_onek: dtam64 = 0;
+küresel değişken ag_ip6_slaac_mac: tam64 = 0;
+küresel değişken ag_ip6_aday_son: tam64 = 0;
+küresel değişken ag_ip6_gecerli_son: tam64 = 0;
+küresel değişken ag_ip6_tercih_son: tam64 = 0;
+
+işlev ag_ip6_slaac_adim() {
+    güvensiz {
+        eğer ag_ip6_onek==0 { ver; }
+        değişken simdi: tam64=ag_us();
+        eğer ag_ip6_slaac_mac!=ag_mac veya simdi>=ag_ip6_gecerli_son {
+            ag_ip6_onek=0;
+        }
+        eğer ag_ip6_aday_son!=0 ve simdi>=ag_ip6_aday_son { ag_ip6_aday_son=0; }
+    }
+}
+
+işlev ag_ip6_ra_al(rx: Dizi<dtam8>,n: tam32,tx: Dizi<dtam8>,yerel: Ip6Adres) {
+    güvensiz {
+        eşleş slaac_ra_oku(rx,n,yerel) {
+            hiç => { }
+            değer(k) => {
+                değişken simdi: tam64=ag_us();
+                değişken gecerli: tam64=k.gecerli*1000000;
+                eğer ag_ip6_slaac_mac==ag_mac ve ag_ip6_onek==k.ust ve ag_ip6_gecerli_son>simdi {
+                    değişken kalan: tam64=ag_ip6_gecerli_son-simdi;
+                    // RFC 4862 §5.5.3(e): kısa ilan, geçerli adresi aniden düşürmez.
+                    eğer gecerli>7200000000 veya gecerli>kalan { ag_ip6_gecerli_son=simdi+gecerli; }
+                    değilse eğer kalan>7200000000 { ag_ip6_gecerli_son=simdi+7200000000; }
+                    ag_ip6_tercih_son=simdi+k.tercih*1000000;
+                    ver;
+                }
+                eğer gecerli==0 { ver; }
+                değişken aday: Ip6Adres=Ip6Adres {ust:k.ust,alt:yerel.alt};
+                değişken belirsiz: Ip6Adres=Ip6Adres {ust:0,alt:0};
+                değişken boy: tam32=icmp6_komsu_sor(tx,ag_mac,belirsiz,aday);
+                eğer ag_dizi_gonder(tx,boy)<0 { ver; }
+                ag_ip6_slaac_mac=ag_mac;
+                ag_ip6_onek=k.ust;
+                ag_ip6_aday_son=simdi+1000000;
+                ag_ip6_gecerli_son=simdi+gecerli;
+                ag_ip6_tercih_son=simdi+k.tercih*1000000;
+            }
+        }
+    }
+}
+
+işlev ag_ip6_aday_catisti(rx: Dizi<dtam8>,n: tam32,kuresel: Ip6Adres) -> mantıksal {
+    güvensiz {
+        eğer ag_ip6_aday_son==0 veya kuresel.ust==0 veya eth_mac(rx,6)==ag_mac { ver yanlış; }
+        eşleş icmp6_komsu_oku(rx,n) {
+            hiç => { ver yanlış; }
+            değer(k) => {
+                eğer ip6_esit(k.hedef,kuresel) ve (k.tur==136 veya ip6_belirsiz(ip6_adres_oku(rx,22))) {
+                    ag_ip6_onek=0;
+                    ag_ip6_aday_son=0;
+                    ver doğru;
+                }
+                ver yanlış;
+            }
+        }
+    }
+}
+
 işlev ag_ip6_komsuyu_al(rx: Dizi<dtam8>,n: tam32,kaynak: Ip6Adres,yerel_bir: mantıksal) {
     güvensiz {
         eğer ag_ip6_bekleme!=1 veya değil yerel_bir veya kaynak.ust!=ag_ip6_hedef_ust veya kaynak.alt!=ag_ip6_hedef_alt { ver; }
@@ -3288,12 +3354,20 @@ işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
         eğer ip6_coklu(alici) { beklenen=ip6_coklu_mac(alici); }
         eğer eth_mac(rx,0)!=beklenen { ver; }
         değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
+        değişken kuresel: Ip6Adres=Ip6Adres {ust:ag_ip6_onek,alt:yerel.alt};
+        eğer ag_ip6_slaac_mac!=ag_mac { kuresel.ust=0; }
         değişken yerel_bir: mantıksal=ip6_esit(alici,yerel);
+        değişken kuresel_hazir: mantıksal=kuresel.ust!=0 ve ag_ip6_aday_son==0 ve ag_us()<ag_ip6_gecerli_son;
+        değişken kuresel_bir: mantıksal=kuresel_hazir ve ip6_esit(alici,kuresel);
         değişken tur: tam32=ag_b8(rx,54);
         değişken boy: tam32=0;
-        eğer tur==135 { boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,yerel); }
-        değilse eğer tur==136 { ag_ip6_komsuyu_al(rx,n,ip6_adres_oku(rx,22),yerel_bir); }
-        değilse eğer tur==128 ve yerel_bir { boy=icmp6_yanki_yanit(rx,yuk,tx,ag_mac,yerel); }
+        eğer tur==134 { ag_ip6_ra_al(rx,n,tx,yerel); ver; }
+        eğer (tur==135 veya tur==136) ve ag_ip6_aday_catisti(rx,n,kuresel) { ver; }
+        eğer tur==135 {
+            boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,yerel);
+            eğer boy==0 ve kuresel_hazir { boy=icmp6_komsu_yanit(rx,n,tx,ag_mac,kuresel); }
+        } değilse eğer tur==136 { ag_ip6_komsuyu_al(rx,n,ip6_adres_oku(rx,22),yerel_bir); }
+        değilse eğer tur==128 ve (yerel_bir veya kuresel_bir) { boy=icmp6_yanki_yanit(rx,yuk,tx,ag_mac,alici); }
         değilse eğer tur==129 ve yerel_bir ve ag_ip6_bekleme==3 ve yuk==16 {
             değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
             eğer kaynak.ust==ag_ip6_hedef_ust ve kaynak.alt==ag_ip6_hedef_alt ve eth_mac(rx,6)==ag_ip6_es_mac ve
@@ -3612,6 +3686,25 @@ işlev ag_istatistik() -> sonuç<mantıksal,metin> {
         ver tamam(doğru);
     }
 }
+işlev ag_adres() -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer ag_l3_alan==0 veya ag_bar==0 { ver hata("ag arayuzu yok"); }
+        değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
+        eğer (*l).ip!=0 {
+            değişken satir: metin=metin_birlestir("IPv4 ",ag_ip_metin((*l).ip));
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(satir,"/"),tam_metin((*l).onek olarak tam64)));
+        }
+        değişken y: Ip6Adres=ip6_yerel(ag_mac);
+        ekran_cift_yaz(metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(y)),"/64"));
+        eğer ag_ip6_onek!=0 ve ag_ip6_aday_son==0 {
+            y.ust=ag_ip6_onek;
+            değişken s: metin=metin_birlestir(metin_birlestir("IPv6 ",ip6_metin(y)),"/64");
+            eğer ag_us()>=ag_ip6_tercih_son { s=metin_birlestir(s," tercih disi"); }
+            ekran_cift_yaz(s);
+        }
+        ver tamam(doğru);
+    }
+}
 işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
     güvensiz {
         eğer bm_esit(arg,"istatistik") { ver ag_istatistik(); }
@@ -3621,6 +3714,7 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
         }
         eğer ag_bar==0 { ver hata("ag arayuzu yok"); }
         ag_al();
+        eğer bm_esit(arg,"adres") { ver ag_adres(); }
         eğer bm_esit(arg,"dns temizle") {
             ag_dns_on_son=0;
             ekran_cift_yaz("DNS ONBELLEK BOS");

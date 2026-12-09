@@ -20,3 +20,14 @@
   zaman aşımı verdi.
 - Kimlik karşılaştırması çıkarıldığında iki QEMU konuğu yanlış yanıtı
   kabul etti. İki kapı da kırmızıya döndü. Kaynak geri alındı.
+
+## 3. SLAAC ve ag adres
+
+- Yerel Router Advertisement içindeki özerk /64 ön ek ve MAC'ten türetilen
+  arayüz tanıtıcısı küresel adresi oluşturur. Adres, DAD geçene kadar
+  kullanılmaz. `ag adres` IPv4, bağlantı-yerel IPv6 ve hazır SLAAC adresini
+  gösterir.
+- İki QEMU konuğunda /63 ilanı reddedildi, çakışan adres kaldırıldı ve
+  sonraki geçerli /64 adresi Echo isteğine yanıt verdi.
+- /64 denetimi çıkarıldığında iki konuğun pcap kaydında /63 adresi için
+  DAD görüldü. İki kapı da kırmızıya döndü. Kaynak geri alındı.

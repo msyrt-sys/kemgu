@@ -5,7 +5,7 @@ import struct
 import sys
 from time import monotonic
 
-from ag_arac_kahin import MAC
+from ag_arac_kahin import MAC, komut
 from ag_es import ES_MAC, EthernetEs, ethernet, saglama
 from dalga12_kahin import boot, wait_for
 from pcap_oku import cerceve_oku, pcap_kayitlari
@@ -63,6 +63,47 @@ def ping(c, hat, konuk, es, gecerli):
         assert b'HATA ping6 yanki zaman asimi' in seri, seri
 
 
+def ra(hat, es, onek, uzunluk):
+    bas = struct.pack('!BBHBBHII', 134, 0, 0, 64, 0, 180, 0, 0)
+    bilgi = struct.pack('!BBBBIII16s', 3, 4, uzunluk, 0xc0, 3600, 900, 0, onek)
+    h = IPv6Address('ff02::1').packed
+    hat.gonder(icmp6_frame(bytes.fromhex('333300000001'), ES_MAC, es, h, 255, bas + bilgi))
+
+
+def slaac(c, hat, konuk, es):
+    komut(c, 'ag ayarla 192.0.2.2/24 192.0.2.1')
+    adresler = komut(c, 'ag adres')
+    assert b'IPv4 192.0.2.2/24\n' in adresler
+    assert f'IPv6 {IPv6Address(konuk)}/64\n'.encode() in adresler
+    assert adresler.count(b'IPv6 ') == 1, adresler
+
+    ra(hat, es, IPv6Address('2001:db8:0:bad::').packed, 63)
+    onek = IPv6Address('2001:db8:0:cafe::').packed
+    aday = onek[:8] + konuk[8:]
+    ra(hat, es, onek, 64)
+    ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
+    assert ns.ip_kaynak == bytes(16) and ns.yuk[8:] == aday, ns
+    na = bytes((136, 0, 0, 0, 0x20, 0, 0, 0)) + aday + bytes((2, 1)) + ES_MAC
+    hat.gonder(icmp6_frame(bytes.fromhex('333300000001'), ES_MAC, aday,
+                          IPv6Address('ff02::1').packed, 255, na))
+    wait_for(c.p, lambda: int.from_bytes(c.mem(c.symbols['ag_ip6_aday_son'], 8), 'little') == 0, seconds=5)
+    assert komut(c, 'ag adres').count(b'IPv6 ') == 1, 'DAD çakışması adresi kaldırmadı'
+
+    onek = IPv6Address('2001:db8:1234:56::').packed
+    adres = onek[:8] + konuk[8:]
+    ra(hat, es, onek, 64)
+    ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
+    assert ns.ip_kaynak == bytes(16) and ns.yuk[8:] == adres, ns
+    wait_for(c.p, lambda: int.from_bytes(c.mem(c.symbols['ag_ip6_aday_son'], 8), 'little') == 0, seconds=5)
+    assert f'IPv6 {IPv6Address(adres)}/64\n'.encode() in komut(c, 'ag adres')
+    uzak = onek[:-1] + bytes((1,))
+    echo = struct.pack('!BBHHH', 128, 0, 0, 55, 1) + b'SLAAC'
+    hat.gonder(icmp6_frame(MAC, ES_MAC, uzak, adres, 64, echo))
+    yanit = paket_al(hat, lambda paket: paket.icmp_tur == 129)
+    assert (yanit.ip_kaynak, yanit.ip_hedef, yanit.yuk[4:]) == (adres, uzak, echo[4:])
+    return adres
+
+
 def kos(w):
     usb, nvme, sata = imajlar(w, {})
     konuk, es = yerel(MAC), yerel(ES_MAC)
@@ -101,12 +142,16 @@ def kos(w):
             hat.gonder(icmp6_frame(MAC, ES_MAC, es, konuk, 64, echo))
             yansima = paket_al(hat, lambda paket: paket.icmp_tur == 129)
             assert yansima.yuk[4:] == echo[4:] and yansima.ip_hedef == es
+            adres = slaac(c, hat, konuk, es)
     with pcap.open('rb') as f:
         pcap6 = [p for p in pcap_kayitlari(f) if p.tur == 0x86dd]
     assert sum(p.icmp_tur == 135 and p.kaynak == ES_MAC for p in pcap6) == 4
     assert [p.yuk for p in pcap6 if p.icmp_tur == 136 and p.kaynak == MAC] == [cevap.yuk, dad.yuk]
     assert sum(p.icmp_tur == 128 and p.kaynak == MAC for p in pcap6) == 2
-    assert sum(p.icmp_tur == 129 and p.kaynak == MAC for p in pcap6) == 1
+    assert sum(p.icmp_tur == 129 and p.kaynak == MAC for p in pcap6) == 2
+    assert sum(p.icmp_tur == 134 and p.kaynak == ES_MAC for p in pcap6) == 3
+    assert sum(p.icmp_tur == 135 and p.kaynak == MAC and p.ip_kaynak == bytes(16) for p in pcap6) == 2
+    print(f'SLAAC {IPv6Address(adres)}/64: /63 reddi, DAD çakışma ve olumlu Echo onaylandı', flush=True)
     print(f'IPv6 {IPv6Address(konuk)}: NDP, DAD, ping6, yanlış Echo kimliği ve tek baytlı dolgu geçti', flush=True)
 
 
