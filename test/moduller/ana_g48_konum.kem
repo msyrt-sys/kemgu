@@ -1,0 +1,4 @@
+// [G48] Ice aktarilan modulun govde tanisi (T001 g48_mod.kem:3:5) ana dosyanin adiyla DEGIL
+// modulun adiyla basilir. Satir/sutun zaten modulden geliyordu; dosya adi da artik oradan.
+kullan g48_mod::{ g48_f };
+işlev main() -> tam32 { ver g48_f(); }
