@@ -13,3 +13,10 @@
 - Taban profilinin %98,8'i kabuğun `hlt` sonrasındaki dönüş adresine düştü. Bu adres ağ işleme süresini değil, zamanlayıcı kesmesinin uyandırdığı beklemeyi gösterir. TCP yeni bir gönderim yayımladıktan sonra kabuk bir kez 500 µs içinde yeniden yoklar. İlerleme yoksa kesme bekler.
 - C ve e1000 QEMU, üçer bağımsız aktarım. Taban 14,467 / 14,456 / 14,497 sn. Yeni yol 4,530 / 4,511 / 4,528 sn. Medyan süre %68,7 azaldı, aktarım hızı 4,424 → 14,133 MiB/s oldu. Self-host yeni yol 5,414 sn sürdü. 64 MiB tel SHA-256, paket sırası ve kaynak sayaçları her turda doğrulandı.
 - Yalnız hazır grup bütçesi dolunca yeniden yoklayan iki ara deney 4,41–4,42 MiB/s verdi. Bu denemeler teslim edilen uygulamaya dahil edilmedi.
+- Beklemeyi geri getiren C ikilisi aynı tel denetimlerinden geçti ve 14,485 sn ile 12,25 sn'lik süre kapısında kırmızı verdi.
+
+## Bölüm 3 — FAT32 ve kabuk kopyası
+
+- x86 UEFI `cp`, 64 MiB'a kadar dosyalar için mevcut doğrudan FAT32 yolunu kullanır. QEMU USB kaynağından SATA hedefi oluşturuldu. Eş kaynak/hedef ve yazma izni reddi, çerçeve iadesi, bağımsız SHA-256 ve `fsck.fat` sınandı.
+- C USB okuması tabanda 0,164 / 0,215 / 0,224 sn, yeni ikilide 0,257 / 0,233 / 0,163 sn sürdü. Profil kaydında girdi bekleyişi baskındı ve QEMU BOT izlemi iki ikilide de okumanın çoğunu 64 KiB istekler olarak gösterdi. Okumada %15 kazanım doğrulanmadı.
+- C ile başarılı kabuk kopyaları 559,8 / 397,7 / 457,8 ms sürdü. Self-host kopyası 1298,6 ms sürdü. Taban ikilisi 64 MiB kopyalarını boyut sınırında reddetti. Süre farkı, aynı işlemin hızlanması olarak yorumlanamaz.

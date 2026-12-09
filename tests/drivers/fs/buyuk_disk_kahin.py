@@ -14,6 +14,7 @@ from dalga12_fat import Fat
 from dalga12_imaj import Parti
 from dalga12_kahin import boot, fsck, wait_for
 from fat_yazici import hazirla
+from kabuk_gecikme import olc
 from surec_imaj import usb_hazirla
 from surec_kahin import SurecConsole
 
@@ -111,7 +112,29 @@ def fat_girdileri(part, degisiklikler, yeni):
             f.write(struct.pack('<I', son if yeni else eski))
 
 
-def kos(w, yalniz_usb=False, zincir_kapisi=False):
+def profil_bitis(c, dosya):
+    c.run('profil durdur')
+    rapor = []
+    c.run('profil oku', rapor.append)
+    dosya.write_bytes(rapor[0])
+
+
+def kabuk_kopyala(c, w, beklenen_hata=None):
+    kaynak = '/diskler/usb1p1/BUYUK.BIN'
+    hedef = '/diskler/sata0p1/KOPYA.BIN'
+    c.run(f'cp {kaynak} {hedef}', b'HATA bolum salt okunur\n')
+    c.run('bagla --yazilabilir sata0p1')
+    c.run(f'cp {kaynak} {kaynak}', b'HATA kaynak ve hedef ayni\n')
+    bos = c.bos_cerceve()
+    c.run('profil baslat')
+    ms = olc(c, f'cp {kaynak} {hedef}', beklenen_hata or b'')
+    assert c.bos_cerceve() == bos, 'cp çerçeveleri geri verilmedi'
+    profil_bitis(c, w/'fat-cp.seri')
+    print(f'FAT32 KABUK cp 64 MiB {ms:.1f} ms', flush=True)
+    c.run('sync')
+
+
+def kos(w, yalniz_usb=False, zincir_kapisi=False, profil=False, cp=False, cp_hata=False):
     usb = usb_hazirla(w, {'buyuk.elf': (w/'buyuk.elf').read_bytes()})
     sata, nvme, usb2 = (buyuk_bolum(w/f'B16-{ad}.img') for ad in ('sata', 'nvme', 'usb'))
     aygitlar = AYGITLAR[2:] if yalniz_usb else AYGITLAR
@@ -132,6 +155,8 @@ def kos(w, yalniz_usb=False, zincir_kapisi=False):
             if not yalniz_usb:
                 komut(c, kip, AYGITLAR[:2])
                 assert c.bos_cerceve() == bos, (kip, 'iki akışın çerçeveleri')
+            if profil and kip == 'oku':
+                c.run('profil baslat')
             komut(c, kip, AYGITLAR[2:])
             assert c.bos_cerceve() == bos, (kip, 'USB akışının çerçeveleri')
             sonra = sayac(q, alan)
@@ -140,6 +165,10 @@ def kos(w, yalniz_usb=False, zincir_kapisi=False):
             if kip == 'yaz':
                 komut(c, 'sinir', AYGITLAR[2:])
                 c.run('sync')
+            elif profil:
+                profil_bitis(c, w/'fat-oku.seri')
+            if kip == 'oku' and (cp or cp_hata):
+                kabuk_kopyala(c, w, b'HATA dosya siniri\n' if cp_hata else None)
             c.shutdown()
         if yalniz_usb:
             usb_iz_boylari(iz, kip)
@@ -164,6 +193,12 @@ def kos(w, yalniz_usb=False, zincir_kapisi=False):
         fat.verify_info()
         fsck(w, part, f'buyuk-{ad}')
         print(f'BÜYÜK DİSK SHA-256 {ad} {ozet}', flush=True)
+    if cp:
+        hedef = Fat(sata.read())
+        kopya = hedef.get('/KOPYA.BIN')
+        assert len(kopya) == BOY and hashlib.sha256(kopya).hexdigest() == beklenen_ozet(1)
+        hedef.verify_info()
+        fsck(w, sata, 'buyuk-cp')
     assert hashlib.sha256(usb[0].read()).digest() == esp_ozet
 
 
@@ -172,5 +207,11 @@ if __name__ == '__main__':
     parser.add_argument('dizin', type=Path)
     parser.add_argument('--yalniz-usb', action='store_true')
     parser.add_argument('--zincir-kapisi', action='store_true')
+    parser.add_argument('--profil', action='store_true')
+    tur = parser.add_mutually_exclusive_group()
+    tur.add_argument('--cp-kapisi', action='store_true')
+    tur.add_argument('--cp-taban', action='store_true')
     sec = parser.parse_args()
-    kos(sec.dizin.resolve(), sec.yalniz_usb, sec.zincir_kapisi)
+    if (sec.cp_kapisi or sec.cp_taban) and not sec.yalniz_usb:
+        parser.error('cp ölçümü ayrı USB kaynağı ve SATA hedefi gerektirir')
+    kos(sec.dizin.resolve(), sec.yalniz_usb, sec.zincir_kapisi, sec.profil, sec.cp_kapisi, sec.cp_taban)
