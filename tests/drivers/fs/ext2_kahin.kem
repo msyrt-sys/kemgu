@@ -1,0 +1,57 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super, ext2_grup_ofset, ext2_inode_ofset, ext2_inode, ext2_girdi };
+kullan drivers::ortak::bayt::{ oku_le32 };
+kullan stdlib::dosya::{ ikili_oku };
+
+işlev kes(b: Dizi<dtam8>, ofset: tam32, adet: tam32) -> Dizi<dtam8> {
+    değişken parca: Dizi<dtam8> = dizi_olustur(adet);
+    değişken i: tam32 = 0;
+    iken i<adet { dizi_ekle(parca,dizi_al(b,ofset+i)); i=i+1; }
+    ver parca;
+}
+
+işlev inode_ofset(s: Ext2Super, b: Dizi<dtam8>, no: tam64) -> sonuç<tam64,metin> {
+    eşleş ext2_grup_ofset(s,no) {
+        hata(e) => { ver hata(e); }
+        tamam(g) => { ver ext2_inode_ofset(s,no,b,g olarak tam32); }
+    }
+}
+
+işlev dizin(s: Ext2Super,b: Dizi<dtam8>,no: tam64) -> sonuç<mantıksal,metin> {
+    eşleş inode_ofset(s,b,no) { hata(e) => { ver hata(e); } tamam(ofs) => {
+        eşleş ext2_inode(b,ofs olarak tam32) { hata(e) => { ver hata(e); } tamam(dugum) => {
+            eğer dugum.kip != 0x4000 veya dugum.boyut != (s.blok_boyu olarak tam64) { ver hata("tek bloklu dizin bekleniyor"); }
+            değişken blok: tam64 = oku_le32(dugum.veri,0);
+            değişken kayitlar: Dizi<dtam8> = kes(b,(blok*(s.blok_boyu olarak tam64)) olarak tam32,s.blok_boyu);
+            değişken i: tam32 = 0;
+            iken i < s.blok_boyu {
+                eşleş ext2_girdi(s,kayitlar,i) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eğer g.inode != 0 {
+                        eşleş inode_ofset(s,b,g.inode) { hata(e) => { ver hata(e); } tamam(alt) => {
+                            eşleş ext2_inode(b,alt olarak tam32) { hata(e) => { ver hata(e); } tamam(a) => {
+                                değişken n: metin = metin_birlestir(tam_metin(g.inode)," ");
+                                n=metin_birlestir(n,metin_birlestir(tam_metin(a.boyut)," "));
+                                yazdir_metin(metin_birlestir(n,g.ad));
+                            } }
+                        } }
+                    }
+                    i=g.sonraki;
+                } }
+            }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev main() -> tam32 {
+    eşleş ikili_oku(arg_al(1)) { hata(e) => { yazdir_metin(e); ver 2; } tamam(b) => {
+        eşleş ext2_super(kes(b,1024,1024),dizi_boyut(b) olarak tam64) {
+            hata(e) => { yazdir_metin(e); ver 1; }
+            tamam(s) => {
+                eşleş dizin(s,b,2) {
+                    hata(e) => { yazdir_metin(e); ver 1; }
+                    tamam(v) => { ver 0; }
+                }
+            }
+        }
+    } }
+}

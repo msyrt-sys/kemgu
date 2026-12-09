@@ -1,0 +1,125 @@
+// Salt okunur ext2 disk biçimi. Okuma yapan katman, bu çözücülere tek kayıt verir.
+kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, oku_le16, oku_le32 };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+
+genel yapı Ext2Super {
+    genel blok_boyu: tam32;
+    genel ilk_blok: tam64;
+    genel blok_sayisi: tam64;
+    genel inode_sayisi: tam64;
+    genel grup_blok: tam64;
+    genel grup_inode: tam64;
+    genel inode_boyu: tam32;
+    genel dosya_turu: mantıksal;
+}
+
+genel yapı Ext2Inode {
+    genel kip: tam32;
+    genel boyut: tam64;
+    genel veri: Dizi<dtam8>;
+    genel sektor_sayisi: tam64;
+}
+
+genel yapı Ext2Girdi {
+    genel inode: tam64;
+    genel ad: metin;
+    genel sonraki: tam32;
+}
+
+genel işlev ext2_super(b: Dizi<dtam8>, disk_boyu: tam64) -> sonuç<Ext2Super,metin> {
+    eğer değil bayt_sinirda(b,0,1024) veya oku_le16(b,56) != 0xef53 { ver hata("ext2 super blok imzasi"); }
+    değişken boy_us: tam64 = oku_le32(b,24);
+    değişken surum: tam64 = oku_le32(b,76);
+    eğer boy_us > 2 veya surum > 1 { ver hata("ext2 surum veya blok boyu"); }
+    // Fragment, günlük, extent ve 64 bit tanımlayıcılar bu biçimde yoktur.
+    eğer oku_le32(b,28) != boy_us veya oku_le32(b,36) != oku_le32(b,32)
+          veya (oku_le32(b,92)&4) != 0 veya (oku_le32(b,96)&4294967293) != 0
+          veya (oku_le32(b,100)&4294967288) != 0 { ver hata("ext2 desteklenmeyen ozellik"); }
+    değişken boy: tam32 = 1024 << (boy_us olarak tam32);
+    değişken ilk: tam64 = oku_le32(b,20);
+    eğer (boy == 1024 ve ilk != 1) veya (boy != 1024 ve ilk != 0) { ver hata("ext2 ilk blok"); }
+    değişken bloklar: tam64 = oku_le32(b,4);
+    değişken inodelar: tam64 = oku_le32(b,0);
+    değişken gb: tam64 = oku_le32(b,32);
+    değişken gi: tam64 = oku_le32(b,40);
+    değişken ib: tam32 = 128;
+    eğer surum == 1 { ib = oku_le16(b,88); }
+    değişken kapasite: tam64 = (boy olarak tam64)*8;
+    eğer bloklar <= ilk veya bloklar > disk_boyu/(boy olarak tam64)
+          veya gb <= 0 veya gb > kapasite veya gi <= 0 veya gi > kapasite
+          veya ib < 128 veya ib > boy veya (ib&(ib-1)) != 0 veya inodelar < 2 {
+        ver hata("ext2 gecersiz geometri");
+    }
+    değişken gruplar: tam64 = (bloklar-ilk+gb-1)/gb;
+    değişken tablo_blok: tam64 = (gruplar*32+(boy olarak tam64)-1)/(boy olarak tam64);
+    eğer inodelar > gruplar*gi veya inodelar <= (gruplar-1)*gi veya tablo_blok >= bloklar-ilk {
+        ver hata("ext2 grup sayisi");
+    }
+    ver tamam(Ext2Super {blok_boyu:boy,ilk_blok:ilk,blok_sayisi:bloklar,inode_sayisi:inodelar,
+        grup_blok:gb,grup_inode:gi,inode_boyu:ib,dosya_turu:(oku_le32(b,96)&2)!=0});
+}
+
+// Tanımlayıcı ve inode adresleri, dosya sistemi başlangıcına göre bayt ofsetidir.
+genel işlev ext2_grup_ofset(s: Ext2Super, no: tam64) -> sonuç<tam64,metin> {
+    eğer no < 1 veya no > s.inode_sayisi { ver hata("ext2 inode numarasi"); }
+    ver tamam((s.ilk_blok+1)*(s.blok_boyu olarak tam64)+((no-1)/s.grup_inode)*32);
+}
+
+genel işlev ext2_inode_ofset(s: Ext2Super, no: tam64, g: Dizi<dtam8>, ofs: tam32) -> sonuç<tam64,metin> {
+    eğer no < 1 veya no > s.inode_sayisi veya değil bayt_sinirda(g,ofs,32) { ver hata("ext2 grup kaydi"); }
+    değişken bas: tam64 = s.ilk_blok+((no-1)/s.grup_inode)*s.grup_blok;
+    değişken son: tam64 = bas+s.grup_blok;
+    eğer son > s.blok_sayisi { son=s.blok_sayisi; }
+    değişken boy: tam64 = s.blok_boyu olarak tam64;
+    değişken tablo: tam64 = oku_le32(g,ofs+8);
+    değişken tablo_boy: tam64 = (s.grup_inode*(s.inode_boyu olarak tam64)+boy-1)/boy;
+    eğer tablo == 0 veya tablo < bas veya tablo_boy > son-tablo { ver hata("ext2 inode tablosu"); }
+    ver tamam(tablo*boy+((no-1)%s.grup_inode)*(s.inode_boyu olarak tam64));
+}
+
+genel işlev ext2_inode(b: Dizi<dtam8>, ofs: tam32) -> sonuç<Ext2Inode,metin> {
+    eğer değil bayt_sinirda(b,ofs,128) { ver hata("ext2 kisa inode"); }
+    değişken kip: tam32 = oku_le16(b,ofs)&0xf000;
+    eğer kip == 0 veya oku_le16(b,ofs+26) == 0 { ver hata("ext2 bos inode"); }
+    eğer (oku_le32(b,ofs+32)&0x80000) != 0 { ver hata("ext2 extent inode"); }
+    değişken boy: tam64 = oku_le32(b,ofs+4);
+    eğer kip == 0x8000 {
+        değişken ust: tam64 = oku_le32(b,ofs+108);
+        eğer ust >= 0x80000000 { ver hata("ext2 dosya boyu"); }
+        boy=boy+(ust<<32);
+    }
+    değişken veri: Dizi<dtam8> = dizi_olustur(60);
+    değişken i: tam32 = 0;
+    iken i < 60 { dizi_ekle(veri,dizi_al(b,ofs+40+i)); i=i+1; }
+    ver tamam(Ext2Inode {kip:kip,boyut:boy,veri:veri,sektor_sayisi:oku_le32(b,ofs+28)});
+}
+
+genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {
+    eğer ofs < 0 veya ofs >= s.blok_boyu veya (ofs&3)!=0 veya değil bayt_sinirda(b,ofs,8) {
+        ver hata("ext2 kisa dizin kaydi");
+    }
+    değişken no: tam64 = oku_le32(b,ofs);
+    değişken kayit: tam32 = oku_le16(b,ofs+4);
+    eğer kayit < 8 veya (kayit&3)!=0 veya kayit > s.blok_boyu-ofs veya değil bayt_sinirda(b,ofs,kayit) {
+        ver hata("ext2 dizin kaydi boyu");
+    }
+    eğer no == 0 { ver tamam(Ext2Girdi {inode:0,ad:"",sonraki:ofs+kayit}); }
+    değişken n: tam32 = oku_le16(b,ofs+6);
+    eğer s.dosya_turu { n=oku_u8(b,ofs+6); }
+    eğer n < 1 veya n > 255 veya n > kayit-8 veya no > s.inode_sayisi { ver hata("ext2 dizin kaydi"); }
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken c: tam32 = oku_u8(b,ofs+8+i);
+        eğer c==0 veya c==47 { ver hata("ext2 dizin adi"); }
+        i=i+1;
+    }
+    değişken ad: metin = utf8_kodla(utf8_bayt_coz(b,ofs+8,n));
+    // Geçersiz UTF-8 adlar başka bir dosyanın adıyla eşleştirilmez.
+    eğer metin_uzunluk(ad) != n { ver hata("ext2 dizin adi UTF-8"); }
+    i=0;
+    iken i<n {
+        eğer (metin_bayt(ad,i) olarak dtam8) != dizi_al(b,ofs+8+i) { ver hata("ext2 dizin adi UTF-8"); }
+        i=i+1;
+    }
+    ver tamam(Ext2Girdi {inode:no,ad:ad,sonraki:ofs+kayit});
+}

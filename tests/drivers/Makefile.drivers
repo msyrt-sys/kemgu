@@ -174,3 +174,9 @@ _dalga26_karisik: $(X86_KAHIN_ON)
 #   virtio_blk_init_test     -> segfault: virtqueue_bagla `&Virtqueue` param codegen bug'ı (C-track fix bekliyor)
 #   virtio_blk_config_test   -> assertion exit 1 (D4/D5)
 #   virtqueue_bind/feature/mock_transport_test -> eksik `kullan` import (link hatası, test dosyası düzeltmesi)
+
+.PHONY: calistir_ext2_meta
+drivers_test: calistir_ext2_meta
+calistir_ext2_meta:
+	+$(MAKE) -f Makefile build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/ext2_meta_kahin.py
