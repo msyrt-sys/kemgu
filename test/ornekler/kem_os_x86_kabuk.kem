@@ -3328,6 +3328,15 @@ işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam3
     eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(k) => { eşleş kd_mutasyon(d,k,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { ver kd_sync(d); } } } }
     } } } }
 }
+işlev kd_tani_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
+    eğer d.veri<0 { ver hata("tani icin USB veri bolumu yok"); }
+    değişken k: KabukBag=dizi_al(d.baglar,d.veri);
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    eşleş a.aygit.durum {
+        BlokCesidi::Usb(u)=>{ver kd_donanim(d,x,indeks,bh_fare()>=0,"/ev/kayit/donanim.txt");}
+        _=>{ver hata("tani icin USB veri bolumu yok");}
+    }
+}
 işlev kd_log_baytlari() -> Dizi<dtam8> {
     değişken veri: Dizi<dtam8> = [];
     değişken n: tam64 = 0; değişken dusen: tam64 = 0;
@@ -4471,7 +4480,15 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     güvensiz { eğer kap_tsc_bas != 0 { bm_yaz(metin_birlestir("ACILIS_CEVRIM_MS ",tam_metin(kap_tsc_ms))); } }
     kap_damga("kabuk");
     eşleş kd_acilis_kaydi(d,doğru) { hata(e) => { bm_yaz(metin_birlestir("UYARI acilis kaydi ",e)); } tamam(v) => { } }
-    güvensiz { kem_tani_canli=yanlış; }
+    güvensiz {
+        eğer kem_tani_canli {
+            eşleş kd_tani_donanim(d,x,indeks) {
+                hata(e)=>{bm_yaz(metin_birlestir("UYARI tani donanim ",e));}
+                tamam(v)=>{bm_yaz("TANI DONANIM KAYDI");}
+            }
+        }
+        kem_tani_canli=yanlış;
+    }
         ekran_cift_yaz("KEMGU-OS kabuk v0");
         eğer d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
