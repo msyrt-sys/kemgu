@@ -93,3 +93,13 @@
   konsola dönünce QMP ekranı kaydırılmış kareyle piksel piksel eşleşti.
 - Geçişte önceki ortam taşınınca iki kapı da yeni konsolda `AD=bir`
   sızıntısı gördü. Kaynak geri alındı. Derleyici bulgusu C30-001.
+
+## 9. Kabuk dizileri
+
+- `d=(a b c)`, `${d[1]}`, `${#d[@]}` ve `${d[@]}` desteklenir.
+  `için ... içinde ${d[@]}` öğeleri ayrı ayrı dolaşır. Boş dizi
+  döngüye öğe vermez ve aralık dışı indeks boş metin döndürür.
+- C ve self-host x86 QEMU turları geçerli betiği ve eksik kapanışlı
+  atamanın hata kodunu doğruladı.
+- Döngüde yalnız ilk öğe bırakılınca iki kapı da `b` ve `c` adımlarının
+  eksildiğini gördü. Kaynak geri alındı.

@@ -926,7 +926,7 @@ işlev kd_cp_r(d: &değişken KabukDisk,komut: metin) -> sonuç<mantıksal,metin
 }
 
 // Ortam ve boru dilbilgisi aygıttan bağımsızdır.
-yapı KbOrtamGirdisi { ad: metin; deger: metin; }
+yapı KbOrtamGirdisi { ad: metin; deger: metin; ogeler: Dizi<metin>; }
 işlev kb_ad_harfi(c: tam32) -> mantıksal {
     ver c == 95 veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122);
 }
@@ -943,7 +943,7 @@ işlev kb_ortam_yaz(ortam: Dizi<KbOrtamGirdisi>,arg: metin) -> sonuç<mantıksal
     değişken i: tam32 = 1;
     iken i < n ve kb_ad_devami(metin_bayt(arg,i) olarak tam32) { i=i+1; }
     eğer i == n veya metin_bayt(arg,i) != 61 { ver hata("ayarla AD=deger"); }
-    değişken g: KbOrtamGirdisi = KbOrtamGirdisi {ad:metin_kes(arg,0,i),deger:kd_kalan(arg,i)};
+    değişken g: KbOrtamGirdisi = KbOrtamGirdisi {ad:metin_kes(arg,0,i),deger:kd_kalan(arg,i),ogeler:[]};
     ver kb_ortam_kaydet(ortam,g);
 }
 işlev kb_ortam_kaydet(ortam: Dizi<KbOrtamGirdisi>,g: KbOrtamGirdisi) -> sonuç<mantıksal,metin> {
@@ -956,6 +956,79 @@ işlev kb_ortam_kaydet(ortam: Dizi<KbOrtamGirdisi>,g: KbOrtamGirdisi) -> sonuç<
     eğer j >= 64 { ver hata("ortam degisken siniri"); }
     dizi_ekle(ortam,g); ver tamam(doğru);
 }
+// Tür 0 bir eleman, 1 bütün elemanlar, 2 eleman sayısıdır.
+yapı KbDiziIfade { ad: metin; tur: tam32; indeks: tam32; son: tam32; }
+işlev kb_dizi_ifade(s: metin,bas: tam32) -> KbDiziIfade {
+    değişken r: KbDiziIfade=KbDiziIfade {ad:"",tur:0,indeks:0,son:-1};
+    değişken n: tam32=metin_uzunluk(s);
+    eğer bas+4>=n veya metin_bayt(s,bas)!=36 veya metin_bayt(s,bas+1)!=123 { ver r; }
+    değişken i: tam32=bas+2;
+    eğer metin_bayt(s,i)==35 { r.tur=2; i=i+1; }
+    eğer değil kb_ad_harfi(metin_bayt(s,i) olarak tam32) { ver r; }
+    değişken ad: tam32=i;
+    iken i<n ve kb_ad_devami(metin_bayt(s,i) olarak tam32) { i=i+1; }
+    eğer i+3>=n veya metin_bayt(s,i)!=91 { ver r; }
+    r.ad=metin_kes(s,ad,i-ad); i=i+1;
+    eğer metin_bayt(s,i)==64 {
+        eğer r.tur==0 { r.tur=1; }
+        i=i+1;
+    } değilse {
+        eğer r.tur!=0 { ver r; }
+        değişken rakam: tam32=i;
+        iken i<n ve metin_bayt(s,i)>=48 ve metin_bayt(s,i)<=57 {
+            eğer r.indeks<32 { r.indeks=r.indeks*10+(metin_bayt(s,i) olarak tam32)-48; }
+            i=i+1;
+        }
+        eğer i==rakam { ver r; }
+    }
+    eğer i+1<n ve metin_bayt(s,i)==93 ve metin_bayt(s,i+1)==125 { r.son=i+2; }
+    ver r;
+}
+işlev kb_dizi_oku(ortam: Dizi<KbOrtamGirdisi>,ad: metin) -> Dizi<metin> {
+    için g: ortam { eğer bm_esit(g.ad,ad) { ver g.ogeler; } }
+    ver [];
+}
+işlev kb_dizi_metin(ortam: Dizi<KbOrtamGirdisi>,r: KbDiziIfade) -> metin {
+    değişken xs: Dizi<metin> = kb_dizi_oku(ortam,r.ad);
+    eğer r.tur==2 { ver tam_metin(dizi_boyut(xs) olarak tam64); }
+    eğer r.tur==0 {
+        eğer r.indeks<dizi_boyut(xs) { ver dizi_al(xs,r.indeks); }
+        ver "";
+    }
+    değişken s: metin="";
+    değişken i: tam32=0;
+    iken i<dizi_boyut(xs) {
+        eğer i>0 { s=metin_birlestir(s," "); }
+        s=metin_birlestir(s,dizi_al(xs,i)); i=i+1;
+    }
+    ver s;
+}
+işlev kb_dizi_atama_yeri(s: metin) -> tam32 {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<3 veya değil kb_ad_harfi(metin_bayt(s,0) olarak tam32) { ver -1; }
+    değişken i: tam32=1;
+    iken i<n ve kb_ad_devami(metin_bayt(s,i) olarak tam32) { i=i+1; }
+    eğer i+1<n ve metin_bayt(s,i)==61 ve metin_bayt(s,i+1)==40 { ver i; }
+    ver -1;
+}
+işlev kb_dizi_ata(ortam: Dizi<KbOrtamGirdisi>,s: metin,i: tam32,onceki: tam64,args: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<i+3 veya metin_bayt(s,n-1)!=41 { ver hata("dizi atama kapanisi eksik"); }
+    eşleş kb_betik_sozcukler(metin_kes(s,i+2,n-i-3)) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken ys: Dizi<metin> = [];
+        değişken vs: Dizi<metin> = xs;
+        için el: vs {
+            değişken j: tam32=0;
+            iken j<metin_uzunluk(el) {
+                eğer metin_bayt(el,j)==40 veya metin_bayt(el,j)==41 { ver hata("dizi elemani gecersiz"); }
+                j=j+1;
+            }
+            dizi_ekle(ys,kb_genislet_arg(el,ortam,onceki,args));
+        }
+        değişken ilk: metin=""; eğer dizi_boyut(ys)>0 { ilk=dizi_al(ys,0); }
+        ver kb_ortam_kaydet(ortam,KbOrtamGirdisi {ad:metin_kes(s,0,i),deger:ilk,ogeler:ys});
+    } }
+}
 işlev kb_genislet_arg(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64,args: Dizi<metin>) -> metin {
     değişken n: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
@@ -966,7 +1039,10 @@ işlev kb_genislet_arg(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64,args: 
         değişken deger: metin = "";
         eğer metin_bayt(s,i) == 36 {
             değişken c: tam32 = metin_bayt(s,son) olarak tam32;
-            eğer c == 63 { deger=tam_metin(onceki); son=son+1; }
+            eğer c==123 {
+                değişken r: KbDiziIfade=kb_dizi_ifade(s,i);
+                eğer r.son>=0 { deger=kb_dizi_metin(ortam,r); son=r.son; }
+            } değilse eğer c == 63 { deger=tam_metin(onceki); son=son+1; }
             değilse eğer c == 35 { deger=tam_metin(dizi_boyut(args) olarak tam64); son=son+1; }
             değilse eğer c >= 49 ve c <= 57 {
                 değişken no: tam32=c-49;
@@ -1044,7 +1120,10 @@ işlev kb_betik_satir_ac(m: metin) -> Dizi<metin> {
     değişken k: metin = kb_yazi_kirp(m);
     n=metin_uzunluk(k);
     eğer metin_bayt(k,n-1)!=125 { ver [m]; }
-    iken i<n ve metin_bayt(k,i)!=123 { i=i+1; }
+    iken i<n ve metin_bayt(k,i)!=123 {
+        değişken r: KbDiziIfade=kb_dizi_ifade(k,i);
+        eğer r.son>=0 { i=r.son; } değilse { i=i+1; }
+    }
     eğer i>=n-1 { ver [m]; }
     değişken baslik: metin = metin_kes(k,0,i+1);
     değişken govde: metin = kb_yazi_kirp(metin_kes(k,i+1,n-i-2));
@@ -1205,7 +1284,12 @@ işlev kb_dongu_yeni(a: KbBetikAdimi,no: tam32,ortam: Dizi<KbOrtamGirdisi>,son_k
         değişken degerler: Dizi<metin> = [];
         değişken i: tam32 = 2;
         iken i<dizi_boyut(xs) {
-            dizi_ekle(degerler,kb_genislet_arg(dizi_al(xs,i),ortam,son_kod,args));
+            değişken sozcuk: metin=dizi_al(xs,i);
+            değişken r: KbDiziIfade=kb_dizi_ifade(sozcuk,0);
+            eğer r.tur==1 ve r.son==metin_uzunluk(sozcuk) {
+                değişken vs: Dizi<metin> = kb_dizi_oku(ortam,r.ad);
+                için v: vs { dizi_ekle(degerler,v); }
+            } değilse { dizi_ekle(degerler,kb_genislet_arg(sozcuk,ortam,son_kod,args)); }
             i=i+1;
         }
         ver tamam(KbDongu {konum:no,sayac:0,ad:dizi_al(xs,0),degerler:degerler});
@@ -1229,7 +1313,7 @@ işlev kb_dongu_adim(d: &değişken KbDonguler,a: KbBetikAdimi,no: tam32,ortam: 
     }
     değişken is: KbDongu = dizi_al(d.liste,i);
     eğer is.sayac==dizi_boyut(is.degerler) { d.derinlik=i; ver tamam(a.hedef); }
-    değişken g: KbOrtamGirdisi = KbOrtamGirdisi {ad:is.ad,deger:dizi_al(is.degerler,is.sayac)};
+    değişken g: KbOrtamGirdisi = KbOrtamGirdisi {ad:is.ad,deger:dizi_al(is.degerler,is.sayac),ogeler:[]};
     eşleş kb_ortam_kaydet(ortam,g) { hata(e) => { ver hata(e); } tamam(v) => {
         is.sayac=is.sayac+1;
         dizi_yaz(d.liste,i,is);

@@ -4714,7 +4714,7 @@ işlev kb_oku_satir(b: Dizi<dtam8>) -> sonuç<metin,metin> {
 }
 işlev kb_oku_kaydet(p: &değişken KsKabukSureci,ad: metin,r: sonuç<metin,metin>) -> sonuç<mantıksal,metin> {
     eşleş r { hata(e) => { ver hata(e); } tamam(s) => {
-        ver kb_ortam_kaydet(p.ortam,KbOrtamGirdisi {ad:ad,deger:s});
+        ver kb_ortam_kaydet(p.ortam,KbOrtamGirdisi {ad:ad,deger:s,ogeler:[]});
     } }
 }
 işlev kb_oku_ad(ad: metin) -> mantıksal {
@@ -5920,6 +5920,14 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken yer: tam32=0;
     iken yer<metin_uzunluk(satir) ve metin_bayt(satir,yer)==32 { yer=yer+1; }
+    eğer yer>=metin_uzunluk(satir) { ver tamam(doğru); }
+    değişken atama: metin=kb_yazi_kirp(satir);
+    değişken dizi_yeri: tam32=kb_dizi_atama_yeri(atama);
+    eğer dizi_yeri>=0 {
+        değişken r: sonuç<mantıksal,metin> = kb_dizi_ata(p.ortam,atama,dizi_yeri,p.son_kod,p.betik_args);
+        eşleş r { hata(e)=>{p.son_kod=1;} tamam(v)=>{p.son_kod=0;} }
+        ver r;
+    }
     değişken acan: tam32=metin_bayt(satir,yer) olarak tam32;
     eğer acan==40 veya acan==123 {
         değişken grup: metin=kb_yazi_kirp(satir);

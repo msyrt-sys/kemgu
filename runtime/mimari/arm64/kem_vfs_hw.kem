@@ -1177,7 +1177,10 @@ işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> son
         iken n>0 ve metin_bayt(s,n-1)==32 { n=n-1; }
         r=av_is_al(d,p,metin_kes(s,0,n),onceki);
     }
-    değilse {
+    değilse eğer kb_dizi_atama_yeri(kb_yazi_kirp(s))>=0 {
+        değişken atama: metin=kb_yazi_kirp(s);
+        r=kb_dizi_ata(p.ortam,atama,kb_dizi_atama_yeri(atama),onceki,p.betik_args);
+    } değilse {
         değişken ad: metin=kb_genislet_arg(kd_bas(s,kd_bosluk(s)),p.ortam,onceki,p.betik_args);
         eğer kb_hat_mi(s) veya av_metin_komutu(ad) { r=av_yon_hat(d,p,s,onceki); }
         değilse { r=av_tek_komut(d,p,kb_genislet_arg(s,p.ortam,onceki,p.betik_args)); }
