@@ -80,10 +80,10 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"tftp",aciklama:"tftp al <ip> <uzak> <yerel> indirir. tftp gonder <ip> <yerel> <uzak> gönderir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"paket",aciklama:"paket guncelle <url veya dizin> depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"aktar",aciklama:"aktar al <URL> <dosya> indirir. aktar ver <port> <dizin> HTTP sunar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"takma",aciklama:"takma ad=komut bir komut kısaltması tanımlar. Argümansız çağrı kısaltmaları listeler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"takma",aciklama:"takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"klavye",aciklama:"klavye tr|us düzeni seçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"profil",aciklama:"profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"geçmiş",aciklama:"geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"geçmiş",aciklama:"geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"islev",aciklama:"islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"durum",aciklama:"durum $x { a|b) komut; *) komut; } ilk eşleşen kolu çalıştırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"eşleş",aciklama:"durum komutunun diğer yazımı."});

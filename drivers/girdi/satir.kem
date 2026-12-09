@@ -50,7 +50,7 @@ genel işlev satir_yapistir(d: &değişken SatirDuzenleyici,s: metin) {
     iken i<adet { dizi_ekle(yeni,dizi_al(d.kodlar,i)); i=i+1; }
     d.kodlar=yeni; d.imlec=d.imlec+eklenen; d.konum=dizi_boyut(d.gecmis);
 }
-işlev satir_icerir(s: metin,sorgu: metin) -> mantıksal {
+genel işlev satir_icerir(s: metin,sorgu: metin) -> mantıksal {
     değişken q: tam32=metin_uzunluk(sorgu);
     değişken sinir: tam32=metin_uzunluk(s)-q;
     değişken i: tam32=0;

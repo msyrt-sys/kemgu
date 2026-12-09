@@ -134,6 +134,14 @@ Esc önceki taslağı ve imleci geri getirir.
 `geçmiş` x86 kabuğunda tutulan komutları eskiden yeniye numaralandırır.
 `!1` o anki listenin ilk komutunu yürütür. Tekrar edilen komut geçmişte
 özgün metniyle görünür.
+`!-3` en sondan üçüncü komutu yürütür. `gecmis ara` metin
+eşleşmelerini listedeki numaralarıyla gösterir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+gecmis ara merhaba
+!-3
+```
 
 x86 ekranında aşağıdaki komut düzenleyiciyi açar.
 `Ctrl+Insert` geçerli satırı varsa satır sonuyla birlikte
@@ -196,6 +204,15 @@ Her açılışta aynı düzeni seçmek için ilgili komutu
 `takma gun=echo` ile tanımlanan kısayol, `gun merhaba`
 komutunda `echo merhaba` olarak açılır. `takma` tanımları
 listeler. Kalıcı tanımı `/ev/.kabukrc` dosyasına ekleyin.
+Tanımda `$1`–`$9` verilen konumlardaki argümanları, `$#`
+argüman sayısını alır. Yer tutuculu tanımlar yalnız seçilen
+argümanları geçirir. Eksik konum boş metne açılır.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+takma ters=echo $# $2 $1
+ters ilk son
+```
 
 x86 düzenleyicisi `.kem` dosyalarında anahtar kelimeleri
 renkli gösterir. `baslat bul --sinir 1 -i ağaç a.txt b.txt`
@@ -1134,10 +1151,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
-| `takma` | takma ad=komut bir komut kısaltması tanımlar. Argümansız çağrı kısaltmaları listeler. |
+| `takma` | takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler. |
 | `klavye` | klavye tr&#124;us düzeni seçer. |
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
-| `geçmiş` | geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır. |
+| `geçmiş` | geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |

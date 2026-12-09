@@ -49,7 +49,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit };
@@ -4641,17 +4641,24 @@ işlev kd_gecmis(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici,kaydet
     } }
 }
 
-işlev kd_gecmis_liste(xs: Dizi<metin>) {
+işlev kd_gecmis_liste(xs: Dizi<metin>,sorgu: metin) -> mantıksal {
     değişken i: tam32=0;
+    değişken bulundu: mantıksal=yanlış;
     için satir: xs {
         i=i+1;
-        ekran_cift_yaz(metin_birlestir(metin_birlestir(tam_metin(i olarak tam64)," "),satir));
+        eğer satir_icerir(satir,sorgu) {
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(tam_metin(i olarak tam64)," "),satir));
+            bulundu=doğru;
+        }
     }
+    ver bulundu;
 }
 
 işlev kd_gecmis_sec(xs: Dizi<metin>,komut: metin) -> sonuç<metin,metin> {
+    değişken ters: mantıksal=metin_uzunluk(komut)>1 ve metin_bayt(komut,1)==45;
     değişken n: tam32=0;
     değişken i: tam32=1;
+    eğer ters { i=2; }
     iken i<metin_uzunluk(komut) {
         değişken b: tam32=(metin_bayt(komut,i) olarak tam32)-48;
         eğer b<0 veya b>9 { ver hata("gecmis numarasi gecersiz"); }
@@ -4659,9 +4666,30 @@ işlev kd_gecmis_sec(xs: Dizi<metin>,komut: metin) -> sonuç<metin,metin> {
         eğer n>dizi_boyut(xs) { ver hata("gecmis numarasi yok"); }
     }
     eğer n<1 { ver hata("gecmis numarasi yok"); }
-    değişken satir: metin=dizi_al(xs,n-1);
+    değişken yer: tam32=n-1;
+    eğer ters { yer=dizi_boyut(xs)-n; }
+    değişken satir: metin=dizi_al(xs,yer);
     eğer metin_uzunluk(satir)==0 veya metin_bayt(satir,0)==33 { ver hata("gecmis satiri yinelenemez"); }
     ver tamam(satir);
+}
+
+işlev kb_takma_ac(tanim: metin,arg: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=metin_uzunluk(tanim); değişken i: tam32=0;
+    değişken bas: tam32=0; değişken sonuc: metin=""; değişken args: Dizi<metin> = [];
+    iken i+1<n {
+        değişken b: tam32=metin_bayt(tanim,i+1) olarak tam32;
+        eğer metin_bayt(tanim,i)==36 ve (b==35 veya (b>=49 ve b<=57)) {
+            eğer bas==0 {
+                eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(xs)=>{args=xs;} }
+            }
+            sonuc=metin_birlestir(sonuc,metin_kes(tanim,bas,i-bas));
+            eğer b==35 { sonuc=metin_birlestir(sonuc,tam_metin(dizi_boyut(args) olarak tam64)); }
+            değilse eğer b-49<dizi_boyut(args) { sonuc=metin_birlestir(sonuc,dizi_al(args,b-49)); }
+            i=i+2; bas=i;
+        } değilse { i=i+1; }
+    }
+    eğer bas==0 { ver tamam(metin_birlestir(tanim,arg)); }
+    ver tamam(metin_birlestir(sonuc,metin_kes(tanim,bas,n-bas)));
 }
 
 işlev kd_log(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
@@ -7028,7 +7056,12 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     değişken ham: metin=satir;
     eğer değil tanim {
         değişken karsilik: metin=kb_ortam_oku(p.takmalar,ad);
-        eğer metin_uzunluk(karsilik)>0 { ham=metin_birlestir(karsilik,metin_kes(satir,ayr,metin_uzunluk(satir)-ayr)); }
+        eğer metin_uzunluk(karsilik)>0 {
+            eşleş kb_takma_ac(karsilik,metin_kes(satir,ayr,metin_uzunluk(satir)-ayr)) {
+                hata(e)=>{p.son_kod=1; ver hata(e);}
+                tamam(v)=>{ham=v;}
+            }
+        }
     }
     eğer değil tanim ve kb_hat_mi(ham) {
         p.son_kod=0;
@@ -7362,10 +7395,16 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             ekran_ayna_yaz(metin_birlestir("> ", s));
             değişken emir: metin=s;
             değişken yurut: mantıksal=doğru;
-            eğer bm_esit(s,"geçmiş") veya bm_esit(s,"gecmis") {
+            eğer bm_esit(oturum_cmd,"geçmiş") veya bm_esit(oturum_cmd,"gecmis") {
                 satir.gecmis=onceki_gecmis;
                 satir.konum=dizi_boyut(onceki_gecmis);
-                kd_gecmis_liste(onceki_gecmis);
+                değişken arg: metin=kb_yazi_kirp(kd_kalan(s,oturum_ayrac));
+                değişken ayr: tam32=kd_bosluk(arg);
+                değişken sorgu: metin=kb_yazi_kirp(kd_kalan(arg,ayr));
+                eğer metin_uzunluk(arg)==0 { kd_gecmis_liste(onceki_gecmis,""); }
+                değilse eğer değil bm_esit(kd_bas(arg,ayr),"ara") veya metin_uzunluk(sorgu)==0 {
+                    kabuk_hata("gecmis ara <metin>");
+                } değilse eğer değil kd_gecmis_liste(onceki_gecmis,sorgu) { kabuk_hata("gecmis eslesme yok"); }
                 yurut=yanlış;
             } değilse eğer metin_uzunluk(s)>0 ve metin_bayt(s,0)==33 {
                 eşleş kd_gecmis_sec(onceki_gecmis,s) {

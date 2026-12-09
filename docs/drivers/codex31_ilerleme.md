@@ -164,3 +164,14 @@
   ve son ortam değerinin dosyaya yazılmasını doğruladı.
 - Süre sonu hemen dolmuş sayılınca her iki kâhin erken
   yürütmeyi yakaladı (rc=1). Kaynak geri alındı ve iki tur geçti.
+
+## 12. Takma ad argümanları ve geçmiş araması
+
+- Takma adlar `$1`–`$9` konumlarını ve `$#` sayısını açar.
+  Yer tutucusuz takma adlar çağrı argümanlarını sona ekler.
+- `gecmis ara` kaydı özgün sıra numarasıyla gösterir.
+  `!-n` sondan sayar, seçilen komut geçmişte kendi metnini korur.
+  C ve öz derleyici QEMU turları geçersiz sayıları da sınadı.
+- Sondan seçim zorla son kayda kaydırılınca iki kâhin de
+  `!-3` çıktısındaki yanlış komutu yakaladı (rc=1).
+  Kaynak geri alındı ve iki tur yeniden geçti.
