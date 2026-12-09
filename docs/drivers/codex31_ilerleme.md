@@ -200,3 +200,15 @@
   çarpmayı da sınadı.
 - Skor artışı kaldırılınca birim kapısı ve iki GOP kâhini
   rc=1 döndü. Kaynak geri alındı ve kapılar yeniden geçti.
+
+## 15. AC97 ses tonu
+
+- `ton <Hz> <ms>` 48 kHz, 16 bit PCM üretir ve mevcut
+  AC97 çıkış halkasını kullanır. Birim kapısı örnek sayısı,
+  işaretli tepe değerleri ve geçersiz sınırları doğruladı.
+- İki x86 QEMU turunda WAV FFT tepe değerleri iki frekansta
+  750,00 ve 1599,61 Hz oldu. 250 ve 375 ms isteklerde etkin
+  kayıt süreleri sırasıyla 243–247 ve 366–374 ms aralığında.
+- Faz artışı ikiye katlanınca birim kapısı rc=1 döndü ve
+  her iki WAV kâhini 750 Hz yerine 1500 Hz ölçtü (rc=1).
+  Kaynak geri alındı ve kapılar yeniden geçti.

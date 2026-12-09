@@ -7,7 +7,7 @@ kullan drivers::zaman::takvim::{ takvim_ay, tarih_bicim };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
 kullan drivers::ses::wav::{ WavPcm, wav_coz };
-kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi };
+kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
@@ -5643,21 +5643,23 @@ işlev ac97_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit
         }
     }
 }
-işlev ac97_dene() -> sonuç<mantıksal,metin> {
-    // Python: [round(7000*sin(2*pi*i/48)) for i in range(48)]
-    değişken periyot: Dizi<tam32> = [0,914,1812,2679,3500,4261,4950,5553,6062,6467,6761,6940,7000,6940,6761,6467,6062,5553,4950,4261,3500,2679,1812,914,0,-914,-1812,-2679,-3500,-4261,-4950,-5553,-6062,-6467,-6761,-6940,-7000,-6940,-6761,-6467,-6062,-5553,-4950,-4261,-3500,-2679,-1812,-914];
-    değişken pcm: Dizi<dtam8> = [];
-    değişken i: tam32=0;
-    iken i<12000 {
-        değişken n: tam32=dizi_al(periyot,i%48);
-        dizi_ekle(pcm,(n&255) olarak dtam8);
-        dizi_ekle(pcm,((n>>8)&255) olarak dtam8);
-        i=i+1;
-    }
-    eşleş ac97_pcm_cal(pcm,0,12000,1,16,48000,100) {
-        hata(e) => { ver hata(e); }
-        tamam(ok) => { ekran_cift_yaz("AC97 PCM OK"); ver tamam(ok); }
-    }
+işlev ac97_ton_cal(hz: tam32,ms: tam32,mesaj: metin) -> sonuç<mantıksal,metin> {
+    eşleş ac97_ton(hz,ms) { hata(e)=>{ver hata(e);} tamam(ton)=>{
+        eşleş ac97_pcm_cal(ton.veri,0,ton.cerceve,1,16,48000,100) {
+            hata(e)=>{ver hata(e);}
+            tamam(ok)=>{ekran_cift_yaz(mesaj); ver tamam(ok);}
+        }
+    } }
+}
+
+işlev kd_ton(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken hz: tam64=kd_sayi_arg(kd_bas(arg,bos));
+    değişken ms: tam64=kd_sayi_arg(kd_kalan(arg,bos));
+    eğer hz<20 veya hz>10000 veya ms<10 veya ms>5000 { ver hata("ton 20..10000 Hz 10..5000 ms"); }
+    değişken taban: metin=metin_birlestir(kd_tamsayi("TON",hz)," Hz");
+    değişken mesaj: metin=metin_birlestir(kd_tamsayi(taban,ms)," ms");
+    ver ac97_ton_cal(hz olarak tam32,ms olarak tam32,mesaj);
 }
 
 işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
@@ -6590,9 +6592,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"cozumle6") { ver ag_dns6_komut(arg); }
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
     eğer bm_esit(cmd,"cal") { ver kd_cal(d,arg); }
+    eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
     eğer bm_esit(cmd,"ses") {
         eğer değil bm_esit(arg,"dene") { ver hata("ses dene"); }
-        ver ac97_dene();
+        ver ac97_ton_cal(1000,250,"AC97 PCM OK");
     }
     eğer bm_esit(cmd,"bilgi") { ver kd_bilgi(d,indeks,tr.us); }
     eğer (bm_esit(cmd,"log") veya bm_esit(cmd,"donanim")) ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"gonder") {

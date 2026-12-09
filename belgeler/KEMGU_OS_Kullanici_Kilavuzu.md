@@ -1078,6 +1078,16 @@ başlatır. Q ve Esc kabuğa döner.
 yilan
 ```
 
+### Ses tonu
+
+`ton` x86 AC97 çıkışında 20–10000 Hz aralığında bir sinüs
+üretir. Süreyi 10–5000 milisaniye arasında verin.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ton_kahin.py -->
+```text
+ton 750 250
+```
+
 ### Zamanlanmış işler
 
 `zamanla` komutu verilen dakika geçince bir kez yürütür. Dakika
@@ -1195,6 +1205,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
+| `ton` | ton frekans süre, AC97 çıkışında frekansı Hz, süreyi milisaniye olarak çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |

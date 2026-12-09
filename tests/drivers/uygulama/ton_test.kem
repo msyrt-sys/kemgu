@@ -1,0 +1,16 @@
+kullan drivers::ses::ac97::{ ac97_ton };
+kullan drivers::ortak::bayt::{ oku_le16 };
+
+işlev main() -> tam64 {
+    eşleş ac97_ton(19,250) { hata(e)=>{} tamam(v)=>{ver 1;} }
+    eşleş ac97_ton(750,9) { hata(e)=>{} tamam(v)=>{ver 2;} }
+    eşleş ac97_ton(750,250) {
+        hata(e)=>{ver 3;}
+        tamam(v)=>{
+            eğer v.cerceve!=12000 veya dizi_boyut(v.veri)!=24000 { ver 4; }
+            eğer oku_le16(v.veri,0)!=0 veya oku_le16(v.veri,32)!=7000 veya
+                oku_le16(v.veri,96)!=58536 veya oku_le16(v.veri,160)!=7000 { ver 5; }
+        }
+    }
+    ver 0;
+}

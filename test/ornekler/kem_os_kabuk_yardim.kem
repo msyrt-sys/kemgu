@@ -97,6 +97,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ping6",aciklama:"ping6 <IPv6-adresi> bağlantı-yerel eşi sınar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ses",aciklama:"ses dene AC97 aygıtında 1 kHz sınama tonu çalar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cal",aciklama:"cal <dosya.wav> [0..100] bir PCM WAV dosyasını çalar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ton",aciklama:"ton frekans süre, AC97 çıkışında frekansı Hz, süreyi milisaniye olarak çalar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"wc",aciklama:"wc [-lwc] satır, kelime veya bayt sayar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"head",aciklama:"head [-n sayı] girdinin başındaki satırları gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tail",aciklama:"tail [-n sayı] girdinin sonundaki satırları gösterir."});
