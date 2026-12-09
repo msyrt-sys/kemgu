@@ -349,3 +349,31 @@ Her denemenin konuk/host çıktısı, hızlandırıcısı ve tekrar sayısı bö
 `python3 tests/drivers/dalga24_sabotaj.py --help` tekrar üretilebilen
 denemeleri listeler. Araç kaynak değişikliğini geçici Git çalışma
 ağacına uygular, sayar ve kapının beklenen davranış hatasını arar.
+
+## Dalga 25
+
+| Bölüm | Uygulanan bozma | Gözlem |
+|---|---|---|
+| 1 | TX bildirimini her tanımlayıcıdan sonra yap | C ve self-host 64 MiB kapısı bildirim oranında kırmızı |
+| 2 | FAT zincirinin son işaretini denetleme | İki derlemede döngülü 64 MiB imajı beklenen G/Ç hatasını vermedi |
+| 3 | FAT aralığına sonraki baytlar yerine ilk baytı kopyala | İki derlemede `cat` gövdesi farklı |
+| 4 | Kabuk giriş sınırını yeniden 256'ya düşür | İki derlemede 255 baytlık adla dosya yazılamadı |
+| 5 | Mevcut hedef dizinine doğrudan dosya gibi yaz | İki derlemede dizinler arası taşıma kırmızı |
+| 6 | FAT ay alanının bitlerini eksik al | İki derlemede `ls -l` tarihi sanal RTC ile uyuşmadı |
+| 7 | Yeni USB diskini kabukta kaydetme | İki derlemede hub arkasında tekrar takılan ortam okunamadı |
+| 8 | USB tekerlek adımını sıfırla | İki derlemede GOP görüntüsü üç satır kaymadı |
+| 9 | Eşleşme bulunsa da sıfır döndür | İki derlemede konsol araması beklenen satırı seçmedi |
+| 10 | ABD düzeni seçimini yok say | İki derlemede aynı USB tuşu iki düzeni ayırt etmedi |
+| 11 | 1024×768 kipini yanlış yükseklikle aç | İki derlemede bildirilen ve beklenen kip farklı |
+| 12 | Canlı DNS kaydını boş göster | İki derlemede önbellek çıktısı tel kaydıyla uyuşmadı |
+| 13 | HTTP dizin sıralamasını boş tamponla çağır | İki derlemede gerçek HTTP dizin sırası beklentiden farklı |
+| 14 | `aktar al` komutunun indirme çağrısını geçersiz kıl | İki x86 derlemesinde alıcı komutu bilinmeyen komut hatası verdi |
+| 15 | ARM iş çalmayı kapat | İki KVM derlemesinde dört sürecin maskesi `1` kaldı ve eşzamanlı dört vCPU görülmedi |
+| 16 | ARM envanterinde her MAC baytını bir artır | İki KVM derlemesinde QEMU'nun MAC adresiyle konuk çıktısı uyuşmadı |
+| Ek 1 | Takma ad çözümlemesini kapat | İki derlemede `gun merhaba` bilinmeyen komut hatası verdi |
+| Ek 2 | Anahtar kelime rengini değiştir | İki derlemede QMP ekran karesi beklenen turkuaz rengi göstermedi |
+| Ek 3 | Dosyalar arasında eşleşme sınırına eşitken taramaya devam et | İki derlemede `--sinir 1` ikinci dosyadan beklenmeyen eşleşme yazdı |
+
+Kapıları yeniden koşmak için
+`PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/dalga25_sabotaj.py --help`
+kullanın.

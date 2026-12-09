@@ -241,8 +241,12 @@ if __name__=='__main__':
     parser.add_argument('kip',choices=('secenek','olcekli','olceksiz','toplu'))
     parser.add_argument('--model',choices=('e1000','virtio-net-pci'),default='e1000')
     parser.add_argument('--toplu-dogrula',action='store_true',help='DMA bildirimlerinin toplandığını doğrula')
+    parser.add_argument('--tekrar',type=int,default=1,help='aynı çekirdeği ayrı VM örneklerinde ölç')
     a=parser.parse_args()
-    if a.kip=='toplu':
-        toplu_onay(a.dizin.resolve())
-    else:
-        kos(a.dizin.resolve(),a.kip,a.model,a.toplu_dogrula)
+    if a.tekrar<1:
+        parser.error('--tekrar pozitif olmalı')
+    for _ in range(a.tekrar):
+        if a.kip=='toplu':
+            toplu_onay(a.dizin.resolve())
+        else:
+            kos(a.dizin.resolve(),a.kip,a.model,a.toplu_dogrula)

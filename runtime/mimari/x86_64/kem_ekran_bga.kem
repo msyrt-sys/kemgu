@@ -53,6 +53,10 @@ işlev ekran_bga_ac(gen: tam32, yuk: tam32, arka: tam64) -> sonuç<Ekran, metin>
     değişken mmio: tam64 = kem_pci_oku32(bdf, 24) & 4294967280;
     eğer fb < 3221225472 veya mmio < 3221225472 { ver hata("VGA BAR UC penceresi disinda"); }
     kem_pci_yaz32(bdf, 4, kem_pci_oku32(bdf, 4) | 2);
+    ver ekran_dispi_kip(fb,mmio,gen,yuk,arka);
+}
+
+işlev ekran_dispi_kip(fb: tam64,mmio: tam64,gen: tam32,yuk: tam32,arka: tam64) -> sonuç<Ekran,metin> {
     değişken kimlik: tam32 = dispi_oku(mmio, 0);
     eğer kimlik < 45248 veya kimlik > 45253 { ver hata("DISPI kimligi beklenmedik"); }
     dispi_yaz(mmio, 4, 0);

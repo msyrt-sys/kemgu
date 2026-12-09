@@ -56,10 +56,13 @@ def komut(c, kip, aygitlar):
 
     yanit = wait_for(c.p, sonuc, seconds=150)
     assert re.search(rb'^\[buyuk\.elf pid=\d+ cikis=0\]$', yanit, re.M), yanit
-    beklenen = b'BUYUK SINIR OK\n' if kip == 'sinir' else b'BUYUK VERI OK\n'
+    beklenen = {
+        'sinir': b'BUYUK SINIR OK\n',
+        'oku-bozuk': b'BUYUK BOZUK ZINCIR OK\n',
+    }.get(kip, b'BUYUK VERI OK\n')
     assert beklenen in yanit, yanit
     c.expected = c.output()
-    if kip == 'sinir':
+    if kip in ('sinir', 'oku-bozuk'):
         return
     baslik, bitis = (b'YAYIN', b'TAMAM') if kip == 'yaz' else (b'AC', b'HAZIR')
     for sira, (ad, _, _) in enumerate(aygitlar, 1):
@@ -85,7 +88,30 @@ def usb_iz_boylari(iz, kip):
           flush=True)
 
 
-def kos(w, yalniz_usb=False):
+def bozuk_son(part):
+    """Dosyanın verisi aynı kalır, fakat son FAT halkası EOC yerine kendini gösterir."""
+    veri = part.read()
+    fat = Fat(veri)
+    ilk, boy, _ = fat.directory(fat.root)[DOSYA]
+    assert boy == BOY
+    son = ilk
+    for _ in range((boy + fat.spc * 512 - 1) // (fat.spc * 512) - 1):
+        son = struct.unpack_from('<I', fat.fat, 4 * son)[0] & 0x0fffffff
+    eski = struct.unpack_from('<I', fat.fat, 4 * son)[0]
+    assert eski & 0x0fffffff >= 0x0ffffff8
+    ayr = struct.unpack_from('<H', veri, 14)[0]
+    fat_boyu = struct.unpack_from('<I', veri, 36)[0]
+    return [(512 * (part.start + ayr + i * fat_boyu) + 4 * son, eski, son) for i in range(2)]
+
+
+def fat_girdileri(part, degisiklikler, yeni):
+    with part.disk.open('r+b') as f:
+        for konum, eski, son in degisiklikler:
+            f.seek(konum)
+            f.write(struct.pack('<I', son if yeni else eski))
+
+
+def kos(w, yalniz_usb=False, zincir_kapisi=False):
     usb = usb_hazirla(w, {'buyuk.elf': (w/'buyuk.elf').read_bytes()})
     sata, nvme, usb2 = (buyuk_bolum(w/f'B16-{ad}.img') for ad in ('sata', 'nvme', 'usb'))
     aygitlar = AYGITLAR[2:] if yalniz_usb else AYGITLAR
@@ -117,6 +143,18 @@ def kos(w, yalniz_usb=False):
             c.shutdown()
         if yalniz_usb:
             usb_iz_boylari(iz, kip)
+        if kip == 'yaz' and zincir_kapisi:
+            yamalar = bozuk_son(usb2)
+            fat_girdileri(usb2, yamalar, True)
+            try:
+                with boot(w, usb[0], nvme, sata, usb2=usb2, ram='384M',
+                          ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+                    c = SurecConsole(w, q, p, seri)
+                    komut(c, 'oku-bozuk', AYGITLAR[2:])
+                    c.shutdown()
+                print('BÜYÜK DİSK dosya sonundaki döngü reddedildi', flush=True)
+            finally:
+                fat_girdileri(usb2, yamalar, False)
     bolumler = (usb2,) if yalniz_usb else (sata, nvme, usb2)
     for part, (ad, _, tohum) in zip(bolumler, aygitlar):
         fat = Fat(part.read())
@@ -133,5 +171,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin', type=Path)
     parser.add_argument('--yalniz-usb', action='store_true')
+    parser.add_argument('--zincir-kapisi', action='store_true')
     sec = parser.parse_args()
-    kos(sec.dizin.resolve(), sec.yalniz_usb)
+    kos(sec.dizin.resolve(), sec.yalniz_usb, sec.zincir_kapisi)

@@ -1,6 +1,7 @@
 """Dört kullanıcı ELF'inin seri çıktısı ve QEMU'nun gerçek ekranı."""
 import argparse
 import os
+import subprocess
 import time
 from bekle import bekle
 from pathlib import Path
@@ -121,6 +122,8 @@ def kos(w, ad):
         elif ad == 'bul':
             c.run('cd /diskler/usb0p2/bin')
             c.run('baslat bul -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\nb.txt:1:ağaç var\n[bul.elf pid=1 cikis=0]\n'.encode())
+            c.run('baslat bul --sinir 1 -i ağaç a.txt b.txt','a.txt:2:AĞAÇ\n[bul.elf pid=2 cikis=0]\n'.encode())
+            c.run('baslat bul --sinir 0 ağaç a.txt',b'HATA bul --sinir <pozitif sayi>\n[bul.elf pid=3 cikis=2]\n')
             c.screen()
         elif ad == 'goster':
             goster(c)
@@ -135,5 +138,8 @@ if __name__ == '__main__':
     p.add_argument('dizin',type=Path)
     p.add_argument('--program',default=os.environ.get('PROGRAM15_TEK'),choices=('hesapla','bul','goster','saat'))
     a = p.parse_args()
+    if not a.program:
+        subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh',
+                        'tests/qemu/uygulama/duzenle_renk_test.kem'], check=True)
     for ad in ([a.program] if a.program else ('hesapla','bul','goster','saat')):
         kos(a.dizin.resolve(),ad)

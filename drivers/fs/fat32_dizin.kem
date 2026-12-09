@@ -2,6 +2,29 @@
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le16 };
 kullan drivers::ortak::utf8::{ utf16le_coz, utf8_kodla };
 genel yapı DizinGirdisi { genel ad: metin; genel ozellik: tam32; genel ilk_kume: tam64; genel boyut: tam64; genel dizin_mi: mantıksal; genel tarih: tam32; genel saat: tam32; }
+
+işlev fat_zaman_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
+
+genel işlev fat_damga_metin(tarih: tam32,saat: tam32) -> metin {
+    değişken ay: tam32=(tarih>>5)&15;
+    değişken gun: tam32=tarih&31;
+    değişken sa: tam32=(saat>>11)&31;
+    değişken dk: tam32=(saat>>5)&63;
+    değişken sn: tam32=(saat&31)*2;
+    eğer tarih<=0 veya tarih>65535 veya saat<0 veya saat>65535 veya
+         ay<1 veya ay>12 veya gun<1 veya sa>23 veya dk>59 veya sn>59 { ver "-"; }
+    değişken s: metin=tam_metin((1980+(tarih>>9)) olarak tam64);
+    s=metin_birlestir(metin_birlestir(s,"-"),fat_zaman_iki(ay));
+    s=metin_birlestir(metin_birlestir(s,"-"),fat_zaman_iki(gun));
+    s=metin_birlestir(metin_birlestir(s," "),fat_zaman_iki(sa));
+    s=metin_birlestir(metin_birlestir(s,":"),fat_zaman_iki(dk));
+    ver metin_birlestir(metin_birlestir(s,":"),fat_zaman_iki(sn));
+}
+
 genel işlev kisa_ad_saglama(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
     eğer ofs < 0 veya ofs > dizi_boyut(b) { ver 0; }
     eğer dizi_boyut(b) - ofs < 11 { ver 0; }

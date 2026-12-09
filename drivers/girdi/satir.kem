@@ -8,12 +8,13 @@ genel sabit SATIR_ARA: tam32 = 13;
 yapı SatirArama { sorgu: Dizi<tam32>; taslak: Dizi<tam32>; imlec: tam32; es: tam32; }
 genel yapı SatirDuzenleyici {
     genel kodlar: Dizi<tam32>; genel imlec: tam32; genel gecmis: Dizi<metin>; genel sinir: tam32; genel konum: tam32;
+    genel kod_siniri: tam32;
     taslak: metin; arama: SatirArama;
 }
 işlev satir_arama_bos() -> SatirArama { ver SatirArama {sorgu:[],taslak:[],imlec:-1,es:-1}; }
 genel işlev satir_yeni() -> SatirDuzenleyici {
     değişken k: Dizi<tam32> = []; değişken g: Dizi<metin> = [];
-    ver SatirDuzenleyici { kodlar: k, imlec: 0, gecmis: g, sinir: 16, konum: 0, taslak: "", arama:satir_arama_bos() };
+    ver SatirDuzenleyici { kodlar: k, imlec: 0, gecmis: g, sinir: 16, konum: 0, kod_siniri: 256, taslak: "", arama:satir_arama_bos() };
 }
 genel işlev satir_metni(d: SatirDuzenleyici) -> metin { ver utf8_kodla(d.kodlar); }
 genel işlev satir_ariyor(d: SatirDuzenleyici) -> mantıksal { ver d.arama.imlec>=0; }
@@ -111,7 +112,7 @@ genel işlev satir_olay(d: &değişken SatirDuzenleyici, olay: TusOlayi) -> seç
     eşleş olay {
         TusOlayi::Yok => { }
         TusOlayi::Karakter(k) => {
-            eğer satir_kod_mu(k) ve dizi_boyut(d.kodlar) < 256 {
+            eğer satir_kod_mu(k) ve dizi_boyut(d.kodlar) < d.kod_siniri {
                 eğer d.imlec == dizi_boyut(d.kodlar) {
                     dizi_ekle(d.kodlar,k); d.konum=dizi_boyut(d.gecmis);
                 } değilse { duzenle(d,d.imlec,k,yanlış); }

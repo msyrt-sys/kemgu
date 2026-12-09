@@ -1,5 +1,6 @@
 """USB 2 hub ağacını HMP, xHCI çıkış bağlamları, GOP ve FAT32 ile karşılaştırır."""
 import argparse
+from hashlib import sha256
 import re
 import struct
 from pathlib import Path
@@ -8,7 +9,8 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
 from duzenle_kahin import ge_ekran, ge_girdiler, tamam
 from pci16_kahin import dugumler
-from surec_imaj import imajlar
+from surec_imaj import dosyali_fat, imajlar
+from dalga12_imaj import DATA, gpt
 from surec_kahin import SurecConsole
 
 
@@ -143,6 +145,26 @@ def kos(w, derinlik, hizli):
             wait_for(p,lambda:c.sayi('kap_lapic_tik')>=ilk+70)
             assert envanter(c)==hmp_agaci(q)
             c.run('cat /diskler/usb1p1/hub.txt',b'hub verisi\n')
+            # Aynı port bu kez farklı baytlar içeren bağımsız bir ortam alır.
+            kaldir(c,'depo2')
+            c.run('cat /diskler/usb1p1/hub.txt',b'KABUK HATA usb bellek cikarildi\n')
+            fat=w/'degisen.fat'
+            dosyali_fat(fat,{'':{'yeni.txt':b'ikinci ortam'}})
+            ortam=w/'degisen.img'
+            gpt(ortam,[(fat,0,DATA)])
+            ilk_ozet=sha256(ortam.read_bytes()).digest()
+            q.call('blockdev-add',{'node-name':'ikincidepo','driver':'raw',
+                    'file':{'driver':'file','filename':str(ortam)}})
+            q.call('device_add',{'driver':'usb-storage','id':'depo3','bus':'x.0','port':'1.1.2','drive':'ikincidepo'})
+            yuva_bekle(c)
+            assert envanter(c)==hmp_agaci(q) and hmp_agaci(q)[(1,1,2)]==8
+            c.run('cat /diskler/usb2p1/yeni.txt',b'ikinci ortam\n')
+            c.run('cat /diskler/usb2p1/hub.txt',b'HATA bulunamadi\n')
+            c.run('echo klavye ayni',b'klavye ayni\n')
+            kaldir(c,'depo3')
+            assert envanter(c)==hmp_agaci(q) and (1,1,2) not in hmp_agaci(q)
+            assert sha256(ortam.read_bytes()).digest()==ilk_ozet
+            print('USB HUB AYNI PORT: ikinci ortam, eski bağ ve kardeş klavye doğrulandı',flush=True)
         c.shutdown()
     if not hizli:
         fsck(w,nvme,'hub')

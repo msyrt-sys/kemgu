@@ -1266,17 +1266,28 @@ işlev ksa_bagla(tab: tam64,kume: tam64,son: tam64) {
     değişken a: tam64=tab+kume*4;
     kem_mmio_yaz32(a,(kem_mmio_oku32(a)&4026531840)|son);
 }
-// Öbekler fiziksel olarak ardışıksa tüm seriyi tek G/Ç yoluna verir.
-işlev ksa_zincir(a: &değişken BlokDonanim,k: KabukBag,fat: tam64,ilk: tam64,boy: tam64,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
+// Okuma, bir defada en çok 64 KiB FAT girdisi tutar. Yazma elindeki tam tabloyu kullanır.
+sabit KSA_FAT_PENCERE: tam64 = 128;
+işlev ksa_zincir(a: &değişken BlokDonanim,k: KabukBag,fat: tam64,ilk: tam64,boy: tam64,adres: tam64,yaz: mantıksal,fat_sektor: tam64) -> sonuç<mantıksal,metin> {
     değişken c: tam64=ilk; değişken kalan: tam64=(boy+511)/512;
     eğer kalan==0 { eğer c!=0 { ver hata("bos FAT zinciri"); } ver tamam(doğru); }
+    değişken fat_bas: tam64=0;
+    değişken fat_son: tam64=0;
     iken kalan>0 {
         değişken bas: tam64=c; değişken adet: tam64=0; değişken sirali: mantıksal=doğru;
         iken kalan>0 ve sirali {
             eğer c<2 veya c-2>=k.bpb.kume_sayisi { ver hata("FAT zinciri"); }
             değişken n: tam64=k.bpb.kume_sektor olarak tam64; eğer n>kalan { n=kalan; }
             kalan=kalan-n; adet=adet+n;
-            değişken son: tam64=ksa_girdi(fat,c); sirali=son==c+1; c=son;
+            eğer değil yaz ve (c<fat_bas veya c>=fat_son) {
+                değişken sektor: tam64=(c/128/KSA_FAT_PENCERE)*KSA_FAT_PENCERE;
+                değişken boyut: tam64=fat_sektor-sektor;
+                eğer boyut>KSA_FAT_PENCERE { boyut=KSA_FAT_PENCERE; }
+                değişken lba: tam64=k.bolum.bas+(k.bpb.ayrilmis olarak tam64)+sektor;
+                eşleş ksa_disk(a,lba,boyut,fat,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                fat_bas=sektor*128; fat_son=fat_bas+boyut*128;
+            }
+            değişken son: tam64=ksa_girdi(fat,c-fat_bas); sirali=son==c+1; c=son;
         }
         değişken lba: tam64=kume_sektoru(k.bpb,bas);
         eğer lba<0 veya lba>k.bpb.toplam_sektor-adet { ver hata("bolum disi okuma"); }
@@ -1357,7 +1368,7 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
     eşleş kd_gunluk_isaret(a,k,FAT_GUNLUK_DIS) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eğer değil k.kirli { eşleş kd_durum_aygit(a,k,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
     eğer boy%512!=0 { ksa_sifir(adres+boy,512-boy%512); }
-    eşleş ksa_zincir(a,ksa_bag(k),fat,ilk,boy,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş ksa_zincir(a,ksa_bag(k),fat,ilk,boy,adres,doğru,n) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     // Veri kalıcı. Meta veri yazımında hata olursa temiz bayrak ancak onarımdan sonra verilir.
     k.kesik=doğru;
@@ -1389,9 +1400,9 @@ işlev ksa_uzun_yaz(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDos
 }
 işlev ksa_ham(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDosyaYeri,adres: tam64,boy: tam64,yaz: mantıksal,n: tam64,tab: tam64) -> sonuç<mantıksal,metin> {
     eşleş bd_bosalt(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer değil yaz { ver ksa_zincir(a,ksa_bag(k),tab,y.ilk,y.boy,adres,yanlış,n); }
     değişken taban: tam64=k.bolum.bas+(k.bpb.ayrilmis olarak tam64);
     eşleş ksa_disk(a,taban,n,tab,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eğer değil yaz { ver ksa_zincir(a,ksa_bag(k),tab,y.ilk,y.boy,adres,yanlış); }
     değişken fat: tam64=tab+n*512;
     eşleş ksa_disk(a,taban+k.bpb.fat_sektor,n,fat,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     değişken j: tam64=0;
@@ -1407,7 +1418,9 @@ işlev ksa_dosya(d: &değişken KabukDisk,y: KabukYol,adres: tam64,boy: tam64,ya
     eğer n<1 veya n>k.bpb.fat_sektor veya n>32768 { ver hata("FAT32 akis tablosu siniri"); }
     eşleş ksa_yer(d,y,k) { hata(e)=>{ver hata(e);} tamam(yer)=>{
         eğer değil yaz ve yer.boy!=boy { ver hata("dosya boyu degisti"); }
-        değişken adet: tam32=((n+7)/8) olarak tam32;
+        değişken onbellek: tam64=n;
+        eğer onbellek>KSA_FAT_PENCERE { onbellek=KSA_FAT_PENCERE; }
+        değişken adet: tam32=((onbellek+7)/8) olarak tam32;
         eğer yaz { adet=((2*n+4+7)/8) olarak tam32; }
         değişken p: tam64=uefi_surec_ayir(adet); eğer p==0 { ver hata("cerceve yok"); }
         değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);

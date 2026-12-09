@@ -1,4 +1,5 @@
 """Aynı anda koşan dört EL0 bağlamını QMP'den ve gerçek miniFS diskinden denetle."""
+import argparse
 from pathlib import Path
 import struct
 from time import monotonic
@@ -48,7 +49,17 @@ def dene(img, hiz, gic):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--derleyici', choices=('kemgu', 'codegen'), default='kemgu')
+    parser.add_argument('--yalniz-kvm', action='store_true')
+    secim = parser.parse_args()
+    kvm = hizlandirici() == 'kvm'
+    if secim.yalniz_kvm and not kvm:
+        parser.error('ARM KVM erişimi yok')
+    kipler = [] if secim.yalniz_kvm else [('tcg', 2), ('tcg', 3)]
+    if kvm:
+        kipler.append(('kvm', 3))
     with calisma_dizini(prefix='arm-surec-derle-') as td:
-        img=deney_derle(Path(td),'arm_surec_konuk.kem')
-        for hiz,gic in [('tcg',2),('tcg',3)]+([('kvm',3)] if hizlandirici()=='kvm' else []):
+        img=deney_derle(Path(td),'arm_surec_konuk.kem',derleyici=Path('build') / secim.derleyici)
+        for hiz,gic in kipler:
             dene(img,hiz,gic)

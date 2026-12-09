@@ -14,6 +14,15 @@ kullanılır. x86 UEFI'de `/ev` önyükleme aygıtının yazılabilir
 veri bölümüdür. EFI Sistem Bölümü salt okunurdur. `/ram`
 x86'da geçici dosyalar içindir.
 
+`ls -l saat.txt` dosya boyunu ve FAT32 değiştirme damgasını
+gösterir. x86 FAT32 yazma yolu tarihi RTC'den alır. FAT32
+değiştirme zamanı iki saniyelik çözünürlüktedir.
+
+`mv kaynak/veri.txt hedef` dosyayı mevcut `hedef` dizinine
+taşır. Hedefte aynı ad varsa işlem hata verir. Dizini
+kopyalarken `cp -r --ilerleme kaynak kopya` kullanın.
+Her tamamlanan girdi için `cp sayı/toplam yol` yazılır.
+
 Aşağıdaki oturum, önyükleme USB'sinin ikinci bölümündeki
 `bin` dizininde aynı dosyayı önce oluşturur, sonra sonuna
 bir satır ekler. Son komut `ilk` ve `ikinci` satırlarını
@@ -169,6 +178,29 @@ bekle 1
 Örnekteki PID 1, kapı konuğunun ilk sürecidir. Kendi
 oturumunuzda `baslat` çıktısındaki PID'yi kullanın.
 
+## x86 ekran ve klavye
+
+USB fare tekerleği kabuk çıktısını üç satır kaydırır.
+`konsol ara Satır 12` kaydırma tamponundaki en yeni eşleşmeyi
+ekranın üstüne getirir.
+
+`klavye us` ve `klavye tr` fiziksel klavye düzenini değiştirir.
+Her açılışta aynı düzeni seçmek için ilgili komutu
+`/ev/.kabukrc` dosyasına bir satır olarak ekleyin.
+
+`takma gun=echo` ile tanımlanan kısayol, `gun merhaba`
+komutunda `echo merhaba` olarak açılır. `takma` tanımları
+listeler. Kalıcı tanımı `/ev/.kabukrc` dosyasına ekleyin.
+
+x86 düzenleyicisi `.kem` dosyalarında anahtar kelimeleri
+renkli gösterir. `baslat bul --sinir 1 -i ağaç a.txt b.txt`
+dosyaların tamamında toplam bir eşleşme gösterir.
+
+`ekran kip` etkin çözünürlüğü, UEFI'nin devrettiği GOP kipini
+ve QEMU standart VGA'da kullanılabilen BGA kiplerini gösterir.
+`ekran kip 1024x768` desteklenen VGA üzerinde çözünürlüğü
+değiştirip konsol görünümünü yeniden kurar.
+
 ## USB seri bağlantı
 
 x86 `seri` tanınan USB seri aygıtını bildirir. QEMU'nun
@@ -182,6 +214,16 @@ seri oku
 ```
 
 ## Yerel ağ ve HTTP
+
+`ag dns` önbellekteki IPv4 adresini ve saniye cinsinden kalan
+süresini gösterir. `ag dns temizle` kaydı boşaltır.
+`ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
+
+Yerel QEMU soket ağı üzerinde birinci konukta
+`aktar ver 9119 /diskler/usb0p2/bin` çalıştırın. İkinci konukta
+`aktar al http://192.0.2.1:9119/iz.bin iz.bin` ile alın.
+HTTP dizin listesi adları UTF-8 bayt sırasına göre gösterir.
+Yanıtın `Content-Type` alanı dosya uzantısına göre seçilir.
 
 `ag` alt komutları arayüzleri ve TCP durumunu gösterir.
 `indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
@@ -251,3 +293,13 @@ calistir -e GIRDI/AKIS.KS iki uc
 | FAT32 denetimi ve sahipsiz küme onarımı | `make -f tests/drivers/Makefile.drivers calistir_fsck_qmp` | [fsck_qmp.py](../tests/drivers/fs/fsck_qmp.py) |
 | USB seri okuma ve yazma | `make -f tests/drivers/Makefile.drivers calistir_seri_qmp` | [seri_qmp.py](../tests/drivers/usb/seri_qmp.py) |
 | Süreç durumu, CPU payı ve bellek | `make -f tests/drivers/Makefile.drivers calistir_ps_qmp` | [ps_qmp.py](../tests/drivers/uygulama/ps_qmp.py) |
+| Derin ve uzun yollar, taşıma, ilerleme ve FAT32 damgaları | `calistir_dalga25 DALGA25_KAPI=yol`, `tasi`, `saat` | [dalga25_dosya.py](../tests/drivers/fs/dalga25_dosya.py) |
+| USB tekerleği, konsol araması, `.kabukrc` ve ekran kipi | `calistir_dalga25 DALGA25_KAPI=gecmis`, `klavye`, `ekran` | [dalga25_ekran.py](../tests/drivers/ekran/dalga25_ekran.py) |
+| DNS önbelleği ve MIME başlıkları | `calistir_dalga25 DALGA25_KAPI=dns`, `http` | [ag_dns_kahin.py](../tests/qemu/ag_dns_kahin.py), [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py) |
+| İki konuk arasında aktarım ve disk karşılaştırması | `calistir_bm_x86_ag_iki` | [ag_iki_konuk.py](../tests/qemu/ag_iki_konuk.py) |
+| Kalıcı takma ad ve KEMGU anahtar kelime rengi | `calistir_dalga25 DALGA25_KAPI=takma`, `renk` | [dalga25_ekran.py](../tests/drivers/ekran/dalga25_ekran.py) |
+| İçerik arama ve sonuç sınırı | `calistir_bm_x86_program15` | [program15_kahin.py](../tests/qemu/program15_kahin.py) |
+
+Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
+ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini
+ve senaryoyu seçin.
