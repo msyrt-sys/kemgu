@@ -128,6 +128,11 @@
 - USTAR yazıcısındaki başlık sağlamasına bir eklenince GNU tar
   her iki turdaki arşivi çıkış 2 ile reddetti.
 
+## Ara tam takım 10
+
+- Çıkış 0, 241 kapı, 19 dk 20 sn. Kırmızı yok.
+- İlk ara takımın kapı-yüzey, düzenleyici ve araç16 kapıları geçti.
+
 ## 11. Saat eşitleme
 
 - `saat esitle [ipv4]` mevcut SNTP istemcisini çağırır. Sunucu
@@ -221,3 +226,15 @@
 - Kapı-yüzey denetimi 1.686 KEMGU dosyasını kapsadı. Uyarı kapısı
   40 C dosyasında sıfır uyarı, T045 taraması 900 dosyada sıfır
   alan gizliliği ihlali verdi.
+
+## Ek 1. gzip sıkıştırma
+
+- `gzip dosya [hedef]` tek bir sabit Huffman bloğu yazar,
+  yinelenen baytları mesafe 1 ile kodlar ve CRC32 ile ISIZE
+  ekler. Kaynak dosya korunur.
+- İki x86 QEMU konuğunun gzip dosyaları `gunzip -t` ile
+  kabul edildi, 1 MiB rastgele, yinelenen ve boş girdi
+  konakta bayt eşit açıldı. Aynı hedef ve olmayan kaynak
+  reddedildi. FAT denetimi temiz.
+- Çıktı CRC32'sinin tek biti değiştirilince `gunzip -t`
+  iki konuğun dosyasını çıkış 1 ile reddetti.

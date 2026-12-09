@@ -324,3 +324,9 @@ _calistir_dalga28_tablo: $(X86_KAHIN_ON)
 calistir_dalga28_kilavuz:
 	@python3 tools/codex/dalga27_kilavuz.py
 	@python3 tools/codex/dalga27_yardim.py
+
+.PHONY: calistir_dalga28_gzip_yaz _calistir_dalga28_gzip_yaz
+calistir_dalga28_gzip_yaz:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_gzip_yaz
+_calistir_dalga28_gzip_yaz: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga28_kabuk.sh gzip_yaz

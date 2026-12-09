@@ -1,4 +1,4 @@
-kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz };
+kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_yaz::{ Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle, ext2_tasi };
 kullan drivers::ortak::bayt::{ imza_esit };
@@ -4720,42 +4720,64 @@ işlev kd_gzip_yayinla(d: &değişken KabukDisk,hedef: KabukYol,giris: tam64,n: 
         ver r;
     } }
 }
+işlev kd_gzip_sikistir(d: &değişken KabukDisk,hedef: KabukYol,giris: tam64,n: tam32) -> sonuç<mantıksal,metin> {
+    değişken sinir: tam32 = gzip_yaz_sinir(n);
+    değişken sayfa: tam32 = (sinir+4095)/4096;
+    değişken adres: tam64 = uefi_surec_ayir(sayfa);
+    eğer adres==0 { ver hata("cerceve yok"); }
+    // Sıkıştırma çıktısının çerçeveleri yayın başarısız olsa da bir kez iade edilir.
+    değişken alan: tekkez<tam64> = tekkez_olustur(adres);
+    değişken r: sonuç<mantıksal,metin> = hata("gzip cikti");
+    eşleş gzip_yaz(giris,kd_gzip_oku,n,adres,kd_gzip_bayt,sinir) {
+        hata(e) => { r=hata(e); }
+        tamam(yazilan) => { r=kd_buyuk_hedef(d,hedef,adres,yazilan olarak tam64); }
+    }
+    uefi_surec_iade(kullan(alan),sayfa);
+    ver r;
+}
 işlev kd_gzip_dosya(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,kip: tam32) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("gzip_ac UEFI gerektirir"); }
-    eğer kip==0 {
+    eğer kip==0 veya kip==3 {
         eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
         eşleş kd_yazma_izni(d,dst) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
     eşleş kd_yol_bilgisi(d,src) { hata(e) => { ver hata(e); } tamam(g) => {
         eğer g.dizin_mi { ver hata("dosya degil"); }
-        eğer g.boyut<18 { ver hata("gzip baslik"); }
-        eğer g.boyut>KD_GZIP_SINIR+65536 { ver hata("gzip girdi siniri"); }
+        eğer kip!=3 ve g.boyut<18 { ver hata("gzip baslik"); }
+        eğer (kip==3 ve g.boyut>KD_GZIP_SINIR) veya g.boyut>KD_GZIP_SINIR+65536 { ver hata("gzip girdi siniri"); }
         değişken sayfa: tam32 = ((g.boyut+4095)/4096) olarak tam32;
+        eğer sayfa==0 { sayfa=1; }
         değişken adres: tam64 = uefi_surec_ayir(sayfa);
         eğer adres==0 { ver hata("cerceve yok"); }
-        // Sıkıştırılmış dosya bir kez okunur ve çerçeveleri sonuçtan bağımsız iade edilir.
+        // Girdi dosyası bir kez okunur ve çerçeveleri sonuçtan bağımsız iade edilir.
         değişken alan: tekkez<tam64> = tekkez_olustur(adres);
-        değişken r: sonuç<mantıksal,metin> = ksa_dosya(d,src,adres,g.boyut,yanlış);
-        eşleş r { hata(e) => { } tamam(v) => { r=kd_gzip_yayinla(d,dst,adres,g.boyut olarak tam32,kip); } }
+        değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+        eğer g.boyut>0 { r=ksa_dosya(d,src,adres,g.boyut,yanlış); }
+        eşleş r { hata(e) => { } tamam(v) => {
+            eğer kip==3 { r=kd_gzip_sikistir(d,dst,adres,g.boyut olarak tam32); }
+            değilse { r=kd_gzip_yayinla(d,dst,adres,g.boyut olarak tam32,kip); }
+        } }
         uefi_surec_iade(kullan(alan),sayfa);
         ver r;
     } }
 }
-işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin,sikistir: mantıksal) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("gzip_ac UEFI gerektirir"); }
     değişken bos: tam32 = kd_bosluk(arg);
     değişken ad: metin = kd_bas(arg,bos);
     değişken hedef: metin = kd_kalan(arg,bos);
     değişken n: tam32 = metin_uzunluk(ad);
+    eğer n==0 { ver hata("gzip kaynak dosya gerekli"); }
+    eğer metin_uzunluk(hedef)==0 ve sikistir { hedef=metin_birlestir(ad,".gz"); }
     eğer metin_uzunluk(hedef)==0 {
         eğer n<=3 veya değil bm_esit(metin_kes(ad,n-3,3),".gz") { ver hata("gzip_ac <dosya.gz> [hedef]"); }
         hedef=metin_kes(ad,0,n-3);
     }
-    eğer n==0 { ver hata("gzip_ac <dosya.gz> [hedef]"); }
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(src) => {
             eşleş kd_mutlak(d.cwd,hedef) { hata(e) => { ver hata(e); } tamam(h) => {
                 eşleş kd_yol(d,h) { hata(e) => { ver hata(e); } tamam(dst) => {
+                    eğer sikistir { ver kd_gzip_dosya(d,src,dst,3); }
                     ver kd_gzip_dosya(d,src,dst,0);
                 } }
             } }
@@ -4767,7 +4789,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
-    eğer bm_esit(cmd,"gzip_ac") { ver kd_gzip_komut(d,arg); }
+    eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }
+    eğer bm_esit(cmd,"gzip_ac") { ver kd_gzip_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"takma") {

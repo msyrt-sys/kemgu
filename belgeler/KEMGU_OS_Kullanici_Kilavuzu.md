@@ -641,6 +641,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
 | `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar. |
+| `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
