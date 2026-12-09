@@ -1,5 +1,6 @@
 """İki KEMGU konuğunda kiralama ve bağımsız Python istemcisi."""
 from pathlib import Path
+import json
 import os
 import shutil
 import struct
@@ -101,7 +102,8 @@ def dnsmasq_es(kok):
     if not shutil.which('dnsmasq') or not shutil.which('ip') or not Path('/dev/net/tun').exists():
         print('dnsmasq/TAP bulunamadı, Python eşi kullanıldı', flush=True)
         return
-    if not all(x.name == 'lo' for x in Path('/sys/class/net').iterdir()):
+    arayuzler = json.loads(subprocess.check_output(['ip', '-j', 'link', 'show']))
+    if [x['ifname'] for x in arayuzler] != ['lo']:
         print('dnsmasq için ayrı ağ ad alanı gerekli, Python eşi kullanıldı', flush=True)
         return
     tap = f'd30d{os.getpid()}'
