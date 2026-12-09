@@ -82,3 +82,14 @@
   diskinin `fsck.fat` sonucu ile indirilen 8192 bayt eşleşti.
 - Statik ayarı geri yükleyen koşul etkisiz bırakılınca iki konuk da
   yeniden takılan aygıtta 0.0.0.0 gösterdi. Kaynak geri alındı.
+
+## 8. Dört sanal konsol
+
+- Alt+F1–F4 ayrı ortam, çalışma dizini, işlevler, etkileşimli satır ve
+  komut geçmişi ile ayrı ekran ve kaydırma konumu seçer. Yeni konsol
+  ilk geçişte kurulur. İlk konsolun kalıcı geçmiş dosyası korunur.
+- C ve self-host QEMU turlarında QMP tuşları dört konsolu açtı.
+  Her konsolda farklı değişken ve geçmiş komutu çalıştı. Birinci
+  konsola dönünce QMP ekranı kaydırılmış kareyle piksel piksel eşleşti.
+- Geçişte önceki ortam taşınınca iki kapı da yeni konsolda `AD=bir`
+  sızıntısı gördü. Kaynak geri alındı. Derleyici bulgusu C30-001.

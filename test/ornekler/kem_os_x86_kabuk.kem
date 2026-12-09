@@ -6034,9 +6034,53 @@ işlev kt_satir(o: TusHamOlay) -> TusOlayi {
     eğer o.bas != 0 ve o.unicode != 0 { ver TusOlayi::Karakter(o.unicode); }
     ver TusOlayi::Yok;
 }
+yapı KsSanalKonsol {
+    hazir: mantıksal; k: Konsol; geriye: tam32; satir: SatirDuzenleyici; cwd: metin;
+    ortam: Dizi<KbOrtamGirdisi>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
+    islevler: Dizi<KbIslev>; son_kod: tam64; son_is: tam64;
+}
+küresel değişken ks_sanal_etkin: tam64=0;
+çıplak işlev ks_sanal_no() -> tam64 { ver ks_sanal_etkin; }
+işlev ks_sanal_tus(o: TusHamOlay) -> tam32 {
+    eğer o.bas!=0 ve (o.degistirici&15)==4 ve o.kod>=59 ve o.kod<=62 { ver o.kod-59; }
+    ver -1;
+}
+işlev ks_sanal_gec(yerler: Dizi<KsSanalKonsol>,yeni: tam32,ke: &değişken KabukEkran,
+                   satir: &değişken SatirDuzenleyici,d: &değişken KabukDisk,p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
+    eğer değil ke.var veya yeni==(ks_sanal_no() olarak tam32) { ver tamam(doğru); }
+    ke_ciz(ke);
+    değişken once: KsSanalKonsol=KsSanalKonsol {hazir:doğru,k:ke.k,geriye:ke.geriye,satir:*satir,cwd:d.cwd,
+        ortam:p.ortam,disari:p.disari,takmalar:p.takmalar,islevler:p.islevler,son_kod:p.son_kod,son_is:p.son_is};
+    değişken hedef: KsSanalKonsol=dizi_al(yerler,yeni);
+    eğer değil hedef.hazir {
+        eşleş konsol_yeni((ke.e.gen-16)/ke.f.genislik,(ke.e.yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
+            hata(e)=>{ver hata(e);}
+            tamam(k)=>{
+                değişken s: SatirDuzenleyici=satir_yeni(); s.sinir=64; s.kod_siniri=1024;
+                hedef=KsSanalKonsol {hazir:doğru,k:k,geriye:0,satir:s,cwd:"/",ortam:[],disari:[],takmalar:[],islevler:[],son_kod:0,son_is:0};
+                konsol_gecmis_ac(&değişken hedef.k,64);
+            }
+        }
+    }
+    dizi_yaz(yerler,ks_sanal_no() olarak tam32,once);
+    ke.k=hedef.k; ke.geriye=hedef.geriye; d.cwd=hedef.cwd;
+    güvensiz { *satir=hedef.satir; }
+    p.ortam=hedef.ortam; p.disari=hedef.disari; p.takmalar=hedef.takmalar; p.islevler=hedef.islevler;
+    p.son_kod=hedef.son_kod; p.son_is=hedef.son_is;
+    lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,KE_ARKA));
+    konsol_tumu_kirli(&değişken ke.k); ke_ciz(ke); ke_girdi(ke,*satir);
+    güvensiz { ks_sanal_etkin=yeni olarak tam64; }
+    ver tamam(doğru);
+}
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
     satir.sinir=64; satir.kod_siniri=1024;
+    // C30-001: Boş konsol yuvalarında Dizi<seçimlik<...>> yerine ayrı hazırlık alanı kullanılır.
+    değişken sanal: Dizi<KsSanalKonsol> = [];
+    değişken bos_konsol: KsSanalKonsol=KsSanalKonsol {hazir:yanlış,k:ke.k,geriye:0,satir:satir,cwd:"/",
+        ortam:[],disari:[],takmalar:[],islevler:[],son_kod:0,son_is:0};
+    değişken sayi: tam32=0; iken sayi<4 { dizi_ekle(sanal,bos_konsol); sayi=sayi+1; }
+    güvensiz { ks_sanal_etkin=0; }
     eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
     güvensiz { değişken gp: *KabukEkran = ke olarak *KabukEkran; ksv_ekran_adr=gp olarak tam64; }
     değişken fd: FareDurumu = fare_yeni(ps2_teker_var());değişken im: EkranFare = ekran_fare_yeni();
@@ -6164,7 +6208,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hi=0;
         iken hi<olay_sayisi {
             değişken ham: TusHamOlay=dizi_al(kabuk_olaylari,hi); hi=hi+1;
-            eğer değil ke_gecmis_tus(ke,satir,ham) {
+            değişken gec: tam32=ks_sanal_tus(ham);
+            eğer gec>=0 {
+                eşleş ks_sanal_gec(sanal,gec,ke,&değişken satir,d,&değişken p) { hata(e)=>{kabuk_hata(e);} tamam(v)=>{} }
+            } değilse eğer değil ke_gecmis_tus(ke,satir,ham) {
             değişken o: TusOlayi=kt_satir(ham);
             eğer kd_tab_mi(o) ve değil satir_ariyor(satir) {
                 eşleş kd_tab(d,&p,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
@@ -6196,7 +6243,11 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer bm_esit(emir,"kapat") veya bm_esit(emir,"yenidenbaslat") {
                 // Kapanış komutu en eski kullanıcı komutunu geçmişten düşürmesin.
                 satir.gecmis=onceki_gecmis;
-                eşleş kd_gecmis(d,&değişken satir,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
+                değişken ana_satir: SatirDuzenleyici=satir;
+                eğer ks_sanal_no()!=0 {
+                    değişken ana: KsSanalKonsol=dizi_al(sanal,0); ana_satir=ana.satir;
+                }
+                eşleş kd_gecmis(d,&değişken ana_satir,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
                 eşleş kd_acilis_kaydi(d,yanlış) { hata(e) => { bm_yaz(metin_birlestir("UYARI kapanis kaydi ",e)); } tamam(v) => { } }
                 eşleş kd_sync(d) {
                     hata(e) => { kabuk_hata(e); }

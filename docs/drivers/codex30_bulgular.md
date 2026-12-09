@@ -15,3 +15,25 @@
   arayüzüne bağlanan dnsmasq aynı OFFER ve ACK adres/maske alanlarını üretti.
 - Arayüz envanteri `ip -j link show` ile alındı. `/sys/class/net` bu
   makinede üst ağ ad alanının görünümünü taşıdığı için güvenilir değildi.
+
+## C30-001 — Yapı seçimliklerinin dizisi bozuk LLVM IR üretiyor
+
+Aşağıdaki örneği çalışma ağacındaki `build/d30-secimlik-probe.kem`
+yolunda C ve self-host ile çalıştırdım.
+
+```kem
+yapı S { n: tam32; }
+işlev main() -> tam32 {
+    değişken xs: Dizi<seçimlik<S>> = [hiç];
+    dizi_yaz(xs,0,değer(S {n:1}));
+    eşleş dizi_al(xs,0) { hiç=>{ver 2;} değer(v)=>{ver v.n-1;} }
+}
+```
+
+`build/kemgu --llvm` ve `build/codegen --llvm` çıkış kodu 0.
+`sürücü --llvm build/d30-secimlik-probe.kem > dene.ll` çağrısından sonra
+`clang -x ir dene.ll -c -o dene.o` her iki çıktıda da 1 döndü.
+C çıktısında `use of undefined value '@değer'`, self-host çıktısında
+`insertvalue { ptr, ptr } undef, ptr @hiç, 0` satırında `expected ',' as
+start of index list` tanısı var. Sanal konsol dizisinde doluluk bir yapı
+alanı olarak saklandı.
