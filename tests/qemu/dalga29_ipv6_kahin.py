@@ -44,7 +44,7 @@ def paket_al(hat, kosul, sure=5):
 
 def ping(c, hat, konuk, es, gecerli):
     bas = c.ser.stat().st_size
-    c.input(f'ping6 {IPv6Address(es)}')
+    c.input('ping6 fe80::51:59ff:fe17:1')
     ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
     grup = komsu_grubu(es)
     assert (ns.hedef, ns.ip_hedef, ns.ip_kaynak, ns.ham[21]) == (b'\x33\x33' + grup[-4:], grup, konuk, 255)
@@ -132,9 +132,8 @@ def http6(c, hat, konuk, es):
     komut(c, 'cd /diskler/usb0p2')
     govde = 'yerel IPv6 aktarımı\n'.encode()
     port = 8123
-    yetkili = f'[{IPv6Address(es)}]:{port}'
     bas = c.ser.stat().st_size
-    c.input(f'indir http://{yetkili}/veri v6.txt')
+    c.input('indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt')
     ns = paket_al(hat, lambda paket: paket.icmp_tur == 135)
     assert ns.yuk[8:24] == es and ns.ip_kaynak == konuk
     na = bytes((136, 0, 0, 0, 0x60, 0, 0, 0)) + es + bytes((2, 1)) + ES_MAC

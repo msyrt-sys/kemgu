@@ -199,3 +199,13 @@
   beş gönderim için konuk sayaçları kaydedilen pcap ile eşleşti.
 - Bağlı TCP ucu zorla dinleme durumuyla gösterilince iki kâhin gelen
   satırı reddetti. Kaynak geri alındı.
+
+## 18. Kullanıcı kılavuzu
+
+- IPv6, metin araçları, çalma ve ekran, ext4, kabuk dili ve ARM
+  için 13 örnek bloğu doğrudan QEMU kâhinlerine bağlandı.
+- `test_dalga29` 14 QEMU senaryosunu iki derleyiciyle ve örnek
+  eşleme denetimiyle çalıştırır. Kılavuz kapısı toplam 33 örnek
+  ve 30 kâhin eşleşmesi buldu.
+- Kılavuzdaki gerçek WAV ses düzeyi 75 yerine 76 yazıldığında
+  örnek eşleme kapısı kırmızıya döndü. Kılavuz geri alındı.

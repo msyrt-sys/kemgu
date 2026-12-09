@@ -59,8 +59,9 @@ def kos(ana, w, ext2, aralik):
         c.input(f'cal {yol}/bozuk.wav')
         cikti = wait_for(p, lambda: (x if (x := seri.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None))
         assert b'HATA WAV PCM bicimi' in cikti, cikti
-        duzey = 75 if ext2 else 100
-        assert b'CAL PCM cerceve 12000\n' in komut(c, f'cal {yol}/iyi.wav {duzey}')
+        cal = ('cal /mnt/ses/iyi.wav 75' if ext2
+               else 'cal /diskler/usb0p2/veri/iyi.wav 100')
+        assert b'CAL PCM cerceve 12000\n' in komut(c, cal)
         q.call('quit')
         assert p.wait(timeout=8) == 0
     return olc(kayit, 1500, aralik)

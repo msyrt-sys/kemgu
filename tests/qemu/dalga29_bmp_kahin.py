@@ -36,8 +36,8 @@ def bmp(w, h, bit, ust, maske=False):
             + maskeler + piksel)
 
 
-def ekran(c, ad, genislik, yukseklik):
-    c.input(f'baslat goster /diskler/usb0p2/veri/{ad}')
+def ekran(c, komut, genislik, yukseklik):
+    c.input(komut)
     bek = None
 
     def ayni():
@@ -52,7 +52,7 @@ def ekran(c, ad, genislik, yukseklik):
     try:
         wait_for(c.p, ayni, seconds=16)
     except AssertionError as e:
-        raise AssertionError(f'BMP ekran pikselleri farklı: {ad}') from e
+        raise AssertionError(f'BMP ekran pikselleri farklı: {komut}') from e
     c.vurus('q')
 
 
@@ -69,9 +69,11 @@ def kos(w):
     usb, nvme, sata = imajlar(w, {elf.name: elf.read_bytes()}, dosyalar=dosyalar)
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
-        for pid, (ad, gen, yuk) in enumerate(
-                [('yirmi4.bmp', 37, 13), ('otuz2.bmp', 263, 251), ('maske.bmp', 19, 17)], 1):
-            ekran(c, ad, gen, yuk)
+        for pid, (komut, gen, yuk) in enumerate([
+                ('baslat goster /diskler/usb0p2/veri/yirmi4.bmp', 37, 13),
+                ('baslat goster /diskler/usb0p2/veri/otuz2.bmp', 263, 251),
+                ('baslat goster /diskler/usb0p2/veri/maske.bmp', 19, 17)], 1):
+            ekran(c, komut, gen, yuk)
             isaret = f'[goster.elf pid={pid} cikis=0]\n'.encode()
             wait_for(p, lambda: isaret in seri.read_bytes())
         c.input('baslat goster /diskler/usb0p2/veri/eksik.bmp')

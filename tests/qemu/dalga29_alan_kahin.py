@@ -78,8 +78,12 @@ def kos(w):
         komut(c, 'bagla ext2 sata0p1 /mnt/iki')
         komut(c, 'bagla ext4 nvme0p1 /mnt/dort')
         olcum = {}
-        for yol, alt in [('/diskler/usb0p2', 'veri'), ('/mnt/iki', 'dal'), ('/mnt/dort', 'dal')]:
-            olcum[yol] = komut(c, f'df {yol}'), komut(c, f'du {yol}/{alt}')
+        for yol, df, du in [
+            ('/diskler/usb0p2', 'df /diskler/usb0p2', 'du /diskler/usb0p2/veri'),
+            ('/mnt/iki', 'df /mnt/iki', 'du /mnt/iki/dal'),
+            ('/mnt/dort', 'df /mnt/dort', 'du /mnt/dort/dal'),
+        ]:
+            olcum[yol] = komut(c, df), komut(c, du)
         komut(c, 'sync')
     fat_df, fat_du = fat_say(usb[1].read())
     denetle('/diskler/usb0p2', fat_df, fat_du, *olcum['/diskler/usb0p2'])
