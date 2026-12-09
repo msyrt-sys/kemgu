@@ -1,17 +1,17 @@
-"""Dalga 27–30 kılavuzundaki işaretli örnekleri QEMU kapısının girdisiyle eşleştir."""
+"""Dalga 27–31 kılavuzundaki işaretli örnekleri QEMU kapısının girdisiyle eşleştir."""
 import ast
 import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 KILAVUZ = KOK/'belgeler/KEMGU_OS_Kullanici_Kilavuzu.md'
-ISARET = re.compile(r'<!-- dalga(?:27|28|29|30)-kapi: (tests/[\w/]+\.py) -->\n```text\n(.*?)\n```', re.S)
+ISARET = re.compile(r'<!-- dalga(?:27|28|29|30|31)-kapi: (tests/[\w/]+\.py) -->\n```text\n(.*?)\n```', re.S)
 
 
 def main():
     metin = KILAVUZ.read_text(encoding='utf-8')
     bloklar = ISARET.findall(metin)
-    assert bloklar and len(bloklar) == sum(metin.count(f'<!-- dalga{d}-kapi:') for d in (27, 28, 29, 30))
+    assert bloklar and len(bloklar) == sum(metin.count(f'<!-- dalga{d}-kapi:') for d in (27, 28, 29, 30, 31))
     for yol, ornek in bloklar:
         agac = ast.parse((KOK/yol).read_text(encoding='utf-8'))
         girdiler = [n.value.decode(errors='replace') if isinstance(n.value,bytes) else n.value

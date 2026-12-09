@@ -659,8 +659,8 @@ bagla ext2 nvme0p1 /mnt/ses
 cal /mnt/ses/iyi.wav 75
 ```
 
-`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder. `goster` 24 ve
-32 bit BMP'yi açar. Ok tuşları görüntüyü kaydırır, Q çıkış yapar.
+`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder.
+`goster` 24 veya 32 bit BMP ile 8 bit RGB ve RGBA PNG açar. BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
 ```text
@@ -670,6 +670,11 @@ baslat ciz
 <!-- dalga29-kapi: tests/qemu/dalga29_bmp_kahin.py -->
 ```text
 baslat goster /diskler/usb0p2/veri/yirmi4.bmp
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_png_kahin.py -->
+```text
+goster /ev/veri/renk.png
 ```
 
 ### ext4 ve disk alanı
@@ -1064,7 +1069,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
-| `goster` | baslat goster &lt;BMP&gt; 24 veya 32 bit resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
+| `goster` | goster &lt;BMP veya PNG&gt; 24 veya 32 bit BMP ve 8 bit RGB veya RGBA PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |

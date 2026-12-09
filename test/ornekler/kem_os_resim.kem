@@ -1,0 +1,38 @@
+kullan drivers::ekran::png::{ PngResim, png_hazir, png_ham_boy, png_sikistirilmis_coz, png_suz };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+yapı ResimTampon { veri: Dizi<dtam8>; }
+
+işlev resim_tampon_bayt(yer: tam64,i: tam32) -> tam32 { güvensiz {
+    değişken p: *ResimTampon=yer olarak *ResimTampon;
+    değişken t: ResimTampon=*p;
+    ver dizi_al(t.veri,i) olarak tam32;
+} }
+
+işlev resim_tampon_yaz(yer: tam64,i: tam32,v: tam32) -> tam32 { güvensiz {
+    değişken p: *ResimTampon=yer olarak *ResimTampon;
+    değişken t: ResimTampon=*p;
+    eğer v<0 { ver dizi_al(t.veri,i) olarak tam32; }
+    dizi_yaz(t.veri,i,v olarak dtam8);
+    ver v;
+} }
+
+genel işlev resim_png_coz(b: Dizi<dtam8>) -> sonuç<PngResim,metin> {
+    eşleş png_hazir(b) { hata(e)=>{ver hata(e);} tamam(z)=>{
+        değişken giris: ResimTampon=ResimTampon {veri:z.veri};
+        değişken ham: Dizi<dtam8> = bayt_sifir(png_ham_boy(z));
+        değişken cikti: ResimTampon=ResimTampon {veri:ham};
+        güvensiz {
+            // İki tamponun opak başvurusu eşzamanlı inflate çağrısının sonunda biter.
+            değişken g: &değişken ResimTampon = &değişken giris;
+            değişken h: &değişken ResimTampon = &değişken cikti;
+            değişken a: *ResimTampon = g olarak *ResimTampon;
+            değişken c: *ResimTampon = h olarak *ResimTampon;
+            eşleş png_sikistirilmis_coz(z,a olarak tam64,resim_tampon_bayt,c olarak tam64,resim_tampon_yaz) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{}
+            }
+        }
+        ver png_suz(z,ham);
+    } }
+}

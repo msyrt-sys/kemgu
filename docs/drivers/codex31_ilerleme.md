@@ -108,3 +108,15 @@
 - İkinci üyeye yazım kaldırılınca birim kapısı rc=1, QEMU kapısı
   rc=2 döndü ve konak ikinci imajdaki farkı gördü. Kaynak geri
   alındı. Güçlendirilmiş çıkarma kâhini yeniden geçti.
+
+## 8. PNG görüntüleyici
+
+- `goster` 8 bit RGB ve RGBA PNG'yi Dalga 28 DEFLATE
+  okuyucusuyla açar. Beş satır süzgecini, parçalı IDAT'ı, yığın
+  CRC'sini ve zlib Adler32 değerini işler.
+- İki x86 QEMU turunda Python `zlib` ile üretilen PNG'lerin
+  bütün GOP kareleri beklenen RGB ve alfa bileşimiyle eşleşti.
+  Dalga 29 BMP piksel kapısı da iki derleyicide geçti.
+- Yığın CRC denetimi kaldırılınca birim kapısı rc=1, QEMU kapısı
+  rc=2 döndü. İki konuk da bozuk dosyayı çizim aşamasına aldı.
+  Kaynak geri alındı ve kapılar yeniden geçti.

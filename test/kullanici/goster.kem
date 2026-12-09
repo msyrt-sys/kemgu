@@ -1,3 +1,5 @@
+kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_imza, png_piksel };
+kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::bmp::{ Bmp,bmp_baslik,bmp_satir_ofset,bmp_satir_renk };
 işlev go_dizi(boy: tam32) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = dizi_olustur(boy);
@@ -55,17 +57,68 @@ işlev go_ciz(b: Bmp,fd: tam64,ara: tam64,veri: Dizi<dtam8>,p: tam64,x: tam32,y:
         j=j+1;
     } ver doğru;
 }
+işlev go_png_piksel(b: PngResim,x: tam32,y: tam32) -> dtam32 {
+    değişken rgba: tam64=png_piksel(b,x,y);
+    değişken a: tam64=rgba>>24;
+    değişken r: tam64=((((rgba>>16)&255)*a)+127)/255;
+    değişken g: tam64=((((rgba>>8)&255)*a)+127)/255;
+    değişken m: tam64=(((rgba&255)*a)+127)/255;
+    ver ((r<<16)|(g<<8)|m) olarak dtam32;
+}
+
+işlev go_png_ciz(b: PngResim,p: tam64,gen: tam32,yuk: tam32) -> tam64 { güvensiz {
+    değişken pay: tam64=1; değişken payda: tam64=1;
+    eğer b.gen>gen { pay=b.gen olarak tam64; payda=gen olarak tam64; }
+    eğer (b.yuk olarak tam64)*payda>(yuk olarak tam64)*pay { pay=b.yuk olarak tam64; payda=yuk olarak tam64; }
+    değişken w: tam32=(((b.gen olarak tam64)*payda)/pay) olarak tam32;
+    değişken h: tam32=(((b.yuk olarak tam64)*payda)/pay) olarak tam32;
+    eğer w<1 { w=1; } eğer h<1 { h=1; }
+    değişken satir: tam64=malloc((w olarak tam64)*4) olarak tam64;
+    eğer satir==0 veya sis_ekran_temizle(0)<0 { ver 3; }
+    değişken y: tam32=0;
+    iken y<h {
+        değişken sy: tam32=(((y olarak tam64)*pay)/payda) olarak tam32;
+        değişken x: tam32=0;
+        iken x<w {
+            değişken sx: tam32=(((x olarak tam64)*pay)/payda) olarak tam32;
+            değişken hucre: *dtam32=(satir+(x olarak tam64)*4) olarak *dtam32;
+            *hucre=go_png_piksel(b,sx,sy); x=x+1;
+        }
+        eğer sis_piksel_satiri(y olarak tam64,satir,w olarak tam64)<0 { ver 3; }
+        y=y+1;
+    }
+    iken doğru {
+        eğer sis_olay_bekle(p,1,-1)<0 { ver 3; }
+        eğer sis_alan(p,3)!=0 ve (sis_alan(p,1)==16 veya sis_alan(p,1)==1) { ver 0; }
+    }
+    ver 0;
+} }
+
+işlev go_png(fd: tam64,p: tam64,boy: tam64,gen: tam32,yuk: tam32) -> tam64 {
+    eğer boy>(PNG_DOSYA_SINIR olarak tam64) { kag_satir("HATA PNG dosya boyutu"); ver 2; }
+    değişken b: Dizi<dtam8> = go_dizi(boy olarak tam32);
+    eğer değil go_oku(fd,0,p,b,boy olarak tam32) { kag_satir("HATA PNG okuma"); ver 2; }
+    sis_kapat(fd);
+    eşleş resim_png_coz(b) {
+        hata(e)=>{kag_satir(metin_birlestir("HATA PNG ",e)); ver 2;}
+        tamam(v)=>{ver go_png_ciz(v,p,gen,yuk);}
+    }
+}
+
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
-    eğer argc != 2 { sis_metin("goster <dosya.bmp>"); sis_bayt_yaz(1,10); ver 2; }
+    eğer argc != 2 { sis_metin("goster <dosya.bmp|dosya.png>"); sis_bayt_yaz(1,10); ver 2; }
     değişken fd: tam64 = sis_ac(sis_argv(argv,1),0); eğer fd < 0 { sis_metin("HATA BMP acma"); sis_bayt_yaz(1,10); ver 2; }
     değişken p: tam64 = malloc(4096) olarak tam64; eğer p == 0 { ver 3; }
     değişken boy: tam64=sis_konumla(fd,0,2);
-    eğer boy<54 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
+    eğer boy<8 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
     değişken baslik_boyu: tam32=66;
     eğer boy<66 { baslik_boyu=boy olarak tam32; }
     değişken baslik: Dizi<dtam8> = go_dizi(baslik_boyu);
     eğer değil go_oku(fd,0,p,baslik,baslik_boyu) veya sis_ekran_bilgi(p)<0 { ver 3; }
     değişken gen: tam32=sis_alan(p,2) olarak tam32; değişken yuk: tam32=sis_alan(p,3) olarak tam32;
+    eğer gen<1 veya yuk<1 { ver 3; }
+    eğer png_imza(baslik) { ver go_png(fd,p,boy,gen,yuk); }
+    eğer boy<54 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
     değişken satir: tam64=malloc((gen olarak tam64)*4) olarak tam64;
     eğer satir==0 { ver 3; }
     eşleş bmp_baslik(baslik,boy) { hata(e) => { sis_metin(metin_birlestir("HATA BMP ",e)); sis_bayt_yaz(1,10); ver 2; } tamam(b) => {
