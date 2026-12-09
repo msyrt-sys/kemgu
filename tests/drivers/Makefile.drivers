@@ -568,6 +568,7 @@ test_dalga31:
 _test_dalga31: _test_dalga31_x86 _test_dalga31_arm _test_dalga31_birim calistir_bm_x86_belge15
 	@python3 tools/codex/dalga27_yardim.py
 	@python3 tools/codex/dalga27_kilavuz.py
+	@python3 tools/codex/dalga31_envanter.py
 
 _test_dalga31_x86: $(X86_KAHIN_ON)
 	@rc=0; for kapi in $(DALGA31_X86_KAPILARI); do bash tests/drivers/dalga31_x86.sh "$$kapi" || rc=1; done; exit $$rc

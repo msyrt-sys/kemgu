@@ -265,3 +265,12 @@
   QEMU yardım çıktısını ve kılavuz eşlemesini de denetler.
 - Kılavuzun geçici kopyasındaki `nvme0` örneği `nvme99` oldu.
   Konak denetimi tam komut satırını kâhinde bulamadı (rc=1).
+
+## 19. Sabotaj envanteri ve iki ardışık tam takım
+
+- İlk 18 bölümün uygulanan sabotajları ve kırmızı sonuçları
+  `belgeler/KEMGU_OS_Sabotaj_Envanteri.md` içinde.
+  Envanterin geçici kopyasından 16. bölüm çıkarılınca sıra
+  denetimi eksik satırı yakaladı.
+- Görev başlangıcı `fff1914d` üzerinden değişen dosyaların
+  tamamı Dalga 31 görev kapsamına uydu.

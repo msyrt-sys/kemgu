@@ -24,3 +24,12 @@ QEMU 8.2.2, durdurulmuş ARM `virt` konuğunda VirtIO-MMIO
 `device_del` isteğini «Bus 'virtio-mmio-bus.31' does not support
 hotplugging» ile reddetti. RAID-1 kâhini x86 Q35'in PCIe kök
 yuvalarında gerçek aygıt çıkarma ve geri takmayı ölçtü.
+
+## ARM arşiv uzantısı
+
+ARM FAT kâhininde `IN.ZIP` iki derleyicide «arsiv son blok»
+hatası verdi. Ortak arşiv dağıtıcısı büyük harfli uzantıyı
+tar biçimi olarak açıyordu. Türkçe dosya adları için kullanılan
+karşılaştırıcı ASCII `I` harfini noktasız `ı` ile eşlediği için
+ZIP ve GZ uzantıları ASCII olarak karşılaştırılıyor. ARM ZIP
+okuma/yazma ve x86 ZIP yazma kapıları geçti.
