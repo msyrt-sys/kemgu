@@ -20,5 +20,5 @@ def dogrula(envanter, ilerleme):
 
 
 if __name__ == '__main__':
-    dogrula((KOK / 'belgeler/KEMGU_OS_Sabotaj_Envanteri.md').read_text(),
-            (KOK / 'docs/drivers/codex31_ilerleme.md').read_text())
+    dogrula((KOK / 'belgeler/KEMGU_OS_Sabotaj_Envanteri.md').read_text(encoding='utf-8'),
+            (KOK / 'docs/drivers/codex31_ilerleme.md').read_text(encoding='utf-8'))

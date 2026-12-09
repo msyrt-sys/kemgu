@@ -274,3 +274,8 @@
   denetimi eksik satırı yakaladı.
 - Görev başlangıcı `fff1914d` üzerinden değişen dosyaların
   tamamı Dalga 31 görev kapsamına uydu.
+- İlk tam takım `affa9830` üzerinde **240 kapı, 19 dk 06 sn,
+  rc=2** verdi. `calistir_kapi_yuzey` ve `calistir_kapi_secici`
+  yeni ARM/x86 sürücü bağımlılıkları yüzünden eski üretilmiş
+  eşlemeleri reddetti. İki harita yeniden üretildi ve iki
+  kapı tek başına geçti. Ham rapor `build/d31-d19-tam1.log`.
