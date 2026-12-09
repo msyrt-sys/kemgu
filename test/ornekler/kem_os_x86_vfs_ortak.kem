@@ -1069,17 +1069,46 @@ işlev sk_ag_kayit(tur: tam64,i: tam64,out: tam64) -> tam64 {
             eğer yas<=0 veya dizi_al(t,j)==0 { ver 0; }
             kxm_y64(out,dizi_al(t,j)); kxm_y64(out+8,dizi_al(t,j+1)); kxm_y64(out+16,yas); ver 1;
         }
-        eğer i>=8 {
-            eğer i>=24 veya sk_alan==0 { ver 0; }
-            değişken din: *SkKayit=(sk_alan+SK_ADIM*(i-8)) olarak *SkKayit;
-            eğer (*din).ref==0 veya (*din).tur!=1 veya (*din).durum!=3 { ver 0; }
-            kxm_y64(out+8,(*din).port olarak tam64); kxm_y64(out+32,1); ver 1;
+        eğer i<32 {
+            eğer ag_tcp_alan==0 veya i>=(ag_tcp_yuva_sayisi olarak tam64) { ver 0; }
+            değişken k: tam64 = ag_tcp_yuva(i olarak tam32);
+            eğer kem_mmio_oku32(k+576)==0 { ver 0; }
+            değişken b: *TcpBag = k olarak *TcpBag;
+            kxm_y64(out,(*b).ip); kxm_y64(out+8,(*b).port olarak tam64);
+            kxm_y64(out+16,(*b).es); kxm_y64(out+24,(*b).es_port olarak tam64);
+            kxm_y64(out+32,(*b).durum olarak tam64);
+            kxm_y64(out+40,(*b).tx_boy olarak tam64); kxm_y64(out+48,(*b).rx_boy olarak tam64);
+            kxm_y64(out+56,1); ver 1;
         }
-        eğer ag_tcp_alan==0 { ver 0; } değişken k: tam64=ag_tcp_alan+1052672*i;
-        eğer kem_mmio_oku32(k+576)==0 { ver 0; }
-        değişken b: *TcpBag=k olarak *TcpBag;
-        kxm_y64(out,(*b).ip); kxm_y64(out+8,(*b).port olarak tam64); kxm_y64(out+16,(*b).es); kxm_y64(out+24,(*b).es_port olarak tam64);
-        kxm_y64(out+32,(*b).durum olarak tam64); kxm_y64(out+40,(*b).tx_boy olarak tam64); kxm_y64(out+48,(*b).rx_boy olarak tam64); ver 1;
+        eğer i<48 {
+            eğer sk_alan==0 { ver 0; }
+            değişken k: *SkKayit = (sk_alan+SK_ADIM*(i-32)) olarak *SkKayit;
+            değişken s: SkKayit = *k;
+            eğer s.ref==0 veya s.port==0 { ver 0; }
+            eğer s.tur==1 ve s.durum==3 {
+                kxm_y64(out+8,s.port olarak tam64);
+                kxm_y64(out+32,1); kxm_y64(out+56,1); ver 1;
+            }
+            eğer s.tur!=2 { ver 0; }
+            değişken yerel: tam64 = 0;
+            eğer s.uzak>>24==127 { yerel=2130706433; }
+            değilse eğer s.uzak!=0 ve ag_l3_alan!=0 {
+                değişken l: *AgL3 = ag_l3_alan olarak *AgL3; yerel=(*l).ip;
+            }
+            değişken durum: tam64 = 1;
+            eğer s.uzak!=0 { durum=2; }
+            kxm_y64(out,yerel); kxm_y64(out+8,s.port olarak tam64);
+            kxm_y64(out+16,s.uzak); kxm_y64(out+24,s.uzak_port olarak tam64);
+            kxm_y64(out+32,durum); kxm_y64(out+48,s.dolu olarak tam64);
+            kxm_y64(out+56,2); ver 1;
+        }
+        eğer i==48 ve ag_udp_port>0 {
+            kxm_y64(out+8,ag_udp_port olarak tam64); kxm_y64(out+32,1); kxm_y64(out+56,2); ver 1;
+        }
+        eğer i==49 ve ag_tcp_dinle>0 {
+            kxm_y64(out+8,ag_tcp_dinle olarak tam64); kxm_y64(out+32,1); kxm_y64(out+56,1); ver 1;
+        }
+        ver 0;
     }
 }
 // Bir paket işlemi bittiğinde ya da süreç öldürüldüğünde sahiplik serbest kalır.

@@ -150,3 +150,13 @@
   şekil ve mevcut GET/keep-alive/eşzamanlı istemci testleri geçti.
 - Yük sınırı 64 KiB'a indirilen sabotaj geçerli yaklaşık 70 KiB
   yüklemeye iki turda da 413 döndürdü.
+
+## 13. TCP ve UDP uçları
+
+- `ag baglantilar` 32 TCP akış yuvasını, kullanıcı dinleyicilerini,
+  UDP uçlarını ve çekirdeğin yerleşik uçlarını tarar. Çıktıda
+  protokol, yerel ve uzak adres/port, durum ve kuyruk bilgisi bulunur.
+- İki QEMU turunda QMP ile TCP dinleyicisi, pcap ile aynı TCP
+  akışı ve UDP 9000'den dönen sekiz datagram doğrulandı.
+- UDP 9000 kaydı gizlendiğinde TCP satırı kaldı ancak iki turda da
+  UDP satırı eksikliği kapıyı kırmızıya döndürdü.
