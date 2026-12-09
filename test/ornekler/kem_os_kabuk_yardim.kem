@@ -119,7 +119,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"don",aciklama:"dön komutunun ASCII yazımı."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tuzak",aciklama:"tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ozet",aciklama:"ozet sha256 veya ozet md5 dosya özetini gösterir."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"giris",aciklama:"giris <ad> parolayı ayrı klavye isteminde okuyup oturum açar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"giris",aciklama:"giris <ad> parolayı gizli istemde okuyup x86 veya ARM oturumu açar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cikis",aciklama:"Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kimlik",aciklama:"Geçerli hesap adı ile uid ve gid değerlerini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sahiplik",aciklama:"sahiplik <uid:gid> <yol> yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir."});

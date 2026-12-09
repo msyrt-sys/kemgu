@@ -377,6 +377,31 @@ ag dhcp istemci
 cozumle kontrol.test
 ```
 
+### ARM oturumu ve ext2 izinleri
+
+Veri bölümünde `/sistem/kullanicilar` varsa ARM seri kabuğu
+giriş bekler. PL011 parola baytlarını ekrana veya seri
+çıktıya yazmaz. Arka plan kabuk işleri başlatanın uid/gid
+değerleriyle devam eder. Çıkış bekleyen işleri ve konsol
+ekranlarını temizler.
+
+Yönetici grubundaki hesap `yonetici` ile tek bir desteklenen
+komutu yükseltebilir. ARM denetim günlüğü zamanı genel
+sayacın saniye değeriyle yazar. Ext2 dosya işlemleri ve
+`calistir` betikleri sahibin, grubun ve diğerlerinin izinlerini
+uygular.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_kullanici_kahin.py -->
+```text
+giris yon
+yonetici kullanici listele
+yonetici kullanici ekle eda 1050 42 /ev
+yonetici bagla ext2-rw virtio0p3 /mnt/veri
+kip 640 /mnt/veri/ortak/yeni
+calistir /mnt/veri/is.ks
+cikis
+```
+
 ## Dalga 27 kabuk örnekleri
 
 ### ext2 okuma
@@ -1255,7 +1280,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `don` | dön komutunun ASCII yazımı. |
 | `tuzak` | tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır. |
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
-| `giris` | giris &lt;ad&gt; parolayı ayrı klavye isteminde okuyup oturum açar. |
+| `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |

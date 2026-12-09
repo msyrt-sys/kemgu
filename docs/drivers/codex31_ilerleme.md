@@ -236,3 +236,21 @@
   oldu (rc=1). Kaynak geri alındı ve iki tur yeniden geçti.
 - x86 ATAPI ve ZIP yazma, ARM IPv6 ve önceki TCP/HTTP/kabuk
   gerileme kapıları geçti.
+
+## 17. ARM kullanıcıları ve ext2 izinleri
+
+- ARM ve x86 aynı hesap veritabanını, parola doğrulayıcıyı,
+  denetim günlüğünü ve ext2 değişiklik izinlerini kullanır.
+  PL011 parolayı yankılamaz. Oturum çıkışı sanal konsol
+  karelerini, ortamı ve bekleyen işleri temizler.
+- İki ARM QEMU turunda yanlış parola ve bilinmeyen hesap
+  gecikmesi, kullanıcı yönetimi, yönetici yükseltmesi ve
+  arka plan kabuk işinin uid/gid aktarımı doğrulandı.
+  Kâhin yeni hesabın SHA-256 kaydını ve 18 denetim satırını
+  FAT'tan okudu.
+- ARM ext2 kapısı okuma, yazma, dizin geçişi ve betik
+  çalıştırma için EACCES vakalarını sınadı. `debugfs stat`
+  kalıcı kip ve sahipliği, `e2fsck -fn` dosya sistemini doğruladı.
+- ARM işine zorla uid 0 verilince iki kâhin de yanlış
+  `onplan` çıktısını yakaladı (rc=1). Kaynak geri alındı.
+  Dört x86 hesap/izin gerileme kapısı da geçti.
