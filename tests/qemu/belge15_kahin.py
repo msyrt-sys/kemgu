@@ -14,7 +14,14 @@ from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
 
 
+def yardim_satirlari():
+    metin = Path('belgeler/KEMGU_OS_Kullanici_Kilavuzu.md').read_text(encoding='utf-8')
+    tablo = metin.split('## Kabuk komut başvurusu\n',1)[1].split('\n## ',1)[0]
+    return re.findall(r'^\| `(\w+)\x60 \| ([^|]+) \|$', tablo, re.M)
+
+
 def kos(w):
+    subprocess.run(['python3','tools/codex/dalga27_yardim.py'], check=True)
     metin=Path('belgeler/KEMGU_OS_Program_Yazma.md').read_text(encoding='utf-8')
     ornekler=re.findall(r'<!-- program: (\w+) -->\s*```kem\n(.*?)\n```',metin,re.S)
     assert len(ornekler)==metin.count('```kem\n')==6
@@ -56,8 +63,7 @@ def kos(w):
                 cevap.result()
         son_cpu = len(q.call('query-cpus-fast')) - 1
         c.run('baslat yakornek', f'CPU {son_cpu}\n[yakornek.elf pid=7 cikis=0]\n'.encode())
-        tablo=Path('belgeler/KEMGU_OS_Mimari.md').read_text(encoding='utf-8').split('## Kabuk komutları')[1]
-        yardim=re.findall(r'^\| `(\w+)` \| ([^|]+) \|$',tablo,re.M)
+        yardim=yardim_satirlari()
         assert {'bilgi','kopyala','tasi','duzen','girdisay','kesme','pci','islemci'} <= dict(yardim).keys()
         assert len(dict(yardim))==len(yardim)
         def adlari_denetle(ham):

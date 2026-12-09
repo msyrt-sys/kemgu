@@ -65,3 +65,12 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   kısa devre, iç içe ikame, boş belge ve eksik son etiketi doğruladı.
 - Belgeyi süreç girdisine bağlamayan sabotaj her iki derleyicide kedi
   çıkış 6 verdi. Kaynak geri alındı.
+
+## 7 — Kılavuzdan kabuk yardımı
+
+- Komut dizini ve kısa yardım, kullanıcı kılavuzundaki tek tablodan
+  üretiliyor. Üreteç yerleşik komut yönlendiricisindeki her adı denetliyor.
+- calistir_bm_x86_belge15 her derleyicide 80 konu, bilinmeyen konu ve
+  kılavuzdaki altı KEMGU örneğini gerçek QEMU'da doğruladı.
+- Üretilen pwd metni değiştirilince kaynak eşitliği kapısı kırmızı verdi.
+  Üretilen kaynak geri alındı.
