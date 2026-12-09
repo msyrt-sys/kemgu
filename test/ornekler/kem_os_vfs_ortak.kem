@@ -2,9 +2,70 @@
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
+kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
+
+// ext2 I/O katmanı bölüm sınırını sektör okumalarından önce uygular.
+yapı KvExt2Aygit { disk: KabukDisk; indeks: tam32; bas: tam64; adet: tam64; }
+
+işlev kv_ext2_oku(a: &değişken KvExt2Aygit,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken kapasite: tam64 = a.adet*512;
+    eğer ofs<0 veya n<=0 veya ofs>kapasite veya (n olarak tam64)>kapasite-ofs { ver hata("ext2 bolum disi okuma"); }
+    değişken kayma: tam32 = (ofs%512) olarak tam32;
+    değişken sektor: tam32 = (kayma+n+511)/512;
+    eşleş kd_oku(&değişken a.disk,a.indeks,a.bas+ofs/512,sektor) { hata(e) => { ver hata(e); } tamam(b) => {
+        eğer dizi_boyut(b)!=sektor*512 { ver hata("ext2 kisa sektor"); }
+        eğer kayma==0 ve dizi_boyut(b)==n { ver tamam(b); }
+        değişken cikti: Dizi<dtam8> = dizi_olustur(n);
+        değişken i: tam32 = 0;
+        iken i<n { dizi_ekle(cikti,dizi_al(b,kayma+i)); i=i+1; }
+        ver tamam(cikti);
+    } }
+}
+işlev kv_ext2_aygit(d: &değişken KabukDisk,k: KabukBag) -> KvExt2Aygit {
+    ver KvExt2Aygit {disk:*d,indeks:k.indeks,bas:k.bolum.bas,adet:k.bolum.adet};
+}
+işlev kv_ext2_inode(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Ext2Inode,metin> {
+    eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+        eşleş ext2_yol(a,kv_ext2_oku,s,xs) { hata(e) => { ver hata(e); } tamam(no) => {
+            ver ext2_inode_oku(a,kv_ext2_oku,s,no);
+        } }
+    } }
+}
+işlev kv_ext2_girdi(ad: metin,i: Ext2Inode) -> DizinGirdisi {
+    değişken dizin: mantıksal = i.kip==0x4000;
+    değişken ozellik: tam32 = 0;
+    eğer dizin { ozellik=16; }
+    ver DizinGirdisi {ad:ad,ozellik:ozellik,ilk_kume:0,boyut:i.boyut,dizin_mi:dizin,tarih:0,saat:0};
+}
+işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eşleş kv_ext2_inode(a,s,yol) { hata(e) => { ver hata(e); } tamam(i) => {
+        eşleş ext2_dizin(a,kv_ext2_oku,s,i,"") { hata(e) => { ver hata(e); } tamam(gs) => {
+            değişken xs: Dizi<DizinGirdisi> = [];
+            değişken girdiler: Dizi<Ext2Girdi> = gs;
+            değişken j: tam32 = 0;
+            iken j<dizi_boyut(girdiler) {
+                değişken g: Ext2Girdi = dizi_al(girdiler,j);
+                j=j+1;
+                eşleş ext2_inode_oku(a,kv_ext2_oku,s,g.inode) { hata(e) => { ver hata(e); } tamam(k) => {
+                    dizi_ekle(xs,kv_ext2_girdi(g.ad,k));
+                } }
+            }
+            ver tamam(xs);
+        } }
+    } }
+}
+
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { hiç => { } değer(s) => {
+        değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+        eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e) => { ver hata(e); } tamam(i) => {
+            ver tamam(kv_ext2_girdi(y.yol,i));
+        } }
+    } }
     kv_bag_guncelle(f,k);
     değişken i: tam32 = 0;
     iken i < 257 {
@@ -33,6 +94,12 @@ işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor
 }
 işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { hiç => { } değer(s) => {
+        değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+        eşleş kv_ext2_inode(&değişken a,s,y.yol) { hata(e) => { ver hata(e); } tamam(i) => {
+            ver ext2_oku(&değişken a,kv_ext2_oku,s,i,ofs,n);
+        } }
+    } }
     kv_bag_guncelle(f,k);
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş kv_parcalar(d,k,f,g,ofs,n) { hata(e) => { ver hata(e); } tamam(ps) => {
@@ -94,7 +161,7 @@ işlev ksv_hata(e: metin) -> tam64 {
     eğer bm_esit(e,"disk dolu") veya bm_esit(e,"/ram cerceve siniri") veya bm_esit(e,"/ram dugum siniri") { ver 0-KX_HATA_NOSPC; }
     eğer bm_esit(e,"dizin bos degil") { ver 0-KX_HATA_NOTEMPTY; }
     eğer bm_esit(e,"dosya siniri") { ver 0-KX_HATA_FBIG; }
-    eğer bm_esit(e,"bolum salt okunur") veya bm_esit(e,"ESP salt okunur")
+    eğer bm_esit(e,"bolum salt okunur") veya bm_esit(e,"ESP salt okunur") veya bm_esit(e,"ext2 salt okunur")
             veya bm_esit(e,"acilis bolumu bilinmiyor; kok salt okunur") { ver 0-KX_HATA_ROFS; }
     ver 0-KX_HATA_IO;
 }
@@ -102,6 +169,10 @@ işlev ksv_hata(e: metin) -> tam64 {
 işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer y.indeks == d.ram_bag { ver ramfs_liste(&d.ram,y.yol); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { hiç => { } değer(s) => {
+        değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+        ver kv_ext2_liste(&değişken a,s,y.yol);
+    } }
     kv_bag_guncelle(f,k);
     değişken i: tam32 = 0;
     iken i < 257 {
@@ -159,6 +230,20 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
             değişken alt: Dizi<metin> = []; değişken n: tam32 = 1;
             iken n < dizi_boyut(xs) { dizi_ekle(alt,dizi_al(xs,n)); n=n+1; }
             ver tamam(KabukYol {indeks:takma,yol:yol_birlestir(alt)});
+        }
+        eğer dizi_boyut(xs)>=2 ve metin_esit(dizi_al(xs,0),"mnt") {
+            değişken hedef: metin = metin_birlestir("/mnt/",dizi_al(xs,1));
+            değişken i: tam32 = 0;
+            iken i<dizi_boyut(d.baglar) {
+                değişken k: KabukBag = dizi_al(d.baglar,i);
+                eğer metin_esit(k.kayit.ad,hedef) {
+                    değişken alt: Dizi<metin> = [];
+                    değişken j: tam32 = 2;
+                    iken j<dizi_boyut(xs) { dizi_ekle(alt,dizi_al(xs,j)); j=j+1; }
+                    ver tamam(KabukYol {indeks:i,yol:yol_birlestir(alt)});
+                }
+                i=i+1;
+            }
         }
         eğer dizi_boyut(xs) >= 2 ve bm_esit(dizi_al(xs,0),"diskler") {
             değişken ad: metin = metin_birlestir("/diskler/",dizi_al(xs,1));
@@ -432,6 +517,7 @@ küresel değişken kd_icerik_surumu: tam64=0;
 işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birlestir(s," "),tam_metin(v)); }
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { değer(s) => { ver hata("ext2 salt okunur"); } hiç => { } }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eğer y.indeks == d.kok ve değil k.kayit.kok ve değil k.yazilabilir {
         ver hata("acilis bolumu bilinmiyor; kok salt okunur");
@@ -439,6 +525,10 @@ işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,
     ver yazma_izni(k.kayit,k.yazilabilir);
 }
 işlev kd_df_satir(d: &değişken KabukDisk,k: KabukBag) -> sonuç<mantıksal,metin> {
+    eşleş k.ext2 { değer(s) => {
+        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(metin_birlestir("DF ext2 ",k.kayit.ad),s.blok_sayisi),s.blok_boyu olarak tam64));
+        ver tamam(doğru);
+    } hiç => { } }
     değişken birim: tam64 = (k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
     değişken toplam: tam64 = k.bpb.kume_sayisi;
     eğer bm_esit(k.kayit.ad,"/ram") { birim=4096; toplam=dizi_boyut(d.ram.dolu) olarak tam64; }

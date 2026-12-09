@@ -23,3 +23,14 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - Sabotaj çift dolaylı tablonun hep ilk girdisini seçti. SHA-256 karşılaştırması
   kırmızı oldu. Kaynak geri alındı, kapı yeşil.
 - Bölüm 1 sonrası dil kartı ve 174 testlik `calistir_chatgpt_kopru` yeşil.
+
+## 3 — ext2 VFS
+
+- x86 kabuğunda `bagla ext2 <bölüm> /mnt/<ad>` ile salt okunur bağlama,
+  `ls`, `cd`, `cat` ve VFS dosya okuması eklendi.
+- `calistir_ext2_vfs` iki ayrı SATA/GPT QEMU konuğunda yeşil. Olumsuz örnekler
+  FAT32'yi ext2 olarak bağlama, yanlış harf büyüklüğü, çift bağlama, doğrudan
+  yazma ve süreç yönlendirmesi. İçerik debugfs ile, disk SHA-256'sı önce/sonra eşit.
+- Sabotaj dizin adını yalnız bayt boyuyla karşılaştırdı. Her iki konuk
+  yanlış büyük harfli adı kabul etti ve kapı kırmızı oldu. Kaynak geri alındı.
+- Paylaşılan VFS değişikliğiyle `calistir_kem_os_arm` C/QEMU yeşil.

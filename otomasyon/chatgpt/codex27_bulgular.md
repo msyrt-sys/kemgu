@@ -20,3 +20,13 @@ işlev main() -> tam32 { ver kimlik::<tam32>(0); }
 `build/codegen --check build/c27_001.kem` → `T044 2 45`.
 Sürücü çağıranları işlev tipini argümandan çıkarıyor. C ve self-host koşumları
 bu biçimle eşleşti.
+
+## C27-002 — Eşleşme bağından yapı dizisi elemanı okuma
+
+`ext2_yol` içinde `tamam(xs)` bağından doğrudan
+`değişken g: Ext2Girdi = dizi_al(xs,0);` C'de derlendi. Self-host IR
+`kdl_dizi_al_tam` ile `i32` üretip yapı alanına koydu ve Clang kodu reddetti.
+Bağı önce `Dizi<Ext2Girdi>` olarak açıklamak iki QEMU turunu da düzeltti.
+
+Yerel dalın tabanı açık Dalga 26 PR'ını (#399, `86ee15ff`) içeriyor.
+Dalga 27 değişiklikleri `47dbe7b2..HEAD` aralığında.

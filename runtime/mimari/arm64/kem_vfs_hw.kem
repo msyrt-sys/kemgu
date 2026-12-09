@@ -15,7 +15,7 @@ kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, d
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 
-yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; yazilabilir: mantıksal; kesik: mantıksal; }
+yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
@@ -41,7 +41,7 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
                         değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
                         eğer kok { d.kok=dizi_boyut(d.baglar); }
                         değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
-                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,yazilabilir:kok,kesik:yanlış});
+                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,yazilabilir:kok,kesik:yanlış});
                     } }
                 } }
             } }

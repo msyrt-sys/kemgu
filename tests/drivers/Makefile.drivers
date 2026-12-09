@@ -186,3 +186,9 @@ drivers_test: calistir_ext2_buyuk
 calistir_ext2_buyuk:
 	+$(MAKE) -f Makefile build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
 	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/ext2_buyuk_kahin.py
+
+.PHONY: calistir_ext2_vfs _calistir_ext2_vfs
+calistir_ext2_vfs:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_ext2_vfs
+_calistir_ext2_vfs: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga27_x86.sh ext2
