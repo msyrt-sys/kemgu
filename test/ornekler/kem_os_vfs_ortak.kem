@@ -169,9 +169,9 @@ işlev ksv_hata(e: metin) -> tam64 {
     eğer bm_esit(e,"uzun bilesen") { ver 0-36; }
     eğer bm_esit(e,"dizin degil") { ver 0-KX_HATA_NOTDIR; }
     eğer bm_esit(e,"var") { ver 0-KX_HATA_EXIST; }
-    eğer bm_esit(e,"disk dolu") veya bm_esit(e,"/ram cerceve siniri") veya bm_esit(e,"/ram dugum siniri") { ver 0-KX_HATA_NOSPC; }
+    eğer bm_esit(e,"disk dolu") veya bm_esit(e,"ext2 disk dolu") veya bm_esit(e,"ext2 inode tukendi") veya bm_esit(e,"/ram cerceve siniri") veya bm_esit(e,"/ram dugum siniri") { ver 0-KX_HATA_NOSPC; }
     eğer bm_esit(e,"dizin bos degil") { ver 0-KX_HATA_NOTEMPTY; }
-    eğer bm_esit(e,"dosya siniri") { ver 0-KX_HATA_FBIG; }
+    eğer bm_esit(e,"dosya siniri") veya bm_esit(e,"ext2 dosya siniri") { ver 0-KX_HATA_FBIG; }
     eğer bm_esit(e,"bolum salt okunur") veya bm_esit(e,"ESP salt okunur") veya bm_esit(e,"ext2 salt okunur")
             veya bm_esit(e,"acilis bolumu bilinmiyor; kok salt okunur") { ver 0-KX_HATA_ROFS; }
     ver 0-KX_HATA_IO;

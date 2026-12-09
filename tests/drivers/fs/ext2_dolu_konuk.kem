@@ -1,0 +1,11 @@
+// Kullanıcı tarafında iki tükenme durumunun ENOSPC olarak taşındığını doğrular.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer sis_ac("/mnt/inode/abi",3)!=-28 { ver 1; }
+    değişken fd: tam64 = sis_ac("/mnt/blok/eski",1);
+    eğer fd<0 { ver 2; }
+    değişken b: tam64 = kag_ayir(1);
+    eğer b==0 { ver 3; }
+    eğer sis_yaz(fd,b,1)!=-28 { ver 4; }
+    sis_kapat(fd);
+    ver 0;
+}

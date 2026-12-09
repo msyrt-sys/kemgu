@@ -22,3 +22,12 @@
   iki turda da `e2fsck` inode 16 bağ sayısı farkıyla yakaladı.
 - Büyük aktarım çerçevelerden blok aygıtına yapılır. C28-002 nedeniyle
   aktarım işlevini kabuk giriş noktası geçirir.
+
+## 3. ext2 blok ve inode tükenmesi
+
+- İki ayrı gerçek ext2 bölümünde blok ve inode sayaçlarının sıfıra
+  ulaştığı ölçüldü. Kabuk ayrıntılı hatayı, kullanıcı ELF'i ENOSPC aldı.
+- C ve self-host QEMU turlarında başarısız işlemlerin ardından iki bölüm
+  de ilk imajla bayt düzeyinde eşitti ve `e2fsck -fn` temizdi.
+- Blok tükenmesini ENOSPC'ye eşlemeyen sabotaj iki konukta da sınama
+  ELF'inin çıkış kodunu 0'dan 4'e değiştirdi.
