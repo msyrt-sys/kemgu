@@ -30,9 +30,12 @@ def kos(w, cekirdek):
     w.mkdir()
     esp, veri, disk, imaj = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img', 'ext2.img'))
     dosyali_fat(esp, {})
-    dosyali_fat(veri, {'veri': {'girdi.gz': gzip.compress(VERI, mtime=0),
+    girdi = gzip.compress(VERI, mtime=0)
+    # Yalnız CRC32 değişir, ISIZE alanı geçerli kalır.
+    bozuk = girdi[:-8] + bytes((girdi[-8] ^ 1,)) + girdi[-7:]
+    dosyali_fat(veri, {'veri': {'girdi.gz': girdi,
                               'girdi.tar.gz': gzip.compress(arsiv(), mtime=0),
-                              'bozuk.gz': gzip.compress(VERI, mtime=0)[:-8] + bytes(8)}})
+                              'bozuk.gz': bozuk}})
     with imaj.open('wb') as f:
         f.truncate(64 * 1024 ** 2)
     subprocess.run(['mke2fs', '-q', '-F', '-t', 'ext2', str(imaj)], check=True)
