@@ -120,3 +120,15 @@
 - Yığın CRC denetimi kaldırılınca birim kapısı rc=1, QEMU kapısı
   rc=2 döndü. İki konuk da bozuk dosyayı çizim aşamasına aldı.
   Kaynak geri alındı ve kapılar yeniden geçti.
+
+## 9. Görüntü küçültme ve kırpma
+
+- `resim kucult` en yakın pikselle örnekler. `resim kirp` verilen
+  dikdörtgeni kopyalar. Her iki işlem BMP ve PNG okur. PNG
+  çıktısı alfayı saklar, BMP çıktısı siyah zeminle birleştirir.
+- İki x86 QEMU turunda Python BMP ve PNG çıktılarının boyutlarını
+  ve tüm piksellerini doğruladı. Büyük PNG yazımı dosya akışından
+  geçti. Geçersiz dikdörtgen hedef dosya oluşturmadı.
+- Kırpmanın yatay başlangıcı etkisiz bırakılınca birim kapısı
+  rc=1, iki QEMU turunun birleşik kapısı rc=2 verdi. Bağımsız
+  PNG okuyucusu yanlış pikselleri yakaladı. Kaynak geri alındı.

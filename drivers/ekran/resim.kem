@@ -1,0 +1,116 @@
+// Ortak RGBA örnekleme, üstten dizili BMP ve saklı DEFLATE bloklu PNG.
+kullan drivers::ekran::bmp::{ Bmp, bmp_renk };
+kullan drivers::ekran::png::{ PngResim, png_piksel, png_adler };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
+
+genel çeşit ResimKaynak { Renkli(PngResim), BitEslem(Bmp) }
+genel yapı ResimBoyut { genel gen: tam32; genel yuk: tam32; }
+genel yapı ResimHam { genel gen: tam32; genel yuk: tam32; veri: Dizi<dtam8>; }
+
+genel işlev resim_boyut(k: ResimKaynak) -> ResimBoyut {
+    eşleş k {
+        ResimKaynak::Renkli(p)=>{ver ResimBoyut {gen:p.gen,yuk:p.yuk};}
+        ResimKaynak::BitEslem(b)=>{ver ResimBoyut {gen:b.genislik,yuk:b.yukseklik};}
+    }
+}
+
+işlev resim_piksel(k: ResimKaynak,x: tam32,y: tam32) -> tam64 {
+    eşleş k {
+        ResimKaynak::Renkli(p)=>{ver png_piksel(p,x,y);}
+        ResimKaynak::BitEslem(b)=>{ver 0xff000000|(bmp_renk(b,x,y) olarak tam64);}
+    }
+}
+
+işlev resim_ornekle(k: ResimKaynak,x: tam32,y: tam32,giris: ResimBoyut,cikti: ResimBoyut) -> sonuç<ResimHam,metin> {
+    değişken g: tam32=cikti.gen; değişken h: tam32=cikti.yuk;
+    eğer (((g olarak tam64)*4+1)*(h olarak tam64))>524288 { ver hata("cikti boyutu"); }
+    değişken b: Dizi<dtam8> = dizi_olustur((4*g+1)*h);
+    değişken j: tam32=0;
+    iken j<h {
+        değişken sy: tam32=y+j*giris.yuk/h;
+        dizi_ekle(b,0 olarak dtam8);
+        değişken i: tam32=0;
+        iken i<g {
+            değişken sx: tam32=x+i*giris.gen/g;
+            değişken p: tam64=resim_piksel(k,sx,sy);
+            dizi_ekle(b,(((p>>16)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,(((p>>8)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,((p&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,((p>>24) olarak tam32) olarak dtam8);
+            i=i+1;
+        }
+        j=j+1;
+    }
+    ver tamam(ResimHam {gen:g,yuk:h,veri:b});
+}
+
+genel işlev resim_kucult(k: ResimKaynak,gen: tam32,yuk: tam32) -> sonuç<ResimHam,metin> {
+    değişken boy: ResimBoyut=resim_boyut(k);
+    eğer gen<1 veya yuk<1 veya gen>boy.gen veya yuk>boy.yuk { ver hata("kucultme siniri"); }
+    değişken cikti: ResimBoyut=ResimBoyut {gen:gen,yuk:yuk};
+    ver resim_ornekle(k,0,0,boy,cikti);
+}
+genel işlev resim_kirp(k: ResimKaynak,x: tam32,y: tam32,gen: tam32,yuk: tam32) -> sonuç<ResimHam,metin> {
+    değişken boy: ResimBoyut=resim_boyut(k);
+    eğer gen<1 veya yuk<1 veya x<0 veya y<0 veya x>boy.gen-gen veya y>boy.yuk-yuk { ver hata("kirpma siniri"); }
+    değişken secim: ResimBoyut=ResimBoyut {gen:gen,yuk:yuk};
+    ver resim_ornekle(k,x,y,secim,secim);
+}
+
+işlev resim_be32(b: Dizi<dtam8>,o: tam32,n: tam64) {
+    değişken j: tam32=0;
+    iken j<4 { yaz_u8(b,o+j,(n>>(24-j*8))&255); j=j+1; }
+}
+işlev resim_png_parca(b: Dizi<dtam8>,o: tam32,tur: metin,n: tam32) {
+    resim_be32(b,o,n olarak tam64); yaz_ascii(b,o+4,tur);
+    resim_be32(b,o+8+n,crc32(b,o+4,n+4));
+}
+
+genel işlev resim_png_yaz(r: ResimHam) -> Dizi<dtam8> {
+    değişken n: tam32=dizi_boyut(r.veri);
+    değişken z: tam32=n+((n+65534)/65535)*5+6;
+    değişken b: Dizi<dtam8> = bayt_sifir(57+z);
+    resim_be32(b,0,0x89504e47); resim_be32(b,4,0x0d0a1a0a);
+    resim_be32(b,16,r.gen olarak tam64); resim_be32(b,20,r.yuk olarak tam64);
+    yaz_u8(b,24,8); yaz_u8(b,25,6);
+    resim_png_parca(b,8,"IHDR",13);
+    yaz_u8(b,41,120); yaz_u8(b,42,1);
+    değişken i: tam32=0; değişken o: tam32=43;
+    iken i<n {
+        değişken adet: tam32=n-i; eğer adet>65535 { adet=65535; }
+        eğer adet==n-i { yaz_u8(b,o,1); }
+        yaz_le16(b,o+1,adet olarak tam64); yaz_le16(b,o+3,(65535^adet) olarak tam64);
+        o=o+5;
+        değişken k: tam32=0;
+        iken k<adet { dizi_yaz(b,o+k,dizi_al(r.veri,i+k)); k=k+1; }
+        i=i+adet; o=o+adet;
+    }
+    resim_be32(b,o,png_adler(r.veri));
+    resim_png_parca(b,33,"IDAT",z); resim_png_parca(b,45+z,"IEND",0);
+    ver b;
+}
+
+genel işlev resim_bmp_yaz(r: ResimHam) -> Dizi<dtam8> {
+    değişken adim: tam32=(r.gen*3+3)&-4;
+    değişken bayt: tam32=adim*r.yuk;
+    değişken b: Dizi<dtam8> = bayt_sifir(54+bayt);
+    yaz_ascii(b,0,"BM"); yaz_le32(b,2,(54+bayt) olarak tam64); yaz_le32(b,10,54);
+    yaz_le32(b,14,40); yaz_le32(b,18,r.gen olarak tam64); yaz_le32(b,22,0-(r.yuk olarak tam64));
+    yaz_le16(b,26,1); yaz_le16(b,28,24); yaz_le32(b,34,bayt olarak tam64);
+    değişken y: tam32=0;
+    iken y<r.yuk {
+        değişken x: tam32=0;
+        iken x<r.gen {
+            değişken a: tam32=y*(r.gen*4+1)+1+x*4;
+            değişken o: tam32=54+y*adim+x*3;
+            değişken alfa: tam32=oku_u8(r.veri,a+3);
+            yaz_u8(b,o,((oku_u8(r.veri,a+2)*alfa+127)/255) olarak tam64);
+            yaz_u8(b,o+1,((oku_u8(r.veri,a+1)*alfa+127)/255) olarak tam64);
+            yaz_u8(b,o+2,((oku_u8(r.veri,a)*alfa+127)/255) olarak tam64);
+            x=x+1;
+        }
+        y=y+1;
+    }
+    ver b;
+}

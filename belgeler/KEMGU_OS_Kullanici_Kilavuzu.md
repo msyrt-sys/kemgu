@@ -677,6 +677,20 @@ baslat goster /diskler/usb0p2/veri/yirmi4.bmp
 goster /ev/veri/renk.png
 ```
 
+### Resim küçültme ve kırpma
+
+`resim kucult` hedef genişlik ve yükseklik için en yakın pikseli
+seçer. `resim kirp` sol üst köşeden başlayan bir bölgeyi kopyalar.
+Hedef uzantısı çıktı türünü belirler. PNG saydamlığı saklar.
+BMP saydam pikselleri siyah zemin üzerine birleştirir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_resim_kahin.py -->
+```text
+cd /ev/veri
+resim kucult 19 12 alfa.png kucuk.bmp
+resim kirp 3 4 9 7 alfa.png kesit.png
+```
+
 ### ext4 ve disk alanı
 
 x86 `bagla ext4` salt okunur çalışır. `df` toplam, dolu, boş blok
@@ -1069,6 +1083,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
+| `resim` | resim kucult veya resim kirp görüntüyü seçilen .bmp ya da .png hedefe yazar. |
 | `goster` | goster &lt;BMP veya PNG&gt; 24 veya 32 bit BMP ve 8 bit RGB veya RGBA PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |

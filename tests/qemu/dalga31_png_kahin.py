@@ -25,16 +25,21 @@ def paeth(a, b, c):
     return min((a, b, c), key=lambda v: abs(p - v))
 
 
-def png(kanal, bozuk=False):
-    once = bytes(GEN * kanal)
+def kaynak_piksel(x, y, kanal):
+    rgb = ((19*x + 7*y) % 256, (71*x + 9*y) % 256, (13*x + 379*y) % 256)
+    alfa = (29*x + 5*y) % 256 if kanal == 4 else 255
+    return (*rgb, alfa)
+
+
+def png(kanal, bozuk=False, *, gen=GEN, yuk=YUK):
+    once = bytes(gen * kanal)
     ham, beklenen = bytearray(), bytearray()
-    for y in range(YUK):
+    for y in range(yuk):
         satir = bytearray()
-        for x in range(GEN):
-            rgb = ((19*x + 7*y) % 256, (71*x + 9*y) % 256, (13*x + 379*y) % 256)
-            alfa = (29*x + 5*y) % 256 if kanal == 4 else 255
-            satir.extend(rgb if kanal == 3 else (*rgb, alfa))
-            beklenen.extend((r * alfa + 127) // 255 for r in rgb)
+        for x in range(gen):
+            piksel = kaynak_piksel(x, y, kanal)
+            satir.extend(piksel[:kanal])
+            beklenen.extend((r * piksel[3] + 127) // 255 for r in piksel[:3])
         tur = y % 5
         ham.append(tur)
         for i, v in enumerate(satir):
@@ -44,7 +49,7 @@ def png(kanal, bozuk=False):
             ham.append((v - (0, a, b, (a+b)//2, paeth(a, b, c))[tur]) % 256)
         once = satir
     sk = zlib.compress(ham)
-    ihdr = struct.pack('>IIBBBBB', GEN, YUK, 8, 2 if kanal == 3 else 6, 0, 0, 0)
+    ihdr = struct.pack('>IIBBBBB', gen, yuk, 8, 2 if kanal == 3 else 6, 0, 0, 0)
     dosya = IMZA + yigin(b'IHDR', ihdr) + yigin(b'IDAT', sk[:7]) + yigin(b'IDAT', sk[7:], bozuk) + yigin(b'IEND', b'')
     return dosya, bytes(beklenen)
 
