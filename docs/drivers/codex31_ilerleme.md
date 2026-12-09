@@ -144,3 +144,12 @@
   geçti. Boru, dizi ve ARM kabuğu gerileme kapıları geçti.
 - `hata_durdur` kipi açılmazsa iki QEMU turu da yasak
   devam satırını yakaladı (her tur rc=1). Kaynak geri alındı.
+
+## Ara tam takım 10
+
+- Kaynak commit'i `29752b27`. `make -k -j10 --output-sync=target
+  test_tumu_olcum` rc=0 verdi. **240 kapı, 19 dk 00 sn.**
+- Kırmızı kapı veya süre bütçesi aşımı yok. Koşum başında
+  24 geçici yol `build` dışına taşındı. Ham ölçüm
+  `build/d31-ara10.log`, `build/d31-ara10-zaman.tsv` ve
+  `build/d31-ara10.sonuc` içinde.
