@@ -3604,6 +3604,29 @@ işlev kd_gecmis(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici,kaydet
     } }
 }
 
+işlev kd_gecmis_liste(xs: Dizi<metin>) {
+    değişken i: tam32=0;
+    için satir: xs {
+        i=i+1;
+        ekran_cift_yaz(metin_birlestir(metin_birlestir(tam_metin(i olarak tam64)," "),satir));
+    }
+}
+
+işlev kd_gecmis_sec(xs: Dizi<metin>,komut: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=0;
+    değişken i: tam32=1;
+    iken i<metin_uzunluk(komut) {
+        değişken b: tam32=(metin_bayt(komut,i) olarak tam32)-48;
+        eğer b<0 veya b>9 { ver hata("gecmis numarasi gecersiz"); }
+        n=n*10+b; i=i+1;
+        eğer n>dizi_boyut(xs) { ver hata("gecmis numarasi yok"); }
+    }
+    eğer n<1 { ver hata("gecmis numarasi yok"); }
+    değişken satir: metin=dizi_al(xs,n-1);
+    eğer metin_uzunluk(satir)==0 veya metin_bayt(satir,0)==33 { ver hata("gecmis satiri yinelenemez"); }
+    ver tamam(satir);
+}
+
 işlev kd_log(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken veri: Dizi<dtam8> = kd_log_baytlari();
     değişken pos: tam32 = kd_bosluk(arg);
@@ -4585,7 +4608,27 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 değişken onceki_gecmis: Dizi<metin> = satir.gecmis;
                 eşleş satir_olay(&değişken satir,o) { hiç => { ke_girdi(ke,satir); } değer(s) => {
             ekran_ayna_yaz(metin_birlestir("> ", s));
-            eğer bm_esit(s,"kapat") veya bm_esit(s,"yenidenbaslat") {
+            değişken emir: metin=s;
+            değişken yurut: mantıksal=doğru;
+            eğer bm_esit(s,"geçmiş") veya bm_esit(s,"gecmis") {
+                satir.gecmis=onceki_gecmis;
+                satir.konum=dizi_boyut(onceki_gecmis);
+                kd_gecmis_liste(onceki_gecmis);
+                yurut=yanlış;
+            } değilse eğer metin_uzunluk(s)>0 ve metin_bayt(s,0)==33 {
+                eşleş kd_gecmis_sec(onceki_gecmis,s) {
+                    hata(e)=>{
+                        satir.gecmis=onceki_gecmis; satir.konum=dizi_boyut(onceki_gecmis);
+                        kabuk_hata(e); yurut=yanlış;
+                    }
+                    tamam(v)=>{
+                        emir=v;
+                        dizi_yaz(satir.gecmis,dizi_boyut(satir.gecmis)-1,v);
+                    }
+                }
+            }
+            eğer yurut {
+            eğer bm_esit(emir,"kapat") veya bm_esit(emir,"yenidenbaslat") {
                 // Kapanış komutu en eski kullanıcı komutunu geçmişten düşürmesin.
                 satir.gecmis=onceki_gecmis;
                 eşleş kd_gecmis(d,&değişken satir,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
@@ -4593,15 +4636,16 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eşleş kd_sync(d) {
                     hata(e) => { kabuk_hata(e); }
                     tamam(v) => {
-                        eğer bm_esit(s,"yenidenbaslat") { guc_yeniden_asama(0); }
+                        eğer bm_esit(emir,"yenidenbaslat") { guc_yeniden_asama(0); }
                         ekran_cift_yaz("Sistem kapatılıyor.");ke_ciz(ke);guc_kapat();
                     }
                 }
-            } değilse eğer bm_esit(s,"ekran kip") veya (metin_uzunluk(s)>=10 ve bm_esit(metin_kes(s,0,10),"ekran kip ")) {
-                eşleş ke_kip(ke,&değişken im,metin_kes(s,10,metin_uzunluk(s))) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
-            } değilse eğer bm_esit(s,"konsol ara") veya (metin_uzunluk(s)>=11 ve bm_esit(metin_kes(s,0,11),"konsol ara ")) {
-                eşleş ke_ara(ke,metin_kes(s,11,metin_uzunluk(s)-11)) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
-            } değilse { eşleş komut(d,&değişken p,s,x,xb,indeks,&değişken h,&değişken tr) { hata(e) => { kabuk_hata(e); } tamam(v) => { } } }
+            } değilse eğer bm_esit(emir,"ekran kip") veya (metin_uzunluk(emir)>=10 ve bm_esit(metin_kes(emir,0,10),"ekran kip ")) {
+                eşleş ke_kip(ke,&değişken im,metin_kes(emir,10,metin_uzunluk(emir))) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
+            } değilse eğer bm_esit(emir,"konsol ara") veya (metin_uzunluk(emir)>=11 ve bm_esit(metin_kes(emir,0,11),"konsol ara ")) {
+                eşleş ke_ara(ke,metin_kes(emir,11,metin_uzunluk(emir)-11)) { hata(e) => { kabuk_hata(e); } tamam(v) => { } }
+            } değilse { eşleş komut(d,&değişken p,emir,x,xb,indeks,&değişken h,&değişken tr) { hata(e) => { kabuk_hata(e); } tamam(v) => { } } }
+            }
             ekran_cift_yaz("KABUK_HAZIR");ke_ciz(ke);ke_girdi(ke,satir);
         } } } } }
         ekran_fare_ciz(ke.e,&değişken im);

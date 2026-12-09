@@ -96,3 +96,7 @@
 
 - Sabotaj envanteri işlendi. Sürücü host hedefi geçti. Derleyici uyarı kapısı 40 dosyada 0 uyarı, D-926 denetimi 880 dosyada 0 T045 bildirdi.
 - Bölüm 5 ara takımı 241 kapı, çıkış 0, 32 dk 39 sn. Çekişmeli x86 açılış ölçümü sessizlik bekledikten sonra geçti. Bölüm 10 ara takımı 241 kapı, çıkış 0, 21 dk 54 sn. İki koşumda yeni geçici dizin kalmadı.
+
+## Ek 1 — Kabuk geçmişi
+
+- x86 `geçmiş` ve `!n` komutları iki derleyicide QEMU klavye ve bağımsız FAT32 geçmiş dosyasıyla doğrulandı. Sıra dışı numara ve harfli tekrar isteği reddedildi.

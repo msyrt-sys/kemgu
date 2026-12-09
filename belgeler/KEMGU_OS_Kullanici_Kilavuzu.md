@@ -130,6 +130,10 @@ sonuna gider. `Ctrl+K` imleçten satır sonuna kadar siler.
 `Ctrl+R` daha eski eşleşmeye geçer. Enter bulunan komutu
 çalıştırır. Esc önceki taslağı ve imleci geri getirir.
 
+`geçmiş` x86 kabuğunda tutulan komutları eskiden yeniye numaralandırır.
+`!1` o anki listenin ilk komutunu yürütür. Tekrar edilen komut geçmişte
+özgün metniyle görünür.
+
 x86 ekranında aşağıdaki komut düzenleyiciyi açar.
 `Ctrl+Insert` geçerli satırı varsa satır sonuyla birlikte
 kopyalar. `Ctrl+V` yapıştırır. `Ctrl+O` yeni belge açar ve
