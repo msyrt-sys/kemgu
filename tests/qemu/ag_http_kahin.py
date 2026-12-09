@@ -1,6 +1,7 @@
 """Konuk HTTP istemcisi ve sunucusu için bağımsız HTTP/1.1 ve FAT32 ölçümü."""
 import hashlib
 import re
+import socket
 import http.client
 import subprocess
 import urllib.request
@@ -248,13 +249,52 @@ def tel_dogrula(pcap,port):
     raise AssertionError('pcap içinde iki yanıtlı HTTP bağlantısı bulunamadı')
 
 
+def yuklemeler(w, port, al):
+    ilk = bytes(range(256)) * 274 + b'PUT'
+    son = b'ikinci govde\x00\xff' * 313
+
+    def yukle(veri, durum):
+        kaynak = w/'http-put.bin'
+        kaynak.write_bytes(veri)
+        r = subprocess.run(
+            ['curl', '--noproxy', '*', '-sS', '--max-time', '15', '-T', kaynak,
+             '-o', '-', '--write-out', '%{http_code}', f'http://127.0.0.1:{port}/gelen.bin'],
+            check=True, capture_output=True)
+        assert r.stdout == durum, r.stdout
+
+    yukle(ilk, b'201')
+    assert al('/gelen.bin', b'200', b'application/octet-stream') == ilk
+    yukle(son, b'204')
+
+    with socket.create_connection(('127.0.0.1', port), timeout=12) as soket:
+        soket.sendall(b'PUT /gelen.bin HTTP/1.1\r\nHost: localhost\r\nContent-Length: 20\r\n\r\nkisa')
+        soket.shutdown(socket.SHUT_WR)
+        r = http.client.HTTPResponse(soket)
+        r.begin()
+        assert r.status == 400
+        assert r.read() == b''
+    assert al('/gelen.bin', b'200', b'application/octet-stream') == son
+
+    for yol, baslik, beklenen in (('/buyuk-yuk.bin', 'Content-Length: 262145\r\n', 413),
+                                   ('/boyutsuz.bin', '', 411)):
+        with socket.create_connection(('127.0.0.1', port), timeout=12) as soket:
+            soket.sendall(f'PUT {yol} HTTP/1.1\r\nHost: localhost\r\n{baslik}\r\n'.encode())
+            r = http.client.HTTPResponse(soket)
+            r.begin()
+            assert r.status == beklenen
+            assert r.read() == b''
+        assert al(yol, b'404', b'text/plain') == b''
+    print('HTTP PUT curl/GET, eksik gövde ve boy sınırı geçti', flush=True)
+    return son
+
+
 def sunucu_kos(w):
     dosyalar={f'd{i}.bin':bytes([i+51])* (1801+i*3491) for i in range(8)}
     program={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'webbuyuk.bin':BUYUK,
              'sayfa.HTML':b'<!doctype html><title>KEMGU</title>\n', **dosyalar}
     usb,nvme,sata=imajlar(w,program)
     pcap=w/'http-sunucu.pcap'
-    net=('-netdev','user,id=n0,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
+    net=('-netdev','user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-10.0.2.15:9131,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
          '-device','e1000,netdev=n0','-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
     with boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
         c=HttpKonsol(w,q,p,seri)
@@ -342,12 +382,14 @@ def sunucu_kos(w):
         ozet=hashlib.sha256(veri).hexdigest()
         assert len(veri)==len(BUYUK) and ozet==hashlib.sha256(BUYUK).hexdigest(),(len(veri),ozet)
         print('HTTP /ev curl',len(veri),ozet,'dizin, UTF-8, 403/404',flush=True)
+        yuklenen=yuklemeler(w,yeni,curl)
         c.key('ctrl',True); c.key('c',True); c.key('c',False); c.key('ctrl',False)
         wait_for(p,lambda:seri.read_bytes()[ilk:].endswith(b'KABUK_HAZIR\n'),seconds=12)
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP sunucu heap/boş çerçeve',once,son,flush=True)
         c.expected=c.output(); c.shutdown()
+    assert Fat(usb[1].read()).get('/gelen.bin') == yuklenen
     fsck(w,usb[1],'http-sunucu')
     with pcap.open('rb') as f:
         istekler={p.kaynak_port for p in pcap_kayitlari(f) if p.protokol==6 and p.hedef_port==9131 and p.bayrak&2}

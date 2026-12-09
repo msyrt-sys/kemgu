@@ -2,11 +2,11 @@
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel işlev http_satir_sonu(once: tam32,son: tam32) -> mantıksal { ver once==13 ve son==10; }
 genel yapı HttpBaslik {
-    genel kod: tam32; genel boy: tam64; genel parcali: mantıksal; genel kapat: mantıksal;
+    genel kod: tam32; genel put: mantıksal; genel boy: tam64; genel parcali: mantıksal; genel kapat: mantıksal;
     sayi: tam32; genel bayt: tam32; genel konum: metin; genel hedef: metin; genel sunucu: metin;
 }
 genel işlev http_yeni() -> HttpBaslik {
-    ver HttpBaslik { kod:0,boy:-1,parcali:yanlış,kapat:yanlış,sayi:0,bayt:0,konum:"",hedef:"",sunucu:"" };
+    ver HttpBaslik { kod:0,put:yanlış,boy:-1,parcali:yanlış,kapat:yanlış,sayi:0,bayt:0,konum:"",hedef:"",sunucu:"" };
 }
 işlev http_harf(c: tam32) -> tam32 {
     eğer c>=65 ve c<=90 { ver c+32; }
@@ -81,7 +81,9 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
         h.kod=http_sayi(s,9,12,10,599) olarak tam32;
         ver h.kod>=100 ve (n==12 veya http_bayt(s,12)==32);
     }
-    eğer değil http_es(s,0,4,"GET ",yanlış) veya değil http_es(s,n-9,n," HTTP/1.1",yanlış) veya n<14 { ver yanlış; }
+    h.put=http_es(s,0,4,"PUT ",yanlış);
+    eğer (değil h.put ve değil http_es(s,0,4,"GET ",yanlış))
+        veya değil http_es(s,n-9,n," HTTP/1.1",yanlış) veya n<14 { ver yanlış; }
     i=4; iken i<n-9 { eğer http_bayt(s,i)==32 { ver yanlış; } i=i+1; }
     h.hedef=http_kes(s,4,n-9); ver doğru;
 }

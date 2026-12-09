@@ -61,6 +61,16 @@
 - Dizin sonuna eğik çizgi eklenmeyen sabotaj iki turda da
   `echo NOTLAR/` ekran denetiminde yakalandı.
 
+## Ara tam takım 5
+
+- Çıkış 2, 241 kapı, 19 dk 06 sn. Kırmızılar
+  `calistir_kapi_yuzey`, `calistir_bm_x86_duzenle` ve
+  `calistir_bm_x86_arac16`.
+- ext2 tükenme ELF'inin ölçüm zincirine taşınması 10. bölümün ara
+  takımında yüzey kapısını yeşile döndürdü. İki düzenleyici kapısında
+  Ctrl+Z uygulamanın kendi geri alma kısayoluna ulaşmıyordu.
+  Ekranı devralan süreçler için tuş iletimi düzeltildi.
+
 ## 6. Betik döngüsü ve koşullar
 
 - Tek satırlı ve çok satırlı `için … içinde … { … }`, iç içe
@@ -128,3 +138,15 @@
 - İstek damgası uyuşmayan yanıt RTC'yi değiştirmedi. Kabuk
   yönlendirmesi kaldırıldığında iki tur da beklenen zaman aşımı
   yerine kullanım hatası aldı ve kapı kırmızıya döndü.
+
+## 12. HTTP dosya yükleme
+
+- `sunucu http` belirlenen dizine 256 KiB'a kadar PUT kabul eder.
+  Yeni dosya 201, değiştirme 204 döndürür. Sınır 413, eksik
+  uzunluk 411, eksik gövde 400 döndürür. Tam gövde gelmeden
+  hedef dosya değişmez.
+- İki x86 QEMU turunda `curl -T` yalnız 127.0.0.1'e veri yükledi.
+  GET ve konak FAT okuyucusu bayt eşitliğini doğruladı. Üç olumsuz
+  şekil ve mevcut GET/keep-alive/eşzamanlı istemci testleri geçti.
+- Yük sınırı 64 KiB'a indirilen sabotaj geçerli yaklaşık 70 KiB
+  yüklemeye iki turda da 413 döndürdü.
