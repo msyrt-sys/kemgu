@@ -20,35 +20,110 @@ genel işlev kb_ikame_son(s: metin,bas: tam32) -> tam32 {
 
 genel işlev kb_yazi_kirp(s: metin) -> metin { ver metin_kirp(s); }
 
-// Zincirleri genişletmeden önce ayır. Bir ikamenin içi kendi komutuna aittir.
+// Bir grubun gövdesindeki işleçler grup çalıştırılana kadar ayrılmaz.
+genel işlev kb_grup_son(s: metin,bas: tam32) -> tam32 {
+    değişken x: tam32=metin_bayt(s,bas) olarak tam32;
+    eğer x!=40 ve x!=123 { ver -1; }
+    değişken yigin: Dizi<tam32> = [];
+    dizi_ekle(yigin,x);
+    değişken derin: tam32=1;
+    değişken i: tam32=bas+1;
+    değişken n: tam32=metin_uzunluk(s);
+    değişken tirnak: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c==92 ve tirnak!=39 { i=i+2; }
+        değilse eğer tirnak!=0 {
+            eğer c==tirnak { tirnak=0; }
+            i=i+1;
+        } değilse eğer c==39 veya c==34 { tirnak=c; i=i+1; }
+        değilse eğer kb_ikame_mi(s,i) {
+            i=kb_ikame_son(s,i);
+            eğer i<0 { ver -1; }
+        } değilse {
+            eğer c==40 veya c==123 {
+                eğer derin>=12 { ver -1; }
+                eğer derin==dizi_boyut(yigin) { dizi_ekle(yigin,c); }
+                değilse { dizi_yaz(yigin,derin,c); }
+                derin=derin+1;
+            } değilse eğer c==41 veya c==125 {
+                değişken acan: tam32=dizi_al(yigin,derin-1);
+                eğer c==125 ve acan!=123 { ver -1; }
+                // Bir durum kolundaki tek başına ')' kapanış parantezi değildir.
+                eğer c==125 veya acan==40 {
+                    derin=derin-1;
+                    eğer derin==0 { ver i+1; }
+                }
+            }
+            i=i+1;
+        }
+    }
+    ver -1;
+}
+
+işlev kb_onek_esit(s: metin,bas: tam32,onek: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(onek);
+    eğer n>metin_uzunluk(s)-bas { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(s,bas+i)!=metin_bayt(onek,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
 genel yapı KbZincirUcu { genel komut: metin; genel op: tam32; }
 genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
-    değişken n: tam32 = metin_uzunluk(s);
-    değişken bas: tam32 = 0;
-    değişken i: tam32 = 0;
-    değişken op: tam32 = 0;
+    değişken n: tam32=metin_uzunluk(s);
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    değişken op: tam32=0;
+    değişken ilk: mantıksal=doğru;
+    değişken tirnak: tam32=0;
     değişken xs: Dizi<KbZincirUcu> = [];
-    iken i+1<n {
-        eğer kb_ikame_mi(s,i) {
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer tirnak!=0 {
+            eğer c==tirnak { tirnak=0; }
+            i=i+1;
+        } değilse eğer c==39 veya c==34 {
+            tirnak=c; ilk=yanlış; i=i+1;
+        } değilse eğer ilk ve c==32 { i=i+1; }
+        değilse eğer ilk ve ((c==100 ve kb_onek_esit(s,i,"durum ")) veya
+                                  (c==101 ve kb_onek_esit(s,i,"eşleş "))) {
+            iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
+            eğer i<n {
+                i=kb_grup_son(s,i);
+                eğer i<0 { ver hata("durum kapanisi eksik"); }
+            }
+            ilk=yanlış;
+        }
+        değilse eğer ilk ve (c==40 veya c==123) {
+            i=kb_grup_son(s,i);
+            eğer i<0 { ver hata("grup kapanisi eksik veya eslesmiyor"); }
+            ilk=yanlış;
+        } değilse eğer kb_ikame_mi(s,i) {
             i=kb_ikame_son(s,i);
             eğer i<0 { ver hata("ikame kapanis parantezi eksik"); }
+            ilk=yanlış;
         } değilse {
-            değişken c: tam32 = metin_bayt(s,i) olarak tam32;
-            eğer (c==38 veya c==124) ve metin_bayt(s,i+1)==(c olarak tam8) {
-                değişken kom: metin = kb_yazi_kirp(metin_kes(s,bas,i-bas));
+            değişken uzun: mantıksal=i+1<n ve (c==38 veya c==124) ve metin_bayt(s,i+1)==(c olarak tam8);
+            eğer c==59 veya uzun {
+                değişken kom: metin=kb_yazi_kirp(metin_kes(s,bas,i-bas));
                 eğer metin_uzunluk(kom)==0 { ver hata("eksik zincir komutu"); }
                 eğer dizi_boyut(xs)>=31 { ver hata("zincir komut siniri"); }
                 dizi_ekle(xs,KbZincirUcu {komut:kom,op:op});
                 op=c;
-                i=i+2;
-                bas=i;
-            } değilse { i=i+1; }
+                i=i+1;
+                eğer uzun { i=i+1; }
+                bas=i; ilk=doğru;
+            } değilse { ilk=yanlış; i=i+1; }
         }
     }
     eğer bas!=0 {
-        değişken son: metin = kb_yazi_kirp(metin_kes(s,bas,n-bas));
-        eğer metin_uzunluk(son)==0 { ver hata("eksik zincir komutu"); }
-        dizi_ekle(xs,KbZincirUcu {komut:son,op:op});
+        değişken son: metin=kb_yazi_kirp(metin_kes(s,bas,n-bas));
+        eğer metin_uzunluk(son)>0 { dizi_ekle(xs,KbZincirUcu {komut:son,op:op}); }
+        değilse eğer op!=59 { ver hata("eksik zincir komutu"); }
     }
     ver tamam(xs);
 }

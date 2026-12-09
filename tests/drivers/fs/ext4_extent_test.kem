@@ -1,0 +1,66 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext4_super, ext2_grup_ofset, ext2_inode_ofset };
+kullan drivers::fs::ext4_extent::{ ext4_extent_blok };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le16, yaz_le32 };
+
+işlev alt_oku(aygit: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    // Python: ((1 << 32) + 11) * 1024
+    eğer ofs!=4398046522368 veya n!=1024 { ver hata("extent alt blok konumu"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(n);
+    yaz_le16(b,0,0xf30a);
+    yaz_le16(b,2,2);
+    yaz_le16(b,4,84);
+    eğer aygit==1 { yaz_le16(b,6,1); }
+    yaz_le32(b,12,3);
+    yaz_le16(b,16,2);
+    yaz_le16(b,18,1);
+    yaz_le32(b,20,100);
+    yaz_le32(b,24,10);
+    yaz_le16(b,28,32769);
+    yaz_le16(b,30,1);
+    yaz_le32(b,32,200);
+    ver tamam(b);
+}
+
+işlev main() -> tam32 {
+    değişken sb: Dizi<dtam8> = bayt_sifir(1024);
+    yaz_le16(sb,56,0xef53);
+    yaz_le32(sb,76,1);
+    yaz_le32(sb,96,194);
+    yaz_le32(sb,20,1);
+    yaz_le32(sb,0,524289);
+    yaz_le32(sb,32,8192); yaz_le32(sb,36,8192); yaz_le32(sb,40,1);
+    yaz_le32(sb,4,400); yaz_le32(sb,336,1);
+    yaz_le16(sb,88,128); yaz_le16(sb,254,64);
+    eşleş ext4_super(sb,4398046920704) {
+        hata(e) => { yazdir_metin(e); ver 1; }
+        tamam(s) => {
+            değişken kok: Dizi<dtam8> = bayt_sifir(60);
+            yaz_le16(kok,0,0xf30a);
+            yaz_le16(kok,2,1);
+            yaz_le16(kok,4,4);
+            yaz_le16(kok,6,1);
+            yaz_le32(kok,12,3);
+            yaz_le32(kok,16,11);
+            yaz_le16(kok,20,1);
+            eşleş ext4_extent_blok(0,alt_oku,s,kok,4) {
+                hata(e) => { yazdir_metin(e); ver 2; }
+                tamam(blok) => { eğer blok!=4294967397 { ver 3; } }
+            }
+            eşleş ext4_extent_blok(0,alt_oku,s,kok,10) {
+                hata(e) => { ver 4; }
+                tamam(blok) => { eğer blok!=0 { ver 5; } }
+            }
+            eşleş ext4_extent_blok(1,alt_oku,s,kok,4) {
+                tamam(blok) => { ver 6; }
+                hata(e) => { }
+            }
+            değişken g: Dizi<dtam8> = bayt_sifir(64);
+            yaz_le32(g,8,77); yaz_le32(g,40,1);
+            eşleş ext2_inode_ofset(s,2,g,0) {
+                hata(e) => { ver 7; }
+                tamam(ofs) => { eğer ofs!=4398046589952 { ver 8; } }
+            }
+        }
+    }
+    ver 0;
+}

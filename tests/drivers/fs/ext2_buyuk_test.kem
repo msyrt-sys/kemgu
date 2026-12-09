@@ -35,10 +35,10 @@ işlev al(b: &değişken Ext2Imaj,s: Ext2Super,no: tam64,yol: metin) -> sonuç<t
 // Python: 3*1024+1023 == 4095. İlk bloğun son baytı seyrek bloğa bitişik.
 işlev ext2_blok_birim() -> tam32 {
     değişken s: Ext2Super = Ext2Super {blok_boyu:1024,ilk_blok:1,blok_sayisi:4,inode_sayisi:2,
-        grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış};
+        grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış,ext4:yanlış,tanimlayici_boyu:32};
     değişken v: Dizi<dtam8> = bayt_sifir(60);
     yaz_le32(v,0,3);
-    değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2,xattr_bloku:0};
+    değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2,xattr_bloku:0,bayraklar:0};
     değişken b: Ext2Imaj = Ext2Imaj {baytlar:bayt_sifir(4096)};
     yaz_u8(b.baytlar,4095,42);
     eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {

@@ -1,0 +1,18 @@
+kullan drivers::ag::bayt::{ ag_be16, ag_y16, ag_y8 };
+kullan drivers::ag::ipv6::{ Ip6Adres, ip6_yaz };
+kullan drivers::ag::tasima6::{ udp6_oku, udp6_yaz };
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak_bayt;
+
+işlev main() -> tam32 {
+    değişken f: Dizi<dtam8> = bayt_sifir(80);
+    değişken a: Ip6Adres=Ip6Adres {ust:18338657682652659712,alt:1};
+    değişken b: Ip6Adres=Ip6Adres {ust:18338657682652659712,alt:2};
+    ip6_yaz(f,0,0,a,b,17,64,11);
+    ag_y8(f,62,120); ag_y8(f,63,121); ag_y8(f,64,122);
+    eğer udp6_yaz(f,3,5000,9000)!=65 veya udp6_oku(f,11)!=3 { ver 1; }
+    // Python: saglama(fe80::1 + fe80::2 + pack("!I3xB4H",11,17,5000,9000,11,0) + b"xyz")
+    eğer ag_be16(f,60)!=55721 { ver 2; }
+    ag_y16(f,60,0);
+    eğer udp6_oku(f,11)!= -2 veya udp6_oku(f,10)!= -1 { ver 3; }
+    ver 0;
+}

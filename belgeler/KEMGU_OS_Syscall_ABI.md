@@ -54,7 +54,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 72 | tasi | 2 | Kaynak ve hedef UTF-8 yol adresleri | Hedef yazıldıktan sonra kaynağı siler, 0 veya negatif hata | x86_64 |
 | 73 | ping | 3 | IPv4 adresi, sıra, zaman aşımı (ms) | İlk ping ELF sürümünün uyumluluk çağrısı. Başarıda RTT (µs), zaman aşımında -110. | x86_64 |
 | 74 | soket | 1 | tur | 1 TCP, 2 UDP, 3 ICMP. Yeni süreç fd değeri | x86_64 |
-| 75 | bagla | 3 | fd, ip, port | Uzak IPv4 ve port. Bloksuz bağlantıda -11 | x86_64 |
+| 75 | bagla | 3 | fd, ip, port | Uzak IPv4 ve port. Portun 16. biti açıksa IPv6 TCP. Bloksuz bağlantıda -11 | x86_64 |
 | 76 | baglan_dinle | 3 | fd, port, kuyruk | TCP için kuyruk 1–8, UDP için yerel porta bağlar | x86_64 |
 | 77 | kabul | 1 | fd | Kabul edilen bağlantının fd değeri | x86_64 |
 | 78 | gonder | 3 | fd, adres, boy | Gönderim halkasına alınan bayt sayısı | x86_64 |
@@ -74,6 +74,12 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 92 | islemci_no | 0 | — | Çağrının kullanıcı kipinden geldiği anda işlemcinin sıfır tabanlı sıra numarası. | x86_64 |
 | 93 | yakinlik_ayarla | 1 | İşlemci numarası | Çağıran sürecin sonraki dilimini bu işlemciye bağlar. −1 bağı kaldırır. Başarıda 0, aralık dışı numarada −22. | x86_64 |
 | 94 | islemci_kayit | 3 | İşlemci, tampon, boy | 64 bayt yazar ve 0 döner. Boy 64'ten küçükse veya işlemci geçersizse −22, aralık yazılamıyorsa −14. | x86_64 |
+
+IPv6 TCP bağlantısı için üçüncü argüman `65536 | port` biçimindedir.
+İkinci argüman, kullanıcı alanında 16 baytlık bir adresin işaretçisidir.
+İlk little-endian 64 bit sözcük adresin üst yarısını, ikincisi alt yarısını
+taşır. Çekirdek alanı bağlantı çağrısında okur. Mevcut IPv4 kodlaması
+`fd, ip, port` olarak kalır.
 
 40–119 v2 x86_64 çağrılarına ayrılmıştır. Bilinmeyen kullanıcı çağrıları `NOSYS` döndürür. PVH ring0 kapısı eski davranışını korur. 40–79 dışında bilinmeyen çağrının sonucu `-1` olur. Eski minifs çağrıları PVH servisidir. UEFI C1 süreçlerine minifs bağlanmadığında 17 ve 18 `NOSYS` döndürür. VFS çağrıları 41–54 FAT32 bağlamalarını kullanır.
 

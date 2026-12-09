@@ -590,6 +590,176 @@ cd /diskler/usb0p2/bin
 calistir tablo.elf veri.csv --sirala 2
 ```
 
+## Dalga 29 örnekleri
+
+### Yerel IPv6
+
+`ag adres`, yapılandırılmış IPv4 adresi ile EUI-64 bağlantı-yerel
+IPv6 adresini gösterir. Geçerli bir Router Advertisement geldikten
+ve DAD tamamlandıktan sonra SLAAC adresi de listelenir. Bu örneklerin
+IPv6 adresi QEMU'daki Python eşine aittir. Yerel IPv6 HTTP adresi
+köşeli parantez gerektirir.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ipv6_kahin.py -->
+```text
+ag adres
+ping6 fe80::51:59ff:fe17:1
+ag yanki
+indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_dns6_kahin.py -->
+```text
+cozumle6 kemgu.test fe80::51:59ff:fe17:1
+```
+
+### Dosya ve metin araçları
+
+Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
+sayısal sıralama, `-r` ters sıra, `-k` boşlukla ayrılan anahtar
+alanını seçer. `fark` üç bağlam satırlı birleşik çıktı verir.
+`ara -i` ASCII harf büyüklüğünü yok sayar, `-n` satır numarası
+ekler, `-v` desene uymayan satırları seçer.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arac_kahin.py -->
+```text
+sirala -n -r -k 2,2 sayi.txt
+tekil -c yigin.txt
+say -lwc sayi.txt
+bas -n 2 yazi.txt
+son -n 2 yazi.txt
+kes -d : -f 2,4- kes.txt
+cevir a-z A-Z < yazi.txt
+fark ilk.txt ikinci.txt
+ara -niv alpha ara.txt
+```
+
+İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
+taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_fark_r_kahin.py -->
+```text
+fark -r sol sag > /diskler/usb0p2/agac.txt
+```
+
+### Çalma ve ekran
+
+AC97 bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
+`cal`, FAT32 veya ext2'den en fazla 2 MiB, 8 veya 16 bit mono veya
+stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ses_kahin.py -->
+```text
+ses dene
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_wav_cal_kahin.py -->
+```text
+bagla ext2 nvme0p1 /mnt/ses
+cal /mnt/ses/iyi.wav 75
+```
+
+`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder. `goster` 24 ve
+32 bit BMP'yi açar. Ok tuşları görüntüyü kaydırır, Q çıkış yapar.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
+```text
+baslat ciz
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_bmp_kahin.py -->
+```text
+baslat goster /diskler/usb0p2/veri/yirmi4.bmp
+```
+
+### ext4 ve disk alanı
+
+x86 `bagla ext4` salt okunur çalışır. `df` toplam, dolu, boş blok
+ve blok boyunu gösterir. `du` seyrek veri ve sabit bağların diskte
+ayrılmış alanını hesaba katar.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ext4_kahin.py -->
+```text
+bagla ext4 nvme0p1 /mnt/deney
+ls /mnt/deney/alt
+cat /mnt/deney/alt/ad.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_alan_kahin.py -->
+```text
+df /mnt/dort
+du /mnt/dort/dal
+```
+
+İndeksli ext4 dizinleri de salt okunur listelenir.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_htree_kahin.py -->
+```text
+bagla ext4 nvme0p1 /mnt/dx
+ls /mnt/dx/kalabalik
+cat /mnt/dx/derin/kisa.txt
+```
+
+### Kabuk dili
+
+`>` dosyayı değiştirir, `>>` sonuna ekler, `<` dosyayı girdi
+yapar. `2>` hata akışını ayrı bir dosyaya gönderir. `2>&1` hata
+akışını o anda bağlı çıktı akışına bağlar. Aşağıdaki `hatucu` programı
+kâhinde iki akışa sırayla bayt yazan örnektir. Parantezli grup
+değişken ve çalışma dizini değişikliklerini sınırlar. Süslü
+parantezli grup çağıranın kapsamında çalışır.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_grup_kahin.py -->
+```text
+hatucu >ayri.txt 2>hata.txt
+hatucu >bir.txt 2>&1
+kedi <girdi.txt >>bir.txt
+( ayarla AD=alt; cd /ram; pwd; echo $AD )
+{ ayarla AD=ust; { cd /ram; }; echo $AD; }
+```
+
+`durum` ve `eşleş`, ilk uyan kolu çalıştırır. `|` seçenekleri
+ayırır, `*` sıfır veya daha çok karakter, `?` tek UTF-8 karakteri
+eşler. `oku` klavyeden veya yönlendirilen girdiden bir satır alır.
+`kaynak` bir betiği geçerli oturumda çalıştırır.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_durum_kahin.py -->
+```text
+ayarla x=b
+durum $x { a|b) echo secilen; *) echo varsayilan; }
+oku AD <girdi.txt
+kaynak ayar.ks
+```
+
+### ARM dosya ve bağlantı araçları
+
+`ext2-rw` temiz bölüme yazma açar. `gzip`, `gzip_ac` ve `arsiv`
+ARM seri kabuğunda da çalışır. `top` iş başına CPU payını, `ag
+istatistik` çerçeve ve bayt sayaçlarını, `ag baglantilar` açık
+UDP uçlarını ve TCP durumunu gösterir.
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arm_dosya_kahin.py -->
+```text
+bagla ext2-rw virtio0p3 /mnt/yaz
+gzip_ac girdi.gz /mnt/yaz/alt/veri.txt
+gzip /mnt/yaz/alt/veri.txt cikti.gz
+arsiv liste girdi.tar.gz
+arsiv olustur cikti.tar /mnt/yaz/alt/veri.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga28_arm_izleme_kahin.py -->
+```text
+top
+ag istatistik
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arm_ag_kahin.py -->
+```text
+ag yanki
+ag tcp dinle
+ag baglantilar
+```
+
 ## Örneklerin doğrulandığı kapılar
 
 | Örnek | Kapı | Kâhin |
@@ -628,6 +798,13 @@ calistir tablo.elf veri.csv --sirala 2
 | Sayfalayıcı ve CSV | `calistir_dalga28_daha`, `calistir_dalga28_tablo` | [dalga28_daha_kahin.py](../tests/qemu/dalga28_daha_kahin.py), [dalga28_tablo_kahin.py](../tests/qemu/dalga28_tablo_kahin.py) |
 | gzip yazma, ext2 sayaç denetimi, ARM izleme | `calistir_dalga28_gzip_yaz`, `calistir_dalga28_ext2_fsck`, `calistir_dalga28_arm_izleme` | [gzip yazma](../tests/qemu/dalga28_gzip_yaz_kahin.py), [ext2 denetimi](../tests/qemu/dalga28_ext2_fsck_kahin.py), [ARM izleme](../tests/qemu/dalga28_arm_izleme_kahin.py) |
 
+Dalga 29 örneklerinin iki derleyicideki QEMU kapılarını ve örnek
+denetimini birlikte çalıştırın.
+
+```sh
+make -f tests/drivers/Makefile.drivers test_dalga29
+```
+
 `calistir_dalga28_*` kapılarını `make -f tests/drivers/Makefile.drivers`
 ile çalıştırın.
 
@@ -664,7 +841,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. x86 ext2-rw ile yazar. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
@@ -695,7 +872,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
-| `goster` | baslat goster &lt;BMP&gt; resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
+| `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
+| `goster` | baslat goster &lt;BMP&gt; 24 veya 32 bit resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
 | `bul` | baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
@@ -707,8 +885,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
+| `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
@@ -721,17 +900,30 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
 | `geçmiş` | geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
+| `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
+| `eşleş` | durum komutunun diğer yazımı. |
+| `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. |
+| `kaynak` | kaynak betik.ks betiği geçerli ortamda çalıştırır. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
-| `say` | say standart girdideki satır, kelime ve bayt sayılarını gösterir. |
+| `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
+| `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
+| `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
+| `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |
-| `sort` | sort satırları sıralar. |
-| `uniq` | uniq bitişik yinelenen satırları birleştirir. |
+| `bas` | bas [-n sayı] [dosya] girdinin başındaki satırları gösterir. |
+| `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
+| `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
+| `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
+| `sort` | sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar. |
+| `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
-| `diff` | diff &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
+| `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
+| `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |
+| `ara` | ara [-niv] &lt;desen&gt; [dosya] eşleşen satırları gösterir. |
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
 | `merhaba` | merhaba uygulaması ELF yürütme örneğidir. |
 | `sohbet` | sohbet gonder/dinle &lt;yerel port&gt; &lt;eş IPv4&gt; &lt;eş port&gt; &lt;metin&gt; UDP ile bir mesaj çifti aktarır. |

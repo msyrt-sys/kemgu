@@ -1,0 +1,43 @@
+// Yalnız sıkıştırılmamış PCM. RIFF parçaları iki bayta hizalıdır.
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32, imza_esit };
+
+genel yapı WavPcm {
+    genel kanallar: tam32;
+    genel hiz: tam32;
+    genel bit: tam32;
+    genel bas: tam32;
+    genel boy: tam32;
+}
+genel işlev wav_coz(b: Dizi<dtam8>) -> sonuç<WavPcm,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n<12 veya değil imza_esit(b,0,"RIFF") veya değil imza_esit(b,8,"WAVE") { ver hata("WAV RIFF/WAVE basligi"); }
+    değişken uzunluk: tam64=oku_le32(b,4)+8;
+    eğer uzunluk<12 veya uzunluk>(n olarak tam64) { ver hata("WAV RIFF boyu"); }
+    değişken son: tam32=uzunluk olarak tam32;
+    değişken i: tam32=12;
+    değişken w: WavPcm=WavPcm {kanallar:0,hiz:0,bit:0,bas:0,boy:0};
+    iken i<son {
+        eğer son-i<8 { ver hata("WAV kesik parca"); }
+        değişken boy64: tam64=oku_le32(b,i+4);
+        değişken bas: tam32=i+8;
+        eğer boy64+(boy64&1)>(son-bas) olarak tam64 { ver hata("WAV kesik parca"); }
+        değişken boy: tam32=boy64 olarak tam32;
+        eğer imza_esit(b,i,"fmt ") {
+            eğer w.kanallar!=0 veya boy<16 veya oku_le16(b,bas)!=1 { ver hata("WAV PCM bicimi"); }
+            w.kanallar=oku_le16(b,bas+2);
+            değişken hiz: tam64=oku_le32(b,bas+4);
+            w.bit=oku_le16(b,bas+14);
+            eğer (w.kanallar!=1 ve w.kanallar!=2) veya (w.bit!=8 ve w.bit!=16) veya hiz<8000 veya hiz>48000 { ver hata("WAV kanallar, hiz veya ornek boyu"); }
+            değişken adim: tam32=w.kanallar*(w.bit/8);
+            eğer oku_le16(b,bas+12)!=adim veya oku_le32(b,bas+8)!=hiz*(adim olarak tam64) { ver hata("WAV PCM boyut alani"); }
+            w.hiz=hiz olarak tam32;
+        } değilse eğer imza_esit(b,i,"data") {
+            eğer w.bas!=0 { ver hata("WAV birden cok veri parcasi"); }
+            w.bas=bas; w.boy=boy;
+        }
+        i=bas+boy+(boy&1);
+    }
+    eğer w.kanallar==0 veya w.bas==0 veya w.boy==0 { ver hata("WAV fmt veya data eksik"); }
+    eğer w.boy%(w.kanallar*(w.bit/8))!=0 { ver hata("WAV yarim PCM cercevesi"); }
+    ver tamam(w);
+}

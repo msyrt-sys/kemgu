@@ -20,11 +20,14 @@ işlev tcp_onek(ip: tam64,es: tam64,n: tam32) -> tam64 {
     ver (ip>>16)+(ip&65535)+(es>>16)+(es&65535)+6+(n olarak tam64);
 }
 genel işlev tcp_baslik(b: Dizi<dtam8>,o: tam32,n: tam32,ip: tam64,es: tam64) -> TcpBaslik {
+    ver tcp_baslik_sozde(b,o,n,tcp_onek(ip,es,n));
+}
+genel işlev tcp_baslik_sozde(b: Dizi<dtam8>,o: tam32,n: tam32,toplam: tam64) -> TcpBaslik {
     değişken s: TcpBaslik = TcpBaslik {h:-1,n:0,sp:0,dp:0,seq:0,ack:0,bayrak:0,pencere:0,mss:536,olcek:-1,damga:-1,yanki:-1};
     eğer o<0 veya n<20 veya n>65515 veya n>dizi_boyut(b)-o { ver s; }
     değişken h: tam32 = (ag_b8(b,o+12)>>4)*4;
     eğer h<20 veya h>n { ver s; }
-    eğer ag_saglama(b,o,n,tcp_onek(ip,es,n))!=0 { s.h= -2; ver s; }
+    eğer ag_saglama(b,o,n,toplam)!=0 { s.h= -2; ver s; }
     s.sp=ag_be16(b,o); s.dp=ag_be16(b,o+2); s.seq=ag_be32(b,o+4); s.ack=ag_be32(b,o+8);
     s.bayrak=ag_b8(b,o+13); s.pencere=ag_be16(b,o+14);
     eğer s.sp==0 veya s.dp==0 { ver s; }

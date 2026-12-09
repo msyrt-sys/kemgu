@@ -1,0 +1,26 @@
+kullan drivers::ag::ipv6::{ Ip6Adres };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
+
+işlev gecerli(girdi: metin, cikti: metin) -> mantıksal {
+    eşleş ip6_metin_oku(girdi) {
+        hiç => { ver yanlış; }
+        değer(ip) => { ver metin_esit(ip6_metin(ip),cikti); }
+    }
+}
+işlev gecersiz(girdi: metin) -> mantıksal {
+    eşleş ip6_metin_oku(girdi) {
+        hiç => { ver doğru; }
+        değer(ip) => { ver yanlış; }
+    }
+}
+işlev main() -> tam32 {
+    // Python: IPv6Address(girdi).compressed
+    eğer değil gecerli("0:0:0:0:0:0:0:0","::") { ver 1; }
+    eğer değil gecerli("::1","::1") veya değil gecerli("FE80::5054:FF:FE17:11","fe80::5054:ff:fe17:11") { ver 2; }
+    eğer değil gecerli("2001:db8:0:0:1:0:0:1","2001:db8::1:0:0:1") { ver 3; }
+    eğer değil gecerli("2001:db8:0:1:2:3:4:5","2001:db8:0:1:2:3:4:5") { ver 4; }
+    eğer değil gecerli("2001:db8::","2001:db8::") { ver 5; }
+    eğer değil gecersiz("fe80:::1") veya değil gecersiz("1::2::3") veya değil gecersiz("1:2:3:4:5:6:7:8::") { ver 6; }
+    eğer değil gecersiz("1:2:3:4:5:6:7:") veya değil gecersiz("::fffff") veya değil gecersiz(":1") { ver 7; }
+    ver 0;
+}

@@ -1,10 +1,49 @@
+kullan drivers::ag::ipv6::{ Ip6Adres };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
+
+işlev indir6_bagla(ip: Ip6Adres,port: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16);
+    eğer p==0 { ver -12; }
+    değişken fd: tam64=sis_soket(1);
+    eğer fd<0 { güvensiz { free(p olarak *tam8); } ver fd; }
+    kag_koy(p,0,ip.ust olarak tam64);
+    kag_koy(p,1,ip.alt olarak tam64);
+    değişken sonuc: tam64=sis_cagir(75,fd,p,65536|port);
+    güvensiz { free(p olarak *tam8); }
+    eğer sonuc==0 { sonuc=sis_soket_secenek(fd,4,KH_OKUMA_MS); }
+    eğer sonuc<0 { sis_kapat(fd); ver sonuc; }
+    ver fd;
+}
+
+işlev indir6_hazirla(o: &değişken KhOturum,url: metin) -> tam64 {
+    eğer metin_uzunluk(url)<8 veya metin_bayt(url,7)!=91 { ver 0; }
+    eşleş http_url(url) {
+        hata(e) => { ver -22; }
+        tamam(u) => {
+            eğer o.ag>=0 ve o.port==u.port ve kag_esit(o.ad,u.ad) { ver 0; }
+            kh_kapat(o);
+            eşleş ip6_metin_oku(u.ad) {
+                hiç => { ver -22; }
+                değer(ip) => {
+                    değişken fd: tam64=indir6_bagla(ip,u.port);
+                    eğer fd<0 { ver fd; }
+                    o.ag=fd; o.ad=u.ad; o.port=u.port;
+                    ver 0;
+                }
+            }
+        }
+    }
+}
+
 // Her URL/hedef çiftinden sonra aynı kökendeki açık HTTP bağlantısı sonraki çifte devredilir.
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc<3 veya argc%2!=1 { kag_satir("indir <http://ad/yol> <dosya> [url dosya]"); ver 2; }
     değişken p: tam64=kag_ayir(6144); eğer p==0 { ver 1; }
     değişken o: KhOturum=KhOturum {ag:-1,ad:"",port:0,tampon:p};
     değişken i: tam64=1; iken i<argc {
-        değişken n: tam64=kh_indir(&değişken o,sis_argv(argv,i),sis_argv(argv,i+1));
+        değişken url: metin=sis_argv(argv,i);
+        değişken n: tam64=indir6_hazirla(&değişken o,url);
+        eğer n==0 { n=kh_indir(&değişken o,url,sis_argv(argv,i+1)); }
         eğer n<0 { kh_kapat(&değişken o); kag_satir(metin_birlestir("indir hata ",tam_metin(n))); ver 1; }
         kag_satir(metin_birlestir("indir tamam ",tam_metin(n))); i=i+2;
     } kh_kapat(&değişken o); ver 0;

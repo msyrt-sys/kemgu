@@ -1,0 +1,23 @@
+// AC'97 PCM çıkış halkası. Tanımlayıcı uzunluğu bayt değil 16 bit örnek sayısıdır.
+genel sabit AC97_HALKA: tam32=32;
+genel sabit AC97_PARCA_ORNEK: tam32=32768;
+
+genel işlev ac97_son_tanimlayici(ornek: tam32) -> tam32 {
+    eğer ornek<=0 veya (ornek&1)!=0 veya ornek>AC97_HALKA*AC97_PARCA_ORNEK { ver -1; }
+    ver (ornek-1)/AC97_PARCA_ORNEK;
+}
+
+genel işlev ac97_tanimlayici(ornek: tam32, i: tam32) -> tam64 {
+    değişken son: tam32=ac97_son_tanimlayici(ornek);
+    eğer i<0 veya i>son { ver -1; }
+    eğer i<son { ver AC97_PARCA_ORNEK olarak tam64; }
+    // Son tampon bitiş işaretini yayımlar.
+    ver ((ornek-i*AC97_PARCA_ORNEK) olarak tam64)|2147483648;
+}
+
+genel işlev ac97_ses_duzeyi(yuzde: tam32) -> tam32 {
+    eğer yuzde<0 veya yuzde>100 { ver -1; }
+    eğer yuzde==0 { ver 32768; }
+    değişken azalma: tam32=((100-yuzde)*31+50)/100;
+    ver (azalma<<8)|azalma;
+}

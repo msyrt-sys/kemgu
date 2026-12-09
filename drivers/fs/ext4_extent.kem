@@ -1,0 +1,62 @@
+// ext4 extent ağacı. Düğüm anahtarları 32, fiziksel bloklar 48 bit.
+kullan drivers::fs::ext2_bicim::{ Ext2Super };
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32 };
+
+işlev ext4_fiziksel(b: Dizi<dtam8>,alt: tam32,ust: tam32) -> tam64 {
+    ver oku_le32(b,alt)|((oku_le16(b,ust) olarak tam64)<<32);
+}
+
+genel işlev ext4_extent_blok(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                              s: Ext2Super,kok: Dizi<dtam8>,mantiksal: tam64) -> sonuç<tam64,metin> {
+    eğer mantiksal<0 veya mantiksal>4294967295 veya dizi_boyut(kok)!=60 { ver hata("ext4 extent araligi"); }
+    değişken b: Dizi<dtam8> = kok;
+    değişken derinlik: tam32=oku_le16(b,6);
+    eğer derinlik>5 { ver hata("ext4 extent derinligi"); }
+    değişken dusuk: tam64=0;
+    değişken yuksek: tam64=4294967296;
+    iken derinlik>=0 {
+        değişken boy: tam32=dizi_boyut(b);
+        eğer boy<12 veya oku_le16(b,0)!=0xf30a veya oku_le16(b,6)!=derinlik { ver hata("ext4 extent basligi"); }
+        değişken adet: tam32=oku_le16(b,2);
+        değişken kapasite: tam32=oku_le16(b,4);
+        eğer kapasite<1 veya kapasite>(boy-12)/12 veya adet>kapasite veya
+            (derinlik>0 ve adet==0) { ver hata("ext4 extent dugum boyu"); }
+        değişken sonuc: tam64=0;
+        değişken sonraki: tam64=yuksek;
+        değişken secilen: tam64=dusuk;
+        değişken onceki: tam64=dusuk-1;
+        değişken i: tam32=0;
+        iken i<adet {
+            değişken p: tam32=12+12*i;
+            değişken bas: tam64=oku_le32(b,p);
+            eğer bas<=onceki veya bas>=yuksek { ver hata("ext4 extent sirasi"); }
+            eğer derinlik==0 {
+                değişken ham: tam32=oku_le16(b,p+4);
+                değişken uzunluk: tam64=ham olarak tam64;
+                eğer ham>32768 { uzunluk=uzunluk-32768; }
+                değişken fiziksel: tam64=ext4_fiziksel(b,p+8,p+6);
+                eğer uzunluk==0 veya uzunluk>yuksek-bas veya fiziksel<s.ilk_blok veya fiziksel==0 veya
+                    uzunluk>s.blok_sayisi-fiziksel { ver hata("ext4 extent fiziksel aralik"); }
+                eğer ham<=32768 ve mantiksal>=bas ve mantiksal-bas<uzunluk { sonuc=fiziksel+mantiksal-bas; }
+                onceki=bas+uzunluk-1;
+            } değilse {
+                değişken fiziksel: tam64=ext4_fiziksel(b,p+4,p+8);
+                eğer fiziksel<=0 veya fiziksel<s.ilk_blok veya fiziksel>=s.blok_sayisi { ver hata("ext4 extent alt dugum"); }
+                eğer mantiksal>=bas { sonuc=fiziksel; secilen=bas; }
+                değilse eğer sonraki==yuksek { sonraki=bas; }
+                onceki=bas;
+            }
+            i=i+1;
+        }
+        eğer derinlik==0 veya sonuc==0 { ver tamam(sonuc); }
+        eşleş oku(aygit,sonuc*(s.blok_boyu olarak tam64),s.blok_boyu) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => {
+                eğer dizi_boyut(v)!=s.blok_boyu { ver hata("ext4 extent kisa dugum"); }
+                b=v;
+            }
+        }
+        dusuk=secilen; yuksek=sonraki; derinlik=derinlik-1;
+    }
+    ver hata("ext4 extent derinligi");
+}

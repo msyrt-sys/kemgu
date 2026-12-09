@@ -1,0 +1,64 @@
+// dx_root ve dx_node kayıtları yaprakları dosyanın mantıksal bloklarıyla gösterir.
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode };
+kullan drivers::fs::ext2_oku::{ ext2_oku };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir };
+
+işlev dx_indis(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+    s: Ext2Super,inode: Ext2Inode,b: Dizi<dtam8>,ofs: tam32,derin: tam32,
+    gorulen: Dizi<dtam8>,yapraklar: Dizi<tam64>) -> sonuç<mantıksal,metin> {
+    değişken limit: tam32=oku_le16(b,ofs);
+    değişken adet: tam32=oku_le16(b,ofs+2);
+    eğer adet<1 veya adet>limit veya limit>(s.blok_boyu-ofs)/8 { ver hata("ext4 dx sayaclari"); }
+    değişken i: tam32=0;
+    değişken once: tam64=0;
+    iken i<adet {
+        değişken k: tam32=ofs+i*8;
+        eğer i>0 {
+            değişken h: tam64=oku_le32(b,k);
+            eğer h<once { ver hata("ext4 dx hash sirasi"); }
+            once=h;
+        }
+        değişken blok: tam64=oku_le32(b,k+4)&268435455;
+        eğer blok==0 veya blok>=(dizi_boyut(gorulen) olarak tam64) { ver hata("ext4 dx blok araligi"); }
+        değişken j: tam32=blok olarak tam32;
+        eğer dizi_al(gorulen,j)!=0 { ver hata("ext4 dx dongu"); }
+        dizi_yaz(gorulen,j,1 olarak dtam8);
+        eğer derin==0 { dizi_ekle(yapraklar,blok); }
+        değilse {
+            eşleş ext2_oku(aygit,oku,s,inode,blok*(s.blok_boyu olarak tam64),s.blok_boyu) {
+                hata(e) => { ver hata(e); }
+                tamam(alt) => {
+                    eğer dizi_boyut(alt)!=s.blok_boyu veya oku_le32(alt,0)!=0 veya
+                        oku_le16(alt,4)!=s.blok_boyu veya oku_le16(alt,6)!=0 { ver hata("ext4 dx dugumu"); }
+                    eşleş dx_indis(aygit,oku,s,inode,alt,8,derin-1,gorulen,yapraklar) {
+                        hata(e) => { ver hata(e); } tamam(v) => { }
+                    }
+                }
+            }
+        }
+        i=i+1;
+    }
+    ver tamam(doğru);
+}
+genel işlev ext4_dx_yapraklar(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+                              s: Ext2Super,inode: Ext2Inode) -> sonuç<Dizi<tam64>,metin> {
+    değişken boy: tam64=s.blok_boyu olarak tam64;
+    eğer boy<1024 veya inode.boyut%boy!=0 veya inode.boyut/boy<2 veya inode.boyut/boy>16384 {
+        ver hata("ext4 dx dizin boyu");
+    }
+    eşleş ext2_oku(aygit,oku,s,inode,0,s.blok_boyu) {
+        hata(e) => { ver hata(e); }
+        tamam(b) => {
+            eğer dizi_boyut(b)!=s.blok_boyu veya oku_le16(b,4)!=12 veya oku_u8(b,6)!=1 veya oku_u8(b,8)!=46
+                veya oku_le16(b,16)!=s.blok_boyu-12 veya oku_u8(b,18)!=2 veya oku_le16(b,20)!=11822
+                veya oku_le32(b,24)!=0 veya oku_u8(b,29)!=8 veya oku_u8(b,31)!=0 { ver hata("ext4 dx kok"); }
+            değişken derin: tam32=oku_u8(b,30);
+            eğer derin>2 { ver hata("ext4 dx derinligi"); }
+            değişken gorulen: Dizi<dtam8> = bayt_sifir((inode.boyut/boy) olarak tam32);
+            değişken yapraklar: Dizi<tam64> = [0 olarak tam64];
+            eşleş dx_indis(aygit,oku,s,inode,b,32,derin,gorulen,yapraklar) {
+                hata(e) => { ver hata(e); } tamam(v) => { ver tamam(yapraklar); }
+            }
+        }
+    }
+}

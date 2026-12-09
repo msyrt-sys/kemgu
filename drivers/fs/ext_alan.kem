@@ -1,0 +1,55 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
+kullan drivers::fs::ext2_dizin::{ ext2_dizin };
+kullan drivers::ortak::bayt::{ oku_le32 };
+
+genel işlev ext_bos_blok(s: Ext2Super,b: Dizi<dtam8>) -> sonuç<tam64,metin> {
+    eğer dizi_boyut(b)<1024 { ver hata("ext super blok kisa"); }
+    değişken n: tam64=oku_le32(b,12);
+    eğer s.ext4 ve s.tanimlayici_boyu>=64 {
+        değişken ust: tam64=oku_le32(b,344);
+        eğer ust>=2147483648 { ver hata("ext bos blok sayisi"); }
+        n=n+(ust<<32);
+    }
+    eğer n>s.blok_sayisi { ver hata("ext bos blok sayisi"); }
+    ver tamam(n);
+}
+
+// i_blocks, seyrek dosyaları ve metadata bloklarını da sayan 512 baytlık
+// birimdir. Sabit bağlar aynı inode numarasıyla yalnız bir kez işlenir.
+genel işlev ext_du(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+                    s: Ext2Super,kok: tam64) -> sonuç<tam64,metin> {
+    değişken dugumler: Dizi<tam64> = [];
+    dizi_ekle(dugumler,kok);
+    değişken i: tam32=0;
+    değişken ayrilmis: tam64=0;
+    iken i<dizi_boyut(dugumler) {
+        değişken no: tam64=dizi_al(dugumler,i);
+        i=i+1;
+        eşleş ext2_inode_oku(aygit,oku,s,no) {
+            hata(e) => { ver hata(e); }
+            tamam(inode) => {
+                eğer inode.sektor_sayisi>18014398509481983-ayrilmis { ver hata("du ayrilmis alan tasmasi"); }
+                ayrilmis=ayrilmis+inode.sektor_sayisi;
+                eğer inode.kip==0x4000 {
+                    eşleş ext2_dizin(aygit,oku,s,inode,"") {
+                        hata(e) => { ver hata(e); }
+                        tamam(gs) => {
+                            için g: gs {
+                                eğer değil metin_esit(g.ad,".") ve değil metin_esit(g.ad,"..") {
+                                    değişken j: tam32=0;
+                                    iken j<dizi_boyut(dugumler) ve dizi_al(dugumler,j)!=g.inode { j=j+1; }
+                                    eğer j==dizi_boyut(dugumler) {
+                                        eğer j>=1024 { ver hata("dizin agaci siniri"); }
+                                        dizi_ekle(dugumler,g.inode);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ver tamam(ayrilmis*512);
+}

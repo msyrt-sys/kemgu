@@ -1,0 +1,92 @@
+kullan drivers::ekran::cerceve::{ Cerceve, cerceve_gecerli, piksel_yaz };
+
+yapı CizNokta { x: tam64; y: tam64; }
+işlev ciz_mutlak(a: tam64) -> tam64 {
+    eğer a<0 { ver -a; }
+    ver a;
+}
+işlev ciz_bolge(p: CizNokta,w: tam64,h: tam64) -> tam32 {
+    değişken r: tam32=0;
+    eğer p.x<0 { r=r|1; } değilse eğer p.x>=w { r=r|2; }
+    eğer p.y<0 { r=r|4; } değilse eğer p.y>=h { r=r|8; }
+    ver r;
+}
+işlev ciz_olcekle(deger: tam64,parca: tam64,tum: tam64) -> tam64 {
+    // İki tam32 koordinatın farkı 32 işaretsiz bite sığar.
+    // Çarpım, uç koordinatlarda işaretli tam64'ü aşabilir.
+    değişken pay: dtam64=(ciz_mutlak(deger) olarak dtam64)*(ciz_mutlak(parca) olarak dtam64);
+    değişken boy: tam64=(pay/(ciz_mutlak(tum) olarak dtam64)) olarak tam64;
+    eğer deger<0 { ver -boy; }
+    ver boy;
+}
+
+işlev ciz_kesis(a: CizNokta,b: CizNokta,k: tam32,w: tam64,h: tam64) -> CizNokta {
+    eğer (k&12)!=0 {
+        değişken yer: tam64=0;
+        eğer (k&8)!=0 { yer=h-1; }
+        ver CizNokta {x:a.x+ciz_olcekle(b.x-a.x,yer-a.y,b.y-a.y),y:yer};
+    }
+    değişken yer: tam64=0;
+    eğer (k&2)!=0 { yer=w-1; }
+    ver CizNokta {x:yer,y:a.y+ciz_olcekle(b.y-a.y,yer-a.x,b.x-a.x)};
+}
+
+işlev ciz_cizgi_ic(c: Cerceve,a: CizNokta,b: CizNokta,renk: tam32) {
+    değişken dx: tam64=ciz_mutlak(b.x-a.x);
+    değişken dy: tam64=-ciz_mutlak(b.y-a.y);
+    değişken sx: tam64=-1;
+    değişken sy: tam64=-1;
+    eğer b.x>a.x { sx=1; }
+    eğer b.y>a.y { sy=1; }
+    değişken hata_payi: tam64=dx+dy;
+    değişken x: tam64=a.x;
+    değişken y: tam64=a.y;
+    iken doğru {
+        piksel_yaz(c,x olarak tam32,y olarak tam32,renk);
+        eğer x==b.x ve y==b.y { ver; }
+        değişken esit: tam64=2*hata_payi;
+        eğer esit>=dy { hata_payi=hata_payi+dy; x=x+sx; }
+        eğer esit<=dx { hata_payi=hata_payi+dx; y=y+sy; }
+    }
+}
+
+genel işlev cizgi(c: Cerceve,x0: tam32,y0: tam32,x1: tam32,y1: tam32,renk: tam32) {
+    eğer değil cerceve_gecerli(c) veya c.genislik==0 veya c.yukseklik==0 { ver; }
+    değişken a: CizNokta=CizNokta {x:x0 olarak tam64,y:y0 olarak tam64};
+    değişken b: CizNokta=CizNokta {x:x1 olarak tam64,y:y1 olarak tam64};
+    değişken w: tam64=c.genislik olarak tam64;
+    değişken h: tam64=c.yukseklik olarak tam64;
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken ilk: tam32=ciz_bolge(a,w,h);
+        değişken son: tam32=ciz_bolge(b,w,h);
+        eğer (ilk&son)!=0 { ver; }
+        eğer (ilk|son)==0 { ciz_cizgi_ic(c,a,b,renk); ver; }
+        eğer ilk!=0 { a=ciz_kesis(a,b,ilk,w,h); }
+        değilse { b=ciz_kesis(b,a,son,w,h); }
+        i=i+1;
+    }
+}
+
+işlev ciz_daire_nokta(c: Cerceve,x: tam64,y: tam64,renk: tam32) {
+    eğer x>=0 ve x<(c.genislik olarak tam64) ve y>=0 ve y<(c.yukseklik olarak tam64) {
+        piksel_yaz(c,x olarak tam32,y olarak tam32,renk);
+    }
+}
+genel işlev daire(c: Cerceve,x: tam32,y: tam32,r: tam32,renk: tam32) {
+    eğer değil cerceve_gecerli(c) veya r<0 veya r>16384 { ver; }
+    değişken mx: tam64=x olarak tam64;
+    değişken my: tam64=y olarak tam64;
+    değişken u: tam64=r olarak tam64;
+    eğer mx+u<0 veya my+u<0 veya mx-u>=(c.genislik olarak tam64) veya my-u>=(c.yukseklik olarak tam64) { ver; }
+    değişken v: tam64=0;
+    değişken p: tam64=1-u;
+    iken u>=v {
+        ciz_daire_nokta(c,mx+u,my+v,renk); ciz_daire_nokta(c,mx+u,my-v,renk);
+        ciz_daire_nokta(c,mx-u,my+v,renk); ciz_daire_nokta(c,mx-u,my-v,renk);
+        ciz_daire_nokta(c,mx+v,my+u,renk); ciz_daire_nokta(c,mx+v,my-u,renk);
+        ciz_daire_nokta(c,mx-v,my+u,renk); ciz_daire_nokta(c,mx-v,my-u,renk);
+        v=v+1;
+        eğer p<0 { p=p+2*v+1; } değilse { u=u-1; p=p+2*(v-u)+1; }
+    }
+}
