@@ -36,3 +36,8 @@
 - x86, NVMe denetleyicisinden iki G/Ç çifti ister ve verilen çiftler arasında istek başına sıra değiştirir. Tek çift verilirse sürücü o çiftle çalışır. İki çift kendi SQ/CQ indislerini ve tamamlama fazını tutar.
 - Gerçek QEMU qtest, C ve self-host ile derinlik 4, çift başına altışar tamamlama, faz dönüşü, tepe 1 etkin komut ve bağımsız disk baytları doğruladı. Ortak DMA veri alanı nedeniyle istekler sıralı işlenir. Tek çiftin üç mevcut host kapısı da geçti.
 - İkinci çiftin kapı zilini birinci çifte yönlendiren sabotaj, her iki derleyicide yazma tamamlanma zaman aşımı verdi.
+
+## Bölüm 7 — q35 ACPI güç denetimi
+
+- 94.029 bayt DSDT ile iki derleyicide konuğun FADT üzerinden yeniden başlaması, ikinci kabuk istemi, sıralı tek QMP `guest-reset` ve `guest-shutdown` olayları ve QEMU çıkış kodu 0 doğrulandı.
+- Yeniden başlatmada QEMU'yu kapatan senaryo ikinci kabuk isteminde kırmızı verdi.
