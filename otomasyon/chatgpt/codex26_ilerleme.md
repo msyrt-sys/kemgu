@@ -72,3 +72,8 @@
 
 - İki dizinle açılan `dosyalar` iki panel gösterir. Tab odağı değiştirir. F5 ve F6 karşı panele onayla kopyalar veya taşır. Delete onayla siler.
 - C ve self-host ile QEMU GOP ekranı, iptal ve onay akışı, bağımsız dosya içeriği ve FAT32 bütünlüğü geçti. F5'i taşıma işlemine çeviren sabotaj iki derleyicide de piksel karşılaştırmasında kırmızı verdi.
+
+## Bölüm 14 — Hesap
+
+- `hesap <ifade>` parantez, işlem önceliği ve üç basamaklı sabit noktalı ondalık hesaplama yapar. `hesap gecmis` FAT32'deki başarılı işlemleri gösterir. Var olan süreç yükü için argümansız ve `uzun` çağrıları korunur.
+- C ve self-host gerçek konuklarında pozitif ve negatif ondalık, sıfıra bölme, hassasiyet reddi ve kalıcı geçmiş geçti. Girdiyi sabit ifadeye çeviren sabotaj iki derleyicide kırmızı verdi.
