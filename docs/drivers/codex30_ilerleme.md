@@ -271,3 +271,52 @@
   toplamlar yanlış satırdan geldi. Kaynak geri alındı.
 - Kılavuz doğrulaması ana ve ek örneklerle 54 blok ve 51 kâhinde
   tamamlandı.
+
+## Bölüm kapıları
+
+- `DALGA30_DNSMASQ=1 SUREC_PARALEL=0 make -k -j6 --output-sync=target
+  -f tests/drivers/Makefile.drivers test_dalga30` rc=0 verdi. 19 x86
+  senaryosu ve 2 ARM senaryosu iki derleyicide geçti. 5 sürücü birim
+  kâhini ve yardım/kılavuz eşlemesi geçti.
+- `drivers_test` rc=0. `calistir_sifir_uyari` 40 dosyada sıfır uyarı.
+  Kapı seçici ve 1732 kaynaklık kapı yüzey denetimi geçti.
+- Önceki gzip yazma ve CSV sıralama kapıları C ve self-host ile geçti.
+  Ara 10'daki USB çıkarma/takma kapısının üç ayrı tekrarında rc 0, 0, 0.
+
+## Ara tam takım 15
+
+- rc=2, 241 kapı, 41 dk 06 sn. Kırmızılar
+  `calistir_bm_x86_belge15`, `calistir_bm_x86_smp_bellek` ve
+  `calistir_x86_erken_gop`. Yardım tablosu 17. bölümde doğrulandı.
+- GOP geçmişindeki çift tuş hatası `origin/main` üzerinde de
+  tekrarlandı. Düzeltme iki derleyicide GOP ve PS/2/USB girdi
+  kapılarından geçti. Ayrıntı bulgular dosyasında kayıtlı.
+- Açılış süresi kapısı çekişme sonrası yeniden ölçümde geçti.
+  C ve self-host host medyanı sırasıyla 448,0 ve 555,9 ms idi.
+
+## Ara tam takım 20
+
+- rc=2, 241 kapı, 45 dk 48 sn. Kırmızılar `calistir_arm_smp_kilit`,
+  `calistir_bm_x86_ps2_irq_self` ve `calistir_bm_x86_ps2_karma_self`.
+  ARM kilit kâhini sekiz TCG çekirdeğinde 16.384 yazım hedefi için
+  13.483 yazım ölçtü. İki x86 kapısı kabuk ve ekran süre sınırına değdi.
+- ARM kilit hedefinin üç ayrı tekrarında rc 0, 0, 0. Daha önceki
+  x86 SMP bellek ve açılış süresi hedeflerinin üçer tekrarı da rc 0, 0, 0.
+  İki PS/2 hedefinin ayrı tekrarları da üçer kez rc=0 verdi.
+
+## Ardışık teslim takımı
+
+- Kaynak commit'i `e535c411dc53`. İki tur aynı kısa çalışma
+  ağacında `SUREC_PARALEL=0 make -j8 --output-sync=target
+  test_tumu_olcum` ile sırayla çalışır. Her turun öncesinde geçici
+  derleme yolları temizlendi.
+- Birinci tur rc=0, 241 kapı, 34 dk 05 sn. Kırmızı kapı ve yeni
+  geçici dizin yok.
+- İkinci tur rc=0, 240 kapı, 31 dk 25 sn. Kırmızı kapı ve yeni
+  geçici dizin yok. İlk koşumun hazır çekirdek önkoşulu nedeniyle
+  ikinci rapora girmeyen `calistir_uart_merhaba_bare_metal` aynı
+  çalışma ağacında ayrı çalıştırıldı ve rc=0 verdi.
+- İki raporda da süre bütçesi uyarıları var. Deneylerin çıkış
+  kodları yeşil. Ölçüm raporlarının yerel kopyaları
+  `build/d30-takim-gunluk/son-1.rapor` ve
+  `build/d30-takim-gunluk/son-2.rapor` altında.
