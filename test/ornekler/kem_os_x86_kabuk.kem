@@ -1,3 +1,4 @@
+kullan drivers::ses::wav::{ WavPcm, wav_coz };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi };
 
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
@@ -5236,6 +5237,32 @@ işlev ac97_dene() -> sonuç<mantıksal,metin> {
     }
 }
 
+işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,bos);
+    değişken duz: metin=kd_kalan(arg,bos);
+    eğer metin_uzunluk(ad)==0 { ver hata("cal <dosya.wav> [0..100]"); }
+    değişken ses: tam64=100;
+    eğer metin_uzunluk(duz)>0 { ses=kd_sayi_arg(duz); }
+    eğer ses<0 veya ses>100 { ver hata("cal ses duzeyi 0..100"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
+        eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
+            eşleş kv_tum(d,y,2097152) { hata(e) => { ver hata(e); } tamam(b) => {
+                eşleş wav_coz(b) { hata(e) => { ver hata(e); } tamam(w) => {
+                    değişken cerceve: tam32=w.boy/(w.kanallar*(w.bit/8));
+                    eşleş ac97_pcm_cal(b,w.bas,cerceve,w.kanallar,w.bit,w.hiz,ses olarak tam32) {
+                        hata(e) => { ver hata(e); }
+                        tamam(ok) => {
+                            ekran_cift_yaz(kd_tamsayi("CAL PCM cerceve",cerceve olarak tam64));
+                            ver tamam(ok);
+                        }
+                    }
+                } }
+            } }
+        } }
+    } }
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
@@ -5304,6 +5331,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
     eğer bm_esit(cmd,"ag") ve değil bm_esit(arg,"arp") ve değil bm_esit(arg,"baglantilar") ve değil bm_esit(arg,"arayuzler") { ver ag_komut(arg); }
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
+    eğer bm_esit(cmd,"cal") { ver kd_cal(d,arg); }
     eğer bm_esit(cmd,"ses") {
         eğer değil bm_esit(arg,"dene") { ver hata("ses dene"); }
         ver ac97_dene();

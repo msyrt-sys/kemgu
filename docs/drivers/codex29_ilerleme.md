@@ -98,3 +98,13 @@
   geçersiz DMA boyları ve ses düzeylerini reddetti.
 - Ton dizisi iki kat hızda okutulunca iki QEMU kaydında 1998,05 Hz
   ölçüldü. İki kapı kırmızıya döndü. Kaynak geri alındı.
+
+## 9. WAV çalma
+
+- `cal` FAT32 veya ext2 üzerindeki PCM WAV dosyasını AC97'ye aktarır
+  ve 0–100 ses düzeyini kabul eder. Çalma yolunun dosya sınırı 2 MiB.
+- C ve self-host QEMU kayıtlarında 1500 Hz tonunun genliği FAT32
+  kaynağında 6000, ext2 kaynağında yüzde 75 düzeyinde 5248'di.
+  İki turda da PCM dışı biçim başlığı anlamlı hata verdi.
+- PCM biçim denetimi kaldırılınca iki kâhin bozuk dosyanın çalındığını
+  gördü. Kaynak geri alındı.

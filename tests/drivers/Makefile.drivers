@@ -383,3 +383,11 @@ calistir_dalga29_ses:
 _calistir_dalga29_ses: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ac97_test.kem
 	@bash tests/drivers/dalga29_x86.sh ses
+
+.PHONY: calistir_dalga29_wav_cal _calistir_dalga29_wav_cal
+calistir_dalga29_wav_cal:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_wav_cal
+
+_calistir_dalga29_wav_cal: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/wav_test.kem
+	@bash tests/drivers/dalga29_x86.sh wav_cal
