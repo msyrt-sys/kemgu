@@ -192,3 +192,15 @@
   UTF-8 sayfaları, son satır, arama ve olmayan dosyayı doğruladı.
 - Geri tuşu mevcut sayfayı tekrar yazınca iki tur da seri
   çıktı karşılaştırmasında kırmızıya döndü.
+
+## 17. Tablo
+
+- `tablo` CSV başlığını ve satırlarını sütun genişliğine göre
+  hizalar. `--sirala N` başlığı koruyan, eşit değerlerin
+  sırasını değiştirmeyen metin sıralaması uygular.
+- İki x86 QEMU konuğunun çıktısı Python `csv.reader` kâhiniyle
+  eşit. CRLF, Türkçe harf, alıntılanmış virgül, çift tırnak ve
+  gömülü satır sonu sınandı. Kapanmayan alan ve yanlış sütun
+  reddedildi.
+- Karşılaştırma yönü tersine çevrilince iki kapı da sıralanmış
+  seri çıktıyı reddetti.

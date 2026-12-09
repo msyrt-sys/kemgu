@@ -313,3 +313,9 @@ calistir_dalga28_daha:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_daha
 _calistir_dalga28_daha: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga28_kabuk.sh daha
+
+.PHONY: calistir_dalga28_tablo _calistir_dalga28_tablo
+calistir_dalga28_tablo:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_tablo
+_calistir_dalga28_tablo: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga28_kabuk.sh tablo
