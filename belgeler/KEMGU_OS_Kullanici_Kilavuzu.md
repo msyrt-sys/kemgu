@@ -730,7 +730,11 @@ cal /mnt/ses/iyi.wav 75
 ```
 
 `ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder.
-`goster` 24 veya 32 bit BMP ile 8 bit RGB ve RGBA PNG açar. BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
+`goster` 24 veya 32 bit BMP ile RGB, gri tonlamalı ve paletli PNG açar.
+RGB ve gri tonlamalı PNG'de 8 veya 16 bit örnekler, isteğe bağlı
+alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
+8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
+BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
 ```text
@@ -745,6 +749,8 @@ baslat goster /diskler/usb0p2/veri/yirmi4.bmp
 <!-- dalga31-kapi: tests/qemu/dalga31_png_kahin.py -->
 ```text
 goster /ev/veri/renk.png
+goster /ev/veri/palet4.png
+goster /ev/veri/rgba16.png
 ```
 
 ### Resim küçültme ve kırpma
@@ -1296,7 +1302,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult veya resim kirp görüntüyü seçilen .bmp ya da .png hedefe yazar. |
-| `goster` | goster &lt;BMP veya PNG&gt; 24 veya 32 bit BMP ve 8 bit RGB veya RGBA PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
+| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |

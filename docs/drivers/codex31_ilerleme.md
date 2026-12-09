@@ -300,3 +300,16 @@
 - Eşik altıya çıkarılınca beş hatadan sonra giriş açıldı.
   C ve öz derleyici kâhinleri iki mimaride de kırmızı oldu.
   Kaynak geri alındı.
+
+## Ek 2. PNG paleti ve 16 bit örnekler
+
+- PNG renk tipi 3, 1/2/4/8 bit paketli indeks ve tRNS
+  alfası kullanır. RGB, RGBA, gri ve gri-alfa 16 bit
+  örnekleri destekler. Saydamlık anahtarı 16 bit örnekle
+  eşleşir. GOP rengi ve alfa üst bayta indirgenir.
+- Python zlib kâhini iki x86 QEMU turunda dört palet ve
+  dört 16 bit renk tipini, beş filtreyi ve bozuk PLTE
+  biçimlerini denetledi. Aynı üst baytlı iki piksel farklı
+  saydamlıklarıyla karşılaştırıldı.
+- Palet indeksi sıfıra sabitlenince iki GOP kâhini de
+  ilk palet görüntüsünü reddetti (rc=1). Kaynak geri alındı.

@@ -519,3 +519,4 @@ geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
 | 18 | Kılavuz örneğinde nvme0, nvme99 yapıldı | Tam komut satırı ilgili QEMU kâhininde bulunamadı. |
 | 19 | Envanterin geçici kopyasından 16. satır çıkarıldı | Sıra denetimi eksik bölümü bildirdi. |
 | Ek 1 | Hesap kilidi eşiği beşten altıya çıkarıldı | Beş hatadan sonra doğru parola oturum açtı ve x86 ile ARM kâhinleri kırmızı oldu. |
+| Ek 2 | Paketli PNG palet indeksi sıfıra sabitlendi | İki GOP kâhini ilk paletli görüntünün piksellerini reddetti. |

@@ -1,12 +1,13 @@
-// 8 bit RGB ve RGBA PNG: yığın CRC'si, zlib ve satır süzgeçleri.
+// Taramasız PNG: yığın CRC'si, zlib, palet ve satır süzgeçleri.
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::fs::gzip::{ deflate_coz };
 kullan drivers::ortak::bayt::{ imza_esit, oku_u8 };
 
 genel sabit PNG_DOSYA_SINIR: tam32 = 1100000;
 sabit PNG_HAM_SINIR: tam64 = 1048576;
-genel yapı PngAkis { genel gen: tam32; genel yuk: tam32; genel bilesen: tam32; genel seffaf: tam32; genel veri: Dizi<dtam8>; }
-genel yapı PngResim { genel gen: tam32; genel yuk: tam32; genel bilesen: tam32; genel seffaf: tam32; veri: Dizi<dtam8>; }
+yapı PngDuzen { renk: tam32; derin: tam32; satir: tam32; filtre: tam32; saydam: tam64; palet: Dizi<tam64>; }
+genel yapı PngAkis { genel gen: tam32; genel yuk: tam32; genel bilesen: tam32; genel seffaf: tam32; genel veri: Dizi<dtam8>; duzen: PngDuzen; }
+genel yapı PngResim { genel gen: tam32; genel yuk: tam32; genel bilesen: tam32; genel seffaf: tam32; veri: Dizi<dtam8>; duzen: PngDuzen; }
 
 işlev png_be16(b: Dizi<dtam8>,o: tam32) -> tam32 { ver (oku_u8(b,o)<<8)|oku_u8(b,o+1); }
 işlev png_be32(b: Dizi<dtam8>,o: tam32) -> tam64 {
@@ -21,24 +22,66 @@ işlev png_baslik(b: Dizi<dtam8>,o: tam32,n: tam32) -> sonuç<PngAkis,metin> {
     eğer n!=13 { ver hata("IHDR boyutu"); }
     değişken w: tam64=png_be32(b,o); değişken h: tam64=png_be32(b,o+4);
     eğer w<1 veya h<1 veya w>4096 veya h>4096 { ver hata("boyut"); }
-    değişken bilesen: tam32=3;
+    değişken bilesen: tam32=1;
     değişken tur: tam32=oku_u8(b,o+9);
+    değişken derin: tam32=oku_u8(b,o+8);
     eğer tur==6 { bilesen=4; }
-    değilse eğer tur!=2 { ver hata("renk tipi"); }
-    eğer oku_u8(b,o+8)!=8 { ver hata("bit derinligi"); }
+    değilse eğer tur==2 { bilesen=3; }
+    değilse eğer tur==4 { bilesen=2; }
+    değilse eğer tur!=0 ve tur!=3 { ver hata("renk tipi"); }
+    eğer tur==3 {
+        eğer derin!=1 ve derin!=2 ve derin!=4 ve derin!=8 { ver hata("bit derinligi"); }
+    } değilse eğer derin!=8 ve derin!=16 { ver hata("bit derinligi"); }
     eğer (oku_u8(b,o+10)|oku_u8(b,o+11)|oku_u8(b,o+12))!=0 { ver hata("yontem veya gecis"); }
-    eğer (w*(bilesen olarak tam64)+1)*h>PNG_HAM_SINIR { ver hata("boyut"); }
-    ver tamam(PngAkis {gen:w olarak tam32,yuk:h olarak tam32,bilesen:bilesen,seffaf:-1,veri:[]});
+    değişken bit: tam32=bilesen*derin;
+    değişken satir: tam64=(w*(bit olarak tam64)+7)/8;
+    eğer (satir+1)*h>PNG_HAM_SINIR { ver hata("boyut"); }
+    değişken d: PngDuzen=PngDuzen {renk:tur,derin:derin,satir:satir olarak tam32,filtre:(bit+7)/8,saydam:-1,palet:[]};
+    ver tamam(PngAkis {gen:w olarak tam32,yuk:h olarak tam32,bilesen:bilesen,seffaf:-1,veri:[],duzen:d});
+}
+
+işlev png_palet(z: &değişken PngAkis,b: Dizi<dtam8>,o: tam32,n: tam32) -> mantıksal {
+    eğer z.duzen.renk==0 veya z.duzen.renk==4 veya n<3 veya n>768 veya n%3!=0 { ver yanlış; }
+    eğer z.duzen.renk!=3 { ver doğru; }
+    eğer n/3>(1<<z.duzen.derin) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken rgb: tam32=(oku_u8(b,o+i)<<16)|(oku_u8(b,o+i+1)<<8)|oku_u8(b,o+i+2);
+        dizi_ekle(z.duzen.palet,0xff000000|(rgb olarak tam64));
+        i=i+3;
+    }
+    ver doğru;
+}
+işlev png_saydam(z: &değişken PngAkis,b: Dizi<dtam8>,o: tam32,n: tam32) -> mantıksal {
+    eğer z.duzen.renk==3 {
+        eğer n<1 veya n>dizi_boyut(z.duzen.palet) { ver yanlış; }
+        değişken i: tam32=0;
+        iken i<n {
+            değişken rgb: tam64=dizi_al(z.duzen.palet,i)&0xffffff;
+            dizi_yaz(z.duzen.palet,i,((oku_u8(b,o+i) olarak tam64)<<24)|rgb); i=i+1;
+        }
+        ver doğru;
+    }
+    eğer (z.duzen.renk!=0 veya n!=2) ve (z.duzen.renk!=2 veya n!=6) { ver yanlış; }
+    değişken r: tam32=png_be16(b,o); değişken g: tam32=r; değişken m: tam32=r;
+    eğer n==6 { g=png_be16(b,o+2); m=png_be16(b,o+4); }
+    eğer z.duzen.derin==8 {
+        eğer r>255 veya g>255 veya m>255 { ver yanlış; }
+        z.seffaf=(r<<16)|(g<<8)|m;
+    }
+    z.duzen.saydam=((r olarak tam64)<<32)|((g olarak tam64)<<16)|(m olarak tam64);
+    ver doğru;
 }
 
 genel işlev png_hazir(b: Dizi<dtam8>) -> sonuç<PngAkis,metin> {
     değişken boy: tam32=dizi_boyut(b);
     eğer boy>PNG_DOSYA_SINIR { ver hata("dosya boyutu"); }
     eğer değil png_imza(b) { ver hata("imza"); }
-    değişken z: PngAkis=PngAkis {gen:0,yuk:0,bilesen:0,seffaf:-1,veri:[]};
+    değişken z: PngAkis=PngAkis {gen:0,yuk:0,bilesen:0,seffaf:-1,veri:[],
+        duzen:PngDuzen {renk:0,derin:0,satir:0,filtre:0,saydam:-1,palet:[]}};
     değişken bas: tam32=8;
     değişken veri_var: mantıksal=yanlış; değişken veri_son: mantıksal=yanlış;
-    değişken palet: mantıksal=yanlış;
+    değişken palet: mantıksal=yanlış; değişken saydam: mantıksal=yanlış;
     iken bas<=boy-12 {
         değişken n64: tam64=png_be32(b,bas);
         eğer n64>((boy-bas-12) olarak tam64) { ver hata("parca kisa"); }
@@ -51,6 +94,7 @@ genel işlev png_hazir(b: Dizi<dtam8>) -> sonuç<PngAkis,metin> {
             z.veri=dizi_olustur(boy);
         } değilse eğer imza_esit(b,t,"IDAT") {
             eğer veri_son { ver hata("IDAT sirasi"); }
+            eğer z.duzen.renk==3 ve değil palet { ver hata("PLTE eksik"); }
             veri_var=doğru;
             değişken j: tam32=0; iken j<n { dizi_ekle(z.veri,dizi_al(b,o+j)); j=j+1; }
         } değilse eğer imza_esit(b,t,"IEND") {
@@ -59,15 +103,11 @@ genel işlev png_hazir(b: Dizi<dtam8>) -> sonuç<PngAkis,metin> {
         } değilse {
             eğer veri_var { veri_son=doğru; }
             eğer imza_esit(b,t,"PLTE") {
-                eğer veri_var veya palet veya n<3 veya n>768 veya n%3!=0 { ver hata("PLTE"); }
+                eğer veri_var veya palet veya saydam veya değil png_palet(&değişken z,b,o,n) { ver hata("PLTE"); }
                 palet=doğru;
             } değilse eğer imza_esit(b,t,"tRNS") {
-                eğer veri_var veya z.bilesen!=3 veya z.seffaf>=0 veya n!=6 { ver hata("tRNS"); }
-                değişken r: tam32=png_be16(b,o);
-                değişken g: tam32=png_be16(b,o+2);
-                değişken a: tam32=png_be16(b,o+4);
-                eğer r>255 veya g>255 veya a>255 { ver hata("tRNS renk"); }
-                z.seffaf=(r<<16)|(g<<8)|a;
+                eğer veri_var veya saydam veya değil png_saydam(&değişken z,b,o,n) { ver hata("tRNS"); }
+                saydam=doğru;
             } değilse eğer (oku_u8(b,t)&32)==0 { ver hata("kritik parca"); }
         }
         bas=bas+n+12;
@@ -75,7 +115,7 @@ genel işlev png_hazir(b: Dizi<dtam8>) -> sonuç<PngAkis,metin> {
     ver hata("IEND eksik");
 }
 
-genel işlev png_ham_boy(z: PngAkis) -> tam32 { ver (z.gen*z.bilesen+1)*z.yuk; }
+genel işlev png_ham_boy(z: PngAkis) -> tam32 { ver (z.duzen.satir+1)*z.yuk; }
 
 genel işlev png_sikistirilmis_coz(z: PngAkis,yer: tam64,oku: işlev(tam64,tam32) -> tam32,
                                   hedef: tam64,yaz: işlev(tam64,tam32,tam32) -> tam32) -> sonuç<mantıksal,metin> {
@@ -105,10 +145,16 @@ işlev png_paeth(a: tam32,b: tam32,c: tam32) -> tam32 {
     ver c;
 }
 
+işlev png_palet_indisi(b: Dizi<dtam8>,bas: tam32,x: tam32,derin: tam32) -> tam32 {
+    değişken bit: tam32=x*derin;
+    ver (oku_u8(b,bas+bit/8)>>(8-derin-bit%8))&((1<<derin)-1);
+}
+
 genel işlev png_suz(z: PngAkis,b: Dizi<dtam8>) -> sonuç<PngResim,metin> {
     eğer dizi_boyut(b)!=png_ham_boy(z) veya dizi_boyut(z.veri)<7 { ver hata("piksel verisi boyutu"); }
     eğer png_adler(b)!=png_be32(z.veri,dizi_boyut(z.veri)-4) { ver hata("Adler32"); }
-    değişken adim: tam32=z.gen*z.bilesen+1;
+    değişken adim: tam32=z.duzen.satir+1;
+    değişken filtre: tam32=z.duzen.filtre;
     değişken y: tam32=0;
     iken y<z.yuk {
         değişken bas: tam32=y*adim+1;
@@ -118,10 +164,10 @@ genel işlev png_suz(z: PngAkis,b: Dizi<dtam8>) -> sonuç<PngResim,metin> {
             değişken i: tam32=0;
             iken i<adim-1 {
                 değişken a: tam32=0; değişken ust: tam32=0; değişken c: tam32=0;
-                eğer i>=z.bilesen { a=oku_u8(b,bas+i-z.bilesen); }
+                eğer i>=filtre { a=oku_u8(b,bas+i-filtre); }
                 eğer y>0 {
                     ust=oku_u8(b,bas+i-adim);
-                    eğer i>=z.bilesen { c=oku_u8(b,bas+i-adim-z.bilesen); }
+                    eğer i>=filtre { c=oku_u8(b,bas+i-adim-filtre); }
                 }
                 değişken v: tam32=a;
                 eğer tur==2 { v=ust; }
@@ -131,17 +177,35 @@ genel işlev png_suz(z: PngAkis,b: Dizi<dtam8>) -> sonuç<PngResim,metin> {
                 i=i+1;
             }
         }
+        eğer z.duzen.renk==3 {
+            değişken x: tam32=0;
+            iken x<z.gen {
+                eğer png_palet_indisi(b,bas,x,z.duzen.derin)>=dizi_boyut(z.duzen.palet) { ver hata("palet indisi"); }
+                x=x+1;
+            }
+        }
         y=y+1;
     }
-    ver tamam(PngResim {gen:z.gen,yuk:z.yuk,bilesen:z.bilesen,seffaf:z.seffaf,veri:b});
+    ver tamam(PngResim {gen:z.gen,yuk:z.yuk,bilesen:z.bilesen,seffaf:z.seffaf,veri:b,duzen:z.duzen});
 }
 
+işlev png_ornek(b: Dizi<dtam8>,o: tam32,bayt: tam32) -> tam32 {
+    eğer bayt==2 { ver png_be16(b,o); }
+    ver oku_u8(b,o);
+}
 genel işlev png_piksel(p: PngResim,x: tam32,y: tam32) -> tam64 {
     eğer x<0 veya x>=p.gen veya y<0 veya y>=p.yuk { ver 0; }
-    değişken i: tam32=y*(p.gen*p.bilesen+1)+1+x*p.bilesen;
-    değişken rgb: tam32=(oku_u8(p.veri,i)<<16)|(oku_u8(p.veri,i+1)<<8)|oku_u8(p.veri,i+2);
-    değişken alfa: tam32=255;
-    eğer p.bilesen==4 { alfa=oku_u8(p.veri,i+3); }
-    değilse eğer rgb==p.seffaf { alfa=0; }
-    ver ((alfa olarak tam64)<<24)|(rgb olarak tam64);
+    değişken bas: tam32=y*(p.duzen.satir+1)+1;
+    değişken derin: tam32=p.duzen.derin;
+    eğer p.duzen.renk==3 {
+        ver dizi_al(p.duzen.palet,png_palet_indisi(p.veri,bas,x,derin));
+    }
+    değişken bayt: tam32=derin/8; değişken i: tam32=bas+x*p.duzen.filtre;
+    değişken r: tam32=png_ornek(p.veri,i,bayt); değişken g: tam32=r; değişken m: tam32=r;
+    değişken alfa: tam32=(1<<derin)-1;
+    eğer p.bilesen>=3 { g=png_ornek(p.veri,i+bayt,bayt); m=png_ornek(p.veri,i+2*bayt,bayt); }
+    eğer p.bilesen==2 veya p.bilesen==4 { alfa=png_ornek(p.veri,i+(p.bilesen-1)*bayt,bayt); }
+    değilse eğer (((r olarak tam64)<<32)|((g olarak tam64)<<16)|(m olarak tam64))==p.duzen.saydam { alfa=0; }
+    değişken k: tam32=derin-8;
+    ver (((alfa>>k) olarak tam64)<<24)|(((r>>k) olarak tam64)<<16)|(((g>>k) olarak tam64)<<8)|((m>>k) olarak tam64);
 }
