@@ -192,3 +192,10 @@ calistir_ext2_vfs:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_ext2_vfs
 _calistir_ext2_vfs: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga27_x86.sh ext2
+
+DALGA27_KABUK ?= ikame
+.PHONY: calistir_dalga27_kabuk _calistir_dalga27_kabuk
+calistir_dalga27_kabuk:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_kabuk
+_calistir_dalga27_kabuk: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga27_x86.sh "$(DALGA27_KABUK)"

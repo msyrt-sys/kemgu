@@ -2,6 +2,7 @@
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
+kullan drivers::uygulama::kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
@@ -969,7 +970,12 @@ işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
             }
         } değilse {
             değişken bas: tam32 = i;
-            iken i < metin_uzunluk(s) ve metin_bayt(s,i) != 32 ve değil kb_islec(metin_bayt(s,i) olarak tam32) { i=i+1; }
+            iken i < metin_uzunluk(s) ve metin_bayt(s,i) != 32 ve değil kb_islec(metin_bayt(s,i) olarak tam32) {
+                eğer kb_ikame_mi(s,i) {
+                    i=kb_ikame_son(s,i);
+                    eğer i<0 { ver hata("ikame kapanis parantezi eksik"); }
+                } değilse { i=i+1; }
+            }
             değişken m: metin = metin_kes(s,bas,i-bas);
             eğer kip == 60 {
                 eğer metin_uzunluk(a.gir) != 0 veya dizi_boyut(asamalar) != 0 { ver hata("birden cok giris"); } a.gir=m;

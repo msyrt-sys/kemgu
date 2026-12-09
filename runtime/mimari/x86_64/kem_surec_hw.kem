@@ -162,7 +162,7 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     değişken p: tam64 = kxs_satir_adresi(y);
     değişken boy: tam64 = kxm_o64(p);
     değişken i: tam64 = 0;
-    iken i < boy { ekran_cift_bayt(kis_buf_oku8(p+8+i,0)); i=i+1; }
+    iken i < boy { ekran_gercek_bayt(kis_buf_oku8(p+8+i,0)); i=i+1; }
     kxm_y64(p,0);
 }
 çıplak işlev kxs_arka_yaz(p: tam64,n: tam64) -> tam64 {
@@ -179,7 +179,7 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     iken i < n {
         değişken b: tam32 = kis_buf_oku8(p+i,0);
         eğer b == 10 {
-            kxm_y64(satir,boy); kxs_satir_bosalt(y); ekran_cift_bayt(10); boy=0;
+            kxm_y64(satir,boy); kxs_satir_bosalt(y); ekran_gercek_bayt(10); boy=0;
         } değilse { kis_buf_yaz8(satir+8+boy,0,b); boy=boy+1; }
         i=i+1;
     }
@@ -193,7 +193,8 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     eğer kxs_on_pid != kxs_pid { ver kxs_arka_yaz(p,n); }
     değişken i: tam64 = 0;
     iken i < n {
-        ekran_cift_bayt(kis_buf_oku8(p+i, 0));
+        eğer fd==1 { ekran_cift_bayt(kis_buf_oku8(p+i,0)); }
+        değilse { ekran_gercek_bayt(kis_buf_oku8(p+i,0)); }
         i = i + 1;
     }
     ver i;

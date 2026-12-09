@@ -30,3 +30,9 @@ Bağı önce `Dizi<Ext2Girdi>` olarak açıklamak iki QEMU turunu da düzeltti.
 
 Yerel dalın tabanı açık Dalga 26 PR'ını (#399, `86ee15ff`) içeriyor.
 Dalga 27 değişiklikleri `47dbe7b2..HEAD` aralığında.
+
+## C27-003 — Çıplak metalde metin kırpma sembolü
+
+`metin_kirp` için iki derleyicinin ürettiği `kdl_metin_kirp_r` sembolü
+mevcut x86 çıplak metal bağlamasında yok. Kabuk yalnız baştaki ve sondaki
+ASCII boşluk/sekme karakterlerini kendi sınır taramasıyla kırpıyor.

@@ -34,3 +34,14 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
 - Sabotaj dizin adını yalnız bayt boyuyla karşılaştırdı. Her iki konuk
   yanlış büyük harfli adı kabul etti ve kapı kırmızı oldu. Kaynak geri alındı.
 - Paylaşılan VFS değişikliğiyle `calistir_kem_os_arm` C/QEMU yeşil.
+
+## 4 — Kabuk ikameleri
+
+- x86 kabuğunda `$(komut)` ve `$((ifade))` iç içe çalışıyor. Komut çıktısı
+  ayrı tampona alınır, son satır sonları ayıklanır, çalışma dizini ve kabuk
+  değişkenleri geri yüklenir. Yönlendirme işleçleri ikameden önce ayrılır.
+- Saf ayrıştırıcı testi ve `DALGA27_KABUK=ikame calistir_dalga27_kabuk` iki
+  derleyicide yeşil. İç içe ikame, dosya içeriği, boru yönlendirmesi, sıfıra
+  bölme ve eksik kapanış parantezi ölçüldü.
+- Sabotaj aritmetik sonuca 1 ekledi. İki QEMU turu 14 yerine 15 verdi ve
+  kırmızıya döndü. Geri alma sonrası hedefli kapı yine yeşil.
