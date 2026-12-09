@@ -1,3 +1,6 @@
+kullan drivers::fs::zip::{ ZipGirdi, zip_liste };
+kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
+kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
@@ -1377,7 +1380,7 @@ işlev kd_arsiv_dizin(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin
         } }
     } }
 }
-işlev kd_arsiv_yaz(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,tar: Dizi<dtam8>,g: TarGirdisi,
+işlev kd_arsiv_yaz(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,veri: Dizi<dtam8>,dizin: mantıksal,
                      parcalar: Dizi<metin>) -> sonuç<mantıksal,metin> {
     değişken yol: metin = d.cwd;
     değişken i: tam32 = 0;
@@ -1385,7 +1388,7 @@ işlev kd_arsiv_yaz(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,
     iken i<n {
         yol=kd_alt_yol(yol,dizi_al(parcalar,i));
         i=i+1;
-        eğer i<n veya g.dizin_mi {
+        eğer i<n veya dizin {
             eşleş kd_arsiv_dizin(d,b,acilanlar,yol) { hata(e) => { ver hata(e); } tamam(v) => { } }
         } değilse {
             eşleş kd_arsiv_bagli_yol(d,b,yol) { hata(e) => { ver hata(e); } tamam(y) => {
@@ -1393,9 +1396,7 @@ işlev kd_arsiv_yaz(d: &değişken KabukDisk,b: KabukYol,acilanlar: Dizi<metin>,
                     hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
                     tamam(v) => { ver hata("arsiv hedefi var"); }
                 }
-                eşleş tar_verisi(tar,g) { hata(e) => { ver hata(e); } tamam(veri) => {
-                    ver kd_mutasyon(d,y,FatYazIslem::Yaz(veri));
-                } }
+                ver kd_mutasyon(d,y,FatYazIslem::Yaz(veri));
             } }
         }
     }
@@ -1412,7 +1413,11 @@ işlev kd_arsiv_cikar(d: &değişken KabukDisk,tar: Dizi<dtam8>,xs: Dizi<TarGird
         değişken acilanlar: Dizi<metin> = [];
         değişken i: tam32 = 0;
         için g: xs {
-            eşleş kd_arsiv_yaz(d,b,acilanlar,tar,g,dizi_al(yollar,i)) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            değişken veri: Dizi<dtam8> = [];
+            eğer değil g.dizin_mi {
+                eşleş tar_verisi(tar,g) { hata(e)=>{ver hata(e);} tamam(v)=>{veri=v;} }
+            }
+            eşleş kd_arsiv_yaz(d,b,acilanlar,veri,g.dizin_mi,dizi_al(yollar,i)) { hata(e) => { ver hata(e); } tamam(v) => { } }
             i=i+1;
         }
         ver tamam(doğru);
@@ -1480,6 +1485,64 @@ işlev kd_arsiv_olustur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksa
         } }
     } }
 }
+// DEFLATE'in girdi ve çıktı bağlamları çağrı süresince yaşayan bayt dizileridir.
+işlev kd_zip_bayt(alan: tam64,i: tam32) -> tam32 {
+    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; ver oku_u8(*p,i); }
+}
+işlev kd_zip_bayt_yaz(alan: tam64,i: tam32,v: tam32) -> tam32 {
+    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; dizi_yaz(*p,i,v olarak dtam8); }
+    ver 0;
+}
+işlev kd_zip_ac(b: Dizi<dtam8>,g: ZipGirdi) -> sonuç<Dizi<dtam8>,metin> {
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(g.boy);
+    değişken i: tam32=0;
+    eğer g.yontem==0 {
+        eğer crc32(b,g.bas,g.boy)!=g.crc { ver hata("ZIP CRC32"); }
+        iken i<g.boy { dizi_ekle(sonuc,dizi_al(b,g.bas+i)); i=i+1; }
+        ver tamam(sonuc);
+    }
+    iken i<g.boy { dizi_ekle(sonuc,0 olarak dtam8); i=i+1; }
+    güvensiz {
+        değişken src: tam64=((&b) olarak *Dizi<dtam8>) olarak tam64;
+        değişken dst: tam64=((&sonuc) olarak *Dizi<dtam8>) olarak tam64;
+        eşleş deflate_coz(src,kd_zip_bayt,g.bas,g.bas+g.sikismis,dst,kd_zip_bayt_yaz,g.boy) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            eğer c.adet!=g.boy { ver hata("ZIP cikti boyu"); }
+            eğer c.crc!=g.crc { ver hata("ZIP CRC32"); }
+            ver tamam(sonuc);
+        } }
+    }
+}
+işlev kd_zip_cikar(d: &değişken KabukDisk,b: Dizi<dtam8>,xs: Dizi<ZipGirdi>) -> sonuç<mantıksal,metin> {
+    eşleş kd_yol(d,d.cwd) { hata(e)=>{ver hata(e);} tamam(kok)=>{
+        eşleş kd_yazma_izni(d,kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        değişken yollar: Dizi<Dizi<metin>> = [];
+        değişken cikti: Dizi<Dizi<dtam8>> = [];
+        // İlk yazmadan önce bütün adlar, uzunluklar ve CRC değerleri doğrulanır.
+        için g: xs {
+            eşleş tar_yol(g.ad,g.dizin) { hata(e)=>{ver hata(e);} tamam(y)=>{dizi_ekle(yollar,y);} }
+            eşleş kd_zip_ac(b,g) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(cikti,v);} }
+        }
+        değişken acilanlar: Dizi<metin> = [];
+        değişken i: tam32=0;
+        için g: xs {
+            eşleş kd_arsiv_yaz(d,kok,acilanlar,dizi_al(cikti,i),g.dizin,dizi_al(yollar,i)) {
+                hata(e)=>{ver hata(e);} tamam(v)=>{}
+            }
+            i=i+1;
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev kd_zip_icerik(d: &değişken KabukDisk,b: Dizi<dtam8>,cikar: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş zip_liste(b) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        eğer cikar { ver kd_zip_cikar(d,b,xs); }
+        için g: xs {
+            değişken tur: metin="dosya"; eğer g.dizin { tur="dizin"; }
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(kd_tamsayi(tur,g.boy olarak tam64)," "),g.ad));
+        }
+        ver tamam(doğru);
+    } }
+}
 işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken bos: tam32 = kd_bosluk(arg);
     değişken komut: metin = kd_bas(arg,bos);
@@ -1497,7 +1560,10 @@ işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin>
                 eğer cikar { kip=2; }
                 ver kd_gzip_dosya(d,y,y,kip);
             }
-            eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(tar) => { ver kd_arsiv_icerik(d,tar,cikar); } }
+            eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(tar) => {
+                eğer n>=4 ve bm_esit(metin_kes(yol,n-4,4),".zip") { ver kd_zip_icerik(d,tar,cikar); }
+                ver kd_arsiv_icerik(d,tar,cikar);
+            } }
         } }
     } }
 }

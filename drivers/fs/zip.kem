@@ -1,0 +1,88 @@
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32, oku_u8 };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+
+genel yapı ZipGirdi {
+    genel ad: metin; genel dizin: mantıksal; genel yontem: tam32;
+    genel bas: tam32; genel sikismis: tam32; genel boy: tam32; genel crc: tam64;
+}
+
+işlev zip_son(b: Dizi<dtam8>) -> tam32 {
+    değişken n: tam32=dizi_boyut(b);
+    değişken k: tam32=n-22;
+    iken k>=0 ve n-k<=65557 {
+        eğer oku_le32(b,k)==101010256 ve oku_le16(b,k+20)==n-k-22 { ver k; }
+        k=k-1;
+    }
+    ver -1;
+}
+// Yerel başlık, merkez dizinin ilan ettiği ada ve koda karşı doğrulanır.
+işlev zip_girdi(b: Dizi<dtam8>,k: tam32,merkez: tam32) -> sonuç<ZipGirdi,metin> {
+    değişken n: tam32=oku_le16(b,k+28);
+    değişken op: tam32=oku_le16(b,k+10);
+    değişken fl: tam32=oku_le16(b,k+8);
+    değişken boy: tam64=oku_le32(b,k+24);
+    değişken ku: tam64=oku_le32(b,k+20);
+    değişken crc: tam64=oku_le32(b,k+16);
+    değişken yer: tam64=oku_le32(b,k+42);
+    eğer (fl&63473)!=0 veya (op!=0 ve op!=8) veya (op==0 ve boy!=ku) veya oku_le16(b,k+34)!=0 {
+        ver hata("ZIP desteklenmeyen girdi");
+    }
+    değişken kip: tam64=oku_le32(b,k+38)>>16;
+    eğer ((kip&61440)!=0 ve (kip&61440)!=32768 ve (kip&61440)!=16384) veya n<1 veya n>1024 { ver hata("ZIP girdi turu veya ad boyu"); }
+    eğer boy>65536 veya yer>((merkez-30) olarak tam64) { ver hata("ZIP girdi siniri"); }
+    değişken o: tam32=yer olarak tam32;
+    eğer oku_le32(b,o)!=67324752 veya oku_le16(b,o+6)!=fl veya oku_le16(b,o+8)!=op veya oku_le16(b,o+26)!=n { ver hata("ZIP yerel baslik"); }
+    değişken bas: tam32=o+30;
+    eğer n>merkez-bas { ver hata("ZIP kesik yerel ad"); }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=oku_u8(b,k+46+i);
+        eğer c!=oku_u8(b,bas+i) veya c<32 veya c==127 veya c==92 veya c==58 veya (c>=128 ve (fl&2048)==0) { ver hata("ZIP girdi adi"); }
+        i=i+1;
+    }
+    değişken ad: metin=utf8_kodla(utf8_bayt_coz(b,bas,n));
+    eğer metin_uzunluk(ad)!=n { ver hata("ZIP ad kodlamasi"); }
+    i=0; iken i<n {
+        eğer ((metin_bayt(ad,i) olarak tam32)&255)!=oku_u8(b,bas+i) { ver hata("ZIP ad kodlamasi"); }
+        i=i+1;
+    }
+    değişken dizin: mantıksal=oku_u8(b,bas+n-1)==47;
+    eğer dizin ve boy!=0 { ver hata("ZIP dizin boyu"); }
+    bas=bas+n+oku_le16(b,o+28);
+    eğer bas>merkez veya ku>((merkez-bas) olarak tam64) { ver hata("ZIP veri siniri"); }
+    eğer (fl&8)==0 {
+        eğer oku_le32(b,o+14)!=crc veya oku_le32(b,o+18)!=ku veya oku_le32(b,o+22)!=boy { ver hata("ZIP yerel boy veya CRC32"); }
+    } değilse {
+        değişken z: tam32=bas+(ku olarak tam32);
+        eğer merkez-z>=16 ve oku_le32(b,z)==134695760 { z=z+4; }
+        eğer merkez-z<12 veya oku_le32(b,z)!=crc veya oku_le32(b,z+4)!=ku veya oku_le32(b,z+8)!=boy { ver hata("ZIP veri tanimlayici"); }
+    }
+    ver tamam(ZipGirdi {ad:ad,dizin:dizin,yontem:op,bas:bas,sikismis:ku olarak tam32,boy:boy olarak tam32,crc:crc});
+}
+
+genel işlev zip_liste(b: Dizi<dtam8>) -> sonuç<Dizi<ZipGirdi>,metin> {
+    değişken son: tam32=zip_son(b);
+    eğer son<0 { ver hata("ZIP merkez dizin sonu"); }
+    değişken adet: tam32=oku_le16(b,son+10);
+    değişken bas: tam64=oku_le32(b,son+16);
+    değişken boy: tam64=oku_le32(b,son+12);
+    eğer oku_le16(b,son+4)!=0 veya oku_le16(b,son+6)!=0 veya oku_le16(b,son+8)!=adet veya adet>256 veya bas+boy!=(son olarak tam64) {
+        ver hata("ZIP merkez dizin siniri");
+    }
+    değişken xs: Dizi<ZipGirdi> = [];
+    değişken k: tam32=bas olarak tam32;
+    değişken i: tam32=0;
+    değişken toplam: tam32=0;
+    iken i<adet {
+        eğer son-k<46 veya oku_le32(b,k)!=33639248 { ver hata("ZIP merkez dizin girdisi"); }
+        değişken sonraki: tam64=(k olarak tam64)+46+(oku_le16(b,k+28) olarak tam64)+(oku_le16(b,k+30) olarak tam64)+(oku_le16(b,k+32) olarak tam64);
+        eğer sonraki>(son olarak tam64) { ver hata("ZIP kesik merkez dizin"); }
+        eşleş zip_girdi(b,k,bas olarak tam32) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            toplam=toplam+g.boy; eğer toplam>524288 { ver hata("ZIP cikti siniri"); }
+            dizi_ekle(xs,g);
+        } }
+        i=i+1; k=sonraki olarak tam32;
+    }
+    eğer k!=son { ver hata("ZIP merkez dizin uzunlugu"); }
+    ver tamam(xs);
+}

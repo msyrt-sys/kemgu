@@ -46,3 +46,15 @@
 - Birim blok sayısının iki endian kopyasını karşılaştıran denetim
   kaldırılınca iki QEMU turu bozuk ISO'yu bağladı ve kâhin reddetti.
   Saf sürücü kapısı ayrıca kısa dizin kaydını reddetti. Kaynak geri alındı.
+
+## 5. ZIP okuma
+
+- `arsiv liste` ve `arsiv ac`, ZIP merkez dizininden saklı ve deflate
+  girdileri okur. Dalga 28'in DEFLATE okuyucusu gzip ile paylaşılır.
+  Yerel başlıklar, veri tanımlayıcıları, adlar, boyutlar ve CRC32 ilk
+  dosya yazılmadan önce denetlenir.
+- C ve self-host QEMU'da `unzip -l` dizini ve `unzip -p` baytları konuk
+  FAT çıktısıyla eşleşti. Python'un konumsuz akışa yazdığı veri
+  tanımlayıcılı arşiv de açıldı.
+- Saklı dosya CRC32 denetimi kaldırılınca iki kapı da bozuk arşivin
+  hata vermeden yazıldığını yakaladı. Kaynak geri alındı.
