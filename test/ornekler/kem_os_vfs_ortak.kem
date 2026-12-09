@@ -1,3 +1,4 @@
+kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
@@ -546,8 +547,16 @@ işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,
 }
 işlev kd_df_satir(d: &değişken KabukDisk,k: KabukBag) -> sonuç<mantıksal,metin> {
     eşleş k.ext2 { değer(s) => {
-        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(metin_birlestir("DF ext2 ",k.kayit.ad),s.blok_sayisi),s.blok_boyu olarak tam64));
-        ver tamam(doğru);
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
+            eşleş ext_bos_blok(s,b) { hata(e) => { ver hata(e); } tamam(bos) => {
+                değişken tur: metin="DF ext2 ";
+                eğer s.ext4 { tur="DF ext4 "; }
+                değişken satir: metin=kd_tamsayi(metin_birlestir(tur,k.kayit.ad),s.blok_sayisi);
+                ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(satir,s.blok_sayisi-bos),bos),s.blok_boyu olarak tam64));
+                ver tamam(doğru);
+            } }
+        } }
     } hiç => { } }
     değişken birim: tam64 = (k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
     değişken toplam: tam64 = k.bpb.kume_sayisi;
@@ -735,6 +744,19 @@ işlev kd_find(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
 işlev kd_du(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(mutlak) => {
         eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+            değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+            eşleş k.ext2 { hiç => { } değer(fs) => {
+                değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+                değişken baglam: tam64=kv_ext2_baglami(&değişken a);
+                eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                    eşleş ext2_yol(baglam,kv_ext2_okuyucu,fs,xs) { hata(e) => { ver hata(e); } tamam(no) => {
+                        eşleş ext_du(baglam,kv_ext2_okuyucu,fs,no) { hata(e) => { ver hata(e); } tamam(bayt) => {
+                            ekran_cift_yaz(metin_birlestir(metin_birlestir(tam_metin(bayt),kod_metin(9)),mutlak));
+                            ver tamam(doğru);
+                        } }
+                    } }
+                } }
+            } }
             eşleş kd_agac_oku(d,y,doğru) { hata(e) => { ver hata(e); } tamam(a) => {
                 ekran_cift_yaz(metin_birlestir(metin_birlestir(tam_metin(a.ayrili),kod_metin(9)),mutlak));
                 ver tamam(doğru);

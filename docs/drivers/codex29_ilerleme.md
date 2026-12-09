@@ -140,3 +140,14 @@
   düğüm ve veri adreslerini ayrıca sınadı.
 - İç düğümlere iniş kapatılınca iki kâhin de dosya karşılaştırmasında
   kırmızıya döndü. Kaynak geri alındı.
+
+## 13. df ve du
+
+- FAT32 sayaçları korundu. `df` ext2/ext4 süper bloğundan güncel
+  toplam, dolu ve boş blok sayısını okur. `du` ayrılmış inode
+  sektörlerini toplar ve sabit bağları bir kez sayar.
+- C ve self-host QEMU'da FAT32, ext2 ve ext4 imaj ölçümleri eşleşti.
+  Seyrek dosyalı ve sabit bağlı örnekte ayrılan boyutlar sırasıyla
+  2560, 5120 ve 5120 bayttı.
+- `du` için sektör çarpanı 512'den 1024'e çıkarılınca iki kâhin de
+  beklenen 5120 yerine 10240 bayt gördü. Kaynak geri alındı.
