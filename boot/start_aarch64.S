@@ -711,6 +711,12 @@ kap_el1_geri:
 .global kah_bsp_kaydi
 kah_bsp_kaydi:
     .skip 512 + 16384
+.pushsection .bss, "aw", %nobits
+.balign 8
+.global kdl_profil_tablo
+kdl_profil_tablo:
+    .skip 8 * (2 + 4096)
+.popsection
 .section .text.kah_vektor, "ax"
 .balign 2048
 .global kah_vektor

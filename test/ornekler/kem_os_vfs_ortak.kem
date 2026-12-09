@@ -894,3 +894,40 @@ işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
     eğer kip != 0 veya dizi_boyut(a.argv) == 0 { ver hata("eksik boru komutu"); }
     dizi_ekle(asamalar,a); ver tamam(asamalar);
 }
+
+çıplak işlev profil_oku64(adres: tam64) -> tam64 {
+    değişken p: *tam64 = adres olarak *tam64;
+    ver *p;
+}
+
+çıplak işlev profil_yaz64(adres: tam64,deger: tam64) {
+    değişken p: *tam64 = adres olarak *tam64;
+    *p=deger;
+}
+
+// Örnekleme yalnız baslat ile açılır. Rapor alınırken kayıt kapalıdır.
+işlev profil_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken tablo: tam64 = profil_taban();
+    eğer bm_esit(arg,"baslat") {
+        eğer profil_oku64(tablo) != 0 { ver hata("profil zaten acik"); }
+        profil_yaz64(tablo+8,0);
+        profil_yaz64(tablo,1);
+        ver tamam(doğru);
+    }
+    eğer bm_esit(arg,"durdur") {
+        eğer profil_oku64(tablo) == 0 { ver hata("profil zaten durdu"); }
+        profil_yaz64(tablo,0);
+        ver tamam(doğru);
+    }
+    eğer değil bm_esit(arg,"oku") { ver hata("profil baslat|durdur|oku"); }
+    eğer profil_oku64(tablo) != 0 { ver hata("once profil durdur"); }
+    değişken n: tam64 = profil_oku64(tablo+8);
+    ekran_cift_yaz(metin_birlestir("PROFIL ",tam_metin(n)));
+    değişken i: tam64 = 0;
+    iken i<n {
+        değişken pc: tam64 = profil_oku64(tablo+16+i*8);
+        ekran_cift_yaz(metin_birlestir("PROFIL_PC ",tam_metin(pc)));
+        i=i+1;
+    }
+    ver tamam(doğru);
+}

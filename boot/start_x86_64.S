@@ -328,6 +328,27 @@ isr_ortak:
  * 16'ya hizalar → 5+15 itme = 160 → call öncesi SP 16-hizalı (SysV) ✓.
  * C kernel'leri uyumluluğu: zayıf kdl_irq_isle SP'yi DEĞİŞTİRMEZ → davranış AYNI.
  * PIC EOI = port 0x20'ye 0x20. */
+/* İlk sözcük etkinlik, ikinci sözcük örnek sayısı. Dolunca yazma durur. */
+.pushsection .bss
+.balign 8
+.global kdl_profil_tablo
+kdl_profil_tablo:
+    .zero 8 * (2 + 4096)
+.popsection
+
+.macro PROFIL_RIP
+    cmpq    $0, kdl_profil_tablo(%rip)
+    je      .Lprofil_son\@
+    movq    kdl_profil_tablo+8(%rip), %rax
+    cmpq    $4096, %rax
+    jae     .Lprofil_son\@
+    leaq    kdl_profil_tablo+16(%rip), %rcx
+    movq    120(%rsp), %rdx
+    movq    %rdx, (%rcx,%rax,8)
+    incq    kdl_profil_tablo+8(%rip)
+.Lprofil_son\@:
+.endm
+
 .global kdl_irq0_stub
 kdl_irq0_stub:
     pushq   %rax
@@ -353,6 +374,7 @@ kdl_irq0_stub:
     movl    $0, 0xb0(%rax)
     jmp     9f
 8:
+    PROFIL_RIP
     movq    $0, %rdi          /* IRQ no = 0 (timer) */
     call    kdl_kesme_isle
     movq    %rsp, %rdi        /* kesilen görevin çerçeve SP'si */
@@ -771,6 +793,7 @@ kdl_lapic_timer_stub:
     pushq %r13
     pushq %r14
     pushq %r15
+    PROFIL_RIP
     cld
     movq %rsp, %rbp
     andq $-16, %rsp

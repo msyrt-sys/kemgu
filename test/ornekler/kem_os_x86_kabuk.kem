@@ -4083,6 +4083,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
+    eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"takma") {
         eğer metin_uzunluk(arg)==0 {
             için g: p.takmalar { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
