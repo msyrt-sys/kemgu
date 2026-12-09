@@ -608,6 +608,11 @@ ag yanki
 indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt
 ```
 
+<!-- dalga29-kapi: tests/qemu/dalga29_dns6_kahin.py -->
+```text
+cozumle6 kemgu.test fe80::51:59ff:fe17:1
+```
+
 ### Dosya ve metin araçları
 
 Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
@@ -865,6 +870,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
 | `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
+| `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |

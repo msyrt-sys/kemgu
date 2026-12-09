@@ -69,6 +69,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"girdisay",aciklama:"girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ag",aciklama:"ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp <ip> saat eşitlemesini gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ping",aciklama:"ping <adres> [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"cozumle6",aciklama:"cozumle6 <ad> <DNS-IPv6> bağlantı-yerel DNS eşinden AAAA kaydı okur."});
     dizi_ekle(xs,KbYardimKaydi {ad:"cozumle",aciklama:"cozumle <ad> IPv4 adresini DNS ile çözer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"nc",aciklama:"nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"indir",aciklama:"indir <http-url> <dosya> HTTP gövdesini diske veya geçici dosya sistemine yazar."});

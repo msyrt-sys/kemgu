@@ -19,7 +19,7 @@ kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BE
 kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
-kullan drivers::ag::dns::{ DnsA, dns_sorgu, dns_cevap, dns_ad_yaz, dns_ad_esit };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
@@ -3467,7 +3467,7 @@ işlev ag_ip6_girdi(rx: Dizi<dtam8>, n: tam32, tx: Dizi<dtam8>) {
             değişken kaynak: Ip6Adres=ip6_adres_oku(rx,22);
             eğer ip6_belirsiz(kaynak) veya ip6_coklu(kaynak) { ver; }
             eğer protokol==6 { ag_tcp6_girdi(rx,yuk,kaynak,alici); }
-            değilse { ag_udp6_yanki(rx,yuk,tx,kaynak,alici); }
+            değilse eğer değil ag_dns6_al(rx,yuk,kaynak,alici) { ag_udp6_yanki(rx,yuk,tx,kaynak,alici); }
             ver;
         }
         eğer protokol!=58 { ver; }
@@ -3497,6 +3497,21 @@ işlev ag_ip6_bekle(kip: tam32, bitis: tam64) {
     }
 }
 
+işlev ag_ip6_komsu_coz(tx: Dizi<dtam8>,yerel: Ip6Adres,hedef: Ip6Adres) -> tam64 {
+    güvensiz {
+        ag_ip6_hedef_ust=hedef.ust;
+        ag_ip6_hedef_alt=hedef.alt;
+        ag_ip6_es_mac=0;
+        ag_ip6_bekleme=1;
+        değişken n: tam32=icmp6_komsu_sor(tx,ag_mac,yerel,hedef);
+        eğer ag_dizi_gonder(tx,n)>=0 { ag_ip6_bekle(1,ag_us()+1000000); }
+        değişken mac: tam64=0;
+        eğer ag_ip6_bekleme==2 { mac=ag_ip6_es_mac; }
+        ag_ip6_bekleme=0;
+        ver mac;
+    }
+}
+
 işlev ag_ip6_ping(hedef: Ip6Adres) -> sonuç<mantıksal,metin> {
     güvensiz {
         eğer değil ip6_baglanti_yerel(hedef) { ver hata("ping6 baglanti-yerel adres gerekli"); }
@@ -3504,26 +3519,83 @@ işlev ag_ip6_ping(hedef: Ip6Adres) -> sonuç<mantıksal,metin> {
         değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
         eğer ip6_esit(yerel,hedef) { ver hata("ping6 hedef yerel arayuz adresi"); }
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
-        ag_ip6_hedef_ust=hedef.ust;
-        ag_ip6_hedef_alt=hedef.alt;
-        ag_ip6_es_mac=0;
-        ag_ip6_bekleme=1;
-        değişken n: tam32=icmp6_komsu_sor(tx,ag_mac,yerel,hedef);
-        eğer ag_dizi_gonder(tx,n)>=0 { ag_ip6_bekle(1,ag_us()+1000000); }
-        eğer ag_ip6_bekleme!=2 {
-            ag_ip6_bekleme=0;
-            ver hata("ping6 komsu zaman asimi");
-        }
+        değişken mac: tam64=ag_ip6_komsu_coz(tx,yerel,hedef);
+        eğer mac==0 { ver hata("ping6 komsu zaman asimi"); }
         değişken bas: tam64=ag_us();
         ag_ip6_kimlik=((bas^ag_mac)&65535) olarak tam32;
         ag_ip6_bekleme=3;
-        n=icmp6_yanki_iste(tx,ag_mac,ag_ip6_es_mac,yerel,hedef,ag_ip6_kimlik,1);
+        değişken n: tam32=icmp6_yanki_iste(tx,ag_mac,mac,yerel,hedef,ag_ip6_kimlik,1);
         eğer ag_dizi_gonder(tx,n)>=0 { ag_ip6_bekle(3,bas+1000000); }
         değişken cevap: mantıksal=ag_ip6_bekleme==4;
         ag_ip6_bekleme=0;
         eğer değil cevap { ver hata("ping6 yanki zaman asimi"); }
         ekran_cift_yaz(kd_tamsayi(metin_birlestir("PING6 ",ip6_metin(hedef)),ag_us()-bas));
         ver tamam(doğru);
+    }
+}
+
+// DNS yanıtı yalnız etkin işlem, aynı eş ve doğrulanmış UDP üzerinden alınır.
+yapı KbDns6 {
+    hedef: Ip6Adres; yerel: Ip6Adres; yanit: Ip6Adres;
+    ad: Dizi<dtam8>; is: Dizi<dtam8>; kimlik: tam32; kod: tam32;
+}
+küresel değişken ag_dns6_baglam: tam64=0;
+sabit AG_DNS6_PORT: tam32=53021;
+
+işlev ag_dns6_al(rx: Dizi<dtam8>,n: tam32,es: Ip6Adres,yerel: Ip6Adres) -> mantıksal {
+    güvensiz {
+        eğer ag_dns6_baglam==0 veya ag_be16(rx,54)!=53 veya ag_be16(rx,56)!=AG_DNS6_PORT { ver yanlış; }
+        değişken b: *KbDns6=ag_dns6_baglam olarak *KbDns6;
+        eğer (*b).kod!= -110 veya değil ip6_esit(es,(*b).hedef) veya değil ip6_esit(yerel,(*b).yerel) { ver doğru; }
+        değişken boy: tam32=udp6_oku(rx,n);
+        eğer boy<0 { ver doğru; }
+        değişken r: DnsKayit=dns_kayit_cevap(rx,62,boy,(*b).kimlik,(*b).ad,(*b).is,28);
+        eğer r.kod==0 { (*b).yanit=ip6_adres_oku(rx,r.bas); (*b).kod=0; }
+        değilse eğer r.kod== -2 { (*b).kod=r.kod; }
+        ver doğru;
+    }
+}
+işlev ag_dns6(ad: metin,hedef: Ip6Adres) -> sonuç<Ip6Adres,metin> {
+    güvensiz {
+        eğer değil ip6_baglanti_yerel(hedef) { ver hata("cozumle6 baglanti-yerel DNS adresi gerekli"); }
+        eğer ag_l3_alan==0 veya ag_bar==0 veya ag_link()==0 { ver hata("cozumle6 ag arayuzu yok"); }
+        değişken isim: Dizi<dtam8> = bayt_sifir(256);
+        değişken boy: tam32=dns_ad_yaz(ad,isim,0);
+        eğer boy<0 { ver hata("DNS adi gecersiz"); }
+        değişken yerel: Ip6Adres=ip6_yerel(ag_mac);
+        eğer ip6_esit(yerel,hedef) { ver hata("cozumle6 DNS yerel arayuz adresi"); }
+        değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
+        değişken mac: tam64=ag_ip6_komsu_coz(tx,yerel,hedef);
+        eğer mac==0 { ver hata("cozumle6 komsu zaman asimi"); }
+        değişken id: tam32=((ag_us()^ag_mac)&65535) olarak tam32;
+        değişken n: tam32=dns_sorgu_tur(tx,62,id,isim,boy,28);
+        eğer n<0 { ver hata("cozumle6 sorgu boyu"); }
+        ip6_yaz(tx,ag_mac,mac,yerel,hedef,17,64,n+8);
+        değişken paket: tam32=udp6_yaz(tx,n,AG_DNS6_PORT,53);
+        eğer paket<0 { ver hata("cozumle6 UDP boyu"); }
+        değişken b: KbDns6=KbDns6 {hedef:hedef,yerel:yerel,yanit:Ip6Adres {ust:0,alt:0},ad:isim,is:bayt_sifir(768),kimlik:id,kod:-110};
+        ag_dns6_baglam=((&b) olarak *KbDns6) olarak tam64;
+        eğer ag_dizi_gonder(tx,paket)>=0 {
+            değişken son: tam64=ag_us()+1000000;
+            iken b.kod== -110 ve ag_us()<son { ag_al(); kem_bekle_us(100); }
+        }
+        ag_dns6_baglam=0;
+        eğer b.kod==0 { ver tamam(b.yanit); }
+        eğer b.kod== -2 { ver hata("cozumle6 AAAA bulunamadi"); }
+        ver hata("cozumle6 DNS zaman asimi");
+    }
+}
+işlev ag_dns6_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,i);
+    eşleş ip6_metin_oku(kd_kalan(arg,i)) {
+        hiç => { ver hata("cozumle6 <ad> <DNS-IPv6>"); }
+        değer(ip) => {
+            eşleş ag_dns6(ad,ip) {
+                hata(e) => { ver hata(e); }
+                tamam(v) => { ekran_cift_yaz(metin_birlestir("AAAA ",ip6_metin(v))); ver tamam(doğru); }
+            }
+        }
     }
 }
 
@@ -5302,6 +5374,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
     eğer bm_esit(cmd,"ag") ve değil bm_esit(arg,"arp") ve değil bm_esit(arg,"baglantilar") ve değil bm_esit(arg,"arayuzler") { ver ag_komut(arg); }
+    eğer bm_esit(cmd,"cozumle6") { ver ag_dns6_komut(arg); }
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
     eğer bm_esit(cmd,"cal") { ver kd_cal(d,arg); }
     eğer bm_esit(cmd,"ses") {

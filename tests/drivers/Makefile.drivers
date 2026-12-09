@@ -465,3 +465,13 @@ _test_dalga29: _calistir_dalga29_ipv6 _calistir_dalga29_arac _calistir_dalga29_k
 
 calistir_dalga29_kilavuz:
 	@python3 tools/codex/dalga27_kilavuz.py
+
+.PHONY: calistir_dalga29_dns6 _calistir_dalga29_dns6
+calistir_dalga29_dns6:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_dns6
+
+_calistir_dalga29_dns6: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/udp_dns_test.kem
+	@bash tests/drivers/dalga29_x86.sh dns6
+
+_test_dalga29: _calistir_dalga29_dns6

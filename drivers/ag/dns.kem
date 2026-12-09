@@ -1,4 +1,5 @@
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_kopyala };
+genel yapı DnsKayit { genel kod: tam32; genel bas: tam32; genel ttl: tam64; }
 genel yapı DnsA { genel kod: tam32; genel adres: tam64; genel ttl: tam64; }
 işlev dns_kucuk(k: tam32) -> tam32 { eğer k>=65 ve k<=90 { ver k+32; } ver k; }
 // Kanonik biçim: küçük harfli, etiket uzunluklarıyla birlikte ve son sıfırla.
@@ -21,10 +22,13 @@ genel işlev dns_ad_yaz(ad: metin,b: Dizi<dtam8>,ofs: tam32) -> tam32 {
     ag_y8(b,bas,(k-bas-1) olarak tam64); ag_y8(b,k,0); ver k-ofs+1;
 }
 genel işlev dns_sorgu(b: Dizi<dtam8>,ofs: tam32,id: tam32,ad: Dizi<dtam8>,n: tam32) -> tam32 {
-    eğer n<1 veya n>255 veya n>dizi_boyut(ad) veya ofs<0 veya ofs>dizi_boyut(b)-16-n { ver -1; }
+    ver dns_sorgu_tur(b,ofs,id,ad,n,1);
+}
+genel işlev dns_sorgu_tur(b: Dizi<dtam8>,ofs: tam32,id: tam32,ad: Dizi<dtam8>,n: tam32,tur: tam32) -> tam32 {
+    eğer (tur!=1 ve tur!=28) veya n<1 veya n>255 veya n>dizi_boyut(ad) veya ofs<0 veya ofs>dizi_boyut(b)-16-n { ver -1; }
     ag_y16(b,ofs,id olarak tam64); ag_y16(b,ofs+2,256); ag_y16(b,ofs+4,1); ag_y16(b,ofs+6,0);
     ag_y16(b,ofs+8,0); ag_y16(b,ofs+10,0); ag_kopyala(b,ofs+12,ad,0,n);
-    ag_y16(b,ofs+12+n,1); ag_y16(b,ofs+14+n,1); ver 16+n;
+    ag_y16(b,ofs+12+n,tur olarak tam64); ag_y16(b,ofs+14+n,1); ver 16+n;
 }
 // Yalnız önceki etikete işaret kabul edilir. Çözülmüş ad ≤255 bayt, en çok 32 sıçrama.
 // Dönüş özgün adın teldeki sonrasıdır; sıçrama bunun yerini değiştirmez.
@@ -59,12 +63,21 @@ genel işlev dns_ad_esit(a: Dizi<dtam8>,i: tam32,b: Dizi<dtam8>,j: tam32) -> man
     } ver yanlış;
 }
 genel işlev dns_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Dizi<dtam8>,w: Dizi<dtam8>) -> DnsA {
-    değişken r: DnsA = DnsA {kod:-74,adres:0,ttl:0};
+    değişken r: DnsKayit = dns_kayit_cevap(b,ofs,n,id,ad,w,1);
+    değişken ip: tam64=0;
+    eğer r.kod==0 { ip=ag_be32(b,r.bas); }
+    ver DnsA {kod:r.kod,adres:ip,ttl:r.ttl};
+}
+genel işlev dns_kayit_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Dizi<dtam8>,w: Dizi<dtam8>,tur: tam32) -> DnsKayit {
+    değişken r: DnsKayit = DnsKayit {kod:-74,bas:0,ttl:0};
+    değişken beklenen: tam32=4;
+    eğer tur==28 { beklenen=16; }
+    değilse eğer tur!=1 { ver r; }
     eğer ofs<0 veya n<12 veya n>dizi_boyut(b)-ofs veya dizi_boyut(w)<768 { ver r; }
     değişken son: tam32 = ofs+n; değişken bayrak: tam32 = ag_be16(b,ofs+2);
     eğer ag_be16(b,ofs)!=id veya (bayrak&63488)!=32768 veya (bayrak&512)!=0 veya ag_be16(b,ofs+4)!=1 { ver r; }
     değişken k: tam32 = dns_ad_ac(b,ofs,son,ofs+12,w,0);
-    eğer k<0 veya k>son-4 veya değil dns_ad_esit(ad,0,w,0) veya ag_be16(b,k)!=1 veya ag_be16(b,k+2)!=1 { ver r; }
+    eğer k<0 veya k>son-4 veya değil dns_ad_esit(ad,0,w,0) veya ag_be16(b,k)!=tur veya ag_be16(b,k+2)!=1 { ver r; }
     eğer (bayrak&15)!=0 { r.kod= -2; ver r; }
     değişken adet: tam32 = ag_be16(b,ofs+6); eğer adet>128 { ver r; }
     değişken ilk: tam32 = k+4; değişken zincir: tam32 = 0; değişken ttl: tam64 = 4294967295;
@@ -76,8 +89,8 @@ genel işlev dns_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Dizi<dta
             değişken sure: tam64 = ag_be32(b,k+4); değişken boy: tam32 = ag_be16(b,k+8); k=k+10;
             eğer boy>son-k { ver r; }
             eğer sinif==1 ve dns_ad_esit(w,0,w,256) {
-                eğer tip==1 ve boy==4 {
-                    eğer sure<ttl { ttl=sure; } r.kod=0; r.adres=ag_be32(b,k); r.ttl=ttl; ver r;
+                eğer tip==tur ve boy==beklenen {
+                    eğer sure<ttl { ttl=sure; } r.kod=0; r.bas=k; r.ttl=ttl; ver r;
                 }
                 eğer tip==5 {
                     eğer dns_ad_ac(b,ofs,son,k,w,512)!=k+boy { ver r; }

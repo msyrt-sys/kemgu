@@ -236,3 +236,23 @@
 Davranış sabotajları C ve self-host QEMU kâhinlerinde kırmızıya
 döndü. Bölüm 18'de değişen kaynak kılavuzdu. Her denemeden sonra
 kaynak geri alındı.
+
+## Ara tam takım 10
+
+- `make -j10 --output-sync=target test_tumu_olcum` rc 2. 241 kapı,
+  22 dk 32 sn. Kırmızı kapılar `calistir_kapi_yuzey` ve
+  `calistir_kapi_secici`. Yeni ses sürücüsü için üretilen iki
+  kapı haritası eskiydi.
+- Haritalar güncellendi. İki kapı bir sonraki hedefli koşumda geçti.
+  Tam takım sabit bir çalışma ağacında, erişimi yalnız yerel
+  loopback olan ağ ad alanında koştu.
+
+## Ek 1 ve 20. bölüm — IPv6 DNS
+
+- `cozumle6 ad DNS-adresi` bağlantı-yerel IPv6 DNS eşine AAAA
+  sorgusu gönderir. AAAA ve IPv4 A aynı DNS ad ve CNAME
+  ayrıştırmasını kullanır.
+- C ve self-host QEMU, AAAA yanıtını ve NXDOMAIN sonucunu
+  doğruladı. Kâhin UDP sağlamasını pcap'ten okudu.
+- İşlem kimliği denetimi kaldırılınca iki konuk yanlış kimlikle
+  gönderilen `2001:db8::dead` yanıtını kabul etti. Kaynak geri alındı.
