@@ -12,3 +12,13 @@
   istemcisi OFFER, NAK ve ACK alanlarını doğruladı.
 - Tekil DHCPREQUEST kabulü kapatılınca iki QEMU kapısı üçüncü pakette
   ACK yerine NAK gördü ve kırmızıya döndü. Kaynak geri alındı.
+
+## 2. Özyinelemesiz DNS sunucusu
+
+- `ag dns sunucu <dosya>` her satırda `ad A IPv4` veya `ad AAAA IPv6`
+  biçiminde en çok 16 kayıt yükler. Hatalı yenileme etkin tabloyu korur.
+- İki derleyicinin QEMU konuğunda yerel Python istemcisi A, AAAA,
+  büyük/küçük harf, EDNS, NODATA ve NXDOMAIN yanıtlarını doğruladı.
+  Birim kapısı kesik ve çok sorulu istekleri de sınadı.
+- Sabotajda RA biti açılınca iki QEMU turu da `0x8500` yerine
+  `0x8580` gördü ve kırmızıya döndü. Kaynak geri alındı.

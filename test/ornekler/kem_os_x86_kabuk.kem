@@ -20,6 +20,7 @@ kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
+kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
@@ -2476,6 +2477,8 @@ küresel değişken ag_dhcp_s_ip: tam64 = 0;
 küresel değişken ag_dhcp_s_ilk: tam64 = 0;
 küresel değişken ag_dhcp_s_maske: tam64 = 0;
 küresel değişken ag_dhcp_s_saniye: tam64 = 0;
+küresel değişken ag_dns_s_alan: tam64 = 0;
+küresel değişken ag_dns_s_adet: tam32 = 0;
 küresel değişken ag_dns_id: tam32 = 0;
 küresel değişken ag_dns_port: tam32 = 0;
 küresel değişken ag_dns_sunucu: tam64 = 0;
@@ -2694,6 +2697,33 @@ işlev ag_dhcp_s_komut(arg: metin) -> sonuç<mantıksal,metin> {
         ekran_cift_yaz("DHCP SUNUCU HAZIR"); ver tamam(doğru);
     }
 }
+işlev ag_dns_s_kur(d: &değişken KabukDisk, ad: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer bm_esit(ad,"kapat") { ag_dns_s_adet=0; ekran_cift_yaz("DNS SUNUCU KAPALI"); ver tamam(doğru); }
+        eğer ag_l5==0 veya ag_bar==0 { ver hata("ag arayuzu yok"); }
+        değişken kaynak: Dizi<dtam8> = [];
+        eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+            eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                eşleş kv_tum(d,y,8192) { hata(e)=>{ver hata(e);} tamam(v)=>{kaynak=v;} }
+            } }
+        } }
+        değişken aday: Dizi<dtam8> = dizi_olustur(DNS_S_KAPASITE);
+        değişken i: tam32=0;
+        iken i<DNS_S_KAPASITE { dizi_ekle(aday,0 olarak dtam8); i=i+1; }
+        değişken n: tam32=dns_s_yukle(kaynak,aday);
+        eğer n<=0 { ver hata("DNS kayit dosyasi gecersiz"); }
+        eğer ag_dns_s_alan==0 {
+            değişken a: tam64=uefi_surec_sifir_ayir(5);
+            eğer a==0 { ver hata("DNS kayit bellegi yok"); }
+            ag_dizi_baslik(a,a+64,DNS_S_KAPASITE,4);
+            ag_dizi_baslik(a+32,a+64+(DNS_S_KAPASITE olarak tam64)*4,256,4);
+            ag_dns_s_alan=a;
+        }
+        ag_kopyala(ag_dizi8(ag_dns_s_alan),0,aday,0,DNS_S_KAPASITE);
+        ag_dns_s_adet=n;
+        ekran_cift_yaz(kd_tamsayi("DNS SUNUCU KAYIT",n olarak tam64)); ver tamam(doğru);
+    }
+}
 işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
     güvensiz {
         eğer ag_l5==0 veya n<34 veya ag_b8(rx,23)!=17 veya eth_tur(rx,n,ag_mac)!=2048 { ver yanlış; }
@@ -2711,6 +2741,15 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
             ag_dhcp_s_girdi(rx,tx,h+8,u,mac); ver doğru;
         }
         eğer (*l).ip==0 veya dst!=(*l).ip { ver doğru; }
+        eğer dp==53 ve ag_dns_s_adet>0 ve sp!=0 ve src>0 ve (src>>24)<224 {
+            değişken a: tam64=ag_dns_s_alan;
+            değişken cevap: tam32=dns_s_cevap(ag_dizi8(a),ag_dns_s_adet,rx,h+8,u,ag_dizi8(a+32),tx,42);
+            eğer cevap>0 {
+                değişken boy: tam32=ag_udp_cerceve(tx,dst,src,53,sp,cevap,mac);
+                eğer boy>0 { ag_dizi_gonder(tx,boy); }
+            }
+            ver doğru;
+        }
         eğer ag_ntp_durum==1 ve sp==123 ve dp==ag_ntp_port ve src==ag_ntp_sunucu { ag_ntp_al(rx,h+8,u); ver doğru; }
         eğer dp==ag_dns_port ve sp==53 ve src==ag_dns_sunucu {
             değişken r: DnsA = dns_cevap(rx,h+8,u,ag_dns_id,ag_dizi8(ag_l5+288),ag_dizi8(ag_l5+320));
@@ -5361,6 +5400,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             eğer dizi_boyut(xs)!=1 { ver hata("kaynak <betik>"); }
             ver kb_betik(d,p,dizi_al(xs,0),p.betik_args,yanlış,yanlış,doğru,x,xb,indeks,h,tr);
         } }
+    }
+    eğer bm_esit(cmd,"ag") ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"dns") {
+        değişken alt: metin=kd_kalan(arg,kd_bosluk(arg));
+        eğer bm_esit(kd_bas(alt,kd_bosluk(alt)),"sunucu") { ver ag_dns_s_kur(d,kd_kalan(alt,kd_bosluk(alt))); }
     }
     eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver kd_gzip_komut(d,arg,yanlış); }
