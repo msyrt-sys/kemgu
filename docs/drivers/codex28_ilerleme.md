@@ -313,3 +313,16 @@
   okuyucu olayı saklayıp karşılama mesajını okumaya devam eder.
   Olay, karşılama ve komut yanıtının ayrılması host kapısında
   doğrulandı. Bekleme kaldırılınca aynı kapı kırmızıya döndü.
+
+## Ardışık son tam takımlar
+
+Her iki takım `250330aa` kod ağacında çalıştı.
+
+- Tam takım 1, çıkış 0, 240 kapı, 18 dk 34 sn. Kırmızı yok.
+- Tam takım 2, çıkış 0, 240 kapı, 18 dk 32 sn. Kırmızı yok.
+- Ağ PC matrisi, QMP düzeltmesinden sonra diğer kapılar
+  çalışmadan üç kez tek başına koştu. Üçü de çıkış 0 verdi.
+- Önbellekteki ARM UART örnek ELF’i her tam takımda kullanıldı.
+  Örnek ELF’in derleme hedefi ayrıca çalıştırıldı ve geçti.
+- Son kod ağacında 17 özel hedef, sürücü testleri, 1.688 dosyalık yüzey
+  denetimi, seçici, T045 ve sıfır C uyarısı denetimi geçti.
