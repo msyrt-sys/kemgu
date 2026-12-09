@@ -2769,18 +2769,19 @@ static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
     LlvmIsim *i = isim_bul(g, d->veri.tanimlayici.metin,
                             d->veri.tanimlayici.uzunluk);
     if (!i) {
-        /* Adim 7: islev adi mi? Eger oyle ise function pointer dön. */
-        IslevKayit *ik = islev_bul(g,
-            d->veri.tanimlayici.metin,
-            d->veri.tanimlayici.uzunluk);
+        /* Adim 7: islev adi mi? Eger oyle ise function pointer dön.
+         * [C28-002] Cagri yeriyle AYNI cozum sirasi (cagri_hedef_kaydi: modul
+         * uyesi -> global -> aktif modul oneki): modul govdesinde kardes islevi
+         * DEGER olarak gecirmek (`cagir(ekle_iki)`) eskiden duz adi ariyor,
+         * bulamayip "tanimsiz tanimlayici" ile duruyordu. Ad kaydin (mangled) adi. */
+        IslevKayit *ik = cagri_hedef_kaydi(g, d);
         if (ik) {
             /* V2-F1: top-level fn DEĞERİ → fat value {@f, null} (bare fn; env
              * yok). Çağrı yerinde env==null → doğal imzayla @f(args). */
             int t0 = yeni_reg(g);
             fprintf(g->out, "  %%%d = insertvalue { ptr, ptr } undef, ptr ", t0);
             ad_yaz(g->out, "@", 1);
-            yerel_ad_yaz(g->out, d->veri.tanimlayici.metin,
-                   d->veri.tanimlayici.uzunluk);
+            yerel_ad_yaz(g->out, ik->ad, ik->ad_uz);
             fputs(", 0\n", g->out);
             int r = yeni_reg(g);
             fprintf(g->out,

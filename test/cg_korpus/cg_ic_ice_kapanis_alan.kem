@@ -1,0 +1,23 @@
+// [C28-001] İç içe yapı alanında tutulan kapanışın çağrısı: `t.a.oku(4)` ve üç seviye
+// `u.b.a.oku(..)`, ayrıca `eşleş` skrutini olarak `sonuç` dönen alan kapanışı.
+// Self eskiden yalnız TANIMLAYICI alıcıyı tanıyordu: `@oku` (tanımsız) ya da kapanış
+// değerini sonuç sanıp `icmp eq { ptr, ptr }` (LLVM-RED). C kabul eder.
+yapı A { oku: işlev(tam32) -> tam32; dene: işlev(tam32) -> sonuç<tam32, metin>; }
+yapı B { a: A; }
+yapı U { b: B; }
+işlev iki(x: tam32) -> tam32 { ver x + 2; }
+işlev on(x: tam32) -> tam32 { ver x + 10; }
+işlev kontrol(x: tam32) -> sonuç<tam32, metin> {
+    eğer x > 0 { ver tamam(x * 2); }
+    ver hata("negatif");
+}
+işlev main() -> tam32 {
+    değişken t: B = B { a: A { oku: iki, dene: kontrol } };
+    değişken u: U = U { b: B { a: A { oku: on, dene: kontrol } } };
+    değişken s: tam32 = t.a.oku(4) + u.b.a.oku(10);   // 6 + 20
+    eşleş t.a.dene(8) {
+        tamam(n) => { s = s + n; }                    // + 16
+        hata(e) => { ver 1; }
+    }
+    ver s;
+}
