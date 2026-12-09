@@ -12,19 +12,20 @@ küresel değişken kap_reg1: tam32 = 0;
 küresel değişken kap_io12: tam64 = 0;
 küresel değişken kap_reg12: tam32 = 0;
 
-// Kalibrasyonda PIT kanal0 tek atım: her IRQ yeniden 11932 sayım kurar.
+// Kalibrasyonda PIT kanal 0 tek atım: 1.193.182 Hz × 4 ms ≈ 4773 (0x12a5).
+// On örnek korunur. Çalışma zamanındaki LAPIC periyodu yine 10 ms'dir.
 // Mode3 kare dalgasını QEMU IOAPIC çift yüksek bildirebilir; PIC/PVH yolu değişmez.
 gerçekzamanlı çıplak işlev kdl_apic_pit_irq() {
  kap_pit_tik=kap_pit_tik+1;
- güvensiz { satıriçi_asm { mimari:x86_64 çevrim:2048 şablon:r#"movb $$156, %al
+ güvensiz { satıriçi_asm { mimari:x86_64 çevrim:2048 şablon:r#"movb $$165, %al
 outb %al, $$64
-movb $$46, %al
+movb $$18, %al
 outb %al, $$64"# bozulan("~{rax}") bozulan("~{memory}") } }
 }
 çıplak işlev kap_pit_baslat() {
  kem_port_yaz8(67 olarak dtam16,48 olarak dtam8);
- kem_port_yaz8(64 olarak dtam16,156 olarak dtam8);
- kem_port_yaz8(64 olarak dtam16,46 olarak dtam8);kz_irq_ac();
+ kem_port_yaz8(64 olarak dtam16,165 olarak dtam8);
+ kem_port_yaz8(64 olarak dtam16,18 olarak dtam8);kz_irq_ac();
 }
 gerçekzamanlı çıplak işlev kdl_apic_timer_irq() {
  güvensiz { satıriçi_asm { mimari:x86_64 çevrim:64 şablon:r#"incq kdl_cekirdek_bsp+16(%rip)
@@ -168,7 +169,7 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eşleş kap_yol_kur(m,1,33,id,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eşleş kap_yol_kur(m,12,44,id,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
   güvensiz { kap_pit_tik=0; }
-  kap_pit_baslat(); // PIT 100 Hz tek atım; IRQ0 yalnız ISO/GSI yolunda.
+  kap_pit_baslat(); // PIT 250 Hz kalibrasyon kipi; IRQ0 yalnız ISO/GSI yolunda.
   eğer değil kap_pit_bekle(2) { kg_irq_kapat();ver hata("APIC PIT ISO zaman asimi"); }
   kem_mmio_yaz32(a+896,4294967295);
   değişken bas: tam64 = kap_pit_oku(); değişken tsc_ilk: tam64 = bm_tsc_oku();
@@ -187,8 +188,8 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eğer sure < 10 veya sure > 100 { ver hata("PIT olcum araligi"); }
   değişken tsc_farki: tam64 = bm_tsc_oku()-tsc_ilk;
   eğer tsc_farki<=0 { ver hata("TSC kalibrasyon araligi"); }
-  değişken periyot: tam64 = fark/sure;
-  değişken tsc_ms: tam64 = tsc_farki/(sure*10);
+  değişken periyot: tam64 = (fark*10)/(sure*4);
+  değişken tsc_ms: tam64 = tsc_farki/(sure*4);
   // Geciken IRQ tesliminde duvar zamanını kanal 2'den düzelt.
   eğer en_iyi>0 ve en_iyi<=100000 {
    tsc_ms=en_iyi*1000;

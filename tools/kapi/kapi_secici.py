@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from kapi_haritasi import KOK, TABLO, harita_metni, kaynak_grafi, surucu_kapilari
+from kapi_haritasi import KOK, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
 from make_tarifleri import make_programi
 
 TAM = frozenset({"test_tumu"})
@@ -71,7 +71,7 @@ def main():
     p.add_argument("--calistir", action="store_true")
     a = p.parse_args()
     dosyalar = a.dosya if a.dosya is not None else degisenler(KOK, a.taban)
-    metin = TABLO.read_text(encoding="utf-8")
+    metin = harita_oku()
     kurallar = kurallari_oku(metin)
     kapilar, nedenler = sec(kurallar, dosyalar)
     for yol, desen, hedefler in nedenler:

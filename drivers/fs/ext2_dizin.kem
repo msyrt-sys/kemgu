@@ -1,0 +1,91 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_girdi };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_baglanti };
+
+genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                         s: Ext2Super,dugum: Ext2Inode,ad: metin) -> sonuç<Dizi<Ext2Girdi>,metin> {
+    değişken boy: tam64 = s.blok_boyu olarak tam64;
+    eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
+    eğer dugum.boyut<=0 veya dugum.boyut%boy!=0 { ver hata("ext2 dizin boyu"); }
+    değişken xs: Dizi<Ext2Girdi> = [];
+    değişken ofs: tam64 = 0;
+    iken ofs<dugum.boyut {
+        eşleş ext2_oku(aygit,oku,s,dugum,ofs,s.blok_boyu) {
+            hata(e) => { ver hata(e); }
+            tamam(b) => {
+                değişken i: tam32 = 0;
+                iken i<s.blok_boyu {
+                    eşleş ext2_girdi(s,b,i) { hata(e) => { ver hata(e); } tamam(g) => {
+                        i=g.sonraki;
+                        eğer g.inode!=0 {
+                            eğer metin_uzunluk(ad)==0 { dizi_ekle(xs,g); }
+                            değilse eğer metin_esit(g.ad,ad) { dizi_ekle(xs,g); ver tamam(xs); }
+                        }
+                    } }
+                }
+            }
+        }
+        ofs=ofs+boy;
+    }
+    ver tamam(xs);
+}
+
+// Bağ hedefi içindeki .., kendinden önceki bileşen izlendikten sonra işlenir.
+işlev ext2_parcala(hedef: metin) -> sonuç<Dizi<metin>,metin> {
+    değişken a: Dizi<metin> = [];
+    değişken bas: tam32=0;
+    değişken n: tam32=metin_uzunluk(hedef);
+    değişken j: tam32=0;
+    iken j<=n {
+        eğer j==n veya metin_bayt(hedef,j)==47 {
+            eğer j-bas>255 { ver hata("uzun bilesen"); }
+            eğer j>bas { dizi_ekle(a,metin_kes(hedef,bas,j-bas)); }
+            bas=j+1;
+        }
+        j=j+1;
+    }
+    ver tamam(a);
+}
+
+genel işlev ext2_yol(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,bilesenler: Dizi<metin>) -> sonuç<tam64,metin> {
+    değişken kalan: Dizi<metin> = bilesenler;
+    değişken atalar: Dizi<tam64> = [];
+    değişken derin: tam32=0;
+    değişken izlenen: tam32=0;
+    değişken j: tam32=0;
+    değişken no: tam64=2;
+    iken j<dizi_boyut(kalan) {
+        değişken ad: metin=dizi_al(kalan,j); j=j+1;
+        eşleş ext2_inode_oku(aygit,oku,s,no) { hata(e) => { ver hata(e); } tamam(dugum) => {
+            eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
+            eğer metin_esit(ad,"..") {
+                eğer derin>0 { derin=derin-1; no=dizi_al(atalar,derin); }
+            } değilse eğer değil metin_esit(ad,".") {
+                eşleş ext2_dizin(aygit,oku,s,dugum,ad) { hata(e) => { ver hata(e); } tamam(xs) => {
+                    eğer dizi_boyut(xs)==0 { ver hata("bulunamadi"); }
+                    değişken girdiler: Dizi<Ext2Girdi> = xs;
+                    değişken g: Ext2Girdi = dizi_al(girdiler,0);
+                    eşleş ext2_inode_oku(aygit,oku,s,g.inode) { hata(e) => { ver hata(e); } tamam(i) => {
+                        eğer i.kip==0xa000 {
+                            eğer izlenen>=16 { ver hata("ext2 baglanti dongusu veya siniri"); }
+                            izlenen=izlenen+1;
+                            eşleş ext2_baglanti(aygit,oku,s,i) { hata(e) => { ver hata(e); } tamam(h) => {
+                                eşleş ext2_parcala(h) { hata(e) => { ver hata(e); } tamam(p) => {
+                                    değişken yeni: Dizi<metin> = p;
+                                    iken j<dizi_boyut(kalan) { dizi_ekle(yeni,dizi_al(kalan,j)); j=j+1; }
+                                    kalan=yeni; j=0;
+                                    eğer metin_bayt(h,0)==47 { no=2; derin=0; }
+                                } }
+                            } }
+                        } değilse {
+                            eğer derin<dizi_boyut(atalar) { dizi_yaz(atalar,derin,no); }
+                            değilse { dizi_ekle(atalar,no); }
+                            derin=derin+1; no=g.inode;
+                        }
+                    } }
+                } }
+            }
+        } }
+    }
+    ver tamam(no);
+}

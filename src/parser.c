@@ -1900,6 +1900,9 @@ Dugum *parser_calistir(Parser *p) {
 
     int baslangic_satir = p->simdiki.satir;
     int baslangic_sutun = p->simdiki.sutun;
+    /* [G48] Bu dosyadan olusan her dugum kaynagini tasir; bitince damga KALKAR
+     * (sonradan olusan sentetik dugumler NULL → tani denetleyicinin dosyasiyla). */
+    ast_kaynak_ayarla(p->dosya_adi, p->kaynak);
 
     while (!parser_eslesir(p, TOK_DOSYA_SONU)) {
         Token once = parser_simdiki(p);
@@ -1913,8 +1916,10 @@ Dugum *parser_calistir(Parser *p) {
         if (p->hata_sayisi >= PARSER_MAX_HATA) break;
     }
 
-    return dugum_program(p->arena,
+    Dugum *prog = dugum_program(p->arena,
                          liste_array_yap(&uyeler, p->arena),
                          uyeler.sayi,
                          baslangic_satir, baslangic_sutun);
+    ast_kaynak_ayarla(NULL, NULL);
+    return prog;
 }

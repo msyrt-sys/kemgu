@@ -28,7 +28,7 @@ python3 tools/kapi/kapi_secici.py --dosya drivers/nvme/komut.kem
 
 İlk komut seçilen kapıları on işçiyle çalıştırır. Python komutları her dosya için eşleşen kuralı ve seçimi yazdırır. Çalışma ağacındaki ve indeksteki değişiklikler ile izlenmeyen dosyalar dahildir. Yeniden adlandırmanın hem eski hem yeni yolu değerlendirilir. Temiz ağaçta kapı çalışmaz. Bilinmeyen bir yol, derleyici, runtime C kodu, Makefile, boot veya linker değişikliği tam takımı seçer.
 
-Bildirim tablosu `test/kapi_haritasi.tsv` içindedir. Genel belgeler iki belge kapısını çalıştırır. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
+Sabit bildirimler `test/kapi_haritasi.tsv` içindedir. Üretilen sürücü satırları `tools/kapi/surucu_kapilari.tsv` dosyasından okunur ve `python3 tools/kapi/kapi_haritasi.py --yaz` ile yenilenir. Genel belgeler iki belge kapısını çalıştırır. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
 
 ```sh
 python3 tools/kapi/kapi_haritasi.py --yaz

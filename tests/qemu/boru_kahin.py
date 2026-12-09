@@ -50,7 +50,7 @@ def betik_kos(c):
     c.run('echo $?', b'0\n')
 
     def kullanici_hatasi(veri):
-        assert veri.startswith(b'bul [-i] metin [dosya...]\n'), veri
+        assert veri.startswith(b'bul [-i|-E] desen [dosya...]\n'), veri
         assert b'cikis=2]\n' in veri, veri
         assert veri.endswith(b'HATA betik cikis 2\n'), veri
         assert b'ulasma' not in veri, veri
@@ -179,7 +179,7 @@ def kos(w,tur, secim=None):
             c.run('kedi < iz.txt | bul ağaç | say > sonuc.txt')
             bek['sonuc.txt']=say('2:ağaç bir\n4:ağaç iki\n'.encode())
             c.run('kedi < iz.txt | bul | say',
-                  say(b'bul [-i] metin [dosya...]\n') + b'HATA boru asamasi cikis 2\n')
+                  say(b'bul [-i|-E] desen [dosya...]\n') + b'HATA boru asamasi cikis 2\n')
             c.run('sonuc', b'2\n')
             c.run('echo saglam | say', say(b'saglam\n'))
             c.run('sonuc', b'0\n')

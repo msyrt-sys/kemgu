@@ -18,5 +18,10 @@ m=$("$KEMGU" --checkdump uy_mod.kem 2>/dev/null | tr -d '\r')
 [ "$m" = "OK" ] || { echo "🔴 modül İÇİ erişim reddedildi: $m"; fail=1; }
 e=$("$KEMGU" --check ana_alan_uyari.kem 2>&1 >/dev/null)
 printf '%s\n' "$e" | grep -q 'uyari\[' && { echo "🔴 eski U045 uyarısı hâlâ basılıyor"; fail=1; }
+# [G48] İçe aktarılan modülün GÖVDE tanısı modülün dosya adıyla (satır/sütun ve kod satırı da ondan).
+# Eskiden ana dosyanın adı + modülün satırı basılıyordu (yanlış konum). checkdump değişmez (T001 3 5).
+g=$("$KEMGU" --check ana_g48_konum.kem 2>&1 >/dev/null | tr -d '\r')
+printf '%s\n' "$g" | grep -q -- '--> \./g48_mod\.kem:3:5' || { echo "🔴 G48: modül gövde tanısı modül dosyasıyla basılmıyor: $(printf '%s' "$g" | grep -- '-->')"; fail=1; }
+printf '%s\n' "$g" | grep -q 'değişken x: tam32 = "a";' || { echo "🔴 G48: kod satırı modülün kaynağından değil"; fail=1; }
 [ $fail -eq 0 ] || exit 2
-echo "=== alan gizliliği (D7c2 2. adım): T045 3/3 site, modül içi ve \`genel\` serbest ==="
+echo "=== alan gizliliği (D7c2 2. adım): T045 3/3 site, modül içi ve \`genel\` serbest · G48 modül tanı konumu ==="

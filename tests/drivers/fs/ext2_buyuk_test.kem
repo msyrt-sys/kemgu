@@ -1,0 +1,68 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, ext2_super };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
+kullan drivers::ortak::bayt::{ bayt_sinirda, bayt_sifir, yaz_le32, yaz_u8, oku_u8 };
+kullan stdlib::dosya::{ ikili_oku, ikili_yaz };
+
+yapı Ext2Imaj { baytlar: Dizi<dtam8>; }
+
+işlev imaj_oku(b: &değişken Ext2Imaj,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken bas: tam32 = ofs olarak tam32;
+    eğer (bas olarak tam64)!=ofs veya değil bayt_sinirda(b.baytlar,bas,n) { ver hata("imaj disi"); }
+    değişken veri: Dizi<dtam8> = dizi_olustur(n);
+    değişken j: tam32 = 0;
+    iken j<n { dizi_ekle(veri,dizi_al(b.baytlar,bas+j)); j=j+1; }
+    ver tamam(veri);
+}
+
+işlev imaj_baglami(b: &değişken Ext2Imaj) -> tam64 {
+    güvensiz { ver (b olarak *Ext2Imaj) olarak tam64; }
+}
+işlev imaj_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz { değişken p: *Ext2Imaj = alan olarak *Ext2Imaj;
+        değişken b: Ext2Imaj = *p;
+        ver imaj_oku(&değişken b,ofs,n);
+    }
+}
+işlev al(b: &değişken Ext2Imaj,s: Ext2Super,no: tam64,yol: metin) -> sonuç<tam32,metin> {
+    eşleş ext2_inode_oku(imaj_baglami(b),imaj_okuyucu,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
+        eğer i.boyut!=16777216 { ver hata("16 MiB inode bekleniyor"); }
+        eşleş ext2_oku(imaj_baglami(b),imaj_okuyucu,s,i,0,16777217) { hata(e) => { ver hata(e); } tamam(veri) => {
+            ver ikili_yaz(yol,veri);
+        } }
+    } }
+}
+
+// Python: 3*1024+1023 == 4095. İlk bloğun son baytı seyrek bloğa bitişik.
+işlev ext2_blok_birim() -> tam32 {
+    değişken s: Ext2Super = Ext2Super {blok_boyu:1024,ilk_blok:1,blok_sayisi:4,inode_sayisi:2,
+        grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış};
+    değişken v: Dizi<dtam8> = bayt_sifir(60);
+    yaz_le32(v,0,3);
+    değişken i: Ext2Inode = Ext2Inode {kip:0x8000,boyut:1025,veri:v,sektor_sayisi:2,xattr_bloku:0};
+    değişken b: Ext2Imaj = Ext2Imaj {baytlar:bayt_sifir(4096)};
+    yaz_u8(b.baytlar,4095,42);
+    eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {
+        eğer dizi_boyut(xs)!=2 veya oku_u8(xs,0)!=42 veya oku_u8(xs,1)!=0 { ver 2; }
+    } }
+    yaz_le32(v,0,4);
+    eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,1) {
+        hata(e) => { eğer metin_esit(e,"ext2 blok aralik disi") { ver 0; } }
+        tamam(xs) => { }
+    }
+    ver 3;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi()<2 { ver ext2_blok_birim(); }
+    eşleş ikili_oku(arg_al(1)) { hata(e) => { yazdir_metin(e); ver 2; } tamam(imaj) => {
+        değişken b: Ext2Imaj = Ext2Imaj {baytlar:imaj};
+        eşleş imaj_oku(&değişken b,1024,1024) { hata(e) => { yazdir_metin(e); ver 2; } tamam(sb) => {
+            eşleş ext2_super(sb,dizi_boyut(imaj) olarak tam64) { hata(e) => { yazdir_metin(e); ver 2; } tamam(s) => {
+                eşleş al(&değişken b,s,metin_tam(arg_al(2)) olarak tam64,arg_al(3)) {
+                    hata(e) => { yazdir_metin(e); ver 1; }
+                    tamam(n) => { yazdir_tam(n); ver 0; }
+                }
+            } }
+        } }
+    } }
+}

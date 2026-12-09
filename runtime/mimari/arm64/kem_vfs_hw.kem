@@ -15,7 +15,7 @@ kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_geri, du_bas, d
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 
-yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; yazilabilir: mantıksal; kesik: mantıksal; }
+yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
@@ -41,7 +41,7 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
                         değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
                         eğer kok { d.kok=dizi_boyut(d.baglar); }
                         değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
-                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,yazilabilir:kok,kesik:yanlış});
+                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,yazilabilir:kok,kesik:yanlış});
                     } }
                 } }
             } }
@@ -58,19 +58,23 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mant�
     }
     değişken asama: tam32 = 0;
     iken asama<4 {
+        değişken yazildi: mantıksal = yanlış;
         için s: p {
             eğer s.asama==asama {
                 değişken i: tam32=0;
                 iken i<512 { vblk_data_yaz(i,dizi_al(s.veri,i)); i=i+1; }
                 eğer vblk_yaz(base,k.bolum.bas+s.lba)!=0 { ver hata("FAT32 yazma"); }
+                yazildi=doğru;
             }
         }
+        eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }
         asama=asama+1;
     }
     ver tamam(doğru);
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+    eğer vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
@@ -219,10 +223,10 @@ yapı AvIs {
 }
 yapı AvKabuk {
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
-    betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; arka: mantıksal;
+    betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; arka: mantıksal; ag: seçimlik<ArmAg>;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
-    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka};
+    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,arka:arka,ag:hiç};
 }
 
 yapı AvBetikCagri { yol: metin; args: Dizi<metin>; dur: mantıksal; }
@@ -242,7 +246,7 @@ işlev av_betik_cagri(arg: metin) -> sonuç<AvBetikCagri,metin> {
     } }
 }
 işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri) -> sonuç<AvBetik,metin> {
-    eşleş kb_betik_plan(b) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+    eşleş kb_betik_plan(b,yanlış) { hata(e)=>{ver hata(e);} tamam(plan)=>{
         ver tamam(AvBetik {plan:plan,args:c.args,konum:0,adim:0,ilk_hata:c.dur});
     } }
 }
@@ -447,6 +451,106 @@ işlev av_ag_arayuzler() -> sonuç<mantıksal,metin> {
     ver tamam(doğru);
 }
 
+// ARM kabuğu DHCP'yi ilk fiziksel ağ komutunda başlatır.
+işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
+    eşleş p.ag { değer(a) => { ver tamam(a); } hiç => { } }
+    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer a.taban==0 { ver hata("ag arayuzu yok"); }
+    eğer değil arm_ag_kira(&değişken a) { ver hata("ag DHCP zaman asimi"); }
+    p.ag=değer(a);
+    ver tamam(a);
+}
+işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
+        değişken n: tam32=dizi_boyut(args);
+        eğer n<1 veya n>4 { p.son_kod=2; ver hata("ping <ip> [adet [aralik_ms [zaman_asimi_ms]]]"); }
+        değişken ad: metin=dizi_al(args,0);
+        değişken adet: tam32=4; değişken aralik: tam32=1000; değişken sure: tam32=1000;
+        eğer n>1 { adet=av_sayi(dizi_al(args,1),10000); }
+        eğer n>2 { aralik=av_sayi(dizi_al(args,2),60000); }
+        eğer n>3 { sure=av_sayi(dizi_al(args,3),5000); }
+        eğer adet<1 veya aralik<0 veya sure<1 { p.son_kod=2; ver hata("ping argumanlari"); }
+        değişken ip: tam64=ag_ip_oku(ad);
+        eğer metin_esit(ad,"localhost") { ip=2130706433; }
+        değişken yerel: mantıksal=ip>=0 ve (ip>>24)==127;
+        değişken a: ArmAg=arm_ag_yeni(0);
+        eğer değil yerel {
+            eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => { a=v; } }
+            ip=arm_ag_ad(&değişken a,ad);
+            eğer ip<=0 { p.son_kod=2; ver hata("ping adresi"); }
+        }
+        değişken i: tam32=0; değişken alinan: tam32=0;
+        değişken az: tam64=0; değişken cok: tam64=0; değişken toplam: tam64=0;
+        değişken kim: tam32=(arm_ag_sayac()&65535) olarak tam32;
+        iken i<adet {
+            değişken r: tam64=arm_ag_ping(&değişken a,ip,kim,i,sure olarak tam64);
+            eğer r>=0 {
+                eğer alinan==0 veya r<az { az=r; }
+                eğer r>cok { cok=r; }
+                alinan=alinan+1; toplam=toplam+r;
+                ekran_cift_yaz(kd_tamsayi(metin_birlestir(kd_tamsayi("PING",i olarak tam64)," us"),r));
+            } değilse { ekran_cift_yaz(kd_tamsayi("PING HATA",r)); }
+            i=i+1;
+            eğer i<adet ve aralik>0 {
+                değişken son: tam64=arm_ag_ms(&değişken a)+(aralik olarak tam64);
+                iken arm_ag_ms(&değişken a)<son {
+                    eğer değil yerel { değişken g: tam32=arm_ag_oku(&değişken a); eğer g>0 { arm_ag_l3(&değişken a,g); } }
+                }
+            }
+        }
+        eğer değil yerel { p.ag=değer(a); }
+        ekran_cift_yaz(kd_tamsayi(metin_birlestir(kd_tamsayi("PING alinan",alinan olarak tam64)," /"),adet olarak tam64));
+        eğer alinan>0 { ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("RTT us min ort max",az),toplam/(alinan olarak tam64)),cok)); }
+        eğer alinan!=adet { p.son_kod=1; }
+        ver tamam(doğru);
+    } }
+}
+işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64) -> sonuç<mantıksal,metin> {
+    eşleş http_url(url) { hata(e) => { ver hata(e); } tamam(ilk) => {
+        değişken u: HttpUrl=ilk; değişken yon: tam32=0;
+        iken yon<=5 {
+            değişken ip: tam64=arm_ag_ad(a,u.ad);
+            eğer ip<=0 { ver hata("indir sunucu adresi"); }
+            değişken r: ArmAgAkis=arm_ag_akis(doğru,http_istek(u.yol,u.yetkili),alan,AV_AKIS_SINIR);
+            eğer değil arm_ag_akisi_sur(a,ip,u.port olarak tam32,&değişken r) { ver hata("indir HTTP akisi"); }
+            eğer r.baslik.kod==301 veya r.baslik.kod==302 veya r.baslik.kod==307 {
+                eşleş http_yon(u,r.baslik.konum) { hata(e) => { ver hata(e); } tamam(v) => { u=v; } }
+                yon=yon+1;
+            } değilse {
+                eğer r.baslik.kod!=200 { ver hata(kd_tamsayi("indir HTTP",r.baslik.kod olarak tam64)); }
+                değişken b: Dizi<dtam8> = dizi_olustur(r.alinan);
+                değişken i: tam32=0;
+                iken i<r.alinan { dizi_ekle(b,vblk_o8(alan+(i olarak tam64))); i=i+1; }
+                eşleş av_yol_yaz(d,dosya,b,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                ekran_cift_yaz(kd_tamsayi("indir tamam",r.alinan olarak tam64));
+                ver tamam(doğru);
+            }
+        }
+        ver hata("indir yonlendirme siniri");
+    } }
+}
+işlev av_indir(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
+        değişken n: tam32=dizi_boyut(args);
+        eğer n<2 veya n%2!=0 { p.son_kod=2; ver hata("indir <http://ad/yol> <dosya> [url dosya]"); }
+        eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => {
+            değişken a: ArmAg=v;
+            değişken alan: tam64=0;
+            güvensiz { alan=malloc(AV_AKIS_SINIR olarak tam64) olarak tam64; }
+            eğer alan==0 { ver hata("indir bellek"); }
+            değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+            değişken i: tam32=0;
+            iken i<n {
+                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan);
+                eşleş r { hata(e) => { i=n; } tamam(ok) => { i=i+2; } }
+            }
+            p.ag=değer(a);
+            güvensiz { free(alan olarak *tam8); }
+            ver r;
+        } }
+    } }
+}
+
 işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayir: tam32=kd_bosluk(s);
     değişken cmd: metin=kd_bas(s,ayir);
@@ -459,6 +563,11 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer bm_esit(cmd,"ping") veya bm_esit(cmd,"indir") {
+        eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+        eğer bm_esit(cmd,"ping") { ver av_ping(p,arg); }
+        ver av_indir(d,p,arg);
+    }
     eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
@@ -961,7 +1070,7 @@ işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
         değişken eski: KabukBag=dizi_al(d.baglar,d.kok);
         eski.yazilabilir=yanlış; eski.kayit.kok=yanlış; dizi_yaz(d.baglar,d.kok,eski);
     }
-    d.kok=no; yeni.yazilabilir=doğru; yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
+    d.kok=no; yeni.yazilabilir=değil vblk_salt_okunur(); yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
     güvensiz { kv_ev_sira=no+1; }
     d.cwd="/"; kd_bag_degisti(); ver doğru;
 }

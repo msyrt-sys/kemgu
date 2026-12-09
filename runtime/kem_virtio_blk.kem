@@ -20,6 +20,8 @@
 sabit VM_MAGIC: tam64      = 0;
 sabit VM_VERSION: tam64    = 4;
 sabit VM_DEVICE_ID: tam64  = 8;
+sabit VM_DEV_FEAT: tam64   = 16;
+sabit VM_DEV_FEAT_SEL: tam64 = 20;
 sabit VM_DRV_FEAT: tam64   = 32;
 sabit VM_DRV_FEAT_SEL: tam64 = 36;
 sabit VM_QUEUE_SEL: tam64  = 48;
@@ -37,6 +39,9 @@ sabit VM_Q_DEV_HI: tam64   = 164;
 
 sabit VBLK_MAGIC_DEG: tam32 = 1953655158;   // 0x74726976 "virt"
 sabit VBLK_DEV_BLK: tam32   = 2;
+sabit VBLK_F_RO: tam32 = 1 << 5;
+sabit VBLK_F_FLUSH: tam32 = 1 << 9;
+küresel değişken vblk_ozellikler: tam32 = 0;
 
 // DMA taban (arm64 değeri): SABİT identity-map RAM (0x43000000 = 1124073472). EL0
 // (0x42000000) üstü, heap (~0x41xxxxxx) üstü, 128MB+ RAM'de backed, kdl_mmu Normal-WB.
@@ -92,11 +97,13 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y32(base + VM_STATUS, 0);          // reset
     vblk_y32(base + VM_STATUS, 1);          // ACK
     vblk_y32(base + VM_STATUS, 3);          // ACK|DRIVER
-    // Feature: yalnız bit32 (VERSION_1). düşük feature yok.
+    // VERSION_1 ve aygıtın sunduğu salt okunur / flush özellikleri.
+    vblk_y32(base + VM_DEV_FEAT_SEL, 0);
+    vblk_ozellikler=vblk_o32(base + VM_DEV_FEAT)&(VBLK_F_RO|VBLK_F_FLUSH);
     vblk_y32(base + VM_DRV_FEAT_SEL, 1);
     vblk_y32(base + VM_DRV_FEAT, 1);
     vblk_y32(base + VM_DRV_FEAT_SEL, 0);
-    vblk_y32(base + VM_DRV_FEAT, 0);
+    vblk_y32(base + VM_DRV_FEAT, vblk_ozellikler);
     vblk_y32(base + VM_STATUS, 11);         // ACK|DRIVER|FEAT_OK (1|2|8)
     eğer (vblk_o32(base + VM_STATUS) & 8) == 0 { ver 0 - 2; }
     vblk_y32(base + VM_QUEUE_SEL, 0);
@@ -159,6 +166,7 @@ sabit DO_STATUS: tam64 = 784;
         spin = spin + 1;
         eğer spin > 100000000 { ver 0 - 4; }
     }
+    vblk_dsb();
     eğer vblk_o8(vblk_dma + DO_STATUS) != (0 olarak dtam8) { ver 0 - 5; }
     ver 0;
 }
@@ -171,6 +179,18 @@ sabit DO_STATUS: tam64 = 784;
 
 // vq_data'daki (caller vblk_data_yaz ile doldurur) 512 baytı `sektor`e YAZ (kalıcı). 0=ok.
 çıplak işlev vblk_yaz(base: tam64, sektor: tam64) -> tam32 {
+    eğer vblk_salt_okunur() { ver -6; }
     vblk_zincir(sektor, 1, 0);              // type=OUT, veri cihaz-OKUR
+    ver vblk_gonder(base);
+}
+
+
+çıplak işlev vblk_salt_okunur() -> mantıksal { ver (vblk_ozellikler&VBLK_F_RO)!=0; }
+
+çıplak işlev vblk_flush(base: tam64) -> tam32 {
+    eğer (vblk_ozellikler&VBLK_F_FLUSH)==0 { ver 0; }
+    // FLUSH yalnız başlık ve durum tanımlayıcılarını kullanır.
+    vblk_zincir(0,4,0);
+    vblk_y16(vblk_dma+DO_DESC+14,2 olarak dtam16);
     ver vblk_gonder(base);
 }

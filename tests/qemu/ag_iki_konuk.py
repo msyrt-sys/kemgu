@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import hashlib
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from calisma_dizini import calisma_dizini
 
@@ -129,6 +130,12 @@ def x86(kok,arp_kapali=False):
     sol={'sunucu.elf':(kok/'sunucu.elf').read_bytes(),'alicix.elf':(kok/'alicix.elf').read_bytes(),
          'nc.elf':(kok/'nc.elf').read_bytes(),'hesapla.elf':paket,'paketler.txt':bildirim,'iz.bin':veri}
     sag={ad+'.elf':(kok/(ad+'.elf')).read_bytes() for ad in ('indir','nc','paket','tftp','ping')}
+    if not arp_kapali:
+        sohbet = kok/'sohbet.elf'
+        subprocess.run(['python3','tests/qemu/surec_elf.py',sohbet,'--kaynak','test/kullanici/sohbet.kem'],
+                       check=True)
+        sol['sohbet.elf']=sohbet.read_bytes()
+        sag['sohbet.elf']=sol['sohbet.elf']
     sol_disk=imajlar(a,{} if arp_kapali else sol)
     sag_disk=imajlar(b,sag)
     with calisma_dizini(prefix='kem-iki-') as tmp:
@@ -175,6 +182,8 @@ def x86(kok,arp_kapali=False):
                 assert b'TFTP tamam 4099' in komut(d,'tftp gonder 192.0.2.1 iz.bin iz.bin')
                 isaret(c,i,b'TFTP alici sonuc 4099')
                 isaret(c,i,b'KABUK_HAZIR\n')
+                from dalga27_sohbet_kahin import degisim
+                degisim(c,d)
                 for k in (c,d): komut(k,'sync')
                 son=[(k.heap(),k.bos_cerceve()) for k in (c,d)]
                 assert [v[1] for v in once]==[v[1] for v in son]

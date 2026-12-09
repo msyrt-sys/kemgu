@@ -8,7 +8,7 @@ from pathlib import Path
 from kapi_haritasi import (
     BELGE_KAPILARI,
     KOK,
-    TABLO,
+    harita_oku,
     harita_metni,
     kaynak_grafi,
     surucu_kapilari,
@@ -53,7 +53,7 @@ def git_ornegi():
 
 def main():
     git_ornegi()
-    metin = TABLO.read_text(encoding="utf-8")
+    metin = harita_oku()
     kurallar = kurallari_oku(metin)
 
     takim = onkosul_agaci(tarifleri_oku(KOK), "test_tumu")

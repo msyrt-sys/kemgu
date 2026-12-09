@@ -171,6 +171,11 @@ struct Dugum {
     DugumTipi tip;
     int satir;             /* 1'den baslar */
     int sutun;             /* 1'den baslar (UTF-8 byte konumu) */
+    /* [G48] Dugumun KAYNAK dosyasi ve metni (parser'in damgasi). Ice aktarilan
+     * modul govdesi ana programa splice edilir; tani konumu (satir/sutun) modulun
+     * kaynagindan gelir, dosya adi da ondan gelmeli. NULL = bilinmiyor (sentetik). */
+    const char *kaynak_dosya;
+    const char *kaynak_metin;
 
     /* Tek-gecis ad cozumu binding'i (yalniz ad-referansi dugumlerinde
      * dolu). cozum_modul_onek COZUM_MODUL_UYESI icin "m1.m2" formatinda
@@ -641,6 +646,8 @@ const char *operator_adi(Operator op);
 /* Generic dugum olusturucu (arena_ayir_sifir kullanir).
  * Tip + konum doldurur; veri alanini cagiran kendi doldurur. */
 Dugum *dugum_olustur(Arena *a, DugumTipi tip, int satir, int sutun);
+/* [G48] Sonraki dugum_olustur cagrilarinin damgalayacagi kaynak (NULL = damga yok). */
+void ast_kaynak_ayarla(const char *dosya, const char *metin);
 
 /* String'i arena'ya kopyala + null-terminate. NULL veya 0 uzunluk -> NULL. */
 char *ast_string_kopyala(Arena *a, const char *kaynak, int uzunluk);

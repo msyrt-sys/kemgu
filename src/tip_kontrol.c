@@ -1139,7 +1139,10 @@ static void scope_lineer_kapanis_check(TipKontrol *tk, Scope *s) {
             const char *ipucu = (sem->tip->kategori == TIP_YETKI)
                 ? "geri_al(y) veya I/O cagrisi ile tuketin"
                 : "kullan(...) veya imha(...) ile tuketin";
-            hata_raporla(tk->dosya_adi, tk->kaynak,
+            /* [G48] tanim dugumu modulden geldiyse konum onun dosyasinda */
+            const Dugum *td = sem->ast_dugumu;
+            hata_raporla(td && td->kaynak_dosya ? td->kaynak_dosya : tk->dosya_adi,
+                         td && td->kaynak_dosya ? td->kaynak_metin : tk->kaynak,
                          sem->satir, sem->sutun, kod, mesaj, ipucu);
         }
     }
@@ -1149,7 +1152,10 @@ void tip_hata(TipKontrol *tk, const Dugum *d,
               const char *kod, const char *mesaj) {
     if (!tk || !d) return;
     tk->hata_sayisi++;
-    hata_raporla(tk->dosya_adi, tk->kaynak,
+    /* [G48] ice aktarilan modul govdesinin tanisi MODULUN dosyasiyla (satir/sutun
+     * zaten onun kaynagindan; eskiden ana dosyanin adiyla basiliyordu). */
+    hata_raporla(d->kaynak_dosya ? d->kaynak_dosya : tk->dosya_adi,
+                 d->kaynak_dosya ? d->kaynak_metin : tk->kaynak,
                  d->satir, d->sutun, kod, mesaj, NULL);
 }
 
