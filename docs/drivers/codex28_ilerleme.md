@@ -45,3 +45,15 @@
 - Bitiş çağrısı kaldırılınca iki konuk da arka plan uygulamasının
   çıktısını verdi ancak bildirim gelmedi. Seri kâhini iki turda
   15 saniye sınırında kırmızıya döndü.
+
+## 5. Sekme tamamlama
+
+- Yerleşik komutlar, çalıştırılabilir dosya adları, takmalar ve betik
+  işlevleri komut konumunda tamamlanır. Göreli ve mutlak yolda dizin
+  ekleri korunur, çoklu eşleşmeler listelenir. FAT ve RAM ad eşlemesi
+  dosya sistemiyle aynı harf kurallarını kullanır.
+- İki derleyicinin OVMF kabuk14 kapısında yerleşik dışı `merhaba`,
+  `NOTLAR/`, UTF-8 dosya adı, çoklu aday ve eşleşmesiz giriş
+  QMP klavyesi ve ekran kâhiniyle doğrulandı.
+- Dizin sonuna eğik çizgi eklenmeyen sabotaj iki turda da
+  `echo NOTLAR/` ekran denetiminde yakalandı.

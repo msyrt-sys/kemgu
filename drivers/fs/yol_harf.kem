@@ -22,6 +22,9 @@ işlev fat_alt(k: tam32) -> tam32 {
         _ => { eğer k >= 65 ve k <= 90 { ver k+32; } ver k; }
     }
 }
+genel işlev yol_bilesen_kod_esit(a: tam32,b: tam32) -> mantıksal {
+    ver fat_alt(a)==fat_alt(b);
+}
 genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
     eğer metin_esit(a,b) { ver doğru; }
     değişken x: Dizi<tam32> = utf8_coz(a);
@@ -29,7 +32,7 @@ genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
     eğer dizi_boyut(x) != dizi_boyut(y) { ver yanlış; }
     değişken i: tam32 = 0;
     iken i < dizi_boyut(x) {
-        eğer fat_alt(dizi_al(x,i)) != fat_alt(dizi_al(y,i)) { ver yanlış; }
+        eğer değil yol_bilesen_kod_esit(dizi_al(x,i),dizi_al(y,i)) { ver yanlış; }
         i=i+1;
     }
     ver doğru;

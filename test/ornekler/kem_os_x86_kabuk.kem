@@ -38,7 +38,7 @@ kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
 kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
-kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
+kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
 // Bare-metal xHCI + BOT: FAT32 metadata'sı ve dosya sektörleri ayrı okunur.
 // Python kâhini: tests/qemu/fat_yazici.py; 1300 bayt, üç küme.
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris, xhci_uc_halkasi };
@@ -1440,12 +1440,7 @@ işlev kd_adaylar(d: &değişken KabukDisk,yol: metin) -> sonuç<Dizi<DizinGirdi
         } }
     } }
 }
-işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin> {
-    değişken i: tam32 = 0;
-    iken i < metin_uzunluk(ad) { eğer metin_bayt(ad,i) == 47 { ver tamam(ad); } i=i+1; }
-    değişken dosya: metin = ad;
-    değişken n: tam32 = metin_uzunluk(ad);
-    eğer n < 4 veya değil bm_esit(metin_kes(ad,n-4,4),".elf") { dosya=metin_birlestir(ad,".elf"); }
+işlev ks_program_dizinleri(d: &değişken KabukDisk) -> Dizi<metin> {
     değişken yollar: Dizi<metin> = ["/bin"];
     eğer d.kok >= 0 {
         değişken kok: KabukBag = dizi_al(d.baglar,d.kok);
@@ -1460,6 +1455,15 @@ işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin>
             eğer baska { dizi_ekle(yollar,metin_birlestir(k.kayit.ad,"/bin")); }
         }
     }
+    ver yollar;
+}
+işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin> {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(ad) { eğer metin_bayt(ad,i) == 47 { ver tamam(ad); } i=i+1; }
+    değişken dosya: metin = ad;
+    değişken n: tam32 = metin_uzunluk(ad);
+    eğer n < 4 veya değil bm_esit(metin_kes(ad,n-4,4),".elf") { dosya=metin_birlestir(ad,".elf"); }
+    değişken yollar: Dizi<metin> = ks_program_dizinleri(d);
     için yol: yollar {
         eşleş kd_adaylar(d,yol) { hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
             tamam(xs) => { için g: xs { eğer değil g.dizin_mi ve yol_bilesen_esit(g.ad,dosya) {
@@ -1484,7 +1488,42 @@ işlev kd_komut_satirlari() -> Dizi<metin> {
     eğer i>0 { dizi_ekle(xs,satir); }
     ver xs;
 }
-işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
+işlev kd_tab_ekle(xs: Dizi<metin>,ad: metin) {
+    için once: xs { eğer bm_esit(once,ad) { ver; } }
+    dizi_ekle(xs,ad);
+}
+işlev kd_tab_komut(d: &değişken KabukDisk,p: &KsKabukSureci) -> Dizi<metin> {
+    değişken xs: Dizi<metin> = [];
+    için k: kb_yardim_tablosu() { kd_tab_ekle(xs,k.ad); }
+    için k: p.takmalar { kd_tab_ekle(xs,k.ad); }
+    için k: p.islevler { kd_tab_ekle(xs,k.ad); }
+    için yol: ks_program_dizinleri(d) {
+        eşleş kd_adaylar(d,yol) { hata(e) => { } tamam(gs) => {
+            için g: gs {
+                değişken n: tam32 = metin_uzunluk(g.ad);
+                eğer değil g.dizin_mi ve n>4 ve bm_esit(metin_kes(g.ad,n-4,4),".elf") {
+                    kd_tab_ekle(xs,metin_kes(g.ad,0,n-4));
+                }
+            }
+        } }
+    }
+    ver xs;
+}
+işlev kd_tab_baglar(d: &değişken KabukDisk,dir: metin) -> Dizi<metin> {
+    değişken xs: Dizi<metin> = [];
+    değişken n: tam32 = metin_uzunluk(dir);
+    için k: d.baglar {
+        değişken ad: metin = k.kayit.ad;
+        değişken boy: tam32 = metin_uzunluk(ad);
+        eğer boy>n+1 ve metin_bayt(ad,n)==47 ve bm_esit(metin_kes(ad,0,n),dir) {
+            eğer kd_hub_bagli(d,k.indeks) {
+                kd_tab_ekle(xs,metin_birlestir(metin_kes(ad,n+1,boy-n-1),"/"));
+            }
+        }
+    }
+    ver xs;
+}
+işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
     değişken bas: tam32 = s.imlec;
     iken bas > 0 ve dizi_al(s.kodlar,bas-1) != 32 { bas=bas-1; }
     değişken ayr: tam32 = s.imlec;
@@ -1493,31 +1532,37 @@ işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonu�
     iken i < ayr { dizi_ekle(diz,dizi_al(s.kodlar,i)); i=i+1; }
     değişken dir: metin = d.cwd;
     eğer dizi_boyut(diz) > 0 { eşleş kd_mutlak(d.cwd,utf8_kodla(diz)) { hata(e) => { ver hata(e); } tamam(y) => { dir=y; } } }
+    değişken duyarsiz: mantıksal = yanlış;
     değişken adlar: Dizi<metin> = [];
-    eğer bas==0 ve ayr==0 {
-        için sat: kd_komut_satirlari() {
-            değişken j: tam32=0;
-            iken j<metin_uzunluk(sat) {
-                değişken basla: tam32=j;
-                iken j<metin_uzunluk(sat) ve metin_bayt(sat,j)!=32 { j=j+1; }
-                dizi_ekle(adlar,metin_kes(sat,basla,j-basla)); j=j+1;
-            }
-        }
-    } değilse eğer bm_esit(dir,"/diskler") {
-        için k: d.baglar { eğer değil bm_esit(k.kayit.ad,"/ram") ve kd_hub_bagli(d,k.indeks) { dizi_ekle(adlar,metin_birlestir(metin_kes(k.kayit.ad,9,metin_uzunluk(k.kayit.ad)-9),"/")); } }
-    } değilse {
+    eğer bas==0 ve ayr==0 { adlar=kd_tab_komut(d,p); }
+    değilse eğer bm_esit(dir,"/diskler") veya bm_esit(dir,"/mnt") { adlar=kd_tab_baglar(d,dir); }
+    değilse {
+        eşleş kd_yol(d,dir) { hata(e) => { } tamam(y) => {
+            değişken bag: KabukBag = dizi_al(d.baglar,y.indeks);
+            eşleş bag.ext2 { hiç => { duyarsiz=doğru; } değer(v) => { } }
+        } }
         eşleş kd_adaylar(d,dir) { hata(e) => { ver hata(e); } tamam(xs) => {
             için g: xs { eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") {
                 değişken ad: metin = g.ad; eğer g.dizin_mi { ad=metin_birlestir(ad,"/"); } dizi_ekle(adlar,ad);
             } }
         } }
-        eğer bm_esit(dir,"/") { dizi_ekle(adlar,"diskler/"); }
+        eğer bm_esit(dir,"/") {
+            kd_tab_ekle(adlar,"diskler/");
+            eğer d.ram_bag>=0 { kd_tab_ekle(adlar,"ram/"); }
+            eğer dizi_boyut(kd_tab_baglar(d,"/mnt"))>0 { kd_tab_ekle(adlar,"mnt/"); }
+        }
     }
     değişken bulunan: Dizi<metin> = []; değişken ilk: Dizi<tam32> = [];
     değişken ortak: tam32 = 0; değişken on: tam32 = s.imlec-ayr;
     için ad: adlar {
         değişken kod: Dizi<tam32> = utf8_coz(ad); i=0;
-        iken i < on ve i < dizi_boyut(kod) ve dizi_al(s.kodlar,ayr+i) == dizi_al(kod,i) { i=i+1; }
+        değişken eslesiyor: mantıksal = doğru;
+        iken eslesiyor ve i<on ve i<dizi_boyut(kod) {
+            değişken a: tam32 = dizi_al(s.kodlar,ayr+i);
+            değişken b: tam32 = dizi_al(kod,i);
+            eslesiyor=a==b veya (duyarsiz ve yol_bilesen_kod_esit(a,b));
+            eğer eslesiyor { i=i+1; }
+        }
         eğer i == on {
             eğer dizi_boyut(bulunan) == 0 { ilk=kod; ortak=dizi_boyut(kod); }
             değilse { i=on; iken i < ortak ve i < dizi_boyut(kod) ve dizi_al(kod,i) == dizi_al(ilk,i) { i=i+1; } ortak=i; }
@@ -1528,8 +1573,11 @@ işlev kd_tab(d: &değişken KabukDisk,s: &değişken SatirDuzenleyici) -> sonu�
     eğer dizi_boyut(bulunan) > 1 { için ad: bulunan { ekran_cift_yaz(ad); } }
     eğer dizi_boyut(s.kodlar)+ortak-on > s.kod_siniri { ver hata("komut uzun"); }
     değişken yeni: Dizi<tam32> = []; i=0;
-    iken i < s.imlec { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
-    değişken j: tam32 = on; iken j < ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
+    değişken bas_yaz: tam32 = s.imlec;
+    değişken j: tam32 = on;
+    eğer dizi_boyut(bulunan)==1 { bas_yaz=ayr; j=0; }
+    iken i<bas_yaz { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; } iken j < ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
+    i=s.imlec;
     iken i < dizi_boyut(s.kodlar) { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
     s.kodlar=yeni; s.imlec=s.imlec+ortak-on; ver tamam(doğru);
 }
@@ -5032,7 +5080,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer değil ke_gecmis_tus(ke,satir,ham) {
             değişken o: TusOlayi=kt_satir(ham);
             eğer kd_tab_mi(o) ve değil satir_ariyor(satir) {
-                eşleş kd_tab(d,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
+                eşleş kd_tab(d,&p,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 ke_ciz(ke); ke_girdi(ke,satir);
             } değilse {
                 değişken onceki_gecmis: Dizi<metin> = satir.gecmis;
