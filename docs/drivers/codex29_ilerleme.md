@@ -119,6 +119,16 @@
 - Daire yarıçapı 17 yerine 16 piksel olunca iki ekran kapısı kırmızıya
   döndü. Kaynak geri alındı ve iki normal tur geçti.
 
+## Ara tam takım 10
+
+- `make -j10 --output-sync=target test_tumu_olcum` rc 2. 241 kapı,
+  22 dk 32 sn. Kırmızı kapılar `calistir_kapi_yuzey` ve
+  `calistir_kapi_secici`. Yeni ses sürücüsü için üretilen iki
+  kapı haritası eskiydi.
+- Haritalar güncellendi. İki kapı bir sonraki hedefli koşumda geçti.
+  Tam takım sabit bir çalışma ağacında, erişimi yalnız yerel
+  loopback olan ağ ad alanında koştu.
+
 ## 11. BMP görüntüleme
 
 - `baslat goster dosya.bmp` BMP'yi satır satır okur. 24 ve 32 bit,
@@ -175,6 +185,13 @@
   doğruladı.
 - Desen eşleşmesi zorla kapatılınca iki kâhin ilk kolun beklenen
   çıktısını alamadı. Kaynak geri alındı.
+
+## Ara tam takım 15
+
+- `make -j10 --output-sync=target test_tumu_olcum` rc 2, 241 kapı, 39 dk 57 sn.
+- Kırmızı kapılar `calistir_bm_x86_acilis_suresi`, `calistir_bm_x86_ntp`, `calistir_bm_x86_smp_bellek`, `calistir_kapi_yuzey`, `calistir_x86_erken_gop`.
+- Yüzey kapısındaki işlem fikstürü kâhinin içinde üretilmeye taşındı.
+  Hedefli yüzey ve seçici denetimleri geçti.
 
 ## 16. ARM ext2 yazma, gzip ve tar
 
@@ -237,16 +254,6 @@ Davranış sabotajları C ve self-host QEMU kâhinlerinde kırmızıya
 döndü. Bölüm 18'de değişen kaynak kılavuzdu. Her denemeden sonra
 kaynak geri alındı.
 
-## Ara tam takım 10
-
-- `make -j10 --output-sync=target test_tumu_olcum` rc 2. 241 kapı,
-  22 dk 32 sn. Kırmızı kapılar `calistir_kapi_yuzey` ve
-  `calistir_kapi_secici`. Yeni ses sürücüsü için üretilen iki
-  kapı haritası eskiydi.
-- Haritalar güncellendi. İki kapı bir sonraki hedefli koşumda geçti.
-  Tam takım sabit bir çalışma ağacında, erişimi yalnız yerel
-  loopback olan ağ ad alanında koştu.
-
 ## Ek 1 ve 20. bölüm — IPv6 DNS
 
 - `cozumle6 ad DNS-adresi` bağlantı-yerel IPv6 DNS eşine AAAA
@@ -256,6 +263,13 @@ kaynak geri alındı.
   doğruladı. Kâhin UDP sağlamasını pcap'ten okudu.
 - İşlem kimliği denetimi kaldırılınca iki konuk yanlış kimlikle
   gönderilen `2001:db8::dead` yanıtını kabul etti. Kaynak geri alındı.
+
+## Ara tam takım 20
+
+- `make -j10 --output-sync=target test_tumu_olcum` rc 2, 241 kapı, 35 dk 05 sn.
+- Kırmızı kapılar `calistir_arm_smp`, `calistir_arm_smp_kilit`, `calistir_arm_zaman_orani`, `calistir_bm_x86_ps2_irq_self`.
+- Kırmızı ölçüm kapıları tek hedefli olarak yeniden sınandı.
+  Tekrar sonuçları bulgular dosyasındadır.
 
 ## Ek 2. USB fare ile ciz
 
