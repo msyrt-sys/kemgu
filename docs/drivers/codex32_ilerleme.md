@@ -35,3 +35,21 @@
   sınadı. ChatGPT köprüsü 201 testle geçti.
 - Hızlı yeniden iletimin SACK sınırı kaldırılınca birim kapısı C'de
   çıkış 5 verdi. Kaynak geri alındı ve iki derleyicide kapı geçti.
+
+## 3. Reno ve bağlantı telemetrisi
+
+- `ag tcp liste` ve `ag tcp <yuva>` portları, tıkanıklık penceresini,
+  eşiği, uçuşu ve yeniden iletim sayısını gösteriyor. Yardım ve kullanıcı
+  kılavuzu iki çağrıyı açıklıyor.
+- Üç kopya ACK hızlı yeniden iletimi planlıyor. Pencere ve eşik,
+  yeniden iletim gerçekten hazırlanırken değişiyor. Aynı gruptaki
+  birikimli ACK planı iptal ederse yavaş başlangıç devam ediyor.
+  Aynı kesitin sonraki zaman aşımlarında ilk eşik korunuyor.
+- `calistir_bm_x86_tcp_secenek` iki derleyicide `cwnd` değerini
+  14.600 → 16.060, eşiği 65.535 ve tekrar sayısını 0 ölçtü.
+  Önceki davranışla iki konukta pencere ve eşik hatalı olarak 2.920
+  bayta düşüyordu. Boş yuva hata verdi.
+- Birim kapısı yavaş başlangıcı, 256 → 384 bayt toplamsal artışı,
+  hızlı yeniden iletimi ve zaman aşımını doğruladı. Eşiği dördüncü
+  kopya ACK'ye kaydıran sabotaj birim kapısını çıkış 5 ile durdurdu.
+  Kaynak geri alındı. SACK pcap kapısı iki derleyicide yeniden geçti.

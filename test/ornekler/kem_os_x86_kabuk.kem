@@ -3422,6 +3422,21 @@ işlev ag_tcp_adim() {
 işlev ag_tcp_sayac_satir() -> metin {
     güvensiz { ver kd_tamsayi(kd_tamsayi(kd_tamsayi("TCP tekrar red hata",ag_tcp_tekrar),ag_tcp_red),ag_tcp_rst); }
 }
+işlev ag_tcp_baglanti_yaz(i: tam32) -> mantıksal {
+    güvensiz {
+        eğer i<0 veya i>=ag_tcp_yuva_sayisi veya ag_tcp_alan==0 { ver yanlış; }
+        değişken k: tam64=ag_tcp_yuva(i);
+        eğer kem_mmio_oku32(k+576)==0 { ver yanlış; }
+        değişken p: *TcpBag=k olarak *TcpBag;
+        değişken s: TcpBag=*p;
+        değişken satir: metin=kd_tamsayi("TCP yuva yerel uzak cwnd esik ucus tekrar",(i+1) olarak tam64);
+        satir=kd_tamsayi(kd_tamsayi(satir,s.port olarak tam64),s.es_port olarak tam64);
+        satir=kd_tamsayi(kd_tamsayi(satir,s.cwnd olarak tam64),s.esik olarak tam64);
+        satir=kd_tamsayi(kd_tamsayi(satir,s.tx_ucus olarak tam64),s.yeniden);
+        ekran_cift_yaz(satir);
+        ver doğru;
+    }
+}
 işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
     güvensiz {
         eğer bm_esit(arg,"tcp sayac") { ekran_cift_yaz(ag_tcp_sayac_satir()); ver tamam(doğru); }
@@ -3442,6 +3457,16 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
             ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(kd_tamsayi("TCP yazilan okunan hata kapanan",ag_tcp_yazilan),ag_tcp_okunan),ag_tcp_veri_hatasi),ag_tcp_bitti));
             ver tamam(doğru);
         }
+        eğer bm_esit(arg,"tcp liste") {
+            değişken i: tam32=0;
+            değişken adet: tam32=0;
+            iken i<ag_tcp_yuva_sayisi {
+                eğer ag_tcp_baglanti_yaz(i) { adet=adet+1; }
+                i=i+1;
+            }
+            eğer adet==0 { ekran_cift_yaz("TCP baglanti yok"); }
+            ver tamam(doğru);
+        }
         eğer bm_esit(kd_bas(arg,9),"tcp bagla") {
             değişken ip: tam64 = ag_ip_oku(kd_kalan(arg,9)); değişken l: *AgL3 = ag_l3_alan olarak *AgL3; değişken yer: tam64 = (*l).ip;
             eğer ip<=0 { ver hata("TCP hedef adresi"); }
@@ -3453,7 +3478,12 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
             eğer ag_tcp_ac(yer,ip,49152+(ag_tcp_kim%16384) olarak tam32,9001,2,doğru)==0 { ver hata("TCP tablosu dolu"); }
             ekran_cift_yaz("TCP baglanti basladi"); ver tamam(doğru);
         }
-        ver hata("ag tcp dinle/bagla/durum");
+        değişken yuva: tam64=kd_sayi_arg(kd_kalan(arg,3));
+        eğer yuva>=1 ve yuva<=(ag_tcp_yuva_sayisi olarak tam64) {
+            eğer ag_tcp_baglanti_yaz((yuva-1) olarak tam32) { ver tamam(doğru); }
+            ver hata("TCP baglanti yok");
+        }
+        ver hata("ag tcp dinle/bagla/durum/liste/<yuva>");
     }
 }
 

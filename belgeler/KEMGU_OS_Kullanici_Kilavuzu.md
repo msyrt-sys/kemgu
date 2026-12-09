@@ -248,6 +248,18 @@ HTTP dizin listesi adları UTF-8 bayt sırasına göre gösterir.
 Yanıtın `Content-Type` alanı dosya uzantısına göre seçilir.
 
 `ag` alt komutları arayüzleri ve TCP durumunu gösterir.
+
+x86'da `ag tcp liste` etkin TCP yuvalarını yerel ve uzak portlarıyla
+listeler. `ag tcp <yuva>` seçilen bağlantının tıkanıklık penceresini
+(`cwnd`), yavaş başlangıç eşiğini ve uçuşta onay bekleyen baytları gösterir.
+Son sütun bağlantının yeniden iletim sayısıdır. Yuva numarası bağlantı
+kapandıktan sonra başka bir bağlantıya atanabilir.
+
+<!-- dalga32-kapi: tests/qemu/ag_tcp_secenek.py -->
+```text
+ag tcp liste
+ag tcp 1
+```
 `indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
 ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
 istemci kapısında sınanır.

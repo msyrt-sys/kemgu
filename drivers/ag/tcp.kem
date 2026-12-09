@@ -13,6 +13,7 @@ genel sabit TCP_KAPAT_BEKLE: tam32 = 7;
 genel sabit TCP_KAPANIYOR: tam32 = 8;
 genel sabit TCP_SON_ACK: tam32 = 9;
 genel sabit TCP_SURE_BEKLE: tam32 = 10;
+sabit TCP_CWND_TAVAN: tam32 = 1048576;
 genel yapı TcpBaslik {
     genel h: tam32; n: tam32; genel sp: tam32; genel dp: tam32; genel seq: tam64; genel ack: tam64; genel bayrak: tam32; genel pencere: tam32; genel mss: tam32; genel olcek: tam32; genel damga: tam64; genel yanki: tam64;
     sack_izin: mantıksal; sack_ofs: tam32; sack_adet: tam32;
@@ -163,21 +164,28 @@ işlev tcp_onay_ilerledi(s: &değişken TcpBag,ack: tam64,veri: tam32,ms: tam64)
             // Aynı RX grubunda gelen tam ACK, önceki kopya ACK isteğini de tüketir.
             s.kurtar=yanlış; s.hizli=yanlış; s.cwnd=s.esik;
         }
-    } değilse eğer veri>0 {
-        değişken al: tam32 = veri; eğer al>s.mss { al=s.mss; }
-        eğer s.cwnd<s.esik { s.cwnd=s.cwnd+al; }
-        değilse {
-            s.artis=s.artis+(veri olarak tam64);
-            eğer s.artis>=(s.cwnd olarak tam64) { s.artis=s.artis-(s.cwnd olarak tam64); s.cwnd=s.cwnd+s.mss; }
+    } değilse {
+        // Aynı alım grubunda ilerleyen ACK, henüz yollanmayan hızlı tekrarı iptal eder.
+        s.hizli=yanlış;
+        eğer veri>0 {
+            değişken al: tam32 = veri; eğer al>s.mss { al=s.mss; }
+            eğer s.cwnd<s.esik { s.cwnd=s.cwnd+al; }
+            değilse {
+                s.artis=s.artis+(veri olarak tam64);
+                eğer s.artis>=(s.cwnd olarak tam64) { s.artis=s.artis-(s.cwnd olarak tam64); s.cwnd=s.cwnd+s.mss; }
+            }
         }
     }
-    eğer s.cwnd>1048576 { s.cwnd=1048576; }
+    eğer s.cwnd>TCP_CWND_TAVAN { s.cwnd=TCP_CWND_TAVAN; }
 }
 işlev tcp_kopya_onay(s: &değişken TcpBag) {
     s.yinelenen=s.yinelenen+1;
     eğer s.yinelenen==3 ve değil s.kurtar {
-        tcp_esik_indir(s); s.kurtar=doğru; s.kurtar_son=s.sonraki; s.cwnd=s.esik+3*s.mss; s.hizli=doğru;
-    } değilse eğer s.kurtar ve s.cwnd<1048576 { s.cwnd=s.cwnd+s.mss; }
+        s.hizli=doğru;
+    } değilse eğer s.kurtar {
+        s.cwnd=s.cwnd+s.mss;
+        eğer s.cwnd>TCP_CWND_TAVAN { s.cwnd=TCP_CWND_TAVAN; }
+    }
 }
 // Alım halkasında tek bir sıra dışı aralık tutulur. Ayrık ikinci aralık tekrar istenir.
 işlev tcp_ara_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32) {
@@ -351,12 +359,21 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
     değişken seq: tam64 = s.sonraki; değişken fl: tam32 = 16; değişken n: tam32 = 0;
     değişken ilerle: tam32 = 0;
     eğer s.una!=s.sonraki ve (s.hizli veya (s.alarm!=0 ve ms>=s.alarm)) {
+        eğer s.tx_ucus>0 ve kapasite<=sec_boy { ver 0; }
         eğer değil s.hizli {
             s.deneme=s.deneme+1; eğer s.deneme>=8 { s.durum=TCP_KAPALI; s.hata_kodu= -110; ver 0; }
-            tcp_esik_indir(s); s.cwnd=s.mss; s.kurtar=yanlış; s.yinelenen=0;
+            // Aynı kesit birden çok kez zaman aşımına uğrarsa ilk eşik korunur.
+            eğer s.deneme==1 { tcp_esik_indir(s); }
+            s.cwnd=s.mss; s.kurtar=yanlış; s.yinelenen=0;
             // Süre aşımında eşin önceki SACK verisini atmış olabileceğini varsay.
             s.sack_sol= -1;
             s.rto=s.rto*2; eğer s.rto>60000 { s.rto=60000; }
+        } değilse eğer değil s.kurtar ve s.tx_ucus>0 {
+            tcp_esik_indir(s); s.kurtar=doğru; s.kurtar_son=s.sonraki;
+            değişken kopya: tam32=s.yinelenen;
+            eğer kopya>TCP_CWND_TAVAN/s.mss { kopya=TCP_CWND_TAVAN/s.mss; }
+            s.cwnd=s.esik+kopya*s.mss;
+            eğer s.cwnd>TCP_CWND_TAVAN { s.cwnd=TCP_CWND_TAVAN; }
         }
         s.hizli=yanlış; s.alarm=ms+s.rto; seq=s.una; s.yeniden=s.yeniden+1;
         eğer s.durum==TCP_SYN_GITTI { fl=2; } değilse eğer s.durum==TCP_SYN_GELDI { fl=18; }

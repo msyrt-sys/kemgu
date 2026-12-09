@@ -4,6 +4,7 @@ import hashlib
 import heapq
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -226,6 +227,8 @@ def toplu_onay(w):
                 if g.tur==2054 and g.yuk[24:28]==KONUK_IP:
                     break
             es=TcpEs(hat,MAC)
+            c.run('ag tcp liste',b'TCP baglanti yok\n')
+            c.run('ag tcp 1',b'HATA TCP baglanti yok\n')
             c.run('ag tcp 64m',b'TCP 67108864\n')
             c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
             syn,_=es.al()
@@ -237,6 +240,8 @@ def toplu_onay(w):
             for i in range(4):
                 paket,yuk=es.al()
                 assert paket.sira==(bas+i*1460)&MASKE and len(yuk)==1460
+            onek=f'TCP yuva yerel uzak cwnd esik ucus tekrar 1 {port} 9001 '
+            c.run('ag tcp liste',(onek+f'14600 65535 {pencere} 0\n').encode())
             son=(bas+pencere)&MASKE
             once=c.sayi('ag_tcp_tekrar')
             # VM dururken ACK grubu yerel QEMU hattında kuyruklanır.
@@ -248,12 +253,17 @@ def toplu_onay(w):
             paket,yuk=es.al()
             assert (paket.sira,len(yuk))==(son,1460), (paket.sira,son,len(yuk))
             assert c.sayi('ag_tcp_tekrar')==once, 'tam ACK sonrasında eski yeniden iletim'
+            def pencere_oku(satir):
+                cikti=re.fullmatch(re.escape(onek)+r'16060 65535 (\d+) 0\n',satir.decode())
+                assert cikti and 1460<=int(cikti[1])<=pencere, satir
+            c.run('ag tcp 1',pencere_oku)
             c.shutdown()
         with pcap.open('rb') as f:
             akis=[v for v in pcap_kayitlari(f) if v.protokol==6 and port in (v.kaynak_port,v.hedef_port)]
         ack=[v.onay for v in akis if v.kaynak!=MAC and v.bayrak==16]
         assert ack==[bas,bas,bas,son], ack
         print('TCP TOPLU ACK OK üç kopya ve bir tam ACK, ardından yeni segment, tekrar 0',flush=True)
+        print('TCP RENO OK yavaş başlangıç cwnd 14600/16060, eşik 65535',flush=True)
 
 
 PROFIL_SAYACLARI = ('ag_tx_sayi','ag_rx_sayi','ag_tx_bildirim','ag_rx_bildirim','ag_profil_rx','ag_profil_tcp','ag_tcp_tekrar')
