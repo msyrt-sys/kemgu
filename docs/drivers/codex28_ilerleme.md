@@ -213,3 +213,11 @@
   Üretilen `yardim daha` metni iki x86 QEMU konuğunda doğrulandı.
 - Kılavuzdaki sayfalayıcı örneğinde dosya adı değiştirilince eşleme
   denetimi komutu kendi kâhininde bulamadı ve kırmızıya döndü.
+
+## 19. Sabotaj ve kapı envanteri
+
+- Dalga 28 sabotajları ve gözlenen sonuçlar
+  `belgeler/KEMGU_OS_Sabotaj_Envanteri.md` içinde.
+- Kapı-yüzey denetimi 1.686 KEMGU dosyasını kapsadı. Uyarı kapısı
+  40 C dosyasında sıfır uyarı, T045 taraması 900 dosyada sıfır
+  alan gizliliği ihlali verdi.

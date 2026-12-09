@@ -427,3 +427,29 @@ kullanın.
 | Ek 2 | Satır numarası sütununu sıfır genişliğe indir | İki derleyicide QMP görüntü karşılaştırması kırmızı |
 | Ek 3 | ext2 sembolik bağ çözümlemesini kapat | Göreli bağ okuması `ext2 okunabilir dosya degil` döndürdü |
 | Ek 4 | ARM HTTP gövdesinin her baytında bir biti değiştir | İki derleyicide konak FAT32 bayt kâhini farkı gördü |
+
+## Dalga 28
+
+Her C/self-host satırı ayrı derlenmiş iki QEMU konuğunun
+bozulan davranışa verdiği sonucu kaydeder.
+
+| Bölüm | Bozma | Kırmızı sonuç |
+|---|---|---|
+| 1 | Grup boş blok ve inode sayaçlarını güncelleme | C/self-host. `e2fsck -fn` grup farklarını bildirdi. |
+| 2 | Dizin taşımasında yeni üst dizinin bağ sayısını artırma | C/self-host. `e2fsck -fn` inode 16 bağ sayısını reddetti. |
+| 3 | Blok tükenmesinde ENOSPC eşlemesini kaldırma | C/self-host. ELF çıkış durumu 0 yerine 4. |
+| 4 | Arka plan bitiş bildirimini kaldırma | C/self-host. Uygulama yazdı, bildirim 15 sn içinde gelmedi. |
+| 5 | Dizin sonundaki eğik çizgiyi kaldırma | C/self-host. Ekran kâhini `NOTLAR/` göremedi. |
+| 6 | `-lt` karşılaştırmasını tersine çevirme | C/self-host. Beklenen `sayi-kucuk` satırı yok. |
+| 7 | Çocuk süreçten ortam vektörünü kaldırma | C/self-host. Torun süreçte beklenen değerler yok. |
+| 8 | USTAR okuma başlık sağlamasını kaldırma | C/self-host. Bozuk arşiv kabul edildi. |
+| 9 | gzip CRC32 karşılaştırmasını kaldırma | C/self-host. Bozuk CRC kabul edildi. |
+| 10 | USTAR yazma başlık sağlamasına bir ekleme | C/self-host. GNU tar çıkış 2. |
+| 11 | `saat esitle` yönlendirmesini kaldırma | C/self-host. Beklenen zaman aşımı yerine kullanım hatası. |
+| 12 | HTTP PUT sınırını 64 KiB yapma | C/self-host. Geçerli yükleme 413 döndürdü. |
+| 13 | UDP 9000 kaydını tablodan çıkarma | C/self-host. Tel dönüşü var, kayıt yok. |
+| 14 | ext2 sembolik bağlantı çözümünü kapatma | C/self-host. Göreli bağda içerik yerine hata. |
+| 15 | ARM hızlı açılış yolunu durdurma | C 118,36 ms, self-host 116,97 ms; sınır 40 ms. |
+| 16 | Geri tuşuna mevcut sayfayı yazdırma | C/self-host. İkinci sayfa yeniden yazıldı. |
+| 17 | CSV karşılaştırmasını tersine çevirme | C/self-host. Python csv sırası tutmadı. |
+| 18 | Örnekte kâhinde bulunmayan dosya adı | Kılavuz eşleme denetimi örneği reddetti. |
