@@ -67,6 +67,17 @@ işlev du_eslesme_sonu(t: &değişken DuTampon,p: tam32,kodlar: Dizi<tam32>,katl
         eğer k != hedef { ver -1; } yer=son;
     } ver yer;
 }
+genel yapı DuEslesme { genel bas: tam32; genel son: tam32; }
+genel işlev du_sonraki_eslesme(t: &değişken DuTampon,p: tam32,kodlar: Dizi<tam32>,katla: mantıksal) -> seçimlik<DuEslesme> {
+    eğer p<0 veya dizi_boyut(kodlar)==0 { ver hiç; }
+    değişken i: tam32=p;
+    iken i<t.boy {
+        değişken son: tam32=du_eslesme_sonu(t,i,kodlar,katla);
+        eğer son>i { ver değer(DuEslesme {bas:i,son:son}); }
+        i=du_ileri(t,i);
+    }
+    ver hiç;
+}
 genel işlev du_bul(t: &değişken DuTampon,aranan: metin,geri: mantıksal,katla: mantıksal) -> tam32 {
     değişken ks: Dizi<tam32> = utf8_coz(aranan); eğer dizi_boyut(ks) == 0 veya t.boy == 0 { ver -1; }
     değişken p: tam32 = t.yer;

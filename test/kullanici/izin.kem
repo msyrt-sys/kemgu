@@ -1,0 +1,11 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==1 { kag_satir("IZIN ELF"); ver 0; }
+    eğer argc!=2 { ver 2; }
+    değişken yol: metin=sis_argv(argv,1);
+    değişken okuma: tam64=sis_ac(yol,0);
+    değişken yazma: tam64=sis_ac(yol,1);
+    eğer okuma>=0 { sis_kapat(okuma); }
+    eğer yazma>=0 { sis_kapat(yazma); }
+    kag_satir(metin_birlestir(metin_birlestir(tam_metin(okuma)," "),tam_metin(yazma)));
+    ver 0;
+}

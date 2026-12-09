@@ -1,5 +1,5 @@
 kullan drivers::fs::ext4_htree::{ ext4_dx_yapraklar };
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_girdi_aranan };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_izin, ext2_girdi_aranan };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_baglanti };
 
 genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
@@ -63,6 +63,12 @@ işlev ext2_parcala(hedef: metin) -> sonuç<Dizi<metin>,metin> {
 
 genel işlev ext2_yol(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        s: Ext2Super,bilesenler: Dizi<metin>) -> sonuç<tam64,metin> {
+    değişken kok: Ext2Kimlik=Ext2Kimlik {uid:0,gid:0};
+    ver ext2_yol_izin(aygit,oku,s,bilesenler,kok);
+}
+
+genel işlev ext2_yol_izin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,bilesenler: Dizi<metin>,kimlik: Ext2Kimlik) -> sonuç<tam64,metin> {
     değişken kalan: Dizi<metin> = bilesenler;
     değişken atalar: Dizi<tam64> = [];
     değişken derin: tam32=0;
@@ -73,6 +79,7 @@ genel işlev ext2_yol(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi
         değişken ad: metin=dizi_al(kalan,j); j=j+1;
         eşleş ext2_inode_oku(aygit,oku,s,no) { hata(e) => { ver hata(e); } tamam(dugum) => {
             eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
+            eğer değil ext2_izin(dugum,kimlik,1) { ver hata("EACCES"); }
             eğer metin_esit(ad,"..") {
                 eğer derin>0 { derin=derin-1; no=dizi_al(atalar,derin); }
             } değilse eğer değil metin_esit(ad,".") {

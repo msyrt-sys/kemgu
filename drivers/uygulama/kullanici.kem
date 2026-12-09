@@ -1,0 +1,168 @@
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
+kullan drivers::uygulama::ozet::{ ozet_sha256 };
+
+genel sabit KULLANICI_SINIR: tam32 = 64;
+genel sabit KULLANICI_DOSYA_SINIR: tam32 = 25600;
+
+genel yapı Kullanici {
+    genel ad: metin;
+    genel uid: tam32;
+    genel gid: tam32;
+    genel ev: metin;
+    genel tuz: metin;
+    genel ozet: metin;
+}
+
+genel işlev kullanici_ad_gecerli(ad: metin) -> mantıksal {
+    eğer metin_uzunluk(ad)<1 veya metin_uzunluk(ad)>32 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(ad) {
+        değişken c: tam32=metin_bayt(ad,i) olarak tam32;
+        eğer değil ((c>=97 ve c<=122) veya (i>0 ve ((c>=48 ve c<=57) veya c==95))) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev kullanici_kimlik(s: metin) -> sonuç<tam32,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<1 veya n>5 veya (n>1 ve metin_bayt(s,0)==48) { ver hata("kullanici kimligi"); }
+    değişken i: tam32=0;
+    değişken v: tam32=0;
+    iken i<n {
+        değişken c: tam32=(metin_bayt(s,i) olarak tam32)-48;
+        eğer c<0 veya c>9 { ver hata("kullanici kimligi"); }
+        v=v*10+c; i=i+1;
+    }
+    eğer v>65535 { ver hata("kullanici kimligi"); }
+    ver tamam(v);
+}
+
+işlev kullanici_hex(s: metin,n: tam32) -> mantıksal {
+    eğer metin_uzunluk(s)!=n { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer değil ((c>=48 ve c<=57) veya (c>=97 ve c<=102)) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev kullanici_ev_gecerli(ev: metin) -> mantıksal {
+    eğer metin_uzunluk(ev)<1 veya metin_uzunluk(ev)>255 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(ev) {
+        değişken c: tam32=metin_bayt(ev,i) olarak tam32;
+        eğer (c>=0 ve c<33) veya c==58 veya c==127 { ver yanlış; }
+        i=i+1;
+    }
+    eşleş yol_bol(ev) {
+        hata(e)=>{ver yanlış;}
+        tamam(xs)=>{ver metin_esit(ev,yol_birlestir(xs));}
+    }
+}
+
+işlev kullanici_bayt_ekle(b: Dizi<dtam8>,s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+}
+
+genel işlev kullanici_parola_ozet(tuz: metin,parola: metin) -> metin {
+    değişken b: Dizi<dtam8> = [];
+    kullanici_bayt_ekle(b,tuz); kullanici_bayt_ekle(b,parola);
+    ver ozet_sha256(b);
+}
+
+genel işlev kullanici_parola_dogrula(k: Kullanici,parola: metin) -> mantıksal {
+    değişken ozet: metin=kullanici_parola_ozet(k.tuz,parola);
+    eğer metin_uzunluk(k.ozet)!=64 { ver yanlış; }
+    değişken fark: tam32=0;
+    değişken i: tam32=0;
+    iken i<64 {
+        fark=fark|((metin_bayt(ozet,i) olarak tam32)^(metin_bayt(k.ozet,i) olarak tam32));
+        i=i+1;
+    }
+    ver fark==0;
+}
+
+genel işlev kullanici_ara(xs: Dizi<Kullanici>,ad: metin) -> seçimlik<Kullanici> {
+    için x: xs { eğer metin_esit(x.ad,ad) { ver değer(x); } }
+    ver hiç;
+}
+
+genel işlev kullanici_ekle(xs: Dizi<Kullanici>,k: Kullanici) -> sonuç<mantıksal,metin> {
+    eğer değil kullanici_ad_gecerli(k.ad) veya değil kullanici_ev_gecerli(k.ev) veya
+        değil kullanici_hex(k.tuz,32) veya değil kullanici_hex(k.ozet,64) veya
+        k.uid<0 veya k.uid>65535 veya k.gid<0 veya k.gid>65535 { ver hata("kullanici kaydi"); }
+    için x: xs {
+        eğer metin_esit(x.ad,k.ad) veya x.uid==k.uid { ver hata("kullanici adi veya uid var"); }
+        eğer metin_esit(x.tuz,k.tuz) { ver hata("kullanici tuzu var"); }
+    }
+    eğer dizi_boyut(xs)>=KULLANICI_SINIR { ver hata("kullanici sayisi siniri"); }
+    dizi_ekle(xs,k);
+    ver tamam(doğru);
+}
+
+işlev kullanici_satir(s: metin) -> sonuç<Kullanici,metin> {
+    değişken alan: Dizi<metin> = [];
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        eğer metin_bayt(s,i)==58 { dizi_ekle(alan,metin_kes(s,bas,i-bas)); bas=i+1; }
+        i=i+1;
+    }
+    dizi_ekle(alan,metin_kes(s,bas,i-bas));
+    eğer dizi_boyut(alan)!=6 { ver hata("kullanici kaydi"); }
+    değişken uid: tam32=0;
+    değişken gid: tam32=0;
+    eşleş kullanici_kimlik(dizi_al(alan,1)) { hata(e)=>{ver hata(e);} tamam(v)=>{uid=v;} }
+    eşleş kullanici_kimlik(dizi_al(alan,2)) { hata(e)=>{ver hata(e);} tamam(v)=>{gid=v;} }
+    ver tamam(Kullanici {ad:dizi_al(alan,0),uid:uid,gid:gid,ev:dizi_al(alan,3),tuz:dizi_al(alan,4),ozet:dizi_al(alan,5)});
+}
+
+genel işlev kullanici_coz(b: Dizi<dtam8>) -> sonuç<Dizi<Kullanici>,metin> {
+    değişken xs: Dizi<Kullanici> = [];
+    eğer dizi_boyut(b)>KULLANICI_DOSYA_SINIR { ver hata("kullanici dosyasi siniri"); }
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    için c: b {
+        eğer c==10 {
+            değişken n: tam32=i-bas;
+            değişken s: metin=utf8_kodla(utf8_bayt_coz(b,bas,n));
+            eğer metin_uzunluk(s)!=n { ver hata("kullanici kaydi UTF-8"); }
+            değişken j: tam32=0;
+            iken j<n {
+                eğer (metin_bayt(s,j) olarak dtam8)!=dizi_al(b,bas+j) { ver hata("kullanici kaydi UTF-8"); }
+                j=j+1;
+            }
+            eşleş kullanici_satir(s) {
+                hata(e)=>{ver hata(e);}
+                tamam(k)=>{eşleş kullanici_ekle(xs,k) { hata(e)=>{ver hata(e);} tamam(v)=>{} }}
+            }
+            bas=i+1;
+        } değilse eğer c<32 veya c==127 veya i-bas>=398 { ver hata("kullanici kaydi"); }
+        i=i+1;
+    }
+    eğer bas!=i { ver hata("kullanici dosyasi kesik"); }
+    ver tamam(xs);
+}
+
+genel işlev kullanici_acik(k: Kullanici,ayrac: metin) -> metin {
+    değişken s: metin=metin_birlestir(k.ad,ayrac);
+    s=metin_birlestir(metin_birlestir(s,tam_metin(k.uid olarak tam64)),ayrac);
+    s=metin_birlestir(metin_birlestir(s,tam_metin(k.gid olarak tam64)),ayrac);
+    ver metin_birlestir(s,k.ev);
+}
+
+genel işlev kullanici_kodla(xs: Dizi<Kullanici>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    için k: xs {
+        kullanici_bayt_ekle(b,kullanici_acik(k,":"));
+        kullanici_bayt_ekle(b,":"); kullanici_bayt_ekle(b,k.tuz);
+        kullanici_bayt_ekle(b,":"); kullanici_bayt_ekle(b,k.ozet);
+        dizi_ekle(b,10 olarak dtam8);
+    }
+    ver b;
+}

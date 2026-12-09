@@ -1,0 +1,16 @@
+kullan drivers::uygulama::yilan::{ Yilan, yilan_yeni, yilan_don, yilan_adim, yilan_hucre };
+
+işlev main() -> tam64 {
+    değişken y: Yilan=yilan_yeni();
+    eğer yilan_hucre(y,107)!=2 veya yilan_hucre(y,108)!=3 { ver 1; }
+    yilan_don(&değişken y,3); yilan_adim(&değişken y);
+    eğer y.skor!=1 veya yilan_hucre(y,108)!=2 veya yilan_hucre(y,105)!=1 { ver 2; }
+    yilan_don(&değişken y,0); yilan_adim(&değişken y);
+    yilan_don(&değişken y,1); yilan_adim(&değişken y);
+    eğer y.skor!=2 veya yilan_hucre(y,89)!=2 { ver 3; }
+    yilan_don(&değişken y,0); yilan_adim(&değişken y);
+    yilan_don(&değişken y,3); yilan_adim(&değişken y);
+    yilan_don(&değişken y,2); yilan_adim(&değişken y);
+    eğer değil y.bitti veya y.skor!=2 veya yilan_hucre(y,68)!=2 { ver 4; }
+    ver 0;
+}

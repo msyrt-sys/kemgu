@@ -1,0 +1,28 @@
+kullan drivers::ekran::resim::{ ResimKaynak, resim_kirp, resim_kucult, resim_bmp_yaz, resim_png_yaz };
+kullan drivers::ekran::bmp::{ bmp_coz, bmp_renk };
+kullan drivers::ekran::png::{ png_piksel };
+kullan test::ornekler::kem_os_resim::{ resim_png_coz };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_ascii, yaz_le32, yaz_le16 };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(62);
+    // Python struct: <2sI I I I ii HH I; 2x1, 24 bit, 8 bayt satır.
+    yaz_ascii(b,0,"BM"); yaz_le32(b,2,62); yaz_le32(b,10,54); yaz_le32(b,14,40);
+    yaz_le32(b,18,2); yaz_le32(b,22,1); yaz_le16(b,26,1); yaz_le16(b,28,24);
+    dizi_yaz(b,54,12 olarak dtam8); dizi_yaz(b,59,34 olarak dtam8);
+    eşleş bmp_coz(b) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken k: ResimKaynak=ResimKaynak::BitEslem(v);
+        eşleş resim_kirp(k,2,0,1,1) { hata(e)=>{} tamam(y)=>{ver 2;} }
+        eşleş resim_kirp(k,1,0,1,1) { hata(e)=>{ver 3;} tamam(y)=>{
+            eşleş resim_png_coz(resim_png_yaz(y)) { hata(e)=>{ver 4;} tamam(p)=>{
+                eğer png_piksel(p,0,0)!=0xff220000 { ver 5; }
+            } }
+        } }
+        eşleş resim_kucult(k,1,1) { hata(e)=>{ver 6;} tamam(y)=>{
+            eşleş bmp_coz(resim_bmp_yaz(y)) { hata(e)=>{ver 7;} tamam(p)=>{
+                eğer bmp_renk(p,0,0)!=12 { ver 8; }
+            } }
+        } }
+    } }
+    ver 0;
+}

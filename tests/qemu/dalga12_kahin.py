@@ -184,7 +184,7 @@ def sha(path):
 
 
 class Console:
-    def __init__(self, w, q, p, ser, *, disk="USB"):
+    def __init__(self, w, q, p, ser, *, disk="USB", acilis_cikti=b""):
         self.w, self.q, self.p, self.ser = w,q,p,ser
         try:
             boy=-1
@@ -208,7 +208,7 @@ class Console:
             raise AssertionError(metin or 'Açılışta seri çıktı YOK (firmware/EFI evresi; ilk bayt gelmedi): '+str(exc)) from exc
         assert start
         self.marker = b'KEMGU-OS kabuk v0\n'
-        self.expected = self.marker+(f'DISK {disk}\n'.encode() if disk else b'')+b'KABUK_HAZIR\n'
+        self.expected = self.marker+(f'DISK {disk}\n'.encode() if disk else b'')+acilis_cikti+b'KABUK_HAZIR\n'
         self.akis = self.expected.decode()
         assert self.output() == self.expected, self.output()
         schema = q.call('query-qmp-schema')

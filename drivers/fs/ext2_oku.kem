@@ -55,6 +55,15 @@ işlev ext2_blok_no(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<d
     }
 }
 
+genel işlev ext2_akis_bloku(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,i: Ext2Inode,sira: tam64) -> sonuç<tam64,metin> {
+    eğer i.kip!=0x8000 veya i.boyut<=0 veya sira<0 veya sira>(i.boyut-1)/(s.blok_boyu olarak tam64) { ver hata("ext2 okuma araligi"); }
+    eşleş ext2_blok_no(aygit,oku,s,i,sira) { hata(e)=>{ver hata(e);} tamam(blok)=>{
+        eğer blok!=0 ve (blok<s.ilk_blok veya blok>=s.blok_sayisi) { ver hata("ext2 blok aralik disi"); }
+        ver tamam(blok);
+    } }
+}
+
 işlev ext2_dosya_parcasi(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                             s: Ext2Super,i: Ext2Inode,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;

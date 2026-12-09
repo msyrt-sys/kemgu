@@ -490,3 +490,36 @@ geri alındı.
 | Ek 3 | Yazılan ZIP CRC32 değeri bir bit değişti | İki turda `unzip -tq` arşivi reddetti. |
 | Ek 4 | Konsol kopyalama işlemi panoyu boş bıraktı | İki turda panodan eklenen Türkçe metin eksik kaldı. |
 | Ek 5 | CSV sütun süzgecinin koşulu ters çevrildi | İki turda satırlar ve Python Decimal toplamları farklıydı. |
+
+## Dalga 31
+
+QEMU satırları C bootstrap ve öz derleyicinin ürettiği
+konuklarda ayrı ayrı kırmızı oldu. Sabotajlar ölçüm sonunda
+geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+|---|---|---|
+| 1 | Parola karma girdisinden tuz çıkarıldı | Python hashlib ile hesaplanan disk özeti farklıydı. |
+| 2 | Yanlış parola gecikmesi sıfırlandı | İki doğrulama 10 ms civarında tamamlandı ve 400 ms alt sınırını sağlayamadı. |
+| 3 | Ext2 kip maskesi denetimi kaldırıldı | Korunan dosya okundu. |
+| 4 | Yönetici günlük zamanı sıfıra sabitlendi | FAT denetim satırının zaman alanı geçersizdi. |
+| 5 | Yedek GPT başlık CRC'sinin bir biti çevrildi | Python iki başlıktan birinin CRC'sini reddetti. |
+| 6 | Ext2 boş blok sayacı bir artırıldı | e2fsck sayacı düzeltme tanısı verdi. |
+| 7 | İkinci RAID üyesine yazım kaldırıldı | Bağımsız ikinci disk imajı beklenen sektörle eşleşmedi. |
+| 8 | PNG yığın CRC denetimi kaldırıldı | Bozuk dosya GOP çizimine geçti. |
+| 9 | Kırpmada yatay başlangıç yok sayıldı | Python çıktı piksellerinde yanlış kaynak sütununu gördü. |
+| 10 | Betikte hata_durdur kipi açılmadı | İlk hatadan sonra atlanacak komut çalıştı. |
+| 11 | Zamanlanmış işin son tarihi şimdiki tike çekildi | Konak monoton saati komutun erken çalıştığını ölçtü. |
+| 12 | Sondan geçmiş seçimi son kayda sabitlendi | !-3 yanlış komutu yürüttü. |
+| 13 | Düzenleyicinin H tuşu eşleşmeyi değiştirdi | Atlanan satırın GOP pikselleri değişti. |
+| 14 | Yılanın skor artışı kaldırıldı | İlk yemden sonra sayı glifi beklenenle eşleşmedi. |
+| 15 | AC97 faz adımı iki katına çıktı | WAV FFT 750 Hz yerine 1500 Hz ölçtü. |
+| 16 | ARM DHCP sunucu cevabı kesildi | Yerel eş OFFER beklerken zaman aşımına uğradı. |
+| 17 | ARM arka plan işi uid 0 ile çalıştırıldı | Seri çıktı ada 1000 42 yerine ada 0 42 oldu. |
+| 18 | Kılavuz örneğinde nvme0, nvme99 yapıldı | Tam komut satırı ilgili QEMU kâhininde bulunamadı. |
+| 19 | Envanterin geçici kopyasından 16. satır çıkarıldı | Sıra denetimi eksik bölümü bildirdi. |
+| Ek 1 | Hesap kilidi eşiği beşten altıya çıkarıldı | Beş hatadan sonra doğru parola oturum açtı ve x86 ile ARM kâhinleri kırmızı oldu. |
+| Ek 2 | Paketli PNG palet indeksi sıfıra sabitlendi | İki GOP kâhini ilk paletli görüntünün piksellerini reddetti. |
+| Ek 3 | Arka planda kopyalanmış sektöre gelen yeni yazım hedeften çıkarıldı | İki QEMU turunda hedefte eski sektör kaldı. |
+| Ek 4 | Yılan rekor yazımı başarı koduna çevrildi | GOP rekoru çizse de iki bağımsız FAT okuyucusu boş skor kaydını reddetti. |
+| Ek 5 | Büyütülen ext2'nin grup boş blok sayacı bir artırıldı | İki e2fsck denetimi 7.925 kayıtlı bloğa karşı 7.924 blok saydı. |

@@ -134,6 +134,14 @@ Esc önceki taslağı ve imleci geri getirir.
 `geçmiş` x86 kabuğunda tutulan komutları eskiden yeniye numaralandırır.
 `!1` o anki listenin ilk komutunu yürütür. Tekrar edilen komut geçmişte
 özgün metniyle görünür.
+`!-3` en sondan üçüncü komutu yürütür. `gecmis ara` metin
+eşleşmelerini listedeki numaralarıyla gösterir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+gecmis ara merhaba
+!-3
+```
 
 x86 ekranında aşağıdaki komut düzenleyiciyi açar.
 `Ctrl+Insert` geçerli satırı varsa satır sonuyla birlikte
@@ -196,6 +204,15 @@ Her açılışta aynı düzeni seçmek için ilgili komutu
 `takma gun=echo` ile tanımlanan kısayol, `gun merhaba`
 komutunda `echo merhaba` olarak açılır. `takma` tanımları
 listeler. Kalıcı tanımı `/ev/.kabukrc` dosyasına ekleyin.
+Tanımda `$1`–`$9` verilen konumlardaki argümanları, `$#`
+argüman sayısını alır. Yer tutuculu tanımlar yalnız seçilen
+argümanları geçirir. Eksik konum boş metne açılır.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+takma ters=echo $# $2 $1
+ters ilk son
+```
 
 x86 düzenleyicisi `.kem` dosyalarında anahtar kelimeleri
 renkli gösterir. `baslat bul --sinir 1 -i ağaç a.txt b.txt`
@@ -330,6 +347,59 @@ echo son >> YON.TXT
 cat < YON.TXT | kedi | cat
 duzenle GIRDI/ESKI.TXT
 calistir -e GIRDI/AKIS.KS iki uc
+```
+
+### ARM sanal konsolları, ISO ve ağ
+
+PL011 isteminde `konsol sec 1`–`konsol sec 4` ayrı çalışma
+dizini ve ortam taşıyan konsolları seçer. RAMFB takılıysa
+önceki konsolun ekranı ve imleci de geri yüklenir.
+`bagla iso` ARM'da 512 baytlık VirtIO bölümünden 2048
+baytlık ISO9660 bloklarını salt okunur açar. `arsiv` hem ZIP
+çıkarabilir hem de yeni ZIP yazabilir.
+
+ARM'da DHCP istemcisini açıkça başlatabilir veya bir IPv4
+ağ komutuyla ilk kirayı alabilirsiniz. Sunucu için önce
+statik adres verin. DHCP havuzu ilk adresten başlayarak 16
+adres tutar. DNS sunucusu A ve AAAA kayıtlarını dosyadan okur.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_parite_kahin.py -->
+```text
+konsol sec 2
+konsol listele
+bagla iso virtio0p3 /mnt/cd
+arsiv liste /ev/VERI/IN.ZIP
+arsiv olustur CIKTI.ZIP --deflate PARCA.TXT
+ag ayarla 192.0.2.2/24 0.0.0.0
+ag dhcp sunucu 192.0.2.40 8
+ag dns sunucu /ev/VERI/DNS.TXT
+ag dhcp istemci
+cozumle kontrol.test
+```
+
+### ARM oturumu ve ext2 izinleri
+
+Veri bölümünde `/sistem/kullanicilar` varsa ARM seri kabuğu
+giriş bekler. PL011 parola baytlarını ekrana veya seri
+çıktıya yazmaz. Arka plan kabuk işleri başlatanın uid/gid
+değerleriyle devam eder. Çıkış bekleyen işleri ve konsol
+ekranlarını temizler.
+
+Yönetici grubundaki hesap `yonetici` ile tek bir desteklenen
+komutu yükseltebilir. ARM denetim günlüğü zamanı genel
+sayacın saniye değeriyle yazar. Ext2 dosya işlemleri ve
+`calistir` betikleri sahibin, grubun ve diğerlerinin izinlerini
+uygular.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_kullanici_kahin.py -->
+```text
+giris yon
+yonetici kullanici listele
+yonetici kullanici ekle eda 1050 42 /ev
+yonetici bagla ext2-rw virtio0p3 /mnt/veri
+kip 640 /mnt/veri/ortak/yeni
+calistir /mnt/veri/is.ks
+cikis
 ```
 
 ## Dalga 27 kabuk örnekleri
@@ -659,8 +729,12 @@ bagla ext2 nvme0p1 /mnt/ses
 cal /mnt/ses/iyi.wav 75
 ```
 
-`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder. `goster` 24 ve
-32 bit BMP'yi açar. Ok tuşları görüntüyü kaydırır, Q çıkış yapar.
+`ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder.
+`goster` 24 veya 32 bit BMP ile RGB, gri tonlamalı ve paletli PNG açar.
+RGB ve gri tonlamalı PNG'de 8 veya 16 bit örnekler, isteğe bağlı
+alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
+8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
+BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
 ```text
@@ -670,6 +744,27 @@ baslat ciz
 <!-- dalga29-kapi: tests/qemu/dalga29_bmp_kahin.py -->
 ```text
 baslat goster /diskler/usb0p2/veri/yirmi4.bmp
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_png_kahin.py -->
+```text
+goster /ev/veri/renk.png
+goster /ev/veri/palet4.png
+goster /ev/veri/rgba16.png
+```
+
+### Resim küçültme ve kırpma
+
+`resim kucult` hedef genişlik ve yükseklik için en yakın pikseli
+seçer. `resim kirp` sol üst köşeden başlayan bir bölgeyi kopyalar.
+Hedef uzantısı çıktı türünü belirler. PNG saydamlığı saklar.
+BMP saydam pikselleri siyah zemin üzerine birleştirir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_resim_kahin.py -->
+```text
+cd /ev/veri
+resim kucult 19 12 alfa.png kucuk.bmp
+resim kirp 3 4 9 7 alfa.png kesit.png
 ```
 
 ### ext4 ve disk alanı
@@ -1003,6 +1098,165 @@ sıfır sayılır. Toplamlar üç ondalık basamakla yazılır.
 calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
 ```
 
+### Betik izleme ve hata konumu
+
+`calistir -x` yürütülen kaynak komutlarını fiziksel satır numarasıyla
+gösterir. Hata satırları boş satır ve yorumları da sayar.
+`hata_durdur` çalıştığı betikte ilk hatada yürütmeyi keser.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_betik_kahin.py -->
+```text
+calistir -x /ev/veri/iz.ks
+calistir -x /ev/veri/dur.ks
+```
+
+### Düzenleyicide onaylı değiştirme
+
+x86 düzenleyicisinde `Ctrl+H` aranan metni ve yeni metni alır.
+`2` bütün eşleşmeleri tek adımda değiştirir. `3` eşleşmeleri
+baştan sona gösterir. `E` etkin eşleşmeyi değiştirir, `H`
+atlar, Esc kalan eşleşmeleri olduğu gibi bırakır.
+Onaylanan her değiştirme ayrı bir geçmiş adımıdır. Esc ile
+komut alanını açıp `u 2` ile iki adımı geri alın veya `y 2`
+ile iki adımı yineleyin. Ctrl+Z ve Ctrl+Y tek adım işler.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_duzelt_kahin.py -->
+```text
+calistir /ev/bin/duzenle.elf /ev/veri/duz.txt
+```
+
+### Yılan
+
+`/ev/bin/yilan.elf` kuruluysa `yilan` oyunu açar. Enter
+başlatır. Yön tuşları yılanı döndürür. Her yem bir puan
+kazandırır. Duvara veya gövdeye çarpınca Enter yeni bir oyun
+başlatır. Q ve Esc kabuğa döner.
+En yüksek skor kullanıcının ev dizininde `.yilan-rekor`
+dosyasına yazılır ve sonraki açılışta ekranda gösterilir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_rekor_kahin.py -->
+```text
+yilan
+```
+
+### Ses tonu
+
+`ton` x86 AC97 çıkışında 20–10000 Hz aralığında bir sinüs
+üretir. Süreyi 10–5000 milisaniye arasında verin.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ton_kahin.py -->
+```text
+ton 750 250
+```
+
+### Zamanlanmış işler
+
+`zamanla` komutu verilen dakika geçince bir kez yürütür. Dakika
+en çok iki ondalık basamak alır. Komut ilk kaydedildiği dizinde,
+oturumun yürütme anındaki ortamıyla çalışır. Oturum kapanınca
+bekleyen işler silinir. Aynı oturumda 16 iş bekleyebilir.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_zaman_kahin.py -->
+```text
+zamanla 0.01 echo vakit
+zamanla listele
+zamanla iptal 2
+```
+
+### x86 hesapları ve disk araçları
+
+Hesap tablosu yokken yerel kabukta ilk hesap eklenebilir.
+`kullanici listele` kimlik alanlarını gösterir. Parola
+özetleri ve tuzlar sistem veri bölümünde saklanır.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_kullanici_kahin.py -->
+```text
+kullanici listele
+kullanici sil bora
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
+```text
+kullanici ekle ada 1000 42 /ev
+sahiplik 1000:42 /mnt/a/sahip
+kip 600 /mnt/a/sahip
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_giris_kahin.py -->
+```text
+giris ada
+kimlik
+cikis
+```
+
+`parola` açık hesaptaki parolayı değiştirir. Eski parolayı ve
+ardından yeni parolayı iki kez gizli istemde yazın. Ardışık
+beş başarısız giriş hesabı 30 saniye kilitler. Süre aynı
+açılışta monoton saatle ölçülür ve diğer hesapları etkilemez.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_parola_kahin.py -->
+```text
+parola
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_yonetici_kahin.py -->
+```text
+yonetici kimlik; kimlik
+```
+
+Boş QEMU disk imajında `bolumle olustur` 512 baytlık sektör
+numarası ile uzunluk çiftlerini alır. Birincil ve yedek GPT
+başlıkları ile bölüm tablosunu doğrulamak için `listele`
+kullanın. Biçimleme komutları bağlı olmayan veri bölümü ister.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bolumle_kahin.py -->
+```text
+bolumle olustur nvme0 2048 65536 131072 98304
+bolumle listele nvme0
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bicimle_kahin.py -->
+```text
+bicimle fat32 nvme0p1
+bicimle ext2 nvme0p2
+```
+
+`bolumle buyut` bölüm numarasını ve 512 baytlık sektör
+cinsinden yeni toplam uzunluğu alır. Bölümü ayırdıktan sonra
+yöneticinin aşağıdaki iki komutu sırayla çalıştırması, boş
+alanı önce GPT bölümüne, sonra ext2'ye ekler. Örnekte bölüm
+32.768 sektörden 65.536 sektöre çıkar. Ext2 temiz ve tek
+gruplu olmalı. Yeni boyut mevcut grup sınırına sığmalı.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_buyut_kahin.py -->
+```text
+bolumle buyut nvme0 1 65536
+ext2_buyut nvme0 1
+```
+
+`ayna kur` eş kapasiteli iki PCI VirtIO blok aygıtında ayna
+kurar. İlk üyeden ikinciye kopyalar. `ayna durum` etkin
+üyelerin bit maskesini gösterir. Ayrılan ilk üye yeniden
+takıldıktan sonra `ayna esitle 0` güncel üyeden geri yükler.
+`arka` ile eşitleme kabuk boşta kaldıkça sınırlı gruplar
+halinde ilerler. `ayna durum`, hedef üye, kopyalanan sektör
+sayısı ve toplam sektör sayısını gösterir. Ayna bu sırada
+etkin üyeden okur ve yeni yazımları kabul eder.
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ayna_kahin.py -->
+```text
+ayna kur
+ayna durum
+ayna esitle 0
+ayna esitle 0 arka
+```
+
+Dalga 31 kapılarını iki derleyiciyle çalıştırın.
+
+```bash
+make -f tests/drivers/Makefile.drivers test_dalga31
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1032,10 +1286,13 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 x86’da salt okunur bağlar. bagla iso ve bagla fat x86’da ISO9660 (Joliet dahil) ve FAT12/16 okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
+| `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
-| `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
+| `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
+| `hata_durdur` | İçinde çalıştığı betiğin kalanını ilk hatada durdurur. |
+| `zamanla` | zamanla dakika komut bir iş ekler. zamanla listele bekleyenleri gösterir, zamanla iptal numara işi siler. |
 | `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
 | `kosul` | koşul komutunun ASCII yazımı. |
@@ -1064,10 +1321,12 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
-| `goster` | baslat goster &lt;BMP&gt; 24 veya 32 bit resmi gösterir. Oklarla kaydırın, Q ile çıkın. |
+| `resim` | resim kucult veya resim kirp görüntüyü seçilen .bmp ya da .png hedefe yazar. |
+| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `yilan` | Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
@@ -1076,7 +1335,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
@@ -1086,10 +1345,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
-| `takma` | takma ad=komut bir komut kısaltması tanımlar. Argümansız çağrı kısaltmaları listeler. |
+| `takma` | takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler. |
 | `klavye` | klavye tr&#124;us düzeni seçer. |
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
-| `geçmiş` | geçmiş komut geçmişini listeler. !n listesindeki satırı tekrar çalıştırır. |
+| `geçmiş` | geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |
@@ -1102,6 +1361,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
+| `ton` | ton frekans süre, AC97 çıkışında frekansı Hz, süreyi milisaniye olarak çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |
@@ -1122,6 +1382,18 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `don` | dön komutunun ASCII yazımı. |
 | `tuzak` | tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır. |
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
+| `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
+| `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
+| `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
+| `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
+| `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
+| `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
+| `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
+| `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
+| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
+| `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
+| `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
+| `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |

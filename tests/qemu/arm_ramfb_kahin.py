@@ -17,12 +17,12 @@ from surec_imaj import dosyali_fat
 
 
 @contextmanager
-def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, ek=()):
+def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=()):
     w.mkdir()
     esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
     dosyali_fat(esp, {})
     dosyali_fat(veri, dosyalar or {})
-    gpt(disk, [(esp, 0, ESP), (veri, 0, DATA)])
+    gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), *bolumler])
     soket = w/'qmp'
     seri = w/'seri'
     argv = komut(['-display', 'none', '-kernel', str(imaj), '-monitor', 'none',

@@ -14,7 +14,8 @@ from uefi_kabuk_kahin import keys
 
 class BoruConsole(SurecConsole):
     def input(self,text):
-        kabuk = {'+': ('4', 'shift'), '$': ('4', 'alt_r'), '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
+        kabuk = {'+': ('4', 'shift'), '$': ('4', 'alt_r'), '#': ('3', 'alt_r'), '!': ('1', 'shift'),
+                 '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
                  '%': ('5', 'shift'), '&': ('6', 'shift'),
                  '(': ('8', 'shift'), ')': ('9', 'shift'), ';': ('backslash', 'shift'),
                  '{': ('7', 'alt_r'), '}': ('0', 'alt_r'),
@@ -46,24 +47,24 @@ def betik_kos(c):
     c.run('ayarla DOSYA=durum.txt')
     c.run('echo $AD > $DOSYA')
     c.run('kedi < $DOSYA', b'ikinci\n')
-    c.run('calistir -e deneme.ks', b'basla\nHATA bulunamadi\n')
+    c.run('calistir -e deneme.ks', b'basla\nHATA betik satir 4: bulunamadi\n')
     c.run('echo $?', b'1\n')
-    c.run('calistir deneme.ks', b'basla\nHATA bulunamadi\n1\ndevam\n')
+    c.run('calistir deneme.ks', b'basla\nHATA betik satir 4: bulunamadi\n1\ndevam\n')
     c.run('echo $?', b'0\n')
 
     def kullanici_hatasi(veri):
         assert veri.startswith(b'bul [-i|-E] desen [dosya...]\n'), veri
         assert b'cikis=2]\n' in veri, veri
-        assert veri.endswith(b'HATA betik cikis 2\n'), veri
+        assert veri.endswith(b'HATA betik satir 1: betik cikis 2\n'), veri
         assert b'ulasma' not in veri, veri
 
     c.run('calistir -e cikis.ks', kullanici_hatasi)
     c.run('echo $?', b'2\n')
-    c.run('calistir -e dongu.ks', b'HATA betik derinlik siniri\n')
+    c.run('calistir -e dongu.ks', b'HATA betik satir 1: betik derinlik siniri\n')
     c.run('calistir -e akis.ks iki uc', b'2:iki:uc:\nolmadi\nbir\niki\n1:uc\n2:iki\n')
     c.run('cd /diskler/usb0p2/bin')
-    c.run('calistir -e eksik.ks', b'HATA betik son eksik\n')
-    c.run('calistir -e sonsuz.ks', b'HATA betik adim siniri\n')
+    c.run('calistir -e eksik.ks', b'HATA betik satir 2: betik son eksik\n')
+    c.run('calistir -e sonsuz.ks', b'HATA betik satir 1: betik adim siniri\n')
     c.run('echo $?', b'1\n')
     c.run('mkdir /ram/joker')
     c.run('yaz /ram/joker/b.txt ikinci')

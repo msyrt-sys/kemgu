@@ -1,0 +1,27 @@
+kullan drivers::disk::bolum::{ gpt_mi };
+kullan drivers::disk::bolum_kimlik::{ GptYeniBolum, GptYazim, gpt_olustur, gpt_konum, gpt_kimlikli, gpt_yedek_konum, gpt_girdiler_esit };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le64, yaz_u8 };
+
+işlev main() -> tam32 {
+    değişken a: GptYeniBolum=GptYeniBolum {bas:2048,adet:4096};
+    değişken b: GptYeniBolum=GptYeniBolum {bas:4096,adet:4096};
+    değişken tohum: Dizi<dtam8> = bayt_sifir(16);
+    değişken xs: Dizi<GptYeniBolum> = [a,b];
+    eşleş gpt_olustur(16384,xs,tohum) { hata(e)=>{} tamam(v)=>{ver 1;} }
+    b.bas=8192; dizi_yaz(xs,1,b);
+    eşleş gpt_olustur(16384,xs,tohum) { hata(e)=>{ver 2;} tamam(w)=>{
+        eğer değil gpt_mi(w.mbr) veya oku_le64(w.ana,32)!=16383 veya w.yedek_tablo!=16351 { ver 3; }
+        eşleş gpt_konum(w.ana,16384) { hata(e)=>{ver 4;} tamam(k)=>{
+            eşleş gpt_yedek_konum(w.ana,w.yedek,k) {
+                hata(e)=>{ver 5;}
+                tamam(y)=>{eğer y.lba!=16351 veya değil gpt_girdiler_esit(y,w.girdiler,w.girdiler) { ver 6; }}
+            }
+            eşleş gpt_kimlikli(k,w.girdiler) { hata(e)=>{ver 7;} tamam(ps)=>{
+                eğer dizi_boyut(ps)!=2 { ver 8; }
+            } }
+            yaz_u8(w.yedek,56,255);
+            eşleş gpt_yedek_konum(w.ana,w.yedek,k) { hata(e)=>{} tamam(v)=>{ver 9;} }
+        } }
+    } }
+    ver 0;
+}

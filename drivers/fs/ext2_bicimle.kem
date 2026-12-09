@@ -1,0 +1,54 @@
+// Bir blok gruplu 4 KiB ext2. Dönen önek süper blok, bit eşlemleri, inode tablosu ve kök dizini içerir.
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le32 };
+
+sabit EX_YENI_BLOK: tam32 = 4096;
+sabit EX_YENI_GRUP: tam32 = 32768;
+sabit EX_YENI_INODE: tam32 = 1024;
+sabit EX_YENI_ILK_INODE: tam32 = 11;
+sabit EX_YENI_KOK_BLOK: tam32 = 36;
+
+işlev ex_yeni_bit(b: Dizi<dtam8>,bas: tam32,i: tam32) {
+    değişken ofset: tam32=bas+i/8;
+    yaz_u8(b,ofset,(oku_u8(b,ofset)|(1<<(i%8))) olarak tam64);
+}
+
+genel işlev ext2_bicimle(sektor: tam64,kimlik: Dizi<dtam8>,zaman: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer sektor<512 veya sektor>(EX_YENI_GRUP olarak tam64)*8 veya dizi_boyut(kimlik)!=16 veya
+        zaman<0 veya zaman>4294967295 { ver hata("ext2 bicimleme geometrisi"); }
+    değişken blok: tam32=(sektor/8) olarak tam32;
+    değişken bos_blok: tam64=(blok-EX_YENI_KOK_BLOK-1) olarak tam64;
+    değişken bos_inode: tam64=(EX_YENI_INODE-EX_YENI_ILK_INODE+1) olarak tam64;
+    değişken b: Dizi<dtam8> = bayt_sifir((EX_YENI_KOK_BLOK+1)*EX_YENI_BLOK);
+    değişken s: tam32=1024;
+    yaz_le32(b,s,EX_YENI_INODE olarak tam64); yaz_le32(b,s+4,blok olarak tam64);
+    yaz_le32(b,s+12,bos_blok); yaz_le32(b,s+16,bos_inode);
+    yaz_le32(b,s+24,2); yaz_le32(b,s+28,2);
+    yaz_le32(b,s+32,EX_YENI_GRUP olarak tam64); yaz_le32(b,s+36,EX_YENI_GRUP olarak tam64);
+    yaz_le32(b,s+40,EX_YENI_INODE olarak tam64);
+    yaz_le32(b,s+48,zaman); yaz_le16(b,s+54,65535);
+    yaz_le16(b,s+56,0xef53); yaz_le16(b,s+58,1); yaz_le16(b,s+60,1);
+    yaz_le32(b,s+64,zaman); yaz_le32(b,s+76,1);
+    yaz_le32(b,s+84,EX_YENI_ILK_INODE olarak tam64); yaz_le16(b,s+88,128);
+    yaz_le32(b,s+96,2);
+    değişken i: tam32=0;
+    için c: kimlik { dizi_yaz(b,s+104+i,c); i=i+1; }
+    değişken g: tam32=EX_YENI_BLOK;
+    yaz_le32(b,g,2); yaz_le32(b,g+4,3); yaz_le32(b,g+8,4);
+    yaz_le16(b,g+12,bos_blok); yaz_le16(b,g+14,bos_inode); yaz_le16(b,g+16,1);
+
+    // Grup dışındaki bitler ayrılmış görünür, inode 1–10 gelecekteki sistem kullanımları için ayrılır.
+    i=0; iken i<=EX_YENI_KOK_BLOK { ex_yeni_bit(b,2*EX_YENI_BLOK,i); i=i+1; }
+    i=blok; iken i<EX_YENI_GRUP { ex_yeni_bit(b,2*EX_YENI_BLOK,i); i=i+1; }
+    i=0; iken i<EX_YENI_ILK_INODE-1 { ex_yeni_bit(b,3*EX_YENI_BLOK,i); i=i+1; }
+    i=EX_YENI_INODE; iken i<EX_YENI_GRUP { ex_yeni_bit(b,3*EX_YENI_BLOK,i); i=i+1; }
+
+    değişken inode: tam32=4*EX_YENI_BLOK+128;
+    yaz_le16(b,inode,0x41ed); yaz_le32(b,inode+4,EX_YENI_BLOK olarak tam64);
+    yaz_le32(b,inode+8,zaman); yaz_le32(b,inode+12,zaman); yaz_le32(b,inode+16,zaman);
+    yaz_le16(b,inode+26,2); yaz_le32(b,inode+28,8); yaz_le32(b,inode+40,EX_YENI_KOK_BLOK olarak tam64);
+    değişken kok: tam32=EX_YENI_KOK_BLOK*EX_YENI_BLOK;
+    yaz_le32(b,kok,2); yaz_le16(b,kok+4,12); yaz_u8(b,kok+6,1); yaz_u8(b,kok+7,2); yaz_u8(b,kok+8,46);
+    yaz_le32(b,kok+12,2); yaz_le16(b,kok+16,(EX_YENI_BLOK-12) olarak tam64);
+    yaz_u8(b,kok+18,2); yaz_u8(b,kok+19,2); yaz_u8(b,kok+20,46); yaz_u8(b,kok+21,46);
+    ver tamam(b);
+}

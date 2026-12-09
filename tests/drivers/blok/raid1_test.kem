@@ -1,0 +1,46 @@
+kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev dene_oku(alan: tam64,i: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer i==0 ve alan==1 { ver hata("uye yok"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    dizi_yaz(b,0,(7+i) olarak dtam8);
+    ver tamam(b);
+}
+
+işlev dene_yaz(alan: tam64,i: tam32,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer (i==0 ve alan==2) veya (i==1 ve alan==4) { ver hata("uye yok"); }
+    eğer alan==3 ve dizi_al(b,0)!=(8-i) olarak dtam8 { ver hata("yanlis kaynak"); }
+    ver tamam(doğru);
+}
+
+işlev main() -> tam32 {
+    eşleş raid1_kur(1,2) { hata(e)=>{} tamam(v)=>{ver 1;} }
+    eşleş raid1_kur(1,1) { hata(e)=>{ver 2;} tamam(v)=>{
+        değişken s: Raid1=v;
+        eşleş raid1_ayir(&değişken s,0) { hata(e)=>{} tamam(y)=>{ver 3;} }
+        eşleş raid1_esitle(&değişken s,3,1,dene_oku,dene_yaz) { hata(e)=>{ver 4;} tamam(y)=>{} }
+        eğer s.etkin!=3 { ver 5; }
+        eşleş raid1_oku(&değişken s,1,0,dene_oku) { hata(e)=>{ver 6;} tamam(b)=>{
+            eğer dizi_al(b,0)!=8 veya s.etkin!=2 { ver 7; }
+            eşleş raid1_yaz(&değişken s,0,1,b,dene_yaz) { hata(e)=>{} tamam(y)=>{ver 8;} }
+        } }
+        eşleş raid1_esitle(&değişken s,2,0,dene_oku,dene_yaz) { hata(e)=>{} tamam(y)=>{ver 9;} }
+        eğer s.etkin!=2 { ver 10; }
+        eşleş raid1_esitle(&değişken s,3,0,dene_oku,dene_yaz) { hata(e)=>{ver 11;} tamam(y)=>{} }
+        eğer s.etkin!=3 { ver 12; }
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        eşleş raid1_yaz(&değişken s,4,0,b,dene_yaz) { hata(e)=>{ver 13;} tamam(y)=>{} }
+        eğer s.etkin!=1 { ver 14; }
+    } }
+    değişken k: Raid1=Raid1 {sektor:4,etkin:1};
+    eşleş raid1_esitle_adim(&değişken k,3,1,0,2,dene_oku,dene_yaz) {
+        hata(e)=>{ver 15;}
+        tamam(v)=>{eğer v!=2 veya k.etkin!=1 { ver 16; }}
+    }
+    eşleş raid1_esitle_adim(&değişken k,3,1,2,16,dene_oku,dene_yaz) {
+        hata(e)=>{ver 17;}
+        tamam(v)=>{eğer v!=4 veya k.etkin!=3 { ver 18; }}
+    }
+    ver 0;
+}

@@ -163,6 +163,10 @@ işlev ksv_dosya_ac(b: &değişken KsvBaglam,fd: tam32,y: KabukYol,kip: tam64) -
             eğer r < 0 { ver r; }
         }
         tamam(g) => {
+            değişken maske: tam32=4;
+            eğer kip==KSV_DIZIN { maske=5; }
+            değilse eğer (kip&KSV_YAZ)!=0 { maske=2; }
+            eşleş kv_yol_izin(&değişken b.disk,y,maske) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
             eğer g.dizin_mi ve kip != KSV_DIZIN { ver 0-KX_HATA_ISDIR; }
             eğer değil g.dizin_mi ve kip == KSV_DIZIN { ver 0-KX_HATA_NOTDIR; }
             boy=g.boyut;
@@ -308,7 +312,7 @@ işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer n == 0 { ver 0; }
     eğer değil kxs_aralik(p,n,yanlış) { ver 0-KX_HATA_FAULT; }
     eşleş kd_yazma_izni(&değişken b.disk,a.yol) { hata(e) => { ver ksv_hata(e); } tamam(v) => { } }
-    eşleş kv_tum(&değişken b.disk,a.yol,65536) { hata(e) => { ver ksv_hata(e); } tamam(eski) => {
+    eşleş kv_tum_izinle(&değişken b.disk,a.yol,65536,2) { hata(e) => { ver ksv_hata(e); } tamam(eski) => {
         değişken konum: tam64 = a.konum;
         eğer (a.kip&KSV_SONA) != 0 { konum=dizi_boyut(eski) olarak tam64; }
         eğer konum > 65536-n { ver 0-KX_HATA_FBIG; }
@@ -435,6 +439,7 @@ işlev ksv_cwd_degistir(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     eşleş kd_yol(&değişken b.disk,y) { hata(e) => { ver ksv_hata(e); } tamam(ky) => {
         eşleş ksv_yoldan_bilgi(b,ky) { hata(e) => { ver ksv_hata(e); } tamam(g) => {
             eğer değil g.dizin_mi { ver 0-KX_HATA_NOTDIR; }
+            eşleş kv_yol_izin(&değişken b.disk,ky,1) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
             b.disk.cwd=y;
             ver 0;
         } }
@@ -1501,6 +1506,7 @@ işlev ksa_ham(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDosyaYer
 }
 işlev ksa_dosya(d: &değişken KabukDisk,y: KabukYol,adres: tam64,boy: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer yaz { eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+    değilse eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     eğer y.indeks==d.ram_bag { ver ksa_ram(d,y.yol,adres,boy,yaz); }
     değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
     eğer k.kesik veya k.bpb.sektor_bayt!=512 veya k.bpb.fat_sayisi!=2 { ver hata("FAT32 akis geometrisi"); }

@@ -1,0 +1,19 @@
+kullan drivers::fs::ext2_bicim::{ Ext2Inode, Ext2Kimlik, ext2_inode, ext2_izin };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le16 };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(128);
+    // Python: oct(0x8000 | 0o041); (1 << 16) | 1000
+    yaz_le16(b,0,0x8021);
+    yaz_le16(b,2,1000); yaz_le16(b,120,1);
+    yaz_le16(b,24,42); yaz_le16(b,26,1);
+    eşleş ext2_inode(b,0) { hata(e)=>{ver 1;} tamam(i)=>{
+        eğer i.kip!=0x8000 veya i.izin!=33 veya i.uid!=66536 veya i.gid!=42 { ver 2; }
+        değişken sahip: Ext2Kimlik=Ext2Kimlik {uid:66536,gid:42};
+        değişken grup: Ext2Kimlik=Ext2Kimlik {uid:1001,gid:42};
+        değişken diger: Ext2Kimlik=Ext2Kimlik {uid:1002,gid:1002};
+        eğer ext2_izin(i,sahip,4) veya değil ext2_izin(i,grup,4) veya ext2_izin(i,grup,2) { ver 3; }
+        eğer ext2_izin(i,diger,4) veya değil ext2_izin(i,diger,1) { ver 4; }
+    } }
+    ver 0;
+}
