@@ -56,6 +56,7 @@ sabit KXS_UYUYOR: tam64 = 5;
 sabit KXS_COCUK_BEKLIYOR: tam64 = 6;
 sabit KXS_BORU_BEKLIYOR: tam64 = 8;
 sabit KXS_TUS_BEKLIYOR: tam64 = 7;
+sabit KXS_DURDU: tam64 = 9;
 sabit KXS_OLAY_OFS: tam64 = 240;
 küresel değişken kxs_etkin_kayit: tam64 = 0;
 küresel değişken kxs_ana_cr3: tam64 = 0;

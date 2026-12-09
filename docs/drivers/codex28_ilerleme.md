@@ -31,3 +31,17 @@
   de ilk imajla bayt düzeyinde eşitti ve `e2fsck -fn` temizdi.
 - Blok tükenmesini ENOSPC'ye eşlemeyen sabotaj iki konukta da sınama
   ELF'inin çıkış kodunu 0'dan 4'e değiştirdi.
+
+## 4. Kabuk iş denetimi
+
+- `on N` işi ön plana alır. Ctrl+Z bekleme durumunu saklayarak işi
+  duraklatır. `arka N` saklanan durumdan sürdürür. `isler` duran işi
+  gösterir. Kendiliğinden biten arka plan işinin numarası ve çıkış kodu
+  kabuk satırının içeriğini koruyarak bildirilir.
+- `make calistir_bm_x86_cok_surec_arka` iki derleyiciyle geçti. QMP
+  klavyesi, yerel UDP tetikleyicisi, seri çıktı ve konuk ekran pikselleri
+  aynı senaryoda denetlendi. Çalışan işi ve geçersiz iş numarasını
+  `arka` ile sürdürme reddedildi.
+- Bitiş çağrısı kaldırılınca iki konuk da arka plan uygulamasının
+  çıktısını verdi ancak bildirim gelmedi. Seri kâhini iki turda
+  15 saniye sınırında kırmızıya döndü.

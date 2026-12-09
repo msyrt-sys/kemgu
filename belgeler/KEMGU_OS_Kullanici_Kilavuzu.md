@@ -522,6 +522,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
+| `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
