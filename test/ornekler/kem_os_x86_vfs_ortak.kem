@@ -1,6 +1,5 @@
 // Yalnız kullanıcı komutu süresince canlıdır. Kabuk disk tablosunu paylaşır,
 // konum ve çalışma dizini süreç kopyasındadır.
-kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 sabit KX_SIS_KILITLE: tam64 = 95;
 sabit KX_SIS_SOKET: tam64 = 74;
 sabit KX_SIS_BAGLA: tam64 = 75;

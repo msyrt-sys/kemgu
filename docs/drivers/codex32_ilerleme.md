@@ -85,3 +85,22 @@
   bırakılmış olması gereken dosyayı meşgul gördü. Kaynak geri alındı
   ve iki tur yeniden geçti. Birim kapısı ve 60 çağrılık ABI kapısı
   geçti. Boru ABI kâhini dosya kilidi senaryosunu da çalıştırıyor.
+
+## Ara tam takım 5
+
+- Kaynak `3633453d`, `make -k -j10 --output-sync=target
+  test_tumu_olcum`, **241 kapı, 18 dk 41 sn, rc=2**. Koşumdan önce
+  28 geçici yol `build` dışına taşındı. Ham kayıt `build/d32-ara5.log`,
+  ölçüm `build/d32-ara5-rapor.txt` ve `build/d32-ara5-zaman.tsv`.
+- `calistir_kapi_secici`, kaynak bağımlılıkları değiştiğinde üretilen
+  sürücü haritası bayat kaldığı için kırmızıydı. Harita yenilendi ve
+  kapı geçti. İki `kabuk14` parçası, kılavuzun tablo okuyucusu
+  `kilitle` satırındaki seçim ayracını sütun ayracı saydığı için kırmızıydı.
+  HTML karakter başvurusu ile düzeltildi. 133 kayıt eşleşti ve onarım
+  sonrası C ve öz derleyici QEMU örnek turları geçti.
+- `calistir_derleme_olcum`, öz derleyicide 364.124 KiB tepe RSS
+  ölçtü. Tavan 360.816 KiB. Ortak VFS içe aktarmaları mimari girişlerine
+  taşınıp x86 modül sırası ölçüme göre düzenlendi. Onarım kapısında
+  **352.920 KiB**, aynı 313.046 LLVM IR satırı ölçüldü.
+- Kırmızı kapılar yedi tanı dizini bıraktı. Sonraki tam koşumun
+  başlangıcında bu dizinler `build` dışına taşınacak.

@@ -1369,7 +1369,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
-| `kilitle` | x86 kilitle.elf programı kilitle paylasimli\|ozel &lt;yol&gt; &lt;ms&gt; ile dosya kilidini alır, verilen süre tutar ve çıkınca bırakır. Çakışmada çıkış kodu 1 olur. |
+| `kilitle` | x86 kilitle.elf programı kilitle paylasimli&#124;ozel &lt;yol&gt; &lt;ms&gt; ile dosya kilidini alır, verilen süre tutar ve çıkınca bırakır. Çakışmada çıkış kodu 1 olur. |
 | `tasi` | tasi &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır veya adını değiştirir. |
 | `kesme` | kesme sina vektör kayıt çakışmasını sınar. |
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
