@@ -82,5 +82,6 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"diff",aciklama:"diff <ilk> <ikinci> iki dosyadaki satır farklarını gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"teshis",aciklama:"teshis kabuk ve aygıt tanı bilgilerini işler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"merhaba",aciklama:"merhaba uygulaması ELF yürütme örneğidir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"sohbet",aciklama:"sohbet gonder/dinle <yerel port> <eş IPv4> <eş port> <metin> UDP ile bir mesaj çifti aktarır."});
     ver xs;
 }

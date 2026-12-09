@@ -1,0 +1,59 @@
+// İki eş arasında başlatan/yanıtlayan tek bir UDP mesaj çifti.
+işlev sohbet_yaz(fd: tam64,p: tam64,s: metin,ip: tam64,port: tam64) -> tam64 {
+    değişken n: tam64 = metin_uzunluk(s) olarak tam64;
+    kag_koy(p,0,sis_metin_adres(s)); kag_koy(p,1,n);
+    kag_koy(p+16,0,ip); kag_koy(p+16,1,port);
+    değişken son: tam64 = sis_tik()+300;
+    iken sis_tik()<son {
+        değişken r: tam64 = sis_udp_gonder_hedef(fd,p,p+16);
+        eğer r!= -11 { ver r; }
+        sis_uyu(20);
+    }
+    ver -110;
+}
+işlev sohbet_oku(fd: tam64,p: tam64,ip: tam64,port: tam64) -> tam64 {
+    değişken son: tam64 = sis_tik()+300;
+    iken sis_tik()<son {
+        değişken ms: tam64 = (son-sis_tik())*10;
+        eğer ms<=0 { ver -110; }
+        sis_soket_secenek(fd,4,ms);
+        kag_koy(p,0,p+32); kag_koy(p,1,513);
+        değişken n: tam64 = sis_udp_al_kaynak(fd,p,p+16);
+        eğer n<0 { ver n; }
+        eğer sis_alan(p+16,0)==ip ve sis_alan(p+16,1)==port {
+            eğer n<1 veya n>512 { ver -90; }
+            ver n;
+        }
+    }
+    ver -110;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc<6 { kag_satir("sohbet gonder|dinle <yerel port> <es IPv4> <es port> <metin>"); ver 2; }
+    değişken kip: metin = sis_argv(argv,1);
+    değişken gonder: mantıksal = kag_esit(kip,"gonder");
+    değişken yer: tam64 = kag_sayi(sis_argv(argv,2),65535);
+    değişken ip: tam64 = ag_ip_oku(sis_argv(argv,3));
+    değişken port: tam64 = kag_sayi(sis_argv(argv,4),65535);
+    eğer (değil gonder ve değil kag_esit(kip,"dinle")) veya yer<=0 veya ip<=0
+            veya ip>=3758096384 veya port<=0 { kag_satir("sohbet gecersiz kip veya adres"); ver 2; }
+    değişken s: metin = sis_argv(argv,5);
+    değişken i: tam64 = 6;
+    iken i<argc { s=metin_birlestir(metin_birlestir(s," "),sis_argv(argv,i)); i=i+1; }
+    değişken n: tam64 = metin_uzunluk(s) olarak tam64;
+    eğer n<1 veya n>512 { kag_satir("sohbet metin boyu"); ver 2; }
+    değişken p: tam64 = kag_ayir(545);
+    eğer p==0 { ver 1; }
+    değişken fd: tam64 = kag_dinle(yer,2,0);
+    eğer fd<0 { kag_satir("sohbet port acilamadi"); ver 1; }
+    kag_satir("SOHBET HAZIR");
+    değişken r: tam64 = 0;
+    eğer gonder { r=sohbet_yaz(fd,p,s,ip,port); }
+    eğer r>=0 {
+        r=sohbet_oku(fd,p,ip,port);
+        eğer r>0 { sis_yaz(1,p+32,r); sis_bayt_yaz(1,10); }
+    }
+    eğer r>=0 ve değil gonder { r=sohbet_yaz(fd,p,s,ip,port); }
+    sis_kapat(fd);
+    eğer r<0 { kag_satir(metin_birlestir("sohbet hata ",tam_metin(r))); ver 1; }
+    ver 0;
+}

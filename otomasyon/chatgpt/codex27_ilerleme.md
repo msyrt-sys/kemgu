@@ -84,3 +84,13 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   doğru yanıt, ilk istemci okumayı bekletirken diğer 31'ine hizmet ve
   QMP tablosunda 32 → 0 doğruladı. Pcap'te 32 ayrı SYN-ACK görüldü.
 - 31 yuva sabotajında iki konuk da 32. bağlantıyı sıfırladı. Kaynak geri alındı.
+
+## 9 — İki konuk arasında UDP sohbet
+
+- sohbet gonder/dinle iki uç arasında bir mesaj ve bir yanıt aktarır.
+  Uzak IP ve portu doğrular, süre aşımında çıkar.
+- calistir_dalga27_sohbet iki derleyicinin QEMU soket ağında iki yöndeki
+  metin ve UDP portları ile geçersiz yerel portu doğruladı. x86 iki-konuk
+  kapısı da uygulama dönüşünü çalıştırır.
+- Çıkış portuna 1 ekleyen sabotaj, beklenen eşten yanıt alınamadığı için
+  iki turda da kırmızı verdi. Kaynak geri alındı.
