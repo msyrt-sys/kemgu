@@ -219,3 +219,22 @@
   İlkinde eski üretilmiş harita vardı, güncel harita ile hedef geçti.
   İkincisinde 1201 sn beklemeden sonra 26 eşzamanlı QEMU ve host
   medyanı 850,7 ms ölçüldü. Sınır 650 ms idi.
+
+## Ek 2. ISO9660 Joliet
+
+- Joliet ek birim tanımlayıcısında düzey 1–3 seçilir ve uzun UCS-2BE
+  adları UTF-8'e çevrilir. Birincil ISO9660 ağacı, Joliet olmayan
+  imajlarda kullanılmaya devam eder.
+- C ve self-host x86 QEMU turları ATAPI üzerinden uzun ve Türkçe
+  adları `xorriso -read_fs norock` ile karşılaştırdı. Bozuk
+  UCS-2 adı bağlamada reddedildi. Ek birim seçimi kapatılınca
+  iki kâhin birincil kısa adları gördü. Kaynak geri alındı.
+
+## Ara tam takım 10
+
+- rc=2, 241 kapı, 28 dk 03 sn. `calistir_bm_x86_belge15`
+  eksik yardım tablosu nedeniyle kırmızıydı. 17. bölümde tablo
+  üretildikten sonra aynı kapı iki derleyicide 114 komutla geçti.
+- `calistir_x86_usb_cikar_tak` tuş tüketiminde zaman aşımına uğradı.
+  `calistir_x86_erken_gop` geçmiş görseliyle eşleşmedi. Bu iki
+  kapı ayrı tekrar ölçümüne alındı.
