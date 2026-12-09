@@ -12,7 +12,7 @@ class Console(BoruConsole):
     def input(self, text):
         ozel = {'$': ('4', 'alt_r'), '(': ('8', 'shift'), ')': ('9', 'shift'),
                 '+': ('4', 'shift'), '*': ('minus', None), '=': ('0', 'shift'),
-                '-': ('equal', None), '>': ('less', 'shift'), '<': ('less', None),
+                '-': ('equal', None), '?': ('minus', 'shift'), '>': ('less', 'shift'), '<': ('less', None),
                 '|': ('less', 'alt_r'), '&': ('6', 'shift')}
         for c in text + '\n':
             if c in ozel:
@@ -47,6 +47,17 @@ def islev(c):
     c.run('calistir -e /ev/bin/dongu.ks', b'HATA islev derinlik siniri\n')
 
 
+def zincir(c):
+    c.run('echo bas && echo son', b'bas\nson\n')
+    c.run('cat /ev/yok && echo hata || echo yedek', b'yedek\n')
+    c.run('echo ilk || echo atla && echo sonra', b'ilk\nsonra\n')
+    c.run('echo $(echo ic && echo ikinci)', b'ic\nikinci\n')
+    c.run('echo uygulanmaz &&', b'HATA eksik zincir komutu\n')
+    c.run('echo $?', b'1\n')
+    c.run('calistir -e /ev/bin/burada.ks', b'ilk\n  iki && uc\n$AD\ndevam\n')
+    c.run('calistir -e /ev/bin/eksik.ks', b'HATA burada belge sonu eksik\n')
+
+
 def main(w, senaryo):
     programlar = {'echo.elf': (w/'echo.elf').read_bytes()}
     if senaryo == 'islev':
@@ -58,10 +69,16 @@ def main(w, senaryo):
             'yine.ks': b'echo yan-etki\nislev x {\n}\nislev x {\n}\n',
             'dongu.ks': b'islev don {\n don\n}\ndon\n',
         })
+    if senaryo == 'zincir':
+        programlar.update({
+            'kedi.elf': (w/'kedi.elf').read_bytes(),
+            'burada.ks': b'kedi <<SON\nilk\n  iki && uc\n$AD\nSON\nkedi <<BOS\nBOS\necho devam\n',
+            'eksik.ks': b'echo ulasilmaz\nkedi <<SON\nveri\n',
+        })
     usb, nvme, sata = imajlar(w, programlar)
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = Console(w, q, p, seri)
-        {'ikame': ikame, 'islev': islev}[senaryo](c)
+        {'ikame': ikame, 'islev': islev, 'zincir': zincir}[senaryo](c)
         c.shutdown()
     print(f'QEMU kabuk {senaryo} OK')
 

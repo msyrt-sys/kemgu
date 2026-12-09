@@ -16,8 +16,11 @@ tur() (
         ext2)
             python3 tests/qemu/surec_elf.py "$w/echo.elf" --derleyici "$derleyici" --kaynak test/kullanici/echo.kem
             python3 tests/drivers/fs/ext2_vfs_kahin.py "$w" ;;
-        ikame|islev)
+        ikame|islev|zincir)
             python3 tests/qemu/surec_elf.py "$w/echo.elf" --derleyici "$derleyici" --kaynak test/kullanici/echo.kem
+            if [ "$senaryo" = zincir ]; then
+                python3 tests/qemu/surec_elf.py "$w/kedi.elf" --derleyici "$derleyici" --kaynak test/kullanici/kedi.kem
+            fi
             python3 tests/drivers/dalga27_kabuk.py "$w" "$senaryo" ;;
         *) printf 'Bilinmeyen Dalga 27 kapısı: %s\n' "$senaryo" >&2; exit 2 ;;
     esac

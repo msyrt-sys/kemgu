@@ -2,7 +2,8 @@
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_dizin::{ fat_damga_metin };
 
-kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp };
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir };
+kullan drivers::ortak::bayt::{ imza_esit };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, ext2_super };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
@@ -865,7 +866,7 @@ sabit KB_BETIK_SON: tam32 = 4;
 sabit KB_BETIK_ISLEV: tam32 = 5;
 sabit KB_BETIK_ISLEV_SON: tam32 = 6;
 sabit KB_BETIK_ADIM_SINIRI: tam32 = 4096;
-yapı KbBetikAdimi { tur: tam32; komut: metin; hedef: tam32; }
+yapı KbBetikAdimi { tur: tam32; komut: metin; hedef: tam32; girdi: Dizi<dtam8>; burada: mantıksal; }
 
 işlev kb_betik_bos(c: tam32) -> mantıksal { ver c==32 veya c==9; }
 işlev kb_betik_sozcukler(s: metin) -> sonuç<Dizi<metin>,metin> {
@@ -901,14 +902,57 @@ işlev kb_betik_adimi(s: metin,islevli: mantıksal) -> sonuç<KbBetikAdimi,metin
         değişken son: tam32 = 1;
         iken son<boy ve kb_ad_devami(metin_bayt(ad_arg,son) olarak tam32) { son=son+1; }
         eğer değil metin_esit(kb_yazi_kirp(metin_kes(ad_arg,son,boy-son)),"{") { ver hata("islev ad {"); }
-        ver tamam(KbBetikAdimi {tur:KB_BETIK_ISLEV,komut:metin_kes(ad_arg,0,son),hedef:-1});
+        ver tamam(KbBetikAdimi {tur:KB_BETIK_ISLEV,komut:metin_kes(ad_arg,0,son),hedef:-1,girdi:[],burada:yanlış});
     } değilse eğer islevli ve bm_esit(kb_yazi_kirp(s),"}") { t=KB_BETIK_ISLEV_SON; }
-    eğer t==KB_BETIK_KOMUT { ver tamam(KbBetikAdimi {tur:t,komut:s,hedef:-1}); }
+    eğer t==KB_BETIK_KOMUT { ver tamam(KbBetikAdimi {tur:t,komut:s,hedef:-1,girdi:[],burada:yanlış}); }
     iken ayr<n ve kb_betik_bos(metin_bayt(s,ayr) olarak tam32) { ayr=ayr+1; }
     eğer t==KB_BETIK_EGER veya t==KB_BETIK_IKEN {
         eğer ayr==n { ver hata("betik kosulu eksik"); }
     } değilse eğer ayr<n { ver hata("betik blok sonu arguman almaz"); }
-    ver tamam(KbBetikAdimi {tur:t,komut:metin_kes(s,ayr,n-ayr),hedef:-1});
+    ver tamam(KbBetikAdimi {tur:t,komut:metin_kes(s,ayr,n-ayr),hedef:-1,girdi:[],burada:yanlış});
+}
+
+yapı KbBurada { komut: metin; girdi: Dizi<dtam8>; var_mi: mantıksal; son: tam32; }
+işlev kb_burada_oku(s: metin,b: Dizi<dtam8>,bas: tam32,destek: mantıksal) -> sonuç<KbBurada,metin> {
+    değişken bos: Dizi<dtam8> = [];
+    eğer değil destek { ver tamam(KbBurada {komut:s,girdi:bos,var_mi:yanlış,son:bas}); }
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken i: tam32 = 0;
+    iken i+1<n {
+        eğer kb_ikame_mi(s,i) {
+            i=kb_ikame_son(s,i);
+            eğer i<0 { ver hata("ikame kapanis parantezi eksik"); }
+        } değilse eğer metin_bayt(s,i)==60 ve metin_bayt(s,i+1)==60 {
+            değişken kom: metin = kb_yazi_kirp(metin_kes(s,0,i));
+            değişken etiket: metin = kb_yazi_kirp(metin_kes(s,i+2,n-i-2));
+            değişken en: tam32 = metin_uzunluk(etiket);
+            eğer metin_uzunluk(kom)==0 veya en==0 veya en>32 { ver hata("burada belge etiketi"); }
+            değişken j: tam32 = 0;
+            iken j<en {
+                eğer değil kb_ad_devami(metin_bayt(etiket,j) olarak tam32) { ver hata("burada belge etiketi"); }
+                j=j+1;
+            }
+            değişken satir: tam32 = bas;
+            değişken son: tam32 = bas;
+            iken son<=dizi_boyut(b) {
+                eğer son<dizi_boyut(b) ve oku_u8(b,son)==0 { ver hata("betik NUL bayti"); }
+                eğer son==dizi_boyut(b) veya oku_u8(b,son)==10 {
+                    değişken l: tam32 = son-satir;
+                    eğer l>0 ve oku_u8(b,son-1)==13 { l=l-1; }
+                    eğer l==en ve imza_esit(b,satir,etiket) {
+                        değişken veri: Dizi<dtam8> = dizi_olustur(satir-bas);
+                        j=bas;
+                        iken j<satir { dizi_ekle(veri,dizi_al(b,j)); j=j+1; }
+                        ver tamam(KbBurada {komut:kom,girdi:veri,var_mi:doğru,son:son+1});
+                    }
+                    satir=son+1;
+                }
+                son=son+1;
+            }
+            ver hata("burada belge sonu eksik");
+        } değilse { i=i+1; }
+    }
+    ver tamam(KbBurada {komut:s,girdi:bos,var_mi:yanlış,son:bas});
 }
 
 // Her atlama çalıştırmadan önce bağlanır; hatalı blok yan etki üretmez.
@@ -928,36 +972,43 @@ işlev kb_betik_plan(b: Dizi<dtam8>,islevli: mantıksal) -> sonuç<Dizi<KbBetikA
             eğer bas<son ve oku_u8(b,bas)!=35 {
                 değişken no: tam32=dizi_boyut(plan);
                 eğer no==KB_BETIK_ADIM_SINIRI { ver hata("betik satir siniri"); }
-                eşleş kb_betik_adimi(utf8_kodla(utf8_bayt_coz(b,bas,son-bas)),islevli) {
-                    hata(e) => { ver hata(e); }
-                    tamam(v) => {
-                        değişken adim: KbBetikAdimi=v;
-                        eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN veya adim.tur==KB_BETIK_ISLEV {
-                            eğer adim.tur==KB_BETIK_ISLEV ve derinlik!=0 { ver hata("islev tanimi ust duzeyde olmali"); }
-                            eğer derinlik>=32 { ver hata("betik blok derinligi"); }
-                            eğer derinlik==dizi_boyut(acik) { dizi_ekle(acik,no); }
-                            değilse { dizi_yaz(acik,derinlik,no); }
-                            derinlik=derinlik+1;
-                        } değilse eğer adim.tur!=KB_BETIK_KOMUT {
-                            eğer derinlik==0 { ver hata("betik beklenmeyen blok sonu"); }
-                            değişken ust: tam32=dizi_al(acik,derinlik-1);
-                            değişken eski: KbBetikAdimi=dizi_al(plan,ust);
-                            eğer (adim.tur==KB_BETIK_ISLEV_SON)!=(eski.tur==KB_BETIK_ISLEV) {
-                                ver hata("betik islev blok sonu");
+                değişken met: metin = utf8_kodla(utf8_bayt_coz(b,bas,son-bas));
+                eşleş kb_burada_oku(met,b,i+1,islevli) { hata(e) => { ver hata(e); } tamam(belge) => {
+                    i=belge.son-1;
+                    eşleş kb_betik_adimi(belge.komut,islevli) {
+                        hata(e) => { ver hata(e); }
+                        tamam(v) => {
+                            değişken adim: KbBetikAdimi=v;
+                            eğer belge.var_mi ve adim.tur!=KB_BETIK_KOMUT { ver hata("burada belge bir komut ister"); }
+                            adim.burada=belge.var_mi;
+                            adim.girdi=belge.girdi;
+                            eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN veya adim.tur==KB_BETIK_ISLEV {
+                                eğer adim.tur==KB_BETIK_ISLEV ve derinlik!=0 { ver hata("islev tanimi ust duzeyde olmali"); }
+                                eğer derinlik>=32 { ver hata("betik blok derinligi"); }
+                                eğer derinlik==dizi_boyut(acik) { dizi_ekle(acik,no); }
+                                değilse { dizi_yaz(acik,derinlik,no); }
+                                derinlik=derinlik+1;
+                            } değilse eğer adim.tur!=KB_BETIK_KOMUT {
+                                eğer derinlik==0 { ver hata("betik beklenmeyen blok sonu"); }
+                                değişken ust: tam32=dizi_al(acik,derinlik-1);
+                                değişken eski: KbBetikAdimi=dizi_al(plan,ust);
+                                eğer (adim.tur==KB_BETIK_ISLEV_SON)!=(eski.tur==KB_BETIK_ISLEV) {
+                                    ver hata("betik islev blok sonu");
+                                }
+                                eğer adim.tur==KB_BETIK_DEGILSE {
+                                    eğer eski.tur!=KB_BETIK_EGER { ver hata("betik beklenmeyen degilse"); }
+                                    dizi_yaz(acik,derinlik-1,no);
+                                } değilse {
+                                    derinlik=derinlik-1;
+                                    eğer eski.tur==KB_BETIK_IKEN { adim.hedef=ust; }
+                                }
+                                eski.hedef=no+1;
+                                dizi_yaz(plan,ust,eski);
                             }
-                            eğer adim.tur==KB_BETIK_DEGILSE {
-                                eğer eski.tur!=KB_BETIK_EGER { ver hata("betik beklenmeyen degilse"); }
-                                dizi_yaz(acik,derinlik-1,no);
-                            } değilse {
-                                derinlik=derinlik-1;
-                                eğer eski.tur==KB_BETIK_IKEN { adim.hedef=ust; }
-                            }
-                            eski.hedef=no+1;
-                            dizi_yaz(plan,ust,eski);
+                            dizi_ekle(plan,adim);
                         }
-                        dizi_ekle(plan,adim);
                     }
-                }
+                } }
             }
             bas=i+1;
         }
@@ -991,6 +1042,7 @@ işlev kb_bol(s: metin) -> sonuç<Dizi<KbAsama>,metin> {
                 dizi_ekle(asamalar,a); a=KbAsama {argv:[],gir:"",cik:"",ekle:yanlış};
             } değilse {
                 kip=c;
+                eğer c==60 ve i<metin_uzunluk(s) ve metin_bayt(s,i)==60 { ver hata("burada belge yalniz betikte"); }
                 eğer c == 62 ve i < metin_uzunluk(s) ve metin_bayt(s,i) == 62 { a.ekle=doğru; i=i+1; }
             }
         } değilse {

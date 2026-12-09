@@ -56,3 +56,12 @@ Görev dosyasındaki 16 numaralı bölüm ve dört ek iş izleniyor. Başlangı�
   özyineleme sınırı doğrulandı.
 - Ortam iadesi kaldırıldığında iki QEMU turunda dış değişken `dis`
   yerine `ic` kaldı ve kapı kırmızı verdi. Kaynak geri alındı.
+
+## 6 — Kısa devre ve burada-belge
+
+- x86 kabuğu eşit öncelikli, soldan yürüyen && ve || zincirlerini destekliyor.
+  Betikte <<ETIKET gövdesi ilk sürecin standart girdisine bayt olarak bağlanır.
+- DALGA27_KABUK=zincir kapısı iki QEMU konuğunda başarı, başarısızlık,
+  kısa devre, iç içe ikame, boş belge ve eksik son etiketi doğruladı.
+- Belgeyi süreç girdisine bağlamayan sabotaj her iki derleyicide kedi
+  çıkış 6 verdi. Kaynak geri alındı.

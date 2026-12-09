@@ -12,7 +12,6 @@ kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
-kullan drivers::ortak::bayt::{ imza_esit };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
@@ -3722,7 +3721,7 @@ işlev kb_dosya(b: &değişken KsvBaglam,fd: tam32,ad: metin,kip: tam64) -> sonu
         } }
     } }
 }
-işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar: Dizi<KbAsama>,yuvalar: Dizi<tam64>,girdi: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar: Dizi<KbAsama>,yuvalar: Dizi<tam64>,girdi: Dizi<dtam8>,girdi_var: mantıksal) -> sonuç<mantıksal,metin> {
     için a: adimlar {
         eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
             değişken ad: metin=dizi_al(args,0);
@@ -3751,7 +3750,7 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
     }
     // Yerel kabuğun seçtiği anlık görüntü yalnız ilk sürecin standart girdisine bağlanır.
     değişken n: tam64=dizi_boyut(girdi) olarak tam64;
-    eğer n>0 {
+    eğer girdi_var {
         değişken t: tam64=uefi_surec_ayir(((n+4095)/4096+1) olarak tam32);
         eğer t==0 { ver hata("teshis cerceve yok"); }
         kxm_y64(t,1); kxm_y64(t+8,n); kxm_y64(t+16,n);
@@ -3762,7 +3761,7 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
         dizi_yaz(cocuk.fds,0,fd);
     } ver tamam(doğru);
 }
-işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,girdi: Dizi<dtam8>,onceki: tam64) -> sonuç<mantıksal,metin> {
+işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,girdi: Dizi<dtam8>,girdi_var: mantıksal,onceki: tam64) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("boru UEFI gerektirir"); }
     eşleş kb_bol(s) { hata(e) => { ver hata(e); } tamam(adimlar) => {
         değişken adim: Dizi<KbAsama> = adimlar;
@@ -3782,10 +3781,12 @@ işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
             dizi_yaz(adim,i,a);
             i=i+1;
         }
+        değişken ilk: KbAsama = dizi_al(adim,0);
+        eğer girdi_var ve metin_uzunluk(ilk.gir)>0 { ver hata("birden cok giris"); }
         değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
         güvensiz { b.disk=*d; b.x=*x; b.h=*h; b.tr=*tr; }
         değişken ys: Dizi<tam64> = [];
-        eşleş kb_hazirla(p,&değişken b,adim,ys,girdi) { hata(e) => {
+        eşleş kb_hazirla(p,&değişken b,adim,ys,girdi,girdi_var) { hata(e) => {
             // Planlayıcı henüz çalışmadı. Oluşturulan uç ve adres alanlarını geri ver.
             için y: ys {
                 değişken c: KsvBaglam = dizi_al(p.baglamlar,y olarak tam32);
@@ -3978,8 +3979,14 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
         } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV {
             eğer a.hedef>=0 { i=a.hedef; }
         } değilse {
-            eşleş komut(d,p,a.komut,x,xb,indeks,h,tr) {
-                hata(e) => { eğer dur { ver hata(e); } kabuk_hata(e); }
+            değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+            eğer a.burada {
+                değişken onceki: tam64 = p.son_kod;
+                p.son_kod=0;
+                r=kb_calistir(d,p,a.komut,x,xb,indeks,h,tr,a.girdi,doğru,onceki);
+            } değilse { r=komut(d,p,a.komut,x,xb,indeks,h,tr); }
+            eşleş r {
+                hata(e) => { eğer p.son_kod==0 { p.son_kod=1; } eğer dur { ver hata(e); } kabuk_hata(e); }
                 tamam(v) => {
                     eğer dur ve p.son_kod!=0 { ver hata(metin_birlestir("betik cikis ",tam_metin(p.son_kod))); }
                 }
@@ -4355,7 +4362,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eşleş kd_teshis_baytlari(d,x,indeks,bm_esit(cmd,"log")) { hata(e)=>{ver hata(e);} tamam(veri)=>{
             eğer dizi_boyut(veri)==0 { ver hata("teshis raporu bos"); }
             değişken cagri: metin=metin_birlestir("teshis ",kd_tamsayi(ip,port));
-            ver kb_calistir(d,p,kd_tamsayi(cagri,dizi_boyut(veri) olarak tam64),x,xb,indeks,h,tr,veri,p.son_kod);
+            ver kb_calistir(d,p,kd_tamsayi(cagri,dizi_boyut(veri) olarak tam64),x,xb,indeks,h,tr,veri,doğru,p.son_kod);
         } }
     }
     eğer bm_esit(cmd,"log") { ver kd_log(d,arg); }
@@ -4607,7 +4614,23 @@ işlev kb_genislet(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
     ver tamam(metin_birlestir(sonuc,kb_genislet_arg(metin_kes(s,bas,n-bas),p.ortam,onceki,p.betik_args)));
 }
 
-işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
+işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
+            h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer bm_esit(kd_bas(s,kd_bosluk(s)),"takma") { ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
+    eşleş kb_zincir(s) { hata(e) => { p.son_kod=1; ver hata(e); } tamam(xs) => {
+        değişken komutlar: Dizi<KbZincirUcu> = xs;
+        eğer dizi_boyut(komutlar)==0 { ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
+        değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+        için a: komutlar {
+            eğer a.op==0 veya (a.op==38 ve p.son_kod==0) veya (a.op==124 ve p.son_kod!=0) {
+                r=kb_komut_tek(d,p,a.komut,x,xb,indeks,h,tr);
+            }
+        }
+        ver r;
+    } }
+}
+
+işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken onceki: tam64 = p.son_kod;
     değişken r: sonuç<mantıksal,metin> = tamam(doğru);
@@ -4622,7 +4645,7 @@ işlev komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,
     eğer değil tanim ve kb_hat_mi(ham) {
         p.son_kod=0;
         değişken bos: Dizi<dtam8> = [];
-        r=kb_calistir(d,p,ham,x,xb,indeks,h,tr,bos,onceki);
+        r=kb_calistir(d,p,ham,x,xb,indeks,h,tr,bos,yanlış,onceki);
     } değilse {
         değişken acik: metin=ham;
         eğer değil tanim {
