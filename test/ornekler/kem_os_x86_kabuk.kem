@@ -2241,6 +2241,11 @@ işlev ag_vrx() {
 }
 küresel değişken ag_ecm_denetim: tam32=0;
 küresel değişken ag_ecm_veri: tam32=0;
+// USB'de aynı MAC ile geri gelen arayüzün elle yapılandırılan IPv4 ayarı.
+küresel değişken ag_ecm_stat_mac: tam64=0;
+küresel değişken ag_ecm_stat_ip: tam64=0;
+küresel değişken ag_ecm_stat_onek: tam32=0;
+küresel değişken ag_ecm_stat_gecit: tam64=0;
 // Intel STATUS.LU bağlantı kenarı: her paket için MMIO okumak yerine zamanla sınırla.
 // Elle yapılandırılan Intel arayüzünde kısa taşıyıcı kaybı TCP yeniden iletimine bırakılır.
 küresel değişken ag_otomatik_adres: mantıksal = doğru;
@@ -2264,7 +2269,10 @@ işlev ag_ecm_adres(bagli: mantıksal) {
         değişken l: *AgL3=ag_l3_alan olarak *AgL3; değişken s: AgL3=*l;
         s.mac=ag_mac; *l=s;
         değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi; değişken d: DhcpKirasi=dhcp_yeni((ag_mac^ag_us())&4294967295);
-        eğer değil bagli { d.durum=0; } *p=d;
+        eğer değil bagli veya değil ag_otomatik_adres { d.durum=0; } *p=d;
+        eğer bagli ve değil ag_otomatik_adres ve ag_model==6 ve ag_ecm_stat_mac==ag_mac ve ag_ecm_stat_ip!=0 {
+            ag_ip_ayarla(ag_ecm_stat_ip,ag_ecm_stat_onek,ag_ecm_stat_gecit);
+        }
         değişken i: tam32=0;
         iken ag_tcp_alan!=0 ve i<ag_tcp_yuva_sayisi {
             değişken k: tam64=ag_tcp_yuva(i);
@@ -4139,7 +4147,7 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             ag_dhcp_s_ip=0;
             eğer ag_l5==0 { ver hata("DHCP tablosu yok"); }
             değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = dhcp_yeni((ag_us()^ag_mac)&4294967295);
-            ag_otomatik_adres=değil bm_esit(arg,"dhcp kapat");
+            ag_otomatik_adres=değil bm_esit(arg,"dhcp kapat"); ag_ecm_stat_mac=0;
             ag_ip_sil(); eğer değil ag_otomatik_adres { v.durum=0; }
             *p=v; ag_dhcp_adim(); ekran_cift_yaz("DHCP OK"); ver tamam(doğru);
         }
@@ -4171,6 +4179,11 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             eğer ag_ip_ayarla(ag_ip_oku(kd_bas(sol,k)),onek,ag_ip_oku(kd_kalan(kal,bos)))<0 { ver hata("ag adresi uygulanamadi"); }
             eğer ag_l5!=0 { değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = *p; v.durum=0; *p=v; }
             ag_otomatik_adres=yanlış; ag_dhcp_s_ip=0;
+            eğer ag_model==6 {
+                değişken ip: *AgL3=ag_l3_alan olarak *AgL3;
+                ag_ecm_stat_mac=ag_mac; ag_ecm_stat_ip=(*ip).ip;
+                ag_ecm_stat_onek=(*ip).onek; ag_ecm_stat_gecit=(*ip).gecit;
+            }
             ekran_cift_yaz("AG AYAR OK"); ver tamam(doğru);
         }
         eğer bm_esit(arg,"") { ekran_cift_yaz(ag_satir()); ver tamam(doğru); }

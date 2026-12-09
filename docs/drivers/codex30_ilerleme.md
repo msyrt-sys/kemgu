@@ -71,3 +71,14 @@
   doğrulandı.
 - FAT12'nin sektör sınırındaki tek numaralı girişinde bit kaydırma
   kaldırılınca iki QEMU kapısı dosya zincirini reddetti. Kaynak geri alındı.
+
+## 7. USB CDC-ECM ağ aygıtı
+
+- Mevcut CDC-ECM yolunda `ag ayarla` ile verilen statik IPv4 ayarı,
+  aynı MAC adresli USB ağ aygıtı çıkarılıp takıldığında geri yüklenir.
+  Sökülüyken IPv4 temizlenir ve statik kip DHCP başlatmaz.
+- Gerçek `usb-net` ile iki derleyicide DHCP adresi, `ping` ve `indir`
+  doğrulandı. Konak Ethernet eşi yereldi. Pcap paketleri ve konuk
+  diskinin `fsck.fat` sonucu ile indirilen 8192 bayt eşleşti.
+- Statik ayarı geri yükleyen koşul etkisiz bırakılınca iki konuk da
+  yeniden takılan aygıtta 0.0.0.0 gösterdi. Kaynak geri alındı.
