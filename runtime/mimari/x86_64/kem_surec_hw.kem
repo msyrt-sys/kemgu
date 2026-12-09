@@ -56,6 +56,7 @@ sabit KXS_UYUYOR: tam64 = 5;
 sabit KXS_COCUK_BEKLIYOR: tam64 = 6;
 sabit KXS_BORU_BEKLIYOR: tam64 = 8;
 sabit KXS_TUS_BEKLIYOR: tam64 = 7;
+sabit KXS_DURDU: tam64 = 9;
 sabit KXS_OLAY_OFS: tam64 = 240;
 küresel değişken kxs_etkin_kayit: tam64 = 0;
 küresel değişken kxs_ana_cr3: tam64 = 0;
@@ -338,30 +339,38 @@ işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer) {
     kxs_esle(taban,yer,yer.heap,yer.heap_son,KXM_NX_BIT | 7);
     kxs_esle(taban,yer,yer.yigin,yer.ust,KXM_NX_BIT | 7);
 }
-işlev kxs_yigin(taban: tam64, duzen: KxsYer, argv: Dizi<metin>) -> mantıksal {
-    değişken adet: tam64 = dizi_boyut(argv) olarak tam64;
-    eğer adet < 1 veya adet > 32 { ver yanlış; }
-    değişken bas: tam64 = taban+(duzen.tablo olarak tam64)*4096+duzen.ust-4096-duzen.alt;
-    değişken yer: tam64 = (adet+2)*8;
-    değişken i: tam64 = 0;
-    iken i < adet {
-        değişken arg: metin = dizi_al(argv,i olarak tam32);
-        değişken boy: tam64 = metin_uzunluk(arg) olarak tam64;
-        eğer boy >= 4096 - yer { ver yanlış; }
-        kxm_y64(bas + (i+1)*8,duzen.ust-4096+yer);
+işlev kxs_yigin_diz(bas: tam64,sanal: tam64,ilk: tam64,veri: Dizi<metin>,yazi: tam64) -> tam64 {
+    değişken yer: tam64 = yazi;
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(veri) {
+        değişken arg: metin = dizi_al(veri,i);
+        değişken boy: tam32 = metin_uzunluk(arg);
+        eğer (boy olarak tam64)>=4096-yer { ver -1; }
+        kxm_y64(bas+(ilk+(i olarak tam64))*8,sanal+yer);
         değişken j: tam32 = 0;
-        iken (j olarak tam64) < boy {
-            kxr_y8(bas+yer+(j olarak tam64),metin_bayt(arg,j) olarak dtam8);
-            j=j+1;
-        }
-        yer = yer + boy + 1;
-        i = i + 1;
+        iken j<boy { kxr_y8(bas+yer+(j olarak tam64),metin_bayt(arg,j) olarak dtam8); j=j+1; }
+        yer=yer+(boy olarak tam64)+1;
+        i=i+1;
     }
+    ver yer;
+}
+işlev kxs_yigin(taban: tam64,duzen: KxsYer,argv: Dizi<metin>,ortam: Dizi<metin>) -> mantıksal {
+    değişken adet: tam64 = dizi_boyut(argv) olarak tam64;
+    değişken env: tam64 = dizi_boyut(ortam) olarak tam64;
+    eğer adet<1 veya adet>32 veya env>64 { ver yanlış; }
+    değişken sanal: tam64 = duzen.ust-4096;
+    değişken bas: tam64 = taban+(duzen.tablo olarak tam64)*4096+sanal-duzen.alt;
+    // Yığın sayfası sıfırlandı. argc, argv[], boş işaretçi, ortam[], boş işaretçi.
+    değişken yer: tam64 = (adet+env+3)*8;
+    yer=kxs_yigin_diz(bas,sanal,1,argv,yer);
+    eğer yer<0 { ver yanlış; }
+    yer=kxs_yigin_diz(bas,sanal,adet+2,ortam,yer);
+    eğer yer<0 { ver yanlış; }
     kxm_y64(bas,adet);
     ver doğru;
 }
 
-işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ebeveyn: tam64) -> sonuç<tam64,metin> {
+işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<metin>, ebeveyn: tam64) -> sonuç<tam64,metin> {
     eğer ayirici == 0 { ver hata("surec icin UEFI belleği gerekli"); }
     değişken yer: KxsYer = kxs_yer(e.giris);
     değişken adet: tam32 = kxs_cerceve_sayisi(yer);
@@ -376,7 +385,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ebeveyn: tam64) 
             uefi_surec_iade(taban,adet); kxs_yuva_serbest(yuva); ver hata("surec fiziksel adres siniri");
         }
         kxs_bellek_sifirla(taban,adet);
-        eğer değil kxs_yigin(taban,yer,argv) {
+        eğer değil kxs_yigin(taban,yer,argv,ortam) {
             uefi_surec_iade(taban,adet); kxs_yuva_serbest(yuva);
             ver hata("argv surec yigini siniri");
         }

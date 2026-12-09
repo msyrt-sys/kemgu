@@ -51,14 +51,9 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
     iken y < sat-1 ve bas <= t.boy {
         eğer pay>0 {
             değişken sayi: metin = tam_metin((t.ust+y+1) olarak tam64);
-            değişken bos: tam32=7-metin_uzunluk(sayi);
-            değişken j: tam32=0;
-            iken j<bos { sis_bayt_koy(p+(j olarak tam64),32); j=j+1; }
-            iken j<7 {
-                sis_bayt_koy(p+(j olarak tam64),metin_bayt(sayi,j-bos) olarak tam32); j=j+1;
-            }
-            sis_bayt_koy(p+7,32); sis_bayt_koy(p+8,0);
-            sis_hucre(y olarak tam64,0,sis_dize(p),10531008,1056832);
+            değişken bos: metin=metin_kes("       ",0,7-metin_uzunluk(sayi));
+            değişken sutun: metin=metin_birlestir(metin_birlestir(bos,sayi)," ");
+            sis_hucre(y olarak tam64,0,sutun,10531008,1056832);
         }
         değişken i: tam32 = du_atla(t,bas,t.sol);
         değişken son: tam32 = du_atla(t,i,sut-pay);
@@ -93,12 +88,8 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
     sis_imlec((sy-t.ust) olarak tam64,(pay+sx-t.sol) olarak tam64,1);
 }
 
-işlev du_satir_girdisi(s: metin,bas: tam32) -> tam32 {
-    değişken n: tam32 = 0; değişken i: tam32 = bas;
-    iken i < metin_uzunluk(s) {
-        değişken b: tam32 = metin_bayt(s,i) olarak tam32;
-        eğer b < 48 veya b > 57 veya n > 262144 { ver -1; } n=n*10+b-48; i=i+1;
-    } ver n;
+işlev du_satir_girdisi(s: metin) -> tam32 {
+    ver kag_sayi(s,262144) olarak tam32;
 }
 // Esc komut satırını açar. :12 ve :n 12 aynı satırı seçer.
 işlev du_kolon(t: &değişken DuTampon,p: tam64,sat: tam32) -> metin {
@@ -107,14 +98,14 @@ işlev du_kolon(t: &değişken DuTampon,p: tam64,sat: tam32) -> metin {
         değişken n: tam32 = metin_uzunluk(g);
         eğer n>0 ve metin_bayt(g,0)==110 { i=1; }
         iken i<n ve metin_bayt(g,i)==32 { i=i+1; }
-        eğer du_goto(t,du_satir_girdisi(g,i)) { ver ""; }
+        eğer du_goto(t,du_satir_girdisi(metin_kes(g,i,-1))) { ver ""; }
         ver "  Satır bulunamadı";
     } }
 }
 işlev du_ara_komutu(t: &değişken DuTampon,g: &değişken DuGecmis,kod: tam64,katla: mantıksal,p: tam64,sat: tam32) -> metin {
     eğer kod == 34 {
         eşleş kul_metin_al(p,sat,"Satıra git: ") { hiç => { ver "  İptal"; } değer(s) => {
-            eğer du_goto(t,du_satir_girdisi(s,0)) { ver ""; } ver "  Satır bulunamadı";
+            eğer du_goto(t,du_satir_girdisi(s)) { ver ""; } ver "  Satır bulunamadı";
         } }
     }
     değişken etiket: metin = "İleri ara: "; eğer kod == 48 { etiket="Geri ara: "; }

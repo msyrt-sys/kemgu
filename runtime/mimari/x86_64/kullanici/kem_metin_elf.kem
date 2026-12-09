@@ -1,0 +1,17 @@
+// Kullanıcı ELF'i kendi bölgesini kullanır. Çekirdek belleğine çağrı yapmaz.
+çıplak işlev kdl_metin_kes_r(rho: *tam8,s: *tam8,bas: tam32,boy: tam32) -> *tam8 {
+    eğer (s olarak tam64)==0 { ver s; }
+    değişken n: tam32 = kem_strlen(s) olarak tam32;
+    eğer bas<0 { bas=0; }
+    eğer bas>n { bas=n; }
+    eğer boy<0 veya boy>n-bas { boy=n-bas; }
+    eğer (rho olarak tam64)==0 { rho=kdl_global_bolge_al(); }
+    değişken cikis: *tam8=kdl_bolge_ayir(rho,(boy olarak tam64)+1);
+    eğer (cikis olarak tam64)==0 { ver cikis; }
+    memcpy(cikis,((s olarak tam64)+(bas olarak tam64)) olarak *tam8,boy olarak tam64);
+    kem_bayt_yaz((cikis olarak tam64)+(boy olarak tam64),0);
+    ver cikis;
+}
+çıplak işlev kdl_metin_kes(s: *tam8,bas: tam32,boy: tam32) -> *tam8 {
+    ver kdl_metin_kes_r(kdl_global_bolge_al(),s,bas,boy);
+}

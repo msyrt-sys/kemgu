@@ -1,4 +1,4 @@
-"""DNS, komşu tablosu, açık TCP uçları ve NIC sayaçları için bağımsız ham Ethernet eşi."""
+"""DNS, komşu tablosu, açık TCP ve UDP uçları ve NIC sayaçları için bağımsız ham Ethernet eşi."""
 from pathlib import Path
 from queue import Queue
 import re
@@ -73,14 +73,15 @@ def kos(w):
                 assert say()==(once_say[0]+8,once_say[1]+8)
                 assert b'pid=' in komut(c,'baslat nc -d -z 20000 9143 &')
                 dinleyici_bekle(c, 9143)
-                assert b'0.0.0.0:9143 0.0.0.0:0 durum 1' in komut(c,'ag baglantilar')
+                assert b'TCP 0.0.0.0:9143 0.0.0.0:0 durum 1' in komut(c,'ag baglantilar')
                 es=TcpEs(hat,MAC)
                 es.yolla(28811,9143,2048,0,2)
                 v=tcp_gelen.get(timeout=3); assert (v.bayrak,v.onay)==(18,2049)
                 ack=v.sira+1
                 es.yolla(28811,9143,2049,ack,16)
                 s=komut(c,'ag baglantilar')
-                assert re.search(rb'192\.0\.2\.2:9143 192\.0\.2\.1:28811 durum [456]\nTX RX kuyruk 0 0\n',s),s
+                assert b'UDP 0.0.0.0:9000 0.0.0.0:0 durum 1' in s,s
+                assert re.search(rb'TCP 192\.0\.2\.2:9143 192\.0\.2\.1:28811 durum [456]\nTX RX kuyruk 0 0\n',s),s
                 es.yolla(28811,9143,2049,ack,17)
                 while True:
                     v=tcp_gelen.get(timeout=4)
@@ -108,10 +109,10 @@ def kos(w):
     else:
         raise AssertionError(f'DHCP kira alışverişi eksik: {dhcp}')
     print('DHCP işlem ve paket türleri', [(k.hex(),t) for k,t in dhcp], flush=True)
-    assert sum(p.protokol==17 and p.hedef_port==18811 for p in paketler)==8
+    assert sum(p.protokol==17 and p.kaynak_port==9000 and p.hedef_port==18811 for p in paketler)==8
     assert sum(p.protokol==17 and p.hedef_port==53 for p in paketler)==1
     assert any(p.protokol==6 and p.kaynak_port==9143 and p.hedef_port==28811 and p.bayrak==18 for p in paketler)
-    print('✓ DNS kullanıcı ELF, ARP, TCP tablosu ve eşte RX/TX tam +8')
+    print('✓ DNS kullanıcı ELF, ARP, TCP/UDP tablosu ve eşte RX/TX tam +8')
 
 
 if __name__=='__main__':

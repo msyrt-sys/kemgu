@@ -72,7 +72,8 @@ def dosyali_fat(yol, dizinler):
         for i, (ad, data) in enumerate(dosyalar.items()):
             alias = f"F{i + 1:07d}"
             uzanti = ad.rsplit(".", 1)[-1].upper()[:3].ljust(3)
-            girdiler += uzun(ad, (alias + uzanti).encode("ascii"), zincir(data), len(data))
+            kume = zincir(data) if data else 0
+            girdiler += uzun(ad, (alias + uzanti).encode("ascii"), kume, len(data))
         if not dizin:
             if kok_son + len(girdiler) >= konum(3):
                 raise ValueError("Test kök dizini doldu")

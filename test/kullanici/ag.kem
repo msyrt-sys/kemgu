@@ -10,7 +10,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==2 {
         değişken ad: metin=sis_argv(argv,1);
         eğer kag_esit(ad,"arp") { tur=1; son=16; }
-        değilse eğer kag_esit(ad,"baglantilar") { tur=2; son=24; }
+        değilse eğer kag_esit(ad,"baglantilar") { tur=2; son=50; }
         değilse eğer değil kag_esit(ad,"arayuzler") { kag_satir("ag [arayuzler|arp|baglantilar]"); ver 2; }
     } değilse eğer argc!=1 { ver 2; }
     değişken i: tam64=0; iken i<son {
@@ -23,6 +23,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             } değilse eğer tur==1 {
                 sis_metin(kag_ip_yaz(sis_alan(p,0))); sis_metin(" "); kag_satir(kag_mac_yaz(sis_alan(p,1)));
             } değilse {
+                eğer sis_alan(p,7)==2 { sis_metin("UDP "); } değilse { sis_metin("TCP "); }
                 sis_metin(kag_ip_yaz(sis_alan(p,0))); sis_metin(":"); sis_metin(tam_metin(sis_alan(p,1))); sis_metin(" ");
                 sis_metin(kag_ip_yaz(sis_alan(p,2))); sis_metin(":"); sis_metin(tam_metin(sis_alan(p,3))); sis_metin(" durum "); kag_satir(tam_metin(sis_alan(p,4)));
                 ka_ikili("TX RX kuyruk ",sis_alan(p,5),sis_alan(p,6));

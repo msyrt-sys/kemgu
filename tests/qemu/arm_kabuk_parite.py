@@ -51,6 +51,7 @@ def dil(c):
     c.komut('ortam', b'KONU=ARM\n')
     c.komut('echo $KONU', b'ARM\n')
     c.komut('calistir -e GIRDI/AKIS.KS iki uc', b'2:iki:uc:\nolmadi\nbir\niki\n1:uc\n2:iki\n')
+    c.komut('calistir -e GIRDI/DONGU.KS', b'bir\niki\ndosya\n')
     c.komut('calistir -e GIRDI/EKSIK.KS', b'HATA betik son eksik\n')
     c.komut('calistir -e GIRDI/SONSUZ.KS', b'HATA betik adim siniri\n')
     c.komut('mkdir JOKER', b'')
@@ -217,6 +218,8 @@ def kos(w,imaj,*,hiz=None):
                                    '  echo $1\n  ayarla HEDEF=/bulunmaz\nson\n'
                                    'cd /\ncalistir -e GIRDI/ALT.KS $2\necho $#:$1\n'
                                ).encode(),
+                               'DONGU.KS': ('için x içinde bir iki { echo $x }\n'
+                                            'eğer koşul -f GIRDI/UTF.TXT\necho dosya\nson\n').encode(),
                                'ALT.KS': b'echo $#:$1\n',
                                'EKSIK.KS': 'echo yan_etki\neğer cd /\n'.encode(),
                                'SONSUZ.KS': b'iken ayarla SABIT=1\nson\n',

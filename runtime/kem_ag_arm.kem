@@ -107,6 +107,13 @@ işlev arm_ag_ping(a: &değişken ArmAg,ip: tam64,kim: tam32,sira: tam32,sure: t
         değişken g: tam32=l3_ping(&değişken a.l3,a.tx,2130706433,a.ar.mac,ip,kim,sira);
         değişken n: tam32=l3_al(&değişken a.l3,a.tx,g,a.rx,arm_ag_ms(a),doğru);
         l3_al(&değişken a.l3,a.rx,n,a.tx,arm_ag_ms(a),doğru);
+        eğer g>0 ve n>0 {
+            a.ar.tx=a.ar.tx+2;
+            a.ar.rx=a.ar.rx+2;
+            değişken boy: tam64=(g+n) olarak tam64;
+            a.ar.tx_bayt=a.ar.tx_bayt+boy;
+            a.ar.rx_bayt=a.ar.rx_bayt+boy;
+        }
     } değilse {
         değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);
         eğer a.taban==0 veya a.l3.ip==0 veya komsu<=0 { ver -113; }

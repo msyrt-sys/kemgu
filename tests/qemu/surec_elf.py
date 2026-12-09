@@ -26,6 +26,7 @@ SAYFA = 4096
 ORTAK = (
     "runtime/kem_heap.kem",
     "runtime/kem_dizi_genis.kem",
+    "runtime/mimari/x86_64/kullanici/kem_metin_elf.kem",
     "runtime/kullanici/x86_64/kem_sis.kem",
     "runtime/kullanici/x86_64/kem_ag.kem",
     "runtime/kullanici/x86_64/kem_basla.kem",
@@ -39,6 +40,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_bolge_olustur", "kdl_bolge_ayir", "kdl_bolge_serbest", "kdl_global_bolge_al",
     "kdl_dizi_olustur", "kdl_dizi_ekle_tam", "kdl_dizi_al_tam", "kdl_dizi_yaz_tam",
     "kdl_dizi_boyut", "kdl_dizi_kapasite_ayarla", "kdl_metin_uzunluk", "kdl_metin_bayt",
+    "kdl_metin_kes", "kdl_metin_kes_r",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
     # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
     "kdl_metin_birlestir_b", "kdl_tam_metin_b", "kdl_kod_metin_b",

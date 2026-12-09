@@ -23,7 +23,8 @@ def kabuk14_kos(c):
     adlar = [ad for ad, _ in yardim_satirlari()]
     yardim = ''.join(' '.join(adlar[i:i+8])+'\n' for i in range(0,len(adlar),8))
     c.run("yardim",yardim.encode())
-    c.run("merhaba",b"/diskler/usb0p2/bin/merhaba.elf\n[merhaba.elf pid=2 cikis=1]\n")
+    yaz(c,"mer");tus(c,"tab");girdi(c,"merhaba")
+    enter(c,"merhaba","/diskler/usb0p2/bin/merhaba.elf\n[merhaba.elf pid=2 cikis=1]\n")
     c.run("sonuc",b"1\n")
     c.run("kedi /diskler/usb0p2/notlar/günlük.txt","Ağaç ve İş\n[kedi.elf pid=3 cikis=0]\n".encode())
     c.run("sonuc",b"0\n")
@@ -35,6 +36,14 @@ def kabuk14_kos(c):
     girdi(c,"echo /diskler/usb0p")
     yaz(c,"2/notlar/g");tus(c,"tab");s="echo /diskler/usb0p2/notlar/günlük.txt"
     girdi(c,s);enter(c,s,s[5:]+"\n")
+    c.run("cd /diskler/usb0p2")
+    for giris, tamam in (("echo notl","echo NOTLAR/"),("g","echo NOTLAR/günlük.txt")):
+        yaz(c,giris);tus(c,"tab");girdi(c,tamam)
+    enter(c,"echo NOTLAR/günlük.txt","NOTLAR/günlük.txt\n")
+    yaz(c,"xyzz");tus(c,"tab");girdi(c,"xyzz")
+    for _ in "xyzz":tus(c,"backspace")
+    girdi(c,"")
+    c.run("cd /")
     for i in range(33):
         c.run(f"echo {i}",f"{i}\n".encode())
     yaz(c,"taslak")

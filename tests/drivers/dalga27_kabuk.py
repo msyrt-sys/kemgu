@@ -24,6 +24,7 @@ class Console(BoruConsole):
 
 def ikame(c):
     c.run('echo $(pwd)', b'/ev\n')
+    c.run('echo $(   echo Ağaç   )', 'Ağaç\n'.encode())
     c.run('echo $(echo $((2+3*4)))', b'14\n')
     c.run('ayarla A=5')
     c.run('echo $((($A+1)*2))', b'12\n')

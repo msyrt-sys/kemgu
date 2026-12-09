@@ -1,0 +1,63 @@
+// Salt okunur ext2 denetimi, sayaçları birincil bit eşlemlerinden yeniden hesaplar.
+kullan drivers::fs::ext2_bicim::{ Ext2Super };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32 };
+
+genel yapı Ext2Sayim {
+    genel grup: tam64;
+    genel inode: mantıksal;
+    genel kayitli: tam64;
+    genel bulunan: tam64;
+}
+
+işlev ext2_bos_say(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                        blok: tam64,boy: tam32,adet: tam64) -> sonuç<tam64,metin> {
+    eşleş oku(alan,blok*(boy olarak tam64),boy) { hata(e) => { ver hata(e); } tamam(b) => {
+        eğer dizi_boyut(b)!=boy { ver hata("ext2 kisa bit eslemi"); }
+        değişken bos: tam64 = 0;
+        değişken i: tam32 = 0;
+        iken (i olarak tam64)<adet {
+            eğer ((oku_u8(b,i/8)>>(i%8))&1)==0 { bos=bos+1; }
+            i=i+1;
+        }
+        ver tamam(bos);
+    } }
+}
+işlev ext2_fark(rapor: Dizi<Ext2Sayim>,grup: tam64,inode: mantıksal,kayitli: tam64,bulunan: tam64) {
+    eğer kayitli!=bulunan { dizi_ekle(rapor,Ext2Sayim {grup:grup,inode:inode,kayitli:kayitli,bulunan:bulunan}); }
+}
+genel işlev ext2_kontrol(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                           s: Ext2Super) -> sonuç<Dizi<Ext2Sayim>,metin> {
+    değişken rapor: Dizi<Ext2Sayim> = [];
+    değişken sb: Dizi<dtam8> = [];
+    eşleş oku(alan,1024,1024) { hata(e) => { ver hata(e); } tamam(v) => { sb=v; } }
+    eğer dizi_boyut(sb)!=1024 { ver hata("ext2 kisa super blok"); }
+    değişken boy: tam32 = s.blok_boyu;
+    değişken gd: tam64 = (s.ilk_blok+1)*(boy olarak tam64);
+    değişken bas: tam64 = s.ilk_blok;
+    değişken inod: tam64 = 0;
+    değişken grup: tam64 = 0;
+    değişken blok_bos: tam64 = 0;
+    değişken inode_bos: tam64 = 0;
+    iken bas<s.blok_sayisi {
+        değişken son: tam64 = bas+s.grup_blok;
+        eğer son>s.blok_sayisi { son=s.blok_sayisi; }
+        değişken inode_son: tam64 = inod+s.grup_inode;
+        eğer inode_son>s.inode_sayisi { inode_son=s.inode_sayisi; }
+        eşleş oku(alan,gd+grup*32,32) { hata(e) => { ver hata(e); } tamam(g) => {
+            eğer dizi_boyut(g)!=32 { ver hata("ext2 kisa grup kaydi"); }
+            değişken bb: tam64 = oku_le32(g,0);
+            değişken ib: tam64 = oku_le32(g,4);
+            eğer bb<bas veya bb>=son veya ib<bas veya ib>=son veya bb==ib { ver hata("ext2 grup bit eslemi"); }
+            eşleş ext2_bos_say(alan,oku,bb,boy,son-bas) { hata(e) => { ver hata(e); } tamam(n) => {
+                blok_bos=blok_bos+n; ext2_fark(rapor,grup,yanlış,oku_le16(g,12) olarak tam64,n);
+            } }
+            eşleş ext2_bos_say(alan,oku,ib,boy,inode_son-inod) { hata(e) => { ver hata(e); } tamam(n) => {
+                inode_bos=inode_bos+n; ext2_fark(rapor,grup,doğru,oku_le16(g,14) olarak tam64,n);
+            } }
+        } }
+        bas=son; inod=inode_son; grup=grup+1;
+    }
+    ext2_fark(rapor,-1,yanlış,oku_le32(sb,12),blok_bos);
+    ext2_fark(rapor,-1,doğru,oku_le32(sb,16),inode_bos);
+    ver tamam(rapor);
+}

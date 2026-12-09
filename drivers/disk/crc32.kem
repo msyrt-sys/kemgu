@@ -23,14 +23,16 @@ kullan drivers::ortak::bayt::{ oku_u8 };
     }
     ver (c>>4)^kalan;
 }
+genel çıplak işlev crc32_adim(c: tam64,bayt: tam32) -> tam64 {
+    ver crc_dort(crc_dort(c^((bayt&255) olarak tam64)));
+}
 genel çıplak işlev crc32(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam64 {
     eğer ofs < 0 veya n < 0 veya ofs > dizi_boyut(b) { ver 0; }
     eğer n > dizi_boyut(b) - ofs { ver 0; }
     değişken c: tam64 = 4294967295;
     değişken i: tam32 = 0;
     iken i < n {
-        c = c ^ (oku_u8(b, ofs + i) olarak tam64);
-        c=crc_dort(crc_dort(c));
+        c=crc32_adim(c,oku_u8(b,ofs+i));
         i = i + 1;
     }
     ver c ^ 4294967295;

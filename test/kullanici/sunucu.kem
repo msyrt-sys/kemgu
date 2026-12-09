@@ -2,14 +2,17 @@ kullan drivers::ag::http::{ http_crlf } olarak satir_sonu;
 kullan drivers::ag::http::{ http_mime };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_liste };
 sabit HS_HTTP_PORT: tam64 = 8080;
+sabit HS_PUT_AZAMI: tam64 = 262144;
+sabit HS_ISTEMCI_BOY: tam64 = 49152+HS_PUT_AZAMI;
 // Her bağlantının ayrı istek ve yanıt tamponu ile dosya konumu vardır.
 yapı HsIstemci {
     fd: tam64; tampon: tam64; alinan: tam64; evre: tam32; hazir: tam64; sure: tam64;
     dosya: tam64; yol: metin; kalan: tam64; veri: tam64; boy: tam64; giden: tam64;
+    yuk: tam64; yuk_boy: tam64; yuklanan: tam64; put: mantıksal;
     liste: tam64; liste_boy: tam64; kod: tam32; kapat: mantıksal;
 }
 işlev hs_yeni(p: tam64) -> HsIstemci {
-    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış};
+    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış};
 }
 işlev hs_kapat(s: &değişken HsIstemci) {
     eğer s.dosya>=0 { sis_kapat(s.dosya); s.dosya= -1; }
@@ -17,7 +20,12 @@ işlev hs_kapat(s: &değişken HsIstemci) {
 }
 işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     değişken ad: metin="200 OK";
-    eşleş kod { 400=>{ad="400 Bad Request";} 403=>{ad="403 Forbidden";} 404=>{ad="404 Not Found";} 500=>{ad="500 Internal Server Error";} _=>{} }
+    eşleş kod {
+        201=>{ad="201 Created";} 204=>{ad="204 No Content";}
+        400=>{ad="400 Bad Request";} 403=>{ad="403 Forbidden";} 404=>{ad="404 Not Found";}
+        411=>{ad="411 Length Required";} 413=>{ad="413 Content Too Large";}
+        500=>{ad="500 Internal Server Error";} _=>{}
+    }
     değişken cr: metin=http_crlf();
     değişken h: metin=metin_birlestir(metin_birlestir("HTTP/1.1 ",ad),cr);
     h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Length: "),tam_metin(n)),cr);
@@ -25,7 +33,9 @@ işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     eğer s.kapat { h=metin_birlestir(h,"Connection: close"); } değilse { h=metin_birlestir(h,"Connection: keep-alive"); }
     h=metin_birlestir(metin_birlestir(h,cr),cr);
     s.kod=kod; s.veri=sis_metin_adres(h); s.boy=metin_uzunluk(h) olarak tam64; s.giden=0; s.kalan=n; s.evre=3;
-    değişken log: metin=metin_birlestir(metin_birlestir("HTTP ",ad)," GET ");
+    değişken metot: metin = " GET ";
+    eğer s.put { metot=" PUT "; }
+    değişken log: metin=metin_birlestir(metin_birlestir("HTTP ",ad),metot);
     log=metin_birlestir(log,s.yol); sis_yaz(2,sis_metin_adres(log),metin_uzunluk(log) olarak tam64); sis_bayt_yaz(2,10);
 }
 işlev hs_yanit(s: &değişken HsIstemci,kod: tam32,n: tam64) {
@@ -67,6 +77,65 @@ işlev hs_ac(s: &değişken HsIstemci) {
     }
     s.dosya=fd; hs_yanit_tur(s,200,n,http_mime(s.yol));
 }
+işlev hs_put_son(s: &değişken HsIstemci) {
+    değişken durum: tam64 = sis_bilgi(s.yol,s.tampon+8192);
+    eğer durum==0 ve sis_alan(s.tampon+8192,1)!=0 { hs_yanit(s,403,0); ver; }
+    eğer durum<0 ve durum!= -2 { hs_yanit(s,403,0); ver; }
+    değişken fd: tam64 = sis_ac(s.yol,3);
+    eğer fd<0 {
+        eğer fd== -30 { hs_yanit(s,403,0); } değilse { hs_yanit(s,500,0); }
+        ver;
+    }
+    değişken r: tam64 = sis_dosya_akis(fd,2,s.yuk_boy);
+    eğer r>=0 { r=kag_hepsini_yaz(fd,s.yuk,s.yuk_boy); }
+    eğer r>=0 { r=sis_dosya_akis(fd,3,0); }
+    sis_kapat(fd);
+    eğer r<0 {
+        eğer durum== -2 { sis_sil(s.yol); }
+        hs_yanit(s,500,0); ver;
+    }
+    eğer durum== -2 { hs_yanit(s,201,0); } değilse { hs_yanit(s,204,0); }
+}
+işlev hs_put_eksik(s: &değişken HsIstemci) {
+    s.kapat=doğru;
+    s.sure=sis_tik()+3000;
+    hs_yanit(s,400,0);
+}
+işlev hs_put_ilk(s: &değişken HsIstemci,boy: tam64) {
+    s.yuk_boy=boy;
+    değişken n: tam64 = s.alinan;
+    eğer n>boy { n=boy; }
+    değişken i: tam64 = 0;
+    iken i<n {
+        sis_bayt_koy(s.yuk+i,sis_bayt_al(s.tampon+i));
+        i=i+1;
+    }
+    iken i<s.alinan {
+        sis_bayt_koy(s.tampon+i-n,sis_bayt_al(s.tampon+i));
+        i=i+1;
+    }
+    s.yuklanan=n; s.alinan=s.alinan-n;
+    eğer n==boy { hs_put_son(s); } değilse { s.evre=4; }
+}
+işlev hs_put_al(s: &değişken HsIstemci) {
+    değişken n: tam64 = s.yuk_boy-s.yuklanan;
+    eğer n>4096 { n=4096; }
+    değişken r: tam64 = sis_al(s.fd,s.yuk+s.yuklanan,n);
+    eğer r>0 {
+        s.yuklanan=s.yuklanan+r;
+        s.sure=sis_tik()+3000;
+        eğer s.yuklanan==s.yuk_boy { hs_put_son(s); }
+    } değilse eğer r!= -11 { hs_put_eksik(s); }
+}
+işlev hs_put_ad(ad: metin) -> mantıksal {
+    eğer metin_uzunluk(ad)==0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<metin_uzunluk(ad) {
+        eğer metin_bayt(ad,i)==47 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
 // Tam başlığın sonunda artan baytlar aynı bağlantının sonraki isteğine kalır.
 işlev hs_iste(s: &değişken HsIstemci,kok: metin) {
     değişken son: tam64=0; değişken i: tam64=3;
@@ -92,16 +161,23 @@ işlev hs_iste(s: &değişken HsIstemci,kok: metin) {
             }
         } i=i+1;
     }
-    s.yol=h.hedef;
-    eğer değil iyi veya metin_uzunluk(h.sunucu)==0 veya h.parcali veya h.boy>0 { s.kapat=doğru; hs_yanit(s,400,0); ver; }
+    s.yol=h.hedef; s.put=h.put;
+    eğer değil iyi veya metin_uzunluk(h.sunucu)==0 veya h.parcali veya (değil h.put ve h.boy>0) {
+        s.kapat=doğru; hs_yanit(s,400,0); ver;
+    }
+    eğer h.put ve h.boy<0 { s.kapat=doğru; hs_yanit(s,411,0); ver; }
+    eğer h.put ve h.boy>HS_PUT_AZAMI { s.kapat=doğru; hs_yanit(s,413,0); ver; }
     i=son;
     iken i<s.alinan { sis_bayt_koy(s.tampon+i-son,sis_bayt_al(s.tampon+i)); i=i+1; }
     s.alinan=s.alinan-son; s.kapat=h.kapat;
     eşleş http_goreli(h.hedef) {
-        hata(e)=>{hs_yanit(s,403,0); ver;}
-        tamam(y)=>{ s.yol=kok; eğer metin_uzunluk(y)>0 { s.yol=metin_birlestir(metin_birlestir(kok,"/"),y); } }
+        hata(e)=>{eğer h.put { s.kapat=doğru; } hs_yanit(s,403,0); ver;}
+        tamam(y)=>{
+            eğer h.put ve değil hs_put_ad(y) { s.kapat=doğru; hs_yanit(s,403,0); ver; }
+            s.yol=kok; eğer metin_uzunluk(y)>0 { s.yol=metin_birlestir(metin_birlestir(kok,"/"),y); }
+        }
     }
-    s.evre=2;
+    eğer h.put { hs_put_ilk(s,h.boy); } değilse { s.evre=2; }
 }
 işlev hs_gonder(s: &değişken HsIstemci,kok: metin) -> mantıksal {
     eğer s.giden<s.boy {
@@ -129,11 +205,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer değil kag_esit(secenek,"http") { port=kag_sayi(secenek,65535); }
     eğer port<1 { ver 2; }
     değişken kok: metin=sis_argv(argv,2);
-    değişken p: tam64=kag_ayir(8*49152+256); eğer p==0 { ver 1; }
+    değişken p: tam64=kag_ayir(8*HS_ISTEMCI_BOY+256); eğer p==0 { ver 1; }
     eğer sis_bilgi(kok,p)<0 veya sis_alan(p,1)==0 { kag_satir("sunucu dizin bulunamadi"); ver 1; }
     değişken fd: tam64=kag_dinle(port,1,8); eğer fd<0 { ver 1; } sis_soket_secenek(fd,1,1);
     değişken xs: Dizi<HsIstemci> = []; değişken i: tam32=0;
-    iken i<8 { dizi_ekle(xs,hs_yeni(p+256+(i olarak tam64)*49152)); i=i+1; }
+    iken i<8 { dizi_ekle(xs,hs_yeni(p+256+(i olarak tam64)*HS_ISTEMCI_BOY)); i=i+1; }
     kag_satir(metin_birlestir("HTTP dinliyor ",tam_metin(port)));
     iken doğru {
         değişken acik: tam32=0; i=0;
@@ -147,7 +223,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 }
                 s.hazir= -1;
                 eğer s.evre!=2 {
-                    s.hazir=adet; değişken maske: tam64=1; eğer s.evre!=1 { maske=2; }
+                    s.hazir=adet; değişken maske: tam64=1; eğer s.evre==3 { maske=2; }
                 kag_bekleme(p+24*adet,s.fd,maske); adet=adet+1;
                 } dizi_yaz(xs,i,s);
             } i=i+1;
@@ -166,7 +242,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             } değilse {
                 değişken durum: tam64=0; eğer s.hazir>=0 { durum=sis_alan(p+24*s.hazir,2); }
                 değişken iyi: mantıksal=(durum&4)==0 ve sis_tik()<s.sure;
-                eğer iyi ve s.evre==1 ve (durum&1)!=0 {
+                eğer s.evre==4 {
+                    eğer değil iyi { hs_put_eksik(&değişken s); iyi=doğru; }
+                    değilse eğer (durum&1)!=0 { hs_put_al(&değişken s); }
+                } değilse eğer iyi ve s.evre==1 ve (durum&1)!=0 {
                     değişken n: tam64=sis_al(s.fd,s.tampon+s.alinan,8192-s.alinan);
                     eğer n>0 { s.alinan=s.alinan+n; s.sure=sis_tik()+3000; hs_iste(&değişken s,kok); }
                     değilse eğer n!= -11 { iyi=yanlış; }

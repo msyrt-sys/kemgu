@@ -1,0 +1,372 @@
+// RFC 1951 DEFLATE ve RFC 1952 tek gzip üyesi. Tamponlara yalnız çağıranın
+// boy ile sınırlandırdığı bayt okuyucu ve yazıcı üzerinden erişilir.
+kullan drivers::disk::crc32::{ crc32_adim };
+
+yapı GzBit { yer: tam64; ofs: tam32; son: tam32; bekleyen: tam32; bit: tam32; }
+yapı GzAgac { adet: Dizi<tam32>; simgeler: Dizi<tam32>; }
+yapı GzKodlar { harf: GzAgac; uzak: GzAgac; }
+yapı GzCikti { yer: tam64; adet: tam32; sinir: tam32; crc: tam64; }
+
+işlev gz_bit(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,n: tam32) -> sonuç<tam32,metin> {
+    iken b.bit<n {
+        eğer b.ofs>=b.son { ver hata("gzip eksik bit akisi"); }
+        b.bekleyen=b.bekleyen|((oku(b.yer,b.ofs)&255)<<b.bit);
+        b.ofs=b.ofs+1; b.bit=b.bit+8;
+    }
+    değişken deger: tam32 = b.bekleyen&((1<<n)-1);
+    b.bekleyen=b.bekleyen>>n;
+    b.bit=b.bit-n;
+    ver tamam(deger);
+}
+
+işlev gz_sifir(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i<n { dizi_ekle(d,0); i=i+1; }
+    ver d;
+}
+
+// Kodlar uzunluk sırasına, eşit uzunluktakiler simge sırasına dizilir.
+işlev gz_agac(uzunluk: Dizi<tam32>,tek_mumkun: mantıksal,bos_mumkun: mantıksal) -> sonuç<GzAgac,metin> {
+    değişken adet: Dizi<tam32> = gz_sifir(16);
+    için n: uzunluk {
+        eğer n<0 veya n>15 { ver hata("gzip kod uzunlugu"); }
+        dizi_yaz(adet,n,dizi_al(adet,n)+1);
+    }
+    değişken bos: tam32 = dizi_al(adet,0);
+    eğer bos==dizi_boyut(uzunluk) {
+        eğer değil bos_mumkun { ver hata("gzip bos kod agaci"); }
+        ver tamam(GzAgac {adet:adet,simgeler:[]});
+    }
+    değişken kalan: tam32 = 1;
+    değişken yer: Dizi<tam32> = gz_sifir(16);
+    değişken k: tam32 = 1;
+    değişken toplam: tam32 = 0;
+    iken k<=15 {
+        değişken n: tam32 = dizi_al(adet,k);
+        kalan=kalan*2-n;
+        eğer kalan<0 { ver hata("gzip fazla Huffman kodu"); }
+        dizi_yaz(yer,k,toplam);
+        toplam=toplam+n; k=k+1;
+    }
+    eğer kalan!=0 ve (değil tek_mumkun veya dizi_al(adet,1)!=1 veya toplam!=1) {
+        ver hata("gzip eksik kod agaci");
+    }
+    değişken simgeler: Dizi<tam32> = gz_sifir(toplam);
+    değişken i: tam32 = 0;
+    için n: uzunluk {
+        eğer n!=0 {
+            değişken j: tam32 = dizi_al(yer,n);
+            dizi_yaz(simgeler,j,i); dizi_yaz(yer,n,j+1);
+        }
+        i=i+1;
+    }
+    ver tamam(GzAgac {adet:adet,simgeler:simgeler});
+}
+
+işlev gz_simge(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,a: GzAgac) -> sonuç<tam32,metin> {
+    eğer dizi_boyut(a.simgeler)==0 { ver hata("gzip bos uzaklik kodu"); }
+    değişken kod: tam32 = 0;
+    değişken ilk: tam32 = 0;
+    değişken sira: tam32 = 0;
+    değişken u: tam32 = 1;
+    iken u<=15 {
+        eşleş gz_bit(b,oku,1) { hata(e) => { ver hata(e); } tamam(v) => { kod=kod|v; } }
+        değişken n: tam32 = dizi_al(a.adet,u);
+        eğer kod>=ilk ve kod-ilk<n { ver tamam(dizi_al(a.simgeler,sira+kod-ilk)); }
+        sira=sira+n;
+        ilk=(ilk+n)<<1;
+        kod=kod<<1;
+        u=u+1;
+    }
+    ver hata("gzip gecersiz Huffman kodu");
+}
+
+işlev gz_kodlar(h: Dizi<tam32>,u: Dizi<tam32>) -> sonuç<GzKodlar,metin> {
+    eğer dizi_al(h,256)==0 { ver hata("gzip blok sonu kodu yok"); }
+    eşleş gz_agac(h,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(a) => {
+        eşleş gz_agac(u,doğru,doğru) { hata(e) => { ver hata(e); } tamam(b) => {
+            ver tamam(GzKodlar {harf:a,uzak:b});
+        } }
+    } }
+}
+
+işlev gz_sabit() -> sonuç<GzKodlar,metin> {
+    değişken h: Dizi<tam32> = dizi_olustur(288);
+    değişken u: Dizi<tam32> = dizi_olustur(32);
+    değişken i: tam32 = 0;
+    iken i<288 {
+        değişken n: tam32 = 8;
+        eğer i>=144 ve i<256 { n=9; }
+        eğer i>=256 ve i<280 { n=7; }
+        dizi_ekle(h,n); i=i+1;
+    }
+    i=0;
+    iken i<32 { dizi_ekle(u,5); i=i+1; }
+    ver gz_kodlar(h,u);
+}
+
+// Kod uzunluk alfabesinin tel sırası RFC 1951 §3.2.7.
+işlev gz_dinamik_agac(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,n: tam32) -> sonuç<GzAgac,metin> {
+    değişken sira: Dizi<tam32> = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+    değişken uzunluk: Dizi<tam32> = gz_sifir(19);
+    değişken i: tam32 = 0;
+    iken i<n {
+        eşleş gz_bit(b,oku,3) { hata(e) => { ver hata(e); } tamam(v) => { dizi_yaz(uzunluk,dizi_al(sira,i),v); } }
+        i=i+1;
+    }
+    ver gz_agac(uzunluk,yanlış,yanlış);
+}
+
+işlev gz_uzunluklar(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,a: GzAgac,n: tam32) -> sonuç<Dizi<tam32>,metin> {
+    değişken xs: Dizi<tam32> = dizi_olustur(n);
+    değişken onceki: tam32 = 0;
+    iken dizi_boyut(xs)<n {
+        eşleş gz_simge(b,oku,a) { hata(e) => { ver hata(e); } tamam(k) => {
+            eğer k<16 { dizi_ekle(xs,k); onceki=k; }
+            değilse {
+                değişken bit: tam32 = 2;
+                değişken adet: tam32 = 3;
+                eğer k==16 ve dizi_boyut(xs)==0 { ver hata("gzip ilk kod tekrari"); }
+                eğer k==17 { bit=3; onceki=0; }
+                eğer k==18 { bit=7; adet=11; onceki=0; }
+                eşleş gz_bit(b,oku,bit) { hata(e) => { ver hata(e); } tamam(v) => { adet=adet+v; } }
+                eğer adet>n-dizi_boyut(xs) { ver hata("gzip kod tekrari siniri"); }
+                iken adet>0 { dizi_ekle(xs,onceki); adet=adet-1; }
+            }
+        } }
+    }
+    ver tamam(xs);
+}
+
+işlev gz_dinamik(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32) -> sonuç<GzKodlar,metin> {
+    değişken h: tam32 = 0;
+    değişken u: tam32 = 0;
+    değişken s: tam32 = 0;
+    eşleş gz_bit(b,oku,5) { hata(e) => { ver hata(e); } tamam(v) => { h=257+v; } }
+    eşleş gz_bit(b,oku,5) { hata(e) => { ver hata(e); } tamam(v) => { u=1+v; } }
+    eşleş gz_bit(b,oku,4) { hata(e) => { ver hata(e); } tamam(v) => { s=4+v; } }
+    eğer h>286 veya u>32 { ver hata("gzip kod adedi"); }
+    eşleş gz_dinamik_agac(b,oku,s) { hata(e) => { ver hata(e); } tamam(a) => {
+        eşleş gz_uzunluklar(b,oku,a,h+u) { hata(e) => { ver hata(e); } tamam(xs) => {
+            değişken harf: Dizi<tam32> = dizi_olustur(h);
+            değişken uzak: Dizi<tam32> = dizi_olustur(u);
+            değişken i: tam32 = 0;
+            iken i<h { dizi_ekle(harf,dizi_al(xs,i)); i=i+1; }
+            iken i<h+u { dizi_ekle(uzak,dizi_al(xs,i)); i=i+1; }
+            ver gz_kodlar(harf,uzak);
+        } }
+    } }
+}
+
+işlev gz_bayt(c: &değişken GzCikti,yaz: işlev(tam64,tam32,tam32) -> tam32,v: tam32) {
+    yaz(c.yer,c.adet,v);
+    c.crc=crc32_adim(c.crc,v);
+    c.adet=c.adet+1;
+}
+
+işlev gz_sakli(b: &değişken GzBit,c: &değişken GzCikti,oku: işlev(tam64,tam32) -> tam32,
+                  yaz: işlev(tam64,tam32,tam32) -> tam32) -> sonuç<mantıksal,metin> {
+    b.bit=0; b.bekleyen=0;
+    değişken n: tam32 = 0;
+    eşleş gz_bit(b,oku,16) { hata(e) => { ver hata(e); } tamam(v) => { n=v; } }
+    eşleş gz_bit(b,oku,16) { hata(e) => { ver hata(e); } tamam(v) => {
+        eğer (v^n)!=65535 { ver hata("gzip sakli blok uzunlugu"); }
+    } }
+    eğer n>b.son-b.ofs { ver hata("gzip eksik sakli blok"); }
+    eğer n>c.sinir-c.adet { ver hata("gzip cikti siniri"); }
+    iken n>0 { gz_bayt(c,yaz,oku(b.yer,b.ofs)); b.ofs=b.ofs+1; n=n-1; }
+    ver tamam(doğru);
+}
+
+// Uzunluk ve geri uzaklık tabanları, RFC 1951 §3.2.5 sütunlarının formülü.
+işlev gz_boy_kodu(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,k: tam32) -> sonuç<tam32,metin> {
+    eğer k<257 veya k>285 { ver hata("gzip uzunluk kodu"); }
+    eğer k==285 { ver tamam(258); }
+    eğer k<265 { ver tamam(k-254); }
+    değişken n: tam32 = (k-261)/4;
+    eşleş gz_bit(b,oku,n) { hata(e) => { ver hata(e); } tamam(v) => {
+        ver tamam((((k-265)%4+4)<<n)+3+v);
+    } }
+}
+
+işlev gz_uzak_kodu(b: &değişken GzBit,oku: işlev(tam64,tam32) -> tam32,k: tam32) -> sonuç<tam32,metin> {
+    eğer k<0 veya k>29 { ver hata("gzip uzaklik kodu"); }
+    eğer k<4 { ver tamam(k+1); }
+    değişken n: tam32 = k/2-1;
+    eşleş gz_bit(b,oku,n) { hata(e) => { ver hata(e); } tamam(v) => {
+        ver tamam(((k%2+2)<<n)+1+v);
+    } }
+}
+
+işlev gz_kodlu(b: &değişken GzBit,c: &değişken GzCikti,oku: işlev(tam64,tam32) -> tam32,
+                   yaz: işlev(tam64,tam32,tam32) -> tam32,a: GzKodlar) -> sonuç<mantıksal,metin> {
+    iken doğru {
+        eşleş gz_simge(b,oku,a.harf) { hata(e) => { ver hata(e); } tamam(k) => {
+            eğer k==256 { ver tamam(doğru); }
+            eğer k<256 {
+                eğer c.adet==c.sinir { ver hata("gzip cikti siniri"); }
+                gz_bayt(c,yaz,k);
+            } değilse {
+                değişken n: tam32 = 0;
+                değişken uzak: tam32 = 0;
+                eşleş gz_boy_kodu(b,oku,k) { hata(e) => { ver hata(e); } tamam(v) => { n=v; } }
+                eşleş gz_simge(b,oku,a.uzak) { hata(e) => { ver hata(e); } tamam(v) => { uzak=v; } }
+                eşleş gz_uzak_kodu(b,oku,uzak) { hata(e) => { ver hata(e); } tamam(v) => { uzak=v; } }
+                eğer uzak>c.adet { ver hata("gzip cikti oncesine uzaklik"); }
+                eğer n>c.sinir-c.adet { ver hata("gzip cikti siniri"); }
+                iken n>0 { gz_bayt(c,yaz,oku(c.yer,c.adet-uzak)); n=n-1; }
+            }
+        } }
+    }
+}
+
+işlev gz_le32(yer: tam64,oku: işlev(tam64,tam32) -> tam32,ofs: tam32) -> tam64 {
+    değişken n: tam64 = 0;
+    değişken i: tam32 = 3;
+    iken i>=0 { n=(n<<8)|(oku(yer,ofs+i) olarak tam64); i=i-1; }
+    ver n;
+}
+
+işlev gz_baslik(yer: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32) -> sonuç<tam32,metin> {
+    eğer n<18 veya oku(yer,0)!=31 veya oku(yer,1)!=139 veya oku(yer,2)!=8 {
+        ver hata("gzip baslik");
+    }
+    değişken f: tam32 = oku(yer,3);
+    eğer (f&224)!=0 { ver hata("gzip baslik bayraklari"); }
+    değişken i: tam32 = 10;
+    değişken son: tam32 = n-8;
+    eğer (f&4)!=0 {
+        eğer son-i<2 { ver hata("gzip eksik ek alan"); }
+        i=i+2+oku(yer,i)+(oku(yer,i+1)<<8);
+        eğer i>son { ver hata("gzip eksik ek alan"); }
+    }
+    değişken bayrak: tam32 = 8;
+    iken bayrak<=16 {
+        eğer (f&bayrak)!=0 {
+            iken i<son ve oku(yer,i)!=0 { i=i+1; }
+            eğer i==son { ver hata("gzip sonlandirilmamis baslik"); }
+            i=i+1;
+        }
+        bayrak=bayrak<<1;
+    }
+    eğer (f&2)!=0 {
+        eğer son-i<2 { ver hata("gzip eksik baslik CRC"); }
+        değişken crc: tam64 = 4294967295;
+        değişken j: tam32 = 0;
+        iken j<i { crc=crc32_adim(crc,oku(yer,j)); j=j+1; }
+        eğer ((crc^4294967295)&65535)!=((oku(yer,i)|(oku(yer,i+1)<<8)) olarak tam64) {
+            ver hata("gzip baslik CRC");
+        }
+        i=i+2;
+    }
+    ver tamam(i);
+}
+
+genel işlev gzip_boyut(yer: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32) -> sonuç<tam64,metin> {
+    eşleş gz_baslik(yer,oku,n) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(gz_le32(yer,oku,n-4)); } }
+}
+
+genel işlev gzip_coz(yer: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,
+                      hedef: tam64,yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<tam32,metin> {
+    eşleş gz_baslik(yer,oku,n) { hata(e) => { ver hata(e); } tamam(bas) => {
+        eğer sinir<0 veya gz_le32(yer,oku,n-4)>(sinir olarak tam64) { ver hata("gzip cikti siniri"); }
+        değişken b: GzBit = GzBit {yer:yer,ofs:bas,son:n-8,bekleyen:0,bit:0};
+        değişken c: GzCikti = GzCikti {yer:hedef,adet:0,sinir:sinir,crc:4294967295};
+        değişken son: tam32 = 0;
+        iken son==0 {
+            eşleş gz_bit(&değişken b,oku,1) { hata(e) => { ver hata(e); } tamam(v) => { son=v; } }
+            eşleş gz_bit(&değişken b,oku,2) { hata(e) => { ver hata(e); } tamam(tur) => {
+                eğer tur==0 {
+                    eşleş gz_sakli(&değişken b,&değişken c,oku,yaz) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                } değilse {
+                    değişken sonuc: sonuç<GzKodlar,metin> = hata("gzip ayrilmis blok turu");
+                    eğer tur==1 { sonuc=gz_sabit(); }
+                    değilse eğer tur==2 { sonuc=gz_dinamik(&değişken b,oku); }
+                    eşleş sonuc { hata(e) => { ver hata(e); } tamam(a) => {
+                        eşleş gz_kodlu(&değişken b,&değişken c,oku,yaz,a) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                    } }
+                }
+            } }
+        }
+        eğer b.ofs!=b.son { ver hata("gzip beklenmeyen ek veri"); }
+        eğer gz_le32(yer,oku,n-4)!=(c.adet olarak tam64) { ver hata("gzip ISIZE"); }
+        eğer gz_le32(yer,oku,n-8)!=(c.crc^4294967295) { ver hata("gzip CRC32"); }
+        ver tamam(c.adet);
+    } }
+}
+
+// Sabit Huffman kodları DEFLATE'in en düşük bit önce yazılan akışına çevrilir.
+yapı GzYazici { yer: tam64; adet: tam32; bekle: tam32; bit: tam32; }
+
+işlev gz_yaz_bit(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,k: tam32,n: tam32) {
+    s.bekle=s.bekle|(k<<s.bit); s.bit=s.bit+n;
+    iken s.bit>=8 {
+        yaz(s.yer,s.adet,s.bekle&255);
+        s.adet=s.adet+1; s.bekle=s.bekle>>8; s.bit=s.bit-8;
+    }
+}
+işlev gz_yaz_sabit(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,k: tam32) {
+    değişken kod: tam32 = k+48;
+    değişken n: tam32 = 8;
+    eğer k>=280 { kod=k-88; }
+    değilse eğer k>=256 { kod=k-256; n=7; }
+    değilse eğer k>=144 { kod=k+256; n=9; }
+    değişken ters: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i<n { ters=(ters<<1)|(kod&1); kod=kod>>1; i=i+1; }
+    gz_yaz_bit(s,yaz,ters,n);
+}
+işlev gz_yaz_yinele(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,n: tam32) {
+    değişken k: tam32 = 257;
+    değişken taban: tam32 = 3;
+    değişken ek: tam32 = 0;
+    iken k<284 ve n>=taban+(1<<ek) {
+        taban=taban+(1<<ek); k=k+1;
+        eğer k>=265 { ek=(k-261)/4; }
+    }
+    eğer n==258 { k=285; ek=0; taban=258; }
+    gz_yaz_sabit(s,yaz,k);
+    gz_yaz_bit(s,yaz,n-taban,ek);
+    gz_yaz_bit(s,yaz,0,5);
+}
+
+genel işlev gzip_yaz_sinir(n: tam32) -> tam32 { ver 18+(9*n+17)/8; }
+
+genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
+                     yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<tam32,metin> {
+    eğer n<0 veya n>8388608 veya sinir<gzip_yaz_sinir(n) { ver hata("gzip cikti siniri"); }
+    değişken j: tam32 = 0;
+    iken j<10 { yaz(cikis,j,0); j=j+1; }
+    yaz(cikis,0,31); yaz(cikis,1,139); yaz(cikis,2,8); yaz(cikis,9,255);
+    değişken s: GzYazici = GzYazici {yer:cikis,adet:10,bekle:0,bit:0};
+    gz_yaz_bit(&değişken s,yaz,3,3);
+    değişken crc: tam64 = 4294967295;
+    değişken i: tam32 = 0;
+    değişken onceki: tam32 = -1;
+    iken i<n {
+        değişken x: tam32 = oku(giris,i);
+        değişken adet: tam32 = 1;
+        eğer x==onceki {
+            iken adet<258 ve i+adet<n ve oku(giris,i+adet)==x { adet=adet+1; }
+        }
+        eğer adet>=3 { gz_yaz_yinele(&değişken s,yaz,adet); }
+        değilse {
+            adet=1;
+            gz_yaz_sabit(&değişken s,yaz,x);
+        }
+        değişken q: tam32 = 0;
+        iken q<adet { crc=crc32_adim(crc,x); q=q+1; }
+        i=i+adet; onceki=x;
+    }
+    gz_yaz_sabit(&değişken s,yaz,256);
+    eğer s.bit>0 { gz_yaz_bit(&değişken s,yaz,0,8-s.bit); }
+    crc=crc^4294967295;
+    j=0;
+    iken j<4 {
+        yaz(cikis,s.adet+j,((crc>>(j*8))&255) olarak tam32);
+        yaz(cikis,s.adet+4+j,(n>>(j*8))&255);
+        j=j+1;
+    }
+    ver tamam(s.adet+8);
+}

@@ -128,7 +128,8 @@ x86 kabuk isteminde `Ctrl+A` satır başına, `Ctrl+E` satır
 sonuna gider. `Ctrl+K` imleçten satır sonuna kadar siler.
 `Ctrl+R` geçmişte yazdığınız metni sondan başa arar. Yeniden
 `Ctrl+R` daha eski eşleşmeye geçer. Enter bulunan komutu
-çalıştırır. Esc önceki taslağı ve imleci geri getirir.
+çalıştırır. Boş sorguda ikinci Ctrl+R en yeni kaydı seçer.
+Esc önceki taslağı ve imleci geri getirir.
 
 `geçmiş` x86 kabuğunda tutulan komutları eskiden yeniye numaralandırır.
 `!1` o anki listenin ilk komutunu yürütür. Tekrar edilen komut geçmişte
@@ -454,6 +455,141 @@ FAT32'ye yazar. Sabit uzunluk, parçalı gövde ve beş yönlendirme
 desteklenir. Başarısız yanıt hedef dosyayı açmaz.
 
 
+## Dalga 28 örnekleri
+
+### ext2 yazma ve ARM okuma
+
+x86 üzerinde `ext2-rw` mevcut temiz bölümü yazılabilir açar.
+Salt okunur `ext2` bağlama kipi x86 ve ARM'da kullanılabilir.
+ext2 yol adları harfe duyarlıdır. Dosya veya inode alanı
+tükendiğinde yazma hata döndürür. x86 `fsck /mnt/ad`
+ext2 blok ve inode sayaçlarını salt okunur denetler.
+
+<!-- dalga28-kapi: tests/drivers/fs/ext2_yaz_kahin.py -->
+```text
+bagla ext2-rw sata0p1 /mnt/veri
+yaz /mnt/veri/yeni.txt yeni-dosya
+yaz /mnt/veri/alt/eski.txt kisa
+cat /mnt/veri/alt/eski.txt
+```
+
+ARM örneğinde üçüncü virtio bölümü açılır ve göreli sembolik
+bağlantı izlenir.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_arm_ext2_kahin.py -->
+```text
+bagla ext2 virtio0p3 /mnt/veri
+ls /mnt/veri/alt
+cat /mnt/veri/goreli
+```
+
+### İşler, betik ve ortam
+
+`on` işi ön plana alır. `Ctrl+Z` kabuk istemini geri verir.
+`arka` durdurulan işi sürdürür. Arka planda tamamlanan iş
+durum ve çıkış kodunu bildirir. Numarayı `isler` çıktısından alın.
+
+<!-- dalga28-kapi: tests/qemu/is_kahin.py -->
+```text
+on 2
+isler
+arka 2
+```
+
+Betikte `için` listedeki her değeri sırayla değişkene bağlar.
+`koşul -f` normal dosya, `koşul -d` dizin denetler. `=` ve
+`!=` metinleri, `-eq`, `-ne`, `-lt`, `-le`, `-gt`, `-ge`
+işaretli 64 bit sayıları karşılaştırır.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_betik_kahin.py -->
+```text
+ayarla D=bir
+için x içinde a b c {
+    echo $x
+    için y içinde $D iki { echo $x-$y }
+}
+```
+
+`dışa`, çocuk süreçlerin ortamına geçecek değişkeni tanımlar.
+`ortam` geçerli oturumdaki değişkenleri gösterir.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_ortam_kahin.py -->
+```text
+dışa AD=Ağaç İş
+disa BOS=
+ortam
+```
+
+### Arşiv
+
+`arsiv liste` ve `arsiv ac` USTAR ve gzip sıkıştırılmış USTAR
+okur. Çıkarma çalışma dizinine yapılır. `arsiv olustur`
+seçilen dosya ve dizinlerden sıkıştırmasız bir USTAR yazar.
+`gzip_ac` tek gzip üyesinin boyunu ve CRC32 değerini denetler.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_targz_kahin.py -->
+```text
+cd /diskler/usb0p2/notlar
+arsiv liste /diskler/usb0p2/bin/ornek.tar.gz
+arsiv ac /diskler/usb0p2/bin/ornek.tar.gz
+arsiv olustur sonuc.tar alt metin.txt
+```
+
+### Yerel ağ
+
+`saat esitle` geçerli DHCP kirasındaki NTP adresini kullanır.
+`saat esitle <ipv4>` bir adres seçer. Başarılı yanıt sapmayı
+gösterir ve RTC'yi günceller. `ag baglantilar` TCP ve UDP
+için yerel adres, uzak adres, durum ve kuyruk bilgisi verir.
+
+<!-- dalga28-kapi: tests/qemu/ag_ntp_kahin.py -->
+```text
+saat esitle
+```
+
+<!-- dalga28-kapi: tests/qemu/ag_arac_es.py -->
+```text
+ag baglantilar
+```
+
+`sunucu http` hizmet dizininin kökündeki dosyalara HTTP PUT
+kabul eder. Yerel kapı `curl -T` ile yeni dosya için 201 ve
+mevcut dosya için 204 alır. Üst sınır 256 KiB'dir. Eksik
+gövde 400 döndürür ve önceki dosya korunur.
+
+<!-- dalga28-kapi: tests/qemu/ag_http_kahin.py -->
+```text
+sunucu 9131 /diskler/usb0p2/bin
+```
+
+ARM `top` bir ölçüm penceresinde arka plan işlerinin CPU
+payını, bekleyen çıktı baytını ve durumunu gösterir.
+ARM `ag istatistik` geri döngü ve varsa virtio arayüzünün
+paket, bayt ve hata sayaçlarını gösterir.
+
+### Sayfalayıcı ve CSV
+
+`daha` dosyayı 20 satırlık sayfalara böler. Boşluk ve Enter
+ileri, `b` geri gider. `/` ile metni yazıp Enter'a basın,
+`n` ile sonraki eşleşmeye geçin. `q` uygulamayı kapatır.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_daha_kahin.py -->
+```text
+cd /diskler/usb0p2/bin
+calistir daha.elf gunluk.txt
+```
+
+`tablo` CSV sütunlarını hizalar. `--sirala N` başlığı yerinde
+tutar ve satırları N'inci sütunun metnine göre artan sıralar.
+Sütun numarası 1'den başlar. Eşit anahtarlı satırlar giriş
+sırasını korur.
+
+<!-- dalga28-kapi: tests/qemu/dalga28_tablo_kahin.py -->
+```text
+cd /diskler/usb0p2/bin
+calistir tablo.elf veri.csv --sirala 2
+```
+
 ## Örneklerin doğrulandığı kapılar
 
 | Örnek | Kapı | Kâhin |
@@ -484,6 +620,16 @@ desteklenir. Başarısız yanıt hedef dosyayı açmaz.
 | ARM NVMe PCI BAR ve iki sektör DMA okuması | `calistir_dalga27_arm_nvme` | [arm_nvme_kahin.py](../tests/qemu/arm_nvme_kahin.py) |
 | GOP açılış evreleri ve kalıcı hata | `calistir_dalga27_acilis_ekran` | [dalga27_acilis_ekran.py](../tests/qemu/dalga27_acilis_ekran.py) |
 | ARM ICMP ve HTTP dosya indirme | `calistir_dalga27_arm_ag` | [dalga27_arm_ag_kahin.py](../tests/qemu/dalga27_arm_ag_kahin.py) |
+| ext2 yazma ve büyük dosya | `calistir_dalga28_ext2`, `calistir_dalga28_ext2_dizin` | [ext2_yaz_kahin.py](../tests/drivers/fs/ext2_yaz_kahin.py) |
+| ARM ext2 ve sembolik bağlantılar | `calistir_dalga28_arm_ext2` | [dalga28_arm_ext2_kahin.py](../tests/qemu/dalga28_arm_ext2_kahin.py) |
+| Döngü, koşul ve ortam | `calistir_dalga28_betik`, `calistir_dalga28_ortam` | [dalga28_betik_kahin.py](../tests/qemu/dalga28_betik_kahin.py), [dalga28_ortam_kahin.py](../tests/qemu/dalga28_ortam_kahin.py) |
+| USTAR, gzip ve tar.gz | `calistir_dalga28_arsiv`, `calistir_dalga28_gzip`, `calistir_dalga28_targz` | [dalga28_targz_kahin.py](../tests/qemu/dalga28_targz_kahin.py) |
+| NTP, HTTP PUT ve TCP/UDP uçları | `calistir_bm_x86_ntp`, `calistir_bm_x86_http`, `calistir_bm_x86_ag_arac` | [ag_ntp_kahin.py](../tests/qemu/ag_ntp_kahin.py), [ag_http_kahin.py](../tests/qemu/ag_http_kahin.py), [ag_arac_es.py](../tests/qemu/ag_arac_es.py) |
+| Sayfalayıcı ve CSV | `calistir_dalga28_daha`, `calistir_dalga28_tablo` | [dalga28_daha_kahin.py](../tests/qemu/dalga28_daha_kahin.py), [dalga28_tablo_kahin.py](../tests/qemu/dalga28_tablo_kahin.py) |
+| gzip yazma, ext2 sayaç denetimi, ARM izleme | `calistir_dalga28_gzip_yaz`, `calistir_dalga28_ext2_fsck`, `calistir_dalga28_arm_izleme` | [gzip yazma](../tests/qemu/dalga28_gzip_yaz_kahin.py), [ext2 denetimi](../tests/qemu/dalga28_ext2_fsck_kahin.py), [ARM izleme](../tests/qemu/dalga28_arm_izleme_kahin.py) |
+
+`calistir_dalga28_*` kapılarını `make -f tests/drivers/Makefile.drivers`
+ile çalıştırın.
 
 Dalga 25 kapıları için `make -f tests/drivers/Makefile.drivers`
 ile tablodaki `calistir_dalga25 DALGA25_KAPI=...` hedefini
@@ -500,6 +646,11 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ls` | ls [yol] dizindeki adları gösterir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
+| `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
+| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve seçilen sütuna göre sıralar. |
+| `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
+| `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
+| `arsiv` | arsiv liste ve arsiv ac tar ile tar.gz okur. arsiv olustur hedef.tar kaynak... sıkıştırmasız USTAR yazar. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
@@ -513,21 +664,27 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. x86 ext2-rw ile yazar. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
-| `saat` | saat tarih ve saati yazar. baslat saat canlı saati açar. |
+| `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | calistir &lt;yol&gt; [argüman] bir ELF, calistir [-e] betik.ks [arg...] bir betik çalıştırır. Bloklar: eğer komut, değilse, iken komut, son. Argümanlar: $1..$9, $#. -e ilk hatada durur. |
 | `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
+| `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
+| `kosul` | koşul komutunun ASCII yazımı. |
+| `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
+| `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
+| `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
-| `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. |
-| `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. |
+| `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
+| `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
@@ -550,12 +707,12 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
+| `ag` | ag durum kira ve adresi, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saat eşitlemesini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. Ctrl+C ile kapanır. |
+| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |

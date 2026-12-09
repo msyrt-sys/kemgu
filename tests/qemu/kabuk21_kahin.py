@@ -65,6 +65,16 @@ def satir_kisayollari(c):
     arama_satiri(c, "> ara 'arama': echo arama eski")
     gonder(b'arama eski\n')
 
+    c.run('echo ağaç', 'ağaç\n'.encode())
+    tus(c, 'r', ctrl=True)
+    tus(c, 'r', ctrl=True)
+    arama_satiri(c, "> ara '': echo ağaç")
+    yaz(c, 'ağaçz')
+    arama_satiri(c, "> ara 'ağaçz': eşleşme yok")
+    tus(c, 'backspace')
+    arama_satiri(c, "> ara 'ağaç': echo ağaç")
+    gonder('ağaç\n'.encode())
+
     yaz(c, 'echo iptal')
     tus(c, 'r', ctrl=True)
     yaz(c, 'yokz')
