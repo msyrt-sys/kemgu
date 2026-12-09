@@ -1,0 +1,7 @@
+// [C27-001] Negatif: içe aktarılan generic işlevde açık tip argümanı SAYISI yanlış → T044
+// (iki biçimde de; C ile birebir konum).
+kullan c27_tf_mod::{ kimlik };
+kullan c27_tf_mod olarak m;
+işlev main() -> tam32 {
+    ver kimlik::<tam32, tam64>(20) + m::ilk::<tam32>(22, doğru);
+}

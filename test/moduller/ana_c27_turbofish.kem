@@ -1,0 +1,9 @@
+// [C27-001] İçe aktarılan generic işleve açık tip argümanı: seçili (`kimlik::<T>`) ve
+// nitelikli (`m::ilk::<A,B>`) biçim. Self-host `fg_*` kaydını taşımıyordu → sahte T044.
+kullan c27_tf_mod::{ kimlik };
+kullan c27_tf_mod olarak m;
+işlev main() -> tam32 {
+    değişken b: tam64 = kimlik::<tam64>(8589934592);
+    eğer b != 8589934592 { ver 1; }
+    ver kimlik::<tam32>(20) + m::ilk::<tam32, mantıksal>(22, doğru);
+}
