@@ -104,3 +104,8 @@
   **352.920 KiB**, aynı 313.046 LLVM IR satırı ölçüldü.
 - Kırmızı kapılar yedi tanı dizini bıraktı. Sonraki tam koşumun
   başlangıcında bu dizinler `build` dışına taşınacak.
+- Düzeltilmiş kaynak `d24cdf5a`, aynı komutla **240 kapı,
+  19 dk 15 sn, rc=0**. Kırmızı kapı, bütçe aşımı veya yeni geçici
+  dizin yok. Öz derleyici tepe RSS yük altında 353.076 KiB.
+  `build/d32-ara5-geri.log`, `build/d32-ara5-geri-rapor.txt` ve
+  `build/d32-ara5-geri-zaman.tsv` tam kaydı içerir.
