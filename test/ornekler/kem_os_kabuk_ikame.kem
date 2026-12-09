@@ -61,6 +61,17 @@ genel işlev kb_grup_son(s: metin,bas: tam32) -> tam32 {
     ver -1;
 }
 
+işlev kb_onek_esit(s: metin,bas: tam32,onek: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(onek);
+    eğer n>metin_uzunluk(s)-bas { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(s,bas+i)!=metin_bayt(onek,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
 genel yapı KbZincirUcu { genel komut: metin; genel op: tam32; }
 genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
     değişken n: tam32=metin_uzunluk(s);
@@ -78,8 +89,8 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
         } değilse eğer c==39 veya c==34 {
             tirnak=c; ilk=yanlış; i=i+1;
         } değilse eğer ilk ve c==32 { i=i+1; }
-        değilse eğer ilk ve (metin_esit(metin_kes(s,i,6),"durum ") veya
-                                  metin_esit(metin_kes(s,i,8),"eşleş ")) {
+        değilse eğer ilk ve ((c==100 ve kb_onek_esit(s,i,"durum ")) veya
+                                  (c==101 ve kb_onek_esit(s,i,"eşleş "))) {
             iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
             eğer i<n {
                 i=kb_grup_son(s,i);

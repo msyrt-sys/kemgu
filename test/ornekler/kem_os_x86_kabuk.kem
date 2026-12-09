@@ -5691,9 +5691,11 @@ işlev kb_grup_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: me
 
 işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
-    değişken grup: metin=kb_yazi_kirp(satir);
-    değişken acan: tam32=metin_bayt(grup,0) olarak tam32;
+    değişken yer: tam32=0;
+    iken yer<metin_uzunluk(satir) ve metin_bayt(satir,yer)==32 { yer=yer+1; }
+    değişken acan: tam32=metin_bayt(satir,yer) olarak tam32;
     eğer acan==40 veya acan==123 {
+        değişken grup: metin=kb_yazi_kirp(satir);
         değişken son: tam32=kb_grup_son(grup,0);
         eğer son!=metin_uzunluk(grup) veya son<=2 { p.son_kod=1; ver hata("gecersiz kabuk grubu"); }
         değişken govde: metin=kb_yazi_kirp(metin_kes(grup,1,son-2));
