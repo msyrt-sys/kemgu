@@ -24,6 +24,8 @@ yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bp
 yapı KabukDisk { taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin; }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
+işlev kd_sistem_bolumu(d: &değişken KabukDisk) -> tam32 { ver -1; }
+
 işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer indeks != 0 { ver hata("blok aygiti"); }

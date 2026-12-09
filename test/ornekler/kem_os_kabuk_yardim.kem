@@ -113,6 +113,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"don",aciklama:"dön komutunun ASCII yazımı."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tuzak",aciklama:"tuzak INT komut Ctrl+C işleyicisini, tuzak CIKIS komut kapanış işleyicisini kurar. - işleyiciyi kaldırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ozet",aciklama:"ozet sha256 veya ozet md5 dosya özetini gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"kullanici",aciklama:"kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. Parola ayrı bir istemde yazılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"base64",aciklama:"base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"takvim",aciklama:"takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"tarih",aciklama:"tarih -I ISO tarih, tarih +biçim özel tarih gösterir."});

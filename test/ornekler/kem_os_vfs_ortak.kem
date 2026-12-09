@@ -321,6 +321,10 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
         eğer dizi_boyut(xs)>=1 {
             değişken ad: metin=dizi_al(xs,0);
             eğer bm_esit(ad,"ram") { takma=d.ram_bag; }
+            eğer bm_esit(ad,"sistem") {
+                değişken sistem: tam32=kd_sistem_bolumu(d);
+                eğer sistem>=0 { ver tamam(KabukYol {indeks:sistem,yol:yol_birlestir(xs)}); }
+            }
             eğer bm_esit(ad,"ev") { güvensiz { takma=kv_ev_sira-1; } }
         }
         eğer takma>=0 ve takma<dizi_boyut(d.baglar) {

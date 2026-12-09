@@ -1,3 +1,4 @@
+kullan drivers::uygulama::kullanici::{ Kullanici, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::takvim::{ takvim_ay, tarih_bicim };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
@@ -5542,6 +5543,78 @@ işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     } }
 }
 
+işlev kd_sistem_bolumu(d: &değişken KabukDisk) -> tam32 { ver d.veri; }
+
+işlev kd_kullanicilar(d: &değişken KabukDisk) -> sonuç<Dizi<Kullanici>,metin> {
+    eğer d.veri<0 { ver hata("kullanici veri bolumu yok"); }
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/sistem/kullanicilar"};
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{
+            eğer bm_esit(e,"bulunamadi") { değişken bos: Dizi<Kullanici> = []; ver tamam(bos); }
+            ver hata(e);
+        }
+        tamam(b)=>{ver kullanici_coz(b);}
+    }
+}
+
+işlev kd_kullanici_yaz(d: &değişken KabukDisk,xs: Dizi<Kullanici>) -> sonuç<mantıksal,metin> {
+    değişken dizin: KabukYol=KabukYol {indeks:d.veri,yol:"/sistem"};
+    eşleş kd_kayit_var(d,dizin) {
+        hata(e)=>{ver hata(e);}
+        tamam(varmi)=>{
+            eğer değil varmi {
+                eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
+        }
+    }
+    ver kd_kayit_yaz(d,KabukYol {indeks:d.veri,yol:"/sistem/kullanicilar"},kullanici_kodla(xs));
+}
+
+işlev kd_kullanici_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    değişken kullanim: metin="kullanici ekle <ad> <uid> <gid> <ev> veya sil <ad> veya listele";
+    değişken args: Dizi<metin> = [];
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(v)=>{args=v;} }
+    eğer dizi_boyut(args)==0 { ver hata(kullanim); }
+    değişken tur: metin=dizi_al(args,0);
+    değişken xs: Dizi<Kullanici> = [];
+    eşleş kd_kullanicilar(d) { hata(e)=>{ver hata(e);} tamam(v)=>{xs=v;} }
+    eğer bm_esit(tur,"listele") ve dizi_boyut(args)==1 {
+        için k: xs { ekran_cift_yaz(kullanici_acik(k," ")); }
+        ver tamam(doğru);
+    }
+    eğer bm_esit(tur,"sil") ve dizi_boyut(args)==2 {
+        değişken kalan: Dizi<Kullanici> = [];
+        için k: xs { eğer değil bm_esit(k.ad,dizi_al(args,1)) { dizi_ekle(kalan,k); } }
+        eğer dizi_boyut(kalan)==dizi_boyut(xs) { ver hata("kullanici bulunamadi"); }
+        ver kd_kullanici_yaz(d,kalan);
+    }
+    eğer değil bm_esit(tur,"ekle") veya dizi_boyut(args)!=5 { ver hata(kullanim); }
+    değişken ad: metin=dizi_al(args,1);
+    değişken ev: metin=dizi_al(args,4);
+    eğer değil kullanici_ad_gecerli(ad) veya değil kullanici_ev_gecerli(ev) { ver hata("kullanici kaydi"); }
+    değişken uid: tam32=0;
+    değişken gid: tam32=0;
+    eşleş kullanici_kimlik(dizi_al(args,2)) { hata(e)=>{ver hata(e);} tamam(v)=>{uid=v;} }
+    eşleş kullanici_kimlik(dizi_al(args,3)) { hata(e)=>{ver hata(e);} tamam(v)=>{gid=v;} }
+    için k: xs { eğer bm_esit(k.ad,ad) veya k.uid==uid { ver hata("kullanici adi veya uid var"); } }
+    değişken sistem: KabukYol=KabukYol {indeks:d.veri,yol:"/sistem"};
+    eşleş kd_yazma_izni(d,sistem) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ekran_cift_yaz("PAROLA");
+    eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) {
+        hata(e)=>{ver hata(e);}
+        tamam(parola)=>{
+            eğer metin_uzunluk(parola)<8 veya metin_uzunluk(parola)>128 { ver hata("parola 8-128 bayt"); }
+            // Tuz gizli değildir. RTC, çevrim sayacı ve hesap adı olağan kullanımdaki tekrarları ayırır.
+            değişken tohum: metin=metin_birlestir(ad,kd_tamsayi(tam_metin(kv_ext2_zaman()),bm_tsc_oku()));
+            değişken tuz: metin=metin_kes(kullanici_parola_ozet("",tohum),0,32);
+            değişken k: Kullanici=Kullanici {ad:ad,uid:uid,gid:gid,ev:ev,tuz:tuz,ozet:kullanici_parola_ozet(tuz,parola)};
+            eşleş kullanici_ekle(xs,k) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            ver kd_kullanici_yaz(d,xs);
+        }
+    }
+}
+
 işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> sonuç<mantıksal,metin> {
     değişken bos: tam32=kd_bosluk(arg);
     değişken tur: metin=kd_bas(arg,bos);
@@ -5641,6 +5714,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         değişken alt: metin=kd_kalan(arg,kd_bosluk(arg));
         eğer bm_esit(kd_bas(alt,kd_bosluk(alt)),"sunucu") { ver ag_dns_s_kur(d,kd_kalan(alt,kd_bosluk(alt))); }
     }
+    eğer bm_esit(cmd,"kullanici") { ver kd_kullanici_komut(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }

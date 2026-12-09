@@ -541,3 +541,11 @@ _test_dalga30_birim: $(BUILD)/codegen$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_ru
 	@rc=0; for dosya in ag/dhcp_sunucu ag/dns_sunucu fs/iso9660 fs/zip uygulama/ozet; do \
 		bash otomasyon/chatgpt/dogrula.sh "tests/drivers/$${dosya}_test.kem" || rc=1; \
 	done; exit $$rc
+
+DALGA31_X86 ?= kullanici
+.PHONY: calistir_dalga31_x86 _calistir_dalga31_x86
+calistir_dalga31_x86:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga31_x86
+
+_calistir_dalga31_x86: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga31_x86.sh "$(DALGA31_X86)"

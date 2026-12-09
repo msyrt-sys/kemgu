@@ -1,0 +1,27 @@
+kullan drivers::uygulama::kullanici::{ Kullanici, kullanici_ekle, kullanici_kodla, kullanici_coz, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet };
+
+işlev main() -> tam32 {
+    değişken tuz: metin="0123456789abcdef0123456789abcdef";
+    // python3 -c 'import hashlib; print(hashlib.sha256(b"0123456789abcdef0123456789abcdefparola").hexdigest())'
+    değişken ozet: metin=kullanici_parola_ozet(tuz,"parola");
+    eğer değil metin_esit(ozet,"eb3096fdbec737a6eca58ec0a23f2a6019b21a3aee95af98c1c6b19c0322cdd9") { ver 1; }
+    değişken xs: Dizi<Kullanici> = [];
+    değişken k: Kullanici=Kullanici {ad:"ada",uid:1000,gid:100,ev:"/ev/ağaç",tuz:tuz,ozet:ozet};
+    eşleş kullanici_ekle(xs,k) { hata(e)=>{ver 2;} tamam(v)=>{} }
+    değişken b: Dizi<dtam8> = kullanici_kodla(xs);
+    eşleş kullanici_coz(b) {
+        hata(e)=>{ ver 3; }
+        tamam(ys)=>{
+            eğer dizi_boyut(ys)!=1 { ver 4; }
+            değişken g: Kullanici=dizi_al(ys,0);
+            eğer g.uid!=1000 veya g.gid!=100 veya değil metin_esit(g.ev,k.ev) veya değil metin_esit(g.ozet,ozet) { ver 5; }
+        }
+    }
+    k.ad="bora"; k.tuz="fedcba9876543210fedcba9876543210";
+    eşleş kullanici_ekle(xs,k) { hata(e)=>{} tamam(v)=>{ver 6;} }
+    dizi_yaz(b,dizi_boyut(b)-1,0 olarak dtam8);
+    eşleş kullanici_coz(b) { hata(e)=>{} tamam(v)=>{ver 7;} }
+    eşleş kullanici_kimlik("65536") { hata(e)=>{} tamam(v)=>{ver 8;} }
+    eğer kullanici_ev_gecerli("/ev/../sistem") veya kullanici_ev_gecerli("ev") { ver 9; }
+    ver 0;
+}
