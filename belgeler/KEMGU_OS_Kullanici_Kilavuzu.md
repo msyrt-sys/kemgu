@@ -1128,6 +1128,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
 | `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
+| `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri gösterir, ayna esitle çıkarılan üyenin kopyasını yeniler. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |

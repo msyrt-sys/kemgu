@@ -17,3 +17,10 @@ işlev main() -> tam32 {
 - `build/codegen --check build/d31-c31-001.kem`: `OK`.
 - VFS kimlik yardımcısı çağıranların mevcut `&değişken KabukDisk`
   türünü alıyor. Yardımcı diski değiştirmeden uid ve gid değerlerini kopyalıyor.
+
+## RAID-1 aygıt çıkarma
+
+QEMU 8.2.2, durdurulmuş ARM `virt` konuğunda VirtIO-MMIO
+`device_del` isteğini «Bus 'virtio-mmio-bus.31' does not support
+hotplugging» ile reddetti. RAID-1 kâhini x86 Q35'in PCIe kök
+yuvalarında gerçek aygıt çıkarma ve geri takmayı ölçtü.

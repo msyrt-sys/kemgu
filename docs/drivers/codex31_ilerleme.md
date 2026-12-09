@@ -94,3 +94,17 @@
   `e2fsck` ilk turda sayaç tutarsızlığını yazdığı halde rc=0 verdi.
   Kâhin düzeltme tanısını da denetleyince aynı sabotaj iki QEMU
   turunda kırmızı oldu. Kaynak geri alındı ve kapılar yeniden geçti.
+
+## 7. İki VirtIO blok aygıtında RAID-1
+
+- `ayna kur` iki eş kapasiteli PCI VirtIO blok aygıtının
+  ilkinden ikinciye kopya çıkarır. Sonraki yazımlar etkin üyelerin
+  her ikisinde kalıcılaştırılır. `ayna esitle` geri takılan üyeyi
+  güncel kopyadan yeniden kurar.
+- İki x86 QEMU turunda `device_del` ve `DEVICE_DELETED` ile
+  gerçek PCIe aygıt çıkarma doğrulandı. Kalan üye ile okuma ve
+  yazma sürdü. `device_add` ve eşitleme sonunda iki disk imajı
+  beklenen baytlarla eşleşti.
+- İkinci üyeye yazım kaldırılınca birim kapısı rc=1, QEMU kapısı
+  rc=2 döndü ve konak ikinci imajdaki farkı gördü. Kaynak geri
+  alındı. Güçlendirilmiş çıkarma kâhini yeniden geçti.

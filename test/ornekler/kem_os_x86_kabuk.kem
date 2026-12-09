@@ -1,3 +1,4 @@
+kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
@@ -282,8 +283,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/" }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; ayna: XaAyna; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0}} }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -5902,6 +5903,212 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     } }
 }
 
+// Geçişli VirtIO PCI blok aygıtı. PCIe yuvası taşıyıcı çıkarırken DMA penceresi ayrılmış kalır.
+sabit XA_VIRTIO_BLK: tam64=0x10011af4;
+sabit XA_DMA_SAYFA: tam32=4;
+sabit XA_TAMPON: tam64=12288;
+yapı XaUye { bdf: tam32; yuva: tam32; kap: tam32; port: tam32; dma: tam64; adet: tam32; kullanilan: tam64; }
+yapı XaAyna { dma: tam64; uyeler: Dizi<XaUye>; ayna: Raid1; }
+
+işlev xa_port(a: XaUye,n: tam32) -> dtam16 { ver (a.port+n) olarak dtam16; }
+
+işlev xa_slot(a: XaUye,kapat: mantıksal) {
+    eğer a.kap==0 { ver; }
+    değişken ctl: tam32=kem_pci_oku16(a.yuva,a.kap+24)&63743;
+    eğer kapat { ctl=ctl|1792; } değilse { ctl=ctl|256; }
+    kem_pci_yaz16(a.yuva,a.kap+24,ctl);
+}
+
+işlev xa_yuva(bdf: tam32,aygitlar: Dizi<tam32>,dma: tam64) -> sonuç<XaUye,metin> {
+    değişken bar: tam64=kem_pci_oku32(bdf,16);
+    eğer (bar&1)==0 veya (bar&4294967292)<256 veya (bar&4294967292)>65504 { ver hata("ayna PCI giris cikis alani"); }
+    için kopru: aygitlar {
+        eğer kem_pci_oku32(kopru,8)>>16==0x0604 ve ((kem_pci_oku32(kopru,24)>>8)&255)==((bdf/256) olarak tam64) {
+            değişken cap: tam32=bd_pci_yetenek(kopru,16);
+            eğer cap!=0 {
+                ver tamam(XaUye {bdf:bdf,yuva:kopru,kap:cap,port:(bar&4294967292) olarak tam32,
+                    dma:dma,adet:0,kullanilan:0});
+            }
+        }
+    }
+    ver hata("ayna PCIe yuvasi yok");
+}
+
+işlev xa_kapasite(a: XaUye) -> tam64 {
+    değişken alt: tam64=kem_port_oku32(xa_port(a,20)) olarak tam64;
+    değişken ust: tam64=kem_port_oku32(xa_port(a,24)) olarak tam64;
+    eğer ust>=2147483648 { ver 0; }
+    ver (ust<<32)|alt;
+}
+
+işlev xa_baslat(a: &değişken XaUye) -> sonuç<tam64,metin> { güvensiz {
+    xa_slot(*a,yanlış);
+    eğer kem_pci_oku32(a.bdf,0)!=XA_VIRTIO_BLK { ver hata("ayna disk ayrildi"); }
+    // Aynı yuvaya yeniden takılan aygıt, firmware'in ayırdığı G/Ç penceresini geri alır.
+    kem_pci_yaz32(a.bdf,16,(a.port olarak tam64)|1);
+    kem_pci_yaz16(a.bdf,4,kem_pci_oku16(a.bdf,4)|1029);
+    kem_port_yaz8(xa_port(*a,18),0);
+    eğer kem_port_oku8(xa_port(*a,18))!=0 { ver hata("ayna aygit sifirlanamadi"); }
+    kem_port_yaz8(xa_port(*a,18),3);
+    değişken oz: dtam32=kem_port_oku32(xa_port(*a,0));
+    eğer (oz&32)!=0 veya (oz&512)==0 { ver hata("ayna yazma ve flush gerekli"); }
+    kem_port_yaz32(xa_port(*a,4),512);
+    kem_port_yaz16(xa_port(*a,14),0);
+    değişken adet: tam32=kem_port_oku16(xa_port(*a,12)) olarak tam32;
+    eğer adet<8 veya adet>256 veya (adet&(adet-1))!=0 { ver hata("ayna kuyruk boyu"); }
+    a.adet=adet;
+    a.kullanilan=a.dma+((((adet*18+6+4095)/4096)*4096) olarak tam64);
+    memset(a.dma olarak *tam8,0,(XA_DMA_SAYFA*4096) olarak tam64);
+    vblk_y16(a.dma+((adet*16) olarak tam64),1);
+    kem_dma_bariyeri();
+    kem_port_yaz32(xa_port(*a,8),(a.dma/4096) olarak dtam32);
+    kem_port_yaz8(xa_port(*a,18),7);
+    ver tamam(xa_kapasite(*a));
+} }
+
+işlev xa_tanim(a: tam64,adres: tam64,n: tam32,bayrak: dtam16,sonraki: dtam16) {
+    vblk_y64(a,adres); vblk_y32(a+8,n); vblk_y16(a+12,bayrak); vblk_y16(a+14,sonraki);
+}
+
+işlev xa_istek(a: XaUye,lba: tam64,tur: tam32,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer kem_pci_oku32(a.bdf,0)!=XA_VIRTIO_BLK { ver hata("ayna disk ayrildi"); }
+    değişken bas: tam64=a.dma+XA_TAMPON;
+    değişken veri: tam64=bas+16; değişken durum: tam64=veri+512;
+    vblk_y32(bas,tur); vblk_y32(bas+4,0); vblk_y64(bas+8,lba); vblk_y8(durum,255);
+    eğer tur==4 { xa_tanim(a.dma,bas,16,1,2); }
+    değilse {
+        xa_tanim(a.dma,bas,16,1,1);
+        değişken f: dtam16=1;
+        eğer tur==0 { f=3; }
+        değilse { değişken i: tam32=0; için c: b { vblk_y8(veri+(i olarak tam64),c); i=i+1; } }
+        xa_tanim(a.dma+16,veri,512,f,2);
+    }
+    xa_tanim(a.dma+32,durum,1,2,0);
+    değişken halka: tam64=a.dma+((a.adet*16) olarak tam64);
+    değişken av: dtam16=vblk_o16(halka+2);
+    değişken us: dtam16=vblk_o16(a.kullanilan+2);
+    vblk_y16(halka+4+((((av olarak tam32)%a.adet)*2) olarak tam64),0);
+    kem_dma_bariyeri(); vblk_y16(halka+2,av+1); kem_dma_bariyeri();
+    kem_port_yaz16(xa_port(a,16),0);
+    değişken son: tam64=kem_tik_oku()+50;
+    iken vblk_o16(a.kullanilan+2)==us ve kem_tik_oku()<son { kem_bekle_us(50); }
+    kem_dma_bariyeri();
+    eğer vblk_o16(a.kullanilan+2)==us veya vblk_o8(durum)!=0 { ver hata("ayna virtio aktarimi"); }
+    ver tamam(doğru);
+}
+
+işlev xa_oku(alan: tam64,i: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> { güvensiz {
+    değişken st: *XaAyna=alan olarak *XaAyna;
+    değişken x: XaAyna=*st;
+    değişken a: XaUye=dizi_al(x.uyeler,i);
+    değişken b: Dizi<dtam8> = dizi_olustur(512);
+    eşleş xa_istek(a,lba,0,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken j: tam32=0;
+    iken j<512 { dizi_ekle(b,vblk_o8(a.dma+XA_TAMPON+16+(j olarak tam64))); j=j+1; }
+    ver tamam(b);
+} }
+
+işlev xa_yaz(alan: tam64,i: tam32,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> { güvensiz {
+    değişken st: *XaAyna=alan olarak *XaAyna;
+    değişken x: XaAyna=*st;
+    değişken a: XaUye=dizi_al(x.uyeler,i);
+    eşleş xa_istek(a,lba,1,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver xa_istek(a,0,4,b);
+} }
+
+işlev xa_kur(st: &değişken XaAyna) -> sonuç<mantıksal,metin> { güvensiz {
+    eğer st.ayna.sektor>0 { ver hata("ayna zaten kurulu"); }
+    değişken aygitlar: Dizi<tam32> = kem_pci_islevler();
+    değişken uyeler: Dizi<tam32> = [];
+    için bdf: aygitlar { eğer kem_pci_oku32(bdf,0)==XA_VIRTIO_BLK { dizi_ekle(uyeler,bdf); } }
+    eğer dizi_boyut(uyeler)!=2 { ver hata("ayna iki virtio-blk PCI aygiti ister"); }
+    eğer st.dma==0 {
+        değişken alan: tam64=uefi_surec_sifir_ayir(XA_DMA_SAYFA*2);
+        eğer alan==0 { ver hata("ayna DMA yok"); }
+        // Sürücü ömrü boyunca ayrılmış iki kuyruk için tek tahsis burada devredilir.
+        değişken dma: tekkez<tam64> = tekkez_olustur(alan);
+        st.dma=kullan(dma);
+    }
+    değişken ay: Dizi<XaUye> = [];
+    değişken kapasite: Dizi<tam64> = [];
+    değişken i: tam32=0;
+    için bdf: uyeler {
+        eşleş xa_yuva(bdf,aygitlar,st.dma+(i olarak tam64)*(XA_DMA_SAYFA olarak tam64)*4096) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                değişken a: XaUye=v;
+                eşleş xa_baslat(&değişken a) { hata(e)=>{ver hata(e);} tamam(n)=>{dizi_ekle(kapasite,n);} }
+                dizi_ekle(ay,a); i=i+1;
+            }
+        }
+    }
+    eşleş raid1_kur(dizi_al(kapasite,0),dizi_al(kapasite,1)) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        st.uyeler=ay;
+        değişken s: Raid1=v;
+        değişken alan: tam64=(st olarak *XaAyna) olarak tam64;
+        değişken r: sonuç<mantıksal,metin> = raid1_esitle(&değişken s,alan,1,xa_oku,xa_yaz);
+        st.ayna=s; ver r;
+    } }
+} }
+
+işlev xa_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    ver xa_islem(&değişken d.ayna,arg);
+}
+
+işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> { güvensiz {
+    değişken alan: tam64=(st olarak *XaAyna) olarak tam64;
+    değişken ayir: tam32=kd_bosluk(arg);
+    değişken cmd: metin=kd_bas(arg,ayir);
+    değişken kalan: metin=kd_kalan(arg,ayir);
+    eğer bm_esit(cmd,"kur") ve metin_uzunluk(kalan)==0 { ver xa_kur(st); }
+    değişken s: Raid1=st.ayna;
+    eğer s.sektor==0 { ver hata("ayna kurulu degil"); }
+    eğer bm_esit(cmd,"durum") ve metin_uzunluk(kalan)==0 {
+        ekran_cift_yaz(kd_tamsayi("AYNA ETKIN",s.etkin olarak tam64));
+        ver tamam(doğru);
+    }
+    değişken j: tam32=kd_bosluk(kalan);
+    değişken no: tam64=kd_sayi_arg(kd_bas(kalan,j));
+    eğer j==0 veya no<0 { ver hata("ayna kur|durum|oku|yaz|ayir|esitle"); }
+    eğer bm_esit(cmd,"ayir") veya bm_esit(cmd,"esitle") {
+        eğer no>1 veya j!=metin_uzunluk(kalan) { ver hata("ayna uye numarasi"); }
+        değişken i: tam32=no olarak tam32;
+        değişken a: XaUye=dizi_al(st.uyeler,i);
+        eğer bm_esit(cmd,"ayir") {
+            eşleş raid1_ayir(&değişken s,i) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            xa_slot(a,doğru); st.ayna=s;
+            ver tamam(doğru);
+        }
+        eğer s.etkin!=(1<<(1-i)) { ver hata("ayna kaynak veya hedef durumu"); }
+        eşleş xa_baslat(&değişken a) { hata(e)=>{ver hata(e);} tamam(kap)=>{
+            eğer kap!=s.sektor { ver hata("ayna uye kapasitesi"); }
+        } }
+        dizi_yaz(st.uyeler,i,a);
+        değişken r: sonuç<mantıksal,metin> = raid1_esitle(&değişken s,alan,i,xa_oku,xa_yaz);
+        st.ayna=s; ver r;
+    }
+    eğer bm_esit(cmd,"oku") ve j==metin_uzunluk(kalan) {
+        değişken r: sonuç<Dizi<dtam8>,metin> = raid1_oku(&değişken s,alan,no,xa_oku);
+        st.ayna=s;
+        eşleş r { hata(e)=>{ver hata(e);} tamam(b)=>{
+            değişken i: tam32=0;
+            iken i<512 ve dizi_al(b,i)!=0 { ekran_cift_bayt(oku_u8(b,i)); i=i+1; }
+            ekran_cift_bayt(10); ver tamam(doğru);
+        } }
+    }
+    eğer bm_esit(cmd,"yaz") {
+        değişken m: metin=kd_kalan(kalan,j); değişken n: tam32=metin_uzunluk(m);
+        eğer n<1 veya n>512 { ver hata("ayna yaz bayt siniri"); }
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        değişken i: tam32=0;
+        iken i<n { dizi_yaz(b,i,metin_bayt(m,i) olarak dtam8); i=i+1; }
+        değişken r: sonuç<mantıksal,metin> = raid1_yaz(&değişken s,alan,no,b,xa_yaz);
+        st.ayna=s; ver r;
+    }
+    ver hata("ayna kur|durum|oku|yaz|ayir|esitle");
+} }
+
 işlev kd_bicim_aygit_no(ad: metin) -> tam32 {
     değişken i: tam32=0;
     iken i<metin_uzunluk(ad) ve (metin_bayt(ad,i)<48 veya metin_bayt(ad,i)>57) { i=i+1; }
@@ -6160,6 +6367,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ver tamam(doğru);
     }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log")) { ver hata("EACCES"); }
+    eğer bm_esit(cmd,"ayna") { ver xa_komut(d,arg); }
     eğer bm_esit(cmd,"bicimle") { ver kd_bicimle(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }

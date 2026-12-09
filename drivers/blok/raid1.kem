@@ -1,0 +1,65 @@
+// Eşzamanlı iki üyeli ayna. Yalnız güncel ve kalıcı kopyalar etkin maskede kalır.
+genel yapı Raid1 { genel sektor: tam64; genel etkin: tam32; }
+
+genel işlev raid1_kur(a: tam64,b: tam64) -> sonuç<Raid1,metin> {
+    eğer a<1 veya a!=b { ver hata("ayna uye kapasitesi"); }
+    // İlk üye kaynak, ikinci üye bütün sektörler eşitlenince okunabilir.
+    ver tamam(Raid1 {sektor:a,etkin:1});
+}
+
+genel işlev raid1_oku(s: &değişken Raid1,alan: tam64,lba: tam64,
+    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer lba<0 veya lba>=s.sektor { ver hata("ayna sektor siniri"); }
+    değişken i: tam32=0;
+    iken i<2 {
+        değişken bit: tam32=1<<i;
+        eğer (s.etkin&bit)!=0 {
+            eşleş oku(alan,i,lba) {
+                hata(e)=>{}
+                tamam(b)=>{eğer dizi_boyut(b)==512 { ver tamam(b); }}
+            }
+            s.etkin=s.etkin^bit;
+        }
+        i=i+1;
+    }
+    ver hata("ayna okunabilir uye yok");
+}
+
+genel işlev raid1_yaz(s: &değişken Raid1,alan: tam64,lba: tam64,b: Dizi<dtam8>,
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    eğer lba<0 veya lba>=s.sektor veya dizi_boyut(b)!=512 { ver hata("ayna sektor siniri"); }
+    değişken i: tam32=0;
+    iken i<2 {
+        değişken bit: tam32=1<<i;
+        eğer (s.etkin&bit)!=0 {
+            eşleş yaz(alan,i,lba,b) { hata(e)=>{s.etkin=s.etkin^bit;} tamam(v)=>{} }
+        }
+        i=i+1;
+    }
+    eğer s.etkin==0 { ver hata("ayna yazilabilir uye yok"); }
+    ver tamam(doğru);
+}
+
+genel işlev raid1_ayir(s: &değişken Raid1,i: tam32) -> sonuç<mantıksal,metin> {
+    eğer i<0 veya i>1 { ver hata("ayna uye numarasi"); }
+    değişken kalan: tam32=s.etkin&(3^(1<<i));
+    eğer kalan==0 { ver hata("aynanin son uyesi"); }
+    s.etkin=kalan;
+    ver tamam(doğru);
+}
+
+genel işlev raid1_esitle(s: &değişken Raid1,alan: tam64,hedef: tam32,
+    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    eğer hedef<0 veya hedef>1 { ver hata("ayna uye numarasi"); }
+    eğer s.etkin!=(1<<(1-hedef)) { ver hata("ayna kaynak veya hedef durumu"); }
+    değişken i: tam64=0;
+    iken i<s.sektor {
+        eşleş raid1_oku(s,alan,i,oku) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eşleş yaz(alan,hedef,i,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        } }
+        i=i+1;
+    }
+    s.etkin=3;
+    ver tamam(doğru);
+}
