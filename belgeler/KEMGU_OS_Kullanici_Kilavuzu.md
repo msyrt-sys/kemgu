@@ -9,12 +9,15 @@ konuğunu esas alır. ARM örnekleri ayrı bölümde gösterilir.
 
 x86 kabuğunda `kilavuz konular` kılavuzun konu adlarını
 listeler. `kilavuz ara` başlıklarda ve konu metninde arar.
-Sonuçtaki kısa adı `kilavuz konu` ile açın.
+Sonuçtaki kısa adı `kilavuz konu` ile açın. Tek sözcükle ararken
+`--kok` Türkçe büyük ve küçük harfleri eşler ve yaygın çoğul
+ve hâl eklerini en fazla iki adımda kırpar.
 
 <!-- dalga32-kapi: tests/qemu/dalga32_kilavuz_kahin.py -->
 ```text
 kilavuz konular
 kilavuz ara pencere
+kilavuz ara --kok pencerelerden
 kilavuz konu yerel-ag-ve-http
 ```
 
@@ -1542,7 +1545,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
-| `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
+| `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
 | `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
 | `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |

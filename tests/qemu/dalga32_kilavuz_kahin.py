@@ -1,6 +1,7 @@
 """Canlı kılavuz dizinini ve tam metin aramasını Markdown kaynağıyla karşılaştır."""
 
 from pathlib import Path
+import re
 import sys
 
 from dalga12_kahin import boot
@@ -22,6 +23,23 @@ def kilavuz_kos(c):
     assert beklenen and any('pencere' not in k[1].lower() for k in beklenen)
     c.run('kilavuz ara pencere',liste(beklenen))
     c.run('kilavuz ara PENCERE',liste(beklenen))
+    # Beklenen konuları üreticinin kök tablosunu çağırmadan Markdown'dan seç.
+    def kok_konular(bicimler):
+        kelimeler=re.compile(r'(?<![a-zçğıöşü])(?:'+bicimler+r')(?![a-zçğıöşü])')
+        return [k for k in kayitlar if kelimeler.search((k[1]+' '+k[2]).replace('İ','i').replace('I','ı').lower())]
+
+    pencere=kok_konular('pencere|penceresini|penceresinde|pencerelerden')
+    assert len(pencere)>=4
+    c.run('kilavuz ara --kok pencerelerden',liste(pencere))
+    c.run('kilavuz ara --kok pencere',liste(pencere))
+    c.run('kilavuz ara --kok PENCERELERİN',liste(pencere))
+    islemci=kok_konular('işlemci|işlemciye')
+    assert islemci
+    c.run('kilavuz ara --kok İşlemcİye',liste(islemci))
+    c.run('kilavuz ara --kok IşlemcIye',b'HATA kilavuz eslesmesi bulunamadi\n')
+    c.run('kilavuz ara --kok pence',b'HATA kilavuz eslesmesi bulunamadi\n')
+    c.run('kilavuz ara --kok',b'HATA kilavuz ara --kok <sozcuk>\n')
+    c.run('kilavuz ara --kok iki kelime',b'HATA kilavuz ara --kok <sozcuk>\n')
     _,baslik,govde=next(k for k in kayitlar if k[0]=='yerel-ag-ve-http')
     c.run('kilavuz konu yerel-ag-ve-http',f'{baslik}\n{govde}\n'.encode())
     c.run('kilavuz ara xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')

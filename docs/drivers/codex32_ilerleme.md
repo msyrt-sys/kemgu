@@ -508,3 +508,18 @@ yardım tablosunu satır satır doğruluyor.
 İki `belge15` turunda 137 yardım kaydı eşleşti. Son
 derleme ölçümü 360.116 KiB ile geçti. Kayıtlar
 `build/d32-ek3-belge.log` ve `build/d32-ek3-final-olcum.log`.
+
+## Ek 4. Kılavuzda Türkçe kök araması
+
+`kilavuz ara --kok` tek sözcük alıyor. İki ek kırpımı ve
+Türkçe harf eşlemesiyle 46 başlık ve gövdeden üretilen
+kök dizinini tam sözcük üzerinden arıyor. C ve öz derleyici
+`pencere`, `pencerelerden` ve `PENCERELERİN` için aynı beş
+konuyu buldu. `İşlemcİye` eşleşti ve noktasız I ile yazılan
+karşılığı eşleşmedi. Eksik, çok sözcüklü ve parça sorgular
+beklenen hatayı verdi. Düz arama ve konu açma geçti.
+
+Ek kırpması kapatılınca iki konukta ilk ekli sorgu rc=1
+verdi. Kaynak geri alınınca iki kapı yeniden geçti. Derleme
+tepe RSS değeri 360.292 KiB. Kayıtlar
+`build/d32-ek4-{sabotaj,son-qemu,olcum2}.log`.

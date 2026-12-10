@@ -12,6 +12,29 @@ HEDEF=KOK/'test/ornekler/kem_os_kilavuz_indeks.kem'
 METIN=KOK/'boot/kilavuz.dat'
 
 
+# Uzun ekler önce denenir. En az üç harf kalır ve en fazla iki ek kırpılır.
+EKLER=('dan','den','tan','ten','nda','nde','nın','nin','nun','nün','lar','ler',
+       'da','de','ta','te','ya','ye','ın','in','un','ün','nı','ni','nu','nü','sı','si','su','sü')
+SOZCUK=re.compile(r'[a-zçğıöşü]+')
+TR_KUCUK=str.maketrans('Iİ','ıi')
+
+
+def kok(soz):
+    for _ in range(2):
+        for ek in EKLER:
+            if soz.endswith(ek) and len(soz)-len(ek)>=3:
+                soz=soz[:-len(ek)]
+                break
+        else:
+            break
+    return soz
+
+
+def kokler(baslik, govde):
+    sozler=SOZCUK.findall((baslik+' '+govde).translate(TR_KUCUK).lower())
+    return ' '+' '.join(sorted({kok(soz) for soz in sozler}))+' '
+
+
 def kimlik(baslik):
     ascii_metin=unicodedata.normalize('NFKD',baslik.casefold().replace('ı','i')).encode('ascii','ignore').decode()
     return re.sub(r'[^a-z0-9]+','-',ascii_metin).strip('-')
@@ -44,15 +67,20 @@ def konular():
 
 def uret(kayitlar):
     veri=bytearray()
-    for satir in kayitlar:
-        for alan in satir:
+    for ad, baslik, govde in kayitlar:
+        for alan in (ad, baslik, govde, kokler(baslik, govde)):
             if '\0' in alan:
                 raise ValueError('Kılavuz alanı NUL içeriyor')
             veri.extend(alan.encode()+b'\0')
+    ek_ofset=len(veri)
+    for ek in EKLER:
+        veri.extend(ek.encode()+b'\0')
     indeks='\n'.join([
         '// Üretim: python3 tools/codex/dalga32_kilavuz_indeks.py --yaz',
         f'// Konuk metni SHA-256 {sha256(veri).hexdigest()}',
         f'genel sabit KILAVUZ_KONU_ADEDI: tam32 = {len(kayitlar)};',
+        f'genel sabit KILAVUZ_EK_OFSET: tam64 = {ek_ofset};',
+        f'genel sabit KILAVUZ_EK_ADEDI: tam32 = {len(EKLER)};',
         '',
     ])
     return indeks,veri

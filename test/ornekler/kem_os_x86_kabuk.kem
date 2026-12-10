@@ -9,8 +9,8 @@ kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni };
 kullan drivers::blok::aygit::{ blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari } olarak rblok;
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI };
-kullan drivers::uygulama::bul::{ satirda_bul } olarak kilavuz_ara;
+kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
+kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, gpt_bolum_sonu, gpt_buyuk_baslik, gpt_buyuk_tablo };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris, xhci_uc_halkasi };
@@ -1811,15 +1811,20 @@ leaq .Lkd_yardim_veri(%rip), $0"# çıktı("=r",&adres) }
     }
     ver adres;
 }
+işlev kd_veri_metin(adres: &değişken tam64) -> metin {
+    güvensiz {
+        değişken s: metin=ksv_metin(*adres);
+        *adres=*adres+(metin_uzunluk(s) olarak tam64)+1;
+        ver s;
+    }
+}
 işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     değişken xs: Dizi<KbYardimKaydi> = [];
     değişken adres: tam64=kd_yardim_taban();
     değişken i: tam32=0;
     iken i<KABUK_YARDIM_ADEDI {
-        değişken ad: metin=ksv_metin(adres);
-        adres=adres+(metin_uzunluk(ad) olarak tam64)+1;
-        değişken aciklama: metin=ksv_metin(adres);
-        adres=adres+(metin_uzunluk(aciklama) olarak tam64)+1;
+        değişken ad: metin=kd_veri_metin(&değişken adres);
+        değişken aciklama: metin=kd_veri_metin(&değişken adres);
         dizi_ekle(xs,KbYardimKaydi {ad:ad,aciklama:aciklama});
         i=i+1;
     }
@@ -5105,6 +5110,34 @@ leaq .Lkd_kilavuz_veri(%rip), $0"# çıktı("=r",&adres) }
     }
     ver adres;
 }
+// Dizin üreticisiyle aynı Türkçe harf ve son ek kuralları uygulanır.
+işlev kd_kilavuz_kok(soz: metin,ekler: tam64) -> metin {
+    değişken kodlar: Dizi<tam32> = utf8_coz(soz);
+    değişken i: tam32=0;
+    için harf: kodlar {
+        değişken k: tam32=bul_harf(harf);
+        eğer (k<97 veya k>122) ve k!=231 ve k!=287 ve k!=305 ve k!=246 ve k!=351 ve k!=252 { ver ""; }
+        dizi_yaz(kodlar,i,k); i=i+1;
+    }
+    değişken sonuc: metin=utf8_kodla(kodlar);
+    değişken tur: tam32=0;
+    iken tur<2 {
+        değişken adres: tam64=ekler;
+        değişken j: tam32=0;
+        iken j<KILAVUZ_EK_ADEDI {
+            değişken ek: metin=kd_veri_metin(&değişken adres);
+            değişken n: tam32=metin_uzunluk(ek);
+            değişken bas: tam32=metin_uzunluk(sonuc)-n;
+            eğer bas>=3 ve bm_esit(metin_kes(sonuc,bas,n),ek) {
+                değişken aday: metin=metin_kes(sonuc,0,bas);
+                eğer dizi_boyut(utf8_coz(aday))>=3 { sonuc=aday; j=KILAVUZ_EK_ADEDI; }
+            }
+            j=j+1;
+        }
+        tur=tur+1;
+    }
+    ver sonuc;
+}
 işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
     değişken p: tam32=kd_bosluk(arg);
     değişken secim: metin=kd_bas(arg,p);
@@ -5117,20 +5150,28 @@ işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
     değişken bulundu: mantıksal=yanlış;
     değişken adres: tam64=kd_kilavuz_taban();
     değişken i: tam32=0;
+    değişken secenek: tam32=kd_bosluk(aranan);
+    değişken kok: mantıksal=ara ve bm_esit(kd_bas(aranan,secenek),"--kok");
+    eğer kok {
+        aranan=kd_kilavuz_kok(kd_kalan(aranan,secenek),adres+KILAVUZ_EK_OFSET);
+        eğer metin_uzunluk(aranan)==0 { ver hata("kilavuz ara --kok <sozcuk>"); }
+        aranan=metin_birlestir(metin_birlestir(" ",aranan)," ");
+    }
     iken i<KILAVUZ_KONU_ADEDI {
-        // İndeks her konu için sıfırla sonlanan ad, başlık ve gövde tutar.
-        değişken ad: metin=ksv_metin(adres);
-        adres=adres+(metin_uzunluk(ad) olarak tam64)+1;
-        değişken baslik: metin=ksv_metin(adres);
-        adres=adres+(metin_uzunluk(baslik) olarak tam64)+1;
-        değişken govde: metin=ksv_metin(adres);
-        adres=adres+(metin_uzunluk(govde) olarak tam64)+1;
+        // Her konuda sıfırla sonlanan ad, başlık, gövde ve kök dizini vardır.
+        değişken ad: metin=kd_veri_metin(&değişken adres);
+        değişken baslik: metin=kd_veri_metin(&değişken adres);
+        değişken govde: metin=kd_veri_metin(&değişken adres);
+        değişken kokler: metin=kd_veri_metin(&değişken adres);
         eğer konu ve bm_esit(ad,aranan) {
             ekran_cift_yaz(baslik);
             eğer metin_uzunluk(govde)>0 { ekran_cift_yaz(govde); }
             ver tamam(doğru);
         }
-        eğer liste veya (ara ve (satirda_bul(baslik,aranan,doğru) veya satirda_bul(govde,aranan,doğru))) {
+        değişken eslesir: mantıksal=liste;
+        eğer kok { eslesir=satirda_bul(kokler,aranan,yanlış); }
+        değilse eğer ara { eslesir=satirda_bul(baslik,aranan,doğru) veya satirda_bul(govde,aranan,doğru); }
+        eğer eslesir {
             ekran_cift_yaz(metin_birlestir(metin_birlestir(ad," "),baslik));
             bulundu=doğru;
         }
