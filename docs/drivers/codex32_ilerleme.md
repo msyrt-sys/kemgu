@@ -539,3 +539,25 @@ x86 AC97 ton ve sürücü birim sınaması ile ARM WAV oynatma
 gerileme kapısı geçti. Derleme ölçümü 360.600 KiB.
 Kayıtlar `build/d32-ek5-arm-son.log`, `build/d32-ek5-sabotaj.log`,
 `build/d32-ek5-{x86,birim,arm-medya,olcum}.log`.
+
+## PR dalında son tam takım
+
+`drivers/dalga32-tcp-ext3` güncel `main` üzerinde yalnızca
+Dalga 32 değişikliklerini taşıyor. Claude'un görev commit'i
+`codex/dalga32` dalında. x86 kilit ve sinyal sarmalayıcıları
+mimari çalışma zamanına taşındı. Statik ABI denetiminde 62
+çağrı eşleşti. C ve öz derleyicide sinyal ve kilit kapıları
+taşıma sonrasında yeniden geçti.
+
+Son tam takımın ilk başlatması uzun çalışma ağacı yolunda
+Unix soket sınırına takıldı. Kısa yerel yolda ilk başlatma,
+mimari sarmalayıcıların taşınmasından sonra yüzey haritasının
+yenilenmesi gerektiğini gösterdi. İki başlatma erken kesildi.
+Kısa yolda harita yenilendi ve `calistir_kapi_yuzey` geçti.
+
+`make -k -j10 --output-sync=target test_tumu_olcum` ile
+**240 kapı, 19 dk 24 sn, rc=0**. Öz derleyici tepe RSS
+360.612 KiB. Sürücü ve lint kapıları geçti, T045 971 dosyada
+0 ihlal saydı. Kayıtlar `build/d32-son-ek.log`,
+`build/d32-son-ek-rapor.txt`, `build/d32-son-ek-zaman.tsv`
+ve `build/d32-son-ek-sonuc.txt`.
