@@ -2,7 +2,8 @@
 // Yollar ve cwd süreç tahsisinin içindedir. Bölge ömründen adres saklanmaz.
 sabit AFD_YUVA: tam64 = 48;
 sabit AFD_META: tam64 = 768;
-sabit AFD_TABLO: tam64 = 70408;
+sabit AFD_SINYAL: tam64 = 70408;
+sabit AFD_TABLO: tam64 = AFD_SINYAL+848;
 küresel değişken av_bagli_disk: tam64 = 0;
 
 çıplak işlev afd_tablo(r: tam64) -> tam64 {
@@ -426,6 +427,55 @@ işlev afd_coklu(t: tam64,p: tam64,n: tam64,ms: tam64) -> tam64 {
     ver bulunan;
 }
 
+işlev afd_kilit_anahtari(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DosyaKilitAnahtari,metin> {
+    eğer y.indeks==d.ram_bag { ver tamam(DosyaKilitAnahtari {aygit:-1,bas:0,nesne:0,yol:y.yol}); }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    değişken anahtar: DosyaKilitAnahtari=DosyaKilitAnahtari {aygit:k.indeks,bas:k.bolum.bas,nesne:0,yol:""};
+    eğer k.kesik { ver hata("bolum ayrildi"); }
+    eşleş k.ext2 { hiç=>{} değer(s)=>{
+        değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+        eşleş kv_ext2_no(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(no)=>{
+            anahtar.nesne=no; ver tamam(anahtar);
+        } }
+    } }
+    eğer k.bpb.fat_sayisi==0 { ver hata("kilit dosya sistemi"); }
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken f: FatSektor=v;
+        değişken i: tam32=0;
+        iken i<257 {
+            eşleş fat_dosya_yeri(&değişken f,y.yol) {
+                hata(e)=>{eğer f.gerekli<0 { ver hata(e); }}
+                tamam(yer)=>{
+                    anahtar.nesne=yer.lba*16+((yer.ofset/32) olarak tam64);
+                    ver tamam(anahtar);
+                }
+            }
+            eşleş kd_doldur(d,k,&değişken f) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            i=i+1;
+        }
+    } }
+    ver hata("dizin sektor siniri");
+}
+işlev afd_kilitle(d: &değişken KabukDisk,r: tam64,t: tam64,fd: tam64,kip: tam64) -> tam64 {
+    değişken s: tam64=afd_yuva(t,fd);
+    eğer s==0 { ver -9; }
+    eğer kip<0 veya kip>2 veya kg_oku64(s+16)<0 veya kg_oku64(s+32)==16 { ver -22; }
+    değişken pid: tam64=kg_oku64(t);
+    eğer kip==0 { dosya_kilit_birak(d.kilitler,pid,fd); ver 0; }
+    değişken grup: tam64=kg_oku64(r+144);
+    değişken i: tam64=0;
+    iken i<kg_oku64(grup+72) {
+        değişken g: tam64=grup+KAP_KAYIT+i*KAP_BOY;
+        eğer kas_edin(g+24)==4 { dosya_kilit_birak(d.kilitler,kg_oku64(afd_tablo(g)),-1); }
+        i=i+1;
+    }
+    değişken y: KabukYol=KabukYol {indeks:kg_oku64(s+16) olarak tam32,yol:afd_metin(kg_oku64(s+24))};
+    eşleş afd_kilit_anahtari(d,y) {
+        hata(e)=>{eğer bm_esit(e,"kilit dosya sistemi") {ver -95;} ver ksv_hata(e);}
+        tamam(a)=>{ver dosya_kilit_al(d.kilitler,a,pid,fd,kip);}
+    }
+}
+
 işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
     değişken sp: tam64=kg_oku64(r);
     değişken num: tam64=kg_oku64(r+72);
@@ -434,6 +484,11 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
     değişken c: tam64=kg_oku64(sp+16);
     değişken t: tam64=afd_tablo(r);
     eğer kg_oku64(t)!=kg_oku64(r+64) { ver -9; }
+    eğer num== -1 {
+        dosya_kilit_birak(d.kilitler,kg_oku64(t),-1);
+        ver 0;
+    }
+    eğer num==95 { ver afd_kilitle(d,r,t,a,b); }
     eğer num==40 { ver 2; }
     eğer num==54 { ver 0; }
     eğer num==69 { ver afd_boru_ac(t,a); }
@@ -474,6 +529,7 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
                 değişken es: tam64=kg_oku64(s+24);
                 eğer es!=0 { kg_yaz64(es+24,0); }
             }
+            dosya_kilit_birak(d.kilitler,kg_oku64(t),a);
             kap_sifir(s,AFD_YUVA); ver 0;
         }
         eğer tur==AFD_UDP { ver -88; }
@@ -545,6 +601,16 @@ mov $0, x0"# çıktı("=&r",&sonuc) girdi("r",bolge) girdi("r",av_bagli_disk) gi
 bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}") bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}") bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}") bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
     kdl_bolge_serbest(bolge);
     ver sonuc;
+}
+
+çıplak işlev afd_sonlandir(r: tam64) {
+    değişken t: tam64=afd_tablo(r);
+    eğer kg_oku64(t)==0 { ver; }
+    eğer av_bagli_disk!=0 {
+        değişken num: tam64=kg_oku64(r+72);
+        kg_yaz64(r+72,-1); afd_vekil(r); kg_yaz64(r+72,num);
+    }
+    kg_yaz64(t,0);
 }
 
 // Bölümlenmiş diskte ilk kullanıcı görevi kök FAT dizinini v2 üzerinden açar.

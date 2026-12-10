@@ -992,7 +992,7 @@ resim aynala dikey alfa.png ad.bmp
 
 ### ext3 günlüğü
 
-x86 `bagla ext3`, klasik iç JBD günlüğündeki kesinleşmiş işlemleri
+`bagla ext3`, x86 ve ARM’da klasik iç JBD günlüğündeki kesinleşmiş işlemleri
 bellekte uygulayarak salt okunur bir görünüm açar. Günlükteki geri
 çekmeler uygulanır ve tamamlanmamış son işlem atılır. Disk ve günlük
 baytları korunur. Harici, sağlama toplamlı ve 64 bit günlükler bu
@@ -1004,7 +1004,7 @@ bagla ext3 nvme0p1 /mnt/gunluk
 cat /mnt/gunluk/yeni.txt
 ```
 
-Temiz bir iç JBD günlüğü olan x86 bölümü `bagla ext3-meta` ile
+Temiz bir iç JBD günlüğü olan x86 veya ARM bölümü `bagla ext3-meta` ile
 bağlanabilir. Bu kip `kip` ve `sahiplik` için inode değişikliklerini
 günlüğe yazar. Dosya verileri ve dizin işlemleri salt okunurdur.
 
@@ -1014,6 +1014,25 @@ bagla ext3-meta nvme0p1 /mnt/meta
 kip 640 /mnt/meta/dosya.txt
 sahiplik 1000:42 /mnt/meta/dosya.txt
 ```
+
+ARM örneğinde üçüncü virtio bölümü salt okunur oynatılır. Beşinci
+bölümde temiz günlüğe kip ve sahiplik değişiklikleri yazılır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_fs_kahin.py -->
+```text
+bagla ext3 virtio0p3 /mnt/gunluk
+cat /mnt/gunluk/yeni.txt
+bagla ext3-meta virtio0p5 /mnt/meta
+kip 640 /mnt/meta/dosya.txt
+sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+ARM EL0 dosya kilitleri aynı inode’a ulaşan farklı adları birleştirir.
+Paylaşılan kilitler birlikte alınabilir. Özel kilitle çakışan istek
+`-11` döner. Dosya kapanınca veya süreç bitince kilit bırakılır. ARM EL0
+işlem grubunda kullanıcı sinyali, sonlandırma, durdurma ve sürdürme
+desteklenir. Kaydedilmiş işleyiciden dönüş kullanıcı yazmaçlarını
+geri yükler. Sinyal, bekleyen `bekle_coklu` çağrısını kesebilir.
 
 ### QEMU paylaşılan klasörü
 
@@ -1715,7 +1734,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar ve bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |

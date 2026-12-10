@@ -296,3 +296,28 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - İki temiz QEMU turu, kılavuz ve 360.772 KiB x86 derleme tavanı
   denetimi geçti. Kayıtlar `build/d33-14-son-qemu.log`,
   `build/d33-14-lint.log` ve `build/d33-14-olcum.log`.
+
+## 15. ARM ext3, kilit ve sinyal
+
+- İç JBD günlüğü salt okunur bağlamada kesinleşmiş dizin ve veri
+  değişikliklerini gösteriyor. Geri çekilmiş ve eksik işlemler
+  uygulanmıyor. Temiz günlüklü `ext3-meta` kip ve sahiplik değişikliklerini
+  JBD’ye yazıyor. Konak `debugfs`, ham işlem blokları, salt okunur
+  bölüm baytları ve `e2fsck -fn` iki QEMU derlemesinde eşleşti.
+- Dosya kilidi iki farklı dizin adından aynı ext2 inode’unu çözüyor.
+  İki EL0 süreci ortak kilidi paylaştı, çakışan özel kilitte `-11`
+  aldı ve kapatma ya da süreç çıkışı sonrası kilidi yeniden aldı.
+- ARM EL0 kullanıcı sinyali bekleyen çoklu çağrıyı kesti. İşleyici
+  dönüşünde yazmaç geri yüklendi. Durdurma ve sürdürmenin gecikmesi
+  ölçüldü. Varsayılan TERM çıkışı 143, bitmiş sürece sinyal `-3`.
+- Günlük yaması uygulanmadığında iki konuk yeni dosyayı göremedi.
+  Çakışma denetimi ve yazmaç geri yüklemesi bozulunca kâhinler
+  sırasıyla `ARM KILIT 3 8` ve `ARM SINYAL 23 30` okudu. Kaynaklar
+  geri alındı. Kayıtlar `build/d33-15-sabotaj-gunluk.log` ve
+  `build/d33-15-sabotaj-el0.log`.
+- Kılavuz 120 örnek ve 106 kâhinle geçti. İlk x86 öz derleme ölçümü
+  360.900 KiB çıktı. Daha önce alınmış ve kullanılmayan RTC içe
+  aktarımı kaldırılınca 360.292 KiB ile mevcut sınır geçildi.
+  Kayıtlar `build/d33-15-son-qemu.log`,
+  `build/d33-15-olcum.log`, `build/d33-15-olcum-onarim.log` ve
+  `build/d33-15-son-lint.log`.

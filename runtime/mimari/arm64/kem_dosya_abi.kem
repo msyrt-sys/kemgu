@@ -31,3 +31,7 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x8}") bozulan("~{c
 çıplak işlev kul_sis_baglan_dinle(fd: tam64,p: tam64,k: tam64) -> tam64 { ver kul_afd_svc(76,fd,p,k); }
 çıplak işlev kul_sis_udp_gonder_hedef(fd: tam64,io: tam64,uc: tam64) -> tam64 { ver kul_afd_svc(80,fd,io,uc); }
 çıplak işlev kul_sis_udp_al_kaynak(fd: tam64,io: tam64,uc: tam64) -> tam64 { ver kul_afd_svc(81,fd,io,uc); }
+çıplak işlev kul_sis_kilitle(fd: tam64,kip: tam64) -> tam64 { ver kul_afd_svc(95,fd,kip,0); }
+çıplak işlev kul_sis_sinyal_kaydet(kod: tam64,adres: tam64,kosucu: tam64) -> tam64 { ver kul_afd_svc(96,kod,adres,kosucu); }
+çıplak işlev kul_sis_sinyal_don() -> tam64 { ver kul_afd_svc(97,0,0,0); }
+çıplak işlev kul_sis_sinyal_gonder(pid: tam64,kod: tam64) -> tam64 { ver kul_afd_svc(98,pid,kod,0); }

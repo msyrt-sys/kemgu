@@ -1,6 +1,5 @@
 // Önce mevcut ve küçük modülleri, ardından daha geniş bağımlılıkları al.
 kullan drivers::ekran::istem::{ istem_bicim };
-kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
