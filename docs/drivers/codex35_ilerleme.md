@@ -136,3 +136,9 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   iş numarasını sildi. İki derleyicide `isler` satırı kayboldu ve kapı
   kırmızıya döndü. Kayıtlar `build/dalga35-is-son.log`,
   `build/dalga35-is-regresyon.log` ve `build/dalga35-sabotaj-8-son.log`.
+
+## 9. Tab tamamlama
+
+- Tek aday, imlecin sağında kalan aynı komut veya yol bileşenini de değiştiriyor. Sonraki yol bileşenleri ve argümanlar korunuyor. Çoklu adaylar listeleniyor ve ortak önek tamamlanıyor.
+- `calistir_dalga35_tab` gerçek PS/2 olaylarıyla komut, çoklu dosya adayı, yol ortasında tamamlama ve eşleşme bulunmamasını C ve self-host üzerinde seri çıktıdan doğruladı.
+- Sabotajda önceki tamamlama gövdesi ile `ec|ho ikinci` her iki derleyicide de bilinmeyen komut verdi. Doğru gövdeyle sonuç `ikinci`. Günlükler `build/dalga35-tab-son.log` ve `build/dalga35-sabotaj-9.log`.

@@ -55,7 +55,7 @@ kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_list
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_ham_bayt };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_led, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
@@ -2122,18 +2122,32 @@ işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuz
     }
     eğer dizi_boyut(bulunan) == 0 { ver tamam(yanlış); }
     eğer dizi_boyut(bulunan) > 1 { için ad: bulunan { ekran_cift_yaz(ad); } }
-    eğer dizi_boyut(s.kodlar)+ortak-on > s.kod_siniri { ver hata("komut uzun"); }
-    değişken yeni: Dizi<tam32> = []; i=0;
+    değişken boy: tam32 = dizi_boyut(s.kodlar);
     değişken bas_yaz: tam32 = s.imlec;
+    değişken son_yaz: tam32 = s.imlec;
     değişken j: tam32 = on;
-    eğer dizi_boyut(bulunan)==1 { bas_yaz=ayr; j=0; }
-    iken i<bas_yaz { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; } iken j < ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
-    i=s.imlec;
-    iken i < dizi_boyut(s.kodlar) { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
-    s.kodlar=yeni; s.imlec=s.imlec+ortak-on; ver tamam(doğru);
+    eğer dizi_boyut(bulunan)==1 {
+        // Bileşeni tamamla, ardından gelen yol ve argümanları koru.
+        bas_yaz=ayr; j=0;
+        iken son_yaz<boy ve dizi_al(s.kodlar,son_yaz)!=32 ve dizi_al(s.kodlar,son_yaz)!=47 {
+            son_yaz=son_yaz+1;
+        }
+        eğer son_yaz<boy ve dizi_al(s.kodlar,son_yaz)==47 ve dizi_al(ilk,ortak-1)==47 {
+            son_yaz=son_yaz+1;
+        }
+    }
+    eğer boy-(son_yaz-bas_yaz)+(ortak-j)>s.kod_siniri { ver hata("komut uzun"); }
+    değişken yeni: Dizi<tam32> = []; i=0;
+    iken i<bas_yaz { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
+    iken j<ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
+    s.imlec=dizi_boyut(yeni);
+    i=son_yaz;
+    iken i<boy { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
+    s.kodlar=yeni;
+    ver tamam(doğru);
 }
 işlev kd_tab_mi(o: TusOlayi) -> mantıksal {
-    eşleş o { TusOlayi::Ozel(k,bas) => { ver k == 3 ve bas; } _ => { ver yanlış; } }
+    eşleş o { TusOlayi::Ozel(k,bas) => { ver k == OZEL_TAB ve bas; } _ => { ver yanlış; } }
 }
 işlev kd_temizle() {
     güvensiz {

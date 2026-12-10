@@ -633,6 +633,13 @@ ls --renk
 ayarla ISTEM=
 ```
 
+### Tab ile tamamlama
+
+x86 kabuğunda komutun veya yol bileşeninin ilk harflerini yazıp Tab'a
+basın. Birden çok aday varsa kabuk adları listeler ve ortak öneki
+tamamlar. Tek aday bulunduğunda imlecin sağındaki aynı bileşen de
+değişir. Yolun kalan bölümü ve komutun argümanları korunur.
+
 ### Ondalık hesap ve metin biçimleme
 
 `hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.
