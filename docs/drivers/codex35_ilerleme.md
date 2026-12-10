@@ -237,3 +237,22 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   normal dosya tanısı döndü. TTL kaydı kapatılınca ikinci sorgu
   192.0.2.17 yerine 192.0.2.19 verdi. Kayıtlar
   `build/dalga35-arm-parite.log` ve `build/dalga35-sabotaj-17-*.log`.
+- ARM ağ ve seri kabuk regresyonları ile x86 sembolik bağ kapısı
+  iki derleyiciyle geçti. T045 sıfır ihlal saydı. Kayıtlar
+  `build/dalga35-arm-parite-regresyon.log` ve
+  `build/dalga35-arm-parite-x86-bag.log`.
+
+## 18. Kullanıcı kılavuzu ve örnek kapıları
+
+- Kılavuz yerel HTTP, Tab tamamlama, iş denetimi ve ARM seri kabuğu
+  örneklerini ilgili QEMU kapılarına bağlar. `test_dalga35` Dalga 35
+  senaryolarını ve kılavuz/yardım doğrulamasını tek hedefte toplar.
+- Kılavuz doğrulayıcısı 153 örnek, 436 komut satırı ve 132 kâhin
+  saydı. Gömülü kılavuz dizininde 64 konu doğrulandı.
+- `test_dalga35` geçti. 16 x86_64 ve iki ARM64 Dalga 35 kapısı
+  iki derleyiciyle çalıştı. `calistir_bm_x86_belge15` her iki
+  konukta gömülü yardım/kılavuz ve altı kaynakta 155 komut doğruladı.
+- HTTP örneğinin kâhin işareti kaldırılınca ve ayrı kopyada örnek yolu
+  değiştirilince denetim iki kopyayı da reddetti. Günlükler
+  `build/dalga35-kilavuz-lint.log`, `build/dalga35-kilavuz-kapilar.log`
+  ve `build/dalga35-sabotaj-18.log`.

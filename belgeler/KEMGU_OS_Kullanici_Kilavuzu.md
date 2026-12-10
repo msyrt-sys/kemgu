@@ -411,6 +411,15 @@ x86_64'te `indir URL DOSYA URL DOSYA` aynı sunucuya ait isteklerde
 HTTP bağlantısını yeniden kullanır. Sunucu boşta bağlantıyı kapatırsa
 ve yanıt başlamamışsa sonraki GET bir kez yeni bağlantıda denenir.
 
+Yerel QEMU örneğinde `/diskler/usb0p2/bin` altındaki dosyaları
+sunmak için aşağıdaki komutu çalıştırın. Kâhin, konaktan üç
+HTTP/1.1 isteğini tek bağlantıyla gönderir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_http_kahin.py -->
+```text
+sunucu http /diskler/usb0p2/bin
+```
+
 x86_64 ve ARM64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
 başlayan aralığı ister. Sunucunun bildirdiği başlangıç ve toplam boy
 doğrulanır. Aralık geçersizse veya yanıt yarıda kesilirse yerel dosya
@@ -656,6 +665,17 @@ basın. Birden çok aday varsa kabuk adları listeler ve ortak öneki
 tamamlar. Tek aday bulunduğunda imlecin sağındaki aynı bileşen de
 değişir. Yolun kalan bölümü ve komutun argümanları korunur.
 
+Örnekte `cat /ev/tab/al` yazıp Tab'a basınca `alfa.txt` ve
+`alfa2.txt` listelenir. Ortak önek `alfa` olur. `.txt` ekleyip
+Enter'a basınca ilk dosya okunur.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+mkdir /ev/tab
+yaz /ev/tab/alfa.txt ilk
+yaz /ev/tab/alfa2.txt ikinci
+```
+
 ### Ondalık hesap ve metin biçimleme
 
 `hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.
@@ -867,6 +887,16 @@ kaldırır.
 on 2
 isler
 arka 2
+```
+
+İş 1 duraklatıldığında `isler` durumunu gösterir. `arka` aynı
+işi yürütür, `on` kabuğun girişini yeniden işe bağlar.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_is_kahin.py -->
+```text
+isler
+arka 1
+on 1
 ```
 
 Betikte `için` listedeki her değeri sırayla değişkene bağlar.
@@ -1544,12 +1574,18 @@ ag dns tcp kapat
 
 ## Örneklerin doğrulandığı kapılar
 
-Dalga 33 kapıları için `make -f tests/drivers/Makefile.drivers` önekini
-kullanın. İlgili kâhin tabloda belirtilen senaryoyu iki derleyiciyle
-QEMU'da yürütür.
+Kapılar için `make -f tests/drivers/Makefile.drivers` önekini
+kullanın. `test_dalga35` Dalga 35 QEMU kapılarını, kılavuz
+eşlemesini ve kabuk yardım verisini denetler. QEMU kapıları
+tabloda belirtilen senaryoyu iki derleyiciyle yürütür.
 
 | Örnek | Kapı | Kâhin |
 |---|---|---|
+| Yerel DNS ve HTTP | `calistir_dalga35_dns`, `calistir_dalga35_http` | [DNS](../tests/qemu/dalga35_dns_kahin.py), [HTTP](../tests/qemu/dalga35_http_kahin.py) |
+| Sembolik bağ, izleme, bulma ve sıralama | `calistir_dalga35_bag`, `calistir_dalga35_izle`, `calistir_dalga35_bul` | [Bağ](../tests/qemu/dalga35_bag_kahin.py), [izleme](../tests/qemu/dalga35_izle_kahin.py), [bulma ve sıralama](../tests/qemu/dalga35_bul_kahin.py) |
+| İşler ve Tab | `calistir_dalga35_is`, `calistir_dalga35_tab` | [İşler](../tests/qemu/dalga35_is_kahin.py), [Tab](../tests/qemu/dalga35_tab_kahin.py) |
+| Dosya yöneticisi, resim ve metin düzenleme | `calistir_dalga35_gezgin`, `calistir_dalga35_resim`, `calistir_dalga35_duzenle` | [Dosya yöneticisi](../tests/qemu/dalga35_gezgin_kahin.py), [resim](../tests/qemu/dalga35_resim_kahin.py), [düzenleyici](../tests/qemu/dalga35_duzenle_kahin.py) |
+| ZIP ve ARM seri kabuğu | `calistir_dalga35_zip`, `calistir_dalga35_arm_parite` | [ZIP](../tests/qemu/dalga35_zip_kahin.py), [ARM](../tests/qemu/dalga35_arm_parite_kahin.py) |
 | x86 9P okuma, yazma ve dizin işlemleri | `calistir_dalga33_x86 DALGA33_X86=9p` | [9P](../tests/qemu/dalga33_9p_kahin.py) |
 | GOP masaüstü ve iki terminal | `calistir_dalga33_x86 DALGA33_X86=pencere` ve `terminal` | [Masaüstü](../tests/qemu/dalga33_pencere_kahin.py), [terminal oturumları](../tests/qemu/dalga33_terminal_kahin.py) |
 | Şifreli ext2 ve FAT32 | `calistir_dalga33_x86 DALGA33_X86=sifreli` ve `sifreli_fat` | [Ext2](../tests/qemu/dalga33_sifreli_kahin.py), [FAT32](../tests/qemu/dalga33_sifreli_fat_kahin.py) |
