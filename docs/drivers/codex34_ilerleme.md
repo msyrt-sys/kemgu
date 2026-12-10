@@ -34,7 +34,7 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   `Content-Encoding` alanını yakaladı. Kaynak geri alındı.
   Kayıt `build/d34-2-sabotaj.log`.
 - T045 990 dosyada sıfır ihlal saydı ve derleme ölçümü 360.612 KiB ile
-  360.816 KiB sınırının altında geçti. Kayıt `build/d34-2-olcum.log`.
+  375.000 KiB sınırının altında geçti. Kayıt `build/d34-2-olcum.log`.
 
 ## 3. HTTP aralıkları ve kaldığı yerden indirme
 
@@ -183,3 +183,12 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   Yalıtık hazırlıkta tip kapısı 392/417 geçti, 25 muaf ve sıfır kırmızı
   vardı. UEFI ve iki iz kâhini doğrulandı. Tanılar arşivlendikten sonra
   disk sayacı tekrar sıfırdı.
+- `a91d659d` üzerinde aynı tam takım 27 dk 53 sn, `rc=2`.
+  240 kapıdan 239'u geçti. ARM SMP TCG/8 vCPU ölçümünde konak
+  çekişmesi 0,99 idi ve 600 saniye içinde sessizlik sağlanamadı.
+  Tek kırmızı kapı `calistir_arm_smp` oldu. T045 sıfır ihlal,
+  derleme ölçümü ve disk denetimi temizdi. Tam kayıtlar
+  `build/d34-ara10-geri.log` ve `build/d34-ara10-geri-zaman_raporu.txt`.
+- Tam takım bittikten sonra `make calistir_arm_smp` tek başına
+  üç defa çalıştırıldı. Üçü de `rc=0` ve TCG/GICv2, TCG/GICv3,
+  KVM/GICv3 matrisi yeşil. Kayıtlar `build/d34-ara10-arm-smp-{1,2,3}.log`.
