@@ -934,6 +934,17 @@ sirala -u < /ev/veri/metin.txt > /diskler/usb0p2/sirali.txt
 tekil -d < /ev/veri/metin.txt > /diskler/usb0p2/cift.txt
 ```
 
+`degistir` düzenli ifade ile satır içi değiştirme yapar.
+`s/desen/yeni/` ilk eşleşmeyi, sondaki `g` ise bütün eşleşmeleri
+değiştirir. Örneğin `2,3s/a/b/g` yalnız ikinci ve üçüncü satıra
+uygulanır. `&` eşleşen metni yazar. İfadeyi kabuk genişletmesinden
+korumak için tek satırlık bir dosyaya yazıp `-f` ile verin.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt
+```
+
 İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
 taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
 
@@ -1922,6 +1933,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
 | `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
+| `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |

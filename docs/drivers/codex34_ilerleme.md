@@ -121,3 +121,14 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Kılavuz, yardım, T045 ve derleme ölçümü geçti. Öz derleyici
   360.772 KiB. Kayıtlar `build/d34-6-lint.log` ve
   `build/d34-6-olcum.log`.
+
+## 7. Satır içi değiştirme
+
+- `degistir` mevcut regex motoruyla tek veya tüm eşleşmeleri
+  değiştirir. Satır aralığı, farklı ayıraç, bütün eşleşme için `&`
+  ve `-f` ifade dosyası desteklenir.
+- GNU sed ile dört örneğin baytları iki QEMU konuğunda karşılaştırıldı.
+  Ters aralık reddedildi. Birim ve lint kapıları geçti. Kayıtlar
+  `build/d34-7-qemu.log`, `build/d34-7-birim.log` ve `build/d34-7-lint.log`.
+- Genel değiştirme kapatılınca iki kâhin de eksik değiştirmeyi yakaladı.
+  Kaynak geri alındı. Kayıt `build/d34-7-sabotaj.log`.

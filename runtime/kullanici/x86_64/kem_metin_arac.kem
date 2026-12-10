@@ -191,3 +191,31 @@ işlev mt_liste(fd: tam64,p: tam64,sinir: tam32) -> sonuç<Dizi<MtSatir>,metin> 
     eğer n<0 { ver hata("HATA metin okuma veya satir siniri"); }
     ver tamam(satirlar);
 }
+
+// Kabuk metni genişletmeden önce ifadeyi olduğu gibi dosyadan al.
+işlev mt_ifade_dosyasi(yol: metin) -> sonuç<metin,metin> {
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { ver hata("ifade dosyasi"); }
+    değişken p: tam64=mt_ayir(1024);
+    eğer p==0 { sis_kapat(fd); ver hata("ifade bellegi"); }
+    değişken n: tam64=0;
+    değişken r: tam64=1;
+    iken r>0 ve n<1023 {
+        r=sis_oku(fd,p+n,1023-n);
+        eğer r>0 { n=n+r; }
+    }
+    sis_kapat(fd);
+    eğer r<0 veya n==1023 { mt_iade(p); ver hata("ifade dosya siniri"); }
+    eğer n>0 ve sis_bayt_al(p+n-1)==10 { n=n-1; }
+    eğer n>0 ve sis_bayt_al(p+n-1)==13 { n=n-1; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken c: tam32=sis_bayt_al(p+i);
+        eğer c==0 veya c==10 veya c==13 { mt_iade(p); ver hata("ifade tek satir olmali"); }
+        i=i+1;
+    }
+    sis_bayt_koy(p+n,0);
+    değişken s: metin=metin_kes(sis_dize(p),0,n olarak tam32);
+    mt_iade(p);
+    ver tamam(s);
+}
