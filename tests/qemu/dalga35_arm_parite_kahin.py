@@ -78,6 +78,17 @@ def dns_dene(c, sunucu):
     assert sunucu.sorgular == [CACHE, CACHE, CACHE, YOK, EKSIK], sunucu.sorgular
 
 
+def is_dene(c):
+    c.komut('echo is-hazir &', b'IS %1\n')
+    c.komut('bekle 1', b'HATA is numarasi %N\n')
+    c.komut('bekle %1', b'is-hazir\n')
+    c.komut('echo $?', b'0\n')
+    c.komut('bekle %1', b'HATA is bulunamadi\n')
+    c.komut('cat /ev/yok.txt &', b'IS %2\n')
+    c.komut('bekle %2', b'HATA bulunamadi\n')
+    c.komut('echo $?', b'1\n')
+
+
 def dosya_imajlari(w):
     iyi, bozuk = girdi_zip()
     esp, fat, ext = (w / ad for ad in ('esp.fat', 'veri.fat', 'ext2.img'))
@@ -129,6 +140,8 @@ def kos(w, cekirdek, kipler):
                     bag_dene(c)
                 if 'dns' in kipler:
                     dns_dene(c, s)
+                if 'is' in kipler:
+                    is_dene(c)
                 c.komut('sync', b'')
         finally:
             s.shutdown()
@@ -153,10 +166,10 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--derleyici', choices=('kemgu', 'codegen'))
     p.add_argument('--cekirdek', type=Path, default=Path('build/kem_os_comb.kem'))
-    p.add_argument('--kip', choices=('zip', 'bul', 'bag', 'dns'), action='append')
+    p.add_argument('--kip', choices=('zip', 'bul', 'bag', 'dns', 'is'), action='append')
     a = p.parse_args()
     with calisma_dizini(prefix='arm-parite35-') as td:
         for ad in (a.derleyici,) if a.derleyici else ('kemgu', 'codegen'):
             w = Path(td)
             cekirdek = derle(w / (ad + '-derleme'), Path('build') / ad, a.cekirdek)
-            kos(w / ad, cekirdek, a.kip or ('zip', 'bul', 'bag', 'dns'))
+            kos(w / ad, cekirdek, a.kip or ('zip', 'bul', 'bag', 'dns', 'is'))

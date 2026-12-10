@@ -911,6 +911,18 @@ arka 1
 on 1
 ```
 
+`bekle %N` arka plan işinin çıkış kodunu `$?` içine koyar. ARM
+seri kabuğu işin tamponlanan çıktısını da gösterir. İş numarasını
+`isler` çıktısından alın. Aşağıdaki örnekte ilk arka plan komutu
+`%1` numarasını alır.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+echo is-hazir &
+bekle %1
+echo $?
+```
+
 Betikte `için` listedeki her değeri sırayla değişkene bağlar.
 `koşul -f` normal dosya, `koşul -d` dizin denetler. `=` ve
 `!=` metinleri, `-eq`, `-ne`, `-lt`, `-le`, `-gt`, `-ge`
@@ -2244,7 +2256,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
-| `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
+| `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. x86'da süreç yuvası yeniden kullanılsa da son 16 tamamlanan işi gösterir. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |

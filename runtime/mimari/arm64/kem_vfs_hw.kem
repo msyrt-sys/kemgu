@@ -1740,7 +1740,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("duzenle on plan gerektirir"); }
         ver av_du_ac(d,arg);
     }
-    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") {
+    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") veya bm_esit(cmd,"bekle") {
         eğer p.arka { ver hata("is denetimi on plan gerektirir"); }
         ver av_is_komut(d,p,cmd,arg);
     }

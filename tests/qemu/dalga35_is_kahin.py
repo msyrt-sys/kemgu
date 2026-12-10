@@ -48,8 +48,14 @@ def kos(w):
         c.run('echo $?', b'7\n')
         c.run('on 2', b'HATA is bulunamadi\n')
         c.run('isler', b'')
+
+        c.input(f'calistir {yol} 9 &')
+        cikti(b'pid=11\nKABUK_HAZIR\n[3] isden35.elf bitti cikis=9\n')
+        c.run('bekle %3', b'[isden35.elf pid=11 cikis=9]\n')
+        c.run('echo $?', b'9\n')
+        c.run('bekle %3', b'HATA is bulunamadi\n')
         c.shutdown()
-    print('IS OK Ctrl+Z, arka/on, yuva yeniden kullanımı ve çıkış kodu')
+    print('IS OK Ctrl+Z, arka/on, bekle %N, yuva yeniden kullanımı ve çıkış kodu')
 
 
 if __name__ == '__main__':

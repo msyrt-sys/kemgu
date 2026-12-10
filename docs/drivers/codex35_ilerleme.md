@@ -311,3 +311,14 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   ilk öz derleyici kopyasında yinelenen LLVM tipi C35-001'e işlendi.
   Kayıtlar `build/dalga35-ek3-kapilar.log`, `build/dalga35-ek3-gzip.log`
   ve `build/dalga35-sabotaj-ek3-*.log`.
+
+## Ek 4. İş numarasıyla `bekle`
+
+- ARM seri kabuğunda `bekle %N` mevcut iş toplama yordamına bağlandı.
+  ARM kâhini tamponlanan çıktı, sıfır ve sıfır dışı çıkış kodu, yanlış
+  biçim ve ikinci kez bekleme reddini doğruladı. x86 kâhini `%3`
+  ile PID 11'in çıkış 9 sonucunu aldı.
+- İki mimari ve iki derleyici geçti. ARM derleme kopyasında komut
+  yönlendirmesi kaldırılınca iki seri kâhin de çıktıyı reddetti.
+  Günlükler `build/dalga35-ek4-kapilar.log` ve
+  `build/dalga35-sabotaj-ek4-*.log`.
