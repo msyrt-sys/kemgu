@@ -231,3 +231,9 @@
   yazma matrisleri, altı olumlu ve iki olumsuz FAT32 uzun
   ad araması geçti. Ham kayıtlar `build/d32-ara10-yazma-geri.log`,
   `build/d32-ara10-disk-geri.log` ve `build/d32-ara10-fat-geri.log`.
+- Onarılan kaynak `2dbe23be` ile aynı tam takım **240 kapı,
+  19 dk 12 sn, rc=0**. Kırmızı kapı, bütçe aşımı veya
+  yeni geçici dizin yok. Yük altında öz derleyici tepe
+  RSS 358.020 KiB. Ham kayıt `build/d32-ara10-geri.log`,
+  rapor `build/d32-ara10-geri-rapor.txt` ve
+  `build/d32-ara10-geri-zaman.tsv`.
