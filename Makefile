@@ -5302,7 +5302,7 @@ calistir_eszamanli_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 calistir_bolge_operand: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/bolge_operand_harness.sh
 
-calistir_bolge_yonlendirme: $(BUILD)/kemgu$(EXE)
+calistir_bolge_yonlendirme: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@bash test/bolge_yonlendirme_harness.sh
 
 calistir_check_kapisi: $(BUILD)/kemgu$(EXE)
