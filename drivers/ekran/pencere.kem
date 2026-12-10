@@ -5,6 +5,9 @@ genel sabit PNC_ODAK: tam32 = 0x326fb2;
 genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
 genel sabit PNC_KAPAT: tam32 = 0xba4c58;
+sabit PNC_EN_AZ_GEN: tam32 = 64;
+sabit PNC_EN_AZ_YUK: tam32 = 48;
+sabit PNC_KOSE: tam32 = 12;
 
 genel yapı Pencere {
     genel kimlik: tam32;
@@ -18,17 +21,18 @@ genel yapı PencereMasa {
     genel odak: tam32;
     genel fare_x: tam32; genel fare_y: tam32;
     suruklenen: tam32;
+    boyutla: mantıksal;
     tut_x: tam32; tut_y: tam32;
     once_sol: mantıksal;
 }
 
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
     ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,fare_x:0,fare_y:0,
-        suruklenen:-1,tut_x:0,tut_y:0,once_sol:yanlış};
+        suruklenen:-1,boyutla:yanlış,tut_x:0,tut_y:0,once_sol:yanlış};
 }
 
 genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
-    eğer kimlik<0 veya gen<64 veya yuk<48 veya gen>m.gen veya yuk>m.yuk veya x<0 veya y<0 veya x>m.gen-gen veya y>m.yuk-yuk {
+    eğer kimlik<0 veya gen<PNC_EN_AZ_GEN veya yuk<PNC_EN_AZ_YUK veya gen>m.gen veya yuk>m.yuk veya x<0 veya y<0 veya x>m.gen-gen veya y>m.yuk-yuk {
         ver yanlış;
     }
     eğer dizi_boyut(m.pencereler)>=8 { ver yanlış; }
@@ -89,8 +93,13 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
         değişken i: tam32=pnc_ara(m.pencereler,m.suruklenen);
         eğer i<0 { m.suruklenen=-1; ver yenile; }
         değişken p: Pencere=dizi_al(m.pencereler,i);
-        p.x=pnc_sinir(fx-m.tut_x,m.gen-p.gen);
-        p.y=pnc_sinir(fy-m.tut_y,m.yuk-p.yuk);
+        eğer m.boyutla {
+            p.gen=PNC_EN_AZ_GEN+pnc_sinir(fx-p.x+m.tut_x-PNC_EN_AZ_GEN,m.gen-p.x-PNC_EN_AZ_GEN);
+            p.yuk=PNC_EN_AZ_YUK+pnc_sinir(fy-p.y+m.tut_y-PNC_EN_AZ_YUK,m.yuk-p.y-PNC_EN_AZ_YUK);
+        } değilse {
+            p.x=pnc_sinir(fx-m.tut_x,m.gen-p.gen);
+            p.y=pnc_sinir(fy-m.tut_y,m.yuk-p.yuk);
+        }
         dizi_yaz(m.pencereler,i,p);
         ver yenile;
     }
@@ -103,7 +112,11 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
             eğer dx>=p.gen-20 ve dx<p.gen-4 ve dy>=4 ve dy<20 { pnc_kapat(m,i); }
             değilse {
                 pnc_uste(m,p.kimlik);
-                eğer dy<24 { m.suruklenen=p.kimlik; m.tut_x=dx; m.tut_y=dy; }
+                m.boyutla=dx>=p.gen-PNC_KOSE ve dy>=p.yuk-PNC_KOSE;
+                eğer m.boyutla {
+                    // Köşeye basılan yerin payı ilk harekette boyutun sıçramasını önler.
+                    m.suruklenen=p.kimlik; m.tut_x=p.gen-dx; m.tut_y=p.yuk-dy;
+                } değilse eğer dy<24 { m.suruklenen=p.kimlik; m.tut_x=dx; m.tut_y=dy; }
             }
             ver doğru;
         }
@@ -127,6 +140,10 @@ genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam6
                 değişken renk: tam32=govde;
                 eğer pnc_kenar(x,dy,p.gen,p.yuk) { renk=PNC_KENAR; }
                 değilse eğer x>=p.gen-20 ve x<p.gen-4 ve dy>=4 ve dy<20 { renk=PNC_KAPAT; }
+                değilse eğer dy>=p.yuk-PNC_KOSE ve x>=p.gen-PNC_KOSE {
+                    değişken uzaklik: tam32=(p.gen-x)+(p.yuk-dy);
+                    eğer uzaklik==8 veya uzaklik==13 { renk=PNC_KENAR; }
+                }
                 yaz(taban,p.x+x,renk);
                 x=x+1;
             }

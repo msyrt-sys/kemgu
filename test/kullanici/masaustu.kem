@@ -62,6 +62,15 @@ işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod:
     }
 }
 
+işlev term_gorunur_satir(p: Pencere) -> tam32 {
+    değişken n: tam32=(p.yuk-32)/16;
+    eğer n>TERM_SATIR { ver TERM_SATIR; }
+    ver n;
+}
+işlev term_ilk_satir(adet: tam32, imlec: tam32) -> tam32 {
+    eğer imlec>=adet { ver imlec+1-adet; }
+    ver 0;
+}
 işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 {
     eğer baglam==0 { ver 0; }
     güvensiz {
@@ -70,20 +79,23 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
         eğer y>=4 ve y<20 {
             değişken baslik: metin="Terminal ";
             değişken i: tam32=0;
-            iken i<9 {
+            iken i<9 ve 16+i*8<=p.gen-20 {
                 term_glif_ciz(&ic,taban,p.x+8+i*8,y-4,metin_bayt(baslik,i) olarak tam32);
                 i=i+1;
             }
-            term_glif_ciz(&ic,taban,p.x+80,y-4,48+p.kimlik);
+            eğer 88<=p.gen-20 { term_glif_ciz(&ic,taban,p.x+80,y-4,48+p.kimlik); }
         }
-        eğer y<28 veya y>=28+TERM_SATIR*16 { ver 0; }
+        değişken adet: tam32=term_gorunur_satir(p);
+        eğer y<28 veya y>=28+adet*16 { ver 0; }
         değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);
-        değişken satir: tam32=(y-28)/16;
+        değişken satir: tam32=(y-28)/16+term_ilk_satir(adet,tr.konsol.y);
         değişken sutun: tam32=0;
+        değişken sag: tam32=p.gen-8;
+        eğer y>=p.yuk-12 { sag=p.gen-12; }
         değişken duzen_boyu: tam32=dizi_boyut(tr.duzen.kodlar);
         değişken bas: tam32=0;
         eğer duzen_boyu>TERM_SUTUN-2 { bas=duzen_boyu-(TERM_SUTUN-2); }
-        iken sutun<TERM_SUTUN {
+        iken sutun<TERM_SUTUN ve 16+sutun*8<=sag {
             değişken kod: tam32=dizi_al(tr.konsol.kodlar,satir*TERM_SUTUN+sutun);
             eğer satir==tr.konsol.y ve tr.pid==0 {
                 eğer sutun==0 { kod=62; }
@@ -222,7 +234,8 @@ işlev masa_ciz(m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
 işlev masa_girdi_ciz(m: &PencereMasa, taban: tam64, baglam: tam64, satir: tam32) -> mantıksal {
     için p: m.pencereler {
         eğer p.acik ve p.kimlik==m.odak {
-            değişken bas: tam32=p.y+28+16*satir;
+            değişken gorunen: tam32=satir-term_ilk_satir(term_gorunur_satir(p),satir);
+            değişken bas: tam32=p.y+28+16*gorunen;
             ver masa_ciz_aralik(m,taban,baglam,bas,bas+16);
         }
     }

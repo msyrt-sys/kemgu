@@ -419,3 +419,15 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   `stat` kâhinleri yanlış değeri yakaladı. Ayrıntılar
   `build/d33-ek1-sabotaj-son-{x86,arm}.log` içinde. Tip kontrolü ve 141
   komutun yardım metnini çalıştıran belge kapısı geçti.
+
+## Ek 2. Pencereyi boyutlandırma ve öne getirme
+
+- GOP ve RAMFB pencereleri sağ alt köşeden boyutlandırılıyor. Tıklama
+  pencereyi öne alıyor. Boyut 64 × 48 pikselin altına ve masaüstünün dışına
+  taşmıyor. x86 terminali küçülürken imlecin olduğu satır görünür kalıyor.
+- Tam ekran karşılaştırmaları köşeyi, öncelik sırasını, iki boyut sınırını,
+  ilk boyuta dönüşü ve terminal geçmişini doğruladı. İki derleyicinin
+  kayıtları `build/d33-ek2-{gop,terminal,arm}.log` içinde.
+- Genişlik 64 piksele sabitlenince iki derleyicinin GOP ve RAMFB penceresi
+  ekrana kadar büyüyemedi. Farkı `build/d33-ek2-sabotaj-{x86,arm}.log`
+  kayıtlarındaki bağımsız piksel modeli yakaladı.

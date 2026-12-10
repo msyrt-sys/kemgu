@@ -1098,7 +1098,9 @@ datagram tutar. Bir datagram en fazla 1000 bayt taşır.
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
-kırmızı düğmeyle kapatın. `Esc` kabuğa döner.
+kırmızı düğmeyle kapatın. Sağ alt köşedeki iki çizgiyi sürükleyerek
+pencereyi boyutlandırın. Pencere bu hareket sırasında öne gelir ve
+masaüstü sınırları içinde kalır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 
@@ -1108,7 +1110,7 @@ baslat masaustu
 ```
 
 ARM'da RAMFB ve virtio-tablet ile `baslat masaustu` aynı çerçeve,
-odak, taşıma ve kapatma hareketlerini kullanır. QEMU'yu
+odak, taşıma, boyutlandırma ve kapatma hareketlerini kullanır. QEMU'yu
 `-device ramfb -device virtio-tablet-device` ile çalıştırın.
 Seri terminalde Esc veya Q kabuğa döner.
 
@@ -1122,6 +1124,8 @@ echo masaustu-sonu
 çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
 `echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
 çıktısını çağıran pencereye getirir. Klavye odaktaki pencereye yazar.
+Terminal küçüldüğünde imlecin bulunduğu son satırlar görünür. Pencereyi
+tekrar büyütmek ekrana sığan geçmişi geri gösterir.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
@@ -1789,7 +1793,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. ARM’da baslat masaustu RAMFB ve virtio-tablet ile pencere yöneticisini açar. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. ARM’da baslat masaustu RAMFB ve virtio-tablet ile pencere yöneticisini açar. Pencerenin sağ alt köşesi boyutlandırır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

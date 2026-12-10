@@ -552,3 +552,4 @@ konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
 | 17 | Bir kılavuz işareti kaldırıldı ve örnek komut değiştirildi | Konak denetimi işaretsiz bloğu ve kâhinsiz komutu ayrı ayrı reddetti. |
 | 18 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Konak sıralama denetimi eksik bölüm nedeniyle durdu. |
 | Ek 1 | 9P nitelik yanıtında üç damganın saniyesi erişim alanına sabitlendi | İki mimaride iki derleyicinin `stat` çıktısı konak zaman damgalarıyla eşleşmedi. |
+| Ek 2 | Sürüklenen pencerenin genişliği asgari değere sabitlendi | GOP ve RAMFB kâhinleri iki derleyicide de büyütülen çerçeveyi reddetti. |

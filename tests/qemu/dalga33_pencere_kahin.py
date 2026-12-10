@@ -22,11 +22,13 @@ YAZI_ON = bytes.fromhex('e6eef5')
 terminal_font = cache(font_yukle)
 
 
-def yazi(satir, x, y, metin):
+def yazi(satir, x, y, metin, son=None):
     veri, (gen, yuk, boy, bas, _, glifler) = terminal_font()
     for i, harf in enumerate(metin):
         glif = glifler.get(ord(harf), glifler[ord('?')])
         for r in range(yuk):
+            if son is not None and x + (i + 1) * gen > son(y + r):
+                continue
             bitler = veri[bas + boy * glif + r]
             for s in range(gen):
                 if bitler & (128 >> s):
@@ -40,8 +42,8 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK):
         bas = 3 * (y * gen + x)
         alan[bas:bas + 3 * adet] = renk * adet
 
-    for kimlik, x, y in pencereler:
-        w, h = 272, 160
+    for kimlik, x, y, *boyut in pencereler:
+        w, h = boyut or (272, 160)
         for r in range(h):
             satir(x, y + r, w, KENAR)
             if 0 < r < h - 1:
@@ -49,10 +51,15 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK):
                 satir(x + 1, y + r, w - 2, renk)
             if 4 <= r < 20:
                 satir(x + w - 20, y + r, 16, KAPAT)
+        for k in (8, 13):
+            for dy in range(2, k - 1):
+                satir(x + w - (k - dy), y + h - dy, 1, KENAR)
         if terminaller is not None:
-            yazi(satir, x+8, y+4, f'Terminal {kimlik}')
-            for r, metin in enumerate(terminaller[kimlik]):
-                yazi(satir, x+8, y+28+16*r, metin)
+            yazi(satir, x+8, y+4, f'Terminal {kimlik}', lambda _: x + w - 20)
+            adet = min(8, (h - 32) // 16)
+            for r, metin in enumerate(terminaller[kimlik][-adet:]):
+                yazi(satir, x+8, y+28+16*r, metin,
+                     lambda sy: x + w - (12 if sy >= y + h - 12 else 8))
     x, y = fare
     for r in range(max(0, y - 3), min(yuk, y + 4)):
         satir(x, r, 1, b'\xff' * 3)
@@ -165,6 +172,20 @@ def pencere_kos(c):
     a = (1, 104, 88)
     ekran(c, (b, a), 1, (120, 100), 'sürükleme')
     dugme(c, False)
+    git(c, 458, 282)
+    dugme(c, True)
+    ekran(c, (a, b), 2, (458, 282), 'boyutlandırırken öne getirme')
+    git(c, 639, 359)
+    ekran(c, (a, (2, 192, 128, 448, 232)), 2, (639, 359), 'ekran sınırına büyütme')
+    git(c, 110, 90)
+    ekran(c, (a, (2, 192, 128, 64, 48)), 2, (110, 90), 'asgari boyuta küçültme')
+    git(c, 458, 282)
+    ekran(c, (a, b), 2, (458, 282), 'başlangıç boyutuna dönüş')
+    dugme(c, False)
+    git(c, 112, 109)
+    dugme(c, True)
+    ekran(c, (b, a), 1, (112, 109), 'içeriğe tıklayarak öne getirme')
+    dugme(c, False)
     git(c, 420, 165)
     dugme(c, True)
     ekran(c, (a, b), 2, (420, 165), 'ikinci pencere')
@@ -231,6 +252,13 @@ def terminal_kos(c):
     c.vurus('ret')
     tb.extend(('/diskler', '> '))
     ekran(c, (a, b), 2, (420, 166), 'ikinci terminalin dizini korundu', {1: ta, 2: tb})
+    git(c, 458, 282)
+    dugme(c, True)
+    git(c, 282, 186)
+    ekran(c, (a, (2, 192, 128, 96, 64)), 2, (282, 186), 'dar terminalde son satırlar', {1: ta, 2: tb})
+    git(c, 458, 282)
+    ekran(c, (a, b), 2, (458, 282), 'genişleyen terminalde geçmiş', {1: ta, 2: tb})
+    dugme(c, False)
     git(c, 421, 166)
     ekran(c, (a, b), 2, (421, 166), 'terminal fare bırakıldı', {1: ta, 2: tb})
     uygulamayi_kapat(c, konum, 'baslat masaustu terminal')
