@@ -1,0 +1,13 @@
+// [C33-001] ÇIPLAK işlevi değer olarak geçirmek. Fat value dolaylı çağrısı ilk argümanda ρ
+// gönderir; çıplak işlev ρ almaz → argümanlar kayıyordu (host: exit 1 sessiz yanlış, konuk #PF).
+// Derleyici `<ad>$rho` ara işlevi üretir (ρ'yu yok sayar, çıplağı doğal imzayla çağırır).
+// İki argümanlı çıplak + normal işlev aynı imzayla yan yana (normal yol bozulmamalı).
+çıplak işlev ikiye(x: tam64) -> tam64 { ver x * 2; }
+çıplak işlev fark(a: tam64, b: tam64) -> tam64 { ver a - b; }
+işlev artir(x: tam64) -> tam64 { ver x + 1; }
+işlev uygula1(f: işlev(tam64) -> tam64, x: tam64) -> tam64 { ver f(x); }
+işlev uygula2(f: işlev(tam64, tam64) -> tam64, a: tam64, b: tam64) -> tam64 { ver f(a, b); }
+işlev main() -> tam32 {
+    değişken t: tam64 = uygula1(ikiye, 10) + uygula1(artir, 4) + uygula2(fark, 30, 13);   // 20 + 5 + 17
+    ver t olarak tam32;
+}
