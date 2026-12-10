@@ -957,6 +957,15 @@ korumak için tek satırlık bir dosyaya yazıp `-f` ile verin.
 degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt
 ```
 
+Yedek metinde `\1` ... `\9` yakalama gruplarıdır.
+Örnekteki ifade dosyası `s/([a-z]+)([0-9]+)/\2:\1/g`
+ile harf ve rakam gruplarının yerini değiştirir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/grup1.txt < /ev/veri/girdi.txt
+```
+
 `alanla` tek alanı yazdırır veya bir sütunu toplar. İfade dosyasına
 `{print $2}` ya da `{t += $2} END {print t}` yazın. Varsayılan
 ayırıcı boşluk ve sekmedir. `-F :` iki nokta üst üste ile ayrılmış
@@ -2056,7 +2065,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
 | `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
-| `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. |
+| `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. Yedekte yakalama grubu numaralarını açar. |
 | `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
 | `iz` | iz komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |

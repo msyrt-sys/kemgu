@@ -584,3 +584,4 @@ ardından geri alındı. Komutlar ve ölçümler
 | 16 | Örnek komuttaki doğrulanmış görüntü adı değiştirildi | Kılavuz eşleme denetimi kâhinde bulunmayan satırı reddetti. |
 | 17 | Geçici envanter kopyasından bir bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
 | Ek 1 | PNG genişliği bir artırıldı | İki Pillow kâhini FAT32 çıktısını reddetti. |
+| Ek 2 | Yakalama seçimleri birinci gruba sabitlendi | İki GNU sed kâhini değişmiş metni reddetti. |

@@ -1,5 +1,4 @@
-kullan stdlib::regex::{ Regex, derle };
-kullan drivers::uygulama::degistir::{ degis_emri, degis_satir };
+kullan drivers::uygulama::degistir::{ degis_emri, degis_derle, DegisMotor, degis_satir };
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc<2 veya argc>4 { ver mt_hata("HATA degistir ifade veya -f ifade_dosyasi [dosya]"); }
@@ -16,10 +15,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eşleş degis_emri(s) {
         hata(e)=>{ ver mt_hata(e); }
         tamam(emir)=>{
-            eşleş derle(emir.desen) {
-                hata(e)=>{ ver mt_hata("HATA degistir regex"); }
+            eşleş degis_derle(emir) {
+                hata(e)=>{ ver mt_hata(e); }
                 tamam(k)=>{
-                    değişken r: Regex=k;
+                    değişken r: DegisMotor=k;
                     değişken fd: tam64=0;
                     eğer argc==i+1 { fd=mt_fd(sis_argv(argv,i)); }
                     eğer fd<0 { ver mt_hata("HATA degistir dosya"); }
@@ -38,7 +37,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                                 i=i+1;
                             }
                             sis_bayt_koy(yer+boy,0);
-                            eğer değil mt_yaz(degis_satir(&değişken r,sis_dize(yer),emir)) { ver mt_hata("HATA degistir yazma"); }
+                            eğer değil mt_yaz(degis_satir(&değişken r,sis_dize(yer))) { ver mt_hata("HATA degistir yazma"); }
                             eğer boy<n ve değil mt_bayt_yaz(10) { ver mt_hata("HATA degistir yazma"); }
                         } değilse eğer değil mt_aktar(yer,n) { ver mt_hata("HATA degistir yazma"); }
                         no=no+1; n=mt_siradaki(&değişken o,yer);

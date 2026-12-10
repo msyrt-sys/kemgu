@@ -1,17 +1,16 @@
-kullan drivers::uygulama::degistir::{ degis_emri, degis_satir };
-kullan stdlib::regex::{ Regex, derle };
+kullan drivers::uygulama::degistir::{ degis_emri, degis_derle, DegisMotor, degis_satir };
 
 işlev main() -> tam32 {
     eşleş degis_emri("2,3s/[0-9]+/X&/g") {
         hata(e)=>{ ver 1; }
         tamam(emir)=>{
             eğer emir.ilk!=2 veya emir.son!=3 { ver 2; }
-            eşleş derle(emir.desen) {
+            eşleş degis_derle(emir) {
                 hata(e)=>{ ver 3; }
                 tamam(v)=>{
-                    değişken r: Regex=v;
+                    değişken r: DegisMotor=v;
                     // GNU sed -E '2,3s/[0-9]+/X&/g' ikinci satırda.
-                    eğer değil metin_esit(degis_satir(&değişken r,"a12 b8",emir),"aX12 bX8") { ver 4; }
+                    eğer değil metin_esit(degis_satir(&değişken r,"a12 b8"),"aX12 bX8") { ver 4; }
                 }
             }
         }

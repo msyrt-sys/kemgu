@@ -318,3 +318,12 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Kodlayıcı genişliği bir artırıldığında iki Pillow karşılaştırması da
   çıktıyı reddetti. Kaynak geri alındı. Kayıtlar `build/d34-ek1-qemu.log`
   ve `build/d34-ek1-hazir-sabotaj.log`.
+
+## Ek 2. Düzenli ifadede geri başvurular
+
+- `degistir` yedek metinde \1–\9 ile yakalama gruplarını açar.
+  İki QEMU konuğunda GNU sed ile üç örnek karşılaştırıldı. Satır başı
+  dayanağı, yakalanmayan ve numarası geçersiz gruplar sınandı.
+- Tüm geri başvurular birinci gruba sabitlenince iki kâhin de
+  değişen çıktıyı reddetti. Kayıtlar `build/d34-ek2-qemu.log` ve
+  `build/d34-ek2-hazir-sabotaj.log`.

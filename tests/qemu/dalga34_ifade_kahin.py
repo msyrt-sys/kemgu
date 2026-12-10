@@ -17,6 +17,11 @@ CSV = b'a:3.25:ilk\nb:-2.5:ikinci\n:12:\nc:abc:son\n'
 
 
 def komutlar(tur):
+    if tur == 'gruplar':
+        ifadeler = [r's/([a-z]+)([0-9]+)/\2:\1/g',
+                    r's/(^a)|([a-z])/\1-\2/g',
+                    r's/([a-z]+)([0-9]+)?/\1[\2]/g']
+        return [('degistir', i, ['sed', '-E', i], 'girdi.txt') for i in ifadeler]
     if tur == 'degistir':
         ifadeler = ['s/[0-9]+/X/g', '2,3s/a[b]+/&Y/', 's#q/z#y#', 's/x*/Q/g']
         return [('degistir', i, ['sed', '-E', i], 'girdi.txt') for i in ifadeler]
@@ -39,32 +44,39 @@ def hata_komutu(c):
 
 def kos(w, tur):
     emirler = komutlar(tur)
-    dosyalar = {'girdi.txt': METIN if tur == 'degistir' else ALAN, 'csv.txt': CSV}
+    dosyalar = {'girdi.txt': METIN if tur in ('degistir','gruplar') else ALAN, 'csv.txt': CSV}
     plan, bek = [], {}
     for i, (konuk, ifade, gnu, dosya) in enumerate(emirler, 1):
         ad = f'cikti{i}.txt'
-        ifade_dosyasi = f'ifade{i}.txt'
+        ifade_dosyasi = f"{'grup' if tur == 'gruplar' else 'ifade'}{i}.txt"
         dosyalar[ifade_dosyasi] = (ifade + '\n').encode()
         plan.append(f'{konuk} -f {KOK}/veri/{ifade_dosyasi} < {KOK}/veri/{dosya} > {KOK}/{ad}')
         bek[ad] = subprocess.run(gnu, input=dosyalar[dosya], capture_output=True, check=True,
                                  env={**os.environ, 'LC_ALL': 'C'}).stdout
-    dosyalar['gecersiz.txt'] = b'3,2s/a/x/g\n' if tur == 'degistir' else b'{print $x}\n'
+    if tur == 'gruplar':
+        dosyalar['gecersiz.txt'] = rb's/(a)/\2/' + b'\n'
+    else:
+        dosyalar['gecersiz.txt'] = b'3,2s/a/x/g\n' if tur == 'degistir' else b'{print $x}\n'
     dosyalar['deneme.ks'] = ('\n'.join(plan) + '\n').encode()
-    dosyalar['hata.ks'] = f'{tur} -f {KOK}/veri/gecersiz.txt < {KOK}/veri/girdi.txt\n'.encode()
-    elf = f'{tur}.elf'
+    uygulama = 'degistir' if tur == 'gruplar' else tur
+    dosyalar['hata.ks'] = f'{uygulama} -f {KOK}/veri/gecersiz.txt < {KOK}/veri/girdi.txt\n'.encode()
+    elf = f'{uygulama}.elf'
     u, n, s = imajlar(w, {elf: (w/elf).read_bytes()}, dosyalar=dosyalar)
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         komut(c, 'bagla --yazilabilir usb0p2')
         komut(c, f'calistir -e {KOK}/veri/deneme.ks', 45)
-        if tur == 'degistir':
+        if tur == 'gruplar':
+            s = komut(c, 'degistir -f /ev/veri/grup1.txt < /ev/veri/girdi.txt')
+            assert s.startswith(bek['cikti1.txt']), s
+        elif tur == 'degistir':
             s = komut(c, 'degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt')
             assert s.startswith(bek['cikti1.txt']), s
         else:
             s = komut(c, 'alanla -F : -f /ev/veri/ifade3.txt < /ev/veri/csv.txt')
             assert s.startswith(bek['cikti3.txt']), s
         s = hata_komutu(c)
-        assert ('HATA ' + tur).encode() in s and komut(c, 'echo $?').startswith(b'2\n'), s
+        assert ('HATA ' + uygulama).encode() in s and komut(c, 'echo $?').startswith(b'2\n'), s
         c.expected = c.output()
         c.shutdown()
     fat = Fat(u[1].read())
