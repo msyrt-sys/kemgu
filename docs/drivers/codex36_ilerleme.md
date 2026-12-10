@@ -181,13 +181,28 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   `hashlib`, `hmac` ve yerel `cryptography` ile karşılaştırır. FIPS
   SHA-256, RFC 4231 yedi HMAC-SHA256 girdisi, dolgu sınırlarında rastgele
   veriler ve ChaCha20 QR/blok/iki blok şifreleme/tek kullanımlık anahtar
-  çalıştı. C 35/37, öz 34/37. C36-002/003/005 sapmaları iki derleyicinin
-  ayrı günlükleriyle kaydedildi. Mühürlü uyum kipi `--siki` iki turda da
+  çalıştı. Son ölçüm C ve özde 35/37. C36-002/003 sapmaları iki derleyicinin
+  ayrı günlükleriyle kaydedildi. Uyum kipi `--siki` iki turda da
   `rc=1` verdi.
 - Standart x86 çekirdek bayrakları C ve özün LFENCE intrinsic'i ile
   çakıştı (C36-004). Ayrı konuk kapısı aynı LFENCE'i vektör yazmacı
   kullanmadan üretti. Mevcut stdlib dosyaları değiştirilmedi.
 - Sabotajda ChaCha başlangıç sabitinin bir biti değişti. İki derleyicide
   RFC blok, şifreleme ve tek kullanımlık anahtar karşılaştırmaları düştü.
-  Kayıtlar `build/dalga36/kripto-11-kapi.log` ve
+  Kayıtlar `build/dalga36/kripto-12-kapi.log` ve
   `build/dalga36/kripto-11-sab-*.log`.
+
+## 12. SHA-512, HMAC-SHA512 ve HKDF-SHA256
+
+- SHA-512 ve HMAC-SHA512 yeni modülde. RFC 5869 için ayrı HKDF arayüzü
+  mevcut HMAC-SHA256'yı çağırır ve 8.160 bayt sınırını denetler.
+- `calistir_stdlib_check` geçti. İki x86 çekirdek turunda 27/27 vektör
+  geçti. FIPS ve RFC girdileri, SHA dolgusunun blok sınırı, 128 bayt
+  HMAC anahtarı, üç HKDF vektörü, 255 blok ve sınır retleri ölçüldü.
+- SHA-512 başlangıç sabitinin bir bitini değiştiren sabotaj iki
+  derleyicide SHA-512 ve HMAC karşılaştırmalarını düşürdü. İlk Poly1305
+  clamp sapması kâhindeki işaretli bayt genişletmesine indirildi
+  (C36-005). Biçimlendirme açıkça sekiz bit kullandığında clamp iki
+  derleyicide aynı. Eski HKDF XOR iskeleti C36-006 olarak ölçüldü.
+- Kayıtlar `build/dalga36/kripto-12-kapi.log`,
+  `build/dalga36/kripto-12-sab-*.log` ve `build/dalga36/kripto-12-eski-*.log`.

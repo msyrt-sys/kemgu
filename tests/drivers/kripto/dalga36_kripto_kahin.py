@@ -11,6 +11,8 @@ import subprocess
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.poly1305 import Poly1305
 
 KONUK = Path(__file__).with_name('dalga36_kripto_konuk.kem.in')
@@ -18,6 +20,16 @@ STDLIB = Path('stdlib/kripto')
 KISA_NONCE = bytes.fromhex('000000000000004a00000000')
 METIN = (b"Ladies and Gentlemen of the class of '99: If I could offer you only one tip "
          b'for the future, sunscreen would be it.')
+HMAC_RFC = (
+    (b'\x0b' * 20, b'Hi There'),
+    (b'Jefe', b'what do ya want for nothing?'),
+    (b'\xaa' * 20, b'\xdd' * 50),
+    (bytes(range(1, 26)), b'\xcd' * 50),
+    (b'\x0c' * 20, b'Test With Truncation'),
+    (b'\xaa' * 131, b'Test Using Larger Than Block-Size Key - Hash Key First'),
+    (b'\xaa' * 131, b'This is a test using a larger than block-size key and a larger than '
+     b'block-size data. The key needs to be hashed before being used by the HMAC algorithm.'),
+)
 
 
 def dizi(veri, gen=8):
@@ -52,18 +64,8 @@ def vektorler():
     assert hashlib.sha256(b'abc').hexdigest() == 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
     for i, m in enumerate((b'', b'abc', b'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq')):
         sha(m, f'sha256/fips-{i}')
-    hmac_rfc = (
-        (b'\x0b' * 20, b'Hi There'),
-        (b'Jefe', b'what do ya want for nothing?'),
-        (b'\xaa' * 20, b'\xdd' * 50),
-        (bytes(range(1, 26)), b'\xcd' * 50),
-        (b'\x0c' * 20, b'Test With Truncation'),
-        (b'\xaa' * 131, b'Test Using Larger Than Block-Size Key - Hash Key First'),
-        (b'\xaa' * 131, b'This is a test using a larger than block-size key and a larger than '
-         b'block-size data. The key needs to be hashed before being used by the HMAC algorithm.'),
-    )
-    assert hmac.digest(*hmac_rfc[4], 'sha256')[:16].hex() == 'a3b6167473100ee06e0c796c2955552b'
-    for i, (k, m) in enumerate(hmac_rfc, 1):
+    assert hmac.digest(*HMAC_RFC[4], 'sha256')[:16].hex() == 'a3b6167473100ee06e0c796c2955552b'
+    for i, (k, m) in enumerate(HMAC_RFC, 1):
         mac(k, m, f'hmac256/rfc4231-{i}')
     rng = random.Random(36)
     for n in (1, 55, 56, 63, 64, 65, 127, 128, 257):
@@ -119,19 +121,71 @@ def vektorler():
     return satirlar, beklenen, bulgular
 
 
-def yap(w, derleyici, siki, sabotaj, grup):
-    satirlar, beklenen, bulgular = vektorler()
-    if Path(derleyici).name == 'codegen':
-        bulgular['poly1305/2.5.2-clamp'] = 'C36-005'
+def sha512_hkdf_vektorler():
+    kod, beklenen = [], {}
+
+    def ekle(ad, deger, ifade):
+        beklenen[ad] = deger.hex()
+        kod.append(ifade.replace('@', f'"{ad}"'))
+
+    assert hashlib.sha512(b'abc').hexdigest().startswith('ddaf35a193617abacc417349ae204131')
+    rng = random.Random(512)
+    mesajlar = [b'', b'abc', b'abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmn'
+                             b'hijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu']
+    mesajlar += [rng.randbytes(n) for n in (1, 111, 112, 127, 128, 129, 257)]
+    for i, m in enumerate(mesajlar):
+        ekle(f'sha512/{i}', hashlib.sha512(m).digest(), f'k36_baytlar(@,sha512_ozet({dizi(m)}));')
+    assert hmac.digest(*HMAC_RFC[4], 'sha512')[:16].hex() == '415fad6271580a531d4179bc891d87a6'
+    for i, (k, m) in enumerate((*HMAC_RFC, (rng.randbytes(128), rng.randbytes(128))), 1):
+        ekle(f'hmac512/{i}', hmac.digest(k, m, 'sha512'), f'k36_baytlar(@,hmac_sha512({dizi(k)},{dizi(m)}));')
+
+    hkdf = (
+        (b'\x0b'*22, bytes(range(13)), bytes(range(0xf0, 0xfa)), 42),
+        (bytes(range(80)), bytes(range(0x60, 0xb0)), bytes(range(0xb0, 0x100)), 82),
+        (b'\x0b'*22, b'', b'', 42),
+        (b'girdi', b'tuz', b'baglam', 8160),
+    )
+    for i, (girdi, tuz, bilgi, n) in enumerate(hkdf, 1):
+        p = hmac.digest(tuz, girdi, 'sha256')
+        x = HKDF(algorithm=hashes.SHA256(), length=n, salt=tuz, info=bilgi).derive(girdi)
+        if i == 1:
+            assert p.hex() == '077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5'
+            assert x.hex() == ('3cb25f25faacd57a90434f64d0362f2a'
+                               '2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865')
+        ekle(f'hkdf/prk-{i}', p, f'değişken p{i}: Dizi<sabitsüre<dtam8>> = '
+             f'hkdf_sha256_cikar({dizi(tuz)},{dizi(girdi)}); k36_baytlar(@,p{i});')
+        cikti = 'k36_baytlar(@,x);'
+        if n == 8160:
+            x = hashlib.sha256(x).digest()
+            cikti = 'k36_kelimeler(@,sha256_bayt(x,dizi_boyut(x)),yanlış);'
+        ekle(f'hkdf/okm-{i}', x, f'eşleş hkdf_sha256_genislet(p{i},{dizi(bilgi)},{n}) '
+             '{ tamam(x)=>{ ' + cikti + ' } hata(e)=>{ k36_cikti(e); } }')
+    ekle('hkdf/sinir', b'\x00', '''değişken durum: tam32=0;
+eşleş hkdf_sha256_genislet(p1,k36_bos8(),0) { tamam(x)=>{ eğer dizi_boyut(x)!=0 { durum=1; } } hata(e)=>{ durum=2; } }
+eşleş hkdf_sha256_genislet(p1,k36_bos8(),8161) { tamam(x)=>{ durum=3; } hata(e)=>{} }
+eşleş hkdf_sha256_genislet(k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
+k36_cikti(metin_birlestir("hkdf/sinir ",k36_hex(durum)));
+''')
+    return kod, beklenen, {}
+
+
+def yap(w, derleyici, siki, sabotaj, grup, yeni):
+    satirlar, beklenen, bulgular = sha512_hkdf_vektorler() if yeni else vektorler()
     if grup:
         satirlar = [kod for ad, kod in zip(beklenen, satirlar, strict=True) if ad.startswith(grup + '/')]
         beklenen = {ad: d for ad, d in beklenen.items() if ad.startswith(grup + '/')}
         bulgular = {ad: d for ad, d in bulgular.items() if ad in beklenen}
     sifre = (STDLIB / 'sifre.kem').read_text(encoding='utf-8')
-    if sabotaj:
+    if sabotaj and not yeni:
         assert sifre.count('0x61707865') == 1
         sifre = sifre.replace('0x61707865', '0x61707864')
     ortak = (STDLIB / 'karma.kem').read_text(encoding='utf-8') + '\n' + sifre + '\n' + KONUK.read_text(encoding='utf-8')
+    if yeni:
+        sha512 = (STDLIB / 'sha512.kem').read_text(encoding='utf-8')
+        if sabotaj:
+            assert sha512.count('0x6a09e667f3bcc908') == 1
+            sha512 = sha512.replace('0x6a09e667f3bcc908', '0x6a09e667f3bcc909')
+        ortak += '\n' + sha512 + '\n' + (STDLIB / 'hkdf_sha256.kem').read_text(encoding='utf-8')
     kaynak = w / 'vektor.kem'
     kaynak.write_text(ortak + '\nişlev main() -> tam32 {\n' +
                       '\n'.join(satirlar) + '\n k36_cikti("KRIPTO VEKTOR BITTI"); kem_qemu_cik(0); ver 0;\n}\n',
@@ -165,6 +219,7 @@ if __name__ == '__main__':
     p.add_argument('--siki', action='store_true')
     p.add_argument('--sabotaj', action='store_true')
     p.add_argument('--grup', choices=('poly1305', 'aead'))
+    p.add_argument('--sha512-hkdf', action='store_true')
     a = p.parse_args()
     a.dizin.mkdir(parents=True, exist_ok=True)
-    raise SystemExit(yap(a.dizin, a.derleyici, a.siki, a.sabotaj, a.grup))
+    raise SystemExit(yap(a.dizin, a.derleyici, a.siki, a.sabotaj, a.grup, a.sha512_hkdf))

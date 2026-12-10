@@ -5,7 +5,7 @@ işlev k36_hex(x: tam32) -> metin {
 }
 işlev k36_baytlar(ad: metin,x: Dizi<sabitsüre<dtam8>>) {
     değişken s: metin=metin_birlestir(ad," ");
-    için b: x { s=metin_birlestir(s,k36_hex(ifşa(b) olarak tam32)); }
+    için b: x { s=metin_birlestir(s,k36_hex((ifşa(b) olarak tam32)&255)); }
     k36_cikti(s);
 }
 işlev k36_kelimeler(ad: metin,x: Dizi<sabitsüre<dtam32>>,kucuk: mantıksal) {

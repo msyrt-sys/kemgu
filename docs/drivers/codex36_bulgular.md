@@ -59,13 +59,24 @@ clang -target x86_64-unknown-none -ffreestanding -nostdlib \
 kodu LFENCE'leri korudu ve vektör yazmaçları içermedi. Normal çekirdek
 bayrağıyla kripto entegrasyonu için bu çakışma çözülmeli.
 
-## C36-005. Poly1305 dar dizi yazımı öz x86 konuğunda baytları bozuyor
+## C36-005. Öz derleyici `ifşa(dtam8)` sonrasında işaretli genişletiyor
 
-`--grup poly1305 --siki` kâhininde `poly1305_r_clamp` için aynı resmi
-anahtar öneki C'de `85d6be0854556d037c44520e40d50608` üretir. Öz x86
-çıktısı `0000000854556d037c44520e40000608`. Dört elemanlı küçük atama
-örneği ARM konakta farkı üretmedi. Tekrar üretimi x86 konuk kapısıyla
-kayıtlıdır.
+İlk x86 ölçümünde bu sorun Poly1305 `clamp` sapması olarak görünmüştü.
+Farkı yaratan kâhindeki onaltılık dönüşümdü. Baytı biçimlendirmeden önce
+alt sekiz biti almakla iki derleyicide clamp aynı resmi sonucu verdi.
+Hesaplama kaynakları değişmedi. Aşağıdaki yalın örnek, C ile `zext i8`
+ve `rc=0`, öz ile `sext i8` ve `rc=1` üretir. C ve özün ARM64 LLVM
+çıktısı yerel `clang` ve `build/kdl_runtime.o` ile bağlanır.
+
+```kemgu
+işlev genislet(v: sabitsüre<dtam8>) -> tam32 { ver ifşa(v) olarak tam32; }
+işlev main() -> tam32 {
+    eğer genislet(sabitsüre_olustur(133 olarak dtam8))==133 { ver 0; }
+    ver 1;
+}
+```
+
+C36-002/003'ün bağımsız tekrarı için aşağıdaki komutlar kullanılır.
 
 ```bash
 for d in kemgu codegen; do
@@ -75,3 +86,13 @@ for d in kemgu codegen; do
   done
 done
 ```
+
+## C36-006. Eski HKDF `hkdf_extract` RFC 5869 özeti üretmiyor
+
+`stdlib/kripto/anahtar.kem` içindeki `hkdf_extract` işlevini 13 bayt
+`00..0c` tuz, 22 adet `0b` girdi ve önceden ayırılmış 32 bayt PRK ile
+çağırın. RFC 5869 A.1 için beklenen PRK
+`077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5`.
+Bare-metal C ve öz eşit `0b0a09080f0e0d0c03020100070b0b0b0b0b0b0b0b0b00000000000000000000`
+döndürdü. V1 XOR iskeleti yerinde kaldı. Dalga 36'nın ayrı RFC 5869
+arayüzü mevcut HMAC-SHA256'yı kullanır.

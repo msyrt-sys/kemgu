@@ -118,14 +118,20 @@ calistir_dalga36_tus:
 _calistir_dalga36_tus: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/ekran/dalga36_terminal_harness.sh dalga36_tus_kahin
 
-.PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto
-calistir_dalga36_kripto:
-	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_kripto
+.PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto calistir_dalga36_sha512 _calistir_dalga36_sha512
+calistir_dalga36_kripto calistir_dalga36_sha512:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 
 _calistir_dalga36_kripto: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga36
 	@for d in kemgu codegen; do \
 	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/kripto-$$d build/$$d || exit $$?; \
+	done
+
+_calistir_dalga36_sha512: $(X86_KAHIN_ON) calistir_stdlib_check
+	@mkdir -p build/dalga36
+	@for d in kemgu codegen; do \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/sha512-$$d build/$$d --sha512-hkdf || exit $$?; \
 	done
 
 lint:
