@@ -945,6 +945,16 @@ korumak için tek satırlık bir dosyaya yazıp `-f` ile verin.
 degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt
 ```
 
+`alanla` tek alanı yazdırır veya bir sütunu toplar. İfade dosyasına
+`{print $2}` ya da `{t += $2} END {print t}` yazın. Varsayılan
+ayırıcı boşluk ve sekmedir. `-F :` iki nokta üst üste ile ayrılmış
+alanları seçer. Toplamda en çok altı ondalık basamak tutulur.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+alanla -F : -f /ev/veri/ifade3.txt < /ev/veri/csv.txt
+```
+
 İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
 taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
 
@@ -1934,6 +1944,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
 | `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
 | `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. |
+| `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |

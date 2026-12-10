@@ -13,6 +13,7 @@ case "$senaryo" in
     gif|jpeg) programlar=(goster) ;;
     metin) programlar=(tee herbiri echo sort uniq) ;;
     degistir) programlar=(degistir) ;;
+    alanla) programlar=(alanla) ;;
     *) echo "Bilinmeyen Dalga 34 kapısı: $senaryo" >&2; exit 2 ;;
 esac
 
@@ -29,7 +30,7 @@ tur() (
     case "$senaryo" in
         gif|jpeg) python3 tests/qemu/dalga34_resim_kahin.py "$w" "$senaryo" ;;
         metin) python3 tests/qemu/dalga34_metin_kahin.py "$w" ;;
-        degistir) python3 tests/qemu/dalga34_ifade_kahin.py "$w" "$senaryo" ;;
+        degistir|alanla) python3 tests/qemu/dalga34_ifade_kahin.py "$w" "$senaryo" ;;
         *) python3 tests/qemu/ag_http_kahin.py "$w" "$senaryo" ;;
     esac
 )

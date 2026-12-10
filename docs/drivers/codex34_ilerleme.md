@@ -132,3 +132,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   `build/d34-7-qemu.log`, `build/d34-7-birim.log` ve `build/d34-7-lint.log`.
 - Genel değiştirme kapatılınca iki kâhin de eksik değiştirmeyi yakaladı.
   Kaynak geri alındı. Kayıt `build/d34-7-sabotaj.log`.
+
+## 8. Alan işlemcisi
+
+- `alanla` tek alanı yazdırır ya da bir sütunu toplayıp sonda
+  sonucu yazar. Varsayılan boşluk ayrımı, `-F` ve `-f` desteklenir.
+- GNU awk ile iki derleyicide dört örnek karşılaştırıldı. Eksik alan,
+  boş ve sayısal olmayan değer, ondalık toplam ve geçersiz ifade
+  sınandı. Kayıtlar `build/d34-8-qemu.log` ve `build/d34-8-lint.log`.
+- Alan numarası bir artırılınca iki kâhin de çıktı farkını yakaladı.
+  Kaynak geri alındı. Kayıt `build/d34-8-sabotaj.log`.
+- T045 1.001 dosyada sıfır ihlal saydı ve derleme ölçümü
+  360.260 KiB ile geçti. Kayıt `build/d34-8-olcum.log`.
