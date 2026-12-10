@@ -1,0 +1,92 @@
+kullan drivers::blok::aes_xts::{ XtsAnahtar, xts_anahtar, xts_bloklar, aes_kw_coz };
+kullan drivers::blok::pbkdf2::{ BlokHmac, pbkdf2_sha256, blok_hmac_yeni, blok_hmac_hesap, blok_hmac_temizle };
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64 };
+
+sabit SZ_IMZA: metin="KEMXTS1!";
+sabit SZ_KAPAK: tam32=68;
+sabit SZ_TUZ: tam32=16;
+sabit SZ_ASGARI: tam64=100000;
+sabit SZ_AZAMI: tam64=1000000;
+sabit SZ_SARMA_ADI: metin="KEMGU AES-KW v1";
+
+// Son sektör başlığa ayrılır. İlk sektör XTS konum sıfırdır.
+genel yapı SifreBolge { bas: tam64; son: tam64; anahtar: XtsAnahtar; }
+
+işlev sz_dilim(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<dtam8> {
+    değişken parca: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(parca,dizi_al(b,bas+i)); i=i+1; }
+    ver parca;
+}
+işlev sz_metin(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver b;
+}
+çıplak işlev sz_sil(b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { dizi_yaz(b,i,0 olarak dtam8); i=i+1; }
+}
+genel çıplak işlev sifre_tanimli(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==512 ve imza_esit(b,0,SZ_IMZA);
+}
+// KEMGU şifreli GPT türü b3b36ab1-68c3-4f7b-9511-d63a46b7df17.
+genel çıplak işlev sifre_turu(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==16 ve oku_le64(b,0)==0x4f7b68c3b3b36ab1 ve oku_le64(b,8)==0x17dfb7463ad61195;
+}
+işlev sz_cikar(b: Dizi<dtam8>,temel: Dizi<dtam8>) -> sonuç<XtsAnahtar,metin> {
+    değişken h: BlokHmac=blok_hmac_yeni(temel);
+    değişken deger: Dizi<dtam8> = bayt_sifir(32);
+    blok_hmac_hesap(&h,sz_dilim(b,0,SZ_KAPAK),deger);
+    değişken fark: dtam8=0;
+    değişken i: tam32=0;
+    iken i<32 { fark=fark|(dizi_al(deger,i)^dizi_al(b,SZ_KAPAK+i)); i=i+1; }
+    eğer fark!=0 { sz_sil(deger); blok_hmac_temizle(&h); ver hata("sifreli parola veya baslik gecersiz"); }
+    blok_hmac_hesap(&h,sz_metin(SZ_SARMA_ADI),deger);
+    blok_hmac_temizle(&h);
+    değişken r: sonuç<Dizi<dtam8>,metin> = aes_kw_coz(deger,sz_dilim(b,28,40));
+    sz_sil(deger);
+    eşleş r {
+        hata(e)=>{ver hata(e);}
+        tamam(k)=>{
+            değişken anahtar: sonuç<XtsAnahtar,metin> = xts_anahtar(k);
+            sz_sil(k);
+            ver anahtar;
+        }
+    }
+}
+genel işlev sifre_ac(b: Dizi<dtam8>,parola: metin,bas: tam64,adet: tam64) -> sonuç<SifreBolge,metin> {
+    eğer değil sifre_tanimli(b) { ver hata("sifreli bolum basligi yok"); }
+    eğer bas<1 veya adet<2 veya adet>9223372036854775807-bas { ver hata("sifreli bolum araligi"); }
+    değişken tur: tam64=oku_le32(b,8);
+    eğer tur<SZ_ASGARI veya tur>SZ_AZAMI { ver hata("sifreli PBKDF2 tur araligi"); }
+    eğer metin_uzunluk(parola)<1 veya metin_uzunluk(parola)>256 { ver hata("sifreli parola boyu"); }
+    değişken p: Dizi<dtam8> = sz_metin(parola);
+    değişken r: sonuç<Dizi<dtam8>,metin> = pbkdf2_sha256(p,sz_dilim(b,12,SZ_TUZ),tur olarak tam32);
+    sz_sil(p);
+    eşleş r { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken ac: sonuç<XtsAnahtar,metin> = sz_cikar(b,k);
+        sz_sil(k);
+        eşleş ac {
+            hata(e)=>{ver hata(e);}
+            tamam(a)=>{ver tamam(SifreBolge {bas:bas,son:bas+adet-1,anahtar:a});}
+        }
+    } }
+}
+genel çıplak işlev sifre_ortak(bolgeler: Dizi<SifreBolge>,bas: tam64,adet: tam64) -> mantıksal {
+    eğer bas<0 veya adet<1 veya adet>9223372036854775807-bas { ver yanlış; }
+    için k: bolgeler { eğer bas<=k.son ve bas+adet>k.bas { ver doğru; } }
+    ver yanlış;
+}
+genel işlev sifre_veri(bolgeler: Dizi<SifreBolge>,bas: tam64,b: Dizi<dtam8>,coz: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    değişken adet: tam64=(dizi_boyut(b)/512) olarak tam64;
+    için k: bolgeler {
+        eğer bas<=k.son ve bas+adet>k.bas {
+            eğer bas<k.bas veya bas>=k.son veya adet>k.son-bas { ver hata("sifreli bolum siniri"); }
+            ver xts_bloklar(&k.anahtar,bas-k.bas,b,coz);
+        }
+    }
+    ver tamam(b);
+}

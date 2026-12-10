@@ -42,6 +42,7 @@ sabit KX_SIS_CALISMA_DIZINI_DEGISTIR: tam64 = 53;
 sabit KX_SIS_ESITLE: tam64 = 54;
 sabit KX_SIS_TUS_BEKLE: tam64 = 55;
 sabit KX_SIS_SAAT: tam64 = 56;
+sabit KX_SIS_MASA_DURUM: tam64 = 99;
 sabit KX_SIS_UYU: tam64 = 57;
 sabit KX_SIS_BASLAT: tam64 = 58;
 sabit KX_SIS_BEKLE: tam64 = 59;
@@ -1079,9 +1080,17 @@ işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
 işlev sk_coklu(b: &değişken KsvBaglam,p: tam64,adet: tam64,ms: tam64) -> tam64 {
     eğer adet<0 veya adet>16 veya ms<0 veya ms>60000 { ver -22; }
     eğer adet>0 ve değil kxs_aralik(p,adet*24,doğru) { ver -14; }
-    değişken n: tam64 = 0; değişken i: tam64 = 0;
+    // Bir kaydın maskesi geçersizse sonuç dizisinin tamamı korunur.
+    değişken i: tam64 = 0;
     iken i<adet {
-        değişken a: tam64 = p+i*24; değişken istek: tam64 = kxm_o64(a+8); eğer istek<0 veya istek>3 { ver -22; }
+        değişken istek: tam64=kxm_o64(p+i*24+8);
+        eğer istek<0 veya istek>3 { ver -22; }
+        i=i+1;
+    }
+    değişken n: tam64 = 0;
+    i=0;
+    iken i<adet {
+        değişken a: tam64 = p+i*24; değişken istek: tam64 = kxm_o64(a+8);
         değişken v: tam64 = sk_hazir(b,kxm_o64(a))&(istek|4); kxm_y64(a+16,v); eğer v!=0 { n=n+1; } i=i+1;
     }
     eğer n>0 veya ms==0 { b.bekleme_kurulu=yanlış; ver n; }
@@ -1262,6 +1271,11 @@ işlev ksv_sinyal_don(b: &değişken KsvBaglam) -> tam64 {
     ver kxs_beklet(KXS_HAZIR,0,-1);
 }
 
+işlev ksv_masa_durum() -> tam64 {
+    değişken durum: tam64=guc_masa_durum();
+    güvensiz { eğer ag_bar!=0 { durum=durum|ag_link(); } }
+    ver durum;
+}
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
@@ -1312,6 +1326,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
     eğer num == KX_SIS_TUS_BEKLE { ver ksv_olay(b,a,1,-1,55); }
     eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
+    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(); }
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
@@ -1456,6 +1471,25 @@ işlev ksa_yer(d: &değişken KabukDisk,y: KabukYol,k: KabukBag) -> sonuç<FatDo
         }
     } } ver hata("dizin sektor siniri");
 }
+// Çerçeveye taşınan şifreli FAT verisi de sektör katmanından geçer.
+işlev ksa_sifreli_disk(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=adet*512;
+    değişken i: tam32=0;
+    eğer yaz {
+        değişken b: Dizi<dtam8> = dizi_olustur(n);
+        güvensiz {
+            iken i<n { dizi_ekle(b,*((adres+(i olarak tam64)) olarak *dtam8)); i=i+1; }
+        }
+        ver bd_ham_yaz(a,lba,b);
+    }
+    eşleş bd_ham_oku(a,lba,adet) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=n { ver hata("sifreli kisa okuma"); }
+        güvensiz {
+            iken i<n { *((adres+(i olarak tam64)) olarak *dtam8)=dizi_al(b,i); i=i+1; }
+        }
+        ver tamam(doğru);
+    } }
+}
 işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer değil bd_bagli(a) { ver hata("usb bellek cikarildi"); }
     eşleş a.aygit.durum {
@@ -1469,8 +1503,12 @@ işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz:
     }
     iken n>0 {
         değişken adet: tam64=(65536-adres%65536)/512; eğer adet>n { adet=n; }
-        eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-        eşleş bd_sur(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer sifre_ortak(a.sifreler,lba,adet) {
+            eşleş ksa_sifreli_disk(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        } değilse {
+            eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş bd_sur(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
         n=n-adet; lba=lba+adet; adres=adres+adet*512;
     } ver tamam(doğru);
 }

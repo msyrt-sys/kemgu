@@ -111,134 +111,61 @@ genel işlev klavye_bayt(d: &değişken KlavyeDurumu,b: tam32) -> TusOlayi {
     değişken tarama: tam32 = klavye_tarama(d,b);
     ver klavye_olayi(d,tarama);
 }
+// Set 1 tarama koduyla dizinlenen, dört onaltılık haneden oluşan Unicode tablosu.
+// 0000 boş hücreyi gösterir. US ve AltGr tabloları yalnız geçersiz kıldıkları tuşları taşır.
+sabit KL_TR_DUZ: metin = "000000000031003200330034003500360037003800390030002a002d0000000000710077006500720074007900750131006f0070011f00fc00000000006100730064006600670068006a006b006c015f006900220000002c007a0078006300760062006e006d00f600e7002e0000000000000020";
+sabit KL_TR_UST: metin = "0000000000210027005e002b00250026002f00280029003d003f005f0000000000510057004500520054005900550049004f0050011e00dc00000000004100530044004600470048004a004b004c015e013000e90000003b005a0058004300560042004e004d00d600c7003a0000000000000020";
+sabit KL_TR_ALTGR: metin = "00000000003e00a30023002400bd00be007b005b005d007d005c007c000000000040000020ac00b620ba219000fb00ee00f400000000007e0000000000e200df000000aa0000000000000000000000b40027003c0000006000ab00bb00a2201e201c201d00b500d700b7";
+sabit KL_US_DUZ: metin = "000000000000003200330034000000360037003800390030002d003d000000000000000000000000000000000000000000000000005b005d00000000000000000000000000000000000000000000003b002700600000005c0000000000000000000000000000002c002e002f";
+sabit KL_US_UST: metin = "0000000000000040002300240000005e0026002a00280029005f002b000000000000000000000000000000000000000000000000007b007d00000000000000000000000000000000000000000000003a0022007e0000007c0000000000000000000000000000003c003e003f";
+
+çıplak işlev klavye_hane(tablo: metin,i: tam32) -> tam32 {
+    değişken b: tam32=metin_bayt(tablo,i) olarak tam32;
+    eğer b<=57 { ver b-48; }
+    ver b-87;
+}
+çıplak işlev klavye_hucre(tablo: metin,k: tam32) -> tam32 {
+    değişken i: tam32=k*4;
+    eğer i<0 veya i>=metin_uzunluk(tablo) { ver 0; }
+    ver (klavye_hane(tablo,i)<<12)|(klavye_hane(tablo,i+1)<<8)
+        |(klavye_hane(tablo,i+2)<<4)|klavye_hane(tablo,i+3);
+}
 çıplak işlev klavye_karakter(d: &değişken KlavyeDurumu,k: tam32) -> TusOlayi {
-    değişken shift: mantıksal = d.sol_shift veya d.sag_shift;
-    değişken buyuk: mantıksal = shift != d.caps;
-    eğer k == 55 { ver TusOlayi::Karakter(42); }
-    eğer k == 74 { ver TusOlayi::Karakter(45); }
-    eğer k == 78 { ver TusOlayi::Karakter(43); }
-    eğer d.num ve k == 71 { ver TusOlayi::Karakter(55); }
-    eğer d.num ve k == 72 { ver TusOlayi::Karakter(56); }
-    eğer d.num ve k == 73 { ver TusOlayi::Karakter(57); }
-    eğer d.num ve k == 75 { ver TusOlayi::Karakter(52); }
-    eğer d.num ve k == 76 { ver TusOlayi::Karakter(53); }
-    eğer d.num ve k == 77 { ver TusOlayi::Karakter(54); }
-    eğer d.num ve k == 79 { ver TusOlayi::Karakter(49); }
-    eğer d.num ve k == 80 { ver TusOlayi::Karakter(50); }
-    eğer d.num ve k == 81 { ver TusOlayi::Karakter(51); }
-    eğer d.num ve k == 82 { ver TusOlayi::Karakter(48); }
-    eğer d.num ve k == 83 { ver TusOlayi::Karakter(46); }
-    eğer d.us {
-        eğer k == 3 { eğer shift { ver TusOlayi::Karakter(64); } ver TusOlayi::Karakter(50); }
-        eğer k == 4 { eğer shift { ver TusOlayi::Karakter(35); } ver TusOlayi::Karakter(51); }
-        eğer k == 5 { eğer shift { ver TusOlayi::Karakter(36); } ver TusOlayi::Karakter(52); }
-        eğer k == 7 { eğer shift { ver TusOlayi::Karakter(94); } ver TusOlayi::Karakter(54); }
-        eğer k == 8 { eğer shift { ver TusOlayi::Karakter(38); } ver TusOlayi::Karakter(55); }
-        eğer k == 9 { eğer shift { ver TusOlayi::Karakter(42); } ver TusOlayi::Karakter(56); }
-        eğer k == 10 { eğer shift { ver TusOlayi::Karakter(40); } ver TusOlayi::Karakter(57); }
-        eğer k == 11 { eğer shift { ver TusOlayi::Karakter(41); } ver TusOlayi::Karakter(48); }
-        eğer k == 12 { eğer shift { ver TusOlayi::Karakter(95); } ver TusOlayi::Karakter(45); }
-        eğer k == 13 { eğer shift { ver TusOlayi::Karakter(43); } ver TusOlayi::Karakter(61); }
-        eğer k == 23 { eğer buyuk { ver TusOlayi::Karakter(73); } ver TusOlayi::Karakter(105); }
-        eğer k == 26 { eğer shift { ver TusOlayi::Karakter(123); } ver TusOlayi::Karakter(91); }
-        eğer k == 27 { eğer shift { ver TusOlayi::Karakter(125); } ver TusOlayi::Karakter(93); }
-        eğer k == 39 { eğer shift { ver TusOlayi::Karakter(58); } ver TusOlayi::Karakter(59); }
-        eğer k == 40 { eğer shift { ver TusOlayi::Karakter(34); } ver TusOlayi::Karakter(39); }
-        eğer k == 41 { eğer shift { ver TusOlayi::Karakter(126); } ver TusOlayi::Karakter(96); }
-        eğer k == 51 { eğer shift { ver TusOlayi::Karakter(60); } ver TusOlayi::Karakter(44); }
-        eğer k == 52 { eğer shift { ver TusOlayi::Karakter(62); } ver TusOlayi::Karakter(46); }
-        eğer k == 53 { eğer shift { ver TusOlayi::Karakter(63); } ver TusOlayi::Karakter(47); }
-        eğer k == 43 { eğer shift { ver TusOlayi::Karakter(124); } ver TusOlayi::Karakter(92); }
-        eğer k == 86 { eğer shift { ver TusOlayi::Karakter(124); } ver TusOlayi::Karakter(92); }
-    } değilse eğer d.altgr ve değil d.ctrl ve değil d.alt {
-        eğer k == 2 { ver TusOlayi::Karakter(62); }
-        eğer k == 3 { ver TusOlayi::Karakter(163); }
-        eğer k == 4 { ver TusOlayi::Karakter(35); }
-        eğer k == 5 { ver TusOlayi::Karakter(36); }
-        eğer k == 6 { ver TusOlayi::Karakter(189); }
-        eğer k == 7 { ver TusOlayi::Karakter(190); }
-        eğer k == 8 { ver TusOlayi::Karakter(123); }
-        eğer k == 9 { ver TusOlayi::Karakter(91); }
-        eğer k == 10 { ver TusOlayi::Karakter(93); }
-        eğer k == 11 { ver TusOlayi::Karakter(125); }
-        eğer k == 12 { ver TusOlayi::Karakter(92); }
-        eğer k == 13 { ver TusOlayi::Karakter(124); }
-        eğer k == 16 { ver TusOlayi::Karakter(64); }
-        eğer k == 18 { ver TusOlayi::Karakter(8364); }
-        eğer k == 20 { ver TusOlayi::Karakter(8378); }
-        eğer k == 22 { ver TusOlayi::Karakter(251); }
-        eğer k == 23 { ver TusOlayi::Karakter(238); }
-        eğer k == 24 { ver TusOlayi::Karakter(244); }
-        eğer k == 27 { ver TusOlayi::Karakter(126); }
-        eğer k == 30 { ver TusOlayi::Karakter(226); }
-        eğer k == 31 { ver TusOlayi::Karakter(223); }
-        eğer k == 33 { ver TusOlayi::Karakter(170); }
-        eğer k == 39 { ver TusOlayi::Karakter(180); }
-        eğer k == 40 { ver TusOlayi::Karakter(39); }
-        eğer k == 41 { ver TusOlayi::Karakter(60); }
-        eğer k == 43 { ver TusOlayi::Karakter(96); }
-        eğer k == 51 { ver TusOlayi::Karakter(215); }
-        eğer k == 52 { ver TusOlayi::Karakter(183); }
-        eğer k == 86 { ver TusOlayi::Karakter(124); }
-        eğer k == 19 { ver TusOlayi::Karakter(182); }
-        eğer k == 21 { ver TusOlayi::Karakter(8592); }
-        eğer k == 44 { ver TusOlayi::Karakter(171); }
-        eğer k == 45 { ver TusOlayi::Karakter(187); }
-        eğer k == 46 { ver TusOlayi::Karakter(162); }
-        eğer k == 47 { ver TusOlayi::Karakter(8222); }
-        eğer k == 48 { ver TusOlayi::Karakter(8220); }
-        eğer k == 49 { ver TusOlayi::Karakter(8221); }
-        eğer k == 50 { ver TusOlayi::Karakter(181); }
+    değişken shift: mantıksal=d.sol_shift veya d.sag_shift;
+    değişken buyuk: mantıksal=shift!=d.caps;
+    eğer k==55 { ver TusOlayi::Karakter(42); }
+    eğer k==74 { ver TusOlayi::Karakter(45); }
+    eğer k==78 { ver TusOlayi::Karakter(43); }
+    eğer d.num ve k>=71 ve k<=83 {
+        ver TusOlayi::Karakter(metin_bayt("789-456+1230.",k-71) olarak tam32);
     }
-    eğer k == 41 { eğer shift { ver TusOlayi::Karakter(233); } ver TusOlayi::Karakter(34); }
-    eğer k == 2 { eğer shift { ver TusOlayi::Karakter(33); } ver TusOlayi::Karakter(49); }
-    eğer k == 3 { eğer shift { ver TusOlayi::Karakter(39); } ver TusOlayi::Karakter(50); }
-    eğer k == 4 { eğer shift { ver TusOlayi::Karakter(94); } ver TusOlayi::Karakter(51); }
-    eğer k == 5 { eğer shift { ver TusOlayi::Karakter(43); } ver TusOlayi::Karakter(52); }
-    eğer k == 6 { eğer shift { ver TusOlayi::Karakter(37); } ver TusOlayi::Karakter(53); }
-    eğer k == 7 { eğer shift { ver TusOlayi::Karakter(38); } ver TusOlayi::Karakter(54); }
-    eğer k == 8 { eğer shift { ver TusOlayi::Karakter(47); } ver TusOlayi::Karakter(55); }
-    eğer k == 9 { eğer shift { ver TusOlayi::Karakter(40); } ver TusOlayi::Karakter(56); }
-    eğer k == 10 { eğer shift { ver TusOlayi::Karakter(41); } ver TusOlayi::Karakter(57); }
-    eğer k == 11 { eğer shift { ver TusOlayi::Karakter(61); } ver TusOlayi::Karakter(48); }
-    eğer k == 12 { eğer shift { ver TusOlayi::Karakter(63); } ver TusOlayi::Karakter(42); }
-    eğer k == 13 { eğer shift { ver TusOlayi::Karakter(95); } ver TusOlayi::Karakter(45); }
-    eğer k == 16 { eğer buyuk { ver TusOlayi::Karakter(81); } ver TusOlayi::Karakter(113); }
-    eğer k == 17 { eğer buyuk { ver TusOlayi::Karakter(87); } ver TusOlayi::Karakter(119); }
-    eğer k == 18 { eğer buyuk { ver TusOlayi::Karakter(69); } ver TusOlayi::Karakter(101); }
-    eğer k == 19 { eğer buyuk { ver TusOlayi::Karakter(82); } ver TusOlayi::Karakter(114); }
-    eğer k == 20 { eğer buyuk { ver TusOlayi::Karakter(84); } ver TusOlayi::Karakter(116); }
-    eğer k == 21 { eğer buyuk { ver TusOlayi::Karakter(89); } ver TusOlayi::Karakter(121); }
-    eğer k == 22 { eğer buyuk { ver TusOlayi::Karakter(85); } ver TusOlayi::Karakter(117); }
-    eğer k == 23 { eğer buyuk { ver TusOlayi::Karakter(73); } ver TusOlayi::Karakter(305); }
-    eğer k == 24 { eğer buyuk { ver TusOlayi::Karakter(79); } ver TusOlayi::Karakter(111); }
-    eğer k == 25 { eğer buyuk { ver TusOlayi::Karakter(80); } ver TusOlayi::Karakter(112); }
-    eğer k == 26 { eğer buyuk { ver TusOlayi::Karakter(286); } ver TusOlayi::Karakter(287); }
-    eğer k == 27 { eğer buyuk { ver TusOlayi::Karakter(220); } ver TusOlayi::Karakter(252); }
-    eğer k == 30 { eğer buyuk { ver TusOlayi::Karakter(65); } ver TusOlayi::Karakter(97); }
-    eğer k == 31 { eğer buyuk { ver TusOlayi::Karakter(83); } ver TusOlayi::Karakter(115); }
-    eğer k == 32 { eğer buyuk { ver TusOlayi::Karakter(68); } ver TusOlayi::Karakter(100); }
-    eğer k == 33 { eğer buyuk { ver TusOlayi::Karakter(70); } ver TusOlayi::Karakter(102); }
-    eğer k == 34 { eğer buyuk { ver TusOlayi::Karakter(71); } ver TusOlayi::Karakter(103); }
-    eğer k == 35 { eğer buyuk { ver TusOlayi::Karakter(72); } ver TusOlayi::Karakter(104); }
-    eğer k == 36 { eğer buyuk { ver TusOlayi::Karakter(74); } ver TusOlayi::Karakter(106); }
-    eğer k == 37 { eğer buyuk { ver TusOlayi::Karakter(75); } ver TusOlayi::Karakter(107); }
-    eğer k == 38 { eğer buyuk { ver TusOlayi::Karakter(76); } ver TusOlayi::Karakter(108); }
-    eğer k == 39 { eğer buyuk { ver TusOlayi::Karakter(350); } ver TusOlayi::Karakter(351); }
-    eğer k == 40 { eğer buyuk { ver TusOlayi::Karakter(304); } ver TusOlayi::Karakter(105); }
-    eğer k == 43 { eğer shift { ver TusOlayi::Karakter(59); } ver TusOlayi::Karakter(44); }
-    eğer k == 86 { eğer d.altgr { ver TusOlayi::Karakter(124); } eğer shift { ver TusOlayi::Karakter(62); } ver TusOlayi::Karakter(60); }
-    eğer k == 44 { eğer buyuk { ver TusOlayi::Karakter(90); } ver TusOlayi::Karakter(122); }
-    eğer k == 45 { eğer buyuk { ver TusOlayi::Karakter(88); } ver TusOlayi::Karakter(120); }
-    eğer k == 46 { eğer buyuk { ver TusOlayi::Karakter(67); } ver TusOlayi::Karakter(99); }
-    eğer k == 47 { eğer buyuk { ver TusOlayi::Karakter(86); } ver TusOlayi::Karakter(118); }
-    eğer k == 48 { eğer buyuk { ver TusOlayi::Karakter(66); } ver TusOlayi::Karakter(98); }
-    eğer k == 49 { eğer buyuk { ver TusOlayi::Karakter(78); } ver TusOlayi::Karakter(110); }
-    eğer k == 50 { eğer buyuk { ver TusOlayi::Karakter(77); } ver TusOlayi::Karakter(109); }
-    eğer k == 51 { eğer buyuk { ver TusOlayi::Karakter(214); } ver TusOlayi::Karakter(246); }
-    eğer k == 52 { eğer buyuk { ver TusOlayi::Karakter(199); } ver TusOlayi::Karakter(231); }
-    eğer k == 53 { eğer shift { ver TusOlayi::Karakter(58); } ver TusOlayi::Karakter(46); }
-    eğer k == 57 { eğer shift { ver TusOlayi::Karakter(32); } ver TusOlayi::Karakter(32); }
+    eğer k==86 {
+        eğer d.us {
+            eğer shift { ver TusOlayi::Karakter(124); }
+            ver TusOlayi::Karakter(92);
+        }
+        eğer d.altgr { ver TusOlayi::Karakter(124); }
+        eğer shift { ver TusOlayi::Karakter(62); }
+        ver TusOlayi::Karakter(60);
+    }
+    değişken kod: tam32=0;
+    eğer d.us {
+        eğer k==23 {
+            eğer buyuk { ver TusOlayi::Karakter(73); }
+            ver TusOlayi::Karakter(105);
+        }
+        değişken us: metin=KL_US_DUZ;
+        eğer shift { us=KL_US_UST; }
+        kod=klavye_hucre(us,k);
+    } değilse eğer d.altgr ve değil d.ctrl ve değil d.alt {
+        kod=klavye_hucre(KL_TR_ALTGR,k);
+    }
+    eğer kod!=0 { ver TusOlayi::Karakter(kod); }
+    değişken harf: mantıksal=(k>=16 ve k<=27) veya (k>=30 ve k<=40) veya (k>=44 ve k<=52);
+    değişken tr: metin=KL_TR_DUZ;
+    eğer (harf ve buyuk) veya (değil harf ve shift) { tr=KL_TR_UST; }
+    kod=klavye_hucre(tr,k);
+    eğer kod!=0 { ver TusOlayi::Karakter(kod); }
     ver TusOlayi::Yok;
 }
 

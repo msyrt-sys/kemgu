@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ABI belgesi, gerçek x86 dağıtıcı dalları ve kullanıcı sarmalayıcıları."""
+"""ABI tablosunu iki mimarinin gerçek dalları ve sarmalayıcılarıyla denetle."""
 
 import re
 from pathlib import Path
@@ -11,11 +11,12 @@ def islevler(metin, desen):
         yield m.groups(), metin[m.end():eslesen[i + 1].start() if i + 1 < len(eslesen) else len(metin)]
 
 
-def belge():
+def belge(mimari):
     txt = Path("belgeler/KEMGU_OS_Syscall_ABI.md").read_text(encoding="utf-8")
     out = {}
-    for no, ad, adet in re.findall(r"^\| (\d+) \| (\w+) \| (\d+) \|", txt, re.M):
-        if ad.startswith("eski_"):
+    satir = r"^\| (\d+) \| (\w+) \| (\d+) \|[^\n]+\| ([^|\n]+) \|$"
+    for no, ad, adet, mimariler in re.findall(satir, txt, re.M):
+        if ad.startswith("eski_") or mimari not in mimariler.split(", "):
             continue
         if int(no) in out:
             raise ValueError(f"Belgelenen numara yineleniyor: {no}")
@@ -92,15 +93,28 @@ def arm_dosya(belgelenen):
         assert gecen.split(",") == isimler + ["0"] * (3-len(isimler))
         assert int(no) not in sonuc
         sonuc[int(no)] = (ad, len(isimler))
-    k = Path("runtime/mimari/arm64/kem_fd_hw.kem").read_text(encoding="utf-8")
-    dallar = {int(n) for n in re.findall(r"\bnum\s*==\s*(\d+)", k)}
-    assert sonuc == {i: belgelenen[i] for i in range(40,55)} and dallar == set(sonuc)
-    print("ARM SVC 40–54: numara, ad, x0–x2 argümanları ve çekirdek dalları eşleşti")
+    fd = Path("runtime/mimari/arm64/kem_fd_hw.kem").read_text(encoding="utf-8")
+    surec = Path("runtime/mimari/arm64/kem_surec_hw.kem").read_text(encoding="utf-8")
+
+    def numaralar(govde):
+        return {int(no) for no in re.findall(r"\bnum\s*==\s*(\d+)", govde) if int(no) >= 40}
+
+    aktar = re.search(r"^çıplak işlev kap_dosya_syscall\([^\n]+\{\n(.*?)^}", surec, re.M | re.S)[1]
+    yonlendirilen = numaralar(aktar)
+    for bas, son in re.findall(r"num\s*>=\s*(\d+)\s+ve\s+num\s*<=\s*(\d+)", aktar):
+        yonlendirilen.update(range(int(bas), int(son) + 1))
+    istisna = re.search(r"^çıplak işlev kap_istisna\([^\n]+\{\n(.*?)^}", surec, re.M | re.S)[1]
+    dogrudan = numaralar(istisna)
+    beklenen = {no: tanim for no, tanim in belgelenen.items() if no >= 40}
+    assert sonuc == beklenen, (sonuc, beklenen)
+    assert yonlendirilen == numaralar(fd), (yonlendirilen, numaralar(fd))
+    assert yonlendirilen.isdisjoint(dogrudan) and yonlendirilen | dogrudan == set(sonuc)
+    print(f"ARM SVC v2: {len(sonuc)} çağrının numarası, x0–x2 argümanları ve çekirdek dalları eşleşti")
 
 
 if __name__ == "__main__":
-    a, b, c = belge(), sarma(), dagitici()
-    arm_dosya(a)
+    a, b, c = belge("x86_64"), sarma(), dagitici()
+    arm_dosya(belge("arm64"))
     if set(range(73, 91)) - a.keys():
         raise SystemExit("Ağ ABI dizisinde eksik çağrı")
     if set(range(91, 95)) - a.keys():

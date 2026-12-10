@@ -1,0 +1,198 @@
+// Dokuz anlamlı basamaklı ondalık kayan nokta. Değer = katsayı × 10^üs.
+// Kullanıcı kipinde FPU kapalıdır. En büyük ara çarpım 10^18'in altındadır.
+sabit KY_EN_AZ: tam64=100000000;
+sabit KY_SINIR: tam64=1000000000;
+yapı KayanSayi { katsayi: tam64; us: tam32; }
+yapı KayanOkuyucu { s: metin; i: tam32; sorun: metin; }
+
+işlev ky_mutlak(n: tam64) -> tam64 { eğer n<0 { ver 0-n; } ver n; }
+işlev ky_sifir() -> KayanSayi { ver KayanSayi {katsayi:0,us:0}; }
+işlev ky_on_us(n: tam32) -> tam64 {
+    değişken s: tam64=1;
+    değişken i: tam32=0;
+    iken i<n { s=s*10; i=i+1; }
+    ver s;
+}
+işlev ky_yuvarla(n: tam64,bolen: tam64) -> tam64 {
+    değişken q: tam64=n/bolen;
+    değişken r: tam64=ky_mutlak(n%bolen);
+    eğer r*2>=bolen {
+        eğer n<0 { ver q-1; }
+        ver q+1;
+    }
+    ver q;
+}
+işlev ky_normal(k: tam64,e: tam32) -> KayanSayi {
+    eğer k==0 { ver ky_sifir(); }
+    değişken n: tam64=k;
+    değişken us: tam32=e;
+    değişken a: tam64=ky_mutlak(n);
+    değişken bolen: tam64=1;
+    iken a>=KY_SINIR { a=a/10; bolen=bolen*10; us=us+1; }
+    n=ky_yuvarla(n,bolen);
+    eğer ky_mutlak(n)>=KY_SINIR { n=n/10; us=us+1; }
+    iken ky_mutlak(n)<KY_EN_AZ { n=n*10; us=us-1; }
+    ver KayanSayi {katsayi:n,us:us};
+}
+işlev ky_topla(a: KayanSayi,b: KayanSayi) -> KayanSayi {
+    eğer a.katsayi==0 { ver b; }
+    eğer b.katsayi==0 { ver a; }
+    eğer a.us<b.us { ver ky_topla(b,a); }
+    değişken fark: tam32=a.us-b.us;
+    eğer fark>9 { ver a; }
+    ver ky_normal(a.katsayi*ky_on_us(fark)+b.katsayi,b.us);
+}
+işlev ky_bol(a: KayanSayi,b: KayanSayi) -> KayanSayi {
+    değişken olcek: tam64=KY_EN_AZ;
+    değişken us: tam32=a.us-b.us-8;
+    eğer ky_mutlak(a.katsayi)<ky_mutlak(b.katsayi) { olcek=KY_SINIR; us=us-1; }
+    değişken n: tam64=a.katsayi*olcek;
+    eğer b.katsayi<0 { n=0-n; }
+    ver ky_normal(ky_yuvarla(n,ky_mutlak(b.katsayi)),us);
+}
+işlev ky_aralik(k: KayanSayi) -> mantıksal { ver k.us>=-107 ve k.us<=91; }
+
+işlev ky_bayt(o: &değişken KayanOkuyucu) -> tam32 {
+    eğer o.i>=metin_uzunluk(o.s) { ver 0; }
+    ver metin_bayt(o.s,o.i) olarak tam32;
+}
+işlev ky_bak(o: &değişken KayanOkuyucu) -> tam32 {
+    değişken c: tam32=ky_bayt(o);
+    iken c==32 veya c==9 { o.i=o.i+1; c=ky_bayt(o); }
+    ver c;
+}
+işlev ky_rakam(c: tam32) -> mantıksal { ver c>=48 ve c<=57; }
+
+işlev ky_us(o: &değişken KayanOkuyucu) -> tam32 {
+    değişken c: tam32=ky_bayt(o);
+    eğer c!=101 ve c!=69 { ver 0; }
+    o.i=o.i+1;
+    c=ky_bayt(o);
+    değişken isaret: tam32=1;
+    eğer c==43 veya c==45 {
+        eğer c==45 { isaret=-1; }
+        o.i=o.i+1; c=ky_bayt(o);
+    }
+    eğer değil ky_rakam(c) { o.sorun="kayan us eksik"; ver 0; }
+    değişken us: tam32=0;
+    iken ky_rakam(c) {
+        us=us*10+c-48;
+        eğer us>199 { o.sorun="kayan aralik"; ver 0; }
+        o.i=o.i+1; c=ky_bayt(o);
+    }
+    ver us*isaret;
+}
+işlev ky_sayi(o: &değişken KayanOkuyucu) -> KayanSayi {
+    değişken c: tam32=ky_bayt(o);
+    değişken n: tam64=0;
+    değişken adet: tam32=0;
+    değişken kesir: tam32=0;
+    değişken nokta: mantıksal=yanlış;
+    iken ky_rakam(c) veya (c==46 ve değil nokta) {
+        eğer c==46 { nokta=doğru; }
+        değilse {
+            eğer n>=100000000000000000 { o.sorun="en cok 18 anlamli basamak"; ver ky_sifir(); }
+            n=n*10+((c-48) olarak tam64);
+            adet=adet+1;
+            eğer nokta { kesir=kesir+1; }
+        }
+        o.i=o.i+1; c=ky_bayt(o);
+    }
+    eğer adet==0 { o.sorun="sayi bekleniyor"; ver ky_sifir(); }
+    ver KayanSayi {katsayi:n,us:ky_us(o)-kesir};
+}
+işlev ky_deger(o: &değişken KayanOkuyucu,derin: tam32) -> KayanSayi {
+    eğer derin>=32 { o.sorun="parantez siniri"; ver ky_sifir(); }
+    değişken c: tam32=ky_bak(o);
+    değişken eksi: mantıksal=c==45;
+    eğer eksi veya c==43 { o.i=o.i+1; c=ky_bak(o); }
+    değişken k: KayanSayi=ky_sifir();
+    eğer c==40 {
+        o.i=o.i+1; k=ky_ifade(o,1,derin+1);
+        eğer metin_uzunluk(o.sorun)!=0 { ver k; }
+        eğer ky_bak(o)!=41 { o.sorun="kapanis parantezi"; ver k; }
+        o.i=o.i+1;
+    } değilse {
+        değişken ham: KayanSayi=ky_sayi(o);
+        k=ky_normal(ham.katsayi,ham.us);
+        eğer değil ky_aralik(k) { o.sorun="kayan aralik"; }
+    }
+    eğer eksi { k.katsayi=0-k.katsayi; }
+    ver k;
+}
+işlev ky_ifade(o: &değişken KayanOkuyucu,kat: tam32,derin: tam32) -> KayanSayi {
+    değişken sol: KayanSayi=ky_sifir();
+    eğer kat==1 { sol=ky_ifade(o,2,derin); } değilse { sol=ky_deger(o,derin); }
+    iken metin_uzunluk(o.sorun)==0 {
+        değişken op: tam32=ky_bak(o);
+        eğer kat==1 ve op!=43 ve op!=45 { ver sol; }
+        eğer kat==2 ve op!=42 ve op!=47 { ver sol; }
+        o.i=o.i+1;
+        değişken sag: KayanSayi=ky_sifir();
+        eğer kat==1 { sag=ky_ifade(o,2,derin); } değilse { sag=ky_deger(o,derin); }
+        eğer metin_uzunluk(o.sorun)!=0 { ver sol; }
+        eğer op==43 veya op==45 {
+            eğer op==45 { sag.katsayi=0-sag.katsayi; }
+            sol=ky_topla(sol,sag);
+        } değilse eğer op==42 { sol=ky_normal(sol.katsayi*sag.katsayi,sol.us+sag.us); }
+        değilse eğer sag.katsayi==0 { o.sorun="sifira bolme"; }
+        değilse { sol=ky_bol(sol,sag); }
+        eğer değil ky_aralik(sol) { o.sorun="kayan aralik"; }
+    }
+    ver sol;
+}
+işlev ky_sifirlar(n: tam32) -> metin {
+    değişken s: metin="";
+    değişken i: tam32=0;
+    iken i<n { s=metin_birlestir(s,"0"); i=i+1; }
+    ver s;
+}
+
+işlev kayan_metin(k: KayanSayi) -> metin {
+    eğer k.katsayi==0 { ver "0"; }
+    değişken d: metin=tam_metin(ky_mutlak(k.katsayi));
+    değişken nokta: tam32=metin_uzunluk(d)+k.us;
+    değişken n: tam32=metin_uzunluk(d);
+    iken n>1 ve metin_bayt(d,n-1)==48 { n=n-1; }
+    d=metin_kes(d,0,n);
+    değişken s: metin="";
+    eğer nokta>9 veya nokta< -3 {
+        s=metin_kes(d,0,1);
+        eğer n>1 { s=metin_birlestir(metin_birlestir(s,"."),metin_kes(d,1,n-1)); }
+        s=metin_birlestir(metin_birlestir(s,"e"),tam_metin((nokta-1) olarak tam64));
+    } değilse eğer nokta<=0 {
+        s=metin_birlestir(metin_birlestir("0.",ky_sifirlar(0-nokta)),d);
+    } değilse eğer nokta>=n { s=metin_birlestir(d,ky_sifirlar(nokta-n)); }
+    değilse { s=metin_birlestir(metin_birlestir(metin_kes(d,0,nokta),"."),metin_kes(d,nokta,n-nokta)); }
+    eğer k.katsayi<0 { ver metin_birlestir("-",s); }
+    ver s;
+}
+genel işlev kayan_hesap(s: metin) -> sonuç<metin,metin> {
+    değişken o: KayanOkuyucu=KayanOkuyucu {s:s,i:0,sorun:""};
+    değişken k: KayanSayi=ky_ifade(&değişken o,1,0);
+    eğer metin_uzunluk(o.sorun)!=0 { ver hata(o.sorun); }
+    eğer ky_bak(&değişken o)!=0 { ver hata("beklenmeyen karakter"); }
+    ver tamam(kayan_metin(k));
+}
+
+// Sabit biçime yuvarlarken girişin katsayısını doğrudan kullan.
+genel işlev kayan_sabit(s: metin,basamak: tam32) -> sonuç<metin,metin> {
+    eğer basamak<0 veya basamak>9 { ver hata("bicimle hassasiyet 0-9"); }
+    değişken o: KayanOkuyucu=KayanOkuyucu {s:s,i:0,sorun:""};
+    değişken c: tam32=ky_bak(&değişken o);
+    eğer c==45 veya c==43 { o.i=o.i+1; }
+    değişken k: KayanSayi=ky_sayi(&değişken o);
+    eğer metin_uzunluk(o.sorun)!=0 { ver hata(o.sorun); }
+    eğer ky_bak(&değişken o)!=0 { ver hata("bicimle ondalik deger"); }
+    eğer değil ky_aralik(ky_normal(k.katsayi,k.us)) { ver hata("kayan aralik"); }
+    değişken us: tam32=k.us+basamak;
+    değişken n: tam64=k.katsayi;
+    eğer n==0 veya us< -18 { n=0; us=0; }
+    değilse eğer us<0 { n=ky_yuvarla(n,ky_on_us(0-us)); us=0; }
+    değişken d: metin=metin_birlestir(tam_metin(n),ky_sifirlar(us));
+    değişken nokta: tam32=metin_uzunluk(d)-basamak;
+    eğer nokta<=0 { d=metin_birlestir(ky_sifirlar(1-nokta),d); nokta=1; }
+    eğer basamak>0 { d=metin_birlestir(metin_birlestir(metin_kes(d,0,nokta),"."),metin_kes(d,nokta,basamak)); }
+    eğer c==45 { d=metin_birlestir("-",d); }
+    ver tamam(d);
+}

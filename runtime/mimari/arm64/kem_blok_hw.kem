@@ -194,3 +194,48 @@ işlev arm_nvme_oku(s: &değişken NvmeDurum,bar: tam64,dma: tam64,lba: tam64,ad
     eşleş nvme_oku(s,lba,adet) { hata(e) => { ver hata(e); } tamam(ok) => { } }
     eşleş arm_nvme_yurut(s,bar,dma) { hata(e) => { ver hata(e); } tamam(ok) => { ver tamam(s.sonuc); } }
 }
+
+// Modern virtio-mmio aygıtları aynı v2 yazmaç dizisini kullanır.
+çıplak işlev avm_aygit(tur: tam32,ilk: tam32) -> tam64 {
+    değişken i: tam32=ilk;
+    iken i<VM_YUVA_SAYISI {
+        değişken a: tam64=VM_TARAMA_TABAN+(i olarak tam64)*512;
+        eğer vblk_o32(a)==VBLK_MAGIC_DEG ve vblk_o32(a+VM_VERSION)==2 ve vblk_o32(a+VM_DEVICE_ID)==tur { ver a; }
+        i=i+1;
+    }
+    ver 0;
+}
+çıplak işlev avm_sifirla(a: tam64) -> mantıksal {
+    vblk_y32(a+VM_STATUS,0);
+    değişken son: tam64=kgic_sayac()+kz_cntfrq()/10;
+    iken kgic_sayac()<son {
+        vblk_dsb();
+        eğer vblk_o32(a+VM_STATUS)==0 { ver doğru; }
+    }
+    ver yanlış;
+}
+çıplak işlev avm_ozellik(a: tam64,alt: tam32) -> mantıksal {
+    eğer değil avm_sifirla(a) { ver yanlış; }
+    vblk_y32(a+VM_STATUS,1); vblk_y32(a+VM_STATUS,3);
+    vblk_y32(a+VM_DEV_FEAT_SEL,0);
+    eğer (vblk_o32(a+VM_DEV_FEAT)&alt)!=alt { ver yanlış; }
+    vblk_y32(a+VM_DEV_FEAT_SEL,1);
+    eğer (vblk_o32(a+VM_DEV_FEAT)&1)==0 { ver yanlış; }
+    vblk_y32(a+VM_DRV_FEAT_SEL,1); vblk_y32(a+VM_DRV_FEAT,1);
+    vblk_y32(a+VM_DRV_FEAT_SEL,0); vblk_y32(a+VM_DRV_FEAT,alt);
+    vblk_y32(a+VM_STATUS,11); ver vblk_o32(a+VM_STATUS)==11;
+}
+çıplak işlev avm_kuyruk(a: tam64,q: tam32,n: tam32,desc: tam64,avail: tam64,used: tam64) -> mantıksal {
+    vblk_y32(a+VM_QUEUE_SEL,q);
+    eğer vblk_o32(a+VM_QUEUE_READY)!=0 veya vblk_o32(a+VM_QUEUE_NUM_MAX)<n { ver yanlış; }
+    vblk_y32(a+VM_QUEUE_NUM,n);
+    vblk_y32(a+VM_Q_DESC_LO,desc olarak tam32); vblk_y32(a+VM_Q_DESC_HI,(desc>>32) olarak tam32);
+    vblk_y32(a+VM_Q_DRV_LO,avail olarak tam32); vblk_y32(a+VM_Q_DRV_HI,(avail>>32) olarak tam32);
+    vblk_y32(a+VM_Q_DEV_LO,used olarak tam32); vblk_y32(a+VM_Q_DEV_HI,(used>>32) olarak tam32);
+    vblk_dsb(); vblk_y32(a+VM_QUEUE_READY,1);
+    ver vblk_o32(a+VM_QUEUE_READY)==1;
+}
+çıplak işlev avm_dma_al(n: tam64) -> tam64 {
+    değişken p: *tam8=smp_heap_ayir(n+4095);
+    ver p olarak tam64;
+}

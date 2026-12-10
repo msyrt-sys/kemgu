@@ -1,0 +1,47 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
+kullan drivers::virtio::dokuzp::{ P9Oturum, p9_baglan, p9_ayir };
+
+işlev yanit(kip: tam64, b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken tur: tam32=oku_u8(b,4);
+    değişken etiket: tam32=oku_le16(b,5);
+    değişken n: tam32=7;
+    eşleş tur {
+        100 => { eğer etiket!=65535 veya oku_le32(b,7)!=4096 { ver hata("Tversion"); } n=21; }
+        104 => { eğer etiket!=0 veya oku_le32(b,7)!=1 veya oku_le32(b,11)!=4294967295 { ver hata("Tattach"); } n=20; }
+        120 => { eğer etiket!=1 veya oku_le32(b,7)!=1 { ver hata("Tclunk"); } }
+        _ => { ver hata("istek turu"); }
+    }
+    değişken r: Dizi<dtam8> = bayt_sifir(n);
+    yaz_le32(r,0,n olarak tam64);
+    yaz_u8(r,4,(tur+1) olarak tam64);
+    yaz_le16(r,5,etiket olarak tam64);
+    eşleş tur {
+        100 => {
+            yaz_le32(r,7,4096); yaz_le16(r,11,8); yaz_ascii(r,13,"9P2000.L");
+            eğer kip==1 { yaz_le32(r,0,22); }
+            eğer kip==2 { yaz_le16(r,5,0); }
+            eğer kip==3 { yaz_u8(r,20,117); }
+            eğer kip==4 { yaz_le32(r,7,8192); }
+        }
+        104 => { eğer kip!=5 { yaz_u8(r,7,128); } }
+        _ => {}
+    }
+    ver tamam(r);
+}
+
+işlev main() -> tam32 {
+    eşleş p9_baglan(0,yanit,0) {
+        hata(e) => { yazdir_metin(e); ver 1; }
+        tamam(b) => {
+            değişken s: P9Oturum=b;
+            eşleş p9_ayir(&değişken s) { hata(e) => { yazdir_metin(e); ver 2; } tamam(v) => {} }
+        }
+    }
+    değişken i: tam64=1;
+    iken i<=5 {
+        eşleş p9_baglan(i,yanit,0) { hata(e) => {} tamam(s) => { ver 3; } }
+        i=i+1;
+    }
+    yazdir_metin("9P OK bagla/ayir ve 5 gecersiz yanit");
+    ver 0;
+}

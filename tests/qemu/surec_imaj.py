@@ -2,7 +2,7 @@
 
 import struct
 
-from dalga12_imaj import DATA, ESP, gpt, mbr
+from dalga12_imaj import DATA, ESP, FAT_LEN, gpt, mbr
 from fat_yazici import hazirla, seyrek_yaz
 from uefi_imaj import hazirla_uefi
 
@@ -12,8 +12,8 @@ GUNLUK = "Ağaç ve İş\n".encode()
 BUYUK = "bir iki\nüç dört beş\n".encode() * 11000
 
 
-def dosyali_fat(yol, dizinler):
-    hazirla(yol)
+def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN):
+    hazirla(yol, toplam=sektor)
     buf = bytearray(yol.read_bytes())
     ayr, = struct.unpack_from("<H", buf, 14)
     fs, = struct.unpack_from("<I", buf, 36)

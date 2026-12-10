@@ -556,6 +556,67 @@ cd /mnt/veri/alt
 cat konuk.txt
 ```
 
+### Kabuk istemi ve dizin renkleri
+
+x86 ekranında `ISTEM`, her yeni istemin metnini belirler. `%u` kullanıcı
+adını, `%d` çalışma dizinini, `%t` RTC saatini ve `%k` son çıkış kodunu
+yerleştirir. `%%` yüzde işareti gösterir. `ayarla ISTEM=` varsayılan `> `
+istemine döner.
+
+`ls --renk` dizinleri camgöbeği, çalıştırılabilir ext2 dosyalarını yeşil,
+salt okunur dosyaları kehribar gösterir. Seri çıktı dosya adlarını düz
+metin olarak verir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_istem_kahin.py -->
+```text
+ayarla ISTEM=%u:%d:%t:%k
+cd /mnt/renk
+ls --renk
+ayarla ISTEM=
+```
+
+### Ondalık hesap ve metin biçimleme
+
+`hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.
+İfadelerde `e` ile üs yazılabilir ve etkili üs −99 ile 99 arasındadır.
+`$(hesap --kayan ...)` sonucu kabuk metni içinde kullanılabilir.
+
+`bicimle --metin` içindeki `%s` metin, `%d` tam sayı, `%f` ondalık
+değer ve `%%` yüzde işareti yazar. `%.2f` iki ondalık basamağa yuvarlar.
+`%05d` sıfırla doldurur. Tırnaklar argüman içindeki boşlukları korur.
+`\n` bir satır sonu ekler. Biçim çıktısı kabuk ikamesine ve dosyaya
+yönlendirmeye uygundur.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_bicim_kahin.py -->
+```text
+echo $(hesap --kayan 1/8)
+bicimle --metin "%s %05d %.2f%%\n" "iki  soz" -7 3.256
+bicimle --metin %s:%04d\n yan -7 > /ev/bicim-sonuc.txt
+cat /ev/bicim-sonuc.txt
+```
+
+### Notlar
+
+`notlar ekle` bir başlık, bir etiket ve not metni alır. Başlık ile
+etiket birer sözcüktür. Kayıtlar çalışma dizinindeki `.notlar.tsv`
+dosyasında saklanır. Eklemek için yazılabilir bir ext2 dizinine geçin.
+`notlar listele` isteğe bağlı etikete göre süzer. `notlar ara` başlık,
+etiket ve metinde Türkçe büyük/küçük harfleri eşleştirir. Arama sonuç
+bulamazsa çıkış kodu 1 olur. Bir kayıt en çok 4 KiB, defter 32 KiB'dır.
+Yeni kayıtlarla aynı dizinde `.notlar.idx` oluşturulur. Bu dosya en az
+üç harflik aramalarda adayları daraltır. Uygulama adayları not metniyle
+doğrular. Dizini olmayan eski kayıtlar, kısa aramalar ve geçersiz dizin
+kayıtları için defter doğrudan taranır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
+```text
+bagla ext2-rw nvme0p1 /mnt/not
+cd /mnt/not/defter
+notlar ekle İş okul bir ağaç
+notlar listele okul
+notlar ara ağaç
+```
+
 ### Komut, aritmetik ve betik
 
 `$(komut)` çıktıyı metne dönüştürür, `$((ifade))` tam sayı
@@ -935,7 +996,7 @@ resim aynala dikey alfa.png ad.bmp
 
 ### ext3 günlüğü
 
-x86 `bagla ext3`, klasik iç JBD günlüğündeki kesinleşmiş işlemleri
+`bagla ext3`, x86 ve ARM’da klasik iç JBD günlüğündeki kesinleşmiş işlemleri
 bellekte uygulayarak salt okunur bir görünüm açar. Günlükteki geri
 çekmeler uygulanır ve tamamlanmamış son işlem atılır. Disk ve günlük
 baytları korunur. Harici, sağlama toplamlı ve 64 bit günlükler bu
@@ -947,7 +1008,7 @@ bagla ext3 nvme0p1 /mnt/gunluk
 cat /mnt/gunluk/yeni.txt
 ```
 
-Temiz bir iç JBD günlüğü olan x86 bölümü `bagla ext3-meta` ile
+Temiz bir iç JBD günlüğü olan x86 veya ARM bölümü `bagla ext3-meta` ile
 bağlanabilir. Bu kip `kip` ve `sahiplik` için inode değişikliklerini
 günlüğe yazar. Dosya verileri ve dizin işlemleri salt okunurdur.
 
@@ -956,6 +1017,171 @@ günlüğe yazar. Dosya verileri ve dizin işlemleri salt okunurdur.
 bagla ext3-meta nvme0p1 /mnt/meta
 kip 640 /mnt/meta/dosya.txt
 sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+ARM örneğinde üçüncü virtio bölümü salt okunur oynatılır. Beşinci
+bölümde temiz günlüğe kip ve sahiplik değişiklikleri yazılır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_fs_kahin.py -->
+```text
+bagla ext3 virtio0p3 /mnt/gunluk
+cat /mnt/gunluk/yeni.txt
+bagla ext3-meta virtio0p5 /mnt/meta
+kip 640 /mnt/meta/dosya.txt
+sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+ARM EL0 dosya kilitleri aynı inode’a ulaşan farklı adları birleştirir.
+Paylaşılan kilitler birlikte alınabilir. Özel kilitle çakışan istek
+`-11` döner. Dosya kapanınca veya süreç bitince kilit bırakılır. ARM EL0
+işlem grubunda kullanıcı sinyali, sonlandırma, durdurma ve sürdürme
+desteklenir. Kaydedilmiş işleyiciden dönüş kullanıcı yazmaçlarını
+geri yükler. Sinyal, bekleyen `bekle_coklu` çağrısını kesebilir.
+
+### QEMU paylaşılan klasörü
+
+x86 UEFI konuğuna ayrı bir konak klasörü paylaşmak için QEMU'yu
+`-virtfs local,path=/yol/klasor,mount_tag=k33,security_model=none,readonly=on`
+ile başlatın. Kök kullanıcı paylaşımı `/paylasim` altında bağlar. Paylaşım
+9P2000.L üzerinden okunur. `cd` ile paylaşılan dizine geçilebilir.
+`bagla 9p-ayir /paylasim` bağlantıyı kapatır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+bagla 9p k33 /paylasim
+ls /paylasim
+cat /paylasim/alt/ornek.txt
+bagla 9p-ayir /paylasim
+```
+
+Konak paylaşımı `readonly=on` olmadan açıldığında `yaz` dosya oluşturur
+veya içeriğini değiştirir. `mv` aynı paylaşım içinde dosyayı yeniden
+adlandırır ve `sil` dosyayı kaldırır. Örnekte `k33rw` etiketli ayrı bir
+konak klasöründe `alt` dizini bulunur.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+bagla 9p k33rw /paylasim
+yaz /paylasim/yeni.txt ilk deger
+mv /paylasim/yeni.txt /paylasim/alt/tasinan.txt
+sil /paylasim/alt/tasinan.txt
+```
+
+`stat` bir 9P yolunun sekizlik erişim kipini, konak UID ve GID değerlerini,
+bayt boyunu ve üç zaman damgasını gösterir. Damgalar erişim, içerik
+değişikliği ve nitelik değişikliği sırasındadır. Her damga Unix saniyesi ve
+nanosaniye olarak yazılır. Yazılabilir paylaşımda `kip` erişim izinlerini,
+`dokun` yalnız içerik değişikliği zamanını günceller.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+stat /paylasim/alt/tasinan.txt
+kip 640 /paylasim/alt/tasinan.txt
+dokun 1700000123 /paylasim/alt/tasinan.txt
+```
+
+ARM QEMU konuğunda `-fsdev local,id=ortak,path=/yol/klasor,security_model=none`
+ile `-device virtio-9p-device,fsdev=ortak,mount_tag=ortak` seçeneklerini kullanın.
+MMIO v2 için `-global virtio-mmio.force-legacy=false` gerekir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_io_kahin.py -->
+```text
+bagla 9p ortak /paylasim
+ls /paylasim
+cd /paylasim/alt
+cat kayit.txt
+ayir /paylasim
+```
+
+ARM EL0 `bekle_coklu`, x86 ile aynı FD, istek maskesi ve sonuç
+maskesi düzenini kullanır. Boru, PL011 girişi ve 127.0.0.1 UDP
+soketleri aynı çağrıda beklenebilir. ARM UDP kuyruğu en çok dört
+datagram tutar. Bir datagram en fazla 1000 bayt taşır.
+
+### Pencereli masaüstü
+
+x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
+öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
+kırmızı düğmeyle kapatın. Sağ alt köşedeki iki çizgiyi sürükleyerek
+pencereyi boyutlandırın. Pencere bu hareket sırasında öne gelir ve
+masaüstü sınırları içinde kalır. `Esc` kabuğa döner.
+Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
+pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
+Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Fiş simgesi ACPI güç düğmesi desteği varsa açık renktedir. Bekleyen bir
+güç düğmesi olayı simgeyi turuncuya çevirir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
+```text
+baslat masaustu
+```
+
+ARM'da RAMFB ve virtio-tablet ile `baslat masaustu` aynı çerçeve,
+odak, taşıma, boyutlandırma ve kapatma hareketlerini kullanır. QEMU'yu
+`-device ramfb -device virtio-tablet-device` ile çalıştırın.
+Seri terminalde Esc veya Q kabuğa döner.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_masaustu_kahin.py -->
+```text
+baslat masaustu
+echo masaustu-sonu
+```
+
+`baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
+çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
+`echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
+çıktısını çağıran pencereye getirir. Klavye odaktaki pencereye yazar.
+Terminal küçüldüğünde imlecin bulunduğu son satırlar görünür. Pencereyi
+tekrar büyütmek ekrana sığan geçmişi geri gösterir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
+```text
+baslat masaustu terminal
+cd /diskler
+pwd
+```
+
+### Şifreli bölümü açma
+
+`sifreli ac` bir KEMGU şifreli bölümünü açar. Yönetici, gizli parola
+istemini klavyeden yanıtlar. `nvme0p1` örnekteki aygıt ve bölüm numarasıdır.
+Parola PBKDF2-HMAC-SHA256 ile işlenir. HMAC bölüm başlığının bütünlüğünü
+doğrular. AES-128-XTS, bölümün 512 baytlık veri sektörlerinde gizlilik sağlar.
+Dosya sistemini açma işleminden sonra `bagla` ile bağlayın.
+Konakta `tools/codex/sifreli_imaj.py` aracına kaynak dosya sistemi imajı
+ve yeni hedef imaj yolunu verin. Araç parolayı iki kez sorar ve GPT türünü
+ve sektör sayısını yazdırır. GPT bölümünü bu tür ve tam sektör sayısıyla
+oluşturun. İmajın son sektörü şifreli bölüm başlığına ayrılmıştır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla ext2-rw nvme0p1 /mnt/gizli
+cat /mnt/gizli/giris.txt
+```
+
+Şifreli FAT32 bağını salt okunur açın. Yazma gerekiyorsa aynı bağlama
+noktası için `bagla --yazilabilir` çalıştırın. Yeniden açılışta iki dosya
+sistemi için de parolayı tekrar girin.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_fat_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla fat32 nvme0p1 /mnt/gizlifat
+cat /mnt/gizlifat/veri/giris.txt
+bagla --yazilabilir /mnt/gizlifat
+```
+
+Parolayı değiştirmek için kapalı konuğun şifreli **bölüm imajını** konakta
+girdi olarak verin. Araç eski parolayı ve yeni parolayı sorar. Yeni parola
+için ayrı tuz üretir ve aynı veri anahtarını yeniden sarar. Yeni dosya
+yalnızca doğrulama ve kopyalama başarıyla bittikten sonra görünür. Kaynak
+imaj ile yeni kopyanın veri sektörleri aynıdır. Eski parola, koruduğunuz
+kaynak imajı açmaya devam eder.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_parola_kahin.py -->
+```text
+python3 tools/codex/sifreli_imaj.py --parola-degistir --tur 100000 eski.img yeni.img
 ```
 
 ### Dosya kilitleri
@@ -1030,6 +1256,26 @@ oku AD <girdi.txt
 kaynak ayar.ks
 ```
 
+### Betik kitaplıkları
+
+`kaynak <betik> [argüman...]` betiğin işlevlerini geçerli kabukta kullanılabilir
+kılar. Verilen argümanlar kitaplık yüklenirken `$1` ve sonraki konumlara
+yerleşir. Yükleme tamamlanınca çağıranın konumsal argümanları geri gelir.
+Kitaplık yükleme hatasında önceki işlev tablosu geri yüklenir.
+
+Her işlev çağrısı `yerel` değerlerini ayrı tutar. Özyineleme art arda sekiz
+işlev çağrısına izin verir. Bir sonraki çağrı `islev derinlik siniri` hatası
+verir. `don` işlevden bir çıkış koduyla döner.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_kitaplik_kahin.py -->
+```text
+cd /diskler/usb0p2/veri
+kaynak kitap.ks dis iki
+sayac 3
+durumkod
+echo $?
+```
+
 ### ARM dosya ve bağlantı araçları
 
 `ext2-rw` temiz bölüme yazma açar. `gzip`, `gzip_ac` ve `arsiv`
@@ -1060,6 +1306,22 @@ ag baglantilar
 ```
 
 ## Örneklerin doğrulandığı kapılar
+
+Dalga 33 kapıları için `make -f tests/drivers/Makefile.drivers` önekini
+kullanın. İlgili kâhin tabloda belirtilen senaryoyu iki derleyiciyle
+QEMU'da yürütür.
+
+| Örnek | Kapı | Kâhin |
+|---|---|---|
+| x86 9P okuma, yazma ve dizin işlemleri | `calistir_dalga33_x86 DALGA33_X86=9p` | [9P](../tests/qemu/dalga33_9p_kahin.py) |
+| GOP masaüstü ve iki terminal | `calistir_dalga33_x86 DALGA33_X86=pencere` ve `terminal` | [Masaüstü](../tests/qemu/dalga33_pencere_kahin.py), [terminal oturumları](../tests/qemu/dalga33_terminal_kahin.py) |
+| Şifreli ext2 ve FAT32 | `calistir_dalga33_x86 DALGA33_X86=sifreli` ve `sifreli_fat` | [Ext2](../tests/qemu/dalga33_sifreli_kahin.py), [FAT32](../tests/qemu/dalga33_sifreli_fat_kahin.py) |
+| İstem ve betik kitaplıkları | `calistir_dalga33_x86 DALGA33_X86=istem` ve `kitaplik` | [İstem](../tests/qemu/dalga33_istem_kahin.py), [kitaplık](../tests/qemu/dalga33_kitaplik_kahin.py) |
+| Ondalık hesap ve biçimleme | `calistir_dalga33_x86 DALGA33_X86=bicim` | [Hesap ve biçim](../tests/qemu/dalga33_bicim_kahin.py) |
+| Etiketli notlar ve takvim etkinlikleri | `calistir_dalga33_x86 DALGA33_X86=notlar` ve `takvim` | [Notlar](../tests/qemu/dalga33_notlar_kahin.py), [takvim](../tests/qemu/dalga33_takvim_kahin.py) |
+| ARM 9P ve çoklu bekleme | `calistir_dalga33_arm DALGA33_ARM=io` | [ARM G/Ç](../tests/qemu/dalga33_arm_io_kahin.py) |
+| ARM ext3, kilit ve sinyal | `calistir_dalga33_arm DALGA33_ARM=fs` | [ARM JBD ve EL0](../tests/qemu/dalga33_arm_fs_kahin.py) |
+| ARM RAMFB masaüstü | `calistir_dalga33_arm DALGA33_ARM=masaustu` | [ARM ekran ve tablet](../tests/qemu/dalga33_arm_masaustu_kahin.py) |
 
 | Örnek | Kapı | Kâhin |
 |---|---|---|
@@ -1231,6 +1493,19 @@ takvim
 takvim 2 2100
 tarih -I
 tarih +%d/%m/%Y %%
+```
+
+`takvim etkinlik ekle` RTC takviminde gelecekteki bir tarih, saat ve
+başlık alır. `takvim etkinlik listele` bekleyen etkinlikleri gösterir.
+Saat gelince `HATIRLATMA` satırı başlığı gösterir ve etkinliği
+kuyruktan çıkartır. Etkinlikler kabuk oturumundaki 16 zamanlanmış iş
+yuvasını paylaşır. `zamanla iptal` ile numaralı etkinlik silinebilir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_takvim_kahin.py -->
+```text
+takvim etkinlik ekle 2024-03-01 08:00:00 Ders
+takvim etkinlik listele
+zamanla iptal 1
 ```
 
 `bul` ile tür, boyut ve değiştirme zamanını birlikte süzün.
@@ -1501,7 +1776,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 
 | Komut | Kabukta gösterilen açıklama |
 |---|---|
-| `ls` | ls [yol] dizindeki adları gösterir. |
+| `ls` | ls [yol] dizindeki adları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
@@ -1517,25 +1792,27 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
 | `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
 | `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
+| `stat` | stat &lt;yol&gt; 9P paylaşımında sekizlik kip, UID, GID, boyut ve üç zaman damgasını gösterir. |
+| `dokun` | dokun &lt;unix-saniye&gt; &lt;yol&gt; yazılabilir 9P paylaşımında dosyanın içerik değişikliği zamanını belirtilen saniyeye ayarlar. |
 | `mv` | mv &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır. |
 | `sil` | sil &lt;dosya&gt; dosyayı siler. |
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla ext3 &lt;bölüm&gt; /mnt/&lt;ad&gt; iç günlüğü oynatır ve salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
 | `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
 | `hata_durdur` | İçinde çalıştığı betiğin kalanını ilk hatada durdurur. |
 | `zamanla` | zamanla dakika komut bir iş ekler. zamanla listele bekleyenleri gösterir, zamanla iptal numara işi siler. |
-| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
+| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. x86 ekranında ISTEM kabuk istemini belirler. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
 | `kosul` | koşul komutunun ASCII yazımı. |
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
@@ -1594,9 +1871,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
-| `kaynak` | kaynak betik.ks betiği geçerli ortamda çalıştırır. |
+| `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
-| `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
+| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. notlar ara uzun sorgularda .notlar.idx dizinini kullanır. |
+| `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
@@ -1625,16 +1903,17 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
 | `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
 | `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
+| `sifreli` | sifreli ac &lt;bölüm&gt; bir KEMGU şifreli bölümünü gizli parola ile açar. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
-| `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
+| `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2, ext3-meta veya 9P yolunun sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
-| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
+| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
-| `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |
+| `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |

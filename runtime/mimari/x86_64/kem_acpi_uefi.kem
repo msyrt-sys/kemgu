@@ -1,7 +1,7 @@
 // Firmware ACPI belleği salt okunur; bütün ayrıştırma mevcut saf ACPI modülündedir.
 kullan drivers::acpi::tablo::{ Rsdp, SdtBaslik, rsdp_coz, sdt_coz, sdt_girdileri };
 kullan drivers::acpi::kok::{ acpi_kok_coz };
-kullan drivers::ortak::bayt::{ oku_le32, oku_u8, yaz_u8 };
+kullan drivers::ortak::bayt::{ oku_le32, oku_u8, yaz_u8, imza_esit };
 işlev uefi_acpi_izin(b: UefiBilgi, adr: tam64, boy: tam64) -> mantıksal {
  eğer adr < 4096 veya adr >= 4294967296 veya boy <= 0 veya boy > 65536 veya boy > 4294967296-adr { ver yanlış; }
  değişken i: tam64 = 0;

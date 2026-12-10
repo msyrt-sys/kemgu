@@ -6,7 +6,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KILAVUZ = KOK/'belgeler/KEMGU_OS_Kullanici_Kilavuzu.md'
 BLOK = r'^```text\n(?P<ornek>.*?)\n^```$'
-ISARET = re.compile(r'^<!-- dalga(?P<dalga>27|28|29|30|31|32)-kapi: '
+ISARET = re.compile(r'^<!-- dalga(?P<dalga>27|28|29|30|31|32|33)-kapi: '
                     r'(?P<yol>tests/[\w/]+\.py) -->\n'+BLOK, re.S|re.M)
 ORNEK = re.compile(BLOK, re.S|re.M)
 
@@ -38,8 +38,7 @@ def girdiler(yol):
     return metinler, sablonlar
 
 
-def main():
-    metin = KILAVUZ.read_text(encoding='utf-8')
+def dogrula(metin):
     bloklar = list(ISARET.finditer(metin))
     konumlar = {m.start('ornek') for m in bloklar}
     eksik = [metin.count('\n',0,m.start())+1 for m in ORNEK.finditer(metin)
@@ -55,7 +54,13 @@ def main():
         eksik=[s for s in ornek.splitlines()
                if s not in satirlar and not any(desen.fullmatch(s) for desen in sablonlar)]
         assert not eksik, (yol, eksik)
-    print(f'Kılavuz doğrulandı, {len(bloklar)} örnek ve {len({m["yol"] for m in bloklar})} kâhin')
+    satir = sum(len(m['ornek'].splitlines()) for m in bloklar)
+    return len(bloklar), satir, len({m['yol'] for m in bloklar})
+
+
+def main():
+    ornek, satir, kahin = dogrula(KILAVUZ.read_text(encoding='utf-8'))
+    print(f'Kılavuz doğrulandı, {ornek} örnek, {satir} komut satırı ve {kahin} kâhin')
 
 
 if __name__ == '__main__':

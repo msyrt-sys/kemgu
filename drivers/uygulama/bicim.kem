@@ -1,0 +1,139 @@
+kullan drivers::uygulama::kayan::{ kayan_sabit };
+
+yapı BicimOkuyucu { s: metin; i: tam32; }
+işlev bc_bayt(o: &değişken BicimOkuyucu) -> tam32 {
+    eğer o.i>=metin_uzunluk(o.s) { ver 0; }
+    ver metin_bayt(o.s,o.i) olarak tam32;
+}
+işlev bc_adet(o: &değişken BicimOkuyucu) -> tam32 {
+    değişken n: tam32=0;
+    değişken c: tam32=bc_bayt(o);
+    iken c>=48 ve c<=57 {
+        n=n*10+c-48;
+        eğer n>64 { ver -1; }
+        o.i=o.i+1; c=bc_bayt(o);
+    }
+    ver n;
+}
+işlev bc_tamsayi(s: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    değişken eksi: mantıksal=n>0 ve metin_bayt(s,0)==45;
+    eğer n>0 ve (eksi veya metin_bayt(s,0)==43) { i=1; }
+    eğer i==n { ver hata("bicimle tamsayi"); }
+    değişken sinir: tam64=-9223372036854775807;
+    eğer eksi { sinir=sinir-1; }
+    değişken v: tam64=0;
+    iken i<n {
+        değişken b: tam64=(metin_bayt(s,i) olarak tam64)-48;
+        eğer b<0 veya b>9 veya v<(sinir+b)/10 { ver hata("bicimle tamsayi"); }
+        v=v*10-b; i=i+1;
+    }
+    eğer değil eksi { v=0-v; }
+    ver tamam(tam_metin(v));
+}
+
+işlev bc_doldur(s: metin,n: tam32,sol: mantıksal,sifir: mantıksal) -> metin {
+    değişken kalan: tam32=n-metin_uzunluk(s);
+    değişken dolgu: metin="";
+    değişken bos: metin=" ";
+    eğer sifir ve değil sol { bos="0"; }
+    iken kalan>0 { dolgu=metin_birlestir(dolgu,bos); kalan=kalan-1; }
+    eğer sol { ver metin_birlestir(s,dolgu); }
+    eğer sifir ve metin_uzunluk(s)>0 ve metin_bayt(s,0)==45 {
+        ver metin_birlestir(metin_birlestir("-",dolgu),metin_kes(s,1,metin_uzunluk(s)-1));
+    }
+    ver metin_birlestir(dolgu,s);
+}
+işlev bc_alan(o: &değişken BicimOkuyucu,v: metin) -> sonuç<metin,metin> {
+    değişken sol: mantıksal=bc_bayt(o)==45;
+    eğer sol { o.i=o.i+1; }
+    değişken sifir: mantıksal=bc_bayt(o)==48;
+    değişken gen: tam32=bc_adet(o);
+    eğer gen<0 { ver hata("bicimle genislik 0-64"); }
+    değişken hassas: tam32=-1;
+    eğer bc_bayt(o)==46 {
+        o.i=o.i+1;
+        hassas=bc_adet(o);
+        eğer hassas<0 veya hassas>9 { ver hata("bicimle hassasiyet 0-9"); }
+    }
+    değişken tur: tam32=bc_bayt(o);
+    eğer tur==0 { ver hata("bicimle bicim dizgesi"); }
+    o.i=o.i+1;
+    değişken s: sonuç<metin,metin> = hata("bicimle bicim dizgesi");
+    eşleş tur {
+        115=>{eğer hassas<0 { s=tamam(v); sifir=yanlış; }}
+        100=>{eğer hassas<0 { s=bc_tamsayi(v); }}
+        102=>{eğer hassas<0 { hassas=6; } s=kayan_sabit(v,hassas);}
+    }
+    eşleş s {
+        hata(e)=>{ver hata(e);}
+        tamam(m)=>{ver tamam(bc_doldur(m,gen,sol,sifir));}
+    }
+}
+işlev bc_kacis(c: tam32) -> tam32 {
+    eşleş c {
+        110=>{ver 10;} 116=>{ver 9;} 114=>{ver 13;} 92=>{ver 92;}
+        _=>{ver 0;}
+    }
+}
+
+// Kabuk ham metni bir argüman olarak iletir. Tırnak içindeki boşluklar korunur.
+işlev bc_bos(c: tam32) -> mantıksal { ver c==32 veya c==9; }
+genel işlev bicim_ayir(s: metin) -> sonuç<Dizi<metin>,metin> {
+    değişken args: Dizi<metin> = [];
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n {
+        iken i<n ve bc_bos(metin_bayt(s,i) olarak tam32) { i=i+1; }
+        eğer i>=n { ver tamam(args); }
+        eğer dizi_boyut(args)>=32 { ver hata("bicimle cok arguman"); }
+        değişken q: tam32=metin_bayt(s,i) olarak tam32;
+        eğer q==34 veya q==39 {
+            i=i+1;
+            değişken bas: tam32=i;
+            iken i<n ve (metin_bayt(s,i) olarak tam32)!=q { i=i+1; }
+            eğer i>=n { ver hata("bicimle tirnak kapanisi"); }
+            dizi_ekle(args,metin_kes(s,bas,i-bas)); i=i+1;
+            eğer i<n ve değil bc_bos(metin_bayt(s,i) olarak tam32) { ver hata("bicimle tirnak siniri"); }
+        } değilse {
+            değişken bas: tam32=i;
+            iken i<n ve değil bc_bos(metin_bayt(s,i) olarak tam32) { i=i+1; }
+            dizi_ekle(args,metin_kes(s,bas,i-bas));
+        }
+    }
+    ver tamam(args);
+}
+
+genel işlev bicim_metin(s: metin,args: Dizi<metin>) -> sonuç<metin,metin> {
+    eğer metin_uzunluk(s)>512 { ver hata("bicimle bicim uzun"); }
+    değişken o: BicimOkuyucu=BicimOkuyucu {s:s,i:0};
+    değişken bas: tam32=0;
+    değişken j: tam32=0;
+    değişken sonuc: metin="";
+    iken o.i<metin_uzunluk(s) {
+        değişken c: tam32=bc_bayt(&değişken o);
+        eğer c==37 veya c==92 {
+            sonuc=metin_birlestir(sonuc,metin_kes(s,bas,o.i-bas));
+            o.i=o.i+1;
+            değişken a: tam32=bc_bayt(&değişken o);
+            eğer c==92 {
+                değişken k: tam32=bc_kacis(a);
+                eğer k==0 { ver hata("bicimle kacis"); }
+                sonuc=metin_birlestir(sonuc,kod_metin(k)); o.i=o.i+1;
+            } değilse eğer a==37 {
+                sonuc=metin_birlestir(sonuc,"%"); o.i=o.i+1;
+            } değilse {
+                eğer j>=dizi_boyut(args) { ver hata("bicimle arguman sayisi"); }
+                eşleş bc_alan(&değişken o,dizi_al(args,j)) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(m)=>{sonuc=metin_birlestir(sonuc,m);}
+                }
+                j=j+1;
+            }
+            bas=o.i;
+        } değilse { o.i=o.i+1; }
+    }
+    eğer j!=dizi_boyut(args) { ver hata("bicimle arguman sayisi"); }
+    ver tamam(metin_birlestir(sonuc,metin_kes(s,bas,o.i-bas)));
+}

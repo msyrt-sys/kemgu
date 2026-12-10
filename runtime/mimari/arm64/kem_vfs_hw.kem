@@ -1,3 +1,9 @@
+kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
+kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
+kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
+kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
+kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
+kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -10,6 +16,7 @@ kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare, pnc_satir };
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
@@ -21,7 +28,7 @@ kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar,
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan, fat_dosya_yeri };
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8 } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
@@ -34,11 +41,13 @@ kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_bel
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 kullan drivers::ag::dhcp_sunucu::{ DHCP_HAVUZ };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle };
+kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
+kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
     taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin;
-    oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>;
+    oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; kilitler: Dizi<DosyaKilidi>;
 }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
@@ -62,7 +71,7 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,cwd:"/",
-        oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[]};
+        oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {
             eşleş ab_oku(base,p.bas,1) { hata(e) => { ver hata(e); } tamam(b) => {
@@ -82,21 +91,37 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     eğer değil av_kok_sec(&değişken d,ilk) { ver hata("FAT32 kok yok"); }
     ver tamam(d);
 }
-işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal,ext3: mantıksal) -> sonuç<mantıksal,metin> {
     eğer yazilabilir ve vblk_salt_okunur() { ver hata("ext2 salt okunur"); }
     eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
     değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,0,p.bas,p.adet);
     eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
         eğer yazilabilir ve av_bayt::oku_le16(b,58)!=1 { ver hata("ext2 temiz degil"); }
-        eşleş ext2_super(b,p.adet*512) { hata(e) => { ver hata(e); } tamam(s) => {
-            eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,s,2) {
+        değişken fs: sonuç<Ext2Super,metin> = hata("ext dosya sistemi turu");
+        eğer ext3 { fs=ext3_super(b,p.adet*512); }
+        değilse { fs=ext2_super(b,p.adet*512); }
+        eşleş fs { hata(e) => { ver hata(e); } tamam(s) => {
+            değişken birim: Ext2Super=s;
+            eğer ext3 ve yazilabilir {
+                eğer s.ext3_gunluk!=0 { ver hata("ext3 gunluk temiz degil"); }
+                birim.ext3_meta=doğru; birim.ext3_gunluk=av_bayt::oku_le32(b,224);
+            }
+            eğer birim.ext3_gunluk!=0 {
+                eşleş ext3_oynat(kv_ext2_baglami(&değişken a),kv_ext2_ham_okuyucu,birim) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(ys)=>{
+                        eğer değil birim.ext3_meta { birim.ext3_yamalar=değer(ys); a.yamalar=birim.ext3_yamalar; a.blok_boyu=s.blok_boyu; }
+                    }
+                }
+            }
+            eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,birim,2) {
                 hata(e) => { ver hata(e); }
                 tamam(i) => { eğer i.kip!=0x4000 { ver hata("ext2 kok dizin degil"); } }
             }
             değişken geo: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
                 toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
             değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
-            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:değer(s),iso:hiç,fatk:hiç,yazilabilir:yazilabilir,kesik:yanlış});
+            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:geo,ext2:değer(birim),iso:hiç,fatk:hiç,yazilabilir:yazilabilir ve değil ext3,kesik:yanlış});
             kd_bag_degisti();
             ver tamam(doğru);
         } }
@@ -117,9 +142,10 @@ işlev av_iso_kur(d: &değişken KabukDisk,p: DiskBolumu,kim: BagBolum,hedef: me
 işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken ilk: tam32 = kd_bosluk(arg);
     değişken kip: metin=kd_bas(arg,ilk);
-    değişken yazilabilir: mantıksal=bm_esit(kip,"ext2-rw");
+    değişken yazilabilir: mantıksal=bm_esit(kip,"ext2-rw") veya bm_esit(kip,"ext3-meta");
+    değişken ext3: mantıksal=bm_esit(kip,"ext3") veya bm_esit(kip,"ext3-meta");
     değişken iso: mantıksal=bm_esit(kip,"iso");
-    eğer değil iso ve değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw <bolum> /mnt/<ad>"); }
+    eğer değil iso ve değil ext3 ve değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw|ext3|ext3-meta <bolum> /mnt/<ad>"); }
     değişken ornek: metin="bagla ext2 <bolum> /mnt/<ad>";
     eğer iso { ornek="bagla iso <bolum> /mnt/<ad>"; }
     değişken kalan: metin = kd_kalan(arg,ilk);
@@ -138,10 +164,15 @@ işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<man
             değişken ad: metin = bag_ad(k);
             eğer bm_esit(ad,kaynak) veya bm_esit(metin_birlestir("/diskler/",kaynak),ad) {
                 için mevcut: d.baglar {
-                    eğer mevcut.bolum.bas==p.bas ve (yazilabilir veya mevcut.yazilabilir) { ver hata("ext2 bolum zaten bagli"); }
+                    eğer mevcut.bolum.bas==p.bas {
+                        eğer yazilabilir veya mevcut.yazilabilir { ver hata("ext2 bolum zaten bagli"); }
+                        eşleş mevcut.ext2 { hiç=>{} değer(eski)=>{
+                            eğer eski.ext3_meta { ver hata("ext2 bolum zaten bagli"); }
+                        } }
+                    }
                 }
                 eğer iso { ver av_iso_kur(d,p,k,hedef); }
-                ver av_ext2_kur(d,p,k,hedef,yazilabilir);
+                ver av_ext2_kur(d,p,k,hedef,yazilabilir,ext3);
             }
         }
     } }
@@ -245,6 +276,7 @@ işlev ekran_cift_yaz(s: metin) {
     iken i<metin_uzunluk(s) { ekran_cift_bayt(metin_bayt(s,i) olarak tam32); i=i+1; }
     ekran_cift_bayt(10);
 }
+işlev ekran_cift_renkli(s: metin,renk: tam32) { ekran_cift_yaz(s); }
 işlev ekran_cift_bayt(b: tam32) {
     güvensiz {
         eğer av_cikti_adres==0 { uart_bayt(b); ver; }
@@ -1151,6 +1183,173 @@ işlev kd_gzip_dosya(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,kip: t
     } }
 }
 
+sabit AP9_AVAIL: tam64=32;
+sabit AP9_USED: tam64=48;
+sabit AP9_ISTEK: tam64=4096;
+sabit AP9_YANIT: tam64=8192;
+sabit AP9_OTURUM: tam64=12288;
+küresel değişken ap9_sahip: tam64=0;
+küresel değişken ap9_dma: tam64=0;
+küresel değişken ap9_aygit: tam64=0;
+küresel değişken ap9_sira: tam32=0;
+küresel değişken ap9_bagli: mantıksal=yanlış;
+
+işlev ap9_ilet(a: tam64,veri: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    güvensiz {
+        değişken b: tam64=ap9_dma;
+        değişken n: tam32=dizi_boyut(veri);
+        eğer b==0 veya a!=ap9_aygit veya vblk_o32(a+VM_STATUS)!=15 { ver hata("9p kuyruk kullanilamiyor"); }
+        eğer n<7 veya n>P9_ILETI_BOYU { ver hata("9p kuyruk ileti boyu"); }
+        değişken i: tam32=0;
+        iken i<n { vblk_y8(b+AP9_ISTEK+(i olarak tam64),dizi_al(veri,i)); i=i+1; }
+        vblk_y32(b+8,n);
+        değişken once: tam32=ap9_sira;
+        ap9_sira=(once+1)&65535;
+        vblk_dsb(); vblk_y16(b+AP9_AVAIL+2,ap9_sira olarak dtam16);
+        vblk_dsb(); vblk_y32(a+VM_QUEUE_NOTIFY,0);
+        değişken son: tam64=kgic_sayac()+kz_cntfrq()*2;
+        iken ((vblk_o16(b+AP9_USED+2) olarak tam32)&65535)==once ve kgic_sayac()<son { vblk_dsb(); }
+        vblk_dsb();
+        değişken hucre: tam64=b+AP9_USED+4+((once&1) olarak tam64)*8;
+        değişken boy: tam32=vblk_o32(hucre+4);
+        eğer ((vblk_o16(b+AP9_USED+2) olarak tam32)&65535)!=ap9_sira veya vblk_o32(hucre)!=0 veya boy<7 veya boy>P9_ILETI_BOYU {
+            vblk_y32(a+VM_STATUS,143);
+            ver hata("9p kuyruk tamamlanmadi");
+        }
+        vblk_y32(a+100,vblk_o32(a+96)&1);
+        değişken yanit: Dizi<dtam8> = dizi_olustur(boy);
+        i=0;
+        iken i<boy { dizi_ekle(yanit,vblk_o8(b+AP9_YANIT+(i olarak tam64))); i=i+1; }
+        ver tamam(yanit);
+    }
+}
+işlev ap9_etiket(a: tam64,etiket: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(etiket);
+    eğer n==0 veya n>254 veya n!=(vblk_o16(a+256) olarak tam32) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer vblk_o8(a+258+(i olarak tam64))!=(metin_bayt(etiket,i) olarak dtam8) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev ap9_birak() -> mantıksal {
+    güvensiz {
+        eğer ap9_sahip==0 { ver doğru; }
+        eğer değil avm_sifirla(ap9_aygit) { ver yanlış; }
+        smp_heap_iade(ap9_sahip olarak *tam8);
+        ap9_sahip=0; ap9_dma=0; ap9_aygit=0; ap9_bagli=yanlış;
+        ver doğru;
+    }
+}
+işlev ap9_kur(a: tam64) -> sonuç<mantıksal,metin> {
+    eğer değil avm_ozellik(a,1) { ver hata("9p modern virtio ozellikleri"); }
+    değişken sahip: tam64=avm_dma_al(16384);
+    eğer sahip==0 { avm_sifirla(a); ver hata("9p DMA cercevesi yok"); }
+    değişken b: tam64=(sahip+4095)&(-4096);
+    kap_sifir(b,16384);
+    vblk_y64(b,b+AP9_ISTEK); vblk_y16(b+12,1 olarak dtam16); vblk_y16(b+14,1 olarak dtam16);
+    vblk_y64(b+16,b+AP9_YANIT); vblk_y32(b+24,P9_ILETI_BOYU); vblk_y16(b+28,2 olarak dtam16);
+    vblk_y16(b+AP9_AVAIL,1 olarak dtam16);
+    güvensiz {
+        // DMA alanının sahibi sıfırlamaya kadar yalnız bu virtio kuyruğudur.
+        değişken dma: tekkez<tam64> = tekkez_olustur(sahip);
+        ap9_sahip=kullan(dma); ap9_aygit=a; ap9_dma=b; ap9_sira=0;
+    }
+    eğer değil avm_kuyruk(a,0,2,b,b+AP9_AVAIL,b+AP9_USED) { ap9_birak(); ver hata("9p virtio kuyruk boyu"); }
+    vblk_y32(a+VM_STATUS,15);
+    eşleş p9_baglan(a,ap9_ilet,0) {
+        hata(e)=>{ ap9_birak(); ver hata(e); }
+        tamam(s)=>{
+            güvensiz { değişken ptr: *P9Oturum=(b+AP9_OTURUM) olarak *P9Oturum; *ptr=s; ap9_bagli=doğru; }
+            ver tamam(doğru);
+        }
+    }
+}
+işlev ap9_bagla(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken ayr: tam32=kd_bosluk(arg);
+    eğer ayr==0 veya değil bm_esit(kd_kalan(arg,ayr),"/paylasim") { ver hata("bagla 9p <etiket> /paylasim"); }
+    güvensiz {
+        eğer ap9_bagli { ver hata("9p zaten bagli"); }
+        eğer ap9_sahip!=0 { ver hata("9p aygiti sifirlanamadi"); }
+    }
+    değişken a: tam64=avm_aygit(9,0);
+    eğer a==0 { ver hata("9p aygiti yok"); }
+    değişken etiket: metin=kd_bas(arg,ayr);
+    iken a!=0 {
+        eğer ap9_etiket(a,etiket) { ver ap9_kur(a); }
+        a=avm_aygit(9,((a-VM_TARAMA_TABAN)/512+1) olarak tam32);
+    }
+    ver hata("9p etiket bulunamadi");
+}
+işlev kd_9p_bilgi(d: &değişken KabukDisk,yol: metin,kip: tam32,zaman: tam64) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    güvensiz {
+        eğer değil ap9_bagli { ver hata("9p bagli degil"); }
+        değişken ptr: *P9Oturum=(ap9_dma+AP9_OTURUM) olarak *P9Oturum;
+        değişken oturum: P9Oturum=*ptr;
+        değişken r: sonuç<mantıksal,metin> =kd_9p_nitelik(&değişken oturum,yol,kip,zaman);
+        *ptr=oturum;
+        ver r;
+    }
+}
+işlev ap9_ayir(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer değil ap9_bagli { ver hata("9p bagli degil"); }
+        değişken ptr: *P9Oturum=(ap9_dma+AP9_OTURUM) olarak *P9Oturum;
+        değişken s: P9Oturum=*ptr;
+        p9_ayir(&değişken s); ap9_bagli=yanlış;
+    }
+    eğer kd_9p_yolu(d.cwd) { d.cwd="/"; }
+    eğer değil ap9_birak() { ver hata("9p aygiti sifirlanamadi"); }
+    ver tamam(doğru);
+}
+işlev ap9_dosya(d: &değişken KabukDisk,s: &değişken P9Oturum,cmd: metin,yol: metin,son: metin) -> sonuç<mantıksal,metin> {
+    değişken alt: metin=kd_9p_alt(yol);
+    eğer bm_esit(cmd,"yaz") {
+        değişken b: Dizi<dtam8> = [];
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(son) { dizi_ekle(b,metin_bayt(son,i) olarak dtam8); i=i+1; }
+        ver p9_yaz(s,alt,b);
+    }
+    eğer bm_esit(cmd,"sil") { ver p9_sil(s,alt); }
+    eğer bm_esit(cmd,"mv") {
+        eşleş kd_mutlak(d.cwd,son) { hata(e)=>{ ver hata(e); } tamam(hedef)=>{
+            eğer değil kd_9p_yolu(hedef) { ver hata("9p farkli baglama noktasi"); }
+            ver p9_tasi(s,alt,kd_9p_alt(hedef));
+        } }
+    }
+    eğer bm_esit(cmd,"ls") veya bm_esit(cmd,"cd") {
+        eşleş p9_liste(s,alt,4096) { hata(e)=>{ ver hata(e); } tamam(xs)=>{
+            eğer bm_esit(cmd,"cd") { d.cwd=yol; }
+            değilse {
+                için g: xs {
+                    eğer g.tur==4 { ekran_cift_yaz(metin_birlestir(g.ad,"/")); }
+                    değilse { ekran_cift_yaz(g.ad); }
+                }
+            }
+            ver tamam(doğru);
+        } }
+    }
+    eğer değil bm_esit(cmd,"cat") { ver hata("9p islemi desteklenmiyor"); }
+    eşleş p9_oku(s,alt,1048576) { hata(e)=>{ ver hata(e); } tamam(b)=>{
+        değişken i: tam32=0;
+        iken i<dizi_boyut(b) { ekran_cift_bayt(oku_u8(b,i)); i=i+1; }
+        eğer i==0 veya oku_u8(b,i-1)!=10 { ekran_cift_bayt(10); }
+        ver tamam(doğru);
+    } }
+}
+işlev ap9_komut(d: &değişken KabukDisk,cmd: metin,yol: metin,son: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer değil ap9_bagli { ver hata("9p bagli degil"); }
+        değişken ptr: *P9Oturum=(ap9_dma+AP9_OTURUM) olarak *P9Oturum;
+        değişken s: P9Oturum=*ptr;
+        değişken r: sonuç<mantıksal,metin> = ap9_dosya(d,&değişken s,cmd,yol,son);
+        *ptr=s;
+        ver r;
+    }
+}
+
 işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayir: tam32=kd_bosluk(s);
     değişken cmd: metin=kd_bas(s,ayir);
@@ -1163,12 +1362,20 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"kullanici") { ver av_kullanici(d,p,arg); }
     eğer bm_esit(cmd,"parola") { ver av_parola(d,p,arg); }
-    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
-    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru,yanlış); }
+    eğer bm_esit(cmd,"stat") veya bm_esit(cmd,"dokun") { ver kd_9p_stat(d,arg,bm_esit(cmd,"dokun"),p.arka); }
+    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,p.arka); }
     eğer bm_esit(cmd,"yonetici") { ver av_yonetici(d,p,arg); }
     eğer bm_esit(cmd,"sync") { ver kd_sync(d); }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"ayir")) { ver hata("EACCES"); }
-    eğer bm_esit(cmd,"bagla") { ver av_dosya_sistemi_bagla(d,arg); }
+    eğer bm_esit(cmd,"bagla") {
+        değişken ayr: tam32=kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,ayr),"9p") {
+            eğer p.arka { ver hata("9p on plan gerektirir"); }
+            ver ap9_bagla(kd_kalan(arg,ayr));
+        }
+        ver av_dosya_sistemi_bagla(d,arg);
+    }
     eğer bm_esit(cmd,"gzip") { ver av_gzip(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver av_gzip(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
@@ -1180,6 +1387,10 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"goster") {
         eğer p.arka { ver hata("goster on plan gerektirir"); }
         ver av_png(d,p,arg);
+    }
+    eğer bm_esit(cmd,"baslat") ve bm_esit(arg,"masaustu") {
+        eğer p.arka { ver hata("masaustu on plan gerektirir"); }
+        ver av_masaustu(p);
     }
     eğer bm_esit(cmd,"yilan") {
         eğer p.arka { ver hata("yilan on plan gerektirir"); }
@@ -1195,6 +1406,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"ayir") {
         eğer p.arka { ver hata("ayir on plan gerektirir"); }
+        eğer bm_esit(arg,"/paylasim") { ver ap9_ayir(d); }
         av_ayir(d); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
@@ -1281,7 +1493,13 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         ayir=kd_bosluk(arg); son=kd_kalan(arg,ayir); arg=kd_bas(arg,ayir);
     }
     eğer değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cat") ve değil bm_esit(cmd,"yaz") ve değil bm_esit(cmd,"mkdir") ve değil bm_esit(cmd,"rmdir") ve değil bm_esit(cmd,"cp") ve değil bm_esit(cmd,"mv") ve değil bm_esit(cmd,"sil") ve değil bm_esit(cmd,"cd") { ver hata("bilinmeyen komut"); }
-    eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => { ver kd_komut_yol(d,cmd,y,son); } }
+    eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => {
+        eğer kd_9p_yolu(y) {
+            eğer p.arka { ver hata("9p on plan gerektirir"); }
+            ver ap9_komut(d,cmd,y,son);
+        }
+        ver kd_komut_yol(d,cmd,y,son);
+    } }
 }
 işlev av_metin_komutu(ad: metin) -> mantıksal {
     ver bm_esit(ad,"wc") veya bm_esit(ad,"head") veya bm_esit(ad,"tail") veya bm_esit(ad,"sort") veya bm_esit(ad,"uniq") veya bm_esit(ad,"grep") veya bm_esit(ad,"diff");
@@ -1808,6 +2026,158 @@ işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikm
         d.esc=0; eğer yalniz { ver 27; }
     }
     ver -1;
+}
+
+// Virtio-input, olay kuyruğunda 8 baytlık Linux input olayları taşır.
+sabit AVT_ADET: tam32=32;
+sabit AVT_AVAIL: tam64=512;
+sabit AVT_USED: tam64=640;
+sabit AVT_OLAY: tam64=1024;
+sabit AVT_DURUM_DESC: tam64=1280;
+sabit AVT_DURUM_AVAIL: tam64=1408;
+sabit AVT_DURUM_USED: tam64=1472;
+küresel değişken avt_sahip: tam64=0;
+yapı AvtEksen { min: tam64; max: tam64; }
+yapı AvTablet {
+    aygit: tam64; dma: tam64; kullanilan: tam32; hazir: tam32;
+    sinir_x: AvtEksen; sinir_y: AvtEksen;
+    x: tam32; y: tam32; sol: mantıksal;
+}
+işlev avt_eksen(a: tam64,eksen: dtam8) -> AvtEksen {
+    vblk_y8(a+256,18 olarak dtam8); vblk_y8(a+257,eksen);
+    vblk_dsb();
+    eğer vblk_o8(a+258)<20 { ver AvtEksen {min:0,max:0}; }
+    ver AvtEksen {min:vblk_o32(a+264) olarak tam64,max:vblk_o32(a+268) olarak tam64};
+}
+çıplak işlev avt_birak(a: tam64) -> mantıksal {
+    eğer değil avm_sifirla(a) { ver yanlış; }
+    smp_heap_iade(avt_sahip olarak *tam8);
+    avt_sahip=0;
+    ver doğru;
+}
+işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen) -> sonuç<AvTablet,metin> {
+    eğer değil avm_ozellik(a,0) { ver hata("virtio tablet ozellikleri"); }
+    değişken sahip: tam64=avm_dma_al(4096);
+    eğer sahip==0 { avm_sifirla(a); ver hata("virtio tablet DMA yok"); }
+    değişken b: tam64=(sahip+4095)&(-4096);
+    kap_sifir(b,4096);
+    değişken i: tam64=0;
+    iken i<(AVT_ADET olarak tam64) {
+        vblk_y64(b+i*16,b+AVT_OLAY+i*8);
+        vblk_y32(b+i*16+8,8); vblk_y16(b+i*16+12,2 olarak dtam16);
+        vblk_y16(b+AVT_AVAIL+4+i*2,(i olarak tam32) olarak dtam16); i=i+1;
+    }
+    vblk_y16(b+AVT_AVAIL,1 olarak dtam16);
+    vblk_y16(b+AVT_AVAIL+2,AVT_ADET olarak dtam16);
+    güvensiz {
+        // Sıfırlama onaylanana kadar iki halkanın DMA alanı tek sahibinde kalır.
+        değişken dma: tekkez<tam64> = tekkez_olustur(sahip);
+        avt_sahip=kullan(dma);
+    }
+    eğer değil avm_kuyruk(a,0,AVT_ADET,b,b+AVT_AVAIL,b+AVT_USED) veya
+         değil avm_kuyruk(a,1,8,b+AVT_DURUM_DESC,b+AVT_DURUM_AVAIL,b+AVT_DURUM_USED) {
+        avt_birak(a); ver hata("virtio tablet kuyrugu");
+    }
+    vblk_y32(a+VM_STATUS,15);
+    vblk_dsb(); vblk_y32(a+VM_QUEUE_NOTIFY,0);
+    ver tamam(AvTablet {aygit:a,dma:b,kullanilan:0,hazir:AVT_ADET,sinir_x:x,sinir_y:y,x:0,y:0,sol:yanlış});
+}
+işlev avt_kur() -> sonuç<AvTablet,metin> {
+    güvensiz { eğer avt_sahip!=0 { ver hata("virtio tablet sifirlanamadi"); } }
+    değişken a: tam64=avm_aygit(18,0);
+    iken a!=0 {
+        değişken x: AvtEksen=avt_eksen(a,0 olarak dtam8);
+        değişken y: AvtEksen=avt_eksen(a,1 olarak dtam8);
+        eğer x.max>x.min ve y.max>y.min { ver avt_kuyruk(a,x,y); }
+        a=avm_aygit(18,((a-VM_TARAMA_TABAN)/512+1) olarak tam32);
+    }
+    ver hata("virtio tablet yok");
+}
+işlev avt_olcekle(raw: tam32,sinir: AvtEksen,boy: tam32) -> tam32 {
+    değişken v: tam64=raw olarak tam64;
+    eğer v<=sinir.min { ver 0; }
+    eğer v>=sinir.max { ver boy-1; }
+    değişken aralik: tam64=sinir.max-sinir.min;
+    ver (((v-sinir.min)*((boy-1) olarak tam64)+aralik/2)/aralik) olarak tam32;
+}
+işlev avt_olaylar(t: &değişken AvTablet,m: &değişken PencereMasa) -> tam32 {
+    değişken b: tam64=t.dma;
+    vblk_dsb();
+    değişken gelen: tam32=((vblk_o16(b+AVT_USED+2) olarak tam32)&65535);
+    değişken adet: tam32=(gelen-t.kullanilan)&65535;
+    eğer adet>AVT_ADET { ver -1; }
+    değişken yenile: tam32=0;
+    değişken i: tam32=0;
+    iken i<adet {
+        değişken hucre: tam64=b+AVT_USED+4+(((t.kullanilan+i)%AVT_ADET) olarak tam64)*8;
+        değişken id: tam32=vblk_o32(hucre);
+        eğer id<0 veya id>=AVT_ADET veya vblk_o32(hucre+4)!=8 { ver -1; }
+        değişken olay: tam64=b+AVT_OLAY+(id olarak tam64)*8;
+        değişken tur: tam32=vblk_o16(olay) olarak tam32;
+        değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
+        değişken deger: tam32=vblk_o32(olay+4);
+        eğer tur==3 {
+            eğer kod==0 { t.x=avt_olcekle(deger,t.sinir_x,m.gen); }
+            eğer kod==1 { t.y=avt_olcekle(deger,t.sinir_y,m.yuk); }
+        } değilse eğer tur==1 ve kod==272 { t.sol=deger!=0; }
+        değilse eğer tur==0 ve kod==0 {
+            eğer pnc_fare(m,t.x,t.y,t.sol) { yenile=1; }
+        }
+        vblk_y16(b+AVT_AVAIL+4+(((t.hazir+i)%AVT_ADET) olarak tam64)*2,id olarak dtam16);
+        i=i+1;
+    }
+    eğer adet>0 {
+        t.kullanilan=gelen; t.hazir=(t.hazir+adet)&65535;
+        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
+        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+    }
+    ver yenile;
+}
+işlev arf_masa_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
+    vblk_y32(taban+(x olarak tam64)*4,renk);
+    ver 0;
+}
+işlev arf_masa_icerik(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 { ver 0; }
+işlev arf_masa_ciz(taban: tam64,m: &PencereMasa) {
+    değişken y: tam32=0;
+    iken y<m.yuk {
+        pnc_satir(m,y,taban+(y olarak tam64)*ARF_SATIR,arf_masa_piksel,0,arf_masa_icerik);
+        y=y+1;
+    }
+    vblk_dsb();
+}
+işlev av_masa_yurut(p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64) -> sonuç<mantıksal,metin> {
+    değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,ARF_YUKSEKLIK olarak tam32);
+    pnc_ac(&değişken m,1,64,64,272,160); pnc_ac(&değişken m,2,192,128,272,160);
+    değişken tus: AvMedyaTusu=AvMedyaTusu {esc:0,son:0,cr:p.cr};
+    değişken uart: tam64=kmmu_uart_taban();
+    değişken gecikme: tam64=kz_cntfrq()/20;
+    uart_satir("MASAUSTU HAZIR");
+    arf_masa_ciz(fb,&m);
+    iken doğru {
+        değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
+        eğer c==27 veya c==113 veya c==81 { p.cr=tus.cr; ver tamam(doğru); }
+        değişken olay: tam32=avt_olaylar(t,&değişken m);
+        eğer olay<0 { ver hata("virtio tablet yaniti"); }
+        eğer olay>0 { arf_masa_ciz(fb,&m); }
+        av_ag_bosta(p);
+    }
+    ver tamam(doğru);
+}
+işlev av_masaustu(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    değişken fb: tam64=0;
+    güvensiz {
+        eğer arf_adres==0 { ver hata("ramfb yok"); }
+        değişken e: *ArfEkran=arf_adres olarak *ArfEkran; fb=(*e).taban;
+    }
+    eşleş avt_kur() { hata(e)=>{ver hata(e);} tamam(tablet)=>{
+        değişken t: AvTablet=tablet;
+        değişken sonuc: sonuç<mantıksal,metin> = av_masa_yurut(p,&değişken t,fb);
+        arf_grafik_temizle();
+        eğer değil avt_birak(t.aygit) { ver hata("virtio tablet sifirlanamadi"); }
+        ver sonuc;
+    } }
 }
 
 işlev arf_png_ciz(b: PngResim) { güvensiz {

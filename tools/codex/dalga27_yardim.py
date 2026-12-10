@@ -1,13 +1,11 @@
 """Kullanıcı kılavuzundaki komut tablosundan KEMGU yardım modülünü üretir."""
 import argparse
 import html
-from hashlib import sha256
 from pathlib import Path
 import re
 
 KOK = Path(__file__).resolve().parents[2]
 KILAVUZ = KOK / 'belgeler/KEMGU_OS_Kullanici_Kilavuzu.md'
-HEDEF = KOK / 'test/ornekler/kem_os_kabuk_yardim.kem'
 VERI = KOK / 'boot/kabuk_yardim.dat'
 
 
@@ -35,22 +33,19 @@ def uret(kayitlar):
             if '\0' in alan:
                 raise ValueError('Kabuk yardım alanı NUL içeriyor')
             veri.extend(alan.encode()+b'\0')
-    metin = ('// Kullanıcı kılavuzundan üretilir. tools/codex/dalga27_yardim.py --yaz\n'
-             f'// Konuk metni SHA-256 {sha256(veri).hexdigest()}\n'
-             f'genel sabit KABUK_YARDIM_ADEDI: tam32 = {len(kayitlar)};\n')
-    return metin, veri
+    # Boş komut adı gömülü tablonun sonunu işaretler.
+    veri.append(0)
+    return veri
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--yaz', action='store_true')
     a = p.parse_args()
-    metin, veri = uret(tablo())
+    veri = uret(tablo())
     if a.yaz:
-        HEDEF.write_text(metin, encoding='utf-8')
         VERI.write_bytes(veri)
-    elif (not HEDEF.is_file() or HEDEF.read_text(encoding='utf-8') != metin or
-          not VERI.is_file() or VERI.read_bytes() != veri):
+    elif not VERI.is_file() or VERI.read_bytes() != veri:
         raise SystemExit('Kabuk yardım modülü kılavuzdan farklı')
     else:
         print('Kabuk yardım modülü kılavuzla eşit')

@@ -1,0 +1,175 @@
+// Her EL0 görevi kendi sayfalarını ve kendi soket/yol tanımlayıcılarını kullanır.
+çıplak işlev kul_a15_yaz(a: tam64,v: tam64) { değişken p: *tam64=a olarak *tam64; *p=v; }
+çıplak işlev kul_a15_oku(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
+çıplak işlev kul_a15_yuva(pid: tam64) -> tam64 {
+    değişken s: tam64=kul_sis_soket(2);
+    eğer s<0 veya kul_sis_baglan_dinle(s,8999+pid,0)!=0 { ver -1; }
+    ver s;
+}
+çıplak işlev kul_a15_gonder(s: tam64,pid: tam64,v: tam64) -> mantıksal {
+    değişken p: tam64=KAP_OZEL+128;
+    kul_a15_yaz(p,p+40); kul_a15_yaz(p+8,1);
+    kul_a15_yaz(p+16,2130706433); kul_a15_yaz(p+24,8999+pid); kul_a15_yaz(p+40,v);
+    değişken i: tam64=0;
+    iken i<100 {
+        değişken r: tam64=kul_sis_udp_gonder_hedef(s,p,p+16);
+        eğer r==1 { ver doğru; }
+        eğer r!= -111 ve r!= -11 { ver yanlış; }
+        kul_sis_bekle_coklu(0,0,10); i=i+1;
+    }
+    ver yanlış;
+}
+çıplak işlev kul_a15_al(s: tam64,v: tam64) -> mantıksal {
+    değişken p: tam64=KAP_OZEL+128;
+    kul_a15_yaz(p+64,s); kul_a15_yaz(p+72,1);
+    eğer kul_sis_bekle_coklu(p+64,1,2000)!=1 { ver yanlış; }
+    kul_a15_yaz(p,p+40); kul_a15_yaz(p+8,1); kul_a15_yaz(p+40,0);
+    ver kul_sis_udp_al_kaynak(s,p,p+16)==1 ve kul_a15_oku(p+40)==v;
+}
+çıplak işlev kul_a15_bitti(pid: tam64) -> mantıksal {
+    değişken i: tam64=0;
+    iken i<100 {
+        eğer kul_kap_svc(14,pid,0)==1 { ver doğru; }
+        kul_sis_bekle_coklu(0,0,10); i=i+1;
+    }
+    ver yanlış;
+}
+çıplak işlev kul_a15_kilit(pid: tam64) -> tam64 {
+    değişken s: tam64=kul_a15_yuva(pid);
+    eğer s<0 { ver 1; }
+    değişken p: tam64=KAP_OZEL;
+    // İki yol farklı adlarla aynı ext2 inode’una ulaşır.
+    eğer pid==1 {
+        kul_a15_yaz(p+0,0x636f6c2f746e6d2f);
+        kul_a15_yaz(p+8,0x6b6174726f2f736b);
+        kul_a15_yaz(p+16,0x7478742e);
+    } değilse {
+        kul_a15_yaz(p+0,0x636f6c2f746e6d2f);
+        kul_a15_yaz(p+8,0x636e696b692f736b);
+        kul_a15_yaz(p+16,0x7478742e69);
+    }
+    değişken fd: tam64=kul_sis_ac(p,0);
+    eğer fd<0 veya kul_sis_kilitle(fd,3)!= -22 { ver 2; }
+    eğer pid==1 {
+        eğer kul_sis_kilitle(fd,1)!=0 veya değil kul_a15_gonder(s,2,1) veya değil kul_a15_al(s,2) { ver 3; }
+        eğer kul_sis_kilitle(fd,2)!=0 veya değil kul_a15_gonder(s,2,3) veya değil kul_a15_al(s,4) { ver 4; }
+        eğer kul_sis_kapat(fd)!=0 veya değil kul_a15_gonder(s,2,5) veya değil kul_a15_al(s,6) { ver 5; }
+        eğer değil kul_a15_bitti(2) { ver 6; }
+        fd=kul_sis_ac(p,0);
+        eğer fd<0 veya kul_sis_kilitle(fd,2)!=0 veya kul_sis_kapat(fd)!=0 { ver 7; }
+    } değilse {
+        eğer değil kul_a15_al(s,1) veya kul_sis_kilitle(fd,1)!=0 veya kul_sis_kilitle(fd,2)!= -11 { ver 8; }
+        eğer kul_sis_kilitle(fd,0)!=0 veya değil kul_a15_gonder(s,1,2) veya değil kul_a15_al(s,3) { ver 9; }
+        eğer kul_sis_kilitle(fd,1)!= -11 veya değil kul_a15_gonder(s,1,4) veya değil kul_a15_al(s,5) { ver 10; }
+        eğer kul_sis_kilitle(fd,2)!=0 veya değil kul_a15_gonder(s,1,6) { ver 11; }
+        // Süreç çıkışı elde kalan özel kilidi bırakır.
+    }
+    ver 0;
+}
+çıplak işlev kul_a15_isleyici(kod: tam64) {
+    kul_a15_yaz(KAP_OZEL+512,kod);
+}
+çıplak işlev kul_a15_kosucu(kod: tam64,adr: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x16, $1
+mov x0, $0
+blr x16
+mov x12, #777
+mov x8, #97
+svc #0
+brk #0"# girdi("r",kod) girdi("r",adr)
+bozulan("~{x0}") bozulan("~{x8}") bozulan("~{x12}") bozulan("~{x16}") bozulan("~{x30}") bozulan("~{memory}") } }
+}
+çıplak işlev kul_a15_adres(kosucu: mantıksal) -> tam64 {
+    değişken sonuc: tam64=0;
+    eğer kosucu {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_a15_kosucu
+add $0, $0, :lo12:kul_a15_kosucu"# çıktı("=r",&sonuc) } }
+    } değilse {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_a15_isleyici
+add $0, $0, :lo12:kul_a15_isleyici"# çıktı("=r",&sonuc) } }
+    }
+    ver sonuc;
+}
+çıplak işlev kul_a15_cerceve() -> tam64 {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, xzr
+mov x1, xzr
+mov x2, #1200
+mov x8, #85
+mov x12, #291
+svc #0
+cmp x12, #291
+b.eq 1f
+mov x0, #-999
+1:
+mov $0, x0"# çıktı("=&r",&sonuc) bozulan("~{x0}") bozulan("~{x1}")
+bozulan("~{x2}") bozulan("~{x8}") bozulan("~{x12}") bozulan("~{cc}") bozulan("~{memory}") } }
+    ver sonuc;
+}
+çıplak işlev kul_a15_sinyal(pid: tam64) -> tam64 {
+    değişken s: tam64=kul_a15_yuva(pid);
+    eğer s<0 { ver 20; }
+    eğer pid==1 {
+        değişken fn: tam64=kul_a15_adres(yanlış); değişken kos: tam64=kul_a15_adres(doğru);
+        eğer kul_sis_sinyal_kaydet(10,KAP_OZEL,kos)!= -14 veya kul_sis_sinyal_kaydet(19,fn,kos)!= -22 { ver 21; }
+        eğer kul_sis_sinyal_kaydet(10,fn,kos)!=0 veya değil kul_a15_gonder(s,2,1) { ver 22; }
+        eğer kul_a15_cerceve()!= -4 veya kul_a15_oku(KAP_OZEL+512)!=10 veya kul_sis_sinyal_don()!= -22 { ver 23; }
+        eğer değil kul_a15_gonder(s,2,2) { ver 24; }
+        değişken bas: tam64=kul_kap_svc(10,0,0);
+        eğer kul_sis_bekle_coklu(0,0,600)!= -4 veya kul_kap_svc(10,0,0)-bas<9 { ver 25; }
+        eğer değil kul_a15_gonder(s,2,3) { ver 26; }
+        kul_sis_bekle_coklu(0,0,1200);
+        ver 27;
+    }
+    eğer değil kul_a15_al(s,1) { ver 28; }
+    kul_sis_bekle_coklu(0,0,60);
+    eğer kul_sis_sinyal_gonder(17,10)!= -3 veya kul_sis_sinyal_gonder(1,10)!=0 { ver 29; }
+    eğer değil kul_a15_al(s,2) { ver 30; }
+    kul_sis_bekle_coklu(0,0,40);
+    eğer kul_sis_sinyal_gonder(1,19)!=0 { ver 31; }
+    kul_sis_bekle_coklu(0,0,140);
+    eğer kul_sis_sinyal_gonder(1,18)!=0 veya değil kul_a15_al(s,3) { ver 32; }
+    eğer kul_sis_sinyal_gonder(1,15)!=0 veya değil kul_a15_bitti(1) veya kul_sis_sinyal_gonder(1,10)!= -3 { ver 33; }
+    ver 0;
+}
+çıplak işlev kul_a15_kilit_main(p: tam64,n: tam64) { kul_kap_svc(13,kul_a15_kilit(p),0); }
+çıplak işlev kul_a15_sinyal_main(p: tam64,n: tam64) { kul_kap_svc(13,kul_a15_sinyal(p),0); }
+çıplak işlev a15_giris(sinyal: mantıksal) -> tam64 {
+    değişken a: tam64=0;
+    eğer sinyal {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_a15_sinyal_main
+add $0, $0, :lo12:kul_a15_sinyal_main"# çıktı("=r",&a) } }
+    } değilse {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_a15_kilit_main
+add $0, $0, :lo12:kul_a15_kilit_main"# çıktı("=r",&a) } }
+    }
+    ver a;
+}
+işlev a15_sonuc(giris: tam64,ad: metin) -> tam32 {
+    değişken d: tam64=kap_kos(giris,2,1);
+    eğer d==0 { ver 1; }
+    değişken x: tam64=kg_oku64(d+KAP_KAYIT+40);
+    değişken y: tam64=kg_oku64(d+KAP_KAYIT+KAP_BOY+40);
+    uart_satir(metin_birlestir(metin_birlestir(ad,tam_metin(x)),metin_birlestir(" ",tam_metin(y))));
+    kap_iade(d);
+    ver 0;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    değişken a: tam64=vblk_bul();
+    eğer a==0 veya vblk_kur(a)!=0 { ver 1; }
+    eşleş av_bagla(a) { hata(e)=>{uart_satir(e);} tamam(disk)=>{
+        değişken k: KabukDisk=disk;
+        eşleş av_dosya_sistemi_bagla(&değişken k,"ext2-rw virtio0p3 /mnt/locks") {
+            hata(e)=>{uart_satir(e); ver 1;}
+            tamam(v)=>{}
+        }
+        güvensiz { değişken p: *KabukDisk=(&k) olarak *KabukDisk; av_bagli_disk=p olarak tam64; }
+        değişken x: tam32=a15_sonuc(a15_giris(yanlış),"ARM KILIT ");
+        değişken y: tam32=a15_sonuc(a15_giris(doğru),"ARM SINYAL ");
+        güvensiz { av_bagli_disk=0; }
+        uart_satir("ARM PARITE SON");
+        ver x+y;
+    } }
+    ver 1;
+}

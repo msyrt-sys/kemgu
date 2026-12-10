@@ -1,0 +1,23 @@
+// Var olan dosya akışı ABI'si üzerinden şifreli bölümde bayt kopyala.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=4 { ver 2; }
+    değişken n: tam64=kag_sayi(sis_argv(argv,3),65536);
+    eğer n<1 veya n>65536 { ver 3; }
+    değişken buf: tam64=kag_ayir(4096);
+    eğer buf==0 { ver 4; }
+    değişken kaynak: tam64=sis_ac(sis_argv(argv,1),0);
+    eğer kaynak<0 veya sis_dosya_akis(kaynak,1,n)<0 { ver 5; }
+    değişken hedef: tam64=sis_ac(sis_argv(argv,2),3);
+    eğer hedef<0 veya sis_dosya_akis(hedef,2,n)<0 { ver 6; }
+    değişken kalan: tam64=n;
+    iken kalan>0 {
+        değişken boy: tam64=kalan;
+        eğer boy>4096 { boy=4096; }
+        eğer sis_oku(kaynak,buf,boy)!=boy veya kag_hepsini_yaz(hedef,buf,boy)!=boy { ver 7; }
+        kalan=kalan-boy;
+    }
+    eğer sis_dosya_akis(hedef,3,0)<0 { ver 8; }
+    sis_kapat(hedef);
+    sis_kapat(kaynak);
+    ver 0;
+}
