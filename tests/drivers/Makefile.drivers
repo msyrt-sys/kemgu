@@ -722,3 +722,14 @@ calistir_dalga35_http:
 
 _calistir_dalga35_http: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh http
+
+.PHONY: calistir_dalga35_bag _calistir_dalga35_bag
+calistir_dalga35_bag:
+	+@if command -v debugfs >/dev/null && command -v e2fsck >/dev/null && command -v mke2fs >/dev/null && command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_bag; \
+	else \
+		echo 'ATLANDI (e2fsprogs, QEMU veya OVMF yok): ext2 sembolik bağ'; \
+	fi
+
+_calistir_dalga35_bag: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh bag

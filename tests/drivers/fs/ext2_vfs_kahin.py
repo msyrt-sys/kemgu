@@ -40,7 +40,7 @@ def main(w):
         c.run('cat uzun', beklenen)
         c.run('cat ust', b'disk\n')
         c.run('cat yanlis', b'HATA bulunamadi\n')
-        c.run('cat dongu', b'HATA ext2 baglanti dongusu veya siniri\n')
+        c.run('cat dongu', b'HATA ELOOP\n')
         c.run('yaz konuk.txt degisti', b'HATA ext2 salt okunur\n')
         c.run('echo degisti > konuk.txt', b'HATA yonlendirme -30\n')
         c.run('cat konuk.txt', beklenen)

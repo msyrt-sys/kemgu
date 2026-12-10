@@ -39,3 +39,11 @@ sorgusundan önce doldu. Her konuk akışına ayrı bağlantı açan kipte
 kâhin beş DNS isteğini saydı. Yarım gövdede `nc` üzerinden uzak EOF
 konuğa hemen görünmeyebildiğinden, süre dolduğunda alınmış baytların
 bulunması eksik yanıt olarak raporlanır.
+
+## ARM ext2 regresyon imajı
+
+ARM kabuğu ikinci bölümü açılışta `/ev` olarak bağladığı için eski
+kâhinin ikinci bölümdeki hatalı süper blok isteği daha önceki
+"bölüm zaten bağlı" denetimine takıldı. Aynı FAT32 içeriği boş bir
+dördüncü GPT bölümüne konuldu. Bu bölümde ext2 imza reddi ve üçüncü
+bölümdeki sembolik bağ okumaları iki derleyicide doğrulandı.

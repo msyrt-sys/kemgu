@@ -58,8 +58,8 @@ kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
-kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
-kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
+kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin, ext2_yol_sec };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 kullan drivers::fs::ext2_degisim::{ ext2_buyut };
 kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, ext3_imza_bayti };
@@ -7558,6 +7558,21 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(kd_bas(arg,yer),"--renk") { renkli=doğru; arg=kd_kalan(arg,yer); }
     }
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
+    eğer bm_esit(cmd,"bag") {
+        değişken n: tam32 = kd_bosluk(arg);
+        değişken kalan: metin = kd_kalan(arg,n);
+        değişken ayr: tam32 = kd_bosluk(kalan);
+        değişken ad: metin = kd_kalan(kalan,ayr);
+        eğer değil bm_esit(kd_bas(arg,n),"-s") veya ayr==0 veya metin_uzunluk(ad)==0 { ver hata("bag -s <hedef> <ad>"); }
+        ver kv_sembolik_bag(d,kd_bas(kalan,ayr),ad);
+    }
+    eğer bm_esit(cmd,"okubag") {
+        eğer metin_uzunluk(arg)==0 { ver hata("okubag <ad>"); }
+        eşleş kv_sembolik_oku(d,arg) {
+            hata(e) => { ver hata(e); }
+            tamam(hedef) => { ekran_cift_yaz(hedef); ver tamam(doğru); }
+        }
+    }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,n),"9p") { ver kd_9p_bagla(kd_kalan(arg,n)); }

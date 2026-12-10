@@ -788,6 +788,20 @@ yaz /mnt/veri/alt/eski.txt kisa
 cat /mnt/veri/alt/eski.txt
 ```
 
+x86'da `bag -s` yazılabilir ext2 bölümünde sembolik bağ oluşturur.
+`okubag` bağın sakladığı yolu gösterir. `cat` yolu izler. Göreli hedef
+bağın dizinine, `/` ile başlayan hedef aynı ext2 bölümünün köküne göre
+çözülür. 16 bağdan sonra çözüm `ELOOP` ile durur.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bag_kahin.py -->
+```text
+bagla ext2-rw sata0p1 /mnt/veri
+cd /mnt/veri
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
 ARM örneğinde üçüncü virtio bölümü açılır ve göreli sembolik
 bağlantı izlenir.
 
@@ -2006,6 +2020,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur (x86). |
+| `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır (x86). |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |

@@ -67,3 +67,19 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   bağlantı sayısı 1/0/0 yerine 1/1/1 oldu. İki derleyici de kırmızı.
   Kayıtlar `build/dalga35-http-son.log`, `build/dalga35-http-ipv6.log`
   ve `build/dalga35-sabotaj-4-*.log`.
+
+## 5. ext2 sembolik bağlar
+
+- `bag -s` yazılabilir ext2 üzerinde kısa hedefi inode'a, uzun hedefi
+  veri bloklarına yazar. `okubag` son bağlantıyı izlemeden hedefi döndürür.
+  `cat` bileşenleri izler ve 16 bağ sınırında `ELOOP` verir. Aynı durum
+  `ac` sistem çağrısında `-40` olarak doğrulandı.
+- C ve öz derleyici ile x86 QEMU; kısa, bloklu, mutlak, asılı ve döngülü
+  bağları sınadı. `debugfs` hedefleri doğruladı, `e2fsck -fn` iki diskte
+  de rc=0. x86 salt okuma ve ARM ext2 okuma kapıları da geçti.
+- Sabotaj: `okubag` son bağlantıyı da izleyince iki derleyicide ilk
+  hedef yerine `HATA sembolik bag degil` geldi. Kayıtlar
+  `build/dalga35-bag-son.log`, `build/dalga35-sabotaj-5.log` ve
+  `build/dalga35-ext2-arm-tekrar.log`.
+- 4. bölümün geniş HTTP regresyonu da iki derleyicide geçti. Kayıt
+  `build/dalga35-http-regresyon.log`.

@@ -186,6 +186,44 @@ işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Sup
         ver kv_ext2_bitis(d,y,k,r);
     } }
 }
+işlev kv_sembolik_bag(d: &değişken KabukDisk,hedef: metin,ad: metin) -> sonuç<mantıksal,metin> {
+    değişken mutlak: metin="";
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(v) => { mutlak=v; } }
+    eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+        değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+        eşleş k.ext2 { hiç => { ver hata("sembolik bag icin ext2 gerekli"); } değer(s) => {
+            eşleş kd_yazma_izni(d,y) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eğer s.ext3_meta { ver hata("ext3-meta dizin degisikligi yazilamaz"); }
+            değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+            eşleş kv_ext2_ebeveyn_izin(&değişken a,s,y.yol,yanlış) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                değişken r: sonuç<mantıksal,metin> = ext2_dizin_isle_sahip(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
+                    kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::SembolikBag(hedef),kv_ext2_zaman(),kv_kimlik(d));
+                ver kv_ext2_bitis(d,y,k,r);
+            } }
+        } }
+    } }
+}
+işlev kv_sembolik_oku(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin> {
+    değişken mutlak: metin="";
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(v) => { mutlak=v; } }
+    eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+        eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
+        değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+        eşleş k.ext2 { hiç => { ver hata("sembolik bag icin ext2 gerekli"); } değer(s) => {
+            değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+            değişken alan: tam64 = kv_ext2_baglami(&değişken a);
+            eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                eşleş ext2_yol_sec(alan,kv_ext2_okuyucu,s,xs,kv_kimlik(d),yanlış) { hata(e) => { ver hata(e); } tamam(no) => {
+                    eşleş ext2_inode_oku(alan,kv_ext2_okuyucu,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
+                        eğer i.kip!=0xa000 { ver hata("sembolik bag degil"); }
+                        ver ext2_baglanti(alan,kv_ext2_okuyucu,s,i);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
 işlev kv_ext2_bitis(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
     eşleş r {
         hata(e) => {
@@ -503,6 +541,7 @@ sabit KSV_FD_AZAMI: tam32 = 16;
 
 işlev ksv_hata(e: metin) -> tam64 {
     eğer bm_esit(e,"EACCES") { ver -13; }
+    eğer bm_esit(e,"ELOOP") { ver -40; }
     eğer bm_esit(e,"bulunamadi") veya bm_esit(e,"baglama bulunamadi") { ver 0-KX_HATA_NOENT; }
     eğer bm_esit(e,"dosya degil") { ver 0-KX_HATA_ISDIR; }
     eğer bm_esit(e,"uzun bilesen") { ver 0-36; }

@@ -2,13 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source test/calisma_dizini.sh
-export PYTHONPATH=tests/qemu:tools${PYTHONPATH:+:$PYTHONPATH}
+export PYTHONPATH=tests/qemu:tests/drivers/fs:tools${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONDONTWRITEBYTECODE=1
 
 senaryo=${1:?Dalga 35 kâhini gerekli}
 shift
 case "$senaryo" in
     dns) programlar=() ;;
+    bag) programlar=(echo) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
 esac
