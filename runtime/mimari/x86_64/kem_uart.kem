@@ -57,6 +57,7 @@ küresel değişken kgun_bas: tam64 = 0;
 küresel değişken kgun_adet: tam64 = 0;
 küresel değişken kgun_dusen: tam64 = 0;
 küresel değişken kgun_uzun: mantıksal = yanlış;
+küresel değişken kgun_donuk: mantıksal = yanlış;
 çıplak işlev kgun_kur(adres: tam64) { kgun_adres=adres; }
 // Her seri bayta iki düzey biti eşlik eder. Sıfır genel konsol çıktısıdır.
 çıplak işlev kgun_duzey_yaz(i: tam64,duzey: tam32) {
@@ -82,7 +83,7 @@ küresel değişken kgun_uzun: mantıksal = yanlış;
     ver (*p) olarak tam32;
 }
 çıplak işlev kgun_ekle(b: tam32) {
-    eğer kgun_adres == 0 { ver; }
+    eğer kgun_adres == 0 veya kgun_donuk { ver; }
     eğer kgun_uzun {
         eğer b == 10 { kgun_uzun=yanlış; }
         ver;
