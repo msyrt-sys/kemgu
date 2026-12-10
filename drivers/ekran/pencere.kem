@@ -88,8 +88,8 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
     m.fare_x=fx; m.fare_y=fy;
     değişken basildi: mantıksal=sol ve değil m.once_sol;
     m.once_sol=sol;
-    eğer değil sol { m.suruklenen=-1; ver yenile; }
     eğer m.suruklenen>=0 {
+        // Bırakma olayı son hareketi de taşıyabilir. Önce konumu uygula.
         değişken i: tam32=pnc_ara(m.pencereler,m.suruklenen);
         eğer i<0 { m.suruklenen=-1; ver yenile; }
         değişken p: Pencere=dizi_al(m.pencereler,i);
@@ -101,6 +101,7 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
             p.y=pnc_sinir(fy-m.tut_y,m.yuk-p.yuk);
         }
         dizi_yaz(m.pencereler,i,p);
+        eğer değil sol { m.suruklenen=-1; }
         ver yenile;
     }
     eğer değil basildi { ver yenile; }

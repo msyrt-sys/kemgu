@@ -226,6 +226,19 @@ def pencere_kos(c, *, ag_adi=None):
     ekran(c, (a, (2, 192, 128, 64, 48)), 2, (110, 90), 'asgari boyuta küçültme')
     git(c, 458, 282)
     ekran(c, (a, b), 2, (458, 282), 'başlangıç boyutuna dönüş')
+    # Tek HID raporu hem hareketi hem düğmenin bırakılmasını taşıyabilir.
+    c.q.call('input-send-event', {'events': [
+        {'type': 'rel', 'data': {'axis': 'x', 'value': 20}},
+        {'type': 'rel', 'data': {'axis': 'y', 'value': 12}},
+        {'type': 'btn', 'data': {'button': 'left', 'down': False}},
+    ]})
+    ekran(c, (a, (2, 192, 128, 292, 172)), 2, (478, 294), 'bırakma raporunun son boyutu')
+    git(c, 487, 301)
+    ekran(c, (a, (2, 192, 128, 292, 172)), 2, (487, 301), 'bıraktıktan sonra boyut sabit')
+    git(c, 478, 294)
+    dugme(c, True)
+    git(c, 458, 282)
+    ekran(c, (a, b), 2, (458, 282), 'ikinci boyutlandırma')
     dugme(c, False)
     git(c, 112, 109)
     dugme(c, True)

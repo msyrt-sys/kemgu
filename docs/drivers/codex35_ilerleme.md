@@ -160,3 +160,9 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Kayıtlar `build/dalga35-ara-takim-10.log`,
   `build/dalga35-ara-takim-10-zaman.tsv` ve
   `build/dalga35-ara-takim-10-rapor.txt`.
+
+## 11. Pencere odağı ve boyutlandırma
+
+- Köşe tutamacı pencereyi öne alıyor. Fareyi bırakma ile gelen hareket aynı HID raporunda gelirse son boyut da ekrana yansıyor.
+- `calistir_dalga33_x86 DALGA33_X86=pencere` C ve self-host üzerinde QMP görüntülerini bağımsız piksel modeliyle karşılaştırdı. Sınır, asgari boyut, odak, birleşik bırakma raporu ve bıraktıktan sonra boyutun sabit kalması doğrulandı.
+- Sabotajda bırakma hareketini atlayan önceki yordam, her iki derleyicide 292×172 piksel beklenen aşamada kırmızı. Günlükler `build/dalga35-pencere.log` ve `build/dalga35-sabotaj-11-son.log`.

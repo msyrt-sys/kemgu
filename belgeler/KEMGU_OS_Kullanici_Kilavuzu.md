@@ -1240,7 +1240,8 @@ x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
 kırmızı düğmeyle kapatın. Sağ alt köşedeki iki çizgiyi sürükleyerek
 pencereyi boyutlandırın. Pencere bu hareket sırasında öne gelir ve
-masaüstü sınırları içinde kalır. `Esc` kabuğa döner.
+masaüstü sınırları içinde kalır. Fareyi bırakırken yapılan son hareket
+da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
