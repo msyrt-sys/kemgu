@@ -83,3 +83,15 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   `build/dalga35-ext2-arm-tekrar.log`.
 - 4. bölümün geniş HTTP regresyonu da iki derleyicide geçti. Kayıt
   `build/dalga35-http-regresyon.log`.
+
+## Ara tam takım 5
+
+- `make -k -j10 --output-sync=target test_tumu_olcum`, `887eff25`
+  üzerinde 19 dk 52 sn, 241/241 kapı, `rc=0`.
+- Disk denetimi sonunda sıfır geçici dizin ve sıfır yeni kalıntı.
+  İlk beş bölümün 43 tanı dizini `build/dalga35-tani/bolum-1-5/`
+  altında arşivlendi. `calistir_bm_x86_belge15` süre bütçesi uyarısı
+  152,548 sn / 142 sn, kapı sonucu yeşil. Sürücü lint'i geçti.
+- Kayıtlar `build/dalga35-ara-takim-5.log`,
+  `build/dalga35-ara-takim-5-zaman.tsv` ve
+  `build/dalga35-ara-takim-5-rapor.txt`.
