@@ -683,3 +683,10 @@ _test_dalga34_birim: $(BUILD)/codegen$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_ru
 	@rc=0; for dosya in $(DALGA34_BIRIM); do \
 		bash otomasyon/chatgpt/dogrula.sh "tests/drivers/$${dosya}_test.kem" || rc=1; \
 	done; exit $$rc
+
+.PHONY: calistir_dalga35_omur _calistir_dalga35_omur
+calistir_dalga35_omur:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_omur
+
+_calistir_dalga35_omur: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga26_omur.sh --kip dosya --adet 1000 --tur-butcesi 4096

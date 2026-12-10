@@ -31,9 +31,18 @@ işlev om_tcp(dinle: tam64,p: tam64) -> tam64 {
     eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 37; }
     ver 0;
 }
+işlev om_ornek(n: tam64,p: tam64) -> tam64 {
+    kag_satir(metin_birlestir("OMUR ORNEK ",tam_metin(n)));
+    iken doğru {
+        eğer sis_tus_bekle(p)<0 { ver 1; }
+        eğer sis_alan(p,0)==57 ve sis_alan(p,2)!=0 { ver 0; }
+    }
+    ver 1;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"cocuk") { ver 0; }
-    eğer argc!=4 { ver 2; }
+    eğer argc!=4 ve argc!=5 { ver 2; }
+    değişken ornekle: mantıksal=argc==5 ve kag_esit(sis_argv(argv,4),"ornekle");
     değişken kip: metin=sis_argv(argv,1);
     değişken n: tam64=kag_sayi(sis_argv(argv,2),1000);
     değişken hedef: metin=sis_argv(argv,3);
@@ -53,6 +62,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         değilse eğer l>=0 { r=om_tcp(l,p); }
         eğer r!=0 { kag_satir(metin_birlestir("OMUR HATA ",tam_metin(i))); ver r; }
         i=i+1;
+        eğer ornekle ve (i==10 veya i==40) ve om_ornek(i,p)!=0 { ver 40; }
         eğer i%100==0 { kag_satir(metin_birlestir("OMUR ILERLEME ",tam_metin(i))); }
         // Sekiz girişli TCP tablosunda dört saniyelik TIME_WAIT doğal olarak dolar.
         eğer l>=0 ve i<n ve sis_uyu(550)!=0 { ver 39; }

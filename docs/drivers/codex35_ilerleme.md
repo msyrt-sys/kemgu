@@ -1,0 +1,25 @@
+# Dalga 35 ilerleme kaydı
+
+Dal `codex/dalga35`. Görev başlangıcı `f7a27e5d`. Test ağları yerel QEMU
+sanal ağı ve `127.0.0.1` ile sınırlıdır.
+
+## 1. Tek uzun x86 FAT32 sürecinde heap
+
+- FAT32 çağrıları geçici bölge kullanıyor. Süreç bağlamı planlayıcı
+  yuvasında, açık yol metni tanıtıcıyla birlikte yaşar. Blok önbelleği
+  kalıcı tamponları yeniden kullanır.
+- 256 MiB QEMU konuğunda aynı PID ile 1.000 tur tamamlandı. Tur 10 ile
+  tur 40 arasında C derleyicili konukta 1.689.168 → 1.689.168 bayt ve
+  öz derleyicili konukta 2.082.864 → 2.082.864 bayt ölçüldü. Çalışma
+  süreleri 50,46 ve 72,57 sn. İki imajda `fsck.fat` rc=0. Her tur
+  dosyayı silip yeniden açmayı denedi ve `-2` doğrulandı.
+- Sabotaj: derlenen kopyada çağrı tahsisleri yeniden kabuk bölgesine
+  yönlendirildi. İki konukta da 279.825 bayt/tur büyüme ölçüldü ve
+  4.096 bayt/tur sınırı aşıldı. Sabotaj ayrı derleme girdisindeydi.
+- İki derleyicili önbellek birim testi ve T045 geçti. Derleme ölçümünde
+  kabuk için en yüksek RSS 219.956 KiB. Kayıtlar
+  `build/dalga35-omur-1000.log`, `build/dalga35-sabotaj-1.log` ve
+  `build/dalga35-kapilar-1.log`.
+- `calistir_bm_x86_dosyalar`, `calistir_bm_x86_boru`,
+  `calistir_bm_x86_ramdisk` ve `calistir_bm_x86_kabuk_tahliye` geçti.
+  Kayıt `build/dalga35-regresyon-1.log`.

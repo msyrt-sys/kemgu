@@ -1671,7 +1671,12 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                 eğer cok ve ks_durum(y)==KXS_HAZIR { kzs_hazirla(y); }
                 eğer (değil cok ve ks_durum(y)==KXS_HAZIR) veya (cok ve ipi_oku(kzs_is(y))==3) {
                     b.x=*x; b.h=*h; b.tr=*tr;
-                    değişken isaret: *KsvBaglam = (&b) olarak *KsvBaglam;
+                    // Vekil, komutun sistem çağrısı bölgesinden bağımsız süreç yuvasına yazar.
+                    değişken tablo: Dizi<KsvBaglam> = p.baglamlar;
+                    değişken baslik: *tam64 = (&tablo) olarak *tam64;
+                    değişken yuvalar: *KsvBaglam = kem_dizi_veri((*baslik) olarak *tam8) olarak *KsvBaglam;
+                    değişken isaret: *KsvBaglam = (&yuvalar[i]) olarak *KsvBaglam;
+                    *isaret=b;
                     ksv_baglam_adresi=isaret olarak tam64;
                     ksv_bolge_adresi=bölge_bu() olarak tam64;   // [D-938] C26-011
                     değişken yonetim: *KsKabukSureci = p olarak *KsKabukSureci;
@@ -1679,6 +1684,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     kxs_ek_vekil=ksv_vekil_adresi();
                     kxs_cikis_eslendi=dizi_al(b.fds,1).acik;
                     eğer cok { kzs_hizmet(y); } değilse { kxs_bir_dilim(y); }
+                    b=*isaret;
                     b.dilim_calisti=doğru;
                     kxs_cikis_eslendi=yanlış;
                     ks_yonetim=0; ksv_baglam_adresi=0; ksv_bolge_adresi=0; kxs_ek_vekil=0;
@@ -6340,7 +6346,7 @@ işlev kd_sifre_ac(d: &değişken KabukDisk,p: &değişken KsKabukSureci,i: tam3
         eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver hata(e);} tamam(s)=>{
             eşleş sifre_ac(b,s,bolum.bas,bolum.adet) { hata(e)=>{ver hata(e);} tamam(k)=>{
                 eşleş bd_bosalt(&değişken a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-                a.onbellek.kayitlar=[];
+                onbellek_gecersiz_kil(&değişken a.onbellek);
                 dizi_ekle(a.sifreler,k);
                 dizi_yaz(d.aygitlar,i,a);
                 kd_bag_degisti();

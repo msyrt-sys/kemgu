@@ -41,16 +41,35 @@ def sayaclar(c):
         c.q.call('cont')
 
 
-def komut(c, kip, adet, sure):
+def komut(c, kip, adet, sure, *, tur_butcesi=None):
     hedef = YOL if kip == 'surec' else '/ev/omur.tmp'
     ms = time.monotonic()
-    c.input(f'calistir {YOL} {kip} {adet} {hedef}')
+    ek = ' ornekle' if tur_butcesi is not None else ''
+    c.input(f'calistir {YOL} {kip} {adet} {hedef}{ek}')
+    ornekler = []
+    if tur_butcesi is not None:
+        for tur in (10, 40):
+            etiket = f'OMUR ORNEK {tur}\n'.encode()
+            def ornek_geldi():
+                cikti = c.output()[len(c.expected):]
+                assert not cikti.endswith(ISTEM), cikti
+                return etiket in cikti
+            wait_for(c.p, ornek_geldi, seconds=sure)
+            ornekler.append((c.sayi('kxs_pid_son'), sayaclar(c)[0]))
+            c.vurus('spc')
     son = wait_for(c.p, lambda: b if (b := c.output()[len(c.expected):]).endswith(ISTEM) else None,
                    seconds=sure)
     etiket = f'OMUR {kip} {adet}\n'.encode()
     assert etiket in son and re.search(rb'\[omur.elf pid=\d+ cikis=0\]\n', son), son
     c.expected += son
     print(f'OMUR {kip} {adet} {time.monotonic()-ms:.2f} sn', flush=True)
+    if ornekler:
+        (pid1, ilk), (pid2, son) = ornekler
+        assert pid1 == pid2
+        fark = son - ilk
+        print(f'OMUR CANLI {kip} pid={pid1}: {ilk} -> {son} bayt, '
+              f'{fark / 30:.1f} bayt/tur (sınır {tur_butcesi})', flush=True)
+        assert fark <= 30*tur_butcesi, (kip, ilk, son)
 
 
 def karisik(c, saniye):
@@ -75,7 +94,7 @@ def karisik(c, saniye):
     assert turlar and sonra[1:] == once[1:], (turlar, once, sonra)
 
 
-def kos(w, adet, kipler, karisik_saniye, isinma, betik):
+def kos(w, adet, kipler, karisik_saniye, isinma, betik, tur_butcesi=None):
     programlar = {'omur.elf': (w/'omur.elf').read_bytes()}
     if karisik_saniye:
         programlar['karisik.ks'] = betik.read_bytes()
@@ -86,6 +105,9 @@ def kos(w, adet, kipler, karisik_saniye, isinma, betik):
         if karisik_saniye:
             karisik(c, karisik_saniye)
         for kip in kipler:
+            if tur_butcesi is not None:
+                komut(c, kip, adet, 1200, tur_butcesi=tur_butcesi)
+                continue
             komut(c, kip, isinma, 1200)
             tcp_bos = lambda: c.mem(c.symbols['ag_tcp_etkin'], 4) == bytes(4)
             wait_for(p, tcp_bos, seconds=10)
@@ -110,10 +132,13 @@ if __name__ == '__main__':
     p.add_argument('--kip', action='append', choices=('surec', 'dosya', 'tcp'))
     p.add_argument('--karisik-saniye', type=int, help='betik yükünün süresi (1..1800)')
     p.add_argument('--betik', type=Path, default=Path('tests/drivers/karisik.ks'))
+    p.add_argument('--tur-butcesi', type=int, help='tek süreçte tur başına canlı heap sınırı (bayt)')
     a = p.parse_args()
     if not 1 <= a.adet <= 1000 or not 1 <= a.isinma <= 1000:
         p.error('adet ve ısınma 1..1000 olmalı')
     if a.karisik_saniye is not None and not 1 <= a.karisik_saniye <= 1800:
         p.error('karışık süre 1..1800 sn olmalı')
     kipler = a.kip or (() if a.karisik_saniye else ('surec', 'dosya', 'tcp'))
-    kos(a.dizin.resolve(), a.adet, kipler, a.karisik_saniye, a.isinma, a.betik)
+    if a.tur_butcesi is not None and (a.adet < 40 or a.tur_butcesi < 0 or 'surec' in kipler):
+        p.error('canlı ölçüm en az 40 tur ve çocuk başlatmayan kip gerektirir')
+    kos(a.dizin.resolve(), a.adet, kipler, a.karisik_saniye, a.isinma, a.betik, a.tur_butcesi)

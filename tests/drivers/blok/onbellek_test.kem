@@ -1,4 +1,4 @@
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_plan, onbellek_onay, blok_bol };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, blok_bol };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 işlev kabul(r: sonuç<mantıksal,metin>) -> mantıksal { eşleş r { tamam(v) => { ver v; } hata(e) => { ver yanlış; } } }
 işlev test_lru() -> mantıksal {
@@ -19,6 +19,23 @@ işlev test_lru() -> mantıksal {
         eşleş onbellek_oku(&değişken c,1) { tamam(v) => { ver yanlış; } hata(e) => { ver doğru; } }
     } }
 }
+işlev test_gecersiz_kil() -> mantıksal {
+    eşleş onbellek_yeni(512,2) { hata(e) => { ver yanlış; } tamam(d) => {
+        değişken c: Onbellek = d;
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        yaz_u8(b,0,42);
+        eğer değil kabul(onbellek_koy(&değişken c,1,b,yanlış)) veya değil kabul(onbellek_koy(&değişken c,2,b,doğru)) { ver yanlış; }
+        onbellek_gecersiz_kil(&değişken c);
+        eşleş onbellek_oku(&değişken c,1) { tamam(v) => { ver yanlış; } hata(e) => {} }
+        eşleş onbellek_oku(&değişken c,-1) { tamam(v) => { ver yanlış; } hata(e) => {} }
+        yaz_u8(b,0,127);
+        eğer değil kabul(onbellek_koy(&değişken c,3,b,yanlış)) { ver yanlış; }
+        değişken plan: Dizi<OnbellekKaydi> = onbellek_plan(c);
+        eğer dizi_boyut(plan)!=1 { ver yanlış; }
+        değişken k: OnbellekKaydi = dizi_al(plan,0);
+        ver k.lba==2 ve oku_u8(k.veri,0)==42;
+    } }
+}
 işlev test_bol() -> mantıksal {
     // Python divmod(130, 65536//512) = (1,2).
     eşleş blok_bol(7,130,512,65536) { hata(e) => { ver yanlış; } tamam(xs) => { eğer dizi_boyut(xs) != 2 { ver yanlış; } değişken a: BlokParcasi = dizi_al(xs,0); değişken b: BlokParcasi = dizi_al(xs,1); eğer a.lba != 7 veya a.adet != 128 veya b.lba != 135 veya b.adet != 2 { ver yanlış; } } }
@@ -27,4 +44,4 @@ işlev test_bol() -> mantıksal {
     eşleş blok_bol(0,1,512,511) { tamam(v) => { ver yanlış; } hata(e) => { } }
     eşleş blok_bol(0,0,512,512) { tamam(v) => { ver yanlış; } hata(e) => { ver doğru; } }
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } ver h; }
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } eğer değil test_gecersiz_kil() { h=h+1; } ver h; }
