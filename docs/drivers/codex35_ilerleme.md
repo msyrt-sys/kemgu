@@ -179,3 +179,9 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - `calistir_dalga35_resim` Pillow kaynak pikselleriyle iki farklı PNG boyutunu ve GIF'i birebir eşledi. JPEG tepe farkı 3, ortalama farkı 0,105. Kısa PNG hata kodu 2 verdi. Dosya yöneticisinden PNG penceresi açma regresyonu C/self üzerinde geçti.
 - USB fareyle otomasyonda basma olayı aralıklı kayboldu. Kâhin PS/2 kullanıyor ve yalnız kabuğun asenkron sıfır hareketli bırakma bildirimini seri karşılaştırmasından çıkarıyor. Son üç yalıtılmış koşum her iki derleyicide yeşil.
 - Sabotajda yatay örnekleme sol sütuna sabitlendi ve PNG piksel kâhini iki derleyicide kırmızı. Günlükler `build/dalga35-resim-final-{1,2,3}.log`, `build/dalga35-gezgin-resim.log` ve `build/dalga35-sabotaj-13.log`.
+
+## 14. ZIP ve unzip
+
+- x86 kabuğunda `zip` depolama kipinde ZIP üretir. `unzip` depolanan ve deflate ile sıkıştırılan üyeleri geçerli dizine çıkarır. Üyelerin CRC-32 değerleri ilk yazmadan önce kontrol edilir.
+- `calistir_dalga35_zip` iki derleyicide konuk arşivini Python zipfile ile açtı, Python arşivindeki iki yöntemi çıkardı ve bozuk CRC denemesinde önceki üyenin bile yazılmadığını doğruladı. FAT denetimi, sürücü takımı ve lint geçti.
+- Sabotaj, deflate sonrası hesaplanan CRC karşılaştırmasını kaldırdı. Hatalı arşiv iki derleyicide kabul edilince seri kâhini kırmızı. Günlükler `build/dalga35-zip.log` ve `build/dalga35-sabotaj-14.log`.

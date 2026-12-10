@@ -970,6 +970,22 @@ indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt
 cozumle6 kemgu.test fe80::51:59ff:fe17:1
 ```
 
+### ZIP komutları
+
+`zip` x86_64 üzerinde dosyaları bir ZIP arşivine kaydeder.
+`unzip` depolanan veya deflate ile sıkıştırılan üyeleri geçerli
+dizine çıkarır. Dosyaları yazmadan önce tüm üyelerin CRC-32
+değeri kontrol edilir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
 ### Dosya ve metin araçları
 
 Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
@@ -2077,6 +2093,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
+| `zip` | zip &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64'te dosyaları ZIP arşivine yazar. |
+| `unzip` | unzip &lt;arsiv.zip&gt; x86_64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |

@@ -787,3 +787,10 @@ calistir_dalga35_resim:
 
 _calistir_dalga35_resim: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh resim
+
+.PHONY: calistir_dalga35_zip _calistir_dalga35_zip
+calistir_dalga35_zip:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_zip
+
+_calistir_dalga35_zip: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh zip

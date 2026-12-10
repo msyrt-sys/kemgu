@@ -8,7 +8,7 @@ export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:?Dalga 35 kâhini gerekli}
 shift
 case "$senaryo" in
-    dns|lfn|tab) programlar=() ;;
+    dns|lfn|tab|zip) programlar=() ;;
     izle) programlar=(izleyaz) ;;
     is) programlar=(isden35) ;;
     bag) programlar=(echo) ;;
