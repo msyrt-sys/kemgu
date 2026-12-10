@@ -204,3 +204,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Ağ ölçümü sıfırlanınca iki ekran kâhini yükte ağ sütunu bulamadı.
   Kaynak geri alındı. Kayıtlar `build/d34-11-qemu.log`,
   `build/d34-11-birim.log` ve `build/d34-11-hazir-sabotaj.log`.
+
+## 12. Hesap tablosu
+
+- `tablo --hesapla` hücre başvurularını, iki hücre toplamını ve
+  dikdörtgen `TOPLA` aralığını değerlendirir. Döngü, dosya dışı
+  başvuru ve taşan sayılar ayrı hata verir.
+- `--kaydet` formülleri tutar. Python Decimal ve csv iki QEMU
+  konuğunda hesaplanan değerleri ve tırnaklı CSV gidiş dönüşünü
+  doğruladı. Döngülü dosya hedef oluşturmadı.
+- TOPLA'nın son satırı atlanınca iki kâhin de farklı toplamı gördü.
+  Kaynak geri alındı. Kayıtlar `build/d34-12-qemu.log` ve
+  `build/d34-12-hazir-sabotaj.log`.

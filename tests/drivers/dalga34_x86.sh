@@ -17,6 +17,7 @@ case "$senaryo" in
     iz) programlar=(izden) ;;
     gunluk) programlar=(echo) ;;
     izleme) programlar=(masaustu sunucu izlemeyuk) ;;
+    tablo) programlar=(tablo) ;;
     *) echo "Bilinmeyen Dalga 34 kapısı: $senaryo" >&2; exit 2 ;;
 esac
 
@@ -34,7 +35,7 @@ tur() (
         gif|jpeg) python3 tests/qemu/dalga34_resim_kahin.py "$w" "$senaryo" ;;
         metin) python3 tests/qemu/dalga34_metin_kahin.py "$w" ;;
         degistir|alanla) python3 tests/qemu/dalga34_ifade_kahin.py "$w" "$senaryo" ;;
-        iz|gunluk|izleme) python3 "tests/qemu/dalga34_${senaryo}_kahin.py" "$w" ;;
+        iz|gunluk|izleme|tablo) python3 "tests/qemu/dalga34_${senaryo}_kahin.py" "$w" ;;
         *) python3 tests/qemu/ag_http_kahin.py "$w" "$senaryo" ;;
     esac
 )

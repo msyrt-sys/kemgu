@@ -1,0 +1,148 @@
+// CSV hücrelerinde başvuru, toplama ve dikdörtgen TOPLA aralığı.
+genel yapı HesapTablo { gen: tam32; yuk: tam32; ham: Dizi<metin>; durum: Dizi<tam32>; degerler: Dizi<tam64>; }
+yapı HesapHucre { x: tam32; y: tam32; son: tam32; }
+sabit HT_UST: tam64=9000000000000000000;
+
+işlev ht_bayt(s: metin,i: tam32) -> tam32 { ver (metin_bayt(s,i) olarak tam32)&255; }
+işlev ht_harf(c: tam32) -> tam32 {
+    eğer c>=97 ve c<=122 { ver c-32; }
+    ver c;
+}
+işlev ht_bos(s: metin,i: tam32) -> tam32 {
+    iken i<metin_uzunluk(s) ve (ht_bayt(s,i)==32 veya ht_bayt(s,i)==9) { i=i+1; }
+    ver i;
+}
+işlev ht_im(s: metin,i: tam32,c: tam32) -> mantıksal {
+    ver i<metin_uzunluk(s) ve ht_bayt(s,i)==c;
+}
+işlev ht_hucre(t: &HesapTablo,s: metin,i: tam32) -> seçimlik<HesapHucre> {
+    i=ht_bos(s,i);
+    değişken bas: tam32=i;
+    değişken x: tam32=0;
+    iken i<metin_uzunluk(s) ve ht_harf(ht_bayt(s,i))>=65 ve ht_harf(ht_bayt(s,i))<=90 {
+        x=26*x+ht_harf(ht_bayt(s,i))-64;
+        eğer x>t.gen { ver hiç; }
+        i=i+1;
+    }
+    eğer i==bas { ver hiç; }
+    bas=i;
+    değişken y: tam32=0;
+    iken i<metin_uzunluk(s) ve ht_bayt(s,i)>=48 ve ht_bayt(s,i)<=57 {
+        y=10*y+ht_bayt(s,i)-48; eğer y>t.yuk { ver hiç; } i=i+1;
+    }
+    eğer i==bas veya y<1 { ver hiç; }
+    ver değer(HesapHucre {x:x-1,y:y-1,son:ht_bos(s,i)});
+}
+işlev ht_topla(a: tam64,b: tam64) -> sonuç<tam64,metin> {
+    eğer (b>0 ve a>HT_UST-b) veya (b<0 ve a< -HT_UST-b) { ver hata("tablo toplam siniri"); }
+    ver tamam(a+b);
+}
+genel işlev hesap_sayi(s: metin) -> sonuç<tam64,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n==0 { ver tamam(0 olarak tam64); }
+    değişken i: tam32=0;
+    değişken eksi: mantıksal=ht_bayt(s,0)==45;
+    eğer eksi veya ht_bayt(s,0)==43 { i=1; }
+    değişken p: tam32=i;
+    değişken v: tam64=0;
+    iken i<n ve ht_bayt(s,i)!=46 {
+        değişken h: tam64=(ht_bayt(s,i) olarak tam64)-48;
+        eğer h<0 veya h>9 { ver hata("tablo sayisal olmayan alan"); }
+        v=v*10+h; i=i+1;
+        eğer v>2147483647 { ver hata("tablo sayi siniri"); }
+    }
+    eğer i==p { ver hata("tablo sayisal olmayan alan"); }
+    v=v*1000;
+    eğer i<n {
+        i=i+1;
+        eğer i==n veya n-i>3 { ver hata("tablo ondalik basamak"); }
+        değişken carpan: tam64=100;
+        iken i<n {
+            değişken h: tam64=(ht_bayt(s,i) olarak tam64)-48;
+            eğer h<0 veya h>9 { ver hata("tablo sayisal olmayan alan"); }
+            v=v+h*carpan; carpan=carpan/10; i=i+1;
+        }
+    }
+    eğer eksi { ver tamam(0-v); }
+    ver tamam(v);
+}
+işlev ht_kis(s: metin,i: tam32,ad: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ad);
+    eğer metin_uzunluk(s)-i<n { ver yanlış; }
+    değişken j: tam32=0;
+    iken j<n { eğer ht_harf(ht_bayt(s,i+j))!=ht_bayt(ad,j) { ver yanlış; } j=j+1; }
+    ver doğru;
+}
+işlev ht_aralik(t: &değişken HesapTablo,s: metin,i: tam32,derinlik: tam32) -> sonuç<tam64,metin> {
+    eşleş ht_hucre(t,s,i) {
+        hiç=>{ ver hata("tablo aralik baslangici"); }
+        değer(a)=>{
+            eğer değil ht_im(s,a.son,58) { ver hata("tablo aralik ayraci"); }
+            eşleş ht_hucre(t,s,a.son+1) {
+                hiç=>{ ver hata("tablo aralik bitisi"); }
+                değer(b)=>{
+                    eğer a.x>b.x veya a.y>b.y veya değil ht_im(s,b.son,41) veya ht_bos(s,b.son+1)!=metin_uzunluk(s) { ver hata("tablo aralik bicimi"); }
+                    değişken y: tam32=a.y;
+                    değişken toplam: tam64=0;
+                    iken y<=b.y {
+                        değişken x: tam32=a.x;
+                        iken x<=b.x {
+                            eşleş ht_deger(t,y*t.gen+x,derinlik) {
+                                hata(e)=>{ ver hata(e); }
+                                tamam(v)=>{ eşleş ht_topla(toplam,v) { hata(e)=>{ ver hata(e); } tamam(q)=>{ toplam=q; } } }
+                            }
+                            x=x+1;
+                        }
+                        y=y+1;
+                    }
+                    ver tamam(toplam);
+                }
+            }
+        }
+    }
+}
+işlev ht_formul(t: &değişken HesapTablo,s: metin,derinlik: tam32) -> sonuç<tam64,metin> {
+    değişken i: tam32=ht_bos(s,1);
+    eğer ht_kis(s,i,"TOPLA(") { ver ht_aralik(t,s,i+6,derinlik); }
+    eşleş ht_hucre(t,s,i) {
+        hiç=>{ ver hata("tablo hucre basvurusu"); }
+        değer(a)=>{
+            değişken ilk: tam64=0;
+            eşleş ht_deger(t,a.y*t.gen+a.x,derinlik) { hata(e)=>{ ver hata(e); } tamam(v)=>{ ilk=v; } }
+            eğer a.son==metin_uzunluk(s) { ver tamam(ilk); }
+            eğer değil ht_im(s,a.son,43) { ver hata("tablo formul bicimi"); }
+            eşleş ht_hucre(t,s,a.son+1) {
+                hiç=>{ ver hata("tablo hucre basvurusu"); }
+                değer(b)=>{
+                    eğer b.son!=metin_uzunluk(s) { ver hata("tablo formul sonu"); }
+                    eşleş ht_deger(t,b.y*t.gen+b.x,derinlik) { hata(e)=>{ ver hata(e); } tamam(v)=>{ ver ht_topla(ilk,v); } }
+                }
+            }
+        }
+    }
+}
+işlev ht_deger(t: &değişken HesapTablo,indis: tam32,derinlik: tam32) -> sonuç<tam64,metin> {
+    değişken d: tam32=dizi_al(t.durum,indis);
+    eğer d==2 { ver tamam(dizi_al(t.degerler,indis)); }
+    eğer d==1 { ver hata("tablo dongusel basvuru"); }
+    eğer derinlik>=128 { ver hata("tablo basvuru derinligi"); }
+    değişken s: metin=dizi_al(t.ham,indis);
+    eğer değil ht_im(s,0,61) { ver hesap_sayi(s); }
+    dizi_yaz(t.durum,indis,1);
+    eşleş ht_formul(t,s,derinlik+1) {
+        hata(e)=>{ dizi_yaz(t.durum,indis,0); ver hata(e); }
+        tamam(v)=>{ dizi_yaz(t.durum,indis,2); dizi_yaz(t.degerler,indis,v); ver tamam(v); }
+    }
+}
+genel işlev hesap_kur(ham: Dizi<metin>,gen: tam32,yuk: tam32) -> sonuç<HesapTablo,metin> {
+    eğer gen<1 veya gen>32 veya yuk<1 veya yuk>1024 veya dizi_boyut(ham)!=gen*yuk { ver hata("tablo boyutu"); }
+    değişken d: Dizi<tam32> = dizi_olustur(gen*yuk);
+    değişken r: Dizi<tam64> = dizi_olustur(gen*yuk);
+    değişken i: tam32=0;
+    iken i<gen*yuk { dizi_ekle(d,0); dizi_ekle(r,0 olarak tam64); i=i+1; }
+    ver tamam(HesapTablo {gen:gen,yuk:yuk,ham:ham,durum:d,degerler:r});
+}
+genel işlev hesap_hucre(t: &değişken HesapTablo,x: tam32,y: tam32) -> sonuç<tam64,metin> {
+    eğer x<0 veya y<0 veya x>=t.gen veya y>=t.yuk { ver hata("tablo hucre siniri"); }
+    ver ht_deger(t,y*t.gen+x,0);
+}

@@ -1852,6 +1852,25 @@ boyutlandırabilir ve Esc ile kapatabilirsiniz.
 baslat masaustu izleyici
 ```
 
+## CSV hesap tablosu
+
+`tablo` bir CSV dosyasını hizalar. `--hesapla` hücreleri
+değerlendirir. `=A1+B2` iki hücreyi, `=TOPLA(A1:A5)` belirtilen
+dikdörtgeni toplar. Satır numarası birden başlar. Üç ondalık basamak
+desteklenir. Döngüsel ve dosya dışındaki başvurular hata verir.
+
+`--kaydet` formülleri yeni CSV'ye yazıp sonucu ekranda gösterir.
+Tırnaklı virgül, çift tırnak ve alan içi satır sonu korunur.
+Sıralama ve süzme ile kaydetme ayrı komutlardır. En çok 32 sütun,
+1.024 satır ve 64 KiB dosya işlenir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_kahin.py -->
+```text
+tablo /ev/veri/hesap.csv --hesapla
+tablo /ev/veri/hesap.csv --kaydet /diskler/usb0p2/kopya.csv
+tablo /diskler/usb0p2/kopya.csv --hesapla
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1864,7 +1883,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
-| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
+| `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
