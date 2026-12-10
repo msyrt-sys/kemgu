@@ -174,3 +174,20 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   belleği kapısı geçti. `calistir_bm_x86_belge15` 155,577 sn ile
   142 sn rapor bütçesini aştı ve davranış kapısı geçti.
 - Kayıtlar `build/dalga36/ara-takim-10{,-tekrar}-{rapor.txt,zaman.tsv}`.
+
+## 11. Var olan şifreleme vektörleri
+
+- `calistir_dalga36_kripto`, x86 bare-metal QEMU çıktısını Python
+  `hashlib`, `hmac` ve yerel `cryptography` ile karşılaştırır. FIPS
+  SHA-256, RFC 4231 yedi HMAC-SHA256 girdisi, dolgu sınırlarında rastgele
+  veriler ve ChaCha20 QR/blok/iki blok şifreleme/tek kullanımlık anahtar
+  çalıştı. C 35/37, öz 34/37. C36-002/003/005 sapmaları iki derleyicinin
+  ayrı günlükleriyle kaydedildi. Mühürlü uyum kipi `--siki` iki turda da
+  `rc=1` verdi.
+- Standart x86 çekirdek bayrakları C ve özün LFENCE intrinsic'i ile
+  çakıştı (C36-004). Ayrı konuk kapısı aynı LFENCE'i vektör yazmacı
+  kullanmadan üretti. Mevcut stdlib dosyaları değiştirilmedi.
+- Sabotajda ChaCha başlangıç sabitinin bir biti değişti. İki derleyicide
+  RFC blok, şifreleme ve tek kullanımlık anahtar karşılaştırmaları düştü.
+  Kayıtlar `build/dalga36/kripto-11-kapi.log` ve
+  `build/dalga36/kripto-11-sab-*.log`.

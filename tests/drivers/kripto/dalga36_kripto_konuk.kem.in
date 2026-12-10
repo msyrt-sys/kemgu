@@ -1,0 +1,48 @@
+// Konuk yalnız hesap sonucu yazar; beklenen baytları konak tutar.
+işlev k36_hex(x: tam32) -> metin {
+    değişken h: metin="0123456789abcdef";
+    ver metin_birlestir(metin_kes(h,x/16,1),metin_kes(h,x%16,1));
+}
+işlev k36_baytlar(ad: metin,x: Dizi<sabitsüre<dtam8>>) {
+    değişken s: metin=metin_birlestir(ad," ");
+    için b: x { s=metin_birlestir(s,k36_hex(ifşa(b) olarak tam32)); }
+    k36_cikti(s);
+}
+işlev k36_kelimeler(ad: metin,x: Dizi<sabitsüre<dtam32>>,kucuk: mantıksal) {
+    değişken s: metin=metin_birlestir(ad," ");
+    için w: x {
+        değişken v: dtam32=ifşa(w);
+        değişken i: tam32=0;
+        iken i<4 {
+            değişken b: tam32=24-i*8;
+            eğer kucuk { b=i*8; }
+            s=metin_birlestir(s,k36_hex(((v>>b)&255) olarak tam32)); i=i+1;
+        }
+    }
+    k36_cikti(s);
+}
+işlev k36_bos8() -> Dizi<sabitsüre<dtam8>> {
+    değişken x: Dizi<sabitsüre<dtam8>>=[];
+    ver x;
+}
+işlev k36_yeni32(n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken x: Dizi<sabitsüre<dtam32>>=[];
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(x,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
+    ver x;
+}
+işlev k36_chacha(ad: metin,k: Dizi<sabitsüre<dtam32>>,n: Dizi<sabitsüre<dtam32>>,
+                  ctr: dtam32,m: Dizi<sabitsüre<dtam32>>) {
+    değişken ks: Dizi<sabitsüre<dtam32>>=k36_yeni32(16);
+    chacha20_blok(k,ctr,n,ks);
+    eğer dizi_boyut(m)==0 { k36_kelimeler(ad,ks,doğru); ver; }
+    değişken c: Dizi<sabitsüre<dtam32>>=k36_yeni32(dizi_boyut(m));
+    chacha20_xor_blok(ks,m,c,dizi_boyut(m));
+    k36_kelimeler(ad,c,doğru);
+}
+
+çıplak işlev k36_cikti(s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { kem_uart_bayt((metin_bayt(s,i) olarak tam32)&255); i=i+1; }
+    kem_uart_bayt(10);
+}
