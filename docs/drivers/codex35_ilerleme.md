@@ -142,3 +142,10 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Tek aday, imlecin sağında kalan aynı komut veya yol bileşenini de değiştiriyor. Sonraki yol bileşenleri ve argümanlar korunuyor. Çoklu adaylar listeleniyor ve ortak önek tamamlanıyor.
 - `calistir_dalga35_tab` gerçek PS/2 olaylarıyla komut, çoklu dosya adayı, yol ortasında tamamlama ve eşleşme bulunmamasını C ve self-host üzerinde seri çıktıdan doğruladı.
 - Sabotajda önceki tamamlama gövdesi ile `ec|ho ikinci` her iki derleyicide de bilinmeyen komut verdi. Doğru gövdeyle sonuç `ikinci`. Günlükler `build/dalga35-tab-son.log` ve `build/dalga35-sabotaj-9.log`.
+
+## 10. Bul ve alan ayıraçlı sıralama
+
+- `bul` ad, tür ve bayt boyu süzgeçlerini birleştiriyor. Tırnaklı desen boşluk içerebiliyor. `-tur f` ext2 özel girdilerini eliyor. `find -name` ve `bul -tip` kabul edilmeye devam ediyor.
+- `sirala -t` ayrı veya bitişik tek baytlık ayıraç, boş alanlar, anahtar aralığı, sayısal sıra ve anahtara göre tekilleştirme ile doğrulandı.
+- `calistir_dalga35_bul` aynı ext2 ağacını GNU find ile ve FAT'a yazılan dört çıktı dosyasını GNU sort ile C ve self-host üzerinde karşılaştırdı. Eksik desen, geçersiz tür ve çok baytlı ayıraç hata verdi. `lint` geçti.
+- Birinci sabotajda tam eşik (32 bayt) yanlışlıkla sonuçlara girdi. İkinci sabotajda ayıraç yok sayılınca ilk sıralama dosyası GNU çıktısından ayrıldı. İki sabotaj da her iki derleyicide kırmızı. Günlükler `build/dalga35-bul-son.log` ve `build/dalga35-sabotaj-10-{bul,sort}.log`.

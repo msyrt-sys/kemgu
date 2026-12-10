@@ -335,10 +335,12 @@ işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal
     } }
 }
 
+sabit KV_EXT2_OZEL: tam32 = 0x100;
 işlev kv_ext2_girdi(ad: metin,i: Ext2Inode) -> DizinGirdisi {
     değişken dizin: mantıksal = i.kip==0x4000;
     değişken ozellik: tam32 = 0;
     eğer dizin { ozellik=16; }
+    değilse eğer i.kip!=0x8000 { ozellik=KV_EXT2_OZEL; }
     ver DizinGirdisi {ad:ad,ozellik:ozellik,ilk_kume:0,boyut:i.boyut,dizin_mi:dizin,tarih:0,saat:0};
 }
 işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
@@ -1363,7 +1365,7 @@ işlev kd_bul_dosya_mi(s: metin) -> mantıksal {
     iken metin_uzunluk(s)>0 {
         değişken k: tam32=kd_bosluk(s);
         değişken v: metin=kd_bas(s,k);
-        eğer bm_esit(v,"-boyut") veya bm_esit(v,"-tip") veya bm_esit(v,"-yeni") { ver doğru; }
+        eğer bm_esit(v,"-boyut") veya bm_esit(v,"-tip") veya bm_esit(v,"-tur") veya bm_esit(v,"-ad") veya bm_esit(v,"-yeni") { ver doğru; }
         s=kd_kalan(s,k);
     }
     ver yanlış;
@@ -1390,17 +1392,32 @@ işlev kd_bul_yeni(d: &değişken KabukDisk,ad: metin) -> sonuç<tam64,metin> {
 }
 işlev kd_bul_filtre(d: &değişken KabukDisk,arg: metin) -> sonuç<KdBulFiltre,metin> {
     değişken f: KdBulFiltre=KdBulFiltre {desen:"*",tur:0,boy:-1,karsilastir:0,yeni:-1};
+    arg=metin_kirp(arg);
     iken metin_uzunluk(arg)>0 {
         değişken i: tam32=kd_bosluk(arg);
         değişken sec: metin=kd_bas(arg,i);
-        arg=kd_kalan(arg,i); i=kd_bosluk(arg);
+        arg=metin_kirp(kd_kalan(arg,i));
+        eğer metin_uzunluk(arg)==0 { ver hata("bul suzgec degeri eksik"); }
+        i=kd_bosluk(arg);
         değişken v: metin=kd_bas(arg,i);
-        eğer metin_uzunluk(v)==0 { ver hata("bul suzgec degeri eksik"); }
-        arg=kd_kalan(arg,i);
-        eğer bm_esit(sec,"-tip") {
+        değişken desen: mantıksal=bm_esit(sec,"-ad") veya bm_esit(sec,"-name");
+        değişken tirnak: tam8=metin_bayt(arg,0);
+        eğer desen ve (tirnak==39 veya tirnak==34) {
+            değişken n: tam32=metin_uzunluk(arg);
+            i=1;
+            iken i<n ve metin_bayt(arg,i)!=tirnak { i=i+1; }
+            eğer i==n veya (i+1<n ve metin_bayt(arg,i+1)!=32) { ver hata("bul desen tirnagi"); }
+            v=metin_kes(arg,1,i-1);
+            i=i+1;
+        }
+        arg=metin_kirp(kd_kalan(arg,i));
+        eğer bm_esit(sec,"-tip") veya bm_esit(sec,"-tur") {
             eğer bm_esit(v,"f") veya bm_esit(v,"dosya") { f.tur=1; }
             değilse eğer bm_esit(v,"d") veya bm_esit(v,"dizin") { f.tur=2; }
-            değilse { ver hata("bul -tip f|d"); }
+            değilse {
+                eğer bm_esit(sec,"-tur") { ver hata("bul -tur f|d"); }
+                ver hata("bul -tip f|d");
+            }
         } değilse eğer bm_esit(sec,"-boyut") {
             değişken isaret: tam32=metin_bayt(v,0) olarak tam32;
             f.karsilastir=0;
@@ -1411,13 +1428,17 @@ işlev kd_bul_filtre(d: &değişken KabukDisk,arg: metin) -> sonuç<KdBulFiltre,
             eşleş kb_kosul_sayi(v) { hata(e)=>{ver hata("bul -boyut [+-]bayt");} tamam(n)=>{f.boy=n;} }
         } değilse eğer bm_esit(sec,"-yeni") {
             eşleş kd_bul_yeni(d,v) { hata(e)=>{ver hata(e);} tamam(z)=>{f.yeni=z;} }
-        } değilse eğer bm_esit(sec,"-name") { f.desen=v; }
-        değilse { ver hata("bul [yol] [-boyut [+-]bayt] [-yeni dosya] [-tip f|d]"); }
+        } değilse eğer desen {
+            eğer metin_uzunluk(v)==0 veya metin_uzunluk(v)>255 { ver hata("bul desen boyu"); }
+            f.desen=v;
+        }
+        değilse { ver hata("bul [yol] [-ad desen] [-tur f|d] [-boyut [+-]bayt] [-yeni dosya]"); }
     }
     ver tamam(f);
 }
 işlev kd_bul_esles(d: &değişken KabukDisk,y: KabukYol,g: KdAgacDugum,f: KdBulFiltre) -> mantıksal {
-    eğer (f.tur==1 ve g.girdi.dizin_mi) veya (f.tur==2 ve değil g.girdi.dizin_mi) { ver yanlış; }
+    eğer f.tur==1 ve (g.girdi.dizin_mi veya (g.girdi.ozellik&KV_EXT2_OZEL)!=0) { ver yanlış; }
+    eğer f.tur==2 ve değil g.girdi.dizin_mi { ver yanlış; }
     eğer f.boy>=0 {
         eğer f.karsilastir==43 ve g.girdi.boyut<=f.boy { ver yanlış; }
         eğer f.karsilastir==45 ve g.girdi.boyut>=f.boy { ver yanlış; }

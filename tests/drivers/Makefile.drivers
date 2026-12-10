@@ -766,3 +766,10 @@ calistir_dalga35_tab:
 
 _calistir_dalga35_tab: $(X86_KAHIN_ON)
 	bash tests/drivers/dalga35_x86.sh tab
+
+.PHONY: calistir_dalga35_bul _calistir_dalga35_bul
+calistir_dalga35_bul:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_bul
+
+_calistir_dalga35_bul: $(X86_KAHIN_ON)
+	bash tests/drivers/dalga35_x86.sh bul

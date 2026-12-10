@@ -974,7 +974,9 @@ cozumle6 kemgu.test fe80::51:59ff:fe17:1
 
 Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
 sayısal sıralama, `-r` ters sıra, `-k` boşlukla ayrılan anahtar
-alanını seçer. `fark` üç bağlam satırlı birleşik çıktı verir.
+alanını seçer. `-t` ile boşluk yerine tek baytlık bir ayıraç
+kullanın. Yan yana iki ayıraç boş alan oluşturur. `fark` üç bağlam
+satırlı birleşik çıktı verir.
 `ara -i` ASCII harf büyüklüğünü yok sayar, `-n` satır numarası
 ekler, `-v` desene uymayan satırları seçer.
 
@@ -989,6 +991,11 @@ kes -d : -f 2,4- kes.txt
 cevir a-z A-Z < yazi.txt
 fark ilk.txt ikinci.txt
 ara -niv alpha ara.txt
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+sirala -k 2 -t : /mnt/agac/alan.txt
 ```
 
 `tee` girdiyi ekrana veya boruya iletir ve aynı baytları verilen
@@ -1637,9 +1644,17 @@ takvim etkinlik listele
 zamanla iptal 1
 ```
 
-`bul` ile tür, boyut ve değiştirme zamanını birlikte süzün.
-`+1024`, 1024 bayttan büyük girdileri seçer. `-yeni` eşikten
-kesin olarak daha yeni girdileri döndürür.
+`bul` ile ad, tür, boyut ve değiştirme zamanını birlikte süzün.
+`-ad` yıldız ve soru işareti desenlerini kabul eder. `-tur f` normal
+dosyaları, `-tur d` dizinleri seçer. `+1024`, 1024 bayttan büyük
+girdileri seçer. `-yeni` eşikten kesin olarak daha yeni girdileri
+döndürür.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+bul /mnt/agac -ad *.txt -tur f -boyut +32
+bul /mnt/agac -tur d -ad *.txt
+```
 
 <!-- dalga30-kapi: tests/qemu/dalga30_bul_kahin.py -->
 ```text
@@ -2092,7 +2107,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
 | `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
-| `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
+| `bul` | bul &lt;yol&gt; -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `yilan` | Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
@@ -2140,8 +2155,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
 | `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
 | `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
-| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
-| `sirala` | sirala [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [-t ayıraç] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sirala` | sirala [-nru] [-k ilk[,son]] [-t ayıraç] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
 | `uniq` | uniq (tekil) [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
