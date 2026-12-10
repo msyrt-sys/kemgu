@@ -620,3 +620,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | Ek 2 | Dosya taşıma çağrısı başarı döndüren boş işlemle değiştirildi | İki GOP kâhini taşımadan sonra dizin satırını yanlış yerde gördü. |
 | Ek 3 | ZIP kipi depolamaya ve ayrı kopyada tekrar penceresi tek bayta döndürüldü | Python `zipfile` farklı yöntemi ve ayrı koşumda büyüyen arşiv üyesini reddetti. |
 | Ek 4 | ARM `bekle` komut yönlendirmesi kaldırıldı | İki seri kâhin iş numarası tanısı yerine bilinmeyen komut gördü. |
+| Ek 5 | Dizin izleme derinliği sıfırlandı | İki FIFO kâhini alt dizin işlemlerinin eksik kaldığını gösterdi. |

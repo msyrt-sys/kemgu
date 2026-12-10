@@ -33,11 +33,30 @@ def kos(w):
         c.run('izle oku', b'OLUSTUR /ev/olay/tek.txt\n')
         c.run('calistir /ev/bin/izleyaz.elf /ev/olay/tek.txt 34', cikis)
         c.run('izle oku', b'YAZ /ev/olay/tek.txt\n' * 32 + b'IZLE KAYIP 2\n')
+        c.run('izle -r /ev/olay/tek.txt', b'HATA izle -r dizin gerekli\n')
+        c.run('izle -r /ev/olay/yok', b'HATA izle -r dizin gerekli\n')
+        c.run('mkdir /ev/olay/alt-kardes', b'')
+        c.run('izle -r /ev/olay/alt', b'')
+        c.run('mkdir /ev/olay/alt/derin', b'')
+        c.run('yaz /ev/olay/alt/derin/iz.txt veri', b'')
+        c.run('calistir /ev/bin/izleyaz.elf /ev/olay/alt/derin/iz.txt 1', cikis)
+        c.run('yaz /ev/olay/alt-kardes/dis.txt veri', b'')
+        c.run('mv /ev/olay/alt/derin/iz.txt /ev/olay/dis.txt', b'')
+        c.run('mv /ev/olay/dis.txt /ev/olay/alt/derin/geri.txt', b'')
+        c.run('sil /ev/olay/alt/derin/geri.txt', b'')
+        c.run('izle oku', b'OLUSTUR /ev/olay/alt/derin\nOLUSTUR /ev/olay/alt/derin/iz.txt\n'
+              b'YAZ /ev/olay/alt/derin/iz.txt\n'
+              b'YENIDEN_ADLANDIR /ev/olay/alt/derin/iz.txt -> /ev/olay/dis.txt\n'
+              b'YENIDEN_ADLANDIR /ev/olay/dis.txt -> /ev/olay/alt/derin/geri.txt\n'
+              b'SIL /ev/olay/alt/derin/geri.txt\n')
+        c.run('izle -r /ev', b'')
+        c.run('yaz /ev/olay/alt/derin/kok.txt veri', b'')
+        c.run('izle oku', b'OLUSTUR /ev/olay/alt/derin/kok.txt\n')
         c.run('izle durdur', b'')
         c.run('izle oku', b'HATA dosya izlemesi yok\n')
         c.shutdown()
     fsck(w, usb[1], 'izle')
-    print('IZLE OK FIFO, tek dosya, doğrudan alt girişler, başarısız işlem ve kuyruk taşması')
+    print('IZLE OK FIFO, tek dosya, doğrudan ve özyinelemeli izleme, kuyruk taşması')
 
 
 if __name__ == '__main__':

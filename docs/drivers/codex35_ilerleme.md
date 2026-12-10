@@ -322,3 +322,15 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   yönlendirmesi kaldırılınca iki seri kâhin de çıktıyı reddetti.
   Günlükler `build/dalga35-ek4-kapilar.log` ve
   `build/dalga35-sabotaj-ek4-*.log`.
+
+## Ek 5. Özyinelemeli dosya izleme
+
+- x86 `izle -r <dizin>` aynı bağlı dosya sisteminde dizin ağacını
+  izler. Yol öneki bileşen sınırında karşılaştırılır. Sonradan
+  oluşturulan dizinler doğrudan kapsama girer.
+- İki derleyicide derin dizinde oluşturma, yazma, içeri ve dışarı
+  taşıma, silme, kök izleme ve kardeş dizin eşiği doğrulandı.
+  Normal izleme ve kuyruk taşması regresyonları da geçti.
+- Mutasyonda derinlik sıfırlanınca iki konukta kuyrukta yalnız
+  doğrudan giriş kaldı. `fsck.fat` rc=0. Kayıtlar
+  `build/dalga35-ek5-kapilar.log` ve `build/dalga35-sabotaj-ek5-*.log`.

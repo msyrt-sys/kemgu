@@ -72,4 +72,5 @@ sırasıyla `ilk` ve `son` ile `Kesit {x:11}` ve `Kesit {x:31}` döndürür.
 `ornek.kem` iki işlevi içe alır ve `ilk().x+son().x` değerini döndürür.
 `build/kemgu --llvm build/d35mutzip/ornek.kem` bir `%Kesit` üretir.
 `build/codegen --llvm build/d35mutzip/ornek.kem` iki `%Kesit` üretir.
-Clang ikinci `%Kesit` tanımını reddeder.
+C çıktısı konak çalışma zamanı ile bağlanıp 42 koduyla çıkar. Clang
+öz derleyicinin ikinci `%Kesit` tanımını reddeder.
