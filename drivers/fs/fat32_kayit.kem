@@ -1,6 +1,6 @@
 // Bellek-içi ve sektör yazıcısı için aynı FAT32 dizin girdisi kodlayıcısı.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
-kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf16le_kodla };
 kullan drivers::fs::fat32_dizin::{ kisa_ad_saglama };
 genel yapı FatZaman { genel tarih: tam32; genel saat: tam32; genel salise: tam32; }
 genel işlev fat_zaman_varsayilan() -> FatZaman { ver FatZaman { tarih:33,saat:0,salise:0 }; }
@@ -16,12 +16,20 @@ genel işlev fat_zaman_koy(b: Dizi<dtam8>,z: FatZaman) {
 genel işlev uzun_ad_gecerli(ad: metin) -> mantıksal {
     değişken k: Dizi<tam32> = utf8_coz(ad);
     değişken i: tam32 = 0;
+    değişken birim: tam32 = 0;
+    değişken degistirme: mantıksal = yanlış;
     iken i < dizi_boyut(k) {
         değişken v: tam32 = dizi_al(k, i);
-        eğer v < 32 veya v == 34 veya v == 42 veya v == 47 veya v == 58 veya v == 60 veya v == 62 veya v == 63 veya v == 92 veya v == 124 { ver yanlış; }
+        // 0xFFFF, son LFN yuvasında adın ardından gelen dolgu birimidir.
+        eğer v < 32 veya v == 34 veya v == 42 veya v == 47 veya v == 58 veya v == 60 veya v == 62 veya v == 63 veya v == 92 veya v == 124 veya v==65535 { ver yanlış; }
+        birim=birim+1;
+        eğer v>65535 { birim=birim+1; }
+        eğer birim>255 { ver yanlış; }
+        eğer v==65533 { degistirme=doğru; }
         i = i + 1;
     }
-    ver dizi_boyut(k) > 0;
+    // Geçerli U+FFFD kabul edilir. Bozuk UTF-8 başka bir dosya adına dönüşmez.
+    ver birim>0 ve (değil degistirme veya metin_esit(ad,utf8_kodla(k)));
 }
 işlev lfn_ofset(i: tam32) -> tam32 {
     eğer i < 5 { ver 1 + i * 2; }
@@ -36,6 +44,7 @@ genel işlev kayit_verisi(ad: metin, kisa: metin, ilk: tam64, boy: tam64, dizin:
     yaz_le16(b, o + 20, ilk >> 16); yaz_le16(b, o + 26, ilk & 65535); yaz_le32(b, o + 28, boy);
     // Deterministik FAT tarihi: 1980-01-01, saat 00:00.
     yaz_le16(b, o + 16, 33); yaz_le16(b, o + 18, 33); yaz_le16(b, o + 24, 33);
+    eğer lfn==0 { ver b; }
     değişken kodlar: Dizi<tam32> = utf8_coz(ad);
     değişken u: Dizi<dtam8> = utf16le_kodla(kodlar);
     değişken adet: tam32 = dizi_boyut(u) / 2;

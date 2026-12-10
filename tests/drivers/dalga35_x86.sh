@@ -8,7 +8,7 @@ export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:?Dalga 35 kâhini gerekli}
 shift
 case "$senaryo" in
-    dns) programlar=() ;;
+    dns|lfn) programlar=() ;;
     bag) programlar=(echo) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;

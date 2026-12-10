@@ -95,3 +95,17 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Kayıtlar `build/dalga35-ara-takim-5.log`,
   `build/dalga35-ara-takim-5-zaman.tsv` ve
   `build/dalga35-ara-takim-5-rapor.txt`.
+
+## 6. FAT32 Türkçe uzun ad yazımı
+
+- Ortak FAT32 yazıcısı ad boyunu UTF-16 birimiyle sınırlar. Ayrılmış
+  `0xFFFF` dolgu işaretini ve bozuk UTF-8 dizilerini ad olarak reddeder.
+  Kısa adlar için gereksiz Unicode kodlama kaldırıldı.
+- İki QEMU konuğu Türkçe uzun adları yazdı ve tekrar okudu. Bağımsız
+  Python okuyucu 13 UTF-16 birimlik tam yuva, çoklu yuva sırası, LFN
+  sağlama toplamı, `~1`/`~2` çakışma çözümü ve FSInfo sayacını doğruladı.
+  `fsck.fat` iki imajda rc=0. İki derleyicili birim kapıları 255 birim
+  sınırını ve `0xFFFF` reddini de doğruladı.
+- Sağlama toplamının bir biti değişince iki konuk da uzun adla dizine
+  ulaşamadı. Kaynak geri alındı. Kayıtlar `build/dalga35-lfn-son.log`,
+  `build/dalga35-lfn-birim.log` ve `build/dalga35-sabotaj-6.log`.

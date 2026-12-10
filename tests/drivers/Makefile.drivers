@@ -733,3 +733,15 @@ calistir_dalga35_bag:
 
 _calistir_dalga35_bag: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh bag
+
+.PHONY: calistir_dalga35_lfn _calistir_dalga35_lfn
+calistir_dalga35_lfn:
+	+@if command -v fsck.fat >/dev/null && command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_lfn; \
+	else \
+		echo 'ATLANDI (fsck.fat, QEMU veya OVMF yok): FAT32 uzun ad'; \
+	fi
+
+_calistir_dalga35_lfn: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/fat32_lfn_test.kem
+	@bash tests/drivers/dalga35_x86.sh lfn
