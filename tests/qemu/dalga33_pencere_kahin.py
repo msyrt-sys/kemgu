@@ -1,6 +1,7 @@
 """Pencere çerçevelerini ve fare davranışını bağımsız QMP piksel modeliyle sınar."""
 
 import os
+from datetime import datetime, timedelta
 from functools import cache
 from pathlib import Path
 import re
@@ -13,10 +14,23 @@ from surec_elf import derle
 from surec_imaj import imajlar
 
 
-GEN, YUK = 640, 384
+GEN, YUK = 640, 360
 ARKA, KENAR, ODAK, BASLIK, IC, KAPAT = (bytes.fromhex(v) for v in (
     '101e30', '72839a', '326fb2', '384c65', '17283b', 'ba4c58'))
+CUBUK_ARKA = bytes.fromhex('223249')
+YAZI_ON = bytes.fromhex('e6eef5')
 terminal_font = cache(font_yukle)
+
+
+def yazi(satir, x, y, metin):
+    veri, (gen, yuk, boy, bas, _, glifler) = terminal_font()
+    for i, harf in enumerate(metin):
+        glif = glifler.get(ord(harf), glifler[ord('?')])
+        for r in range(yuk):
+            bitler = veri[bas + boy * glif + r]
+            for s in range(gen):
+                if bitler & (128 >> s):
+                    satir(x + i * gen + s, y + r, 1, YAZI_ON)
 
 
 def kare(pencereler, odak, fare, terminaller=None):
@@ -25,16 +39,6 @@ def kare(pencereler, odak, fare, terminaller=None):
     def satir(x, y, gen, renk):
         bas = 3 * (y * GEN + x)
         alan[bas:bas + 3 * gen] = renk * gen
-
-    def yazi(x, y, metin):
-        veri, (gen, yuk, boy, bas, _, glifler) = terminal_font()
-        for i, harf in enumerate(metin):
-            glif = glifler.get(ord(harf), glifler[ord('?')])
-            for r in range(yuk):
-                bitler = veri[bas + boy * glif + r]
-                for s in range(gen):
-                    if bitler & (128 >> s):
-                        satir(x + i * gen + s, y + r, 1, bytes.fromhex('e6eef5'))
 
     for kimlik, x, y in pencereler:
         w, h = 272, 160
@@ -46,9 +50,9 @@ def kare(pencereler, odak, fare, terminaller=None):
             if 4 <= r < 20:
                 satir(x + w - 20, y + r, 16, KAPAT)
         if terminaller is not None:
-            yazi(x+8, y+4, f'Terminal {kimlik}')
+            yazi(satir, x+8, y+4, f'Terminal {kimlik}')
             for r, metin in enumerate(terminaller[kimlik]):
-                yazi(x+8, y+28+16*r, metin)
+                yazi(satir, x+8, y+28+16*r, metin)
     x, y = fare
     for r in range(max(0, y - 3), min(YUK, y + 4)):
         satir(x, r, 1, b'\xff' * 3)
@@ -93,6 +97,39 @@ def dugme(c, bas):
     fare_olayi(c, 'btn', button='left', down=bas)
 
 
+def cubuk_kare(acik, odak, saat):
+    alan = bytearray(KENAR * GEN + CUBUK_ARKA * (GEN * 23))
+
+    def satir(x, y, gen, renk):
+        bas = 3 * (y * GEN + x)
+        alan[bas:bas + 3 * gen] = renk * gen
+
+    for kimlik in acik:
+        x = {1: 8, 2: 136}[kimlik]
+        renk = ODAK if kimlik == odak else BASLIK
+        for y in range(4, 24):
+            satir(x, y, 112, renk)
+        yazi(satir, x, 8, f'Pencere {kimlik}')
+    yazi(satir, 568, 8, saat)
+    return bytes(alan)
+
+
+def cubuk(c, rtc, acik, odak, eski=None):
+    def olc():
+        g, y, px = screendump(c.q.f, c.w / 'masaustu-cubuk.ppm', c.q.response)
+        assert g >= GEN and y >= YUK + 24, (g, y)
+        gorunen = b''.join(px[s * g * 3:s * g * 3 + GEN * 3] for s in range(YUK, YUK + 24))
+        d = c.q.call('qom-get', {'path': rtc, 'property': 'date'})
+        an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec'])
+        for fark in (0, -1, 1):
+            saat = (an + timedelta(seconds=fark)).strftime('%H:%M:%S')
+            if saat != eski and gorunen == cubuk_kare(acik, odak, saat):
+                return saat
+        return None
+
+    return bekle('GOP görev çubuğu ve RTC', olc, sure=7, surec=c.p)
+
+
 def uygulamayi_kapat(c, konum, komut):
     c.vurus('esc')
     c.expected = bekle('Masaüstü çıkışı', c.output, lambda s: re.fullmatch(
@@ -102,10 +139,24 @@ def uygulamayi_kapat(c, konum, komut):
 
 
 def pencere_kos(c):
+    from program15_kahin import rtc_yolu
+
     konum = len(c.output())
     c.input('baslat masaustu')
     a, b = (1, 64, 64), (2, 192, 128)
     ekran(c, (a, b), 2, (0, 0), 'ilk')
+    dugme(c, False)
+    rtc = rtc_yolu(c.q)
+    saat = cubuk(c, rtc, (1, 2), 2)
+    cubuk(c, rtc, (1, 2), 2, eski=saat)
+    git(c, 40, 376)
+    dugme(c, True)
+    ekran(c, (b, a), 1, (40, 359), 'görev çubuğu odağı')
+    cubuk(c, rtc, (1, 2), 1)
+    dugme(c, False)
+    git(c, 175, 376)
+    dugme(c, True)
+    ekran(c, (a, b), 2, (175, 359), 'görev çubuğu ikinci pencere')
     dugme(c, False)
     git(c, 80, 76)
     dugme(c, True)
@@ -121,6 +172,11 @@ def pencere_kos(c):
     git(c, 452, 140)
     dugme(c, True)
     ekran(c, (a,), 1, (452, 140), 'kapatma')
+    cubuk(c, rtc, (1,), 1)
+    dugme(c, False)
+    git(c, 175, 376)
+    dugme(c, True)
+    ekran(c, (a,), 1, (175, 359), 'kapalı görev düğmesi')
     dugme(c, False)
     git(c, 550, 300)
     dugme(c, True)
@@ -133,7 +189,7 @@ def pencere_kos(c):
     git(c, 365, 100)
     ekran(c, (), -1, (365, 100), 'fare bırakıldı')
     uygulamayi_kapat(c, konum, 'baslat masaustu')
-    print('MASAUSTU OK ekran, odak, surukleme, kapatma', flush=True)
+    print('MASAUSTU OK ekran, odak, surukleme, kapatma, gorev cubugu ve RTC', flush=True)
 
 
 def terminal_kos(c):

@@ -105,3 +105,17 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   derleyicide geçti. Kayıtlar `build/d33-ara5-geri.log`,
   `build/d33-ara5-geri-rapor.txt`, `build/d33-ara5-geri-zaman.tsv` ve
   `build/d33-ara5-geri-sonuc.txt`.
+
+## 6. Görev çubuğu
+
+- GOP görev çubuğu açık pencereleri ve RTC saatini gösteriyor. Görev
+  düğmesi pencereyi öne getiriyor ve klavye odağını değiştiriyor. Kapatılan
+  pencerenin düğmesi kalkıyor. Saat değişimi yalnız saat hücrelerini çiziyor.
+- Bağımsız QMP kâhini iki derleyicide görev çubuğu piksellerini, QEMU RTC
+  ile uyumu ve saniyenin ilerlemesini doğruladı. İki düğme de odağı değiştirdi.
+  Kapatılmış düğmenin alanına tıklanınca odak değişmedi. Terminal kapısı da
+  geçti. Kayıtlar `build/d33-6-geri.log` ve `build/d33-6-terminal-geri.log`.
+- Görev düğmesinin odak değişimi kaldırılınca her iki QEMU konuğunda
+  görev çubuğu odak karesi reddedildi. Kaynak geri alındı.
+  Kayıt `build/d33-6-sabotaj.log`.
+- Kullanıcı kılavuzu ve gömülü indeksi güncellendi. Sürücü lint kapısı geçti.

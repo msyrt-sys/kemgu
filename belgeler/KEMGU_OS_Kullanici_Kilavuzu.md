@@ -992,6 +992,8 @@ sil /paylasim/alt/tasinan.txt
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
 kırmızı düğmeyle kapatın. `Esc` kabuğa döner.
+Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
+pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
