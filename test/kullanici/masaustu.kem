@@ -269,7 +269,38 @@ işlev masa_dugme_renk(kimlik: tam32, odak: tam32) -> tam32 {
     eğer kimlik==odak { ver PNC_ODAK; }
     ver PNC_BASLIK;
 }
-işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, terminal: mantıksal) -> mantıksal {
+işlev masa_durum_oku() -> tam64 {
+    değişken durum: tam64=sis_masa_durum();
+    eğer durum<0 { ver 0; }
+    ver durum;
+}
+işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64) {
+    eğer (durum&1)!=0 {
+        değişken i: tam32=0;
+        iken i<3 {
+            eğer y>=14-4*i ve y<18 {
+                değişken x: tam32=509+4*i;
+                masa_piksel(taban,x,0x68ce96); masa_piksel(taban,x+1,0x68ce96); masa_piksel(taban,x+2,0x68ce96);
+            }
+            i=i+1;
+        }
+    } değilse eğer y>=8 ve y<17 {
+        masa_piksel(taban,511+y-8,0xc58483); masa_piksel(taban,519-(y-8),0xc58483);
+    }
+    değişken guc: tam32=0x61748c;
+    eğer (durum&2)!=0 { guc=TERM_ON; }
+    eğer (durum&4)!=0 { guc=0xf2b45d; }
+    eğer y>=7 ve y<10 {
+        masa_piksel(taban,538,guc); masa_piksel(taban,539,guc);
+        masa_piksel(taban,544,guc); masa_piksel(taban,545,guc);
+    } değilse eğer y>=10 ve y<16 {
+        değişken x: tam32=536;
+        iken x<548 { masa_piksel(taban,x,guc); x=x+1; }
+    } değilse eğer y>=16 ve y<19 {
+        masa_piksel(taban,541,guc); masa_piksel(taban,542,guc);
+    }
+}
+işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: tam64, terminal: mantıksal) -> mantıksal {
     değişken y: tam32=MASA_YUK;
     iken y<MASA_SON {
         değişken zemin: tam32=CUBUK_ARKA;
@@ -286,6 +317,7 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, termina
                 }
             }
         }
+        masa_durum_satiri(taban,y-MASA_YUK,durum);
         eğer sis_piksel_satiri(y olarak tam64,taban,MASA_GEN olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }
@@ -319,7 +351,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
     eğer değil pnc_ac(&değişken m,1,64,64,272,160) veya değil pnc_ac(&değişken m,2,192,128,272,160) { ver 3; }
     eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil masa_ciz(&m,olay+64,baglam) { ver 3; }
     değişken saat: tam64=masa_saat(is);
-    eğer değil masa_cubuk(&m,olay+64,is,saat,baglam!=0) { ver 3; }
+    değişken durum: tam64=masa_durum_oku();
+    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
     değişken sonraki: tam64=sis_tik()+50;
     değişken once_sol: mantıksal=yanlış;
     değişken cubuk_basili: mantıksal=yanlış;
@@ -337,7 +370,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
             değişken yeni: tam64=masa_saat(is);
-            eğer saat!=yeni {
+            değişken yeni_durum: tam64=masa_durum_oku();
+            eğer durum!=yeni_durum {
+                durum=yeni_durum; saat=yeni;
+                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
+            } değilse eğer saat!=yeni {
                 saat=yeni;
                 eğer değil masa_saat_ciz(is,saat) { ver 3; }
             }
@@ -360,7 +397,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
             once_sol=sol;
             eğer degisti {
                 eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-                eğer (odak!=m.odak veya sol) ve değil masa_cubuk(&m,olay+64,is,saat,baglam!=0) { ver 3; }
+                eğer (odak!=m.odak veya sol) ve değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
             }
         } değilse eğer tur==1 ve sis_alan(olay,3)==1 ve baglam!=0 ve m.odak>=1 {
             değişken no: tam32=m.odak-1;

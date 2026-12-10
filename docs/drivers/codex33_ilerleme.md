@@ -458,3 +458,22 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - İki derleyici `build/d33-ek4-notlar.log` kaydında aynı sonucu verdi.
   Aday maskesi sıfırlandığında `notlar ara ağaç` iki konukta da yanlış
   sonuç verdi. `build/d33-ek4-sabotaj.log` bu farkı kaydetti.
+
+## Ek 5. Görev çubuğunda ağ ve ACPI güç göstergesi
+
+- x86 görev çubuğu ağ arayüzünün bağlantı durumunu ve FADT'nin tanımladığı
+  sabit güç düğmesinin ACPI durumunu gösteriyor. Sistem çağrısı 99 bu
+  bitleri kullanıcı alanına taşıyor. Saat kendi hücrelerinde yenileniyor.
+- Kâhin e1000 bağlantısını QMP ile kesip geri açtı. QEMU konuğunda
+  PM1_EN üzerinden güç düğmesi olayını etkinleştirdi, PM1_STS bitini
+  ayrıca okudu ve her iki simgeyi piksellerle doğruladı. Bağlantı
+  kısıtlı QEMU sanal ağında kaldı.
+- İki derleyicide masaüstü ve terminal kapıları yeşil. Kayıtlar
+  `build/d33-ek5-gop-olay.log` ve `build/d33-ek5-terminal.log` içinde.
+  `build/d33-ek5-fadt.log` eski adres, genişletilmiş adres ve geçersiz
+  adres uzayı ile uzunluk sınamalarını kaydediyor. ABI denetimi x86'da
+  63 ve ARM'da 25 çağrıyı doğruladı. Üç resmi derleme ölçümü 360764,
+  360612 ve 360768 KiB verdi.
+- Ağ simgesi bağlıya sabitlendiğinde bağlantı kesintisi, güç olayı
+  gizlendiğinde bekleyen güç olayı iki konukta da yanlış çizildi.
+  `build/d33-ek5-sabotaj-{ag,guc}.log` piksellerdeki farkı kaydetti.

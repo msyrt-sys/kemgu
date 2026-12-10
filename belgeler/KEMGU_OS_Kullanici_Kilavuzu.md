@@ -1107,6 +1107,9 @@ pencereyi boyutlandırın. Pencere bu hareket sırasında öne gelir ve
 masaüstü sınırları içinde kalır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
+Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Fiş simgesi ACPI güç düğmesi desteği varsa açık renktedir. Bekleyen bir
+güç düğmesi olayı simgeyi turuncuya çevirir.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
@@ -1809,7 +1812,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. ARM’da baslat masaustu RAMFB ve virtio-tablet ile pencere yöneticisini açar. Pencerenin sağ alt köşesi boyutlandırır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

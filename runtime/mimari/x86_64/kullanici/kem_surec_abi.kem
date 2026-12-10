@@ -2,6 +2,7 @@
 çıplak işlev sis_kilitle(fd: tam64,kip: tam64) -> tam64 { ver sis_cagir(95,fd,kip,0); }
 çıplak işlev sis_sinyal_kaydet(kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 { ver sis_cagir(96,kod,isleyici,kosucu); }
 çıplak işlev sis_sinyal_don() -> tam64 { ver sis_cagir(97,0,0,0); }
+çıplak işlev sis_masa_durum() -> tam64 { ver sis_cagir(99,0,0,0); }
 
 çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
     isleyici(kod);

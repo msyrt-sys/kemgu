@@ -104,7 +104,7 @@ def dugme(c, bas):
     fare_olayi(c, 'btn', button='left', down=bas)
 
 
-def cubuk_kare(acik, odak, saat):
+def cubuk_kare(acik, odak, saat, durum):
     alan = bytearray(KENAR * GEN + CUBUK_ARKA * (GEN * 23))
 
     def satir(x, y, gen, renk):
@@ -117,11 +117,23 @@ def cubuk_kare(acik, odak, saat):
         for y in range(4, 24):
             satir(x, y, 112, renk)
         yazi(satir, x, 8, f'Pencere {kimlik}')
+    if durum & 1:
+        for x, gen, bas, son in ((509, 3, 14, 18), (513, 3, 10, 18), (517, 3, 6, 18)):
+            for y in range(bas, son):
+                satir(x, y, gen, bytes.fromhex('68ce96'))
+    else:
+        for i in range(9):
+            satir(511 + i, 8 + i, 1, bytes.fromhex('c58483'))
+            satir(519 - i, 8 + i, 1, bytes.fromhex('c58483'))
+    guc = bytes.fromhex('f2b45d' if durum & 4 else 'e6eef5' if durum & 2 else '61748c')
+    for x, gen, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
+        for y in range(bas, son):
+            satir(x, y, gen, guc)
     yazi(satir, 568, 8, saat)
     return bytes(alan)
 
 
-def cubuk(c, rtc, acik, odak, eski=None):
+def cubuk(c, rtc, acik, odak, eski=None, durum=3):
     def olc():
         g, y, px = screendump(c.q.f, c.w / 'masaustu-cubuk.ppm', c.q.response)
         assert g >= GEN and y >= YUK + 24, (g, y)
@@ -130,11 +142,39 @@ def cubuk(c, rtc, acik, odak, eski=None):
         an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec'])
         for fark in (0, -1, 1):
             saat = (an + timedelta(seconds=fark)).strftime('%H:%M:%S')
-            if saat != eski and gorunen == cubuk_kare(acik, odak, saat):
+            if saat != eski and gorunen == cubuk_kare(acik, odak, saat, durum):
                 return saat
         return None
 
-    return bekle('GOP görev çubuğu ve RTC', olc, sure=7, surec=c.p)
+    return bekle(f'GOP görev çubuğu ve RTC (durum {durum})', olc, sure=7, surec=c.p)
+
+
+def acpi_guc_dugmesi(c):
+    adres, boy = map(int, re.search(rb'^ACPI_TABLO FACP (\d+) (\d+)$', c.ser.read_bytes(), re.M).groups())
+    fadt = c.mem(adres, boy)
+    assert fadt[:4] == b'FACP' and sum(fadt) % 256 == 0
+    pm1a = int.from_bytes(fadt[56:60], 'little')
+    genisletilmis = int.from_bytes(fadt[152:160], 'little')
+    if genisletilmis:
+        assert fadt[148] == 1
+        pm1a = genisletilmis
+    assert 0 < pm1a <= 65532 and fadt[88] == 4
+
+    def monitor(komut):
+        return c.q.call('human-monitor-command', {'command-line': komut})
+
+    def oku(port):
+        return int(monitor(f'i /h {port:#x}').split('=')[1], 16)
+
+    etkin = oku(pm1a + 2)
+    assert (oku(pm1a) & 0x100) == 0
+    # QEMU, güç düğmesi olayını üretmek için PM1_EN bitini bekler.
+    monitor(f'o /h {pm1a + 2:#x} {etkin | 0x100:#x}')
+    try:
+        c.q.call('system_powerdown')
+        bekle('QEMU ACPI PWRBTN_STS', lambda: oku(pm1a), lambda v: v & 0x100, sure=3, surec=c.p)
+    finally:
+        monitor(f'o /h {pm1a + 2:#x} {etkin:#x}')
 
 
 def uygulamayi_kapat(c, konum, komut):
@@ -156,6 +196,10 @@ def pencere_kos(c):
     rtc = rtc_yolu(c.q)
     saat = cubuk(c, rtc, (1, 2), 2)
     cubuk(c, rtc, (1, 2), 2, eski=saat)
+    c.q.call('set_link', {'name': 'd33net', 'up': False})
+    cubuk(c, rtc, (1, 2), 2, durum=2)
+    c.q.call('set_link', {'name': 'd33net', 'up': True})
+    cubuk(c, rtc, (1, 2), 2)
     git(c, 40, 376)
     dugme(c, True)
     ekran(c, (b, a), 1, (40, 359), 'görev çubuğu odağı')
@@ -209,8 +253,10 @@ def pencere_kos(c):
     dugme(c, False)
     git(c, 365, 100)
     ekran(c, (), -1, (365, 100), 'fare bırakıldı')
+    acpi_guc_dugmesi(c)
+    cubuk(c, rtc, (), -1, durum=7)
     uygulamayi_kapat(c, konum, 'baslat masaustu')
-    print('MASAUSTU OK ekran, odak, surukleme, kapatma, gorev cubugu ve RTC', flush=True)
+    print('MASAUSTU OK ekran, odak, boyut, görev çubuğu, RTC, ağ ve ACPI güç düğmesi', flush=True)
 
 
 def terminal_kos(c):
@@ -276,7 +322,9 @@ def kos(w, terminal=False):
         derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/echo.kem', echo)
         programlar['echo.elf'] = echo.read_bytes()
     usb, nvme, sata = imajlar(w, programlar)
-    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+    ag = ('-nic', 'none') if terminal else (
+        '-netdev', 'user,id=d33local,restrict=on', '-device', 'e1000,netdev=d33local,id=d33net')
+    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=ag) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         terminal_kos(c) if terminal else pencere_kos(c)
         c.shutdown()

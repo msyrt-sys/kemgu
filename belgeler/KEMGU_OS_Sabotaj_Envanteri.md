@@ -555,3 +555,4 @@ konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
 | Ek 2 | Sürüklenen pencerenin genişliği asgari değere sabitlendi | GOP ve RAMFB kâhinleri iki derleyicide de büyütülen çerçeveyi reddetti. |
 | Ek 3 | Yeni başlık eski parolayla sarıldı | İki NVMe konuğu eski parolayı kabul edince seri kâhin beklenen ret yanıtını bulamadı. |
 | Ek 4 | Yazılan dizin kaydının aday maskesi sıfırlandı | İki konukta `notlar ara ağaç` beklenen iki notu vermedi. |
+| Ek 5 | Ağ bağlantısı bağlıya sabitlendi ve ayrı turda ACPI güç olayı gizlendi | İki derleyicide QMP'nin bağlantı kesintisi ve güç olayıyla değişen GOP simgeleri beklenen pikselleri vermedi. |

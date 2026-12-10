@@ -52,5 +52,13 @@ işlev main() -> tam32 {
   f.reset_deger=256;eğer fadt_guc_reset_uygun(f) { ver 21; }f.reset_deger=15;
   f.reset_erisim=-1;eğer fadt_guc_reset_uygun(f) { ver 22; }
  } }
+ b=veri();yaz_le32(b,56,1536);yaz_u8(b,88,4);saglama(b,244);
+ eşleş fadt_guc_coz(b) { hata(e) => { ver 23; } tamam(f) => { eğer f.pm1a_olay!=1536 { ver 24; } } }
+ yaz_u8(b,148,1);yaz_u8(b,149,32);yaz_le64(b,152,1792);saglama(b,244);
+ eşleş fadt_guc_coz(b) { hata(e) => { ver 25; } tamam(f) => { eğer f.pm1a_olay!=1792 { ver 26; } } }
+ yaz_u8(b,148,0);saglama(b,244);
+ eşleş fadt_guc_coz(b) { hata(e) => { ver 27; } tamam(f) => { eğer f.pm1a_olay!= -1 { ver 28; } } }
+ yaz_u8(b,148,1);yaz_u8(b,88,2);saglama(b,244);
+ eşleş fadt_guc_coz(b) { hata(e) => { ver 29; } tamam(f) => { eğer f.pm1a_olay!= -1 { ver 30; } } }
  yazdir_metin("FADT OK");ver 0;
 }

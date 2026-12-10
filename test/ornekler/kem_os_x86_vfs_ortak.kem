@@ -42,6 +42,7 @@ sabit KX_SIS_CALISMA_DIZINI_DEGISTIR: tam64 = 53;
 sabit KX_SIS_ESITLE: tam64 = 54;
 sabit KX_SIS_TUS_BEKLE: tam64 = 55;
 sabit KX_SIS_SAAT: tam64 = 56;
+sabit KX_SIS_MASA_DURUM: tam64 = 99;
 sabit KX_SIS_UYU: tam64 = 57;
 sabit KX_SIS_BASLAT: tam64 = 58;
 sabit KX_SIS_BEKLE: tam64 = 59;
@@ -1267,6 +1268,11 @@ işlev ksv_sinyal_don(b: &değişken KsvBaglam) -> tam64 {
     ver kxs_beklet(KXS_HAZIR,0,-1);
 }
 
+işlev ksv_masa_durum() -> tam64 {
+    değişken durum: tam64=guc_masa_durum();
+    güvensiz { eğer ag_bar!=0 { durum=durum|ag_link(); } }
+    ver durum;
+}
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
@@ -1317,6 +1323,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
     eğer num == KX_SIS_TUS_BEKLE { ver ksv_olay(b,a,1,-1,55); }
     eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
+    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(); }
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
