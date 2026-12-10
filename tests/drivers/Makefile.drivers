@@ -690,3 +690,13 @@ calistir_dalga35_omur:
 
 _calistir_dalga35_omur: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga26_omur.sh --kip dosya --adet 1000 --tur-butcesi 4096
+
+.PHONY: calistir_dalga35_ag_boru _calistir_dalga35_tcp _calistir_dalga35_boru
+calistir_dalga35_ag_boru:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_tcp _calistir_dalga35_boru
+
+_calistir_dalga35_tcp: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga26_omur.sh --kip tcp --adet 60 --tur-butcesi 1024
+
+_calistir_dalga35_boru: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga26_omur.sh --kip boru --adet 1000 --tur-butcesi 1024

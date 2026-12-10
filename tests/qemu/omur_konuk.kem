@@ -25,10 +25,19 @@ işlev om_tcp(dinle: tam64,p: tam64) -> tam64 {
     değişken b: tam64=sis_kabul(dinle);
     eğer b<0 { ver 32; }
     eğer sis_soket_secenek(b,4,1000)!=0 veya sis_soket_secenek(a,4,1000)!=0 { ver 33; }
-    eğer sis_bayt_yaz(a,65)!=1 veya sis_oku(b,p,1)!=1 veya sis_bayt_al(p)!=65 { ver 34; }
+    sis_bayt_koy(p+1,65);
+    eğer sis_gonder(a,p+1,1)!=1 veya sis_al(b,p,1)!=1 veya sis_bayt_al(p)!=65 { ver 34; }
     eğer sis_yazmayi_kapat(a)!=0 veya sis_oku(b,p,1)!=0 { ver 35; }
     eğer sis_yazmayi_kapat(b)!=0 veya sis_oku(a,p,1)!=0 { ver 36; }
     eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 37; }
+    ver 0;
+}
+işlev om_boru(oku: tam64,yaz: tam64,p: tam64,tur: tam64) -> tam64 {
+    değişken j: tam64 = 0;
+    iken j<17 { sis_bayt_koy(p+j,((tur+j)%256) olarak tam32); j=j+1; }
+    eğer sis_yaz(yaz,p,17)!=17 veya sis_oku(oku,p+24,17)!=17 { ver 41; }
+    j=0;
+    iken j<17 { eğer sis_bayt_al(p+j)!=sis_bayt_al(p+24+j) { ver 42; } j=j+1; }
     ver 0;
 }
 işlev om_ornek(n: tam64,p: tam64) -> tam64 {
@@ -50,15 +59,22 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(128);
     eğer p==0 { ver 3; }
     değişken l: tam64= -1;
+    değişken oku: tam64= -1;
+    değişken yaz: tam64= -1;
     eğer kag_esit(kip,"tcp") {
         l=sis_soket(1);
         eğer l<0 veya sis_baglan_dinle(l,39090,2)!=0 veya sis_soket_secenek(l,4,1000)!=0 { ver 30; }
+    }
+    eğer kag_esit(kip,"boru") {
+        eğer sis_boru(p)!=0 { ver 43; }
+        oku=sis_alan(p,0); yaz=sis_alan(p,1);
     }
     değişken i: tam64=0;
     iken i<n {
         değişken r: tam64=2;
         eğer kag_esit(kip,"surec") { r=om_surec(hedef,p); }
         değilse eğer kag_esit(kip,"dosya") { r=om_dosya(hedef,p); }
+        değilse eğer oku>=0 { r=om_boru(oku,yaz,p,i); }
         değilse eğer l>=0 { r=om_tcp(l,p); }
         eğer r!=0 { kag_satir(metin_birlestir("OMUR HATA ",tam_metin(i))); ver r; }
         i=i+1;
@@ -66,6 +82,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer i%100==0 { kag_satir(metin_birlestir("OMUR ILERLEME ",tam_metin(i))); }
         // Sekiz girişli TCP tablosunda dört saniyelik TIME_WAIT doğal olarak dolar.
         eğer l>=0 ve i<n ve sis_uyu(550)!=0 { ver 39; }
+    }
+    eğer oku>=0 {
+        eğer sis_kapat(yaz)!=0 veya sis_oku(oku,p,1)!=0 veya sis_kapat(oku)!=0 { ver 44; }
+        eğer sis_oku(oku,p,1)!= -9 { ver 45; }
     }
     eğer l>=0 ve sis_kapat(l)!=0 { ver 38; }
     kag_satir(metin_birlestir(metin_birlestir(metin_birlestir("OMUR ",kip)," "),tam_metin(n)));

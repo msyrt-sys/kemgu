@@ -23,3 +23,17 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - `calistir_bm_x86_dosyalar`, `calistir_bm_x86_boru`,
   `calistir_bm_x86_ramdisk` ve `calistir_bm_x86_kabuk_tahliye` geçti.
   Kayıt `build/dalga35-regresyon-1.log`.
+
+## 2. Tek x86 sürecinde TCP ve boru heap ölçümü
+
+- Aynı PID, `127.0.0.1` üstünde 60 TCP bağlantısı açtı. `gonder` ve
+  `al` çağrılarının verisi ile iki yönde EOF doğrulandı. Boru yükü bir
+  borunun halkasını 1.000 × 17 bayt ile dört kez sardı. Yazar kapandıktan
+  sonra EOF, okur kapandıktan sonra `-9` doğrulandı.
+- İki derleyici ve iki iş yükünde 10. turdan 40. tura canlı heap artışı
+  sıfır bayt. Boru açma ve doğrudan soket aktarımı artık geçici bölgeyi
+  kullanıyor. Ölçüme göre kapı sınırı 1.024 bayt/tur.
+- Sabotaj: TCP göndermede ve boru okumada baytlar ayrı derleme girdilerinde
+  sıfırlandı. İki derleyicide de ilk turda TCP kod 34, boru kod 42 ile
+  kâhini kırmızıya çevirdi. Kayıtlar `build/dalga35-omur-tcp.log`,
+  `build/dalga35-omur-boru.log` ve `build/dalga35-sabotaj-2-*.log`.

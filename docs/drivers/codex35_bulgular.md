@@ -18,3 +18,14 @@ FAT32 geçici bölgesine alınan çağrılar yanında, `/ram` düğümü veya
 süreç başlatma durumu gibi kalıcı yönetilen değerleri oluşturan
 çağrılar kabuk bölgesinde çalışır. Bu yollar 1.000 FAT32 turu
 ölçümünün kapsamı dışındadır.
+
+## x86 ağ ve boru heap sınırı
+
+| İş yükü | C başlangıç → son | Öz derleyici başlangıç → son | Sınır |
+| --- | ---: | ---: | ---: |
+| TCP gönder/al | 1.689.168 → 1.689.168 | 2.082.864 → 2.082.864 | 1.024 bayt/tur |
+| Boru yaz/oku | 1.722.208 → 1.722.208 | 2.115.904 → 2.115.904 | 1.024 bayt/tur |
+
+VARSAYIM — Sıfır ölçülen artış için 1 KiB/tur kapı payı seçildi. TCP
+60 tur ile sınırlı tutuldu. Konuk, bağlantı dönüşümünde TIME_WAIT süresi
+nedeniyle her TCP turu arasında 550 ms bekliyor. Boruda 1.000 tur kullanıldı.

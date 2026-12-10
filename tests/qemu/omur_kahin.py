@@ -129,7 +129,7 @@ if __name__ == '__main__':
     p.add_argument('dizin', type=Path)
     p.add_argument('--adet', type=int, default=1000)
     p.add_argument('--isinma', type=int, default=5)
-    p.add_argument('--kip', action='append', choices=('surec', 'dosya', 'tcp'))
+    p.add_argument('--kip', action='append', choices=('surec', 'dosya', 'tcp', 'boru'))
     p.add_argument('--karisik-saniye', type=int, help='betik yükünün süresi (1..1800)')
     p.add_argument('--betik', type=Path, default=Path('tests/drivers/karisik.ks'))
     p.add_argument('--tur-butcesi', type=int, help='tek süreçte tur başına canlı heap sınırı (bayt)')
