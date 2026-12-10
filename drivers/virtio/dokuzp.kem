@@ -1,0 +1,233 @@
+// 9P2000.L, tek eşzamanlı istek. Taşıyıcı tam 9P iletisini gönderip alır.
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_sinirda, imza_esit, oku_u8, oku_le16, oku_le32, oku_le64, yaz_u8, yaz_le16, yaz_le32, yaz_le64, yaz_ascii };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+kullan drivers::fs::yol::{ yol_bol };
+
+genel sabit P9_ILETI_BOYU: tam32 = 4096;
+sabit P9_KOK: tam64 = 1;
+sabit P9_AD_YOK: tam64 = 4294967295;
+sabit P9_ETIKET_YOK: tam32 = 65535;
+
+genel yapı P9Oturum {
+    boy: tam32;
+    etiket: tam32;
+    fid: tam64;
+    aygit: tam64;
+    ilet: işlev(tam64,Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin>;
+}
+genel yapı P9DizinGirdisi { genel ad: metin; genel tur: tam32; sonraki: tam64; }
+
+işlev p9_istek(tur: tam32, boy: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(boy);
+    yaz_le32(b,0,boy olarak tam64);
+    yaz_u8(b,4,tur olarak tam64);
+    ver b;
+}
+işlev p9_metin(b: Dizi<dtam8>, ofs: tam32, s: metin) {
+    yaz_le16(b,ofs,metin_uzunluk(s) olarak tam64);
+    yaz_ascii(b,ofs+2,s);
+}
+işlev p9_cagir(s: &değişken P9Oturum, b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer dizi_boyut(b)>s.boy { ver hata("9p istek boyu"); }
+    değişken etiket: tam32 = P9_ETIKET_YOK;
+    değişken tur: tam32 = oku_u8(b,4);
+    eğer tur!=100 {
+        etiket=s.etiket;
+        s.etiket=(s.etiket+1)%P9_ETIKET_YOK;
+    }
+    yaz_le16(b,5,etiket olarak tam64);
+    değişken ilet: işlev(tam64,Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> = s.ilet;
+    eşleş ilet(s.aygit,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            değişken n: tam32=dizi_boyut(r);
+            eğer n<7 veya n>s.boy veya oku_le32(r,0)!=(n olarak tam64) veya oku_le16(r,5)!=etiket {
+                ver hata("9p yanit basligi");
+            }
+            eğer oku_u8(r,4)==7 ve n==11 { ver hata(metin_birlestir("9p errno ",tam_metin(oku_le32(r,7)))); }
+            eğer oku_u8(r,4)!=tur+1 { ver hata("9p yanit turu"); }
+            ver tamam(r);
+        }
+    }
+}
+
+genel işlev p9_baglan(aygit: tam64, ilet: işlev(tam64,Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin>, uid: tam64) -> sonuç<P9Oturum,metin> {
+    değişken s: P9Oturum=P9Oturum {boy:P9_ILETI_BOYU, etiket:0, fid:2, aygit:aygit, ilet:ilet};
+    değişken b: Dizi<dtam8> =p9_istek(100,21);
+    yaz_le32(b,7,P9_ILETI_BOYU olarak tam64);
+    p9_metin(b,11,"9P2000.L");
+    eşleş p9_cagir(&değişken s,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer dizi_boyut(r)!=21 veya oku_le16(r,11)!=8 veya değil imza_esit(r,13,"9P2000.L") {
+                ver hata("9p sunucu 9P2000.L desteklemiyor");
+            }
+            değişken n: tam64=oku_le32(r,7);
+            eğer n<256 veya n>(P9_ILETI_BOYU olarak tam64) { ver hata("9p anlasilan ileti boyu"); }
+            s.boy=n olarak tam32;
+        }
+    }
+    // Kimlik QEMU paylaşımına aittir. Anonim doğrulama fid'i ve boş ağaç adı.
+    b=p9_istek(104,23);
+    yaz_le32(b,7,P9_KOK);
+    yaz_le32(b,11,P9_AD_YOK);
+    yaz_le32(b,19,uid);
+    eşleş p9_cagir(&değişken s,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer dizi_boyut(r)!=20 veya (oku_u8(r,7)&128)==0 { ver hata("9p baglama kok dizini"); }
+            ver tamam(s);
+        }
+    }
+}
+
+işlev p9_fid_istek(tur: tam32, boy: tam32, fid: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =p9_istek(tur,boy);
+    yaz_le32(b,7,fid);
+    ver b;
+}
+işlev p9_bos_yanit(s: &değişken P9Oturum, b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eşleş p9_cagir(s,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer dizi_boyut(r)!=7 { ver hata("9p beklenmedik yanit govdesi"); }
+            ver tamam(doğru);
+        }
+    }
+}
+işlev p9_birak(s: &değişken P9Oturum, fid: tam64) -> sonuç<mantıksal,metin> {
+    ver p9_bos_yanit(s,p9_fid_istek(120,11,fid));
+}
+genel işlev p9_ayir(s: &değişken P9Oturum) -> sonuç<mantıksal,metin> {
+    ver p9_birak(s,P9_KOK);
+}
+
+işlev p9_yuru(s: &değişken P9Oturum, yol: metin) -> sonuç<tam64,metin> {
+    eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => { ver p9_yuru_adlar(s,adlar); } }
+}
+işlev p9_yuru_adlar(s: &değişken P9Oturum, adlar: Dizi<metin>) -> sonuç<tam64,metin> {
+    değişken adet: tam32=dizi_boyut(adlar);
+    eğer adet>16 { ver hata("9p yol derinligi"); }
+    değişken n: tam32=17;
+    için ad: adlar {
+        değişken k: tam32=0;
+        iken k<metin_uzunluk(ad) { eğer metin_bayt(ad,k)==0 { ver hata("9p gecersiz yol"); } k=k+1; }
+        n=n+2+(metin_uzunluk(ad) olarak tam32);
+    }
+    eğer n>s.boy { ver hata("9p yol iletiye sigmiyor"); }
+    değişken fid: tam64=s.fid;
+    eğer fid==P9_AD_YOK { ver hata("9p oturumu yeniden baglanmali"); }
+    s.fid=fid+1;
+    değişken b: Dizi<dtam8> =p9_fid_istek(110,n,P9_KOK);
+    yaz_le32(b,11,fid);
+    yaz_le16(b,15,adet olarak tam64);
+    değişken ofs: tam32=17;
+    için ad: adlar { p9_metin(b,ofs,ad); ofs=ofs+2+(metin_uzunluk(ad) olarak tam32); }
+    eşleş p9_cagir(s,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer dizi_boyut(r)<9 { ver hata("9p kisa yurume yaniti"); }
+            değişken yurunen: tam32=oku_le16(r,7);
+            eğer yurunen==adet ve dizi_boyut(r)==9+13*adet { ver tamam(fid); }
+            eğer yurunen>0 { p9_birak(s,fid); }
+            ver hata("9p yolun tamami bulunamadi");
+        }
+    }
+}
+
+işlev p9_ac(s: &değişken P9Oturum, yol: metin, kip: tam64) -> sonuç<tam64,metin> {
+    eşleş p9_yuru(s,yol) { hata(e) => { ver hata(e); } tamam(fid) => {
+        değişken b: Dizi<dtam8> =p9_fid_istek(12,15,fid);
+        yaz_le32(b,11,kip);
+        eşleş p9_cagir(s,b) {
+            hata(e) => { p9_birak(s,fid); ver hata(e); }
+            tamam(r) => {
+                eğer dizi_boyut(r)!=24 { p9_birak(s,fid); ver hata("9p acma yaniti"); }
+                ver tamam(fid);
+            }
+        }
+    } }
+}
+işlev p9_parca(s: &değişken P9Oturum, tur: tam32, fid: tam64, ofs: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> =p9_fid_istek(tur,23,fid);
+    yaz_le64(b,11,ofs);
+    yaz_le32(b,19,(s.boy-11) olarak tam64);
+    eşleş p9_cagir(s,b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer dizi_boyut(r)<11 veya oku_le32(r,7)!=((dizi_boyut(r)-11) olarak tam64) { ver hata("9p okuma bayt sayisi"); }
+            ver tamam(r);
+        }
+    }
+}
+
+işlev p9_oku_fid(s: &değişken P9Oturum, fid: tam64, sinir: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken veri: Dizi<dtam8> =[];
+    değişken ofs: tam32=0;
+    iken doğru {
+        eşleş p9_parca(s,116,fid,ofs olarak tam64) { hata(e) => { ver hata(e); } tamam(r) => {
+            değişken n: tam32=dizi_boyut(r)-11;
+            eğer n==0 { ver tamam(veri); }
+            eğer n>sinir-ofs { ver hata("9p dosya okuma siniri"); }
+            değişken i: tam32=11;
+            iken i<dizi_boyut(r) { dizi_ekle(veri,dizi_al(r,i)); i=i+1; }
+            ofs=ofs+n;
+        } }
+    }
+    ver hata("9p okuma sonu");
+}
+genel işlev p9_oku(s: &değişken P9Oturum, yol: metin, sinir: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer sinir<0 { ver hata("9p gecersiz sinir"); }
+    eşleş p9_ac(s,yol,0) { hata(e) => { ver hata(e); } tamam(fid) => {
+        değişken sonuc: sonuç<Dizi<dtam8>,metin> =p9_oku_fid(s,fid,sinir);
+        değişken kapat: sonuç<mantıksal,metin> =p9_birak(s,fid);
+        eşleş sonuc { hata(e) => { ver hata(e); } tamam(v) => {
+            eşleş kapat { hata(e) => { ver hata(e); } tamam(k) => { ver tamam(v); } }
+        } }
+    } }
+}
+
+işlev p9_dizin_girdisi(b: Dizi<dtam8>, ofs: tam32) -> sonuç<P9DizinGirdisi,metin> {
+    eğer değil bayt_sinirda(b,ofs,24) { ver hata("9p kisa dizin girdisi"); }
+    değişken n: tam32=oku_le16(b,ofs+22);
+    eğer n<1 veya n>255 veya değil bayt_sinirda(b,ofs+24,n) { ver hata("9p dizin adi boyu"); }
+    değişken ad: metin=utf8_kodla(utf8_bayt_coz(b,ofs+24,n));
+    eğer (metin_uzunluk(ad) olarak tam32)!=n veya değil imza_esit(b,ofs+24,ad) { ver hata("9p dizin adi UTF-8"); }
+    değişken i: tam32=0;
+    iken i<n { eğer metin_bayt(ad,i)==0 veya metin_bayt(ad,i)==47 { ver hata("9p gecersiz dizin adi"); } i=i+1; }
+    ver tamam(P9DizinGirdisi {ad:ad,tur:oku_u8(b,ofs+21),sonraki:oku_le64(b,ofs+13)});
+}
+işlev p9_liste_fid(s: &değişken P9Oturum, fid: tam64, sinir: tam32) -> sonuç<Dizi<P9DizinGirdisi>,metin> {
+    değişken liste: Dizi<P9DizinGirdisi> =[];
+    değişken cerez: tam64=0;
+    değişken sayi: tam32=0;
+    iken doğru {
+        değişken onceki: tam64=cerez;
+        eşleş p9_parca(s,40,fid,cerez) { hata(e) => { ver hata(e); } tamam(r) => {
+            eğer dizi_boyut(r)==11 { ver tamam(liste); }
+            değişken i: tam32=11;
+            iken i<dizi_boyut(r) {
+                eşleş p9_dizin_girdisi(r,i) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eğer sayi>=sinir { ver hata("9p dizin girdi siniri"); }
+                    sayi=sayi+1;
+                    i=i+24+(metin_uzunluk(g.ad) olarak tam32);
+                    cerez=g.sonraki;
+                    eğer değil metin_esit(g.ad,".") ve değil metin_esit(g.ad,"..") { dizi_ekle(liste,g); }
+                } }
+            }
+        } }
+        eğer cerez==0 veya cerez==onceki { ver hata("9p dizin ilerlemiyor"); }
+    }
+    ver hata("9p dizin sonu");
+}
+genel işlev p9_liste(s: &değişken P9Oturum, yol: metin, sinir: tam32) -> sonuç<Dizi<P9DizinGirdisi>,metin> {
+    // Linux O_DIRECTORY, 9P2000.L tel biçiminde.
+    eğer sinir<0 { ver hata("9p gecersiz sinir"); }
+    eşleş p9_ac(s,yol,65536) { hata(e) => { ver hata(e); } tamam(fid) => {
+        değişken sonuc: sonuç<Dizi<P9DizinGirdisi>,metin> =p9_liste_fid(s,fid,sinir);
+        değişken kapat: sonuç<mantıksal,metin> =p9_birak(s,fid);
+        eşleş sonuc { hata(e) => { ver hata(e); } tamam(v) => {
+            eşleş kapat { hata(e) => { ver hata(e); } tamam(k) => { ver tamam(v); } }
+        } }
+    } }
+}

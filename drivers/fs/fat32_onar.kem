@@ -1,11 +1,11 @@
 // FSInfo sayımı ve erişilemeyen küme tespiti; dosya zincirlerini değiştirmez.
-kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, fat32_fsinfo_imzali };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_imaj::{ DizinResmi, FatKayit, imaj_bpb, imaj_fat_oku, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_kume_bayt };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le32 };
 genel yapı Fat32Sayim { genel bos: tam64; genel sonraki: tam64; }
 genel işlev fsinfo_imzali(b: Dizi<dtam8>) -> mantıksal {
-    ver dizi_boyut(b)>=512 ve oku_le32(b,0)==1096897106 ve oku_le32(b,484)==1631679090 ve oku_le32(b,508)==2857697280;
+    ver fat32_fsinfo_imzali(b);
 }
 genel işlev fsinfo_onar(imaj: Dizi<dtam8>) -> sonuç<Fat32Sayim, metin> {
     eşleş imaj_bpb(imaj) {

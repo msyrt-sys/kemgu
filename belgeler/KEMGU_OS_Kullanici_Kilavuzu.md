@@ -958,6 +958,22 @@ kip 640 /mnt/meta/dosya.txt
 sahiplik 1000:42 /mnt/meta/dosya.txt
 ```
 
+### QEMU paylaşılan klasörü
+
+x86 UEFI konuğuna ayrı bir konak klasörü paylaşmak için QEMU'yu
+`-virtfs local,path=/yol/klasor,mount_tag=k33,security_model=none,readonly=on`
+ile başlatın. Kök kullanıcı paylaşımı `/paylasim` altında bağlar. Paylaşım
+9P2000.L üzerinden okunur. `cd` ile paylaşılan dizine geçilebilir.
+`bagla 9p-ayir /paylasim` bağlantıyı kapatır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+bagla 9p k33 /paylasim
+ls /paylasim
+cat /paylasim/alt/ornek.txt
+bagla 9p-ayir /paylasim
+```
+
 ### Dosya kilitleri
 
 x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
@@ -1522,7 +1538,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla ext3 &lt;bölüm&gt; /mnt/&lt;ad&gt; iç günlüğü oynatır ve salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla ext3 &lt;bölüm&gt; /mnt/&lt;ad&gt; iç günlüğü oynatır ve salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. x86 UEFI: bagla 9p &lt;etiket&gt; /paylasim bağlar, bagla 9p-ayir /paylasim ayırır. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |

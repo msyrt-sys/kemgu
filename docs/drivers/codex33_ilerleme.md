@@ -1,0 +1,20 @@
+# Dalga 33 ilerleme kaydı
+
+Taban `38351a48`, dal `codex/dalga33`. QEMU ve OVMF yerel kurulumdan
+kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üretildi.
+
+## 1. 9P2000.L okuma ve listeleme
+
+- `bagla 9p k33 /paylasim` etiketi modern VirtIO PCI yapılandırmasından
+  doğruluyor. `ls`, `cd`, `cat` ve `bagla 9p-ayir /paylasim`
+  kök kullanıcıya açık. Başına tek istek alan kuyruk üç sayfa kullanıyor.
+- C ve öz derleyici, ayrı QEMU konuklarında aynı 4 KiB üstü konak dosyasını
+  bayt bayt okudu. Yanlış etiket, ikinci bağlantı, eksik bileşen ve
+  yazma reddi ile ayırıp yeniden bağlama geçti. Ana makinedeki dosya korundu.
+- Birim kapısında sürüm ve bağlanma ile kısa veya hatalı yanıtlar sınandı.
+  Kayıtlar `build/d33-1-birim.log` ve `build/d33-1-qemu.log`.
+- Sabotajda sonraki okuma ofseti bir bayt ileri alındı. Her iki QEMU
+  kâhini aynı `cat` örneğini reddetti. Kaynak geri alındı.
+  Kayıt `build/d33-1-sabotaj.log`.
+- Derleme ölçümü imaj onarımı içe aktarımı ayrılınca 358.052 KiB ile
+  360.816 KiB sınırının altında geçti. T045 973 dosyada 0 ihlal saydı.
