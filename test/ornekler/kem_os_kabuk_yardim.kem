@@ -39,7 +39,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"baslat",aciklama:"baslat <ad> [argüman] program arar. Sona & eklenirse arka planda çalışır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"oncelik",aciklama:"oncelik <1-16> <program> [argüman] zaman dilimi ağırlığını ayarlar (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bekle",aciklama:"bekle <pid> veya bekle %N çıkış kodunu $? içine koyar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"zaman",aciklama:"zaman <komut> geçen süreyi ve komutun beklediği yeni işlerin kullanıcı süresini mikrosaniye olarak yazar (x86)."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"zaman",aciklama:"zaman <komut> geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"isler",aciklama:"isler arka plandaki işlerin numarasını ve durumunu listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"on",aciklama:"on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"arka",aciklama:"arka N duraklatılan işi arka planda sürdürür."});

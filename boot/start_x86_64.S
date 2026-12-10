@@ -879,6 +879,8 @@ kdl_dilim_gir:
 kdl_dilim_tablo: .skip 2176
 .global kdl_dilim_pay
 kdl_dilim_pay: .skip 128 /* Sekiz süreç için ağırlık ve kalan dilim. */
+.global kdl_dilim_agac
+kdl_dilim_agac: .skip 192 /* Sekiz süreç için kök PID, biten alt süreçlerin TSC toplamı ve son ölçüm. */
 .balign 16
 .global kdl_ext2_onbellek
 kdl_ext2_onbellek: .skip 16 * (24 + 4096)

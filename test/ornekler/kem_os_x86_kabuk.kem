@@ -1440,6 +1440,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     değişken yer: KxsYer = kxs_yer(kxm_o64(r+256));
     // Tam kökün çekirdek dalları da silinecek. Aktif bir CR3'ü geri verme.
     eğer değil smp_alan_bos(fizik) { ver -16; }
+    kxs_agac_bitti(y);
     // Kapanan ön plan uygulamasının basılı tuşu yeni sahibin satırında yinelenmesin.
     güvensiz { eğer kxs_on_pid==ks_pid(y) { kt_kod=0; } }
     güvensiz { memset(fizik olarak *tam8,0,(yer.tablo olarak tam64)*4096); }
@@ -1682,7 +1683,7 @@ movq $$0,kdl_cekirdek_bsp+200(%rip)"# bozulan("~{memory}") } } }
 çıplak işlev ks_olcum_ekle(p: &değişken KsKabukSureci,y: tam64) {
     değişken r: tam64=kxs_baglam(y);
     eğer p.olcum_etkin ve ks_pid(y)>p.olcum_pid ve kxm_o64(r+KXS_EBEVEYN_OFS)==0 {
-        p.olcum_cpu=p.olcum_cpu+kxm_o64(r+KXS_CPU_OFS);
+        p.olcum_cpu=p.olcum_cpu+kxs_agac_cpu(y);
     }
 }
 işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {

@@ -460,3 +460,22 @@ alındığında iki tur yeniden geçti. Derleme kapısı öz
 derleyicide 359.808 KiB ölçtü. Kayıtlar
 `build/d32-ek1-qemu-son.log`, `build/d32-ek1-sabotaj.log`
 ve `build/d32-ek1-olcum-son.log`.
+- Varsayılan TCP kipinde seçenekler, toplu Reno ACK ve
+  64 MiB VirtIO aktarım kapısı iki derleyicide yeniden
+  geçti. Kayıt `build/d32-ek1-gerileme.log`.
+
+## Ek 2. Süreç ağacının kullanıcı süresi
+
+`zaman` kök beklemesi bittiğinde biten alt süreçlerin ve
+canlı alt süreçlerin birikmiş kullanıcı TSC değerlerini
+topluyor. Yetimler kök kimliğini koruyor. Başka ağaçtaki
+arka plan işi ve önceki ölçümler yeni toplama girmiyor.
+
+C ve öz derleyicide doğrudan yaprak 590.681 ve 612.810 µs,
+iki yapraklı ağaç 1.179.781 ve 1.233.764 µs ölçüldü.
+Yetim kalan ve ölçüm bitiminde uyuyan alt süreçler de
+yaklaşık birer yaprak süresi kattı. Dört vCPU'da iki
+derleyici aynı oranları verdi. Her iki derleyicide biten
+alt sürecin toplamı ve canlı alt süreç taraması ayrı
+sabotajlarla rc=1 verdi. Derleme ve 969 dosyalı T045 geçti.
+Kayıtlar `build/d32-ek2-{qemu,smp,sabotaj,olcum-son}.log`.

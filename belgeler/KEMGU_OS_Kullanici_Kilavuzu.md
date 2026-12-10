@@ -267,10 +267,21 @@ ps -kaynak
 ```
 
 `zaman`, duvar süresini ve komutun başlatıp beklediği
-yeni ön plan süreçlerinin toplam kullanıcı CPU süresini
-mikrosaniye olarak yazar. Uyku ve sistem çağrılarının
-gözetmen kipinde çalıştığı süre kullanıcı süresine katılmaz.
-Zaman raporu komutun çıkış kodunu korur.
+yeni ön plan süreç ağaçlarının kullanıcı CPU süresini
+mikrosaniye olarak yazar. Toplama, kök beklemesi bittiğinde
+sonlanmış alt süreçlerin süresi ve çalışan alt süreçlerin
+o ana kadar tamamladığı dilimler girer. Uyku ve gözetmen
+kipindeki sistem çağrıları ayrı kalır. Zaman raporu
+komutun çıkış kodunu korur.
+
+Kâhindeki `agacden.elf` iki yaprağı olan bir süreç ağacı
+oluşturur. Yaprak kipinde tek işin CPU süresi ölçülür.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_agac_kahin.py -->
+```text
+zaman agacden yaprak
+zaman agacden
+```
 
 ## x86 ekran ve klavye
 
@@ -1505,7 +1516,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
-| `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni işlerin kullanıcı süresini mikrosaniye olarak yazar (x86). |
+| `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
 | `arka` | arka N duraklatılan işi arka planda sürdürür. |

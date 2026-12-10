@@ -256,6 +256,51 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_pay(%rip), $0"# çıktı("=r",&taban) } }
     ver taban+yuva*16;
 }
+çıplak işlev kxs_agac_adresi(yuva: tam64) -> tam64 {
+    değişken taban: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_agac(%rip), $0"# çıktı("=r",&taban) } }
+    ver taban+yuva*24;
+}
+// Ömür boyunca sabit kalan kök PID, yetim bir alt süreci aynı ağaçta tutar.
+çıplak işlev kxs_agac_kur(yuva: tam64,ebeveyn: tam64) {
+    değişken a: tam64=kxs_agac_adresi(yuva);
+    değişken kok: tam64=kxm_o64(kxs_baglam(yuva)+KXS_PID_OFS);
+    değişken ust: tam64=kxs_pid_yuva(ebeveyn);
+    eğer ust>=0 { kok=kxm_o64(kxs_agac_adresi(ust)); }
+    kxm_y64(a,kok); kxm_y64(a+8,0); kxm_y64(a+16,0);
+}
+// BSP, kullanıcı çerçevesi döndükten sonra tamamlanan alt süreci bir kez toplar.
+çıplak işlev kxs_agac_bitti(yuva: tam64) {
+    değişken kok: tam64=kxm_o64(kxs_agac_adresi(yuva));
+    değişken r: tam64=kxs_baglam(yuva);
+    eğer kok==kxm_o64(r+KXS_PID_OFS) { ver; }
+    değişken ust: tam64=kxs_pid_yuva(kok);
+    eğer ust>=0 {
+        değişken toplam: tam64=kxs_agac_adresi(ust)+8;
+        kxm_y64(toplam,kxm_o64(toplam)+kxm_o64(r+KXS_CPU_OFS));
+    }
+}
+çıplak işlev kxs_agac_cpu(yuva: tam64) -> tam64 {
+    değişken a: tam64=kxs_agac_adresi(yuva);
+    değişken kok: tam64=kxm_o64(a);
+    değişken r0: tam64=kxs_baglam(yuva);
+    eğer kok!=kxm_o64(r0+KXS_PID_OFS) { ver 0; }
+    değişken toplam: tam64=kxm_o64(r0+KXS_CPU_OFS)+kxm_o64(a+8);
+    değişken i: tam64=0;
+    iken i<KXS_YUVA_ADEDI {
+        değişken r: tam64=kxs_baglam(i);
+        değişken durum: tam64=kxm_o64(r+KXS_DURUM_OFS);
+        eğer i!=yuva ve durum!=KXS_BOS ve durum!=KXS_BITTI ve durum!=KXS_OLDURULDU ve
+            kxm_o64(kxs_agac_adresi(i))==kok {
+            toplam=toplam+kxm_o64(r+KXS_CPU_OFS);
+        }
+        i=i+1;
+    }
+    // Aynı zaman komutunda durdurulup sürdürülen kök, önceki dilimleri yeniden saymaz.
+    değişken once: tam64=kxm_o64(a+16);
+    kxm_y64(a+16,toplam);
+    ver toplam-once;
+}
 çıplak işlev kxs_oncelik_kur(yuva: tam64,agirlik: tam64) {
     değişken a: tam64=kxs_pay_adresi(yuva);
     kxm_y64(a,agirlik); kxm_y64(a+8,agirlik);
@@ -428,6 +473,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         kxm_y64(kayit+KXS_PID_OFS,kxs_pid_son);
         kxm_y64(kayit+KXS_CR3_OFS,taban);
         kxm_y64(kayit+KXS_EBEVEYN_OFS,ebeveyn);
+        kxs_agac_kur(yuva,ebeveyn);
         kxm_y64(kayit+KXS_DURUM_OFS,KXS_HAZIR);
         ver tamam(yuva);
     }
