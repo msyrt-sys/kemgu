@@ -162,3 +162,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   Ctrl+C için beklenen `03` karşılaştırması düştü. Kayıtlar
   `build/dalga36/tus-2.log`, `build/dalga36/tus-sabotaj.log` ve
   `build/dalga36/tus-terminal-regresyon.log`.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` (`72cbdd71`),
+  ilk tur 19 dk 53 sn. 240 kapı geçti. Ölçümlü hedef `rc=2` döndü,
+  çünkü disk denetimi başlangıçta bulunan yedi geçici dizini de saydı.
+  Dizinler `build/dalga36/ara-takim-10-tani/` altına arşivlendi.
+- Aynı commit ve komutla tekrar 19 dk 28 sn, `rc=0`. 240 ölçümlü kapı
+  geçti. Geçici dizin sayısı başta ve sonda sıfır. T045 ve derleme
+  belleği kapısı geçti. `calistir_bm_x86_belge15` 155,577 sn ile
+  142 sn rapor bütçesini aştı ve davranış kapısı geçti.
+- Kayıtlar `build/dalga36/ara-takim-10{,-tekrar}-{rapor.txt,zaman.tsv}`.
