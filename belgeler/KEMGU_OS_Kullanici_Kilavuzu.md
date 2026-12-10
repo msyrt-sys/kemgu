@@ -1271,6 +1271,22 @@ ag baglantilar
 
 ## Örneklerin doğrulandığı kapılar
 
+Dalga 33 kapıları için `make -f tests/drivers/Makefile.drivers` önekini
+kullanın. İlgili kâhin tabloda belirtilen senaryoyu iki derleyiciyle
+QEMU'da yürütür.
+
+| Örnek | Kapı | Kâhin |
+|---|---|---|
+| x86 9P okuma, yazma ve dizin işlemleri | `calistir_dalga33_x86 DALGA33_X86=9p` | [9P](../tests/qemu/dalga33_9p_kahin.py) |
+| GOP masaüstü ve iki terminal | `calistir_dalga33_x86 DALGA33_X86=pencere` ve `terminal` | [Masaüstü](../tests/qemu/dalga33_pencere_kahin.py), [terminal oturumları](../tests/qemu/dalga33_terminal_kahin.py) |
+| Şifreli ext2 ve FAT32 | `calistir_dalga33_x86 DALGA33_X86=sifreli` ve `sifreli_fat` | [Ext2](../tests/qemu/dalga33_sifreli_kahin.py), [FAT32](../tests/qemu/dalga33_sifreli_fat_kahin.py) |
+| İstem ve betik kitaplıkları | `calistir_dalga33_x86 DALGA33_X86=istem` ve `kitaplik` | [İstem](../tests/qemu/dalga33_istem_kahin.py), [kitaplık](../tests/qemu/dalga33_kitaplik_kahin.py) |
+| Ondalık hesap ve biçimleme | `calistir_dalga33_x86 DALGA33_X86=bicim` | [Hesap ve biçim](../tests/qemu/dalga33_bicim_kahin.py) |
+| Etiketli notlar ve takvim etkinlikleri | `calistir_dalga33_x86 DALGA33_X86=notlar` ve `takvim` | [Notlar](../tests/qemu/dalga33_notlar_kahin.py), [takvim](../tests/qemu/dalga33_takvim_kahin.py) |
+| ARM 9P ve çoklu bekleme | `calistir_dalga33_arm DALGA33_ARM=io` | [ARM G/Ç](../tests/qemu/dalga33_arm_io_kahin.py) |
+| ARM ext3, kilit ve sinyal | `calistir_dalga33_arm DALGA33_ARM=fs` | [ARM JBD ve EL0](../tests/qemu/dalga33_arm_fs_kahin.py) |
+| ARM RAMFB masaüstü | `calistir_dalga33_arm DALGA33_ARM=masaustu` | [ARM ekran ve tablet](../tests/qemu/dalga33_arm_masaustu_kahin.py) |
+
 | Örnek | Kapı | Kâhin |
 |---|---|---|
 | Oturum, borular, metin araçları, betik koşulları ve argümanlar | `calistir_bm_x86_boru` | [boru_kahin.py](../tests/qemu/boru_kahin.py) |

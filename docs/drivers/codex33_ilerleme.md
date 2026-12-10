@@ -366,3 +366,19 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   derleyici tepe RSS'si 360.420 KiB. Kayıtlar
   `build/d33-16-son-qemu.log`, `build/d33-16-x86-gerileme.log`,
   `build/d33-16-arm-io-gerileme.log` ve `build/d33-16-olcum.log`.
+
+## 17. Kullanıcı kılavuzu ve örneklerin kapıları
+
+- Kılavuzun doğrulama tablosu Dalga 33 x86 ve ARM senaryolarını
+  çalıştıran komutları ve kâhinleri gösteriyor. Eşleme denetimi
+  **121 örnek bloğundaki 360 komut satırını 107 kâhinle** doğruladı.
+- Canlı dizin iki QEMU derlemesinde 53 konu gösterdi. Notlar,
+  paylaşılan klasör ve pencereli masaüstü metinleri Markdown kaynağıyla
+  eşleşti. Olmayan konu ve arama sözcüğü reddedildi.
+- Konak kâhini işareti kaldırılan örnek bloğunu ve `cat kayit.txt`
+  yerine eklenen kâhinsiz komutu ayrı ayrı reddetti. Sabotaj yalnız
+  geçici metin kopyalarına uygulandı.
+- Sürücü lint ve derleme ölçümü geçti. Öz derleyici tepe RSS'si
+  360.120 KiB. Kayıtlar `build/d33-17-lint.log`,
+  `build/d33-17-qemu.log`, `build/d33-17-sabotaj.log` ve
+  `build/d33-17-olcum.log`.
