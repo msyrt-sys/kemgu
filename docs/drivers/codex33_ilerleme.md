@@ -503,3 +503,9 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   çıktı. Self-host 3400704 baytta kaldı. İki derleyicide süreç yığını
   artışı sıfır. İki blokluk sınır ve çerçeve toplamı geçti. Kayıt
   `build/d33-tahliye-yeniden.log` içinde.
+- Ek havuz ve iki teslim düzeltmesinden sonra `5bfa777d`
+  üzerinde tam takım `make -k -j10 --output-sync=target test_tumu_olcum`
+  ile yeniden koşuldu. 20 dk 1 sn, 240 kapı, çıkış kodu 0,
+  kalan geçici dizin 0. Self-host kabuk tepe RSS 360772 KiB.
+  `build/d33-teslim-son.log`, `build/d33-teslim-son-zaman.tsv`
+  ve `build/d33-teslim-son-rapor.txt` doğrulama kaydıdır.
