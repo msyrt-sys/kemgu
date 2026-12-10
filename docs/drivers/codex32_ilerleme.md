@@ -301,3 +301,22 @@
   farklı bulundu ve kapı rc=1 verdi. Kaynak geri alındı.
   Kayıtlar `build/d32-13-birim.log`, `build/d32-13-qemu.log`
   ve `build/d32-13-sabotaj.log`.
+- Birleşik `belge15` kapısı iki derleyicide 6 programı, 137
+  yardım kaydını, kılavuz aramasını ve üç editör ekranını
+  doğruladı. Kayıt `build/d32-13-belge.log`.
+
+## 14. Resim döndürme ve aynalama
+
+- `resim dondur` 90, 180 ve 270 derece saat yönünde çalışıyor.
+  `resim aynala` yatay ve dikey dönüşümleri destekliyor.
+  Kırpma ve küçültme aynı piksel örnekleyicisini kullanıyor.
+- İki x86 QEMU çıktısında bağımsız Python matrisi PNG'nin
+  RGBA baytlarını ve BMP'nin siyah zeminle birleşen RGB
+  baytlarını doğruladı. Geçersiz açı ve yön çıkış 2 verdi
+  ve hedef oluşturmadı. Dalga 31 kırpma ve küçültme
+  kâhini ile iki derleyicili resim birim kapısı geçti.
+- 90 derece eşlemesi 270 dereceyle değiştirilince
+  `d90.png` karşılaştırması iki derleyicide rc=1 verdi.
+  Kaynak geri alındı. Kayıtlar `build/d32-14-qemu.log`,
+  `build/d32-14-sabotaj.log`, `build/d32-14-gerileme.log`
+  ve `build/d32-14-birim.log`.

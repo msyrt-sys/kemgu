@@ -844,7 +844,7 @@ goster /ev/veri/palet4.png
 goster /ev/veri/rgba16.png
 ```
 
-### Resim küçültme ve kırpma
+### Resim küçültme, kırpma ve döndürme
 
 `resim kucult` hedef genişlik ve yükseklik için en yakın pikseli
 seçer. `resim kirp` sol üst köşeden başlayan bir bölgeyi kopyalar.
@@ -856,6 +856,19 @@ BMP saydam pikselleri siyah zemin üzerine birleştirir.
 cd /ev/veri
 resim kucult 19 12 alfa.png kucuk.bmp
 resim kirp 3 4 9 7 alfa.png kesit.png
+```
+
+`resim dondur` görüntüyü 90, 180 veya 270 derece saat yönünde
+döndürür. `resim aynala` varsayılan olarak sağla solu değiştirir.
+`dikey` seçeneği üstle altı değiştirir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_resim_kahin.py -->
+```text
+resim dondur 90 alfa.png d90.png
+resim dondur 180 alfa.png d180.png
+resim dondur 270 alfa.png d270.png
+resim aynala alfa.png ay.png
+resim aynala dikey alfa.png ad.bmp
 ```
 
 ### ext3 günlüğü
@@ -1443,7 +1456,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
-| `resim` | resim kucult veya resim kirp görüntüyü seçilen .bmp ya da .png hedefe yazar. |
+| `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
 | `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
