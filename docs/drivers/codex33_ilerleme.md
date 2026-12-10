@@ -477,3 +477,15 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Ağ simgesi bağlıya sabitlendiğinde bağlantı kesintisi, güç olayı
   gizlendiğinde bekleyen güç olayı iki konukta da yanlış çizildi.
   `build/d33-ek5-sabotaj-{ag,guc}.log` piksellerdeki farkı kaydetti.
+
+## Teslim doğrulaması
+
+- Ek havuzdan sonraki ilk koşumda eski `calistir_bm_x86_ekran_fare`
+  kapısı adlandırılmış `d33net` aygıtını bulamadı ve koşum durduruldu.
+  Ağ kesme ve geri açma adımları aygıtı kuran kâhine bağlandı.
+  Eski kapı mevcut bağlantı, piksel, RTC ve güç olayı denetimlerini
+  çalıştırmaya devam ediyor. İlk kayıt `build/d33-teslim-tam.log` içinde.
+- Düzeltmeden sonra PS/2 ve USB ekran kapısının birer turu ve Dalga 33
+  GOP kapısı iki derleyicide geçti. Kayıtlar
+  `build/d33-teslim-ekran-fare-yesil.log` ve
+  `build/d33-teslim-pencere-yesil.log` içinde.

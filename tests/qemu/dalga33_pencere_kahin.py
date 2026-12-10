@@ -185,7 +185,7 @@ def uygulamayi_kapat(c, konum, komut):
     c.akis += '> ' + komut + '\n' + c.expected[konum:].decode()
 
 
-def pencere_kos(c):
+def pencere_kos(c, *, ag_adi=None):
     from program15_kahin import rtc_yolu
 
     konum = len(c.output())
@@ -196,10 +196,11 @@ def pencere_kos(c):
     rtc = rtc_yolu(c.q)
     saat = cubuk(c, rtc, (1, 2), 2)
     cubuk(c, rtc, (1, 2), 2, eski=saat)
-    c.q.call('set_link', {'name': 'd33net', 'up': False})
-    cubuk(c, rtc, (1, 2), 2, durum=2)
-    c.q.call('set_link', {'name': 'd33net', 'up': True})
-    cubuk(c, rtc, (1, 2), 2)
+    if ag_adi is not None:
+        c.q.call('set_link', {'name': ag_adi, 'up': False})
+        cubuk(c, rtc, (1, 2), 2, durum=2)
+        c.q.call('set_link', {'name': ag_adi, 'up': True})
+        cubuk(c, rtc, (1, 2), 2)
     git(c, 40, 376)
     dugme(c, True)
     ekran(c, (b, a), 1, (40, 359), 'görev çubuğu odağı')
@@ -326,7 +327,7 @@ def kos(w, terminal=False):
         '-netdev', 'user,id=d33local,restrict=on', '-device', 'e1000,netdev=d33local,id=d33net')
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=ag) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        terminal_kos(c) if terminal else pencere_kos(c)
+        terminal_kos(c) if terminal else pencere_kos(c, ag_adi='d33net')
         c.shutdown()
 
 
