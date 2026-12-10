@@ -342,3 +342,15 @@
   uygulandı. Ham kayıtlar `build/d32-15-medya.log`,
   `build/d32-15-arm-kullanici.log`, `build/d32-15-sabotaj.log`
   ve `build/d32-15-x86-{png,rekor}.log`.
+
+## Ara tam takım 15
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` tek
+  koşumda **240 kapı, 19 dk 26 sn, rc=0**. Kırmızı kapı,
+  bütçe aşımı veya yeni geçici dizin yok. Önce 46 geçici yol
+  temizlendi. Derleme ölçümünde öz derleyici tepe RSS
+  359.968 KiB. Kılavuz ve düzenleme ekranı kapıları iki
+  derleyicide geçti.
+- Ham kayıt `build/d32-ara15.log`, rapor
+  `build/d32-ara15-rapor.txt` ve
+  zaman çizelgesi `build/d32-ara15-zaman.tsv`.
