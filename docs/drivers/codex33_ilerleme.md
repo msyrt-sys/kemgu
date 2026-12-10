@@ -254,3 +254,21 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   Öz derleyici tepe RSS'si 360.260 KiB. Kayıtlar
   `build/d33-12-son-qemu.log`, `build/d33-12-lint.log` ve
   `build/d33-12-olcum.log`.
+
+## 13. Takvim etkinlikleri
+
+- `takvim etkinlik ekle YYYY-AA-GG SS:DD:SN <başlık>` RTC tarihini
+  doğruluyor ve mevcut zamanlanmış iş kuyruğuna bir defalık hatırlatma
+  koyuyor. `takvim etkinlik listele` bekleyen etkinlikleri gösteriyor.
+  Etkinlikler oturuma ait ve `zamanla iptal` ile kaldırılabiliyor.
+- Her iki QEMU derlemesinde 2100'ün artık gününü ve geçmiş tarihi
+  reddetme, normal zamanlanmış işle ortak kuyruk, listeleme ve iptal
+  doğrulandı. 2024 artık gününde konak monoton saati hatırlatma anını
+  ölçtü. Komuta benzeyen başlık işlendiğinde dosya oluşturulmadı.
+- Zaman ölçeği onda bire düşürülünce iki kâhin de yaklaşık 2,18 saniyede
+  gelen erken hatırlatmayı reddetti. Kaynak geri alındı ve iki temiz
+  QEMU turu geçti. Kayıtlar `build/d33-13-sabotaj.log` ve
+  `build/d33-13-son-qemu.log`.
+- Derleme ölçümü 360.764 KiB ile geçti. Kılavuzda 118 örnek ve
+  104 kâhin doğrulandı. Kayıtlar `build/d33-13-son-olcum.log` ve
+  `build/d33-13-lint.log`.

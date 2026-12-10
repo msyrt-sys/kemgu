@@ -84,3 +84,23 @@ genel işlev tarih_bicim(a: RtcAn,bicim: metin) -> sonuç<metin,metin> {
     }
     ver tamam(s);
 }
+
+// Sabit genişlikli RTC tarihi alanlara ayrılır ve artık gün dahil Gregoryen takvimine göre doğrulanır.
+genel işlev takvim_an_coz(m: metin) -> tam64 {
+    eğer metin_uzunluk(m)!=19 veya metin_bayt(m,4)!=45 veya metin_bayt(m,7)!=45 veya metin_bayt(m,10)!=32
+        veya metin_bayt(m,13)!=58 veya metin_bayt(m,16)!=58 { ver -1; }
+    değişken alanlar: Dizi<tam32> = [];
+    için bas: [0,5,8,11,14,17] {
+        değişken son: tam32=bas+2;
+        eğer bas==0 { son=4; }
+        değişken i: tam32=bas; değişken deger: tam32=0;
+        iken i<son {
+            değişken b: tam32=(metin_bayt(m,i) olarak tam32)-48;
+            eğer b<0 veya b>9 { ver -1; }
+            deger=deger*10+b; i=i+1;
+        }
+        dizi_ekle(alanlar,deger);
+    }
+    ver takvim_unix(RtcAn {yil:dizi_al(alanlar,0),ay:dizi_al(alanlar,1),gun:dizi_al(alanlar,2),
+        saat:dizi_al(alanlar,3),dakika:dizi_al(alanlar,4),saniye:dizi_al(alanlar,5)});
+}

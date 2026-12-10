@@ -1395,6 +1395,19 @@ tarih -I
 tarih +%d/%m/%Y %%
 ```
 
+`takvim etkinlik ekle` RTC takviminde gelecekteki bir tarih, saat ve
+başlık alır. `takvim etkinlik listele` bekleyen etkinlikleri gösterir.
+Saat gelince `HATIRLATMA` satırı başlığı gösterir ve etkinliği
+kuyruktan çıkartır. Etkinlikler kabuk oturumundaki 16 zamanlanmış iş
+yuvasını paylaşır. `zamanla iptal` ile numaralı etkinlik silinebilir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_takvim_kahin.py -->
+```text
+takvim etkinlik ekle 2024-03-01 08:00:00 Ders
+takvim etkinlik listele
+zamanla iptal 1
+```
+
 `bul` ile tür, boyut ve değiştirme zamanını birlikte süzün.
 `+1024`, 1024 bayttan büyük girdileri seçer. `-yeni` eşikten
 kesin olarak daha yeni girdileri döndürür.
@@ -1800,5 +1813,5 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
-| `takvim` | takvim [ay yıl] bir ayı gösterir ve RTC'nin bugünkü gününü işaretler. |
+| `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |

@@ -32,7 +32,7 @@ kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
 kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_yerel, ip6_belirsiz, ip6_coklu, ip6_coklu_mac, ip6_esit, ip6_yaz, ip6_yerel };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
-kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat, takvim_ay, tarih_bicim } olarak damga;
+kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat, takvim_ay, tarih_bicim, takvim_an_coz } olarak damga;
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_imzali };
 kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
@@ -1350,7 +1350,7 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
 }
 küresel değişken ks_yonetim: tam64 = 0;
 
-yapı KbZamanliIs { no: tam64; bitis: tam64; kom: metin; cwd: metin; }
+yapı KbZamanliIs { no: tam64; bitis: tam64; kom: metin; cwd: metin; etkinlik: mantıksal; }
 yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
@@ -6920,6 +6920,47 @@ işlev kb_zaman_tik(m: metin) -> tam64 {
     ver dakika*6000+kesir*60;
 }
 
+işlev kb_zaman_kaydet(p: &değişken KsKabukSureci,tik: tam64,kom: metin,cwd: metin,etkinlik: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(p.zamanli) ve dizi_al(p.zamanli,i).no!=0 { i=i+1; }
+    eğer i==16 { ver hata("zamanla dolu"); }
+    p.zaman_no=p.zaman_no+1;
+    değişken kayit: KbZamanliIs=KbZamanliIs {no:p.zaman_no,bitis:kem_tik_oku()+tik,kom:kom,cwd:cwd,etkinlik:etkinlik};
+    eğer i==dizi_boyut(p.zamanli) { dizi_ekle(p.zamanli,kayit); }
+    değilse { dizi_yaz(p.zamanli,i,kayit); }
+    değişken ad: metin="ZAMANLA kayit";
+    eğer etkinlik { ad="ETKINLIK kayit"; }
+    ekran_cift_yaz(kd_tamsayi(ad,kayit.no));
+    ver tamam(doğru);
+}
+
+işlev kb_takvim_etkinlik(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer bm_esit(arg,"listele") {
+        için is: p.zamanli {
+            eğer is.no!=0 ve is.etkinlik {
+                ekran_cift_yaz(metin_birlestir(kd_tamsayi("ETKINLIK",is.no),metin_birlestir(" ",is.kom)));
+            }
+        }
+        ver tamam(doğru);
+    }
+    değişken n: tam32=metin_uzunluk(arg);
+    eğer n<25 veya n>188 veya değil bm_esit(metin_kes(arg,0,5),"ekle ") veya metin_bayt(arg,24)!=32 {
+        ver hata("takvim etkinlik ekle YYYY-AA-GG SS:DD:SN <baslik> | listele");
+    }
+    değişken tarih: metin=metin_kes(arg,5,19);
+    değişken baslik: metin=kb_yazi_kirp(metin_kes(arg,25,n-25));
+    eğer metin_uzunluk(baslik)==0 { ver hata("takvim etkinlik basligi bos"); }
+    değişken zaman: tam64=takvim_an_coz(tarih);
+    eğer zaman<0 { ver hata("takvim etkinlik tarihi gecersiz"); }
+    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken simdi: tam64=takvim_unix(a);
+        eğer simdi<0 { ver hata("RTC tarihi gecersiz"); }
+        değişken kalan: tam64=zaman-simdi;
+        eğer kalan<=0 { ver hata("takvim etkinlik zamani gecmis"); }
+        ver kb_zaman_kaydet(p,kalan*100,metin_birlestir(metin_birlestir(tarih," "),baslik),"",doğru);
+    } }
+}
+
 işlev kb_zamanla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal,metin> {
     değişken satir: metin=kb_yazi_kirp(arg);
     değişken ayr: tam32=kd_bosluk(satir);
@@ -6927,17 +6968,20 @@ işlev kb_zamanla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: met
     değişken kom: metin=kb_yazi_kirp(kd_kalan(satir,ayr));
     eğer bm_esit(alt,"listele") ve metin_uzunluk(kom)==0 {
         için is: p.zamanli {
-            eğer is.no!=0 { ekran_cift_yaz(metin_birlestir(kd_tamsayi("ZAMANLA",is.no),metin_birlestir(" ",is.kom))); }
+            eğer is.no!=0 {
+                değişken ad: metin="ZAMANLA";
+                eğer is.etkinlik { ad="ETKINLIK"; }
+                ekran_cift_yaz(metin_birlestir(kd_tamsayi(ad,is.no),metin_birlestir(" ",is.kom)));
+            }
         }
         ver tamam(doğru);
     }
-    değişken i: tam32=0; değişken bos: tam32=-1;
+    değişken i: tam32=0;
     değişken no: tam64=kd_sayi_arg(kom);
     iken i<dizi_boyut(p.zamanli) {
         değişken is: KbZamanliIs=dizi_al(p.zamanli,i);
-        eğer is.no==0 { bos=i; }
-        değilse eğer bm_esit(alt,"iptal") ve is.no==no {
-            dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:""});
+        eğer bm_esit(alt,"iptal") ve is.no!=0 ve is.no==no {
+            dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:"",etkinlik:yanlış});
             ekran_cift_yaz(kd_tamsayi("ZAMANLA iptal",no)); ver tamam(doğru);
         }
         i=i+1;
@@ -6945,13 +6989,7 @@ işlev kb_zamanla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: met
     eğer bm_esit(alt,"iptal") { ver hata("zamanla is bulunamadi"); }
     değişken tik: tam64=kb_zaman_tik(alt);
     eğer tik==0 veya metin_uzunluk(kom)==0 { ver hata("zamanla <dakika> <komut> | listele | iptal <no>"); }
-    eğer bos<0 ve i>=16 { ver hata("zamanla dolu"); }
-    p.zaman_no=p.zaman_no+1;
-    değişken kayit: KbZamanliIs=KbZamanliIs {no:p.zaman_no,bitis:kem_tik_oku()+tik,kom:kom,cwd:d.cwd};
-    eğer bos<0 { dizi_ekle(p.zamanli,kayit); }
-    değilse { dizi_yaz(p.zamanli,bos,kayit); }
-    ekran_cift_yaz(kd_tamsayi("ZAMANLA kayit",kayit.no));
-    ver tamam(doğru);
+    ver kb_zaman_kaydet(p,tik,kom,d.cwd,yanlış);
 }
 
 işlev kb_zaman_hazir(p: &değişken KsKabukSureci) -> tam32 {
@@ -6973,7 +7011,12 @@ işlev kb_zaman_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,x: &
     değişken i: tam32=kb_zaman_hazir(p);
     eğer i<0 { ver yanlış; }
     değişken is: KbZamanliIs=dizi_al(p.zamanli,i);
-    dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:""});
+    dizi_yaz(p.zamanli,i,KbZamanliIs {no:0,bitis:0,kom:"",cwd:"",etkinlik:yanlış});
+    // Hatırlatma etiketi bir metindir. Komut yorumlayıcısına aktarılmaz.
+    eğer is.etkinlik {
+        ekran_cift_yaz(metin_birlestir(kd_tamsayi("HATIRLATMA",is.no),metin_birlestir(" ",is.kom)));
+        ver doğru;
+    }
     değişken cwd: metin=d.cwd; değişken kod: tam64=p.son_kod;
     d.cwd=is.cwd;
     ekran_cift_yaz(kd_tamsayi("ZAMANLA calisti",is.no));
@@ -7283,7 +7326,11 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"pci") { kd_pci_tani(); ver tamam(doğru); }
     eğer bm_esit(cmd,"diskler") { kd_diskler(d); ver tamam(doğru); }
     eğer bm_esit(cmd,"tarih") { ver kd_tarih_komut(arg); }
-    eğer bm_esit(cmd,"takvim") { ver kd_takvim_komut(arg); }
+    eğer bm_esit(cmd,"takvim") {
+        değişken ayr: tam32=kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,ayr),"etkinlik") { ver kb_takvim_etkinlik(p,kd_kalan(arg,ayr)); }
+        ver kd_takvim_komut(arg);
+    }
     eğer bm_esit(cmd,"saat") {
         değişken bos: tam32 = kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,bos),"esitle") {
