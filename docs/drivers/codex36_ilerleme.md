@@ -123,3 +123,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - T2 kimliğini değiştirmeyen sabotaj iki derleyicide `exit=12` verdi.
   Kayıtlar `build/dalga36/dhcp.log`, `build/dalga36/dhcp-kisa.log` ve
   `build/dalga36/dhcp-sabotaj.log`.
+
+## 8. VT100 ve ANSI öykünücüsü
+
+- CSI silme, 16/256/24 bit SGR, ters renk, DECSTBM, 1049 alternatif
+  ekran, imleç kaydet/yükle, sekme, bölünmüş UTF-8 ve OSC başlıklar
+  bağımsız ızgara modülünde işlendi.
+- İki derleyicinin oynattığı tam ekran kaydı `tmux capture-pane` ve
+  sekiz satırlık bağımsız beklenen ızgarayla aynı. Eski VT, sınır ve
+  bulanık testleri geçti.
+- Sabotajda kısıtlı bölge yerine tüm ekran kaydırıldı. İki derleyicide
+  sabit başlık satırı kayboldu. Kayıtlar `build/dalga36/vt-son.log`
+  ve `build/dalga36/vt-sabotaj.log`.

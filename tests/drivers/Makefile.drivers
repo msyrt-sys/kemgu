@@ -97,6 +97,12 @@ _calistir_dalga36_dhcp: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/ag/dalga36_intel_harness.sh dhcp
 	@bash tests/drivers/dalga24_kabuk_harness.sh dhcp_kira
 
+.PHONY: calistir_dalga36_vt
+calistir_dalga36_vt:
+	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/vt_test.kem tests/drivers/sinir/ekran_vt_test.kem tests/drivers/bulanik/vt_test.kem
+	@python3 tests/drivers/ekran/dalga36_vt_kahin.py tests/drivers/ekran/dalga36_tam_ekran.ans
+
 lint:
 	@git diff --check
 	@git diff --cached --check

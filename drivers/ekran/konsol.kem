@@ -8,6 +8,13 @@ genel yapı Konsol {
     kabuk_satir_basi: mantıksal;
 }
 genel yapı KonsolHucre { genel kod: tam32; genel on: tam32; genel arka: tam32; }
+// Ekran değişimi, ızgara ile geçmişin sahipliğini aynı durumla birlikte taşır.
+genel işlev konsol_degistir(k: &değişken Konsol,y: Konsol) {
+    k.sutunlar=y.sutunlar; k.satirlar=y.satirlar; k.x=y.x; k.y=y.y;
+    k.kodlar=y.kodlar; k.renkler=y.renkler; k.arkalar=y.arkalar; k.kirli=y.kirli;
+    k.on=y.on; k.arka=y.arka; k.gecmis=y.gecmis; k.gecmis_sinir=y.gecmis_sinir;
+    k.gecmis_boy=y.gecmis_boy; k.gecmis_toplam=y.gecmis_toplam; k.kabuk_satir_basi=y.kabuk_satir_basi;
+}
 genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam32) -> sonuç<Konsol, metin> {
     eğer sutunlar < 1 veya satirlar < 1 veya sutunlar > 4096 veya satirlar > 4096 { ver hata("boyut"); }
     eğer sutunlar * satirlar > 1048576 { ver hata("boyut"); }
@@ -75,8 +82,9 @@ genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
         dizi_yaz(k.kirli, i / k.sutunlar, 1); i = i + 1;
     }
 }
-işlev konsol_kaydir(k: &değişken Konsol) {
-    eğer k.gecmis_sinir>0 {
+genel işlev konsol_kaydir_bolge(k: &değişken Konsol,ust: tam32,alt: tam32) {
+    eğer ust<0 veya alt<ust veya alt>=k.satirlar { ver; }
+    eğer k.gecmis_sinir>0 ve ust==0 ve alt==k.satirlar-1 {
         değişken satir: tam32 = (k.gecmis_toplam%(k.gecmis_sinir olarak tam64)) olarak tam32;
         değişken ilk: mantıksal = k.gecmis_boy<k.gecmis_sinir;
         değişken sutun: tam32 = 0;
@@ -95,8 +103,8 @@ işlev konsol_kaydir(k: &değişken Konsol) {
         k.gecmis_toplam=k.gecmis_toplam+1;
         eğer ilk { k.gecmis_boy=k.gecmis_boy+1; }
     }
-    değişken i: tam32 = 0;
-    değişken son: tam32 = (k.satirlar - 1) * k.sutunlar;
+    değişken i: tam32 = ust*k.sutunlar;
+    değişken son: tam32 = alt*k.sutunlar;
     iken i < son {
         değişken kod: tam32 = dizi_al(k.kodlar, i + k.sutunlar);
         değişken on: tam32 = dizi_al(k.renkler, i + k.sutunlar);
@@ -104,17 +112,20 @@ işlev konsol_kaydir(k: &değişken Konsol) {
         dizi_yaz(k.kodlar, i, kod); dizi_yaz(k.renkler, i, on); dizi_yaz(k.arkalar, i, arka); i = i + 1;
     }
     konsol_alan_sil(k, son, k.sutunlar);
-    konsol_tumu_kirli(k);
-    k.y = k.satirlar - 1;
+    i=ust;
+    iken i<=alt { dizi_yaz(k.kirli,i,1); i=i+1; }
 }
 işlev satir_atla(k: &değişken Konsol) {
     k.x = 0; k.y = k.y + 1;
-    eğer k.y >= k.satirlar { konsol_kaydir(k); }
+    eğer k.y >= k.satirlar { k.y=k.satirlar-1; konsol_kaydir_bolge(k,0,k.y); }
 }
-işlev hucre_yaz(k: &değişken Konsol, kod: tam32) {
+genel işlev konsol_imlece_yaz(k: &değişken Konsol, kod: tam32) {
     değişken i: tam32 = k.y * k.sutunlar + k.x;
     dizi_yaz(k.kodlar, i, kod); dizi_yaz(k.renkler, i, k.on); dizi_yaz(k.arkalar, i, k.arka);
-    dizi_yaz(k.kirli, k.y, 1); k.x = k.x + 1;
+    dizi_yaz(k.kirli, k.y, 1);
+}
+işlev hucre_yaz(k: &değişken Konsol, kod: tam32) {
+    konsol_imlece_yaz(k,kod); k.x = k.x + 1;
     eğer k.x >= k.sutunlar { satir_atla(k); }
 }
 genel işlev konsol_kod(k: &değişken Konsol, kod: tam32) {
