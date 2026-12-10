@@ -67,10 +67,33 @@ genel işlev ext2_akis_bloku(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonu
 işlev ext2_dosya_parcasi(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                             s: Ext2Super,i: Ext2Inode,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;
-    eşleş ext2_blok_no(aygit,oku,s,i,ofs/boy) { hata(e) => { ver hata(e); } tamam(blok) => {
-        eğer blok==0 { ver tamam(bayt_sifir(n)); }
+    değişken sira: tam64=ofs/boy;
+    değişken bas: tam32=(ofs%boy) olarak tam32;
+    değişken parca: tam32=s.blok_boyu-bas;
+    eğer parca>n { parca=n; }
+    eşleş ext2_blok_no(aygit,oku,s,i,sira) { hata(e) => { ver hata(e); } tamam(blok) => {
+        eğer blok==0 { ver tamam(bayt_sifir(parca)); }
         eşleş ext2_blok_konumu(s,blok) { hata(e) => { ver hata(e); } tamam(adres) => {
-            ver ext2_tam_oku(aygit,oku,adres+ofs%boy,n);
+            // Bir delik ya da fiziksel kesinti sonraki okumayı başlatır.
+            değişken son: tam64=blok;
+            değişken devam: mantıksal=doğru;
+            iken parca<n ve parca<65536 ve devam {
+                sira=sira+1;
+                eşleş ext2_blok_no(aygit,oku,s,i,sira) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(v)=>{
+                        devam=v==son+1 ve v<s.blok_sayisi;
+                        eğer devam {
+                            son=v;
+                            değişken ek: tam32=s.blok_boyu;
+                            eğer ek>n-parca { ek=n-parca; }
+                            eğer ek>65536-parca { ek=65536-parca; }
+                            parca=parca+ek;
+                        }
+                    }
+                }
+            }
+            ver ext2_tam_oku(aygit,oku,adres+(bas olarak tam64),parca);
         } }
     } }
 }
@@ -113,23 +136,22 @@ genel işlev ext2_oku(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi
     eğer ofs>=i.boyut veya n==0 { değişken bos: Dizi<dtam8> = []; ver tamam(bos); }
     değişken kalan: tam32 = n;
     eğer (n olarak tam64)>i.boyut-ofs { kalan=(i.boyut-ofs) olarak tam32; }
-    değişken boy: tam64 = s.blok_boyu olarak tam64;
-    değişken ilk: tam32 = (boy-ofs%boy) olarak tam32;
-    eğer kalan<=ilk { ver ext2_dosya_parcasi(aygit,oku,s,i,ofs,kalan); }
-    değişken cikti: Dizi<dtam8> = dizi_olustur(kalan);
+    değişken cikti: Dizi<dtam8> = [];
     değişken konum: tam64 = ofs;
     iken kalan>0 {
-        değişken parca: tam32 = (boy-konum%boy) olarak tam32;
-        eğer parca>kalan { parca=kalan; }
-        eşleş ext2_dosya_parcasi(aygit,oku,s,i,konum,parca) {
+        eşleş ext2_dosya_parcasi(aygit,oku,s,i,konum,kalan) {
             hata(e) => { ver hata(e); }
             tamam(b) => {
-                değişken j: tam32 = 0;
-                iken j<parca { dizi_ekle(cikti,dizi_al(b,j)); j=j+1; }
+                değişken parca: tam32=dizi_boyut(b);
+                eğer konum==ofs {
+                    eğer parca==kalan { ver tamam(b); }
+                    cikti=dizi_olustur(kalan);
+                }
+                için bayt: b { dizi_ekle(cikti,bayt); }
+                konum=konum+(parca olarak tam64);
+                kalan=kalan-parca;
             }
         }
-        konum=konum+(parca olarak tam64);
-        kalan=kalan-parca;
     }
     ver tamam(cikti);
 }

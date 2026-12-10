@@ -15,6 +15,9 @@ genel yapı AhciDurum {
     genel islem: tam32; genel lba: tam64; kalan: tam32; parca: tam32; tamamlanan: tam32; bayt: tam32;
     veri: Dizi<dtam8>; genel sonuc: Dizi<dtam8>; baslik: Dizi<dtam8>; tablo: Dizi<dtam8>;
 }
+genel çıplak işlev ahci_okuma_tamponlari(s: &değişken AhciDurum,once: AhciDurum) {
+    s.veri=once.veri; s.sonuc=once.sonuc; s.baslik=once.baslik; s.tablo=once.tablo; s.mesaj=once.mesaj;
+}
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }
     değişken b: Dizi<dtam8> = []; değişken ps: Dizi<tam32> = [];

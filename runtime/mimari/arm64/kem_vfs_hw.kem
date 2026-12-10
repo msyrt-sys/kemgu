@@ -45,6 +45,7 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
     eğer indeks != 0 { ver hata("blok aygiti"); }
     ver ab_oku(d.taban,lba,n);
 }
+çıplak işlev kd_ext2_onbellek_taban(d: &KabukDisk,indeks: tam32) -> tam64 { ver 0; }
 işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer lba<0 veya lba>(9223372036854775807-bas)/4 veya n<1 veya n>1024 { ver hata("ISO blok araligi"); }
     ver kd_oku(d,indeks,bas+lba*4,n*4);

@@ -49,6 +49,10 @@ genel yapı UsbDepo {
     genel kapasite: tam64; genel blok_bayt: tam32; genel lba: tam64; kalan: tam32; parca: tam32; konum: tam32; girdi: Dizi<dtam8>; genel sonuc: Dizi<dtam8>;
     genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; genel kurtarma: tam32; onceki_is: tam32; genel ua_deneme: tam32; genel deneme: tam32;
 }
+genel çıplak işlev usb_depo_okuma_tamponlari(s: &değişken UsbDepo,once: UsbDepo) {
+    s.paket=once.paket; s.yanit=once.yanit; s.cdb=once.cdb;
+    s.veri=once.veri; s.girdi=once.girdi; s.sonuc=once.sonuc;
+}
 genel işlev usb_depo_yeni(dma: tam64, zil: tam64, erdp: tam64, yuva: tam32, out_adres: tam32, in_adres: tam32, arayuz: tam32) -> sonuç<UsbDepo,metin> {
     eğer dma <= 0 veya dma%65536 != 0 veya dma > 9223372036854644735 veya zil < 0 veya zil%4 != 0 veya zil > 9223372036854775803 veya erdp < 0 veya erdp%8 != 0 veya erdp > 9223372036854775799 veya yuva < 1 veya yuva > 255 veya out_adres < 1 veya out_adres > 15 veya in_adres < 129 veya in_adres > 143 veya arayuz < 0 veya arayuz > 255 { ver hata("usb depo yapilandirma"); }
     ver tamam(UsbDepo { cerceve_hedefi:0, dma: dma, zil: zil, erdp: erdp, yuva: yuva, out_uc: out_adres*2, in_uc: (in_adres-128)*2+1, arayuz: arayuz,

@@ -1324,9 +1324,32 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     }
     ver 0-KX_HATA_NOSYS;
 }
+çıplak işlev ksv_ext_okuma_aygiti(num: tam64,fd: tam64,b: *KsvBaglam) -> tam32 {
+    eğer num!=KX_SIS_OKU veya fd<0 veya fd>=(KSV_FD_AZAMI olarak tam64) { ver -1; }
+    güvensiz {
+        değişken f: KsvFd=dizi_al((*b).fds,fd olarak tam32);
+        eğer değil f.acik veya f.akis!=0 veya f.yol.indeks<0 veya f.kip==KSV_DIZIN { ver -1; }
+        eğer f.yol.indeks>=dizi_boyut((*b).disk.baglar) { ver -1; }
+        değişken k: KabukBag=dizi_al((*b).disk.baglar,f.yol.indeks);
+        eğer k.indeks<0 veya k.indeks>=dizi_boyut((*b).disk.aygitlar) { ver -1; }
+        eşleş k.ext2 { hiç=>{ver -1;} değer(s)=>{ver k.indeks;} }
+    }
+}
 çıplak işlev ksv_vekil(num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
     değişken rho: *tam8 = kdl_global_bolge_al();
+    değişken indeks: tam32= -1;
+    değişken once: seçimlik<BlokAygiti> = hiç;
+    güvensiz {
+        değişken bag: *KsvBaglam=ksv_baglam_adresi olarak *KsvBaglam;
+        indeks=ksv_ext_okuma_aygiti(num,a,bag);
+        eğer indeks>=0 {
+            değişken disk: BlokDonanim=dizi_al((*bag).disk.aygitlar,indeks);
+            once=değer(disk.aygit);
+            rho=kdl_bolge_olustur();
+            eğer (rho olarak tam64)==0 { ver -12; }
+        }
+    }
     güvensiz {
         satıriçi_asm {
             mimari: x86_64
@@ -1349,6 +1372,17 @@ movq (%rsp), %rsp"#
             bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
             bozulan("~{memory}") bozulan("~{cc}")
         }
+    }
+    // Kullanıcıya kopyalanan ext verisinin geçici bölgesi çağrı sonunda boşalır.
+    eşleş once {
+        hiç=>{}
+        değer(eski)=>{güvensiz {
+            değişken bag: *KsvBaglam=ksv_baglam_adresi olarak *KsvBaglam;
+            değişken disk: BlokDonanim=dizi_al((*bag).disk.aygitlar,indeks);
+            blok_okuma_tamponlari(&değişken disk.aygit,eski);
+            dizi_yaz((*bag).disk.aygitlar,indeks,disk);
+            kdl_bolge_serbest(rho);
+        }}
     }
     ver sonuc;
 }

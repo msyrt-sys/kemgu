@@ -6,7 +6,7 @@ kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_baglanti };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni };
-kullan drivers::blok::aygit::{ blok_cerceve_oku, blok_cerceve_aktar } olarak rblok;
+kullan drivers::blok::aygit::{ blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari } olarak rblok;
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, gpt_bolum_sonu, gpt_buyuk_baslik, gpt_buyuk_tablo };
@@ -297,6 +297,13 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
     dizi_yaz(d.aygitlar,indeks,a);
     ver r;
+}
+işlev kd_ext2_onbellek_taban(d: &KabukDisk,indeks: tam32) -> tam64 {
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,indeks);
+    eğer değil bd_bagli(&değişken a) { ver 0; }
+    değişken taban: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_ext2_onbellek(%rip), $0"# çıktı("=r",&taban) } }
+    ver taban;
 }
 işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     ver kd_oku(d,indeks,bas+lba,n);

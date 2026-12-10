@@ -237,3 +237,35 @@
   RSS 358.020 KiB. Ham kayıt `build/d32-ara10-geri.log`,
   rapor `build/d32-ara10-geri-rapor.txt` ve
   `build/d32-ara10-geri-zaman.tsv`.
+
+## 11. ext2 ve ext4 sıralı okuma
+
+- Eski doğrudan okuma C'de 4.079.616, öz derleyicide
+  3.817.472 bayttan sonra −5 verdi. QMP'de çekirdek
+  yığını yaklaşık 29,3 MB'a ulaşmıştı. Okuma başına geçici
+  bölge ve DMA tamponlarının doğru ömrü bu hatayı düzeltti.
+  Zaman tabanı bu düzeltmeyle, önbellek ve birleştirme
+  eklenmeden alındı.
+- Salt okunur x86 ext2/ext4 bağları 16 adet 4 KiB blok
+  önbelleği kullanıyor. Bağ nesli değişince eski kayıtlar
+  kullanılmıyor. Sıralı fiziksel bloklar tek okumada birleşiyor.
+  Delik veya fiziksel kesinti yeni okumayı başlatıyor.
+
+| Dosya sistemi | Derleyici | 64 MiB önce | 64 MiB sonra | NVMe okuma önce → sonra |
+|---|---|---:|---:|---:|
+| ext2 | C | 134,639 sn | 24,563 sn | 105.476 → 7.693 |
+| ext2 | Öz | 217,128 sn | 98,233 sn | 105.476 → 7.693 |
+| ext4 | C | 98,892 sn | 17,835 sn | 73.756 → 4.096 |
+| ext4 | Öz | 176,401 sn | 79,266 sn | 73.756 → 4.096 |
+
+- Kullanıcı programı 64 MiB'nin bütün baytlarını sınadı.
+  `debugfs` SHA-256 ve `e2fsck -fn` konak imajıyla
+  eşleşti. Seyrek dosya, EOF ve bulunmayan yol iki
+  derleyicide doğrulandı. Okumada en fazla 459.088 bayt
+  yığın büyümesi ölçüldü. ext3 regresyonu ve iki mimarinin
+  bare-metal yapı paritesi geçti.
+- Bitişik okumayı tekrar ayırınca iki birim kâhini
+  çıkış 4 verdi. Kaynak geri alındı. Kayıtlar
+  `build/d32-11-eski.log`, `build/d32-11-once.log`,
+  `build/d32-11-sonra.log`, `build/d32-11-sabotaj.log`
+  ve `build/d32-11-ext3-gerileme.log`.

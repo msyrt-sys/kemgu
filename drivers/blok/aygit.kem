@@ -1,11 +1,31 @@
 // Kapalı blok aygıtı kümesi; MMIO/DMA yürütücüsü çağırana aittir.
-kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_oku, nvme_yaz, nvme_flush } olarak nvme_mod;
-kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_oku, ahci_yaz, ahci_flush } olarak ahci_mod;
-kullan drivers::usb::depo::{ UsbDepo, usb_depo_cerceve, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush } olarak usb_depo_mod;
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_oku, nvme_yaz, nvme_flush, nvme_okuma_tamponlari } olarak nvme_mod;
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_oku, ahci_yaz, ahci_flush, ahci_okuma_tamponlari } olarak ahci_mod;
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_cerceve, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush, usb_depo_okuma_tamponlari } olarak usb_depo_mod;
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni, ram_blok_iste, ram_blok_adim };
 genel çeşit BlokCesidi { Nvme(NvmeDurum), Ahci(AhciDurum), Usb(UsbDepo), Ram(RamBlok) }
 genel yapı BlokAygiti { genel durum: BlokCesidi; }
+genel çıplak işlev blok_okuma_tamponlari(s: &değişken BlokAygiti,once: BlokAygiti) {
+ eşleş s.durum {
+  BlokCesidi::Nvme(v) => { eşleş once.durum {
+   BlokCesidi::Nvme(o) => { değişken d: NvmeDurum=v; nvme_okuma_tamponlari(&değişken d,o); s.durum=BlokCesidi::Nvme(d); }
+   _=>{}
+  } }
+  BlokCesidi::Ahci(v) => { eşleş once.durum {
+   BlokCesidi::Ahci(o) => { değişken d: AhciDurum=v; ahci_okuma_tamponlari(&değişken d,o); s.durum=BlokCesidi::Ahci(d); }
+   _=>{}
+  } }
+  BlokCesidi::Usb(v) => { eşleş once.durum {
+   BlokCesidi::Usb(o) => { değişken d: UsbDepo=v; usb_depo_okuma_tamponlari(&değişken d,o); s.durum=BlokCesidi::Usb(d); }
+   _=>{}
+  } }
+  BlokCesidi::Ram(v) => { eşleş once.durum {
+   BlokCesidi::Ram(o) => { değişken d: RamBlok=v; d.veri=o.veri; s.durum=BlokCesidi::Ram(d); }
+   _=>{}
+  } }
+ }
+}
 genel işlev blok_adim(s: &değişken BlokAygiti, y: GcYanit) -> GcIstek {
  eşleş s.durum {
   BlokCesidi::Nvme(v) => { değişken d: NvmeDurum = v; değişken r: GcIstek = nvme_adim(&değişken d,y); s.durum=BlokCesidi::Nvme(d); ver r; }

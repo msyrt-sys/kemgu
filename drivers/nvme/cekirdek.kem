@@ -20,6 +20,10 @@ genel yapı NvmeDurum {
     kalan: tam32; tamamlanan: tam32; parca: tam32; veri: Dizi<dtam8>; genel sonuc: Dizi<dtam8>;
     komut: Dizi<dtam8>; prp: Dizi<dtam8>;
 }
+// Eşzamanlı okuma bittiğinde geçici bölgedeki DMA planı tutulmaz.
+genel çıplak işlev nvme_okuma_tamponlari(s: &değişken NvmeDurum,once: NvmeDurum) {
+    s.veri=once.veri; s.sonuc=once.sonuc; s.komut=once.komut; s.prp=once.prp; s.mesaj=once.mesaj;
+}
 genel işlev nvme_yeni(taban: tam64, qboy: tam32) -> sonuç<NvmeDurum,metin> {
     ver nvme_yeni_kuyruklu(taban,qboy,1);
 }

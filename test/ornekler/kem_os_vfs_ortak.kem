@@ -7,11 +7,51 @@ kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi,
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
 
 // ext2 I/O katmanı bölüm sınırını sektör okumalarından önce uygular.
-yapı KvExt2Aygit { disk: KabukDisk; indeks: tam32; bas: tam64; adet: tam64; blok_boyu: tam32; yamalar: seçimlik<Dizi<Ext3Yama>>; }
+yapı KvExt2Aygit {
+    disk: KabukDisk; indeks: tam32; bas: tam64; adet: tam64;
+    blok_boyu: tam32; onbellek: mantıksal; yamalar: seçimlik<Dizi<Ext3Yama>>;
+}
 
+// Salt okunur bağların küçük okumaları için sabit boyutlu blok önbelleği.
+// Gözetmen kopyasında yalnız baytlar tutulur, geçici bölge adresleri tutulmaz.
+işlev kv_ext2_onbellek_oku(a: &değişken KvExt2Aygit,taban: tam64,lba: tam64,bas: tam32,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken yer: tam64=taban+((lba/8+lba/1024+(a.indeks olarak tam64))&15)*4120;
+    güvensiz {
+        değişken aygit: *tam64=yer olarak *tam64;
+        değişken surum: *tam64=(yer+8) olarak *tam64;
+        değişken sektor: *tam64=(yer+16) olarak *tam64;
+        eğer *aygit!=(a.indeks olarak tam64)+1 veya *surum!=kd_icerik_surumu veya *sektor!=lba {
+            eşleş kd_oku(&değişken a.disk,a.indeks,lba,8) {
+                hata(e)=>{ver hata(e);}
+                tamam(b)=>{
+                    eğer dizi_boyut(b)!=4096 { ver hata("ext2 kisa sektor"); }
+                    değişken i: tam32=0;
+                    iken i<4096 {
+                        değişken p: *dtam8=(yer+24+(i olarak tam64)) olarak *dtam8;
+                        *p=dizi_al(b,i); i=i+1;
+                    }
+                    *aygit=(a.indeks olarak tam64)+1; *surum=kd_icerik_surumu; *sektor=lba;
+                }
+            }
+        }
+        değişken cikti: Dizi<dtam8> = dizi_olustur(n);
+        değişken i: tam32=0;
+        iken i<n {
+            değişken p: *dtam8=(yer+24+((bas+i) olarak tam64)) olarak *dtam8;
+            dizi_ekle(cikti,*p); i=i+1;
+        }
+        ver tamam(cikti);
+    }
+}
 işlev kv_ext2_oku(a: &değişken KvExt2Aygit,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken kapasite: tam64 = a.adet*512;
     eğer ofs<0 veya n<=0 veya ofs>kapasite veya (n olarak tam64)>kapasite-ofs { ver hata("ext2 bolum disi okuma"); }
+    değişken blok_kayma: tam32=(ofs%4096) olarak tam32;
+    değişken blok: tam64=ofs-(blok_kayma olarak tam64);
+    eğer a.onbellek ve n<=4096-blok_kayma ve blok<=kapasite-4096 {
+        değişken taban: tam64=kd_ext2_onbellek_taban(&a.disk,a.indeks);
+        eğer taban!=0 { ver kv_ext2_onbellek_oku(a,taban,a.bas+blok/512,blok_kayma,n); }
+    }
     değişken kayma: tam32 = (ofs%512) olarak tam32;
     değişken sektor: tam32 = (kayma+n+511)/512;
     eşleş kd_oku(&değişken a.disk,a.indeks,a.bas+ofs/512,sektor) { hata(e) => { ver hata(e); } tamam(b) => {
@@ -44,11 +84,14 @@ işlev kv_ext2_okuyucu(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,me
     }
 }
 işlev kv_ext2_ham_aygit(d: &değişken KabukDisk,indeks: tam32,bas: tam64,adet: tam64) -> KvExt2Aygit {
-    ver KvExt2Aygit {disk:*d,indeks:indeks,bas:bas,adet:adet,blok_boyu:0,yamalar:hiç};
+    ver KvExt2Aygit {disk:*d,indeks:indeks,bas:bas,adet:adet,blok_boyu:0,onbellek:yanlış,yamalar:hiç};
 }
 işlev kv_ext2_aygit(d: &değişken KabukDisk,k: KabukBag) -> KvExt2Aygit {
     değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,k.indeks,k.bolum.bas,k.bolum.adet);
-    eşleş k.ext2 { hiç=>{} değer(s)=>{a.blok_boyu=s.blok_boyu; a.yamalar=s.ext3_yamalar;} }
+    eşleş k.ext2 { hiç=>{} değer(s)=>{
+        a.blok_boyu=s.blok_boyu; a.yamalar=s.ext3_yamalar;
+        a.onbellek=değil k.yazilabilir ve s.ext3_gunluk==0;
+    } }
     ver a;
 }
 // C31-001: C ve öz derleyici için çağıranın değişken başvuru türü kullanılır.
