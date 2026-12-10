@@ -1,5 +1,6 @@
 """Yalıtık bir programın çağrı numarası, argümanları ve sonuçlarını ölç."""
 from pathlib import Path
+import os
 import re
 import sys
 
@@ -10,9 +11,9 @@ from surec_kahin import SurecConsole
 
 def kos(w):
     u, n, s = imajlar(w, {'izden.elf': (w/'izden.elf').read_bytes()})
-    with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none'), smp=int(os.environ.get('DALGA34_IZ_SMP', '1'))) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
-        c.run('iz', b'HATA iz <on plan komutu>\n')
+        c.run('iz', b'HATA iz [-c] <on plan komutu>\n')
         c.run('iz olmayan', b'HATA bilinmeyen komut\n')
         pid = c.sayi('kxs_pid_son') + 1
 
@@ -31,6 +32,19 @@ def kos(w):
 
         c.run('iz izden', denetle)
         c.run('izden', f'IZDEN TAMAM\n[izden.elf pid={pid+1} cikis=0]\n'.encode())
+        c.run('iz -c', b'HATA iz [-c] <on plan komutu>\n')
+
+        def ozet(gelen):
+            satirlar = re.findall(rb'^IZ OZET (\w+) adet=(\d+) us=(\d+)$', gelen, re.M)
+            sonuclar = {ad.decode(): (int(n), int(us)) for ad,n,us in satirlar}
+            assert len(satirlar)==3 and {ad:n for ad,(n,_) in sonuclar.items()} == {
+                'abi_surumu': 37, 'yaz': 1, 'cik': 1,
+            },gelen
+            assert sum(us for _,us in sonuclar.values())>0,gelen
+            assert b'IZSAY TAMAM\n' in gelen,gelen
+            assert not re.search(rb'^IZ \w+\(',gelen,re.M),gelen
+
+        c.run('iz -c izden sayac',ozet)
         c.shutdown()
     print('Sistem çağrısı izi: 7 çağrı, argüman ve dönüşler ile iz kapsamı doğrulandı')
 

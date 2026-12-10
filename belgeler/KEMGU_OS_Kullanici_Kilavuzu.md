@@ -1849,6 +1849,16 @@ bir test ELF'sidir.
 iz izden
 ```
 
+`iz -c` her çağrı için adet ve çekirdek içinde harcanan
+toplam süreyi mikrosaniye olarak verir. Zaman ölçeği yoksa TSC
+çevrimlerini gösterir. 128 kayıt sınırı aşıldığında kayıp sayısı
+ayrıca bildirilir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz -c izden sayac
+```
+
 x86 çekirdek günlüğünde son açılış ve sürücü iletileri tutulur.
 `gunluk` bütün düzeyleri, `gunluk uyari` uyarı ve hataları,
 `gunluk hata` yalnız hata satırlarını gösterir.
@@ -2067,7 +2077,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
 | `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. Yedekte yakalama grubu numaralarını açar. |
 | `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
-| `iz` | iz komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
+| `iz` | iz [-c] komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |

@@ -327,3 +327,13 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Tüm geri başvurular birinci gruba sabitlenince iki kâhin de
   değişen çıktıyı reddetti. Kayıtlar `build/d34-ek2-qemu.log` ve
   `build/d34-ek2-hazir-sabotaj.log`.
+
+## Ek 3. Sistem çağrısı süre özeti
+
+- `iz -c` her çağrı türünün sayısını ve çekirdek içinde geçen toplam
+  süreyi mikrosaniye olarak verir. İlk 128 kaydın üstündeki kayıplar
+  ayrıca gösterilir.
+- Tek ve iki vCPU'lu QEMU konuklarında 37 ABI sorgusu, bir yazma
+  ve bir çıkış çağrısı iki derleyiciyle ölçüldü. Sayaç artışı
+  kaldırılınca 37 yerine 1 okundu. Kayıtlar `build/d34-ek3-qemu.log`,
+  `build/d34-ek3-smp.log` ve `build/d34-ek3-hazir-sabotaj.log`.

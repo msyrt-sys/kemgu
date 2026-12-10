@@ -2043,13 +2043,46 @@ işlev kd_iz_adi(num: tam64) -> metin {
     }
     ver metin_birlestir("sis_",tam_metin(num));
 }
+küresel değişken kd_iz_ozet_istek: mantıksal=yanlış;
+yapı KdIzOzet { no: tam64; adet: tam64; cevrim: tam64; }
+işlev kd_iz_ozet(p: tam64,n: tam64) { güvensiz {
+    değişken xs: Dizi<KdIzOzet> = [];
+    değişken i: tam64=0;
+    iken i<n {
+        değişken kayit: tam64=p+i*KIZ_KAYIT;
+        değişken no: tam64=kxm_o64(kayit); değişken cevrim: tam64=kxm_o64(kayit+40);
+        değişken x: tam32=0;
+        iken x<dizi_boyut(xs) ve dizi_al(xs,x).no!=no { x=x+1; }
+        eğer x==dizi_boyut(xs) { dizi_ekle(xs,KdIzOzet{no:no,adet:1,cevrim:cevrim}); }
+        değilse {
+            değişken a: KdIzOzet=dizi_al(xs,x);
+            a.adet=a.adet+1; a.cevrim=a.cevrim+cevrim;
+            dizi_yaz(xs,x,a);
+        }
+        i=i+1;
+    }
+    değişken birim: tam64=kap_tsc_ms/1000;
+    için a: xs {
+        değişken s: metin=metin_birlestir("IZ OZET ",kd_iz_adi(a.no));
+        s=metin_birlestir(metin_birlestir(s," adet="),tam_metin(a.adet));
+        eğer birim>0 {
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(s," us="),tam_metin(a.cevrim/birim)));
+        } değilse {
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(s," cevrim="),tam_metin(a.cevrim)));
+        }
+    }
+} }
+
 işlev kd_iz_yaz() { güvensiz {
     değişken p: tam64=kiz_taban;
     değişken n: tam64=kiz_adet;
     değişken kayip: tam64=kiz_kayip;
     kiz_kur(0,0,0,0);
+    değişken ozet: mantıksal=kd_iz_ozet_istek;
+    kd_iz_ozet_istek=yanlış;
+    eğer ozet { kd_iz_ozet(p,n); }
     değişken i: tam64=0;
-    iken i<n {
+    iken i<n ve değil ozet {
         değişken k: tam64=p+i*KIZ_KAYIT;
         değişken s: metin=metin_birlestir("IZ ",kd_iz_adi(kxm_o64(k)));
         s=metin_birlestir(metin_birlestir(s,"("),tam_metin(kxm_o64(k+8)));
@@ -7139,13 +7172,18 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log") veya bm_esit(cmd,"gunluk")) { ver hata("EACCES"); }
     eğer bm_esit(cmd,"ayna") { ver xa_komut(d,arg); }
     eğer bm_esit(cmd,"iz") {
-        eğer metin_uzunluk(arg)==0 veya ks_arkali(arg) { ver hata("iz <on plan komutu>"); }
+        değişken n: tam32=kd_bosluk(arg);
+        değişken ozet: mantıksal=bm_esit(kd_bas(arg,n),"-c");
+        değişken komut: metin=arg;
+        eğer ozet { komut=kd_kalan(arg,n); }
+        eğer metin_uzunluk(komut)==0 veya ks_arkali(komut) { ver hata("iz [-c] <on plan komutu>"); }
         değişken taban: tam64=0;
         güvensiz { taban=malloc(KIZ_ADET*KIZ_KAYIT) olarak tam64; }
         eğer taban==0 { ver hata("iz bellek"); }
-        eşleş ks_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,doğru,1) {
+        eşleş ks_komut(d,p,komut,x,xb,indeks,h,tr,yanlış,doğru,1) {
             hata(e)=>{ güvensiz { free(taban olarak *tam8); } ver hata(e); }
             tamam(v)=>{ güvensiz {
+                    kd_iz_ozet_istek=ozet;
                     kiz_kur(ks_pid(p.beklenen),taban,((&kxs_pid) olarak *tam64) olarak tam64,
                         ((&kxs_etkin_kayit) olarak *tam64) olarak tam64);
                 } ver tamam(v); }
