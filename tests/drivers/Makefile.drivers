@@ -89,6 +89,14 @@ calistir_dalga36_intel:
 _calistir_dalga36_intel: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/ag/dalga36_intel_harness.sh
 
+.PHONY: calistir_dalga36_dhcp _calistir_dalga36_dhcp
+calistir_dalga36_dhcp:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_dhcp
+
+_calistir_dalga36_dhcp: $(X86_KAHIN_ON) $(RT)
+	@bash tests/drivers/ag/dalga36_intel_harness.sh dhcp
+	@bash tests/drivers/dalga24_kabuk_harness.sh dhcp_kira
+
 lint:
 	@git diff --check
 	@git diff --cached --check

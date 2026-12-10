@@ -3535,7 +3535,9 @@ işlev ag_dhcp_girdi(b: Dizi<dtam8>,ofs: tam32,boy: tam32,smac: tam64) {
         eğer s.durum==0 { ver; }
         değişken ms: tam64 = ag_us()/1000;
         değişken olay: tam32 = dhcp_al(&değişken s,b,ofs,boy,ag_mac,ms);
-        eğer olay<=0 { ver; } *p=s;
+        eğer olay<=0 { ver; }
+        eğer olay==5 ve (s.dns!=(*p).dns veya s.dns2!=(*p).dns2) { ag_dns_on_son=0; }
+        *p=s;
         eğer olay==5 {
             değişken lp: *AgL3 = ag_l3_alan olarak *AgL3;
             eğer (*lp).ip!=s.adres veya (*lp).onek!=dhcp_onek(s.maske) veya (*lp).gecit!=s.gecit { ag_ip_ayarla(s.adres,dhcp_onek(s.maske),s.gecit); }

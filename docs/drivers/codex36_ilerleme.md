@@ -109,3 +109,17 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Sabotajda gigabit durumu 100 Mbps'e çevrildi. İki derleyicide de
   birim test `exit=9` verdi. Üretim kaynağı geri alınınca test geçti.
   Kayıtlar `build/dalga36/intel.log`, `build/dalga36/intel-sabotaj.log`.
+
+## 7. DHCP yenileme ve taşıyıcı
+
+- T1 atlanırsa doğrudan T2 yeni işlem kimliği kullanır. Geçersiz
+  kiralık IPv4 adresleri elenir. ACK DNS sunucularını değiştirirse
+  DNS önbelleği düşürülür.
+- QEMU user ağında `set_link` ile e1000e ve igb taşıyıcıları iki
+  derleyiciyle kesildi ve geri getirildi. İki DORA işlemi pcap'te
+  farklı kimlikler taşıdı ve yerel HTTP yeniden çalıştı.
+- Ayrı QEMU eşi 8 sn kira, tekil T1 isteği, yeni DNS ve `rota`
+  çıktısındaki varsayılan geçidi iki derleyiciyle doğruladı.
+- T2 kimliğini değiştirmeyen sabotaj iki derleyicide `exit=12` verdi.
+  Kayıtlar `build/dalga36/dhcp.log`, `build/dalga36/dhcp-kisa.log` ve
+  `build/dalga36/dhcp-sabotaj.log`.

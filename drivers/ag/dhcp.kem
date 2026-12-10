@@ -19,7 +19,11 @@ genel işlev dhcp_tick(s: &değişken DhcpKirasi,ms: tam64) -> tam32 {
     eğer s.durum==0 { ver 0; }
     eğer s.durum>=3 {
         eğer ms>=s.son { dhcp_birak(s,0); }
-        değilse eğer s.durum!=5 ve ms>=s.t2 { s.durum=5; s.tekrar=0; s.deneme=0; }
+        değilse eğer s.durum!=5 ve ms>=s.t2 {
+            // Zamanlayıcı T1'i atladıysa ilk yeniden bağlanma ayrı bir işlemdir.
+            eğer s.durum==3 { s.xid=(s.xid+1)&4294967295; }
+            s.durum=5; s.tekrar=0; s.deneme=0;
+        }
         değilse eğer s.durum==3 ve ms>=s.t1 { s.durum=4; s.xid=(s.xid+1)&4294967295; s.tekrar=0; s.deneme=0; }
     }
     eğer s.durum==3 veya ms<s.tekrar { ver 0; }
@@ -80,10 +84,13 @@ genel işlev dhcp_al(s: &değişken DhcpKirasi,b: Dizi<dtam8>,ofs: tam32,n: tam3
     eğer tur==6 ve (s.durum==2 veya s.durum==4 veya s.durum==5) {
         dhcp_birak(s,ms+1000); ver 6;
     }
-    eğer tur==2 ve s.durum==1 ve ip!=0 { s.adres=ip; s.sunucu=sid; s.durum=2; s.tekrar=0; s.deneme=0; ver 2; }
+    eğer tur==2 ve s.durum==1 {
+        eğer ip==0 veya (ip>>24)==127 veya (ip>>24)>=224 { ver -1; }
+        s.adres=ip; s.sunucu=sid; s.durum=2; s.tekrar=0; s.deneme=0; ver 2;
+    }
     eğer tur!=5 veya (s.durum!=2 ve s.durum!=4 ve s.durum!=5) { ver 0; }
     eğer ip==0 ve s.durum>=4 { ip=s.adres; }
-    eğer ip==0 veya kira==0 veya dhcp_onek(m)<0 { ver -1; }
+    eğer ip==0 veya (ip>>24)==127 veya (ip>>24)>=224 veya kira==0 veya dhcp_onek(m)<0 { ver -1; }
     eğer t1==0 veya t2<=t1 veya t2>=kira { t1=kira*1000/2; t2=kira*875; }
     değilse { t1=t1*1000; t2=t2*1000; }
     s.durum=3; s.adres=ip; s.sunucu=sid; s.maske=m; s.gecit=g; s.dns=dns; s.dns2=dns2; s.ntp=ntp;

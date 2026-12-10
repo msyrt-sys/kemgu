@@ -26,6 +26,10 @@ dizgilerini içerir. CPUID işlemcinin aile ve modelini, çekirdek ise
 `calistir_dalga36_intel` bu komutu, DHCP ve yerel HTTP dosyasıyla birlikte
 OVMF'nin e1000e ve igb modellerinde sınar.
 
+`ag durum` DHCP adresini ve DNS sunucusunu, `rota` varsayılan ağ geçidini
+gösterir. Bağlantı kesildiğinde otomatik kira düşer. Bağlantı geri geldiğinde
+kabuğun yeni kirayı aldığını `ag durum` ile doğrulayabilirsiniz.
+
 ```sh
 make -f tests/drivers/Makefile.drivers calistir_dalga36_donanim
 ```
