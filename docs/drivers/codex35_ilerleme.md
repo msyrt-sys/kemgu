@@ -172,3 +172,10 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - `baslat dosyalar --pencere [yol]` boyutlandırılabilen tek bir GOP penceresinde dizin girdilerini listeliyor. Çift tıklama alt dizine giriyor, metni düzenleyiciye ve resmi görüntüleyiciye açıyor. Delete sonrası E onaylıyor, H veya Esc iptal ediyor.
 - `calistir_dalga35_gezgin` pencere satırlarını PSF piksel kâhiniyle, geçerli ve pencere dışındaki tıklamaları QMP ile, silme sonucunu FAT okuyucusu ve `fsck.fat` ile doğruladı. Sabotajda çift tıklama devre dışı bırakılınca her iki derleyicide alt dizin satırı görülmedi.
 - İlk self-host koşumunda, uygulama başarıyla döndükten sonra PS/2 sürücüsü fazladan asenkron fare satırı yazdı. Kâhin tam uygulama çıkışından sonra QMP ile sonlandırıp kalıcı FAT sonucunu doğruluyor. Düzeltilen kapı üç yalıtılmış tekrarda iki derleyiciyle geçti. Günlükler `build/dalga35-gezgin-tekrar-{1,2,3}.log` ve `build/dalga35-sabotaj-12.log`.
+
+## 13. Resim görüntüleyici penceresi
+
+- `goster --pencere` ve dosya yöneticisinden açılan PNG, GIF ve JPEG görüntüleri GOP penceresinde oranı korunarak en yakın komşuyla ölçekleniyor.
+- `calistir_dalga35_resim` Pillow kaynak pikselleriyle iki farklı PNG boyutunu ve GIF'i birebir eşledi. JPEG tepe farkı 3, ortalama farkı 0,105. Kısa PNG hata kodu 2 verdi. Dosya yöneticisinden PNG penceresi açma regresyonu C/self üzerinde geçti.
+- USB fareyle otomasyonda basma olayı aralıklı kayboldu. Kâhin PS/2 kullanıyor ve yalnız kabuğun asenkron sıfır hareketli bırakma bildirimini seri karşılaştırmasından çıkarıyor. Son üç yalıtılmış koşum her iki derleyicide yeşil.
+- Sabotajda yatay örnekleme sol sütuna sabitlendi ve PNG piksel kâhini iki derleyicide kırmızı. Günlükler `build/dalga35-resim-final-{1,2,3}.log`, `build/dalga35-gezgin-resim.log` ve `build/dalga35-sabotaj-13.log`.

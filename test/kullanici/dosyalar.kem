@@ -120,12 +120,17 @@ işlev ge_ac(g: &değişken GeDurum,editor: metin,p: tam64,goruntu: metin) -> ta
     değişken yol: metin = ge_yol(g.yol,k.ad);
     eğer g.sec == 0 { yol=ge_ust(g.yol); }
     eğer k.dizin { ver ge_liste(g,yol,p); }
-    güvensiz {
-        değişken a: *tam64 = p olarak *tam64; *a=sis_metin_adres(yol);
-        değişken b: *tam64 = (p+8) olarak *tam64; *b=0;
-    }
     değişken program: metin=editor;
     eğer metin_uzunluk(goruntu)>0 ve ge_resim_mi(k.ad) { program=goruntu; }
+    güvensiz {
+        değişken a: *tam64=p olarak *tam64;
+        değişken b: *tam64=(p+8) olarak *tam64;
+        değişken c: *tam64=(p+16) olarak *tam64;
+        *a=sis_metin_adres(yol); *b=0;
+        eğer kag_esit(program,goruntu) ve değil ge_uzanti(k.ad,"bmp") {
+            *a=sis_metin_adres("--pencere"); *b=sis_metin_adres(yol); *c=0;
+        }
+    }
     değişken pid: tam64 = sis_onplan_baslat(program,p); eğer pid < 0 { ver pid; }
     değişken r: tam64 = sis_bekle(pid,p);
     eğer r < 0 { ver r; } eğer sis_alan(p,0) != 0 veya sis_alan(p,1) != 0 { ver -5; }

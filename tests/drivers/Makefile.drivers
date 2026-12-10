@@ -780,3 +780,10 @@ calistir_dalga35_gezgin:
 
 _calistir_dalga35_gezgin: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh gezgin
+
+.PHONY: calistir_dalga35_resim _calistir_dalga35_resim
+calistir_dalga35_resim:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_resim
+
+_calistir_dalga35_resim: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh resim

@@ -93,8 +93,10 @@ def kos(w):
         satir(c, 72, 52, 'Dosyalar', ODAK)
 
         gir(2)
-        bekle('Gezginden PNG açıldı', lambda: alan(c, 0, 0, 2, 2),
-              lambda px: px == b''.join(PNG_RENKLER), sure=9, surec=p)
+        bekle('Gezginden PNG penceresi açıldı', lambda: alan(c, 178, 76, 220, 220),
+              lambda px: px == (PNG_RENKLER[0]*110 + PNG_RENKLER[1]*110)*110
+                               + (PNG_RENKLER[2]*110 + PNG_RENKLER[3]*110)*110,
+              sure=9, surec=p)
         c.vurus('esc')
         satir(c, 72, 52, 'Dosyalar', ODAK)
 

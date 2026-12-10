@@ -1077,6 +1077,18 @@ alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
 8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
 BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
 
+x86_64 üzerinde `goster --pencere` PNG, GIF ve JPEG görüntüsünü
+bir GOP penceresine açar. Sağ alt köşeden boyutu değiştirin.
+Görüntü oranını korur ve her çıktı pikseli için en yakın kaynak
+pikseli kullanır. Esc, Q veya pencerenin kapatma düğmesiyle çıkın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_resim_kahin.py -->
+```text
+goster --pencere /ev/veri/renk.png
+goster --pencere /ev/veri/gecis.gif
+goster --pencere /ev/veri/renk420.jpg
+```
+
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
 ```text
 baslat ciz
@@ -1238,8 +1250,8 @@ datagram tutar. Bir datagram en fazla 1000 bayt taşır.
 
 `baslat dosyalar --pencere` geçerli dizini açar. Komutun sonuna
 bir yol ekleyerek başlangıç dizinini seçin. Dizine çift tıklayınca
-içine girilir. Metin dosyası düzenleyicide, PNG, GIF, JPEG ve BMP
-dosyaları görüntüleyicide açılır. Dosya penceresine dönmek için
+içine girilir. Metin dosyası düzenleyicide açılır. PNG, GIF ve JPEG
+resimleri görüntüleyici penceresinde, BMP ekrana sığdırılarak açılır. Dosya penceresine dönmek için
 düzenleyiciden Ctrl+Q, görüntüleyiciden Esc ile çıkın.
 
 Bir girdiyi seçip Delete tuşuna basın. E silmeyi onaylar,
@@ -2124,7 +2136,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
-| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
+| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. x86 goster --pencere PNG, GIF ve JPEG için boyutlandırılabilir pencere açar. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
