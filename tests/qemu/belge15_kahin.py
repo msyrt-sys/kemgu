@@ -10,6 +10,7 @@ from pathlib import Path
 from ag_es import EthernetEs, ES_IP, ES_MAC, KONUK_IP, ethernet, ipv4, udp
 from dalga12_kahin import boot, wait_for
 from dalga32_kilavuz_kahin import kilavuz_kos
+from dalga32_renk_kahin import DOSYALAR as RENK_DOSYALARI, renk_kos
 from duzenle_kahin import piksel, tamam, tus
 from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
@@ -25,14 +26,15 @@ def kos(w):
     ornekler=re.findall(r'<!-- program: (\w+) -->\s*```kem\n(.*?)\n```',metin,re.S)
     assert len(ornekler)==metin.count('```kem\n')==6
     programlar={}
-    for ad,kaynak in ornekler:
-        p=w/(ad+'.kem')
-        p.write_text(kaynak+'\n',encoding='utf-8')
+    for ad,kaynak in [*ornekler,('duzenle',None)]:
+        p=w/(ad+'.kem') if kaynak is not None else Path('test/kullanici/duzenle.kem')
+        if kaynak is not None:
+            p.write_text(kaynak+'\n',encoding='utf-8')
         elf=w/(ad+'.elf')
         subprocess.run(['python3','tests/qemu/surec_elf.py',elf,'--kaynak',p,'--derleyici',
                         os.environ['SUREC_KAHIN_DERLEYICI']],check=True)
         programlar[elf.name]=elf.read_bytes()
-    usb,nvme,sata=imajlar(w,programlar)
+    usb,nvme,sata=imajlar(w,programlar,dosyalar=RENK_DOSYALARI)
     es=EthernetEs()
     mac=bytes.fromhex('525400170020')
     with es,boot(w,usb[0],nvme,sata,klavye='ps2',ag_aygitlari=(
@@ -73,6 +75,7 @@ def kos(w):
             c.run('yardim '+ad,(html.unescape(acik)+'\n').encode())
         c.run('yardim bilinmeyen',b'HATA yardim konusu bulunamadi\n')
         kilavuz_kos(c)
+        renk_kos(c,ilk_pid=8)
         c.shutdown()
     with boot(w,usb[0],nvme,sata,klavye='ps2',smp=4) as (q,p,s):
         c = SurecConsole(w,q,p,s)

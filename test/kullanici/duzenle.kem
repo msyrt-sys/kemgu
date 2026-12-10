@@ -1,7 +1,7 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
     du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_satir, du_sutun };
-kullan drivers::duzenle::renk::{ du_anahtarlar };
+kullan drivers::duzenle::renk::{ DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
 
 işlev du_yukle(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
@@ -45,9 +45,15 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
     sis_ekran_temizle(1056832);
     değişken bas: tam32 = 0; değişken y: tam32 = 0;
     değişken n: tam32=metin_uzunluk(yol);
-    değişken renkli: mantıksal=n>=4 ve metin_bayt(yol,n-4)==46 ve metin_bayt(yol,n-3)==107
+    değişken kem: mantıksal=n>=4 ve metin_bayt(yol,n-4)==46 ve metin_bayt(yol,n-3)==107
         ve metin_bayt(yol,n-2)==101 ve metin_bayt(yol,n-1)==109;
-    iken y < t.ust { bas=du_son(t,bas)+1; y=y+1; }
+    değişken kabuk: mantıksal=n>=3 ve metin_bayt(yol,n-3)==46 ve metin_bayt(yol,n-2)==107 ve metin_bayt(yol,n-1)==115;
+    değişken renk: DuRenkDurumu=du_renk_durumu();
+    iken y < t.ust {
+        değişken satir_son: tam32=du_son(t,bas);
+        eğer kem { du_renkler(t,&değişken renk,bas,satir_son,satir_son,satir_son,yanlış); }
+        bas=satir_son+1; y=y+1;
+    }
     y=0;
     iken y < sat-1 ve bas <= t.boy {
         eğer pay>0 {
@@ -62,21 +68,18 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
         iken i+j < son { sis_bayt_koy(p+(j olarak tam64),du_bayt(t,i+j)); j=j+1; }
         sis_bayt_koy(p+(j olarak tam64),0);
         eğer j > 0 { sis_hucre(y olarak tam64,pay olarak tam64,sis_dize(p),16777215,1056832); }
-        eğer renkli ve j>0 {
-            için alan: du_anahtarlar(t,bas,son) {
-                değişken ilk: tam32=alan.bas;
-                eğer ilk<i { ilk=i; }
-                eğer ilk<alan.son {
-                    değişken uzunluk: tam32=alan.son-ilk;
-                    değişken sutun: tam32=du_sutun(t,ilk)-t.sol;
-                    değişken k: tam32=0;
-                    iken k<uzunluk { sis_bayt_koy(p+(k olarak tam64),du_bayt(t,ilk+k)); k=k+1; }
-                    sis_bayt_koy(p+(k olarak tam64),0);
-                    sis_hucre(y olarak tam64,(pay+sutun) olarak tam64,sis_dize(p),65495,1056832);
-                }
+        değişken satir_son: tam32=du_son(t,son);
+        eğer kem veya kabuk {
+            için alan: du_renkler(t,&değişken renk,bas,satir_son,i,son,kabuk) {
+                değişken uzunluk: tam32=alan.son-alan.bas;
+                değişken sutun: tam32=du_sutun(t,alan.bas)-t.sol;
+                değişken k: tam32=0;
+                iken k<uzunluk { sis_bayt_koy(p+(k olarak tam64),du_bayt(t,alan.bas+k)); k=k+1; }
+                sis_bayt_koy(p+(k olarak tam64),0);
+                sis_hucre(y olarak tam64,(pay+sutun) olarak tam64,sis_dize(p),alan.renk,1056832);
             }
         }
-        bas=du_son(t,bas)+1; y=y+1;
+        bas=satir_son+1; y=y+1;
     }
     değişken sy: tam32 = du_satir(t,t.yer); değişken sx: tam32 = du_sutun(t,t.yer);
     değişken durum: metin = metin_birlestir(yol,"  ");

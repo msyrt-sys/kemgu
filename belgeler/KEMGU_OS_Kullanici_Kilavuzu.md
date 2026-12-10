@@ -563,6 +563,16 @@ Numaraları başlangıçta görmek için `duzenle --satir <dosya>` kullanın.
 Esc ile komut satırını açıp `n 12` veya `12` girerek 12. satıra
 gidin. Bulunmayan satırda imleç yerinde kalır.
 
+Düzenleyici `.kem` ve `.ks` dosyalarında anahtar sözcükleri, sayıları,
+metinleri ve yorumları ayrı renklerle gösterir. Kabuk betiğinde
+değişken başvuruları da renklidir. Düz metin tek renkte kalır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_renk_kahin.py -->
+```text
+duzenle /ev/veri/renk.kem
+duzenle /ev/veri/renk.ks
+```
+
 ### Ağ ve açılış
 
 TCP yankı sunucusu 9001 numaralı konuk portunu dinler.
@@ -1437,7 +1447,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `yilan` | Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |

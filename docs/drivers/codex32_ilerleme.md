@@ -286,3 +286,18 @@
   öz derleyici için 359.972 KiB RSS ve 317.092 IR satırı ölçtü.
   Kayıtlar `build/d32-12-qemu.log`, `build/d32-12-sabotaj.log`
   ve `build/d32-12-olcum-son.log`.
+
+## 13. Düzenleyicide sözdizimi renkleri
+
+- `.kem` dosyaları anahtar sözcük, sayı, metin ve iç içe blok
+  yorumlarını renklendiriyor. `.ks` ayrıca değişken başvurularını
+  boyuyor. Yatay görünüm UTF-8 karakter sınırlarında kırpılıyor.
+  Dikey görünüm satırlar arası yorum ve ham metin durumunu koruyor.
+- C ve öz derleyiciyle QMP ekranındaki her piksel beklenen
+  renkle karşılaştırıldı. Kaçışlı ve ham metin, Türkçe anahtar
+  sözcük, yorum, değişken ve aynı içeriğin düz `.txt` hali geçti.
+  Bayt aralıklarını sınayan iki derleyicili birim kapısı da geçti.
+- Renk çıkışı beyaza sabitlenince iki konukta 1.286 piksel
+  farklı bulundu ve kapı rc=1 verdi. Kaynak geri alındı.
+  Kayıtlar `build/d32-13-birim.log`, `build/d32-13-qemu.log`
+  ve `build/d32-13-sabotaj.log`.
