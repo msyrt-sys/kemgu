@@ -431,3 +431,16 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Genişlik 64 piksele sabitlenince iki derleyicinin GOP ve RAMFB penceresi
   ekrana kadar büyüyemedi. Farkı `build/d33-ek2-sabotaj-{x86,arm}.log`
   kayıtlarındaki bağımsız piksel modeli yakaladı.
+
+## Ek 3. Şifreli bölümün parolasını değiştirme
+
+- Konak imaj aracı son sektörü ve eski parolayı doğruluyor. Taze tuzla
+  türetilen anahtar mevcut XTS veri anahtarını yeniden sarıyor. Yeni
+  kopya 0600 kipiyle doğrulama ve tam kopyalama tamamlandığında yayımlanıyor.
+- NVMe konuğu eski parolayı reddetti ve yeni parolayla ext2'yi okudu.
+  Konak sarılmış anahtarı ayrıca açıp veri sektörlerini bayt bayt
+  karşılaştırdı. Yanlış eski parola, bozuk HMAC ve mevcut hedef reddedildi.
+  Kayıtlar `build/d33-ek3-parola.log` ve `build/d33-ek3-fat.log` içinde.
+- Yeni başlık eski parolayla sarılınca iki derleyicinin konuğu eski
+  parolayı kabul etti. Kâhin farkı `build/d33-ek3-sabotaj.log` dosyasına
+  yazdı. Müdahale kaldırıldı.

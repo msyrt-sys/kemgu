@@ -1165,6 +1165,18 @@ cat /mnt/gizlifat/veri/giris.txt
 bagla --yazilabilir /mnt/gizlifat
 ```
 
+Parolayı değiştirmek için kapalı konuğun şifreli **bölüm imajını** konakta
+girdi olarak verin. Araç eski parolayı ve yeni parolayı sorar. Yeni parola
+için ayrı tuz üretir ve aynı veri anahtarını yeniden sarar. Yeni dosya
+yalnızca doğrulama ve kopyalama başarıyla bittikten sonra görünür. Kaynak
+imaj ile yeni kopyanın veri sektörleri aynıdır. Eski parola, koruduğunuz
+kaynak imajı açmaya devam eder.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_parola_kahin.py -->
+```text
+python3 tools/codex/sifreli_imaj.py --parola-degistir --tur 100000 eski.img yeni.img
+```
+
 ### Dosya kilitleri
 
 x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
