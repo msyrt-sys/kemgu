@@ -370,9 +370,11 @@ ag tcp gecikmeli kapat
 ag tcp gecikmeli ac
 ```
 
-`indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
-ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
-istemci kapısında sınanır.
+`indir` bir HTTP yanıtını dosyaya kaydeder. x86_64 istemcisi gzip
+yanıtlarını sabit uzunluklu ve parçalı aktarımlarda açar. Sıkıştırılmış ve
+açılmış gövde için ayrı ayrı 2 MiB sınırı vardır. Gzip sağlama toplamı
+doğrulandıktan sonra hedefe yazılır. İstemci kapısı ayrıca yönlendirmeleri ve
+zaman aşımını sınar.
 
 <!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text

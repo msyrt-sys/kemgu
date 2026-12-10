@@ -1,5 +1,6 @@
 """Konuk HTTP istemcisi ve sunucusu için bağımsız HTTP/1.1 ve FAT32 ölçümü."""
 import hashlib
+import gzip
 import re
 import socket
 import http.client
@@ -25,6 +26,8 @@ from surec_kahin import SurecConsole
 BUYUK = bytes((i * 43 + i // 197) & 255 for i in range(65536)) * 128
 KUCUK = bytes(range(255, -1, -1)) * 7 + b'HTTP dosya sonu'
 STANDART = BUYUK[:1048576+713]
+GZIP_VERI = KUCUK * 47
+GZIP_GOVDE = gzip.compress(GZIP_VERI, mtime=0)
 
 
 class HttpKonsol(SurecConsole):
@@ -48,7 +51,29 @@ def http_es(geciken=None):
 
         def do_GET(self):
             kayit.append((self.path, self.client_address[1], self.headers['Host']))
-            if self.path.startswith('/tam') and self.path[4:].isdigit() and int(self.path[4:])<5:
+            if self.path in ('/gzip', '/gzip-parca', '/gzip-bozuk', '/gzip-diger'):
+                if self.headers.get('Accept-Encoding') != 'gzip':
+                    self.send_error(406)
+                    return
+                veri = GZIP_GOVDE
+                if self.path == '/gzip-bozuk':
+                    veri = veri[:-8] + bytes([veri[-8] ^ 1]) + veri[-7:]
+                parcali = self.path == '/gzip-parca'
+                self.send_response(200)
+                self.send_header('Content-Encoding', 'br' if self.path == '/gzip-diger' else 'GZip')
+                if parcali:
+                    self.send_header('Transfer-Encoding', 'chunked')
+                else:
+                    self.send_header('Content-Length', str(len(veri)))
+                self.end_headers()
+                if parcali:
+                    for i in range(0, len(veri), 37):
+                        b = veri[i:i+37]
+                        self.wfile.write(f'{len(b):x}\r\n'.encode() + b + b'\r\n')
+                    self.wfile.write(b'0\r\nX-Son: evet\r\n\r\n')
+                else:
+                    self.wfile.write(veri)
+            elif self.path.startswith('/tam') and self.path[4:].isdigit() and int(self.path[4:])<5:
                 self.send_response(302)
                 self.send_header('Location',f'/tam{int(self.path[4:])+1}')
                 self.send_header('Content-Length','0')
@@ -189,6 +214,8 @@ def kos(w):
             assert b'indir hata -110\n' in s and kayit[-1][0]==yol and tik>=950,(yol,tik,s)
             print('HTTP zaman aşımı',yol,'konuk tik',tik,flush=True)
         kapanislari_bekle()
+        gzip_istemci(c, url)
+        kapanislari_bekle()
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP istemci heap/boş çerçeve',once,son,flush=True)
@@ -196,12 +223,37 @@ def kos(w):
         c.shutdown()
     fsck(w,usb[1],'http-istemci')
     fat=Fat(usb[1].read())
-    for ad,veri in [('buyuk.bin',BUYUK),('kisa.bin',KUCUK),('bes.bin',KUCUK),('standart.bin',STANDART)]:
+    for ad,veri in [('buyuk.bin',BUYUK),('kisa.bin',KUCUK),('bes.bin',KUCUK),('standart.bin',STANDART),
+                    ('gzip.bin',GZIP_VERI),('parca.bin',GZIP_VERI)]:
         b=fat.get('/BIN/'+ad); assert b==veri
         print('HTTP FAT32',ad,len(b),hashlib.sha256(b).hexdigest(),flush=True)
     assert 'bekleyen.bin' not in fat.get('/BIN')
+    assert 'diger.bin' not in fat.get('/BIN')
     tel_dogrula(pcap,port)
 
+def gzip_istemci(c, url):
+    s = komut(c, f'indir {url}/gzip gzip.bin {url}/gzip-parca parca.bin', 35)
+    assert s.count(f'indir tamam {len(GZIP_VERI)}\n'.encode()) == 2, s
+    for yol, hedef in (('/gzip-bozuk', 'gzip.bin'), ('/gzip-diger', 'diger.bin')):
+        s = komut(c, f'indir {url}{yol} {hedef}', 35)
+        assert b'indir hata -74\n' in s, (yol, s)
+
+def gzip_kos(w):
+    usb, nvme, sata = imajlar(w, {'indir.elf': (w/'indir.elf').read_bytes()})
+    net = ('-netdev', 'user,id=n0', '-device', 'e1000,netdev=n0')
+    with http_es() as (port, _), boot(w, usb[0], nvme, sata, ag_aygitlari=net) as (q, p, seri):
+        c = HttpKonsol(w, q, p, seri)
+        wait_for(p, lambda: int.from_bytes(c.mem(c.sayi('ag_l5'), 4), 'little') == 3, seconds=15)
+        komut(c, 'bagla --yazilabilir usb0p2')
+        komut(c, 'cd /diskler/usb0p2/bin')
+        gzip_istemci(c, f'http://10.0.2.2:{port}')
+        c.expected = c.output()
+        c.shutdown()
+    fat = Fat(usb[1].read())
+    for ad in ('gzip.bin', 'parca.bin'):
+        assert fat.get('/BIN/' + ad) == GZIP_VERI, ad
+    assert 'diger.bin' not in fat.get('/BIN')
+    print('HTTP gzip: uzunluklu ve parçalı gövde, CRC hatası ve bilinmeyen kod doğrulandı')
 
 
 def tel_dogrula(pcap,port):
@@ -426,3 +478,5 @@ if __name__=='__main__':
         sunucu_kos(w)
     if len(sys.argv)==2 or sys.argv[2]=='blok':
         blok_kos(w)
+    if len(sys.argv)==3 and sys.argv[2]=='gzip':
+        gzip_kos(w)
