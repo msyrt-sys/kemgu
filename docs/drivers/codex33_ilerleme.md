@@ -76,3 +76,26 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Ekran kapısında önceki uygulamanın fare konumu korunuyordu. Terminal
   senaryosu konumu QMP ile başlangıca alıyor. T045 976 dosyada 0 ihlal
   saydı. Kayıtlar `build/d33-5-entegre-geri.log` ve `build/d33-5-t045.log`.
+
+## Ara tam takım 5
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` `0f60e762`
+  üzerinde 19 dk 08 sn sürdü, 241 kapı ölçtü ve `rc=2` döndü.
+- Kapı seçici bayat sürücü tablosunu reddetti. Normal ve SMP boru
+  kapıları 10.000 satırlık betikte konuk bellek ayırma paniğiyle durdu.
+  Masaüstü, terminal ve derleme ölçümü geçti. Öz derleyici RSS
+  359.012 KiB. Ham kayıt `build/d33-ara5.log`, rapor
+  `build/d33-ara5-rapor.txt`, zaman çizelgesi `build/d33-ara5-zaman.tsv`.
+- `tools/kapi/surucu_kapilari.tsv` yeniden üretildi ve kapı seçici geçti.
+  9P oturumu, DMA halkalarının ardından aygıtın ayrı bir sayfasına taşındı.
+  Normal boru kapısında geçersiz betikten sonraki toplam tahsis C için
+  19.317.760 bayttan 12.169.104 bayta, öz derleyici için 19.703.056
+  bayttan 12.619.984 bayta indi. Ardından 10.000 satırlık geçerli betik
+  sırasıyla 744.828 ve 2.062.312 µs sürdü.
+- 9P okuma ve yazma kâhini iki derleyicide yeniden geçti. Derleme
+  ölçümünde öz derleyici 359.172 KiB kullandı. Kayıtlar
+  `build/d33-ara5-boru-durum.log`, `build/d33-ara5-9p-geri.log` ve
+  `build/d33-ara5-durum-olcum.log`.
+- Dört vCPU'lu boru kapısı iki derleyicide geçti. 10.000 satır C ile
+  920.994 µs, öz derleyici ile 4.111.164 µs sürdü.
+  Kayıt `build/d33-ara5-boru-smp-geri.log`.

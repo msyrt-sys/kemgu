@@ -290,8 +290,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; paylasim: seçimlik<P9Oturum>; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},paylasim:hiç }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""} }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -2276,15 +2276,17 @@ işlev ag_pci_pencere(bdf: tam32, bir: tam32, ofs: tam64, boy: tam64) -> tam64 {
     }
 }
 // Tek kuyrukta başlık ve iki tampon. Tahsis, aygıt sıfırlanana kadar korunur.
-sabit P9X_SAYFA: tam32 = 3;
+sabit P9X_SAYFA: tam32 = 4;
 sabit P9X_AVAIL: tam64 = 32;
 sabit P9X_USED: tam64 = 48;
 sabit P9X_ISTEK: tam64 = 4096;
 sabit P9X_YANIT: tam64 = 8192;
+sabit P9X_OTURUM: tam64 = 12288;
 küresel değişken p9x_dma: tam64 = 0;
 küresel değişken p9x_cfg: tam64 = 0;
 küresel değişken p9x_bildirim: tam64 = 0;
 küresel değişken p9x_sira: tam32 = 0;
+küresel değişken p9x_oturum: tam64 = 0;
 
 çıplak işlev p9x_sifirla(cfg: tam64) -> mantıksal {
     kem_fiz_yaz8(cfg+20,0);
@@ -2300,7 +2302,7 @@ işlev p9x_birak() -> mantıksal {
         eğer p9x_dma==0 { ver doğru; }
         eğer değil p9x_sifirla(p9x_cfg) { ver yanlış; }
         uefi_surec_iade(p9x_dma,P9X_SAYFA);
-        p9x_dma=0; p9x_cfg=0; p9x_bildirim=0;
+        p9x_dma=0; p9x_cfg=0; p9x_bildirim=0; p9x_oturum=0;
         ver doğru;
     }
 }
@@ -2366,7 +2368,9 @@ işlev p9x_kuyruk(bdf: tam32, cfg: tam64, bildir: tam64, carpan: tam64, uzun: ta
         vblk_y16(cfg+24,2 olarak dtam16);
         kem_mmio_yaz64(cfg+32,b); kem_mmio_yaz64(cfg+40,b+P9X_AVAIL); kem_mmio_yaz64(cfg+48,b+P9X_USED);
         vblk_y16(cfg+28,1 olarak dtam16);
-        p9x_dma=b; p9x_cfg=cfg; p9x_bildirim=bildir+kapi; p9x_sira=0;
+        // Ayrılan fiziksel sayfaların sahipliği aygıt kuyruğuna bir kez devredilir.
+        değişken sayfalar: tekkez<tam64> = tekkez_olustur(b);
+        p9x_dma=kullan(sayfalar); p9x_cfg=cfg; p9x_bildirim=bildir+kapi; p9x_sira=0;
         kem_dma_bariyeri(); kem_fiz_yaz8(cfg+20,15);
         eşleş p9_baglan(cfg,p9x_ilet,0) {
             hata(e) => { p9x_birak(); ver hata(e); }
@@ -2389,11 +2393,11 @@ işlev p9x_pci(bdf: tam32, etiket: metin) -> sonuç<P9Oturum,metin> {
     } }
 }
 
-işlev kd_9p_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+işlev kd_9p_bagla(arg: metin) -> sonuç<mantıksal,metin> {
     değişken bos: tam32=kd_bosluk(arg);
     eğer bos==0 veya değil bm_esit(kd_kalan(arg,bos),"/paylasim") { ver hata("bagla 9p <etiket> /paylasim"); }
     eğer değil uefi_mi() { ver hata("9p UEFI gerektirir"); }
-    eşleş d.paylasim { değer(s) => { ver hata("9p zaten bagli"); } hiç => {} }
+    güvensiz { eğer p9x_oturum!=0 { ver hata("9p zaten bagli"); } }
     güvensiz { eğer p9x_dma!=0 { ver hata("9p aygiti sifirlanamadi"); } }
     değişken etiket: metin=kd_bas(arg,bos);
     değişken belirti: metin="9p aygiti yok";
@@ -2407,7 +2411,12 @@ işlev kd_9p_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,met
                 once=bdf;
                 değişken kimlik: tam64=kem_pci_oku32(bdf,0);
                 eğer kimlik==0x10091af4 veya kimlik==0x10491af4 {
-                    eşleş p9x_pci(bdf,etiket) { hata(e) => { belirti=e; } tamam(s) => { d.paylasim=değer(s); ver tamam(doğru); } }
+                    eşleş p9x_pci(bdf,etiket) { hata(e) => { belirti=e; } tamam(s) => {
+                        p9x_oturum=p9x_dma+P9X_OTURUM;
+                        değişken oturum: *P9Oturum=p9x_oturum olarak *P9Oturum;
+                        *oturum=s;
+                        ver tamam(doğru);
+                    } }
                 }
             }
         }
@@ -7191,20 +7200,19 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
-        eğer bm_esit(kd_bas(arg,n),"9p") { ver kd_9p_bagla(d,kd_kalan(arg,n)); }
+        eğer bm_esit(kd_bas(arg,n),"9p") { ver kd_9p_bagla(kd_kalan(arg,n)); }
         eğer bm_esit(kd_bas(arg,n),"9p-ayir") {
             eğer değil bm_esit(kd_kalan(arg,n),"/paylasim") { ver hata("bagla 9p-ayir /paylasim"); }
-            eşleş d.paylasim {
-                hiç => { ver hata("9p bagli degil"); }
-                değer(o) => {
-                    değişken s: P9Oturum=o;
-                    p9_ayir(&değişken s);
-                    d.paylasim=hiç;
-                    eğer kd_9p_yolu(d.cwd) { d.cwd="/"; }
-                    eğer değil p9x_birak() { ver hata("9p aygiti sifirlanamadi"); }
-                    ver tamam(doğru);
-                }
+            güvensiz {
+                eğer p9x_oturum==0 { ver hata("9p bagli degil"); }
+                değişken oturum: *P9Oturum=p9x_oturum olarak *P9Oturum;
+                değişken s: P9Oturum=*oturum;
+                p9_ayir(&değişken s);
+                p9x_oturum=0;
             }
+            eğer kd_9p_yolu(d.cwd) { d.cwd="/"; }
+            eğer değil p9x_birak() { ver hata("9p aygiti sifirlanamadi"); }
+            ver tamam(doğru);
         }
         eğer bm_esit(kd_bas(arg,n),"fat") { ver kd_fk_bagla(d,kd_kalan(arg,n)); }
         eğer bm_esit(kd_bas(arg,n),"iso") { ver kd_iso_bagla(d,kd_kalan(arg,n)); }
@@ -7235,20 +7243,25 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer metin_uzunluk(arg) == 0 ve değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cd") { ver hata("yol gerekli"); }
     eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => {
-        eşleş d.paylasim { hiç => {} değer(o) => {
+        değişken p9: tam64=0;
+        güvensiz { p9=p9x_oturum; }
+        eğer p9!=0 {
             eğer kd_9p_yolu(y) {
                 eğer d.uid!=0 { ver hata("EACCES"); }
-                değişken s: P9Oturum=o;
-                değişken sonuc: sonuç<mantıksal,metin> = kd_9p_komut(d,&değişken s,cmd,y,son);
-                d.paylasim=değer(s);
-                ver sonuc;
+                güvensiz {
+                    değişken oturum: *P9Oturum=p9 olarak *P9Oturum;
+                    değişken s: P9Oturum=*oturum;
+                    değişken sonuc: sonuç<mantıksal,metin> = kd_9p_komut(d,&değişken s,cmd,y,son);
+                    *oturum=s;
+                    ver sonuc;
+                }
             }
             eğer bm_esit(cmd,"cp") veya bm_esit(cmd,"mv") {
                 eşleş kd_mutlak(d.cwd,son) { hata(e) => { ver hata(e); } tamam(h) => {
                     eğer kd_9p_yolu(h) { ver hata("9p farkli baglama noktasi"); }
                 } }
             }
-        } }
+        }
         ver kd_komut_yol(d,cmd,y,son);
     } }
 }
