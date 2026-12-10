@@ -9,6 +9,8 @@ kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni };
 kullan drivers::blok::aygit::{ blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari } olarak rblok;
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla, utf8_bayt_coz };
 kullan drivers::disk::bolum::{ gpt_mi };
+kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI };
+kullan drivers::uygulama::bul::{ satirda_bul } olarak kilavuz_ara;
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptTabloKonumu, AcilisBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, gpt_bolum_sonu, gpt_buyuk_baslik, gpt_buyuk_tablo };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_kontrol, xhci_kontrol_yaz, xhci_giris, xhci_depo_giris, xhci_uc_halkasi };
@@ -5044,6 +5046,54 @@ işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
     }
     ver hata("yardim konusu bulunamadi");
 }
+çıplak işlev kd_kilavuz_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: r#"
+.pushsection .rodata
+.ifndef .Lkd_kilavuz_veri
+.Lkd_kilavuz_veri:
+.incbin "boot/kilavuz.dat"
+.endif
+.popsection
+leaq .Lkd_kilavuz_veri(%rip), $0"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken p: tam32=kd_bosluk(arg);
+    değişken secim: metin=kd_bas(arg,p);
+    değişken aranan: metin=kd_kalan(arg,p);
+    değişken liste: mantıksal=(metin_uzunluk(arg)==0 veya bm_esit(secim,"konular"))
+        ve metin_uzunluk(aranan)==0;
+    değişken ara: mantıksal=bm_esit(secim,"ara") ve metin_uzunluk(aranan)>0;
+    değişken konu: mantıksal=bm_esit(secim,"konu") ve metin_uzunluk(aranan)>0;
+    eğer değil liste ve değil ara ve değil konu { ver hata("kilavuz konular, ara <metin>, konu <ad>"); }
+    değişken bulundu: mantıksal=yanlış;
+    değişken adres: tam64=kd_kilavuz_taban();
+    değişken i: tam32=0;
+    iken i<KILAVUZ_KONU_ADEDI {
+        // İndeks her konu için sıfırla sonlanan ad, başlık ve gövde tutar.
+        değişken ad: metin=ksv_metin(adres);
+        adres=adres+(metin_uzunluk(ad) olarak tam64)+1;
+        değişken baslik: metin=ksv_metin(adres);
+        adres=adres+(metin_uzunluk(baslik) olarak tam64)+1;
+        değişken govde: metin=ksv_metin(adres);
+        adres=adres+(metin_uzunluk(govde) olarak tam64)+1;
+        eğer konu ve bm_esit(ad,aranan) {
+            ekran_cift_yaz(baslik);
+            eğer metin_uzunluk(govde)>0 { ekran_cift_yaz(govde); }
+            ver tamam(doğru);
+        }
+        eğer liste veya (ara ve (satirda_bul(baslik,aranan,doğru) veya satirda_bul(govde,aranan,doğru))) {
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(ad," "),baslik));
+            bulundu=doğru;
+        }
+        i=i+1;
+    }
+    eğer değil bulundu { ver hata("kilavuz eslesmesi bulunamadi"); }
+    ver tamam(doğru);
+}
 
 işlev kd_teshis_baytlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,log_mu: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     eğer log_mu { ver tamam(kd_log_baytlari()); }
@@ -6745,6 +6795,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"temizle") { kd_temizle(); ver tamam(doğru); }
     eğer bm_esit(cmd,"sonuc") { ekran_cift_yaz(tam_metin(p.son_kod)); ver tamam(doğru); }
+    eğer bm_esit(cmd,"kilavuz") { ver kd_kilavuz(arg); }
     eğer bm_esit(cmd,"yardim") {
         eğer metin_uzunluk(arg) > 0 { ver kd_yardim(arg); }
         için sat: kd_komut_satirlari() { ekran_cift_yaz(sat); }

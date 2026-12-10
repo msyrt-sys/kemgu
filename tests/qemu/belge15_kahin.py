@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ag_es import EthernetEs, ES_IP, ES_MAC, KONUK_IP, ethernet, ipv4, udp
 from dalga12_kahin import boot, wait_for
+from dalga32_kilavuz_kahin import kilavuz_kos
 from duzenle_kahin import piksel, tamam, tus
 from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
@@ -71,6 +72,7 @@ def kos(w):
         for ad,acik in yardim:
             c.run('yardim '+ad,(html.unescape(acik)+'\n').encode())
         c.run('yardim bilinmeyen',b'HATA yardim konusu bulunamadi\n')
+        kilavuz_kos(c)
         c.shutdown()
     with boot(w,usb[0],nvme,sata,klavye='ps2',smp=4) as (q,p,s):
         c = SurecConsole(w,q,p,s)

@@ -269,3 +269,20 @@
   `build/d32-11-eski.log`, `build/d32-11-once.log`,
   `build/d32-11-sonra.log`, `build/d32-11-sabotaj.log`
   ve `build/d32-11-ext3-gerileme.log`.
+
+## 12. Kılavuz dizini ve arama
+
+- `kilavuz konular` 46 konu listeliyor. `kilavuz ara`
+  başlıkları ve gövdeleri Türkçe harf katlamasıyla tarıyor.
+  `kilavuz konu` seçilen başlığı ve Markdown gövdesini gösteriyor.
+- Dizin kılavuzdan üretiliyor. UEFI çekirdeği UTF-8 veriyi
+  salt okunur bölümden alıyor. Üretici, konu sayısını ve
+  SHA-256 özetini doğruluyor. `belge15` kapısı aynı canlı
+  arama kâhinini çalıştırıyor.
+- C ve öz derleyici QEMU'da liste, büyük harfli arama,
+  gövde eşleşmesi, konu atlama ve üç olumsuz komut geçti.
+  Gövde araması kaldırılınca iki derleyici de `kilavuz ara pencere`
+  adımında rc=1 verdi. Geri alınan kaynakta derleme kapısı
+  öz derleyici için 359.972 KiB RSS ve 317.092 IR satırı ölçtü.
+  Kayıtlar `build/d32-12-qemu.log`, `build/d32-12-sabotaj.log`
+  ve `build/d32-12-olcum-son.log`.

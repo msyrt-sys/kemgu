@@ -54,6 +54,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"sonuc",aciklama:"sonuc en son toplanan çıkış kodunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"temizle",aciklama:"temizle konsol ekranını siler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yardim",aciklama:"yardim <komut> komutun kullanımını gösterir."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"kilavuz",aciklama:"kilavuz konular dizini listeler, kilavuz ara <metin> tam metinde arar, kilavuz konu <ad> seçilen konuyu açar (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kapat",aciklama:"kapat diskleri eşitler ve sistemi kapatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yenidenbaslat",aciklama:"yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"islemci",aciklama:"islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde."});
