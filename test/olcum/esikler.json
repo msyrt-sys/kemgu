@@ -54,5 +54,10 @@
       "ir_satir": 501636,
       "en_buyuk_ir": 50358
     }
+  },
+  "kabuk_check": {
+    "codegen": {
+      "rss_kib": 140000
+    }
   }
 }
