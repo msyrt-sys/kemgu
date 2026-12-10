@@ -185,3 +185,9 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - x86 kabuğunda `zip` depolama kipinde ZIP üretir. `unzip` depolanan ve deflate ile sıkıştırılan üyeleri geçerli dizine çıkarır. Üyelerin CRC-32 değerleri ilk yazmadan önce kontrol edilir.
 - `calistir_dalga35_zip` iki derleyicide konuk arşivini Python zipfile ile açtı, Python arşivindeki iki yöntemi çıkardı ve bozuk CRC denemesinde önceki üyenin bile yazılmadığını doğruladı. FAT denetimi, sürücü takımı ve lint geçti.
 - Sabotaj, deflate sonrası hesaplanan CRC karşılaştırmasını kaldırdı. Hatalı arşiv iki derleyicide kabul edilince seri kâhini kırmızı. Günlükler `build/dalga35-zip.log` ve `build/dalga35-sabotaj-14.log`.
+
+## 15. Düzenleyicide geçmiş, arama ve değiştirme
+
+- Tek değiştirmeyi geri alma, aramanın bulduğu geçici konum yerine düzenleme öncesi imleci geri getiriyor. Aynı baytlarla değiştirme kayıt durumu ile geçmişi koruyor.
+- `calistir_dalga35_duzenle` iki derleyicide ileri/geri aramayı, boş sorguyu, onay iptalini, tekli ve toplu değiştirmeyi, Ctrl+Z/Y ile imleç ve kayıt durumunu doğruladı. Kalıcı içerik bağımsız FAT okuyucusuna eşit ve `fsck.fat` temiz.
+- Eski imleç kaydı ve aynı baytların geçmişe eklenmesi ayrı ayrı geri getirildi. İki sabotaj da iki derleyicide beklenen piksel karşılaştırmasını düşürdü. Günlükler `build/dalga35-duzenle-son.log` ve `build/dalga35-sabotaj-15-{imlec,kayit}.log`.

@@ -520,6 +520,22 @@ kaydeder. Ham seri günlüğündeki adresleri aynı açılışın ELF dosyasıyl
 python3 tools/kapi/profil_rapor.py build/kem_os.elf build/profil.seri
 ```
 
+## x86 metin düzenleyicisi
+
+`Ctrl+F` ileri, `Ctrl+B` geri arar. `Ctrl+H` aranan ve yeni
+metni sorar. `1` ilk eşleşmeyi, `2` tüm eşleşmeleri değiştirir.
+E onaylar, H iptal eder. `3` her eşleşme için ayrı onay ister.
+
+`Ctrl+Z` düzenlemeyi geri alır ve düzenleme öncesindeki imleci
+geri getirir. `Ctrl+Y` yineler. Tümünü değiştirme tek bir geçmiş
+adımıdır. Aynı baytlarla değiştirme belgenin kayıt durumunu
+korur. `Ctrl+S` kaydeder ve `Ctrl+Q` çıkar.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_duzenle_kahin.py -->
+```text
+baslat duzenle /ev/veri/duz.txt
+```
+
 ## ARM seri kabuğu
 
 ARM64 seri kabuğunda `/ev` yazılabilir köke işaret eder.

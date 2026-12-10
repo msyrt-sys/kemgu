@@ -15,6 +15,7 @@ case "$senaryo" in
     bul) programlar=(sort) ;;
     gezgin) programlar=(dosyalar duzenle goster) ;;
     resim) programlar=(goster) ;;
+    duzenle) programlar=(duzenle) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
 esac
