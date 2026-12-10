@@ -2286,7 +2286,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
 | `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
-| `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
+| `yenidenbaslat` | yenidenbaslat ve yeniden diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
 | `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |

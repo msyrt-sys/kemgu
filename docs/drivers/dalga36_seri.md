@@ -41,3 +41,8 @@ base64 kodlu özgün baytlarla saklar. `--hiz` ESP ayarıyla eşleşir.
 `--isaret` ile bekleme işareti, `--sure` ile süre sınırı seçilir.
 `make -f tests/drivers/Makefile.drivers calistir_dalga36_pty` komutu
 kabuk, dosya, DHCP, süreç ve panik gözlemlerini bu taşıma üzerinden sınar.
+
+`--komut yeniden` gönderildiğinde koşucu yeni EFI ayar işaretini ve
+ikinci `KABUK_HAZIR` satırını bekler. `kapat` komutu diskleri eşitler ve
+ACPI S5 kapanışını ister. `calistir_dalga36_guc` kapısı QMP üzerinden
+yeniden başlatma ve kapanış olaylarını aynı PTY oturumunda doğrular.

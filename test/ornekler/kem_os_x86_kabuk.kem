@@ -8707,8 +8707,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             }
             eğer yurut {
-            eğer (bm_esit(emir,"kapat") veya bm_esit(emir,"yenidenbaslat")) ve d.uid!=0 { kabuk_hata("EACCES"); }
-            değilse eğer bm_esit(emir,"kapat") veya bm_esit(emir,"yenidenbaslat") {
+            değişken yeniden: mantıksal=bm_esit(emir,"yeniden") veya bm_esit(emir,"yenidenbaslat");
+            eğer (bm_esit(emir,"kapat") veya yeniden) ve d.uid!=0 { kabuk_hata("EACCES"); }
+            değilse eğer bm_esit(emir,"kapat") veya yeniden {
                 // Kapanış komutu en eski kullanıcı komutunu geçmişten düşürmesin.
                 satir.gecmis=onceki_gecmis;
                 değişken ana_satir: SatirDuzenleyici=satir;
@@ -8723,7 +8724,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eşleş kd_sync(d) {
                     hata(e) => { kabuk_hata(e); }
                     tamam(v) => {
-                        eğer bm_esit(emir,"yenidenbaslat") { guc_yeniden_asama(0); }
+                        eğer yeniden { guc_yeniden_asama(0); }
                         ekran_cift_yaz("Sistem kapatılıyor.");ke_ciz(ke);guc_kapat();
                     }
                 }

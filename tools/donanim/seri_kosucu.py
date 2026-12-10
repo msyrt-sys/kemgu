@@ -13,7 +13,7 @@ import termios
 import time
 
 HAZIR = b'KABUK_HAZIR\n'
-YENI_ACILIS = b'KEMGU EFI GIRIS'
+YENI_ACILIS = b'KEMGU EFI AYAR'
 KAYIT_SINIRI = 8 * 1024 * 1024
 
 
@@ -108,7 +108,7 @@ class SeriKosucu:
         if '\r' in metin or '\n' in metin:
             raise ValueError('Her çağrıda tek kabuk satırı gönderilmeli')
         self.gonder(metin.encode() + b'\r')
-        if metin in ('yeniden', 'yenidenbaslat'):
+        if metin.strip() in ('yeniden', 'yenidenbaslat'):
             bas = self.bekle(YENI_ACILIS, sure)
             return bas + self.bekle(isaret, sure)
         return self.bekle(isaret, sure)

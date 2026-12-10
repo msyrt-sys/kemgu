@@ -75,6 +75,13 @@ calistir_dalga36_donanim:
 _calistir_dalga36_donanim: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/uart/dalga36_donanim_harness.sh
 
+.PHONY: calistir_dalga36_guc _calistir_dalga36_guc
+calistir_dalga36_guc:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_guc
+
+_calistir_dalga36_guc: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga36_guc_harness.sh
+
 lint:
 	@git diff --check
 	@git diff --cached --check

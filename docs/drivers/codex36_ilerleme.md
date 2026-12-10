@@ -61,3 +61,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   eksikliğini yakaladı. PCI sınıflandırma birim kapısı ve lint geçti.
 - Rapor mevcut kesim 0 PCI tarayıcısını kullanıyor. Kayıtlar
   `build/dalga36/donanim-son.log` ve `build/dalga36/rapor-sabotaj/`.
+
+## 5. ACPI kapanış ve yeniden başlatma
+
+- ACPI Reclaim/NVS aralıkları bitişik firmware tanımları üzerinden
+  doğrulanır. 4 GiB üstündeki sayfalar çekirdeğin adres tablosuna
+  eklenir. FADT'nin bildirdiği DSDT için mevcut Reserved desteği korunur.
+- `yeniden` sırasıyla FADT, CF9 ve 8042 yollarını kullanabilir. C ve
+  öz derleyiciyle seri koşucu ikinci EFI işaretini ve kabuğu bekledi.
+  Gerçek QMP `guest-reset` ve `guest-shutdown` olayları elde edildi.
+- Ayrı çekirdek girdilerinde FADT reset adresi sıfırlandığında CF9
+  iki derleyicide de yeniden başlattı. Gerileme kapısı 8042 ve üçlü
+  hata yolunu, DSDT kapısı 94.029 baytlık QEMU tablosunu doğruladı.
+- S5 çağrısı kaldırılınca iki QMP kâhini 10 sn sonunda konuğu
+  `running` gördü ve kırmızı verdi. Lint geçti. Kayıtlar
+  `build/dalga36/guc.log`, `build/dalga36/guc-regresyon.log` ve
+  `build/dalga36/guc-senaryo/`.

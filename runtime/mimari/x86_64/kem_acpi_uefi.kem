@@ -2,18 +2,28 @@
 kullan drivers::acpi::tablo::{ Rsdp, SdtBaslik, rsdp_coz, sdt_coz, sdt_girdileri };
 kullan drivers::acpi::kok::{ acpi_kok_coz };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8, yaz_u8, imza_esit };
-işlev uefi_acpi_izin(b: UefiBilgi, adr: tam64, boy: tam64) -> mantıksal {
- eğer adr < 4096 veya adr >= 4294967296 veya boy <= 0 veya boy > 65536 veya boy > 4294967296-adr { ver yanlış; }
- değişken i: tam64 = 0;
- iken i < dizi_al(b.alan,10) {
-  değişken p: tam64 = dizi_al(b.alan,9)+i; değişken t: tam64 = kem_mmio_oku32(p);
-  değişken a: tam64 = kem_mmio_oku64(p+8); değişken n: tam64 = kem_mmio_oku64(p+24);
-  eğer (t == 9 veya t == 10) ve a >= 0 ve a <= adr ve n > 0 ve n <= 1048576 {
-   eğer adr-a <= n*4096 ve boy <= n*4096-(adr-a) { ver doğru; }
+işlev uefi_acpi_kapsam(b: UefiBilgi,adr: tam64,boy: tam64,ayrilmis: mantıksal) -> mantıksal {
+ eğer adr<4096 veya adr>=140737488355328 veya boy<=0 veya boy>140737488355328-adr { ver yanlış; }
+ değişken konum: tam64=adr;
+ iken konum<adr+boy {
+  değişken sinir: tam64=konum;
+  değişken i: tam64=0;
+  iken i<dizi_al(b.alan,10) {
+   değişken p: tam64=dizi_al(b.alan,9)+i; değişken t: tam64=kem_mmio_oku32(p);
+   değişken a: tam64=kem_mmio_oku64(p+8); değişken n: tam64=kem_mmio_oku64(p+24);
+   eğer (t==9 veya t==10 veya (ayrilmis ve t==0)) ve a>=0 ve a<=konum ve n>0 ve n<=(140737488355328-a)/4096 {
+    değişken son: tam64=a+n*4096;
+    eğer son>sinir { sinir=son; }
+   }
+   i=i+dizi_al(b.alan,11);
   }
-  i=i+dizi_al(b.alan,11);
+  eğer sinir==konum { ver yanlış; }
+  konum=sinir;
  }
- ver yanlış;
+ ver doğru;
+}
+işlev uefi_acpi_izin(b: UefiBilgi, adr: tam64, boy: tam64) -> mantıksal {
+ ver boy<=65536 ve uefi_acpi_kapsam(b,adr,boy,yanlış);
 }
 işlev uefi_acpi_oku(b: UefiBilgi, adr: tam64, boy: tam64) -> sonuç<Dizi<dtam8>,metin> {
  eğer değil uefi_acpi_izin(b,adr,boy) { ver hata("ACPI korunan harita disinda"); }
