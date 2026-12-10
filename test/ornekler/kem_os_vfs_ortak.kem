@@ -380,7 +380,22 @@ işlev kv_tum_izinle(d: &değişken KabukDisk,y: KabukYol,azami: tam32,maske: ta
         eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(g) => {
             eğer g.dizin_mi { ver hata("dosya degil"); }
             eğer g.boyut > (azami olarak tam64) { ver hata("dosya siniri"); }
-            ver kv_aralik_izinle(d,y,&değişken f,g,0,g.boyut olarak tam32,maske);
+            eğer g.boyut<=65536 { ver kv_aralik_izinle(d,y,&değişken f,g,0,g.boyut olarak tam32,maske); }
+            değişken cikti: Dizi<dtam8> = dizi_olustur(g.boyut olarak tam32);
+            değişken ofset: tam64=0;
+            iken ofset<g.boyut {
+                değişken n: tam32=65536;
+                eğer g.boyut-ofset<65536 { n=(g.boyut-ofset) olarak tam32; }
+                eşleş kv_aralik_izinle(d,y,&değişken f,g,ofset,n,maske) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(b)=>{
+                        eğer dizi_boyut(b)!=n { ver hata("dosya kisa okuma"); }
+                        için c: b { dizi_ekle(cikti,c); }
+                    }
+                }
+                ofset=ofset+(n olarak tam64);
+            }
+            ver tamam(cikti);
         } }
     } }
 }
@@ -1528,12 +1543,19 @@ işlev kb_genislet_arg(s: metin,ortam: Dizi<KbOrtamGirdisi>,onceki: tam64,args: 
             }
         }
         eğer son > i+1 {
-            out=metin_birlestir(out,metin_kes(s,bas,i-bas));
-            out=metin_birlestir(out,deger); bas=son;
+            eğer i>bas {
+                değişken parca: metin=metin_kes(s,bas,i-bas);
+                eğer metin_uzunluk(out)==0 { out=parca; }
+                değilse { out=metin_birlestir(out,parca); }
+            }
+            eğer metin_uzunluk(out)==0 { out=deger; }
+            değilse eğer metin_uzunluk(deger)>0 { out=metin_birlestir(out,deger); }
+            bas=son;
         }
         i=son;
     }
     eğer bas==0 { ver s; }
+    eğer bas==n { ver out; }
     ver metin_birlestir(out,metin_kes(s,bas,n-bas));
 }
 sabit KB_BETIK_KOMUT: tam32 = 0;
@@ -1545,6 +1567,7 @@ sabit KB_BETIK_ISLEV: tam32 = 5;
 sabit KB_BETIK_ISLEV_SON: tam32 = 6;
 sabit KB_BETIK_ICIN: tam32 = 7;
 sabit KB_BETIK_ADIM_SINIRI: tam32 = 4096;
+sabit KB_BETIK_SATIR_SINIRI: tam32 = 16384;
 yapı KbBetikAdimi { satir: tam32; tur: tam32; komut: metin; hedef: tam32; girdi: Dizi<dtam8>; burada: mantıksal; }
 
 işlev kb_betik_bos(c: tam32) -> mantıksal { ver c==32 veya c==9; }
@@ -1689,7 +1712,7 @@ yapı KbBetikPlan { adimlar: Dizi<KbBetikAdimi>; acik: Dizi<tam32>; derinlik: ta
 işlev kb_betik_bagla(p: &değişken KbBetikPlan,a: KbBetikAdimi) -> sonuç<mantıksal,metin> {
     değişken adim: KbBetikAdimi = a;
     değişken no: tam32 = dizi_boyut(p.adimlar);
-    eğer no>=KB_BETIK_ADIM_SINIRI { ver hata("betik satir siniri"); }
+    eğer no>=KB_BETIK_SATIR_SINIRI { ver hata("betik satir siniri"); }
     eğer adim.tur==KB_BETIK_EGER veya adim.tur==KB_BETIK_IKEN veya adim.tur==KB_BETIK_ISLEV veya adim.tur==KB_BETIK_ICIN {
         eğer adim.tur==KB_BETIK_ISLEV ve p.derinlik!=0 { ver hata("islev tanimi ust duzeyde olmali"); }
         eğer p.derinlik>=32 { ver hata("betik blok derinligi"); }

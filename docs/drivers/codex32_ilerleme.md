@@ -179,3 +179,30 @@
   kırmızı oldu. Kaynak geri alındı. Ham kayıtlar
   `build/d32-9-qemu.log` ve `build/d32-9-sabotaj.log`.
   Öz derleyici tepe RSS 357.732 KiB, 314.887 IR satırı.
+
+## 10. Kabuk betiği başarımı
+
+- Eski çekirdek 10.000 satırlık betiği 64 KiB dosya sınırında
+  iki derleyicide de reddetti. Karşılaştırma tabanı için
+  dosya ve plan sınırları genişletildi ve VFS mevcut 64 KiB
+  okuma aralığını koruyarak betiği parçalı okudu. 9.997
+  atama iki kez çalıştı ve iki değişkenin son değeri doğrulandı.
+- Dalga 26 RIP örnekleyicisi C turunda `bm_esit` (36/273),
+  öz derleyicide `smp_heap_iade` (206/806) işlevlerini en çok
+  örnekledi. Önkoşulu basit satırlar geçici zincir dizisi
+  oluşturmadan yürütülüyor. Atama dispatch'te öne alındı.
+  Genişletme boş metinleri birleştirirken kopya üretmiyor.
+  Son profillerde `bm_esit` C'de ilk 12 dışında ve öz
+  derleyicide 36/580, `smp_heap_iade` öz derleyicide 133/580.
+- C önce 883.129/919.952/916.315 µs, sonra
+  702.641/678.509/679.175 µs. Medyan **%25,9 daha kısa**.
+  Öz derleyici önce 2.677.960/2.688.856/2.686.311 µs,
+  sonra 1.933.824/1.934.075/1.935.380 µs.
+  Medyan **%28,0 daha kısa**. Her ölçüm ayrı QEMU açılışında.
+- 10.000 satırlık kapanışsız blok yan etki bırakmadan
+  reddedildi. Hızlı yolda noktalı virgül denetimi
+  kaldırılınca iki QEMU kâhini zincir sonucunu reddetti.
+  Kaynak geri alındı. Ham kayıtlar `build/d32-10-eski.log`,
+  `build/d32-10-once.log`, `build/d32-10-sonra.log` ve
+  `build/d32-10-sabotaj.log`. Ölçüm kapısında öz derleyici
+  357.720 KiB ve 315.299 IR satırı.

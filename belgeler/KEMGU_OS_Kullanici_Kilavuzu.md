@@ -93,6 +93,12 @@ satırları, `diff` iki girdinin satır farkını üretir.
 
 ## Betik ve ortam
 
+x86 kabuğu 256 KiB'a kadar betik dosyası ve 16.384
+yürütülebilir satır kabul eder. Her yürütme aralığı en
+az 4.096, uzun betiklerde aralıktaki adım sayısının dört
+katı kadar adım çalıştırabilir. Sınır aşıldığında kabuk
+hatalı satırı bildirir.
+
 `ayarla` bir kabuk değişkeni tanımlar. `ortam` tanımları
 gösterir. `$AD` gibi bir başvuru, değişkenin değerini
 ekler. Betikte `#` ile başlayan satırlar yorumdur.

@@ -5151,10 +5151,12 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
                        x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken i: tam32=bas;
     değişken adim: tam32=0;
+    değişken sinir: tam32=(son-bas)*4;
+    eğer sinir<KB_BETIK_ADIM_SINIRI { sinir=KB_BETIK_ADIM_SINIRI; }
     değişken donguler: KbDonguler = kb_donguler_yeni();
     iken i<son {
         değişken a: KbBetikAdimi=dizi_al(plan,i);
-        eğer adim==KB_BETIK_ADIM_SINIRI { ver hata(kb_betik_konum(a.satir,"betik adim siniri")); }
+        eğer adim==sinir { ver hata(kb_betik_konum(a.satir,"betik adim siniri")); }
         adim=adim+1; i=i+1;
         eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
             kb_betik_izle(p,a.satir,a.komut);
@@ -5187,7 +5189,7 @@ işlev kb_betik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,
     eğer p.betik_derinligi>=8 { ver hata("betik derinlik siniri"); }
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
-            eşleş kv_tum(d,y,65536) {
+            eşleş kv_tum(d,y,262144) {
                 hata(e) => {
                     eğer acilis ve bm_esit(e,"bulunamadi") { ver tamam(yanlış); }
                     ver hata(e);
@@ -6549,6 +6551,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
+    eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"dön") veya bm_esit(cmd,"don") {
         eğer p.islev_derinligi==0 { ver hata("don yalniz islev icinde"); }
         değişken kod: tam64=kd_sayi_arg(arg);
@@ -6640,7 +6643,6 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         } }
     }
     eğer bm_esit(cmd,"dışa") veya bm_esit(cmd,"disa") { ver kb_disa_yaz(p,arg); }
-    eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"yerel") {
         eğer p.islev_derinligi==0 { ver hata("yerel yalniz islev icinde"); }
         ver kb_ortam_yaz(p.ortam,arg);
@@ -6948,7 +6950,7 @@ işlev kb_genislet(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
     değişken n: tam32 = metin_uzunluk(s);
     değişken sonuc: metin = "";
     iken i<n {
-        eğer kb_ikame_mi(s,i) {
+        eğer metin_bayt(s,i)==36 ve i+1<n ve metin_bayt(s,i+1)==40 {
             değişken son: tam32 = kb_ikame_son(s,i);
             eğer son<0 { ver hata("ikame kapanis parantezi eksik"); }
             sonuc=metin_birlestir(sonuc,kb_genislet_arg(metin_kes(s,bas,i-bas),p.ortam,onceki,p.betik_args));
@@ -6993,8 +6995,20 @@ işlev kb_zaman(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x
     ver r;
 }
 
+// Basit satırları ayırmak için geçici komut dizisi gerekmez.
+çıplak işlev kb_yalin_zincir(s: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c==34 veya c==38 veya c==39 veya c==40 veya c==59 veya c==123 veya c==124 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
 işlev kb_zincir_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,satir: tam32,dur: mantıksal,
             x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer kb_yalin_zincir(s) { kb_betik_izle(p,satir,s); ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
     değişken cmd: metin=kd_bas(s,kd_bosluk(s));
     eğer bm_esit(cmd,"takma") veya bm_esit(cmd,"tuzak") { kb_betik_izle(p,satir,s); ver kb_komut_tek(d,p,s,x,xb,indeks,h,tr); }
     eşleş kb_zincir(s) { hata(e) => { p.son_kod=1; ver hata(e); } tamam(xs) => {
