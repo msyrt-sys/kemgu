@@ -11564,7 +11564,8 @@ işlev bk_ad_icinde(adlar: Dizi<metin>, ad: metin) -> mantıksal {
 işlev bk_yerlesik_kapi(ad: metin) -> mantıksal {
     ver metin_baslar(ad, "kanal_") veya metin_baslar(ad, "görev_") veya metin_baslar(ad, "gorev_")
         veya metin_baslar(ad, "dondur") veya metin_baslar(ad, "bellek_") veya metin_baslar(ad, "bölge_al")
-        veya metin_baslar(ad, "bolge_al") veya metin_baslar(ad, "mmio_") veya metin_baslar(ad, "kdl_");
+        veya metin_baslar(ad, "bolge_al") veya metin_baslar(ad, "bölge_bu") veya metin_baslar(ad, "bolge_bu")
+        veya metin_baslar(ad, "mmio_") veya metin_baslar(ad, "kdl_");
 }
 işlev bk_kapi(p: &değişken Ayr, d: tam32, adlar: Dizi<metin>, dr: tam32) -> mantıksal {
     değişken a: metin = dizi_al(p.a_ad, d);
