@@ -83,6 +83,9 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     ver doğru;
 }
 
+çıplak işlev kap_dosya_syscall(num: tam64) -> mantıksal {
+    ver (num>=40 ve num<=54) veya num==69 veya num==74 veya num==76 veya num==80 veya num==81 veya num==85;
+}
 // Vektör girişi tüm yazmaçları kaydetti; PID ve TTBR EL0 SVC'si sırasında ölçülür.
 çıplak işlev kap_istisna(sp: tam64, r: tam64, tur: tam64) -> tam64 {
     eğer tur == 1 { kdl_irq_isle(sp); ver 1; }
@@ -106,7 +109,7 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
         kg_yaz64(sp,bitti); ver 0;
     }
     eğer num == 13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
-    eğer num == 5 veya num == 17 veya num == 18 veya num == 26 veya (num >= 40 ve num <= 54) {
+    eğer num == 5 veya num == 17 veya num == 18 veya num == 26 veya kap_dosya_syscall(num) {
         kg_yaz64(r+72,num); ver 3;
     }
     kg_yaz64(sp,-1); ver 0;
@@ -135,7 +138,7 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
 çıplak işlev kap_hizmet(r: tam64) -> tam64 {
     değişken sp: tam64 = kg_oku64(r); değişken num: tam64 = kg_oku64(r+72);
     değişken a: tam64 = kg_oku64(sp); değişken b: tam64 = kg_oku64(sp+8);
-    eğer num >= 40 ve num <= 54 {
+    eğer kap_dosya_syscall(num) {
         değişken maske: tam64=kak_irq_kapat();
         değişken tt: tam64=kap_ttbr(); kap_ttbr_sec(kg_oku64(r+8));
         değişken v: tam64=afd_vekil(r);
@@ -175,11 +178,13 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
         eğer kas_edin(r+24) == 3 {
             // Tek tüketici BSP. Durum yeniden hazır olana kadar çalınamaz.
             değişken sonuc: tam64 = kap_hizmet(r);
-            değişken f: tam64 = kak_kesmesiz_al(d);
-            kg_yaz64(kg_oku64(r),sonuc); kg_yaz64(r+128,kg_oku64(r+128)+1);
-            kg_yaz64(r+80,kak_sahip()); kg_yaz64(r+24,1);
-            değişken q: tam64 = d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
-            kg_yaz64(q,kg_oku64(q) | ((1 olarak tam64)<<i)); kak_kesmesiz_birak(d,f);
+            eğer sonuc!=AFD_BEKLIYOR {
+                değişken f: tam64 = kak_kesmesiz_al(d);
+                kg_yaz64(kg_oku64(r),sonuc); kg_yaz64(r+128,kg_oku64(r+128)+1);
+                kg_yaz64(r+80,kak_sahip()); kg_yaz64(r+24,1);
+                değişken q: tam64 = d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
+                kg_yaz64(q,kg_oku64(q) | ((1 olarak tam64)<<i)); kak_kesmesiz_birak(d,f);
+            }
         }
         i=i+1;
     }

@@ -1,0 +1,93 @@
+// Üç adet fd/istek/sonuç kaydı. İşlem yalnız açtığı boruyu ve PL011'i kullanır.
+çıplak işlev kul_poll_sozcuk(a: tam64,v: tam64) { değişken p: *tam64=a olarak *tam64; *p=v; }
+çıplak işlev kul_poll_oku(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
+çıplak işlev kul_poll_kayit(a: tam64,fd: tam64,olay: tam64) {
+    kul_poll_sozcuk(a,fd); kul_poll_sozcuk(a+8,olay); kul_poll_sozcuk(a+16,99);
+}
+çıplak işlev kul_poll_udp(p: tam64,q: tam64,r: tam64) -> tam64 {
+    değişken s: tam64=kul_sis_soket(2);
+    değişken x: tam64=kul_sis_soket(2);
+    değişken y: tam64=kul_sis_soket(2);
+    eğer s<0 veya x<0 veya y<0 veya kul_sis_soket(1)!= -93 { ver 20; }
+    eğer kul_sis_baglan_dinle(s,9001,0)!=0 veya kul_sis_baglan_dinle(x,9001,0)!= -98 { ver 21; }
+    eğer kul_sis_baglan_dinle(x,9002,0)!=0 veya kul_sis_baglan_dinle(y,9003,0)!=0 { ver 22; }
+    değişken io: tam64=p+192; değişken uc: tam64=p+208; değişken veri: tam64=p+240;
+    kul_poll_sozcuk(io,veri); kul_poll_sozcuk(io+8,4);
+    kul_poll_sozcuk(uc,0xc0000201); kul_poll_sozcuk(uc+8,9001);
+    eğer kul_sis_udp_gonder_hedef(x,io,uc)!= -113 { ver 23; }
+    kul_poll_sozcuk(uc,2130706433);
+    kul_poll_sozcuk(veri,0x41414141);
+    eğer kul_sis_udp_gonder_hedef(x,io,uc)!=4 { ver 24; }
+    kul_poll_sozcuk(veri,0x42424242);
+    eğer kul_sis_udp_gonder_hedef(y,io,uc)!=4 { ver 25; }
+    kul_poll_kayit(q,s,1); kul_poll_kayit(q+24,r,1); kul_poll_kayit(q+48,0,1);
+    eğer kul_sis_bekle_coklu(q,3,0)!=2 veya kul_poll_oku(q+16)!=1 veya kul_poll_oku(q+40)!=1
+        veya kul_poll_oku(q+64)!=0 { ver 26; }
+    değişken i: tam64=0;
+    iken i<2 {
+        değişken beklenen: tam64=0x41414141+i*0x01010101;
+        eğer kul_sis_udp_al_kaynak(s,io,uc)!=4 veya kul_poll_oku(veri)!=beklenen
+            veya kul_poll_oku(uc)!=2130706433 veya kul_poll_oku(uc+8)!=9002+i { ver 27; }
+        eğer kul_sis_udp_gonder_hedef(s,io,uc)!=4 { ver 28; }
+        i=i+1;
+    }
+    kul_poll_kayit(q,x,1); kul_poll_kayit(q+24,y,1);
+    eğer kul_sis_bekle_coklu(q,2,0)!=2 { ver 29; }
+    eğer kul_sis_udp_al_kaynak(x,io,uc)!=4 veya kul_poll_oku(veri)!=0x41414141 veya kul_poll_oku(uc+8)!=9001 { ver 30; }
+    eğer kul_sis_udp_al_kaynak(y,io,uc)!=4 veya kul_poll_oku(veri)!=0x42424242 veya kul_poll_oku(uc+8)!=9001 { ver 31; }
+    eğer kul_sis_bekle_coklu(q,2,0)!=0 veya kul_sis_udp_al_kaynak(s,io,uc)!= -11 { ver 32; }
+    eğer kul_sis_kapat(s)!=0 veya kul_sis_kapat(x)!=0 veya kul_sis_kapat(y)!=0 { ver 33; }
+    ver 0;
+}
+çıplak işlev kul_poll_dene() -> tam64 {
+    değişken p: tam64=KAP_OZEL;
+    eğer kul_sis_boru(p)!=0 { ver 1; }
+    değişken r: tam64=kul_poll_oku(p);
+    değişken w: tam64=kul_poll_oku(p+8);
+    değişken q: tam64=p+32;
+    kul_poll_kayit(q,r,1); kul_poll_kayit(q+24,w,2);
+    eğer kul_sis_bekle_coklu(q,2,0)!=1 veya kul_poll_oku(q+16)!=0 veya kul_poll_oku(q+40)!=2 { ver 2; }
+    kul_poll_sozcuk(p+128,0x4379614c);
+    eğer kul_sis_yaz(w,p+128,4)!=4 { ver 3; }
+    değişken ur: tam64=kul_poll_udp(p,q,r);
+    eğer ur!=0 { ver ur; }
+    kul_poll_kayit(q,r,1); kul_poll_kayit(q+24,w,7);
+    eğer kul_sis_bekle_coklu(q,2,0)!= -22 veya kul_poll_oku(q+16)!=99 veya kul_poll_oku(q+40)!=99 { ver 4; }
+    eğer kul_sis_bekle_coklu(KG_USER_MAX-8,1,0)!= -14 { ver 5; }
+    kul_poll_kayit(q+24,0,1); kul_poll_kayit(q+48,27,0);
+    eğer kul_sis_bekle_coklu(q,3,0)!=2 veya kul_poll_oku(q+16)!=1 veya kul_poll_oku(q+40)!=0 veya kul_poll_oku(q+64)!=4 { ver 6; }
+    eğer kul_sis_oku(r,p+136,4)!=4 veya kul_poll_oku(p+136)!=kul_poll_oku(p+128) { ver 7; }
+    kul_poll_sozcuk(p+128,0x0a454c4b4542);
+    kul_sis_yaz(1,p+128,6);
+    eğer kul_sis_bekle_coklu(q,2,180)!=0 veya kul_poll_oku(q+16)!=0 veya kul_poll_oku(q+40)!=0 { ver 8; }
+    kul_poll_sozcuk(p+128,0x0a4e49524947);
+    kul_sis_yaz(1,p+128,6);
+    eğer kul_sis_bekle_coklu(q,2,2500)!=1 veya kul_poll_oku(q+16)!=0 veya kul_poll_oku(q+40)!=1 { ver 9; }
+    eğer kul_sis_oku(0,p+144,1)!=1 veya kul_poll_oku(p+144)!=81 { ver 10; }
+    eğer kul_sis_kapat(w)!=0 veya kul_sis_bekle_coklu(q,1,0)!=1 veya kul_sis_oku(r,p+136,1)!=0 { ver 11; }
+    eğer kul_sis_kapat(r)!=0 { ver 12; }
+    ver 0;
+}
+çıplak işlev kul_poll_main(pid: tam64,n: tam64) { kul_kap_svc(13,kul_poll_dene(),0); }
+çıplak işlev arm_poll_giris() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_poll_main
+add $0, $0, :lo12:kul_poll_main"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    değişken a: tam64=vblk_bul();
+    eğer a==0 veya vblk_kur(a)!=0 { ver 1; }
+    eşleş av_bagla(a) { hata(e)=>{uart_satir(e);} tamam(disk)=>{
+        değişken k: KabukDisk=disk;
+        güvensiz { değişken p: *KabukDisk=(&k) olarak *KabukDisk; av_bagli_disk=p olarak tam64; }
+        değişken d: tam64=kap_kos(arm_poll_giris(),1,1);
+        güvensiz { av_bagli_disk=0; }
+        eğer d==0 { ver 1; }
+        değişken sonuc: tam64=kg_oku64(d+KAP_KAYIT+40);
+        uart_metin("ARM POLL "); uart_tam_satir(sonuc olarak tam32);
+        kap_iade(d); ver sonuc olarak tam32;
+    } }
+    ver 1;
+}

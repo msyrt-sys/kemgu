@@ -276,3 +276,23 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   takvim kâhini mevcut betik hata biçimindeki satır numarasını doğruluyor.
   Kayıtlar `build/d33-13-zaman-gerileme.log` ve
   `build/d33-13-takvim-gerileme-son.log`.
+
+## 14. ARM 9P ve çoklu bekleme
+
+- ARM virtio-mmio v2 kuyruğu 9P2000.L paylaşımını `/paylasim` altında
+  bağlar. Listeleme, çalışma dizini, okuma, oluşturma, yeniden
+  adlandırma, silme ve yeniden bağlama iki QEMU derlemesinde geçti.
+  Yanlış etiket ve başka dosya sistemine taşıma reddedildi. Konak
+  dosyaları bağımsız olarak karşılaştırıldı.
+- EL0 çağrı 85 aynı 24 baytlık FD/istek/sonuç düzeniyle boru, PL011,
+  dosya ve yerel UDP soketlerini izler. UDP geri döngüsü 127.0.0.1
+  ile sınırlı. Kâhin aynı programda iki UDP istemcisinin yankısını,
+  boru baytlarını, fiziksel seri girişi ve zaman aşımını doğruladı.
+  Geçersiz maskede sonuç dizisi korundu.
+- 9P yanıtının başı bir bayt kaydırılınca iki kâhin bağlamayı reddetti.
+  UDP okunabilirliği yok sayılınca iki EL0 sınaması 26 koduyla durdu.
+  İki değişiklik geri alındı. Kayıtlar `build/d33-14-sabotaj-9p.log`
+  ve `build/d33-14-sabotaj-poll.log`.
+- İki temiz QEMU turu, kılavuz ve 360.772 KiB x86 derleme tavanı
+  denetimi geçti. Kayıtlar `build/d33-14-son-qemu.log`,
+  `build/d33-14-lint.log` ve `build/d33-14-olcum.log`.

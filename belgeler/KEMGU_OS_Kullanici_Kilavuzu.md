@@ -1044,6 +1044,24 @@ mv /paylasim/yeni.txt /paylasim/alt/tasinan.txt
 sil /paylasim/alt/tasinan.txt
 ```
 
+ARM QEMU konuğunda `-fsdev local,id=ortak,path=/yol/klasor,security_model=none`
+ile `-device virtio-9p-device,fsdev=ortak,mount_tag=ortak` seçeneklerini kullanın.
+MMIO v2 için `-global virtio-mmio.force-legacy=false` gerekir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_io_kahin.py -->
+```text
+bagla 9p ortak /paylasim
+ls /paylasim
+cd /paylasim/alt
+cat kayit.txt
+ayir /paylasim
+```
+
+ARM EL0 `bekle_coklu`, x86 ile aynı FD, istek maskesi ve sonuç
+maskesi düzenini kullanır. Boru, PL011 girişi ve 127.0.0.1 UDP
+soketleri aynı çağrıda beklenebilir. ARM UDP kuyruğu en çok dört
+datagram tutar. Bir datagram en fazla 1000 bayt taşır.
+
 ### Pencereli masaüstü
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
@@ -1697,7 +1715,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar ve bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. x86 UEFI ile bagla 9p &lt;etiket&gt; /paylasim bağlar ve bagla 9p-ayir /paylasim ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar ve bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
