@@ -3,9 +3,10 @@
 import os
 from pathlib import Path
 import re
+import struct
 import sys
 
-from dalga12_kahin import boot
+from dalga12_kahin import boot, wait_for
 from surec_elf import derle
 from surec_imaj import imajlar
 
@@ -35,6 +36,15 @@ def zaman_kos(c):
 
     pid+=1
     c.run('oncelik 3 surecden uzun-uyku &',f'pid={pid}\n'.encode())
+
+    # Kabuk istemi süreç hazır kuyruğuna konduğunda gelir. Kaynak
+    # satırını sınamadan önce konukta uyku geçişini QMP'den gözle.
+    tablo = c.symbols['kdl_dilim_tablo']
+    def uyuyor():
+        kayitlar = c.mem(tablo, 8 * 272)
+        return any(struct.unpack_from('<QQ', kayitlar, i * 272 + 160) == (5, pid)
+                   for i in range(8))
+    wait_for(c.p, uyuyor, seconds=10)
 
     def kaynak(veri):
         satirlar=veri.splitlines()

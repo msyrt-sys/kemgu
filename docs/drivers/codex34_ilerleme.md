@@ -93,3 +93,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   ölçüldüğünde sıfır geçici dizinle geçti. İlk koşumun ham kayıtları
   `build/d34-ara5.log`, `build/d34-ara5-zaman.tsv` ve
   `build/d34-ara5-zaman_raporu.txt`.
+- `911404f3` üzerindeki tekrar 36 dk 25 sn sürdü. 241 kapıdan yalnız
+  `calistir_bm_x86_cok_surec_arka` kırmızıydı. Konuk tablosu
+  `hazir` bildirirken kâhin `uyuyor` bekledi. Açılış süresi kapısı
+  yüklü ölçümden sonra iki konukta da yeniden ölçüp geçti.
+  Ham kayıtlar `build/d34-ara5-geri.log` ve
+  `build/d34-ara5-geri-zaman_raporu.txt`. Başarısız kapının tanı
+  dizinleri `build/d34-tani/ara5-geri/` altında.
+- Süreç kâhini QMP üzerinden hedef PID'nin uykuya geçtiğini bekliyor.
+  Mevcut `ps -kaynak` alan ve çıkış kodu denetimleri aynı ölçümü sürdürür.
+- Kırmızı kapı düzeltmeden sonra yalıtık olarak üç kez iki derleyiciyle
+  geçti. Her tekrar `rc=0`; tanılar arşivlendikten sonra disk denetiminde
+  sıfır geçici dizin kaldı. Kayıtlar `build/d34-ara5-uyku-{1,2,3}.log`.
