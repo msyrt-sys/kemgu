@@ -1,5 +1,6 @@
 """ARM 9P konak verisini ve EL0 bekle_coklu zamanını gerçek QEMU'da ölçer."""
 from pathlib import Path
+from stat import S_IMODE
 import subprocess
 from time import monotonic
 from traceback import print_exc
@@ -10,6 +11,7 @@ from arm_kabuk_parite import ArmKabuk, ISTEM
 from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga12_imaj import DATA, ESP, gpt
+from dalga33_9p_kahin import nitelik, zamanla
 from qemu_arm import komut, qemu_ac
 from surec_imaj import dosyali_fat
 
@@ -49,6 +51,17 @@ def paylasim(w, imaj, disk):
         c.komut('yaz yeni.txt bir-iki-uc', b'')
         c.komut('mv yeni.txt /ev/yeni.txt', b'HATA 9p farkli baglama noktasi\n')
         c.komut('mv yeni.txt son.txt', b'')
+        hedef = dizin / 'alt' / 'son.txt'
+        zamanla(hedef)
+        c.komut('stat son.txt', nitelik(hedef))
+        c.komut('kip 640 son.txt', b'')
+        assert S_IMODE(hedef.stat().st_mode) == 0o640
+        c.komut('dokun 1700000123 son.txt', b'')
+        assert hedef.stat().st_mtime_ns == 1_700_000_123_000_000_000
+        assert hedef.stat().st_atime_ns == 1_600_000_000_123_456_789
+        c.komut('stat son.txt', nitelik(hedef))
+        c.komut('stat bulunmayan.txt', b'HATA 9p yolun tamami bulunamadi\n')
+        c.komut('dokun -1 son.txt', b'HATA gecersiz unix saniyesi\n')
         c.komut('sil /paylasim/gecici.txt', b'')
         assert (dizin / 'alt' / 'son.txt').read_bytes() == b'bir-iki-uc'
         assert not (dizin / 'alt' / 'yeni.txt').exists()

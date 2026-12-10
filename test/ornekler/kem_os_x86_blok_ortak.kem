@@ -1,5 +1,4 @@
 // Sabit kapasiteli yazma-geri önbelleği ve blok donanımı yürütücüsü.
-kullan drivers::ortak::bayt::{ oku_le32 } olarak hb;
 kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay };
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };

@@ -2,7 +2,6 @@
 // Yazmaçlar Linux apicdef.h/io_apic.h; tools/codex/dalga11_sabit.py doğrular.
 kullan drivers::acpi::madt::{ Madt, madt_coz };
 kullan drivers::smp::islemci::{ smp_islemciler };
-kullan drivers::ortak::bayt::{ imza_esit };
 kullan drivers::acpi::yonlendirme::{ KesmeYolu, isa_yolu, kesme_girdisi };
 küresel değişken kap_lapic_tik: tam64 = 0;
 küresel değişken kap_pit_tik: tam64 = 0;

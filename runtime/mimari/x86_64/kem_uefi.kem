@@ -1,6 +1,6 @@
 // UEFI girişindeki bilgi, mevcut PVH adres yuvasından okunur; magic iki yolu ayırır.
 // Yeni satıriçi asm yok. PVH ilkelleri yalnız ham adres okuma için yeniden kullanılır.
-kullan drivers::acilis::uefi::{ UefiBilgi, uefi_coz };
+kullan drivers::acilis::uefi::{ UefiBilgi, uefi_coz, gop_denetle };
 işlev uefi_bilgi() -> sonuç<UefiBilgi,metin> {
  değişken t: tam64 = kem_pvh_bilgi();
  eğer t < 4096 veya t > 4294967104 { ver hata("UEFI bilgi adresi"); }

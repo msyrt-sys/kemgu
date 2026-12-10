@@ -1,5 +1,4 @@
 // GOP yalnız açıcıdır; BGA ile aynı Ekran ve aynı çizici kullanılır.
-kullan drivers::acilis::uefi::{ gop_denetle };
 işlev ekran_gop_ac(b: UefiBilgi, arka: tam64) -> sonuç<Ekran,metin> {
  eşleş gop_denetle(b) { hata(e) => { ver hata(e); } tamam(v) => { } }
  değişken a: Dizi<tam64> = b.alan;

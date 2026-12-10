@@ -41,7 +41,7 @@ kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_bel
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 kullan drivers::ag::dhcp_sunucu::{ DHCP_HAVUZ };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle };
-kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi };
+kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
@@ -1282,12 +1282,16 @@ işlev ap9_bagla(arg: metin) -> sonuç<mantıksal,metin> {
     }
     ver hata("9p etiket bulunamadi");
 }
-işlev ap9_yol(m: metin) -> mantıksal {
-    ver bm_esit(m,"/paylasim") veya (metin_uzunluk(m)>9 ve bm_esit(metin_kes(m,0,10),"/paylasim/"));
-}
-işlev ap9_alt(m: metin) -> metin {
-    eğer metin_uzunluk(m)==9 { ver "/"; }
-    ver metin_kes(m,9,metin_uzunluk(m)-9);
+işlev kd_9p_bilgi(d: &değişken KabukDisk,yol: metin,kip: tam32,zaman: tam64) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    güvensiz {
+        eğer değil ap9_bagli { ver hata("9p bagli degil"); }
+        değişken ptr: *P9Oturum=(ap9_dma+AP9_OTURUM) olarak *P9Oturum;
+        değişken oturum: P9Oturum=*ptr;
+        değişken r: sonuç<mantıksal,metin> =kd_9p_nitelik(&değişken oturum,yol,kip,zaman);
+        *ptr=oturum;
+        ver r;
+    }
 }
 işlev ap9_ayir(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     güvensiz {
@@ -1296,12 +1300,12 @@ işlev ap9_ayir(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         değişken s: P9Oturum=*ptr;
         p9_ayir(&değişken s); ap9_bagli=yanlış;
     }
-    eğer ap9_yol(d.cwd) { d.cwd="/"; }
+    eğer kd_9p_yolu(d.cwd) { d.cwd="/"; }
     eğer değil ap9_birak() { ver hata("9p aygiti sifirlanamadi"); }
     ver tamam(doğru);
 }
 işlev ap9_dosya(d: &değişken KabukDisk,s: &değişken P9Oturum,cmd: metin,yol: metin,son: metin) -> sonuç<mantıksal,metin> {
-    değişken alt: metin=ap9_alt(yol);
+    değişken alt: metin=kd_9p_alt(yol);
     eğer bm_esit(cmd,"yaz") {
         değişken b: Dizi<dtam8> = [];
         değişken i: tam32=0;
@@ -1311,8 +1315,8 @@ işlev ap9_dosya(d: &değişken KabukDisk,s: &değişken P9Oturum,cmd: metin,yol
     eğer bm_esit(cmd,"sil") { ver p9_sil(s,alt); }
     eğer bm_esit(cmd,"mv") {
         eşleş kd_mutlak(d.cwd,son) { hata(e)=>{ ver hata(e); } tamam(hedef)=>{
-            eğer değil ap9_yol(hedef) { ver hata("9p farkli baglama noktasi"); }
-            ver p9_tasi(s,alt,ap9_alt(hedef));
+            eğer değil kd_9p_yolu(hedef) { ver hata("9p farkli baglama noktasi"); }
+            ver p9_tasi(s,alt,kd_9p_alt(hedef));
         } }
     }
     eğer bm_esit(cmd,"ls") veya bm_esit(cmd,"cd") {
@@ -1358,8 +1362,9 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"kullanici") { ver av_kullanici(d,p,arg); }
     eğer bm_esit(cmd,"parola") { ver av_parola(d,p,arg); }
-    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
-    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru,yanlış); }
+    eğer bm_esit(cmd,"stat") veya bm_esit(cmd,"dokun") { ver kd_9p_stat(d,arg,bm_esit(cmd,"dokun"),p.arka); }
+    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,p.arka); }
     eğer bm_esit(cmd,"yonetici") { ver av_yonetici(d,p,arg); }
     eğer bm_esit(cmd,"sync") { ver kd_sync(d); }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"ayir")) { ver hata("EACCES"); }
@@ -1489,7 +1494,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cat") ve değil bm_esit(cmd,"yaz") ve değil bm_esit(cmd,"mkdir") ve değil bm_esit(cmd,"rmdir") ve değil bm_esit(cmd,"cp") ve değil bm_esit(cmd,"mv") ve değil bm_esit(cmd,"sil") ve değil bm_esit(cmd,"cd") { ver hata("bilinmeyen komut"); }
     eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => {
-        eğer ap9_yol(y) {
+        eğer kd_9p_yolu(y) {
             eğer p.arka { ver hata("9p on plan gerektirir"); }
             ver ap9_komut(d,cmd,y,son);
         }

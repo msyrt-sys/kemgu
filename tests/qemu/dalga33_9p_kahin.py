@@ -1,6 +1,8 @@
 """QEMU 9p üzerinden konuğun okuduğu veriyi konak dosyalarıyla karşılaştır."""
 
+import os
 from pathlib import Path
+from stat import S_IMODE
 import sys
 
 from dalga12_kahin import boot
@@ -31,6 +33,9 @@ def kos(w):
         c.run('cat /paylasim/alt/ornek.txt', dosya.read_bytes())
         c.run('cat /paylasim/alt/olmayan', b'HATA 9p yolun tamami bulunamadi\n')
         c.run('yaz /paylasim/alt/ornek.txt izin-yok', b'HATA 9p errno 30\n')
+        c.run('stat /paylasim/alt/ornek.txt', nitelik(dosya))
+        c.run('kip 640 /paylasim/alt/ornek.txt', b'HATA 9p errno 30\n')
+        c.run('dokun 1700000123 /paylasim/alt/ornek.txt', b'HATA 9p errno 30\n')
         c.run('cd /paylasim/alt')
         c.run('pwd', b'/paylasim/alt\n')
         c.run('cat ornek.txt', dosya.read_bytes())
@@ -60,11 +65,35 @@ def yazma_kos(c, paylasim):
     c.run('mv /paylasim/yeni.txt /paylasim/alt/tasinan.txt')
     assert not kaynak.exists() and hedef.read_bytes() == b'a'
     c.run('cat /paylasim/alt/tasinan.txt', b'a\n')
+    zamanla(hedef)
+    c.run('stat /paylasim/alt/tasinan.txt', nitelik(hedef))
+    c.run('kip 640 /paylasim/alt/tasinan.txt')
+    assert S_IMODE(hedef.stat().st_mode) == 0o640
+    c.run('dokun 1700000123 /paylasim/alt/tasinan.txt')
+    assert hedef.stat().st_mtime_ns == 1_700_000_123_000_000_000
+    assert hedef.stat().st_atime_ns == 1_600_000_000_123_456_789
+    c.run('stat /paylasim/alt/tasinan.txt', nitelik(hedef))
+    c.run('dokun -1 /paylasim/alt/tasinan.txt', b'HATA gecersiz unix saniyesi\n')
+    c.run('kip 860 /paylasim/alt/tasinan.txt', b'HATA kip <000-777> <yol>\n')
+    c.run('stat /ram/dosya', b'HATA 9p paylasim yolu gerekli\n')
     c.run('sil /paylasim/alt/tasinan.txt')
     assert not hedef.exists()
     c.run('sil /paylasim/alt/tasinan.txt', b'HATA 9p errno 2\n')
     c.run('sil /paylasim', b'HATA 9p kok dizin islemi\n')
     print('9P YAZ OK konak baytlari, kisaltma, tasima, silme ve hata')
+
+
+def zamanla(yol):
+    os.utime(yol, ns=(1_600_000_000_123_456_789, 1_650_000_000_987_654_321))
+
+
+def nitelik(yol):
+    s = yol.stat()
+    satirlar = [f'kip {S_IMODE(s.st_mode) & 0o777:03o} {s.st_uid} {s.st_gid} {s.st_size}']
+    for ad, ns in (('erisim', s.st_atime_ns), ('icerik', s.st_mtime_ns), ('nitelik', s.st_ctime_ns)):
+        saniye, nanosaniye = divmod(ns, 10**9)
+        satirlar.append(f'{ad} {saniye} {nanosaniye}')
+    return ('\n'.join(satirlar) + '\n').encode()
 
 
 if __name__ == '__main__':

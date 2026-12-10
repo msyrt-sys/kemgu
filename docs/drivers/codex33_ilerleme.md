@@ -401,3 +401,21 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   sayısı 0. Self-host kabuk tepe belleği sırasıyla 359972 ve 360124 KiB.
   Zaman TSV'leri ve disk raporları aynı adların `-zaman.tsv` ve
   `-rapor.txt` uzantılı dosyalarında.
+
+## Ek 1. 9P dosya bilgileri, zaman damgaları ve erişim kipi
+
+- x86 UEFI ve ARM virtio-mmio ortak 9P2000.L `getattr` ve `setattr`
+  uygulamasını kullanıyor. `stat` kip, UID, GID, boyut, erişim, içerik ve
+  nitelik değişikliği zamanlarını gösteriyor. `kip` yalnız erişim kipini,
+  `dokun` yalnız içerik değişikliği zamanını güncelliyor.
+- `build/d33-ek1-x86-dizi.log` ve `build/d33-ek1-arm-dizi.log` iki
+  derleyicide konak `stat` eşitliğini, bağlama göre erişimi ve geçersiz
+  argümanları kaydediyor. ARM kapısı aynı zamanda EL0 poll'u doğruladı.
+- İlk self-host ölçümünde 362308 KiB görüldü. Yinelenen içe aktarmalar
+  birleştirildi, nitelik yanıtı tek geçişte çözüldü ve yardım tablosu boş
+  komut adıyla sonlandırıldı. Resmi kapıda üç ölçüm 360452, 360452 ve
+  360228 KiB verdi. Ölçümler `build/d33-ek1-rss-dizi{1,2,3}.log` içinde.
+- Zaman damgalarının saniyesi erişim alanına sabitlendiğinde bağımsız
+  `stat` kâhinleri yanlış değeri yakaladı. Ayrıntılar
+  `build/d33-ek1-sabotaj-son-{x86,arm}.log` içinde. Tip kontrolü ve 141
+  komutun yardım metnini çalıştıran belge kapısı geçti.

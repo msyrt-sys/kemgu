@@ -1,4 +1,3 @@
-kullan drivers::acilis::uefi::{ gop_denetle };
 // EBS sonrası çerçeve ayırıcı: cihaz/ekran adresleri firmware RAM haritasından gelir.
 kullan drivers::acilis::uefi_harita::{ uefi_harita, uefi_koru } olarak uh;
 kullan drivers::acpi::mcfg::{ McfgPencere, mcfg_coz, mcfg_adres };

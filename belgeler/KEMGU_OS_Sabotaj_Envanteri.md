@@ -551,3 +551,4 @@ konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
 | 16 | Tablet yatay koordinatı yarıya indirildi | İki ARM RAMFB kâhini ilk hareketin piksellerini reddetti. |
 | 17 | Bir kılavuz işareti kaldırıldı ve örnek komut değiştirildi | Konak denetimi işaretsiz bloğu ve kâhinsiz komutu ayrı ayrı reddetti. |
 | 18 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Konak sıralama denetimi eksik bölüm nedeniyle durdu. |
+| Ek 1 | 9P nitelik yanıtında üç damganın saniyesi erişim alanına sabitlendi | İki mimaride iki derleyicinin `stat` çıktısı konak zaman damgalarıyla eşleşmedi. |

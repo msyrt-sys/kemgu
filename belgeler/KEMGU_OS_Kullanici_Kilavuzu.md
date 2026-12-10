@@ -1063,6 +1063,19 @@ mv /paylasim/yeni.txt /paylasim/alt/tasinan.txt
 sil /paylasim/alt/tasinan.txt
 ```
 
+`stat` bir 9P yolunun sekizlik erişim kipini, konak UID ve GID değerlerini,
+bayt boyunu ve üç zaman damgasını gösterir. Damgalar erişim, içerik
+değişikliği ve nitelik değişikliği sırasındadır. Her damga Unix saniyesi ve
+nanosaniye olarak yazılır. Yazılabilir paylaşımda `kip` erişim izinlerini,
+`dokun` yalnız içerik değişikliği zamanını günceller.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+stat /paylasim/alt/tasinan.txt
+kip 640 /paylasim/alt/tasinan.txt
+dokun 1700000123 /paylasim/alt/tasinan.txt
+```
+
 ARM QEMU konuğunda `-fsdev local,id=ortak,path=/yol/klasor,security_model=none`
 ile `-device virtio-9p-device,fsdev=ortak,mount_tag=ortak` seçeneklerini kullanın.
 MMIO v2 için `-global virtio-mmio.force-legacy=false` gerekir.
@@ -1756,6 +1769,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
 | `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
 | `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
+| `stat` | stat &lt;yol&gt; 9P paylaşımında sekizlik kip, UID, GID, boyut ve üç zaman damgasını gösterir. |
+| `dokun` | dokun &lt;unix-saniye&gt; &lt;yol&gt; yazılabilir 9P paylaşımında dosyanın içerik değişikliği zamanını belirtilen saniyeye ayarlar. |
 | `mv` | mv &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır. |
 | `sil` | sil &lt;dosya&gt; dosyayı siler. |
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
@@ -1869,7 +1884,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
-| `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
+| `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2, ext3-meta veya 9P yolunun sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |

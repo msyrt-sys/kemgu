@@ -16,6 +16,7 @@ genel yapı P9Oturum {
     ilet: işlev(tam64,Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin>;
 }
 genel yapı P9DizinGirdisi { genel ad: metin; genel tur: tam32; sonraki: tam64; }
+sabit P9_NITELIK_MASKESI: tam64 = 0x2ed;
 
 işlev p9_istek(tur: tam32, boy: tam32) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = bayt_sifir(boy);
@@ -133,6 +134,55 @@ işlev p9_yuru_adlar(s: &değişken P9Oturum, adlar: Dizi<metin>) -> sonuç<tam6
             ver hata("9p yolun tamami bulunamadi");
         }
     }
+}
+
+işlev p9_nitelik_sayi(s: metin, sayi: tam64) -> metin {
+    ver metin_birlestir(metin_birlestir(s," "),tam_metin(sayi));
+}
+genel işlev p9_nitelik_oku(s: &değişken P9Oturum, yol: metin) -> sonuç<Dizi<metin>,metin> {
+    eşleş p9_yuru(s,yol) { hata(e) => { ver hata(e); } tamam(fid) => {
+        değişken b: Dizi<dtam8> =p9_fid_istek(24,19,fid);
+        yaz_le64(b,11,P9_NITELIK_MASKESI);
+        değişken r: sonuç<Dizi<dtam8>,metin> =p9_cagir(s,b);
+        değişken kapat: sonuç<mantıksal,metin> =p9_birak(s,fid);
+        eşleş r { hata(e) => { ver hata(e); } tamam(v) => {
+            eşleş kapat { hata(e) => { ver hata(e); } tamam(k) => {} }
+            eğer dizi_boyut(v)!=160 veya (oku_le64(v,7)&P9_NITELIK_MASKESI)!=P9_NITELIK_MASKESI {
+                ver hata("9p nitelik yaniti");
+            }
+            değişken kip: tam64=oku_le32(v,28);
+            değişken rakamlar: metin=tam_metin(1000+100*((kip>>6)&7)+10*((kip>>3)&7)+(kip&7));
+            değişken izin: metin=metin_birlestir("kip ",metin_kes(rakamlar,1,3));
+            değişken satirlar: Dizi<metin> = [p9_nitelik_sayi(p9_nitelik_sayi(p9_nitelik_sayi(izin,oku_le32(v,32)),oku_le32(v,36)),oku_le64(v,56))];
+            değişken alanlar: Dizi<metin> = ["erisim","icerik","nitelik"];
+            değişken i: tam32=0;
+            için ad: alanlar {
+                değişken ofs: tam32=80+16*i;
+                değişken ns: tam64=oku_le64(v,ofs+8);
+                eğer ns<0 veya ns>=1000000000 { ver hata("9p zaman damgasi"); }
+                dizi_ekle(satirlar,p9_nitelik_sayi(p9_nitelik_sayi(ad,oku_le64(v,ofs)),ns));
+                i=i+1;
+            }
+            ver tamam(satirlar);
+        } }
+    } }
+}
+
+genel işlev p9_nitelik_yaz(s: &değişken P9Oturum, yol: metin, kip: tam32, zaman: tam64) -> sonuç<mantıksal,metin> {
+    eğer kip>511 veya (kip<0 ve zaman<0) { ver hata("9p gecersiz nitelik"); }
+    eşleş p9_yuru(s,yol) { hata(e) => { ver hata(e); } tamam(fid) => {
+        değişken b: Dizi<dtam8> =p9_fid_istek(26,67,fid);
+        eğer kip>=0 {
+            yaz_le32(b,11,1); // P9_ATTR_MODE
+            yaz_le32(b,15,kip olarak tam64);
+        } değilse {
+            yaz_le32(b,11,288); // P9_ATTR_MTIME ve P9_ATTR_MTIME_SET
+            yaz_le64(b,51,zaman);
+        }
+        değişken r: sonuç<mantıksal,metin> =p9_bos_yanit(s,b);
+        değişken kapat: sonuç<mantıksal,metin> =p9_birak(s,fid);
+        eşleş r { hata(e) => { ver hata(e); } tamam(v) => { ver kapat; } }
+    } }
 }
 
 işlev p9_ac(s: &değişken P9Oturum, yol: metin, kip: tam64) -> sonuç<tam64,metin> {

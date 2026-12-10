@@ -232,7 +232,43 @@ işlev kd_ext2_nitelik(d: &değişken KabukDisk,y: KabukYol,sahip: Ext2Kimlik,iz
     } }
 }
 
-işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_9p_yolu(yol: metin) -> mantıksal {
+    ver bm_esit(yol,"/paylasim") veya (metin_uzunluk(yol)>9 ve bm_esit(metin_kes(yol,0,10),"/paylasim/"));
+}
+işlev kd_9p_alt(yol: metin) -> metin {
+    eğer metin_uzunluk(yol)==9 { ver "/"; }
+    ver metin_kes(yol,9,metin_uzunluk(yol)-9);
+}
+işlev kd_9p_nitelik(s: &değişken P9Oturum,yol: metin,kip: tam32,zaman: tam64) -> sonuç<mantıksal,metin> {
+    değişken alt: metin=kd_9p_alt(yol);
+    eğer kip>=0 veya zaman>=0 { ver p9_nitelik_yaz(s,alt,kip,zaman); }
+    eşleş p9_nitelik_oku(s,alt) { hata(e)=>{ ver hata(e); } tamam(v)=>{
+        için satir: v { ekran_cift_yaz(satir); }
+        ver tamam(doğru);
+    } }
+}
+işlev kd_9p_stat(d: &değişken KabukDisk,arg: metin,dokun: mantıksal,arka: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken alan: Dizi<metin> = [];
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(v)=>{alan=v;} }
+    değişken yol: tam32=0;
+    değişken zaman: tam64= -1;
+    eğer dokun {
+        eğer dizi_boyut(alan)!=2 { ver hata("dokun <unix-saniye> <yol>"); }
+        eşleş kb_kosul_sayi(dizi_al(alan,0)) {
+            hata(e)=>{ ver hata("gecersiz unix saniyesi"); }
+            tamam(v)=>{ zaman=v; }
+        }
+        eğer zaman<0 veya zaman>253402300799 { ver hata("gecersiz unix saniyesi"); }
+        yol=1;
+    } değilse eğer dizi_boyut(alan)!=1 { ver hata("stat <yol>"); }
+    eşleş kd_mutlak(d.cwd,dizi_al(alan,yol)) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eğer değil kd_9p_yolu(m) { ver hata("9p paylasim yolu gerekli"); }
+        eğer arka { ver hata("9p on plan gerektirir"); }
+        ver kd_9p_bilgi(d,m,-1,zaman);
+    } }
+}
+
+işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal,arka: mantıksal) -> sonuç<mantıksal,metin> {
     değişken alan: Dizi<metin> = [];
     eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(v)=>{alan=v;} }
     eğer dizi_boyut(alan)!=2 {
@@ -253,6 +289,10 @@ işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal
         eşleş kd_ext2_kip(deger) { hata(e)=>{ver hata(e);} tamam(v)=>{izin=v;} }
     }
     eşleş kd_mutlak(d.cwd,dizi_al(alan,1)) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eğer değil sahiplik ve kd_9p_yolu(m) {
+            eğer arka { ver hata("9p on plan gerektirir"); }
+            ver kd_9p_bilgi(d,m,izin,-1);
+        }
         eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{ver kd_ext2_nitelik(d,y,sahip,izin);} }
     } }
 }

@@ -2,12 +2,10 @@
 kullan drivers::ekran::istem::{ istem_bicim };
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
-kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::usb::cdc_ecm::{ ecm_baglanti };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan test::ornekler::kem_os_kabuk_yardim::{ KABUK_YARDIM_ADEDI };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
@@ -47,6 +45,7 @@ kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
 kullan drivers::ag::icmp6::{ icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_tur, icmp6_yanki_iste, icmp6_yanki_yanit };
 kullan drivers::ag::slaac::{ slaac_ra_oku };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
+kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
 kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
@@ -63,7 +62,7 @@ kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
 kullan drivers::fs::ext2_degisim::{ ext2_buyut };
 kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, ext3_imza_bayti };
-kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi };
+kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::gzip::{ deflate_coz, gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz } olarak deflate;
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
@@ -1836,12 +1835,10 @@ işlev kd_veri_metin(adres: &değişken tam64) -> metin {
 işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     değişken xs: Dizi<KbYardimKaydi> = [];
     değişken adres: tam64=kd_yardim_taban();
-    değişken i: tam32=0;
-    iken i<KABUK_YARDIM_ADEDI {
+    iken kem_fiz_oku8(adres)!=0 {
         değişken ad: metin=kd_veri_metin(&değişken adres);
         değişken aciklama: metin=kd_veri_metin(&değişken adres);
         dizi_ekle(xs,KbYardimKaydi {ad:ad,aciklama:aciklama});
-        i=i+1;
     }
     ver xs;
 }
@@ -2446,13 +2443,16 @@ işlev kd_9p_bagla(arg: metin) -> sonuç<mantıksal,metin> {
     ver hata(belirti);
 }
 
-işlev kd_9p_yolu(yol: metin) -> mantıksal {
-    ver bm_esit(yol,"/paylasim") veya (metin_uzunluk(yol)>9 ve bm_esit(metin_kes(yol,0,10),"/paylasim/"));
-}
-
-işlev kd_9p_alt(yol: metin) -> metin {
-    eğer metin_uzunluk(yol)==9 { ver "/"; }
-    ver metin_kes(yol,9,metin_uzunluk(yol)-9);
+işlev kd_9p_bilgi(d: &değişken KabukDisk,yol: metin,kip: tam32,zaman: tam64) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    güvensiz {
+        eğer p9x_oturum==0 { ver hata("9p bagli degil"); }
+        değişken ptr: *P9Oturum=p9x_oturum olarak *P9Oturum;
+        değişken oturum: P9Oturum=*ptr;
+        değişken r: sonuç<mantıksal,metin> =kd_9p_nitelik(&değişken oturum,yol,kip,zaman);
+        *ptr=oturum;
+        ver r;
+    }
 }
 işlev kd_9p_komut(d: &değişken KabukDisk, s: &değişken P9Oturum, cmd: metin, yol: metin, son: metin) -> sonuç<mantıksal,metin> {
     değişken alt: metin=kd_9p_alt(yol);
@@ -7089,8 +7089,9 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ext2_buyut") { ver kd_ext2_buyut(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
-    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }
-    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru,yanlış); }
+    eğer bm_esit(cmd,"stat") veya bm_esit(cmd,"dokun") { ver kd_9p_stat(d,arg,bm_esit(cmd,"dokun"),yanlış); }
+    eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,yanlış); }
     eğer bm_esit(cmd,"yonetici") { ver kb_yonetici(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"kullanici") { ver kd_kullanici_komut(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"parola") { ver kb_parola(d,p,arg,x,xb,indeks,h,tr); }
