@@ -29,7 +29,9 @@ def kos(w, cekirdek):
     once = imaj.read_bytes()
     with imaj.open('r+b') as f:
         f.truncate(FAT_LEN * 512)
-    _, _, bolum = gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), (imaj, 0, LINUX)])
+    # Açılış ikinci bölümü /ev olarak bağlar. Yanlış süper blok deneyi
+    # bağlanmamış dördüncü bölümde aynı FAT32 içeriğini kullanır.
+    _, _, bolum, _ = gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), (imaj, 0, LINUX), (veri, 0, LINUX)])
     seri = w/'seri'
     argv = komut(['-display', 'none', '-kernel', str(cekirdek), '-monitor', 'none',
                   '-nic', 'none', '-global', 'virtio-mmio.force-legacy=false',
@@ -38,12 +40,12 @@ def kos(w, cekirdek):
     with seri.open('wb') as f, qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
         c = ArmKabuk(seri, p)
         c.bekle(ISTEM)
-        c.komut('bagla ext2 virtio0p2 /mnt/bozuk', b'HATA ext2 super blok imzasi\n')
+        c.komut('bagla ext2 virtio0p4 /mnt/bozuk', b'HATA ext2 super blok imzasi\n')
         c.komut('bagla ext2 virtio0p3 /mnt/veri', b'')
         c.komut('ls /mnt/veri/alt', b'veri.txt\n')
         for yol in ('alt/veri.txt', 'goreli', 'mutlak', 'uzun'):
             c.komut('cat /mnt/veri/' + yol, beklenen)
-        c.komut('cat /mnt/veri/dongu', b'HATA ext2 baglanti dongusu veya siniri\n')
+        c.komut('cat /mnt/veri/dongu', b'HATA ELOOP\n')
         c.komut('yaz /mnt/veri/alt/veri.txt yeni', b'HATA ext2 salt okunur\n')
         c.komut('cat /mnt/veri/goreli', beklenen)
     with disk.open('rb') as f:

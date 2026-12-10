@@ -69,6 +69,11 @@ genel işlev ext2_yol(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi
 
 genel işlev ext2_yol_izin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        s: Ext2Super,bilesenler: Dizi<metin>,kimlik: Ext2Kimlik) -> sonuç<tam64,metin> {
+    ver ext2_yol_sec(aygit,oku,s,bilesenler,kimlik,doğru);
+}
+
+genel işlev ext2_yol_sec(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                       s: Ext2Super,bilesenler: Dizi<metin>,kimlik: Ext2Kimlik,sonu_izle: mantıksal) -> sonuç<tam64,metin> {
     değişken kalan: Dizi<metin> = bilesenler;
     değişken atalar: Dizi<tam64> = [];
     değişken derin: tam32=0;
@@ -87,9 +92,10 @@ genel işlev ext2_yol_izin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç
                     eğer dizi_boyut(xs)==0 { ver hata("bulunamadi"); }
                     değişken girdiler: Dizi<Ext2Girdi> = xs;
                     değişken g: Ext2Girdi = dizi_al(girdiler,0);
+                    eğer değil sonu_izle ve j==dizi_boyut(kalan) { ver tamam(g.inode); }
                     eşleş ext2_inode_oku(aygit,oku,s,g.inode) { hata(e) => { ver hata(e); } tamam(i) => {
                         eğer i.kip==0xa000 {
-                            eğer izlenen>=16 { ver hata("ext2 baglanti dongusu veya siniri"); }
+                            eğer izlenen>=16 { ver hata("ELOOP"); }
                             izlenen=izlenen+1;
                             eşleş ext2_baglanti(aygit,oku,s,i) { hata(e) => { ver hata(e); } tamam(h) => {
                                 eşleş ext2_parcala(h) { hata(e) => { ver hata(e); } tamam(p) => {

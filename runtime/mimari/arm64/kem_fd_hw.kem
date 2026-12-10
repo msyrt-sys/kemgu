@@ -588,17 +588,27 @@ işlev av_aktar(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mant�
 
 // Geçici bölge FAT planları içindir; kalıcı fd/cwd sözcükleri süreç başına ham alandadır.
 çıplak işlev afd_vekil(r: tam64) -> tam64 {
-    eğer kg_oku64(r+72)==40 { ver 2; }
+    değişken num: tam64=kg_oku64(r+72);
+    eğer num==40 { ver 2; }
     eğer av_bagli_disk==0 { ver -19; }
     değişken bolge: *tam8=kdl_bolge_olustur();
     eğer (bolge olarak tam64)==0 { ver -12; }
     değişken sonuc: tam64=0;
-    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+    değişken eski: tam64=0;
+    // BSP bu çağrıyı kesmeler kapalıyken yürütür. Bölgesiz FAT ve yol
+    // yerleşikleri de geçici alanı kullanır. FD ve çalışma dizini ham alandadır.
+    değişken dosya: mantıksal=num>=41 ve num<=53;
+    güvensiz {
+        eski=kem_global_bolge;
+        eğer dosya { kem_global_bolge=bolge olarak tam64; }
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
 mov x1, $2
 mov x2, $3
 bl afd_dagit
 mov $0, x0"# çıktı("=&r",&sonuc) girdi("r",bolge) girdi("r",av_bagli_disk) girdi("r",r)
-bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}") bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}") bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}") bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}") bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}") bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}") bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") }
+        eğer dosya { kem_global_bolge=eski; }
+    }
     kdl_bolge_serbest(bolge);
     ver sonuc;
 }

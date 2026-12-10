@@ -30,7 +30,15 @@ işlev du_aralik_yaz(t: &değişken DuTampon,bas: tam32,son: tam32,b: Dizi<dtam8
 genel işlev du_duzelt(t: &değişken DuTampon,g: &değişken DuGecmis,bas: tam32,son: tam32,b: Dizi<dtam8>) -> mantıksal {
     eğer bas < 0 veya son < bas veya son > t.boy veya dizi_boyut(b) > 262144-t.boy+(son-bas) { ver yanlış; }
     eğer bas == son ve dizi_boyut(b) == 0 { ver doğru; }
-    değişken a: DuAdim = DuAdim {bas:bas,eski:du_dilim(t,bas,son),yeni:b,once:t.yer,sonra:bas+dizi_boyut(b),ilk_sur:g.surum,son_sur:g.sira+1};
+    değişken eski: Dizi<dtam8> = du_dilim(t,bas,son);
+    değişken n: tam32=dizi_boyut(b);
+    eğer dizi_boyut(eski)==n {
+        değişken i: tam32=0;
+        iken i<n ve dizi_al(eski,i)==dizi_al(b,i) { i=i+1; }
+        // Aynı metin geçmişi ve kayıt durumunu değiştirmez.
+        eğer i==n { t.yer=bas+n; ver doğru; }
+    }
+    değişken a: DuAdim = DuAdim {bas:bas,eski:eski,yeni:b,once:t.yer,sonra:bas+n,ilk_sur:g.surum,son_sur:g.sira+1};
     g.boy=g.konum;
     eğer g.boy == 64 { g.ilk=(g.ilk+1)%64; g.boy=63; }
     değişken yuva: tam32 = (g.ilk+g.boy)%64;
@@ -100,9 +108,11 @@ genel işlev du_degistir_sinir(t: &değişken DuTampon,g: &değişken DuGecmis,a
     eğer değil tumu {
         değişken ilk: tam32=t.yer;
         eğer du_bul(t,aranan,yanlış,katla) < 0 { ver 0; }
-        değişken son: tam32 = du_eslesme_sonu(t,t.yer,ks,katla);
-        eğer dizi_boyut(y)>sinir-t.boy+(son-t.yer) { t.yer=ilk; ver -1; }
-        eğer değil du_duzelt(t,g,t.yer,son,y) { ver -1; } ver 1;
+        değişken bas: tam32=t.yer;
+        değişken son: tam32=du_eslesme_sonu(t,bas,ks,katla);
+        t.yer=ilk;
+        eğer dizi_boyut(y)>sinir-t.boy+(son-bas) { ver -1; }
+        eğer değil du_duzelt(t,g,bas,son,y) { ver -1; } ver 1;
     }
     değişken b: Dizi<dtam8> = []; değişken p: tam32 = 0; değişken n: tam32 = 0;
     iken p < t.boy {

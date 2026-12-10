@@ -331,11 +331,66 @@ seri yaz Merhaba seri
 seri oku
 ```
 
+### Dosya izleme
+
+x86'da `izle yol` bir dosyayı veya dizinin doğrudan girişlerini izlemeye
+başlar. Oluşturma, yazma, silme ve taşıma olayları oluş sırasıyla tutulur.
+`izle oku` kuyruğu boşaltır. 32 olaydan sonra gelenler `IZLE KAYIP` olarak
+sayılır. `izle durdur` izlemeyi bitirir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_izle_kahin.py -->
+```text
+mkdir /ev/olay
+izle /ev/olay
+yaz /ev/olay/ilk.txt bir
+mv /ev/olay/ilk.txt /ev/olay/son.txt
+sil /ev/olay/son.txt
+izle oku
+izle durdur
+```
+
+`izle -r` aynı bağlı dosya sistemi içindeki alt dizinleri izler.
+İzleme başladıktan sonra oluşturulan dizinler de kapsama girer.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_izle_kahin.py -->
+```text
+izle -r /ev/olay/alt
+mkdir /ev/olay/alt/derin
+yaz /ev/olay/alt/derin/iz.txt veri
+izle oku
+izle durdur
+```
+
 ## Yerel ağ ve HTTP
 
 `ag dns` önbellekteki IPv4 adresini ve saniye cinsinden kalan
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
+
+x86_64 ve ARM64'te `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
+seçer. Bu örnekte 10.0.2.100, QEMU'nun konaktaki geri döngü DNS
+sunucusuna yönlendirdiği adrestir. `cozumle` olumlu yanıtı TTL
+süresince saklar. `ag dns tcp kapat` önbelleği temizler ve DHCP ile
+edinilen UDP çözümleyicisine döner.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_dns_kahin.py -->
+```text
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
+```
+
+Seçilen TCP çözümleyicisinden `--aaaa` ile IPv6 adresi, `--ters`
+ile IPv4 veya IPv6 adresinin PTR kaydı alınır.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_dns_kahin.py -->
+```text
+ag dns tcp 10.0.2.100
+cozumle --aaaa ipv6.test
+cozumle --ters 192.0.2.17
+cozumle --ters 2001:db8::17
+ag dns tcp kapat
+```
 
 Yerel QEMU soket ağı üzerinde birinci konukta
 `aktar ver 9119 /diskler/usb0p2/bin` çalıştırın. İkinci konukta
@@ -375,6 +430,19 @@ yanıtlarını sabit uzunluklu ve parçalı aktarımlarda açar. Sıkıştırıl
 açılmış gövde için ayrı ayrı 2 MiB sınırı vardır. Gzip sağlama toplamı
 doğrulandıktan sonra hedefe yazılır. İstemci kapısı ayrıca yönlendirmeleri ve
 zaman aşımını sınar.
+
+x86_64'te `indir URL DOSYA URL DOSYA` aynı sunucuya ait isteklerde
+HTTP bağlantısını yeniden kullanır. Sunucu boşta bağlantıyı kapatırsa
+ve yanıt başlamamışsa sonraki GET bir kez yeni bağlantıda denenir.
+
+Yerel QEMU örneğinde `/diskler/usb0p2/bin` altındaki dosyaları
+sunmak için aşağıdaki komutu çalıştırın. Kâhin, konaktan üç
+HTTP/1.1 isteğini tek bağlantıyla gönderir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_http_kahin.py -->
+```text
+sunucu http /diskler/usb0p2/bin
+```
 
 x86_64 ve ARM64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
 başlayan aralığı ister. Sunucunun bildirdiği başlangıç ve toplam boy
@@ -483,6 +551,22 @@ kaydeder. Ham seri günlüğündeki adresleri aynı açılışın ELF dosyasıyl
 
 ```bash
 python3 tools/kapi/profil_rapor.py build/kem_os.elf build/profil.seri
+```
+
+## x86 metin düzenleyicisi
+
+`Ctrl+F` ileri, `Ctrl+B` geri arar. `Ctrl+H` aranan ve yeni
+metni sorar. `1` ilk eşleşmeyi, `2` tüm eşleşmeleri değiştirir.
+E onaylar, H iptal eder. `3` her eşleşme için ayrı onay ister.
+
+`Ctrl+Z` düzenlemeyi geri alır ve düzenleme öncesindeki imleci
+geri getirir. `Ctrl+Y` yineler. Tümünü değiştirme tek bir geçmiş
+adımıdır. Aynı baytlarla değiştirme belgenin kayıt durumunu
+korur. `Ctrl+S` kaydeder ve `Ctrl+Q` çıkar.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_duzenle_kahin.py -->
+```text
+baslat duzenle /ev/veri/duz.txt
 ```
 
 ## ARM seri kabuğu
@@ -596,6 +680,24 @@ ayarla ISTEM=%u:%d:%t:%k
 cd /mnt/renk
 ls --renk
 ayarla ISTEM=
+```
+
+### Tab ile tamamlama
+
+x86 kabuğunda komutun veya yol bileşeninin ilk harflerini yazıp Tab'a
+basın. Birden çok aday varsa kabuk adları listeler ve ortak öneki
+tamamlar. Tek aday bulunduğunda imlecin sağındaki aynı bileşen de
+değişir. Yolun kalan bölümü ve komutun argümanları korunur.
+
+Örnekte `cat /ev/tab/al` yazıp Tab'a basınca `alfa.txt` ve
+`alfa2.txt` listelenir. Ortak önek `alfa` olur. `.txt` ekleyip
+Enter'a basınca ilk dosya okunur.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+mkdir /ev/tab
+yaz /ev/tab/alfa.txt ilk
+yaz /ev/tab/alfa2.txt ikinci
 ```
 
 ### Ondalık hesap ve metin biçimleme
@@ -771,6 +873,20 @@ yaz /mnt/veri/alt/eski.txt kisa
 cat /mnt/veri/alt/eski.txt
 ```
 
+`bag -s` x86_64 ve ARM64'te yazılabilir ext2 bölümünde sembolik bağ oluşturur.
+`okubag` bağın sakladığı yolu gösterir. `cat` yolu izler. Göreli hedef
+bağın dizinine, `/` ile başlayan hedef aynı ext2 bölümünün köküne göre
+çözülür. 16 bağdan sonra çözüm `ELOOP` ile durur.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bag_kahin.py -->
+```text
+bagla ext2-rw sata0p1 /mnt/veri
+cd /mnt/veri
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
 ARM örneğinde üçüncü virtio bölümü açılır ve göreli sembolik
 bağlantı izlenir.
 
@@ -786,12 +902,37 @@ cat /mnt/veri/goreli
 `on` işi ön plana alır. `Ctrl+Z` kabuk istemini geri verir.
 `arka` durdurulan işi sürdürür. Arka planda tamamlanan iş
 durum ve çıkış kodunu bildirir. Numarayı `isler` çıktısından alın.
+x86 süreç yuvası yeniden kullanıldığında `isler` son 16 tamamlanan
+işi saklar. `on N` saklanan çıkış kodunu `$?` içine alır ve kaydı
+kaldırır.
 
 <!-- dalga28-kapi: tests/qemu/is_kahin.py -->
 ```text
 on 2
 isler
 arka 2
+```
+
+İş 1 duraklatıldığında `isler` durumunu gösterir. `arka` aynı
+işi yürütür, `on` kabuğun girişini yeniden işe bağlar.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_is_kahin.py -->
+```text
+isler
+arka 1
+on 1
+```
+
+`bekle %N` arka plan işinin çıkış kodunu `$?` içine koyar. ARM
+seri kabuğu işin tamponlanan çıktısını da gösterir. İş numarasını
+`isler` çıktısından alın. Aşağıdaki örnekte ilk arka plan komutu
+`%1` numarasını alır.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+echo is-hazir &
+bekle %1
+echo $?
 ```
 
 Betikte `için` listedeki her değeri sırayla değişkene bağlar.
@@ -911,11 +1052,38 @@ indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt
 cozumle6 kemgu.test fe80::51:59ff:fe17:1
 ```
 
+### ZIP komutları
+
+`zip` x86_64 ve ARM64 üzerinde dosyaları bir ZIP arşivine kaydeder.
+`unzip` depolanan veya deflate ile sıkıştırılan üyeleri geçerli
+dizine çıkarır. Dosyaları yazmadan önce tüm üyelerin CRC-32
+değeri kontrol edilir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
+`zip --deflate` arşivi sabit Huffman ile sıkıştırır. Çalışma
+dizini `/ev/acilan` iken arşivi açarak dosyayı oraya çıkarın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip --deflate /ev/sikisan.zip /ev/veri/tekrar.txt
+unzip /ev/sikisan.zip
+```
+
 ### Dosya ve metin araçları
 
 Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
 sayısal sıralama, `-r` ters sıra, `-k` boşlukla ayrılan anahtar
-alanını seçer. `fark` üç bağlam satırlı birleşik çıktı verir.
+alanını seçer. `-t` ile boşluk yerine tek baytlık bir ayıraç
+kullanın. Yan yana iki ayıraç boş alan oluşturur. `fark` üç bağlam
+satırlı birleşik çıktı verir.
 `ara -i` ASCII harf büyüklüğünü yok sayar, `-n` satır numarası
 ekler, `-v` desene uymayan satırları seçer.
 
@@ -930,6 +1098,11 @@ kes -d : -f 2,4- kes.txt
 cevir a-z A-Z < yazi.txt
 fark ilk.txt ikinci.txt
 ara -niv alpha ara.txt
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+sirala -k 2 -t : /mnt/agac/alan.txt
 ```
 
 `tee` girdiyi ekrana veya boruya iletir ve aynı baytları verilen
@@ -1010,6 +1183,18 @@ RGB ve gri tonlamalı PNG'de 8 veya 16 bit örnekler, isteğe bağlı
 alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
 8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
 BMP'yi oklarla kaydırabilir, Q ile çıkabilirsiniz.
+
+x86_64 üzerinde `goster --pencere` PNG, GIF ve JPEG görüntüsünü
+bir GOP penceresine açar. Sağ alt köşeden boyutu değiştirin.
+Görüntü oranını korur ve her çıktı pikseli için en yakın kaynak
+pikseli kullanır. Esc, Q veya pencerenin kapatma düğmesiyle çıkın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_resim_kahin.py -->
+```text
+goster --pencere /ev/veri/renk.png
+goster --pencere /ev/veri/gecis.gif
+goster --pencere /ev/veri/renk420.jpg
+```
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
 ```text
@@ -1168,13 +1353,35 @@ maskesi düzenini kullanır. Boru, PL011 girişi ve 127.0.0.1 UDP
 soketleri aynı çağrıda beklenebilir. ARM UDP kuyruğu en çok dört
 datagram tutar. Bir datagram en fazla 1000 bayt taşır.
 
+### Dosya yöneticisi penceresi
+
+`baslat dosyalar --pencere` geçerli dizini açar. Komutun sonuna
+bir yol ekleyerek başlangıç dizinini seçin. Dizine çift tıklayınca
+içine girilir. Metin dosyası düzenleyicide açılır. PNG, GIF ve JPEG
+resimleri görüntüleyici penceresinde, BMP ekrana sığdırılarak açılır. Dosya penceresine dönmek için
+düzenleyiciden Ctrl+Q, görüntüleyiciden Esc ile çıkın.
+
+Bir girdiyi seçip Delete tuşuna basın. E silmeyi onaylar,
+H veya Esc iptal eder. Pencereyi başlığından taşıyabilir ve sağ
+alt köşesinden boyutlandırabilirsiniz.
+
+Dosya satırında sol düğmeyi basılı tutup bir dizin satırında
+bırakarak dosyayı o dizine taşıyın. Aynı adlı hedef varsa durum
+satırı `Hedef zaten var` bildirir. Pencere dışına bırakmak işlemi iptal eder.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_gezgin_kahin.py -->
+```text
+baslat dosyalar --pencere /ev/masa
+```
+
 ### Pencereli masaüstü
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
 kırmızı düğmeyle kapatın. Sağ alt köşedeki iki çizgiyi sürükleyerek
 pencereyi boyutlandırın. Pencere bu hareket sırasında öne gelir ve
-masaüstü sınırları içinde kalır. `Esc` kabuğa döner.
+masaüstü sınırları içinde kalır. Fareyi bırakırken yapılan son hareket
+da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
@@ -1375,14 +1582,59 @@ ag tcp dinle
 ag baglantilar
 ```
 
+### ARM ZIP, sembolik bağ ve yerel DNS
+
+Önce `/ev/veri` içindeki iki dosyayı arşivleyin. Sonra iki farklı
+arşivi `/ev/acilan` dizinine çıkarın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
+Üçüncü VirtIO bölümü temiz bir ext2 bölümü ise yazılabilir bağlayın.
+`bul` ad, tür ve bayt boyu süzgeçlerini x86_64 ile aynı biçimde kabul eder.
+Aşağıdaki göreli bağın hedefi, bağın bulunduğu dizine göre çözülür.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+bagla ext2-rw virtio0p3 /mnt/agac
+cd /mnt/agac
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
+Yerel QEMU DNS eşini seçin ve bir IPv4 adresi çözün. Aynı ad TTL
+süresince önbellekten gelir. `ag dns tcp kapat` TCP seçimini ve
+önbelleği temizler.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+ag ayarla 10.0.2.15/24 10.0.2.2
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
+```
+
 ## Örneklerin doğrulandığı kapılar
 
-Dalga 33 kapıları için `make -f tests/drivers/Makefile.drivers` önekini
-kullanın. İlgili kâhin tabloda belirtilen senaryoyu iki derleyiciyle
-QEMU'da yürütür.
+Kapılar için `make -f tests/drivers/Makefile.drivers` önekini
+kullanın. `test_dalga35` Dalga 35 QEMU kapılarını, kılavuz
+eşlemesini ve kabuk yardım verisini denetler. QEMU kapıları
+tabloda belirtilen senaryoyu iki derleyiciyle yürütür.
 
 | Örnek | Kapı | Kâhin |
 |---|---|---|
+| Yerel DNS ve HTTP | `calistir_dalga35_dns`, `calistir_dalga35_http` | [DNS](../tests/qemu/dalga35_dns_kahin.py), [HTTP](../tests/qemu/dalga35_http_kahin.py) |
+| Sembolik bağ, izleme, bulma ve sıralama | `calistir_dalga35_bag`, `calistir_dalga35_izle`, `calistir_dalga35_bul` | [Bağ](../tests/qemu/dalga35_bag_kahin.py), [izleme](../tests/qemu/dalga35_izle_kahin.py), [bulma ve sıralama](../tests/qemu/dalga35_bul_kahin.py) |
+| İşler ve Tab | `calistir_dalga35_is`, `calistir_dalga35_tab` | [İşler](../tests/qemu/dalga35_is_kahin.py), [Tab](../tests/qemu/dalga35_tab_kahin.py) |
+| Dosya yöneticisi, resim ve metin düzenleme | `calistir_dalga35_gezgin`, `calistir_dalga35_resim`, `calistir_dalga35_duzenle` | [Dosya yöneticisi](../tests/qemu/dalga35_gezgin_kahin.py), [resim](../tests/qemu/dalga35_resim_kahin.py), [düzenleyici](../tests/qemu/dalga35_duzenle_kahin.py) |
+| ZIP ve ARM seri kabuğu | `calistir_dalga35_zip`, `calistir_dalga35_arm_parite` | [ZIP](../tests/qemu/dalga35_zip_kahin.py), [ARM](../tests/qemu/dalga35_arm_parite_kahin.py) |
 | x86 9P okuma, yazma ve dizin işlemleri | `calistir_dalga33_x86 DALGA33_X86=9p` | [9P](../tests/qemu/dalga33_9p_kahin.py) |
 | GOP masaüstü ve iki terminal | `calistir_dalga33_x86 DALGA33_X86=pencere` ve `terminal` | [Masaüstü](../tests/qemu/dalga33_pencere_kahin.py), [terminal oturumları](../tests/qemu/dalga33_terminal_kahin.py) |
 | Şifreli ext2 ve FAT32 | `calistir_dalga33_x86 DALGA33_X86=sifreli` ve `sifreli_fat` | [Ext2](../tests/qemu/dalga33_sifreli_kahin.py), [FAT32](../tests/qemu/dalga33_sifreli_fat_kahin.py) |
@@ -1578,9 +1830,17 @@ takvim etkinlik listele
 zamanla iptal 1
 ```
 
-`bul` ile tür, boyut ve değiştirme zamanını birlikte süzün.
-`+1024`, 1024 bayttan büyük girdileri seçer. `-yeni` eşikten
-kesin olarak daha yeni girdileri döndürür.
+`bul` ile ad, tür, boyut ve değiştirme zamanını birlikte süzün.
+`-ad` yıldız ve soru işareti desenlerini kabul eder. `-tur f` normal
+dosyaları, `-tur d` dizinleri seçer. `+1024`, 1024 bayttan büyük
+girdileri seçer. `-yeni` eşikten kesin olarak daha yeni girdileri
+döndürür.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+bul /mnt/agac -ad *.txt -tur f -boyut +32
+bul /mnt/agac -tur d -ad *.txt
+```
 
 <!-- dalga30-kapi: tests/qemu/dalga30_bul_kahin.py -->
 ```text
@@ -1973,6 +2233,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
+| `zip` | zip [--deflate] &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64 ve ARM64'te dosyaları ZIP arşivine yazar. --deflate sabit Huffman ile sıkıştırır. |
+| `unzip` | unzip &lt;arsiv.zip&gt; x86_64 ve ARM64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
@@ -1989,6 +2251,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur. |
+| `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır. |
+| `izle` | izle &lt;yol&gt; dosyayı veya dizinin doğrudan girişlerini izler. izle -r &lt;dizin&gt; alt dizinleri de izler. izle oku olay kuyruğunu boşaltır, izle durdur izlemeyi bitirir (x86). |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
@@ -2001,11 +2266,11 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
-| `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
+| `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
-| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. x86'da süreç yuvası yeniden kullanılsa da son 16 tamamlanan işi gösterir. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
 | `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
@@ -2029,8 +2294,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
-| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
-| `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
+| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. x86 goster --pencere PNG, GIF ve JPEG için boyutlandırılabilir pencere açar. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
+| `bul` | bul &lt;yol&gt; -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `yilan` | Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
@@ -2046,10 +2311,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
-| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
+| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
-| `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
-| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
+| `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. x86_64'te ek URL ve dosya çiftleri aynı sunucunun kalıcı bağlantısını kullanır. |
+| `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
@@ -2078,8 +2343,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
 | `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
 | `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
-| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
-| `sirala` | sirala [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [-t ayıraç] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sirala` | sirala [-nru] [-k ilk[,son]] [-t ayıraç] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
 | `uniq` | uniq (tekil) [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
 | `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |

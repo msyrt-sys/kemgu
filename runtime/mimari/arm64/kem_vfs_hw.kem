@@ -16,8 +16,8 @@ kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
 kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, ext3_imza_bayti };
 kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi_sahip, ext2_dizin_isle_sahip, ext2_nitelik_yaz };
-kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
-kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
+kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin, ext2_yol_sec };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
 kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare, pnc_satir };
@@ -916,6 +916,7 @@ işlev av_ag_ayarla(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,meti
     eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken a: ArmAg=v;
         a.l3.ip=ip; a.l3.onek=onek; a.l3.gecit=gecit; a.dhcp_acik=yanlış; a.dhcp_mac=0; a.dhcp_s=hiç;
+        a.dns_on_son=0;
         a.kira=dhcp_yeni(0); a.kira.durum=0;
         değişken j: tam32=0;
         iken j<dizi_boyut(a.l3.arp) { dizi_yaz(a.l3.arp,j,0 olarak tam64); j=j+1; }
@@ -926,7 +927,7 @@ işlev av_ag_dhcp(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin>
     eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken a: ArmAg=v;
         eğer bm_esit(arg,"istemci") {
-            eğer değil a.dhcp_acik { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; a.dhcp_s=hiç; }
+            eğer değil a.dhcp_acik { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; a.dhcp_s=hiç; a.dns_on_son=0; }
             değişken ok: mantıksal=arm_ag_kira(&değişken a);
             p.ag=değer(a);
             eğer değil ok { ver hata("ag DHCP zaman asimi"); }
@@ -959,7 +960,29 @@ işlev av_ag_dhcp(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin>
 }
 işlev av_ag_dns(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken ayr: tam32=kd_bosluk(arg); değişken ad: metin=kd_kalan(arg,ayr);
-    eğer değil bm_esit(kd_bas(arg,ayr),"sunucu") veya metin_uzunluk(ad)==0 { ver hata("ag dns sunucu <dosya|kapat>"); }
+    değişken alt: metin=kd_bas(arg,ayr);
+    eğer bm_esit(alt,"tcp") veya bm_esit(arg,"temizle") veya metin_uzunluk(arg)==0 {
+        eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken a: ArmAg=v;
+            eğer bm_esit(alt,"tcp") {
+                değişken hedef: tam64=0;
+                eğer değil bm_esit(ad,"kapat") {
+                    hedef=ag_ip_oku(ad);
+                    eğer hedef<=0 veya hedef>=3758096384 { ver hata("ag dns tcp <IPv4|kapat>"); }
+                }
+                a.dns_tcp=hedef; a.dns_on_son=0; p.ag=değer(a);
+                eğer hedef==0 { ekran_cift_yaz("DNS TCP KAPALI"); }
+                değilse { ekran_cift_yaz(metin_birlestir("DNS TCP ",ag_ip_metin(hedef))); }
+                ver tamam(doğru);
+            }
+            eğer bm_esit(arg,"temizle") { a.dns_on_son=0; p.ag=değer(a); }
+            değişken kalan: tam64=a.dns_on_son-arm_ag_ms(&değişken a);
+            eğer kalan<=0 { ekran_cift_yaz("DNS ONBELLEK BOS"); }
+            değilse { ekran_cift_yaz(kd_tamsayi(metin_birlestir("DNS ONBELLEK ",ag_ip_metin(a.dns_on_ip)),(kalan+999)/1000)); }
+            ver tamam(doğru);
+        } }
+    }
+    eğer değil bm_esit(alt,"sunucu") veya metin_uzunluk(ad)==0 { ver hata("ag dns [tcp <IPv4|kapat>|temizle|sunucu <dosya|kapat>]"); }
     eşleş av_ag6_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken a: ArmAg=v;
         eğer bm_esit(ad,"kapat") {
@@ -991,8 +1014,19 @@ işlev av_cozumle(p: &değişken AvKabuk,ad: metin) -> sonuç<mantıksal,metin> 
     eğer metin_uzunluk(ad)==0 { ver hata("cozumle <ad>"); }
     eşleş av_ag_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken a: ArmAg=v;
+        değişken tur: tam32=kd_dns_ek_tur(ad);
+        eğer tur!=0 {
+            değişken r: sonuç<metin,metin> = arm_ag_dns_ek(&değişken a,kd_kalan(ad,kd_bosluk(ad)),tur);
+            p.ag=değer(a);
+            eşleş r { hata(e)=>{ver hata(e);} tamam(m)=>{ekran_cift_yaz(m); ver tamam(doğru);} }
+        }
         değişken ip: tam64=arm_ag_ad(&değişken a,ad);
         p.ag=değer(a);
+        eğer a.dns_tcp!=0 ve ip<0 {
+            eğer ip== -2 { ver hata("DNS kaydi bulunamadi"); }
+            eğer ip== -90 { ver hata("DNS TCP eksik yanit"); }
+            eğer ip== -74 { ver hata("DNS TCP gecersiz yanit"); }
+        }
         eğer ip<0 { ver hata("DNS cozumlenemedi"); }
         ekran_cift_yaz(metin_birlestir("DNS ",ag_ip_metin(ip))); ver tamam(doğru);
     } }
@@ -1601,6 +1635,8 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"gzip") { ver av_gzip(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver av_gzip(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
+    eğer bm_esit(cmd,"zip") veya bm_esit(cmd,"unzip") { ver kd_zip_komut(d,arg,bm_esit(cmd,"unzip")); }
+    eğer bm_esit(cmd,"bag") veya bm_esit(cmd,"okubag") { ver kd_sembolik_komut(d,arg,bm_esit(cmd,"okubag")); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"ekran") {
         eğer bm_esit(arg,"ciz") { ver arf_ciz(); }
@@ -1704,7 +1740,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("duzenle on plan gerektirir"); }
         ver av_du_ac(d,arg);
     }
-    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") {
+    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") veya bm_esit(cmd,"bekle") {
         eğer p.arka { ver hata("is denetimi on plan gerektirir"); }
         ver av_is_komut(d,p,cmd,arg);
     }

@@ -437,7 +437,48 @@ işlev ext2_sil_dugum(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
     } }
 }
 
-genel çeşit Ext2DizinIslem { Olustur, DizinSil, DosyaSil }
+işlev ext2_yeni_bag(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+                      no: tam64,hedef: metin,sahip: Ext2Kimlik,zaman: tam64) -> sonuç<mantıksal,metin> {
+    değişken uzun: tam32 = metin_uzunluk(hedef);
+    eğer uzun<1 veya uzun>4096 { ver hata("ext2 baglanti hedefi boyu"); }
+    değişken yeni: Ext2Inode = ext2_bos_inode(0xa000);
+    yeni.boyut=uzun olarak tam64;
+    eğer uzun<60 { yaz_ascii(yeni.veri,0,hedef); }
+    değilse {
+        eşleş ext2_yeni_veri(t,oku,&değişken yeni,uzun) {
+            hata(e) => { ver hata(e); }
+            tamam(bloklar) => {
+                değişken konum: tam32=0;
+                için blok: bloklar {
+                    eşleş ext2_yama(t,oku,blok) { hata(e) => { ver hata(e); } tamam(b) => {
+                        değişken i: tam32=0;
+                        iken i<t.s.blok_boyu {
+                            değişken bayt: tam64=0;
+                            eğer konum<uzun { bayt=metin_bayt(hedef,konum) olarak tam64; }
+                            yaz_u8(b,i,bayt);
+                            i=i+1; konum=konum+1;
+                        }
+                    } }
+                }
+            }
+        }
+    }
+    değişken boy: tam64 = t.s.blok_boyu olarak tam64;
+    eşleş ext2_yama_inode(t,oku,no) { hata(e) => { ver hata(e); } tamam(adres) => {
+        eşleş ext2_yama(t,oku,adres/boy) { hata(e) => { ver hata(e); } tamam(b) => {
+            değişken ofs: tam32=(adres%boy) olarak tam32;
+            ext2_kopyala(b,ofs,bayt_sifir(t.s.inode_boyu));
+            yaz_le16(b,ofs,0xa1ff);
+            ext2_sahip_yaz(b,ofs,sahip);
+            yaz_le16(b,ofs+26,1);
+            yaz_le32(b,ofs+8,zaman); yaz_le32(b,ofs+12,zaman); yaz_le32(b,ofs+16,zaman);
+            ext2_yaz_inode(b,ofs,yeni);
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+genel çeşit Ext2DizinIslem { Olustur, DizinSil, DosyaSil, SembolikBag(metin) }
 
 genel işlev ext2_dizin_isle(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
     yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,
@@ -472,6 +513,18 @@ genel işlev ext2_dizin_isle_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) ->
                     }
                     Ext2DizinIslem::DosyaSil => {
                         eşleş ext2_sil_dugum(&değişken t,oku,d,yer,yanlış,zaman) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                    }
+                    Ext2DizinIslem::SembolikBag(hedef) => {
+                        eğer yer.inode!=0 { ver hata("var"); }
+                        eşleş ext2_ayir(&değişken t,oku,doğru) { hata(e) => { ver hata(e); } tamam(yeni) => {
+                            eşleş ext2_yeni_bag(&değişken t,oku,yeni,hedef,sahip,zaman) {
+                                hata(e) => { ver hata(e); } tamam(v) => { }
+                            }
+                            eşleş ext2_ekle(&değişken t,oku,&değişken ebeveyn,yer,ad,yeni,7) {
+                                hata(e) => { ver hata(e); } tamam(v) => { }
+                            }
+                        } }
+                        ext2_yaz_inode(d.b,d.ofs,ebeveyn);
                     }
                 }
                 ver ext2_yayinla(&değişken t,yaz,esitle);

@@ -1,0 +1,72 @@
+// Aynı EL0 süreci her turda FAT32 tanıtıcısını açar, okur ve siler.
+çıplak işlev kul_ao_koy(p: tam64,v: tam64) {
+    değişken a: *tam64=p olarak *tam64; *a=v;
+}
+çıplak işlev kul_ao_al(p: tam64) -> tam64 {
+    değişken a: *tam64=p olarak *tam64; ver *a;
+}
+çıplak işlev kul_ao_tur(yol: tam64,p: tam64) -> tam64 {
+    değişken fd: tam64=kul_sis_ac(yol,11);
+    eğer fd<3 veya kul_sis_yaz(fd,p,1)!=1 veya kul_sis_kapat(fd)!=0 { ver 21; }
+    fd=kul_sis_ac(yol,0);
+    eğer fd<3 { ver 22; }
+    kul_ao_koy(p+8,0);
+    eğer kul_sis_oku(fd,p+8,1)!=1 veya kul_ao_al(p+8)!=kul_ao_al(p) veya kul_sis_kapat(fd)!=0 { ver 23; }
+    eğer kul_sis_sil(yol)!=0 veya kul_sis_ac(yol,0)!= -2 { ver 24; }
+    ver 0;
+}
+çıplak işlev kul_ao_ornek(p: tam64,i: tam64) -> tam64 {
+    // "AO ORNEK 10\n" ve "AO ORNEK 40\n". EL0 salt okunur dizge alanı kullanılmaz.
+    kul_ao_koy(p,0x4b454e524f204f41);
+    değişken son: tam64=0x0a303120;
+    eğer i==40 { son=0x0a303420; }
+    kul_ao_koy(p+8,son);
+    eğer kul_sis_yaz(1,p,12)!=12 { ver 41; }
+    değişken n: tam64=kul_sis_oku(0,p+16,1);
+    iken n== -11 { n=kul_sis_oku(0,p+16,1); }
+    eğer n!=1 veya (kul_ao_al(p+16)&255)!=103 { ver 42; }
+    ver 0;
+}
+çıplak işlev kul_ao_el0(pid: tam64,n: tam64) {
+    kul_ao_koy(KAP_OZEL,0x49422e52554d4f2f); // /OMUR.BI
+    kul_ao_koy(KAP_OZEL+8,78); // N ve son sıfır
+    değişken p: tam64=KAP_OZEL+32;
+    kul_ao_koy(p,65); kul_ao_koy(p+8,0);
+    değişken i: tam64=0; değişken sonuc: tam64=0;
+    iken i<1000 ve sonuc==0 {
+        kul_ao_koy(p,i%251+1);
+        sonuc=kul_ao_tur(KAP_OZEL,p);
+        i=i+1;
+        eğer sonuc==0 ve (i==10 veya i==40) { sonuc=kul_ao_ornek(p+32,i); }
+    }
+    kul_kap_svc(13,sonuc,0);
+}
+çıplak işlev ao_el0_adres() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"
+adrp $0, kul_ao_el0
+add $0, $0, :lo12:kul_ao_el0"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    eğer kas_baslat()!=2 { uart_satir("AO HATA SMP"); ver 1; }
+    değişken disk: tam64=vblk_bul();
+    eğer disk==0 veya vblk_kur(disk)!=0 { uart_satir("AO HATA VIRTIO"); ver 1; }
+    eşleş av_bagla(disk) {
+        hata(e)=>{uart_satir(metin_birlestir("AO HATA ",e)); ver 1;}
+        tamam(v)=>{
+            değişken d: KabukDisk=v;
+            güvensiz { av_bagli_disk=((&d) olarak *KabukDisk) olarak tam64; }
+            değişken sonuc: tam64=kap_kos(ao_el0_adres(),1,1);
+            eğer sonuc==0 { uart_satir("AO HATA EL0"); ver 1; }
+            değişken kod: tam64=0;
+            güvensiz { kod=kg_oku64(sonuc+KAP_KAYIT+40); }
+            kap_iade(sonuc);
+            güvensiz { av_bagli_disk=0; }
+            eğer kod!=0 { uart_satir(metin_birlestir("AO HATA ",tam_metin(kod))); ver 1; }
+        }
+    }
+    uart_satir("AO SON 1000");
+    ver 0;
+}

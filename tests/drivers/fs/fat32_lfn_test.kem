@@ -1,0 +1,14 @@
+kullan drivers::fs::fat32_kayit::{ uzun_ad_gecerli };
+
+işlev main() -> tam32 {
+    eğer değil uzun_ad_gecerli("İşğüşıçöA.txt") veya değil uzun_ad_gecerli("çağrışım_günlüğü_İzmir.txt") { ver 1; }
+    eğer uzun_ad_gecerli(metin_birlestir("ad",kod_metin(65535))) { ver 2; }
+    eğer değil uzun_ad_gecerli(metin_birlestir("ad",kod_metin(65533))) { ver 3; }
+    değişken uzun: metin = "";
+    değişken i: tam32 = 0;
+    // Python len(('😀' * 127 + 'ş').encode('utf-16le')) // 2 == 255.
+    iken i<127 { uzun=metin_birlestir(uzun,"😀"); i=i+1; }
+    uzun=metin_birlestir(uzun,"ş");
+    eğer değil uzun_ad_gecerli(uzun) veya uzun_ad_gecerli(metin_birlestir(uzun,"ç")) { ver 4; }
+    ver 0;
+}

@@ -1,14 +1,20 @@
 kullan drivers::ag::http::{ http_satir_sonu, HttpBaslik, HttpUrl, http_yeni, http_ilk, http_alan, http_parca_boyu, http_url, http_yon, http_indirme_istegi, http_goreli, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz };
-işlev kh_satir(r: &değişken KagOkuyucu,p: tam64) -> tam64 {
-    değişken n: tam64=kag_satir_oku(r,p,2050);
+sabit KH_YANIT_EOF: tam64 = -61;
+işlev kh_satir_ayir(p: tam64,n: tam64) -> tam64 {
     eğer n<0 { ver n; }
     eğer n<2 veya değil http_satir_sonu(sis_bayt_al(p+n-2),sis_bayt_al(p+n-1)) { ver -74; }
     değişken i: tam64=0; iken i<n-2 { eğer sis_bayt_al(p+i)==0 { ver -74; } i=i+1; }
     sis_bayt_koy(p+n-2,0); ver n-2;
 }
+işlev kh_satir(r: &değişken KagOkuyucu,p: tam64) -> tam64 {
+    ver kh_satir_ayir(p,kag_satir_oku(r,p,2050));
+}
 işlev kh_baslik(r: &değişken KagOkuyucu,h: &değişken HttpBaslik,p: tam64) -> tam64 {
-    değişken n: tam64=kh_satir(r,p); eğer n<0 { ver n; }
+    değişken n: tam64=kag_satir_oku(r,p,2050);
+    eğer n==0 { ver KH_YANIT_EOF; }
+    n=kh_satir_ayir(p,n); eğer n<0 { ver n; }
     eğer değil http_ilk(h,sis_dize(p),doğru) { ver -74; }
     iken doğru {
         n=kh_satir(r,p); eğer n<=0 { ver n; }
@@ -109,6 +115,51 @@ işlev kh_gzip_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam
 yapı KhOturum { ag: tam64; ad: metin; port: tam64; tampon: tam64; }
 sabit KH_OKUMA_MS: tam64 = 10000;
 işlev kh_kapat(o: &değişken KhOturum) { eğer o.ag>=0 { sis_kapat(o.ag); o.ag= -1; } }
+işlev kh_bagla(u: HttpUrl) -> tam64 {
+    eğer metin_bayt(u.yetkili,0)!=91 { ver kag_ad_ile_bagla(u.ad,u.port,1); }
+    eşleş ip6_metin_oku(u.ad) {
+        hiç => { ver -22; }
+        değer(ip) => {
+            değişken p: tam64 = kag_ayir(16);
+            eğer p==0 { ver -12; }
+            değişken fd: tam64 = sis_soket(1);
+            eğer fd>=0 {
+                kag_koy(p,0,ip.ust olarak tam64); kag_koy(p,1,ip.alt olarak tam64);
+                değişken sonuc: tam64 = sis_cagir(75,fd,p,65536|u.port);
+                eğer sonuc<0 { sis_kapat(fd); fd=sonuc; }
+            }
+            güvensiz { free(p olarak *tam8); }
+            ver fd;
+        }
+    }
+}
+
+işlev kh_iste(o: &değişken KhOturum,u: HttpUrl,ofset: tam64,r: &değişken KagOkuyucu,h: &değişken HttpBaslik) -> tam64 {
+    eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port) { kh_kapat(o); }
+    değişken tekrar: mantıksal = o.ag>=0;
+    değişken istek: metin = http_indirme_istegi(u.yol,u.yetkili,ofset);
+    iken doğru {
+        eğer o.ag<0 {
+            o.ag=kh_bagla(u); eğer o.ag<0 { ver o.ag; }
+            değişken zaman: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
+            eğer zaman<0 { kh_kapat(o); ver zaman; }
+            o.ad=u.ad; o.port=u.port;
+        }
+        değişken sonuc: tam64 = kag_hepsini_yaz(o.ag,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64);
+        eğer sonuc>=0 {
+            güvensiz { *r=kag_okuyucu(o.ag,o.tampon); }
+            sonuc=kh_baslik(r,h,o.tampon+1024);
+        }
+        eğer değil tekrar veya h.kod!=0 veya (sonuc!=KH_YANIT_EOF ve sonuc!= -104 ve sonuc!= -107 ve sonuc!= -32) {
+            eğer sonuc==KH_YANIT_EOF { ver -74; }
+            ver sonuc;
+        }
+        // Kalıcı bağlantı boşta kapanmışsa GET'i yeni bağlantıda bir kez gönder.
+        kh_kapat(o);
+        tekrar=yanlış;
+    }
+    ver -104;
+}
 işlev kh_on_ek(dosya: metin,fd: tam64,p: tam64,boy: tam64) -> tam64 {
     değişken kaynak: tam64=sis_ac(dosya,0);
     eğer kaynak<0 { ver kaynak; }
@@ -166,18 +217,9 @@ işlev kh_indir_kip(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam64
     }
     değişken yon: tam32=0;
     iken yon<=5 {
-        eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port) { kh_kapat(o); }
-        eğer o.ag<0 {
-            o.ag=kag_ad_ile_bagla(u.ad,u.port,1); eğer o.ag<0 { ver o.ag; }
-            değişken zaman: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
-            eğer zaman<0 { kh_kapat(o); ver zaman; }
-            o.ad=u.ad; o.port=u.port;
-        }
-        değişken istek: metin=http_indirme_istegi(u.yol,u.yetkili,ofset);
-        değişken q: tam64=kag_hepsini_yaz(o.ag,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64); eğer q<0 { ver q; }
         değişken r: KagOkuyucu=kag_okuyucu(o.ag,o.tampon);
         değişken h: HttpBaslik=http_yeni();
-        q=kh_baslik(&değişken r,&değişken h,p); eğer q<0 { ver q; }
+        değişken q: tam64=kh_iste(o,u,ofset,&değişken r,&değişken h); eğer q<0 { ver q; }
         eğer h.kod==301 veya h.kod==302 veya h.kod==307 {
             eğer yon>=5 { ver -40; }
             // Yönlendirme gövdesi tüketilmediği için eski bağlantı burada kapanır.

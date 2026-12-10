@@ -1,5 +1,5 @@
 // Sabit kapasiteli yazma-geri önbelleği ve blok donanımı yürütücüsü.
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil };
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
@@ -458,8 +458,12 @@ işlev bd_bagli(d: &değişken BlokDonanim) -> mantıksal {
 }
 işlev bd_dogrudan_oku(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
+ değişken once: BlokAygiti = d.aygit;
  eşleş blok_oku(&değişken d.aygit,lba,n) { hata(e) => { ver hata(e); } tamam(v) => { } }
- eşleş bd_sur(d) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(blok_sonuc(d.aygit)); } }
+ değişken r: sonuç<mantıksal,metin> = bd_sur(d);
+ değişken sonuc: Dizi<dtam8> = blok_sonuc(d.aygit);
+ blok_okuma_tamponlari(&değişken d.aygit,once);
+ eşleş r { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(sonuc); } }
 }
 işlev bd_ham_oku(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
  değişken r: sonuç<Dizi<dtam8>,metin> = bd_dogrudan_oku(d,lba,n);
@@ -472,12 +476,19 @@ işlev bd_ham_yaz(d: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>) -> sonu�
  eğer dizi_boyut(d.sifreler)>0 {
   eşleş sifre_veri(d.sifreler,lba,b,yanlış) { hata(e)=>{ver hata(e);} tamam(c)=>{veri=c;} }
  }
- eşleş blok_yaz(&değişken d.aygit,lba,veri) { hata(e) => { ver hata(e); } tamam(v) => { } }
- ver bd_sur(d);
+ değişken once: BlokAygiti = d.aygit;
+ değişken r: sonuç<mantıksal,metin> = blok_yaz(&değişken d.aygit,lba,veri);
+ eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
+ blok_okuma_tamponlari(&değişken d.aygit,once);
+ ver r;
 }
 işlev bd_flush(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
- eşleş blok_bosalt(&değişken d.aygit) { hata(e) => { ver hata(e); } tamam(v) => { } } ver bd_sur(d);
+ değişken once: BlokAygiti = d.aygit;
+ değişken r: sonuç<mantıksal,metin> = blok_bosalt(&değişken d.aygit);
+ eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
+ blok_okuma_tamponlari(&değişken d.aygit,once);
+ ver r;
 }
 işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }

@@ -186,6 +186,59 @@ işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Sup
         ver kv_ext2_bitis(d,y,k,r);
     } }
 }
+işlev kv_sembolik_bag(d: &değişken KabukDisk,hedef: metin,ad: metin) -> sonuç<mantıksal,metin> {
+    değişken mutlak: metin="";
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(v) => { mutlak=v; } }
+    eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+        değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+        eşleş k.ext2 { hiç => { ver hata("sembolik bag icin ext2 gerekli"); } değer(s) => {
+            eşleş kd_yazma_izni(d,y) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eğer s.ext3_meta { ver hata("ext3-meta dizin degisikligi yazilamaz"); }
+            değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+            eşleş kv_ext2_ebeveyn_izin(&değişken a,s,y.yol,yanlış) { hata(e) => { ver hata(e); } tamam(v) => {} }
+            eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                değişken r: sonuç<mantıksal,metin> = ext2_dizin_isle_sahip(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
+                    kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::SembolikBag(hedef),kv_ext2_zaman(),kv_kimlik(d));
+                ver kv_ext2_bitis(d,y,k,r);
+            } }
+        } }
+    } }
+}
+işlev kv_sembolik_oku(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin> {
+    değişken mutlak: metin="";
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(v) => { mutlak=v; } }
+    eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+        eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
+        değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+        eşleş k.ext2 { hiç => { ver hata("sembolik bag icin ext2 gerekli"); } değer(s) => {
+            değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+            değişken alan: tam64 = kv_ext2_baglami(&değişken a);
+            eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+                eşleş ext2_yol_sec(alan,kv_ext2_okuyucu,s,xs,kv_kimlik(d),yanlış) { hata(e) => { ver hata(e); } tamam(no) => {
+                    eşleş ext2_inode_oku(alan,kv_ext2_okuyucu,s,no) { hata(e) => { ver hata(e); } tamam(i) => {
+                        eğer i.kip!=0xa000 { ver hata("sembolik bag degil"); }
+                        ver ext2_baglanti(alan,kv_ext2_okuyucu,s,i);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
+işlev kd_sembolik_komut(d: &değişken KabukDisk,arg: metin,oku: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer oku {
+        eğer metin_uzunluk(arg)==0 { ver hata("okubag <ad>"); }
+        eşleş kv_sembolik_oku(d,arg) {
+            hata(e) => { ver hata(e); }
+            tamam(hedef) => { ekran_cift_yaz(hedef); ver tamam(doğru); }
+        }
+    }
+    değişken n: tam32=kd_bosluk(arg);
+    değişken kalan: metin=kd_kalan(arg,n);
+    değişken ayr: tam32=kd_bosluk(kalan);
+    değişken ad: metin=kd_kalan(kalan,ayr);
+    eğer değil bm_esit(kd_bas(arg,n),"-s") veya ayr==0 veya metin_uzunluk(ad)==0 { ver hata("bag -s <hedef> <ad>"); }
+    ver kv_sembolik_bag(d,kd_bas(kalan,ayr),ad);
+}
 işlev kv_ext2_bitis(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
     eşleş r {
         hata(e) => {
@@ -297,10 +350,12 @@ işlev kd_nitelik_komut(d: &değişken KabukDisk,arg: metin,sahiplik: mantıksal
     } }
 }
 
+sabit KV_EXT2_OZEL: tam32 = 0x100;
 işlev kv_ext2_girdi(ad: metin,i: Ext2Inode) -> DizinGirdisi {
     değişken dizin: mantıksal = i.kip==0x4000;
     değişken ozellik: tam32 = 0;
     eğer dizin { ozellik=16; }
+    değilse eğer i.kip!=0x8000 { ozellik=KV_EXT2_OZEL; }
     ver DizinGirdisi {ad:ad,ozellik:ozellik,ilk_kume:0,boyut:i.boyut,dizin_mi:dizin,tarih:0,saat:0};
 }
 işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
@@ -503,6 +558,7 @@ sabit KSV_FD_AZAMI: tam32 = 16;
 
 işlev ksv_hata(e: metin) -> tam64 {
     eğer bm_esit(e,"EACCES") { ver -13; }
+    eğer bm_esit(e,"ELOOP") { ver -40; }
     eğer bm_esit(e,"bulunamadi") veya bm_esit(e,"baglama bulunamadi") { ver 0-KX_HATA_NOENT; }
     eğer bm_esit(e,"dosya degil") { ver 0-KX_HATA_ISDIR; }
     eğer bm_esit(e,"uzun bilesen") { ver 0-36; }
@@ -576,6 +632,13 @@ işlev kd_bosluk(s: metin) -> tam32 {
 }
 
 işlev kd_bas(s: metin,i: tam32) -> metin { ver metin_kes(s,0,i); }
+
+işlev kd_dns_ek_tur(arg: metin) -> tam32 {
+    değişken sec: metin=kd_bas(arg,kd_bosluk(arg));
+    eğer bm_esit(sec,"--aaaa") { ver 28; }
+    eğer bm_esit(sec,"--ters") { ver 12; }
+    ver 0;
+}
 
 işlev kd_kalan(s: metin,i: tam32) -> metin {
     değişken n: tam32 = metin_uzunluk(s) olarak tam32;
@@ -1324,7 +1387,7 @@ işlev kd_bul_dosya_mi(s: metin) -> mantıksal {
     iken metin_uzunluk(s)>0 {
         değişken k: tam32=kd_bosluk(s);
         değişken v: metin=kd_bas(s,k);
-        eğer bm_esit(v,"-boyut") veya bm_esit(v,"-tip") veya bm_esit(v,"-yeni") { ver doğru; }
+        eğer bm_esit(v,"-boyut") veya bm_esit(v,"-tip") veya bm_esit(v,"-tur") veya bm_esit(v,"-ad") veya bm_esit(v,"-yeni") { ver doğru; }
         s=kd_kalan(s,k);
     }
     ver yanlış;
@@ -1351,17 +1414,32 @@ işlev kd_bul_yeni(d: &değişken KabukDisk,ad: metin) -> sonuç<tam64,metin> {
 }
 işlev kd_bul_filtre(d: &değişken KabukDisk,arg: metin) -> sonuç<KdBulFiltre,metin> {
     değişken f: KdBulFiltre=KdBulFiltre {desen:"*",tur:0,boy:-1,karsilastir:0,yeni:-1};
+    arg=metin_kirp(arg);
     iken metin_uzunluk(arg)>0 {
         değişken i: tam32=kd_bosluk(arg);
         değişken sec: metin=kd_bas(arg,i);
-        arg=kd_kalan(arg,i); i=kd_bosluk(arg);
+        arg=metin_kirp(kd_kalan(arg,i));
+        eğer metin_uzunluk(arg)==0 { ver hata("bul suzgec degeri eksik"); }
+        i=kd_bosluk(arg);
         değişken v: metin=kd_bas(arg,i);
-        eğer metin_uzunluk(v)==0 { ver hata("bul suzgec degeri eksik"); }
-        arg=kd_kalan(arg,i);
-        eğer bm_esit(sec,"-tip") {
+        değişken desen: mantıksal=bm_esit(sec,"-ad") veya bm_esit(sec,"-name");
+        değişken tirnak: tam8=metin_bayt(arg,0);
+        eğer desen ve (tirnak==39 veya tirnak==34) {
+            değişken n: tam32=metin_uzunluk(arg);
+            i=1;
+            iken i<n ve metin_bayt(arg,i)!=tirnak { i=i+1; }
+            eğer i==n veya (i+1<n ve metin_bayt(arg,i+1)!=32) { ver hata("bul desen tirnagi"); }
+            v=metin_kes(arg,1,i-1);
+            i=i+1;
+        }
+        arg=metin_kirp(kd_kalan(arg,i));
+        eğer bm_esit(sec,"-tip") veya bm_esit(sec,"-tur") {
             eğer bm_esit(v,"f") veya bm_esit(v,"dosya") { f.tur=1; }
             değilse eğer bm_esit(v,"d") veya bm_esit(v,"dizin") { f.tur=2; }
-            değilse { ver hata("bul -tip f|d"); }
+            değilse {
+                eğer bm_esit(sec,"-tur") { ver hata("bul -tur f|d"); }
+                ver hata("bul -tip f|d");
+            }
         } değilse eğer bm_esit(sec,"-boyut") {
             değişken isaret: tam32=metin_bayt(v,0) olarak tam32;
             f.karsilastir=0;
@@ -1372,13 +1450,17 @@ işlev kd_bul_filtre(d: &değişken KabukDisk,arg: metin) -> sonuç<KdBulFiltre,
             eşleş kb_kosul_sayi(v) { hata(e)=>{ver hata("bul -boyut [+-]bayt");} tamam(n)=>{f.boy=n;} }
         } değilse eğer bm_esit(sec,"-yeni") {
             eşleş kd_bul_yeni(d,v) { hata(e)=>{ver hata(e);} tamam(z)=>{f.yeni=z;} }
-        } değilse eğer bm_esit(sec,"-name") { f.desen=v; }
-        değilse { ver hata("bul [yol] [-boyut [+-]bayt] [-yeni dosya] [-tip f|d]"); }
+        } değilse eğer desen {
+            eğer metin_uzunluk(v)==0 veya metin_uzunluk(v)>255 { ver hata("bul desen boyu"); }
+            f.desen=v;
+        }
+        değilse { ver hata("bul [yol] [-ad desen] [-tur f|d] [-boyut [+-]bayt] [-yeni dosya]"); }
     }
     ver tamam(f);
 }
 işlev kd_bul_esles(d: &değişken KabukDisk,y: KabukYol,g: KdAgacDugum,f: KdBulFiltre) -> mantıksal {
-    eğer (f.tur==1 ve g.girdi.dizin_mi) veya (f.tur==2 ve değil g.girdi.dizin_mi) { ver yanlış; }
+    eğer f.tur==1 ve (g.girdi.dizin_mi veya (g.girdi.ozellik&KV_EXT2_OZEL)!=0) { ver yanlış; }
+    eğer f.tur==2 ve değil g.girdi.dizin_mi { ver yanlış; }
     eğer f.boy>=0 {
         eğer f.karsilastir==43 ve g.girdi.boyut<=f.boy { ver yanlış; }
         eğer f.karsilastir==45 ve g.girdi.boyut>=f.boy { ver yanlış; }
@@ -2347,6 +2429,21 @@ işlev kd_arsiv(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin>
             } }
         } }
     } }
+}
+
+işlev kd_zip_komut(d: &değişken KabukDisk,arg: metin,cikar: mantıksal) -> sonuç<mantıksal,metin> {
+    arg=metin_kirp(arg);
+    eğer cikar {
+        eğer değil kd_arsiv_sonek(arg,".zip") { ver hata("unzip <arsiv.zip>"); }
+        ver kd_arsiv(d,metin_birlestir("ac ",arg));
+    }
+    değişken sikistir: mantıksal=bm_esit(kd_bas(arg,kd_bosluk(arg)),"--deflate");
+    eğer sikistir { arg=metin_kirp(kd_kalan(arg,kd_bosluk(arg))); }
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken hedef: metin=kd_bas(arg,ayr);
+    eğer değil kd_arsiv_sonek(hedef,".zip") { ver hata("zip <arsiv.zip> <kaynak> ..."); }
+    eğer sikistir { arg=metin_birlestir(hedef,metin_birlestir(" --deflate ",kd_kalan(arg,ayr))); }
+    ver kd_arsiv_olustur(d,arg);
 }
 
 işlev ag_ip_metin(ip: tam64) -> metin {

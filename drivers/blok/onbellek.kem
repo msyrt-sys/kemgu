@@ -1,6 +1,6 @@
 // Saf sektör önbelleği. Kirli LRU girdisi onaylanmış geri yazma olmadan atılmaz.
 genel yapı OnbellekKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; kirli: mantıksal; genel surum: tam64; }
-genel yapı Onbellek { sektor: tam32; azami: tam32; saat: tam64; genel kayitlar: Dizi<OnbellekKaydi>; }
+genel yapı Onbellek { sektor: tam32; azami: tam32; saat: tam64; genel kayitlar: Dizi<OnbellekKaydi>; tamponlar: Dizi<Dizi<dtam8>>; }
 genel yapı BlokParcasi { genel lba: tam64; genel adet: tam32; }
 // Önbellek, çağıranın değiştirebileceği sektörden bağımsız bir kopya saklar.
 çıplak işlev onbellek_baytlari(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,n: tam32) {
@@ -14,12 +14,33 @@ işlev kopya(b: Dizi<dtam8>) -> Dizi<dtam8> {
 }
 genel işlev onbellek_yeni(sektor: tam32, azami: tam32) -> sonuç<Onbellek,metin> {
     eğer sektor < 512 veya sektor > 65536 veya (sektor&(sektor-1)) != 0 veya azami < 1 veya azami > 4096 veya azami > 16777216/sektor { ver hata("onbellek boyutu"); }
-    ver tamam(Onbellek { sektor: sektor, azami: azami, saat: 0, kayitlar: [] });
+    değişken kayitlar: Dizi<OnbellekKaydi> = dizi_olustur(azami);
+    değişken tamponlar: Dizi<Dizi<dtam8>> = dizi_olustur(azami);
+    değişken i: tam32 = 0;
+    iken i<azami {
+        değişken veri: Dizi<dtam8> = dizi_olustur(sektor);
+        değişken j: tam32 = 0;
+        iken j<sektor { dizi_ekle(veri,0 olarak dtam8); j=j+1; }
+        dizi_ekle(tamponlar,veri); i=i+1;
+    }
+    ver tamam(Onbellek { sektor: sektor, azami: azami, saat: 0, kayitlar: kayitlar, tamponlar: tamponlar });
 }
-işlev bul(c: &değişken Onbellek, lba: tam64) -> tam32 { değişken i: tam32 = 0; iken i < dizi_boyut(c.kayitlar) { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); eğer k.lba == lba { ver i; } i=i+1; } ver -1; }
+işlev bul(c: &değişken Onbellek, lba: tam64) -> tam32 {
+    eğer lba<0 { ver -1; }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(c.kayitlar) {
+        değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i);
+        eğer k.lba==lba { ver i; }
+        i=i+1;
+    }
+    ver -1;
+}
 işlev sona(c: &değişken Onbellek, konum: tam32, yeni: OnbellekKaydi) {
-    değişken xs: Dizi<OnbellekKaydi> = []; değişken i: tam32 = 0;
-    iken i < dizi_boyut(c.kayitlar) { eğer i != konum { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); dizi_ekle(xs,k); } i=i+1; } dizi_ekle(xs,yeni); c.kayitlar=xs;
+    eğer konum<0 { dizi_ekle(c.kayitlar,yeni); ver; }
+    değişken son: tam32 = dizi_boyut(c.kayitlar)-1;
+    değişken i: tam32 = konum;
+    iken i<son { dizi_yaz(c.kayitlar,i,dizi_al(c.kayitlar,i+1)); i=i+1; }
+    dizi_yaz(c.kayitlar,son,yeni);
 }
 genel işlev onbellek_oku(c: &değişken Onbellek, lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
     değişken i: tam32 = bul(c,lba); eğer i < 0 { ver hata("onbellekte yok"); } değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); sona(c,i,k); ver tamam(kopya(k.veri));
@@ -29,7 +50,13 @@ genel işlev onbellek_koy(c: &değişken Onbellek, lba: tam64, b: Dizi<dtam8>, k
     değişken i: tam32 = bul(c,lba);
     eğer i >= 0 { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); eğer k.kirli ve değil kirli { ver hata("kirli verinin uzerine okuma"); } }
     değilse { eğer dizi_boyut(c.kayitlar) == c.azami { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,0); eğer k.kirli { ver hata("geri yazma gerekli"); } i=0; } }
-    c.saat=c.saat+1; sona(c,i,OnbellekKaydi { lba: lba, veri: kopya(b), kirli: kirli, surum: c.saat }); ver tamam(doğru);
+    // Kayıt yuvası ve baytları önbelleğin kurulduğu bölgede kalır.
+    değişken veri: Dizi<dtam8> = dizi_al(c.tamponlar,0);
+    eğer i>=0 { veri=dizi_al(c.kayitlar,i).veri; }
+    değilse { veri=dizi_al(c.tamponlar,dizi_boyut(c.kayitlar)); }
+    değişken j: tam32 = 0;
+    iken j<c.sektor { dizi_yaz(veri,j,dizi_al(b,j)); j=j+1; }
+    c.saat=c.saat+1; sona(c,i,OnbellekKaydi { lba: lba, veri: veri, kirli: kirli, surum: c.saat }); ver tamam(doğru);
 }
 genel işlev onbellek_plan(c: Onbellek) -> Dizi<OnbellekKaydi> {
     değişken xs: Dizi<OnbellekKaydi> = []; değişken i: tam32 = 0;
@@ -38,6 +65,15 @@ genel işlev onbellek_plan(c: Onbellek) -> Dizi<OnbellekKaydi> {
 genel işlev onbellek_onay(c: &değişken Onbellek, lba: tam64, surum: tam64) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = bul(c,lba); eğer i < 0 { ver hata("onbellek onay kaydi yok"); } değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i);
     eğer k.surum != surum veya değil k.kirli { ver hata("onbellek eski onay"); } k.kirli=yanlış; dizi_yaz(c.kayitlar,i,k); ver tamam(doğru);
+}
+// Ham disk yazısından sonra temiz kayıtları geçersiz kıl, tamponları koru.
+genel işlev onbellek_gecersiz_kil(c: &değişken Onbellek) {
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(c.kayitlar) {
+        değişken kayit: OnbellekKaydi = dizi_al(c.kayitlar,i);
+        eğer değil kayit.kirli { kayit.lba=-1; dizi_yaz(c.kayitlar,i,kayit); }
+        i=i+1;
+    }
 }
 genel işlev blok_bol(lba: tam64, adet: tam32, sektor: tam32, azami_bayt: tam32) -> sonuç<Dizi<BlokParcasi>,metin> {
     eğer lba < 0 veya adet < 1 veya (adet olarak tam64)-1 > 9223372036854775807-lba veya sektor < 1 veya azami_bayt < sektor { ver hata("blok bolme araligi"); }
