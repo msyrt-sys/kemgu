@@ -257,6 +257,14 @@ int tip_sabitsure_uyumlu_mu(const TipBilgisi *kaynak, const TipBilgisi *hedef) {
 
 /* === Esitlik (nominal, recursive) === */
 
+int tip_atanabilir(const TipBilgisi *deger, const TipBilgisi *hedef) {
+    if (tip_esit(deger, hedef)) return 1;
+    if (deger && hedef && deger->kategori == TIP_REFERANS && hedef->kategori == TIP_REFERANS
+        && deger->veri.referans.degisken_mi && !hedef->veri.referans.degisken_mi)
+        return tip_esit(deger->veri.referans.hedef, hedef->veri.referans.hedef);
+    return 0;
+}
+
 int tip_esit(const TipBilgisi *a, const TipBilgisi *b) {
     if (!a || !b) return 0;
     if (a == b) return 1;
