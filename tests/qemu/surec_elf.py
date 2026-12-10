@@ -28,6 +28,7 @@ ORTAK = (
     "runtime/kem_dizi_genis.kem",
     "runtime/mimari/x86_64/kullanici/kem_metin_elf.kem",
     "runtime/kullanici/x86_64/kem_sis.kem",
+    "runtime/mimari/x86_64/kullanici/kem_surec_abi.kem",
     "runtime/kullanici/x86_64/kem_ag.kem",
     "runtime/kullanici/x86_64/kem_basla.kem",
 )

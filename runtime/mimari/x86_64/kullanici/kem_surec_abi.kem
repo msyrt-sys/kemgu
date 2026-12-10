@@ -1,0 +1,21 @@
+// Kullanıcı süreçleri için x86_64 kilit ve sinyal çağrıları.
+çıplak işlev sis_kilitle(fd: tam64,kip: tam64) -> tam64 { ver sis_cagir(95,fd,kip,0); }
+çıplak işlev sis_sinyal_kaydet(kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 { ver sis_cagir(96,kod,isleyici,kosucu); }
+çıplak işlev sis_sinyal_don() -> tam64 { ver sis_cagir(97,0,0,0); }
+
+çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
+    isleyici(kod);
+    sis_sinyal_don();
+    sis_cik(138);
+    ver -1;
+}
+
+çıplak işlev sinyal_kaydol(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
+    değişken h: işlev(tam64)->tam64=isleyici;
+    değişken y: işlev(tam64,işlev(tam64)->tam64)->tam64=sinyal_yurut;
+    güvensiz {
+        değişken ad: *tam64=(&h) olarak *tam64;
+        değişken kosucu: *tam64=(&y) olarak *tam64;
+        ver sis_sinyal_kaydet(kod,*ad,*kosucu);
+    }
+}
