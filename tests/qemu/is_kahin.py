@@ -9,13 +9,15 @@ from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from dalga32_oncelik_kahin import oncelik_kos
 from dalga32_sinyal_kahin import sinyal_kos
+from dalga32_zaman_kahin import zaman_kos
 from duzenle_kahin import yaz
 from psf_kahin import kabuk_goruntu, karsilastir, screendump
 from surec_imaj import imajlar
 
 
 def kos(w):
-    uygulamalar = {ad: (w / 'kullanici' / ad).read_bytes() for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf')}
+    uygulamalar = {ad: (w / 'kullanici' / ad).read_bytes()
+                   for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf', 'surecden.elf')}
     usb, nvme, sata = imajlar(w, uygulamalar)
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ayir:
         ayir.bind(('127.0.0.1',0))
@@ -89,6 +91,7 @@ def kos(w):
         c.run('isler')
         sinyal_kos(c)
         oncelik_kos(c)
+        zaman_kos(c)
         c.shutdown()
     print('IS DENETIMI OK tamamlanan/canlı iş, QMP klavye ve istem pikselleri',flush=True)
 

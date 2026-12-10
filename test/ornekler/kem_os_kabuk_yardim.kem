@@ -38,12 +38,13 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"ortam",aciklama:"ortam kabuk değişkenlerini AD=deger biçiminde listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"baslat",aciklama:"baslat <ad> [argüman] program arar. Sona & eklenirse arka planda çalışır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"oncelik",aciklama:"oncelik <1-16> <program> [argüman] zaman dilimi ağırlığını ayarlar (x86)."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"bekle",aciklama:"bekle <pid> süreç sonlanınca çıkış kodunu toplar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"bekle",aciklama:"bekle <pid> veya bekle %N çıkış kodunu $? içine koyar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"zaman",aciklama:"zaman <komut> geçen süreyi ve komutun beklediği yeni işlerin kullanıcı süresini mikrosaniye olarak yazar (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"isler",aciklama:"isler arka plandaki işlerin numarasını ve durumunu listeler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"on",aciklama:"on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"arka",aciklama:"arka N duraklatılan işi arka planda sürdürür."});
     dizi_ekle(xs,KbYardimKaydi {ad:"onplan",aciklama:"onplan %N işi ön plana alır ve çıkış kodunu toplar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"ps",aciklama:"ps süreç durumlarını listeler."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"ps",aciklama:"ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"rota",aciklama:"rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak <hedef> en uzun öneki seçer."});
     dizi_ekle(xs,KbYardimKaydi {ad:"seri",aciklama:"seri USB aygıtını gösterir. seri oku veya seri yaz <metin> ile aktarım yapar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"fsck",aciklama:"fsck [--onar] <bağlama noktası> FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler."});

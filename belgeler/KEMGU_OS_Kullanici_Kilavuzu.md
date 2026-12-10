@@ -221,6 +221,26 @@ oncelik 4 hesap uzun yerel &
 ps
 ```
 
+`bekle` bir PID veya `%N` iş numarası alır. Normal
+çıkışın kodunu `$?` içine koyar. Sonlandırmada kod
+128 + sinyal numarasıdır. Duraklatılan bir işi beklemek
+148 döndürür. x86'da `ps -kaynak` kullanıcı CPU süresini
+mikrosaniye, ayrılan belleği bayt, VFS tanıtıcılarını
+ve zamanlama ağırlığını sayı olarak verir.
+
+```text
+zaman hesap
+zaman surecden cocuk
+echo $?
+ps -kaynak
+```
+
+`zaman`, duvar süresini ve komutun başlatıp beklediği
+yeni ön plan süreçlerinin toplam kullanıcı CPU süresini
+mikrosaniye olarak yazar. Uyku ve sistem çağrılarının
+gözetmen kipinde çalıştığı süre kullanıcı süresine katılmaz.
+Zaman raporu komutun çıkış kodunu korur.
+
 ## x86 ekran ve klavye
 
 USB fare tekerleği kabuk çıktısını üç satır kaydırır.
@@ -1370,12 +1390,13 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
-| `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
+| `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
+| `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni işlerin kullanıcı süresini mikrosaniye olarak yazar (x86). |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
 | `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
-| `ps` | ps süreç durumlarını listeler. |
+| `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |

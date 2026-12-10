@@ -162,3 +162,20 @@
   `build/d32-8-qemu-son.log`, `build/d32-8-smp-{1,2,3}.log`
   ve `build/d32-8-sabotaj.log`. Öz derleyici tepe RSS
   357.412 KiB, 314.439 IR satırı.
+
+## 9. Bekleme kodu, süre ve süreç kaynakları
+
+- `bekle` ve boru hattı aynı çıkış kodu dönüşümünü kullanıyor.
+  `ps -kaynak` süreç başına dilim, kullanıcı süresi, ayrılan
+  bellek, açık VFS tanıtıcısı ve ağırlık veriyor. `zaman`
+  geçen süreyi ve doğrudan beklenen yeni süreçlerin kullanıcı
+  süresini ölçerken komutun çıkış kodunu koruyor.
+- x86 QEMU C ve öz derleyicide CPU işi sırasıyla
+  3.047.750/2.950.938 ve 3.059.125/2.948.885 µs
+  gerçek/kullanıcı sürdü. Uyuyan iş 1.299.901/340 ve
+  1.282.935/415 µs sürdü. 0, 17, 148, 143 ve geçersiz PID
+  için 1 kodları doğrulandı.
+- Kullanıcı süresi sıfırlanınca iki kâhin CPU ölçümünde
+  kırmızı oldu. Kaynak geri alındı. Ham kayıtlar
+  `build/d32-9-qemu.log` ve `build/d32-9-sabotaj.log`.
+  Öz derleyici tepe RSS 357.732 KiB, 314.887 IR satırı.
