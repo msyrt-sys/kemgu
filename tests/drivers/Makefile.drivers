@@ -773,3 +773,10 @@ calistir_dalga35_bul:
 
 _calistir_dalga35_bul: $(X86_KAHIN_ON)
 	bash tests/drivers/dalga35_x86.sh bul
+
+.PHONY: calistir_dalga35_gezgin _calistir_dalga35_gezgin
+calistir_dalga35_gezgin:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_gezgin
+
+_calistir_dalga35_gezgin: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh gezgin

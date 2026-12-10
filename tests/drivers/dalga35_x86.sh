@@ -13,6 +13,7 @@ case "$senaryo" in
     is) programlar=(isden35) ;;
     bag) programlar=(echo) ;;
     bul) programlar=(sort) ;;
+    gezgin) programlar=(dosyalar duzenle goster) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
 esac

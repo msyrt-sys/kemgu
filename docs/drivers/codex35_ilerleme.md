@@ -166,3 +166,9 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Köşe tutamacı pencereyi öne alıyor. Fareyi bırakma ile gelen hareket aynı HID raporunda gelirse son boyut da ekrana yansıyor.
 - `calistir_dalga33_x86 DALGA33_X86=pencere` C ve self-host üzerinde QMP görüntülerini bağımsız piksel modeliyle karşılaştırdı. Sınır, asgari boyut, odak, birleşik bırakma raporu ve bıraktıktan sonra boyutun sabit kalması doğrulandı.
 - Sabotajda bırakma hareketini atlayan önceki yordam, her iki derleyicide 292×172 piksel beklenen aşamada kırmızı. Günlükler `build/dalga35-pencere.log` ve `build/dalga35-sabotaj-11-son.log`.
+
+## 12. Dosya yöneticisi penceresi
+
+- `baslat dosyalar --pencere [yol]` boyutlandırılabilen tek bir GOP penceresinde dizin girdilerini listeliyor. Çift tıklama alt dizine giriyor, metni düzenleyiciye ve resmi görüntüleyiciye açıyor. Delete sonrası E onaylıyor, H veya Esc iptal ediyor.
+- `calistir_dalga35_gezgin` pencere satırlarını PSF piksel kâhiniyle, geçerli ve pencere dışındaki tıklamaları QMP ile, silme sonucunu FAT okuyucusu ve `fsck.fat` ile doğruladı. Sabotajda çift tıklama devre dışı bırakılınca her iki derleyicide alt dizin satırı görülmedi.
+- İlk self-host koşumunda, uygulama başarıyla döndükten sonra PS/2 sürücüsü fazladan asenkron fare satırı yazdı. Kâhin tam uygulama çıkışından sonra QMP ile sonlandırıp kalıcı FAT sonucunu doğruluyor. Düzeltilen kapı üç yalıtılmış tekrarda iki derleyiciyle geçti. Günlükler `build/dalga35-gezgin-tekrar-{1,2,3}.log` ve `build/dalga35-sabotaj-12.log`.
