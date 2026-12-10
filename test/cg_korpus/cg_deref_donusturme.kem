@@ -1,0 +1,15 @@
+// [C32-001] Dönüştürmenin sonucunu doğrudan okumak: `*(adres olarak *Kare)` (yapı) ve
+// `*(adres olarak *tam8)` (dar skaler). Self eskiden operand DÖNÜŞTÜRME iken pointee'yi
+// bilmeyip i32 yüklüyordu: yapıda `store %Kare %<i32>` (LLVM-RED), tam8'de 4 bayt okuma
+// (sessiz yanlış: 0x128 → 296, doğrusu 40). C kabul eder; ikisi de 42.
+yapı Kare { x: tam64; y: tam8; }
+işlev main() -> tam32 {
+    güvensiz {
+        değişken nesne: Kare = Kare { x: 296, y: 2 };
+        değişken kaynak: &değişken Kare = &değişken nesne;
+        değişken adres: tam64 = (kaynak olarak *Kare) olarak tam64;
+        değişken oku: Kare = *(adres olarak *Kare);
+        değişken b: tam8 = *(adres olarak *tam8);          // düşük bayt 0x28 = 40
+        ver ((oku.x - 256) olarak tam32) + (oku.y olarak tam32) + (b olarak tam32) - 40;
+    }
+}

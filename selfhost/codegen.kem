@@ -8185,6 +8185,15 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                     eğer metin_uzunluk(sptr) > 0 { yuk = sptr; }
                 }
             }
+            // [C32-001] `*(adres olarak *Kare)`: operand bir DÖNÜŞTÜRME ise pointee hedef tipten
+            // (C OP_DEREFERANS aynası). Öncesinde i32 varsayılıyordu → yapı okuması `store %Kare
+            // %<i32>` = LLVM-RED (C kabul eder).
+            eğer metin_esit(dizi_al(p.a_ad, opnode), "TIP_DONUSTUR") ve (dizi_al(p.a_cs, opnode) > 1) {
+                değişken dtn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, opnode) + 1);
+                eğer metin_esit(dizi_al(p.a_ad, dtn), "TIP_POINTER") ve (dizi_al(p.a_cs, dtn) > 0) {
+                    yuk = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, dtn)));
+                }
+            }
             değişken r: tam32 = yeni_reg(p);
             değişken rs: metin = reg_str(r);
             // D-249 (GAP-3 parite): VOLATILE load YALNIZ güvensiz bağlamda (C guvensiz_derinlik > 0).
