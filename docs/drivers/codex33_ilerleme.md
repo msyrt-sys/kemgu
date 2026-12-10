@@ -212,3 +212,26 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   kapıları geçti. Geçici dizin sayısı başta ve sonda sıfır.
 - Kayıtlar `build/d33-ara10.log`, `build/d33-ara10-rapor.txt`,
   `build/d33-ara10-zaman.tsv` ve `build/d33-ara10-sonuc.txt`.
+
+## 11. Ondalık hesap ve metin biçimleme
+
+- `hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta ve bilimsel
+  gösterim kullanıyor. Kullanıcı kipinin FPU kuralına uygun olarak katsayı
+  ve üs tamsayılarla işleniyor. Önceki sabit nokta ve geçmiş yolu korundu.
+- `bicimle --metin` metin, tam sayı, ondalık, yüzde, dolgu ve satır sonu
+  biçimlerini işliyor. Kabuk tırnak içindeki boşlukları programa taşıyor.
+  `$(...)` ve çıktı yönlendirmesi çalışıyor. Kullanıcı programı yönetici
+  çağrısından başlatılamıyor.
+- İki QEMU konuğunda Python `Decimal`, seri çıktı ve konak FAT baytları
+  eşleşti. Sıfıra bölme, üs taşması, kapanmamış tırnak ve hatalı biçim
+  reddedildi. Kayıtlar `build/d33-11-son-qemu.log` ve
+  `build/d33-11-yonetici.log`.
+- Bölme ölçeği bozulunca iki konuk da `1/3` karşılaştırmasında kaldı.
+  Biçimde yuvarlama kaldırılınca iki kâhin de 3,25 çıktısını reddetti.
+  Kaynak geri alındı. Kayıtlar `build/d33-11-sabotaj-kayan.log` ve
+  `build/d33-11-sabotaj-bicim.log`.
+- İki derleyicili birim kapısı ve derleme ölçümü geçti. Öz derleyici
+  tepe RSS'si 360.132 KiB. Kayıtlar `build/d33-11-birim.log` ve
+  `build/d33-11-son-olcum.log`.
+- Eski sabit nokta ve geçmiş kapısı iki derleyicide geçti.
+  Kayıt `build/d33-11-hesap-gerileme.log`.

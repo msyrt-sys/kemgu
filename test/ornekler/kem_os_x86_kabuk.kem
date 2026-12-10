@@ -1995,6 +1995,11 @@ işlev ks_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin
     }
     eğer dizi_boyut(argv) == 0 { ver hata("calistir <yol> [arg...]"); }
     eşleş kb_joker_args(d,argv,1) { hata(e)=>{ver hata(e);} tamam(v)=>{argv=v;} }
+    ver ks_argv_komut(d,p,argv,x,xb,indeks,h,tr,arka,ara,agirlik);
+}
+işlev ks_argv_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,argv: Dizi<metin>,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,
+    arka: mantıksal,ara: mantıksal,agirlik: tam64) -> sonuç<mantıksal,metin> {
     değişken ad: metin = dizi_al(argv,0);
     eğer ara ve metin_bayt(ad,0) != 47 { eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(argv,0,yol); } } }
     değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
@@ -6870,7 +6875,12 @@ işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
 işlev kb_yonetici(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer değil d.oturum veya d.gid!=0 { ver hata("EACCES"); }
-    değişken cmd: metin=kd_bas(arg,kd_bosluk(arg));
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken cmd: metin=kd_bas(arg,ayr);
+    eğer bm_esit(cmd,"bicimle") {
+        değişken kalan: metin=kd_kalan(arg,ayr);
+        eğer bm_esit(kd_bas(kalan,kd_bosluk(kalan)),"--metin") { ver hata("yonetici komutu desteklenmiyor"); }
+    }
     // Yükseltilmiş çağrı kabuk durumu kuramaz ve program ya da betik başlatamaz.
     değişken uygun: mantıksal=bm_esit(cmd,"kimlik") veya bm_esit(cmd,"sahiplik") veya bm_esit(cmd,"kip") veya
         bm_esit(cmd,"cat") veya bm_esit(cmd,"bagla") veya bm_esit(cmd,"kullanici") veya
@@ -7029,7 +7039,11 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log")) { ver hata("EACCES"); }
     eğer bm_esit(cmd,"ayna") { ver xa_komut(d,arg); }
-    eğer bm_esit(cmd,"bicimle") { ver kd_bicimle(d,arg); }
+    eğer bm_esit(cmd,"bicimle") {
+        değişken n: tam32=kd_bosluk(arg);
+        eğer değil bm_esit(kd_bas(arg,n),"--metin") { ver kd_bicimle(d,arg); }
+        ver ks_argv_komut(d,p,["bicimle","--ham",kd_kalan(arg,n)],x,xb,indeks,h,tr,yanlış,doğru,1);
+    }
     eğer bm_esit(cmd,"ext2_buyut") { ver kd_ext2_buyut(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru); }

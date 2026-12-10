@@ -575,6 +575,26 @@ ls --renk
 ayarla ISTEM=
 ```
 
+### Ondalık hesap ve metin biçimleme
+
+`hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.
+İfadelerde `e` ile üs yazılabilir ve etkili üs −99 ile 99 arasındadır.
+`$(hesap --kayan ...)` sonucu kabuk metni içinde kullanılabilir.
+
+`bicimle --metin` içindeki `%s` metin, `%d` tam sayı, `%f` ondalık
+değer ve `%%` yüzde işareti yazar. `%.2f` iki ondalık basamağa yuvarlar.
+`%05d` sıfırla doldurur. Tırnaklar argüman içindeki boşlukları korur.
+`\n` bir satır sonu ekler. Biçim çıktısı kabuk ikamesine ve dosyaya
+yönlendirmeye uygundur.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_bicim_kahin.py -->
+```text
+echo $(hesap --kayan 1/8)
+bicimle --metin "%s %05d %.2f%%\n" "iki  soz" -7 3.256
+bicimle --metin %s:%04d\n yan -7 > /ev/bicim-sonuc.txt
+cat /ev/bicim-sonuc.txt
+```
+
 ### Komut, aritmetik ve betik
 
 `$(komut)` çıktıyı metne dönüştürür, `$((ifade))` tam sayı
@@ -1720,7 +1740,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
-| `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
+| `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
@@ -1756,7 +1776,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
-| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. |
+| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
