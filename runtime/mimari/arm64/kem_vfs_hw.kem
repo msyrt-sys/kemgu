@@ -14,6 +14,7 @@ kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
 kullan drivers::ses::wav::{ WavPcm, wav_coz };
+kullan drivers::ses::ton_pcm::{ ton_veri };
 kullan drivers::fs::gzip::{ gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar, ramfs_liste };
@@ -1184,6 +1185,10 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("yilan on plan gerektirir"); }
         ver av_yilan(d,p,arg);
     }
+    eğer bm_esit(cmd,"ton") {
+        eğer p.arka { ver hata("ton on plan gerektirir"); }
+        ver av_ton(arg);
+    }
     eğer bm_esit(cmd,"cal") {
         eğer p.arka { ver hata("cal on plan gerektirir"); }
         ver av_cal(d,arg);
@@ -2231,6 +2236,26 @@ işlev avs_bellek(taban: tam64,b: Dizi<dtam8>,w: WavPcm,hiz: tam32,ses: tam32) -
         değilse { imha(alan); ver hata("virtio-sound sifirlama zaman asimi"); }
         ver r;
     }
+}
+
+işlev av_ton(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken hz: tam32=av_sayi(kd_bas(arg,bos),10000);
+    değişken ms: tam32=av_sayi(kd_kalan(arg,bos),5000);
+    eğer hz<20 veya ms<10 { ver hata("ton 20..10000 Hz 10..5000 ms"); }
+    değişken taban: tam64=avs_bul();
+    eğer taban==0 { ver hata("virtio-sound aygiti yok"); }
+    eşleş ton_veri(hz,ms) { hata(e)=>{ver hata(e);} tamam(pcm)=>{
+        değişken w: WavPcm=WavPcm {kanallar:1,hiz:48000,bit:16,bas:0,boy:dizi_boyut(pcm)};
+        eşleş avs_bellek(taban,pcm,w,avs_hiz(w.hiz),100) {
+            hata(e)=>{ver hata(e);}
+            tamam(n)=>{
+                değişken etiket: metin=metin_birlestir(kd_tamsayi("TON",hz olarak tam64)," Hz");
+                ekran_cift_yaz(metin_birlestir(kd_tamsayi(etiket,ms olarak tam64)," ms"));
+                ver tamam(doğru);
+            }
+        }
+    } }
 }
 
 işlev av_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {

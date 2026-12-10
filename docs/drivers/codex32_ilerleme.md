@@ -523,3 +523,19 @@ Ek kırpması kapatılınca iki konukta ilk ekli sorgu rc=1
 verdi. Kaynak geri alınınca iki kapı yeniden geçti. Derleme
 tepe RSS değeri 360.292 KiB. Kayıtlar
 `build/d32-ek4-{sabotaj,son-qemu,olcum2}.log`.
+
+## Ek 5. ARM virtio-sound ile ton
+
+ARM `ton`, x86 ile aynı 48 kHz PCM sentezini kullanıp
+virtio-sound çıkışına gönderiyor. QMP aygıt ağacında AC97
+bulunmadığı doğrulandı. İki derleyicinin WAV kayıtlarında
+750,00 Hz ve 1599,61 Hz ölçüldü. Süreler 249,98 ve
+374,98 ms, tepe genlikleri 7.000 ve 6.952 idi. Aralık dışı
+ve fazla argümanlar ile aygıtsız konuk beklenen hataları verdi.
+
+PCM ses seviyesi sıfıra zorlandığında konuk başarılı komut
+çıktısı verse de WAV kâhini iki derleyicide sessizliği yakaladı.
+x86 AC97 ton ve sürücü birim sınaması ile ARM WAV oynatma
+gerileme kapısı geçti. Derleme ölçümü 360.600 KiB.
+Kayıtlar `build/d32-ek5-arm-son.log`, `build/d32-ek5-sabotaj.log`,
+`build/d32-ek5-{x86,birim,arm-medya,olcum}.log`.
