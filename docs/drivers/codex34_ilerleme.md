@@ -144,3 +144,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   Kaynak geri alındı. Kayıt `build/d34-8-sabotaj.log`.
 - T045 1.001 dosyada sıfır ihlal saydı ve derleme ölçümü
   360.260 KiB ile geçti. Kayıt `build/d34-8-olcum.log`.
+
+## 9. Sistem çağrısı izi
+
+- `iz` seçilen ön plan ELF sürecinin 128 çağrıya kadar adını,
+  üç sayısal argümanını ve dönüşünü gösterir. ABI adları syscall
+  tablosundan üretilir. Her kayda TSC de yazılır.
+- Bilinen yedi çağrı, bilinmeyen numara, hatalı komut ve izlenmeyen
+  çalıştırma iki QEMU konuğunda sınandı. Dönüşler sıfırlanınca iki
+  kâhin de reddetti. Kaynak geri alındı. Kayıtlar `build/d34-9-qemu.log`
+  ve `build/d34-9-sabotaj.log`.
+- Lint, T045 ve derleme ölçümü geçti. Öz derleyici 360.408 KiB.
+  Kayıtlar `build/d34-9-lint.log` ve `build/d34-9-olcum.log`.

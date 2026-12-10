@@ -2035,6 +2035,45 @@ işlev kd_ascii(w: dtam32) -> metin {
     }
     ver s;
 }
+çıplak işlev kd_iz_tablo() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_iz_veri
+.Lkd_iz_veri:
+.incbin "boot/iz_adlari.dat"
+.endif
+.popsection
+leaq .Lkd_iz_veri(%rip), $0"# çıktı("=r",&adres) } }
+    ver adres;
+}
+işlev kd_iz_adi(num: tam64) -> metin {
+    eğer num>=0 ve num<120 {
+        değişken p: tam64=kd_iz_tablo();
+        değişken o: tam64=kxm_o64(p+2*num)&65535;
+        eğer o>0 { ver ksv_metin(p+o); }
+    }
+    ver metin_birlestir("sis_",tam_metin(num));
+}
+işlev kd_iz_yaz() { güvensiz {
+    değişken p: tam64=kiz_taban;
+    değişken n: tam64=kiz_adet;
+    değişken kayip: tam64=kiz_kayip;
+    kiz_kur(0,0);
+    değişken i: tam64=0;
+    iken i<n {
+        değişken k: tam64=p+i*KIZ_KAYIT;
+        değişken s: metin=metin_birlestir("IZ ",kd_iz_adi(kxm_o64(k)));
+        s=metin_birlestir(metin_birlestir(s,"("),tam_metin(kxm_o64(k+8)));
+        s=metin_birlestir(metin_birlestir(s,","),tam_metin(kxm_o64(k+16)));
+        s=metin_birlestir(metin_birlestir(s,","),tam_metin(kxm_o64(k+24)));
+        ekran_cift_yaz(metin_birlestir(metin_birlestir(s,") = "),tam_metin(kxm_o64(k+32))));
+        i=i+1;
+    }
+    eğer kayip>0 { ekran_cift_yaz(kd_tamsayi("IZ kayip",kayip)); }
+    free(p olarak *tam8);
+} }
+
 işlev kd_cpu() -> metin {
     değişken v: KdCpuid = kd_cpuid(0 olarak dtam32);
     değişken s: metin = metin_birlestir("CPU ",kd_ascii(v.b));
@@ -7082,6 +7121,16 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"fsck") veya bm_esit(cmd,"log")) { ver hata("EACCES"); }
     eğer bm_esit(cmd,"ayna") { ver xa_komut(d,arg); }
+    eğer bm_esit(cmd,"iz") {
+        eğer metin_uzunluk(arg)==0 veya ks_arkali(arg) { ver hata("iz <on plan komutu>"); }
+        değişken taban: tam64=0;
+        güvensiz { taban=malloc(KIZ_ADET*KIZ_KAYIT) olarak tam64; }
+        eğer taban==0 { ver hata("iz bellek"); }
+        eşleş ks_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,doğru,1) {
+            hata(e)=>{ güvensiz { free(taban olarak *tam8); } ver hata(e); }
+            tamam(v)=>{ kiz_kur(ks_pid(p.beklenen),taban); ver tamam(v); }
+        }
+    }
     eğer bm_esit(cmd,"bicimle") {
         değişken n: tam32=kd_bosluk(arg);
         eğer değil bm_esit(kd_bas(arg,n),"--metin") { ver kd_bicimle(d,arg); }
@@ -7746,7 +7795,10 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         r=kb_tek_komut(d,p,acik,x,xb,indeks,h,tr);
     }
     eğer p.beklenen >= 0 {
+        değişken izli: mantıksal=yanlış;
+        güvensiz { izli=kiz_pid==ks_pid(p.beklenen); }
         ks_bekle(p,p.beklenen,x,h,tr);
+        eğer izli { kd_iz_yaz(); }
         p.beklenen=-1;
         güvensiz { kxs_on_pid=0; }
         ksv_kabugu_ciz();

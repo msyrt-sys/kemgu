@@ -1945,6 +1945,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
 | `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. |
 | `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
+| `iz` | iz komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |
