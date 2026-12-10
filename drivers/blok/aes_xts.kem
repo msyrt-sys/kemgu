@@ -1,0 +1,204 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+
+// AES-128 anahtar çizelgeleri. Tablolar yerine dört baytlık GF(2^8)
+// şeritlerinde işlendiğinden, anahtar değerleri bellek adresi seçmez.
+genel yapı XtsAnahtar { veri: Dizi<dtam32>; konum: Dizi<dtam32>; }
+
+çıplak işlev aes_cift(x: dtam32) -> dtam32 {
+    ver ((x&0x7f7f7f7f)<<1)^(((x&0x80808080)>>7)*0x1b);
+}
+çıplak işlev aes_carp(x: dtam32,y: dtam32) -> dtam32 {
+    değişken a: dtam32=x;
+    değişken b: dtam32=y;
+    değişken sonuc: dtam32=0;
+    değişken i: tam32=0;
+    iken i<8 {
+        sonuc=sonuc^(a&((b&0x01010101)*255));
+        a=aes_cift(a);
+        b=b>>1;
+        i=i+1;
+    }
+    ver sonuc;
+}
+çıplak işlev aes_kare(x: dtam32) -> dtam32 {
+    ver (x&0x01010101)^(((x>>1)&0x01010101)*0x04)^(((x>>2)&0x01010101)*0x10)
+        ^(((x>>3)&0x01010101)*0x40)^(((x>>4)&0x01010101)*0x1b)
+        ^(((x>>5)&0x01010101)*0x6c)^(((x>>6)&0x01010101)*0xab)
+        ^(((x>>7)&0x01010101)*0x9a);
+}
+çıplak işlev aes_ters(x: dtam32) -> dtam32 {
+    değişken a2: dtam32=aes_kare(x);
+    değişken a3: dtam32=aes_carp(x,a2);
+    değişken a12: dtam32=aes_kare(aes_kare(a3));
+    değişken a15: dtam32=aes_carp(a12,a3);
+    değişken a240: dtam32=aes_kare(aes_kare(aes_kare(aes_kare(a15))));
+    ver aes_carp(aes_carp(a240,a12),a2);
+}
+çıplak işlev aes_sub(x: dtam32,ters: mantıksal) -> dtam32 {
+    eğer ters {
+        ver aes_ters((((x<<1)&0xfefefefe)|((x>>7)&0x01010101))
+            ^(((x<<3)&0xf8f8f8f8)|((x>>5)&0x07070707))
+            ^(((x<<6)&0xc0c0c0c0)|((x>>2)&0x3f3f3f3f))^0x05050505);
+    }
+    değişken u: dtam32=aes_ters(x);
+    ver u^(((u<<1)&0xfefefefe)|((u>>7)&0x01010101))
+        ^(((u<<2)&0xfcfcfcfc)|((u>>6)&0x03030303))
+        ^(((u<<3)&0xf8f8f8f8)|((u>>5)&0x07070707))
+        ^(((u<<4)&0xf0f0f0f0)|((u>>4)&0x0f0f0f0f))^0x63636363;
+}
+çıplak işlev aes_cevir(x: dtam32,n: tam32) -> dtam32 { ver (x>>n)|(x<<(32-n)); }
+çıplak işlev aes_karistir(x: dtam32,ters: mantıksal) -> dtam32 {
+    değişken w: dtam32=x;
+    eğer ters { w=w^aes_cift(aes_cift(w^aes_cevir(w,16))); }
+    değişken p: dtam32=w^aes_cevir(w,8);
+    ver w^p^aes_cevir(p,16)^aes_cift(p);
+}
+
+işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
+    değişken k: Dizi<dtam32> = dizi_olustur(44);
+    değişken i: tam32=0;
+    iken i<4 { dizi_ekle(k,oku_le32(b,bas+4*i) olarak dtam32); i=i+1; }
+    değişken rcon: dtam32=1;
+    iken i<44 {
+        değişken v: dtam32=dizi_al(k,i-1);
+        eğer i%4==0 {
+            v=aes_sub(aes_cevir(v,8),yanlış)^rcon;
+            rcon=aes_cift(rcon);
+        }
+        dizi_ekle(k,v^dizi_al(k,i-4));
+        i=i+1;
+    }
+    ver k;
+}
+çıplak işlev aes_kaydir(a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> dtam32 {
+    ver (a&255)|(b&0xff00)|(c&0xff0000)|(d&0xff000000);
+}
+çıplak işlev aes_sutun(v: dtam32,k: dtam32,ters: mantıksal,son: mantıksal) -> dtam32 {
+    değişken w: dtam32=aes_sub(v,ters);
+    eğer ters { w=w^k; }
+    eğer değil son { w=aes_karistir(w,ters); }
+    eğer değil ters { w=w^k; }
+    ver w;
+}
+çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
+    değişken tur: tam32=0;
+    değişken yon: tam32=4;
+    eğer ters { tur=40; yon=-4; }
+    değişken a: dtam32=dizi_al(veri,0)^dizi_al(k,tur);
+    değişken b: dtam32=dizi_al(veri,1)^dizi_al(k,tur+1);
+    değişken c: dtam32=dizi_al(veri,2)^dizi_al(k,tur+2);
+    değişken d: dtam32=dizi_al(veri,3)^dizi_al(k,tur+3);
+    değişken i: tam32=1;
+    iken i<=10 {
+        tur=tur+yon;
+        değişken ab: dtam32=aes_kaydir(a,b,c,d);
+        değişken bc: dtam32=aes_kaydir(b,c,d,a);
+        değişken cd: dtam32=aes_kaydir(c,d,a,b);
+        değişken da: dtam32=aes_kaydir(d,a,b,c);
+        eğer ters {
+            ab=aes_kaydir(a,d,c,b); bc=aes_kaydir(b,a,d,c);
+            cd=aes_kaydir(c,b,a,d); da=aes_kaydir(d,c,b,a);
+        }
+        a=aes_sutun(ab,dizi_al(k,tur),ters,i==10);
+        b=aes_sutun(bc,dizi_al(k,tur+1),ters,i==10);
+        c=aes_sutun(cd,dizi_al(k,tur+2),ters,i==10);
+        d=aes_sutun(da,dizi_al(k,tur+3),ters,i==10);
+        i=i+1;
+    }
+    dizi_yaz(veri,0,a); dizi_yaz(veri,1,b);
+    dizi_yaz(veri,2,c); dizi_yaz(veri,3,d);
+}
+
+// RFC 3394, dört 64 bitlik veri sözcüğü ve 128 bitlik sarmalama anahtarı.
+genel işlev aes_kw_coz(kek: Dizi<dtam8>,b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer dizi_boyut(kek)<16 veya dizi_boyut(b)!=40 { ver hata("AES-KW boyut"); }
+    değişken k: Dizi<dtam32> = aes_anahtar(kek,0);
+    değişken veri: Dizi<dtam32> = [0,0,0,0];
+    değişken r: Dizi<dtam32> = dizi_olustur(8);
+    değişken i: tam32=0;
+    iken i<8 { dizi_ekle(r,oku_le32(b,8+4*i) olarak dtam32); i=i+1; }
+    değişken a: dtam32=oku_le32(b,0) olarak dtam32;
+    değişken c: dtam32=oku_le32(b,4) olarak dtam32;
+    değişken t: tam32=24;
+    iken t>0 {
+        i=((t-1)%4)*2;
+        dizi_yaz(veri,0,a); dizi_yaz(veri,1,c^((t olarak dtam32)<<24));
+        dizi_yaz(veri,2,dizi_al(r,i)); dizi_yaz(veri,3,dizi_al(r,i+1));
+        aes_blok(k,veri,doğru);
+        a=dizi_al(veri,0); c=dizi_al(veri,1);
+        dizi_yaz(r,i,dizi_al(veri,2)); dizi_yaz(r,i+1,dizi_al(veri,3));
+        t=t-1;
+    }
+    i=0;
+    iken i<44 { dizi_yaz(k,i,0 olarak dtam32); i=i+1; }
+    i=0;
+    iken i<4 { dizi_yaz(veri,i,0 olarak dtam32); i=i+1; }
+    değişken gecerli: mantıksal=((a^0xa6a6a6a6)|(c^0xa6a6a6a6))==0;
+    değişken sonuc: Dizi<dtam8> = bayt_sifir(32);
+    i=0;
+    iken i<8 {
+        eğer gecerli { yaz_le32(sonuc,4*i,dizi_al(r,i) olarak tam64); }
+        dizi_yaz(r,i,0 olarak dtam32);
+        i=i+1;
+    }
+    eğer değil gecerli { ver hata("AES-KW dogrulama"); }
+    ver tamam(sonuc);
+}
+
+genel işlev xts_anahtar(b: Dizi<dtam8>) -> sonuç<XtsAnahtar,metin> {
+    eğer dizi_boyut(b)!=32 { ver hata("XTS anahtar boyu"); }
+    değişken i: tam32=0;
+    değişken fark: dtam8=0;
+    iken i<16 { fark=fark|(dizi_al(b,i)^dizi_al(b,16+i)); i=i+1; }
+    eğer fark==0 { ver hata("XTS anahtarlari ayni"); }
+    ver tamam(XtsAnahtar {veri:aes_anahtar(b,0),konum:aes_anahtar(b,16)});
+}
+
+çıplak işlev xts_ilerle(t: Dizi<dtam32>) {
+    değişken i: tam32=0;
+    değişken tasan: dtam32=0;
+    iken i<4 {
+        değişken v: dtam32=dizi_al(t,i);
+        dizi_yaz(t,i,(v<<1)|tasan);
+        tasan=v>>31;
+        i=i+1;
+    }
+    dizi_yaz(t,0,dizi_al(t,0)^(tasan*0x87));
+}
+
+// Veri birimi bir 512 baytlık sektördür. Konum, bölüm içi LBA'nın
+// 128 bit little-endian gösterimidir. Bitişik sektörler ayrı birimlerdir.
+genel işlev xts_bloklar(k: &XtsAnahtar,lba: tam64,b: Dizi<dtam8>,coz: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n==0 veya n%512!=0 veya lba<0 veya lba>9223372036854775807-(n/512-1) olarak tam64 {
+        ver hata("XTS sektor araligi");
+    }
+    değişken sonuc: Dizi<dtam8> = bayt_sifir(n);
+    değişken konum: Dizi<dtam32> = [0,0,0,0];
+    değişken veri: Dizi<dtam32> = [0,0,0,0];
+    değişken s: tam32=0;
+    iken s<n {
+        değişken no: tam64=lba+(s/512) olarak tam64;
+        dizi_yaz(konum,0,no olarak dtam32); dizi_yaz(konum,1,(no>>32) olarak dtam32);
+        dizi_yaz(konum,2,0 olarak dtam32); dizi_yaz(konum,3,0 olarak dtam32);
+        aes_blok(k.konum,konum,yanlış);
+        değişken bas: tam32=s;
+        iken bas<s+512 {
+            değişken j: tam32=0;
+            iken j<4 {
+                dizi_yaz(veri,j,(oku_le32(b,bas+4*j) olarak dtam32)^dizi_al(konum,j));
+                j=j+1;
+            }
+            aes_blok(k.veri,veri,coz);
+            j=0;
+            iken j<4 {
+                yaz_le32(sonuc,bas+4*j,(dizi_al(veri,j)^dizi_al(konum,j)) olarak tam64);
+                j=j+1;
+            }
+            xts_ilerle(konum);
+            bas=bas+16;
+        }
+        s=s+512;
+    }
+    ver tamam(sonuc);
+}

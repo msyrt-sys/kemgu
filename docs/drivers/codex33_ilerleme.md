@@ -119,3 +119,26 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   görev çubuğu odak karesi reddedildi. Kaynak geri alındı.
   Kayıt `build/d33-6-sabotaj.log`.
 - Kullanıcı kılavuzu ve gömülü indeksi güncellendi. Sürücü lint kapısı geçti.
+
+## 7. AES-XTS blok katmanı
+
+- `sifreli ac <bölüm>` yönetici parolasını yankısız okuyor. PBKDF2-HMAC-SHA256
+  sonucu başlığı doğruluyor ve AES-KW ile sarılmış veri anahtarını açıyor.
+  512 baytlık her sektör, bölüm içi LBA ile AES-128-XTS üzerinden işleniyor.
+- Birim kapısı IEEE 1619 vektör 4'ü, 32 bit üstü LBA'yı, ters dönüşümü,
+  geçersiz sektör ve anahtarları, PBKDF2 kısa ve çok bloklu girdilerini
+  ölçtü. C ve öz derleyici geçti. Kayıt `build/d33-7-vektor-geri.log`.
+- Konak Python kâhini bir ext2 bölümünü şifreledi. İki QEMU konuğunda
+  yanlış parola ve bulunmayan bölüm reddedildi. Açılan bölümden okundu
+  ve yazıldı. Konak ham diskte açık bayt görmedi, bölümü ayrı AES-XTS
+  uygulamasıyla çözdü, yeni dosyayı `debugfs` ile okuyup `e2fsck -fn`
+  çalıştırdı. Kayıt `build/d33-7-son-qemu.log`.
+- XTS kaydırma polinomu değişince iki konuk da ext2 süper blokunu
+  reddetti. Kaynak geri alındı. Kayıt `build/d33-7-sabotaj.log`.
+- İlk ölçümde öz derleyicinin tepe RSS'si 367.460 KiB oldu. Klavye
+  eşlemeleri tablolara taşındı ve çekirdekteki yinelenen içe aktarmalar
+  birleştirildi. Her iki derleyicide 16.384 eski ve yeni tarama sonucu
+  aynı. Derleme ölçümü **359.172 KiB** ile 360.816 KiB tavanın altında
+  geçti. x86 blok kâhini iki derleyicide, ARM çekirdek kapısı kendi
+  QEMU konuğunda geçti. Kayıtlar `build/d33-7-klavye-karsilastir.log`,
+  `build/d33-7-birlesik-olcum.log` ve `build/d33-7-mimari.log`.

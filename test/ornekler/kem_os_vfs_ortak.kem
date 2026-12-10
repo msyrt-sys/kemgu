@@ -1,9 +1,3 @@
-kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
-kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
-kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
-kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
-kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
-kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
 
 // ext2 I/O katmanı bölüm sınırını sektör okumalarından önce uygular.

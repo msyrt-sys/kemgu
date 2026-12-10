@@ -1,0 +1,98 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::uygulama::ozet::{ OzetSha256, ozet_sha256_yeni, ozet_sha256_ilk, ozet_sha256_blok, ozet_sha256_sozcuk, ozet_sha256_temizle };
+
+genel yapı BlokHmac {
+    calisma: OzetSha256;
+    ic: Dizi<dtam32>;
+    dis: Dizi<dtam32>;
+    h: Dizi<dtam32>;
+    ara: Dizi<dtam8>;
+}
+
+çıplak işlev hmac_sozcukleri(h: Dizi<dtam32>,b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<32 {
+        değişken x: dtam32=dizi_al(h,i/4);
+        dizi_yaz(b,i,(x>>(24-(i%4)*8)) olarak dtam8);
+        i=i+1;
+    }
+}
+
+genel işlev blok_hmac_yeni(anahtar: Dizi<dtam8>) -> BlokHmac {
+    değişken n: tam32=dizi_boyut(anahtar);
+    değişken k: Dizi<dtam8> = bayt_sifir(64);
+    eğer n>64 {
+        hmac_sozcukleri(ozet_sha256_sozcuk(anahtar),k);
+    } değilse {
+        değişken i: tam32=0;
+        iken i<n { dizi_yaz(k,i,dizi_al(anahtar,i)); i=i+1; }
+    }
+    değişken c: OzetSha256=ozet_sha256_yeni();
+    değişken ic: Dizi<dtam32> = ozet_sha256_ilk();
+    değişken dis: Dizi<dtam32> = ozet_sha256_ilk();
+    değişken i: tam32=0;
+    iken i<64 { dizi_yaz(k,i,dizi_al(k,i)^0x36); i=i+1; }
+    ozet_sha256_blok(&c,ic,k,64,0,128,0);
+    i=0;
+    iken i<64 { dizi_yaz(k,i,dizi_al(k,i)^0x36^0x5c); i=i+1; }
+    ozet_sha256_blok(&c,dis,k,64,0,128,0);
+    i=0;
+    iken i<64 { dizi_yaz(k,i,0 olarak dtam8); i=i+1; }
+    ver BlokHmac {calisma:c,ic:ic,dis:dis,h:ozet_sha256_ilk(),ara:bayt_sifir(32)};
+}
+
+çıplak işlev hmac_sozcuk_kopyala(kaynak: Dizi<dtam32>,hedef: Dizi<dtam32>) {
+    değişken i: tam32=0;
+    iken i<8 { dizi_yaz(hedef,i,dizi_al(kaynak,i)); i=i+1; }
+}
+
+// Hedef tam 32 bayttır. Girdi ve hedef aynı dizi olabilir.
+genel çıplak işlev blok_hmac_hesap(c: &BlokHmac,b: Dizi<dtam8>,hedef: Dizi<dtam8>) {
+    değişken n: tam32=dizi_boyut(b);
+    değişken son: tam32=((n+72)/64)*64;
+    değişken p: tam32=0;
+    hmac_sozcuk_kopyala(c.ic,c.h);
+    iken p<son { ozet_sha256_blok(&c.calisma,c.h,b,n,p,son,64); p=p+64; }
+    hmac_sozcukleri(c.h,c.ara);
+    hmac_sozcuk_kopyala(c.dis,c.h);
+    ozet_sha256_blok(&c.calisma,c.h,c.ara,32,0,64,64);
+    hmac_sozcukleri(c.h,hedef);
+}
+
+genel çıplak işlev blok_hmac_temizle(c: &BlokHmac) {
+    ozet_sha256_temizle(&c.calisma);
+    değişken i: tam32=0;
+    iken i<32 { dizi_yaz(c.ara,i,0 olarak dtam8); i=i+1; }
+    i=0;
+    iken i<8 {
+        dizi_yaz(c.ic,i,0 olarak dtam32); dizi_yaz(c.dis,i,0 olarak dtam32); dizi_yaz(c.h,i,0 olarak dtam32);
+        i=i+1;
+    }
+}
+
+// RFC 8018 PBKDF2-HMAC-SHA256, 32 bayt. U_j çalışma alanı döngüde yeniden kullanılır.
+genel işlev pbkdf2_sha256(parola: Dizi<dtam8>,tuz: Dizi<dtam8>,tur: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(tuz);
+    eğer n<1 veya n>64 veya tur<1 { ver hata("PBKDF2 parametre"); }
+    değişken girdi: Dizi<dtam8> = bayt_sifir(n+4);
+    değişken i: tam32=0;
+    iken i<n { dizi_yaz(girdi,i,dizi_al(tuz,i)); i=i+1; }
+    dizi_yaz(girdi,n+3,1 olarak dtam8);
+    değişken c: BlokHmac=blok_hmac_yeni(parola);
+    değişken sonuc: Dizi<dtam8> = bayt_sifir(32);
+    değişken u: Dizi<dtam8> = bayt_sifir(32);
+    blok_hmac_hesap(&c,girdi,sonuc);
+    i=0;
+    iken i<32 { dizi_yaz(u,i,dizi_al(sonuc,i)); i=i+1; }
+    değişken j: tam32=1;
+    iken j<tur {
+        blok_hmac_hesap(&c,u,u);
+        i=0;
+        iken i<32 { dizi_yaz(sonuc,i,dizi_al(sonuc,i)^dizi_al(u,i)); i=i+1; }
+        j=j+1;
+    }
+    i=0;
+    iken i<32 { dizi_yaz(u,i,0 olarak dtam8); i=i+1; }
+    blok_hmac_temizle(&c);
+    ver tamam(sonuc);
+}

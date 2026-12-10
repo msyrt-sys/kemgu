@@ -1012,6 +1012,21 @@ cd /diskler
 pwd
 ```
 
+### Şifreli bölümü açma
+
+`sifreli ac` bir KEMGU şifreli bölümünü açar. Yönetici, gizli parola
+istemini klavyeden yanıtlar. `nvme0p1` örnekteki aygıt ve bölüm numarasıdır.
+Parola PBKDF2-HMAC-SHA256 ile işlenir. HMAC bölüm başlığının bütünlüğünü
+doğrular. AES-128-XTS, bölümün 512 baytlık veri sektörlerinde gizlilik sağlar.
+Dosya sistemini açma işleminden sonra `bagla` ile bağlayın.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla ext2-rw nvme0p1 /mnt/gizli
+cat /mnt/gizli/giris.txt
+```
+
 ### Dosya kilitleri
 
 x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
@@ -1679,6 +1694,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ozet` | ozet sha256 veya ozet md5 dosya özetini gösterir. |
 | `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
 | `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
+| `sifreli` | sifreli ac &lt;bölüm&gt; bir KEMGU şifreli bölümünü gizli parola ile açar. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
