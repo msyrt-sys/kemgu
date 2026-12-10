@@ -1,0 +1,25 @@
+// [D-941] G53: kullanıcı YAPISINA başvuru tipinde değiştirilebilirlik yönü. `&K` → `&değişken K` GÜVENSİZ
+// ters yöndür (salt okunur başvurudan yazma izni üretir) → T001 (C). Self eskiden `&K`yi "?" sayıp susuyordu.
+// POZİTİF: `&değişken K` → `&K` daraltması (D-935) ve aynı yön geçerli kalmalı; generic `&T` ertelenir.
+yapı Kayit { genel x: tam32; }
+işlev yaz(k: &değişken Kayit) -> tam32 { k.x = 5; ver 0; }
+işlev oku(k: &Kayit) -> tam32 { ver k.x; }
+// NEGATİF: argüman konumunda ters yön.
+işlev ters_arg(k: &Kayit) -> tam32 { ver yaz(k); }
+// NEGATİF: annotasyonlu bildirimde ters yön.
+işlev ters_bildirim(k: &Kayit) -> tam32 {
+    değişken w: &değişken Kayit = k;
+    ver 0;
+}
+// POZİTİF: daraltma ve aynı yön.
+işlev dogru(k: &değişken Kayit) -> tam32 {
+    değişken r: &Kayit = k;
+    ver oku(k) + oku(r) + yaz(k);
+}
+// POZİTİF: generic parametre başvurusu ertelenir (D-378).
+işlev kimlik_ref<T>(v: &T) -> &T { ver v; }
+işlev main() -> tam32 {
+    değişken a: Kayit = Kayit { x: 1 };
+    değişken r: &Kayit = kimlik_ref(&a);
+    ver dogru(&değişken a) + oku(r);
+}
