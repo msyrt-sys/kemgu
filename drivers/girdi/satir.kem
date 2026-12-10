@@ -16,6 +16,11 @@ genel işlev satir_yeni() -> SatirDuzenleyici {
     değişken k: Dizi<tam32> = []; değişken g: Dizi<metin> = [];
     ver SatirDuzenleyici { kodlar: k, imlec: 0, gecmis: g, sinir: 16, konum: 0, kod_siniri: 256, taslak: "", arama:satir_arama_bos() };
 }
+genel işlev satir_iptal(d: &değişken SatirDuzenleyici) {
+    değişken bos: Dizi<tam32> = [];
+    d.kodlar=bos; d.imlec=0; d.konum=dizi_boyut(d.gecmis);
+    d.taslak=""; d.arama=satir_arama_bos();
+}
 genel işlev satir_metni(d: SatirDuzenleyici) -> metin { ver utf8_kodla(d.kodlar); }
 genel işlev satir_ariyor(d: SatirDuzenleyici) -> mantıksal { ver d.arama.imlec>=0; }
 genel işlev satir_arama_ekrani(d: SatirDuzenleyici) -> Dizi<tam32> {

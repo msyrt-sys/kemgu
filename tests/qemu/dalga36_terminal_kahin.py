@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import sys
 
 from dalga33_pencere_kahin import (bekle, boot, derle, dugme, ekran, fare_olayi,
@@ -29,8 +30,10 @@ def kos(w):
     derleyici = os.environ['SUREC_KAHIN_DERLEYICI']
     masa = w / 'masaustu.elf'
     tarih = w / 'tarih.elf'
+    kaynak = w / 'tarih.kem'
+    shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', kaynak)
     derle(derleyici, os.environ.get('DALGA36_TERMINAL_KAYNAK', 'test/kullanici/masaustu.kem'), masa)
-    derle(derleyici, 'tests/drivers/ekran/dalga36_terminal_konuk.kem', tarih)
+    derle(derleyici, kaynak, tarih)
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masa.read_bytes(), 'tarih.elf': tarih.read_bytes()})
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)

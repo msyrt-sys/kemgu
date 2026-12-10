@@ -148,3 +148,17 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Sabotajda masaüstü glifleri tek renge zorlandı. Her iki derleyicide
   `usb0p2/` camgöbeği piksel karşılaştırması düştü. Kayıtlar
   `build/dalga36/masaustu-son-5.log` ve `build/dalga36/masa-9-sabotaj-*.log`.
+
+## 10. Terminal klavyesi
+
+- PS/2 ve USB HID'nin ortak Türkçe Q olayları çocuk sürecin standart
+  girdisine UTF-8, Ctrl denetim baytları ve standart VT kaçışları olarak
+  iletilir. Girdi borusu dolduğunda masaüstü olay döngüsü çalışmaya devam eder.
+- İki derleyici ve iki QEMU klavyesi, QMP ile üretilen Türkçe harfler,
+  AltGr, Ctrl+C/D/Z/L, oklar, Home/End, Page Up/Down, F1–F12 ve diğer
+  temel tuşların 112 baytını GOP ızgarasında doğruladı. Pano ve geçmiş
+  kapısı da değişiklikten sonra iki derleyicide geçti.
+- Sabotajda küçük harflerin denetim baytı bir arttırıldı. İki derleyicide
+  Ctrl+C için beklenen `03` karşılaştırması düştü. Kayıtlar
+  `build/dalga36/tus-2.log`, `build/dalga36/tus-sabotaj.log` ve
+  `build/dalga36/tus-terminal-regresyon.log`.

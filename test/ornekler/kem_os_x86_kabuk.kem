@@ -1668,6 +1668,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
         i=i+1;
     }
     ksv_fdleri_birak(b);
+    b.olay_maskesi=0;
     eğer b.degisti { ver ksv_esitle(b); }
     ver 0;
 }

@@ -1413,6 +1413,12 @@ satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
 ayrı bir kopyalama panosu kullanır.
 
+PS/2 ve USB klavyelerde Türkçe Q kullanılır. AltGr ile `@ # { } [ ] \ | ~`
+yazılabilir. Penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
+Ctrl+L denetim baytı olarak iletilir. Ok tuşları, Home, End, Page Up,
+Page Down ve F1–F12 standart terminal dizilerini gönderir. Program
+çalışırken Ctrl+Shift+Esc masaüstünden çıkış kısayoludur.
+
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu terminal
