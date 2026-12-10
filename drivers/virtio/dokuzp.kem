@@ -231,3 +231,92 @@ genel işlev p9_liste(s: &değişken P9Oturum, yol: metin, sinir: tam32) -> sonu
         } }
     } }
 }
+
+yapı P9Ust { fid: tam64; ad: metin; }
+işlev p9_ust(s: &değişken P9Oturum, yol: metin) -> sonuç<P9Ust,metin> {
+    eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
+        değişken adet: tam32=dizi_boyut(adlar);
+        eğer adet==0 { ver hata("9p kok dizin islemi"); }
+        değişken ad: metin=dizi_al(adlar,adet-1);
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(ad) { eğer metin_bayt(ad,i)==0 { ver hata("9p gecersiz yol"); } i=i+1; }
+        değişken ust: Dizi<metin> = [];
+        i=0;
+        iken i<adet-1 { dizi_ekle(ust,dizi_al(adlar,i)); i=i+1; }
+        eşleş p9_yuru_adlar(s,ust) { hata(e) => { ver hata(e); } tamam(fid) => {
+            ver tamam(P9Ust {fid:fid,ad:ad});
+        } }
+    } }
+}
+
+işlev p9_sonlandir(s: &değişken P9Oturum, fid: tam64, r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    değişken kapat: sonuç<mantıksal,metin> = p9_birak(s,fid);
+    eşleş r { hata(e) => { ver hata(e); } tamam(v) => { ver kapat; } }
+}
+işlev p9_yaz_fid(s: &değişken P9Oturum, fid: tam64, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken konum: tam32=0;
+    değişken toplam: tam32=dizi_boyut(veri);
+    iken konum<toplam {
+        değişken adet: tam32=toplam-konum;
+        eğer adet>s.boy-23 { adet=s.boy-23; }
+        değişken b: Dizi<dtam8> = p9_fid_istek(118,23+adet,fid);
+        yaz_le64(b,11,konum olarak tam64);
+        yaz_le32(b,19,adet olarak tam64);
+        değişken i: tam32=0;
+        iken i<adet { dizi_yaz(b,23+i,dizi_al(veri,konum+i)); i=i+1; }
+        eşleş p9_cagir(s,b) { hata(e) => { ver hata(e); } tamam(r) => {
+            eğer dizi_boyut(r)!=11 { ver hata("9p yazim yaniti"); }
+            değişken yazilan: tam64=oku_le32(r,7);
+            eğer yazilan==0 veya yazilan>(adet olarak tam64) { ver hata("9p yazilan bayt sayisi"); }
+            konum=konum+(yazilan olarak tam32);
+        } }
+    }
+    ver tamam(doğru);
+}
+genel işlev p9_yaz(s: &değişken P9Oturum, yol: metin, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eşleş p9_ust(s,yol) { hata(e) => { ver hata(e); } tamam(ust) => {
+        değişken ad_boyu: tam32=metin_uzunluk(ust.ad);
+        değişken b: Dizi<dtam8> = p9_fid_istek(14,25+ad_boyu,ust.fid);
+        p9_metin(b,11,ust.ad);
+        // O_WRONLY | O_CREAT | O_TRUNC, 0644; birincil grup sunucudan gelir.
+        yaz_le32(b,13+ad_boyu,577);
+        yaz_le32(b,17+ad_boyu,420);
+        yaz_le32(b,21+ad_boyu,P9_AD_YOK);
+        eşleş p9_cagir(s,b) {
+            hata(e) => { ver p9_sonlandir(s,ust.fid,hata(e)); }
+            tamam(r) => {
+                eğer dizi_boyut(r)!=24 { ver p9_sonlandir(s,ust.fid,hata("9p olusturma yaniti")); }
+                değişken sonuc: sonuç<mantıksal,metin> = p9_yaz_fid(s,ust.fid,veri);
+                ver p9_sonlandir(s,ust.fid,sonuc);
+            }
+        }
+    } }
+}
+genel işlev p9_sil(s: &değişken P9Oturum, yol: metin) -> sonuç<mantıksal,metin> {
+    eşleş p9_ust(s,yol) { hata(e) => { ver hata(e); } tamam(ust) => {
+        değişken b: Dizi<dtam8> = p9_fid_istek(76,17+metin_uzunluk(ust.ad),ust.fid);
+        p9_metin(b,11,ust.ad);
+        değişken sonuc: sonuç<mantıksal,metin> = p9_bos_yanit(s,b);
+        ver p9_sonlandir(s,ust.fid,sonuc);
+    } }
+}
+işlev p9_adi_degistir(s: &değişken P9Oturum, kaynak: P9Ust, hedef: P9Ust) -> sonuç<mantıksal,metin> {
+    değişken ikinci: tam32=metin_uzunluk(kaynak.ad)+13;
+    değişken b: Dizi<dtam8> = p9_fid_istek(74,ikinci+6+metin_uzunluk(hedef.ad),kaynak.fid);
+    p9_metin(b,11,kaynak.ad);
+    yaz_le32(b,ikinci,hedef.fid);
+    p9_metin(b,ikinci+4,hedef.ad);
+    değişken sonuc: sonuç<mantıksal,metin> = p9_bos_yanit(s,b);
+    ver p9_sonlandir(s,hedef.fid,sonuc);
+}
+genel işlev p9_tasi(s: &değişken P9Oturum, yol: metin, yeni: metin) -> sonuç<mantıksal,metin> {
+    eşleş p9_ust(s,yol) { hata(e) => { ver hata(e); } tamam(kaynak) => {
+        eşleş p9_ust(s,yeni) {
+            hata(e) => { ver p9_sonlandir(s,kaynak.fid,hata(e)); }
+            tamam(hedef) => {
+                değişken sonuc: sonuç<mantıksal,metin> = p9_adi_degistir(s,kaynak,hedef);
+                ver p9_sonlandir(s,kaynak.fid,sonuc);
+            }
+        }
+    } }
+}

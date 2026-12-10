@@ -59,7 +59,7 @@ kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_c
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz };
-kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste };
+kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
@@ -2419,9 +2419,25 @@ işlev kd_9p_yolu(yol: metin) -> mantıksal {
     ver bm_esit(yol,"/paylasim") veya (metin_uzunluk(yol)>9 ve bm_esit(metin_kes(yol,0,10),"/paylasim/"));
 }
 
-işlev kd_9p_oku(d: &değişken KabukDisk, s: &değişken P9Oturum, cmd: metin, yol: metin) -> sonuç<mantıksal,metin> {
-    değişken alt: metin="/";
-    eğer metin_uzunluk(yol)>9 { alt=metin_kes(yol,9,metin_uzunluk(yol)-9); }
+işlev kd_9p_alt(yol: metin) -> metin {
+    eğer metin_uzunluk(yol)==9 { ver "/"; }
+    ver metin_kes(yol,9,metin_uzunluk(yol)-9);
+}
+işlev kd_9p_komut(d: &değişken KabukDisk, s: &değişken P9Oturum, cmd: metin, yol: metin, son: metin) -> sonuç<mantıksal,metin> {
+    değişken alt: metin=kd_9p_alt(yol);
+    eğer bm_esit(cmd,"yaz") {
+        değişken b: Dizi<dtam8> = [];
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(son) { dizi_ekle(b,metin_bayt(son,i) olarak dtam8); i=i+1; }
+        ver p9_yaz(s,alt,b);
+    }
+    eğer bm_esit(cmd,"sil") { ver p9_sil(s,alt); }
+    eğer bm_esit(cmd,"mv") {
+        eşleş kd_mutlak(d.cwd,son) { hata(e) => { ver hata(e); } tamam(hedef) => {
+            eğer değil kd_9p_yolu(hedef) { ver hata("9p farkli baglama noktasi"); }
+            ver p9_tasi(s,alt,kd_9p_alt(hedef));
+        } }
+    }
     eğer bm_esit(cmd,"ls") veya bm_esit(cmd,"cd") {
         eşleş p9_liste(s,alt,4096) { hata(e) => { ver hata(e); } tamam(xs) => {
             eğer bm_esit(cmd,"cd") { d.cwd=yol; }
@@ -2429,7 +2445,7 @@ işlev kd_9p_oku(d: &değişken KabukDisk, s: &değişken P9Oturum, cmd: metin, 
             ver tamam(doğru);
         } }
     }
-    eğer değil bm_esit(cmd,"cat") { ver hata("9p salt okunur"); }
+    eğer değil bm_esit(cmd,"cat") { ver hata("9p islemi desteklenmiyor"); }
     eşleş p9_oku(s,alt,1048576) { hata(e) => { ver hata(e); } tamam(b) => {
         değişken i: tam32=0;
         iken i<dizi_boyut(b) { ekran_cift_bayt(oku_u8(b,i)); i=i+1; }
@@ -7223,13 +7239,13 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             eğer kd_9p_yolu(y) {
                 eğer d.uid!=0 { ver hata("EACCES"); }
                 değişken s: P9Oturum=o;
-                değişken sonuc: sonuç<mantıksal,metin> = kd_9p_oku(d,&değişken s,cmd,y);
+                değişken sonuc: sonuç<mantıksal,metin> = kd_9p_komut(d,&değişken s,cmd,y,son);
                 d.paylasim=değer(s);
                 ver sonuc;
             }
             eğer bm_esit(cmd,"cp") veya bm_esit(cmd,"mv") {
                 eşleş kd_mutlak(d.cwd,son) { hata(e) => { ver hata(e); } tamam(h) => {
-                    eğer kd_9p_yolu(h) { ver hata("9p salt okunur"); }
+                    eğer kd_9p_yolu(h) { ver hata("9p farkli baglama noktasi"); }
                 } }
             }
         } }

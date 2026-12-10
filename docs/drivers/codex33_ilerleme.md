@@ -18,3 +18,16 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   Kayıt `build/d33-1-sabotaj.log`.
 - Derleme ölçümü imaj onarımı içe aktarımı ayrılınca 358.052 KiB ile
   360.816 KiB sınırının altında geçti. T045 973 dosyada 0 ihlal saydı.
+
+## 2. 9P yazma, oluşturma, silme ve yeniden adlandırma
+
+- `yaz` dosyayı oluşturur veya kısaltıp yeni baytları yazar. `mv` aynı
+  paylaşım içinde, `sil` dosya üzerinde çalışır. Konak salt okunur bağda
+  yazmayı reddeder. Kökün silinmesi ve bağlar arası taşıma reddedilir.
+- İki ayrı QEMU konuğunda konak kâhini ilk yazımı, kısaltmayı, alt dizine
+  taşınan dosyanın baytlarını, silindikten sonraki durumu ve salt okunur
+  paylaşımın korunmasını doğruladı. Kayıt `build/d33-2-qemu.log`.
+- Sabotajda yazılan baytlar sıfırlandı. Her iki kâhin ilk konak bayt
+  karşılaştırmasında durdu. Kaynak geri alındı. Kayıt `build/d33-2-sabotaj.log`.
+- Derleme kapısı öz derleyicide 359.160 KiB ile geçti.
+  Kayıt `build/d33-2-olcum.log`.
