@@ -33,6 +33,19 @@ drivers_test: calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pan
 .PHONY: test-drivers lint
 test-drivers: drivers_test
 
+.PHONY: calistir_dalga36_seri _calistir_dalga36_seri calistir_dalga36_seri_birim
+test-drivers: calistir_dalga36_seri_birim
+
+calistir_dalga36_seri_birim:
+	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/girdi/seri_tus_test.kem
+
+calistir_dalga36_seri:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_seri
+
+_calistir_dalga36_seri: $(X86_KAHIN_ON) calistir_dalga36_seri_birim
+	@bash tests/drivers/uart/dalga36_seri_harness.sh
+
 lint:
 	@git diff --check
 	@git diff --cached --check

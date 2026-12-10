@@ -113,12 +113,24 @@ işlev kgun_ilet(metin_: metin,duzey: tam32) {
 // 16550 karalama yazmacı (0x3FF) ilk kullanımda iki desenle sınanır; yoksa port hiç yoklanmaz/yazılmaz.
 // QEMU 16550 karalama yazmacını uygular → seri çıktı DEĞİŞMEZ. 0 = bilinmiyor, 1 = var, 2 = yok.
 küresel değişken kem_uart_durum: tam32 = 0;
+küresel değişken kem_uart_port: tam32 = 1016;
+çıplak işlev kem_uart_efi(bilgi: tam64) {
+    değişken p: *tam64=(bilgi+320) olarak *tam64;
+    değişken port: tam64=*p;
+    eğer port!=kem_uart_port olarak tam64 ve (port==1016 veya port==760 veya port==1000 veya port==744) {
+        kem_uart_port=port olarak tam32;
+        kem_uart_durum=0;
+    }
+}
 çıplak işlev kem_uart_var() -> mantıksal {
     eğer kem_uart_durum == 0 {
-        kem_port_yaz8(1023, 90 olarak dtam8);
-        değişken a: tam32 = kem_port_oku8(1023) olarak tam32;
-        kem_port_yaz8(1023, 165 olarak dtam8);
-        değişken b: tam32 = kem_port_oku8(1023) olarak tam32;
+        değişken karalama: dtam16=(kem_uart_port+7) olarak dtam16;
+        değişken eski: dtam8=kem_port_oku8(karalama);
+        kem_port_yaz8(karalama, 90 olarak dtam8);
+        değişken a: tam32 = kem_port_oku8(karalama) olarak tam32;
+        kem_port_yaz8(karalama, 165 olarak dtam8);
+        değişken b: tam32 = kem_port_oku8(karalama) olarak tam32;
+        kem_port_yaz8(karalama, eski);
         eğer a == 90 ve b == 165 { kem_uart_durum = 1; } değilse { kem_uart_durum = 2; }
     }
     ver kem_uart_durum == 1;
@@ -144,24 +156,38 @@ addq $$128,%rsp"#
                 bozulan("~{memory}") bozulan("~{cc}") }
         }
     }
+    kem_uart_ham_yaz(b);
+}
+çıplak işlev kem_uart_ham_yaz(b: tam32) {
     eğer değil kem_uart_var() { ver; }
     değişken deneme: tam32 = 0;
     iken deneme < 100000 {
-        değişken lsr: tam32 = kem_port_oku8(1021) olarak tam32;
+        değişken lsr: tam32 = kem_port_oku8((kem_uart_port+5) olarak dtam16) olarak tam32;
         // THRE set → yoklamayı BİTİR (döngüden çık), yazma AŞAĞIDA yapılır.
         // ⚠ Burada `ver;` YAZMA: işlev yazmadan döner, mesaj SESSİZCE kaybolur
         // (tur 3 üretiminde öyleydi; calistir_kem_os_x86 Kanıt 5 yakaladı).
         eğer (lsr & 32) != 0 { deneme = 100000; }
         değilse { deneme = deneme + 1; }
     }
-    kem_port_yaz8(1016, b olarak dtam8);
+    kem_port_yaz8(kem_uart_port olarak dtam16, b olarak dtam8);
+}
+
+// Kaydı değiştirmeden en son tam satırları yaz; her çağrı en çok 1024 bayt.
+çıplak işlev kem_uart_son_gunluk() {
+    eğer kgun_adres==0 veya değil kem_uart_var() { ver; }
+    değişken ilk: tam64=0;
+    eğer kgun_adet>1024 {
+        ilk=kgun_adet-1024;
+        iken ilk<kgun_adet ve kgun_oku(ilk-1)!=10 { ilk=ilk+1; }
+    }
+    iken ilk<kgun_adet { kem_uart_ham_yaz(kgun_oku(ilk)); ilk=ilk+1; }
 }
 
 // [D-706] UART alma kancaları (kis_satir_oku, kem_gorev_cekirdek.kem). 16550: LSR (0x3FD =
 // 1021) bit0 = alınacak veri hazır; veri 0x3F8 (1016). arm64 ikizi kem_mmu.kem (PL011 RXFE).
 çıplak işlev kis_rx_hazir() -> tam32 {
     eğer değil kem_uart_var() { ver 0; }   // [D-866] COM1 yok: LSR 0xFF'te "veri hazır" sahte 1 olurdu
-    eğer ((kem_port_oku8(1021) olarak tam32) & 1) != 0 { ver 1; }
+    eğer ((kem_port_oku8((kem_uart_port+5) olarak dtam16) olarak tam32) & 1) != 0 { ver 1; }
     ver 0;
 }
-çıplak işlev kis_rx_oku() -> tam32 { ver kem_port_oku8(1016) olarak tam32; }
+çıplak işlev kis_rx_oku() -> tam32 { ver kem_port_oku8(kem_uart_port olarak dtam16) olarak tam32; }

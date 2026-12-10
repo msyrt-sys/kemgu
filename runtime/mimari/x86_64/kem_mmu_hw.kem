@@ -594,6 +594,7 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
     değişken i: tam32 = 0; değişken n: tam32 = metin_uzunluk(m);
     iken i < n { kem_uart_bayt(metin_bayt(m,i) olarak tam32); i=i+1; }
     kem_uart_bayt(10);
+    kem_uart_son_gunluk();
     iken doğru { kdl_idle(); }
 }
 

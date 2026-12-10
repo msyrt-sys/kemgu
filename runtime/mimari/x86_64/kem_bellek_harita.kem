@@ -288,6 +288,7 @@ işlev pat_gop_tablo(d: &değişken CerceveAyirici, adres: tam64) -> sonuç<tam6
 }
 küresel değişken pat_olcum_acik: mantıksal = yanlış;
 işlev pat_gop_kur(d: &değişken CerceveAyirici, b: UefiBilgi) -> sonuç<mantıksal,metin> {
+ eğer dizi_al(b.alan,3)==0 ve dizi_al(b.alan,4)==0 { ver tamam(yanlış); }
  eğer değil pat_destekli() { bm_yaz("GOP PAT destegi yok"); ver tamam(yanlış); }
  eşleş gop_denetle(b) { hata(e) => { ver hata(e); } tamam(v) => {} }
  değişken fb: tam64 = dizi_al(b.alan,3); değişken son: tam64 = fb+dizi_al(b.alan,4);
