@@ -1,0 +1,16 @@
+// [D-938] bölge_bu(): çağıran işlevin bölge işaretçisi (ρ_ref). Normal işlevde boş DEĞİL; çıplak işlevde
+// bölge yok → null. İki farklı işlev farklı ρ alabilir ama aynı işlevin iki çağrısı aynı ρ'yu görür.
+çıplak işlev ciplak_bolge() -> tam64 { değişken r: *tam8 = bölge_bu(); güvensiz { ver r olarak tam64; } }
+işlev bolge_adr() -> tam64 { değişken r: *tam8 = bölge_bu(); güvensiz { ver r olarak tam64; } }
+işlev ayni_mi() -> mantıksal {
+    değişken a: *tam8 = bölge_bu();
+    değişken b: *tam8 = bölge_bu();
+    güvensiz { ver (a olarak tam64) == (b olarak tam64); }
+}
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    eğer ciplak_bolge() == 0 { t = t + 20; }
+    eğer bolge_adr() != 0 { t = t + 20; }
+    eğer ayni_mi() { t = t + 2; }
+    ver t;
+}
