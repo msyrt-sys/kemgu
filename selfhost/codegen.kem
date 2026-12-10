@@ -20790,26 +20790,49 @@ işlev kullan_bag_adi(p: &değişken Ayr, c: tam32) -> metin {
 // tablolarını taşıyordu → modül gövdesindeki her tanı kaçıyordu (ölçüldü: C T001, self OK). Her modül TAZE bir
 // Ayr'de `alt_modul` kipinde denetlenir (kendi içe aktarmaları yalnız ad için yüklenir; yükleme tanıları ana
 // koşuda zaten basıldı) ve tanıları modül dosyası konumlarıyla, yükleme sırasıyla eklenir.
+// [D-943] G52: modül başına denetim BÖLGE-KAPALI bir işlevde (yalnız `metin` parametre, skaler dönüş) → modülün
+// taze Ayr'ı dönüşte toplu serbest. Ölçüldü (kabuk çekirdeği, ~100 modül): eski yolda her modülün Ayr'ı tip kapısı
+// bitene kadar canlıydı, modul_govdeleri_denetle 98 → 214 MB (tepe). Tanı yoksa (olağan durum) iş biter; tanı varsa
+// eski yol tanıları p'ye taşımak için modülü YENİDEN denetler (tanı dizgileri mp bölgesinde — kopyalanmadan
+// serbest bırakılamaz).
+işlev modul_govde_tani_say(ic: metin, diz: metin, ay: metin) -> tam32 {
+    değişken mp: Ayr = ayr_olustur(ic);
+    mp.alt_modul = 1;
+    mp.ay_dizin = ay;
+    mp.giris_dizin = diz;
+    lex_et(&değişken mp);
+    değişken mk: tam32 = parse_program(&değişken mp);
+    eğer dizi_boyut(mp.ph_kod) != 0 { ver 0; }
+    kontrol_program(&değişken mp, mk);
+    ver dizi_boyut(mp.th_kod);
+}
 işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(p.mg_ic) {
-        değişken mp: Ayr = ayr_olustur(dizi_al(p.mg_ic, i));
-        mp.alt_modul = 1;
-        mp.ay_dizin = p.ay_dizin;
-        mp.giris_dizin = dizi_al(p.mg_diz, i);
-        lex_et(&değişken mp);
-        değişken mk: tam32 = parse_program(&değişken mp);
-        eğer dizi_boyut(mp.ph_kod) == 0 {
-            kontrol_program(&değişken mp, mk);
-            değişken j: tam32 = 0;
-            iken j < dizi_boyut(mp.th_kod) {
-                dizi_ekle(p.th_kod, dizi_al(mp.th_kod, j));
-                dizi_ekle(p.th_sat, dizi_al(mp.th_sat, j));
-                dizi_ekle(p.th_sut, dizi_al(mp.th_sut, j));
-                j = j + 1;
-            }
+        eğer modul_govde_tani_say(dizi_al(p.mg_ic, i), dizi_al(p.mg_diz, i), p.ay_dizin) > 0 {
+            modul_govde_tanilari_tasi(p, i);
         }
         i = i + 1;
+    }
+    ver 0;
+}
+// Tanılı modül: tanıları p'ye taşı (eski yol; dizgiler mp bölgesinde kalır, p ile yaşar).
+işlev modul_govde_tanilari_tasi(p: &değişken Ayr, i: tam32) -> tam32 {
+    değişken mp: Ayr = ayr_olustur(dizi_al(p.mg_ic, i));
+    mp.alt_modul = 1;
+    mp.ay_dizin = p.ay_dizin;
+    mp.giris_dizin = dizi_al(p.mg_diz, i);
+    lex_et(&değişken mp);
+    değişken mk: tam32 = parse_program(&değişken mp);
+    eğer dizi_boyut(mp.ph_kod) == 0 {
+        kontrol_program(&değişken mp, mk);
+        değişken j: tam32 = 0;
+        iken j < dizi_boyut(mp.th_kod) {
+            dizi_ekle(p.th_kod, dizi_al(mp.th_kod, j));
+            dizi_ekle(p.th_sat, dizi_al(mp.th_sat, j));
+            dizi_ekle(p.th_sut, dizi_al(mp.th_sut, j));
+            j = j + 1;
+        }
     }
     ver 0;
 }
