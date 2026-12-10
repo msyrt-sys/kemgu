@@ -23,3 +23,13 @@ Daha büyük statik dosyalar kimlik kodlamasıyla akıtılır.
 - KVM ve TCG ölçümlerinin konak CPU yüküne bağlı örneği 10. bölümün
   ara takım kaydında. Konak sakinleştiğinde ARM SMP kapısı üç
   yalıtık koşumda 75–125 Hz bandında kaldı.
+
+## İlerlemeli JPEG
+
+ÖLÇÜLDÜ — Pillow 67×45, 4:2:0, 2.616 bayt, SOF2 ve on SOS
+işaretli bir resmi başarıyla açtı. C ve self-host QEMU konukları
+aynı dosyayı `HATA JPEG ilerlemeli JPEG` ile reddetti ve 2 döndürdü.
+Mevcut çözücü temel JPEG taramasını işler. İlerlemeli JPEG için
+katsayıların taramalar arasında saklanması, kademeli AC/DC
+iyileştirmesi ve taramalar arasında Huffman tablolarının takibi
+gerekiyor. Ölçüm `build/d34-ek5-qemu.log`.

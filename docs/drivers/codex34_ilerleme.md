@@ -346,3 +346,13 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Negatif sütun rengi değiştirildiğinde iki piksel kâhini de
   negatif alanı kaybetti. Kayıtlar `build/d34-ek4-qemu.log` ve
   `build/d34-ek4-hazir-sabotaj.log`.
+
+## Ek 5. İlerlemeli JPEG ölçümü
+
+- Pillow 67×45 piksel, 4:2:0, SOF2 işaretli, 2.616 baytlık ve on
+  taramalı bir JPEG yazıp açtı. İki x86_64 QEMU konuğu
+  `HATA JPEG ilerlemeli JPEG` ve süreç kodu 2 verdi.
+- İlerlemeli çözücü eklenmedi. Kâhin bu tanı genel kare hatasına
+  çevrildiğinde iki turda da kırmızı oldu. Ayrıntılar bulgular
+  dosyasında. Kayıtlar `build/d34-ek5-qemu.log` ve
+  `build/d34-ek5-hazir-sabotaj.log`.
