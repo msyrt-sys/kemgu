@@ -1127,6 +1127,7 @@ işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: man
 
 
 işlev ks_vektor_ad(v: tam64) -> metin {
+    eğer v==KSV_KULLANICI1 { ver "kullanici1"; }
     eğer v == 15 { ver "sonlandir"; } eğer v == 0 { ver "#DE"; } eğer v == 6 { ver "#UD"; }
     eğer v == 7 { ver "#NM"; } eğer v == 13 { ver "#GP"; }
     eğer v == 14 { ver "#PF"; }
@@ -1372,6 +1373,11 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 yeni.disk=b.disk; yeni.ortam=ortam; yeni.x=b.x; yeni.h=b.h; yeni.tr=b.tr;
                 yeni.olay_konum=dizi_boyut(yeni.olaylar); yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
                 yeni.degisti=yanlış;
+                yeni.sinyal.bekleyen=0; yeni.sinyal.etkin=yanlış; yeni.sinyal.donuyor=yanlış;
+                dizi_yaz(yeni.sinyal.isleyiciler,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
+                dizi_yaz(yeni.sinyal.isleyiciler,KSV_SONLANDIR olarak tam32,0 olarak tam64);
+                dizi_yaz(yeni.sinyal.kosucular,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
+                dizi_yaz(yeni.sinyal.kosucular,KSV_SONLANDIR olarak tam32,0 olarak tam64);
                 dizi_yaz(p.baglamlar,i,yeni);
                 dizi_yaz(p.adlar,i,p.son_program.ad);
                 dizi_yaz(p.isler,i,0); dizi_yaz(p.duraklar,i,0);
@@ -1448,11 +1454,14 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     eğer b.degisti { ver ksv_esitle(b); }
     ver 0;
 }
-işlev ks_sonlandir(y: tam64,b: &değişken KsvBaglam) -> tam64 {
+işlev ks_sinyalle_sonlandir(y: tam64,b: &değişken KsvBaglam,kod: tam64) -> tam64 {
     değişken r: tam64 = kxs_baglam(y);
     güvensiz { eğer smp_cevrimici>1 ve değil kzs_iptal(y) { ver -16; } }
-    kxm_y64(r+KXS_DURUM_OFS,KXS_OLDURULDU); kxm_y64(r+KXS_VEKTOR_OFS,15);
+    kxm_y64(r+KXS_DURUM_OFS,KXS_OLDURULDU); kxm_y64(r+KXS_VEKTOR_OFS,kod);
     ver ks_birak(y,b);
+}
+işlev ks_sonlandir(y: tam64,b: &değişken KsvBaglam) -> tam64 {
+    ver ks_sinyalle_sonlandir(y,b,KSV_SONLANDIR);
 }
 işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64) -> sonuç<mantıksal,metin> {
     değişken once: tam32=kd_bagli_say(d);
@@ -1481,6 +1490,7 @@ işlev ks_duraklat_dene(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal) -
             ipi_yaz(q,ipi_oku(q)&(255^(1<<y)));
             ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
             ipi_yaz(m,0);
+            ipi_yaz(m+KZS_IPTAL,0);
             durum=KXS_HAZIR;
         }
         kxm_y64(r+KXS_DURUM_OFS,KXS_DURDU);
@@ -1499,6 +1509,72 @@ işlev ks_surdur(p: &değişken KsKabukSureci,y: tam64) {
     değişken i: tam32 = y olarak tam32;
     kxm_y64(kxs_baglam(y)+KXS_DURUM_OFS,dizi_al(p.duraklar,i));
     dizi_yaz(p.duraklar,i,0);
+}
+// Gözetmen kopyasını yalnız süreç işlemcide ve iş kuyruğunda değilken değiştir.
+işlev ks_sinyal_hazirla(y: tam64,b: &değişken KsvBaglam,cok: mantıksal) -> tam64 {
+    eğer cok ve ipi_oku(kzs_is(y))!=0 { ver 0; }
+    değişken r: tam64=kxs_baglam(y);
+    eğer b.sinyal.donuyor {
+        değişken i: tam32=0;
+        iken i<20 { kxm_y64(r+((i olarak tam64)*8),dizi_al(b.sinyal.yazi,i)); i=i+1; }
+        kxm_y64(r+KXS_DURUM_OFS,b.sinyal.durum); kxm_y64(r+KXS_OLAY_OFS,b.sinyal.olay);
+        b.olay_maskesi=b.sinyal.maske; b.son_tik=b.sinyal.son_tik; b.bekleme_kurulu=b.sinyal.bekleme_kurulu;
+        b.sinyal.etkin=yanlış; b.sinyal.donuyor=yanlış;
+    }
+    eğer b.sinyal.bekleyen==0 veya b.sinyal.etkin { ver 0; }
+    değişken kod: tam64=KSV_KULLANICI1;
+    eğer (b.sinyal.bekleyen&(1<<KSV_SONLANDIR))!=0 { kod=KSV_SONLANDIR; }
+    b.sinyal.bekleyen=b.sinyal.bekleyen^(1<<kod);
+    değişken isleyici: tam64=dizi_al(b.sinyal.isleyiciler,kod olarak tam32);
+    değişken kosucu: tam64=dizi_al(b.sinyal.kosucular,kod olarak tam32);
+    değişken yer: KxsYer=kxs_yer(kxm_o64(r+256));
+    // SysV kırmızı bölgesini koru ve işlev girişindeki yığını hizala.
+    değişken rsp: tam64=((kxm_o64(r+144)-128)&(-16))-8;
+    eğer isleyici==0 veya rsp<yer.yigin veya rsp>=yer.ust { ver kod; }
+    değişken i: tam32=0;
+    iken i<20 { dizi_yaz(b.sinyal.yazi,i,kxm_o64(r+((i olarak tam64)*8))); i=i+1; }
+    b.sinyal.durum=kxm_o64(r+KXS_DURUM_OFS); b.sinyal.olay=kxm_o64(r+KXS_OLAY_OFS);
+    b.sinyal.maske=b.olay_maskesi; b.sinyal.son_tik=b.son_tik; b.sinyal.bekleme_kurulu=b.bekleme_kurulu;
+    b.bekleme_kurulu=yanlış;
+    // RDX, yalın işleyici için boş kapanış ortamıdır.
+    kxm_y64(r+72,kod); kxm_y64(r+80,isleyici); kxm_y64(r+88,0);
+    kxm_y64(r+120,kosucu); kxm_y64(r+136,kxm_o64(r+136)&(-1025)); kxm_y64(r+144,rsp);
+    kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR);
+    b.sinyal.etkin=doğru;
+    ver 0;
+}
+işlev ks_sinyal_komut(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=kd_bosluk(arg);
+    değişken secenek: metin=kd_bas(arg,n);
+    değişken y: tam64=ks_pid_arg(kd_kalan(arg,n));
+    eğer y<0 veya ks_bitti(ks_durum(y)) { ver hata("pid bulunamadi"); }
+    eğer kxm_o64(kxs_baglam(y)+KXS_EBEVEYN_OFS)!=0 { ver hata("kabuk cocugu degil"); }
+    değişken i: tam32=y olarak tam32;
+    değişken cok: mantıksal=yanlış;
+    güvensiz { cok=smp_cevrimici>1; }
+    eğer bm_esit(secenek,"-DURDUR") {
+        eğer ks_durum(y)!=KXS_DURDU {
+            dizi_yaz(p.duraklar,i,-1);
+            eğer değil ks_duraklat_dene(p,y,cok) ve cok { kzs_sinyal_iste(y); }
+        }
+        ver tamam(doğru);
+    }
+    eğer bm_esit(secenek,"-SURDUR") {
+        eğer dizi_al(p.duraklar,i)== -1 { dizi_yaz(p.duraklar,i,0); }
+        ks_surdur(p,y); ver tamam(doğru);
+    }
+    değişken kod: tam64=KSV_KULLANICI1;
+    eğer bm_esit(secenek,"-SONLANDIR") { kod=KSV_SONLANDIR; }
+    değilse eğer değil bm_esit(secenek,"-KULLANICI1") { ver hata("oldur sinyal <pid>"); }
+    değişken b: KsvBaglam=dizi_al(p.baglamlar,i);
+    eğer dizi_al(b.sinyal.isleyiciler,kod olarak tam32)==0 {
+        eğer ks_sinyalle_sonlandir(y,&değişken b,kod)<0 { ver hata("surec dosya esitleme hatasi"); }
+    } değilse {
+        b.sinyal.bekleyen=b.sinyal.bekleyen|(1<<kod);
+        eğer cok { kzs_sinyal_iste(y); }
+    }
+    dizi_yaz(p.baglamlar,i,b);
+    ver tamam(doğru);
 }
 işlev ks_arka_bitti(p: &değişken KsKabukSureci,y: tam64) {
     değişken i: tam32 = y olarak tam32;
@@ -1547,6 +1623,14 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     dizi_yaz(p.baglamlar,i,b);
                 }
                 eğer ks_duraklat_dene(p,y,cok) { ver doğru; }
+                eğer b.sinyal.bekleyen!=0 veya b.sinyal.donuyor {
+                    değişken sinyal: tam64=ks_sinyal_hazirla(y,&değişken b,cok);
+                    eğer sinyal!=0 {
+                        ks_sinyalle_sonlandir(y,&değişken b,sinyal); ks_arka_bitti(p,y);
+                        dizi_yaz(p.baglamlar,i,b); ver doğru;
+                    }
+                    dizi_yaz(p.baglamlar,i,b);
+                }
                 ks_uyandir(y,&b);
                 eğer cok ve ks_durum(y)==KXS_HAZIR { kzs_hazirla(y); }
                 eğer (değil cok ve ks_durum(y)==KXS_HAZIR) veya (cok ve ipi_oku(kzs_is(y))==3) {
@@ -6653,6 +6737,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer metin_uzunluk(arg)>0 { ver hata("isler arguman almaz"); }
         ks_isleri_yaz(p); ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"oldur") { ver ks_sinyal_komut(p,arg); }
     eğer bm_esit(cmd,"bekle") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan")
          veya bm_esit(cmd,"on") veya bm_esit(cmd,"arka") {
         değişken on: mantıksal = bm_esit(cmd,"onplan") veya bm_esit(cmd,"on");
@@ -7211,7 +7296,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
             }
             dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,kilitler:dosya_kilitleri,
-                x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:[],olay_konum:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
+                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:[],olay_konum:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
         }
         dizi_ekle(p.adlar,""); dizi_ekle(p.isler,0); dizi_ekle(p.duraklar,0); y=y+1;
     }

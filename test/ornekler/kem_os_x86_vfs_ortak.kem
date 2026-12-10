@@ -1,6 +1,10 @@
 // Yalnız kullanıcı komutu süresince canlıdır. Kabuk disk tablosunu paylaşır,
 // konum ve çalışma dizini süreç kopyasındadır.
 sabit KX_SIS_KILITLE: tam64 = 95;
+sabit KX_SIS_SINYAL_KAYDET: tam64 = 96;
+sabit KX_SIS_SINYAL_DON: tam64 = 97;
+sabit KSV_KULLANICI1: tam64 = 10;
+sabit KSV_SONLANDIR: tam64 = 15;
 sabit KX_SIS_SOKET: tam64 = 74;
 sabit KX_SIS_BAGLA: tam64 = 75;
 sabit KX_SIS_BAGLAN_DINLE: tam64 = 76;
@@ -53,9 +57,15 @@ sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
 sabit KSV_STDERR_ESLE: tam32 = -8;
 sabit KSV_STDERR_KONSOL: tam32 = -9;
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; }
+yapı KsvSinyal {
+    isleyiciler: Dizi<tam64>; kosucular: Dizi<tam64>; bekleyen: tam64;
+    etkin: mantıksal; donuyor: mantıksal; yazi: Dizi<tam64>;
+    durum: tam64; olay: tam64; maske: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
+}
 yapı KsvBaglam {
     disk: KabukDisk; fds: Dizi<KsvFd>; ortam: Dizi<metin>; kabuk_cwd: metin; degisti: mantıksal;
     kilitler: Dizi<DosyaKilidi>;
+    sinyal: KsvSinyal;
     x: XhciDurum; xb: tam64; klavye_indeksi: tam32; h: HidKlavye; tr: KlavyeDurumu;
     hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
 }
@@ -1219,8 +1229,40 @@ işlev ksv_kilitle(b: &değişken KsvBaglam,fd: tam64,kip: tam64) -> tam64 {
     }
 }
 
+işlev ksv_sinyal_yeni() -> KsvSinyal {
+    değişken yazi: Dizi<tam64> = dizi_olustur(20);
+    değişken isleyiciler: Dizi<tam64> = dizi_olustur(16);
+    değişken kosucular: Dizi<tam64> = dizi_olustur(16);
+    değişken i: tam32=0;
+    iken i<20 { dizi_ekle(yazi,0 olarak tam64); i=i+1; }
+    i=0;
+    iken i<16 { dizi_ekle(isleyiciler,0 olarak tam64); dizi_ekle(kosucular,0 olarak tam64); i=i+1; }
+    ver KsvSinyal {isleyiciler:isleyiciler,kosucular:kosucular,bekleyen:0,etkin:yanlış,donuyor:yanlış,
+        yazi:yazi,durum:0,olay:0,maske:0,son_tik:-1,bekleme_kurulu:yanlış};
+}
+işlev ksv_yurutulebilir(adr: tam64) -> mantıksal {
+    eğer değil kxs_aralik(adr,1,yanlış) { ver yanlış; }
+    güvensiz { ver (kxm_o64(kxs_pt+((adr-kxs_alt)/4096)*8)>>63)==0; }
+}
+işlev ksv_sinyal_kaydet(b: &değişken KsvBaglam,kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 {
+    eğer kod!=KSV_KULLANICI1 ve kod!=KSV_SONLANDIR { ver -22; }
+    eğer isleyici!=0 veya kosucu!=0 {
+        eğer değil ksv_yurutulebilir(isleyici) veya değil ksv_yurutulebilir(kosucu) { ver -14; }
+    }
+    değişken i: tam32=kod olarak tam32;
+    dizi_yaz(b.sinyal.isleyiciler,i,isleyici); dizi_yaz(b.sinyal.kosucular,i,kosucu);
+    ver 0;
+}
+işlev ksv_sinyal_don(b: &değişken KsvBaglam) -> tam64 {
+    eğer değil b.sinyal.etkin { ver -22; }
+    b.sinyal.donuyor=doğru;
+    ver kxs_beklet(KXS_HAZIR,0,-1);
+}
+
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
+    eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
+    eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
     eğer num == KX_SIS_PAKET_HEDEF { ver ksv_paket_hedef(b,a,c); }
     eğer num == KX_SIS_DOSYA_AKIS { ver ksa_islem(b,a,c,d); }
     eğer num == KX_SIS_AG_KAYIT { ver sk_ag_kayit(a,c,d); }

@@ -75,6 +75,8 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 93 | yakinlik_ayarla | 1 | İşlemci numarası | Çağıran sürecin sonraki dilimini bu işlemciye bağlar. −1 bağı kaldırır. Başarıda 0, aralık dışı numarada −22. | x86_64 |
 | 94 | islemci_kayit | 3 | İşlemci, tampon, boy | 64 bayt yazar ve 0 döner. Boy 64'ten küçükse veya işlemci geçersizse −22, aralık yazılamıyorsa −14. | x86_64 |
 | 95 | kilitle | 2 | Dosya tanıtıcısı, kip | 0 bırakır, 1 paylaşımlı kilit alır, 2 özel kilit alır. Başarıda 0, başka bir süreçle çakışmada −11 döner. | x86_64 |
+| 96 | sinyal_kaydet | 3 | Sinyal, işleyici, koşucu | 10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler. | x86_64 |
+| 97 | sinyal_don | 0 | — | İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner. | x86_64 |
 
 IPv6 TCP bağlantısı için üçüncü argüman `65536 | port` biçimindedir.
 İkinci argüman, kullanıcı alanında 16 baytlık bir adresin işaretçisidir.
@@ -171,7 +173,16 @@ APIC kimliği, LAPIC tıkı, bu işlemcide çalıştırılan farklı PID sayıs�
 tık yüzdesi, başka kuyruktan çalınan dilim sayısı, çalışan PID ve hazır süreç
 sayısıdır. PID sıfırsa o anda kullanıcı süreci yoktur. Bir süreç başka bir işlemcide
 devam edebileceğinden iki bağımsız çağrı arasındaki işlemci numarası değişebilir.
-96–99 sonraki genişletmelere ayrılmıştır.
+98–99 sonraki genişletmelere ayrılmıştır.
+
+`sinyal_kaydol` adlandırılmış bir KEMGU işlevini işleyici
+olarak alır. İşleyici ve koşucu yürütülebilir kullanıcı
+sayfalarında olmalıdır. Geçersiz sinyal −22, geçersiz
+adres −14 döndürür. Aynı türün bekleyen sinyalleri
+birleşir ve işleyici çalışırken yeni çağrı ertelenir.
+İşleyici eşzamansız çalıştığı için kesilen kodla paylaşılan
+ayırıcı ve diğer yeniden girilemeyen kitaplık yordamlarını
+kullanmayın.
 
 Dosya kilitleri danışmalıdır. Süreçler çakışmayı `kilitle` çağrısıyla
 denetler. FAT32 dizin kaydı ve ext inode numarası, aynı dosyanın farklı

@@ -1,0 +1,28 @@
+küresel değişken kullanici_sinyali: tam64=0;
+
+işlev yakala(kod: tam64) -> tam64 {
+    güvensiz { kullanici_sinyali=kullanici_sinyali+1; }
+    // Kesilen kodun ayırıcısını kullanmadan sabit satırı yaz.
+    değişken satir: metin="SINYAL HATA";
+    eğer kod==10 { satir="SINYAL 10"; }
+    eğer kod==15 { satir="SINYAL 15"; }
+    sis_metin(satir); sis_bayt_yaz(1,10);
+    ver 0;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken kod: tam64=10;
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"sonlandir") { kod=15; }
+    eğer sinyal_kaydol(19,yakala)!= -22 veya sis_sinyal_kaydet(kod,1,2)!= -14 { ver 2; }
+    eğer sis_sinyal_don()!= -22 veya sinyal_kaydol(kod,yakala)!=0 { ver 3; }
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"varsayilan") ve sis_sinyal_kaydet(kod,0,0)!=0 { ver 4; }
+    kag_satir("SINYAL HAZIR");
+    // Kâhin sinyali, süreç bir sistem çağrısı yapmadan işlemciyi kullanırken yollar.
+    güvensiz {
+        iken kullanici_sinyali==0 { satıriçi_asm { mimari:x86_64 şablon:r#"pause"# bozulan("~{memory}") } }
+    }
+    kag_satir("SINYAL DONDU");
+    eğer kod==15 { ver 0; }
+    iken doğru { sis_uyu(30000); }
+    ver 0;
+}

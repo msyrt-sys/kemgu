@@ -48,6 +48,7 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"fsck",aciklama:"fsck [--onar] <bağlama noktası> FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"top",aciklama:"top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sonlandir",aciklama:"sonlandir <pid|%N> süreci veya arka plan işini durdurur."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"oldur",aciklama:"oldur -<sinyal> <pid> kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86)."});
     dizi_ekle(xs,KbYardimKaydi {ad:"sonuc",aciklama:"sonuc en son toplanan çıkış kodunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"temizle",aciklama:"temizle konsol ekranını siler."});
     dizi_ekle(xs,KbYardimKaydi {ad:"yardim",aciklama:"yardim <komut> komutun kullanımını gösterir."});

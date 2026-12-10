@@ -191,6 +191,25 @@ bekle 1
 Örnekteki PID 1, kapı konuğunun ilk sürecidir. Kendi
 oturumunuzda `baslat` çıktısındaki PID'yi kullanın.
 
+x86'da `oldur`, kabuktan başlatılan bir sürece sinyal
+gönderir. `DURDUR` süreci askıya alır ve `ps` durumunu
+`durdu` olarak gösterir. `SURDUR` onu sürdürür.
+`SONLANDIR` varsayılan olarak 143, `KULLANICI1` 138
+çıkış kodu üretir. Süreç iki sinyal için işleyici
+kaydedebilir. Askıdayken gelen işleyici çağrısı, süreç
+sürdürülünce çalışır. `sinyal.elf` kâhin uygulaması
+bu örnekte KULLANICI1'i yakalar.
+
+```text
+sinyal &
+oldur -DURDUR 1
+ps
+oldur -KULLANICI1 1
+oldur -SURDUR 1
+oldur -SONLANDIR 1
+bekle 1
+```
+
 ## x86 ekran ve klavye
 
 USB fare tekerleği kabuk çıktısını üç satır kaydırır.
@@ -1350,6 +1369,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
+| `oldur` | oldur -&lt;sinyal&gt; &lt;pid&gt; kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86). |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |

@@ -553,6 +553,7 @@ sabit KZS_VEKTOR:tam64=32;
 sabit KZS_HATA:tam64=40;
 sabit KZS_CR2:tam64=48;
 sabit KZS_IPTAL:tam64=56;
+sabit KZS_KULLANICI_SINYALI:tam64=2;
 // BKL sıra 10; kuyruk maskesinin her biti sekiz süreç yuvasından biridir.
 // Süreç ömrü BSP'de yönetilir. AP yalnız atanan kullanıcı çerçevesini yürütür.
 sabit SMP_IS_CAL: mantıksal = doğru;
@@ -675,6 +676,15 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     }
     ver doğru;
 }
+// AP, sinyal bekleyen bir süreci sonraki zaman diliminde BSP'ye bırakır.
+çıplak işlev kzs_sinyal_iste(y:tam64) {
+    değişken f:tam64=kilit_al_kesmesiz(kzs_kilit());
+    değişken m:tam64=kzs_is(y);
+    eğer ipi_oku(m)==1 veya ipi_oku(m)==2 {
+        ipi_yaz(m+KZS_IPTAL,ipi_oku(m+KZS_IPTAL)|KZS_KULLANICI_SINYALI);
+    }
+    kilit_birak_kesmesiz(kzs_kilit(),f);
+}
 // Kullanıcı yazmaçlarını AP'den alan BSP yalnız sistem çağrısının süresince
 // süreç köküne geçer. Dosya tanımlayıcıları, sürücüler ve süreç tablosu tek yazarlıdır.
 çıplak işlev kzs_hizmet(y: tam64) {
@@ -682,7 +692,13 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken m:tam64=kzs_is(y);
     değişken f:tam64=kilit_al_kesmesiz(kzs_kilit());
     değişken v:tam64=ipi_oku(m+KZS_VEKTOR);
-    eğer ipi_oku(m+KZS_IPTAL)!=0 { v=15; }
+    değişken istek:tam64=ipi_oku(m+KZS_IPTAL);
+    ipi_yaz(m+KZS_IPTAL,0);
+    eğer (istek&1)!=0 { v=15; }
+    eğer (v==48 veya v==49) ve (istek&KZS_KULLANICI_SINYALI)!=0 {
+        kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR);
+        ipi_yaz(m,0); kilit_birak_kesmesiz(kzs_kilit(),f); ver;
+    }
     eğer v!=128 {
         kxm_y64(r+KXS_DURUM_OFS,KXS_OLDURULDU);
         kxm_y64(r+KXS_VEKTOR_OFS,v);

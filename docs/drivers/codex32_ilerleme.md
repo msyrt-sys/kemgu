@@ -123,3 +123,21 @@
 - Unicode eşlemesi kaldırılınca birim kapısı Kiril adında çıkış 1
   verdi. Kaynak geri alındı. Altı FAT32 birim kapısı iki derleyicide
   ve ortak kodu içeren ARM açılışı geçti.
+
+## 7. x86 süreç sinyalleri
+
+- `oldur` dört sinyal alır. `ps` askı durumunu gösterir.
+  Süreç SONLANDIR ve KULLANICI1 için işleyici kaydeder.
+  Çekirdek kesilen yazmaçları ve bekleme durumunu saklar,
+  işleyici bitince geri yükler. Çok çekirdekte çalışan
+  sürecin çerçevesi zaman dilimi sonunda BSP'ye gelir.
+- C ve öz derleyiciyle tek çekirdekli iş denetimi ve dört
+  çekirdekli canlı QEMU sınamaları geçti. CPU döngüsüne
+  teslim, askıda erteleme, 143 ve 138 varsayılan çıkışları,
+  kayıt hataları, bilinmeyen sinyal ve kapanmış PID doğrulandı.
+  ABI kapısı 62 çağrı, köprü 203 test ve T045 sıfır ihlal.
+- Sinyal numarası aktarımı sıfırlanınca iki QEMU kâhini
+  `SINYAL HATA` ile kırmızı oldu. Kaynak geri alındı.
+  Ham kayıtlar `build/d32-7-is.log`, `build/d32-7-smp.log` ve
+  `build/d32-7-sabotaj.log`. Öz derleyici kabuk tepe RSS
+  ölçümü 357.400 KiB ve 314.210 IR satırı.
