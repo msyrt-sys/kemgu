@@ -331,6 +331,24 @@ seri yaz Merhaba seri
 seri oku
 ```
 
+### Dosya izleme
+
+x86'da `izle yol` bir dosyayı veya dizinin doğrudan girişlerini izlemeye
+başlar. Oluşturma, yazma, silme ve taşıma olayları oluş sırasıyla tutulur.
+`izle oku` kuyruğu boşaltır. 32 olaydan sonra gelenler `IZLE KAYIP` olarak
+sayılır. `izle durdur` izlemeyi bitirir.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_izle_kahin.py -->
+```text
+mkdir /ev/olay
+izle /ev/olay
+yaz /ev/olay/ilk.txt bir
+mv /ev/olay/ilk.txt /ev/olay/son.txt
+sil /ev/olay/son.txt
+izle oku
+izle durdur
+```
+
 ## Yerel ağ ve HTTP
 
 `ag dns` önbellekteki IPv4 adresini ve saniye cinsinden kalan
@@ -2022,6 +2040,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur (x86). |
 | `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır (x86). |
+| `izle` | izle &lt;yol&gt; dosyayı veya dizinin doğrudan girişlerini izler. izle oku olay kuyruğunu boşaltır, izle durdur izlemeyi bitirir (x86). |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |

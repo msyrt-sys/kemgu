@@ -1724,6 +1724,7 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
         eşleş ksa_dosya(&değişken b.disk,f.yol,f.akis+4096,kxm_o64(f.akis+16),doğru) {
             hata(e)=>{ver ksv_hata(e);} tamam(v)=>{}
         }
+        ki_tek(&b.disk,"YAZ",f.yol);
         güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
         ksa_birak(f.akis); f.akis=0; dizi_yaz(b.fds,fd olarak tam32,f); ver 0;
     }

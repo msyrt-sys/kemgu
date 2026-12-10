@@ -109,3 +109,15 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Sağlama toplamının bir biti değişince iki konuk da uzun adla dizine
   ulaşamadı. Kaynak geri alındı. Kayıtlar `build/dalga35-lfn-son.log`,
   `build/dalga35-lfn-birim.log` ve `build/dalga35-sabotaj-6.log`.
+
+## 7. Dosya izleme kuyruğu
+
+- `izle yol` tek bir dosyayı veya dizinin doğrudan girişlerini izler.
+  Başarılı mutasyonlar ve kullanıcı sürecinin yazıları 32 olaylık FIFO
+  kuyruğuna eklenir. `izle oku` olayları ve taşma sayısını döndürür.
+- İki derleyicide oluşturma → yazma → yeniden adlandırma → silme sırası,
+  başarısız silme, izleme dışındaki yollar, tek dosya ve 34 yazıdan
+  sonra 32 kayıt ile iki kayıp doğrulandı. `fsck.fat` rc=0.
+- Sabotajda taşıma olayı `YAZ` olarak bildirilince iki kâhin de FIFO
+  çıktısını reddetti. Kılavuz, yardım ve örnek kapısı güncellendi.
+  Kayıtlar `build/dalga35-izle-son.log` ve `build/dalga35-sabotaj-7.log`.

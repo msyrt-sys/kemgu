@@ -1,0 +1,13 @@
+// Tek tanıtıcıya, her biri ayrı bir YAZ olayı üretmesi gereken çağrılar.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 1; }
+    değişken adet: tam64=kag_sayi(sis_argv(argv,2),64);
+    değişken fd: tam64=sis_ac(sis_argv(argv,1),1);
+    eğer adet<1 veya fd<0 { ver 2; }
+    değişken i: tam64=0;
+    iken i<adet {
+        eğer sis_bayt_yaz(fd,65)!=1 { ver 3; }
+        i=i+1;
+    }
+    ver sis_kapat(fd);
+}

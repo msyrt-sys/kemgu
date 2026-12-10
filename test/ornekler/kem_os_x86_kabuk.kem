@@ -1067,13 +1067,123 @@ işlev kd_ext2_buyuk_yaz(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext
         ver kv_ext2_bitis(d,y,k,r);
     } }
 }
-işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+// Kuyruk ham alandadır: üreten sistem çağrısının bölgesi olaydan önce biter.
+sabit KI_YUVA: tam64 = 8208;
+sabit KI_ADET: tam64 = 32;
+küresel değişken ki_alan: tam64 = 0;
+küresel değişken ki_indeks: tam32 = 0;
+küresel değişken ki_uid: tam32 = 0;
+küresel değişken ki_dizin: mantıksal = yanlış;
+küresel değişken ki_harf_duyarli: mantıksal = yanlış;
+küresel değişken ki_bas: tam64 = 0;
+küresel değişken ki_dolu: tam64 = 0;
+küresel değişken ki_kayip: tam64 = 0;
+
+çıplak işlev ki_kopyala(adres: tam64,s: metin,boy: tam64) {
+    güvensiz {
+        değişken p: *tam64 = (&s) olarak *tam64;
+        memcpy(adres olarak *tam8,(*p) olarak *tam8,boy+1);
+    }
+}
+işlev ki_dahil(y: KabukYol) -> mantıksal {
+    güvensiz {
+        eğer ki_alan==0 veya y.indeks!=ki_indeks { ver yanlış; }
+        değişken yol: metin = ksv_metin(ki_alan);
+        eğer metin_esit(y.yol,yol) veya (değil ki_harf_duyarli ve yol_bilesen_esit(y.yol,yol)) { ver doğru; }
+        eğer değil ki_dizin { ver yanlış; }
+        değişken i: tam32 = metin_uzunluk(y.yol)-1;
+        iken i>0 ve metin_bayt(y.yol,i)!=47 { i=i-1; }
+        eğer i==0 { ver metin_esit(yol,"/"); }
+        değişken ust: metin = metin_kes(y.yol,0,i);
+        ver metin_esit(yol,ust) veya (değil ki_harf_duyarli ve yol_bilesen_esit(yol,ust));
+    }
+}
+işlev ki_yol(d: &KabukDisk,y: KabukYol) -> metin {
+    güvensiz {
+        eğer kv_ev_sira!=0 ve y.indeks==kv_ev_sira-1 { ver kd_alt_yol("/ev",metin_kes(y.yol,1,metin_uzunluk(y.yol)-1)); }
+        eğer y.indeks==d.kok { ver y.yol; }
+        değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
+        ver kd_alt_yol(k.kayit.ad,metin_kes(y.yol,1,metin_uzunluk(y.yol)-1));
+    }
+}
+işlev ki_olay(d: &KabukDisk,tur: metin,y: KabukYol,hedef: KabukYol) {
+    güvensiz {
+        eğer değil ki_dahil(y) ve değil ki_dahil(hedef) { ver; }
+        değişken satir: metin = metin_birlestir(metin_birlestir(tur," "),ki_yol(d,y));
+        eğer hedef.indeks>=0 { satir=metin_birlestir(metin_birlestir(satir," -> "),ki_yol(d,hedef)); }
+        değişken boy: tam64 = metin_uzunluk(satir) olarak tam64;
+        eğer ki_dolu==KI_ADET veya boy>=KI_YUVA { ki_kayip=ki_kayip+1; ver; }
+        değişken yer: tam64 = ki_alan+4096+((ki_bas+ki_dolu)%KI_ADET)*KI_YUVA;
+        ki_kopyala(yer,satir,boy);
+        ki_dolu=ki_dolu+1;
+    }
+}
+işlev ki_tek(d: &KabukDisk,tur: metin,y: KabukYol) {
+    ki_olay(d,tur,y,KabukYol {indeks:-1,yol:""});
+}
+işlev ki_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer bm_esit(arg,"oku") veya bm_esit(arg,"durdur") {
+            eğer ki_alan==0 veya ki_uid!=d.uid { ver hata("dosya izlemesi yok"); }
+            eğer bm_esit(arg,"durdur") { free(ki_alan olarak *tam8); ki_alan=0; ver tamam(doğru); }
+            iken ki_dolu>0 {
+                ekran_cift_yaz(ksv_metin(ki_alan+4096+ki_bas*KI_YUVA));
+                ki_bas=(ki_bas+1)%KI_ADET; ki_dolu=ki_dolu-1;
+            }
+            eğer ki_kayip>0 { ekran_cift_yaz(kd_tamsayi("IZLE KAYIP",ki_kayip)); ki_kayip=0; }
+            ver tamam(doğru);
+        }
+    }
+    eğer metin_uzunluk(arg)==0 { ver hata("izle <yol>|oku|durdur"); }
+    eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(mutlak) => {
+        eşleş kd_yol(d,mutlak) { hata(e) => { ver hata(e); } tamam(y) => {
+            değişken dizin: mantıksal = yanlış;
+            eşleş kd_yol_bilgisi(d,y) {
+                hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+                tamam(g) => {
+                    dizin=g.dizin_mi;
+                    değişken maske: tam32=4;
+                    eğer dizin { maske=5; }
+                    eşleş kv_yol_izin(d,y,maske) { hata(e) => { ver hata(e); } tamam(v) => {} }
+                }
+            }
+            değişken boy: tam64=metin_uzunluk(y.yol) olarak tam64;
+            eğer boy>=4096 { ver hata("izleme yolu uzun"); }
+            değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+            güvensiz {
+                eğer ki_alan==0 { ki_alan=malloc(4096+KI_ADET*KI_YUVA) olarak tam64; }
+                eğer ki_alan==0 { ver hata("izleme bellegi yok"); }
+                ki_kopyala(ki_alan,y.yol,boy);
+                ki_indeks=y.indeks; ki_uid=d.uid; ki_dizin=dizin;
+                eşleş k.ext2 { hiç => { ki_harf_duyarli=yanlış; } değer(s) => { ki_harf_duyarli=doğru; } }
+                ki_bas=0; ki_dolu=0; ki_kayip=0;
+            }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev kd_mutasyon_ham(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     eşleş k.ext2 { değer(s) => { ver kd_ext2_islem(d,y,k,s,islem); } hiç => { } }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(v) => {
         değişken f: FatSektor = v;
         ver kd_yaz(d,y,&değişken f,islem);
     } }
+}
+işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    eşleş kd_mutasyon_ham(d,y,islem) {
+        hata(e) => { ver hata(e); }
+        tamam(v) => {
+            eşleş islem {
+                FatYazIslem::Yaz(b) => { ki_tek(d,"OLUSTUR",y); }
+                FatYazIslem::DizinOlustur => { ki_tek(d,"OLUSTUR",y); }
+                FatYazIslem::Degistir(b) => { ki_tek(d,"YAZ",y); }
+                _ => { ki_tek(d,"SIL",y); }
+            }
+            ver tamam(v);
+        }
+    }
 }
 işlev kd_icerik(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,metin> {
     ver kv_tum(d,y,65536);
@@ -1126,7 +1236,7 @@ işlev kd_buyuk_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) ->
     }
 }
 
-işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_kopyala_ham(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
     eğer src.indeks == dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
     eğer tasi ve src.indeks==dst.indeks {
         değişken k: KabukBag = dizi_al(d.baglar,src.indeks);
@@ -1149,11 +1259,20 @@ işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: man
         eğer değil tasi ve uefi_mi() ve bm_esit(e,"dosya siniri") { ver kd_buyuk_kopyala(d,src,dst); }
         ver hata(e);
     } tamam(b) => {
-        eşleş kd_mutasyon(d,dst,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eğer değil tasi { ver kd_mutasyon(d,dst,FatYazIslem::Yaz(b)); }
+        eşleş kd_mutasyon_ham(d,dst,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { } }
     } }
     // Önce hedef kalıcı. Silme başarısızsa kaynak ve kopya birlikte kalabilir.
-    eğer tasi { ver kd_mutasyon(d,src,FatYazIslem::DosyaSil); }
-    ver tamam(doğru);
+    eşleş kd_mutasyon_ham(d,src,FatYazIslem::DosyaSil) {
+        hata(e) => { ki_tek(d,"OLUSTUR",dst); ver hata(e); }
+        tamam(v) => { ver tamam(v); }
+    }
+}
+işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş kd_kopyala_ham(d,src,dst,tasi) {
+        hata(e) => { ver hata(e); }
+        tamam(v) => { eğer tasi { ki_olay(d,"YENIDEN_ADLANDIR",src,dst); } ver tamam(v); }
+    }
 }
 
 
@@ -7551,6 +7670,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"find") veya (bm_esit(cmd,"bul") ve kd_bul_dosya_mi(arg)) { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }
     eğer bm_esit(cmd,"du") { ver kd_du(d,arg); }
+    eğer bm_esit(cmd,"izle") { ver ki_komut(d,arg); }
     değişken renkli: mantıksal=yanlış;
     eğer bm_esit(cmd,"ls") {
         değişken yer: tam32=kd_bosluk(arg);

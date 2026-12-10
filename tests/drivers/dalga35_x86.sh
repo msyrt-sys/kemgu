@@ -9,21 +9,24 @@ senaryo=${1:?Dalga 35 kâhini gerekli}
 shift
 case "$senaryo" in
     dns|lfn) programlar=() ;;
+    izle) programlar=(izleyaz) ;;
     bag) programlar=(echo) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
 esac
 
 tur() (
-    local derleyici=$1 w program
+    local derleyici=$1 w program kaynak
     shift
     w=$(calisma_ac "build/d35-$senaryo")
     calisma_izle "$w"
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
     for program in "${programlar[@]}"; do
+        kaynak="test/kullanici/$program.kem"
+        if [[ $program == izleyaz ]]; then kaynak=tests/qemu/dalga35_izle_konuk.kem; fi
         python3 tests/qemu/surec_elf.py "$w/$program.elf" \
-            --kaynak "test/kullanici/$program.kem" --derleyici "$derleyici"
+            --kaynak "$kaynak" --derleyici "$derleyici"
     done
     python3 "tests/qemu/dalga35_${senaryo}_kahin.py" "$w" "$@"
 )
