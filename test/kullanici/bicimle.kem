@@ -1,0 +1,30 @@
+kullan drivers::uygulama::bicim::{ bicim_ayir, bicim_metin };
+
+işlev bicim_cikti(fd: tam64,s: metin) -> mantıksal {
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    ver kag_hepsini_yaz(fd,sis_metin_adres(s),n)==n;
+}
+işlev bicim_hata(s: metin) -> tam64 {
+    bicim_cikti(2,metin_birlestir(metin_birlestir("HATA ",s),kod_metin(10)));
+    ver 2;
+}
+işlev bicim_yurut(xs: Dizi<metin>) -> tam64 {
+    eğer dizi_boyut(xs)==0 { ver bicim_hata("bicimle --metin <bicim> [deger...]"); }
+    değişken args: Dizi<metin> = [];
+    değişken i: tam32=1;
+    iken i<dizi_boyut(xs) { dizi_ekle(args,dizi_al(xs,i)); i=i+1; }
+    eşleş bicim_metin(dizi_al(xs,0),args) {
+        hata(e)=>{ver bicim_hata(e);}
+        tamam(v)=>{eğer bicim_cikti(1,v) { ver 0; } ver 4;}
+    }
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    eğer argc==3 ve kag_esit(sis_argv(argv,1),"--ham") {
+        eşleş bicim_ayir(sis_argv(argv,2)) { hata(e)=>{ver bicim_hata(e);} tamam(v)=>{ver bicim_yurut(v);} }
+    }
+    eğer argc>1 ve kag_esit(sis_argv(argv,1),"--metin") { i=2; }
+    değişken args: Dizi<metin> = [];
+    iken i<argc { dizi_ekle(args,sis_argv(argv,i)); i=i+1; }
+    ver bicim_yurut(args);
+}

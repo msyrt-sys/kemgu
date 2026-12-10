@@ -8,11 +8,11 @@
 // heap yerdi. Glif bitleri doğrudan MMIO'ya yazılır.
 // Gerçek PC yolu (yol haritası H4a, GOP/multiboot2 etiketi) çekirdeğin modu AYARLAMADIĞI
 // yoldur; o gün yalnız ekran_bga_ac'ın yerini alan bir açıcı gelir, çizim ortak kalır.
-kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
-kullan drivers::ekran::konsol::{ Konsol, konsol_kabuk_akisi, kirli_satirlar };
+kullan drivers::ekran::psf::{ PsfFont, glif_indeksi, psf_coz };
+kullan drivers::ekran::konsol::{ Konsol, konsol_kabuk_akisi, kirli_satirlar, KonsolHucre, konsol_yeni, konsol_alan_sil, konsol_imlec, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_tumu_kirli };
 kullan drivers::acilis::uefi::{ gop_renk };
 kullan drivers::ortak::bayt::{ oku_u8 };
-kullan drivers::ortak::utf8::{ utf8_coz, utf8_bayt_coz };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_bayt_coz, utf8_kodla };
 
 genel yapı Ekran { fb: tam64; mmio: tam64; adim: tam64; gen: tam32; yuk: tam32; kimlik: tam32; genel bicim: tam32; }
 
@@ -153,6 +153,15 @@ işlev ekran_cift_yaz(m: metin) {
     değişken n: tam32 = metin_uzunluk(m) olarak tam32;
     iken i < n { ekran_cift_bayt((metin_bayt(m, i) olarak tam32) & 255); i = i + 1; }
     ekran_cift_bayt(10);
+}
+işlev ekran_cift_renkli(m: metin,renk: tam32) {
+    güvensiz {
+        eğer renk>0 ve ekran_ikame_taban==0 {
+            ekran_ayna_bayt(27); ekran_ayna_bayt(91); ekran_ayna_bayt(51);
+            ekran_ayna_bayt(48+renk); ekran_ayna_bayt(109);
+        }
+    }
+    ekran_cift_yaz(m);
 }
 // Yalnız aynaya (seriye DEĞİL): kabuğun ekrana yankıladığı komut satırı. Seri çıktı
 // mevcut kâhinle birebir korunur.

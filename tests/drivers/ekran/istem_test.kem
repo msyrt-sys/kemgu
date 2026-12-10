@@ -1,0 +1,8 @@
+kullan drivers::ekran::istem::{ istem_bicim };
+
+işlev main() -> tam32 {
+    değişken s: metin=istem_bicim("İstem %u:%d:%t:%k %% %x%","ada","/ev/ağaç","01:02:03",42);
+    eğer değil metin_esit(s,"İstem ada:/ev/ağaç:01:02:03:42 % %x%") { ver 1; }
+    eğer değil metin_esit(istem_bicim("","ada","/","00:00:00",0),"") { ver 2; }
+    ver 0;
+}

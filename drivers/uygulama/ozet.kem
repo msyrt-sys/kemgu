@@ -1,13 +1,13 @@
 kullan drivers::ortak::bayt::{ oku_u8 };
 
 // Dosya özetleri için iki algoritmanın 64 baytlık blok dolgusu aynıdır.
-işlev ozet_bayt(b: Dizi<dtam8>,n: tam32,son: tam32,i: tam32,be: mantıksal) -> dtam32 {
+çıplak işlev ozet_bayt(b: Dizi<dtam8>,n: tam32,son: tam32,i: tam32,be: mantıksal,onek: tam32) -> dtam32 {
     eğer i<n { ver oku_u8(b,i) olarak dtam32; }
     eğer i==n { ver 128; }
     eğer i<son-8 { ver 0; }
     değişken h: tam32=i-(son-8);
     eğer be { h=7-h; }
-    değişken bit: tam64=(n olarak tam64)*8;
+    değişken bit: tam64=((n olarak tam64)+(onek olarak tam64))*8;
     ver ((bit>>(h*8))&255) olarak dtam32;
 }
 işlev ozet_heks(w: Dizi<dtam32>,be: mantıksal) -> metin {
@@ -24,9 +24,15 @@ işlev ozet_heks(w: Dizi<dtam32>,be: mantıksal) -> metin {
     }
     ver s;
 }
-işlev ozet_sag(x: dtam32,n: tam32) -> dtam32 { ver (x>>n)|(x<<(32-n)); }
+çıplak işlev ozet_sag(x: dtam32,n: tam32) -> dtam32 { ver (x>>n)|(x<<(32-n)); }
 
-genel işlev ozet_sha256(b: Dizi<dtam8>) -> metin {
+// Çalışma alanı, HMAC gibi ardışık özetlerde bir kez ayrılır.
+genel yapı OzetSha256 {
+    sabitler: Dizi<dtam32>;
+    program: Dizi<dtam32>;
+}
+
+genel işlev ozet_sha256_yeni() -> OzetSha256 {
     // FIPS 180-4 sabitleri, stdlib/kripto/karma.kem sha256_K ve sha256_H0 ile aynı.
     değişken k: Dizi<dtam32> = [
         0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5,
@@ -45,47 +51,68 @@ genel işlev ozet_sha256(b: Dizi<dtam8>) -> metin {
         0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
         0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208,
         0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2];
-    değişken h: Dizi<dtam32> = [0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
     değişken w: Dizi<dtam32> = dizi_olustur(64);
     değişken i: tam32=0; iken i<64 { dizi_ekle(w,0 olarak dtam32); i=i+1; }
+    ver OzetSha256 {sabitler:k,program:w};
+}
+
+genel işlev ozet_sha256_ilk() -> Dizi<dtam32> {
+    ver [0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
+}
+genel çıplak işlev ozet_sha256_temizle(alan: &OzetSha256) {
+    değişken i: tam32=0;
+    iken i<64 { dizi_yaz(alan.program,i,0 olarak dtam32); i=i+1; }
+}
+
+genel çıplak işlev ozet_sha256_blok(alan: &OzetSha256,h: Dizi<dtam32>,b: Dizi<dtam8>,n: tam32,
+    bas: tam32,son: tam32,onek: tam32) {
+    değişken k: Dizi<dtam32> = alan.sabitler;
+    değişken w: Dizi<dtam32> = alan.program;
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken j: tam32=0;
+        değişken x: dtam32=0;
+        iken j<4 { x=(x<<8)|ozet_bayt(b,n,son,bas+4*i+j,doğru,onek); j=j+1; }
+        dizi_yaz(w,i,x); i=i+1;
+    }
+    iken i<64 {
+        değişken u: dtam32=dizi_al(w,i-15); değişken v: dtam32=dizi_al(w,i-2);
+        değişken a: dtam32=ozet_sag(u,7)^ozet_sag(u,18)^(u>>3);
+        değişken c: dtam32=ozet_sag(v,17)^ozet_sag(v,19)^(v>>10);
+        dizi_yaz(w,i,dizi_al(w,i-16)+a+dizi_al(w,i-7)+c); i=i+1;
+    }
+    değişken a: dtam32=dizi_al(h,0); değişken c: dtam32=dizi_al(h,1);
+    değişken d: dtam32=dizi_al(h,2); değişken e: dtam32=dizi_al(h,3);
+    değişken f: dtam32=dizi_al(h,4); değişken g: dtam32=dizi_al(h,5);
+    değişken j: dtam32=dizi_al(h,6); değişken l: dtam32=dizi_al(h,7);
+    i=0;
+    iken i<64 {
+        değişken sag0: dtam32=ozet_sag(a,2)^ozet_sag(a,13)^ozet_sag(a,22);
+        değişken sag1: dtam32=ozet_sag(f,6)^ozet_sag(f,11)^ozet_sag(f,25);
+        değişken sec: dtam32=(f&g)|((f^4294967295)&j);
+        değişken cogunluk: dtam32=(a&c)^(a&d)^(c&d);
+        değişken t: dtam32=l+sag1+sec+dizi_al(k,i)+dizi_al(w,i);
+        l=j; j=g; g=f; f=e+t; e=d; d=c; c=a; a=t+sag0+cogunluk;
+        i=i+1;
+    }
+    dizi_yaz(h,0,dizi_al(h,0)+a); dizi_yaz(h,1,dizi_al(h,1)+c);
+    dizi_yaz(h,2,dizi_al(h,2)+d); dizi_yaz(h,3,dizi_al(h,3)+e);
+    dizi_yaz(h,4,dizi_al(h,4)+f); dizi_yaz(h,5,dizi_al(h,5)+g);
+    dizi_yaz(h,6,dizi_al(h,6)+j); dizi_yaz(h,7,dizi_al(h,7)+l);
+}
+
+genel işlev ozet_sha256_sozcuk(b: Dizi<dtam8>) -> Dizi<dtam32> {
+    değişken c: OzetSha256=ozet_sha256_yeni();
+    değişken h: Dizi<dtam32> = ozet_sha256_ilk();
     değişken n: tam32=dizi_boyut(b);
     değişken son: tam32=((n+72)/64)*64;
     değişken bas: tam32=0;
-    iken bas<son {
-        i=0;
-        iken i<16 {
-            değişken j: tam32=0;
-            değişken x: dtam32=0;
-            iken j<4 { x=(x<<8)|ozet_bayt(b,n,son,bas+4*i+j,doğru); j=j+1; }
-            dizi_yaz(w,i,x); i=i+1;
-        }
-        iken i<64 {
-            değişken u: dtam32=dizi_al(w,i-15); değişken v: dtam32=dizi_al(w,i-2);
-            değişken a: dtam32=ozet_sag(u,7)^ozet_sag(u,18)^(u>>3);
-            değişken c: dtam32=ozet_sag(v,17)^ozet_sag(v,19)^(v>>10);
-            dizi_yaz(w,i,dizi_al(w,i-16)+a+dizi_al(w,i-7)+c); i=i+1;
-        }
-        değişken a: dtam32=dizi_al(h,0); değişken c: dtam32=dizi_al(h,1);
-        değişken d: dtam32=dizi_al(h,2); değişken e: dtam32=dizi_al(h,3);
-        değişken f: dtam32=dizi_al(h,4); değişken g: dtam32=dizi_al(h,5);
-        değişken j: dtam32=dizi_al(h,6); değişken l: dtam32=dizi_al(h,7);
-        i=0;
-        iken i<64 {
-            değişken sag0: dtam32=ozet_sag(a,2)^ozet_sag(a,13)^ozet_sag(a,22);
-            değişken sag1: dtam32=ozet_sag(f,6)^ozet_sag(f,11)^ozet_sag(f,25);
-            değişken sec: dtam32=(f&g)|((f^4294967295)&j);
-            değişken cogunluk: dtam32=(a&c)^(a&d)^(c&d);
-            değişken t: dtam32=l+sag1+sec+dizi_al(k,i)+dizi_al(w,i);
-            l=j; j=g; g=f; f=e+t; e=d; d=c; c=a; a=t+sag0+cogunluk;
-            i=i+1;
-        }
-        dizi_yaz(h,0,dizi_al(h,0)+a); dizi_yaz(h,1,dizi_al(h,1)+c);
-        dizi_yaz(h,2,dizi_al(h,2)+d); dizi_yaz(h,3,dizi_al(h,3)+e);
-        dizi_yaz(h,4,dizi_al(h,4)+f); dizi_yaz(h,5,dizi_al(h,5)+g);
-        dizi_yaz(h,6,dizi_al(h,6)+j); dizi_yaz(h,7,dizi_al(h,7)+l);
-        bas=bas+64;
-    }
-    ver ozet_heks(h,doğru);
+    iken bas<son { ozet_sha256_blok(&c,h,b,n,bas,son,0); bas=bas+64; }
+    ver h;
+}
+
+genel işlev ozet_sha256(b: Dizi<dtam8>) -> metin {
+    ver ozet_heks(ozet_sha256_sozcuk(b),doğru);
 }
 
 genel işlev ozet_md5(b: Dizi<dtam8>) -> metin {
@@ -119,7 +146,7 @@ genel işlev ozet_md5(b: Dizi<dtam8>) -> metin {
         iken i<16 {
             değişken j: tam32=0;
             değişken x: dtam32=0;
-            iken j<4 { x=x|(ozet_bayt(b,n,son,bas+4*i+j,yanlış)<<(j*8)); j=j+1; }
+            iken j<4 { x=x|(ozet_bayt(b,n,son,bas+4*i+j,yanlış,0)<<(j*8)); j=j+1; }
             dizi_yaz(w,i,x); i=i+1;
         }
         değişken a: dtam32=dizi_al(h,0); değişken c: dtam32=dizi_al(h,1);

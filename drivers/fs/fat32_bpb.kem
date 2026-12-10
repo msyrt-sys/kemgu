@@ -59,3 +59,7 @@ genel işlev zincir(fat: Dizi<dtam8>, ilk: tam64, azami: tam32) -> sonuç<Dizi<t
     }
     ver hata("dongu");
 }
+// Konak imajı ve sektör sürücüsü aynı FSInfo imza denetimini kullanır.
+genel işlev fat32_fsinfo_imzali(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)>=512 ve oku_le32(b,0)==0x41615252 ve oku_le32(b,484)==0x61417272 ve oku_le32(b,508)==0xaa550000;
+}

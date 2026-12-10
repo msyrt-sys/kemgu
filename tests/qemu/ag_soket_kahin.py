@@ -37,6 +37,39 @@ def tcp_al(es, sec):
     raise TimeoutError('beklenen TCP olayı')
 
 
+def poll_iki_istemci(c, es):
+    konum = c.ser.stat().st_size
+    c.input('baslat soketdeney poll')
+    seri_bekle(c, konum, b'POLL DINLIYOR\n')
+    akislar = []
+    for sira, port in enumerate((22100, 22101), start=1):
+        seq = 1000 * sira
+        es.yolla(port, 9112, seq, 0, 2)
+        p, _ = tcp_al(es, lambda p, _: p.kaynak_port == 9112 and p.hedef_port == port and p.bayrak == 18)
+        assert p.onay == seq + 1, p
+        seq, ack = seq + 1, p.sira + 1
+        es.yolla(port, 9112, seq, ack, 16)
+        akislar.append((port, seq, ack))
+
+    seri_bekle(c, konum, b'POLL HAZIR\n')
+    seri_bekle(c, konum, b'POLL BORU P\n')
+    for i in (1, 0):
+        port, seq, ack = akislar[i]
+        beklenen = bytes([65 + i])
+        es.yolla(port, 9112, seq, ack, 24, beklenen)
+        p, veri = tcp_al(es, lambda p, v: p.kaynak_port == 9112 and p.hedef_port == port and v)
+        assert (p.sira, p.onay, veri) == (ack, seq + 1, beklenen), (p, veri)
+        es.yolla(port, 9112, seq + 1, ack + 1, 16)
+        if i == 1:
+            c.key('k', True)
+            c.key('k', False)
+            seri_bekle(c, konum, b'POLL KLAVYE K\n')
+
+    seri_bekle(c, konum, 'POLL BİTTİ\n'.encode())
+    seri_bekle(c, konum, b'cikis=0]')
+    print('✓ poll: tek süreç iki TCP istemcisini, boruyu ve klavyeyi bekledi')
+
+
 def kos(w):
     disk, nvme, sata = imajlar(w, {'soketdeney.elf': (w/'soketdeney.elf').read_bytes()})
     pcap = w/'soket.pcap'
@@ -126,6 +159,7 @@ def kos(w):
                     es.yolla(22000, 9110, 514, ack, 16)
             assert sonuc==b'Z'
             seri_bekle(c, konum, b'cikis=0]')
+            poll_iki_istemci(c, es)
             print('soket heap/boş çerçeve', once, (c.heap(), c.bos_cerceve()), flush=True)
             assert once[1] == c.bos_cerceve()
     with pcap.open('rb') as f:

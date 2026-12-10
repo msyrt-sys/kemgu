@@ -1,0 +1,82 @@
+kullan drivers::blok::aes_xts::{ XtsAnahtar, xts_anahtar, xts_bloklar };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::uygulama::ozet::{ ozet_sha256 };
+kullan drivers::blok::pbkdf2::{ pbkdf2_sha256 };
+
+işlev baytlar(s: metin) -> Dizi<dtam8> {
+    değişken sonuc: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(sonuc,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver sonuc;
+}
+işlev hex_deger(b: tam32) -> tam32 {
+    eğer b<58 { ver b-48; }
+    ver b-87;
+}
+işlev hex_bayt(s: metin) -> Dizi<dtam8> {
+    değişken sonuc: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken a: tam32=hex_deger(metin_bayt(s,i) olarak tam32);
+        değişken b: tam32=hex_deger(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(sonuc,((a<<4)|b) olarak dtam8);
+        i=i+2;
+    }
+    ver sonuc;
+}
+işlev es(b: Dizi<dtam8>,c: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(b)!=dizi_boyut(c) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { eğer dizi_al(b,i)!=dizi_al(c,i) { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+işlev vektor(k: &XtsAnahtar,lba: tam64,b: Dizi<dtam8>,oz: metin) -> tam32 {
+    eşleş xts_bloklar(k,lba,b,yanlış) {
+        hata(e)=>{ver 1;}
+        tamam(y)=>{
+            eğer değil metin_esit(ozet_sha256(y),oz) { ver 2; }
+            eşleş xts_bloklar(k,lba,y,doğru) {
+                hata(e)=>{ver 3;}
+                tamam(c)=>{eğer değil es(c,b) { ver 4; }}
+            }
+        }
+    }
+    ver 0;
+}
+işlev tuzla(p: Dizi<dtam8>,s: Dizi<dtam8>,tur: tam32,b: metin) -> mantıksal {
+    eşleş pbkdf2_sha256(p,s,tur) {
+        hata(e)=>{ver yanlış;}
+        tamam(v)=>{ver es(v,hex_bayt(b));}
+    }
+}
+işlev main() -> tam32 {
+    // IEEE 1619 XTS-AES-128 vektör 4. Birinci şifreli sektörün SHA-256 özeti
+    // ve ikinci konum için beklenen baytlar konakta OpenSSL ile ölçüldü.
+    değişken anahtar: Dizi<dtam8> = hex_bayt("2718281828459045235360287471352631415926535897932384626433832795");
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    değişken i: tam32=0;
+    iken i<512 { dizi_yaz(b,i,(i%256) olarak dtam8); i=i+1; }
+    eşleş xts_anahtar(anahtar) { hata(e)=>{ver 1;} tamam(k)=>{
+        değişken r: tam32=vektor(&k,0,b,"ebee4d64dd2395bb2d6a2d37a0a48ecb2bf4913cfc99d27c2214f2f4144715ea");
+        eğer r!=0 { ver 10+r; }
+        r=vektor(&k,4294967300,b,"2cc17a6322e899bfa1bf4ab81023de80d37dc5a488de987e5a85cf7189c5515b");
+        eğer r!=0 { ver 20+r; }
+        eşleş xts_bloklar(&k,-1,b,yanlış) { hata(e)=>{} tamam(v)=>{ver 5;} }
+        eşleş xts_bloklar(&k,0,bayt_sifir(513),yanlış) { hata(e)=>{} tamam(v)=>{ver 6;} }
+    } }
+    eşleş xts_anahtar(bayt_sifir(32)) { hata(e)=>{} tamam(v)=>{ver 7;} }
+    eşleş xts_anahtar(bayt_sifir(31)) { hata(e)=>{} tamam(v)=>{ver 8;} }
+    değişken p: Dizi<dtam8> = baytlar("password");
+    değişken s: Dizi<dtam8> = baytlar("salt");
+    eğer değil tuzla(p,s,1,"120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b") { ver 31; }
+    eğer değil tuzla(p,s,4096,"c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a") { ver 32; }
+    değişken uzun: Dizi<dtam8> = bayt_sifir(80);
+    değişken tuz: Dizi<dtam8> = bayt_sifir(64);
+    i=0;
+    iken i<80 { dizi_yaz(uzun,i,97 olarak dtam8); i=i+1; }
+    i=0;
+    iken i<64 { dizi_yaz(tuz,i,i olarak dtam8); i=i+1; }
+    eğer değil tuzla(uzun,tuz,3,"993d83a7dc614386cc58ee5729b275a4972292cae0a54e85785253a6c9746ed9") { ver 33; }
+    eşleş pbkdf2_sha256(p,s,0) { hata(e)=>{} tamam(v)=>{ver 34;} }
+    ver 0;
+}

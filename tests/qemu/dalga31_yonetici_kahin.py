@@ -24,6 +24,7 @@ def kos(w):
         c.run('yonetici cat /sistem/onay', b'onayli\n')
         c.run('yonetici cat /sistem/yok', b'HATA bulunamadi\n')
         c.run('yonetici kaynak /ev/betik', b'HATA yonetici komutu desteklenmiyor\n')
+        c.run('yonetici bicimle --metin %s veri', b'HATA yonetici komutu desteklenmiyor\n')
         c.run('cat /sistem/onay', b'HATA EACCES\n')
         c.run('kimlik', b'bora 1001 0\n')
     log = Fat(u[1].read()).get('/SISTEM/yonetici.log')

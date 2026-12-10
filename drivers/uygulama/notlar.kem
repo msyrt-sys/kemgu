@@ -1,0 +1,74 @@
+kullan drivers::uygulama::bul::{ bul_harf, satirda_bul };
+kullan drivers::ortak::utf8::{ utf8_coz };
+
+genel sabit NOT_SATIR_SINIRI: tam32=4096;
+genel yapı NotKaydi { genel baslik: metin; genel etiket: metin; genel icerik: metin; }
+
+işlev not_alan_gecerli(s: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=(metin_bayt(s,i) olarak tam32)&255;
+        eğer c<32 veya c==127 { ver yanlış; }
+        i=i+1;
+    }
+    ver n>0;
+}
+genel işlev not_gecerli(k: NotKaydi) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(k.baslik)+metin_uzunluk(k.etiket)+metin_uzunluk(k.icerik)+3;
+    ver n<=NOT_SATIR_SINIRI ve not_alan_gecerli(k.baslik) ve not_alan_gecerli(k.etiket) ve not_alan_gecerli(k.icerik);
+}
+genel işlev not_satir(k: NotKaydi) -> metin {
+    değişken sekme: metin=kod_metin(9);
+    değişken sonuc: metin=metin_birlestir(metin_birlestir(k.baslik,sekme),k.etiket);
+    ver metin_birlestir(metin_birlestir(metin_birlestir(sonuc,sekme),k.icerik),kod_metin(10));
+}
+genel işlev not_coz(s: metin) -> sonuç<NotKaydi,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<6 veya n>NOT_SATIR_SINIRI veya metin_bayt(s,n-1)!=10 { ver hata("not satiri bozuk"); }
+    değişken i: tam32=0;
+    iken i<n-1 ve metin_bayt(s,i)!=9 { i=i+1; }
+    değişken j: tam32=i+1;
+    iken j<n-1 ve metin_bayt(s,j)!=9 { j=j+1; }
+    eğer j>=n-1 { ver hata("not satiri bozuk"); }
+    değişken k: NotKaydi=NotKaydi {baslik:metin_kes(s,0,i),etiket:metin_kes(s,i+1,j-i-1),icerik:metin_kes(s,j+1,n-j-2)};
+    eğer değil not_gecerli(k) { ver hata("not satiri bozuk"); }
+    ver tamam(k);
+}
+genel işlev not_bul(k: NotKaydi,aranan: metin) -> mantıksal {
+    ver satirda_bul(k.baslik,aranan,doğru) veya satirda_bul(k.etiket,aranan,doğru) veya satirda_bul(k.icerik,aranan,doğru);
+}
+
+// Üç harflik parçalar kesin eşleşmeden önce adayları süzer.
+genel işlev not_uc_harf(s: metin) -> tam64 {
+    değişken kodlar: Dizi<tam32> =utf8_coz(s);
+    değişken n: tam32=dizi_boyut(kodlar);
+    eğer n<3 { ver 0; }
+    değişken a: tam64=bul_harf(dizi_al(kodlar,0)) olarak tam64;
+    değişken b: tam64=bul_harf(dizi_al(kodlar,1)) olarak tam64;
+    değişken i: tam32=2;
+    değişken bitler: tam64=0;
+    iken i<n {
+        değişken c: tam64=bul_harf(dizi_al(kodlar,i)) olarak tam64;
+        değişken ozet: tam64=(a*131+b)*131+c;
+        bitler=bitler|((1 olarak tam64)<<((ozet^(ozet>>13))%61))|((1 olarak tam64)<<((ozet>>7)%61));
+        a=b; b=c; i=i+1;
+    }
+    ver bitler;
+}
+genel işlev not_satir_ozeti(s: metin) -> tam64 {
+    değişken a: tam64=1;
+    değişken b: tam64=1;
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken kod: tam64=(metin_bayt(s,i) olarak tam64)&255;
+        a=(a*257+kod)%2147483647;
+        b=(b*263+kod)%2147483629;
+        i=i+1;
+    }
+    ver (a<<31)|b;
+}
+genel işlev not_goster(k: NotKaydi) -> metin {
+    değişken bas: metin=metin_birlestir(metin_birlestir(k.baslik," ["),k.etiket);
+    ver metin_birlestir(metin_birlestir(bas,"] "),k.icerik);
+}

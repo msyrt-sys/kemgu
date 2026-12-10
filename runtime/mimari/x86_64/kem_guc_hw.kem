@@ -8,6 +8,7 @@ küresel değişken guc_reset_adr: tam64 = 0;
 küresel değişken guc_reset_deger: tam32 = 0;
 küresel değişken guc_pm1a: tam32 = 0;
 küresel değişken guc_pm1b: tam32 = 0;
+küresel değişken guc_pm1a_olay: tam32 = 0;
 küresel değişken guc_s5a: tam32 = 0;
 küresel değişken guc_s5b: tam32 = 0;
 // Uzunluk okunmadan önce UEFI tanımı bulunur. Tür, reddedilen tablolarda da tanıya girer.
@@ -97,6 +98,7 @@ işlev uefi_guc_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   güvensiz {
    eğer f.ps2_bilgi { guc_ps2_durum=0;eğer f.ps2_var { guc_ps2_durum=1; } }
    eğer fadt_guc_reset_uygun(f) { guc_reset_alan=f.reset_alan;guc_reset_adr=f.reset_adr;guc_reset_deger=f.reset_deger; }
+   eğer (f.bayraklar&16)==0 { guc_pm1a_olay=f.pm1a_olay olarak tam32; }
   }
   // ACPI FADT Century byte 108, sıfırsa ek CMOS yazmacı yoktur.
   eğer f.rtc_yuzyil>=14 ve f.rtc_yuzyil<128 { güvensiz { guc_rtc_yuzyil=f.rtc_yuzyil; } }
@@ -106,6 +108,11 @@ işlev uefi_guc_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   kap_dok("FADT_PM",f.pm_taban,0,0);
   eşleş uefi_s5_kur(b,f) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ACPI S5 ",e)); } tamam(v) => {} }
  } }ver tamam(doğru);
+}
+çıplak işlev guc_masa_durum() -> tam64 {
+ eğer guc_pm1a_olay<=0 { ver 0; }
+ // PM1_STS yazmacındaki PWRBTN_STS durumunu okur. Olayı temizlemez.
+ ver 2|(((kem_port_oku16(guc_pm1a_olay olarak dtam16) olarak tam64)>>6)&4);
 }
 çıplak işlev guc_fadt_yaz() {
  eğer guc_reset_alan == 1 { kem_port_yaz8((guc_reset_adr olarak tam32) olarak dtam16,guc_reset_deger olarak dtam8); }

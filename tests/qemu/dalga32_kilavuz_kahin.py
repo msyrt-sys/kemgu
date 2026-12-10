@@ -42,6 +42,9 @@ def kilavuz_kos(c):
     c.run('kilavuz ara --kok iki kelime',b'HATA kilavuz ara --kok <sozcuk>\n')
     _,baslik,govde=next(k for k in kayitlar if k[0]=='yerel-ag-ve-http')
     c.run('kilavuz konu yerel-ag-ve-http',f'{baslik}\n{govde}\n'.encode())
+    for ad in ('notlar', 'qemu-paylasilan-klasoru', 'pencereli-masaustu'):
+        _, baslik, govde = next(k for k in kayitlar if k[0] == ad)
+        c.run(f'kilavuz konu {ad}', f'{baslik}\n{govde}\n'.encode())
     c.run('kilavuz ara xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz konu xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz ara',b'HATA kilavuz konular, ara <metin>, konu <ad>\n')

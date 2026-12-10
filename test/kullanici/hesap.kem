@@ -1,5 +1,6 @@
 // Kullanıcı kipinde yüz yirmi milyon adım; yazmaçtaki ara sonuç kesmeler boyunca korunur.
 kullan drivers::uygulama::hesapla::{ ifade_ondalik };
+kullan drivers::uygulama::kayan::{ kayan_hesap };
 
 çıplak işlev hesap_toplam() -> tam64 {
     değişken kalan: tam64 = 120000000;
@@ -49,11 +50,22 @@ işlev hesap_ifade(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==2 ve (kag_esit(ilk,"gecmis") veya kag_esit(ilk,"geçmiş")) { ver hesap_gecmis(); }
     değişken ifade: metin=ilk;
     değişken i: tam64=2;
+    değişken kayan: mantıksal=kag_esit(ilk,"--kayan");
+    eğer kayan {
+        eğer argc<3 { kag_satir("hesap --kayan <ifade>"); ver 2; }
+        ifade=sis_argv(argv,2); i=3;
+    }
     iken i<argc {
         ifade=metin_birlestir(metin_birlestir(ifade," "),sis_argv(argv,i)); i=i+1;
         eğer metin_uzunluk(ifade)>240 { kag_satir("HATA ifade uzun"); ver 2; }
     }
     eğer metin_uzunluk(ifade)>240 { kag_satir("HATA ifade uzun"); ver 2; }
+    eğer kayan {
+        eşleş kayan_hesap(ifade) {
+            hata(e)=>{kag_satir(metin_birlestir("HATA ",e)); ver 2;}
+            tamam(v)=>{kag_satir(v); ver 0;}
+        }
+    }
     eşleş ifade_ondalik(ifade) {
         hata(e)=>{kag_satir(metin_birlestir("HATA ",e)); ver 2;}
         tamam(deger)=>{

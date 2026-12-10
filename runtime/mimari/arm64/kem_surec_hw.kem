@@ -83,6 +83,95 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     ver doğru;
 }
 
+sabit KAP_SIG_KUL1: tam64=10;
+sabit KAP_SIG_TERM: tam64=15;
+sabit KAP_SIG_SURDUR: tam64=18;
+sabit KAP_SIG_DURDUR: tam64=19;
+sabit KAP_SIG_CERCEVE: tam64=48;
+
+çıplak işlev kap_sinyal_alani(r: tam64) -> tam64 { ver afd_tablo(r)+AFD_SINYAL; }
+çıplak işlev kap_sinyal_kopya(hedef: tam64,kaynak: tam64) {
+    // x0–x30, ELR/SPSR/SP_EL0, SIMD ve FP durumu. Son 16 bayt EL1'e aittir.
+    değişken i: tam64=0;
+    iken i<800 { kg_yaz64(hedef+i,kg_oku64(kaynak+i)); i=i+8; }
+}
+çıplak işlev kap_sinyal_pc(a: tam64) -> mantıksal {
+    ver a>=KG_USER_MIN ve a<kap_kod_sonu() ve (a&3)==0;
+}
+çıplak işlev kap_sinyal_kaydet(r: tam64,kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 {
+    eğer kod!=KAP_SIG_KUL1 ve kod!=KAP_SIG_TERM { ver -22; }
+    eğer (isleyici!=0 veya kosucu!=0) ve (değil kap_sinyal_pc(isleyici) veya değil kap_sinyal_pc(kosucu)) { ver -14; }
+    değişken a: tam64=kap_sinyal_alani(r)+16;
+    eğer kod==KAP_SIG_TERM { a=a+16; }
+    kg_yaz64(a,isleyici); kg_yaz64(a+8,kosucu);
+    ver 0;
+}
+çıplak işlev kap_sinyal_don(r: tam64,sp: tam64) -> mantıksal {
+    değişken a: tam64=kap_sinyal_alani(r);
+    eğer kg_oku64(a+8)==0 { ver yanlış; }
+    kap_sinyal_kopya(sp,a+KAP_SIG_CERCEVE);
+    kg_yaz64(a+8,0);
+    ver doğru;
+}
+çıplak işlev kap_sinyal_uyandir(d: tam64,r: tam64,i: tam64) {
+    değişken q: tam64=d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
+    kg_yaz64(r+24,1); kg_yaz64(q,kg_oku64(q)|((1 olarak tam64)<<i));
+}
+çıplak işlev kap_sinyal_gonder(r: tam64,pid: tam64,kod: tam64) -> tam64 {
+    eğer kod!=KAP_SIG_KUL1 ve kod!=KAP_SIG_TERM ve kod!=KAP_SIG_DURDUR ve kod!=KAP_SIG_SURDUR { ver -22; }
+    değişken d: tam64=kg_oku64(r+144);
+    eğer pid<1 veya pid>kg_oku64(d+72) { ver -3; }
+    değişken hedef: tam64=d+KAP_KAYIT+(pid-1)*KAP_BOY;
+    değişken irq: tam64=kak_kesmesiz_al(d);
+    değişken durum: tam64=kg_oku64(hedef+24);
+    değişken sonuc: tam64=0;
+    eğer durum==4 { sonuc= -3; }
+    değilse {
+        değişken a: tam64=kap_sinyal_alani(hedef);
+        değişken bek: tam64=kg_oku64(a);
+        eğer kod==KAP_SIG_SURDUR { bek=bek&(~((1 olarak tam64)<<KAP_SIG_DURDUR)); }
+        değilse { bek=bek|((1 olarak tam64)<<kod); }
+        kas_yayin(a,bek);
+        eğer durum==5 ve (kod==KAP_SIG_SURDUR veya kod==KAP_SIG_TERM ve kg_oku64(a+8)==0) {
+            kap_sinyal_uyandir(d,hedef,pid-1);
+        }
+    }
+    kak_kesmesiz_birak(d,irq);
+    ver sonuc;
+}
+çıplak işlev kap_sinyal_bekliyor(r: tam64) -> mantıksal {
+    değişken a: tam64=kap_sinyal_alani(r);
+    değişken bek: tam64=kas_edin(a);
+    ver bek!=0 ve (kg_oku64(a+8)==0 veya (bek&((1 olarak tam64)<<KAP_SIG_DURDUR))!=0);
+}
+// Kuyruk kilidi tutulurken önce teslim veya duraklatma kararı alınır.
+çıplak işlev kap_sinyal_hazirla(r: tam64) -> tam64 {
+    değişken a: tam64=kap_sinyal_alani(r);
+    değişken bek: tam64=kg_oku64(a);
+    eğer bek==0 { ver 0; }
+    eğer (bek&((1 olarak tam64)<<KAP_SIG_DURDUR))!=0 {
+        kg_yaz64(a,bek^((1 olarak tam64)<<KAP_SIG_DURDUR));
+        ver 5;
+    }
+    eğer kg_oku64(a+8)!=0 { ver 0; }
+    değişken kod: tam64=KAP_SIG_KUL1;
+    değişken isleyici: tam64=a+16;
+    eğer (bek&((1 olarak tam64)<<KAP_SIG_TERM))!=0 { kod=KAP_SIG_TERM; isleyici=a+32; }
+    kg_yaz64(a,bek^((1 olarak tam64)<<kod));
+    değişken sp: tam64=kg_oku64(r);
+    değişken yigin: tam64=kg_oku64(sp+264);
+    eğer kg_oku64(isleyici)==0 veya yigin<=KAP_OZEL veya yigin>KG_USER_MAX veya (yigin&15)!=0 {
+        kg_yaz64(r+40,128+kod); ver 2;
+    }
+    kap_sinyal_kopya(a+KAP_SIG_CERCEVE,sp);
+    kg_yaz64(sp,kod); kg_yaz64(sp+8,kg_oku64(isleyici)); kg_yaz64(sp+240,0);
+    kg_yaz64(sp+248,kg_oku64(isleyici+8)); kg_yaz64(a+8,1);
+    ver 0;
+}
+
+çıplak işlev kap_dosya_syscall(num: tam64) -> mantıksal {
+    ver (num>=40 ve num<=54) veya num==69 veya num==74 veya num==76 veya num==80 veya num==81 veya num==85 veya num==95;
+}
 // Vektör girişi tüm yazmaçları kaydetti; PID ve TTBR EL0 SVC'si sırasında ölçülür.
 çıplak işlev kap_istisna(sp: tam64, r: tam64, tur: tam64) -> tam64 {
     eğer tur == 1 { kdl_irq_isle(sp); ver 1; }
@@ -94,6 +183,14 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     değişken q: tam64 = kg_oku64(r+144)+KAP_KUYRUK+(kak_sahip()-1)*64;
     kg_yaz64(q+40,kg_oku64(r+64)); kg_yaz64(q+48,tt); kg_yaz64(q+56,kgic_mpidr());
     kg_yaz64(r+48,tt);
+    eğer num==96 {
+        kg_yaz64(sp,kap_sinyal_kaydet(r,kg_oku64(sp),kg_oku64(sp+8),kg_oku64(sp+16))); ver 0;
+    }
+    eğer num==97 {
+        eğer değil kap_sinyal_don(r,sp) { kg_yaz64(sp,-22); }
+        ver 0;
+    }
+    eğer num==98 { kg_yaz64(sp,kap_sinyal_gonder(r,kg_oku64(sp),kg_oku64(sp+8))); ver 0; }
     eğer num == 11 { kg_yaz64(sp,kg_oku64(r+64)); ver 0; }
     eğer num == 10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }
     eğer num == 14 {
@@ -106,7 +203,7 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
         kg_yaz64(sp,bitti); ver 0;
     }
     eğer num == 13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
-    eğer num == 5 veya num == 17 veya num == 18 veya num == 26 veya (num >= 40 ve num <= 54) {
+    eğer num == 5 veya num == 17 veya num == 18 veya num == 26 veya kap_dosya_syscall(num) {
         kg_yaz64(r+72,num); ver 3;
     }
     kg_yaz64(sp,-1); ver 0;
@@ -135,7 +232,7 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
 çıplak işlev kap_hizmet(r: tam64) -> tam64 {
     değişken sp: tam64 = kg_oku64(r); değişken num: tam64 = kg_oku64(r+72);
     değişken a: tam64 = kg_oku64(sp); değişken b: tam64 = kg_oku64(sp+8);
-    eğer num >= 40 ve num <= 54 {
+    eğer kap_dosya_syscall(num) {
         değişken maske: tam64=kak_irq_kapat();
         değişken tt: tam64=kap_ttbr(); kap_ttbr_sec(kg_oku64(r+8));
         değişken v: tam64=afd_vekil(r);
@@ -172,14 +269,20 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     değişken i: tam64 = 0;
     iken i < kg_oku64(d+72) {
         değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
-        eğer kas_edin(r+24) == 3 {
+        değişken durum: tam64=kas_edin(r+24);
+        eğer durum==4 { afd_sonlandir(r); }
+        değilse eğer durum==3 {
             // Tek tüketici BSP. Durum yeniden hazır olana kadar çalınamaz.
-            değişken sonuc: tam64 = kap_hizmet(r);
-            değişken f: tam64 = kak_kesmesiz_al(d);
-            kg_yaz64(kg_oku64(r),sonuc); kg_yaz64(r+128,kg_oku64(r+128)+1);
-            kg_yaz64(r+80,kak_sahip()); kg_yaz64(r+24,1);
-            değişken q: tam64 = d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
-            kg_yaz64(q,kg_oku64(q) | ((1 olarak tam64)<<i)); kak_kesmesiz_birak(d,f);
+            değişken sonuc: tam64= -4;
+            eğer kg_oku64(r+72)==85 ve kap_sinyal_bekliyor(r) { kg_yaz64(afd_tablo(r)+8,0); }
+            değilse { sonuc=kap_hizmet(r); }
+            eğer sonuc!=AFD_BEKLIYOR {
+                değişken f: tam64 = kak_kesmesiz_al(d);
+                kg_yaz64(kg_oku64(r),sonuc); kg_yaz64(r+128,kg_oku64(r+128)+1);
+                kg_yaz64(r+80,kak_sahip()); kg_yaz64(r+24,1);
+                değişken q: tam64 = d+KAP_KUYRUK+(kg_oku64(r+56)-1)*64;
+                kg_yaz64(q,kg_oku64(q) | ((1 olarak tam64)<<i)); kak_kesmesiz_birak(d,f);
+            }
         }
         i=i+1;
     }
@@ -213,10 +316,17 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     iken kas_edin(d+80) < kg_oku64(d+72) ve kas_edin(d+112) == 1 {
         eğer cpu == 0 { kap_bsp_sira(d); }
         değişken f: tam64 = kak_kesmesiz_al(d);
-        değişken r: tam64 = kap_sec(d,cpu);
+        değişken r: tam64=kap_sec(d,cpu);
+        değişken sebep: tam64=0;
+        eğer r!=0 {
+            sebep=kap_sinyal_hazirla(r);
+            eğer sebep==5 {
+                kg_yaz64(kendi+8,0); kg_yaz64(r+16,0); kg_yaz64(r+24,5); r=0;
+            }
+        }
         kak_kesmesiz_birak(d,f);
-        eğer r != 0 {
-            değişken sebep: tam64 = kap_dilim(r);
+        eğer r!=0 {
+            eğer sebep==0 { sebep=kap_dilim(r); }
             f=kak_kesmesiz_al(d);
             kg_yaz64(kendi+8,0); kg_yaz64(r+16,0);
             eğer sebep == 2 {
@@ -282,6 +392,7 @@ add $0, $0, :lo12:kap_isci"# çıktı("=r",&a) } }
     kg_yaz64(d+96,kgic_sayac()); kas_yayin(d+112,1);
     kap_isci(kas_yerel(),d);
     i=1; iken i < adet { iken kas_edin(d+KAP_KUYRUK+i*64+32) == 0 { } i=i+1; }
+    kap_bsp_sira(d);
     kg_yaz64(d+104,kgic_sayac()); ver d;
 }
 

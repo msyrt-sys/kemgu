@@ -27,7 +27,7 @@ def kos(w):
         c.run('takvim 13 2024', b'HATA takvim ay/yil araligi\n')
         c.run('tarih -I', (rtc.date().isoformat() + '\n').encode())
         c.run('calistir -e /diskler/usb0p2/veri/fmt.ks', (rtc.strftime('%d/%m/%Y %%') + '\n').encode())
-        c.run('calistir -e /diskler/usb0p2/veri/yanlis.ks', b'HATA tarih bilinmeyen bicim\n')
+        c.run('calistir -e /diskler/usb0p2/veri/yanlis.ks', b'HATA betik satir 1: tarih bilinmeyen bicim\n')
     print('RTC bugünü, Şubat 2024/2100 ve tarih biçimi Python ile eşleşti')
 
 
