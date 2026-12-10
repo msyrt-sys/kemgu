@@ -286,3 +286,14 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   ayrıştırınca iki kâhin de `gecersiz yanit` farkını yakaladı.
   Günlükler `build/dalga35-ek1-kapilar.log` ve
   `build/dalga35-sabotaj-ek1-{kemgu,codegen}.log`.
+
+## Ek 2. Dosya yöneticisinde sürükle-bırak
+
+- Sol düğmeyle dosyayı dizin satırına bırakmak `tasi` çağrısını
+  çalıştırır ve dizin listesini yeniler. Dolu hedef ile pencere
+  dışına bırakma dosyaları korur. Çift tıklama bırakma kenarında açılır.
+- C ve öz derleyiciyle GOP satırları, mevcut hedef, iptal, kalıcı
+  baytlar ve `fsck.fat` doğrulandı. İlk bağımsız FAT okumasında `alt`
+  adının harf biçimi düzeltildi. Taşıma çağrısı atlanınca iki GOP
+  kâhini de son dizin satırını reddetti. Günlükler
+  `build/dalga35-ek2-kapilar.log` ve `build/dalga35-sabotaj-ek2-*.log`.

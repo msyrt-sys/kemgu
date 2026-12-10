@@ -255,6 +255,23 @@ işlev ge_pencere_dizin(v: &değişken GePencere,g: &GeDurum) {
     için k: g.girdiler { dizi_ekle(satirlar,ge_glifler(v.font,k.etiket)); }
     v.girdiler=satirlar; v.yol=ge_glifler(v.font,g.yol); v.ust=0;
 }
+işlev ge_pencere_tasi(g: &değişken GeDurum,v: &değişken GePencere,kaynak: tam32,hedef: tam32,p: tam64) {
+    eğer kaynak<=0 veya hedef<0 { ver; }
+    değişken k: GeGirdi=dizi_al(g.girdiler,kaynak);
+    değişken h: GeGirdi=dizi_al(g.girdiler,hedef);
+    eğer k.dizin veya değil h.dizin { ver; }
+    değişken dizin: metin=ge_yol(g.yol,h.ad);
+    eğer hedef==0 { dizin=ge_ust(g.yol); }
+    değişken yol: metin=ge_yol(dizin,k.ad);
+    değişken r: tam64=sis_bilgi(yol,p+4096);
+    eğer r>=0 { g.ileti="Hedef zaten var"; ver; }
+    eğer r== -2 { r=sis_tasi(ge_yol(g.yol,k.ad),yol); }
+    eğer r==0 {
+        r=ge_liste(g,g.yol,p);
+        eğer r==0 { ge_pencere_dizin(v,g); g.ileti="Dosya taşındı"; }
+    }
+    eğer r<0 { g.ileti=metin_birlestir("Taşıma hatası ",tam_metin(r)); }
+}
 işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: metin,font: PsfFont) -> tam64 {
     eğer sis_alan(p,2)<(GE_MASA_GEN olarak tam64) veya sis_alan(p,3)<(GE_MASA_YUK olarak tam64) { ver 3; }
     değişken m: PencereMasa=pnc_masa(GE_MASA_GEN,GE_MASA_YUK);
@@ -264,6 +281,7 @@ işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: met
     değişken taban: tam64=p+12288;
     eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil ge_pencere_yenile(&m,g,&değişken v,taban) { ver 3; }
     değişken sol: mantıksal=yanlış;
+    değişken tutulan: tam32= -1;
     değişken once: tam32= -1;
     değişken tik: tam64= -100;
     değişken onay: mantıksal=yanlış;
@@ -293,7 +311,7 @@ işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: met
                     g.ileti="Seçili girdiyi sil? E/H"; onay=doğru; ciz=doğru;
                 }
             }
-            once= -1;
+            once= -1; tutulan= -1;
         }
         eğer tur==2 {
             değişken x: tam32=sis_alan(p,3) olarak tam32;
@@ -301,15 +319,25 @@ işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: met
             değişken bas: mantıksal=(sis_alan(p,5)&1)!=0;
             değişken pencere: Pencere=dizi_al(m.pencereler,0);
             değişken satir: tam32=y-pencere.y-GE_SATIR_BAS;
+            değişken i: tam32= -1;
+            eğer satir>=0 ve satir<16*ge_gorunen(pencere) ve x>=pencere.x+8 ve x<pencere.x+pencere.gen-12 {
+                i=v.ust+satir/16;
+                eğer i>=dizi_boyut(g.girdiler) { i= -1; }
+            }
             eğer değil onay ve bas ve değil sol {
-                eğer satir>=0 ve satir<16*ge_gorunen(pencere) ve x>=pencere.x+8 ve x<pencere.x+pencere.gen-12 {
-                    değişken i: tam32=v.ust+satir/16;
-                    eğer i<dizi_boyut(g.girdiler) {
-                        değişken simdi: tam64=sis_tik();
-                        ac=once==i ve simdi-tik<=50;
-                        once=i; tik=simdi; g.sec=i; ciz=doğru;
-                    }
-                } değilse { once= -1; }
+                tutulan=i;
+                eğer i>=0 { g.sec=i; ciz=doğru; }
+                değilse { once= -1; }
+            } değilse eğer değil onay ve değil bas ve sol ve tutulan>=0 {
+                eğer i==tutulan {
+                    değişken simdi: tam64=sis_tik();
+                    ac=once==i ve simdi-tik<=50;
+                    once=i; tik=simdi;
+                } değilse {
+                    once= -1;
+                    ge_pencere_tasi(g,&değişken v,tutulan,i,p); ciz=doğru;
+                }
+                tutulan= -1;
             }
             sol=bas;
             eğer değil onay ve pnc_fare(&değişken m,x,y,bas) { ciz=doğru; }

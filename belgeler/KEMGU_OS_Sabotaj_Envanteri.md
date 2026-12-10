@@ -617,3 +617,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | 18 | HTTP örneği kâhinsiz bırakıldı ve ayrı kopyada örnek yolu değiştirildi | Kılavuz denetimi iki geçici kopyayı da reddetti. |
 | 19 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
 | Ek 1 | ARM PTR yanıtı AAAA olarak ayrıştırıldı | İki konuk da doğrulanmış PTR yanıtını geçersiz saydı. |
+| Ek 2 | Dosya taşıma çağrısı başarı döndüren boş işlemle değiştirildi | İki GOP kâhini taşımadan sonra dizin satırını yanlış yerde gördü. |

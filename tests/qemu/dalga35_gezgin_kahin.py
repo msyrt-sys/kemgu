@@ -62,6 +62,7 @@ def kos(w):
         c = BoruConsole(w, q, p, seri)
         c.run('mkdir /ev/masa/alt')
         c.run('yaz /ev/masa/alt/ic.txt icerik')
+        c.run('yaz /ev/masa/alt/renk.png eski')
         c.input(KOMUT)
         satir(c, 72, 52, 'Dosyalar', ODAK)
         satir(c, 72, 74, YOL, IC)
@@ -110,17 +111,34 @@ def kos(w):
         satir(c, 72, 288, 'Seçili girdiyi sil? E/H', IC)
         c.vurus('e')
         satir(c, 72, y(3), 'alt/', IC)
+
+        def surukle(i, x, son_y):
+            git(c, 430, y(i)+8)
+            dugme(c, True)
+            tik_bekle(c.tik, surec=c.p)
+            git(c, x, son_y)
+            dugme(c, False)
+            tik_bekle(c.tik, surec=c.p)
+
+        surukle(2, 430, y(3)+8)
+        satir(c, 72, 288, 'Hedef zaten var', IC)
+        surukle(1, 605, y(3)+8)
+        satir(c, 72, y(1), rows[1], ODAK)
+        surukle(1, 430, y(3)+8)
+        satir(c, 72, 288, 'Dosya taşındı', IC)
+        satir(c, 72, y(2), 'alt/', IC)
         c.vurus('esc')
         tamam(c, 'dosyalar', 1)
         q.call('quit')
         assert p.wait(timeout=5) == 0
 
     fat = Fat(usb[1].read())
-    assert fat.get('/MASA/not.txt') == b'yazi\n'
+    assert fat.get('/MASA/alt/not.txt') == b'yazi\n'
+    assert fat.get('/MASA/alt/renk.png') == b'eski'
     assert fat.get('/MASA/renk.png') == varsayilan['renk.png']
-    assert 'silinecek.txt' not in fat.get('/MASA')
+    assert not {'silinecek.txt', 'not.txt'}.intersection(fat.get('/MASA'))
     fsck(w, usb[1], 'gezgin-pencere')
-    print('GEZGIN PENCERE OK GOP, çift tık dizin/metin/PNG, silme iptali ve onay')
+    print('GEZGIN PENCERE OK GOP, çift tık, silme ve sürükle-bırak')
 
 
 if __name__ == '__main__':
