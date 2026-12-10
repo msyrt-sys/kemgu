@@ -309,6 +309,9 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Teslim tam takımı 2, `8b27665b` üzerinde 19 dk 20 sn, `rc=0`.
   240 kapı, T045, derleme ve disk denetimi geçti.
   Kayıtlar `build/d34-17-d.log` ve `build/d34-17-d-zaman_raporu.txt`.
+- Her iki zaman raporunda `calistir_bm_x86_belge15` için süre uyarısı
+  var. Hedef 142 saniye, ölçümler 148,658 ve 148,431 saniye. Kapı
+  iki koşumda da geçti.
 
 ## Ek 1. PNG dışa aktarma
 
@@ -356,3 +359,23 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   çevrildiğinde iki turda da kırmızı oldu. Ayrıntılar bulgular
   dosyasında. Kayıtlar `build/d34-ek5-qemu.log` ve
   `build/d34-ek5-hazir-sabotaj.log`.
+
+## Ek havuz sonrası doğrulama
+
+- İlk birleşik koşumda x86_64 izleyici iki derleyicide de piksel
+  ölçümünü geçti. Öz derleyici konuğunda `izlemeyuk.elf` çıkış
+  bildirimi, kapanış kâhininin seri çıktıyı kaydetmesinden sonra geldi.
+  Kâhin artık kapanıştan önce bu arka plan yükünün başarılı bitişini
+  bekliyor. Kayıt `build/d34-son-hedefli-ilk.log`, tanılar
+  `build/d34-tani/son-ilk/` altında.
+- Düzeltilen izleyici kapısı iki derleyiciyle üç yalıtık turda geçti.
+  Kayıtlar `build/d34-son-izleme-{1,2,3}.log`.
+- Birleşik `test_dalga34` yeniden geçti. 17 x86_64 ve iki ARM64
+  senaryosu iki derleyiciyle doğrulandı. Beş birim kapısı, lint ve
+  QEMU kılavuz kapısı geçti. Kılavuz doğrulayıcısı 138 örnek,
+  387 komut satırı ve 120 kâhin saydı. Kayıt `build/d34-son-hedefli.log`.
+- `test-drivers`, derleme ölçümü, T045 ve disk denetimi geçti.
+  Öz derleyicinin tepe RSS ölçümü 361.572 KiB, T045 sonucu 1.009
+  dosyada sıfır ihlal, yeni geçici dizin sayısı sıfır. Kayıtlar
+  `build/d34-son-surucu.log`, `build/d34-son-olcum.log` ve
+  `build/d34-son-disk.log`.

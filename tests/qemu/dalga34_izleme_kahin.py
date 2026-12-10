@@ -82,6 +82,9 @@ def kos(w):
         olcum = wait_for(p,yuk,seconds=12)
         print(f'İzleyici grafikleri boşta={ilk} yükte={olcum}', flush=True)
         kapat(c,bas)
+        # Kapanıştan önce arka plandaki yükün çıkış bildirimini al.
+        yuk_cikisi = rb'(?m)^\[\d+\] izlemeyuk\.elf bitti cikis=0\n'
+        wait_for(p, lambda: re.search(yuk_cikisi, c.output()), seconds=12)
         c.expected = c.output()
         c.shutdown()
 
