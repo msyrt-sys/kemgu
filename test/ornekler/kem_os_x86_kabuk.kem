@@ -3112,6 +3112,7 @@ küresel değişken ag_dns_s_adet: tam32 = 0;
 küresel değişken ag_dns_id: tam32 = 0;
 küresel değişken ag_dns_port: tam32 = 0;
 küresel değişken ag_dns_sunucu: tam64 = 0;
+küresel değişken ag_dns_tcp_sunucu: tam64 = 0;
 küresel değişken ag_dns_sonuc: tam32 = 0;
 küresel değişken ag_dns_ip: tam64 = 0;
 küresel değişken ag_dns_ttl: tam64 = 0;
@@ -3403,15 +3404,83 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
         ver doğru;
     }
 }
+// DNS/TCP yanıtının iki baytlık boyu ve gövdesi ayrı TCP kesitlerinde gelebilir.
+işlev ag_dns_tcp_cevap(bag: *TcpBag,veri: Dizi<dtam8>,son: tam64) -> sonuç<tam32,metin> {
+    değişken hedef: tam32 = 2;
+    değişken okunan: tam32 = 0;
+    iken okunan<hedef ve ag_us()<son {
+        ag_al();
+        güvensiz {
+            değişken tcp: TcpBag = *bag;
+            değişken n: tam32 = tcp_oku(&değişken tcp,veri,okunan,hedef-okunan);
+            *bag=tcp;
+            eğer n==0 veya (n<0 ve n!= -11) { ver hata("DNS TCP eksik yanit"); }
+            eğer n>0 {
+                okunan=okunan+n;
+                eğer hedef==2 ve okunan==2 {
+                    hedef=2+ag_be16(veri,0);
+                    eğer hedef<14 veya hedef>dizi_boyut(veri) { ver hata("DNS TCP yanit boyu"); }
+                }
+            }
+        }
+    }
+    eğer okunan==0 { ver hata("DNS TCP zaman asimi"); }
+    eğer okunan!=hedef { ver hata("DNS TCP eksik yanit"); }
+    ver tamam(okunan-2);
+}
+
+işlev ag_dns_tcp_iste(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,boy: tam32) -> sonuç<DnsA,metin> {
+    güvensiz {
+        değişken port: tam32 = sk_port_sec(1);
+        eğer port==0 { ver hata("DNS TCP baglanti portu yok"); }
+        değişken adres: tam64 = ag_tcp_ac(yerel,hedef,port,53,5,doğru);
+        eğer adres==0 { ver hata("DNS TCP baglanti yuvasi yok"); }
+        değişken bag: *TcpBag = adres olarak *TcpBag;
+        değişken son: tam64 = ag_us()+2000000;
+        iken (*bag).durum>0 ve (*bag).durum<TCP_BAGLI ve ag_us()<son { ag_al(); }
+        eğer (*bag).durum!=TCP_BAGLI { (*bag).durum=TCP_KAPALI; ver hata("DNS TCP baglanti zaman asimi"); }
+        değişken veri: Dizi<dtam8> = bayt_sifir(4098);
+        değişken soru: tam32 = dns_sorgu(veri,2,kimlik,ad,boy);
+        ag_y16(veri,0,soru olarak tam64);
+        değişken tcp: TcpBag = *bag;
+        değişken yazilan: tam32 = tcp_yaz(&değişken tcp,veri,0,2+soru);
+        *bag=tcp;
+        eğer yazilan!=soru+2 { (*bag).durum=TCP_KAPALI; ver hata("DNS TCP sorgu yazilamadi"); }
+        değişken yanit: sonuç<tam32,metin> = ag_dns_tcp_cevap(bag,veri,ag_us()+2000000);
+        tcp=*bag;
+        tcp_kapat_iste(&değişken tcp);
+        *bag=tcp;
+        eşleş yanit {
+            hata(e) => { ver hata(e); }
+            tamam(n) => { ver tamam(dns_cevap(veri,2,n,kimlik,ad,ag_dizi8(ag_l5+320))); }
+        }
+    }
+}
+
 işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
     güvensiz {
         eğer ag_l5==0 veya ag_bar==0 { ver hata("ag yok"); }
         değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken s: DhcpKirasi = *p;
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        eğer (*l).ip==0 veya s.dns==0 { ver hata("DNS sunucusu yok"); }
+        eğer (*l).ip==0 veya (s.dns==0 ve ag_dns_tcp_sunucu==0) { ver hata("DNS sunucusu yok"); }
         değişken isim: Dizi<dtam8> = ag_dizi8(ag_l5+288); değişken on: Dizi<dtam8> = ag_dizi8(ag_l5+352);
         değişken boy: tam32 = dns_ad_yaz(ad,isim,0); eğer boy<0 { ver hata("DNS adi gecersiz"); }
         eğer ag_dns_on_son>ag_us()/1000 ve dns_ad_esit(isim,0,on,0) { ver tamam(ag_dns_ip); }
+        eğer ag_dns_tcp_sunucu!=0 {
+            ag_dns_on_son=0;
+            değişken id: tam32 = ((ag_us()^ag_mac)&65535) olarak tam32;
+            eşleş ag_dns_tcp_iste((*l).ip,ag_dns_tcp_sunucu,id,isim,boy) {
+                hata(e) => { ver hata(e); }
+                tamam(r) => {
+                    eğer r.kod== -2 { ver hata("DNS kaydi bulunamadi"); }
+                    eğer r.kod!=0 { ver hata("DNS TCP gecersiz yanit"); }
+                    ag_dns_ip=r.adres; ag_dns_ttl=r.ttl;
+                    ag_kopyala(on,0,isim,0,boy);
+                    ag_dns_on_son=ag_us()/1000+r.ttl*1000;
+                    ver tamam(r.adres);
+                }
+            }
+        }
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288); değişken dene: tam32 = 0;
         ag_dns_on_son=0;
         iken dene<3 {
@@ -4653,6 +4722,21 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             ag_dns_on_son=0;
             ekran_cift_yaz("DNS ONBELLEK BOS");
             ver tamam(doğru);
+        }
+        eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"dns") {
+            değişken kalan: metin = kd_kalan(arg,kd_bosluk(arg));
+            eğer bm_esit(kd_bas(kalan,kd_bosluk(kalan)),"tcp") {
+                değişken adres: metin = kd_kalan(kalan,kd_bosluk(kalan));
+                değişken hedef: tam64 = 0;
+                eğer değil bm_esit(adres,"kapat") {
+                    hedef=ag_ip_oku(adres);
+                    eğer hedef<=0 veya hedef>=3758096384 { ver hata("ag dns tcp <IPv4|kapat>"); }
+                }
+                ag_dns_tcp_sunucu=hedef; ag_dns_on_son=0;
+                eğer hedef==0 { ekran_cift_yaz("DNS TCP KAPALI"); }
+                değilse { ekran_cift_yaz(metin_birlestir("DNS TCP ",ag_ip_metin(hedef))); }
+                ver tamam(doğru);
+            }
         }
         eğer bm_esit(arg,"dns") {
             değişken kalan: tam64=ag_dns_on_son-ag_us()/1000;

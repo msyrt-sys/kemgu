@@ -37,3 +37,18 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   sıfırlandı. İki derleyicide de ilk turda TCP kod 34, boru kod 42 ile
   kâhini kırmızıya çevirdi. Kayıtlar `build/dalga35-omur-tcp.log`,
   `build/dalga35-omur-boru.log` ve `build/dalga35-sabotaj-2-*.log`.
+
+## 3. Yerel DNS istemcisi ve TTL
+
+- x86 `ag dns tcp <IPv4>` DNS/TCP çözümleyicisini seçer. `cozumle`
+  uzunluk önekli DNS yanıtını birden çok okumada toplar. Seçimi
+  kapatmak DHCP/UDP çözümleyicisine döndürür ve önbelleği sıfırlar.
+- QEMU `guestfwd` konuktaki 10.0.2.100:53'ü yalnızca 127.0.0.1'e bağlı
+  Python kâhinine iletti. İki derleyicide TTL 3 sırasında tek sorgu,
+  TTL 0 sırasında tekrarlanan sorgu, NXDOMAIN ve yarım yanıt doğrulandı.
+  Mevcut UDP DNS kapısı iki derleyicide de geçti.
+- Sabotaj: TTL saklama devre dışı bırakılınca ikinci çağrı yeni adresi
+  gördü ve iki kâhin de beklenen önbellek isabetini reddetti. Kılavuz
+  örneği kapıya bağlı, kabuk yardım verisi güncellendi. Kayıtlar
+  `build/dalga35-dns-son.log`, `build/dalga35-dns-udp.log` ve
+  `build/dalga35-sabotaj-3.log`.

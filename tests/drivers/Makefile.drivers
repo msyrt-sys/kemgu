@@ -700,3 +700,14 @@ _calistir_dalga35_tcp: $(X86_KAHIN_ON)
 
 _calistir_dalga35_boru: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga26_omur.sh --kip boru --adet 1000 --tur-butcesi 1024
+
+.PHONY: calistir_dalga35_dns _calistir_dalga35_dns
+calistir_dalga35_dns:
+	+@if command -v nc >/dev/null && command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_dns; \
+	else \
+		echo 'ATLANDI (nc, QEMU veya OVMF yok): DNS TCP guestfwd'; \
+	fi
+
+_calistir_dalga35_dns: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh dns

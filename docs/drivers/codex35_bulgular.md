@@ -29,3 +29,13 @@ süreç başlatma durumu gibi kalıcı yönetilen değerleri oluşturan
 VARSAYIM — Sıfır ölçülen artış için 1 KiB/tur kapı payı seçildi. TCP
 60 tur ile sınırlı tutuldu. Konuk, bağlantı dönüşümünde TIME_WAIT süresi
 nedeniyle her TCP turu arasında 550 ms bekliyor. Boruda 1.000 tur kullanıldı.
+
+## Yerel DNS kâhini
+
+QEMU `guestfwd` TCP yönlendirmesi per-connection `cmd:nc` ile konaktaki
+geçici porta açılır. Doğrudan `tcp:` karakter aygıtı QEMU açılırken
+bağlandığı için ilk denemede Python dinleyicisinin okuma süresi konuk
+sorgusundan önce doldu. Her konuk akışına ayrı bağlantı açan kipte
+kâhin beş DNS isteğini saydı. Yarım gövdede `nc` üzerinden uzak EOF
+konuğa hemen görünmeyebildiğinden, süre dolduğunda alınmış baytların
+bulunması eksik yanıt olarak raporlanır.

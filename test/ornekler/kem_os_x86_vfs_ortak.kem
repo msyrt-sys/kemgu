@@ -1426,7 +1426,7 @@ movq (%rsp), %rsp"#
     eğer num!=KX_SIS_AC ve num!=KX_SIS_OKU ve num!=KX_SIS_YAZ ve num!=KX_SIS_KONUMLA ve
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
-         num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL {
+         num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ {
         ver ksv_cagir(kalici,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();

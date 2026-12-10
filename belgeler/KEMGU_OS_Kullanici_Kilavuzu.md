@@ -337,6 +337,19 @@ seri oku
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
 
+x86'da `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
+seçer. Bu örnekte 10.0.2.100, QEMU'nun konaktaki geri döngü DNS
+sunucusuna yönlendirdiği adrestir. `cozumle` olumlu yanıtı TTL
+süresince saklar. `ag dns tcp kapat` önbelleği temizler ve DHCP ile
+edinilen UDP çözümleyicisine döner.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_dns_kahin.py -->
+```text
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
+```
+
 Yerel QEMU soket ağı üzerinde birinci konukta
 `aktar ver 9119 /diskler/usb0p2/bin` çalıştırın. İkinci konukta
 `aktar al http://192.0.2.1:9119/iz.bin iz.bin` ile alın.
@@ -2046,7 +2059,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
-| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
+| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. x86 ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
