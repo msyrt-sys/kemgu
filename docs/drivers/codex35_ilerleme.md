@@ -334,3 +334,15 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Mutasyonda derinlik sıfırlanınca iki konukta kuyrukta yalnız
   doğrudan giriş kaldı. `fsck.fat` rc=0. Kayıtlar
   `build/dalga35-ek5-kapilar.log` ve `build/dalga35-sabotaj-ek5-*.log`.
+
+## Ek havuz sonrası doğrulama
+
+- `test_dalga35` 16 x86_64 ve iki ARM64 kapısını iki derleyiciyle
+  tamamladı. Gömülü kılavuz kapısı iki konukta geçti. Kılavuz
+  denetimi 157 örnek, 451 komut satırı ve 132 kâhin saydı.
+- `test-drivers`, lint, T045 ve `calistir_derleme_olcum` geçti.
+  Kabuk için öz derleyicinin LLVM üretiminde tepe RSS 222.024 KiB,
+  `--check` aşamasında 102.788 KiB ölçüldü. Tanılar arşivlendikten
+  sonra disk denetiminde sıfır kalan ve sıfır yeni geçici dizin vardı.
+- Kayıtlar `build/dalga35-ek-son-kapilar.log`,
+  `build/dalga35-ek-son-derleme.log` ve `build/dalga35-ek-son-disk.log`.
