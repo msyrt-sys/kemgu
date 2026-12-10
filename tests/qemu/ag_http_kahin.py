@@ -255,6 +255,37 @@ def gzip_kos(w):
     assert 'diger.bin' not in fat.get('/BIN')
     print('HTTP gzip: uzunluklu ve parçalı gövde, CRC hatası ve bilinmeyen kod doğrulandı')
 
+def gzip_sunucu(w):
+    dosyalar = {'gzip.txt': GZIP_VERI, 'buyuk.txt': BUYUK[:122881], 'bos.txt': b''}
+    usb, nvme, sata = imajlar(w, {'sunucu.elf': (w/'sunucu.elf').read_bytes()}, dosyalar=dosyalar)
+    net = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
+           '-device', 'e1000,netdev=n0')
+    with boot(w, usb[0], nvme, sata, ag_aygitlari=net) as (q, p, seri):
+        c = HttpKonsol(w, q, p, seri)
+        wait_for(p, lambda: int.from_bytes(c.mem(c.sayi('ag_l5'), 4), 'little') == 3, seconds=15)
+        yon = q.call('human-monitor-command', {'command-line': 'info usernet'})
+        port = int(re.search(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+8080', yon)[1])
+        c.input('sunucu http /diskler/usb0p2/veri')
+        wait_for(p, lambda: b'HTTP dinliyor 8080\n' in seri.read_bytes(), seconds=20)
+        r = subprocess.run(['curl', '--noproxy', '*', '-fsS', '--compressed', '--max-time', '15',
+                            '-D', str(w/'gzip-baslik.txt'), f'http://127.0.0.1:{port}/gzip.txt'],
+                           check=True, capture_output=True)
+        assert r.stdout == GZIP_VERI
+        baslik = (w/'gzip-baslik.txt').read_bytes().lower()
+        assert b'content-encoding: gzip\r\n' in baslik and b'vary: accept-encoding\r\n' in baslik, baslik
+        with closing(http.client.HTTPConnection('127.0.0.1', port, timeout=12)) as bag:
+            for ad, kabul, kod in (('gzip.txt', 'br, gzip;q=0, *;q=1', None),
+                                   ('gzip.txt', 'br, *;q=0.2', 'gzip'),
+                                   ('gzip.txt', 'identity', None),
+                                   ('bos.txt', 'gzip', 'gzip'),
+                                   ('buyuk.txt', 'gzip', None)):
+                bag.request('GET', '/' + ad, headers={'Accept-Encoding': kabul})
+                yanit = bag.getresponse()
+                assert (yanit.status, yanit.getheader('Content-Encoding')) == (200, kod), (ad, kabul, yanit.getheaders())
+                ham = yanit.read()
+                assert (gzip.decompress(ham) if kod else ham) == dosyalar[ad], ad
+    print('HTTP sunucu gzip: curl, q=0, joker, boş dosya, boy sınırı ve keep-alive doğrulandı')
+
 
 def tel_dogrula(pcap,port):
     akislar={}
@@ -480,3 +511,5 @@ if __name__=='__main__':
         blok_kos(w)
     if len(sys.argv)==3 and sys.argv[2]=='gzip':
         gzip_kos(w)
+    if len(sys.argv)==2 or sys.argv[2]=='sunucu-gzip':
+        gzip_sunucu(w)

@@ -389,10 +389,11 @@ sunucu http /ev
 ```
 
 İlk komut QEMU slirp örneğinin adresini kullanır. İkinci
-komut `/ev` ağacını konuk portu 8080'de sunar. Kapı,
-yalnız `127.0.0.1` üzerinde açılan yönlendirilmiş porttan
-dizin listesini ve dosyaları alır. Olmayan dosya 404
-verir. `Ctrl+C` sunucuyu durdurur.
+komut `/ev` ağacını konuk portu 8080'de sunar. Konak kâhini,
+`127.0.0.1` üzerinde açılan yönlendirilmiş porttan dizin listesini
+ve dosyaları alır. x86_64 sunucusu istemci gzip kabul ettiğinde
+120 KiB'a kadar statik dosyaları sıkıştırır. Daha büyük dosyaları
+doğrudan aktarır. Olmayan dosya 404 verir. `Ctrl+C` sunucuyu durdurur.
 
 ## Yerel paket deposu
 
