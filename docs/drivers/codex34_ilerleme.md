@@ -53,3 +53,17 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Birim kapısı, T045 ve derleme ölçümü geçti. Öz derleyici RSS
   360.612 KiB. Kayıtlar `build/d34-3-birim.log` ve
   `build/d34-3-olcum.log`.
+
+## 4. GIF görüntüleme
+
+- `goster`, GIF87a ve GIF89a dosyalarının ilk karesini görüntüler.
+  Genel ve yerel palet, saydamlık, dört geçişli dosyalar ve LZW kod
+  genişliği geçişleri desteklenir.
+- Pillow'un ürettiği üç dosya iki QEMU konuğunda GOP ekran
+  dökümüyle bayt bayt karşılaştırıldı. Kısa dosya reddedildi.
+  İki derleyicili birim testi ve T045 de geçti. Kayıtlar
+  `build/d34-4-qemu.log`, `build/d34-4-birim.log` ve
+  `build/d34-4-t045.log`.
+- Paletin kırmızı ve mavi bileşenleri yer değiştirince iki kâhin de
+  ilk ekran karesini reddetti. Kaynak geri alındı. Kayıt
+  `build/d34-4-sabotaj.log`.

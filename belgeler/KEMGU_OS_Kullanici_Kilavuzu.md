@@ -947,6 +947,7 @@ cal /mnt/ses/iyi.wav 75
 
 `ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder.
 `goster` 24 veya 32 bit BMP ile RGB, gri tonlamalı ve paletli PNG açar.
+x86_64 üzerinde GIF87a ve GIF89a dosyalarının ilk karesini de gösterir.
 RGB ve gri tonlamalı PNG'de 8 veya 16 bit örnekler, isteğe bağlı
 alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
 8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
@@ -1850,7 +1851,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
-| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
+| `goster` | goster &lt;BMP, PNG veya GIF&gt; x86_64 üzerinde 24/32 bit BMP, PNG ve ilk GIF karesini gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
