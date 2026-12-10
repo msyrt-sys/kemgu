@@ -9,6 +9,7 @@ senaryo=${1:?Dalga 35 kâhini gerekli}
 shift
 case "$senaryo" in
     dns) programlar=() ;;
+    http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
 esac
 

@@ -711,3 +711,14 @@ calistir_dalga35_dns:
 
 _calistir_dalga35_dns: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh dns
+
+.PHONY: calistir_dalga35_http _calistir_dalga35_http
+calistir_dalga35_http:
+	+@if command -v curl >/dev/null && command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_http; \
+	else \
+		echo 'ATLANDI (curl, QEMU veya OVMF yok): HTTP kalıcı bağlantı'; \
+	fi
+
+_calistir_dalga35_http: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh http

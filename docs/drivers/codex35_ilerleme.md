@@ -52,3 +52,18 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   örneği kapıya bağlı, kabuk yardım verisi güncellendi. Kayıtlar
   `build/dalga35-dns-son.log`, `build/dalga35-dns-udp.log` ve
   `build/dalga35-sabotaj-3.log`.
+
+## 4. HTTP kalıcı bağlantı
+
+- x86 `indir` aynı sunucuya ait URL/dosya çiftlerini açık bağlantıda
+  çalıştırır. Eş boşta bağlantıyı kapatmış ve yanıt başlamamışsa GET
+  yeni bağlantıda bir kez denenir. Kesik yanıt, var olan dosyayı korur.
+- İki derleyicide konak `curl --keepalive`, `sunucu http` üzerinde
+  üç isteği tek bağlantıda tamamladı. Python eşinde `indir` ilk iki
+  URL'yi aynı TCP akışından, üçüncüyü yeni akıştan aldı. FAT32 baytları
+  eşleşti, `fsck.fat` ve IPv6 regresyon kapısı geçti.
+- Sabotajlar: istemcide yeniden bağlanma kapatılınca üçüncü URL
+  sunucuya ulaşmadı. Sunucu her yanıttan sonra kapatılınca `curl`
+  bağlantı sayısı 1/0/0 yerine 1/1/1 oldu. İki derleyici de kırmızı.
+  Kayıtlar `build/dalga35-http-son.log`, `build/dalga35-http-ipv6.log`
+  ve `build/dalga35-sabotaj-4-*.log`.
