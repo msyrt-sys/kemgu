@@ -70,6 +70,9 @@ yapı KsvBaglam {
     hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
 }
 küresel değişken ksv_baglam_adresi: tam64 = 0;
+// [D-938] C26-011: süreç bağlamını tutan kabuk işlevinin bölgesi (`bölge_bu()`). Vekil sistem çağrısı
+// tahsislerini küresel bölge yerine buraya yapar → kabuk döngüsünün bölgesiyle birlikte geri alınır.
+küresel değişken ksv_bolge_adresi: tam64 = 0;
 
 çıplak işlev ksv_fd_bos() -> KsvFd {
     ver KsvFd {akis:0,acik:yanlış,yol:KabukYol {indeks:0,yol:""},kip:0,konum:0};
@@ -1338,6 +1341,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
 çıplak işlev ksv_vekil(num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
     değişken rho: *tam8 = kdl_global_bolge_al();
+    eğer ksv_bolge_adresi != 0 { rho = ksv_bolge_adresi olarak *tam8; }   // [D-938]
     değişken indeks: tam32= -1;
     değişken once: seçimlik<BlokAygiti> = hiç;
     güvensiz {

@@ -26,8 +26,10 @@ işlev a_dondur() -> Dizi<tam32> {
 }
 
 // (b) — `sakla` argümanını TUTAR; D-509 özeti bunu DENY etmeli.
+// [D-936] `dis` parametresi bilerek: parametresiz/skaler işlev BÖLGE-KAPALI sayılır (tüm tahsisler dönüşte
+// serbest — o da güvenli) ve D-509 özeti hiç sorulmazdı. Dizi parametresi işlevi kapalı olmaktan çıkarır.
 işlev sakla(ys: Dizi<tam32>) -> Kutu { ver Kutu { xs: ys }; }
-işlev b_ozet() -> tam32 {
+işlev b_ozet(dis: Dizi<tam32>) -> tam32 {
     değişken a: Dizi<tam32> = dizi_olustur(4);
     dizi_ekle(a, 20);
     değişken k: Kutu = sakla(a);
@@ -54,5 +56,5 @@ işlev main() -> tam32 {
     değişken x: Dizi<tam32> = a_dondur();
     değişken k: Kutu = c_yapi();
     değişken dd: Dizi<Dizi<tam32>> = d_ic_ice();
-    ver dizi_al(x, 0) + b_ozet() + dizi_al(k.xs, 0) + dizi_al(dizi_al(dd, 0), 0);
+    ver dizi_al(x, 0) + b_ozet(x) + dizi_al(k.xs, 0) + dizi_al(dizi_al(dd, 0), 0);
 }

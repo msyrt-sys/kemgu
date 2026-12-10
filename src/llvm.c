@@ -252,6 +252,10 @@ typedef struct LlvmGen {
     MonoKayit *monolar;     /* emit edilmis instantiation'lar */
     MonoTip *mono_tipler;   /* D-307: per-instantiation generic yapı/çeşit örnekleri */
     BekleyenSpec *bekleyenler;  /* sonradan emit edilecek */
+    /* [D-936] G52 bölge-kapalı analiz önbelleği: işlev AST → 1 temiz / 2 kaçış kapısı / 3 işleniyor. */
+    const Dugum **bk_ast;
+    unsigned char *bk_durum;
+    int bk_n, bk_kap;
     SabitKayit *sabitler;   /* ust duzey sabit tanimlari (inline icin) */
     SabitKayit *kureseller; /* D-252: küresel değişken (mutable global @ad, load/store) */
     /* C2.5: sonuç/seçimlik value codegen — yapısal beklenen tip kanalı.
@@ -2774,6 +2778,154 @@ static IfadeSonuc hata(LlvmGen *g, const char *mesaj) {
     g->hata_sayisi++;
     IfadeSonuc s = { r, "i32", 0, 0};
     return s;
+}
+
+/* ===== [D-936] G52: BÖLGE-KAPALI İŞLEV ==========================================================
+ * Bir işlev (a) skaler/boş döndürüyorsa, (b) yalnız skaler ya da `metin` (değişmez) parametre alıyorsa
+ * ve (c) ne kendisi ne GEÇİŞLİ olarak çağırdıkları bir "kaçış kapısı" içeriyorsa, o işlev SIRASINDA
+ * ayrılan hiçbir bellek dönüşten sonra ulaşılabilir olamaz: dönüş skaler, parametreler yazılamaz,
+ * küresel yalnız skaler/ham-işaretçi (E011) ve ona yazma kapıdır. Böyle bir işlevde çağıranın bölgesi
+ * (ρ_caller) yerine işlevin kendi ρ_yerel'i ρ_ref olur → tüm tahsisler dönüşte toplu serbest.
+ * Kapılar (KANIT POZİTİF; bilinmeyen = kapı): güvensiz / satıriçi asm, kapanış (lambda), küresel ATAMA,
+ * dolaylı çağrı (YEREL hedef, ERISIM/YOL/İNDEKS hedef), çıplak işlev çağrısı, gövdesiz (bildirilen)
+ * işlev, kanal, görev, dondur, bellek_, bölge_al, mmio_ yerleşikleri. Ölçü: self-host derleyicinin tip
+ * kapısı ve modül başına geçici durumları kod üretimi boyunca canlı kalıyordu (G52). */
+static int bk_kapi_dugum(LlvmGen *g, const Dugum *d, int derinlik);
+static int bk_islev_temiz(LlvmGen *g, const IslevKayit *ik, int derinlik);
+static int bk_yerlesik_kapi(const char *a, int n) {
+    static const char *yasak[] = { "kanal_", "g\xc3\xb6" "rev_", "gorev_", "dondur", "bellek_",
+                                   "b\xc3\xb6" "lge_al", "bolge_al", "mmio_", "kdl_", NULL };
+    for (int i = 0; yasak[i]; i++) {
+        size_t k = strlen(yasak[i]);
+        if ((size_t)n >= k && memcmp(a, yasak[i], k) == 0) return 1;
+    }
+    return 0;
+}
+static int bk_neden(const Dugum *d, const char *neden, const char *ad, int uz) {
+    if (getenv("KEMGU_BOLGE_KAPALI_NEDEN"))
+        fprintf(stderr, "BK_KAPI %s %.*s %d:%d\n", neden, uz, ad ? ad : "", d ? d->satir : 0, d ? d->sutun : 0);
+    return 1;
+}
+static int bk_liste(LlvmGen *g, Dugum *const *l, int n, int dr) {
+    for (int i = 0; i < n; i++) if (bk_kapi_dugum(g, l[i], dr)) return 1;
+    return 0;
+}
+static int bk_kapi_dugum_ic(LlvmGen *g, const Dugum *d, int dr);
+static int bk_kapi_dugum(LlvmGen *g, const Dugum *d, int dr) {
+    return bk_kapi_dugum_ic(g, d, dr);
+}
+static int bk_kapi_dugum_ic(LlvmGen *g, const Dugum *d, int dr) {
+    if (!d) return 0;
+    switch (d->tip) {
+    case DUGUM_GUVENSIZ: case DUGUM_SATIRICI_ASM: case DUGUM_LAMBDA: case DUGUM_HATA:
+        return bk_neden(d, "dugum", NULL, 0);
+    case DUGUM_BLOK: return bk_liste(g, d->veri.blok.deyimler, d->veri.blok.sayi, dr);
+    case DUGUM_IFADE_DEYIMI: return bk_kapi_dugum(g, d->veri.ifade_deyimi.ifade, dr);
+    case DUGUM_DEGISKEN:
+        if (d->veri.degisken.kuresel_mi) return bk_neden(d, "kuresel", NULL, 0);
+        return bk_kapi_dugum(g, d->veri.degisken.deger, dr);
+    case DUGUM_ATAMA: {
+        const Dugum *h = d->veri.atama.hedef;
+        /* küresel ad yazımı kapıdır; yerel/alan/indeks yazımı işlevin kendi verisidir */
+        while (h && (h->tip == DUGUM_ERISIM || h->tip == DUGUM_INDEKS))
+            h = h->tip == DUGUM_ERISIM ? h->veri.erisim.nesne : h->veri.indeks.nesne;
+        if (!h || h->tip != DUGUM_TANIMLAYICI || h->cozum_kategori != COZUM_YEREL) return bk_neden(d, "atama", NULL, 0);
+        return bk_kapi_dugum(g, d->veri.atama.hedef, dr) || bk_kapi_dugum(g, d->veri.atama.deger, dr);
+    }
+    case DUGUM_VER: return bk_kapi_dugum(g, d->veri.ver.deger, dr);
+    case DUGUM_EGER: return bk_kapi_dugum(g, d->veri.eger.kosul, dr) || bk_kapi_dugum(g, d->veri.eger.gozdoldur, dr)
+                         || bk_kapi_dugum(g, d->veri.eger.yan, dr);
+    case DUGUM_IKEN: return bk_kapi_dugum(g, d->veri.iken.kosul, dr) || bk_kapi_dugum(g, d->veri.iken.govde, dr);
+    case DUGUM_ICIN: return bk_kapi_dugum(g, d->veri.icin.koleksiyon, dr) || bk_kapi_dugum(g, d->veri.icin.govde, dr);
+    case DUGUM_ESLES:
+        if (bk_kapi_dugum(g, d->veri.esles.deger, dr)) return 1;
+        for (int i = 0; i < d->veri.esles.kol_sayi; i++)
+            if (d->veri.esles.kollar[i] && bk_kapi_dugum(g, d->veri.esles.kollar[i]->veri.esles_kolu.govde, dr)) return 1;
+        return 0;
+    case DUGUM_IKILI: return bk_kapi_dugum(g, d->veri.ikili.sol, dr) || bk_kapi_dugum(g, d->veri.ikili.sag, dr);
+    case DUGUM_TEKLI: return bk_kapi_dugum(g, d->veri.tekli.operand, dr);
+    case DUGUM_ERISIM: return bk_kapi_dugum(g, d->veri.erisim.nesne, dr);
+    case DUGUM_INDEKS: return bk_kapi_dugum(g, d->veri.indeks.nesne, dr) || bk_kapi_dugum(g, d->veri.indeks.indeks, dr);
+    case DUGUM_YAPI_OLUSTUR:
+        for (int i = 0; i < d->veri.yapi_olustur.alan_sayi; i++) {
+            const Dugum *a = d->veri.yapi_olustur.alanlar[i];
+            if (a && bk_kapi_dugum(g, a->veri.alan_atama.deger, dr)) return 1;
+        }
+        return 0;
+    case DUGUM_DIZI_OLUSTUR: return bk_liste(g, d->veri.dizi_olustur.elemanlar, d->veri.dizi_olustur.sayi, dr);
+    case DUGUM_KULLAN_IFADE: return bk_kapi_dugum(g, d->veri.kullan_ifade.operand, dr);
+    case DUGUM_IMHA_IFADE: return bk_kapi_dugum(g, d->veri.imha_ifade.operand, dr);
+    case DUGUM_TIP_DONUSTUR: return bk_kapi_dugum(g, d->veri.tip_donustur.kaynak, dr);
+    case DUGUM_TAM: case DUGUM_KESIRLI: case DUGUM_METIN: case DUGUM_KARAKTER: case DUGUM_MANTIKSAL:
+    case DUGUM_BOS: case DUGUM_TANIMLAYICI: case DUGUM_YOL:
+        return 0;   /* okuma; küresel OKUMA kaçış değildir (skaler/ham-işaretçi değer) */
+    case DUGUM_CAGRI: {
+        if (bk_liste(g, d->veri.cagri.argumanlar, d->veri.cagri.sayi, dr)) return 1;
+        const Dugum *h = d->veri.cagri.hedef;
+        if (!h || h->tip != DUGUM_TANIMLAYICI) return bk_neden(d, "dolayli", NULL, 0);   /* dolaylı / metot / nitelikli */
+        const char *ha = h->veri.tanimlayici.metin; int hu = h->veri.tanimlayici.uzunluk;
+        if (h->cozum_kategori == COZUM_YEREL) return bk_neden(d, "yerel_cagri", ha, hu);   /* kapanış değişkeni */
+        IslevKayit *ik = cagri_hedef_kaydi(g, h);
+        if (ik) return !bk_islev_temiz(g, ik, dr + 1);
+        /* İşlev kaydı yok ve yerel değil: yerleşik (D-787: sembol tablosu yerleşikleri GLOBAL çözülür).
+         * Küresel değişken çağrılamaz (E011: yalnız skaler/ham-işaretçi). */
+        if (bk_yerlesik_kapi(ha, hu)) return bk_neden(d, "yerlesik", ha, hu);
+        return 0;
+    }
+    default:
+        return bk_neden(d, "bilinmeyen", NULL, 0);   /* bilinmeyen düğüm: muhafazakâr */
+    }
+}
+static int bk_islev_temiz(LlvmGen *g, const IslevKayit *ik, int dr) {
+    const Dugum *f = ik ? ik->ast : NULL;
+    if (!f || f->tip != DUGUM_ISLEV || !f->veri.islev.govde || f->veri.islev.ciplak_mi) {
+        if (getenv("KEMGU_BOLGE_KAPALI_NEDEN")) fprintf(stderr, "BK_KAPI govdesiz/ciplak %.*s\n", ik ? ik->ad_uz : 0, ik ? ik->ad : "");
+        return 0;
+    }
+    if (dr > 64) return 0;
+    for (int i = 0; i < g->bk_n; i++)
+        if (g->bk_ast[i] == f) return g->bk_durum[i] != 2;      /* 3 işleniyor: özyinelemede temiz say */
+    if (g->bk_n == g->bk_kap) {
+        int yk = g->bk_kap ? g->bk_kap * 2 : 64;
+        const Dugum **ya = (const Dugum **)arena_ayir(g->arena, sizeof(*ya) * (size_t)yk);
+        unsigned char *yd = (unsigned char *)arena_ayir(g->arena, (size_t)yk);
+        if (!ya || !yd) return 0;
+        if (g->bk_n) { memcpy(ya, g->bk_ast, sizeof(*ya) * (size_t)g->bk_n); memcpy(yd, g->bk_durum, (size_t)g->bk_n); }
+        g->bk_ast = ya; g->bk_durum = yd; g->bk_kap = yk;
+    }
+    int k = g->bk_n++;
+    g->bk_ast[k] = f; g->bk_durum[k] = 3;
+    /* Çağrılanın gövdesi KENDİ modül bağlamında çözülür (kardeş çağrıları). */
+    const char *eski_on = g->aktif_modul_onek; int eski_uz = g->aktif_modul_onek_uz;
+    int son = -1;
+    for (int i = 0; i < ik->ad_uz; i++) if (ik->ad[i] == '.') son = i;
+    if (son > 0) { g->aktif_modul_onek = ik->ad; g->aktif_modul_onek_uz = son; }
+    int kapi = bk_kapi_dugum(g, f->veri.islev.govde, dr);
+    g->aktif_modul_onek = eski_on; g->aktif_modul_onek_uz = eski_uz;
+    g->bk_durum[k] = kapi ? 2 : 1;
+    return !kapi;
+}
+static int bk_skaler_ir(const char *t) {
+    return t && (!strcmp(t, "void") || !strcmp(t, "i1") || !strcmp(t, "i8") || !strcmp(t, "i16")
+              || !strcmp(t, "i32") || !strcmp(t, "i64") || !strcmp(t, "float") || !strcmp(t, "double"));
+}
+/* İşlevin KENDİ imza koşulları + gövdesinin geçişli temizliği. */
+static int bolge_kapali_islev(LlvmGen *g, const Dugum *islev, const char *donus_ir) {
+    if (getenv("KEMGU_BOLGE_KAPALI_YOK")) return 0;   /* ölçüm/sabotaj anahtarı */
+    if (!islev || islev->veri.islev.ciplak_mi || islev->veri.islev.tip_param_sayi > 0
+        || !islev->veri.islev.govde || g->spec_icinde || g->yalniz_bildir) return 0;
+    if (!bk_skaler_ir(donus_ir)) return 0;
+    for (int i = 0; i < islev->veri.islev.param_sayi; i++) {
+        const Dugum *pt = islev->veri.islev.parametreler[i]->veri.parametre.tip;
+        const char *ir = pt ? ast_tip_to_ir(g, pt) : NULL;
+        if (bk_skaler_ir(ir)) continue;
+        if (pt && pt->tip == DUGUM_TIP_BASIT && ir && !strcmp(ir, "ptr")) continue;   /* metin (değişmez) */
+        return 0;
+    }
+    IslevKayit sahte; memset(&sahte, 0, sizeof(sahte));
+    sahte.ad = islev->veri.islev.ad; sahte.ad_uz = islev->veri.islev.ad_uzunluk; sahte.ast = islev;
+    if (g->aktif_modul_onek) return 0;   /* modül işlevi: adlandırma bağlamı ayrı (dar tutuldu) */
+    return bk_islev_temiz(g, &sahte, 0);
 }
 
 /* Tanimlayici cozumle: alloca'dan load. */
@@ -7053,6 +7205,14 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 IfadeSonuc s = { rr, "i32", 0, 0};
                 return s;
             }
+            /* [D-938] bölge_bu(): bu işlevin ρ_ref'i (çıplakta null). Çağrı DEĞİL değer yayılır. */
+            else if (cagri_adi_uz == 9 && memcmp(cagri_adi, "b\xc3\xb6" "lge_bu", 9) == 0) {
+                int rr = yeni_reg(g);
+                fprintf(g->out, "  %%%d = getelementptr i8, ptr %s, i64 0\n", rr,
+                        g->rho_ref ? g->rho_ref : "null");
+                IfadeSonuc s = { rr, "ptr", 0, 0};
+                return s;
+            }
             /* [D-454] bir() / sıfır() — birim deger intrinsic'leri.
              * Tip kontrolu donus tipini BEKLENEN'den verir; codegen burada o
              * IR tipinde SABIT yayar. Generic govdede beklenen `T`dir ve
@@ -9381,6 +9541,12 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
         char *ys = (char *)arena_ayir(g->arena, 16);
         snprintf(ys, 16, "%%%d", yr);
         g->rho_yerel = ys;
+        /* [D-936] G52: bölge-kapalı işlev → ρ_ref = ρ_yerel (dönüşte tüm tahsisler serbest). */
+        if (!main_mi && bolge_kapali_islev(g, islev, donus)) {
+            g->rho_ref = g->rho_yerel;
+            if (getenv("KEMGU_BOLGE_KAPALI_IZ"))
+                fprintf(stderr, "BOLGE_KAPALI %.*s\n", islev->veri.islev.ad_uzunluk, islev->veri.islev.ad);
+        }
     }
     kanal_kanit_kur(g, islev);   /* [D-543] */
     {
