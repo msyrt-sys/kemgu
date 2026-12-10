@@ -394,3 +394,10 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   sonraki değişiklikler görevde izin verilen yollarda doğrulandı.
   Kayıtlar `build/d33-18-sabotaj.log`, `build/d33-18-surucu.log`
   ve `build/d33-18-yuzey.log`.
+- Uygulama commit'i `0ec05ff3` üzerinde başka takım çalıştırmadan art arda
+  `make -k -j10 --output-sync=target test_tumu_olcum` koşuldu.
+  `build/d33-son1.log` 19 dk 28 sn, `build/d33-son2.log` 19 dk 11 sn
+  sürdü. İkisi de 240 kapı ve çıkış kodu 0. Önce ve sonra geçici dizin
+  sayısı 0. Self-host kabuk tepe belleği sırasıyla 359972 ve 360124 KiB.
+  Zaman TSV'leri ve disk raporları aynı adların `-zaman.tsv` ve
+  `-rapor.txt` uzantılı dosyalarında.
