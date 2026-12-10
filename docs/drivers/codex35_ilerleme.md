@@ -191,3 +191,14 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Tek değiştirmeyi geri alma, aramanın bulduğu geçici konum yerine düzenleme öncesi imleci geri getiriyor. Aynı baytlarla değiştirme kayıt durumu ile geçmişi koruyor.
 - `calistir_dalga35_duzenle` iki derleyicide ileri/geri aramayı, boş sorguyu, onay iptalini, tekli ve toplu değiştirmeyi, Ctrl+Z/Y ile imleç ve kayıt durumunu doğruladı. Kalıcı içerik bağımsız FAT okuyucusuna eşit ve `fsck.fat` temiz.
 - Eski imleç kaydı ve aynı baytların geçmişe eklenmesi ayrı ayrı geri getirildi. İki sabotaj da iki derleyicide beklenen piksel karşılaştırmasını düşürdü. Günlükler `build/dalga35-duzenle-son.log` ve `build/dalga35-sabotaj-15-{imlec,kayit}.log`.
+
+## Ara tam takım 15
+
+- `make -k -j10 --output-sync=target test_tumu_olcum`, `ef6743f0`
+  üzerinde 19 dk 55 sn, 240 ölçülen kapı, başarısız kapı yok, `rc=0`.
+- Disk denetiminde sıfır geçici dizin ve sıfır yeni kalıntı. 33 tanı
+  dizini `build/dalga35-tani/bolum-11-15/` altında saklandı.
+  `calistir_bm_x86_belge15` 153,510 sn / 142 sn bütçe uyarısı verdi ve geçti.
+- Kayıtlar `build/dalga35-ara-takim-15.log`,
+  `build/dalga35-ara-takim-15-zaman.tsv` ve
+  `build/dalga35-ara-takim-15-rapor.txt`.
