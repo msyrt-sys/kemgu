@@ -426,3 +426,20 @@ Ham kayıt `build/d32-18-birim-sabotaj.log`.
 
 Ayrı sürücü Makefile'ındaki `test-drivers` ve `lint`
 geçti. Kayıt `build/d32-18-surucu-lint.log`.
+
+### Ardışık tam takımlar
+
+Aynı `b0c8d50c` kaynak ağacında, geçici dizinler
+temizlenerek `make -k -j10 --output-sync=target test_tumu_olcum`
+iki kez sırayla çalıştırıldı.
+
+| Koşum | Kapı | Raporlanan duvar süresi | Sonuç |
+|---|---:|---:|---|
+| 1 | 240 | 19 dk 18 sn | rc=0 |
+| 2 | 240 | 18 dk 59 sn | rc=0 |
+
+İki koşumda da bütçe aşımı, kırmızı kapı veya yeni geçici
+dizin görülmedi. Öz derleyicinin x86 kabuk ölçümü 359.800
+ve 359.940 KiB idi. Ham kayıtlar `build/d32-son18-{1,2}.log`,
+raporlar `build/d32-son18-{1,2}-rapor.txt` ve zaman çizelgeleri
+`build/d32-son18-{1,2}-zaman.tsv`.
