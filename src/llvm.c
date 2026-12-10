@@ -2788,13 +2788,14 @@ static IfadeSonuc hata(LlvmGen *g, const char *mesaj) {
  * (ρ_caller) yerine işlevin kendi ρ_yerel'i ρ_ref olur → tüm tahsisler dönüşte toplu serbest.
  * Kapılar (KANIT POZİTİF; bilinmeyen = kapı): güvensiz / satıriçi asm, kapanış (lambda), küresel ATAMA,
  * dolaylı çağrı (YEREL hedef, ERISIM/YOL/İNDEKS hedef), çıplak işlev çağrısı, gövdesiz (bildirilen)
- * işlev, kanal, görev, dondur, bellek_, bölge_al, mmio_ yerleşikleri. Ölçü: self-host derleyicinin tip
+ * işlev, kanal, görev, dondur, bellek_, bölge_al, bölge_bu (D-939), mmio_ yerleşikleri. Ölçü: self-host derleyicinin tip
  * kapısı ve modül başına geçici durumları kod üretimi boyunca canlı kalıyordu (G52). */
 static int bk_kapi_dugum(LlvmGen *g, const Dugum *d, int derinlik);
 static int bk_islev_temiz(LlvmGen *g, const IslevKayit *ik, int derinlik);
 static int bk_yerlesik_kapi(const char *a, int n) {
     static const char *yasak[] = { "kanal_", "g\xc3\xb6" "rev_", "gorev_", "dondur", "bellek_",
-                                   "b\xc3\xb6" "lge_al", "bolge_al", "mmio_", "kdl_", NULL };
+                                   "b\xc3\xb6" "lge_al", "bolge_al", "b\xc3\xb6" "lge_bu", "bolge_bu",
+                                   "mmio_", "kdl_", NULL };
     for (int i = 0; yasak[i]; i++) {
         size_t k = strlen(yasak[i]);
         if ((size_t)n >= k && memcmp(a, yasak[i], k) == 0) return 1;

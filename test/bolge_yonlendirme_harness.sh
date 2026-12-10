@@ -94,7 +94,7 @@ fi
 # [D-936] G52 BÖLGE-KAPALI İŞLEV — iki derleyicide MUTLAK ölçüm (bolge_operand yalnız C=self paritesini
 # ölçer; ikisi birlikte yanlışsa yeşil kalırdı). Her işlevin İLK dizi tahsisinin bölgesi: K_ önekli YEREL
 # (yalnız bölge-kapalı kuraldan gelebilir — dizi yerel yapıya konuyor), A_ önekli ÇAĞIRAN (kaçış kapısı:
-# Dizi parametresi, metin dönüşü, kapanış, GEÇİŞLİ kapanış). Bir K_ ÇAĞIRAN'a düşerse kural ölü (G52
+# Dizi parametresi, metin dönüşü, kapanış, GEÇİŞLİ kapanış, D-939 `bölge_bu`). Bir K_ ÇAĞIRAN'a düşerse kural ölü (G52
 # gerilemesi: bellek), bir A_ YEREL'e düşerse kural SAĞLAMSIZ (dönüşte serbest = UAF).
 F3=test/cg_korpus/cg_bolge_kapali.kem
 CODEGEN="${CODEGEN:-build/codegen${EXE}}"
@@ -113,9 +113,9 @@ for derl in "$KEMGU" "$CODEGEN"; do
             A_*) na=$((na+1)); [ "$sinif" = CAGIRAN ] || { echo "  🔴 $(basename "$derl"): $fn $sinif (beklenen CAGIRAN — kaçış kapısı görülmedi = UAF)"; hata=1; } ;;
         esac
     done <<< "$SINIF"
-    if [ "$nk" -ne 2 ] || [ "$na" -ne 4 ]; then echo "  🔴 $(basename "$derl"): ölçülen işlev sayısı K=$nk A=$na (beklenen 2/4)"; hata=1; fi
+    if [ "$nk" -ne 2 ] || [ "$na" -ne 5 ]; then echo "  🔴 $(basename "$derl"): ölçülen işlev sayısı K=$nk A=$na (beklenen 2/5)"; hata=1; fi
 done
-[ "$hata" -eq 0 ] && echo "    bölge-kapalı (C + self): K_ 2/2 YEREL, A_ 4/4 ÇAĞIRAN — DOĞRU"
+[ "$hata" -eq 0 ] && echo "    bölge-kapalı (C + self): K_ 2/2 YEREL, A_ 5/5 ÇAĞIRAN — DOĞRU"
 
 if [ "$hata" -eq 0 ]; then
     echo "=== bölge yönlendirme (çağrılan-özeti): ρ_yerel=$NY ρ_caller=$NC — DOĞRU ==="
