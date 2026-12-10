@@ -13555,6 +13555,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         eğer tfg >= 0 { pt = tf_tip_coz(p, idx, tfg, fn_ptn_bul(p, fad, a - 1)); }
         değişken odunc_kaciyor: mantıksal = odunc_tip_mi(ifade_tip(p, arg, pt)) ve (odunc_tip_mi(fn_ptip_bul(p, fad, a - 1)) == yanlış);
         eğer odunc_kaciyor { odunc_kacis(p, arg); }
+        değişken th_y: tam32 = dizi_boyut(p.th_kod);
         eğer (odunc_kaciyor == yanlış) ve (metin_esit(pt, "?") == yanlış) {
             değişken at: metin = ifade_tip(p, arg, pt);
             eğer (metin_esit(at, "?") == yanlış) ve (tip_atanabilir_s(at, pt) == yanlış) {   // [D-935]
@@ -13563,6 +13564,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg));
             }
         }
+        eğer odunc_kaciyor == yanlış { yon_ters_ekle(p, arg, fn_ptn_bul(p, fad, a - 1), "T001", arg, th_y); }   // [D-942]
         // [D-791] İŞLEV TİPİ: param ya da argüman işlev tipliyse yukarıdaki dizgi
         // denetimi "?" yüzünden atlanır → ortak kural (D-790). Ölçüldü: `f(|| "a")`
         // exit 44, `f(|x: metin| ..)` SEGV, `f(selam)` exit 76, `f(5)` (işlev param)
@@ -15251,6 +15253,16 @@ işlev t001_lambda_kontrol(p: &değişken Ayr, idx: tam32, alt_hata: mantıksal)
 // T001: annotation vs değer tipi (DEGISKEN/SABIT). Güvenli — yalnız emin olunca.
 işlev t001_kontrol(p: &değişken Ayr, idx: tam32, alt_hata: mantıksal) -> tam32 {
     eğer t001_lambda_kontrol(p, idx, alt_hata) == 1 { ver 0; }   // D-698 → D-790
+    değişken th0: tam32 = dizi_boyut(p.th_kod);
+    t001_kontrol_ic(p, idx);
+    // [D-942] G55: başvuru yönü (iç tip "?" olsa da).
+    eğer dizi_al(p.a_cs, idx) >= 2 {
+        değişken an: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+        eğer metin_baslar(dizi_al(p.a_ad, an), "TIP_") { yon_ters_ekle(p, son_cocuk(p, idx), an, "T001", idx, th0); }
+    }
+    ver 0;
+}
+işlev t001_kontrol_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken annot: metin = annot_str(p, idx);
     eğer metin_esit(annot, "?") {
         // [D-732] annotasyonsuz bağlamada da C değeri bağlamsız tipler → literal
@@ -15300,6 +15312,44 @@ işlev donus_str(p: &değişken Ayr, fn: tam32) -> metin {
     }
     ver "boş";
 }
+// [D-942] G55: BAŞVURU YÖNÜ, iç tip bilinmese de. C değiştirilebilirliği iç tipten BAĞIMSIZ denetler
+// (`&T` → `&değişken T` generic gövdede de T001/T020; `&a` → `&değişken T` parametresine de T001). Self
+// tip dizgisi generic iç tipte "?" olduğundan bu yön hiç sorulmuyordu. Yön tip DÜĞÜMÜNDEN (hedef) ve değer
+// ifadesinin AST'sinden (`&`/`&değişken` tekli işleci ya da bağlamanın bildirilen tip düğümü) okunur.
+işlev tn_yon(p: &değişken Ayr, tn: tam32) -> metin {
+    eğer tn < 0 { ver ""; }
+    eğer metin_esit(dizi_al(p.a_ad, tn), "TIP_REFERANS") {
+        eğer metin_esit(dizi_al(p.a_deg, tn), "degisken") { ver "&değişken"; }
+        ver "&";
+    }
+    ver "";
+}
+işlev deger_yon(p: &değişken Ayr, e: tam32) -> metin {
+    eğer e < 0 { ver ""; }
+    değişken a: metin = dizi_al(p.a_ad, e);
+    eğer metin_esit(a, "TEKLI") {
+        eğer metin_esit(dizi_al(p.a_deg, e), "&degisken") { ver "&değişken"; }
+        eğer metin_esit(dizi_al(p.a_deg, e), "&") { ver "&"; }
+        ver "";
+    }
+    eğer metin_esit(a, "TANIMLAYICI") { ver tn_yon(p, bag_tn(p, dizi_al(p.a_deg, e))); }
+    ver "";
+}
+// Ters yön (`&` değer → `&değişken` hedef) varsa ve dizgi denetimi aynı konumda zaten bildirmediyse `kod` ekler.
+işlev yon_ters_ekle(p: &değişken Ayr, deger: tam32, hedef_tn: tam32, kod: metin, konum: tam32, th0: tam32) -> tam32 {
+    eğer metin_esit(tn_yon(p, hedef_tn), "&değişken") == yanlış { ver 0; }
+    eğer metin_esit(deger_yon(p, deger), "&") == yanlış { ver 0; }
+    değişken i: tam32 = th0;
+    iken i < dizi_boyut(p.th_kod) {
+        eğer metin_esit(dizi_al(p.th_kod, i), kod) ve (dizi_al(p.th_sat, i) == dizi_al(p.a_sat, konum))
+          ve (dizi_al(p.th_sut, i) == dizi_al(p.a_sut, konum)) { ver 0; }
+        i = i + 1;
+    }
+    dizi_ekle(p.th_kod, kod);
+    dizi_ekle(p.th_sat, dizi_al(p.a_sat, konum));
+    dizi_ekle(p.th_sut, dizi_al(p.a_sut, konum));
+    ver 1;
+}
 // [D-935] C31-001: tip dizgisi `deger` `hedef` konumuna atanabilir mi? Eşitlik + tek kural:
 // `&değişken T` → `&T` (salt okunura daraltma). Yalnız en dış katman (C tip_atanabilir aynası).
 işlev tip_atanabilir_s(deger: metin, hedef: metin) -> mantıksal {
@@ -15329,9 +15379,11 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
         eğer p.aktif_donus_tn < 0 { ver 0; }
         eğer dizi_al(p.a_cs, ver_idx) == 0 { ver t020_ekle(p, ver_idx); }
         değişken qv: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ver_idx));
+        değişken th_q: tam32 = dizi_boyut(p.th_kod);
         eğer islev_tur_uyumsuz(p, p.aktif_donus_tn, tip_str(p, p.aktif_donus_tn), qv, alt_hata) {
             t020_ekle(p, ver_idx);
         }
+        yon_ters_ekle(p, qv, p.aktif_donus_tn, "T020", ver_idx, th_q);   // [D-942]
         ver 0;
     }
     eğer dizi_al(p.a_cs, ver_idx) == 0 {           // ver;  → dönüş boş olmalı
@@ -15343,12 +15395,14 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
         ver 0;
     }
     değişken vc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ver_idx));
+    değişken th_v: tam32 = dizi_boyut(p.th_kod);
     değişken vt: metin = ifade_tip(p, vc, p.aktif_donus);
     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, p.aktif_donus) == yanlış) {   // [D-935]
         dizi_ekle(p.th_kod, "T020");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
     }
+    yon_ters_ekle(p, vc, p.aktif_donus_tn, "T020", ver_idx, th_v);   // [D-942]
     // [D-792] işlev değeri işlev-dışı dönüşe (`ver || 1`, `ver selam`; C T020). Yukarıdaki
     // denetimle birbirini DIŞLAR: işlev tipli değerde `ifade_tip` "?" döner.
     eğer islev_tur_uyumsuz(p, p.aktif_donus_tn, p.aktif_donus, vc, alt_hata) { t020_ekle(p, ver_idx); }
@@ -19107,6 +19161,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken g004: mantıksal = metin_esit(dizi_al(p.a_ad, hedef), "TANIMLAYICI")
           ve bag_biti(p, dizi_al(p.a_deg, hedef), 1);
         eğer g004 { sekil_hata(p, idx, "G004"); }
+        değişken th_a: tam32 = dizi_boyut(p.th_kod);
         değişken ht: metin = ifade_tip(p, hedef, "?");   // TANIMLAYICI → var_tip; ERISIM → alan; INDEKS → eleman
         eğer metin_esit(ht, "?") == yanlış {
             değişken dt: metin = ifade_tip(p, deger, ht);
@@ -19115,6 +19170,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
             }
+        }
+        eğer (g004 == yanlış) ve metin_esit(dizi_al(p.a_ad, hedef), "TANIMLAYICI") {   // [D-942] (hedef_tn başvuruyu soyar)
+            yon_ters_ekle(p, deger, bag_tn(p, dizi_al(p.a_deg, hedef)), "T001", idx, th_a);
         }
         // [D-793] E4v-C: İŞLEV TİPİ uyumluluğu (D-790 ortak kuralı; yukarıdaki dizgi denetimi
         // işlev değerinde "?" gördüğü için ikisi birbirini dışlar). Ölçüldü (C T001, self OK):

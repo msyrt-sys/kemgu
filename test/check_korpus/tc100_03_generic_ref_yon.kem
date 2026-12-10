@@ -1,0 +1,23 @@
+// [D-942] G55: başvuru YÖNÜ iç tip generic ("?") iken de denetlenir — C değiştirilebilirliği iç tipten bağımsız
+// denetler. Beş negatif konum (bildirim, argüman, atama, ver → T020, somut `&a` → `&değişken T` parametresi) ve
+// POZİTİF `&değişken T` → `&T` daraltması (D-935) + aynı yön. Self eskiden beşinde de OK veriyordu.
+işlev yaz<T>(v: &değişken T) -> tam32 { ver 0; }
+işlev bildirim<T>(v: &T) -> tam32 {
+    değişken w: &değişken T = v;
+    ver 0;
+}
+işlev arg<T>(v: &T) -> tam32 { ver yaz(v); }
+işlev atama<T>(v: &T, w: &değişken T) -> tam32 {
+    değişken z: &değişken T = w;
+    z = v;
+    ver 0;
+}
+işlev donus<T>(v: &T) -> &değişken T { ver v; }
+işlev dogru<T>(v: &değişken T) -> tam32 {
+    değişken r: &T = v;
+    ver yaz(v);
+}
+işlev main() -> tam32 {
+    değişken a: tam32 = 1;
+    ver yaz(&a) + dogru(&değişken a);
+}
