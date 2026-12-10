@@ -149,3 +149,14 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - `sirala -t` ayrı veya bitişik tek baytlık ayıraç, boş alanlar, anahtar aralığı, sayısal sıra ve anahtara göre tekilleştirme ile doğrulandı.
 - `calistir_dalga35_bul` aynı ext2 ağacını GNU find ile ve FAT'a yazılan dört çıktı dosyasını GNU sort ile C ve self-host üzerinde karşılaştırdı. Eksik desen, geçersiz tür ve çok baytlı ayıraç hata verdi. `lint` geçti.
 - Birinci sabotajda tam eşik (32 bayt) yanlışlıkla sonuçlara girdi. İkinci sabotajda ayıraç yok sayılınca ilk sıralama dosyası GNU çıktısından ayrıldı. İki sabotaj da her iki derleyicide kırmızı. Günlükler `build/dalga35-bul-son.log` ve `build/dalga35-sabotaj-10-{bul,sort}.log`.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum`, `6e72eb90`
+  üzerinde 19 dk 44 sn, 240 ölçülen kapı, başarısız kapı yok, `rc=0`.
+- Disk denetimi başta ve sonda sıfır geçici dizin bildirdi. Önceki 37
+  tanı dizini `build/dalga35-tani/bolum-6-10/` altında saklandı.
+  `calistir_bm_x86_belge15` 151,466 sn / 142 sn bütçe uyarısı verdi ve geçti.
+- Kayıtlar `build/dalga35-ara-takim-10.log`,
+  `build/dalga35-ara-takim-10-zaman.tsv` ve
+  `build/dalga35-ara-takim-10-rapor.txt`.
