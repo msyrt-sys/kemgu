@@ -46,6 +46,13 @@ calistir_dalga36_seri:
 _calistir_dalga36_seri: $(X86_KAHIN_ON) calistir_dalga36_seri_birim
 	@bash tests/drivers/uart/dalga36_seri_harness.sh
 
+.PHONY: calistir_dalga36_pty _calistir_dalga36_pty
+calistir_dalga36_pty:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_pty
+
+_calistir_dalga36_pty: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga36_pty_harness.sh
+
 lint:
 	@git diff --check
 	@git diff --cached --check

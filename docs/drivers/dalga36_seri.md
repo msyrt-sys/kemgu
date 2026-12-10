@@ -27,3 +27,17 @@ echo Ağaç
 `make -f tests/drivers/Makefile.drivers calistir_dalga36_seri` komutu
 varsayılan COM1'i, GOP'suz COM2'yi, geçersiz ayarları ve COM'suz açılışı
 OVMF üzerinde ölçer.
+
+QEMU, `-chardev pty,id=seri -serial chardev:seri` ile bir `/dev/pts/N`
+yolu bildirir. O yolu kullanarak açılışı bekleyip iki komut gönderin.
+
+```sh
+python3 tools/donanim/seri_kosucu.py --hedef pty:/dev/pts/N \
+  --gunluk build/seri.jsonl --komut 'echo Ağaç İş' --komut 'cat /merhaba.txt'
+```
+
+JSONL günlüğü her okuma ve yazma parçasını UTC zaman damgası ve
+base64 kodlu özgün baytlarla saklar. `--hiz` ESP ayarıyla eşleşir.
+`--isaret` ile bekleme işareti, `--sure` ile süre sınırı seçilir.
+`make -f tests/drivers/Makefile.drivers calistir_dalga36_pty` komutu
+kabuk, dosya, DHCP, süreç ve panik gözlemlerini bu taşıma üzerinden sınar.
