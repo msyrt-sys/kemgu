@@ -293,3 +293,13 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 
 - Sabotaj envanterindeki 17 bölüm sırası denetlendi. 13. bölümü
   çıkaran geçici kopya reddedildi. Kayıt `build/d34-17-sabotaj.log`.
+- İlk teslim çifti için `a1316eaf` üzerindeki birinci tam takım
+  19 dk 54 sn, 240 kapı ve `rc=0` ile tamamlandı. İkinci koşum
+  27 dk 21 sn, 239/240 kapı ve `rc=2` döndürdü.
+  ARM SMP TCG/GICv2 4 vCPU konuk ölçümü, konak çekişmesi
+  0,97 iken 62,7 Hz'e düştü. 600 saniyede sessizlik sağlanamadı.
+  Kayıtlar `build/d34-17-a.log` ve `build/d34-17-b.log`.
+- `make calistir_arm_smp` tek başına üç kez geçti. TCG tekrarının
+  sessizlik aralığı 30 dakikaya çıkarıldı. Kâhin 75–125 Hz
+  ölçümünü ve DTB/QMP/seri tutarlılığını denetliyor. Kayıtlar
+  `build/d34-17-arm-smp-{1,2,3}.log`.
