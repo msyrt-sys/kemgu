@@ -235,3 +235,7 @@ işlev arm_nvme_oku(s: &değişken NvmeDurum,bar: tam64,dma: tam64,lba: tam64,ad
     vblk_dsb(); vblk_y32(a+VM_QUEUE_READY,1);
     ver vblk_o32(a+VM_QUEUE_READY)==1;
 }
+çıplak işlev avm_dma_al(n: tam64) -> tam64 {
+    değişken p: *tam8=smp_heap_ayir(n+4095);
+    ver p olarak tam64;
+}

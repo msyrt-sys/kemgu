@@ -16,6 +16,7 @@ kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare, pnc_satir };
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
@@ -1241,13 +1242,9 @@ işlev ap9_birak() -> mantıksal {
         ver doğru;
     }
 }
-çıplak işlev ap9_dma_al() -> tam64 {
-    değişken p: *tam8=smp_heap_ayir(16384+4095);
-    ver p olarak tam64;
-}
 işlev ap9_kur(a: tam64) -> sonuç<mantıksal,metin> {
     eğer değil avm_ozellik(a,1) { ver hata("9p modern virtio ozellikleri"); }
-    değişken sahip: tam64=ap9_dma_al();
+    değişken sahip: tam64=avm_dma_al(16384);
     eğer sahip==0 { avm_sifirla(a); ver hata("9p DMA cercevesi yok"); }
     değişken b: tam64=(sahip+4095)&(-4096);
     kap_sifir(b,16384);
@@ -1385,6 +1382,10 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"goster") {
         eğer p.arka { ver hata("goster on plan gerektirir"); }
         ver av_png(d,p,arg);
+    }
+    eğer bm_esit(cmd,"baslat") ve bm_esit(arg,"masaustu") {
+        eğer p.arka { ver hata("masaustu on plan gerektirir"); }
+        ver av_masaustu(p);
     }
     eğer bm_esit(cmd,"yilan") {
         eğer p.arka { ver hata("yilan on plan gerektirir"); }
@@ -2020,6 +2021,158 @@ işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikm
         d.esc=0; eğer yalniz { ver 27; }
     }
     ver -1;
+}
+
+// Virtio-input, olay kuyruğunda 8 baytlık Linux input olayları taşır.
+sabit AVT_ADET: tam32=32;
+sabit AVT_AVAIL: tam64=512;
+sabit AVT_USED: tam64=640;
+sabit AVT_OLAY: tam64=1024;
+sabit AVT_DURUM_DESC: tam64=1280;
+sabit AVT_DURUM_AVAIL: tam64=1408;
+sabit AVT_DURUM_USED: tam64=1472;
+küresel değişken avt_sahip: tam64=0;
+yapı AvtEksen { min: tam64; max: tam64; }
+yapı AvTablet {
+    aygit: tam64; dma: tam64; kullanilan: tam32; hazir: tam32;
+    sinir_x: AvtEksen; sinir_y: AvtEksen;
+    x: tam32; y: tam32; sol: mantıksal;
+}
+işlev avt_eksen(a: tam64,eksen: dtam8) -> AvtEksen {
+    vblk_y8(a+256,18 olarak dtam8); vblk_y8(a+257,eksen);
+    vblk_dsb();
+    eğer vblk_o8(a+258)<20 { ver AvtEksen {min:0,max:0}; }
+    ver AvtEksen {min:vblk_o32(a+264) olarak tam64,max:vblk_o32(a+268) olarak tam64};
+}
+çıplak işlev avt_birak(a: tam64) -> mantıksal {
+    eğer değil avm_sifirla(a) { ver yanlış; }
+    smp_heap_iade(avt_sahip olarak *tam8);
+    avt_sahip=0;
+    ver doğru;
+}
+işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen) -> sonuç<AvTablet,metin> {
+    eğer değil avm_ozellik(a,0) { ver hata("virtio tablet ozellikleri"); }
+    değişken sahip: tam64=avm_dma_al(4096);
+    eğer sahip==0 { avm_sifirla(a); ver hata("virtio tablet DMA yok"); }
+    değişken b: tam64=(sahip+4095)&(-4096);
+    kap_sifir(b,4096);
+    değişken i: tam64=0;
+    iken i<(AVT_ADET olarak tam64) {
+        vblk_y64(b+i*16,b+AVT_OLAY+i*8);
+        vblk_y32(b+i*16+8,8); vblk_y16(b+i*16+12,2 olarak dtam16);
+        vblk_y16(b+AVT_AVAIL+4+i*2,(i olarak tam32) olarak dtam16); i=i+1;
+    }
+    vblk_y16(b+AVT_AVAIL,1 olarak dtam16);
+    vblk_y16(b+AVT_AVAIL+2,AVT_ADET olarak dtam16);
+    güvensiz {
+        // Sıfırlama onaylanana kadar iki halkanın DMA alanı tek sahibinde kalır.
+        değişken dma: tekkez<tam64> = tekkez_olustur(sahip);
+        avt_sahip=kullan(dma);
+    }
+    eğer değil avm_kuyruk(a,0,AVT_ADET,b,b+AVT_AVAIL,b+AVT_USED) veya
+         değil avm_kuyruk(a,1,8,b+AVT_DURUM_DESC,b+AVT_DURUM_AVAIL,b+AVT_DURUM_USED) {
+        avt_birak(a); ver hata("virtio tablet kuyrugu");
+    }
+    vblk_y32(a+VM_STATUS,15);
+    vblk_dsb(); vblk_y32(a+VM_QUEUE_NOTIFY,0);
+    ver tamam(AvTablet {aygit:a,dma:b,kullanilan:0,hazir:AVT_ADET,sinir_x:x,sinir_y:y,x:0,y:0,sol:yanlış});
+}
+işlev avt_kur() -> sonuç<AvTablet,metin> {
+    güvensiz { eğer avt_sahip!=0 { ver hata("virtio tablet sifirlanamadi"); } }
+    değişken a: tam64=avm_aygit(18,0);
+    iken a!=0 {
+        değişken x: AvtEksen=avt_eksen(a,0 olarak dtam8);
+        değişken y: AvtEksen=avt_eksen(a,1 olarak dtam8);
+        eğer x.max>x.min ve y.max>y.min { ver avt_kuyruk(a,x,y); }
+        a=avm_aygit(18,((a-VM_TARAMA_TABAN)/512+1) olarak tam32);
+    }
+    ver hata("virtio tablet yok");
+}
+işlev avt_olcekle(raw: tam32,sinir: AvtEksen,boy: tam32) -> tam32 {
+    değişken v: tam64=raw olarak tam64;
+    eğer v<=sinir.min { ver 0; }
+    eğer v>=sinir.max { ver boy-1; }
+    değişken aralik: tam64=sinir.max-sinir.min;
+    ver (((v-sinir.min)*((boy-1) olarak tam64)+aralik/2)/aralik) olarak tam32;
+}
+işlev avt_olaylar(t: &değişken AvTablet,m: &değişken PencereMasa) -> tam32 {
+    değişken b: tam64=t.dma;
+    vblk_dsb();
+    değişken gelen: tam32=((vblk_o16(b+AVT_USED+2) olarak tam32)&65535);
+    değişken adet: tam32=(gelen-t.kullanilan)&65535;
+    eğer adet>AVT_ADET { ver -1; }
+    değişken yenile: tam32=0;
+    değişken i: tam32=0;
+    iken i<adet {
+        değişken hucre: tam64=b+AVT_USED+4+(((t.kullanilan+i)%AVT_ADET) olarak tam64)*8;
+        değişken id: tam32=vblk_o32(hucre);
+        eğer id<0 veya id>=AVT_ADET veya vblk_o32(hucre+4)!=8 { ver -1; }
+        değişken olay: tam64=b+AVT_OLAY+(id olarak tam64)*8;
+        değişken tur: tam32=vblk_o16(olay) olarak tam32;
+        değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
+        değişken deger: tam32=vblk_o32(olay+4);
+        eğer tur==3 {
+            eğer kod==0 { t.x=avt_olcekle(deger,t.sinir_x,m.gen); }
+            eğer kod==1 { t.y=avt_olcekle(deger,t.sinir_y,m.yuk); }
+        } değilse eğer tur==1 ve kod==272 { t.sol=deger!=0; }
+        değilse eğer tur==0 ve kod==0 {
+            eğer pnc_fare(m,t.x,t.y,t.sol) { yenile=1; }
+        }
+        vblk_y16(b+AVT_AVAIL+4+(((t.hazir+i)%AVT_ADET) olarak tam64)*2,id olarak dtam16);
+        i=i+1;
+    }
+    eğer adet>0 {
+        t.kullanilan=gelen; t.hazir=(t.hazir+adet)&65535;
+        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
+        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+    }
+    ver yenile;
+}
+işlev arf_masa_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
+    vblk_y32(taban+(x olarak tam64)*4,renk);
+    ver 0;
+}
+işlev arf_masa_icerik(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 { ver 0; }
+işlev arf_masa_ciz(taban: tam64,m: &PencereMasa) {
+    değişken y: tam32=0;
+    iken y<m.yuk {
+        pnc_satir(m,y,taban+(y olarak tam64)*ARF_SATIR,arf_masa_piksel,0,arf_masa_icerik);
+        y=y+1;
+    }
+    vblk_dsb();
+}
+işlev av_masa_yurut(p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64) -> sonuç<mantıksal,metin> {
+    değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,ARF_YUKSEKLIK olarak tam32);
+    pnc_ac(&değişken m,1,64,64,272,160); pnc_ac(&değişken m,2,192,128,272,160);
+    değişken tus: AvMedyaTusu=AvMedyaTusu {esc:0,son:0,cr:p.cr};
+    değişken uart: tam64=kmmu_uart_taban();
+    değişken gecikme: tam64=kz_cntfrq()/20;
+    uart_satir("MASAUSTU HAZIR");
+    arf_masa_ciz(fb,&m);
+    iken doğru {
+        değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
+        eğer c==27 veya c==113 veya c==81 { p.cr=tus.cr; ver tamam(doğru); }
+        değişken olay: tam32=avt_olaylar(t,&değişken m);
+        eğer olay<0 { ver hata("virtio tablet yaniti"); }
+        eğer olay>0 { arf_masa_ciz(fb,&m); }
+        av_ag_bosta(p);
+    }
+    ver tamam(doğru);
+}
+işlev av_masaustu(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+    değişken fb: tam64=0;
+    güvensiz {
+        eğer arf_adres==0 { ver hata("ramfb yok"); }
+        değişken e: *ArfEkran=arf_adres olarak *ArfEkran; fb=(*e).taban;
+    }
+    eşleş avt_kur() { hata(e)=>{ver hata(e);} tamam(tablet)=>{
+        değişken t: AvTablet=tablet;
+        değişken sonuc: sonuç<mantıksal,metin> = av_masa_yurut(p,&değişken t,fb);
+        arf_grafik_temizle();
+        eğer değil avt_birak(t.aygit) { ver hata("virtio tablet sifirlanamadi"); }
+        ver sonuc;
+    } }
 }
 
 işlev arf_png_ciz(b: PngResim) { güvensiz {

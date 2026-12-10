@@ -33,12 +33,12 @@ def yazi(satir, x, y, metin):
                     satir(x + i * gen + s, y + r, 1, YAZI_ON)
 
 
-def kare(pencereler, odak, fare, terminaller=None):
-    alan = bytearray(ARKA * (GEN * YUK))
+def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK):
+    alan = bytearray(ARKA * (gen * yuk))
 
-    def satir(x, y, gen, renk):
-        bas = 3 * (y * GEN + x)
-        alan[bas:bas + 3 * gen] = renk * gen
+    def satir(x, y, adet, renk):
+        bas = 3 * (y * gen + x)
+        alan[bas:bas + 3 * adet] = renk * adet
 
     for kimlik, x, y in pencereler:
         w, h = 272, 160
@@ -54,9 +54,9 @@ def kare(pencereler, odak, fare, terminaller=None):
             for r, metin in enumerate(terminaller[kimlik]):
                 yazi(satir, x+8, y+28+16*r, metin)
     x, y = fare
-    for r in range(max(0, y - 3), min(YUK, y + 4)):
+    for r in range(max(0, y - 3), min(yuk, y + 4)):
         satir(x, r, 1, b'\xff' * 3)
-    sol, sag = max(0, x - 3), min(GEN, x + 4)
+    sol, sag = max(0, x - 3), min(gen, x + 4)
     satir(sol, y, sag - sol, b'\xff' * 3)
     return bytes(alan)
 

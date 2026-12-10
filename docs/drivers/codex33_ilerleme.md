@@ -348,3 +348,21 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   tepe RSS değeri 360.132 KiB. Başlangıç ve bitişte geçici dizin yoktu.
   Kayıtlar `build/d33-ara15-onarim.log`, `build/d33-ara15-onarim-rapor.txt`,
   `build/d33-ara15-onarim-zaman.tsv` ve `build/d33-ara15-onarim-sonuc.txt`.
+
+## 16. ARM RAMFB masaüstü
+
+- `baslat masaustu` ARM RAMFB üzerinde iki çerçeveli pencere açıyor.
+  Virtio-tablet mutlak eksenlerini ekran piksellerine çeviriyor.
+  Sol düğme odak, sürükleme ve kapatmayı yürütüyor. Seri terminalde
+  Esc veya Q kabuğa dönüyor.
+- İki ARM QEMU derlemesinde tam 640×400 kareler bağımsız Python
+  modeliyle eşleşti. Aygıtsız açılış, sağ düğme, boş alana tıklama,
+  halkayı yeniden kullanma ve masaüstünü yeniden açma sınandı.
+- Yatay eksen yarıya indirildiğinde iki QMP kâhini ilk harekette
+  beklenen pikselleri reddetti. Kaynak geri alındı. Kayıt
+  `build/d33-16-sabotaj.log`.
+- x86 GOP kâhini ve ARM 9P/poll gerileme kapısı iki derleyicide
+  geçti. Kılavuz 121 örnek ve 107 kâhinle doğrulandı. x86 öz
+  derleyici tepe RSS'si 360.420 KiB. Kayıtlar
+  `build/d33-16-son-qemu.log`, `build/d33-16-x86-gerileme.log`,
+  `build/d33-16-arm-io-gerileme.log` ve `build/d33-16-olcum.log`.

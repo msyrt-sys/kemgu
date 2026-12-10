@@ -1094,6 +1094,17 @@ pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağın�
 baslat masaustu
 ```
 
+ARM'da RAMFB ve virtio-tablet ile `baslat masaustu` aynı çerçeve,
+odak, taşıma ve kapatma hareketlerini kullanır. QEMU'yu
+`-device ramfb -device virtio-tablet-device` ile çalıştırın.
+Seri terminalde Esc veya Q kabuğa döner.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_masaustu_kahin.py -->
+```text
+baslat masaustu
+echo masaustu-sonu
+```
+
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
 çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
 `echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
@@ -1747,7 +1758,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. ARM’da baslat masaustu RAMFB ve virtio-tablet ile pencere yöneticisini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
