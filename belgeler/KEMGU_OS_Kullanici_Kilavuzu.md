@@ -595,6 +595,24 @@ bicimle --metin %s:%04d\n yan -7 > /ev/bicim-sonuc.txt
 cat /ev/bicim-sonuc.txt
 ```
 
+### Notlar
+
+`notlar ekle` bir başlık, bir etiket ve not metni alır. Başlık ile
+etiket birer sözcüktür. Kayıtlar çalışma dizinindeki `.notlar.tsv`
+dosyasında saklanır. Eklemek için yazılabilir bir ext2 dizinine geçin.
+`notlar listele` isteğe bağlı etikete göre süzer. `notlar ara` başlık,
+etiket ve metinde Türkçe büyük/küçük harfleri eşleştirir. Arama sonuç
+bulamazsa çıkış kodu 1 olur. Bir kayıt en çok 4 KiB, defter 32 KiB'dır.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
+```text
+bagla ext2-rw nvme0p1 /mnt/not
+cd /mnt/not/defter
+notlar ekle İş okul bir ağaç
+notlar listele okul
+notlar ara ağaç
+```
+
 ### Komut, aritmetik ve betik
 
 `$(komut)` çıktıyı metne dönüştürür, `$((ifade))` tam sayı
@@ -1740,6 +1758,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
+| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |

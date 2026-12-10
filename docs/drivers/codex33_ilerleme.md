@@ -235,3 +235,22 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   `build/d33-11-son-olcum.log`.
 - Eski sabit nokta ve geçmiş kapısı iki derleyicide geçti.
   Kayıt `build/d33-11-hesap-gerileme.log`.
+
+## 12. Not defteri
+
+- `notlar ekle` çalışma dizinindeki `.notlar.tsv` dosyasına başlık, etiket
+  ve metni ekliyor. Ekleme özel kilit, okuma ortak kilit alıyor. Not ve
+  defter boyları sırasıyla 4 KiB ve 32 KiB ile sınırlı.
+- `notlar listele` etiket seçebiliyor. `notlar ara` üç alanda Türkçe harf
+  katlamasıyla arıyor. Sonuç yoksa kod 1, hatalı kullanımda 2, dosya
+  hatasında 3 döndürüyor.
+- Her iki QEMU derlemesinde yazılabilir ext2'ye ekleme, yeniden açılışta
+  okuma, salt okunur bağlamada yazma reddi ve bozuk satır sınandı.
+  Konak `debugfs` ile tam dosya baytlarını eşleştirdi, `e2fsck -fn` geçti.
+  Kayıt `build/d33-12-qemu.log`.
+- İçerik araması kaldırılınca her iki kâhin `notlar ara ağaç` çıktısını
+  reddetti. Kaynak geri alındı. Kayıt `build/d33-12-sabotaj.log`.
+- Kaynak geri alındıktan sonra iki konuk ve kılavuz denetimi yeşil.
+  Öz derleyici tepe RSS'si 360.260 KiB. Kayıtlar
+  `build/d33-12-son-qemu.log`, `build/d33-12-lint.log` ve
+  `build/d33-12-olcum.log`.

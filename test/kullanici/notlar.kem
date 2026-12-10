@@ -1,0 +1,88 @@
+kullan drivers::uygulama::notlar::{ NotKaydi, NOT_SATIR_SINIRI, not_gecerli, not_satir, not_coz, not_bul, not_goster };
+
+sabit NOT_DEFTERI: metin=".notlar.tsv";
+sabit NOT_DEFTER_SINIRI: tam64=32768;
+
+işlev not_uygulama_hata(m: metin,kod: tam64) -> tam64 {
+    değişken s: metin=metin_birlestir(metin_birlestir("HATA ",m),kod_metin(10));
+    kag_hepsini_yaz(2,sis_metin_adres(s),metin_uzunluk(s) olarak tam64);
+    ver kod;
+}
+işlev not_yazi(argc: tam64,argv: tam64,bas: tam64) -> metin {
+    değişken s: metin=sis_argv(argv,bas);
+    değişken i: tam64=bas+1;
+    iken i<argc { s=metin_birlestir(metin_birlestir(s," "),sis_argv(argv,i)); i=i+1; }
+    ver s;
+}
+işlev not_kilit(fd: tam64,kip: tam64) -> tam64 {
+    değişken r: tam64=sis_kilitle(fd,kip);
+    eğer r==0 { ver 0; }
+    sis_kapat(fd);
+    eğer r== -11 { ver not_uygulama_hata("not defteri mesgul",3); }
+    ver not_uygulama_hata("not defteri kilidi",3);
+}
+işlev not_ekle(k: NotKaydi) -> tam64 {
+    eğer değil not_gecerli(k) { ver not_uygulama_hata("gecersiz not alani",2); }
+    değişken s: metin=not_satir(k);
+    değişken fd: tam64=sis_ac(NOT_DEFTERI,7);
+    eğer fd<0 { ver not_uygulama_hata("not defteri yazilamadi",3); }
+    eğer not_kilit(fd,2)!=0 { ver 3; }
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    değişken boy: tam64=sis_konumla(fd,0,2);
+    eğer boy<0 veya boy>NOT_DEFTER_SINIRI-n {
+        sis_kapat(fd); ver not_uygulama_hata("not defteri boyu",3);
+    }
+    değişken yazilan: tam64=sis_yaz(fd,sis_metin_adres(s),n);
+    değişken durum: tam64=sis_kapat(fd);
+    eğer yazilan!=n veya durum!=0 veya sis_esitle()!=0 { ver not_uygulama_hata("not yazilamadi",3); }
+    ver 0;
+}
+işlev not_listele(fd: tam64,aranan: metin,etiket: metin) -> tam64 {
+    değişken tampon: tam64=kag_ayir(1024);
+    değişken satir: tam64=kag_ayir((NOT_SATIR_SINIRI olarak tam64)+1);
+    eğer tampon==0 veya satir==0 { ver not_uygulama_hata("not bellegi",3); }
+    değişken okuyucu: KagOkuyucu=kag_okuyucu(fd,tampon);
+    değişken bulunan: tam64=0;
+    değişken n: tam64=kag_satir_oku(&değişken okuyucu,satir,NOT_SATIR_SINIRI olarak tam64);
+    iken n>0 {
+        sis_bayt_koy(satir+n,0);
+        eşleş not_coz(sis_dize(satir)) { hata(e)=>{ver not_uygulama_hata(e,3);} tamam(k)=>{
+            eğer (metin_uzunluk(etiket)==0 veya kag_esit(k.etiket,etiket)) ve
+                (metin_uzunluk(aranan)==0 veya not_bul(k,aranan)) {
+                kag_satir(not_goster(k)); bulunan=bulunan+1;
+            }
+        } }
+        n=kag_satir_oku(&değişken okuyucu,satir,NOT_SATIR_SINIRI olarak tam64);
+    }
+    eğer n<0 { ver not_uygulama_hata("not okunamadi",3); }
+    eğer bulunan==0 ve metin_uzunluk(aranan)>0 { ver 1; }
+    ver 0;
+}
+işlev not_oku(aranan: metin,etiket: metin) -> tam64 {
+    değişken fd: tam64=sis_ac(NOT_DEFTERI,0);
+    eğer fd== -2 { eğer metin_uzunluk(aranan)>0 { ver 1; } ver 0; }
+    eğer fd<0 { ver not_uygulama_hata("not defteri okunamadi",3); }
+    eğer not_kilit(fd,1)!=0 { ver 3; }
+    değişken boy: tam64=sis_konumla(fd,0,2);
+    eğer boy<0 veya boy>NOT_DEFTER_SINIRI veya sis_konumla(fd,0,0)!=0 {
+        sis_kapat(fd); ver not_uygulama_hata("not defteri boyu",3);
+    }
+    değişken r: tam64=not_listele(fd,aranan,etiket);
+    sis_kapat(fd);
+    ver r;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc>=2 {
+        değişken cmd: metin=sis_argv(argv,1);
+        eğer kag_esit(cmd,"ekle") ve argc>=5 {
+            ver not_ekle(NotKaydi {baslik:sis_argv(argv,2),etiket:sis_argv(argv,3),icerik:not_yazi(argc,argv,4)});
+        }
+        eğer kag_esit(cmd,"ara") ve argc>=3 { ver not_oku(not_yazi(argc,argv,2),""); }
+        eğer kag_esit(cmd,"listele") ve argc<=3 {
+            değişken etiket: metin="";
+            eğer argc==3 { etiket=sis_argv(argv,2); }
+            ver not_oku("",etiket);
+        }
+    }
+    ver not_uygulama_hata("notlar ekle <baslik> <etiket> <metin> | listele [etiket] | ara <metin>",2);
+}
