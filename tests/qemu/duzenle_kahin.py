@@ -46,9 +46,9 @@ def tamam(c,exe,pid):
     wait_for(c.p,lambda:c.output()==c.expected)
 
 def duzenle_kos(c,part,yalniz_icerik=False):
-    yol="/diskler/usb0p2/notlar/deneme.txt"
+    cmd="calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt"
+    yol=cmd.rsplit(" ",1)[1]
     c.run("bagla --yazilabilir usb0p2")
-    cmd=f"calistir /diskler/usb0p2/bin/duzenle.elf {yol}"
     c.input(cmd); c.akis+="> "+cmd+"\n"
     du_ekran(c,yol,[],0,0)
     c.bosta_gozle()

@@ -1,0 +1,62 @@
+// Süre kâhini aynı CPU yükünü yaprak, beklenen torun ve yetim torun olarak çalıştırır.
+çıplak işlev agacden_is() -> tam64 {
+    değişken kalan: tam64=120000000;
+    değişken toplam: tam64=0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"1: addq %rcx, %rax
+decq %rcx
+jnz 1b"#
+            çıktı("={rax}",&toplam) çıktı("={rcx}",&kalan)
+            girdi("0",toplam) girdi("1",kalan) bozulan("~{cc}")
+        }
+    }
+    ver toplam;
+}
+işlev agacden_yaprak() -> tam64 {
+    değişken n: tam32=3;
+    iken n>0 {
+        eğer agacden_is()!=7200000060000000 { ver 1; }
+        n=n-1;
+    }
+    ver 0;
+}
+işlev agacden_baslat(yol: metin,kip: metin,bekle: mantıksal) -> tam64 {
+    değişken p: tam64=kag_ayir(32);
+    eğer p==0 { ver 2; }
+    güvensiz {
+        değişken a: *tam64=p olarak *tam64;
+        *a=sis_metin_adres(kip);
+        a=(p+8) olarak *tam64; *a=0;
+    }
+    değişken pid: tam64=sis_baslat(yol,p);
+    eğer pid<1 { ver 3; }
+    eğer bekle ve (sis_bekle(pid,p+16)!=0 veya sis_alan(p+16,0)!=0 veya sis_alan(p+16,1)!=0) { ver 4; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken yol: metin=sis_argv(argv,0);
+    eğer argc==1 {
+        eğer agacden_baslat(yol,"dal",doğru)!=0 { ver 5; }
+        ver agacden_baslat(yol,"yaprak",doğru);
+    }
+    değişken kip: metin=sis_argv(argv,1);
+    eğer kag_esit(kip,"yaprak") { ver agacden_yaprak(); }
+    eğer kag_esit(kip,"dal") { ver agacden_baslat(yol,"yaprak",doğru); }
+    eğer kag_esit(kip,"bekleme") { ver agacden_baslat(yol,"yaprak",yanlış); }
+    eğer kag_esit(kip,"yetim") {
+        eğer agacden_baslat(yol,"bekleme",doğru)!=0 { ver 6; }
+        ver sis_uyu(1500);
+    }
+    eğer kag_esit(kip,"canli") {
+        eğer agacden_baslat(yol,"iki-parca",yanlış)!=0 { ver 7; }
+        ver sis_uyu(1200);
+    }
+    eğer kag_esit(kip,"iki-parca") {
+        eğer agacden_yaprak()!=0 { ver 8; }
+        eğer sis_uyu(8000)!=0 { ver 9; }
+        ver agacden_yaprak();
+    }
+    ver 10;
+}

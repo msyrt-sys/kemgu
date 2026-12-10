@@ -113,12 +113,11 @@ def saat(c):
 
 
 def paket(c):
-    port = 18080
-    c.input(f'sunucu {port} /ev/bin &')
-    dinleyici_bekle(c, port)
+    c.input('sunucu 18080 /ev/bin &')
+    dinleyici_bekle(c, 18080)
     wait_for(c.p, lambda: b'HTTP dinliyor 18080' in c.output())
     wait_for(c.p, lambda: c.output().endswith(b'KABUK_HAZIR\n') or b'pid=1\nKABUK_HAZIR\n' in c.output())
-    assert b'paket bildirimi guncellendi' in komut(c,f'paket guncelle http://127.0.0.1:{port}')
+    assert b'paket bildirimi guncellendi' in komut(c,'paket guncelle http://127.0.0.1:18080')
     assert b'paket kuruldu kurulan' in komut(c,'paket kur kurulan')
     assert b'42\n' in komut(c,'kurulan 43-1')
     hatali = komut(c,'paket kur bozuk')

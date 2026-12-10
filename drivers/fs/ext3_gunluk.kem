@@ -1,0 +1,292 @@
+// Klasik 32 bit iç JBD günlüğü. Yalnız kesinleşmiş işlemler okuma görünümüne girer.
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext3Yama };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_akis_bloku, ext2_oku };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_le32, yaz_be32 };
+kullan drivers::fs::ext2_degisim::{ ext2_kopya, ext2_kopyala };
+
+sabit JBD_IMZA: tam64=0xc03b3998;
+sabit JBD_YAMA_SINIR: tam32=8192;
+yapı Ext3Halka { ilk: tam64; son: tam64; konum: tam64; kalan: tam64; }
+
+işlev jbd_sozcuk(b: Dizi<dtam8>,o: tam32) -> tam64 {
+    ver ((oku_u8(b,o) olarak tam64)<<24)|((oku_u8(b,o+1) olarak tam64)<<16)|
+        ((oku_u8(b,o+2) olarak tam64)<<8)|(oku_u8(b,o+3) olarak tam64);
+}
+
+işlev jbd_ilerle(h: &değişken Ext3Halka) {
+    h.konum=h.konum+1; h.kalan=h.kalan-1;
+    eğer h.konum==h.son { h.konum=h.ilk; }
+}
+
+işlev jbd_kaydet(ys: Dizi<Ext3Yama>,y: Ext3Yama) -> mantıksal {
+    değişken k: tam32=0;
+    iken k<dizi_boyut(ys) {
+        değişken eski: Ext3Yama=dizi_al(ys,k);
+        eğer eski.hedef==y.hedef { dizi_yaz(ys,k,y); ver doğru; }
+        k=k+1;
+    }
+    eğer dizi_boyut(ys)>=JBD_YAMA_SINIR { ver yanlış; }
+    dizi_ekle(ys,y);
+    ver doğru;
+}
+
+işlev jbd_tanimla(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,s: Ext2Super,
+                  inode: Ext2Inode,h: &değişken Ext3Halka,sb: Dizi<dtam8>,v2: mantıksal,
+                  b: Dizi<dtam8>,bekleyen: Dizi<Ext3Yama>) -> sonuç<mantıksal,metin> {
+    değişken k: tam32=12;
+    iken k<=s.blok_boyu-8 {
+        değişken hedef: tam64=jbd_sozcuk(b,k);
+        değişken bayrak: tam64=jbd_sozcuk(b,k+4);
+        eğer hedef<s.ilk_blok veya hedef>=s.blok_sayisi veya (bayrak&0xfffffff4)!=0 veya h.kalan<=0 {
+            ver hata("ext3 gunluk etiketi");
+        }
+        k=k+8;
+        eğer (bayrak&2)==0 {
+            eğer k>s.blok_boyu-16 { ver hata("ext3 gunluk kimligi"); }
+            eğer v2 {
+                değişken i: tam32=0;
+                değişken sifir: mantıksal=doğru;
+                değişken ayni: mantıksal=doğru;
+                iken i<16 {
+                    değişken bayt: tam32=oku_u8(b,k+i);
+                    eğer bayt!=0 { sifir=yanlış; }
+                    eğer bayt!=oku_u8(sb,48+i) { ayni=yanlış; }
+                    i=i+1;
+                }
+                // debugfs iç günlük etiketlerinde sıfır UUID yazabiliyor.
+                eğer değil sifir ve değil ayni { ver hata("ext3 gunluk kimligi"); }
+            }
+            k=k+16;
+        }
+        eşleş ext2_akis_bloku(aygit,oku,s,inode,h.konum) {
+            hata(e)=>{ver hata(e);}
+            tamam(kaynak)=>{
+                eğer kaynak==0 { ver hata("ext3 gunluk veri bloku yok"); }
+                değişken y: Ext3Yama=Ext3Yama {hedef:hedef,kaynak:kaynak,kacis:(bayrak&1)!=0};
+                eğer değil jbd_kaydet(bekleyen,y) { ver hata("ext3 gunluk yama siniri"); }
+            }
+        }
+        jbd_ilerle(h);
+        eğer (bayrak&8)!=0 { ver tamam(doğru); }
+    }
+    ver hata("ext3 gunluk son etiketi yok");
+}
+
+işlev jbd_iptal(b: Dizi<dtam8>,s: Ext2Super,iptaller: Dizi<Ext3Yama>) -> sonuç<mantıksal,metin> {
+    değişken son: tam64=jbd_sozcuk(b,12);
+    eğer son<16 veya son>(s.blok_boyu olarak tam64) veya son%4!=0 { ver hata("ext3 gunluk iptal boyu"); }
+    değişken k: tam32=16;
+    iken (k olarak tam64)<son {
+        değişken hedef: tam64=jbd_sozcuk(b,k);
+        eğer hedef<s.ilk_blok veya hedef>=s.blok_sayisi { ver hata("ext3 gunluk iptal bloku"); }
+        değişken y: Ext3Yama=Ext3Yama {hedef:hedef,kaynak:-1,kacis:yanlış};
+        eğer değil jbd_kaydet(iptaller,y) { ver hata("ext3 gunluk yama siniri"); }
+        k=k+4;
+    }
+    ver tamam(doğru);
+}
+
+işlev jbd_super_dogrula(s: Ext2Super,inode: Ext2Inode,sb: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken tur: tam64=jbd_sozcuk(sb,4);
+    değişken boy: tam64=s.blok_boyu olarak tam64;
+    değişken son: tam64=jbd_sozcuk(sb,16);
+    değişken ilk: tam64=jbd_sozcuk(sb,20);
+    eğer jbd_sozcuk(sb,0)!=JBD_IMZA veya (tur!=3 ve tur!=4) veya jbd_sozcuk(sb,12)!=boy
+        veya ilk<1 veya ilk>=son veya son>inode.boyut/boy veya jbd_sozcuk(sb,32)!=0 {
+        ver hata("ext3 gunluk super bloku");
+    }
+    eğer tur==4 ve (jbd_sozcuk(sb,36)!=0 veya (jbd_sozcuk(sb,40)&0xfffffffe)!=0
+        veya jbd_sozcuk(sb,44)!=0 veya jbd_sozcuk(sb,64)>1) { ver hata("ext3 desteklenmeyen gunluk ozelligi"); }
+    ver tamam(doğru);
+}
+
+işlev jbd_tara(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,s: Ext2Super,
+               inode: Ext2Inode,sb: Dizi<dtam8>) -> sonuç<Dizi<Ext3Yama>,metin> {
+    değişken tur: tam64=jbd_sozcuk(sb,4);
+    değişken boy: tam64=s.blok_boyu olarak tam64;
+    değişken son: tam64=jbd_sozcuk(sb,16);
+    değişken ilk: tam64=jbd_sozcuk(sb,20);
+    değişken sira: tam64=jbd_sozcuk(sb,24);
+    değişken bas: tam64=jbd_sozcuk(sb,28);
+    eşleş jbd_super_dogrula(s,inode,sb) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken yamalar: Dizi<Ext3Yama> = [];
+    eğer bas==0 { ver tamam(yamalar); }
+    eğer s.ext3_meta { ver hata("ext3 gunluk temiz degil"); }
+    eğer bas<ilk veya bas>=son { ver hata("ext3 gunluk baslangici"); }
+    değişken h: Ext3Halka=Ext3Halka {ilk:ilk,son:son,konum:bas,kalan:son-ilk};
+    değişken bekleyen: Dizi<Ext3Yama> = [];
+    değişken iptaller: Dizi<Ext3Yama> = [];
+    iken h.kalan>0 {
+        eşleş ext2_oku(aygit,oku,s,inode,h.konum*boy,s.blok_boyu) {
+            hata(e)=>{ver hata(e);}
+            tamam(b)=>{
+                // Kesilen veya önceki bir turdan kalan işlemi uygulama.
+                eğer jbd_sozcuk(b,0)!=JBD_IMZA veya jbd_sozcuk(b,8)!=sira { ver tamam(yamalar); }
+                jbd_ilerle(&değişken h);
+                eşleş jbd_sozcuk(b,4) {
+                    1=>{ eşleş jbd_tanimla(aygit,oku,s,inode,&değişken h,sb,tur==4,b,bekleyen) {
+                        hata(e)=>{ver hata(e);} tamam(v)=>{}
+                    } }
+                    2=>{
+                        için y: bekleyen { eğer değil jbd_kaydet(yamalar,y) { ver hata("ext3 gunluk yama siniri"); } }
+                        için y: iptaller { eğer değil jbd_kaydet(yamalar,y) { ver hata("ext3 gunluk yama siniri"); } }
+                        bekleyen=[]; iptaller=[]; sira=(sira+1)&0xffffffff;
+                    }
+                    5=>{ eşleş jbd_iptal(b,s,iptaller) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+                    _=>{ ver hata("ext3 gunluk kayit turu"); }
+                }
+            }
+        }
+    }
+    ver tamam(yamalar);
+}
+
+genel işlev ext3_oynat(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,s: Ext2Super)
+                      -> sonuç<Dizi<Ext3Yama>,metin> {
+    eşleş ext2_inode_oku(aygit,oku,s,s.ext3_gunluk) {
+        hata(e)=>{ver hata(e);}
+        tamam(inode)=>{
+            eşleş ext2_oku(aygit,oku,s,inode,0,s.blok_boyu) {
+                hata(e)=>{ver hata(e);}
+                tamam(sb)=>{ ver jbd_tara(aygit,oku,s,inode,sb); }
+            }
+        }
+    }
+}
+
+genel işlev ext3_yama_bul(ys: Dizi<Ext3Yama>,blok: tam64) -> seçimlik<Ext3Yama> {
+    için y: ys { eğer y.hedef==blok ve y.kaynak>=0 { ver değer(y); } }
+    ver hiç;
+}
+
+genel işlev ext3_imza_bayti(i: tam32) -> dtam8 {
+    ver (((JBD_IMZA>>((3-i)*8))&255) olarak tam32) olarak dtam8;
+}
+
+genel işlev ext3_yamali_oku(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+                          ys: Dizi<Ext3Yama>,boy: tam32,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer boy<=0 veya ofs<0 veya n<0 veya ofs>9223372036854775807-(n olarak tam64) { ver hata("ext3 okuma araligi"); }
+    değişken cikti: Dizi<dtam8> = bayt_sifir(n);
+    değişken ilerleme: tam32=0;
+    iken ilerleme<n {
+        değişken blok: tam64=ofs/(boy olarak tam64);
+        değişken ic: tam32=(ofs%(boy olarak tam64)) olarak tam32;
+        değişken adet: tam32=n-ilerleme;
+        eğer adet>boy-ic { adet=boy-ic; }
+        değişken kaynak: tam64=ofs;
+        değişken kacis: mantıksal=yanlış;
+        eşleş ext3_yama_bul(ys,blok) { hiç=>{} değer(y)=>{kaynak=y.kaynak*(boy olarak tam64)+(ic olarak tam64); kacis=y.kacis;} }
+        eşleş oku(aygit,kaynak,adet) {
+            hata(e)=>{ver hata(e);}
+            tamam(ham)=>{
+                eğer dizi_boyut(ham)!=adet { ver hata("ext3 kisa okuma"); }
+                değişken i: tam32=0;
+                iken i<adet {
+                    değişken deger: dtam8=dizi_al(ham,i);
+                    eğer kacis ve ic+i<4 { deger=ext3_imza_bayti(ic+i); }
+                    dizi_yaz(cikti,ilerleme+i,deger); i=i+1;
+                }
+            }
+        }
+        ilerleme=ilerleme+adet; ofs=ofs+(adet olarak tam64);
+    }
+    ver tamam(cikti);
+}
+
+// Tek inode tablosu blokunun JBD yazma adımları. Ayrı kopyalar, her
+// eşitlemede ancak o adıma ait süper blok görünümünü diske taşır.
+yapı Ext3Yazim { ofset: tam64; veri: Dizi<dtam8>; esitle: mantıksal; }
+
+işlev jbd_blok_yerleri(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+    s: Ext2Super,inode: Ext2Inode,ilk: tam64,hedef: tam64) -> sonuç<Dizi<tam64>,metin> {
+    değişken yerler: Dizi<tam64> = [];
+    değişken i: tam64=0;
+    iken i<4 {
+        değişken sira: tam64=0;
+        eğer i>0 { sira=ilk+i-1; }
+        eşleş ext2_akis_bloku(aygit,oku,s,inode,sira) { hata(e)=>{ver hata(e);} tamam(blok)=>{
+            eğer blok<=s.ilk_blok veya blok==hedef { ver hata("ext3 gunluk yazma konumu"); }
+            için yer: yerler { eğer yer==blok { ver hata("ext3 gunluk yazma cakismasi"); } }
+            dizi_ekle(yerler,blok);
+        } }
+        i=i+1;
+    }
+    ver tamam(yerler);
+}
+
+işlev jbd_meta_yayinla(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam64,Dizi<dtam8>)->sonuç<mantıksal,metin>,esitle: işlev(tam64)->sonuç<mantıksal,metin>,
+    s: Ext2Super,inode: Ext2Inode,sb: Dizi<dtam8>,fs: Dizi<dtam8>,hedef: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken boy: tam64=s.blok_boyu olarak tam64;
+    değişken ilk: tam64=jbd_sozcuk(sb,20);
+    eşleş jbd_super_dogrula(s,inode,sb) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer jbd_sozcuk(sb,16)-ilk<3 { ver hata("ext3 gunluk yazma konumu"); }
+    eğer jbd_sozcuk(sb,28)!=0 { ver hata("ext3 gunluk temiz degil"); }
+    eşleş jbd_blok_yerleri(aygit,oku,s,inode,ilk,hedef) { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken sira: tam64=jbd_sozcuk(sb,24);
+        değişken bos: Dizi<dtam8> = bayt_sifir(s.blok_boyu);
+        değişken tanim: Dizi<dtam8> = ext2_kopya(bos,0,s.blok_boyu);
+        değişken kesin: Dizi<dtam8> = ext2_kopya(bos,0,s.blok_boyu);
+        değişken veri: Dizi<dtam8> = b;
+        değişken sec: tam64=8;
+        eğer jbd_sozcuk(b,0)==JBD_IMZA {
+            veri=ext2_kopya(b,0,s.blok_boyu);
+            yaz_be32(veri,0,0); sec=9;
+        }
+        yaz_be32(tanim,0,JBD_IMZA); yaz_be32(tanim,4,1); yaz_be32(tanim,8,sira);
+        yaz_be32(tanim,12,hedef); yaz_be32(tanim,16,sec);
+        ext2_kopyala(tanim,20,ext2_kopya(sb,48,16));
+        yaz_be32(kesin,0,JBD_IMZA); yaz_be32(kesin,4,2); yaz_be32(kesin,8,sira);
+
+        değişken acik_fs: Dizi<dtam8> = ext2_kopya(fs,0,1024);
+        yaz_le32(acik_fs,96,oku_le32(fs,96)|4);
+        değişken acik_gunluk: Dizi<dtam8> = ext2_kopya(sb,0,s.blok_boyu);
+        yaz_be32(acik_gunluk,28,ilk);
+        yaz_be32(sb,24,(sira+1)&0xffffffff);
+
+        // Önce eski commit yuvasını sil. Yeni commit eşitlenmeden
+        // asıl inode bloku değişmez. En son RECOVER biti temizlenir.
+        değişken gunluk: tam64=dizi_al(a,0)*boy;
+        değişken commit: tam64=dizi_al(a,3)*boy;
+        değişken adimlar: Dizi<Ext3Yazim> = [
+            Ext3Yazim {ofset:commit,veri:bos,esitle:yanlış},
+            Ext3Yazim {ofset:dizi_al(a,1)*boy,veri:tanim,esitle:yanlış},
+            Ext3Yazim {ofset:dizi_al(a,2)*boy,veri:veri,esitle:yanlış},
+            Ext3Yazim {ofset:1024,veri:acik_fs,esitle:doğru},
+            Ext3Yazim {ofset:gunluk,veri:acik_gunluk,esitle:doğru},
+            Ext3Yazim {ofset:commit,veri:kesin,esitle:doğru},
+            Ext3Yazim {ofset:hedef*boy,veri:b,esitle:doğru},
+            Ext3Yazim {ofset:gunluk,veri:sb,esitle:doğru},
+            Ext3Yazim {ofset:1024,veri:fs,esitle:doğru}
+        ];
+        için adim: adimlar {
+            eşleş yaz(aygit,adim.ofset,adim.veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eğer adim.esitle {
+                eşleş esitle(aygit) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
+        }
+        ver tamam(doğru);
+    } }
+}
+
+genel işlev ext3_nitelik_yayinla(aygit: tam64,oku: işlev(tam64,tam64,tam32)->sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam64,Dizi<dtam8>)->sonuç<mantıksal,metin>,esitle: işlev(tam64)->sonuç<mantıksal,metin>,
+    s: Ext2Super,hedef: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer değil s.ext3_meta veya s.ext3_gunluk==0 veya hedef<=s.ilk_blok veya hedef>=s.blok_sayisi veya
+        dizi_boyut(b)!=s.blok_boyu { ver hata("ext3 nitelik yazma araligi"); }
+    eşleş oku(aygit,1024,1024) { hata(e)=>{ver hata(e);} tamam(fs)=>{
+        eğer dizi_boyut(fs)!=1024 veya oku_le16(fs,56)!=0xef53 veya oku_le16(fs,58)!=1 veya
+            (oku_le32(fs,96)&4)!=0 veya oku_le32(fs,224)!=s.ext3_gunluk {
+            ver hata("ext3 gunluk temiz degil");
+        }
+        eşleş ext2_inode_oku(aygit,oku,s,s.ext3_gunluk) { hata(e)=>{ver hata(e);} tamam(inode)=>{
+            eşleş ext2_oku(aygit,oku,s,inode,0,s.blok_boyu) {
+                hata(e)=>{ver hata(e);}
+                tamam(sb)=>{
+                    eğer dizi_boyut(sb)!=s.blok_boyu { ver hata("ext3 kisa gunluk bloku"); }
+                    ver jbd_meta_yayinla(aygit,oku,yaz,esitle,s,inode,sb,fs,hedef,b);
+                }
+            }
+        } }
+    } }
+}

@@ -7,6 +7,8 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le32, y
 genel çeşit ResimKaynak { Renkli(PngResim), BitEslem(Bmp) }
 genel yapı ResimBoyut { genel gen: tam32; genel yuk: tam32; }
 genel yapı ResimHam { genel gen: tam32; genel yuk: tam32; veri: Dizi<dtam8>; }
+// Çıktının başlangıcı ile sağa ve aşağı bir adımın kaynak koordinatları.
+yapı ResimDonusum { x: tam32; y: tam32; xx: tam32; xy: tam32; yx: tam32; yy: tam32; }
 
 genel işlev resim_boyut(k: ResimKaynak) -> ResimBoyut {
     eşleş k {
@@ -22,18 +24,20 @@ işlev resim_piksel(k: ResimKaynak,x: tam32,y: tam32) -> tam64 {
     }
 }
 
-işlev resim_ornekle(k: ResimKaynak,x: tam32,y: tam32,giris: ResimBoyut,cikti: ResimBoyut) -> sonuç<ResimHam,metin> {
+işlev resim_ornekle(k: ResimKaynak,d: ResimDonusum,giris: ResimBoyut,cikti: ResimBoyut) -> sonuç<ResimHam,metin> {
     değişken g: tam32=cikti.gen; değişken h: tam32=cikti.yuk;
     eğer (((g olarak tam64)*4+1)*(h olarak tam64))>524288 { ver hata("cikti boyutu"); }
     değişken b: Dizi<dtam8> = dizi_olustur((4*g+1)*h);
     değişken j: tam32=0;
     iken j<h {
-        değişken sy: tam32=y+j*giris.yuk/h;
+        değişken v: tam32=j*giris.yuk/h;
+        değişken x: tam32=d.x+v*d.xy;
+        değişken y: tam32=d.y+v*d.yy;
         dizi_ekle(b,0 olarak dtam8);
         değişken i: tam32=0;
         iken i<g {
-            değişken sx: tam32=x+i*giris.gen/g;
-            değişken p: tam64=resim_piksel(k,sx,sy);
+            değişken u: tam32=i*giris.gen/g;
+            değişken p: tam64=resim_piksel(k,x+u*d.xx,y+u*d.yx);
             dizi_ekle(b,(((p>>16)&255) olarak tam32) olarak dtam8);
             dizi_ekle(b,(((p>>8)&255) olarak tam32) olarak dtam8);
             dizi_ekle(b,((p&255) olarak tam32) olarak dtam8);
@@ -49,13 +53,37 @@ genel işlev resim_kucult(k: ResimKaynak,gen: tam32,yuk: tam32) -> sonuç<ResimH
     değişken boy: ResimBoyut=resim_boyut(k);
     eğer gen<1 veya yuk<1 veya gen>boy.gen veya yuk>boy.yuk { ver hata("kucultme siniri"); }
     değişken cikti: ResimBoyut=ResimBoyut {gen:gen,yuk:yuk};
-    ver resim_ornekle(k,0,0,boy,cikti);
+    ver resim_ornekle(k,ResimDonusum {x:0,y:0,xx:1,xy:0,yx:0,yy:1},boy,cikti);
 }
 genel işlev resim_kirp(k: ResimKaynak,x: tam32,y: tam32,gen: tam32,yuk: tam32) -> sonuç<ResimHam,metin> {
     değişken boy: ResimBoyut=resim_boyut(k);
     eğer gen<1 veya yuk<1 veya x<0 veya y<0 veya x>boy.gen-gen veya y>boy.yuk-yuk { ver hata("kirpma siniri"); }
     değişken secim: ResimBoyut=ResimBoyut {gen:gen,yuk:yuk};
-    ver resim_ornekle(k,x,y,secim,secim);
+    ver resim_ornekle(k,ResimDonusum {x:x,y:y,xx:1,xy:0,yx:0,yy:1},secim,secim);
+}
+
+// Açı saat yönündedir. Çeyrek turda çıktı eksenleri yer değiştirir.
+genel işlev resim_dondur(k: ResimKaynak,aci: tam32) -> sonuç<ResimHam,metin> {
+    değişken boy: ResimBoyut=resim_boyut(k);
+    değişken ters: ResimBoyut=ResimBoyut {gen:boy.yuk,yuk:boy.gen};
+    eğer aci==90 {
+        ver resim_ornekle(k,ResimDonusum {x:0,y:boy.yuk-1,xx:0,xy:1,yx:-1,yy:0},ters,ters);
+    }
+    eğer aci==180 {
+        ver resim_ornekle(k,ResimDonusum {x:boy.gen-1,y:boy.yuk-1,xx:-1,xy:0,yx:0,yy:-1},boy,boy);
+    }
+    eğer aci==270 {
+        ver resim_ornekle(k,ResimDonusum {x:boy.gen-1,y:0,xx:0,xy:-1,yx:1,yy:0},ters,ters);
+    }
+    ver hata("resim acisi 90, 180 veya 270 olmali");
+}
+
+genel işlev resim_aynala(k: ResimKaynak,dikey: mantıksal) -> sonuç<ResimHam,metin> {
+    değişken boy: ResimBoyut=resim_boyut(k);
+    eğer dikey {
+        ver resim_ornekle(k,ResimDonusum {x:0,y:boy.yuk-1,xx:1,xy:0,yx:0,yy:-1},boy,boy);
+    }
+    ver resim_ornekle(k,ResimDonusum {x:boy.gen-1,y:0,xx:-1,xy:0,yx:0,yy:1},boy,boy);
 }
 
 işlev resim_be32(b: Dizi<dtam8>,o: tam32,n: tam64) {

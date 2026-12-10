@@ -32,10 +32,17 @@ işlev al(b: &değişken Ext2Imaj,s: Ext2Super,no: tam64,yol: metin) -> sonuç<t
     } }
 }
 
+işlev ardisik_oku(aygit: tam64,ofset: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer ofset!=3071 veya n!=2 { ver hata("ext2 ardısık okuma bölündü"); }
+    değişken veri: Dizi<dtam8> = [42 olarak dtam8,43 olarak dtam8];
+    ver tamam(veri);
+}
+
 // Python: 3*1024+1023 == 4095. İlk bloğun son baytı seyrek bloğa bitişik.
 işlev ext2_blok_birim() -> tam32 {
     değişken s: Ext2Super = Ext2Super {blok_boyu:1024,ilk_blok:1,blok_sayisi:4,inode_sayisi:2,
-        grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış,ext4:yanlış,tanimlayici_boyu:32};
+        grup_blok:3,grup_inode:2,inode_boyu:128,dosya_turu:yanlış,ext4:yanlış,tanimlayici_boyu:32,
+        ext3_gunluk:0,ext3_meta:yanlış,ext3_yamalar:hiç};
     değişken v: Dizi<dtam8> = bayt_sifir(60);
     yaz_le32(v,0,3);
     değişken i: Ext2Inode = Ext2Inode {kip:0x8000,izin:0,uid:0,gid:0,boyut:1025,veri:v,sektor_sayisi:2,xattr_bloku:0,degisim:0,bayraklar:0};
@@ -43,6 +50,10 @@ işlev ext2_blok_birim() -> tam32 {
     yaz_u8(b.baytlar,4095,42);
     eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,4) { hata(e) => { ver 1; } tamam(xs) => {
         eğer dizi_boyut(xs)!=2 veya oku_u8(xs,0)!=42 veya oku_u8(xs,1)!=0 { ver 2; }
+    } }
+    yaz_le32(v,0,2); yaz_le32(v,4,3);
+    eşleş ext2_oku(0,ardisik_oku,s,i,1023,4) { hata(e)=>{ver 4;} tamam(xs)=>{
+        eğer dizi_boyut(xs)!=2 veya oku_u8(xs,0)!=42 veya oku_u8(xs,1)!=43 { ver 5; }
     } }
     yaz_le32(v,0,4);
     eşleş ext2_oku(imaj_baglami(&değişken b),imaj_okuyucu,s,i,1023,1) {

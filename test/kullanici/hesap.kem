@@ -18,6 +18,8 @@ jnz 1b"#
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc>1 ve değil kag_esit(sis_argv(argv,1),"uzun") { ver hesap_ifade(argc,argv); }
+    // Pay ölçümünde iki iş aynı mantıksal işlemciyi kullanır.
+    eğer argc==3 ve kag_esit(sis_argv(argv,2),"yerel") ve sis_yakinlik_ayarla(sis_islemci_sayisi()-1)!=0 { ver 2; }
     değişken tekrar: tam32 = 15;
     eğer argc > 1 { tekrar=200; }
     iken tekrar > 0 {

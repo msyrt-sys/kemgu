@@ -1,4 +1,4 @@
-kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_imza, png_piksel };
+kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_imza, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::bmp::{ Bmp,bmp_baslik,bmp_satir_ofset,bmp_satir_renk };
 işlev go_dizi(boy: tam32) -> Dizi<dtam8> {
@@ -57,15 +57,6 @@ işlev go_ciz(b: Bmp,fd: tam64,ara: tam64,veri: Dizi<dtam8>,p: tam64,x: tam32,y:
         j=j+1;
     } ver doğru;
 }
-işlev go_png_piksel(b: PngResim,x: tam32,y: tam32) -> dtam32 {
-    değişken rgba: tam64=png_piksel(b,x,y);
-    değişken a: tam64=rgba>>24;
-    değişken r: tam64=((((rgba>>16)&255)*a)+127)/255;
-    değişken g: tam64=((((rgba>>8)&255)*a)+127)/255;
-    değişken m: tam64=(((rgba&255)*a)+127)/255;
-    ver ((r<<16)|(g<<8)|m) olarak dtam32;
-}
-
 işlev go_png_ciz(b: PngResim,p: tam64,gen: tam32,yuk: tam32) -> tam64 { güvensiz {
     değişken pay: tam64=1; değişken payda: tam64=1;
     eğer b.gen>gen { pay=b.gen olarak tam64; payda=gen olarak tam64; }
@@ -82,7 +73,7 @@ işlev go_png_ciz(b: PngResim,p: tam64,gen: tam32,yuk: tam32) -> tam64 { güvens
         iken x<w {
             değişken sx: tam32=(((x olarak tam64)*pay)/payda) olarak tam32;
             değişken hucre: *dtam32=(satir+(x olarak tam64)*4) olarak *dtam32;
-            *hucre=go_png_piksel(b,sx,sy); x=x+1;
+            *hucre=png_siyah_piksel(b,sx,sy); x=x+1;
         }
         eğer sis_piksel_satiri(y olarak tam64,satir,w olarak tam64)<0 { ver 3; }
         y=y+1;

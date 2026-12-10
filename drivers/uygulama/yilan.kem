@@ -30,6 +30,14 @@ genel işlev yilan_hucre(y: Yilan,yer: tam32) -> tam32 {
     ver 0;
 }
 
+genel işlev yilan_renk(y: Yilan,yer: tam32) -> tam32 {
+    değişken tur: tam32=yilan_hucre(y,yer);
+    eğer tur==1 { ver 0x258869; }
+    eğer tur==2 { eğer y.bitti { ver 0xc94b51; } ver 0x73d993; }
+    eğer tur==3 { ver 0xf29e4c; }
+    ver 0x102033;
+}
+
 genel işlev yilan_don(y: &değişken Yilan,yon: tam32) {
     // Bir adımda tek dönüş kabul edilir. Gövdenin içine ters dönüş yasaktır.
     eğer yon>=0 ve yon<=3 ve y.secim==y.yon ve (y.yon+2)%4!=yon { y.secim=yon; }

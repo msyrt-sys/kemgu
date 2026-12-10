@@ -7,6 +7,9 @@ import subprocess
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
+from dalga32_kilitle_kahin import kilit_kos
+from dalga32_betik_kahin import DOSYALAR as UZUN_BETIKLER, uzun_betik_kos
+from surec_elf import derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
@@ -149,7 +152,12 @@ def kos(w,tur, secim=None):
     buyuk=b'kesintisiz baytlar\n'*1401
     dosyalar={p.name:p.read_bytes() for p in (w/'kullanici').glob('*.elf')}
     dosyalar.update({'iz.txt':notlar,'akim.txt':buyuk})
+    if tur == 'abi':
+        kilitle=w/'kilitle.elf'
+        derle(Path(os.environ['SUREC_KAHIN_DERLEYICI']),Path('test/kullanici/kilitle.kem'),kilitle)
+        dosyalar[kilitle.name]=kilitle.read_bytes()
     if tur == 'betik':
+        dosyalar.update(UZUN_BETIKLER)
         dosyalar.update({
             'deneme.ks': b'  # yorum\r\n\r\necho basla\r\ncat /ev/yok.txt\r\necho $?\r\necho devam',
             'cikis.ks': b'bul\necho ulasma\n',
@@ -178,6 +186,7 @@ def kos(w,tur, secim=None):
         c.run('cd /diskler/usb0p2/bin')
         if tur == 'abi':
             c.run('baslat boruden',b'[boruden.elf pid=1 cikis=0]\n')
+            kilit_kos(c)
         elif tur == 'zincir':
             c.run('kedi < iz.txt | bul ağaç | say > sonuc.txt')
             bek['sonuc.txt']=say('2:ağaç bir\n4:ağaç iki\n'.encode())
@@ -190,6 +199,8 @@ def kos(w,tur, secim=None):
             c.run('kedi akim.txt | say',say(buyuk))
         elif tur == 'betik':
             betik_kos(c)
+            c.run('cd /diskler/usb0p2/bin')
+            uzun_betik_kos(c)
             bek['durum.txt'] = b'ikinci\n'
         elif tur == 'metin':
             bek.update(metin_kos(c,w,secim))

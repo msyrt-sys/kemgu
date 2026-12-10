@@ -5,6 +5,22 @@ ARM64 konuğunda ise PL011 seri konsoldan kullanılır. Bu
 kılavuzdaki x86 örnekleri önyükleme USB'si olan test
 konuğunu esas alır. ARM örnekleri ayrı bölümde gösterilir.
 
+## Kılavuzda arama
+
+x86 kabuğunda `kilavuz konular` kılavuzun konu adlarını
+listeler. `kilavuz ara` başlıklarda ve konu metninde arar.
+Sonuçtaki kısa adı `kilavuz konu` ile açın. Tek sözcükle ararken
+`--kok` Türkçe büyük ve küçük harfleri eşler ve yaygın çoğul
+ve hâl eklerini en fazla iki adımda kırpar.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_kilavuz_kahin.py -->
+```text
+kilavuz konular
+kilavuz ara pencere
+kilavuz ara --kok pencerelerden
+kilavuz konu yerel-ag-ve-http
+```
+
 ## Diskler ve dosyalar
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
@@ -28,6 +44,7 @@ Aşağıdaki oturum, önyükleme USB'sinin ikinci bölümündeki
 bir satır ekler. Son komut `ilk` ve `ikinci` satırlarını
 gösterir.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 bagla --yazilabilir usb0p2
 cd /diskler/usb0p2/bin
@@ -41,6 +58,7 @@ kedi < n.txt
 `rmdir` boş dizin kaldırır. FAT32 uzun adları, Türkçe
 karakterleri ve kısa ad çakışmalarını destekler.
 
+<!-- dalga32-kapi: tests/qemu/ramdisk_kahin.py -->
 ```text
 mkdir /ev/agac
 mkdir /ev/agac/alt
@@ -63,6 +81,7 @@ kümeleri bulur. Yazma izni verildikten sonra `--onar` bu
 kümeleri boşaltır ve FSInfo sayaçlarını yeniler. Çapraz zincir
 veya dosya boyu hatası işlemi durdurur.
 
+<!-- dalga32-kapi: tests/drivers/fs/fsck_qmp.py -->
 ```text
 fsck /diskler/nvme0p1
 bagla --yazilabilir nvme0p1
@@ -77,6 +96,7 @@ sonuna ekler, `<` standart girdiyi bir dosyadan alır.
 `|` bir komutun standart çıktısını sonraki komuta
 bağlar. Bir boruda en çok üç aşama vardır.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 kedi < iz.txt | bul ağaç | say > sonuc.txt
 kedi < utf.txt | head -n 2
@@ -93,10 +113,17 @@ satırları, `diff` iki girdinin satır farkını üretir.
 
 ## Betik ve ortam
 
+x86 kabuğu 256 KiB'a kadar betik dosyası ve 16.384
+yürütülebilir satır kabul eder. Her yürütme aralığı en
+az 4.096, uzun betiklerde aralıktaki adım sayısının dört
+katı kadar adım çalıştırabilir. Sınır aşıldığında kabuk
+hatalı satırı bildirir.
+
 `ayarla` bir kabuk değişkeni tanımlar. `ortam` tanımları
 gösterir. `$AD` gibi bir başvuru, değişkenin değerini
 ekler. Betikte `#` ile başlayan satırlar yorumdur.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 ayarla AD=ağaç
 echo $AD
@@ -118,6 +145,7 @@ döndükçe bloğu tekrarlar. Her iki yapı `son` ile kapanır.
 `$1`–`$9` konumsal argüman, `$#` argüman sayısıdır.
 Aşağıdaki kapı örneği iki metin argümanıyla çalışır.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 calistir -e akis.ks iki uc
 ```
@@ -151,6 +179,7 @@ imleç ve düzenleme geçmişi korunur. `Ctrl+S` etkin belgeyi
 kaydeder. `Ctrl+Q` açık belgelerden biri değişmişse uyarır.
 İkinci `Ctrl+Q` kaydetmeden çıkar.
 
+<!-- dalga32-kapi: tests/qemu/duzenle_kahin.py -->
 ```text
 calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt
 ```
@@ -160,6 +189,7 @@ Kabuk ekranında `Shift+PgUp` görüntüyü geçmişe alır,
 başlamak canlı istemi geri getirir. Hata satırları
 kırmızıdır.
 
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
 hesap uzun &
 isler
@@ -180,6 +210,7 @@ ayrılmış bellek baytlarını ve durumu gösterir. Belleğe
 sayfa tabloları dahildir. Örnek, hesaplama yapan bir
 sürecin çalışmasını gösterir.
 
+<!-- dalga32-kapi: tests/drivers/uygulama/ps_qmp.py -->
 ```text
 baslat hesap uzun &
 top
@@ -190,6 +221,70 @@ bekle 1
 
 Örnekteki PID 1, kapı konuğunun ilk sürecidir. Kendi
 oturumunuzda `baslat` çıktısındaki PID'yi kullanın.
+
+x86'da `oldur`, kabuktan başlatılan bir sürece sinyal
+gönderir. `DURDUR` süreci askıya alır ve `ps` durumunu
+`durdu` olarak gösterir. `SURDUR` onu sürdürür.
+`SONLANDIR` varsayılan olarak 143, `KULLANICI1` 138
+çıkış kodu üretir. Süreç iki sinyal için işleyici
+kaydedebilir. Askıdayken gelen işleyici çağrısı, süreç
+sürdürülünce çalışır. `sinyal.elf` kâhin uygulaması
+bu örnekte KULLANICI1'i yakalar.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_sinyal_kahin.py -->
+```text
+sinyal &
+oldur -DURDUR 1
+ps
+oldur -KULLANICI1 1
+oldur -SURDUR 1
+oldur -SONLANDIR 1
+bekle 1
+```
+
+x86'da `oncelik` bir programın zaman dilimi ağırlığını
+1–16 aralığında ayarlar. Varsayılan ağırlık 1'dir ve
+alt süreçler başlatanın ağırlığını devralır. QEMU kâhini
+aynı işlemciye bağlı şu iki işin payını ölçer.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_oncelik_kahin.py -->
+```text
+oncelik 1 hesap uzun yerel &
+oncelik 4 hesap uzun yerel &
+ps
+```
+
+`bekle` bir PID veya `%N` iş numarası alır. Normal
+çıkışın kodunu `$?` içine koyar. Sonlandırmada kod
+128 + sinyal numarasıdır. Duraklatılan bir işi beklemek
+148 döndürür. x86'da `ps -kaynak` kullanıcı CPU süresini
+mikrosaniye, ayrılan belleği bayt, VFS tanıtıcılarını
+ve zamanlama ağırlığını sayı olarak verir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_zaman_kahin.py -->
+```text
+zaman hesap
+zaman surecden cocuk
+echo $?
+ps -kaynak
+```
+
+`zaman`, duvar süresini ve komutun başlatıp beklediği
+yeni ön plan süreç ağaçlarının kullanıcı CPU süresini
+mikrosaniye olarak yazar. Toplama, kök beklemesi bittiğinde
+sonlanmış alt süreçlerin süresi ve çalışan alt süreçlerin
+o ana kadar tamamladığı dilimler girer. Uyku ve gözetmen
+kipindeki sistem çağrıları ayrı kalır. Zaman raporu
+komutun çıkış kodunu korur.
+
+Kâhindeki `agacden.elf` iki yaprağı olan bir süreç ağacı
+oluşturur. Yaprak kipinde tek işin CPU süresi ölçülür.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_agac_kahin.py -->
+```text
+zaman agacden yaprak
+zaman agacden
+```
 
 ## x86 ekran ve klavye
 
@@ -229,6 +324,7 @@ x86 `seri` tanınan USB seri aygıtını bildirir. QEMU'nun
 `usb-serial` aygıtı FTDI olarak görünür. Kâhin konak soketinden
 giden baytları alır ve karşı yönde kendi yanıtını yollar.
 
+<!-- dalga32-kapi: tests/drivers/usb/seri_qmp.py -->
 ```text
 seri
 seri yaz Merhaba seri
@@ -248,12 +344,45 @@ HTTP dizin listesi adları UTF-8 bayt sırasına göre gösterir.
 Yanıtın `Content-Type` alanı dosya uzantısına göre seçilir.
 
 `ag` alt komutları arayüzleri ve TCP durumunu gösterir.
+
+x86 ve ARM'da `ag tcp liste` etkin TCP yuvalarını yerel ve uzak portlarıyla
+listeler. `ag tcp <yuva>` seçilen bağlantının tıkanıklık penceresini
+(`cwnd`), yavaş başlangıç eşiğini ve uçuşta onay bekleyen baytları gösterir.
+Son sütun bağlantının yeniden iletim sayısıdır. Yuva numarası bağlantı
+kapandıktan sonra başka bir bağlantıya atanabilir.
+
+<!-- dalga32-kapi: tests/qemu/ag_tcp_secenek.py -->
+```text
+ag tcp liste
+ag tcp 1
+```
+
+x86'da Nagle, uçuşta veri varken küçük yazmaları birleştirir.
+Gecikmeli ACK, iki veri kesitini tek onayla karşılayabilir.
+İki ayar varsayılan olarak açıktır. Aşağıdaki ayarlar yeni
+bağlantılara uygulanır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_tcp_kucuk_kahin.py -->
+```text
+ag tcp nagle kapat
+ag tcp nagle ac
+ag tcp gecikmeli kapat
+ag tcp gecikmeli ac
+```
+
 `indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
 ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
 istemci kapısında sınanır.
 
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
 ag ayarla 10.0.2.15/24 10.0.2.2
+```
+
+HTTP sunucusunu açmak için çalışma dizinini verin.
+
+<!-- dalga32-kapi: tests/qemu/ag_http_kahin.py -->
+```text
 sunucu http /ev
 ```
 
@@ -271,9 +400,11 @@ sürümünü, ELF adını, bayt uzunluğunu ve SHA-256 özetini taşır.
 Paket aracı kurulumdan önce dosyanın boyunu ve özetini doğrular.
 Bu oturum, çalışma dizini `/ev` olan bir x86 kabuğunda çalışır.
 
+<!-- dalga32-kapi: tests/qemu/ag_paket_kahin.py -->
 ```text
 paket guncelle ./depo
 paket liste
+cd /ev/bin
 paket kur hesapla
 hesapla 44-2
 paket kaldir hesapla
@@ -283,6 +414,7 @@ Konuk içinde çalışan bir HTTP deposuna aynı konuğun geri döngü adresinde
 erişebilirsiniz. Örnekte `/ev/bin/paketler.txt` bildirimi, `kurulan`
 paketinin kaynak dosyası olarak `aritmetik.elf` dosyasını gösterir.
 
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
 ```text
 sunucu 18080 /ev/bin &
 paket guncelle http://127.0.0.1:18080
@@ -294,12 +426,12 @@ Uyuşmazlık halinde kurulum hata verir ve geçici indirme dosyası silinir.
 
 ## İki panelli dosyalar, hesap ve saat
 
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
 ```text
 dosyalar /ev/sol /ev/sag
 hesap (1.25+2.5)*2
 hesap gecmis
 baslat saat geri 2
-baslat saat alarm 09:42:18
 ```
 
 - İki paneli açmadan önce iki dizini oluşturun. Tab ile paneli değiştirin.
@@ -314,6 +446,7 @@ baslat saat alarm 09:42:18
 
 ## Zamanlayıcı profili ve 64 MiB kopya
 
+<!-- dalga32-kapi: tests/drivers/fs/buyuk_disk_kahin.py -->
 ```text
 profil baslat
 cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN
@@ -341,6 +474,7 @@ yapıştırır, `Ctrl+O/T` belge açar veya değiştirir. `Ctrl+S`
 etkin belgeyi kaydeder ve `Ctrl+Q` çıkar. Arka plan betikleri
 adımlar arasında seri kabuğa sıra verir. Saklanan iş çıktısı `onplan` ile okunur.
 
+<!-- dalga32-kapi: tests/qemu/arm_kabuk_parite.py -->
 ```text
 echo ilk > YON.TXT
 echo son >> YON.TXT
@@ -481,6 +615,16 @@ x86 düzenleyicide Ctrl+L satır numaralarını açıp kapatır.
 Numaraları başlangıçta görmek için `duzenle --satir <dosya>` kullanın.
 Esc ile komut satırını açıp `n 12` veya `12` girerek 12. satıra
 gidin. Bulunmayan satırda imleç yerinde kalır.
+
+Düzenleyici `.kem` ve `.ks` dosyalarında anahtar sözcükleri, sayıları,
+metinleri ve yorumları ayrı renklerle gösterir. Kabuk betiğinde
+değişken başvuruları da renklidir. Düz metin tek renkte kalır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_renk_kahin.py -->
+```text
+duzenle /ev/veri/renk.kem
+duzenle /ev/veri/renk.ks
+```
 
 ### Ağ ve açılış
 
@@ -753,7 +897,16 @@ goster /ev/veri/palet4.png
 goster /ev/veri/rgba16.png
 ```
 
-### Resim küçültme ve kırpma
+ARM RAMFB üzerinde `goster` PNG görüntüsünü ekrana sığdırır.
+Seri terminalde Q veya Esc kabuğa döner. Dosya okuma izinleri
+gösterim için de geçerlidir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+goster /ev/GORUNTU/A.PNG
+```
+
+### Resim küçültme, kırpma ve döndürme
 
 `resim kucult` hedef genişlik ve yükseklik için en yakın pikseli
 seçer. `resim kirp` sol üst köşeden başlayan bir bölgeyi kopyalar.
@@ -765,6 +918,57 @@ BMP saydam pikselleri siyah zemin üzerine birleştirir.
 cd /ev/veri
 resim kucult 19 12 alfa.png kucuk.bmp
 resim kirp 3 4 9 7 alfa.png kesit.png
+```
+
+`resim dondur` görüntüyü 90, 180 veya 270 derece saat yönünde
+döndürür. `resim aynala` varsayılan olarak sağla solu değiştirir.
+`dikey` seçeneği üstle altı değiştirir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_resim_kahin.py -->
+```text
+resim dondur 90 alfa.png d90.png
+resim dondur 180 alfa.png d180.png
+resim dondur 270 alfa.png d270.png
+resim aynala alfa.png ay.png
+resim aynala dikey alfa.png ad.bmp
+```
+
+### ext3 günlüğü
+
+x86 `bagla ext3`, klasik iç JBD günlüğündeki kesinleşmiş işlemleri
+bellekte uygulayarak salt okunur bir görünüm açar. Günlükteki geri
+çekmeler uygulanır ve tamamlanmamış son işlem atılır. Disk ve günlük
+baytları korunur. Harici, sağlama toplamlı ve 64 bit günlükler bu
+yoldan açılamaz.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_ext3_kahin.py -->
+```text
+bagla ext3 nvme0p1 /mnt/gunluk
+cat /mnt/gunluk/yeni.txt
+```
+
+Temiz bir iç JBD günlüğü olan x86 bölümü `bagla ext3-meta` ile
+bağlanabilir. Bu kip `kip` ve `sahiplik` için inode değişikliklerini
+günlüğe yazar. Dosya verileri ve dizin işlemleri salt okunurdur.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_ext3_meta_kahin.py -->
+```text
+bagla ext3-meta nvme0p1 /mnt/meta
+kip 640 /mnt/meta/dosya.txt
+sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+### Dosya kilitleri
+
+x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
+milisaniye boyunca tutar. Bir dosyada birden çok paylaşımlı kilit
+olabilir. Özel kilit başka süreçlerin kilitleriyle çakışır. Çakışma
+çıkış kodu 1 verir. Süreç sonlandığında çekirdek kilitlerini bırakır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_kilitle_kahin.py -->
+```text
+kilitle paylasimli deneme.txt 60000 &
+kilitle ozel DENEME.TXT 0
 ```
 
 ### ext4 ve disk alanı
@@ -1049,6 +1253,22 @@ ag adres
 ping6 fe80::51:59ff:fe17:1
 ```
 
+ARM TCP, pencere ölçeğini, zaman damgalarını ve seçici onayı
+(SACK) eşle bağlantı açılırken anlaşır. Bağlantı kurulunca
+eski zaman damgalı veri PAWS denetiminden geçemez.
+`ag tcp dinle` yankı portu 9001'i açar. ARM kabuğu bu porttaki
+etkin bağlantıyı yuva 1 olarak gösterir. `ag tcp olcek kapat`
+ve `ag tcp olcek ac` açılacak bağlantıların ölçek teklifini değiştirir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_tcp_kahin.py -->
+```text
+ag tcp dinle
+ag tcp liste
+ag tcp 1
+ag tcp olcek kapat
+ag tcp olcek ac
+```
+
 ARM RAMFB ile `ekran ciz` x86 çizim örneğinin piksellerini
 üretir. `ekran olcek 1` ekranı temizleyip metin ölçeğini sıfırlar.
 Bir virtio-sound çıkışı varken `cal` PCM WAV çalar.
@@ -1139,12 +1359,28 @@ dosyasına yazılır ve sonraki açılışta ekranda gösterilir.
 yilan
 ```
 
+ARM'da `yilan` RAMFB ekranını ve seri terminalin yön tuşlarını
+kullanır. ARM oturumunda da rekor kullanıcının evine yazılır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+yilan
+```
+
 ### Ses tonu
 
-`ton` x86 AC97 çıkışında 20–10000 Hz aralığında bir sinüs
-üretir. Süreyi 10–5000 milisaniye arasında verin.
+`ton` 20–10000 Hz aralığında bir sinüs üretir. Süreyi
+10–5000 milisaniye arasında verin. x86 AC97, ARM ise
+virtio-sound aygıtından çalar.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_ton_kahin.py -->
+```text
+ton 750 250
+```
+
+ARM virtio-sound örneği
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_ton_kahin.py -->
 ```text
 ton 750 250
 ```
@@ -1286,7 +1522,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla ext3 &lt;bölüm&gt; /mnt/&lt;ad&gt; iç günlüğü oynatır ve salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
@@ -1300,20 +1536,24 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
-| `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
+| `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
+| `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
+| `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
 | `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
-| `ps` | ps süreç durumlarını listeler. |
+| `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
+| `oldur` | oldur -&lt;sinyal&gt; &lt;pid&gt; kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86). |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
+| `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
 | `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
 | `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
@@ -1321,21 +1561,22 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
-| `resim` | resim kucult veya resim kirp görüntüyü seçilen .bmp ya da .png hedefe yazar. |
-| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
+| `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
+| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | duzenle: Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
-| `yilan` | Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
+| `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `yilan` | Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
+| `kilitle` | x86 kilitle.elf programı kilitle paylasimli&#124;ozel &lt;yol&gt; &lt;ms&gt; ile dosya kilidini alır, verilen süre tutar ve çıkınca bırakır. Çakışmada çıkış kodu 1 olur. |
 | `tasi` | tasi &lt;kaynak&gt; &lt;hedef&gt; dosyayı taşır veya adını değiştirir. |
 | `kesme` | kesme sina vektör kayıt çakışmasını sınar. |
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |
@@ -1361,7 +1602,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
-| `ton` | ton frekans süre, AC97 çıkışında frekansı Hz, süreyi milisaniye olarak çalar. |
+| `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97 veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |

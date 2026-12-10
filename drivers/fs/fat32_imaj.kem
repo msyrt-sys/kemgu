@@ -5,6 +5,7 @@ kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_bicimle::{ FAT32_IMAJ_SINIRI };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_duz };
 kullan drivers::fs::yol::{ yol_bol };
+kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_uzun_ad_esit };
 genel yapı DizinResmi { genel baytlar: Dizi<dtam8>; genel konumlar: Dizi<tam32>; genel zincir: Dizi<tam64>; }
 genel işlev dizin_resmi_bos() -> DizinResmi {
     ver DizinResmi { baytlar: [], konumlar: [], zincir: [] };
@@ -132,9 +133,24 @@ işlev ascii_esit(a: metin, b: metin) -> mantıksal {
     ver doğru;
 }
 genel işlev imaj_ad_esit(k: FatKayit, ad: metin) -> mantıksal {
-    // LFN varsa tam eşitlik; kısa ad girdisinde ASCII harf duyarsızlığı.
-    eğer k.bas < k.son { ver metin_esit(k.ad, ad); }
-    ver ascii_esit(k.ad, ad);
+    eğer k.bas < k.son { ver yol_uzun_ad_esit(k.ad,ad); }
+    ver ascii_esit(k.ad,ad) veya yol_bilesen_esit(k.ad,ad);
+}
+
+genel işlev imaj_ad_sec(ks: Dizi<FatKayit>,ad: metin) -> tam32 {
+    değişken i: tam32=0;
+    değişken n: tam32=dizi_boyut(ks);
+    iken i<n {
+        değişken k: FatKayit=dizi_al(ks,i);
+        eğer metin_esit(k.ad,ad) { ver i; }
+        i=i+1;
+    }
+    i=0;
+    iken i<n {
+        eğer imaj_ad_esit(dizi_al(ks,i),ad) { ver i; }
+        i=i+1;
+    }
+    ver -1;
 }
 // Yeni kayıt, görünen uzun adları ve ham kısa adları aynı ad alanında korur.
 genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<metin>,metin> {
@@ -155,11 +171,8 @@ genel işlev imaj_bul(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, ad: metin) -> 
     eşleş imaj_dizin(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { r = v; } }
     değişken ks: Dizi<FatKayit> = [];
     eşleş imaj_kayitlar(r) { hata(e) => { ver hata(e); } tamam(v) => { ks = v; } }
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(ks) {
-        değişken k: FatKayit = dizi_al(ks, i);
-        eğer imaj_ad_esit(k, ad) { ver tamam(k); } i = i + 1;
-    }
+    değişken i: tam32=imaj_ad_sec(ks,ad);
+    eğer i>=0 { ver tamam(dizi_al(ks,i)); }
     ver hata("bulunamadi");
 }
 genel işlev imaj_dizin_yolu(imaj: Dizi<dtam8>, b: Fat32Bpb, parcalar: Dizi<metin>, adet: tam32) -> sonuç<tam64, metin> {

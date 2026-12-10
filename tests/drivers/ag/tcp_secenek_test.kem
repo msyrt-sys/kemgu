@@ -1,6 +1,6 @@
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_sec_yaz, tcp_yaz, tcp_al };
 kullan drivers::ortak::bayt::{ bayt_sifir };
-işlev main() -> tam32 {
+işlev etkin_uzantilar() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(1600); değişken buf: Dizi<dtam8> = bayt_sifir(128);
     değişken s: TcpBag = tcp_yeni(1,2,10,20,500,bayt_sifir(131072),bayt_sifir(8192));
     s.olcek_iste=2; s.damga_iste=doğru; s.gecikmeli=doğru; s.nagle=doğru;
@@ -25,4 +25,60 @@ işlev main() -> tam32 {
     eğer n!=36 { ver 7; } tcp_yaz(&değişken s,buf,4,4);
     eğer tcp_cikar(&değişken s,b,0,132)!=0 { ver 8; } s.nagle=yanlış;
     eğer tcp_cikar(&değişken s,b,0,133)!=36 { ver 9; } ver 0;
+}
+
+işlev pencere_sirasi() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken dar: Dizi<dtam8> = bayt_sifir(39);
+    değişken s: TcpBag = tcp_yeni(1,2,10,20,500,bayt_sifir(131072),bayt_sifir(8192));
+    s.olcek_iste=2; s.damga_iste=doğru;
+    tcp_aktif(&değişken s,100);
+    eğer tcp_cikar(&değişken s,dar,0,100)!=0 veya s.sonraki!=500 { ver 10; }
+    eğer tcp_cikar(&değişken s,b,0,100)!=40 veya s.sonraki!=501 { ver 11; }
+    // Eş uzantı önermediyse sonraki kesitler çıplak 16 bit pencereyi kullanır.
+    değişken n: tam32 = tcp_sec_yaz(b,0,0,2,1,20,10,4294967293,501,18,16,-1,-1,0);
+    değişken v: TcpBaslik = tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,102);
+    eğer s.durum!=TCP_BAGLI veya s.es_olcek!=-1 veya s.damgali { ver 12; }
+    n=tcp_cikar(&değişken s,b,0,103); v=tcp_baslik(b,0,n,1,2);
+    eğer v.h!=20 veya v.pencere!=65535 { ver 13; }
+    // Sıra halkası sarınca en yeni ilan, eskiden gelen ilanla değişmez.
+    n=tcp_sec_yaz(b,0,1,2,1,20,10,0,501,24,145,-1,-1,0);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,104);
+    eğer s.pencere!=145 { ver 14; }
+    n=tcp_sec_yaz(b,0,2,2,1,20,10,4294967294,501,24,2,-1,-1,0);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,105);
+    eğer s.pencere!=145 veya s.rx_boy!=3 veya s.beklenen!=1 { ver 15; }
+    ver 0;
+}
+
+işlev damga_sirasi() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken s: TcpBag = tcp_yeni(1,2,10,20,500,bayt_sifir(131072),bayt_sifir(8192));
+    s.damga_iste=doğru; s.gecikmeli=doğru;
+    tcp_aktif(&değişken s,100); tcp_cikar(&değişken s,b,0,100);
+    değişken n: tam32 = tcp_sec_yaz(b,0,0,2,1,20,10,1500,501,18,4096,-1,200,100);
+    değişken v: TcpBaslik = tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,102);
+    tcp_cikar(&değişken s,b,0,103);
+    // PAWS, SYN-ACK ile öğrenilen damgadan eski ilk veri kesitini reddeder.
+    n=tcp_sec_yaz(b,0,1,2,1,20,10,1501,501,24,4096,-1,199,103);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,104);
+    eğer s.rx_boy!=0 { ver 16; }
+    tcp_cikar(&değişken s,b,0,104);
+    // Gönderim sırasında olmayan ACK, geçerli bir zaman damgası öğrenemez.
+    n=tcp_sec_yaz(b,0,0,2,1,20,10,1501,502,16,4096,-1,900,104);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,105);
+    tcp_cikar(&değişken s,b,0,105);
+    n=tcp_sec_yaz(b,0,1,2,1,20,10,1501,501,24,4096,-1,201,105);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,106);
+    n=tcp_sec_yaz(b,0,1,2,1,20,10,1502,501,24,4096,-1,202,105);
+    v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,107);
+    n=tcp_cikar(&değişken s,b,0,108); v=tcp_baslik(b,0,n,1,2);
+    eğer s.rx_boy!=2 veya v.ack!=1503 veya v.yanki!=201 { ver 17; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken r: tam32 = etkin_uzantilar(); eğer r!=0 { ver r; }
+    r=pencere_sirasi(); eğer r!=0 { ver r; }
+    ver damga_sirasi();
 }

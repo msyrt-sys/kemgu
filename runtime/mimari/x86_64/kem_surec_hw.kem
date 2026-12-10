@@ -34,6 +34,7 @@ sabit KXS_KABUK_PID: tam64 = 0;
 küresel değişken kxs_durum: tam64 = 0;
 küresel değişken kxs_cr3: tam64 = 0;
 küresel değişken kxs_cikis_kodu: tam64 = 0;
+küresel değişken kxs_sistem_cevrim: tam64 = 0;
 küresel değişken kxs_tss_var: tam64 = 0;
 küresel değişken kxs_heap_giris: tam64 = 0;
 küresel değişken kxs_heap_cikis: tam64 = 0;
@@ -232,9 +233,16 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     eğer kxs_ek_vekil != 0 { ver kx_sis_vekil_cagir(kxs_ek_vekil,num,a,b,c); }
     ver 0 - KX_HATA_NOSYS;
 }
+// Tek işlemcide int 0x80 yürütümü kullanıcı diliminin içindedir.
+çıplak işlev kxs_hizmet_olc(num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+    değişken bas: tam64=bm_tsc_oku();
+    değişken r: tam64=kxs_hizmet(num,a,b,c);
+    kxs_sistem_cevrim=kxs_sistem_cevrim+bm_tsc_oku()-bas;
+    ver r;
+}
 çıplak işlev kxs_hizmet_adresi() -> tam64 {
     değişken adr: tam64 = 0;
-    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kxs_hizmet(%rip), $0"# çıktı("=r", &adr) } }
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kxs_hizmet_olc(%rip), $0"# çıktı("=r", &adr) } }
     ver adr;
 }
 // LAPIC koçanındaki fiziksel kesme çerçevesinin gözetmen adresi.
@@ -242,6 +250,69 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     değişken taban: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_tablo(%rip), $0"# çıktı("=r",&taban) } }
     ver taban + yuva * KXS_KAYIT_BOYU;
+}
+çıplak işlev kxs_pay_adresi(yuva: tam64) -> tam64 {
+    değişken taban: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_pay(%rip), $0"# çıktı("=r",&taban) } }
+    ver taban+yuva*16;
+}
+çıplak işlev kxs_agac_adresi(yuva: tam64) -> tam64 {
+    değişken taban: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_agac(%rip), $0"# çıktı("=r",&taban) } }
+    ver taban+yuva*24;
+}
+// Ömür boyunca sabit kalan kök PID, yetim bir alt süreci aynı ağaçta tutar.
+çıplak işlev kxs_agac_kur(yuva: tam64,ebeveyn: tam64) {
+    değişken a: tam64=kxs_agac_adresi(yuva);
+    değişken kok: tam64=kxm_o64(kxs_baglam(yuva)+KXS_PID_OFS);
+    değişken ust: tam64=kxs_pid_yuva(ebeveyn);
+    eğer ust>=0 { kok=kxm_o64(kxs_agac_adresi(ust)); }
+    kxm_y64(a,kok); kxm_y64(a+8,0); kxm_y64(a+16,0);
+}
+// BSP, kullanıcı çerçevesi döndükten sonra tamamlanan alt süreci bir kez toplar.
+çıplak işlev kxs_agac_bitti(yuva: tam64) {
+    değişken kok: tam64=kxm_o64(kxs_agac_adresi(yuva));
+    değişken r: tam64=kxs_baglam(yuva);
+    eğer kok==kxm_o64(r+KXS_PID_OFS) { ver; }
+    değişken ust: tam64=kxs_pid_yuva(kok);
+    eğer ust>=0 {
+        değişken toplam: tam64=kxs_agac_adresi(ust)+8;
+        kxm_y64(toplam,kxm_o64(toplam)+kxm_o64(r+KXS_CPU_OFS));
+    }
+}
+çıplak işlev kxs_agac_cpu(yuva: tam64) -> tam64 {
+    değişken a: tam64=kxs_agac_adresi(yuva);
+    değişken kok: tam64=kxm_o64(a);
+    değişken r0: tam64=kxs_baglam(yuva);
+    eğer kok!=kxm_o64(r0+KXS_PID_OFS) { ver 0; }
+    değişken toplam: tam64=kxm_o64(r0+KXS_CPU_OFS)+kxm_o64(a+8);
+    değişken i: tam64=0;
+    iken i<KXS_YUVA_ADEDI {
+        değişken r: tam64=kxs_baglam(i);
+        değişken durum: tam64=kxm_o64(r+KXS_DURUM_OFS);
+        eğer i!=yuva ve durum!=KXS_BOS ve durum!=KXS_BITTI ve durum!=KXS_OLDURULDU ve
+            kxm_o64(kxs_agac_adresi(i))==kok {
+            toplam=toplam+kxm_o64(r+KXS_CPU_OFS);
+        }
+        i=i+1;
+    }
+    // Aynı zaman komutunda durdurulup sürdürülen kök, önceki dilimleri yeniden saymaz.
+    değişken once: tam64=kxm_o64(a+16);
+    kxm_y64(a+16,toplam);
+    ver toplam-once;
+}
+çıplak işlev kxs_oncelik_kur(yuva: tam64,agirlik: tam64) {
+    değişken a: tam64=kxs_pay_adresi(yuva);
+    kxm_y64(a,agirlik); kxm_y64(a+8,agirlik);
+}
+çıplak işlev kxs_oncelik(yuva: tam64) -> tam64 { ver kxm_o64(kxs_pay_adresi(yuva)); }
+// Her hazır süreç tur başına ağırlığı kadar dilim alır.
+çıplak işlev kxs_pay_sonraki(yuva: tam64) -> tam64 {
+    değişken a: tam64=kxs_pay_adresi(yuva);
+    değişken kalan: tam64=kxm_o64(a+8);
+    eğer kalan>1 { kxm_y64(a+8,kalan-1); ver yuva; }
+    kxm_y64(a+8,kxm_o64(a));
+    ver (yuva+1)%KXS_YUVA_ADEDI;
 }
 çıplak işlev kxs_baglam_kur(baglam: tam64, giris: tam64,ust: tam64) {
     memset(baglam olarak *tam8, 0, 160);
@@ -402,6 +473,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         kxm_y64(kayit+KXS_PID_OFS,kxs_pid_son);
         kxm_y64(kayit+KXS_CR3_OFS,taban);
         kxm_y64(kayit+KXS_EBEVEYN_OFS,ebeveyn);
+        kxs_agac_kur(yuva,ebeveyn);
         kxm_y64(kayit+KXS_DURUM_OFS,KXS_HAZIR);
         ver tamam(yuva);
     }
@@ -415,8 +487,8 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         ipi_yaz(cpu+224,ipi_oku(cpu+224)+1);
     }
 }
-çıplak işlev kxs_cpu_ekle(kayit: tam64,bas: tam64) {
-    değişken sure: tam64=bm_tsc_oku()-bas;
+çıplak işlev kxs_cpu_ekle(kayit: tam64,bas: tam64,sistem: tam64) {
+    değişken sure: tam64=bm_tsc_oku()-bas-sistem;
     eğer sure>0 { kxm_y64(kayit+KXS_CPU_OFS,kxm_o64(kayit+KXS_CPU_OFS)+sure); }
 }
 çıplak işlev kxs_bellek_bayti(yuva: tam64) -> tam64 {
@@ -444,9 +516,10 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     değişken cpu:tam64=smp_bsp_verisi();
     ipi_yaz(cpu+192,ipi_oku(cpu+192)+1);
     kzs_surec_say(cpu,yuva,kxs_pid);
+    kxs_sistem_cevrim=0;
     değişken bas: tam64=bm_tsc_oku();
     değişken durdu: tam64 = kxs_dilim(kayit);
-    kxs_cpu_ekle(kayit,bas);
+    kxs_cpu_ekle(kayit,bas,kxs_sistem_cevrim);
     smp_alan_degistir(ana,0);
     kxs_fpu_geri(cr0);
     kx_sis_vekil=0;
@@ -468,6 +541,10 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         kxm_y64(kayit+KXS_CR2_OFS,kxm_o64(r+64));
     }
     kxs_etkin_kayit=0; kxs_pid=0; kxs_pt=0; kxs_cr3=0; kxs_durum=KXS_BOS;
+}
+çıplak işlev kxs_sonuc_kodu(s: &KxsSonuc) -> tam64 {
+    eğer s.bitti { ver s.kod; }
+    ver 128+s.vektor;
 }
 çıplak işlev kxs_sonuc_al(yuva: tam64,cikti: &değişken KxsSonuc) {
     değişken kayit: tam64 = kxs_baglam(yuva);
@@ -553,6 +630,7 @@ sabit KZS_VEKTOR:tam64=32;
 sabit KZS_HATA:tam64=40;
 sabit KZS_CR2:tam64=48;
 sabit KZS_IPTAL:tam64=56;
+sabit KZS_KULLANICI_SINYALI:tam64=2;
 // BKL sıra 10; kuyruk maskesinin her biti sekiz süreç yuvasından biridir.
 // Süreç ömrü BSP'de yönetilir. AP yalnız atanan kullanıcı çerçevesini yürütür.
 sabit SMP_IS_CAL: mantıksal = doğru;
@@ -601,7 +679,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
                     değişken m:tam64=kzs_is(y);
                     değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
                     eğer bag==0 veya bag==no+1 {
-                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,(y+1)%KXS_YUVA_ADEDI);
+                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
                         ipi_yaz(m,2); ipi_yaz(m+KZS_SON_CPU,no);
                         ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
                         değişken yerel:tam64=kzs_kuyruk(no);
@@ -633,7 +711,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     kzs_surec_say(cpu,y,kxm_o64(r+KXS_PID_OFS));
     değişken bas: tam64=bm_tsc_oku();
     kxs_smp_gir(r);
-    kxs_cpu_ekle(r,bas);
+    kxs_cpu_ekle(r,bas,0);
     smp_alan_degistir(ana,0);
     kxs_fpu_geri(cr0);
     f=kilit_al_kesmesiz(kzs_kilit());
@@ -675,6 +753,15 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     }
     ver doğru;
 }
+// AP, sinyal bekleyen bir süreci sonraki zaman diliminde BSP'ye bırakır.
+çıplak işlev kzs_sinyal_iste(y:tam64) {
+    değişken f:tam64=kilit_al_kesmesiz(kzs_kilit());
+    değişken m:tam64=kzs_is(y);
+    eğer ipi_oku(m)==1 veya ipi_oku(m)==2 {
+        ipi_yaz(m+KZS_IPTAL,ipi_oku(m+KZS_IPTAL)|KZS_KULLANICI_SINYALI);
+    }
+    kilit_birak_kesmesiz(kzs_kilit(),f);
+}
 // Kullanıcı yazmaçlarını AP'den alan BSP yalnız sistem çağrısının süresince
 // süreç köküne geçer. Dosya tanımlayıcıları, sürücüler ve süreç tablosu tek yazarlıdır.
 çıplak işlev kzs_hizmet(y: tam64) {
@@ -682,7 +769,13 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken m:tam64=kzs_is(y);
     değişken f:tam64=kilit_al_kesmesiz(kzs_kilit());
     değişken v:tam64=ipi_oku(m+KZS_VEKTOR);
-    eğer ipi_oku(m+KZS_IPTAL)!=0 { v=15; }
+    değişken istek:tam64=ipi_oku(m+KZS_IPTAL);
+    ipi_yaz(m+KZS_IPTAL,0);
+    eğer (istek&1)!=0 { v=15; }
+    eğer (v==48 veya v==49) ve (istek&KZS_KULLANICI_SINYALI)!=0 {
+        kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR);
+        ipi_yaz(m,0); kilit_birak_kesmesiz(kzs_kilit(),f); ver;
+    }
     eğer v!=128 {
         kxm_y64(r+KXS_DURUM_OFS,KXS_OLDURULDU);
         kxm_y64(r+KXS_VEKTOR_OFS,v);

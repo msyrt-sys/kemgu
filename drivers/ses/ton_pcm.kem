@@ -1,0 +1,18 @@
+// Aygıttan bağımsız, mono 16 bit PCM ve 48 kHz örnekleme.
+genel işlev ton_veri(hz: tam32,ms: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer hz<20 veya hz>10000 veya ms<10 veya ms>5000 { ver hata("ton 20..10000 Hz 10..5000 ms"); }
+    // 48 faz örneğini doğrusal aralayarak 48 kHz PCM üret.
+    değişken periyot: Dizi<tam32> = [0,914,1812,2679,3500,4261,4950,5553,6062,6467,6761,6940,7000,6940,6761,6467,6062,5553,4950,4261,3500,2679,1812,914,0,-914,-1812,-2679,-3500,-4261,-4950,-5553,-6062,-6467,-6761,-6940,-7000,-6940,-6761,-6467,-6062,-5553,-4950,-4261,-3500,-2679,-1812,-914];
+    değişken cerceve: tam32=48*ms;
+    değişken pcm: Dizi<dtam8> = dizi_olustur(cerceve*2);
+    değişken i: tam32=0; değişken faz: tam32=0;
+    iken i<cerceve {
+        değişken j: tam32=faz/1000; değişken kalan: tam32=faz%1000;
+        değişken ilk: tam32=dizi_al(periyot,j); değişken son: tam32=dizi_al(periyot,(j+1)%48);
+        değişken n: tam32=(ilk*(1000-kalan)+son*kalan)/1000;
+        dizi_ekle(pcm,(n&255) olarak dtam8);
+        dizi_ekle(pcm,((n>>8)&255) olarak dtam8);
+        i=i+1; faz=(faz+hz)%48000;
+    }
+    ver tamam(pcm);
+}

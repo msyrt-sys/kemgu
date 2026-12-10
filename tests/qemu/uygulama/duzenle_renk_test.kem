@@ -1,17 +1,20 @@
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos };
 kullan drivers::duzenle::islem::{ du_metin_baytlari };
-kullan drivers::duzenle::renk::{ DuRenkAlani, du_anahtarlar };
+kullan drivers::duzenle::renk::{ DuRenkAlani, DuRenkDurumu, du_renk_durumu, du_renkler };
 
 işlev main() -> tam32 {
     değişken t: DuTampon=du_bos();
     değişken ortanca: metin=metin_birlestir(metin_birlestir(kod_metin(34),"değişken"),kod_metin(34));
     t.veri=du_metin_baytlari(metin_birlestir(metin_birlestir("işlev verim() { ver ",ortanca),"; } // değer"));
     t.boy=dizi_boyut(t.veri);
-    değişken xs: Dizi<DuRenkAlani> = du_anahtarlar(&değişken t,0,t.boy);
-    eğer dizi_boyut(xs)!=2 { ver 1; }
-    // UTF-8 bayt aralıkları işlev için 0..6, ver için 17..20.
+    değişken d: DuRenkDurumu=du_renk_durumu();
+    değişken xs: Dizi<DuRenkAlani> = du_renkler(&değişken t,&değişken d,0,t.boy,0,t.boy,yanlış);
+    eğer dizi_boyut(xs)!=4 { ver 1; }
+    // Türkçe işlev sözcüğü beş karakter ve altı bayttır.
     değişken a: DuRenkAlani=dizi_al(xs,0); değişken b: DuRenkAlani=dizi_al(xs,1);
-    eğer a.bas!=0 veya a.son!=6 veya b.bas!=17 veya b.son!=20 { ver 2; }
-    eğer dizi_boyut(du_anahtarlar(&değişken t,0,1))!=0 { ver 3; }
+    eğer a.bas!=0 veya a.son!=6 veya a.renk!=65495 veya b.bas!=17 veya b.son!=20 { ver 2; }
+    eğer dizi_al(xs,2).renk!=10092390 veya dizi_al(xs,3).renk!=8563860 { ver 3; }
+    xs=du_renkler(&değişken t,&değişken d,0,t.boy,2,5,yanlış);
+    eğer dizi_boyut(xs)!=1 veya dizi_al(xs,0).bas!=2 veya dizi_al(xs,0).son!=5 { ver 4; }
     ver 0;
 }

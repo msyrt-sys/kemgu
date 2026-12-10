@@ -30,6 +30,16 @@ DTESTS := tests/drivers/virtio
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
 
+.PHONY: test-drivers lint
+test-drivers: drivers_test
+
+lint:
+	@git diff --check
+	@git diff --cached --check
+	@python3 tools/codex/dalga27_yardim.py
+	@python3 tools/codex/dalga27_kilavuz.py
+	@python3 tools/codex/dalga32_kilavuz_indeks.py
+
 onkosul:
 	$(MAKE) -f Makefile $(KEMGU) build/kdl_runtime.o build/kdl_runtime_mmio.o
 
@@ -59,6 +69,18 @@ calistir_tcp_kayip_pcap:
 
 _calistir_tcp_kayip_pcap: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/tcp_kayip_pcap_harness.sh
+
+.PHONY: calistir_tcp_sack _calistir_tcp_sack
+calistir_tcp_sack:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_tcp_sack; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): TCP SACK pcap'; \
+	fi
+
+_calistir_tcp_sack: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/tcp_sack_test.kem
+	@bash tests/drivers/ag/tcp_sack_harness.sh
 
 calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp calistir_rota_qmp:
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
@@ -541,6 +563,22 @@ _test_dalga30_birim: $(BUILD)/codegen$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_ru
 	@rc=0; for dosya in ag/dhcp_sunucu ag/dns_sunucu fs/iso9660 fs/zip uygulama/ozet; do \
 		bash otomasyon/chatgpt/dogrula.sh "tests/drivers/$${dosya}_test.kem" || rc=1; \
 	done; exit $$rc
+
+DALGA32_X86 ?= ext3
+.PHONY: calistir_dalga32_x86 _calistir_dalga32_x86
+calistir_dalga32_x86:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga32_x86
+
+_calistir_dalga32_x86: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga32_x86.sh "$(DALGA32_X86)"
+
+DALGA32_ARM ?= medya
+.PHONY: calistir_dalga32_arm _calistir_dalga32_arm
+calistir_dalga32_arm:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga32_arm
+
+_calistir_dalga32_arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga32_arm_$(DALGA32_ARM)_kahin.py
 
 DALGA31_X86 ?= kullanici
 .PHONY: calistir_dalga31_x86 _calistir_dalga31_x86

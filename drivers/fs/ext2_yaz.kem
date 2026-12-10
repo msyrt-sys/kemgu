@@ -2,6 +2,7 @@
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_girdi, ext2_inode };
 kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
+kullan drivers::fs::ext3_gunluk::{ ext3_nitelik_yayinla };
 kullan drivers::fs::ext2_degisim::{ Ext2Degisim, ext2_degisim, ext2_yama, ext2_yama_inode,
     ext2_ayir, ext2_birak, ext2_dizin_say, ext2_yayinla, ext2_kopya, ext2_kopyala };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
@@ -58,6 +59,7 @@ genel işlev ext2_nitelik_yaz(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonu
     yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,
     s: Ext2Super,no: tam64,kimlik: Ext2Kimlik,sahip: Ext2Kimlik,izin: tam32,zaman: tam64) -> sonuç<mantıksal,metin> {
     eğer s.ext4 { ver hata("ext4 salt okunur"); }
+    eğer s.ext3_meta ve no==s.ext3_gunluk { ver hata("ext3 gunluk inode korunur"); }
     eğer izin< -1 veya izin>511 veya sahip.uid< -1 veya sahip.uid>4294967295 veya sahip.gid< -1 veya sahip.gid>4294967295 {
         ver hata("ext2 nitelik araligi");
     }
@@ -73,6 +75,7 @@ genel işlev ext2_nitelik_yaz(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonu
         ext2_sahip_yaz(d.b,d.ofs,k);
         yaz_le16(d.b,d.ofs,(d.i.kip|mod) olarak tam64);
         yaz_le32(d.b,d.ofs+12,zaman);
+        eğer s.ext3_meta { ver ext3_nitelik_yayinla(alan,oku,yaz,esitle,s,d.blok,d.b); }
         ver ext2_yayinla(&değişken t,yaz,esitle);
     } }
 }
@@ -339,6 +342,7 @@ genel işlev ext2_dosya_akisi_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) -
 }
 
 yapı Ext2DugumYaz {
+    blok: tam64;
     b: Dizi<dtam8>;
     ofs: tam32;
     i: Ext2Inode;
@@ -352,7 +356,7 @@ işlev ext2_dugum_yaz(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
         eşleş ext2_yama(t,oku,adres/boy) { hata(e) => { ver hata(e); } tamam(b) => {
             eğer oku_le32(b,ofs+32)!=0 { ver hata("ext2 ozel inode yazilamaz"); }
             eşleş ext2_inode(b,ofs) { hata(e) => { ver hata(e); } tamam(i) => {
-                ver tamam(Ext2DugumYaz {b:b,ofs:ofs,i:i});
+                ver tamam(Ext2DugumYaz {blok:adres/boy,b:b,ofs:ofs,i:i});
             } }
         } }
     } }

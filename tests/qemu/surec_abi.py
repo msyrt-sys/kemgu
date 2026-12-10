@@ -24,7 +24,9 @@ def belge():
 
 
 def sarma():
-    metin = Path("runtime/kullanici/x86_64/kem_sis.kem").read_text(encoding="utf-8")
+    kaynaklar = ("runtime/kullanici/x86_64/kem_sis.kem",
+                 "runtime/mimari/x86_64/kullanici/kem_surec_abi.kem")
+    metin = "\n".join(Path(yol).read_text(encoding="utf-8") for yol in kaynaklar)
     out = {}
     for (ad, args), govde in islevler(metin, r"^çıplak işlev sis_(\w+)\(([^)]*)\)"):
         m = re.search(r"\bsis_cagir\((\d+),[ \t]*([^\n;]*)\);", govde)

@@ -36,28 +36,31 @@ def guid(name):
     return uuid.uuid5(uuid.NAMESPACE_DNS, 'kemgu-dalga12-' + name).bytes_le
 
 
-def kopyala(dst, src, bas=0):
+def kopyala(dst, src, bas=0, *, sektor=FAT_LEN):
     with src.open('rb') as f:
         f.seek(bas*SECTOR)
-        for _ in range(FAT_LEN * SECTOR // BLOK_BOYU):
-            chunk = f.read(BLOK_BOYU)
-            assert len(chunk) == BLOK_BOYU
-            if chunk == BOS_BLOK:
-                dst.seek(BLOK_BOYU, 1)
+        kalan=sektor*SECTOR
+        while kalan:
+            al=min(kalan,BLOK_BOYU)
+            chunk=f.read(al)
+            assert len(chunk)==al
+            if chunk==BOS_BLOK[:al]:
+                dst.seek(al,1)
             else:
                 dst.write(chunk)
+            kalan-=al
 
 
-def gpt(path, volumes):
+def gpt(path, volumes, *, bolum_sektor=FAT_LEN):
     entries = bytearray(128 * 128)
     partitions = []
     for i, (src, offset, type_guid) in enumerate(volumes):
-        first = 2048 + i * FAT_LEN
+        first = 2048 + i * bolum_sektor
         sig = guid(f'{path.stem}-{i}')
         struct.pack_into('<16s16sQQQ', entries, i*128, type_guid.bytes_le, sig,
-                         first, first + FAT_LEN - 1, 0)
-        partitions.append(Parti(path,i+1,first,FAT_LEN,sig,2))
-    sectors = partitions[-1].start + FAT_LEN + 33
+                         first, first + bolum_sektor - 1, 0)
+        partitions.append(Parti(path,i+1,first,bolum_sektor,sig,2))
+    sectors = partitions[-1].start + bolum_sektor + 33
     mbr = bytearray(SECTOR)
     mbr[447:450] = bytes((0, 2, 0))
     mbr[451:454] = bytes((255, 255, 255))
@@ -79,7 +82,7 @@ def gpt(path, volumes):
         f.write(entries)
         for p, (src, offset, _) in zip(partitions, volumes):
             f.seek(p.start*SECTOR)
-            kopyala(f,src,offset)
+            kopyala(f,src,offset,sektor=p.count)
         f.seek((sectors-33)*SECTOR)
         f.write(entries)
         f.write(header(sectors-1,1,sectors-33))

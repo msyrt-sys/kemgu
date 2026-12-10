@@ -25,6 +25,19 @@ işlev geciken_birikimli_onay() -> tam32 {
     birikimli_onay(&değişken s,b,1140,3170);
     eğer s.srtt!=40 veya s.rto!=1000 { ver 21; } ver 0;
 }
+işlev tikaniklik_kacinma() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken s: TcpBag = tcp_yeni(1,2,10,20,500,bayt_sifir(4096),bayt_sifir(4096));
+    s.durum=TCP_BAGLI; s.beklenen=50; s.pencere=4096; s.mss=128; s.cwnd=256; s.esik=256;
+    eğer tcp_yaz(&değişken s,b,0,512)!=512 { ver 22; }
+    eğer tcp_cikar(&değişken s,b,0,10)!=148 veya tcp_cikar(&değişken s,b,0,11)!=148 { ver 23; }
+    eğer tcp_cikar(&değişken s,b,0,12)!=0 { ver 24; }
+    birikimli_onay(&değişken s,b,628,13);
+    eğer s.cwnd!=256 veya tcp_cikar(&değişken s,b,0,14)!=148 { ver 25; }
+    birikimli_onay(&değişken s,b,756,15);
+    eğer s.cwnd!=384 veya s.tx_ucus!=128 { ver 26; }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken rx: Dizi<dtam8> = bayt_sifir(4096); değişken tx: Dizi<dtam8> = bayt_sifir(4096);
     değişken b: Dizi<dtam8> = bayt_sifir(1600);
@@ -37,9 +50,9 @@ işlev main() -> tam32 {
     eğer s.srtt!=40 veya s.sapma!=20 veya s.rto!=1000 veya s.cwnd!=1152 { ver 3; }
     değişken i: tam32 = 0; iken i<4 { eğer tcp_cikar(&değişken s,b,0,201+i olarak tam64)!=148 { ver 4; } i=i+1; }
     i=0; iken i<3 { tcp_al(&değişken s,&v,b,0,210+i olarak tam64); i=i+1; }
-    eğer değil s.hizli veya s.esik!=256 veya değil s.kurtar { ver 5; }
+    eğer değil s.hizli veya s.kurtar { ver 5; }
     n=tcp_cikar(&değişken s,b,0,220); değişken tekrar: TcpBaslik = tcp_baslik(b,0,n,1,2);
-    eğer tekrar.seq!=628 veya s.yeniden!=1 veya s.tx_ucus!=512 { ver 6; }
+    eğer tekrar.seq!=628 veya s.yeniden!=1 veya s.tx_ucus!=512 veya s.esik!=256 veya değil s.kurtar { ver 6; }
     n=tcp_cikar(&değişken s,b,0,1220); tekrar=tcp_baslik(b,0,n,1,2);
     eğer tekrar.seq!=628 veya s.rto!=2000 veya s.cwnd!=128 veya s.alarm!=3220 veya s.kurtar { ver 7; }
     n=tcp_bas_yaz(b,0,3,2,1,20,10,53,s.sonraki,24,4096);
@@ -55,5 +68,6 @@ işlev main() -> tam32 {
         tcp_cikar(&değişken s,b,0,zaman); i=i+1;
     }
     eğer s.durum!=0 veya s.hata_kodu!= -110 veya s.deneme!=8 { ver 12; }
-    ver geciken_birikimli_onay();
+    değişken r: tam32 = geciken_birikimli_onay(); eğer r!=0 { ver r; }
+    ver tikaniklik_kacinma();
 }
