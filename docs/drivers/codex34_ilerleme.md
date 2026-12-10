@@ -309,3 +309,12 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Teslim tam takımı 2, `8b27665b` üzerinde 19 dk 20 sn, `rc=0`.
   240 kapı, T045, derleme ve disk denetimi geçti.
   Kayıtlar `build/d34-17-d.log` ve `build/d34-17-d-zaman_raporu.txt`.
+
+## Ek 1. PNG dışa aktarma
+
+- `resim kaydet png` kaynak görüntüyü aynı boyutta PNG yazar.
+  Pillow iki QEMU konuğunda çok bloklu RGBA PNG, BMP ve ilk GIF
+  karesinin çıktı piksellerini doğruladı. Bozuk kaynak reddedildi.
+- Kodlayıcı genişliği bir artırıldığında iki Pillow karşılaştırması da
+  çıktıyı reddetti. Kaynak geri alındı. Kayıtlar `build/d34-ek1-qemu.log`
+  ve `build/d34-ek1-hazir-sabotaj.log`.

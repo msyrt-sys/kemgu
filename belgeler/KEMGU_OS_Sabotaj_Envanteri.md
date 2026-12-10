@@ -583,3 +583,4 @@ ardından geri alındı. Komutlar ve ölçümler
 | 15 | ARM görüntüde mavi kanal ters çevrildi | İki RAMFB kâhini ilk GIF'i 255 tepe farkıyla reddetti. |
 | 16 | Örnek komuttaki doğrulanmış görüntü adı değiştirildi | Kılavuz eşleme denetimi kâhinde bulunmayan satırı reddetti. |
 | 17 | Geçici envanter kopyasından bir bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
+| Ek 1 | PNG genişliği bir artırıldı | İki Pillow kâhini FAT32 çıktısını reddetti. |
