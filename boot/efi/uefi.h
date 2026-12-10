@@ -53,7 +53,8 @@ typedef struct Fs Fs;
 struct Fs { U64 surum; Durum (*kok)(Fs*,Dosya**); };
 typedef struct { U32 surum,gen,yuk,bicim,maskeler[4],satir; } KipBilgi;
 typedef struct { U32 azami,kip; KipBilgi *bilgi; U64 bilgi_boy,fb,fb_boy; } Kip;
-typedef struct { void *sorgu,*ayarla,*blt; Kip *kip; } Gop;
+typedef struct Gop Gop;
+struct Gop { Durum (*sorgu)(Gop*,U32,U64*,KipBilgi**); void *ayarla,*blt; Kip *kip; };
 /* Açılış sözleşmesi: little-endian 24 x u64, ofset = alan indeksi * 8. */
 typedef struct { U64 alan[24]; } Acilis;
 #define OFS(T,F,N) _Static_assert(offsetof(T,F)==(N),#T "." #F)

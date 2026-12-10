@@ -12,6 +12,7 @@ kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
+kullan drivers::pci::donanim::{ pci_donanim_adi };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
@@ -5084,7 +5085,107 @@ işlev kd_islemci(no:tam64) -> metin {
     iken i<=4 { satir=kd_tamsayi(satir,kzs_olcu(no,i)); i=i+1; }
     ver satir;
 }
-işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal) -> sonuç<Dizi<metin>,metin> {
+işlev kd_pci_rapor_ayrinti(satirlar: Dizi<metin>) {
+    için bdf: kem_pci_islevler() {
+        değişken kim: tam64=kem_pci_oku32(bdf,0);
+        değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
+        değişken s: metin=metin_birlestir("PCI_AYGIT 0000:",kd_hex_n((bdf/256) olarak tam64,2));
+        s=metin_birlestir(s,metin_birlestir(":",kd_hex_n(((bdf/8)%32) olarak tam64,2)));
+        s=metin_birlestir(s,metin_birlestir(".",kd_hex_n((bdf%8) olarak tam64,1)));
+        değişken k: metin=metin_birlestir(kd_hex_n(kim&65535,4),metin_birlestir(":",kd_hex_n(kim>>16,4)));
+        s=metin_birlestir(s,metin_birlestir(" ",k));
+        s=metin_birlestir(s,metin_birlestir(" ",kd_hex_n(sinif,6)));
+        değişken irq: tam64=kem_pci_oku32(bdf,60)&255;
+        değişken msi: tam32=0; değişken ofset: tam32=0;
+        eğer (kem_pci_oku16(bdf,6)&16)!=0 { ofset=(kem_pci_oku32(bdf,52)&252) olarak tam32; }
+        değişken gorulen: tam64=0;
+        iken ofset>=64 ve ofset<=252 {
+            değişken bit: tam64=(1 olarak tam64)<<(ofset/4);
+            eğer (gorulen&bit)!=0 { ofset=0; }
+            değilse {
+                gorulen=gorulen|bit;
+                değişken y: tam64=kem_pci_oku32(bdf,ofset);
+                eğer (y&255)==5 { msi=msi|1; } değilse eğer (y&255)==17 { msi=msi|2; }
+                ofset=((y>>8)&252) olarak tam32;
+            }
+        }
+        s=kd_tamsayi(kd_tamsayi(kd_tamsayi(metin_birlestir(s," IRQ/MSI/MSI-X"),irq),(msi&1) olarak tam64),(msi>>1) olarak tam64);
+        değişken ad: metin=pci_donanim_adi(kim,sinif);
+        eğer metin_uzunluk(ad)>0 { s=metin_birlestir(metin_birlestir(s," "),ad); }
+        dizi_ekle(satirlar,s);
+    }
+    güvensiz {
+        değişken i: tam64=0;
+        iken i<pci_bar_sayi {
+            değişken p: tam64=pci_bar_tablo+i*40;
+            değişken bdf: tam64=kem_mmio_oku64(p);
+            değişken bas: tam64=kem_mmio_oku64(p+24);
+            değişken s: metin=kd_tamsayi(kd_tamsayi("PCI_BAR",bdf),kem_mmio_oku64(p+8));
+            s=metin_birlestir(s,metin_birlestir(" 0x",kd_hex_n(bas,16)));
+            dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(s,kem_mmio_oku64(p+32)),kem_mmio_oku64(p+16)));
+            i=i+1;
+        }
+    }
+}
+işlev kd_firmware_dizgi(adres: tam64) -> metin {
+    değişken s: metin="";
+    değişken i: tam64=0;
+    iken i<63 {
+        değişken c: tam32=kem_fiz_oku8(adres+i);
+        eğer c==0 { ver s; }
+        eğer c<32 veya c>126 { c=63; }
+        s=metin_birlestir(s,kod_metin(c)); i=i+1;
+    }
+    ver s;
+}
+işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
+    değişken a: tam64=kem_pvh_bilgi();
+    eğer kem_mmio_oku64(a+328)!=1 { ver; }
+    değişken uretici: metin=kd_firmware_dizgi(a+336);
+    değişken model: metin=kd_firmware_dizgi(a+400);
+    değişken bios: metin=kd_firmware_dizgi(a+464);
+    dizi_ekle(satirlar,metin_birlestir("SMBIOS üretici ",uretici));
+    dizi_ekle(satirlar,metin_birlestir("SMBIOS model ",model));
+    dizi_ekle(satirlar,metin_birlestir("SMBIOS BIOS ",bios));
+    değişken n: tam64=kem_mmio_oku64(a+528);
+    değişken i: tam64=0;
+    iken i<n ve i<64 {
+        değişken p: tam64=a+536+i*16;
+        değişken s: metin=kd_tamsayi(kd_tamsayi("GOP_KIP",kem_mmio_oku32(p)),kem_mmio_oku32(p+4));
+        dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(s,kem_mmio_oku32(p+8)),kem_mmio_oku32(p+12)));
+        i=i+1;
+    }
+}
+işlev kd_cpu_kimlik() -> metin {
+    değişken v: KdCpuid=kd_cpuid(1 olarak dtam32);
+    değişken imza: tam64=v.a olarak tam64;
+    değişken aile: tam64=(imza>>8)&15;
+    değişken model: tam64=(imza>>4)&15;
+    eğer aile==6 veya aile==15 { model=model|((imza>>12)&240); }
+    eğer aile==15 { aile=aile+((imza>>20)&255); }
+    değişken s: metin=kd_tamsayi(kd_tamsayi("CPUID aile model çekirdek",aile),model);
+    güvensiz { ver kd_tamsayi(s,smp_cevrimici olarak tam64); }
+}
+işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>) {
+    kd_pci_rapor_ayrinti(satirlar);
+    dizi_ekle(satirlar,kd_cpu_kimlik());
+    eğer uefi_mi() { kd_firmware_rapor(satirlar); }
+    için a: x.aygitlar { eğer a.yuva!=0 {
+        değişken k: metin=kd_tamsayi(kd_tamsayi("USB_AYGIT",a.yuva olarak tam64),a.kimlik.sinif olarak tam64);
+        dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(k,a.port olarak tam64),a.ust olarak tam64));
+        için ar: a.yapi.arayuzlar {
+            değişken m: metin=kd_tamsayi(kd_tamsayi("USB_ARAYUZ",a.yuva olarak tam64),ar.no olarak tam64);
+            m=kd_tamsayi(kd_tamsayi(m,ar.alternatif olarak tam64),ar.sinif olarak tam64);
+            dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(m,ar.alt_sinif olarak tam64),ar.protokol olarak tam64));
+        }
+        için u: a.yapi.uclar {
+            değişken m: metin=kd_tamsayi(kd_tamsayi("USB_UC",a.yuva olarak tam64),u.arayuz olarak tam64);
+            m=kd_tamsayi(kd_tamsayi(m,u.alternatif olarak tam64),u.adres olarak tam64);
+            dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(m,u.tur olarak tam64),u.paket_bayt olarak tam64));
+        }
+    } }
+}
+işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal,ayrinti: mantıksal) -> sonuç<Dizi<metin>,metin> {
     değişken satirlar: Dizi<metin> = []; dizi_ekle(satirlar,kd_cpu());
     güvensiz { değişken no:tam64=0;
         iken no<(smp_cevrimici olarak tam64) { dizi_ekle(satirlar,kd_islemci(no)); no=no+1; }
@@ -5099,7 +5200,7 @@ işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,in
             dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("BELLEK bolge sayfa",n/adim),sayfa));
             değişken g: metin = kd_tamsayi("GOP",dizi_al(b.alan,5));
             g=kd_tamsayi(g,dizi_al(b.alan,6));g=kd_tamsayi(g,dizi_al(b.alan,7));dizi_ekle(satirlar,kd_tamsayi(g,dizi_al(b.alan,8)));
-            eşleş uefi_tablo_raporu(b,satirlar,yanlış) { hata(e) => { dizi_ekle(satirlar,metin_birlestir("ACPI HATA ",e)); } tamam(v) => {} }
+            eşleş uefi_tablo_raporu(b,satirlar,yanlış,ayrinti) { hata(e) => { dizi_ekle(satirlar,metin_birlestir("ACPI HATA ",e)); } tamam(v) => {} }
             eşleş uefi_madt(b) { hata(e) => { dizi_ekle(satirlar,metin_birlestir("MADT HATA ",e)); } tamam(m) => {
                 dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("MADT lapic girdiler",m.lapic_adresi),dizi_boyut(m.girdiler) olarak tam64));
             } }
@@ -5141,11 +5242,32 @@ işlev kd_satir_baytlari(satirlar: Dizi<metin>,azami: tam32,sinir_hatasi: metin)
     ver tamam(b);
 }
 işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal,yol: metin) -> sonuç<mantıksal,metin> {
-    eşleş kd_donanim_satirlari(d,x,indeks,usb_fare) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
+    eşleş kd_donanim_satirlari(d,x,indeks,usb_fare,yanlış) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
     eğer metin_uzunluk(yol) == 0 { için s: satirlar { ekran_cift_yaz(s); } ver tamam(doğru); }
     eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
     eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(k) => { eşleş kd_mutasyon(d,k,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { ver kd_sync(d); } } } }
     } } } }
+}
+işlev kd_donanim_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
+        kd_donanim_ayrinti(x,satirlar);
+        için s: satirlar { ekran_cift_yaz(s); }
+        eğer değil usb { ver tamam(doğru); }
+        için k: d.baglar {
+            değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+            eğer k.yazilabilir ve değil k.kayit.bolum.esp ve kd_hub_bagli(d,k.indeks) {
+                eşleş a.aygit.durum { BlokCesidi::Usb(u)=>{
+                    değişken yol: metin=metin_birlestir(k.kayit.ad,"/donanim.txt");
+                    eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
+                    eşleş kd_yol(d,yol) { hata(e)=>{ver hata(e);} tamam(p)=>{
+                    eşleş kd_mutasyon(d,p,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{ver kd_sync(d);} }
+                    } }
+                    } }
+                } _=>{} }
+            }
+        }
+        ver hata("USB veri bolumu yok");
+    } }
 }
 işlev kd_tani_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
     eğer d.veri<0 { ver hata("tani icin USB veri bolumu yok"); }
@@ -5847,7 +5969,7 @@ işlev kd_teshis_baytlari(d: &değişken KabukDisk,x: &değişken XhciDurum,inde
             eşleş kd_icerik(d,y) { tamam(veri)=>{ver tamam(veri);} hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }} }
         } }
     }
-    eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0) {
+    eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0,yanlış) {
         hata(e)=>{ver hata(e);} tamam(satirlar)=>{ver kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri");}
     }
 }
@@ -7637,6 +7759,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"donanim") {
         eğer metin_uzunluk(arg) == 0 { ver kd_donanim(d,x,indeks,bh_fare() >= 0,""); }
+        eğer bm_esit(arg,"rapor") veya bm_esit(arg,"rapor usb") { ver kd_donanim_rapor(d,x,indeks,bm_esit(arg,"rapor usb")); }
         değişken bos: tam32 = kd_bosluk(arg);
         eğer değil bm_esit(kd_bas(arg,bos),"kaydet") { ver hata("donanim kaydet <yol>"); }
         eşleş kd_mutlak(d.cwd,kd_kalan(arg,bos)) { hata(e) => { ver hata(e); } tamam(y) => { ver kd_donanim(d,x,indeks,bh_fare() >= 0,y); } }

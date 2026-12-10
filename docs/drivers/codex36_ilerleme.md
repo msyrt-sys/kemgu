@@ -47,3 +47,17 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   yerini açılış işaretine bıraktı.
 - Kayıtlar `build/dalga36/ag-acilis.log`, `build/dalga36/ag-make.log`
   ve `build/dalga36/ag-sabotaj-{c,self}.log`.
+
+## 4. Donanım raporu
+
+- `donanim rapor` PCI kimlikleri, kesmeler ve BAR'lar, USB ağaç ayrıntıları,
+  ACPI OEM, firmware GOP/SMBIOS ve CPUID ailesi/modelini bildirir.
+  `donanim rapor usb` 112 satırlık seri raporu USB FAT32'ye aynı baytlarla
+  yazdı. USB yokken raporu verip hata döndü.
+- İki derleyicide QMP PCI kimlikleri ve BAR boyları karşılaştırıldı.
+  QEMU SMBIOS değerleri, GOP ve USB ayrıntıları doğrulandı. Raporun
+  PCI, USB uçları, SMBIOS, GOP ve CPUID satırları iki derleyicide eşit.
+- PCI sınıfı sıfırlandığında iki QEMU kâhini NVMe sürücü adının
+  eksikliğini yakaladı. PCI sınıflandırma birim kapısı ve lint geçti.
+- Rapor mevcut kesim 0 PCI tarayıcısını kullanıyor. Kayıtlar
+  `build/dalga36/donanim-son.log` ve `build/dalga36/rapor-sabotaj/`.

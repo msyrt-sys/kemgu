@@ -115,6 +115,49 @@ static void acilis_bolumu(Acilis *b,Servis *bs,void *aygit){
   i+=n;
  }
 }
+static int bayt_esit(const void *a,const void *b,U64 n){
+ const U8 *x=a,*y=b;while(n--)if(*x++!=*y++)return 0;return 1;
+}
+static void smbios_dizgi(U8 *cikti,const U8 *p,const U8 *son,U8 no){
+ if(!no)return;
+ while(--no&&p<son){while(p<son&&*p)++p;if(p<son)++p;}
+ for(unsigned i=0;i<63&&p<son&&*p;++i,++p)cikti[i]=*p>=32&&*p<=126?*p:'?';
+}
+/* Firmware'in SMBIOS 2.x veya 3.x girişinden 0/1 türlerinin üç dizgisini taşı. */
+static void smbios_rapor(U8 *cikti){
+ static const Guid guid2={0xeb9d2d31,0x2d88,0x11d3,{0x9a,0x16,0,0x90,0x27,0x3f,0xc1,0x4d}};
+ static const Guid guid3={0xf2fd1544,0x9794,0x4a2c,{0x99,0x2e,0xe5,0xbb,0xcf,0x20,0xe3,0x94}};
+ U64 adres=0,boy=0;int genis=0;
+ for(U64 i=0;i<s->adet;i++){
+  const Tablo *t=s->tablolar+i;const U8 *p=t->adres;if(!p)continue;
+  if(bayt_esit(&t->guid,&guid3,16)&&bayt_esit(p,"_SM3_",5)&&p[6]>=24&&p[6]<=32&&saglama(p,p[6])){
+   genis=1;boy=le(p+12,4);adres=le(p+16,8);
+  }else if(!genis&&bayt_esit(&t->guid,&guid2,16)&&bayt_esit(p,"_SM_",4)&&p[5]>=31&&p[5]<=32&&
+           saglama(p,p[5])&&bayt_esit(p+16,"_DMI_",5)&&saglama(p+16,15)){
+   boy=le(p+22,2);adres=le(p+24,4);
+  }
+ }
+ if(!adres||boy<6||boy>1048576||adres>~0ULL-boy)return;
+ const U8 *tablo=(void*)adres;
+ for(U64 i=0;i+6<=boy;){
+  const U8 *p=tablo+i;U8 n=p[1];
+  if(n<4||n>boy-i-2||p[0]==127)return;
+  U64 son=i+n;while(son+1<boy&&(tablo[son]||tablo[son+1]))++son;
+  if(son+1>=boy)return;
+  if(p[0]==0&&n>=6)smbios_dizgi(cikti+128,p+n,tablo+son,p[5]);
+  if(p[0]==1&&n>=6){smbios_dizgi(cikti,p+n,tablo+son,p[4]);smbios_dizgi(cikti+64,p+n,tablo+son,p[5]);}
+  i=son+2;
+ }
+}
+static void gop_rapor(Gop *g,U8 *veri){
+ U64 *adet=(U64*)veri;U32 *v=(U32*)(veri+8);
+ for(U32 i=0;i<g->kip->azami&&i<64;++i){
+  U64 boy=0;KipBilgi *b=0;
+  if(g->sorgu(g,i,&boy,&b)||!b)continue;
+  if(boy>=sizeof(*b)){*v++=b->gen;*v++=b->yuk;*v++=b->satir;*v++=b->bicim;++*adet;}
+  s->servis->birak(b);
+ }
+}
 Durum efi_main(void *handle,Sistem *system){
  s=system;Servis *bs=s->servis;Durum rc;Yuklu *image=0;Fs *fs=0;Dosya *root=0,*f=0;Gop *g=0;
  U16 port=0x3f8;U32 hiz=115200;
@@ -166,6 +209,8 @@ Durum efi_main(void *handle,Sistem *system){
  Acilis *b=(Acilis*)sayfa(1);void *map=(void*)sayfa(16);
  if(!b||!map)return hata(L"bilgi/harita sayfasi",0);sifir(b,4096);
  b->alan[0]=3551447044756161867ULL;b->alan[1]=sizeof(*b);b->alan[2]=1;
+ *(U64*)((U8*)b+328)=1;
+ smbios_rapor((U8*)b+336);
  U64 *gop_ek=(U64*)((U8*)b+280);
  if(!bs->bul(&gop_guid,0,(void**)&g)&&g&&g->kip&&g->kip->bilgi){
  b->alan[3]=g->kip->fb;b->alan[4]=g->kip->fb_boy;b->alan[5]=g->kip->bilgi->gen;b->alan[6]=g->kip->bilgi->yuk;
@@ -178,6 +223,7 @@ Durum efi_main(void *handle,Sistem *system){
   b->alan[7]=(U64)g->kip->bilgi->satir*bayt;
   if(bayt==4 && gop_ek[1]==0xff0000 && gop_ek[2]==0xff00 && gop_ek[3]==0xff)b->alan[8]=1;
  }
+ gop_rapor(g,(U8*)b+528);
  }
  b->alan[9]=(U64)map;b->alan[14]=alt;b->alan[15]=ust;b->alan[16]=65536;
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;

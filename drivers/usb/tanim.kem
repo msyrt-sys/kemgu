@@ -1,6 +1,6 @@
 // USB tanımlayıcıları ve SETUP paketleri; kaynak: ch9.h/hid.h, tools/codex/dalga4_usb.py.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, bayt_sifir, yaz_u8, yaz_le16 };
-genel yapı UsbAygit { surum: tam32; sinif: tam32; alt_sinif: tam32; protokol: tam32; genel ep0_paket: tam32; genel vid: tam32; genel pid: tam32; aygit_surum: tam32; uretici_no: tam32; urun_no: tam32; seri_no: tam32; genel yapi_sayisi: tam32; }
+genel yapı UsbAygit { surum: tam32; genel sinif: tam32; alt_sinif: tam32; protokol: tam32; genel ep0_paket: tam32; genel vid: tam32; genel pid: tam32; aygit_surum: tam32; uretici_no: tam32; urun_no: tam32; seri_no: tam32; genel yapi_sayisi: tam32; }
 genel yapı UsbArayuz { genel no: tam32; genel alternatif: tam32; genel uc_sayisi: tam32; genel sinif: tam32; genel alt_sinif: tam32; genel protokol: tam32; }
 genel yapı UsbUc { genel adres: tam32; genel tur: tam32; genel paket_bayt: tam32; genel islemler: tam32; genel aralik: tam32; genel arayuz: tam32; genel alternatif: tam32; }
 genel yapı UsbHidEk { genel tur: tam32; genel boy: tam32; }
