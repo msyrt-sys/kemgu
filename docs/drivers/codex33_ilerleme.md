@@ -31,3 +31,19 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   karşılaştırmasında durdu. Kaynak geri alındı. Kayıt `build/d33-2-sabotaj.log`.
 - Derleme kapısı öz derleyicide 359.160 KiB ile geçti.
   Kayıt `build/d33-2-olcum.log`.
+
+## 3. Çoklu G/Ç bekleme
+
+- Mevcut 85 numaralı çağrı korundu. `bekle_coklu` artık bütün istek
+  maskelerini sonuç alanlarına yazmadan doğruluyor. Geçersiz son kayıt
+  önceki sonuçları değiştirmiyor.
+- Tek yankı sunucusu iki TCP istemcisini kabul etti. Ortak bekleme
+  listesinde iki soket, bir boru ve ön plan klavyesi doğrulandı.
+  Boş listede 40 ms sınırı sonunda sıfır döndü. İki derleyicide konak
+  TCP kâhini gelen baytları ve istemci uçlarını karşılaştırdı.
+  Kayıt `build/d33-3-qemu.log`.
+- Sabotajda sonuçlar her kayıt doğrulanır doğrulanmaz yazıldı. İki
+  konuk da bozulmuş sonuç alanı nedeniyle 41 ile çıktı. Kaynak geri
+  alındı. Kayıtlar `build/d33-3-sabotaj-{kemgu,codegen}.log`.
+- ABI v2 denetiminde 62 çağrı doğrulandı. Öz derleyici derleme ölçümü
+  359.012 KiB. Kayıt `build/d33-3-olcum.log`.

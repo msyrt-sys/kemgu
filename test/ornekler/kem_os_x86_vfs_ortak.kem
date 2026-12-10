@@ -1076,9 +1076,17 @@ işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
 işlev sk_coklu(b: &değişken KsvBaglam,p: tam64,adet: tam64,ms: tam64) -> tam64 {
     eğer adet<0 veya adet>16 veya ms<0 veya ms>60000 { ver -22; }
     eğer adet>0 ve değil kxs_aralik(p,adet*24,doğru) { ver -14; }
-    değişken n: tam64 = 0; değişken i: tam64 = 0;
+    // Bir kaydın maskesi geçersizse sonuç dizisinin tamamı korunur.
+    değişken i: tam64 = 0;
     iken i<adet {
-        değişken a: tam64 = p+i*24; değişken istek: tam64 = kxm_o64(a+8); eğer istek<0 veya istek>3 { ver -22; }
+        değişken istek: tam64=kxm_o64(p+i*24+8);
+        eğer istek<0 veya istek>3 { ver -22; }
+        i=i+1;
+    }
+    değişken n: tam64 = 0;
+    i=0;
+    iken i<adet {
+        değişken a: tam64 = p+i*24; değişken istek: tam64 = kxm_o64(a+8);
         değişken v: tam64 = sk_hazir(b,kxm_o64(a))&(istek|4); kxm_y64(a+16,v); eğer v!=0 { n=n+1; } i=i+1;
     }
     eğer n>0 veya ms==0 { b.bekleme_kurulu=yanlış; ver n; }

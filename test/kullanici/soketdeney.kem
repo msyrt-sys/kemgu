@@ -60,10 +60,70 @@ işlev sd_yavru(p: tam64) -> tam64 {
     eğer sis_yaz(1,p,1)!=1 veya sis_yazmayi_kapat(1)!=0 { ver 36; }
     eğer sis_oku(0,p,1)!=0 { ver 37; } ver 0;
 }
+işlev sd_poll_sunucu(p: tam64) -> tam64 {
+    değişken dinle: tam64=sis_soket(1);
+    eğer dinle<0 veya sis_baglan_dinle(dinle,9112,2)!=0 veya sis_boru(p+256)!=0 { ver 40; }
+    değişken rd: tam64=sis_alan(p+256,0);
+    değişken wr: tam64=sis_alan(p+256,1);
+
+    // Geçersiz son kayıt önceki sonuç alanlarına dokunmamalı.
+    sd_satir_kur(p,rd); sd_yaz(p,2,99);
+    sd_satir_kur(p+24,dinle); sd_yaz(p+24,1,8); sd_yaz(p+24,2,77);
+    eğer sis_bekle_coklu(p,2,0)!= -22 veya sis_alan(p,2)!=99 veya sis_alan(p+24,2)!=77 { ver 41; }
+    sd_satir("POLL DINLIYOR");
+
+    sd_satir_kur(p+96,dinle);
+    değişken i: tam64=0;
+    iken i<2 {
+        eğer sis_bekle_coklu(p+96,1,8000)!=1 { ver 42; }
+        değişken fd: tam64=sis_kabul(dinle);
+        eğer fd<0 { ver 43; }
+        sd_satir_kur(p+24*i,fd);
+        i=i+1;
+    }
+    sd_satir_kur(p+48,rd);
+    eğer sis_bekle_coklu(p,3,40)!=0 { ver 44; }
+    sd_satir_kur(p+72,0);
+    eğer sis_bayt_yaz(wr,80)!=1 { ver 45; }
+    sd_satir("POLL HAZIR");
+
+    değişken gorulen: tam64=0;
+    iken gorulen!=15 {
+        eğer sis_bekle_coklu(p,4,8000)<=0 { ver 46; }
+        i=0;
+        iken i<4 {
+            değişken kayit: tam64=p+24*i;
+            eğer sis_alan(kayit,2)==1 {
+                değişken fd: tam64=sis_alan(kayit,0);
+                değişken bayrak: tam64=1<<i;
+                eğer i==3 {
+                    eğer sis_tus_bekle(p+128)<0 { ver 47; }
+                    eğer sis_alan(p+128,1)==107 ve sis_alan(p+128,2)==1 {
+                        sd_satir("POLL KLAVYE K"); gorulen=gorulen|bayrak;
+                    }
+                } değilse {
+                    eğer sis_oku(fd,p+128,1)!=1 { ver 48; }
+                    eğer i==2 {
+                        eğer sis_bayt_al(p+128)!=80 { ver 49; }
+                        sd_satir("POLL BORU P");
+                    } değilse {
+                        eğer (sis_bayt_al(p+128) olarak tam64)!=65+i veya sis_yaz(fd,p+128,1)!=1 { ver 50; }
+                    }
+                    gorulen=gorulen|bayrak;
+                }
+            }
+            i=i+1;
+        }
+    }
+    sd_satir("POLL BİTTİ");
+    ver 0;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     eğer argc!=2 { ver 1; }
     değişken p: tam64 = malloc(512) olarak tam64; eğer p==0 { ver 1; }
     değişken kip: metin = sis_argv(argv,1); değişken id: tam32 = metin_bayt(kip,0) olarak tam32;
     eğer id==100 { ver sd_dinle(p); } eğer id==121 { ver sd_yavru(p); }
-    eğer id==109 { ver sd_karisik(p); } ver sd_istemci(p,id);
+    eğer id==109 { ver sd_karisik(p); }
+    eğer id==112 { ver sd_poll_sunucu(p); }
+    ver sd_istemci(p,id);
 } }

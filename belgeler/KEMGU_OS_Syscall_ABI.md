@@ -64,7 +64,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 82 | dns_coz | 2 | ad, out | NUL ile biten ad, 8 baytlık IPv4 çıktısı | x86_64 |
 | 83 | ag_bilgi | 2 | out, boy | 96 baytlık ağ bilgisi kaydının dolu uzunluğu | x86_64 |
 | 84 | soket_secenek | 3 | fd, ad, deger | 1 bloksuz, 2 Nagle, 3 keepalive ms, 4 alım zaman aşımı ms | x86_64 |
-| 85 | bekle_coklu | 3 | liste, adet, ms | 24 baytlık kayıtlar. Hazır kayıt sayısı veya sürede sıfır | x86_64 |
+| 85 | bekle_coklu | 3 | liste, adet, ms | En çok 16 kayıt. Her 24 baytlık kayıtta i64 fd, istek maskesi ve sonuç maskesi yer alır. 1 okuma, 2 yazma ve sonuçta 4 hata anlamına gelir. Aynı listede soket, boru ve ön plan klavyesi fd 0 beklenebilir. Hazır kayıt sayısı veya sürede sıfır döner. Geçersiz istek maskesinde −22 döner ve sonuç alanlarını korur. | x86_64 |
 | 86 | icmp_yanki | 3 | fd, ip, istek | ICMP soketi. İki i64 sıra ve süre (ms). RTT mikrosaniye | x86_64 |
 | 87 | yazmayi_kapat | 1 | fd | TCP yazma yarısını sonlandırır, okuma devam eder | x86_64 |
 | 88 | ag_kayit | 3 | tür, indeks, 64 bayt çıktı | 1 ARP, 2 TCP/UDP (dinleyiciler dahil), 3 arayüz, 4 DHCP süreleri. Dolu 1, boş 0 | x86_64 |
