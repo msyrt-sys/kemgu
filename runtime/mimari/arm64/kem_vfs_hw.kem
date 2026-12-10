@@ -251,6 +251,7 @@ işlev ekran_cift_yaz(s: metin) {
     iken i<metin_uzunluk(s) { ekran_cift_bayt(metin_bayt(s,i) olarak tam32); i=i+1; }
     ekran_cift_bayt(10);
 }
+işlev ekran_cift_renkli(s: metin,renk: tam32) { ekran_cift_yaz(s); }
 işlev ekran_cift_bayt(b: tam32) {
     güvensiz {
         eğer av_cikti_adres==0 { uart_bayt(b); ver; }

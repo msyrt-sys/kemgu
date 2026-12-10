@@ -165,3 +165,22 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   sektör boyunu reddetmesi yerelde ölçüldü. Düz FAT32/ext2 biçimleme
   iki QEMU konuğunda geçti. Öz derleyici tepe RSS'si 359.328 KiB.
   Kayıtlar `build/d33-8-duz-bicim.log` ve `build/d33-8-son-olcum.log`.
+
+## 9. Kabuk istemi ve dizin renkleri
+
+- `ISTEM` her yeni istemde kullanıcıyı, çalışma dizinini, RTC saatini
+  ve son çıkış kodunu biçimliyor. Boş değer varsayılan istemi açıyor.
+  `ls --renk` GOP konsolunda dizinleri, çalıştırılabilir ext2
+  dosyalarını ve salt okunur dosyaları ayrı renklerde gösteriyor.
+- İki derleyicide bağımsız QMP kâhini önce `kok` ve ardından yeniden
+  açılışla giriş yapan `ada` kullanıcısının istemini piksel düzeyinde
+  karşılaştırdı. RTC, dizin, başarı ve hata kodu, varsayılana dönüş,
+  renksiz liste ve FAT32/ext2 renkleri doğrulandı. Var olmayan yol
+  reddedildi. Kayıt `build/d33-9-son-qemu.log`.
+- İstemin dizini sabitlenince iki QEMU kâhini `cd` sonrasını reddetti.
+  Yeşil renk kaldırılınca iki kâhin çalıştırılabilir dosya satırını
+  reddetti. Kaynaklar geri alındı. Kayıtlar
+  `build/d33-9-sabotaj-istem.log` ve `build/d33-9-sabotaj-renk.log`.
+- Biçimleyici birim kapısı iki derleyicide Türkçe metin, yüzde işareti
+  ve tanımsız alanları ölçtü. Öz derleyici tepe RSS'si 359.972 KiB.
+  Kayıtlar `build/d33-9-istem-birim.log` ve `build/d33-9-son-olcum.log`.

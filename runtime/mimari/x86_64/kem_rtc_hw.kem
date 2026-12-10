@@ -34,13 +34,15 @@ işlev rtc_iki(i: tam32) -> metin {
     eğer i < 10 { ver metin_birlestir("0",m); }
     ver m;
 }
+işlev rtc_saat_metin(a: RtcAn) -> metin {
+    değişken saat: metin=metin_birlestir(metin_birlestir(rtc_iki(a.saat),":"),rtc_iki(a.dakika));
+    ver metin_birlestir(metin_birlestir(saat,":"),rtc_iki(a.saniye));
+}
 işlev rtc_metin(a: RtcAn) -> metin {
     değişken tarih: metin = tam_metin(a.yil olarak tam64);
     tarih=metin_birlestir(metin_birlestir(tarih,"-"),rtc_iki(a.ay));
     tarih=metin_birlestir(metin_birlestir(tarih,"-"),rtc_iki(a.gun));
-    değişken saat: metin = metin_birlestir(metin_birlestir(rtc_iki(a.saat),":"),rtc_iki(a.dakika));
-    saat=metin_birlestir(metin_birlestir(saat,":"),rtc_iki(a.saniye));
-    ver metin_birlestir(metin_birlestir(tarih," "),saat);
+    ver metin_birlestir(metin_birlestir(tarih," "),rtc_saat_metin(a));
 }
 
 işlev rtc_koy(i: tam32,v: tam32) {

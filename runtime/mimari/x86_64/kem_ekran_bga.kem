@@ -154,6 +154,15 @@ işlev ekran_cift_yaz(m: metin) {
     iken i < n { ekran_cift_bayt((metin_bayt(m, i) olarak tam32) & 255); i = i + 1; }
     ekran_cift_bayt(10);
 }
+işlev ekran_cift_renkli(m: metin,renk: tam32) {
+    güvensiz {
+        eğer renk>0 ve ekran_ikame_taban==0 {
+            ekran_ayna_bayt(27); ekran_ayna_bayt(91); ekran_ayna_bayt(51);
+            ekran_ayna_bayt(48+renk); ekran_ayna_bayt(109);
+        }
+    }
+    ekran_cift_yaz(m);
+}
 // Yalnız aynaya (seriye DEĞİL): kabuğun ekrana yankıladığı komut satırı. Seri çıktı
 // mevcut kâhinle birebir korunur.
 işlev ekran_ayna_yaz(m: metin) {

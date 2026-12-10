@@ -151,20 +151,36 @@ işlev konsol_etiket(xs: Dizi<tam32>, bas: tam32, etiket: metin) -> mantıksal {
     ver doğru;
 }
 // Kabuk hata etiketleri mantıksal satırın sonuna kadar kırmızı kalır.
+işlev konsol_satir_rengi(xs: Dizi<tam32>,i: tam32) -> tam32 {
+    eğer dizi_boyut(xs)-i<5 veya dizi_al(xs,i)!=27 { ver 0; }
+    eğer dizi_al(xs,i+1)!=91 veya dizi_al(xs,i+2)!=51 veya dizi_al(xs,i+4)!=109 { ver 0; }
+    eşleş dizi_al(xs,i+3) {
+        50=>{ver 0x55ff55;}
+        51=>{ver 0xffd75f;}
+        54=>{ver 0x55ffff;}
+        _=>{ver 0;}
+    }
+}
 genel işlev konsol_kabuk_akisi(k: &değişken Konsol,xs: Dizi<tam32>,normal_on: tam32) {
     değişken i: tam32=0;
     iken i<dizi_boyut(xs) {
         değişken kod: tam32 = dizi_al(xs,i);
+        değişken renk: tam32=0;
         eğer k.kabuk_satir_basi {
             k.on=normal_on;
+            renk=konsol_satir_rengi(xs,i);
             eğer (kod==72 ve konsol_etiket(xs,i,"HATA ")) veya (kod==75 ve konsol_etiket(xs,i,"KABUK HATA ")) {
                 k.on=16733525; // 0xFF5555
             }
         }
-        konsol_kod(k,kod);
-        k.kabuk_satir_basi=kod==10;
-        eğer k.kabuk_satir_basi { k.on=normal_on; }
-        i=i+1;
+        eğer renk!=0 {
+            k.on=renk; k.kabuk_satir_basi=yanlış; i=i+5;
+        } değilse {
+            konsol_kod(k,kod);
+            k.kabuk_satir_basi=kod==10;
+            eğer k.kabuk_satir_basi { k.on=normal_on; }
+            i=i+1;
+        }
     }
 }
 genel işlev konsol_imlec(k: &değişken Konsol, x: tam32, y: tam32) {

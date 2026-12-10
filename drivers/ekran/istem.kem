@@ -1,0 +1,28 @@
+// Yüzde alanları metin olarak eklenir. Bilinmeyen alan olduğu gibi kalır.
+genel işlev istem_bicim(s: metin,kullanici: metin,dizin: metin,saat: metin,kod: tam64) -> metin {
+    değişken sonuc: metin="";
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i+1<n {
+        eğer metin_bayt(s,i)==37 {
+            değişken parca: metin="";
+            değişken bilinen: mantıksal=doğru;
+            eşleş metin_bayt(s,i+1) olarak tam32 {
+                117=>{parca=kullanici;}
+                100=>{parca=dizin;}
+                116=>{parca=saat;}
+                107=>{parca=tam_metin(kod);}
+                37=>{parca="%";}
+                _=>{bilinen=yanlış;}
+            }
+            eğer bilinen {
+                sonuc=metin_birlestir(metin_birlestir(sonuc,metin_kes(s,bas,i-bas)),parca);
+                i=i+1;
+                bas=i+1;
+            }
+        }
+        i=i+1;
+    }
+    ver metin_birlestir(sonuc,metin_kes(s,bas,n-bas));
+}

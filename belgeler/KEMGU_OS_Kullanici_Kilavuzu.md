@@ -556,6 +556,25 @@ cd /mnt/veri/alt
 cat konuk.txt
 ```
 
+### Kabuk istemi ve dizin renkleri
+
+x86 ekranında `ISTEM`, her yeni istemin metnini belirler. `%u` kullanıcı
+adını, `%d` çalışma dizinini, `%t` RTC saatini ve `%k` son çıkış kodunu
+yerleştirir. `%%` yüzde işareti gösterir. `ayarla ISTEM=` varsayılan `> `
+istemine döner.
+
+`ls --renk` dizinleri camgöbeği, çalıştırılabilir ext2 dosyalarını yeşil,
+salt okunur dosyaları kehribar gösterir. Seri çıktı dosya adlarını düz
+metin olarak verir.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_istem_kahin.py -->
+```text
+ayarla ISTEM=%u:%d:%t:%k
+cd /mnt/renk
+ls --renk
+ayarla ISTEM=
+```
+
 ### Komut, aritmetik ve betik
 
 `$(komut)` çıktıyı metne dönüştürür, `$((ifade))` tam sayı
@@ -1586,7 +1605,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 
 | Komut | Kabukta gösterilen açıklama |
 |---|---|
-| `ls` | ls [yol] dizindeki adları gösterir. |
+| `ls` | ls [yol] dizindeki adları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
@@ -1614,7 +1633,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `calistir` | Programı veya .ks betiğini çalıştırır. -x betik adımlarını ve satır numaralarını yazar. -e betiği ilk hatada durdurur. |
 | `hata_durdur` | İçinde çalıştığı betiğin kalanını ilk hatada durdurur. |
 | `zamanla` | zamanla dakika komut bir iş ekler. zamanla listele bekleyenleri gösterir, zamanla iptal numara işi siler. |
-| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. |
+| `ayarla` | ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış kodunu verir. x86 ekranında ISTEM kabuk istemini belirler. |
 | `koşul` | koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge sayısal karşılaştırma yapar. |
 | `kosul` | koşul komutunun ASCII yazımı. |
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
