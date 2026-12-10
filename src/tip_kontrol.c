@@ -2784,7 +2784,7 @@ static TipBilgisi *kontrol_yapi_olustur_ic(TipKontrol *tk, const Dugum *d,
             hata = 1;
             continue;
         }
-        if (!tip_esit(alan_tipi, deger_tip) &&
+        if (!tip_atanabilir(deger_tip, alan_tipi) &&   /* [D-935] */
             !tip_hata_icerir(deger_tip)) {   /* [D-793] D-789 kurali */
             tip_hata(tk, aa, "T001", "alan tipi uyumsuz");
             hata = 1;
@@ -4832,7 +4832,7 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                             TipBilgisi *at = tip_belirle_beklenen(tk,
                                 d->veri.cagri.argumanlar[i], pt);
                             if (g42b_at) g42b_at[i] = at;
-                            if (!tip_esit(at, pt) &&
+                            if (!tip_atanabilir(at, pt) &&   /* [D-935] */
                                 !tip_hata_icerir(at)) {   /* [D-791] D-789 kuralı */
                                 tip_hata(tk, d->veri.cagri.argumanlar[i],
                                     "T001", "method arg tipi uyumsuz");
@@ -4974,7 +4974,7 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     ct003_leak_kontrol(tk, d->veri.cagri.argumanlar[i],
                                         arg_tip, param_tip)) {
                     /* hata raporlandı */
-                } else if (!tip_esit(arg_tip, bek) &&
+                } else if (!tip_atanabilir(arg_tip, bek) &&   /* [D-935] C31-001 */
                     !tip_hata_icerir(arg_tip)) {   /* [D-789] */
                     tip_hata(tk, d->veri.cagri.argumanlar[i], "T001",
                              "arguman tipi parametre tipi ile uyumsuz");
@@ -6789,7 +6789,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                     annot->kategori != TIP_HATA &&
                     ct003_leak_kontrol(tk, d, deger_tip, annot)) {
                     /* hata raporlandı, atla */
-                } else if (!tip_esit(annot, deger_tip) &&
+                } else if (!tip_atanabilir(deger_tip, annot) &&   /* [D-935] */
                     !tip_hata_icerir(deger_tip) &&   /* [D-789] */
                     annot->kategori != TIP_HATA) {
                     tip_hata(tk, d, "T001",
@@ -6890,7 +6890,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
             if (dt->kategori != TIP_HATA && ht->kategori != TIP_HATA &&
                 ct003_leak_kontrol(tk, d, dt, ht)) {
                 /* hata raporlandı */
-            } else if (!tip_esit(ht, dt) &&
+            } else if (!tip_atanabilir(dt, ht) &&   /* [D-935] */
                 ht->kategori != TIP_HATA &&
                 !tip_hata_icerir(dt)) {   /* [D-793] D-789 kurali */
                 tip_hata(tk, d, "T001", "atama tipi uyumsuz");
@@ -6935,7 +6935,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                     tk->aktif_donus_tipi->kategori != TIP_HATA &&
                     ct003_leak_kontrol(tk, d, deger, tk->aktif_donus_tipi)) {
                     /* hata raporlandı */
-                } else if (!tip_esit(deger, tk->aktif_donus_tipi) &&
+                } else if (!tip_atanabilir(deger, tk->aktif_donus_tipi) &&   /* [D-935] */
                     !tip_hata_icerir(deger) &&   /* [D-792] D-789 kuralı */
                     tk->aktif_donus_tipi->kategori != TIP_HATA) {
                     tip_hata(tk, d, "T020",
@@ -7598,7 +7598,7 @@ static void tip_kontrol_tanim(TipKontrol *tk, const Dugum *d) {
             TipBilgisi *annot = ast_tip_to_bilgi(tk, d->veri.sabit.tip);
             TipBilgisi *deger = tip_belirle_beklenen(tk,
                 d->veri.sabit.deger, annot);
-            if (!tip_esit(deger, annot) &&
+            if (!tip_atanabilir(deger, annot) &&   /* [D-935] */
                 !tip_hata_icerir(deger) &&   /* [D-789] */
                 annot->kategori != TIP_HATA) {
                 tip_hata(tk, d, "T001", "sabit deger tip annot ile uyumsuz");
