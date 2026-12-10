@@ -1,0 +1,9 @@
+// [D-941] G53 koruması: yapı adı bir generic parametre adıyla ÇAKIŞIYORSA (`yapı T` + `<T>`), self `&T`yi
+// yapıya başvuru saymaz (gp_ad kapsam-duyarsız olduğundan muhafazakâr). Korumasız self, generic çağrıda
+// `&tam32`yi `&T` (yapı) ile karşılaştırıp SAHTE T001 veriyordu (ölçüldü); C generic T'yi erteler → OK.
+yapı T { genel x: tam32; }
+işlev oku<T>(v: &T) -> tam32 { ver 0; }
+işlev main() -> tam32 {
+    değişken a: tam32 = 1;
+    ver oku(&a);
+}

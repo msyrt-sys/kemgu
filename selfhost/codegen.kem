@@ -14154,7 +14154,7 @@ işlev tip_str(p: &değişken Ayr, idx: tam32) -> metin {
     eğer metin_esit(dizi_al(p.a_ad, idx), "TIP_REFERANS") {
         eğer dizi_al(p.a_cs, idx) < 1 { ver "?"; }
         değişken it: metin = tip_str(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
-        eğer bilinen_tip_mi(it) == yanlış { ver "?"; }
+        eğer ref_ic_bilinen(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), it) == yanlış { ver "?"; }
         eğer metin_esit(dizi_al(p.a_deg, idx), "degisken") {
             ver metin_birlestir("&değişken ", it);
         }
@@ -14164,7 +14164,7 @@ işlev tip_str(p: &değişken Ayr, idx: tam32) -> metin {
     eğer metin_esit(dizi_al(p.a_ad, idx), "TIP_POINTER") {
         eğer dizi_al(p.a_cs, idx) < 1 { ver "?"; }
         değişken pt2: metin = tip_str(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
-        eğer bilinen_tip_mi(pt2) == yanlış { ver "?"; }
+        eğer ref_ic_bilinen(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), pt2) == yanlış { ver "?"; }
         ver metin_birlestir("*", pt2);
     }
     // D-382: 5. artım — `tekkez<T>` ve `yetki<R>` (lineer tipler).
@@ -14198,6 +14198,20 @@ işlev tip_str(p: &değişken Ayr, idx: tam32) -> metin {
         ver metin_birlestir("kanal<", metin_birlestir(ct, ">"));
     }
     ver "?";   // diğer bileşikler (işlev/gönderen/alan/...) — sonraki artımlar
+}
+// [D-941] G53: `&K` / `&değişken K` / `*K` içindeki KULLANICI YAPISI. D-378 muhafazakârlığı generic `T` için
+// doğrudur (C onu erteler); ama adı yapı tablosunda olan ve hiçbir generic parametre adıyla çakışmayan düz
+// TIP_BASIT ad gerçek bir yapıdır → bilinir. Öncesinde `&K` "?" oluyordu ve C'nin T001 verdiği GÜVENSİZ ters yön
+// (`&K` → `&değişken K`) self'te sessizce kabul ediliyordu. `gp_ad` kapsam-duyarsız düz listedir: aynı adlı bir
+// generic parametre HERHANGİ bir yerde varsa muhafazakâr kalınır (bilinmez). Nitelikli/generic yapı
+// (TIP_KULLANICI) kapsam dışı.
+işlev ref_ic_bilinen(p: &değişken Ayr, cidx: tam32, t: metin) -> mantıksal {
+    eğer bilinen_tip_mi(t) { ver doğru; }
+    eğer metin_esit(dizi_al(p.a_ad, cidx), "TIP_BASIT") == yanlış { ver yanlış; }
+    eğer yapi_var_mi(p, t) == yanlış { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.gp_ad) { eğer metin_esit(dizi_al(p.gp_ad, i), t) { ver yanlış; } i = i + 1; }
+    ver doğru;
 }
 // Karşılaştırılabilir (tam bilinen) tip mi? Skaler ∪ `Dizi<bilinen>`.
 işlev bilinen_tip_mi(t: metin) -> mantıksal {
