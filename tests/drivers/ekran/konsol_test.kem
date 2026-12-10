@@ -150,5 +150,18 @@ işlev main() -> tam32 {
     eğer değil test_boyut_1() { yazdir_metin("BASARISIZ boyut_1"); h = h + 1; }
     eğer değil test_boyut_2() { yazdir_metin("BASARISIZ boyut_2"); h = h + 1; }
     eğer değil test_boyut_3() { yazdir_metin("BASARISIZ boyut_3"); h = h + 1; }
+    eğer değil test_bin_satir() { yazdir_metin("BASARISIZ bin_satir"); h=h+1; }
     ver h;
+}
+
+işlev test_bin_satir() -> mantıksal {
+    eşleş konsol_yeni(2,2,7,0) { hata(e)=>{ver yanlış;} tamam(v)=>{
+        değişken k: Konsol=v;
+        konsol_gecmis_ac(&değişken k,1000);
+        değişken i: tam32=0;
+        iken i<1002 { konsol_kod(&değişken k,4096+i); konsol_kod(&değişken k,10); i=i+1; }
+        değişken eski: KonsolHucre=konsol_gecmis_hucre(&k,1000,0,0);
+        değişken son: KonsolHucre=konsol_gecmis_hucre(&k,1,0,0);
+        ver k.gecmis_boy==1000 ve k.gecmis_toplam==1001 ve eski.kod==4097 ve son.kod==5096;
+    } }
 }

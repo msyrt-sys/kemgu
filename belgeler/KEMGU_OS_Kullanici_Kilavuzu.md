@@ -1406,16 +1406,23 @@ echo masaustu-sonu
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
 çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
-`echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
-çıktısını çağıran pencereye getirir. Klavye odaktaki pencereye yazar.
-Terminal küçüldüğünde imlecin bulunduğu son satırlar görünür. Pencereyi
-tekrar büyütmek ekrana sığan geçmişi geri gösterir.
+`echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
+`calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
+pencerede işler. Klavye odaktaki pencereye yazar. Her pencere son 1.000
+satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
+ayrı bir kopyalama panosu kullanır.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu terminal
 cd /diskler
 pwd
+```
+
+<!-- dalga36-kapi: tests/qemu/dalga36_terminal_kahin.py -->
+```text
+ls /diskler
 ```
 
 ### Şifreli bölümü açma

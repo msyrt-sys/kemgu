@@ -544,7 +544,8 @@ küresel değişken kt_sonraki: tam64 = 0;
 // Planlayıcı her dilimden önce donanımı bir kez yoklar. CPU kullanan veya
 // uyuyan ön plan sürecinin Ctrl+C alabilmesi bir okuma çağrısına bağlı değildir.
 işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
-    eğer o.bas == 1 ve o.kod == 46 ve (o.degistirici&2) != 0 {
+    // Ctrl+Shift+C, ekrandaki uygulamanın kopyalama kısayoludur.
+    eğer o.bas == 1 ve o.kod == 46 ve (o.degistirici&15) == 2 {
         güvensiz { kt_kod=0; } ver 2;
     }
     eğer o.bas==1 ve o.kod==44 ve (o.degistirici&2)!=0 {

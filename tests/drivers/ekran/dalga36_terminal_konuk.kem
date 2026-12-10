@@ -1,0 +1,10 @@
+// Geçmiş halkasının bir turdan fazlasını dolduran gerçek kullanıcı süreci.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    iken i<=1002 {
+        sis_metin(metin_birlestir("gecmis ",tam_metin(i)));
+        sis_bayt_yaz(1,10);
+        i=i+1;
+    }
+    ver 0;
+}

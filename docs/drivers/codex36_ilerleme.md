@@ -135,3 +135,16 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Sabotajda kısıtlı bölge yerine tüm ekran kaydırıldı. İki derleyicide
   sabit başlık satırı kayboldu. Kayıtlar `build/dalga36/vt-son.log`
   ve `build/dalga36/vt-sabotaj.log`.
+
+## 9. Masaüstü terminali
+
+- Her terminal penceresi çocuk sürecin çıktısını ANSI ve UTF-8 olarak işler,
+  1.000 satırlık geçmişi saklar, kaydırır ve `ls /diskler` dizinlerini renkli
+  gösterir. Fare seçimi orta düğmede birincil seçimi, Ctrl+Shift+C/V ise
+  klavye panosunu kullanır.
+- İki derleyicide GOP piksel kâhini renkli listeyi, seçimi, iki yapıştırma
+  yolunu ve 1.002 satırlık bir çıktıdan sonra Page Up/Down hareketini
+  doğruladı. Ayrıca bağımsız birim kâhini 1.000 arşiv satırının tamamını ölçtü.
+- Sabotajda masaüstü glifleri tek renge zorlandı. Her iki derleyicide
+  `usb0p2/` camgöbeği piksel karşılaştırması düştü. Kayıtlar
+  `build/dalga36/masaustu-son-5.log` ve `build/dalga36/masa-9-sabotaj-*.log`.

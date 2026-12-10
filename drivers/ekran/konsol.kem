@@ -26,7 +26,7 @@ genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam3
         gecmis: [], gecmis_sinir: 0, gecmis_boy: 0, gecmis_toplam: 0, kabuk_satir_basi: doğru });
 }
 genel işlev konsol_gecmis_ac(k: &değişken Konsol, satir: tam32) {
-    eğer satir<1 veya satir>128 { ver; }
+    eğer satir<1 veya satir>1000 veya k.sutunlar*satir>349525 { ver; }
     değişken adet: tam32 = 3*k.sutunlar*satir;
     değişken gecmis: Dizi<tam32> = dizi_olustur(adet);
     k.gecmis=gecmis; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;

@@ -103,6 +103,14 @@ calistir_dalga36_vt:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/vt_test.kem tests/drivers/sinir/ekran_vt_test.kem tests/drivers/bulanik/vt_test.kem
 	@python3 tests/drivers/ekran/dalga36_vt_kahin.py tests/drivers/ekran/dalga36_tam_ekran.ans
 
+.PHONY: calistir_dalga36_terminal _calistir_dalga36_terminal
+calistir_dalga36_terminal:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_terminal
+
+_calistir_dalga36_terminal: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/konsol_test.kem
+	@bash tests/drivers/ekran/dalga36_terminal_harness.sh dalga36_terminal_kahin
+
 lint:
 	@git diff --check
 	@git diff --cached --check
