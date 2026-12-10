@@ -1,4 +1,4 @@
-kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_hucre };
+kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
 
 sabit YILAN_KARE: tam32=10;
 sabit YILAN_TIK: tam64=50;
@@ -53,11 +53,7 @@ işlev oyun_ciz(y: Yilan,p: tam64,basladi: mantıksal,rekor: tam32,kayit: mantı
     iken sat<YILAN_YUK {
         değişken sut: tam32=0;
         iken sut<YILAN_GEN {
-            değişken tur: tam32=yilan_hucre(y,sat*YILAN_GEN+sut);
-            değişken renk: tam32=0x102033;
-            eğer tur==1 { renk=0x258869; }
-            değilse eğer tur==2 { renk=0x73d993; eğer y.bitti { renk=0xc94b51; } }
-            değilse eğer tur==3 { renk=0xf29e4c; }
+            değişken renk: tam32=yilan_renk(y,sat*YILAN_GEN+sut);
             değişken j: tam32=0;
             iken j<YILAN_KARE {
                 güvensiz {

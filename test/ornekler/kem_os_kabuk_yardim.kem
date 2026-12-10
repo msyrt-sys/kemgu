@@ -63,11 +63,11 @@ genel işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     dizi_ekle(xs,KbYardimKaydi {ad:"hassasiyet",aciklama:"hassasiyet <1..4> fare hızını ayarlar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"ciz",aciklama:"baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın."});
     dizi_ekle(xs,KbYardimKaydi {ad:"resim",aciklama:"resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"goster",aciklama:"goster <BMP veya PNG> 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"goster",aciklama:"goster <BMP veya PNG> 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bul",aciklama:"bul <yol> -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır."});
     dizi_ekle(xs,KbYardimKaydi {ad:"hesapla",aciklama:"baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"duzenle",aciklama:".kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık."});
-    dizi_ekle(xs,KbYardimKaydi {ad:"yilan",aciklama:"Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar."});
+    dizi_ekle(xs,KbYardimKaydi {ad:"yilan",aciklama:"Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar."});
     dizi_ekle(xs,KbYardimKaydi {ad:"dosyalar",aciklama:"dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık."});
     dizi_ekle(xs,KbYardimKaydi {ad:"bilgi",aciklama:"bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir."});
     dizi_ekle(xs,KbYardimKaydi {ad:"kopyala",aciklama:"kopyala <kaynak> <hedef> dosyayı aynı veya farklı bağlama noktasına kopyalar."});

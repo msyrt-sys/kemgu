@@ -844,6 +844,15 @@ goster /ev/veri/palet4.png
 goster /ev/veri/rgba16.png
 ```
 
+ARM RAMFB üzerinde `goster` PNG görüntüsünü ekrana sığdırır.
+Seri terminalde Q veya Esc kabuğa döner. Dosya okuma izinleri
+gösterim için de geçerlidir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+goster /ev/GORUNTU/A.PNG
+```
+
 ### Resim küçültme, kırpma ve döndürme
 
 `resim kucult` hedef genişlik ve yükseklik için en yakın pikseli
@@ -1270,6 +1279,14 @@ dosyasına yazılır ve sonraki açılışta ekranda gösterilir.
 yilan
 ```
 
+ARM'da `yilan` RAMFB ekranını ve seri terminalin yön tuşlarını
+kullanır. ARM oturumunda da rekor kullanıcının evine yazılır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+yilan
+```
+
 ### Ses tonu
 
 `ton` x86 AC97 çıkışında 20–10000 Hz aralığında bir sinüs
@@ -1457,11 +1474,11 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
-| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. Q ile çıkılır. |
+| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
-| `yilan` | Yılan oyununu açar ve rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
+| `yilan` | Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
 | `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |

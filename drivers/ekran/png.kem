@@ -209,3 +209,13 @@ genel işlev png_piksel(p: PngResim,x: tam32,y: tam32) -> tam64 {
     değişken k: tam32=derin-8;
     ver (((alfa>>k) olarak tam64)<<24)|(((r>>k) olarak tam64)<<16)|(((g>>k) olarak tam64)<<8)|((m>>k) olarak tam64);
 }
+
+// Saydamlığı ekranın siyah zeminiyle birleştir.
+genel işlev png_siyah_piksel(b: PngResim,x: tam32,y: tam32) -> dtam32 {
+    değişken rgba: tam64=png_piksel(b,x,y);
+    değişken a: tam64=rgba>>24;
+    değişken r: tam64=((((rgba>>16)&255)*a)+127)/255;
+    değişken g: tam64=((((rgba>>8)&255)*a)+127)/255;
+    değişken m: tam64=(((rgba&255)*a)+127)/255;
+    ver ((r<<16)|(g<<8)|m) olarak dtam32;
+}

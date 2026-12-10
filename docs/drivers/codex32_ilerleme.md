@@ -320,3 +320,25 @@
   Kaynak geri alındı. Kayıtlar `build/d32-14-qemu.log`,
   `build/d32-14-sabotaj.log`, `build/d32-14-gerileme.log`
   ve `build/d32-14-birim.log`.
+
+## 15. ARM hesap, PNG ve Yılan paritesi
+
+- ARM `goster` PNG'yi RAMFB ekranına sığdırıyor. RGBA,
+  paletli ve 16 bit renk, saydamlık ve 800 pikselden
+  640 piksele görüntü küçültme bağımsız piksel modeliyle
+  doğrulandı. Geçici çözme belleği çizimden sonra bırakılıyor.
+- ARM `yilan` ortak oyun motorunu kullanıyor. Seri Enter,
+  ANSI yön tuşları ve Q/Esc gerçek RAMFB pikselleriyle
+  sınandı. FAT kâhini ada hesabında `1\n` rekorunu gördü.
+  Bora hesabının başlangıç rekoru sıfırdı.
+- İki derleyici yetkisiz ext2 PNG okumasını, hatalı CRC'yi,
+  girişsiz oyunu ve aygıtsız iki komutu reddetti. Dalga 31
+  hesap ve izin regresyonu, `e2fsck -fn`, x86 PNG/Yılan
+  regresyonu ve T045 geçti. Öz derleyicinin yapı
+  işaretçisi bulgusu C32-001 kaydına alındı.
+- PNG piksellerini sıfırlamak ve Yılan yön değişimini
+  kaldırmak ayrı sabotajlarda C ve öz derleyici kâhinlerini
+  rc=1 ile düşürdü. Sabotajlar ayrı derleme kopyalarına
+  uygulandı. Ham kayıtlar `build/d32-15-medya.log`,
+  `build/d32-15-arm-kullanici.log`, `build/d32-15-sabotaj.log`
+  ve `build/d32-15-x86-{png,rekor}.log`.
