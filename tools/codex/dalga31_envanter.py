@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 KOK = Path(__file__).resolve().parents[2]
+BOLUMLER = {31: 19, 33: 18, 34: 17, 35: 19}
 
 
 def dogrula(envanter, ilerleme, *, dalga=31, bolum_sayisi=19):
@@ -23,8 +24,8 @@ def dogrula(envanter, ilerleme, *, dalga=31, bolum_sayisi=19):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('dalga', nargs='?', type=int, choices=(31, 33, 34), default=31)
+    parser.add_argument('dalga', nargs='?', type=int, choices=BOLUMLER, default=31)
     dalga = parser.parse_args().dalga
     dogrula((KOK / 'belgeler/KEMGU_OS_Sabotaj_Envanteri.md').read_text(encoding='utf-8'),
             (KOK / f'docs/drivers/codex{dalga}_ilerleme.md').read_text(encoding='utf-8'),
-            dalga=dalga, bolum_sayisi={31: 19, 33: 18, 34: 17}[dalga])
+            dalga=dalga, bolum_sayisi=BOLUMLER[dalga])

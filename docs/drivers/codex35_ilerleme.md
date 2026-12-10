@@ -256,3 +256,21 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   değiştirilince denetim iki kopyayı da reddetti. Günlükler
   `build/dalga35-kilavuz-lint.log`, `build/dalga35-kilavuz-kapilar.log`
   ve `build/dalga35-sabotaj-18.log`.
+
+## 19. Sabotaj envanteri ve teslim kapıları
+
+- 19 bölümün davranış değişiklikleri, mutasyonları ve gözlemleri
+  [sabotaj envanterine](../../belgeler/KEMGU_OS_Sabotaj_Envanteri.md#dalga-35)
+  işlendi. Geçici kopyadan 16. bölüm çıkarılınca sıralama denetimi
+  başarısız oldu. Kayıt `build/dalga35-sabotaj-19.log`.
+- `test-drivers` geçti. Kayıt `build/dalga35-surucu.log`.
+  16–17. bölüm tanıları `build/dalga35-tani/bolum-16-19/` altında.
+- `make -k -j10 --output-sync=target test_tumu_olcum` aynı kaynak
+  ağacında art arda iki kez çalıştı. İlk koşum 19 dk 43 sn, ikinci
+  koşum 20 dk 07 sn sürdü. Her koşum 240 ölçülen kapı, `rc=0` ve
+  sıfır geçici dizinle tamamlandı.
+- `calistir_bm_x86_belge15` iki koşumda da geçti. 142 sn süre
+  bütçesine karşı 154,222 ve 153,626 sn uyarıları kaydedildi.
+  Günlükler `build/dalga35-son-takim-{1,2}.log`, zaman çizelgeleri
+  `build/dalga35-son-takim-{1,2}-zaman.tsv` ve raporlar
+  `build/dalga35-son-takim-{1,2}-rapor.txt`.

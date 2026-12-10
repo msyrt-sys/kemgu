@@ -588,3 +588,31 @@ ardından geri alındı. Komutlar ve ölçümler
 | Ek 3 | İz adet artışı devre dışı bırakıldı | İki kâhin 37 ABI sorgusuna karşı 1 gördü. |
 | Ek 4 | Negatif sütunun rengi pozitif renge çevrildi | İki GOP kâhini negatif piksel alanını bulamadı. |
 | Ek 5 | SOF2 tanısı genel kare hatasına çevrildi | İki QEMU kâhini ilerlemeli JPEG tanısını bulamadı. |
+
+## Dalga 35
+
+QEMU mutasyonları C bootstrap ve öz derleyiciyle ayrı ayrı çalıştırıldı.
+Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve günlükler
+[Dalga 35 ilerleme kaydında](../docs/drivers/codex35_ilerleme.md).
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+|---|---|---|
+| 1 | x86 FAT32 çağrı tahsisleri kabuk bölgesine döndürüldü | 279.825 bayt/tur, 4.096 bayt/tur sınırını aştı. |
+| 2 | TCP gönderimi ve boru okuması ayrı ayrı sıfırlandı | İlk turda TCP 34 ve boru 42 hata kodları görüldü. |
+| 3 | DNS önbellek süresi sıfırlandı | İkinci sorgu saklanan adres yerine değişen adresi aldı. |
+| 4 | İstemci yeniden bağlanması ve sunucu kalıcı bağlantısı ayrı ayrı kapatıldı | Üçüncü URL gelmedi ve curl bağlantı sayısı 1/1/1 oldu. |
+| 5 | `okubag` son sembolik bağı da izledi | Kısa hedef yerine normal dosya tanısı döndü. |
+| 6 | FAT32 uzun ad sağlama toplamının bir biti değiştirildi | Uzun adla aranan dosya bulunamadı. |
+| 7 | Taşıma olayı `YAZ` olarak bildirildi | Beklenen FIFO sırası ve olay türü uyuşmadı. |
+| 8 | Yuva iade edilirken tamamlanan iş kaydı silindi | Yeniden kullanım sonrasında `isler` satırı kayboldu. |
+| 9 | Önceki Tab tamamlama gövdesi geri getirildi | İmleç ortasındaki tamamlama bilinmeyen komut üretti. |
+| 10 | Tam boyut eşiği dahil edildi ve ayrı koşumda sıralama ayıracı yok sayıldı | GNU find fazladan dosya, GNU sort farklı bayt dizisi gördü. |
+| 11 | Bırakma raporundaki son hareket atlandı | GOP çerçevesi beklenen 292×172 piksele ulaşmadı. |
+| 12 | Çift tıklama kapatıldı | GOP kâhini alt dizin satırını bulamadı. |
+| 13 | PNG yatay örneği ilk sütuna sabitlendi | Kaynakla ölçeklenmiş piksel dizisi uyuşmadı. |
+| 14 | Deflate sonrası CRC karşılaştırması kaldırıldı | Bozuk ZIP kabul edildi. |
+| 15 | Eski imleç kaydı ve aynı baytların geçmişe eklenmesi ayrı ayrı geri getirildi | İmleç ve kayıt durumu piksel karşılaştırmaları düştü. |
+| 16 | ARM FAT32 çağrılarının geçici bölge yönlendirmesi kapatıldı | 32.792 bayt/tur, 4.096 bayt/tur sınırını aştı. |
+| 17 | ARM CRC, boyut eşiği, son bağı izleme ve DNS TTL ayrı ayrı bozuldu | Bozuk ZIP kabul edildi, eşik dosyası listelendi, hedef okunamadı ve önbellek isabeti kayboldu. |
+| 18 | HTTP örneği kâhinsiz bırakıldı ve ayrı kopyada örnek yolu değiştirildi | Kılavuz denetimi iki geçici kopyayı da reddetti. |
+| 19 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
