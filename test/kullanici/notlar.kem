@@ -1,7 +1,83 @@
-kullan drivers::uygulama::notlar::{ NotKaydi, NOT_SATIR_SINIRI, not_gecerli, not_satir, not_coz, not_bul, not_goster };
+kullan drivers::uygulama::notlar::{ NotKaydi, NOT_SATIR_SINIRI, not_gecerli, not_satir, not_coz, not_bul, not_goster, not_uc_harf, not_satir_ozeti };
 
 sabit NOT_DEFTERI: metin=".notlar.tsv";
 sabit NOT_DEFTER_SINIRI: tam64=32768;
+sabit NOT_DIZINI: metin=".notlar.idx";
+sabit NOT_DIZIN_KAYDI: tam64=40;
+sabit NOT_DIZIN_SINIRI: tam64=(NOT_DEFTER_SINIRI/6)*NOT_DIZIN_KAYDI;
+yapı NotDizin { fd: tam64; tampon: tam64; aranan: tam64; dolu: mantıksal; bitti: mantıksal; }
+
+işlev not_dizin_imza(konum: tam64,boy: tam64,ozet: tam64,bitler: tam64) -> tam64 {
+    ver (((konum*257+boy)*257+ozet)^bitler)^0x4e4f5431;
+}
+işlev not_dizin_gecerli(a: tam64) -> mantıksal {
+    değişken konum: tam64=sis_alan(a,0);
+    değişken boy: tam64=sis_alan(a,1);
+    değişken ozet: tam64=sis_alan(a,2);
+    değişken bitler: tam64=sis_alan(a,3);
+    eğer konum<0 veya konum>=NOT_DEFTER_SINIRI veya boy<6 veya boy>(NOT_SATIR_SINIRI olarak tam64) veya
+        boy>NOT_DEFTER_SINIRI-konum veya ozet<0 veya ozet>=((1 olarak tam64)<<62) veya
+        bitler<0 veya bitler>=((1 olarak tam64)<<61) { ver yanlış; }
+    ver not_dizin_imza(konum,boy,ozet,bitler)==sis_alan(a,4);
+}
+çıplak işlev not_dizin_koy(adres: tam64,indeks: tam64,deger: tam64) {
+    değişken p: *tam64=(adres+8*indeks) olarak *tam64;
+    *p=deger;
+}
+işlev not_dizin_ekle(k: NotKaydi,s: metin,konum: tam64,boy: tam64) {
+    değişken tampon: tam64=kag_ayir(NOT_DIZIN_KAYDI);
+    eğer tampon==0 { ver; }
+    değişken fd: tam64=sis_ac(NOT_DIZINI,7);
+    eğer fd<0 { ver; }
+    değişken son: tam64=sis_konumla(fd,0,2);
+    değişken taban: tam64=son-(son%NOT_DIZIN_KAYDI);
+    // Tanınmayan bir dosyaya, defterin başka adı olsa bile, dizin kaydı yazılmaz.
+    değişken gecerli: mantıksal=son==0 veya (son>=NOT_DIZIN_KAYDI ve sis_konumla(fd,0,0)==0 ve
+        sis_oku(fd,tampon,NOT_DIZIN_KAYDI)==NOT_DIZIN_KAYDI ve not_dizin_gecerli(tampon));
+    eğer gecerli ve taban<=NOT_DIZIN_SINIRI-NOT_DIZIN_KAYDI ve sis_konumla(fd,taban,0)==taban {
+        değişken ozet: tam64=not_satir_ozeti(s);
+        değişken bitler: tam64=not_uc_harf(k.baslik)|not_uc_harf(k.etiket)|not_uc_harf(k.icerik);
+        // Bayt konumu, uzunluk, satır özeti, aday bitleri ve sürüm imzası.
+        not_dizin_koy(tampon,0,konum); not_dizin_koy(tampon,1,boy); not_dizin_koy(tampon,2,ozet);
+        not_dizin_koy(tampon,3,bitler); not_dizin_koy(tampon,4,not_dizin_imza(konum,boy,ozet,bitler));
+        sis_yaz(fd,tampon,NOT_DIZIN_KAYDI);
+    }
+    sis_kapat(fd);
+}
+işlev not_dizin_ac(aranan: metin) -> NotDizin {
+    değişken d: NotDizin=NotDizin {fd:-1,tampon:0,aranan:not_uc_harf(aranan),dolu:yanlış,bitti:doğru};
+    eğer d.aranan==0 { ver d; }
+    d.tampon=kag_ayir(NOT_DIZIN_KAYDI);
+    eğer d.tampon==0 { ver d; }
+    değişken fd: tam64=sis_ac(NOT_DIZINI,0);
+    eğer fd<0 { ver d; }
+    değişken boy: tam64=sis_konumla(fd,0,2);
+    eğer boy<0 veya boy>NOT_DIZIN_SINIRI veya sis_konumla(fd,0,0)!=0 { sis_kapat(fd); ver d; }
+    d.fd=fd; d.bitti=yanlış;
+    ver d;
+}
+işlev not_dizin_aday(d: &değişken NotDizin,konum: tam64,boy: tam64,s: metin) -> mantıksal {
+    iken değil d.bitti {
+        eğer değil d.dolu {
+            eğer sis_oku(d.fd,d.tampon,NOT_DIZIN_KAYDI)!=NOT_DIZIN_KAYDI { d.bitti=doğru; ver doğru; }
+            eğer değil not_dizin_gecerli(d.tampon) { ver doğru; }
+            d.dolu=doğru;
+        }
+        değişken yer: tam64=sis_alan(d.tampon,0);
+        eğer yer>konum { ver doğru; }
+        d.dolu=yanlış;
+        eğer yer==konum {
+            değişken uzunluk: tam64=sis_alan(d.tampon,1);
+            değişken ozet: tam64=sis_alan(d.tampon,2);
+            değişken bitler: tam64=sis_alan(d.tampon,3);
+            eğer uzunluk!=boy { ver doğru; }
+            eğer (bitler&d.aranan)==d.aranan { ver doğru; }
+            // Eski bir kaydın elenmesi için saklanan özet güncel satırla eşleşmeli.
+            ver ozet!=not_satir_ozeti(s);
+        }
+    }
+    ver doğru;
+}
 
 işlev not_uygulama_hata(m: metin,kod: tam64) -> tam64 {
     değişken s: metin=metin_birlestir(metin_birlestir("HATA ",m),kod_metin(10));
@@ -33,25 +109,29 @@ işlev not_ekle(k: NotKaydi) -> tam64 {
         sis_kapat(fd); ver not_uygulama_hata("not defteri boyu",3);
     }
     değişken yazilan: tam64=sis_yaz(fd,sis_metin_adres(s),n);
+    eğer yazilan==n { not_dizin_ekle(k,s,boy,n); }
     değişken durum: tam64=sis_kapat(fd);
     eğer yazilan!=n veya durum!=0 veya sis_esitle()!=0 { ver not_uygulama_hata("not yazilamadi",3); }
     ver 0;
 }
-işlev not_listele(fd: tam64,aranan: metin,etiket: metin) -> tam64 {
+işlev not_listele(fd: tam64,aranan: metin,etiket: metin,dizin: &değişken NotDizin) -> tam64 {
     değişken tampon: tam64=kag_ayir(1024);
     değişken satir: tam64=kag_ayir((NOT_SATIR_SINIRI olarak tam64)+1);
     eğer tampon==0 veya satir==0 { ver not_uygulama_hata("not bellegi",3); }
     değişken okuyucu: KagOkuyucu=kag_okuyucu(fd,tampon);
     değişken bulunan: tam64=0;
+    değişken bas: tam64=0;
     değişken n: tam64=kag_satir_oku(&değişken okuyucu,satir,NOT_SATIR_SINIRI olarak tam64);
     iken n>0 {
         sis_bayt_koy(satir+n,0);
-        eşleş not_coz(sis_dize(satir)) { hata(e)=>{ver not_uygulama_hata(e,3);} tamam(k)=>{
+        değişken metin_satir: metin=sis_dize(satir);
+        eşleş not_coz(metin_satir) { hata(e)=>{ver not_uygulama_hata(e,3);} tamam(k)=>{
             eğer (metin_uzunluk(etiket)==0 veya kag_esit(k.etiket,etiket)) ve
-                (metin_uzunluk(aranan)==0 veya not_bul(k,aranan)) {
+                (metin_uzunluk(aranan)==0 veya (not_dizin_aday(dizin,bas,n,metin_satir) ve not_bul(k,aranan))) {
                 kag_satir(not_goster(k)); bulunan=bulunan+1;
             }
         } }
+        bas=bas+n;
         n=kag_satir_oku(&değişken okuyucu,satir,NOT_SATIR_SINIRI olarak tam64);
     }
     eğer n<0 { ver not_uygulama_hata("not okunamadi",3); }
@@ -67,7 +147,9 @@ işlev not_oku(aranan: metin,etiket: metin) -> tam64 {
     eğer boy<0 veya boy>NOT_DEFTER_SINIRI veya sis_konumla(fd,0,0)!=0 {
         sis_kapat(fd); ver not_uygulama_hata("not defteri boyu",3);
     }
-    değişken r: tam64=not_listele(fd,aranan,etiket);
+    değişken dizin: NotDizin=not_dizin_ac(aranan);
+    değişken r: tam64=not_listele(fd,aranan,etiket,&değişken dizin);
+    eğer dizin.fd>=0 { sis_kapat(dizin.fd); }
     sis_kapat(fd);
     ver r;
 }

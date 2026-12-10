@@ -603,6 +603,10 @@ dosyasında saklanır. Eklemek için yazılabilir bir ext2 dizinine geçin.
 `notlar listele` isteğe bağlı etikete göre süzer. `notlar ara` başlık,
 etiket ve metinde Türkçe büyük/küçük harfleri eşleştirir. Arama sonuç
 bulamazsa çıkış kodu 1 olur. Bir kayıt en çok 4 KiB, defter 32 KiB'dır.
+Yeni kayıtlarla aynı dizinde `.notlar.idx` oluşturulur. Bu dosya en az
+üç harflik aramalarda adayları daraltır. Uygulama adayları not metniyle
+doğrular. Dizini olmayan eski kayıtlar, kısa aramalar ve geçersiz dizin
+kayıtları için defter doğrudan taranır.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
 ```text
@@ -1866,7 +1870,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
-| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. |
+| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. notlar ara uzun sorgularda .notlar.idx dizinini kullanır. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |

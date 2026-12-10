@@ -554,3 +554,4 @@ konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
 | Ek 1 | 9P nitelik yanıtında üç damganın saniyesi erişim alanına sabitlendi | İki mimaride iki derleyicinin `stat` çıktısı konak zaman damgalarıyla eşleşmedi. |
 | Ek 2 | Sürüklenen pencerenin genişliği asgari değere sabitlendi | GOP ve RAMFB kâhinleri iki derleyicide de büyütülen çerçeveyi reddetti. |
 | Ek 3 | Yeni başlık eski parolayla sarıldı | İki NVMe konuğu eski parolayı kabul edince seri kâhin beklenen ret yanıtını bulamadı. |
+| Ek 4 | Yazılan dizin kaydının aday maskesi sıfırlandı | İki konukta `notlar ara ağaç` beklenen iki notu vermedi. |

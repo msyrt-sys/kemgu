@@ -1,4 +1,5 @@
-kullan drivers::uygulama::bul::{ satirda_bul };
+kullan drivers::uygulama::bul::{ bul_harf, satirda_bul };
+kullan drivers::ortak::utf8::{ utf8_coz };
 
 genel sabit NOT_SATIR_SINIRI: tam32=4096;
 genel yapı NotKaydi { genel baslik: metin; genel etiket: metin; genel icerik: metin; }
@@ -36,6 +37,36 @@ genel işlev not_coz(s: metin) -> sonuç<NotKaydi,metin> {
 }
 genel işlev not_bul(k: NotKaydi,aranan: metin) -> mantıksal {
     ver satirda_bul(k.baslik,aranan,doğru) veya satirda_bul(k.etiket,aranan,doğru) veya satirda_bul(k.icerik,aranan,doğru);
+}
+
+// Üç harflik parçalar kesin eşleşmeden önce adayları süzer.
+genel işlev not_uc_harf(s: metin) -> tam64 {
+    değişken kodlar: Dizi<tam32> =utf8_coz(s);
+    değişken n: tam32=dizi_boyut(kodlar);
+    eğer n<3 { ver 0; }
+    değişken a: tam64=bul_harf(dizi_al(kodlar,0)) olarak tam64;
+    değişken b: tam64=bul_harf(dizi_al(kodlar,1)) olarak tam64;
+    değişken i: tam32=2;
+    değişken bitler: tam64=0;
+    iken i<n {
+        değişken c: tam64=bul_harf(dizi_al(kodlar,i)) olarak tam64;
+        değişken ozet: tam64=(a*131+b)*131+c;
+        bitler=bitler|((1 olarak tam64)<<((ozet^(ozet>>13))%61))|((1 olarak tam64)<<((ozet>>7)%61));
+        a=b; b=c; i=i+1;
+    }
+    ver bitler;
+}
+genel işlev not_satir_ozeti(s: metin) -> tam64 {
+    değişken a: tam64=1;
+    değişken b: tam64=1;
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken kod: tam64=(metin_bayt(s,i) olarak tam64)&255;
+        a=(a*257+kod)%2147483647;
+        b=(b*263+kod)%2147483629;
+        i=i+1;
+    }
+    ver (a<<31)|b;
 }
 genel işlev not_goster(k: NotKaydi) -> metin {
     değişken bas: metin=metin_birlestir(metin_birlestir(k.baslik," ["),k.etiket);

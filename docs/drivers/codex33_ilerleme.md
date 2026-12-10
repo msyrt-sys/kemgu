@@ -444,3 +444,17 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Yeni başlık eski parolayla sarılınca iki derleyicinin konuğu eski
   parolayı kabul etti. Kâhin farkı `build/d33-ek3-sabotaj.log` dosyasına
   yazdı. Müdahale kaldırıldı.
+
+## Ek 4. Notlar için kalıcı tam metin dizini
+
+- `.notlar.idx` başlık, etiket ve içeriğin Türkçe katlanmış üç harfli
+  parçalarını Bloom maskelerinde saklıyor. Uzunluk, konum, satır özeti ve
+  kayıt imzası elenen adayları denetliyor. Kesin arama adayları defterle
+  karşılaştırıyor. Eski kayıtlar, kısa sorgular ve geçersiz girdiler
+  doğrudan aranıyor.
+- QEMU kâhini konak ext2 okuyucusuyla kalıcı dizin baytlarını ölçüyor.
+  Dizin üstverisi bozukken, metin aynı uzunlukla değişmişken ve dizin yolu
+  defterle aynı inode'a bağlıyken arama ile defter bütünlüğünü denetliyor.
+- İki derleyici `build/d33-ek4-notlar.log` kaydında aynı sonucu verdi.
+  Aday maskesi sıfırlandığında `notlar ara ağaç` iki konukta da yanlış
+  sonuç verdi. `build/d33-ek4-sabotaj.log` bu farkı kaydetti.
