@@ -7232,6 +7232,14 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 IfadeSonuc s = { rr, "i32", 0, 0};
                 return s;
             }
+            /* [D-938] bölge_bu(): bu işlevin ρ_ref'i (çıplakta null). Çağrı DEĞİL değer yayılır. */
+            else if (cagri_adi_uz == 9 && memcmp(cagri_adi, "b\xc3\xb6" "lge_bu", 9) == 0) {
+                int rr = yeni_reg(g);
+                fprintf(g->out, "  %%%d = getelementptr i8, ptr %s, i64 0\n", rr,
+                        g->rho_ref ? g->rho_ref : "null");
+                IfadeSonuc s = { rr, "ptr", 0, 0};
+                return s;
+            }
             /* [D-454] bir() / sıfır() — birim deger intrinsic'leri.
              * Tip kontrolu donus tipini BEKLENEN'den verir; codegen burada o
              * IR tipinde SABIT yayar. Generic govdede beklenen `T`dir ve
