@@ -202,3 +202,13 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   `build/d33-10-sabotaj-gerial.log` ve `build/d33-10-sabotaj-derinlik.log`.
 - Sürücü lint ve derleme ölçümü geçti. Öz derleyici tepe RSS'si
   360.420 KiB. Kayıt `build/d33-10-olcum.log`.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` `4983be95`
+  üzerinde **240 kapı, 19 dk 28 sn, `rc=0`**. Kırmızı kapı ve yeni
+  geçici dizin yok.
+- Öz derleyici tepe RSS'si 360.444 KiB. Ölçüm ve iki derleyicili QEMU
+  kapıları geçti. Geçici dizin sayısı başta ve sonda sıfır.
+- Kayıtlar `build/d33-ara10.log`, `build/d33-ara10-rapor.txt`,
+  `build/d33-ara10-zaman.tsv` ve `build/d33-ara10-sonuc.txt`.
