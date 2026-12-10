@@ -121,3 +121,18 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Sabotajda taşıma olayı `YAZ` olarak bildirilince iki kâhin de FIFO
   çıktısını reddetti. Kılavuz, yardım ve örnek kapısı güncellendi.
   Kayıtlar `build/dalga35-izle-son.log` ve `build/dalga35-sabotaj-7.log`.
+
+## 8. İş denetimi ve tamamlanan işler
+
+- `isler`, süreç yuvası iade edildikten sonra en son 16 arka plan
+  sonucunu iş numarasıyla tutar. `on N` saklanan sonucu alır, `$?`
+  değerini günceller ve kaydı kaldırır. Oturum kapanırken kayıtlar silinir.
+- İki derleyiciyle seri konsol ve PS/2 QMP kapısı doğrudan ön planda
+  Ctrl+Z, `arka`, `on`, sonlanmış işi sürdürme reddi ve yuva dönüşünü
+  doğruladı. Yuva 2'nin PID kaydı QMP'de değişirken `on 2` çıkış 7 verdi.
+  Önceki geniş iş denetimi kapısı da iki derleyicide geçti.
+- İlk sabotaj yalnız saklamayı atladığında eski süreç kaydı yerinde
+  kaldı ve ayırt edici sonuç vermedi. Son sabotaj yuvayı iade edip
+  iş numarasını sildi. İki derleyicide `isler` satırı kayboldu ve kapı
+  kırmızıya döndü. Kayıtlar `build/dalga35-is-son.log`,
+  `build/dalga35-is-regresyon.log` ve `build/dalga35-sabotaj-8-son.log`.

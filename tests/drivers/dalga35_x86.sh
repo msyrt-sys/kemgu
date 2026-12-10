@@ -10,6 +10,7 @@ shift
 case "$senaryo" in
     dns|lfn) programlar=() ;;
     izle) programlar=(izleyaz) ;;
+    is) programlar=(isden35) ;;
     bag) programlar=(echo) ;;
     http) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 35 kâhini: $senaryo" >&2; exit 2 ;;
@@ -25,6 +26,7 @@ tur() (
     for program in "${programlar[@]}"; do
         kaynak="test/kullanici/$program.kem"
         if [[ $program == izleyaz ]]; then kaynak=tests/qemu/dalga35_izle_konuk.kem; fi
+        if [[ $program == isden35 ]]; then kaynak=tests/qemu/dalga35_is_konuk.kem; fi
         python3 tests/qemu/surec_elf.py "$w/$program.elf" \
             --kaynak "$kaynak" --derleyici "$derleyici"
     done

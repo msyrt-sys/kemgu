@@ -835,6 +835,9 @@ cat /mnt/veri/goreli
 `on` işi ön plana alır. `Ctrl+Z` kabuk istemini geri verir.
 `arka` durdurulan işi sürdürür. Arka planda tamamlanan iş
 durum ve çıkış kodunu bildirir. Numarayı `isler` çıktısından alın.
+x86 süreç yuvası yeniden kullanıldığında `isler` son 16 tamamlanan
+işi saklar. `on N` saklanan çıkış kodunu `$?` içine alır ve kaydı
+kaldırır.
 
 <!-- dalga28-kapi: tests/qemu/is_kahin.py -->
 ```text
@@ -2057,7 +2060,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
-| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
+| `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. x86'da süreç yuvası yeniden kullanılsa da son 16 tamamlanan işi gösterir. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |
 | `arka` | arka N duraklatılan işi arka planda sürdürür. |
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |

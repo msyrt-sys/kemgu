@@ -752,3 +752,10 @@ calistir_dalga35_izle:
 
 _calistir_dalga35_izle: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga35_x86.sh izle
+
+.PHONY: calistir_dalga35_is _calistir_dalga35_is
+calistir_dalga35_is:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_is
+
+_calistir_dalga35_is: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga35_x86.sh is
