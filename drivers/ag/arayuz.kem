@@ -7,8 +7,20 @@ genel işlev ag_pci_model(kim: tam64) -> tam32 {
         281641094 => { ver 3; }
         268442356 => { ver 4; }
         272702196 => { ver 4; }
-        _ => { ver 0; }
+        _ => { }
     }
+    eğer (kim&65535)!=0x8086 { ver 0; }
+    değişken aygit: tam64=kim>>16;
+    // Yerel pci.ids adları Linux e1000e/igb modinfo alias listesiyle kesiştirilir.
+    değişken pch: Dizi<tam64> = [0x0d4c,0x0d4d,0x0d4e,0x0d4f,0x0d53,0x0d55,0x0dc5,0x0dc6,
+        0x153a,0x153b,0x1559,0x155a,0x156f,0x1570,0x15a0,0x15a1,0x15a2,0x15a3,
+        0x15b7,0x15b8,0x15b9,0x15bb,0x15bc,0x15bd,0x15be,0x15d6,0x15d7,0x15d8,
+        0x15df,0x15e0,0x15e1,0x15e2,0x15e3,0x15f4,0x15f5,0x15f9,0x15fa,0x15fb,0x15fc,
+        0x1a1c,0x1a1d,0x1a1e,0x1a1f];
+    için no: pch { eğer aygit==no { ver 2; } }
+    değişken ayrik: Dizi<tam64> = [0x1533,0x1536,0x1537,0x1538,0x1539,0x157b,0x157c];
+    için no: ayrik { eğer aygit==no { ver 3; } }
+    ver 0;
 }
 genel işlev ag_model_adi(n: tam32) -> metin {
     eşleş n { 1 => { ver "e1000"; } 2 => { ver "e1000e"; } 3 => { ver "igb"; } 4 => { ver "virtio-net-pci"; } 5 => { ver "lo"; } 6 => { ver "cdc-ecm"; } 7 => { ver "virtio-net-mmio"; } _ => { ver "bilinmeyen"; } }

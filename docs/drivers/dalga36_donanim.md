@@ -21,6 +21,11 @@ bellek haritası özetini, GOP kiplerini ve SMBIOS üretici/model/BIOS
 dizgilerini içerir. CPUID işlemcinin aile ve modelini, çekirdek ise
 çevrimiçi işlemci sayısını verir.
 
+`ag phy` etkin Intel denetleyicinin taşıyıcısını, Mbps cinsinden hızını,
+çift yönlülüğünü ve erişilebiliyorsa PHY BMSR taşıyıcı bitini gösterir.
+`calistir_dalga36_intel` bu komutu, DHCP ve yerel HTTP dosyasıyla birlikte
+OVMF'nin e1000e ve igb modellerinde sınar.
+
 ```sh
 make -f tests/drivers/Makefile.drivers calistir_dalga36_donanim
 ```

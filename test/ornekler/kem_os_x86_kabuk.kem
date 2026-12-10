@@ -41,7 +41,7 @@ kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix }
 kullan drivers::ortak::aritmetik::{ aritmetik_tam };
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
-kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu };
+kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -3094,6 +3094,37 @@ işlev ag_ecm_gonder(adres: tam64,boy: tam32) -> tam32 {
     ver (kem_mmio_oku32(ag_bar+8)>>1)&1;
 }
 
+çıplak işlev ag_phy_bmsr() -> tam64 {
+    kem_mmio_yaz32(ag_bar+32,e1k_phy_bmsr_istek());
+    değişken i: tam32=0;
+    iken i<100 {
+        değişken s: tam64=kem_mmio_oku32(ag_bar+32);
+        eğer (s&0x10000000)!=0 {
+            eğer (s&0x40000000)!=0 { ver -1; }
+            ver s&65535;
+        }
+        kem_bekle_us(10); i=i+1;
+    }
+    ver -1;
+}
+işlev ag_phy_satir() -> sonuç<metin,metin> {
+    güvensiz {
+        eğer ag_model<1 veya ag_model>3 veya ag_bar==0 { ver hata("Intel PHY yok"); }
+        değişken durum: tam64=kem_mmio_oku32(ag_bar+8);
+        // İlk BMSR okuması kilitlenmiş düşük taşıyıcı bitini temizler.
+        değişken ilk: tam64=ag_phy_bmsr();
+        değişken phy: tam64=ag_phy_bmsr();
+        değişken s: metin=metin_birlestir("PHY ",ag_model_adi(ag_model));
+        s=kd_tamsayi(metin_birlestir(s," link"),(durum>>1)&1);
+        s=kd_tamsayi(metin_birlestir(s," Mbps"),e1k_link_mbps(durum));
+        değişken cift: metin=" belirsiz";
+        eğer (durum&2)!=0 { cift=" yari"; eğer (durum&1)!=0 { cift=" tam"; } }
+        s=metin_birlestir(metin_birlestir(s," duplex"),cift);
+        eğer ilk<0 veya phy<0 { ver tamam(metin_birlestir(s," BMSR yok")); }
+        ver tamam(kd_tamsayi(metin_birlestir(s," BMSR-link"),(phy>>2)&1));
+    }
+}
+
 // Kuyruk sıfır ve bağlantı bildirimleri aynı MSI-X tablo girişine yönelir.
 işlev ag_msix(bdf: tam32) -> tam32 {
     güvensiz {
@@ -5029,6 +5060,9 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             m=metin_birlestir(metin_birlestir(m," dns "),ag_ip_metin((*p).dns));
             ekran_cift_yaz(metin_birlestir(metin_birlestir(m," ntp "),ag_ip_metin((*p).ntp))); ver tamam(doğru);
         }
+        eğer bm_esit(arg,"phy") {
+            eşleş ag_phy_satir() { hata(e)=>{ver hata(e);} tamam(s)=>{ekran_cift_yaz(s);ver tamam(doğru);} }
+        }
         eğer bm_esit(arg,"yanki") {
             değişken t: Dizi<tam64> = ag_dizi64(ag_l5+256);
             eğer ag_udp_port!=9000 ve udp_bagla(t,9000)<0 { ver hata("UDP port tablosu dolu"); }
@@ -5168,6 +5202,7 @@ işlev kd_cpu_kimlik() -> metin {
 }
 işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>) {
     kd_pci_rapor_ayrinti(satirlar);
+    eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
     dizi_ekle(satirlar,kd_cpu_kimlik());
     eğer uefi_mi() { kd_firmware_rapor(satirlar); }
     için a: x.aygitlar { eğer a.yuva!=0 {

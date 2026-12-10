@@ -97,3 +97,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   verdi, kapı geçti.
 - Kayıtlar `build/dalga36/ara-takim-5-tekrar-{rapor.txt,zaman.tsv}` ve
   `build/dalga36/ara-takim-5-uart.log`.
+
+## 6. Intel kablolu ağ
+
+- Yerel Linux sürücü alias'ları ile PCI adlarından 43 I217/I218/I219
+  kimliği e1000e, 7 I210/I211 kimliği igb ile eşleştirildi. `ag phy`
+  MAC taşıyıcısı, hız, çift yön ve PHY BMSR durumunu raporlar.
+- QEMU e1000e ve igb, iki derleyicide 1.000 Mbps tam çift yön ve PHY
+  taşıyıcısı bildirdi. DHCP'den sonra loopback HTTP'deki 1.792 bayt
+  FAT32'ye birebir indi. Fiziksel Intel modelleri için doğrulama açık.
+- Sabotajda gigabit durumu 100 Mbps'e çevrildi. İki derleyicide de
+  birim test `exit=9` verdi. Üretim kaynağı geri alınınca test geçti.
+  Kayıtlar `build/dalga36/intel.log`, `build/dalga36/intel-sabotaj.log`.

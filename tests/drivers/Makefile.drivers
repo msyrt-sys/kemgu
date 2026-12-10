@@ -82,6 +82,13 @@ calistir_dalga36_guc:
 _calistir_dalga36_guc: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga36_guc_harness.sh
 
+.PHONY: calistir_dalga36_intel _calistir_dalga36_intel
+calistir_dalga36_intel:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_intel
+
+_calistir_dalga36_intel: $(X86_KAHIN_ON) $(RT)
+	@bash tests/drivers/ag/dalga36_intel_harness.sh
+
 lint:
 	@git diff --check
 	@git diff --cached --check
