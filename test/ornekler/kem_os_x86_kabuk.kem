@@ -5484,8 +5484,10 @@ işlev kb_betik_satirlari(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
         }
         p.islevler=yeni;
         değişken r: sonuç<mantıksal,metin> = kb_betik_aralik(d,p,plan,0,dizi_boyut(plan),dur,x,xb,indeks,h,tr);
-        eğer değil kaynak { p.islevler=eski; }
-        ver r;
+        eşleş r {
+            hata(e)=>{p.islevler=eski; ver hata(e);}
+            tamam(v)=>{eğer değil kaynak { p.islevler=eski; } ver tamam(v);}
+        }
     } }
 }
 işlev kb_betik_izle(p: &değişken KsKabukSureci,satir: tam32,s: metin) {
@@ -7004,8 +7006,15 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"zamanla") { ver kb_zamanla(d,p,arg); }
     eğer bm_esit(cmd,"kaynak") {
         eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(xs) => {
-            eğer dizi_boyut(xs)!=1 { ver hata("kaynak <betik>"); }
-            ver kb_betik(d,p,dizi_al(xs,0),p.betik_args,yanlış,yanlış,yanlış,doğru,x,xb,indeks,h,tr);
+            değişken n: tam32=dizi_boyut(xs);
+            eğer n==0 { ver hata("kaynak <betik> [arguman...]"); }
+            değişken args: Dizi<metin> = p.betik_args;
+            eğer n>1 {
+                args=dizi_olustur(n-1);
+                değişken i: tam32=1;
+                iken i<n { dizi_ekle(args,dizi_al(xs,i)); i=i+1; }
+            }
+            ver kb_betik(d,p,dizi_al(xs,0),args,yanlış,yanlış,yanlış,doğru,x,xb,indeks,h,tr);
         } }
     }
     eğer bm_esit(cmd,"ag") ve bm_esit(kd_bas(arg,kd_bosluk(arg)),"dns") {

@@ -184,3 +184,21 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Biçimleyici birim kapısı iki derleyicide Türkçe metin, yüzde işareti
   ve tanımsız alanları ölçtü. Öz derleyici tepe RSS'si 359.972 KiB.
   Kayıtlar `build/d33-9-istem-birim.log` ve `build/d33-9-son-olcum.log`.
+
+## 10. Kabuk işlev kitaplıkları
+
+- `kaynak` kitaplığa konumsal argüman verebiliyor ve yükleme dönüşünde
+  çağıranın konumsal kapsamını geri yüklüyor. Yükleme hatasında önceki
+  işlev tablosu geri geliyor. Var olan `yerel` ve `don` davranışı
+  kaynaklanan işlevlerde de ölçüldü.
+- İki QEMU konuğunda sayım özyinelemesi sıfıra indi ve her çağrı kendi
+  yerel değerini geri aldı. Sonsuz çağrı sekizinci düzeyde durdu ve
+  anlamlı hata verdi. Ardından kabuk, önceki işlevi tekrar çalıştırdı.
+  Hatalı kitaplığa ait yeni işlev dışarı sızmadı. Kayıt
+  `build/d33-10-geri.log`.
+- Geri yükleme kaldırılınca her iki konukta önceki işlev değişti.
+  Derinlik sınırı dokuza çıkarılınca iki kâhin de dokuzuncu çağrıyı
+  reddetti. Kaynak geri alındı. Kayıtlar
+  `build/d33-10-sabotaj-gerial.log` ve `build/d33-10-sabotaj-derinlik.log`.
+- Sürücü lint ve derleme ölçümü geçti. Öz derleyici tepe RSS'si
+  360.420 KiB. Kayıt `build/d33-10-olcum.log`.

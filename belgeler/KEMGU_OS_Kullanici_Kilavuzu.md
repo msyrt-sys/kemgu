@@ -1134,6 +1134,26 @@ oku AD <girdi.txt
 kaynak ayar.ks
 ```
 
+### Betik kitaplıkları
+
+`kaynak <betik> [argüman...]` betiğin işlevlerini geçerli kabukta kullanılabilir
+kılar. Verilen argümanlar kitaplık yüklenirken `$1` ve sonraki konumlara
+yerleşir. Yükleme tamamlanınca çağıranın konumsal argümanları geri gelir.
+Kitaplık yükleme hatasında önceki işlev tablosu geri yüklenir.
+
+Her işlev çağrısı `yerel` değerlerini ayrı tutar. Özyineleme art arda sekiz
+işlev çağrısına izin verir. Bir sonraki çağrı `islev derinlik siniri` hatası
+verir. `don` işlevden bir çıkış koduyla döner.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_kitaplik_kahin.py -->
+```text
+cd /diskler/usb0p2/veri
+kaynak kitap.ks dis iki
+sayac 3
+durumkod
+echo $?
+```
+
 ### ARM dosya ve bağlantı araçları
 
 `ext2-rw` temiz bölüme yazma açar. `gzip`, `gzip_ac` ve `arsiv`
@@ -1698,7 +1718,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
-| `kaynak` | kaynak betik.ks betiği geçerli ortamda çalıştırır. |
+| `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |

@@ -1,3 +1,3 @@
 // Kullanıcı kılavuzundan üretilir. tools/codex/dalga27_yardim.py --yaz
-// Konuk metni SHA-256 e60f5e3d96cb8a0f30c1de459e4c6f75bfe82f7014e6c6150dc902ba062b93b9
+// Konuk metni SHA-256 8610aa098ee832814745b545b230910dab8371c5e7ef17095d20f738470b0bc9
 genel sabit KABUK_YARDIM_ADEDI: tam32 = 138;
