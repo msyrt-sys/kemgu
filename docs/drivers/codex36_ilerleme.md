@@ -88,3 +88,12 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   panik iletisini içine almadan donduruldu. SMP kâhini iki derleyicide
   de tek panik iletisini ve durmuş işlemcileri doğruladı.
 - İlk koşum kayıtları `build/dalga36/ara-takim-5-{rapor.txt,zaman.tsv}`.
+- Düzeltmelerle aynı komut `03552ee6` üzerinde 19 dk 59 sn,
+  240/240 ölçülen kapı ve `rc=0` verdi. Disk denetimi sıfır geçici
+  dizin ve sıfır yeni kalıntı bildirdi.
+- İlk koşumun zaman kaydında bulunan ARM `calistir_uart_merhaba_bare_metal`
+  ikinci kayıtta görünmedi. Hedef ayrıca çalıştırıldı ve `rc=0` verdi.
+  `calistir_bm_x86_belge15` 154,786 sn / 142 sn süre bütçesi uyarısı
+  verdi, kapı geçti.
+- Kayıtlar `build/dalga36/ara-takim-5-tekrar-{rapor.txt,zaman.tsv}` ve
+  `build/dalga36/ara-takim-5-uart.log`.
