@@ -10,7 +10,7 @@ kullan drivers::ag::arp::{ arp_yaz, arp_bul };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
-kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_ad_esit, dns_sorgu, dns_sorgu_tur, dns_cevap };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_ad_esit, dns_sorgu, dns_sorgu_tur, dns_cevap, dns_ters_ad, dns_ek_metin };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, dhcp_s_cevap };
 kullan drivers::ag::dns_sunucu::{ dns_s_cevap };
@@ -583,6 +583,20 @@ işlev arm_ag_dns_tcp(a: &değişken ArmAg,isim: Dizi<dtam8>,boy: tam32,id: tam3
     }
     eğer sonuc== -110 ve alinan>0 { ver -90; }
     ver sonuc;
+}
+işlev arm_ag_dns_ek(a: &değişken ArmAg,ad: metin,tur: tam32) -> sonuç<metin,metin> {
+    değişken isim: Dizi<dtam8> = bayt_sifir(256);
+    eğer tur==12 { ad=dns_ters_ad(ad); }
+    değişken boy: tam32=dns_ad_yaz(ad,isim,0);
+    eğer boy<0 { ver hata("DNS adi veya adresi gecersiz"); }
+    eğer a.dns_tcp==0 { ver hata("ag dns tcp once ayarlanmali"); }
+    değişken veri: Dizi<dtam8> = bayt_sifir(4098);
+    değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
+    değişken n: tam32=arm_ag_dns_tcp(a,isim,boy,id,tur,veri);
+    eğer n== -90 { ver hata("DNS TCP eksik yanit"); }
+    eğer n== -74 { ver hata("DNS TCP gecersiz yanit"); }
+    eğer n<0 { ver hata("DNS TCP zaman asimi"); }
+    ver dns_ek_metin(veri,n,id,isim,bayt_sifir(768),tur);
 }
 işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişken ArmAgAkis) -> mantıksal {
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);

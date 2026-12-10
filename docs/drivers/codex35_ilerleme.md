@@ -274,3 +274,15 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   Günlükler `build/dalga35-son-takim-{1,2}.log`, zaman çizelgeleri
   `build/dalga35-son-takim-{1,2}-zaman.tsv` ve raporlar
   `build/dalga35-son-takim-{1,2}-rapor.txt`.
+
+## Ek 1. Yerel DNS AAAA ve ters çözümleme
+
+- `cozumle --aaaa` ve `cozumle --ters`, seçili DNS/TCP eşinden
+  AAAA ve IPv4/IPv6 PTR kayıtlarını alır. Konak kâhini ters sorgu
+  adlarını Python `ipaddress` ile üretti ve sıkıştırılmış PTR hedefi
+  döndürdü. Bozuk işaretçi ve geçersiz IP reddedildi.
+- `calistir_dalga35_dns` ve `calistir_dalga35_arm_parite` iki
+  derleyiciyle geçti. ARM derleme kopyası PTR'yi AAAA olarak
+  ayrıştırınca iki kâhin de `gecersiz yanit` farkını yakaladı.
+  Günlükler `build/dalga35-ek1-kapilar.log` ve
+  `build/dalga35-sabotaj-ek1-{kemgu,codegen}.log`.

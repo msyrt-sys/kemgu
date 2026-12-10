@@ -633,6 +633,13 @@ işlev kd_bosluk(s: metin) -> tam32 {
 
 işlev kd_bas(s: metin,i: tam32) -> metin { ver metin_kes(s,0,i); }
 
+işlev kd_dns_ek_tur(arg: metin) -> tam32 {
+    değişken sec: metin=kd_bas(arg,kd_bosluk(arg));
+    eğer bm_esit(sec,"--aaaa") { ver 28; }
+    eğer bm_esit(sec,"--ters") { ver 12; }
+    ver 0;
+}
+
 işlev kd_kalan(s: metin,i: tam32) -> metin {
     değişken n: tam32 = metin_uzunluk(s) olarak tam32;
     eğer i >= n { ver ""; }

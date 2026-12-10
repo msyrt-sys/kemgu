@@ -48,7 +48,7 @@ kullan drivers::ag::slaac::{ slaac_ra_oku };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
-kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -3618,8 +3618,11 @@ işlev ag_dns_tcp_cevap(bag: *TcpBag,veri: Dizi<dtam8>,son: tam64) -> sonuç<tam
     ver tamam(okunan-2);
 }
 
-işlev ag_dns_tcp_iste(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,boy: tam32) -> sonuç<DnsA,metin> {
+işlev ag_dns_tcp_isle(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,boy: tam32,tur: tam32,veri: Dizi<dtam8>) -> sonuç<tam32,metin> {
     güvensiz {
+        değişken soru: tam32=dns_sorgu_tur(veri,2,kimlik,ad,boy,tur);
+        eğer soru<0 { ver hata("DNS TCP sorgu boyu"); }
+        ag_y16(veri,0,soru olarak tam64);
         değişken port: tam32 = sk_port_sec(1);
         eğer port==0 { ver hata("DNS TCP baglanti portu yok"); }
         değişken adres: tam64 = ag_tcp_ac(yerel,hedef,port,53,5,doğru);
@@ -3628,9 +3631,6 @@ işlev ag_dns_tcp_iste(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,b
         değişken son: tam64 = ag_us()+2000000;
         iken (*bag).durum>0 ve (*bag).durum<TCP_BAGLI ve ag_us()<son { ag_al(); }
         eğer (*bag).durum!=TCP_BAGLI { (*bag).durum=TCP_KAPALI; ver hata("DNS TCP baglanti zaman asimi"); }
-        değişken veri: Dizi<dtam8> = bayt_sifir(4098);
-        değişken soru: tam32 = dns_sorgu(veri,2,kimlik,ad,boy);
-        ag_y16(veri,0,soru olarak tam64);
         değişken tcp: TcpBag = *bag;
         değişken yazilan: tam32 = tcp_yaz(&değişken tcp,veri,0,2+soru);
         *bag=tcp;
@@ -3639,9 +3639,36 @@ işlev ag_dns_tcp_iste(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,b
         tcp=*bag;
         tcp_kapat_iste(&değişken tcp);
         *bag=tcp;
-        eşleş yanit {
+        ver yanit;
+    }
+}
+işlev ag_dns_tcp_iste(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,boy: tam32) -> sonuç<DnsA,metin> {
+    değişken veri: Dizi<dtam8> = bayt_sifir(4098);
+    eşleş ag_dns_tcp_isle(yerel,hedef,kimlik,ad,boy,1,veri) {
+        hata(e) => { ver hata(e); }
+        tamam(n) => { güvensiz { ver tamam(dns_cevap(veri,2,n,kimlik,ad,ag_dizi8(ag_l5+320))); } }
+    }
+}
+
+işlev ag_cozumle_ek(ad: metin,tur: tam32) -> sonuç<mantıksal,metin> {
+    değişken isim: Dizi<dtam8> = bayt_sifir(256);
+    eğer tur==12 { ad=dns_ters_ad(ad); }
+    değişken boy: tam32=dns_ad_yaz(ad,isim,0);
+    eğer boy<0 { ver hata("DNS adi veya adresi gecersiz"); }
+    güvensiz {
+        eğer ag_bar==0 veya ag_l3_alan==0 veya ag_dns_tcp_sunucu==0 { ver hata("ag dns tcp once ayarlanmali"); }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        eğer (*l).ip==0 { ver hata("ag adresi yok"); }
+        değişken id: tam32=((ag_us()^ag_mac)&65535) olarak tam32;
+        değişken veri: Dizi<dtam8> = bayt_sifir(4098);
+        eşleş ag_dns_tcp_isle((*l).ip,ag_dns_tcp_sunucu,id,isim,boy,tur,veri) {
             hata(e) => { ver hata(e); }
-            tamam(n) => { ver tamam(dns_cevap(veri,2,n,kimlik,ad,ag_dizi8(ag_l5+320))); }
+            tamam(n) => {
+                eşleş dns_ek_metin(veri,n,id,isim,bayt_sifir(768),tur) {
+                    hata(e) => { ver hata(e); }
+                    tamam(v) => { ekran_cift_yaz(v); ver tamam(doğru); }
+                }
+            }
         }
     }
 }
@@ -7542,6 +7569,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         güvensiz { ksv_hassasiyet=seviye olarak tam32; } ver tamam(doğru);
     }
     eğer bm_esit(cmd,"cozumle") {
+        değişken tur: tam32=kd_dns_ek_tur(arg);
+        eğer tur!=0 { ver ag_cozumle_ek(kd_kalan(arg,kd_bosluk(arg)),tur); }
         eğer ag_arac_var(d,2) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru,1); }
         ver ag_cozumle(arg);
     }

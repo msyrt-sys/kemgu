@@ -1,4 +1,6 @@
-kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_kopyala };
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_kopyala, ag_ip_oku };
+kullan drivers::ag::ipv6::{ ip6_adres_oku };
+kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 genel yapı DnsKayit { genel kod: tam32; genel bas: tam32; genel ttl: tam64; }
 genel yapı DnsA { genel kod: tam32; genel adres: tam64; genel ttl: tam64; }
 işlev dns_kucuk(k: tam32) -> tam32 { eğer k>=65 ve k<=90 { ver k+32; } ver k; }
@@ -25,7 +27,7 @@ genel işlev dns_sorgu(b: Dizi<dtam8>,ofs: tam32,id: tam32,ad: Dizi<dtam8>,n: ta
     ver dns_sorgu_tur(b,ofs,id,ad,n,1);
 }
 genel işlev dns_sorgu_tur(b: Dizi<dtam8>,ofs: tam32,id: tam32,ad: Dizi<dtam8>,n: tam32,tur: tam32) -> tam32 {
-    eğer (tur!=1 ve tur!=28) veya n<1 veya n>255 veya n>dizi_boyut(ad) veya ofs<0 veya ofs>dizi_boyut(b)-16-n { ver -1; }
+    eğer (tur!=1 ve tur!=12 ve tur!=28) veya n<1 veya n>255 veya n>dizi_boyut(ad) veya ofs<0 veya ofs>dizi_boyut(b)-16-n { ver -1; }
     ag_y16(b,ofs,id olarak tam64); ag_y16(b,ofs+2,256); ag_y16(b,ofs+4,1); ag_y16(b,ofs+6,0);
     ag_y16(b,ofs+8,0); ag_y16(b,ofs+10,0); ag_kopyala(b,ofs+12,ad,0,n);
     ag_y16(b,ofs+12+n,tur olarak tam64); ag_y16(b,ofs+14+n,1); ver 16+n;
@@ -72,7 +74,7 @@ genel işlev dns_kayit_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Di
     değişken r: DnsKayit = DnsKayit {kod:-74,bas:0,ttl:0};
     değişken beklenen: tam32=4;
     eğer tur==28 { beklenen=16; }
-    değilse eğer tur!=1 { ver r; }
+    değilse eğer tur!=1 ve tur!=12 { ver r; }
     eğer ofs<0 veya n<12 veya n>dizi_boyut(b)-ofs veya dizi_boyut(w)<768 { ver r; }
     değişken son: tam32 = ofs+n; değişken bayrak: tam32 = ag_be16(b,ofs+2);
     eğer ag_be16(b,ofs)!=id veya (bayrak&63488)!=32768 veya (bayrak&512)!=0 veya ag_be16(b,ofs+4)!=1 { ver r; }
@@ -89,7 +91,8 @@ genel işlev dns_kayit_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Di
             değişken sure: tam64 = ag_be32(b,k+4); değişken boy: tam32 = ag_be16(b,k+8); k=k+10;
             eğer boy>son-k { ver r; }
             eğer sinif==1 ve dns_ad_esit(w,0,w,256) {
-                eğer tip==tur ve boy==beklenen {
+                eğer tip==tur ve (tur==12 veya boy==beklenen) {
+                    eğer tur==12 ve (boy==0 veya dns_ad_ac(b,ofs,son,k,w,512)!=k+boy) { ver r; }
                     eğer sure<ttl { ttl=sure; } r.kod=0; r.bas=k; r.ttl=ttl; ver r;
                 }
                 eğer tip==5 {
@@ -102,4 +105,47 @@ genel işlev dns_kayit_cevap(b: Dizi<dtam8>,ofs: tam32,n: tam32,id: tam32,ad: Di
         eğer değil degisti { r.kod= -2; ver r; } zincir=zincir+1;
     }
     ver r;
+}
+
+genel işlev dns_ters_ad(adres: metin) -> metin {
+    değişken ip: tam64=ag_ip_oku(adres);
+    değişken ad: metin="";
+    eğer ip>=0 {
+        değişken i: tam32=0;
+        iken i<4 {
+            ad=metin_birlestir(ad,metin_birlestir(tam_metin((ip>>(8*i))&255),".")); i=i+1;
+        }
+        ver metin_birlestir(ad,"in-addr.arpa");
+    }
+    eşleş ip6_metin_oku(adres) { hiç => { ver ""; } değer(ip6) => {
+        değişken parca: dtam64=ip6.alt;
+        değişken i: tam32=0;
+        iken i<32 {
+            eğer i==16 { parca=ip6.ust; }
+            değişken h: tam32=(parca&15) olarak tam32;
+            değişken kod: tam32=h+48; eğer h>=10 { kod=h+87; }
+            ad=metin_birlestir(ad,metin_birlestir(kod_metin(kod),"."));
+            parca=parca>>4; i=i+1;
+        }
+        ver metin_birlestir(ad,"ip6.arpa");
+    } }
+}
+
+genel işlev dns_ek_metin(b: Dizi<dtam8>,n: tam32,id: tam32,isim: Dizi<dtam8>,w: Dizi<dtam8>,tur: tam32) -> sonuç<metin,metin> {
+    eğer tur!=12 ve tur!=28 { ver hata("DNS kayit turu"); }
+    değişken r: DnsKayit=dns_kayit_cevap(b,2,n,id,isim,w,tur);
+    eğer r.kod== -2 { ver hata("DNS kaydi bulunamadi"); }
+    eğer r.kod!=0 { ver hata("DNS TCP gecersiz yanit"); }
+    eğer tur==28 { ver tamam(ip6_metin(ip6_adres_oku(b,r.bas))); }
+    // PTR çözümlenirken doğrulanmış kanonik ad son çalışma yuvasına yazıldı.
+    değişken ad: metin="";
+    değişken i: tam32=512;
+    iken ag_b8(w,i)!=0 {
+        değişken boy: tam32=ag_b8(w,i); i=i+1;
+        eğer metin_uzunluk(ad)>0 { ad=metin_birlestir(ad,"."); }
+        değişken j: tam32=0;
+        iken j<boy { ad=metin_birlestir(ad,kod_metin(ag_b8(w,i))); i=i+1; j=j+1; }
+    }
+    eğer metin_uzunluk(ad)==0 { ver tamam("."); }
+    ver tamam(ad);
 }

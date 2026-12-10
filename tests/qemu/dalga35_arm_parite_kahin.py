@@ -14,7 +14,7 @@ from dalga12_imaj import DATA, ESP, FAT_LEN, gpt
 from dalga12_kahin import fsck
 from dalga35_bag_kahin import LINUX, UZUN, VERI
 from dalga35_bul_kahin import BUL, DOSYALAR
-from dalga35_dns_kahin import CACHE, EKSIK, YOK, DnsSunucu
+from dalga35_dns_kahin import CACHE, EKSIK, YOK, DnsSunucu, ek_kayitlar
 from dalga35_zip_kahin import KAYNAKLAR, UYELER, girdi_zip, yazilan_zip
 from ext2_meta_kahin import debugfs
 from qemu_arm import komut, qemu_ac
@@ -70,6 +70,7 @@ def dns_dene(c, sunucu):
         c.komut('cozumle cache.test', b'DNS 192.0.2.19\n')
     c.komut('cozumle yok.test', b'HATA DNS kaydi bulunamadi\n')
     c.komut('cozumle eksik.test', b'HATA DNS TCP eksik yanit\n')
+    ek_kayitlar(c.komut, sunucu)
     c.komut('ag dns tcp kapat', b'DNS TCP KAPALI\n')
     c.komut('ag dns', b'DNS ONBELLEK BOS\n')
     assert sunucu.sorgular == [CACHE, CACHE, CACHE, YOK, EKSIK], sunucu.sorgular
@@ -100,6 +101,7 @@ def kos(w, cekirdek, kipler):
     seri = w / 'seri'
     with socketserver.TCPServer(('127.0.0.1', 0), DnsSunucu) as s:
         s.sorgular = []
+        s.kayitlar = []
         port = s.server_address[1]
         ag = ['-nic', 'none']
         if 'dns' in kipler:

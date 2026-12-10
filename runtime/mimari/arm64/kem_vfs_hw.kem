@@ -1014,6 +1014,12 @@ işlev av_cozumle(p: &değişken AvKabuk,ad: metin) -> sonuç<mantıksal,metin> 
     eğer metin_uzunluk(ad)==0 { ver hata("cozumle <ad>"); }
     eşleş av_ag_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken a: ArmAg=v;
+        değişken tur: tam32=kd_dns_ek_tur(ad);
+        eğer tur!=0 {
+            değişken r: sonuç<metin,metin> = arm_ag_dns_ek(&değişken a,kd_kalan(ad,kd_bosluk(ad)),tur);
+            p.ag=değer(a);
+            eşleş r { hata(e)=>{ver hata(e);} tamam(m)=>{ekran_cift_yaz(m); ver tamam(doğru);} }
+        }
         değişken ip: tam64=arm_ag_ad(&değişken a,ad);
         p.ag=değer(a);
         eğer a.dns_tcp!=0 ve ip<0 {

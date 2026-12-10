@@ -616,3 +616,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | 17 | ARM CRC, boyut eşiği, son bağı izleme ve DNS TTL ayrı ayrı bozuldu | Bozuk ZIP kabul edildi, eşik dosyası listelendi, hedef okunamadı ve önbellek isabeti kayboldu. |
 | 18 | HTTP örneği kâhinsiz bırakıldı ve ayrı kopyada örnek yolu değiştirildi | Kılavuz denetimi iki geçici kopyayı da reddetti. |
 | 19 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
+| Ek 1 | ARM PTR yanıtı AAAA olarak ayrıştırıldı | İki konuk da doğrulanmış PTR yanıtını geçersiz saydı. |
