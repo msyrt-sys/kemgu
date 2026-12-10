@@ -16,6 +16,7 @@ genel yapı Ext2Super {
     genel ext4: mantıksal;
     genel tanimlayici_boyu: tam32;
     genel ext3_gunluk: tam64;
+    genel ext3_meta: mantıksal;
     genel ext3_yamalar: seçimlik<Dizi<Ext3Yama>>;
 }
 
@@ -112,7 +113,7 @@ işlev ext_super(b: Dizi<dtam8>, disk_boyu: tam64, tur: tam32) -> sonuç<Ext2Sup
     }
     ver tamam(Ext2Super {blok_boyu:boy,ilk_blok:ilk,blok_sayisi:bloklar,inode_sayisi:inodelar,
         grup_blok:gb,grup_inode:gi,inode_boyu:ib,dosya_turu:(uyumsuz&2)!=0,ext4:ext4,tanimlayici_boyu:tanim,
-        ext3_gunluk:gunluk,ext3_yamalar:hiç});
+        ext3_gunluk:gunluk,ext3_meta:yanlış,ext3_yamalar:hiç});
 }
 
 // Tanımlayıcı ve inode adresleri, dosya sistemi başlangıcına göre bayt ofsetidir.

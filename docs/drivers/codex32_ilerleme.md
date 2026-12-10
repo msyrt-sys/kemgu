@@ -479,3 +479,32 @@ derleyici aynı oranları verdi. Her iki derleyicide biten
 alt sürecin toplamı ve canlı alt süreç taraması ayrı
 sabotajlarla rc=1 verdi. Derleme ve 969 dosyalı T045 geçti.
 Kayıtlar `build/d32-ek2-{qemu,smp,sabotaj,olcum-son}.log`.
+
+## Ek 3. ext3 meta veri günlüğü
+
+x86 `bagla ext3-meta` temiz klasik iç JBD bölümlerinde
+`kip` ve `sahiplik` için inode tablo blokunu günlüğe alıyor.
+İşlem commit eşitlemesinden sonra ana bloka yazılıyor.
+Dosya verisi salt okunuyor ve aynı bölümün ikinci bağlantısı
+reddediliyor. İki derleyicide 1 ve 4 KiB bloklu NVMe
+bölümlerinin sırası 1'den 3'e ilerledi. Ham JBD başlıkları,
+inode kip ve sahipliği, dosya baytları ve `e2fsck -fn`
+kontrolleri geçti.
+
+Yazım commit öncesinde ve commit sonrasında, ana blok
+yazılmadan önce ayrı ayrı kesildi. Her iki derleyicide
+kesilince ham inode eski kipteydi. Konak `debugfs journal_run`
+ilk kesintide eski kipi korudu, ikinci kesintide yeni kipi
+uyguladı. İki imajda da `e2fsck -fn` geçti. Dalga 32'nin
+salt okunur ext3 kapısı yeniden geçti. Kayıtlar
+`build/d32-ek3-final-normal.log`, `build/d32-ek3-kesinti-{once,sonra}.log`
+ve `build/d32-ek3-salt.log`.
+
+İlk derleme ölçümü 362.212 KiB ile 360.816 KiB RSS sınırını
+aştı. JBD süper blok doğrulaması paylaşıldı. Kılavuzdan
+üretilen yardım kayıtları, aynı içerik ve komut sırasıyla
+salt okunur veri bölümüne taşındı. `belge15` gerçek konukta
+yardım tablosunu satır satır doğruluyor.
+İki `belge15` turunda 137 yardım kaydı eşleşti. Son
+derleme ölçümü 360.116 KiB ile geçti. Kayıtlar
+`build/d32-ek3-belge.log` ve `build/d32-ek3-final-olcum.log`.

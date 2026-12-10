@@ -70,7 +70,7 @@ kullan drivers::fs::ext2_degisim::{ ext2_buyut };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, klavye_yeni, klavye_led, klavye_bayt, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
-kullan test::ornekler::kem_os_kabuk_yardim::{ KbYardimKaydi, kb_yardim_tablosu };
+kullan test::ornekler::kem_os_kabuk_yardim::{ KABUK_YARDIM_ADEDI };
 kullan drivers::fs::fat32_onar::{ fsinfo_imzali };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
@@ -323,10 +323,16 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
         }
         eşleş fs { hata(e) => { ver hata(e); } tamam(s) => {
             değişken birim: Ext2Super=s;
-            eğer s.ext3_gunluk!=0 {
-                eşleş ext3_oynat(kv_ext2_baglami(&değişken a),kv_ext2_ham_okuyucu,s) {
+            eğer tur==3 ve yazilabilir {
+                eğer s.ext3_gunluk!=0 { ver hata("ext3 gunluk temiz degil"); }
+                birim.ext3_meta=doğru; birim.ext3_gunluk=oku_le32(b,224);
+            }
+            eğer birim.ext3_gunluk!=0 {
+                eşleş ext3_oynat(kv_ext2_baglami(&değişken a),kv_ext2_ham_okuyucu,birim) {
                     hata(e)=>{ver hata(e);}
-                    tamam(ys)=>{birim.ext3_yamalar=değer(ys); a.yamalar=birim.ext3_yamalar; a.blok_boyu=s.blok_boyu;}
+                    tamam(ys)=>{
+                        eğer değil birim.ext3_meta { birim.ext3_yamalar=değer(ys); a.yamalar=birim.ext3_yamalar; a.blok_boyu=s.blok_boyu; }
+                    }
                 }
             }
             eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,birim,2) { hata(e) => { ver hata(e); } tamam(kok) => {
@@ -336,7 +342,7 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
                 değişken bpb: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
                     toplam_sektor:0,fat_sektor:0,kok_kume:0,fsinfo:0,ilk_veri_sektoru:0,kume_sayisi:0};
                 dizi_ekle(d.baglar,KabukBag {indeks:indeks,bolum:p,kayit:k,bpb:bpb,ext2:değer(birim),iso:hiç,fatk:hiç,
-                    yazilabilir:yazilabilir,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
+                    yazilabilir:yazilabilir ve tur!=3,kirli:yanlış,kesik:yanlış,gunluk:yanlış});
                 kd_bag_degisti();
                 ver tamam(doğru);
             } }
@@ -491,8 +497,11 @@ işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal
                     değişken ad: metin = bag_ad(k);
                     eğer metin_esit(ad,kaynak) veya metin_esit(ad,metin_birlestir("/diskler/",kaynak)) {
                         için mevcut: d.baglar {
-                            eğer mevcut.indeks==i ve mevcut.bolum.bas==p.bas ve (yazilabilir veya mevcut.yazilabilir) {
-                                ver hata("ext2 bolum zaten bagli");
+                            eğer mevcut.indeks==i ve mevcut.bolum.bas==p.bas {
+                                eğer yazilabilir veya mevcut.yazilabilir { ver hata("ext2 bolum zaten bagli"); }
+                                eşleş mevcut.ext2 { hiç=>{} değer(eski)=>{
+                                    eğer eski.ext3_meta { ver hata("ext2 bolum zaten bagli"); }
+                                } }
                             }
                         }
                         ver kd_ext2_kur(d,i,p,k,hedef,yazilabilir,ext_turu);
@@ -1786,6 +1795,35 @@ işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin>
     eğer bm_esit(ad,"son") { ver ks_program_adi(d,"tail"); }
     eğer bm_esit(ad,"ara") { ver ks_program_adi(d,"grep"); }
     ver hata("bilinmeyen komut");
+}
+yapı KbYardimKaydi { ad: metin; aciklama: metin; }
+çıplak işlev kd_yardim_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: r#"
+.pushsection .rodata
+.ifndef .Lkd_yardim_veri
+.Lkd_yardim_veri:
+.incbin "boot/kabuk_yardim.dat"
+.endif
+.popsection
+leaq .Lkd_yardim_veri(%rip), $0"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
+    değişken xs: Dizi<KbYardimKaydi> = [];
+    değişken adres: tam64=kd_yardim_taban();
+    değişken i: tam32=0;
+    iken i<KABUK_YARDIM_ADEDI {
+        değişken ad: metin=ksv_metin(adres);
+        adres=adres+(metin_uzunluk(ad) olarak tam64)+1;
+        değişken aciklama: metin=ksv_metin(adres);
+        adres=adres+(metin_uzunluk(aciklama) olarak tam64)+1;
+        dizi_ekle(xs,KbYardimKaydi {ad:ad,aciklama:aciklama});
+        i=i+1;
+    }
+    ver xs;
 }
 işlev kd_komut_satirlari() -> Dizi<metin> {
     değişken tablo: Dizi<KbYardimKaydi> = kb_yardim_tablosu();
@@ -6927,6 +6965,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,2); }
         eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,2); }
         eğer bm_esit(kd_bas(arg,n),"ext3") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,3); }
+        eğer bm_esit(kd_bas(arg,n),"ext3-meta") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,3); }
         eğer bm_esit(kd_bas(arg,n),"ext4") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,4); }
         eğer (değil bm_esit(kd_bas(arg,n),"--yazilabilir") ve değil bm_esit(kd_bas(arg,n),"yaz")) veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
         ver kd_yazilabilir(d,kd_kalan(arg,n));

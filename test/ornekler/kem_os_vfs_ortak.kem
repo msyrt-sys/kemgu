@@ -217,8 +217,13 @@ işlev kd_ext2_kip(s: metin) -> sonuç<tam32,metin> {
 }
 
 işlev kd_ext2_nitelik(d: &değişken KabukDisk,y: KabukYol,sahip: Ext2Kimlik,izin: tam32) -> sonuç<mantıksal,metin> {
-    eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    değişken meta: mantıksal=yanlış;
+    eşleş k.ext2 { hiç=>{} değer(s)=>{meta=s.ext3_meta;} }
+    eğer değil meta {
+        eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
     eşleş k.ext2 { hiç=>{ver hata("ext2 gerekli");} değer(s)=>{
         değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
         değişken alan: tam64=kv_ext2_baglami(&değişken a);
