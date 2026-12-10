@@ -12,6 +12,7 @@ from surec_imaj import imajlar
 
 
 KAYNAKLAR = {'tek.txt': b'Aga\nsatir\n', 'bos.bin': b''}
+TEKRAR = {'tekrar.txt': b'kemgu dalga 35\n' * 256}
 UYELER = {
     'sakli.txt': b'sakli veri\n',
     'alt/akim.txt': b'deflate akim\n' * 80,
@@ -41,18 +42,29 @@ def girdi_zip():
     return iyi, bytes(bozuk)
 
 
-def yazilan_zip(veri, kaynaklar=KAYNAKLAR):
+def yazilan_zip(veri, kaynaklar=KAYNAKLAR, *, tur=ZIP_STORED):
     with ZipFile(BytesIO(veri)) as z:
         assert z.testzip() is None
         assert set(z.namelist()) == set(kaynaklar)
         for girdi in z.infolist():
-            assert girdi.compress_type == ZIP_STORED, girdi
+            assert girdi.compress_type == tur, girdi
             assert z.read(girdi) == kaynaklar[girdi.filename]
+            if tur == ZIP_DEFLATED:
+                assert girdi.compress_size < girdi.file_size, girdi
+                ad, ek = struct.unpack_from('<HH', veri, girdi.header_offset + 26)
+                bas = girdi.header_offset + 30 + ad + ek
+                assert (veri[bas] >> 1) & 3 == 1, 'İlk DEFLATE bloğu sabit Huffman olmalı'
+
+
+def sikisan_zip(komut):
+    komut('zip --deflate /ev/sikisan.zip /ev/veri/tekrar.txt', b'')
+    komut('zip --deflate /ev/eksik.zip', b'HATA arsiv kaynak gerekli\n')
+    komut('unzip /ev/sikisan.zip', b'')
 
 
 def kos(w):
     iyi, bozuk = girdi_zip()
-    usb, nvme, sata = imajlar(w, {}, dosyalar={**KAYNAKLAR, 'girdi.zip': iyi, 'crc.zip': bozuk})
+    usb, nvme, sata = imajlar(w, {}, dosyalar={**KAYNAKLAR, **TEKRAR, 'girdi.zip': iyi, 'crc.zip': bozuk})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         c.run('zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin')
@@ -66,16 +78,18 @@ def kos(w):
         c.run('cat alt/akim.txt', b'HATA bulunamadi\n')
         c.run('unzip /ev/veri/girdi.zip')
         c.run('unzip /ev/yerel.zip')
+        sikisan_zip(c.run)
         c.run('sync')
         c.shutdown()
 
     fat = Fat(usb[1].read())
     yazilan_zip(fat.get('/yerel.zip'))
-    for ad, beklenen in {**KAYNAKLAR, **UYELER}.items():
+    yazilan_zip(fat.get('/sikisan.zip'), TEKRAR, tur=ZIP_DEFLATED)
+    for ad, beklenen in {**KAYNAKLAR, **UYELER, **TEKRAR}.items():
         assert fat.get('/acilan/'+ad) == beklenen
     assert 'eksik.zip' not in fat.directory(fat.root) and 'yanlis.tar' not in fat.directory(fat.root)
     fsck(w, usb[1], 'zip')
-    print('ZIP OK zipfile depolama, deflate, hatalı CRC ve yazmadan önce doğrulama')
+    print('ZIP OK zipfile depolama, sabit Huffman, hatalı CRC ve yazmadan önce doğrulama')
 
 
 if __name__ == '__main__':

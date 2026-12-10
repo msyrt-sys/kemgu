@@ -618,3 +618,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | 19 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
 | Ek 1 | ARM PTR yanıtı AAAA olarak ayrıştırıldı | İki konuk da doğrulanmış PTR yanıtını geçersiz saydı. |
 | Ek 2 | Dosya taşıma çağrısı başarı döndüren boş işlemle değiştirildi | İki GOP kâhini taşımadan sonra dizin satırını yanlış yerde gördü. |
+| Ek 3 | ZIP kipi depolamaya ve ayrı kopyada tekrar penceresi tek bayta döndürüldü | Python `zipfile` farklı yöntemi ve ayrı koşumda büyüyen arşiv üyesini reddetti. |

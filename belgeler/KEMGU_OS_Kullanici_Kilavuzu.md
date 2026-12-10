@@ -1044,6 +1044,15 @@ unzip /ev/veri/girdi.zip
 unzip /ev/yerel.zip
 ```
 
+`zip --deflate` arşivi sabit Huffman ile sıkıştırır. Çalışma
+dizini `/ev/acilan` iken arşivi açarak dosyayı oraya çıkarın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip --deflate /ev/sikisan.zip /ev/veri/tekrar.txt
+unzip /ev/sikisan.zip
+```
+
 ### Dosya ve metin araçları
 
 Örnek dosyalar kâhin imajının `veri` dizinindedir. `sirala -n`
@@ -2200,7 +2209,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
-| `zip` | zip &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64 ve ARM64'te dosyaları ZIP arşivine yazar. |
+| `zip` | zip [--deflate] &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64 ve ARM64'te dosyaları ZIP arşivine yazar. --deflate sabit Huffman ile sıkıştırır. |
 | `unzip` | unzip &lt;arsiv.zip&gt; x86_64 ve ARM64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |

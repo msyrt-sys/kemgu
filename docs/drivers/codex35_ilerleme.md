@@ -297,3 +297,17 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   adının harf biçimi düzeltildi. Taşıma çağrısı atlanınca iki GOP
   kâhini de son dizin satırını reddetti. Günlükler
   `build/dalga35-ek2-kapilar.log` ve `build/dalga35-sabotaj-ek2-*.log`.
+
+## Ek 3. Sabit Huffman ile ZIP sıkıştırma
+
+- `zip --deflate` iki mimaride sabit Huffman ile yazar. ZIP yazıcısı
+  64 bayta kadar önceki dizileri eşleştirir. Gzip yazıcısı mevcut
+  tek bayt uzaklık kuralıyla çalışır.
+- Python `zipfile` arşiv yöntemini, sabit Huffman blok bitlerini,
+  3.840 baytlık tekrarlı üyede boyut düşüşünü ve iki mimaride açılan
+  dosyanın baytlarını doğruladı. Eski gzip yazma kapısı da geçti.
+- İki ARM derleyici kopyasında depolama kipi yöntem denetimini,
+  tek bayt uzaklık ise boyut denetimini düşürdü. İkinci mutasyonun
+  ilk öz derleyici kopyasında yinelenen LLVM tipi C35-001'e işlendi.
+  Kayıtlar `build/dalga35-ek3-kapilar.log`, `build/dalga35-ek3-gzip.log`
+  ve `build/dalga35-sabotaj-ek3-*.log`.

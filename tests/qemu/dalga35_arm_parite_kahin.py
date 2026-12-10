@@ -4,6 +4,7 @@ from pathlib import Path
 import socketserver
 import subprocess
 import threading
+from zipfile import ZIP_DEFLATED
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ArmKabuk, ISTEM
@@ -15,7 +16,7 @@ from dalga12_kahin import fsck
 from dalga35_bag_kahin import LINUX, UZUN, VERI
 from dalga35_bul_kahin import BUL, DOSYALAR
 from dalga35_dns_kahin import CACHE, EKSIK, YOK, DnsSunucu, ek_kayitlar
-from dalga35_zip_kahin import KAYNAKLAR, UYELER, girdi_zip, yazilan_zip
+from dalga35_zip_kahin import KAYNAKLAR, TEKRAR, UYELER, girdi_zip, sikisan_zip, yazilan_zip
 from ext2_meta_kahin import debugfs
 from qemu_arm import komut, qemu_ac
 from surec_imaj import dosyali_fat
@@ -30,6 +31,7 @@ def zip_dene(c):
     c.komut('cat sakli.txt', b'HATA bulunamadi\n')
     c.komut('unzip /ev/veri/girdi.zip', b'')
     c.komut('unzip /ev/yerel.zip', b'')
+    sikisan_zip(c.komut)
 
 
 def bul_dene(c, agac):
@@ -80,7 +82,7 @@ def dosya_imajlari(w):
     iyi, bozuk = girdi_zip()
     esp, fat, ext = (w / ad for ad in ('esp.fat', 'veri.fat', 'ext2.img'))
     dosyali_fat(esp, {})
-    dosyali_fat(fat, {'veri': {**KAYNAKLAR, 'girdi.zip': iyi, 'crc.zip': bozuk}})
+    dosyali_fat(fat, {'veri': {**KAYNAKLAR, **TEKRAR, 'girdi.zip': iyi, 'crc.zip': bozuk}})
     agac = w / 'agac'
     for ad, veri in {**DOSYALAR, 'alt/veri.txt': VERI}.items():
         yol = agac / ad
@@ -134,7 +136,8 @@ def kos(w, cekirdek, kipler):
     if 'zip' in kipler:
         bolum = Fat(veri.read())
         yazilan_zip(bolum.get('/yerel.zip'))
-        for ad, beklenen in {**KAYNAKLAR, **UYELER}.items():
+        yazilan_zip(bolum.get('/sikisan.zip'), TEKRAR, tur=ZIP_DEFLATED)
+        for ad, beklenen in {**KAYNAKLAR, **UYELER, **TEKRAR}.items():
             assert bolum.get('/acilan/' + ad) == beklenen, ad
         fsck(w, veri, 'arm-parite35')
     if 'bag' in kipler:

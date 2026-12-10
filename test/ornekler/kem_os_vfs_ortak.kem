@@ -2437,7 +2437,12 @@ işlev kd_zip_komut(d: &değişken KabukDisk,arg: metin,cikar: mantıksal) -> so
         eğer değil kd_arsiv_sonek(arg,".zip") { ver hata("unzip <arsiv.zip>"); }
         ver kd_arsiv(d,metin_birlestir("ac ",arg));
     }
-    eğer değil kd_arsiv_sonek(kd_bas(arg,kd_bosluk(arg)),".zip") { ver hata("zip <arsiv.zip> <kaynak> ..."); }
+    değişken sikistir: mantıksal=bm_esit(kd_bas(arg,kd_bosluk(arg)),"--deflate");
+    eğer sikistir { arg=metin_kirp(kd_kalan(arg,kd_bosluk(arg))); }
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken hedef: metin=kd_bas(arg,ayr);
+    eğer değil kd_arsiv_sonek(hedef,".zip") { ver hata("zip <arsiv.zip> <kaynak> ..."); }
+    eğer sikistir { arg=metin_birlestir(hedef,metin_birlestir(" --deflate ",kd_kalan(arg,ayr))); }
     ver kd_arsiv_olustur(d,arg);
 }
 

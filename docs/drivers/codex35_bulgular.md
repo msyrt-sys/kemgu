@@ -58,3 +58,18 @@ listesindeki serbest blokları çıkarır.
 | --- | ---: | ---: | ---: |
 | C | 1.398.336 → 1.398.336 | 0 | 32.792 |
 | Öz derleyici | 1.529.568 → 1.529.568 | 0 | 32.792 |
+
+## C35-001. İki modülden gelen aynı adlı yapı LLVM IR'de yineleniyor
+
+Üretim PNG modülü ile ZIP mutasyon kopyası aynı yapı adlarına sahip
+iki gzip modülü yükledi. Öz derleyicinin IR çıktısında `%GzBit` iki kez
+tanımlanınca Clang `redefinition of type` verdi. Mutasyon kopyasında
+tip adları ayrıldı ve beklenen QEMU kâhin reddi alındı.
+
+En küçük yerel örnek `build/d35mutzip/{a,b,ornek}.kem` altındadır.
+Her modül `genel yapı Kesit { genel x: tam32; }` tanımlar. `a` ve `b`
+sırasıyla `ilk` ve `son` ile `Kesit {x:11}` ve `Kesit {x:31}` döndürür.
+`ornek.kem` iki işlevi içe alır ve `ilk().x+son().x` değerini döndürür.
+`build/kemgu --llvm build/d35mutzip/ornek.kem` bir `%Kesit` üretir.
+`build/codegen --llvm build/d35mutzip/ornek.kem` iki `%Kesit` üretir.
+Clang ikinci `%Kesit` tanımını reddeder.

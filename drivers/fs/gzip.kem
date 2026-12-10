@@ -316,18 +316,21 @@ işlev gz_yaz_bit(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam3
         s.adet=s.adet+1; s.bekle=s.bekle>>8; s.bit=s.bit-8;
     }
 }
+işlev gz_yaz_ters(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,kod: tam32,n: tam32) {
+    değişken ters: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i<n { ters=(ters<<1)|(kod&1); kod=kod>>1; i=i+1; }
+    gz_yaz_bit(s,yaz,ters,n);
+}
 işlev gz_yaz_sabit(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,k: tam32) {
     değişken kod: tam32 = k+48;
     değişken n: tam32 = 8;
     eğer k>=280 { kod=k-88; }
     değilse eğer k>=256 { kod=k-256; n=7; }
     değilse eğer k>=144 { kod=k+256; n=9; }
-    değişken ters: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i<n { ters=(ters<<1)|(kod&1); kod=kod>>1; i=i+1; }
-    gz_yaz_bit(s,yaz,ters,n);
+    gz_yaz_ters(s,yaz,kod,n);
 }
-işlev gz_yaz_yinele(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,n: tam32) {
+işlev gz_yaz_yinele(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> tam32,n: tam32,uzak: tam32) {
     değişken k: tam32 = 257;
     değişken taban: tam32 = 3;
     değişken ek: tam32 = 0;
@@ -338,33 +341,52 @@ işlev gz_yaz_yinele(s: &değişken GzYazici,yaz: işlev(tam64,tam32,tam32) -> t
     eğer n==258 { k=285; ek=0; taban=258; }
     gz_yaz_sabit(s,yaz,k);
     gz_yaz_bit(s,yaz,n-taban,ek);
-    gz_yaz_bit(s,yaz,0,5);
+    k=0; taban=1; ek=0;
+    iken uzak>=taban+(1<<ek) {
+        taban=taban+(1<<ek); k=k+1;
+        eğer k>=4 { ek=(k-2)/2; }
+    }
+    gz_yaz_ters(s,yaz,k,5);
+    gz_yaz_bit(s,yaz,uzak-taban,ek);
 }
 
 genel işlev deflate_yaz_sinir(n: tam32) -> tam32 { ver (9*n+17)/8; }
 genel işlev gzip_yaz_sinir(n: tam32) -> tam32 { ver 18+deflate_yaz_sinir(n); }
 
 işlev gz_yaz_govde(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
-                    yaz: işlev(tam64,tam32,tam32) -> tam32,bas: tam32) -> DeflateCikti {
+                    yaz: işlev(tam64,tam32,tam32) -> tam32,bas: tam32,pencere: tam32) -> DeflateCikti {
     değişken s: GzYazici = GzYazici {yer:cikis,adet:bas,bekle:0,bit:0};
     gz_yaz_bit(&değişken s,yaz,3,3);
     değişken crc: tam64 = 4294967295;
     değişken i: tam32 = 0;
-    değişken onceki: tam32 = -1;
     iken i<n {
         değişken x: tam32 = oku(giris,i);
         değişken adet: tam32 = 1;
-        eğer x==onceki {
-            iken adet<258 ve i+adet<n ve oku(giris,i+adet)==x { adet=adet+1; }
+        değişken uzak: tam32 = 1;
+        değişken tavan: tam32=n-i;
+        eğer tavan>258 { tavan=258; }
+        // Yakın eşleşmeler çıktı sınırını korur. Eşit boyda en yakın adayı kullan.
+        değişken aday: tam32=1;
+        iken tavan>=3 ve aday<=pencere ve aday<=i ve adet<tavan {
+            eğer oku(giris,i-aday)==x {
+                değişken uzun: tam32=1;
+                iken uzun<tavan ve oku(giris,i+uzun)==oku(giris,i+uzun-aday) { uzun=uzun+1; }
+                eğer uzun>adet { adet=uzun; uzak=aday; }
+            }
+            aday=aday+1;
         }
-        eğer adet>=3 { gz_yaz_yinele(&değişken s,yaz,adet); }
+        eğer adet>=3 { gz_yaz_yinele(&değişken s,yaz,adet,uzak); }
         değilse {
             adet=1;
             gz_yaz_sabit(&değişken s,yaz,x);
         }
         değişken q: tam32 = 0;
-        iken q<adet { crc=crc32_adim(crc,x); q=q+1; }
-        i=i+adet; onceki=x;
+        iken q<adet {
+            değişken v: tam32=x;
+            eğer uzak!=1 { v=oku(giris,i+q); }
+            crc=crc32_adim(crc,v); q=q+1;
+        }
+        i=i+adet;
     }
     gz_yaz_sabit(&değişken s,yaz,256);
     eğer s.bit>0 { gz_yaz_bit(&değişken s,yaz,0,8-s.bit); }
@@ -374,7 +396,7 @@ işlev gz_yaz_govde(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,ciki
 genel işlev deflate_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
                         yaz: işlev(tam64,tam32,tam32) -> tam32,sinir: tam32) -> sonuç<DeflateCikti,metin> {
     eğer n<0 veya n>8388608 veya sinir<deflate_yaz_sinir(n) { ver hata("deflate cikti siniri"); }
-    ver tamam(gz_yaz_govde(giris,oku,n,cikis,yaz,0));
+    ver tamam(gz_yaz_govde(giris,oku,n,cikis,yaz,0,64));
 }
 
 genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,cikis: tam64,
@@ -383,7 +405,7 @@ genel işlev gzip_yaz(giris: tam64,oku: işlev(tam64,tam32) -> tam32,n: tam32,ci
     değişken j: tam32 = 0;
     iken j<10 { yaz(cikis,j,0); j=j+1; }
     yaz(cikis,0,31); yaz(cikis,1,139); yaz(cikis,2,8); yaz(cikis,9,255);
-    değişken g: DeflateCikti=gz_yaz_govde(giris,oku,n,cikis,yaz,10);
+    değişken g: DeflateCikti=gz_yaz_govde(giris,oku,n,cikis,yaz,10,1);
     değişken crc: tam64=g.crc;
     j=0;
     iken j<4 {
