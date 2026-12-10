@@ -2059,7 +2059,7 @@ işlev kd_iz_yaz() { güvensiz {
     değişken p: tam64=kiz_taban;
     değişken n: tam64=kiz_adet;
     değişken kayip: tam64=kiz_kayip;
-    kiz_kur(0,0);
+    kiz_kur(0,0,0,0);
     değişken i: tam64=0;
     iken i<n {
         değişken k: tam64=p+i*KIZ_KAYIT;
@@ -7157,7 +7157,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer taban==0 { ver hata("iz bellek"); }
         eşleş ks_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,doğru,1) {
             hata(e)=>{ güvensiz { free(taban olarak *tam8); } ver hata(e); }
-            tamam(v)=>{ kiz_kur(ks_pid(p.beklenen),taban); ver tamam(v); }
+            tamam(v)=>{ güvensiz {
+                    kiz_kur(ks_pid(p.beklenen),taban,((&kxs_pid) olarak *tam64) olarak tam64,
+                        ((&kxs_etkin_kayit) olarak *tam64) olarak tam64);
+                } ver tamam(v); }
         }
     }
     eğer bm_esit(cmd,"bicimle") {

@@ -170,3 +170,16 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   satırı ve kaydedilen 8.183 baytı doğruladı. Lint, T045 ve
   derleme ölçümü geçti. Kayıtlar `build/d34-10-lint.log` ve
   `build/d34-10-olcum.log`.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` (`448a5bd3`),
+  21 dk 24 sn, `rc=2`. Süreç bileşeni olmadan birleştirilen x86
+  çekirdeklerinde izleyici iki süreç sembolüne erişiyordu. İlk
+  koşumun raporunda 240 kapı vardı. Ham kayıtlar `build/d34-ara10.log`
+  ve `build/d34-ara10-zaman_raporu.txt`.
+- Süreç alanlarının adreslerini yalnız kabuk iz başlatırken bağlar.
+  SMP'nin ayrı syscall yolu da aynı kayıt biçimini kullanır.
+  Yalıtık hazırlıkta tip kapısı 392/417 geçti, 25 muaf ve sıfır kırmızı
+  vardı. UEFI ve iki iz kâhini doğrulandı. Tanılar arşivlendikten sonra
+  disk sayacı tekrar sıfırdı.
