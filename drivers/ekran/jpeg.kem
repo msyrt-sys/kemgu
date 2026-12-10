@@ -1,0 +1,341 @@
+// Temel JPEG: tek, bileşenleri iç içe tarama, Huffman, 8 bit DQT ve IDCT.
+kullan drivers::ortak::bayt::{ oku_u8, bayt_sifir, imza_esit };
+kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, TARAMA_DOSYA_SINIR, TARAMA_PIKSEL_SINIR };
+
+yapı JpKod { bas: tam32; enaz: Dizi<tam32>; adet: Dizi<tam32>; kayma: Dizi<tam32>; }
+yapı JpBilesen {
+    kimlik: tam32; h: tam32; v: tam32; q: tam32; dc: tam32; ac: tam32; once: tam32;
+    satir: tam32; gen: tam32; yuk: tam32; duzlem: Dizi<dtam8>;
+}
+yapı JpDosya {
+    veri: Dizi<dtam8>; ofset: tam32; gen: tam32; yuk: tam32; h: tam32; v: tam32; tekrar: tam32;
+    rgb: mantıksal; baslat: mantıksal;
+    bilesen: Dizi<JpBilesen>; tarama: Dizi<tam32>; quant: Dizi<Dizi<tam32>>; kod: Dizi<JpKod>;
+    zig: Dizi<tam32>; katsayi: Dizi<tam32>; ara: Dizi<tam64>; matris: Dizi<tam32>;
+}
+yapı JpBit { yer: tam32; kalan: tam32; bayt: tam32; }
+
+genel işlev jpeg_imza(b: Dizi<dtam8>) -> mantıksal { ver dizi_boyut(b)>=2 ve oku_u8(b,0)==255 ve oku_u8(b,1)==216; }
+işlev jp_be(b: Dizi<dtam8>,o: tam32) -> tam32 { ver (oku_u8(b,o)<<8)|oku_u8(b,o+1); }
+
+işlev jp_im(b: Dizi<dtam8>,s: &değişken JpBit) -> tam32 {
+    değişken n: tam32=dizi_boyut(b);
+    eğer s.yer>=n veya oku_u8(b,s.yer)!=255 { ver -1; }
+    iken s.yer<n ve oku_u8(b,s.yer)==255 { s.yer=s.yer+1; }
+    eğer s.yer>=n { ver -1; }
+    değişken tur: tam32=oku_u8(b,s.yer); s.yer=s.yer+1; s.kalan=0; ver tur;
+}
+işlev jp_bit(b: Dizi<dtam8>,s: &değişken JpBit,n: tam32) -> tam32 {
+    değişken r: tam32=0;
+    iken n>0 {
+        eğer s.kalan==0 {
+            eğer s.yer>=dizi_boyut(b) { ver -1; }
+            s.bayt=oku_u8(b,s.yer); s.yer=s.yer+1;
+            eğer s.bayt==255 {
+                eğer s.yer>=dizi_boyut(b) veya oku_u8(b,s.yer)!=0 { ver -1; }
+                s.yer=s.yer+1;
+            }
+            s.kalan=8;
+        }
+        s.kalan=s.kalan-1;
+        r=(r<<1)|((s.bayt>>s.kalan)&1); n=n-1;
+    }
+    ver r;
+}
+işlev jp_simge(j: &JpDosya,s: &değişken JpBit,k: JpKod) -> tam32 {
+    değişken kod: tam32=0; değişken i: tam32=0;
+    iken i<16 {
+        değişken b: tam32=jp_bit(j.veri,s,1);
+        eğer b<0 { ver -1; }
+        kod=(kod<<1)|b;
+        değişken fark: tam32=kod-dizi_al(k.enaz,i);
+        eğer fark>=0 ve fark<dizi_al(k.adet,i) { ver oku_u8(j.veri,k.bas+dizi_al(k.kayma,i)+fark); }
+        i=i+1;
+    }
+    ver -1;
+}
+işlev jp_deger(j: &JpDosya,s: &değişken JpBit,n: tam32) -> tam32 {
+    eğer n==0 { ver 0; }
+    değişken r: tam32=jp_bit(j.veri,s,n);
+    eğer r<0 { ver -32768; }
+    eğer r<(1<<(n-1)) { r=r+1-(1<<n); }
+    ver r;
+}
+işlev jp_dht(j: &değişken JpDosya,o: tam32,son: tam32) -> mantıksal {
+    iken o<son {
+        eğer son-o<17 { ver yanlış; }
+        değişken tur: tam32=oku_u8(j.veri,o);
+        eğer (tur&0xec)!=0 { ver yanlış; }
+        değişken k: JpKod=JpKod {bas:o+17,enaz:[],adet:[],kayma:[]};
+        değişken kod: tam32=0; değişken i: tam32=0; değişken toplam: tam32=0;
+        iken i<16 {
+            değişken n: tam32=oku_u8(j.veri,o+1+i);
+            eğer kod+n>1<<(i+1) { ver yanlış; }
+            dizi_ekle(k.enaz,kod); dizi_ekle(k.adet,n); dizi_ekle(k.kayma,toplam);
+            toplam=toplam+n; kod=(kod+n)<<1; i=i+1;
+        }
+        eğer toplam<1 veya toplam>256 veya toplam>son-k.bas { ver yanlış; }
+        dizi_yaz(j.kod,(tur>>4)*4+(tur&3),k);
+        o=k.bas+toplam;
+    }
+    ver doğru;
+}
+işlev jp_dqt(j: &değişken JpDosya,o: tam32,son: tam32) -> mantıksal {
+    iken o<son {
+        eğer son-o<65 { ver yanlış; }
+        değişken t: tam32=oku_u8(j.veri,o);
+        eğer t>3 { ver yanlış; }
+        değişken q: Dizi<tam32> = dizi_olustur(64);
+        değişken i: tam32=0;
+        iken i<64 {
+            değişken k: tam32=oku_u8(j.veri,o+1+i);
+            eğer k==0 { ver yanlış; }
+            dizi_ekle(q,k); i=i+1;
+        }
+        dizi_yaz(j.quant,t,q); o=o+65;
+    }
+    ver doğru;
+}
+işlev jp_bilesen_no(j: &JpDosya,kimlik: tam32) -> tam32 {
+    değişken i: tam32=0;
+    için c: j.bilesen { eğer c.kimlik==kimlik { ver i; } i=i+1; }
+    ver -1;
+}
+işlev jp_sof(j: &değişken JpDosya,o: tam32,son: tam32) -> mantıksal {
+    eğer son-o<6 veya j.baslat veya oku_u8(j.veri,o)!=8 { ver yanlış; }
+    j.yuk=jp_be(j.veri,o+1); j.gen=jp_be(j.veri,o+3);
+    değişken n: tam32=oku_u8(j.veri,o+5);
+    eğer (n!=1 ve n!=3) veya son-o!=6+3*n veya j.gen<1 veya j.yuk<1 veya j.gen>4096 veya j.yuk>4096
+        veya (j.gen olarak tam64)*(j.yuk olarak tam64)>TARAMA_PIKSEL_SINIR { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken yer: tam32=o+6+3*i;
+        değişken id: tam32=oku_u8(j.veri,yer);
+        değişken h: tam32=oku_u8(j.veri,yer+1)>>4; değişken v: tam32=oku_u8(j.veri,yer+1)&15;
+        değişken q: tam32=oku_u8(j.veri,yer+2);
+        eğer jp_bilesen_no(j,id)>=0 veya h<1 veya h>2 veya v<1 veya v>2 veya q>3 { ver yanlış; }
+        eğer h>j.h { j.h=h; } eğer v>j.v { j.v=v; }
+        dizi_ekle(j.bilesen,JpBilesen {kimlik:id,h:h,v:v,q:q,dc:0,ac:0,once:0,satir:0,gen:0,yuk:0,duzlem:[]});
+        i=i+1;
+    }
+    eğer n==1 ve (j.h!=1 veya j.v!=1) { ver yanlış; }
+    j.baslat=doğru; ver doğru;
+}
+işlev jp_sos(j: &değişken JpDosya,o: tam32,son: tam32) -> mantıksal {
+    eğer değil j.baslat veya o>=son { ver yanlış; }
+    değişken n: tam32=oku_u8(j.veri,o);
+    eğer n!=dizi_boyut(j.bilesen) veya son-o!=4+2*n { ver yanlış; }
+    eğer oku_u8(j.veri,son-3)!=0 veya oku_u8(j.veri,son-2)!=63 veya oku_u8(j.veri,son-1)!=0 { ver yanlış; }
+    değişken mask: tam32=0; değişken i: tam32=0;
+    iken i<n {
+        değişken idx: tam32=jp_bilesen_no(j,oku_u8(j.veri,o+1+2*i));
+        değişken t: tam32=oku_u8(j.veri,o+2+2*i);
+        eğer idx<0 veya (mask&(1<<idx))!=0 veya (t&0xcc)!=0 { ver yanlış; }
+        mask=mask|(1<<idx);
+        değişken c: JpBilesen=dizi_al(j.bilesen,idx); c.dc=t>>4; c.ac=4+(t&15);
+        değişken kd: JpKod=dizi_al(j.kod,c.dc); değişken ka: JpKod=dizi_al(j.kod,c.ac);
+        eğer kd.bas<0 veya ka.bas<0 veya dizi_boyut(dizi_al(j.quant,c.q))!=64 { ver yanlış; }
+        c.gen=(j.gen*c.h+j.h-1)/j.h; c.yuk=(j.yuk*c.v+j.v-1)/j.v;
+        c.satir=((j.gen+8*j.h-1)/(8*j.h))*8*c.h;
+        değişken ys: tam32=((j.yuk+8*j.v-1)/(8*j.v))*8*c.v;
+        c.duzlem=bayt_sifir(c.satir*ys);
+        dizi_ekle(j.tarama,idx); dizi_yaz(j.bilesen,idx,c); i=i+1;
+    }
+    ver doğru;
+}
+işlev jp_baslik(j: &değişken JpDosya) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=dizi_boyut(j.veri);
+    değişken s: JpBit=JpBit {yer:2,kalan:0,bayt:0};
+    iken s.yer<n {
+        değişken t: tam32=jp_im(j.veri,&değişken s);
+        eğer t<192 veya t==216 veya t==217 veya (t>=208 ve t<=215) veya n-s.yer<2 { ver hata("JPEG isaretci"); }
+        değişken boy: tam32=jp_be(j.veri,s.yer);
+        eğer boy<2 veya boy>n-s.yer { ver hata("JPEG kisa parca"); }
+        değişken o: tam32=s.yer+2; değişken son: tam32=s.yer+boy; s.yer=son;
+        eşleş t {
+            192=>{ eğer değil jp_sof(j,o,son) { ver hata("JPEG kare"); } }
+            194=>{ ver hata("ilerlemeli JPEG"); }
+            196=>{ eğer değil jp_dht(j,o,son) { ver hata("JPEG Huffman"); } }
+            219=>{ eğer değil jp_dqt(j,o,son) { ver hata("JPEG nicemleme"); } }
+            221=>{ eğer boy!=4 { ver hata("JPEG yineleme"); } j.tekrar=jp_be(j.veri,o); }
+            238=>{ eğer boy>=14 ve imza_esit(j.veri,o,"Adobe") { j.rgb=oku_u8(j.veri,o+11)==0; } }
+            218=>{ eğer değil jp_sos(j,o,son) { ver hata("JPEG tarama"); } j.ofset=son; ver tamam(doğru); }
+            _=>{ eğer t<224 ve t!=254 { ver hata("JPEG kodlama"); } }
+        }
+    }
+    ver hata("JPEG tarama eksik");
+}
+
+işlev jp_kirp(n: tam32) -> tam32 {
+    eğer n<0 { ver 0; } eğer n>255 { ver 255; } ver n;
+}
+işlev jp_idct(j: &JpDosya,c: JpBilesen,x: tam32,y: tam32,sabit_blok: mantıksal) {
+    değişken v: tam32=0;
+    eğer değil sabit_blok {
+        iken v<8 {
+            değişken i: tam32=0;
+            iken i<8 {
+                değişken u: tam32=0; değişken toplam: tam64=0;
+                iken u<8 {
+                    toplam=toplam+(dizi_al(j.katsayi,8*v+u) olarak tam64)*(dizi_al(j.matris,8*i+u) olarak tam64);
+                    u=u+1;
+                }
+                dizi_yaz(j.ara,8*v+i,toplam); i=i+1;
+            }
+            v=v+1;
+        }
+    }
+    değişken dc: tam32=jp_kirp(128+((dizi_al(j.katsayi,0)+4)>>3));
+    değişken t: tam32=0;
+    iken t<8 {
+        değişken i: tam32=0;
+        iken i<8 {
+            değişken renk: tam32=dc;
+            eğer değil sabit_blok {
+                değişken toplam: tam64=0; v=0;
+                iken v<8 { toplam=toplam+dizi_al(j.ara,8*v+i)*(dizi_al(j.matris,8*t+v) olarak tam64); v=v+1; }
+                renk=jp_kirp(128+(((toplam+134217728)>>28) olarak tam32));
+            }
+            dizi_yaz(c.duzlem,(y+t)*c.satir+x+i,renk olarak dtam8); i=i+1;
+        }
+        t=t+1;
+    }
+}
+işlev jp_blok(j: &değişken JpDosya,s: &değişken JpBit,c: &değişken JpBilesen,x: tam32,y: tam32) -> mantıksal {
+    değişken dt: JpKod=dizi_al(j.kod,c.dc); değişken at: JpKod=dizi_al(j.kod,c.ac);
+    değişken qt: Dizi<tam32> = dizi_al(j.quant,c.q);
+    değişken n: tam32=jp_simge(j,s,dt);
+    eğer n<0 veya n>11 { ver yanlış; }
+    değişken dc: tam32=jp_deger(j,s,n);
+    eğer dc== -32768 { ver yanlış; }
+    c.once=c.once+dc;
+    eğer c.once< -2048 veya c.once>2047 { ver yanlış; }
+    dizi_yaz(j.katsayi,0,c.once*dizi_al(qt,0));
+    değişken i: tam32=1;
+    iken i<64 { dizi_yaz(j.katsayi,i,0); i=i+1; }
+    değişken sabit_blok: mantıksal=doğru;
+    i=1;
+    iken i<64 {
+        değişken k: tam32=jp_simge(j,s,at);
+        eğer k<0 { ver yanlış; }
+        eğer k==0 { i=64; }
+        değilse eğer k==240 {
+            i=i+16; eğer i>64 { ver yanlış; }
+        } değilse {
+            i=i+(k>>4); n=k&15;
+            eğer i>=64 veya n<1 veya n>10 { ver yanlış; }
+            değişken r: tam32=jp_deger(j,s,n);
+            eğer r== -32768 { ver yanlış; }
+            dizi_yaz(j.katsayi,dizi_al(j.zig,i),r*dizi_al(qt,i)); sabit_blok=yanlış; i=i+1;
+        }
+    }
+    jp_idct(j,*c,x,y,sabit_blok); ver doğru;
+}
+işlev jp_tara(j: &değişken JpDosya) -> mantıksal {
+    değişken s: JpBit=JpBit {yer:j.ofset,kalan:0,bayt:0};
+    değişken sayac: tam32=0; değişken isaret: tam32=0; değişken y: tam32=0;
+    iken y<j.yuk {
+        değişken x: tam32=0;
+        iken x<j.gen {
+            eğer j.tekrar>0 ve sayac==j.tekrar {
+                eğer jp_im(j.veri,&değişken s)!=208+isaret { ver yanlış; }
+                isaret=(isaret+1)&7; sayac=0;
+                için idx: j.tarama {
+                    değişken c: JpBilesen=dizi_al(j.bilesen,idx); c.once=0; dizi_yaz(j.bilesen,idx,c);
+                }
+            }
+            için idx: j.tarama {
+                değişken c: JpBilesen=dizi_al(j.bilesen,idx);
+                değişken v: tam32=0;
+                iken v<c.v {
+                    değişken h: tam32=0;
+                    iken h<c.h {
+                        eğer değil jp_blok(j,&değişken s,&değişken c,x*c.h/j.h+h*8,y*c.v/j.v+v*8) { ver yanlış; }
+                        h=h+1;
+                    }
+                    v=v+1;
+                }
+                dizi_yaz(j.bilesen,idx,c);
+            }
+            x=x+8*j.h; sayac=sayac+1;
+        }
+        y=y+8*j.v;
+    }
+    ver jp_im(j.veri,&değişken s)==217;
+}
+
+işlev jp_yakin(i: tam32,yer: tam32,n: tam32) -> tam32 {
+    eğer (i&1)==0 { eğer yer>0 { ver yer-1; } }
+    değilse eğer yer+1<n { ver yer+1; }
+    ver yer;
+}
+işlev jp_ornek(j: &JpDosya,c: JpBilesen,x: tam32,y: tam32) -> tam32 {
+    değişken a: tam32=x*c.h/j.h; değişken b: tam32=y*c.v/j.v;
+    değişken temel: tam32=oku_u8(c.duzlem,b*c.satir+a);
+    eğer c.h==j.h ve c.v==j.v { ver temel; }
+    değişken ax: tam32=a; değişken by: tam32=b;
+    eğer c.h!=j.h { ax=jp_yakin(x,a,c.gen); }
+    eğer c.v!=j.v { by=jp_yakin(y,b,c.yuk); }
+    değişken yatay: tam32=3*temel+oku_u8(c.duzlem,b*c.satir+ax);
+    değişken diger: tam32=3*oku_u8(c.duzlem,by*c.satir+a)+oku_u8(c.duzlem,by*c.satir+ax);
+    ver (3*yatay+diger+8)>>4;
+}
+işlev jp_renk(y: tam32,cb: tam32,cr: tam32) -> tam32 {
+    değişken r: tam32=jp_kirp(y+((91881*(cr-128)+32768)>>16));
+    değişken g: tam32=jp_kirp(y+((-22554*(cb-128)-46802*(cr-128)+32768)>>16));
+    değişken b: tam32=jp_kirp(y+((116130*(cb-128)+32768)>>16));
+    ver (r<<16)|(g<<8)|b;
+}
+işlev jp_birlestir(j: &JpDosya,r: Tarama) {
+    değişken a: JpBilesen=dizi_al(j.bilesen,0);
+    değişken b: JpBilesen=a; değişken c: JpBilesen=a;
+    değişken rgb: mantıksal=j.rgb veya (a.kimlik==82 ve dizi_boyut(j.bilesen)==3);
+    değişken renkli: mantıksal=dizi_boyut(j.bilesen)==3;
+    eğer renkli { b=dizi_al(j.bilesen,1); c=dizi_al(j.bilesen,2); }
+    değişken y: tam32=0;
+    iken y<j.yuk {
+        değişken x: tam32=0;
+        iken x<j.gen {
+            değişken i: tam32=jp_ornek(j,a,x,y);
+            değişken v: tam32=(i<<16)|(i<<8)|i;
+            eğer renkli {
+                değişken g: tam32=jp_ornek(j,b,x,y); değişken m: tam32=jp_ornek(j,c,x,y);
+                eğer rgb { v=(i<<16)|(g<<8)|m; } değilse { v=jp_renk(i,g,m); }
+            }
+            tarama_yaz(r,x,y,v); x=x+1;
+        }
+        y=y+1;
+    }
+}
+
+genel işlev jpeg_coz(b: Dizi<dtam8>) -> sonuç<Tarama,metin> {
+    eğer dizi_boyut(b)>TARAMA_DOSYA_SINIR { ver hata("dosya boyutu"); }
+    eğer değil jpeg_imza(b) { ver hata("imza"); }
+    değişken j: JpDosya=JpDosya {veri:b,ofset:0,gen:0,yuk:0,h:0,v:0,tekrar:0,rgb:yanlış,baslat:yanlış,
+        bilesen:[],tarama:[],quant:[],kod:[],zig:[],katsayi:[],ara:[],matris:[]};
+    değişken i: tam32=0;
+    iken i<8 {
+        dizi_ekle(j.kod,JpKod {bas:-1,enaz:[],adet:[],kayma:[]});
+        eğer i<4 { değişken tablo: Dizi<tam32> = []; dizi_ekle(j.quant,tablo); }
+        i=i+1;
+    }
+    // Zigzag sırası, 8x8 frekans düzlemini çaprazlardan tarar.
+    j.zig=[0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,
+        35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
+    // Python: round(8192*cos((2*x+1)*u*pi/16)/(sqrt(2) if u==0 else 1)).
+    j.matris=[5793,8035,7568,6811,5793,4551,3135,1598,
+        5793,6811,3135,-1598,-5793,-8035,-7568,-4551,
+        5793,4551,-3135,-8035,-5793,1598,7568,6811,
+        5793,1598,-7568,-4551,5793,6811,-3135,-8035,
+        5793,-1598,-7568,4551,5793,-6811,-3135,8035,
+        5793,-4551,-3135,8035,-5793,-1598,7568,-6811,
+        5793,-6811,3135,1598,-5793,8035,-7568,4551,
+        5793,-8035,7568,-6811,5793,-4551,3135,-1598];
+    i=0; iken i<64 { dizi_ekle(j.katsayi,0); dizi_ekle(j.ara,0); i=i+1; }
+    eşleş jp_baslik(&değişken j) { hata(e)=>{ ver hata(e); } tamam(v)=>{} }
+    eğer değil jp_tara(&değişken j) { ver hata("JPEG bit akisi"); }
+    eşleş tarama_bos(j.gen,j.yuk,0) {
+        hata(e)=>{ ver hata(e); }
+        tamam(r)=>{ jp_birlestir(&j,r); ver tamam(r); }
+    }
+}

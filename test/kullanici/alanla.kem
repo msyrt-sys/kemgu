@@ -1,0 +1,147 @@
+// İki küçük alan işlemi: yazdırma veya bir sütunu biriktirip sonda yazdırma.
+yapı AlEmir { sutun: tam32; toplam: mantıksal; }
+yapı AlAlan { bas: tam64; boy: tam64; }
+sabit AL_OLCEK: tam64=1000000;
+sabit AL_UST: tam64=9000000000000000000;
+
+işlev al_rakam(c: tam32) -> mantıksal { ver c>=48 ve c<=57; }
+işlev al_bos(c: tam32) -> mantıksal { ver c==32 veya c==9; }
+işlev al_ad(c: tam32) -> mantıksal { ver (c>=65 ve c<=90) veya (c>=97 ve c<=122) veya c==95; }
+işlev al_bayt(s: metin,i: tam32) -> tam32 { ver (metin_bayt(s,i) olarak tam32)&255; }
+işlev al_yalin(s: metin) -> metin {
+    değişken v: metin=""; değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        eğer değil al_bos(al_bayt(s,i)) { v=metin_birlestir(v,metin_kes(s,i,1)); }
+        i=i+1;
+    }
+    ver v;
+}
+işlev al_is(s: metin) -> seçimlik<AlEmir> {
+    eğer metin_uzunluk(s)>256 { ver hiç; }
+    değişken v: metin=al_yalin(s);
+    değişken n: tam32=metin_uzunluk(v);
+    eğer n<9 veya al_bayt(v,0)!=123 { ver hiç; }
+    değişken toplama: mantıksal=değil kag_esit(metin_kes(v,1,6),"print$");
+    değişken i: tam32=6;
+    değişken ad: metin="";
+    eğer toplama {
+        i=1;
+        eğer değil al_ad(al_bayt(v,i)) { ver hiç; }
+        iken i<n ve (al_ad(al_bayt(v,i)) veya al_rakam(al_bayt(v,i))) { i=i+1; }
+        ad=metin_kes(v,1,i-1);
+        eğer i+3>=n veya değil kag_esit(metin_kes(v,i,3),"+=$") { ver hiç; }
+        i=i+2;
+    }
+    değişken bas: tam32=i+1; i=bas;
+    iken i<n ve al_rakam(al_bayt(v,i)) { i=i+1; }
+    eğer i==bas veya i>=n veya al_bayt(v,i)!=125 { ver hiç; }
+    değişken k: tam64=kag_sayi(metin_kes(v,bas,i-bas),1024);
+    eğer k<0 { ver hiç; }
+    eğer toplama {
+        değişken son: metin=metin_birlestir(metin_birlestir("}END{print",ad),"}");
+        eğer değil kag_esit(metin_kes(v,i,n-i),son) { ver hiç; }
+    } değilse eğer i!=n-1 { ver hiç; }
+    ver değer(AlEmir {sutun:k olarak tam32,toplam:toplama});
+}
+işlev al_alan(p: tam64,n: tam64,k: tam32,ayirac: tam32) -> AlAlan {
+    eğer k==0 { ver AlAlan {bas:p,boy:n}; }
+    değişken i: tam64=0; değişken no: tam32=1;
+    iken no<=k ve i<=n {
+        eğer ayirac==32 { iken i<n ve al_bos(sis_bayt_al(p+i)) { i=i+1; } }
+        değişken bas: tam64=i;
+        iken i<n ve sis_bayt_al(p+i)!=ayirac ve (ayirac!=32 veya değil al_bos(sis_bayt_al(p+i))) {
+            i=i+1;
+        }
+        eğer no==k { ver AlAlan {bas:p+bas,boy:i-bas}; }
+        i=i+1; no=no+1;
+    }
+    ver AlAlan {bas:p+n,boy:0};
+}
+işlev al_sayi(a: AlAlan) -> sonuç<tam64,metin> {
+    değişken i: tam64=0;
+    iken i<a.boy ve al_bos(sis_bayt_al(a.bas+i)) { i=i+1; }
+    değişken eksi: mantıksal=i<a.boy ve sis_bayt_al(a.bas+i)==45;
+    eğer i<a.boy ve (eksi veya sis_bayt_al(a.bas+i)==43) { i=i+1; }
+    değişken v: tam64=0;
+    iken i<a.boy ve al_rakam(sis_bayt_al(a.bas+i)) {
+        v=v*10+((sis_bayt_al(a.bas+i)-48) olarak tam64); i=i+1;
+        eğer v>=AL_UST/AL_OLCEK { ver hata("HATA alanla sayi siniri"); }
+    }
+    v=v*AL_OLCEK;
+    eğer i<a.boy ve sis_bayt_al(a.bas+i)==46 {
+        i=i+1;
+        değişken on: tam64=AL_OLCEK/10;
+        iken i<a.boy ve on>0 ve al_rakam(sis_bayt_al(a.bas+i)) {
+            v=v+on*((sis_bayt_al(a.bas+i)-48) olarak tam64); on=on/10; i=i+1;
+        }
+    }
+    eğer eksi { v= -v; }
+    ver tamam(v);
+}
+işlev al_toplam_yaz(v: tam64) -> mantıksal {
+    eğer v<0 { eğer değil mt_bayt_yaz(45) { ver yanlış; } v= -v; }
+    eğer değil mt_yaz(tam_metin(v/AL_OLCEK)) { ver yanlış; }
+    değişken kesir: tam64=v%AL_OLCEK;
+    eğer kesir>0 {
+        eğer değil mt_bayt_yaz(46) { ver yanlış; }
+        değişken bolen: tam64=AL_OLCEK/10;
+        iken kesir>0 {
+            eğer değil mt_bayt_yaz(48+(kesir/bolen) olarak tam32) { ver yanlış; }
+            kesir=kesir%bolen; bolen=bolen/10;
+        }
+    }
+    ver mt_bayt_yaz(10);
+}
+işlev al_yurut(fd: tam64,is: AlEmir,ayirac: tam32) -> tam64 {
+    değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
+    eğer p==0 { ver mt_hata("HATA alanla bellek"); }
+    değişken o: MtOkuyucu=mt_okuyucu(fd,p);
+    değişken satir: tam64=p+MT_BLOK;
+    değişken n: tam64=mt_siradaki(&değişken o,satir);
+    değişken toplam: tam64=0;
+    iken n>0 {
+        değişken a: AlAlan=al_alan(satir,mt_icerik_boyu(satir,n),is.sutun,ayirac);
+        eğer is.toplam {
+            eşleş al_sayi(a) {
+                hata(e)=>{ ver mt_hata(e); }
+                tamam(v)=>{
+                    eğer (v>0 ve toplam>AL_UST-v) veya (v<0 ve toplam< -AL_UST-v) { ver mt_hata("HATA alanla toplam siniri"); }
+                    toplam=toplam+v;
+                }
+            }
+        } değilse eğer değil mt_satir_yaz(a.bas,a.boy) { ver mt_hata("HATA alanla yazma"); }
+        n=mt_siradaki(&değişken o,satir);
+    }
+    eğer n<0 { ver mt_hata("HATA alanla okuma"); }
+    eğer is.toplam ve değil al_toplam_yaz(toplam) { ver mt_hata("HATA alanla yazma"); }
+    ver mt_bitir(0);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    değişken ayr: tam32=32;
+    eğer argc>2 ve kag_esit(sis_argv(argv,1),"-F") {
+        değişken s: metin=sis_argv(argv,2);
+        eğer metin_uzunluk(s)!=1 { ver mt_hata("HATA alanla ayrac tek ASCII bayti olmali"); }
+        ayr=al_bayt(s,0); eğer ayr<1 veya ayr>=127 { ver mt_hata("HATA alanla ayrac"); }
+        i=3;
+    }
+    eğer argc<i+1 { ver mt_hata("HATA alanla [-F ayrac] ifade veya -f ifade_dosyasi [dosya]"); }
+    değişken s: metin=sis_argv(argv,i); i=i+1;
+    eğer kag_esit(s,"-f") {
+        eğer argc<=i { ver mt_hata("HATA alanla ifade dosyasi"); }
+        eşleş mt_ifade_dosyasi(sis_argv(argv,i)) {
+            hata(e)=>{ ver mt_hata(metin_birlestir("HATA alanla ",e)); }
+            tamam(v)=>{ s=v; i=i+1; }
+        }
+    }
+    eğer argc>i+1 { ver mt_hata("HATA alanla arguman sayisi"); }
+    eşleş al_is(s) {
+        hiç=>{ ver mt_hata("HATA alanla ifade"); }
+        değer(is)=>{
+            değişken fd: tam64=0;
+            eğer argc==i+1 { fd=mt_fd(sis_argv(argv,i)); }
+            eğer fd<0 { ver mt_hata("HATA alanla dosya"); }
+            ver al_yurut(fd,is,ayr);
+        }
+    }
+}

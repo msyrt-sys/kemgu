@@ -1,0 +1,95 @@
+// Kelime avı kuralları bir klavye veya ekran aygıtına bağlı değildir.
+genel sabit KA_GEN: tam32=10;
+genel yapı KaKelime { genel ad: metin; genel bulundu: mantıksal; }
+genel yapı KaOyun { tahta: Dizi<tam32>; genel kelimeler: Dizi<KaKelime>; genel puan: tam32; }
+yapı KaYon { x: tam32; y: tam32; }
+
+işlev ka_rastgele(s: tam64) -> tam64 { ver (s*1664525+1013904223)&4294967295; }
+işlev ka_bos() -> Dizi<tam32> {
+    değişken a: Dizi<tam32> = dizi_olustur(KA_GEN*KA_GEN);
+    değişken i: tam32=0;
+    iken i<KA_GEN*KA_GEN { dizi_ekle(a,0); i=i+1; }
+    ver a;
+}
+işlev ka_iceride(x: tam32,y: tam32) -> mantıksal { ver x>=0 ve y>=0 ve x<KA_GEN ve y<KA_GEN; }
+işlev ka_yerlestir(tahta: Dizi<tam32>,soz: metin,x: tam32,y: tam32,yon: KaYon) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(soz);
+    eğer değil ka_iceride(x+(n-1)*yon.x,y+(n-1)*yon.y) { ver yanlış; }
+    değişken i: tam32=0;
+    değişken konum: tam32=y*KA_GEN+x;
+    değişken adim: tam32=yon.y*KA_GEN+yon.x;
+    iken i<n {
+        değişken c: tam32=dizi_al(tahta,konum+i*adim);
+        eğer c!=0 ve c!=(metin_bayt(soz,i) olarak tam32) { ver yanlış; }
+        i=i+1;
+    }
+    i=0;
+    iken i<n { dizi_yaz(tahta,konum+i*adim,metin_bayt(soz,i) olarak tam32); i=i+1; }
+    ver doğru;
+}
+genel işlev ka_yeni(tohum: tam64) -> KaOyun {
+    değişken s: tam64=tohum&4294967295;
+    değişken tahta: Dizi<tam32> = ka_bos();
+    değişken kelimeler: Dizi<KaKelime> = [];
+    değişken sozler: Dizi<metin> = ["KEMGU","BILGI","AGAC","YILDIZ"];
+    değişken yonler: Dizi<KaYon> = [KaYon{x:1,y:0},KaYon{x:-1,y:0},KaYon{x:0,y:1},KaYon{x:0,y:-1},
+        KaYon{x:1,y:1},KaYon{x:1,y:-1},KaYon{x:-1,y:1},KaYon{x:-1,y:-1}];
+    değişken hazir: mantıksal=doğru;
+    için soz: sozler {
+        değişken i: tam32=0;
+        değişken yerlesti: mantıksal=yanlış;
+        iken hazir ve i<96 ve değil yerlesti {
+            s=ka_rastgele(s);
+            değişken x: tam32=((s>>16)%10) olarak tam32;
+            s=ka_rastgele(s);
+            değişken y: tam32=((s>>16)%10) olarak tam32;
+            s=ka_rastgele(s);
+            değişken yon: KaYon=dizi_al(yonler,((s>>16)&7) olarak tam32);
+            yerlesti=ka_yerlestir(tahta,soz,x,y,yon); i=i+1;
+        }
+        hazir=hazir ve yerlesti;
+        dizi_ekle(kelimeler,KaKelime{ad:soz,bulundu:yanlış});
+    }
+    eğer değil hazir {
+        tahta=ka_bos();
+        değişken y: tam32=0;
+        için soz: sozler { ka_yerlestir(tahta,soz,2,y,KaYon{x:1,y:0}); y=y+2; }
+    }
+    değişken i: tam32=0;
+    iken i<KA_GEN*KA_GEN {
+        eğer dizi_al(tahta,i)==0 { s=ka_rastgele(s); dizi_yaz(tahta,i,65+(((s>>16)%26) olarak tam32)); }
+        i=i+1;
+    }
+    ver KaOyun{tahta:tahta,kelimeler:kelimeler,puan:0};
+}
+genel işlev ka_harf(o: &KaOyun,x: tam32,y: tam32) -> tam32 {
+    eğer değil ka_iceride(x,y) { ver 0; }
+    ver dizi_al(o.tahta,y*KA_GEN+x);
+}
+işlev ka_mutlak(n: tam32) -> tam32 { eğer n<0 { ver -n; } ver n; }
+işlev ka_isaret(n: tam32) -> tam32 { eğer n<0 { ver -1; } eğer n>0 { ver 1; } ver 0; }
+işlev ka_es(o: &KaOyun,soz: metin,x: tam32,y: tam32,dx: tam32,dy: tam32,n: tam32) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<n {
+        eğer ka_harf(o,x+i*dx,y+i*dy)!=(metin_bayt(soz,i) olarak tam32) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+genel işlev ka_sec(o: &değişken KaOyun,x1: tam32,y1: tam32,x2: tam32,y2: tam32) -> mantıksal {
+    eğer değil ka_iceride(x1,y1) veya değil ka_iceride(x2,y2) { ver yanlış; }
+    değişken x: tam32=x2-x1; değişken y: tam32=y2-y1;
+    değişken a: tam32=ka_mutlak(x); değişken b: tam32=ka_mutlak(y);
+    eğer a!=0 ve b!=0 ve a!=b { ver yanlış; }
+    değişken n: tam32=a+1; eğer b>a { n=b+1; }
+    değişken dx: tam32=ka_isaret(x); değişken dy: tam32=ka_isaret(y);
+    değişken idx: tam32=0;
+    için k: o.kelimeler {
+        eğer değil k.bulundu ve metin_uzunluk(k.ad)==n ve
+            (ka_es(o,k.ad,x1,y1,dx,dy,n) veya ka_es(o,k.ad,x2,y2,-dx,-dy,n)) {
+            dizi_yaz(o.kelimeler,idx,KaKelime{ad:k.ad,bulundu:doğru}); o.puan=o.puan+n; ver doğru;
+        }
+        idx=idx+1;
+    }
+    ver yanlış;
+}

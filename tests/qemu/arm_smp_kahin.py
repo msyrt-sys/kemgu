@@ -177,5 +177,9 @@ if __name__ == '__main__':
             continue
         for n in v.smp:
             mesgul = lambda: cpu_mesgul(tum_cpular())
+            # Tam takımın başka QEMU işleri 20–28 dakika CPU kullanabiliyor.
+            # TCG tekrarını, doğrulanan 75–125 Hz bandını ölçebileceği pencereye taşı.
+            sessizlik_suresi = 1800.0 if hiz == 'tcg' else 600.0
             canlilik_karar(lambda: dene(v.elf, v.imaj, v.kullanici, n, hiz, gic), mesgul,
-                           lambda: sessizi_bekle(mesgul), yeniden_mi=olcum_disi_mi)
+                           lambda: sessizi_bekle(mesgul, sure=sessizlik_suresi),
+                           yeniden_mi=olcum_disi_mi)

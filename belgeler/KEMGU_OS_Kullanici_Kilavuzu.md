@@ -370,9 +370,16 @@ ag tcp gecikmeli kapat
 ag tcp gecikmeli ac
 ```
 
-`indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
-ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
-istemci kapısında sınanır.
+`indir` bir HTTP yanıtını dosyaya kaydeder. x86_64 istemcisi gzip
+yanıtlarını sabit uzunluklu ve parçalı aktarımlarda açar. Sıkıştırılmış ve
+açılmış gövde için ayrı ayrı 2 MiB sınırı vardır. Gzip sağlama toplamı
+doğrulandıktan sonra hedefe yazılır. İstemci kapısı ayrıca yönlendirmeleri ve
+zaman aşımını sınar.
+
+x86_64 ve ARM64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
+başlayan aralığı ister. Sunucunun bildirdiği başlangıç ve toplam boy
+doğrulanır. Aralık geçersizse veya yanıt yarıda kesilirse yerel dosya
+korunur. Dosya yoksa baştan indirilir.
 
 <!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
@@ -387,10 +394,26 @@ sunucu http /ev
 ```
 
 İlk komut QEMU slirp örneğinin adresini kullanır. İkinci
-komut `/ev` ağacını konuk portu 8080'de sunar. Kapı,
-yalnız `127.0.0.1` üzerinde açılan yönlendirilmiş porttan
-dizin listesini ve dosyaları alır. Olmayan dosya 404
-verir. `Ctrl+C` sunucuyu durdurur.
+komut `/ev` ağacını konuk portu 8080'de sunar. Konak kâhini,
+`127.0.0.1` üzerinde açılan yönlendirilmiş porttan dizin listesini
+ve dosyaları alır. x86_64 sunucusu istemci gzip kabul ettiğinde
+120 KiB'a kadar statik dosyaları sıkıştırır. Daha büyük dosyaları
+doğrudan aktarır. Olmayan dosya 404 verir. `Ctrl+C` sunucuyu durdurur.
+Statik dosyalarda tek bir `Range: bytes=a-b` aralığı 206 yanıtı
+üretir. Açık uçlu aralıklar ve sonek aralıkları desteklenir.
+Dosyanın dışından başlayan istekler 416 döndürür.
+
+ARM64 istemci sabit ve parçalı gzip yanıtlarını açar.
+Aktarılan ve açılmış gövde için 64 KiB sınırı vardır.
+ARM64 sunucu en çok 64 KiB'lık statik dosyaları gzip ile veya
+tek bayt aralığıyla verir. Tek bağlantıyı işler, yanıt sonunda
+bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
+üzerindeki QEMU ile çalışır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_http_kahin.py -->
+```text
+sunucu http /ev/VERI
+```
 
 ## Yerel paket deposu
 
@@ -909,6 +932,50 @@ fark ilk.txt ikinci.txt
 ara -niv alpha ara.txt
 ```
 
+`tee` girdiyi ekrana veya boruya iletir ve aynı baytları verilen
+dosyalara yazar. `-a` mevcut dosyanın sonuna ekler. `herbiri -n`
+standart girdiden okunan sözcükleri gruplar ve her grubu bir ELF
+çağrısına argüman olarak verir. `sirala -u` eşit anahtarlardan ilk
+satırı korur. `tekil -d` bitişik tekrarların her grubunu bir kez yazar.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_metin_kahin.py -->
+```text
+tee /diskler/usb0p2/bir.bin < /ev/veri/ham.bin > /diskler/usb0p2/iki.bin
+herbiri -n 2 echo < /ev/veri/soz.txt > /diskler/usb0p2/grup.txt
+sirala -u < /ev/veri/metin.txt > /diskler/usb0p2/sirali.txt
+tekil -d < /ev/veri/metin.txt > /diskler/usb0p2/cift.txt
+```
+
+`degistir` düzenli ifade ile satır içi değiştirme yapar.
+`s/desen/yeni/` ilk eşleşmeyi, sondaki `g` ise bütün eşleşmeleri
+değiştirir. Örneğin `2,3s/a/b/g` yalnız ikinci ve üçüncü satıra
+uygulanır. `&` eşleşen metni yazar. İfadeyi kabuk genişletmesinden
+korumak için tek satırlık bir dosyaya yazıp `-f` ile verin.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt
+```
+
+Yedek metinde `\1` ... `\9` yakalama gruplarıdır.
+Örnekteki ifade dosyası `s/([a-z]+)([0-9]+)/\2:\1/g`
+ile harf ve rakam gruplarının yerini değiştirir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/grup1.txt < /ev/veri/girdi.txt
+```
+
+`alanla` tek alanı yazdırır veya bir sütunu toplar. İfade dosyasına
+`{print $2}` ya da `{t += $2} END {print t}` yazın. Varsayılan
+ayırıcı boşluk ve sekmedir. `-F :` iki nokta üst üste ile ayrılmış
+alanları seçer. Toplamda en çok altı ondalık basamak tutulur.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+alanla -F : -f /ev/veri/ifade3.txt < /ev/veri/csv.txt
+```
+
 İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
 taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
 
@@ -936,6 +1003,9 @@ cal /mnt/ses/iyi.wav 75
 
 `ciz` çizgi, dikdörtgen, daire ve metni gösterir. USB fare bağlıysa imleç çizim alanında hareket eder.
 `goster` 24 veya 32 bit BMP ile RGB, gri tonlamalı ve paletli PNG açar.
+x86_64 üzerinde GIF87a ve GIF89a dosyalarının ilk karesini ve 8 bit temel
+JPEG dosyalarını da gösterir. JPEG renk alt örneklemesi 4:2:0 ve 4:4:4
+olabilir. Görüntü ekrana sığdırılır.
 RGB ve gri tonlamalı PNG'de 8 veya 16 bit örnekler, isteğe bağlı
 alfa ve saydamlık anahtarı desteklenir. Paletli PNG 1, 2, 4 ve
 8 bit indeks alır. Görüntü 16 bit örneğin üst baytını kullanır.
@@ -1768,6 +1838,124 @@ Dalga 31 kapılarını iki derleyiciyle çalıştırın.
 make -f tests/drivers/Makefile.drivers test_dalga31
 ```
 
+## Sistem çağrısı izi ve çekirdek günlüğü
+
+x86 ön plan programının sistem çağrısı adı, üç argümanı ve dönüş
+değeri `iz` ile görüntülenir. Örnekteki `izden`, çağrıları bilinen
+bir test ELF'sidir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz izden
+```
+
+`iz -c` her çağrı için adet ve çekirdek içinde harcanan
+toplam süreyi mikrosaniye olarak verir. Zaman ölçeği yoksa TSC
+çevrimlerini gösterir. 128 kayıt sınırı aşıldığında kayıp sayısı
+ayrıca bildirilir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz -c izden sayac
+```
+
+x86 çekirdek günlüğünde son açılış ve sürücü iletileri tutulur.
+`gunluk` bütün düzeyleri, `gunluk uyari` uyarı ve hataları,
+`gunluk hata` yalnız hata satırlarını gösterir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_gunluk_kahin.py -->
+```text
+gunluk
+gunluk uyari
+gunluk hata
+```
+
+## Masaüstü sistem izleyicisi
+
+x86_64 üzerinde üçüncü masaüstü kipi son 60 saniyeyi gösterir.
+CPU etkin tik oranı, yönetilen çerçevelerin doluluk oranı ve ağ
+alış/gönderiş toplamı saniyede bir örneklenir. Ağ grafiğinin
+tam ölçeği 1 MiB/s'dir. Pencereyi sürükleyebilir, yeniden
+boyutlandırabilir ve Esc ile kapatabilirsiniz.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_izleme_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
+## CSV hesap tablosu
+
+`tablo` bir CSV dosyasını hizalar. `--hesapla` hücreleri
+değerlendirir. `=A1+B2` iki hücreyi, `=TOPLA(A1:A5)` belirtilen
+dikdörtgeni toplar. Satır numarası birden başlar. Üç ondalık basamak
+desteklenir. Döngüsel ve dosya dışındaki başvurular hata verir.
+
+`--kaydet` formülleri yeni CSV'ye yazıp sonucu ekranda gösterir.
+Tırnaklı virgül, çift tırnak ve alan içi satır sonu korunur.
+Sıralama ve süzme ile kaydetme ayrı komutlardır. En çok 32 sütun,
+1.024 satır ve 64 KiB dosya işlenir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_kahin.py -->
+```text
+tablo /ev/veri/hesap.csv --hesapla
+tablo /ev/veri/hesap.csv --kaydet /diskler/usb0p2/kopya.csv
+tablo /diskler/usb0p2/kopya.csv --hesapla
+```
+
+## Kelime avı
+
+`kelime_avi` dört kelimeyi 10×10 harf ızgarasına yerleştirir.
+Ok tuşlarıyla hareket edin, boşlukla kelimenin iki ucunu seçin.
+Her kelime yalnız ilk kez harf sayısı kadar puan verir. Esc oyunu
+kapatır. Aynı tohum aynı ızgarayı açar.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_kelime_kahin.py -->
+```text
+kelime_avi 5
+```
+
+ARM64 RAMFB üzerinde de ilk GIF karesi ve baseline JPEG
+görüntülenir. `baslat masaustu izleyici` CPU, dinamik bellek havuzu ve
+ağ grafiklerini açar. ARM64'te bellek yüzdesi çekirdeğin heap
+bölgesine, CPU etkinliği açılan pencere boyunca bekleme
+dışındaki sayaç farkına karşılık gelir. VirtIO tablet
+pencereyi hareket ettirir. Seri uçtan Q veya Esc ile çıkılır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_medya_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
+### Görüntü biçimi örnekleri
+
+x86_64 GOP ve ARM64 RAMFB görüntüleyicileri dosya imzasından
+PNG, GIF87a, GIF89a ve baseline JPEG biçimlerini tanır. GIF'in
+ilk karesi açılır. JPEG'de gri, 4:4:4 ve 4:2:0 örnekleri desteklenir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_resim_kahin.py -->
+```text
+goster /ev/veri/gecis.gif
+goster /ev/veri/renk420.jpg
+```
+
+`resim kaydet png` mevcut görüntüyü PNG olarak dışa aktarır.
+PNG'nin alfa kanalı korunur. GIF'in ilk karesi görüntüleyicideki
+siyah arka planla kaydedilir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_png_kahin.py -->
+```text
+resim kaydet png /ev/veri/ham.bmp /diskler/usb0p2/bmp.png
+```
+
+`tablo --grafik` sayısal bir sütunun en çok 12 satırını
+hesaplayıp sütun grafiği olarak açar. Artı ve eksi değerler
+ortak sıfır çizgisinden uzanır. Esc veya Q pencereyi kapatır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_grafik_kahin.py -->
+```text
+tablo /ev/veri/grafik.csv --grafik 2
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1780,7 +1968,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
-| `tablo` | tablo dosya.csv [--sirala N] CSV sütunlarını hizalar ve sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
+| `kelime_avi` | kelime_avi [tohum] harf ızgarasını açar. Oklar gezinir, boşluk iki ucu seçer, Esc çıkar. |
+| `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. --grafik N sütun grafiğini açar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
@@ -1812,7 +2001,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
@@ -1835,11 +2024,12 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
 | `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
-| `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
-| `goster` | goster &lt;BMP veya PNG&gt; 24/32 bit BMP, paletli PNG ve 8/16 bit RGB veya gri tonlamalı PNG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
+| `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
+| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
@@ -1888,8 +2078,15 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
 | `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
 | `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
-| `sort` | sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar. |
-| `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
+| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sirala` | sirala [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `uniq` | uniq (tekil) [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
+| `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
+| `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
+| `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
+| `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. Yedekte yakalama grubu numaralarını açar. |
+| `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
+| `iz` | iz [-c] komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |

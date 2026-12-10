@@ -1,0 +1,14 @@
+// GIF ve JPEG çözücülerinin ortak, üstten dizili RGB taraması.
+genel sabit TARAMA_DOSYA_SINIR: tam32=1100000;
+genel sabit TARAMA_PIKSEL_SINIR: tam64=524288;
+
+genel yapı Tarama { genel gen: tam32; genel yuk: tam32; pikseller: Dizi<tam32>; }
+genel işlev tarama_bos(gen: tam32,yuk: tam32,renk: tam32) -> sonuç<Tarama,metin> {
+    eğer gen<1 veya yuk<1 veya gen>4096 veya yuk>4096 veya (gen olarak tam64)*(yuk olarak tam64)>TARAMA_PIKSEL_SINIR { ver hata("boyut"); }
+    değişken n: tam32=gen*yuk;
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32=0; iken i<n { dizi_ekle(b,renk); i=i+1; }
+    ver tamam(Tarama {gen:gen,yuk:yuk,pikseller:b});
+}
+genel işlev tarama_piksel(r: Tarama,x: tam32,y: tam32) -> tam32 { ver dizi_al(r.pikseller,y*r.gen+x); }
+genel işlev tarama_yaz(r: Tarama,x: tam32,y: tam32,renk: tam32) { dizi_yaz(r.pikseller,y*r.gen+x,renk); }

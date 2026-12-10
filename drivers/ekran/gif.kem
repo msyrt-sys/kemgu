@@ -1,0 +1,155 @@
+// GIF87a/GIF89a: mantıksal ekran, ilk görüntü, palet ve LSB-önce LZW.
+kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, bayt_sifir };
+kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, TARAMA_DOSYA_SINIR };
+
+genel işlev gif_imza(b: Dizi<dtam8>) -> mantıksal {
+    ver imza_esit(b,0,"GIF87a") veya imza_esit(b,0,"GIF89a");
+}
+
+yapı GifAkis { veri: Dizi<dtam8>; ofset: tam32; kalan: tam32; bekle: tam32; bit: tam32; }
+işlev gif_kod(a: &değişken GifAkis,n: tam32) -> tam32 {
+    iken a.bit<n {
+        eğer a.kalan==0 {
+            eğer a.ofset>=dizi_boyut(a.veri) { ver -1; }
+            a.kalan=oku_u8(a.veri,a.ofset); a.ofset=a.ofset+1;
+            eğer a.kalan==0 veya a.kalan>dizi_boyut(a.veri)-a.ofset { ver -1; }
+        }
+        a.bekle=a.bekle|(oku_u8(a.veri,a.ofset)<<a.bit);
+        a.ofset=a.ofset+1; a.kalan=a.kalan-1; a.bit=a.bit+8;
+    }
+    değişken c: tam32=a.bekle&((1<<n)-1);
+    a.bekle=a.bekle>>n; a.bit=a.bit-n; ver c;
+}
+işlev gif_alt_son(b: Dizi<dtam8>,o: tam32) -> tam32 {
+    iken o<dizi_boyut(b) {
+        değişken n: tam32=oku_u8(b,o); o=o+1;
+        eğer n==0 { ver o; }
+        o=o+n;
+    }
+    ver -1;
+}
+işlev gif_palet(b: Dizi<dtam8>,o: tam32,n: tam32) -> Dizi<tam32> {
+    değişken p: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken j: tam32=o+i*3;
+        dizi_ekle(p,(oku_u8(b,j)<<16)|(oku_u8(b,j+1)<<8)|oku_u8(b,j+2)); i=i+1;
+    }
+    ver p;
+}
+
+yapı GifKare { x: tam32; y: tam32; gen: tam32; yuk: tam32; gecisli: mantıksal; saydam: tam32; }
+yapı GifYer { x: tam32; y: tam32; gecis: tam32; adet: tam32; }
+işlev gif_piksel(r: Tarama,k: GifKare,p: Dizi<tam32>,y: &değişken GifYer,indis: tam32) -> mantıksal {
+    eğer y.adet>=k.gen*k.yuk veya indis>=dizi_boyut(p) { ver yanlış; }
+    eğer indis!=k.saydam { tarama_yaz(r,k.x+y.x,k.y+y.y,dizi_al(p,indis)); }
+    y.adet=y.adet+1; y.x=y.x+1;
+    eğer y.x==k.gen {
+        y.x=0;
+        eğer k.gecisli {
+            değişken adim: tam32=8;
+            eğer y.gecis>=2 { adim=16>>y.gecis; }
+            y.y=y.y+adim;
+            iken y.y>=k.yuk ve y.gecis<3 { y.gecis=y.gecis+1; y.y=8>>y.gecis; }
+        } değilse { y.y=y.y+1; }
+    }
+    ver doğru;
+}
+işlev gif_lzw(r: Tarama,k: GifKare,p: Dizi<tam32>,b: Dizi<dtam8>,o: tam32) -> mantıksal {
+    eğer o>=dizi_boyut(b) { ver yanlış; }
+    değişken enaz: tam32=oku_u8(b,o);
+    eğer enaz<2 veya enaz>8 { ver yanlış; }
+    değişken temiz: tam32=1<<enaz;
+    değişken son: tam32=temiz+1;
+    değişken bos: tam32=son+1;
+    değişken n: tam32=enaz+1;
+    değişken once: tam32= -1; değişken ilk: tam32=0;
+    değişken gizli: mantıksal=doğru;
+    değişken on: Dizi<tam32> = dizi_olustur(4096);
+    değişken ek: Dizi<dtam8> = bayt_sifir(4096);
+    değişken yigin: Dizi<dtam8> = bayt_sifir(4097);
+    değişken i: tam32=0; iken i<4096 { dizi_ekle(on,0); i=i+1; }
+    değişken akis: GifAkis=GifAkis {veri:b,ofset:o+1,kalan:0,bekle:0,bit:0};
+    değişken yer: GifYer=GifYer {x:0,y:0,gecis:0,adet:0};
+    iken doğru {
+        değişken c: tam32=gif_kod(&değişken akis,n);
+        eğer c<0 veya (gizli ve c!=temiz) { ver yanlış; }
+        gizli=yanlış;
+        eğer c==temiz { bos=son+1; n=enaz+1; once= -1; }
+        değilse eğer c==son { ver yer.adet==k.gen*k.yuk ve gif_alt_son(b,akis.ofset+akis.kalan)>0; }
+        değilse {
+            eğer c>bos veya (c==bos ve once<0) { ver yanlış; }
+            değişken kod: tam32=c; değişken adet: tam32=0;
+            eğer c==bos { dizi_yaz(yigin,0,ilk olarak dtam8); adet=1; kod=once; }
+            iken kod>=temiz {
+                eğer kod<=son veya kod>=bos veya adet>=4096 { ver yanlış; }
+                dizi_yaz(yigin,adet,dizi_al(ek,kod)); adet=adet+1;
+                kod=dizi_al(on,kod);
+            }
+            ilk=kod;
+            eğer değil gif_piksel(r,k,p,&değişken yer,kod) { ver yanlış; }
+            iken adet>0 {
+                adet=adet-1;
+                eğer değil gif_piksel(r,k,p,&değişken yer,oku_u8(yigin,adet)) { ver yanlış; }
+            }
+            eğer once>=0 ve bos<4096 {
+                dizi_yaz(on,bos,once); dizi_yaz(ek,bos,ilk olarak dtam8); bos=bos+1;
+                eğer bos==(1<<n) ve n<12 { n=n+1; }
+            }
+            once=c;
+        }
+    }
+    ver yanlış;
+}
+
+genel işlev gif_coz(b: Dizi<dtam8>) -> sonuç<Tarama,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n>TARAMA_DOSYA_SINIR { ver hata("dosya boyutu"); }
+    eğer n<13 veya değil gif_imza(b) { ver hata("imza"); }
+    değişken gen: tam32=oku_le16(b,6); değişken yuk: tam32=oku_le16(b,8);
+    değişken bayrak: tam32=oku_u8(b,10); değişken arka: tam32=oku_u8(b,11);
+    değişken o: tam32=13;
+    değişken palet: Dizi<tam32> = [];
+    eğer (bayrak&128)!=0 {
+        değişken adet: tam32=2<<(bayrak&7);
+        eğer adet*3>n-o { ver hata("genel palet"); }
+        palet=gif_palet(b,o,adet); o=o+adet*3;
+    }
+    değişken saydam: tam32= -1;
+    iken o<n {
+        değişken im: tam32=oku_u8(b,o); o=o+1;
+        eğer im==0x21 {
+            eğer o>=n { ver hata("ek blok"); }
+            değişken tur: tam32=oku_u8(b,o); o=o+1;
+            eğer tur==0xf9 {
+                eğer n-o<6 veya oku_u8(b,o)!=4 veya oku_u8(b,o+5)!=0 { ver hata("grafik denetimi"); }
+                saydam= -1;
+                eğer (oku_u8(b,o+1)&1)!=0 { saydam=oku_u8(b,o+4); }
+                o=o+6;
+            } değilse {
+                o=gif_alt_son(b,o); eğer o<0 { ver hata("alt blok"); }
+                eğer tur==1 { saydam= -1; }
+            }
+        } değilse eğer im==0x2c {
+            eğer n-o<9 { ver hata("goruntu basligi"); }
+            değişken f: tam32=oku_u8(b,o+8);
+            değişken k: GifKare=GifKare {x:oku_le16(b,o),y:oku_le16(b,o+2),
+                gen:oku_le16(b,o+4),yuk:oku_le16(b,o+6),gecisli:(f&64)!=0,saydam:saydam};
+            eğer k.gen<1 veya k.yuk<1 veya k.x>gen-k.gen veya k.y>yuk-k.yuk { ver hata("goruntu siniri"); }
+            o=o+9;
+            değişken renk: tam32=0;
+            eğer saydam<0 ve arka<dizi_boyut(palet) { renk=dizi_al(palet,arka); }
+            eğer (f&128)!=0 {
+                değişken adet: tam32=2<<(f&7);
+                eğer adet*3>n-o { ver hata("yerel palet"); }
+                palet=gif_palet(b,o,adet); o=o+adet*3;
+            }
+            eğer dizi_boyut(palet)==0 veya saydam>=dizi_boyut(palet) { ver hata("palet"); }
+            eşleş tarama_bos(gen,yuk,renk) {
+                hata(e)=>{ ver hata(e); }
+                tamam(r)=>{ eğer değil gif_lzw(r,k,palet,b,o) { ver hata("LZW"); } ver tamam(r); }
+            }
+        } değilse { ver hata("ilk goruntu eksik"); }
+    }
+    ver hata("ilk goruntu eksik");
+}

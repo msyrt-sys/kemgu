@@ -1,3 +1,7 @@
+kullan drivers::ekran::gif::{ gif_imza, gif_coz };
+kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
+kullan drivers::ekran::tarama::{ Tarama, tarama_piksel };
+kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
 kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
@@ -1067,25 +1071,241 @@ işlev av_ping(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
         ver tamam(doğru);
     } }
 }
-işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64) -> sonuç<mantıksal,metin> {
+yapı AvHttp {
+    alan: tam64; baslik: HttpBaslik; satir: metin; ilk: mantıksal; cr: mantıksal; bitti: mantıksal;
+}
+işlev av_http_yeni() -> AvHttp {
+    ver AvHttp{alan:0,baslik:http_yeni(),satir:"",ilk:doğru,cr:yanlış,bitti:yanlış};
+}
+işlev av_http_birak(h: &değişken AvHttp) {
+    güvensiz { eğer h.alan!=0 { kdl_bolge_serbest(h.alan olarak *tam8); } }
+    h.alan=0; h.satir=""; h.baslik=http_yeni();
+}
+işlev av_http_baslik(s: &değişken TcpBag,durum: metin,n: tam64,alan: metin,gzip: mantıksal) {
+    değişken cr: metin=http_crlf();
+    değişken m: metin=metin_birlestir(metin_birlestir("HTTP/1.1 ",durum),cr);
+    m=metin_birlestir(m,metin_birlestir("Content-Length: ",tam_metin(n)));
+    m=metin_birlestir(m,metin_birlestir(cr,"Connection: close"));
+    m=metin_birlestir(m,metin_birlestir(cr,"Accept-Ranges: bytes"));
+    m=metin_birlestir(m,metin_birlestir(cr,"Vary: Accept-Encoding"));
+    eğer metin_uzunluk(alan)>0 { m=metin_birlestir(m,metin_birlestir(cr,metin_birlestir("Content-Range: ",alan))); }
+    eğer gzip { m=metin_birlestir(m,metin_birlestir(cr,"Content-Encoding: gzip")); }
+    m=metin_birlestir(m,metin_birlestir(cr,cr));
+    değişken b: Dizi<dtam8> = dizi_olustur(metin_uzunluk(m));
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(m) { dizi_ekle(b,metin_bayt(m,i) olarak dtam8); i=i+1; }
+    tcp_yaz(s,b,0,i);
+}
+işlev av_http_govde(s: &değişken TcpBag,h: HttpBaslik,b: Dizi<dtam8>) {
+    değişken n: tam64=dizi_boyut(b) olarak tam64;
+    eğer metin_uzunluk(h.aralik)>0 ve değil h.kosullu_aralik {
+        eşleş http_aralik_oku(h.aralik) {
+            hiç=>{ av_http_baslik(s,"400 Bad Request",0,"",yanlış); }
+            değer(t)=>{
+                eşleş http_aralik_sinirla(t,n) {
+                    hiç=>{ av_http_baslik(s,"416 Range Not Satisfiable",0,http_icerik_araligi_yaz(-1,-1,n),yanlış); }
+                    değer(r)=>{
+                        değişken boy: tam64=r.son-r.bas+1;
+                        av_http_baslik(s,"206 Partial Content",boy,http_icerik_araligi_yaz(r.bas,r.son,n),yanlış);
+                        tcp_yaz(s,b,r.bas olarak tam32,boy olarak tam32);
+                    }
+                }
+            }
+        }
+        ver;
+    }
+    eğer http_gzip_kabul(h) {
+        eşleş av_gzip_veri(b,doğru) {
+            hata(e)=>{}
+            tamam(g)=>{
+                eğer dizi_boyut(g)<=AV_AKIS_SINIR {
+                    av_http_baslik(s,"200 OK",dizi_boyut(g) olarak tam64,"",doğru);
+                    tcp_yaz(s,g,0,dizi_boyut(g)); ver;
+                }
+            }
+        }
+    }
+    av_http_baslik(s,"200 OK",n,"",yanlış);
+    tcp_yaz(s,b,0,n olarak tam32);
+}
+işlev av_http_dosya(d: &değişken KabukDisk,s: &değişken TcpBag,h: HttpBaslik,dizin: metin) {
+    eğer h.put { av_http_baslik(s,"405 Method Not Allowed",0,"",yanlış); ver; }
+    eğer h.boy>0 veya h.parcali { av_http_baslik(s,"400 Bad Request",0,"",yanlış); ver; }
+    eşleş http_goreli(h.hedef) {
+        hata(e)=>{ av_http_baslik(s,"400 Bad Request",0,"",yanlış); }
+        tamam(ad)=>{
+            eğer metin_uzunluk(ad)==0 { ad="index.html"; }
+            eşleş kd_mutlak(dizin,ad) {
+                hata(e)=>{ av_http_baslik(s,"400 Bad Request",0,"",yanlış); }
+                tamam(y)=>{
+                    eşleş kd_yol(d,y) {
+                        hata(e)=>{ av_http_baslik(s,"404 Not Found",0,"",yanlış); }
+                        tamam(k)=>{
+                            eşleş kv_tum(d,k,AV_AKIS_SINIR) {
+                                hata(e)=>{ av_http_baslik(s,"404 Not Found",0,"",yanlış); }
+                                tamam(b)=>{ av_http_govde(s,h,b); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+işlev av_http_istek(h: &değişken AvHttp,c: tam32) -> tam32 {
+    eğer h.cr {
+        eğer c!=10 { ver -1; }
+        h.cr=yanlış;
+        değişken s: metin=h.satir;
+        h.satir="";
+        eğer h.ilk {
+            h.ilk=yanlış;
+            eğer değil http_ilk(&değişken h.baslik,s,yanlış) { ver -1; }
+        } değilse {
+            eğer metin_uzunluk(s)==0 { ver 1; }
+            eğer değil http_alan(&değişken h.baslik,s) { ver -1; }
+        }
+        ver 0;
+    }
+    eğer c==13 { h.cr=doğru; ver 0; }
+    eğer (c<32 ve c!=9) veya c>=127 veya metin_uzunluk(h.satir)>=2048 { ver -1; }
+    h.satir=metin_birlestir(h.satir,kod_metin(c));
+    ver 0;
+}
+işlev av_http_al(d: &değişken KabukDisk,a: &değişken ArmAg,h: &değişken AvHttp,dizin: metin) {
+    eşleş a.gelen {
+        hiç=>{
+            eğer h.alan!=0 { av_http_birak(h); }
+            h.ilk=doğru; h.cr=yanlış; h.bitti=yanlış;
+        }
+        değer(g)=>{
+            eğer h.bitti veya g.rx_boy<1 { ver; }
+            değişken s: TcpBag=g;
+            değişken n: tam32=tcp_oku(&değişken s,a.gelen_bayt,0,dizi_boyut(a.gelen_bayt));
+            güvensiz { eğer h.alan==0 { h.alan=kdl_bolge_olustur() olarak tam64; } }
+            eğer h.alan==0 { tcp_kapat_iste(&değişken s); a.gelen=değer(s); h.bitti=doğru; ver; }
+            değişken eski: tam64=0;
+            güvensiz { eski=kem_global_bolge; kem_global_bolge=h.alan; }
+            değişken i: tam32=0; değişken r: tam32=0;
+            iken i<n ve r==0 { r=av_http_istek(h,ag_b8(a.gelen_bayt,i)); i=i+1; }
+            eğer r!=0 {
+                eğer r<0 { av_http_baslik(&değişken s,"400 Bad Request",0,"",yanlış); }
+                değilse { av_http_dosya(d,&değişken s,h.baslik,dizin); }
+                tcp_kapat_iste(&değişken s); h.bitti=doğru;
+            }
+            güvensiz { kem_global_bolge=eski; }
+            eğer h.bitti { av_http_birak(h); }
+            a.gelen=değer(s);
+        }
+    }
+}
+işlev av_http_sunucu_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,dizin: metin,port: tam32) -> sonuç<mantıksal,metin> {
+    eşleş av_ag_baglan(p) { hata(e)=>{ ver hata(e); } tamam(v)=>{
+        değişken a: ArmAg=v;
+        eğer a.tcp_dinle { ver hata("sunucu TCP dinleyici mesgul"); }
+        a.tcp_dinle=doğru; a.tcp_port=port; a.tcp_yanki=yanlış;
+        ekran_cift_yaz(kd_tamsayi("HTTP dinliyor",port olarak tam64));
+        değişken h: AvHttp=av_http_yeni();
+        değişken uart: tam64=kmmu_uart_taban();
+        değişken tus: AvMedyaTusu=AvMedyaTusu{esc:0,son:0,cr:p.cr};
+        değişken gecikme: tam64=kz_cntfrq()/20;
+        iken doğru {
+            değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
+            eğer c==3 veya c==27 {
+                av_http_birak(&değişken h);
+                a.gelen=hiç; a.tcp_dinle=yanlış; a.tcp_yanki=doğru; a.tcp_port=9001;
+                p.ag=değer(a); p.cr=tus.cr;
+                ver tamam(doğru);
+            }
+            arm_ag_bosta(&değişken a);
+            av_http_al(d,&değişken a,&değişken h,dizin);
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev av_http_sunucu(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ ver hata(e); } tamam(xs)=>{
+        eğer dizi_boyut(xs)!=2 { ver hata("sunucu http <dizin>"); }
+        değişken port: tam32=8080;
+        değişken ad: metin=dizi_al(xs,0);
+        eğer değil bm_esit(ad,"http") { port=av_sayi(ad,65535); }
+        eğer port<=0 { ver hata("sunucu port"); }
+        eşleş kd_mutlak(d.cwd,dizi_al(xs,1)) { hata(e)=>{ ver hata(e); } tamam(y)=>{
+            eşleş kd_yol(d,y) { hata(e)=>{ver hata(e);} tamam(k)=>{
+                eşleş kd_yol_bilgisi(d,k) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                    eğer değil g.dizin_mi { ver hata("sunucu dizin gerekli"); }
+                    ver av_http_sunucu_yurut(d,p,y,port);
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev av_indir_ofset(d: &değişken KabukDisk,dosya: metin) -> sonuç<tam64,metin> {
+    eşleş kd_mutlak(d.cwd,dosya) { hata(e)=>{ ver hata(e); } tamam(ad)=>{
+        eşleş kd_yol(d,ad) { hata(e)=>{ ver hata(e); } tamam(y)=>{
+            eşleş kd_yol_bilgisi(d,y) {
+                hata(e)=>{ eğer bm_esit(e,"bulunamadi") { ver tamam(0 olarak tam64); } ver hata(e); }
+                tamam(g)=>{ eğer g.dizin_mi { ver hata("dosya degil"); } ver tamam(g.boyut); }
+            }
+        } }
+    } }
+}
+işlev av_indir_govde(r: &ArmAgAkis) -> sonuç<Dizi<dtam8>,metin> {
+    eğer r.baslik.icerik_kodu==HTTP_DIGER { ver hata("indir icerik kodu"); }
+    eğer r.baslik.icerik_kodu==HTTP_GZIP { güvensiz {
+        değişken p: *tam8=malloc(AV_AKIS_SINIR olarak tam64);
+        eğer (p olarak tam64)==0 { ver hata("indir gzip bellek"); }
+        değişken b: sonuç<Dizi<dtam8>,metin> = av_gzip_bellek(r.alan,r.alinan,p olarak tam64,AV_AKIS_SINIR,yanlış);
+        free(p); ver b;
+    } }
+    değişken b: Dizi<dtam8> = dizi_olustur(r.alinan);
+    değişken i: tam32=0;
+    iken i<r.alinan { dizi_ekle(b,vblk_o8(r.alan+(i olarak tam64))); i=i+1; }
+    ver tamam(b);
+}
+işlev av_indir_aralik(r: &ArmAgAkis,ofset: tam64) -> sonuç<mantıksal,metin> {
+    eşleş http_icerik_araligi_oku(r.baslik.icerik_araligi) {
+        hiç=>{ ver hata("indir gecersiz aralik"); }
+        değer(a)=>{
+            eğer r.baslik.kod==416 ve a.bas<0 ve a.toplam==ofset { ver tamam(yanlış); }
+            eğer r.baslik.kod!=206 veya r.baslik.icerik_kodu>0 veya a.bas!=ofset
+               veya a.son!=a.toplam-1 veya a.toplam>AV_AKIS_SINIR olarak tam64
+               veya a.toplam-ofset!=r.alinan olarak tam64 { ver hata("indir gecersiz aralik"); }
+            ver tamam(doğru);
+        }
+    }
+}
+işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64,devam: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken ofset: tam64=0;
+    eğer devam {
+        eşleş av_indir_ofset(d,dosya) { hata(e)=>{ ver hata(e); } tamam(n)=>{ ofset=n; } }
+        eğer ofset<0 veya ofset>AV_AKIS_SINIR olarak tam64 { ver hata("indir dosya siniri"); }
+    }
     eşleş http_url(url) { hata(e) => { ver hata(e); } tamam(ilk) => {
         değişken u: HttpUrl=ilk; değişken yon: tam32=0;
         iken yon<=5 {
             değişken ip: tam64=arm_ag_ad(a,u.ad);
             eğer ip<=0 { ver hata("indir sunucu adresi"); }
-            değişken r: ArmAgAkis=arm_ag_akis(doğru,http_istek(u.yol,u.yetkili),alan,AV_AKIS_SINIR);
+            değişken r: ArmAgAkis=arm_ag_akis(doğru,http_indirme_istegi(u.yol,u.yetkili,ofset),alan,AV_AKIS_SINIR);
             eğer değil arm_ag_akisi_sur(a,ip,u.port olarak tam32,&değişken r) { ver hata("indir HTTP akisi"); }
             eğer r.baslik.kod==301 veya r.baslik.kod==302 veya r.baslik.kod==307 {
                 eşleş http_yon(u,r.baslik.konum) { hata(e) => { ver hata(e); } tamam(v) => { u=v; } }
                 yon=yon+1;
             } değilse {
-                eğer r.baslik.kod!=200 { ver hata(kd_tamsayi("indir HTTP",r.baslik.kod olarak tam64)); }
-                değişken b: Dizi<dtam8> = dizi_olustur(r.alinan);
-                değişken i: tam32=0;
-                iken i<r.alinan { dizi_ekle(b,vblk_o8(alan+(i olarak tam64))); i=i+1; }
-                eşleş av_yol_yaz(d,dosya,b,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
-                ekran_cift_yaz(kd_tamsayi("indir tamam",r.alinan olarak tam64));
-                ver tamam(doğru);
+                eğer ofset>0 {
+                    eşleş av_indir_aralik(&r,ofset) {
+                        hata(e)=>{ ver hata(e); }
+                        tamam(ekle)=>{
+                            eğer değil ekle { ekran_cift_yaz(kd_tamsayi("indir tamam",ofset)); ver tamam(doğru); }
+                        }
+                    }
+                } değilse eğer r.baslik.kod!=200 { ver hata(kd_tamsayi("indir HTTP",r.baslik.kod olarak tam64)); }
+                eşleş av_indir_govde(&r) { hata(e)=>{ ver hata(e); } tamam(b)=>{
+                    eşleş av_yol_yaz(d,dosya,b,ofset>0) { hata(e)=>{ ver hata(e); } tamam(v)=>{} }
+                    ekran_cift_yaz(kd_tamsayi("indir tamam",ofset+(dizi_boyut(b) olarak tam64)));
+                    ver tamam(doğru);
+                } }
             }
         }
         ver hata("indir yonlendirme siniri");
@@ -1094,16 +1314,18 @@ işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dos
 işlev av_indir(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
         değişken n: tam32=dizi_boyut(args);
-        eğer n<2 veya n%2!=0 { p.son_kod=2; ver hata("indir <http://ad/yol> <dosya> [url dosya]"); }
+        değişken i: tam32=0;
+        eğer n>0 ve bm_esit(dizi_al(args,0),"--devam") { i=1; }
+        değişken devam: mantıksal=i==1;
+        eğer n-i<2 veya (n-i)%2!=0 { p.son_kod=2; ver hata("indir [--devam] <http://ad/yol> <dosya> [url dosya]"); }
         eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => {
             değişken a: ArmAg=v;
             değişken alan: tam64=0;
             güvensiz { alan=malloc(AV_AKIS_SINIR olarak tam64) olarak tam64; }
             eğer alan==0 { ver hata("indir bellek"); }
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
-            değişken i: tam32=0;
             iken i<n {
-                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan);
+                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan,devam);
                 eşleş r { hata(e) => { i=n; } tamam(ok) => { i=i+2; } }
             }
             p.ag=değer(a);
@@ -1386,11 +1608,11 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"goster") {
         eğer p.arka { ver hata("goster on plan gerektirir"); }
-        ver av_png(d,p,arg);
+        ver av_goster(d,p,arg);
     }
-    eğer bm_esit(cmd,"baslat") ve bm_esit(arg,"masaustu") {
+    eğer bm_esit(cmd,"baslat") ve (bm_esit(arg,"masaustu") veya bm_esit(arg,"masaustu izleyici")) {
         eğer p.arka { ver hata("masaustu on plan gerektirir"); }
-        ver av_masaustu(p);
+        ver av_masaustu(d,p,bm_esit(arg,"masaustu izleyici"));
     }
     eğer bm_esit(cmd,"yilan") {
         eğer p.arka { ver hata("yilan on plan gerektirir"); }
@@ -1433,6 +1655,10 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
             eğer bm_esit(alt,"dhcp") { ver av_ag_dhcp(p,kalan); }
             ver av_ag_dns(d,p,kalan);
         }
+    }
+    eğer bm_esit(cmd,"sunucu") {
+        eğer p.arka { ver hata("sunucu on plan gerektirir"); }
+        ver av_http_sunucu(d,p,arg);
     }
     eğer bm_esit(cmd,"ping") veya bm_esit(cmd,"indir") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
@@ -2138,11 +2364,10 @@ işlev arf_masa_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
     vblk_y32(taban+(x olarak tam64)*4,renk);
     ver 0;
 }
-işlev arf_masa_icerik(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 { ver 0; }
-işlev arf_masa_ciz(taban: tam64,m: &PencereMasa) {
+işlev arf_masa_ciz(taban: tam64,m: &PencereMasa,baglam: tam64) {
     değişken y: tam32=0;
     iken y<m.yuk {
-        pnc_satir(m,y,taban+(y olarak tam64)*ARF_SATIR,arf_masa_piksel,0,arf_masa_icerik);
+        pnc_satir(m,y,taban+(y olarak tam64)*ARF_SATIR,arf_masa_piksel,baglam,arf_izleme_icerik);
         y=y+1;
     }
     vblk_dsb();
@@ -2154,18 +2379,82 @@ işlev av_masa_yurut(p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64) -
     değişken uart: tam64=kmmu_uart_taban();
     değişken gecikme: tam64=kz_cntfrq()/20;
     uart_satir("MASAUSTU HAZIR");
-    arf_masa_ciz(fb,&m);
+    arf_masa_ciz(fb,&m,0);
     iken doğru {
         değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
         eğer c==27 veya c==113 veya c==81 { p.cr=tus.cr; ver tamam(doğru); }
         değişken olay: tam32=avt_olaylar(t,&değişken m);
         eğer olay<0 { ver hata("virtio tablet yaniti"); }
-        eğer olay>0 { arf_masa_ciz(fb,&m); }
+        eğer olay>0 { arf_masa_ciz(fb,&m,0); }
         av_ag_bosta(p);
     }
     ver tamam(doğru);
 }
-işlev av_masaustu(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
+işlev arf_izleme_icerik(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    güvensiz {
+        eğer baglam!=0 {
+            değişken z: *IzlemePencere=baglam olarak *IzlemePencere;
+            izleme_ciz(&(*z),taban,p,y,arf_masa_piksel);
+        }
+    }
+    ver 0;
+}
+çıplak işlev arf_heap_ilk() -> tam64 {
+    değişken x: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp $0,__heap_start
+add $0,$0,:lo12:__heap_start"# çıktı("=r",&x) } }
+    ver x;
+}
+işlev av_izleme_sayac(p: &AvKabuk,bos: tam64) -> IzlemeSayac {
+    değişken toplam: tam64=0; değişken serbest: tam64=0;
+    güvensiz {
+        toplam=kem_son-arf_heap_ilk(); serbest=kem_son-kem_bump;
+        değişken k: tam64=kaf_yonetim;
+        değişken f: tam64=0;
+        eğer k!=0 { f=kak_kesmesiz_al(k+64); }
+        eğer f>=0 {
+            serbest=kem_son-kem_bump;
+            değişken a: tam64=kem_bos;
+            iken a!=0 { serbest=serbest+kg_oku64(a); a=kg_oku64(a+8); }
+            eğer k!=0 { kak_kesmesiz_birak(k+64,f); }
+        }
+    }
+    değişken ag: tam64=0;
+    eşleş p.ag { hiç=>{} değer(a)=>{ ag=a.ar.rx_bayt+a.ar.tx_bayt; } }
+    değişken tik: tam64=arm_ag_sayac();
+    ver IzlemeSayac{ms:tik/(kz_cntfrq()/1000),tik:tik,bos:bos,toplam:toplam,serbest:serbest,ag:ag};
+}
+işlev av_izleme_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64,
+        z: &değişken IzlemePencere) -> sonuç<mantıksal,metin> {
+    değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,ARF_YUKSEKLIK olarak tam32);
+    pnc_ac(&değişken m,1,64,48,448,264);
+    değişken baglam: tam64=0;
+    güvensiz { baglam=(z olarak *IzlemePencere) olarak tam64; }
+    değişken tus: AvMedyaTusu=AvMedyaTusu{esc:0,son:0,cr:p.cr};
+    değişken uart: tam64=kmmu_uart_taban();
+    değişken gecikme: tam64=kz_cntfrq()/20;
+    değişken bos: tam64=0;
+    uart_satir("IZLEYICI HAZIR");
+    arf_masa_ciz(fb,&m,baglam);
+    iken m.odak>=0 {
+        değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
+        eğer c==27 veya c==113 veya c==81 { p.cr=tus.cr; ver tamam(doğru); }
+        değişken olay: tam32=avt_olaylar(t,&değişken m);
+        eğer olay<0 { ver hata("virtio tablet yaniti"); }
+        değişken ornek: IzlemeSayac=av_izleme_sayac(p,bos);
+        eğer izleme_ornekle(&değişken z.seri,ornek) veya olay>0 { arf_masa_ciz(fb,&m,baglam); }
+        av_ag_bosta(p);
+        eğer değil av_is_adim(d,p) {
+            değişken bas: tam64=arm_ag_sayac();
+            güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"wfi"# bozulan("~{memory}") } }
+            bos=bos+arm_ag_sayac()-bas;
+        }
+    }
+    p.cr=tus.cr;
+    ver tamam(doğru);
+}
+
+işlev av_masaustu(d: &değişken KabukDisk,p: &değişken AvKabuk,izleyici: mantıksal) -> sonuç<mantıksal,metin> {
     değişken fb: tam64=0;
     güvensiz {
         eğer arf_adres==0 { ver hata("ramfb yok"); }
@@ -2173,7 +2462,16 @@ işlev av_masaustu(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
     }
     eşleş avt_kur() { hata(e)=>{ver hata(e);} tamam(tablet)=>{
         değişken t: AvTablet=tablet;
-        değişken sonuc: sonuç<mantıksal,metin> = av_masa_yurut(p,&değişken t,fb);
+        değişken sonuc: sonuç<mantıksal,metin> = hata("izleyici baslatilamadi");
+        eğer izleyici {
+            eşleş izleme_pencere() {
+                hata(e)=>{ sonuc=hata(e); }
+                tamam(v)=>{
+                    değişken z: IzlemePencere=v;
+                    sonuc=av_izleme_yurut(d,p,&değişken t,fb,&değişken z);
+                }
+            }
+        } değilse { sonuc=av_masa_yurut(p,&değişken t,fb); }
         arf_grafik_temizle();
         eğer değil avt_birak(t.aygit) { ver hata("virtio tablet sifirlanamadi"); }
         ver sonuc;
@@ -2222,13 +2520,65 @@ işlev arf_png_hazir(b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
         ver tamam(doğru);
     }
 }
-işlev av_png(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
-    eğer metin_uzunluk(arg)==0 { ver hata("goster <dosya.png>"); }
+işlev arf_tara_ciz(r: Tarama) { güvensiz {
+    değişken kayit: *ArfEkran=arf_adres olarak *ArfEkran;
+    değişken e: ArfEkran=*kayit;
+    değişken pay: tam64=1; değişken payda: tam64=1;
+    eğer (r.gen olarak tam64)>ARF_GENISLIK { pay=r.gen olarak tam64; payda=ARF_GENISLIK; }
+    eğer (r.yuk olarak tam64)*payda>ARF_YUKSEKLIK*pay { pay=r.yuk olarak tam64; payda=ARF_YUKSEKLIK; }
+    değişken gen: tam64=(r.gen olarak tam64)*payda/pay;
+    değişken yuk: tam64=(r.yuk olarak tam64)*payda/pay;
+    eğer gen<1 { gen=1; } eğer yuk<1 { yuk=1; }
+    arf_grafik_temizle();
+    değişken y: tam64=0;
+    iken y<yuk {
+        değişken sy: tam32=(y*pay/payda) olarak tam32;
+        değişken satir: tam64=e.taban+y*ARF_SATIR;
+        değişken x: tam64=0;
+        iken x<gen {
+            değişken sx: tam32=(x*pay/payda) olarak tam32;
+            vblk_y32(satir+4*x,tarama_piksel(r,sx,sy));
+            x=x+1;
+        }
+        y=y+1;
+    }
+} }
+işlev arf_tara_hazir(b: Dizi<dtam8>,gif: mantıksal) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken eski: tam64=kem_global_bolge;
+        değişken alan: *tam8=kdl_bolge_olustur();
+        eğer (alan olarak tam64)==0 { ver hata("goster bellegi"); }
+        kem_global_bolge=alan olarak tam64;
+        değişken r: sonuç<Tarama,metin> = hata("goster bicimi");
+        eğer gif { r=gif_coz(b); } değilse { r=jpeg_coz(b); }
+        değişken ok: mantıksal=yanlış;
+        eşleş r {
+            hata(e)=>{}
+            tamam(v)=>{
+                eğer gif { uart_satir("GIF HAZIR Q cikis"); }
+                değilse { uart_satir("JPEG HAZIR Q cikis"); }
+                arf_tara_ciz(v); ok=doğru;
+            }
+        }
+        kem_global_bolge=eski;
+        kdl_bolge_serbest(alan);
+        eğer ok { ver tamam(doğru); }
+        eğer gif { ver hata("GIF bicimi"); }
+        ver hata("JPEG bicimi");
+    }
+}
+
+işlev av_goster(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(arg)==0 { ver hata("goster <dosya.png|gif|jpg>"); }
     güvensiz { eğer arf_adres==0 { ver hata("ramfb yok"); } }
     eşleş kd_mutlak(d.cwd,arg) { hata(e)=>{ver hata(e);} tamam(m)=>{
         eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
             eşleş kv_tum(d,y,PNG_DOSYA_SINIR) { hata(e)=>{ver hata(e);} tamam(b)=>{
-                eşleş arf_png_hazir(b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                değişken r: sonuç<mantıksal,metin> = hata("goster bicimi");
+                eğer gif_imza(b) { r=arf_tara_hazir(b,doğru); }
+                değilse eğer jpeg_imza(b) { r=arf_tara_hazir(b,yanlış); }
+                değilse { r=arf_png_hazir(b); }
+                eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             } }
         } }
     } }

@@ -1,0 +1,14 @@
+kullan drivers::ekran::gif::{ gif_coz };
+kullan drivers::ekran::tarama::{ tarama_piksel };
+
+işlev main() -> tam32 {
+    // Pillow: Image.new('P',(2,1)), palette [0,0,0,230,20,40]+[0]*762, data [1,0].
+    değişken b: Dizi<dtam8> = [71,73,70,56,55,97,2,0,1,0,129,0,0,0,0,0,230,20,40,0,0,0,0,0,0,44,0,0,0,0,2,0,1,0,0,8,5,0,3,0,8,8,0,59];
+    eşleş gif_coz(b) {
+        hata(e)=>{ ver 1; }
+        tamam(r)=>{ eğer r.gen!=2 veya r.yuk!=1 veya tarama_piksel(r,0,0)!=0xe61428 veya tarama_piksel(r,1,0)!=0 { ver 2; } }
+    }
+    dizi_yaz(b,35,1 olarak dtam8);
+    eşleş gif_coz(b) { hata(e)=>{} tamam(r)=>{ ver 3; } }
+    ver 0;
+}

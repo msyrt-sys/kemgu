@@ -1,0 +1,161 @@
+kullan stdlib::regex::{ Regex, Eslesme, derle, ara, tum_bul, grup_sayisi, ara_gruplar, grup_metin };
+
+genel yapı DegisEmri {
+    genel ilk: tam64; genel son: tam64; genel desen: metin; yeni: metin; tumu: mantıksal;
+}
+genel yapı DegisMotor {
+    genel emir: DegisEmri; regex: Regex; devam_regex: seçimlik<Regex>; grup: mantıksal;
+}
+yapı DegisParca { metni: metin; son: tam32; }
+işlev dg_bayt(s: metin,i: tam32) -> tam32 { ver (metin_bayt(s,i) olarak tam32)&255; }
+işlev dg_sonraki(s: metin,i: tam32) -> tam32 {
+    iken i<metin_uzunluk(s) ve dg_bayt(s,i)>=48 ve dg_bayt(s,i)<=57 { i=i+1; }
+    ver i;
+}
+işlev dg_sayi(s: metin,i: tam32,son: tam32) -> tam64 {
+    eğer son<=i veya son-i>9 { ver -1; }
+    değişken sayi: tam64=0;
+    iken i<son { sayi=sayi*10+((dg_bayt(s,i)-48) olarak tam64); i=i+1; }
+    ver sayi;
+}
+işlev dg_parca(s: metin,i: tam32,ayirac: tam32,desen: mantıksal) -> seçimlik<DegisParca> {
+    değişken bas: tam32=i;
+    değişken birikim: metin="";
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=dg_bayt(s,i);
+        eğer c==ayirac {
+            ver değer(DegisParca {metni:metin_birlestir(birikim,metin_kes(s,bas,i-bas)),son:i+1});
+        }
+        eğer c==92 {
+            eğer i+1>=metin_uzunluk(s) { ver hiç; }
+            eğer desen ve dg_bayt(s,i+1)==ayirac {
+                birikim=metin_birlestir(birikim,metin_kes(s,bas,i-bas));
+                bas=i+1;
+            }
+            i=i+1;
+        }
+        i=i+1;
+    }
+    ver hiç;
+}
+genel işlev degis_emri(s: metin) -> sonuç<DegisEmri,metin> {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=dg_sonraki(s,0);
+    değişken a: tam64=1;
+    değişken b: tam64=9223372036854775807;
+    eğer i>0 {
+        a=dg_sayi(s,0,i); b=a;
+        eğer i<n ve dg_bayt(s,i)==44 {
+            değişken bas: tam32=i+1; i=dg_sonraki(s,bas); b=dg_sayi(s,bas,i);
+        }
+    }
+    eğer a<1 veya b<a veya i+3>=n veya dg_bayt(s,i)!=115 { ver hata("HATA degistir komut"); }
+    değişken ayr: tam32=dg_bayt(s,i+1);
+    eğer ayr<=32 veya ayr>=127 veya ayr==92 { ver hata("HATA degistir ayrac"); }
+    eşleş dg_parca(s,i+2,ayr,doğru) {
+        hiç=>{ ver hata("HATA degistir desen"); }
+        değer(p)=>{ eşleş dg_parca(s,p.son,ayr,yanlış) {
+            hiç=>{ ver hata("HATA degistir yedek"); }
+            değer(y)=>{
+                eğer metin_uzunluk(p.metni)==0 { ver hata("HATA degistir bos desen"); }
+                eğer y.son!=n ve (y.son!=n-1 veya dg_bayt(s,y.son)!=103) { ver hata("HATA degistir bayrak"); }
+                ver tamam(DegisEmri {ilk:a,son:b,desen:p.metni,yeni:y.metni,tumu:y.son<n});
+            }
+        } }
+    }
+}
+işlev dg_en_buyuk_grup(s: metin) -> tam32 {
+    değişken i: tam32=0;
+    değişken sonuc: tam32=0;
+    iken i<metin_uzunluk(s) {
+        eğer dg_bayt(s,i)==92 {
+            i=i+1;
+            değişken k: tam32=dg_bayt(s,i)-48;
+            eğer k>sonuc ve k<=9 { sonuc=k; }
+        }
+        i=i+1;
+    }
+    ver sonuc;
+}
+genel işlev degis_derle(emir: DegisEmri) -> sonuç<DegisMotor,metin> {
+    eşleş derle(emir.desen) {
+        hata(e)=>{ ver hata("HATA degistir regex"); }
+        tamam(v)=>{
+            değişken r: Regex=v;
+            değişken k: tam32=dg_en_buyuk_grup(emir.yeni);
+            eğer k>grup_sayisi(&değişken r) { ver hata("HATA degistir olmayan yakalama grubu"); }
+            değişken devam_regex: seçimlik<Regex> = hiç;
+            eğer k>0 ve emir.tumu {
+                // Sonek önündeki bir bayt, satır başı dayanağını gerçek konumunda tutar.
+                // Dış grup, alternatiflerin tümünü aynı konuma bağlar.
+                eşleş derle(metin_birlestir(metin_birlestir("^x(",emir.desen),")")) {
+                    hata(e)=>{ ver hata("HATA degistir yakalama deseni siniri"); }
+                    tamam(sonraki)=>{ devam_regex=değer(sonraki); }
+                }
+            }
+            ver tamam(DegisMotor{emir:emir,regex:r,devam_regex:devam_regex,grup:k>0});
+        }
+    }
+}
+işlev dg_yedek(emir: DegisEmri,es: metin,metin_: metin,yuvalar: Dizi<tam32>,kaydir: tam32) -> metin {
+    değişken y: metin=emir.yeni;
+    değişken i: tam32=0; değişken bas: tam32=0;
+    değişken cikti: metin="";
+    iken i<metin_uzunluk(y) {
+        değişken c: tam32=dg_bayt(y,i);
+        eğer c==38 veya c==92 {
+            cikti=metin_birlestir(cikti,metin_kes(y,bas,i-bas));
+            eğer c==38 { cikti=metin_birlestir(cikti,es); }
+            değilse {
+                i=i+1;
+                değişken no: tam32=dg_bayt(y,i)-48;
+                eğer no>=1 ve no<=9 {
+                    eşleş grup_metin(metin_,yuvalar,no+kaydir) {
+                        hiç=>{}
+                        değer(v)=>{ cikti=metin_birlestir(cikti,v); }
+                    }
+                } değilse { cikti=metin_birlestir(cikti,metin_kes(y,i,1)); }
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    ver metin_birlestir(cikti,metin_kes(y,bas,metin_uzunluk(y)-bas));
+}
+genel işlev degis_satir(m: &değişken DegisMotor,s: metin) -> metin {
+    değişken bulunan: Dizi<Eslesme> = [];
+    eğer m.emir.tumu { bulunan=tum_bul(&değişken m.regex,s); }
+    değilse { eşleş ara(&değişken m.regex,s) { hiç=>{} değer(e)=>{ dizi_ekle(bulunan,e); } } }
+    değişken son: tam32=0;
+    değişken dolu_son: tam32= -1;
+    değişken cikti: metin="";
+    için es: bulunan {
+        eğer es.uzunluk!=0 veya es.baslangic!=dolu_son {
+            değişken es_metin: metin=metin_kes(s,es.baslangic,es.uzunluk);
+            değişken kaynak: metin=s;
+            değişken kaydir: tam32=0;
+            değişken yuvalar: Dizi<tam32> = [];
+            eğer m.grup {
+                eğer es.baslangic==0 veya değil m.emir.tumu {
+                    eşleş ara_gruplar(&değişken m.regex,s) { hiç=>{} değer(v)=>{ yuvalar=v; } }
+                } değilse {
+                    kaynak=metin_birlestir("x",metin_kes(s,es.baslangic,metin_uzunluk(s)-es.baslangic));
+                    kaydir=1;
+                    eşleş m.devam_regex {
+                        hiç=>{}
+                        değer(d)=>{
+                            değişken q: Regex=d;
+                            eşleş ara_gruplar(&değişken q,kaynak) { hiç=>{} değer(v)=>{ yuvalar=v; } }
+                            m.devam_regex=değer(q);
+                        }
+                    }
+                }
+            }
+            cikti=metin_birlestir(cikti,metin_kes(s,son,es.baslangic-son));
+            cikti=metin_birlestir(cikti,dg_yedek(m.emir,es_metin,kaynak,yuvalar,kaydir));
+            son=es.baslangic+es.uzunluk;
+            eğer es.uzunluk>0 { dolu_son=son; }
+        }
+    }
+    ver metin_birlestir(cikti,metin_kes(s,son,metin_uzunluk(s)-son));
+}

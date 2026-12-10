@@ -1,4 +1,4 @@
-kullan drivers::ag::http::{ HttpBaslik, HttpUrl, http_yeni, http_ilk, http_alan, http_parca_boyu, http_goreli, http_url, http_yon, http_istek };
+kullan drivers::ag::http::{ HttpBaslik, HttpUrl, http_yeni, http_ilk, http_alan, http_parca_boyu, http_goreli, http_url, http_yon, http_istek, HTTP_GZIP, HTTP_DIGER, http_gzip_kabul };
 işlev main() -> tam32 {
     değişken h: HttpBaslik=http_yeni();
     eğer değil http_ilk(&değişken h,"HTTP/1.1 307 Temporary Redirect",doğru) veya h.kod!=307 { ver 1; }
@@ -31,5 +31,17 @@ işlev main() -> tam32 {
     }
     eşleş http_url("http://[fe80::1/dosya") { tamam(u) => { ver 23; } hata(e) => { } }
     eşleş http_url("http://[2001::g]/dosya") { tamam(u) => { ver 24; } hata(e) => { } }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"Content-Encoding: GZip") veya h.icerik_kodu!=HTTP_GZIP { ver 25; }
+    eğer değil http_alan(&değişken h,"Transfer-Encoding: chunked") veya değil h.parcali { ver 26; }
+    eğer http_alan(&değişken h,"Content-Encoding: identity") { ver 27; }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"Content-Encoding: br, gzip") veya h.icerik_kodu!=HTTP_DIGER { ver 28; }
+    eğer http_gzip_kabul(h) veya değil http_alan(&değişken h,"Accept-Encoding: br, GZIP ; q=0.2")
+        veya değil http_gzip_kabul(h) { ver 29; }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"Accept-Encoding: *;q=0.5") veya değil http_gzip_kabul(h) { ver 30; }
+    eğer değil http_alan(&değişken h,"Accept-Encoding: gzip;q=0") veya http_gzip_kabul(h) { ver 31; }
+    eğer http_alan(&değişken h,"Accept-Encoding: gzip;q=1.111") { ver 32; }
     ver 0;
 }

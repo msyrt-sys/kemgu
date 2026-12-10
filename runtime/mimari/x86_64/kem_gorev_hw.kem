@@ -92,6 +92,35 @@ movq (%rsp), %rsp"#
     ver r;
 }
 
+// Kabuk yalnız kendi başlattığı ön plan sürecinin çağrılarını kaydeder.
+sabit KIZ_ADET: tam64=128;
+sabit KIZ_KAYIT: tam64=48;
+küresel değişken kiz_pid: tam64=0;
+küresel değişken kiz_taban: tam64=0;
+küresel değişken kiz_adet: tam64=0;
+küresel değişken kiz_kayip: tam64=0;
+küresel değişken kiz_etkin_pid: tam64=0;
+küresel değişken kiz_etkin_kayit: tam64=0;
+sabit KIZ_TEKRAR_OFS: tam64=248;
+çıplak işlev kiz_kur(pid: tam64,taban: tam64,etkin_pid: tam64,etkin_kayit: tam64) {
+    kiz_adet=0; kiz_kayip=0; kiz_taban=taban;
+    kiz_etkin_pid=etkin_pid; kiz_etkin_kayit=etkin_kayit; kiz_pid=pid;
+}
+çıplak işlev kiz_saat() -> tam64 {
+    değişken t: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"rdtsc
+shlq $$32,%rdx
+orq %rdx,%rax"# çıktı("={rax}",&t) bozulan("~{rdx}") } }
+    ver t;
+}
+çıplak işlev kiz_kaydet(num: tam64,a: tam64,b: tam64,c: tam64,sonuc: tam64,bas: tam64) {
+    eğer kiz_adet>=KIZ_ADET { kiz_kayip=kiz_kayip+1; ver; }
+    değişken p: tam64=kiz_taban+kiz_adet*KIZ_KAYIT;
+    kxm_y64(p,num); kxm_y64(p+8,a); kxm_y64(p+16,b); kxm_y64(p+24,c);
+    kxm_y64(p+32,sonuc); kxm_y64(p+40,kiz_saat()-bas);
+    kiz_adet=kiz_adet+1;
+}
+
 çıplak işlev kdl_syscall_isle(num: tam64, arg: tam64, arg2: tam64, arg3: tam64) -> tam64 {
     değişken kul: mantıksal = (kxm_o64(kxr_blok_adr() + 72) & 3) == 3;
     eğer kul {
@@ -106,9 +135,14 @@ orq %rdx, %rax
 movq %rax, %gs:104
 1:"# bozulan("~{rax}") bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{memory}") bozulan("~{cc}") } }
     }
+    değişken iz_bas: tam64=0;
+    // Süreç kancası olmayan çekirdekler bu adresleri hiç kurmaz.
+    eğer kul ve kiz_pid>0 ve kxm_o64(kiz_etkin_pid)==kiz_pid { iz_bas=kiz_saat(); }
     değişken sonuc: tam64 = 0;
     eğer num == KX_SIS_ABI_SURUMU { sonuc=2; }
     değilse { sonuc=kx_syscall_dagit(kul,num,arg,arg2,arg3); }
+    // Yeniden yürütülecek bloklu çağrıyı yalnız gerçek sonucu dönünce kaydet.
+    eğer iz_bas>0 ve kxm_o64(kxm_o64(kiz_etkin_kayit)+KIZ_TEKRAR_OFS)<=0 { kiz_kaydet(num,arg,arg2,arg3,sonuc,iz_bas); }
     eğer kul { kx_gs_degistir(); }
     ver sonuc;
 }

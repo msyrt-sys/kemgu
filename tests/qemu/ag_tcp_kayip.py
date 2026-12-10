@@ -12,6 +12,11 @@ from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
 
+# Konuğun TCP RTO geri çekilme tavanı 60 saniye. Kâhinin ilerleme
+# saati, yeniden iletim ve ACK için bu tam aralığı ölçer.
+TCP_DURAKLAMA_SINIRI = 65.0
+
+
 def aktar(es,adet,sure_siniri):
     p,_=es.al(8)
     assert p.bayrak==2
@@ -68,7 +73,7 @@ def aktar(es,adet,sure_siniri):
 
     while not fin:
         simdi=time.monotonic()
-        if simdi-zaman>sure_siniri or simdi-son_ilerleme>35:
+        if simdi-zaman>sure_siniri or simdi-son_ilerleme>TCP_DURAKLAMA_SINIRI:
             raise AssertionError(f'TCP aktarımı durdu: konuktan={al}, konuğa={onay}, tel={yolla}, süre={simdi-zaman:.3f}')
         if al==adet:
             for _ in range(2):

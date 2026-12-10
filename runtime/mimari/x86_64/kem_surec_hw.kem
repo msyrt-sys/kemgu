@@ -66,7 +66,7 @@ küresel değişken kxs_on_pid: tam64 = 0;
 çıplak işlev kxs_beklet(durum: tam64, olay: tam64, tekrar: tam64) -> tam64 {
     kxs_durum=durum;
     kxm_y64(kxs_etkin_kayit+KXS_OLAY_OFS,olay);
-    kxm_y64(kxs_etkin_kayit+248,tekrar);
+    kxm_y64(kxs_etkin_kayit+KIZ_TEKRAR_OFS,tekrar);
     ver 0;
 }
 çıplak işlev kxs_pid_yuva(pid: tam64) -> tam64 {
@@ -792,14 +792,16 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     kxs_durum=KXS_KOSUYOR; kxs_cikis_kodu=0;
     smp_alan_degistir(kxs_cr3,kxs_pid);
     değişken num:tam64=kxm_o64(r+112);
+    değişken a:tam64=kxm_o64(r+72); değişken b:tam64=kxm_o64(r+88); değişken c:tam64=kxm_o64(r+80);
+    değişken iz_bas:tam64=0;
+    eğer kiz_pid>0 ve kxs_pid==kiz_pid { iz_bas=kiz_saat(); }
     değişken sonuc:tam64=2;
-    eğer num!=KX_SIS_ABI_SURUMU {
-        sonuc=kxs_hizmet(num,kxm_o64(r+72),kxm_o64(r+88),kxm_o64(r+80));
-    }
+    eğer num!=KX_SIS_ABI_SURUMU { sonuc=kxs_hizmet(num,a,b,c); }
     smp_alan_degistir(ana,0);
-    değişken tekrar:tam64=kxm_o64(r+248);
+    değişken tekrar:tam64=kxm_o64(r+KIZ_TEKRAR_OFS);
+    eğer iz_bas>0 ve tekrar<=0 { kiz_kaydet(num,a,b,c,sonuc,iz_bas); }
     eğer tekrar>0 { kxm_y64(r+120,kxm_o64(r+120)-2); sonuc=tekrar; }
-    kxm_y64(r+248,0); kxm_y64(r+112,sonuc);
+    kxm_y64(r+KIZ_TEKRAR_OFS,0); kxm_y64(r+112,sonuc);
     eğer kxs_durum==KXS_KOSUYOR { kxs_durum=KXS_HAZIR; }
     kxm_y64(r+KXS_DURUM_OFS,kxs_durum); kxm_y64(r+KXS_CIKIS_OFS,kxs_cikis_kodu);
     kxs_etkin_kayit=0; kxs_pid=0; kxs_cr3=0; kxs_pt=0; kxs_durum=KXS_BOS;

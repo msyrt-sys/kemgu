@@ -1,6 +1,8 @@
+kullan drivers::ekran::gif::{ gif_imza, gif_coz };
+kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::bmp::{ bmp_coz };
 kullan drivers::ekran::png::{ png_imza };
-kullan drivers::ekran::resim::{ ResimKaynak, ResimHam, resim_kucult, resim_kirp, resim_dondur, resim_aynala, resim_png_yaz, resim_bmp_yaz };
+kullan drivers::ekran::resim::{ ResimKaynak, ResimHam, ResimBoyut, resim_boyut, resim_kucult, resim_kirp, resim_dondur, resim_aynala, resim_png_yaz, resim_bmp_yaz };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 
 işlev ri_oku(yol: metin,p: tam64) -> sonuç<Dizi<dtam8>,metin> {
@@ -45,18 +47,25 @@ işlev ri_coz(b: Dizi<dtam8>) -> sonuç<ResimKaynak,metin> {
     eğer png_imza(b) {
         eşleş resim_png_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(ResimKaynak::Renkli(v));} }
     }
+    eğer gif_imza(b) {
+        eşleş gif_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(ResimKaynak::Taranmis(v));} }
+    }
+    eğer jpeg_imza(b) {
+        eşleş jpeg_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(ResimKaynak::Taranmis(v));} }
+    }
     eşleş bmp_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(ResimKaynak::BitEslem(v));} }
 }
 
 işlev ri_islem(argc: tam64,argv: tam64) -> sonuç<mantıksal,metin> {
-    değişken kullanim: metin="resim kucult <gen> <yuk>, kirp <x> <y> <gen> <yuk>, dondur <90|180|270>, aynala [yatay|dikey] <kaynak> <hedef>";
+    değişken kullanim: metin="resim kucult <gen> <yuk>, kirp <x> <y> <gen> <yuk>, dondur <90|180|270>, aynala [yatay|dikey], kaydet png <kaynak> <hedef>";
     eğer argc<2 { ver hata(kullanim); }
     değişken komut: metin=sis_argv(argv,1);
     değişken kirp: mantıksal=kag_esit(komut,"kirp");
     değişken kucult: mantıksal=kag_esit(komut,"kucult");
     değişken dondur: mantıksal=kag_esit(komut,"dondur");
     değişken aynala: mantıksal=kag_esit(komut,"aynala");
-    eğer değil ((kirp ve argc==8) veya (kucult ve argc==6) veya (dondur ve argc==5) veya (aynala ve (argc==4 veya argc==5))) {
+    değişken kaydet: mantıksal=kag_esit(komut,"kaydet");
+    eğer değil ((kirp ve argc==8) veya (kucult ve argc==6) veya (dondur ve argc==5) veya (aynala ve (argc==4 veya argc==5)) veya (kaydet ve argc==5)) {
         ver hata(kullanim);
     }
     değişken aci: tam32=0; değişken dikey: mantıksal=yanlış;
@@ -76,6 +85,7 @@ işlev ri_islem(argc: tam64,argv: tam64) -> sonuç<mantıksal,metin> {
     eğer n<5 { ver hata("resim hedef uzantisi .png veya .bmp"); }
     değişken uz: metin=metin_kes(hedef,n-4,4);
     değişken png: mantıksal=kag_esit(uz,".png");
+    eğer kaydet ve (değil png veya değil kag_esit(sis_argv(argv,2),"png")) { ver hata("resim kaydet png <kaynak> <hedef.png>"); }
     eğer değil png ve değil kag_esit(uz,".bmp") { ver hata("resim hedef uzantisi .png veya .bmp"); }
     değişken g: tam32=0; değişken h: tam32=0;
     eğer kirp veya kucult {
@@ -94,7 +104,11 @@ işlev ri_islem(argc: tam64,argv: tam64) -> sonuç<mantıksal,metin> {
     eşleş ri_oku(kaynak,p) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eşleş ri_coz(b) { hata(e)=>{ver hata(e);} tamam(k)=>{
             değişken r: sonuç<ResimHam,metin> = hata("resim");
-            eğer kirp { r=resim_kirp(k,x,y,g,h); }
+            eğer kaydet {
+                değişken boy: ResimBoyut=resim_boyut(k);
+                r=resim_kirp(k,0,0,boy.gen,boy.yuk);
+            }
+            değilse eğer kirp { r=resim_kirp(k,x,y,g,h); }
             değilse eğer dondur { r=resim_dondur(k,aci); }
             değilse eğer aynala { r=resim_aynala(k,dikey); }
             değilse { r=resim_kucult(k,g,h); }

@@ -1,6 +1,16 @@
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_imza, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::bmp::{ Bmp,bmp_baslik,bmp_satir_ofset,bmp_satir_renk };
+kullan drivers::ekran::gif::{ gif_imza, gif_coz };
+kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
+kullan drivers::ekran::tarama::{ Tarama, TARAMA_DOSYA_SINIR, tarama_piksel };
+çeşit GoGoruntu { Png(PngResim), Tarali(Tarama) }
+işlev go_piksel(b: GoGoruntu,x: tam32,y: tam32) -> dtam32 {
+    eşleş b {
+        GoGoruntu::Png(p)=>{ ver png_siyah_piksel(p,x,y); }
+        GoGoruntu::Tarali(p)=>{ ver tarama_piksel(p,x,y) olarak dtam32; }
+    }
+}
 işlev go_dizi(boy: tam32) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = dizi_olustur(boy);
     değişken i: tam32 = 0;
@@ -57,12 +67,12 @@ işlev go_ciz(b: Bmp,fd: tam64,ara: tam64,veri: Dizi<dtam8>,p: tam64,x: tam32,y:
         j=j+1;
     } ver doğru;
 }
-işlev go_png_ciz(b: PngResim,p: tam64,gen: tam32,yuk: tam32) -> tam64 { güvensiz {
+işlev go_resim_ciz(b: GoGoruntu,p: tam64,gen: tam32,yuk: tam32,bg: tam32,by: tam32) -> tam64 { güvensiz {
     değişken pay: tam64=1; değişken payda: tam64=1;
-    eğer b.gen>gen { pay=b.gen olarak tam64; payda=gen olarak tam64; }
-    eğer (b.yuk olarak tam64)*payda>(yuk olarak tam64)*pay { pay=b.yuk olarak tam64; payda=yuk olarak tam64; }
-    değişken w: tam32=(((b.gen olarak tam64)*payda)/pay) olarak tam32;
-    değişken h: tam32=(((b.yuk olarak tam64)*payda)/pay) olarak tam32;
+    eğer bg>gen { pay=bg olarak tam64; payda=gen olarak tam64; }
+    eğer (by olarak tam64)*payda>(yuk olarak tam64)*pay { pay=by olarak tam64; payda=yuk olarak tam64; }
+    değişken w: tam32=(((bg olarak tam64)*payda)/pay) olarak tam32;
+    değişken h: tam32=(((by olarak tam64)*payda)/pay) olarak tam32;
     eğer w<1 { w=1; } eğer h<1 { h=1; }
     değişken satir: tam64=malloc((w olarak tam64)*4) olarak tam64;
     eğer satir==0 veya sis_ekran_temizle(0)<0 { ver 3; }
@@ -73,7 +83,7 @@ işlev go_png_ciz(b: PngResim,p: tam64,gen: tam32,yuk: tam32) -> tam64 { güvens
         iken x<w {
             değişken sx: tam32=(((x olarak tam64)*pay)/payda) olarak tam32;
             değişken hucre: *dtam32=(satir+(x olarak tam64)*4) olarak *dtam32;
-            *hucre=png_siyah_piksel(b,sx,sy); x=x+1;
+            *hucre=go_piksel(b,sx,sy); x=x+1;
         }
         eğer sis_piksel_satiri(y olarak tam64,satir,w olarak tam64)<0 { ver 3; }
         y=y+1;
@@ -92,12 +102,24 @@ işlev go_png(fd: tam64,p: tam64,boy: tam64,gen: tam32,yuk: tam32) -> tam64 {
     sis_kapat(fd);
     eşleş resim_png_coz(b) {
         hata(e)=>{kag_satir(metin_birlestir("HATA PNG ",e)); ver 2;}
-        tamam(v)=>{ver go_png_ciz(v,p,gen,yuk);}
+        tamam(v)=>{ver go_resim_ciz(GoGoruntu::Png(v),p,gen,yuk,v.gen,v.yuk);}
+    }
+}
+işlev go_tarama(fd: tam64,p: tam64,boy: tam64,gen: tam32,yuk: tam32,ad: metin,
+                 coz: işlev(Dizi<dtam8>) -> sonuç<Tarama,metin>) -> tam64 {
+    değişken hata_on: metin=metin_birlestir(metin_birlestir("HATA ",ad)," ");
+    eğer boy>(TARAMA_DOSYA_SINIR olarak tam64) { kag_satir(metin_birlestir(hata_on,"dosya boyutu")); ver 2; }
+    değişken b: Dizi<dtam8> = go_dizi(boy olarak tam32);
+    eğer değil go_oku(fd,0,p,b,boy olarak tam32) { kag_satir(metin_birlestir(hata_on,"okuma")); ver 2; }
+    sis_kapat(fd);
+    eşleş coz(b) {
+        hata(e)=>{kag_satir(metin_birlestir(hata_on,e)); ver 2;}
+        tamam(v)=>{ver go_resim_ciz(GoGoruntu::Tarali(v),p,gen,yuk,v.gen,v.yuk);}
     }
 }
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
-    eğer argc != 2 { sis_metin("goster <dosya.bmp|dosya.png>"); sis_bayt_yaz(1,10); ver 2; }
+    eğer argc != 2 { sis_metin("goster <dosya.bmp|dosya.png|dosya.gif|dosya.jpg>"); sis_bayt_yaz(1,10); ver 2; }
     değişken fd: tam64 = sis_ac(sis_argv(argv,1),0); eğer fd < 0 { sis_metin("HATA BMP acma"); sis_bayt_yaz(1,10); ver 2; }
     değişken p: tam64 = malloc(4096) olarak tam64; eğer p == 0 { ver 3; }
     değişken boy: tam64=sis_konumla(fd,0,2);
@@ -109,6 +131,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken gen: tam32=sis_alan(p,2) olarak tam32; değişken yuk: tam32=sis_alan(p,3) olarak tam32;
     eğer gen<1 veya yuk<1 { ver 3; }
     eğer png_imza(baslik) { ver go_png(fd,p,boy,gen,yuk); }
+    eğer gif_imza(baslik) { ver go_tarama(fd,p,boy,gen,yuk,"GIF",gif_coz); }
+    eğer jpeg_imza(baslik) { ver go_tarama(fd,p,boy,gen,yuk,"JPEG",jpeg_coz); }
     eğer boy<54 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
     değişken satir: tam64=malloc((gen olarak tam64)*4) olarak tam64;
     eğer satir==0 { ver 3; }

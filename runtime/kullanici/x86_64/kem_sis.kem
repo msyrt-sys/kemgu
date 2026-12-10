@@ -154,3 +154,5 @@ işlev kul_onay(p: tam64,sat: tam32,etiket: metin) -> mantıksal {
 çıplak işlev sis_islemci_no() -> tam64 { ver sis_cagir(92,0,0,0); }
 çıplak işlev sis_yakinlik_ayarla(no: tam64) -> tam64 { ver sis_cagir(93,no,0,0); }
 çıplak işlev sis_islemci_kayit(no: tam64,p: tam64,n: tam64) -> tam64 { ver sis_cagir(94,no,p,n); }
+
+çıplak işlev sis_sistem_olcum(p: tam64,n: tam64) -> tam64 { ver sis_cagir(100,p,n,0); }

@@ -1,10 +1,11 @@
 // Ortak RGBA örnekleme, üstten dizili BMP ve saklı DEFLATE bloklu PNG.
+kullan drivers::ekran::tarama::{ Tarama, tarama_piksel };
 kullan drivers::ekran::bmp::{ Bmp, bmp_renk };
 kullan drivers::ekran::png::{ PngResim, png_piksel, png_adler };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
 
-genel çeşit ResimKaynak { Renkli(PngResim), BitEslem(Bmp) }
+genel çeşit ResimKaynak { Renkli(PngResim), BitEslem(Bmp), Taranmis(Tarama) }
 genel yapı ResimBoyut { genel gen: tam32; genel yuk: tam32; }
 genel yapı ResimHam { genel gen: tam32; genel yuk: tam32; veri: Dizi<dtam8>; }
 // Çıktının başlangıcı ile sağa ve aşağı bir adımın kaynak koordinatları.
@@ -14,6 +15,7 @@ genel işlev resim_boyut(k: ResimKaynak) -> ResimBoyut {
     eşleş k {
         ResimKaynak::Renkli(p)=>{ver ResimBoyut {gen:p.gen,yuk:p.yuk};}
         ResimKaynak::BitEslem(b)=>{ver ResimBoyut {gen:b.genislik,yuk:b.yukseklik};}
+        ResimKaynak::Taranmis(r)=>{ver ResimBoyut{gen:r.gen,yuk:r.yuk};}
     }
 }
 
@@ -21,6 +23,7 @@ işlev resim_piksel(k: ResimKaynak,x: tam32,y: tam32) -> tam64 {
     eşleş k {
         ResimKaynak::Renkli(p)=>{ver png_piksel(p,x,y);}
         ResimKaynak::BitEslem(b)=>{ver 0xff000000|(bmp_renk(b,x,y) olarak tam64);}
+        ResimKaynak::Taranmis(r)=>{ver 0xff000000|(tarama_piksel(r,x,y) olarak tam64);}
     }
 }
 

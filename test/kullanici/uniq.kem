@@ -10,10 +10,26 @@ işlev uniq_satir(p: tam64,boy: tam64,adet: tam64,say: mantıksal) -> mantıksal
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=1;
-    değişken say: mantıksal=argc>1 ve mt_arg_esit(sis_argv(argv,1),"-c");
-    eğer say { i=i+1; }
-    eğer i<argc ve mt_arg_esit(sis_argv(argv,i),"--") { i=i+1; }
-    eğer argc>i+1 { ver mt_hata("HATA uniq [-c] [dosya]"); }
+    değişken say: mantıksal=yanlış;
+    değişken cift: mantıksal=yanlış;
+    değişken secenek: mantıksal=doğru;
+    iken i<argc ve secenek {
+        değişken s: metin=sis_argv(argv,i); değişken n: tam32=metin_uzunluk(s);
+        eğer mt_arg_esit(s,"--") { i=i+1; secenek=yanlış; }
+        değilse eğer n<2 veya metin_bayt(s,0)!=45 { secenek=yanlış; }
+        değilse {
+            değişken j: tam32=1;
+            iken j<n {
+                değişken b: tam32=metin_bayt(s,j) olarak tam32;
+                eğer b==99 { say=doğru; }
+                değilse eğer b==100 { cift=doğru; }
+                değilse { ver mt_hata("HATA uniq [-cd] [dosya]"); }
+                j=j+1;
+            }
+            i=i+1;
+        }
+    }
+    eğer argc>i+1 { ver mt_hata("HATA uniq [-cd] [dosya]"); }
     değişken fd: tam64=0;
     eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
     eğer fd<0 { ver mt_hata("HATA uniq dosya"); }
@@ -28,7 +44,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     iken n>0 {
         değişken boy: tam64=mt_icerik_boyu(satir,n);
         eğer adet==0 veya mt_karsilastir(satir,boy,onceki,onceki_boy)!=0 {
-            eğer adet>0 ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
+            eğer adet>0 ve (değil cift veya adet>1) ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
             mt_kopyala(onceki,satir,boy); onceki_boy=boy;
             adet=0;
         }
@@ -36,6 +52,6 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         n=mt_siradaki(&değişken o,satir);
     }
     eğer n<0 { ver mt_hata("HATA uniq okuma veya satir siniri"); }
-    eğer adet>0 ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
+    eğer adet>0 ve (değil cift veya adet>1) ve değil uniq_satir(onceki,onceki_boy,adet,say) { ver mt_hata("HATA uniq yazma"); }
     ver mt_bitir(0);
 }

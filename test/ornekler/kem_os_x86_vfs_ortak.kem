@@ -43,6 +43,7 @@ sabit KX_SIS_ESITLE: tam64 = 54;
 sabit KX_SIS_TUS_BEKLE: tam64 = 55;
 sabit KX_SIS_SAAT: tam64 = 56;
 sabit KX_SIS_MASA_DURUM: tam64 = 99;
+sabit KX_SIS_SISTEM_OLCUM: tam64 = 100;
 sabit KX_SIS_UYU: tam64 = 57;
 sabit KX_SIS_BASLAT: tam64 = 58;
 sabit KX_SIS_BEKLE: tam64 = 59;
@@ -1276,7 +1277,29 @@ işlev ksv_masa_durum() -> tam64 {
     güvensiz { eğer ag_bar!=0 { durum=durum|ag_link(); } }
     ver durum;
 }
+işlev ksv_sistem_olcum(p: tam64,n: tam64) -> tam64 {
+    eğer n<48 { ver -22; }
+    eğer değil kxs_aralik(p,48,doğru) { ver -14; }
+    güvensiz {
+        eğer uefi_surec_ayirici==0 { ver -38; }
+        değişken tik: tam64=0;
+        değişken bos: tam64=0;
+        değişken i: tam64=0;
+        iken i<(smp_cevrimici olarak tam64) {
+            değişken cpu: tam64=kzs_cpu(i);
+            tik=tik+ipi_oku(cpu+16);
+            bos=bos+ipi_oku(cpu+208);
+            i=i+1;
+        }
+        kxm_y64(p,kem_tik_oku()*10); kxm_y64(p+8,tik); kxm_y64(p+16,bos);
+        kxm_y64(p+24,uefi_ayirici_al().toplam olarak tam64);
+        kxm_y64(p+32,uefi_bos_say() olarak tam64); kxm_y64(p+40,ag_rx_bayt+ag_tx_bayt);
+    }
+    ver 0;
+}
+
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(a,c); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }

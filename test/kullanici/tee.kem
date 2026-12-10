@@ -1,0 +1,46 @@
+// Standart girdiyi standart çıktıya ve seçilen dosyalara bayt bayt çoğaltır.
+işlev tee_hata(m: metin) {
+    değişken s: metin=metin_birlestir(metin_birlestir("HATA tee ",m),kod_metin(10));
+    sis_yaz(2,sis_metin_adres(s),metin_uzunluk(s) olarak tam64);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    değişken kip: tam64=11;
+    eğer i<argc ve kag_esit(sis_argv(argv,i),"-a") { kip=7; i=i+1; }
+    eğer i<argc ve kag_esit(sis_argv(argv,i),"--") { i=i+1; }
+    değilse eğer i<argc {
+        değişken ilk: metin=sis_argv(argv,i);
+        eğer metin_uzunluk(ilk)>1 ve metin_bayt(ilk,0)==45 {
+            tee_hata("tee [-a] [dosya...]"); ver 2;
+        }
+    }
+    eğer argc-i>10 { tee_hata("dosya siniri"); ver 2; }
+    değişken buf: tam64=kag_ayir(4096);
+    eğer buf==0 { tee_hata("bellek"); ver 1; }
+    değişken fds: Dizi<tam64> = [1];
+    değişken kod: tam64=0;
+    iken i<argc {
+        değişken yol: metin=sis_argv(argv,i);
+        değişken f: tam64=sis_ac(yol,kip);
+        eğer f<0 { tee_hata(yol); kod=1; }
+        değilse { dizi_ekle(fds,f); }
+        i=i+1;
+    }
+    değişken n: tam64=sis_oku(0,buf,4096);
+    iken n>0 {
+        değişken j: tam32=0;
+        iken j<dizi_boyut(fds) {
+            değişken f: tam64=dizi_al(fds,j);
+            eğer f>=0 ve kag_hepsini_yaz(f,buf,n)<0 {
+                tee_hata("yazma"); kod=1;
+                eğer f!=1 { sis_kapat(f); }
+                dizi_yaz(fds,j,-1 olarak tam64);
+            }
+            j=j+1;
+        }
+        n=sis_oku(0,buf,4096);
+    }
+    için f: fds { eğer f>1 { sis_kapat(f); } }
+    eğer n<0 { tee_hata("okuma"); ver 1; }
+    ver kod;
+}

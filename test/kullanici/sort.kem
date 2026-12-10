@@ -1,4 +1,4 @@
-yapı SortAyar { sayisal: mantıksal; ters: mantıksal; ilk: tam32; son: tam32; }
+yapı SortAyar { sayisal: mantıksal; ters: mantıksal; tekil: mantıksal; ilk: tam32; son: tam32; }
 yapı SortAlan { bas: tam64; boy: tam64; }
 yapı SortSayi { eksi: mantıksal; ilk: tam64; tam_boy: tam64; kesir: tam64; kesir_boy: tam64; }
 
@@ -58,13 +58,20 @@ işlev sort_sayilari_karsilastir(a: SortAlan,b: SortAlan) -> tam64 {
     ver sonuc*isaret;
 }
 
-işlev sort_karsilastir(a: MtSatir,b: MtSatir,ayar: SortAyar) -> tam64 {
+işlev sort_anahtar_karsilastir(a: MtSatir,b: MtSatir,ayar: SortAyar) -> tam64 {
     değişken ka: SortAlan=sort_alan(a,ayar.ilk,ayar.son);
     değişken kb: SortAlan=sort_alan(b,ayar.ilk,ayar.son);
     değişken s: tam64=0;
     eğer ayar.sayisal { s=sort_sayilari_karsilastir(ka,kb); }
     değilse { s=mt_karsilastir(ka.bas,ka.boy,kb.bas,kb.boy); }
-    eğer s==0 { s=mt_karsilastir(a.adres,mt_icerik_boyu(a.adres,a.boy),b.adres,mt_icerik_boyu(b.adres,b.boy)); }
+    ver s;
+}
+işlev sort_karsilastir(a: MtSatir,b: MtSatir,ayar: SortAyar,ilk: tam32,son: tam32) -> tam64 {
+    değişken s: tam64=sort_anahtar_karsilastir(a,b,ayar);
+    eğer s==0 {
+        eğer ayar.tekil { ver (ilk-son) olarak tam64; }
+        s=mt_karsilastir(a.adres,mt_icerik_boyu(a.adres,a.boy),b.adres,mt_icerik_boyu(b.adres,b.boy));
+    }
     eğer ayar.ters { ver -s; }
     ver s;
 }
@@ -87,20 +94,26 @@ işlev sort_anahtar(s: metin,ayar: &değişken SortAyar) -> mantıksal {
 // Aralıklı sıralama için girdi listesinin dışında ikinci kopya gerekmez.
 işlev mt_sirala(satirlar: Dizi<MtSatir>,ayar: SortAyar) {
     değişken n: tam32=dizi_boyut(satirlar);
+    değişken siralar: Dizi<tam32> = dizi_olustur(n);
+    değişken giris: tam32=0;
+    iken giris<n { dizi_ekle(siralar,giris); giris=giris+1; }
     değişken aralik: tam32=1;
     iken aralik<n/3 { aralik=3*aralik+1; }
     iken aralik>0 {
         değişken i: tam32=aralik;
         iken i<n {
             değişken s: MtSatir=dizi_al(satirlar,i);
+            değişken sira: tam32=dizi_al(siralar,i);
             değişken j: tam32=i;
             değişken kaydir: mantıksal=doğru;
             iken j>=aralik ve kaydir {
                 değişken onceki: MtSatir=dizi_al(satirlar,j-aralik);
-                kaydir=sort_karsilastir(onceki,s,ayar)>0;
-                eğer kaydir { dizi_yaz(satirlar,j,onceki); j=j-aralik; }
+                değişken once_sira: tam32=dizi_al(siralar,j-aralik);
+                kaydir=sort_karsilastir(onceki,s,ayar,once_sira,sira)>0;
+                eğer kaydir { dizi_yaz(satirlar,j,onceki); dizi_yaz(siralar,j,once_sira); j=j-aralik; }
             }
             dizi_yaz(satirlar,j,s);
+            dizi_yaz(siralar,j,sira);
             i=i+1;
         }
         aralik=(aralik-1)/3;
@@ -109,7 +122,7 @@ işlev mt_sirala(satirlar: Dizi<MtSatir>,ayar: SortAyar) {
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=1;
-    değişken ayar: SortAyar=SortAyar {sayisal:yanlış,ters:yanlış,ilk:0,son:0};
+    değişken ayar: SortAyar=SortAyar {sayisal:yanlış,ters:yanlış,tekil:yanlış,ilk:0,son:0};
     değişken secenek: mantıksal=doğru;
     iken i<argc ve secenek {
         değişken s: metin=sis_argv(argv,i);
@@ -131,7 +144,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                     değişken b: tam32=metin_bayt(s,k) olarak tam32;
                     eğer b==110 { ayar.sayisal=doğru; }
                     değilse eğer b==114 { ayar.ters=doğru; }
-                    değilse { ver mt_hata("HATA sort [-nr] [-k ilk[,son]] [dosya]"); }
+                    değilse eğer b==117 { ayar.tekil=doğru; }
+                    değilse { ver mt_hata("HATA sort [-nru] [-k ilk[,son]] [dosya]"); }
                     k=k+1;
                 }
             }
@@ -147,8 +161,12 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         hata(e) => { ver mt_hata(e); }
         tamam(satirlar) => {
             mt_sirala(satirlar,ayar);
+            değişken j: tam32=0;
             için s: satirlar {
-                eğer değil mt_satir_yaz(s.adres,mt_icerik_boyu(s.adres,s.boy)) { ver mt_hata("HATA sort yazma"); }
+                eğer değil ayar.tekil veya j==0 veya sort_anahtar_karsilastir(dizi_al(satirlar,j-1),s,ayar)!=0 {
+                    eğer değil mt_satir_yaz(s.adres,mt_icerik_boyu(s.adres,s.boy)) { ver mt_hata("HATA sort yazma"); }
+                }
+                j=j+1;
             }
         }
     }

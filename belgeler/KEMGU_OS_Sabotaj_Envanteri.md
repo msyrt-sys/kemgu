@@ -556,3 +556,35 @@ konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
 | Ek 3 | Yeni başlık eski parolayla sarıldı | İki NVMe konuğu eski parolayı kabul edince seri kâhin beklenen ret yanıtını bulamadı. |
 | Ek 4 | Yazılan dizin kaydının aday maskesi sıfırlandı | İki konukta `notlar ara ağaç` beklenen iki notu vermedi. |
 | Ek 5 | Ağ bağlantısı bağlıya sabitlendi ve ayrı turda ACPI güç olayı gizlendi | İki derleyicide QMP'nin bağlantı kesintisi ve güç olayıyla değişen GOP simgeleri beklenen pikselleri vermedi. |
+
+## Dalga 34
+
+QEMU satırları C bootstrap ve öz derleyiciyle ayrı ayrı sınandı.
+Belge kapıları konakta çalıştı. Kaynak değişiklikleri denemelerin
+ardından geri alındı. Komutlar ve ölçümler
+[Dalga 34 ilerleme kaydında](../docs/drivers/codex34_ilerleme.md).
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+|---|---|---|
+| 1 | İstemcinin gzip açma dalı kapatıldı | İki konuk da 84.929 yerine 760 bayt bildirdi. |
+| 2 | Sunucunun gzip seçimi kapatıldı | Curl ve Python kâhinlerinde Content-Encoding eksildi. |
+| 3 | Sunucunun aralık başlangıcı bir bayt ileri alındı | İki 206 gövdesi Python dilimine uymadı. |
+| 4 | GIF paletinde kırmızı ve mavi yer değiştirdi | İki GOP kâhini ilk kareyi reddetti. |
+| 5 | JPEG çıktı kanalları ters çevrildi | İki GOP kâhininde 4:4:4 piksel farkı eşiği aşıldı. |
+| 6 | Sıralama tekrar süzgeci kaldırıldı | İki FAT32 çıktısında fazladan satır bulundu. |
+| 7 | Genel değiştirme kapatıldı | İki GNU sed karşılaştırmasında satırda değişmemiş eşleşmeler vardı. |
+| 8 | Alan numarası bir artırıldı | İki GNU awk karşılaştırmasında yanlış sütun yazıldı. |
+| 9 | Syscall dönüşü sıfırlandı | İki kâhin bilinen dönüşleri ve hata kodlarını reddetti. |
+| 10 | Günlük eşik süzgeci kaldırıldı | İki uyarı görünümünde bilgi satırları çıktı. |
+| 11 | Ağ sayaç toplamı sıfırlandı | İki GOP kâhini HTTP yükünde ağ grafiğini bulamadı. |
+| 12 | TOPLA aralığının son satırı atlandı | İki QEMU konuğunda Decimal toplamı farklıydı. |
+| 13 | Kelime puan artışı kaldırıldı | İki GOP testinde ilk doğru seçimden sonra beş puan görülmedi. |
+| 14 | ARM aralık yanıtı 200 olarak gönderildi | Python iki konukta 206 yerine 200 aldı. |
+| 15 | ARM görüntüde mavi kanal ters çevrildi | İki RAMFB kâhini ilk GIF'i 255 tepe farkıyla reddetti. |
+| 16 | Örnek komuttaki doğrulanmış görüntü adı değiştirildi | Kılavuz eşleme denetimi kâhinde bulunmayan satırı reddetti. |
+| 17 | Geçici envanter kopyasından bir bölüm çıkarıldı | Sıralama denetimi eksik bölümü reddetti. |
+| Ek 1 | PNG genişliği bir artırıldı | İki Pillow kâhini FAT32 çıktısını reddetti. |
+| Ek 2 | Yakalama seçimleri birinci gruba sabitlendi | İki GNU sed kâhini değişmiş metni reddetti. |
+| Ek 3 | İz adet artışı devre dışı bırakıldı | İki kâhin 37 ABI sorgusuna karşı 1 gördü. |
+| Ek 4 | Negatif sütunun rengi pozitif renge çevrildi | İki GOP kâhini negatif piksel alanını bulamadı. |
+| Ek 5 | SOF2 tanısı genel kare hatasına çevrildi | İki QEMU kâhini ilerlemeli JPEG tanısını bulamadı. |
