@@ -1895,6 +1895,18 @@ kapatır. Aynı tohum aynı ızgarayı açar.
 kelime_avi 5
 ```
 
+ARM64 RAMFB üzerinde de ilk GIF karesi ve baseline JPEG
+görüntülenir. `baslat masaustu izleyici` CPU, dinamik bellek havuzu ve
+ağ grafiklerini açar. ARM64'te bellek yüzdesi çekirdeğin heap
+bölgesine, CPU etkinliği açılan pencere boyunca bekleme
+dışındaki sayaç farkına karşılık gelir. VirtIO tablet
+pencereyi hareket ettirir. Seri uçtan Q veya Esc ile çıkılır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_medya_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1968,7 +1980,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. |
-| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG gösterir. Q ile çıkılır. |
+| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
 | `bul` | bul &lt;yol&gt; -boyut, -yeni ve -tip ile dosyaları süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |

@@ -241,3 +241,21 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Aralık kodu 200 yapılınca iki QEMU konuğunda kâhin 206 denetimini
   reddetti. Kaynak geri alındı. Kayıtlar `build/d34-14-qemu.log`
   ve `build/d34-14-hazir-sabotaj.log`.
+
+## 15. ARM görüntü ve sistem izleyicisi
+
+- ARM RAMFB'de GIF87a, animasyonun ilk GIF89a karesi ve temel
+  JPEG görüntülenir. İki derleyicide GIF piksel farkı sıfırdı.
+  JPEG tepe farkı 2/3/1, en yüksek ortalama 0,105'ti.
+- `baslat masaustu izleyici` ARM'da etkin CPU süresini, çekirdek
+  heap doluluğunu ve ağ baytlarını çizer. Kâhin iki konukta
+  gerçek yerel VirtIO ağında 80 UDP yankısını ve grafik artışını
+  ölçtü. Kısa medya ile RAMFB'siz açılış da sınandı.
+- Pikselin mavi kanalı ters çevrilince iki RAMFB kâhini ilk GIF
+  görüntüsünü reddetti. Kaynak geri alındı. Kayıtlar
+  `build/d34-15-qemu.log` ve `build/d34-15-hazir-sabotaj.log`.
+- İlk C konuğunda UDP yükü ağ grafiğine yansıdı ve CPU rengi
+  piksel ölçeğinin altında kaldı. Kâhin 40 bağımsız tablet
+  hareketini RAMFB'de doğrulayarak CPU yükünü de üretti.
+  Düzeltilen kapı art arda üç kez iki derleyicide geçti.
+  Kayıtlar `build/d34-15-qemu-ilk.log` ve `build/d34-15-qemu-{1,2,3}.log`.
