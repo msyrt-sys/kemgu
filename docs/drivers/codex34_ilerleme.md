@@ -81,3 +81,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   4:4:4 görüntüyü reddetti. Kaynak geri alındı. Birim ve lint
   kapıları geçti. Kayıtlar `build/d34-5-sabotaj.log`,
   `build/d34-5-birim.log` ve `build/d34-5-lint.log`.
+
+## Ara tam takım 5
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` `158a5594`
+  üzerinde 25 dk 35 sn sürdü. 241 kapının tamamı geçti. T045 995 dosyada
+  sıfır ihlal saydı. Derleme belleği kapısı geçti.
+- Disk denetimi yeni geçici dizin bulmadı. Bilinçli sabotajlardan kalan
+  15 dizin nedeniyle takım komutu `rc=2` döndü. Tanılar
+  `build/d34-tani/ara5/` altına taşındı. Disk denetimi yeniden
+  ölçüldüğünde sıfır geçici dizinle geçti. İlk koşumun ham kayıtları
+  `build/d34-ara5.log`, `build/d34-ara5-zaman.tsv` ve
+  `build/d34-ara5-zaman_raporu.txt`.
