@@ -28,6 +28,9 @@ KUCUK = bytes(range(255, -1, -1)) * 7 + b'HTTP dosya sonu'
 STANDART = BUYUK[:1048576+713]
 GZIP_VERI = KUCUK * 47
 GZIP_GOVDE = gzip.compress(GZIP_VERI, mtime=0)
+ARALIK_VERI = BUYUK[:57317]
+YARIM = ARALIK_VERI[:20493]
+ARALIK_DOSYALARI = {ad: YARIM for ad in ('devam.bin', 'eksik.bin', 'yanlis.bin', 'tam.bin')}
 
 
 class HttpKonsol(SurecConsole):
@@ -51,7 +54,28 @@ def http_es(geciken=None):
 
         def do_GET(self):
             kayit.append((self.path, self.client_address[1], self.headers['Host']))
-            if self.path in ('/gzip', '/gzip-parca', '/gzip-bozuk', '/gzip-diger'):
+            if self.path.startswith('/devam'):
+                assert self.headers.get('Accept-Encoding') == 'identity', self.headers
+                istek = re.fullmatch(r'bytes=(\d+)-', self.headers.get('Range', ''))
+                assert istek, self.headers
+                bas = int(istek[1])
+                if bas == len(ARALIK_VERI):
+                    self.send_response(416)
+                    self.send_header('Content-Range', f'bytes */{len(ARALIK_VERI)}')
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                assert bas == len(YARIM), (bas, self.path)
+                self.send_response(206)
+                ofset = bas + int(self.path == '/devam-yanlis')
+                self.send_header('Content-Range', f'bytes {ofset}-{len(ARALIK_VERI)-1}/{len(ARALIK_VERI)}')
+                self.send_header('Content-Length', str(len(ARALIK_VERI)-ofset))
+                self.end_headers()
+                son = bas + 7 if self.path == '/devam-eksik' else len(ARALIK_VERI)
+                self.wfile.write(ARALIK_VERI[ofset:son])
+                if self.path == '/devam-eksik':
+                    self.close_connection = True
+            elif self.path in ('/gzip', '/gzip-parca', '/gzip-bozuk', '/gzip-diger'):
                 if self.headers.get('Accept-Encoding') != 'gzip':
                     self.send_error(406)
                     return
@@ -159,7 +183,7 @@ def python_http(w):
 
 
 def kos(w):
-    progs={'indir.elf':(w/'indir.elf').read_bytes()}
+    progs={'indir.elf':(w/'indir.elf').read_bytes(), **ARALIK_DOSYALARI}
     usb,nvme,sata=imajlar(w,progs)
     pcap=w/'http-istemci.pcap'
     net=('-netdev','user,id=n0','-device','e1000,netdev=n0',
@@ -215,6 +239,7 @@ def kos(w):
             print('HTTP zaman aşımı',yol,'konuk tik',tik,flush=True)
         kapanislari_bekle()
         gzip_istemci(c, url)
+        aralik_istemci(c, url)
         kapanislari_bekle()
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
@@ -229,6 +254,7 @@ def kos(w):
         print('HTTP FAT32',ad,len(b),hashlib.sha256(b).hexdigest(),flush=True)
     assert 'bekleyen.bin' not in fat.get('/BIN')
     assert 'diger.bin' not in fat.get('/BIN')
+    aralik_fat(fat)
     tel_dogrula(pcap,port)
 
 def gzip_istemci(c, url):
@@ -238,8 +264,23 @@ def gzip_istemci(c, url):
         s = komut(c, f'indir {url}{yol} {hedef}', 35)
         assert b'indir hata -74\n' in s, (yol, s)
 
-def gzip_kos(w):
-    usb, nvme, sata = imajlar(w, {'indir.elf': (w/'indir.elf').read_bytes()})
+def aralik_istemci(c, url):
+    for yol, hedef, bek in (
+            ('devam', 'devam.bin', f'indir tamam {len(ARALIK_VERI)}'),
+            ('devam', 'devam.bin', f'indir tamam {len(ARALIK_VERI)}'),
+            ('devam-eksik', 'eksik.bin', 'indir hata -74'),
+            ('devam-yanlis', 'yanlis.bin', 'indir hata -74'),
+            ('son', 'tam.bin', 'indir hata -74')):
+        s = komut(c, f'indir --devam {url}/{yol} {hedef}', 35)
+        assert (bek + '\n').encode() in s, (yol, s)
+
+def aralik_fat(fat):
+    assert fat.get('/BIN/devam.bin') == ARALIK_VERI
+    for ad in ('eksik.bin', 'yanlis.bin', 'tam.bin'):
+        assert fat.get('/BIN/' + ad) == YARIM, ad
+
+def gzip_kos(w, aralik=False):
+    usb, nvme, sata = imajlar(w, {'indir.elf': (w/'indir.elf').read_bytes(), **ARALIK_DOSYALARI})
     net = ('-netdev', 'user,id=n0', '-device', 'e1000,netdev=n0')
     with http_es() as (port, _), boot(w, usb[0], nvme, sata, ag_aygitlari=net) as (q, p, seri):
         c = HttpKonsol(w, q, p, seri)
@@ -247,15 +288,20 @@ def gzip_kos(w):
         komut(c, 'bagla --yazilabilir usb0p2')
         komut(c, 'cd /diskler/usb0p2/bin')
         gzip_istemci(c, f'http://10.0.2.2:{port}')
+        if aralik:
+            aralik_istemci(c, f'http://10.0.2.2:{port}')
         c.expected = c.output()
         c.shutdown()
     fat = Fat(usb[1].read())
     for ad in ('gzip.bin', 'parca.bin'):
         assert fat.get('/BIN/' + ad) == GZIP_VERI, ad
     assert 'diger.bin' not in fat.get('/BIN')
+    if aralik:
+        aralik_fat(fat)
+        print('HTTP --devam: doğru, 416, eksik, yanlış başlangıç ve aralıksız yanıt doğrulandı')
     print('HTTP gzip: uzunluklu ve parçalı gövde, CRC hatası ve bilinmeyen kod doğrulandı')
 
-def gzip_sunucu(w):
+def gzip_sunucu(w, aralik=True):
     dosyalar = {'gzip.txt': GZIP_VERI, 'buyuk.txt': BUYUK[:122881], 'bos.txt': b''}
     usb, nvme, sata = imajlar(w, {'sunucu.elf': (w/'sunucu.elf').read_bytes()}, dosyalar=dosyalar)
     net = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
@@ -284,7 +330,23 @@ def gzip_sunucu(w):
                 assert (yanit.status, yanit.getheader('Content-Encoding')) == (200, kod), (ad, kabul, yanit.getheaders())
                 ham = yanit.read()
                 assert (gzip.decompress(ham) if kod else ham) == dosyalar[ad], ad
+            if aralik:
+                aralik_sunucu(bag, dosyalar['gzip.txt'])
     print('HTTP sunucu gzip: curl, q=0, joker, boş dosya, boy sınırı ve keep-alive doğrulandı')
+
+def aralik_sunucu(bag, veri):
+    n = len(veri)
+    for aralik, kod, bek, govde in (
+            ('bytes=124-531', 206, f'bytes 124-531/{n}', veri[124:532]),
+            (f'bytes={n-34}-', 206, f'bytes {n-34}-{n-1}/{n}', veri[-34:]),
+            ('bytes=-17', 206, f'bytes {n-17}-{n-1}/{n}', veri[-17:]),
+            (f'bytes={n}-', 416, f'bytes */{n}', b''),
+            ('bytes=0-1,5-6', 200, None, veri)):
+        bag.request('GET', '/gzip.txt', headers={'Range': aralik, 'Accept-Encoding': 'gzip' if kod == 206 else 'identity'})
+        yanit = bag.getresponse()
+        assert (yanit.status, yanit.getheader('Content-Range'), yanit.getheader('Content-Encoding')) == (kod, bek, None), (aralik, yanit.getheaders())
+        assert yanit.getheader('Accept-Ranges') == 'bytes' and yanit.read() == govde, aralik
+    print('HTTP sunucu: sınırlı, açık uçlu ve sonek aralığı, 416 ve çoklu aralık doğrulandı')
 
 
 def tel_dogrula(pcap,port):
@@ -512,4 +574,7 @@ if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[2]=='gzip':
         gzip_kos(w)
     if len(sys.argv)==2 or sys.argv[2]=='sunucu-gzip':
+        gzip_sunucu(w, len(sys.argv)==2)
+    if len(sys.argv)==3 and sys.argv[2]=='aralik':
+        gzip_kos(w, True)
         gzip_sunucu(w)

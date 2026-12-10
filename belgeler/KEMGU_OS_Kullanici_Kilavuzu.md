@@ -376,6 +376,11 @@ açılmış gövde için ayrı ayrı 2 MiB sınırı vardır. Gzip sağlama topl
 doğrulandıktan sonra hedefe yazılır. İstemci kapısı ayrıca yönlendirmeleri ve
 zaman aşımını sınar.
 
+x86_64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
+başlayan aralığı ister. Sunucunun bildirdiği başlangıç ve toplam boy
+doğrulanır. Aralık geçersizse veya yanıt yarıda kesilirse yerel dosya
+korunur. Dosya yoksa baştan indirilir.
+
 <!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
 ag ayarla 10.0.2.15/24 10.0.2.2
@@ -394,6 +399,9 @@ komut `/ev` ağacını konuk portu 8080'de sunar. Konak kâhini,
 ve dosyaları alır. x86_64 sunucusu istemci gzip kabul ettiğinde
 120 KiB'a kadar statik dosyaları sıkıştırır. Daha büyük dosyaları
 doğrudan aktarır. Olmayan dosya 404 verir. `Ctrl+C` sunucuyu durdurur.
+Statik dosyalarda tek bir `Range: bytes=a-b` aralığı 206 yanıtı
+üretir. Açık uçlu aralıklar ve sonek aralıkları desteklenir.
+Dosyanın dışından başlayan istekler 416 döndürür.
 
 ## Yerel paket deposu
 

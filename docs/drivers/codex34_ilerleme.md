@@ -35,3 +35,21 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   Kayıt `build/d34-2-sabotaj.log`.
 - T045 990 dosyada sıfır ihlal saydı ve derleme ölçümü 360.612 KiB ile
   360.816 KiB sınırının altında geçti. Kayıt `build/d34-2-olcum.log`.
+
+## 3. HTTP aralıkları ve kaldığı yerden indirme
+
+- Statik dosyalarda sınırlı, açık uçlu ve sonek `Range` istekleri
+  `206`, dosya dışı aralık `416` verir. Aralık yanıtı kimlik
+  kodlamasıyla gönderilir. Çoklu aralık tam dosya yanıtına düşer.
+- `indir --devam` yerel boydan başlar. İçerik aralığını doğrular ve
+  ön eki koruyarak sonucu VFS akışıyla yayımlar. Eksik gövde, yanlış
+  başlangıç veya isteği karşılamayan tam yanıt hedefi değiştirmez.
+- İki QEMU konuğunda Python hem sunucunun dilimini hem istemcinin
+  FAT32 sonucunu bayt bayt karşılaştırdı. Geçerli 416 ile tamamlanmış
+  dosyaya ikinci çağrı da geçti. Kayıt `build/d34-3-qemu.log`.
+- Sunucunun okuma konumu bir bayt ileri alınınca iki kâhin de ilk
+  206 gövdesini reddetti. Kaynak geri alındı. Kayıt
+  `build/d34-3-sabotaj.log`.
+- Birim kapısı, T045 ve derleme ölçümü geçti. Öz derleyici RSS
+  360.612 KiB. Kayıtlar `build/d34-3-birim.log` ve
+  `build/d34-3-olcum.log`.

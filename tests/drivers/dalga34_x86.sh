@@ -9,6 +9,7 @@ senaryo=${1:?Dalga 34 kapısı gerekli}
 case "$senaryo" in
     gzip) programlar=(indir) ;;
     sunucu-gzip) programlar=(sunucu) ;;
+    aralik) programlar=(indir sunucu) ;;
     *) echo "Bilinmeyen Dalga 34 kapısı: $senaryo" >&2; exit 2 ;;
 esac
 

@@ -1,5 +1,5 @@
 kullan drivers::ag::http::{ http_crlf } olarak satir_sonu;
-kullan drivers::ag::http::{ http_mime, http_tarih, http_gzip_kabul };
+kullan drivers::ag::http::{ http_mime, http_tarih, http_gzip_kabul, http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };
 kullan drivers::fs::gzip::{ gzip_yaz, gzip_yaz_sinir };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_fat, takvim_unix };
@@ -18,9 +18,10 @@ yapı HsIstemci {
     yuk: tam64; yuk_boy: tam64; yuklanan: tam64; put: mantıksal;
     liste: tam64; liste_boy: tam64; kod: tam32; kapat: mantıksal; betik: mantıksal; ims: tam64; degisim: metin;
     gzip_iste: mantıksal; gzip_yanit: mantıksal; statik: mantıksal; bellek_govde: tam64;
+    aralik: metin; icerik_araligi: metin;
 }
 işlev hs_yeni(p: tam64) -> HsIstemci {
-    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış,ims:-1,degisim:"",gzip_iste:yanlış,gzip_yanit:yanlış,statik:yanlış,bellek_govde:p+12288};
+    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış,ims:-1,degisim:"",gzip_iste:yanlış,gzip_yanit:yanlış,statik:yanlış,bellek_govde:p+12288,aralik:"",icerik_araligi:""};
 }
 işlev hs_kapat(s: &değişken HsIstemci) {
     eğer s.dosya>=0 { sis_kapat(s.dosya); s.dosya= -1; }
@@ -29,9 +30,10 @@ işlev hs_kapat(s: &değişken HsIstemci) {
 işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     değişken ad: metin="200 OK";
     eşleş kod {
-        201=>{ad="201 Created";} 204=>{ad="204 No Content";} 304=>{ad="304 Not Modified";}
+        201=>{ad="201 Created";} 204=>{ad="204 No Content";} 206=>{ad="206 Partial Content";} 304=>{ad="304 Not Modified";}
         400=>{ad="400 Bad Request";} 403=>{ad="403 Forbidden";} 404=>{ad="404 Not Found";}
         411=>{ad="411 Length Required";} 413=>{ad="413 Content Too Large";}
+        416=>{ad="416 Range Not Satisfiable";}
         500=>{ad="500 Internal Server Error";} 504=>{ad="504 Gateway Timeout";} _=>{}
     }
     değişken cr: metin=http_crlf();
@@ -40,10 +42,14 @@ işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
         h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Length: "),tam_metin(n)),cr);
         h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Type: "),tur),cr);
     }
-    eğer metin_uzunluk(s.degisim)>0 ve (kod==200 veya kod==304) {
+    eğer metin_uzunluk(s.degisim)>0 ve (kod==200 veya kod==206 veya kod==304) {
         h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Last-Modified: "),s.degisim),cr);
     }
     eğer s.statik ve (kod==200 veya kod==304) { h=metin_birlestir(metin_birlestir(h,"Vary: Accept-Encoding"),cr); }
+    eğer s.statik { h=metin_birlestir(metin_birlestir(h,"Accept-Ranges: bytes"),cr); }
+    eğer metin_uzunluk(s.icerik_araligi)>0 {
+        h=metin_birlestir(metin_birlestir(metin_birlestir(h,"Content-Range: "),s.icerik_araligi),cr);
+    }
     eğer s.gzip_yanit { h=metin_birlestir(metin_birlestir(h,"Content-Encoding: gzip"),cr); }
     eğer s.kapat { h=metin_birlestir(h,"Connection: close"); } değilse { h=metin_birlestir(h,"Connection: keep-alive"); }
     h=metin_birlestir(metin_birlestir(h,cr),cr);
@@ -158,6 +164,25 @@ işlev hs_gzip_uret(s: &değişken HsIstemci,fd: tam64,n: tam64) -> tam64 {
         tamam(boy)=>{ s.bellek_govde=hedef; ver boy olarak tam64; }
     }
 }
+işlev hs_aralik_yanit(s: &değişken HsIstemci,fd: tam64,n: tam64) -> mantıksal {
+    eşleş http_aralik_oku(s.aralik) {
+        hiç=>{ ver yanlış; }
+        değer(a)=>{ eşleş http_aralik_sinirla(a,n) {
+            hiç=>{
+                sis_kapat(fd);
+                s.icerik_araligi=http_icerik_araligi_yaz(-1,-1,n);
+                hs_yanit(s,416,0);
+            }
+            değer(b)=>{
+                eğer sis_konumla(fd,b.bas,0)!=b.bas { sis_kapat(fd); hs_yanit(s,500,0); }
+                değilse {
+                    s.dosya=fd; s.icerik_araligi=http_icerik_araligi_yaz(b.bas,b.son,n);
+                    hs_yanit_tur(s,206,b.son-b.bas+1,http_mime(s.yol));
+                }
+            }
+        } ver doğru; }
+    }
+}
 işlev hs_ac(s: &değişken HsIstemci) {
     eğer s.betik { hs_cgi_ac(s); ver; }
     değişken bilgi: tam64=s.tampon+8192;
@@ -193,6 +218,7 @@ işlev hs_ac(s: &değişken HsIstemci) {
     eğer n>16384 {
         eğer sis_dosya_akis(fd,1,16777216)<0 { sis_kapat(fd); hs_yanit(s,500,0); ver; }
     }
+    eğer hs_aralik_yanit(s,fd,n) { ver; }
     eğer s.gzip_iste ve n>=0 ve n<=HS_GZIP_AZAMI {
         değişken boy: tam64=hs_gzip_uret(s,fd,n);
         sis_kapat(fd);
@@ -288,6 +314,8 @@ işlev hs_iste(s: &değişken HsIstemci,kok: metin,cgi: metin) {
     }
     s.yol=h.hedef; s.put=h.put; s.betik=yanlış; s.degisim=""; s.ims= -1;
     s.gzip_iste=http_gzip_kabul(h); s.gzip_yanit=yanlış; s.statik=yanlış; s.bellek_govde=s.liste;
+    s.aralik=""; s.icerik_araligi="";
+    eğer değil h.kosullu_aralik { s.aralik=h.aralik; }
     eğer değil h.etiket_var { s.ims=h.ims; }
     eğer değil iyi veya metin_uzunluk(h.sunucu)==0 veya h.parcali veya h.icerik_kodu>0 veya (değil h.put ve h.boy>0) {
         s.kapat=doğru; hs_yanit(s,400,0); ver;
