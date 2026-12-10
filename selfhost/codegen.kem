@@ -7246,6 +7246,13 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             ct_bariyer_yaz_mim(p.hedef_mim);   // [D-468]
             ver sv2;
         }
+        // [D-938] bölge_bu(): bu işlevin ρ_ref'i (çıplakta null) — C llvm.c aynası; çağrı DEĞİL değer.
+        eğer metin_esit(fad, "bölge_bu") {
+            değişken bbr: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(bbr); yaz_str(" = getelementptr i8, ptr "); yaz_str(p.rho_ref); yaz_str(", i64 0"); yb(10);
+            p.son_tip = "ptr"; p.son_elem = ""; p.son_ref = "";
+            ver bbr;
+        }
         // [D-454] bir() / sıfır() — birim değer intrinsic'leri. Tip kontrolü
         // dönüş tipini BEKLENEN'den verir; codegen o IR tipinde SABİT yayar.
         // Çağrı DEĞİL sabit üretilir: `@bir` diye bir sembol YOKTUR.
@@ -13221,6 +13228,7 @@ işlev builtin_ekle(p: &değişken Ayr) -> tam32 {
     g_ekle(p, "otp_anahtar_uret"); g_ekle(p, "otp_xor_uygula");
     // özel-builtin'ler (CAGRI handler'ında, EKLE_BUILTIN değil)
     g_ekle(p, "bir"); g_ekle(p, "sıfır");   // [D-454]
+    g_ekle(p, "bölge_bu");   // [D-938]
     g_ekle(p, "tekkez_olustur"); g_ekle(p, "sabitsüre_olustur");
     g_ekle(p, "delege"); g_ekle(p, "geri_al");
     g_ekle(p, "görev_başlat"); g_ekle(p, "görev_birleştir");
@@ -14236,6 +14244,7 @@ işlev yerlesik_imzalari_kur(p: &değişken Ayr) -> tam32 {
     yerlesik_ekle(p, "dosya_gecersiz", "metin", bos);   // [D-449]
     yerlesik_ekle(p, "os_rastgele", "dtam64", bos);   // [D-713]
     yerlesik_ekle(p, "kilit_olustur", "metin", bos);   // [D-455]
+    yerlesik_ekle(p, "bölge_bu", "*tam8", bos);   // [D-938]
     yerlesik_ekle(p, "kilit_al", "boş", ["metin"]);   // [D-455]
     yerlesik_ekle(p, "kilit_birak", "boş", ["metin"]);   // [D-455]
     yerlesik_ekle(p, "kilit_yok", "boş", ["metin"]);   // [D-455]
