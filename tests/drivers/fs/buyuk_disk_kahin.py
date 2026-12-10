@@ -120,14 +120,14 @@ def profil_bitis(c, dosya):
 
 
 def kabuk_kopyala(c, w, beklenen_hata=None):
-    kaynak = '/diskler/usb1p1/BUYUK.BIN'
-    hedef = '/diskler/sata0p1/KOPYA.BIN'
-    c.run(f'cp {kaynak} {hedef}', b'HATA bolum salt okunur\n')
+    kopya = 'cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN'
+    _, kaynak, _ = kopya.split()
+    c.run(kopya, b'HATA bolum salt okunur\n')
     c.run('bagla --yazilabilir sata0p1')
     c.run(f'cp {kaynak} {kaynak}', b'HATA kaynak ve hedef ayni\n')
     bos = c.bos_cerceve()
     c.run('profil baslat')
-    ms = olc(c, f'cp {kaynak} {hedef}', beklenen_hata or b'')
+    ms = olc(c, kopya, beklenen_hata or b'')
     assert c.bos_cerceve() == bos, 'cp çerçeveleri geri verilmedi'
     profil_bitis(c, w/'fat-cp.seri')
     print(f'FAT32 KABUK cp 64 MiB {ms:.1f} ms', flush=True)

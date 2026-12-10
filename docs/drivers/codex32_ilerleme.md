@@ -378,3 +378,21 @@
   seçeneklerinde rc=1 verdi. Kaynak bağımsız kopyadaydı.
   Kayıtlar `build/d32-16-qemu-geri.log`, `build/d32-16-buyuk-son.log`,
   `build/d32-16-arm-gerileme.log` ve `build/d32-16-sabotaj.log`.
+
+## 17. Kılavuz örneklerinin kapı kapsamı
+
+- Kılavuzdaki 103 ayrılmış komut örneği 91 kâhine bağlandı.
+  Kaynak denetçisi işaretsiz örneği, bozuk kapı yolunu ve
+  kapının girdilerinde bulunmayan komutu reddediyor.
+  Değişken PID alanında yalnız pozitif sayı eşleşiyor.
+- C ve öz derleyicide `belge15`, ilk PID'den sinyal,
+  ağırlık ve zaman ölçen süreç kapısı, düzenleyici, disk,
+  seri, paket, fsck ve süreç izleme kapıları geçti.
+  Yeni `kilavuz_kopya` kapısı 64 MiB USB → SATA kopyası
+  için iki FAT32 SHA-256 kontrolünü ve profili yürüttü.
+  Konukta C ile 460,2 ms, öz derleyiciyle 1.562,7 ms.
+- Kopya kılavuzda örnek işareti silme, komutu değiştirme
+  ve yanlış kâhine bağlama sabotajlarının üçü de rc=1
+  verdi. Kayıtlar `build/d32-17-sabotaj.log`,
+  `build/d32-17-kok.log`, `build/d32-17-ek.log`,
+  `build/d32-17-eski.log` ve `build/d32-17-kopya.log`.

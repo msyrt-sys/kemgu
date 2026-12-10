@@ -41,6 +41,7 @@ Aşağıdaki oturum, önyükleme USB'sinin ikinci bölümündeki
 bir satır ekler. Son komut `ilk` ve `ikinci` satırlarını
 gösterir.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 bagla --yazilabilir usb0p2
 cd /diskler/usb0p2/bin
@@ -54,6 +55,7 @@ kedi < n.txt
 `rmdir` boş dizin kaldırır. FAT32 uzun adları, Türkçe
 karakterleri ve kısa ad çakışmalarını destekler.
 
+<!-- dalga32-kapi: tests/qemu/ramdisk_kahin.py -->
 ```text
 mkdir /ev/agac
 mkdir /ev/agac/alt
@@ -76,6 +78,7 @@ kümeleri bulur. Yazma izni verildikten sonra `--onar` bu
 kümeleri boşaltır ve FSInfo sayaçlarını yeniler. Çapraz zincir
 veya dosya boyu hatası işlemi durdurur.
 
+<!-- dalga32-kapi: tests/drivers/fs/fsck_qmp.py -->
 ```text
 fsck /diskler/nvme0p1
 bagla --yazilabilir nvme0p1
@@ -90,6 +93,7 @@ sonuna ekler, `<` standart girdiyi bir dosyadan alır.
 `|` bir komutun standart çıktısını sonraki komuta
 bağlar. Bir boruda en çok üç aşama vardır.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 kedi < iz.txt | bul ağaç | say > sonuc.txt
 kedi < utf.txt | head -n 2
@@ -116,6 +120,7 @@ hatalı satırı bildirir.
 gösterir. `$AD` gibi bir başvuru, değişkenin değerini
 ekler. Betikte `#` ile başlayan satırlar yorumdur.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 ayarla AD=ağaç
 echo $AD
@@ -137,6 +142,7 @@ döndükçe bloğu tekrarlar. Her iki yapı `son` ile kapanır.
 `$1`–`$9` konumsal argüman, `$#` argüman sayısıdır.
 Aşağıdaki kapı örneği iki metin argümanıyla çalışır.
 
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
 ```text
 calistir -e akis.ks iki uc
 ```
@@ -170,6 +176,7 @@ imleç ve düzenleme geçmişi korunur. `Ctrl+S` etkin belgeyi
 kaydeder. `Ctrl+Q` açık belgelerden biri değişmişse uyarır.
 İkinci `Ctrl+Q` kaydetmeden çıkar.
 
+<!-- dalga32-kapi: tests/qemu/duzenle_kahin.py -->
 ```text
 calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt
 ```
@@ -179,6 +186,7 @@ Kabuk ekranında `Shift+PgUp` görüntüyü geçmişe alır,
 başlamak canlı istemi geri getirir. Hata satırları
 kırmızıdır.
 
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
 hesap uzun &
 isler
@@ -199,6 +207,7 @@ ayrılmış bellek baytlarını ve durumu gösterir. Belleğe
 sayfa tabloları dahildir. Örnek, hesaplama yapan bir
 sürecin çalışmasını gösterir.
 
+<!-- dalga32-kapi: tests/drivers/uygulama/ps_qmp.py -->
 ```text
 baslat hesap uzun &
 top
@@ -219,6 +228,7 @@ kaydedebilir. Askıdayken gelen işleyici çağrısı, süreç
 sürdürülünce çalışır. `sinyal.elf` kâhin uygulaması
 bu örnekte KULLANICI1'i yakalar.
 
+<!-- dalga32-kapi: tests/qemu/dalga32_sinyal_kahin.py -->
 ```text
 sinyal &
 oldur -DURDUR 1
@@ -234,6 +244,7 @@ x86'da `oncelik` bir programın zaman dilimi ağırlığını
 alt süreçler başlatanın ağırlığını devralır. QEMU kâhini
 aynı işlemciye bağlı şu iki işin payını ölçer.
 
+<!-- dalga32-kapi: tests/qemu/dalga32_oncelik_kahin.py -->
 ```text
 oncelik 1 hesap uzun yerel &
 oncelik 4 hesap uzun yerel &
@@ -247,6 +258,7 @@ ps
 mikrosaniye, ayrılan belleği bayt, VFS tanıtıcılarını
 ve zamanlama ağırlığını sayı olarak verir.
 
+<!-- dalga32-kapi: tests/qemu/dalga32_zaman_kahin.py -->
 ```text
 zaman hesap
 zaman surecden cocuk
@@ -298,6 +310,7 @@ x86 `seri` tanınan USB seri aygıtını bildirir. QEMU'nun
 `usb-serial` aygıtı FTDI olarak görünür. Kâhin konak soketinden
 giden baytları alır ve karşı yönde kendi yanıtını yollar.
 
+<!-- dalga32-kapi: tests/drivers/usb/seri_qmp.py -->
 ```text
 seri
 seri yaz Merhaba seri
@@ -333,8 +346,15 @@ ag tcp 1
 ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
 istemci kapısında sınanır.
 
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
 ag ayarla 10.0.2.15/24 10.0.2.2
+```
+
+HTTP sunucusunu açmak için çalışma dizinini verin.
+
+<!-- dalga32-kapi: tests/qemu/ag_http_kahin.py -->
+```text
 sunucu http /ev
 ```
 
@@ -352,9 +372,11 @@ sürümünü, ELF adını, bayt uzunluğunu ve SHA-256 özetini taşır.
 Paket aracı kurulumdan önce dosyanın boyunu ve özetini doğrular.
 Bu oturum, çalışma dizini `/ev` olan bir x86 kabuğunda çalışır.
 
+<!-- dalga32-kapi: tests/qemu/ag_paket_kahin.py -->
 ```text
 paket guncelle ./depo
 paket liste
+cd /ev/bin
 paket kur hesapla
 hesapla 44-2
 paket kaldir hesapla
@@ -364,6 +386,7 @@ Konuk içinde çalışan bir HTTP deposuna aynı konuğun geri döngü adresinde
 erişebilirsiniz. Örnekte `/ev/bin/paketler.txt` bildirimi, `kurulan`
 paketinin kaynak dosyası olarak `aritmetik.elf` dosyasını gösterir.
 
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
 ```text
 sunucu 18080 /ev/bin &
 paket guncelle http://127.0.0.1:18080
@@ -375,12 +398,12 @@ Uyuşmazlık halinde kurulum hata verir ve geçici indirme dosyası silinir.
 
 ## İki panelli dosyalar, hesap ve saat
 
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
 ```text
 dosyalar /ev/sol /ev/sag
 hesap (1.25+2.5)*2
 hesap gecmis
 baslat saat geri 2
-baslat saat alarm 09:42:18
 ```
 
 - İki paneli açmadan önce iki dizini oluşturun. Tab ile paneli değiştirin.
@@ -395,6 +418,7 @@ baslat saat alarm 09:42:18
 
 ## Zamanlayıcı profili ve 64 MiB kopya
 
+<!-- dalga32-kapi: tests/drivers/fs/buyuk_disk_kahin.py -->
 ```text
 profil baslat
 cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN
@@ -422,6 +446,7 @@ yapıştırır, `Ctrl+O/T` belge açar veya değiştirir. `Ctrl+S`
 etkin belgeyi kaydeder ve `Ctrl+Q` çıkar. Arka plan betikleri
 adımlar arasında seri kabuğa sıra verir. Saklanan iş çıktısı `onplan` ile okunur.
 
+<!-- dalga32-kapi: tests/qemu/arm_kabuk_parite.py -->
 ```text
 echo ilk > YON.TXT
 echo son >> YON.TXT

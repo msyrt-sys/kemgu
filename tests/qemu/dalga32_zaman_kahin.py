@@ -15,21 +15,22 @@ def zaman_kos(c):
     c.run('ps yanlis',b'HATA ps [-kaynak]\n')
     pid=c.sayi('kxs_pid_son')+1
 
-    def zaman(ad,kod):
+    def zaman(komut,kod):
+        ad=komut.split(maxsplit=1)[1]
         deger=[]
         def denetle(veri):
             desen=fr'\[{ad.split()[0]}.elf pid={pid} cikis={kod}\]\nZAMAN GERCEK_US (\d+) KULLANICI_US (\d+)\n'
             m=re.fullmatch(desen.encode(),veri)
             assert m, veri
             deger.extend(map(int,m.groups()))
-        c.run(f'zaman {ad}',denetle)
+        c.run(komut,denetle)
         c.run('echo $?',f'{kod}\n'.encode())
         return deger
 
-    donen,cpu=zaman('hesap',0)
+    donen,cpu=zaman('zaman hesap',0)
     assert 100_000<=cpu<=donen, (donen,cpu)
     pid+=1
-    uyku,uyku_cpu=zaman('surecden cocuk',17)
+    uyku,uyku_cpu=zaman('zaman surecden cocuk',17)
     assert 20_000<=uyku and 0<=uyku_cpu<uyku//4, (uyku,uyku_cpu)
 
     pid+=1

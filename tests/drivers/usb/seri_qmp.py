@@ -23,8 +23,10 @@ def kos(w):
             c.run('seri', b'USB SERI FTDI\n')
             c.run('seri x', b'HATA seri [oku | yaz <metin>]\n')
             c.run('seri oku', b'HATA USB seri okuma zaman asimi\n')
-            for cikis, giris in [('Merhaba seri', b'konak yaniti'), ('ikinci yazma', 'ikinci çerçeve'.encode())]:
-                c.run('seri yaz '+cikis)
+            for komut, giris in [('seri yaz Merhaba seri', b'konak yaniti'),
+                                 ('seri yaz ikinci yazma', 'ikinci çerçeve'.encode())]:
+                c.run(komut)
+                cikis = komut.removeprefix('seri yaz ')
                 veri = bytearray()
                 while len(veri) < len(cikis):
                     alinan = es.recv(256)

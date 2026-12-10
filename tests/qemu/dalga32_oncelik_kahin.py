@@ -35,7 +35,15 @@ def oncelik_kos(c):
             return sayac if all(s[0]>=8 for s in sayac) else None
 
         # İlk sistem çağrıları iki sürecin de işlemci bağını kurar.
-        ilk=wait_for(c.p,yerles)
+        wait_for(c.p,yerles)
+
+        def ps(seri):
+            sutunlar=[satir.split() for satir in seri.splitlines()]
+            pids_seri={int(a[0]) for a in sutunlar if a and a[0].isdigit()}
+            assert set(pids)<=pids_seri, seri
+
+        c.run('ps',ps)
+        ilk=sayaçlar()
 
         def farklar():
             fark=tuple(tuple(b-a for a,b in zip(eski,yeni)) for eski,yeni in zip(ilk,sayaçlar()))
