@@ -1,5 +1,5 @@
 kirli_kuresel saf_yap yerel
-kirli_ozyineli kirli_ozyineli caller
+kirli_ozyineli kirli_ozyineli yerel
 kirli_ozyineli saf_yap yerel
 kirli_zincir kirli_kuresel caller
 main kirli_buyut caller

@@ -76,6 +76,14 @@ void tip_kontrol_baslat(TipKontrol *tk, Arena *a, Scope *global,
         EKLE_BUILTIN("bellek_al", 9, p, 1, tip_olustur_basit(a, TIP_METIN));
     }
 
+    /* [D-938] bölge_bu() -> *tam8 — çağıran işlevin bölge işaretçisi (ρ_ref). C26-011: çekirdeğin
+     * sistem çağrısı vekili, kalıcı süreç bağlamını tutan kabuk işlevinin bölgesini geçirebilsin
+     * (küresel bölge yerine — orada tahsisler hiç geri alınmıyordu). Çıplak işlevde null. */
+    {
+        EKLE_BUILTIN("b\xc3\xb6" "lge_bu", 9, NULL, 0,
+                     tip_olustur_pointer(a, tip_olustur_basit(a, TIP_TAM8)));
+    }
+
     /* bellek_serbest(metin) -> bos  (libc free) */
     {
         TipBilgisi **p = (TipBilgisi **)arena_ayir(a, sizeof(TipBilgisi *));

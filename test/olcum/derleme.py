@@ -149,6 +149,17 @@ def main():
                 elif r[olcut]>tavan:
                     hatalar.append(f'{ad} {derleyici} {olcut} {r[olcut]} > {tavan}')
     hatalar+=olcek_hatalari(satirlar)
+    # [D-943] G52: self-host `--check` tepe RSS'i (kabuk çekirdeği). Modül gövdesi denetimi modül başına
+    # bölge-kapalı işlevde → her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Bu ölçüm o
+    # serbestliği ayırt eder: modül başına bölge kapanırsa RSS tavanı aşar.
+    kc=esikler['kabuk_check']['codegen']['rss_kib']
+    sure=a.dizin/'codegen-kabuk-check.time'
+    subprocess.run(['/usr/bin/time','-v','-o',str(sure),'build/codegen','--check','--mimari','x86_64-none',
+                    str(a.cekirdek)],stdout=subprocess.DEVNULL,env=dict(os.environ,LC_ALL='C'),check=True)
+    krss=int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',sure.read_text(encoding='utf-8'))[1])
+    print(f'kabuk --check codegen rss_kib {krss} (tavan {kc})',flush=True)
+    if krss>kc:
+        hatalar.append(f'kabuk_check codegen rss_kib {krss} > {kc}')
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     metin=tablo(satirlar)
     print(metin,flush=True)

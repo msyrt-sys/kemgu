@@ -1,0 +1,73 @@
+// [D-936] G52 BÖLGE-KAPALI İŞLEV. Skaler/boş dönüş + yalnız skaler ya da `metin` parametre + gövdede ve
+// GEÇİŞLİ çağrılanlarda kaçış kapısı yok → işlevdeki tahsisler çağıranın bölgesine değil işlevin yerel
+// bölgesine gider (dönüşte toplu serbest). `calistir_bolge_yonlendirme` her işlevin İLK dizi tahsisinin
+// bölgesini iki derleyicide ölçer: K_ önekli işlevler YEREL, A_ önekli işlevler ÇAĞIRAN olmalı.
+// Her işlev diziyi YEREL BİR YAPIYA koyar: tahsis başına kanıt (D-506) bunu reddeder, yani YEREL sonucu
+// yalnız bölge-kapalı kuraldan gelebilir (ayırt edici şekil).
+yapı Kutu { xs: Dizi<tam32>; }
+işlev yardimci_kapanis() -> tam32 {
+    değişken f: işlev() -> tam32 = || 1;
+    ver f();
+}
+işlev yardimci_temiz(n: tam32) -> tam32 { ver n + 1; }
+// POZİTİF: yerel yapıya konan dizi, skaler dönüş, temiz çağrılan.
+işlev K_kapali(n: tam32) -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(4);
+    dizi_ekle(xs, n);
+    değişken k: Kutu = Kutu { xs: xs };
+    ver dizi_al(k.xs, 0) + yardimci_temiz(1);
+}
+// POZİTİF: metin parametresi (değişmez) kapalılığı bozmaz.
+işlev K_metin_param(s: metin) -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, metin_uzunluk(s));
+    değişken k: Kutu = Kutu { xs: xs };
+    ver dizi_al(k.xs, 0);
+}
+// NEGATİF: Dizi parametresi (dışarı yazılabilir).
+işlev A_dizi_param(dis: Dizi<tam32>) -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, 1);
+    değişken k: Kutu = Kutu { xs: xs };
+    dizi_ekle(dis, dizi_al(k.xs, 0));
+    ver 1;
+}
+// NEGATİF: metin dönüşü.
+işlev A_metin_donus() -> metin {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, 1);
+    değişken k: Kutu = Kutu { xs: xs };
+    eğer dizi_al(k.xs, 0) == 1 { ver "a"; }
+    ver "bb";
+}
+// NEGATİF: kapanış (doğrudan).
+işlev A_kapanis() -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, 1);
+    değişken k: Kutu = Kutu { xs: xs };
+    değişken f: işlev() -> tam32 = || 2;
+    ver dizi_al(k.xs, 0) + f();
+}
+// NEGATİF: GEÇİŞLİ kapı (çağrılan kapanış içeriyor).
+işlev A_gecisli() -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, 1);
+    değişken k: Kutu = Kutu { xs: xs };
+    ver dizi_al(k.xs, 0) + yardimci_kapanis();
+}
+// NEGATİF (D-939): `bölge_bu()` çağıranın bölgesini vaat eder; kapalı işlevde ρ_ref = ρ_yerel olur ve
+// dönüşte serbest kalan bölgeyi verirdi. Kural yerleşiği kaçış kapısı sayar.
+işlev tut(p: *tam8) -> tam32 { ver 1; }
+işlev A_bolge_bu() -> tam32 {
+    değişken xs: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(xs, 1);
+    değişken k: Kutu = Kutu { xs: xs };
+    değişken r: *tam8 = bölge_bu();
+    ver dizi_al(k.xs, 0) - tut(r);
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = dizi_olustur(2);
+    değişken t: tam32 = K_kapali(20) + K_metin_param("abc") + A_dizi_param(d) + metin_uzunluk(A_metin_donus())
+        + A_kapanis() + A_gecisli() + A_bolge_bu();
+    ver t + 10;   // 22 + 3 + 1 + 1 + 3 + 2 + 0 = 32 → 42 (toplam doğrulaması)
+}

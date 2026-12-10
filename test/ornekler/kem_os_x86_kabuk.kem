@@ -1673,6 +1673,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     b.x=*x; b.h=*h; b.tr=*tr;
                     değişken isaret: *KsvBaglam = (&b) olarak *KsvBaglam;
                     ksv_baglam_adresi=isaret olarak tam64;
+                    ksv_bolge_adresi=bölge_bu() olarak tam64;   // [D-938] C26-011
                     değişken yonetim: *KsKabukSureci = p olarak *KsKabukSureci;
                     ks_yonetim=yonetim olarak tam64;
                     kxs_ek_vekil=ksv_vekil_adresi();
@@ -1680,7 +1681,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     eğer cok { kzs_hizmet(y); } değilse { kxs_bir_dilim(y); }
                     b.dilim_calisti=doğru;
                     kxs_cikis_eslendi=yanlış;
-                    ks_yonetim=0; ksv_baglam_adresi=0; kxs_ek_vekil=0;
+                    ks_yonetim=0; ksv_baglam_adresi=0; ksv_bolge_adresi=0; kxs_ek_vekil=0;
                     *x=b.x; *h=b.h; *tr=b.tr;
                     eğer ks_bitti(ks_durum(y)) {
                         eğer ks_birak(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
