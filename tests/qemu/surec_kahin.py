@@ -320,10 +320,17 @@ def tekrar_kos(c, exe, bos):
         sayfa = max(b for _, b in alanlar) - min(a for a, _ in alanlar)
         nic = e1000_dma_sayfalari(c)
         assert not any(bas <= p < son for bas, son in alanlar for p in nic), nic
-        toplam = bos + sayfa + len(nic)
-        print(f"SMP tek vCPU: boş={bos}, ELF={sayfa} sayfa, NIC={len(nic)}, toplam={toplam}, "
+        # PE SizeOfImage, firmware'in bellek haritasında koruduğu EFI sayfalarını belirler.
+        efi = (c.w / "esp/EFI/BOOT/BOOTX64.EFI").read_bytes()
+        pe, = struct.unpack_from("<I", efi, 60)
+        assert efi[:2] == b"MZ" and efi[pe:pe+4] == b"PE\x00\x00"
+        efi_boy, = struct.unpack_from("<I", efi, pe+24+56)
+        assert efi_boy > 0 and efi_boy % 4096 == 0
+        efi_sayfa = efi_boy // 4096
+        toplam = bos + sayfa + len(nic) + efi_sayfa
+        print(f"SMP tek vCPU: boş={bos}, ELF={sayfa} sayfa, NIC={len(nic)}, EFI={efi_sayfa}, toplam={toplam}, "
               f"kabuk heap={once}/{sonra}, süreç artışı={surec_artisi}", flush=True)
-        assert toplam == 53132, (bos, sayfa, len(nic))
+        assert toplam == 53137, (bos, sayfa, len(nic), efi_sayfa)
         # [D-784] Kesin (önce, sonra) çiftleri D-772 ayırıcısına göre ölçülmüştü (C 4788464/5247552;
         # self-host dört çift, 5,05-5,18 MB → zamanlamaya bağlı ±1 blok oynuyordu). D-777 (yerinde
         # uzatma) ve D-778 (dar eleman) sonrası aynı senaryo C 2820848/2886432, self-host
