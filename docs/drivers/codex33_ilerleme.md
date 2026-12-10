@@ -73,3 +73,6 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Sabotajda odaktaki dizin diğer oturuma kopyalandı. Her iki QEMU
   kâhini birinci terminalin `pwd` çıktısını reddetti. Kaynak geri
   alındı. Kayıt `build/d33-5-sabotaj.log`.
+- Ekran kapısında önceki uygulamanın fare konumu korunuyordu. Terminal
+  senaryosu konumu QMP ile başlangıca alıyor. T045 976 dosyada 0 ihlal
+  saydı. Kayıtlar `build/d33-5-entegre-geri.log` ve `build/d33-5-t045.log`.

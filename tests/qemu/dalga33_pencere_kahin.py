@@ -145,6 +145,7 @@ def terminal_kos(c):
     ta, tb = ['> '], ['> ']
     ekran(c, (a, b), 2, (0, 0), 'iki ayrı terminal', {1: ta, 2: tb})
     dugme(c, False)
+    git(c, 0, 0)
     c.input('cd /diskler')
     c.input('pwd')
     tb = ['> cd /diskler', '> pwd', '/diskler', '> ']
