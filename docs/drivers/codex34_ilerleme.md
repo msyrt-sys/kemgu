@@ -259,3 +259,21 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   hareketini RAMFB'de doğrulayarak CPU yükünü de üretti.
   Düzeltilen kapı art arda üç kez iki derleyicide geçti.
   Kayıtlar `build/d34-15-qemu-ilk.log` ve `build/d34-15-qemu-{1,2,3}.log`.
+
+## Ara tam takım 15
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` `1558109e`
+  üzerinde 19 dk 53 sn sürdü ve `rc=2` döndü.
+  240 kapıdan 239'i geçti. Tek kırmızı `calistir_bm_x86_tcp_kayip`
+  öz derleyici turuydu. ARM SMP, T045 ve derleme ölçümü geçti.
+  Ham kayıtlar `build/d34-ara15.log`, `build/d34-ara15-zaman.tsv`
+  ve `build/d34-ara15-zaman_raporu.txt`.
+- QEMU tel kaydı 8, 16 ve 32 saniyelik yeniden iletim aralıkları
+  gösterdi. TCP geri çekilme tavanı 60 saniye, kâhinin ilerleme
+  zaman aşımı 35 saniyeydi. Kâhin 65 saniyelik aralığı kullanır.
+  600 saniyelik toplam süre sınırıyla iki yönün pcap ve SHA-256
+  denetimleri de çalışmaya devam eder. Tanı arşivi
+  `build/d34-tani/d34-ara15/` altında.
+- `make calistir_bm_x86_tcp_kayip` düzeltme sonrası art arda
+  üç kez iki derleyicide geçti. Kayıtlar
+  `build/d34-ara15-tcp-{1,2,3}.log`. Disk sayacı sıfır geçici dizin.
