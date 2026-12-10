@@ -37,19 +37,23 @@ genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
     ver doğru;
 }
 
-işlev yol_ascii_mi(ad: metin) -> mantıksal {
-    değişken i: tam32=0;
-    iken i<metin_uzunluk(ad) {
-        eğer ((metin_bayt(ad,i) olarak tam32)&128)!=0 { ver yanlış; }
-        i=i+1;
-    }
-    ver doğru;
-}
-
 // Önce Türkçe eşlemeyi uygula. İkinci eşleme Yunanca son sigma ve
 // Almanca ß gibi yalnız büyük harfte birleşen biçimleri de kapsar.
 genel işlev yol_uzun_ad_esit(a: metin,b: metin) -> mantıksal {
-    eğer yol_bilesen_esit(a,b) { ver doğru; }
-    eğer yol_ascii_mi(a) ve yol_ascii_mi(b) { ver yanlış; }
-    ver metin_esit(buyuk_harf(kucuk_harf(a)),buyuk_harf(kucuk_harf(b)));
+    değişken na: tam32=metin_uzunluk(a);
+    değişken nb: tam32=metin_uzunluk(b);
+    değişken i: tam32=0;
+    iken i<na ve i<nb {
+        değişken x: tam32=(metin_bayt(a,i) olarak tam32)&255;
+        değişken y: tam32=(metin_bayt(b,i) olarak tam32)&255;
+        eğer ((x|y)&128)!=0 {
+            değişken kalan_a: metin=metin_kes(a,i,na-i);
+            değişken kalan_b: metin=metin_kes(b,i,nb-i);
+            ver yol_bilesen_esit(kalan_a,kalan_b) veya
+                metin_esit(buyuk_harf(kucuk_harf(kalan_a)),buyuk_harf(kucuk_harf(kalan_b)));
+        }
+        eğer değil yol_bilesen_kod_esit(x,y) { ver yanlış; }
+        i=i+1;
+    }
+    ver na==nb;
 }

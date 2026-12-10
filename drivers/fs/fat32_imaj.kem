@@ -139,14 +139,18 @@ genel işlev imaj_ad_esit(k: FatKayit, ad: metin) -> mantıksal {
 
 genel işlev imaj_ad_sec(ks: Dizi<FatKayit>,ad: metin) -> tam32 {
     değişken i: tam32=0;
-    değişken katlanmis: tam32= -1;
-    iken i<dizi_boyut(ks) {
+    değişken n: tam32=dizi_boyut(ks);
+    iken i<n {
         değişken k: FatKayit=dizi_al(ks,i);
         eğer metin_esit(k.ad,ad) { ver i; }
-        eğer katlanmis<0 ve imaj_ad_esit(k,ad) { katlanmis=i; }
         i=i+1;
     }
-    ver katlanmis;
+    i=0;
+    iken i<n {
+        eğer imaj_ad_esit(dizi_al(ks,i),ad) { ver i; }
+        i=i+1;
+    }
+    ver -1;
 }
 // Yeni kayıt, görünen uzun adları ve ham kısa adları aynı ad alanında korur.
 genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<metin>,metin> {

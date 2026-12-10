@@ -206,3 +206,28 @@
   `build/d32-10-once.log`, `build/d32-10-sonra.log` ve
   `build/d32-10-sabotaj.log`. Ölçüm kapısında öz derleyici
   357.720 KiB ve 315.299 IR satırı.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum`,
+  kaynak `e97006f1`. **240 kapı, 18 dk 30 sn, rc=2**.
+  Başlangıçta 31 geçici yol `build` dışına taşındı.
+  Ham kayıt `build/d32-ara10.log`, rapor
+  `build/d32-ara10-rapor.txt` ve `build/d32-ara10-zaman.tsv`.
+- `calistir_bm_x86_surec` iki derleyicide `yazdene.elf`,
+  `calistir_bm_x86_disk` ise `mv kopya.txt taşınan.txt`
+  sırasında 15 saniyelik protokol sınırına takıldı.
+  QMP, çalışan çekirdeği art arda dört kez
+  `drivers.ortak.harf_veri.kayit_kodu` içinde örnekledi.
+  Uzun Unicode tablosu her hane okumasında baştan
+  taranıyordu ve FAT32 tam eşleşmeden önce katlama
+  çalıştırıyordu.
+- Arama tam eşleşmeye ayrı öncelik veriyor ve ASCII
+  önekte ayrılan adları Unicode dönüşümüne sokmuyor.
+  Üretilen Unicode tablo kodu artık doğrulanmış sabit
+  kayıttan yedi baytı doğrudan okuyor. Birim kapılarının
+  tüm Türkçe ve Unicode dönüşüm kâhinleri geçti.
+- C ve öz derleyicide üçer `yazma` turu, GPT ve MBR
+  yazma matrisleri, altı olumlu ve iki olumsuz FAT32 uzun
+  ad araması geçti. Ham kayıtlar `build/d32-ara10-yazma-geri.log`,
+  `build/d32-ara10-disk-geri.log` ve `build/d32-ara10-fat-geri.log`.

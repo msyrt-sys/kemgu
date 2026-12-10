@@ -19,10 +19,16 @@ s+=f'''genel yapı HarfEsleme {{ genel kod: tam32; genel metin: metin; }}
 // Kayıt: yedi ondalık hane, bir uzunluk hanesi ve {out_width} baytlık UTF-8 alanı.
 işlev kayit_kodu(veri: metin, yer: tam32) -> tam32 {{
     değişken kod: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i < 7 {{
-        kod = kod * 10 + (metin_bayt(veri, yer + i) olarak tam32) - 48;
-        i = i + 1;
+    // Her iki çağıran da değişmez tablonun tam {8+out_width} baytlık kaydını seçer.
+    // Bayt başına metin uzunluğunu yeniden taramadan yedi haneyi oku.
+    güvensiz {{
+        değişken taban: *tam64=(&veri) olarak *tam64;
+        değişken i: tam32=0;
+        iken i<7 {{
+            değişken b: *dtam8=(*taban+((yer+i) olarak tam64)) olarak *dtam8;
+            kod=kod*10+((*b) olarak tam32)-48;
+            i=i+1;
+        }}
     }}
     ver kod;
 }}
@@ -35,7 +41,8 @@ işlev kayit_metni(veri: metin, yer: tam32) -> metin {{
 işlev tum_eslemeler(veri: metin) -> Dizi<HarfEsleme> {{
     değişken dizi: Dizi<HarfEsleme> = [];
     değişken yer: tam32 = 0;
-    iken yer < metin_uzunluk(veri) {{
+    değişken n: tam32=metin_uzunluk(veri);
+    iken yer+{8+out_width}<=n {{
         dizi_ekle(dizi, HarfEsleme {{ kod: kayit_kodu(veri, yer), metin: kayit_metni(veri, yer) }});
         yer = yer + {8+out_width};
     }}
