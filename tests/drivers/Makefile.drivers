@@ -41,6 +41,7 @@ lint:
 	@python3 tools/codex/dalga32_kilavuz_indeks.py
 	@python3 tools/codex/dalga34_iz_adlari.py
 	@python3 tools/codex/dalga31_envanter.py 33
+	@python3 tools/codex/dalga31_envanter.py 34
 
 onkosul:
 	$(MAKE) -f Makefile $(KEMGU) build/kdl_runtime.o build/kdl_runtime_mmio.o

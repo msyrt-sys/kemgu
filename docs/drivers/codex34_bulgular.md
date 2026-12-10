@@ -11,3 +11,15 @@ aynı anda barındırır. Kimlik kodlu indirme önceki akış sınırını kulla
 VARSAYIM — 120 KiB statik dosya ile sabit Huffman kodlayıcısının en
 büyük çıktısı, her bağlantının mevcut 256 KiB PUT alanına sığar.
 Daha büyük statik dosyalar kimlik kodlamasıyla akıtılır.
+
+## Ana mimari sınırları
+
+- ARM64 HTTP istemcisi ve statik sunucusu 64 KiB'lık dosyaları işler.
+  Sıkıştırıcı bu boyu aşan bir çıktı ürettiğinde sunucu kimlik
+  kodlamasını kullanır. ARM64 sunucu bir bağlantıyı sırayla işler.
+- Sistem izleyicisi son 60 zaman dilimini çizer. x86_64 bellek
+  göstergesi yönetilen sayfa çerçevelerini, ARM64 göstergesi
+  çekirdeğin dinamik bellek havuzunu ölçer.
+- KVM ve TCG ölçümlerinin konak CPU yüküne bağlı örneği 10. bölümün
+  ara takım kaydında. Konak sakinleştiğinde ARM SMP kapısı üç
+  yalıtık koşumda 75–125 Hz bandında kaldı.

@@ -288,3 +288,8 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   `renk421.jpg` yapan kopyayı reddetti. Kayıtlar
   `build/d34-16-lint.log`, `build/d34-16-kapilar.log` ve
   `build/d34-16-sabotaj.log`.
+
+## 17. Teslim doğrulaması
+
+- Sabotaj envanterindeki 17 bölüm sırası denetlendi. 13. bölümü
+  çıkaran geçici kopya reddedildi. Kayıt `build/d34-17-sabotaj.log`.
