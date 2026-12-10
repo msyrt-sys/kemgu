@@ -792,6 +792,31 @@ işlev av_ag_servis(p: &değişken AvKabuk,tcp: mantıksal) -> sonuç<mantıksal
         ver tamam(doğru);
     } }
 }
+işlev av_ag_tcp(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer bm_esit(arg,"dinle") { ver av_ag_servis(p,doğru); }
+    eğer bm_esit(arg,"olcek kapat") veya bm_esit(arg,"olcek ac") {
+        eşleş av_ag_baglan(p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken a: ArmAg=v;
+            eğer bm_esit(arg,"olcek ac") { a.tcp_olcek=2; ekran_cift_yaz("TCP olcek acik"); }
+            değilse { a.tcp_olcek= -1; ekran_cift_yaz("TCP olcek kapali"); }
+            p.ag=değer(a);
+            ver tamam(doğru);
+        } }
+    }
+    değişken liste: mantıksal=bm_esit(arg,"liste");
+    eğer değil liste ve değil bm_esit(arg,"1") { ver hata("ag tcp dinle, liste, 1, olcek ac/kapat"); }
+    eşleş p.ag { hiç=>{} değer(a)=>{
+        eşleş a.gelen { hiç=>{} değer(s)=>{
+            değişken satir: metin=kd_tamsayi("TCP yuva yerel uzak cwnd esik ucus tekrar 1",s.port olarak tam64);
+            satir=kd_tamsayi(kd_tamsayi(satir,s.es_port olarak tam64),s.cwnd olarak tam64);
+            satir=kd_tamsayi(kd_tamsayi(satir,s.esik olarak tam64),s.tx_ucus olarak tam64);
+            ekran_cift_yaz(kd_tamsayi(satir,s.yeniden));
+            ver tamam(doğru);
+        } }
+    } }
+    eğer değil liste { ver hata("TCP baglanti yok"); }
+    ekran_cift_yaz("TCP baglanti yok"); ver tamam(doğru);
+}
 işlev av_ag_bosta(p: &değişken AvKabuk) {
     eşleş p.ag {
         hiç => { }
@@ -1180,6 +1205,10 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"ag") {
         değişken n: tam32=kd_bosluk(arg); değişken alt: metin=kd_bas(arg,n);
         eğer bm_esit(alt,"durum") { ver av_ag_durum(p); }
+        eğer bm_esit(alt,"tcp") {
+            eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
+            ver av_ag_tcp(p,kd_kalan(arg,n));
+        }
         eğer bm_esit(alt,"ayarla") veya bm_esit(alt,"dhcp") veya bm_esit(alt,"dns") {
             eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
             değişken kalan: metin=kd_kalan(arg,n);
@@ -1195,9 +1224,9 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"top") { ver av_top(d,p,arg); }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"baglantilar") { ver av_ag_baglantilar(p); }
-    eğer bm_esit(cmd,"ag") ve (bm_esit(arg,"yanki") veya bm_esit(arg,"tcp dinle")) {
+    eğer bm_esit(cmd,"ag") ve bm_esit(arg,"yanki") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
-        ver av_ag_servis(p,bm_esit(arg,"tcp dinle"));
+        ver av_ag_servis(p,yanlış);
     }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"istatistik") { ver av_ag_istatistik(p); }
     eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }

@@ -27,7 +27,7 @@ yapı ArmAg {
     dhcp_acik: mantıksal; dhcp_mac: tam64; dhcp_s: seçimlik<DhcpSunucu>;
     dns_adet: tam32; dns_kayit: Dizi<dtam8>; dns_ad: Dizi<dtam8>;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
-    udp_yanki: mantıksal; tcp_dinle: mantıksal; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
+    udp_yanki: mantıksal; tcp_dinle: mantıksal; tcp_olcek: tam32; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
     gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
     tcp_rx: Dizi<dtam8>; tcp_tx: Dizi<dtam8>; tcp_bayt: Dizi<dtam8>; tcp_sira: tam32;
 }
@@ -53,7 +53,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
-        udp_yanki:yanlış,tcp_dinle:yanlış,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
+        udp_yanki:yanlış,tcp_dinle:yanlış,tcp_olcek:2,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
@@ -501,13 +501,23 @@ işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {
         eğer v.h>=20 ve v.sp==s.es_port ve v.dp==s.port { tcp_al(s,&v,a.rx,h,arm_ag_ms(a)); }
     } değilse { arm_ag_l3(a,n); }
 }
+// Etkin ve dinleyen uçlar aynı seçenekleri teklif eder. Ortak TCP motoru
+// eşin ilanına göre her bağlantıda pencereyi, PAWS ve SACK durumunu kurar.
+sabit ARM_TCP_HALKA: tam32=131072;
+işlev arm_ag_tcp_secenek(a: &değişken ArmAg,s: &değişken TcpBag) {
+    s.olcek_iste=a.tcp_olcek; s.damga_iste=doğru; s.sack_iste=doğru;
+    s.gecikmeli=doğru; s.nagle=doğru;
+}
+
 // ARM bağlamı aynı anda bir TCP akışı yürütür. Her bağlantıda indisler
 // tcp_yeni ile sıfırlanır, veri halkaları bağlam ömrü boyunca yeniden kullanılır.
 işlev arm_ag_tcp_yeni(a: &değişken ArmAg,ip: tam64,yerel: tam32,port: tam32) -> TcpBag {
     eğer dizi_boyut(a.tcp_rx)==0 {
-        a.tcp_rx=bayt_sifir(16384); a.tcp_tx=bayt_sifir(16384); a.tcp_bayt=bayt_sifir(2048);
+        a.tcp_rx=bayt_sifir(ARM_TCP_HALKA); a.tcp_tx=bayt_sifir(ARM_TCP_HALKA); a.tcp_bayt=bayt_sifir(2048);
     }
-    ver tcp_yeni(a.l3.ip,ip,yerel,port,arm_ag_sayac()&4294967295,a.tcp_rx,a.tcp_tx);
+    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,yerel,port,arm_ag_sayac()&4294967295,a.tcp_rx,a.tcp_tx);
+    arm_ag_tcp_secenek(a,&değişken s);
+    ver s;
 }
 işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişken ArmAgAkis) -> mantıksal {
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);
@@ -580,9 +590,10 @@ işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
         hiç => {
             eğer (v.bayrak&22)==2 ve v.sp>0 {
                 eğer dizi_boyut(a.gelen_rx)==0 {
-                    a.gelen_rx=bayt_sifir(8192); a.gelen_tx=bayt_sifir(8192); a.gelen_bayt=bayt_sifir(1024);
+                    a.gelen_rx=bayt_sifir(ARM_TCP_HALKA); a.gelen_tx=bayt_sifir(ARM_TCP_HALKA); a.gelen_bayt=bayt_sifir(4096);
                 }
                 değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,9001,v.sp,arm_ag_sayac()&4294967295,a.gelen_rx,a.gelen_tx);
+                arm_ag_tcp_secenek(a,&değişken s);
                 s.durum=TCP_DINLE;
                 tcp_al(&değişken s,&v,a.rx,h,arm_ag_ms(a));
                 a.gelen=değer(s); a.gelen_mac=eth_mac(a.rx,6);
@@ -608,7 +619,7 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
         değer(s) => {
             değişken b: TcpBag=s;
             değişken bos: tam32=dizi_boyut(b.tx)-b.tx_boy;
-            eğer bos>1024 { bos=1024; }
+            eğer bos>dizi_boyut(a.gelen_bayt) { bos=dizi_boyut(a.gelen_bayt); }
             eğer bos>0 ve b.rx_boy>0 {
                 değişken n: tam32=tcp_oku(&değişken b,a.gelen_bayt,0,bos);
                 eğer n>0 { tcp_yaz(&değişken b,a.gelen_bayt,0,n); }

@@ -318,7 +318,7 @@ Yanıtın `Content-Type` alanı dosya uzantısına göre seçilir.
 
 `ag` alt komutları arayüzleri ve TCP durumunu gösterir.
 
-x86'da `ag tcp liste` etkin TCP yuvalarını yerel ve uzak portlarıyla
+x86 ve ARM'da `ag tcp liste` etkin TCP yuvalarını yerel ve uzak portlarıyla
 listeler. `ag tcp <yuva>` seçilen bağlantının tıkanıklık penceresini
 (`cwnd`), yavaş başlangıç eşiğini ve uçuşta onay bekleyen baytları gösterir.
 Son sütun bağlantının yeniden iletim sayısıdır. Yuva numarası bağlantı
@@ -1189,6 +1189,22 @@ ag adres
 ping6 fe80::51:59ff:fe17:1
 ```
 
+ARM TCP, pencere ölçeğini, zaman damgalarını ve seçici onayı
+(SACK) eşle bağlantı açılırken anlaşır. Bağlantı kurulunca
+eski zaman damgalı veri PAWS denetiminden geçemez.
+`ag tcp dinle` yankı portu 9001'i açar. ARM kabuğu bu porttaki
+etkin bağlantıyı yuva 1 olarak gösterir. `ag tcp olcek kapat`
+ve `ag tcp olcek ac` açılacak bağlantıların ölçek teklifini değiştirir.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_tcp_kahin.py -->
+```text
+ag tcp dinle
+ag tcp liste
+ag tcp 1
+ag tcp olcek kapat
+ag tcp olcek ac
+```
+
 ARM RAMFB ile `ekran ciz` x86 çizim örneğinin piksellerini
 üretir. `ekran olcek 1` ekranı temizleyip metin ölçeğini sıfırlar.
 Bir virtio-sound çıkışı varken `cal` PCM WAV çalar.
@@ -1488,7 +1504,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. x86'da ag tcp liste bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |

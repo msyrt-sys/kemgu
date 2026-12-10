@@ -354,3 +354,27 @@
 - Ham kayıt `build/d32-ara15.log`, rapor
   `build/d32-ara15-rapor.txt` ve
   zaman çizelgesi `build/d32-ara15-zaman.tsv`.
+
+## 16. ARM TCP paritesi
+
+- Etkin bağlantı ve 9001 yankı dinleyicisi pencere ölçeği,
+  zaman damgası ve SACK anlaşmasını ortak TCP motorunda
+  yapıyor. Alım ve gönderim halkaları 128 KiB. `ag tcp liste`
+  ve `ag tcp 1` Reno penceresini, eşiği, uçuşu ve tekrar
+  sayısını gösteriyor. Ölçek teklifini kapatıp açmak sonraki
+  bağlantılara uygulanıyor.
+- İki ARM derlemesinde PAWS eski zaman damgasını reddetti,
+  sıra dışı verinin SACK aralığı doğru ilan edildi ve 128 KiB
+  pencere görüldü. Reno yavaş başlangıçta 14.600 → 14.602,
+  hızlı tekrarda 8.874, kurtarma sonunda 4.494 ve
+  kaçınmada 5.954 bayt ölçtü. Tek 300 bayt kayıpta
+  SACK'siz tekrar 1.448, SACK'li tekrar 300 bayttı.
+- 64 MiB yankının pcap SHA-256 değeri dört kipte eşitti.
+  C'de ölçek açık 3,434, kapalı 3,525 sn. Öz derleyicide
+  açık 58,969, kapalı 62,748 sn. Sekiz kesitlik konak
+  darbeleriyle ölçülen bu senaryo zaman eşiği dayatmıyor.
+  Önceki 1 MiB TCP/HTTP, ARM kabuk ve T045 kapıları geçti.
+- SACK teklifi kapatıldığında her iki ARM kâhini SYN-ACK
+  seçeneklerinde rc=1 verdi. Kaynak bağımsız kopyadaydı.
+  Kayıtlar `build/d32-16-qemu-geri.log`, `build/d32-16-buyuk-son.log`,
+  `build/d32-16-arm-gerileme.log` ve `build/d32-16-sabotaj.log`.
