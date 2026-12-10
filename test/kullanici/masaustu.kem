@@ -1,0 +1,39 @@
+kullan drivers::ekran::pencere::{ PencereMasa, PNC_ARKA, pnc_masa, pnc_ac, pnc_fare, pnc_satir };
+
+işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
+    güvensiz {
+        değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32;
+        *p=renk;
+    }
+    ver renk;
+}
+işlev masa_ciz(m: &PencereMasa, taban: tam64) -> mantıksal {
+    değişken y: tam32=0;
+    iken y<m.yuk {
+        pnc_satir(m,y,taban,masa_piksel);
+        eğer sis_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
+        y=y+1;
+    }
+    ver doğru;
+}
+
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    eğer argc!=1 { ver 2; }
+    değişken olay: tam64=kag_ayir(64+640*4);
+    eğer olay==0 veya sis_ekran_bilgi(olay)!=0 veya sis_alan(olay,2)<640 veya sis_alan(olay,3)<384 { ver 3; }
+    değişken m: PencereMasa=pnc_masa(640,384);
+    eğer değil pnc_ac(&değişken m,1,64,64,272,160) veya değil pnc_ac(&değişken m,2,192,128,272,160) { ver 3; }
+    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil masa_ciz(&m,olay+64) { ver 3; }
+    iken doğru {
+        eğer sis_olay_bekle(olay,3,-1)<0 { ver 3; }
+        değişken tur: tam64=sis_alan(olay,0);
+        eğer tur==1 ve sis_alan(olay,1)==1 ve sis_alan(olay,3)==1 { ver 0; }
+        eğer tur==2 {
+            değişken x: tam32=sis_alan(olay,3) olarak tam32;
+            değişken y: tam32=sis_alan(olay,4) olarak tam32;
+            değişken sol: mantıksal=(sis_alan(olay,5)&1)!=0;
+            eğer pnc_fare(&değişken m,x,y,sol) ve değil masa_ciz(&m,olay+64) { ver 3; }
+        }
+    }
+    ver 0;
+}

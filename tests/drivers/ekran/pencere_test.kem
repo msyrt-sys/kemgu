@@ -1,0 +1,23 @@
+kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, pnc_fare, pnc_uste };
+
+işlev main() -> tam32 {
+    değişken m: PencereMasa=pnc_masa(320,200);
+    eğer pnc_ac(&değişken m,1,319,0,64,48) veya pnc_ac(&değişken m,1,0,0,63,48) { ver 1; }
+    eğer değil pnc_ac(&değişken m,1,40,32,100,80) veya değil pnc_ac(&değişken m,2,80,64,120,80) { ver 2; }
+    eğer pnc_ac(&değişken m,1,0,0,64,48) veya pnc_uste(&değişken m,99) veya m.odak!=2 { ver 3; }
+
+    pnc_fare(&değişken m,50,40,doğru);
+    eğer m.odak!=1 veya dizi_al(m.pencereler,1).kimlik!=1 { ver 4; }
+    pnc_fare(&değişken m,1000,1000,doğru);
+    pnc_fare(&değişken m,1000,1000,yanlış);
+    değişken p: Pencere=dizi_al(m.pencereler,1);
+    eğer p.x!=220 veya p.y!=120 { ver 5; }
+
+    pnc_fare(&değişken m,305,128,doğru);
+    pnc_fare(&değişken m,305,128,yanlış);
+    eğer dizi_al(m.pencereler,1).acik veya m.odak!=2 { ver 6; }
+    pnc_fare(&değişken m,319,199,doğru);
+    eğer m.odak!=2 { ver 7; }
+    yazdir_metin("PENCERE OK odak, kirpma, kapatma ve gecersiz geometri");
+    ver 0;
+}

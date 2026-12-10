@@ -1,0 +1,131 @@
+"""Pencere çerçevelerini ve fare davranışını bağımsız QMP piksel modeliyle sınar."""
+
+import os
+from pathlib import Path
+import re
+import sys
+
+from bekle import bekle
+from dalga12_kahin import boot
+from psf_kahin import screendump
+from surec_elf import derle
+from surec_imaj import imajlar
+
+
+GEN, YUK = 640, 384
+ARKA, KENAR, ODAK, BASLIK, IC, KAPAT = (bytes.fromhex(v) for v in (
+    '101e30', '72839a', '326fb2', '384c65', '17283b', 'ba4c58'))
+
+
+def kare(pencereler, odak, fare):
+    alan = bytearray(ARKA * (GEN * YUK))
+
+    def satir(x, y, gen, renk):
+        bas = 3 * (y * GEN + x)
+        alan[bas:bas + 3 * gen] = renk * gen
+
+    for kimlik, x, y in pencereler:
+        w, h = 272, 160
+        for r in range(h):
+            satir(x, y + r, w, KENAR)
+            if 0 < r < h - 1:
+                renk = IC if r >= 24 else ODAK if odak == kimlik else BASLIK
+                satir(x + 1, y + r, w - 2, renk)
+            if 4 <= r < 20:
+                satir(x + w - 20, y + r, 16, KAPAT)
+    x, y = fare
+    for r in range(max(0, y - 3), min(YUK, y + 4)):
+        satir(x, r, 1, b'\xff' * 3)
+    sol, sag = max(0, x - 3), min(GEN, x + 4)
+    satir(sol, y, sag - sol, b'\xff' * 3)
+    return bytes(alan)
+
+
+def ekran(c, pencere, odak, fare, asama):
+    beklenen = kare(pencere, odak, fare)
+
+    def olc():
+        cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=[1-9])[^\n]*', c.output())
+        assert not cikis, cikis[0] if cikis else None
+        g, y, px = screendump(c.q.f, c.w / 'masaustu.ppm', c.q.response)
+        assert g >= GEN and y >= YUK, (g, y)
+        for sat in range(YUK):
+            bas = sat * g * 3
+            b = sat * GEN * 3
+            if px[bas:bas + GEN * 3] != beklenen[b:b + GEN * 3]:
+                return sat, px[bas:bas + GEN * 3].hex()[:72]
+        return 'tamam'
+
+    bekle(f'masaüstü {asama}', olc, lambda x: x == 'tamam', sure=7, surec=c.p)
+
+
+def fare_olayi(c, tur, **veri):
+    c.q.call('input-send-event', {'events': [{'type': tur, 'data': veri}]})
+
+
+def git(c, x, y):
+    for a, hedef in zip('xy', (x, y)):
+        alan = f'ksv_fare_{a}'
+        while (mevcut := c.sayi(alan)) != hedef:
+            fark = max(-90, min(90, hedef - mevcut))
+            fare_olayi(c, 'rel', axis=a, value=fark)
+            bekle(f'Fare {a}: {mevcut + fark}', lambda: c.sayi(alan),
+                  lambda v: v == mevcut + fark, sure=4, surec=c.p)
+
+
+def dugme(c, bas):
+    fare_olayi(c, 'btn', button='left', down=bas)
+
+
+def pencere_kos(c):
+    konum = len(c.output())
+    c.input('baslat masaustu')
+    a, b = (1, 64, 64), (2, 192, 128)
+    ekran(c, (a, b), 2, (0, 0), 'ilk')
+    git(c, 80, 76)
+    dugme(c, True)
+    ekran(c, (b, a), 1, (80, 76), 'odak')
+    git(c, 120, 100)
+    a = (1, 104, 88)
+    ekran(c, (b, a), 1, (120, 100), 'sürükleme')
+    dugme(c, False)
+    git(c, 420, 165)
+    dugme(c, True)
+    ekran(c, (a, b), 2, (420, 165), 'ikinci pencere')
+    dugme(c, False)
+    git(c, 452, 140)
+    dugme(c, True)
+    ekran(c, (a,), 1, (452, 140), 'kapatma')
+    dugme(c, False)
+    git(c, 550, 300)
+    dugme(c, True)
+    ekran(c, (a,), 1, (550, 300), 'pencere dışı tıklama')
+    dugme(c, False)
+    git(c, 364, 100)
+    dugme(c, True)
+    ekran(c, (), -1, (364, 100), 'son pencere')
+    dugme(c, False)
+    git(c, 365, 100)
+    ekran(c, (), -1, (365, 100), 'fare bırakıldı')
+    c.vurus('esc')
+    c.expected = bekle('Masaüstü çıkışı', c.output, lambda s: re.fullmatch(
+        rb'\[masaustu\.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n', s[konum:]),
+        sure=10, surec=c.p)
+    c.akis += '> baslat masaustu\n' + c.expected[konum:].decode()
+    print('MASAUSTU OK ekran, odak, surukleme, kapatma', flush=True)
+
+
+def kos(w):
+    from surec_kahin import SurecConsole
+
+    elf = w / 'masaustu.elf'
+    derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/masaustu.kem', elf)
+    usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()})
+    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+        c = SurecConsole(w, q, proc, seri)
+        pencere_kos(c)
+        c.shutdown()
+
+
+if __name__ == '__main__':
+    kos(Path(sys.argv[1]).resolve())

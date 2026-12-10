@@ -39,7 +39,7 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   önceki sonuçları değiştirmiyor.
 - Tek yankı sunucusu iki TCP istemcisini kabul etti. Ortak bekleme
   listesinde iki soket, bir boru ve ön plan klavyesi doğrulandı.
-  Boş listede 40 ms sınırı sonunda sıfır döndü. İki derleyicide konak
+  Hazır kayıt yokken 40 ms sınırı sonunda sıfır döndü. İki derleyicide konak
   TCP kâhini gelen baytları ve istemci uçlarını karşılaştırdı.
   Kayıt `build/d33-3-qemu.log`.
 - Sabotajda sonuçlar her kayıt doğrulanır doğrulanmaz yazıldı. İki
@@ -47,3 +47,16 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   alındı. Kayıtlar `build/d33-3-sabotaj-{kemgu,codegen}.log`.
 - ABI v2 denetiminde 62 çağrı doğrulandı. Öz derleyici derleme ölçümü
   359.012 KiB. Kayıt `build/d33-3-olcum.log`.
+
+## 4. GOP pencere yöneticisi
+
+- `baslat masaustu` iki çerçeveli pencere açıyor. Fare tıklaması odağı
+  değiştiriyor, başlık sürükleniyor, kırmızı düğme pencereyi kapatıyor.
+  Son pencere kapandığında `Esc` kabuğa dönüyor.
+- Birim kapısı odak, ekran kenarına kırpma, kapatma ve geçersiz boyutları
+  sınadı. Gerçek QEMU screendump kâhini iki derleyicide her durumun
+  640×384 pikselini karşılaştırdı. Fare bırakmasını doğrulayan bir
+  kare eklendikten sonra üç ayrı çift tur geçti.
+  Kayıtlar `build/d33-4-geri-{1,2,3}.log`.
+- Odak ataması kaldırılınca iki QEMU kâhini ilk odak karesini reddetti.
+  Kaynak geri alındı. Kayıt `build/d33-4-sabotaj.log`.
