@@ -342,3 +342,9 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   `build/d33-ara15-klavye-onbellek.log`.
 - Bu düzeltmeden sonra x86 öz derleyici ölçümü 360.132 KiB ile geçti.
   Kayıt `build/d33-ara15-onbellek-olcum.log`.
+- Düzeltmelerden sonra aynı tam takım `929ed656` üzerinde **240 kapı,
+  19 dk 40 sn, `rc=0`** ile tamamlandı. USB klavye kapısında her iki
+  derleyicide 31 tekrarın toplam heap artışı sıfırdı. Öz derleyici
+  tepe RSS değeri 360.132 KiB. Başlangıç ve bitişte geçici dizin yoktu.
+  Kayıtlar `build/d33-ara15-onarim.log`, `build/d33-ara15-onarim-rapor.txt`,
+  `build/d33-ara15-onarim-zaman.tsv` ve `build/d33-ara15-onarim-sonuc.txt`.
