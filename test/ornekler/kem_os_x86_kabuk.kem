@@ -6,6 +6,7 @@ kullan drivers::usb::cdc_ecm::{ ecm_baglanti };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
+kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
@@ -2034,21 +2035,9 @@ işlev kd_ascii(w: dtam32) -> metin {
     }
     ver s;
 }
-çıplak işlev kd_iz_tablo() -> tam64 {
-    değişken adres: tam64=0;
-    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"
-.pushsection .rodata
-.ifndef .Lkd_iz_veri
-.Lkd_iz_veri:
-.incbin "boot/iz_adlari.dat"
-.endif
-.popsection
-leaq .Lkd_iz_veri(%rip), $0"# çıktı("=r",&adres) } }
-    ver adres;
-}
 işlev kd_iz_adi(num: tam64) -> metin {
-    eğer num>=0 ve num<120 {
-        değişken p: tam64=kd_iz_tablo();
+    eğer num>=0 ve num<IZ_AD_SINIR {
+        değişken p: tam64=iz_ad_tablo();
         değişken o: tam64=kxm_o64(p+2*num)&65535;
         eğer o>0 { ver ksv_metin(p+o); }
     }

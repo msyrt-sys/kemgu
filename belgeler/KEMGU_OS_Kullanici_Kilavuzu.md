@@ -1907,6 +1907,18 @@ pencereyi hareket ettirir. Seri uçtan Q veya Esc ile çıkılır.
 baslat masaustu izleyici
 ```
 
+### Görüntü biçimi örnekleri
+
+x86_64 GOP ve ARM64 RAMFB görüntüleyicileri dosya imzasından
+PNG, GIF87a, GIF89a ve baseline JPEG biçimlerini tanır. GIF'in
+ilk karesi açılır. JPEG'de gri, 4:4:4 ve 4:2:0 örnekleri desteklenir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_resim_kahin.py -->
+```text
+goster /ev/veri/gecis.gif
+goster /ev/veri/renk420.jpg
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan

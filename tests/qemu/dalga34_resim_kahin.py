@@ -10,6 +10,12 @@ from psf_kahin import screendump
 from surec_imaj import imajlar
 
 
+KILAVUZ = {
+    'gecis.gif': 'goster /ev/veri/gecis.gif',
+    'renk420.jpg': 'goster /ev/veri/renk420.jpg',
+}
+
+
 def gifler():
     gen, yuk = 47, 27
     im = Image.new('P', (gen, yuk))
@@ -62,7 +68,7 @@ def kos(w, tur, goruntuler):
         c = BoruConsole(w, q, p, seri)
         for pid, (ad, ham) in enumerate(goruntuler.items(), 1):
             (gen, yuk), bek = model(ham)
-            c.input(f'goster /ev/veri/{ad}')
+            c.input(KILAVUZ.get(ad, f'goster /ev/veri/{ad}'))
 
             def kare():
                 wpx, hpx, rgb = screendump(q.f, w / f'{tur}.ppm', q.response)

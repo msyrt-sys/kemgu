@@ -1,0 +1,14 @@
+// İz adları SHA-256 8b5d7521bf2a4585275a9f21aa752c3f2706ccb489a6dee9f32262a19130cc83
+genel sabit IZ_AD_SINIR: tam64 = 120;
+genel çıplak işlev iz_ad_tablo() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_iz_veri
+.Lkd_iz_veri:
+.incbin "boot/iz_adlari.dat"
+.endif
+.popsection
+leaq .Lkd_iz_veri(%rip), $0"# çıktı("=r",&adres) } }
+    ver adres;
+}

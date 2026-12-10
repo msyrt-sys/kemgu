@@ -277,3 +277,14 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - `make calistir_bm_x86_tcp_kayip` düzeltme sonrası art arda
   üç kez iki derleyicide geçti. Kayıtlar
   `build/d34-ara15-tcp-{1,2,3}.log`. Disk sayacı sıfır geçici dizin.
+
+## 16. Kullanıcı kılavuzu
+
+- Yeni komutların yardım ve kılavuzu, görüntü örnekleri ve ARM
+  platform ayrımları doğrulandı. Dalga 34 kapıları tek hedefte
+  toplandı. İz adları modülünün özeti çekirdek önbelleği
+  girdisinde yer alıyor.
+- Kılavuz doğrulayıcısı, örnekteki `renk420.jpg` adını
+  `renk421.jpg` yapan kopyayı reddetti. Kayıtlar
+  `build/d34-16-lint.log`, `build/d34-16-kapilar.log` ve
+  `build/d34-16-sabotaj.log`.

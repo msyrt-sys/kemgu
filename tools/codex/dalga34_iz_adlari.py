@@ -1,5 +1,6 @@
 """x86 sistem çağrısı adlarını ABI tablosundan üret."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import re
 from struct import pack
@@ -7,6 +8,7 @@ from struct import pack
 ROOT = Path(__file__).resolve().parents[2]
 ABI = ROOT / 'belgeler/KEMGU_OS_Syscall_ABI.md'
 TABLO = ROOT / 'boot/iz_adlari.dat'
+MODUL = ROOT / 'test/ornekler/kem_os_iz_adlari.kem'
 SINIR = 120
 
 
@@ -28,6 +30,25 @@ def uret():
     return bytes(veri)
 
 
+def modul(veri):
+    # Çekirdek önbelleği kullanılan KEMGU modüllerinin içeriğini anahtara katar.
+    bas = (f'// İz adları SHA-256 {sha256(veri).hexdigest()}\n'
+           f'genel sabit IZ_AD_SINIR: tam64 = {SINIR};\n')
+    return bas + """genel çıplak işlev iz_ad_tablo() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_iz_veri
+.Lkd_iz_veri:
+.incbin "boot/iz_adlari.dat"
+.endif
+.popsection
+leaq .Lkd_iz_veri(%rip), $0"# çıktı("=r",&adres) } }
+    ver adres;
+}
+"""
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--yaz', action='store_true')
@@ -35,5 +56,6 @@ if __name__ == '__main__':
     veri = uret()
     if a.yaz:
         TABLO.write_bytes(veri)
-    elif TABLO.read_bytes() != veri:
+        MODUL.write_text(modul(veri), encoding='utf-8')
+    elif not MODUL.is_file() or TABLO.read_bytes() != veri or MODUL.read_text(encoding='utf-8') != modul(veri):
         raise SystemExit('İz adları kullanıcı ABI tablosundan farklı')
