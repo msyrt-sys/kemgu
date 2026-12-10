@@ -42,7 +42,7 @@ class HttpKonsol(SurecConsole):
 
 
 @contextmanager
-def http_es(geciken=None):
+def http_es(geciken=None, *, gzip_govde=GZIP_GOVDE):
     if geciken is None:
         geciken={}
     kayit = []
@@ -79,7 +79,7 @@ def http_es(geciken=None):
                 if self.headers.get('Accept-Encoding') != 'gzip':
                     self.send_error(406)
                     return
-                veri = GZIP_GOVDE
+                veri = gzip_govde
                 if self.path == '/gzip-bozuk':
                     veri = veri[:-8] + bytes([veri[-8] ^ 1]) + veri[-7:]
                 parcali = self.path == '/gzip-parca'

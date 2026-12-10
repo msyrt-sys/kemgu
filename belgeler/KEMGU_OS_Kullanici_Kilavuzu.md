@@ -376,7 +376,7 @@ açılmış gövde için ayrı ayrı 2 MiB sınırı vardır. Gzip sağlama topl
 doğrulandıktan sonra hedefe yazılır. İstemci kapısı ayrıca yönlendirmeleri ve
 zaman aşımını sınar.
 
-x86_64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
+x86_64 ve ARM64 üzerinde `indir --devam URL DOSYA`, yerel dosyanın boyundan
 başlayan aralığı ister. Sunucunun bildirdiği başlangıç ve toplam boy
 doğrulanır. Aralık geçersizse veya yanıt yarıda kesilirse yerel dosya
 korunur. Dosya yoksa baştan indirilir.
@@ -402,6 +402,18 @@ doğrudan aktarır. Olmayan dosya 404 verir. `Ctrl+C` sunucuyu durdurur.
 Statik dosyalarda tek bir `Range: bytes=a-b` aralığı 206 yanıtı
 üretir. Açık uçlu aralıklar ve sonek aralıkları desteklenir.
 Dosyanın dışından başlayan istekler 416 döndürür.
+
+ARM64 istemci sabit ve parçalı gzip yanıtlarını açar.
+Aktarılan ve açılmış gövde için 64 KiB sınırı vardır.
+ARM64 sunucu en çok 64 KiB'lık statik dosyaları gzip ile veya
+tek bayt aralığıyla verir. Tek bağlantıyı işler, yanıt sonunda
+bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
+üzerindeki QEMU ile çalışır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_http_kahin.py -->
+```text
+sunucu http /ev/VERI
+```
 
 ## Yerel paket deposu
 

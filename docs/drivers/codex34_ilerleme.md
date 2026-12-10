@@ -228,3 +228,16 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Puan artışı kaldırılınca iki kâhin beklenen 5 puanı göremedi.
   Kaynak geri alındı. Kayıtlar `build/d34-13-qemu.log` ve
   `build/d34-13-hazir-sabotaj.log`.
+
+## 14. ARM HTTP
+
+- ARM64 `indir` sabit veya parçalı gzip yanıtını açar.
+  `--devam` aralık bilgisiyle 206 ve tamamlanmış dosya için 416
+  yanıtını doğrular. Girdi ve çıktı 64 KiB ile sınırlıdır.
+- ARM64 `sunucu http` tek bağlantıda statik dosya, gzip ve
+  byte range sunar. Python istemci ve bağımsız FAT okuyucusu
+  bozuk CRC, aralık başlangıcı ve eksik dosyayı sınadı.
+  Curl sıkıştırılmış yanıtı açtı.
+- Aralık kodu 200 yapılınca iki QEMU konuğunda kâhin 206 denetimini
+  reddetti. Kaynak geri alındı. Kayıtlar `build/d34-14-qemu.log`
+  ve `build/d34-14-hazir-sabotaj.log`.
