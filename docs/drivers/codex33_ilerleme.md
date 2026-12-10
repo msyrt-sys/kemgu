@@ -60,3 +60,16 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   Kayıtlar `build/d33-4-geri-{1,2,3}.log`.
 - Odak ataması kaldırılınca iki QEMU kâhini ilk odak karesini reddetti.
   Kaynak geri alındı. Kayıt `build/d33-4-sabotaj.log`.
+
+## 5. İki terminal oturumu
+
+- `baslat masaustu terminal` iki kabuk oturumu açıyor. Dizin, satır
+  düzenleyici, geçmiş, çıktı ve çalışan çocuk kimliği pencere başına ayrı.
+  `calistir` çıktı borusunu bekliyor ve ELF çıktısını çağıran pencereye yazıyor.
+- İki QEMU konuğunda çalışma dizini ve geçmiş ayrımı, geçersiz dizin ve
+  çocuk çıktısı GOP karesinden doğrulandı. Her tuşta tüm kareyi çizmek
+  yerine yalnız düzenlenen satır çizilince üç ayrı çift tur geçti.
+  Kayıtlar `build/d33-5-dogrulama-{1,2,3}.log`.
+- Sabotajda odaktaki dizin diğer oturuma kopyalandı. Her iki QEMU
+  kâhini birinci terminalin `pwd` çıktısını reddetti. Kaynak geri
+  alındı. Kayıt `build/d33-5-sabotaj.log`.

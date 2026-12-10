@@ -1,13 +1,14 @@
 """Pencere çerçevelerini ve fare davranışını bağımsız QMP piksel modeliyle sınar."""
 
 import os
+from functools import cache
 from pathlib import Path
 import re
 import sys
 
 from bekle import bekle
 from dalga12_kahin import boot
-from psf_kahin import screendump
+from psf_kahin import font_yukle, screendump
 from surec_elf import derle
 from surec_imaj import imajlar
 
@@ -15,14 +16,25 @@ from surec_imaj import imajlar
 GEN, YUK = 640, 384
 ARKA, KENAR, ODAK, BASLIK, IC, KAPAT = (bytes.fromhex(v) for v in (
     '101e30', '72839a', '326fb2', '384c65', '17283b', 'ba4c58'))
+terminal_font = cache(font_yukle)
 
 
-def kare(pencereler, odak, fare):
+def kare(pencereler, odak, fare, terminaller=None):
     alan = bytearray(ARKA * (GEN * YUK))
 
     def satir(x, y, gen, renk):
         bas = 3 * (y * GEN + x)
         alan[bas:bas + 3 * gen] = renk * gen
+
+    def yazi(x, y, metin):
+        veri, (gen, yuk, boy, bas, _, glifler) = terminal_font()
+        for i, harf in enumerate(metin):
+            glif = glifler.get(ord(harf), glifler[ord('?')])
+            for r in range(yuk):
+                bitler = veri[bas + boy * glif + r]
+                for s in range(gen):
+                    if bitler & (128 >> s):
+                        satir(x + i * gen + s, y + r, 1, bytes.fromhex('e6eef5'))
 
     for kimlik, x, y in pencereler:
         w, h = 272, 160
@@ -33,6 +45,10 @@ def kare(pencereler, odak, fare):
                 satir(x + 1, y + r, w - 2, renk)
             if 4 <= r < 20:
                 satir(x + w - 20, y + r, 16, KAPAT)
+        if terminaller is not None:
+            yazi(x+8, y+4, f'Terminal {kimlik}')
+            for r, metin in enumerate(terminaller[kimlik]):
+                yazi(x+8, y+28+16*r, metin)
     x, y = fare
     for r in range(max(0, y - 3), min(YUK, y + 4)):
         satir(x, r, 1, b'\xff' * 3)
@@ -41,8 +57,8 @@ def kare(pencereler, odak, fare):
     return bytes(alan)
 
 
-def ekran(c, pencere, odak, fare, asama):
-    beklenen = kare(pencere, odak, fare)
+def ekran(c, pencere, odak, fare, asama, terminaller=None):
+    beklenen = kare(pencere, odak, fare, terminaller)
 
     def olc():
         cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=[1-9])[^\n]*', c.output())
@@ -77,11 +93,20 @@ def dugme(c, bas):
     fare_olayi(c, 'btn', button='left', down=bas)
 
 
+def uygulamayi_kapat(c, konum, komut):
+    c.vurus('esc')
+    c.expected = bekle('Masaüstü çıkışı', c.output, lambda s: re.fullmatch(
+        rb'\[masaustu\.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n', s[konum:]),
+        sure=10, surec=c.p)
+    c.akis += '> ' + komut + '\n' + c.expected[konum:].decode()
+
+
 def pencere_kos(c):
     konum = len(c.output())
     c.input('baslat masaustu')
     a, b = (1, 64, 64), (2, 192, 128)
     ekran(c, (a, b), 2, (0, 0), 'ilk')
+    dugme(c, False)
     git(c, 80, 76)
     dugme(c, True)
     ekran(c, (b, a), 1, (80, 76), 'odak')
@@ -107,23 +132,68 @@ def pencere_kos(c):
     dugme(c, False)
     git(c, 365, 100)
     ekran(c, (), -1, (365, 100), 'fare bırakıldı')
-    c.vurus('esc')
-    c.expected = bekle('Masaüstü çıkışı', c.output, lambda s: re.fullmatch(
-        rb'\[masaustu\.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n', s[konum:]),
-        sure=10, surec=c.p)
-    c.akis += '> baslat masaustu\n' + c.expected[konum:].decode()
+    uygulamayi_kapat(c, konum, 'baslat masaustu')
     print('MASAUSTU OK ekran, odak, surukleme, kapatma', flush=True)
 
 
-def kos(w):
+def terminal_kos(c):
+    mevcut = []
+    c.run('pwd', lambda s: mevcut.append(s.decode().strip()))
+    konum = len(c.output())
+    c.input('baslat masaustu terminal')
+    a, b = (1, 64, 64), (2, 192, 128)
+    ta, tb = ['> '], ['> ']
+    ekran(c, (a, b), 2, (0, 0), 'iki ayrı terminal', {1: ta, 2: tb})
+    dugme(c, False)
+    c.input('cd /diskler')
+    c.input('pwd')
+    tb = ['> cd /diskler', '> pwd', '/diskler', '> ']
+    ekran(c, (a, b), 2, (0, 0), 'ikinci terminalin dizini', {1: ta, 2: tb})
+    git(c, 80, 76)
+    dugme(c, True)
+    ekran(c, (b, a), 1, (80, 76), 'birinci terminal odağı', {1: ta, 2: tb})
+    dugme(c, False)
+    c.input('pwd')
+    c.input('cd /bulunmayan')
+    ta = ['> pwd', mevcut[0], '> cd /bulunmayan', 'Dizin acilamadi', '> ']
+    ekran(c, (b, a), 1, (80, 76), 'birinci terminal ve dizin hatası', {1: ta, 2: tb})
+    c.input('cd /diskler/usb0p2/bin')
+    ta[-1:] = ['> cd /diskler/usb0p2/bin', '> ']
+    ekran(c, (b, a), 1, (80, 76), 'çalıştırma dizini', {1: ta, 2: tb})
+    c.input('calistir echo.elf boru')
+    ta = ['> pwd', mevcut[0], '> cd /bulunmayan', 'Dizin acilamadi',
+          '> cd /diskler/usb0p2/bin', '> calistir echo.elf boru', 'boru', '> ']
+    ekran(c, (b, a), 1, (80, 76), 'çocuk sürecin boru çıktısı', {1: ta, 2: tb})
+    git(c, 420, 166)
+    dugme(c, True)
+    ekran(c, (a, b), 2, (420, 166), 'ikinci terminale dönüş', {1: ta, 2: tb})
+    dugme(c, False)
+    c.vurus('up')
+    tb[-1] = '> pwd'
+    ekran(c, (a, b), 2, (420, 166), 'ikinci terminalin geçmişi', {1: ta, 2: tb})
+    c.vurus('ret')
+    tb.extend(('/diskler', '> '))
+    ekran(c, (a, b), 2, (420, 166), 'ikinci terminalin dizini korundu', {1: ta, 2: tb})
+    git(c, 421, 166)
+    ekran(c, (a, b), 2, (421, 166), 'terminal fare bırakıldı', {1: ta, 2: tb})
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal')
+    print('TERMINAL OK bağımsız dizin ve geçmiş, süreç borusu, geçersiz cd', flush=True)
+
+
+def kos(w, terminal=False):
     from surec_kahin import SurecConsole
 
     elf = w / 'masaustu.elf'
     derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/masaustu.kem', elf)
-    usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()})
+    programlar = {'masaustu.elf': elf.read_bytes()}
+    if terminal:
+        echo = w / 'echo.elf'
+        derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/echo.kem', echo)
+        programlar['echo.elf'] = echo.read_bytes()
+    usb, nvme, sata = imajlar(w, programlar)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        pencere_kos(c)
+        terminal_kos(c) if terminal else pencere_kos(c)
         c.shutdown()
 
 

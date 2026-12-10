@@ -112,7 +112,8 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
     ver yenile;
 }
 
-genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam64,tam32,tam32) -> tam32) {
+genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam64,tam32,tam32) -> tam32,
+    baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
     eğer y<0 veya y>=m.yuk veya m.gen<1 { ver; }
     değişken x: tam32=0;
     iken x<m.gen { yaz(taban,x,PNC_ARKA); x=x+1; }
@@ -129,6 +130,7 @@ genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam6
                 yaz(taban,p.x+x,renk);
                 x=x+1;
             }
+            icerik(baglam,taban,p,dy);
         }
     }
     değişken dy: tam32=y-m.fare_y;

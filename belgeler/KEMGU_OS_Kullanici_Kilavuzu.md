@@ -998,6 +998,18 @@ kırmızı düğmeyle kapatın. `Esc` kabuğa döner.
 baslat masaustu
 ```
 
+`baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
+çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
+`echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
+çıktısını çağıran pencereye getirir. Klavye odaktaki pencereye yazar.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
+```text
+baslat masaustu terminal
+cd /diskler
+pwd
+```
+
 ### Dosya kilitleri
 
 x86 `kilitle.elf`, dosyaya paylaşımlı veya özel kilit alır ve verilen
@@ -1575,7 +1587,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. Pencereli arayüz için baslat masaustu, terminal pencereleri için baslat masaustu terminal. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
