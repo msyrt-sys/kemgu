@@ -396,3 +396,33 @@
   verdi. Kayıtlar `build/d32-17-sabotaj.log`,
   `build/d32-17-kok.log`, `build/d32-17-ek.log`,
   `build/d32-17-eski.log` ve `build/d32-17-kopya.log`.
+
+## 18. Sabotaj envanteri ve teslim kapıları
+
+| Bölüm | Değiştirilen davranış | Kâhinin yakaladığı sonuç |
+|---|---|---|
+| 1 · TCP seçenekleri | Gecikmeli ACK'nin sıra koşulu kaldırıldı | C ve öz birim kapısı rc=17, tel kâhini hatalı damga 815 |
+| 2 · SACK | Hızlı yeniden iletimde delik sınırı kaldırıldı | İki birim kapısı rc=5 |
+| 3 · Reno | Hızlı tekrar dördüncü kopya ACK'ye taşındı | İki birim kapısı rc=5 |
+| 4 · ext3 | Günlük geri çekmeleri yoksayıldı | İki QEMU turunda iptal edilmiş içerik göründü |
+| 5 · VFS kilidi | Süreç çıkışında kilit bırakma kaldırıldı | İki QEMU turunda dosya meşgul kaldı |
+| 6 · FAT32 Unicode | Unicode büyük ve küçük harf yolu kesildi | İki birim kapısı Kiril eşleşmesinde rc=1 |
+| 7 · Sinyal | İşleyiciye iletilen numara sıfırlandı | İki QEMU turu SINYAL HATA gördü |
+| 8 · Öncelik | Bütün süreçlerin ağırlığı bir oldu | İki QEMU turu 1:4 dilim denetiminde durdu |
+| 9 · Süreç süresi | Kullanıcı TSC toplamı sıfırlandı | İki QEMU turu CPU süresini reddetti |
+| 10 · Betik | Hızlı yolda noktalı virgül denetimi kaldırıldı | İki QEMU turu zincir çıktısını reddetti |
+| 11 · ext okuma | Fiziksel olarak bitişik okumalar ayrıldı | İki birim kâhini rc=4 |
+| 12 · Kılavuz | Gövde taraması kaldırıldı | İki QEMU turu gövde eşleşmesinde rc=1 |
+| 13 · Düzenleyici | Renkler beyaza sabitlendi | İki QEMU turu 1.286 piksel farkıyla rc=1 |
+| 14 · Resim | 90° çıktısı 270° olarak üretildi | İki QEMU turu PNG piksel karşılaştırmasında rc=1 |
+| 15 · ARM medya | PNG pikselleri sıfırlandı, Yılan dönüşü ayrı olarak kesildi | İki derleyicide iki ekran kâhini rc=1 |
+| 16 · ARM TCP | SYN-ACK SACK teklifi kaldırıldı | İki QEMU turu tel seçeneği denetiminde rc=1 |
+| 17 · Kılavuz kapıları | Örnek bağı silindi, komut ve kapı yolu ayrı ayrı değiştirildi | Üç denetim de rc=1 |
+
+Sabotaj kaynakları geri alındı. Bölüm 1, 2, 3 ve 6'nın
+iki derleyicili tekrarında sabotajlar aynı çıkış kodunu
+verdi. Temiz kaynakla dört birim kapısı tekrar geçti.
+Ham kayıt `build/d32-18-birim-sabotaj.log`.
+
+Ayrı sürücü Makefile'ındaki `test-drivers` ve `lint`
+geçti. Kayıt `build/d32-18-surucu-lint.log`.

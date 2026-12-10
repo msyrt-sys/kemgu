@@ -30,6 +30,16 @@ DTESTS := tests/drivers/virtio
 drivers_test: calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	@echo "=== Tum (yesil) surucu testleri gecti ==="
 
+.PHONY: test-drivers lint
+test-drivers: drivers_test
+
+lint:
+	@git diff --check
+	@git diff --cached --check
+	@python3 tools/codex/dalga27_yardim.py
+	@python3 tools/codex/dalga27_kilavuz.py
+	@python3 tools/codex/dalga32_kilavuz_indeks.py
+
 onkosul:
 	$(MAKE) -f Makefile $(KEMGU) build/kdl_runtime.o build/kdl_runtime_mmio.o
 
