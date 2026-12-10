@@ -4,13 +4,13 @@ kullan drivers::ag::icmp6::{ icmp6_tur, icmp6_imzala, icmp6_komsu_oku, icmp6_kom
 kullan drivers::ag::slaac::{ slaac_ra_oku };
 // ARM virtio-mmio yalnız çerçeve taşır. İki mimari aynı tel ayrıştırıcılarını ve zamanlayıcıları çağırır.
 kullan drivers::ag::arayuz::{ AgArayuz };
-kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y32, ag_ip_oku };
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_y32, ag_ip_oku };
 kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac, eth_mac_yaz };
 kullan drivers::ag::arp::{ arp_yaz, arp_bul };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
-kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_ad_esit, dns_sorgu, dns_sorgu_tur, dns_cevap };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, dhcp_s_cevap };
 kullan drivers::ag::dns_sunucu::{ dns_s_cevap };
@@ -26,6 +26,7 @@ yapı ArmAg {
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     dhcp_acik: mantıksal; dhcp_mac: tam64; dhcp_s: seçimlik<DhcpSunucu>;
     dns_adet: tam32; dns_kayit: Dizi<dtam8>; dns_ad: Dizi<dtam8>;
+    dns_tcp: tam64; dns_on_ad: Dizi<dtam8>; dns_on_ip: tam64; dns_on_son: tam64;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
     udp_yanki: mantıksal; tcp_dinle: mantıksal; tcp_port: tam32; tcp_yanki: mantıksal; tcp_olcek: tam32; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
     gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
@@ -53,6 +54,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
+        dns_tcp:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
         udp_yanki:yanlış,tcp_dinle:yanlış,tcp_port:9001,tcp_yanki:doğru,tcp_olcek:2,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
@@ -315,20 +317,19 @@ işlev net_icmp_testi(a: &değişken ArmAg) -> tam32 {
     eğer arm_ag_ping(a,a.l3.gecit,17,1,1500)>=0 { ver 1; }
     ver 0;
 }
-işlev arm_ag_dns(a: &değişken ArmAg,ad: metin,dns: tam64) -> tam64 {
-    eğer dns==0 { ver -2; }
+işlev arm_ag_dns_udp(a: &değişken ArmAg,isim: Dizi<dtam8>,ad_boyu: tam32,dns: tam64) -> DnsA {
+    değişken r: DnsA=DnsA {kod:-2,adres:0,ttl:0};
+    eğer dns==0 { ver r; }
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,dns);
-    değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 { ver -113; }
-    değişken isim: Dizi<dtam8> = bayt_sifir(256);
-    değişken ad_boyu: tam32=dns_ad_yaz(ad,isim,0); eğer ad_boyu<0 { ver ad_boyu olarak tam64; }
+    değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 { r.kod= -113; ver r; }
     değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
     değişken port: tam32=49152+(id&16383);
     değişken alan: Dizi<dtam8> = bayt_sifir(768);
     değişken boy: tam32=dns_sorgu(a.tx,42,id,isim,ad_boyu);
     değişken u: tam32=udp_yaz(a.tx,34,boy,a.l3.ip,dns,port,53);
-    eğer u<0 { ver -22; }
+    eğer u<0 { r.kod= -22; ver r; }
     eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,a.l3.ip,dns,17,u,id);
-    eğer değil arm_ag_gonder(a,34+u) { ver -113; }
+    eğer değil arm_ag_gonder(a,34+u) { r.kod= -113; ver r; }
     değişken son: tam64=arm_ag_ms(a)+1200;
     iken arm_ag_ms(a)<son {
         değişken n: tam32=arm_ag_oku(a);
@@ -338,23 +339,36 @@ işlev arm_ag_dns(a: &değişken ArmAg,ad: metin,dns: tam64) -> tam64 {
                  ag_be32(a.rx,26)==dns ve ag_be32(a.rx,30)==a.l3.ip ve ag_be16(a.rx,h)==53 ve ag_be16(a.rx,h+2)==port {
                 değişken b: tam32=udp_oku(a.rx,h,ag_be16(a.rx,16)+14-h,dns,a.l3.ip);
                 eğer b>=0 {
-                    değişken r: DnsA=dns_cevap(a.rx,h+8,b,id,isim,alan);
-                    eğer r.kod==0 { ver r.adres; }
-                    eğer r.kod== -2 { ver -2; }
+                    r=dns_cevap(a.rx,h+8,b,id,isim,alan);
+                    eğer r.kod==0 veya r.kod== -2 { ver r; }
                 }
             }
         }
         eğer n>0 { arm_ag_l3(a,n); }
     }
-    ver -110;
+    r.kod= -110; ver r;
 }
 işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
     değişken ip: tam64=ag_ip_oku(ad);
     eğer ip>=0 { ver ip; }
     eğer metin_esit(ad,"localhost") { ver 2130706433; }
-    ip=arm_ag_dns(a,ad,a.kira.dns);
-    eğer ip<0 ve a.kira.dns2!=0 { ip=arm_ag_dns(a,ad,a.kira.dns2); }
-    ver ip;
+    değişken isim: Dizi<dtam8> =bayt_sifir(256);
+    değişken boy: tam32=dns_ad_yaz(ad,isim,0); eğer boy<0 { ver boy olarak tam64; }
+    eğer a.dns_on_son>arm_ag_ms(a) ve dns_ad_esit(isim,0,a.dns_on_ad,0) { ver a.dns_on_ip; }
+    değişken r: DnsA=DnsA {kod:-2,adres:0,ttl:0};
+    eğer a.dns_tcp!=0 {
+        değişken veri: Dizi<dtam8> =bayt_sifir(4098);
+        değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
+        değişken n: tam32=arm_ag_dns_tcp(a,isim,boy,id,1,veri);
+        eğer n<0 { ver n olarak tam64; }
+        r=dns_cevap(veri,2,n,id,isim,bayt_sifir(768));
+    } değilse {
+        r=arm_ag_dns_udp(a,isim,boy,a.kira.dns);
+        eğer r.kod<0 ve a.kira.dns2!=0 { r=arm_ag_dns_udp(a,isim,boy,a.kira.dns2); }
+    }
+    eğer r.kod<0 { ver r.kod olarak tam64; }
+    a.dns_on_ad=isim; a.dns_on_ip=r.adres; a.dns_on_son=arm_ag_ms(a)+r.ttl*1000;
+    ver r.adres;
 }
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
@@ -521,6 +535,54 @@ işlev arm_ag_tcp_yeni(a: &değişken ArmAg,ip: tam64,yerel: tam32,port: tam32) 
     değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,yerel,port,arm_ag_sayac()&4294967295,a.tcp_rx,a.tcp_tx);
     arm_ag_tcp_secenek(a,&değişken s);
     ver s;
+}
+// İki baytlık ağ sıralı boy ve DNS gövdesi farklı TCP kesitlerine yayılabilir.
+işlev arm_ag_dns_tcp(a: &değişken ArmAg,isim: Dizi<dtam8>,boy: tam32,id: tam32,tur: tam32,veri: Dizi<dtam8>) -> tam32 {
+    değişken hedef: tam64=a.dns_tcp;
+    değişken mac: tam64=arm_ag_komsu(a,ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,hedef));
+    eğer mac<=0 { ver -113; }
+    değişken soru: tam32=dns_sorgu_tur(veri,2,id,isim,boy,tur);
+    eğer soru<0 { ver -22; }
+    ag_y16(veri,0,soru olarak tam64);
+    a.tcp_sira=(a.tcp_sira+1)&16383;
+    değişken s: TcpBag=arm_ag_tcp_yeni(a,hedef,49152+a.tcp_sira,53);
+    tcp_aktif(&değişken s,arm_ag_ms(a));
+    değişken son: tam64=arm_ag_ms(a)+2000;
+    değişken yazildi: mantıksal=yanlış;
+    değişken alinan: tam32=0; değişken sinir: tam32=2;
+    değişken sonuc: tam32= -110;
+    değişken paket: tam32=id;
+    iken arm_ag_ms(a)<son ve s.durum!=TCP_KAPALI {
+        değişken n: tam32=arm_ag_oku(a);
+        eğer n>0 { arm_ag_tcp_girdi(a,&değişken s,n); }
+        eğer değil yazildi ve s.durum==TCP_BAGLI {
+            eğer tcp_yaz(&değişken s,veri,0,soru+2)!=soru+2 { ver -113; }
+            yazildi=doğru;
+        }
+        eğer yazildi ve değil s.kapat {
+            değişken b: tam32=tcp_oku(&değişken s,veri,alinan,sinir-alinan);
+            eğer b==0 veya (b<0 ve b!= -11) {
+                sonuc= -90; tcp_kapat_iste(&değişken s);
+            } değilse eğer b>0 {
+                alinan=alinan+b;
+                eğer alinan==2 ve sinir==2 { sinir=2+ag_be16(veri,0); }
+                eğer (sinir<14 ve alinan>=2) veya sinir>dizi_boyut(veri) {
+                    sonuc= -74; tcp_kapat_iste(&değişken s);
+                } değilse eğer alinan==sinir {
+                    sonuc=alinan-2; tcp_kapat_iste(&değişken s);
+                }
+            }
+        }
+        değişken g: tam32=tcp_cikar(&değişken s,a.tx,34,arm_ag_ms(a));
+        eğer g>0 {
+            eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,s.ip,s.es,6,g,paket);
+            paket=(paket+1)&65535;
+            eğer değil arm_ag_gonder(a,34+g) { ver -113; }
+        }
+        eğer s.durum==TCP_SURE_BEKLE { ver sonuc; }
+    }
+    eğer sonuc== -110 ve alinan>0 { ver -90; }
+    ver sonuc;
 }
 işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişken ArmAgAkis) -> mantıksal {
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);

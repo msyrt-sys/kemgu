@@ -224,6 +224,21 @@ işlev kv_sembolik_oku(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin
         } }
     } }
 }
+işlev kd_sembolik_komut(d: &değişken KabukDisk,arg: metin,oku: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer oku {
+        eğer metin_uzunluk(arg)==0 { ver hata("okubag <ad>"); }
+        eşleş kv_sembolik_oku(d,arg) {
+            hata(e) => { ver hata(e); }
+            tamam(hedef) => { ekran_cift_yaz(hedef); ver tamam(doğru); }
+        }
+    }
+    değişken n: tam32=kd_bosluk(arg);
+    değişken kalan: metin=kd_kalan(arg,n);
+    değişken ayr: tam32=kd_bosluk(kalan);
+    değişken ad: metin=kd_kalan(kalan,ayr);
+    eğer değil bm_esit(kd_bas(arg,n),"-s") veya ayr==0 veya metin_uzunluk(ad)==0 { ver hata("bag -s <hedef> <ad>"); }
+    ver kv_sembolik_bag(d,kd_bas(kalan,ayr),ad);
+}
 işlev kv_ext2_bitis(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
     eşleş r {
         hata(e) => {

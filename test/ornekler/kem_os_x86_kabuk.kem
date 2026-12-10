@@ -7750,21 +7750,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(kd_bas(arg,yer),"--renk") { renkli=doğru; arg=kd_kalan(arg,yer); }
     }
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.veri); }
-    eğer bm_esit(cmd,"bag") {
-        değişken n: tam32 = kd_bosluk(arg);
-        değişken kalan: metin = kd_kalan(arg,n);
-        değişken ayr: tam32 = kd_bosluk(kalan);
-        değişken ad: metin = kd_kalan(kalan,ayr);
-        eğer değil bm_esit(kd_bas(arg,n),"-s") veya ayr==0 veya metin_uzunluk(ad)==0 { ver hata("bag -s <hedef> <ad>"); }
-        ver kv_sembolik_bag(d,kd_bas(kalan,ayr),ad);
-    }
-    eğer bm_esit(cmd,"okubag") {
-        eğer metin_uzunluk(arg)==0 { ver hata("okubag <ad>"); }
-        eşleş kv_sembolik_oku(d,arg) {
-            hata(e) => { ver hata(e); }
-            tamam(hedef) => { ekran_cift_yaz(hedef); ver tamam(doğru); }
-        }
-    }
+    eğer bm_esit(cmd,"bag") veya bm_esit(cmd,"okubag") { ver kd_sembolik_komut(d,arg,bm_esit(cmd,"okubag")); }
     eğer bm_esit(cmd,"bagla") {
         değişken n: tam32 = kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,n),"9p") { ver kd_9p_bagla(kd_kalan(arg,n)); }

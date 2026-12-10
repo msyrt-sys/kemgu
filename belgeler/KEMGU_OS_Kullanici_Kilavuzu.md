@@ -355,7 +355,7 @@ izle durdur
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
 
-x86'da `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
+x86_64 ve ARM64'te `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
 seçer. Bu örnekte 10.0.2.100, QEMU'nun konaktaki geri döngü DNS
 sunucusuna yönlendirdiği adrestir. `cozumle` olumlu yanıtı TTL
 süresince saklar. `ag dns tcp kapat` önbelleği temizler ve DHCP ile
@@ -829,7 +829,7 @@ yaz /mnt/veri/alt/eski.txt kisa
 cat /mnt/veri/alt/eski.txt
 ```
 
-x86'da `bag -s` yazılabilir ext2 bölümünde sembolik bağ oluşturur.
+`bag -s` x86_64 ve ARM64'te yazılabilir ext2 bölümünde sembolik bağ oluşturur.
 `okubag` bağın sakladığı yolu gösterir. `cat` yolu izler. Göreli hedef
 bağın dizinine, `/` ile başlayan hedef aynı ext2 bölümünün köküne göre
 çözülür. 16 bağdan sonra çözüm `ELOOP` ile durur.
@@ -988,7 +988,7 @@ cozumle6 kemgu.test fe80::51:59ff:fe17:1
 
 ### ZIP komutları
 
-`zip` x86_64 üzerinde dosyaları bir ZIP arşivine kaydeder.
+`zip` x86_64 ve ARM64 üzerinde dosyaları bir ZIP arşivine kaydeder.
 `unzip` depolanan veya deflate ile sıkıştırılan üyeleri geçerli
 dizine çıkarır. Dosyaları yazmadan önce tüm üyelerin CRC-32
 değeri kontrol edilir.
@@ -1501,6 +1501,45 @@ ag istatistik
 ag yanki
 ag tcp dinle
 ag baglantilar
+```
+
+### ARM ZIP, sembolik bağ ve yerel DNS
+
+Önce `/ev/veri` içindeki iki dosyayı arşivleyin. Sonra iki farklı
+arşivi `/ev/acilan` dizinine çıkarın.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
+Üçüncü VirtIO bölümü temiz bir ext2 bölümü ise yazılabilir bağlayın.
+`bul` ad, tür ve bayt boyu süzgeçlerini x86_64 ile aynı biçimde kabul eder.
+Aşağıdaki göreli bağın hedefi, bağın bulunduğu dizine göre çözülür.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+bagla ext2-rw virtio0p3 /mnt/agac
+cd /mnt/agac
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
+Yerel QEMU DNS eşini seçin ve bir IPv4 adresi çözün. Aynı ad TTL
+süresince önbellekten gelir. `ag dns tcp kapat` TCP seçimini ve
+önbelleği temizler.
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+ag ayarla 10.0.2.15/24 10.0.2.2
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
 ```
 
 ## Örneklerin doğrulandığı kapılar
@@ -2109,8 +2148,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
-| `zip` | zip &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64'te dosyaları ZIP arşivine yazar. |
-| `unzip` | unzip &lt;arsiv.zip&gt; x86_64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
+| `zip` | zip &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64 ve ARM64'te dosyaları ZIP arşivine yazar. |
+| `unzip` | unzip &lt;arsiv.zip&gt; x86_64 ve ARM64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
 | `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
@@ -2127,8 +2166,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
 | `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
-| `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur (x86). |
-| `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır (x86). |
+| `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur. |
+| `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır. |
 | `izle` | izle &lt;yol&gt; dosyayı veya dizinin doğrudan girişlerini izler. izle oku olay kuyruğunu boşaltır, izle durdur izlemeyi bitirir (x86). |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
@@ -2187,7 +2226,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
-| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. x86 ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. |
+| `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
 | `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. x86_64'te ek URL ve dosya çiftleri aynı sunucunun kalıcı bağlantısını kullanır. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |

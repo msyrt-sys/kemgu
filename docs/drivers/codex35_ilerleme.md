@@ -217,3 +217,23 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
   kaldırdı. İki derleyicide de 32.792 bayt/tur artış ölçüldü ve 4.096
   bayt/tur sınırı aşıldı. Günlükler `build/dalga35-arm-omur-kapilar.log`
   ve `build/dalga35-sabotaj-16-{kemgu,codegen}.log`.
+- `fsck.fat` iki bölümde de rc=0. ARM tanıtıcı ve yalıtım kapıları,
+  T045 ve lint geçti.
+
+## 17. ARM64 ZIP, `bul`, sembolik bağ ve DNS
+
+- ARM seri kabuğu ortak `zip`, `unzip`, `bag -s` ve `okubag`
+  yordamlarını çağırır. `bul` ortak ad, tür ve boyut süzgeçlerini kullanır.
+- ARM çözümleyici `ag dns tcp` ile belirtilen IPv4 eşine TCP/53
+  sorgusu gönderir. Aynı adın olumlu kaydı TTL boyunca saklanır.
+  TCP seçimini kapatmak önbelleği boşaltır ve DHCP/UDP yoluna döner.
+- `calistir_dalga35_arm_parite` C ve öz derleyicide Python zipfile,
+  GNU find, debugfs, `e2fsck -fn`, `fsck.fat` ve yalnız yerel QEMU
+  `guestfwd` kullandı. Bozuk CRC, eksik süzgeç, `ELOOP`, NXDOMAIN ve
+  eksik DNS yanıtı beklenen hataları verdi.
+- Mutasyonlar C ve öz derleyicide aynı farkı üretti. CRC denetimi
+  kaldırılınca `unzip` bozuk arşivi kabul etti. Boyut eşiği dahil
+  edilince `tam.txt` sonuçlara girdi. `okubag` son bağlantıyı izleyince
+  normal dosya tanısı döndü. TTL kaydı kapatılınca ikinci sorgu
+  192.0.2.17 yerine 192.0.2.19 verdi. Kayıtlar
+  `build/dalga35-arm-parite.log` ve `build/dalga35-sabotaj-17-*.log`.
