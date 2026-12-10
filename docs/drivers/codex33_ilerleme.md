@@ -382,3 +382,15 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   360.120 KiB. Kayıtlar `build/d33-17-lint.log`,
   `build/d33-17-qemu.log`, `build/d33-17-sabotaj.log` ve
   `build/d33-17-olcum.log`.
+
+## 18. Sabotaj envanteri ve tam takım
+
+- [Sabotaj envanteri](../../belgeler/KEMGU_OS_Sabotaj_Envanteri.md)
+  18 bölümün müdahalesini ve beklenen kırmızı sonucu kaydediyor.
+  Geçici kopyadan 16. satır kaldırılınca sıra denetimi durdu.
+  Özgün Dalga 31 ve Dalga 33 kayıtları denetimden geçti.
+- Sürücü testleri, lint ve kapı-yüzey denetimi geçti. T045 taraması
+  991 dosyada sıfır alan gizliliği ihlali saydı. Görev tabanından
+  sonraki değişiklikler görevde izin verilen yollarda doğrulandı.
+  Kayıtlar `build/d33-18-sabotaj.log`, `build/d33-18-surucu.log`
+  ve `build/d33-18-yuzey.log`.

@@ -523,3 +523,31 @@ geri alındı. Bölüm 18 ve 19 konak belge kapılarıdır.
 | Ek 3 | Arka planda kopyalanmış sektöre gelen yeni yazım hedeften çıkarıldı | İki QEMU turunda hedefte eski sektör kaldı. |
 | Ek 4 | Yılan rekor yazımı başarı koduna çevrildi | GOP rekoru çizse de iki bağımsız FAT okuyucusu boş skor kaydını reddetti. |
 | Ek 5 | Büyütülen ext2'nin grup boş blok sayacı bir artırıldı | İki e2fsck denetimi 7.925 kayıtlı bloğa karşı 7.924 blok saydı. |
+
+## Dalga 33
+
+Donanım ve kullanıcı programı satırları C bootstrap ve öz derleyici
+konuklarında ayrı ayrı sınandı. Belge satırları konakta denetlendi.
+Ölçümden sonra kaynaklar geri yüklendi. Ayrıntılı çalışma kayıtları
+[Dalga 33 ilerleme notunda](../docs/drivers/codex33_ilerleme.md).
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+|---|---|---|
+| 1 | İkinci ve sonraki 9P okumalarının başlangıcı bir bayt ileri alındı | İki konukta çok parçalı okuma konak dosyasıyla eşleşmedi. |
+| 2 | 9P üzerinden yazılan baytlar sıfırlandı | Her iki konak dosyası ilk yazma sonrasında farklıydı. |
+| 3 | Sonuçlar tüm poll istekleri doğrulanmadan yazıldı | İki konukta geçersiz maske önceki kaydı değiştirdi ve program 41 ile çıktı. |
+| 4 | Odak seçimi kaldırıldı | İki GOP kâhini ilk odak karesini reddetti. |
+| 5 | Odaktaki terminalin çalışma dizini öbür terminale kopyalandı | İki kâhin bağımsız `pwd` çıktısını reddetti. |
+| 6 | Görev çubuğu düğmesinin odak değişimi kaldırıldı | İki GOP kâhini görev çubuğu ve pencere odağı farkını yakaladı. |
+| 7 | XTS kaydırma polinomu değiştirildi | İki konuk da çözülen ext2 süper blokunu reddetti. |
+| 8 | Şifreli dosya akışı şifreleme katmanından ayrıldı | FAT32 akış denemesi iki konukta 5 ile çıktı. |
+| 9 | İstemin dizini sabitlendi ve yeşil dosya rengi kaldırıldı | Ayrı turlarda iki kâhin yanlış dizini ve yanlış çalıştırılabilir dosya rengini yakaladı. |
+| 10 | Kitaplık geri alması kaldırıldı ve özyineleme sınırı dokuza çıkarıldı | Ayrı turlarda iki kâhin değişen işlevi ve dokuzuncu çağrıyı reddetti. |
+| 11 | Kayan bölüm ölçeği bozuldu ve metin biçiminde yuvarlama kaldırıldı | İki konukta `1/3` ve 3,256 sayısının iki basamaklı çıktısı bağımsız Decimal sonucu ile eşleşmedi. |
+| 12 | Notun içerik alanındaki arama kaldırıldı | İki konukta `notlar ara ağaç` beklenen kayıtları vermedi. |
+| 13 | Takvim hatırlatmasının tik ölçeği onda bire indirildi | İki konukta hatırlatma konak saatinde yaklaşık 2,18 saniyede erken geldi. |
+| 14 | ARM 9P yanıtı bir bayt kaydırıldı ve UDP okunabilirliği gizlendi | Ayrı turlarda iki konuk bağlamayı reddetti ve EL0 poll sınaması 26 ile çıktı. |
+| 15 | ARM ext3 yaması, kilit çakışması ve bir yazmacın geri yüklemesi bozuldu | İki konuk yeni ext3 dosyasını göremedi. EL0 kâhini `ARM KILIT 3 8` ve `ARM SINYAL 23 30` gördü. |
+| 16 | Tablet yatay koordinatı yarıya indirildi | İki ARM RAMFB kâhini ilk hareketin piksellerini reddetti. |
+| 17 | Bir kılavuz işareti kaldırıldı ve örnek komut değiştirildi | Konak denetimi işaretsiz bloğu ve kâhinsiz komutu ayrı ayrı reddetti. |
+| 18 | Envanterin geçici kopyasından 16. bölüm çıkarıldı | Konak sıralama denetimi eksik bölüm nedeniyle durdu. |
