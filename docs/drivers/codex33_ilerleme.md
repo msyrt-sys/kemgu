@@ -99,3 +99,9 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Dört vCPU'lu boru kapısı iki derleyicide geçti. 10.000 satır C ile
   920.994 µs, öz derleyici ile 4.111.164 µs sürdü.
   Kayıt `build/d33-ara5-boru-smp-geri.log`.
+- `e5b569c7` üzerinde aynı ara tam takım **240 kapı, 19 dk 21 sn,
+  `rc=0`**. Kırmızı kapı ve yeni geçici dizin yok. Öz derleyici tepe
+  belleği 359.012 KiB. Normal boru ve SMP boru betikleri iki
+  derleyicide geçti. Kayıtlar `build/d33-ara5-geri.log`,
+  `build/d33-ara5-geri-rapor.txt`, `build/d33-ara5-geri-zaman.tsv` ve
+  `build/d33-ara5-geri-sonuc.txt`.
