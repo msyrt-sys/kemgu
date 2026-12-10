@@ -272,3 +272,7 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
 - Derleme ölçümü 360.764 KiB ile geçti. Kılavuzda 118 örnek ve
   104 kâhin doğrulandı. Kayıtlar `build/d33-13-son-olcum.log` ve
   `build/d33-13-lint.log`.
+- Eski zamanlama ve takvim kâhinleri de iki derleyicide geçti. Dalga 30
+  takvim kâhini mevcut betik hata biçimindeki satır numarasını doğruluyor.
+  Kayıtlar `build/d33-13-zaman-gerileme.log` ve
+  `build/d33-13-takvim-gerileme-son.log`.
