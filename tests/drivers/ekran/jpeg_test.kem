@@ -1,0 +1,20 @@
+kullan drivers::ekran::jpeg::{ jpeg_coz };
+kullan drivers::ekran::tarama::{ tarama_piksel };
+
+işlev main() -> tam32 {
+    // Python struct.pack: 1x1 gri, DQT=1, DC=0 ve EOB Huffman kodu=0.
+    // Pillow çıktısı: 128, RGB dönüşümü 0x808080.
+    değişken b: Dizi<dtam8> = [255,216,255,219,0,67,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,255,
+        192,0,11,8,0,1,0,1,1,1,17,0,255,196,0,38,0,1,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,16,1,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,255,218,0,8,1,1,0,0,63,0,63,255,217];
+    eşleş jpeg_coz(b) {
+        hata(e)=>{ ver 1; }
+        tamam(r)=>{ eğer r.gen!=1 veya r.yuk!=1 veya tarama_piksel(r,0,0)!=0x808080 { ver 2; } }
+    }
+    dizi_yaz(b,135,0 olarak dtam8);
+    eşleş jpeg_coz(b) { hata(e)=>{} tamam(r)=>{ ver 3; } }
+    ver 0;
+}

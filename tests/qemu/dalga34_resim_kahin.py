@@ -29,6 +29,21 @@ def gifler():
     assert iki.getvalue()[:6] == b'GIF89a'
     return {'gecis.gif': ham, 'yerel.gif': yerel, 'anim.gif': iki.getvalue()}
 
+def jpegler():
+    gen, yuk = 57, 39
+    im = Image.new('RGB', (gen, yuk))
+    im.putdata([((11*x+7*y)%256, (4*x+23*y)%256, (9*x+13*y)%256)
+                for y in range(yuk) for x in range(gen)])
+    sonuc = {}
+    for ad, alt, goruntu, ek in (('renk444', 0, im, {}),
+                                 ('renk420', 2, im, {'restart_marker_blocks': 3}),
+                                 ('gri', 0, im.convert('L'), {})):
+        b = BytesIO()
+        goruntu.save(b, format='JPEG', quality=87, subsampling=alt, **ek)
+        sonuc[ad + '.jpg'] = b.getvalue()
+    assert b'\xff\xdd' in sonuc['renk420.jpg'] and b'\xff\xd0' in sonuc['renk420.jpg']
+    return sonuc
+
 
 def model(ham):
     with Image.open(BytesIO(ham)) as im:
@@ -40,7 +55,8 @@ def model(ham):
 
 def kos(w, tur, goruntuler):
     bozuk = next(iter(goruntuler.values()))
-    dosyalar = {**goruntuler, f'kisa.{tur}': bozuk[:len(bozuk)//2]}
+    uzanti = 'jpg' if tur == 'jpeg' else tur
+    dosyalar = {**goruntuler, f'kisa.{uzanti}': bozuk[:len(bozuk)//2]}
     u, n, s = imajlar(w, {'goster.elf': (w/'goster.elf').read_bytes()}, dosyalar=dosyalar)
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
@@ -52,16 +68,21 @@ def kos(w, tur, goruntuler):
                 wpx, hpx, rgb = screendump(q.f, w / f'{tur}.ppm', q.response)
                 assert wpx >= gen and hpx >= yuk
                 alan = b''.join(rgb[y*wpx*3:(y*wpx+gen)*3] for y in range(yuk))
-                return alan == bek
+                fark = [abs(a-b) for a, b in zip(alan, bek)]
+                tepe, ort = max(fark), sum(fark) / len(fark)
+                # İki derleyicide ölçülen JPEG tepe farkı 3, en yüksek ortalama 0.105.
+                return (tepe, ort) if tepe <= (4 if tur == 'jpeg' else 0) and ort <= 0.2 else None
 
             try:
-                wait_for(p, kare, seconds=14)
+                sonuc = wait_for(p, kare, seconds=14)
             except AssertionError as e:
                 raise AssertionError((ad, 'GOP pikselleri Pillow kâhininden farklı')) from e
+            if tur == 'jpeg':
+                print(f'JPEG {ad} tepe fark={sonuc[0]}, ortalama={sonuc[1]:.3f}', flush=True)
             c.vurus('q')
             c.expected += f'[goster.elf pid={pid} cikis=0]\nKABUK_HAZIR\n'.encode()
             wait_for(p, lambda: c.output() == c.expected)
-        c.input(f'goster /ev/veri/kisa.{tur}')
+        c.input(f'goster /ev/veri/kisa.{uzanti}')
         c.expected += f'[goster.elf pid={len(goruntuler)+1} cikis=2]\nKABUK_HAZIR\n'.encode()
         wait_for(p, lambda: b'HATA ' + tur.upper().encode() + b' ' in c.output()
                  and c.output().endswith(c.expected.splitlines(keepends=True)[-2] + b'KABUK_HAZIR\n'))
@@ -69,4 +90,5 @@ def kos(w, tur, goruntuler):
 
 
 if __name__ == '__main__':
-    kos(Path(sys.argv[1]).resolve(), 'gif', gifler())
+    tur = sys.argv[2]
+    kos(Path(sys.argv[1]).resolve(), tur, {'gif': gifler, 'jpeg': jpegler}[tur]())

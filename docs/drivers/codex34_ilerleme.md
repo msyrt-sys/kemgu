@@ -67,3 +67,17 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Paletin kırmızı ve mavi bileşenleri yer değiştirince iki kâhin de
   ilk ekran karesini reddetti. Kaynak geri alındı. Kayıt
   `build/d34-4-sabotaj.log`.
+
+## 5. Temel JPEG görüntüleme
+
+- `goster` tek taramalı 8 bit temel JPEG açıyor. Huffman, sabit noktalı
+  ters DCT, gri ton, 4:4:4 ve 4:2:0 desteklenir. Yeniden başlatma
+  işaretçileri DC kestirimini sıfırlar.
+- İki QEMU konuğunda Pillow referansına göre kanal başına en büyük
+  fark 4:4:4 için 2, 4:2:0 için 3, gri için 1. En büyük ortalama 0,105.
+  Kâhin eşiği tepe 4 ve ortalama 0,2. Kısa dosya reddedildi.
+  Kayıtlar `build/d34-5-qemu.log` ve `build/d34-5-qemu-geri.log`.
+- Kırmızı ve mavi kanallar değiştirildiğinde iki kâhin de ilk
+  4:4:4 görüntüyü reddetti. Kaynak geri alındı. Birim ve lint
+  kapıları geçti. Kayıtlar `build/d34-5-sabotaj.log`,
+  `build/d34-5-birim.log` ve `build/d34-5-lint.log`.

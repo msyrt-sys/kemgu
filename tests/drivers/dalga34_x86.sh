@@ -10,7 +10,7 @@ case "$senaryo" in
     gzip) programlar=(indir) ;;
     sunucu-gzip) programlar=(sunucu) ;;
     aralik) programlar=(indir sunucu) ;;
-    gif) programlar=(goster) ;;
+    gif|jpeg) programlar=(goster) ;;
     *) echo "Bilinmeyen Dalga 34 kapısı: $senaryo" >&2; exit 2 ;;
 esac
 
@@ -24,7 +24,7 @@ tur() (
         python3 tests/qemu/surec_elf.py "$w/$program.elf" \
             --kaynak "test/kullanici/$program.kem" --derleyici "$derleyici"
     done
-    if [[ $senaryo == gif ]]; then
+    if [[ $senaryo == gif || $senaryo == jpeg ]]; then
         python3 tests/qemu/dalga34_resim_kahin.py "$w" "$senaryo"
     else
         python3 tests/qemu/ag_http_kahin.py "$w" "$senaryo"
