@@ -303,3 +303,9 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   sessizlik aralığı 30 dakikaya çıkarıldı. Kâhin 75–125 Hz
   ölçümünü ve DTB/QMP/seri tutarlılığını denetliyor. Kayıtlar
   `build/d34-17-arm-smp-{1,2,3}.log`.
+- Teslim tam takımı 1, `8b27665b` üzerinde 19 dk 18 sn, `rc=0`.
+  240 kapı, T045, derleme ve disk denetimi geçti.
+  Kayıtlar `build/d34-17-c.log` ve `build/d34-17-c-zaman_raporu.txt`.
+- Teslim tam takımı 2, `8b27665b` üzerinde 19 dk 20 sn, `rc=0`.
+  240 kapı, T045, derleme ve disk denetimi geçti.
+  Kayıtlar `build/d34-17-d.log` ve `build/d34-17-d-zaman_raporu.txt`.
