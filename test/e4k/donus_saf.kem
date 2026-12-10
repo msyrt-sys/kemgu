@@ -35,6 +35,8 @@ işlev kirli_takma(p: Dizi<tam32>, n: tam32) -> tam32 {
     ver dizi_boyut(q);
 }
 // --- olumsuz: kendini çağırır (özyineleme -> RED)
+// [D-936] Dönüş-saf DEĞİL (özyineli) ama BÖLGE-KAPALI (skaler param/dönüş, kapısız gövde): öz-çağrı
+// artık ρ_yerel alır — işlevdeki her tahsis dönüşte serbest, ulaşılabilir kalan yok (güvenli).
 işlev kirli_ozyineli(n: tam32) -> tam32 {
     eğer n <= 0 { ver 0; }
     değişken r: Dizi<tam32> = saf_yap(n);

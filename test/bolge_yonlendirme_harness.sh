@@ -91,6 +91,32 @@ else
     echo "🔴 HATA: fikstür YOK ($F2)"; exit 1
 fi
 
+# [D-936] G52 BÖLGE-KAPALI İŞLEV — iki derleyicide MUTLAK ölçüm (bolge_operand yalnız C=self paritesini
+# ölçer; ikisi birlikte yanlışsa yeşil kalırdı). Her işlevin İLK dizi tahsisinin bölgesi: K_ önekli YEREL
+# (yalnız bölge-kapalı kuraldan gelebilir — dizi yerel yapıya konuyor), A_ önekli ÇAĞIRAN (kaçış kapısı:
+# Dizi parametresi, metin dönüşü, kapanış, GEÇİŞLİ kapanış). Bir K_ ÇAĞIRAN'a düşerse kural ölü (G52
+# gerilemesi: bellek), bir A_ YEREL'e düşerse kural SAĞLAMSIZ (dönüşte serbest = UAF).
+F3=test/cg_korpus/cg_bolge_kapali.kem
+CODEGEN="${CODEGEN:-build/codegen${EXE}}"
+[ -x "$CODEGEN" ] || CODEGEN="build/codegen"
+[ -f "$F3" ] || { echo "🔴 HATA: fikstür YOK ($F3)"; exit 1; }
+for derl in "$KEMGU" "$CODEGEN"; do
+    [ -x "$derl" ] || { echo "🔴 HATA: derleyici YOK ($derl)"; exit 1; }
+    SINIF=$("$derl" --llvm "$F3" 2>/dev/null | awk '/^define/{fn=$0; sub(/.*@/,"",fn); sub(/\(.*/,"",fn); bas=""}
+        /kdl_bolge_olustur\(\)/{ if(bas==""){ bas=$1 } }
+        /= call ptr @kdl_dizi_olustur\(ptr/{ if(!(fn in s)){ s[fn]=1; r=$0; sub(/.*kdl_dizi_olustur\(ptr /,"",r); sub(/,.*/,"",r);
+            print fn, (r=="%rho" ? "CAGIRAN" : (r==bas ? "YEREL" : "BILINMEYEN")) } }' | tr -d '\r')
+    nk=0; na=0
+    while read -r fn sinif; do
+        case "$fn" in
+            K_*) nk=$((nk+1)); [ "$sinif" = YEREL ] || { echo "  🔴 $(basename "$derl"): $fn $sinif (beklenen YEREL — bölge-kapalı kural çalışmıyor)"; hata=1; } ;;
+            A_*) na=$((na+1)); [ "$sinif" = CAGIRAN ] || { echo "  🔴 $(basename "$derl"): $fn $sinif (beklenen CAGIRAN — kaçış kapısı görülmedi = UAF)"; hata=1; } ;;
+        esac
+    done <<< "$SINIF"
+    if [ "$nk" -ne 2 ] || [ "$na" -ne 4 ]; then echo "  🔴 $(basename "$derl"): ölçülen işlev sayısı K=$nk A=$na (beklenen 2/4)"; hata=1; fi
+done
+[ "$hata" -eq 0 ] && echo "    bölge-kapalı (C + self): K_ 2/2 YEREL, A_ 4/4 ÇAĞIRAN — DOĞRU"
+
 if [ "$hata" -eq 0 ]; then
     echo "=== bölge yönlendirme (çağrılan-özeti): ρ_yerel=$NY ρ_caller=$NC — DOĞRU ==="
 else
