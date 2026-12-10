@@ -11,6 +11,7 @@ case "$senaryo" in
     sunucu-gzip) programlar=(sunucu) ;;
     aralik) programlar=(indir sunucu) ;;
     gif|jpeg) programlar=(goster) ;;
+    metin) programlar=(tee herbiri echo sort uniq) ;;
     *) echo "Bilinmeyen Dalga 34 kapısı: $senaryo" >&2; exit 2 ;;
 esac
 
@@ -24,11 +25,11 @@ tur() (
         python3 tests/qemu/surec_elf.py "$w/$program.elf" \
             --kaynak "test/kullanici/$program.kem" --derleyici "$derleyici"
     done
-    if [[ $senaryo == gif || $senaryo == jpeg ]]; then
-        python3 tests/qemu/dalga34_resim_kahin.py "$w" "$senaryo"
-    else
-        python3 tests/qemu/ag_http_kahin.py "$w" "$senaryo"
-    fi
+    case "$senaryo" in
+        gif|jpeg) python3 tests/qemu/dalga34_resim_kahin.py "$w" "$senaryo" ;;
+        metin) python3 tests/qemu/dalga34_metin_kahin.py "$w" ;;
+        *) python3 tests/qemu/ag_http_kahin.py "$w" "$senaryo" ;;
+    esac
 )
 
 calisma_iki_tur "dalga34-$senaryo" "build/d34-$senaryo-gunluk" tur build/kemgu build/codegen

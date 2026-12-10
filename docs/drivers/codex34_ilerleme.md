@@ -105,3 +105,19 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Kırmızı kapı düzeltmeden sonra yalıtık olarak üç kez iki derleyiciyle
   geçti. Her tekrar `rc=0`; tanılar arşivlendikten sonra disk denetiminde
   sıfır geçici dizin kaldı. Kayıtlar `build/d34-ara5-uyku-{1,2,3}.log`.
+
+## 6. Tee, herbiri, sirala ve tekil
+
+- `tee` dosyaları ve standart çıktıyı aynı baytlarla besler.
+  `herbiri -n` sözcükleri gruplandırıp argüman olarak ELF'ye geçirir.
+  `sirala -u` anahtar eşitse ilk girdiyi korur. `tekil -d` yalnız
+  bitişik tekrar gruplarını birer kez çıkarır.
+- GNU tee, xargs, sort ve uniq iki QEMU konuğunun FAT32 çıktısıyla
+  karşılaştırıldı. Geçersiz grup boyu, kapanmayan tırnak ve yazılamayan
+  hedef de sınandı. Kayıt `build/d34-6-qemu.log`.
+- `sort -u` tekrar süzgeci kaldırılınca iki kâhin de `sirali.txt`
+  dosyasındaki ek satırları yakaladı. Kaynak geri alındı.
+  Kayıt `build/d34-6-sabotaj.log`.
+- Kılavuz, yardım, T045 ve derleme ölçümü geçti. Öz derleyici
+  360.772 KiB. Kayıtlar `build/d34-6-lint.log` ve
+  `build/d34-6-olcum.log`.

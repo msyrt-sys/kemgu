@@ -920,6 +920,20 @@ fark ilk.txt ikinci.txt
 ara -niv alpha ara.txt
 ```
 
+`tee` girdiyi ekrana veya boruya iletir ve aynı baytları verilen
+dosyalara yazar. `-a` mevcut dosyanın sonuna ekler. `herbiri -n`
+standart girdiden okunan sözcükleri gruplar ve her grubu bir ELF
+çağrısına argüman olarak verir. `sirala -u` eşit anahtarlardan ilk
+satırı korur. `tekil -d` bitişik tekrarların her grubunu bir kez yazar.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_metin_kahin.py -->
+```text
+tee /diskler/usb0p2/bir.bin < /ev/veri/ham.bin > /diskler/usb0p2/iki.bin
+herbiri -n 2 echo < /ev/veri/soz.txt > /diskler/usb0p2/grup.txt
+sirala -u < /ev/veri/metin.txt > /diskler/usb0p2/sirali.txt
+tekil -d < /ev/veri/metin.txt > /diskler/usb0p2/cift.txt
+```
+
 İki dizin ağacını karşılaştırmak için `-r` kullanılır. Tek
 taraftaki adlar ve dosya/dizin tür farkları ayrı satırlarda görünür.
 
@@ -1902,8 +1916,12 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `son` | son [-n sayı] [dosya] girdinin sonundaki satırları gösterir. |
 | `kes` | kes [-d ayırıcı] -f alanlar [dosya] belirtilen alanları yazar. |
 | `cevir` | cevir kaynak hedef standart girdideki baytları iki küme arasında eşler. |
-| `sort` | sort (sirala) [-nr] [-k ilk[,son]] [dosya] satırları sıralar. |
-| `uniq` | uniq (tekil) [-c] [dosya] bitişik yinelenen satırları birleştirir. |
+| `sort` | sort (sirala) [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `sirala` | sirala [-nru] [-k ilk[,son]] [dosya] satırları sıralar. -u eşit anahtarları tekilleştirir. |
+| `uniq` | uniq (tekil) [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
+| `tekil` | tekil [-cd] [dosya] bitişik yinelenen satırları birleştirir. -d yalnız tekrarları gösterir. |
+| `tee` | tee [-a] [dosya...] standart girdiyi dosyalara ve standart çıktıya yazar. |
+| `herbiri` | herbiri [-n adet] komut [argüman...] girdiyi gruplar halinde komutun argümanlarına aktarır. |
 | `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
 | `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
 | `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |

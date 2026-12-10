@@ -1,0 +1,108 @@
+// Argümanlar doğrudan ELF'ye aktarılır. Girdi kabuk komutuna dönüştürülmez.
+sabit HB_SOZCUK: tam64=1024;
+yapı HbOkuyucu { yer: tam64; konum: tam64; boy: tam64; }
+işlev hb_bayt(r: &değişken HbOkuyucu) -> tam32 {
+    eğer r.konum>=r.boy {
+        r.boy=sis_oku(0,r.yer,4096); r.konum=0;
+        eğer r.boy==0 { ver -1; } eğer r.boy<0 { ver -2; }
+    }
+    değişken c: tam32=sis_bayt_al(r.yer+r.konum); r.konum=r.konum+1; ver c;
+}
+işlev hb_bos(c: tam32) -> mantıksal { ver c==32 veya (c>=9 ve c<=13); }
+işlev hb_sozcuk(r: &değişken HbOkuyucu,p: tam64) -> tam64 {
+    değişken c: tam32=hb_bayt(r);
+    iken hb_bos(c) { c=hb_bayt(r); }
+    eğer c<0 { ver c olarak tam64; }
+    değişken tirnak: tam32=0;
+    değişken n: tam64=0;
+    iken c>=0 ve (tirnak!=0 veya değil hb_bos(c)) {
+        eğer c==0 veya (tirnak!=0 ve c==10) { ver -2; }
+        eğer tirnak!=0 ve c==tirnak { tirnak=0; }
+        değilse eğer tirnak==0 ve (c==34 veya c==39) { tirnak=c; }
+        değilse {
+            eğer c==92 ve tirnak==0 { c=hb_bayt(r); eğer c<=0 { ver -2; } }
+            eğer n>=HB_SOZCUK-1 { ver -2; }
+            sis_bayt_koy(p+n,c); n=n+1;
+        }
+        c=hb_bayt(r);
+    }
+    eğer c== -2 veya tirnak!=0 { ver -2; }
+    sis_bayt_koy(p+n,0); ver n;
+}
+işlev hb_yol(ad: metin,bilgi: tam64) -> metin {
+    değişken n: tam32=metin_uzunluk(ad);
+    değişken i: tam32=0;
+    iken i<n { eğer metin_bayt(ad,i)==47 { ver ad; } i=i+1; }
+    eğer n<4 veya değil kag_esit(metin_kes(ad,n-4,4),".elf") { ad=metin_birlestir(ad,".elf"); }
+    değişken yol: metin=metin_birlestir("/bin/",ad);
+    eğer sis_bilgi(yol,bilgi)==0 { ver yol; }
+    ver metin_birlestir("/ev/bin/",ad);
+}
+işlev hb_yurut(yol: metin,argv: tam64,cift: tam64,buf: tam64) -> tam64 {
+    eğer sis_boru(cift)<0 { ver 1; }
+    değişken rd: tam64=sis_alan(cift,0); değişken wr: tam64=sis_alan(cift,1);
+    eğer sis_boru(cift+16)<0 { sis_kapat(rd); sis_kapat(wr); ver 1; }
+    değişken stdin: tam64=sis_alan(cift,2);
+    sis_kapat(sis_alan(cift,3));
+    kag_koy(cift,0,stdin);
+    değişken pid: tam64=sis_baslat_eslemeli(yol,argv,cift);
+    sis_kapat(stdin);
+    sis_kapat(wr);
+    eğer pid<0 { sis_kapat(rd); kag_satir("HATA herbiri program"); ver 127; }
+    değişken n: tam64=sis_oku(rd,buf,4096);
+    değişken yazildi: mantıksal=doğru;
+    iken n>0 {
+        eğer yazildi ve kag_hepsini_yaz(1,buf,n)<0 { yazildi=yanlış; }
+        n=sis_oku(rd,buf,4096);
+    }
+    sis_kapat(rd);
+    eğer sis_bekle(pid,cift)<0 veya n<0 veya değil yazildi { ver 1; }
+    eğer sis_alan(cift,0)!=0 veya sis_alan(cift,1)==255 { ver 124; }
+    eğer sis_alan(cift,1)!=0 { ver 123; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=1;
+    değişken limit: tam64=16;
+    eğer argc>1 ve kag_esit(sis_argv(argv,1),"-n") {
+        eğer argc>2 { limit=kag_sayi(sis_argv(argv,2),31); } değilse { limit=0; }
+        i=3;
+    }
+    eğer i<argc ve kag_esit(sis_argv(argv,i),"--") { i=i+1; }
+    eğer i>=argc veya limit<1 veya argc-i>31 {
+        kag_satir("herbiri [-n adet] komut [arguman...]"); ver 2;
+    }
+    değişken sabitler: tam64=argc-i-1;
+    eğer limit>31-sabitler { limit=31-sabitler; }
+    değişken buf: tam64=kag_ayir(2*4096+288+limit*HB_SOZCUK);
+    eğer buf==0 { ver 1; }
+    değişken cift: tam64=buf+8192;
+    değişken args: tam64=cift+32;
+    değişken metinler: tam64=args+256;
+    değişken yol: metin=hb_yol(sis_argv(argv,i),cift);
+    değişken k: tam64=0;
+    iken k<sabitler { kag_koy(args,k,sis_metin_adres(sis_argv(argv,i+1+k))); k=k+1; }
+    değişken r: HbOkuyucu=HbOkuyucu {yer:buf,konum:0,boy:0};
+    değişken durum: tam64=0;
+    değişken calisti: mantıksal=yanlış;
+    iken doğru {
+        değişken n: tam64=0;
+        değişken son: mantıksal=yanlış;
+        iken n<limit ve değil son {
+            değişken p: tam64=metinler+n*HB_SOZCUK;
+            değişken v: tam64=hb_sozcuk(&değişken r,p);
+            eğer v== -2 { kag_satir("HATA herbiri girdi"); ver 2; }
+            eğer v<0 { son=doğru; }
+            değilse { kag_koy(args,sabitler+n,p); n=n+1; }
+        }
+        eğer n>0 veya değil calisti {
+            kag_koy(args,sabitler+n,0);
+            değişken kod: tam64=hb_yurut(yol,args,cift,buf+4096);
+            eğer kod==123 { durum=kod; }
+            değilse eğer kod!=0 { ver kod; }
+            calisti=doğru;
+        }
+        eğer son { ver durum; }
+    }
+    ver durum;
+}
