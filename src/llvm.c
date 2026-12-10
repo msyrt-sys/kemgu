@@ -252,11 +252,6 @@ typedef struct LlvmGen {
     MonoKayit *monolar;     /* emit edilmis instantiation'lar */
     MonoTip *mono_tipler;   /* D-307: per-instantiation generic yapı/çeşit örnekleri */
     BekleyenSpec *bekleyenler;  /* sonradan emit edilecek */
-    /* [C33-001] Değer olarak kullanılan ÇIPLAK işlevler: fat value ρ-ABI ile çağrılır
-     * (ilk argüman ρ); çıplak işlev ρ almaz → argümanlar kayıyordu (sessiz yanlış / #PF).
-     * Her biri için `@ad$rho(ptr %rho, ...)` ara işlevi yayılır (ρ'yu yok sayar). */
-    const IslevKayit *ciplak_ara[64];
-    int ciplak_ara_n;
     /* [D-936] G52 bölge-kapalı analiz önbelleği: işlev AST → 1 temiz / 2 kaçış kapısı / 3 işleniyor. */
     const Dugum **bk_ast;
     unsigned char *bk_durum;
@@ -2914,43 +2909,6 @@ static int bolge_kapali_islev(LlvmGen *g, const Dugum *islev, const char *donus_
     return bk_islev_temiz(g, &sahte, 0);
 }
 
-/* [C33-001] Çıplak işlevin ρ-ABI ara işlevinin adı: `<ad>$rho` (tek tırnaklı LLVM adı). */
-static void ciplak_ara_ad_yaz(FILE *out, const IslevKayit *ik) {
-    char ad[512];
-    int n = ik->ad_uz < 500 ? ik->ad_uz : 500;
-    memcpy(ad, ik->ad, (size_t)n);
-    memcpy(ad + n, "$rho", 4);
-    yerel_ad_yaz(out, ad, n + 4);   /* normal işlev adlarıyla aynı tırnak kuralı */
-}
-/* `define linkonce_odr R @"ad$rho"(ptr %rho, T0 %a0, ...) { %r = call R @ad(T0 %a0, ...); ret R %r }`
- * linkonce_odr: ayrık derlemede iki birim aynı ara işlevi yayabilir (D-820). */
-static void ciplak_ara_emit(LlvmGen *g) {
-    for (int ci = 0; ci < g->ciplak_ara_n; ci++) {
-        const IslevKayit *ik = g->ciplak_ara[ci];
-        const Dugum *f = ik->ast;
-        const char *r = ik->donus_tip ? ik->donus_tip : "void";
-        fprintf(g->out, "define linkonce_odr %s @", r);
-        ciplak_ara_ad_yaz(g->out, ik);
-        fputs("(ptr %rho", g->out);
-        for (int i = 0; i < f->veri.islev.param_sayi; i++) {
-            const char *t = ast_tip_to_ir(g, f->veri.islev.parametreler[i]->veri.parametre.tip);
-            fprintf(g->out, ", %s %%a%d", t ? t : "i32", i);
-        }
-        fputs(") {\nentry:\n  ", g->out);
-        if (strcmp(r, "void") != 0) fputs("%r = ", g->out);
-        fprintf(g->out, "call %s @", r);
-        yerel_ad_yaz(g->out, ik->ad, ik->ad_uz);
-        fputc('(', g->out);
-        for (int i = 0; i < f->veri.islev.param_sayi; i++) {
-            const char *t = ast_tip_to_ir(g, f->veri.islev.parametreler[i]->veri.parametre.tip);
-            fprintf(g->out, "%s%s %%a%d", i ? ", " : "", t ? t : "i32", i);
-        }
-        fputs(")\n", g->out);
-        if (strcmp(r, "void") != 0) fprintf(g->out, "  ret %s %%r\n}\n", r);
-        else fputs("  ret void\n}\n", g->out);
-    }
-}
-
 /* Tanimlayici cozumle: alloca'dan load. */
 static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
                                     const char *beklenen) {
@@ -2969,24 +2927,13 @@ static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
          * DEGER olarak gecirmek (`cagir(ekle_iki)`) eskiden duz adi ariyor,
          * bulamayip "tanimsiz tanimlayici" ile duruyordu. Ad kaydin (mangled) adi. */
         IslevKayit *ik = cagri_hedef_kaydi(g, d);
-        int ciplak_deger = 0;
-        if (ik && ik->ast && ik->ast->tip == DUGUM_ISLEV && ik->ast->veri.islev.ciplak_mi) {
-            ciplak_deger = 1;
-            int var = 0;
-            for (int ci = 0; ci < g->ciplak_ara_n; ci++) if (g->ciplak_ara[ci] == ik) var = 1;
-            if (!var) {
-                if (g->ciplak_ara_n >= 64) return hata(g, "cok fazla ciplak islev degeri");
-                g->ciplak_ara[g->ciplak_ara_n++] = ik;
-            }
-        }
         if (ik) {
             /* V2-F1: top-level fn DEĞERİ → fat value {@f, null} (bare fn; env
              * yok). Çağrı yerinde env==null → doğal imzayla @f(args). */
             int t0 = yeni_reg(g);
             fprintf(g->out, "  %%%d = insertvalue { ptr, ptr } undef, ptr ", t0);
             ad_yaz(g->out, "@", 1);
-            if (ciplak_deger) ciplak_ara_ad_yaz(g->out, ik);
-            else yerel_ad_yaz(g->out, ik->ad, ik->ad_uz);
+            yerel_ad_yaz(g->out, ik->ad, ik->ad_uz);
             fputs(", 0\n", g->out);
             int r = yeni_reg(g);
             fprintf(g->out,
@@ -11173,8 +11120,6 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
         g.bekleyen_lambdalar = bl->sonraki;
         lambda_emit(&g, bl);
     }
-
-    ciplak_ara_emit(&g);   /* [C33-001] */
 
     /* D-307: per-instantiation generic yapı/çeşit tipleri (fonksiyonlarda
      * keşfedilir → burada emit; LLVM adlı-tipleri modül-genelinde çözer,

@@ -1,0 +1,24 @@
+// [D-935] C31-001 (Mehmet kararı b): `&değişken T` → `&T` daraltması GEÇERLİ (değiştirilebilir başvurudan salt
+// okunura; güvenli). Argüman, annotasyonlu bağlama, atama, `ver` ve yapı alanı konumları. Ters yön (`&T` →
+// `&değişken T`) T001 kalır (skaler içerik; yapı içerikte self'in kör noktası G53).
+yapı Kayit { n: tam32; }
+yapı Tut { r: &tam32; }
+işlev oku(r: &tam32) -> tam32 { ver *r; }
+işlev kayit_oku(k: &Kayit) -> tam32 { ver k.n; }
+işlev ver_salt(w: &değişken tam32) -> &tam32 { ver w; }
+işlev dar(w: &değişken tam32, kw: &değişken Kayit) -> tam32 {
+    değişken s: &tam32 = w;
+    s = w;
+    değişken t: Tut = Tut { r: w };
+    ver oku(w) + oku(s) + kayit_oku(kw) + oku(ver_salt(w));
+}
+işlev yaz(w: &değişken tam32) -> tam32 { ver 0; }
+işlev genis(r: &tam32) -> tam32 {
+    değişken g: &değişken tam32 = r;
+    ver yaz(r);
+}
+işlev main() -> tam32 {
+    değişken x: tam32 = 1;
+    değişken k: Kayit = Kayit { n: 2 };
+    ver dar(&değişken x, &değişken k) + genis(&x);
+}

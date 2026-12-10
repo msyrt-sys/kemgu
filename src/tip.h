@@ -219,6 +219,10 @@ const TipBilgisi *tip_yetki_kaynak(const TipBilgisi *t);
 
 /* Nominal esitlik (recursive). NULL guvenli. */
 int tip_esit(const TipBilgisi *a, const TipBilgisi *b);
+/* [D-935] C31-001: `deger` tipi `hedef` konumuna atanabilir mi? tip_esit + tek kural:
+ * `&değişken T` → `&T` (değiştirilebilir başvurudan salt okunura daraltma; güvenli, Rust aynası).
+ * Yalnız EN DIŞ katmanda (Dizi<&değişken T> → Dizi<&T> DEĞİL). */
+int tip_atanabilir(const TipBilgisi *deger, const TipBilgisi *hedef);
 
 /* === Yazdirma === */
 
