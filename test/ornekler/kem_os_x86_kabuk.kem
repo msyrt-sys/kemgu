@@ -7217,6 +7217,11 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
                     }
                 }
                 eğer dur veya iz { ver hata("calistir [-e] [-x] betik.ks [arg...]"); }
+                // Tek ön plan yolu için ayrıştırılmış argüman dizisini sürece aktar.
+                eğer adet==1 ve bm_esit(dizi_al(sozcukler,0),arg) ve değil ks_arkali(arg) {
+                    eğer değil uefi_mi() { ver hata("calistir UEFI gerektirir"); }
+                    ver ks_argv_komut(d,p,sozcukler,x,xb,indeks,h,tr,yanlış,yanlış,1);
+                }
             } }
         }
         ver ks_komut(d,p,arg,x,xb,indeks,h,tr,ks_arkali(arg),arama,1);

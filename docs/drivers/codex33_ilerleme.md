@@ -489,3 +489,17 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   GOP kapısı iki derleyicide geçti. Kayıtlar
   `build/d33-teslim-ekran-fare-yesil.log` ve
   `build/d33-teslim-pencere-yesil.log` içinde.
+- İkinci teslim koşumu 20 dk 1 sn sürdü, 240 kapının 239'u geçti.
+  C derleyicisinin 150 süreç tekrarında kabuk yığını 2162816 bayttan
+  2359568 bayta çıktı ve iki blokluk sınırı bir blok aştı. Self-host
+  kabuk yığını ve iki konuğun süreç yığını sabit kaldı. C IR çıktısında
+  tek mutlak ELF yolu için önce betik yoklaması, ardından süreç
+  ayrıştırıcısı ayrı argüman dizileri oluşturuyordu. Üç tekil tur da
+  aynı değerde kaldı. Kayıtlar `build/d33-tahliye-yalit{1,2,3}.log`
+  içinde. Tek bir ön plan program yolu için hazır argüman dizisi artık
+  yeniden kullanılıyor. Yeni kitaplık kapısı iki derleyicide geçti.
+  `build/d33-tahliye-rss-yeniden.log` tepe RSS'yi 360768 KiB ölçtü.
+- Düzeltmeden sonra 150 tekrarda C kabuk yığını 2162816'dan 2228400 bayta
+  çıktı. Self-host 3400704 baytta kaldı. İki derleyicide süreç yığını
+  artışı sıfır. İki blokluk sınır ve çerçeve toplamı geçti. Kayıt
+  `build/d33-tahliye-yeniden.log` içinde.
