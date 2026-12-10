@@ -2,7 +2,7 @@
 
 x86_64'te `int 0x80` girişinde RAX çağrı numarasıdır. İlk üç argüman sırasıyla RDI, RDX ve RSI'dedir. Sonuç işaretli 64 bit olarak RAX'tadır. Diğer genel amaçlı yazmaçlar ve RFLAGS korunur. İkinci argümanın RDX'te kalması PVH ve mevcut kullanıcı koduyla uyumluluğu korur. v2 kullanıcı programları genel amaçlı yazmaçlarla derlenir. Kayan nokta ve SIMD komutları süreç kipinde #NM üretir.
 
-ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X1/X2 ilk üç argümanı taşır. İşaretli sonuç X0’dadır. 40–54 numaralarının kipleri ve hata kodları iki mimaride ortaktır. ARM'de 17 ve 18 numaraları eski minifs çağrılarıdır. Bölümlü diskte FAT32 dosyalarına erişmek için 41 ile bir fd açılır. [ARM kullanıcı sarmalayıcıları](../runtime/mimari/arm64/kem_dosya_abi.kem)
+ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X1/X2 ilk üç argümanı taşır. İşaretli sonuç X0’dadır. Tabloda iki mimariye açık çağrılar aynı numara ve tampon düzenini kullanır. ARM'de 17 ve 18 numaraları eski minifs çağrılarıdır. Bölümlü diskte FAT32 dosyalarına erişmek için 41 ile bir fd açılır. [ARM kullanıcı sarmalayıcıları](../runtime/mimari/arm64/kem_dosya_abi.kem)
 
 | No | Çağrı | Argüman sayısı | Argümanlar | Dönüş | Mimari |
 | --- | --- | --- | --- | --- | --- |
@@ -48,23 +48,23 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 66 | olay_bekle | 3 | 56 baytlık olay tamponu, maske, ms | 0 | x86_64 |
 | 67 | onplan_baslat | 2 | Program yolu ve baslat ile aynı argv | Çocuk PID, -13 ön plan gerekli | x86_64 |
 | 68 | piksel_satiri | 3 | Piksel y, u32 RGB dizi adresi, piksel sayısı | 0, -22 sınır, -14 adres, -13 ön plan | x86_64 |
-| 69 | boru | 1 | Yazılabilir iki i64 adresi (okuma fd, yazma fd) | 0, -23 boru havuzu dolu, -24 fd yok | x86_64 |
+| 69 | boru | 1 | Yazılabilir iki i64 adresi (okuma fd, yazma fd) | 0, -23 boru havuzu dolu, -24 fd yok | x86_64, arm64 |
 | 70 | baslat_eslemeli | 3 | Program yolu, argv adresi, iki i64 (giriş ve çıkış boru veya soket fd, -1 varsayılan) | Çocuk PID veya negatif hata | x86_64 |
 | 71 | kopyala | 2 | Kaynak ve hedef UTF-8 yol adresleri | 0 veya negatif hata | x86_64 |
 | 72 | tasi | 2 | Kaynak ve hedef UTF-8 yol adresleri | Hedef yazıldıktan sonra kaynağı siler, 0 veya negatif hata | x86_64 |
 | 73 | ping | 3 | IPv4 adresi, sıra, zaman aşımı (ms) | İlk ping ELF sürümünün uyumluluk çağrısı. Başarıda RTT (µs), zaman aşımında -110. | x86_64 |
-| 74 | soket | 1 | tur | 1 TCP, 2 UDP, 3 ICMP. Yeni süreç fd değeri | x86_64 |
+| 74 | soket | 1 | tur | 1 TCP, 2 UDP, 3 ICMP. Yeni süreç fd değeri | x86_64, arm64 |
 | 75 | bagla | 3 | fd, ip, port | Uzak IPv4 ve port. Portun 16. biti açıksa IPv6 TCP. Bloksuz bağlantıda -11 | x86_64 |
-| 76 | baglan_dinle | 3 | fd, port, kuyruk | TCP için kuyruk 1–8, UDP için yerel porta bağlar | x86_64 |
+| 76 | baglan_dinle | 3 | fd, port, kuyruk | TCP için kuyruk 1–8, UDP için yerel porta bağlar | x86_64, arm64 |
 | 77 | kabul | 1 | fd | Kabul edilen bağlantının fd değeri | x86_64 |
 | 78 | gonder | 3 | fd, adres, boy | Gönderim halkasına alınan bayt sayısı | x86_64 |
 | 79 | al | 3 | fd, adres, boy | Alınan bayt veya akış sonunda sıfır | x86_64 |
-| 80 | udp_gonder_hedef | 3 | fd, io, uc | io iki i64 adres ve boy, uç iki i64 IPv4 ve port | x86_64 |
-| 81 | udp_al_kaynak | 3 | fd, io, uc | Bir datagram alınır, yazılabilir uca kaynak döner | x86_64 |
+| 80 | udp_gonder_hedef | 3 | fd, io, uc | io iki i64 adres ve boy, uç iki i64 IPv4 ve port | x86_64, arm64 |
+| 81 | udp_al_kaynak | 3 | fd, io, uc | Bir datagram alınır, yazılabilir uca kaynak döner | x86_64, arm64 |
 | 82 | dns_coz | 2 | ad, out | NUL ile biten ad, 8 baytlık IPv4 çıktısı | x86_64 |
 | 83 | ag_bilgi | 2 | out, boy | 96 baytlık ağ bilgisi kaydının dolu uzunluğu | x86_64 |
 | 84 | soket_secenek | 3 | fd, ad, deger | 1 bloksuz, 2 Nagle, 3 keepalive ms, 4 alım zaman aşımı ms | x86_64 |
-| 85 | bekle_coklu | 3 | liste, adet, ms | En çok 16 kayıt. Her 24 baytlık kayıtta i64 fd, istek maskesi ve sonuç maskesi yer alır. 1 okuma, 2 yazma ve sonuçta 4 hata anlamına gelir. Aynı listede soket, boru ve ön plan klavyesi fd 0 beklenebilir. Hazır kayıt sayısı veya sürede sıfır döner. Geçersiz istek maskesinde −22 döner ve sonuç alanlarını korur. | x86_64 |
+| 85 | bekle_coklu | 3 | liste, adet, ms | En çok 16 kayıt. Her 24 baytlık kayıtta i64 fd, istek maskesi ve sonuç maskesi yer alır. 1 okuma, 2 yazma ve sonuçta 4 hata anlamına gelir. Aynı listede soket, boru ve ön plan klavyesi fd 0 beklenebilir. Hazır kayıt sayısı veya sürede sıfır döner. Geçersiz istek maskesinde −22 döner ve sonuç alanlarını korur. | x86_64, arm64 |
 | 86 | icmp_yanki | 3 | fd, ip, istek | ICMP soketi. İki i64 sıra ve süre (ms). RTT mikrosaniye | x86_64 |
 | 87 | yazmayi_kapat | 1 | fd | TCP yazma yarısını sonlandırır, okuma devam eder | x86_64 |
 | 88 | ag_kayit | 3 | tür, indeks, 64 bayt çıktı | 1 ARP, 2 TCP/UDP (dinleyiciler dahil), 3 arayüz, 4 DHCP süreleri. Dolu 1, boş 0 | x86_64 |
@@ -74,9 +74,17 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 92 | islemci_no | 0 | — | Çağrının kullanıcı kipinden geldiği anda işlemcinin sıfır tabanlı sıra numarası. | x86_64 |
 | 93 | yakinlik_ayarla | 1 | İşlemci numarası | Çağıran sürecin sonraki dilimini bu işlemciye bağlar. −1 bağı kaldırır. Başarıda 0, aralık dışı numarada −22. | x86_64 |
 | 94 | islemci_kayit | 3 | İşlemci, tampon, boy | 64 bayt yazar ve 0 döner. Boy 64'ten küçükse veya işlemci geçersizse −22, aralık yazılamıyorsa −14. | x86_64 |
-| 95 | kilitle | 2 | Dosya tanıtıcısı, kip | 0 bırakır, 1 paylaşımlı kilit alır, 2 özel kilit alır. Başarıda 0, başka bir süreçle çakışmada −11 döner. | x86_64 |
-| 96 | sinyal_kaydet | 3 | Sinyal, işleyici, koşucu | 10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler. | x86_64 |
-| 97 | sinyal_don | 0 | — | İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner. | x86_64 |
+| 95 | kilitle | 2 | Dosya tanıtıcısı, kip | 0 bırakır, 1 paylaşımlı kilit alır, 2 özel kilit alır. Başarıda 0, başka bir süreçle çakışmada −11 döner. | x86_64, arm64 |
+| 96 | sinyal_kaydet | 3 | Sinyal, işleyici, koşucu | 10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler. | x86_64, arm64 |
+| 97 | sinyal_don | 0 | — | İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner. | x86_64, arm64 |
+| 98 | sinyal_gonder | 2 | İşlem grubu içindeki PID, sinyal | 10 kullanıcı sinyali, 15 sonlandırma, 18 sürdürme, 19 durdurma. Geçersiz PID −3, istek sıraya alınırsa 0. | arm64 |
+
+ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
+içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü
+kabul eder. ARM UDP 127.0.0.1 ile sınırlıdır ve uç başına en çok dört
+1000 baytlık datagram saklar. ARM sinyali bekleyen 85 numaralı çağrıyı
+−4 ile keser. İşleyicisiz sonlandırma, süreç sonucunda 128 + sinyal
+numarasını bırakır.
 
 IPv6 TCP bağlantısı için üçüncü argüman `65536 | port` biçimindedir.
 İkinci argüman, kullanıcı alanında 16 baytlık bir adresin işaretçisidir.
@@ -88,6 +96,8 @@ taşır. Çekirdek alanı bağlantı çağrısında okur. Mevcut IPv4 kodlaması
 
 | Değer | Ad | Anlamı |
 | --- | --- | --- |
+| -3 | ESRCH | Sinyalin hedef süreci bulunamadı |
+| -4 | EINTR | ARM çoklu beklemesi sinyalle kesildi |
 | -7 | E2BIG | Argüman sayısı veya toplam uzunluğu sınırı aştı |
 | -10 | ECHILD | Beklenebilecek çocuk bulunamadı |
 | -11 | EAGAIN | Süreç tablosu dolu |

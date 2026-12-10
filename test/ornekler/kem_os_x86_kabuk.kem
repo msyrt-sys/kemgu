@@ -1290,16 +1290,17 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
     iken i < boy { kxr_y8(hedef+(i olarak tam64),dizi_al(b,bas+i)); i=i+1; }
     ver doğru;
 }
-// Son programın yüklenebilir verisi bir okuma parçasına sığıyorsa, aynı
-// 16 KiB alanı yeniden kullan. FAT nesli değiştiğinde görünüm geçersizleşir.
+// Son programın yüklenebilir segmentleri bu alana sığıyorsa onları yeniden kullan.
+// Disk okumaları 16 KiB'da kalır. FAT nesli değiştiğinde görünüm geçersizleşir.
+sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;
 çıplak işlev ks_on_kopyala(p: &değişken KsProgram,y: tam64,doldur: mantıksal) {
     güvensiz {
         değişken yer: KxsYer = kxs_yer(p.plan.giris);
         değişken fizik: tam64 = kxm_o64(kxs_baglam(y)+KXS_CR3_OFS)+(yer.tablo olarak tam64)*4096;
         değişken n: tam64 = 0;
         için q: p.parcalar { n=n+(q.boy olarak tam64); }
-        eğer n > 16384 { ver; }
-        eğer p.onbellek == 0 { p.onbellek=malloc(16384) olarak tam64; }
+        eğer n > KS_PROGRAM_ONBELLEK_BOYU { ver; }
+        eğer p.onbellek == 0 { p.onbellek=malloc(KS_PROGRAM_ONBELLEK_BOYU) olarak tam64; }
         eğer p.onbellek == 0 { ver; }
         değişken i: tam64 = 0;
         için q: p.parcalar {

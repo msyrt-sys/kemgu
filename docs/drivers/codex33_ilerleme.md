@@ -321,3 +321,24 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   Kayıtlar `build/d33-15-son-qemu.log`,
   `build/d33-15-olcum.log`, `build/d33-15-olcum-onarim.log` ve
   `build/d33-15-son-lint.log`.
+
+## Ara tam takım 15
+
+- İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu
+  `21f74785` üzerinde 240 kapıyı 19 dk 18 sn'de tamamladı ve `rc=2`
+  döndü. Beş hedef aynı eski ARM ABI aralığı denetiminde kaldı.
+  Altıncı hedefte USB klavye senaryosu 262.336 bayt heap artışı ölçtü.
+  Kayıtlar `build/d33-ara15.log` ve `build/d33-ara15-rapor.txt`.
+- ABI belgesi ve kâhin iki mimarinin tablolarını ayrı karşılaştırıyor.
+  25 ARM ve 62 x86 çağrısı eşleşti. ARM dosya kapısı TCG ve KVM'de geçti.
+  Kayıt `build/d33-ara15-abi-arm-kapi.log`.
+- USB ölçümü aynı C çekirdeği ve ELF ile üç izole tekrarda aynı
+  262.336 baytı verdi. Eski ELF güncel çekirdekte sıfır artışla geçti.
+  20.177 baytlık yeni yüklenebilir ELF verisi, süreç önbelleğinin
+  16 KiB kapasitesini aşıyordu. Bu önbellek 32 KiB yapıldığında yeni
+  ELF ile 31 takip ölçümünün toplamı sıfır oldu. Kayıtlar
+  `build/d33-ara15-klavye-tekrar.log`,
+  `build/d33-ara15-klavye-eski-elf.log` ve
+  `build/d33-ara15-klavye-onbellek.log`.
+- Bu düzeltmeden sonra x86 öz derleyici ölçümü 360.132 KiB ile geçti.
+  Kayıt `build/d33-ara15-onbellek-olcum.log`.
