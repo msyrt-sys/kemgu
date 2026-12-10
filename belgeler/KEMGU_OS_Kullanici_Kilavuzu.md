@@ -1871,6 +1871,18 @@ tablo /ev/veri/hesap.csv --kaydet /diskler/usb0p2/kopya.csv
 tablo /diskler/usb0p2/kopya.csv --hesapla
 ```
 
+## Kelime avı
+
+`kelime_avi` dört kelimeyi 10×10 harf ızgarasına yerleştirir.
+Ok tuşlarıyla hareket edin, boşlukla kelimenin iki ucunu seçin.
+Her kelime yalnız ilk kez harf sayısı kadar puan verir. Esc oyunu
+kapatır. Aynı tohum aynı ızgarayı açar.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_kelime_kahin.py -->
+```text
+kelime_avi 5
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1883,6 +1895,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
+| `kelime_avi` | kelime_avi [tohum] harf ızgarasını açar. Oklar gezinir, boşluk iki ucu seçer, Esc çıkar. |
 | `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |

@@ -216,3 +216,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - TOPLA'nın son satırı atlanınca iki kâhin de farklı toplamı gördü.
   Kaynak geri alındı. Kayıtlar `build/d34-12-qemu.log` ve
   `build/d34-12-hazir-sabotaj.log`.
+
+## 13. Kelime avı
+
+- `kelime_avi` tohuma göre dört özgün kelimeyi 10×10 ızgaraya
+  yerleştirir. Oklar ve boşlukla iki uç seçilir. Aynı kelime
+  tekrar seçilince puan artmaz.
+- İki QEMU konuğunda PSF kâhini 100 glifi okudu, iki tohumun
+  farklılık ve bir tohumun tekrarlanabilirliğini doğruladı. QMP
+  ile hatalı seçim, doğru seçim, ters tekrar ve çıkış sınandı.
+- Puan artışı kaldırılınca iki kâhin beklenen 5 puanı göremedi.
+  Kaynak geri alındı. Kayıtlar `build/d34-13-qemu.log` ve
+  `build/d34-13-hazir-sabotaj.log`.

@@ -1,0 +1,86 @@
+kullan drivers::uygulama::kelime_avi::{ KA_GEN, KaOyun, ka_yeni, ka_harf, ka_sec };
+sabit KA_ZEMIN: tam64=0x101c2b;
+sabit KA_ON: tam64=0xe8eef2;
+sabit KA_YESIL: tam64=0x39725c;
+sabit KA_SECILI: tam64=0x9a6b31;
+sabit KA_IMLEC: tam64=0x486da0;
+yapı KaEkran { x: tam32; y: tam32; sx: tam32; sy: tam32; iz: Dizi<tam32>; }
+
+işlev kai_hucre(o: &KaOyun,e: &KaEkran,x: tam32,y: tam32) -> mantıksal {
+    değişken z: tam64=KA_ZEMIN;
+    eğer dizi_al(e.iz,y*KA_GEN+x)!=0 { z=KA_YESIL; }
+    eğer e.sx==x ve e.sy==y { z=KA_SECILI; }
+    eğer e.x==x ve e.y==y { z=KA_IMLEC; }
+    ver sis_hucre((4+y) olarak tam64,(6+2*x) olarak tam64,kod_metin(ka_harf(o,x,y)),KA_ON,z)==0;
+}
+işlev kai_bilgi(o: &KaOyun) -> mantıksal {
+    değişken y: tam64=5;
+    için k: o.kelimeler {
+        değişken renk: tam64=KA_ON;
+        eğer k.bulundu { renk=0x79eab1; }
+        eğer sis_hucre(y,31,k.ad,renk,KA_ZEMIN)!=0 { ver yanlış; }
+        y=y+1;
+    }
+    değişken puan: metin=metin_birlestir("Puan ",tam_metin(o.puan olarak tam64));
+    ver sis_hucre(11,31,puan,KA_ON,KA_ZEMIN)==0;
+}
+işlev kai_kare(o: &KaOyun,e: &KaEkran) -> mantıksal {
+    değişken y: tam32=0;
+    iken y<KA_GEN {
+        değişken x: tam32=0;
+        iken x<KA_GEN {
+            eğer değil kai_hucre(o,e,x,y) { ver yanlış; }
+            x=x+1;
+        }
+        y=y+1;
+    }
+    ver kai_bilgi(o);
+}
+işlev kai_isaret(n: tam32) -> tam32 { eğer n<0 { ver -1; } eğer n>0 { ver 1; } ver 0; }
+işlev kai_izi(e: &değişken KaEkran) {
+    değişken x: tam32=e.sx; değişken y: tam32=e.sy;
+    değişken dx: tam32=kai_isaret(e.x-x); değişken dy: tam32=kai_isaret(e.y-y);
+    iken x!=e.x veya y!=e.y { dizi_yaz(e.iz,y*KA_GEN+x,1); x=x+dx; y=y+dy; }
+    dizi_yaz(e.iz,y*KA_GEN+x,1);
+}
+işlev kai_oyna(p: tam64,tohum: tam64) -> tam64 {
+    değişken o: KaOyun=ka_yeni(tohum);
+    değişken iz: Dizi<tam32> = dizi_olustur(KA_GEN*KA_GEN);
+    değişken i: tam32=0;
+    iken i<KA_GEN*KA_GEN { dizi_ekle(iz,0); i=i+1; }
+    değişken e: KaEkran=KaEkran{x:0,y:0,sx:-1,sy:-1,iz:iz};
+    eğer sis_ekran_temizle(KA_ZEMIN)<0 veya sis_hucre(1,6,"Kelime avi",KA_ON,KA_ZEMIN)<0
+        veya sis_hucre(16,6,"Oklar: gezin   Bosluk: uclari sec   Esc: cik",KA_ON,KA_ZEMIN)<0
+        veya değil kai_kare(&o,&e) { ver 3; }
+    iken doğru {
+        eğer sis_olay_bekle(p,1,-1)<0 { ver 3; }
+        eğer sis_alan(p,3)==1 {
+            değişken k: tam64=sis_alan(p,1);
+            eğer k==1 { ver 0; }
+            değişken x: tam32=e.x; değişken y: tam32=e.y;
+            eğer k==331 ve e.x>0 { e.x=e.x-1; }
+            eğer k==333 ve e.x<KA_GEN-1 { e.x=e.x+1; }
+            eğer k==328 ve e.y>0 { e.y=e.y-1; }
+            eğer k==336 ve e.y<KA_GEN-1 { e.y=e.y+1; }
+            eğer k==57 {
+                eğer e.sx<0 { e.sx=e.x; e.sy=e.y; }
+                değilse {
+                    eğer ka_sec(&değişken o,e.sx,e.sy,e.x,e.y) { kai_izi(&değişken e); }
+                    e.sx= -1; e.sy= -1;
+                }
+                eğer değil kai_kare(&o,&e) { ver 3; }
+            } değilse eğer x!=e.x veya y!=e.y {
+                eğer değil kai_hucre(&o,&e,x,y) veya değil kai_hucre(&o,&e,e.x,e.y) { ver 3; }
+            }
+        }
+    }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken tohum: tam64=sis_tik();
+    eğer argc==2 { tohum=kag_sayi(sis_argv(argv,1),4294967295); }
+    eğer argc>2 veya tohum<0 { kag_satir("kelime_avi [tohum]"); ver 2; }
+    değişken p: tam64=kag_ayir(64);
+    eğer p==0 veya sis_ekran_bilgi(p)<0 veya sis_alan(p,2)<550 veya sis_alan(p,3)<272 { ver 3; }
+    ver kai_oyna(p,tohum);
+}
