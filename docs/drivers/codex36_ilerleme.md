@@ -77,3 +77,14 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   `running` gördü ve kırmızı verdi. Lint geçti. Kayıtlar
   `build/dalga36/guc.log`, `build/dalga36/guc-regresyon.log` ve
   `build/dalga36/guc-senaryo/`.
+
+## Ara tam takım 5
+
+- İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu
+  `85d8df35` üzerinde 19 dk 35 sn, 237/241 kapı ve `rc=2`.
+- İki kapsam haritası üreteçleriyle güncellendi. Bellek kâhini, PE
+  başlığından hesaplanan 6 EFI sayfasıyla aynı 53.137 sayfalık
+  toplamı iki derleyicide yeniden doğruladı. Panik günlüğü, yeni
+  panik iletisini içine almadan donduruldu. SMP kâhini iki derleyicide
+  de tek panik iletisini ve durmuş işlemcileri doğruladı.
+- İlk koşum kayıtları `build/dalga36/ara-takim-5-{rapor.txt,zaman.tsv}`.
