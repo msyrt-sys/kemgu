@@ -53,6 +53,21 @@ calistir_dalga36_pty:
 _calistir_dalga36_pty: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga36_pty_harness.sh
 
+.PHONY: ag_acilis_imaj _ag_acilis_imaj calistir_dalga36_ag_acilis _calistir_dalga36_ag_acilis
+AG_ACILIS_CIKTI ?= build/ag_acilis
+AG_ACILIS_DERLEYICI ?= build/kemgu$(EXE)
+
+ag_acilis_imaj calistir_dalga36_ag_acilis:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_ag_acilis_imaj: $(X86_KAHIN_ON)
+	@UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$(AG_ACILIS_CIKTI)/derleme" \
+	  UEFI_DERLEYICI="$(AG_ACILIS_DERLEYICI)" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
+	@python3 tools/donanim/ag_acilis_imaj.py "$(AG_ACILIS_CIKTI)/derleme/k.elf" "$(AG_ACILIS_CIKTI)"
+
+_calistir_dalga36_ag_acilis: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga36_ag_acilis_harness.sh
+
 lint:
 	@git diff --check
 	@git diff --cached --check

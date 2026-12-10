@@ -31,3 +31,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   tam bayt karşılaştırmasında kırmızı verdi. Olumsuz PTY yolu ve
   gelmeyen işaret zaman aşımı ölçüldü.
 - Kayıtlar `build/dalga36/pty.log` ve `build/dalga36/pty-sabotaj.log`.
+
+## 3. UEFI PXE ve HTTP Boot
+
+- Alt makefile'daki `ag_acilis_imaj` ağdan yüklenebilen `BOOTX64.EFI`
+  ile ayrı ELF dosyasını üretiyor. EFI uygulaması iki açılış yolunda
+  aynı ELF sınır ve başlık denetimlerini kullanıyor.
+- C ve öz derleyiciyle sınırlı QEMU user ağı üzerinde PXE ve HTTP
+  Boot seri kabuğa ulaştı. Ölçülen açılışlar PXE 7,35–7,45 sn,
+  HTTP 11,29–12,34 sn. Her iki taşıma bozuk ELF başlığını reddetti.
+- Konak TFTP ve HTTP okumaları SHA-256 ile doğrulandı. TFTP ilk onay
+  kaybında aynı bloğu tekrarladı. İki protokol dizin dışı yolu reddetti.
+- Yalıtılmış EFI derleme girdisinde ELF sihir denetimi kaldırılınca
+  iki bozuk imaj da kabuğa ulaştı. Negatif kapının EFI hata işareti
+  yerini açılış işaretine bıraktı.
+- Kayıtlar `build/dalga36/ag-acilis.log`, `build/dalga36/ag-make.log`
+  ve `build/dalga36/ag-sabotaj-{c,self}.log`.
