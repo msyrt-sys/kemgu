@@ -202,3 +202,18 @@ sanal ağı ve `127.0.0.1` ile sınırlıdır.
 - Kayıtlar `build/dalga35-ara-takim-15.log`,
   `build/dalga35-ara-takim-15-zaman.tsv` ve
   `build/dalga35-ara-takim-15-rapor.txt`.
+
+## 16. ARM64 uzun FAT32 sürecinde heap
+
+- ARM64 dosya çağrılarındaki bölgesiz FAT ve yol tahsisleri çağrıya
+  ait geçici bölgeye yönlendirilir. Vekil, dönüşte önceki bölgeyi geri
+  yükler. Açık dosya ve çalışma dizini kayıtları süreçle birlikte yaşar.
+- 256 MiB ve iki CPU'lu ARM QEMU konuğunda PID 1 ile 1.000 FAT32 turu
+  tamamlandı. Tur 10 ile 40 arasında canlı heap C derleyicisinde
+  1.398.336 → 1.398.336, öz derleyicide 1.529.568 → 1.529.568 bayttı.
+  Her turda yazılan bayt okundu ve silinen yolun yeniden açılışı `-2`
+  döndürdü. Konuk çıkışından sonra FAT kopyaları ve FSInfo doğrulandı.
+- Mutasyon, yalnız ayrı derleme girdisinde geçici bölgeye yönlendirmeyi
+  kaldırdı. İki derleyicide de 32.792 bayt/tur artış ölçüldü ve 4.096
+  bayt/tur sınırı aşıldı. Günlükler `build/dalga35-arm-omur-kapilar.log`
+  ve `build/dalga35-sabotaj-16-{kemgu,codegen}.log`.

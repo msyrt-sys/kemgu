@@ -47,3 +47,14 @@ kâhinin ikinci bölümdeki hatalı süper blok isteği daha önceki
 "bölüm zaten bağlı" denetimine takıldı. Aynı FAT32 içeriği boş bir
 dördüncü GPT bölümüne konuldu. Bu bölümde ext2 imza reddi ve üçüncü
 bölümdeki sembolik bağ okumaları iki derleyicide doğrulandı.
+
+## ARM64 FAT32 heap ölçümü
+
+QMP, aynı EL0 süreci 10. ve 40. turlarda seri giriş beklerken konuğu
+durdurur. Ölçüm, `__heap_start` ile `kem_bump` arasından `kem_bos`
+listesindeki serbest blokları çıkarır.
+
+| Derleyici | Canlı heap, tur 10 → 40 | Bayt/tur | Geçici yönlendirme kapalı, bayt/tur |
+| --- | ---: | ---: | ---: |
+| C | 1.398.336 → 1.398.336 | 0 | 32.792 |
+| Öz derleyici | 1.529.568 → 1.529.568 | 0 | 32.792 |
