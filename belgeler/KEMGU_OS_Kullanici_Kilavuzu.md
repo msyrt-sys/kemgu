@@ -1839,6 +1839,19 @@ gunluk uyari
 gunluk hata
 ```
 
+## Masaüstü sistem izleyicisi
+
+x86_64 üzerinde üçüncü masaüstü kipi son 60 saniyeyi gösterir.
+CPU etkin tik oranı, yönetilen çerçevelerin doluluk oranı ve ağ
+alış/gönderiş toplamı saniyede bir örneklenir. Ağ grafiğinin
+tam ölçeği 1 MiB/s'dir. Pencereyi sürükleyebilir, yeniden
+boyutlandırabilir ve Esc ile kapatabilirsiniz.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_izleme_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1883,7 +1896,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; veya bekle %N çıkış kodunu $? içine koyar. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

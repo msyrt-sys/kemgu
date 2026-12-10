@@ -1,0 +1,121 @@
+kullan drivers::ekran::pencere::{ Pencere };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
+
+// Saniyelik kullanım örnekleri. Pencere son 60 değeri en yeniden sağa çizer.
+genel sabit IZLEME_SURE: tam32=60;
+genel yapı IzlemeSayac {
+    genel ms: tam64; genel tik: tam64; genel bos: tam64; genel toplam: tam64; genel serbest: tam64;
+    genel ag: tam64;
+}
+yapı IzlemeOrnek { cpu: tam32; bellek: tam32; ag: tam32; }
+genel yapı IzlemeSeri { o: Dizi<IzlemeOrnek>; yaz: tam32; genel adet: tam32; once: seçimlik<IzlemeSayac>; }
+genel işlev izleme_yeni() -> IzlemeSeri {
+    değişken o: Dizi<IzlemeOrnek> = dizi_olustur(IZLEME_SURE);
+    değişken i: tam32=0;
+    iken i<IZLEME_SURE { dizi_ekle(o,IzlemeOrnek{cpu:0,bellek:0,ag:0}); i=i+1; }
+    ver IzlemeSeri{o:o,yaz:0,adet:0,once:hiç};
+}
+işlev izle_yuzde(deger: tam64,toplam: tam64) -> tam32 {
+    eğer toplam<=0 veya deger<=0 { ver 0; }
+    eğer deger>=toplam { ver 100; }
+    ver (deger*100/toplam) olarak tam32;
+}
+işlev izle_ekle(z: &değişken IzlemeSeri,e: IzlemeOrnek) {
+    dizi_yaz(z.o,z.yaz,e);
+    z.yaz=(z.yaz+1)%IZLEME_SURE;
+    eğer z.adet<IZLEME_SURE { z.adet=z.adet+1; }
+}
+
+genel işlev izleme_ornekle(z: &değişken IzlemeSeri,s: IzlemeSayac) -> mantıksal {
+    eşleş z.once {
+        hiç=>{ z.once=değer(s); ver yanlış; }
+        değer(o)=>{
+            değişken sure: tam64=s.ms-o.ms;
+            değişken aralik: tam64=s.ms/1000-o.ms/1000;
+            eğer sure<=0 veya aralik<1 { ver yanlış; }
+            z.once=değer(s);
+            değişken tik: tam64=s.tik-o.tik;
+            değişken bos: tam64=s.bos-o.bos;
+            değişken ag: tam64=s.ag-o.ag;
+            değişken cpu: tam32=0;
+            eğer bos>=0 ve tik>0 { cpu=izle_yuzde(tik-bos,tik); }
+            // 100%, saniyede 1 MiB toplam alım ve gönderime karşılık gelir.
+            değişken ag_olcek: tam64=sure*1048576/1000;
+            değişken e: IzlemeOrnek=IzlemeOrnek{cpu:cpu,bellek:izle_yuzde(s.toplam-s.serbest,s.toplam),
+                ag:izle_yuzde(ag,ag_olcek)};
+            eğer aralik>60 { aralik=60; }
+            iken aralik>1 { izle_ekle(z,IzlemeOrnek{cpu:0,bellek:0,ag:0}); aralik=aralik-1; }
+            izle_ekle(z,e);
+            ver doğru;
+        }
+    }
+}
+genel işlev izleme_yuk(z: &IzlemeSeri,gen: tam32,x: tam32,tur: tam32) -> tam32 {
+    eğer gen<1 veya x<0 veya x>=gen { ver 0; }
+    değişken geriye: tam32=IZLEME_SURE-1-x*IZLEME_SURE/gen;
+    eğer geriye>=z.adet { ver 0; }
+    değişken e: IzlemeOrnek=dizi_al(z.o,(z.yaz+IZLEME_SURE-1-geriye)%IZLEME_SURE);
+    eğer tur==0 { ver e.cpu; }
+    eğer tur==1 { ver e.bellek; }
+    ver e.ag;
+}
+
+genel sabit IZLEME_CIZ_CPU: tam32=0x62d3f2;
+genel sabit IZLEME_CIZ_BELLEK: tam32=0x79db99;
+genel sabit IZLEME_CIZ_AG: tam32=0xf8c673;
+genel sabit IZLEME_GRAFIK: tam32=0x101d2d;
+genel sabit IZLEME_CIZGI: tam32=0x31475c;
+
+genel yapı IzlemePencere { genel seri: IzlemeSeri; font: PsfFont; }
+genel işlev izleme_pencere() -> sonuç<IzlemePencere,metin> {
+    eşleş psf_coz(font_tr16()) {
+        hata(e)=>{ ver hata(e); }
+        tamam(f)=>{ ver tamam(IzlemePencere{seri:izleme_yeni(),font:f}); }
+    }
+}
+
+işlev izle_etiket(z: &IzlemePencere,taban: tam64,x: tam32,y: tam32,s: metin,renk: tam32,
+        yaz: işlev(tam64,tam32,tam32)->tam32) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        eşleş glif_indeksi(z.font,metin_bayt(s,i) olarak tam32) {
+            hiç=>{ }
+            değer(g)=>{
+                değişken b: tam32=dizi_al(z.font.veri,z.font.veri_ofseti+g*z.font.glif_bayt+y) olarak tam32;
+                değişken u: tam32=0;
+                iken u<8 { eğer (b&(128>>u))!=0 { yaz(taban,x+i*8+u,renk); } u=u+1; }
+            }
+        }
+        i=i+1;
+    }
+}
+
+genel işlev izleme_ciz(z: &IzlemePencere,taban: tam64,p: Pencere,y: tam32,
+        yaz: işlev(tam64,tam32,tam32)->tam32) {
+    eğer y>=4 ve y<20 ve p.gen>=164 {
+        izle_etiket(z,taban,p.x+8,y-4,"Sistem izleyici",0xe6eef5,yaz);
+    }
+    değişken h: tam32=(p.yuk-32)/3;
+    değişken dy: tam32=y-26;
+    eğer h<24 veya p.gen<160 veya dy<0 veya dy>=3*h { ver; }
+    değişken tur: tam32=dy/h;
+    değişken s: tam32=dy%h;
+    değişken renk: tam32=IZLEME_CIZ_CPU;
+    değişken etiket: metin="CPU %";
+    eğer tur==1 { renk=IZLEME_CIZ_BELLEK; etiket="Bellek %"; }
+    değilse eğer tur==2 { renk=IZLEME_CIZ_AG; etiket="Ag MiB/s"; }
+    eğer s<16 { izle_etiket(z,taban,p.x+8,s,etiket,renk,yaz); ver; }
+    değişken grafik: tam32=h-20;
+    eğer s>=16+grafik { ver; }
+    değişken gen: tam32=p.gen-16;
+    değişken x: tam32=0;
+    değişken taban_y: tam32=15+grafik-s;
+    iken x<gen {
+        değişken r: tam32=IZLEME_GRAFIK;
+        eğer taban_y==0 veya taban_y==grafik/2 { r=IZLEME_CIZGI; }
+        eğer izleme_yuk(&z.seri,gen,x,tur)*grafik/100>taban_y { r=renk; }
+        yaz(taban,p.x+8+x,r);
+        x=x+1;
+    }
+}

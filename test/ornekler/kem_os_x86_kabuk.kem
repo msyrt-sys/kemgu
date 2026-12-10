@@ -1711,8 +1711,7 @@ movq $$0,kdl_cekirdek_bsp+200(%rip)"# bozulan("~{memory}") } } }
 }
 işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {
     iken değil ks_bitti(ks_durum(y)) ve ks_durum(y)!=KXS_DURDU {
-        eğer değil ks_adim(p,x,h,tr) { güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"sti
-hlt"# bozulan("~{memory}") } } }
+        eğer değil ks_adim(p,x,h,tr) { ks_hlt(); }
     }
     ks_olcum_ekle(p,y);
     eğer ks_durum(y)==KXS_DURDU { p.son_kod=148; ver; }

@@ -1,0 +1,6 @@
+// Kâhin grafik çalışırken dört saniye süren bir kullanıcı yükü üretir.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken son: tam64=sis_tik()+400;
+    iken sis_tik()<son { }
+    ver 0;
+}

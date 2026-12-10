@@ -1,3 +1,4 @@
+kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_ARKA, PNC_IC, PNC_BASLIK, PNC_ODAK, pnc_masa, pnc_ac, pnc_fare, pnc_satir, pnc_uste };
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_metin, konsol_kod };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -418,11 +419,59 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
     ver 0;
 }
 
+işlev masa_izleme_gorunum(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    güvensiz {
+        değişken z: *IzlemePencere=baglam olarak *IzlemePencere;
+        izleme_ciz(&(*z),taban,p,y,masa_piksel);
+    }
+    ver 0;
+}
+işlev masa_izleme_ciz(m: &PencereMasa,taban: tam64,baglam: tam64) -> mantıksal {
+    değişken y: tam32=0;
+    iken y<m.yuk {
+        pnc_satir(m,y,taban,masa_piksel,baglam,masa_izleme_gorunum);
+        eğer sis_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
+        y=y+1;
+    }
+    ver doğru;
+}
+işlev masa_izleme(olay: tam64,z: &değişken IzlemePencere) -> tam64 {
+    eğer sis_ekran_bilgi(olay)!=0 veya sis_alan(olay,2)<(MASA_GEN olarak tam64) veya sis_alan(olay,3)<(MASA_SON olarak tam64) { ver 3; }
+    değişken m: PencereMasa=pnc_masa(MASA_GEN,MASA_YUK);
+    eğer değil pnc_ac(&değişken m,1,64,48,448,264) { ver 3; }
+    değişken baglam: tam64=0;
+    güvensiz { baglam=(z olarak *IzlemePencere) olarak tam64; }
+    değişken taban: tam64=olay+64;
+    değişken olcum: tam64=taban+(MASA_GEN olarak tam64)*4;
+    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil masa_izleme_ciz(&m,taban,baglam) { ver 3; }
+    iken m.odak>=0 {
+        eğer sis_sistem_olcum(olcum,48)!=0 { ver 3; }
+        değişken ornek: IzlemeSayac=IzlemeSayac{ms:sis_alan(olcum,0),tik:sis_alan(olcum,1),bos:sis_alan(olcum,2),
+            toplam:sis_alan(olcum,3),serbest:sis_alan(olcum,4),ag:sis_alan(olcum,5)};
+        eğer izleme_ornekle(&değişken z.seri,ornek) ve değil masa_izleme_ciz(&m,taban,baglam) { ver 3; }
+        eğer sis_olay_bekle(olay,3,250)<0 { ver 3; }
+        değişken tur: tam64=sis_alan(olay,0);
+        eğer tur==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==1 { ver 0; }
+        eğer tur==2 {
+            değişken x: tam32=sis_alan(olay,3) olarak tam32;
+            değişken y: tam32=sis_alan(olay,4) olarak tam32;
+            eğer pnc_fare(&değişken m,x,y,(sis_alan(olay,5)&1)!=0) ve değil masa_izleme_ciz(&m,taban,baglam) { ver 3; }
+        }
+    }
+    ver 0;
+}
+
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer argc<1 veya argc>2 { ver 2; }
     değişken olay: tam64=kag_ayir(64+(MASA_GEN olarak tam64)*4+1024);
     eğer olay==0 { ver 3; }
     eğer argc==1 { değişken bos: Dizi<MasaTerminal> = []; ver masa_yurut(olay,0,bos); }
+    eğer kag_esit(sis_argv(argv,1),"izleyici") {
+        eşleş izleme_pencere() {
+            hata(e)=>{ ver 3; }
+            tamam(h)=>{ değişken z: IzlemePencere=h; ver masa_izleme(olay,&değişken z); }
+        }
+    }
     eğer değil kag_esit(sis_argv(argv,1),"terminal") { ver 2; }
     değişken n: tam64=sis_calisma_dizini_al(olay,1024);
     eğer n<0 { ver 3; }

@@ -1,0 +1,20 @@
+kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemeSeri, izleme_yeni, izleme_ornekle, izleme_yuk };
+
+işlev sayac(ms: tam64,tik: tam64,bos: tam64,ag: tam64) -> IzlemeSayac {
+    ver IzlemeSayac{ms:ms,tik:tik,bos:bos,toplam:100,serbest:40,ag:ag};
+}
+işlev main() -> tam32 {
+    değişken s: IzlemeSeri=izleme_yeni();
+    eğer izleme_ornekle(&değişken s,sayac(0,0,0,0)) { ver 1; }
+    eğer izleme_ornekle(&değişken s,sayac(999,100,50,524288)) { ver 2; }
+    eğer değil izleme_ornekle(&değişken s,sayac(1000,100,25,524288)) { ver 3; }
+    eğer izleme_yuk(&s,60,59,0)!=75 veya izleme_yuk(&s,60,59,1)!=60 veya izleme_yuk(&s,60,59,2)!=50 { ver 4; }
+    eğer izleme_yuk(&s,60,58,0)!=0 { ver 5; }
+    değişken i: tam64=2;
+    iken i<=61 {
+        eğer değil izleme_ornekle(&değişken s,sayac(i*1000,i*100,i*100-75,524288)) { ver 6; }
+        i=i+1;
+    }
+    eğer s.adet!=60 veya izleme_yuk(&s,60,0,0)!=0 veya izleme_yuk(&s,60,59,2)!=0 { ver 7; }
+    ver 0;
+}

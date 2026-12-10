@@ -192,3 +192,15 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
 - Tam takım bittikten sonra `make calistir_arm_smp` tek başına
   üç defa çalıştırıldı. Üçü de `rc=0` ve TCG/GICv2, TCG/GICv3,
   KVM/GICv3 matrisi yeşil. Kayıtlar `build/d34-ara10-arm-smp-{1,2,3}.log`.
+
+## 11. Masaüstü sistem izleyicisi
+
+- `baslat masaustu izleyici` CPU, yönetilen bellek ve ağ etkinliğini
+  son 60 saniyelik sütunlarda çizer. CPU sayacı x86 BSP ve AP'lerin
+  sayaçlarını toplar. Ağ ölçeği 1 MiB/s'dir.
+- Bağımsız QEMU ekran kâhini önce boşta bellek grafiğini, sonra
+  kullanıcı yükü ve yerel HTTP aktarımıyla üç grafiği ölçtü. Geçersiz
+  masaüstü kipi reddedildi. Örnekleme birim testi halka sarımını sınadı.
+- Ağ ölçümü sıfırlanınca iki ekran kâhini yükte ağ sütunu bulamadı.
+  Kaynak geri alındı. Kayıtlar `build/d34-11-qemu.log`,
+  `build/d34-11-birim.log` ve `build/d34-11-hazir-sabotaj.log`.
