@@ -1817,6 +1817,28 @@ Dalga 31 kapılarını iki derleyiciyle çalıştırın.
 make -f tests/drivers/Makefile.drivers test_dalga31
 ```
 
+## Sistem çağrısı izi ve çekirdek günlüğü
+
+x86 ön plan programının sistem çağrısı adı, üç argümanı ve dönüş
+değeri `iz` ile görüntülenir. Örnekteki `izden`, çağrıları bilinen
+bir test ELF'sidir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz izden
+```
+
+x86 çekirdek günlüğünde son açılış ve sürücü iletileri tutulur.
+`gunluk` bütün düzeyleri, `gunluk uyari` uyarı ve hataları,
+`gunluk hata` yalnız hata satırlarını gösterir.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_gunluk_kahin.py -->
+```text
+gunluk
+gunluk uyari
+gunluk hata
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1884,6 +1906,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
 | `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |

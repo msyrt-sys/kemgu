@@ -156,3 +156,17 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   ve `build/d34-9-sabotaj.log`.
 - Lint, T045 ve derleme ölçümü geçti. Öz derleyici 360.408 KiB.
   Kayıtlar `build/d34-9-lint.log` ve `build/d34-9-olcum.log`.
+
+## 10. Çekirdek günlüğü
+
+- x86 halkasında konsol baytları iki düzey biti taşır. `gunluk`
+  açılış ölçümlerini ve sürücü iletilerini seçilen en düşük düzeyden
+  itibaren listeler. Süreçlerin normal çıktısı bir düzey taşımaz.
+- İki QEMU konuğu açılış, ağ aygıtının yokluğu, hatalı filtre ve
+  sahte önek vakalarını doğruladı. Düzey süzgeci kaldırılınca iki
+  kâhin de uyarı görünümündeki bilgi kayıtlarını yakaladı. Kaynak geri
+  alındı. Kayıtlar `build/d34-10-qemu.log` ve `build/d34-10-sabotaj.log`.
+- Mevcut `log` kapısı iki derleyicide halka sarımını, 296 düşen
+  satırı ve kaydedilen 8.183 baytı doğruladı. Lint, T045 ve
+  derleme ölçümü geçti. Kayıtlar `build/d34-10-lint.log` ve
+  `build/d34-10-olcum.log`.

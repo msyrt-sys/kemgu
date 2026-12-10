@@ -51,12 +51,32 @@
 
 // Tek çekirdekte seri baytlarıyla aynı sırada ilerleyen, satır sınırını koruyan halka.
 sabit KGUN_BOY: tam64 = 8192;
+sabit KGUN_TUR_BOY: tam64 = KGUN_BOY/4;
 küresel değişken kgun_adres: tam64 = 0;
 küresel değişken kgun_bas: tam64 = 0;
 küresel değişken kgun_adet: tam64 = 0;
 küresel değişken kgun_dusen: tam64 = 0;
 küresel değişken kgun_uzun: mantıksal = yanlış;
 çıplak işlev kgun_kur(adres: tam64) { kgun_adres=adres; }
+// Her seri bayta iki düzey biti eşlik eder. Sıfır genel konsol çıktısıdır.
+çıplak işlev kgun_duzey_yaz(i: tam64,duzey: tam32) {
+    değişken konum: tam64=(kgun_bas+i)%KGUN_BOY;
+    değişken p: *dtam8=(kgun_adres+KGUN_BOY+konum/4) olarak *dtam8;
+    değişken kaydir: tam32=((konum%4) olarak tam32)*2;
+    değişken bitler: tam32=(*p) olarak tam32;
+    *p=((bitler&(255^(3<<kaydir)))|(duzey<<kaydir)) olarak dtam8;
+}
+çıplak işlev kgun_duzey_oku(i: tam64) -> tam32 {
+    değişken konum: tam64=(kgun_bas+i)%KGUN_BOY;
+    değişken p: *dtam8=(kgun_adres+KGUN_BOY+konum/4) olarak *dtam8;
+    ver (((*p) olarak tam32)>>(((konum%4) olarak tam32)*2))&3;
+}
+çıplak işlev kgun_son_duzey(duzey: tam32) {
+    eğer kgun_adet<2 veya kgun_uzun veya kgun_oku(kgun_adet-1)!=10 { ver; }
+    değişken i: tam64=kgun_adet-2;
+    iken i>=0 ve kgun_oku(i)!=10 { kgun_duzey_yaz(i,duzey); i=i-1; }
+    kgun_duzey_yaz(kgun_adet-1,duzey);
+}
 çıplak işlev kgun_oku(i: tam64) -> tam32 {
     değişken p: *dtam8 = (kgun_adres+((kgun_bas+i)%KGUN_BOY)) olarak *dtam8;
     ver (*p) olarak tam32;
@@ -76,7 +96,16 @@ küresel değişken kgun_uzun: mantıksal = yanlış;
         eğer c != 10 { kgun_uzun=b != 10; ver; }
     }
     değişken p: *dtam8 = (kgun_adres+((kgun_bas+kgun_adet)%KGUN_BOY)) olarak *dtam8;
-    *p=b olarak dtam8; kgun_adet=kgun_adet+1;
+    *p=b olarak dtam8;
+    kgun_duzey_yaz(kgun_adet,0);
+    kgun_adet=kgun_adet+1;
+}
+// Seri konsolun biçimini değiştirmeden çekirdek günlüğüne bir satır ekle.
+işlev kgun_ilet(metin_: metin,duzey: tam32) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(metin_) { kgun_ekle(metin_bayt(metin_,i) olarak tam32); i=i+1; }
+    kgun_ekle(10);
+    kgun_son_duzey(duzey);
 }
 // [D-866] GERÇEK DONANIM: COM1 YOKSA (dizüstü — HP Pavilion x360 11, Braswell) LSR okuması THRE'yi hiç
 // göstermeyebilir → her bayt 100000 port okuması (~0,1 sn) → açılış dakikalarca DONMUŞ görünür (ekran aynası

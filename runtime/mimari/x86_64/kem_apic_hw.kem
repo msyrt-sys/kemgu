@@ -216,7 +216,7 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
 küresel değişken kap_tsc_bas: tam64 = 0;
 küresel değişken kap_tsc_ms: tam64 = 0;
 işlev kap_damga(ad: metin) {
- güvensiz { eğer kap_tsc_bas != 0 { bm_yaz(metin_birlestir(metin_birlestir("ACILIS_TSC ",ad),metin_birlestir(" ",tam_metin(bm_tsc_oku()-kap_tsc_bas)))); } }
+ güvensiz { eğer kap_tsc_bas != 0 { bm_yaz(metin_birlestir(metin_birlestir("ACILIS_TSC ",ad),metin_birlestir(" ",tam_metin(bm_tsc_oku()-kap_tsc_bas)))); kgun_son_duzey(1); } }
 }
 
 küresel değişken smp_birden_cok: mantıksal = yanlış;
