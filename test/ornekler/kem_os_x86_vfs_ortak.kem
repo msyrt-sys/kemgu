@@ -654,7 +654,7 @@ işlev ksv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: ma
     güvensiz {
         değişken ptr: *KsKabukSureci = ks_yonetim olarak *KsKabukSureci;
         değişken p: KsKabukSureci = *ptr;
-        eşleş ks_baslat(&değişken p,b,argv,kxs_pid) {
+        eşleş ks_baslat(&değişken p,b,argv,kxs_pid,kxs_oncelik(kxs_pid_yuva(kxs_pid))) {
             hata(e) => {
                 eğer bm_esit(e,"surec icin RAM yetmedi") { ver -12; }
                 eğer bm_esit(e,"surec tablosu dolu") { ver -11; }

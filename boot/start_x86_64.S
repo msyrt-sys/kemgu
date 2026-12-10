@@ -877,6 +877,8 @@ kdl_dilim_gir:
 .balign 16
 .global kdl_dilim_tablo
 kdl_dilim_tablo: .skip 2176
+.global kdl_dilim_pay
+kdl_dilim_pay: .skip 128 /* Sekiz süreç için ağırlık ve kalan dilim. */
 .global kdl_dilim_satir
 kdl_dilim_satir: .skip 32832
 .global kdl_dilim_etkin

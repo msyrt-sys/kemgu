@@ -7,6 +7,7 @@ import socket
 from bekle import bekle, tam_seri
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
+from dalga32_oncelik_kahin import oncelik_kos
 from dalga32_sinyal_kahin import sinyal_kos
 from duzenle_kahin import yaz
 from psf_kahin import kabuk_goruntu, karsilastir, screendump
@@ -87,6 +88,7 @@ def kos(w):
         c.run('arka 0',b'HATA is bulunamadi\n')
         c.run('isler')
         sinyal_kos(c)
+        oncelik_kos(c)
         c.shutdown()
     print('IS DENETIMI OK tamamlanan/canlı iş, QMP klavye ve istem pikselleri',flush=True)
 

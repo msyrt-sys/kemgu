@@ -1346,7 +1346,7 @@ işlev ks_dis_ortam(p: &değişken KsKabukSureci,d: &KabukDisk) -> Dizi<metin> {
     }
     ver xs;
 }
-işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Dizi<metin>,ebeveyn: tam64) -> sonuç<tam64,metin> {
+işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Dizi<metin>,ebeveyn: tam64,agirlik: tam64) -> sonuç<tam64,metin> {
     değişken yol: metin = dizi_al(argv,0);
     eşleş ks_program_hazirla(&değişken b.disk,&değişken p.son_program,yol) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken ortam: Dizi<metin> = b.ortam;
@@ -1369,6 +1369,7 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 }
                 }
                 değişken i: tam32 = yuva olarak tam32;
+                kxs_oncelik_kur(yuva,agirlik);
                 değişken yeni: KsvBaglam = dizi_al(p.baglamlar,i);
                 yeni.disk=b.disk; yeni.ortam=ortam; yeni.x=b.x; yeni.h=b.h; yeni.tr=b.tr;
                 yeni.olay_konum=dizi_boyut(yeni.olaylar); yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
@@ -1652,6 +1653,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     }
                     dizi_yaz(p.baglamlar,i,b);
                     p.sonraki=(y+1)%KXS_YUVA_ADEDI;
+                    eğer değil cok ve ks_durum(y)==KXS_HAZIR { p.sonraki=kxs_pay_sonraki(y); }
                     ver doğru;
                 }
             }
@@ -1901,7 +1903,7 @@ işlev ks_arkali(arg: metin) -> mantıksal {
     ver n>0 ve metin_bayt(arg,n-1)==38;
 }
 işlev ks_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
-              h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,arka: mantıksal,ara: mantıksal) -> sonuç<mantıksal,metin> {
+              h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,arka: mantıksal,ara: mantıksal,agirlik: tam64) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("calistir UEFI gerektirir"); }
     değişken argv: Dizi<metin> = [];
     değişken i: tam32 = 0;
@@ -1922,7 +1924,7 @@ işlev ks_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin
     eğer ara ve metin_bayt(ad,0) != 47 { eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(argv,0,yol); } } }
     değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
     güvensiz { b.disk=*d; b.x=*x; b.h=*h; b.tr=*tr; }
-    eşleş ks_baslat(p,&değişken b,argv,0) { hata(e) => { ver hata(e); } tamam(y) => {
+    eşleş ks_baslat(p,&değişken b,argv,0,agirlik) { hata(e) => { ver hata(e); } tamam(y) => {
         eğer arka {
             p.son_is=p.son_is+1;
             dizi_yaz(p.isler,y olarak tam32,p.son_is);
@@ -4801,7 +4803,7 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
         eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
             değişken ad: metin=dizi_al(args,0);
             eşleş ks_program_adi(&değişken b.disk,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(args,0,yol); } }
-            eşleş ks_baslat(p,b,args,0) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yuvalar,y); } }
+            eşleş ks_baslat(p,b,args,0,1) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yuvalar,y); } }
         } }
     }
     değişken i: tam32 = 0;
@@ -6604,10 +6606,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         değişken yon: metin=kd_bas(arg,ayir);
         değişken kalan: metin=kd_kalan(arg,ayir);
         eğer bm_esit(yon,"al") ve metin_uzunluk(kalan)>0 {
-            ver ks_komut(d,p,metin_birlestir("indir ",kalan),x,xb,indeks,h,tr,yanlış,doğru);
+            ver ks_komut(d,p,metin_birlestir("indir ",kalan),x,xb,indeks,h,tr,yanlış,doğru,1);
         }
         eğer bm_esit(yon,"ver") ve metin_uzunluk(kalan)>0 {
-            ver ks_komut(d,p,metin_birlestir("sunucu ",kalan),x,xb,indeks,h,tr,yanlış,doğru);
+            ver ks_komut(d,p,metin_birlestir("sunucu ",kalan),x,xb,indeks,h,tr,yanlış,doğru,1);
         }
         ver hata("aktar al <http-url> <dosya> veya aktar ver <port> <dizin>");
     }
@@ -6639,10 +6641,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         güvensiz { ksv_hassasiyet=seviye olarak tam32; } ver tamam(doğru);
     }
     eğer bm_esit(cmd,"cozumle") {
-        eğer ag_arac_var(d,2) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
+        eğer ag_arac_var(d,2) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru,1); }
         ver ag_cozumle(arg);
     }
-    eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru); }
+    eğer bm_esit(cmd,"ag") ve metin_uzunluk(arg)==0 ve ag_arac_var(d,1) { ver ks_komut(d,p,satir,x,xb,indeks,h,tr,yanlış,doğru,1); }
     eğer bm_esit(cmd,"ag") ve değil bm_esit(arg,"arp") ve değil bm_esit(arg,"baglantilar") ve değil bm_esit(arg,"arayuzler") { ver ag_komut(arg); }
     eğer bm_esit(cmd,"cozumle6") { ver ag_dns6_komut(arg); }
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
@@ -6704,7 +6706,14 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
                 eğer dur veya iz { ver hata("calistir [-e] [-x] betik.ks [arg...]"); }
             } }
         }
-        ver ks_komut(d,p,arg,x,xb,indeks,h,tr,ks_arkali(arg),arama);
+        ver ks_komut(d,p,arg,x,xb,indeks,h,tr,ks_arkali(arg),arama,1);
+    }
+    eğer bm_esit(cmd,"oncelik") {
+        değişken n: tam32=kd_bosluk(arg);
+        değişken agirlik: tam64=kd_sayi_arg(kd_bas(arg,n));
+        değişken kom: metin=kd_kalan(arg,n);
+        eğer agirlik<1 veya agirlik>16 veya metin_uzunluk(kom)==0 { ver hata("oncelik <1-16> <program> [arg...]"); }
+        ver ks_komut(d,p,kom,x,xb,indeks,h,tr,ks_arkali(kom),doğru,agirlik);
     }
     eğer bm_esit(cmd,"temizle") { kd_temizle(); ver tamam(doğru); }
     eğer bm_esit(cmd,"sonuc") { ekran_cift_yaz(tam_metin(p.son_kod)); ver tamam(doğru); }
@@ -6843,7 +6852,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         arg=kd_bas(arg,n);
     } değilse eğer değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cd") ve değil bm_esit(cmd,"cat") ve değil bm_esit(cmd,"sil") ve değil bm_esit(cmd,"mkdir") ve değil bm_esit(cmd,"rmdir") {
         eğer değil uefi_mi() veya metin_uzunluk(cmd) == 0 { ver hata("bilinmeyen komut"); }
-        ver ks_komut(d,p,satir,x,xb,indeks,h,tr,ks_arkali(satir),doğru);
+        ver ks_komut(d,p,satir,x,xb,indeks,h,tr,ks_arkali(satir),doğru,1);
     }
     eğer metin_uzunluk(arg) == 0 ve değil bm_esit(cmd,"ls") ve değil bm_esit(cmd,"cd") { ver hata("yol gerekli"); }
     eşleş kd_mutlak(d.cwd,arg) { hata(e) => { ver hata(e); } tamam(y) => { ver kd_komut_yol(d,cmd,y,son); } }

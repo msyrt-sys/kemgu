@@ -210,6 +210,17 @@ oldur -SONLANDIR 1
 bekle 1
 ```
 
+x86'da `oncelik` bir programın zaman dilimi ağırlığını
+1–16 aralığında ayarlar. Varsayılan ağırlık 1'dir ve
+alt süreçler başlatanın ağırlığını devralır. QEMU kâhini
+aynı işlemciye bağlı şu iki işin payını ölçer.
+
+```text
+oncelik 1 hesap uzun yerel &
+oncelik 4 hesap uzun yerel &
+ps
+```
+
 ## x86 ekran ve klavye
 
 USB fare tekerleği kabuk çıktısını üç satır kaydırır.
@@ -1358,6 +1369,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. |
+| `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle &lt;pid&gt; süreç sonlanınca çıkış kodunu toplar. |
 | `isler` | isler arka plandaki işlerin numarasını ve durumunu listeler. |
 | `on` | on N işi ön plana alır ve çıkış kodunu toplar. Ctrl+Z ön plan işini duraklatır. |

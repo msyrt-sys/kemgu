@@ -243,6 +243,24 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_tablo(%rip), $0"# çıktı("=r",&taban) } }
     ver taban + yuva * KXS_KAYIT_BOYU;
 }
+çıplak işlev kxs_pay_adresi(yuva: tam64) -> tam64 {
+    değişken taban: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_pay(%rip), $0"# çıktı("=r",&taban) } }
+    ver taban+yuva*16;
+}
+çıplak işlev kxs_oncelik_kur(yuva: tam64,agirlik: tam64) {
+    değişken a: tam64=kxs_pay_adresi(yuva);
+    kxm_y64(a,agirlik); kxm_y64(a+8,agirlik);
+}
+çıplak işlev kxs_oncelik(yuva: tam64) -> tam64 { ver kxm_o64(kxs_pay_adresi(yuva)); }
+// Her hazır süreç tur başına ağırlığı kadar dilim alır.
+çıplak işlev kxs_pay_sonraki(yuva: tam64) -> tam64 {
+    değişken a: tam64=kxs_pay_adresi(yuva);
+    değişken kalan: tam64=kxm_o64(a+8);
+    eğer kalan>1 { kxm_y64(a+8,kalan-1); ver yuva; }
+    kxm_y64(a+8,kxm_o64(a));
+    ver (yuva+1)%KXS_YUVA_ADEDI;
+}
 çıplak işlev kxs_baglam_kur(baglam: tam64, giris: tam64,ust: tam64) {
     memset(baglam olarak *tam8, 0, 160);
     kxm_y64(baglam+120,giris);
@@ -602,7 +620,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
                     değişken m:tam64=kzs_is(y);
                     değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
                     eğer bag==0 veya bag==no+1 {
-                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,(y+1)%KXS_YUVA_ADEDI);
+                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
                         ipi_yaz(m,2); ipi_yaz(m+KZS_SON_CPU,no);
                         ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
                         değişken yerel:tam64=kzs_kuyruk(no);

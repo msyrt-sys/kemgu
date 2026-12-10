@@ -141,3 +141,24 @@
   Ham kayıtlar `build/d32-7-is.log`, `build/d32-7-smp.log` ve
   `build/d32-7-sabotaj.log`. Öz derleyici kabuk tepe RSS
   ölçümü 357.400 KiB ve 314.210 IR satırı.
+
+## 8. Ağırlıklı süreç zamanlaması
+
+- `oncelik` x86 kullanıcı programlarına 1–16 arası
+  dilim ağırlığı verir. Varsayılan 1 ve çocuklar ebeveynin
+  ağırlığını devralır. Tek işlemcili yürütücü ve SMP yerel
+  hazır kuyrukları aynı pay hesabını kullanır.
+- 200 dilimde iki CPU yoğun süreç varsayılan ayarda C ve
+  öz derleyicide 100/100 dilim aldı. Ağırlık 1/4 ile iki
+  derleyicide de 40/160 dilim ve sırasıyla 3,988× ve 3,990×
+  TSC farkı ölçüldü. 0, 17, −1 ve eksik program reddedildi.
+- İlk kısa, bağlanma anını da içeren SMP örneğinde öz
+  derleyici 23/77 dilimde kaldı. Kâhin iki işin bağlanmasını
+  ve en az sekiz dilimi bekleyip 200 dilimlik ölçüm yapıyor.
+  Üç izole dört çekirdekli tekrar, iki derleyicide 40/160
+  ağırlıklı dilim ve 3,998×–4,002× TSC farkı verdi.
+- Ağırlık 1'e sabitlenince iki kâhin 1:4 denetiminde
+  kırmızı oldu. Kaynak geri alındı. Ham kayıtlar
+  `build/d32-8-qemu-son.log`, `build/d32-8-smp-{1,2,3}.log`
+  ve `build/d32-8-sabotaj.log`. Öz derleyici tepe RSS
+  357.412 KiB, 314.439 IR satırı.
