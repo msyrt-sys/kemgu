@@ -1,0 +1,32 @@
+// [D-940] C33-001: ÇIPLAK işlev DEĞER olarak. Çıplak işlev C-ABI'dir (ρ parametresi yok); fat değere
+// konunca dolaylı çağrı eskiden ρ'yu ilk argüman yapıyordu → argümanlar bir yuva kayıyordu (sessiz
+// yanlış değer). Env yuvasındaki işaret çağrı yerini ρ'suz kola yönlendirir. İki argümanlı FARK
+// kullanılır: kayık çağrı a-b yerine (ρ adresi)-a gibi bir değer üretir → ayırt edici.
+// Her dolaylı çağrı yolu ayrı ölçülür: parametre, yerel bağlama, yapı alanı, dizi elemanı;
+// POZİTİF: normal işlev ve kapanış aynı yollarda doğru kalmalı; görev_başlat sıfır parametreli
+// çıplak işlevi çalıştırır.
+çıplak işlev fark(a: tam64, b: tam64) -> tam64 { ver a - b; }
+çıplak işlev kirk() -> tam64 { ver 42; }
+işlev topla(a: tam64, b: tam64) -> tam64 { ver a + b; }
+yapı Tutucu { f: işlev(tam64, tam64) -> tam64; }
+işlev uygula2(f: işlev(tam64, tam64) -> tam64, a: tam64, b: tam64) -> tam64 { ver f(a, b); }
+işlev main() -> tam32 {
+    eğer uygula2(fark, 50, 8) != 42 { ver 1; }
+    değişken g: işlev(tam64, tam64) -> tam64 = fark;
+    eğer g(45, 3) != 42 { ver 2; }
+    değişken t: Tutucu = Tutucu { f: fark };
+    eğer t.f(44, 2) != 42 { ver 3; }
+    değişken xs: Dizi<işlev(tam64, tam64) -> tam64> = [fark, topla];
+    eğer xs[0](43, 1) != 42 { ver 4; }
+    eğer xs[1](40, 2) != 42 { ver 5; }
+    eğer uygula2(topla, 40, 2) != 42 { ver 6; }
+    değişken k: tam64 = 2;
+    değişken h: işlev(tam64, tam64) -> tam64 = |a: tam64, b: tam64| a + b + k;
+    eğer uygula2(h, 30, 10) != 42 { ver 7; }
+    değişken z: işlev() -> tam64 = kirk;
+    eşleş görev_başlat(z) {
+        tamam(gr) => { eğer görev_birleştir(gr) != 42 { ver 8; } }
+        hata(m) => { ver 9; }
+    }
+    ver 42;
+}

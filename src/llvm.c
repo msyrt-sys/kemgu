@@ -1001,15 +1001,40 @@ static const Dugum *kapanis_imza_al(const Dugum *tip_d) {
     return (tip_d && tip_d->tip == DUGUM_TIP_ISLEV) ? tip_d : NULL;
 }
 
+/* [D-940] C33-001: ÇIPLAK işlev değeri. Çıplak işlev C-ABI'dir (ρ parametresi YOK); fat değerine konunca
+ * dolaylı çağrı ona ρ geçiriyor ve argümanlar bir yuva kayıyordu. Fat değerin env yuvasına ayırt edici bir
+ * işaret konur (heap/bölge işaretçisi 1 olamaz) ve çağrı yeri üç yola ayrılır. Ham işaretçi çıkarma
+ * (`sinyal_kaydol` deseni: `(&h) olarak *tam64`) yuva 0'ı okur → @f C-ABI adresi aynen korunur (D-934'ün
+ * ara-işlev çözümü bunu bozmuştu, D-937). */
+#define FAT_CIPLAK_ENV "inttoptr (i64 1 to ptr)"
+
+static int fat_cagri_kol(LlvmGen *g, const char *donus, int fn_reg, const char *rho, int env_reg,
+                         IfadeSonuc *iargs, int n, int slot, int L_join) {
+    int r = yeni_reg(g);
+    fprintf(g->out, "  %%%d = call %s %%%d(", r, donus, fn_reg);
+    int ilk = 1;
+    if (rho) { fprintf(g->out, "ptr %s", rho); ilk = 0; }
+    if (env_reg >= 0) { fprintf(g->out, "%sptr %%%d", ilk ? "" : ", ", env_reg); ilk = 0; }
+    for (int i = 0; i < n; i++) {
+        fprintf(g->out, "%s%s %%%d", ilk ? "" : ", ", iargs[i].tip, iargs[i].reg);
+        ilk = 0;
+    }
+    fputs(")\n", g->out);
+    fprintf(g->out, "  store %s %%%d, ptr %%%d\n", donus, r, slot);
+    fprintf(g->out, "  br label %%bb%d\n", L_join);
+    return r;
+}
+
 /* D-334: fat value ({ ptr fn, ptr env }) uzerinden DOLAYLI CAGRI — ORTAK yol.
  *
  * Bu yardimci, closure'in NEREDE durdugundan bagimsizdir: degisken, YAPI ALANI
  * ya da (ileride) dizi elemani. TEK KAYNAK olmasi onemli — env-null dallanmasi
  * iki yere kopyalanirsa biri duzeltilip digeri unutulur (D-322'de env emisyonu
- * icin ayni ders alindi, `lam_env_uret` oradan cikti).
+ * icin ayni ders alindi, `lam_env_uret` oradan cikti). D-940: yerel bağlama yolu
+ * da artık burayı çağırır (eskiden ayrı bir kopyaydı).
  *
  * `fv_reg`: ZATEN YUKLENMIS fat deger. env==null → bare fn(ρ, args);
- * env!=null → closure fn(ρ, env, args). "Closure mu" runtime'da belirlenir. */
+ * env==FAT_CIPLAK_ENV → çıplak fn(args) (D-940); diğer → closure fn(ρ, env, args). */
 static IfadeSonuc fat_cagri_uret(LlvmGen *g, int fv_reg, const char *donus,
                                  IfadeSonuc *iargs, int n) {
     int fn_reg = yeni_reg(g);
@@ -1021,27 +1046,21 @@ static IfadeSonuc fat_cagri_uret(LlvmGen *g, int fv_reg, const char *donus,
     int isnull = yeni_reg(g);
     fprintf(g->out, "  %%%d = icmp eq ptr %%%d, null\n", isnull, env_reg);
     int L_bare = yeni_label(g);
+    int L_env = yeni_label(g);
+    int L_cip = yeni_label(g);
     int L_clo = yeni_label(g);
     int L_join = yeni_label(g);
-    fprintf(g->out, "  br i1 %%%d, label %%bb%d, label %%bb%d\n",
-            isnull, L_bare, L_clo);
+    fprintf(g->out, "  br i1 %%%d, label %%bb%d, label %%bb%d\n", isnull, L_bare, L_env);
     fprintf(g->out, "bb%d:\n", L_bare);
-    int rb = yeni_reg(g);
-    fprintf(g->out, "  %%%d = call %s %%%d(ptr %s", rb, donus, fn_reg, g->rho_ref);
-    for (int i = 0; i < n; i++)
-        fprintf(g->out, ", %s %%%d", iargs[i].tip, iargs[i].reg);
-    fputs(")\n", g->out);
-    fprintf(g->out, "  store %s %%%d, ptr %%%d\n", donus, rb, slot);
-    fprintf(g->out, "  br label %%bb%d\n", L_join);
+    fat_cagri_kol(g, donus, fn_reg, g->rho_ref, -1, iargs, n, slot, L_join);
+    fprintf(g->out, "bb%d:\n", L_env);
+    int iscip = yeni_reg(g);
+    fprintf(g->out, "  %%%d = icmp eq ptr %%%d, " FAT_CIPLAK_ENV "\n", iscip, env_reg);
+    fprintf(g->out, "  br i1 %%%d, label %%bb%d, label %%bb%d\n", iscip, L_cip, L_clo);
+    fprintf(g->out, "bb%d:\n", L_cip);
+    fat_cagri_kol(g, donus, fn_reg, NULL, -1, iargs, n, slot, L_join);
     fprintf(g->out, "bb%d:\n", L_clo);
-    int rc = yeni_reg(g);
-    fprintf(g->out, "  %%%d = call %s %%%d(ptr %s, ptr %%%d",
-            rc, donus, fn_reg, g->rho_ref, env_reg);
-    for (int i = 0; i < n; i++)
-        fprintf(g->out, ", %s %%%d", iargs[i].tip, iargs[i].reg);
-    fputs(")\n", g->out);
-    fprintf(g->out, "  store %s %%%d, ptr %%%d\n", donus, rc, slot);
-    fprintf(g->out, "  br label %%bb%d\n", L_join);
+    fat_cagri_kol(g, donus, fn_reg, g->rho_ref, env_reg, iargs, n, slot, L_join);
     fprintf(g->out, "bb%d:\n", L_join);
     int rr = yeni_reg(g);
     fprintf(g->out, "  %%%d = load %s, ptr %%%d\n", rr, donus, slot);
@@ -2784,8 +2803,10 @@ static IfadeSonuc tanimlayici_yukle(LlvmGen *g, const Dugum *d,
             yerel_ad_yaz(g->out, ik->ad, ik->ad_uz);
             fputs(", 0\n", g->out);
             int r = yeni_reg(g);
-            fprintf(g->out,
-                "  %%%d = insertvalue { ptr, ptr } %%%d, ptr null, 1\n", r, t0);
+            int cip = ik->ast && ik->ast->tip == DUGUM_ISLEV && ik->ast->veri.islev.ciplak_mi;
+            fprintf(g->out,   /* D-940: çıplak işlev → env işareti (ρ'suz çağrılır) */
+                "  %%%d = insertvalue { ptr, ptr } %%%d, ptr %s, 1\n", r, t0,
+                cip ? FAT_CIPLAK_ENV : "null");
             IfadeSonuc s = { r, "{ ptr, ptr }", 0, 0 };
             return s;
         }
@@ -6105,63 +6126,11 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     const char *donus_indirect =
                         (vi && vi->kapanis_donus_ir) ? vi->kapanis_donus_ir
                         : (beklenen ? beklenen : "i64");
-                    /* === V2-F1 fat-value dispatch ===
-                     * vi fat değer { ptr fn, ptr env } tutar. env==null → bare
-                     * fn(args); env!=null → closure fn(env,args). "Closure mu"
-                     * runtime'da (env-null) belirlenir → derleme-zamanı closure_mu
-                     * tag'i KALKTI: kaçışta kaybolmaz, D-071 (bare-ptr'ı closure
-                     * sanma) tuzağı yapısal olarak imkânsız. phi yerine slot deseni. */
+                    /* === V2-F1 fat-value dispatch === (D-940: ortak yol, üç kol) */
                     int fv = yeni_reg(g);
                     fprintf(g->out,
                         "  %%%d = load { ptr, ptr }, ptr %%%d\n", fv, vi->reg_no);
-                    int fn_reg = yeni_reg(g);
-                    fprintf(g->out,
-                        "  %%%d = extractvalue { ptr, ptr } %%%d, 0\n", fn_reg, fv);
-                    int env_reg = yeni_reg(g);
-                    fprintf(g->out,
-                        "  %%%d = extractvalue { ptr, ptr } %%%d, 1\n", env_reg, fv);
-                    int slot = yeni_reg(g);
-                    fprintf(g->out, "  %%%d = alloca %s\n", slot, donus_indirect);
-                    int isnull = yeni_reg(g);
-                    fprintf(g->out,
-                        "  %%%d = icmp eq ptr %%%d, null\n", isnull, env_reg);
-                    int L_bare = yeni_label(g);
-                    int L_clo = yeni_label(g);
-                    int L_join = yeni_label(g);
-                    fprintf(g->out,
-                        "  br i1 %%%d, label %%bb%d, label %%bb%d\n",
-                        isnull, L_bare, L_clo);
-                    /* bare: env yok → ρ-ABI imza fn(ρ, args). V2-F4.2a: hedef
-                     * üst-düzey-fn (ρ-ABI) ya da yakalamasız-lambda (ρ-ABI) →
-                     * ikisi de ρ ilk param. ρ = çağıranın ρ_ref'i. */
-                    fprintf(g->out, "bb%d:\n", L_bare);
-                    int rb = yeni_reg(g);
-                    fprintf(g->out, "  %%%d = call %s %%%d(ptr %s",
-                            rb, donus_indirect, fn_reg, g->rho_ref);
-                    for (int i = 0; i < n; i++)
-                        fprintf(g->out, ", %s %%%d", iargs[i].tip, iargs[i].reg);
-                    fputs(")\n", g->out);
-                    fprintf(g->out, "  store %s %%%d, ptr %%%d\n",
-                            donus_indirect, rb, slot);
-                    fprintf(g->out, "  br label %%bb%d\n", L_join);
-                    /* closure: ρ + env → fn(ρ, env, args) */
-                    fprintf(g->out, "bb%d:\n", L_clo);
-                    int rc = yeni_reg(g);
-                    fprintf(g->out, "  %%%d = call %s %%%d(ptr %s, ptr %%%d",
-                            rc, donus_indirect, fn_reg, g->rho_ref, env_reg);
-                    for (int i = 0; i < n; i++)
-                        fprintf(g->out, ", %s %%%d", iargs[i].tip, iargs[i].reg);
-                    fputs(")\n", g->out);
-                    fprintf(g->out, "  store %s %%%d, ptr %%%d\n",
-                            donus_indirect, rc, slot);
-                    fprintf(g->out, "  br label %%bb%d\n", L_join);
-                    /* join */
-                    fprintf(g->out, "bb%d:\n", L_join);
-                    int rr = yeni_reg(g);
-                    fprintf(g->out, "  %%%d = load %s, ptr %%%d\n",
-                            rr, donus_indirect, slot);
-                    IfadeSonuc s = { rr, donus_indirect, 0, 0};
-                    return s;
+                    return fat_cagri_uret(g, fv, donus_indirect, iargs, n);
                 }
             }
 
@@ -6227,6 +6196,10 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 int envr = yeni_reg(g);
                 fprintf(g->out,
                     "  %%%d = extractvalue { ptr, ptr } %%%d, 1\n", envr, c.reg);
+                /* D-940: çıplak işaretli env (1) runtime'a OLDUĞU GİBİ gider: runtime env'i yalnız fn'e fazladan
+                 * yazmaç argümanı olarak iletir (kdl_runtime.c fn_kapanis(ρ, env); bare-metal kg_dil_cagir) ve
+                 * görev gövdesi DAİMA sıfır parametrelidir (DRF001) → çıplak gövde ρ ve env'i yok sayar (çağıran
+                 * temizler: SysV, AAPCS64, Win64). Ayırt edilemeyen ek dal eklenmedi (cg_ciplak_islev_degeri ölçer). */
                 /* D-309: ρ_sahip POZİTİF hapsedilme kanıtı — kanıtlanırsa
                  * runtime join'de ρ_sahip'i serbest bırakır; kanıtlanamazsa
                  * (0) eski davranış: sızdır. Kanıt gövde AST'sinden üretilir

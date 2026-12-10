@@ -6462,6 +6462,32 @@ işlev dizi_yapi_yaz_emit(p: &değişken Ayr, arr: metin, i: metin,
 // D-322'de env emisyonu için aynı ders alınmıştı).
 // `fv`: ZATEN YÜKLENMİŞ fat değer. env==null → bare fn(ρ, args);
 // env!=null → closure fn(ρ, env, args). "Closure mu" RUNTIME'da belirlenir.
+// [D-940] C33-001: çıplak işlev değeri env yuvasında işaret taşır (C FAT_CIPLAK_ENV aynası); çağrı ρ'suz.
+işlev fat_ciplak_env() -> metin { ver "inttoptr (i64 1 to ptr)"; }
+işlev fat_cagri_kol(p: &değişken Ayr, kret: metin, kfn: tam32, kro: metin, env: metin,
+                    kargs: Dizi<metin>, kargt: Dizi<metin>, kslot: tam32, lson: metin) -> tam32 {
+    değişken kr: tam32 = yeni_reg(p);
+    yaz_str("  "); yaz_str(reg_str(kr)); yaz_str(" = call "); yaz_str(kret);
+    yaz_str(" "); yaz_str(reg_str(kfn)); yaz_str("(");
+    değişken ilk: mantıksal = doğru;
+    eğer metin_esit(kro, "") == yanlış { yaz_str("ptr "); yaz_str(kro); ilk = yanlış; }
+    eğer metin_esit(env, "") == yanlış {
+        eğer değil ilk { yaz_str(", "); }
+        yaz_str("ptr "); yaz_str(env); ilk = yanlış;
+    }
+    değişken kj: tam32 = 0;
+    iken kj < dizi_boyut(kargs) {
+        eğer değil ilk { yaz_str(", "); }
+        yaz_str(dizi_al(kargt, kj)); yaz_str(" "); yaz_str(dizi_al(kargs, kj));
+        ilk = yanlış;
+        kj = kj + 1;
+    }
+    yaz_str(")"); yb(10);
+    yaz_str("  store "); yaz_str(kret); yaz_str(" "); yaz_str(reg_str(kr));
+    yaz_str(", ptr "); yaz_str(reg_str(kslot)); yb(10);
+    yaz_str("  br label %"); yaz_str(lson); yb(10);
+    ver kr;
+}
 işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
                      kargs: Dizi<metin>, kargt: Dizi<metin>) -> metin {
     değişken kfn: tam32 = yeni_reg(p);
@@ -6475,39 +6501,26 @@ işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
     değişken knul: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(knul));
     yaz_str(" = icmp eq ptr "); yaz_str(reg_str(kenv)); yaz_str(", null"); yb(10);
-    değişken lb: tam32 = p.lbl; p.lbl = p.lbl + 3;
+    değişken lb: tam32 = p.lbl; p.lbl = p.lbl + 5;
     değişken lbare: metin = metin_birlestir("bb", tam64_str(lb olarak tam64));
-    değişken lenvl: metin = metin_birlestir("bb", tam64_str((lb + 1) olarak tam64));
-    değişken lson: metin = metin_birlestir("bb", tam64_str((lb + 2) olarak tam64));
+    değişken lenv: metin = metin_birlestir("bb", tam64_str((lb + 1) olarak tam64));
+    değişken lcip: metin = metin_birlestir("bb", tam64_str((lb + 2) olarak tam64));
+    değişken lclo: metin = metin_birlestir("bb", tam64_str((lb + 3) olarak tam64));
+    değişken lson: metin = metin_birlestir("bb", tam64_str((lb + 4) olarak tam64));
     yaz_str("  br i1 "); yaz_str(reg_str(knul)); yaz_str(", label %"); yaz_str(lbare);
-    yaz_str(", label %"); yaz_str(lenvl); yb(10);
+    yaz_str(", label %"); yaz_str(lenv); yb(10);
     yaz_str(lbare); yaz_str(":"); yb(10);
-    değişken kr1: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(kr1)); yaz_str(" = call "); yaz_str(kret);
-    yaz_str(" "); yaz_str(reg_str(kfn)); yaz_str("(ptr "); yaz_str(p.rho_ref);
-    değişken kj: tam32 = 0;
-    iken kj < dizi_boyut(kargs) {
-        yaz_str(", "); yaz_str(dizi_al(kargt, kj)); yaz_str(" "); yaz_str(dizi_al(kargs, kj));
-        kj = kj + 1;
-    }
-    yaz_str(")"); yb(10);
-    yaz_str("  store "); yaz_str(kret); yaz_str(" "); yaz_str(reg_str(kr1));
-    yaz_str(", ptr "); yaz_str(reg_str(kslot)); yb(10);
-    yaz_str("  br label %"); yaz_str(lson); yb(10);
-    yaz_str(lenvl); yaz_str(":"); yb(10);
-    değişken kr2: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(kr2)); yaz_str(" = call "); yaz_str(kret);
-    yaz_str(" "); yaz_str(reg_str(kfn)); yaz_str("(ptr "); yaz_str(p.rho_ref);
-    yaz_str(", ptr "); yaz_str(reg_str(kenv));
-    kj = 0;
-    iken kj < dizi_boyut(kargs) {
-        yaz_str(", "); yaz_str(dizi_al(kargt, kj)); yaz_str(" "); yaz_str(dizi_al(kargs, kj));
-        kj = kj + 1;
-    }
-    yaz_str(")"); yb(10);
-    yaz_str("  store "); yaz_str(kret); yaz_str(" "); yaz_str(reg_str(kr2));
-    yaz_str(", ptr "); yaz_str(reg_str(kslot)); yb(10);
-    yaz_str("  br label %"); yaz_str(lson); yb(10);
+    fat_cagri_kol(p, kret, kfn, p.rho_ref, "", kargs, kargt, kslot, lson);
+    yaz_str(lenv); yaz_str(":"); yb(10);
+    değişken kcp: tam32 = yeni_reg(p);
+    yaz_str("  "); yaz_str(reg_str(kcp)); yaz_str(" = icmp eq ptr "); yaz_str(reg_str(kenv));
+    yaz_str(", "); yaz_str(fat_ciplak_env()); yb(10);
+    yaz_str("  br i1 "); yaz_str(reg_str(kcp)); yaz_str(", label %"); yaz_str(lcip);
+    yaz_str(", label %"); yaz_str(lclo); yb(10);
+    yaz_str(lcip); yaz_str(":"); yb(10);
+    fat_cagri_kol(p, kret, kfn, "", "", kargs, kargt, kslot, lson);
+    yaz_str(lclo); yaz_str(":"); yb(10);
+    fat_cagri_kol(p, kret, kfn, p.rho_ref, reg_str(kenv), kargs, kargt, kslot, lson);
     yaz_str(lson); yaz_str(":"); yb(10);
     değişken kld: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(kld)); yaz_str(" = load "); yaz_str(kret);
@@ -6682,7 +6695,12 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 değişken f1: metin = reg_str(yeni_reg(p));
                 yaz_str("  "); yaz_str(f1);
                 yaz_str(" = insertvalue { ptr, ptr } "); yaz_str(f0);
-                yaz_str(", ptr null, 1"); yb(10);
+                // [D-940] çıplak işlev → env işareti (dolaylı çağrı ρ geçmez).
+                eğer fn_ciplak_ad_mi(p, dizi_al(p.a_deg, idx)) == 1 {
+                    yaz_str(", ptr "); yaz_str(fat_ciplak_env()); yaz_str(", 1"); yb(10);
+                } değilse {
+                    yaz_str(", ptr null, 1"); yb(10);
+                }
                 p.son_tip = "{ ptr, ptr }"; p.son_ref = ""; p.son_elem = "";
                 p.son_ic = fn_ret_bul(p, fadv);   // D-293: bildirilen dönüş IR'ı
                 ver f1;
@@ -6876,6 +6894,8 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 yaz_str(" = extractvalue { ptr, ptr } "); yaz_str(fv); yaz_str(", 1"); yb(10);
                 fnop = reg_str(fr);
                 envreg = reg_str(er);
+                // [D-940] çıplak işaretli env runtime'a olduğu gibi gider (yalnız fazladan yazmaç argümanı; görev
+                // gövdesi sıfır parametreli → yok sayılır). C aynası.
             }
             // Runtime çağrısı: fn AYNI ptr iki kez (bare/kapanış), env üçüncü.
             değişken gr: tam32 = yeni_reg(p);
