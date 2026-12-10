@@ -462,50 +462,59 @@ işlev kd_fk_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,met
     }
     ver hata("FAT12/16 aygiti bulunamadi");
 }
-işlev kd_ext2_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal,ext_turu: tam32) -> sonuç<mantıksal,metin> {
-    değişken n: tam32 = kd_bosluk(arg);
-    değişken kaynak: metin = kd_bas(arg,n);
-    değişken hedef: metin = kd_kalan(arg,n);
-    eşleş yol_bol(hedef) { hata(e) => { ver hata("bagla ext2 <bolum> /mnt/<ad>"); } tamam(xs) => {
-        eğer dizi_boyut(xs)!=2 veya değil metin_esit(dizi_al(xs,0),"mnt")
-              veya değil metin_esit(hedef,yol_birlestir(xs)) { ver hata("bagla ext2 <bolum> /mnt/<ad>"); }
+çıplak işlev kd_bolum_veri(d: &değişken KabukDisk,i: tam32,bolum: DiskBolumu) -> sonuç<DiskBolumu,metin> {
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken p: DiskBolumu=bolum;
+    eğer sifre_ortak(a.sifreler,p.bas,p.adet) { p.adet=p.adet-1; }
+    değilse eğer sifre_turu(p.tur) { ver hata("sifreli bolum kilitli"); }
+    ver tamam(p);
+}
+
+işlev kd_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin,yazilabilir: mantıksal,ext_turu: tam32) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=kd_bosluk(arg);
+    değişken kaynak: metin=kd_bas(arg,n);
+    değişken hedef: metin=kd_kalan(arg,n);
+    değişken kullanim: metin="bagla ext2 <bolum> /mnt/<ad>";
+    eğer ext_turu==0 { kullanim="bagla fat32 <bolum> /mnt/<ad>"; }
+    eşleş yol_bol(hedef) { hata(e)=>{ver hata(kullanim);} tamam(xs)=>{
+        eğer dizi_boyut(xs)!=2 veya değil bm_esit(dizi_al(xs,0),"mnt") veya değil bm_esit(hedef,yol_birlestir(xs)) { ver hata(kullanim); }
     } }
     için k: d.baglar {
-        eğer metin_esit(k.kayit.ad,hedef) { ver hata("baglama noktasi dolu"); }
+        eğer bm_esit(k.kayit.ad,hedef) { ver hata("baglama noktasi dolu"); }
     }
-    değişken nvme: tam32 = 0;
-    değişken sata: tam32 = 0;
-    değişken usb: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i<dizi_boyut(d.aygitlar) {
-        değişken ay: BlokDonanim = dizi_al(d.aygitlar,i);
-        değişken tur: metin = kd_tur(ay);
-        değişken no: tam32 = usb;
-        eğer bm_esit(tur,"nvme") { no=nvme; nvme=nvme+1; }
-        değilse eğer bm_esit(tur,"sata") { no=sata; sata=sata+1; }
-        değilse { usb=usb+1; }
-        eğer kd_hub_bagli(d,i) {
-            eşleş kd_bolumler(d,i) { hata(e) => { } tamam(ps) => {
-                için p: ps {
-                    değişken k: BagBolum = BagBolum {aygit:tur,aygit_no:no,bolum_no:p.no,lba:p.bas,seri:0,esp:yanlış};
-                    değişken ad: metin = bag_ad(k);
-                    eğer metin_esit(ad,kaynak) veya metin_esit(ad,metin_birlestir("/diskler/",kaynak)) {
-                        için mevcut: d.baglar {
-                            eğer mevcut.indeks==i ve mevcut.bolum.bas==p.bas {
-                                eğer yazilabilir veya mevcut.yazilabilir { ver hata("ext2 bolum zaten bagli"); }
-                                eşleş mevcut.ext2 { hiç=>{} değer(eski)=>{
-                                    eğer eski.ext3_meta { ver hata("ext2 bolum zaten bagli"); }
-                                } }
-                            }
-                        }
-                        ver kd_ext2_kur(d,i,p,k,hedef,yazilabilir,ext_turu);
+    eğer metin_uzunluk(kaynak)>9 ve bm_esit(kd_bas(kaynak,9),"/diskler/") {
+        kaynak=metin_kes(kaynak,9,metin_uzunluk(kaynak)-9);
+    }
+    eşleş kd_bolum_adla(d,kaynak) {
+        hata(e)=>{
+            eğer ext_turu==0 { ver hata("FAT32 aygit bolumu bulunamadi"); }
+            ver hata("ext2 aygit bolumu bulunamadi");
+        }
+        tamam(sec)=>{
+            değişken i: tam32=sec.indeks;
+            eşleş kd_bolum_veri(d,i,sec.bolum) { hata(e)=>{ver hata(e);} tamam(p)=>{
+                değişken tur: metin=kd_tur(dizi_al(d.aygitlar,i));
+                değişken no: tam32=kd_bicim_aygit_no(sec.aygit);
+                için mevcut: d.baglar {
+                    eğer mevcut.indeks==i ve mevcut.bolum.bas==p.bas {
+                        eğer ext_turu==0 { ver hata("FAT32 bolum zaten bagli"); }
+                        eğer yazilabilir veya mevcut.yazilabilir { ver hata("ext2 bolum zaten bagli"); }
+                        eşleş mevcut.ext2 { hiç=>{} değer(eski)=>{
+                            eğer eski.ext3_meta { ver hata("ext2 bolum zaten bagli"); }
+                        } }
                     }
                 }
+                eğer ext_turu==0 {
+                    eşleş kd_fat32_kur(d,i,p,tur,no,hedef) {
+                        hata(e)=>{ver hata(e);}
+                        tamam(v)=>{eğer v { ver tamam(doğru); } ver hata("FAT32 BPB gecersiz");}
+                    }
+                }
+                değişken k: BagBolum=BagBolum {aygit:tur,aygit_no:no,bolum_no:p.no,lba:p.bas,seri:0,esp:yanlış};
+                ver kd_ext2_kur(d,i,p,k,hedef,yazilabilir,ext_turu);
             } }
         }
-        i=i+1;
     }
-    ver hata("ext2 aygit bolumu bulunamadi");
 }
 
 işlev kd_giris(x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
@@ -532,13 +541,19 @@ işlev kd_bolumler(d: &değişken KabukDisk,indeks: tam32) -> sonuç<Dizi<DiskBo
     } }
 }
 işlev kd_bolum_ekle(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: metin,no: tam32) -> sonuç<mantıksal,metin> {
+    eğer sifre_turu(p.tur) { ver tamam(yanlış); }
+    ver kd_fat32_kur(d,indeks,p,tur,no,"");
+}
+işlev kd_fat32_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: metin,no: tam32,hedef: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_oku(d,indeks,p.bas,1) { hata(e) => { ver hata(e); } tamam(b) => {
         eşleş bpb_coz(b) {
             hata(e) => { ver tamam(yanlış); }
             tamam(bp) => {
                 eğer bp.sektor_bayt != 512 veya bp.toplam_sektor > p.adet { ver hata("FAT32 bolum siniri"); }
                 eşleş bag_bolum(tur,no,p.no,p.bas,b,p.tur,p.mbr_tur) { hata(e) => { ver hata(e); } tamam(bol) => {
-                    değişken k: BagKaydi = BagKaydi { ad:bag_ad(bol),bolum:bol,kok:yanlış };
+                    değişken ad: metin=hedef;
+                    eğer metin_uzunluk(ad)==0 { ad=bag_ad(bol); }
+                    değişken k: BagKaydi = BagKaydi { ad:ad,bolum:bol,kok:yanlış };
                     eğer (oku_u8(b,65)&1) != 0 { bm_yaz(metin_birlestir("UYARI kirli FAT32 ",k.ad)); }
                     değişken yeni: KabukBag = KabukBag { indeks:indeks,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış };
                     dizi_ekle(d.baglar,yeni); kd_bag_degisti();
@@ -6225,22 +6240,34 @@ işlev kd_sifre_ac(d: &değişken KabukDisk,p: &değişken KsKabukSureci,i: tam3
     } }
 }
 
+yapı KdBolumSecimi { indeks: tam32; aygit: metin; bolum: DiskBolumu; }
+işlev kd_bolum_adla(d: &değişken KabukDisk,ad: metin) -> sonuç<KdBolumSecimi,metin> {
+    değişken b: tam32=metin_uzunluk(ad)-1;
+    iken b>0 ve metin_bayt(ad,b)!=112 { b=b-1; }
+    eğer b<=0 veya b+1>=metin_uzunluk(ad) { ver hata("bolum adi gecersiz"); }
+    değişken no: tam64=kd_sayi_arg(metin_kes(ad,b+1,metin_uzunluk(ad)-b-1));
+    değişken aygit: metin=kd_bas(ad,b);
+    eşleş kd_disk_aygiti(d,aygit) { hata(e)=>{ver hata(e);} tamam(i)=>{
+        eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+            için k: ps { eğer (k.no olarak tam64)==no { ver tamam(KdBolumSecimi {indeks:i,aygit:aygit,bolum:k}); } }
+            ver hata("bolum bulunamadi");
+        } }
+    } }
+}
 işlev kb_sifreli(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
     eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("sifreli etkilesimli komut"); }
     değişken pos: tam32=kd_bosluk(arg);
-    değişken ad: metin=kd_kalan(arg,pos);
-    değişken b: tam32=metin_uzunluk(ad)-1;
-    iken b>0 ve metin_bayt(ad,b)!=112 { b=b-1; }
-    eğer değil bm_esit(kd_bas(arg,pos),"ac") veya b<=0 veya b+1>=metin_uzunluk(ad) { ver hata("sifreli ac <bolum>"); }
-    değişken no: tam64=kd_sayi_arg(metin_kes(ad,b+1,metin_uzunluk(ad)-b-1));
-    eşleş kd_disk_aygiti(d,kd_bas(ad,b)) { hata(e)=>{ver hata(e);} tamam(i)=>{
-        eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
-            için k: ps { eğer (k.no olarak tam64)==no { ver kd_sifre_ac(d,p,i,k,x,xb,indeks,h,tr); } }
-            ver hata("sifreli bolum bulunamadi");
-        } }
-    } }
+    eğer değil bm_esit(kd_bas(arg,pos),"ac") { ver hata("sifreli ac <bolum>"); }
+    eşleş kd_bolum_adla(d,kd_kalan(arg,pos)) {
+        hata(e)=>{
+            eğer bm_esit(e,"bolum adi gecersiz") { ver hata("sifreli ac <bolum>"); }
+            eğer bm_esit(e,"bolum bulunamadi") { ver hata("sifreli bolum bulunamadi"); }
+            ver hata(e);
+        }
+        tamam(sec)=>{ver kd_sifre_ac(d,p,sec.indeks,sec.bolum,x,xb,indeks,h,tr);}
+    }
 }
 
 işlev kd_gpt_bos(d: &değişken KabukDisk,i: tam32,bas: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
@@ -6311,6 +6338,7 @@ işlev kd_gpt_buyut(d: &değişken KabukDisk,i: tam32,k: GptTabloKonumu,y: GptTa
         eğer p.no==no {
             eğer kd_bolum_bagli(d,i,p) { ver hata("GPT bolumu bagli"); }
             eğer kd_bolum_esp(p) { ver hata("GPT ESP buyutulemez"); }
+            eğer sifre_turu(p.tur) { ver hata("GPT sifreli bolum buyutulemez"); }
             eşleş gpt_bolum_sonu(k,ps,p,adet) { hata(e)=>{ver hata(e);} tamam(son)=>{
                 değişken a: Dizi<dtam8> = gpt_buyuk_tablo(k,tablo,no,son);
                 değişken b: Dizi<dtam8> = gpt_buyuk_tablo(y,yedek_tablo,no,son);
@@ -6709,7 +6737,7 @@ işlev kd_bicim_bolum(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,aygit: met
     değişken r: sonuç<mantıksal,metin> = kd_bicim_yayinla(&değişken a,p,veri);
     dizi_yaz(d.aygitlar,i,a);
     eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eğer fat { ver kd_bolum_ekle(d,i,p,kd_tur(a),kd_bicim_aygit_no(aygit)); }
+    eğer fat ve değil sifre_ortak(a.sifreler,p.bas,p.adet) { ver kd_bolum_ekle(d,i,p,kd_tur(a),kd_bicim_aygit_no(aygit)); }
     kd_bag_degisti();
     ver tamam(doğru);
 }
@@ -6720,18 +6748,19 @@ işlev kd_bicimle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     değişken tur: metin=kd_bas(arg,ayr);
     değişken fat: mantıksal=bm_esit(tur,"fat32");
     eğer değil fat ve değil bm_esit(tur,"ext2") { ver hata("bicimle fat32|ext2 <bolum>"); }
-    değişken ad: metin=kd_kalan(arg,ayr);
-    değişken b: tam32=metin_uzunluk(ad)-1;
-    iken b>0 ve metin_bayt(ad,b)!=112 { b=b-1; }
-    eğer b<=0 veya b+1>=metin_uzunluk(ad) { ver hata("bicimle fat32|ext2 <bolum>"); }
-    değişken no: tam64=kd_sayi_arg(metin_kes(ad,b+1,metin_uzunluk(ad)-b-1));
-    değişken aygit: metin=kd_bas(ad,b);
-    eşleş kd_disk_aygiti(d,aygit) { hata(e)=>{ver hata(e);} tamam(i)=>{
-        eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
-            için p: ps { eğer (p.no olarak tam64)==no { ver kd_bicim_bolum(d,i,p,aygit,fat); } }
-            ver hata("bicimlenecek bolum bulunamadi");
-        } }
-    } }
+    eşleş kd_bolum_adla(d,kd_kalan(arg,ayr)) {
+        hata(e)=>{
+            eğer bm_esit(e,"bolum adi gecersiz") { ver hata("bicimle fat32|ext2 <bolum>"); }
+            eğer bm_esit(e,"bolum bulunamadi") { ver hata("bicimlenecek bolum bulunamadi"); }
+            ver hata(e);
+        }
+        tamam(sec)=>{
+            eşleş kd_bolum_veri(d,sec.indeks,sec.bolum) {
+                hata(e)=>{ver hata(e);}
+                tamam(p)=>{ver kd_bicim_bolum(d,sec.indeks,p,sec.aygit,fat);}
+            }
+        }
+    }
 }
 
 işlev kd_ext2_buyut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
@@ -6741,16 +6770,18 @@ işlev kd_ext2_buyut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,m
     eğer no<1 veya no>128 { ver hata("ext2_buyut <aygit> <no>"); }
     eşleş kd_disk_aygiti(d,kd_bas(arg,ayr)) { hata(e)=>{ver hata(e);} tamam(i)=>{
         eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
-            için p: ps {
-                eğer (p.no olarak tam64)==no {
-                    eğer kd_bolum_bagli(d,i,p) { ver hata("ext2 bolumu bagli"); }
-                    eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
-                    değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,i,p.bas,p.adet);
-                    değişken alan: tam64=kv_ext2_baglami(&değişken a);
-                    eşleş ext2_buyut(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,p.adet*512) {
-                        hata(e)=>{ver hata(e);}
-                        tamam(n)=>{kd_bag_degisti(); ekran_cift_yaz(kd_tamsayi("EXT2 BLOK",n)); ver tamam(doğru);}
-                    }
+            için k: ps {
+                eğer (k.no olarak tam64)==no {
+                    eğer kd_bolum_bagli(d,i,k) { ver hata("ext2 bolumu bagli"); }
+                    eşleş kd_bolum_veri(d,i,k) { hata(e)=>{ver hata(e);} tamam(p)=>{
+                        eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
+                        değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,i,p.bas,p.adet);
+                        değişken alan: tam64=kv_ext2_baglami(&değişken a);
+                        eşleş ext2_buyut(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,p.adet*512) {
+                            hata(e)=>{ver hata(e);}
+                            tamam(n)=>{kd_bag_degisti(); ekran_cift_yaz(kd_tamsayi("EXT2 BLOK",n)); ver tamam(doğru);}
+                        }
+                    } }
                 }
             }
             ver hata("ext2 bolumu bulunamadi");
@@ -7255,11 +7286,12 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         }
         eğer bm_esit(kd_bas(arg,n),"fat") { ver kd_fk_bagla(d,kd_kalan(arg,n)); }
         eğer bm_esit(kd_bas(arg,n),"iso") { ver kd_iso_bagla(d,kd_kalan(arg,n)); }
-        eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,2); }
-        eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,2); }
-        eğer bm_esit(kd_bas(arg,n),"ext3") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,3); }
-        eğer bm_esit(kd_bas(arg,n),"ext3-meta") { ver kd_ext2_bagla(d,kd_kalan(arg,n),doğru,3); }
-        eğer bm_esit(kd_bas(arg,n),"ext4") { ver kd_ext2_bagla(d,kd_kalan(arg,n),yanlış,4); }
+        eğer bm_esit(kd_bas(arg,n),"fat32") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),yanlış,0); }
+        eğer bm_esit(kd_bas(arg,n),"ext2-rw") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),doğru,2); }
+        eğer bm_esit(kd_bas(arg,n),"ext2") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),yanlış,2); }
+        eğer bm_esit(kd_bas(arg,n),"ext3") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),yanlış,3); }
+        eğer bm_esit(kd_bas(arg,n),"ext3-meta") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),doğru,3); }
+        eğer bm_esit(kd_bas(arg,n),"ext4") { ver kd_dosya_sistemi_bagla(d,kd_kalan(arg,n),yanlış,4); }
         eğer (değil bm_esit(kd_bas(arg,n),"--yazilabilir") ve değil bm_esit(kd_bas(arg,n),"yaz")) veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
         ver kd_yazilabilir(d,kd_kalan(arg,n));
     }

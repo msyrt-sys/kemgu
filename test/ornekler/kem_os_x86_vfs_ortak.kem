@@ -1460,6 +1460,25 @@ işlev ksa_yer(d: &değişken KabukDisk,y: KabukYol,k: KabukBag) -> sonuç<FatDo
         }
     } } ver hata("dizin sektor siniri");
 }
+// Çerçeveye taşınan şifreli FAT verisi de sektör katmanından geçer.
+işlev ksa_sifreli_disk(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=adet*512;
+    değişken i: tam32=0;
+    eğer yaz {
+        değişken b: Dizi<dtam8> = dizi_olustur(n);
+        güvensiz {
+            iken i<n { dizi_ekle(b,*((adres+(i olarak tam64)) olarak *dtam8)); i=i+1; }
+        }
+        ver bd_ham_yaz(a,lba,b);
+    }
+    eşleş bd_ham_oku(a,lba,adet) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=n { ver hata("sifreli kisa okuma"); }
+        güvensiz {
+            iken i<n { *((adres+(i olarak tam64)) olarak *dtam8)=dizi_al(b,i); i=i+1; }
+        }
+        ver tamam(doğru);
+    } }
+}
 işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer değil bd_bagli(a) { ver hata("usb bellek cikarildi"); }
     eşleş a.aygit.durum {
@@ -1473,8 +1492,12 @@ işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz:
     }
     iken n>0 {
         değişken adet: tam64=(65536-adres%65536)/512; eğer adet>n { adet=n; }
-        eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-        eşleş bd_sur(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer sifre_ortak(a.sifreler,lba,adet) {
+            eşleş ksa_sifreli_disk(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        } değilse {
+            eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş bd_sur(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
         n=n-adet; lba=lba+adet; adres=adres+adet*512;
     } ver tamam(doğru);
 }

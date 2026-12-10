@@ -7,6 +7,7 @@ import struct
 import subprocess
 import sys
 from time import monotonic
+from uuid import UUID
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.keywrap import aes_key_wrap
@@ -20,6 +21,7 @@ from surec_kahin import SurecConsole
 
 SEKTOR = 512
 ADET = 8192
+SIFRE_TURU = UUID("b3b36ab1-68c3-4f7b-9511-d63a46b7df17")
 PAROLA = b'dalgaotuzucparola'
 ANAHTAR = bytes.fromhex('2718281828459045235360287471352631415926535897932384626433832795')
 
@@ -53,14 +55,16 @@ def ext2_fikstur(w, hedef):
     return giris.read_bytes()
 
 
-def bolumu_coz(bolum, hedef):
+def bolumu_coz(bolum, hedef, anahtar=ANAHTAR, kapak=None):
+    if kapak is None:
+        kapak = baslik(PAROLA, ANAHTAR)
     with bolum.disk.open('rb') as disk, hedef.open('wb') as cikis:
         disk.seek(bolum.start * SEKTOR)
         for lba in range(bolum.count - 1):
             blok = disk.read(SEKTOR)
             assert len(blok) == SEKTOR
-            cikis.write(donustur(ANAHTAR, lba, blok, coz=True))
-        assert disk.read(SEKTOR) == baslik(PAROLA, ANAHTAR)
+            cikis.write(donustur(anahtar, lba, blok, coz=True))
+        assert disk.read(SEKTOR) == kapak
 
 
 def parola_komut(c, komut, parola, sonuc=b''):
@@ -81,12 +85,15 @@ def kos(w):
     with bos.open('wb') as f:
         f.truncate(ADET * SEKTOR)
     usb, _, sata = imajlar(w, {})
-    nvme, _ = gpt(w / 'sifreli-nvme.img', [(sifreli, 0, DATA), (bos, 0, DATA)], bolum_sektor=ADET)
+    nvme, _ = gpt(w / 'sifreli-nvme.img', [(sifreli, 0, SIFRE_TURU), (bos, 0, DATA)], bolum_sektor=ADET)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         c.run('sifreli ac nvme0p9', b'HATA sifreli bolum bulunamadi\n')
         c.run('sifreli ac nvme0p2', b'HATA sifreli bolum basligi yok\n')
+        c.run('bagla ext2 nvme0p1 /mnt/gizli', b'HATA sifreli bolum kilitli\n')
+        c.run('ext2_buyut nvme0 1', b'HATA sifreli bolum kilitli\n')
         parola_komut(c, 'sifreli ac nvme0p1', 'yanlisparola', b'HATA sifreli parola veya baslik gecersiz\n')
+        c.run('bagla ext2-rw nvme0p1 /mnt/gizli', b'HATA sifreli bolum kilitli\n')
         parola_komut(c, 'sifreli ac nvme0p1', PAROLA.decode())
         c.run('sifreli ac nvme0p1', b'HATA sifreli bolum zaten acik\n')
         c.run('bagla ext2-rw nvme0p1 /mnt/gizli')

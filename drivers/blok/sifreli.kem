@@ -1,6 +1,6 @@
 kullan drivers::blok::aes_xts::{ XtsAnahtar, xts_anahtar, xts_bloklar, aes_kw_coz };
 kullan drivers::blok::pbkdf2::{ BlokHmac, pbkdf2_sha256, blok_hmac_yeni, blok_hmac_hesap, blok_hmac_temizle };
-kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64 };
 
 sabit SZ_IMZA: metin="KEMXTS1!";
 sabit SZ_KAPAK: tam32=68;
@@ -31,6 +31,10 @@ işlev sz_metin(s: metin) -> Dizi<dtam8> {
 }
 genel çıplak işlev sifre_tanimli(b: Dizi<dtam8>) -> mantıksal {
     ver dizi_boyut(b)==512 ve imza_esit(b,0,SZ_IMZA);
+}
+// KEMGU şifreli GPT türü b3b36ab1-68c3-4f7b-9511-d63a46b7df17.
+genel çıplak işlev sifre_turu(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==16 ve oku_le64(b,0)==0x4f7b68c3b3b36ab1 ve oku_le64(b,8)==0x17dfb7463ad61195;
 }
 işlev sz_cikar(b: Dizi<dtam8>,temel: Dizi<dtam8>) -> sonuç<XtsAnahtar,metin> {
     değişken h: BlokHmac=blok_hmac_yeni(temel);

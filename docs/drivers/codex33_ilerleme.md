@@ -142,3 +142,26 @@ kullanıldı. Konak paylaşım dosyaları testin kendi çalışma dizininde üre
   geçti. x86 blok kâhini iki derleyicide, ARM çekirdek kapısı kendi
   QEMU konuğunda geçti. Kayıtlar `build/d33-7-klavye-karsilastir.log`,
   `build/d33-7-birlesik-olcum.log` ve `build/d33-7-mimari.log`.
+
+## 8. Şifreli FAT32 ve ext2
+
+- Şifreli GPT türü kilitliyken bağlama ve biçimleme reddediliyor.
+  GPT bölümü yerinde genişletilemiyor. Açılan bölümde son sektör başlığa
+  ayrılıyor. FAT32 salt okunur bağlanıyor ve olağan yazma izniyle açılıyor.
+  Dosya akışı da sektör şifreleme katmanından geçiyor.
+- FAT32 QEMU kâhini iki derleyicide yanlış parolayı ve salt okunur yazma
+  isteğini reddetti. Bir ELF, akış ABI'siyle 7.231 baytı kopyaladı. Konak
+  ham diskte açık veriyi bulamadı, şifreyi çözüp iki dosyayı karşılaştırdı,
+  FAT kopyalarını ve FSInfo'yu okudu ve `fsck.fat -n` çalıştırdı.
+  Yeniden açılışta bağ parola isteyip aynı dosyaları gösterdi.
+  Kayıt `build/d33-8-son-fat.log`.
+- ext2 kâhini açmadan önce ve yanlış paroladan sonra bağlamayı reddetti.
+  Açınca yazılan baytları bağımsız AES-XTS çözümü ve `debugfs` doğruladı.
+  Kayıt `build/d33-8-son-ext2.log`.
+- Akış G/Ç'sinin şifreleme katmanından geçmesi kaldırılınca her iki
+  konuk da şifreli dosya akışından 5 ile çıktı. Kaynak geri alındı.
+  Kayıt `build/d33-8-sabotaj.log`.
+- Konak imaj aracı yeni bir dosya oluşturuyor. Var olan hedefi ve kısmi
+  sektör boyunu reddetmesi yerelde ölçüldü. Düz FAT32/ext2 biçimleme
+  iki QEMU konuğunda geçti. Öz derleyici tepe RSS'si 359.328 KiB.
+  Kayıtlar `build/d33-8-duz-bicim.log` ve `build/d33-8-son-olcum.log`.

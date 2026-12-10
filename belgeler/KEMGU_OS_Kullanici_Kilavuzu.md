@@ -1019,12 +1019,28 @@ istemini klavyeden yanıtlar. `nvme0p1` örnekteki aygıt ve bölüm numarasıd�
 Parola PBKDF2-HMAC-SHA256 ile işlenir. HMAC bölüm başlığının bütünlüğünü
 doğrular. AES-128-XTS, bölümün 512 baytlık veri sektörlerinde gizlilik sağlar.
 Dosya sistemini açma işleminden sonra `bagla` ile bağlayın.
+Konakta `tools/codex/sifreli_imaj.py` aracına kaynak dosya sistemi imajı
+ve yeni hedef imaj yolunu verin. Araç parolayı iki kez sorar ve GPT türünü
+ve sektör sayısını yazdırır. GPT bölümünü bu tür ve tam sektör sayısıyla
+oluşturun. İmajın son sektörü şifreli bölüm başlığına ayrılmıştır.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_sifreli_kahin.py -->
 ```text
 sifreli ac nvme0p1
 bagla ext2-rw nvme0p1 /mnt/gizli
 cat /mnt/gizli/giris.txt
+```
+
+Şifreli FAT32 bağını salt okunur açın. Yazma gerekiyorsa aynı bağlama
+noktası için `bagla --yazilabilir` çalıştırın. Yeniden açılışta iki dosya
+sistemi için de parolayı tekrar girin.
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_fat_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla fat32 nvme0p1 /mnt/gizlifat
+cat /mnt/gizlifat/veri/giris.txt
+bagla --yazilabilir /mnt/gizlifat
 ```
 
 ### Dosya kilitleri
@@ -1591,7 +1607,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla ext3 &lt;bölüm&gt; /mnt/&lt;ad&gt; iç günlüğü oynatır ve salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. x86 UEFI: bagla 9p &lt;etiket&gt; /paylasim bağlar, bagla 9p-ayir /paylasim ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar ve bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. x86 UEFI ile bagla 9p &lt;etiket&gt; /paylasim bağlar ve bagla 9p-ayir /paylasim ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `konsol` | x86 kabuğunda konsol ara metin ekran geçmişinde arar. ARM'da konsol listele ve konsol sec 1–4 sanal konsolları yönetir. |
 | `sync` | sync bekleyen disk yazılarını tamamlar. |
 | `saat` | saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar. |
