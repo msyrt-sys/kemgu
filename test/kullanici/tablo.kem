@@ -1,3 +1,4 @@
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_ARKA, pnc_masa, pnc_ac, pnc_satir };
 kullan drivers::uygulama::hesap_tablo::{ HesapTablo, hesap_kur, hesap_hucre, hesap_sayi };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
 
@@ -294,8 +295,95 @@ işlev csv_kaydet(t: CsvTablo,yol: metin) -> sonuç<mantıksal,metin> {
     ver tamam(doğru);
 }
 
+// Sütun grafiğinde artı ve eksi değerler ortak bir sıfır çizgisinden başlar.
+sabit CTG_GEN: tam32=640;
+sabit CTG_YUK: tam32=360;
+sabit CTG_BAS: tam32=40;
+sabit CTG_ALAN: tam32=160;
+yapı CsvGrafik { konum: Dizi<tam32>; sifir: tam32; }
+
+işlev ctg_oran(v: tam64,lo: tam64,hi: tam64) -> tam32 {
+    değişken ust: tam64=hi;
+    eğer -lo>ust { ust= -lo; }
+    değişken bol: tam64=ust/1000000+1;
+    değişken payda: tam64=hi/bol-lo/bol;
+    eğer payda<=0 { ver CTG_BAS+CTG_ALAN/2; }
+    ver CTG_BAS+((hi/bol-v/bol)*(CTG_ALAN olarak tam64)/payda) olarak tam32;
+}
+işlev ctg_veri(t: CsvTablo,sutun: tam32) -> sonuç<CsvGrafik,metin> {
+    değişken sayilar: Dizi<tam64> = [];
+    değişken lo: tam64=0; değişken hi: tam64=0;
+    değişken y: tam32=0;
+    için s: t.satirlar {
+        eşleş hesap_sayi(dizi_al(s.hucre,sutun)) {
+            hata(e)=>{ eğer y>0 { ver hata(e); } }
+            tamam(v)=>{
+                eğer dizi_boyut(sayilar)==12 { ver hata("tablo grafik 12 veri satiri siniri"); }
+                dizi_ekle(sayilar,v);
+                eğer v<lo { lo=v; } eğer v>hi { hi=v; }
+            }
+        }
+        y=y+1;
+    }
+    eğer dizi_boyut(sayilar)==0 { ver hata("tablo grafik veri yok"); }
+    değişken konum: Dizi<tam32> = [];
+    için v: sayilar { dizi_ekle(konum,ctg_oran(v,lo,hi)); }
+    ver tamam(CsvGrafik{konum:konum,sifir:ctg_oran(0,lo,hi)});
+}
+işlev ctg_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
+    güvensiz { değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32; *p=renk; }
+    ver renk;
+}
+işlev ctg_satir(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    eğer y<CTG_BAS veya y>CTG_BAS+CTG_ALAN { ver 0; }
+    güvensiz {
+        değişken g: *CsvGrafik=baglam olarak *CsvGrafik;
+        değişken sifir: tam32=(*g).sifir;
+        değişken n: tam32=dizi_boyut((*g).konum);
+        değişken en: tam32=p.gen-48;
+        değişken x: tam32=0;
+        iken x<en {
+            değişken kutu: tam32=x*n/en;
+            değişken alt: tam32=dizi_al((*g).konum,kutu);
+            değişken zaman: tam32=x*n%en;
+            değişken renk: tam32=0x102236;
+            eğer y==sifir { renk=0xa8b6c6; }
+            değilse eğer zaman>=en/8 ve zaman<en*7/8 {
+                eğer y<sifir ve y>=alt { renk=0x61cfb0; }
+                değilse eğer y>sifir ve y<=alt { renk=0xf4a07e; }
+            }
+            ctg_piksel(taban,p.x+24+x,renk); x=x+1;
+        }
+    }
+    ver 0;
+}
+işlev ctg_goster(g: CsvGrafik,sutun: tam32) -> sonuç<mantıksal,metin> {
+    değişken p: tam64=kag_ayir(64+(CTG_GEN olarak tam64)*4);
+    eğer p==0 veya sis_ekran_bilgi(p)!=0 veya sis_alan(p,2)<(CTG_GEN olarak tam64) veya sis_alan(p,3)<(CTG_YUK olarak tam64) {
+        ver hata("tablo grafik ekran");
+    }
+    değişken m: PencereMasa=pnc_masa(CTG_GEN,CTG_YUK);
+    eğer değil pnc_ac(&değişken m,1,64,64,512,240) veya sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver hata("tablo grafik ekran"); }
+    değişken baglam: tam64=0;
+    güvensiz { baglam=((&g) olarak *CsvGrafik) olarak tam64; }
+    değişken y: tam32=0;
+    iken y<CTG_YUK {
+        pnc_satir(&m,y,p+64,ctg_piksel,baglam,ctg_satir);
+        eğer sis_piksel_satiri(y olarak tam64,p+64,CTG_GEN olarak tam64)!=0 { ver hata("tablo grafik cizim"); }
+        y=y+1;
+    }
+    sis_hucre(4,10,metin_birlestir("Tablo - sutun ",tam_metin(sutun olarak tam64)),0xe6eef5,0x326fb2);
+    sis_hucre(18,11,"Esc veya Q ile cik",0xe6eef5,PNC_ARKA olarak tam64);
+    iken doğru {
+        eğer sis_olay_bekle(p,1,-1)<0 { ver hata("tablo grafik klavye"); }
+        eğer sis_alan(p,3)==1 ve (sis_alan(p,1)==1 veya sis_alan(p,1)==16) { ver tamam(doğru); }
+    }
+    ver tamam(doğru);
+}
+
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc<2 { kag_satir("tablo <csv> [--hesapla] [--kaydet yeni.csv] [--sirala N] [--suz N deger] [--toplam N]"); ver 2; }
+    eğer argc<2 { kag_satir("tablo <csv> [--hesapla] [--kaydet yeni.csv] [--grafik N] [--sirala N] [--suz N deger] [--toplam N]"); ver 2; }
+    değişken grafik: tam32=0;
     değişken hesap: mantıksal=yanlış;
     değişken hedef: metin="";
     değişken sira: tam32=0;
@@ -313,7 +401,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         değişken n: tam32=0;
         eğer i+1<argc { n=kag_sayi(sis_argv(argv,i+1),32) olarak tam32; }
         eğer n<1 { kag_satir("tablo gecersiz sutun"); ver 2; }
-        eğer kag_esit(kip,"--sirala") ve sira==0 { sira=n; }
+        eğer kag_esit(kip,"--grafik") ve grafik==0 { grafik=n; }
+        değilse eğer kag_esit(kip,"--sirala") ve sira==0 { sira=n; }
         değilse eğer kag_esit(kip,"--suz") ve suz==0 ve i+2<argc {
             suz=n; aranacak=sis_argv(argv,i+2); i=i+1;
         } değilse eğer kag_esit(kip,"--toplam") { dizi_ekle(toplamlar,n); }
@@ -321,16 +410,28 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         i=i+2;
         }
     }
+    eğer grafik>0 ve metin_uzunluk(hedef)>0 { kag_satir("tablo grafik ve kaydet ayri kullanilir"); ver 2; }
     eğer metin_uzunluk(hedef)>0 ve (sira>0 veya suz>0) { kag_satir("tablo formul konumu degisir"); ver 2; }
     eşleş csv_dosya(sis_argv(argv,1)) { hata(e)=>{kag_satir(e); ver 1;} tamam(t)=>{
         değişken sutunlar: tam32=dizi_boyut(t.en);
-        eğer sira>sutunlar veya suz>sutunlar { kag_satir("tablo gecersiz sutun"); ver 2; }
+        eğer sira>sutunlar veya suz>sutunlar veya grafik>sutunlar { kag_satir("tablo gecersiz sutun"); ver 2; }
         değişken secilen: CsvTablo=t;
-        eğer hesap veya metin_uzunluk(hedef)>0 {
+        eğer hesap veya grafik>0 veya metin_uzunluk(hedef)>0 {
             eşleş csv_duz(t) { hata(e)=>{kag_satir(e); ver 1;} tamam(v)=>{ secilen=v; } }
         }
         eğer suz>0 { secilen=csv_suz(secilen,suz-1,aranacak); }
         eğer sira>0 { csv_sirala(secilen,sira-1); }
+        eğer grafik>0 {
+            eşleş ctg_veri(secilen,grafik-1) {
+                hata(e)=>{ kag_satir(e); ver 1; }
+                tamam(g)=>{
+                    eşleş ctg_goster(g,grafik) {
+                        hata(e)=>{ kag_satir(e); ver 1; }
+                        tamam(v)=>{ ver 0; }
+                    }
+                }
+            }
+        }
         değişken sonuclar: Dizi<tam64> = [];
         için n: toplamlar {
             eğer n>sutunlar { kag_satir("tablo gecersiz sutun"); ver 2; }

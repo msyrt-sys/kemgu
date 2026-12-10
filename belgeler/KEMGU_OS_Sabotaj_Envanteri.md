@@ -586,3 +586,4 @@ ardından geri alındı. Komutlar ve ölçümler
 | Ek 1 | PNG genişliği bir artırıldı | İki Pillow kâhini FAT32 çıktısını reddetti. |
 | Ek 2 | Yakalama seçimleri birinci gruba sabitlendi | İki GNU sed kâhini değişmiş metni reddetti. |
 | Ek 3 | İz adet artışı devre dışı bırakıldı | İki kâhin 37 ABI sorgusuna karşı 1 gördü. |
+| Ek 4 | Negatif sütunun rengi pozitif renge çevrildi | İki GOP kâhini negatif piksel alanını bulamadı. |

@@ -337,3 +337,12 @@ kendilerine ait çalışma dizinleri ve yerel ağ uçları kullanır.
   ve bir çıkış çağrısı iki derleyiciyle ölçüldü. Sayaç artışı
   kaldırılınca 37 yerine 1 okundu. Kayıtlar `build/d34-ek3-qemu.log`,
   `build/d34-ek3-smp.log` ve `build/d34-ek3-hazir-sabotaj.log`.
+
+## Ek 4. Hesap tablosu sütun grafiği
+
+- `tablo --grafik N` hesaplanan sütunu pencerede çizer. İki QEMU
+  konuğunda pozitif, negatif ve formüllü sütunların yükseklikleri
+  ayrı gözlendi. Geçersiz sütun reddedildi.
+- Negatif sütun rengi değiştirildiğinde iki piksel kâhini de
+  negatif alanı kaybetti. Kayıtlar `build/d34-ek4-qemu.log` ve
+  `build/d34-ek4-hazir-sabotaj.log`.

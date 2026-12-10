@@ -1947,6 +1947,15 @@ siyah arka planla kaydedilir.
 resim kaydet png /ev/veri/ham.bmp /diskler/usb0p2/bmp.png
 ```
 
+`tablo --grafik` sayısal bir sütunun en çok 12 satırını
+hesaplayıp sütun grafiği olarak açar. Artı ve eksi değerler
+ortak sıfır çizgisinden uzanır. Esc veya Q pencereyi kapatır.
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_grafik_kahin.py -->
+```text
+tablo /ev/veri/grafik.csv --grafik 2
+```
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -1960,7 +1969,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
 | `kelime_avi` | kelime_avi [tohum] harf ızgarasını açar. Oklar gezinir, boşluk iki ucu seçer, Esc çıkar. |
-| `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. |
+| `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. --grafik N sütun grafiğini açar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
 | `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
