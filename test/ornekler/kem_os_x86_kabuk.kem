@@ -3239,6 +3239,8 @@ küresel değişken ag_tcp_yazilan: tam64 = 0;
 küresel değişken ag_tcp_veri_hatasi: tam64 = 0;
 küresel değişken ag_tcp_kim: tam64 = 0;
 küresel değişken ag_tcp_olcek: tam32 = 2;
+küresel değişken ag_tcp_nagle: mantıksal = doğru;
+küresel değişken ag_tcp_gecikmeli: mantıksal = doğru;
 küresel değişken ag_tcp_dinleyen_uyg: tam32 = 1;
 küresel değişken ag_tcp_canli_ms: tam64 = 0;
 küresel değişken ag_tcp_yoklama: tam64 = 0;
@@ -3289,7 +3291,7 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 ag_dizi_baslik(k+512,k+1024,al_boyu,4);
                 ag_tcp_kim=ag_tcp_kim+1;
                 değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
-                b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=doğru; b.nagle=doğru; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
+                b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
                 değişken p: *TcpBag = k olarak *TcpBag; *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
                 kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
@@ -3583,6 +3585,10 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eğer bm_esit(arg,"tcp profil") { ag_profil_acik=doğru; ekran_cift_yaz("TCP PROFIL"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp 64m") { ag_tcp_hedef_boy=67108864; ag_tcp_tek_yon=doğru; ekran_cift_yaz("TCP 67108864"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp olcek kapat") { ag_tcp_olcek= -1; ekran_cift_yaz("TCP olcek kapali"); ver tamam(doğru); }
+        eğer bm_esit(arg,"tcp nagle ac") { ag_tcp_nagle=doğru; ekran_cift_yaz("TCP nagle acik"); ver tamam(doğru); }
+        eğer bm_esit(arg,"tcp nagle kapat") { ag_tcp_nagle=yanlış; ekran_cift_yaz("TCP nagle kapali"); ver tamam(doğru); }
+        eğer bm_esit(arg,"tcp gecikmeli ac") { ag_tcp_gecikmeli=doğru; ekran_cift_yaz("TCP gecikmeli acik"); ver tamam(doğru); }
+        eğer bm_esit(arg,"tcp gecikmeli kapat") { ag_tcp_gecikmeli=yanlış; ekran_cift_yaz("TCP gecikmeli kapali"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp sessiz") { ag_tcp_dinle=9001; ag_tcp_dinleyen_uyg=3; ag_tcp_canli_ms=500; ekran_cift_yaz("TCP sessiz 9001"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp 4m") { ag_tcp_hedef_boy=4194304; ekran_cift_yaz("TCP 4194304"); ver tamam(doğru); }
         eğer bm_esit(arg,"tcp dinle 32") {
@@ -3623,7 +3629,7 @@ işlev ag_tcp_komut(arg: metin) -> sonuç<mantıksal,metin> {
             eğer ag_tcp_baglanti_yaz((yuva-1) olarak tam32) { ver tamam(doğru); }
             ver hata("TCP baglanti yok");
         }
-        ver hata("ag tcp dinle/bagla/durum/liste/<yuva>");
+        ver hata("ag tcp dinle/bagla/durum/liste/<yuva>/nagle/gecikmeli");
     }
 }
 

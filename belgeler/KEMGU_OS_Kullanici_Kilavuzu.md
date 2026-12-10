@@ -342,6 +342,20 @@ kapandıktan sonra başka bir bağlantıya atanabilir.
 ag tcp liste
 ag tcp 1
 ```
+
+x86'da Nagle, uçuşta veri varken küçük yazmaları birleştirir.
+Gecikmeli ACK, iki veri kesitini tek onayla karşılayabilir.
+İki ayar varsayılan olarak açıktır. Aşağıdaki ayarlar yeni
+bağlantılara uygulanır.
+
+<!-- dalga32-kapi: tests/qemu/dalga32_tcp_kucuk_kahin.py -->
+```text
+ag tcp nagle kapat
+ag tcp nagle ac
+ag tcp gecikmeli kapat
+ag tcp gecikmeli ac
+```
+
 `indir` bir HTTP yanıtını dosyaya kaydeder. Sabit uzunluklu
 ve parça kodlamalı yanıtlar, yönlendirmeler ve zaman aşımı
 istemci kapısında sınanır.
@@ -1529,7 +1543,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini DNS ile çözer. |

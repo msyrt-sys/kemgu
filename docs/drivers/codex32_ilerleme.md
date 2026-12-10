@@ -443,3 +443,20 @@ dizin görülmedi. Öz derleyicinin x86 kabuk ölçümü 359.800
 ve 359.940 KiB idi. Ham kayıtlar `build/d32-son18-{1,2}.log`,
 raporlar `build/d32-son18-{1,2}-rapor.txt` ve zaman çizelgeleri
 `build/d32-son18-{1,2}-zaman.tsv`.
+
+## Ek 1. Nagle ve gecikmeli ACK
+
+x86 `ag tcp nagle ac/kapat` ve `ag tcp gecikmeli ac/kapat`
+yeni bağlantıların kipini bağımsız ayarlıyor. Varsayılan iki
+kip de açık. İki derleyicinin QEMU pcap kayıtlarında sekiz
+bir baytlık yazma ölçüldü. Nagle, yankı veri paketlerini
+8'den 2'ye indirdi. Sessiz alıcıda gecikmeli ACK, saf
+onayları 8'den 4'e indirdi. Gövde her kipte aynıydı.
+
+Nagle kapatma yok sayılınca iki kâhin ikinci küçük yankıyı
+beklediği yerde boş ACK gördü. Gecikmeli ACK zorla
+kapatılınca iki kâhin erken onayı yakaladı. Kaynak geri
+alındığında iki tur yeniden geçti. Derleme kapısı öz
+derleyicide 359.808 KiB ölçtü. Kayıtlar
+`build/d32-ek1-qemu-son.log`, `build/d32-ek1-sabotaj.log`
+ve `build/d32-ek1-olcum-son.log`.
