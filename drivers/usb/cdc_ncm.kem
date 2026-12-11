@@ -1,0 +1,89 @@
+// CDC NCM 1.0 işlev tanımı ve CRC'siz, tek tabloluk 16 bit NTB.
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, imza_esit };
+kullan drivers::usb::tanim::{ usb_yapilandirma_coz };
+
+genel yapı NcmTanim {
+    genel denetim: tam32; genel veri: tam32; genel alternatif: tam32;
+    genel surum: tam32; genel yetenek: tam32; genel giris: tam32; genel cikis: tam32;
+}
+genel yapı NcmDatagram { genel konum: tam32; genel boy: tam32; }
+genel yapı NcmNtb { genel sira: tam32; genel datagramlar: Dizi<NcmDatagram>; }
+
+genel işlev ncm_tanim_coz(b: Dizi<dtam8>) -> sonuç<NcmTanim,metin> {
+    eşleş usb_yapilandirma_coz(b) {
+        hata(e) => { ver hata(e); }
+        tamam(y) => {
+            değişken t: NcmTanim = NcmTanim {denetim:-1,veri:-1,alternatif:-1,surum:0,yetenek:0,giris:0,cikis:0};
+            değişken i: tam32=9; değişken toplam: tam32=oku_le16(b,2);
+            değişken secili: mantıksal=yanlış;
+            iken i<toplam {
+                değişken n: tam32=oku_u8(b,i);
+                değişken tur: tam32=oku_u8(b,i+1);
+                eğer tur==4 {
+                    secili=oku_u8(b,i+3)==0 ve oku_u8(b,i+5)==2 ve oku_u8(b,i+6)==13 ve oku_u8(b,i+7)==0;
+                    eğer secili {
+                        eğer t.denetim>=0 { ver hata("NCM yinelenen denetim arayuzu"); }
+                        t.denetim=oku_u8(b,i+2);
+                    }
+                } değilse eğer secili ve tur==36 {
+                    eğer n<3 { ver hata("NCM islev tanimi"); }
+                    değişken alt: tam32=oku_u8(b,i+2);
+                    eğer alt==6 {
+                        eğer n!=5 veya t.veri>=0 veya oku_u8(b,i+3)!=t.denetim { ver hata("NCM Union"); }
+                        t.veri=oku_u8(b,i+4);
+                    } değilse eğer alt==26 {
+                        eğer n!=6 veya t.surum!=0 veya oku_le16(b,i+3)<256 { ver hata("NCM islev surumu"); }
+                        t.surum=oku_le16(b,i+3); t.yetenek=oku_u8(b,i+5);
+                    }
+                }
+                i=i+n;
+            }
+            eğer t.veri<0 veya t.veri==t.denetim veya t.surum==0 { ver hata("NCM tanimlari eksik"); }
+            için a: y.arayuzlar {
+                eğer a.no==t.veri ve a.sinif==10 ve a.protokol==1 ve a.uc_sayisi==2 {
+                    eğer t.alternatif>=0 { ver hata("NCM yinelenen veri yolu"); }
+                    t.alternatif=a.alternatif;
+                }
+            }
+            için u: y.uclar {
+                eğer u.arayuz==t.veri ve u.alternatif==t.alternatif ve u.tur==2 {
+                    eğer (u.adres&128)!=0 { t.giris=u.adres; } değilse { t.cikis=u.adres; }
+                }
+            }
+            eğer t.giris==0 veya t.cikis==0 { ver hata("NCM toplu uclari eksik"); }
+            ver tamam(t);
+        }
+    }
+}
+
+genel işlev ncm_ntb16_coz(b: Dizi<dtam8>) -> sonuç<NcmNtb,metin> {
+    eğer dizi_boyut(b)<12 veya değil imza_esit(b,0,"NCMH") veya oku_le16(b,4)!=12 { ver hata("NCM NTH16"); }
+    değişken toplam: tam32=oku_le16(b,8);
+    değişken ndp: tam32=oku_le16(b,10);
+    eğer toplam>dizi_boyut(b) veya ndp<12 veya ndp>toplam-12 veya ndp%4!=0 veya değil imza_esit(b,ndp,"NCM0") {
+        ver hata("NCM NDP16 konumu");
+    }
+    değişken tablo: tam32=oku_le16(b,ndp+4);
+    eğer tablo<12 veya tablo%4!=0 veya tablo>toplam-ndp veya tablo>140 veya oku_le16(b,ndp+6)!=0 {
+        ver hata("NCM NDP16 tablosu");
+    }
+    değişken ds: Dizi<NcmDatagram> = [];
+    değişken i: tam32=ndp+8; değişken son: tam32=ndp+tablo;
+    iken i<son {
+        değişken ofs: tam32=oku_le16(b,i);
+        değişken n: tam32=oku_le16(b,i+2);
+        eğer ofs==0 ve n==0 {
+            eğer i!=son-4 { ver hata("NCM erken son isareti"); }
+            ver tamam(NcmNtb {sira:oku_le16(b,6),datagramlar:ds});
+        }
+        eğer ofs<12 veya n<14 veya n>toplam-ofs veya (ofs<son ve ndp<ofs+n) {
+            ver hata("NCM datagram araligi");
+        }
+        için d: ds {
+            eğer ofs<d.konum+d.boy ve d.konum<ofs+n { ver hata("NCM cakisan datagram"); }
+        }
+        dizi_ekle(ds,NcmDatagram {konum:ofs,boy:n});
+        i=i+4;
+    }
+    ver hata("NCM son isareti eksik");
+}

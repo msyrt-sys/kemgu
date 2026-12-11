@@ -1,6 +1,13 @@
 // Intel 8254x. Başlatma yalnız MMIO istekleri üretir; DMA alanı çağırana aittir.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 genel sabit E1K_ADET: tam32 = 32;
+genel çıplak işlev e1k_link_mbps(durum: tam64) -> tam64 {
+    eğer (durum&2)==0 { ver 0; }
+    eğer (durum&128)!=0 { ver 1000; }
+    eğer (durum&64)!=0 { ver 100; }
+    ver 10;
+}
+genel çıplak işlev e1k_phy_bmsr_istek() -> tam64 { ver 0x08210000; }
 genel yapı E1kKurulum { genel model: tam32; genel sira: tam32; genel bekleme: tam32; dma: tam64; ctrl: tam64; genel mac: tam64; }
 genel işlev e1k_yeni(dma: tam64) -> E1kKurulum {
     ver E1kKurulum {model:1,sira:0,bekleme:0,dma:dma,ctrl:0,mac:0};

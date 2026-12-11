@@ -1,0 +1,15 @@
+kullan drivers::ag::ssh::{ ssh_paket, ssh_paket_yuku, ssh_kexinit, ssh_kex_uyumlu };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8 };
+
+işlev main() -> tam32 {
+    değişken cerez: Dizi<dtam8> = bayt_sifir(16);
+    değişken bas: Dizi<dtam8> = ssh_kexinit(cerez);
+    eğer değil ssh_kex_uyumlu(bas) { ver 1; }
+    değişken tel: Dizi<dtam8> = ssh_paket(bas,cerez);
+    eşleş ssh_paket_yuku(tel) { hata(e)=>{ver 2;} tamam(v)=>{eğer değil ssh_kex_uyumlu(v) { ver 3; }} }
+    yaz_u8(tel,4,3);
+    eşleş ssh_paket_yuku(tel) { hata(e)=>{} tamam(v)=>{ver 4;} }
+    yaz_u8(bas,17,255);
+    eğer ssh_kex_uyumlu(bas) { ver 5; }
+    ver 0;
+}

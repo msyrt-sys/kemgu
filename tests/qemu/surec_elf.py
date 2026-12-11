@@ -189,7 +189,7 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker):
         subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if Path(kaynak).stem == "paket":
+    if Path(kaynak).stem in {"paket", "ssh_kex"}:
         # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
         # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
         kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",

@@ -1,0 +1,18 @@
+# SSH anahtar değişimi
+
+`make -f tests/drivers/Makefile.drivers ssh_kex_elf` x86 kullanıcı ELF'ini
+`build/ssh-kex/ssh_kex.elf` yoluna yazar. Öz derleyici için
+`SSH_KEX_DERLEYICI=build/codegen` seçin. ELF'i KEMGU veri bölümündeki
+`bin` dizinine koyun.
+
+`ssh_kex` programı IPv4 adresi, TCP portu ve güvenilen Ed25519 açık
+anahtarının ham 32 baytını 64 onaltılık hane olarak alır. SSH-2
+sürümünü, `curve25519-sha256` anahtar değişimini ve sunucu imzasını
+doğrular. İmza doğruysa çıkış kodu sıfırdır. Program bu noktada akışı
+kapatır. Uygulama kapsamı `NEWKEYS` öncesindeki aktarımdır.
+
+`make -f tests/drivers/Makefile.drivers calistir_dalga36_ssh` paket
+sınırlarını ve iki QEMU konuğunu doğrular. Kâhin, seçilen geçici bir
+`127.0.0.1` portundan yerel OpenSSH sunucusuna tek bağlantı devreder.
+Kâhin iki bağlantı açar. Konuk ilk bağlantıdaki imzayı doğrular ve
+ikincide yanlış sabitlenmiş anahtarı reddeder.

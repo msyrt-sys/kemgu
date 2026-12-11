@@ -1,0 +1,26 @@
+// PS/2 ve HID tarafından ortak yayımlanan Set 1 olayını terminal baytlarına çevir.
+kullan drivers::ps2::klavye_tr::{ TusHamOlay };
+
+genel işlev terminal_tus_baytlari(o: TusHamOlay) -> metin {
+    eğer o.bas!=1 { ver ""; }
+    değişken un: tam32=o.unicode;
+    eğer (o.degistirici&14)==2 {
+        eğer un>=65 ve un<=90 { ver kod_metin(un-64); }
+        eğer un>=97 ve un<=122 { ver kod_metin(un-96); }
+    }
+    değişken son: metin="";
+    eşleş o.kod {
+        1=>{ ver kod_metin(27); } 14=>{ ver kod_metin(127); }
+        15=>{ ver kod_metin(9); } 28=>{ ver kod_metin(13); } 284=>{ ver kod_metin(13); }
+        328=>{ son="[A"; } 336=>{ son="[B"; } 333=>{ son="[C"; } 331=>{ son="[D"; }
+        327=>{ son="[H"; } 335=>{ son="[F"; } 329=>{ son="[5~"; } 337=>{ son="[6~"; }
+        338=>{ son="[2~"; } 339=>{ son="[3~"; }
+        59=>{ son="OP"; } 60=>{ son="OQ"; } 61=>{ son="OR"; } 62=>{ son="OS"; }
+        63=>{ son="[15~"; } 64=>{ son="[17~"; } 65=>{ son="[18~"; } 66=>{ son="[19~"; }
+        67=>{ son="[20~"; } 68=>{ son="[21~"; } 87=>{ son="[23~"; } 88=>{ son="[24~"; }
+        _=>{}
+    }
+    eğer metin_uzunluk(son)>0 { ver metin_birlestir(kod_metin(27),son); }
+    eğer un>0 { ver kod_metin(un); }
+    ver "";
+}

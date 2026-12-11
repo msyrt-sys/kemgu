@@ -544,10 +544,12 @@ küresel değişken kt_sonraki: tam64 = 0;
 // Planlayıcı her dilimden önce donanımı bir kez yoklar. CPU kullanan veya
 // uyuyan ön plan sürecinin Ctrl+C alabilmesi bir okuma çağrısına bağlı değildir.
 işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
-    eğer o.bas == 1 ve o.kod == 46 ve (o.degistirici&2) != 0 {
+    değişken terminal_ham: mantıksal=(b.olay_maskesi&4)!=0;
+    // Ctrl+Shift+C, ekrandaki uygulamanın kopyalama kısayoludur.
+    eğer değil terminal_ham ve o.bas == 1 ve o.kod == 46 ve (o.degistirici&15) == 2 {
         güvensiz { kt_kod=0; } ver 2;
     }
-    eğer o.bas==1 ve o.kod==44 ve (o.degistirici&2)!=0 {
+    eğer değil terminal_ham ve o.bas==1 ve o.kod==44 ve (o.degistirici&2)!=0 {
         // Ekranı devralmış uygulamalar Ctrl+Z'yi kendi kısayolları için kullanabilir.
         güvensiz {
             eğer ksv_ekran_sahibi==0 veya ksv_ekran_sahibi!=kxs_on_pid { kt_kod=0; ver 3; }
@@ -867,7 +869,9 @@ işlev ksv_fare_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
 }
 işlev ksv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: tam64) -> tam64 {
     güvensiz { eğer kxs_pid != kxs_on_pid { ver -13; } }
-    eğer maske < 1 veya maske > 3 veya ms < -1 veya ms > 60000 { ver -22; }
+    // 4. bit Ctrl+C/Z'nin çekirdek kısayolu yerine ham klavye olayı olmasını ister.
+    eğer maske < 1 veya maske > 7 veya ms < -1 veya ms > 60000 { ver -22; }
+    eğer (maske&4)!=0 ve (num!=66 veya (maske&1)==0) { ver -22; }
     değişken boy: tam64 = 56; değişken veri: tam64 = p+8;
     eğer num == 55 { boy=32; veri=p; } eğer num == 65 { boy=48; veri=p; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }

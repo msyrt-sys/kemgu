@@ -2,7 +2,7 @@ kullan drivers::ag::bayt::{ ag_y8, ag_y16, ag_y32, ag_b8 } olarak agbayt;
 kullan drivers::ortak::bayt::{ bayt_sifir };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_bagla, udp_yuva };
 kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
-kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_onek };
+kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_onek, dhcp_al };
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(512); değişken ad: Dizi<dtam8> = bayt_sifir(256);
     değişken w: Dizi<dtam8> = bayt_sifir(768);
@@ -22,5 +22,17 @@ işlev main() -> tam32 {
     s.durum=3; s.adres=1; s.dns=2; s.dns2=3; s.ntp=4; s.gecit=5; s.t1=5000; s.t2=8750; s.son=10000; s.tekrar=0;
     eğer dhcp_tick(&değişken s,4999)!=0 veya dhcp_tick(&değişken s,5000)!=3 veya s.durum!=4 { ver 9; }
     eğer dhcp_tick(&değişken s,8750)!=3 veya s.durum!=5 veya dhcp_tick(&değişken s,10000)!=1 veya s.adres!=0 { ver 10; }
-    eğer s.dns!=0 veya s.dns2!=0 veya s.ntp!=0 veya s.gecit!=0 { ver 11; } ver 0;
+    eğer s.dns!=0 veya s.dns2!=0 veya s.ntp!=0 veya s.gecit!=0 { ver 11; }
+    s=dhcp_yeni(4294967295); s.durum=3; s.t1=5000; s.t2=8750; s.son=10000;
+    eğer dhcp_tick(&değişken s,8800)!=3 veya s.durum!=5 veya s.xid!=0 { ver 12; }
+    eğer dhcp_tick(&değişken s,9800)!=3 veya s.xid!=0 { ver 13; }
+    s=dhcp_yeni(9);
+    eğer dhcp_istek(&s,b,0,2,1)!=300 { ver 14; }
+    // BOOTP REPLY, DHCP OFFER, sunucu 192.0.2.1; önce çoklu yayın adresi.
+    ag_y8(b,0,2); ag_y32(b,16,0xe0000001); ag_y8(b,242,2);
+    ag_y8(b,243,54); ag_y8(b,244,4); ag_y32(b,245,0xc0000201); ag_y8(b,249,255);
+    eğer dhcp_al(&değişken s,b,0,250,2,0)!=-1 veya s.durum!=1 veya s.sunucu!=0 { ver 15; }
+    ag_y32(b,16,0xc0000221);
+    eğer dhcp_al(&değişken s,b,0,250,2,0)!=2 veya s.durum!=2 veya s.adres!=0xc0000221 { ver 16; }
+    ver 0;
 }

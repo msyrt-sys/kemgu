@@ -1,6 +1,6 @@
 // Vektörler: python3 tools/codex/d5.py; ANSI VGA16 RGB paleti, ord ve UTF8 encode.
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_metin, konsol_satir };
-kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_bitir };
+kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_bitir, vt_fare_rapor, vt_yapistir, vt_girdi_sifirla };
 işlev csi(d: &değişken VtDurumu, k: &değişken Konsol, s: metin) {
     vt_bayt(d, k, 27); vt_bayt(d, k, 91); vt_metin(d, k, s);
 }
@@ -112,7 +112,77 @@ işlev test_cok_parametre() -> mantıksal {
     } }
 }
 
+işlev test_rgb() -> mantıksal {
+    eşleş konsol_yeni(12,4,7,0) { hata(e)=>{ver yanlış;} tamam(k0)=>{
+        değişken k: Konsol=k0; değişken d: VtDurumu=vt_yeni(7,0);
+        csi(&değişken d,&değişken k,"38;5;196;48;2;1;2;3m");
+        vt_metin(&değişken d,&değişken k,"A");
+        csi(&değişken d,&değişken k,"7m"); vt_metin(&değişken d,&değişken k,"B");
+        csi(&değişken d,&değişken k,"27;39;49m"); vt_metin(&değişken d,&değişken k,"C");
+        csi(&değişken d,&değişken k,"38;2;256;1;0m"); vt_metin(&değişken d,&değişken k,"D");
+        ver dizi_al(k.renkler,0)==0xff0000 ve dizi_al(k.arkalar,0)==0x010203 ve
+            dizi_al(k.renkler,1)==0x010203 ve dizi_al(k.arkalar,1)==0xff0000 ve
+            dizi_al(k.renkler,2)==7 ve dizi_al(k.arkalar,2)==0 ve dizi_al(k.renkler,3)==7;
+    } }
+}
+
+işlev test_bolge_ve_alternatif() -> mantıksal {
+    eşleş konsol_yeni(8,5,7,0) { hata(e)=>{ver yanlış;} tamam(k0)=>{
+        değişken k: Konsol=k0; değişken d: VtDurumu=vt_yeni(7,0);
+        değişken b: tam32=65;
+        iken b<=69 {
+            vt_bayt(&değişken d,&değişken k,b);
+            eğer b<69 { vt_bayt(&değişken d,&değişken k,13); vt_bayt(&değişken d,&değişken k,10); }
+            b=b+1;
+        }
+        csi(&değişken d,&değişken k,"2;4r"); csi(&değişken d,&değişken k,"4;1H");
+        vt_bayt(&değişken d,&değişken k,10);
+        eğer dizi_al(k.kodlar,0)!=65 veya dizi_al(k.kodlar,8)!=67 veya dizi_al(k.kodlar,16)!=68 veya
+            dizi_al(k.kodlar,24)!=32 veya dizi_al(k.kodlar,32)!=69 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1049h"); vt_metin(&değişken d,&değişken k,"ALT");
+        eğer dizi_al(k.kodlar,0)!=65 veya dizi_al(k.kodlar,1)!=76 veya k.y!=0 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1049h");
+        eğer dizi_al(k.kodlar,1)!=76 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1049l");
+        ver k.x==0 ve k.y==3 ve dizi_al(k.kodlar,0)==65 ve dizi_al(k.kodlar,1)==32 ve dizi_al(k.kodlar,32)==69;
+    } }
+}
+
+işlev test_baslik_tab_imlec() -> mantıksal {
+    eşleş konsol_yeni(12,4,7,0) { hata(e)=>{ver yanlış;} tamam(k0)=>{
+        değişken k: Konsol=k0; değişken d: VtDurumu=vt_yeni(7,0);
+        vt_metin(&değişken d,&değişken k,"ABCD");
+        csi(&değişken d,&değişken k,"1;2H"); vt_bayt(&değişken d,&değişken k,9);
+        eğer k.x!=8 veya dizi_al(k.kodlar,1)!=66 { ver yanlış; }
+        csi(&değişken d,&değişken k,"s"); csi(&değişken d,&değişken k,"3;1H"); csi(&değişken d,&değişken k,"u");
+        eğer k.x!=8 veya k.y!=0 { ver yanlış; }
+        vt_bayt(&değişken d,&değişken k,27); vt_metin(&değişken d,&değişken k,"]2;Ağaç İş");
+        vt_bayt(&değişken d,&değişken k,27); vt_bayt(&değişken d,&değişken k,92);
+        eğer değil metin_esit(d.baslik,"Ağaç İş") { ver yanlış; }
+        csi(&değişken d,&değişken k,"1K");
+        ver dizi_al(k.kodlar,0)==32 ve dizi_al(k.kodlar,3)==32;
+    } }
+}
+
+işlev test_girdi() -> mantıksal {
+    eşleş konsol_yeni(16,4,7,0) { hata(e)=>{ver yanlış;} tamam(k0)=>{
+        değişken k: Konsol=k0; değişken d: VtDurumu=vt_yeni(7,0);
+        csi(&değişken d,&değişken k,"?1000;1006;2004h");
+        değişken b: Dizi<dtam8> = vt_fare_rapor(&d,64,8,2,doğru);
+        değişken s: metin=vt_yapistir(&d,"pano");
+        eğer dizi_boyut(b)!=10 veya dizi_al(b,3)!=54 veya dizi_al(b,4)!=52 veya dizi_al(b,9)!=77 veya
+            metin_uzunluk(s)!=16 veya metin_bayt(s,0)!=27 veya metin_bayt(s,10)!=27 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1006;2004l");
+        b=vt_fare_rapor(&d,2,223,1,yanlış);
+        eğer dizi_boyut(b)!=6 veya dizi_al(b,3)!=35 veya ((dizi_al(b,4) olarak tam32)&255)!=255 veya
+            değil metin_esit(vt_yapistir(&d,"pano"),"pano") { ver yanlış; }
+        vt_girdi_sifirla(&değişken d);
+        ver dizi_boyut(vt_fare_rapor(&d,2,8,2,doğru))==0;
+    } }
+}
+
 işlev main() -> tam32 {
+    eğer değil test_girdi() { ver 15; }
     değişken h: tam32 = 0;
     eğer değil test_imlec() { yazdir_metin("BASARISIZ imlec"); h = h + 1; }
     eğer değil test_sinir() { yazdir_metin("BASARISIZ sinir"); h = h + 1; }
@@ -124,5 +194,8 @@ işlev main() -> tam32 {
     eğer değil test_bozuk_utf8() { yazdir_metin("BASARISIZ bozuk_utf8"); h = h + 1; }
     eğer değil test_yarim() { yazdir_metin("BASARISIZ yarim"); h = h + 1; }
     eğer değil test_cok_parametre() { yazdir_metin("BASARISIZ cok_parametre"); h = h + 1; }
+    eğer değil test_rgb() { yazdir_metin("BASARISIZ RGB"); h=h+1; }
+    eğer değil test_bolge_ve_alternatif() { yazdir_metin("BASARISIZ bolge ve alternatif"); h=h+1; }
+    eğer değil test_baslik_tab_imlec() { yazdir_metin("BASARISIZ baslik tab imlec"); h=h+1; }
     ver h;
 }

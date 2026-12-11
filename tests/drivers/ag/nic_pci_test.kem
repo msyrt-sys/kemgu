@@ -1,6 +1,6 @@
 kullan drivers::ag::arayuz::{ ag_pci_model };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
-kullan drivers::ag::e1000::{ igb_rx_boyu, igb_tx_sozcugu };
+kullan drivers::ag::e1000::{ igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
 işlev main() -> tam32 {
     eğer ag_pci_model(281641094)!=3 veya ag_pci_model(0)!=0 { ver 1; }
     eğer vnic_ozellik(65568,1)!=65568 veya vnic_ozellik(65568,2)>=0 veya vnic_ozellik(32,1)>=0 { ver 2; }
@@ -8,5 +8,10 @@ işlev main() -> tam32 {
     // 60 baytın ileri RX geri yazımı: uzunluk bit 32, DD/EOP bit 0/1.
     eğer igb_rx_boyu(257698037763)!=60 veya igb_rx_boyu(0)!=0 veya igb_rx_boyu(1)!=-1 { ver 4; }
     eğer igb_tx_sozcugu(60)!=4222125375225916 { ver 5; }
+    eğer ag_pci_model(0x153a8086)!=2 veya ag_pci_model(0x155a8086)!=2 veya ag_pci_model(0x15bd8086)!=2 { ver 6; }
+    eğer ag_pci_model(0x15338086)!=3 veya ag_pci_model(0x15398086)!=3 { ver 7; }
+    eğer ag_pci_model(0x15f38086)!=0 veya ag_pci_model(0x125c8086)!=0 veya ag_pci_model(0x153a10ec)!=0 { ver 8; }
+    eğer e1k_link_mbps(0x82)!=1000 veya e1k_link_mbps(0x42)!=100 veya e1k_link_mbps(2)!=10 veya e1k_link_mbps(0x80)!=0 { ver 9; }
+    eğer e1k_phy_bmsr_istek()!=(((1<<27)|(1<<21)|(1<<16)) olarak tam64) { ver 10; }
     ver 0;
 }

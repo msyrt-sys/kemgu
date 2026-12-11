@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 
 KOK = Path(__file__).resolve().parents[2]
-BOLUMLER = {31: 19, 33: 18, 34: 17, 35: 19}
+BOLUMLER = {31: 19, 33: 18, 34: 17, 35: 19, 36: 19}
+ILK_EK = {36: 0}
 
 
 def dogrula(envanter, ilerleme, *, dalga=31, bolum_sayisi=19):
@@ -16,7 +17,8 @@ def dogrula(envanter, ilerleme, *, dalga=31, bolum_sayisi=19):
     ek = [int(n) for tur, n in satirlar if tur]
     assert ana == list(range(1, bolum_sayisi + 1)), (f'Dalga {dalga} bölüm sırası', ana)
     ek_notlar = [int(n) for n in re.findall(r'^## Ek (\d+)\.', ilerleme, re.M)]
-    assert ek == ek_notlar == list(range(1, len(ek) + 1)), (f'Dalga {dalga} ek bölümleri', ek, ek_notlar)
+    ilk = ILK_EK.get(dalga, 1)
+    assert ek == ek_notlar == list(range(ilk, ilk + len(ek))), (f'Dalga {dalga} ek bölümleri', ek, ek_notlar)
     ara = re.findall(r'^## Ara tam takım (\d+)$', ilerleme, re.M)
     assert ara == ['5', '10', '15'], ('Zorunlu ara tam takımlar', ara)
     print(f'Dalga {dalga} envanteri doğrulandı, {len(ana)} bölüm ve {len(ek)} ek')

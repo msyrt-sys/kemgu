@@ -1,7 +1,7 @@
 # KEMGU-OS kullanıcı kılavuzu
 
-KEMGU-OS kabuğu x86_64 UEFI konuğunda ekrandan ve klavyeden,
-ARM64 konuğunda ise PL011 seri konsoldan kullanılır. Bu
+KEMGU-OS kabuğu x86_64 UEFI konuğunda ekran ve klavyeyle veya
+COM1 seri konsoluyla, ARM64 konuğunda PL011 seri konsoluyla kullanılır. Bu
 kılavuzdaki x86 örnekleri önyükleme USB'si olan test
 konuğunu esas alır. ARM örnekleri ayrı bölümde gösterilir.
 
@@ -19,6 +19,83 @@ kilavuz konular
 kilavuz ara pencere
 kilavuz ara --kok pencerelerden
 kilavuz konu yerel-ag-ve-http
+```
+
+## Seri konsol
+
+x86_64 UEFI açılışı COM1'de `KEMGU EFI` satırıyla başlar. Konsolu
+115200 baud, sekiz veri biti, eşlik kapalı, bir dur biti ve akış denetimi
+kapalı olarak açın. EFI Sistem Bölümü'ndeki `KEMGU/AYAR.TXT` dosyasında
+`seri_port` ondalık port adresini, `seri_hiz` baud hızını seçer. Örneğin
+COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
+Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
+temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->
+```text
+echo Ağaç İş
+cat /merhaba.txt
+```
+
+`yeniden` komutundan sonra yeni `KEMGU EFI` ve `KABUK_HAZIR` satırlarını
+bekleyin. Kablo, firmware ve zaman damgalı JSONL kayıt adımları ayrı
+kılavuzda yer alır. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_Seri_Dongu.md)
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_guc_qemu.py -->
+```text
+yeniden
+```
+
+`seri dosya` VFS'deki bir dosyayı yerleşik seri konsoldan, en fazla
+64 KiB olarak gönderir. Konak koşucusunun `--al` ve `--cikti` seçenekleri
+boyu, parça sırasını ve CRC32'yi denetledikten sonra dosyayı kaydeder.
+Aşağıdaki örnek daha önce kaydedilmiş bir donanım raporunu gönderir.
+Konak komutu ve aktarım biçimi [seri konsol kılavuzunda](../docs/drivers/dalga36_seri.md#seri-dosya-aktarımı).
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_seri_dosya_qemu.py -->
+```text
+seri dosya /diskler/sata0p2/donanim.txt
+```
+
+## Ağdan açılış
+
+UEFI PXE ve HTTP Boot aynı `BOOTX64.EFI` dosyasını yükler. PXE'de
+firmware DHCP'den sunucu ve dosya adını alır, dosyayı TFTP ile indirir.
+HTTP Boot'ta önyükleme adresi doğrudan EFI dosyasını gösterir. EFI
+dosyası çekirdek ELF'ini içerir. Açılıştan sonra seri istemde aşağıdaki
+komut kabuğun çalıştığını gösterir.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_ag_acilis_qemu.py -->
+```text
+echo agdan-acilis
+```
+
+`ag durum` çekirdeğin açılıştan sonraki DHCP kirasını gösterir. Ayrı
+kılavuz, imaj oluşturma ve test ağında sunucuyu çalıştırma adımlarını
+gösterir. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_Seri_Dongu.md)
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+```text
+ag durum
+```
+
+## Donanım raporu
+
+x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
+USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
+kipini ve varsa SMBIOS bilgilerini gösterir. Seri konsoldan da çalışır.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+```text
+donanim rapor
+```
+
+Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
+bölümün kökündeki `donanim.txt` dosyasına da yazar.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_donanim_qemu.py -->
+```text
+donanim rapor usb
 ```
 
 ## Diskler ve dosyalar
@@ -481,6 +558,21 @@ bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
 <!-- dalga34-kapi: tests/qemu/dalga34_arm_http_kahin.py -->
 ```text
 sunucu http /ev/VERI
+```
+
+### SSH anahtar değişimi
+
+`ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
+`curve25519-sha256` ile ortak sırrı hesaplar ve sunucunun Ed25519
+imzasını doğrular. Üçüncü argüman, doğrulanmış 32 baytlık sunucu açık
+anahtarının 64 onaltılık hanesidir. İmza denetiminden sonra TCP
+oturumu kapanır. Program RDSEED veya RDRAND destekli bir x86 işlemci
+ister. Derleme ve ölçüm adımları ayrı kılavuzda yer alır.
+[SSH anahtar değişimi](../docs/drivers/dalga36_ssh.md)
+
+<!-- dalga36-kapi: tests/drivers/ag/dalga36_ssh_qemu.py -->
+```text
+ssh_kex --yardim
 ```
 
 ## Yerel paket deposu
@@ -1404,18 +1496,38 @@ baslat masaustu
 echo masaustu-sonu
 ```
 
+### Terminal
+
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
 çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
-`echo` doğrudan çalışır. `calistir` bir ELF programı başlatır ve standart
-çıktısını çağıran pencereye getirir. Klavye odaktaki pencereye yazar.
-Terminal küçüldüğünde imlecin bulunduğu son satırlar görünür. Pencereyi
-tekrar büyütmek ekrana sığan geçmişi geri gösterir.
+`echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
+`calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
+pencerede işler. Klavye odaktaki pencereye yazar. Her pencere son 1.000
+satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
+ayrı bir kopyalama panosu kullanır.
+
+Çalışan program VT 1000 ve 1006 kiplerini açarsa terminal fare
+düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
+2004 kipini açtığında Ctrl+Shift+V ile yapıştırılan metin başlangıç
+ve bitiş dizileriyle çevrelenir. Program sona erince bu kipler sıfırlanır.
+
+PS/2 ve USB klavyelerde Türkçe Q kullanılır. AltGr ile `@ # { } [ ] \ | ~`
+yazılabilir. Penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
+Ctrl+L denetim baytı olarak iletilir. Ok tuşları, Home, End, Page Up,
+Page Down ve F1–F12 standart terminal dizilerini gönderir. Program
+çalışırken Ctrl+Shift+Esc masaüstünden çıkış kısayoludur.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu terminal
 cd /diskler
 pwd
+```
+
+<!-- dalga36-kapi: tests/qemu/dalga36_terminal_kahin.py -->
+```text
+ls /diskler
 ```
 
 ### Şifreli bölümü açma
@@ -2276,7 +2388,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
+| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
@@ -2286,9 +2398,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
 | `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
-| `yenidenbaslat` | yenidenbaslat diskleri eşitler ve sistemi yeniden başlatır. |
+| `yenidenbaslat` | yenidenbaslat ve yeniden diskleri eşitler ve sistemi yeniden başlatır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim aygıtları listeler. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
@@ -2308,7 +2420,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını, ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını gösterir. x86 ag phy Intel bağlantı durumunu, hızı ve çift yönlülüğü bildirir. ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |

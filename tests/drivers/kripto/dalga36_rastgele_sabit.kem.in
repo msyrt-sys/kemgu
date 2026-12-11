@@ -1,0 +1,22 @@
+işlev k36_rastgele_dene(aygit: RastgeleAygit,n: tam32,ad: metin) {
+    değişken d: RastgeleAygit=aygit;
+    eşleş rastgele_aygit_oku(&değişken d,n) {
+        hata(e)=>{
+            k36_cikti(metin_birlestir(ad,metin_birlestir(" RED ",e)));
+            eşleş rastgele_aygit_oku(&değişken d,1) {
+                hata(h)=>{ k36_cikti(metin_birlestir(ad,metin_birlestir(" KILIT ",h))); }
+                tamam(x)=>{ k36_cikti("RNG KILIT HATA"); }
+            }
+        }
+        tamam(x)=>{ k36_baytlar(ad,x); }
+    }
+}
+işlev k36_rastgele_sabit() {
+    değişken tohum: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    değişken i: tam32=0;
+    iken i<32 { dizi_ekle(tohum,sabitsüre_olustur(i olarak dtam8)); i=i+1; }
+    eşleş rastgele_aygit_ac(tohum,sha256_bayt,chacha20_blok) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/BILINEN"); } }
+    eşleş rastgele_aygit_ac(k36_bos8(),sha256_bayt,chacha20_blok) {
+        hata(e)=>{ k36_cikti("RNG/KISA RED"); } tamam(d)=>{ k36_cikti("RNG/KISA HATA"); }
+    }
+}

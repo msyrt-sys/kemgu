@@ -77,6 +77,8 @@ küresel değişken be_bagli: tam64=0;
 küresel değişken be_kok: tam32=0;
 küresel değişken bh_kok_bekliyor: tam32=0;
 küresel değişken be_paket: tam32=0;
+küresel değişken be_rndis: mantıksal=yanlış;
+küresel değişken be_alim_boy: tam64=1536;
 küresel değişken be_zlp: mantıksal=yanlış;
 küresel değişken bs_kayit: tam64=0;
 çıplak işlev bh_toplu_iste(zil: tam64,r: tam64,boy: tam64) {
@@ -96,12 +98,14 @@ küresel değişken bs_kayit: tam64=0;
 }
 çıplak işlev be_baslat(a: XhciAygit,zil: tam64) {
     be_zil=zil; be_kayit=a.dma+12288; be_zlp=yanlış; be_bagli=0; be_paket=a.ecm.paket;
+    be_rndis=a.ecm.rndis; be_alim_boy=1536;
+    eğer be_rndis { be_bagli=1; be_alim_boy=1600; }
     eğer a.derinlik==0 { be_kok=a.port; }
     memset(be_kayit olarak *tam8,0,192);
     be_uc(be_kayit,a,a.ecm.cikis,0,67584);
     be_uc(be_kayit+64,a,a.ecm.giris,64,65536);
     be_uc(be_kayit+128,a,a.ecm.bildirim,128,69632);
-    be_iste(be_kayit+64,1536); be_iste(be_kayit+128,16);
+    be_iste(be_kayit+64,be_alim_boy); be_iste(be_kayit+128,16);
 }
 çıplak işlev bh_toplu_tuket(r: tam64,trb: tam64,kim: tam64,durum: tam64) -> mantıksal {
     eğer kem_mmio_oku64(r)!=1 veya kem_mmio_oku64(r+8)!=trb veya kem_mmio_oku64(r+16)!=kim { ver yanlış; }

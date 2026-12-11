@@ -1,15 +1,65 @@
-// Sınırlı ANSI CSI ve UTF-8 akışı; bilinmeyen diziler ekran yazısı olmaz.
-kullan drivers::ekran::konsol::{ Konsol, konsol_kod, konsol_imlec, konsol_alan_sil };
-kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+// VT100/ANSI ve UTF-8 akışı; bilinmeyen diziler ekran yazısı olmaz.
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_imlece_yaz, konsol_imlec, konsol_alan_sil, konsol_kaydir_bolge, konsol_tumu_kirli, konsol_degistir };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel yapı VtDurumu {
     kip: tam32; genel parametreler: Dizi<tam32>; sayi: tam32; ozel: mantıksal;
     genel utf8: Dizi<dtam8>; beklenen: tam32; varsayilan_on: tam32; varsayilan_arka: tam32;
     on_indeks: tam32; arka_indeks: tam32; kalin: mantıksal;
+    on_rgb: tam32; arka_rgb: tam32; ters: mantıksal;
+    ust: tam32; alt: tam32; sakli_x: tam32; sakli_y: tam32; sar: mantıksal;
+    ana: seçimlik<Konsol>; ana_ust: tam32; ana_alt: tam32; ana_sar: mantıksal;
+    osc: Dizi<dtam8>; osc_baslik: mantıksal; genel baslik: metin;
+    genel fare_izle: mantıksal; fare_sgr: mantıksal; parantezli: mantıksal;
 }
 genel işlev vt_yeni(on: tam32, arka: tam32) -> VtDurumu {
     değişken p: Dizi<tam32> = []; değişken u: Dizi<dtam8> = [];
     ver VtDurumu { kip: 0, parametreler: p, sayi: 0, ozel: yanlış, utf8: u, beklenen: 0,
-        varsayilan_on: on, varsayilan_arka: arka, on_indeks: -1, arka_indeks: -1, kalin: yanlış };
+        varsayilan_on: on, varsayilan_arka: arka, on_indeks: -1, arka_indeks: -1, kalin: yanlış,
+        on_rgb:-1,arka_rgb:-1,ters:yanlış,ust:0,alt:-1,sakli_x:0,sakli_y:0,sar:yanlış,
+        ana:hiç,ana_ust:0,ana_alt:-1,ana_sar:yanlış,osc:[],osc_baslik:yanlış,baslik:"",
+        fare_izle:yanlış,fare_sgr:yanlış,parantezli:yanlış };
+}
+
+genel işlev vt_girdi_sifirla(d: &değişken VtDurumu) {
+    d.fare_izle=yanlış; d.fare_sgr=yanlış; d.parantezli=yanlış;
+}
+
+// 1000 düğme kenarlarını, 1006 SGR koordinat kodlamasını seçer.
+genel işlev vt_fare_rapor(d: &VtDurumu, kod: tam32, x: tam32, y: tam32, basildi: mantıksal) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    eğer değil d.fare_izle veya x<1 veya y<1 veya kod<0 veya (kod>2 ve kod!=64 ve kod!=65) { ver b; }
+    eğer değil basildi ve kod>=64 { ver b; }
+    eğer değil d.fare_sgr ve (x>223 veya y>223) { ver b; }
+    dizi_ekle(b,27 olarak dtam8); dizi_ekle(b,91 olarak dtam8);
+    eğer d.fare_sgr {
+        değişken bitis: metin="m"; eğer basildi { bitis="M"; }
+        değişken alan: metin=metin_birlestir("<",tam_metin(kod olarak tam64));
+        alan=metin_birlestir(metin_birlestir(alan,";"),tam_metin(x olarak tam64));
+        alan=metin_birlestir(metin_birlestir(alan,";"),tam_metin(y olarak tam64));
+        alan=metin_birlestir(alan,bitis);
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(alan) { dizi_ekle(b,(metin_bayt(alan,i) olarak tam32) olarak dtam8); i=i+1; }
+    } değilse {
+        değişken dugme: tam32=kod; eğer değil basildi { dugme=3; }
+        dizi_ekle(b,77 olarak dtam8); dizi_ekle(b,(dugme+32) olarak dtam8);
+        dizi_ekle(b,(x+32) olarak dtam8); dizi_ekle(b,(y+32) olarak dtam8);
+    }
+    ver b;
+}
+
+genel işlev vt_yapistir(d: &VtDurumu, s: metin) -> metin {
+    eğer değil d.parantezli veya metin_uzunluk(s)==0 { ver s; }
+    değişken esc: metin=kod_metin(27);
+    değişken bas: metin=metin_birlestir(esc,"[200~");
+    değişken son: metin=metin_birlestir(esc,"[201~");
+    ver metin_birlestir(metin_birlestir(bas,s),son);
+}
+işlev kutup(v: tam32) -> tam32 { eğer v==0 { ver 0; } ver 55+40*v; }
+işlev palet256(i: tam32) -> tam32 {
+    eğer i<16 { ver palet(i); }
+    eğer i>=232 { ver (8+(i-232)*10)*65793; }
+    değişken n: tam32=i-16;
+    ver (kutup(n/36)<<16)|(kutup((n/6)%6)<<8)|kutup(n%6);
 }
 işlev palet(i: tam32) -> tam32 {
     değişken renkler: Dizi<tam32> = [0, 11141120, 43520, 11162880, 170, 11141290, 43690, 11184810,
@@ -23,55 +73,165 @@ işlev renk_yenile(d: &değişken VtDurumu, k: &değişken Konsol) {
         eğer on < 0 { on = 7; }
         eğer on < 8 { on = on + 8; }
     }
-    eğer on >= 0 { k.on = palet(on); }
-    eğer d.arka_indeks >= 0 { k.arka = palet(d.arka_indeks); }
+    eğer on >= 0 { k.on = palet256(on); }
+    eğer d.arka_indeks >= 0 { k.arka = palet256(d.arka_indeks); }
+    eğer d.on_rgb>=0 { k.on=d.on_rgb; }
+    eğer d.arka_rgb>=0 { k.arka=d.arka_rgb; }
+    eğer d.ters { değişken renk: tam32=k.on; k.on=k.arka; k.arka=renk; }
+}
+işlev sgr_uygula(d: &değişken VtDurumu,k: &değişken Konsol) {
+    değişken i: tam32=0;
+    değişken n: tam32=dizi_boyut(d.parametreler);
+    iken i<n {
+        değişken p: tam32=dizi_al(d.parametreler,i); i=i+1;
+        eğer p==0 { d.on_indeks=-1; d.arka_indeks=-1; d.on_rgb=-1; d.arka_rgb=-1; d.kalin=yanlış; d.ters=yanlış; }
+        değilse eğer p==1 { d.kalin=doğru; } değilse eğer p==22 { d.kalin=yanlış; }
+        değilse eğer p==7 { d.ters=doğru; } değilse eğer p==27 { d.ters=yanlış; }
+        değilse eğer p==39 { d.on_indeks=-1; d.on_rgb=-1; }
+        değilse eğer p==49 { d.arka_indeks=-1; d.arka_rgb=-1; }
+        değilse eğer p>=30 ve p<=37 { d.on_indeks=p-30; d.on_rgb=-1; }
+        değilse eğer p>=40 ve p<=47 { d.arka_indeks=p-40; d.arka_rgb=-1; }
+        değilse eğer p>=90 ve p<=97 { d.on_indeks=p-82; d.on_rgb=-1; }
+        değilse eğer p>=100 ve p<=107 { d.arka_indeks=p-92; d.arka_rgb=-1; }
+        değilse eğer p==38 veya p==48 {
+            eğer i>=n { i=n; }
+            değilse {
+                değişken kip: tam32=dizi_al(d.parametreler,i); i=i+1;
+                eğer kip==5 ve i<n {
+                    değişken renk: tam32=dizi_al(d.parametreler,i); i=i+1;
+                    eğer renk<=255 {
+                        eğer p==38 { d.on_rgb=palet256(renk); }
+                        değilse { d.arka_rgb=palet256(renk); }
+                    }
+                } değilse eğer kip==2 ve i+2<n {
+                    değişken r: tam32=dizi_al(d.parametreler,i);
+                    değişken g: tam32=dizi_al(d.parametreler,i+1);
+                    değişken b: tam32=dizi_al(d.parametreler,i+2); i=i+3;
+                    eğer r<=255 ve g<=255 ve b<=255 {
+                        değişken renk: tam32=(r<<16)|(g<<8)|b;
+                        eğer p==38 { d.on_rgb=renk; } değilse { d.arka_rgb=renk; }
+                    }
+                } değilse { i=n; }
+            }
+        }
+    }
+    renk_yenile(d,k);
+}
+işlev vt_alternatif(d: &değişken VtDurumu,k: &değişken Konsol,ac: mantıksal) {
+    eşleş d.ana {
+        hiç=>{ eğer ac {
+            eşleş konsol_yeni(k.sutunlar,k.satirlar,k.on,k.arka) { hata(e)=>{} tamam(y)=>{
+                d.ana=değer(*k); d.ana_ust=d.ust; d.ana_alt=d.alt; d.ana_sar=d.sar;
+                konsol_degistir(k,y); d.ust=0; d.alt=-1; d.sar=yanlış;
+            } }
+        } }
+        değer(ana)=>{ eğer değil ac {
+            konsol_degistir(k,ana); d.ana=hiç; d.ust=d.ana_ust; d.alt=d.ana_alt; d.sar=d.ana_sar;
+            renk_yenile(d,k); konsol_tumu_kirli(k);
+        } }
+    }
 }
 işlev parametre(p: Dizi<tam32>, i: tam32, varsayilan: tam32) -> tam32 {
     eğer i >= dizi_boyut(p) { ver varsayilan; }
     değişken v: tam32 = dizi_al(p, i); eğer v == 0 { ver varsayilan; } ver v;
 }
 işlev csi_uygula(d: &değişken VtDurumu, k: &değişken Konsol, son: tam32) {
-    eğer d.ozel { ver; }
+    eğer d.ozel {
+        eğer son==104 veya son==108 {
+            değişken ac: mantıksal=son==104;
+            için p: d.parametreler {
+                eğer p==1049 { vt_alternatif(d,k,ac); }
+                değilse eğer p==1000 { d.fare_izle=ac; }
+                değilse eğer p==1006 { d.fare_sgr=ac; }
+                değilse eğer p==2004 { d.parantezli=ac; }
+            }
+        }
+        ver;
+    }
+    eğer son==109 { sgr_uygula(d,k); ver; }
     değişken n: tam32 = parametre(d.parametreler, 0, 1);
+    d.sar=yanlış;
     eğer son == 65 { konsol_imlec(k, k.x, k.y - n); }
     değilse eğer son == 66 { konsol_imlec(k, k.x, k.y + n); }
     değilse eğer son == 67 { konsol_imlec(k, k.x + n, k.y); }
     değilse eğer son == 68 { konsol_imlec(k, k.x - n, k.y); }
-    değilse eğer son == 72 { konsol_imlec(k, parametre(d.parametreler, 1, 1) - 1, n - 1); }
+    değilse eğer son == 72 veya son==102 { konsol_imlec(k, parametre(d.parametreler, 1, 1) - 1, n - 1); }
+    değilse eğer son==115 { d.sakli_x=k.x; d.sakli_y=k.y; }
+    değilse eğer son==117 { konsol_imlec(k,d.sakli_x,d.sakli_y); }
+    değilse eğer son==114 {
+        değişken alt: tam32=parametre(d.parametreler,1,k.satirlar);
+        eğer n<alt ve alt<=k.satirlar { d.ust=n-1; d.alt=alt-1; konsol_imlec(k,0,0); }
+    }
     değilse eğer son == 74 {
-        eğer parametre(d.parametreler, 0, 0) == 2 { konsol_alan_sil(k, 0, k.sutunlar * k.satirlar); }
+        değişken kip: tam32=parametre(d.parametreler,0,0);
+        değişken bas: tam32=k.y*k.sutunlar+k.x;
+        değişken toplam: tam32=k.sutunlar*k.satirlar;
+        eğer kip==0 { konsol_alan_sil(k,bas,toplam-bas); }
+        değilse eğer kip==1 { konsol_alan_sil(k,0,bas+1); }
+        değilse eğer kip==2 { konsol_alan_sil(k,0,toplam); }
     } değilse eğer son == 75 {
-        eğer parametre(d.parametreler, 0, 0) == 0 { konsol_alan_sil(k, k.y * k.sutunlar + k.x, k.sutunlar - k.x); }
-    } değilse eğer son == 109 {
-        değişken i: tam32 = 0;
-        iken i < dizi_boyut(d.parametreler) {
-            değişken p: tam32 = dizi_al(d.parametreler, i);
-            eğer p == 0 { d.on_indeks = -1; d.arka_indeks = -1; d.kalin = yanlış; }
-            değilse eğer p == 1 { d.kalin = doğru; }
-            değilse eğer p >= 30 ve p <= 37 { d.on_indeks = p - 30; }
-            değilse eğer p >= 40 ve p <= 47 { d.arka_indeks = p - 40; }
-            değilse eğer p >= 90 ve p <= 97 { d.on_indeks = p - 90 + 8; }
-            i = i + 1;
-        }
-        renk_yenile(d, k);
+        değişken kip: tam32=parametre(d.parametreler,0,0);
+        değişken bas: tam32=k.y*k.sutunlar;
+        eğer kip==0 { konsol_alan_sil(k,bas+k.x,k.sutunlar-k.x); }
+        değilse eğer kip==1 { konsol_alan_sil(k,bas,k.x+1); }
+        değilse eğer kip==2 { konsol_alan_sil(k,bas,k.sutunlar); }
     }
 }
+işlev vt_asagi(d: &değişken VtDurumu,k: &değişken Konsol) {
+    değişken alt: tam32=d.alt; eğer alt<0 { alt=k.satirlar-1; }
+    eğer k.y==alt ve k.y>=d.ust { konsol_kaydir_bolge(k,d.ust,alt); }
+    değilse { konsol_imlec(k,k.x,k.y+1); }
+    d.sar=yanlış;
+}
+işlev vt_kod(d: &değişken VtDurumu,k: &değişken Konsol,b: tam32) {
+    eğer b==10 veya b==11 veya b==12 { vt_asagi(d,k); ver; }
+    eğer b==13 veya b==9 veya b==8 {
+        değişken x: tam32=0;
+        eğer b==9 { x=(k.x/8+1)*8; }
+        eğer b==8 { x=k.x-1; }
+        konsol_imlec(k,x,k.y); d.sar=yanlış; ver;
+    }
+    eğer b<32 veya b==127 { ver; }
+    eğer d.sar { vt_asagi(d,k); konsol_imlec(k,0,k.y); }
+    konsol_imlece_yaz(k,b);
+    eğer k.x==k.sutunlar-1 { d.sar=doğru; }
+    değilse { k.x=k.x+1; }
+}
+işlev vt_osc_bitir(d: &değişken VtDurumu) {
+    eğer d.osc_baslik ve dizi_boyut(d.osc)>=2 ve dizi_al(d.osc,1)==(59 olarak dtam8) {
+        değişken c: tam32=dizi_al(d.osc,0) olarak tam32;
+        eğer c==48 veya c==50 {
+            d.baslik=utf8_kodla(utf8_bayt_coz(d.osc,2,dizi_boyut(d.osc)-2));
+        }
+    }
+    d.kip=0;
+}
 işlev utf8_bosalt(d: &değişken VtDurumu, k: &değişken Konsol) {
+    eğer dizi_boyut(d.utf8)==0 { ver; }
     değişken kodlar: Dizi<tam32> = utf8_bayt_coz(d.utf8, 0, dizi_boyut(d.utf8));
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(kodlar) { konsol_kod(k, dizi_al(kodlar, i)); i = i + 1; }
+    iken i < dizi_boyut(kodlar) { vt_kod(d,k,dizi_al(kodlar,i)); i=i+1; }
     değişken bos: Dizi<dtam8> = []; d.utf8 = bos; d.beklenen = 0;
 }
 genel işlev vt_bayt(d: &değişken VtDurumu, k: &değişken Konsol, b: tam32) {
     eğer b < 0 veya b > 255 { utf8_bosalt(d, k); d.kip = 0; ver; }
     // OSC/DCS benzeri diziler BEL veya ST ile biter.
-    eğer d.kip == 3 { eğer b == 7 { d.kip = 0; } değilse eğer b == 27 { d.kip = 5; } ver; }
-    eğer d.kip == 5 { eğer b == 92 veya b == 7 { d.kip = 0; } değilse eğer b != 27 { d.kip = 3; } ver; }
+    eğer d.kip == 3 {
+        eğer b==7 { vt_osc_bitir(d); } değilse eğer b==27 { d.kip=5; }
+        değilse eğer d.osc_baslik ve b>=32 ve b!=127 {
+            eğer dizi_boyut(d.osc)<1024 { dizi_ekle(d.osc,b olarak dtam8); } değilse { d.osc_baslik=yanlış; }
+        }
+        ver;
+    }
+    eğer d.kip == 5 { eğer b==92 veya b==7 { vt_osc_bitir(d); } değilse eğer b!=27 { d.kip=3; } ver; }
     eğer b == 27 { utf8_bosalt(d, k); d.kip = 1; ver; }
     eğer d.kip == 1 {
         eğer b == 91 {
             değişken bos: Dizi<tam32> = []; d.parametreler = bos; d.sayi = 0; d.ozel = yanlış; d.kip = 2;
-        } değilse eğer b == 93 veya b == 80 veya b == 94 veya b == 95 { d.kip = 3; }
+        } değilse eğer b == 93 veya b == 80 veya b == 94 veya b == 95 {
+            d.kip=3; d.osc_baslik=b==93; değişken bos: Dizi<dtam8> = []; d.osc=bos;
+        } değilse eğer b==55 { d.sakli_x=k.x; d.sakli_y=k.y; d.kip=0; }
+        değilse eğer b==56 { konsol_imlec(k,d.sakli_x,d.sakli_y); d.sar=yanlış; d.kip=0; }
         değilse { d.kip = 0; } ver;
     }
     eğer d.kip == 4 { eğer b >= 64 ve b <= 126 { d.kip = 0; } ver; }
@@ -86,11 +246,13 @@ genel işlev vt_bayt(d: &değişken VtDurumu, k: &değişken Konsol, b: tam32) {
         eğer b >= 64 ve b <= 126 {
             dizi_ekle(d.parametreler, d.sayi); csi_uygula(d, k, b); d.kip = 0; ver;
         }
-        d.ozel = doğru; ver;
+        eğer b==63 ve dizi_boyut(d.parametreler)==0 ve d.sayi==0 { d.ozel=doğru; }
+        değilse { d.kip=4; }
+        ver;
     }
-    eğer b < 128 { utf8_bosalt(d, k); konsol_kod(k, b); ver; }
+    eğer b < 128 { utf8_bosalt(d,k); vt_kod(d,k,b); ver; }
     eğer b >= 128 ve b <= 191 {
-        eğer d.beklenen == 0 { konsol_kod(k, 65533); ver; }
+        eğer d.beklenen == 0 { vt_kod(d,k,65533); ver; }
         dizi_ekle(d.utf8, b olarak dtam8);
         eğer dizi_boyut(d.utf8) == d.beklenen { utf8_bosalt(d, k); } ver;
     }
@@ -98,7 +260,7 @@ genel işlev vt_bayt(d: &değişken VtDurumu, k: &değişken Konsol, b: tam32) {
     eğer b >= 194 ve b <= 223 { d.beklenen = 2; }
     değilse eğer b >= 224 ve b <= 239 { d.beklenen = 3; }
     değilse eğer b >= 240 ve b <= 244 { d.beklenen = 4; }
-    değilse { konsol_kod(k, 65533); ver; }
+    değilse { vt_kod(d,k,65533); ver; }
     dizi_ekle(d.utf8, b olarak dtam8);
 }
 genel işlev vt_metin(d: &değişken VtDurumu, k: &değişken Konsol, s: metin) {

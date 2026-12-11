@@ -1,0 +1,63 @@
+// Seri uçtan gelen UTF-8 ve ANSI tuşları donanım klavyesinin olaylarına çevir.
+kullan drivers::ps2::klavye_tr::{ TusHamOlay };
+
+genel yapı SeriTus {
+    kacis: tam32; kalan: tam32; kod: tam32; alt: tam32; cr: mantıksal;
+}
+
+genel işlev seri_tus_yeni() -> SeriTus {
+    ver SeriTus {kacis:0,kalan:0,kod:0,alt:0,cr:yanlış};
+}
+
+işlev seri_ham(kod: tam32,unicode: tam32,degistirici: tam32) -> seçimlik<TusHamOlay> {
+    ver değer(TusHamOlay {kod:kod,unicode:unicode,bas:1,degistirici:degistirici});
+}
+
+genel işlev seri_tus_bayt(d: &değişken SeriTus,b: tam32) -> seçimlik<TusHamOlay> {
+    eğer b==3 {
+        d.kacis=0; d.kalan=0; d.cr=yanlış;
+        ver seri_ham(46,0,2);
+    }
+    eğer d.kalan>0 {
+        eğer b>=128 ve b<=191 {
+            d.kod=(d.kod<<6)|(b&63); d.kalan=d.kalan-1;
+            eğer d.kalan>0 { ver hiç; }
+            eğer d.kod<d.alt veya d.kod>1114111 veya (d.kod>=55296 ve d.kod<=57343) {
+                ver seri_ham(0,65533,0);
+            }
+            ver seri_ham(0,d.kod,0);
+        }
+        d.kalan=0;
+    }
+    eğer d.kacis>0 {
+        değişken kip: tam32=d.kacis; d.kacis=0;
+        eğer kip==1 ve (b==91 veya b==79) { d.kacis=2; ver hiç; }
+        eğer kip==2 {
+            eğer b>=65 ve b<=68 {
+                değişken kod: tam32=331;
+                eğer b==65 { kod=328; } değilse eğer b==66 { kod=336; } değilse eğer b==67 { kod=333; }
+                ver seri_ham(kod,0,0);
+            }
+            eğer b==72 { ver seri_ham(30,0,2); }
+            eğer b==70 { ver seri_ham(18,0,2); }
+            eğer b==51 { d.kacis=3; ver hiç; }
+            eğer b>=32 ve b<=63 { d.kacis=4; ver hiç; }
+        }
+        eğer kip==3 ve b==126 { ver seri_ham(339,0,0); }
+        eğer kip==4 ve b>=32 ve b<=63 { d.kacis=4; ver hiç; }
+        eğer b>=32 ve b!=127 ve b!=27 { ver hiç; }
+    }
+    değişken cr: mantıksal=d.cr; d.cr=b==13;
+    eğer b==13 veya (b==10 ve değil cr) { ver seri_ham(28,0,0); }
+    eğer b==27 { d.kacis=1; ver hiç; }
+    eğer b==8 veya b==127 { ver seri_ham(14,0,0); }
+    eğer b==9 { ver seri_ham(15,0,0); }
+    eğer b==1 { ver seri_ham(30,0,2); }
+    eğer b==5 { ver seri_ham(18,0,2); }
+    eğer b>=32 ve b<127 { ver seri_ham(0,b,0); }
+    eğer b>=194 ve b<=223 { d.kod=b&31; d.kalan=1; d.alt=128; }
+    değilse eğer b>=224 ve b<=239 { d.kod=b&15; d.kalan=2; d.alt=2048; }
+    değilse eğer b>=240 ve b<=244 { d.kod=b&7; d.kalan=3; d.alt=65536; }
+    değilse eğer b>=128 { ver seri_ham(0,65533,0); }
+    ver hiç;
+}

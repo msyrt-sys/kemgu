@@ -68,6 +68,7 @@ def kos(w):
                 bekle('yeni DHCP kirası', durum, lambda v: v == (3, YENI_IP),
                       sure=15, surec=p)
                 c.run('ag durum', b'DHCP 3 ip 192.0.2.33 dns 192.0.2.1 ntp 192.0.2.1\n')
+                c.run('rota', b'127.0.0.0/8 0.0.0.0 lo\n192.0.2.0/24 0.0.0.0 eth0\n0.0.0.0/0 192.0.2.1 eth0\n')
                 c.shutdown()
         finally:
             dur.set()

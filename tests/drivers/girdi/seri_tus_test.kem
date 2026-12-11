@@ -1,0 +1,20 @@
+kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
+
+işlev bos(d: &değişken SeriTus,b: tam32) -> mantıksal {
+    eşleş seri_tus_bayt(d,b) { hiç=>{ ver doğru; } değer(o)=>{ ver yanlış; } }
+}
+işlev olay(d: &değişken SeriTus,b: tam32,kod: tam32,unicode: tam32,degistirici: tam32) -> mantıksal {
+    eşleş seri_tus_bayt(d,b) { hiç=>{ ver yanlış; } değer(o)=>{
+        ver o.kod==kod ve o.unicode==unicode ve o.degistirici==degistirici ve o.bas==1;
+    } }
+}
+işlev main() -> tam32 {
+    değişken d: SeriTus=seri_tus_yeni();
+    // Python: list('ğ'.encode()) == [196,159], ord('ğ') == 287.
+    eğer değil bos(&değişken d,196) veya değil olay(&değişken d,159,0,287,0) { ver 1; }
+    eğer değil bos(&değişken d,27) veya değil bos(&değişken d,91) veya değil olay(&değişken d,68,331,0,0) { ver 2; }
+    eğer değil olay(&değişken d,13,28,0,0) veya değil bos(&değişken d,10) { ver 3; }
+    eğer değil bos(&değişken d,27) veya değil bos(&değişken d,91) veya değil bos(&değişken d,50) veya değil bos(&değişken d,74) { ver 4; }
+    eğer değil olay(&değişken d,128,0,65533,0) veya değil olay(&değişken d,3,46,0,2) { ver 5; }
+    ver 0;
+}

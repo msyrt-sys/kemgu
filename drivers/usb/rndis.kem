@@ -1,0 +1,67 @@
+// RNDIS 1.0 denetim iletileri ve tek Ethernet çerçeveli veri iletisi.
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, yaz_le32 };
+
+genel sabit RNDIS_PAKET_BASLIK: tam32 = 44;
+
+işlev rndis_istek(tur: tam64, boy: tam32, kimlik: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(boy);
+    yaz_le32(b,0,tur); yaz_le32(b,4,boy olarak tam64); yaz_le32(b,8,kimlik);
+    ver b;
+}
+
+genel işlev rndis_baslat() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = rndis_istek(2,24,1);
+    yaz_le32(b,12,1); yaz_le32(b,20,1600);
+    ver b;
+}
+
+genel işlev rndis_mac_sor() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = rndis_istek(4,28,2);
+    yaz_le32(b,12,0x01010102);
+    ver b;
+}
+
+genel işlev rndis_suzgec_kur() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = rndis_istek(5,32,3);
+    yaz_le32(b,12,0x0001010e); yaz_le32(b,16,4); yaz_le32(b,20,20); yaz_le32(b,28,13);
+    ver b;
+}
+
+işlev rndis_yanit(b: Dizi<dtam8>, tur: tam64, kimlik: tam64, asgari: tam32) -> tam64 {
+    eğer dizi_boyut(b)<asgari { ver 0; }
+    değişken n: tam64 = oku_le32(b,4);
+    eğer n<(asgari olarak tam64) veya n>(dizi_boyut(b) olarak tam64) veya
+        oku_le32(b,0)!=tur veya oku_le32(b,8)!=kimlik veya oku_le32(b,12)!=0 { ver 0; }
+    ver n;
+}
+
+genel işlev rndis_basladi(b: Dizi<dtam8>) -> mantıksal {
+    ver rndis_yanit(b,0x80000002,1,52)!=0 ve oku_le32(b,16)==1 ve
+        oku_le32(b,24)==1 ve oku_le32(b,28)==0 ve oku_le32(b,36)>=1558;
+}
+
+genel işlev rndis_mac_al(b: Dizi<dtam8>) -> tam64 {
+    değişken n: tam64 = rndis_yanit(b,0x80000004,2,24);
+    eğer n<30 { ver 0; }
+    değişken ofs: tam64 = oku_le32(b,20)+8;
+    eğer oku_le32(b,16)!=6 veya ofs<24 veya ofs>n-6 { ver 0; }
+    değişken mac: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i<6 {
+        mac=mac|((oku_u8(b,(ofs olarak tam32)+i) olarak tam64)<<(i*8));
+        i=i+1;
+    }
+    eğer (mac&1)!=0 { ver 0; }
+    ver mac;
+}
+
+genel işlev rndis_suzgec_kuruldu(b: Dizi<dtam8>) -> mantıksal {
+    ver rndis_yanit(b,0x80000005,3,16)!=0;
+}
+
+// Ofset alanı, iletinin sekizinci baytına göre kodlanır.
+genel çıplak işlev rndis_paket_aralik(tur: tam64, mesaj: tam64, ofs: tam64, veri: tam64, alinmis: tam64) -> mantıksal {
+    değişken baslik: tam64 = RNDIS_PAKET_BASLIK olarak tam64;
+    ver tur==1 ve mesaj>=baslik ve mesaj<=alinmis ve ofs>=baslik-8 ve ofs<=mesaj-8 ve
+        veri>=14 ve veri<=1518 ve veri<=mesaj-8-ofs;
+}

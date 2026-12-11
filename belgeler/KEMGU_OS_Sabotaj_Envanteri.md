@@ -621,3 +621,35 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | Ek 3 | ZIP kipi depolamaya ve ayrı kopyada tekrar penceresi tek bayta döndürüldü | Python `zipfile` farklı yöntemi ve ayrı koşumda büyüyen arşiv üyesini reddetti. |
 | Ek 4 | ARM `bekle` komut yönlendirmesi kaldırıldı | İki seri kâhin iş numarası tanısı yerine bilinmeyen komut gördü. |
 | Ek 5 | Dizin izleme derinliği sıfırlandı | İki FIFO kâhini alt dizin işlemlerinin eksik kaldığını gösterdi. |
+
+## Dalga 36
+
+QEMU ve KEMGU birim mutasyonları C ve öz derleyiciyle ayrı çalıştırıldı.
+Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve günlükler
+[Dalga 36 ilerleme kaydında](../docs/drivers/codex36_ilerleme.md).
+
+| Bölüm | Bozulan davranış | Kâhinin gözlemi |
+|---|---|---|
+| 1 | Seri sol oku sağa yönlendir | Satır düzenleme iki derleyicide yanlış bayt üretir  |
+| 2 | Panik bitiş işaretini çıkar | PTY kâhini tam işareti iki derleyicide bulamaz  |
+| 3 | EFI ELF sihir denetimini kaldır | Bozuk PXE ve HTTP Boot imajı iki derleyicide kabuğa ulaşır  |
+| 4 | PCI sınıfını sıfırla | Donanım raporu iki derleyicide NVMe adını kaybeder  |
+| 5 | S5 çağrısını kaldır | İki QMP kâhini 10 sn sonra `running` görür  |
+| 6 | Gigabit bağlantıyı 100 Mbps bildir | İki birim çalıştırması `exit=9` döndürür  |
+| 7 | T2 işlem kimliğini değiştirme | İki birim çalıştırması `exit=12` döndürür  |
+| 8 | DECSTBM yerine tüm ızgarayı kaydır | x86 ızgarası sabit başlığı iki derleyicide kaybeder  |
+| 9 | Masaüstü gliflerini tek renge zorla | İki GOP kâhini camgöbeği dizin piksellerini bulamaz  |
+| 10 | Küçük harflerin denetim baytını bir artır | İki derleyicide Ctrl+C için `03` bekleyen test düşer  |
+| 11 | ChaCha başlangıç sabitinin bir bitini çevir | İki derleyicide RFC blok, akış ve tek kullanımlık anahtar uyuşmaz  |
+| 12 | SHA-512 başlangıç sabitinin bir bitini çevir | SHA-512 ve HMAC iki derleyicide uyuşmaz  |
+| 13 | Montgomery merdiveni sabitini bir artır | İki derleyicide yedi X25519 karşılaştırması düşer  |
+| 14 | DRBG'yi aynı bloğa zorla | İki derleyici ve iki CPU kipinde tekrar hatası ve kilitlenme  |
+| 15 | Kılavuzdaki `ag durum` girdisini boz | İki derleyicide seri koşucu ağ durumunu göremez  |
+| 16 | HTTP verisinde tek baytı değiştir | İki derleyicide FAT32 SHA-256 kaynakla uyuşmaz  |
+| 17 | ARM kaydırma bölgesini tüm ekrana genişlet | C ve öz ARM ızgarasında sabit başlık kaybolur  |
+| 18 | Ağdan açılış kılavuz örneğini değiştir | Kılavuz denetimi karşılığı olmayan komutu reddeder  |
+| 19 | Geçici envanter kopyasından 16. bölümü çıkar | Sıralama denetimi eksik bölümü reddeder |
+| Ek 0 | RNDIS veri ofsetini 36'dan 35'e indir | İki `usb-net` konuğu DHCP kirası alamaz |
+| Ek 1 | SSH değişim özetinde açık anahtar sırasını değiştir | Her iki konuk OpenSSH'nin Ed25519 imzasını reddeder |
+| Ek 2 | Ctrl+Shift+V yapıştırma çevrelemesini kaldır | İki terminal çocuğu `ESC` yerine pano metninin ilk baytını alır |
+| Ek 3 | Seri dosya başlığındaki CRC32'nin bir bitini çevir | İki konak alıcısı aktarımı reddeder ve eski hedefi korur |

@@ -537,6 +537,7 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
 }
 çıplak işlev kdl_panik(m: metin) {
     kg_irq_kapat(); kis_panik_gir();
+    kgun_donuk=doğru;
     eğer değil kis_ist_denetle() { kis_metin("IST KANARYA BOZUK"); kis_satir(); }
     // Ekran modülüne sembol bağımlılığı yok: ekransız birleşik çekirdekler de bağlanır.
     // Sabit kayıt ekran_panik_kur tarafından TAMAMLANINCA bayraklanır; panikte heap yok.
@@ -594,6 +595,10 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
     değişken i: tam32 = 0; değişken n: tam32 = metin_uzunluk(m);
     iken i < n { kem_uart_bayt(metin_bayt(m,i) olarak tam32); i=i+1; }
     kem_uart_bayt(10);
+    eğer kgun_adres!=0 ve kgun_adet>0 {
+        kis_metin("PANIK ONCEKI GUNLUK"); kis_satir();
+        kem_uart_son_gunluk();
+    }
     iken doğru { kdl_idle(); }
 }
 

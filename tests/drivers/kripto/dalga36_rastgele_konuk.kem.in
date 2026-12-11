@@ -1,0 +1,13 @@
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_tohum };
+
+işlev main() -> tam32 {
+    değişken kaynak: tam32=rastgele_x86_kaynak();
+    k36_cikti(metin_birlestir("RNG/KAYNAK ",k36_hex(kaynak)));
+    k36_rastgele_sabit();
+    eşleş rastgele_x86_tohum() { hata(e)=>{ k36_cikti(e); } tamam(s)=>{
+        değişken gizli: Dizi<sabitsüre<dtam8>> = dizi_olustur(dizi_boyut(s));
+        için b: s { dizi_ekle(gizli,sabitsüre_olustur(b)); }
+        eşleş rastgele_aygit_ac(gizli,sha256_bayt,chacha20_blok) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/CANLI"); } }
+    } }
+    k36_cikti("RNG BITTI"); kem_qemu_cik(0); ver 0;
+}
