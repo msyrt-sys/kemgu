@@ -378,3 +378,17 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   `27` yerine ilk pano baytı `112` görüldü. Kayıtlar
   `build/dalga36/ek2-fare-son2.log`, `ek2-sab-son.log`,
   `ek2-sab-piksel.log` ve `ek2-gerileme.log`.
+
+## Ek 3. Seri dosya aktarımı
+
+- `seri dosya <yol>` 64 KiB'a kadar VFS dosyasını yerleşik seri
+  porta, sıra numaralı Base64 parçaları ve CRC32 ile gönderir.
+  `seri_kosucu.py --al --cikti` tüm parçaları doğrular ve dosyayı tek
+  adımda yerleştirir. JSONL kaydı ayrı dosyaya yazılır.
+- İki x86 QEMU PTY'sinde 65.536 baytlık ikili dosya eşleşti. SHA-256
+  `9226bef57fdedb4768345585fa924a263bcbc59e3175c33f49439a24f80b217e`.
+  Boş dosya ve 655 baytlık donanım raporu eşleşti. Eksik, büyük,
+  sıra numarası bozuk veya bitişi kesilmiş dosya reddedildi.
+- Başlıktaki CRC32'nin bir biti değişince iki seri alıcı eski hedefi
+  korudu ve hata verdi. Kayıtlar `build/dalga36/ek3-son-*.log`,
+  `ek3-sab-*.log` ve `ek3-kapi.log`.

@@ -7423,6 +7423,54 @@ işlev kd_ext2_buyut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,m
     } }
 }
 
+işlev kd_seri_dosya_satir(s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { kem_uart_ham_yaz((metin_bayt(s,i) olarak tam32)&255); i=i+1; }
+    kem_uart_ham_yaz(10);
+}
+işlev kd_seri_dosya_gonder(veri: Dizi<dtam8>) {
+    değişken boy: tam32=dizi_boyut(veri);
+    değişken crc: tam64=arsiv_saglama::crc32(veri,0,boy);
+    değişken baslik: metin=kd_tamsayi("SERIDOSYA 1",boy olarak tam64);
+    kd_seri_dosya_satir(metin_birlestir(metin_birlestir(baslik," "),kd_hex_n(crc,8)));
+    değişken ofs: tam32=0; değişken sira: tam32=0;
+    iken ofs<boy {
+        değişken n: tam32=boy-ofs; eğer n>96 { n=96; }
+        değişken parca: Dizi<dtam8> = dizi_olustur(n);
+        değişken i: tam32=0;
+        iken i<n { dizi_ekle(parca,dizi_al(veri,ofs+i)); i=i+1; }
+        değişken bas: metin=kd_tamsayi("SERIVERI",sira olarak tam64);
+        i=0;
+        iken i<metin_uzunluk(bas) { kem_uart_ham_yaz(metin_bayt(bas,i) olarak tam32); i=i+1; }
+        kem_uart_ham_yaz(32);
+        için b: ozet_b64_kodla(parca) {
+            // Genel Base64 çıktısı satırları sarar. Seri çerçevede parça tek satırdır.
+            eğer b!=10 { kem_uart_ham_yaz((b olarak tam32)&255); }
+        }
+        kem_uart_ham_yaz(10);
+        ofs=ofs+n; sira=sira+1;
+    }
+    kd_seri_dosya_satir(kd_tamsayi("SERISON",sira olarak tam64));
+}
+işlev kd_seri_dosya(d: &değişken KabukDisk, yol: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(yol)==0 { ver hata("seri dosya <yol>"); }
+    eğer değil kem_uart_var() { ver hata("seri konsol yok"); }
+    eşleş kd_mutlak(d.cwd,yol) {
+        hata(e)=>{ver hata(e);}
+        tamam(m)=>{
+            eşleş kd_yol(d,m) {
+                hata(e)=>{ver hata(e);}
+                tamam(src)=>{
+                    eşleş kd_icerik(d,src) {
+                        hata(e)=>{ver hata(e);}
+                        tamam(veri)=>{ kd_seri_dosya_gonder(veri); ver tamam(doğru); }
+                    }
+                }
+            }
+        }
+    }
+}
+
 işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> sonuç<mantıksal,metin> {
     değişken bos: tam32=kd_bosluk(arg);
     değişken tur: metin=kd_bas(arg,bos);
@@ -7880,7 +7928,11 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"rota") { ver ag_rota_komut(arg); }
     eğer bm_esit(cmd,"fsck") { ver kd_fsck(d,arg); }
-    eğer bm_esit(cmd,"seri") { ver kd_seri(x,xb,arg); }
+    eğer bm_esit(cmd,"seri") {
+        değişken bos: tam32=kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,bos),"dosya") { ver kd_seri_dosya(d,kd_kalan(arg,bos)); }
+        ver kd_seri(x,xb,arg);
+    }
     eğer bm_esit(cmd,"top") {
         eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
         kd_top(p,x,h,tr); ver tamam(doğru);

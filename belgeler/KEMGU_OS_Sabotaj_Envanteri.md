@@ -652,3 +652,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | Ek 0 | RNDIS veri ofsetini 36'dan 35'e indir | İki `usb-net` konuğu DHCP kirası alamaz |
 | Ek 1 | SSH değişim özetinde açık anahtar sırasını değiştir | Her iki konuk OpenSSH'nin Ed25519 imzasını reddeder |
 | Ek 2 | Ctrl+Shift+V yapıştırma çevrelemesini kaldır | İki terminal çocuğu `ESC` yerine pano metninin ilk baytını alır |
+| Ek 3 | Seri dosya başlığındaki CRC32'nin bir bitini çevir | İki konak alıcısı aktarımı reddeder ve eski hedefi korur |

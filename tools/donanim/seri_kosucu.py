@@ -7,14 +7,63 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import select
 import sys
+import tempfile
 import termios
 import time
+import zlib
 
 HAZIR = b'KABUK_HAZIR\n'
 YENI_ACILIS = b'KEMGU EFI AYAR'
 KAYIT_SINIRI = 8 * 1024 * 1024
+DOSYA_SINIRI = 65536
+PARCA_BOYU = 96
+DOSYA_BASLIK = re.compile(rb'SERIDOSYA 1 ([0-9]{1,5}) ([0-9a-fA-F]{8})')
+DOSYA_PARCA = re.compile(rb'SERIVERI ([0-9]{1,3}) ([A-Za-z0-9+/=]{4,128})')
+
+
+def seri_dosya_coz(cikti):
+    satirlar = cikti.splitlines()
+    basliklar = [i for i, s in enumerate(satirlar) if s.startswith(b'SERIDOSYA ')]
+    if len(basliklar) != 1:
+        raise ValueError('Seri dosya başlığı eksik veya yinelenmiş')
+    bas = basliklar[0]
+    m = DOSYA_BASLIK.fullmatch(satirlar[bas])
+    if not m or (boy := int(m[1])) > DOSYA_SINIRI:
+        raise ValueError('Seri dosya başlığı geçersiz')
+    crc = int(m[2], 16)
+    adet = (boy + PARCA_BOYU - 1) // PARCA_BOYU
+    son = bas + adet + 1
+    if son >= len(satirlar) or satirlar[son] != f'SERISON {adet}'.encode():
+        raise ValueError('Seri dosya bitişi eksik veya parça sayısı farklı')
+    if any(s.startswith((b'SERIVERI ', b'SERISON ')) for s in satirlar[son + 1:]):
+        raise ValueError('Seri dosya bitişinden sonra fazladan parça')
+    veri = bytearray()
+    for sira, satir in enumerate(satirlar[bas + 1:son]):
+        p = DOSYA_PARCA.fullmatch(satir)
+        if not p or int(p[1]) != sira:
+            raise ValueError(f'Seri dosya parça sırası geçersiz, beklenen {sira}')
+        parca = base64.b64decode(p[2], validate=True)
+        if len(parca) != min(PARCA_BOYU, boy - len(veri)) or base64.b64encode(parca) != p[2]:
+            raise ValueError(f'Seri dosya parçası {sira} geçersiz')
+        veri.extend(parca)
+    if zlib.crc32(veri) != crc:
+        raise ValueError('Seri dosya CRC32 eşleşmedi')
+    return bytes(veri)
+
+
+def dosya_atomik_yaz(hedef, veri):
+    ara = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=hedef.parent, prefix='.seri-', delete=False) as dosya:
+            ara = Path(dosya.name)
+            dosya.write(veri)
+        ara.replace(hedef)
+    finally:
+        if ara is not None:
+            ara.unlink(missing_ok=True)
 
 
 class SeriKosucu:
@@ -122,7 +171,15 @@ def main():
     p.add_argument('--sure', type=float, default=60, help='İşaret başına zaman aşımı, saniye')
     p.add_argument('--isaret', default=HAZIR.decode(), help='Açılış ve komut sonu işareti')
     p.add_argument('--komut', action='append', default=[], help='Açılıştan sonra gönderilecek bir kabuk satırı')
+    p.add_argument('--al', metavar='KONUK_DOSYASI', help='Seri konsoldan konuk dosyasını al')
+    p.add_argument('--cikti', type=Path, help='Alınan dosyanın konaktaki yolu')
     arg = p.parse_args()
+    if (arg.al is None) != (arg.cikti is None):
+        p.error('--al ve --cikti birlikte kullanılmalı')
+    if arg.al is not None and (not re.fullmatch(r'/[\w./ -]+', arg.al) or len(arg.al.encode()) > 440):
+        p.error('--al basit bir mutlak konuk dosya yolu alır')
+    if arg.cikti is not None and arg.cikti.resolve() == arg.gunluk.resolve():
+        p.error('Dosya çıktısı ve JSONL günlüğü için ayrı yollar seçin')
     try:
         with arg.gunluk.open('a', encoding='utf-8') as gunluk, SeriKosucu(arg.hedef, gunluk, arg.hiz) as seri:
             isaret = arg.isaret.encode()
@@ -131,6 +188,10 @@ def main():
             for satir in arg.komut:
                 sys.stdout.buffer.write(seri.komut(satir, isaret, arg.sure))
                 sys.stdout.buffer.flush()
+            if arg.al is not None:
+                veri = seri_dosya_coz(seri.komut('seri dosya ' + arg.al, isaret, arg.sure))
+                dosya_atomik_yaz(arg.cikti, veri)
+                print(f'Seri dosya alındı, {len(veri)} bayt')
     except (ValueError, OSError, EOFError) as hata:
         p.exit(1, f'Seri koşucu: {hata}\n')
 

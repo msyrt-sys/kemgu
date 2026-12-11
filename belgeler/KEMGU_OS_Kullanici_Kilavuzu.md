@@ -46,6 +46,17 @@ kılavuzda yer alır. [Gerçek donanımda seri konsol ve ağdan açılış](Gerc
 yeniden
 ```
 
+`seri dosya` VFS'deki bir dosyayı yerleşik seri konsoldan, en fazla
+64 KiB olarak gönderir. Konak koşucusunun `--al` ve `--cikti` seçenekleri
+boyu, parça sırasını ve CRC32'yi denetledikten sonra dosyayı kaydeder.
+Aşağıdaki örnek daha önce kaydedilmiş bir donanım raporunu gönderir.
+Konak komutu ve aktarım biçimi [seri konsol kılavuzunda](../docs/drivers/dalga36_seri.md#seri-dosya-aktarımı).
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_seri_dosya_qemu.py -->
+```text
+seri dosya /diskler/sata0p2/donanim.txt
+```
+
 ## Ağdan açılış
 
 UEFI PXE ve HTTP Boot aynı `BOOTX64.EFI` dosyasını yükler. PXE'de
@@ -2377,7 +2388,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; ile aktarım yapar. |
+| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |

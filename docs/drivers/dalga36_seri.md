@@ -46,3 +46,21 @@ kabuk, dosya, DHCP, süreç ve panik gözlemlerini bu taşıma üzerinden sınar
 ikinci `KABUK_HAZIR` satırını bekler. `kapat` komutu diskleri eşitler ve
 ACPI S5 kapanışını ister. `calistir_dalga36_guc` kapısı QMP üzerinden
 yeniden başlatma ve kapanış olaylarını aynı PTY oturumunda doğrular.
+
+## Seri dosya aktarımı
+
+Konak koşucusuna konukta okuma izni olan mutlak bir dosya yolu ve konak
+hedefi verin. Örnekte rapor AHCI veri bölümüne önceden kaydedilmiştir.
+
+```sh
+python3 tools/donanim/seri_kosucu.py --hedef pty:/dev/pts/N \
+  --gunluk build/seri.jsonl --al /diskler/sata0p2/donanim.txt \
+  --cikti build/donanim.txt
+```
+
+Koşucu `seri dosya` komutunu gönderir. `SERIDOSYA` ilk satırdaki sürümü,
+bayıt sayısını ve CRC32'yi taşır. `SERIVERI` satırları 96 bayta kadar
+numaralı Base64 parçalarıdır. `SERISON` parça sayısını verir. Koşucu
+parçaları ve toplamı doğrular, sonra konak dosyasını tek adımda yerleştirir.
+Dosya üst sınırı 64 KiB'dir. `calistir_dalga36_seri_dosya` iki QEMU
+konuğuyla ikili dosya, boş dosya ve donanım raporunu ölçer.
