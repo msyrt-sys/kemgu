@@ -30,3 +30,5 @@
 - Zincir doğrulaması RSA, P-256 ve Ed25519 imzaları, RTC'den verilecek UTC zaman, DNS SAN, CA/anahtar kullanımı ve yol sınırını denetler. Yalnız tam en sol etikette joker kabul edilir.
 - `make -f tests/drivers/Makefile.drivers dalga39-zincir` iki derleyicide 11 zincir senaryosu geçti. Süresi dolmuş sertifika, yanlış ad, güvenilmeyen kendinden imzalı sertifika, imzası yanlış ara ve CA olmayan ara ayrı Türkçe hata verir.
 - basicConstraints CA mutasyonunda keyUsage imzalamaya izin verecek biçimde tutuldu. Kapı CA olmayan arada çıkış 35 verdi.
+
+Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağlandı. Aynı kaynak x86_64 ve ARM QEMU'da C ve öz derleyiciyle ağ aygıtı kapalıyken dört hücrede geçti. Tekrarlanabilir giriş `make -f tests/drivers/Makefile.drivers dalga39-kripto-qemu`.

@@ -1252,3 +1252,12 @@ test-drivers: dalga39-zincir
 
 dalga39-zincir: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_zincir_kahin.py
+
+.PHONY: dalga39-kripto-qemu _dalga39-kripto-qemu
+dalga39-kripto-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-kripto-qemu
+
+_dalga39-kripto-qemu: $(X86_KAHIN_ON) calistir_kem_os_arm
+	@for a in x86_64 arm64; do for d in kemgu codegen; do \
+	  python3 -B tests/drivers/kripto/dalga39_kripto_qemu.py "$$a" "build/$$d" || exit $$?; \
+	done; done
