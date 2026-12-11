@@ -8584,6 +8584,12 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         değişken x: metin = ifade_uret(p, dizi_al(p.cocuk, cb));
         değişken kaynak: metin = p.son_tip;
         değişken hedef: metin = ll_tip(p, dizi_al(p.cocuk, cb + 1));
+        // [D-952] G60 (C37-006): dönüşüm sonucu bir REFERANS hedefi taşımaz. Operand `son_ref`i
+        // sıfırlamayan bir şekilse (literal, `1000 + 8`) ÖNCEKİ ifadenin yapı adı sızıyordu:
+        // `değişken q: &değişken Ter = t; değişken s: *tam32 = 1008 olarak *tam32; *s` →
+        // bağlama `Ter` kaydını alıp `load volatile %Ter` (C: i32) → LLVM-RED. `*(x olarak *Y)`
+        // yükü dönüşüm DÜĞÜMÜNDEN okunur (C32-001), bu kayda dayanmaz.
+        p.son_ref = "";
         eğer metin_esit(kaynak, hedef) { p.son_tip = hedef; ver x; }
         // [D-537] TAMSAYI LİTERALİ + GENİŞLETME → literali HEDEF genişlikte
         // doğur, `sext` YAYMA. Öncesinde literal i32'de materyalize oluyordu:
