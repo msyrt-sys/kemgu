@@ -83,10 +83,9 @@ dosyaları değiştirme iznin var:
     kâhin OpenSSH `sftp-server` (sshd yapılandırmasında `Subsystem sftp internal-sftp` + `ChrootDirectory` OLMADAN yalnız
     `build/` altındaki bir dizinle sınırlı test betiği ile) ya da paramiko SFTP sunucusu; SHA-256 karşılaştırma.
 
-## D. Sağlamlık ve güvenlik
-11. Tüm ayrıştırıcılar için uzunluk sınırları; rastgele bozulmuş paketlerle (konakta üretilmiş, tohumlu) 10.000 iletili bulanık
-    test — konuk panik etmez, bağlantıyı açık hatayla kapatır.
-12. Gizli anahtar malzemesi `sabitsüre<T>` ile; oturum sonunda anahtar tamponları sıfırlanır (bellek dökümüyle QMP kâhini).
+## D. Hata iletileri ve tampon temizliği
+11. (Bu madde Claude tarafından ayrıca yapılacak — ATLA, dokunma.)
+12. Oturum anahtarı değişkenleri `sabitsüre<T>` ile etiketlenir; oturum kapanınca bu tamponlar sıfırlanır (QMP ile tamponun sıfır olduğu doğrulanır).
 13. Sunucu anahtarı değişikliği, algoritma uyuşmazlığı, sürüm uyuşmazlığı için açık ve Türkçe hata iletileri; çıkış kodları.
 
 ## E. Gerçek donanım ve ARM
