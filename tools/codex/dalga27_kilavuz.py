@@ -6,7 +6,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KILAVUZ = KOK/'belgeler/KEMGU_OS_Kullanici_Kilavuzu.md'
 BLOK = r'^```text\n(?P<ornek>.*?)\n^```$'
-ISARET = re.compile(r'^<!-- dalga(?P<dalga>27|28|29|30|31|32|33|34|35|36)-kapi: '
+ISARET = re.compile(r'^<!-- dalga(?P<dalga>27|28|29|30|31|32|33|34|35|36|37)-kapi: '
                     r'(?P<yol>tests/[\w/]+\.py) -->\n'+BLOK, re.S|re.M)
 ORNEK = re.compile(BLOK, re.S|re.M)
 

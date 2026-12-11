@@ -1,0 +1,130 @@
+// openssh-key-v1, yalnız şifrelenmemiş tek Ed25519 anahtarı.
+kullan drivers::ag::ssh::{ SshOkuyucu, ssh_metin, ssh_dize_al, ssh_dize_ekle, ssh_dort, ssh_dort_oku, ssh_aralik };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt };
+kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
+kullan drivers::uygulama::ozet::{ ozet_b64_kodla, ozet_b64_coz };
+
+sabit SSH_OZEL_BAS: metin="-----BEGIN OPENSSH PRIVATE KEY-----";
+sabit SSH_OZEL_SON: metin="-----END OPENSSH PRIVATE KEY-----";
+
+genel işlev ssh_baytlari_sil(b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=0 olarak dtam8; i=i+1; }
+}
+
+işlev ssh_anahtar_es(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+işlev ssh_anahtar_ad(b: Dizi<dtam8>,ad: metin) -> mantıksal {
+    ver dizi_boyut(b)==metin_uzunluk(ad) ve imza_esit(b,0,ad);
+}
+
+genel işlev ssh_ed25519_kimlik(a: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[];
+    ssh_dize_ekle(b,ssh_metin("ssh-ed25519")); ssh_dize_ekle(b,a);
+    ver b;
+}
+genel işlev ssh_acik_anahtar_satiri(a: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_metin("ssh-ed25519 ");
+    için x: ozet_b64_kodla(ssh_ed25519_kimlik(a)) { dizi_ekle(b,x); }
+    ver b;
+}
+
+genel işlev ssh_ozel_anahtar_yaz(tohum: Dizi<sabitsüre<dtam8>>,acik: Dizi<dtam8>,
+        kontrol: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer dizi_boyut(tohum)!=32 veya dizi_boyut(acik)!=32 veya dizi_boyut(kontrol)!=4 {
+        ver hata("SSH Ed25519 anahtar boyu");
+    }
+    değişken ozel: Dizi<dtam8> =[];
+    için x: kontrol { dizi_ekle(ozel,x); }
+    için x: kontrol { dizi_ekle(ozel,x); }
+    ssh_dize_ekle(ozel,ssh_metin("ssh-ed25519"));
+    ssh_dize_ekle(ozel,acik);
+    değişken birlesik: Dizi<dtam8> =ssh_ifsa_bayt(tohum);
+    için x: acik { dizi_ekle(birlesik,x); }
+    ssh_dize_ekle(ozel,birlesik);
+    ssh_baytlari_sil(birlesik);
+    ssh_dort(ozel,0);   // Yorum dizgisi.
+    değişken pad: tam32=1;
+    iken dizi_boyut(ozel)%8!=0 { dizi_ekle(ozel,pad olarak dtam8); pad=pad+1; }
+
+    değişken veri: Dizi<dtam8> =ssh_metin("openssh-key-v1");
+    dizi_ekle(veri,0 olarak dtam8);
+    ssh_dize_ekle(veri,ssh_metin("none"));
+    ssh_dize_ekle(veri,ssh_metin("none"));
+    ssh_dort(veri,0); ssh_dort(veri,1);
+    ssh_dize_ekle(veri,ssh_ed25519_kimlik(acik)); ssh_dize_ekle(veri,ozel);
+    ssh_baytlari_sil(ozel);
+    değişken cikti: Dizi<dtam8> =ssh_metin(SSH_OZEL_BAS);
+    dizi_ekle(cikti,10 olarak dtam8);
+    değişken kod: Dizi<dtam8> =ozet_b64_kodla(veri);
+    için x: kod { dizi_ekle(cikti,x); }
+    ssh_baytlari_sil(kod); ssh_baytlari_sil(veri);
+    için x: ssh_metin(SSH_OZEL_SON) { dizi_ekle(cikti,x); }
+    dizi_ekle(cikti,10 olarak dtam8);
+    ver tamam(cikti);
+}
+
+işlev ssh_ozel_govde_oku(b: Dizi<dtam8>, acik: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken gizli: Dizi<dtam8> =[];
+    değişken rc: mantıksal=yanlış;
+    değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:8};
+    eğer dizi_boyut(b)>=8 ve dizi_boyut(b)%8==0 ve ssh_anahtar_es(ssh_aralik(b,0,4),ssh_aralik(b,4,4)) {
+        değişken tur: Dizi<dtam8> =ssh_dize_al(&değişken r);
+        değişken a: Dizi<dtam8> =ssh_dize_al(&değişken r);
+        gizli=ssh_dize_al(&değişken r);
+        ssh_dize_al(&değişken r);  // Yorum.
+        eğer r.konum>=0 ve dizi_boyut(b)-r.konum<8 ve ssh_anahtar_ad(tur,"ssh-ed25519")
+            ve dizi_boyut(a)==32 ve dizi_boyut(gizli)==64 ve ssh_anahtar_es(ssh_aralik(gizli,32,32),a)
+            ve ssh_anahtar_es(ssh_ed25519_kimlik(a),acik) {
+            rc=doğru;
+            değişken pad: tam32=1;
+            iken r.konum<dizi_boyut(b) {
+                eğer oku_u8(b,r.konum)!=pad { rc=yanlış; }
+                r.konum=r.konum+1; pad=pad+1;
+            }
+        }
+    }
+    değişken tohum: Dizi<sabitsüre<dtam8>> =[];
+    eğer rc {
+        değişken i: tam32=0;
+        iken i<32 { dizi_ekle(tohum,sabitsüre_olustur(gizli[i])); i=i+1; }
+    }
+    ssh_baytlari_sil(gizli); ssh_baytlari_sil(b);
+    eğer değil rc { ver hata("SSH özel anahtar kaydı bozuk"); }
+    ver tamam(tohum);
+}
+
+işlev ssh_ozel_ikili_oku(b: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer değil imza_esit(b,0,"openssh-key-v1") veya oku_u8(b,14)!=0 { ver hata("SSH özel anahtar biçimi"); }
+    değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:15};
+    değişken sifre: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    değişken kdf: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    değişken sec: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    eğer değil ssh_anahtar_ad(sifre,"none") veya değil ssh_anahtar_ad(kdf,"none") veya dizi_boyut(sec)!=0
+        veya ssh_dort_oku(b,r.konum)!=1 { ver hata("SSH özel anahtarı şifresiz ve tek Ed25519 olmalı"); }
+    r.konum=r.konum+4;
+    değişken a: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    değişken o: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    eğer r.konum!=dizi_boyut(b) { ssh_baytlari_sil(o); ver hata("SSH özel anahtarı kesik"); }
+    ver ssh_ozel_govde_oku(o,a);
+}
+
+genel işlev ssh_ozel_anahtar_oku(pem: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken bas: tam32=metin_uzunluk(SSH_OZEL_BAS);
+    değişken son: tam32=dizi_boyut(pem);
+    eğer son>4096 veya değil imza_esit(pem,0,SSH_OZEL_BAS) { ver hata("SSH özel anahtar başlığı"); }
+    iken son>bas ve (oku_u8(pem,son-1)==10 veya oku_u8(pem,son-1)==13) { son=son-1; }
+    son=son-metin_uzunluk(SSH_OZEL_SON);
+    eğer son<=bas veya değil imza_esit(pem,son,SSH_OZEL_SON) { ver hata("SSH özel anahtar sonu"); }
+    değişken kod: Dizi<dtam8> =ssh_aralik(pem,bas,son-bas);
+    değişken veri: Dizi<dtam8> =[];
+    eşleş ozet_b64_coz(kod) { hata(e)=>{ssh_baytlari_sil(kod); ver hata(e);} tamam(b)=>{veri=b;} }
+    ssh_baytlari_sil(kod);
+    değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =ssh_ozel_ikili_oku(veri);
+    ssh_baytlari_sil(veri);
+    ver r;
+}

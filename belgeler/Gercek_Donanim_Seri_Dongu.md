@@ -84,3 +84,55 @@ Denemeden sonra seri JSONL dosyasını, varsa `donanim.txt` dosyasını,
 kullanılan imajın SHA-256 değerini, seçilen firmware açılış yolunu ve
 sunucunun istek günlüğünü birlikte getirin. İlk ve ikinci açılışın
 başlangıç zamanlarını ve ekranda kalan son firmware iletisini kaydedin.
+
+## SSH ile Spark'a bağlanma
+
+Spark'ta hesabınızın erişebildiği mevcut `sshd` sunucusunu kullanın.
+Sunucu adresini, SSH portunu ve Ed25519 sunucu anahtarı parmak izini
+Spark konsolundan doğrulayın. Standart anahtar yolunu kullanan bir
+sunucuda parmak izini Spark'ta şu komut gösterir.
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256
+```
+
+KEMGU'da `HOME` yazılabilir, izin denetimli bir ev dizinini göstermeli.
+Aşağıdaki komutlar `/ev` örneğini kullanır. `mkdir` adımı dizin yoksa gerekir.
+
+```text
+mkdir /ev/.ssh
+kip 700 /ev/.ssh
+ssh-anahtar uret
+cat /ev/.ssh/id_ed25519.pub
+```
+
+`ssh-ed25519` ile başlayan açık anahtar satırının tamamını kopyalayın.
+Spark'ta kendi hesabınızla aşağıdaki komutları çalıştırın ve satırı
+`cat` beklerken yapıştırıp Enter'a, ardından Ctrl+D'ye basın. Mevcut
+yetkili anahtarlar dosyada kalır.
+
+```sh
+umask 077
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+cat >> "$HOME/.ssh/authorized_keys"
+chmod 600 "$HOME/.ssh/authorized_keys"
+```
+
+KEMGU terminal penceresinde yer tutucuları Spark hesabınız ve adresinizle
+değiştirin. `2222` örnek porttur. Sunucu 22 kullanıyorsa portu atlayabilirsiniz.
+
+```text
+ssh -i /ev/.ssh/id_ed25519 kullanici@spark-adresi:2222
+```
+
+İlk bağlantıda ekrandaki `SHA256:` değerini Spark'taki değerle
+karşılaştırıp eşleşiyorsa `evet` yazın. Sunucu anahtarı daha sonra
+değişirse SSH bağlantıyı reddeder. Yeni parmak izini Spark konsolundan
+doğruladıktan sonra eski kaydı `$HOME/.ssh/known_hosts` dosyasında
+güncelleyin.
+
+QEMU kapısı `calistir_dalga37_spark`, aynı anahtar kurulumunu iki
+derleyiciyle sınar. Geçici OpenSSH sunucusu yalnız konak döngüsünde
+dinler. KEMGU'nun ürettiği açık anahtar geçici yetki dosyasına eklenir
+ve ilk bağlantının parmak izi ile kimlik doğrulaması denetlenir.

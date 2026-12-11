@@ -7,7 +7,7 @@
 // derleme yapılır (ama dosya I/O placeholder).
 //
 // Akış:
-//   1. anahtar oluştur (HKDF ile parola türetilir)
+//   1. HKDF ile dosya anahtarını türet
 //   2. nonce (12 bayt) — counter-based veya random
 //   3. AEAD encrypt: ChaCha20-Poly1305
 //   4. tag (16 bayt) ciphertext'in başına/sonuna eklenir
@@ -32,7 +32,7 @@ yapı SifreliDosyaBaslik {
     nonce0: sabitsüre<dtam32>;
     nonce1: sabitsüre<dtam32>;
     nonce2: sabitsüre<dtam32>;
-    uzunluk: tam64;          // plaintext bayt sayısı (public, length attack varsayım)
+    uzunluk: tam64;          // Açık metnin herkese açık bayt sayısı
 }
 
 // Şifreli dosya sonucu: header + ciphertext + tag
@@ -46,15 +46,15 @@ yapı SifreliDosya {
 }
 
 // ============================================================================
-// Parola -> Anahtar Türetme (HKDF)
+// Anahtar Türetme (HKDF)
 // ============================================================================
 //
-// Parolayı doğrudan anahtar olarak kullanmak güvensiz (low entropy);
-// HKDF ile uniformize et + salt ile randomize.
+// Girdi 256 bitlik rastgele anahtar malzemesidir. Düşük entropili parolalar
+// için parola türetme işlevi kullanan ayrı bir arayüz gerekir.
 
-işlev parola_to_anahtar(
-    parola: Dizi<sabitsüre<dtam8>>,
-    parola_uzunluk: tam32,
+işlev dosya_anahtari_turet(
+    malzeme: Dizi<sabitsüre<dtam8>>,
+    malzeme_uzunluk: tam32,
     salt: Dizi<sabitsüre<dtam8>>,
     anahtar_govde: Dizi<sabitsüre<dtam8>>
 ) -> tam32 {
@@ -68,9 +68,8 @@ işlev parola_to_anahtar(
         sabitsüre_olustur((0x76 olarak dtam8)),  // 'v'
         sabitsüre_olustur((0x31 olarak dtam8))   // '1'
     ];
-    // HKDF kullan (V1 stub; V2: gerçek HMAC-SHA256 chain)
-    anahtar_turet(parola, parola_uzunluk, salt, 16, info, 8, anahtar_govde);
-    ver 0;
+    eğer malzeme_uzunluk!=32 { ver -1; }
+    ver anahtar_turet(malzeme,malzeme_uzunluk,salt,16,info,8,anahtar_govde);
 }
 
 // ============================================================================
@@ -78,8 +77,8 @@ işlev parola_to_anahtar(
 // ============================================================================
 
 işlev dosya_sifrele(
-    parola: Dizi<sabitsüre<dtam8>>,
-    parola_uzunluk: tam32,
+    malzeme: Dizi<sabitsüre<dtam8>>,
+    malzeme_uzunluk: tam32,
     nonce: Dizi<sabitsüre<dtam32>>,
     salt: Dizi<sabitsüre<dtam8>>,
     plaintext: Dizi<sabitsüre<dtam32>>,
@@ -88,41 +87,22 @@ işlev dosya_sifrele(
     tag: Dizi<sabitsüre<dtam32>>
 ) -> tam32 {
     // 1. Parola -> 32-byte anahtar
-    değişken s: dtam8 = 0;
-    değişken anahtar_govde: Dizi<sabitsüre<dtam8>> = [
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s)
-    ];
-    parola_to_anahtar(parola, parola_uzunluk, salt, anahtar_govde);
-
-    // 2. Anahtarı 8 x dtam32'ye pack et (KEMGU'da bayt -> kelime LE)
-    // V1: kısa-yol — direct sabitsüre_olustur (gerçek pack ileride)
-    değişken sifir32: dtam32 = 0;
-    değişken key: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32)
-    ];
-    // V2: anahtar_govde[0..3] -> key[0] LE pack, vb.
-
-    // 3. AAD yok (boş)
+    değişken anahtar_govde: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
+    değişken i: tam32=0;
+    iken i<32 { dizi_ekle(anahtar_govde,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    eğer dosya_anahtari_turet(malzeme,malzeme_uzunluk,salt,anahtar_govde)!=0 { ver -1; }
+    değişken key: Dizi<sabitsüre<dtam32>> =dizi_olustur(8);
+    i=0;
+    iken i<8 { dizi_ekle(key,sifre_le32(anahtar_govde,i*4)); i=i+1; }
+    değişken sifir32: dtam32=0;
     değişken aad: Dizi<sabitsüre<dtam32>> = [sabitsüre_olustur(sifir32)];
 
     // 4. AEAD encrypt
-    aead_chacha20_poly1305_sifrele(
+    ver aead_chacha20_poly1305_sifrele(
         key, nonce, aad, 0,
         plaintext, plaintext_uzunluk,
         ciphertext, tag
     );
-
-    ver 0;
 }
 
 // ============================================================================
@@ -130,8 +110,8 @@ işlev dosya_sifrele(
 // ============================================================================
 
 işlev dosya_coz(
-    parola: Dizi<sabitsüre<dtam8>>,
-    parola_uzunluk: tam32,
+    malzeme: Dizi<sabitsüre<dtam8>>,
+    malzeme_uzunluk: tam32,
     nonce: Dizi<sabitsüre<dtam32>>,
     salt: Dizi<sabitsüre<dtam8>>,
     ciphertext: Dizi<sabitsüre<dtam32>>,
@@ -139,27 +119,14 @@ işlev dosya_coz(
     beklenen_tag: Dizi<sabitsüre<dtam32>>,
     plaintext: Dizi<sabitsüre<dtam32>>
 ) -> sabitsüre<mantıksal> {
-    değişken s: dtam8 = 0;
-    değişken anahtar_govde: Dizi<sabitsüre<dtam8>> = [
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s),
-        sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s), sabitsüre_olustur(s)
-    ];
-    parola_to_anahtar(parola, parola_uzunluk, salt, anahtar_govde);
-
-    değişken sifir32: dtam32 = 0;
-    değişken key: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32),
-        sabitsüre_olustur(sifir32), sabitsüre_olustur(sifir32)
-    ];
-
+    değişken anahtar_govde: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
+    değişken i: tam32=0;
+    iken i<32 { dizi_ekle(anahtar_govde,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    eğer dosya_anahtari_turet(malzeme,malzeme_uzunluk,salt,anahtar_govde)!=0 { ver sabitsüre_olustur(yanlış); }
+    değişken key: Dizi<sabitsüre<dtam32>> =dizi_olustur(8);
+    i=0;
+    iken i<8 { dizi_ekle(key,sifre_le32(anahtar_govde,i*4)); i=i+1; }
+    değişken sifir32: dtam32=0;
     değişken aad: Dizi<sabitsüre<dtam32>> = [sabitsüre_olustur(sifir32)];
 
     // AEAD verify ve decrypt — tag mismatch ise sabitsüre<mantıksal> yanlış döner
@@ -179,7 +146,7 @@ işlev main() -> tam32 {
     // veya gerçek dosya operasyonları syscall altyapısı bekler.
     //
     // Örnek senaryo (V2 ile gerçekleşecek):
-    //   1. parola := kullanıcıdan oku (terminal echo-off)
+    //   1. malzeme := kullanıcıdan oku (terminal echo-off)
     //   2. salt := dosyanın ilk 16 baytı (veya rastgele üret)
     //   3. nonce := dosyanın sonraki 12 baytı
     //   4. ciphertext := geri kalan - 16 byte (tag)

@@ -1,0 +1,155 @@
+// Yalnız QEMU test imajı. SSH uygulamasını ARM virtio-net TCP'sine bağlar.
+yapı SshArmAg { ag: ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; alim_ms: tam64; }
+küresel değişken ssh_arm_adres: tam64=0;
+çıplak işlev ssh_arm_kayit() -> *SshArmAg { ver ssh_arm_adres olarak *SshArmAg; }
+
+çıplak işlev sis_bayt_al(p: tam64) -> tam32 {
+    değişken v: *dtam8=p olarak *dtam8;
+    ver ((*v) olarak tam32)&255;
+}
+çıplak işlev sis_bayt_koy(p: tam64,v: tam32) {
+    değişken b: *dtam8=p olarak *dtam8;
+    *b=v olarak dtam8;
+}
+çıplak işlev kag_ayir(n: tam64) -> tam64 { ver malloc(n) olarak tam64; }
+işlev sis_tik() -> tam64 { güvensiz {
+    değişken p: *SshArmAg=ssh_arm_kayit();
+    ver arm_ag_sayac()/(*p).ag.frekans/10;
+} }
+
+işlev sis_soket_secenek(fd: tam64,ad: tam64,ms: tam64) -> tam64 { güvensiz {
+    değişken p: *SshArmAg=ssh_arm_kayit();
+    (*p).alim_ms=ms;
+    ver 0;
+} }
+
+işlev ssh_arm_tik(k: &değişken SshArmAg) -> mantıksal {
+    değişken n: tam32=arm_ag_oku(&değişken k.ag);
+    eğer n>0 { arm_ag_tcp_girdi(&değişken k.ag,&değişken k.tcp,n); }
+    değişken g: tam32=tcp_cikar(&değişken k.tcp,k.ag.tx,34,arm_ag_ms(&değişken k.ag));
+    eğer g<=0 { ver doğru; }
+    eth_yaz(k.ag.tx,k.mac,k.ag.ar.mac,2048);
+    ip4_yaz(k.ag.tx,k.tcp.ip,k.tcp.es,6,g,k.kimlik);
+    k.kimlik=(k.kimlik+1)&65535;
+    ver arm_ag_gonder(&değişken k.ag,34+g);
+}
+
+işlev ssh_arm_bagla(k: &değişken SshArmAg,ad: metin,port: tam64,ms: tam64) -> tam64 {
+    değişken ip: tam64=ag_ip_oku(ad);
+    değişken komsu: tam64=ip4_sonraki(k.ag.l3.ip,k.ag.l3.onek,k.ag.l3.gecit,ip);
+    k.mac=arm_ag_komsu(&değişken k.ag,komsu);
+    eğer k.mac<=0 { ver -1; }
+    k.ag.tcp_sira=(k.ag.tcp_sira+1)&16383;
+    k.tcp=arm_ag_tcp_yeni(&değişken k.ag,ip,49152+k.ag.tcp_sira,port olarak tam32);
+    tcp_aktif(&değişken k.tcp,arm_ag_ms(&değişken k.ag));
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+ms;
+    iken arm_ag_ms(&değişken k.ag)<son {
+        eğer değil ssh_arm_tik(k) veya k.tcp.durum==TCP_KAPALI { ver -1; }
+        eğer k.tcp.durum==TCP_BAGLI { ver 1; }
+    }
+    ver -1;
+}
+işlev kag_bagla_sureli(ad: metin,port: tam64,tur: tam64,ms: tam64) -> tam64 { güvensiz {
+    değişken p: *SshArmAg=ssh_arm_kayit();
+    değişken k: SshArmAg=*p;
+    değişken sonuc: tam64=ssh_arm_bagla(&değişken k,ad,port,ms);
+    *p=k;
+    ver sonuc;
+} }
+
+işlev sis_kapat(fd: tam64) -> tam64 { güvensiz {
+    eğer fd!=1 { ver 0; }
+    değişken p: *SshArmAg=ssh_arm_kayit();
+    değişken k: SshArmAg=*p;
+    tcp_kapat_iste(&değişken k.tcp);
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+2000;
+    iken arm_ag_ms(&değişken k.ag)<son ve k.tcp.durum!=TCP_KAPALI ve k.tcp.durum!=TCP_SURE_BEKLE {
+        eğer değil ssh_arm_tik(&değişken k) { son=0; }
+    }
+    *p=k;
+    ver 0;
+} }
+
+işlev ssh_arm_al(k: &değişken SshArmAg,p: tam64,n: tam64) -> tam64 {
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+k.alim_ms;
+    değişken b: Dizi<dtam8> =k.ag.tcp_bayt;
+    değişken sinir: tam32=n olarak tam32;
+    eğer sinir>dizi_boyut(b) { sinir=dizi_boyut(b); }
+    iken arm_ag_ms(&değişken k.ag)<son {
+        eğer değil ssh_arm_tik(k) { ver -32; }
+        değişken g: tam32=tcp_oku(&değişken k.tcp,b,0,sinir);
+        eğer g>0 {
+            değişken i: tam32=0;
+            iken i<g { sis_bayt_koy(p+(i olarak tam64),ag_b8(b,i)); i=i+1; }
+            ver g olarak tam64;
+        }
+        eğer k.tcp.durum==TCP_KAPAT_BEKLE veya k.tcp.durum==TCP_KAPALI { ver 0; }
+    }
+    ver -110;
+}
+işlev sis_al(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
+    değişken kayit: *SshArmAg=ssh_arm_kayit();
+    değişken k: SshArmAg=*kayit;
+    değişken sonuc: tam64=ssh_arm_al(&değişken k,p,n);
+    *kayit=k;
+    ver sonuc;
+} }
+
+işlev ssh_arm_yaz(k: &değişken SshArmAg,p: tam64,n: tam64) -> tam64 {
+    değişken sira: tam64=0;
+    değişken b: Dizi<dtam8> =k.ag.tcp_bayt;
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+5000;
+    iken sira<n ve arm_ag_ms(&değişken k.ag)<son {
+        değişken adet: tam64=n-sira;
+        eğer adet>(dizi_boyut(b) olarak tam64) { adet=dizi_boyut(b) olarak tam64; }
+        değişken i: tam64=0;
+        iken i<adet {
+            ag_y8(b,i olarak tam32,sis_bayt_al(p+sira+i) olarak tam64);
+            i=i+1;
+        }
+        değişken g: tam32=tcp_yaz(&değişken k.tcp,b,0,adet olarak tam32);
+        eğer g<0 veya değil ssh_arm_tik(k) { ver -32; }
+        sira=sira+(g olarak tam64);
+    }
+    ver sira;
+}
+işlev kag_hepsini_yaz(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
+    değişken kayit: *SshArmAg=ssh_arm_kayit();
+    değişken k: SshArmAg=*kayit;
+    değişken sonuc: tam64=ssh_arm_yaz(&değişken k,p,n);
+    *kayit=k;
+    ver sonuc;
+} }
+
+işlev ssh_arm_ag_hazir() -> mantıksal {
+    değişken ag: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer ag.taban==0 veya değil arm_ag_kira(&değişken ag) { ver yanlış; }
+    değişken tcp: TcpBag=arm_ag_tcp_yeni(&değişken ag,0,49152,1);
+    güvensiz {
+        değişken p: *SshArmAg=ssh_arm_kayit();
+        *p=SshArmAg {ag:ag,tcp:tcp,mac:0,kimlik:0,alim_ms:5000};
+    }
+    ver doğru;
+}
+
+işlev ssh_arm_dene(port: tam64,pin: metin,kip: tam32) -> mantıksal {
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<mantıksal,metin> =ssh_kex_yokla(&değişken s,"10.0.2.2",port,pin);
+    değişken sifre: tam32=s.giden.kip;
+    ssh_kapat(&değişken s);
+    eşleş r {
+        hata(e)=>{uart_satir(e); ver yanlış;}
+        tamam(v)=>{ver sifre==kip;}
+    }
+}
+
+işlev main() -> tam32 {
+    güvensiz { ssh_arm_adres=malloc(4096) olarak tam64; }
+    eğer ssh_arm_ag_hazir() {
+        eğer ssh_arm_dene(@PARAMIKO_PORT@,"@PARAMIKO_PIN@",2) { uart_satir("ARM SSH PARAMIKO OK"); }
+        eğer ssh_arm_dene(@OPENSSH_PORT@,"@OPENSSH_PIN@",1) { uart_satir("ARM SSH OPENSSH OK"); }
+        eğer değil ssh_arm_dene(@OPENSSH_PORT@,"@YANLIS_PIN@",1) { uart_satir("ARM SSH KONAK RED"); }
+    } değilse { uart_satir("ARM SSH AĞ KURULAMADI"); }
+    kem_qemu_cik(0);
+    ver 0;
+}

@@ -1,0 +1,20 @@
+kullan drivers::ag::ssh_konak::{ ssh_konak_gecerli, ssh_konak_etiket, ssh_konak_parmak_izi, ssh_konak_satiri, ssh_konak_kayit };
+kullan drivers::ag::ssh::{ ssh_metin };
+kullan drivers::ortak::bayt::{ imza_esit };
+
+işlev main() -> tam32 {
+    değişken ad: metin=ssh_konak_etiket("Spark.Local",2222);
+    değişken k: Dizi<dtam8> =ssh_metin("anahtar");
+    değişken k2: Dizi<dtam8> =ssh_metin("baska");
+    değişken satir: Dizi<dtam8> =ssh_konak_satiri(ad,k);
+    eğer değil imza_esit(satir,0,"[spark.local]:2222 ssh-ed25519 YW5haHRhcg==") { ver 1; }
+    eğer ssh_konak_kayit(satir,ad,k)!=1 veya ssh_konak_kayit(satir,ad,k2)>=0 { ver 2; }
+    eğer ssh_konak_kayit(satir,"spark.local",k)!=0 { ver 3; }
+    eğer ssh_konak_gecerli("spark.local/ev") veya değil ssh_konak_gecerli("10.0.2.2") { ver 4; }
+    değişken kip: Dizi<dtam8> =ssh_konak_parmak_izi(ssh_metin("abc"));
+    // Python: base64.b64encode(hashlib.sha256(b"abc").digest()).rstrip(b"=").
+    eğer dizi_boyut(kip)!=43 veya değil imza_esit(kip,0,"ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0") { ver 5; }
+    için x: ssh_konak_satiri(ad,k2) { dizi_ekle(satir,x); }
+    eğer ssh_konak_kayit(satir,ad,k)>=0 { ver 6; }
+    ver 0;
+}

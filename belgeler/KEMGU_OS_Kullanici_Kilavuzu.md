@@ -560,6 +560,96 @@ bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
 sunucu http /ev/VERI
 ```
 
+### SSH
+
+x86_64 KEMGU terminalinde `ssh`, SSH-2 sunucusunda etkileşimli kabuk
+açar. Hedef `kullanici@ana_makine[:port]` biçimindedir. Varsayılan
+port 22'dir. Aşağıdaki örneklerde `HEDEF` ortam değişkenine kendi
+hesabınızı, adresinizi ve gerekiyorsa portu yazın.
+
+İlk bağlantıda gösterilen `SHA256:` parmak izini güvenli bir kanaldan
+aldığınız sunucu parmak iziyle karşılaştırıp eşleşiyorsa `evet` yazın.
+Anahtar `$HOME/.ssh/known_hosts` dosyasına kaydedilir. Parola istenirse
+girişiniz ekranda görünmez.
+
+`ssh-anahtar uret`, `$HOME/.ssh/id_ed25519` ve
+`$HOME/.ssh/id_ed25519.pub` dosyalarını oluşturur. Özel anahtar
+şifrelenmeden saklanır. İzinleri kısıtlanmış ev dizini kullanın.
+Açık anahtar satırını sunucu hesabının `authorized_keys` dosyasına
+ekleyin. [Spark'a açık anahtar kurma](Gercek_Donanim_Seri_Dongu.md#ssh-ile-sparka-bağlanma)
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_spark_qemu.py -->
+```text
+ssh-anahtar uret
+```
+
+`-i` seçeneği özel anahtar dosyasını seçer. Bu QEMU örneğinde dosya USB
+bölümündeki `veri/client` yolundadır. Kendi kurulumunuzda ürettiğiniz özel
+anahtarın yolunu verin.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_openssh_qemu.py -->
+```text
+ssh -i /diskler/usb0p2/veri/client $HEDEF
+```
+
+Etkileşimli oturum `xterm-256color` PTY ister. Ok tuşları, Ctrl
+tuşları, Türkçe karakterler ve alternatif ekran desteklenir. Terminal
+penceresini boyutlandırdığınızda sunucu yeni ölçüleri alır. Sunucu kabul
+ediyorsa `-e` ile uzak oturuma bir ortam değeri gönderebilirsiniz.
+Hedeften sonra komut verilirse komutun çıkış durumu yerel kabuğa döner.
+Aşağıdaki örnekte test sunucusu `cikti` isteğine sabit veri döndürür.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_kanal_qemu.py -->
+```text
+ssh -e LANG=deney $HEDEF
+ssh $HEDEF cikti > /diskler/usb0p2/ssh.bin
+```
+
+`ssh kopyala al` uzak dosyayı yerel yola, `ssh kopyala gonder` yerel
+dosyayı uzak yola SFTP v3 ile aktarır. Her çağrı tek dosya işler ve
+var olan hedefi korur. Anahtarla bağlanmak için `kopyala` komutundan
+hemen sonra `-i özel_anahtar` yazın.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_sftp_qemu.py -->
+```text
+ssh kopyala al $HEDEF al.bin /diskler/usb0p2/aldi.bin
+ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin
+```
+
+| Yerel hata | Çıkış kodu |
+| --- | --- |
+| Bağlantı, kimlik doğrulama veya aktarım hatası | 1 |
+| Geçersiz komut satırı | 2 |
+| Sunucu anahtarı değişikliği | 3 |
+| Ortak algoritma bulunamadı | 4 |
+| Sunucu SSH-2 desteklemiyor | 5 |
+
+SSH, ilk tercih olarak Curve25519 ve Ed25519 sunar. P-256 kullanan
+sunucularla `ecdh-sha2-nistp256` ve `ecdsa-sha2-nistp256` de anlaşılabilir.
+İstemci kullanıcı anahtarı için Ed25519 kullanır.
+
+`--yeniden` etkileşimli bağlantı koparsa aynı hedefe bir kez yeniden
+bağlanır ve sunucu anahtarını yeniden doğrular. `-i` kullanıldığında
+özel anahtar tohumu bu SSH sürecinin belleğinde tutulur ve süreç
+çıkmadan önce silinir. Parolayla girişte parola tekrar istenir.
+Yeniden açılan kabuk yeni bir uzak oturumdur.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yeniden_qemu.py -->
+```text
+ssh --yeniden -i /diskler/usb0p2/veri/client $HEDEF
+```
+
+`-L`, KEMGU'daki `127.0.0.1` üzerinden bir TCP bağlantısını SSH
+sunucusunun erişebildiği adrese iletir. `YON` ortam değişkenine
+`yerel_port:uzak_ad:uzak_port` biçiminde değer verin. Bu örnekte
+`&` ile kabuk başka bir yerel komut çalıştırmaya devam eder.
+Yerel bağlantı kapanınca yönlendirme sonlanır.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yon_qemu.py -->
+```text
+ssh -L $YON -i /diskler/usb0p2/veri/client $HEDEF &
+```
+
 ### SSH anahtar değişimi
 
 `ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
@@ -2491,3 +2581,5 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |
+| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir. |
+| `ssh-anahtar` | ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur. |

@@ -8,8 +8,10 @@
 `ssh_kex` programı IPv4 adresi, TCP portu ve güvenilen Ed25519 açık
 anahtarının ham 32 baytını 64 onaltılık hane olarak alır. SSH-2
 sürümünü, `curve25519-sha256` anahtar değişimini ve sunucu imzasını
-doğrular. İmza doğruysa çıkış kodu sıfırdır. Program bu noktada akışı
-kapatır. Uygulama kapsamı `NEWKEYS` öncesindeki aktarımdır.
+doğrular. Anahtar argümanı isteğe bağlıdır. Boş bırakıldığında program
+`$HOME/.ssh/known_hosts` kaydını kullanır ve yeni anahtar için SHA256 parmak
+iziyle onay ister. Başarılı doğrulamada NEWKEYS ve şifreli hizmet
+alışverişi tamamlanır.
 
 `make -f tests/drivers/Makefile.drivers calistir_dalga36_ssh` paket
 sınırlarını ve iki QEMU konuğunu doğrular. Kâhin, seçilen geçici bir

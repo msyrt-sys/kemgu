@@ -1,0 +1,52 @@
+// ARM virtio-net üstünden şifreli SSH oturum kanalı, PTY ve boyut isteği.
+işlev ssh_arm_pty(s: &değişken SshOturum) -> sonuç<mantıksal,metin> {
+    eşleş ssh_kex_yokla(s,"10.0.2.2",@PORT@,"@PIN@") { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken tohum: Dizi<sabitsüre<dtam8>> =[@TOHUM@];
+    değişken imza: sonuç<Dizi<dtam8>,metin> =ssh_acik_istek(s,"@KULLANICI@",tohum);
+    ssh_gizli_sifirla(tohum);
+    eşleş imza {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{ eşleş ssh_yaz(s,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+    }
+    eşleş ssh_kimlik_bekle(s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken k: SshKanal=SshKanal {es:0,giden:0,azami:0,gelen:0,onceki_gelen:0,eof:yanlış,kod:255};
+    eşleş ssh_kanal_ac(s) { hata(e)=>{ver hata(e);} tamam(v)=>{k=v;} }
+    eşleş ssh_pty(s,&değişken k,ssh_terminal_boy(160,50,1280,800)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken bos: Dizi<dtam8> =[];
+    eşleş ssh_kanal_istek(s,&değişken k,"shell",bos,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken girdi: Dizi<dtam8> =[@TUSLAR@];
+    değişken yazildi: mantıksal=yanlış;
+    değişken son: tam64=sis_tik()+1200;
+    iken sis_tik()<son {
+        eşleş ssh_kanal_olay(s,&değişken k,son) {
+            hata(e)=>{ver hata(e);}
+            tamam(o)=>{
+                eğer o.tur==97 { ver tamam(k.kod==0 ve yazildi); }
+                eğer o.tur==94 {
+                    eşleş ssh_kanal_pencere(s,&değişken k,dizi_boyut(o.veri)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    eğer değil yazildi {
+                        eşleş ssh_pencere_degis(s,&değişken k,ssh_terminal_boy(80,24,640,384)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                        eşleş ssh_kanal_yaz(s,&değişken k,girdi) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                        yazildi=doğru;
+                    }
+                }
+            }
+        }
+    }
+    ver hata("ARM SSH PTY zaman aşımı");
+}
+
+işlev main() -> tam32 {
+    güvensiz { ssh_arm_adres=malloc(4096) olarak tam64; }
+    eğer ssh_arm_ag_hazir() {
+        değişken s: SshOturum=ssh_oturum_bos();
+        değişken r: sonuç<mantıksal,metin> =ssh_arm_pty(&değişken s);
+        ssh_kapat(&değişken s);
+        eşleş r {
+            hata(e)=>{uart_satir(e);}
+            tamam(v)=>{eğer v { uart_satir("ARM SSH PTY OK"); }}
+        }
+    } değilse { uart_satir("ARM SSH AĞ KURULAMADI"); }
+    kem_qemu_cik(0);
+    ver 0;
+}

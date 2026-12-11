@@ -1,0 +1,130 @@
+işlev ssh_yardim() {
+    kag_satir("ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut]");
+    kag_satir("ssh -L yerel_port:uzak_ad:uzak_port [-i özel_anahtar] kullanici@ana_makine[:port]");
+    kag_satir("ssh --yeniden [-i özel_anahtar] kullanici@ana_makine[:port]");
+    kag_satir("ssh kopyala [-i özel_anahtar] al|gonder kullanici@ana_makine[:port] kaynak hedef");
+}
+işlev ssh_hata_bildir(e: metin) -> tam64 {
+    ssh_tani(e);
+    sis_bayt_yaz(2,10);
+    eğer kag_esit(e,SSH_HATA_KONAK) { ver 3; }
+    eğer kag_esit(e,SSH_HATA_ALGORITMA) veya kag_esit(e,SSH_HATA_SIFRE) { ver 4; }
+    eğer kag_esit(e,SSH_HATA_SURUM) { ver 5; }
+    ver 1;
+}
+işlev ssh_kopma(e: metin) -> mantıksal {
+    ver kag_esit(e,SSH_KOPMA) veya kag_esit(e,SSH_KOPMA_GOVDE) veya
+        kag_esit(e,SSH_KOPMA_UZAK) veya kag_esit(e,SSH_KOPMA_CANLI);
+}
+işlev ssh_deneme(hedef: SshHedef,ev: metin,yol: metin,ortam: metin,komut: metin,
+        sadece_kimlik: mantıksal,bellek: &değişken SshAnahtarBellek,sakla: mantıksal) -> sonuç<tam64,metin> {
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken sonuc: sonuç<tam64,metin> =tamam(0 olarak tam64);
+    eşleş ssh_kimlik_bellekten(&değişken s,hedef,ev,yol,bellek,sakla) {
+        hata(e)=>{sonuc=hata(e);}
+        tamam(v)=>{
+            eğer sadece_kimlik { kag_satir("SSH kimlik doğrulaması tamamlandı."); }
+            değilse { sonuc=ssh_oturum_kanali(&değişken s,komut,ortam); }
+        }
+    }
+    ssh_kapat(&değişken s);
+    ver sonuc;
+}
+işlev ssh_yon_komutu(hedef: SshHedef,ev: metin,yol: metin,y: SshYon) -> tam64 {
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<tam64,metin> =hata("SSH yönlendirme açılamadı.");
+    eşleş ssh_kimlik_dogrula(&değişken s,hedef,ev,yol) {
+        hata(e)=>{r=hata(e);}
+        tamam(v)=>{r=ssh_yonlendir(&değişken s,y);}
+    }
+    ssh_kapat(&değişken s);
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
+}
+işlev ssh_kopyala_komutu(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=2;
+    değişken yol: metin="";
+    eğer argc>=4 ve kag_esit(sis_argv(argv,i),"-i") { yol=sis_argv(argv,3); i=4; }
+    eğer argc!=i+4 { ssh_yardim(); ver 2; }
+    değişken kip: metin=sis_argv(argv,i);
+    değişken al: mantıksal=kag_esit(kip,"al");
+    eğer değil al ve değil kag_esit(kip,"gonder") { ssh_yardim(); ver 2; }
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<tam64,metin> =hata("SFTP bağlantısı açılamadı");
+    eşleş ssh_hedef_oku(sis_argv(argv,i+1)) {
+        hata(e)=>{kag_satir(e); ver 2;}
+        tamam(h)=>{
+            eşleş ssh_kimlik_dogrula(&değişken s,h,ssh_ev(argc,argv),yol) {
+                hata(e)=>{r=hata(e);}
+                tamam(v)=>{r=ssh_sftp_aktar(&değişken s,al,sis_argv(argv,i+2),sis_argv(argv,i+3));}
+            }
+        }
+    }
+    ssh_kapat(&değişken s);
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ssh_yardim(); ver 0; }
+    eğer argc>=2 ve kag_esit(sis_argv(argv,1),"kopyala") { ver ssh_kopyala_komutu(argc,argv); }
+    değişken yol: metin="";
+    değişken ortam: metin="";
+    değişken sadece_kimlik: mantıksal=yanlış;
+    değişken yeniden: mantıksal=yanlış;
+    değişken yon: SshYon=SshYon {yerel:0,ad:"",port:0};
+    değişken konum: tam64=1;
+    iken konum<argc ve metin_bayt(sis_argv(argv,konum),0)==45 {
+        değişken sec: metin=sis_argv(argv,konum);
+        konum=konum+1;
+        eğer kag_esit(sec,"--dogrula") { sadece_kimlik=doğru; }
+        değilse eğer kag_esit(sec,"--yeniden") { yeniden=doğru; }
+        değilse eğer kag_esit(sec,"-L") ve konum<argc ve yon.yerel==0 {
+            eşleş ssh_yon_oku(sis_argv(argv,konum)) {
+                hata(e)=>{kag_satir(e); ver 2;}
+                tamam(y)=>{yon=y;}
+            }
+            konum=konum+1;
+        }
+        değilse eğer konum<argc ve kag_esit(sec,"-i") { yol=sis_argv(argv,konum); konum=konum+1; }
+        değilse eğer konum<argc ve kag_esit(sec,"-e") { ortam=sis_argv(argv,konum); konum=konum+1; }
+        değilse { ssh_yardim(); ver 2; }
+    }
+    eğer konum>=argc { ssh_yardim(); ver 2; }
+    değişken hedef: SshHedef=SshHedef {ad:"",port:0,kullanici:""};
+    eşleş ssh_hedef_oku(sis_argv(argv,konum)) {
+        hata(e)=>{kag_satir(e); ver 2;}
+        tamam(h)=>{hedef=h;}
+    }
+    konum=konum+1;
+    değişken komut: metin="";
+    iken konum<argc {
+        eğer metin_uzunluk(komut)>0 { komut=metin_birlestir(komut," "); }
+        komut=metin_birlestir(komut,sis_argv(argv,konum)); konum=konum+1;
+    }
+    eğer yon.yerel>0 {
+        eğer yeniden veya sadece_kimlik veya metin_uzunluk(komut)>0 veya metin_uzunluk(ortam)>0 {
+            ssh_yardim(); ver 2;
+        }
+        ver ssh_yon_komutu(hedef,ssh_ev(argc,argv),yol,yon);
+    }
+    eğer yeniden ve (sadece_kimlik veya metin_uzunluk(komut)>0) {
+        ssh_tani("--yeniden etkileşimli SSH oturumu gerektirir.");
+        sis_bayt_yaz(2,10);
+        ver 2;
+    }
+    değişken bellek: SshAnahtarBellek=ssh_anahtar_bellek_bos();
+    değişken ev: metin=ssh_ev(argc,argv);
+    değişken r: sonuç<tam64,metin> =ssh_deneme(hedef,ev,yol,ortam,komut,sadece_kimlik,&değişken bellek,yeniden);
+    eğer yeniden {
+        eşleş r {
+            hata(e)=>{
+                eğer ssh_kopma(e) {
+                    ssh_tani("SSH bağlantısı koptu. Yeniden bağlanılıyor.");
+                    sis_bayt_yaz(2,10);
+                    r=ssh_deneme(hedef,ev,yol,ortam,komut,yanlış,&değişken bellek,yanlış);
+                }
+            }
+            tamam(v)=>{}
+        }
+    }
+    ssh_gizli_sifirla(bellek.tohum);
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
+}

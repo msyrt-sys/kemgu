@@ -62,6 +62,10 @@ sabit KXS_OLAY_OFS: tam64 = 240;
 küresel değişken kxs_etkin_kayit: tam64 = 0;
 küresel değişken kxs_ana_cr3: tam64 = 0;
 küresel değişken kxs_on_pid: tam64 = 0;
+sabit KX_SIS_TERMINAL_BOYUTU: tam64 = 101;
+sabit KX_SIS_TERMINAL_BOYUTU_BILDIR: tam64 = 102;
+küresel değişken kxs_terminal_boyutlari: tam64 = 0;
+
 
 çıplak işlev kxs_beklet(durum: tam64, olay: tam64, tekrar: tam64) -> tam64 {
     kxs_durum=durum;
@@ -86,6 +90,7 @@ küresel değişken kxs_havuz_dolu: tam64 = 0;
         değişken i: tam64 = ((kxs_pid_son % KXS_YUVA_ADEDI) + n) % KXS_YUVA_ADEDI;
         eğer kxm_o64(kxs_baglam(i)+KXS_DURUM_OFS) == KXS_BOS {
             kxs_havuz_dolu=kxs_havuz_dolu | (1 << i);
+            eğer kxs_terminal_boyutlari!=0 { kxm_y64(kxs_terminal_boyutlari+i*8,0); }
             ver i;
         }
         n=n+1;
@@ -201,7 +206,31 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     }
     ver i;
 }
+// Boyutu yalnız terminalin başlattığı çocuğa yazar. Tek sözcükte iki boyut taşınır.
+çıplak işlev kxs_terminal_yaz(pid: tam64,sutun: tam64,satir: tam64) -> tam64 {
+    eğer sutun<1 veya sutun>4096 veya satir<1 veya satir>4096 { ver -22; }
+    değişken i: tam64=kxs_pid_yuva(pid);
+    eğer i<0 { ver -3; }
+    değişken kayit: tam64=kxs_baglam(i);
+    eğer kxm_o64(kayit+KXS_EBEVEYN_OFS)!=kxs_pid veya kxs_pid==0 { ver -13; }
+    eğer kxs_terminal_boyutlari==0 {
+        güvensiz {
+            kxs_terminal_boyutlari=malloc(KXS_YUVA_ADEDI*8) olarak tam64;
+            eğer kxs_terminal_boyutlari==0 { ver -12; }
+            memset(kxs_terminal_boyutlari olarak *tam8,0,KXS_YUVA_ADEDI*8);
+        }
+    }
+    kxm_y64(kxs_terminal_boyutlari+i*8,(sutun<<16)|satir);
+    ver 0;
+}
+
 çıplak işlev kxs_hizmet(num: tam64, a: tam64, b: tam64, c: tam64) -> tam64 {
+    eğer num == KX_SIS_TERMINAL_BOYUTU_BILDIR { ver kxs_terminal_yaz(a,b,c); }
+    eğer num == KX_SIS_TERMINAL_BOYUTU {
+        değişken i: tam64=kxs_pid_yuva(kxs_pid);
+        eğer i<0 veya kxs_terminal_boyutlari==0 { ver 0; }
+        ver kxm_o64(kxs_terminal_boyutlari+i*8);
+    }
     eğer num == KX_SIS_ISLEMCI_SAYISI { ver smp_cevrimici olarak tam64; }
     eğer num == KX_SIS_ISLEMCI_NO { ver kzs_kaynak(); }
     eğer num == KX_SIS_YAKINLIK_AYARLA { ver kzs_yakinlik(a); }

@@ -22,6 +22,7 @@ sabit CUBUK_DUGME: tam32 = 112;
 sabit CUBUK_ARALIK: tam32 = 128;
 yapı MasaTerminal {
     cwd: metin;
+    gorunur_sutun: tam32; gorunur_satir: tam32;
     duzen: SatirDuzenleyici;
     konsol: Konsol;
     vt: VtDurumu;
@@ -42,7 +43,7 @@ işlev term_yeni(cwd: metin) -> sonuç<MasaTerminal,metin> {
     eşleş konsol_yeni(TERM_SUTUN,TERM_SATIR,TERM_ON,PNC_IC) { hata(e) => { ver hata(e); } tamam(k) => {
         değişken ekran: Konsol=k;
         konsol_gecmis_ac(&değişken ekran,1000);
-        ver tamam(MasaTerminal {cwd:cwd,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
+        ver tamam(MasaTerminal {cwd:cwd,gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,cikti:-1,girdi:-1,kuyruk:"",geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
 }
@@ -177,6 +178,7 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     sis_kapat(gir); sis_kapat(wr);
     eğer pid<=0 { sis_kapat(rd); sis_kapat(gonder); term_satir(t,"Program acilamadi"); ver; }
     t.pid=pid; t.cikti=rd; t.girdi=gonder;
+    sis_terminal_boyutu_bildir(pid,t.gorunur_sutun olarak tam64,t.gorunur_satir olarak tam64);
 }
 
 işlev term_girdi_ekle(t: &değişken MasaTerminal, s: metin) {
@@ -251,6 +253,18 @@ işlev term_komut(t: &değişken MasaTerminal, s: metin, is: tam64) {
         ver;
     }
     eğer kag_esit(ad,"calistir") { term_baslat(t,xs,is); ver; }
+    eğer kag_esit(ad,"ssh") {
+        değişken yol: metin="/bin/ssh.elf";
+        eğer sis_bilgi(yol,is)!=0 {
+            yol="ssh.elf";
+            eğer sis_bilgi(yol,is)!=0 { yol="/diskler/usb0p2/bin/ssh.elf"; }
+        }
+        değişken komut: Dizi<metin> =["calistir",yol];
+        değişken i: tam32=1;
+        iken i<dizi_boyut(xs) { dizi_ekle(komut,xs[i]); i=i+1; }
+        term_baslat(t,komut,is);
+        ver;
+    }
     eğer kag_esit(ad,"ls") {
         eğer dizi_boyut(xs)==1 { term_ls(t,".",is); }
         değilse eğer dizi_boyut(xs)==2 { term_ls(t,dizi_al(xs,1),is); }
@@ -532,6 +546,18 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
         değişken i: tam32=0;
         iken i<dizi_boyut(oturumlar) {
             değişken t: MasaTerminal=dizi_al(oturumlar,i);
+            için p: m.pencereler {
+                eğer p.kimlik==i+1 ve p.acik {
+                    değişken sutun: tam32=(p.gen-16)/8;
+                    eğer sutun>TERM_SUTUN { sutun=TERM_SUTUN; }
+                    değişken satir: tam32=term_gorunur_satir(p);
+                    eğer t.gorunur_sutun!=sutun veya t.gorunur_satir!=satir {
+                        t.gorunur_sutun=sutun; t.gorunur_satir=satir;
+                        eğer t.pid>0 { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }
+                        dizi_yaz(oturumlar,i,t);
+                    }
+                }
+            }
             eğer term_girdi_yaz(&değişken t,is) { dizi_yaz(oturumlar,i,t); }
             eğer term_is_bak(&değişken t,is) { yenile=doğru; dizi_yaz(oturumlar,i,t); }
             eğer t.pid!=0 { ms=30; }

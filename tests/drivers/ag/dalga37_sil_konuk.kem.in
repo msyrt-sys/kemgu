@@ -1,0 +1,21 @@
+// Konuk canlıyken QMP yalnız sınama oturumunun dizilerini okur.
+işlev ssh_sil_nobet(p: tam64, asama: metin, adres: tam64) {
+    kag_satir(metin_birlestir(asama,tam_metin(adres)));
+    ssh_girdi_karakteri(p,doğru);
+}
+
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 2; }
+    değişken s: SshOturum=ssh_oturum_bos();
+    eşleş ssh_kex_yokla(&değişken s,"10.0.2.2",kag_sayi(sis_argv(argv,1),65535),sis_argv(argv,2)) {
+        hata(e)=>{ssh_kapat(&değişken s); kag_satir(e); ver 1;}
+        tamam(v)=>{}
+    }
+    değişken adres: tam64=0;
+    güvensiz { adres=((&s) olarak *SshOturum) olarak tam64; }
+    değişken p: tam64=kag_ayir(32);
+    ssh_sil_nobet(p,"SSH SİL ÖNCE ",adres);
+    ssh_kapat(&değişken s);
+    ssh_sil_nobet(p,"SSH SİL SONRA ",adres);
+    ver 0;
+}

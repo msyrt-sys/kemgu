@@ -1,0 +1,61 @@
+işlev ssh_anahtar_yardim() {
+    kag_satir("ssh-anahtar uret [dosya]");
+}
+işlev ssh_dosya_yeni(p: tam64,yol: metin,veri: Dizi<dtam8>) -> mantıksal {
+    değişken fd: tam64=sis_ac(yol,35);   // Oluştur, yaz ve var olan dosyayı koru.
+    eğer fd<0 { ver yanlış; }
+    değişken r: mantıksal=ssh_fd_yaz(fd,p,veri);
+    değişken rc: tam64=sis_kapat(fd);
+    eğer değil r veya rc<0 { sis_sil(yol); ver yanlış; }
+    ver doğru;
+}
+işlev ssh_anahtar_uret(p: tam64,yol: metin) -> sonuç<mantıksal,metin> {
+    eğer rastgele_x86_kaynak()==0 { ver hata("SSH donanım rastgelelik kaynağı yok"); }
+    değişken ham: Dizi<dtam8> =[];
+    eşleş rastgele_x86_tohum() {hata(e)=>{ver hata(e);} tamam(b)=>{ham=b;}}
+    değişken entropi: Dizi<sabitsüre<dtam8>> =ssh_gizle(ham);
+    ssh_baytlari_sil(ham);
+    değişken tohum: Dizi<sabitsüre<dtam8>> =ssh_ozet(entropi);
+    ssh_gizli_sifirla(entropi);
+    değişken kontrol: Dizi<dtam8> =[];
+    eşleş rastgele_x86_tohum() {hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{kontrol=b;}}
+    değişken acik: Dizi<dtam8> =[];
+    eşleş ed25519_acik_anahtar(sha512_ozet,tohum) {
+        hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{acik=ssh_ifsa_bayt(b);}
+    }
+    değişken kod: sonuç<Dizi<dtam8>,metin> =ssh_ozel_anahtar_yaz(tohum,acik,ssh_aralik(kontrol,0,4));
+    ssh_gizli_sifirla(tohum);
+    ssh_baytlari_sil(kontrol);
+    değişken pem: Dizi<dtam8> =[];
+    eşleş kod {hata(e)=>{ver hata(e);} tamam(b)=>{pem=b;}}
+    değişken pub: metin=metin_birlestir(yol,".pub");
+    eğer sis_bilgi(pub,p)==0 { ssh_baytlari_sil(pem); ver hata("SSH açık anahtar dosyası zaten var"); }
+    değişken r: mantıksal=ssh_dosya_yeni(p,yol,pem);
+    ssh_baytlari_sil(pem);
+    değişken i: tam32=0;
+    iken i<4096 { sis_bayt_koy(p+(i olarak tam64),0); i=i+1; }
+    eğer değil r { ver hata("SSH özel anahtar dosyası oluşturulamadı"); }
+    eğer değil ssh_dosya_yeni(p,pub,ssh_acik_anahtar_satiri(acik)) {
+        sis_sil(yol);
+        ver hata("SSH açık anahtar dosyası oluşturulamadı");
+    }
+    ver tamam(doğru);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ssh_anahtar_yardim(); ver 0; }
+    eğer argc<2 veya argc>3 veya değil kag_esit(sis_argv(argv,1),"uret") { ssh_anahtar_yardim(); ver 2; }
+    değişken yol: metin="";
+    eğer argc==3 { yol=sis_argv(argv,2); } değilse {
+        değişken ev: metin=ssh_ev(argc,argv);
+        eğer metin_uzunluk(ev)==0 { kag_satir("SSH anahtar üretimi için HOME tanımlı olmalı."); ver 2; }
+        değişken dizin: metin=metin_birlestir(ev,"/.ssh");
+        sis_olustur_dizin(dizin);
+        yol=metin_birlestir(dizin,"/id_ed25519");
+    }
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    eşleş ssh_anahtar_uret(p,yol) {
+        hata(e)=>{kag_satir(e); ver 1;}
+        tamam(v)=>{kag_satir("SSH Ed25519 anahtar çifti oluşturuldu."); ver 0;}
+    }
+}

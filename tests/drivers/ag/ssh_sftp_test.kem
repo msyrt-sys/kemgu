@@ -1,0 +1,40 @@
+kullan drivers::ag::ssh_sftp::{ sftp_paket, sftp_paket_boyu, sftp_surum, sftp_durum, sftp_dosya_boyu, sftp_dize, sftp_sekiz };
+kullan drivers::ag::ssh::{ ssh_dort, ssh_metin, ssh_dize_ekle, ssh_aralik };
+kullan drivers::ag::ssh_kanal::{ ssh_u32 };
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<dtam8> =[];
+    değişken b: Dizi<dtam8> =sftp_paket(2,3,bos);
+    eğer sftp_paket_boyu(b)!=9 veya sftp_paket_boyu(ssh_aralik(b,0,3))!=0 { ver 1; }
+    eğer değil sftp_surum(ssh_aralik(b,4,5)) { ver 2; }
+    b[3]=4 olarak dtam8;
+    eğer sftp_paket_boyu(b)!= -1 { ver 3; }
+    b[0]=255 olarak dtam8;
+    eğer sftp_paket_boyu(b)!= -1 { ver 4; }
+    değişken v: Dizi<dtam8> =[];
+    ssh_dize_ekle(v,ssh_metin("deneme")); ssh_dize_ekle(v,bos);
+    değişken uzanti: Dizi<dtam8> =sftp_paket(2,3,v);
+    eğer değil sftp_surum(ssh_aralik(uzanti,4,dizi_boyut(uzanti)-4)) { ver 5; }
+    eğer sftp_surum(ssh_aralik(uzanti,4,dizi_boyut(uzanti)-5)) { ver 6; }
+    değişken h: Dizi<dtam8> =[];
+    ssh_dize_ekle(h,ssh_metin("a"));
+    b=sftp_paket(102,17,h);
+    eğer ssh_u32(b,5)!=17 { ver 7; }
+    eşleş sftp_dize(ssh_aralik(b,4,10),102,1) {
+        hata(e)=>{ver 8;}
+        tamam(d)=>{eğer d[0]!=(97 olarak dtam8) {ver 9;}}
+    }
+    eşleş sftp_dize(ssh_aralik(b,4,9),102,1) {hata(e)=>{} tamam(d)=>{ver 10;}}
+    değişken a: Dizi<dtam8> =[];
+    ssh_dort(a,5); sftp_sekiz(a,131089); ssh_dort(a,33152);
+    b=sftp_paket(105,9,a);
+    eğer sftp_dosya_boyu(ssh_aralik(b,4,21))!=131089 { ver 11; }
+    eğer sftp_dosya_boyu(ssh_aralik(b,4,20))!= -1 { ver 12; }
+    b[12]=16 olarak dtam8;
+    eğer sftp_dosya_boyu(ssh_aralik(b,4,21))!= -1 { ver 13; }
+    değişken d: Dizi<dtam8> =[];
+    ssh_dort(d,1); ssh_dize_ekle(d,bos); ssh_dize_ekle(d,bos);
+    b=sftp_paket(101,9,d);
+    eğer sftp_durum(ssh_aralik(b,4,17))!=1 veya sftp_durum(ssh_aralik(b,4,16))!= -1 { ver 14; }
+    ver 0;
+}

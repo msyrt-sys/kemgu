@@ -1,3 +1,6 @@
+kullan stdlib::kripto::karma olarak hkdf_mac;
+kullan stdlib::kripto::hkdf_sha256 olarak hkdf_cekirdek;
+
 // KEMGU Stdlib — Kripto Anahtar (Key Management, Linear + CT)
 // =============================================================
 //
@@ -5,7 +8,7 @@
 // - Anahtar tek-kullanımlık: kopya yapılamaz
 // - `kullan(a)` tüketir; sonrasında `a`'ya erişim L002 hatası
 // - `imha(a)` zeroize-on-drop semantiği (V2: gerçek bellek temizleme)
-// - HKDF (HMAC-based KDF, RFC 5869) iskeleti
+// - HKDF (HMAC-based KDF, RFC 5869)
 //
 // Niye linear?
 //   - C: anahtar bellekte uzun süre kalır, attack window
@@ -18,7 +21,6 @@
 // Sınırlamalar (V1):
 //   - Bellek zeroize V2 (LLVM intrinsic `llvm.memset.element.unordered.atomic`
 //     ile explicit-zero pass; compiler `imha` çağrısı sonrası emit edecek)
-//   - HKDF tam impl (HMAC chain) `karma.kem` SHA-256 ile birleşik V2'de
 
 // =============================================================================
 // Anahtar Tipleri — Tüm sabitsüre içerikli yapılar
@@ -93,9 +95,20 @@ işlev anahtar_imha(a: tekkez<SimetrikAnahtar256>) -> tam32 {
 //   2. Expand: OKM = HMAC-SHA256(PRK, T(1) || info || 0x01)
 //              T(i) = HMAC(PRK, T(i-1) || info || i)
 //
-// V1: API yüzeyi + iskelet; HMAC çağrısı placeholder (karma.kem ile bağlanır V2).
+// Açık uzunluk alanlarını koruyan eski arayüzler, RFC 5869 çekirdeğini çağırır.
+// Modül işlevi doğrudan çağrılır; HKDF'ye yerel sağlayıcı aktarılır.
+işlev hkdf_hmac(k: Dizi<sabitsüre<dtam8>>,kn: tam32,
+        m: Dizi<sabitsüre<dtam8>>,mn: tam32) -> Dizi<sabitsüre<dtam32>> {
+    ver hkdf_mac::hmac_sha256(k,kn,m,mn);
+}
 
-// Extract aşaması — IKM'yi salt ile uniformize et
+işlev hkdf_on_ek(b: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(sonuc,b[i]); i=i+1; }
+    ver sonuc;
+}
+
 işlev hkdf_extract(
     salt: Dizi<sabitsüre<dtam8>>,
     salt_uzunluk: tam32,
@@ -103,29 +116,15 @@ işlev hkdf_extract(
     ikm_uzunluk: tam32,
     prk: Dizi<sabitsüre<dtam8>>
 ) -> tam32 {
-    // V1 PLACEHOLDER: gerçek HMAC-SHA256 V2'de.
-    // Burada XOR-blend stub — KESINLIKLE üretim için kullanma.
-    değişken sifir: dtam8 = 0;
-    değişken i: tam32 = 0;
-    iken i < 32 {
-        prk[i] = sabitsüre_olustur(sifir);
-        i = i + 1;
-    }
-    // XOR salt ve IKM bayt bayt — gerçekte HMAC-SHA256
-    değişken j: tam32 = 0;
-    iken j < salt_uzunluk {
-        prk[j] = prk[j] ^ salt[j];
-        j = j + 1;
-    }
-    değişken k: tam32 = 0;
-    iken k < ikm_uzunluk {
-        prk[k] = prk[k] ^ ikm[k];
-        k = k + 1;
-    }
+    eğer salt_uzunluk<0 veya salt_uzunluk>dizi_boyut(salt) veya ikm_uzunluk<0
+        veya ikm_uzunluk>dizi_boyut(ikm) veya dizi_boyut(prk)<32 { ver -1; }
+    değişken ozet: Dizi<sabitsüre<dtam8>> =hkdf_cekirdek::hkdf_sha256_cikar(hkdf_hmac,
+        hkdf_on_ek(salt,salt_uzunluk),hkdf_on_ek(ikm,ikm_uzunluk));
+    değişken i: tam32=0;
+    iken i<32 { prk[i]=ozet[i]; i=i+1; }
     ver 0;
 }
 
-// Expand aşaması — istenen uzunlukta OKM üret
 işlev hkdf_expand(
     prk: Dizi<sabitsüre<dtam8>>,
     info: Dizi<sabitsüre<dtam8>>,
@@ -133,27 +132,14 @@ işlev hkdf_expand(
     okm: Dizi<sabitsüre<dtam8>>,
     okm_uzunluk: tam32
 ) -> tam32 {
-    // V1 PLACEHOLDER: gerçek expand loop HMAC + counter V2.
-    // Burada PRK rotasyonel-genişletme stub.
-    değişken i: tam32 = 0;
-    iken i < okm_uzunluk {
-        // V1: prk[i mod 32] ^ info[i mod info_uzunluk]
-        // Mod yerine bit mask kullanırız (modulo 2^k pattern):
-        değişken pi: tam32 = i & 31;  // i mod 32
-        değişken ii: tam32 = 0;
-        eğer info_uzunluk > 0 {
-            // info_uzunluk PUBLIC, bu yüzden dallanma OK
-            // i mod info_uzunluk — Hailey: i & 15 var, ama info_uzunluk değişken
-            // V1 stub: 16-byte sabit
-            ii = i & 15;
+    eğer dizi_boyut(prk)<32 veya info_uzunluk<0 veya info_uzunluk>dizi_boyut(info)
+        veya okm_uzunluk<0 veya okm_uzunluk>dizi_boyut(okm) { ver -1; }
+    eşleş hkdf_cekirdek::hkdf_sha256_genislet(hkdf_hmac,hkdf_on_ek(prk,32),hkdf_on_ek(info,info_uzunluk),okm_uzunluk) {
+        hata(e)=>{ ver -1; }
+        tamam(ozet)=>{
+            değişken i: tam32=0;
+            iken i<okm_uzunluk { okm[i]=ozet[i]; i=i+1; }
         }
-        değişken sifir: dtam8 = 0;
-        değişken karistirma: sabitsüre<dtam8> = prk[pi];
-        eğer info_uzunluk > 0 {
-            karistirma = karistirma ^ info[ii];
-        }
-        okm[i] = karistirma;
-        i = i + 1;
     }
     ver 0;
 }
@@ -192,9 +178,8 @@ işlev anahtar_turet(
         sabitsüre_olustur((0 olarak dtam8)), sabitsüre_olustur((0 olarak dtam8)),
         sabitsüre_olustur((0 olarak dtam8)), sabitsüre_olustur((0 olarak dtam8))
     ];
-    hkdf_extract(salt, salt_uzunluk, ikm, ikm_uzunluk, prk);
-    hkdf_expand(prk, info, info_uzunluk, sonuc_govde, 32);
-    ver 0;
+    eğer hkdf_extract(salt,salt_uzunluk,ikm,ikm_uzunluk,prk)!=0 { ver -1; }
+    ver hkdf_expand(prk,info,info_uzunluk,sonuc_govde,32);
 }
 
 // =============================================================================

@@ -290,7 +290,7 @@ işlev hmac_pad_uret(
 // K ⊕ ipad(0x36), dış ped K ⊕ opad(0x5C). ic = ped || mesaj → sha256_bayt(ic,64+mn);
 // dis = ped || iç özet (32 bayt büyük-uç) → sha256_bayt(dis,96).
 
-işlev sha256_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
+genel işlev sha256_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
     // Toplam dolgulu uzunluk: n + 1 (0x80) + sıfırlar + 8 (uzunluk) → 64'ün katı
     değişken toplam: tam32 = ((n + 9 + 63) / 64) * 64;
     değişken tampon: Dizi<sabitsüre<dtam8>> = [];
@@ -347,7 +347,7 @@ işlev sha256_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<d
     ver state;
 }
 
-işlev hmac_sha256(
+genel işlev hmac_sha256(
     anahtar: Dizi<sabitsüre<dtam8>>, an: tam32,
     mesaj: Dizi<sabitsüre<dtam8>>, mn: tam32
 ) -> Dizi<sabitsüre<dtam32>> {

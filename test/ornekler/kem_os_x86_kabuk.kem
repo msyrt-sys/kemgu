@@ -3819,7 +3819,7 @@ sabit SK_ADIM: tam64 = 53248;
 yapı SkKayit {
     ref: tam64; tur: tam32; durum: tam32; port: tam32; uzak_port: tam32; uzak: tam64; tcp: tam64;
     dinleyen: tam64; kuyruk: tam32; blok_yok: mantıksal; oku_ms: tam64; nagle: mantıksal; canli: tam64;
-    hata_kodu: tam64; ilk: tam32; dolu: tam32; arp_ms: tam64;
+    hata_kodu: tam64; ilk: tam32; dolu: tam32; arp_ms: tam64; yalniz_dongu: mantıksal;
 }
 küresel değişken sk_alan: tam64 = 0;
 küresel değişken sk_gecici: tam32 = 49152;
@@ -3835,7 +3835,7 @@ işlev sk_yeni(tur: tam32) -> tam64 {
             değişken k: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1;
             eğer kxm_o64(k)==0 {
                 değişken p: *SkKayit = k olarak *SkKayit;
-                *p=SkKayit {ref:1,tur:tur,durum:0,port:0,uzak_port:0,uzak:0,tcp:0,dinleyen:0,kuyruk:0,blok_yok:yanlış,oku_ms:10000,nagle:doğru,canli:0,hata_kodu:0,ilk:0,dolu:0,arp_ms:0}; ver k;
+                *p=SkKayit {ref:1,tur:tur,durum:0,port:0,uzak_port:0,uzak:0,tcp:0,dinleyen:0,kuyruk:0,blok_yok:yanlış,oku_ms:10000,nagle:doğru,canli:0,hata_kodu:0,ilk:0,dolu:0,arp_ms:0,yalniz_dongu:yanlış}; ver k;
             }
         } ver 0;
     }
@@ -3857,10 +3857,12 @@ işlev sk_port_sec(tur: tam32) -> tam32 {
         } ver 0;
     }
 }
-işlev sk_gelen_tcp(ip: tam64,es: tam64,port: tam32,ep: tam32) -> tam64 {
+işlev sk_gelen_tcp(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -> tam64 {
     güvensiz {
         değişken parent: tam64 = sk_port_bul(1,port); eğer parent==0 { ver 0; }
-        değişken l: *SkKayit = parent olarak *SkKayit; değişken i: tam32 = 0; değişken n: tam32 = 0;
+        değişken l: *SkKayit = parent olarak *SkKayit;
+        eğer (*l).yalniz_dongu ve (değil lo veya ip!=2130706433) { ver 0; }
+        değişken i: tam32 = 0; değişken n: tam32 = 0;
         iken i<SK_ADET {
             değişken q: *SkKayit = (sk_alan+SK_ADIM*(i olarak tam64)) olarak *SkKayit; i=i+1;
             eğer (*q).ref>0 ve (*q).dinleyen==parent { n=n+1; }
@@ -4116,7 +4118,7 @@ işlev ag_tcp_girdi(b: Dizi<dtam8>,n: tam32,lo: mantıksal) -> mantıksal {
                 eğer (*p).ip==ip ve (*p).es==es ve (*p).port==v.dp ve (*p).es_port==v.sp { k=a; }
             }
         }
-        eğer k==0 ve (v.bayrak&23)==2 { k=sk_gelen_tcp(ip,es,v.dp,v.sp); }
+        eğer k==0 ve (v.bayrak&23)==2 { k=sk_gelen_tcp(ip,es,v.dp,v.sp,lo); }
         eğer k==0 ve v.dp==ag_tcp_dinle ve (v.bayrak&23)==2 { k=ag_tcp_ac(ip,es,v.dp,v.sp,ag_tcp_dinleyen_uyg,yanlış); }
         eğer k==0 {
             değişken tx: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421376);

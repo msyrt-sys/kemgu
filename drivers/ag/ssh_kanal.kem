@@ -1,0 +1,76 @@
+// RFC 4254 oturum kanalı. SSH kanal numarası ve pencere alanları işaretsizdir.
+kullan drivers::ag::ssh::{ ssh_metin, ssh_dize_ekle, ssh_dort, ssh_aralik };
+kullan drivers::ortak::bayt::{ oku_u8, bayt_sinirda };
+
+genel sabit SSH_YEREL_PENCERE: tam64=32768;
+genel sabit SSH_KANAL_PAKET: tam32=16384;
+genel yapı SshKanal {
+    genel es: tam64;
+    genel giden: tam64;
+    genel azami: tam64;
+    genel gelen: tam64;
+    genel onceki_gelen: tam64;
+    genel eof: mantıksal;
+    genel kod: tam64;
+}
+
+genel işlev ssh_u32(b: Dizi<dtam8>, bas: tam32) -> tam64 {
+    eğer değil bayt_sinirda(b,bas,4) { ver -1; }
+    değişken x: tam64=0;
+    değişken i: tam32=0;
+    iken i<4 { x=(x<<8)|(oku_u8(b,bas+i) olarak tam64); i=i+1; }
+    ver x;
+}
+
+genel işlev ssh_kanal_mesaj(tur: tam32, es: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[tur olarak dtam8];
+    ssh_dort(b,es olarak tam32);
+    ver b;
+}
+
+işlev ssh_kanal_acis_turu(tur: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[90 olarak dtam8];
+    ssh_dize_ekle(b,ssh_metin(tur));
+    ssh_dort(b,0); ssh_dort(b,SSH_YEREL_PENCERE olarak tam32); ssh_dort(b,SSH_KANAL_PAKET);
+    ver b;
+}
+
+genel işlev ssh_kanal_acis() -> Dizi<dtam8> { ver ssh_kanal_acis_turu("session"); }
+
+genel işlev ssh_kanal_dogrudan(ad: metin,port: tam32,kaynak_port: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_kanal_acis_turu("direct-tcpip");
+    ssh_dize_ekle(b,ssh_metin(ad)); ssh_dort(b,port);
+    ssh_dize_ekle(b,ssh_metin("127.0.0.1")); ssh_dort(b,kaynak_port);
+    ver b;
+}
+
+genel işlev ssh_kanal_acildi(b: Dizi<dtam8>) -> sonuç<SshKanal,metin> {
+    eğer dizi_boyut(b)!=17 veya oku_u8(b,0)!=91 veya ssh_u32(b,1)!=0 { ver hata("SSH oturum kanalı açılamadı"); }
+    değişken azami: tam64=ssh_u32(b,13);
+    eğer azami<1 { ver hata("SSH kanal paket boyu"); }
+    eğer azami>(SSH_KANAL_PAKET olarak tam64) { azami=SSH_KANAL_PAKET olarak tam64; }
+    ver tamam(SshKanal {es:ssh_u32(b,5),giden:ssh_u32(b,9),azami:azami,
+        gelen:SSH_YEREL_PENCERE,onceki_gelen:0,eof:yanlış,kod:255});
+}
+
+genel işlev ssh_kanal_iste(es: tam64,ad: metin,yanit: mantıksal,veri: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_kanal_mesaj(98,es);
+    ssh_dize_ekle(b,ssh_metin(ad));
+    eğer yanit { dizi_ekle(b,1 olarak dtam8); } değilse { dizi_ekle(b,0 olarak dtam8); }
+    için x: veri { dizi_ekle(b,x); }
+    ver b;
+}
+
+genel işlev ssh_kanal_govde(b: Dizi<dtam8>, n: tam32, pencere: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken boy: tam64=ssh_u32(b,n);
+    eğer boy<0 veya boy>pencere veya boy>(SSH_KANAL_PAKET olarak tam64)
+        veya boy!=((dizi_boyut(b)-n-4) olarak tam64) { ver hata("SSH kanal verisi boyutu"); }
+    ver tamam(ssh_aralik(b,n+4,boy olarak tam32));
+}
+
+genel işlev ssh_canli_istegi() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[80 olarak dtam8];
+    ssh_dize_ekle(b,ssh_metin("keepalive@openssh.com"));
+    dizi_ekle(b,1 olarak dtam8);
+    ver b;
+}

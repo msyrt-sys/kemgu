@@ -1,0 +1,47 @@
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni };
+kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt };
+
+sabit SSH_TERM_ON: tam32=0xe6eef5;
+sabit SSH_TERM_ARKA: tam32=0x101820;
+yapı SshTerminal { ekran: Konsol; vt: VtDurumu; etkin: mantıksal; }
+
+işlev ssh_terminal_kur(boy: Dizi<dtam8>, gorsel: mantıksal) -> sonuç<SshTerminal,metin> {
+    değişken sut: tam32=1;
+    değişken sat: tam32=1;
+    eğer gorsel { sut=ssh_u32(boy,0) olarak tam32; sat=ssh_u32(boy,4) olarak tam32; }
+    eşleş konsol_yeni(sut,sat,SSH_TERM_ON,SSH_TERM_ARKA) {
+        hata(e)=>{ver hata("SSH ekran ızgarası kurulamadı");}
+        tamam(k)=>{
+            eğer gorsel ve sis_ekran_temizle(SSH_TERM_ARKA olarak tam64)<0 { ver hata("SSH ekranı açılamadı"); }
+            ver tamam(SshTerminal {ekran:k,vt:vt_yeni(SSH_TERM_ON,SSH_TERM_ARKA),etkin:gorsel});
+        }
+    }
+}
+
+işlev ssh_terminal_ciz(t: &değişken SshTerminal) -> mantıksal {
+    değişken y: tam32=0;
+    iken y<t.ekran.satirlar {
+        eğer t.ekran.kirli[y]!=0 {
+            değişken x: tam32=0;
+            iken x<t.ekran.sutunlar {
+                değişken p: tam32=y*t.ekran.sutunlar+x;
+                değişken on: tam32=t.ekran.renkler[p];
+                değişken arka: tam32=t.ekran.arkalar[p];
+                değişken bas: tam32=x;
+                değişken satir: metin="";
+                iken x<t.ekran.sutunlar ve t.ekran.renkler[p]==on ve t.ekran.arkalar[p]==arka {
+                    satir=metin_birlestir(satir,kod_metin(t.ekran.kodlar[p]));
+                    x=x+1; p=p+1;
+                }
+                eğer sis_hucre(y olarak tam64,bas olarak tam64,satir,on olarak tam64,arka olarak tam64)<0 { ver yanlış; }
+            }
+            t.ekran.kirli[y]=0;
+        }
+        y=y+1;
+    }
+    ver sis_imlec(t.ekran.y olarak tam64,t.ekran.x olarak tam64,1)==0;
+}
+işlev ssh_terminal_yaz(t: &değişken SshTerminal,b: Dizi<dtam8>) -> mantıksal {
+    için x: b { vt_bayt(&değişken t.vt,&değişken t.ekran,(x olarak tam32)&255); }
+    ver ssh_terminal_ciz(t);
+}

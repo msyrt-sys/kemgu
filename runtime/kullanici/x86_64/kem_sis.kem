@@ -157,3 +157,10 @@ işlev kul_onay(p: tam64,sat: tam32,etiket: metin) -> mantıksal {
 çıplak işlev sis_islemci_kayit(no: tam64,p: tam64,n: tam64) -> tam64 { ver sis_cagir(94,no,p,n); }
 
 çıplak işlev sis_sistem_olcum(p: tam64,n: tam64) -> tam64 { ver sis_cagir(100,p,n,0); }
+
+
+// Terminal üst süreci çocuğuna hücre boyutunu bildirir; çocuk kendi kaydını okur.
+çıplak işlev sis_terminal_boyutu() -> tam64 { ver sis_cagir(101,0,0,0); }
+çıplak işlev sis_terminal_boyutu_bildir(pid: tam64,sutun: tam64,satir: tam64) -> tam64 {
+    ver sis_cagir(102,pid,sutun,satir);
+}

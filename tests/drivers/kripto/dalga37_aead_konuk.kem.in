@@ -1,0 +1,59 @@
+// Bağımsız kâhinle aynı tohumlu girdiler. Üreteç yalnız test verisi içindir.
+yapı K37Tohum { d: dtam32; }
+işlev k37_r_bayt(s: &değişken K37Tohum, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n {
+        s.d=s.d*(1664525 olarak dtam32)+(1013904223 olarak dtam32);
+        dizi_ekle(b,sabitsüre_olustur((s.d>>24) olarak dtam8));
+        i=i+1;
+    }
+    ver b;
+}
+işlev k37_r_sozcuk(s: &değişken K37Tohum,n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =k37_r_bayt(s,n*4);
+    değişken w: Dizi<sabitsüre<dtam32>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(w,sifre_le32(b,i*4)); i=i+1; }
+    ver w;
+}
+çıplak işlev k37_seri_hex(b: sabitsüre<dtam8>) {
+    değişken x: tam32=(ifşa(b) olarak tam32)&255;
+    değişken h: metin="0123456789abcdef";
+    kem_uart_bayt((metin_bayt(h,x/16) olarak tam32)&255);
+    kem_uart_bayt((metin_bayt(h,x%16) olarak tam32)&255);
+}
+işlev k37_rastgele() {
+    değişken s: K37Tohum=K37Tohum {d:0x37a3ce11};
+    değişken i: tam32=0;
+    iken i<1000 {
+        değişken k: Dizi<sabitsüre<dtam32>> =k37_r_sozcuk(&değişken s,8);
+        değişken n: Dizi<sabitsüre<dtam32>> =k37_r_sozcuk(&değişken s,3);
+        değişken a: Dizi<sabitsüre<dtam8>> =k37_r_bayt(&değişken s,i%37);
+        değişken uzunluk: tam32=(i*67)%199;
+        değişken p: Dizi<sabitsüre<dtam8>> =k37_r_bayt(&değişken s,uzunluk);
+        değişken c: Dizi<sabitsüre<dtam8>> =k37_yeni8(uzunluk);
+        değişken geri: Dizi<sabitsüre<dtam8>> =k37_yeni8(uzunluk);
+        değişken tag: Dizi<sabitsüre<dtam32>> =k36_yeni32(4);
+        eğer aead_chacha20_poly1305_bayt_sifrele(k,n,a,p,c,tag)!=0
+            veya değil ifşa(aead_chacha20_poly1305_bayt_dogrula(k,n,a,c,tag,geri)) { ver; }
+        değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
+        değişken j: tam32=0;
+        iken j<uzunluk { fark=fark|(p[j]^geri[j]); j=j+1; }
+        eğer ifşa(fark)!=0 { ver; }
+
+        değişken ad: metin=metin_birlestir("rastgele/",metin_birlestir(k36_hex(i/256),k36_hex(i%256)));
+        k37_seri_on_ek(ad);
+        için b: c { k37_seri_hex(b); }
+        j=0;
+        iken j<16 { k37_seri_hex(sifre_bayt(tag,j)); j=j+1; }
+        k37_seri_son();
+        i=i+1;
+    }
+}
+çıplak işlev k37_seri_on_ek(s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { kem_uart_bayt((metin_bayt(s,i) olarak tam32)&255); i=i+1; }
+    kem_uart_bayt(32);
+}
+çıplak işlev k37_seri_son() { kem_uart_bayt(10); }
