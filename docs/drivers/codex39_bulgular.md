@@ -66,3 +66,25 @@ işlev main() -> tam32 { ver sayac() olarak tam32; }
 IR üretti (çıkış 0). Eşdeğer `build/codegen` çağrısı `AS001 3 17`
 bildirdi (çıkış 1). Ölçüm konuğu mimariye ait sayaç işlevini TLS test
 modülüne taşıyıcı alanı üzerinden veriyor.
+
+## C39-004 — ARM64 `sabitsüre<mantıksal>` dönüş ABI’si
+
+```kemgu
+işlev sifir_mi(x: sabitsüre<dtam32>) -> sabitsüre<mantıksal> {
+    ver x==sabitsüre_olustur(0 olarak dtam32);
+}
+işlev main() -> tam32 {
+    eğer ifşa(sifir_mi(sabitsüre_olustur(0 olarak dtam32))) { ver 0; }
+    ver 1;
+}
+```
+
+`--llvm --mimari arm64` ile C `define i1 @sifir_mi`, öz derleyici
+`define i32 @sifir_mi` üretti. Aynı fark birleşik ARM imajına giren üç
+ChaCha20-Poly1305 işlevinde görüldü. Teslim koşumunda
+`calistir_baremetal_diff` farkı yakaladı.
+
+ChaCha20-Poly1305 aritmetiği ve etiket denetimi, sabit genişlikli dönüşleri
+olan ortak çekirdekte çalışır. TLS bu çekirdeği çağırır. Eski şifreleme API'si
+aynı imzalarla aritmetiği ortak çekirdeğe iletir. Birleşik stdlib testlerinin
+çağırdığı yardımcılar da bu giriş noktalarından erişilebilir.

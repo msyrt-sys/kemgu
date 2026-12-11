@@ -1,6 +1,6 @@
 // SP 800-38D: tam 128 bit etiket. Aynı anahtarla IV'yi yinelememek çağıranın görevi.
 kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_anahtar256, aes_ctr_blok };
-kullan stdlib::kripto::sifre::{ sifre_le32 };
+kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ sifre_le32 };
 
 işlev gcm_sabit(v: dtam64) -> sabitsüre<dtam64> {
     ver sabitsüre_olustur(v);

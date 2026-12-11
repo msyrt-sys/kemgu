@@ -148,3 +148,14 @@ medyanları sırasıyla 632,5/571,4, 393,7/513,0, 410,8/510,4 ms. Günlükler
   çalışır. x86 kâhini bölümü `kilavuz konu https-ve-sertifikalar` ile de açar.
 - Aralık örneğinden `--devam` çıkarıldığında kılavuz denetimi kâhin
   girdileri arasında bulunmayan satırı bildirdi.
+
+## 18 — Teslim doğrulaması
+
+İlk deneme birleşik ARM imajında C39-004 dönüş genişliği farkını
+yakaladı. Denemenin günlüğü `build/dalga39_kesinti_tanilari/teslim_abi/`
+altında. ChaCha20-Poly1305 çekirdeği açık genişlikli dönüşlerle ayrıldı.
+`calistir_baremetal_diff` 42/42, `calistir_kripto_check`, iki derleyicide
+8/8 kripto koşum vektörü ve x86_64/ARM64 TLS QEMU kapıları geçti.
+
+Tam takıma bağlı TLS duman testinde şifreli kaydın iç türü mutasyonda
+değiştirildi. Her iki derleyicide de ilk AES kayıt vektörü çıkış 6 verdi.

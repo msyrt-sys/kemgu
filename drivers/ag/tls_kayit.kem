@@ -3,8 +3,8 @@ kullan drivers::ag::tls_bayt::{ tls_yaz, tls_ekle, tls_acik, tls_sil };
 kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20, tls_etiketle, tls_sifir };
 kullan drivers::kripto::x509_zincir::{ x509_gizli };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
-kullan stdlib::kripto::sifre::{ sifre_le32, aead_chacha20_poly1305_bayt_sifrele,
-    aead_chacha20_poly1305_bayt_dogrula };
+kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ sifre_le32, aead_chacha20_poly1305_bayt_sifrele,
+    aead_chacha20_poly1305_bayt_ac };
 
 genel sabit TLS_KAYIT_AZAMI: tam32 = 16640;
 genel sabit TLS_DUZ_AZAMI: tam32 = 16384;
@@ -122,7 +122,7 @@ işlev tls_chacha_ac(s: &TlsYon,nonce: Dizi<sabitsüre<dtam8>>,
     i=0;
     iken i<4 { dizi_ekle(t,sifre_le32(v,n+4*i)); i=i+1; }
     değişken p: Dizi<sabitsüre<dtam8>> = tls_sifir(n);
-    eğer değil ifşa(aead_chacha20_poly1305_bayt_dogrula(s.chacha,tls_chacha_sozcuk(nonce,3),aad,c,t,p)) {
+    eğer aead_chacha20_poly1305_bayt_ac(s.chacha,tls_chacha_sozcuk(nonce,3),aad,c,t,p)!=0 {
         ver hata("TLS kayıt etiketi doğrulanamadı");
     }
     ver tamam(p);
