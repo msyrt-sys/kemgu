@@ -161,3 +161,8 @@ kapsandı. İki zorunlu ara koşum yeşil.
   gerçekleşmedi ve önbellek testi kırmızıya düştü.
 - Dört bootstrap kâhini, on C dosya gezgini konuğu ve 33 koşucu
   birim testi geçti. ShellCheck aracı gereken bir test atlandı.
+
+İlk soğuk ara ölçümde C dosya bölümü 7,3 sn'de başladı. Ortak
+`build/codegen` bağlantısı 295,5 sn'de, bootstrap IR tarifi 215,4 sn'de
+başladı. Bootstrap, codegen ve disk kökleri tam takım sırasının
+başına alındı. Kapı ve kapsam denetimleri aynı 282 kapıyı doğruladı.
