@@ -84,8 +84,15 @@ ağaçlarında yapıldı.
 Sahte taşıma aynı eşitleme, derleme ve sonuç geri alma komutlarını ayrı
 süreçlerde ve ayrı Git ağacında çalıştırıyor. Yerel Git + make örneği
 yalnız seçilen kapıyı çalıştırdı, kirli farkı okudu ve günlüğü geri getirdi.
-Sonuç arşivinin açılması kaldırıldığında kâhin rc=1 verdi. Gerçek tam
-takım karşılaştırması aşağıda kaydedilecek.
+Sonuç arşivinin açılması kaldırıldığında kâhin rc=1 verdi.
+
+İlk gerçek bölünmüş koşum 131 yerel ve 121 koşucu kapısının tamamını
+raporladı. Küme farkı ve çift atama sıfır. Yerel taraf 24 dk 54 sn, rc=0.
+Koşucu tarafı 39 dk 58 sn, rc=2. Dört PS/2 kapısı uzun QMP yolu
+(C38-007) yüzünden kırmızıydı. Onarımlı kâhinle aynı uzunluktaki sahte
+kökte dört kapı birlikte rc=0 verdi. İlk birleşik sonuç
+`build/kosucu/run-yyygo9k1/kapilar.tsv`, hedefli onarım günlüğü
+`build/kosucu/dalga38-b07-ps2/kosucu/make.log`.
 
 ## 8 — Hata yolları
 
