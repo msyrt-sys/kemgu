@@ -139,3 +139,12 @@ medyanları sırasıyla 632,5/571,4, 393,7/513,0, 410,8/510,4 ms. Günlükler
 - 8 MiB ölçüm konuğu üretimdeki ARM taşıyıcısına geçirildi. Dört mimari ve
   derleyici hücresinde iki şifre takımıyla da gövde özeti eşleşti. Sayaç
   çağrısı için kullanılan derleyici dolanma yolu C39-002'de kayıtlı.
+
+## 17 — HTTPS ve sertifikalar kılavuzu
+
+- Yeni bölüm HTTPS indirmeyi, güven deposunu, `tls dene` çıktısını ve
+  metin/HTML görüntülemeyi anlatır. Gömülü kılavuz dizini 71 konu içerir.
+- Bölümdeki 11 komut `dalga39-https-qemu` ve `dalga39-guven-qemu` kapılarında
+  çalışır. x86 kâhini bölümü `kilavuz konu https-ve-sertifikalar` ile de açar.
+- Aralık örneğinden `--devam` çıkarıldığında kılavuz denetimi kâhin
+  girdileri arasında bulunmayan satırı bildirdi.

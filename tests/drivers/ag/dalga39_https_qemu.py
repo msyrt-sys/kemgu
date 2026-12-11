@@ -87,9 +87,9 @@ class HTTPS(BaseHTTPRequestHandler):
         pass
 
 
-def metin_penceresi(c, q, w, kip, dosya):
+def metin_penceresi(c, q, w, komut_satiri):
     ilk=c.ser.stat().st_size
-    c.input(f"goster {kip} {dosya}")
+    c.input(komut_satiri)
     def pencere():
         gen, _, b=screendump(q.f,w/"metin.ppm",q.response)
         ust=(42*gen+70)*3
@@ -145,18 +145,21 @@ def main():
                 c=SurecConsole(w,q,p,seri)
                 c.run("ag ayarla 10.0.2.15/24 10.0.2.2",b"AG AYAR OK\n")
                 c.run(f"ag dns tcp {IP}",f"DNS TCP {IP}\n".encode())
+                metin=komut(c,"kilavuz konu https-ve-sertifikalar",sure=55)
+                assert "HTTPS ve sertifikalar".encode() in metin,metin
+                assert b"indir --devam https://dalga39.test/aralik aralik.txt" in metin,metin
                 def dene(args, sonuc, kod=0):
-                    cikti=komut(c,"indir "+args,sure=55)
+                    cikti=komut(c,args,sure=55)
                     print(args,cikti.decode(errors="replace"),flush=True)
                     assert sonuc.encode() in cikti,cikti
                     assert re.search(rb"\[indir\.elf pid=\d+ cikis="+str(kod).encode()+rb"\]",cikti),cikti
-                dene(f"https://{ALAN}/yon gzip.txt",f"indir tamam {len(VERI)}")
-                dene(f"https://{ALAN}/ilk aralik.txt","indir tamam 241")
-                dene(f"--devam https://{ALAN}/aralik aralik.txt",f"indir tamam {len(VERI)}")
-                dene(f"https://{YANLIS_ALAN}/metin gecersiz.txt","Sertifika adı sunucu adıyla eşleşmiyor",1)
-                dene(f"-k https://{YANLIS_ALAN}/metin dogrulanmadi.txt","UYARI: TLS SERTİFİKA DOĞRULAMASI KAPALI")
-                dene(f"https://{ALAN}/dongu gecersiz.txt","indir hata -40",1)
-                cikti=komut(c,f"tls dene {ALAN}",sure=55)
+                dene("indir https://dalga39.test/yon gzip.txt",f"indir tamam {len(VERI)}")
+                dene("indir https://dalga39.test/ilk aralik.txt","indir tamam 241")
+                dene("indir --devam https://dalga39.test/aralik aralik.txt",f"indir tamam {len(VERI)}")
+                dene(f"indir https://{YANLIS_ALAN}/metin gecersiz.txt","Sertifika adı sunucu adıyla eşleşmiyor",1)
+                dene("indir -k https://yanlis.test/metin dogrulanmadi.txt","UYARI: TLS SERTİFİKA DOĞRULAMASI KAPALI")
+                dene(f"indir https://{ALAN}/dongu gecersiz.txt","indir hata -40",1)
+                cikti=komut(c,"tls dene dalga39.test",sure=55)
                 print(cikti.decode(errors="replace"),flush=True)
                 for sira in ("Sürüm TLS 1.3", "ALPN http/1.1", "Sunucunun sunduğu sertifika sayısı 2",
                              "Konu web", "Yayıncı ara", "Konu ara", "Yayıncı kok"):
@@ -167,10 +170,10 @@ def main():
                 cikti=komut(c,f"tls dene {YANLIS_ALAN}",sure=55)
                 assert "Sertifika adı sunucu adıyla eşleşmiyor".encode() in cikti,cikti
                 assert re.search(rb"\[tls\.elf pid=\d+ cikis=1\]",cikti),cikti
-                dene(f"https://{ALAN}/duz duz.txt",f"indir tamam {len(DUZ)}")
-                dene(f"https://{ALAN}/sayfa sayfa.html",f"indir tamam {len(HTML)}")
-                duz=metin_penceresi(c,q,w,"--metin","duz.txt")
-                html=metin_penceresi(c,q,w,"--html","sayfa.html")
+                dene("indir https://dalga39.test/duz duz.txt",f"indir tamam {len(DUZ)}")
+                dene("indir https://dalga39.test/sayfa sayfa.html",f"indir tamam {len(HTML)}")
+                duz=metin_penceresi(c,q,w,"goster --metin duz.txt")
+                html=metin_penceresi(c,q,w,"goster --html sayfa.html")
                 assert duz==html,"HTML ve düz metin pencere gövdesi farklı"
                 print("HTTPS çıktılarıyla QEMU metin ve HTML pencere gövdesi birebir",flush=True)
                 c.expected=c.output()

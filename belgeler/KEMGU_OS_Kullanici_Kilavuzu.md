@@ -665,6 +665,69 @@ ister. Derleme ve ölçüm adımları ayrı kılavuzda yer alır.
 ssh_kex --yardim
 ```
 
+
+## HTTPS ve sertifikalar
+
+`indir` TLS 1.3 üzerinden HTTP/1.1 kullanır. Sunucu sertifikasının adını,
+zincirini ve geçerlilik tarihini denetler. Konuğun RTC saati doğrulamada
+kullanılır. ARM64 QEMU konuğunda TLS için VirtIO RNG ve PL031 RTC gerekir.
+Bir istek en çok beş yönlendirme izler ve HTTPS'ten HTTP'ye
+yönlendirmeyi reddeder.
+
+Aşağıdaki örneklerde QEMU DNS kâhini `dalga39.test` adını yerel test
+sunucusuna çözer. Dosyalar geçerli çalışma dizinine yazılır. İkinci
+indirme örneği önce kısa bir dosya alır, ardından aralık isteğiyle tamamlar.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/yon gzip.txt
+indir https://dalga39.test/ilk aralik.txt
+indir --devam https://dalga39.test/aralik aralik.txt
+```
+
+x86_64'te `tls dene` TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun
+sunduğu her sertifikanın konu adını, yayıncısını ve SHA-256 parmak izini
+gösterir. İsteğe bağlı portun varsayılan değeri 443'tür.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+tls dene dalga39.test
+```
+
+x86_64 UEFI imajındaki sistem kökleri ESP'nin `/KEMGU/KOKLER.PEM`
+dosyasından okunur. `guven ekle` bir CA sertifikasını parmak iziyle
+kullanıcının `$HOME/.guven/` dizinine yazar. ARM64 sistem kökleri
+`/diskler/virtio0p1/KEMGU/KOKLER.PEM` yolundan, kullanıcı kökleri ev
+dizinindeki `.guven/` altındaki PEM dosyalarından okunur. Yerel test kökü
+aşağıdaki x86_64 örneğinde USB veri bölümündedir.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_guven_qemu.py -->
+```text
+guven ekle /diskler/usb0p2/veri/ca.pem
+guven listele
+```
+
+`-k`, ad ve sertifika zinciri denetimini kapatır. Komut bu kipte
+bir uyarı yazar. Bu kipi yerel tanılama verileriyle kullanın. Aşağıdaki yerel testte sertifika `yanlis.test` adını
+kapsamaz.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir -k https://yanlis.test/metin dogrulanmadi.txt
+```
+
+x86_64 masaüstünde `goster --html` dosyayı etiketleri ayıklanmış metin
+olarak görüntüler. `goster --metin` düz UTF-8 dosyasını açar. Yukarı ve
+aşağı oklarla kaydırın, Escape ile pencereyi kapatın.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/duz duz.txt
+goster --metin duz.txt
+indir https://dalga39.test/sayfa sayfa.html
+goster --html sayfa.html
+```
+
 ## Yerel paket deposu
 
 Yerel depo dizini bir `paketler.txt` bildirimi ve bildirimin
