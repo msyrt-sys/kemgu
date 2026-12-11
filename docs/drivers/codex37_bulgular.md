@@ -18,3 +18,7 @@ aynı tanıyla 134 döndürdü.
 Paramiko, öz derleyicinin ürettiği QEMU konuğunun ilk AES-CTR hizmet paketini `Mismatched MAC` ile reddetti. Kâhin ve konuk E anahtarının SHA-256 özeti ve konuktaki açık paket için bağımsız Python HMAC aynıydı. Sayaç artışında her bayttan 32 bite genişletilen değer `255` ile maskelenince şifreli paket kabul edildi. Yüksek biti bir olan sayaç baytı ve `ff` devri, iki derleyicide çalışan vektöre eklendi.
 
 OpenSSH 9.6 kimlik doğrulamadan önce istemciden gelen yeni KEXINIT'e `UNIMPLEMENTED` verdi. İkinci anahtar alışverişi testi bu nedenle ön doğrulama evresinde yeniden anahtarlamayı destekleyen Paramiko ile koşuldu.
+
+## C37-004. ARM SSH için üretim komut yüzeyi
+
+ARM `kap_dosya_syscall` ve `afd_dagit` UDP FD işlemlerini ve çoklu beklemeyi sunuyor. x86 SSH'nin kullandığı TCP bağlantı, alım, gönderim ve soket seçenekleriyle eşleşen ARM EL0 çağrıları yok. ARM kabuğunun `calistir` yolu betik yürütüyor. QEMU aktarım kapısı ortak SSH kodunu doğrudan ARM TCP motoruna bağladığı için iki kâhinle aynı taşıma şifrelerini ve pin reddini kanıtlıyor. SSH komutu, terminal ve kullanıcıya ait kalıcı dosyalar için önce ARM süreç yükleyicisi ve TCP FD işlemleri gerekiyor. Test imajındaki tohumlar konaktan üretildi ve geçici dizinle silindi.

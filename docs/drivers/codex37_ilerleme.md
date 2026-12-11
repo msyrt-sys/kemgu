@@ -95,3 +95,9 @@
 - Donanım kılavuzunda KEMGU'da Ed25519 anahtarı üretme, açık anahtarı Spark hesabına ekleme ve sunucu parmak izini doğrulama adımları var.
 - `calistir_dalga37_spark` iki x86 QEMU konuğunda KEMGU'nun ürettiği açık anahtar eklenmeden önce OpenSSH'nin reddini, eklendikten sonra kabulünü ve `known_hosts` tekrar kullanımını doğruladı. Sunucu ve yetki dosyası geçici, dinleyici `127.0.0.1` üzerinde.
 - Özel anahtar yazıldıktan sonra yayımlanan açık anahtarın bir baytını değiştiren mutasyon iki derleyicide derlendi ve OpenSSH kabulü yerine ret üretti.
+
+## 15. ARM64 SSH aktarım paritesi
+
+- C ve öz derleyicilerle ARM64 QEMU virtio-net üzerinden aynı iki yerel kâhine bağlandı. Paramiko AES-CTR ve OpenSSH ChaCha20 ile NEWKEYS sonrasındaki şifreli hizmet isteği geçti. Geçersiz Ed25519 sunucu pini de reddedildi.
+- Şifreli hizmet isteğinin adını değiştiren mutasyon iki derleyicide derlendi. İki sunucu da bağlantıyı kapattı ve pozitif işaretler gelmedi.
+- ARM kâhini ortak SSH kodunu ARM TCP motoruna QEMU test imajında bağlıyor. Üretim ARM EL0 kabuğunda SSH komutu ve masaüstü dahil tam parite açık. Bkz. C37-004.

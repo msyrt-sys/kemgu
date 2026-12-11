@@ -1163,3 +1163,12 @@ _calistir_dalga37_spark: $(X86_KAHIN_ON) $(RT)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga37_spark_qemu.py build/dalga37/spark-$$d build/$$d || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_ssh_arm _calistir_dalga37_ssh_arm
+calistir_dalga37_ssh_arm:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_ssh_arm
+
+_calistir_dalga37_ssh_arm: calistir_kem_os_arm build/codegen$(EXE)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga37_arm_qemu.py build/dalga37/arm-$$d build/$$d || exit $$?; \
+	done
