@@ -6,3 +6,9 @@
 - Kapı `make -f tests/drivers/Makefile.drivers dalga39-gcm` iki derleyicide yeşil. Dört GCMVS ve beş konak AESGCM vektörü, 96 bit dışındaki IV'ler, sayaç taşıması, bozuk etiket, IV, AAD ve şifreli veri, hatalı boyutlar sınandı.
 - Mevcut XTS ve SSH şifreleme kapıları iki derleyicide yeşil.
 - Mutasyon, etiket farkına göre reddi erişilemez yaptı. Her iki denetleyici kodu kabul etti, çalışma kapısı ilk vektörde çıkış 1 verdi. Kaynak geri alındıktan sonra dokuz vektör yeşil.
+
+## 2 — Büyük sayı aritmetiği ve RSA imza doğrulama
+
+- P-256 vektör kapısı önce mevcut kodla, sonra ortak Montgomery çarpımıyla iki derleyicide geçti. Aynı 16 bit uzuvlu çarpım RSA'da da kullanılır. Karşılaştırma ve üs bitleri maske üzerinden işlenir.
+- `make -f tests/drivers/Makefile.drivers dalga39-rsa` iki derleyicide 19 Python/OpenSSL vektörünü geçti. RFC 8017 PKCS#1 v1.5 ve PSS, sıfır/özet boyu/azami tuz, kısa imza, modüle eşit imza ve yanlış özet kapsandı. RSA doğrulayıcı 2048–4096 bit modül ve en çok 32 bit açık üs kabul eder.
+- Mutasyonda PKCS#1 v1.5 karşılaştırma sonucu yoksayıldı. Çalışma kapısı ilk v1.5 vektörünün negatif denetiminde çıkış 24 verdi. Geri almadan sonra iki derleyici yeşil.

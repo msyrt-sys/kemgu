@@ -1,3 +1,5 @@
+kullan drivers::kripto::buyuk_sayi::{ bs_mont_carp };
+
 // P-256: 16 küçük uçlu 16 bit uzuv, Montgomery + Jacobian hesapları.
 yapı P256Sayi { d: Dizi<sabitsüre<tam64>>; }
 yapı P256Nokta { x: P256Sayi; y: P256Sayi; z: P256Sayi; }
@@ -108,35 +110,8 @@ işlev p256_cik(f: P256Alan,o: P256Sayi,a: P256Sayi,b: P256Sayi) {
         i=i+1;
     }
 }
-işlev p256_carp_adim(t: Dizi<sabitsüre<tam64>>,a: P256Sayi,b: sabitsüre<tam64>) {
-    değişken c: sabitsüre<tam64> =p256_ct(0);
-    değişken j: tam32=0;
-    iken j<16 {
-        değişken z: sabitsüre<tam64> =t[j]+a.d[j]*b+c;
-        t[j]=z&p256_ct(65535);
-        c=z>>16;
-        j=j+1;
-    }
-    değişken yuksek: sabitsüre<tam64> =t[16]+c;
-    t[16]=yuksek&p256_ct(65535);
-    t[17]=t[17]+(yuksek>>16);
-}
 işlev p256_carp(f: P256Alan,o: P256Sayi,a: P256Sayi,b: P256Sayi) {
-    değişken t: Dizi<sabitsüre<tam64>> =f.tasima;
-    değişken i: tam32=0;
-    iken i<18 { t[i]=p256_ct(0); i=i+1; }
-    i=0;
-    iken i<16 {
-        p256_carp_adim(t,a,b.d[i]);
-        p256_carp_adim(t,f.m,(t[0]*f.katsayi)&p256_ct(65535));
-        değişken j: tam32=0;
-        iken j<17 { t[j]=t[j+1]; j=j+1; }
-        t[17]=p256_ct(0);
-        i=i+1;
-    }
-    i=0;
-    iken i<16 { o.d[i]=t[i]; i=i+1; }
-    p256_indir(f,o,t[16]);
+    bs_mont_carp(o.d,a.d,b.d,f.m.d,f.katsayi,f.tasima,f.fark.d);
 }
 işlev p256_ters(f: P256Alan,o: P256Sayi,a: P256Sayi) {
     değişken r: P256Sayi=p256_sayi();

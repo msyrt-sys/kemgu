@@ -1228,3 +1228,9 @@ dalga39-derleyiciler:
 
 dalga39-gcm: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_gcm_kahin.py
+
+.PHONY: dalga39-rsa
+test-drivers: dalga39-rsa
+
+dalga39-rsa: dalga39-derleyiciler
+	python3 tests/drivers/kripto/dalga39_rsa_kahin.py
