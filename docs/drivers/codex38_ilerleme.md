@@ -152,7 +152,7 @@ okuyor ve tabandaki bütçe raporundan yararlanıyor. Böylece eski bağımsız
 bütçe aracı kendi biçimini koruyor. Yapay konak saat farkının duvar
 hesabına katılması mutasyonu 8 sn yerine 5.004 sn üretti ve test rc=1 verdi.
 
-## 14 — G50 ve G56 load ölçümü
+## 14 — G50 ve G56 yük ölçümü
 
 USB çıkar-tak kapısı tekil üç turda 70, 68 ve 69 sn. TCP kayıp kapısı
 156, 156 ve 150 sn. Altı çıkış kodu sıfır. Paralel tam takım sırasında
@@ -203,5 +203,4 @@ fikstürde sıralama devre dışı bırakılınca test rc=1 verdi.
 İki adres aynı Git paketini kullanıyor. Ortak kapı önkoşulları bir grupta
 tutuluyor ve gruplar birikimli süreye göre dengeleniyor. İki sahte
 koşucu CPU ve bellek payını bölüşüyor. Ortak önkoşulu koparan mutasyonda
-kapı kümesi denetimi kırmızı verdi. Üç ek özelliğin ortak tam koşumu
-aşağıda kaydedilecek.
+kapı kümesi denetimi kırmızı verdi. Üç ek özelliğin ortak tam koşumu rc=0 ve 16 dk 08 sn. 128 yerel, 65 birinci koşucu, 59 ikinci koşucu hedefi. İki kaynak özeti birebir aynı. ARM iş kuyruğu gerçek QEMU TCG ile geçti. Rapor `build/kosucu/run-mcnzw18c/kapilar.tsv`.

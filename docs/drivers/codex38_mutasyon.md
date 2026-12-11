@@ -1,8 +1,8 @@
 # Dalga 38 mutasyon envanteri
 
 Mutasyonlar geçici kopyalarda, ağsız taşıma testinde veya sahte komutlarla
-uygulandı. Aşağıdaki kırmızı sonuçlar kaynak değişikliklerine geri alınarak
-doğrulandı.
+uygulandı. Aşağıdaki kırmızı sonuçlar kaydedildi. Mutasyonlar geri alındı ve
+referans koşumları yeniden doğrulandı.
 
 | Bölüm | Değiştirilen davranış | Ayırt eden denetim |
 | --- | --- | --- |
