@@ -6,15 +6,15 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import re
-import secrets
 import socket
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 from dalga37_olcum import BOY, girdi
-from dalga37_arm_qemu import qemu_argv
 from dalga39_https_qemu import ALAN, IP, DNS, sert, boot, fsck, Fat, derle, imajlar, komut, SurecConsole
+from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
@@ -22,37 +22,41 @@ TAKIMLAR = (
     ("TLS_AES_128_GCM_SHA256", 4865, 443),
     ("TLS_CHACHA20_POLY1305_SHA256", 4867, 444),
 )
-TLS = Path("runtime/kullanici/x86_64/kem_tls.kem")
+TLS = Path("drivers/ag/tls_istemci.kem")
+TLS_MODUL = "drivers::ag::tls_istemci"
+X86_TLS = Path("runtime/kullanici/x86_64/kem_tls.kem")
 ARM = Path(__file__).with_name("dalga39_https_olcum_konuk.kem.in")
-ARM_AG = Path(__file__).with_name("dalga37_arm_konuk.kem.in")
-RNG = "kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };"
 ZAMAN = """
+işlev tls_olcum_sayac(s: &KtlsOturum) -> tam64 {
+    değişken oku: işlev() -> tam64=s.tasiyici.sayac;
+    ver oku();
+}
 küresel değişken tls_olcum_ilk: tam64=0;
 küresel değişken tls_olcum_ag: tam64=0;
 küresel değişken tls_olcum_sifre: tam64=0;
 küresel değişken tls_olcum_kopya: tam64=0;
 
-işlev tls_olcum_baslat() { güvensiz {
+genel işlev tls_olcum_baslat(simdi: tam64) { güvensiz {
     tls_olcum_ag=0; tls_olcum_sifre=0; tls_olcum_kopya=0;
-    tls_olcum_ilk=tls_olcum_sayac();
+    tls_olcum_ilk=simdi;
 } }
 
-işlev tls_olcum_ekle(tur: tam32,ilk: tam64) { güvensiz {
-    değişken sure: tam64=tls_olcum_sayac()-ilk;
+işlev tls_olcum_ekle(tur: tam32,ilk: tam64,son: tam64) { güvensiz {
+    değişken sure: tam64=son-ilk;
     eğer tur==0 { tls_olcum_ag=tls_olcum_ag+sure; }
     değilse eğer tur==1 { tls_olcum_sifre=tls_olcum_sifre+sure; }
     değilse { tls_olcum_kopya=tls_olcum_kopya+sure; }
 } }
 
-işlev tls_olcum_goster() { güvensiz {
-    değişken m: metin=metin_birlestir("TLS_OLCUM ",tam_metin(tls_olcum_sayac()-tls_olcum_ilk));
+genel işlev tls_olcum_rapor(simdi: tam64) -> metin { güvensiz {
+    değişken m: metin=metin_birlestir("TLS_OLCUM ",tam_metin(simdi-tls_olcum_ilk));
     m=metin_birlestir(m,metin_birlestir(" ",tam_metin(tls_olcum_ag)));
     m=metin_birlestir(m,metin_birlestir(" ",tam_metin(tls_olcum_sifre)));
-    kag_satir(metin_birlestir(m,metin_birlestir(" ",tam_metin(tls_olcum_kopya))));
+    ver metin_birlestir(m,metin_birlestir(" ",tam_metin(tls_olcum_kopya)));
 } }
 """
 X86_SAYAC = """
-çıplak işlev tls_olcum_sayac() -> tam64 {
+çıplak işlev tls_olcum_x86_sayac() -> tam64 {
     değişken alt: dtam32=0;
     değişken ust: dtam32=0;
     güvensiz {
@@ -69,31 +73,32 @@ def degistir(kod, once, sonra):
     return kod.replace(once, sonra)
 
 
-def kaynak(mimari, sabotaj):
+def kaynak(sabotaj):
     kod = TLS.read_text(encoding="utf-8")
+    kod = degistir(kod, "genel yapı KtlsTasiyici {",
+                   "genel yapı KtlsTasiyici {\n    genel sayac: işlev() -> tam64;")
     if sabotaj:
-        kod = degistir(kod, "sis_bayt_koy(s.temiz_adres+(i olarak tam64),r.bayt[i] olarak tam32);",
+        kod = degistir(kod, "ktls_ham_koy(s.temiz_adres+(i olarak tam64),r.bayt[i] olarak tam32);",
                        "değişken v: tam32=r.bayt[i] olarak tam32;\n"
                        "                eğer i==8192 { v=v^1; }\n"
-                       "                sis_bayt_koy(s.temiz_adres+(i olarak tam64),v);")
-    kod = degistir(kod, "değişken boy: tam64=sis_al(s.fd,s.adres+i,k);",
-                   "değişken ilk: tam64=tls_olcum_sayac();\n"
-                   "        değişken boy: tam64=sis_al(s.fd,s.adres+i,k);\n"
-                   "        tls_olcum_ekle(0,ilk);")
+                       "                ktls_ham_koy(s.temiz_adres+(i olarak tam64),v);")
+    kod = degistir(kod, "değişken boy: tam64=oku(s.fd,s.adres+i,k);",
+                   "değişken ilk: tam64=tls_olcum_sayac(s);\n"
+                   "        değişken boy: tam64=oku(s.fd,s.adres+i,k);\n"
+                   "        tls_olcum_ekle(0,ilk,tls_olcum_sayac(s));")
     kod = degistir(kod, "eşleş tls_kayit_ac(&değişken s.gelen,h,b) {",
-                   "değişken ilk: tam64=tls_olcum_sayac();\n"
+                   "değişken ilk: tam64=tls_olcum_sayac(s);\n"
                    "            değişken cozum: sonuç<TlsKayit,metin> = tls_kayit_ac(&değişken s.gelen,h,b);\n"
-                   "            tls_olcum_ekle(1,ilk);\n"
+                   "            tls_olcum_ekle(1,ilk,tls_olcum_sayac(s));\n"
                    "            eşleş cozum {")
     kod = degistir(kod, "ver tamam(ktls_kopya(s.adres,n));",
-                   "değişken ilk: tam64=tls_olcum_sayac();\n"
+                   "değişken ilk: tam64=tls_olcum_sayac(s);\n"
                    "    değişken kopya: Dizi<dtam8> = ktls_kopya(s.adres,n);\n"
-                   "    tls_olcum_ekle(2,ilk);\n    ver tamam(kopya);")
-    kod = degistir(kod, "s.uygulama_boy=n;", "tls_olcum_ekle(2,ilk);\n            s.uygulama_boy=n;")
+                   "    tls_olcum_ekle(2,ilk,tls_olcum_sayac(s));\n    ver tamam(kopya);")
+    kod = degistir(kod, "s.uygulama_boy=n;", "tls_olcum_ekle(2,ilk,tls_olcum_sayac(s));\n            s.uygulama_boy=n;")
     kod = degistir(kod, "değişken n: tam32=dizi_boyut(r.bayt);",
-                   "değişken ilk: tam64=tls_olcum_sayac();\n            değişken n: tam32=dizi_boyut(r.bayt);")
-    sayac = X86_SAYAC if mimari == "x86_64" else "işlev tls_olcum_sayac() -> tam64 { ver arm_ag_sayac(); }"
-    return kod + ZAMAN + sayac
+                   "değişken ilk: tam64=tls_olcum_sayac(s);\n            değişken n: tam32=dizi_boyut(r.bayt);")
+    return kod + ZAMAN
 
 
 @contextmanager
@@ -133,17 +138,27 @@ def bildir(mimari, derleyici, takim, seri, sure, ozet):
           f"kopya %{100*kopya/toplam:.1f}; SHA-256 {ozet}", flush=True)
 
 
+def olcum_modulu(w, sabotaj):
+    yol = w / "tls_olcum.kem"
+    yol.write_text(kaynak(sabotaj), encoding="utf-8")
+    return "::".join(yol.relative_to(Path.cwd()).with_suffix("").parts)
+
+
 def x86(w, derleyici, net, kok, ozet, sabotaj):
     import socketserver
     from threading import Thread
 
-    tls = w / "tls_olcum.kem"
-    tls.write_text(kaynak("x86_64", sabotaj), encoding="utf-8")
-    indir = Path("test/kullanici/indir.kem").read_text(encoding="utf-8")
+    modul = olcum_modulu(w, sabotaj)
+    tls = w / "tasiyici.kem"
+    sarmal = degistir(X86_TLS.read_text(encoding="utf-8"), TLS_MODUL, modul)
+    sarmal = degistir(sarmal, "KtlsTasiyici {", "KtlsTasiyici {sayac:tls_olcum_x86_sayac,")
+    tls.write_text(sarmal, encoding="utf-8")
+    indir = (f"kullan {modul}::{{ tls_olcum_baslat,tls_olcum_rapor }};\n"
+             + Path("test/kullanici/indir.kem").read_text(encoding="utf-8") + X86_SAYAC)
     indir = degistir(indir, "değişken n: tam64=kh_indir_kip",
-                     "tls_olcum_baslat();\n        değişken n: tam64=kh_indir_kip")
+                     "tls_olcum_baslat(tls_olcum_x86_sayac());\n        değişken n: tam64=kh_indir_kip")
     indir = degistir(indir, 'kag_satir(metin_birlestir("indir tamam "',
-                     'tls_olcum_goster();\n        kag_satir(metin_birlestir("indir tamam "')
+                     'kag_satir(tls_olcum_rapor(tls_olcum_x86_sayac()));\n        kag_satir(metin_birlestir("indir tamam "')
     komut_kaynak = w / "indir.kem"
     komut_kaynak.write_text(indir, encoding="utf-8")
     elf = w / "indir.elf"
@@ -183,27 +198,23 @@ def x86(w, derleyici, net, kok, ozet, sabotaj):
 
 
 def arm(w, derleyici, net, kok_der, ozet, sabotaj):
-    # Yalnız geçici test imajına konaktan iki bağımsız tohum verilir.
-    def dizi(b):
-        return "[" + ",".join(f"{x} olarak dtam8" for x in b) + "]"
-    tohum = f"""
-küresel değişken tls_arm_tohum_sira: tam32=0;
-işlev rastgele_x86_kaynak() -> tam32 {{ ver 1; }}
-işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {{
-    değişken s: tam32=0;
-    güvensiz {{ tls_arm_tohum_sira=tls_arm_tohum_sira+1; s=tls_arm_tohum_sira; }}
-    eğer s==1 {{ ver tamam({dizi(secrets.token_bytes(32))}); }}
-    eğer s==2 {{ ver tamam({dizi(secrets.token_bytes(32))}); }}
-    ver hata("ARM TLS kâhin tohum sınırı");
-}}
-işlev tls_arm_kok() -> Dizi<dtam8> {{ ver {dizi(kok_der)}; }}
-"""
-    ag = ARM_AG.read_text(encoding="utf-8").split("işlev ssh_arm_dene(", 1)[0]
-    konuk = ARM.read_text(encoding="utf-8")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kripto"))
+    from dalga36_kripto_kahin import arm_komutu
+
+    modul = olcum_modulu(w, sabotaj)
+    cekirdek = w / "cekirdek_girdi.kem"
+    birlesik = degistir(Path("build/kem_os_comb.kem").read_text(encoding="utf-8"), TLS_MODUL, modul)
+    birlesik = degistir(birlesik, "KtlsTasiyici {", "KtlsTasiyici {sayac:arm_ag_sayac,")
+    cekirdek.write_text(birlesik, encoding="utf-8")
+    dizi = ",".join(f"{x} olarak dtam8" for x in kok_der)
+    konuk = ARM.read_text(encoding="utf-8").replace("@KOK_DER@", dizi)
     kod = w / "konuk.kem"
-    kod.write_text(degistir(kaynak("arm64", sabotaj), RNG, tohum) + ag + konuk, encoding="utf-8")
-    argv = qemu_argv(w, derleyici, kod)
-    argv[argv.index("user,id=n0")] = net
+    kod.write_text(f"kullan {modul}::{{ tls_olcum_baslat,tls_olcum_rapor }};\n" + konuk, encoding="utf-8")
+    argv = arm_komutu(w, derleyici, kod, cekirdek_yolu=cekirdek)
+    argv += ["-display", "none", "-monitor", "none", "-serial", "stdio",
+             "-netdev", net, "-device", "virtio-net-device,netdev=n0",
+             "-global", "virtio-mmio.force-legacy=false", "-rtc", "base=2026-01-02T03:04:05",
+             "-object", "rng-random,id=r0,filename=/dev/urandom", "-device", "virtio-rng-device,rng=r0"]
     r = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True, timeout=600)
     (w / "seri.log").write_bytes(r.stdout)
     assert "HTTPS ARM ÇIKIŞ 0".encode() in r.stdout, r.stdout[-4000:]
@@ -219,7 +230,7 @@ işlev tls_arm_kok() -> Dizi<dtam8> {{ ver {dizi(kok_der)}; }}
 def kos(mimari, derleyici, sabotaj):
     veri = girdi()
     ozet = sha256(veri).hexdigest()
-    with TemporaryDirectory(prefix="t39o-", dir=Path("build").resolve()) as tmp, ExitStack() as es:
+    with TemporaryDirectory(prefix="t39o_", dir=Path("build").resolve()) as tmp, ExitStack() as es:
         w = Path(tmp)
         (w / "veri").write_bytes(f"HTTP/1.1 200 OK\r\nContent-Length: {BOY}\r\nConnection: close\r\n\r\n".encode() + veri)
         kok_anahtar = ed25519.Ed25519PrivateKey.generate()
@@ -232,7 +243,6 @@ def kos(mimari, derleyici, sabotaj):
         net = "user,id=n0,restrict=on," + ",".join(
             f"guestfwd=tcp:{IP}:{k}-cmd:nc -N 127.0.0.1 {p}" for k, p in portlar)
         if mimari == "arm64":
-            from cryptography import x509
             arm(w, derleyici, net, x509.load_pem_x509_certificate(kok).public_bytes(serialization.Encoding.DER), ozet, sabotaj)
         else:
             x86(w, derleyici, net, kok, ozet, sabotaj)

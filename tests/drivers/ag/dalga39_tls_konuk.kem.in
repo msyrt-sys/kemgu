@@ -12,7 +12,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eşleş ktls_ac(&değişken s,fd,"dalga39.test",root,ktls_rtc(kag_ayir(4096)),yanlış) {
         hata(e) => { kag_satir(e); ver 4; }
         tamam(v) => {
-            eğer değil s.alpn { ktls_sonlandir(&değişken s); ver 5; }
+            eğer değil s.alpn { ktls_kapat(&değişken s); ver 5; }
             değişken p: tam64=kag_ayir(4096);
             değişken iste: Dizi<dtam8> = tls_probe_istek();
             değişken i: tam32=0;

@@ -123,3 +123,19 @@ medyanı 902,7 ms oldu. Eşik 650 ms idi. Günlük
 Açılış kapısı üç tekil tekrarda da geçti. C/öz derleyici konak
 medyanları sırasıyla 632,5/571,4, 393,7/513,0, 410,8/510,4 ms. Günlükler
 `build/dalga39_ara15_acilis_{1,2,3}.log`.
+
+## 16 — ARM64 TLS ve HTTPS
+
+- ARM64 seri kabuğunun `indir` komutu, x86_64 ile ortak TLS 1.3 kayıt ve
+  el sıkışma kodunu kullanır. ARM taşıyıcısı VirtIO TCP, VirtIO RNG ve
+  PL031 RTC üzerinden çalışır. FAT üzerindeki sistem ve kullanıcı kökleri
+  sertifika doğrulamasında kullanılır.
+- `dalga39-arm-https-qemu` iki derleyicide yönlendirme, parçalı gzip,
+  aralıktan devam, yanlış sertifika adı ve açık `-k` uyarısını sınadı.
+  İndirilen üç dosya konak verisiyle birebir eşleşti.
+- ARM yönlendirme sınırı beşten dörde indirildiğinde iki derleyicide de
+  sunucu altı yerine beş istek aldı. `dalga39-tls-qemu` ve
+  `dalga39-kripto-qemu` normal kaynakla geçti.
+- 8 MiB ölçüm konuğu üretimdeki ARM taşıyıcısına geçirildi. Dört mimari ve
+  derleyici hücresinde iki şifre takımıyla da gövde özeti eşleşti. Sayaç
+  çağrısı için kullanılan derleyici dolanma yolu C39-002'de kayıtlı.

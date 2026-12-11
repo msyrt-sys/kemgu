@@ -41,3 +41,28 @@ AEAD açma, kayıt doğrulaması ve iç kayıt ayrıştırması sekiz hücrede
 Konak deseninin SHA-256 değeri `f0a31680e13bdbe466b4bafbc68bfa7c6cd9edb8be38cc0957bdf29cef32e108`.
 x86_64 FAT dosyalarının özetleri eşleşti. ARM64 konuk gövdesinin her baytını
 desenle karşılaştırdı. Ham süreler `build/dalga39_bolum15.log` dosyasındadır.
+
+## C39-002 — İçe aktarılan ARM64 sayaç modülü
+
+`arm_sayac.kem`:
+
+```kemgu
+genel çıplak işlev sayac() -> tam64 {
+    değişken v: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"isb
+mrs $0, cntvct_el0"# çıktı("=r",&v) bozulan("~{memory}") } }
+    ver v;
+}
+```
+
+`arm_sayac_giris.kem`:
+
+```kemgu
+kullan build::dalga39_tani::arm_sayac::{ sayac };
+işlev main() -> tam32 { ver sayac() olarak tam32; }
+```
+
+`build/kemgu --llvm --mimari arm64 build/dalga39_tani/arm_sayac_giris.kem`
+IR üretti (çıkış 0). Eşdeğer `build/codegen` çağrısı `AS001 3 17`
+bildirdi (çıkış 1). Ölçüm konuğu mimariye ait sayaç işlevini TLS test
+modülüne taşıyıcı alanı üzerinden veriyor.
