@@ -6310,6 +6310,13 @@ işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
         // [D-767] C16-001: dönüş işareti ÇÖZÜLMÜŞ adla aranır (çağrı yeriyle aynı).
         eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") == yanlış { ver fn_risz_bul(p, cagri_hedef_coz(p, h)); }
         değişken fad: metin = dizi_al(p.a_deg, h);
+        // [D-945] C36-005: `ifşa(v)` ve `sabitsüre_olustur(x)` değeri olduğu gibi geçirir (C: sarmalayıcı tip soyulur,
+        // D-446) → işaretsizlik ARGÜMANDAN akar. Yoksa `ifşa(v) olarak tam32` (v: sabitsüre<dtam8>) sext ediyordu:
+        // 133 → -123, sessiz yanlış değer (C zext).
+        eğer (metin_esit(fad, "ifşa") veya metin_esit(fad, "sabitsüre_olustur")) ve (fn_var_mi(p, fn_coz(p, fad)) == yanlış)
+          ve (dizi_al(p.a_cs, idx) >= 2) {
+            ver ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
+        }
         // C004: dizi_al(xs, i), xs[i] ile aynı dar eleman işaretini taşır.
         // C llvm.c dar okuma sonucunda bu bilgiyi eleman tipinden alır.
         // Kullanıcı işlevinin dönüş işareti kendi imzasından gelmeye devam eder.

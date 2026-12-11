@@ -1,0 +1,19 @@
+// [D-945] C36-005: `ifşa(v)` (v: sabitsüre<dtamN>) değerin işaretsizliğini korumalı. Self eskiden `ifşa(..)` çağrısının
+// sonucunu işaretli sayıyordu → genişletme sext, karşılaştırma işaretli, bölme/kaydırma işaretli: 133 (dtam8) -123 oluyordu.
+// Her şekil ayrı bir çıkış koduyla bozulur; POZİTİF: işaretli `sabitsüre<tam8>` sext kalmalı.
+işlev g8(v: sabitsüre<dtam8>) -> tam32 { ver ifşa(v) olarak tam32; }
+işlev g16(v: sabitsüre<dtam16>) -> tam64 { ver ifşa(v) olarak tam64; }
+işlev buyuk_mu(v: sabitsüre<dtam8>) -> mantıksal { ver ifşa(v) > (100 olarak dtam8); }
+işlev yarim(v: sabitsüre<dtam8>) -> dtam8 { ver ifşa(v) / (2 olarak dtam8); }
+işlev sag(v: sabitsüre<dtam8>) -> dtam8 { ver ifşa(v) >> (1 olarak dtam8); }
+işlev isaretli(v: sabitsüre<tam8>) -> tam32 { ver ifşa(v) olarak tam32; }
+işlev main() -> tam32 {
+    eğer g8(sabitsüre_olustur(133 olarak dtam8)) != 133 { ver 1; }
+    eğer g16(sabitsüre_olustur(40000 olarak dtam16)) != 40000 { ver 2; }
+    eğer değil buyuk_mu(sabitsüre_olustur(200 olarak dtam8)) { ver 3; }
+    eğer (yarim(sabitsüre_olustur(200 olarak dtam8)) olarak tam32) != 100 { ver 4; }
+    eğer (sag(sabitsüre_olustur(200 olarak dtam8)) olarak tam32) != 100 { ver 5; }
+    eğer (ifşa(sabitsüre_olustur(250 olarak dtam8)) olarak tam32) != 250 { ver 6; }
+    eğer isaretli(sabitsüre_olustur((0 - 5) olarak tam8)) != 0 - 5 { ver 7; }
+    ver 42;
+}
