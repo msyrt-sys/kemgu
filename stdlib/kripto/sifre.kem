@@ -18,7 +18,6 @@
 // Sınırlamalar (V1):
 //   - Modül standalone (import yok); rotr/rotl içerden tanımlı
 //   - Block counter PUBLIC (tüm CT prototip ChaCha implementasyonları gibi)
-//   - Poly1305 prime reduction sade Barrett iz (V2'de unsigned Montgomery)
 
 // =============================================================================
 // İçsel CT yardımcıları (modül standalone)
@@ -120,12 +119,13 @@ işlev chacha20_cekirdek(state: Dizi<sabitsüre<dtam32>>) -> tam32 {
 // ]
 // state_out = state_init + chacha20_cekirdek(state_init)  // element-wise add
 
-işlev chacha20_blok(
+genel işlev chacha20_blok(
     key: Dizi<sabitsüre<dtam32>>,
     counter: dtam32,
     nonce: Dizi<sabitsüre<dtam32>>,
     keystream: Dizi<sabitsüre<dtam32>>
 ) -> tam32 {
+    eğer dizi_boyut(key)<8 veya dizi_boyut(nonce)<3 veya dizi_boyut(keystream)<16 { ver -1; }
     // Constants: "expa", "nd 3", "2-by", "te k" little-endian
     değişken c0: dtam32 = 0x61707865;
     değişken c1: dtam32 = 0x3320646E;
@@ -181,141 +181,270 @@ işlev chacha20_xor_blok(
     ver 0;
 }
 
-// =============================================================================
-// Poly1305 (RFC 8439 §2.5) — MAC (Message Authentication Code)
-// =============================================================================
-//
-// p = 2^130 - 5 (prime)
-// r ∈ Z_p — clamp edilmiş 16-byte key
-// s ∈ {0, 1}^128 — nonce (16-byte)
-//
-// MAC(msg) = (Σ msg_blocks * r^i mod p) + s mod 2^128
-//
-// V1: tek-blok placeholder + clamp; tam reduction V2 (Barrett/Montgomery).
-// Tüm aritmetik sabit-süre (no DIV/MOD).
-
-// Poly1305 r clamp (RFC 8439 §2.5): r[3], r[7], r[11], r[15] &= 0x0F;
-//                                    r[4], r[8], r[12] &= 0xFC
-işlev poly1305_r_clamp(r: Dizi<sabitsüre<dtam8>>) -> tam32 {
-    değişken mask0F: dtam8 = 0x0F;
-    değişken maskFC: dtam8 = 0xFC;
-    r[3] = r[3] & sabitsüre_olustur(mask0F);
-    r[7] = r[7] & sabitsüre_olustur(mask0F);
-    r[11] = r[11] & sabitsüre_olustur(mask0F);
-    r[15] = r[15] & sabitsüre_olustur(mask0F);
-    r[4] = r[4] & sabitsüre_olustur(maskFC);
-    r[8] = r[8] & sabitsüre_olustur(maskFC);
-    r[12] = r[12] & sabitsüre_olustur(maskFC);
+// Poly1305, RFC 8439 §2.5. r ve h, 2^26 tabanında beş uzuvdur.
+genel işlev poly1305_r_clamp(r: Dizi<sabitsüre<dtam8>>) -> tam32 {
+    eğer dizi_boyut(r)<16 { ver -1; }
+    için i: [3,7,11,15] { r[i]=r[i]&sabitsüre_olustur(15 olarak dtam8); }
+    için i: [4,8,12] { r[i]=r[i]&sabitsüre_olustur(252 olarak dtam8); }
     ver 0;
 }
 
-// Poly1305 tek-blok stub — V1: yalnız framework, V2 full Barrett reduction
-// MAC: (h + r * msg_block) mod p — burada modular reduction stub.
-işlev poly1305_blok_birikim(
-    h: Dizi<sabitsüre<dtam32>>,
-    r: Dizi<sabitsüre<dtam32>>,
-    msg_blok: Dizi<sabitsüre<dtam32>>
-) -> tam32 {
-    // V1 placeholder: yalnız XOR ile birikim (NOT a real Poly1305!)
-    // V2: 130-bit mul + Barrett reduction mod 2^130-5
-    değişken i: tam32 = 0;
-    iken i < 4 {
-        h[i] = h[i] ^ (r[i] & msg_blok[i]);
-        i = i + 1;
+işlev sifre_sifir32(n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(d,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
+    ver d;
+}
+
+genel işlev sifre_le32(b: Dizi<sabitsüre<dtam8>>, bas: tam32) -> sabitsüre<dtam32> {
+    değişken v: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32);
+    değişken i: tam32=0;
+    iken i<4 {
+        v=v|((b[bas+i] olarak sabitsüre<dtam32>)<<(8*i));
+        i=i+1;
+    }
+    ver v;
+}
+
+işlev sifre_bayt(d: Dizi<sabitsüre<dtam32>>, i: tam32) -> sabitsüre<dtam8> {
+    ver (d[i/4]>>(8*(i%4))) olarak sabitsüre<dtam8>;
+}
+
+işlev poly1305_uzuvlar(w0: sabitsüre<dtam32>, w1: sabitsüre<dtam32>,
+        w2: sabitsüre<dtam32>, w3: sabitsüre<dtam32>, tam: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken m: sabitsüre<dtam32> =sabitsüre_olustur(0x3ffffff olarak dtam32);
+    ver [w0&m, ((w0>>26)|(w1<<6))&m, ((w1>>20)|(w2<<12))&m,
+        ((w2>>14)|(w3<<18))&m, (w3>>8)|sabitsüre_olustur((tam<<24) olarak dtam32)];
+}
+
+işlev poly1305_carp(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
+        m: Dizi<sabitsüre<dtam32>>) {
+    değişken a: Dizi<sabitsüre<dtam64>> =dizi_olustur(5);
+    değişken i: tam32=0;
+    iken i<5 {
+        dizi_ekle(a,sabitsüre_olustur(0 olarak dtam64));
+        h[i]=h[i]+m[i];
+        i=i+1;
+    }
+    i=0;
+    iken i<5 {
+        değişken j: tam32=0;
+        iken j<5 {
+            değişken k: tam32=i+j;
+            değişken urun: sabitsüre<dtam64> =(h[i] olarak sabitsüre<dtam64>)*(r[j] olarak sabitsüre<dtam64>);
+            // 2^130 ≡ 5 (mod 2^130 − 5).
+            eğer k>=5 { k=k-5; urun=urun*sabitsüre_olustur(5 olarak dtam64); }
+            a[k]=a[k]+urun;
+            j=j+1;
+        }
+        i=i+1;
+    }
+    değişken maske: sabitsüre<dtam64> =sabitsüre_olustur(0x3ffffff olarak dtam64);
+    i=0;
+    iken i<4 {
+        a[i+1]=a[i+1]+(a[i]>>26);
+        h[i]=(a[i]&maske) olarak sabitsüre<dtam32>;
+        i=i+1;
+    }
+    h[4]=(a[4]&maske) olarak sabitsüre<dtam32>;
+    değişken ilk: sabitsüre<dtam64> =(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64);
+    h[0]=(ilk&maske) olarak sabitsüre<dtam32>;
+    h[1]=h[1]+((ilk>>26) olarak sabitsüre<dtam32>);
+}
+
+// Tam 16 baytlık blok. h beş uzuv, r ve blok dört little-endian sözcüktür.
+genel işlev poly1305_blok_birikim(h: Dizi<sabitsüre<dtam32>>,
+        r: Dizi<sabitsüre<dtam32>>, blok: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    eğer dizi_boyut(h)<5 veya dizi_boyut(r)<4 veya dizi_boyut(blok)<4 { ver -1; }
+    poly1305_carp(h,poly1305_r(r),poly1305_uzuvlar(blok[0],blok[1],blok[2],blok[3],1));
+    ver 0;
+}
+
+işlev poly1305_r(w: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
+    değişken m0: sabitsüre<dtam32> =sabitsüre_olustur(0x0fffffff olarak dtam32);
+    değişken m1: sabitsüre<dtam32> =sabitsüre_olustur(0x0ffffffc olarak dtam32);
+    ver poly1305_uzuvlar(w[0]&m0,w[1]&m1,w[2]&m1,w[3]&m1,0);
+}
+
+işlev poly1305_yedir(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
+        veri: Dizi<sabitsüre<dtam8>>, aead_dolgu: mantıksal) {
+    değişken n: tam32=dizi_boyut(veri);
+    değişken bas: tam32=0;
+    değişken sifir: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32);
+    değişken blok: Dizi<sabitsüre<dtam32>> =sifre_sifir32(4);
+    iken bas<n {
+        değişken adet: tam32=n-bas;
+        eğer adet>16 { adet=16; }
+        değişken i: tam32=0;
+        iken i<4 { blok[i]=sifir; i=i+1; }
+        i=0;
+        iken i<adet {
+            blok[i/4]=blok[i/4]|((veri[bas+i] olarak sabitsüre<dtam32>)<<(8*(i%4)));
+            i=i+1;
+        }
+        değişken tam: tam32=1;
+        eğer adet<16 ve değil aead_dolgu {
+            blok[adet/4]=blok[adet/4]|sabitsüre_olustur((1<<(8*(adet%4))) olarak dtam32);
+            tam=0;
+        }
+        poly1305_carp(h,r,poly1305_uzuvlar(blok[0],blok[1],blok[2],blok[3],tam));
+        bas=bas+adet;
+    }
+}
+
+işlev poly1305_bitir(h: Dizi<sabitsüre<dtam32>>, anahtar: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
+    değişken m: sabitsüre<dtam32> =sabitsüre_olustur(0x3ffffff olarak dtam32);
+    değişken i: tam32=1;
+    iken i<4 {
+        h[i+1]=h[i+1]+(h[i]>>26);
+        h[i]=h[i]&m;
+        i=i+1;
+    }
+    h[0]=h[0]+(h[4]>>26)*sabitsüre_olustur(5 olarak dtam32);
+    h[4]=h[4]&m;
+    h[1]=h[1]+(h[0]>>26);
+    h[0]=h[0]&m;
+
+    // h+5'in taşıması h≥p ise birdir. Maskeyle h veya h−p seçilir.
+    değişken g: Dizi<sabitsüre<dtam32>> =sifre_sifir32(5);
+    değişken tasima: sabitsüre<dtam32> =sabitsüre_olustur(5 olarak dtam32);
+    i=0;
+    iken i<5 {
+        değişken v: sabitsüre<dtam32> =h[i]+tasima;
+        g[i]=v&m;
+        tasima=v>>26;
+        i=i+1;
+    }
+    değişken sec: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32)-tasima;
+    i=0;
+    iken i<5 { h[i]=h[i]^((h[i]^g[i])&sec); i=i+1; }
+
+    değişken w: Dizi<sabitsüre<dtam32>> =[
+        h[0]|(h[1]<<26), (h[1]>>6)|(h[2]<<20),
+        (h[2]>>12)|(h[3]<<14), (h[3]>>18)|(h[4]<<8)];
+    değişken artan: sabitsüre<dtam64> =sabitsüre_olustur(0 olarak dtam64);
+    değişken sozcuk: sabitsüre<dtam64> =sabitsüre_olustur(0xffffffff olarak dtam64);
+    i=0;
+    iken i<4 {
+        // İşaret genişletse bile iki toplanan da 32 bitlik işaretsiz sözcüktür.
+        değişken alt: sabitsüre<dtam64> =(w[i] olarak sabitsüre<dtam64>)&sozcuk;
+        değişken ek: sabitsüre<dtam64> =(anahtar[4+i] olarak sabitsüre<dtam64>)&sozcuk;
+        artan=alt+ek+(artan>>32);
+        w[i]=artan olarak sabitsüre<dtam32>;
+        i=i+1;
+    }
+    ver w;
+}
+
+genel işlev poly1305_etiket(anahtar: Dizi<sabitsüre<dtam32>>,
+        veri: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> {
+    eğer dizi_boyut(anahtar)<8 { ver sifre_sifir32(0); }
+    değişken h: Dizi<sabitsüre<dtam32>> =sifre_sifir32(5);
+    poly1305_yedir(h,poly1305_r(anahtar),veri,yanlış);
+    ver poly1305_bitir(h,anahtar);
+}
+
+genel işlev poly1305_esit(a: Dizi<sabitsüre<dtam32>>,
+        b: Dizi<sabitsüre<dtam32>>) -> sabitsüre<mantıksal> {
+    eğer dizi_boyut(a)<4 veya dizi_boyut(b)<4 { ver sabitsüre_olustur(yanlış); }
+    değişken fark: sabitsüre<dtam32> =(a[0]^b[0])|(a[1]^b[1])|(a[2]^b[2])|(a[3]^b[3]);
+    ver fark==sabitsüre_olustur(0 olarak dtam32);
+}
+
+genel işlev chacha20_akis(anahtar: Dizi<sabitsüre<dtam32>>, nonce: Dizi<sabitsüre<dtam32>>,
+        sayac: dtam32, girdi: Dizi<sabitsüre<dtam8>>, cikti: Dizi<sabitsüre<dtam8>>) -> tam32 {
+    değişken n: tam32=dizi_boyut(girdi);
+    eğer dizi_boyut(anahtar)<8 veya dizi_boyut(nonce)<3 veya dizi_boyut(cikti)<n { ver -1; }
+    // RFC 8439'da 32 bitlik blok sayacı aynı nonce ile sarılmaz.
+    değişken blok_sayisi: dtam64 =((n olarak dtam64)+63)/64;
+    eğer (sayac olarak dtam64)+blok_sayisi>0x100000000 { ver -1; }
+    değişken blok: Dizi<sabitsüre<dtam32>> =sifre_sifir32(16);
+    değişken i: tam32=0;
+    değişken j: tam32=0;
+    iken i<n {
+        eğer j==0 { chacha20_blok(anahtar,sayac,nonce,blok); sayac=sayac+1; }
+        cikti[i]=girdi[i]^sifre_bayt(blok,j);
+        j=(j+1)&63;
+        i=i+1;
     }
     ver 0;
 }
 
-// =============================================================================
-// ChaCha20-Poly1305 AEAD (RFC 8439 §2.8)
-// =============================================================================
-//
-// AEAD_CHACHA20_POLY1305(key, nonce, AAD, plaintext):
-//   1. otk = ChaCha20(key, nonce, counter=0)[0..32]  // 256-bit one-time key
-//   2. ciphertext = ChaCha20(key, nonce, counter=1, ...) ⊕ plaintext
-//   3. tag = Poly1305(otk, AAD || pad16 || CT || pad16 || len(AAD) || len(CT))
-//   4. output: (ciphertext, tag)
-//
-// V1: yalnız iskelet — Poly1305 stub'a bağlı.
+işlev aead_etiket(anahtar: Dizi<sabitsüre<dtam32>>, nonce: Dizi<sabitsüre<dtam32>>,
+        aad: Dizi<sabitsüre<dtam8>>, sifreli: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> {
+    değişken otk: Dizi<sabitsüre<dtam32>> =sifre_sifir32(16);
+    chacha20_blok(anahtar,0,nonce,otk);
+    değişken h: Dizi<sabitsüre<dtam32>> =sifre_sifir32(5);
+    değişken r: Dizi<sabitsüre<dtam32>> =poly1305_r(otk);
+    poly1305_yedir(h,r,aad,doğru);
+    poly1305_yedir(h,r,sifreli,doğru);
+    değişken z: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32);
+    poly1305_carp(h,r,poly1305_uzuvlar(sabitsüre_olustur(dizi_boyut(aad) olarak dtam32),z,
+        sabitsüre_olustur(dizi_boyut(sifreli) olarak dtam32),z,1));
+    ver poly1305_bitir(h,otk);
+}
 
-işlev aead_chacha20_poly1305_sifrele(
-    key: Dizi<sabitsüre<dtam32>>,
-    nonce: Dizi<sabitsüre<dtam32>>,
-    aad: Dizi<sabitsüre<dtam32>>,
-    aad_uzunluk: tam32,
-    plaintext: Dizi<sabitsüre<dtam32>>,
-    plaintext_uzunluk: tam32,
-    ciphertext: Dizi<sabitsüre<dtam32>>,
-    tag: Dizi<sabitsüre<dtam32>>
-) -> tam32 {
-    // 1. one-time-key generation
-    değişken otk: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32))
-    ];
-    chacha20_blok(key, 0, nonce, otk);
-
-    // 2. ciphertext = ChaCha20(counter=1, ...) ⊕ plaintext
-    değişken keystream: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32))
-    ];
-    chacha20_blok(key, 1, nonce, keystream);
-    chacha20_xor_blok(keystream, plaintext, ciphertext, plaintext_uzunluk);
-
-    // 3. tag = Poly1305(otk, AAD || pad16 || CT || pad16 || len_AAD || len_CT)
-    // V1 stub: yalnız çağrı yapısı; tam framing V2.
-    poly1305_blok_birikim(tag, otk, ciphertext);
-
+genel işlev aead_chacha20_poly1305_bayt_sifrele(anahtar: Dizi<sabitsüre<dtam32>>,
+        nonce: Dizi<sabitsüre<dtam32>>, aad: Dizi<sabitsüre<dtam8>>, acik: Dizi<sabitsüre<dtam8>>,
+        sifreli: Dizi<sabitsüre<dtam8>>, etiket: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    eğer dizi_boyut(etiket)<4 veya dizi_boyut(sifreli)!=dizi_boyut(acik) { ver -1; }
+    eğer chacha20_akis(anahtar,nonce,1,acik,sifreli)!=0 { ver -1; }
+    değişken hesap: Dizi<sabitsüre<dtam32>> =aead_etiket(anahtar,nonce,aad,sifreli);
+    değişken i: tam32=0;
+    iken i<4 { etiket[i]=hesap[i]; i=i+1; }
     ver 0;
 }
 
-// =============================================================================
-// AEAD Doğrulama (decrypt + tag check)
-// =============================================================================
-//
-// V1 stub — gerçek implementasyon decrypt + tag-compare (constant-time)
-// gerektirir. sabit_süre_eşit_blok ile tag karşılaştırma kritik:
-// "if tag != computed_tag" deseni TIMING SALDIRISIDIR (CRYPTO-1).
-
-işlev aead_chacha20_poly1305_dogrula(
-    key: Dizi<sabitsüre<dtam32>>,
-    nonce: Dizi<sabitsüre<dtam32>>,
-    aad: Dizi<sabitsüre<dtam32>>,
-    aad_uzunluk: tam32,
-    ciphertext: Dizi<sabitsüre<dtam32>>,
-    ciphertext_uzunluk: tam32,
-    beklenen_tag: Dizi<sabitsüre<dtam32>>,
-    plaintext: Dizi<sabitsüre<dtam32>>
-) -> sabitsüre<mantıksal> {
-    // 1. Hesapla tag
-    değişken hesaplanan_tag: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32)),
-        sabitsüre_olustur((0 olarak dtam32)), sabitsüre_olustur((0 olarak dtam32))
-    ];
-    // ... AEAD encrypt prosedürü ile aynı (tag üretimi)
-    // V1: stub
-
-    // 2. Sabit-süre tag eşitlik
-    değişken acc: sabitsüre<dtam32> = sabitsüre_olustur((0 olarak dtam32));
-    değişken i: tam32 = 0;
-    iken i < 4 {
-        acc = acc | (hesaplanan_tag[i] ^ beklenen_tag[i]);
-        i = i + 1;
+genel işlev aead_chacha20_poly1305_bayt_dogrula(anahtar: Dizi<sabitsüre<dtam32>>,
+        nonce: Dizi<sabitsüre<dtam32>>, aad: Dizi<sabitsüre<dtam8>>, sifreli: Dizi<sabitsüre<dtam8>>,
+        etiket: Dizi<sabitsüre<dtam32>>, acik: Dizi<sabitsüre<dtam8>>) -> sabitsüre<mantıksal> {
+    eğer dizi_boyut(anahtar)<8 veya dizi_boyut(nonce)<3 veya dizi_boyut(acik)<dizi_boyut(sifreli) {
+        ver sabitsüre_olustur(yanlış);
     }
-    // acc 0 ise eşit; dönüş sabitsüre<mantıksal>
-    değişken sifir: dtam32 = 0;
-    ver acc == sabitsüre_olustur(sifir);
+    değişken gecerli: sabitsüre<mantıksal> =poly1305_esit(aead_etiket(anahtar,nonce,aad,sifreli),etiket);
+    // Dışarıya açıklanan tek bilgi etiketin doğrulama sonucudur.
+    eğer ifşa(gecerli) { chacha20_akis(anahtar,nonce,1,sifreli,acik); }
+    ver gecerli;
+}
+
+// Eski sözcük API'sinde uzunluklar 32 bitlik little-endian sözcük sayısıdır.
+işlev sifre_sozcuk_sinir(d: Dizi<sabitsüre<dtam32>>, n: tam32) -> mantıksal {
+    ver n>=0 ve n<=536870911 ve n<=dizi_boyut(d);
+}
+
+işlev sifre_baytlara(d: Dizi<sabitsüre<dtam32>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n*4);
+    değişken i: tam32=0;
+    iken i<n*4 { dizi_ekle(b,sifre_bayt(d,i)); i=i+1; }
+    ver b;
+}
+
+genel işlev aead_chacha20_poly1305_sifrele(key: Dizi<sabitsüre<dtam32>>, nonce: Dizi<sabitsüre<dtam32>>,
+        aad: Dizi<sabitsüre<dtam32>>, aad_uzunluk: tam32, plaintext: Dizi<sabitsüre<dtam32>>,
+        plaintext_uzunluk: tam32, ciphertext: Dizi<sabitsüre<dtam32>>, tag: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    eğer değil sifre_sozcuk_sinir(aad,aad_uzunluk) veya değil sifre_sozcuk_sinir(plaintext,plaintext_uzunluk)
+        veya değil sifre_sozcuk_sinir(ciphertext,plaintext_uzunluk) { ver -1; }
+    değişken cikti: Dizi<sabitsüre<dtam8>> =sifre_baytlara(ciphertext,plaintext_uzunluk);
+    değişken rc: tam32=aead_chacha20_poly1305_bayt_sifrele(key,nonce,sifre_baytlara(aad,aad_uzunluk),
+        sifre_baytlara(plaintext,plaintext_uzunluk),cikti,tag);
+    eğer rc!=0 { ver rc; }
+    değişken i: tam32=0;
+    iken i<plaintext_uzunluk { ciphertext[i]=sifre_le32(cikti,i*4); i=i+1; }
+    ver 0;
+}
+
+genel işlev aead_chacha20_poly1305_dogrula(key: Dizi<sabitsüre<dtam32>>, nonce: Dizi<sabitsüre<dtam32>>,
+        aad: Dizi<sabitsüre<dtam32>>, aad_uzunluk: tam32, ciphertext: Dizi<sabitsüre<dtam32>>,
+        ciphertext_uzunluk: tam32, beklenen_tag: Dizi<sabitsüre<dtam32>>,
+        plaintext: Dizi<sabitsüre<dtam32>>) -> sabitsüre<mantıksal> {
+    eğer değil sifre_sozcuk_sinir(aad,aad_uzunluk) veya değil sifre_sozcuk_sinir(ciphertext,ciphertext_uzunluk)
+        veya değil sifre_sozcuk_sinir(plaintext,ciphertext_uzunluk) { ver sabitsüre_olustur(yanlış); }
+    değişken cikti: Dizi<sabitsüre<dtam8>> =sifre_baytlara(plaintext,ciphertext_uzunluk);
+    değişken gecerli: sabitsüre<mantıksal> =aead_chacha20_poly1305_bayt_dogrula(key,nonce,sifre_baytlara(aad,aad_uzunluk),
+        sifre_baytlara(ciphertext,ciphertext_uzunluk),beklenen_tag,cikti);
+    eğer ifşa(gecerli) {
+        değişken i: tam32=0;
+        iken i<ciphertext_uzunluk { plaintext[i]=sifre_le32(cikti,i*4); i=i+1; }
+    }
+    ver gecerli;
 }

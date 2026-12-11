@@ -201,22 +201,22 @@ işlev test_v3_hkdf_info_layout() -> sabitsüre<dtam8> {
 // ============================================================================
 //
 // r before clamp: 85:d6:be:78:57:55:6d:33:7f:44:52:fe:42:d5:06:a8
-// r after clamp:  85:d6:be:78:57:55:6d:03:7f:44:52:0c:42:d5:06:08
+// r after clamp:  85:d6:be:08:54:55:6d:03:7c:44:52:0e:40:d5:06:08
 
 işlev test_v4_poly1305_r_clamp() -> tam32 {
     değişken r: Dizi<sabitsüre<dtam8>> = [
         sabitsüre_olustur((0x85 olarak dtam8)),
         sabitsüre_olustur((0xD6 olarak dtam8)),
         sabitsüre_olustur((0xBE olarak dtam8)),
-        sabitsüre_olustur((0x78 olarak dtam8)),  // -> 0x78 (& 0x0F = 0x08? hayır 0x78 & 0x0F = 0x08; 0x78 & 0xFC = 0x78)
+        sabitsüre_olustur((0x78 olarak dtam8)),
         sabitsüre_olustur((0x57 olarak dtam8)),
         sabitsüre_olustur((0x55 olarak dtam8)),
         sabitsüre_olustur((0x6D olarak dtam8)),
-        sabitsüre_olustur((0x33 olarak dtam8)),  // -> 0x33 & 0x0F = 0x03
+        sabitsüre_olustur((0x33 olarak dtam8)),
         sabitsüre_olustur((0x7F olarak dtam8)),
         sabitsüre_olustur((0x44 olarak dtam8)),
         sabitsüre_olustur((0x52 olarak dtam8)),
-        sabitsüre_olustur((0xFE olarak dtam8)),  // -> 0xFE & 0x0F = 0x0E (yanlış doc; aslında 0x0E olur)
+        sabitsüre_olustur((0xFE olarak dtam8)),
         sabitsüre_olustur((0x42 olarak dtam8)),
         sabitsüre_olustur((0xD5 olarak dtam8)),
         sabitsüre_olustur((0x06 olarak dtam8)),

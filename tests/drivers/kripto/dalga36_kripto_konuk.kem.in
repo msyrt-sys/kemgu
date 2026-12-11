@@ -46,3 +46,10 @@ işlev k36_chacha(ad: metin,k: Dizi<sabitsüre<dtam32>>,n: Dizi<sabitsüre<dtam3
     iken i<metin_uzunluk(s) { kem_uart_bayt((metin_bayt(s,i) olarak tam32)&255); i=i+1; }
     kem_uart_bayt(10);
 }
+
+işlev k37_yeni8(n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    ver b;
+}

@@ -1023,3 +1023,14 @@ _test_dalga35: $(addprefix _calistir_dalga35_,$(DALGA35_X86_KAPILARI)) _test_dal
 
 _test_dalga35_pencere: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga33_x86.sh pencere
+
+.PHONY: calistir_dalga37_kripto _calistir_dalga37_kripto
+calistir_dalga37_kripto:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kripto
+
+_calistir_dalga37_kripto: $(X86_KAHIN_ON) calistir_stdlib_check
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga37/rfc-$$d build/$$d --siki && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga37/hkdf-$$d build/$$d --siki --sha512-hkdf && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga37/rastgele-$$d build/$$d --siki --aead-rastgele || exit $$?; \
+	done

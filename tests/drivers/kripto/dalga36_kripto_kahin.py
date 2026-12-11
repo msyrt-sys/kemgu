@@ -85,12 +85,14 @@ def vektorler():
     blok = chacha(anahtar, nonce, 1, bytes(64))
     assert blok.hex().startswith('10f1e7e4d13b5915500fdd1fa32071c4')
     ekle('chacha/2.3.2', blok, f'k36_chacha(@,{dizi(anahtar, 32)},{dizi(nonce, 32)},1,k36_yeni32(0));')
-    for i in range(0, len(METIN), 64):
-        m = METIN[i:i+64]
-        m += bytes(-len(m) % 4)
-        ctr = i//64 + 1
-        ekle(f'chacha/2.4.2-{ctr}', chacha(anahtar, KISA_NONCE, ctr, m),
-             f'k36_chacha(@,{dizi(anahtar, 32)},{dizi(KISA_NONCE, 32)},{ctr},{dizi(m, 32)});')
+    sifreli = chacha(anahtar, KISA_NONCE, 1, METIN)
+    assert sifreli.hex() == ('6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0b'
+                             'f91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d8'
+                             '07ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab7793736'
+                             '5af90bbf74a35be6b40b8eedf2785e42874d')
+    ekle('chacha/2.4.2', sifreli,
+         f'değişken akis: Dizi<sabitsüre<dtam8>>=k37_yeni8({len(METIN)});'
+         f'chacha20_akis({dizi(anahtar,32)},{dizi(KISA_NONCE,32)},1,{dizi(METIN)},akis); k36_baytlar(@,akis);')
     anahtar = bytes(range(0x80, 0xa0))
     nonce = bytes.fromhex('000000000001020304050607')
     otk = chacha(anahtar, nonce, 0, bytes(64))
@@ -104,24 +106,41 @@ def vektorler():
     ekle('poly1305/2.5.2-clamp', r.to_bytes(16, 'little'),
          f'değişken r: Dizi<sabitsüre<dtam8>>={dizi(pkey[:16])}; poly1305_r_clamp(r); k36_baytlar(@,r);')
     birikim = int.from_bytes(mesaj[:16]+b'\x01', 'little') * r % ((1 << 130) - 5)
-    ekle('poly1305/2.5.2-blok', (birikim % (1 << 128)).to_bytes(16, 'little'),
-         f'değişken h: Dizi<sabitsüre<dtam32>>=k36_yeni32(4); poly1305_blok_birikim(h,{dizi(r.to_bytes(16, "little"), 32)},'
-         f'{dizi(mesaj[:16], 32)}); k36_kelimeler(@,h,doğru);')
-    bulgular['poly1305/2.5.2-blok'] = 'C36-002'
+    def uzuvlar(x):
+        return struct.pack('<5I', *(x >> (26*i) & 0x3ffffff for i in range(5)))
+
+    ekle('poly1305/2.5.2-blok', uzuvlar(birikim),
+         f'değişken h: Dizi<sabitsüre<dtam32>>=k36_yeni32(5); poly1305_blok_birikim(h,{dizi(pkey[:16],32)},'
+         f'{dizi(mesaj[:16],32)}); k36_kelimeler(@,h,doğru);')
+    # Şekil olarak p ve çevresinde kalan birikimler ve 128 bitlik son toplama.
+    for i, (k, m) in enumerate(((pkey, mesaj), (pkey, b''), (b'\x01'+bytes(31), b'\xff'*16),
+                                (b'\x02'+bytes(31), b'\xff'*16), (b'\xff'*32, b'\xff'*257))):
+        ekle(f'poly1305/etiket-{i}', Poly1305.generate_tag(k, m),
+             f'k36_kelimeler(@,poly1305_etiket({dizi(k,32)},{dizi(m)}),doğru);')
 
     nonce = bytes.fromhex('070000004041424344454647')
     aad = bytes.fromhex('50515253c0c1c2c3c4c5c6c7')
     ref = ChaCha20Poly1305(anahtar).encrypt(nonce, METIN, aad)
     assert ref[-16:].hex() == '1ae10b594f09e26a7e902ecbd0600691'
-    # Mevcut arayüzdeki tek ChaCha bloğunda RFC girdisinin ilk 64 baytını dene.
-    # İlk 64 baytın şifreli çıktısı RFC ile aynı, etiket bu önek için yeniden hesaplanır.
-    etiket = ChaCha20Poly1305(anahtar).encrypt(nonce, METIN[:64], aad)[-16:]
-    ekle('aead/2.8.2-ilk-blok', ref[:64],
-         'değişken c: Dizi<sabitsüre<dtam32>>=k36_yeni32(16); değişken tag: Dizi<sabitsüre<dtam32>>=k36_yeni32(4);'
-         f'aead_chacha20_poly1305_sifrele({dizi(anahtar, 32)},{dizi(nonce, 32)},{dizi(aad, 32)},3,{dizi(METIN[:64], 32)},16,c,tag);'
-         ' k36_kelimeler(@,c,doğru);')
-    ekle('aead/2.8.2-etiket', etiket, 'k36_kelimeler(@,tag,doğru);')
-    bulgular['aead/2.8.2-etiket'] = 'C36-003'
+    assert ref[:-16].hex() == ('d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d6'
+                                '3dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b36'
+                                '92ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc'
+                                '3ff4def08e4b7a9de576d26586cec64b6116')
+    ekle('aead/2.8.2-sifreli', ref[:-16],
+         f'değişken c: Dizi<sabitsüre<dtam8>>=k37_yeni8({len(METIN)});'
+         f'değişken tag: Dizi<sabitsüre<dtam32>>=k36_yeni32(4);'
+         f'aead_chacha20_poly1305_bayt_sifrele({dizi(anahtar,32)},{dizi(nonce,32)},{dizi(aad)},{dizi(METIN)},c,tag);'
+         'k36_baytlar(@,c);')
+    ekle('aead/2.8.2-etiket', ref[-16:], 'k36_kelimeler(@,tag,doğru);')
+    # Bağımsız bilinen şifreli metinle çözme. Negatif şekil çıktı tamponuna yazamaz.
+    ekle('aead/2.8.2-coz', METIN,
+         f'değişken p: Dizi<sabitsüre<dtam8>>=k37_yeni8({len(METIN)});'
+         f'eğer ifşa(aead_chacha20_poly1305_bayt_dogrula({dizi(anahtar,32)},{dizi(nonce,32)},{dizi(aad)},'
+         f'{dizi(ref[:-16])},{dizi(ref[-16:],32)},p)) {{ k36_baytlar(@,p); }}')
+    ekle('aead/2.8.2-ret', bytes(len(METIN)),
+         f'değişken red: Dizi<sabitsüre<dtam8>>=k37_yeni8({len(METIN)});'
+         f'eğer değil ifşa(aead_chacha20_poly1305_bayt_dogrula({dizi(anahtar,32)},{dizi(nonce,32)},{dizi(aad)},'
+         f'c,{dizi(ref[-16:-1]+bytes([ref[-1]^1]),32)},red)) {{ k36_baytlar(@,red); }}')
     return satirlar, beklenen, bulgular
 
 
@@ -170,6 +189,14 @@ eşleş hkdf_sha256_genislet(hmac_sha256,p1,k36_bos8(),8161) { tamam(x)=>{ durum
 eşleş hkdf_sha256_genislet(hmac_sha256,k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
 k36_cikti(metin_birlestir("hkdf/sinir ",k36_hex(durum)));
 ''')
+    for i, (girdi, tuz, bilgi, n) in enumerate(hkdf[:3], 1):
+        p = hmac.digest(tuz, girdi, 'sha256')
+        x = HKDF(algorithm=hashes.SHA256(), length=n, salt=tuz, info=bilgi).derive(girdi)
+        ekle(f'hkdf/eski-prk-{i}', p, f'değişken eski{i}: Dizi<sabitsüre<dtam8>>=k37_yeni8(32);'
+             f'eğer hkdf_extract({dizi(tuz)},{len(tuz)},{dizi(girdi)},{len(girdi)},eski{i})==0 '
+             f'{{ k36_baytlar(@,eski{i}); }}')
+        ekle(f'hkdf/eski-okm-{i}', x, f'değişken okm{i}: Dizi<sabitsüre<dtam8>>=k37_yeni8({n});'
+             f'eğer hkdf_expand(eski{i},{dizi(bilgi)},{len(bilgi)},okm{i},{n})==0 {{ k36_baytlar(@,okm{i}); }}')
     return kod, beklenen, {}
 
 
@@ -289,7 +316,28 @@ def arm_komutu(w, derleyici, kaynak):
     return ['qemu-system-aarch64', '-M', 'virt', '-accel', hiz[0], '-cpu', hiz[1], '-m', '384M', '-kernel', str(imaj)]
 
 
-def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari):
+def aead_rastgele():
+    # QEMU konuğu ve Python aynı tohumlu test verisini bağımsız üretir.
+    # Kripto kâhini yalnız Python cryptography AEAD çıktısıdır.
+    durum = 0x37A3CE11
+
+    def baytlar(n):
+        nonlocal durum
+        sonuc = bytearray()
+        for _ in range(n):
+            durum = (1664525*durum + 1013904223) & 0xffffffff
+            sonuc.append(durum >> 24)
+        return bytes(sonuc)
+
+    beklenen = {}
+    for i in range(1000):
+        k, n = baytlar(32), baytlar(12)
+        a, m = baytlar(i % 37), baytlar((i*67) % 199)
+        beklenen[f'rastgele/{i:04x}'] = ChaCha20Poly1305(k).encrypt(n,m,a).hex()
+    return ['k37_rastgele();'], beklenen, {}
+
+
+def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=False, poly_sabotaj=False):
     if egri:
         satirlar, beklenen, bulgular = x25519_vektorler(uzun)
         ed_kod, ed_beklenen = ed25519_vektorler()
@@ -297,6 +345,8 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari):
         beklenen.update(ed_beklenen)
     else:
         satirlar, beklenen, bulgular = sha512_hkdf_vektorler() if yeni else vektorler()
+    if rastgele:
+        satirlar, beklenen, bulgular = aead_rastgele()
     if grup:
         satirlar = [kod for ad, kod in zip(beklenen, satirlar, strict=True) if ad.startswith(grup + '/')]
         beklenen = {ad: d for ad, d in beklenen.items() if ad.startswith(grup + '/')}
@@ -305,13 +355,20 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari):
     if sabotaj and not yeni and not egri:
         assert sifre.count('0x61707865') == 1
         sifre = sifre.replace('0x61707865', '0x61707864')
+    if poly_sabotaj:
+        once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
+        assert sifre.count(once)==1
+        sifre = sifre.replace(once, once.replace('(5 olarak', '(4 olarak'))
     ortak = (STDLIB / 'karma.kem').read_text(encoding='utf-8') + '\n' + sifre + '\n' + KONUK.read_text(encoding='utf-8')
+    if rastgele:
+        ortak += '\n' + KONUK.with_name('dalga37_aead_konuk.kem.in').read_text(encoding='utf-8')
     if yeni:
         sha512 = (STDLIB / 'sha512.kem').read_text(encoding='utf-8')
         if sabotaj:
             assert sha512.count('0x6a09e667f3bcc908') == 1
             sha512 = sha512.replace('0x6a09e667f3bcc908', '0x6a09e667f3bcc909')
         ortak += '\n' + sha512 + '\n' + (STDLIB / 'hkdf_sha256.kem').read_text(encoding='utf-8')
+        ortak += '\n' + (STDLIB / 'anahtar.kem').read_text(encoding='utf-8')
     if egri:
         dosya = (STDLIB / 'egri25519.kem').read_text(encoding='utf-8')
         if sabotaj:
@@ -335,7 +392,7 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari):
     gunluk = w / 'seri.log'
     with gunluk.open('wb') as f:
         q = subprocess.run([*komut, '-display', 'none', '-monitor', 'none', '-serial', 'stdio', '-nic', 'none'],
-                           stdout=f, stderr=subprocess.STDOUT, timeout=900 if uzun else 120, check=False)
+                           stdout=f, stderr=subprocess.STDOUT, timeout=900 if uzun or rastgele else 120, check=False)
     seri = gunluk.read_bytes()
     assert q.returncode == rc and b'KRIPTO VEKTOR BITTI' in seri, (q.returncode, seri[-800:])
     satir = re.compile(rb'(?m)^([a-z0-9./-]+) ([0-9a-f]+)\r?$')
@@ -362,10 +419,12 @@ if __name__ == '__main__':
     grup = p.add_mutually_exclusive_group()
     grup.add_argument('--sha512-hkdf', action='store_true')
     grup.add_argument('--egri25519', action='store_true')
+    grup.add_argument('--aead-rastgele', action='store_true')
+    p.add_argument('--poly-sabotaj', action='store_true')
     p.add_argument('--uzun', action='store_true', help='RFC 7748 1.000 tur')
     p.add_argument('--mimari', choices=('x86_64', 'arm64'), default='x86_64')
     a = p.parse_args()
     if a.uzun and not a.egri25519:
         p.error('--uzun için --egri25519 seçin')
     a.dizin.mkdir(parents=True, exist_ok=True)
-    raise SystemExit(yap(a.dizin, a.derleyici, a.siki, a.sabotaj, a.grup, a.sha512_hkdf, a.egri25519, a.uzun, a.mimari))
+    raise SystemExit(yap(a.dizin, a.derleyici, a.siki, a.sabotaj, a.grup, a.sha512_hkdf, a.egri25519, a.uzun, a.mimari, a.aead_rastgele, a.poly_sabotaj))

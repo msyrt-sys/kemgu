@@ -257,16 +257,9 @@ işlev test_k3_poly_clamp() -> tam32 {
 
 // 27. poly1305_blok_birikim
 işlev test_k3_poly_birikim() -> tam32 {
-    değişken sifir: dtam32 = 0;
-    değişken h: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir)
-    ];
-    değişken r: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir)
-    ];
-    değişken m: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir), sabitsüre_olustur(sifir)
-    ];
+    değişken h: Dizi<sabitsüre<dtam32>> =sifre_sifir32(5);
+    değişken r: Dizi<sabitsüre<dtam32>> =sifre_sifir32(4);
+    değişken m: Dizi<sabitsüre<dtam32>> =sifre_sifir32(4);
     ver poly1305_blok_birikim(h, r, m);
 }
 

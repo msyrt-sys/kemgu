@@ -1,0 +1,8 @@
+# Dalga 37 — SSH istemcisi
+
+## 0. RFC 8439 ve RFC 5869
+
+- ChaCha20 akışı, beş uzuvlu Poly1305 ve AEAD, kısmi blok ve boş girdi dahil RFC biçimlerini işler. Doğrulama bütün etiket sözcüklerini karşılaştırır ve çıktı tamponuna ancak doğrulama başarılı olursa yazar.
+- Eski HKDF çağrıları var olan SHA-256 çekirdeğine yönelir. Dosya şifreleme örneği türetilen anahtarı kullanır.
+- C ve öz x86 QEMU konuklarının her birinde 43 kripto vektörü, 33 SHA-512/HKDF vektörü ve Python `cryptography` ile bağımsız karşılaştırılan 1.000 tohumlu AEAD girdisi geçti. Pozitif çözme ve bozulan son etiket baytında çıktı tamponunun korunması ölçüldü.
+- 26 bitlik taşımanın ilk uzva katılmasındaki 5 katsayısı, iki derleyici için ayrı konuk kopyalarında 4 yapıldı. Üç Poly1305 vektörü iki koşumda da farklı çıktı verdi. `calistir_stdlib_check` ve `calistir_kripto_kosum` geçti.
