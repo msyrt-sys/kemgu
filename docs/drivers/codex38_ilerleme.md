@@ -105,3 +105,12 @@ için 2 GiB ayrıldı. Spark örneği 20 CPU ve 108.753 MiB kullanılabilir
 bellek gösterdi. Sahte taşıma bu konakta 4 iş üst sınırını uyguladı.
 Tablo ve üç kaynak testi geçti. Bellek karşılaştırması kaldırılınca
 test 3 yerine 8 iş seçimini rc=1 ile yakaladı.
+
+## 10 — Ubuntu kurulum ve doğrulama betikleri
+
+Kuru kurulumun paket, grup ve klon komut listesinin tamamı sınandı. Kuru
+doğrulama LLVM ana sürümünü, KVM erişimini ve NVMe örnek kapısını listeliyor.
+Üretim komutlarını çalıştırmaya zorlayan mutasyon, sahte apt komutundan
+rc=99 alıp kâhini kırdı. İki Bash sözdizimi denetimi ve iki kuru kip testi
+geçti. Shellcheck konakta kurulu değildi. Gerçek x86 KVM doğrulaması
+koşucu donanımına bağlı.
