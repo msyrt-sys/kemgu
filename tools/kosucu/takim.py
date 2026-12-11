@@ -292,6 +292,8 @@ def ana(kosucu, is_sayisi):
     arm_tcg = os.environ.get("KOSUCU_ARM_TCG", "0")
     if arm_tcg not in ("0", "1"):
         raise ValueError("KOSUCU_ARM_TCG 0 veya 1 olmalı")
+    if os.environ.get("KOSUCU_X86_TCG", "0") not in ("0", "1"):
+        raise ValueError("KOSUCU_X86_TCG 0 veya 1 olmalı")
     adresler = tuple(s.strip() for s in kosucu.split(","))
     if (not all(adresler) or len(adresler) > 2 or len(set(adresler)) != len(adresler)
             or (len(adresler) > 1 and "yerel" in adresler)):

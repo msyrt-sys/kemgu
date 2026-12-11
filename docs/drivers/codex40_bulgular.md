@@ -65,6 +65,17 @@ Tam takım 21 dk 25 sn'de 242 tarifli yeşil kapı ve 10 şemsiye ile bitti.
 Ölçülen önkoşul zinciri 7 dk 9 sn, en uzun kapı 7 dk 7 sn.
 Spark CPU doluluğu %74,8 ve boş CPU eşdeğeri 5 dk 23 sn.
 
+| Kapı | Süre (sn) | Takım başlangıcından sonra ilk tarif (sn) |
+| --- | ---: | ---: |
+| `calistir_bm_x86_ekran_fare` | 427,4 | 129,4 |
+| `calistir_bm_x86_dosyalar` | 353,0 | 126,5 |
+| `calistir_codegen_bootstrap` | 289,4 | 9,4 |
+| `calistir_bm_x86_apic` | 278,9 | 495,9 |
+| `calistir_bm_x86_kaynak_cocuk` | 275,6 | 131,3 |
+| `calistir_bm_x86_kaynak_editor` | 274,8 | 137,6 |
+| `calistir_bm_x86_cok_surec_cocuk` | 265,1 | 566,7 |
+| `calistir_bm_x86_v1_tam` | 248,3 | 187,8 |
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

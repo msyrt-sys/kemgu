@@ -2,6 +2,7 @@
 from pathlib import Path
 import contextlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -68,6 +69,23 @@ class SahteTest(unittest.TestCase):
         with self.agac() as (_, sonuc, hedef), baglanti(f"sahte:{hedef}", sonuc) as calistir:
             self.assertEqual(calistir(sonuc / "kosucu", ("calistir_diger",)), 2)
             self.assertIn("Error 99", (sonuc / "kosucu/make.log").read_text(encoding="utf-8"))
+
+    def test_tcg_yalniz_kosucu_komutuna_eklenir(self):
+        gercek_kos = Sahte.kos
+        komutlar = []
+
+        def kaydet(self, args, **ayar):
+            if args[0] == "timeout":
+                komutlar.append(args)
+            return gercek_kos(self, args, **ayar)
+
+        with (self.agac() as (_, sonuc, hedef), patch.object(Sahte, "kos", kaydet),
+              patch.dict(os.environ, {"KOSUCU_X86_TCG": "1", "KEMGU_HIZLANDIRICI": "auto"}),
+              baglanti(f"sahte:{hedef}", sonuc) as calistir):
+            self.assertEqual(calistir(sonuc / "kosucu", ("calistir_x86",)), 0)
+            self.assertEqual(os.environ["KEMGU_HIZLANDIRICI"], "auto")
+        self.assertEqual(len(komutlar), 1)
+        self.assertIn("--tcg", komutlar[0])
 
     def test_hata_yollari(self):
         gercek_kos = Sahte.kos

@@ -107,7 +107,7 @@ def aktar(tasima, uzak, cikti, kapilar, kaynak=None):
     hizlar = []
     if ARM_TCG_KOKLER.intersection(kapilar):
         hizlar.append("--arm-tcg")
-    if os.environ.get("KEMGU_HIZLANDIRICI") == "tcg":
+    if os.environ.get("KOSUCU_X86_TCG") == "1" or os.environ.get("KEMGU_HIZLANDIRICI") == "tcg":
         hizlar.append("--tcg")
     args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
             uzak / "depo/tools/kosucu/isci.py", *ust, *hizlar, uzak / "sonuc", kimlik, *kapilar]
