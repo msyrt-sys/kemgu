@@ -201,3 +201,13 @@ Dalga kapılarının geçici kaynak değişiklikleri ve gözlenen ayrımlar
   KeyUpdate, TLS 1.2 reddi ve olumsuz el sıkışma kapıları da geçti.
 - İptal durumu değiştirildiğinde DER vektörü çıkış 3 verdi. Zımba raporu
   oturumdan çıkarılınca iki QEMU derleyicisinde de beklenen çıktı eksikti.
+
+## Ek 4 — SSH P-256 sunucu anahtarı
+
+- Mevcut `ecdsa-sha2-nistp256` desteği, x86_64 ve ARM64 QEMU'da C ve öz
+  derleyiciyle OpenSSH karşısında doğrulandı. Açık anahtar parmak izi ve
+  kaydedilmiş anahtar kullanımı sınandı. Aynı uçta değişen anahtar reddedildi.
+- ECDSA doğrulamasına verilen özet geçici olarak değiştirildi. Her iki
+  mimari ve derleyicide geçerli OpenSSH sunucusuyla el sıkışma imza
+  hatası verdi.
+- Son dalda `test-drivers` ve `lint` kapıları da geçti.

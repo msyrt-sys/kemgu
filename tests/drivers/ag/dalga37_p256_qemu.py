@@ -2,6 +2,8 @@
 
 import argparse
 import base64
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -30,17 +32,19 @@ def kos(w, derleyici, sabotaj):
         **os.environ, 'UEFI_DERLEYICI': derleyici, 'UEFI_CALISMA_DIZINI': str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem',
     })
-    net = ('-netdev','user,id=n0','-device','e1000,id=nic0,netdev=n0')
     with TemporaryDirectory(prefix='p256-',dir=w) as gecici:
         ilk=Path(gecici)/'ilk'
         ilk.mkdir()
         with sshd(ilk,p256=True) as (port,user,host,client,log):
+            ip,konuk_port="10.0.2.100",2222
+            yon=f"guestfwd=tcp:{ip}:{konuk_port}-cmd:nc -N 127.0.0.1 {port}"
+            net=("-netdev",f"user,id=n0,restrict=on,{yon}","-device","e1000,id=nic0,netdev=n0")
             usb,nvme,sata=imajlar(w,{elf.name:elf.read_bytes()},dosyalar={'client':client})
             with boot(w,usb[0],nvme,sata,ag_aygitlari=net,cpu_modeli='max,+rdrand') as (q,p,seri):
                 c=SshConsole(w,q,p,seri)
                 wait_for(p,lambda:int.from_bytes(c.mem(c.sayi('ag_l5'),4),'little')==3,seconds=15)
                 komut(c,'disa HOME=/ram')
-                hedef=f'{user}@10.0.2.2:{port}'
+                hedef=f'{user}@{ip}:{konuk_port}'
                 komut(c,f'disa HEDEF={hedef}')
                 istek='ssh --dogrula -i /diskler/usb0p2/veri/client $HEDEF'
                 bas=c.ser.stat().st_size
@@ -56,10 +60,20 @@ def kos(w, derleyici, sabotaj):
                 c.input('evet')
                 bekle(c,bas,'SSH kimlik doğrulaması tamamlandı.',0)
                 kayit=komut(c,'cat /ram/.ssh/known_hosts')
-                assert f'[10.0.2.2]:{port} ecdsa-sha2-nistp256 {host}'.encode() in kayit
+                assert f'[{ip}]:{konuk_port} ecdsa-sha2-nistp256 {host}'.encode() in kayit
                 bas=c.ser.stat().st_size
                 c.input(istek)
                 assert istem not in bekle(c,bas,'SSH kimlik doğrulaması tamamlandı.',0)
+                # Aynı konak için farklı bir kayıt varsa yeniden onay istemeden reddet.
+                anahtar=ec.generate_private_key(ec.SECP256R1()).public_key()
+                yalanci=anahtar.public_bytes(Encoding.OpenSSH,PublicFormat.OpenSSH).split()[1].decode()
+                satir=f'[{ip}]:{konuk_port} ecdsa-sha2-nistp256 {yalanci}'
+                komut(c,"sil /ram/.ssh/known_hosts")
+                komut(c,f"yaz /ram/.ssh/known_hosts {satir}")
+                assert satir.encode() in komut(c,"cat /ram/.ssh/known_hosts").splitlines()
+                bas=c.ser.stat().st_size
+                c.input(istek)
+                assert istem not in bekle(c,bas,'SUNUCU ANAHTARI DEĞİŞTİ',3)
                 gunluk=log.read_bytes()
                 assert b'kex: algorithm: ecdh-sha2-nistp256' in gunluk,gunluk
                 assert b'kex: host key algorithm: ecdsa-sha2-nistp256' in gunluk,gunluk

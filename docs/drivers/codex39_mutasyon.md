@@ -25,5 +25,6 @@ Kâhinler normal kaynakla geçti. Aşağıdaki geçici değişiklikler ilgili k�
 | Ek 2 | `dalga39-tls-p256-qemu` | HelloRetryRequest sonrasında P-256 payına geçiş engellendi | OpenSSL iki derleyicide de uyarı 47 ile reddetti |
 | Ek 3 | `dalga39-ocsp` | İptal durumu belirsiz olarak döndürüldü | İptal vektörü çıkış 3 |
 | Ek 3 | `dalga39-ocsp-qemu` | Ayrıştırılan zımba oturum kaydından çıkarıldı | İki derleyicide tanılama satırı eksik |
+| Ek 4 | `calistir_dalga37_p256` | ECDSA doğrulamasına verilen özetin bir biti çevrildi | x86_64 ve ARM64 üzerinde iki derleyicide de SSH değişim imzası reddedildi |
 
 Kök Makefile dışında tanımlanan kapılar `make -f tests/drivers/Makefile.drivers <kapı>` ile çalışır. Bölüm 14 ayrı çalışmaya ayrıldı.
