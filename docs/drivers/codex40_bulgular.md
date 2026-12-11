@@ -78,6 +78,10 @@ kaynak ağacında sıcak derlemeyle koştu.
   üzerinde sıra numarası ve bayrak denetiminde kırmızıya düştü. Üç
   tek kapı tekrarında da rc=2 alındı. Aynı kapı 3. bölüm yerel
   kontrolünde Spark'ta 33,36 sn'de geçti.
+- `calistir_bm_x86_cok_surec_arka` üçüncü bölünmüş ara koşumda
+  WSL2/KVM üzerinde kapanış sırasında konuktan USB yazma zaman
+  aşımı aldı. S5 sürecinin beş saniyelik kapanış denetimi kırmızıya
+  düştü. Bu kapı ilk iki bölünmüş ara koşumda WSL2 üzerinde geçmişti.
 
 ## Bölüm 3 yerel kontrolü
 

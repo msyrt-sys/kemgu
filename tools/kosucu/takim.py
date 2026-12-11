@@ -29,6 +29,7 @@ ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
 WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_ag_parca",
     "calistir_bm_x86_ag_saglamlik",
+    "calistir_bm_x86_cok_surec",
     "calistir_bm_x86_disk",
     "calistir_bm_x86_msi",
     "calistir_bm_x86_smp_saglamlik",

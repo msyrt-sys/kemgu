@@ -99,3 +99,7 @@ ara tam takım başladı.
 Spark'ta geçti. Tek kırmızı `calistir_bm_x86_tcp_temel` oldu.
 Üç tek kapı KVM tekrarı da kırmızı verdi. Bu kapı Spark'a alındı
 ve `2b9e778e` ile üçüncü bölünmüş ara takım başladı.
+
+Üçüncü bölünmüş ara takım 25 dk 53 sn'de rc=2 verdi. Spark tarafı
+10 dk 34 sn'de geçti. Tek kırmızı `calistir_bm_x86_cok_surec_arka`
+oldu. Çoklu süreç grubu Spark'a alındı. Tek kapı tekrarları başladı.
