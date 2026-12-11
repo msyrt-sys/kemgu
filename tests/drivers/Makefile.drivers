@@ -1116,3 +1116,12 @@ _calistir_dalga37_terminal: $(X86_KAHIN_ON) $(RT)
 	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
 	  python3 tests/drivers/ag/dalga37_openssh_qemu.py build/$$d || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_masaustu _calistir_dalga37_masaustu
+calistir_dalga37_masaustu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_masaustu
+
+_calistir_dalga37_masaustu: $(X86_KAHIN_ON) $(RT)
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_openssh_qemu.py build/$$d --masaustu || exit $$?; \
+	done

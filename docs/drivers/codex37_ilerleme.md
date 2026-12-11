@@ -60,3 +60,9 @@
 - C ve öz x86 QEMU konukları yalnız loopback'teki root'suz OpenSSH 9.6'ya şifresiz Ed25519 anahtarıyla bağlandı. ForceCommand kâhini 160×50 terminali, yukarı okunu, Ctrl+C'yi ve UTF-8 `Ağaç İş` girdisini doğruladı.
 - QMP framebuffer karşılaştırması kırmızı Türkçe metni ve alternatif ekran kapandığında geri gelen ana satırı doğruladı. VT girdisinin düşük bitini değiştiren mutasyon iki QEMU konuğunda ilk renkli satır karşılaştırmasını düşürdü.
 - OpenSSH'nin kanal onayından önce gelen genel hostkeys isteği ayrıştırılıp geçiliyor. Bölüm 6 Paramiko kanal regresyonu iki derleyicide yeniden geçti.
+
+## 9. Masaüstü SSH
+
+- Masaüstü terminali `ssh` komutunu kanal borularıyla başlatıyor. Çocuk süreç terminal boyutunu ABI üzerinden alıyor. Pencere sürüklenince yeni ölçüm SSH `window-change` isteğine dönüşüyor.
+- C ve öz x86 QEMU konuklarında yerel OpenSSH önce 32×8, ardından gerçek fare sürüklemesinden sonra 22×5 hücre gördü. ForceCommand `SIGWINCH` olayında 176×80 pikseli ve ardından gelen tuş dizilerini doğruladı.
+- Masaüstünün yeni boyutu yayımlamasını kaldıran mutasyon iki derleyicide OpenSSH `SIGWINCH` denetimini düşürdü. Süreç ABI kapısı x86_64'te 66, ARM64'te 25 denetim geçti.

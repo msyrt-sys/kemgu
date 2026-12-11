@@ -14,6 +14,8 @@ import time
 from dalga37_ssh_qemu import boot, derle, imajlar, komut, wait_for
 from dalga37_kimlik_qemu import SshConsole
 from psf_kahin import font_yukle, glif_ciz, screendump
+from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
+from dalga36_terminal_kahin import satiri_bul
 
 def uret(yol):
     subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',yol],check=True)
@@ -26,10 +28,14 @@ def sshd(w):
     client=w/'client'
     (w/'authorized').write_text(uret(client)+'\n',encoding='ascii')
     echo=w/'zorunlu.py'
-    echo.write_text('''import fcntl, os, struct, sys, termios, tty
+    echo.write_text('''import fcntl, os, signal, struct, sys, termios, tty
 from pathlib import Path
 w=Path(__file__).parent
 tty.setraw(0)
+def boyut(degil, cerceve):
+    b=struct.unpack("HHHH",fcntl.ioctl(0,termios.TIOCGWINSZ,bytes(8)))
+    (w/"winch").write_text(str(b),encoding="ascii")
+signal.signal(signal.SIGWINCH,boyut)
 boy=struct.unpack("HHHH",fcntl.ioctl(0,termios.TIOCGWINSZ,bytes(8)))
 (w/"pty").write_text(str((os.environ.get("TERM"),boy)),encoding="ascii")
 os.write(1,bytes([27])+b"[HANA EKRAN"+bytes([27])+b"[?1049h"+bytes([27])+b"[2J"+bytes([27])+b"[H"+bytes([27])+b"[31m"+"Ağaç İş".encode()+bytes([27])+b"[0m")
@@ -100,24 +106,36 @@ def satir(c,metin,on,arka):
         return b''.join(p[y*w*3:y*w*3+gen*3] for y in range(16))
     wait_for(c.p,lambda:oku()==renk,seconds=15)
 
-def kos(derleyici,sabotaj):
+def kos(derleyici,sabotaj,masaustu):
     with TemporaryDirectory(prefix='openssh-vt-',dir=Path('build/dalga37').resolve()) as gecici:
         w=Path(gecici)
         elf=w/'ssh.elf'
         terminal=None
-        if sabotaj:
+        if sabotaj and not masaustu:
             terminal=w/'ssh_terminal_sabotaj.kem'
             s=Path('runtime/kullanici/x86_64/kem_ssh_terminal.kem').read_text(encoding='utf-8')
             once='(x olarak tam32)&255'
             assert s.count(once)==1
             terminal.write_text(s.replace(once,'((x olarak tam32)&255)^1'),encoding='utf-8')
         derle(derleyici,Path('test/kullanici/ssh.kem'),elf,ssh_terminal=terminal)
+        programlar={elf.name:elf.read_bytes()}
+        if masaustu:
+            masa=w/'masaustu.elf'
+            kaynak=Path('test/kullanici/masaustu.kem')
+            if sabotaj:
+                s=kaynak.read_text(encoding='utf-8')
+                once='eğer t.pid>0 { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }'
+                assert s.count(once)==1
+                kaynak=w/'masaustu.kem'
+                kaynak.write_text(s.replace(once,'eğer yanlış { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }'),encoding='utf-8')
+            derle(derleyici,kaynak,masa)
+            programlar[masa.name]=masa.read_bytes()
         subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
             **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
             'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem',
         })
         with sshd(w) as (port,user,h,client,log):
-            usb,nvme,sata=imajlar(w,{elf.name:elf.read_bytes()},dosyalar={'client':client})
+            usb,nvme,sata=imajlar(w,programlar,dosyalar={'client':client})
             net=('-netdev','user,id=n0','-device','e1000,id=nic0,netdev=n0')
             with boot(w,usb[0],nvme,sata,ag_aygitlari=net,cpu_modeli='max,+rdrand') as (q,p,seri):
                 c=SshConsole(w,q,p,seri)
@@ -126,6 +144,10 @@ def kos(derleyici,sabotaj):
                 komut(c,'mkdir /ram/.ssh')
                 komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {h}')
                 bas=c.ser.stat().st_size
+                if masaustu:
+                    konum=len(c.output())
+                    c.input('baslat masaustu terminal')
+                    ekran(c,((1,64,64),(2,192,128)),2,(0,0),'terminal açıldı',{1:['> '],2:['> ']})
                 c.input(f'ssh -i /diskler/usb0p2/veri/client {user}@10.0.2.2:{port}')
                 def pty_hazir():
                     sonuc=c.ser.read_bytes()[bas:]
@@ -133,8 +155,18 @@ def kos(derleyici,sabotaj):
                     pty=w/'pty'
                     return pty.exists() and pty.stat().st_size>0
                 wait_for(p,pty_hazir,seconds=35)
-                assert (w/'pty').read_text(encoding='ascii')=="('xterm-256color', (50, 160, 1280, 800))"
-                satir(c,'Ağaç İş',0xaa0000,0x101820)
+                beklenen_pty = "(8, 32, 256, 128)" if masaustu else "(50, 160, 1280, 800)"
+                assert (w/'pty').read_text(encoding='ascii')==f"('xterm-256color', {beklenen_pty})"
+                if masaustu:
+                    satiri_bul(c,'Ağaç İş',renk=bytes.fromhex('aa0000'))
+                    git(c,458,282)
+                    dugme(c,True)
+                    git(c,378,234)
+                    dugme(c,False)
+                    winch=w/'winch'
+                    wait_for(p,lambda:winch.exists() and winch.read_text(encoding='ascii')=='(5, 22, 176, 80)',seconds=15)
+                else:
+                    satir(c,'Ağaç İş',0xaa0000,0x101820)
                 c.vurus('up')
                 wait_for(p,lambda:(w/'ok').exists(),seconds=15)
                 c.vurus('c','ctrl')
@@ -143,19 +175,26 @@ def kos(derleyici,sabotaj):
                 tuslar=w/'tuslar'
                 wait_for(p,lambda:tuslar.exists() and tuslar.stat().st_size>=len(beklenen),seconds=15)
                 assert tuslar.read_bytes()==beklenen
-                satir(c,'ANA EKRAN',0xe6eef5,0x101820)
-                c.vurus('q')
-                sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),seconds=20)
-                assert re.search(rb'\[ssh\.elf pid=\d+ cikis=0\]',sonuc),sonuc
+                if masaustu:
+                    satiri_bul(c,'ANA EKRAN')
+                    c.vurus('q')
+                    satiri_bul(c,'> ',sonra=155)
+                    uygulamayi_kapat(c,konum,'baslat masaustu terminal')
+                else:
+                    satir(c,'ANA EKRAN',0xe6eef5,0x101820)
+                    c.vurus('q')
+                    sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),seconds=20)
+                    assert re.search(rb'\[ssh\.elf pid=\d+ cikis=0\]',sonuc),sonuc
                 assert f'Accepted publickey for {user} from 127.0.0.1' in log.read_text(encoding='utf-8')
                 c.expected=c.output()
                 c.shutdown()
-        print(derleyici,'OpenSSH QEMU OK PTY, renk, alternatif ekran ve tuş dizileri.',flush=True)
+        print(derleyici,'OpenSSH QEMU OK', 'masaüstü PTY ve window-change.' if masaustu else 'PTY, renk, alternatif ekran ve tuş dizileri.',flush=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('--sabotaj',action='store_true')
+    p.add_argument('--masaustu',action='store_true')
     a=p.parse_args()
-    kos(a.derleyici,a.sabotaj)
+    kos(a.derleyici,a.sabotaj,a.masaustu)
