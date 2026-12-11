@@ -80,3 +80,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - `tls dene ana_makine[:port]` doğrulanmış bağlantıda sürümü, şifre takımını, ALPN'yi ve sunucunun sunduğu her sertifikanın konu, yayıncı ve SHA-256 parmak izini gösterir.
 - İki x86_64 QEMU derleyicisinde teşhis çıktısı doğrulandı. Kâhin parmak izlerini konak DER sertifikalarıyla karşılaştırdı. Yanlış sunucu adı çıkış 1 verdi.
 - ALPN çıktı satırının mutasyonu beklenen metni bozdu ve kâhin başarısız oldu.
+
+## 12 — Metin ve HTML görüntüleyici
+
+- `goster --metin` ve `goster --html` UTF-8 metni mevcut pencere sistemiyle görüntüler. HTML kipinde etiketler, yorumlar ve öznitelikler ayıklanır. Dosya sınırı 64 KiB.
+- C ve öz derleyiciyle gerçek HTTPS üzerinden indirilen 45 baytlık metin ve 87 baytlık HTML, QEMU ekranında aynı pencere gövdesini üretti. Dosyalar FAT32'de konak verisiyle eşleşti.
+- Mutasyonda HTML ayıklaması kapatıldı. Ekran gövdelerinin birebir eşitliği bozuldu.

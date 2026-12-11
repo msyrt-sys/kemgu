@@ -15,7 +15,7 @@ import threading
 sys.path.insert(0, "tests/qemu")
 from ag_arac_kahin import komut
 from ag_es import dns_a_yanit
-from dalga12_kahin import boot, fsck
+from dalga12_kahin import boot, fsck, screendump, wait_for
 from dalga12_fat import Fat
 from surec_imaj import imajlar
 from surec_elf import derle
@@ -27,6 +27,8 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 
 VERI = ("Güvenli HTTP üzerinden parça, gzip ve aralık.\n".encode() * 257)
 PARCA = gzip.compress(VERI,mtime=0)
+DUZ = "KEMGU güvenli\nAğaç, iş ve Türkçe\na < b\n".encode()
+HTML = '<h1>KEMGU güvenli</h1><p data-x=">">Ağaç, <strong>iş</strong> ve Türkçe</p>a < b\n'.encode()
 IP = "10.0.2.100"
 ALAN = "dalga39.test"
 YANLIS_ALAN = "yanlis.test"
@@ -67,7 +69,7 @@ class HTTPS(BaseHTTPRequestHandler):
                 self.wfile.write(f"{len(p):x}\r\n".encode()+p+b"\r\n")
             self.wfile.write(b"0\r\nX-Test: tamam\r\n\r\n")
             return
-        b=VERI
+        b={"/sayfa": HTML, "/duz": DUZ}.get(self.path, VERI)
         if self.path=="/ilk":
             b=b[:241]
         if self.path=="/aralik":
@@ -83,6 +85,24 @@ class HTTPS(BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def metin_penceresi(c, q, w, kip, dosya):
+    ilk=c.ser.stat().st_size
+    c.input(f"goster {kip} {dosya}")
+    def pencere():
+        gen, _, b=screendump(q.f,w/"metin.ppm",q.response)
+        ust=(42*gen+70)*3
+        alt=(327*gen+160)*3
+        if b[ust:ust+3]!=bytes.fromhex("326fb2") or b[alt:alt+3]!=bytes.fromhex("72839a"):
+            return False
+        veri=b"".join(b[(y*gen+72)*3:(y*gen+552)*3] for y in range(72,136))
+        return veri if veri.count(b"\xff\xff\xff")>=80 else False
+    veri=wait_for(c.p,pencere,seconds=20)
+    c.vurus("esc")
+    cikis=wait_for(c.p,lambda: c.ser.read_bytes()[ilk:] if c.ser.read_bytes().endswith(b"KABUK_HAZIR\n") else None)
+    assert re.search(rb"\[goster\.elf pid=\d+ cikis=0\]",cikis),cikis
+    return veri
 
 
 def main():
@@ -106,10 +126,12 @@ def main():
     derle(derleyici,Path("test/kullanici/indir.kem"),elf)
     tani=w/"tls.elf"
     derle(derleyici,Path("test/kullanici/tls.kem"),tani)
+    goster=w/"goster.elf"
+    derle(derleyici,Path("test/kullanici/goster.kem"),goster)
     subprocess.run(["bash","test/bm_x86_uefi_harness.sh"],check=True,env={
         **os.environ,"UEFI_DERLEYICI":derleyici,"UEFI_CALISMA_DIZINI":str(w),
         "UEFI_YALNIZ_DERLE":"1","UEFI_KAYNAK":"test/ornekler/kem_os_x86_kabuk.kem"})
-    usb,nvme,sata=imajlar(w,{x.name:x.read_bytes() for x in (elf,tani)},guven_pem=kok)
+    usb,nvme,sata=imajlar(w,{x.name:x.read_bytes() for x in (elf,tani,goster)},guven_pem=kok)
     with ThreadingHTTPServer(("127.0.0.1",0),HTTPS) as s, socketserver.TCPServer(("127.0.0.1",0),DNS) as dns:
         s.satirlar=[]
         s.socket=ctx.wrap_socket(s.socket,server_side=True)
@@ -145,6 +167,12 @@ def main():
                 cikti=komut(c,f"tls dene {YANLIS_ALAN}",sure=55)
                 assert "Sertifika adı sunucu adıyla eşleşmiyor".encode() in cikti,cikti
                 assert re.search(rb"\[tls\.elf pid=\d+ cikis=1\]",cikti),cikti
+                dene(f"https://{ALAN}/duz duz.txt",f"indir tamam {len(DUZ)}")
+                dene(f"https://{ALAN}/sayfa sayfa.html",f"indir tamam {len(HTML)}")
+                duz=metin_penceresi(c,q,w,"--metin","duz.txt")
+                html=metin_penceresi(c,q,w,"--html","sayfa.html")
+                assert duz==html,"HTML ve düz metin pencere gövdesi farklı"
+                print("HTTPS çıktılarıyla QEMU metin ve HTML pencere gövdesi birebir",flush=True)
                 c.expected=c.output()
                 c.shutdown()
         finally:
@@ -152,6 +180,7 @@ def main():
     fsck(w,usb[1],"https")
     fat=Fat(usb[1].read())
     for ad in ("gzip.txt","aralik.txt","dogrulanmadi.txt"): assert fat.get("/"+ad)==VERI,ad
+    assert fat.get("/duz.txt")==DUZ and fat.get("/sayfa.html")==HTML
     assert sum(x[0]=="/dongu" for x in s.satirlar)==6, s.satirlar
 
 

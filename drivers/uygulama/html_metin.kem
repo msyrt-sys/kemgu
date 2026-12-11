@@ -1,0 +1,81 @@
+// Görüntüleyici için düz metin. Etiketler, yorumlar ve öznitelikler gösterilmez.
+kullan drivers::ortak::bayt::{ imza_esit };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+
+işlev html_harf(c: dtam8) -> mantıksal {
+    ver (c>=65 ve c<=90) veya (c>=97 ve c<=122);
+}
+
+işlev html_etiket_sonu(b: Dizi<dtam8>, bas: tam32, n: tam32) -> tam32 {
+    değişken p: tam32=bas+1;
+    eğer p>=n { ver bas; }
+    eğer b[p]==47 { p=p+1; }
+    eğer p>=n veya değil (html_harf(b[p]) veya b[p]==33 veya b[p]==63) { ver bas; }
+    eğer imza_esit(b,bas,"<!--") {
+        p=bas+4;
+        iken p<=n-3 {
+            eğer imza_esit(b,p,"-->") { ver p+3; }
+            p=p+1;
+        }
+        ver n;
+    }
+    değişken tirnak: dtam8=0;
+    iken p<n {
+        değişken c: dtam8=b[p];
+        eğer tirnak!=0 {
+            eğer c==tirnak { tirnak=0; }
+        } değilse eğer c==34 veya c==39 {
+            tirnak=c;
+        } değilse eğer c==62 {
+            ver p+1;
+        } değilse eğer c==60 {
+            ver bas;
+        }
+        p=p+1;
+    }
+    ver n;
+}
+
+işlev html_satir_mi(b: Dizi<dtam8>, bas: tam32, son: tam32) -> mantıksal {
+    değişken p: tam32=bas+1;
+    eğer p<son ve b[p]==47 { p=p+1; }
+    değişken n: tam32=0;
+    değişken ad: tam32=0;
+    iken p+n<son ve html_harf(b[p+n]) ve n<4 {
+        değişken c: tam32=b[p+n] olarak tam32;
+        eğer c>=65 ve c<=90 { c=c+32; }
+        ad=(ad<<8)|c;
+        n=n+1;
+    }
+    // p, br, div, li ve h1–h6.
+    eğer ad==112 veya ad==0x6272 veya ad==0x646976 veya ad==0x6c69 { ver doğru; }
+    ver ad==104 ve p+n<son ve b[p+n]>=49 ve b[p+n]<=54;
+}
+
+genel işlev html_duz_yazi(girdi: Dizi<dtam8>, html: mantıksal) -> Dizi<tam32> {
+    değişken n: tam32=dizi_boyut(girdi);
+    değişken b: Dizi<dtam8> = girdi;
+    eğer html {
+        b=dizi_olustur(n);
+        değişken i: tam32=0;
+        iken i<n {
+            değişken son: tam32=i;
+            eğer girdi[i]==60 { son=html_etiket_sonu(girdi,i,n); }
+            eğer son>i {
+                eğer html_satir_mi(girdi,i,son) ve dizi_boyut(b)>0 ve b[dizi_boyut(b)-1]!=10 {
+                    dizi_ekle(b,10 olarak dtam8);
+                }
+                i=son;
+            } değilse {
+                dizi_ekle(b,girdi[i]); i=i+1;
+            }
+        }
+    }
+    değişken yazi: Dizi<tam32> = utf8_bayt_coz(b,0,dizi_boyut(b));
+    değişken r: Dizi<tam32> = dizi_olustur(dizi_boyut(yazi));
+    için c: yazi {
+        eğer c==9 { dizi_ekle(r,32); dizi_ekle(r,32); dizi_ekle(r,32); dizi_ekle(r,32); }
+        değilse eğer c==10 veya (c>=32 ve (c<127 veya c>=160)) { dizi_ekle(r,c); }
+    }
+    ver r;
+}

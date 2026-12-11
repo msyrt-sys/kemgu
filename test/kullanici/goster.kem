@@ -1,3 +1,6 @@
+kullan drivers::uygulama::html_metin::{ html_duz_yazi };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_imza, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::bmp::{ Bmp,bmp_baslik,bmp_satir_ofset,bmp_satir_renk };
@@ -130,10 +133,11 @@ işlev go_pencere_satiri(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam3
     }
     ver 0;
 }
-işlev go_pencere_ciz(m: &PencereMasa,taban: tam64,baglam: tam64) -> mantıksal {
+işlev go_pencere_ciz(m: &PencereMasa,taban: tam64,baglam: tam64,
+    icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) -> mantıksal {
     değişken y: tam32=0;
     iken y<m.yuk {
-        pnc_satir(m,y,taban,go_piksel_yaz,baglam,go_pencere_satiri);
+        pnc_satir(m,y,taban,go_piksel_yaz,baglam,icerik);
         eğer sis_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)<0 { ver yanlış; }
         y=y+1;
     }
@@ -147,7 +151,7 @@ işlev go_pencere(b: GoGoruntu,p: tam64,gen: tam32,yuk: tam32,bg: tam32,by: tam3
     değişken baglam: tam64=0;
     güvensiz { baglam=((&v) olarak *GoPencere) olarak tam64; }
     değişken taban: tam64=p+64;
-    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)<0 veya değil go_pencere_ciz(&m,taban,baglam) { ver 3; }
+    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)<0 veya değil go_pencere_ciz(&m,taban,baglam,go_pencere_satiri) { ver 3; }
     iken m.odak>=0 {
         eğer sis_olay_bekle(p,3,-1)<0 { ver 3; }
         değişken tur: tam64=sis_alan(p,0);
@@ -156,7 +160,7 @@ işlev go_pencere(b: GoGoruntu,p: tam64,gen: tam32,yuk: tam32,bg: tam32,by: tam3
             değişken x: tam32=sis_alan(p,3) olarak tam32;
             değişken y: tam32=sis_alan(p,4) olarak tam32;
             değişken bas: mantıksal=(sis_alan(p,5)&1)!=0;
-            eğer pnc_fare(&değişken m,x,y,bas) ve değil go_pencere_ciz(&m,taban,baglam) { ver 3; }
+            eğer pnc_fare(&değişken m,x,y,bas) ve değil go_pencere_ciz(&m,taban,baglam,go_pencere_satiri) { ver 3; }
         }
     }
     ver 0;
@@ -190,12 +194,21 @@ işlev go_tarama(fd: tam64,p: tam64,boy: tam64,gen: tam32,yuk: tam32,ad: metin,
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     değişken pencereli: mantıksal=argc==3 ve kag_esit(sis_argv(argv,1),"--pencere");
-    eğer argc!=2 ve değil pencereli { kag_satir("goster [--pencere] <dosya>"); ver 2; }
+    değişken html: mantıksal=argc==3 ve kag_esit(sis_argv(argv,1),"--html");
+    değişken metin_kipi: mantıksal=html veya (argc==3 ve kag_esit(sis_argv(argv,1),"--metin"));
+    eğer argc!=2 ve değil pencereli ve değil metin_kipi {
+        kag_satir("goster [--pencere | --metin | --html] <dosya>"); ver 2;
+    }
     değişken i: tam64=1;
-    eğer pencereli { i=2; }
-    değişken fd: tam64 = sis_ac(sis_argv(argv,i),0); eğer fd < 0 { sis_metin("HATA BMP acma"); sis_bayt_yaz(1,10); ver 2; }
+    eğer pencereli veya metin_kipi { i=2; }
+    değişken fd: tam64 = sis_ac(sis_argv(argv,i),0); eğer fd < 0 {
+        eğer metin_kipi { kag_satir("Metin dosyası açılamadı"); }
+        değilse { sis_metin("HATA BMP acma"); sis_bayt_yaz(1,10); }
+        ver 2;
+    }
     değişken p: tam64 = malloc(4096) olarak tam64; eğer p == 0 { ver 3; }
     değişken boy: tam64=sis_konumla(fd,0,2);
+    eğer metin_kipi { ver go_metin(fd,boy,p,html); }
     eğer boy<8 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
     değişken baslik_boyu: tam32=66;
     eğer boy<66 { baslik_boyu=boy olarak tam32; }
@@ -242,3 +255,102 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
         }
     } } ver 0;
 } }
+
+sabit GO_METIN_SINIRI: tam32=65536;
+sabit GO_METIN_SUTUN: tam32=60;
+sabit GO_METIN_SATIR: tam32=15;
+yapı GoMetin { font: PsfFont; satir: Dizi<Dizi<tam32>>; baslik: Dizi<tam32>; ust: tam32; }
+
+işlev go_harf(f: PsfFont,kod: tam32) -> tam32 {
+    eşleş glif_indeksi(f,kod) { değer(v) => { ver v; } hiç => { ver 63; } }
+}
+
+işlev go_metin_satir(f: PsfFont,b: Dizi<tam32>) -> Dizi<Dizi<tam32>> {
+    değişken sonuc: Dizi<Dizi<tam32>> = [];
+    değişken satir: Dizi<tam32> = [];
+    için c: b {
+        eğer c==10 veya dizi_boyut(satir)==GO_METIN_SUTUN {
+            dizi_ekle(sonuc,satir);
+            satir=dizi_olustur(0);
+        }
+        eğer c!=10 { dizi_ekle(satir,go_harf(f,c)); }
+    }
+    dizi_ekle(sonuc,satir);
+    ver sonuc;
+}
+
+işlev go_metin_ciz_sira(f: PsfFont,taban: tam64,x: tam32,son: tam32,y: tam32,s: Dizi<tam32>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(s) ve x+8<=son {
+        değişken g: tam32=s[i];
+        değişken bayt: tam32=f.veri[f.veri_ofseti+g*f.glif_bayt+y] olarak tam32;
+        değişken k: tam32=0;
+        iken k<8 {
+            eğer (bayt&(128>>k))!=0 { go_piksel_yaz(taban,x+k,0xffffff); }
+            k=k+1;
+        }
+        x=x+8;
+        i=i+1;
+    }
+}
+
+işlev go_metin_piksel(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    güvensiz {
+        değişken vp: *GoMetin=baglam olarak *GoMetin;
+        değişken v: GoMetin=*vp;
+        eğer y>=4 ve y<20 { go_metin_ciz_sira(v.font,taban,p.x+8,p.x+p.gen-20,y-4,v.baslik); }
+        eğer y>=32 ve y<32+((p.yuk-40)/16)*16 {
+            değişken i: tam32=v.ust+(y-32)/16;
+            eğer i<dizi_boyut(v.satir) {
+                go_metin_ciz_sira(v.font,taban,p.x+8,p.x+p.gen-8,(y-32)%16,v.satir[i]);
+            }
+        }
+    }
+    ver 0;
+}
+
+işlev go_metin_pencere(p: tam64,f: PsfFont,duz: Dizi<tam32>,html: mantıksal) -> tam64 {
+    değişken m: PencereMasa=pnc_masa(GO_MASA_GEN,GO_MASA_YUK);
+    eğer değil pnc_ac(&değişken m,1,64,40,496,288) { ver 3; }
+    değişken baslik: Dizi<tam32> = [77,101,116,105,110];
+    eğer html { baslik=[72,84,77,76,32,109,101,116,110,105]; }
+    değişken satir: Dizi<tam32> = [];
+    için x: baslik { dizi_ekle(satir,go_harf(f,x)); }
+    değişken v: GoMetin=GoMetin {font:f,satir:go_metin_satir(f,duz),baslik:satir,ust:0};
+    değişken baglam: tam64=0;
+    güvensiz { baglam=((&v) olarak *GoMetin) olarak tam64; }
+    değişken taban: tam64=p+64;
+    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)<0 veya değil go_pencere_ciz(&m,taban,baglam,go_metin_piksel) { ver 3; }
+    iken m.odak>=0 {
+        eğer sis_olay_bekle(p,3,-1)<0 { ver 3; }
+        değişken tur: tam64=sis_alan(p,0);
+        değişken ciz: mantıksal=yanlış;
+        eğer tur==1 ve sis_alan(p,3)!=0 {
+            değişken kod: tam64=sis_alan(p,1);
+            eğer kod==1 veya kod==16 { ver 0; }
+            eğer kod==328 ve v.ust>0 { v.ust=v.ust-1; ciz=doğru; }
+            eğer kod==336 ve v.ust+GO_METIN_SATIR<dizi_boyut(v.satir) { v.ust=v.ust+1; ciz=doğru; }
+        } değilse eğer tur==2 {
+            değişken x: tam32=sis_alan(p,3) olarak tam32;
+            değişken y: tam32=sis_alan(p,4) olarak tam32;
+            ciz=pnc_fare(&değişken m,x,y,(sis_alan(p,5)&1)!=0);
+        }
+        eğer ciz ve değil go_pencere_ciz(&m,taban,baglam,go_metin_piksel) { ver 3; }
+    }
+    ver 0;
+}
+
+işlev go_metin(fd: tam64,boy: tam64,p: tam64,html: mantıksal) -> tam64 {
+    eğer boy<0 veya boy>GO_METIN_SINIRI olarak tam64 {
+        sis_kapat(fd); kag_satir("Metin dosyası 64 KiB sınırını aşıyor"); ver 2;
+    }
+    değişken b: Dizi<dtam8> = go_dizi(boy olarak tam32);
+    değişken ok: mantıksal=go_oku(fd,0,p,b,boy olarak tam32);
+    sis_kapat(fd);
+    eğer değil ok veya sis_ekran_bilgi(p)<0 veya sis_alan(p,2)<GO_MASA_GEN olarak tam64
+        veya sis_alan(p,3)<GO_MASA_YUK olarak tam64 { ver 3; }
+    eşleş psf_coz(font_tr16()) {
+        hata(e) => { ver 3; }
+        tamam(f) => { ver go_metin_pencere(p,f,html_duz_yazi(b,html),html); }
+    }
+}
