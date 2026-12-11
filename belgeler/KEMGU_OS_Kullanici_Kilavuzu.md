@@ -635,6 +635,17 @@ Yeniden açılan kabuk yeni bir uzak oturumdur.
 ssh --yeniden -i /diskler/usb0p2/veri/client $HEDEF
 ```
 
+`-L`, KEMGU'daki `127.0.0.1` üzerinden bir TCP bağlantısını SSH
+sunucusunun erişebildiği adrese iletir. `YON` ortam değişkenine
+`yerel_port:uzak_ad:uzak_port` biçiminde değer verin. Bu örnekte
+`&` ile kabuk başka bir yerel komut çalıştırmaya devam eder.
+Yerel bağlantı kapanınca yönlendirme sonlanır.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yon_qemu.py -->
+```text
+ssh -L $YON -i /diskler/usb0p2/veri/client $HEDEF &
+```
+
 ### SSH anahtar değişimi
 
 `ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
@@ -2566,5 +2577,5 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |
-| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. |
+| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir. |
 | `ssh-anahtar` | ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur. |

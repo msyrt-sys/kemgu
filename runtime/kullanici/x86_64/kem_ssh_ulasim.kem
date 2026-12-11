@@ -405,3 +405,41 @@ işlev ssh_kex_yokla(s: &değişken SshOturum,ad: metin,port: tam64,pin: metin) 
     eşleş ssh_ac(s,ad,port,pin) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     ver ssh_hizmet(s);
 }
+
+çıplak işlev ssh_bolge_alan(p: tam64,i: tam64) -> tam64 {
+    değişken alan: *tam64=(p+i*8) olarak *tam64;
+    ver *alan;
+}
+
+// Paket tahsisleri işlendiğinde geri alınabilir. KdlBolge ve
+// KdlBolgeBlok düzeni kem_heap.kem'deki kullanıcı ABI'siyle aynıdır.
+yapı SshBolgeNoktasi { bolge: tam64; blok: tam64; boy: tam64; sayac_alani: tam64; }
+çıplak işlev ssh_bolge_isaretle() -> SshBolgeNoktasi {
+    değişken bolge: tam64=kdl_global_bolge_al() olarak tam64;
+    değişken blok: tam64=0;
+    değişken boy: tam64=0;
+    değişken sayac_alani: tam64=0;
+    eğer bolge!=0 {
+        blok=ssh_bolge_alan(bolge,0);
+        sayac_alani=ssh_bolge_alan(bolge,1);
+        eğer blok!=0 { boy=ssh_bolge_alan(blok,2); }
+    }
+    ver SshBolgeNoktasi {bolge:bolge,blok:blok,boy:boy,sayac_alani:sayac_alani};
+}
+çıplak işlev ssh_bolge_don(n: SshBolgeNoktasi) {
+    eğer n.bolge==0 { ver; }
+    değişken bas: *tam64=n.bolge olarak *tam64;
+    değişken blok: tam64=*bas;
+    iken blok!=n.blok {
+        değişken sonraki: tam64=ssh_bolge_alan(blok,0);
+        free(blok olarak *tam8);
+        blok=sonraki;
+    }
+    *bas=n.blok;
+    değişken sayac: *tam64=(n.bolge+8) olarak *tam64;
+    *sayac=n.sayac_alani;
+    eğer n.blok!=0 {
+        değişken boy: *tam64=(n.blok+16) olarak *tam64;
+        *boy=n.boy;
+    }
+}

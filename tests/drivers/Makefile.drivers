@@ -1191,3 +1191,12 @@ _calistir_dalga37_yeniden: $(X86_KAHIN_ON) $(RT)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga37_yeniden_qemu.py build/dalga37/yeniden-$$d build/$$d || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_yon _calistir_dalga37_yon
+calistir_dalga37_yon:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_yon
+
+_calistir_dalga37_yon: $(X86_KAHIN_ON) $(RT)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga37_yon_qemu.py build/dalga37/yon-$$d build/$$d || exit $$?; \
+	done

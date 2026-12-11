@@ -1,5 +1,5 @@
 kullan drivers::ag::ssh_kanal::{ SshKanal, SSH_KANAL_PAKET, SSH_YEREL_PENCERE, ssh_u32, ssh_kanal_mesaj,
-    ssh_kanal_acis, ssh_kanal_acildi, ssh_kanal_iste, ssh_kanal_govde, ssh_canli_istegi };
+    ssh_kanal_acis, ssh_kanal_dogrudan, ssh_kanal_acildi, ssh_kanal_iste, ssh_kanal_govde, ssh_canli_istegi };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay };
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 

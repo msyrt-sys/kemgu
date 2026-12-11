@@ -131,3 +131,8 @@
 
 - `ssh --yeniden` kopan etkileşimli oturumu bir defa yeniden açar. `-i` ile okunan Ed25519 tohumu aynı sürecin `sabitsüre` belleğinde tutulur ve çıkışta sıfırlanır. İkinci bağlantı kendi anahtar değişimini ve sunucu anahtarı denetimini yapar.
 - Yerel Paramiko iki derleyicide ikinci oturumu kabul etti. İkinci sunucu anahtarı farklı olduğunda kod 3 döndü. Zorunlu ikinci dosya okuması ve yeniden bağlanmanın kaldırılması ayrı mutasyonlarda yakalandı.
+
+## Ek 2. Yerel port yönlendirme
+
+- `ssh -L yerel_port:uzak_ad:uzak_port`, 127.0.0.1'de tek TCP bağlantısı kabul eder. SSH `direct-tcpip` kanalı iki yönde veri ve EOF iletir.
+- C ve öz x86 konuklarında 48 KiB yük, ters çevrilen dönüş verisinin özeti ve yanlış hedef port reddi ölçüldü. QEMU ağ kartına yönlendirilen konak bağlantısı yerel sokete ulaşmadı. İstek portunu bir artıran mutasyon iki derleyicide kırmızı verdi.

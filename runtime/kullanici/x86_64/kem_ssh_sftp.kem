@@ -8,39 +8,6 @@ yapı SftpOturum {
     kimlik: tam32;
 }
 
-// SFTP isteğinin tahsisleri cevap işlendikten sonra ölür. KdlBolge ve
-// KdlBolgeBlok düzeni kem_heap.kem'deki kullanıcı ABI'siyle aynıdır.
-yapı SftpBolgeNoktasi { bolge: tam64; blok: tam64; boy: tam64; sayac_alani: tam64; }
-çıplak işlev sftp_bolge_isaretle() -> SftpBolgeNoktasi {
-    değişken bolge: tam64=kdl_global_bolge_al() olarak tam64;
-    değişken blok: tam64=0;
-    değişken boy: tam64=0;
-    değişken sayac_alani: tam64=0;
-    eğer bolge!=0 {
-        blok=sis_alan(bolge,0);
-        sayac_alani=sis_alan(bolge,1);
-        eğer blok!=0 { boy=sis_alan(blok,2); }
-    }
-    ver SftpBolgeNoktasi {bolge:bolge,blok:blok,boy:boy,sayac_alani:sayac_alani};
-}
-çıplak işlev sftp_bolge_don(n: SftpBolgeNoktasi) {
-    eğer n.bolge==0 { ver; }
-    değişken bas: *tam64=n.bolge olarak *tam64;
-    değişken blok: tam64=*bas;
-    iken blok!=n.blok {
-        değişken sonraki: tam64=sis_alan(blok,0);
-        free(blok olarak *tam8);
-        blok=sonraki;
-    }
-    *bas=n.blok;
-    değişken sayac: *tam64=(n.bolge+8) olarak *tam64;
-    *sayac=n.sayac_alani;
-    eğer n.blok!=0 {
-        değişken boy: *tam64=(n.blok+16) olarak *tam64;
-        *boy=n.boy;
-    }
-}
-
 işlev sftp_kanal_al(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam64) -> sonuç<mantıksal,metin> {
     eşleş ssh_kanal_olay(s,&değişken f.oturum,son) {
         hata(e)=>{ver hata(e);}
@@ -140,7 +107,7 @@ işlev sftp_indir_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
     eğer sis_dosya_akis(fd,2,boy)<0 { ver hata("SFTP yerel yazma akışı açılamadı"); }
     değişken i: tam64=0;
     iken i<=boy {
-        değişken nokta: SftpBolgeNoktasi=sftp_bolge_isaretle();
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
         değişken nesil: tam64=s.kex_nesli;
         değişken n: tam32=SFTP_PARCA;
         eğer boy-i<(n olarak tam64) { n=(boy-i) olarak tam32; }
@@ -165,7 +132,7 @@ işlev sftp_indir_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
             }
         }
         // Kanal tamponu yerinde güncellenir. Yeni oturum anahtarları daha uzun yaşar.
-        eğer nesil==s.kex_nesli { sftp_bolge_don(nokta); }
+        eğer nesil==s.kex_nesli { ssh_bolge_don(nokta); }
     }
     ver hata("SFTP dosya boyutu uyuşmuyor");
 }
@@ -212,7 +179,7 @@ işlev sftp_indir(s: &değişken SshOturum,f: &değişken SftpOturum,uzak: metin
 işlev sftp_yukle_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Dizi<dtam8>,fd: tam64,boy: tam64) -> sonuç<tam64,metin> {
     değişken i: tam64=0;
     iken i<boy {
-        değişken nokta: SftpBolgeNoktasi=sftp_bolge_isaretle();
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
         değişken nesil: tam64=s.kex_nesli;
         değişken n: tam64=boy-i;
         eğer n>4096 { n=4096; }
@@ -225,7 +192,7 @@ işlev sftp_yukle_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
             tamam(v)=>{ eğer sftp_durum(v)!=0 { ver hata(sftp_bildir(v)); } }
         }
         i=i+a;
-        eğer nesil==s.kex_nesli { sftp_bolge_don(nokta); }
+        eğer nesil==s.kex_nesli { ssh_bolge_don(nokta); }
     }
     ver tamam(i);
 }

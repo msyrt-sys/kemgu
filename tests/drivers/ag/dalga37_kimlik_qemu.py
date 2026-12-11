@@ -28,6 +28,8 @@ class SshConsole(BoruConsole):
                 self.vurus('equal')
             elif harf=='>':
                 self.vurus('less','shift')
+            elif harf=='&':
+                self.vurus('6','shift')
             elif harf=='$':
                 self.vurus('4','alt_r')
             elif harf=='?':

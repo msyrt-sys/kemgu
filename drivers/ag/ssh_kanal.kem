@@ -28,10 +28,19 @@ genel işlev ssh_kanal_mesaj(tur: tam32, es: tam64) -> Dizi<dtam8> {
     ver b;
 }
 
-genel işlev ssh_kanal_acis() -> Dizi<dtam8> {
+işlev ssh_kanal_acis_turu(tur: metin) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> =[90 olarak dtam8];
-    ssh_dize_ekle(b,ssh_metin("session"));
+    ssh_dize_ekle(b,ssh_metin(tur));
     ssh_dort(b,0); ssh_dort(b,SSH_YEREL_PENCERE olarak tam32); ssh_dort(b,SSH_KANAL_PAKET);
+    ver b;
+}
+
+genel işlev ssh_kanal_acis() -> Dizi<dtam8> { ver ssh_kanal_acis_turu("session"); }
+
+genel işlev ssh_kanal_dogrudan(ad: metin,port: tam32,kaynak_port: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_kanal_acis_turu("direct-tcpip");
+    ssh_dize_ekle(b,ssh_metin(ad)); ssh_dort(b,port);
+    ssh_dize_ekle(b,ssh_metin("127.0.0.1")); ssh_dort(b,kaynak_port);
     ver b;
 }
 

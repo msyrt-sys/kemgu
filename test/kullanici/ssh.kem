@@ -1,5 +1,6 @@
 işlev ssh_yardim() {
     kag_satir("ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut]");
+    kag_satir("ssh -L yerel_port:uzak_ad:uzak_port [-i özel_anahtar] kullanici@ana_makine[:port]");
     kag_satir("ssh --yeniden [-i özel_anahtar] kullanici@ana_makine[:port]");
     kag_satir("ssh kopyala [-i özel_anahtar] al|gonder kullanici@ana_makine[:port] kaynak hedef");
 }
@@ -28,6 +29,16 @@ işlev ssh_deneme(hedef: SshHedef,ev: metin,yol: metin,ortam: metin,komut: metin
     }
     ssh_kapat(&değişken s);
     ver sonuc;
+}
+işlev ssh_yon_komutu(hedef: SshHedef,ev: metin,yol: metin,y: SshYon) -> tam64 {
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<tam64,metin> =hata("SSH yönlendirme açılamadı.");
+    eşleş ssh_kimlik_dogrula(&değişken s,hedef,ev,yol) {
+        hata(e)=>{r=hata(e);}
+        tamam(v)=>{r=ssh_yonlendir(&değişken s,y);}
+    }
+    ssh_kapat(&değişken s);
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
 }
 işlev ssh_kopyala_komutu(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=2;
@@ -58,12 +69,20 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken ortam: metin="";
     değişken sadece_kimlik: mantıksal=yanlış;
     değişken yeniden: mantıksal=yanlış;
+    değişken yon: SshYon=SshYon {yerel:0,ad:"",port:0};
     değişken konum: tam64=1;
     iken konum<argc ve metin_bayt(sis_argv(argv,konum),0)==45 {
         değişken sec: metin=sis_argv(argv,konum);
         konum=konum+1;
         eğer kag_esit(sec,"--dogrula") { sadece_kimlik=doğru; }
         değilse eğer kag_esit(sec,"--yeniden") { yeniden=doğru; }
+        değilse eğer kag_esit(sec,"-L") ve konum<argc ve yon.yerel==0 {
+            eşleş ssh_yon_oku(sis_argv(argv,konum)) {
+                hata(e)=>{kag_satir(e); ver 2;}
+                tamam(y)=>{yon=y;}
+            }
+            konum=konum+1;
+        }
         değilse eğer konum<argc ve kag_esit(sec,"-i") { yol=sis_argv(argv,konum); konum=konum+1; }
         değilse eğer konum<argc ve kag_esit(sec,"-e") { ortam=sis_argv(argv,konum); konum=konum+1; }
         değilse { ssh_yardim(); ver 2; }
@@ -79,6 +98,12 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     iken konum<argc {
         eğer metin_uzunluk(komut)>0 { komut=metin_birlestir(komut," "); }
         komut=metin_birlestir(komut,sis_argv(argv,konum)); konum=konum+1;
+    }
+    eğer yon.yerel>0 {
+        eğer yeniden veya sadece_kimlik veya metin_uzunluk(komut)>0 veya metin_uzunluk(ortam)>0 {
+            ssh_yardim(); ver 2;
+        }
+        ver ssh_yon_komutu(hedef,ssh_ev(argc,argv),yol,yon);
     }
     eğer yeniden ve (sadece_kimlik veya metin_uzunluk(komut)>0) {
         ssh_tani("--yeniden etkileşimli SSH oturumu gerektirir.");

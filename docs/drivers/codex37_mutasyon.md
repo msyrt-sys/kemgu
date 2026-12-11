@@ -32,3 +32,4 @@ hatası yerine çalışırken gözlenen doğrulama hatasını gösterir.
 | --- | --- | --- |
 | 1 | Bellekteki anahtar varken dosyayı tekrar açma | İki x86 konukta bir yerine iki okuma |
 | 4 | Kopma sonrasında yeniden bağlanma yolunu atlama | İki x86 konukta ikinci oturum açılmadı, çıkış 1 |
+| 2 | direct-tcpip hedef portunu bir artırma | İki x86 konukta sunucu yanlış portu gördü ve kanalı reddetti |

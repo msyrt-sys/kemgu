@@ -55,7 +55,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 73 | ping | 3 | IPv4 adresi, sıra, zaman aşımı (ms) | İlk ping ELF sürümünün uyumluluk çağrısı. Başarıda RTT (µs), zaman aşımında -110. | x86_64 |
 | 74 | soket | 1 | tur | 1 TCP, 2 UDP, 3 ICMP. Yeni süreç fd değeri | x86_64, arm64 |
 | 75 | bagla | 3 | fd, ip, port | Uzak IPv4 ve port. Portun 16. biti açıksa IPv6 TCP. Bloksuz bağlantıda -11 | x86_64 |
-| 76 | baglan_dinle | 3 | fd, port, kuyruk | TCP için kuyruk 1–8, UDP için yerel porta bağlar | x86_64, arm64 |
+| 76 | baglan_dinle | 3 | fd, port, kuyruk | TCP için kuyruk 1–8, UDP için yerel porta bağlar. x86_64 TCP’de portun 16. biti yalnız 127.0.0.1 dinleyicisini seçer | x86_64, arm64 |
 | 77 | kabul | 1 | fd | Kabul edilen bağlantının fd değeri | x86_64 |
 | 78 | gonder | 3 | fd, adres, boy | Gönderim halkasına alınan bayt sayısı | x86_64 |
 | 79 | al | 3 | fd, adres, boy | Alınan bayt veya akış sonunda sıfır | x86_64 |
@@ -63,7 +63,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 81 | udp_al_kaynak | 3 | fd, io, uc | Bir datagram alınır, yazılabilir uca kaynak döner | x86_64, arm64 |
 | 82 | dns_coz | 2 | ad, out | NUL ile biten ad, 8 baytlık IPv4 çıktısı | x86_64 |
 | 83 | ag_bilgi | 2 | out, boy | 96 baytlık ağ bilgisi kaydının dolu uzunluğu | x86_64 |
-| 84 | soket_secenek | 3 | fd, ad, deger | 1 bloksuz, 2 Nagle, 3 keepalive ms, 4 alım zaman aşımı ms | x86_64 |
+| 84 | soket_secenek | 3 | fd, ad, deger | 1 bloksuz, 2 Nagle, 3 keepalive ms, 4 alım zaman aşımı ms, 5 (değer 0) bağlı TCP eşinin portunu döndürür | x86_64 |
 | 85 | bekle_coklu | 3 | liste, adet, ms | En çok 16 kayıt. Her 24 baytlık kayıtta i64 fd, istek maskesi ve sonuç maskesi yer alır. 1 okuma, 2 yazma ve sonuçta 4 hata anlamına gelir. Aynı listede soket, boru ve ön plan klavyesi fd 0 beklenebilir. Hazır kayıt sayısı veya sürede sıfır döner. Geçersiz istek maskesinde −22 döner ve sonuç alanlarını korur. | x86_64, arm64 |
 | 86 | icmp_yanki | 3 | fd, ip, istek | ICMP soketi. İki i64 sıra ve süre (ms). RTT mikrosaniye | x86_64 |
 | 87 | yazmayi_kapat | 1 | fd | TCP yazma yarısını sonlandırır, okuma devam eder | x86_64 |
