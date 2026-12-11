@@ -1,0 +1,137 @@
+// 2^255−19 alanı. Düşükten yükseğe 16 adet 16 bitlik sözcük kullanılır.
+// İşaretli ara değerler toplama, çıkarma ve taşıma için 64 bittir.
+işlev e25_deger(n: tam64) -> sabitsüre<tam64> { ver sabitsüre_olustur(n); }
+işlev e25_yeni(n: tam32) -> Dizi<sabitsüre<tam64>> {
+    değişken a: Dizi<sabitsüre<tam64>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(a,e25_deger(0)); i=i+1; }
+    ver a;
+}
+işlev e25_kopya(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32=0;
+    iken i<16 { c[i]=a[i]; i=i+1; }
+}
+işlev e25_top(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32=0;
+    iken i<16 { c[i]=a[i]+b[i]; i=i+1; }
+}
+işlev e25_cik(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32=0;
+    iken i<16 { c[i]=a[i]-b[i]; i=i+1; }
+}
+işlev e25_tasi(a: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken c: sabitsüre<tam64> = a[i]>>16;
+        a[i]=a[i]-(c<<16);
+        eğer i<15 { a[i+1]=a[i+1]+c; }
+        değilse { a[0]=a[0]+c*e25_deger(38); }
+        i=i+1;
+    }
+}
+işlev e25_carp(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32=0;
+    iken i<32 { t[i]=e25_deger(0); i=i+1; }
+    i=0;
+    iken i<16 {
+        değişken v: sabitsüre<tam64> = a[i];
+        değişken j: tam32=0;
+        iken j<16 { t[i+j]=t[i+j]+v*b[j]; j=j+1; }
+        i=i+1;
+    }
+    i=0;
+    iken i<16 { c[i]=t[i]+e25_deger(38)*t[i+16]; i=i+1; }
+    e25_tasi(c); e25_tasi(c);
+}
+işlev e25_degistir(a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>,bit: sabitsüre<tam64>) {
+    değişken maske: sabitsüre<tam64> = e25_deger(0)-bit;
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken x: sabitsüre<tam64> = (a[i]^b[i])&maske;
+        a[i]=a[i]^x; b[i]=b[i]^x; i=i+1;
+    }
+}
+işlev e25_ters(o: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
+    // p−2 = 2^255−21. Üs bitleri açıktır.
+    değişken c: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    e25_kopya(c,a);
+    değişken i: tam32=253;
+    iken i>=0 {
+        e25_carp(c,c,c,t);
+        eğer i!=2 ve i!=4 { e25_carp(c,c,a,t); }
+        i=i-1;
+    }
+    e25_kopya(o,c);
+}
+işlev e25_bayt(x: sabitsüre<dtam8>) -> sabitsüre<tam64> {
+    ver (x olarak sabitsüre<dtam64>) olarak sabitsüre<tam64>;
+}
+işlev e25_ac(x: Dizi<sabitsüre<tam64>>,s: Dizi<sabitsüre<dtam8>>) {
+    değişken i: tam32=0;
+    iken i<16 { x[i]=e25_bayt(s[2*i])|(e25_bayt(s[2*i+1])<<8); i=i+1; }
+    x[15]=x[15]&e25_deger(32767);
+}
+işlev e25_paket(a: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken m: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    e25_kopya(t,a);
+    e25_tasi(t); e25_tasi(t); e25_tasi(t);
+    değişken k: tam32=0;
+    iken k<2 {
+        m[0]=t[0]-e25_deger(65517);
+        değişken i: tam32=1;
+        iken i<16 {
+            değişken p: tam64=65535;
+            eğer i==15 { p=32767; }
+            m[i]=t[i]-e25_deger(p)-((m[i-1]>>16)&e25_deger(1));
+            m[i-1]=m[i-1]&e25_deger(65535); i=i+1;
+        }
+        e25_degistir(t,m,e25_deger(1)-((m[15]>>16)&e25_deger(1)));
+        k=k+1;
+    }
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    için x: t {
+        dizi_ekle(b,x olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(x>>8) olarak sabitsüre<dtam8>);
+    }
+    ver b;
+}
+
+// RFC 7748 Montgomery merdiveni. Skaler bitleri yalnız maskeli değişime girer.
+genel işlev x25519(skaler: Dizi<sabitsüre<dtam8>>,u: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(skaler)!=32 veya dizi_boyut(u)!=32 { ver hata("X25519 girdi boyu"); }
+    değişken z: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    dizi_ekle(z,skaler[0]&sabitsüre_olustur(248 olarak dtam8));
+    değişken i: tam32=1;
+    iken i<31 { dizi_ekle(z,skaler[i]); i=i+1; }
+    dizi_ekle(z,(skaler[31]&sabitsüre_olustur(127 olarak dtam8))|sabitsüre_olustur(64 olarak dtam8));
+    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken a: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken b: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken c: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken d: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken e: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken f: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken sabit_carpan: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
+    sabit_carpan[0]=e25_deger(121665);
+    e25_ac(x,u); e25_kopya(b,x); a[0]=e25_deger(1); d[0]=e25_deger(1);
+    i=254;
+    iken i>=0 {
+        değişken bit: sabitsüre<tam64> = (e25_bayt(z[i/8])>>(i%8))&e25_deger(1);
+        e25_degistir(a,b,bit); e25_degistir(c,d,bit);
+        e25_top(e,a,c); e25_cik(a,a,c); e25_top(c,b,d); e25_cik(b,b,d);
+        e25_carp(d,e,e,t); e25_carp(f,a,a,t); e25_carp(a,c,a,t); e25_carp(c,b,e,t);
+        e25_top(e,a,c); e25_cik(a,a,c); e25_carp(b,a,a,t); e25_cik(c,d,f);
+        e25_carp(a,c,sabit_carpan,t); e25_top(a,a,d); e25_carp(c,c,a,t);
+        e25_carp(a,d,f,t); e25_carp(d,b,x,t); e25_carp(b,e,e,t);
+        e25_degistir(a,b,bit); e25_degistir(c,d,bit); i=i-1;
+    }
+    e25_ters(c,c,t); e25_carp(a,a,c,t);
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = e25_paket(a);
+    değişken birikim: sabitsüre<dtam8> = sabitsüre_olustur(0 olarak dtam8);
+    için b: sonuc { birikim=birikim|b; }
+    değişken sifir: sabitsüre<mantıksal> = birikim==sabitsüre_olustur(0 olarak dtam8);
+    eğer ifşa(sifir) { ver hata("X25519 sifir ortak sir"); }
+    ver tamam(sonuc);
+}

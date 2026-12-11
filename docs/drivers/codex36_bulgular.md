@@ -96,3 +96,17 @@ done
 Bare-metal C ve öz eşit `0b0a09080f0e0d0c03020100070b0b0b0b0b0b0b0b0b00000000000000000000`
 döndürdü. V1 XOR iskeleti yerinde kaldı. Dalga 36'nın ayrı RFC 5869
 arayüzü mevcut HMAC-SHA256'yı kullanır.
+
+## C36-007. Öz LLVM `ifşa` içinde karşılaştırmayı CT007 ile reddediyor
+
+```kemgu
+işlev main() -> tam32 {
+    değişken x: sabitsüre<dtam8> = sabitsüre_olustur(8 olarak dtam8);
+    eğer ifşa(x==sabitsüre_olustur(8 olarak dtam8)) { ver 0; }
+    ver 1;
+}
+```
+
+İki `--check` turu geçti. C `--llvm --mimari x86_64-none` `rc=0`, öz ise
+`CT007 3 16`, `rc=1` verdi. X25519 ifşa sınırı, sıfır ortak sır
+karşılaştırmasını açık tipli `sabitsüre<mantıksal>` bir değişkene alır.

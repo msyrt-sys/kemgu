@@ -1,0 +1,257 @@
+// RFC 8032 Ed25519. Noktalar uzatılmış Edwards koordinatlarında tutulur.
+yapı EdNokta {
+    x: Dizi<sabitsüre<tam64>>; y: Dizi<sabitsüre<tam64>>;
+    z: Dizi<sabitsüre<tam64>>; t: Dizi<sabitsüre<tam64>>;
+}
+işlev ed_d() -> Dizi<sabitsüre<tam64>> {
+    ver [
+        e25_deger(0x78a3), e25_deger(0x1359), e25_deger(0x4dca), e25_deger(0x75eb),
+        e25_deger(0xd8ab), e25_deger(0x4141), e25_deger(0x0a4d), e25_deger(0x0070),
+        e25_deger(0xe898), e25_deger(0x7779), e25_deger(0x4079), e25_deger(0x8cc7),
+        e25_deger(0xfe73), e25_deger(0x2b6f), e25_deger(0x6cee), e25_deger(0x5203)
+    ];
+}
+işlev ed_d2() -> Dizi<sabitsüre<tam64>> {
+    ver [
+        e25_deger(0xf159), e25_deger(0x26b2), e25_deger(0x9b94), e25_deger(0xebd6),
+        e25_deger(0xb156), e25_deger(0x8283), e25_deger(0x149a), e25_deger(0x00e0),
+        e25_deger(0xd130), e25_deger(0xeef3), e25_deger(0x80f2), e25_deger(0x198e),
+        e25_deger(0xfce7), e25_deger(0x56df), e25_deger(0xd9dc), e25_deger(0x2406)
+    ];
+}
+işlev ed_ix() -> Dizi<sabitsüre<tam64>> {
+    ver [
+        e25_deger(0xa0b0), e25_deger(0x4a0e), e25_deger(0x1b27), e25_deger(0xc4ee),
+        e25_deger(0xe478), e25_deger(0xad2f), e25_deger(0x1806), e25_deger(0x2f43),
+        e25_deger(0xd7a7), e25_deger(0x3dfb), e25_deger(0x0099), e25_deger(0x2b4d),
+        e25_deger(0xdf0b), e25_deger(0x4fc1), e25_deger(0x2480), e25_deger(0x2b83)
+    ];
+}
+işlev ed_taban_x() -> Dizi<sabitsüre<tam64>> {
+    ver [
+        e25_deger(0xd51a), e25_deger(0x8f25), e25_deger(0x2d60), e25_deger(0xc956),
+        e25_deger(0xa7b2), e25_deger(0x9525), e25_deger(0xc760), e25_deger(0x692c),
+        e25_deger(0xdc5c), e25_deger(0xfdd6), e25_deger(0xe231), e25_deger(0xc0a4),
+        e25_deger(0x53fe), e25_deger(0xcd6e), e25_deger(0x36d3), e25_deger(0x2169)
+    ];
+}
+işlev ed_taban_y() -> Dizi<sabitsüre<tam64>> {
+    ver [
+        e25_deger(0x6658), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
+        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
+        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
+        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666)
+    ];
+}
+işlev ed_l() -> Dizi<dtam8> {
+    ver [0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7, 0xa2, 0xde, 0xf9, 0xde, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10];
+}
+
+işlev ed_birim() -> EdNokta {
+    değişken p: EdNokta=EdNokta {x:e25_yeni(16),y:e25_yeni(16),z:e25_yeni(16),t:e25_yeni(16)};
+    p.y[0]=e25_deger(1); p.z[0]=e25_deger(1);
+    ver p;
+}
+işlev ed_taban() -> EdNokta {
+    değişken p: EdNokta=ed_birim();
+    p.x=ed_taban_x(); p.y=ed_taban_y();
+    e25_carp(p.t,p.x,p.y,e25_yeni(32));
+    ver p;
+}
+işlev ed_kopya(q: EdNokta) -> EdNokta {
+    değişken p: EdNokta=ed_birim();
+    e25_kopya(p.x,q.x); e25_kopya(p.y,q.y); e25_kopya(p.z,q.z); e25_kopya(p.t,q.t);
+    ver p;
+}
+işlev ed_takas(p: EdNokta,q: EdNokta,b: sabitsüre<tam64>) {
+    e25_degistir(p.x,q.x,b); e25_degistir(p.y,q.y,b); e25_degistir(p.z,q.z,b); e25_degistir(p.t,q.t,b);
+}
+işlev ed_topla(p: EdNokta,q: EdNokta,s: Dizi<Dizi<sabitsüre<tam64>>>) {
+    değişken a: Dizi<sabitsüre<tam64>> = s[0]; değişken b: Dizi<sabitsüre<tam64>> = s[1];
+    değişken c: Dizi<sabitsüre<tam64>> = s[2]; değişken d: Dizi<sabitsüre<tam64>> = s[3];
+    değişken e: Dizi<sabitsüre<tam64>> = s[4]; değişken f: Dizi<sabitsüre<tam64>> = s[5];
+    değişken g: Dizi<sabitsüre<tam64>> = s[6]; değişken h: Dizi<sabitsüre<tam64>> = s[7];
+    değişken t: Dizi<sabitsüre<tam64>> = s[8]; değişken iki_d: Dizi<sabitsüre<tam64>> = s[9];
+    e25_cik(a,p.y,p.x); e25_cik(e,q.y,q.x); e25_carp(a,a,e,t);
+    e25_top(b,p.x,p.y); e25_top(e,q.x,q.y); e25_carp(b,b,e,t);
+    e25_carp(c,p.t,q.t,t); e25_carp(c,c,iki_d,t);
+    e25_carp(d,p.z,q.z,t); e25_top(d,d,d);
+    e25_cik(e,b,a); e25_cik(f,d,c); e25_top(g,d,c); e25_top(h,b,a);
+    e25_carp(p.x,e,f,t); e25_carp(p.y,h,g,t); e25_carp(p.z,g,f,t); e25_carp(p.t,e,h,t);
+}
+işlev ed_alanlar() -> Dizi<Dizi<sabitsüre<tam64>>> {
+    ver [e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),
+         e25_yeni(16),e25_yeni(16),e25_yeni(32),ed_d2()];
+}
+işlev ed_carp(q: EdNokta,s: Dizi<sabitsüre<dtam8>>) -> EdNokta {
+    değişken p: EdNokta=ed_birim();
+    değişken t: Dizi<Dizi<sabitsüre<tam64>>> = ed_alanlar();
+    değişken i: tam32=255;
+    iken i>=0 {
+        değişken b: sabitsüre<tam64> = (e25_bayt(s[i/8])>>(i%8))&e25_deger(1);
+        ed_takas(p,q,b); ed_topla(q,p,t); ed_topla(p,p,t); ed_takas(p,q,b);
+        i=i-1;
+    }
+    ver p;
+}
+işlev ed_paket(p: EdNokta) -> Dizi<sabitsüre<dtam8>> {
+    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
+    değişken z: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken y: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    e25_ters(z,p.z,t); e25_carp(x,p.x,z,t); e25_carp(y,p.y,z,t);
+    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(x);
+    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(y);
+    by[31]=by[31]|((bx[0]&sabitsüre_olustur(1 olarak dtam8))<<7);
+    ver by;
+}
+işlev ed_bayt_esit(a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,n: tam32) -> mantıksal {
+    // Yalnız açık nokta ve imza karşılaştırmalarında kullanılır.
+    değişken d: sabitsüre<dtam8> = sabitsüre_olustur(0 olarak dtam8);
+    değişken i: tam32=0;
+    iken i<n { d=d|(a[i]^b[i]); i=i+1; }
+    değişken ayni: sabitsüre<mantıksal> = d==sabitsüre_olustur(0 olarak dtam8);
+    ver ifşa(ayni);
+}
+işlev ed_bos(p: EdNokta) -> mantıksal {
+    değişken b: Dizi<sabitsüre<dtam8>> = ed_paket(p);
+    değişken kimlik: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    dizi_ekle(kimlik,sabitsüre_olustur(1 olarak dtam8));
+    değişken i: tam32=1;
+    iken i<32 { dizi_ekle(kimlik,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    ver ed_bayt_esit(b,kimlik,32);
+}
+işlev ed_us2523(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
+    değişken y: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    e25_kopya(y,a);
+    değişken i: tam32=250;
+    iken i>=0 { e25_carp(y,y,y,t); eğer i!=1 { e25_carp(y,y,a,t); } i=i-1; }
+    e25_kopya(c,y);
+}
+işlev ed_eksi_ac(s: Dizi<sabitsüre<dtam8>>) -> seçimlik<EdNokta> {
+    değişken p: EdNokta=ed_birim();
+    e25_ac(p.y,s);
+    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(p.y);
+    eğer değil ed_bayt_esit(by,s,31) { ver hiç; }
+    değişken son: sabitsüre<mantıksal> = by[31]==(s[31]&sabitsüre_olustur(127 olarak dtam8));
+    eğer değil ifşa(son) { ver hiç; }
+    değişken n: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken d: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken d2: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken d4: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken d6: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken w: Dizi<sabitsüre<tam64>> = e25_yeni(16);
+    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
+    e25_carp(n,p.y,p.y,t); e25_carp(d,n,ed_d(),t); e25_cik(n,n,p.z); e25_top(d,d,p.z);
+    e25_carp(d2,d,d,t); e25_carp(d4,d2,d2,t); e25_carp(d6,d4,d2,t);
+    e25_carp(w,d6,n,t); e25_carp(w,w,d,t); ed_us2523(w,w,t);
+    e25_carp(w,w,n,t); e25_carp(w,w,d,t); e25_carp(w,w,d,t); e25_carp(p.x,w,d,t);
+    e25_carp(w,p.x,p.x,t); e25_carp(w,w,d,t);
+    eğer değil ed_bayt_esit(e25_paket(w),e25_paket(n),32) { e25_carp(p.x,p.x,ed_ix(),t); }
+    e25_carp(w,p.x,p.x,t); e25_carp(w,w,d,t);
+    eğer değil ed_bayt_esit(e25_paket(w),e25_paket(n),32) { ver hiç; }
+    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(p.x);
+    değişken isaret: sabitsüre<dtam8> = s[31]>>7;
+    değişken b: sabitsüre<mantıksal> = (bx[0]&sabitsüre_olustur(1 olarak dtam8))==isaret;
+    eğer ifşa(b) { e25_cik(p.x,e25_yeni(16),p.x); }
+    // x=0 için yalnız sıfır işaret biti standart kodlamadır.
+    değişken sifir: Dizi<sabitsüre<dtam8>> = e25_paket(e25_yeni(16));
+    değişken negatif: sabitsüre<mantıksal> = isaret==sabitsüre_olustur(1 olarak dtam8);
+    eğer ifşa(negatif) ve ed_bayt_esit(bx,sifir,32) { ver hiç; }
+    e25_carp(p.t,p.x,p.y,t);
+    ver değer(p);
+}
+
+işlev ed_mod_l(x: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken l: Dizi<dtam8> = ed_l();
+    değişken i: tam32=63;
+    iken i>=32 {
+        değişken c: sabitsüre<tam64> = e25_deger(0);
+        değişken j: tam32=i-32;
+        iken j<i-12 {
+            x[j]=x[j]+c-e25_deger(16*((l[j-i+32] olarak tam64)&255))*x[i];
+            c=(x[j]+e25_deger(128))>>8; x[j]=x[j]-(c<<8); j=j+1;
+        }
+        x[j]=x[j]+c; x[i]=e25_deger(0); i=i-1;
+    }
+    değişken c: sabitsüre<tam64> = e25_deger(0);
+    i=0;
+    iken i<32 { x[i]=x[i]+c-(x[31]>>4)*e25_deger((l[i] olarak tam64)&255); c=x[i]>>8; x[i]=x[i]&e25_deger(255); i=i+1; }
+    i=0;
+    iken i<32 { x[i]=x[i]-c*e25_deger((l[i] olarak tam64)&255); i=i+1; }
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    i=0;
+    iken i<32 { x[i+1]=x[i+1]+(x[i]>>8); dizi_ekle(b,x[i] olarak sabitsüre<dtam8>); i=i+1; }
+    ver b;
+}
+işlev ed_indir(b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(64);
+    değişken i: tam32=0;
+    iken i<64 { x[i]=e25_bayt(b[i]); i=i+1; }
+    ver ed_mod_l(x);
+}
+işlev ed_aralik(b: Dizi<sabitsüre<dtam8>>,bas: tam32,son: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken x: Dizi<sabitsüre<dtam8>> = dizi_olustur(son-bas);
+    değişken i: tam32=bas;
+    iken i<son { dizi_ekle(x,b[i]); i=i+1; }
+    ver x;
+}
+işlev ed_skaler(h: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken a: Dizi<sabitsüre<dtam8>> = ed_aralik(h,0,32);
+    a[0]=a[0]&sabitsüre_olustur(248 olarak dtam8);
+    a[31]=(a[31]&sabitsüre_olustur(63 olarak dtam8))|sabitsüre_olustur(64 olarak dtam8);
+    ver a;
+}
+işlev ed_zorluk(r: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken x: Dizi<sabitsüre<dtam8>> = ed_aralik(r,0,32);
+    için b: a { dizi_ekle(x,b); }
+    için b: m { dizi_ekle(x,b); }
+    ver ed_indir(sha512_ozet(x));
+}
+
+genel işlev ed25519_acik_anahtar(tohum: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(tohum)!=32 { ver hata("Ed25519 tohum boyu"); }
+    ver tamam(ed_paket(ed_carp(ed_taban(),ed_skaler(sha512_ozet(tohum)))));
+}
+genel işlev ed25519_imzala(tohum: Dizi<sabitsüre<dtam8>>,mesaj: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(tohum)!=32 { ver hata("Ed25519 tohum boyu"); }
+    değişken ozet: Dizi<sabitsüre<dtam8>> = sha512_ozet(tohum);
+    değişken a: Dizi<sabitsüre<dtam8>> = ed_skaler(ozet);
+    değişken acik: Dizi<sabitsüre<dtam8>> = ed_paket(ed_carp(ed_taban(),a));
+    değişken karma: Dizi<sabitsüre<dtam8>> = ed_aralik(ozet,32,64);
+    için b: mesaj { dizi_ekle(karma,b); }
+    değişken r: Dizi<sabitsüre<dtam8>> = ed_indir(sha512_ozet(karma));
+    değişken imza: Dizi<sabitsüre<dtam8>> = ed_paket(ed_carp(ed_taban(),r));
+    değişken h: Dizi<sabitsüre<dtam8>> = ed_zorluk(imza,acik,mesaj);
+    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(64);
+    değişken i: tam32=0;
+    iken i<32 { x[i]=e25_bayt(r[i]); i=i+1; }
+    i=0;
+    iken i<32 {
+        değişken j: tam32=0;
+        iken j<32 { x[i+j]=x[i+j]+e25_bayt(h[i])*e25_bayt(a[j]); j=j+1; }
+        i=i+1;
+    }
+    için b: ed_mod_l(x) { dizi_ekle(imza,b); }
+    ver tamam(imza);
+}
+genel işlev ed25519_dogrula(acik: Dizi<sabitsüre<dtam8>>,mesaj: Dizi<sabitsüre<dtam8>>,imza: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer dizi_boyut(acik)!=32 veya dizi_boyut(imza)!=64 { ver yanlış; }
+    değişken s: Dizi<sabitsüre<dtam8>> = ed_aralik(imza,32,64);
+    değişken l: Dizi<dtam8> = ed_l();
+    değişken borc: sabitsüre<tam64> = e25_deger(0);
+    değişken i: tam32=0;
+    iken i<32 { borc=(e25_bayt(s[i])-e25_deger((l[i] olarak tam64)&255)+borc)>>8; i=i+1; }
+    değişken gecersiz: sabitsüre<mantıksal> = borc==e25_deger(0);
+    eğer ifşa(gecersiz) { ver yanlış; }
+    eşleş ed_eksi_ac(acik) { hiç=>{ ver yanlış; } değer(q)=>{
+        eğer ed_bos(q) { ver yanlış; }
+        değişken lbayt: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+        için b: l { dizi_ekle(lbayt,sabitsüre_olustur(b)); }
+        eğer değil ed_bos(ed_carp(ed_kopya(q),lbayt)) { ver yanlış; }
+        // [S]B−[k]A eşitliği R'nin kanonik kodunu da denetler.
+        değişken p: EdNokta=ed_carp(q,ed_zorluk(imza,acik,mesaj));
+        ed_topla(p,ed_carp(ed_taban(),s),ed_alanlar());
+        ver ed_bayt_esit(ed_paket(p),imza,32);
+    } }
+}

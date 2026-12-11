@@ -206,3 +206,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   derleyicide aynı. Eski HKDF XOR iskeleti C36-006 olarak ölçüldü.
 - Kayıtlar `build/dalga36/kripto-12-kapi.log`,
   `build/dalga36/kripto-12-sab-*.log` ve `build/dalga36/kripto-12-eski-*.log`.
+
+## 13. X25519 ve Ed25519
+
+- RFC 7748 Montgomery merdiveni ve RFC 8032 Ed25519 açık anahtar,
+  imza, doğrulama yeni kripto dosyalarında. Gizli skalerler ve ara
+  alan değerleri `sabitsüre` tipinde. Merdiven sabit sayıda tur ve
+  maskeli değişim kullanır. X25519 sıfır ortak sırrı, Ed25519 değişmiş
+  iletiyi, kanonik olmayan skaler, geçersiz anahtar ve eksik imzayı reddeder.
+- x86 QEMU'da C ve öz 25/25. ARM64 QEMU KVM'de iki derleyici 26/26,
+  RFC 7748 1.000. tur `684cf59ba83309552800ef566f2f4d3c1c3887c49360e3875f2eb94d99532c51`.
+  x86 TCG uzun turunun ilk 420 sn denemeleri süre sınırına ulaştı.
+  `calistir_stdlib_check` geçti.
+- X25519 eğri sabitini bir artıran sabotaj iki derleyicide yedi
+  karşılaştırmayı düşürdü. Öz LLVM karşılaştırma-ifşa farkı C36-007.
+  Kayıtlar `build/dalga36/kripto-13-ed-son-*.log`,
+  `build/dalga36/kripto-13-arm-tam-*.log` ve `build/dalga36/kripto-13-sab-*.log`.
