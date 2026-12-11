@@ -5613,7 +5613,10 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                         fputs("  call void asm sideeffect \"csdb\", \"\"()\n",
                               g->out);
                     } else {
-                        fputs("  call void @llvm.x86.sse2.lfence()\n", g->out);
+                        /* [D-947] C36-004: intrinsic `llvm.x86.sse2.lfence` SSE2 hedef özelliği ister;
+                         * bare-metal çekirdek `-mgeneral-regs-only` ile derlenince "Cannot select" (ölçüldü,
+                         * Clang 18). LFENCE SSE yazmacı kullanmaz → satır içi asm (ARM `csdb` ile aynı biçim). */
+                        fputs("  call void asm sideeffect \"lfence\", \"~{memory}\"()\n", g->out);
                     }
                     return inner;
                 }
@@ -10676,9 +10679,7 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
      * TUTMADI ve declare ARM64 ciktisina SIZMAYA DEVAM ETTI.
      * ⚠ BU TUZAK D-468'DE ZATEN KAYITLIYDI ve ayni oturumda IKINCI KEZ isirdi
      * -- yazili olmasi uygulamaya yetmiyor. Kapi yine yakaladi. */
-    if (strcmp(llvm_hedef_mimari(), "arm64") != 0) {
-        fputs("declare void @llvm.x86.sse2.lfence()\n", out);
-    }
+    /* [D-947] x86 bariyeri artık satır içi asm (intrinsic declare'i gereksiz). */
     {
         static const char *ie[] = { "i8", "i16", "i32", "i64" };
         static const char *fe[] = { "float", "double" };

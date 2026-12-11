@@ -1,0 +1,18 @@
+// [D-948] C36-001: aynı ad iki kardeş blokta AYNI tiple bağlanınca (`değişken t: Kap` iki kez) self T014 muafiyetinde
+// adı BELİRSİZ sayıyordu (tip DÜĞÜMLERİ indeksle karşılaştırılıyordu) → iç içe alana boş dizi ataması
+// `t.ic.xs = []` sahte T014 alıyordu (C OK). POZİTİF: aynı tip iki bağlama. (Belirsiz-bağlama NEGATİFİ D-421'in kendi
+// fikstüründe; skaler alana `[]` şeklinde C ayrıca T001 verir ve self'te o eşlik eden tanı bilinen bir eksik — buraya konmadı.)
+yapı Ic { genel xs: Dizi<tam32>; genel n: tam32; }
+yapı Kap { genel ic: Ic; }
+işlev yap() -> Kap { ver Kap { ic: Ic { xs: [1], n: 0 } }; }
+işlev f(k: tam32) -> tam32 {
+    eğer k > 0 {
+        değişken t: Kap = yap();
+        t.ic.xs = [];
+        ver dizi_boyut(t.ic.xs);
+    }
+    değişken t: Kap = yap();
+    t.ic.xs = [];
+    ver dizi_boyut(t.ic.xs) + 1;
+}
+işlev main() -> tam32 { ver f(1); }

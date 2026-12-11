@@ -1,0 +1,38 @@
+// [D-946] C36-007: sabitsüre operandlı karşılaştırma / `ve` / `veya` / `değil` sonucu da GİZLİDİR (C taint_yay):
+// sonuç `sabitsüre<mantıksal>`. Self eskiden bunları gizli saymıyordu → gizli dallanma (CT001) ve gizliliği örtük
+// düşürme (CT003) sessizce geçiyor, `ifşa(x == y)` ise sahte CT007 alıyordu. Gizli skrutinili `eşleş` (CT001) de
+// self'te hiç sorulmuyordu. NEGATİF: her şekil ayrı işlevde. POZİTİF: ifşa ile açıkça düşürme ve gizli bağlama.
+işlev dal(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    eğer x == y { ver 0; }
+    ver 1;
+}
+işlev dongu(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    iken x < y { ver 0; }
+    ver 1;
+}
+işlev sizinti(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    değişken b: mantıksal = x == y;
+    ver 0;
+}
+işlev degil_sizinti(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    değişken b: mantıksal = değil (x == y);
+    ver 0;
+}
+işlev bagla_dal(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    değişken b: sabitsüre<mantıksal> = x == y ve y == x;
+    eğer b { ver 0; }
+    ver 1;
+}
+işlev esles_gizli(x: sabitsüre<dtam8>) -> tam32 {
+    eşleş x { _ => { ver 0; } }
+}
+işlev dogru_kullanim(x: sabitsüre<dtam8>, y: sabitsüre<dtam8>) -> tam32 {
+    değişken b: sabitsüre<mantıksal> = değil (x == y);
+    değişken c: mantıksal = ifşa(x < y);
+    eğer ifşa(x == y ve b) { ver 0; }
+    eğer c { ver 1; }
+    eşleş ifşa(x) { _ => { ver 2; } }
+}
+işlev main() -> tam32 {
+    ver dogru_kullanim(sabitsüre_olustur(8 olarak dtam8), sabitsüre_olustur(9 olarak dtam8));
+}
