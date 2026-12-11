@@ -9,3 +9,12 @@ kabuk ve Python alt süreçlerinde aynı başlatıcıyı kullanıyor. Başlatıc
 açılışın mimarisini, hızlandırıcısını, makinesini ve CPU modelini kaydediyor.
 Spark üzerinde iki gerçek QMP açılışı doğrulandı: ARM `virt,gic-version=3`
 ve KVM, x86 `q35` ve TCG. Her iki QMP oturumu `quit` ile rc=0 döndü.
+
+## 2 — Spark regresyonu ve seçim birim testleri
+
+`calistir_qemu_smoke` ve `calistir_ring3_page_test_x86` geçti. Günlükler
+ARM KVM ve x86 TCG seçimini doğruladı. Birim testinde iki yerli mimari,
+çapraz mimari, KVM erişim reddi ve Linux dışı konak sınandı.
+Mutasyonlarda mimari karşılaştırması, aygıt erişimi ve TCG zorlaması ayrı
+ayrı kaldırıldı. Her değişiklik beklenen testi rc=1 ile kırdı. Tam takımın
+taban karşılaştırması 15. bölümün doğrulamasına bağlı.

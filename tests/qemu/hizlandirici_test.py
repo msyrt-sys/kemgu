@@ -1,0 +1,50 @@
+"""Sağlanan konak ve aygıt erişimi ile hızlandırıcı seçimini sınar."""
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import hizlandirici as h
+
+
+class HizlandiriciTest(unittest.TestCase):
+    def setUp(self):
+        temiz = patch.dict(h.os.environ, {"KEMGU_HIZLANDIRICI": "auto"})
+        temiz.start()
+        self.addCleanup(temiz.stop)
+
+    def sec(self, konak, konuk, erisim, sistem="Linux"):
+        def access(yol, kip):
+            self.assertEqual(Path(yol), Path("/sahte/dev/kvm"))
+            self.assertEqual(kip, h.os.R_OK | h.os.W_OK)
+            return erisim
+
+        return h.sec(konuk, uname=lambda: SimpleNamespace(machine=konak, system=sistem),
+                     kvm="/sahte/dev/kvm", access=access)
+
+    def test_mimari_ve_aygit(self):
+        self.assertEqual(self.sec("aarch64", "aarch64", True), "kvm")
+        self.assertEqual(self.sec("AMD64", "x86_64", True), "kvm")
+        self.assertEqual(self.sec("aarch64", "x86_64", True), "tcg")
+        self.assertEqual(self.sec("x86_64", "x86_64", False), "tcg")
+        self.assertEqual(self.sec("aarch64", "aarch64", True, "Darwin"), "tcg")
+
+    def test_tcg_zorlama(self):
+        with patch.dict(h.os.environ, {"KEMGU_HIZLANDIRICI": "tcg"}):
+            self.assertEqual(self.sec("x86_64", "x86_64", True), "tcg")
+
+    def test_secenekler_ve_sabit_matriks(self):
+        def sec(_konuk, istek):
+            return "tcg" if istek == "tcg" else "kvm"
+
+        with patch.object(h, "sec", sec):
+            self.assertEqual(h.ayarla("x86_64", ["-accel", "tcg,thread=multi", "-M", "q35"]),
+                             ("kvm", ["-cpu", "host", "-accel", "kvm", "-M", "q35"]))
+            self.assertEqual(h.ayarla("x86_64", ["-qtest", "stdio"])[0], "tcg")
+            self.assertEqual(h.ayarla("x86_64", ["-cpu", "max,rdseed=off"])[0], "tcg")
+            self.assertEqual(h.ayarla("aarch64", ["-M", "virt", "-cpu", "cortex-a72"])[0], "tcg")
+            self.assertEqual(h.ayarla("x86_64", ["-cpu", "qemu64"])[1][-2:], ["-cpu", "qemu64"])
+
+
+if __name__ == "__main__":
+    unittest.main()
