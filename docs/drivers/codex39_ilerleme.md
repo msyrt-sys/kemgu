@@ -112,3 +112,14 @@ yardımcısını giriş noktası olan bir program gibi bağlamaya çalıştı. Y
 `tls_bulanik.kem` adını aldı. 10.000 girdiyi içeren çağrı `tls_kripto_test.kem`
 içinde çalışmaya devam ediyor. Köprü 225 testi geçti. Yarım kalan koşumun
 geçici dizinleri `build/dalga39_kesinti_tanilari/ara15/` altında saklandı.
+
+Tekrar 34 dk 19 sn sürdü. 240 kapının 239’u geçti. Tek kırmızı
+`calistir_bm_x86_acilis_suresi` idi. Öz derleyici ölçümünün ilk konak
+medyanı 755,7 ms, 1202 sn sonunda 14 başka QEMU ile yapılan tekrarın
+medyanı 902,7 ms oldu. Eşik 650 ms idi. Günlük
+`build/dalga39_ara_15_tekrar.log`, rapor `build/dalga39_ara_15_rapor.txt`.
+İki tanı dizini arşivlendikten sonra disk denetimi sıfır kalıntı bildirdi.
+
+Açılış kapısı üç tekil tekrarda da geçti. C/öz derleyici konak
+medyanları sırasıyla 632,5/571,4, 393,7/513,0, 410,8/510,4 ms. Günlükler
+`build/dalga39_ara15_acilis_{1,2,3}.log`.
