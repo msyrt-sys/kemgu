@@ -36,3 +36,5 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 ## Ara tam takım 5
 
 İlk yerel `make -k -j10 --output-sync=target test_tumu_olcum` koşumu 20 dk 26 sn sürdü. 241 kapı ölçüldü, çıkış 2. Tek kırmızı `calistir_kapi_yuzey` idi. Yeni kripto duman testi mevcut tam takım köprüsüne bağlandı ve üretilen yüzey haritası yenilendi. Yüzey ve hedefli duman kapısı geçti. İlk günlük `build/dalga39_ara_5.log`, rapor `build/dalga39_ara_5_ilk_rapor.txt`. Düzeltilmiş takım yeniden çalışıyor.
+
+İkinci koşumda yüzey kapısı geçti, `calistir_kapi_secici` ise üretilen ikinci haritayı bayat buldu. `python3 tools/kapi/kapi_haritasi.py --yaz` sonrasında her iki kapı birlikte geçti. Bilinen hata nedeniyle ikinci koşum SIGINT ile sonlandırıldı (rc=130, günlük `build/dalga39_ara_5_tekrar.log`). İki haritanın güncel olduğu ağaçta ara tam takım yeniden başlatıldı.
