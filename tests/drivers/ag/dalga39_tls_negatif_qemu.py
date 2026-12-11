@@ -80,6 +80,7 @@ def main():
                     ("finished",4,"TLS Finished doğrulanamadı"),
                     ("ileti",4,"TLS beklenmeyen el sıkışması iletisi"),
                     ("sira",4,"AES-GCM etiket doğrulanamadı"),
+                    ("baslik",4,"TLS kayıt sürümü geçersiz"),
                 ]
                 for kip, rc, bek in kipler:
                     s.kip=kip

@@ -86,3 +86,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - `goster --metin` ve `goster --html` UTF-8 metni mevcut pencere sistemiyle görüntüler. HTML kipinde etiketler, yorumlar ve öznitelikler ayıklanır. Dosya sınırı 64 KiB.
 - C ve öz derleyiciyle gerçek HTTPS üzerinden indirilen 45 baytlık metin ve 87 baytlık HTML, QEMU ekranında aynı pencere gövdesini üretti. Dosyalar FAT32'de konak verisiyle eşleşti.
 - Mutasyonda HTML ayıklaması kapatıldı. Ekran gövdelerinin birebir eşitliği bozuldu.
+
+## 13 — Bozuk TLS el sıkışma girdileri
+
+- Tohum 3913 ile üretilen 10.000 bozuk sunucu iletisi x86_64 ve ARM64 QEMU'da iki derleyicide paniksiz reddedildi. Varyantlar ServerHello, EncryptedExtensions, sertifika listesi ve kesik girdileri kapsar.
+- TCP kâhininde yanlış kayıt sürümü açık Türkçe hata, fatal illegal_parameter uyarısı ve TCP kapanışı üretti. Bu tel kapısı önceki bozuk el sıkışma uçuşlarını yeniden sınadı.
+- Kayıt başlığının ikinci sürüm baytı mutasyonda denetlenmedi. Sunucu beklediği uyarıyı alamadı ve konuk zaman aşımıyla çıktı.

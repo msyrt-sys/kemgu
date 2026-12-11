@@ -45,7 +45,7 @@ işlev main() -> tam32 {
                                stderr=subprocess.STDOUT, timeout=120)
         if sonuc.returncode != beklenen or b"Y" not in sonuc.stdout.splitlines():
             raise RuntimeError((mimari, derleyici, sonuc.returncode, sonuc.stdout))
-    print(f"Kripto QEMU {mimari} {derleyici}: AES-GCM, RSA, SHA-384, DER ve X.509 geçti")
+    print(f"Kripto QEMU {mimari} {derleyici}: AES-GCM, RSA, SHA-384, DER, X.509 ve 10.000 hatalı TLS iletisi geçti")
 
 
 if __name__ == "__main__":

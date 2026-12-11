@@ -115,6 +115,12 @@ class TLSKahin(socketserver.StreamRequestHandler):
         k=x25519.X25519PrivateKey.generate()
         yay=k.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
         sh=mesaj(sid,bytes(range(32)),ext+uzanti(51,b"\x00\x1d"+vektor(yay,2)))
+        if kip=="baslik":
+            self.wfile.write(b"\x16\x03\x01"+vektor(sh,2))
+            assert self.rfile.read(7)==record(21,b"\x02\x2f")
+            assert self.rfile.read(1)==b""
+            self.server.olculen.append(kip)
+            return
         self.wfile.write(record(22,sh))
         tr=ch+sh
         early=extract(bytes(32),bytes(32))

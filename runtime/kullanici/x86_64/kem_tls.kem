@@ -91,6 +91,9 @@ işlev ktls_kayit_al(s: &değişken KtlsOturum,sifreli: mantıksal,son: tam64) -
     iken doğru {
         değişken h: Dizi<dtam8> = [];
         eşleş ktls_tam_al(s,5,son) { hata(e) => { ver hata(e); } tamam(v) => { h=v; } }
+        eğer h[1]!=3 veya h[2]!=3 {
+            s.uyari=47; ver hata("TLS kayıt sürümü geçersiz");
+        }
         değişken t: tam32=h[0] olarak tam32;
         değişken n: tam32=((h[3] olarak tam32)<<8)|(h[4] olarak tam32);
         eğer n>TLS_KAYIT_AZAMI veya (t!=23 ve n>TLS_DUZ_AZAMI) {

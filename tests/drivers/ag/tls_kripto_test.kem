@@ -1,3 +1,4 @@
+kullan tests::drivers::ag::tls_bulanik_test::{ tls_bulanik_sina };
 // Tam takımın iki derleyicide çalışan TLS kripto duman kapısı.
 // Daha geniş OpenSSL/Python korpusları Makefile.drivers ile çalıştırılır.
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
@@ -106,6 +107,8 @@ işlev tls_test_kayit(takim: tam32,beklenen: metin) -> mantıksal {
     ver doğru;
 }
 işlev main() -> tam32 {
+    değişken bulanik: tam32=tls_bulanik_sina();
+    eğer bulanik!=0 { ver 20+bulanik; }
     eğer değil tls_test_aes() { ver 1; }
     eşleş der_dogrula(tls_test_hex("04810142")) { hata(e) => {} tamam(x) => { ver 2; } }
     değişken bos: Dizi<sabitsüre<dtam8>> = [];
