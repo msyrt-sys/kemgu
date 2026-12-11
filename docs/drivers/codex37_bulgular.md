@@ -7,3 +7,9 @@ C derleyicisinin ürettiği IR, `sabitsüre<dtam32>` sözcüklerini `sabitsüre<
 ## C37-002. Öz derleyicide mpint uzunluğu kaydırma genişliği
 
 `ssh_mpint_kodla` içinde `g: tam32` ve `k: [24,16,8,0]` için `dizi_ekle(sonuc,sabitsüre_olustur(((g>>k)&255) olarak dtam8))` ifadesi C ile tamamlandı ve özde `PANIK: kaydirma miktari gecersiz`, çıkış 134 üretti. Öz IR dalında `ashr i8` ve 8'e karşı kaydırma sınırı görüldü. X25519 mpint uzunluğu en çok 33 olduğundan ilk üç uzunluk baytı doğrudan sıfır yazılıyor. Düzeltilen biçimle iki derleyicide KDF kapısı ve Paramiko QEMU el sıkışması geçti. Bağlamdan ayrılan küçük deneme iki derleyicide de sıfır döndü.
+
+## C37-003. Öz derleyicide AES sayacı taşıması
+
+Paramiko, öz derleyicinin ürettiği QEMU konuğunun ilk AES-CTR hizmet paketini `Mismatched MAC` ile reddetti. Kâhin ve konuk E anahtarının SHA-256 özeti ve konuktaki açık paket için bağımsız Python HMAC aynıydı. Sayaç artışında her bayttan 32 bite genişletilen değer `255` ile maskelenince şifreli paket kabul edildi. Yüksek biti bir olan sayaç baytı ve `ff` devri, iki derleyicide çalışan vektöre eklendi.
+
+OpenSSH 9.6 kimlik doğrulamadan önce istemciden gelen yeni KEXINIT'e `UNIMPLEMENTED` verdi. İkinci anahtar alışverişi testi bu nedenle ön doğrulama evresinde yeniden anahtarlamayı destekleyen Paramiko ile koşuldu.

@@ -1,0 +1,47 @@
+kullan drivers::ag::ssh::{ ssh_paket_hizali, ssh_aralik };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle };
+kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_kur, ssh_sifrele, ssh_sifre_bas, ssh_sifre_yuk, ssh_sifre_sil };
+
+işlev ssh_test_es(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+
+işlev ssh_test_coz(s: SshSifre, sira: tam64, c: Dizi<dtam8>, n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken bas: Dizi<dtam8> =ssh_aralik(c,0,n);
+    ver ssh_sifre_yuk(s,sira,bas,ssh_sifre_bas(s,sira,bas),ssh_aralik(c,n,dizi_boyut(c)-n));
+}
+
+// Python cryptography ChaCha20, Poly1305, AES-CTR ve Python hmac.digest ile hesaplandı.
+işlev main() -> tam32 {
+    değişken sira: tam64=4275835444;
+    değişken k: Dizi<sabitsüre<dtam8>> =ssh_gizle([0 olarak dtam8,1 olarak dtam8,2 olarak dtam8,3 olarak dtam8,4 olarak dtam8,5 olarak dtam8,6 olarak dtam8,7 olarak dtam8,8 olarak dtam8,9 olarak dtam8,10 olarak dtam8,11 olarak dtam8,12 olarak dtam8,13 olarak dtam8,14 olarak dtam8,15 olarak dtam8,16 olarak dtam8,17 olarak dtam8,18 olarak dtam8,19 olarak dtam8,20 olarak dtam8,21 olarak dtam8,22 olarak dtam8,23 olarak dtam8,24 olarak dtam8,25 olarak dtam8,26 olarak dtam8,27 olarak dtam8,28 olarak dtam8,29 olarak dtam8,30 olarak dtam8,31 olarak dtam8,32 olarak dtam8,33 olarak dtam8,34 olarak dtam8,35 olarak dtam8,36 olarak dtam8,37 olarak dtam8,38 olarak dtam8,39 olarak dtam8,40 olarak dtam8,41 olarak dtam8,42 olarak dtam8,43 olarak dtam8,44 olarak dtam8,45 olarak dtam8,46 olarak dtam8,47 olarak dtam8,48 olarak dtam8,49 olarak dtam8,50 olarak dtam8,51 olarak dtam8,52 olarak dtam8,53 olarak dtam8,54 olarak dtam8,55 olarak dtam8,56 olarak dtam8,57 olarak dtam8,58 olarak dtam8,59 olarak dtam8,60 olarak dtam8,61 olarak dtam8,62 olarak dtam8,63 olarak dtam8]);
+    değişken a: Dizi<sabitsüre<dtam8>> =ssh_gizle([0 olarak dtam8,1 olarak dtam8,2 olarak dtam8,3 olarak dtam8,4 olarak dtam8,5 olarak dtam8,6 olarak dtam8,7 olarak dtam8,8 olarak dtam8,9 olarak dtam8,10 olarak dtam8,11 olarak dtam8,12 olarak dtam8,13 olarak dtam8,14 olarak dtam8,15 olarak dtam8]);
+    değişken v: Dizi<dtam8> =[48 olarak dtam8,49 olarak dtam8,50 olarak dtam8,51 olarak dtam8,52 olarak dtam8,53 olarak dtam8,54 olarak dtam8,55 olarak dtam8,56 olarak dtam8,57 olarak dtam8,58 olarak dtam8,59 olarak dtam8,60 olarak dtam8,61 olarak dtam8,128 olarak dtam8,255 olarak dtam8];
+    değişken m: Dizi<sabitsüre<dtam8>> =ssh_gizle([0 olarak dtam8,1 olarak dtam8,2 olarak dtam8,3 olarak dtam8,4 olarak dtam8,5 olarak dtam8,6 olarak dtam8,7 olarak dtam8,8 olarak dtam8,9 olarak dtam8,10 olarak dtam8,11 olarak dtam8,12 olarak dtam8,13 olarak dtam8,14 olarak dtam8,15 olarak dtam8,16 olarak dtam8,17 olarak dtam8,18 olarak dtam8,19 olarak dtam8,20 olarak dtam8,21 olarak dtam8,22 olarak dtam8,23 olarak dtam8,24 olarak dtam8,25 olarak dtam8,26 olarak dtam8,27 olarak dtam8,28 olarak dtam8,29 olarak dtam8,30 olarak dtam8,31 olarak dtam8]);
+    değişken yuk: Dizi<dtam8> =[2 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,4 olarak dtam8,66 olarak dtam8,67 olarak dtam8,68 olarak dtam8,69 olarak dtam8];
+    değişken dolgu: Dizi<dtam8> =[0 olarak dtam8,1 olarak dtam8,2 olarak dtam8,3 olarak dtam8,4 olarak dtam8,5 olarak dtam8,6 olarak dtam8,7 olarak dtam8,8 olarak dtam8,9 olarak dtam8,10 olarak dtam8,11 olarak dtam8,12 olarak dtam8,13 olarak dtam8,14 olarak dtam8,15 olarak dtam8,16 olarak dtam8,17 olarak dtam8,18 olarak dtam8,19 olarak dtam8];
+    değişken p1: Dizi<dtam8> =ssh_paket_hizali(yuk,dolgu,8,4);
+    değişken p2: Dizi<dtam8> =ssh_paket_hizali(yuk,dolgu,16,0);
+    değişken c1: Dizi<dtam8> =[118 olarak dtam8,243 olarak dtam8,65 olarak dtam8,241 olarak dtam8,103 olarak dtam8,164 olarak dtam8,102 olarak dtam8,187 olarak dtam8,5 olarak dtam8,41 olarak dtam8,113 olarak dtam8,132 olarak dtam8,119 olarak dtam8,33 olarak dtam8,49 olarak dtam8,166 olarak dtam8,147 olarak dtam8,135 olarak dtam8,197 olarak dtam8,218 olarak dtam8,65 olarak dtam8,39 olarak dtam8,204 olarak dtam8,222 olarak dtam8,97 olarak dtam8,149 olarak dtam8,186 olarak dtam8,18 olarak dtam8,38 olarak dtam8,239 olarak dtam8,167 olarak dtam8,84 olarak dtam8,169 olarak dtam8,200 olarak dtam8,89 olarak dtam8,87 olarak dtam8];
+    değişken c2: Dizi<dtam8> =[192 olarak dtam8,165 olarak dtam8,26 olarak dtam8,0 olarak dtam8,74 olarak dtam8,13 olarak dtam8,204 olarak dtam8,119 olarak dtam8,34 olarak dtam8,16 olarak dtam8,100 olarak dtam8,182 olarak dtam8,19 olarak dtam8,248 olarak dtam8,35 olarak dtam8,231 olarak dtam8,170 olarak dtam8,78 olarak dtam8,245 olarak dtam8,187 olarak dtam8,228 olarak dtam8,13 olarak dtam8,128 olarak dtam8,151 olarak dtam8,69 olarak dtam8,118 olarak dtam8,132 olarak dtam8,27 olarak dtam8,33 olarak dtam8,186 olarak dtam8,247 olarak dtam8,97 olarak dtam8,47 olarak dtam8,198 olarak dtam8,190 olarak dtam8,54 olarak dtam8,45 olarak dtam8,7 olarak dtam8,208 olarak dtam8,196 olarak dtam8,208 olarak dtam8,188 olarak dtam8,232 olarak dtam8,222 olarak dtam8,212 olarak dtam8,118 olarak dtam8,10 olarak dtam8,82 olarak dtam8,253 olarak dtam8,221 olarak dtam8,144 olarak dtam8,106 olarak dtam8,103 olarak dtam8,212 olarak dtam8,137 olarak dtam8,31 olarak dtam8,60 olarak dtam8,52 olarak dtam8,130 olarak dtam8,53 olarak dtam8,187 olarak dtam8,72 olarak dtam8,113 olarak dtam8,122 olarak dtam8];
+    değişken c3: Dizi<dtam8> =[175 olarak dtam8,9 olarak dtam8,115 olarak dtam8,203 olarak dtam8,184 olarak dtam8,21 olarak dtam8,39 olarak dtam8,185 olarak dtam8,184 olarak dtam8,35 olarak dtam8,179 olarak dtam8,15 olarak dtam8,222 olarak dtam8,64 olarak dtam8,125 olarak dtam8,204 olarak dtam8,246 olarak dtam8,46 olarak dtam8,240 olarak dtam8,48 olarak dtam8,243 olarak dtam8,202 olarak dtam8,167 olarak dtam8,163 olarak dtam8,184 olarak dtam8,37 olarak dtam8,180 olarak dtam8,239 olarak dtam8,175 olarak dtam8,222 olarak dtam8,45 olarak dtam8,107 olarak dtam8,102 olarak dtam8,32 olarak dtam8,249 olarak dtam8,183 olarak dtam8,124 olarak dtam8,84 olarak dtam8,116 olarak dtam8,53 olarak dtam8,159 olarak dtam8,53 olarak dtam8,213 olarak dtam8,143 olarak dtam8,38 olarak dtam8,130 olarak dtam8,156 olarak dtam8,63 olarak dtam8,208 olarak dtam8,26 olarak dtam8,153 olarak dtam8,127 olarak dtam8,97 olarak dtam8,123 olarak dtam8,215 olarak dtam8,121 olarak dtam8,237 olarak dtam8,100 olarak dtam8,55 olarak dtam8,229 olarak dtam8,133 olarak dtam8,126 olarak dtam8,214 olarak dtam8,47 olarak dtam8];
+    değişken chacha: SshSifre=ssh_sifre_kur(1,k,m,m);
+    eğer değil ssh_test_es(ssh_sifrele(chacha,sira,p1),c1) { ver 1; }
+    eşleş ssh_test_coz(chacha,sira,c1,4) { hata(e)=>{ver 2;} tamam(x)=>{eğer değil ssh_test_es(x,yuk) {ver 3;}} }
+    c1[dizi_boyut(c1)-1]=c1[dizi_boyut(c1)-1]^(1 olarak dtam8);
+    eşleş ssh_test_coz(chacha,sira,c1,4) { hata(e)=>{} tamam(x)=>{ver 4;} }
+
+    değişken giden: SshSifre=ssh_sifre_kur(2,a,ssh_gizle(v),m);
+    değişken gelen: SshSifre=ssh_sifre_kur(2,a,ssh_gizle(v),m);
+    eğer değil ssh_test_es(ssh_sifrele(giden,sira,p2),c2) { ver 5; }
+    eğer değil ssh_test_es(ssh_sifrele(giden,sira+1,p2),c3) { ver 6; }
+    eşleş ssh_test_coz(gelen,sira,c2,16) { hata(e)=>{ver 7;} tamam(x)=>{eğer değil ssh_test_es(x,yuk) {ver 8;}} }
+    eşleş ssh_test_coz(gelen,sira+1,c3,16) { hata(e)=>{ver 9;} tamam(x)=>{eğer değil ssh_test_es(x,yuk) {ver 10;}} }
+    ssh_sifre_sil(&değişken chacha);
+    ssh_sifre_sil(&değişken giden);
+    ssh_sifre_sil(&değişken gelen);
+    ver 0;
+}

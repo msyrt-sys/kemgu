@@ -1,0 +1,216 @@
+// RFC 4253 ve OpenSSH ChaCha20-Poly1305 paket koruması.
+kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, ssh_aralik, ssh_dort_oku, ssh_paket_yuku_hizali };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
+kullan drivers::blok::aes_xts::{ aes_anahtar, aes_blok };
+kullan drivers::ortak::bayt::{ oku_u8 };
+kullan stdlib::kripto::karma::{ hmac_sha256 };
+kullan stdlib::kripto::sifre::{ chacha20_blok, chacha20_akis, poly1305_etiket, poly1305_esit, sifre_le32 };
+
+genel yapı SshSifre {
+    genel kip: tam32;
+    ana: Dizi<sabitsüre<dtam32>>;
+    bas: Dizi<sabitsüre<dtam32>>;
+    iv: Dizi<sabitsüre<dtam8>>;
+    hmac: Dizi<sabitsüre<dtam8>>;
+    aes: Dizi<dtam32>;
+}
+
+işlev ssh_sifre_bayt(n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    ver b;
+}
+işlev ssh_sifre_sozcuk(n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken b: Dizi<sabitsüre<dtam32>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
+    ver b;
+}
+işlev ssh_sifre_le(b: Dizi<sabitsüre<dtam8>>, bas: tam32, adet: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(adet);
+    değişken i: tam32=0;
+    iken i<adet { dizi_ekle(d,sifre_le32(b,bas+4*i)); i=i+1; }
+    ver d;
+}
+
+genel işlev ssh_sifre_bos() -> SshSifre {
+    değişken w: Dizi<sabitsüre<dtam32>> =[];
+    değişken b: Dizi<sabitsüre<dtam8>> =[];
+    değişken a: Dizi<dtam32> =[];
+    ver SshSifre {kip:0,ana:w,bas:w,iv:b,hmac:b,aes:a};
+}
+
+genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
+        iv: Dizi<sabitsüre<dtam8>>, hmac: Dizi<sabitsüre<dtam8>>) -> SshSifre {
+    değişken durum: SshSifre=ssh_sifre_bos();
+    eğer kip==1 ve dizi_boyut(anahtar)==64 {
+        durum.kip=1;
+        durum.ana=ssh_sifre_le(anahtar,0,8);
+        durum.bas=ssh_sifre_le(anahtar,32,8);
+    } değilse eğer kip==2 ve dizi_boyut(anahtar)==16 ve dizi_boyut(iv)==16 ve dizi_boyut(hmac)==32 {
+        durum.kip=2;
+        // AES çekirdeği sabit iş akışlıdır, ancak sözcük arayüzü sabitsüre sarmalı taşımaz.
+        değişken gecici: Dizi<dtam8> =ssh_ifsa_bayt(anahtar);
+        durum.aes=aes_anahtar(gecici,0);
+        değişken i: tam32=0;
+        iken i<16 { gecici[i]=0 olarak dtam8; i=i+1; }
+        durum.iv=ssh_sifre_bayt(16);
+        durum.hmac=ssh_sifre_bayt(32);
+        i=0;
+        iken i<16 { durum.iv[i]=iv[i]; i=i+1; }
+        i=0;
+        iken i<32 { durum.hmac[i]=hmac[i]; i=i+1; }
+    }
+    ver durum;
+}
+
+işlev ssh_sifre_sozcuk_sifirla(b: Dizi<sabitsüre<dtam32>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
+}
+genel işlev ssh_sifre_sil(s: &değişken SshSifre) {
+    ssh_sifre_sozcuk_sifirla(s.ana);
+    ssh_sifre_sozcuk_sifirla(s.bas);
+    ssh_gizli_sifirla(s.iv);
+    ssh_gizli_sifirla(s.hmac);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(s.aes) { s.aes[i]=0 olarak dtam32; i=i+1; }
+    s.kip=0;
+}
+
+işlev ssh_nonce(sira: tam64) -> Dizi<sabitsüre<dtam32>> {
+    değişken a: tam64=((sira&255)<<24)|((sira&65280)<<8)|((sira>>8)&65280)|((sira>>24)&255);
+    değişken z: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32);
+    ver [z,z,sabitsüre_olustur(a olarak dtam32)];
+}
+
+işlev ssh_chacha_parca(k: Dizi<sabitsüre<dtam32>>, sira: tam64, sayac: dtam32, b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken d: Dizi<sabitsüre<dtam8>> =ssh_sifre_bayt(dizi_boyut(b));
+    chacha20_akis(k,ssh_nonce(sira),sayac,ssh_gizle(b),d);
+    ver ssh_ifsa_bayt(d);
+}
+
+işlev ssh_chacha_etiket(s: SshSifre, sira: tam64, b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam32>> {
+    değişken tek: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(16);
+    chacha20_blok(s.ana,0,ssh_nonce(sira),tek);
+    değişken etiket: Dizi<sabitsüre<dtam32>> =poly1305_etiket(tek,ssh_gizle(b));
+    ssh_sifre_sozcuk_sifirla(tek);
+    ver etiket;
+}
+
+işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken n: tam32=dizi_boyut(b);
+    değişken d: Dizi<dtam8> =dizi_olustur(n);
+    değişken w: Dizi<dtam32> =[0,0,0,0];
+    değişken i: tam32=0;
+    iken i<n {
+        değişken j: tam32=0;
+        iken j<4 { w[j]=ifşa(sifre_le32(s.iv,j*4)); j=j+1; }
+        aes_blok(s.aes,w,yanlış);
+        // RFC 4344 kipinde sayaç 128 bit büyük uçlu olarak artar.
+        değişken tasima: sabitsüre<dtam32> =sabitsüre_olustur(1 olarak dtam32);
+        j=15;
+        iken j>=0 {
+            değişken bayt: sabitsüre<dtam32> =(s.iv[j] olarak sabitsüre<dtam32>)&sabitsüre_olustur(255 olarak dtam32);
+            değişken v: sabitsüre<dtam32> =bayt+tasima;
+            s.iv[j]=v olarak sabitsüre<dtam8>;
+            tasima=v>>8;
+            j=j-1;
+        }
+        j=0;
+        iken j<16 {
+            değişken a: dtam32=(w[j/4]>>(8*(j%4)))&255;
+            dizi_ekle(d,(a olarak dtam8)^b[i+j]);
+            j=j+1;
+        }
+        i=i+16;
+    }
+    ver d;
+}
+
+işlev ssh_hmac(s: SshSifre, sira: tam64, acik: Dizi<dtam8>) -> Dizi<sabitsüre<dtam32>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(dizi_boyut(acik)+4);
+    değişken k: tam32=24;
+    iken k>=0 {
+        değişken x: tam64=(sira>>k)&255;
+        dizi_ekle(b,sabitsüre_olustur((x olarak tam32) olarak dtam8));
+        k=k-8;
+    }
+    için x: acik { dizi_ekle(b,sabitsüre_olustur(x)); }
+    ver hmac_sha256(s.hmac,32,b,dizi_boyut(b));
+}
+
+işlev ssh_sifre_ekle(b: Dizi<dtam8>, t: Dizi<sabitsüre<dtam32>>, kucuk: mantıksal) {
+    için w: t {
+        değişken j: tam32=0;
+        iken j<4 {
+            değişken k: tam32=8*j;
+            eğer değil kucuk { k=24-k; }
+            değişken a: sabitsüre<dtam32> =w>>k;
+            dizi_ekle(b,ifşa(a) olarak dtam8);
+            j=j+1;
+        }
+    }
+}
+
+genel işlev ssh_sifrele(s: SshSifre, sira: tam64, acik: Dizi<dtam8>) -> Dizi<dtam8> {
+    eğer s.kip==0 { ver acik; }
+    değişken n: tam32=dizi_boyut(acik);
+    değişken cikti: Dizi<dtam8> =[];
+    eğer n<12 veya n>SSH_PAKET_SINIR+4 { ver cikti; }
+    eğer s.kip==1 ve (n-4)%8==0 {
+        cikti=ssh_chacha_parca(s.bas,sira,0,ssh_aralik(acik,0,4));
+        için x: ssh_chacha_parca(s.ana,sira,1,ssh_aralik(acik,4,n-4)) { dizi_ekle(cikti,x); }
+        ssh_sifre_ekle(cikti,ssh_chacha_etiket(s,sira,cikti),doğru);
+    } değilse eğer s.kip==2 ve n%16==0 {
+        cikti=ssh_aes_akis(s,acik);
+        ssh_sifre_ekle(cikti,ssh_hmac(s,sira,acik),yanlış);
+    }
+    ver cikti;
+}
+
+genel işlev ssh_sifre_bas(s: SshSifre, sira: tam64, tel: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken n: tam32=dizi_boyut(tel);
+    eğer s.kip==0 ve n==4 { ver tel; }
+    eğer s.kip==1 ve n==4 { ver ssh_chacha_parca(s.bas,sira,0,tel); }
+    eğer s.kip==2 ve n==16 { ver ssh_aes_akis(s,tel); }
+    değişken bos: Dizi<dtam8> =[];
+    ver bos;
+}
+
+genel işlev ssh_sifre_yuk(s: SshSifre, sira: tam64, bas: Dizi<dtam8>, bas_acik: Dizi<dtam8>,
+        govde: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=ssh_dort_oku(bas_acik,0);
+    değişken g: tam32=dizi_boyut(govde);
+    eğer n<8 veya n>SSH_PAKET_SINIR { ver hata("SSH paket boyu"); }
+    değişken acik: Dizi<dtam8> =ssh_aralik(bas_acik,0,dizi_boyut(bas_acik));
+    eğer s.kip==0 ve dizi_boyut(bas_acik)==4 ve g==n {
+        için x: govde { dizi_ekle(acik,x); }
+        ver ssh_paket_yuku_hizali(acik,8,0);
+    }
+    eğer s.kip==1 ve dizi_boyut(bas)==4 ve dizi_boyut(bas_acik)==4 ve g==n+16 ve n%8==0 {
+        değişken tel: Dizi<dtam8> =ssh_aralik(bas,0,4);
+        değişken parca: Dizi<dtam8> =ssh_aralik(govde,0,n);
+        için x: parca { dizi_ekle(tel,x); }
+        değişken etiket: Dizi<sabitsüre<dtam32>> =ssh_sifre_le(ssh_gizle(ssh_aralik(govde,n,16)),0,4);
+        eğer değil ifşa(poly1305_esit(ssh_chacha_etiket(s,sira,tel),etiket)) { ver hata("SSH paket etiketi geçersiz"); }
+        için x: ssh_chacha_parca(s.ana,sira,1,parca) { dizi_ekle(acik,x); }
+        ver ssh_paket_yuku_hizali(acik,8,4);
+    }
+    eğer s.kip==2 ve dizi_boyut(bas_acik)==16 ve (n+4)%16==0 ve g==n+20 {
+        değişken kalan: tam32=n-12;
+        için x: ssh_aes_akis(s,ssh_aralik(govde,0,kalan)) { dizi_ekle(acik,x); }
+        değişken etiket: Dizi<dtam8> =[];
+        ssh_sifre_ekle(etiket,ssh_hmac(s,sira,acik),yanlış);
+        değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
+        değişken i: tam32=0;
+        iken i<32 {
+            fark=fark|sabitsüre_olustur((oku_u8(etiket,i)^oku_u8(govde,kalan+i)) olarak dtam8);
+            i=i+1;
+        }
+        eğer ifşa(fark)!=0 { ver hata("SSH paket MAC geçersiz"); }
+        ver ssh_paket_yuku_hizali(acik,16,0);
+    }
+    ver hata("SSH şifreli paket boyu");
+}

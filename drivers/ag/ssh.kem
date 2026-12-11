@@ -71,11 +71,15 @@ genel işlev ssh_dize_al(s: &değişken SshOkuyucu) -> Dizi<dtam8> {
     ver v;
 }
 genel işlev ssh_paket(yuk: Dizi<dtam8>, dolgu: Dizi<dtam8>) -> Dizi<dtam8> {
+    ver ssh_paket_hizali(yuk,dolgu,8,0);
+}
+genel işlev ssh_paket_hizali(yuk: Dizi<dtam8>, dolgu: Dizi<dtam8>, hiza: tam32, haric: tam32) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = [];
     değişken n: tam32=dizi_boyut(yuk);
-    değişken p: tam32=8-((n+5)%8);
-    eğer p<4 { p=p+8; }
-    eğer n<1 veya n>SSH_PAKET_SINIR-16 veya dizi_boyut(dolgu)<p { ver b; }
+    eğer (hiza!=8 ve hiza!=16) veya (haric!=0 ve haric!=4) veya n<1 veya n>SSH_PAKET_SINIR { ver b; }
+    değişken p: tam32=hiza-((n+5-haric)%hiza);
+    eğer p<4 { p=p+hiza; }
+    eğer n+p+1>SSH_PAKET_SINIR veya dizi_boyut(dolgu)<p { ver b; }
     ssh_dort(b,n+p+1); dizi_ekle(b,p olarak dtam8);
     için x: yuk { dizi_ekle(b,x); }
     değişken i: tam32=0;
@@ -83,8 +87,14 @@ genel işlev ssh_paket(yuk: Dizi<dtam8>, dolgu: Dizi<dtam8>) -> Dizi<dtam8> {
     ver b;
 }
 genel işlev ssh_paket_yuku(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    ver ssh_paket_yuku_hizali(b,8,0);
+}
+genel işlev ssh_paket_yuku_hizali(b: Dizi<dtam8>,hiza: tam32,haric: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken n: tam32=ssh_dort_oku(b,0);
-    eğer n<12 veya n>SSH_PAKET_SINIR veya n+4!=dizi_boyut(b) veya (n+4)%8!=0 { ver hata("SSH paket boyu"); }
+    eğer (hiza!=8 ve hiza!=16) veya (haric!=0 ve haric!=4) veya n<8
+        veya n>SSH_PAKET_SINIR veya n+4!=dizi_boyut(b) veya (n+4-haric)%hiza!=0 {
+        ver hata("SSH paket boyu");
+    }
     değişken p: tam32=oku_u8(b,4);
     eğer p<4 veya p>n-2 { ver hata("SSH paket dolgusu"); }
     eğer değil ssh_ileti_bilinen(oku_u8(b,5)) { ver hata("SSH bilinmeyen ileti türü"); }

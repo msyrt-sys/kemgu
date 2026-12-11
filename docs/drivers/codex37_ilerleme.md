@@ -16,3 +16,9 @@
 
 - C ve öz x86 QEMU konukları yerel Paramiko 2.12 ile NEWKEYS alışverişini tamamladı. Paramiko'nun desteklediği Curve25519 takma adı kullanıldı. Gerçek host anahtarının imzasında bir bit çevrilince iki konuk da bağlantıyı reddetti.
 - RFC 4253 A–F anahtarları ve ikinci özet bloğu, iki derleyicide Python SHA-256 hesabıyla eşleşti. Dalga 36 OpenSSH regresyonu, Bölüm 1 çerçevesiyle C ve öz konuklarında geçti.
+
+## 3. Şifreli aktarım ve yeniden anahtarlama
+
+- OpenSSH ChaCha20-Poly1305 paket uzunluğu ve gövde için ayrı anahtar kullanır. Paramiko ile AES-128-CTR ve HMAC-SHA256 anlaşılır. Her iki kipte doğrulanmış paketler üst katmana teslim edilir.
+- C ve öz x86 QEMU konukları OpenSSH ChaCha20-Poly1305 ile şifreli hizmet isteği ve yanıtı alışverişi yaptı. Paramiko AES-CTR'de eşiği geçici olarak sıfır yapan kopyalar, ikinci NEWKEYS alışverişinden sonra şifreli hizmeti doğruladı.
+- Bağımsız Python şifreleme ve MAC vektörleri iki derleyicide eşleşti. Gövde sayacı 1 yerine 0 olarak başlatılınca iki ikili de şifreli aktarım vektöründe 1 koduyla düştü.

@@ -1,0 +1,348 @@
+// SSH-2 anahtar değişimini doğrulayan x86 kullanıcı programı.
+kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, SshOkuyucu, ssh_metin, ssh_dize_al, ssh_dize_ekle,
+    ssh_aralik, ssh_paket, ssh_paket_yuku, ssh_dort_oku, ssh_kexinit_kip, ssh_kex_sec, SshKip, ssh_surumu_oku, ssh_paket_hizali, ssh_sira_ilerlet, ssh_dort };
+kullan drivers::ortak::bayt::{ oku_u8, imza_esit, bayt_sifir, yaz_u8 } olarak ssh_bayt;
+kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_bos, ssh_sifre_kur, ssh_sifrele, ssh_sifre_bas,
+    ssh_sifre_yuk, ssh_sifre_sil };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_ozet, ssh_mpint_kodla,
+    ssh_anahtar_turet, ssh_gizli_sifirla };
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };
+kullan stdlib::kripto::egri25519::{ x25519, ed25519_dogrula };
+kullan stdlib::kripto::sha512::{ sha512_ozet };
+
+sabit SSH_KIMLIK: metin = "SSH-2.0-KEMGU_36";
+
+işlev ssh_kopya(p: tam64, n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,sis_bayt_al(p+(i olarak tam64)) olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev ssh_hepsini_al(fd: tam64, p: tam64, n: tam32, son: tam64) -> mantıksal {
+    değişken i: tam64=0;
+    iken i<(n olarak tam64) {
+        değişken kalan: tam64=(son-sis_tik())*10;
+        eğer kalan<=0 veya sis_soket_secenek(fd,4,kalan)!=0 { ver yanlış; }
+        değişken a: tam64=sis_al(fd,p+i,(n olarak tam64)-i);
+        eğer a<=0 { ver yanlış; }
+        i=i+a;
+    }
+    ver doğru;
+}
+işlev ssh_kimlik_al(fd: tam64, p: tam64, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken say: tam32=0;
+    iken say<8 {
+        değişken b: Dizi<dtam8> = [];
+        değişken bitti: mantıksal=yanlış;
+        iken dizi_boyut(b)<254 ve değil bitti {
+            eğer değil ssh_hepsini_al(fd,p,1,son) { ver hata("SSH surum satiri eksik"); }
+            değişken c: tam32=sis_bayt_al(p);
+            eğer c==10 { bitti=doğru; }
+            değilse {
+                eğer c!=13 ve (c<32 veya c>126) { ver hata("SSH surum karakteri"); }
+                dizi_ekle(b,c olarak dtam8);
+            }
+        }
+        eğer değil bitti { ver hata("SSH surum satiri uzun"); }
+        eğer ssh_bayt::imza_esit(b,0,"SSH-") { ver ssh_surumu_oku(b); }
+        say=say+1;
+    }
+    ver hata("SSH surum satiri bulunamadi");
+}
+işlev ssh_hane(c: tam32) -> tam32 {
+    eğer c>=48 ve c<=57 { ver c-48; }
+    eğer c>=97 ve c<=102 { ver c-87; }
+    eğer c>=65 ve c<=70 { ver c-55; }
+    ver -1;
+}
+işlev ssh_pin(pin: metin, acik: Dizi<dtam8>) -> mantıksal {
+    eğer metin_uzunluk(pin)!=64 veya dizi_boyut(acik)!=32 { ver yanlış; }
+    değişken i: tam32=0; değişken fark: tam32=0;
+    iken i<32 {
+        değişken ust: tam32=ssh_hane(metin_bayt(pin,i*2) olarak tam32);
+        değişken alt: tam32=ssh_hane(metin_bayt(pin,i*2+1) olarak tam32);
+        eğer ust<0 veya alt<0 { ver yanlış; }
+        fark=fark|((ust*16+alt)^ssh_bayt::oku_u8(acik,i)); i=i+1;
+    }
+    ver fark==0;
+}
+işlev ssh_dogrula(ozet: Dizi<dtam8>, anahtar: Dizi<dtam8>, imza: Dizi<dtam8>, pin: metin) -> sonuç<mantıksal,metin> {
+    değişken a: SshOkuyucu=SshOkuyucu {b:anahtar,konum:0};
+    değişken s: SshOkuyucu=SshOkuyucu {b:imza,konum:0};
+    değişken k: Dizi<dtam8> = ssh_dize_al(&değişken a);
+    değişken t: Dizi<dtam8> = ssh_dize_al(&değişken s);
+    eğer dizi_boyut(k)!=11 veya dizi_boyut(t)!=11 veya değil ssh_bayt::imza_esit(k,0,"ssh-ed25519") veya
+       değil ssh_bayt::imza_esit(t,0,"ssh-ed25519") { ver hata("SSH sunucu algoritmasi"); }
+    değişken acik: Dizi<dtam8> = ssh_dize_al(&değişken a);
+    değişken gercek_imza: Dizi<dtam8> = ssh_dize_al(&değişken s);
+    eğer a.konum!=dizi_boyut(anahtar) veya s.konum!=dizi_boyut(imza) { ver hata("SSH anahtar veya imza boyu"); }
+    eğer metin_uzunluk(pin)>0 ve değil ssh_pin(pin,acik) { ver hata("SSH sunucu anahtari eslesmedi"); }
+    eğer değil ed25519_dogrula(sha512_ozet,ssh_gizle(acik),ssh_gizle(ozet),ssh_gizle(gercek_imza)) {
+        ver hata("SSH degisim imzasi gecersiz");
+    }
+    ver tamam(doğru);
+}
+
+// 1 GiB veya 2^20 paket sonrasında yeni anahtarlar kullanılır.
+sabit SSH_YENILE_BAYT: tam64=1073741824;
+sabit SSH_YENILE_PAKET: tam64=1048576;
+yapı SshOturum {
+    fd: tam64;
+    tampon: tam64;
+    gelen: SshSifre;
+    giden: SshSifre;
+    gs: tam64;
+    ys: tam64;
+    paket: tam64;
+    bayt: tam64;
+    surum: Dizi<dtam8>;
+    oturum: Dizi<sabitsüre<dtam8>>;
+    sunucu_anahtari: Dizi<dtam8>;
+    dolgu_tohumu: Dizi<sabitsüre<dtam8>>;
+}
+
+işlev ssh_oturum_bos() -> SshOturum {
+    değişken b: Dizi<dtam8> =[];
+    değişken g: Dizi<sabitsüre<dtam8>> =[];
+    ver SshOturum {fd:-1,tampon:0,gelen:ssh_sifre_bos(),giden:ssh_sifre_bos(),gs:0,ys:0,
+        paket:0,bayt:0,surum:b,oturum:g,sunucu_anahtari:b,dolgu_tohumu:g};
+}
+işlev ssh_tampon_gonder(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n<1 veya n>SSH_PAKET_SINIR+36 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n { sis_bayt_koy(p+(i olarak tam64),ssh_bayt::oku_u8(b,i)); i=i+1; }
+    ver kag_hepsini_yaz(fd,p,n olarak tam64)==(n olarak tam64);
+}
+işlev ssh_dolgu(tohum: Dizi<sabitsüre<dtam8>>, sayi: tam64) -> Dizi<dtam8> {
+    değişken g: Dizi<sabitsüre<dtam8>> =dizi_olustur(40);
+    için z: tohum { dizi_ekle(g,z); }
+    değişken k: tam32=56;
+    iken k>=0 {
+        değişken x: tam32=((sayi>>k)&255) olarak tam32;
+        dizi_ekle(g,sabitsüre_olustur(x olarak dtam8)); k=k-8;
+    }
+    değişken d: Dizi<dtam8> =ssh_ifsa_bayt(ssh_ozet(g));
+    ssh_gizli_sifirla(g);
+    ver d;
+}
+işlev ssh_yaz_ham(s: &değişken SshOturum, yuk: Dizi<dtam8>) -> mantıksal {
+    değişken h: tam32=8;
+    değişken haric: tam32=0;
+    eğer s.giden.kip==1 { haric=4; } değilse eğer s.giden.kip==2 { h=16; }
+    değişken dolgu: Dizi<dtam8> =ssh_dolgu(s.dolgu_tohumu,s.ys);
+    değişken acik: Dizi<dtam8> =ssh_paket_hizali(yuk,dolgu,h,haric);
+    değişken tel: Dizi<dtam8> =ssh_sifrele(s.giden,s.ys,acik);
+    eğer değil ssh_tampon_gonder(s.fd,s.tampon,tel) { ver yanlış; }
+    s.ys=ssh_sira_ilerlet(s.ys);
+    s.paket=s.paket+1;
+    s.bayt=s.bayt+(dizi_boyut(tel) olarak tam64);
+    ver doğru;
+}
+
+işlev ssh_oku_ham(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken header: tam32=4;
+    değişken etiket: tam32=0;
+    değişken hiza: tam32=8;
+    değişken haric: tam32=0;
+    eğer s.gelen.kip==1 { haric=4; etiket=16; }
+    değilse eğer s.gelen.kip==2 { header=16; hiza=16; etiket=32; }
+    eğer değil ssh_hepsini_al(s.fd,s.tampon,header,son) { ver hata("SSH bağlantısı kapandı veya zaman aşımına uğradı"); }
+    değişken bas: Dizi<dtam8> =ssh_kopya(s.tampon,header);
+    değişken acik: Dizi<dtam8> =ssh_sifre_bas(s.gelen,s.gs,bas);
+    değişken n: tam32=ssh_dort_oku(acik,0);
+    eğer n<8 veya n>SSH_PAKET_SINIR veya (n+4-haric)%hiza!=0 { ver hata("SSH paket boyu"); }
+    değişken kalan: tam32=n+4-header+etiket;
+    eğer kalan<0 veya değil ssh_hepsini_al(s.fd,s.tampon,kalan,son) { ver hata("SSH eksik paket"); }
+    değişken yuk: sonuç<Dizi<dtam8>,metin> =ssh_sifre_yuk(s.gelen,s.gs,bas,acik,ssh_kopya(s.tampon,kalan));
+    eşleş yuk {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            s.gs=ssh_sira_ilerlet(s.gs);
+            s.paket=s.paket+1;
+            s.bayt=s.bayt+((header+kalan) olarak tam64);
+            ver tamam(v);
+        }
+    }
+}
+
+işlev ssh_beklenen(s: &değişken SshOturum, tur: tam32, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    iken sis_tik()<son {
+        eşleş ssh_oku_ham(s,son) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                değişken t: tam32=ssh_bayt::oku_u8(v,0);
+                eğer t==tur { ver tamam(v); }
+                eğer t!=2 ve t!=4 ve t!=7 { ver hata("SSH beklenmeyen ileti"); }
+            }
+        }
+    }
+    ver hata("SSH zaman aşımı");
+}
+
+işlev ssh_diziler_esit(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+
+işlev ssh_yon_anahtari(kip: tam32,k: Dizi<sabitsüre<dtam8>>,h: Dizi<sabitsüre<dtam8>>,
+        oturum: Dizi<sabitsüre<dtam8>>,yon: tam32) -> SshSifre {
+    değişken n: tam32=16;
+    değişken iv: Dizi<sabitsüre<dtam8>> =[];
+    değişken mac: Dizi<sabitsüre<dtam8>> =[];
+    eğer kip==1 { n=64; } değilse {
+        iv=ssh_anahtar_turet(k,h,oturum,(65+yon) olarak dtam8,16);
+        mac=ssh_anahtar_turet(k,h,oturum,(69+yon) olarak dtam8,32);
+    }
+    değişken ana: Dizi<sabitsüre<dtam8>> =ssh_anahtar_turet(k,h,oturum,(67+yon) olarak dtam8,n);
+    değişken d: SshSifre=ssh_sifre_kur(kip,ana,iv,mac);
+    ssh_gizli_sifirla(ana); ssh_gizli_sifirla(iv); ssh_gizli_sifirla(mac);
+    ver d;
+}
+
+işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
+        sunucu_baslatti: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken tohum: Dizi<dtam8> =[];
+    eşleş rastgele_x86_tohum() { hata(e)=>{ver hata(e);} tamam(v)=>{tohum=v;} }
+    değişken tohum_ct: Dizi<sabitsüre<dtam8>> =ssh_gizle(tohum);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(tohum) { tohum[i]=0 olarak dtam8; i=i+1; }
+    eğer dizi_boyut(s.dolgu_tohumu)==0 { s.dolgu_tohumu=ssh_gizle(ssh_dolgu(tohum_ct,0)); }
+    değişken istemci: Dizi<dtam8> =ssh_kexinit_kip(ssh_aralik(ssh_dolgu(tohum_ct,1),0,16),
+        "chacha20-poly1305@openssh.com,aes128-ctr","hmac-sha2-256");
+    eğer değil ssh_yaz_ham(s,istemci) { ver hata("SSH KEXINIT yazımı"); }
+    değişken son: tam64=sis_tik()+1200;
+    değişken sunucu: Dizi<dtam8> =ilk;
+    eğer değil sunucu_baslatti {
+        eşleş ssh_beklenen(s,20,son) { hata(e)=>{ver hata(e);} tamam(v)=>{sunucu=v;} }
+    }
+    değişken kip: SshKip=SshKip {gelen:0,giden:0,tahmini_atla:yanlış};
+    eşleş ssh_kex_sec(sunucu,doğru,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{kip=v;} }
+    eğer kip.tahmini_atla { eşleş ssh_oku_ham(s,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+    değişken taban: Dizi<dtam8> =ssh_bayt::bayt_sifir(32);
+    ssh_bayt::yaz_u8(taban,0,9);
+    değişken gizli: Dizi<sabitsüre<dtam8>> =ssh_gizle(ssh_dolgu(tohum_ct,2));
+    ssh_gizli_sifirla(tohum_ct);
+    değişken acik: Dizi<dtam8> =[];
+    eşleş x25519(gizli,ssh_gizle(taban)) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{acik=ssh_ifsa_bayt(v);} }
+    değişken bas: Dizi<dtam8> =[30 olarak dtam8];
+    ssh_dize_ekle(bas,acik);
+    eğer değil ssh_yaz_ham(s,bas) { ssh_gizli_sifirla(gizli); ver hata("SSH ECDH_INIT yazımı"); }
+    değişken yanit: Dizi<dtam8> =[];
+    eşleş ssh_beklenen(s,31,son) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{yanit=v;} }
+    değişken r: SshOkuyucu=SshOkuyucu {b:yanit,konum:1};
+    değişken k: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    değişken q: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    değişken imza: Dizi<dtam8> =ssh_dize_al(&değişken r);
+    eğer r.konum!=dizi_boyut(yanit) veya dizi_boyut(q)!=32 {
+        ssh_gizli_sifirla(gizli); ver hata("SSH ECDH_REPLY boyu");
+    }
+    değişken ortak: Dizi<sabitsüre<dtam8>> =[];
+    eşleş x25519(gizli,ssh_gizle(q)) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{ortak=v;} }
+    ssh_gizli_sifirla(gizli);
+    değişken h: Dizi<dtam8> =[];
+    ssh_dize_ekle(h,ssh_metin(SSH_KIMLIK)); ssh_dize_ekle(h,s.surum);
+    ssh_dize_ekle(h,istemci); ssh_dize_ekle(h,sunucu); ssh_dize_ekle(h,k);
+    ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);
+    değişken mpint: Dizi<sabitsüre<dtam8>> =ssh_mpint_kodla(ortak);
+    ssh_gizli_sifirla(ortak);
+    değişken birlesik: Dizi<sabitsüre<dtam8>> =ssh_gizle(h);
+    için x: mpint { dizi_ekle(birlesik,x); }
+    değişken ozet: Dizi<sabitsüre<dtam8>> =ssh_ozet(birlesik);
+    ssh_gizli_sifirla(birlesik);
+    eşleş ssh_dogrula(ssh_ifsa_bayt(ozet),k,imza,pin) { hata(e)=>{ssh_gizli_sifirla(mpint); ver hata(e);} tamam(v)=>{} }
+    eğer dizi_boyut(s.oturum)==0 {
+        s.oturum=ozet; s.sunucu_anahtari=k;
+    } değilse eğer değil ssh_diziler_esit(s.sunucu_anahtari,k) {
+        ssh_gizli_sifirla(mpint);
+        ver hata("SSH sunucu anahtarı oturum sırasında değişti");
+    }
+    değişken yeni: Dizi<dtam8> =[21 olarak dtam8];
+    eğer değil ssh_yaz_ham(s,yeni) { ssh_gizli_sifirla(mpint); ver hata("SSH NEWKEYS yazımı"); }
+    ssh_sifre_sil(&değişken s.giden);
+    s.giden=ssh_yon_anahtari(kip.giden,mpint,ozet,s.oturum,0);
+    eşleş ssh_beklenen(s,21,son) {
+        hata(e)=>{ssh_gizli_sifirla(mpint); ver hata(e);}
+        tamam(v)=>{eğer dizi_boyut(v)!=1 {ssh_gizli_sifirla(mpint); ver hata("SSH NEWKEYS boyu");}}
+    }
+    ssh_sifre_sil(&değişken s.gelen);
+    s.gelen=ssh_yon_anahtari(kip.gelen,mpint,ozet,s.oturum,1);
+    ssh_gizli_sifirla(mpint);
+    s.paket=0; s.bayt=0;
+    ver tamam(doğru);
+}
+
+işlev ssh_oku(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    iken sis_tik()<son {
+        eşleş ssh_oku_ham(s,son) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                değişken t: tam32=ssh_bayt::oku_u8(v,0);
+                eğer t==20 {
+                    eşleş ssh_anahtarlas(s,"",v,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
+                } değilse eğer t==1 {
+                    ver hata("SSH sunucusu bağlantıyı kapattı");
+                } değilse eğer t!=2 ve t!=4 ve t!=7 { ver tamam(v); }
+            }
+        }
+    }
+    ver hata("SSH zaman aşımı");
+}
+
+işlev ssh_yaz(s: &değişken SshOturum,yuk: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer s.paket>=SSH_YENILE_PAKET veya s.bayt>=SSH_YENILE_BAYT {
+        değişken bos: Dizi<dtam8> =[];
+        eşleş ssh_anahtarlas(s,"",bos,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
+    }
+    eğer değil ssh_yaz_ham(s,yuk) { ver hata("SSH paket yazımı"); }
+    ver tamam(doğru);
+}
+
+işlev ssh_kapat(s: &değişken SshOturum) {
+    ssh_sifre_sil(&değişken s.giden);
+    ssh_sifre_sil(&değişken s.gelen);
+    ssh_gizli_sifirla(s.oturum);
+    ssh_gizli_sifirla(s.dolgu_tohumu);
+    eğer s.fd>=0 { sis_kapat(s.fd); s.fd=-1; }
+    eğer s.tampon!=0 { güvensiz { free(s.tampon olarak *tam8); } s.tampon=0; }
+}
+
+işlev ssh_ac(s: &değişken SshOturum,ad: metin,port: tam64,pin: metin) -> sonuç<mantıksal,metin> {
+    eğer rastgele_x86_kaynak()==0 { ver hata("SSH donanım rastgelelik kaynağı yok"); }
+    s.fd=kag_bagla_sureli(ad,port,1,5000);
+    eğer s.fd<0 { ver hata("SSH TCP bağlantısı kurulamadı"); }
+    s.tampon=kag_ayir((SSH_PAKET_SINIR+36) olarak tam64);
+    eğer s.tampon==0 { ver hata("SSH paket tamponu ayrılamadı"); }
+    sis_soket_secenek(s.fd,4,5000);
+    değişken kimlik: Dizi<dtam8> =ssh_metin(SSH_KIMLIK);
+    dizi_ekle(kimlik,13 olarak dtam8); dizi_ekle(kimlik,10 olarak dtam8);
+    eğer değil ssh_tampon_gonder(s.fd,s.tampon,kimlik) { ver hata("SSH sürüm yazımı"); }
+    eşleş ssh_kimlik_al(s.fd,s.tampon,sis_tik()+1200) { hata(e)=>{ver hata(e);} tamam(v)=>{s.surum=v;} }
+    değişken bos: Dizi<dtam8> =[];
+    ver ssh_anahtarlas(s,pin,bos,yanlış);
+}
+
+işlev ssh_hizmet(s: &değişken SshOturum) -> sonuç<mantıksal,metin> {
+    değişken ad: Dizi<dtam8> =ssh_metin("ssh-userauth");
+    değişken b: Dizi<dtam8> =[5 olarak dtam8];
+    ssh_dize_ekle(b,ad);
+    eşleş ssh_yaz(s,b) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    eşleş ssh_oku(s,sis_tik()+1200) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            değişken r: SshOkuyucu=SshOkuyucu {b:v,konum:1};
+            değişken hizmet: Dizi<dtam8> =ssh_dize_al(&değişken r);
+            eğer ssh_bayt::oku_u8(v,0)!=6 veya r.konum!=dizi_boyut(v) veya değil ssh_diziler_esit(hizmet,ad) {
+                ver hata("SSH kimlik doğrulama hizmeti reddedildi");
+            }
+            ver tamam(doğru);
+        }
+    }
+}
+
+işlev ssh_kex_yokla(s: &değişken SshOturum,ad: metin,port: tam64,pin: metin) -> sonuç<mantıksal,metin> {
+    eşleş ssh_ac(s,ad,port,pin) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver ssh_hizmet(s);
+}

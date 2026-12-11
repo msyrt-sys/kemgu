@@ -54,7 +54,7 @@ genel yapı XtsAnahtar { veri: Dizi<dtam32>; konum: Dizi<dtam32>; }
     ver w^p^aes_cevir(p,16)^aes_cift(p);
 }
 
-işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
+genel işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
     değişken k: Dizi<dtam32> = dizi_olustur(44);
     değişken i: tam32=0;
     iken i<4 { dizi_ekle(k,oku_le32(b,bas+4*i) olarak dtam32); i=i+1; }
@@ -80,7 +80,7 @@ işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
     eğer değil ters { w=w^k; }
     ver w;
 }
-çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
+genel çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
     değişken tur: tam32=0;
     değişken yon: tam32=4;
     eğer ters { tur=40; yon=-4; }
