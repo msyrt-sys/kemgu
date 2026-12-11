@@ -1,0 +1,23 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 1; }
+    değişken port: tam64=kag_sayi(sis_argv(argv,1),65535);
+    değişken root: Dizi<X509Sertifika> = [];
+    eşleş kguven_topla(root,"/KEMGU/KOKLER.PEM",kag_ayir(4096),yanlış) {
+        hata(e) => { kag_satir(e); ver 2; }
+        tamam(v) => {}
+    }
+    değişken fd: tam64=kag_ad_ile_bagla("10.0.2.100",port,1);
+    eğer fd<0 { kag_satir("TCP ERR"); ver 3; }
+    değişken s: KtlsOturum=ktls_bos();
+    eşleş ktls_ac(&değişken s,fd,"dalga39.test",root,ktls_rtc(kag_ayir(4096)),yanlış) {
+        hata(e) => { kag_satir(e); ver 4; }
+        tamam(v) => {
+            eğer değil s.alpn { ktls_sonlandir(&değişken s); ver 5; }
+            kag_satir(metin_birlestir("TLS PROBE OK ",tam_metin(s.takim olarak tam64)));
+            değişken uyari: Dizi<dtam8> = [1,0];
+            ktls_sifreli_yaz(&değişken s,21,uyari);
+            ktls_sonlandir(&değişken s);
+            ver 0;
+        }
+    }
+}

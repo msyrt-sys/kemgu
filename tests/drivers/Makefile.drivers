@@ -1275,3 +1275,12 @@ _dalga39-guven-qemu: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga39_guven_qemu.py "build/$$d" || exit $$?; \
 	done
+
+.PHONY: dalga39-tls-qemu _dalga39-tls-qemu
+dalga39-tls-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-tls-qemu
+
+_dalga39-tls-qemu: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga39_tls_qemu.py "build/$$d" || exit $$?; \
+	done

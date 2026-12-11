@@ -46,3 +46,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - Varsayılan güven paketi isteğe bağlı olarak ESP'de `/KEMGU/KOKLER.PEM` yoluna yazılır ve FAT okuyucu ile bayt bayt doğrulanır. `guven ekle` CA sertifikasını `$HOME/.guven/` altında SHA-256 adıyla kaydeder. `guven listele` sistem ve kullanıcı sertifikalarının parmak izini gösterir.
 - `dalga39-pem` iki derleyicide konaktaki 121 sertifikayı, CRLF'yi, bozuk PEM sonunu ve sertifika olmayan DER'i sınadı. Son işareti yalnız önekle eşleyen mutasyon çıkış 5 ile yakalandı.
 - `dalga39-guven-qemu` her iki x86 derleyicisinde imaj kökünü okudu, yaprak sertifikasını reddetti, farklı kullanıcı CA'sını ekledi, iki parmak izini listeledi ve FAT kaydını doğruladı. Kılavuz ve kabuk yardımı güncellendi.
+
+## 7 — TLS 1.3 kayıtları ve el sıkışması
+
+- X25519, HKDF-SHA256 ve doğrulanan CertificateVerify/Finished ile el sıkışma tamamlanır. ClientHello SNI ve HTTP/1.1 ALPN ilan eder. Çerezli HelloRetryRequest, önceki ClientHello'nun karma iletisini kullanır.
+- İki x86 QEMU konuğu, yalnız geri döngüdeki OpenSSL sunucularıyla AES-128-GCM ve ChaCha20-Poly1305 el sıkışmalarını tamamladı. Tam takım duman kapısı bilinen iki AEAD kaydını bayt bayt karşılaştırır ve eski sıra numarasıyla yinelemeyi reddeder.
+- HKDF erken türetimindeki `derived` etiketi değiştirildiğinde konuk ilk şifreli kaydı doğrulayamadı ve çıkış 4 verdi.
