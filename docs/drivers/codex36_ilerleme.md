@@ -287,3 +287,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   tek bayt değiştiren sabotaj iki denemede indirmeye ve yeniden açılışa
   ulaştı, FAT32 SHA-256 karşılaştırması düştü. Günlükler
   `build/dalga36/donanim-16-{son2,sab2}-*.log`.
+
+## 17. ARM64 terminal ve kripto paritesi
+
+- Gerçek ARM64 QEMU KVM'de aynı kayıt C ve özde sekiz satırlık VT
+  ızgarasını üretti. x86/konak VT ve `tmux capture-pane` kapısı da geçti.
+- `calistir_dalga36_arm` iki derleyicide aynı 35/37 mevcut kripto,
+  27/27 SHA-512/HMAC/HKDF ve 26/26 eğri vektörünü ölçtü. 1.000 tur
+  X25519 ve sabit tohumla iki blok DRBG birebir. Poly1305 ve AEAD'de
+  aynı C36-002/003 sapmaları görüldü. Donanım entropisi ölçümü x86'a ait.
+- Kaydırma bölgesini tüm ızgaraya genişleten sabotaj C ve öz ARM
+  çıktısında sabit başlığı sildi. Kayıtlar `build/dalga36/arm-17-tam.log`
+  ve `build/dalga36/vt-17-sab-*.log`.

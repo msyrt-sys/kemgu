@@ -140,8 +140,8 @@ _calistir_dalga36_tus: $(X86_KAHIN_ON) $(RT)
 
 .PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto calistir_dalga36_sha512 _calistir_dalga36_sha512 \
 	calistir_dalga36_egri _calistir_dalga36_egri calistir_dalga36_egri_arm _calistir_dalga36_egri_arm \
-	calistir_dalga36_rastgele _calistir_dalga36_rastgele
-calistir_dalga36_kripto calistir_dalga36_sha512 calistir_dalga36_egri calistir_dalga36_egri_arm calistir_dalga36_rastgele:
+	calistir_dalga36_rastgele _calistir_dalga36_rastgele calistir_dalga36_arm _calistir_dalga36_arm
+calistir_dalga36_kripto calistir_dalga36_sha512 calistir_dalga36_egri calistir_dalga36_egri_arm calistir_dalga36_rastgele calistir_dalga36_arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 
 _calistir_dalga36_kripto: $(X86_KAHIN_ON)
@@ -172,6 +172,15 @@ _calistir_dalga36_rastgele: $(X86_KAHIN_ON) calistir_stdlib_check
 	@mkdir -p build/dalga36
 	@for d in kemgu codegen; do \
 	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/rastgele-$$d build/$$d || exit $$?; \
+	done
+
+_calistir_dalga36_arm: _calistir_dalga36_egri_arm
+	@mkdir -p build/dalga36
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ekran/dalga36_vt_arm_kahin.py build/dalga36/arm-vt-$$d build/$$d && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-vektor-$$d build/$$d --mimari arm64 && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-sha512-$$d build/$$d --mimari arm64 --sha512-hkdf && \
+	  python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/arm-rng-$$d build/$$d --arm64 || exit $$?; \
 	done
 
 lint:

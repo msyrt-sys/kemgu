@@ -14,9 +14,8 @@ BEKLENEN = ['KEMGU görüntüleyici', 'Satır 3 ığı', 'Satır 4 öç', 'Satı
             'Satır 6 üş', 'Satır 7 ğ', '', 'SON']
 
 
-def kemgu(kok, veri, derleyici):
-    kaynak = kok / 'vt-oynat.kem'
-    kaynak.write_text('''
+def oynatma_kaynagi(veri, cikti='yazdir_metin'):
+    return '''
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_satir };
 kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt };
 işlev main() -> tam32 {
@@ -25,11 +24,16 @@ işlev main() -> tam32 {
         değişken b: Dizi<tam32> = [''' + ','.join(map(str, veri)) + '''];
         için x: b { vt_bayt(&değişken d,&değişken k,x); }
         değişken i: tam32=0;
-        iken i<k.satirlar { yazdir_metin(konsol_satir(k,i)); i=i+1; }
+        iken i<k.satirlar { ''' + cikti + '''(konsol_satir(k,i)); i=i+1; }
         ver 0;
     } }
 }
-''', encoding='utf-8')
+'''
+
+
+def kemgu(kok, veri, derleyici):
+    kaynak = kok / 'vt-oynat.kem'
+    kaynak.write_text(oynatma_kaynagi(veri), encoding='utf-8')
     ir = kok / f'{derleyici}.ll'
     ikili = kok / derleyici
     with ir.open('wb') as hedef:
