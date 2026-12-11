@@ -71,6 +71,9 @@ def isci_ortam():
     adlar = {"MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "GNUMAKEFLAGS",
              "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI"}
     env = {k: v for k, v in os.environ.items() if k not in adlar}
+    sarmal = KOK / "tests/qemu/sarmal"
+    env["PATH"] = os.pathsep.join(p for p in os.get_exec_path()
+                                  if not Path(p).resolve().is_relative_to(sarmal))
     env["KEMGU_TAM_TAKIM"] = "1"
     return env
 
@@ -162,6 +165,8 @@ def koordinasyon(cikti, parcalar, siniflar, yerel, uzak=None):
 
 
 def ana(kosucu, is_sayisi):
+    from tasima import baglanti
+
     if is_sayisi <= 0:
         raise ValueError("yerel iş sayısı pozitif olmalı")
     tarifler = tarifleri_oku(KOK)
@@ -198,6 +203,4 @@ def main():
 
 
 if __name__ == "__main__":
-    from tasima import baglanti
-
     raise SystemExit(main())

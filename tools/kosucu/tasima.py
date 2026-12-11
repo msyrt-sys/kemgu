@@ -1,10 +1,118 @@
-"""Koşucu hazırlığı ve yürütmesi için bağlantı bağlamı."""
+"""Kaynak ve sonuçlar için yerel veya OpenSSH taşıma bağlamı."""
 from contextlib import contextmanager
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import tarfile
+from urllib.parse import urlsplit
+
+from paket import sha, yap
+from takim import KOK, isci_ortam
+
+PROTOKOL = Path(__file__).with_name("paket.py")
+KISA_SURE = 30
+TAKIM_SURESI = 7200
+
+
+class SSH:
+    def __init__(self, esleme):
+        u = urlsplit(esleme)
+        if (u.scheme != "ssh" or not u.hostname or not u.username or u.password
+                or u.path or u.query or u.fragment
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+", u.username)
+                or not re.fullmatch(r"[A-Za-z0-9:_.-]+", u.hostname)
+                or u.hostname.startswith("-")):
+            raise ValueError("koşucu adresi ssh://kullanici@konak[:port] biçiminde olmalı")
+        self.komut = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+                      "-o", "StrictHostKeyChecking=yes", "-o", "UpdateHostKeys=no",
+                      "-o", "ControlMaster=no", "-o", "ServerAliveInterval=5",
+                      "-o", "ServerAliveCountMax=3", "-p", str(u.port or 22), "-l", u.username,
+                      "--", u.hostname]
+
+    def kos(self, args, **ayar):
+        return subprocess.run([*self.komut, shlex.join(map(str, args))],
+                              env=isci_ortam(), check=False, **ayar)
+
+
+def aktarim_kodu(sonuc, ad):
+    if sonuc.returncode:
+        hata = (sonuc.stderr or b"").decode("utf-8", errors="replace").strip()
+        if sonuc.returncode == 255:
+            raise RuntimeError(f"koşucu bağlantısı koptu ({ad}): {hata}")
+        if sonuc.returncode == 124:
+            raise RuntimeError(f"koşucu zaman aşımı ({ad}): {hata}")
+        raise RuntimeError(f"{ad}: rc={sonuc.returncode}: {hata}")
+
+
+def aktar(tasima, uzak, cikti, kapilar):
+    paket = cikti.parent / "kaynak.tar"
+    bilgi = yap(KOK, paket)
+    cikti.mkdir()
+    (cikti / "kaynak.json").write_text(json.dumps(bilgi) + "\n", encoding="utf-8")
+    print(f"Koşucu kaynak: {bilgi['commit']} · {'kirli fark dâhil' if bilgi['kirli'] else 'temiz'}", flush=True)
+    with paket.open("rb") as f:
+        sonuc = tasima.kos(["sh", "-c", 'cat > "$1"', "sh", uzak / "kaynak.tar"],
+                           stdin=f, stderr=subprocess.PIPE, timeout=KISA_SURE)
+    aktarim_kodu(sonuc, "kaynak gönderimi")
+    kimlik = json.dumps(bilgi)
+    kod = PROTOKOL.read_text(encoding="utf-8")
+    r = tasima.kos(["python3", "-c", kod, uzak / "kaynak.tar", uzak / "depo", sha(paket), kimlik],
+                   capture_output=True, timeout=KISA_SURE)
+    aktarim_kodu(r, "kaynak eşitleme")
+    args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
+            uzak / "depo/tools/kosucu/isci.py", uzak / "sonuc", kimlik, *kapilar]
+    r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
+    if r.returncode in (124, 255):
+        aktarim_kodu(r, "make")
+    sonuc_tar = cikti.parent / "sonuc.tar"
+    with sonuc_tar.open("wb") as f:
+        veri = tasima.kos(["tar", "-C", uzak / "sonuc", "-cf", "-", "."],
+                          stdout=f, stderr=subprocess.PIPE, timeout=KISA_SURE)
+    aktarim_kodu(veri, "sonuç geri alma")
+    with tarfile.open(sonuc_tar) as tar:
+        tar.extractall(cikti, filter="data")
+    if not (cikti / "sonuc.json").is_file():
+        aktarim_kodu(r, "make")
+        raise RuntimeError("koşucu sonuç kaydı eksik")
+    if r.returncode != json.loads((cikti / "sonuc.json").read_text(encoding="utf-8"))["kod"]:
+        raise RuntimeError("koşucu make çıkışı ile sonuç kaydı uyuşmuyor")
+    return r.returncode
+
+
+def bos_yuva(tasima):
+    r = tasima.kos(["mktemp", "-d", "/tmp/k38.XXXXXXXX"], capture_output=True, timeout=KISA_SURE)
+    aktarim_kodu(r, "koşucu çalışma dizini")
+    yanit = r.stdout.decode("utf-8").strip()
+    if not re.fullmatch(r"/tmp/k38\.[A-Za-z0-9]{8}", yanit):
+        raise ValueError("koşucunun çalışma dizini yanıtı geçersiz")
+    return Path(yanit)
 
 
 @contextmanager
 def baglanti(esleme, _cikti):
-    if esleme != "yerel":
-        raise ValueError(f"koşucu taşıması hazır değil: {esleme}")
-    print("KOSUCU=yerel: tüm kapılar yerelde", flush=True)
-    yield None
+    if esleme == "yerel":
+        print("KOSUCU=yerel: tüm kapılar yerelde", flush=True)
+        yield None
+        return
+    tasima = SSH(esleme)
+    try:
+        r = tasima.kos(["true"], capture_output=True, timeout=8)
+        if r.returncode:
+            hata = r.stderr.decode("utf-8", errors="replace").strip() or f"rc={r.returncode}"
+            raise RuntimeError(hata)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as hata:
+        print(f"KOSUCU ulaşılamadı ({esleme}): {hata}. Tüm kapılar yerelde.", flush=True)
+        yield None
+        return
+    uzak = bos_yuva(tasima)
+    try:
+        yield lambda cikti, kapilar: aktar(tasima, uzak, cikti, kapilar)
+    finally:
+        try:
+            r = tasima.kos(["rm", "-rf", "--", uzak], stderr=subprocess.PIPE, timeout=KISA_SURE)
+            if r.returncode:
+                print(f"Koşucu geçici dizini temizlenemedi: {uzak} (rc={r.returncode})", flush=True)
+        except (OSError, subprocess.TimeoutExpired) as hata:
+            print(f"Koşucu geçici dizini temizlenemedi: {uzak}: {hata}", flush=True)

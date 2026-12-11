@@ -68,3 +68,13 @@ kapı. Bütün tarif çıkışları sıfır. Yalnız soğuk tabanda UART ELF haz
 (C38-006) ayrıca zamanlandı. Disk önce ve sonra sıfır geçici dizin
 bildirdi. Belge kapısı 163,971 sn ile 142 sn bütçesini aştı. İlk koşumun
 110 tanı dizini `build/dalga38-ara-05-tanilar` altında saklandı.
+
+## 6 — Commit ve kirli çalışma ağacı eşitlemesi
+
+Git bundle, ikili Git farkı ve izlenmeyen dosyalar ayrı ağaca taşınıyor.
+Alıcı paket SHA-256'sını, Git HEAD'i ve çalışma ağacı farkını doğruluyor.
+Temiz ve kirli aktarım testi silme, ikili dosya, Türkçe dosya adı,
+sembolik bağlantı ve Git tarafından yok sayılan dosyayı sınadı.
+Paket özeti ve commit denetimleri ayrı ayrı kaldırıldığında test rc=1
+verdi. SSH komutları hazırlanmış durumda. Doğrulama yerel Git
+ağaçlarında yapıldı.
