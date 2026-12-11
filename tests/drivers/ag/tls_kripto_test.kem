@@ -5,6 +5,7 @@ kullan drivers::kripto::der::{ der_dogrula };
 kullan drivers::kripto::ozet::{ kripto_sha256 };
 kullan drivers::kripto::rsa_dogrula::{ rsa_pkcs1_dogrula };
 kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::kripto::x509_pem::{ pem_sertifikalar, pem_sertifika_yaz };
 kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_zincir_dogrula };
 kullan stdlib::kripto::sha384::{ sha384_ozet };
 
@@ -61,7 +62,13 @@ işlev tls_test_zincir(yaprak: Dizi<dtam8>, kok: Dizi<dtam8>) -> mantıksal {
     değişken z: Dizi<X509Sertifika> = [];
     değişken g: Dizi<X509Sertifika> = [];
     eşleş x509_ayristir(yaprak) { hata(e) => { ver yanlış; } tamam(s) => { dizi_ekle(z,s); } }
-    eşleş x509_ayristir(kok) { hata(e) => { ver yanlış; } tamam(s) => { dizi_ekle(g,s); } }
+    eşleş pem_sertifikalar(pem_sertifika_yaz(kok)) {
+        hata(e) => { ver yanlış; }
+        tamam(kayit) => {
+            eğer dizi_boyut(kayit)!=1 { ver yanlış; }
+            eşleş x509_ayristir(kayit[0]) { hata(e) => { ver yanlış; } tamam(s) => { dizi_ekle(g,s); } }
+        }
+    }
     eşleş x509_zincir_dogrula(z,g,"dalga39.test",1767225600) {
         hata(e) => { ver yanlış; } tamam(v) => { eğer değil v { ver yanlış; } }
     }

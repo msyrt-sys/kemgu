@@ -148,6 +148,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         w = Path(tmp)
         birlesik, ham, ir, nesne, elf = (w / f"u.{uzanti}" for uzanti in ("kem", "ham.ll", "ll", "o", "elf"))
         ek = ("runtime/kullanici/x86_64/kem_http.kem",) if Path(kaynak).stem in {"indir", "sunucu", "paket"} else ()
+        if Path(kaynak).stem == "guven":
+            ek += ("runtime/kullanici/x86_64/kem_guven.kem",)
         if Path(kaynak).stem == "paket":
             ek += ("stdlib/kripto/karma.kem",)
         if Path(kaynak).stem in {"ssh", "ssh_kex", "ssh-anahtar"}:

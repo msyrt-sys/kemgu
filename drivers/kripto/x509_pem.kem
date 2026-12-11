@@ -1,0 +1,106 @@
+// RFC 7468 CERTIFICATE bloğu ve birden çok blok içeren güven paketi.
+kullan drivers::kripto::der::{ DerOge, DerImlec, der_dogrula, der_icerik, der_imlec, der_bekle, der_bitti };
+kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::ortak::bayt::{ imza_esit };
+kullan drivers::uygulama::ozet::{ ozet_b64_coz, ozet_b64_kodla };
+
+genel sabit PEM_PAKET_SINIRI: tam32 = 524288;
+sabit PEM_BLOK_SINIRI: tam32 = 99000;
+sabit PEM_ADET_SINIRI: tam32 = 256;
+sabit PEM_BAS: metin = "-----BEGIN CERTIFICATE-----";
+sabit PEM_SON: metin = "-----END CERTIFICATE-----";
+
+işlev pem_bos(c: dtam8) -> mantıksal { ver c==9 veya c==13 veya c==32; }
+
+genel işlev pem_sertifikalar(b: Dizi<dtam8>) -> sonuç<Dizi<Dizi<dtam8>>,metin> {
+    değişken n: tam32 = dizi_boyut(b);
+    eğer n>PEM_PAKET_SINIRI { ver hata("PEM güven paketi boyut sınırı"); }
+    değişken r: Dizi<Dizi<dtam8>> = [];
+    değişken girdi: tam32 = -1;
+    değişken p: tam32 = 0;
+    iken p<n {
+        değişken bas: tam32=p;
+        iken p<n ve b[p]!=10 { p=p+1; }
+        değişken son: tam32=p;
+        eğer p<n { p=p+1; }
+        iken son>bas ve pem_bos(b[son-1]) { son=son-1; }
+        eğer girdi<0 {
+            iken bas<son ve pem_bos(b[bas]) { bas=bas+1; }
+            eğer son-bas==metin_uzunluk(PEM_BAS) ve imza_esit(b,bas,PEM_BAS) { girdi=p; }
+            değilse eğer son>bas ve b[bas]!=35 { ver hata("PEM sertifika başlığı gerekli"); }
+        } değilse eğer son-bas==metin_uzunluk(PEM_SON) ve imza_esit(b,bas,PEM_SON) {
+            eğer dizi_boyut(r)==PEM_ADET_SINIRI { ver hata("PEM sertifika sayısı sınırı"); }
+            eşleş ozet_b64_coz(der_icerik(b,girdi,bas)) {
+                hata(e) => { ver hata("Sertifika PEM Base64 hatası"); }
+                tamam(der) => {
+                    eğer dizi_boyut(der)>65536 { ver hata("PEM sertifika boyut sınırı"); }
+                    eşleş der_dogrula(der) {
+                        hata(e) => { ver hata(e); }
+                        tamam(x) => {
+                            eğer x.sinif!=0 veya x.tur!=16 { ver hata("PEM X.509 DER dizisi gerekli"); }
+                            değişken c: DerImlec = der_imlec(der,x);
+                            değişken tbs: DerOge = der_bekle(&değişken c,0,16,doğru);
+                            değişken alg: DerOge = der_bekle(&değişken c,0,16,doğru);
+                            değişken imza: DerOge = der_bekle(&değişken c,0,3,yanlış);
+                            eğer değil der_bitti(&c) veya tbs.veri==tbs.son veya alg.veri==alg.son
+                                veya imza.son-imza.veri<2 veya der[imza.veri]!=0 {
+                                ver hata("PEM X.509 sertifika alanları");
+                            }
+                            dizi_ekle(r,der);
+                        }
+                    }
+                }
+            }
+            girdi=-1;
+        } değilse eğer p-girdi>PEM_BLOK_SINIRI {
+            ver hata("PEM sertifika boyut sınırı");
+        }
+    }
+    eğer girdi>=0 { ver hata("PEM sertifika sonu eksik"); }
+    eğer dizi_boyut(r)==0 { ver hata("PEM paketinde sertifika yok"); }
+    ver tamam(r);
+}
+
+genel işlev pem_guven_oku(b: Dizi<dtam8>) -> sonuç<Dizi<X509Sertifika>,metin> {
+    değişken g: Dizi<X509Sertifika> = [];
+    eşleş pem_sertifikalar(b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            için der: r {
+                eşleş x509_ayristir(der) {
+                    hata(e) => {}
+                    tamam(s) => {
+                        eğer s.ca ve (s.kullanim<0 veya (s.kullanim&4)!=0) {
+                            dizi_ekle(g,s);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    eğer dizi_boyut(g)==0 { ver hata("PEM paketinde desteklenen CA sertifikası yok"); }
+    ver tamam(g);
+}
+
+işlev pem_satir_ekle(b: Dizi<dtam8>, s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    dizi_ekle(b,10 olarak dtam8);
+}
+
+genel işlev pem_sertifika_yaz(der: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken c: Dizi<dtam8> = ozet_b64_kodla(der);
+    değişken b: Dizi<dtam8> = dizi_olustur(dizi_boyut(c)+54+dizi_boyut(c)/64);
+    pem_satir_ekle(b,PEM_BAS);
+    değişken sutun: tam32 = 0;
+    için x: c {
+        eğer x!=10 {
+            dizi_ekle(b,x);
+            sutun=sutun+1;
+            eğer sutun==64 { dizi_ekle(b,10 olarak dtam8); sutun=0; }
+        }
+    }
+    eğer sutun!=0 { dizi_ekle(b,10 olarak dtam8); }
+    pem_satir_ekle(b,PEM_SON);
+    ver b;
+}

@@ -40,3 +40,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 İkinci koşumda yüzey kapısı geçti, `calistir_kapi_secici` ise üretilen ikinci haritayı bayat buldu. `python3 tools/kapi/kapi_haritasi.py --yaz` sonrasında her iki kapı birlikte geçti. Bilinen hata nedeniyle ikinci koşum SIGINT ile sonlandırıldı (rc=130, günlük `build/dalga39_ara_5_tekrar.log`). İki haritanın güncel olduğu ağaçta ara tam takım yeniden başlatıldı.
 
 Üçüncü koşum 19 dk 59 sn sürdü ve 240 kapının tümü geçti. Üst hedef, ikinci koşumun SIGINT ile sonlandırılmasından kalan yedi günlük dizini yüzünden çıkış 2 verdi. Bu dizinler silinmeden `build/dalga39_kesinti_tanilari/` altına taşındı. Aynı başlangıç kaydıyla `make calistir_disk_denetimi` çıkış 0 verdi ve sıfır kalıntı bildirdi. Üçüncü koşum günlüğü `build/dalga39_ara_5_guncel.log`, rapor `build/dalga39_ara_5_guncel_rapor.txt`.
+
+## 6 — PEM ve güven deposu
+
+- Varsayılan güven paketi isteğe bağlı olarak ESP'de `/KEMGU/KOKLER.PEM` yoluna yazılır ve FAT okuyucu ile bayt bayt doğrulanır. `guven ekle` CA sertifikasını `$HOME/.guven/` altında SHA-256 adıyla kaydeder. `guven listele` sistem ve kullanıcı sertifikalarının parmak izini gösterir.
+- `dalga39-pem` iki derleyicide konaktaki 121 sertifikayı, CRLF'yi, bozuk PEM sonunu ve sertifika olmayan DER'i sınadı. Son işareti yalnız önekle eşleyen mutasyon çıkış 5 ile yakalandı.
+- `dalga39-guven-qemu` her iki x86 derleyicisinde imaj kökünü okudu, yaprak sertifikasını reddetti, farklı kullanıcı CA'sını ekledi, iki parmak izini listeledi ve FAT kaydını doğruladı. Kılavuz ve kabuk yardımı güncellendi.

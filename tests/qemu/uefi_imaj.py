@@ -5,7 +5,7 @@ import sys,struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None):
+def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -38,6 +38,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         cekirdek+=entry(b'NTP     OTO',0)
     if ayar is not None:
         cekirdek+=entry(b'AYAR    TXT',ayir(ayar),len(ayar))
+    if guven_pem is not None:
+        if not 1 <= len(guven_pem) <= 524288:
+            raise ValueError('Güven paketi boyut sınırı')
+        cekirdek+=entry(b'KOKLER  PEM',ayir(guven_pem),len(guven_pem))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -83,6 +87,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     esp = bolum(path)
     assert bolumden_oku(esp, '/EFI/BOOT/BOOTX64.EFI') == efi
     assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
+    if guven_pem is not None:
+        assert bolumden_oku(esp, '/KEMGU/KOKLER.PEM') == guven_pem
     assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
     assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
     assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR
