@@ -1,0 +1,232 @@
+kullan drivers::ag::ssh_sftp::{ SFTP_PAKET, SFTP_PARCA, SFTP_DOSYA, sftp_sekiz, sftp_paket, sftp_paket_boyu,
+    sftp_surum, sftp_durum, sftp_dize, sftp_dosya_boyu };
+
+yapı SftpOturum { oturum: SshKanal; gelen: Dizi<dtam8>; kimlik: tam32; }
+
+işlev sftp_kanal_al(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam64) -> sonuç<mantıksal,metin> {
+    eşleş ssh_kanal_olay(s,&değişken f.oturum,son) {
+        hata(e)=>{ver hata(e);}
+        tamam(o)=>{
+            eğer o.tur==96 veya o.tur==97 { ver hata("SFTP kanalı erken kapandı"); }
+            eğer o.tur==94 {
+                eğer dizi_boyut(f.gelen)+dizi_boyut(o.veri)>SFTP_PAKET+SSH_KANAL_PAKET+4 {
+                    ver hata("SFTP alım tamponu doldu");
+                }
+                için x: o.veri { dizi_ekle(f.gelen,x); }
+                ver ssh_kanal_pencere(s,&değişken f.oturum,dizi_boyut(o.veri));
+            }
+            eğer o.tur==95 ve dizi_boyut(o.veri)>0 {
+                ver hata("SFTP sunucusu standart hataya yazdı");
+            }
+        }
+    }
+    ver tamam(doğru);
+}
+
+işlev sftp_cevap(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    iken sis_tik()<son {
+        değişken n: tam32=sftp_paket_boyu(f.gelen);
+        eğer n<0 { ver hata("SFTP paket uzunluğu geçersiz"); }
+        eğer n>0 ve dizi_boyut(f.gelen)>=n {
+            değişken yanit: Dizi<dtam8> =ssh_aralik(f.gelen,4,n-4);
+            f.gelen=ssh_aralik(f.gelen,n,dizi_boyut(f.gelen)-n);
+            ver tamam(yanit);
+        }
+        eşleş sftp_kanal_al(s,f,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    ver hata("SFTP yanıtı zaman aşımına uğradı");
+}
+işlev sftp_istek(s: &değişken SshOturum,f: &değişken SftpOturum,tur: tam32,veri: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken kimlik: tam32=3;
+    eğer tur!=1 { f.kimlik=f.kimlik+1; kimlik=f.kimlik; }
+    değişken b: Dizi<dtam8> =sftp_paket(tur,kimlik,veri);
+    değişken i: tam32=0;
+    değişken son: tam64=sis_tik()+1200;
+    iken i<dizi_boyut(b) {
+        eğer sis_tik()>=son { ver hata("SFTP gönderimi zaman aşımına uğradı"); }
+        eğer f.oturum.giden==0 {
+            eşleş sftp_kanal_al(s,f,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        } değilse {
+            değişken n: tam64=(dizi_boyut(b)-i) olarak tam64;
+            eğer n>f.oturum.giden { n=f.oturum.giden; }
+            eğer n>f.oturum.azami { n=f.oturum.azami; }
+            eşleş ssh_kanal_yaz(s,&değişken f.oturum,ssh_aralik(b,i,n olarak tam32)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            i=i+(n olarak tam32);
+        }
+    }
+    eşleş sftp_cevap(s,f,son) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            eğer tur!=1 ve ssh_u32(v,1)!=(kimlik olarak tam64) { ver hata("SFTP yanıt kimliği uyuşmuyor"); }
+            ver tamam(v);
+        }
+    }
+}
+işlev sftp_bildir(b: Dizi<dtam8>) -> metin {
+    değişken kod: tam64=sftp_durum(b);
+    eğer kod==1 { ver "SFTP beklenmedik dosya sonu"; }
+    eğer kod==2 { ver "SFTP uzak dosya bulunamadı"; }
+    eğer kod==3 { ver "SFTP uzak dosya erişimi reddedildi"; }
+    eğer kod<0 { ver "SFTP sunucu yanıtı geçersiz"; }
+    ver metin_birlestir("SFTP sunucu durum kodu: ",tam_metin(kod));
+}
+işlev sftp_yol_govdesi(yol: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[];
+    ssh_dize_ekle(b,ssh_metin(yol));
+    ver b;
+}
+işlev sftp_uzak_ac(s: &değişken SshOturum,f: &değişken SftpOturum,yol: metin,kip: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> =sftp_yol_govdesi(yol);
+    ssh_dort(b,kip); ssh_dort(b,0);
+    eşleş sftp_istek(s,f,3,b) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            eğer ssh_bayt::oku_u8(v,0)==101 { ver hata(sftp_bildir(v)); }
+            ver sftp_dize(v,102,256);
+        }
+    }
+}
+işlev sftp_uzak_kapat(s: &değişken SshOturum,f: &değişken SftpOturum,h: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken b: Dizi<dtam8> =[];
+    ssh_dize_ekle(b,h);
+    eşleş sftp_istek(s,f,4,b) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{ eğer sftp_durum(v)!=0 { ver hata(sftp_bildir(v)); } }
+    }
+    ver tamam(doğru);
+}
+işlev sftp_indir_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Dizi<dtam8>,fd: tam64,boy: tam64) -> sonuç<tam64,metin> {
+    eğer sis_dosya_akis(fd,2,boy)<0 { ver hata("SFTP yerel yazma akışı açılamadı"); }
+    değişken i: tam64=0;
+    iken i<=boy {
+        değişken n: tam32=SFTP_PARCA;
+        eğer boy-i<(n olarak tam64) { n=(boy-i) olarak tam32; }
+        eğer n==0 { n=1; } // STAT boyutundan sonra gerçek EOF da doğrulanır.
+        değişken b: Dizi<dtam8> =[];
+        ssh_dize_ekle(b,h); sftp_sekiz(b,i); ssh_dort(b,n);
+        eşleş sftp_istek(s,f,5,b) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                eğer ssh_bayt::oku_u8(v,0)==101 {
+                    eğer i==boy ve sftp_durum(v)==1 { ver tamam(i); }
+                    ver hata(sftp_bildir(v));
+                }
+                eğer i==boy { ver hata("SFTP uzak dosya aktarım sırasında büyüdü"); }
+                eşleş sftp_dize(v,103,n) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(d)=>{
+                        eğer değil ssh_fd_yaz(fd,s.tampon,d) { ver hata("SFTP yerel dosyaya yazılamadı"); }
+                        i=i+(dizi_boyut(d) olarak tam64);
+                    }
+                }
+            }
+        }
+    }
+    ver hata("SFTP dosya boyutu uyuşmuyor");
+}
+işlev sftp_indir(s: &değişken SshOturum,f: &değişken SftpOturum,uzak: metin,yerel: metin) -> sonuç<tam64,metin> {
+    değişken boy: tam64= -1;
+    eşleş sftp_istek(s,f,17,sftp_yol_govdesi(uzak)) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            eğer ssh_bayt::oku_u8(v,0)==101 { ver hata(sftp_bildir(v)); }
+            boy=sftp_dosya_boyu(v);
+        }
+    }
+    eğer boy<0 { ver hata("SFTP uzak dosya boyutu veya türü geçersiz"); }
+    eğer sis_bilgi(yerel,s.tampon)==0 { ver hata("SFTP yerel hedef dosya zaten var"); }
+    değişken gecici: metin=metin_birlestir(yerel,".sftp");
+    değişken fd: tam64=sis_ac(gecici,35);
+    eğer fd<0 { ver hata("SFTP yerel geçici dosya oluşturulamadı"); }
+    değişken r: sonuç<tam64,metin> =hata("SFTP uzak dosya açılamadı");
+    eşleş sftp_uzak_ac(s,f,uzak,1) {
+        hata(e)=>{r=hata(e);}
+        tamam(h)=>{
+            r=sftp_indir_akis(s,f,h,fd,boy);
+            eşleş sftp_uzak_kapat(s,f,h) {
+                hata(e)=>{eşleş r { hata(eski)=>{} tamam(n)=>{r=hata(e);} }}
+                tamam(v)=>{}
+            }
+        }
+    }
+    eşleş r {
+        hata(e)=>{}
+        tamam(n)=>{ eğer sis_dosya_akis(fd,3,0)<0 { r=hata("SFTP indirme diske kaydedilemedi"); } }
+    }
+    değişken kapandi: tam64=sis_kapat(fd);
+    eşleş r {
+        hata(e)=>{sis_sil(gecici); ver hata(e);}
+        tamam(n)=>{
+            eğer kapandi<0 veya sis_yeniden_adlandir(gecici,yerel)<0 {
+                sis_sil(gecici); ver hata("SFTP indirme hedefe yerleştirilemedi");
+            }
+            ver tamam(n);
+        }
+    }
+}
+işlev sftp_yukle_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Dizi<dtam8>,fd: tam64,boy: tam64) -> sonuç<tam64,metin> {
+    değişken i: tam64=0;
+    iken i<boy {
+        değişken n: tam64=boy-i;
+        eğer n>4096 { n=4096; }
+        değişken a: tam64=sis_oku(fd,s.tampon,n);
+        eğer a<=0 veya a>n { ver hata("SFTP yerel dosya okunamadı"); }
+        değişken b: Dizi<dtam8> =[];
+        ssh_dize_ekle(b,h); sftp_sekiz(b,i); ssh_dize_ekle(b,ssh_kopya(s.tampon,a olarak tam32));
+        eşleş sftp_istek(s,f,6,b) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{ eğer sftp_durum(v)!=0 { ver hata(sftp_bildir(v)); } }
+        }
+        i=i+a;
+    }
+    ver tamam(i);
+}
+işlev sftp_yukle(s: &değişken SshOturum,f: &değişken SftpOturum,yerel: metin,uzak: metin) -> sonuç<tam64,metin> {
+    eğer sis_bilgi(yerel,s.tampon)<0 veya sis_alan(s.tampon,1)!=0 { ver hata("SFTP yerel kaynak dosya bulunamadı"); }
+    değişken boy: tam64=sis_alan(s.tampon,0);
+    eğer boy<0 veya boy>SFTP_DOSYA { ver hata("SFTP yerel dosya boyutu sınırı aşıldı"); }
+    değişken fd: tam64=sis_ac(yerel,0);
+    eğer fd<0 { ver hata("SFTP yerel kaynak dosya açılamadı"); }
+    eğer boy>16384 ve sis_dosya_akis(fd,1,boy)<0 { sis_kapat(fd); ver hata("SFTP yerel okuma akışı açılamadı"); }
+    değişken r: sonuç<tam64,metin> =hata("SFTP uzak hedef dosya açılamadı");
+    eşleş sftp_uzak_ac(s,f,uzak,42) { // WRITE | CREAT | EXCL
+        hata(e)=>{r=hata(e);}
+        tamam(h)=>{
+            r=sftp_yukle_akis(s,f,h,fd,boy);
+            eşleş sftp_uzak_kapat(s,f,h) {
+                hata(e)=>{eşleş r { hata(eski)=>{} tamam(n)=>{r=hata(e);} }}
+                tamam(v)=>{}
+            }
+            eşleş r { hata(e)=>{sftp_istek(s,f,13,sftp_yol_govdesi(uzak));} tamam(n)=>{} }
+        }
+    }
+    sis_kapat(fd);
+    ver r;
+}
+işlev ssh_sftp_aktar(s: &değişken SshOturum,al: mantıksal,kaynak: metin,hedef: metin) -> sonuç<tam64,metin> {
+    eğer metin_uzunluk(kaynak)<1 veya metin_uzunluk(kaynak)>1024 veya
+            metin_uzunluk(hedef)<1 veya metin_uzunluk(hedef)>1024 { ver hata("SFTP yol boyutu geçersiz"); }
+    eşleş ssh_kanal_ac(s) {
+        hata(e)=>{ver hata(e);}
+        tamam(k)=>{
+            değişken bos: Dizi<dtam8> =[];
+            değişken f: SftpOturum=SftpOturum {oturum:k,gelen:bos,kimlik:0};
+            eşleş ssh_kanal_istek(s,&değişken f.oturum,"subsystem",sftp_yol_govdesi("sftp"),doğru) {
+                hata(e)=>{ver hata(e);} tamam(v)=>{}
+            }
+            eşleş sftp_istek(s,&değişken f,1,bos) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{eğer değil sftp_surum(v) { ver hata("SFTP sunucusu sürüm 3 ile uyuşmuyor"); }}
+            }
+            değişken r: sonuç<tam64,metin> =hata("SFTP aktarımı kesildi");
+            eğer al { r=sftp_indir(s,&değişken f,kaynak,hedef); }
+            değilse { r=sftp_yukle(s,&değişken f,kaynak,hedef); }
+            ssh_yaz(s,ssh_kanal_mesaj(96,f.oturum.es));
+            ssh_yaz(s,ssh_kanal_mesaj(97,f.oturum.es));
+            eşleş r {
+                hata(e)=>{ver hata(e);}
+                tamam(n)=>{kag_satir(metin_birlestir("SFTP aktarılan bayt: ",tam_metin(n))); ver tamam(0 olarak tam64);}
+            }
+        }
+    }
+}

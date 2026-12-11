@@ -155,7 +155,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
                    "runtime/kullanici/x86_64/kem_ssh_konak.kem", "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
         if Path(kaynak).stem == "ssh":
             ek += (ssh_kanal or "runtime/kullanici/x86_64/kem_ssh_kanal.kem",
-                   ssh_terminal or "runtime/kullanici/x86_64/kem_ssh_terminal.kem")
+                   ssh_terminal or "runtime/kullanici/x86_64/kem_ssh_terminal.kem",
+                   "runtime/kullanici/x86_64/kem_ssh_sftp.kem")
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:

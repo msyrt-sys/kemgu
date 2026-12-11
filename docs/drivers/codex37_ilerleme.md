@@ -66,3 +66,9 @@
 - Masaüstü terminali `ssh` komutunu kanal borularıyla başlatıyor. Çocuk süreç terminal boyutunu ABI üzerinden alıyor. Pencere sürüklenince yeni ölçüm SSH `window-change` isteğine dönüşüyor.
 - C ve öz x86 QEMU konuklarında yerel OpenSSH önce 32×8, ardından gerçek fare sürüklemesinden sonra 22×5 hücre gördü. ForceCommand `SIGWINCH` olayında 176×80 pikseli ve ardından gelen tuş dizilerini doğruladı.
 - Masaüstünün yeni boyutu yayımlamasını kaldıran mutasyon iki derleyicide OpenSSH `SIGWINCH` denetimini düşürdü. Süreç ABI kapısı x86_64'te 66, ARM64'te 25 denetim geçti.
+
+## 10. SFTP ile dosya aktarımı
+
+- `ssh kopyala` SFTP v3 kanalıyla tek dosya alıyor veya gönderiyor. Uzak dosya için STAT ve gerçek EOF doğrulanıyor. İndirme, geçici dosyadan hedefe ancak SFTP CLOSE başarılı olduktan sonra taşınıyor. Var olan hedef dosyalar korunuyor.
+- C ve öz x86 QEMU konukları loopback Paramiko SFTP sunucusuyla her iki yönde 49.157 bayt ve boş dosya aktardı. Parçalı paketler, kayıp uzak dosya ve mevcut yerel hedef de sınandı. Her iki yönde SHA-256 `1cffaf7eb37fb1067e0644d4001b8fd620196a458749862efc24bda8e00b2025`.
+- En kısa paket boyunu bir bayt düşüren mutasyon C ve öz birim kapılarında 3 koduyla düştü.
