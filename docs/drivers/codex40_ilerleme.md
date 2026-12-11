@@ -131,3 +131,15 @@ kapsandı. İki zorunlu ara koşum yeşil.
   son bölümün bitişine kadar denetleniyor.
 - Sekiz şemsiye, Spark üzerinde `-j10` ile üç kez geçti. Duvar
   süreleri 418,17 / 417,40 / 417,40 sn, medyan 417,40 sn.
+
+## 5. Gerçek zaman beklemeleri
+
+- `calistir_bm_x86_heap_uzat`, OOM deneyi sırasında QEMU seri
+  çıktısını borudan okuyor. Bekleme `PANIK: dizi buyutulemedi`
+  geldiğinde bitiyor. İki derleyicinin gerçek konukları, 120 sn üst
+  sınır ve seri tanı kaydı korunuyor.
+- Kapı Spark'ta eski ve yeni biçimiyle üçer kez geçti. Medyan
+  3,666 sn'den 3,345 sn'ye indi. İki parçada gelen belirteç de yakalandı.
+- Mutasyonda OOM başlatma argümanı çıkarıldı. Her iki derleyicinin
+  gerçek konuğu olağan biçimde kapandı ve kapı iki panik işaretini
+  eksik bularak rc=1 verdi.

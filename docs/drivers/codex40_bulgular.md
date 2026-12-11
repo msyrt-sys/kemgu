@@ -150,6 +150,18 @@ doğrudan `-j10` kullanıldığı için ölçüm sarmalayıcısı iş sayısın�
 `kaynaklar.json`'a 1 yazdı. Sonraki iki tekrarda make iş sayısı
 `MAKEFLAGS` üzerinden de kayda girdi.
 
+## Bölüm 5 bekleme karşılaştırması
+
+| Spark'ta tek kapı | Duvar süresi (sn) | Medyan (sn) |
+| --- | --- | ---: |
+| 500 ms aralıkla seri dosyası yoklama | 3,604 / 3,666 / 4,190 | 3,666 |
+| Seri borusundan belirteç bekleme | 3,354 / 3,330 / 3,345 | 3,345 |
+
+Kayıtlar `build/codex40-bolum5/` altında. Kazanç bu kapıda
+321 ms. Ekran/fare turlarında 8 saniyelik boşta gözlem iki xHCI
+yoklama zaman aşımı aralığını kapsar. TCP ACK ve NTP gecikmeleri
+konuk ve eş zamanlama deneylerinin girdileridir.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.
