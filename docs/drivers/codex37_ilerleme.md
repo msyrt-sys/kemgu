@@ -32,3 +32,9 @@
 
 - `ssh` parola girişini yankılamadı ve Ed25519 kullanıcı anahtarıyla SSH imzası gönderdi. C ve öz x86 QEMU konuklarında Paramiko doğru parola ve anahtarı kabul etti, yanlış parola ve anahtarı reddetti.
 - `ssh-anahtar uret` şifresiz OpenSSH V1 özel dosyası ile `.pub` satırını yazdı. QEMU'da yeniden üretme denemesi önceki dosyayı korudu. V1 eş kontrol sözcüklerinden ikincisini değiştiren mutasyon iki derleyicide 2 koduyla düştü.
+
+## Ara tam takım 5
+
+- İlk koşum `5271bce9` üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` ile tamamlandı. Çıkış kodu 2. Duvar saati 18 dk 38 sn, 241 ölçülen kapı.
+- HKDF sarmalayıcısı ayrı modülde de tip denetiminden geçecek biçimde bağlandı. Kabuk kılavuzuna iki SSH komutu eklendi ve yardım kâhini tireli adı okuyacak biçimde güncellendi. Kapı yüzey haritası yeniden üretildi.
+- İlk koşum kayıtları `build/dalga37/ara-5.log` ve `build/dalga37/ara-5-rapor.txt`.
