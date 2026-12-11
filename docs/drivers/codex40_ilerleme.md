@@ -94,3 +94,8 @@ Disk kapısının üç KVM tekrarından ikisi kırmızı, biri yeşil.
 Son kırmızı koşumun tanısı `(20, 80, [80])`. Her iki kırmızıda da
 kesinti uygulanmadan yazı tamamlandı. `636a33fb` ile ikinci bölünmüş
 ara tam takım başladı.
+
+İkinci bölünmüş ara takım 22 dk 53 sn'de rc=2 verdi. Disk kapısı
+Spark'ta geçti. Tek kırmızı `calistir_bm_x86_tcp_temel` oldu.
+Üç tek kapı KVM tekrarı da kırmızı verdi. Bu kapı Spark'a alındı
+ve `2b9e778e` ile üçüncü bölünmüş ara takım başladı.

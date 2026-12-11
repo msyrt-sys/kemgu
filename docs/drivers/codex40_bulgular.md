@@ -74,6 +74,10 @@ kaynak ağacında sıcak derlemeyle koştu.
   görülen kapı grupları WSL2'den Spark'a yönlendirilir.
 - Altı tek kapı tekrarının tamamı kırmızı. KVM koşumlarının medyan
   duvar süresi 102,68 sn, TCG koşumlarının medyanı 103,94 sn.
+- `calistir_bm_x86_tcp_temel` ikinci bölünmüş ara koşumda WSL2/KVM
+  üzerinde sıra numarası ve bayrak denetiminde kırmızıya düştü. Üç
+  tek kapı tekrarında da rc=2 alındı. Aynı kapı 3. bölüm yerel
+  kontrolünde Spark'ta 33,36 sn'de geçti.
 
 ## Bölüm 3 yerel kontrolü
 
