@@ -101,6 +101,11 @@ class SahteTest(unittest.TestCase):
                         calistir(sonuc / "kosucu", ("calistir_yavas",))
                 self.assertEqual(list(hedef.iterdir()), [])
 
+    def test_konagi_yerelle_paylasir(self):
+        with TemporaryDirectory() as td, patch("tasima.konak", return_value=(20, 65536)):
+            self.assertEqual(Sahte(td, 5).en_cok, 10)
+            self.assertEqual(Sahte(td, 16).en_cok, 4)
+
     def test_ulasamayan_ssh_yerel(self):
         r = subprocess.CompletedProcess([], 255, b"", b"adres erisilemiyor")
         with patch("tasima.SSH.kos", return_value=r) as kos:

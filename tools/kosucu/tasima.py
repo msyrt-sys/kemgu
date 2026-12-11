@@ -10,6 +10,7 @@ import subprocess
 import tarfile
 from urllib.parse import urlsplit
 
+from bellek import konak
 from paket import sha, yap
 from takim import KOK, isci_ortam
 
@@ -54,9 +55,14 @@ class SSH:
 
 
 class Sahte:
-    def __init__(self, kok):
+    def __init__(self, kok, yerel_is=None):
         self.kok = Path(kok).resolve()
         self.kok.mkdir(parents=True, exist_ok=True)
+        if yerel_is is None:
+            self.en_cok = 4
+        else:
+            cpu, _ = konak()
+            self.en_cok = max(1, min(cpu // 2, cpu - yerel_is))
 
     def kos(self, args, **ayar):
         return sureli(list(map(str, args)), cwd=self.kok, **ayar)
@@ -89,7 +95,7 @@ def aktar(tasima, uzak, cikti, kapilar):
     r = tasima.kos(["python3", "-c", kod, uzak / "kaynak.tar", uzak / "depo", sha(paket), kimlik],
                    capture_output=True, timeout=KISA_SURE)
     aktarim_kodu(r, "kaynak eşitleme")
-    ust = ["--en-cok", "4"] if isinstance(tasima, Sahte) else []
+    ust = ["--en-cok", str(tasima.en_cok)] if isinstance(tasima, Sahte) else []
     args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
             uzak / "depo/tools/kosucu/isci.py", *ust, uzak / "sonuc", kimlik, *kapilar]
     r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
@@ -131,7 +137,7 @@ def bos_yuva(tasima, kok):
 
 
 @contextmanager
-def baglanti(esleme, _cikti):
+def baglanti(esleme, _cikti, yerel_is=None):
     if esleme == "yerel":
         print("KOSUCU=yerel: tüm kapılar yerelde", flush=True)
         yield None
@@ -139,7 +145,7 @@ def baglanti(esleme, _cikti):
     sahte_yol = esleme.removeprefix("sahte:") if esleme.startswith("sahte:") else None
     if sahte_yol == "":
         raise ValueError("sahte koşucu için dizin gerekli")
-    tasima = Sahte(sahte_yol) if sahte_yol is not None else SSH(esleme)
+    tasima = Sahte(sahte_yol, yerel_is) if sahte_yol is not None else SSH(esleme)
     kok = tasima.kok if isinstance(tasima, Sahte) else Path("/tmp")
     try:
         r = tasima.kos(["true"], capture_output=True, timeout=8)

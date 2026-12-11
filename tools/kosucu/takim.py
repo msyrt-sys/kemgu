@@ -196,7 +196,7 @@ def ana(kosucu, is_sayisi):
 
     # Taşıma, iki parça ayrılmadan önce bağlantının kullanılabilirliğini belirler.
     bas = monotonic()
-    with baglanti(kosucu, cikti) as uzak:
+    with baglanti(kosucu, cikti, is_sayisi) as uzak:
         kip = "bölünmüş" if uzak else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
         parcalar = planla(tarifler, siniflar, uzak is not None)
