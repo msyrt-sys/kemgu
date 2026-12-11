@@ -35,6 +35,7 @@ WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_smp_surec_hesap",
     "calistir_bm_x86_tcp_kayip",
     "calistir_bm_x86_tcp_secenek",
+    "calistir_bm_x86_tcp_temel",
     "calistir_bm_x86_tcp_verim",
 }
 
