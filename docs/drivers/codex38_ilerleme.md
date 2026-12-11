@@ -95,3 +95,13 @@ kapısında rc=99 ayrı ayrı uygulandı. Her vaka kendi tanısı ile kırmızı
 Erişilemeyen SSH ön yoklaması taklit edildi ve yerel geri dönüş açık
 bildirildi. Çalışma sırasında kopmada toplam kırmızı, yerel zaman ve
 günlük raporda korunuyor. Testler ağ bağlantısı açmadı.
+
+## 9 — İş sayısı ve bellek
+
+146 QEMU kapısının konuk bellek tavanı tabloda. Koşucu CPU bağlılığını,
+cgroup CPU kotasını, MemAvailable değerini ve cgroup bellek payını okuyor.
+Olası eşzamanlı kapıların en yüksek toplamına iş başına 1 GiB ve konak
+için 2 GiB ayrıldı. Spark örneği 20 CPU ve 108.753 MiB kullanılabilir
+bellek gösterdi. Sahte taşıma bu konakta 4 iş üst sınırını uyguladı.
+Tablo ve üç kaynak testi geçti. Bellek karşılaştırması kaldırılınca
+test 3 yerine 8 iş seçimini rc=1 ile yakaladı.

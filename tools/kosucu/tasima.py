@@ -89,8 +89,9 @@ def aktar(tasima, uzak, cikti, kapilar):
     r = tasima.kos(["python3", "-c", kod, uzak / "kaynak.tar", uzak / "depo", sha(paket), kimlik],
                    capture_output=True, timeout=KISA_SURE)
     aktarim_kodu(r, "kaynak eşitleme")
+    ust = ["--en-cok", "4"] if isinstance(tasima, Sahte) else []
     args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
-            uzak / "depo/tools/kosucu/isci.py", uzak / "sonuc", kimlik, *kapilar]
+            uzak / "depo/tools/kosucu/isci.py", *ust, uzak / "sonuc", kimlik, *kapilar]
     r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
     if r.returncode < 0 or r.returncode in (124, 137, 143, 255):
         aktarim_kodu(r, "make")
@@ -111,6 +112,11 @@ def aktar(tasima, uzak, cikti, kapilar):
         raise RuntimeError("koşucu make çıkışı ile sonuç kaydı uyuşmuyor")
     if r.returncode:
         print(f"Koşucu make kırmızı: rc={r.returncode}", flush=True)
+    kaynaklar = cikti / "kaynaklar.json"
+    if kaynaklar.is_file():
+        secim = json.loads(kaynaklar.read_text(encoding="utf-8"))
+        print(f"Koşucu kaynak sınırı: {secim['cpu']} CPU · "
+              f"{secim['kullanilabilir_mib']} MiB · -j{secim['is']}", flush=True)
     return r.returncode
 
 

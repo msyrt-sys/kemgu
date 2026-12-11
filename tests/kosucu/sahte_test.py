@@ -25,7 +25,7 @@ class SahteTest(unittest.TestCase):
             for d in ("tools/kosucu", "tools/kapi", "test"):
                 (kaynak / d).mkdir(parents=True)
             for d, adlar in (
-                ("tools/kosucu", ("paket.py", "takim.py", "isci.py", "tasima.py")),
+                ("tools/kosucu", ("paket.py", "takim.py", "isci.py", "tasima.py", "bellek.py", "bellek.tsv")),
                 ("tools/kapi", ("make_tarifleri.py", "siniflar.py")),
                 ("test", ("zaman_kabuk.sh", "disk_denetimi.py")),
             ):
@@ -38,6 +38,7 @@ class SahteTest(unittest.TestCase):
                 ".SHELLFLAGS = $@ -c\n"
                 "export KEMGU_ZAMAN_DOSYASI := $(ZAMAN_KAYDI)\n"
                 "endif\n"
+                "test_tumu: calistir_x86 calistir_diger calistir_yavas\n"
                 "calistir_x86:\n\t@pwd; test -f 'yeni veri'\n"
                 "calistir_diger:\n\t@exit 99\n"
                 "calistir_yavas:\n\t@sleep 10\n")
