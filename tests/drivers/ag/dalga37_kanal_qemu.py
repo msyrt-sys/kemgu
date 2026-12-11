@@ -169,7 +169,7 @@ def kos(w,derleyici,canli):
                 wait_for(p,lambda:'SSH parolası: '.encode() in c.ser.read_bytes()[bas:],seconds=30)
                 c.input(PAROLA)
                 if kabuk:
-                    wait_for(p,lambda:b'SSH-SAHte-KABUK' in c.ser.read_bytes()[bas:],seconds=30)
+                    wait_for(p,durum.hazir.is_set,seconds=30)
                     c.input('abc')
                 sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),seconds=45)
                 es.result(timeout=25)
@@ -177,7 +177,6 @@ def kos(w,derleyici,canli):
                 if kabuk:
                     assert re.search(rb'\[ssh\.elf pid=\d+ cikis='+str(kod).encode()+rb'\]',sonuc),sonuc
                     assert durum.istek==[('env',b'LANG',b'deney'),('pty',b'xterm-256color',160,50,1280,800,b'\0'),('shell',)],durum.istek
-                    assert b'SSH-KABUK-BITTI' in sonuc
                 else:
                     assert durum.istek==[('exec',b'cikti')],durum.istek
                     assert b'SSH-STDERR' in sonuc

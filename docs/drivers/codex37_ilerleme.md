@@ -54,3 +54,9 @@
 - Uzak uç sessiz kalınca `keepalive@openssh.com` gönderilir. Üç yanıtsız isteğin ardından oturum hata verir. TCP kapanışı ile paket zaman aşımı ayrı bildiriler verir.
 - C ve öz x86 QEMU konuklarında yerel Paramiko sunucusu yanıt veren, üç isteği yanıtsız bırakan ve TCP'yi kapatan kiplerde sınandı. Test kopyasındaki aralık 500 ms, normal aralık 10 saniye.
 - İstek adının sonunu `.net` yapan mutasyon C ve öz birim kapılarında 9 koduyla düştü.
+
+## 8. Tam ekran SSH terminali
+
+- C ve öz x86 QEMU konukları yalnız loopback'teki root'suz OpenSSH 9.6'ya şifresiz Ed25519 anahtarıyla bağlandı. ForceCommand kâhini 160×50 terminali, yukarı okunu, Ctrl+C'yi ve UTF-8 `Ağaç İş` girdisini doğruladı.
+- QMP framebuffer karşılaştırması kırmızı Türkçe metni ve alternatif ekran kapandığında geri gelen ana satırı doğruladı. VT girdisinin düşük bitini değiştiren mutasyon iki QEMU konuğunda ilk renkli satır karşılaştırmasını düşürdü.
+- OpenSSH'nin kanal onayından önce gelen genel hostkeys isteği ayrıştırılıp geçiliyor. Bölüm 6 Paramiko kanal regresyonu iki derleyicide yeniden geçti.

@@ -297,6 +297,17 @@ işlev ssh_oku(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin
                     eşleş ssh_anahtarlas(s,"",v,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
                 } değilse eğer t==1 {
                     ver hata("SSH sunucusu bağlantıyı kapattı");
+                } değilse eğer t==80 {
+                    // OpenSSH hostkeys bildirimi, kanal açılışından önce de gelebilir.
+                    değişken r: SshOkuyucu=SshOkuyucu {b:v,konum:1};
+                    değişken ad: Dizi<dtam8> =ssh_dize_al(&değişken r);
+                    eğer dizi_boyut(ad)==0 veya r.konum<0 veya r.konum>=dizi_boyut(v) {
+                        ver hata("SSH genel istek boyu");
+                    }
+                    eğer ssh_bayt::oku_u8(v,r.konum)!=0 {
+                        değişken red: Dizi<dtam8> =[82 olarak dtam8];
+                        eğer değil ssh_yaz_ham(s,red) { ver hata("SSH genel istek yanıtı yazılamadı"); }
+                    }
                 } değilse eğer t!=2 ve t!=4 ve t!=7 { ver tamam(v); }
             }
         }

@@ -20,16 +20,6 @@ işlev ssh_kanal_olay(s: &değişken SshOturum,k: &değişken SshKanal,son: tam6
     değişken t: tam32=ssh_bayt::oku_u8(b,0);
     değişken n: tam32=dizi_boyut(b);
     eğer t==81 veya t==82 { ver tamam(SshKanalOlay {tur:t,veri:bos}); }
-    eğer t==80 {
-        değişken g: SshOkuyucu=SshOkuyucu {b:b,konum:1};
-        ssh_dize_al(&değişken g);
-        eğer g.konum<0 veya g.konum>=n { ver hata("SSH genel istek boyu"); }
-        eğer ssh_bayt::oku_u8(b,g.konum)!=0 {
-            değişken red: Dizi<dtam8> =[82 olarak dtam8];
-            eşleş ssh_yaz(s,red) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-        }
-        ver tamam(SshKanalOlay {tur:t,veri:bos});
-    }
     eğer ssh_u32(b,1)!=0 { ver hata("SSH yerel kanal numarası geçersiz"); }
     eğer t==93 {
         değişken art: tam64=ssh_u32(b,5);
@@ -102,7 +92,7 @@ işlev ssh_kanal_istek(s: &değişken SshOturum,k: &değişken SshKanal,ad: meti
             tamam(o)=>{
                 eğer o.tur==99 { ver tamam(doğru); }
                 eğer o.tur==100 { ver hata(metin_birlestir("SSH kanal isteği reddedildi: ",ad)); }
-                eğer o.tur!=93 ve o.tur!=80 { ver hata("SSH kanal isteği yanıtı bekleniyordu"); }
+                eğer o.tur!=93 { ver hata("SSH kanal isteği yanıtı bekleniyordu"); }
             }
         }
     }
@@ -150,7 +140,7 @@ işlev ssh_ekran_tus(p: tam64) -> Dizi<dtam8> {
     ver ssh_metin(terminal_tus_baytlari(o));
 }
 işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
-        interaktif: mantıksal,boy: Dizi<dtam8>) -> sonuç<tam64,metin> {
+        interaktif: mantıksal,boy: Dizi<dtam8>,terminal: &değişken SshTerminal) -> sonuç<tam64,metin> {
     değişken p: tam64=s.tampon+(SSH_PAKET_SINIR olarak tam64)+36;
     değişken klavye: mantıksal=sis_konumla(0,0,1)== -9;
     değişken gir: mantıksal=interaktif veya değil klavye;
@@ -195,11 +185,15 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
                     sonraki=sis_tik()+SSH_CANLI_TIK;
                     eğer o.tur==97 { ver tamam(k.kod); }
                     eğer o.tur==94 veya o.tur==95 {
-                        değişken cikti: tam64=1;
-                        eğer o.tur==95 { cikti=2; }
-                        değişken yazilan: tam64=ssh_fd_yaz_sonucu(cikti,s.tampon,o.veri);
-                        eğer yazilan!=(dizi_boyut(o.veri) olarak tam64) {
-                            ver hata(metin_birlestir("SSH yerel çıktı yazılamadı, G/Ç kodu ",tam_metin(yazilan)));
+                        eğer terminal.etkin {
+                            eğer değil ssh_terminal_yaz(terminal,o.veri) { ver hata("SSH terminal ekranı güncellenemedi"); }
+                        } değilse {
+                            değişken cikti: tam64=1;
+                            eğer o.tur==95 { cikti=2; }
+                            değişken yazilan: tam64=ssh_fd_yaz_sonucu(cikti,s.tampon,o.veri);
+                            eğer yazilan!=(dizi_boyut(o.veri) olarak tam64) {
+                                ver hata(metin_birlestir("SSH yerel çıktı yazılamadı, G/Ç kodu ",tam_metin(yazilan)));
+                            }
                         }
                         eşleş ssh_kanal_pencere(s,k,dizi_boyut(o.veri)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                     }
@@ -253,5 +247,13 @@ işlev ssh_oturum_kanali(s: &değişken SshOturum,komut: metin,ortam: metin) -> 
         eşleş ssh_pty(s,&değişken k,boy) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     } değilse { ssh_dize_ekle(b,ssh_metin(komut)); }
     eşleş ssh_kanal_istek(s,&değişken k,ad,b,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    ver ssh_kanal_aktar(s,&değişken k,interaktif,boy);
+    değişken gorsel: mantıksal=interaktif ve sis_konumla(0,0,1)== -9 ve sis_konumla(1,0,1)== -9
+        ve sis_ekran_bilgi(s.tampon)==0;
+    eşleş ssh_terminal_kur(boy,gorsel) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            değişken terminal: SshTerminal=v;
+            ver ssh_kanal_aktar(s,&değişken k,interaktif,boy,&değişken terminal);
+        }
+    }
 }

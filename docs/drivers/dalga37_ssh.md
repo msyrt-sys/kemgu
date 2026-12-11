@@ -21,3 +21,7 @@ kimlik doğrulamasını sınar.
 İstemci uzak uçtan 10 saniye haber almazsa canlılık isteği gönderir. Üç
 istek yanıtsız kaldığında oturumu kapatıp nedeni gösterir. TCP erken
 kapanırsa kopma, paket okuma süresi dolarsa zaman aşımı bildirilir.
+
+Grafik konsolda etkileşimli SSH oturumu renkleri, UTF-8 karakterleri ve
+alternatif ekranı VT ızgarasında işler. Ok tuşları ve Ctrl kısayolları
+uzak terminale iletilir.
