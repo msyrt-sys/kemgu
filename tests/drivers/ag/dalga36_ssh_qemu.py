@@ -88,7 +88,7 @@ def kos(w, derleyici, sabotaj, sifre):
             assert re.search(rb'\[ssh_kex\.elf pid=\d+ cikis=0\]',sonuc), sonuc
             yanlis = ('0' if pin[0]!='0' else '1')+pin[1:]
             red = komut(c,f'ssh_kex 10.0.2.2 {port} {yanlis}',sure=40)
-            assert b'SSH sunucu anahtari eslesmedi' in red, red
+            assert 'SSH SUNUCU ANAHTARI DEĞİŞTİ'.encode() in red, red
             assert re.search(rb'\[ssh_kex\.elf pid=\d+ cikis=1\]',red), red
             c.expected = c.output()
             c.shutdown()

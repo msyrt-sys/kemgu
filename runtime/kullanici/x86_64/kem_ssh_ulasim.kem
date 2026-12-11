@@ -1,5 +1,6 @@
 // SSH-2 anahtar değişimini doğrulayan x86 kullanıcı programı.
-kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, SshOkuyucu, ssh_metin, ssh_dize_al, ssh_dize_ekle,
+kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, SSH_HATA_SURUM, SSH_HATA_KONAK, SSH_HATA_ALGORITMA, SSH_HATA_SIFRE,
+    SshOkuyucu, ssh_metin, ssh_dize_al, ssh_dize_ekle,
     ssh_aralik, ssh_paket, ssh_paket_yuku, ssh_dort_oku, ssh_kexinit_kip, ssh_kex_sec, SshKip, ssh_surumu_oku, ssh_paket_hizali, ssh_sira_ilerlet, ssh_dort };
 kullan drivers::ortak::bayt::{ oku_u8, imza_esit, bayt_sifir, yaz_u8 } olarak ssh_bayt;
 kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_bos, ssh_sifre_kur, ssh_sifrele, ssh_sifre_bas,
@@ -80,11 +81,11 @@ işlev ssh_dogrula(ozet: Dizi<dtam8>, anahtar: Dizi<dtam8>, imza: Dizi<dtam8>, p
     değişken k: Dizi<dtam8> = ssh_dize_al(&değişken a);
     değişken t: Dizi<dtam8> = ssh_dize_al(&değişken s);
     eğer dizi_boyut(k)!=11 veya dizi_boyut(t)!=11 veya değil ssh_bayt::imza_esit(k,0,"ssh-ed25519") veya
-       değil ssh_bayt::imza_esit(t,0,"ssh-ed25519") { ver hata("SSH sunucu algoritmasi"); }
+       değil ssh_bayt::imza_esit(t,0,"ssh-ed25519") { ver hata(SSH_HATA_ALGORITMA); }
     değişken acik: Dizi<dtam8> = ssh_dize_al(&değişken a);
     değişken gercek_imza: Dizi<dtam8> = ssh_dize_al(&değişken s);
     eğer a.konum!=dizi_boyut(anahtar) veya s.konum!=dizi_boyut(imza) { ver hata("SSH anahtar veya imza boyu"); }
-    eğer metin_uzunluk(pin)>0 ve değil ssh_pin(pin,acik) { ver hata("SSH sunucu anahtari eslesmedi"); }
+    eğer metin_uzunluk(pin)>0 ve değil ssh_pin(pin,acik) { ver hata(SSH_HATA_KONAK); }
     eğer değil ed25519_dogrula(sha512_ozet,ssh_gizle(acik),ssh_gizle(ozet),ssh_gizle(gercek_imza)) {
         ver hata("SSH degisim imzasi gecersiz");
     }
@@ -281,7 +282,7 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     } değilse eğer değil ssh_diziler_esit(s.sunucu_anahtari,k) {
         ssh_gizli_sifirla(mpint);
         ssh_gizli_sifirla(ozet);
-        ver hata("SSH sunucu anahtarı oturum sırasında değişti");
+        ver hata(SSH_HATA_KONAK);
     }
     değişken yeni: Dizi<dtam8> =[21 olarak dtam8];
     eğer değil ssh_yaz_ham(s,yeni) {

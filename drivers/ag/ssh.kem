@@ -2,6 +2,10 @@
 kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, imza_esit };
 
 genel sabit SSH_PAKET_SINIR: tam32 = 35000;
+genel sabit SSH_HATA_SURUM: metin = "SSH sürümü uyuşmuyor. Sunucu SSH-2 desteklemeli.";
+genel sabit SSH_HATA_ALGORITMA: metin = "SSH algoritmaları uyuşmuyor. Anahtar değişimi veya sunucu anahtarı için ortak algoritma bulunamadı.";
+genel sabit SSH_HATA_SIFRE: metin = "SSH şifreleme algoritmaları uyuşmuyor. Ortak şifre veya MAC bulunamadı.";
+genel sabit SSH_HATA_KONAK: metin = "UYARI: SSH SUNUCU ANAHTARI DEĞİŞTİ. BAĞLANTI REDDEDİLDİ.";
 genel yapı SshSira { genel gelen: tam64; genel giden: tam64; }
 genel yapı SshKip { genel gelen: tam32; genel giden: tam32; genel tahmini_atla: mantıksal; }
 genel yapı SshOkuyucu { genel b: Dizi<dtam8>; genel konum: tam32; }
@@ -17,7 +21,7 @@ genel işlev ssh_surumu_oku(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     değişken bas: tam32=8;
     eğer imza_esit(b,0,"SSH-2.0-") { bas=8; }
     değilse eğer imza_esit(b,0,"SSH-1.99-") { bas=9; }
-    değilse { ver hata("SSH sürümü desteklenmiyor"); }
+    değilse { ver hata(SSH_HATA_SURUM); }
     eğer n<=bas veya oku_u8(b,bas)==32 { ver hata("SSH yazılım sürümü eksik"); }
     değişken i: tam32=bas;
     iken i<n {
@@ -173,11 +177,11 @@ genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) ->
     eğer değil ssh_liste(listeler[0],kex) { kex="curve25519-sha256@libssh.org"; }
     eğer değil ssh_liste(listeler[0],kex) veya değil ssh_liste(listeler[1],"ssh-ed25519")
         veya değil ssh_liste(listeler[6],"none") veya değil ssh_liste(listeler[7],"none") {
-        ver hata("SSH ortak algoritma bulunamadı");
+        ver hata(SSH_HATA_ALGORITMA);
     }
     değişken giden: tam32=ssh_sifre_sec(listeler[2],listeler[4],chacha,aes);
     değişken gelen: tam32=ssh_sifre_sec(listeler[3],listeler[5],chacha,aes);
-    eğer gelen==0 veya giden==0 { ver hata("SSH ortak şifreleme algoritması bulunamadı"); }
+    eğer gelen==0 veya giden==0 { ver hata(SSH_HATA_SIFRE); }
     değişken atla: mantıksal=oku_u8(b,s.konum)==1 ve
         (değil ssh_ilk(listeler[0],kex) veya değil ssh_ilk(listeler[1],"ssh-ed25519"));
     ver tamam(SshKip {gelen:gelen,giden:giden,tahmini_atla:atla});

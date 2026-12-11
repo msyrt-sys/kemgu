@@ -96,7 +96,7 @@ işlev ssh_konak_dogrula(s: &değişken SshOturum,ad: metin,port: tam64,ev: meti
     } değilse eğer ust!= -2 { ver hata("SSH .ssh dizini okunamadı"); }
     değişken durum: tam32=ssh_konak_kayit(veri,hedef,s.sunucu_anahtari);
     eğer durum==1 { ver tamam(doğru); }
-    eğer durum<0 { ver hata("UYARI: SSH SUNUCU ANAHTARI DEĞİŞTİ. BAĞLANTI REDDEDİLDİ."); }
+    eğer durum<0 { ver hata(SSH_HATA_KONAK); }
     ssh_tani("SSH sunucu anahtarı ");
     ssh_tani(hedef);
     ssh_tani(" SHA256:");

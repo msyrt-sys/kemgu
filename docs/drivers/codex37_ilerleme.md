@@ -83,3 +83,9 @@
 - AES-CTR çizelgesi, ChaCha20 anahtarları, HMAC anahtarı, sayaç, oturum kimliği ve dolgu tohumu `sabitsüre` dizilerinde tutuluyor. X25519 sırrı ve anahtar değişimi türetim tamponları başarı ve hata yollarında sıfırlanıyor.
 - C ve öz ile `calistir_dalga37_sil` geçti. QMP, yerel Paramiko (AES-CTR) için 8 ve yerel OpenSSH (ChaCha20) için 6 dolu tamponu süreç hâlâ çalışırken okudu. Kapatmadan sonra aynı fiziksel sayfalardaki tamponlar sıfırdı.
 - Giden şifre durumunu sıfırlamayan test kopyası iki derleyicide de derlendi. QMP, AES-CTR'de 3 ve ChaCha20'de 2 sıfırlanmamış tampon buldu. Temiz kaynak iki derleyicide yeşil.
+
+## 13. Türkçe bağlantı tanıları ve çıkış kodları
+
+- Etkileşimli SSH ve SFTP aynı yerel hata kodlarını kullanıyor. Değişen sunucu anahtarı 3, ortak algoritma yokluğu 4, SSH sürümü uyuşmazlığı 5 döndürüyor.
+- `calistir_dalga37_tani` C ve öz x86 QEMU konuklarında başarılı parola doğrulamasını, aynı adreste farklı sunucu anahtarını, anahtar değişimi ve şifre listesi uyuşmazlıklarını ve SSH-1.5 sürümünü sınadı. İlk iki ret kimlik bilgisi istemeden gerçekleşti.
+- Sürüm hatasını 1'e indiren mutasyon iki derleyicide de derlendi. Türkçe ileti doğru kalsa da kâhin beklenen 5 yerine 1 buldu.

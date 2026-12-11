@@ -2,6 +2,14 @@ işlev ssh_yardim() {
     kag_satir("ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut]");
     kag_satir("ssh kopyala [-i özel_anahtar] al|gonder kullanici@ana_makine[:port] kaynak hedef");
 }
+işlev ssh_hata_bildir(e: metin) -> tam64 {
+    ssh_tani(e);
+    sis_bayt_yaz(2,10);
+    eğer kag_esit(e,SSH_HATA_KONAK) { ver 3; }
+    eğer kag_esit(e,SSH_HATA_ALGORITMA) veya kag_esit(e,SSH_HATA_SIFRE) { ver 4; }
+    eğer kag_esit(e,SSH_HATA_SURUM) { ver 5; }
+    ver 1;
+}
 işlev ssh_calistir(s: &değişken SshOturum,hedef: SshHedef,ev: metin,yol: metin,ortam: metin,
         komut: metin,sadece_kimlik: mantıksal) -> sonuç<tam64,metin> {
     eşleş ssh_kimlik_dogrula(s,hedef,ev,yol) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -28,7 +36,7 @@ işlev ssh_kopyala_komutu(argc: tam64,argv: tam64) -> tam64 {
         }
     }
     ssh_kapat(&değişken s);
-    eşleş r { hata(e)=>{ssh_tani(e); sis_bayt_yaz(2,10); ver 1;} tamam(v)=>{ver v;} }
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ssh_yardim(); ver 0; }
@@ -60,5 +68,5 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken s: SshOturum=ssh_oturum_bos();
     değişken r: sonuç<tam64,metin> =ssh_calistir(&değişken s,hedef,ssh_ev(argc,argv),yol,ortam,komut,sadece_kimlik);
     ssh_kapat(&değişken s);
-    eşleş r { hata(e)=>{ssh_tani(e); sis_bayt_yaz(2,10); ver 1;} tamam(v)=>{ver v;} }
+    eşleş r { hata(e)=>{ver ssh_hata_bildir(e);} tamam(v)=>{ver v;} }
 }
