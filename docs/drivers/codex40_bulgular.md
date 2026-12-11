@@ -21,7 +21,7 @@
 | Kip | Taban medyan | Sonuç medyan | Hedef |
 | --- | ---: | ---: | ---: |
 | Yalnız Spark | İlk örnek 31 dk 41 sn (rc=2) | — | ≤ 15 dk |
-| Spark + x86 koşucu | Ölçüm sürüyor | — | ≤ 9 dk |
+| Spark + x86 koşucu | İlk örnek 2 sa 9 sn (zaman aşımı, rc=2) | — | ≤ 9 dk |
 
 ## İlk taban koşumu
 
@@ -46,6 +46,9 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
 - İlk bölünmüş koşumda Spark tarafı 5 dk 47 sn'de rc=0 ile bitti.
   Bu aralıktaki CPU doluluğu %58,3. x86 koşucu ilk 36 dk 12 sn'de
   10 kapıyı tamamladı. Bu kısmi aralıktaki CPU doluluğu %10,5.
+- İlk bölünmüş koşum 7.208,78 saniyede aktarımın 7.200 saniyelik
+  sınırında durdu. Son uzak örnek 77 tarifli kapı, 13 kırmızı ve
+  %10,4 CPU doluluğu gösterdi. Bu örnek tamamlanmamış bir takımdır.
 - Aynı koşumda `calistir_bm_x86_tcp_kayip`, KVM'de C ve self-host
   turlarında 65 saniyelik ilerleme sınırına takıldı. Konuktan alınan
   veri ve konuğa gelen onay sayaçları sıfırdı. İki PCAP da bir SYN,

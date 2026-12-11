@@ -66,7 +66,7 @@ geçti. 242 tarifli kapı yeşil, 10 şemsiye kaydı var. Önkoşul atlaması
 ve geride kalan geçici dizin yok. Spark CPU doluluğu %74,8, en uzun
 kapı `calistir_bm_x86_ekran_fare` 7 dk 7 sn.
 
-İlk bölünmüş taban x86 koşucuyu boşalttığında `calistir_bm_x86_tcp_kayip`
-KVM ve TCG ile tek başına üçer kez çalışacak. Bölünmüş ara tam
-takım bunun ardından başlayacak. Komutlar ve sonuçlar
-`build/codex40-ara3/` altında tutuluyor.
+İlk bölünmüş taban 2 sa 9 sn'de aktarım zaman aşımıyla bitti.
+`calistir_bm_x86_tcp_kayip` için KVM ve TCG ile üçer tek kapı
+tekrarı başladı. Bölünmüş ara tam takım bu tekrarların ardından gelecek.
+Komutlar ve sonuçlar `build/codex40-ara3/` altında tutuluyor.
