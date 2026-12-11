@@ -62,3 +62,9 @@ tanıları C38-004'te, x86 komut dizisi hatası C38-005'te. Başarısız koşum
 110 tanı dizini bıraktı. Ölçüm ve günlük `build/dalga38-ara-05.*` altında.
 Üç statik kapı, beş hızlandırıcı testi ve gerçek `calistir_bm_x86_guc`
 onarımdan sonra geçti. Onarımlı yerel tam takım yeniden başlatıldı.
+
+Onarımlı yerel tam takım aynı komutla rc=0, 19 dk 46 sn, 240 ölçülen
+kapı. Bütün tarif çıkışları sıfır. Yalnız soğuk tabanda UART ELF hazırlığı
+(C38-006) ayrıca zamanlandı. Disk önce ve sonra sıfır geçici dizin
+bildirdi. Belge kapısı 163,971 sn ile 142 sn bütçesini aştı. İlk koşumun
+110 tanı dizini `build/dalga38-ara-05-tanilar` altında saklandı.
