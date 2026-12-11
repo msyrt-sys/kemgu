@@ -106,3 +106,7 @@ oldu. Çoklu süreç grubu Spark'a alındı. Tek kapı tekrarları başladı.
 Altı tek kapı tekrarı geçti. Spark medyanı 160,29 sn, WSL2/KVM
 medyanı 425,64 sn. USB kapanışı altı tek kapı tekrarında da
 tamamlandı. `b9ae8494` ile dördüncü bölünmüş ara takım başladı.
+Dördüncü bölünmüş ara takım 23 dk 17 sn'de rc=0 verdi. Spark
+193 kapıyı 10 dk 36 sn'de, koşucu 59 kapıyı 23 dk 4 sn'de tamamladı.
+241 tarif geçti, 10 şemsiye ve 1 önbellek kaydı ile 252 kapı
+kapsandı. İki zorunlu ara koşum yeşil.

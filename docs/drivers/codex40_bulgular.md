@@ -100,6 +100,15 @@ Spark CPU doluluğu %74,8 ve boş CPU eşdeğeri 5 dk 23 sn.
 | `calistir_bm_x86_cok_surec_cocuk` | 265,1 | 566,7 |
 | `calistir_bm_x86_v1_tam` | 248,3 | 187,8 |
 
+## Bölüm 3 bölünmüş kontrolü
+
+Dördüncü deneme 23 dk 17 sn'de geçti. 193 kapılı Spark tarafı 10 dk 36 sn,
+59 kapılı WSL2 tarafı 23 dk 4 sn sürdü. CPU dolulukları sırasıyla %57,5
+ve %38,9. Koşucudaki en uzun kapı `calistir_bm_x86_ekran_fare`
+11 dk 38 sn sürdü. İlk denemede 8.192 MiB isteyen NIC matrisi,
+koşucu başlangıcından 22 dk 59 sn sonra çalışmaya başladı ve son
+107 saniyeyi kapladı.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.
