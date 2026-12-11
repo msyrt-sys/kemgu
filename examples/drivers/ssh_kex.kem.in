@@ -1,14 +1,16 @@
 // SSH aktarımını ve hizmet isteğini doğrulayan örnek.
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
-    eğer argc!=4 {
-        kag_satir("ssh_kex <ipv4> <port> <ed25519-acik-anahtar-hex>");
+    eğer argc!=3 ve argc!=4 {
+        kag_satir("ssh_kex <ipv4> <port> [ed25519-acik-anahtar-hex]");
         eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ver 0; }
         ver 2;
     }
     değişken port: tam64=kag_sayi(sis_argv(argv,2),65535);
     eğer port<1 { ver 2; }
     değişken s: SshOturum=ssh_oturum_bos();
-    değişken sonuc: sonuç<mantıksal,metin> =ssh_kex_yokla(&değişken s,sis_argv(argv,1),port,sis_argv(argv,3));
+    değişken sonuc: sonuç<mantıksal,metin> =hata("SSH komut kullanımı");
+    eğer argc==4 { sonuc=ssh_kex_yokla(&değişken s,sis_argv(argv,1),port,sis_argv(argv,3)); }
+    değilse { sonuc=ssh_konak_yokla(&değişken s,sis_argv(argv,1),port,ssh_ev(argc,argv)); }
     ssh_kapat(&değişken s);
     eşleş sonuc {
         hata(e)=>{ kag_satir(e); ver 1; }

@@ -1,0 +1,76 @@
+// Uç kimliği, OpenSSH known_hosts satırı ve SHA-256 parmak izi.
+kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ozet, ssh_ifsa_bayt };
+kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
+kullan drivers::uygulama::ozet::{ ozet_b64_kodla };
+
+genel işlev ssh_konak_gecerli(ad: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ad);
+    eğer n<1 veya n>253 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(ad,i) olarak tam32;
+        eğer değil ((c>=48 ve c<=57) veya (c>=65 ve c<=90) veya (c>=97 ve c<=122) veya c==45 veya c==46) {
+            ver yanlış;
+        }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev ssh_konak_etiket(ad: metin, port: tam64) -> metin {
+    değişken kucuk: metin="";
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(ad) {
+        değişken c: tam32=metin_bayt(ad,i) olarak tam32;
+        eğer c>=65 ve c<=90 { c=c+32; }
+        kucuk=metin_birlestir(kucuk,kod_metin(c));
+        i=i+1;
+    }
+    eğer port==22 { ver kucuk; }
+    ver metin_birlestir(metin_birlestir(metin_birlestir("[",kucuk),"]:"),tam_metin(port));
+}
+
+genel işlev ssh_konak_parmak_izi(anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ozet_b64_kodla(ssh_ifsa_bayt(ssh_ozet(ssh_gizle(anahtar))));
+    değişken n: tam32=dizi_boyut(b);
+    iken n>0 ve (oku_u8(b,n-1)==10 veya oku_u8(b,n-1)==61) { n=n-1; }
+    ver ssh_aralik(b,0,n);
+}
+
+genel işlev ssh_konak_satiri(etiket: metin, anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_metin(metin_birlestir(etiket," ssh-ed25519 "));
+    için x: ozet_b64_kodla(anahtar) { dizi_ekle(b,x); }
+    ver b;
+}
+
+işlev ssh_konak_son(b: Dizi<dtam8>, bas: tam32) -> tam32 {
+    değişken n: tam32=dizi_boyut(b);
+    iken bas<n ve oku_u8(b,bas)!=10 { bas=bas+1; }
+    ver bas;
+}
+
+// Sonuç 0: yeni uç, 1: eşleşme, -1: çelişen/kusurlu kayıt.
+genel işlev ssh_konak_kayit(b: Dizi<dtam8>, etiket: metin, anahtar: Dizi<dtam8>) -> tam32 {
+    değişken beklenti: Dizi<dtam8> =ssh_konak_satiri(etiket,anahtar);
+    değişken boy: tam32=dizi_boyut(beklenti)-1;
+    değişken gez: tam32=0;
+    değişken bulunan: tam32=0;
+    değişken ad_boy: tam32=metin_uzunluk(etiket);
+    iken gez<dizi_boyut(b) {
+        değişken son: tam32=ssh_konak_son(b,gez);
+        eğer imza_esit(b,gez,etiket) ve
+            (gez+ad_boy==son veya oku_u8(b,gez+ad_boy)==32 veya oku_u8(b,gez+ad_boy)==9) {
+            eğer son-gez<boy { ver -1; }
+            değişken i: tam32=0;
+            iken i<boy {
+                eğer oku_u8(b,gez+i)!=oku_u8(beklenti,i) { ver -1; }
+                i=i+1;
+            }
+            eğer gez+boy<son ve oku_u8(b,gez+boy)!=13 ve oku_u8(b,gez+boy)!=32 { ver -1; }
+            bulunan=1;
+        }
+        gez=son+1;
+    }
+    ver bulunan;
+}

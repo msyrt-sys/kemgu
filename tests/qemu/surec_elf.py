@@ -151,7 +151,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None):
         if Path(kaynak).stem == "paket":
             ek += ("stdlib/kripto/karma.kem",)
         if Path(kaynak).stem in {"ssh", "ssh_kex"}:
-            ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",)
+            ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",
+                   "runtime/kullanici/x86_64/kem_ssh_konak.kem")
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:

@@ -22,3 +22,8 @@
 - OpenSSH ChaCha20-Poly1305 paket uzunluğu ve gövde için ayrı anahtar kullanır. Paramiko ile AES-128-CTR ve HMAC-SHA256 anlaşılır. Her iki kipte doğrulanmış paketler üst katmana teslim edilir.
 - C ve öz x86 QEMU konukları OpenSSH ChaCha20-Poly1305 ile şifreli hizmet isteği ve yanıtı alışverişi yaptı. Paramiko AES-CTR'de eşiği geçici olarak sıfır yapan kopyalar, ikinci NEWKEYS alışverişinden sonra şifreli hizmeti doğruladı.
 - Bağımsız Python şifreleme ve MAC vektörleri iki derleyicide eşleşti. Gövde sayacı 1 yerine 0 olarak başlatılınca iki ikili de şifreli aktarım vektöründe 1 koduyla düştü.
+
+## 4. Sunucu anahtarının kaydedilmesi
+
+- C ve öz konuklarında ilk bağlantı verilen SHA-256 parmak iziyle onay istedi. Hayır cevabı kayda izin vermedi. Evet cevabından sonra aynı uç ikinci kez istem açmadan doğrulandı ve o uçta değiştirilen anahtar Türkçe uyarıyla reddedildi.
+- QEMU kâhini parmak izini Python ile bağımsız hesapladı ve KEMGU evindeki `known_hosts` satırını sunucu açık anahtarıyla karşılaştırdı. Çelişen kaydı eşleşme sayan mutasyon iki derleyicide 2 koduyla düştü.

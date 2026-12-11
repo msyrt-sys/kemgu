@@ -1,0 +1,127 @@
+kullan drivers::ag::ssh_konak::{ ssh_konak_gecerli, ssh_konak_etiket, ssh_konak_parmak_izi,
+    ssh_konak_satiri, ssh_konak_kayit };
+
+// Syscall ortamı, argv'den sonraki sıfır işaretçisinden başlar.
+işlev ssh_ev(argc: tam64, argv: tam64) -> metin {
+    değişken i: tam64=argc+1;
+    iken i<argc+65 ve sis_alan(argv,i)!=0 {
+        değişken s: metin=sis_argv(argv,i);
+        eğer metin_uzunluk(s)>5 ve kag_esit(metin_kes(s,0,5),"HOME=")
+            ve metin_bayt(s,5)==47 { ver metin_kes(s,5,metin_uzunluk(s)-5); }
+        i=i+1;
+    }
+    ver "";
+}
+
+// FD yazıcı hem VFS hem konsola aynı sınırlı parçaları yollar.
+işlev ssh_fd_yaz(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
+    değişken i: tam32=0;
+    iken i<n { sis_bayt_koy(p+(i olarak tam64),ssh_bayt::oku_u8(b,i)); i=i+1; }
+    ver kag_hepsini_yaz(fd,p,n olarak tam64)==(n olarak tam64);
+}
+
+işlev ssh_dosya_al(yol: metin,p: tam64,sinir: tam32,yok_olabilir: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> =[];
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd== -2 ve yok_olabilir { ver tamam(b); }
+    eğer fd<0 { ver hata("SSH dosyası açılamadı"); }
+    iken doğru {
+        değişken n: tam64=sis_oku(fd,p,4096);
+        eğer n<=0 {
+            sis_kapat(fd);
+            eğer n<0 { ver hata("SSH dosyası okunamadı"); }
+            ver tamam(b);
+        }
+        eğer n>((sinir-dizi_boyut(b)) olarak tam64) { sis_kapat(fd); ver hata("SSH dosyası boyut sınırını aştı"); }
+        değişken i: tam64=0;
+        iken i<n { dizi_ekle(b,sis_bayt_al(p+i) olarak dtam8); i=i+1; }
+    }
+    ver hata("SSH dosyası okunamadı");
+}
+
+işlev ssh_girdi_karakteri(p: tam64, klavye: mantıksal) -> tam32 {
+    eğer değil klavye {
+        eğer sis_oku(0,p,1)!=1 { ver -1; }
+        ver sis_bayt_al(p);
+    }
+    iken doğru {
+        eğer sis_tus_bekle(p)<0 { ver -1; }
+        eğer sis_alan(p,2)!=0 {
+            değişken kod: tam64=sis_alan(p,0);
+            eğer kod==28 { ver 10; }
+            eğer kod==14 { ver 8; }
+            eğer kod==1 { ver 27; }
+            değişken un: tam64=sis_alan(p,1);
+            eğer un>0 { ver un olarak tam32; }
+        }
+    }
+    ver -1;
+}
+
+işlev ssh_onay(p: tam64) -> mantıksal {
+    değişken b: Dizi<dtam8> =[];
+    değişken fazla: mantıksal=yanlış;
+    değişken klavye: mantıksal=sis_konumla(0,0,1)== -9;
+    iken doğru {
+        değişken c: tam32=ssh_girdi_karakteri(p,klavye);
+        eğer c<0 veya c>127 { ver yanlış; }
+        eğer c==10 veya c==13 {
+            sis_bayt_yaz(1,10);
+            ver değil fazla ve ssh_diziler_esit(ssh_metin("evet"),b);
+        }
+        eğer c==3 veya c==4 veya c==27 { ver yanlış; }
+        eğer dizi_boyut(b)<8 { dizi_ekle(b,c olarak dtam8); } değilse { fazla=doğru; }
+    }
+    ver yanlış;
+}
+
+işlev ssh_konak_dogrula(s: &değişken SshOturum,ad: metin,port: tam64,ev: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ev)==0 { ver hata("SSH known_hosts için HOME tanımlı olmalı"); }
+    değişken dizin: metin=metin_birlestir(ev,"/.ssh");
+    değişken yol: metin=metin_birlestir(dizin,"/known_hosts");
+    değişken hedef: metin=ssh_konak_etiket(ad,port);
+    değişken veri: Dizi<dtam8> =[];
+    değişken ust: tam64=sis_bilgi(dizin,s.tampon);
+    eğer ust==0 {
+        eğer sis_alan(s.tampon,1)!=1 { ver hata("SSH .ssh yolu dizin değil"); }
+        eşleş ssh_dosya_al(yol,s.tampon,32768,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{veri=b;} }
+    } değilse eğer ust!= -2 { ver hata("SSH .ssh dizini okunamadı"); }
+    değişken durum: tam32=ssh_konak_kayit(veri,hedef,s.sunucu_anahtari);
+    eğer durum==1 { ver tamam(doğru); }
+    eğer durum<0 { ver hata("UYARI: SSH SUNUCU ANAHTARI DEĞİŞTİ. BAĞLANTI REDDEDİLDİ."); }
+    sis_metin("SSH sunucu anahtarı ");
+    sis_metin(hedef);
+    sis_metin(" SHA256:");
+    ssh_fd_yaz(1,s.tampon,ssh_konak_parmak_izi(s.sunucu_anahtari));
+    kag_satir("");
+    kag_satir("Anahtara güveniyorsanız evet yazın:");
+    eğer değil ssh_onay(s.tampon) { ver hata("SSH sunucu anahtarı onaylanmadı"); }
+    değişken satir: Dizi<dtam8> =ssh_konak_satiri(hedef,s.sunucu_anahtari);
+    eğer dizi_boyut(veri)>0 ve ssh_bayt::oku_u8(veri,dizi_boyut(veri)-1)!=10 {
+        değişken yeni: Dizi<dtam8> =[10 olarak dtam8];
+        için x: satir { dizi_ekle(yeni,x); }
+        satir=yeni;
+    }
+    eğer dizi_boyut(veri)+dizi_boyut(satir)>32768 { ver hata("SSH known_hosts dosyası dolu"); }
+    sis_olustur_dizin(dizin);
+    değişken fd: tam64=sis_ac(yol,7);  // Yaz, oluştur, sona ekle.
+    eğer fd<0 { ver hata("SSH known_hosts dosyası yazılamadı"); }
+    değişken basari: mantıksal=ssh_fd_yaz(fd,s.tampon,satir);
+    değişken rc: tam64=sis_kapat(fd);
+    eğer değil basari veya rc<0 { ver hata("SSH known_hosts kaydı yazılamadı"); }
+    eşleş ssh_dosya_al(yol,s.tampon,32768,yanlış) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eğer ssh_konak_kayit(b,hedef,s.sunucu_anahtari)!=1 { ver hata("SSH known_hosts kaydı çelişkili"); }
+        }
+    }
+    ver tamam(doğru);
+}
+
+işlev ssh_konak_yokla(s: &değişken SshOturum,ad: metin,port: tam64,ev: metin) -> sonuç<mantıksal,metin> {
+    eğer değil ssh_konak_gecerli(ad) { ver hata("SSH ana makine adı geçersiz"); }
+    eşleş ssh_ac(s,ad,port,"") {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    eşleş ssh_konak_dogrula(s,ad,port,ev) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    ver ssh_hizmet(s);
+}

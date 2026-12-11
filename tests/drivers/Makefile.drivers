@@ -1061,3 +1061,13 @@ _calistir_dalga37_sifre: $(X86_KAHIN_ON) $(RT)
 	  python3 tests/drivers/ag/dalga36_ssh_qemu.py build/dalga37/chacha-$$d build/$$d --sifre chacha20-poly1305@openssh.com && \
 	  python3 tests/drivers/ag/dalga37_ssh_qemu.py build/dalga37/aes-rekey-$$d build/$$d --yenile || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_konak _calistir_dalga37_konak
+calistir_dalga37_konak:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_konak
+
+_calistir_dalga37_konak: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_konak_test.kem
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_konak_qemu.py build/dalga37/konak-$$d build/$$d || exit $$?; \
+	done

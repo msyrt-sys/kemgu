@@ -81,7 +81,7 @@ def kos(w, derleyici, sabotaj, sifre):
             c = SurecConsole(w,q,p,seri)
             wait_for(p,lambda:int.from_bytes(c.mem(c.sayi('ag_l5'),4),'little')==3,seconds=15)
             yardim = komut(c,'ssh_kex --yardim')
-            assert b'ssh_kex <ipv4> <port> <ed25519-acik-anahtar-hex>' in yardim, yardim
+            assert b'ssh_kex <ipv4> <port> [ed25519-acik-anahtar-hex]' in yardim, yardim
             # Klavyeyle girilen komutun noktalama ve sayılarını gerçek kabuk ayrıştırır.
             sonuc = komut(c,f'ssh_kex 10.0.2.2 {port} {pin}',sure=40)
             assert b'SSH curve25519-sha256 ed25519 dogrulandi' in sonuc, sonuc
