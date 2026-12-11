@@ -25,3 +25,11 @@ Açılış kâhini seçtiği hızlandırıcıyı ve uyguladığı eşiği bildir
 ölçümü bulunmadığından iki kipte 650 ms. Zaman kâhinlerinin envanteri
 C38-003'te. `calistir_acilis_karar` ve 4 birim testi geçti. TCG yolunda KVM
 eşiğinin uygulanması mutasyonu `test_esik` ile rc=1 verdi.
+
+## 4 — Kapı sınıfları
+
+Makefile tablosu 252 erişilebilir kapıyı kapsıyor: 122 x86 QEMU, 24 ARM
+QEMU, 26 derleyici, 80 diğer. Sayıya şemsiyeler, takma adlar ve tarif
+içindeki alt-make çağrısı dâhil. `zaman.tsv` sınıf sütunu alıyor.
+`calistir_kapi_butcesi` ve `calistir_kapi_secici` geçti. Makefile kopyasına
+eklenen sınıfsız kapı adlandırılarak rc=1 ile yakalandı.

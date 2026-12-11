@@ -28,7 +28,10 @@ def kayitlari_oku(yol):
             if not satir.strip():
                 continue
             try:
-                ad, bas, son, kod = satir.rstrip("\r\n").split("\t")
+                alanlar = satir.rstrip("\r\n").split("\t")
+                if len(alanlar) not in (4, 5):
+                    raise ValueError("geçersiz sütun sayısı")
+                ad, bas, son, kod = alanlar[:4]
                 bas, son, kod = float(bas), float(son), int(kod)
                 if not ad or not math.isfinite(bas) or not math.isfinite(son) or son < bas:
                     raise ValueError("geçersiz hedef veya süre")
