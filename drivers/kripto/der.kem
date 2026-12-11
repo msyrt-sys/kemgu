@@ -1,0 +1,187 @@
+// X.690 DER: kesin uzunluk, en kısa kodlama ve sınırlı iç içe geçiş.
+genel sabit DER_EN_COK_BAYT: tam32 = 1048576;
+genel sabit DER_EN_COK_DERINLIK: tam32 = 16;
+
+genel yapı DerOge {
+    genel sinif: tam32;
+    genel tur: tam32;
+    genel bilesik: mantıksal;
+    genel bas: tam32;
+    genel veri: tam32;
+    genel son: tam32;
+}
+
+genel yapı DerImlec {
+    genel bayt: Dizi<dtam8>;
+    genel konum: tam32;
+    genel son: tam32;
+    genel gecerli: mantıksal;
+}
+
+işlev der_gecersiz() -> DerOge {
+    ver DerOge {sinif:-1,tur:-1,bilesik:yanlış,bas:0,veri:0,son:0};
+}
+
+genel işlev der_al(b: Dizi<dtam8>, bas: tam32, sinir: tam32) -> DerOge {
+    eğer bas<0 veya sinir>dizi_boyut(b) veya bas>=sinir { ver der_gecersiz(); }
+    değişken etiket: tam32 = b[bas] olarak tam32;
+    değişken sinif: tam32 = etiket>>6;
+    değişken bilesik: mantıksal = (etiket&32)!=0;
+    değişken tur: tam32 = etiket&31;
+    değişken p: tam32 = bas+1;
+    eğer tur==31 {
+        eğer p==sinir veya (b[p]&127)==0 { ver der_gecersiz(); }
+        tur=0;
+        değişken tamamlandi: mantıksal = yanlış;
+        iken p<sinir ve değil tamamlandi {
+            eğer tur>16777215 { ver der_gecersiz(); }
+            değişken c: tam32 = b[p] olarak tam32;
+            tur=(tur<<7)|(c&127);
+            p=p+1;
+            tamamlandi=(c&128)==0;
+        }
+        eğer değil tamamlandi veya tur<31 { ver der_gecersiz(); }
+    }
+    eğer p==sinir { ver der_gecersiz(); }
+    değişken n: tam32 = b[p] olarak tam32;
+    p=p+1;
+    eğer n>=128 {
+        değişken k: tam32 = n&127;
+        eğer k<1 veya k>3 veya k>sinir-p veya b[p]==0 { ver der_gecersiz(); }
+        n=0;
+        iken k>0 { n=(n<<8)|(b[p] olarak tam32); k=k-1; p=p+1; }
+        eğer n<128 { ver der_gecersiz(); }
+    }
+    eğer n>DER_EN_COK_BAYT veya n>sinir-p { ver der_gecersiz(); }
+    ver DerOge {sinif:sinif,tur:tur,bilesik:bilesik,bas:bas,veri:p,son:p+n};
+}
+
+işlev der_tamsayi_gecerli(b: Dizi<dtam8>, x: DerOge) -> mantıksal {
+    eğer x.veri==x.son { ver yanlış; }
+    eğer x.son-x.veri==1 { ver doğru; }
+    değişken ust: dtam8 = b[x.veri+1]&128;
+    ver değil ((b[x.veri]==0 ve ust==0) veya (b[x.veri]==255 ve ust!=0));
+}
+
+işlev der_oid_gecerli(b: Dizi<dtam8>, x: DerOge) -> mantıksal {
+    eğer x.veri==x.son { ver yanlış; }
+    değişken bas: mantıksal = doğru;
+    değişken p: tam32 = x.veri;
+    iken p<x.son {
+        eğer bas ve b[p]==128 { ver yanlış; }
+        bas=(b[p]&128)==0;
+        p=p+1;
+    }
+    ver bas;
+}
+
+işlev der_ilkel(b: Dizi<dtam8>, x: DerOge) -> mantıksal {
+    eğer x.sinif!=0 { ver doğru; }
+    değişken n: tam32 = x.son-x.veri;
+    eşleş x.tur {
+        0 => { ver yanlış; }
+        1 => { ver değil x.bilesik ve n==1 ve (b[x.veri]==0 veya b[x.veri]==255); }
+        2 => { ver değil x.bilesik ve der_tamsayi_gecerli(b,x); }
+        3 => {
+            eğer x.bilesik veya n==0 { ver yanlış; }
+            değişken bos: tam32 = b[x.veri] olarak tam32;
+            ver bos<=7 ve (n>1 veya bos==0) ve ((b[x.son-1] olarak tam32)&((1<<bos)-1))==0;
+        }
+        5 => { ver değil x.bilesik ve n==0; }
+        6 => { ver değil x.bilesik ve der_oid_gecerli(b,x); }
+        10 => { ver değil x.bilesik ve der_tamsayi_gecerli(b,x); }
+        8 => { ver x.bilesik; }
+        11 => { ver x.bilesik; }
+        16 => { ver x.bilesik; }
+        17 => { ver x.bilesik; }
+        29 => { ver x.bilesik; }
+        _ => { ver değil x.bilesik; }
+    }
+}
+
+genel işlev der_dogrula(b: Dizi<dtam8>) -> sonuç<DerOge,metin> {
+    değişken n: tam32 = dizi_boyut(b);
+    eğer n>DER_EN_COK_BAYT { ver hata("DER girdi uzunluğu"); }
+    değişken kok: DerOge = der_al(b,0,n);
+    eğer kok.sinif<0 veya kok.son!=n veya değil der_ilkel(b,kok) { ver hata("Geçersiz DER öğesi"); }
+    eğer değil kok.bilesik { ver tamam(kok); }
+    değişken sinir: Dizi<tam32> = dizi_olustur(DER_EN_COK_DERINLIK);
+    değişken i: tam32 = 0;
+    iken i<DER_EN_COK_DERINLIK { dizi_ekle(sinir,0); i=i+1; }
+    sinir[0]=kok.son;
+    değişken derin: tam32 = 1;
+    değişken p: tam32 = kok.veri;
+    iken derin>0 {
+        eğer p==sinir[derin-1] { derin=derin-1; }
+        değilse {
+            değişken oge: DerOge = der_al(b,p,sinir[derin-1]);
+            eğer oge.sinif<0 veya değil der_ilkel(b,oge) { ver hata("Geçersiz DER alt öğesi"); }
+            p=oge.son;
+            eğer oge.bilesik {
+                eğer derin==DER_EN_COK_DERINLIK { ver hata("DER iç içe geçiş sınırı"); }
+                sinir[derin]=oge.son;
+                derin=derin+1;
+                p=oge.veri;
+            }
+        }
+    }
+    ver tamam(kok);
+}
+
+genel işlev der_imlec(b: Dizi<dtam8>, x: DerOge) -> DerImlec {
+    ver DerImlec {bayt:b,konum:x.veri,son:x.son,gecerli:x.sinif>=0 ve x.bilesik};
+}
+
+genel işlev der_bitti(c: &DerImlec) -> mantıksal { ver c.gecerli ve c.konum==c.son; }
+
+genel işlev der_bak(c: &DerImlec) -> DerOge {
+    eğer değil c.gecerli { ver der_gecersiz(); }
+    ver der_al(c.bayt,c.konum,c.son);
+}
+
+genel işlev der_ilerle(c: &değişken DerImlec) -> DerOge {
+    değişken x: DerOge = der_bak(c);
+    eğer x.sinif<0 veya değil der_ilkel(c.bayt,x) {
+        c.gecerli=yanlış;
+        ver der_gecersiz();
+    }
+    c.konum=x.son;
+    ver x;
+}
+
+genel işlev der_bekle(c: &değişken DerImlec, sinif: tam32, tur: tam32, bilesik: mantıksal) -> DerOge {
+    değişken x: DerOge = der_ilerle(c);
+    eğer x.sinif!=sinif veya x.tur!=tur veya x.bilesik!=bilesik {
+        c.gecerli=yanlış;
+        ver der_gecersiz();
+    }
+    ver x;
+}
+
+genel işlev der_icerik(b: Dizi<dtam8>, bas: tam32, son: tam32) -> Dizi<dtam8> {
+    eğer bas<0 veya son<bas veya son>dizi_boyut(b) { ver dizi_olustur(0); }
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(son-bas);
+    değişken p: tam32 = bas;
+    iken p<son { dizi_ekle(sonuc,b[p]); p=p+1; }
+    ver sonuc;
+}
+
+genel işlev der_icerik_es(b: Dizi<dtam8>, x: DerOge, beklenen: Dizi<dtam8>) -> mantıksal {
+    eğer x.sinif<0 veya x.son-x.veri!=dizi_boyut(beklenen) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(beklenen) {
+        eğer b[x.veri+i]!=beklenen[i] { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+// Negatif ve tam32'ye sığmayan DER INTEGER değerleri -1 döndürür.
+genel işlev der_kucuk_tamsayi(b: Dizi<dtam8>, x: DerOge) -> tam32 {
+    değişken n: tam32 = x.son-x.veri;
+    eğer x.sinif!=0 veya x.tur!=2 veya n<1 veya n>4 veya (b[x.veri]&128)!=0 { ver -1; }
+    değişken v: tam32 = 0;
+    değişken p: tam32 = x.veri;
+    iken p<x.son { v=(v<<8)|(b[p] olarak tam32); p=p+1; }
+    ver v;
+}

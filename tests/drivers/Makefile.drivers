@@ -1240,3 +1240,9 @@ test-drivers: dalga39-sha384-p256
 
 dalga39-sha384-p256: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_sha384_p256_kahin.py
+
+.PHONY: dalga39-der-x509
+test-drivers: dalga39-der-x509
+
+dalga39-der-x509: dalga39-derleyiciler
+	python3 tests/drivers/kripto/dalga39_x509_kahin.py
