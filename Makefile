@@ -836,10 +836,13 @@ calistir_yapi_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen
 calistir_modul_codegen: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
 	@CODEGEN=build/codegen$(EXE) bash test/modul_codegen_harness.sh
 
-# SELF-HOST bootstrap (Aşama 5): KEMGU-codegen-built lexer, C-codegen-built lexer ile
-# byte-identik mi (codegen self-host'un uçtan-uca doğruluğu). Korpus: selfhost + ornekler.
-calistir_codegen_bootstrap: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o selfhost/konak.kem
-	@bash test/codegen_bootstrap_harness.sh
+# SELF-HOST bootstrap (Aşama 5): bağımsız korpus karşılaştırmaları ve IR sabit noktası.
+CODEGEN_BOOTSTRAP_BOLUMLERI := $(addprefix calistir_codegen_bootstrap_bolum_,lexer parser checker fixpoint)
+.PHONY: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
+calistir_codegen_bootstrap: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
+$(CODEGEN_BOOTSTRAP_BOLUMLERI): calistir_codegen_bootstrap_bolum_%: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o selfhost/konak.kem
+	@bash test/codegen_bootstrap_harness.sh $*
+kapi_sinifi_derleyici: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
 
 # D-256: çıplak işlev "sıfır region-symbol" IR-İÇERİK parite gate'i (Bulgu #1 regresyonu).
 # codegen_diff exit-kodu bunu yakalayamaz (çıplak allocator host'ta linklenir → sızıntı
@@ -5429,9 +5432,13 @@ kem_os_pc_img: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesm
 calistir_bm_x86_uefi_pc: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@UEFI_KABUK=1 UEFI_PC_URET=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
 
-.PHONY: calistir_bm_x86_apic
-calistir_bm_x86_apic: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+.PHONY: calistir_bm_x86_apic calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
+calistir_bm_x86_apic: calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
+calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self: $(X86_KAHIN_ON)
+kapi_sinifi_x86-qemu: calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
+calistir_bm_x86_apic_bolum_c:
 	@UEFI_APIC=1 UEFI_TEKRAR=10 bash test/bm_x86_uefi_harness.sh
+calistir_bm_x86_apic_bolum_self:
 	@UEFI_APIC=1 UEFI_TEKRAR=10 UEFI_DERLEYICI=$(BUILD)/codegen$(EXE) bash test/bm_x86_uefi_harness.sh
 
 .PHONY: calistir_bm_x86_ps2_irq
@@ -5515,12 +5522,6 @@ PARCALAR_X86_KAYNAK := calistir_bm_x86_kaynak_cocuk \
 calistir_bm_x86_kaynak: $(PARCALAR_X86_KAYNAK)
 $(PARCALAR_X86_KAYNAK): $(X86_KAHIN_ON)
 
-calistir_bm_x86_kaynak_cocuk:
-	@SUREC_SENARYO=kaynak-cocuk bash test/bm_x86_surec_harness.sh
-
-calistir_bm_x86_kaynak_editor:
-	@SUREC_SENARYO=kaynak-editor bash test/bm_x86_surec_harness.sh
-
 .PHONY: calistir_bm_x86_v1
 test_tumu: calistir_bm_x86_v1
 PARCALAR_X86_V1 := calistir_bm_x86_v1_tam \
@@ -5528,9 +5529,6 @@ PARCALAR_X86_V1 := calistir_bm_x86_v1_tam \
 .PHONY: $(PARCALAR_X86_V1)
 calistir_bm_x86_v1: $(PARCALAR_X86_V1)
 $(PARCALAR_X86_V1): $(X86_KAHIN_ON)
-
-calistir_bm_x86_v1_tam:
-	@SUREC_SENARYO=v1 bash test/bm_x86_surec_harness.sh
 
 calistir_bm_x86_v1_kesinti:
 	@SUREC_SENARYO=v1-kesinti bash test/bm_x86_surec_harness.sh
@@ -5555,8 +5553,6 @@ calistir_bm_x86_kabuk14_6:
 
 .PHONY: calistir_bm_x86_dosyalar
 test_tumu: calistir_bm_x86_dosyalar
-calistir_bm_x86_dosyalar: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-	@SUREC_SENARYO="gezgin gezgin-salt" bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_duzenle
 test_tumu: calistir_bm_x86_duzenle
@@ -5566,8 +5562,6 @@ calistir_bm_x86_duzenle: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm
 
 .PHONY: calistir_bm_x86_ekran_fare
 test_tumu: calistir_bm_x86_ekran_fare
-calistir_bm_x86_ekran_fare: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-	@SUREC_SENARYO="ekran-ps2 ekran-usb" bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_buyuk_elf
 test_tumu: calistir_bm_x86_buyuk_elf
@@ -5589,8 +5583,35 @@ calistir_bm_x86_cok_surec_hesap:
 calistir_bm_x86_cok_surec_arka:
 	@SUREC_SENARYO=arka bash test/bm_x86_surec_harness.sh
 
-calistir_bm_x86_cok_surec_cocuk:
-	@SUREC_SENARYO=cocuk bash test/bm_x86_surec_harness.sh
+# Her bölüm tek derleyici ve senaryoya ait dizinde çalışır. PS/2'nin ilk
+# turundaki pencere ve terminal sınamaları için PS/2 bölümünün 10 turu bir arada kalır.
+define X86_SUREC_BOLUMU
+.PHONY: calistir_bm_x86_$(1)_bolum_$(2)
+calistir_bm_x86_$(1): calistir_bm_x86_$(1)_bolum_$(2)
+kapi_sinifi_x86-qemu: calistir_bm_x86_$(1)_bolum_$(2)
+calistir_bm_x86_$(1)_bolum_$(2): $(X86_KAHIN_ON)
+	@SUREC_DERLEYICILER=$(BUILD)/$(3)$(EXE) SUREC_SENARYO=$(4) SUREC_ILK=$(5) SUREC_TEKRAR=$(6) bash test/bm_x86_surec_harness.sh
+endef
+
+define X86_SUREC_DERLEYICI_CIFTI
+$(eval $(call X86_SUREC_BOLUMU,$(1),c_$(2),kemgu,$(3),$(4),$(5)))
+$(eval $(call X86_SUREC_BOLUMU,$(1),self_$(2),codegen,$(3),$(4),$(5)))
+endef
+
+$(call X86_SUREC_DERLEYICI_CIFTI,dosyalar,gezgin,gezgin,1,10)
+$(call X86_SUREC_DERLEYICI_CIFTI,dosyalar,gezgin_salt,gezgin-salt,1,10)
+$(call X86_SUREC_DERLEYICI_CIFTI,ekran_fare,ps2,ekran-ps2,1,10)
+$(call X86_SUREC_DERLEYICI_CIFTI,ekran_fare,usb,ekran-usb,1,10)
+
+define X86_SUREC_IKI_YARI
+$(call X86_SUREC_DERLEYICI_CIFTI,$(1),1,$(2),1,5)
+$(call X86_SUREC_DERLEYICI_CIFTI,$(1),6,$(2),6,5)
+endef
+
+$(call X86_SUREC_IKI_YARI,kaynak_cocuk,kaynak-cocuk)
+$(call X86_SUREC_IKI_YARI,kaynak_editor,kaynak-editor)
+$(call X86_SUREC_IKI_YARI,cok_surec_cocuk,cocuk)
+$(call X86_SUREC_IKI_YARI,v1_tam,v1)
 
 .PHONY: calistir_e4k_bellek
 test_tumu: calistir_e4k_bellek

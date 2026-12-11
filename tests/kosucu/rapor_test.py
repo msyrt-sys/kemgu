@@ -1,4 +1,6 @@
 """Sınıf toplamını ve saat farkına dayanıklı bölünmüş raporu sınar."""
+from contextlib import redirect_stdout
+from io import StringIO
 import os
 from pathlib import Path
 import subprocess
@@ -9,8 +11,9 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kosucu"))
 from olcum import cpu_ozeti
-from rapor import bagimlilik_zinciri
+from rapor import bagimlilik_zinciri, bolum_butceleri
 from make_tarifleri import Tarif
+from zaman_raporu import Olcum
 
 
 class RaporTest(unittest.TestCase):
@@ -33,6 +36,17 @@ class RaporTest(unittest.TestCase):
         }
         sureler = {"calistir_a": 25, "calistir_b": 40, "build/x": 20}
         self.assertEqual(bagimlilik_zinciri(tarifler, sureler), (45, ("build/x", "calistir_a")))
+
+    def test_bolumler_semsiye_butcesini_korur(self):
+        tarifler = {"calistir_a": Tarif(("calistir_a_bolum_1", "calistir_a_bolum_2"), 0, "")}
+        kayit = Olcum()
+        kayit.kaydet("calistir_a_bolum_1", 10, 50, 0)
+        kayit.kaydet("calistir_a_bolum_2", 15, 60, 0)
+        self.assertFalse(bolum_butceleri(kayit, {"calistir_a": 50}, tarifler))
+        stdout = StringIO()
+        with redirect_stdout(stdout):
+            self.assertTrue(bolum_butceleri(kayit, {"calistir_a": 49}, tarifler))
+        self.assertIn("calistir_a (50.000 sn > 49 sn)", stdout.getvalue())
 
     def test_sinif_kritik_yol_ve_verim(self):
         with TemporaryDirectory() as td:

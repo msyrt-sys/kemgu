@@ -109,6 +109,47 @@ ve %38,9. Koşucudaki en uzun kapı `calistir_bm_x86_ekran_fare`
 koşucu başlangıcından 22 dk 59 sn sonra çalışmaya başladı ve son
 107 saniyeyi kapladı.
 
+## Bölüm 4 kapsam karşılaştırması
+
+| Şemsiye | Bölüm | Envanter kaydı |
+| --- | ---: | ---: |
+| `calistir_bm_x86_ekran_fare` | 4 | 44 |
+| `calistir_bm_x86_dosyalar` | 4 | 40 |
+| `calistir_codegen_bootstrap` | 4 | 4 |
+| `calistir_bm_x86_apic` | 2 | 28 |
+| `calistir_bm_x86_kaynak_cocuk` | 4 | 20 |
+| `calistir_bm_x86_kaynak_editor` | 4 | 20 |
+| `calistir_bm_x86_cok_surec_cocuk` | 4 | 20 |
+| `calistir_bm_x86_v1_tam` | 4 | 20 |
+
+Envanter süreç turlarını derleyici, senaryo ve açılış numarasıyla sayar.
+PS/2 pencere ve terminal ölçümleri ayrıca kaydedilir. Bootstrap kayıtları
+lexer, parser ve checker için aynı korpusun C ile self-host stdout
+eşitliğini, son aşamada ise iki neslin IR eşitliğini denetler. İlk
+hedefli koşumda 160 süreç konuğu, 20 normal APIC açılışı, 8 olumsuz
+APIC açılışı ve dört bootstrap aşaması geçti.
+
+Üç hedefli tekrar da aynı çağrı ve sonuç sayılarını verdi. Aşağıdaki
+eski medyanlar üç tam yerel tabandaki tarifleri, yeni medyanlar sekiz
+şemsiyenin `-j10` hedefli koşumlarındaki en uzun alt tarifi gösterir.
+Taban örneklerinde eşzamanlı işler vardı ve ölçümlerin kapsamı farklıydı.
+
+| Kapı | Eski tarif medyanı (sn) | En uzun alt tarif medyanı (sn) |
+| --- | ---: | ---: |
+| `calistir_bm_x86_ekran_fare` | 465,0 | 196,5 |
+| `calistir_bm_x86_dosyalar` | 411,6 | 193,9 |
+| `calistir_codegen_bootstrap` | 328,9 | 97,5 |
+| `calistir_bm_x86_apic` | 288,6 | 130,6 |
+| `calistir_bm_x86_kaynak_cocuk` | 348,2 | 115,5 |
+| `calistir_bm_x86_kaynak_editor` | 334,9 | 114,8 |
+| `calistir_bm_x86_cok_surec_cocuk` | 354,9 | 124,1 |
+| `calistir_bm_x86_v1_tam` | 296,7 | 123,0 |
+
+Ham kayıtlar `build/codex40-bolum4/` altında. İlk tekrarın komutunda
+doğrudan `-j10` kullanıldığı için ölçüm sarmalayıcısı iş sayısını
+`kaynaklar.json`'a 1 yazdı. Sonraki iki tekrarda make iş sayısı
+`MAKEFLAGS` üzerinden de kayda girdi.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

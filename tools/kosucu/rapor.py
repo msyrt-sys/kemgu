@@ -35,11 +35,7 @@ def oku(yol):
                     raise ValueError("aynı kapı birden fazla sınıfta")
             except ValueError as hata:
                 raise ValueError(f"{yol}:{no}: bozuk zaman kaydı ({hata})") from hata
-            sonuc.sureler[ad] = sonuc.sureler.get(ad, 0.0) + (son - bas)
-            sonuc.baslangic = min(sonuc.baslangic, bas)
-            sonuc.bitis = max(sonuc.bitis, son)
-            if kod:
-                sonuc.hatalar.add(ad)
+            sonuc.kaydet(ad, bas, son, kod)
     return sonuc, siniflar
 
 
@@ -59,6 +55,24 @@ def bagimlilik_zinciri(tarifler, sureler, hedef="test_tumu"):
         return once + sure, (*dizi, ad) if sure else dizi
 
     return zincir(hedef)
+
+
+def bolum_butceleri(kayit, butceler, tarifler):
+    """Bölünmüş şemsiyenin eski bütçesini aynı konaktaki duvar aralığına uygular."""
+    asim = False
+    for ad, butce in butceler.items():
+        tarif = tarifler.get(ad)
+        if not tarif or tarif.komut:
+            continue
+        bolumler = [d for d in tarif.onkosullar if d.startswith(ad + "_bolum_")]
+        if not bolumler or not all(d in kayit.araliklar for d in bolumler):
+            continue
+        araliklar = [kayit.araliklar[d] for d in bolumler]
+        sure = max(son for _, son in araliklar) - min(bas for bas, _ in araliklar)
+        if sure > butce:
+            print(f"  ⚠ ŞEMSİYE BÜTÇESİ {ad} ({sure:.3f} sn > {butce} sn)")
+            asim = True
+    return asim
 
 
 def makine_raporu(ad, dizin, tarifler, kayit):
@@ -103,6 +117,8 @@ def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi, *, mak
         kayit.bitis = kayit.baslangic + duvar
     siki = os.environ.get("ZAMAN_BUTCE_SIKI") == "1"
     kod = raporla(kayit, butceler, build, adet, siki)
+    if bolum_butceleri(kayit, butceler, tarifler or {}) and siki:
+        kod = 3
     kapilar = {ad: sure for ad, sure in kayit.sureler.items() if ad.startswith("calistir_")}
     toplamlar = defaultdict(float)
     for ad, sure in kapilar.items():
@@ -142,7 +158,7 @@ def main():
     try:
         kayit, siniflar = oku(a.zaman)
         makineler = [(ad, Path(dizin)) for ad, dizin in a.makine]
-        tarifler = tarifleri_oku(KOK) if a.makine or a.yerel_kapilar else None
+        tarifler = tarifleri_oku(KOK)
         if a.yerel_kapilar:
             yerel_kapilari_yaz(a.yerel_kapilar, tarifler, kayit)
         return goster(kayit, siniflar, butceleri_oku(a.butce), a.build, a.adet, a.kip, a.duvar,

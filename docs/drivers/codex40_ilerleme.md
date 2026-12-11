@@ -110,3 +110,24 @@ Dördüncü bölünmüş ara takım 23 dk 17 sn'de rc=0 verdi. Spark
 193 kapıyı 10 dk 36 sn'de, koşucu 59 kapıyı 23 dk 4 sn'de tamamladı.
 241 tarif geçti, 10 şemsiye ve 1 önbellek kaydı ile 252 kapı
 kapsandı. İki zorunlu ara koşum yeşil.
+
+## 4. En uzun sekiz kapının bölünmesi
+
+- 3. bölümdeki yerel tam ölçümde APIC 278,9 sn ile dördüncü sıradaydı.
+  Bu ölçümün ilk sekizi 30 bağımsız tarife ayrıldı. Önceki sekiz hedef
+  tüm bölümlerini çalıştıran şemsiye hedefler olarak çağrılabiliyor.
+- Önceki Make tariflerinden alınan `tests/kosucu/kapsam40.tsv`
+  yeni tariflerin 196 kâhin kaydıyla birebir eşleşti. İlk PS/2
+  konuklarında pencere ve terminal denetimleri, her derleyicide
+  birer kez çalışıyor. APIC'in dört ELF olumsuz senaryosu iki
+  derleyicide de korunuyor.
+- Mutasyonda APIC'in self-host bölümü şemsiyeden çıkarıldı. Kapsam
+  denetimi 10 normal açılışı ve 4 olumsuz ELF iddiasını eksik buldu.
+- İkinci mutasyonda dört süreç şemsiyesinin 6–10. açılışları yerine
+  1–5. açılışları yinelendi. Toplam sayı aynı kaldı, envanter 40 eksik
+  ve 40 fazla kayıt buldu.
+- Kapı kaydı, kaynak yüzeyi, seçici, bellek tablosu ve paylaşım
+  denetimleri geçti. Şemsiye süre bütçeleri ilk bölümün başlangıcından
+  son bölümün bitişine kadar denetleniyor.
+- Sekiz şemsiye, Spark üzerinde `-j10` ile üç kez geçti. Duvar
+  süreleri 418,17 / 417,40 / 417,40 sn, medyan 417,40 sn.
