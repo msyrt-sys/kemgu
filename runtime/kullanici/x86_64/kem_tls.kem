@@ -381,6 +381,169 @@ işlev ktls_ac(s: &değişken KtlsOturum,fd: tam64,ad: metin,guven: Dizi<X509Ser
     }
 }
 
+// Aynı KdlBolge düzeni SSH paket alanında da kullanılır. Canlı oturum
+// anahtarları işaretten önce ayrılır. Geçici kayıt dizileri işareti aşmaz.
+yapı KtlsBolge { alan: tam64; ilk: tam64; boy: tam64; sayac: tam64; }
+
+çıplak işlev ktls_bolge_isaret() -> KtlsBolge {
+    değişken a: tam64=kdl_global_bolge_al() olarak tam64;
+    değişken ilk: tam64=0;
+    değişken boy: tam64=0;
+    değişken sayac: tam64=0;
+    eğer a!=0 {
+        ilk=sis_alan(a,0);
+        sayac=sis_alan(a,1);
+        eğer ilk!=0 { boy=sis_alan(ilk,2); }
+    }
+    ver KtlsBolge {alan:a,ilk:ilk,boy:boy,sayac:sayac};
+}
+
+çıplak işlev ktls_bolge_birak(o: KtlsBolge) {
+    eğer o.alan==0 { ver; }
+    değişken blok: tam64=sis_alan(o.alan,0);
+    iken blok!=o.ilk {
+        değişken sonra: tam64=sis_alan(blok,0);
+        free(blok olarak *tam8);
+        blok=sonra;
+    }
+    kag_koy(o.alan,0,o.ilk);
+    kag_koy(o.alan,1,o.sayac);
+    eğer o.ilk!=0 { kag_koy(o.ilk,2,o.boy); }
+}
+
+işlev ktls_kayit_tamponla(s: &değişken KtlsOturum,son: tam64) -> sonuç<tam32,metin> {
+    değişken nokta: KtlsBolge=ktls_bolge_isaret();
+    eşleş ktls_kayit_al(s,doğru,son) {
+        hata(e) => { ktls_bolge_birak(nokta); ver hata(e); }
+        tamam(r) => {
+            değişken n: tam32=dizi_boyut(r.bayt);
+            değişken i: tam32=0;
+            iken i<n {
+                sis_bayt_koy(s.temiz_adres+(i olarak tam64),r.bayt[i] olarak tam32);
+                i=i+1;
+            }
+            s.uygulama_boy=n;
+            s.uygulama_konum=0;
+            değişken tur: tam32=r.tur;
+            ktls_bolge_birak(nokta);
+            ver tamam(tur);
+        }
+    }
+}
+
+işlev ktls_sonra_el(s: &değişken KtlsOturum) -> sonuç<mantıksal,metin> {
+    değişken n: tam32 = ktls_el_kalan(s);
+    eğer n==0 {
+        değişken bos: Dizi<dtam8> = [];
+        s.el=bos;
+        s.el_konum=0;
+    }
+    eğer s.uygulama_boy==0 veya n+s.uygulama_boy>TLS_KAYIT_AZAMI+TLS_DUZ_AZAMI {
+        s.uyari=50; ver hata("TLS oturum sonrası ileti sınırı");
+    }
+    tls_ekle(s.el,ktls_kopya(s.temiz_adres,s.uygulama_boy));
+    s.uygulama_boy=0;
+    iken ktls_el_kalan(s)>=4 {
+        değişken p: tam32=s.el_konum;
+        değişken b: Dizi<dtam8> = s.el;
+        değişken boy: tam32=((b[p+1] olarak tam32)<<16)|((b[p+2] olarak tam32)<<8)|(b[p+3] olarak tam32);
+        eğer boy>TLS_DUZ_AZAMI { s.uyari=50; ver hata("TLS oturum sonrası ileti uzunluğu"); }
+        eğer ktls_el_kalan(s)<boy+4 { ver tamam(doğru); }
+        s.el_konum=p+boy+4;
+        eşleş b[p] {
+            4 => {
+                // Oturum biletleri mevcut bağlantının uygulama verisi değildir.
+                eğer boy<13 { s.uyari=50; ver hata("TLS NewSessionTicket biçimi"); }
+            }
+            24 => {
+                eğer boy!=1 veya ktls_el_kalan(s)!=0 veya b[p+4]>1 {
+                    s.uyari=47; ver hata("TLS KeyUpdate biçimi");
+                }
+                s.gelen=tls_yon_yenile(&değişken s.gelen);
+                eğer b[p+4]==1 {
+                    eğer değil ktls_sifreli_yaz(s,22,tls_ileti(24,[0])) {
+                        ver hata("TLS KeyUpdate cevabı gönderilemedi");
+                    }
+                    s.giden=tls_yon_yenile(&değişken s.giden);
+                }
+            }
+            _ => { s.uyari=10; ver hata("TLS beklenmeyen oturum sonrası ileti"); }
+        }
+    }
+    ver tamam(doğru);
+}
+
+işlev ktls_hata(s: &değişken KtlsOturum,e: metin) -> tam64 {
+    s.son_hata=e;
+    eğer s.uyari!=0 ve s.fd>=0 {
+        değişken b: Dizi<dtam8> = [2,s.uyari olarak dtam8];
+        ktls_sifreli_yaz(s,21,b);
+    }
+    ktls_sonlandir(s);
+    ver -74;
+}
+
+işlev ktls_kapat(s: &değişken KtlsOturum) {
+    eğer s.tamamlandi ve s.fd>=0 {
+        değişken b: Dizi<dtam8> = [1,0];
+        ktls_sifreli_yaz(s,21,b);
+    }
+    ktls_sonlandir(s);
+    s.kapandi=doğru;
+}
+
+işlev ktls_oku(s: &değişken KtlsOturum,p: tam64,n: tam64) -> tam64 {
+    eğer n<=0 veya s.kapandi { ver 0; }
+    eğer değil s.tamamlandi { ver -74; }
+    değişken son: tam64=sis_tik()+1500;
+    iken s.uygulama_konum==s.uygulama_boy {
+        eşleş ktls_kayit_tamponla(s,son) {
+            hata(e) => { ver ktls_hata(s,e); }
+            tamam(tur) => {
+                eğer tur==22 {
+                    eşleş ktls_sonra_el(s) {
+                        hata(e) => { ver ktls_hata(s,e); }
+                        tamam(v) => {}
+                    }
+                } değilse eğer ktls_el_kalan(s)!=0 {
+                    s.uyari=10; ver ktls_hata(s,"TLS parçalı el sıkışmasının arasında başka kayıt");
+                } değilse eğer tur==21 {
+                    eğer s.uygulama_boy!=2 { s.uyari=50; ver ktls_hata(s,"TLS uyarı uzunluğu"); }
+                    değişken kod: tam32=sis_bayt_al(s.temiz_adres+1);
+                    eğer kod==0 { ktls_kapat(s); ver 0; }
+                    s.uygulama_boy=0;
+                    eğer kod!=90 {
+                        ver ktls_hata(s,metin_birlestir("TLS sunucu uyarısı ",tam_metin(kod olarak tam64)));
+                    }
+                } değilse eğer tur!=23 {
+                    s.uyari=10; ver ktls_hata(s,"TLS beklenmeyen uygulama kaydı");
+                }
+            }
+        }
+    }
+    değişken k: tam64=(s.uygulama_boy-s.uygulama_konum) olarak tam64;
+    eğer k>n { k=n; }
+    güvensiz { memcpy(p olarak *tam8,(s.temiz_adres+(s.uygulama_konum olarak tam64)) olarak *tam8,k); }
+    s.uygulama_konum=s.uygulama_konum+(k olarak tam32);
+    ver k;
+}
+
+işlev ktls_yaz(s: &değişken KtlsOturum,p: tam64,n: tam64) -> tam64 {
+    eğer n<0 veya değil s.tamamlandi { ver -74; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken k: tam64=n-i;
+        eğer k>TLS_DUZ_AZAMI olarak tam64 { k=TLS_DUZ_AZAMI olarak tam64; }
+        değişken nokta: KtlsBolge=ktls_bolge_isaret();
+        değişken r: mantıksal=ktls_sifreli_yaz(s,23,ktls_kopya(p+i,k olarak tam32));
+        ktls_bolge_birak(nokta);
+        eğer değil r { ver ktls_hata(s,"TLS uygulama yazımı başarısız"); }
+        i=i+k;
+    }
+    ver i;
+}
+
+
 işlev ktls_rtc(p: tam64) -> tam64 {
     eğer sis_saat(p)<0 { ver -1; }
     değişken a: RtcAn=RtcAn {yil:sis_alan(p,0) olarak tam32,ay:sis_alan(p,1) olarak tam32,

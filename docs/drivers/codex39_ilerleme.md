@@ -52,3 +52,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - X25519, HKDF-SHA256 ve doğrulanan CertificateVerify/Finished ile el sıkışma tamamlanır. ClientHello SNI ve HTTP/1.1 ALPN ilan eder. Çerezli HelloRetryRequest, önceki ClientHello'nun karma iletisini kullanır.
 - İki x86 QEMU konuğu, yalnız geri döngüdeki OpenSSL sunucularıyla AES-128-GCM ve ChaCha20-Poly1305 el sıkışmalarını tamamladı. Tam takım duman kapısı bilinen iki AEAD kaydını bayt bayt karşılaştırır ve eski sıra numarasıyla yinelemeyi reddeder.
 - HKDF erken türetimindeki `derived` etiketi değiştirildiğinde konuk ilk şifreli kaydı doğrulayamadı ve çıkış 4 verdi.
+
+## 8 — Uygulama kayıtları ve anahtar güncellemesi
+
+- HTTP uygulama baytları doğrulanmış TLS kayıtlarından akıtılır. KeyUpdate iki yönü ayrı yeniler. close_notify ve hata uyarıları uygun kayıt çağında gönderilir.
+- `dalga39-tls-qemu`, OpenSSL keylog ve bağımsız QEMU Ethernet kaydından iki şifre takımında GET ile HTTP yanıtını çözdü. `dalga39-keyupdate-qemu` iki derleyicide yeni sunucu anahtarıyla gelen HTTP yanıtını ve yeni istemci anahtarıyla giden close_notify iletisini doğruladı.
+- Alım anahtarını yenileme atlandığında KeyUpdate kâhini HTTP kaydının reddedildiğini çıkış 6 ile gördü.

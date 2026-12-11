@@ -13,11 +13,27 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         hata(e) => { kag_satir(e); ver 4; }
         tamam(v) => {
             eğer değil s.alpn { ktls_sonlandir(&değişken s); ver 5; }
+            değişken p: tam64=kag_ayir(4096);
+            değişken iste: Dizi<dtam8> = tls_probe_istek();
+            değişken i: tam32=0;
+            iken i<dizi_boyut(iste) { sis_bayt_koy(p+(i olarak tam64),iste[i] olarak tam32); i=i+1; }
+            eğer ktls_yaz(&değişken s,p,dizi_boyut(iste) olarak tam64)!=(dizi_boyut(iste) olarak tam64) { ver 5; }
+            değişken n: tam64=ktls_oku(&değişken s,p,4096);
+            eğer n<5 { kag_satir(s.son_hata); ver 6; }
+            eğer sis_bayt_al(p)!=72 veya sis_bayt_al(p+1)!=84 veya sis_bayt_al(p+2)!=84 veya sis_bayt_al(p+3)!=80 { ver 8; }
             kag_satir(metin_birlestir("TLS PROBE OK ",tam_metin(s.takim olarak tam64)));
-            değişken uyari: Dizi<dtam8> = [1,0];
-            ktls_sifreli_yaz(&değişken s,21,uyari);
-            ktls_sonlandir(&değişken s);
+            ktls_kapat(&değişken s);
             ver 0;
         }
     }
+}
+işlev tls_probe_istek() -> Dizi<dtam8> {
+    değişken crlf: metin=metin_birlestir(kod_metin(13),kod_metin(10));
+    değişken r: metin=metin_birlestir("GET / HTTP/1.1",crlf);
+    r=metin_birlestir(r,metin_birlestir("Host: dalga39.test",crlf));
+    r=metin_birlestir(r,crlf);
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(r) { dizi_ekle(b,metin_bayt(r,i) olarak dtam8); i=i+1; }
+    ver b;
 }

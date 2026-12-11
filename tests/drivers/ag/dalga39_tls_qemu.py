@@ -1,4 +1,4 @@
-"""Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması."""
+"""Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması ve kayıtları."""
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -21,6 +21,7 @@ from dalga12_kahin import boot
 from surec_imaj import imajlar
 from surec_elf import derle
 from surec_kahin import SurecConsole
+from dalga39_tls_kayit_kahin import dogrula
 
 
 def ad(s):
@@ -61,6 +62,7 @@ def main():
 
     takimlar=(("TLS_AES_128_GCM_SHA256",4865,443),("TLS_CHACHA20_POLY1305_SHA256",4867,444))
     mac=bytes.fromhex("525400390008")
+    pcap=w/"tls.pcap"
     with ExitStack() as kaynaklar:
         yonler=[]
         for takim, no, konuk_port in takimlar:
@@ -85,8 +87,8 @@ def main():
             else:
                 raise RuntimeError(gunluk.read_bytes())
             yonler.append(f"guestfwd=tcp:10.0.2.100:{konuk_port}-cmd:nc -N 127.0.0.1 {port}")
-        net=("-netdev",f"user,id=n0,restrict=on,{','.join(yonler)}",
-             "-device",f"e1000,id=nic0,netdev=n0,mac={mac.hex(':')}")
+        net=("-netdev",f"user,id=n0,restrict=on,{','.join(yonler)}","-device",f"e1000,id=nic0,netdev=n0,mac={mac.hex(':')}",
+             "-object",f"filter-dump,id=pcap0,netdev=n0,file={pcap}")
         with boot(w,usb[0],nvme,sata,ag_aygitlari=net,cpu_modeli="max,+rdrand") as (q,p,seri):
             c=SurecConsole(w,q,p,seri)
             c.run("ag ayarla 10.0.2.15/24 10.0.2.2",b"AG AYAR OK\n")
@@ -97,6 +99,8 @@ def main():
                 assert re.search(rb"\[tls_probe\.elf pid=\d+ cikis=0\]",sonuc), sonuc
             c.expected=c.output()
             c.shutdown()
+    for takim,no,konuk_port in takimlar:
+        dogrula(pcap,w/f"{no}.keys",konuk_port,mac,takim)
 
 
 if __name__=="__main__":
