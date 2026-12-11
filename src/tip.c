@@ -259,6 +259,14 @@ int tip_sabitsure_uyumlu_mu(const TipBilgisi *kaynak, const TipBilgisi *hedef) {
 
 int tip_atanabilir(const TipBilgisi *deger, const TipBilgisi *hedef) {
     if (tip_esit(deger, hedef)) return 1;
+    /* [D-949] Sabitsure Spec V1 (ASLA listesi): `T -> sabitsure<T>` OTOMATIKTIR
+     * (taint = yukseltme). Ters yon (`sabitsure<T> -> T`) CT003'tur ve
+     * cagiranlar onu bu yuklemden ONCE ct003_leak_kontrol ile sorar.
+     * Olculdu: `degisken r: sabitsure<dtam8> = n` (n: dtam8) C'de T001 veriyordu,
+     * self-host kabul ediyordu (spec self'ten yana). */
+    if (deger && hedef && hedef->kategori == TIP_SABITSURE &&
+        deger->kategori != TIP_SABITSURE)
+        return tip_esit(deger, hedef->veri.sabitsure.ic);
     if (deger && hedef && deger->kategori == TIP_REFERANS && hedef->kategori == TIP_REFERANS
         && deger->veri.referans.degisken_mi && !hedef->veri.referans.degisken_mi)
         return tip_esit(deger->veri.referans.hedef, hedef->veri.referans.hedef);

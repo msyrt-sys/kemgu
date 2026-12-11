@@ -1,0 +1,28 @@
+// [D-949] Sabitsüre Spec V1 (ASLA listesi): `T -> sabitsüre<T>` OTOMATİK yükseltmedir.
+// C oracle bunu uygulamıyordu: `değişken r: sabitsüre<dtam8> = n` (n: dtam8), `x + 1`, `0 - x`,
+// `= 1` hepsi T001 alıyordu (literal iç tipe uyarlanmıyordu) — stdlib/kripto `(0 olarak dtam32)`
+// sarmalarıyla dolaşıyordu. Self-host spec'e uyuyordu. AYIRT EDİCİ değerler: dtam8 200 (≥128 →
+// işaretli yorumda negatif) ve 0 - x sarması.
+yapı K { v: sabitsüre<dtam8>; }
+işlev yukselt(n: dtam8) -> sabitsüre<dtam8> { ver n; }
+işlev bir_ekle(x: sabitsüre<dtam8>) -> sabitsüre<dtam8> { ver x + 1; }
+işlev al(a: sabitsüre<dtam8>) -> dtam8 { ver ifşa(a); }
+işlev main() -> tam32 {
+    değişken hatalar: tam32 = 0;
+    değişken n: dtam8 = 200 olarak dtam8;
+    değişken x: sabitsüre<dtam8> = n;                    // bildirimde yükseltme
+    eğer (ifşa(x) olarak tam32) != 200 { hatalar = hatalar + 1; }
+    değişken y: sabitsüre<dtam8> = bir_ekle(x);           // `x + 1`
+    eğer (ifşa(y) olarak tam32) != 201 { hatalar = hatalar + 2; }
+    değişken z: sabitsüre<dtam8> = 0 - x;                 // literal solda, sarma: 256 - 200
+    eğer (ifşa(z) olarak tam32) != 56 { hatalar = hatalar + 4; }
+    değişken w: sabitsüre<dtam8> = 7;                     // literal yükseltme
+    w = n;                                                // atamada yükseltme
+    eğer (ifşa(w) olarak tam32) != 200 { hatalar = hatalar + 8; }
+    değişken k: K = K { v: n };                           // yapı alanında yükseltme
+    eğer (al(k.v) olarak tam32) != 200 { hatalar = hatalar + 16; }
+    eğer (al(n) olarak tam32) != 200 { hatalar = hatalar + 32; }   // argümanda yükseltme
+    eğer (ifşa(yukselt(n)) olarak tam32) != 200 { hatalar = hatalar + 64; }   // `ver`de yükseltme
+    eğer hatalar != 0 { ver hatalar; }
+    ver 42;
+}
