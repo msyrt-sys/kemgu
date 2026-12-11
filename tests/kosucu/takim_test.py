@@ -20,6 +20,9 @@ class TakimTest(unittest.TestCase):
         self.assertEqual({siniflar[k] for k in uzak.kapsam}, {"x86-qemu"})
         self.assertIn("calistir_bm_x86_ag_iki", yerel.kapsam)
         self.assertIn("calistir_bm_x86_nvme", uzak.kapsam)
+        self.assertEqual(siniflar["calistir_codegen_bootstrap"], "derleyici")
+        self.assertEqual(siniflar["calistir_parser_diff"], "derleyici")
+        self.assertEqual(siniflar["calistir_lean_tam"], "diger")
         self.assertIn("calistir_uart_merhaba_bare_metal", yerel.kapsam)
 
     def test_es_zamanli_ve_kirmizi(self):

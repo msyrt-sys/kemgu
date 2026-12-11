@@ -29,7 +29,7 @@ eşiğinin uygulanması mutasyonu `test_esik` ile rc=1 verdi.
 ## 4 — Kapı sınıfları
 
 Makefile tablosu 252 erişilebilir kapıyı kapsıyor: 122 x86 QEMU, 24 ARM
-QEMU, 26 derleyici, 80 diğer. Sayıya şemsiyeler, takma adlar ve tarif
+QEMU, 64 derleyici, 42 diğer. Sayıya şemsiyeler, takma adlar ve tarif
 içindeki alt-make çağrısı dâhil. `zaman.tsv` sınıf sütunu alıyor.
 `calistir_kapi_butcesi` ve `calistir_kapi_secici` geçti. Makefile kopyasına
 eklenen sınıfsız kapı adlandırılarak rc=1 ile yakalandı.
