@@ -86,3 +86,12 @@ süreçlerde ve ayrı Git ağacında çalıştırıyor. Yerel Git + make örneğ
 yalnız seçilen kapıyı çalıştırdı, kirli farkı okudu ve günlüğü geri getirdi.
 Sonuç arşivinin açılması kaldırıldığında kâhin rc=1 verdi. Gerçek tam
 takım karşılaştırması aşağıda kaydedilecek.
+
+## 8 — Hata yolları
+
+Sahte koşucuda bozuk arşiv, farklı commit, bağlantı kopması (255), gerçek
+alt süreç ölümü (SIGKILL), zaman aşımı (GNU `timeout`) ve seçili make
+kapısında rc=99 ayrı ayrı uygulandı. Her vaka kendi tanısı ile kırmızı.
+Erişilemeyen SSH ön yoklaması taklit edildi ve yerel geri dönüş açık
+bildirildi. Çalışma sırasında kopmada toplam kırmızı, yerel zaman ve
+günlük raporda korunuyor. Testler ağ bağlantısı açmadı.

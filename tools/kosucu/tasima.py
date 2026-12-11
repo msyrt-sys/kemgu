@@ -1,9 +1,11 @@
 """Kaynak ve sonuçlar için yerel veya OpenSSH taşıma bağlamı."""
 from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import re
 import shlex
+import signal
 import subprocess
 import tarfile
 from urllib.parse import urlsplit
@@ -14,6 +16,22 @@ from takim import KOK, isci_ortam
 PROTOKOL = Path(__file__).with_name("paket.py")
 KISA_SURE = 30
 TAKIM_SURESI = 7200
+
+
+def sureli(komut, *, timeout, capture_output=False, **ayar):
+    if capture_output:
+        ayar.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    with subprocess.Popen(komut, env=isci_ortam(), start_new_session=True, **ayar) as surec:
+        try:
+            cikti, hata = surec.communicate(timeout=timeout)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
+            try:
+                os.killpg(surec.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            surec.communicate()
+            raise
+    return subprocess.CompletedProcess(komut, surec.returncode, cikti, hata)
 
 
 class SSH:
@@ -32,8 +50,7 @@ class SSH:
                       "--", u.hostname]
 
     def kos(self, args, **ayar):
-        return subprocess.run([*self.komut, shlex.join(map(str, args))],
-                              env=isci_ortam(), check=False, **ayar)
+        return sureli([*self.komut, shlex.join(map(str, args))], **ayar)
 
 
 class Sahte:
@@ -42,8 +59,7 @@ class Sahte:
         self.kok.mkdir(parents=True, exist_ok=True)
 
     def kos(self, args, **ayar):
-        return subprocess.run(list(map(str, args)), cwd=self.kok,
-                              env=isci_ortam(), check=False, **ayar)
+        return sureli(list(map(str, args)), cwd=self.kok, **ayar)
 
 
 def aktarim_kodu(sonuc, ad):
@@ -53,6 +69,8 @@ def aktarim_kodu(sonuc, ad):
             raise RuntimeError(f"koşucu bağlantısı koptu ({ad}): {hata}")
         if sonuc.returncode == 124:
             raise RuntimeError(f"koşucu zaman aşımı ({ad}): {hata}")
+        if sonuc.returncode < 0 or sonuc.returncode in (137, 143):
+            raise RuntimeError(f"koşucu süreci sonlandı ({ad}): rc={sonuc.returncode}: {hata}")
         raise RuntimeError(f"{ad}: rc={sonuc.returncode}: {hata}")
 
 
@@ -74,20 +92,25 @@ def aktar(tasima, uzak, cikti, kapilar):
     args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
             uzak / "depo/tools/kosucu/isci.py", uzak / "sonuc", kimlik, *kapilar]
     r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
-    if r.returncode in (124, 255):
+    if r.returncode < 0 or r.returncode in (124, 137, 143, 255):
         aktarim_kodu(r, "make")
     sonuc_tar = cikti.parent / "sonuc.tar"
     with sonuc_tar.open("wb") as f:
         veri = tasima.kos(["tar", "-C", uzak / "sonuc", "-cf", "-", "."],
                           stdout=f, stderr=subprocess.PIPE, timeout=KISA_SURE)
     aktarim_kodu(veri, "sonuç geri alma")
-    with tarfile.open(sonuc_tar) as tar:
-        tar.extractall(cikti, filter="data")
+    try:
+        with tarfile.open(sonuc_tar) as tar:
+            tar.extractall(cikti, filter="data")
+    except tarfile.TarError as hata:
+        raise RuntimeError(f"sonuç geri alma arşivi bozuk: {hata}") from hata
     if not (cikti / "sonuc.json").is_file():
         aktarim_kodu(r, "make")
         raise RuntimeError("koşucu sonuç kaydı eksik")
     if r.returncode != json.loads((cikti / "sonuc.json").read_text(encoding="utf-8"))["kod"]:
         raise RuntimeError("koşucu make çıkışı ile sonuç kaydı uyuşmuyor")
+    if r.returncode:
+        print(f"Koşucu make kırmızı: rc={r.returncode}", flush=True)
     return r.returncode
 
 

@@ -66,5 +66,28 @@ ad, kod, satir = sys.argv[3:]
                 self.assertIn("calistir_x86\tx86-qemu\tkosucu", rapor)
 
 
+    def test_kopma_yerel_delili_saklar(self):
+        parcalar = [Parca("yerel", ("calistir_a",), {"calistir_a"}, {"calistir_a"}),
+                    Parca("kosucu", ("calistir_b",), {"calistir_b"}, {"calistir_b"})]
+        siniflar = {"calistir_a": "diger", "calistir_b": "x86-qemu"}
+
+        def yerel(dizin, _hedefler):
+            dizin.mkdir()
+            (dizin / "sonuc.json").write_text('{"kod":0,"sure":1}')
+            (dizin / "zaman.ham.tsv").write_text("calistir_a\t100\t101\t0\n")
+            (dizin / "make.log").write_text("geçti", encoding="utf-8")
+
+        def uzak(_dizin, _hedefler):
+            raise RuntimeError("koşucu bağlantısı koptu")
+
+        with TemporaryDirectory() as td:
+            kok = Path(td)
+            self.assertEqual(koordinasyon(kok, parcalar, siniflar, yerel, uzak), 1)
+            rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
+            self.assertIn("calistir_a\tdiger\tyerel\t-\t1.000000\t0", rapor)
+            self.assertIn("calistir_b\tx86-qemu\tkosucu\t-\t-\ttaşıma-hatası", rapor)
+            self.assertIn("bağlantısı koptu", (kok / "hatalar.json").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

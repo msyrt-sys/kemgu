@@ -106,12 +106,17 @@ def isci(kok, cikti, hedefler, is_sayisi):
     return kod
 
 
-def birlestir(cikti, parcalar, siniflar):
+def birlestir(cikti, parcalar, siniflar, hatalar):
     basarisiz = False
     ozet = ["kapi\tsinif\tkonum\thizlandirici\tsure_sn\tkod"]
     zaman = []
     for parca in parcalar:
         dizin = cikti / parca.ad
+        if parca.ad in hatalar:
+            basarisiz = True
+            for ad in sorted(parca.kapsam):
+                ozet.append(f"{ad}\t{siniflar[ad]}\t{parca.ad}\t-\t-\ttaşıma-hatası")
+            continue
         sonuc = json.loads((dizin / "sonuc.json").read_text(encoding="utf-8"))
         with (dizin / "make.log").open(encoding="utf-8", errors="replace") as log:
             atlas = atlama_satiri(log)
@@ -155,13 +160,24 @@ def birlestir(cikti, parcalar, siniflar):
 
 
 def koordinasyon(cikti, parcalar, siniflar, yerel, uzak=None):
+    hatalar = {}
     with ThreadPoolExecutor(max_workers=2) as havuz:
-        sonuclar = [havuz.submit(yerel, cikti / "yerel", parcalar[0].hedefler)]
+        sonuclar = {"yerel": havuz.submit(yerel, cikti / "yerel", parcalar[0].hedefler)}
         if uzak is not None:
-            sonuclar.append(havuz.submit(uzak, cikti / "kosucu", parcalar[1].hedefler))
-        for sonuc in sonuclar:
-            sonuc.result()
-    return birlestir(cikti, parcalar, siniflar)
+            sonuclar["kosucu"] = havuz.submit(uzak, cikti / "kosucu", parcalar[1].hedefler)
+        for ad, sonuc in sonuclar.items():
+            try:
+                sonuc.result()
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as hata:
+                if isinstance(hata, subprocess.TimeoutExpired):
+                    hata = f"zaman aşımı ({hata.timeout:g} sn)"
+                tanim = f"{ad} kırmızı: {hata}"
+                hatalar[ad] = tanim
+                print(tanim, flush=True)
+    if hatalar:
+        (cikti / "hatalar.json").write_text(json.dumps(hatalar, ensure_ascii=False) + "\n",
+                                             encoding="utf-8")
+    return birlestir(cikti, parcalar, siniflar, hatalar)
 
 
 def ana(kosucu, is_sayisi):
