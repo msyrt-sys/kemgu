@@ -70,3 +70,7 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - `indir` HTTP/1.1 ayrıştırıcısını TLS kayıtlarından besler. Aynı köken bağlantıyı kullanır, HTTPS düşürme yönlendirmesini reddeder ve zincirin beş yönlendirmeden sonra uzamasını önler. `-k` açık uyarıyla çalışır.
 - `dalga39-https-qemu` her iki derleyicide yerel Python HTTPS sunucusuna bağlandı. Yönlendirmeyi, parçalı gzip gövdesini, aralıktan devam etmeyi, yanlış adın reddini ve `-k` uyarısını gördü. Üç FAT dosyası beklenen 12.850 bayta birebir eşitti.
 - Yönlendirme sınırı dörde çekilince test sunucu günlüğünde beş istek gördü ve beklenen altı istek denetimi başarısız oldu.
+
+## Ara tam takım 10
+
+`make -k -j10 --output-sync=target test_tumu_olcum` yerel olarak 20 dk 29 sn sürdü. 240 kapı geçti, çıkış 0. Disk denetimi geçici dizin kalmadığını bildirdi. Zaman raporunda `calistir_bm_x86_belge15` için 165,132 sn (142 sn rapor bütçesi) uyarısı vardı. Günlük `build/dalga39_ara_10.log`, rapor `build/dalga39_ara_10_rapor.txt`.
