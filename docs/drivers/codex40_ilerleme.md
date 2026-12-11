@@ -15,3 +15,16 @@
   rc=2, 242 tarifli kapı (240 yeşil, 2 kırmızı) ve 10 şemsiye. İki
   kırmızı kapı için üçer bağımsız tekrar ayrıldı. İlk bölünmüş koşumda
   x86 işçisi 12 CPU ve 23.037 MiB görmesine rağmen `-j1` seçti.
+
+## 2. Çalışma anında bellek kabulü
+
+- İşçi sayısı CPU kotasından seçiliyor. Ölçümlü yerel ve bölünmüş takım
+  tarifleri QEMU başlatmadan önce kendi konak havuzlarından
+  `bellek.tsv` payını alıyor. Canlı paylar kilit altında toplanıyor.
+  Süreç ve payı devralan alt süreçler kapanınca işletim sistemi kilidi bırakıyor.
+- Kapılar: süreçler arası kapasite, paralellik ve süreç ölümü testleri
+  geçti. İki işlik gerçek make sarmalayıcısı sahte konuklar için tek
+  paya sırayla erişti. Bellek tablosu denetimi karma ARM/x86 kapısı dahil
+  147 kayıt buldu.
+- Mutasyon: etkin payların toplamını kabulden çıkarınca 12 MiB havuzda
+  8 + 6 MiB eşzamanlı kabul edildi ve kapasite testi kırmızıya düştü.

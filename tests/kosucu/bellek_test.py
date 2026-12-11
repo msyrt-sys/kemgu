@@ -6,18 +6,14 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
-from bellek import konak, sec, tablo_oku
+from bellek import konak, tablo_oku
+from kabul import kapasite
 
 
 class BellekTest(unittest.TestCase):
-    def test_is_sayisi(self):
-        self.assertEqual(sec(6, 65536, [8192, 2048, 1024]), 6)
-        self.assertEqual(sec(8, 16384, [8192, 2048, 1024]), 3)
-        self.assertEqual(sec(8, 15359, [8192, 2048, 1024]), 2)
-        self.assertEqual(sec(8, 15360, [8192, 2048, 1024], ust=1), 1)
-        self.assertEqual(sec(8, 16384, [12288, 8192, 8192]), 1)
-        with self.assertRaisesRegex(ValueError, "belleği yetersiz"):
-            sec(8, 14000, [12288, 8192])
+    def test_konuk_havuzu(self):
+        self.assertEqual(kapasite(23037, 12), 8701)
+        self.assertEqual(kapasite(16384, 8), 6144)
 
     def test_cgroup_kotalari(self):
         with TemporaryDirectory() as td:

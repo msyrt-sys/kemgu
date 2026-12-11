@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 from olcum import cpu_ornekleme, kaynaklari_yaz
+from kabul import havuz_ortami
 
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
@@ -138,7 +139,8 @@ def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None, kosucu_sayis
 
 def isci_ortam():
     adlar = {"MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "GNUMAKEFLAGS",
-             "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI"}
+             "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI", "KEMGU_BELLEK_HAVUZU",
+             "KEMGU_BELLEK_AYRILAN_HEDEF"}
     env = {k: v for k, v in os.environ.items() if k not in adlar}
     sarmal = KOK / "tests/qemu/sarmal"
     env["PATH"] = os.pathsep.join(p for p in os.get_exec_path()
@@ -153,8 +155,10 @@ def isci(kok, cikti, hedefler, is_sayisi):
     build = kok / "build"
     build.mkdir(exist_ok=True)
     env = isci_ortam()
-    if not (cikti / "kaynaklar.json").is_file():
-        kaynaklari_yaz(cikti, is_sayisi)
+    kaynak_yolu = cikti / "kaynaklar.json"
+    kaynaklar = (json.loads(kaynak_yolu.read_text(encoding="utf-8")) if kaynak_yolu.is_file()
+                 else kaynaklari_yaz(cikti, is_sayisi))
+    env.update(havuz_ortami(cikti / "bellek-havuzu", kaynaklar))
     olc = cikti / "zaman.ham.tsv"
     olc.touch()
     make = [make_programi(), "-k", f"-j{is_sayisi}", "--output-sync=target",

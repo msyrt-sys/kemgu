@@ -8,9 +8,11 @@ import re
 import subprocess
 import sys
 from threading import Event, Thread
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 from bellek import konak
+from kabul import havuz_ortami
 
 
 def make_is_sayisi(makeflags):
@@ -25,8 +27,9 @@ def kaynaklari_yaz(cikti, is_sayisi, kaynaklar=None):
         else:
             cpu, mib = os.cpu_count() or 1, None
         kaynaklar = {"cpu": cpu, "kullanilabilir_mib": mib}
-    (cikti / "kaynaklar.json").write_text(
-        json.dumps({**kaynaklar, "is": is_sayisi}) + "\n", encoding="utf-8")
+    kaynaklar = {**kaynaklar, "is": is_sayisi}
+    (cikti / "kaynaklar.json").write_text(json.dumps(kaynaklar) + "\n", encoding="utf-8")
+    return kaynaklar
 
 
 @contextmanager
@@ -105,11 +108,12 @@ def main():
         p.error("ölçülecek komut gerekli")
     a.cikti.mkdir(parents=True, exist_ok=True)
     is_sayisi = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
-    kaynaklari_yaz(a.cikti, is_sayisi)
+    kaynaklar = kaynaklari_yaz(a.cikti, is_sayisi)
     bas = monotonic()
-    with cpu_ornekleme(a.cikti / "cpu.procstat"):
+    with TemporaryDirectory(prefix="bellek-", dir=a.cikti) as td, cpu_ornekleme(a.cikti / "cpu.procstat"):
+        env = {**os.environ, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
         # Alt make, üst make'in iş sunucusuna bağlanabilmeli.
-        kod = subprocess.run(a.komut, close_fds=False, check=False).returncode
+        kod = subprocess.run(a.komut, env=env, close_fds=False, check=False).returncode
     (a.cikti / "sonuc.json").write_text(
         json.dumps({"kod": kod, "sure": monotonic() - bas, "is": is_sayisi}) + "\n",
         encoding="utf-8")

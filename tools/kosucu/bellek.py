@@ -1,4 +1,4 @@
-"""Koşucu make iş sayısını işlemci ve konuk belleği üst sınırlarından seçer."""
+"""Konak kaynaklarını ve kapıların konuk belleği tavanlarını okur."""
 import argparse
 import json
 import os
@@ -67,24 +67,6 @@ def konak(proc=Path("/proc"), fs=Path("/sys/fs/cgroup")):
     return cpu, mem
 
 
-def sec(cpu, mem, misafirler, ust=None):
-    if cpu < 1 or mem < 0 or (ust is not None and ust < 1):
-        raise ValueError("iş sayısı ve bellek sınırları geçersiz")
-    degerler = sorted(misafirler, reverse=True)
-    azami = min(cpu, ust) if ust is not None else cpu
-    toplam = KONAK_YEDEK
-    is_sayisi = 0
-    for konuk in (degerler + [0] * azami)[:azami]:
-        toplam += konuk + IS_YEDEK
-        if toplam > mem:
-            break
-        is_sayisi += 1
-    if not is_sayisi:
-        gereken = KONAK_YEDEK + IS_YEDEK + max(degerler, default=0)
-        raise ValueError(f"koşucu belleği yetersiz: {mem} MiB var, bir iş için {gereken} MiB gerekli")
-    return is_sayisi
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--olc", action="store_true")
@@ -95,6 +77,8 @@ def main():
         return
     siniflar = dogrula(tarifleri_oku(KOK))
     qemu = {k for k, s in siniflar.items() if s in ("x86-qemu", "arm-qemu")}
+    # ARM ve x86 konuklarını birlikte açan karma kapı.
+    qemu.add("calistir_bm_x86_ag_iki")
     mevcut = tablo_oku().keys()
     if mevcut != qemu:
         p.exit(1, f"QEMU bellek tablosu: eksik={sorted(qemu - mevcut)}, fazla={sorted(mevcut - qemu)}\n")

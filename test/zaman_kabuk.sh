@@ -8,6 +8,13 @@ if [ "$1" = "-c" ] || [ -z "${KEMGU_ZAMAN_DOSYASI:-}" ]; then
     exec /bin/bash "$@"
 fi
 hedef=$1; shift
+if [[ -n ${KEMGU_BELLEK_HAVUZU:-} && "$hedef" == calistir_* \
+      && "$hedef" != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]]; then
+    araclar="${0%/*}/../tools/kosucu"
+    if grep -q "^$hedef"$'\t' "$araclar/bellek.tsv"; then
+        exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
+    fi
+fi
 s=$(date +%s.%N)
 /bin/bash "$@"; rc=$?
 son=$(date +%s.%N)

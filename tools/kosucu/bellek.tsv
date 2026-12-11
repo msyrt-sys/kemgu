@@ -22,6 +22,7 @@ calistir_arm_smp_tlb	512	2
 calistir_arm_zaman_orani	512	2
 calistir_bm_x86_acilis_suresi	512	2
 calistir_bm_x86_ag_arac	512	2
+calistir_bm_x86_ag_iki	256	4
 calistir_bm_x86_ag_l3	512	2
 calistir_bm_x86_ag_parca	512	2
 calistir_bm_x86_ag_pc	512	2

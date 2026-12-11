@@ -43,3 +43,10 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
   `calistir_bm_x86_duzenle` ve `calistir_codegen_bootstrap` 6 dk 34 sn.
 - İlk bölünmüş koşumun işçi kaydı 12 CPU, 23.037 MiB kullanılabilir bellek,
   en büyük kapı için 12.288 MiB ve `-j1` gösterdi.
+
+## Bellek kabulü
+
+Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.
+İlk x86 ölçümünde 12 işten sonra konuklar için 8.701 MiB kalır.
+12.288 MiB isteyen geniş PC matrisi bu havuza sığmaz. Tariflerin yürütme
+süresi pay alındıktan sonra ölçülür.

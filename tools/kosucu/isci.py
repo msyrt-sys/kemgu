@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 import sys
 
-from bellek import konak, sec, tablo_oku
+from bellek import konak, tablo_oku
+from kabul import kapasite
 from paket import dogrula
 from takim import KOK, agac, isci, tarifleri_oku
 
@@ -30,9 +31,15 @@ def main():
         tablo = tablo_oku()
         kapilar = agac(tarifleri_oku(KOK), a.kapilar)
         misafirler = [tablo[k] for k in kapilar if k in tablo]
-        paralel = sec(cpu, mem, misafirler, a.en_cok)
+        if a.en_cok is not None and a.en_cok < 1:
+            raise ValueError("iş sayısı pozitif olmalı")
+        paralel = min(cpu, a.en_cok) if a.en_cok is not None else cpu
+        azami = max(misafirler, default=0)
+        tavan = kapasite(mem, paralel)
+        if tavan < azami:
+            raise ValueError(f"konuk havuzu {tavan} MiB, en büyük kapı {azami} MiB gerektiriyor")
         bilgi = {"cpu": cpu, "kullanilabilir_mib": mem, "is": paralel,
-                 "bir_kapi_azami_konuk_mib": max(misafirler, default=0)}
+                 "bir_kapi_azami_konuk_mib": azami, "konuk_havuzu_mib": tavan}
         (a.cikti / "kaynaklar.json").write_text(json.dumps(bilgi) + "\n", encoding="utf-8")
         if a.arm_tcg:
             os.environ["KEMGU_ARM_HIZ"] = "tcg"
