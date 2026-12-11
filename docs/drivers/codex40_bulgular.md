@@ -162,6 +162,19 @@ Kayıtlar `build/codex40-bolum5/` altında. Kazanç bu kapıda
 yoklama zaman aşımı aralığını kapsar. TCP ACK ve NTP gecikmeleri
 konuk ve eş zamanlama deneylerinin girdileridir.
 
+## Bölüm 6 bootstrap kurulumu
+
+| Spark, ilk ikili | Tekrarlar (sn) | Medyan (sn) |
+| --- | --- | ---: |
+| IR üretimi ve bağlantı | 0,951 / 0,976 / 0,943 | 0,951 |
+| IR anahtarı ve ürün denetimi, isabet | 0,087 / 0,097 / 0,082 | 0,087 |
+
+Üç soğuk denemede ilk IR ve bağlantı ürünü yeniden kuruldu.
+Üç sıcak denemede aynı ürün doğrulandı ve linker çalışmadı.
+Ölçümler `build/codex40-bolum6/` altında. On üç C bölümünün
+GNU make önkoşul grafiğinde self-host derleyicisi çıkarıldı. Bu
+bölümler C derleyicisi ve konuk nesneleri hazır olunca çalışabilir.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

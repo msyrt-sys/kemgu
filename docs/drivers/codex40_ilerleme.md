@@ -143,3 +143,21 @@ kapsandı. İki zorunlu ara koşum yeşil.
 - Mutasyonda OOM başlatma argümanı çıkarıldı. Her iki derleyicinin
   gerçek konuğu olağan biçimde kapandı ve kapı iki panik işaretini
   eksik bularak rc=1 verdi.
+
+## 6. Derleyici kurulumu
+
+- Dört bootstrap bölümü C ile kurulan ilk ikiliyi paylaşıyor.
+  İlk IR anahtarı C derleyicisinin baytları, kök ve içe aktarılan
+  KEMGU kaynakları ile IR'yi etkileyen derleyici ortamını kapsıyor.
+  Korpus karşılaştırmaları ve iki neslin sabit nokta deneyi her
+  test çağrısında yapılıyor.
+- Make grafiğinde 13 C konuğu kendi derleyicisi hazır olduğunda
+  çalışabiliyor. Self-host eşleri `build/codegen` önkoşulunu kullanıyor.
+- Paylaşılan ilk ikilinin soğuk kurulum medyanı 0,951 sn,
+  sıcak denetim medyanı 0,087 sn. Üretilen IR, aynı C derleyicisinin
+  `build/codegen.ll` çıktısıyla bayt bayt eşleşti.
+- Mutasyonda içe aktarılan modüller anahtardan çıkarıldı. Boyutu ve
+  mtime değeri aynı bir modül değişikliğinde yeniden üretim
+  gerçekleşmedi ve önbellek testi kırmızıya düştü.
+- Dört bootstrap kâhini, on C dosya gezgini konuğu ve 33 koşucu
+  birim testi geçti. ShellCheck aracı gereken bir test atlandı.

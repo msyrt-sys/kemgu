@@ -50,7 +50,7 @@ ref_derle() {  # $1=kaynak $2=exe-out
 }
 # KEMGU-codegen (codegen.exe) ile bir self-host aracı derle.
 cg_derle() {   # $1=kaynak $2=exe-out
-    "$TMP/codegen.exe" "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
+    "$stage0" "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
 }
 # İki aracın aynı korpusta çıktısını diff'le.
 ciktilari_diff() {  # $1=ref-exe $2=cg-exe $3=etiket
@@ -66,9 +66,16 @@ ciktilari_diff() {  # $1=ref-exe $2=cg-exe $3=etiket
     [ "$f" -ne 0 ] && hata=1
 }
 
-# 0) C-codegen ile codegen.exe'yi derle (stage0 — KEMGU codegen'in C-build'i)
-"$KEMGU" --llvm selfhost/codegen.kem > "$TMP/stage0.ll" 2>/dev/null
-if ! link "$TMP/stage0.ll" "$TMP/codegen.exe"; then echo "🔴 codegen.exe derlenemedi"; exit 1; fi
+# Make dört bölüm için C ile kurulan stage0 ikilisini ortak hazırlar.
+# Doğrudan çağrı aynı ikiliyi kendi çalışma dizininde üretir.
+stage0=${CGBOOT_STAGE0:-$TMP/codegen.exe}
+if [[ -z ${CGBOOT_STAGE0:-} ]]; then
+    "$KEMGU" --llvm selfhost/codegen.kem > "$TMP/stage0.ll" 2>/dev/null &&
+        link "$TMP/stage0.ll" "$stage0" || { echo "🔴 codegen.exe derlenemedi"; exit 1; }
+elif [[ ! -x "$stage0" ]]; then
+    echo "🔴 Bootstrap ikilisi çalıştırılamıyor $stage0"
+    exit 1
+fi
 
 # İki derleyiciyle aynı aracı kurup korpus çıktılarının tümünü karşılaştır.
 karsilastir() {
@@ -80,7 +87,7 @@ karsilastir() {
 
 # İkinci nesil derleyici birinci neslin IR çıktısını bayt bayt üretmeli.
 fixpoint() {
-    "$TMP/codegen.exe" selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
+    "$stage0" selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
     if ! link "$TMP/stage1.ll" "$TMP/codegen2.exe"; then echo "🔴 codegen2 link"; exit 1; fi
     "$TMP/codegen2.exe" selfhost/codegen.kem > "$TMP/stage2.ll" 2>/dev/null
     if diff -q "$TMP/stage1.ll" "$TMP/stage2.ll" >/dev/null 2>&1; then
