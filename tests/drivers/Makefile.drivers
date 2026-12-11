@@ -1040,3 +1040,13 @@ test-drivers: calistir_dalga37_tasima
 calistir_dalga37_tasima:
 	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_tasima_test.kem tests/drivers/ag/ssh_kex_test.kem
+
+.PHONY: calistir_dalga37_kex _calistir_dalga37_kex
+calistir_dalga37_kex:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kex
+
+_calistir_dalga37_kex: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kdf_test.kem
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_ssh_qemu.py build/dalga37/paramiko-$$d build/$$d || exit $$?; \
+	done

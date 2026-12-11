@@ -108,7 +108,7 @@ genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>, sifre: metin, mac: metin) -> Di
     eğer dizi_boyut(cerez)!=16 { değişken bos: Dizi<dtam8> = []; ver bos; }
     değişken b: Dizi<dtam8> = [20 olarak dtam8];
     için x: cerez { dizi_ekle(b,x); }
-    için ad: ["curve25519-sha256","ssh-ed25519",sifre,sifre,mac,mac,"none","none","",""] {
+    için ad: ["curve25519-sha256,curve25519-sha256@libssh.org","ssh-ed25519",sifre,sifre,mac,mac,"none","none","",""] {
         ssh_dize_ekle(b,ssh_metin(ad));
     }
     dizi_ekle(b,0 olarak dtam8); ssh_dort(b,0);
@@ -159,7 +159,9 @@ genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) ->
     eğer s.konum+5!=dizi_boyut(b) veya oku_u8(b,s.konum)>1 veya ssh_dort_oku(b,s.konum+1)!=0 {
         ver hata("SSH KEXINIT sonu geçersiz");
     }
-    eğer değil ssh_liste(listeler[0],"curve25519-sha256") veya değil ssh_liste(listeler[1],"ssh-ed25519")
+    değişken kex: metin="curve25519-sha256";
+    eğer değil ssh_liste(listeler[0],kex) { kex="curve25519-sha256@libssh.org"; }
+    eğer değil ssh_liste(listeler[0],kex) veya değil ssh_liste(listeler[1],"ssh-ed25519")
         veya değil ssh_liste(listeler[6],"none") veya değil ssh_liste(listeler[7],"none") {
         ver hata("SSH ortak algoritma bulunamadı");
     }
@@ -167,7 +169,7 @@ genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) ->
     değişken gelen: tam32=ssh_sifre_sec(listeler[3],listeler[5],chacha,aes);
     eğer gelen==0 veya giden==0 { ver hata("SSH ortak şifreleme algoritması bulunamadı"); }
     değişken atla: mantıksal=oku_u8(b,s.konum)==1 ve
-        (değil ssh_ilk(listeler[0],"curve25519-sha256") veya değil ssh_ilk(listeler[1],"ssh-ed25519"));
+        (değil ssh_ilk(listeler[0],kex) veya değil ssh_ilk(listeler[1],"ssh-ed25519"));
     ver tamam(SshKip {gelen:gelen,giden:giden,tahmini_atla:atla});
 }
 

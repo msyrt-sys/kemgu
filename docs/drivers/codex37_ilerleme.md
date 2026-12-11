@@ -11,3 +11,8 @@
 
 - SSH sürüm satırı, 35.000 bayt paket tavanı, bilinmeyen ileti türü reddi, 32 bit sıra numarası devri ve istemci öncelikli KEXINIT anlaşması eklendi.
 - C ve öz birim kapıları sürüm, algoritma, kısa paket, fazla uzun paket ve yanlış ileti türü şekillerini geçti. Bilinmeyen ileti türü denetimi kaldırıldığında iki test ikilisi de 16 koduyla düştü.
+
+## 2. X25519, Ed25519 ve NEWKEYS
+
+- C ve öz x86 QEMU konukları yerel Paramiko 2.12 ile NEWKEYS alışverişini tamamladı. Paramiko'nun desteklediği Curve25519 takma adı kullanıldı. Gerçek host anahtarının imzasında bir bit çevrilince iki konuk da bağlantıyı reddetti.
+- RFC 4253 A–F anahtarları ve ikinci özet bloğu, iki derleyicide Python SHA-256 hesabıyla eşleşti. Dalga 36 OpenSSH regresyonu, Bölüm 1 çerçevesiyle C ve öz konuklarında geçti.

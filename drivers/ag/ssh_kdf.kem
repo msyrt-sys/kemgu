@@ -1,0 +1,73 @@
+// RFC 4253 §7.2 ve RFC 8731. Ortak sır yalnız sabitsüre dizilerinde taşınır.
+kullan stdlib::kripto::karma::{ sha256_bayt };
+
+genel işlev ssh_gizle(b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam8>> {
+    değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(d,sabitsüre_olustur(x)); }
+    ver d;
+}
+
+genel işlev ssh_ifsa_bayt(b: Dizi<sabitsüre<dtam8>>) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(d,ifşa(x)); }
+    ver d;
+}
+
+genel işlev ssh_gizli_sifirla(b: Dizi<sabitsüre<dtam8>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam8); i=i+1; }
+}
+
+genel işlev ssh_ozet(b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
+    için x: sha256_bayt(b,dizi_boyut(b)) {
+        dizi_ekle(d,(x>>24) olarak sabitsüre<dtam8>);
+        dizi_ekle(d,(x>>16) olarak sabitsüre<dtam8>);
+        dizi_ekle(d,(x>>8) olarak sabitsüre<dtam8>);
+        dizi_ekle(d,x olarak sabitsüre<dtam8>);
+    }
+    ver d;
+}
+
+// X25519'in 32 baytı RFC 8731'e göre büyük uçlu pozitif mpint olarak kodlanır.
+genel işlev ssh_mpint_kodla(b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n>32 { değişken bos: Dizi<sabitsüre<dtam8>> =[]; ver bos; }
+    değişken bas: tam32=0;
+    // Mpint biçiminin uzunluğu öndeki sıfırların sayısına ve işaret bitine bağlıdır.
+    iken bas<n ve ifşa(b[bas])==0 { bas=bas+1; }
+    değişken sifir: mantıksal=bas<n ve (ifşa(b[bas]&sabitsüre_olustur(128 olarak dtam8)))!=0;
+    değişken g: tam32=n-bas;
+    eğer sifir { g=g+1; }
+    değişken sonuc: Dizi<sabitsüre<dtam8>> =dizi_olustur(g+4);
+    // X25519 girdisi en çok 32 bayttır. İşaret baytı ile boy 33 olur.
+    değişken z: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
+    dizi_ekle(sonuc,z); dizi_ekle(sonuc,z); dizi_ekle(sonuc,z);
+    dizi_ekle(sonuc,sabitsüre_olustur(g olarak dtam8));
+    eğer sifir { dizi_ekle(sonuc,sabitsüre_olustur(0 olarak dtam8)); }
+    iken bas<n { dizi_ekle(sonuc,b[bas]); bas=bas+1; }
+    ver sonuc;
+}
+
+genel işlev ssh_anahtar_turet(k: Dizi<sabitsüre<dtam8>>, h: Dizi<sabitsüre<dtam8>>,
+        oturum: Dizi<sabitsüre<dtam8>>, etiket: dtam8, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> =[];
+    eğer n<0 veya n>64 veya dizi_boyut(h)!=32 veya dizi_boyut(oturum)!=32 { ver sonuc; }
+    iken dizi_boyut(sonuc)<n {
+        değişken girdi: Dizi<sabitsüre<dtam8>> =dizi_olustur(dizi_boyut(k)+96);
+        için x: k { dizi_ekle(girdi,x); }
+        için x: h { dizi_ekle(girdi,x); }
+        eğer dizi_boyut(sonuc)==0 {
+            dizi_ekle(girdi,sabitsüre_olustur(etiket));
+            için x: oturum { dizi_ekle(girdi,x); }
+        } değilse {
+            için x: sonuc { dizi_ekle(girdi,x); }
+        }
+        değişken i: tam32=0;
+        değişken ozet: Dizi<sabitsüre<dtam8>> =ssh_ozet(girdi);
+        iken i<32 ve dizi_boyut(sonuc)<n { dizi_ekle(sonuc,ozet[i]); i=i+1; }
+        ssh_gizli_sifirla(girdi);
+        ssh_gizli_sifirla(ozet);
+    }
+    ver sonuc;
+}
