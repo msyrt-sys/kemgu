@@ -672,7 +672,8 @@ ssh_kex --yardim
 zincirini ve geçerlilik tarihini denetler. Konuğun RTC saati doğrulamada
 kullanılır. ARM64 QEMU konuğunda TLS için VirtIO RNG ve PL031 RTC gerekir.
 Bir istek en çok beş yönlendirme izler ve HTTPS'ten HTTP'ye
-yönlendirmeyi reddeder.
+yönlendirmeyi reddeder. Tek bir `indir` çağrısında aynı HTTPS kökenine
+yeniden bağlanırken geçerli bir TLS oturum bileti kullanılabilir.
 
 Aşağıdaki örneklerde QEMU DNS kâhini `dalga39.test` adını yerel test
 sunucusuna çözer. Dosyalar geçerli çalışma dizinine yazılır. İkinci

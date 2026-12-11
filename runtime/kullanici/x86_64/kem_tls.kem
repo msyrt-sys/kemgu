@@ -1,4 +1,5 @@
-kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat };
+kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat,
+    KtlsBiletDeposu,ktls_bilet_deposu,ktls_bilet_birak,ktls_depolu_ac,ktls_depolu_kapat };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_unix };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };

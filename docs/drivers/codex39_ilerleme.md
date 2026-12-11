@@ -168,3 +168,13 @@ sıfır geçici dizin. Günlükler `build/dalga39_teslim_{1,2}.log`, raporlar
 
 Dalga kapılarının geçici kaynak değişiklikleri ve gözlenen ayrımlar
 [mutasyon envanterinde](codex39_mutasyon.md) yer alır.
+
+## Ek 1 — TLS oturum bileti
+
+- PSK-DHE biletleri `indir` çağrısı süresince doğrulanmış aynı HTTPS kökeninde
+  kullanılabilir. Biletin ömrü ve doğrulanan zincirin bitiş zamanı denetlenir.
+- `dalga39-psk-qemu` x86_64 ve ARM64'te iki derleyiciyle bilet kullanımını
+  OpenSSL `session_reused` alanından doğruladı. x86 kâhini farklı port ve
+  `-k` kipinde tam el sıkışma gördü. İndirilen FAT dosyaları birebir eşleşti.
+- Biletin saklanması geçici olarak atlandığında dört koşumda da ikinci
+  bağlantı tam el sıkışma yaptı.

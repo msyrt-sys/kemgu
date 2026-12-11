@@ -18,7 +18,7 @@ genel işlev tls_sayi(o: &değişken TlsOkur, n: tam32) -> tam32 {
     }
     değişken x: tam32 = 0;
     değişken i: tam32 = 0;
-    iken i<n { x=(x<<8)|(o.b[o.p] olarak tam32); o.p=o.p+1; i=i+1; }
+    iken i<n { x=(x<<8)|((o.b[o.p] olarak tam32)&255); o.p=o.p+1; i=i+1; }
     ver x;
 }
 

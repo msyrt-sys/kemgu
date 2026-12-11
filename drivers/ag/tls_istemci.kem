@@ -1,12 +1,12 @@
 // TLS istemcisinin kayıt ve oturum akışı. Taşıyıcı mimariye bağlı girişleri sağlar.
-kullan drivers::ag::tls_bayt::{ tls_ekle, tls_es, tls_acik, tls_sil };
+kullan drivers::ag::tls_bayt::{ TlsOkur,tls_okur,tls_kes,tls_ekle, tls_es, tls_acik, tls_sil, tls_metin };
 kullan drivers::ag::tls_el::{ TlsMerhaba, TLS_EL_SINIRI, tls_ileti, tls_istemci_merhaba,
     tls_sunucu_merhaba, tls_sifreli_uzantilar, tls_sertifika_listesi, tls_certificate_verify,
-    tls_ozet, tls_hkdf_cikar, tls_taban_sir, tls_ana_sir, tls_etiketle, tls_finished, tls_finished_es };
+    tls_ozet, tls_hkdf_cikar, tls_taban_sir, tls_taban_psk, tls_ana_sir, tls_etiketle, tls_finished, tls_finished_es, TlsBilet, tls_bilet_bos, tls_bilet_oku, tls_bilet_sil, tls_bilet_yas };
 kullan drivers::ag::tls_kayit::{ TlsYon, TlsKayit, TLS_KAYIT_AZAMI, TLS_DUZ_AZAMI,
     tls_yon_bos, tls_yon_yeni, tls_yon_sil, tls_yon_yenile, tls_kayit_baslik, tls_kayit_yaz, tls_kayit_ac };
 kullan drivers::kripto::x509::{ X509Sertifika };
-kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_zincir_dogrula };
+kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_zincir_son };
 kullan stdlib::kripto::egri25519::{ x25519 };
 
 genel yapı KtlsTasiyici {
@@ -41,6 +41,11 @@ genel yapı KtlsOturum {
     kapandi: mantıksal;
     genel son_hata: metin;
     tasiyici: KtlsTasiyici;
+    bilet: TlsBilet;
+    yeniden_ana: Dizi<sabitsüre<dtam8>>;
+    bilet_kullan: mantıksal;
+    yeniden: mantıksal;
+    zincir_son: tam64;
 }
 
 yapı KtlsMerhaba { hello: TlsMerhaba; transkript: Dizi<dtam8>; }
@@ -48,7 +53,7 @@ yapı KtlsIleti { tur: tam32; ham: Dizi<dtam8>; icerik: Dizi<dtam8>; }
 
 genel işlev ktls_tasiyicili(t: KtlsTasiyici) -> KtlsOturum {
     ver KtlsOturum {fd:-1,adres:0,takim:0,alpn:yanlış,tamamlandi:yanlış,giden:tls_yon_bos(),gelen:tls_yon_bos(),
-        sertifikalar:[],uyari:0,ccs:0,el:[],el_konum:0,temiz_adres:0,uygulama_boy:0,uygulama_konum:0,kapandi:yanlış,son_hata:"",tasiyici:t};
+        sertifikalar:[],uyari:0,ccs:0,el:[],el_konum:0,temiz_adres:0,uygulama_boy:0,uygulama_konum:0,kapandi:yanlış,son_hata:"",tasiyici:t,bilet:tls_bilet_bos(),yeniden_ana:[],bilet_kullan:yanlış,yeniden:yanlış,zincir_son:0};
 }
 
 çıplak işlev ktls_ham_al(p: tam64) -> tam32 {
@@ -216,13 +221,14 @@ işlev ktls_el_bekle(s: &değişken KtlsOturum,tur: tam32,sifreli: mantıksal,so
 }
 
 işlev ktls_merhaba(s: &değişken KtlsOturum,ad: metin,rast: Dizi<dtam8>,kimlik: Dizi<dtam8>,
-                   acik: Dizi<dtam8>,son: tam64) -> sonuç<KtlsMerhaba,metin> {
+                   acik: Dizi<dtam8>,bilet: TlsBilet,son: tam64) -> sonuç<KtlsMerhaba,metin> {
     değişken transkript: Dizi<dtam8> = [];
     değişken cerez: Dizi<dtam8> = [];
     değişken takim: tam32=0;
     değişken tur: tam32=0;
     iken tur<2 {
-        eşleş tls_istemci_merhaba(ad,rast,kimlik,acik,cerez) {
+        değişken yas: tam64=tls_bilet_yas(bilet,ktls_tik(s));
+        eşleş tls_istemci_merhaba(ad,rast,kimlik,acik,cerez,bilet,yas,transkript) {
             hata(e) => { ver hata(e); }
             tamam(istemci) => {
                 eğer değil ktls_duz_yaz(s,22,istemci) { ver hata("TLS ClientHello gönderilemedi"); }
@@ -245,6 +251,7 @@ işlev ktls_merhaba(s: &değişken KtlsOturum,ad: metin,rast: Dizi<dtam8>,kimlik
                             transkript=tls_ileti(254,ozet);
                             tls_ekle(transkript,m.ham);
                         } değilse {
+                            eğer v.psk ve yas<0 { s.uyari=47; ver hata("TLS PSK teklif edilmedi"); }
                             eğer takim!=0 ve takim!=v.takim {
                                 s.uyari=47; ver hata("TLS HelloRetryRequest şifre takımı değişti");
                             }
@@ -273,32 +280,34 @@ işlev ktls_sunucu_ucus(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sert
             tls_ekle(trans,v.ham);
         }
     }
-    eşleş ktls_el_bekle(s,11,doğru,son) {
-        hata(e) => { ver hata(e); }
-        tamam(v) => {
-            eşleş tls_sertifika_listesi(v.icerik) {
-                hata(e) => { s.uyari=42; ver hata(e); }
-                tamam(z) => {
-                    s.sertifikalar=z;
-                    eğer değil guvensiz_mod {
-                        eşleş x509_zincir_dogrula(z,guven,ad,an) {
-                            hata(e) => { s.uyari=42; ver hata(e); }
-                            tamam(v) => {}
+    eğer değil s.yeniden {
+        eşleş ktls_el_bekle(s,11,doğru,son) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => {
+                eşleş tls_sertifika_listesi(v.icerik) {
+                    hata(e) => { s.uyari=42; ver hata(e); }
+                    tamam(z) => {
+                        s.sertifikalar=z;
+                        eğer değil guvensiz_mod {
+                            eşleş x509_zincir_son(z,guven,ad,an) {
+                                hata(e) => { s.uyari=42; ver hata(e); }
+                                tamam(v) => { s.zincir_son=v; }
+                            }
                         }
                     }
                 }
+                tls_ekle(trans,v.ham);
             }
-            tls_ekle(trans,v.ham);
         }
-    }
-    eşleş ktls_el_bekle(s,15,doğru,son) {
-        hata(e) => { ver hata(e); }
-        tamam(v) => {
-            değişken sert: X509Sertifika=s.sertifikalar[0];
-            eğer değil tls_certificate_verify(v.icerik,&sert,tls_ozet(trans)) {
-                s.uyari=51; ver hata("TLS CertificateVerify imzası geçersiz");
+        eşleş ktls_el_bekle(s,15,doğru,son) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => {
+                değişken sert: X509Sertifika=s.sertifikalar[0];
+                eğer değil tls_certificate_verify(v.icerik,&sert,tls_ozet(trans)) {
+                    s.uyari=51; ver hata("TLS CertificateVerify imzası geçersiz");
+                }
+                tls_ekle(trans,v.ham);
             }
-            tls_ekle(trans,v.ham);
         }
     }
     eşleş ktls_el_bekle(s,20,doğru,son) {
@@ -317,11 +326,14 @@ işlev ktls_sunucu_ucus(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sert
 
 işlev ktls_el_anahtarlar(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sertifika>,
                          an: tam64,guvensiz_mod: mantıksal,m: KtlsMerhaba,dh: Dizi<sabitsüre<dtam8>>,
-                         son: tam64) -> sonuç<mantıksal,metin> {
+                         bilet: TlsBilet,son: tam64) -> sonuç<mantıksal,metin> {
     s.takim=m.hello.takim;
+    s.yeniden=m.hello.psk;
     değişken trans: Dizi<dtam8> = m.transkript;
     değişken h: Dizi<sabitsüre<dtam8>> = tls_ozet(trans);
-    değişken el: Dizi<sabitsüre<dtam8>> = tls_taban_sir(dh);
+    değişken el: Dizi<sabitsüre<dtam8>> = [];
+    eğer s.yeniden { el=tls_taban_psk(dh,bilet.sir); }
+    değilse { el=tls_taban_sir(dh); }
     tls_sil(dh);
     değişken gelen: Dizi<sabitsüre<dtam8>> = tls_etiketle(el,"s hs traffic",h,32);
     değişken giden: Dizi<sabitsüre<dtam8>> = tls_etiketle(el,"c hs traffic",h,32);
@@ -335,20 +347,25 @@ işlev ktls_el_anahtarlar(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Se
     }
     h=tls_ozet(trans);
     değişken v: Dizi<sabitsüre<dtam8>> = tls_finished(giden,h);
-    değişken sonuc: mantıksal=ktls_sifreli_yaz(s,22,tls_ileti(20,tls_acik(v)));
+    değişken bitir: Dizi<dtam8> = tls_ileti(20,tls_acik(v));
+    değişken sonuc: mantıksal=ktls_sifreli_yaz(s,22,bitir);
     tls_sil(v);
     eğer değil sonuc { tls_sil(master); ver hata("TLS istemci Finished gönderilemedi"); }
     tls_yon_sil(&değişken s.giden);
     tls_yon_sil(&değişken s.gelen);
     s.gelen=tls_yon_yeni(s.takim,tls_etiketle(master,"s ap traffic",h,32));
     s.giden=tls_yon_yeni(s.takim,tls_etiketle(master,"c ap traffic",h,32));
+    eğer s.bilet_kullan ve değil guvensiz_mod {
+        tls_ekle(trans,bitir);
+        s.yeniden_ana=tls_etiketle(master,"res master",tls_ozet(trans),32);
+    }
     tls_sil(master);
     s.tamamlandi=doğru;
     ver tamam(doğru);
 }
 
 işlev ktls_el(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sertifika>,an: tam64,
-               guvensiz_mod: mantıksal) -> sonuç<mantıksal,metin> {
+               guvensiz_mod: mantıksal,bilet: TlsBilet) -> sonuç<mantıksal,metin> {
     değişken son: tam64=ktls_tik(s)+3000;
     değişken tohumla: işlev() -> sonuç<Dizi<dtam8>,metin> = s.tasiyici.tohumla;
     değişken tohum: Dizi<dtam8> = [];
@@ -367,7 +384,7 @@ işlev ktls_el(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sertifika>,an
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],0,32);
     değişken acik: Dizi<dtam8> = [];
     eşleş x25519(k,taban) { hata(e) => { tls_sil(k); ver hata(e); } tamam(v) => { acik=tls_acik(v); } }
-    eşleş ktls_merhaba(s,ad,rast,kimlik,acik,son) {
+    eşleş ktls_merhaba(s,ad,rast,kimlik,acik,bilet,son) {
         hata(e) => { tls_sil(k); ver hata(e); }
         tamam(m) => {
             değişken pay: Dizi<dtam8> = m.hello.acik;
@@ -375,7 +392,7 @@ işlev ktls_el(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sertifika>,an
                 hata(e) => { tls_sil(k); s.uyari=47; ver hata(e); }
                 tamam(dh) => {
                     tls_sil(k);
-                    ver ktls_el_anahtarlar(s,ad,guven,an,guvensiz_mod,m,dh,son);
+                    ver ktls_el_anahtarlar(s,ad,guven,an,guvensiz_mod,m,dh,bilet,son);
                 }
             }
         }
@@ -395,16 +412,29 @@ işlev ktls_sonlandir(s: &değişken KtlsOturum) {
         birak(s.temiz_adres);
         s.temiz_adres=0;
     }
+    tls_sil(s.yeniden_ana);
+    tls_bilet_sil(s.bilet);
     s.tamamlandi=yanlış;
 }
 
+işlev ktls_bilet_al(s: &değişken KtlsOturum) -> TlsBilet {
+    değişken b: TlsBilet=s.bilet;
+    s.bilet=tls_bilet_bos();
+    ver b;
+}
 genel işlev ktls_ac(s: &değişken KtlsOturum,fd: tam64,ad: metin,guven: Dizi<X509Sertifika>,
                an: tam64,guvensiz_mod: mantıksal) -> sonuç<mantıksal,metin> {
+    ver ktls_ac_bilet(s,fd,ad,guven,an,guvensiz_mod,tls_bilet_bos(),yanlış);
+}
+işlev ktls_ac_bilet(s: &değişken KtlsOturum,fd: tam64,ad: metin,guven: Dizi<X509Sertifika>,
+               an: tam64,guvensiz_mod: mantıksal,bilet: TlsBilet,etkin: mantıksal) -> sonuç<mantıksal,metin> {
+    s.bilet_kullan=etkin ve değil guvensiz_mod;
+    eğer değil s.bilet_kullan { bilet=tls_bilet_bos(); }
     değişken ayir: işlev(tam64) -> tam64 = s.tasiyici.ayir;
     s.fd=fd;
     s.adres=ayir((TLS_KAYIT_AZAMI+5) olarak tam64);
     eğer s.adres==0 { ktls_sonlandir(s); ver hata("TLS kayıt tamponu ayrılamadı"); }
-    eşleş ktls_el(s,ad,guven,an,guvensiz_mod) {
+    eşleş ktls_el(s,ad,guven,an,guvensiz_mod,bilet) {
         hata(e) => {
             eğer s.uyari!=0 {
                 değişken b: Dizi<dtam8> = [2,s.uyari olarak dtam8];
@@ -420,6 +450,52 @@ genel işlev ktls_ac(s: &değişken KtlsOturum,fd: tam64,ad: metin,guven: Dizi<X
             ver tamam(v);
         }
     }
+}
+
+// Bilet yalnız doğrulanmış aynı HTTPS kökeninde ve geçerli zincir süresinde sunulur.
+genel yapı KtlsBiletDeposu {
+    bilet: TlsBilet;
+    ad: metin;
+    port: tam64;
+    ilk: tam64;
+    son: tam64;
+}
+genel işlev ktls_bilet_deposu() -> KtlsBiletDeposu {
+    ver KtlsBiletDeposu {bilet:tls_bilet_bos(),ad:"",port:0,ilk:0,son:0};
+}
+genel işlev ktls_bilet_birak(d: &değişken KtlsBiletDeposu) {
+    tls_bilet_sil(d.bilet);
+    d.bilet=tls_bilet_bos();
+}
+genel işlev ktls_depolu_ac(s: &değişken KtlsOturum,fd: tam64,ad: metin,port: tam64,
+        guven: Dizi<X509Sertifika>,an: tam64,atla: mantıksal,d: &değişken KtlsBiletDeposu)
+        -> sonuç<mantıksal,metin> {
+    değişken b: TlsBilet=tls_bilet_bos();
+    eğer değil atla ve an>0 ve an>=d.ilk ve an<=d.son ve tls_es(tls_metin(d.ad),tls_metin(ad))
+        ve d.port==port ve tls_bilet_yas(d.bilet,ktls_tik(s))>=0 {
+        b=d.bilet;
+        d.bilet=tls_bilet_bos();
+    }
+    ktls_bilet_birak(d);
+    değişken r: sonuç<mantıksal,metin> = ktls_ac_bilet(s,fd,ad,guven,an,atla,b,doğru);
+    tls_bilet_sil(b);
+    eşleş r {
+        hata(e) => { ver hata(e); }
+        tamam(v) => {
+            eğer değil s.yeniden { d.ilk=an; d.son=s.zincir_son; }
+            d.ad=ad;
+            d.port=port;
+            ver tamam(v);
+        }
+    }
+}
+genel işlev ktls_depolu_kapat(s: &değişken KtlsOturum,d: &değişken KtlsBiletDeposu) {
+    değişken b: TlsBilet=ktls_bilet_al(s);
+    eğer dizi_boyut(b.sir)==32 {
+        ktls_bilet_birak(d);
+        d.bilet=b;
+    }
+    ktls_kapat(s);
 }
 
 // Aynı KdlBolge düzeni SSH paket alanında da kullanılır. Canlı oturum
@@ -495,8 +571,16 @@ işlev ktls_sonra_el(s: &değişken KtlsOturum) -> sonuç<mantıksal,metin> {
         s.el_konum=p+boy+4;
         eşleş b[p] {
             4 => {
-                // Oturum biletleri mevcut bağlantının uygulama verisi değildir.
-                eğer boy<13 { s.uyari=50; ver hata("TLS NewSessionTicket biçimi"); }
+                değişken ok: TlsOkur=tls_okur(b,p+4,p+4+boy);
+                eşleş tls_bilet_oku(tls_kes(&değişken ok,boy),s.yeniden_ana,ktls_tik(s)) {
+                    hata(e) => { s.uyari=50; ver hata(e); }
+                    tamam(yeni) => {
+                        eğer dizi_boyut(yeni.sir)==32 {
+                            tls_bilet_sil(s.bilet);
+                            s.bilet=yeni;
+                        }
+                    }
+                }
             }
             24 => {
                 eğer boy!=1 veya ktls_el_kalan(s)!=0 veya b[p+4]>1 {

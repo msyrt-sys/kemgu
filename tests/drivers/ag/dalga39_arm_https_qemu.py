@@ -25,10 +25,14 @@ from surec_imaj import dosyali_fat
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("derleyici")
-    p.add_argument("--sabotaj",action="store_true")
+    kip=p.add_mutually_exclusive_group()
+    kip.add_argument("--sabotaj",action="store_true")
+    kip.add_argument("--psk",action="store_true")
+    kip.add_argument("--psk-sabotaj",action="store_true")
     a=p.parse_args()
     d=a.derleyici
-    w=Path(f"build/t39-arm-{Path(d).name}-{int(a.sabotaj)}").resolve()
+    kip="psk-mut" if a.psk_sabotaj else "psk" if a.psk else "mut" if a.sabotaj else "temel"
+    w=Path(f"build/t39-arm-{Path(d).name}-{kip}").resolve()
     w.mkdir(exist_ok=True)
     kaynak=Path("build/kem_os_comb.kem")
     if a.sabotaj:
@@ -40,6 +44,12 @@ def main():
         assert indir.count(once)==1
         kaynak=w/"sabotaj.kem"
         kaynak.write_text(kod[:ilk]+indir.replace(once,"iken yon<=4 {")+kod[son:],encoding="utf-8")
+    if a.psk_sabotaj:
+        kod=kaynak.read_text(encoding="utf-8")
+        once="ktls_depolu_kapat(&değişken s,bilet);"
+        assert kod.count(once)==1
+        kaynak=w/"sabotaj.kem"
+        kaynak.write_text(kod.replace(once,"ktls_kapat(&değişken s);"),encoding="utf-8")
     imaj=derle(w,d,kaynak)
     kok=ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
     yaprak=ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(1,33)))
@@ -63,6 +73,7 @@ def main():
     seri=w/"seri"
     with ThreadingHTTPServer(("127.0.0.1",0),HTTPS) as h, socketserver.TCPServer(("127.0.0.1",0),DNS) as dns:
         h.satirlar=[]
+        h.yeniden=[]
         h.socket=ctx.wrap_socket(h.socket,server_side=True)
         sunucular=(h,dns)
         ts=[threading.Thread(target=x.serve_forever) for x in sunucular]
@@ -81,6 +92,11 @@ def main():
                 c=ArmKabuk(seri,p)
                 print(c.bekle(ISTEM).decode(errors="replace"),flush=True)
                 print(c.komut(f"ag dns tcp {IP}"),flush=True)
+                if a.psk or a.psk_sabotaj:
+                    sonuc=c.komut("indir https://dalga39.test/oturum ilk.txt https://dalga39.test/oturum ikinci.txt")
+                    assert sonuc.count(f"indir tamam {len(VERI)}".encode())==2,sonuc
+                    assert h.yeniden==[False,True],("ARM PSK yeniden kullanım",h.yeniden)
+                    c.komut("echo $?",b"0\n")
                 for satir,bek,kod in (
                     (f"indir https://{ALAN}/yon gzip.txt",f"indir tamam {len(VERI)}",0),
                     (f"indir https://{ALAN}/ilk aralik.txt","indir tamam 241",0),
@@ -96,6 +112,10 @@ def main():
         finally:
             for x,t in zip(sunucular,ts): x.shutdown(); t.join()
     fat=host_fat(disk,lba)
+    if a.psk or a.psk_sabotaj:
+        for ad in ("ilk.txt","ikinci.txt"):
+            assert fat.get(ad)==VERI,ad
+        print("ARM OpenSSL PSK: aynı kökende bilet kullanıldı",flush=True)
     for ad in ("gzip.txt","aralik.txt","dogrulanmadi.txt"):
         assert fat.get(ad)==VERI,ad
     assert sum(x[0]=="/metin" for x in h.satirlar)==1, h.satirlar

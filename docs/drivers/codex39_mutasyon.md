@@ -21,5 +21,6 @@ Kâhinler normal kaynakla geçti. Aşağıdaki geçici değişiklikler ilgili k�
 | 16 | `dalga39-arm-https-qemu` | ARM HTTPS yönlendirme sınırı dörde çekildi | İki derleyicide de altı yerine beş istek |
 | 17 | `tools/codex/dalga27_kilavuz.py` | Aralık komutundan `--devam` çıkarıldı | Denetim, kâhinin girdileri arasında bulunmayan komutu bildirdi |
 | 18 | `calistir_chatgpt_kopru` içindeki TLS duman kapısı | Şifreli kaydın iç türünün bir biti değiştirildi | İki derleyicide de ilk AES kayıt vektörü çıkış 6 |
+| Ek 1 | `dalga39-psk-qemu` | Yeni biletin saklanması atlandı | İki mimari ve iki derleyicide `session_reused` dizisi `[False, False]` oldu |
 
 Kök Makefile dışında tanımlanan kapılar `make -f tests/drivers/Makefile.drivers <kapı>` ile çalışır. Bölüm 14 ayrı çalışmaya ayrıldı.

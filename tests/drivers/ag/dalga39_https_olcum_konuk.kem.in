@@ -6,10 +6,12 @@ işlev tls_arm_olc(a: &değişken ArmAg,port: tam32,takim: tam32,guven: Dizi<X50
     değişken r: ArmAgAkis=arm_ag_akis(doğru,istek,alan,8388608);
     tls_olcum_baslat(arm_ag_sayac());
     // QEMU guestfwd için ayrılan 10.0.2.100 adresi.
-    eşleş atls_http(a,ag_ip_oku("10.0.2.100"),port,"dalga39.test",guven,yanlış,&değişken r) {
+    değişken bilet: KtlsBiletDeposu=ktls_bilet_deposu();
+    eşleş atls_http(a,ag_ip_oku("10.0.2.100"),port,"dalga39.test",guven,yanlış,&değişken r,&değişken bilet) {
         hata(e)=>{ uart_satir(e); ver 2; }
         tamam(v)=>{}
     }
+    ktls_bilet_birak(&değişken bilet);
     uart_satir(tls_olcum_rapor(arm_ag_sayac()));
     eğer r.baslik.kod!=200 veya r.alinan!=8388608 { ver 8; }
     değişken i: tam32=0;

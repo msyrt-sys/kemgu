@@ -716,7 +716,8 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
     }
 }
 
-kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat };
+kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat,
+    KtlsBiletDeposu,ktls_bilet_deposu,ktls_bilet_birak,ktls_depolu_ac,ktls_depolu_kapat };
 kullan drivers::kripto::x509::{ X509Sertifika };
 
 // VirtIO RNG, tek yazılabilir tanımlayıcı.
@@ -905,26 +906,26 @@ işlev atls_http_govde(s: &değişken KtlsOturum,u: &değişken ArmAgAkis,p: tam
     ver tamam(doğru);
 }
 işlev atls_http_al(k: &değişken AtlsTcp,ip: tam64,port: tam32,ad: metin,
-        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis,p: tam64) -> sonuç<mantıksal,metin> {
+        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis,p: tam64,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
     eğer değil atls_bagla(k,ip,port) { ver hata("TLS TCP bağlantısı kurulamadı"); }
     değişken s: KtlsOturum=atls_oturum();
     değişken fd: tam64=0;
     güvensiz { fd=(k olarak *AtlsTcp) olarak tam64; }
-    eşleş ktls_ac(&değişken s,fd,ad,g,atls_rtc(),atla) {
+    eşleş ktls_depolu_ac(&değişken s,fd,ad,port olarak tam64,g,atls_rtc(),atla,bilet) {
         hata(e) => { ver hata(e); }
         tamam(v) => {
             değişken r: sonuç<mantıksal,metin> = atls_http_govde(&değişken s,u,p);
-            ktls_kapat(&değişken s);
+            ktls_depolu_kapat(&değişken s,bilet);
             ver r;
         }
     }
 }
 işlev atls_http(a: &değişken ArmAg,ip: tam64,port: tam32,ad: metin,
-        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis) -> sonuç<mantıksal,metin> {
+        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
     değişken b: tam64=atls_ayir(4096);
     eğer b==0 { ver hata("TLS HTTP tamponu ayrılamadı"); }
     değişken k: AtlsTcp=AtlsTcp {ag:*a,tcp:arm_ag_tcp_yeni(a,ip,49152,port),mac:0,kimlik:0,alim_ms:5000};
-    değişken r: sonuç<mantıksal,metin> = atls_http_al(&değişken k,ip,port,ad,g,atla,u,b);
+    değişken r: sonuç<mantıksal,metin> = atls_http_al(&değişken k,ip,port,ad,g,atla,u,b,bilet);
     güvensiz { *a=k.ag; }
     atls_birak(b);
     ver r;

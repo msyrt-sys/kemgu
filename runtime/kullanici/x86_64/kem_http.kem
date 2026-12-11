@@ -138,15 +138,20 @@ yapı KhOturum {
     ag: tam64; ad: metin; port: tam64; tampon: tam64; guvenli: mantıksal;
     izin_tls: mantıksal; atla: mantıksal; ev: metin; tls: KtlsOturum;
     guven: Dizi<X509Sertifika>; yuklendi: mantıksal; son_hata: metin;
+    bilet: KtlsBiletDeposu;
 }
 sabit KH_OKUMA_MS: tam64 = 10000;
 işlev kh_yeni(p: tam64,ev: metin,izin_tls: mantıksal,atla: mantıksal) -> KhOturum {
     ver KhOturum {ag:-1,ad:"",port:0,tampon:p,guvenli:yanlış,izin_tls:izin_tls,
-        atla:atla,ev:ev,tls:ktls_bos(),guven:[],yuklendi:yanlış,son_hata:""};
+        atla:atla,ev:ev,tls:ktls_bos(),guven:[],yuklendi:yanlış,son_hata:"",
+        bilet:ktls_bilet_deposu()};
+}
+işlev kh_bilet_birak(o: &değişken KhOturum) {
+    ktls_bilet_birak(&değişken o.bilet);
 }
 işlev kh_kapat(o: &değişken KhOturum) {
     eğer o.ag>=0 {
-        eğer o.guvenli { ktls_kapat(&değişken o.tls); }
+        eğer o.guvenli { ktls_depolu_kapat(&değişken o.tls,&değişken o.bilet); }
         değilse { sis_kapat(o.ag); }
         o.ag= -1;
     }
@@ -159,7 +164,8 @@ işlev kh_tls_ac(o: &değişken KhOturum,ad: metin) -> tam64 {
         }
     }
     o.tls=ktls_bos();
-    eşleş ktls_ac(&değişken o.tls,o.ag,ad,o.guven,ktls_rtc(o.tampon),o.atla) {
+    değişken an: tam64=ktls_rtc(o.tampon);
+    eşleş ktls_depolu_ac(&değişken o.tls,o.ag,ad,o.port,o.guven,an,o.atla,&değişken o.bilet) {
         hata(e) => { o.son_hata=e; o.ag=-1; ver -74; }
         tamam(v) => { ver 0; }
     }

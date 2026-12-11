@@ -156,8 +156,8 @@ işlev x509_ca_gecerli(s: &X509Sertifika, altta: tam32, an: tam64) -> sonuç<man
     ver tamam(doğru);
 }
 
-genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
-                                ad: metin, an: tam64) -> sonuç<mantıksal,metin> {
+genel işlev x509_zincir_son(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
+                            ad: metin, an: tam64) -> sonuç<tam64,metin> {
     değişken n: tam32 = dizi_boyut(z);
     eğer n<1 veya n>8 { ver hata("Sertifika zinciri uzunluğu"); }
     değişken yaprak: X509Sertifika = z[0];
@@ -170,6 +170,7 @@ genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifi
     değişken dogru_ad: mantıksal = yanlış;
     için desen: yaprak.san { eğer x509_dns_es(ad,desen) { dogru_ad=doğru; } }
     eğer değil dogru_ad { ver hata("Sertifika adı sunucu adıyla eşleşmiyor"); }
+    değişken son: tam64=yaprak.son;
     değişken i: tam32 = 0;
     iken i<n-1 {
         değişken s: X509Sertifika = z[i];
@@ -177,6 +178,7 @@ genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifi
         eğer değil x509_aralik_es(s.der,s.yayinci,ca.der,ca.konu) { ver hata("Ara sertifika yayıncı adı eşleşmiyor"); }
         eşleş x509_ca_gecerli(&ca,i,an) { hata(e) => { ver hata(e); } tamam(v) => {} }
         eğer değil x509_sertifika_imzasi(&s,&ca) { ver hata("Sertifika imzası ara CA ile doğrulanamadı"); }
+        eğer ca.son<son { son=ca.son; }
         i=i+1;
     }
     değişken s: X509Sertifika = z[n-1];
@@ -190,7 +192,10 @@ genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifi
             eşleş x509_ca_gecerli(&kok,altta,an) {
                 hata(e) => { son_hata=e; }
                 tamam(v) => {
-                    eğer ayni veya x509_sertifika_imzasi(&s,&kok) { ver tamam(doğru); }
+                    eğer ayni veya x509_sertifika_imzasi(&s,&kok) {
+                        eğer kok.son<son { son=kok.son; }
+                        ver tamam(son);
+                    }
                     eğer n>1 { son_hata="Ara sertifika imzası güvenilen kökle doğrulanamadı"; }
                     değilse { son_hata="Sunucu sertifikasının imzası güvenilen kökle doğrulanamadı"; }
                 }
@@ -198,4 +203,12 @@ genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifi
         }
     }
     ver hata(son_hata);
+}
+
+genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
+                                ad: metin, an: tam64) -> sonuç<mantıksal,metin> {
+    eşleş x509_zincir_son(z,guven,ad,an) {
+        hata(e) => { ver hata(e); }
+        tamam(v) => { ver tamam(doğru); }
+    }
 }

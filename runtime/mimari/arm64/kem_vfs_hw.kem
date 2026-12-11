@@ -1354,7 +1354,7 @@ işlev av_indir_aralik(r: &ArmAgAkis,ofset: tam64) -> sonuç<mantıksal,metin> {
         }
     }
 }
-işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64,devam: mantıksal,atla: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64,devam: mantıksal,atla: mantıksal,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
     değişken ofset: tam64=0;
     eğer devam {
         eşleş av_indir_ofset(d,dosya) { hata(e)=>{ ver hata(e); } tamam(n)=>{ ofset=n; } }
@@ -1371,7 +1371,7 @@ işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dos
                 eğer değil atla {
                     eşleş av_tls_guven(d) { hata(e) => { ver hata(e); } tamam(girdi) => { g=girdi; } }
                 }
-                eşleş atls_http(a,ip,u.port olarak tam32,u.ad,g,atla,&değişken r) {
+                eşleş atls_http(a,ip,u.port olarak tam32,u.ad,g,atla,&değişken r,bilet) {
                     hata(e) => { ver hata(e); } tamam(v) => {}
                 }
             } değilse eğer değil arm_ag_akisi_sur(a,ip,u.port olarak tam32,&değişken r) {
@@ -1420,10 +1420,12 @@ işlev av_indir(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> s
             güvensiz { alan=malloc(AV_AKIS_SINIR olarak tam64) olarak tam64; }
             eğer alan==0 { ver hata("indir bellek"); }
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+            değişken bilet: KtlsBiletDeposu=ktls_bilet_deposu();
             iken i<n {
-                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan,devam,atla);
+                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan,devam,atla,&değişken bilet);
                 eşleş r { hata(e) => { i=n; } tamam(ok) => { i=i+2; } }
             }
+            ktls_bilet_birak(&değişken bilet);
             p.ag=değer(a);
             güvensiz { free(alan olarak *tam8); }
             ver r;

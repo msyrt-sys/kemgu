@@ -88,3 +88,25 @@ ChaCha20-Poly1305 aritmetiği ve etiket denetimi, sabit genişlikli dönüşleri
 olan ortak çekirdekte çalışır. TLS bu çekirdeği çağırır. Eski şifreleme API'si
 aynı imzalarla aritmetiği ortak çekirdeğe iletir. Birleşik stdlib testlerinin
 çağırdığı yardımcılar da bu giriş noktalarından erişilebilir.
+
+## C39-003 — Kesilip kopyalanan dinamik dizide işaretsiz TLS baytı
+
+```kemgu
+kullan drivers::ag::tls_bayt::{ tls_okur,tls_sayi,tls_kes };
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [0,208];
+    değişken o: TlsOkur = tls_okur(b,0,2);
+    değişken m: Dizi<dtam8> = tls_kes(&değişken o,2);
+    o=tls_okur(m,0,2);
+    eğer tls_sayi(&değişken o,2)==208 { ver 0; }
+    ver 1;
+}
+```
+
+`bash otomasyon/chatgpt/dogrula.sh build/dalga39_tani/tls_bayt.kem` C
+çalıştırmasını geçti. Öz derleyiciyle `HATA[self çalıştır] ... exit=1`
+görüldü. TLS ağ okuyucusu her baytı genişlettikten sonra `&255` ile
+sınırlar. Bu değişiklik OpenSSL'in 208 baytlık biletini iki derleyicide de
+işler.
+Örnek, `main` üzerindeki D-951 ile birleştirmeden sonra eski okuyucuyla da
+iki derleyicide geçti. Okuyucudaki maske ağ baytının genişliğini açıkça belirtir.
