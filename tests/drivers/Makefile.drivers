@@ -1246,3 +1246,9 @@ test-drivers: dalga39-der-x509
 
 dalga39-der-x509: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_x509_kahin.py
+
+.PHONY: dalga39-zincir
+test-drivers: dalga39-zincir
+
+dalga39-zincir: dalga39-derleyiciler
+	python3 tests/drivers/kripto/dalga39_zincir_kahin.py

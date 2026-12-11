@@ -1,0 +1,201 @@
+// RFC 5280 zincir denetimi ve RFC 9525 DNS kimliği denetimi.
+kullan drivers::kripto::der::{ DerOge, DerImlec, der_dogrula, der_imlec, der_bekle, der_bitti };
+kullan drivers::kripto::x509::{ X509Sertifika, x509_aralik_es, X509_RSA, X509_P256, X509_ED25519,
+    X509_RSA_SHA256, X509_RSA_SHA384, X509_RSA_SHA512, X509_ECDSA_SHA256, X509_ECDSA_SHA384, X509_ECDSA_SHA512 };
+kullan drivers::kripto::p256::{ p256_dogrula };
+kullan drivers::kripto::rsa_dogrula::{ rsa_pkcs1_dogrula, rsa_pss_dogrula };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+kullan stdlib::kripto::sha384::{ sha384_ozet };
+kullan stdlib::kripto::sha512::{ sha512_ozet };
+kullan stdlib::kripto::egri25519::{ ed25519_dogrula };
+
+genel işlev x509_gizli(b: Dizi<dtam8>, bas: tam32, son: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken r: Dizi<sabitsüre<dtam8>> = dizi_olustur(son-bas);
+    değişken i: tam32 = bas;
+    iken i<son { dizi_ekle(r,sabitsüre_olustur(b[i])); i=i+1; }
+    ver r;
+}
+
+işlev x509_skaler(b: Dizi<dtam8>, x: DerOge) -> Dizi<sabitsüre<dtam8>> {
+    değişken r: Dizi<sabitsüre<dtam8>> = [];
+    eğer x.sinif!=0 veya x.tur!=2 veya x.veri>=x.son veya (b[x.veri]&128)!=0 { ver r; }
+    değişken p: tam32 = x.veri;
+    eğer b[p]==0 { p=p+1; }
+    değişken n: tam32 = x.son-p;
+    eğer n<1 veya n>32 { ver r; }
+    r=dizi_olustur(32);
+    değişken i: tam32 = n;
+    iken i<32 { dizi_ekle(r,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    iken p<x.son { dizi_ekle(r,sabitsüre_olustur(b[p])); p=p+1; }
+    ver r;
+}
+
+işlev x509_ecdsa(k: Dizi<sabitsüre<dtam8>>, ozet: Dizi<sabitsüre<dtam8>>,
+                  imza: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(imza)>72 { ver yanlış; }
+    eşleş der_dogrula(imza) {
+        hata(e) => { ver yanlış; }
+        tamam(kok) => {
+            eğer kok.sinif!=0 veya kok.tur!=16 { ver yanlış; }
+            değişken c: DerImlec = der_imlec(imza,kok);
+            değişken r: DerOge = der_bekle(&değişken c,0,2,yanlış);
+            değişken s: DerOge = der_bekle(&değişken c,0,2,yanlış);
+            ver der_bitti(&c) ve p256_dogrula(k,ozet,x509_skaler(imza,r),x509_skaler(imza,s));
+        }
+    }
+}
+
+işlev x509_ozet(tur: tam32, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eğer tur==X509_RSA_SHA384 veya tur==X509_ECDSA_SHA384 { ver sha384_ozet(m); }
+    eğer tur==X509_RSA_SHA512 veya tur==X509_ECDSA_SHA512 { ver sha512_ozet(m); }
+    ver kripto_sha256(m);
+}
+
+genel işlev x509_sertifika_imzasi(s: &X509Sertifika, ca: &X509Sertifika) -> mantıksal {
+    değişken tur: tam32 = s.imza_turu;
+    değişken k: Dizi<sabitsüre<dtam8>> = x509_gizli(ca.anahtar,0,dizi_boyut(ca.anahtar));
+    değişken m: Dizi<sabitsüre<dtam8>> = x509_gizli(s.der,s.tbs.bas,s.tbs.son);
+    eğer tur==X509_ED25519 ve ca.anahtar_turu==X509_ED25519 {
+        ver ed25519_dogrula(sha512_ozet,k,m,x509_gizli(s.imza,0,dizi_boyut(s.imza)));
+    }
+    eğer tur>=X509_RSA_SHA256 ve tur<=X509_RSA_SHA512 ve ca.anahtar_turu==X509_RSA {
+        ver rsa_pkcs1_dogrula(k,x509_gizli(ca.rsa_us,0,dizi_boyut(ca.rsa_us)),
+            x509_gizli(s.imza,0,dizi_boyut(s.imza)),x509_ozet(tur,m));
+    }
+    eğer tur>=X509_ECDSA_SHA256 ve tur<=X509_ECDSA_SHA512 ve ca.anahtar_turu==X509_P256 {
+        ver x509_ecdsa(k,x509_ozet(tur,m),s.imza);
+    }
+    ver yanlış;
+}
+
+// TLS 1.3 CertificateVerify'in ilan ettiğimiz imza şemaları.
+genel işlev x509_tls_imzasi(s: &X509Sertifika, sema: tam32, m: Dizi<sabitsüre<dtam8>>,
+                            imza: Dizi<dtam8>) -> mantıksal {
+    değişken k: Dizi<sabitsüre<dtam8>> = x509_gizli(s.anahtar,0,dizi_boyut(s.anahtar));
+    eğer sema==2055 ve s.anahtar_turu==X509_ED25519 {
+        ver ed25519_dogrula(sha512_ozet,k,m,x509_gizli(imza,0,dizi_boyut(imza)));
+    }
+    eğer sema==1027 ve s.anahtar_turu==X509_P256 { ver x509_ecdsa(k,kripto_sha256(m),imza); }
+    eğer s.anahtar_turu!=X509_RSA { ver yanlış; }
+    değişken e: Dizi<sabitsüre<dtam8>> = x509_gizli(s.rsa_us,0,dizi_boyut(s.rsa_us));
+    değişken i: Dizi<sabitsüre<dtam8>> = x509_gizli(imza,0,dizi_boyut(imza));
+    eşleş sema {
+        2052 => { ver rsa_pss_dogrula(kripto_sha256,k,e,i,kripto_sha256(m),32); }
+        2053 => { ver rsa_pss_dogrula(sha384_ozet,k,e,i,sha384_ozet(m),48); }
+        2054 => { ver rsa_pss_dogrula(sha512_ozet,k,e,i,sha512_ozet(m),64); }
+        _ => { ver yanlış; }
+    }
+}
+
+işlev x509_kucuk(x: tam32) -> tam32 {
+    eğer x>=65 ve x<=90 { ver x+32; }
+    ver x;
+}
+
+işlev x509_dns_uzunluk(s: metin) -> tam32 {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    eğer n>0 ve metin_bayt(s,n-1)==46 { n=n-1; }
+    ver n;
+}
+
+işlev x509_dns_gecerli(s: metin, bas: tam32, n: tam32) -> mantıksal {
+    eğer n>253 veya n<=bas { ver yanlış; }
+    değişken boy: tam32 = 0;
+    değişken once: tam32 = 46;
+    değişken i: tam32 = bas;
+    iken i<n {
+        değişken b: tam32 = x509_kucuk(metin_bayt(s,i) olarak tam32);
+        eğer b==46 {
+            eğer boy==0 veya once==45 { ver yanlış; }
+            boy=0;
+        } değilse {
+            eğer değil ((b>=97 ve b<=122) veya (b>=48 ve b<=57) veya (b==45 ve boy>0)) { ver yanlış; }
+            boy=boy+1;
+            eğer boy>63 { ver yanlış; }
+        }
+        once=b;
+        i=i+1;
+    }
+    ver boy>0 ve once!=45;
+}
+
+genel işlev x509_dns_es(ad: metin, desen: metin) -> mantıksal {
+    değişken n: tam32 = x509_dns_uzunluk(ad);
+    değişken m: tam32 = x509_dns_uzunluk(desen);
+    eğer değil x509_dns_gecerli(ad,0,n) { ver yanlış; }
+    değişken a: tam32 = 0;
+    değişken d: tam32 = 0;
+    eğer m>2 ve metin_bayt(desen,0)==42 ve metin_bayt(desen,1)==46 {
+        d=2;
+        iken a<n ve metin_bayt(ad,a)!=46 { a=a+1; }
+        eğer a==n { ver yanlış; }
+        a=a+1;
+        // Tek etiketli joker sonekleri kabul etmeyiz.
+        değişken p: tam32 = d;
+        iken p<m ve metin_bayt(desen,p)!=46 { p=p+1; }
+        eğer p==m { ver yanlış; }
+    }
+    eğer n-a!=m-d veya değil x509_dns_gecerli(desen,d,m) { ver yanlış; }
+    iken a<n {
+        eğer x509_kucuk(metin_bayt(ad,a) olarak tam32)!=x509_kucuk(metin_bayt(desen,d) olarak tam32) { ver yanlış; }
+        a=a+1; d=d+1;
+    }
+    ver doğru;
+}
+
+işlev x509_zamaninda(s: &X509Sertifika, an: tam64) -> mantıksal { ver s.ilk<=an ve an<=s.son; }
+
+işlev x509_ca_gecerli(s: &X509Sertifika, altta: tam32, an: tam64) -> sonuç<mantıksal,metin> {
+    eğer değil s.ca veya (s.kullanim>=0 ve (s.kullanim&4)==0) {
+        ver hata("Ara sertifika CA değil veya sertifika imzalama yetkisi yok");
+    }
+    eğer s.yol_siniri>=0 ve altta>s.yol_siniri { ver hata("Sertifika zinciri CA yol sınırını aşıyor"); }
+    eğer değil x509_zamaninda(s,an) { ver hata("CA sertifikasının süresi dolmuş veya henüz başlamamış"); }
+    eğer s.bilinmeyen_kritik { ver hata("CA sertifikasında desteklenmeyen kritik uzantı"); }
+    eğer değil s.sunucu_kullanimi { ver hata("CA sertifikası TLS sunucusu için geçerli değil"); }
+    ver tamam(doğru);
+}
+
+genel işlev x509_zincir_dogrula(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
+                                ad: metin, an: tam64) -> sonuç<mantıksal,metin> {
+    değişken n: tam32 = dizi_boyut(z);
+    eğer n<1 veya n>8 { ver hata("Sertifika zinciri uzunluğu"); }
+    değişken yaprak: X509Sertifika = z[0];
+    eğer an<=0 { ver hata("Sertifika doğrulaması için RTC zamanı gerekli"); }
+    eğer değil x509_zamaninda(&yaprak,an) { ver hata("Sunucu sertifikasının süresi dolmuş veya henüz başlamamış"); }
+    eğer yaprak.bilinmeyen_kritik { ver hata("Sunucu sertifikasında desteklenmeyen kritik uzantı"); }
+    eğer değil yaprak.sunucu_kullanimi veya (yaprak.kullanim>=0 ve (yaprak.kullanim&128)==0) {
+        ver hata("Sertifika TLS sunucu imzası için kullanılamaz");
+    }
+    değişken dogru_ad: mantıksal = yanlış;
+    için desen: yaprak.san { eğer x509_dns_es(ad,desen) { dogru_ad=doğru; } }
+    eğer değil dogru_ad { ver hata("Sertifika adı sunucu adıyla eşleşmiyor"); }
+    değişken i: tam32 = 0;
+    iken i<n-1 {
+        değişken s: X509Sertifika = z[i];
+        değişken ca: X509Sertifika = z[i+1];
+        eğer değil x509_aralik_es(s.der,s.yayinci,ca.der,ca.konu) { ver hata("Ara sertifika yayıncı adı eşleşmiyor"); }
+        eşleş x509_ca_gecerli(&ca,i,an) { hata(e) => { ver hata(e); } tamam(v) => {} }
+        eğer değil x509_sertifika_imzasi(&s,&ca) { ver hata("Sertifika imzası ara CA ile doğrulanamadı"); }
+        i=i+1;
+    }
+    değişken s: X509Sertifika = z[n-1];
+    değişken son_hata: metin = "Sertifika zinciri güvenilen bir köke ulaşmıyor";
+    eğer x509_aralik_es(s.der,s.konu,s.der,s.yayinci) { son_hata="Kendinden imzalı sertifika güvenilir değil"; }
+    için kok: guven {
+        eğer x509_aralik_es(s.der,s.yayinci,kok.der,kok.konu) {
+            değişken ayni: mantıksal = x509_aralik_es(s.der,s.tbs,kok.der,kok.tbs);
+            değişken altta: tam32 = n-1;
+            eğer ayni ve altta>0 { altta=altta-1; }
+            eşleş x509_ca_gecerli(&kok,altta,an) {
+                hata(e) => { son_hata=e; }
+                tamam(v) => {
+                    eğer ayni veya x509_sertifika_imzasi(&s,&kok) { ver tamam(doğru); }
+                    eğer n>1 { son_hata="Ara sertifika imzası güvenilen kökle doğrulanamadı"; }
+                    değilse { son_hata="Sunucu sertifikasının imzası güvenilen kökle doğrulanamadı"; }
+                }
+            }
+        }
+    }
+    ver hata(son_hata);
+}
