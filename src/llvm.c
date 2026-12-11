@@ -71,6 +71,7 @@ typedef struct LlvmIsim {
      * (`için x: l` stack yolu icin). NULL = bilinmiyor. */
     const char *stack_eleman_ir;
     int stack_eleman_metin;
+    int stack_eleman_isz;   /* [D-951] eleman ISARETSIZ mi (dtam32/dtam64 [N x T]) */
     /* v1 bölge-container: *T degisken/parametrenin POINTEE IR tipi
      * (örn. "i8", "i64", "%N"). veri[i] oku/yaz eleman tipini/
      * genisligini BURADAN alir — beklenen/RHS'ten almak tam8/tam64/
@@ -263,6 +264,7 @@ typedef struct LlvmGen {
     const Dugum *beklenen_tip;       /* yapıcının inşa edeceği sonuç/seçimlik tip düğümü */
     const char *son_stack_eleman_ir; /* [D-749] son stack dizi literalinin eleman IR'i */
     int son_stack_eleman_metin;
+    int son_stack_eleman_isz;        /* [D-951] */
     const Dugum *aktif_donus_dugum;  /* aktif islevin donus tipi AST düğümü (ver için) */
     int hata_sayisi;                 /* C5 AS001: olumcul codegen hatasi sayaci */
     /* Kampanya seed (a) / D-001: modul uyesi emit edilirken aktif
@@ -4696,6 +4698,7 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
 
             if (n == 0) {
                 g->son_stack_eleman_ir = NULL; g->son_stack_eleman_metin = 0;   /* [D-749] */
+                g->son_stack_eleman_isz = 0;
                 int alloca_r = yeni_reg(g);
                 fprintf(g->out, "  %%%d = alloca [0 x i8]\n", alloca_r);
                 IfadeSonuc s = { alloca_r, "ptr", 0, 0};
@@ -4709,7 +4712,8 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 vals[i] = ifade_uret(g, d->veri.dizi_olustur.elemanlar[i],
                                      i == 0 ? NULL : elem_ir);
                 if (i == 0) elem_ir = vals[0].tip;
-                if (i == 0) { g->son_stack_eleman_ir = vals[0].tip; g->son_stack_eleman_metin = vals[0].metin_mi; }
+                if (i == 0) { g->son_stack_eleman_ir = vals[0].tip; g->son_stack_eleman_metin = vals[0].metin_mi;
+                              g->son_stack_eleman_isz = vals[0].isaretsiz; }   /* [D-951] */
             }
             /* Simdi alloca */
             int alloca_r = yeni_reg(g);
@@ -4734,7 +4738,8 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
              * kdl_dizi_al route et. Aksi halde mevcut GEP yolu (stack). */
             const char *pointee_elem = NULL;
             int stack_uzunluk = 0;
-            int stack_metin = 0;   /* [D-749] */   /* D-069 Kat.2: sabit stack dizi N (>0 → sınır-kontrol) */
+            int stack_metin = 0;   /* [D-749] */
+            int stack_isz = 0;     /* [D-951] */   /* D-069 Kat.2: sabit stack dizi N (>0 → sınır-kontrol) */
             if (d->veri.indeks.nesne &&
                 d->veri.indeks.nesne->tip == DUGUM_TANIMLAYICI) {
                 LlvmIsim *vi = isim_bul(g,
@@ -4783,7 +4788,13 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     fprintf(g->out,
                         "  %%%d = call %s @%s(ptr %%%d, i32 %%%d)\n",
                         rr, et, fn, v_load, idx_r);
-                    IfadeSonuc s = { rr, et, 0, 0};
+                    /* [D-951] C37-001: i32/i64 eleman da ISARETSIZ olabilir (dtam32/dtam64,
+                     * sabitsüre<dtamN>). D-708 yalniz DAR (i8/i16) yolda isaretsizligi
+                     * tasiyordu; burada sabit 0 idi -> `a[0] >> 31` ashr, `a[0] olarak
+                     * dtam64` sext (olculdu: iki derleyicide de Dizi<dtam32>/<dtam64>
+                     * yanlis, yerel degisken dogru). Poly1305 etiketini SESSIZCE bozdu. */
+                    IfadeSonuc s = { rr, et,
+                        strcmp(et, "ptr") != 0 ? ast_tip_isaretsiz_mi(vi->eleman_tip_ast) : 0, 0};
                     return s;
                 }
                 /* v1 bölge-container: *T tabani — eleman tipi POINTEE'den
@@ -4799,6 +4810,7 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 if (vi && !pointee_elem && vi->stack_eleman_ir && vi->dizi_uzunluk > 0) {
                     pointee_elem = vi->stack_eleman_ir;
                     stack_metin = vi->stack_eleman_metin;
+                    stack_isz = vi->stack_eleman_isz;
                 }
             }
             /* D-085 [YÜKSEK]: TÜRETİLMİŞ heap dizi tabanı (yapı alanı k.xs /
@@ -4823,7 +4835,9 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     fprintf(g->out,
                         "  %%%d = call %s @%s(ptr %%%d, i32 %%%d)\n",
                         rr, rt, kdl_al_fn(et), base.reg, idx_r);
-                    IfadeSonuc s = { rr, rt, 0, 0};
+                    /* [D-951] C37-001: TURETILMIS taban (k.d[0], b[0][0], yap()[0]) de. */
+                    IfadeSonuc s = { rr, rt,
+                        strcmp(rt, "ptr") != 0 ? ast_tip_isaretsiz_mi(elem_ast) : 0, 0};
                     return s;
                 }
             }
@@ -4859,7 +4873,7 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
             int load_r = yeni_reg(g);
             fprintf(g->out, "  %%%d = load %s, ptr %%%d\n",
                     load_r, elem_ir, gep_r);
-            IfadeSonuc s = { load_r, elem_ir, 0, stack_metin};
+            IfadeSonuc s = { load_r, elem_ir, stack_isz, stack_metin};   /* [D-951] */
             return s;
         }
 
@@ -7158,7 +7172,9 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 fprintf(g->out,
                     "  %%%d = call %s @%s(ptr %%%d, i32 %%%d)\n",
                     rr, et, fn, args[0].reg, idx_i32);
-                IfadeSonuc s = { rr, et, 0, 0};
+                /* [D-951] C37-001: `dizi_al` yerlesiginde de (yukaridaki indeks yolunun ikizi). */
+                IfadeSonuc s = { rr, et,
+                    strcmp(et, "ptr") != 0 ? ast_tip_isaretsiz_mi(dizi_deger_eleman_ast) : 0, 0};
                 return s;
             }
             else if (cagri_adi_uz == 8 &&
@@ -7887,6 +7903,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                             d->veri.degisken.deger->veri.dizi_olustur.sayi;
                         g->isimler->stack_eleman_ir = g->son_stack_eleman_ir;      /* [D-749] */
                         g->isimler->stack_eleman_metin = g->son_stack_eleman_metin;
+                        g->isimler->stack_eleman_isz = g->son_stack_eleman_isz;   /* [D-951] */
                     }
                     /* [D-442] ANNOTASYONSUZ heap dizi baglamasi.
                      * `degisken a = yap();` (yap -> Dizi<T>) icin eleman tipi
@@ -8376,6 +8393,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                         kol_adres = kol_isim->reg_no;
                         et = kol_isim->stack_eleman_ir;
                         eleman_metin = kol_isim->stack_eleman_metin;
+                        eleman_isz = kol_isim->stack_eleman_isz;   /* [D-951] */
                     } else {
                         (void)hata(g, "icin: stack dizi koleksiyonu desteklenmiyor (Dizi<T> annotasyonu ekleyin)");
                         return 0;
