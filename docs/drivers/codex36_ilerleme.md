@@ -299,3 +299,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Kaydırma bölgesini tüm ızgaraya genişleten sabotaj C ve öz ARM
   çıktısında sabit başlığı sildi. Kayıtlar `build/dalga36/arm-17-tam.log`
   ve `build/dalga36/vt-17-sab-*.log`.
+
+## 18. Kullanıcı kılavuzu
+
+- Seri konsol, ağdan açılış, terminal ve donanım raporu başlıkları
+  konuk dizinine alındı. Yeni komut örnekleri gerçek PTY, PXE/HTTP,
+  yeniden başlatma, donanım raporu ve masaüstü kapılarına bağlı.
+- C ve öz x86 QEMU kabuğu 68 konuyu listeledi ve dört yeni başlığın
+  gövdesini kaynakla aynı verdi. Bilinmeyen konu kapısı iki derleyicide
+  hata bildirdi. Lint 164 örnek ve 459 komutu 138 kâhinle eşleştirdi.
+- `echo agdan-acilis` satırı kılavuzun test kopyasında değiştirildiğinde
+  eşleşme denetimi o satırı reddetti. Kayıtlar
+  `build/dalga36/kilavuz-18-{qemu,lint,sab}.log`.

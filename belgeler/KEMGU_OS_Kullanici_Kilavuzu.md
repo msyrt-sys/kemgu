@@ -1,7 +1,7 @@
 # KEMGU-OS kullanıcı kılavuzu
 
-KEMGU-OS kabuğu x86_64 UEFI konuğunda ekrandan ve klavyeden,
-ARM64 konuğunda ise PL011 seri konsoldan kullanılır. Bu
+KEMGU-OS kabuğu x86_64 UEFI konuğunda ekran ve klavyeyle veya
+COM1 seri konsoluyla, ARM64 konuğunda PL011 seri konsoluyla kullanılır. Bu
 kılavuzdaki x86 örnekleri önyükleme USB'si olan test
 konuğunu esas alır. ARM örnekleri ayrı bölümde gösterilir.
 
@@ -19,6 +19,72 @@ kilavuz konular
 kilavuz ara pencere
 kilavuz ara --kok pencerelerden
 kilavuz konu yerel-ag-ve-http
+```
+
+## Seri konsol
+
+x86_64 UEFI açılışı COM1'de `KEMGU EFI` satırıyla başlar. Konsolu
+115200 baud, sekiz veri biti, eşlik kapalı, bir dur biti ve akış denetimi
+kapalı olarak açın. EFI Sistem Bölümü'ndeki `KEMGU/AYAR.TXT` dosyasında
+`seri_port` ondalık port adresini, `seri_hiz` baud hızını seçer. Örneğin
+COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
+Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
+temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->
+```text
+echo Ağaç İş
+cat /merhaba.txt
+```
+
+`yeniden` komutundan sonra yeni `KEMGU EFI` ve `KABUK_HAZIR` satırlarını
+bekleyin. Kablo, firmware ve zaman damgalı JSONL kayıt adımları ayrı
+kılavuzda yer alır. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_Seri_Dongu.md)
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_guc_qemu.py -->
+```text
+yeniden
+```
+
+## Ağdan açılış
+
+UEFI PXE ve HTTP Boot aynı `BOOTX64.EFI` dosyasını yükler. PXE'de
+firmware DHCP'den sunucu ve dosya adını alır, dosyayı TFTP ile indirir.
+HTTP Boot'ta önyükleme adresi doğrudan EFI dosyasını gösterir. EFI
+dosyası çekirdek ELF'ini içerir. Açılıştan sonra seri istemde aşağıdaki
+komut kabuğun çalıştığını gösterir.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_ag_acilis_qemu.py -->
+```text
+echo agdan-acilis
+```
+
+`ag durum` çekirdeğin açılıştan sonraki DHCP kirasını gösterir. Ayrı
+kılavuz, imaj oluşturma ve test ağında sunucuyu çalıştırma adımlarını
+gösterir. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_Seri_Dongu.md)
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+```text
+ag durum
+```
+
+## Donanım raporu
+
+x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
+USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
+kipini ve varsa SMBIOS bilgilerini gösterir. Seri konsoldan da çalışır.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+```text
+donanim rapor
+```
+
+Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
+bölümün kökündeki `donanim.txt` dosyasına da yazar.
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_donanim_qemu.py -->
+```text
+donanim rapor usb
 ```
 
 ## Diskler ve dosyalar
@@ -1403,6 +1469,8 @@ Seri terminalde Esc veya Q kabuğa döner.
 baslat masaustu
 echo masaustu-sonu
 ```
+
+### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
 çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
