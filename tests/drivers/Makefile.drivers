@@ -1034,3 +1034,9 @@ _calistir_dalga37_kripto: $(X86_KAHIN_ON) calistir_stdlib_check
 	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga37/hkdf-$$d build/$$d --siki --sha512-hkdf && \
 	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga37/rastgele-$$d build/$$d --siki --aead-rastgele || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_tasima
+test-drivers: calistir_dalga37_tasima
+calistir_dalga37_tasima:
+	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_tasima_test.kem tests/drivers/ag/ssh_kex_test.kem

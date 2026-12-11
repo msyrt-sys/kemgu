@@ -1,6 +1,6 @@
 // SSH-2 anahtar değişimini doğrulayan x86 kullanıcı programı.
 kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, SshOkuyucu, ssh_metin, ssh_dize_al, ssh_dize_ekle,
-    ssh_aralik, ssh_paket, ssh_paket_yuku, ssh_dort_oku, ssh_kexinit, ssh_kex_uyumlu };
+    ssh_aralik, ssh_paket, ssh_paket_yuku, ssh_dort_oku, ssh_kexinit, ssh_kex_uyumlu, ssh_surumu_oku };
 kullan drivers::ortak::bayt::{ oku_u8, imza_esit, bayt_sifir, yaz_u8 } olarak ssh_bayt;
 kullan drivers::uygulama::ozet::{ ozet_sha256_sozcuk };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };
@@ -54,12 +54,7 @@ işlev ssh_kimlik_al(fd: tam64, p: tam64, son: tam64) -> sonuç<Dizi<dtam8>,meti
             }
         }
         eğer değil bitti { ver hata("SSH surum satiri uzun"); }
-        değişken n: tam32=dizi_boyut(b);
-        eğer n>0 ve ssh_bayt::oku_u8(b,n-1)==13 { n=n-1; }
-        eğer ssh_bayt::imza_esit(b,0,"SSH-") {
-            eğer n<9 veya değil ssh_bayt::imza_esit(b,0,"SSH-2.0-") { ver hata("SSH surumu desteklenmiyor"); }
-            ver tamam(ssh_aralik(b,0,n));
-        }
+        eğer ssh_bayt::imza_esit(b,0,"SSH-") { ver ssh_surumu_oku(b); }
         say=say+1;
     }
     ver hata("SSH surum satiri bulunamadi");

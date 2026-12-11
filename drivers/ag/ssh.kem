@@ -1,8 +1,38 @@
-// SSH-2 anahtar değişiminin şifreleme öncesi sınırlı paket ve dizgi kodlaması.
+// RFC 4253 aktarım katmanının sınırlı paket ve dizgi kodlaması.
 kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, imza_esit };
 
-genel sabit SSH_PAKET_SINIR: tam32 = 4096;
+genel sabit SSH_PAKET_SINIR: tam32 = 35000;
+genel yapı SshSira { genel gelen: tam64; genel giden: tam64; }
+genel yapı SshKip { genel gelen: tam32; genel giden: tam32; genel tahmini_atla: mantıksal; }
 genel yapı SshOkuyucu { genel b: Dizi<dtam8>; genel konum: tam32; }
+
+genel işlev ssh_sira_ilerlet(sira: tam64) -> tam64 {
+    ver (sira+1)&4294967295;
+}
+
+genel işlev ssh_surumu_oku(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n>253 veya n<8 { ver hata("SSH sürüm satırı boyu"); }
+    eğer oku_u8(b,n-1)==13 { n=n-1; }
+    değişken bas: tam32=8;
+    eğer imza_esit(b,0,"SSH-2.0-") { bas=8; }
+    değilse eğer imza_esit(b,0,"SSH-1.99-") { bas=9; }
+    değilse { ver hata("SSH sürümü desteklenmiyor"); }
+    eğer n<=bas veya oku_u8(b,bas)==32 { ver hata("SSH yazılım sürümü eksik"); }
+    değişken i: tam32=bas;
+    iken i<n {
+        değişken c: tam32=oku_u8(b,i);
+        eğer c<32 veya c>126 { ver hata("SSH sürüm satırı karakteri"); }
+        i=i+1;
+    }
+    ver tamam(ssh_aralik(b,0,n));
+}
+
+genel işlev ssh_ileti_bilinen(t: tam32) -> mantıksal {
+    ver (t>=1 ve t<=8) veya t==20 veya t==21 veya t==30 veya t==31
+        veya (t>=50 ve t<=53) veya t==60 veya t==61 veya (t>=80 ve t<=82)
+        veya (t>=90 ve t<=100);
+}
 
 genel işlev ssh_metin(m: metin) -> Dizi<dtam8> {
     değişken n: tam32=metin_uzunluk(m);
@@ -57,6 +87,7 @@ genel işlev ssh_paket_yuku(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     eğer n<12 veya n>SSH_PAKET_SINIR veya n+4!=dizi_boyut(b) veya (n+4)%8!=0 { ver hata("SSH paket boyu"); }
     değişken p: tam32=oku_u8(b,4);
     eğer p<4 veya p>n-2 { ver hata("SSH paket dolgusu"); }
+    eğer değil ssh_ileti_bilinen(oku_u8(b,5)) { ver hata("SSH bilinmeyen ileti türü"); }
     ver tamam(ssh_aralik(b,5,n-p-1));
 }
 işlev ssh_liste(b: Dizi<dtam8>, ad: metin) -> mantıksal {
@@ -73,22 +104,73 @@ işlev ssh_liste(b: Dizi<dtam8>, ad: metin) -> mantıksal {
     ver es;
 }
 
-genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
+genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>, sifre: metin, mac: metin) -> Dizi<dtam8> {
     eğer dizi_boyut(cerez)!=16 { değişken bos: Dizi<dtam8> = []; ver bos; }
     değişken b: Dizi<dtam8> = [20 olarak dtam8];
     için x: cerez { dizi_ekle(b,x); }
-    için ad: ["curve25519-sha256","ssh-ed25519","aes128-ctr","aes128-ctr","hmac-sha2-256","hmac-sha2-256","none","none","",""] {
+    için ad: ["curve25519-sha256","ssh-ed25519",sifre,sifre,mac,mac,"none","none","",""] {
         ssh_dize_ekle(b,ssh_metin(ad));
     }
     dizi_ekle(b,0 olarak dtam8); ssh_dort(b,0);
     ver b;
 }
-genel işlev ssh_kex_uyumlu(b: Dizi<dtam8>) -> mantıksal {
-    eğer dizi_boyut(b)<22 veya oku_u8(b,0)!=20 { ver yanlış; }
-    değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
-    için ad: ["curve25519-sha256","ssh-ed25519","aes128-ctr","aes128-ctr","hmac-sha2-256","hmac-sha2-256","none","none"] {
-        eğer değil ssh_liste(ssh_dize_al(&değişken s),ad) { ver yanlış; }
+genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
+    ver ssh_kexinit_kip(cerez,"aes128-ctr","hmac-sha2-256");
+}
+
+// İstemcinin tercihi sunucunun sırasından bağımsızdır (RFC 4253 §7.1).
+// Kip 1 ChaCha20-Poly1305, kip 2 AES-128-CTR ve HMAC-SHA256.
+işlev ssh_sifre_sec(sifre: Dizi<dtam8>, mac: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) -> tam32 {
+    eğer chacha ve ssh_liste(sifre,"chacha20-poly1305@openssh.com") { ver 1; }
+    eğer aes ve ssh_liste(sifre,"aes128-ctr") ve ssh_liste(mac,"hmac-sha2-256") { ver 2; }
+    ver 0;
+}
+
+işlev ssh_ilk(b: Dizi<dtam8>, ad: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ad);
+    ver imza_esit(b,0,ad) ve (dizi_boyut(b)==n veya oku_u8(b,n)==44);
+}
+
+işlev ssh_liste_gecerli(b: Dizi<dtam8>, bos_olabilir: mantıksal) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n==0 { ver bos_olabilir; }
+    değişken onceki: tam32=44;
+    için x: b {
+        değişken c: tam32=(x olarak tam32)&255;
+        eğer c<33 veya c>126 veya (c==44 ve onceki==44) { ver yanlış; }
+        onceki=c;
     }
-    ssh_dize_al(&değişken s); ssh_dize_al(&değişken s);
-    ver s.konum>=0 ve s.konum+5==dizi_boyut(b) ve oku_u8(b,s.konum)==0 ve ssh_dort_oku(b,s.konum+1)==0;
+    ver onceki!=44;
+}
+
+genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) -> sonuç<SshKip,metin> {
+    eğer dizi_boyut(b)<62 veya oku_u8(b,0)!=20 { ver hata("SSH KEXINIT eksik veya hatalı"); }
+    değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
+    değişken listeler: Dizi<Dizi<dtam8>> =dizi_olustur(10);
+    değişken i: tam32=0;
+    iken i<10 {
+        değişken liste: Dizi<dtam8> =ssh_dize_al(&değişken s);
+        eğer s.konum<0 veya değil ssh_liste_gecerli(liste,i>=4 ve i<=5 veya i>=8) {
+            ver hata("SSH KEXINIT algoritma listesi geçersiz");
+        }
+        dizi_ekle(listeler,liste);
+        i=i+1;
+    }
+    eğer s.konum+5!=dizi_boyut(b) veya oku_u8(b,s.konum)>1 veya ssh_dort_oku(b,s.konum+1)!=0 {
+        ver hata("SSH KEXINIT sonu geçersiz");
+    }
+    eğer değil ssh_liste(listeler[0],"curve25519-sha256") veya değil ssh_liste(listeler[1],"ssh-ed25519")
+        veya değil ssh_liste(listeler[6],"none") veya değil ssh_liste(listeler[7],"none") {
+        ver hata("SSH ortak algoritma bulunamadı");
+    }
+    değişken giden: tam32=ssh_sifre_sec(listeler[2],listeler[4],chacha,aes);
+    değişken gelen: tam32=ssh_sifre_sec(listeler[3],listeler[5],chacha,aes);
+    eğer gelen==0 veya giden==0 { ver hata("SSH ortak şifreleme algoritması bulunamadı"); }
+    değişken atla: mantıksal=oku_u8(b,s.konum)==1 ve
+        (değil ssh_ilk(listeler[0],"curve25519-sha256") veya değil ssh_ilk(listeler[1],"ssh-ed25519"));
+    ver tamam(SshKip {gelen:gelen,giden:giden,tahmini_atla:atla});
+}
+
+genel işlev ssh_kex_uyumlu(b: Dizi<dtam8>) -> mantıksal {
+    eşleş ssh_kex_sec(b,yanlış,doğru) { hata(e)=>{ver yanlış;} tamam(k)=>{ver doğru;} }
 }

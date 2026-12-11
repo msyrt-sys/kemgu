@@ -1,0 +1,43 @@
+kullan drivers::ag::ssh::{ SshOkuyucu, ssh_metin, ssh_surumu_oku, ssh_aralik, ssh_paket,
+    ssh_paket_yuku, ssh_sira_ilerlet, ssh_kexinit_kip, ssh_kex_sec, ssh_dize_al, ssh_dort };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8, imza_esit };
+
+işlev main() -> tam32 {
+    değişken surum: Dizi<dtam8> =ssh_metin("SSH-2.0-OpenSSH_9.6");
+    dizi_ekle(surum,13 olarak dtam8);
+    eşleş ssh_surumu_oku(surum) {
+        hata(e)=>{ver 1;}
+        tamam(b)=>{eğer dizi_boyut(b)!=19 veya değil imza_esit(b,0,"SSH-2.0-OpenSSH_9.6") {ver 2;}}
+    }
+    eşleş ssh_surumu_oku(ssh_metin("SSH-1.99-uyumlu")) { hata(e)=>{ver 3;} tamam(b)=>{} }
+    eşleş ssh_surumu_oku(ssh_metin("SSH-1.5-eski")) { hata(e)=>{} tamam(b)=>{ver 4;} }
+    dizi_ekle(surum,120 olarak dtam8);
+    eşleş ssh_surumu_oku(surum) { hata(e)=>{} tamam(b)=>{ver 5;} }
+    eğer ssh_sira_ilerlet(4294967295)!=0 veya ssh_sira_ilerlet(4294967294)!=4294967295 { ver 6; }
+
+    değişken cerez: Dizi<dtam8> =bayt_sifir(16);
+    değişken kex: Dizi<dtam8> =ssh_kexinit_kip(cerez,"aes128-ctr,chacha20-poly1305@openssh.com","hmac-sha2-256");
+    eşleş ssh_kex_sec(kex,doğru,doğru) {
+        hata(e)=>{ver 7;}
+        tamam(k)=>{ eğer k.gelen!=1 veya k.giden!=1 veya k.tahmini_atla { ver 8; } }
+    }
+    eşleş ssh_kex_sec(kex,yanlış,doğru) { hata(e)=>{ver 9;} tamam(k)=>{eğer k.gelen!=2 {ver 10;}} }
+    eşleş ssh_kex_sec(ssh_kexinit_kip(cerez,"aes128-ctr,","hmac-sha2-256"),yanlış,doğru) {
+        hata(e)=>{} tamam(k)=>{ver 11;}
+    }
+    değişken paket: Dizi<dtam8> =ssh_paket(kex,cerez);
+    eşleş ssh_paket_yuku(paket) {
+        hata(e)=>{ver 12;} tamam(b)=>{eğer dizi_boyut(b)!=dizi_boyut(kex) {ver 13;}}
+    }
+    eşleş ssh_paket_yuku(ssh_aralik(paket,0,dizi_boyut(paket)-1)) { hata(e)=>{} tamam(b)=>{ver 14;} }
+    değişken buyuk: Dizi<dtam8> =[];
+    ssh_dort(buyuk,35001);
+    eşleş ssh_paket_yuku(buyuk) { hata(e)=>{} tamam(b)=>{ver 15;} }
+    yaz_u8(paket,5,200);
+    eşleş ssh_paket_yuku(paket) { hata(e)=>{} tamam(b)=>{ver 16;} }
+    değişken eksik: SshOkuyucu=SshOkuyucu {b:buyuk,konum:0};
+    ssh_dize_al(&değişken eksik);
+    ssh_dize_al(&değişken eksik);
+    eğer eksik.konum!=-1 { ver 17; }
+    ver 0;
+}

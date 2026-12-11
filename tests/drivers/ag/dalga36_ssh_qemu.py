@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 from ag_arac_kahin import komut
@@ -63,8 +64,9 @@ def kos(w, derleyici, sabotaj):
         'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),'UEFI_YALNIZ_DERLE':'1',
         'UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem'})
     usb,nvme,sata = imajlar(w,{'ssh_kex.elf':elf.read_bytes()})
-    sshd, ayar, pin = sshd_hazirla(w)
-    with socket.socket() as s, ThreadPoolExecutor(max_workers=1) as havuz:
+    with TemporaryDirectory(prefix='sshd-',dir=w) as sshd_dizin, socket.socket() as s, \
+            ThreadPoolExecutor(max_workers=1) as havuz:
+        sshd, ayar, pin = sshd_hazirla(Path(sshd_dizin))
         s.bind(('127.0.0.1',0)); s.listen(2); s.settimeout(40)
         port = s.getsockname()[1]
         es_is = havuz.submit(es,s,sshd,ayar,w,1 if sabotaj else 2)
