@@ -1,0 +1,39 @@
+// [D-951] C37-001: i32/i64 genişliğinde İŞARETSİZ dizi elemanı (dtam32/dtam64, sabitsüre<dtamN>) okunurken
+// işaretsizlik kayboluyordu — İKİ derleyicide de. D-708 yalnız DAR (i8/i16) elemanı taşıyordu. Sonuç:
+// `a[0] >> 31` ashr, `a[0] olarak dtam64` sext → Poly1305 etiketi SESSİZCE bozuktu (Codex dalga 37).
+// Ayrıca self-host: `Dizi<Dizi<dtam64>>`in `b[0][0]`'ı 32 bit okunuyordu. AYIRT EDİCİ değerler: 2^31 ve 2^63 (yüksek bit). Annotasyonsuz literal şekiller
+// test/ornekler/dizi_literal_genislik.kem'de (C onu YIĞINDA kurar; bölge operandı kapısı heap tahsis sayar).
+yapı K { d: Dizi<dtam32>; }
+işlev g(a: Dizi<dtam32>) -> dtam32 { ver a[0] >> 31; }
+işlev yap() -> Dizi<dtam64> {
+    değişken a: Dizi<dtam64> = [];
+    dizi_ekle(a, 9223372036854775808 olarak dtam64);
+    ver a;
+}
+// Her denetim AYRI küçük çıkış kodu döndürür (≥256 bitler 8 bit çıkış kodunda görünmez — D-481).
+işlev main() -> tam32 {
+    değişken bir32: dtam32 = 1 olarak dtam32;
+    değişken bir64: dtam64 = 1 olarak dtam64;
+    değişken a: Dizi<dtam32> = [];
+    dizi_ekle(a, 2147483648 olarak dtam32);
+    eğer (a[0] >> 31) != bir32 { ver 1; }                               // indeks
+    eğer ((a[0] olarak dtam64) >> 32) != (0 olarak dtam64) { ver 2; }   // genişletme zext
+    eğer (dizi_al(a, 0) >> 31) != bir32 { ver 3; }                      // dizi_al
+    eğer g(a) != bir32 { ver 4; }                                        // parametre
+    değişken k: K = K { d: a };
+    eğer (k.d[0] >> 31) != bir32 { ver 5; }                             // yapı alanı tabanı
+    eğer (dizi_al(k.d, 0) >> 31) != bir32 { ver 6; }                    // dizi_al yapı alanı tabanı
+    eğer (yap()[0] >> 63) != bir64 { ver 7; }                           // çağrı tabanı
+    eğer (dizi_al(yap(), 0) >> 63) != bir64 { ver 8; }                  // dizi_al çağrı tabanı
+    değişken c = yap();
+    eğer (c[0] >> 63) != bir64 { ver 9; }                               // annotasyonsuz bağlama
+    değişken b: Dizi<Dizi<dtam64>> = [];
+    dizi_ekle(b, c);
+    eğer b[0][0] != (9223372036854775808 olarak dtam64) { ver 10; }     // iç içe GENİŞLİK
+    eğer (b[0][0] >> 63) != bir64 { ver 11; }                           // iç içe işaretsizlik
+    değişken s: Dizi<sabitsüre<dtam32>> = [];
+    dizi_ekle(s, sabitsüre_olustur(2147483648 olarak dtam32));
+    değişken t: sabitsüre<dtam64> = s[0] olarak sabitsüre<dtam64>;     // C37-001'in kendisi
+    eğer ifşa(t >> 32) != (0 olarak dtam64) { ver 14; }
+    ver 42;
+}

@@ -1,0 +1,17 @@
+// [D-951] Annotasyonsuz dizi literali: eleman GENİŞLİĞİ ve İŞARETSİZLİĞİ ilk elemandan.
+// Self eskiden yalnız metin/kesirli elemanı tanıyordu, gerisini "i32" sayıyordu → `[x olarak dtam64, ..]`
+// 4 baytlık gözeli diziye yazılıp SESSİZCE KIRPILIYORDU. C bu literali YIĞINDA (`[N x T]`) kurar; yığın
+// yolu da işaretsizliği taşımıyordu (`l[0] >> 63` ashr). test/ornekler'de (codegen_genis davranış kapısı):
+// cg_korpus'ta bölge operandı kapısı C yığın / self heap (heap-uniform, kasıtlı) farkını SAPMA sayardı.
+işlev main() -> tam32 {
+    değişken bir64: dtam64 = 1 olarak dtam64;
+    değişken l = [9223372036854775808 olarak dtam64, 5 olarak dtam64];
+    eğer l[0] != (9223372036854775808 olarak dtam64) { ver 1; }   // GENİŞLİK
+    eğer (l[0] >> 63) != bir64 { ver 2; }                         // işaretsizlik (indeks)
+    değişken n: tam32 = 0;
+    için e: l { eğer (e >> 63) == bir64 { n = n + 1; } }           // işaretsizlik (için)
+    eğer n != 1 { ver 3; }
+    değişken d = [200 olarak dtam8, 7 olarak dtam8];
+    eğer (d[0] olarak tam32) != 200 { ver 4; }                    // dar eleman (pozitif)
+    ver 42;
+}
