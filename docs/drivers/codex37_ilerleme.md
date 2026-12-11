@@ -113,3 +113,8 @@
 - Kılavuz, sunucu parmak izi, Ed25519 anahtarı, terminal, uzak komut, SFTP ve yerel çıkış kodlarını içeriyor. Konuk kılavuz dizini yeniden üretildi.
 - Altı komut örneğinin girdileri QEMU kâhinlerinde bulundu. Yerel OpenSSH terminali, Paramiko PTY/exec ve iki yönlü SFTP, C ve öz x86 konuklarında geçti. Anahtar üretme örneği Bölüm 14 kâhininde çalıştı.
 - Kılavuzdaki SFTP örneğinin uzak dosya adını değiştiren mutasyon eşleşme denetiminde düştü. Temiz kılavuz 170 örneği doğruladı.
+
+## 18. Teslim denetimleri
+
+- [Mutasyon envanteri](codex37_mutasyon.md) her bölümün bilinçli değişikliğini ve gözlenen hatayı listeliyor.
+- Ayrı bir ölçüm dizininde bırakılan sahte QEMU çalışma dizini disk kapısını 1 koduyla düşürdü. Dizin kaldırıldığında aynı kapı 0 döndürdü.
