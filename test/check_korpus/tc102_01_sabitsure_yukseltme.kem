@@ -1,0 +1,38 @@
+// [D-949] Sabitsüre Spec V1: `T -> sabitsüre<T>` OTOMATİK yükseltme, ama İÇ TİP eşleşmeli.
+// POZİTİF (C eskiden T001 veriyordu, self kabul ediyordu): yükseltme + literal uyarlaması.
+// NEGATİF (self eskiden SESSİZ kabul ediyordu: `tip_str` sarmalayıcıyı "?" sayıyordu):
+// yanlış iç tip ve aralık dışı literal — bildirim / argüman / `ver` / atama / yapı alanı.
+yapı K { v: sabitsüre<dtam8>; }
+işlev g(a: sabitsüre<dtam8>) -> sabitsüre<dtam8> { ver a; }
+işlev iyi(x: sabitsüre<dtam8>, n: dtam8) -> sabitsüre<dtam8> {
+    değişken a: sabitsüre<dtam8> = n;
+    değişken b: sabitsüre<dtam8> = x + 1;
+    değişken c: sabitsüre<dtam8> = 0 - x;
+    değişken d: sabitsüre<dtam8> = 1;
+    d = n;
+    değişken k: K = K { v: n };
+    değişken e: sabitsüre<dtam8> = g(n);
+    ver b ^ c ^ e;
+}
+işlev kotu_bildirim(n: tam32) -> tam32 {
+    değişken a: sabitsüre<dtam8> = n;
+    değişken b: sabitsüre<dtam8> = 300;
+    ver 0;
+}
+işlev kotu_ver(n: tam32) -> sabitsüre<dtam8> {
+    ver n;
+}
+işlev kotu_arguman(n: tam32) -> tam32 {
+    değişken e: sabitsüre<dtam8> = g(n);
+    ver 0;
+}
+işlev kotu_atama(x: sabitsüre<dtam8>, n: tam32) -> tam32 {
+    değişken r: sabitsüre<dtam8> = x;
+    r = n;
+    ver 0;
+}
+işlev kotu_alan(n: tam32) -> tam32 {
+    değişken k: K = K { v: n };
+    ver 0;
+}
+işlev main() -> tam32 { ver 0; }
