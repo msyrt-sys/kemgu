@@ -121,3 +121,10 @@ doğrulama LLVM ana sürümünü, KVM erişimini ve NVMe örnek kapısını list
 rc=99 alıp kâhini kırdı. İki Bash sözdizimi denetimi ve iki kuru kip testi
 geçti. Shellcheck konakta kurulu değildi. Gerçek x86 KVM doğrulaması
 koşucu donanımına bağlı.
+
+## Ara tam takım 10
+
+`make -k -j10 --output-sync=target test_tumu_olcum` yerel kipte rc=0,
+19 dk 43 sn, 240 kapı. Bütün tarif çıkışları sıfır. Disk denetiminde
+önce ve sonra sıfır geçici dizin. Belge kapısı 163,580 sn ile 142 sn
+bütçesini aştı. Günlük `build/dalga38-ara-10.log`.
