@@ -3344,6 +3344,23 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
              * cast (… olarak tamX) DUGUM_TAM değildir → etkilenmez; tam32+1
              * zaten eşit → etkilenmez. sabitsüre/vektör HARİÇ (taint/lane
              * yayılımı kendi kurallarına sahip — S2/V testleri). */
+            /* [D-949] Literal, karsi taraf sabitsure<X> ise X'e uyarlanir
+             * (`x + 1`, `0 - x`). Taint kurali DEGISMEZ: sonuc taint_yay ile
+             * yine sabitsure olur. Eskiden bu yol sabitsure'yi toptan
+             * disarida birakiyordu → `x + 1` T001, oysa `x + n` (n: X) geciyordu
+             * ve self-host ikisini de kabul ediyordu (spec: T -> sabitsure<T>
+             * otomatik). Yalniz TAMSAYI: kesirli sabitsure-yetenekli degil. */
+            if (tip_sabitsure_mi(sol) && !tip_sabitsure_mi(sag) &&
+                tamsayi_literal_ifade_mi(d->veri.ikili.sag) &&
+                tip_tamsayi_mi(tip_ic_cek(sol)) && tip_tamsayi_mi(sag) &&
+                !tip_esit(tip_ic_cek(sol), sag)) {
+                sag = tip_belirle_beklenen(tk, d->veri.ikili.sag, tip_ic_cek(sol));
+            } else if (tip_sabitsure_mi(sag) && !tip_sabitsure_mi(sol) &&
+                tamsayi_literal_ifade_mi(d->veri.ikili.sol) &&
+                tip_tamsayi_mi(tip_ic_cek(sag)) && tip_tamsayi_mi(sol) &&
+                !tip_esit(tip_ic_cek(sag), sol)) {
+                sol = tip_belirle_beklenen(tk, d->veri.ikili.sol, tip_ic_cek(sag));
+            }
             if (!tip_sabitsure_mi(sol) && !tip_sabitsure_mi(sag) &&
                 !tip_vektor_mu(sol) && !tip_vektor_mu(sag)) {
                 /* D-630: İKİ taraf da literal ağacıysa DAR olan GENİŞ olanın
@@ -5544,6 +5561,16 @@ TipBilgisi *tip_belirle_beklenen(TipKontrol *tk, const Dugum *d,
     if (!d) return t_hata(tk);
     if (!beklenen || beklenen->kategori == TIP_HATA) {
         return tip_belirle(tk, d);
+    }
+
+    /* [D-949] Sabitsure Spec V1: `T -> sabitsure<T>` otomatiktir. Beklenen
+     * sabitsure<X> ve ifade TIPSIZ bir tamsayi literal agaci ise literal X
+     * baglaminda cikarsanir; sonuc X'tir ve atama yuklemi (tip_atanabilir)
+     * onu sabitsure<X>'e yukseltir. Literal gizli DEGILDIR, sonucun gizli
+     * sayilmasi yalniz hedefin etiketinden gelir. */
+    if (beklenen->kategori == TIP_SABITSURE && tamsayi_literal_ifade_mi(d) &&
+        tip_tamsayi_mi(beklenen->veri.sabitsure.ic)) {
+        return tip_belirle_beklenen(tk, d, beklenen->veri.sabitsure.ic);
     }
 
     /* [D-454] Birim-deger intrinsic'leri: bir() / sıfır().

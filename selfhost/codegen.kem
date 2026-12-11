@@ -13560,6 +13560,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         // [D-711 turbofish] açık bağlama: param tipi İKAME edilmiş tiptir
         // (generic `T` param artık "?" değil → T001 denetlenir).
         eğer tfg >= 0 { pt = tf_tip_coz(p, idx, tfg, fn_ptn_bul(p, fad, a - 1)); }
+        eğer metin_esit(pt, "?") { pt = sab_hedef_ic(p, fn_ptn_bul(p, fad, a - 1)); }   // [D-949]
         değişken odunc_kaciyor: mantıksal = odunc_tip_mi(ifade_tip(p, arg, pt)) ve (odunc_tip_mi(fn_ptip_bul(p, fad, a - 1)) == yanlış);
         eğer odunc_kaciyor { odunc_kacis(p, arg); }
         değişken th_y: tam32 = dizi_boyut(p.th_kod);
@@ -15271,6 +15272,9 @@ işlev t001_kontrol(p: &değişken Ayr, idx: tam32, alt_hata: mantıksal) -> tam
 }
 işlev t001_kontrol_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken annot: metin = annot_str(p, idx);
+    eğer metin_esit(annot, "?") ve (dizi_al(p.a_cs, idx) >= 2) {   // [D-949]
+        annot = sab_hedef_ic(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+    }
     eğer metin_esit(annot, "?") {
         // [D-732] annotasyonsuz bağlamada da C değeri bağlamsız tipler → literal
         // yeniden tiplemesinin T043'ü (`değişken u = x + 8589934592`) burada çıkar.
@@ -15357,6 +15361,19 @@ işlev yon_ters_ekle(p: &değişken Ayr, deger: tam32, hedef_tn: tam32, kod: met
     dizi_ekle(p.th_sut, dizi_al(p.a_sut, konum));
     ver 1;
 }
+// [D-949] HEDEF `sabitsüre<X>` ise X'in tip dizgisi, değilse "?" (= mevcut davranış). `tip_str` sarmalayıcıyı
+// "?" sayar; bu yüzden `sabitsüre<dtam8>` hedefe (bildirim · argüman · `ver` · atama · yapı alanı) `tam32` değer
+// ya da aralık dışı literal SESSİZCE geçiyordu (C: T001/T020/T043). Spec V1 `T -> sabitsüre<T>` yükseltmesi
+// otomatiktir, ama iç tip yine eşleşmelidir. Yalnız HEDEF tarafında soyulur: gizli bir DEĞERİN dizgisi "?" kalır
+// (genel soyma `Dizi<sabitsüre<dtam8>>` ile `Dizi<dtam8>`i aynı dizgiye indirip sahte CT007 de üretiyordu —
+// ölçüldü, geri alındı).
+işlev sab_hedef_ic(p: &değişken Ayr, tn: tam32) -> metin {
+    eğer tn < 0 { ver "?"; }
+    eğer metin_esit(dizi_al(p.a_ad, tn), "TIP_SABITSURE") ve (dizi_al(p.a_cs, tn) >= 1) {
+        ver tip_str(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)));
+    }
+    ver "?";
+}
 // [D-935] C31-001: tip dizgisi `deger` `hedef` konumuna atanabilir mi? Eşitlik + tek kural:
 // `&değişken T` → `&T` (salt okunura daraltma). Yalnız en dış katman (C tip_atanabilir aynası).
 işlev tip_atanabilir_s(deger: metin, hedef: metin) -> mantıksal {
@@ -15382,7 +15399,9 @@ işlev t020_ekle(p: &değişken Ayr, ver_idx: tam32) -> tam32 {
 // çıplak `ver;` — bildirilmiş dönüş boş değil; ve D-790'ın ortak işlev-türü kuralı
 // (`ver || "a"` çalışınca exit 28 veriyordu). `alt_hata`: değerin alt ağacında tanı.
 işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) -> tam32 {
-    eğer metin_esit(p.aktif_donus, "?") {
+    değişken hd: metin = p.aktif_donus;
+    eğer metin_esit(hd, "?") { hd = sab_hedef_ic(p, p.aktif_donus_tn); }   // [D-949]
+    eğer metin_esit(hd, "?") {
         eğer p.aktif_donus_tn < 0 { ver 0; }
         eğer dizi_al(p.a_cs, ver_idx) == 0 { ver t020_ekle(p, ver_idx); }
         değişken qv: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ver_idx));
@@ -15394,7 +15413,7 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
         ver 0;
     }
     eğer dizi_al(p.a_cs, ver_idx) == 0 {           // ver;  → dönüş boş olmalı
-        eğer tip_bos_mu(p.aktif_donus) == yanlış {   // D-422: bos alias
+        eğer tip_bos_mu(hd) == yanlış {   // D-422: bos alias
             dizi_ekle(p.th_kod, "T020");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
@@ -15403,8 +15422,8 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
     }
     değişken vc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ver_idx));
     değişken th_v: tam32 = dizi_boyut(p.th_kod);
-    değişken vt: metin = ifade_tip(p, vc, p.aktif_donus);
-    eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, p.aktif_donus) == yanlış) {   // [D-935]
+    değişken vt: metin = ifade_tip(p, vc, hd);
+    eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, hd) == yanlış) {   // [D-935]
         dizi_ekle(p.th_kod, "T020");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
@@ -15412,7 +15431,7 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
     yon_ters_ekle(p, vc, p.aktif_donus_tn, "T020", ver_idx, th_v);   // [D-942]
     // [D-792] işlev değeri işlev-dışı dönüşe (`ver || 1`, `ver selam`; C T020). Yukarıdaki
     // denetimle birbirini DIŞLAR: işlev tipli değerde `ifade_tip` "?" döner.
-    eğer islev_tur_uyumsuz(p, p.aktif_donus_tn, p.aktif_donus, vc, alt_hata) { t020_ekle(p, ver_idx); }
+    eğer islev_tur_uyumsuz(p, p.aktif_donus_tn, hd, vc, alt_hata) { t020_ekle(p, ver_idx); }
     ver 0;
 }
 // T021: eğer/iken koşulu mantıksal olmalı. eger_idx konumunda. ("?"→atla)
@@ -19222,6 +19241,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer g004 { sekil_hata(p, idx, "G004"); }
         değişken th_a: tam32 = dizi_boyut(p.th_kod);
         değişken ht: metin = ifade_tip(p, hedef, "?");   // TANIMLAYICI → var_tip; ERISIM → alan; INDEKS → eleman
+        eğer metin_esit(ht, "?") { ht = sab_hedef_ic(p, htn); }   // [D-949]
         eğer metin_esit(ht, "?") == yanlış {
             değişken dt: metin = ifade_tip(p, deger, ht);
             eğer (metin_esit(dt, "?") == yanlış) ve (tip_atanabilir_s(dt, ht) == yanlış) {   // [D-935]
@@ -19294,6 +19314,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // aynı). Öncesinde `S { t: t }` tüketmiyordu → lineer bir
                 // değeri bir yapıya KOYMAK imkânsızdı.
                 lin_tuket_dugum(p, val);
+                eğer metin_esit(ft, "?") { ft = sab_hedef_ic(p, ftn); }   // [D-949]
                 eğer metin_esit(ft, "?") == yanlış {
                     değişken vt: metin = ifade_tip(p, val, ft);
                     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, ft) == yanlış) {   // [D-935]
