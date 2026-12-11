@@ -1,7 +1,10 @@
 kullan drivers::ag::ssh_kanal::{ SshKanal, SSH_KANAL_PAKET, SSH_YEREL_PENCERE, ssh_u32, ssh_kanal_mesaj,
-    ssh_kanal_acis, ssh_kanal_acildi, ssh_kanal_iste, ssh_kanal_govde };
+    ssh_kanal_acis, ssh_kanal_acildi, ssh_kanal_iste, ssh_kanal_govde, ssh_canli_istegi };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay };
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
+
+sabit SSH_CANLI_TIK: tam64=1000;
+sabit SSH_CANLI_SON: tam32=3;
 
 yapı SshKanalOlay { tur: tam32; veri: Dizi<dtam8>; }
 
@@ -156,6 +159,8 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
     }
     değişken bekleyen: Dizi<dtam8> =[];
     değişken konum: tam32=0;
+    değişken yanitsiz: tam32=0;
+    değişken sonraki: tam64=sis_tik()+SSH_CANLI_TIK;
     iken doğru {
         eğer interaktif ve klavye {
             değişken yeni: Dizi<dtam8> =ssh_ekran_boyutu(s.tampon);
@@ -175,9 +180,10 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
         kag_bekleme(p,s.fd,1);
         değişken adet: tam64=1;
         eğer gir ve k.giden>0 ve konum==dizi_boyut(bekleyen) { kag_bekleme(p+24,0,1); adet=2; }
-        değişken r: tam64=sis_bekle_coklu(p,adet,30000);
+        değişken kalan: tam64=(sonraki-sis_tik())*10;
+        eğer kalan<0 { kalan=0; }
+        değişken r: tam64=sis_bekle_coklu(p,adet,kalan);
         eğer r<0 { ver hata("SSH kanal beklemesi kesildi"); }
-        eğer r==0 { ver hata("SSH kanal zaman aşımı"); }
         değişken ag: tam64=sis_alan(p,2);
         değişken girdi: tam64=0;
         eğer adet==2 { girdi=sis_alan(p+24,2); }
@@ -185,6 +191,8 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
             eşleş ssh_kanal_olay(s,k,sis_tik()+1200) {
                 hata(e)=>{ver hata(e);}
                 tamam(o)=>{
+                    yanitsiz=0;
+                    sonraki=sis_tik()+SSH_CANLI_TIK;
                     eğer o.tur==97 { ver tamam(k.kod); }
                     eğer o.tur==94 veya o.tur==95 {
                         değişken cikti: tam64=1;
@@ -198,6 +206,12 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
                 }
             }
         } değilse eğer (ag&4)!=0 { ver hata("SSH bağlantısı kapandı"); }
+        eğer sis_tik()>=sonraki {
+            eğer yanitsiz>=SSH_CANLI_SON { ver hata("SSH sunucusu canlılık isteğine yanıt vermedi"); }
+            eşleş ssh_yaz(s,ssh_canli_istegi()) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            yanitsiz=yanitsiz+1;
+            sonraki=sis_tik()+SSH_CANLI_TIK;
+        }
         eğer (girdi&5)!=0 {
             değişken b: Dizi<dtam8> =[];
             değişken eof: mantıksal=yanlış;

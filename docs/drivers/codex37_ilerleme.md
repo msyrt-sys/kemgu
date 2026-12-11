@@ -48,3 +48,9 @@
 - C ve öz x86 QEMU konukları Paramiko sahte kabuğuna `LANG=deney`, `xterm-256color` ve 160×50 hücre bildirdi. Klavye girdisi `abc\r` olarak karşıya ulaştı ve uzak çıkış kodu 7 döndü.
 - Ayrı exec oturumunda konuk EOF gönderdi, standart hata konsolda kaldı ve uzak çıkış kodu 23 oldu. 32 KiB alım penceresini aşan 48 KiB ikili çıktı FAT dosyasına taşındı. İki derleyicide SHA-256 `6259f97552040ac666675d880bc70bdc04df7df57e521a3ed24a34c4f740448b`.
 - Pencere denetimine bir bayt tolerans ekleyen mutasyon C ve öz birim kapılarında 6 koduyla düştü. `window-change` kanal isteği ekran boyutu değişimine bağlandı. Masaüstü boyut bildirimi Bölüm 9'da ölçülecek.
+
+## 7. Canlılık denetimi ve zaman aşımı
+
+- Uzak uç sessiz kalınca `keepalive@openssh.com` gönderilir. Üç yanıtsız isteğin ardından oturum hata verir. TCP kapanışı ile paket zaman aşımı ayrı bildiriler verir.
+- C ve öz x86 QEMU konuklarında yerel Paramiko sunucusu yanıt veren, üç isteği yanıtsız bırakan ve TCP'yi kapatan kiplerde sınandı. Test kopyasındaki aralık 500 ms, normal aralık 10 saniye.
+- İstek adının sonunu `.net` yapan mutasyon C ve öz birim kapılarında 9 koduyla düştü.

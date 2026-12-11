@@ -17,3 +17,7 @@ durumunu yerel kabuğa döndürür. Komut verilmezse istemci bir
 `xterm-256color` PTY ister ve etkileşimli kabuk açar. Sunucu kabul ediyorsa
 `-e AD=değer` ile bir ortam değeri gönderebilirsiniz. `--dogrula` yalnız
 kimlik doğrulamasını sınar.
+
+İstemci uzak uçtan 10 saniye haber almazsa canlılık isteği gönderir. Üç
+istek yanıtsız kaldığında oturumu kapatıp nedeni gösterir. TCP erken
+kapanırsa kopma, paket okuma süresi dolarsa zaman aşımı bildirilir.

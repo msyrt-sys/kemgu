@@ -1097,3 +1097,13 @@ _calistir_dalga37_kanal: $(X86_KAHIN_ON) $(RT)
 	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
 	  python3 tests/drivers/ag/dalga37_kanal_qemu.py build/dalga37/kanal-$$d build/$$d || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_canli _calistir_dalga37_canli
+calistir_dalga37_canli:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_canli
+
+_calistir_dalga37_canli: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kanal_test.kem
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_kanal_qemu.py build/dalga37/canli-$$d build/$$d --canli || exit $$?; \
+	done

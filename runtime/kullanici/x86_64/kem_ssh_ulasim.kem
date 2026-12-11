@@ -18,18 +18,24 @@ işlev ssh_kopya(p: tam64, n: tam32) -> Dizi<dtam8> {
     iken i<n { dizi_ekle(b,sis_bayt_al(p+(i olarak tam64)) olarak dtam8); i=i+1; }
     ver b;
 }
-işlev ssh_hepsini_al(fd: tam64, p: tam64, n: tam32, son: tam64) -> mantıksal {
+işlev ssh_hepsini_al(fd: tam64,p: tam64,n: tam32,son: tam64) -> mantıksal {
+    ver ssh_ag_tam_al(fd,p,n,son)==0;
+}
+işlev ssh_ag_tam_al(fd: tam64, p: tam64, n: tam32, son: tam64) -> tam64 {
     değişken i: tam64=0;
     iken i<(n olarak tam64) {
         değişken kalan: tam64=(son-sis_tik())*10;
-        eğer kalan<=0 veya sis_soket_secenek(fd,4,kalan)!=0 { ver yanlış; }
+        eğer kalan<=0 { ver -110; }
+        değişken ayar: tam64=sis_soket_secenek(fd,4,kalan);
+        eğer ayar<0 { ver ayar; }
         değişken parca: tam64=(n olarak tam64)-i;
         eğer parca>4096 { parca=4096; }
         değişken a: tam64=sis_al(fd,p+i,parca);
-        eğer a<=0 { ver yanlış; }
+        eğer a==0 { ver -32; }
+        eğer a<0 { ver a; }
         i=i+a;
     }
-    ver doğru;
+    ver 0;
 }
 işlev ssh_kimlik_al(fd: tam64, p: tam64, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
     değişken say: tam32=0;
@@ -149,13 +155,18 @@ işlev ssh_oku_ham(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,m
     değişken haric: tam32=0;
     eğer s.gelen.kip==1 { haric=4; etiket=16; }
     değilse eğer s.gelen.kip==2 { header=16; hiza=16; etiket=32; }
-    eğer değil ssh_hepsini_al(s.fd,s.tampon,header,son) { ver hata("SSH bağlantısı kapandı veya zaman aşımına uğradı"); }
+    değişken ag: tam64=ssh_ag_tam_al(s.fd,s.tampon,header,son);
+    eğer ag== -110 { ver hata("SSH paket başlığı zaman aşımına uğradı"); }
+    eğer ag<0 { ver hata("SSH bağlantısı kapandı"); }
     değişken bas: Dizi<dtam8> =ssh_kopya(s.tampon,header);
     değişken acik: Dizi<dtam8> =ssh_sifre_bas(s.gelen,s.gs,bas);
     değişken n: tam32=ssh_dort_oku(acik,0);
     eğer n<8 veya n>SSH_PAKET_SINIR veya (n+4-haric)%hiza!=0 { ver hata("SSH paket boyu"); }
     değişken kalan: tam32=n+4-header+etiket;
-    eğer kalan<0 veya değil ssh_hepsini_al(s.fd,s.tampon,kalan,son) { ver hata("SSH eksik paket"); }
+    eğer kalan<0 { ver hata("SSH eksik paket"); }
+    ag=ssh_ag_tam_al(s.fd,s.tampon,kalan,son);
+    eğer ag== -110 { ver hata("SSH paket gövdesi zaman aşımına uğradı"); }
+    eğer ag<0 { ver hata("SSH bağlantısı paket ortasında kapandı"); }
     değişken yuk: sonuç<Dizi<dtam8>,metin> =ssh_sifre_yuk(s.gelen,s.gs,bas,acik,ssh_kopya(s.tampon,kalan));
     eşleş yuk {
         hata(e)=>{ver hata(e);}

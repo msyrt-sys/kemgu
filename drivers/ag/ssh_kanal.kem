@@ -58,3 +58,10 @@ genel işlev ssh_kanal_govde(b: Dizi<dtam8>, n: tam32, pencere: tam64) -> sonuç
         veya boy!=((dizi_boyut(b)-n-4) olarak tam64) { ver hata("SSH kanal verisi boyutu"); }
     ver tamam(ssh_aralik(b,n+4,boy olarak tam32));
 }
+
+genel işlev ssh_canli_istegi() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[80 olarak dtam8];
+    ssh_dize_ekle(b,ssh_metin("keepalive@openssh.com"));
+    dizi_ekle(b,1 olarak dtam8);
+    ver b;
+}

@@ -19,8 +19,11 @@ VERI=bytes(range(256))*192
 
 
 class Oturum(Kimlik):
-    def __init__(self):
+    def __init__(self,kip=None):
         super().__init__('')
+        self.kip=kip
+        self.canli=threading.Event()
+        self.canli_sayi=0
         self.istek=[]
         self.hazir=threading.Event()
 
@@ -45,10 +48,23 @@ class Oturum(Kimlik):
         self.hazir.set()
         return command==b'cikti'
 
+class KanalAktarim(paramiko.Transport):
+    def _parse_global_request(self, m):
+        ad=m.get_text()
+        yanit=m.get_boolean()
+        if ad=='keepalive@openssh.com':
+            assert yanit
+            self.server_object.canli_sayi+=1
+            self.server_object.canli.set()
+            if self.server_object.kip=='sessiz':
+                return
+        m.rewind()
+        super()._parse_global_request(m)
+
 def sunucu(s, host, durum, kabuk):
     baglanti, adres=s.accept()
     assert adres[0]=='127.0.0.1'
-    with baglanti, paramiko.Transport(baglanti,server_sig_algs=False) as t:
+    with baglanti, KanalAktarim(baglanti,server_sig_algs=False) as t:
         ayar=t.get_security_options()
         ayar.kex=('curve25519-sha256@libssh.org',)
         ayar.key_types=('ssh-ed25519',)
@@ -61,6 +77,19 @@ def sunucu(s, host, durum, kabuk):
         ch=t.accept(timeout=25)
         assert ch is not None and durum.hazir.wait(25), durum.istek
         ch.settimeout(20)
+        if durum.kip=='kop':
+            baglanti.shutdown(socket.SHUT_RDWR)
+            return
+        if durum.kip in ('yanit','sessiz'):
+            assert durum.canli.wait(10), 'İstemci canlılık isteği göndermedi'
+            if durum.kip=='yanit':
+                ch.sendall(b'SSH-CANLI\n')
+                ch.send_exit_status(0)
+                ch.shutdown_write()
+                ch.close()
+            t.join(timeout=10)
+            assert not t.is_alive()
+            return
         if kabuk:
             ch.sendall(b'SSH-SAHte-KABUK\n')
             giris=bytearray()
@@ -81,10 +110,17 @@ def sunucu(s, host, durum, kabuk):
         t.join(timeout=20)
         assert not t.is_alive()
 
-def kos(w,derleyici):
+def kos(w,derleyici,canli):
     w.mkdir(parents=True,exist_ok=True)
     elf=w/'ssh.elf'
-    derle(derleyici,Path('test/kullanici/ssh.kem'),elf)
+    kanal=None
+    if canli:
+        kanal=w/'kem_ssh_kisa_kanal.kem'
+        s=Path('runtime/kullanici/x86_64/kem_ssh_kanal.kem').read_text(encoding='utf-8')
+        once='SSH_CANLI_TIK: tam64=1000;'
+        assert s.count(once)==1
+        kanal.write_text(s.replace(once,'SSH_CANLI_TIK: tam64=50;'),encoding='utf-8')
+    derle(derleyici,Path('test/kullanici/ssh.kem'),elf,ssh_kanal=kanal)
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem',
@@ -105,6 +141,25 @@ def kos(w,derleyici):
             komut(c,'bagla yaz usb0p2')
             komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {host.get_base64()}')
             hedef=f'{KULLANICI}@10.0.2.2:{port}'
+            if canli:
+                for kip in ('yanit','sessiz','kop'):
+                    durum=Oturum(kip)
+                    es=havuz.submit(sunucu,s,host,durum,False)
+                    bas=c.ser.stat().st_size
+                    c.input(f'ssh {hedef} cikti')
+                    wait_for(p,lambda:'SSH parolası: '.encode() in c.ser.read_bytes()[bas:],seconds=30)
+                    c.input(PAROLA)
+                    sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),seconds=35)
+                    es.result(timeout=15)
+                    if kip=='yanit':
+                        assert b'SSH-CANLI' in sonuc and b'cikis=0' in sonuc and durum.canli_sayi>=1,sonuc
+                    elif kip=='sessiz':
+                        assert 'SSH sunucusu canlılık isteğine yanıt vermedi'.encode() in sonuc and durum.canli_sayi==3,sonuc
+                    else:
+                        assert 'SSH bağlantısı kapandı'.encode() in sonuc and b'cikis=1' in sonuc,sonuc
+                c.expected=c.output(); c.shutdown()
+                print('SSH QEMU OK keepalive yanıtı, yanıtsız sunucu ve kopma')
+                return
             for kabuk in (True,False):
                 durum=Oturum()
                 es=havuz.submit(sunucu,s,host,durum,kabuk)
@@ -136,5 +191,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
     p.add_argument('derleyici')
+    p.add_argument('--canli',action='store_true')
     a=p.parse_args()
-    kos(a.dizin.resolve(),a.derleyici)
+    kos(a.dizin.resolve(),a.derleyici,a.canli)

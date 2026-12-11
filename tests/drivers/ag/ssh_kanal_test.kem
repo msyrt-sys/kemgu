@@ -1,5 +1,6 @@
 kullan drivers::ag::ssh::{ ssh_dort, ssh_metin, ssh_dize_ekle };
-kullan drivers::ag::ssh_kanal::{ ssh_u32, ssh_kanal_mesaj, ssh_kanal_acildi, ssh_kanal_govde };
+kullan drivers::ag::ssh_kanal::{ ssh_u32, ssh_kanal_mesaj, ssh_kanal_acildi, ssh_kanal_govde, ssh_canli_istegi };
+kullan drivers::ortak::bayt::{ imza_esit };
 
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> =ssh_kanal_mesaj(91,0);
@@ -20,5 +21,8 @@ işlev main() -> tam32 {
     veri[8]=4 olarak dtam8;
     eşleş ssh_kanal_govde(veri,5,4) {hata(e)=>{} tamam(k)=>{ver 7;}}
     eğer ssh_u32(veri,40)!= -1 { ver 8; }
+    değişken canli: Dizi<dtam8> =ssh_canli_istegi();
+    eğer dizi_boyut(canli)!=27 veya canli[0]!=(80 olarak dtam8) veya canli[26]!=(1 olarak dtam8)
+        veya ssh_u32(canli,1)!=21 veya değil imza_esit(canli,5,"keepalive@openssh.com") { ver 9; }
     ver 0;
 }
