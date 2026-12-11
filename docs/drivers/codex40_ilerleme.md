@@ -90,3 +90,7 @@ alındı. Tek kapı tekrarları ve yeni bölünmüş ara takım sırada.
 İlk tek kapı tekrarı aynı `(19, 79, [79])` tanısıyla kırmızıya düştü.
 Sürücü takımının `test-drivers` ve `lint` hedefleri
 `tests/drivers/Makefile.drivers` üzerinden geçti.
+Disk kapısının üç KVM tekrarından ikisi kırmızı, biri yeşil.
+Son kırmızı koşumun tanısı `(20, 80, [80])`. Her iki kırmızıda da
+kesinti uygulanmadan yazı tamamlandı. `636a33fb` ile ikinci bölünmüş
+ara tam takım başladı.
