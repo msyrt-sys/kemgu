@@ -2,6 +2,15 @@
 
 Taban `d2f265a7`, mevcut dal `codex/dalga38`. Tam takım kayıtları `build/` altında.
 
+## Taban tam takım
+
+`make -k -j10 --output-sync=target test_tumu_olcum` taban commit'inde
+rc=0, 23 dk 29 sn, 241 ölçülen kapı. Diskte kalan geçici dizin sıfır.
+Kapı süreleri toplamı 206,20 dk. Son sınıf tablosuyla x86 QEMU 184,61 dk,
+ARM QEMU 5,04 dk, derleyici 11,87 dk, diğer 4,69 dk. Belge kapısı
+179,866 sn (bütçe 142 sn), SMP paralel kapısı 134,738 sn (bütçe 126 sn).
+Bütçe değerleri korundu. Günlük `build/dalga38-taban.log`.
+
 ## 1 — QEMU envanteri ve ortak başlatıcı
 
 QEMU komutları [envanterde](dalga38_qemu_envanteri.md). Linux make tarifleri,
