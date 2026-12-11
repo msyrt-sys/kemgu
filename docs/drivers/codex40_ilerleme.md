@@ -103,3 +103,6 @@ ve `2b9e778e` ile üçüncü bölünmüş ara takım başladı.
 Üçüncü bölünmüş ara takım 25 dk 53 sn'de rc=2 verdi. Spark tarafı
 10 dk 34 sn'de geçti. Tek kırmızı `calistir_bm_x86_cok_surec_arka`
 oldu. Çoklu süreç grubu Spark'a alındı. Tek kapı tekrarları başladı.
+Altı tek kapı tekrarı geçti. Spark medyanı 160,29 sn, WSL2/KVM
+medyanı 425,64 sn. USB kapanışı altı tek kapı tekrarında da
+tamamlandı. `b9ae8494` ile dördüncü bölünmüş ara takım başladı.
