@@ -49,7 +49,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/artimli` | 2 | artimli, u045_tavan |
 | `test/asan_matris` | 3 | asan_matris, check_genis, u045_tavan |
 | `test/bolme` | 2 | sifir_bolme, u045_tavan |
-| `test/cg_korpus` | 120 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+114) |
+| `test/cg_korpus` | 121 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+115) |
 | `test/check_korpus` | 2 | checker_diff, self_driver |
 | `test/crossfile` | 2 | check_genis, u045_tavan |
 | `test/e4k` | 2 | e4k_bellek, u045_tavan |
