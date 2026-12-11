@@ -13,12 +13,19 @@ işlev ssh_ev(argc: tam64, argv: tam64) -> metin {
     ver "";
 }
 
+işlev ssh_tani(m: metin) {
+    sis_yaz(2,sis_metin_adres(m),metin_uzunluk(m) olarak tam64);
+}
+
 // FD yazıcı hem VFS hem konsola aynı sınırlı parçaları yollar.
 işlev ssh_fd_yaz(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
+    ver ssh_fd_yaz_sonucu(fd,p,b)==(dizi_boyut(b) olarak tam64);
+}
+işlev ssh_fd_yaz_sonucu(fd: tam64, p: tam64, b: Dizi<dtam8>) -> tam64 {
     değişken n: tam32=dizi_boyut(b);
     değişken i: tam32=0;
     iken i<n { sis_bayt_koy(p+(i olarak tam64),ssh_bayt::oku_u8(b,i)); i=i+1; }
-    ver kag_hepsini_yaz(fd,p,n olarak tam64)==(n olarak tam64);
+    ver kag_hepsini_yaz(fd,p,n olarak tam64);
 }
 
 işlev ssh_dosya_al(yol: metin,p: tam64,sinir: tam32,yok_olabilir: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
@@ -67,7 +74,7 @@ işlev ssh_onay(p: tam64) -> mantıksal {
         değişken c: tam32=ssh_girdi_karakteri(p,klavye);
         eğer c<0 veya c>127 { ver yanlış; }
         eğer c==10 veya c==13 {
-            sis_bayt_yaz(1,10);
+            sis_bayt_yaz(2,10);
             ver değil fazla ve ssh_diziler_esit(ssh_metin("evet"),b);
         }
         eğer c==3 veya c==4 veya c==27 { ver yanlış; }
@@ -90,12 +97,13 @@ işlev ssh_konak_dogrula(s: &değişken SshOturum,ad: metin,port: tam64,ev: meti
     değişken durum: tam32=ssh_konak_kayit(veri,hedef,s.sunucu_anahtari);
     eğer durum==1 { ver tamam(doğru); }
     eğer durum<0 { ver hata("UYARI: SSH SUNUCU ANAHTARI DEĞİŞTİ. BAĞLANTI REDDEDİLDİ."); }
-    sis_metin("SSH sunucu anahtarı ");
-    sis_metin(hedef);
-    sis_metin(" SHA256:");
-    ssh_fd_yaz(1,s.tampon,ssh_konak_parmak_izi(s.sunucu_anahtari));
-    kag_satir("");
-    kag_satir("Anahtara güveniyorsanız evet yazın:");
+    ssh_tani("SSH sunucu anahtarı ");
+    ssh_tani(hedef);
+    ssh_tani(" SHA256:");
+    ssh_fd_yaz(2,s.tampon,ssh_konak_parmak_izi(s.sunucu_anahtari));
+    sis_bayt_yaz(2,10);
+    ssh_tani("Anahtara güveniyorsanız evet yazın:");
+    sis_bayt_yaz(2,10);
     eğer değil ssh_onay(s.tampon) { ver hata("SSH sunucu anahtarı onaylanmadı"); }
     değişken satir: Dizi<dtam8> =ssh_konak_satiri(hedef,s.sunucu_anahtari);
     eğer dizi_boyut(veri)>0 ve ssh_bayt::oku_u8(veri,dizi_boyut(veri)-1)!=10 {

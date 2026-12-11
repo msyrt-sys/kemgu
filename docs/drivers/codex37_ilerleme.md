@@ -42,3 +42,9 @@
 - Düzeltilen `85cfb1f4` revizyonunda aynı komut 20 dk 41 sn sürdü. 240 kapının ve tüm tarif satırlarının çıkış kodu 0. `calistir_bm_x86_belge15` 166,367 sn ile 142 sn bütçe uyarısı verdi.
 - İlk koşumdan kalan 14 tanı dizini nedeniyle ölçüm sarmalayıcısının çıkış kodu 2 oldu. Tanılar `build/dalga37/ara-5-tanilar` altına taşındı. Aynı başlangıç kaydıyla disk denetimi tekrarlandı ve sıfır geçici dizinle 0 döndürdü. Kayıtlar `build/dalga37/ara-5-tekrar.log` ve `build/dalga37/ara-5-tekrar-rapor.txt` ve `build/dalga37/ara-5-disk-son.log`.
 - C ve öz QEMU konukları ayrıca OpenSSH 9.6'nın ürettiği şifresiz Ed25519 özel anahtarıyla yerel OpenSSH sunucusunda doğrulandı. Kayıt `build/dalga37/5-openssh-kimlik.log`.
+
+## 6. Oturum kanalı
+
+- C ve öz x86 QEMU konukları Paramiko sahte kabuğuna `LANG=deney`, `xterm-256color` ve 160×50 hücre bildirdi. Klavye girdisi `abc\r` olarak karşıya ulaştı ve uzak çıkış kodu 7 döndü.
+- Ayrı exec oturumunda konuk EOF gönderdi, standart hata konsolda kaldı ve uzak çıkış kodu 23 oldu. 32 KiB alım penceresini aşan 48 KiB ikili çıktı FAT dosyasına taşındı. İki derleyicide SHA-256 `6259f97552040ac666675d880bc70bdc04df7df57e521a3ed24a34c4f740448b`.
+- Pencere denetimine bir bayt tolerans ekleyen mutasyon C ve öz birim kapılarında 6 koduyla düştü. `window-change` kanal isteği ekran boyutu değişimine bağlandı. Masaüstü boyut bildirimi Bölüm 9'da ölçülecek.

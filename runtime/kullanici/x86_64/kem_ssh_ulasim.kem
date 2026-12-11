@@ -23,7 +23,9 @@ işlev ssh_hepsini_al(fd: tam64, p: tam64, n: tam32, son: tam64) -> mantıksal {
     iken i<(n olarak tam64) {
         değişken kalan: tam64=(son-sis_tik())*10;
         eğer kalan<=0 veya sis_soket_secenek(fd,4,kalan)!=0 { ver yanlış; }
-        değişken a: tam64=sis_al(fd,p+i,(n olarak tam64)-i);
+        değişken parca: tam64=(n olarak tam64)-i;
+        eğer parca>4096 { parca=4096; }
+        değişken a: tam64=sis_al(fd,p+i,parca);
         eğer a<=0 { ver yanlış; }
         i=i+a;
     }
@@ -313,7 +315,7 @@ işlev ssh_ac(s: &değişken SshOturum,ad: metin,port: tam64,pin: metin) -> sonu
     eğer rastgele_x86_kaynak()==0 { ver hata("SSH donanım rastgelelik kaynağı yok"); }
     s.fd=kag_bagla_sureli(ad,port,1,5000);
     eğer s.fd<0 { ver hata("SSH TCP bağlantısı kurulamadı"); }
-    s.tampon=kag_ayir((SSH_PAKET_SINIR+36) olarak tam64);
+    s.tampon=kag_ayir((SSH_PAKET_SINIR+100) olarak tam64);
     eğer s.tampon==0 { ver hata("SSH paket tamponu ayrılamadı"); }
     sis_soket_secenek(s.fd,4,5000);
     değişken kimlik: Dizi<dtam8> =ssh_metin(SSH_KIMLIK);

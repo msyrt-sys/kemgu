@@ -12,4 +12,8 @@ istemci bağlantıyı reddeder.
 önce dizini izin denetimli bir dosya sisteminde `kip 700 $HOME/.ssh` ile
 koruyun. `.pub` satırını sunucudaki hesabın yetkili anahtarlarına ekleyin.
 
-Bu aşamada `ssh`, doğrulama sonucunu bildirip kapanır.
+Hedefin ardından komut verilirse uzak oturum komutu çalıştırır ve çıkış
+durumunu yerel kabuğa döndürür. Komut verilmezse istemci bir
+`xterm-256color` PTY ister ve etkileşimli kabuk açar. Sunucu kabul ediyorsa
+`-e AD=değer` ile bir ortam değeri gönderebilirsiniz. `--dogrula` yalnız
+kimlik doğrulamasını sınar.

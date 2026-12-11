@@ -153,6 +153,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None):
         if Path(kaynak).stem in {"ssh", "ssh_kex", "ssh-anahtar"}:
             ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",
                    "runtime/kullanici/x86_64/kem_ssh_konak.kem", "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
+        if Path(kaynak).stem == "ssh":
+            ek += ("runtime/kullanici/x86_64/kem_ssh_kanal.kem",)
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:

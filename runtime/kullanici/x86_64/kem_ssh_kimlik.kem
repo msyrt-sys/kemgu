@@ -40,11 +40,11 @@ işlev ssh_parola_al(p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
     değişken n: tam32=0;
     değişken tasma: mantıksal=yanlış;
     değişken klavye: mantıksal=sis_konumla(0,0,1)== -9;
-    sis_metin("SSH parolası: ");
+    ssh_tani("SSH parolası: ");
     iken doğru {
         değişken c: tam32=ssh_girdi_karakteri(p,klavye);
         eğer c==10 veya c==13 {
-            sis_bayt_yaz(1,10);
+            sis_bayt_yaz(2,10);
             eğer tasma { ssh_gizli_sifirla(b); ver hata("SSH parola çok uzun"); }
             değişken sonuc: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
             i=0;

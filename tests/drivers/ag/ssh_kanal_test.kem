@@ -1,0 +1,24 @@
+kullan drivers::ag::ssh::{ ssh_dort, ssh_metin, ssh_dize_ekle };
+kullan drivers::ag::ssh_kanal::{ ssh_u32, ssh_kanal_mesaj, ssh_kanal_acildi, ssh_kanal_govde };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =ssh_kanal_mesaj(91,0);
+    ssh_dort(b,-1); ssh_dort(b,-1); ssh_dort(b,128);
+    eşleş ssh_kanal_acildi(b) {
+        hata(e)=>{ver 1;}
+        tamam(k)=>{eğer k.es!=4294967295 veya k.giden!=4294967295 veya k.azami!=128 {ver 2;}}
+    }
+    b[4]=1 olarak dtam8;
+    eşleş ssh_kanal_acildi(b) {hata(e)=>{} tamam(k)=>{ver 3;}}
+    değişken veri: Dizi<dtam8> =ssh_kanal_mesaj(94,0);
+    ssh_dize_ekle(veri,ssh_metin("abc"));
+    eşleş ssh_kanal_govde(veri,5,3) {
+        hata(e)=>{ver 4;}
+        tamam(k)=>{eğer dizi_boyut(k)!=3 veya k[2]!=(99 olarak dtam8) {ver 5;}}
+    }
+    eşleş ssh_kanal_govde(veri,5,2) {hata(e)=>{} tamam(k)=>{ver 6;}}
+    veri[8]=4 olarak dtam8;
+    eşleş ssh_kanal_govde(veri,5,4) {hata(e)=>{} tamam(k)=>{ver 7;}}
+    eğer ssh_u32(veri,40)!= -1 { ver 8; }
+    ver 0;
+}

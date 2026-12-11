@@ -26,6 +26,14 @@ class SshConsole(BoruConsole):
                 self.vurus('q','alt_r')
             elif harf=='-':
                 self.vurus('equal')
+            elif harf=='>':
+                self.vurus('less','shift')
+            elif harf=='$':
+                self.vurus('4','alt_r')
+            elif harf=='?':
+                self.vurus('minus','shift')
+            elif harf=='=':
+                self.vurus('0','shift')
             elif harf=='_':
                 self.vurus('equal','shift')
             else:
@@ -110,9 +118,9 @@ def kos(w, derleyici):
             komut(c,f'yaz /ram/.ssh/known_hosts {kayit}')
             hedef=f'{KULLANICI}@10.0.2.2:{port}'
             for komut_adi, parola, kabul in (
-                (f'ssh {hedef}',PAROLA,True),(f'ssh {hedef}','bozuk',False),
-                (f'ssh -i /ram/.ssh/id_ed25519 {hedef}',None,True),
-                (f'ssh -i /ram/.ssh/yanlis {hedef}',None,False),
+                (f'ssh --dogrula {hedef}',PAROLA,True),(f'ssh --dogrula {hedef}','bozuk',False),
+                (f'ssh --dogrula -i /ram/.ssh/id_ed25519 {hedef}',None,True),
+                (f'ssh --dogrula -i /ram/.ssh/yanlis {hedef}',None,False),
             ):
                 kimlik=Kimlik(acik[1].decode('ascii'))
                 es=havuz.submit(sunucu,s,host,kimlik)

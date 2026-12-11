@@ -1,22 +1,40 @@
 işlev ssh_yardim() {
-    kag_satir("ssh [-i özel_anahtar] kullanici@ana_makine[:port]");
+    kag_satir("ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut]");
+}
+işlev ssh_calistir(s: &değişken SshOturum,hedef: SshHedef,ev: metin,yol: metin,ortam: metin,
+        komut: metin,sadece_kimlik: mantıksal) -> sonuç<tam64,metin> {
+    eşleş ssh_kimlik_dogrula(s,hedef,ev,yol) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer sadece_kimlik { kag_satir("SSH kimlik doğrulaması tamamlandı."); ver tamam(0 olarak tam64); }
+    ver ssh_oturum_kanali(s,komut,ortam);
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ssh_yardim(); ver 0; }
     değişken yol: metin="";
+    değişken ortam: metin="";
+    değişken sadece_kimlik: mantıksal=yanlış;
     değişken konum: tam64=1;
-    eğer argc==4 ve kag_esit(sis_argv(argv,1),"-i") { yol=sis_argv(argv,2); konum=3; }
-    eğer argc!=konum+1 { ssh_yardim(); ver 2; }
+    iken konum<argc ve metin_bayt(sis_argv(argv,konum),0)==45 {
+        değişken sec: metin=sis_argv(argv,konum);
+        konum=konum+1;
+        eğer kag_esit(sec,"--dogrula") { sadece_kimlik=doğru; }
+        değilse eğer konum<argc ve kag_esit(sec,"-i") { yol=sis_argv(argv,konum); konum=konum+1; }
+        değilse eğer konum<argc ve kag_esit(sec,"-e") { ortam=sis_argv(argv,konum); konum=konum+1; }
+        değilse { ssh_yardim(); ver 2; }
+    }
+    eğer konum>=argc { ssh_yardim(); ver 2; }
     değişken hedef: SshHedef=SshHedef {ad:"",port:0,kullanici:""};
     eşleş ssh_hedef_oku(sis_argv(argv,konum)) {
         hata(e)=>{kag_satir(e); ver 2;}
         tamam(h)=>{hedef=h;}
     }
-    değişken s: SshOturum=ssh_oturum_bos();
-    değişken r: sonuç<mantıksal,metin> =ssh_kimlik_dogrula(&değişken s,hedef,ssh_ev(argc,argv),yol);
-    ssh_kapat(&değişken s);
-    eşleş r {
-        hata(e)=>{kag_satir(e); ver 1;}
-        tamam(v)=>{kag_satir("SSH kimlik doğrulaması tamamlandı."); ver 0;}
+    konum=konum+1;
+    değişken komut: metin="";
+    iken konum<argc {
+        eğer metin_uzunluk(komut)>0 { komut=metin_birlestir(komut," "); }
+        komut=metin_birlestir(komut,sis_argv(argv,konum)); konum=konum+1;
     }
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<tam64,metin> =ssh_calistir(&değişken s,hedef,ssh_ev(argc,argv),yol,ortam,komut,sadece_kimlik);
+    ssh_kapat(&değişken s);
+    eşleş r { hata(e)=>{ssh_tani(e); sis_bayt_yaz(2,10); ver 1;} tamam(v)=>{ver v;} }
 }
