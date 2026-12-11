@@ -118,3 +118,11 @@
 
 - [Mutasyon envanteri](codex37_mutasyon.md) her bölümün bilinçli değişikliğini ve gözlenen hatayı listeliyor.
 - Ayrı bir ölçüm dizininde bırakılan sahte QEMU çalışma dizini disk kapısını 1 koduyla düşürdü. Dizin kaldırıldığında aynı kapı 0 döndürdü.
+
+- Düzeltme sonrası aynı `9532863f` revizyonunda ardışık iki ölçümlü tam takım 0 döndürdü. İlk koşum 19 dk 34 sn, ikincisi 20 dk 41 sn sürdü. İki koşumda da 240 kapı geçti ve disk denetimi sıfır geçici dizin saydı.
+- Kayıtlar `build/dalga37/ara-15-tekrar-rapor.txt` ve `build/dalga37/son-2-rapor.txt`.
+
+## Ara tam takım 15
+
+- İlk koşum 18 dk 24 sn sürdü ve 2 döndürdü. Koşum sürerken denenen 8 MiB SFTP düzeltmesinin 32 bit sayaç yolu öz derleyicide geçersiz IR üretti. Bkz. C37-006. 31 tanı dizini `build/dalga37/ara-15-tanilar` altında saklandı.
+- 64 bit ABI erişimiyle düzeltilen kaynakta tekrar 0 döndürdü. Bu tekrar aynı ağaçta yapılan iki ardışık teslim koşumunun ilki olarak kaydedildi.
