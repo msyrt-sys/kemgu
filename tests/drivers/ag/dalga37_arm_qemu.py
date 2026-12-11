@@ -21,6 +21,31 @@ def pin(acik):
     return base64.b64decode(acik)[-32:].hex()
 
 
+def arm_tasima(adet):
+    tasima = Path('runtime/kullanici/x86_64/kem_ssh_ulasim.kem').read_text(encoding='utf-8')
+    ithal = 'kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };'
+    assert tasima.count(ithal) == 1
+    # Tohumlar yalnız bu geçici QEMU imajında kullanılır.
+    uretec = ["""küresel değişken arm_ssh_tohum_sira: tam32=0;
+işlev rastgele_x86_kaynak() -> tam32 { ver 1; }
+işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    değişken sira: tam32=0;
+    güvensiz { arm_ssh_tohum_sira=arm_ssh_tohum_sira+1; sira=arm_ssh_tohum_sira; }
+"""]
+    for i in range(1, adet + 1):
+        tohum = ','.join(f'{b} olarak dtam8' for b in secrets.token_bytes(32))
+        uretec.append(f'    eğer sira=={i} {{ ver tamam([{tohum}]); }}')
+    uretec.append('    ver hata("ARM SSH kâhin tohum sınırı");\n}')
+    return tasima.replace(ithal, '\n'.join(uretec))
+
+
+def qemu_argv(dizin, derleyici, kaynak):
+    argv = arm_komutu(dizin, derleyici, kaynak)
+    return [*argv, '-display', 'none', '-monitor', 'none', '-serial', 'stdio',
+            '-netdev', 'user,id=n0', '-device', 'virtio-net-device,netdev=n0',
+            '-global', 'virtio-mmio.force-legacy=false']
+
+
 def kos(w, derleyici, sabotaj):
     w.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='arm-ssh-', dir=w) as gecici, socket.socket() as s, ThreadPoolExecutor(max_workers=1) as havuz:
@@ -35,26 +60,7 @@ def kos(w, derleyici, sabotaj):
                 'PARAMIKO_PORT': str(s.getsockname()[1]), 'PARAMIKO_PIN': paramiko_pin,
                 'OPENSSH_PORT': str(port), 'OPENSSH_PIN': pin(acik), 'YANLIS_PIN': paramiko_pin,
             }
-            tasima = Path('runtime/kullanici/x86_64/kem_ssh_ulasim.kem').read_text(encoding='utf-8')
-            ithal = 'kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };'
-            assert tasima.count(ithal) == 1
-            # Tohumlar yalnız bu geçici QEMU imajında kullanılır.
-            uretec = '''
-işlev rastgele_x86_kaynak() -> tam32 { ver 1; }
-işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
-    değişken g: Dizi<dtam8> = [@TOHUM@];
-    ver tamam(g);
-}
-'''
-            # Ayrı bağlantılarda dahi aynı test tohumu kullanılmasın.
-            tohumlar = [','.join(f'{b} olarak dtam8' for b in secrets.token_bytes(32)) for _ in range(3)]
-            uretec = ('küresel değişken arm_ssh_tohum_sira: tam32=0;\n' +
-                       uretec.replace('    değişken g:', '''    değişken sira: tam32=0;
-    güvensiz { arm_ssh_tohum_sira=arm_ssh_tohum_sira+1; sira=arm_ssh_tohum_sira; }
-    eğer sira==1 { ver tamam([''' + tohumlar[0] + ''']); }
-    eğer sira==2 { ver tamam([''' + tohumlar[1] + ''']); }
-    değişken g:''').replace('@TOHUM@', tohumlar[2]))
-            tasima = tasima.replace(ithal, uretec)
+            tasima = arm_tasima(3)
             if sabotaj:
                 once = 'ssh_metin("ssh-userauth")'
                 assert tasima.count(once) == 1
@@ -64,14 +70,11 @@ işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
                 konuk = konuk.replace(f'@{ad}@', deger)
             kaynak = dizin / 'ssh_arm.kem'
             kaynak.write_text(tasima + '\n' + konuk, encoding='utf-8')
-            argv = arm_komutu(dizin, derleyici, kaynak)
-            argv[argv.index('-cpu') + 1] = 'max'
+            argv = qemu_argv(dizin, derleyici, kaynak)
             es = havuz.submit(sunucu, s, host, False, False)
             try:
-                surec = subprocess.run([*argv, '-display', 'none', '-monitor', 'none', '-serial', 'stdio',
-                                        '-netdev', 'user,id=n0', '-device', 'virtio-net-device,netdev=n0',
-                                        '-global', 'virtio-mmio.force-legacy=false'],
-                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True, timeout=65)
+                surec = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                       check=True, timeout=65)
                 (w / 'seri.log').write_bytes(surec.stdout)
             except subprocess.TimeoutExpired as exc:
                 (w / 'seri.log').write_bytes(exc.stdout or b'')

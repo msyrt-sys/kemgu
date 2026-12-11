@@ -108,13 +108,14 @@ yapı SshOturum {
     oturum: Dizi<sabitsüre<dtam8>>;
     sunucu_anahtari: Dizi<dtam8>;
     dolgu_tohumu: Dizi<sabitsüre<dtam8>>;
+    kex_nesli: tam64;
 }
 
 işlev ssh_oturum_bos() -> SshOturum {
     değişken b: Dizi<dtam8> =[];
     değişken g: Dizi<sabitsüre<dtam8>> =[];
     ver SshOturum {fd:-1,tampon:0,gelen:ssh_sifre_bos(),giden:ssh_sifre_bos(),gs:0,ys:0,
-        paket:0,bayt:0,surum:b,oturum:g,sunucu_anahtari:b,dolgu_tohumu:g};
+        paket:0,bayt:0,surum:b,oturum:g,sunucu_anahtari:b,dolgu_tohumu:g,kex_nesli:0};
 }
 işlev ssh_tampon_gonder(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32=dizi_boyut(b);
@@ -224,6 +225,8 @@ işlev ssh_yon_anahtari(kip: tam32,k: Dizi<sabitsüre<dtam8>>,h: Dizi<sabitsüre
 
 işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
         sunucu_baslatti: mantıksal) -> sonuç<mantıksal,metin> {
+    // Başarısız alışveriş de bir yönde yeni bir şifre durumu bırakabilir.
+    s.kex_nesli=s.kex_nesli+1;
     değişken tohum: Dizi<dtam8> =[];
     eşleş rastgele_x86_tohum() { hata(e)=>{ver hata(e);} tamam(v)=>{tohum=v;} }
     değişken tohum_ct: Dizi<sabitsüre<dtam8>> =ssh_gizle(tohum);

@@ -141,7 +141,7 @@ def derleme_kaydet(elf, kayit):
             ara.unlink(missing_ok=True)
 
 
-def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None):
+def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
     with calisma_dizini(prefix="elf-", dir=hedef.parent, soket=False) as tmp:
@@ -156,7 +156,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         if Path(kaynak).stem == "ssh":
             ek += (ssh_kanal or "runtime/kullanici/x86_64/kem_ssh_kanal.kem",
                    ssh_terminal or "runtime/kullanici/x86_64/kem_ssh_terminal.kem",
-                   "runtime/kullanici/x86_64/kem_ssh_sftp.kem")
+                   ssh_sftp or "runtime/kullanici/x86_64/kem_ssh_sftp.kem")
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:

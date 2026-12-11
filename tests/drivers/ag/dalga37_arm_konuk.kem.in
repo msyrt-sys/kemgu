@@ -58,6 +58,7 @@ işlev kag_bagla_sureli(ad: metin,port: tam64,tur: tam64,ms: tam64) -> tam64 { g
 } }
 
 işlev sis_kapat(fd: tam64) -> tam64 { güvensiz {
+    eğer fd!=1 { ver 0; }
     değişken p: *SshArmAg=ssh_arm_kayit();
     değişken k: SshArmAg=*p;
     tcp_kapat_iste(&değişken k.tcp);
@@ -120,6 +121,17 @@ işlev kag_hepsini_yaz(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
     ver sonuc;
 } }
 
+işlev ssh_arm_ag_hazir() -> mantıksal {
+    değişken ag: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer ag.taban==0 veya değil arm_ag_kira(&değişken ag) { ver yanlış; }
+    değişken tcp: TcpBag=arm_ag_tcp_yeni(&değişken ag,0,49152,1);
+    güvensiz {
+        değişken p: *SshArmAg=ssh_arm_kayit();
+        *p=SshArmAg {ag:ag,tcp:tcp,mac:0,kimlik:0,alim_ms:5000};
+    }
+    ver doğru;
+}
+
 işlev ssh_arm_dene(port: tam64,pin: metin,kip: tam32) -> mantıksal {
     değişken s: SshOturum=ssh_oturum_bos();
     değişken r: sonuç<mantıksal,metin> =ssh_kex_yokla(&değişken s,"10.0.2.2",port,pin);
@@ -132,11 +144,8 @@ işlev ssh_arm_dene(port: tam64,pin: metin,kip: tam32) -> mantıksal {
 }
 
 işlev main() -> tam32 {
-    değişken ag: ArmAg=arm_ag_yeni(net_dev_testi());
-    eğer ag.taban!=0 ve arm_ag_kira(&değişken ag) {
-        değişken tcp: TcpBag=arm_ag_tcp_yeni(&değişken ag,0,49152,1);
-        değişken kayit: SshArmAg=SshArmAg {ag:ag,tcp:tcp,mac:0,kimlik:0,alim_ms:5000};
-        güvensiz { ssh_arm_adres=((&kayit) olarak *SshArmAg) olarak tam64; }
+    güvensiz { ssh_arm_adres=malloc(4096) olarak tam64; }
+    eğer ssh_arm_ag_hazir() {
         eğer ssh_arm_dene(@PARAMIKO_PORT@,"@PARAMIKO_PIN@",2) { uart_satir("ARM SSH PARAMIKO OK"); }
         eğer ssh_arm_dene(@OPENSSH_PORT@,"@OPENSSH_PIN@",1) { uart_satir("ARM SSH OPENSSH OK"); }
         eğer değil ssh_arm_dene(@OPENSSH_PORT@,"@YANLIS_PIN@",1) { uart_satir("ARM SSH KONAK RED"); }

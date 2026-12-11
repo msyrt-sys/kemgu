@@ -10,12 +10,12 @@ import socket
 import subprocess
 from tempfile import TemporaryDirectory
 import threading
-import time
 
 import paramiko
 
 from dalga37_kimlik_qemu import KULLANICI, PAROLA, Kimlik, SshConsole
-from dalga37_ssh_qemu import boot, derle, imajlar, komut, wait_for
+from dalga37_olcum import aktarim, bildir, girdi
+from dalga37_ssh_qemu import SayimliAktarim, boot, derle, imajlar, komut, wait_for
 
 
 class Oturum(Kimlik):
@@ -74,43 +74,71 @@ class ParcaliSftp(paramiko.SFTPServer):
             super()._write_all(veri)
 
 
-def sunucu(s, host, dizin):
+def sunucu(s, host, dizin, parcali=True, yenile=False):
     baglanti, adres=s.accept()
     assert adres[0]=='127.0.0.1'
-    with baglanti, paramiko.Transport(baglanti,server_sig_algs=False) as t:
+    with baglanti, SayimliAktarim(baglanti,server_sig_algs=False) as t:
         ayar=t.get_security_options()
         ayar.kex=('curve25519-sha256@libssh.org',)
         ayar.key_types=('ssh-ed25519',)
         ayar.ciphers=('aes128-ctr',)
         ayar.digests=('hmac-sha2-256',)
         t.add_server_key(host)
-        t.set_subsystem_handler('sftp',ParcaliSftp,Dosyalar,dizin=dizin)
+        t.set_subsystem_handler('sftp',ParcaliSftp if parcali else paramiko.SFTPServer,Dosyalar,dizin=dizin)
+        if yenile:
+            t.packetizer.REKEY_BYTES=32768
         hazir=threading.Event()
         t.start_server(event=hazir,server=Oturum(''))
         assert hazir.wait(20) and t.initial_kex_done, t.get_exception()
-        t.join(timeout=120)
+        t.join(timeout=120 if parcali else 300)
         assert not t.is_alive()
+        return t.yeni_anahtarlar
 
 
-def aktar(c, p, havuz, s, host, dizin, cmd, beklenen):
-    es=havuz.submit(sunucu,s,host,dizin)
+def aktar(c, p, havuz, s, host, dizin, cmd, beklenen, *, parcali=True, yenile=False):
+    es=havuz.submit(sunucu,s,host,dizin,parcali,yenile)
     bas=c.ser.stat().st_size
     c.input(cmd)
     wait_for(p,lambda:'SSH parolası: '.encode() in c.ser.read_bytes()[bas:],seconds=30)
-    once=time.monotonic()
     c.input(PAROLA)
-    sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),seconds=120)
-    sure=time.monotonic()-once
-    es.result(timeout=10)
-    assert beklenen.encode() in sonuc,sonuc
-    return sure
+    sonuc=wait_for(p,lambda:(b if (b:=c.ser.read_bytes()[bas:]).endswith(b'KABUK_HAZIR\n') else None),
+                   seconds=120 if parcali else 300)
+    anahtar_sayisi=es.result(timeout=10)
+    assert beklenen.encode() in sonuc,(sonuc, (dizin/'gonder.bin').stat().st_size if (dizin/'gonder.bin').exists() else None)
+    if yenile:
+        assert anahtar_sayisi>=2, anahtar_sayisi
+    return sonuc
 
 
-def kos(w,derleyici):
+def sftp_mutasyon(metin):
+    once='ssh_dize_ekle(b,ssh_kopya(s.tampon,a olarak tam32));'
+    assert metin.count(once)==1
+    return metin.replace(once, '''değişken veri: Dizi<dtam8> =ssh_kopya(s.tampon,a olarak tam32);
+        veri[0]=veri[0]^(1 olarak dtam8);
+        ssh_dize_ekle(b,veri);''')
+
+
+def kos(w,derleyici,olcum=False,sabotaj=False):
     w.mkdir(parents=True,exist_ok=True)
     elf=w/'ssh.elf'
-    veri=random.Random(37010).randbytes(49157)
-    derle(derleyici,Path('test/kullanici/ssh.kem'),elf)
+    veri=girdi() if olcum else random.Random(37010).randbytes(49157)
+    sftp=None
+    if sabotaj:
+        sftp=w/'kem_ssh_sftp_sabotaj.kem'
+        metin=Path('runtime/kullanici/x86_64/kem_ssh_sftp.kem').read_text(encoding='utf-8')
+        sftp.write_text(sftp_mutasyon(metin),encoding='utf-8')
+    ulasim=None
+    kaynak=Path('test/kullanici/ssh.kem')
+    if olcum:
+        ulasim=w/'kem_ssh_olcum_ulasim.kem'
+        metin=Path('runtime/kullanici/x86_64/kem_ssh_ulasim.kem').read_text(encoding='utf-8')
+        ulasim.write_text(aktarim(metin),encoding='utf-8')
+        komut_kodu=kaynak.read_text(encoding='utf-8')
+        once='r=ssh_sftp_aktar(&değişken s,al,sis_argv(argv,i+2),sis_argv(argv,i+3));'
+        assert komut_kodu.count(once)==1
+        kaynak=w/kaynak.name
+        kaynak.write_text(komut_kodu.replace(once,'ssh_olcum_baslat(); '+once+' ssh_olcum_goster();'),encoding='utf-8')
+    derle(derleyici,kaynak,elf,ssh_ulasim=ulasim,ssh_sftp=sftp)
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem',
@@ -137,9 +165,20 @@ def kos(w,derleyici):
             on='ssh kopyala'
             yerel='/diskler/usb0p2'
             ozet=hashlib.sha256(veri).hexdigest()
-            aktar(c,p,havuz,s,host,dizin,f'{on} al {hedef} al.bin {yerel}/aldi.bin','SFTP aktarılan bayt: 49157')
+            if olcum:
+                seri_olcum=aktar(c,p,havuz,s,host,dizin,f'{on} gonder {hedef} {yerel}/veri/sftp.bin gonder.bin',
+                           f'SFTP aktarılan bayt: {len(veri)}',parcali=False)
+                gercek=hashlib.sha256((dizin/'gonder.bin').read_bytes()).hexdigest()
+                assert gercek==ozet, ('SFTP SHA-256',gercek,ozet)
+                bildir('x86_64',derleyici,seri_olcum,ozet)
+                c.expected=c.output()
+                c.shutdown()
+                return
+            aktar(c,p,havuz,s,host,dizin,f'{on} al {hedef} al.bin {yerel}/aldi.bin',
+                  'SFTP aktarılan bayt: 49157',yenile=True)
             assert ozet.encode() in komut(c,f'ozet sha256 {yerel}/aldi.bin')
-            aktar(c,p,havuz,s,host,dizin,f'{on} gonder {hedef} {yerel}/veri/sftp.bin gonder.bin','SFTP aktarılan bayt: 49157')
+            aktar(c,p,havuz,s,host,dizin,f'{on} gonder {hedef} {yerel}/veri/sftp.bin gonder.bin',
+                  'SFTP aktarılan bayt: 49157',yenile=True)
             assert hashlib.sha256((dizin/'gonder.bin').read_bytes()).hexdigest()==ozet
             aktar(c,p,havuz,s,host,dizin,f'{on} al {hedef} bos.bin {yerel}/bosaldi.bin','SFTP aktarılan bayt: 0')
             assert hashlib.sha256(b'').hexdigest().encode() in komut(c,f'ozet sha256 {yerel}/bosaldi.bin')
@@ -157,5 +196,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
     p.add_argument('derleyici')
+    p.add_argument('--olcum',action='store_true')
+    p.add_argument('--sabotaj',action='store_true')
     a=p.parse_args()
-    kos(a.dizin.resolve(),a.derleyici)
+    kos(a.dizin.resolve(),a.derleyici,a.olcum,a.sabotaj)

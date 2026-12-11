@@ -1,0 +1,71 @@
+// ARM kâhininde yerel kaynak, sabit boyutlu ve salt okunur bir bayt akışıdır.
+küresel değişken arm_olcum_ofset: tam64=0;
+sabit ARM_OLCUM_BOY: tam64=8388608;
+
+çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 {
+    değişken v: *tam64=(p+i*8) olarak *tam64;
+    ver *v;
+}
+çıplak işlev arm_olcum_koy(p: tam64,i: tam64,deger: tam64) {
+    değişken v: *tam64=(p+i*8) olarak *tam64;
+    *v=deger;
+}
+işlev kag_satir(m: metin) { uart_satir(m); }
+işlev sis_bilgi(yol: metin,p: tam64) -> tam64 {
+    eğer değil bm_esit(yol,"olcum.bin") { ver -2; }
+    arm_olcum_koy(p,0,ARM_OLCUM_BOY);
+    arm_olcum_koy(p,1,0);
+    ver 0;
+}
+işlev sis_ac(yol: metin,kip: tam64) -> tam64 {
+    eğer kip!=0 veya değil bm_esit(yol,"olcum.bin") { ver -2; }
+    güvensiz { arm_olcum_ofset=0; }
+    ver 2;
+}
+işlev sis_oku(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
+    eğer fd!=2 { ver -9; }
+    değişken kalan: tam64=ARM_OLCUM_BOY-arm_olcum_ofset;
+    eğer n>kalan { n=kalan; }
+    değişken i: tam64=0;
+    iken i<n {
+        sis_bayt_koy(p+i,arm_ag_bayt((arm_olcum_ofset+i) olarak tam32));
+        i=i+1;
+    }
+    arm_olcum_ofset=arm_olcum_ofset+n;
+    ver n;
+} }
+işlev sis_dosya_akis(fd: tam64,kip: tam64,boy: tam64) -> tam64 {
+    eğer fd==2 ve kip==1 ve boy==ARM_OLCUM_BOY { ver 0; }
+    ver -9;
+}
+işlev sis_sil(yol: metin) -> tam64 { ver -9; }
+işlev sis_yeniden_adlandir(ilk: metin,son: metin) -> tam64 { ver -9; }
+işlev ssh_fd_yaz(fd: tam64,p: tam64,veri: Dizi<dtam8>) -> mantıksal { ver yanlış; }
+
+işlev ssh_arm_sftp(s: &değişken SshOturum) -> sonuç<tam64,metin> {
+    eşleş ssh_kex_yokla(s,"10.0.2.2",@PORT@,"@PIN@") { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken b: Dizi<dtam8> =ssh_kimlik_istegi("@KULLANICI@","password");
+    dizi_ekle(b,0 olarak dtam8);
+    ssh_dize_ekle(b,ssh_metin("@PAROLA@"));
+    eşleş ssh_yaz(s,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş ssh_kimlik_bekle(s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ssh_olcum_baslat();
+    değişken sonuc: sonuç<tam64,metin> =ssh_sftp_aktar(s,yanlış,"olcum.bin","gonder.bin");
+    ssh_olcum_goster();
+    ver sonuc;
+}
+
+işlev main() -> tam32 {
+    güvensiz { ssh_arm_adres=malloc(4096) olarak tam64; }
+    eğer ssh_arm_ag_hazir() {
+        değişken s: SshOturum=ssh_oturum_bos();
+        değişken sonuc: sonuç<tam64,metin> =ssh_arm_sftp(&değişken s);
+        ssh_kapat(&değişken s);
+        eşleş sonuc {
+            hata(e)=>{uart_satir(e);}
+            tamam(v)=>{uart_satir("ARM SFTP OK");}
+        }
+    } değilse { uart_satir("ARM SSH AĞ KURULAMADI"); }
+    kem_qemu_cik(0);
+    ver 0;
+}

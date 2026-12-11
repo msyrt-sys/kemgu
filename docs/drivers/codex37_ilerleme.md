@@ -101,3 +101,9 @@
 - C ve öz derleyicilerle ARM64 QEMU virtio-net üzerinden aynı iki yerel kâhine bağlandı. Paramiko AES-CTR ve OpenSSH ChaCha20 ile NEWKEYS sonrasındaki şifreli hizmet isteği geçti. Geçersiz Ed25519 sunucu pini de reddedildi.
 - Şifreli hizmet isteğinin adını değiştiren mutasyon iki derleyicide derlendi. İki sunucu da bağlantıyı kapattı ve pozitif işaretler gelmedi.
 - ARM kâhini ortak SSH kodunu ARM TCP motoruna QEMU test imajında bağlıyor. Üretim ARM EL0 kabuğunda SSH komutu ve masaüstü dahil tam parite açık. Bkz. C37-004.
+
+## 16. 8 MiB SFTP ölçümü
+
+- Paramiko'ya 8.388.608 bayt yükleme iki derleyicide hem x86_64 hem ARM64 QEMU konuğunda SHA-256 ile doğrulandı. x86_64 C/öz 0,136/0,074 MiB/sn, ARM64 C/öz 1,431/0,941 MiB/sn. Ölçüm ayrıntıları C37-005'te.
+- SFTP her parça tamamlanınca geçici tahsisleri geri alıyor. Yerel Paramiko, parçalı 49.157 bayt yükleme ve indirmede anahtar yenilemeyi zorladı. İki derleyicide dosya özeti eşleşti.
+- Dört mutasyon kopyası 8 MiB yüklemeyi tamamladı. Her WRITE verisinin düşük biti değiştirilince sunucu dosyasının özeti beklenenden ayrıldı.

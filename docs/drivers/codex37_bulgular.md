@@ -22,3 +22,42 @@ OpenSSH 9.6 kimlik doğrulamadan önce istemciden gelen yeni KEXINIT'e `UNIMPLEM
 ## C37-004. ARM SSH için üretim komut yüzeyi
 
 ARM `kap_dosya_syscall` ve `afd_dagit` UDP FD işlemlerini ve çoklu beklemeyi sunuyor. x86 SSH'nin kullandığı TCP bağlantı, alım, gönderim ve soket seçenekleriyle eşleşen ARM EL0 çağrıları yok. ARM kabuğunun `calistir` yolu betik yürütüyor. QEMU aktarım kapısı ortak SSH kodunu doğrudan ARM TCP motoruna bağladığı için iki kâhinle aynı taşıma şifrelerini ve pin reddini kanıtlıyor. SSH komutu, terminal ve kullanıcıya ait kalıcı dosyalar için önce ARM süreç yükleyicisi ve TCP FD işlemleri gerekiyor. Test imajındaki tohumlar konaktan üretildi ve geçici dizinle silindi.
+
+## C37-005. SFTP parça başına geçici bellek ve aktarım maliyeti
+
+İlk 8 MiB yükleme her iki x86_64 derleyicisinde MAC hatası verdi. C konuğu
+141. alım paketinde doğrusal yığının sonuna kadar 59.280 bayt kaldığını
+bildirdi. Bu, sıradaki 64 KiB bölge bloğuna yetmiyordu. Kalıcı SFTP alım
+tamponu yerinde güncellenip başarılı her READ/WRITE sonrasında geçici
+bölge alanı geri alınınca 8 MiB yüklemenin SHA-256'sı dört koşumda eşleşti.
+Yeniden anahtarlama görülen parçada bölge geri alınmaz. Parçalı 49.157
+bayt sınaması bunu iki yönde ve iki derleyicide zorladı.
+
+| QEMU konuğu | Derleyici | Süre (sn) | MiB/sn | Ağ (sn) | Şifre ve MAC (sn) | Açık tampon kopyası (sn) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| x86_64, TCG | C | 58,86 | 0,136 | 42,38 | 16,46 | 0,00 |
+| x86_64, TCG | Öz | 108,42 | 0,074 | 54,45 | 45,18 | 0,83 |
+| ARM64, KVM | C | 5,59 | 1,431 | 3,44 | 1,97 | 0,00 |
+| ARM64, KVM | Öz | 8,50 | 0,941 | 3,26 | 4,19 | 0,13 |
+
+Ölçüm SFTP oturum açılışından kapanışına kadar 10 ms çözünürlüklü
+konuk saatiyle yapıldı. Ağ süresi soket G/Ç beklemesini içeriyor.
+Şifre süresi şifreleme ve MAC işlemlerini kapsıyor. Sıfır görünen
+kopya süresi saat çözünürlüğünün altında kaldı. x86_64'te ağ
+beklemesi, ARM64 öz derleyicide şifre ve MAC en büyük ölçülen
+bileşen. x86_64 kaynak dosyası FAT32'de, ARM64 test kaynağı bellekte
+üretildi. QEMU hızlandırması ve dosya kaynağı farklı olduğu için
+hızlar donanım kıyası olarak kullanılmamalı.
+
+## C37-006. Öz derleyicide SFTP bölge sayacının 32 bit okunması
+
+Tam x86 SSH derleme biriminde `sftp_bolge_isaretle` içindeki
+`değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;`
+ifadesi C ile `load volatile i32`, öz ile `load volatile %SshTerminal`
+üretti. Öz çıktısında sonraki `store i32` bu SSA değerini kullandı ve
+Clang reddetti. Yalnız iki yapıyı ve bu işlevi içeren kısa probe'da
+iki derleyici de `i32` üretti. Tekrar için ilk 32 bit okuma biçimini
+SSH ELF birimine geri koyup `tests/qemu/surec_elf.py` ile
+`test/kullanici/ssh.kem` kaynağını iki derleyicide derleyin.
+Çözüm süreç ABI'sinin var olan 64 bit `sis_alan` erişimiyle sayaç
+sözcüğünü olduğu gibi kaydedip geri yazıyor.

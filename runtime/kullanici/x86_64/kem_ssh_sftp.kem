@@ -1,7 +1,45 @@
 kullan drivers::ag::ssh_sftp::{ SFTP_PAKET, SFTP_PARCA, SFTP_DOSYA, sftp_sekiz, sftp_paket, sftp_paket_boyu,
     sftp_surum, sftp_durum, sftp_dize, sftp_dosya_boyu };
 
-yapı SftpOturum { oturum: SshKanal; gelen: Dizi<dtam8>; kimlik: tam32; }
+yapı SftpOturum {
+    oturum: SshKanal;
+    gelen: Dizi<dtam8>;
+    gelen_boy: tam32;
+    kimlik: tam32;
+}
+
+// SFTP isteğinin tahsisleri cevap işlendikten sonra ölür. KdlBolge ve
+// KdlBolgeBlok düzeni kem_heap.kem'deki kullanıcı ABI'siyle aynıdır.
+yapı SftpBolgeNoktasi { bolge: tam64; blok: tam64; boy: tam64; sayac_alani: tam64; }
+çıplak işlev sftp_bolge_isaretle() -> SftpBolgeNoktasi {
+    değişken bolge: tam64=kdl_global_bolge_al() olarak tam64;
+    değişken blok: tam64=0;
+    değişken boy: tam64=0;
+    değişken sayac_alani: tam64=0;
+    eğer bolge!=0 {
+        blok=sis_alan(bolge,0);
+        sayac_alani=sis_alan(bolge,1);
+        eğer blok!=0 { boy=sis_alan(blok,2); }
+    }
+    ver SftpBolgeNoktasi {bolge:bolge,blok:blok,boy:boy,sayac_alani:sayac_alani};
+}
+çıplak işlev sftp_bolge_don(n: SftpBolgeNoktasi) {
+    eğer n.bolge==0 { ver; }
+    değişken bas: *tam64=n.bolge olarak *tam64;
+    değişken blok: tam64=*bas;
+    iken blok!=n.blok {
+        değişken sonraki: tam64=sis_alan(blok,0);
+        free(blok olarak *tam8);
+        blok=sonraki;
+    }
+    *bas=n.blok;
+    değişken sayac: *tam64=(n.bolge+8) olarak *tam64;
+    *sayac=n.sayac_alani;
+    eğer n.blok!=0 {
+        değişken boy: *tam64=(n.blok+16) olarak *tam64;
+        *boy=n.boy;
+    }
+}
 
 işlev sftp_kanal_al(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam64) -> sonuç<mantıksal,metin> {
     eşleş ssh_kanal_olay(s,&değişken f.oturum,son) {
@@ -9,10 +47,10 @@ işlev sftp_kanal_al(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam
         tamam(o)=>{
             eğer o.tur==96 veya o.tur==97 { ver hata("SFTP kanalı erken kapandı"); }
             eğer o.tur==94 {
-                eğer dizi_boyut(f.gelen)+dizi_boyut(o.veri)>SFTP_PAKET+SSH_KANAL_PAKET+4 {
+                eğer f.gelen_boy+dizi_boyut(o.veri)>dizi_boyut(f.gelen) {
                     ver hata("SFTP alım tamponu doldu");
                 }
-                için x: o.veri { dizi_ekle(f.gelen,x); }
+                için x: o.veri { f.gelen[f.gelen_boy]=x; f.gelen_boy=f.gelen_boy+1; }
                 ver ssh_kanal_pencere(s,&değişken f.oturum,dizi_boyut(o.veri));
             }
             eğer o.tur==95 ve dizi_boyut(o.veri)>0 {
@@ -25,11 +63,14 @@ işlev sftp_kanal_al(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam
 
 işlev sftp_cevap(s: &değişken SshOturum,f: &değişken SftpOturum,son: tam64) -> sonuç<Dizi<dtam8>,metin> {
     iken sis_tik()<son {
-        değişken n: tam32=sftp_paket_boyu(f.gelen);
+        değişken n: tam32=0;
+        eğer f.gelen_boy>=4 { n=sftp_paket_boyu(f.gelen); }
         eğer n<0 { ver hata("SFTP paket uzunluğu geçersiz"); }
-        eğer n>0 ve dizi_boyut(f.gelen)>=n {
+        eğer n>0 ve f.gelen_boy>=n {
             değişken yanit: Dizi<dtam8> =ssh_aralik(f.gelen,4,n-4);
-            f.gelen=ssh_aralik(f.gelen,n,dizi_boyut(f.gelen)-n);
+            f.gelen_boy=f.gelen_boy-n;
+            değişken i: tam32=0;
+            iken i<f.gelen_boy { f.gelen[i]=f.gelen[i+n]; i=i+1; }
             ver tamam(yanit);
         }
         eşleş sftp_kanal_al(s,f,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -99,6 +140,8 @@ işlev sftp_indir_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
     eğer sis_dosya_akis(fd,2,boy)<0 { ver hata("SFTP yerel yazma akışı açılamadı"); }
     değişken i: tam64=0;
     iken i<=boy {
+        değişken nokta: SftpBolgeNoktasi=sftp_bolge_isaretle();
+        değişken nesil: tam64=s.kex_nesli;
         değişken n: tam32=SFTP_PARCA;
         eğer boy-i<(n olarak tam64) { n=(boy-i) olarak tam32; }
         eğer n==0 { n=1; } // STAT boyutundan sonra gerçek EOF da doğrulanır.
@@ -121,6 +164,8 @@ işlev sftp_indir_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
                 }
             }
         }
+        // Kanal tamponu yerinde güncellenir. Yeni oturum anahtarları daha uzun yaşar.
+        eğer nesil==s.kex_nesli { sftp_bolge_don(nokta); }
     }
     ver hata("SFTP dosya boyutu uyuşmuyor");
 }
@@ -167,6 +212,8 @@ işlev sftp_indir(s: &değişken SshOturum,f: &değişken SftpOturum,uzak: metin
 işlev sftp_yukle_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Dizi<dtam8>,fd: tam64,boy: tam64) -> sonuç<tam64,metin> {
     değişken i: tam64=0;
     iken i<boy {
+        değişken nokta: SftpBolgeNoktasi=sftp_bolge_isaretle();
+        değişken nesil: tam64=s.kex_nesli;
         değişken n: tam64=boy-i;
         eğer n>4096 { n=4096; }
         değişken a: tam64=sis_oku(fd,s.tampon,n);
@@ -178,6 +225,7 @@ işlev sftp_yukle_akis(s: &değişken SshOturum,f: &değişken SftpOturum,h: Diz
             tamam(v)=>{ eğer sftp_durum(v)!=0 { ver hata(sftp_bildir(v)); } }
         }
         i=i+a;
+        eğer nesil==s.kex_nesli { sftp_bolge_don(nokta); }
     }
     ver tamam(i);
 }
@@ -210,7 +258,8 @@ işlev ssh_sftp_aktar(s: &değişken SshOturum,al: mantıksal,kaynak: metin,hede
         hata(e)=>{ver hata(e);}
         tamam(k)=>{
             değişken bos: Dizi<dtam8> =[];
-            değişken f: SftpOturum=SftpOturum {oturum:k,gelen:bos,kimlik:0};
+            değişken alan: Dizi<dtam8> =ssh_bayt::bayt_sifir(SFTP_PAKET+SSH_KANAL_PAKET+4);
+            değişken f: SftpOturum=SftpOturum {oturum:k,gelen:alan,gelen_boy:0,kimlik:0};
             eşleş ssh_kanal_istek(s,&değişken f.oturum,"subsystem",sftp_yol_govdesi("sftp"),doğru) {
                 hata(e)=>{ver hata(e);} tamam(v)=>{}
             }
