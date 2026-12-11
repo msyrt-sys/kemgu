@@ -45,7 +45,8 @@ calistir_bm_x86_cok_surec	512	2
 calistir_bm_x86_cok_surec_arka	512	2
 calistir_bm_x86_cok_surec_cocuk	512	2
 calistir_bm_x86_cok_surec_hesap	512	2
-calistir_bm_x86_disk	512	2
+# İki derleyici aynı anda üçer kesinti konuğu açabilir.
+calistir_bm_x86_disk	384	6
 calistir_bm_x86_disk_hata	512	2
 calistir_bm_x86_donanim	512	2
 calistir_bm_x86_dosyalar	512	2

@@ -86,8 +86,8 @@ hızlandırıcı seçiminde TCG'yi zorlar. Qtest ve sabit TCG CPU matrisleri
 kendi aygıt kâhinlerini korur.
 `KOSUCU_X86_TCG=1` yalnız koşucudaki x86 konuklarını TCG ile çalıştırır.
 Spark, ARM kapılarında kendi hızlandırıcı seçimini kullanır.
-Dalga 40'ın WSL2 tabanında kırmızıya düşen TCP, ağ sağlamlığı, MSI ve
-SMP kapı grupları Spark'a atanır. Bu seçim için konak çekirdek sürümü
+Dalga 40'ın WSL2 ölçümlerinde kırmızıya düşen TCP, ağ sağlamlığı, disk,
+MSI ve SMP kapı grupları Spark'a atanır. Bu seçim için konak çekirdek sürümü
 koşum başında sorgulanır.
 
 Koşucuya Git HEAD ve kirli çalışma ağacı farkı taşınır. Sonuç dizini

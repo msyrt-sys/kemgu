@@ -80,3 +80,8 @@ Altı tek kapı tekrarı kırmızıyla bitti. Bölünmüş ara takım
 Spark tarafı 7 dk 51 sn'de rc=0 verdi. x86 işçisi 12 iş ve 8.694 MiB
 konuk havuzu bildirdi. Spark tarafı tamamlandıktan sonra üçüncü yerel
 taban tekrarına ayrı ağaçta başlandı.
+
+Bölünmüş deneme 24 dk 55 sn'de rc=2 ile bitti. Tek kırmızı kapı
+`calistir_bm_x86_disk`. WSL2/KVM'de hedeflenen yazı 79'dan sonra
+konuk, QEMU durdurulmadan önce yazıyı bitirdi. Disk grubu Spark'a
+alındı. Tek kapı tekrarları ve yeni bölünmüş ara takım sırada.
