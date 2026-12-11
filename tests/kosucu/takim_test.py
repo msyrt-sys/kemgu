@@ -23,7 +23,8 @@ class TakimTest(unittest.TestCase):
         self.assertEqual(siniflar["calistir_codegen_bootstrap"], "derleyici")
         self.assertEqual(siniflar["calistir_parser_diff"], "derleyici")
         self.assertEqual(siniflar["calistir_lean_tam"], "diger")
-        self.assertIn("calistir_uart_merhaba_bare_metal", yerel.kapsam)
+        self.assertIn("calistir_uart_merhaba_bare_metal", yerel.onbellekli)
+        self.assertNotIn("calistir_uart_merhaba_bare_metal", yerel.tarifli)
 
     def test_es_zamanli_ve_kirmizi(self):
         def parca(ad, kapi):

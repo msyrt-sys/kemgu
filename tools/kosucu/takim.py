@@ -2,7 +2,7 @@
 """GNU make tam takımını iki süreçte koşturur ve kapı sonuçlarını birleştirir."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ from tempfile import mkdtemp
 from time import monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
-from make_tarifleri import make_programi, tarifleri_oku
+from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
@@ -35,6 +35,7 @@ class Parca:
     hedefler: tuple
     kapsam: set
     tarifli: set
+    onbellekli: set = field(default_factory=set)
 
 
 def planla(tarifler, siniflar, bol):
@@ -42,7 +43,7 @@ def planla(tarifler, siniflar, bol):
     if not bol:
         secimler = [("yerel", sirali)]
     else:
-        yerel = tuple(k for k in sirali if siniflar[k] != "x86-qemu")
+        yerel = tuple(k for k in sirali if siniflar.get(k) != "x86-qemu")
         # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
         yerel_agac = agac(tarifler, yerel)
         uzak = tuple(k for k in sirali if k not in yerel_agac)
@@ -54,10 +55,13 @@ def planla(tarifler, siniflar, bol):
         if tekrar := gorulen & kapsam:
             raise ValueError(f"kapılar iki tarafa birden atanmış: {sorted(tekrar)}")
         gorulen.update(kapsam)
-        tarifli = {k for k in kapsam if tarifler[k].komut}
+        # Dosya ürünleri sıcaksa onların tarifindeki alt-make çağrısı gerekmez.
+        dogrudan = set().union(*(onkosul_agaci(tarifler, h) for h in hedefler))
+        onbellekli = kapsam - dogrudan
+        tarifli = {k for k in kapsam & dogrudan if tarifler[k].komut}
         if "calistir_lexer_test" in kapsam:  # gerçek tarif geçmişteki 'test' hedefinde
             tarifli.add("calistir_lexer_test")
-        parcalar.append(Parca(ad, hedefler, kapsam, tarifli))
+        parcalar.append(Parca(ad, hedefler, kapsam, tarifli, onbellekli))
     if gorulen != siniflar.keys():
         raise ValueError(f"kapı kümesi değişti: {sorted(gorulen ^ siniflar.keys())}")
     return parcalar
@@ -135,7 +139,8 @@ def birlestir(cikti, parcalar, siniflar):
                     hizlar.add(f"{mimari}/{hiz}")
             sure = sureler.get(ad, 0.0)
             kod = kodlar.get(ad, 0)
-            durum = "eksik" if ad in eksik else str(kod) if ad in sureler else "şemsiye"
+            durum = str(kod) if ad in sureler else (
+                "eksik" if ad in eksik else "önbellek" if ad in parca.onbellekli else "şemsiye")
             ozet.append(f"{ad}\t{siniflar[ad]}\t{parca.ad}\t{','.join(sorted(hizlar)) or '-'}\t{sure:.6f}\t{durum}")
             basarisiz |= bool(kod)
         print(f"{parca.ad}: {len(parca.kapsam)} kapı, rc={sonuc['kod']}, "

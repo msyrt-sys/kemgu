@@ -39,3 +39,12 @@ elde tutulduğunu doğruladı.
 işleyicisine verdi. Varsayılan TCG seçeneği ilk öğe olarak eklendi ve
 Python `-accel` adlı ikiliyi açmaya çalıştı. Seçenek işlemesi artık
 program adından sonraki dilimi alıyor.
+
+## C38-006 — Soğuk ve sıcak ağaçta UART hazırlık tarifi
+
+Tabanın soğuk ağacında `build/kernel.elf` hazırlanırken
+`calistir_uart_merhaba_bare_metal` alt-make tarifi zamanlandı. İlk ara
+koşumda ELF, bölüm 2'nin ARM QEMU duman testinden zaten hazırdı.
+Sıcak ve soğuk ağaçta kapı planı aynı. Zaman satırı, ELF yeniden
+derlenirse oluşuyor. Birleşik rapor bu hazırlık tarifini sıcak ağaçta
+`önbellek` olarak gösteriyor. ARM QEMU duman kapısı her iki durumda koşuyor.
