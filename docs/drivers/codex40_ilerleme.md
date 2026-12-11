@@ -75,3 +75,8 @@ Komutlar ve sonuçlar `build/codex40-ara3/` altında tutuluyor.
 tabanında kırmızı görülen sekiz kapı grubu Spark'a atandı. Gerçek
 kaynak ölçümü ve yeşil yerel geçmişle yeni plan 193 Spark ve 59 koşucu
 kapısı içeriyor. WSL2 süzgecini kaldıran mutasyon yerleşim kapısını kırdı.
+Altı tek kapı tekrarı kırmızıyla bitti. Bölünmüş ara takım
+`11f065ff` kaynağı ve WSL2 yerleşim süzgeciyle başladı.
+Spark tarafı 7 dk 51 sn'de rc=0 verdi. x86 işçisi 12 iş ve 8.694 MiB
+konuk havuzu bildirdi. Spark tarafı tamamlandıktan sonra üçüncü yerel
+taban tekrarına ayrı ağaçta başlandı.

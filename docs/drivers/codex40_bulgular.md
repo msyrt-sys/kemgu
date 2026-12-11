@@ -29,6 +29,9 @@ Spark `-j10` koşumunun CPU doluluğu %88,9 ve boş CPU eşdeğeri 3 dk 31 sn
 oldu. 252 kapının 240'ı geçti, 10'u şemsiye, 2'si kırmızı. Ölçümü eksik
 tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
 
+İkinci yerel taban 28 dk 33 sn'de rc=0 verdi. CPU doluluğu %84,4,
+en uzun kapı `calistir_arm_smp` 23 dk 51 sn. Üçüncü yerel örnek bekliyor.
+
 - `calistir_arm_smp` 30 dk 11 sn sürdü. Yeniden ölçümde dört konuk değeri
   64,4–72,2 Hz aralığında kaldı. Kâhin bandı 75–125 Hz.
 - `calistir_bm_x86_acilis_suresi` 21 dk 50 sn sürdü. Aynı kapının ilk
@@ -65,6 +68,8 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
   KVM ile 65,001 sn, TCG ile 65,028 sn ilerleme görmedi. Hızlandırıcı
   seçimi iki koşumun QEMU kayıtlarında doğrulandı. Tabanında kırmızı
   görülen kapı grupları WSL2'den Spark'a yönlendirilir.
+- Altı tek kapı tekrarının tamamı kırmızı. KVM koşumlarının medyan
+  duvar süresi 102,68 sn, TCG koşumlarının medyanı 103,94 sn.
 
 ## Bölüm 3 yerel kontrolü
 
