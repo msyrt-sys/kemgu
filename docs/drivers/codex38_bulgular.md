@@ -55,3 +55,13 @@ derlenirse oluşuyor. Birleşik rapor bu hazırlık tarifini sıcak ağaçta
 dizininde 112 baytlık soket yolu denetimine takıldı. UEFI kâhini soketi
 QEMU ile istemcinin ortak çalışma dizinine göre adlandırıyor ve bu gerçek
 yolun uzunluğunu ölçüyor. Donanım kâhini ve QEMU süre eşikleri korunuyor.
+
+## C38-008 — G50 ve G56 ölçüm koşulları
+
+G56 kâhini USB klavye çıkarıldıktan sonra PS/2 giriş yolunu ve konuk
+IRQ halkasını gözlüyor. G50 pcap kaydı QEMU kapanışından sonra okunuyor.
+İkinci tekil turun C derleyicisi ölçümünde konuk yeniden iletim sayısı
+146, pcap tekrar sayısı 144 çıktı. İki yönün SHA-256 ve tüm bayt kapsaması
+geçti. Mevcut test iki farklı gözlem sayacını raporluyor ve pcap'te
+gerçek yeniden iletim olmasını denetliyor. Yeni kod sayım toleransı
+getirmiyor. İki kâhinde mevcut bekleme tavanları korunuyor.

@@ -10,11 +10,16 @@ from dalga12_kahin import boot, wait_for
 from pcap_oku import cerceve_oku, pcap_kayitlari
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+from yuklu_kahin import x86_kos
 
 
 # Konuğun TCP RTO geri çekilme tavanı 60 saniye. Kâhinin ilerleme
 # saati, yeniden iletim ve ACK için bu tam aralığı ölçer.
 TCP_DURAKLAMA_SINIRI = 65.0
+
+
+class AktarimDurdu(AssertionError):
+    """Bayt doğruluğu denetiminden bağımsız, sınır içinde ilerleme olmadı."""
 
 
 def aktar(es,adet,sure_siniri):
@@ -74,7 +79,7 @@ def aktar(es,adet,sure_siniri):
     while not fin:
         simdi=time.monotonic()
         if simdi-zaman>sure_siniri or simdi-son_ilerleme>TCP_DURAKLAMA_SINIRI:
-            raise AssertionError(f'TCP aktarımı durdu: konuktan={al}, konuğa={onay}, tel={yolla}, süre={simdi-zaman:.3f}')
+            raise AktarimDurdu(f'TCP aktarımı durdu: konuktan={al}, konuğa={onay}, tel={yolla}, süre={simdi-zaman:.3f}')
         if al==adet:
             for _ in range(2):
                 n=min(1200,adet-yolla,onay+8400-yolla)
@@ -160,4 +165,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin',type=Path)
     parser.add_argument('--kisa',action='store_true')
-    a=parser.parse_args(); kos(a.dizin.resolve(),a.kisa)
+    a=parser.parse_args()
+    x86_kos(a.dizin.resolve(), lambda w: kos(w, a.kisa), lambda h: isinstance(h, AktarimDurdu))

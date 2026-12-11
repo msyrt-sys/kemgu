@@ -4,6 +4,19 @@ import subprocess
 import time
 
 
+class BeklemeAsimi(AssertionError):
+    def __init__(self, ad, sure, kod, son_durum):
+        self.ad = ad
+        self.kod = kod
+        self.sure = sure
+        self.son_durum = son_durum
+        super().__init__(f'{ad}: {sure:g} sn sınırı, süreç rc={kod}, son durum={son_durum}')
+
+    def __reduce__(self):
+        # Paralel UEFI kâhinleri hatayı ProcessPoolExecutor üzerinden geri taşır.
+        return type(self), (self.ad, self.sure, self.kod, self.son_durum)
+
+
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None):
     son = time.monotonic() + sure
     while True:
@@ -16,7 +29,7 @@ def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None):
             ozet = repr(durum)
             if len(ozet) > 1200:
                 ozet = ozet[:160] + ' … ' + ozet[-1024:]
-            raise AssertionError(f'{ad}: {sure:g} sn sınırı, süreç rc={rc}, son durum={ozet}')
+            raise BeklemeAsimi(ad, sure, rc, ozet)
         time.sleep(min(aralik, kalan))
 
 
