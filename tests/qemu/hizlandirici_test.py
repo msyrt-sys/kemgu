@@ -33,6 +33,13 @@ class HizlandiriciTest(unittest.TestCase):
         with patch.dict(h.os.environ, {"KEMGU_HIZLANDIRICI": "tcg"}):
             self.assertEqual(self.sec("x86_64", "x86_64", True), "tcg")
 
+    def test_esik(self):
+        with patch.object(h, "sec", return_value="tcg"):
+            self.assertEqual(h.esik("x86_64", 650, kvm=640), ("tcg", 650))
+        with patch.object(h, "sec", return_value="kvm"):
+            self.assertEqual(h.esik("x86_64", 650, kvm=640), ("kvm", 640))
+            self.assertEqual(h.esik("x86_64", 650), ("kvm", 650))
+
     def test_secenekler_ve_sabit_matriks(self):
         def sec(_konuk, istek):
             return "tcg" if istek == "tcg" else "kvm"

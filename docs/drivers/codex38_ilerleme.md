@@ -18,3 +18,10 @@ ARM KVM ve x86 TCG seçimini doğruladı. Birim testinde iki yerli mimari,
 Mutasyonlarda mimari karşılaştırması, aygıt erişimi ve TCG zorlaması ayrı
 ayrı kaldırıldı. Her değişiklik beklenen testi rc=1 ile kırdı. Tam takımın
 taban karşılaştırması 15. bölümün doğrulamasına bağlı.
+
+## 3 — Zaman eşiği seçimi
+
+Açılış kâhini seçtiği hızlandırıcıyı ve uyguladığı eşiği bildiriyor. x86 KVM
+ölçümü bulunmadığından iki kipte 650 ms. Zaman kâhinlerinin envanteri
+C38-003'te. `calistir_acilis_karar` ve 4 birim testi geçti. TCG yolunda KVM
+eşiğinin uygulanması mutasyonu `test_esik` ile rc=1 verdi.

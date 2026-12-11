@@ -24,6 +24,12 @@ def sec(konuk, istek="auto", *, uname=platform.uname, kvm="/dev/kvm", access=os.
     return "kvm" if uygun else "tcg"
 
 
+def esik(konuk, tcg, *, kvm=None):
+    """Ölçülmüş bir KVM eşiği varsa kullan, aksi halde mevcut eşiği koru."""
+    hiz = sec(konuk)
+    return hiz, kvm if hiz == "kvm" and kvm is not None else tcg
+
+
 def deger(secenekler, *adlar):
     return next((deger for ad, deger in zip(secenekler, secenekler[1:]) if ad in adlar), None)
 
