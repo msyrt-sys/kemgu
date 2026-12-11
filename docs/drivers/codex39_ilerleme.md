@@ -159,3 +159,12 @@ altında. ChaCha20-Poly1305 çekirdeği açık genişlikli dönüşlerle ayrıld
 
 Tam takıma bağlı TLS duman testinde şifreli kaydın iç türü mutasyonda
 değiştirildi. Her iki derleyicide de ilk AES kayıt vektörü çıkış 6 verdi.
+
+`make -k -j10 --output-sync=target test_tumu_olcum` aynı `b0e9715c`
+commit'i üzerinde ardışık iki kez geçti. İlk koşum 27 dk 41 sn, ikinci
+koşum 22 dk 51 sn sürdü. İki koşumun da sonucu 240/240, çıkış 0 ve
+sıfır geçici dizin. Günlükler `build/dalga39_teslim_{1,2}.log`, raporlar
+`build/dalga39_teslim_{1,2}.rapor.txt`.
+
+Dalga kapılarının geçici kaynak değişiklikleri ve gözlenen ayrımlar
+[mutasyon envanterinde](codex39_mutasyon.md) yer alır.
