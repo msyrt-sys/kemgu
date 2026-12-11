@@ -392,3 +392,15 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Başlıktaki CRC32'nin bir biti değişince iki seri alıcı eski hedefi
   korudu ve hata verdi. Kayıtlar `build/dalga36/ek3-son-*.log`,
   `ek3-sab-*.log` ve `ek3-kapi.log`.
+
+## Ek havuz sonrası tam takım
+
+- `95922647` kaynak ağacında `make -k -j10 --output-sync=target
+  test_tumu_olcum` 19 dk 51 sn, 240 ölçülen kapı, `rc=0` ve sıfır
+  geçici dizin verdi. Öz derleyici kabuk belleği `--llvm` 226.756 KiB
+  ve `--check` 104.420 KiB. T045 geçti. `calistir_bm_x86_belge15`
+  davranış kapısı geçti, süre raporu 160,367 sn / 142 sn uyarısı verdi.
+- Günlük `build/dalga36/son-takim.log`, zaman çizelgesi
+  `build/dalga36/son-takim-zaman.tsv`, rapor
+  `build/dalga36/son-takim-rapor.txt`. Sürücü ve lint kapıları,
+  kapsam haritaları ve son kılavuz QEMU turu da geçti.
