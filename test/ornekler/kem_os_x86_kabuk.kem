@@ -3,6 +3,7 @@ kullan drivers::ekran::istem::{ istem_bicim };
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::disk::guid::{ guid_coz, guid_bicimle };
 kullan drivers::usb::cdc_ecm::{ ecm_baglanti };
+kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
@@ -3060,7 +3061,7 @@ işlev ag_ecm_al() {
         bh_olaylar(); değişken r: tam64=be_kayit+128;
         eğer kem_mmio_oku64(r)==2 {
             değişken p: tam64=kem_mmio_oku64(r+32);
-            eğer kem_mmio_oku64(r+40)>=8 {
+            eğer değil be_rndis ve kem_mmio_oku64(r+40)>=8 {
                 değişken v: tam32=ecm_baglanti(kem_fiz_oku8(p) olarak tam32,kem_fiz_oku8(p+1) olarak tam32,
                     vblk_o16(p+2) olarak tam32,vblk_o16(p+4) olarak tam32,vblk_o16(p+6) olarak tam32,ag_ecm_denetim,ag_ecm_veri);
                 eğer v>=0 ve be_bagli!=(v olarak tam64) { be_bagli=v olarak tam64; ag_ecm_adres(v!=0); }
@@ -3070,10 +3071,21 @@ işlev ag_ecm_al() {
         r=be_kayit+64; değişken i: tam32=0;
         iken i<16 ve kem_mmio_oku64(r)==2 {
             değişken n: tam64=kem_mmio_oku64(r+40);
+            değişken p: tam64=kem_mmio_oku64(r+32);
+            eğer be_rndis {
+                eğer n>=RNDIS_PAKET_BASLIK olarak tam64 {
+                    değişken ofs: tam64=kem_mmio_oku32(p+8);
+                    değişken veri: tam64=kem_mmio_oku32(p+12);
+                    eğer rndis_paket_aralik(kem_mmio_oku32(p),kem_mmio_oku32(p+4),ofs,veri,n) {
+                        p=p+8+ofs; n=veri;
+                    } değilse { n=0; }
+                } değilse { n=0; }
+            }
             eğer n>=14 ve n<=1518 {
-                memcpy((ag_dma+40960) olarak *tam8,kem_mmio_oku64(r+32) olarak *tam8,n);
-                be_iste(r,1536); ag_son_boy=n olarak tam32; ag_rx_sayi=ag_rx_sayi+1; ag_rx_bayt=ag_rx_bayt+n; ag_l3_girdi(ag_dma+40960,n olarak tam32);
-            } değilse { be_iste(r,1536); ag_atilan=ag_atilan+1; }
+                memcpy((ag_dma+40960) olarak *tam8,p olarak *tam8,n);
+                be_iste(r,be_alim_boy); ag_son_boy=n olarak tam32; ag_rx_sayi=ag_rx_sayi+1; ag_rx_bayt=ag_rx_bayt+n;
+                ag_l3_girdi(ag_dma+40960,n olarak tam32);
+            } değilse { be_iste(r,be_alim_boy); ag_atilan=ag_atilan+1; }
             bh_olaylar(); i=i+1;
         }
     }
@@ -3084,8 +3096,17 @@ işlev ag_ecm_gonder(adres: tam64,boy: tam32) -> tam32 {
         değişken son: tam64=ag_us()+2000;
         iken kem_mmio_oku64(r)==1 ve ag_us()<son { bh_olaylar(); }
         eğer kem_mmio_oku64(r)==1 { ver -11; } eğer kem_mmio_oku64(r)<0 { ver -5; }
-        memcpy(kem_mmio_oku64(r+32) olarak *tam8,adres olarak *tam8,boy olarak tam64);
-        be_zlp=(boy%be_paket)==0; be_iste(r,boy olarak tam64);
+        değişken hedef: tam64=kem_mmio_oku64(r+32);
+        değişken toplam: tam32=boy;
+        eğer be_rndis {
+            toplam=boy+RNDIS_PAKET_BASLIK;
+            memset(hedef olarak *tam8,0,RNDIS_PAKET_BASLIK olarak tam64);
+            kem_mmio_yaz32(hedef,1); kem_mmio_yaz32(hedef+4,toplam olarak tam64);
+            kem_mmio_yaz32(hedef+8,(RNDIS_PAKET_BASLIK-8) olarak tam64); kem_mmio_yaz32(hedef+12,boy olarak tam64);
+            hedef=hedef+(RNDIS_PAKET_BASLIK olarak tam64);
+        }
+        memcpy(hedef olarak *tam8,adres olarak *tam8,boy olarak tam64);
+        be_zlp=(toplam%be_paket)==0; be_iste(r,toplam olarak tam64);
         ag_tx_sayi=ag_tx_sayi+1; ag_tx_bayt=ag_tx_bayt+(boy olarak tam64); ver 0;
     }
 }
@@ -4829,7 +4850,9 @@ işlev ag_satir() -> metin {
     güvensiz {
         değişken ar: AgArayuz = ag_durumu(yanlış);
         değişken link: tam64 = 0; eğer ar.bagli { link=1; }
-        değişken s: metin = metin_birlestir(metin_birlestir("NIC ",ag_model_adi(ar.model)),metin_birlestir(" ",ag_mac_metin(ar.mac)));
+        değişken ad: metin=ag_model_adi(ar.model);
+        eğer ar.model==6 ve be_rndis { ad="rndis"; }
+        değişken s: metin = metin_birlestir(metin_birlestir("NIC ",ad),metin_birlestir(" ",ag_mac_metin(ar.mac)));
         s=kd_tamsayi(metin_birlestir(s," link"),link);
         s=kd_tamsayi(metin_birlestir(s," rx"),ar.rx);
         s=kd_tamsayi(metin_birlestir(s," tx"),ar.tx);

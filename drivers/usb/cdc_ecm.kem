@@ -3,43 +3,52 @@ kullan drivers::ortak::bayt::{ oku_u8, oku_le16 };
 kullan drivers::usb::tanim::{ UsbYapilandirma, UsbUc };
 
 genel yapı CdcEcm {
-    genel denetim: tam32; genel veri: tam32; genel alternatif: tam32; genel mac_no: tam32; cerceve: tam32;
+    genel rndis: mantıksal; genel denetim: tam32; genel veri: tam32; genel alternatif: tam32; genel mac_no: tam32; cerceve: tam32;
     genel bildirim: tam32; genel giris: tam32; genel cikis: tam32; genel paket: tam32; genel mac: tam64;
 }
 genel işlev ecm_bos() -> CdcEcm {
-    ver CdcEcm {denetim:-1,veri:-1,alternatif:-1,mac_no:0,cerceve:0,bildirim:0,giris:0,cikis:0,paket:0,mac:0};
+    ver CdcEcm {rndis:yanlış,denetim:-1,veri:-1,alternatif:-1,mac_no:0,cerceve:0,bildirim:0,giris:0,cikis:0,paket:0,mac:0};
 }
 genel işlev ecm_coz(b: Dizi<dtam8>, y: UsbYapilandirma) -> sonuç<CdcEcm,metin> {
     değişken s: CdcEcm = ecm_bos();
     için a: y.arayuzlar {
-        eğer a.sinif==2 ve a.alt_sinif==6 ve a.protokol==0 ve a.alternatif==0 {
-            eğer s.denetim>=0 { ver hata("CDC ECM birden fazla denetim arayuzu"); }
-            s.denetim=a.no;
+        eğer a.alternatif==0 {
+            değişken klasik: mantıksal = a.sinif==2 ve a.alt_sinif==6 ve a.protokol==0;
+            değişken rndis: mantıksal = (a.sinif==224 ve a.alt_sinif==1 ve a.protokol==3) veya
+                (a.sinif==2 ve a.alt_sinif==2 ve a.protokol==255);
+            eğer klasik veya rndis {
+                eğer s.denetim>=0 { ver hata("USB Ethernet birden fazla denetim arayuzu"); }
+                s.denetim=a.no; s.rndis=rndis;
+            }
         }
     }
     eğer s.denetim<0 { ver tamam(s); }
     değişken i: tam32 = 9; değişken secili: mantıksal = yanlış;
     iken i<dizi_boyut(b) {
-        eğer dizi_boyut(b)-i<2 { ver hata("CDC ECM kisa tanim"); }
+        eğer dizi_boyut(b)-i<2 { ver hata("USB Ethernet kisa tanim"); }
         değişken n: tam32 = oku_u8(b,i); değişken tur: tam32 = oku_u8(b,i+1);
-        eğer n<2 veya n>dizi_boyut(b)-i { ver hata("CDC ECM tanim boyu"); }
+        eğer n<2 veya n>dizi_boyut(b)-i { ver hata("USB Ethernet tanim boyu"); }
         eğer tur==4 {
-            eğer n<9 { ver hata("CDC ECM arayuz boyu"); }
+            eğer n<9 { ver hata("USB Ethernet arayuz boyu"); }
             secili=oku_u8(b,i+2)==s.denetim ve oku_u8(b,i+3)==0;
         } değilse eğer secili ve tur==36 {
-            eğer n<3 { ver hata("CDC ECM sinif tanimi"); }
+            eğer n<3 { ver hata("USB Ethernet sinif tanimi"); }
             değişken alt: tam32 = oku_u8(b,i+2);
             eğer alt==6 {
-                eğer n!=5 veya oku_u8(b,i+3)!=s.denetim veya s.veri>=0 { ver hata("CDC ECM Union"); }
+                eğer n!=5 veya oku_u8(b,i+3)!=s.denetim veya s.veri>=0 { ver hata("USB Ethernet Union"); }
                 s.veri=oku_u8(b,i+4);
-            } değilse eğer alt==15 {
+            } değilse eğer alt==15 ve değil s.rndis {
                 eğer n!=13 veya s.mac_no!=0 { ver hata("CDC ECM Ethernet tanimi"); }
                 s.mac_no=oku_u8(b,i+3); s.cerceve=oku_le16(b,i+8);
             }
         }
         i=i+n;
     }
-    eğer s.veri<0 veya s.veri==s.denetim veya s.mac_no==0 veya s.cerceve<1514 { ver hata("CDC ECM Ethernet alanlari"); }
+    // Union içermeyen RNDIS eşinde tek veri arayüzü denetimi izler.
+    eğer s.rndis ve s.veri<0 { s.veri=s.denetim+1; }
+    eğer s.veri<0 veya s.veri==s.denetim veya (değil s.rndis ve (s.mac_no==0 veya s.cerceve<1514)) {
+        ver hata("USB Ethernet alanlari");
+    }
     için a: y.arayuzlar {
         eğer a.no==s.veri ve a.sinif==10 ve a.uc_sayisi==2 ve s.alternatif<0 { s.alternatif=a.alternatif; }
     }
@@ -50,7 +59,7 @@ genel işlev ecm_coz(b: Dizi<dtam8>, y: UsbYapilandirma) -> sonuç<CdcEcm,metin>
             eğer (u.adres&128)!=0 { s.giris=u.adres; } değilse { s.cikis=u.adres; s.paket=u.paket_bayt; }
         }
     }
-    eğer s.giris==0 veya s.cikis==0 veya s.bildirim==0 veya s.giris==s.bildirim { ver hata("CDC ECM uc takimi"); }
+    eğer s.giris==0 veya s.cikis==0 veya s.bildirim==0 veya s.giris==s.bildirim veya s.paket==0 { ver hata("USB Ethernet uc takimi"); }
     ver tamam(s);
 }
 genel işlev ecm_uc_sec(s: CdcEcm,u: UsbUc) -> mantıksal {

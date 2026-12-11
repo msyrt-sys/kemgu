@@ -138,6 +138,16 @@ calistir_dalga36_tus:
 _calistir_dalga36_tus: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/ekran/dalga36_terminal_harness.sh dalga36_tus_kahin
 
+.PHONY: calistir_dalga36_rndis _calistir_dalga36_rndis
+calistir_dalga36_rndis:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_rndis
+
+_calistir_dalga36_rndis: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/cdc_ncm_test.kem tests/drivers/usb/cdc_ecm_test.kem
+	@for d in kemgu codegen; do \
+	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/usb/dalga36_rndis_qemu.py build/dalga36/rndis-$$d build/$$d || exit $$?; \
+	done
+
 .PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto calistir_dalga36_sha512 _calistir_dalga36_sha512 \
 	calistir_dalga36_egri _calistir_dalga36_egri calistir_dalga36_egri_arm _calistir_dalga36_egri_arm \
 	calistir_dalga36_rastgele _calistir_dalga36_rastgele calistir_dalga36_arm _calistir_dalga36_arm

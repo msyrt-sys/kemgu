@@ -11,6 +11,7 @@ kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbY
 
 kullan drivers::usb::hub::{ UsbHub, hub_tanim, hub_tanim_iste, hub_rota };
 
+kullan drivers::usb::rndis::{ rndis_baslat, rndis_basladi, rndis_mac_sor, rndis_mac_al, rndis_suzgec_kur, rndis_suzgec_kuruldu };
 kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_bos, ecm_coz, ecm_uc_sec, ecm_mac_coz };
 
 genel yapı XhciAygit {
@@ -20,7 +21,7 @@ genel yapı XhciAygit {
     genel rota: tam32; genel derinlik: tam32; genel ust: tam32; genel alt: tam32; tt: tam32; tt_port: tam32; genel hub: UsbHub;
      genel yuva: tam32; genel port: tam32; genel hiz: tam32; genel dma: tam64; genel kimlik: UsbAygit; genel yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; genel in_kullanilan: tam64; }
 genel yapı XhciDurum {
-    genel ecm: CdcEcm; secilen_yapi: Dizi<dtam8>; genel ecm_secildi: mantıksal; genel yapi_no: tam32; genel tek_port: mantıksal;
+    genel ecm: CdcEcm; secilen_yapi: Dizi<dtam8>; genel ecm_secildi: mantıksal; genel rndis_oncelik: mantıksal; genel yapi_no: tam32; genel tek_port: mantıksal;
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
     genel dma: tam64; bar_boy: tam64; genel devredildi: mantıksal; genel c: XhciYetenek; genel evre: tam32; bekleme: tam32; sinir: tam32;
     genel kuyruk: Dizi<GcIstek>; genel q: tam32; cap: Dizi<dtam8>; cap_no: tam32;
@@ -39,7 +40,7 @@ genel işlev xhci_yeni(dma: tam64, bar_boy: tam64) -> sonuç<XhciDurum,metin> {
     değişken c: XhciYetenek = XhciYetenek { caplength: 0, surum: 0, yuva_sayisi: 0, kesme_sayisi: 0, port_sayisi: 0, adres64: yanlış, baglam_boy: 32, dboff: 0, rtsoff: 0, xecp: 0, scratchpad: 0 };
     değişken h: XhciHalka = XhciHalka { taban: dma+4096, adet: 64, son: 0, dongu: doğru, dolu: 0 };
     değişken o: XhciOlayHalkasi = XhciOlayHalkasi { taban: dma+8192, adet: 64, bas: 0, dongu: doğru };
-    ver tamam(XhciDurum { ecm:ecm_bos(), secilen_yapi:[], ecm_secildi:yanlış, yapi_no:0, tek_port:yanlış, dma: dma, bar_boy: bar_boy, devredildi: yanlış, c: c, evre: 0, bekleme: 0, sinir: 4000,
+    ver tamam(XhciDurum { ecm:ecm_bos(), secilen_yapi:[], ecm_secildi:yanlış, rndis_oncelik:yanlış, yapi_no:0, tek_port:yanlış, dma: dma, bar_boy: bar_boy, devredildi: yanlış, c: c, evre: 0, bekleme: 0, sinir: 4000,
         kuyruk: [], q: 0, cap: bayt_sifir(32), cap_no: 0, komut: h, ctrl: h, olay: o, aygitlar: [],
         rota:0, derinlik:0, ust:0, alt:0, tt:0, tt_port:0, hub:UsbHub { portlar:0, guc_ms:0, tt_suresi:0 },
         port: 1, hiz: 0, yuva: 0, ddma: 0, ep0: 8, ctrl_dongu: doğru, kimlik: [], yapi: [], toplam: 0,
@@ -94,6 +95,20 @@ işlev ecm_iste(s: &değişken XhciDurum, paket: sonuç<Dizi<dtam8>,metin>, sonr
     eşleş paket { hata(e) => { ver hata_ver(s,e); } tamam(b) => {
         eşleş kontrol_kur(s,b,sonra) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
     } }
+}
+işlev rndis_gonder(s: &değişken XhciDurum, veri: Dizi<dtam8>, sonra: tam32) -> GcIstek {
+    eşleş usb_setup(33,0,0,s.ecm.denetim,dizi_boyut(veri)) {
+        hata(e) => { ver hata_ver(s,e); }
+        tamam(b) => {
+            eşleş kontrol_veri_kur(s,b,veri,sonra) {
+                hata(e) => { ver hata_ver(s,e); }
+                tamam(v) => { ver GcIstek::Bekle(0); }
+            }
+        }
+    }
+}
+işlev rndis_al(s: &değişken XhciDurum, sonra: tam32) -> GcIstek {
+    ver ecm_iste(s,usb_setup(161,1,0,s.ecm.denetim,1024),sonra);
 }
 genel işlev xhci_kok_baslat(s: &değişken XhciDurum,port: tam32) -> sonuç<mantıksal,metin> {
     eğer s.evre!=100 veya port<1 veya port>s.c.port_sayisi { ver hata("xhci kok port durumu"); }
@@ -278,8 +293,9 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         s.yapi=s.sonuc;
         eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(yapi) => {
             eşleş ecm_coz(s.yapi,yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => {
-                // İlk yapılandırma ağ dışı aygıtların varsayılanıdır. ECM ilk bulunduğu sırada saklanır.
-                eğer s.yapi_no==0 veya (v.denetim>=0 ve değil s.ecm_secildi) {
+                // Çift kipli aygıtta normal Ethernet seçimini koru, RNDIS'e de izin ver.
+                eğer s.yapi_no==0 veya (v.denetim>=0 ve (değil s.ecm_secildi veya
+                    (s.ecm.rndis!=s.rndis_oncelik ve v.rndis==s.rndis_oncelik))) {
                     s.secilen_yapi=s.yapi; s.ecm=v; s.ecm_secildi=v.denetim>=0;
                 }
             } }
@@ -290,6 +306,23 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
             s.yapi=s.secilen_yapi;
             ver ecm_iste(s,usb_set_configuration(oku_u8(s.yapi,5)),20);
         } }
+    }
+    eğer s.evre==20 ve s.ecm.rndis { ver rndis_gonder(s,rndis_baslat(),58); }
+    eğer s.evre==58 { ver rndis_al(s,59); }
+    eğer s.evre==59 {
+        eğer değil rndis_basladi(s.sonuc) { ver hata_ver(s,"RNDIS baslatma yaniti"); }
+        ver rndis_gonder(s,rndis_mac_sor(),60);
+    }
+    eğer s.evre==60 { ver rndis_al(s,61); }
+    eğer s.evre==61 {
+        s.ecm.mac=rndis_mac_al(s.sonuc);
+        eğer s.ecm.mac==0 { ver hata_ver(s,"RNDIS MAC yaniti"); }
+        ver rndis_gonder(s,rndis_suzgec_kur(),62);
+    }
+    eğer s.evre==62 { ver rndis_al(s,63); }
+    eğer s.evre==63 {
+        eğer değil rndis_suzgec_kuruldu(s.sonuc) { ver hata_ver(s,"RNDIS suzgec yaniti"); }
+        s.evre=57;
     }
     eğer s.evre==20 ve s.ecm.denetim>=0 { ver ecm_iste(s,usb_setup(1,11,s.ecm.alternatif,s.ecm.veri,0),54); }
     eğer s.evre==54 { ver ecm_iste(s,usb_get_descriptor(3,0,0,4),55); }

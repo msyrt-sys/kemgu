@@ -329,3 +329,20 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   `build/dalga36/takim-19-{1,2}.log`, zaman çizelgeleri
   `build/dalga36/takim-19-{1,2}-zaman.tsv` ve raporlar
   `build/dalga36/takim-19-{1,2}-rapor.txt`.
+
+## Ek 0. RNDIS ve CDC-NCM
+
+- RNDIS INIT, MAC sorgusu ve paket filtresi denetimi xHCI EP0'dan
+  yürür. Tek çerçeveli RNDIS iletileri toplu IN/OUT uçlarına bağlandı.
+  Çift kipli aygıtlar varsayılan ECM seçimini korur. QEMU kâhini
+  çift kipli `usb-net` aygıtında RNDIS yapılandırmasını seçer.
+- C ve özde gerçek `usb-net` aygıt MAC'i, DHCP kirası ve iki ICMP
+  alışverişi doğrulandı. Pcap Ethernet kaynak adresi, DHCP ve iki
+  ping isteğini doğruladı. İleti veri ofsetini 36'dan 35'e çeviren
+  sabotaj iki QEMU konuğunda DHCP kirasını düşürdü.
+- CDC-NCM 1.0 Union/işlev tanımı ve CRC'siz NTB16 kâhini iki
+  datagramı ayırdı. Geçersiz sürümü, çakışan aralığı, döngülü tabloyu
+  ve CRC kipini reddetti. NCM denetim ve toplu aktarım yolu donanıma
+  bağlanmadı. Fiziksel Android aygıtı denenmedi.
+- Kayıtlar `build/dalga36/ek0-rndis-son.log`, `ek0-sab-*.log`,
+  `ek0-ncm-birim.log` ve `ek0-ecm-qemu.log`.

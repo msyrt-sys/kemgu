@@ -1,0 +1,60 @@
+kullan drivers::usb::cdc_ncm::{ NcmDatagram, ncm_tanim_coz, ncm_ntb16_coz };
+kullan drivers::usb::rndis::{ rndis_paket_aralik, rndis_mac_al, rndis_suzgec_kuruldu };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le16, yaz_le32, yaz_u8 };
+
+işlev test_tanim() -> tam32 {
+    değişken b: Dizi<dtam8> = [];
+    değişken alan: Dizi<tam32> = [9,2,68,0,2,1,0,128,50,
+        9,4,0,0,1,2,13,0,0, 5,36,6,0,1, 6,36,26,0,1,9, 7,5,129,3,16,0,8,
+        9,4,1,0,0,10,0,1,0, 9,4,1,1,2,10,0,1,0,
+        7,5,130,2,64,0,0, 7,5,2,2,64,0,0];
+    için v: alan { dizi_ekle(b,v olarak dtam8); }
+    eşleş ncm_tanim_coz(b) {
+        hata(e) => { ver 1; }
+        tamam(t) => { eğer t.denetim!=0 veya t.veri!=1 veya t.alternatif!=1 veya t.giris!=130 veya t.cikis!=2 veya t.surum!=256 veya t.yetenek!=9 { ver 2; } }
+    }
+    yaz_u8(b,22,0);
+    eşleş ncm_tanim_coz(b) { hata(e)=>{} tamam(t)=>{ver 3;} }
+    ver 0;
+}
+
+işlev test_ntb() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(64);
+    yaz_le32(b,0,0x484d434e); yaz_le16(b,4,12); yaz_le16(b,6,15); yaz_le16(b,8,64); yaz_le16(b,10,44);
+    yaz_le32(b,44,0x304d434e); yaz_le16(b,48,20);
+    yaz_le16(b,52,12); yaz_le16(b,54,14); yaz_le16(b,56,28); yaz_le16(b,58,16);
+    eşleş ncm_ntb16_coz(b) {
+        hata(e)=>{ver 4;}
+        tamam(x)=>{
+            eğer x.sira!=15 veya dizi_boyut(x.datagramlar)!=2 { ver 5; }
+            değişken a: NcmDatagram = dizi_al(x.datagramlar,0);
+            değişken d: NcmDatagram = dizi_al(x.datagramlar,1);
+            eğer a.konum!=12 veya a.boy!=14 veya d.konum!=28 veya d.boy!=16 { ver 6; }
+        }
+    }
+    yaz_le16(b,56,25);
+    eşleş ncm_ntb16_coz(b) { hata(e)=>{} tamam(t)=>{ver 7;} }
+    yaz_le16(b,56,42);
+    eşleş ncm_ntb16_coz(b) { hata(e)=>{} tamam(t)=>{ver 8;} }
+    yaz_le16(b,56,28); yaz_le16(b,50,44);
+    eşleş ncm_ntb16_coz(b) { hata(e)=>{} tamam(t)=>{ver 9;} }
+    yaz_le16(b,50,0); yaz_le32(b,44,0x314d434e);
+    eşleş ncm_ntb16_coz(b) { hata(e)=>{} tamam(t)=>{ver 10;} }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken a: tam32=test_tanim(); eğer a!=0 { ver a; }
+    değişken b: tam32=test_ntb(); eğer b!=0 { ver b; }
+    eğer değil rndis_paket_aralik(1,1518+44,36,1518,1600) veya rndis_paket_aralik(1,1518+44,35,1518,1600) veya
+        rndis_paket_aralik(1,128,4294967288,64,128) veya rndis_paket_aralik(1,128,36,85,128) { ver 11; }
+    değişken yanit: Dizi<dtam8> = bayt_sifir(30);
+    yaz_le32(yanit,0,0x80000004); yaz_le32(yanit,4,30); yaz_le32(yanit,8,2);
+    yaz_le32(yanit,16,6); yaz_le32(yanit,20,16); yaz_u8(yanit,24,82); yaz_u8(yanit,29,2);
+    eğer rndis_mac_al(yanit)!=2199023255634 { ver 12; }
+    yaz_u8(yanit,24,83); eğer rndis_mac_al(yanit)!=0 { ver 13; }
+    yaz_le32(yanit,0,0x80000005); yaz_le32(yanit,4,16); yaz_le32(yanit,8,3);
+    eğer değil rndis_suzgec_kuruldu(yanit) { ver 14; }
+    yaz_le32(yanit,12,1); eğer rndis_suzgec_kuruldu(yanit) { ver 15; }
+    ver 0;
+}
