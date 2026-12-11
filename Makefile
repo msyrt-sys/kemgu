@@ -54,6 +54,15 @@ else
     endif
 endif
 
+# Gerçek QEMU mevcutken aynı adla ortak başlatıcıyı kullan. Yokluk kapılarını gizleme.
+ifeq ($(PLATFORM),linux)
+KEMGU_QEMU_DIZIN := $(CURDIR)/tests/qemu/sarmal
+KEMGU_QEMU_X86 := $(if $(shell command -v qemu-system-x86_64),$(KEMGU_QEMU_DIZIN)/x86_64:)
+KEMGU_QEMU_ARM := $(if $(shell command -v qemu-system-aarch64),$(KEMGU_QEMU_DIZIN)/aarch64:)
+export PATH := $(KEMGU_QEMU_X86)$(KEMGU_QEMU_ARM)$(PATH)
+export KEMGU_QEMU_KAYDI = $(abspath $(BUILD))/qemu_hizlandirici/$@.tsv
+endif
+
 # [D-469 ONARIMI] KONAK UCLUSU — `src/llvm.h` KEMGU_HEDEF_TRIPLE'IN AYNASI.
 # Self-host derleyicinin varsayilan hedefi bundan turetilir (selfhost/konak.kem
 # kurali). Tablo C'deki makro zinciriyle BIREBIR AYNI olmak ZORUNDA (D-407):
