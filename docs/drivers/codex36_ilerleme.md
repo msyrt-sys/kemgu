@@ -311,3 +311,21 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - `echo agdan-acilis` satırı kılavuzun test kopyasında değiştirildiğinde
   eşleşme denetimi o satırı reddetti. Kayıtlar
   `build/dalga36/kilavuz-18-{qemu,lint,sab}.log`.
+
+## 19. Sabotaj envanteri ve teslim kapıları
+
+- 19 bölümün mutasyonları ve gözlemleri ortak
+  [sabotaj envanterinde](../../belgeler/KEMGU_OS_Sabotaj_Envanteri.md#dalga-36).
+  Geçici kopyadan 16. bölüm çıkarılınca sıra denetimi düştü.
+  Kayıt `build/dalga36/takim-19-envanter-sab.log`.
+- `make -k -j10 --output-sync=target test_tumu_olcum` aynı `97ae36a6`
+  kaynak ağacında art arda iki kez çalıştı. İlk koşum 19 dk 46 sn,
+  ikinci 19 dk 30 sn. İkisi de 240 ölçülen kapı, `rc=0` ve sıfır
+  geçici dizinle tamamlandı. T045 ve derleme belleği geçti.
+- `make -f tests/drivers/Makefile.drivers test-drivers lint` geçti.
+  Kayıt `build/dalga36/takim-19-surucu.log`.
+- `calistir_bm_x86_belge15` iki koşumda da geçti. 142 sn bütçeye karşı
+  159,072 ve 158,626 sn uyarıları kaydedildi. Günlükler
+  `build/dalga36/takim-19-{1,2}.log`, zaman çizelgeleri
+  `build/dalga36/takim-19-{1,2}-zaman.tsv` ve raporlar
+  `build/dalga36/takim-19-{1,2}-rapor.txt`.

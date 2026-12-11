@@ -193,6 +193,7 @@ lint:
 	@python3 tools/codex/dalga31_envanter.py 33
 	@python3 tools/codex/dalga31_envanter.py 34
 	@python3 tools/codex/dalga31_envanter.py 35
+	@python3 tools/codex/dalga31_envanter.py 36
 
 onkosul:
 	$(MAKE) -f Makefile $(KEMGU) build/kdl_runtime.o build/kdl_runtime_mmio.o
