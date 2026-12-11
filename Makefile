@@ -5167,8 +5167,10 @@ test_tumu_olcum: takim_kilidi_olcum
 
 KOSUCU ?= yerel
 KOSUCU_YEREL_IS ?= 10
+KOSUCU_ARM_TCG ?= 0
 .PHONY: test_tumu_bolunmus _test_tumu_bolunmus takim_kilidi_zorla
 test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
+test_tumu_bolunmus: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
 test_tumu_bolunmus: takim_kilidi_bolunmus
 
 # Her iki kip aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.

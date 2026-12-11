@@ -1,6 +1,6 @@
 # x86 QEMU test koşucusu
 
-KEMGU'nun x86 QEMU kapıları, Linux x86_64 konuğunda KVM kullanabilen
+KEMGU'nun x86 QEMU kapıları, Linux x86_64 üzerinde KVM kullanabilen
 ayrı bir koşucuda çalışabilir. ARM QEMU, derleyici ve diğer kapılar
 DGX Spark'ta koşar. ARM ve x86 konuklarını birlikte kullanan kapılar
 ve onların bağımlılıkları Spark'ta kalır.
@@ -92,6 +92,18 @@ Koşucu başlangıçta erişilemezse takım yerelde koşar ve neden bildirilir.
 Eşitleme ya da yürütme başladıktan sonra bir hata toplam sonucu kırmızı
 yapar.
 
+
+
+## İsteğe bağlı ARM TCG
+
+`KOSUCU_ARM_TCG=1`, Spark imaj denetiminin ARM iş kuyruğu konuğunu ve
+gerekli UART mock önkoşulunu koşucuya taşır. KVM içeren ARM matrisleri
+Spark'ta kalır. Gerçek koşucu kurulurken `kur.sh --arm-tcg` ile ARM QEMU
+paketini ekleyin. Bu kip varsayılan olarak kapalıdır.
+
+```sh
+make test_tumu_bolunmus KOSUCU=sahte:/tmp/k38-s KOSUCU_ARM_TCG=1
+```
 
 ## Codex ve entegrasyon betikleri
 

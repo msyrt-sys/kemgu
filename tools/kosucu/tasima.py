@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from bellek import konak
 from paket import sha, yap
-from takim import KOK, isci_ortam
+from takim import ARM_TCG_KOKLER, KOK, isci_ortam
 
 PROTOKOL = Path(__file__).with_name("paket.py")
 KISA_SURE = 30
@@ -96,8 +96,13 @@ def aktar(tasima, uzak, cikti, kapilar):
                    capture_output=True, timeout=KISA_SURE)
     aktarim_kodu(r, "kaynak eşitleme")
     ust = ["--en-cok", str(tasima.en_cok)] if isinstance(tasima, Sahte) else []
+    hizlar = []
+    if ARM_TCG_KOKLER.intersection(kapilar):
+        hizlar.append("--arm-tcg")
+    if os.environ.get("KEMGU_HIZLANDIRICI") == "tcg":
+        hizlar.append("--tcg")
     args = ["timeout", "--kill-after=10s", str(TAKIM_SURESI), "python3",
-            uzak / "depo/tools/kosucu/isci.py", *ust, uzak / "sonuc", kimlik, *kapilar]
+            uzak / "depo/tools/kosucu/isci.py", *ust, *hizlar, uzak / "sonuc", kimlik, *kapilar]
     r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
     if r.returncode < 0 or r.returncode in (124, 137, 143, 255):
         aktarim_kodu(r, "make")

@@ -3,6 +3,7 @@
 set -euo pipefail
 
 kuru=0
+arm=0
 llvm=18
 kullanici=${SUDO_USER:-${USER:-}}
 depo=
@@ -16,6 +17,7 @@ hata() {
 while (($#)); do
     case "$1" in
         --kuru) kuru=1; shift ;;
+        --arm-tcg) arm=1; shift ;;
         --llvm|--kullanici|--depo|--adres)
             (($# >= 2)) || hata "Seçenek değer gerektiriyor: $1"
             case "$1" in
@@ -26,7 +28,7 @@ while (($#)); do
             esac
             shift 2 ;;
         --yardim|-h|--help)
-            printf '%s\n' "Kullanım: kur.sh [--kuru] [--llvm 18] --kullanici AD --depo MUTLAK_YOL [--adres GIT_URL]"
+            printf '%s\n' "Kullanım: kur.sh [--kuru] [--arm-tcg] [--llvm 18] --kullanici AD --depo MUTLAK_YOL [--adres GIT_URL]"
             exit ;;
         *) hata "Bilinmeyen seçenek: $1" ;;
     esac
@@ -54,8 +56,12 @@ if ((!kuru)); then
 fi
 
 komut apt-get update
-komut apt-get install -y git make gcc binutils clang llvm lld "clang-$llvm" "llvm-$llvm" "lld-$llvm" \
-    qemu-system-x86 qemu-utils ovmf python3 python3-pil dosfstools mtools file openssh-server
+paketler=(git make gcc binutils clang llvm lld "clang-$llvm" "llvm-$llvm" "lld-$llvm"
+    qemu-system-x86 qemu-utils ovmf python3 python3-pil dosfstools mtools file openssh-server)
+if ((arm)); then
+    paketler+=(qemu-system-arm)
+fi
+komut apt-get install -y "${paketler[@]}"
 komut groupadd -f kvm
 komut usermod -aG kvm "$kullanici"
 if ((kuru)) || [[ ! -d "$depo/.git" ]]; then

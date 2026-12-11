@@ -26,6 +26,18 @@ class TakimTest(unittest.TestCase):
         self.assertIn("calistir_uart_merhaba_bare_metal", yerel.onbellekli)
         self.assertNotIn("calistir_uart_merhaba_bare_metal", yerel.tarifli)
 
+    def test_arm_tcg_istege_bagli(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        varsayilan, eski = planla(tarifler, siniflar, True)
+        yerel, uzak = planla(tarifler, siniflar, True, arm_tcg=True)
+        tasinan = {"calistir_spark_imaj_denetimi", "calistir_smp_queue_test_arm",
+                   "calistir_arm_uart_mmio32"}
+        self.assertEqual(uzak.kapsam - eski.kapsam, tasinan)
+        self.assertEqual(varsayilan.kapsam - yerel.kapsam, tasinan)
+        self.assertIn("calistir_arm_mcs_ilerleme", yerel.kapsam)
+        self.assertIn("calistir_arm_smp", yerel.kapsam)
+
     def test_es_zamanli_ve_kirmizi(self):
         def parca(ad, kapi):
             return Parca(ad, (kapi,), {kapi}, {kapi})

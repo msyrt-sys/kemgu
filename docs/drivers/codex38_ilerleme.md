@@ -178,8 +178,8 @@ sıfır geçici dizin. Günlük `build/dalga38-ara-15.log`.
 
 ## 16 — Son doğrulama
 
-İki ardışık yerel tam takım, 15. ara koşum ve ikinci son koşum,
- kodunda aynı 240 ölçülen kapıyı ve sıfır dışı çıkış sayısı
-sıfır sonucunu verdi. İkinci koşum  sürdü. İki koşumda da
-geçici dizin kalmadı. İkinci günlük .
+15. ara koşum ve ikinci son koşum, ardışık iki yerel tam takım olarak
+`b78f2f24` kodunda aynı 240 ölçülen kapıyı ve tümü sıfır olan tarif
+çıkışlarını verdi. İkinci koşum 19 dk 45 sn sürdü. İki koşumda da
+geçici dizin kalmadı. İkinci günlük `build/dalga38-b16-son.log`.
 [Mutasyon envanteri](codex38_mutasyon.md) 16 bölümün kanıtını içeriyor.

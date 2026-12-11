@@ -37,6 +37,12 @@ class KurulumTest(unittest.TestCase):
             "KVM grubu için yeni kullanıcı oturumu açın.",
         ])
 
+    def test_arm_paketi_istege_bagli(self):
+        normal = self.kuru("kur.sh", "--kullanici", "kosucu")
+        arm = self.kuru("kur.sh", "--kullanici", "kosucu", "--arm-tcg")
+        self.assertEqual(arm[1], normal[1] + " qemu-system-arm")
+        self.assertEqual(arm[2:], normal[2:])
+
     def test_dogrula(self):
         self.assertEqual(self.kuru("dogrula.sh", "--llvm", "19"), [
             "uname -m", "test -r /dev/kvm", "test -w /dev/kvm",

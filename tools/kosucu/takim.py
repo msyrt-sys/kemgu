@@ -15,6 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 
+# Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
+# bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
+ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
+
+
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
 # kapı atlaması değildir. Konak önkoşulu yüzünden yapılan atlamalar aranır.
 def atlama_satiri(satirlar):
@@ -38,12 +43,13 @@ class Parca:
     onbellekli: set = field(default_factory=set)
 
 
-def planla(tarifler, siniflar, bol):
+def planla(tarifler, siniflar, bol, *, arm_tcg=False):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
     if not bol:
         secimler = [("yerel", sirali)]
     else:
-        yerel = tuple(k for k in sirali if siniflar.get(k) != "x86-qemu")
+        yerel = tuple(k for k in sirali if siniflar.get(k) != "x86-qemu"
+                      and (not arm_tcg or k not in ARM_TCG_KOKLER))
         # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
         yerel_agac = agac(tarifler, yerel)
         uzak = tuple(k for k in sirali if k not in yerel_agac)
@@ -195,11 +201,14 @@ def ana(kosucu, is_sayisi):
         return isci(KOK, hedef, kapilar, is_sayisi)
 
     # Taşıma, iki parça ayrılmadan önce bağlantının kullanılabilirliğini belirler.
+    arm_tcg = os.environ.get("KOSUCU_ARM_TCG", "0")
+    if arm_tcg not in ("0", "1"):
+        raise ValueError("KOSUCU_ARM_TCG 0 veya 1 olmalı")
     bas = monotonic()
     with baglanti(kosucu, cikti, is_sayisi) as uzak:
         kip = "bölünmüş" if uzak else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
-        parcalar = planla(tarifler, siniflar, uzak is not None)
+        parcalar = planla(tarifler, siniflar, uzak is not None, arm_tcg=arm_tcg == "1")
         kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzak)
     is_toplami = sum(
         json.loads(p.read_text(encoding="utf-8"))["is"]
