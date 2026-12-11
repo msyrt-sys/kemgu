@@ -19,14 +19,14 @@ işlev main() -> tam32 {
     değişken tohum: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
     değişken i: tam32=0;
     iken i<32 { dizi_ekle(tohum,sabitsüre_olustur(i olarak dtam8)); i=i+1; }
-    eşleş rastgele_aygit_ac(tohum) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/BILINEN"); } }
-    eşleş rastgele_aygit_ac(k36_bos8()) {
+    eşleş rastgele_aygit_ac(tohum,sha256_bayt,chacha20_blok) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/BILINEN"); } }
+    eşleş rastgele_aygit_ac(k36_bos8(),sha256_bayt,chacha20_blok) {
         hata(e)=>{ k36_cikti("RNG/KISA RED"); } tamam(d)=>{ k36_cikti("RNG/KISA HATA"); }
     }
     eşleş rastgele_x86_tohum() { hata(e)=>{ k36_cikti(e); } tamam(s)=>{
         değişken gizli: Dizi<sabitsüre<dtam8>> = dizi_olustur(dizi_boyut(s));
         için b: s { dizi_ekle(gizli,sabitsüre_olustur(b)); }
-        eşleş rastgele_aygit_ac(gizli) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/CANLI"); } }
+        eşleş rastgele_aygit_ac(gizli,sha256_bayt,chacha20_blok) { hata(e)=>{ k36_cikti(e); } tamam(d)=>{ k36_rastgele_dene(d,64,"RNG/CANLI"); } }
     } }
     k36_cikti("RNG BITTI"); kem_qemu_cik(0); ver 0;
 }

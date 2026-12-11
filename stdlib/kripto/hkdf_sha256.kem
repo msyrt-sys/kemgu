@@ -1,4 +1,4 @@
-// RFC 5869. HMAC ve SHA-256 aynı kripto birimindeki karma.kem'den gelir.
+// RFC 5869. Çağıran kripto biriminin HMAC-SHA256 sağlayıcısını geçirir.
 işlev hkdf256_baytlar(h: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam8>> {
     değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
     için v: h {
@@ -10,12 +10,14 @@ işlev hkdf256_baytlar(h: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam8>> {
     ver b;
 }
 
-genel işlev hkdf_sha256_cikar(tuz: Dizi<sabitsüre<dtam8>>,girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+genel işlev hkdf_sha256_cikar(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>,
+        tuz: Dizi<sabitsüre<dtam8>>,girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
     // HMAC boş anahtarı sıfırla doldurur; eksik tuz HashLen sıfırla eşdeğerdir.
-    ver hkdf256_baytlar(hmac_sha256(tuz,dizi_boyut(tuz),girdi,dizi_boyut(girdi)));
+    ver hkdf256_baytlar(hmac(tuz,dizi_boyut(tuz),girdi,dizi_boyut(girdi)));
 }
 
-genel işlev hkdf_sha256_genislet(prk: Dizi<sabitsüre<dtam8>>,bilgi: Dizi<sabitsüre<dtam8>>,n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+genel işlev hkdf_sha256_genislet(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>,
+        prk: Dizi<sabitsüre<dtam8>>,bilgi: Dizi<sabitsüre<dtam8>>,n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
     eğer dizi_boyut(prk)<32 { ver hata("HKDF PRK boyu"); }
     eğer n<0 veya n>8160 { ver hata("HKDF cikti boyu"); }
     değişken cikti: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
@@ -26,7 +28,7 @@ genel işlev hkdf_sha256_genislet(prk: Dizi<sabitsüre<dtam8>>,bilgi: Dizi<sabit
         için b: onceki { dizi_ekle(mesaj,b); }
         için b: bilgi { dizi_ekle(mesaj,b); }
         dizi_ekle(mesaj,sabitsüre_olustur(sayac olarak dtam8));
-        onceki=hkdf256_baytlar(hmac_sha256(prk,dizi_boyut(prk),mesaj,dizi_boyut(mesaj)));
+        onceki=hkdf256_baytlar(hmac(prk,dizi_boyut(prk),mesaj,dizi_boyut(mesaj)));
         değişken i: tam32=0;
         iken i<32 ve dizi_boyut(cikti)<n { dizi_ekle(cikti,onceki[i]); i=i+1; }
         sayac=sayac+1;

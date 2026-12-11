@@ -12,9 +12,9 @@ def kos(w, derleyici, sabotaj):
     w.mkdir(parents=True, exist_ok=True)
     kod = (STDLIB / 'drbg_chacha20.kem').read_text(encoding='utf-8')
     if sabotaj:
-        gercek = 'chacha20_blok(d.anahtar,d.sayac,d.nonce,blok);'
+        gercek = 'akim(d.anahtar,d.sayac,d.nonce,blok)'
         assert kod.count(gercek) == 1
-        kod = kod.replace(gercek, 'chacha20_blok(drbg_kelime_sifir(8),0,d.nonce,blok);')
+        kod = kod.replace(gercek, 'akim(drbg_kelime_sifir(8),0,d.nonce,blok)')
     konuk = KONUK.with_name('dalga36_rastgele_konuk.kem.in')
     kaynak = w / 'rastgele.kem'
     ortak = '\n'.join((STDLIB / ad).read_text(encoding='utf-8') for ad in ('sifre.kem', 'karma.kem'))

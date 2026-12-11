@@ -1,6 +1,7 @@
 // ChaCha20 tabanlı üretici. Her bloktan 32 bayt alınır, kalan yarı yeni anahtardır.
 // Tohumun entropisini aygıt sağlar. Üretici yalnız çıktı tekrarını denetler.
 genel yapı RastgeleAygit {
+    akim: işlev(Dizi<sabitsüre<dtam32>>,dtam32,Dizi<sabitsüre<dtam32>>,Dizi<sabitsüre<dtam32>>) -> tam32;
     anahtar: Dizi<sabitsüre<dtam32>>;
     nonce: Dizi<sabitsüre<dtam32>>;
     onceki: Dizi<sabitsüre<dtam32>>;
@@ -15,10 +16,13 @@ işlev drbg_kelime_sifir(n: tam32) -> Dizi<sabitsüre<dtam32>> {
     ver s;
 }
 
-genel işlev rastgele_aygit_ac(tohum: Dizi<sabitsüre<dtam8>>) -> sonuç<RastgeleAygit,metin> {
+genel işlev rastgele_aygit_ac(tohum: Dizi<sabitsüre<dtam8>>,
+        ozet: işlev(Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>,
+        akim: işlev(Dizi<sabitsüre<dtam32>>,dtam32,Dizi<sabitsüre<dtam32>>,Dizi<sabitsüre<dtam32>>) -> tam32) -> sonuç<RastgeleAygit,metin> {
     eğer dizi_boyut(tohum)<32 veya dizi_boyut(tohum)>4096 { ver hata("rastgele tohum boyu"); }
-    değişken a: Dizi<sabitsüre<dtam32>> = sha256_bayt(tohum,dizi_boyut(tohum));
-    ver tamam(RastgeleAygit {anahtar:a,nonce:drbg_kelime_sifir(3),onceki:drbg_kelime_sifir(8),sayac:0,
+    değişken a: Dizi<sabitsüre<dtam32>> = ozet(tohum,dizi_boyut(tohum));
+    eğer dizi_boyut(a)!=8 { ver hata("rastgele ozet boyu"); }
+    ver tamam(RastgeleAygit {akim:akim,anahtar:a,nonce:drbg_kelime_sifir(3),onceki:drbg_kelime_sifir(8),sayac:0,
         saglikli:doğru,onceki_var:yanlış});
 }
 işlev drbg_durdur(d: &değişken RastgeleAygit) {
@@ -35,9 +39,10 @@ genel işlev rastgele_aygit_oku(d: &değişken RastgeleAygit,n: tam32) -> sonuç
     eğer değil d.saglikli { ver hata("rastgele saglik"); }
     değişken sonuc: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
     değişken blok: Dizi<sabitsüre<dtam32>> = drbg_kelime_sifir(16);
+    değişken akim: işlev(Dizi<sabitsüre<dtam32>>,dtam32,Dizi<sabitsüre<dtam32>>,Dizi<sabitsüre<dtam32>>) -> tam32 = d.akim;
     iken dizi_boyut(sonuc)<n {
         eğer d.sayac==0xffffffff { drbg_durdur(d); ver hata("rastgele tohum yenile"); }
-        chacha20_blok(d.anahtar,d.sayac,d.nonce,blok);
+        eğer akim(d.anahtar,d.sayac,d.nonce,blok)!=0 { drbg_durdur(d); ver hata("rastgele blok uretimi"); }
         değişken i: tam32=0;
         değişken fark: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
         iken i<8 { fark=fark|(d.onceki[i]^blok[i]); i=i+1; }

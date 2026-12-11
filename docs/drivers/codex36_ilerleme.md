@@ -251,3 +251,18 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
 - Kılavuzda `ag durum` yanlış yazıldığında iki derleyicinin kâhini
   ağ durumunu ölçemedi ve `rc=1` verdi. Kayıtlar
   `build/dalga36/paket-15-{kemgu,codegen}.log` ve `paket-15-sab-*.log`.
+
+## Ara tam takım 15
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` (`fae11fdb`),
+  ilk tur 33 dk 11 sn, 239/240 kapı, `rc=2`. `calistir_check_kapisi`
+  birleşik paketi geçen üç kripto dosyasında tekil `T002` gördü.
+- Ed25519 ve X25519 ortak alan koduyla aynı birime alındı. HKDF ve
+  ChaCha DRBG mevcut ilkel sağlayıcılarını çağrı argümanı olarak
+  alıyor. Ed25519 SHA-512 sağlayıcısı da açıkça bağlanıyor. Böylece
+  modüller tekil denetleniyor ve aynı sağlayıcılarla aynı vektörler
+  çalışıyor. Eski stdlib işlevleri yerinde kaldı.
+- Başka QEMU işleri altında açılış kapısı 1.202 sn yeniden ölçüm
+  bekledi. Öz derleyicide ilk konak medyanı 717,8 ms, son medyan
+  517,2 ms, eşik 650 ms, kapı geçti. İlk rapor ve zaman kaydı
+  `build/dalga36/ara-takim-15-{rapor.txt,zaman.tsv}`.

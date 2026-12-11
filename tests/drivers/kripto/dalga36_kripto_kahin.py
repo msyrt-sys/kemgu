@@ -157,17 +157,17 @@ def sha512_hkdf_vektorler():
             assert x.hex() == ('3cb25f25faacd57a90434f64d0362f2a'
                                '2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865')
         ekle(f'hkdf/prk-{i}', p, f'değişken p{i}: Dizi<sabitsüre<dtam8>> = '
-             f'hkdf_sha256_cikar({dizi(tuz)},{dizi(girdi)}); k36_baytlar(@,p{i});')
+             f'hkdf_sha256_cikar(hmac_sha256,{dizi(tuz)},{dizi(girdi)}); k36_baytlar(@,p{i});')
         cikti = 'k36_baytlar(@,x);'
         if n == 8160:
             x = hashlib.sha256(x).digest()
             cikti = 'k36_kelimeler(@,sha256_bayt(x,dizi_boyut(x)),yanlış);'
-        ekle(f'hkdf/okm-{i}', x, f'eşleş hkdf_sha256_genislet(p{i},{dizi(bilgi)},{n}) '
+        ekle(f'hkdf/okm-{i}', x, f'eşleş hkdf_sha256_genislet(hmac_sha256,p{i},{dizi(bilgi)},{n}) '
              '{ tamam(x)=>{ ' + cikti + ' } hata(e)=>{ k36_cikti(e); } }')
     ekle('hkdf/sinir', b'\x00', '''değişken durum: tam32=0;
-eşleş hkdf_sha256_genislet(p1,k36_bos8(),0) { tamam(x)=>{ eğer dizi_boyut(x)!=0 { durum=1; } } hata(e)=>{ durum=2; } }
-eşleş hkdf_sha256_genislet(p1,k36_bos8(),8161) { tamam(x)=>{ durum=3; } hata(e)=>{} }
-eşleş hkdf_sha256_genislet(k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
+eşleş hkdf_sha256_genislet(hmac_sha256,p1,k36_bos8(),0) { tamam(x)=>{ eğer dizi_boyut(x)!=0 { durum=1; } } hata(e)=>{ durum=2; } }
+eşleş hkdf_sha256_genislet(hmac_sha256,p1,k36_bos8(),8161) { tamam(x)=>{ durum=3; } hata(e)=>{} }
+eşleş hkdf_sha256_genislet(hmac_sha256,k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
 k36_cikti(metin_birlestir("hkdf/sinir ",k36_hex(durum)));
 ''')
     return kod, beklenen, {}
@@ -248,14 +248,14 @@ def ed25519_vektorler():
         a = ref.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         s = ref.sign(m)
         assert not pub or (a.hex(), s.hex()) == (pub, sig)
-        for ad, fonk, sonuc in (('acik', f'ed25519_acik_anahtar({dizi(k)})', a),
-                                 ('imza', f'ed25519_imzala({dizi(k)},{dizi(m)})', s)):
+        for ad, fonk, sonuc in (('acik', f'ed25519_acik_anahtar(sha512_ozet,{dizi(k)})', a),
+                                 ('imza', f'ed25519_imzala(sha512_ozet,{dizi(k)},{dizi(m)})', s)):
             tam = f'ed25519/{ad}-{i}'
             beklenen[tam] = sonuc.hex()
             kod.append(f'eşleş {fonk} {{ tamam(x)=>{{ k36_baytlar("{tam}",x); }} hata(e)=>{{ k36_cikti(e); }} }}')
         tam = f'ed25519/dogrula-{i}'
         beklenen[tam] = '01'
-        kod.append(f'eğer ed25519_dogrula({dizi(a)},{dizi(m)},{dizi(s)}) {{ k36_cikti("{tam} 01"); }} '
+        kod.append(f'eğer ed25519_dogrula(sha512_ozet,{dizi(a)},{dizi(m)},{dizi(s)}) {{ k36_cikti("{tam} 01"); }} '
                    f'değilse {{ k36_cikti("{tam} 00"); }}')
     l = (1 << 252) + 27742317777372353535851937790883648493
     s_uzun = s[:32] + (int.from_bytes(s[32:], 'little') + l).to_bytes(32, 'little')
@@ -263,7 +263,7 @@ def ed25519_vektorler():
     for i, (a, m, s) in enumerate(gecersizler, 1):
         tam = f'ed25519/ret-{i}'
         beklenen[tam] = '00'
-        kod.append(f'eğer ed25519_dogrula({dizi(a)},{dizi(m)},{dizi(s)}) {{ k36_cikti("{tam} 01"); }} '
+        kod.append(f'eğer ed25519_dogrula(sha512_ozet,{dizi(a)},{dizi(m)},{dizi(s)}) {{ k36_cikti("{tam} 01"); }} '
                    f'değilse {{ k36_cikti("{tam} 00"); }}')
     return kod, beklenen
 
@@ -319,7 +319,6 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari):
             dosya = dosya.replace('121665', '121666')
         ortak += '\n' + dosya
         ortak += '\n' + (STDLIB / 'sha512.kem').read_text(encoding='utf-8')
-        ortak += '\n' + (STDLIB / 'ed25519.kem').read_text(encoding='utf-8')
     kaynak = w / 'vektor.kem'
     kaynak.write_text(ortak + '\nişlev main() -> tam32 {\n' +
                       '\n'.join(satirlar) + '\n k36_cikti("KRIPTO VEKTOR BITTI"); kem_qemu_cik(0); ver 0;\n}\n',
