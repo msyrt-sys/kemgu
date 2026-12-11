@@ -88,6 +88,8 @@ kendi aygıt kâhinlerini korur.
 Koşucuya Git HEAD ve kirli çalışma ağacı farkı taşınır. Sonuç dizini
 konsolda yazılır. `build/kapilar.tsv` kapı başına konum, hızlandırıcı,
 süre ve durum gösterir. `build/zaman.tsv` ham tarif ölçümlerini tutar.
+Bölünmüş koşum, önceki kayıttaki başarılı kapı sürelerini okuyarak
+koşucuda daha uzun kapıları önce başlatır.
 Koşucu başlangıçta erişilemezse takım yerelde koşar ve neden bildirilir.
 Eşitleme ya da yürütme başladıktan sonra bir hata toplam sonucu kırmızı
 yapar.

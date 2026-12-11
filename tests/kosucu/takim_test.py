@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
-from takim import KOK, Parca, dogrula, koordinasyon, planla, tarifleri_oku
+from takim import KOK, Parca, dogrula, gecmis_sureleri, koordinasyon, planla, tarifleri_oku
 
 
 class TakimTest(unittest.TestCase):
@@ -37,6 +37,23 @@ class TakimTest(unittest.TestCase):
         self.assertEqual(varsayilan.kapsam - yerel.kapsam, tasinan)
         self.assertIn("calistir_arm_mcs_ilerleme", yerel.kapsam)
         self.assertIn("calistir_arm_smp", yerel.kapsam)
+
+    def test_gecmis_sirasi(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        _, normal = planla(tarifler, siniflar, True)
+        with TemporaryDirectory() as td:
+            yol = Path(td) / "zaman.tsv"
+            yol.write_text("calistir_bm_x86_nvme\t0\t700\t0\tx86-qemu\n"
+                           "calistir_bm_x86_nvme\t700\t900\t0\tx86-qemu\n"
+                           "calistir_x86_usb_cikar_tak\t0\t600\t0\tx86-qemu\n"
+                           "calistir_bm_x86_ahci\t0\t5000\t1\tx86-qemu\n"
+                           "calistir_bm_x86_disk\tbozuk\t0\t0\n")
+            sureler = gecmis_sureleri(yol)
+            self.assertEqual(sureler["calistir_bm_x86_nvme"], 900)
+            _, sirali = planla(tarifler, siniflar, True, sureler=sureler)
+        self.assertEqual(sirali.hedefler[:2], ("calistir_bm_x86_nvme", "calistir_x86_usb_cikar_tak"))
+        self.assertEqual(sirali.kapsam, normal.kapsam)
 
     def test_es_zamanli_ve_kirmizi(self):
         def parca(ad, kapi):

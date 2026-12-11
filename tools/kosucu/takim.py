@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -43,7 +44,36 @@ class Parca:
     onbellekli: set = field(default_factory=set)
 
 
-def planla(tarifler, siniflar, bol, *, arm_tcg=False):
+def gecmis_sureleri(yol):
+    try:
+        satirlar = yol.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return {}
+    sureler = {}
+    for satir in satirlar:
+        alan = satir.split("\t")
+        if len(alan) < 4:
+            continue
+        ad, bas, son, kod = alan[:4]
+        if not ad.startswith("calistir_") or kod != "0":
+            continue
+        try:
+            sure = float(son) - float(bas)
+        except ValueError:
+            continue
+        if math.isfinite(sure) and sure >= 0:
+            sureler[ad] = sureler.get(ad, 0.0) + sure
+    return sureler
+
+
+def uzak_sirala(tarifler, hedefler, sureler):
+    def agirlik(ad):
+        return max((sureler.get(k, 0.0) for k in agac(tarifler, (ad,))), default=0.0)
+
+    return tuple(sorted(hedefler, key=agirlik, reverse=True)) if sureler else hedefler
+
+
+def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
     if not bol:
         secimler = [("yerel", sirali)]
@@ -53,6 +83,7 @@ def planla(tarifler, siniflar, bol, *, arm_tcg=False):
         # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
         yerel_agac = agac(tarifler, yerel)
         uzak = tuple(k for k in sirali if k not in yerel_agac)
+        uzak = uzak_sirala(tarifler, uzak, sureler)
         secimler = [("yerel", yerel), ("kosucu", uzak)]
     parcalar = []
     gorulen = set()
@@ -208,7 +239,8 @@ def ana(kosucu, is_sayisi):
     with baglanti(kosucu, cikti, is_sayisi) as uzak:
         kip = "bölünmüş" if uzak else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
-        parcalar = planla(tarifler, siniflar, uzak is not None, arm_tcg=arm_tcg == "1")
+        sureler = gecmis_sureleri(KOK / "build/zaman.tsv") if uzak else None
+        parcalar = planla(tarifler, siniflar, uzak is not None, arm_tcg=arm_tcg == "1", sureler=sureler)
         kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzak)
     is_toplami = sum(
         json.loads(p.read_text(encoding="utf-8"))["is"]
