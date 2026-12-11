@@ -60,7 +60,12 @@ Yavaş örneklerde eşzamanlı tam takım sırasında ARM SMP sessiz yeniden
 
 ### Ara tam takım 3
 
-`cb1f9b6b` kaynaklı ayrı test ağacında yerel tam takım başladı.
+`cb1f9b6b` kaynaklı ayrı test ağacında
+`make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 25 sn'de
+geçti. 242 tarifli kapı yeşil, 10 şemsiye kaydı var. Önkoşul atlaması
+ve geride kalan geçici dizin yok. Spark CPU doluluğu %74,8, en uzun
+kapı `calistir_bm_x86_ekran_fare` 7 dk 7 sn.
+
 İlk bölünmüş taban x86 koşucuyu boşalttığında `calistir_bm_x86_tcp_kayip`
 KVM ve TCG ile tek başına üçer kez çalışacak. Bölünmüş ara tam
 takım bunun ardından başlayacak. Komutlar ve sonuçlar

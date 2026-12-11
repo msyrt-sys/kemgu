@@ -51,6 +51,19 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
   veri ve konuğa gelen onay sayaçları sıfırdı. İki PCAP da bir SYN,
   bir SYN-ACK ve 16 PSH+ACK kaydı içeriyor. İlk Spark tabanında kapı
   202,86 sn'de geçti. KVM ve TCG için ayrı tek kapı ölçümleri gerekiyor.
+- Uzak tabanda `ag_saglamlik` şemsiyesinin C ve self-host
+  aktarım/çerçeve yaprakları da kırmızıya düştü.
+  `calistir_bm_x86_smp_surec_hesap` farklı bir tanı verdi.
+  Çocuk süreç, kâhinin 64 canlı zaman dilimi örneğini toplamasından önce
+  tamamlandı. İlk başarısız denetim örnekleme sırasıydı.
+- `calistir_bm_x86_msi` KVM'de QMP kesme istatistiklerinde
+  `kvm-ioapic` başlığını aldı. Kâhin `ioapic` başlığını bekliyordu.
+
+## Bölüm 3 yerel kontrolü
+
+Tam takım 21 dk 25 sn'de 242 tarifli yeşil kapı ve 10 şemsiye ile bitti.
+Ölçülen önkoşul zinciri 7 dk 9 sn, en uzun kapı 7 dk 7 sn.
+Spark CPU doluluğu %74,8 ve boş CPU eşdeğeri 5 dk 23 sn.
 
 ## Bellek kabulü
 
