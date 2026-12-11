@@ -53,3 +53,12 @@ Koşucu rc=2 ve önkoşul atlaması ayrı ayrı toplamı kırdı. Koşucu çık�
 kodunun yoksayılması mutasyonu testte rc=1 verdi.
 Tam günlük taraması satır satır yapılıyor. Taban günlüğündeki küçük RAM
 hücrelerinin koşullu atlamaları önkoşul atlaması olarak sayılmadı.
+
+## Ara tam takım 5
+
+İlk yerel koşum `make -k -j10 --output-sync=target test_tumu_olcum` ile
+21 dk sürdü ve rc=2 verdi. 240 kapı ölçüldü. Ortak kilit ve kaynak haritası
+tanıları C38-004'te, x86 komut dizisi hatası C38-005'te. Başarısız koşum
+110 tanı dizini bıraktı. Ölçüm ve günlük `build/dalga38-ara-05.*` altında.
+Üç statik kapı, beş hızlandırıcı testi ve gerçek `calistir_bm_x86_guc`
+onarımdan sonra geçti. Onarımlı yerel tam takım yeniden başlatıldı.
