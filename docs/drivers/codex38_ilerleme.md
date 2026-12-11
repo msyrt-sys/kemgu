@@ -142,3 +142,12 @@ değeri kapatılınca WSL ayar testi rc=1 verdi.
 tanımsız olduğunda ölçümlü yerel hedefi çağırır. Sahte make ile tanımsız,
 boş ve sahte adres değerlerinin tam argv listeleri doğrulandı. Ortam
 değişkeni koşulu ters çevrilince kapı rc=1 verdi.
+
+## 13 — Ölçüm özeti
+
+Ölçüm raporu yerel/bölünmüş kipi, sınıf toplamlarını, en uzun kapıyı ve
+make iş sayısına göre gözlenen verimi yazıyor. Bölünmüş duvar süresini
+koordinatörün monoton saati ölçüyor. Beş sütunlu kaydı `tools/kosucu/rapor.py`
+okuyor ve tabandaki bütçe raporundan yararlanıyor. Böylece eski bağımsız
+bütçe aracı kendi biçimini koruyor. Yapay konak saat farkının duvar
+hesabına katılması mutasyonu 8 sn yerine 5.004 sn üretti ve test rc=1 verdi.

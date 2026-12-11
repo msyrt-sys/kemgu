@@ -195,16 +195,27 @@ def ana(kosucu, is_sayisi):
         return isci(KOK, hedef, kapilar, is_sayisi)
 
     # Taşıma, iki parça ayrılmadan önce bağlantının kullanılabilirliğini belirler.
+    bas = monotonic()
     with baglanti(kosucu, cikti) as uzak:
         kip = "bölünmüş" if uzak else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
         parcalar = planla(tarifler, siniflar, uzak is not None)
         kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzak)
-    for ad in ("zaman.tsv", "kapilar.tsv"):
+    is_toplami = sum(
+        json.loads(p.read_text(encoding="utf-8"))["is"]
+        for parca in parcalar if (p := cikti / parca.ad / "sonuc.json").is_file()
+    )
+    komut = [sys.executable, str(KOK / "tools/kosucu/rapor.py"), str(cikti / "zaman.tsv"),
+             str(KOK / "build"), "--kip", kip, "--duvar", str(monotonic() - bas),
+             "--is", str(is_toplami or is_sayisi)]
+    r = subprocess.run(komut, cwd=KOK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+    (cikti / "zaman_raporu.txt").write_bytes(r.stdout)
+    print(r.stdout.decode("utf-8", errors="replace"), end="", flush=True)
+    for ad in ("zaman.tsv", "kapilar.tsv", "zaman_raporu.txt"):
         gecici = ana_dizin / f"{ad}.yeni"
         gecici.write_bytes((cikti / ad).read_bytes())
         gecici.replace(KOK / "build" / ad)
-    return kod
+    return kod or r.returncode
 
 
 def main():

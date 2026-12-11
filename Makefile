@@ -5186,7 +5186,7 @@ _test_tumu_olcum: | $(BUILD)
 	@rm -f $(BUILD)/zaman.tsv; takim=0; rapor=0; \
 	 $(MAKE) -k test_tumu ZAMAN_KAYDI=$(BUILD)/zaman.tsv || takim=$$?; \
 	 python3 tools/kapi/siniflar.py --zaman $(BUILD)/zaman.tsv || exit $$?; \
-	 python3 test/zaman_raporu.py $(BUILD)/zaman.tsv $(BUILD) 15 > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
+	 python3 tools/kosucu/rapor.py $(BUILD)/zaman.tsv $(BUILD) 15 > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
 	 disk=0; python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json >> $(BUILD)/zaman_raporu.txt || disk=$$?; \
 	 cat $(BUILD)/zaman_raporu.txt || exit $$?; \
 	 if [ "$$takim" -eq 0 ] && [ "$$disk" -ne 0 ]; then exit "$$disk"; fi; \
