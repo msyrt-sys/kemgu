@@ -13566,6 +13566,13 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         değişken th_y: tam32 = dizi_boyut(p.th_kod);
         eğer (odunc_kaciyor == yanlış) ve (metin_esit(pt, "?") == yanlış) {
             değişken at: metin = ifade_tip(p, arg, pt);
+            eğer metin_esit(at, "?") { at = gizli_ic_tip(p, arg); }   // [D-950]
+            eğer gizli_sizinti_arg(p, arg, fn_ptn_bul(p, fad, a - 1), pt) ve (dizi_boyut(p.th_kod) == th_arg) {   // [D-950] C CT003 (argüman konumu)
+                dizi_ekle(p.th_kod, "CT003");
+                dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+                dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg));
+                at = "?";
+            }
             eğer (metin_esit(at, "?") == yanlış) ve (tip_atanabilir_s(at, pt) == yanlış) {   // [D-935]
                 dizi_ekle(p.th_kod, "T001");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
@@ -13941,6 +13948,13 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
         }
         eğer metin_esit(pt, "?") == yanlış {
             değişken at: metin = ifade_tip(p, arg, pt);
+            eğer metin_esit(at, "?") { at = gizli_ic_tip(p, arg); }   // [D-950]
+            eğer gizli_sizinti_arg(p, arg, fn_ptn_bul(p, key, a - 1 + ofs), pt) ve (dizi_boyut(p.th_kod) == th_arg) {   // [D-950] C CT003 (argüman konumu)
+                dizi_ekle(p.th_kod, "CT003");
+                dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+                dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg));
+                at = "?";
+            }
             eğer (metin_esit(at, "?") == yanlış) ve (tip_atanabilir_s(at, pt) == yanlış) {   // [D-935]
                 dizi_ekle(p.th_kod, "T001");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
@@ -14742,6 +14756,11 @@ işlev kes_lit_agaci_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
 işlev ikili_tipleri(p: &değişken Ayr, sol: tam32, sag: tam32, beklenen: metin) -> metin {
     değişken st: metin = ifade_tip(p, sol, "?");
     değişken gt: metin = ifade_tip(p, sag, "?");
+    // [D-950] G57: gizli bağlamanın tip dizgisi "?" (tip_str sabitsüre'yi saymaz) → `x + 1.5` (x: sabitsüre<dtam8>)
+    // hiç sorulmuyordu (C T001). Yalnız İKİLİ işlem operandında iç tip kullanılır (C tip_ic_cek + D-949 literal
+    // uyarlaması); gizlilik bu dizgide taşınmaz, `sabitsure_ifade_mi` ayrı kanaldır.
+    eğer metin_esit(st, "?") ve metin_esit(dizi_al(p.a_ad, sol), "TANIMLAYICI") { st = sab_hedef_ic(p, bag_tn(p, dizi_al(p.a_deg, sol))); }
+    eğer metin_esit(gt, "?") ve metin_esit(dizi_al(p.a_ad, sag), "TANIMLAYICI") { gt = sab_hedef_ic(p, bag_tn(p, dizi_al(p.a_deg, sag))); }
     değişken ozel: mantıksal = metin_baslar(st, "sabitsüre<") veya metin_baslar(gt, "sabitsüre<")
         veya metin_baslar(st, "vektör<") veya metin_baslar(gt, "vektör<");
     eğer ozel == yanlış {
@@ -15292,6 +15311,8 @@ işlev t001_kontrol_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken vc: tam32 = son_cocuk(p, idx);
     eğer vc < 0 { ver 0; }
     değişken vt: metin = ifade_tip(p, vc, annot);
+    eğer metin_esit(vt, "?") { vt = gizli_ic_tip(p, vc); }   // [D-950]
+    eğer gizli_sizinti_mi(p, vc, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { ver 0; }   // [D-950] CT003 sorar
     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, annot) == yanlış) {   // [D-935]
         dizi_ekle(p.th_kod, "T001");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
@@ -15374,6 +15395,28 @@ işlev sab_hedef_ic(p: &değişken Ayr, tn: tam32) -> metin {
     }
     ver "?";
 }
+// [D-950] C `ct003_leak_kontrol` sırası: gizli DEĞER gizli OLMAYAN hedefe giderse CT003 — T001/T020 SORULMAZ.
+// Self CT003'ü YALNIZ bildirimde soruyordu; `ver x` · `g(x)` · `m = x` (x gizli, hedef normal) SESSİZCE geçiyordu
+// (C CT003; yapı alanında C T001) — sabitsüre'nin varlık sebebi olan sızıntı yasağı self'te üç yolda yoktu. Gizli ikili ifadenin dizgisi artık iç tiptir (G57); bu kural olmadan `r: tam32 = x + 1`
+// hem T001 hem CT003 alırdı (C yalnız CT003).
+// [D-950] Gizli TANIMLAYICI değerin İÇ tip dizgisi (bağlamanın bildirilen tipi `sabitsüre<X>` → X), yoksa "?".
+// `r: sabitsüre<tam32> = x` (x: sabitsüre<dtam8>) C T001; self değer dizgisi "?" olduğu için susuyordu.
+işlev gizli_ic_tip(p: &değişken Ayr, deger: tam32) -> metin {
+    eğer deger < 0 { ver "?"; }
+    eğer metin_esit(dizi_al(p.a_ad, deger), "TANIMLAYICI") == yanlış { ver "?"; }
+    ver sab_hedef_ic(p, bag_tn(p, dizi_al(p.a_deg, deger)));
+}
+işlev gizli_sizinti_mi(p: &değişken Ayr, deger: tam32, hedef_tn: tam32) -> mantıksal {
+    eğer (deger < 0) veya (sabitsure_ifade_mi(p, deger) == yanlış) { ver yanlış; }
+    eğer hedef_tn < 0 { ver yanlış; }   // hedef bilinmiyor → yeni tanı yok (muhafazakâr)
+    ver metin_esit(dizi_al(p.a_ad, hedef_tn), "TIP_SABITSURE") == yanlış;
+}
+// [D-950] Argüman konumu: yerleşiklerin (ve çapraz-modül işlevlerin) param tip DÜĞÜMÜ yok (-1). Param tip DİZGİSİ
+// bilinen bir tipse hedef gizli DEĞİLDİR (`tip_str` sabitsüre'yi "?" sayar) → `yazdir_tam(x)` C gibi CT003.
+işlev gizli_sizinti_arg(p: &değişken Ayr, arg: tam32, tn: tam32, pt: metin) -> mantıksal {
+    eğer tn >= 0 { ver gizli_sizinti_mi(p, arg, tn); }
+    ver (metin_esit(pt, "?") == yanlış) ve sabitsure_ifade_mi(p, arg);
+}
 // [D-935] C31-001: tip dizgisi `deger` `hedef` konumuna atanabilir mi? Eşitlik + tek kural:
 // `&değişken T` → `&T` (salt okunura daraltma). Yalnız en dış katman (C tip_atanabilir aynası).
 işlev tip_atanabilir_s(deger: metin, hedef: metin) -> mantıksal {
@@ -15423,6 +15466,13 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
     değişken vc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ver_idx));
     değişken th_v: tam32 = dizi_boyut(p.th_kod);
     değişken vt: metin = ifade_tip(p, vc, hd);
+    eğer metin_esit(vt, "?") { vt = gizli_ic_tip(p, vc); }   // [D-950]
+    eğer gizli_sizinti_mi(p, vc, p.aktif_donus_tn) ve (alt_hata == yanlış) {   // [D-950] (alt ağaçta tanı → C TIP_HATA, susar)
+        dizi_ekle(p.th_kod, "CT003");
+        dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
+        dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
+        vt = "?";
+    }
     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, hd) == yanlış) {   // [D-935]
         dizi_ekle(p.th_kod, "T020");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
@@ -19244,6 +19294,13 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer metin_esit(ht, "?") { ht = sab_hedef_ic(p, htn); }   // [D-949]
         eğer metin_esit(ht, "?") == yanlış {
             değişken dt: metin = ifade_tip(p, deger, ht);
+            eğer metin_esit(dt, "?") { dt = gizli_ic_tip(p, deger); }   // [D-950]
+            eğer gizli_sizinti_mi(p, deger, htn) ve (deg_hata == yanlış) {   // [D-950] C CT003
+                dizi_ekle(p.th_kod, "CT003");
+                dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+                dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+                dt = "?";
+            }
             eğer (metin_esit(dt, "?") == yanlış) ve (tip_atanabilir_s(dt, ht) == yanlış) {   // [D-935]
                 dizi_ekle(p.th_kod, "T001");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
@@ -19317,6 +19374,8 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 eğer metin_esit(ft, "?") { ft = sab_hedef_ic(p, ftn); }   // [D-949]
                 eğer metin_esit(ft, "?") == yanlış {
                     değişken vt: metin = ifade_tip(p, val, ft);
+                    eğer metin_esit(vt, "?") { vt = gizli_ic_tip(p, val); }   // [D-950]
+                    eğer gizli_sizinti_mi(p, val, ftn) { vt = "<gizli>"; }   // [D-950] C: alanda yükseltme yok → T001
                     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, ft) == yanlış) {   // [D-935]
                         dizi_ekle(p.th_kod, "T001");
                         dizi_ekle(p.th_sat, dizi_al(p.a_sat, aa));

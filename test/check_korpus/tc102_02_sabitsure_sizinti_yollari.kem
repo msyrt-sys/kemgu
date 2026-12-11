@@ -1,0 +1,50 @@
+// [D-950] Gizli değerin NORMAL tipe sızma yolları + gizli operandlı ikili işlem tip uyumu.
+// Self eskiden CT003'ü YALNIZ bildirimde soruyordu: `ver x` · `g(x)` · `m = x` · `yazdir_tam(x)` (C CT003) ve
+// yapı alanı `K { v: x }` (C T001) SESSİZCE geçiyordu. G57: `x + 1.5`, `x + m` (m: tam32), `x < 1.5` ve
+// gizli→gizli iç tip uyuşmazlığı (`sabitsüre<tam32> = x`) self'te sorulmuyordu.
+// Alt ağaçta tanı varsa ikinci tanı YOK (`ver n << s` yalnız CT008 — C TIP_HATA).
+yapı K { v: dtam8; }
+işlev g(a: dtam8) -> dtam8 { ver a; }
+işlev h(a: sabitsüre<dtam8>) -> tam32 { ver 0; }
+işlev iyi(x: sabitsüre<dtam8>, m: dtam8) -> sabitsüre<dtam8> {
+    değişken a: sabitsüre<dtam8> = x + 1;
+    değişken b: sabitsüre<mantıksal> = x < 3;
+    değişken c: tam32 = h(x);
+    değişken d: dtam8 = g(ifşa(x));
+    a = x * x - m;
+    ver a ^ x;
+}
+işlev sizinti_ver(x: sabitsüre<dtam8>) -> dtam8 {
+    ver x;
+}
+işlev sizinti_ikili_ver(x: sabitsüre<dtam8>) -> dtam8 {
+    ver x + 1;
+}
+işlev sizinti_arguman(x: sabitsüre<dtam8>) -> dtam8 {
+    ver g(x);
+}
+işlev sizinti_yerlesik(x: sabitsüre<dtam8>) -> tam32 {
+    yazdir_tam(x);
+    ver 0;
+}
+işlev sizinti_atama(x: sabitsüre<dtam8>, m: dtam8) -> dtam8 {
+    m = x;
+    ver m;
+}
+işlev sizinti_alan(x: sabitsüre<dtam8>) -> tam32 {
+    değişken k: K = K { v: x };
+    ver 0;
+}
+işlev ikili_uyumsuz(x: sabitsüre<dtam8>, n: tam32) -> tam32 {
+    değişken a: sabitsüre<dtam8> = x + 1.5;
+    değişken b: sabitsüre<dtam8> = x + n;
+    değişken c: sabitsüre<mantıksal> = x < 1.5;
+    değişken d: sabitsüre<tam32> = x;
+    ver 0;
+}
+işlev hatali_alt(x: sabitsüre<dtam8>) -> tam32 {
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(2);
+    değişken n: tam32 = 1;
+    ver n << s;
+}
+işlev main() -> tam32 { ver 0; }
