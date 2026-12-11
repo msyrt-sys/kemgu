@@ -6262,6 +6262,38 @@ işlev erisim_yapi_ad(p: &değişken Ayr, nesne: tam32) -> metin {
 // yalnız birkaç dalda anlamlı — durum tutulsa ele alınmayan dallardan SIZAR
 // (yanlışlıkla udiv/lshr). Saf işlev varsayılanı 0 (=imzalı, eski davranış).
 // C'nin `.isaretsiz` OKUDUĞU her yerin karşılığı bunu çağırır.
+// [D-951] C37-001: DİZİ ifadesinin ELEMANI işaretsiz mi (dtamN / sabitsüre<dtamN>)? C her heap okuma sitesinde
+// `ast_tip_isaretsiz_mi(eleman)` taşır; self yalnız TANIMLAYICI tabanını ve yalnız DAR (i8/i16) elemanı biliyordu →
+// `a[0] >> 31` / `a[0] olarak dtam64` (a: Dizi<dtam32>) ashr/sext, Poly1305 etiketi SESSİZCE bozuktu.
+işlev ifade_eleman_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
+    eğer idx < 0 { ver 0; }
+    değişken ad: metin = dizi_al(p.a_ad, idx);
+    eğer metin_esit(ad, "TANIMLAYICI") { ver cg_var_eisz_bul(p, dizi_al(p.a_deg, idx)); }
+    eğer metin_esit(ad, "ERISIM") {
+        değişken yad: metin = erisim_yapi_ad(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+        eğer metin_uzunluk(yad) == 0 { ver 0; }
+        değişken mi: tam32 = mono_bul(p, yad);
+        eğer mi >= 0 { yad = dizi_al(p.mono_yad, mi); }
+        ver yapi_alan_eleman_isz(p, yad, dizi_al(p.a_deg, idx));
+    }
+    eğer metin_esit(ad, "CAGRI") {
+        değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+        eğer metin_esit(fn_reisz_bul(p, cagri_hedef_coz(p, h)), "1") { ver 1; }
+        ver 0;
+    }
+    eğer metin_esit(ad, "DIZI_OLUSTUR") ve (dizi_al(p.a_cs, idx) >= 1) {
+        ver ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+    }
+    // İç içe: `b[i]` (b: Dizi<Dizi<E>>) bir dizidir; ELEMANI E → bağlamanın bildirilen tip düğümünden.
+    eğer metin_esit(ad, "INDEKS") {
+        değişken bb: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+        eğer metin_esit(dizi_al(p.a_ad, bb), "TANIMLAYICI") {
+            değişken atn: tam32 = cg_var_atn_bul(p, dizi_al(p.a_deg, bb));
+            eğer atn >= 0 { ver tip_eleman_isz(p, dizi_eleman_tn(p, atn)); }
+        }
+    }
+    ver 0;
+}
 işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer idx < 0 { ver 0; }
     değişken ad: metin = dizi_al(p.a_ad, idx);
@@ -6326,18 +6358,14 @@ işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer metin_esit(dizi_al(p.a_ad, kaynak), "TANIMLAYICI") {
                 değişken kad: metin = dizi_al(p.a_deg, kaynak);
                 değişken elem: metin = cg_var_elem_bul(p, kad);
-                eğer metin_esit(elem, "i8") veya metin_esit(elem, "i16") {
+                // [D-951] C37-001: i32/i64 eleman da (dtam32/dtam64) — eskiden yalnız DAR.
+                eğer metin_esit(elem, "ptr") == yanlış {
                     ver cg_var_eisz_bul(p, kad);
                 }
+                ver 0;
             }
-            // F003: s.b ve a.b.c kaynakları, değişken kaynağı gibi eleman
-            // işaretini korur; işaretli alanlar yine 0 döndürür.
-            eğer metin_esit(dizi_al(p.a_ad, kaynak), "ERISIM") {
-                değişken yad: metin = erisim_yapi_ad(p, dizi_al(p.cocuk, dizi_al(p.a_cb, kaynak)));
-                değişken mi: tam32 = mono_bul(p, yad);
-                eğer mi >= 0 { yad = dizi_al(p.mono_yad, mi); }
-                ver yapi_alan_eleman_isz(p, yad, dizi_al(p.a_deg, kaynak));
-            }
+            // F003: s.b ve a.b.c kaynakları (ve [D-951] çağrı/literal tabanı) eleman işaretini korur.
+            ver ifade_eleman_isz(p, kaynak);
         }
         ver fn_risz_bul(p, cagri_hedef_coz(p, h));
     }
@@ -6360,16 +6388,15 @@ işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer metin_esit(dizi_al(p.a_ad, ib), "TANIMLAYICI") {
             değişken iad: metin = dizi_al(p.a_deg, ib);
             değişken iel: metin = cg_var_elem_bul(p, iad);
-            eğer metin_esit(iel, "i8") veya metin_esit(iel, "i16") {
+            eğer metin_esit(iel, "ptr") == yanlış {   // [D-951] C37-001: geniş eleman da
                 ver cg_var_eisz_bul(p, iad);
             }
+            ver 0;
         }
-        ver 0;
+        ver ifade_eleman_isz(p, ib);   // [D-951] türetilmiş taban (k.d[i], yap()[i])
     }
-    // D-339 ÖLÇÜM: INDEKS (xs[i]) BİLEREK yok — C llvm.c'nin ÜÇ INDEKS dalı da
-    // (heap kdl_dizi_al 3249, türetilmiş taban 3282, stack GEP+load 3318)
-    // `IfadeSonuc s = { r, tip, 0 }` üretir; yani C'de de dizi elemanı imzasızlığı
-    // TAŞINMAZ. 0 dönmek burada C ile BİREBİR aynıdır (ortak sınır, parite kaybı DEĞİL).
+    // [D-951] Eski D-339 notu ("C de dizi elemanı imzasızlığını TAŞIMAZ, 0 dönmek ortak sınır") ARTIK GEÇERSİZ:
+    // ortak sınır ortak bir KUSURDU (C37-001) ve iki derleyicide de onarıldı.
     ver 0;
 }
 // CG4: temel-blok etiket üret/yaz + koşullu fall-through dal.
@@ -8402,6 +8429,17 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             değişken e0a: metin = dizi_al(p.a_ad, e0);
             eğer metin_esit(e0a, "METIN") { elem = "ptr"; }
             değilse eğer metin_esit(e0a, "KESIRLI") { elem = "double"; }
+            // [D-951] `[x olarak dtam64, ..]` ve `[v, ..]` (v: tam64) — önceden "i32" → 4 baytlık gözeye i64 değer:
+            // SESSİZ KIRPMA (ölçüldü: `9223372036854775808 olarak dtam64` geri okununca yanlış; C ilk elemanın
+            // doğal tipini kullanır). Yalnız tamsayı genişliği; bileşik/bilinmeyen eski yola düşer.
+            değilse eğer metin_esit(e0a, "TIP_DONUSTUR") {
+                değişken dt0: metin = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, e0) + 1));
+                eğer metin_esit(dt0, "i64") veya metin_esit(dt0, "i16") veya metin_esit(dt0, "i8") { elem = dt0; }
+            }
+            değilse eğer metin_esit(e0a, "TANIMLAYICI") {
+                değişken vt0: metin = cg_var_tip_bul(p, dizi_al(p.a_deg, e0));
+                eğer metin_esit(vt0, "i64") veya metin_esit(vt0, "i16") veya metin_esit(vt0, "i8") { elem = vt0; }
+            }
         }
         değişken elem_rho: metin = elem;
         eğer metin_esit(elem_rho, "") { elem_rho = "ptr"; }
@@ -8466,6 +8504,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         değişken arr: metin = ifade_uret(p, dizi_al(p.cocuk, cb));
         değişken elem: metin = p.son_elem;
+        değişken elem2_ix: metin = p.son_elem2;   // [D-951] iç içe: sonucun ELEMANI (dizi_al yolu D-438'den beri yayar)
         değişken elem_ic2: metin = dizi_ic_bul(p, dizi_al(p.cocuk, cb));
         değişken i2: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 1));
         değişken ityp: metin = p.son_tip;   // indeksin doğal IR tipi (i32/i64)
@@ -8512,6 +8551,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         yaz_str(" @kdl_dizi_al_"); yaz_str(dizi_al_sonek(elem)); yaz_str("(ptr "); yaz_str(arr);
         yaz_str(", i32 "); yaz_str(i2); yaz_str(")"); yb(10);
         p.son_tip = dizi_al_rettip(elem); p.son_elem = ""; p.son_ref = "";
+        eğer metin_esit(elem, "ptr") { p.son_elem = elem2_ix; p.son_elem2 = ""; }   // [D-951]
         // [D-451] kesirli eleman: TAŞIYICI okundu → gerçek tipe bitcast.
         eğer metin_uzunluk(kes_tasiyici(elem)) > 0 {
             değişken frx: metin = bitcast_uret(p, rs, kes_tasiyici(elem), elem);
@@ -9392,6 +9432,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer metin_esit(aref, "") == yanlış { vref = aref; }
         }
         eğer annot == 0 { vtip = p.son_tip; velem = p.son_elem; }   // annotasyon yok → değerden çıkar
+        // [D-951] annotasyonsuz dizi bağlamasının ELEMAN işaretsizliği değerden (`değişken a = yap();`, `= [x olarak dtam32]`).
+        değişken veisz: tam32 = 0;
+        eğer annot == 0 { veisz = ifade_eleman_isz(p, dizi_al(p.cocuk, cb + cs - 1)); }
         // D-310: annotasyonlu → değer tamsayı genişliğini annotasyona uydur
         // (i64-taşıyıcı built-in dönüşü: `değişken t: tam32 = görev_birleştir(a)`).
         // D-337: değer ifadesinin imzasızlığı (C: dv.isaretsiz) — store dönüşümünde
@@ -9428,7 +9471,10 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             cg_var_emet_isaretle(p, tip_eleman_metin(p, dizi_al(p.cocuk, cb)));
             cg_var_eisz_isaretle(p, tip_eleman_isz(p, dizi_al(p.cocuk, cb)));   // [D-708]
         }
-        değilse { cg_var_met_isaretle(p, ifade_metin(p, dizi_al(p.cocuk, cb))); }
+        değilse {
+            cg_var_met_isaretle(p, ifade_metin(p, dizi_al(p.cocuk, cb)));
+            cg_var_eisz_isaretle(p, veisz);   // [D-951]
+        }
         eğer metin_uzunluk(vpointee) > 0 {   // D-267: skaler pointee tipi kaydet
             dizi_yaz(p.cg_apointee, dizi_boyut(p.cg_apointee) - 1, vpointee);
             // AH-P: pointee'nin İŞARETSİZLİĞİ de kaydedilir. Yalnız LLVM tipini
