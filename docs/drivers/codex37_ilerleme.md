@@ -143,3 +143,9 @@
 - Bağımsız OpenSSL tabanlı vektörler ve yalnız P-256 sunan yerel OpenSSH kâhini C ve öz derleyicilerde geçti. x86 kâhini ECDSA parmak izi, tek satırlık `known_hosts` kaydı, tekrar bağlantı ve kullanıcı anahtarını doğruladı. ARM kâhini şifreli hizmet isteğini ve yanlış pini sınadı.
 - Modüler skaler seçim mutasyonu iki vektör koşumunda düştü. ECDSA doğrulamasındaki özet bitini değiştiren mutasyon iki x86 konukta imza reddi verdi.
 - ARM64 QEMU test imajında ayrıca Ed25519 kullanıcı kimliği, OpenSSH PTY, 160×50 → 80×24 boyut bildirimi ve UTF-8 tuşlar iki derleyicide geçti. PTY sütunundaki bir hücrelik mutasyon iki koşumda yakalandı. Üretim ARM kabuğu ve masaüstü için C37-004 geçerli.
+
+## Ekler sonrası son doğrulama
+
+- `make -f Makefile -f tests/drivers/Makefile.drivers lint test-drivers` ve `calistir_bm_x86_soket` geçti. Aynı koşumda anahtar silme, tanılar, Spark kurulumu, yeniden bağlanma, yerel yönlendirme, ARM64 SSH ve PTY, P-256, SFTP ve x86_64 masaüstü kapıları iki derleyicide geçti.
+- Ekleri içeren `b990506e` revizyonunda `make -k -j10 --output-sync=target test_tumu_olcum` 25 dk 27 sn sürdü. 240 kapı geçti. Çıkış kodu 0 ve disk denetiminde önce ve sonra sıfır geçici dizin.
+- Kayıtlar `build/dalga37/son-kapilar.log` ve `build/dalga37/ek-son-takim-rapor.txt`.
