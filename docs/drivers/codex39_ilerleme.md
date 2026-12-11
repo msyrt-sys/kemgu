@@ -32,3 +32,7 @@
 - basicConstraints CA mutasyonunda keyUsage imzalamaya izin verecek biçimde tutuldu. Kapı CA olmayan arada çıkış 35 verdi.
 
 Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağlandı. Aynı kaynak x86_64 ve ARM QEMU'da C ve öz derleyiciyle ağ aygıtı kapalıyken dört hücrede geçti. Tekrarlanabilir giriş `make -f tests/drivers/Makefile.drivers dalga39-kripto-qemu`.
+
+## Ara tam takım 5
+
+İlk yerel `make -k -j10 --output-sync=target test_tumu_olcum` koşumu 20 dk 26 sn sürdü. 241 kapı ölçüldü, çıkış 2. Tek kırmızı `calistir_kapi_yuzey` idi. Yeni kripto duman testi mevcut tam takım köprüsüne bağlandı ve üretilen yüzey haritası yenilendi. Yüzey ve hedefli duman kapısı geçti. İlk günlük `build/dalga39_ara_5.log`, rapor `build/dalga39_ara_5_ilk_rapor.txt`. Düzeltilmiş takım yeniden çalışıyor.
