@@ -72,7 +72,7 @@ Bu koşum **insansızdır**: soru sorma, durma. Bir bölüm 60 dakikada ilerleme
 
 ## E. Sağlamlık, performans, ARM
 13. Tohumlu bulanık el sıkışma (bozulmuş sunucu iletileri, 10.000 durum): konuk panik etmez, bağlantı açık hatayla kapanır.
-14. Anahtar malzemesinin oturum sonunda sıfırlanması (QMP bellek kâhini); gizli yollarda `sabitsüre<T>`.
+14. (Claude tarafından ayrıca yapılacak — ATLA.)
 15. HTTPS indirme hızı (8 MiB, iki şifre takımı, x86 ve ARM, iki derleyici); darboğaz ölçülerek bulguya.
 16. ARM'da TLS ve `indir https` paritesi.
 
