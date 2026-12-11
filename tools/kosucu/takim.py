@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""GNU make tam takımını iki süreçte koşturur ve kapı sonuçlarını birleştirir."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import mkdtemp
+from time import monotonic
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
+from make_tarifleri import make_programi, tarifleri_oku
+from siniflar import KOK, agac, dogrula
+
+# Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
+# kapı atlaması değildir. Burada konak önkoşulu yüzünden yapılan atlamalar aranır.
+ATLAMA = re.compile(
+    r"(?im)^\s*(?!\().*(?:"
+    r"\bATLANDI\s*\((?:QEMU|qemu-system|lake|Lean|\w+ yok)|"
+    r"(?:QEMU|qemu-system|OVMF|lake|Lean|fsck\.fat).*(?:\byok\b|bulunamadı).*atland[ıi]|"
+    r"\bATLANDI\b.*(?:QEMU|qemu-system|OVMF|lake|Lean).*\byok\b)"
+)
+
+
+@dataclass
+class Parca:
+    ad: str
+    hedefler: tuple
+    kapsam: set
+    tarifli: set
+
+
+def planla(tarifler, siniflar, bol):
+    sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
+    if not bol:
+        secimler = [("yerel", sirali)]
+    else:
+        yerel = tuple(k for k in sirali if siniflar[k] != "x86-qemu")
+        # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
+        yerel_agac = agac(tarifler, yerel)
+        uzak = tuple(k for k in sirali if k not in yerel_agac)
+        secimler = [("yerel", yerel), ("kosucu", uzak)]
+    parcalar = []
+    gorulen = set()
+    for ad, hedefler in secimler:
+        kapsam = agac(tarifler, hedefler)
+        if tekrar := gorulen & kapsam:
+            raise ValueError(f"kapılar iki tarafa birden atanmış: {sorted(tekrar)}")
+        gorulen.update(kapsam)
+        tarifli = {k for k in kapsam if tarifler[k].komut}
+        if "calistir_lexer_test" in kapsam:  # gerçek tarif geçmişteki 'test' hedefinde
+            tarifli.add("calistir_lexer_test")
+        parcalar.append(Parca(ad, hedefler, kapsam, tarifli))
+    if gorulen != siniflar.keys():
+        raise ValueError(f"kapı kümesi değişti: {sorted(gorulen ^ siniflar.keys())}")
+    return parcalar
+
+
+def isci_ortam():
+    adlar = {"MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "GNUMAKEFLAGS",
+             "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI"}
+    env = {k: v for k, v in os.environ.items() if k not in adlar}
+    env["KEMGU_TAM_TAKIM"] = "1"
+    return env
+
+
+def isci(kok, cikti, hedefler, is_sayisi):
+    """Bir tarafın make çıktısını ve ölçümlerini kendi dizinine yazar."""
+    cikti.mkdir(parents=True, exist_ok=True)
+    build = kok / "build"
+    build.mkdir(exist_ok=True)
+    env = isci_ortam()
+    olc = cikti / "zaman.ham.tsv"
+    olc.touch()
+    make = [make_programi(), "-k", f"-j{is_sayisi}", "--output-sync=target",
+            f"ZAMAN_KAYDI={olc}", f"KEMGU_QEMU_KAYIT_DIZINI={cikti / 'qemu'}", *hedefler]
+    disk = [sys.executable, "test/disk_denetimi.py"]
+    bas = monotonic()
+    with (cikti / "make.log").open("wb") as log:
+        def kos(komut):
+            return subprocess.run(komut, cwd=kok, env=env, stdout=log,
+                                  stderr=subprocess.STDOUT, check=False).returncode
+
+        taban = cikti / "disk.json"
+        kod = kos([*disk, "basla", str(build), str(taban)])
+        if kod == 0:
+            kod = kos(make)
+            disk_kodu = kos([*disk, "denetle", str(build), str(taban)])
+            kod = kod or disk_kodu
+    (cikti / "sonuc.json").write_text(
+        json.dumps({"kod": kod, "sure": monotonic() - bas, "is": is_sayisi}) + "\n", encoding="utf-8")
+    return kod
+
+
+def birlestir(cikti, parcalar, siniflar):
+    basarisiz = False
+    ozet = ["kapi\tsinif\tkonum\thizlandirici\tsure_sn\tkod"]
+    zaman = []
+    for parca in parcalar:
+        dizin = cikti / parca.ad
+        sonuc = json.loads((dizin / "sonuc.json").read_text(encoding="utf-8"))
+        metin = (dizin / "make.log").read_text(encoding="utf-8", errors="replace")
+        atlas = ATLAMA.search(metin)
+        if atlas:
+            print(f"{parca.ad}: önkoşul yüzünden atlama: {atlas[0].strip()}", flush=True)
+            basarisiz = True
+        sureler = {}
+        kodlar = {}
+        for satir in (dizin / "zaman.ham.tsv").read_text(encoding="utf-8").splitlines():
+            ad, bas, son, kod = satir.split("\t")
+            if ad == "test" and "calistir_lexer_test" in parca.kapsam:
+                ad = "calistir_lexer_test"
+            if ad.startswith("calistir_") and ad not in parca.kapsam:
+                raise ValueError(f"{parca.ad}: beklenmeyen kapı {ad}")
+            sureler[ad] = sureler.get(ad, 0.0) + float(son) - float(bas)
+            kodlar[ad] = kodlar.get(ad, 0) or int(kod)
+            zaman.append(f"{satir}\t{siniflar.get(ad, 'diger')}")
+        eksik = parca.tarifli - sureler.keys()
+        if eksik:
+            print(f"{parca.ad}: kapı kaydı eksik: {', '.join(sorted(eksik))}", flush=True)
+            basarisiz = True
+        for ad in sorted(parca.kapsam):
+            dosya = dizin / "qemu" / f"{ad}.tsv"
+            hizlar = set()
+            if dosya.is_file():
+                for satir in dosya.read_text(encoding="utf-8").splitlines():
+                    mimari, hiz, _, _ = satir.split("\t")
+                    hizlar.add(f"{mimari}/{hiz}")
+            sure = sureler.get(ad, 0.0)
+            kod = kodlar.get(ad, 0)
+            durum = "eksik" if ad in eksik else str(kod) if ad in sureler else "şemsiye"
+            ozet.append(f"{ad}\t{siniflar[ad]}\t{parca.ad}\t{','.join(sorted(hizlar)) or '-'}\t{sure:.6f}\t{durum}")
+            basarisiz |= bool(kod)
+        print(f"{parca.ad}: {len(parca.kapsam)} kapı, rc={sonuc['kod']}, "
+              f"{sonuc['sure']:.1f} sn, günlük {dizin / 'make.log'}", flush=True)
+        basarisiz |= bool(sonuc["kod"])
+    for dosya, satirlar in (("kapilar.tsv", ozet), ("zaman.tsv", zaman)):
+        (cikti / dosya).write_text("".join(s + "\n" for s in satirlar), encoding="utf-8")
+    return int(basarisiz)
+
+
+def koordinasyon(cikti, parcalar, siniflar, yerel, uzak=None):
+    with ThreadPoolExecutor(max_workers=2) as havuz:
+        sonuclar = [havuz.submit(yerel, cikti / "yerel", parcalar[0].hedefler)]
+        if uzak is not None:
+            sonuclar.append(havuz.submit(uzak, cikti / "kosucu", parcalar[1].hedefler))
+        for sonuc in sonuclar:
+            sonuc.result()
+    return birlestir(cikti, parcalar, siniflar)
+
+
+def ana(kosucu, is_sayisi):
+    if is_sayisi <= 0:
+        raise ValueError("yerel iş sayısı pozitif olmalı")
+    tarifler = tarifleri_oku(KOK)
+    siniflar = dogrula(tarifler)
+    ana_dizin = KOK / "build/kosucu"
+    ana_dizin.mkdir(parents=True, exist_ok=True)
+    cikti = Path(mkdtemp(prefix="run-", dir=ana_dizin))
+
+    def yerel(hedef, kapilar):
+        return isci(KOK, hedef, kapilar, is_sayisi)
+
+    # Taşıma, iki parça ayrılmadan önce bağlantının kullanılabilirliğini belirler.
+    with baglanti(kosucu, cikti) as uzak:
+        kip = "bölünmüş" if uzak else "yerel"
+        print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
+        parcalar = planla(tarifler, siniflar, uzak is not None)
+        kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzak)
+    for ad in ("zaman.tsv", "kapilar.tsv"):
+        gecici = ana_dizin / f"{ad}.yeni"
+        gecici.write_bytes((cikti / ad).read_bytes())
+        gecici.replace(KOK / "build" / ad)
+    return kod
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--kosucu", default=os.environ.get("KOSUCU", "yerel"))
+    p.add_argument("--is", dest="is_sayisi", type=int, default=10)
+    a = p.parse_args()
+    try:
+        return ana(a.kosucu, a.is_sayisi)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as hata:
+        p.exit(1, f"Koşucu kırmızı: {hata}\n")
+
+
+if __name__ == "__main__":
+    from tasima import baglanti
+
+    raise SystemExit(main())

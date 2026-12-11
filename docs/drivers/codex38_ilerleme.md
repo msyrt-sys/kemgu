@@ -33,3 +33,12 @@ QEMU, 26 derleyici, 80 diğer. Sayıya şemsiyeler, takma adlar ve tarif
 içindeki alt-make çağrısı dâhil. `zaman.tsv` sınıf sütunu alıyor.
 `calistir_kapi_butcesi` ve `calistir_kapi_secici` geçti. Makefile kopyasına
 eklenen sınıfsız kapı adlandırılarak rc=1 ile yakalandı.
+
+## 5 — Kapı paylaşımı ve birleşik rapor
+
+Kapı grafiğinin bölünmüş planı 131 yerel ve 121 koşucu kapısı içeriyor.
+Karma mimari temsilci kapısının x86 önkoşulu onunla yerelde kalıyor.
+Kümeler ayrık ve birleşimleri özgün 252 kapıya eşit. İki bağımsız alt
+süreç karşılıklı başlangıç işaretini bekleyerek eşzamanlılığı kanıtladı.
+Koşucu rc=2 ve önkoşul atlaması ayrı ayrı toplamı kırdı. Koşucu çıkış
+kodunun yoksayılması mutasyonu testte rc=1 verdi.

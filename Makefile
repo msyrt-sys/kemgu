@@ -60,7 +60,8 @@ KEMGU_QEMU_DIZIN := $(CURDIR)/tests/qemu/sarmal
 KEMGU_QEMU_X86 := $(if $(shell command -v qemu-system-x86_64),$(KEMGU_QEMU_DIZIN)/x86_64:)
 KEMGU_QEMU_ARM := $(if $(shell command -v qemu-system-aarch64),$(KEMGU_QEMU_DIZIN)/aarch64:)
 export PATH := $(KEMGU_QEMU_X86)$(KEMGU_QEMU_ARM)$(PATH)
-export KEMGU_QEMU_KAYDI = $(abspath $(BUILD))/qemu_hizlandirici/$@.tsv
+KEMGU_QEMU_KAYIT_DIZINI ?= $(abspath $(BUILD))/qemu_hizlandirici
+export KEMGU_QEMU_KAYDI = $(KEMGU_QEMU_KAYIT_DIZINI)/$@.tsv
 endif
 
 # [D-469 ONARIMI] KONAK UCLUSU — `src/llvm.h` KEMGU_HEDEF_TRIPLE'IN AYNASI.
@@ -5163,6 +5164,13 @@ endif
 .PHONY: test_tumu_olcum _test_tumu_olcum calistir_kapi_butcesi calistir_disk_denetimi
 test_tumu_olcum: | $(BUILD)
 	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_olcum
+
+KOSUCU ?= yerel
+KOSUCU_YEREL_IS ?= 10
+.PHONY: test_tumu_bolunmus
+test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
+test_tumu_bolunmus: | $(BUILD)
+	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock python3 tools/kosucu/takim.py --is "$(KOSUCU_YEREL_IS)"
 
 # Aynı çalışma ağacında yayımlanan zaman.tsv, disk tabanı ve rapor bir takıma aittir.
 _test_tumu_olcum: | $(BUILD)
