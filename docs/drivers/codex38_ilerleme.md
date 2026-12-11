@@ -151,3 +151,12 @@ koordinatörün monoton saati ölçüyor. Beş sütunlu kaydı `tools/kosucu/rap
 okuyor ve tabandaki bütçe raporundan yararlanıyor. Böylece eski bağımsız
 bütçe aracı kendi biçimini koruyor. Yapay konak saat farkının duvar
 hesabına katılması mutasyonu 8 sn yerine 5.004 sn üretti ve test rc=1 verdi.
+
+## 14 — G50 ve G56 load ölçümü
+
+USB çıkar-tak kapısı tekil üç turda 70, 68 ve 69 sn. TCP kayıp kapısı
+156, 156 ve 150 sn. Altı çıkış kodu sıfır. Paralel tam takım sırasında
+USB 37,924 sn, TCP 162,900 sn ve her iki kapı rc=0. Yük altında USB
+ve TCP kendi C/self turlarını da paralel çalıştırdı. Kâhin doğruluk
+hatalarını yeniden koşmadığını birim testte doğruladı. Bu ayrım
+kaldırılınca zaman aşımı dışındaki hatayı yanlış kabul edip rc=1 verdi.
