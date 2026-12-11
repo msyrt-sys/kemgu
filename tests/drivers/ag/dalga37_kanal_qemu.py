@@ -141,6 +141,7 @@ def kos(w,derleyici,canli):
             komut(c,'bagla yaz usb0p2')
             komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {host.get_base64()}')
             hedef=f'{KULLANICI}@10.0.2.2:{port}'
+            komut(c,f'disa HEDEF={hedef}')
             if canli:
                 for kip in ('yanit','sessiz','kop'):
                     durum=Oturum(kip)
@@ -164,7 +165,7 @@ def kos(w,derleyici,canli):
                 durum=Oturum()
                 es=havuz.submit(sunucu,s,host,durum,kabuk)
                 bas=c.ser.stat().st_size
-                cmd=f'ssh -e LANG=deney {hedef}' if kabuk else f'ssh {hedef} cikti > /diskler/usb0p2/ssh.bin'
+                cmd='ssh -e LANG=deney $HEDEF' if kabuk else 'ssh $HEDEF cikti > /diskler/usb0p2/ssh.bin'
                 c.input(cmd)
                 wait_for(p,lambda:'SSH parolası: '.encode() in c.ser.read_bytes()[bas:],seconds=30)
                 c.input(PAROLA)

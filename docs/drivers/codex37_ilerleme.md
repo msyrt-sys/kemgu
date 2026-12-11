@@ -107,3 +107,9 @@
 - Paramiko'ya 8.388.608 bayt yükleme iki derleyicide hem x86_64 hem ARM64 QEMU konuğunda SHA-256 ile doğrulandı. x86_64 C/öz 0,136/0,074 MiB/sn, ARM64 C/öz 1,431/0,941 MiB/sn. Ölçüm ayrıntıları C37-005'te.
 - SFTP her parça tamamlanınca geçici tahsisleri geri alıyor. Yerel Paramiko, parçalı 49.157 bayt yükleme ve indirmede anahtar yenilemeyi zorladı. İki derleyicide dosya özeti eşleşti.
 - Dört mutasyon kopyası 8 MiB yüklemeyi tamamladı. Her WRITE verisinin düşük biti değiştirilince sunucu dosyasının özeti beklenenden ayrıldı.
+
+## 17. Kullanıcı kılavuzu
+
+- Kılavuz, sunucu parmak izi, Ed25519 anahtarı, terminal, uzak komut, SFTP ve yerel çıkış kodlarını içeriyor. Konuk kılavuz dizini yeniden üretildi.
+- Altı komut örneğinin girdileri QEMU kâhinlerinde bulundu. Yerel OpenSSH terminali, Paramiko PTY/exec ve iki yönlü SFTP, C ve öz x86 konuklarında geçti. Anahtar üretme örneği Bölüm 14 kâhininde çalıştı.
+- Kılavuzdaki SFTP örneğinin uzak dosya adını değiştiren mutasyon eşleşme denetiminde düştü. Temiz kılavuz 170 örneği doğruladı.

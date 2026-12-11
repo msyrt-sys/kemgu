@@ -162,6 +162,7 @@ def kos(w,derleyici,olcum=False,sabotaj=False):
             komut(c,'bagla yaz usb0p2')
             komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {host.get_base64()}')
             hedef=f'{KULLANICI}@10.0.2.2:{port}'
+            komut(c,f'disa HEDEF={hedef}')
             on='ssh kopyala'
             yerel='/diskler/usb0p2'
             ozet=hashlib.sha256(veri).hexdigest()
@@ -174,10 +175,10 @@ def kos(w,derleyici,olcum=False,sabotaj=False):
                 c.expected=c.output()
                 c.shutdown()
                 return
-            aktar(c,p,havuz,s,host,dizin,f'{on} al {hedef} al.bin {yerel}/aldi.bin',
+            aktar(c,p,havuz,s,host,dizin,'ssh kopyala al $HEDEF al.bin /diskler/usb0p2/aldi.bin',
                   'SFTP aktarılan bayt: 49157',yenile=True)
             assert ozet.encode() in komut(c,f'ozet sha256 {yerel}/aldi.bin')
-            aktar(c,p,havuz,s,host,dizin,f'{on} gonder {hedef} {yerel}/veri/sftp.bin gonder.bin',
+            aktar(c,p,havuz,s,host,dizin,'ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin',
                   'SFTP aktarılan bayt: 49157',yenile=True)
             assert hashlib.sha256((dizin/'gonder.bin').read_bytes()).hexdigest()==ozet
             aktar(c,p,havuz,s,host,dizin,f'{on} al {hedef} bos.bin {yerel}/bosaldi.bin','SFTP aktarılan bayt: 0')

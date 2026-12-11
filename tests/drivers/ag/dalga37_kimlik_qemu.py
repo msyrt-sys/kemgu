@@ -18,7 +18,7 @@ from dalga37_ssh_qemu import boot, derle, imajlar, komut, wait_for
 
 class SshConsole(BoruConsole):
     def input(self, text):
-        if '@' not in text:
+        if '@' not in text and '$' not in text:
             return super().input(text)
         from uefi_kabuk_kahin import keys
         for harf in text+'\n':

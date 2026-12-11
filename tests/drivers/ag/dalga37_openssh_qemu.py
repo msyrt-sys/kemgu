@@ -143,12 +143,16 @@ def kos(derleyici,sabotaj,masaustu):
                 komut(c,'disa HOME=/ram')
                 komut(c,'mkdir /ram/.ssh')
                 komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {h}')
+                komut(c,f'disa HEDEF={user}@10.0.2.2:{port}')
                 bas=c.ser.stat().st_size
                 if masaustu:
                     konum=len(c.output())
                     c.input('baslat masaustu terminal')
                     ekran(c,((1,64,64),(2,192,128)),2,(0,0),'terminal açıldı',{1:['> '],2:['> ']})
-                c.input(f'ssh -i /diskler/usb0p2/veri/client {user}@10.0.2.2:{port}')
+                if masaustu:
+                    c.input(f'ssh -i /diskler/usb0p2/veri/client {user}@10.0.2.2:{port}')
+                else:
+                    c.input('ssh -i /diskler/usb0p2/veri/client $HEDEF')
                 def pty_hazir():
                     sonuc=c.ser.read_bytes()[bas:]
                     assert not sonuc.endswith(b'KABUK_HAZIR\n'), (sonuc,log.read_text(encoding='utf-8'))

@@ -560,6 +560,70 @@ bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
 sunucu http /ev/VERI
 ```
 
+### SSH
+
+x86_64 KEMGU terminalinde `ssh`, SSH-2 sunucusunda etkileşimli kabuk
+açar. Hedef `kullanici@ana_makine[:port]` biçimindedir. Varsayılan
+port 22'dir. Aşağıdaki örneklerde `HEDEF` ortam değişkenine kendi
+hesabınızı, adresinizi ve gerekiyorsa portu yazın.
+
+İlk bağlantıda gösterilen `SHA256:` parmak izini güvenli bir kanaldan
+aldığınız sunucu parmak iziyle karşılaştırıp eşleşiyorsa `evet` yazın.
+Anahtar `$HOME/.ssh/known_hosts` dosyasına kaydedilir. Parola istenirse
+girişiniz ekranda görünmez.
+
+`ssh-anahtar uret`, `$HOME/.ssh/id_ed25519` ve
+`$HOME/.ssh/id_ed25519.pub` dosyalarını oluşturur. Özel anahtar
+şifrelenmeden saklanır. İzinleri kısıtlanmış ev dizini kullanın.
+Açık anahtar satırını sunucu hesabının `authorized_keys` dosyasına
+ekleyin. [Spark'a açık anahtar kurma](Gercek_Donanim_Seri_Dongu.md#ssh-ile-sparka-bağlanma)
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_spark_qemu.py -->
+```text
+ssh-anahtar uret
+```
+
+`-i` seçeneği özel anahtar dosyasını seçer. Bu QEMU örneğinde dosya USB
+bölümündeki `veri/client` yolundadır. Kendi kurulumunuzda ürettiğiniz özel
+anahtarın yolunu verin.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_openssh_qemu.py -->
+```text
+ssh -i /diskler/usb0p2/veri/client $HEDEF
+```
+
+Etkileşimli oturum `xterm-256color` PTY ister. Ok tuşları, Ctrl
+tuşları, Türkçe karakterler ve alternatif ekran desteklenir. Terminal
+penceresini boyutlandırdığınızda sunucu yeni ölçüleri alır. Sunucu kabul
+ediyorsa `-e` ile uzak oturuma bir ortam değeri gönderebilirsiniz.
+Hedeften sonra komut verilirse komutun çıkış durumu yerel kabuğa döner.
+Aşağıdaki örnekte test sunucusu `cikti` isteğine sabit veri döndürür.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_kanal_qemu.py -->
+```text
+ssh -e LANG=deney $HEDEF
+ssh $HEDEF cikti > /diskler/usb0p2/ssh.bin
+```
+
+`ssh kopyala al` uzak dosyayı yerel yola, `ssh kopyala gonder` yerel
+dosyayı uzak yola SFTP v3 ile aktarır. Her çağrı tek dosya işler ve
+var olan hedefi korur. Anahtarla bağlanmak için `kopyala` komutundan
+hemen sonra `-i özel_anahtar` yazın.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_sftp_qemu.py -->
+```text
+ssh kopyala al $HEDEF al.bin /diskler/usb0p2/aldi.bin
+ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin
+```
+
+| Yerel hata | Çıkış kodu |
+| --- | --- |
+| Bağlantı, kimlik doğrulama veya aktarım hatası | 1 |
+| Geçersiz komut satırı | 2 |
+| Sunucu anahtarı değişikliği | 3 |
+| Ortak algoritma bulunamadı | 4 |
+| Sunucu SSH-2 desteklemiyor | 5 |
+
 ### SSH anahtar değişimi
 
 `ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
