@@ -2122,7 +2122,9 @@ işlev ct_bariyer_yaz_mim(mim: metin) -> tam32 {
         yaz_str(", "); yb(34); yb(34); yaz_str("()"); yb(10);
         ver 0;
     }
-    yaz_str("  call void @llvm.x86.sse2.lfence()"); yb(10);
+    // [D-947] C36-004: SSE2 intrinsic'i `-mgeneral-regs-only` çekirdekte seçilemez → satır içi asm (C aynası).
+    yaz_str("  call void asm sideeffect "); yb(34); yaz_str("lfence"); yb(34);
+    yaz_str(", "); yb(34); yaz_str("~{memory}"); yb(34); yaz_str("()"); yb(10);
     ver 0;
 }
 // D-416: "," ile birleşik listede öğe sayısı ("" → 0).
@@ -5356,9 +5358,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     // intrinsic'i SIZDI ve `ct_bariyer` kapısı anında yakaladı (13/13 → 6/13);
     // fazladan sayılan 1 tam bu declare satırıydı. Kapının D-468'deki var oluş
     // gerekçesi buydu.
-    eğer metin_esit(p.hedef_mim, "arm64") == yanlış {
-        yaz_str("declare void @llvm.x86.sse2.lfence()"); yb(10);
-    }
+    // [D-947] x86 bariyeri artık satır içi asm (intrinsic declare'i gereksiz).
     değişken vw: Dizi<tam32> = [2, 4, 8, 16];
     değişken ie: Dizi<metin> = ["i8", "i16", "i32", "i64"];
     değişken fe: Dizi<metin> = ["float", "double"];
