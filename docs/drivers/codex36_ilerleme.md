@@ -271,3 +271,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   sayısı başta ve sonda sıfır. `calistir_bm_x86_belge15` 155,515 sn ile
   142 sn rapor bütçesini aştı ve davranış kapısı geçti. Kayıtlar
   `build/dalga36/ara-takim-15-tekrar-{rapor.txt,zaman.tsv}`.
+
+## 16. Hedefe yakın QEMU yapılandırması
+
+- C ve öz OVMF, 4 vCPU ve 4 GiB, e1000e, AHCI, HDA ve USB klavye/
+  fareyle HTTP Boot yaptı. Seri PTY kabuğu iki açılışta da çalıştı.
+  PCI kimlikleri QMP'den karşılaştırıldı, HDA sürücüsünün bulunmadığı
+  ve girişin USB olduğu görüldü.
+- DHCP alındı. C 2.204.144, öz 2.953.704 baytlık çekirdek dosyasını
+  loopback HTTP'den AHCI üzerindeki FAT32'ye yazdı. Bağımsız okuyucu
+  SHA-256'yı ve FAT bilgisini doğruladı. `yeniden` tek guest-reset
+  ve ikinci HTTP Boot ile bitti.
+- Yazılabilir bağlama yapılmadan önce indirme iki derleyicide `-30`
+  verdi. Son kapı veri bölümünü açıkça yazılabilir bağlar. Aktarımda
+  tek bayt değiştiren sabotaj iki denemede indirmeye ve yeniden açılışa
+  ulaştı, FAT32 SHA-256 karşılaştırması düştü. Günlükler
+  `build/dalga36/donanim-16-{son2,sab2}-*.log`.
