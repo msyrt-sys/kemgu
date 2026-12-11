@@ -1,5 +1,6 @@
 """Sağlanan konak ve aygıt erişimi ile hızlandırıcı seçimini sınar."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -39,6 +40,24 @@ class HizlandiriciTest(unittest.TestCase):
         with patch.object(h, "sec", return_value="kvm"):
             self.assertEqual(h.esik("x86_64", 650, kvm=640), ("kvm", 640))
             self.assertEqual(h.esik("x86_64", 650), ("kvm", 650))
+
+    def test_x86_kahin_programi(self):
+        from dalga12_kahin import boot
+
+        class QemuBasladi(Exception):
+            pass
+
+        def baslat(komut, **_):
+            self.assertEqual(komut[0], "qemu-system-x86_64")
+            self.assertEqual(komut[komut.index("-accel") + 1], "tcg")
+            raise QemuBasladi
+
+        disk = SimpleNamespace(disk="disk.img")
+        with (TemporaryDirectory() as td, patch("dalga12_kahin.shutil.copy"),
+              patch("dalga12_kahin.subprocess.Popen", baslat),
+              patch.dict(h.os.environ, {"KEMGU_HIZLANDIRICI": "tcg"}),
+              self.assertRaises(QemuBasladi), boot(Path(td), disk, disk, disk, smp=1)):
+            self.fail("QEMU başlangıç çağrısı yakalanmadı")
 
     def test_secenekler_ve_sabit_matriks(self):
         def sec(_konuk, istek):

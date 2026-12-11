@@ -32,3 +32,10 @@ Python arama yolu da kâhin fikstürlerinin girdi dizini olarak taranıyordu.
 Yol bileşenleri ayrı verilince kaynak haritası tabanla eşleşti.
 Üç hedefli denetim geçti. Sahte alt make çağrısı iki kipte de ortak kilidin
 elde tutulduğunu doğruladı.
+
+## C38-005 — x86 komut dizisinin ilk öğesi
+
+İlk ara takımda ortak x86 önyükleme kâhini program adını da seçenek
+işleyicisine verdi. Varsayılan TCG seçeneği ilk öğe olarak eklendi ve
+Python `-accel` adlı ikiliyi açmaya çalıştı. Seçenek işlemesi artık
+program adından sonraki dilimi alıyor.
