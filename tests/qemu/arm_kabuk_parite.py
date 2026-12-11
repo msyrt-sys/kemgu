@@ -27,9 +27,9 @@ class ArmKabuk:
         self.surec = surec
         self.konum = 0
 
-    def bekle(self, son):
+    def bekle(self, son, *, sure=12):
         b = bekle(repr(son), lambda: self.seri.read_bytes()[self.konum:],
-                  lambda x: x.endswith(son), sure=12, surec=self.surec)
+                  lambda x: x.endswith(son), sure=sure, surec=self.surec)
         self.konum += len(b)
         return b.replace(b'\r\n', b'\n')
 
@@ -37,10 +37,10 @@ class ArmKabuk:
         self.surec.stdin.write(metin)
         self.surec.stdin.flush()
 
-    def komut(self, metin, cikti=None):
+    def komut(self, metin, cikti=None, *, sure=12):
         satir = metin.encode()
         self.yaz(satir+b'\n')
-        b = self.bekle(ISTEM)
+        b = self.bekle(ISTEM,sure=sure)
         assert b.startswith(satir+b'\n'), (metin, b)
         b = b[len(satir)+1:-len(ISTEM)]
         assert cikti is None or b==cikti, (metin, b, cikti)

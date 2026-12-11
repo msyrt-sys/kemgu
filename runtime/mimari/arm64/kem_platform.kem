@@ -15,6 +15,7 @@
 // x86 ikizinin (runtime/mimari/x86_64/kem_platform.kem) davranışını DEĞİŞTİRMEZ.
 küresel değişken vblk_dma: tam64 = 1124073472;   // 0x43000000
 küresel değişken vnet_dma: tam64 = 1182793728;   // 0x46800000
+sabit arm_rtc_pl031: tam64 = 0x09010000; // QEMU virt PL031 gerçek zaman saati.
 
 // VirtIO-MMIO cihaz tarama yuvası tabanı + yuva sayısı. Adım 0x200 (512) iki
 // makinede de aynı; `vblk_bul`/`vnet_bul` döngüsünü besler.

@@ -1,0 +1,78 @@
+// TLS vektörleri için sınır kontrollü büyük uçlu okuma/yazma.
+genel yapı TlsOkur {
+    genel b: Dizi<dtam8>;
+    genel p: tam32;
+    genel son: tam32;
+    genel gecerli: mantıksal;
+}
+
+genel işlev tls_okur(b: Dizi<dtam8>, bas: tam32, son: tam32) -> TlsOkur {
+    ver TlsOkur {b:b,p:bas,son:son,gecerli:bas>=0 ve son>=bas ve son<=dizi_boyut(b)};
+}
+
+genel işlev tls_bitti(o: &TlsOkur) -> mantıksal { ver o.gecerli ve o.p==o.son; }
+
+genel işlev tls_sayi(o: &değişken TlsOkur, n: tam32) -> tam32 {
+    eğer değil o.gecerli veya n<1 veya n>3 veya n>o.son-o.p {
+        o.gecerli=yanlış; ver -1;
+    }
+    değişken x: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i<n { x=(x<<8)|((o.b[o.p] olarak tam32)&255); o.p=o.p+1; i=i+1; }
+    ver x;
+}
+
+genel işlev tls_kes(o: &değişken TlsOkur, n: tam32) -> Dizi<dtam8> {
+    eğer değil o.gecerli veya n<0 veya n>o.son-o.p {
+        o.gecerli=yanlış; ver dizi_olustur(0);
+    }
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,o.b[o.p]); o.p=o.p+1; i=i+1; }
+    ver b;
+}
+
+genel işlev tls_vektor(o: &değişken TlsOkur, gen: tam32) -> Dizi<dtam8> {
+    değişken n: tam32 = tls_sayi(o,gen);
+    ver tls_kes(o,n);
+}
+
+genel işlev tls_yaz(b: Dizi<dtam8>, x: tam32, n: tam32) {
+    değişken i: tam32=n-1;
+    iken i>=0 { dizi_ekle(b,(x>>(i*8)) olarak dtam8); i=i-1; }
+}
+
+genel işlev tls_ekle(b: Dizi<dtam8>, x: Dizi<dtam8>) {
+    için y: x { dizi_ekle(b,y); }
+}
+
+genel işlev tls_vektor_yaz(b: Dizi<dtam8>, x: Dizi<dtam8>, gen: tam32) {
+    tls_yaz(b,dizi_boyut(x),gen);
+    tls_ekle(b,x);
+}
+
+genel işlev tls_es(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+
+genel işlev tls_metin(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver b;
+}
+
+genel işlev tls_acik(b: Dizi<sabitsüre<dtam8>>) -> Dizi<dtam8> {
+    değişken r: Dizi<dtam8> = dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(r,ifşa(x)); }
+    ver r;
+}
+
+genel işlev tls_sil(b: Dizi<sabitsüre<dtam8>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam8); i=i+1; }
+}

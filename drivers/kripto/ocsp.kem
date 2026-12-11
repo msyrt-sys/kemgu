@@ -1,0 +1,132 @@
+// RFC 6960 BasicOCSPResponse. Bu ayrıştırıcı imza ve tazelik denetimi yapmaz.
+kullan drivers::kripto::der::{ DerOge,DerImlec,der_dogrula,der_imlec,der_bitti,der_bak,der_bekle,
+    der_ilerle,der_icerik,der_icerik_es };
+
+genel yapı OcspRapor { genel yanit: tam32; genel durumlar: Dizi<tam32>; }
+
+işlev ocsp_zaman(b: Dizi<dtam8>,a: DerOge) -> mantıksal {
+    eğer a.sinif!=0 veya a.tur!=24 veya a.son-a.veri!=15 veya b[a.son-1]!=90 { ver yanlış; }
+    değişken i: tam32=a.veri;
+    iken i<a.son-1 {
+        eğer b[i]<48 veya b[i]>57 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev ocsp_sira(b: Dizi<dtam8>,x: DerOge) -> mantıksal {
+    değişken c: DerImlec=der_imlec(b,x);
+    der_bekle(&değişken c,0,16,doğru);
+    değişken ad: DerOge=der_bekle(&değişken c,0,4,yanlış);
+    değişken k: DerOge=der_bekle(&değişken c,0,4,yanlış);
+    değişken s: DerOge=der_bekle(&değişken c,0,2,yanlış);
+    ver der_bitti(&c) ve ad.son-ad.veri>=1 ve k.son-k.veri==ad.son-ad.veri
+        ve ad.son-ad.veri<=64 ve s.son-s.veri>=1 ve s.son-s.veri<=32 ve b[s.veri]<128;
+}
+işlev ocsp_durum(b: Dizi<dtam8>,x: DerOge) -> tam32 {
+    eğer x.sinif!=2 { ver -1; }
+    eğer x.tur==0 veya x.tur==2 {
+        eğer x.bilesik veya x.son!=x.veri { ver -1; }
+        ver x.tur;
+    }
+    eğer x.tur!=1 veya değil x.bilesik { ver -1; }
+    değişken c: DerImlec=der_imlec(b,x);
+    değişken zaman: DerOge=der_bekle(&değişken c,0,24,yanlış);
+    eğer değil ocsp_zaman(b,zaman) { ver -1; }
+    eğer değil der_bitti(&c) {
+        değişken neden: DerOge=der_bekle(&değişken c,2,0,doğru);
+        değişken n: DerImlec=der_imlec(b,neden);
+        değişken kod: DerOge=der_bekle(&değişken n,0,10,yanlış);
+        eğer değil der_bitti(&n) veya kod.son-kod.veri!=1 { ver -1; }
+    }
+    eğer değil der_bitti(&c) { ver -1; }
+    ver 1;
+}
+işlev ocsp_tek(b: Dizi<dtam8>,x: DerOge) -> tam32 {
+    değişken c: DerImlec=der_imlec(b,x);
+    eğer değil ocsp_sira(b,der_bekle(&değişken c,0,16,doğru)) { ver -1; }
+    değişken durum: tam32=ocsp_durum(b,der_ilerle(&değişken c));
+    eğer durum<0 veya değil ocsp_zaman(b,der_bekle(&değişken c,0,24,yanlış)) { ver -1; }
+    eğer değil der_bitti(&c) ve der_bak(&c).tur==0 {
+        değişken a: DerOge=der_bekle(&değişken c,2,0,doğru);
+        değişken z: DerImlec=der_imlec(b,a);
+        eğer değil ocsp_zaman(b,der_bekle(&değişken z,0,24,yanlış)) veya değil der_bitti(&z) { ver -1; }
+    }
+    eğer değil der_bitti(&c) { der_bekle(&değişken c,2,1,doğru); }
+    eğer değil der_bitti(&c) { ver -1; }
+    ver durum;
+}
+işlev ocsp_veri(b: Dizi<dtam8>,r: DerOge) -> sonuç<Dizi<tam32>,metin> {
+    değişken c: DerImlec=der_imlec(b,r);
+    eğer der_bak(&c).sinif==2 ve der_bak(&c).tur==0 {
+        değişken surum: DerOge=der_bekle(&değişken c,2,0,doğru);
+        değişken s: DerImlec=der_imlec(b,surum);
+        eğer değil der_icerik_es(b,der_bekle(&değişken s,0,2,yanlış),[0]) veya değil der_bitti(&s) {
+            ver hata("OCSP sürümü");
+        }
+    }
+    değişken a: DerOge=der_ilerle(&değişken c);
+    eğer a.sinif!=2 veya değil a.bilesik veya (a.tur!=1 ve a.tur!=2)
+        veya değil ocsp_zaman(b,der_bekle(&değişken c,0,24,yanlış)) {
+        ver hata("OCSP yanıtlayıcı veya zaman alanı");
+    }
+    değişken liste: DerOge=der_bekle(&değişken c,0,16,doğru);
+    eğer değil der_bitti(&c) { der_bekle(&değişken c,2,1,doğru); }
+    eğer değil der_bitti(&c) { ver hata("OCSP ResponseData"); }
+    değişken l: DerImlec=der_imlec(b,liste);
+    değişken d: Dizi<tam32> = [];
+    iken l.gecerli ve değil der_bitti(&l) {
+        değişken s: tam32=ocsp_tek(b,der_bekle(&değişken l,0,16,doğru));
+        eğer s<0 veya dizi_boyut(d)>=16 { ver hata("OCSP SingleResponse"); }
+        dizi_ekle(d,s);
+    }
+    eğer değil der_bitti(&l) veya dizi_boyut(d)==0 { ver hata("OCSP durum listesi"); }
+    ver tamam(d);
+}
+işlev ocsp_temel(b: Dizi<dtam8>) -> sonuç<Dizi<tam32>,metin> {
+    eşleş der_dogrula(b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer r.sinif!=0 veya r.tur!=16 { ver hata("OCSP BasicOCSPResponse"); }
+            değişken c: DerImlec=der_imlec(b,r);
+            değişken tbs: DerOge=der_bekle(&değişken c,0,16,doğru);
+            der_bekle(&değişken c,0,16,doğru);
+            der_bekle(&değişken c,0,3,yanlış);
+            eğer değil der_bitti(&c) { der_bekle(&değişken c,2,0,doğru); }
+            eğer değil der_bitti(&c) { ver hata("OCSP imza biçimi"); }
+            ver ocsp_veri(b,tbs);
+        }
+    }
+}
+genel işlev ocsp_oku(b: Dizi<dtam8>) -> sonuç<OcspRapor,metin> {
+    eğer dizi_boyut(b)>65536 { ver hata("OCSP yanıt uzunluğu"); }
+    eşleş der_dogrula(b) {
+        hata(e) => { ver hata(e); }
+        tamam(r) => {
+            eğer r.sinif!=0 veya r.tur!=16 { ver hata("OCSP yanıt biçimi"); }
+            değişken c: DerImlec=der_imlec(b,r);
+            değişken d: DerOge=der_bekle(&değişken c,0,10,yanlış);
+            eğer d.son-d.veri!=1 { ver hata("OCSP yanıt kodu"); }
+            değişken kod: tam32=b[d.veri] olarak tam32;
+            eğer kod!=0 {
+                eğer kod==4 veya kod>6 veya değil der_bitti(&c) { ver hata("OCSP yanıt kodu"); }
+                değişken bos: Dizi<tam32> = [];
+                ver tamam(OcspRapor {yanit:kod,durumlar:bos});
+            }
+            değişken a: DerOge=der_bekle(&değişken c,2,0,doğru);
+            eğer değil der_bitti(&c) { ver hata("OCSP ResponseBytes"); }
+            değişken ac: DerImlec=der_imlec(b,a);
+            değişken rb: DerOge=der_bekle(&değişken ac,0,16,doğru);
+            eğer değil der_bitti(&ac) { ver hata("OCSP ResponseBytes"); }
+            değişken rc: DerImlec=der_imlec(b,rb);
+            değişken oid: DerOge=der_bekle(&değişken rc,0,6,yanlış);
+            değişken veri: DerOge=der_bekle(&değişken rc,0,4,yanlış);
+            eğer değil der_bitti(&rc) veya değil der_icerik_es(b,oid,[43,6,1,5,5,7,48,1,1]) {
+                ver hata("OCSP temel yanıt OID'si");
+            }
+            eşleş ocsp_temel(der_icerik(b,veri.veri,veri.son)) {
+                hata(e) => { ver hata(e); }
+                tamam(v) => { ver tamam(OcspRapor {yanit:kod,durumlar:v}); }
+            }
+        }
+    }
+}

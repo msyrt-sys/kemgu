@@ -1,0 +1,46 @@
+kullan drivers::kripto::ocsp::{ OcspRapor };
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 1; }
+    değişken port: tam64=kag_sayi(sis_argv(argv,1),65535);
+    değişken root: Dizi<X509Sertifika> = [];
+    eşleş kguven_topla(root,"/KEMGU/KOKLER.PEM",kag_ayir(4096),yanlış) {
+        hata(e) => { kag_satir(e); ver 2; }
+        tamam(v) => {}
+    }
+    değişken fd: tam64=kag_ad_ile_bagla("10.0.2.100",port,1);
+    eğer fd<0 { kag_satir("TCP ERR"); ver 3; }
+    değişken s: KtlsOturum=ktls_bos();
+    eşleş ktls_ac(&değişken s,fd,"dalga39.test",root,ktls_rtc(kag_ayir(4096)),yanlış) {
+        hata(e) => { kag_satir(e); ver 4; }
+        tamam(v) => {
+            eğer değil s.alpn { ktls_kapat(&değişken s); ver 5; }
+            değişken p: tam64=kag_ayir(4096);
+            değişken iste: Dizi<dtam8> = tls_probe_istek();
+            değişken i: tam32=0;
+            iken i<dizi_boyut(iste) { sis_bayt_koy(p+(i olarak tam64),iste[i] olarak tam32); i=i+1; }
+            eğer ktls_yaz(&değişken s,p,dizi_boyut(iste) olarak tam64)!=(dizi_boyut(iste) olarak tam64) { ver 5; }
+            değişken n: tam64=ktls_oku(&değişken s,p,4096);
+            eğer n<5 { kag_satir(s.son_hata); ver 6; }
+            eğer sis_bayt_al(p)!=72 veya sis_bayt_al(p+1)!=84 veya sis_bayt_al(p+2)!=84 veya sis_bayt_al(p+3)!=80 { ver 8; }
+            için ocsp: s.ocsp {
+                için durum: ocsp.durumlar {
+                    kag_satir(metin_birlestir("TLS OCSP ",metin_birlestir(tam_metin(ocsp.yanit olarak tam64),
+                            metin_birlestir(" ",tam_metin(durum olarak tam64)))));
+                }
+            }
+            kag_satir(metin_birlestir("TLS PROBE OK ",tam_metin(s.takim olarak tam64)));
+            ktls_kapat(&değişken s);
+            ver 0;
+        }
+    }
+}
+işlev tls_probe_istek() -> Dizi<dtam8> {
+    değişken crlf: metin=metin_birlestir(kod_metin(13),kod_metin(10));
+    değişken r: metin=metin_birlestir("GET / HTTP/1.1",crlf);
+    r=metin_birlestir(r,metin_birlestir("Host: dalga39.test",crlf));
+    r=metin_birlestir(r,crlf);
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(r) { dizi_ekle(b,metin_bayt(r,i) olarak dtam8); i=i+1; }
+    ver b;
+}

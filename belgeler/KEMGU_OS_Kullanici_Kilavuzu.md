@@ -665,6 +665,71 @@ ister. Derleme ve ölçüm adımları ayrı kılavuzda yer alır.
 ssh_kex --yardim
 ```
 
+
+## HTTPS ve sertifikalar
+
+`indir` TLS 1.3 üzerinden HTTP/1.1 kullanır. Sunucu sertifikasının adını,
+zincirini ve geçerlilik tarihini denetler. Konuğun RTC saati doğrulamada
+kullanılır. ARM64 QEMU konuğunda TLS için VirtIO RNG ve PL031 RTC gerekir.
+Bir istek en çok beş yönlendirme izler ve HTTPS'ten HTTP'ye
+yönlendirmeyi reddeder. Tek bir `indir` çağrısında aynı HTTPS kökenine
+yeniden bağlanırken geçerli bir TLS oturum bileti kullanılabilir.
+
+Aşağıdaki örneklerde QEMU DNS kâhini `dalga39.test` adını yerel test
+sunucusuna çözer. Dosyalar geçerli çalışma dizinine yazılır. İkinci
+indirme örneği önce kısa bir dosya alır, ardından aralık isteğiyle tamamlar.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/yon gzip.txt
+indir https://dalga39.test/ilk aralik.txt
+indir --devam https://dalga39.test/aralik aralik.txt
+```
+
+x86_64'te `tls dene` TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun
+sunduğu her sertifikanın konu adını, yayıncısını ve SHA-256 parmak izini
+gösterir. İsteğe bağlı portun varsayılan değeri 443'tür. Sunucu OCSP yanıtı
+eklerse `tls dene` sonucu sunucunun bildirdiği durum olarak gösterir.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+tls dene dalga39.test
+```
+
+x86_64 UEFI imajındaki sistem kökleri ESP'nin `/KEMGU/KOKLER.PEM`
+dosyasından okunur. `guven ekle` bir CA sertifikasını parmak iziyle
+kullanıcının `$HOME/.guven/` dizinine yazar. ARM64 sistem kökleri
+`/diskler/virtio0p1/KEMGU/KOKLER.PEM` yolundan, kullanıcı kökleri ev
+dizinindeki `.guven/` altındaki PEM dosyalarından okunur. Yerel test kökü
+aşağıdaki x86_64 örneğinde USB veri bölümündedir.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_guven_qemu.py -->
+```text
+guven ekle /diskler/usb0p2/veri/ca.pem
+guven listele
+```
+
+`-k`, ad ve sertifika zinciri denetimini kapatır. Komut bu kipte
+bir uyarı yazar. Bu kipi yerel tanılama verileriyle kullanın. Aşağıdaki yerel testte sertifika `yanlis.test` adını
+kapsamaz.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir -k https://yanlis.test/metin dogrulanmadi.txt
+```
+
+x86_64 masaüstünde `goster --html` dosyayı etiketleri ayıklanmış metin
+olarak görüntüler. `goster --metin` düz UTF-8 dosyasını açar. Yukarı ve
+aşağı oklarla kaydırın, Escape ile pencereyi kapatın.
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/duz duz.txt
+goster --metin duz.txt
+indir https://dalga39.test/sayfa sayfa.html
+goster --html sayfa.html
+```
+
 ## Yerel paket deposu
 
 Yerel depo dizini bir `paketler.txt` bildirimi ve bildirimin
@@ -2496,7 +2561,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
-| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. x86 goster --pencere PNG, GIF ve JPEG için boyutlandırılabilir pencere açar. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. |
+| `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. x86 goster --pencere PNG, GIF ve JPEG için boyutlandırılabilir pencere açar. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. `goster --metin` düz metni, `goster --html` etiketleri ayıklanmış HTML metnini bir pencerede açar. |
 | `bul` | bul &lt;yol&gt; -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
 | `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
@@ -2515,8 +2580,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
-| `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. x86_64'te ek URL ve dosya çiftleri aynı sunucunun kalıcı bağlantısını kullanır. |
+| `indir` | indir [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
+| `guven` | guven ekle &lt;ca.pem&gt; kullanıcı güven deposuna CA sertifikası ekler. guven listele güvenilen CA kayıtlarının SHA-256 parmak izlerini yazar. |
+| `tls` | tls dene &lt;ana_makine[:port]&gt; Doğrulanmış TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun sunduğu sertifikaların ayrıntılarını gösterir. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |

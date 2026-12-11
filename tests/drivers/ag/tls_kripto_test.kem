@@ -1,0 +1,125 @@
+kullan tests::drivers::ag::tls_bulanik::{ tls_bulanik_sina };
+// Tam takımın iki derleyicide çalışan TLS kripto duman kapısı.
+// Daha geniş OpenSSL/Python korpusları Makefile.drivers ile çalıştırılır.
+kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+kullan drivers::kripto::der::{ der_dogrula };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+kullan drivers::kripto::rsa_dogrula::{ rsa_pkcs1_dogrula };
+kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::kripto::x509_pem::{ pem_sertifikalar, pem_sertifika_yaz };
+kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_zincir_dogrula };
+kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20 };
+kullan drivers::ag::tls_kayit::{ TlsYon, tls_yon_yeni, tls_yon_sil, tls_kayit_yaz, tls_kayit_ac };
+kullan drivers::ag::tls_bayt::{ tls_es };
+kullan drivers::kripto::der::{ der_icerik };
+kullan stdlib::kripto::sha384::{ sha384_ozet };
+
+işlev tls_test_rakam(b: tam32) -> tam32 {
+    eğer b<58 { ver b-48; }
+    ver b-87;
+}
+işlev tls_test_hex(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> = dizi_olustur(n/2);
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken a: tam32 = tls_test_rakam(metin_bayt(s,i) olarak tam32);
+        değişken c: tam32 = tls_test_rakam(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,((a<<4)|c) olarak dtam8);
+        i=i+2;
+    }
+    ver b;
+}
+işlev tls_test_gizli(s: metin) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<dtam8> = tls_test_hex(s);
+    ver x509_gizli(b,0,dizi_boyut(b));
+}
+işlev tls_test_es(a: Dizi<sabitsüre<dtam8>>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(b) { eğer ifşa(a[i])!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+işlev tls_test_aes() -> mantıksal {
+    değişken k: Dizi<sabitsüre<dtam8>> = tls_test_gizli("00000000000000000000000000000000");
+    değişken iv: Dizi<sabitsüre<dtam8>> = tls_test_gizli("000000000000000000000000");
+    değişken bos: Dizi<sabitsüre<dtam8>> = [];
+    eşleş aes_gcm_sifrele(k,iv,bos,bos) {
+        hata(e) => { ver yanlış; }
+        tamam(v) => {
+            eğer değil tls_test_es(v,tls_test_hex("58e2fccefa7e3061367f1d57a4e7455a")) { ver yanlış; }
+            v[0]=v[0]^sabitsüre_olustur(1 olarak dtam8);
+            eşleş aes_gcm_coz(k,iv,bos,v) {
+                hata(e) => { ver doğru; }
+                tamam(b) => { ver yanlış; }
+            }
+        }
+    }
+}
+işlev tls_test_rsa(k: Dizi<sabitsüre<dtam8>>, imza: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken e: Dizi<sabitsüre<dtam8>> = tls_test_gizli("010001");
+    değişken h: Dizi<sabitsüre<dtam8>> = kripto_sha256(tls_test_gizli("64616c67613339"));
+    eğer değil rsa_pkcs1_dogrula(k,e,imza,h) { ver yanlış; }
+    h[0]=h[0]^sabitsüre_olustur(1 olarak dtam8);
+    ver değil rsa_pkcs1_dogrula(k,e,imza,h);
+}
+işlev tls_test_zincir(yaprak: Dizi<dtam8>, kok: Dizi<dtam8>) -> mantıksal {
+    değişken z: Dizi<X509Sertifika> = [];
+    değişken g: Dizi<X509Sertifika> = [];
+    eşleş x509_ayristir(yaprak) { hata(e) => { ver yanlış; } tamam(s) => { dizi_ekle(z,s); } }
+    eşleş pem_sertifikalar(pem_sertifika_yaz(kok)) {
+        hata(e) => { ver yanlış; }
+        tamam(kayit) => {
+            eğer dizi_boyut(kayit)!=1 { ver yanlış; }
+            eşleş x509_ayristir(kayit[0]) { hata(e) => { ver yanlış; } tamam(s) => { dizi_ekle(g,s); } }
+        }
+    }
+    eşleş x509_zincir_dogrula(z,g,"dalga39.test",1767225600) {
+        hata(e) => { ver yanlış; } tamam(v) => { eğer değil v { ver yanlış; } }
+    }
+    eşleş x509_zincir_dogrula(z,g,"yanlis.test",1767225600) {
+        hata(e) => { ver metin_esit(e,"Sertifika adı sunucu adıyla eşleşmiyor"); }
+        tamam(v) => { ver yanlış; }
+    }
+}
+işlev tls_test_kayit(takim: tam32,beklenen: metin) -> mantıksal {
+    değişken sir: Dizi<sabitsüre<dtam8>> = tls_test_gizli("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+    değişken giden: TlsYon=tls_yon_yeni(takim,sir);
+    değişken gelen: TlsYon=tls_yon_yeni(takim,sir);
+    eşleş tls_kayit_yaz(&değişken giden,23,[65,66,67]) {
+        hata(e) => { ver yanlış; }
+        tamam(ham) => {
+            eğer değil tls_es(ham,tls_test_hex(beklenen)) { ver yanlış; }
+            değişken h: Dizi<dtam8> = der_icerik(ham,0,5);
+            değişken b: Dizi<dtam8> = der_icerik(ham,5,dizi_boyut(ham));
+            eşleş tls_kayit_ac(&değişken gelen,h,b) {
+                hata(e) => { ver yanlış; }
+                tamam(v) => { eğer v.tur!=23 veya değil tls_es(v.bayt,[65,66,67]) { ver yanlış; } }
+            }
+            eşleş tls_kayit_ac(&değişken gelen,h,b) {
+                hata(e) => {}
+                tamam(v) => { ver yanlış; }
+            }
+        }
+    }
+    tls_yon_sil(&değişken gelen);
+    tls_yon_sil(&değişken giden);
+    ver doğru;
+}
+işlev main() -> tam32 {
+    değişken bulanik: tam32=tls_bulanik_sina();
+    eğer bulanik!=0 { ver 20+bulanik; }
+    eğer değil tls_test_aes() { ver 1; }
+    eşleş der_dogrula(tls_test_hex("04810142")) { hata(e) => {} tamam(x) => { ver 2; } }
+    değişken bos: Dizi<sabitsüre<dtam8>> = [];
+    // hashlib.sha384(b"").hexdigest()
+    eğer değil tls_test_es(sha384_ozet(bos),tls_test_hex("38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b")) { ver 3; }
+    // OpenSSL: RSA SHA-256/PKCS#1 v1.5, ileti "dalga39". Ed25519 zinciri: yerel test CA.
+    eğer değil tls_test_rsa(tls_test_gizli("a138cea5d5310bbbf8e4780c40ef72429c357f872690a7e159c199e9d4bde3d18462d9c9ccfb0da14f6dcceb261f249327c95049c46dabb957cb947dc1118665fbfaa01cad77ca91a218f436a889e780d156c56a1aadb0b2ce4f07e284b36a88b6fef7ed7e05f9bda5af8391097045f8e05c5e1e1392c6363149c86eb641ae79ee11148d0fe6c7e95d293fe6ce4f2ae7097355de96d716168ece37918389e63faa51f06f8a8224f767fd85410095e55b5e622a3cb4615bd428bd863d575477b202a5ef016e10cf2463089d5b2afb427c7fdba92354c057aecfab3f700bd5bbe2e96deaae53576ce36fb9137f39b68674429b2c17bed5fb2d9c9dbf20f83589a5"),
+        tls_test_gizli("5c071d67392a66776487a47ba30b3e9eee46afd12599b312e247b46d8b0293f0098fe44dd73278fecb120df537c0b70b119ef5a8781034b544f0a15871bf888f3ac99e6e7aecd7378b1b834394ec6e0d611c27f318518ed9a194d89cb9a3f344a5b75354e35a70164ccb3b2d61ed44d7455857c664ee7f71739a1b981745feed0c953ec4b1f3933b714b2ba7926e4860294962024b7d33e6db439035a8dbd2ca3626f8d888d67aff5b4e24eaabca5fbaef3f5b23b2d9d1f2f26a049af7e94441f482e0b871fb20cc9e13014f654d8a4c048f2848175e190ada86513f8458757dff8b56562d14bf394ce5a35964679a7a361a2ae58dd42d8911a8900b9202239b")) { ver 4; }
+    eğer değil tls_test_zincir(tls_test_hex("308201043081b7a003020102020102300506032b6570300f310d300b06035504030c044bc3b66b301e170d3234303130313030303030305a170d3330303130313030303030305a300e310c300a06035504030c03576562302a300506032b657003210079b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664a3393037300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030170603551d110410300e820c64616c676133392e74657374300506032b65700341004c38dac86d9ebdab093afc40c8e0238cc396acd708ab8376f679a523d881b28864194d98c0918bb6929c796e38cdffd015a896ebabccca31c8952fcfa6ca8501"),
+        tls_test_hex("3082010d3081c0a003020102020101300506032b6570300f310d300b06035504030c044bc3b66b301e170d3234303130313030303030305a170d3330303130313030303030305a300f310d300b06035504030c044bc3b66b302a300506032b657003210003a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8a341303f30120603551d130101ff040830060101ff020100300e0603551d0f0101ff04040302018630190603551d1104123010820e2a2e64616c676133392e74657374300506032b6570034100a93f4df8b75793941fa9e381435be7124929f74bc5662fc930480a3fb2e03c66ce5c76c127c55749c7a2a88dbc0ba6f217b687658a32f24a88e62e334f25e002")) { ver 5; }
+    eğer değil tls_test_kayit(TLS_AES_128_GCM,"1703030014644aa429a55ee2f7a45fc34dcdc7620dd619244f") { ver 6; }
+    eğer değil tls_test_kayit(TLS_CHACHA20,"1703030014f3ec28e921611e1b2cbf39c8f4a255362ad0321b") { ver 7; }
+    ver 0;
+}

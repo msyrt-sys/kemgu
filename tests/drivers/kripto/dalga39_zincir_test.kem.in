@@ -1,0 +1,36 @@
+kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::kripto::x509_zincir::{ x509_zincir_dogrula, x509_dns_es };
+
+işlev rakam(x: tam32) -> tam32 {
+    eğer x<58 { ver x-48; }
+    ver x-87;
+}
+işlev hex(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> = dizi_olustur(n/2);
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken x: tam32 = rakam(metin_bayt(s,i) olarak tam32);
+        değişken y: tam32 = rakam(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,((x<<4)|y) olarak dtam8);
+        i=i+2;
+    }
+    ver b;
+}
+işlev dene(z: Dizi<X509Sertifika>, kok: Dizi<X509Sertifika>, ad: metin, beklenen: metin) -> mantıksal {
+    // Python: datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp().
+    eşleş x509_zincir_dogrula(z,kok,ad,1767225600) {
+        hata(e) => {
+            eğer değil metin_esit(e,beklenen) { yazdir_metin(e); ver yanlış; }
+            ver doğru;
+        }
+        tamam(v) => { ver metin_uzunluk(beklenen)==0 ve v; }
+    }
+}
+işlev main() -> tam32 {
+    eğer değil x509_dns_es("Test.Ornek.NET.","test.ornek.net") { ver 21; }
+    eğer x509_dns_es("-a.ornek.net","*.ornek.net") veya x509_dns_es("a.ornek.net","a.*.net")
+        veya x509_dns_es("a.ornek.net","a*.ornek.net") veya x509_dns_es("a.net","*.net") { ver 22; }
+    // SERTIFIKALAR
+    ver 0;
+}

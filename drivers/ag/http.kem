@@ -359,17 +359,22 @@ genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
     }
     ver tamam(yol);
 }
-genel yapı HttpUrl { genel yetkili: metin; genel ad: metin; genel port: tam64; genel yol: metin; }
-genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> {
+genel yapı HttpUrl { genel yetkili: metin; genel ad: metin; genel port: tam64; genel yol: metin; genel tls: mantıksal; }
+işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
     değişken n: tam32=metin_uzunluk(s);
-    eğer n<8 veya n>2048 veya değil http_es(s,0,7,"http://",yanlış) { ver hata("http URL"); }
-    değişken i: tam32=7;
+    değişken tls: mantıksal = tls_izin ve http_es(s,0,8,"https://",doğru);
+    değişken baslik: tam32 = 7;
+    eğer tls { baslik=8; }
+    eğer n<=baslik veya n>2048 veya (değil tls ve değil http_es(s,0,7,"http://",yanlış)) {
+        ver hata("HTTP URL biçimi");
+    }
+    değişken i: tam32=baslik;
     değişken ad: metin="";
     eğer http_bayt(s,i)==91 {
         i=i+1;
         iken i<n ve http_bayt(s,i)!=93 { i=i+1; }
         eğer i==n { ver hata("IPv6 adresi"); }
-        ad=http_kes(s,8,i);
+        ad=http_kes(s,baslik+1,i);
         eşleş ip6_metin_oku(ad) {
             hiç => { ver hata("IPv6 adresi"); }
             değer(ip) => { }
@@ -381,16 +386,17 @@ genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> {
             eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
             i=i+1;
         }
-        eğer i==7 veya i>260 { ver hata("sunucu adi"); }
-        ad=http_kes(s,7,i);
+        eğer i==baslik veya i>baslik+253 { ver hata("sunucu adi"); }
+        ad=http_kes(s,baslik,i);
     }
     değişken port: tam64=80;
+    eğer tls { port=443; }
     eğer i<n ve http_bayt(s,i)==58 {
         i=i+1; değişken bas: tam32=i;
         iken i<n ve http_bayt(s,i)>=48 ve http_bayt(s,i)<=57 { i=i+1; }
         port=http_sayi(s,bas,i,10,65535); eğer port<1 { ver hata("sunucu portu"); }
     }
-    değişken yetkili: metin=http_kes(s,7,i); değişken yol: metin="/";
+    değişken yetkili: metin=http_kes(s,baslik,i); değişken yol: metin="/";
     değişken son: tam32=i;
     iken son<n ve http_bayt(s,son)!=35 {
         eğer http_bayt(s,son)<=32 veya http_bayt(s,son)>=127 { ver hata("istek hedefi"); }
@@ -401,24 +407,36 @@ genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> {
         değilse eğer http_bayt(s,i)==47 { yol=http_kes(s,i,son); }
         değilse { ver hata("istek hedefi"); }
     }
-    ver tamam(HttpUrl {yetkili:yetkili,ad:ad,port:port,yol:yol});
+    ver tamam(HttpUrl {yetkili:yetkili,ad:ad,port:port,yol:yol,tls:tls});
 }
-genel işlev http_yon(u: HttpUrl,s: metin) -> sonuç<HttpUrl,metin> {
+genel işlev http_url(s: metin) -> sonuç<HttpUrl,metin> { ver http_url_kip(s,yanlış); }
+genel işlev http_url_tls(s: metin) -> sonuç<HttpUrl,metin> { ver http_url_kip(s,doğru); }
+genel işlev http_yon(u: HttpUrl,s: metin) -> sonuç<HttpUrl,metin> { ver http_yon_kip(u,s,yanlış); }
+genel işlev http_yon_tls(u: HttpUrl,s: metin) -> sonuç<HttpUrl,metin> { ver http_yon_kip(u,s,doğru); }
+
+işlev http_yon_kip(u: HttpUrl,s: metin,tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
     eğer metin_uzunluk(s)==0 { ver hata("bos yonlendirme"); }
-    eğer http_es(s,0,7,"http://",yanlış) { ver http_url(s); }
-    eğer http_es(s,0,2,"//",yanlış) { ver http_url(metin_birlestir("http:",s)); }
+    eğer http_es(s,0,7,"http://",yanlış) {
+        eğer u.tls { ver hata("HTTPS yönlendirmesi HTTP'ye inemez"); }
+        ver http_url(s);
+    }
+    eğer tls_izin ve http_es(s,0,8,"https://",doğru) { ver http_url_tls(s); }
+    değişken sema: metin = "http:";
+    eğer u.tls { sema="https:"; }
+    eğer http_es(s,0,2,"//",yanlış) { ver http_url_kip(metin_birlestir(sema,s),tls_izin); }
     değişken j: tam32=0;
     iken j<metin_uzunluk(s) ve http_bayt(s,j)!=47 ve http_bayt(s,j)!=63 ve http_bayt(s,j)!=35 {
         eğer http_bayt(s,j)==58 { ver hata("desteklenmeyen URL semasi"); } j=j+1;
     }
-    değişken taban: metin=metin_birlestir("http://",u.yetkili);
-    eğer http_bayt(s,0)==47 { ver http_url(metin_birlestir(taban,s)); }
+    değişken taban: metin=metin_birlestir(metin_birlestir(sema,"//"),u.yetkili);
+    eğer http_bayt(s,0)==47 { ver http_url_kip(metin_birlestir(taban,s),tls_izin); }
+    eğer http_bayt(s,0)==35 { ver tamam(u); }
     değişken i: tam32=0; değişken bas: tam32=1;
     iken i<metin_uzunluk(u.yol) ve http_bayt(u.yol,i)!=63 {
         eğer http_bayt(u.yol,i)==47 { bas=i+1; } i=i+1;
     }
     eğer http_bayt(s,0)==63 { bas=i; }
-    ver http_url(metin_birlestir(metin_birlestir(taban,http_kes(u.yol,0,bas)),s));
+    ver http_url_kip(metin_birlestir(metin_birlestir(taban,http_kes(u.yol,0,bas)),s),tls_izin);
 }
 işlev http_son_ek(yol: metin,ek: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(ek);

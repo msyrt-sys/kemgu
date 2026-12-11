@@ -1,0 +1,96 @@
+kullan drivers::kripto::der::{ der_dogrula };
+kullan drivers::kripto::x509::{ x509_ayristir, x509_aralik_es };
+
+işlev rakam(x: tam32) -> tam32 {
+    eğer x<58 { ver x-48; }
+    ver x-87;
+}
+işlev hex(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> = dizi_olustur(n/2);
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken x: tam32 = rakam(metin_bayt(s,i) olarak tam32);
+        değişken y: tam32 = rakam(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,((x<<4)|y) olarak dtam8);
+        i=i+2;
+    }
+    ver b;
+}
+işlev der_mi(b: Dizi<dtam8>) -> mantıksal {
+    eşleş der_dogrula(b) { hata(e) => { ver yanlış; } tamam(x) => { ver doğru; } }
+}
+işlev sertifika(b: Dizi<dtam8>, at: tam32, it: tam32, ab: tam32, ku: tam32,
+                ilk: tam64, son: tam64) -> mantıksal {
+    eşleş x509_ayristir(b) {
+        hata(e) => { yazdir_metin(e); ver yanlış; }
+        tamam(s) => {
+            ver s.anahtar_turu==at ve s.imza_turu==it ve dizi_boyut(s.anahtar)==ab ve s.kullanim==ku
+                ve s.ilk==ilk ve s.son==son ve s.ca==(at==1) ve (değil s.ca veya s.yol_siniri==1)
+                ve dizi_boyut(s.san)==2 ve metin_esit(s.san[0],"dalga39.test")
+                ve metin_esit(s.san[1],"*.alt.test") ve x509_aralik_es(b,s.konu,b,s.yayinci);
+        }
+    }
+}
+işlev rng(x: dtam32) -> dtam32 {
+    değişken y: dtam32 = x^(x<<13);
+    y=y^(y>>17);
+    ver y^(y<<5);
+}
+işlev bulanik(sert: Dizi<dtam8>) -> mantıksal {
+    değişken tohum: dtam32 = 3904;
+    değişken r: Dizi<dtam8> = dizi_olustur(96);
+    değişken n: tam32 = dizi_boyut(sert);
+    değişken i: tam32 = 0;
+    iken i<10000 {
+        tohum=rng(tohum);
+        eğer i%2==0 {
+            değişken boy: tam32 = (tohum%96) olarak tam32;
+            r=dizi_olustur(boy);
+            değişken j: tam32 = 0;
+            iken j<boy {
+                tohum=rng(tohum);
+                dizi_ekle(r,tohum olarak dtam8);
+                j=j+1;
+            }
+            değişken d: mantıksal = der_mi(r);
+            eşleş x509_ayristir(r) {
+                hata(e) => {}
+                tamam(s) => { eğer değil d { ver yanlış; } }
+            }
+        } değilse {
+            değişken p: tam32 = (tohum%(n olarak dtam32)) olarak tam32;
+            değişken eski: dtam8 = sert[p];
+            tohum=rng(tohum);
+            sert[p]=eski^((tohum|1) olarak dtam8);
+            eşleş x509_ayristir(sert) {
+                hata(e) => {}
+                tamam(s) => { eğer s.ilk>s.son veya s.tbs.son>n { ver yanlış; } }
+            }
+            sert[p]=eski;
+        }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev main() -> tam32 {
+    eğer değil der_mi(hex("3003020102")) veya değil der_mi(hex("9f1f0100")) { ver 10; }
+    değişken gecersiz: Dizi<metin> = ["","30800000","04810142","04820100","02020001",
+        "06028000","03020101","1f1e00","30020401","300000","010101","0400ff"];
+    için s: gecersiz { eğer der_mi(hex(s)) { yazdir_metin(s); ver 11; } }
+    değişken derin: metin = "3000";
+    değişken i: tam32 = 1;
+    iken i<=16 {
+        değişken h: tam32 = (2*i)>>4;
+        değişken l: tam32 = (2*i)&15;
+        h=h+48; l=l+48;
+        eğer h>57 { h=h+39; }
+        eğer l>57 { l=l+39; }
+        değişken bas: metin = metin_birlestir("30",metin_birlestir(kod_metin(h),kod_metin(l)));
+        derin=metin_birlestir(bas,derin);
+        eğer der_mi(hex(derin))!=(i<16) { ver 12; }
+        i=i+1;
+    }
+    // SERTIFIKALAR
+    ver 0;
+}

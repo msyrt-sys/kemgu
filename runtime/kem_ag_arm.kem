@@ -715,3 +715,218 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
         }
     }
 }
+
+kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat,
+    KtlsBiletDeposu,ktls_bilet_deposu,ktls_bilet_birak,ktls_depolu_ac,ktls_depolu_kapat };
+kullan drivers::kripto::x509::{ X509Sertifika };
+
+// VirtIO RNG, tek yazılabilir tanımlayıcı.
+işlev atls_rng_kur(p: tam64,d: tam64) -> mantıksal {
+    eğer değil avm_ozellik(p,0) { ver yanlış; }
+    vblk_y64(d,d+64);
+    vblk_y32(d+8,32);
+    vblk_y32(d+12,2);
+    vblk_y32(d+16,1);
+    vblk_y32(d+20,0);
+    vblk_y32(d+32,0);
+    eğer değil avm_kuyruk(p,0,1,d,d+16,d+32) { ver yanlış; }
+    vblk_y32(p+VM_STATUS,15);
+    vblk_y16(d+18,1 olarak dtam16);
+    vblk_dsb();
+    vblk_y32(p+VM_QUEUE_NOTIFY,0);
+    ver doğru;
+}
+işlev atls_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    değişken p: tam64=avm_aygit(4,0);
+    eğer p==0 { ver hata("TLS VirtIO rastgelelik aygıtı gerekli"); }
+    değişken sahip: tam64=avm_dma_al(96);
+    eğer sahip==0 { ver hata("TLS VirtIO rastgelelik tamponu ayrılamadı"); }
+    değişken d: tam64=0;
+    güvensiz {
+        // Yalnız bu VirtIO isteği DMA tamponuna aygıt sıfırlanana kadar sahiptir.
+        değişken dma: tekkez<tam64> = tekkez_olustur(sahip);
+        d=(kullan(dma)+4095)&(-4096);
+    }
+    değişken b: Dizi<dtam8> = dizi_olustur(32);
+    eğer atls_rng_kur(p,d) {
+        değişken son: tam64=arm_ag_sayac()+kz_cntfrq()*2;
+        iken vblk_o16(d+34)==0 ve arm_ag_sayac()<son {}
+        vblk_dsb();
+        eğer vblk_o16(d+34)==1 ve vblk_o32(d+36)==0 ve vblk_o32(d+40)==32 {
+            değişken i: tam64=0;
+            iken i<32 { dizi_ekle(b,vblk_o8(d+64+i)); i=i+1; }
+        }
+    }
+    değişken durdu: mantıksal=avm_sifirla(p);
+    değişken i: tam64=0;
+    iken i<32 { vblk_y8(d+64+i,0 olarak dtam8); i=i+1; }
+    vblk_dsb();
+    eğer durdu { güvensiz { smp_heap_iade(sahip olarak *tam8); } }
+    eğer değil durdu veya dizi_boyut(b)!=32 {
+        i=0;
+        iken i<(dizi_boyut(b) olarak tam64) { b[i olarak tam32]=0; i=i+1; }
+        ver hata("TLS VirtIO rastgelelik aygıtı tohum sağlayamadı");
+    }
+    ver tamam(b);
+}
+
+yapı AtlsTcp { ag: ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; alim_ms: tam64; }
+çıplak işlev atls_ayir(n: tam64) -> tam64 { ver malloc(n) olarak tam64; }
+çıplak işlev atls_birak(p: tam64) -> tam64 { free(p olarak *tam8); ver 0; }
+çıplak işlev atls_bolge() -> tam64 { ver kdl_global_bolge_al() olarak tam64; }
+çıplak işlev atls_kopyala(dst: tam64,src: tam64,n: tam64) -> tam64 {
+    memcpy(dst olarak *tam8,src olarak *tam8,n);
+    ver n;
+}
+işlev atls_tik(fd: tam64) -> tam64 {
+    değişken frekans: tam64=kz_cntfrq();
+    değişken n: tam64=arm_ag_sayac();
+    ver (n/frekans)*100+((n%frekans)*100)/frekans;
+}
+işlev atls_bekle(fd: tam64,ms: tam64) -> tam64 { güvensiz {
+    değişken p: *AtlsTcp=fd olarak *AtlsTcp;
+    (*p).alim_ms=ms;
+    ver 0;
+} }
+
+işlev atls_tcp_adim(k: &değişken AtlsTcp) -> mantıksal {
+    değişken n: tam32=arm_ag_oku(&değişken k.ag);
+    eğer n>0 { arm_ag_tcp_girdi(&değişken k.ag,&değişken k.tcp,n); }
+    değişken g: tam32=tcp_cikar(&değişken k.tcp,k.ag.tx,34,arm_ag_ms(&değişken k.ag));
+    eğer g<=0 { ver doğru; }
+    eth_yaz(k.ag.tx,k.mac,k.ag.ar.mac,2048);
+    ip4_yaz(k.ag.tx,k.tcp.ip,k.tcp.es,6,g,k.kimlik);
+    k.kimlik=(k.kimlik+1)&65535;
+    ver arm_ag_gonder(&değişken k.ag,34+g);
+}
+işlev atls_bagla(k: &değişken AtlsTcp,ip: tam64,port: tam32) -> mantıksal {
+    değişken komsu: tam64=ip4_sonraki(k.ag.l3.ip,k.ag.l3.onek,k.ag.l3.gecit,ip);
+    k.mac=arm_ag_komsu(&değişken k.ag,komsu);
+    eğer k.mac<=0 { ver yanlış; }
+    k.ag.tcp_sira=(k.ag.tcp_sira+1)&16383;
+    k.tcp=arm_ag_tcp_yeni(&değişken k.ag,ip,49152+k.ag.tcp_sira,port);
+    tcp_aktif(&değişken k.tcp,arm_ag_ms(&değişken k.ag));
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+12000;
+    iken arm_ag_ms(&değişken k.ag)<son {
+        eğer değil atls_tcp_adim(k) veya k.tcp.durum==TCP_KAPALI { ver yanlış; }
+        eğer k.tcp.durum==TCP_BAGLI { ver doğru; }
+    }
+    ver yanlış;
+}
+işlev atls_kapat(fd: tam64) -> tam64 { güvensiz {
+    değişken p: *AtlsTcp=fd olarak *AtlsTcp;
+    değişken k: AtlsTcp=*p;
+    tcp_kapat_iste(&değişken k.tcp);
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+2000;
+    iken arm_ag_ms(&değişken k.ag)<son ve k.tcp.durum!=TCP_KAPALI ve k.tcp.durum!=TCP_SURE_BEKLE {
+        eğer değil atls_tcp_adim(&değişken k) { son=0; }
+    }
+    *p=k;
+    ver 0;
+} }
+
+işlev atls_tcp_oku(k: &değişken AtlsTcp,p: tam64,n: tam32) -> tam64 {
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+k.alim_ms;
+    değişken b: Dizi<dtam8> =k.ag.tcp_bayt;
+    eğer n>dizi_boyut(b) { n=dizi_boyut(b); }
+    iken arm_ag_ms(&değişken k.ag)<son {
+        eğer değil atls_tcp_adim(k) { ver -32; }
+        değişken g: tam32=tcp_oku(&değişken k.tcp,b,0,n);
+        eğer g>0 {
+            değişken i: tam32=0;
+            iken i<g { vblk_y8(p+(i olarak tam64),ag_b8(b,i) olarak dtam8); i=i+1; }
+            ver g olarak tam64;
+        }
+        eğer k.tcp.durum==TCP_KAPAT_BEKLE veya k.tcp.durum==TCP_KAPALI { ver 0; }
+    }
+    ver -110;
+}
+işlev atls_oku(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
+    değişken kayit: *AtlsTcp=fd olarak *AtlsTcp;
+    değişken k: AtlsTcp=*kayit;
+    değişken sonuc: tam64=atls_tcp_oku(&değişken k,p,n olarak tam32);
+    *kayit=k;
+    ver sonuc;
+} }
+işlev atls_tcp_yaz(k: &değişken AtlsTcp,p: tam64,n: tam64) -> tam64 {
+    değişken sira: tam64=0;
+    değişken b: Dizi<dtam8> =k.ag.tcp_bayt;
+    değişken son: tam64=arm_ag_ms(&değişken k.ag)+5000;
+    iken sira<n ve arm_ag_ms(&değişken k.ag)<son {
+        değişken adet: tam64=n-sira;
+        eğer adet>(dizi_boyut(b) olarak tam64) { adet=dizi_boyut(b) olarak tam64; }
+        değişken i: tam64=0;
+        iken i<adet {
+            ag_y8(b,i olarak tam32,vblk_o8(p+sira+i) olarak tam64);
+            i=i+1;
+        }
+        değişken g: tam32=tcp_yaz(&değişken k.tcp,b,0,adet olarak tam32);
+        eğer g<0 veya değil atls_tcp_adim(k) { ver -32; }
+        sira=sira+(g olarak tam64);
+    }
+    ver sira;
+}
+işlev atls_yaz(fd: tam64,p: tam64,n: tam64) -> tam64 { güvensiz {
+    değişken kayit: *AtlsTcp=fd olarak *AtlsTcp;
+    değişken k: AtlsTcp=*kayit;
+    değişken sonuc: tam64=atls_tcp_yaz(&değişken k,p,n);
+    *kayit=k;
+    ver sonuc;
+} }
+
+işlev atls_oturum() -> KtlsOturum {
+    değişken t: KtlsTasiyici=KtlsTasiyici {oku:atls_oku,yaz:atls_yaz,bekle:atls_bekle,
+        kapat:atls_kapat,tik:atls_tik,tohumla:atls_tohum,ayir:atls_ayir,birak:atls_birak,
+        bolge:atls_bolge,kopyala:atls_kopyala};
+    ver ktls_tasiyicili(t);
+}
+işlev atls_rtc() -> tam64 {
+    değişken p: tam64=arm_rtc_pl031;
+    eğer vblk_o32(p+0xfe0)!=0x31 veya vblk_o32(p+0xfe4)!=0x10 { ver -1; }
+    ver (vblk_o32(p) olarak tam64)&0xffffffff;
+}
+işlev atls_http_govde(s: &değişken KtlsOturum,u: &değişken ArmAgAkis,p: tam64) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    eğer metin_uzunluk(u.istek)>4096 { ver hata("TLS HTTP istek sınırı"); }
+    iken i<metin_uzunluk(u.istek) { vblk_y8(p+(i olarak tam64),metin_bayt(u.istek,i) olarak dtam8); i=i+1; }
+    eğer ktls_yaz(s,p,i olarak tam64)!=(i olarak tam64) { ver hata(s.son_hata); }
+    iken değil u.bitti {
+        değişken n: tam64=ktls_oku(s,p,4096);
+        eğer n<0 { ver hata(s.son_hata); }
+        eğer n==0 {
+            eğer u.govde ve değil u.baslik.parcali ve u.baslik.boy<0 { ver tamam(doğru); }
+            ver hata("TLS HTTP gövdesi eksik");
+        }
+        değişken j: tam64=0;
+        iken j<n {
+            eğer değil arm_ag_http_bayt(u,vblk_o8(p+j) olarak tam32) { ver hata("TLS HTTP biçimi"); }
+            j=j+1;
+        }
+    }
+    ver tamam(doğru);
+}
+işlev atls_http_al(k: &değişken AtlsTcp,ip: tam64,port: tam32,ad: metin,
+        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis,p: tam64,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
+    eğer değil atls_bagla(k,ip,port) { ver hata("TLS TCP bağlantısı kurulamadı"); }
+    değişken s: KtlsOturum=atls_oturum();
+    değişken fd: tam64=0;
+    güvensiz { fd=(k olarak *AtlsTcp) olarak tam64; }
+    eşleş ktls_depolu_ac(&değişken s,fd,ad,port olarak tam64,g,atls_rtc(),atla,bilet) {
+        hata(e) => { ver hata(e); }
+        tamam(v) => {
+            değişken r: sonuç<mantıksal,metin> = atls_http_govde(&değişken s,u,p);
+            ktls_depolu_kapat(&değişken s,bilet);
+            ver r;
+        }
+    }
+}
+işlev atls_http(a: &değişken ArmAg,ip: tam64,port: tam32,ad: metin,
+        g: Dizi<X509Sertifika>,atla: mantıksal,u: &değişken ArmAgAkis,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
+    değişken b: tam64=atls_ayir(4096);
+    eğer b==0 { ver hata("TLS HTTP tamponu ayrılamadı"); }
+    değişken k: AtlsTcp=AtlsTcp {ag:*a,tcp:arm_ag_tcp_yeni(a,ip,49152,port),mac:0,kimlik:0,alim_ms:5000};
+    değişken r: sonuç<mantıksal,metin> = atls_http_al(&değişken k,ip,port,ad,g,atla,u,b,bilet);
+    güvensiz { *a=k.ag; }
+    atls_birak(b);
+    ver r;
+}

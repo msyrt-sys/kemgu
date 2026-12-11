@@ -1,0 +1,12 @@
+kullan stdlib::kripto::karma::{ sha256_bayt };
+
+genel işlev kripto_sha256(girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    için x: sha256_bayt(girdi,dizi_boyut(girdi)) {
+        dizi_ekle(sonuc,(x>>24) olarak sabitsüre<dtam8>);
+        dizi_ekle(sonuc,(x>>16) olarak sabitsüre<dtam8>);
+        dizi_ekle(sonuc,(x>>8) olarak sabitsüre<dtam8>);
+        dizi_ekle(sonuc,x olarak sabitsüre<dtam8>);
+    }
+    ver sonuc;
+}
