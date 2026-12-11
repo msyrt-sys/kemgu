@@ -1234,3 +1234,9 @@ test-drivers: dalga39-rsa
 
 dalga39-rsa: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_rsa_kahin.py
+
+.PHONY: dalga39-sha384-p256
+test-drivers: dalga39-sha384-p256
+
+dalga39-sha384-p256: dalga39-derleyiciler
+	python3 tests/drivers/kripto/dalga39_sha384_p256_kahin.py

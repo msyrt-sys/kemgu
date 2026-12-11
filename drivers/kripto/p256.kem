@@ -297,7 +297,9 @@ genel işlev p256_ortak(skaler: Dizi<sabitsüre<dtam8>>,acik: Dizi<sabitsüre<dt
 
 genel işlev p256_dogrula(acik: Dizi<sabitsüre<dtam8>>,ozet: Dizi<sabitsüre<dtam8>>,
         r_bayt: Dizi<sabitsüre<dtam8>>,s_bayt: Dizi<sabitsüre<dtam8>>) -> mantıksal {
-    eğer dizi_boyut(ozet)!=32 veya dizi_boyut(r_bayt)!=32 veya dizi_boyut(s_bayt)!=32 { ver yanlış; }
+    // ECDSA bits2int: karma 256 bitten uzunsa en soldaki 256 bit alınır.
+    değişken h: tam32 = dizi_boyut(ozet);
+    eğer (h!=32 ve h!=48 ve h!=64) veya dizi_boyut(r_bayt)!=32 veya dizi_boyut(s_bayt)!=32 { ver yanlış; }
     değişken f: P256Alan=p256_alan(yanlış);
     değişken n: P256Alan=p256_alan(doğru);
     değişken p: P256Nokta=p256_nokta();

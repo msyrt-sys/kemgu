@@ -12,3 +12,9 @@
 - P-256 vektör kapısı önce mevcut kodla, sonra ortak Montgomery çarpımıyla iki derleyicide geçti. Aynı 16 bit uzuvlu çarpım RSA'da da kullanılır. Karşılaştırma ve üs bitleri maske üzerinden işlenir.
 - `make -f tests/drivers/Makefile.drivers dalga39-rsa` iki derleyicide 19 Python/OpenSSL vektörünü geçti. RFC 8017 PKCS#1 v1.5 ve PSS, sıfır/özet boyu/azami tuz, kısa imza, modüle eşit imza ve yanlış özet kapsandı. RSA doğrulayıcı 2048–4096 bit modül ve en çok 32 bit açık üs kabul eder.
 - Mutasyonda PKCS#1 v1.5 karşılaştırma sonucu yoksayıldı. Çalışma kapısı ilk v1.5 vektörünün negatif denetiminde çıkış 24 verdi. Geri almadan sonra iki derleyici yeşil.
+
+## 3 — SHA-384 ve P-256 ECDSA
+
+- SHA-384, FIPS 180-4 başlangıç durumu ve 48 bayt çıktıyla eklendi. Mevcut P-256 doğrulayıcı SHA-384 ve SHA-512 karmalarının en soldaki 256 bitini alır.
+- `make -f tests/drivers/Makefile.drivers dalga39-sha384-p256` iki derleyicide 10 SHA-384, 4 geçerli ve 4 bozuk ECDSA durumu geçti. ECDSA kâhini RFC 6979 A.2.5 ve yerel OpenSSL içerir. NIST CAVP ECDSA paketi yerelde bulunmadı.
+- P-256 son koordinat eşitliği mutasyonda kaldırıldı. İlk yanlış özet çıkış 40 ile yakalandı.
