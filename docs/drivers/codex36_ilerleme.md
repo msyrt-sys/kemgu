@@ -362,3 +362,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   imzayı reddetti. Mevcut kullanıcı ELF LFENCE dönüşümü `ssh_kex` için
   de kullanıldı. Kayıtlar `build/dalga36/ek1-kapi.log` ve
   `build/dalga36/ek1-sab-*.log`.
+
+## Ek 2. VT fare ve parantezli yapıştırma
+
+- DEC 1000 düğme kenarlarını ve tekerleği açar. 1006 açıkken SGR,
+  kapalıyken klasik X10 dizisi gönderilir. 2004, iki masaüstü pano
+  yolunu `ESC[200~` ve `ESC[201~` ile çevreleyebilir. Çocuk çıkınca
+  giriş kipleri sıfırlanır.
+- C ve öz QEMU'da USB fareyle SGR sol ve klasik sağ bas/bırak,
+  Ctrl+Shift+V ile parantezli ve ham pano, kapalı kipte normal
+  klavye girdisi geçti. Birim kapısı tekerlek ve 223. sütundaki
+  ham `FF` koordinatını ölçtü. Eski renk, pano, geçmiş ve iki klavye
+  kapısı iki derleyicide geçti.
+- Ctrl+Shift+V çevrelemesi kaldırıldığında iki çocuğun testinde
+  `27` yerine ilk pano baytı `112` görüldü. Kayıtlar
+  `build/dalga36/ek2-fare-son2.log`, `ek2-sab-son.log`,
+  `ek2-sab-piksel.log` ve `ek2-gerileme.log`.

@@ -1,0 +1,31 @@
+işlev fare_csi(s: metin) { sis_bayt_yaz(1,27); sis_metin(s); }
+
+işlev fare_bekle(p: tam64, beklenen: Dizi<tam32>) -> mantıksal {
+    için b: beklenen {
+        eğer sis_oku(0,p,1)!=1 { ver yanlış; }
+        değişken a: tam32=sis_bayt_al(p);
+        eğer a!=b {
+            değişken tanim: metin=metin_birlestir("fare bayti ",tam_metin(a olarak tam64));
+            kag_satir(metin_birlestir(metin_birlestir(tanim," beklenen "),tam_metin(b olarak tam64)));
+            ver yanlış;
+        }
+    }
+    ver doğru;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(1);
+    eğer p==0 { ver 2; }
+    fare_csi("[?1000;1006;2004h"); kag_satir("fare sgr hazir");
+    eğer değil fare_bekle(p,[27,91,60,48,59,53,59,51,77,27,91,60,48,59,53,59,51,109]) { ver 3; }
+    kag_satir("fare sgr alindi");
+    eğer değil fare_bekle(p,[27,91,50,48,48,126,112,97,110,111,27,91,50,48,49,126]) { ver 4; }
+    fare_csi("[?1006;2004l"); kag_satir("fare klasik hazir");
+    eğer değil fare_bekle(p,[27,91,77,34,37,35,27,91,77,35,37,35]) { ver 5; }
+    kag_satir("fare klasik alindi");
+    eğer değil fare_bekle(p,[112,97,110,111]) { ver 6; }
+    fare_csi("[?1000l"); kag_satir("fare kapali");
+    eğer değil fare_bekle(p,[120]) { ver 7; }
+    kag_satir("fare bitti");
+    ver 0;
+}

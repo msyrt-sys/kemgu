@@ -1496,6 +1496,11 @@ satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
 ayrı bir kopyalama panosu kullanır.
 
+Çalışan program VT 1000 ve 1006 kiplerini açarsa terminal fare
+düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
+2004 kipini açtığında Ctrl+Shift+V ile yapıştırılan metin başlangıç
+ve bitiş dizileriyle çevrelenir. Program sona erince bu kipler sıfırlanır.
+
 PS/2 ve USB klavyelerde Türkçe Q kullanılır. AltGr ile `@ # { } [ ] \ | ~`
 yazılabilir. Penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
 Ctrl+L denetim baytı olarak iletilir. Ok tuşları, Home, End, Page Up,

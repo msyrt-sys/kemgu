@@ -9,13 +9,50 @@ genel yapı VtDurumu {
     ust: tam32; alt: tam32; sakli_x: tam32; sakli_y: tam32; sar: mantıksal;
     ana: seçimlik<Konsol>; ana_ust: tam32; ana_alt: tam32; ana_sar: mantıksal;
     osc: Dizi<dtam8>; osc_baslik: mantıksal; genel baslik: metin;
+    genel fare_izle: mantıksal; fare_sgr: mantıksal; parantezli: mantıksal;
 }
 genel işlev vt_yeni(on: tam32, arka: tam32) -> VtDurumu {
     değişken p: Dizi<tam32> = []; değişken u: Dizi<dtam8> = [];
     ver VtDurumu { kip: 0, parametreler: p, sayi: 0, ozel: yanlış, utf8: u, beklenen: 0,
         varsayilan_on: on, varsayilan_arka: arka, on_indeks: -1, arka_indeks: -1, kalin: yanlış,
         on_rgb:-1,arka_rgb:-1,ters:yanlış,ust:0,alt:-1,sakli_x:0,sakli_y:0,sar:yanlış,
-        ana:hiç,ana_ust:0,ana_alt:-1,ana_sar:yanlış,osc:[],osc_baslik:yanlış,baslik:"" };
+        ana:hiç,ana_ust:0,ana_alt:-1,ana_sar:yanlış,osc:[],osc_baslik:yanlış,baslik:"",
+        fare_izle:yanlış,fare_sgr:yanlış,parantezli:yanlış };
+}
+
+genel işlev vt_girdi_sifirla(d: &değişken VtDurumu) {
+    d.fare_izle=yanlış; d.fare_sgr=yanlış; d.parantezli=yanlış;
+}
+
+// 1000 düğme kenarlarını, 1006 SGR koordinat kodlamasını seçer.
+genel işlev vt_fare_rapor(d: &VtDurumu, kod: tam32, x: tam32, y: tam32, basildi: mantıksal) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    eğer değil d.fare_izle veya x<1 veya y<1 veya kod<0 veya (kod>2 ve kod!=64 ve kod!=65) { ver b; }
+    eğer değil basildi ve kod>=64 { ver b; }
+    eğer değil d.fare_sgr ve (x>223 veya y>223) { ver b; }
+    dizi_ekle(b,27 olarak dtam8); dizi_ekle(b,91 olarak dtam8);
+    eğer d.fare_sgr {
+        değişken bitis: metin="m"; eğer basildi { bitis="M"; }
+        değişken alan: metin=metin_birlestir("<",tam_metin(kod olarak tam64));
+        alan=metin_birlestir(metin_birlestir(alan,";"),tam_metin(x olarak tam64));
+        alan=metin_birlestir(metin_birlestir(alan,";"),tam_metin(y olarak tam64));
+        alan=metin_birlestir(alan,bitis);
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(alan) { dizi_ekle(b,(metin_bayt(alan,i) olarak tam32) olarak dtam8); i=i+1; }
+    } değilse {
+        değişken dugme: tam32=kod; eğer değil basildi { dugme=3; }
+        dizi_ekle(b,77 olarak dtam8); dizi_ekle(b,(dugme+32) olarak dtam8);
+        dizi_ekle(b,(x+32) olarak dtam8); dizi_ekle(b,(y+32) olarak dtam8);
+    }
+    ver b;
+}
+
+genel işlev vt_yapistir(d: &VtDurumu, s: metin) -> metin {
+    eğer değil d.parantezli veya metin_uzunluk(s)==0 { ver s; }
+    değişken esc: metin=kod_metin(27);
+    değişken bas: metin=metin_birlestir(esc,"[200~");
+    değişken son: metin=metin_birlestir(esc,"[201~");
+    ver metin_birlestir(metin_birlestir(bas,s),son);
 }
 işlev kutup(v: tam32) -> tam32 { eğer v==0 { ver 0; } ver 55+40*v; }
 işlev palet256(i: tam32) -> tam32 {
@@ -100,7 +137,15 @@ işlev parametre(p: Dizi<tam32>, i: tam32, varsayilan: tam32) -> tam32 {
 }
 işlev csi_uygula(d: &değişken VtDurumu, k: &değişken Konsol, son: tam32) {
     eğer d.ozel {
-        eğer parametre(d.parametreler,0,0)==1049 ve (son==104 veya son==108) { vt_alternatif(d,k,son==104); }
+        eğer son==104 veya son==108 {
+            değişken ac: mantıksal=son==104;
+            için p: d.parametreler {
+                eğer p==1049 { vt_alternatif(d,k,ac); }
+                değilse eğer p==1000 { d.fare_izle=ac; }
+                değilse eğer p==1006 { d.fare_sgr=ac; }
+                değilse eğer p==2004 { d.parantezli=ac; }
+            }
+        }
         ver;
     }
     eğer son==109 { sgr_uygula(d,k); ver; }

@@ -1,6 +1,6 @@
 // Vektörler: python3 tools/codex/d5.py; ANSI VGA16 RGB paleti, ord ve UTF8 encode.
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_metin, konsol_satir };
-kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_bitir };
+kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_bitir, vt_fare_rapor, vt_yapistir, vt_girdi_sifirla };
 işlev csi(d: &değişken VtDurumu, k: &değişken Konsol, s: metin) {
     vt_bayt(d, k, 27); vt_bayt(d, k, 91); vt_metin(d, k, s);
 }
@@ -164,7 +164,25 @@ işlev test_baslik_tab_imlec() -> mantıksal {
     } }
 }
 
+işlev test_girdi() -> mantıksal {
+    eşleş konsol_yeni(16,4,7,0) { hata(e)=>{ver yanlış;} tamam(k0)=>{
+        değişken k: Konsol=k0; değişken d: VtDurumu=vt_yeni(7,0);
+        csi(&değişken d,&değişken k,"?1000;1006;2004h");
+        değişken b: Dizi<dtam8> = vt_fare_rapor(&d,64,8,2,doğru);
+        değişken s: metin=vt_yapistir(&d,"pano");
+        eğer dizi_boyut(b)!=10 veya dizi_al(b,3)!=54 veya dizi_al(b,4)!=52 veya dizi_al(b,9)!=77 veya
+            metin_uzunluk(s)!=16 veya metin_bayt(s,0)!=27 veya metin_bayt(s,10)!=27 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1006;2004l");
+        b=vt_fare_rapor(&d,2,223,1,yanlış);
+        eğer dizi_boyut(b)!=6 veya dizi_al(b,3)!=35 veya ((dizi_al(b,4) olarak tam32)&255)!=255 veya
+            değil metin_esit(vt_yapistir(&d,"pano"),"pano") { ver yanlış; }
+        vt_girdi_sifirla(&değişken d);
+        ver dizi_boyut(vt_fare_rapor(&d,2,8,2,doğru))==0;
+    } }
+}
+
 işlev main() -> tam32 {
+    eğer değil test_girdi() { ver 15; }
     değişken h: tam32 = 0;
     eğer değil test_imlec() { yazdir_metin("BASARISIZ imlec"); h = h + 1; }
     eğer değil test_sinir() { yazdir_metin("BASARISIZ sinir"); h = h + 1; }
