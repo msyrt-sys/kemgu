@@ -650,3 +650,4 @@ Kılavuz ve envanter denetimleri konakta çalıştırıldı. Ölçümler ve gün
 | 18 | Ağdan açılış kılavuz örneğini değiştir | Kılavuz denetimi karşılığı olmayan komutu reddeder  |
 | 19 | Geçici envanter kopyasından 16. bölümü çıkar | Sıralama denetimi eksik bölümü reddeder |
 | Ek 0 | RNDIS veri ofsetini 36'dan 35'e indir | İki `usb-net` konuğu DHCP kirası alamaz |
+| Ek 1 | SSH değişim özetinde açık anahtar sırasını değiştir | Her iki konuk OpenSSH'nin Ed25519 imzasını reddeder |

@@ -346,3 +346,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   bağlanmadı. Fiziksel Android aygıtı denenmedi.
 - Kayıtlar `build/dalga36/ek0-rndis-son.log`, `ek0-sab-*.log`,
   `ek0-ncm-birim.log` ve `ek0-ecm-qemu.log`.
+
+## Ek 1. SSH aktarımının anahtar değişimi
+
+- `ssh_kex.elf`, SSH-2 sürüm satırı, KEXINIT, `curve25519-sha256`
+  X25519 ortak sırrı, değişim özeti ve sabitlenmiş Ed25519 sunucu
+  imzasını doğrular. Donanım rastgeleliği olmayan x86'da işlem durur.
+  Akış `NEWKEYS` öncesinde kapanır.
+- `ssh_kex_elf` örnek ELF'ini üretti. C ve öz QEMU konukları yerel
+  `127.0.0.1` OpenSSH'ye bağlandı. OpenSSH TCP oturumunda sürümü,
+  KEXINIT'i ve ECDH yanıtını kaydetti. Konuk geçerli imzayla sıfır,
+  yanlış sabitlenmiş sunucu anahtarıyla bir döndürdü. Paket boyu,
+  algoritma ve dolgu sınırları iki derleyicide birim kapısını geçti.
+- Değişim özetindeki iki açık anahtarın sırası bozulunca iki konuk
+  imzayı reddetti. Mevcut kullanıcı ELF LFENCE dönüşümü `ssh_kex` için
+  de kullanıldı. Kayıtlar `build/dalga36/ek1-kapi.log` ve
+  `build/dalga36/ek1-sab-*.log`.

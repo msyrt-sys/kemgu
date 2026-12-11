@@ -549,6 +549,21 @@ bağlantıyı kapatır. Curl ve Python istemci kâhinleri localhost
 sunucu http /ev/VERI
 ```
 
+### SSH anahtar değişimi
+
+`ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
+`curve25519-sha256` ile ortak sırrı hesaplar ve sunucunun Ed25519
+imzasını doğrular. Üçüncü argüman, doğrulanmış 32 baytlık sunucu açık
+anahtarının 64 onaltılık hanesidir. İmza denetiminden sonra TCP
+oturumu kapanır. Program RDSEED veya RDRAND destekli bir x86 işlemci
+ister. Derleme ve ölçüm adımları ayrı kılavuzda yer alır.
+[SSH anahtar değişimi](../docs/drivers/dalga36_ssh.md)
+
+<!-- dalga36-kapi: tests/drivers/ag/dalga36_ssh_qemu.py -->
+```text
+ssh_kex --yardim
+```
+
 ## Yerel paket deposu
 
 Yerel depo dizini bir `paketler.txt` bildirimi ve bildirimin

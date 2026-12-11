@@ -148,6 +148,24 @@ _calistir_dalga36_rndis: $(X86_KAHIN_ON) $(RT)
 	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/usb/dalga36_rndis_qemu.py build/dalga36/rndis-$$d build/$$d || exit $$?; \
 	done
 
+.PHONY: ssh_kex_elf calistir_dalga36_ssh _calistir_dalga36_ssh
+SSH_KEX_CIKTI ?= build/ssh-kex
+SSH_KEX_DERLEYICI ?= build/kemgu$(EXE)
+
+ssh_kex_elf:
+	@mkdir -p "$(SSH_KEX_CIKTI)"
+	@cp examples/drivers/ssh_kex.kem.in "$(SSH_KEX_CIKTI)/ssh_kex.kem"
+	@python3 tests/qemu/surec_elf.py "$(SSH_KEX_CIKTI)/ssh_kex.elf" --kaynak "$(SSH_KEX_CIKTI)/ssh_kex.kem" --derleyici "$(SSH_KEX_DERLEYICI)"
+
+calistir_dalga36_ssh:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_ssh
+
+_calistir_dalga36_ssh: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kex_test.kem
+	@for d in kemgu codegen; do \
+	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/ag/dalga36_ssh_qemu.py build/dalga36/ssh-$$d build/$$d || exit $$?; \
+	done
+
 .PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto calistir_dalga36_sha512 _calistir_dalga36_sha512 \
 	calistir_dalga36_egri _calistir_dalga36_egri calistir_dalga36_egri_arm _calistir_dalga36_egri_arm \
 	calistir_dalga36_rastgele _calistir_dalga36_rastgele calistir_dalga36_arm _calistir_dalga36_arm

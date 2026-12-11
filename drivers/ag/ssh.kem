@@ -1,0 +1,94 @@
+// SSH-2 anahtar değişiminin şifreleme öncesi sınırlı paket ve dizgi kodlaması.
+kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, imza_esit };
+
+genel sabit SSH_PAKET_SINIR: tam32 = 4096;
+genel yapı SshOkuyucu { genel b: Dizi<dtam8>; genel konum: tam32; }
+
+genel işlev ssh_metin(m: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(m);
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,(metin_bayt(m,i) olarak tam32) olarak dtam8); i=i+1; }
+    ver b;
+}
+genel işlev ssh_dort(b: Dizi<dtam8>, n: tam32) {
+    değişken kaydir: tam32=24;
+    iken kaydir>=0 { dizi_ekle(b,((n>>kaydir)&255) olarak dtam8); kaydir=kaydir-8; }
+}
+genel işlev ssh_dort_oku(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
+    eğer değil bayt_sinirda(b,ofs,4) veya oku_u8(b,ofs)>127 { ver -1; }
+    ver (oku_u8(b,ofs)<<24)|(oku_u8(b,ofs+1)<<16)|(oku_u8(b,ofs+2)<<8)|oku_u8(b,ofs+3);
+}
+genel işlev ssh_aralik(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> Dizi<dtam8> {
+    değişken s: Dizi<dtam8> = [];
+    eğer değil bayt_sinirda(b,ofs,n) { ver s; }
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(s,dizi_al(b,ofs+i)); i=i+1; }
+    ver s;
+}
+genel işlev ssh_dize_ekle(b: Dizi<dtam8>, v: Dizi<dtam8>) {
+    ssh_dort(b,dizi_boyut(v));
+    için x: v { dizi_ekle(b,x); }
+}
+genel işlev ssh_dize_al(s: &değişken SshOkuyucu) -> Dizi<dtam8> {
+    değişken n: tam32=ssh_dort_oku(s.b,s.konum);
+    eğer n<0 veya n>SSH_PAKET_SINIR veya değil bayt_sinirda(s.b,s.konum+4,n) {
+        değişken bos: Dizi<dtam8> = []; s.konum=-1; ver bos;
+    }
+    s.konum=s.konum+4;
+    değişken v: Dizi<dtam8> = ssh_aralik(s.b,s.konum,n);
+    s.konum=s.konum+n;
+    ver v;
+}
+genel işlev ssh_paket(yuk: Dizi<dtam8>, dolgu: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    değişken n: tam32=dizi_boyut(yuk);
+    değişken p: tam32=8-((n+5)%8);
+    eğer p<4 { p=p+8; }
+    eğer n<1 veya n>SSH_PAKET_SINIR-16 veya dizi_boyut(dolgu)<p { ver b; }
+    ssh_dort(b,n+p+1); dizi_ekle(b,p olarak dtam8);
+    için x: yuk { dizi_ekle(b,x); }
+    değişken i: tam32=0;
+    iken i<p { dizi_ekle(b,dizi_al(dolgu,i)); i=i+1; }
+    ver b;
+}
+genel işlev ssh_paket_yuku(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=ssh_dort_oku(b,0);
+    eğer n<12 veya n>SSH_PAKET_SINIR veya n+4!=dizi_boyut(b) veya (n+4)%8!=0 { ver hata("SSH paket boyu"); }
+    değişken p: tam32=oku_u8(b,4);
+    eğer p<4 veya p>n-2 { ver hata("SSH paket dolgusu"); }
+    ver tamam(ssh_aralik(b,5,n-p-1));
+}
+işlev ssh_liste(b: Dizi<dtam8>, ad: metin) -> mantıksal {
+    değişken bas: tam32=0; değişken i: tam32=0;
+    değişken uzun: tam32=metin_uzunluk(ad); değişken es: mantıksal=yanlış;
+    iken i<=dizi_boyut(b) {
+        eğer i==dizi_boyut(b) veya oku_u8(b,i)==44 {
+            eğer i==bas { ver yanlış; }
+            eğer i-bas==uzun ve imza_esit(b,bas,ad) { es=doğru; }
+            bas=i+1;
+        } değilse eğer oku_u8(b,i)<33 veya oku_u8(b,i)>126 { ver yanlış; }
+        i=i+1;
+    }
+    ver es;
+}
+
+genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
+    eğer dizi_boyut(cerez)!=16 { değişken bos: Dizi<dtam8> = []; ver bos; }
+    değişken b: Dizi<dtam8> = [20 olarak dtam8];
+    için x: cerez { dizi_ekle(b,x); }
+    için ad: ["curve25519-sha256","ssh-ed25519","aes128-ctr","aes128-ctr","hmac-sha2-256","hmac-sha2-256","none","none","",""] {
+        ssh_dize_ekle(b,ssh_metin(ad));
+    }
+    dizi_ekle(b,0 olarak dtam8); ssh_dort(b,0);
+    ver b;
+}
+genel işlev ssh_kex_uyumlu(b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(b)<22 veya oku_u8(b,0)!=20 { ver yanlış; }
+    değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
+    için ad: ["curve25519-sha256","ssh-ed25519","aes128-ctr","aes128-ctr","hmac-sha2-256","hmac-sha2-256","none","none"] {
+        eğer değil ssh_liste(ssh_dize_al(&değişken s),ad) { ver yanlış; }
+    }
+    ssh_dize_al(&değişken s); ssh_dize_al(&değişken s);
+    ver s.konum>=0 ve s.konum+5==dizi_boyut(b) ve oku_u8(b,s.konum)==0 ve ssh_dort_oku(b,s.konum+1)==0;
+}
