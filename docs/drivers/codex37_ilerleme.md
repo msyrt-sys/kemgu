@@ -38,3 +38,7 @@
 - İlk koşum `5271bce9` üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` ile tamamlandı. Çıkış kodu 2. Duvar saati 18 dk 38 sn, 241 ölçülen kapı.
 - HKDF sarmalayıcısı ayrı modülde de tip denetiminden geçecek biçimde bağlandı. Kabuk kılavuzuna iki SSH komutu eklendi ve yardım kâhini tireli adı okuyacak biçimde güncellendi. Kapı yüzey haritası yeniden üretildi.
 - İlk koşum kayıtları `build/dalga37/ara-5.log` ve `build/dalga37/ara-5-rapor.txt`.
+
+- Düzeltilen `85cfb1f4` revizyonunda aynı komut 20 dk 41 sn sürdü. 240 kapının ve tüm tarif satırlarının çıkış kodu 0. `calistir_bm_x86_belge15` 166,367 sn ile 142 sn bütçe uyarısı verdi.
+- İlk koşumdan kalan 14 tanı dizini nedeniyle ölçüm sarmalayıcısının çıkış kodu 2 oldu. Tanılar `build/dalga37/ara-5-tanilar` altına taşındı. Aynı başlangıç kaydıyla disk denetimi tekrarlandı ve sıfır geçici dizinle 0 döndürdü. Kayıtlar `build/dalga37/ara-5-tekrar.log` ve `build/dalga37/ara-5-tekrar-rapor.txt` ve `build/dalga37/ara-5-disk-son.log`.
+- C ve öz QEMU konukları ayrıca OpenSSH 9.6'nın ürettiği şifresiz Ed25519 özel anahtarıyla yerel OpenSSH sunucusunda doğrulandı. Kayıt `build/dalga37/5-openssh-kimlik.log`.
