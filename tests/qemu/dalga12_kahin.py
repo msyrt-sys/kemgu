@@ -15,6 +15,7 @@ import time
 
 from dalga12_imaj import images, gpt, DATA
 from fat_yazici import MERHABA
+from hizlandirici import ayarla
 from psf_kahin import screendump, kabuk_goruntu, karsilastir
 from uefi_kabuk_kahin import keys
 
@@ -92,6 +93,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         smp = int(os.environ.get('KEMGU_QEMU_SMP', '1'))
     if smp != 1:
         cmd.extend(['-smp', str(smp), '-accel', 'tcg,thread=multi'])
+    _, cmd[1:] = ayarla('x86_64', cmd[1:])
     if debug_cikis:
         cmd.extend(['-device','isa-debug-exit,iobase=0xf4,iosize=0x04'])
     if klavye_izi:

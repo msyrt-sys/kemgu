@@ -54,6 +54,16 @@ else
     endif
 endif
 
+# Gerçek QEMU mevcutken aynı adla ortak başlatıcıyı kullan. Yokluk kapılarını gizleme.
+ifeq ($(PLATFORM),linux)
+KEMGU_QEMU_DIZIN := $(CURDIR)/tests/qemu/sarmal
+KEMGU_QEMU_X86 := $(if $(shell command -v qemu-system-x86_64),$(KEMGU_QEMU_DIZIN)/x86_64:)
+KEMGU_QEMU_ARM := $(if $(shell command -v qemu-system-aarch64),$(KEMGU_QEMU_DIZIN)/aarch64:)
+export PATH := $(KEMGU_QEMU_X86)$(KEMGU_QEMU_ARM)$(PATH)
+KEMGU_QEMU_KAYIT_DIZINI ?= $(abspath $(BUILD))/qemu_hizlandirici
+export KEMGU_QEMU_KAYDI = $(KEMGU_QEMU_KAYIT_DIZINI)/$@.tsv
+endif
+
 # [D-469 ONARIMI] KONAK UCLUSU — `src/llvm.h` KEMGU_HEDEF_TRIPLE'IN AYNASI.
 # Self-host derleyicinin varsayilan hedefi bundan turetilir (selfhost/konak.kem
 # kurali). Tablo C'deki makro zinciriyle BIREBIR AYNI olmak ZORUNDA (D-407):
@@ -5070,6 +5080,81 @@ calistir_bm_x86_ps2: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x8
 	@bash test/bm_x86_ps2_harness.sh
 
 
+# test_tumu sınıf tablosu; kapı veya alt-make hedefi eklenirse bütçe kapısı burada üyelik arar.
+# Karma ARM/x86 kapıları (qemu_cekirdek ve bm_x86_ag_iki) yerelde kalır.
+kapi_sinifi_x86-qemu: \
+	calistir_ag_es calistir_bm_x86_acilis_suresi calistir_bm_x86_ag_arac calistir_bm_x86_ag_l3 \
+	calistir_bm_x86_ag_parca calistir_bm_x86_ag_pc calistir_bm_x86_ag_saglamlik \
+	calistir_bm_x86_ag_saglamlik_c_aktarim calistir_bm_x86_ag_saglamlik_c_cerceve \
+	calistir_bm_x86_ag_saglamlik_c_zaman calistir_bm_x86_ag_saglamlik_self_aktarim \
+	calistir_bm_x86_ag_saglamlik_self_cerceve calistir_bm_x86_ag_saglamlik_self_zaman calistir_bm_x86_ag_udp \
+	calistir_bm_x86_ahci calistir_bm_x86_apic calistir_bm_x86_arac16 calistir_bm_x86_belge15 \
+	calistir_bm_x86_blok calistir_bm_x86_boru calistir_bm_x86_buyuk_elf calistir_bm_x86_cok_surec \
+	calistir_bm_x86_cok_surec_arka calistir_bm_x86_cok_surec_cocuk calistir_bm_x86_cok_surec_hesap \
+	calistir_bm_x86_disk calistir_bm_x86_disk_hata calistir_bm_x86_donanim calistir_bm_x86_dosyalar \
+	calistir_bm_x86_duzenle calistir_bm_x86_e1000 calistir_bm_x86_ekran calistir_bm_x86_ekran_fare \
+	calistir_bm_x86_girdi15 calistir_bm_x86_guc calistir_bm_x86_heap_uzat calistir_bm_x86_http \
+	calistir_bm_x86_istisna calistir_bm_x86_kabuk calistir_bm_x86_kabuk14 calistir_bm_x86_kabuk14_1 \
+	calistir_bm_x86_kabuk14_6 calistir_bm_x86_kabuk_tahliye calistir_bm_x86_kapat calistir_bm_x86_kaynak \
+	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_klavye16 calistir_bm_x86_log \
+	calistir_bm_x86_msi calistir_bm_x86_nic_matris calistir_bm_x86_ntp calistir_bm_x86_nvme \
+	calistir_bm_x86_paket calistir_bm_x86_panik calistir_bm_x86_pat calistir_bm_x86_pci16 \
+	calistir_bm_x86_program15 calistir_bm_x86_ps2 calistir_bm_x86_ps2_irq calistir_bm_x86_ps2_irq_c \
+	calistir_bm_x86_ps2_irq_self calistir_bm_x86_ps2_karma calistir_bm_x86_ps2_karma_c \
+	calistir_bm_x86_ps2_karma_self calistir_bm_x86_ramdisk calistir_bm_x86_saglamlik calistir_bm_x86_smp_ap \
+	calistir_bm_x86_smp_bellek calistir_bm_x86_smp_ipi calistir_bm_x86_smp_kesif calistir_bm_x86_smp_kilit \
+	calistir_bm_x86_smp_paralel calistir_bm_x86_smp_saglamlik calistir_bm_x86_smp_surec \
+	calistir_bm_x86_smp_surec_boru calistir_bm_x86_smp_surec_dosyalar calistir_bm_x86_smp_surec_hesap \
+	calistir_bm_x86_smp_surec_kabuk14 calistir_bm_x86_smp_tik calistir_bm_x86_smp_tlb calistir_bm_x86_soket \
+	calistir_bm_x86_surec calistir_bm_x86_surec_abi calistir_bm_x86_tahliye calistir_bm_x86_tcp_kayip \
+	calistir_bm_x86_tcp_secenek calistir_bm_x86_tcp_temel calistir_bm_x86_tcp_verim \
+	calistir_bm_x86_tcp_verim_c_olcekli calistir_bm_x86_tcp_verim_c_olceksiz \
+	calistir_bm_x86_tcp_verim_self_olcekli calistir_bm_x86_tcp_verim_self_olceksiz calistir_bm_x86_tftp_teshis \
+	calistir_bm_x86_uefi calistir_bm_x86_uefi_kabuk calistir_bm_x86_uefi_pc calistir_bm_x86_usb \
+	calistir_bm_x86_usb_ag calistir_bm_x86_usb_hub calistir_bm_x86_v1 calistir_bm_x86_v1_kesinti \
+	calistir_bm_x86_v1_tam calistir_kem_os_ayristirici calistir_kem_os_pc_matris calistir_kem_os_pc_matris_gpt \
+	calistir_kem_os_pc_matris_mbr calistir_qtest calistir_ring3_page_test_x86 calistir_x86_acilis_kaydi \
+	calistir_x86_ag_dayaniklilik calistir_x86_dsdt calistir_x86_erken_gop calistir_x86_kabuk_gecmisi \
+	calistir_x86_kalici_ev calistir_x86_kok_guvenligi calistir_x86_pc_genis calistir_x86_rtc_fat \
+	calistir_x86_tani_imaji calistir_x86_usb_cikar_tak calistir_x86_usb_cok_uc calistir_x86_usb_matris
+
+kapi_sinifi_arm-qemu: \
+	calistir_arm_ag_yalitim calistir_arm_bag_nesli calistir_arm_blok_bolum calistir_arm_fat32 \
+	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_mcs_ilerleme calistir_arm_smp \
+	calistir_arm_smp_asiri calistir_arm_smp_bellek calistir_arm_smp_ipi calistir_arm_smp_kilit \
+	calistir_arm_smp_paralel calistir_arm_smp_saglamlik calistir_arm_smp_surec calistir_arm_smp_tlb \
+	calistir_arm_zaman_orani calistir_kem_os_arm calistir_kem_os_arm_ag calistir_qemu_smoke \
+	calistir_smp_mcs_test_arm calistir_smp_queue_test_arm calistir_spark_imaj_denetimi
+
+kapi_sinifi_derleyici: \
+	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arena_test calistir_arm64_test \
+	calistir_artimli calistir_ast_test calistir_baremetal_diff calistir_birim calistir_bolge_atama_test \
+	calistir_bolge_operand calistir_bolge_test calistir_bolge_yonlendirme calistir_capability_test \
+	calistir_cekirdek_onbellek calistir_check_genis calistir_check_kapisi calistir_checker_diff \
+	calistir_codegen_bootstrap calistir_codegen_diff calistir_codegen_genis calistir_ct_bariyer \
+	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk calistir_drf_test \
+	calistir_escape_test calistir_fuzz_advanced calistir_fuzz_test calistir_kanal_omru calistir_kripto_check \
+	calistir_lambda_test calistir_lexer_diff calistir_lexer_test calistir_linear_test calistir_llvm_dogrula_test \
+	calistir_llvm_test calistir_lsp_test calistir_mmio_bare_metal calistir_mmio_volatile calistir_modul_codegen \
+	calistir_olu_bolge calistir_parser_diff calistir_parser_test calistir_sabitsure_test calistir_self_driver \
+	calistir_sembol_test calistir_sifir_bolme calistir_sifir_uyari calistir_simd_llvm_test \
+	calistir_snapshot_test calistir_stdlib_check calistir_stdlib_ithal calistir_surucu_diff \
+	calistir_tahliye_dongu calistir_tahliye_uret calistir_tasma calistir_tip_kontrol_test calistir_tip_test \
+	calistir_u045_tavan calistir_uart_merhaba_bare_metal calistir_wcet_test calistir_yapi_diff \
+	calistir_yigin_geri
+
+kapi_sinifi_diger: \
+	calistir_acilis_karar calistir_ag_kosum calistir_arm_uart_mmio32 calistir_asan_denetim calistir_asan_matris \
+	calistir_belge_kapisi calistir_bm_x86_ag_iki calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi \
+	calistir_chatgpt_kopru calistir_ciplak_region_free calistir_dizi_perf_test calistir_dizi_uzat_test \
+	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test \
+	calistir_json_test calistir_kapi_butcesi calistir_kapi_kapsam calistir_kapi_kayit calistir_kapi_secici \
+	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
+	calistir_lean_sorry calistir_lean_tam calistir_mmio_test calistir_otp_cli_test calistir_panik_test \
+	calistir_paylasim_denetimi calistir_perf_bellek calistir_qemu_cekirdek calistir_runtime_link_test \
+	calistir_simd_test calistir_surucu_kosum calistir_uart_16550_test calistir_uart_pl011_test \
+	calistir_uart_vtable_test calistir_yazdir_bare_test
+
 # [D-772] Ölçümlü tam koşum: her tarif satırı zaman_kabuk.sh üzerinden koşar, sonunda kapı başına
 # süre + en yavaş kapılar + build/ disk raporu basılır. Çıkış kodu test_tumu'nunkidir.
 ifneq ($(ZAMAN_KAYDI),)
@@ -5078,15 +5163,32 @@ SHELL := $(abspath test/zaman_kabuk.sh)
 export KEMGU_ZAMAN_DOSYASI := $(abspath $(ZAMAN_KAYDI))
 endif
 .PHONY: test_tumu_olcum _test_tumu_olcum calistir_kapi_butcesi calistir_disk_denetimi
-test_tumu_olcum: | $(BUILD)
-	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_olcum
+test_tumu_olcum: takim_kilidi_olcum
+
+KOSUCU ?= yerel
+KOSUCU_YEREL_IS ?= 10
+KOSUCU_ARM_TCG ?= 0
+.PHONY: test_tumu_bolunmus _test_tumu_bolunmus takim_kilidi_zorla
+test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
+test_tumu_bolunmus: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
+test_tumu_bolunmus: takim_kilidi_bolunmus
+
+# Her iki kip aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.
+takim_kilidi_%: takim_kilidi_zorla | $(BUILD)
+	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_$*
+
+takim_kilidi_zorla:
+
+_test_tumu_bolunmus:
+	+@python3 tools/kosucu/takim.py --is "$(KOSUCU_YEREL_IS)"
 
 # Aynı çalışma ağacında yayımlanan zaman.tsv, disk tabanı ve rapor bir takıma aittir.
 _test_tumu_olcum: | $(BUILD)
 	@python3 test/disk_denetimi.py basla $(BUILD) $(BUILD)/disk_baslangic.json
 	@rm -f $(BUILD)/zaman.tsv; takim=0; rapor=0; \
 	 $(MAKE) -k test_tumu ZAMAN_KAYDI=$(BUILD)/zaman.tsv || takim=$$?; \
-	 python3 test/zaman_raporu.py $(BUILD)/zaman.tsv $(BUILD) 15 > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
+	 python3 tools/kapi/siniflar.py --zaman $(BUILD)/zaman.tsv || exit $$?; \
+	 python3 tools/kosucu/rapor.py $(BUILD)/zaman.tsv $(BUILD) 15 > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
 	 disk=0; python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json >> $(BUILD)/zaman_raporu.txt || disk=$$?; \
 	 cat $(BUILD)/zaman_raporu.txt || exit $$?; \
 	 if [ "$$takim" -eq 0 ] && [ "$$disk" -ne 0 ]; then exit "$$disk"; fi; \
@@ -5104,6 +5206,8 @@ X86_KAHIN_ON := $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_star
 test_tumu: calistir_kapi_butcesi
 calistir_kapi_butcesi: | $(BUILD)
 	@python3 test/kapi_butce_test.py
+	@python3 tools/kapi/siniflar.py
+	@python3 tools/kosucu/bellek.py
 	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,

@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import os,sys,shutil,subprocess,time,json,struct,re,uuid,hashlib
-from calisma_dizini import calisma_dizini
+from calisma_dizini import SUN_PATH, calisma_dizini
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 from acpi_uefi_kahin import denetle as acpi_denetle
 from fat_yazici import hazirla
@@ -16,7 +16,10 @@ PC=os.environ.get('UEFI_PC_IMG')
 KABUK=os.environ.get('UEFI_KABUK')=='1' or bool(PC)
 
 def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
-    q=W/'qmp.sock';ser=W/'seri.txt';q.unlink(missing_ok=True);ser.unlink(missing_ok=True)
+    q = Path(os.path.relpath(W / 'qmp.sock'))
+    if len(os.fsencode(q)) >= SUN_PATH:
+        raise RuntimeError(f'UEFI QMP göreli soket yolu sun_path sınırını aşıyor: {q}')
+    ser=W/'seri.txt';q.unlink(missing_ok=True);ser.unlink(missing_ok=True)
     shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.fd',W/'vars.fd')
     cmd=['qemu-system-x86_64','-M','q35','-m',ram,'-vga','std','-display','none','-no-reboot',
          '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd',
@@ -145,7 +148,8 @@ def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
 
 def ayri_acilis(girdi):
     n, ram, mode = girdi
-    with calisma_dizini(prefix='uefi-', dir=W) as temp:
+    # QEMU ve QMP istemcisi aynı kökten göreli soket yolunu kullanır.
+    with calisma_dizini(prefix='uefi-', dir=W, soket=False) as temp:
         w = Path(temp)
         shutil.copytree(W / 'esp', w / 'esp')
         shutil.copyfile(W / 'k.elf', w / 'k.elf')

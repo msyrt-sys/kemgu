@@ -1,6 +1,7 @@
 """OVMF seri devir işaretini gerçek kabuk istemi ve konuk TSC ölçümüyle eşler."""
 from acilis_karar import cekisme_olc, karar
 from bekle import bekle, seri_oku
+from hizlandirici import esik
 import argparse
 import os
 import re
@@ -60,4 +61,6 @@ if __name__ == '__main__':
     a=p.parse_args()
     assert a.tekrar > 0 and a.esik > 0
     w=a.dizin.resolve()
-    assert karar(lambda: tur(w,a.tekrar,a.esik),a.esik),'açılış süresi eşiği aşıldı'
+    hiz, sinir = esik('x86_64', a.esik)
+    print(f'ACILIS_ESIK hizlandirici={hiz} ms={sinir:g}', flush=True)
+    assert karar(lambda: tur(w, a.tekrar, sinir), sinir), 'açılış süresi eşiği aşıldı'

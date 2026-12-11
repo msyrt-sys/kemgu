@@ -3,23 +3,18 @@ from contextlib import contextmanager
 import argparse
 import math
 import os
-import platform
 import re
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "qemu"))
+from hizlandirici import sec
+
 
 def hizlandirici(istek=None):
-    istek = istek or os.environ.get('KEMGU_ARM_HIZ', 'auto')
-    if istek not in ('auto', 'tcg', 'kvm'):
-        raise ValueError(f'KEMGU_ARM_HIZ geçersiz: {istek}')
-    kvm = (platform.system() == 'Linux' and platform.machine().lower() in ('aarch64', 'arm64')
-           and os.access('/dev/kvm', os.R_OK | os.W_OK))
-    if istek == 'kvm' and not kvm:
-        raise ValueError('KVM istendi: Linux ARM64 ve okunabilir/yazılabilir /dev/kvm gerekli')
-    return 'kvm' if kvm and istek != 'tcg' else 'tcg'
+    return sec('aarch64', istek or os.environ.get('KEMGU_ARM_HIZ', 'auto'))
 
 
 def komut(secenekler, *, hiz=None, gic=None):

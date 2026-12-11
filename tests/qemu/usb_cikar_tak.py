@@ -6,11 +6,13 @@ import subprocess
 import sys
 
 from ag_iki_konuk import hazir
+from bekle import BeklemeAsimi
 from dalga12_kahin import boot, wait_for
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
 from usb_hub_kahin import envanter, hmp_agaci, kaldir, yuva_bekle
+from yuklu_kahin import x86_kos
 
 
 def komut(c,metin,parca):
@@ -90,6 +92,12 @@ def kos(kok):
         print('USB_CIK 2 aynı depo yeniden bulundu',flush=True)
         c.key('shift',True)
         kaldir(c,'ikinci')
+
+        def ps2_hazir():
+            hid = int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'], 4), 'little', signed=True)
+            return hid < 0 and c.sayi('ps2_irq_klavye') != 0
+
+        wait_for(p, ps2_hazir)
         assert (1,1) not in agac()
         c.key('shift',False)
         print('USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir',flush=True)
@@ -143,4 +151,10 @@ def kos(kok):
     acik_dosya(kok,dosyalar)
 
 
-if __name__=='__main__':kos(Path(sys.argv[1]).resolve())
+def tus_bekleme_asimi(hata):
+    return (isinstance(hata, BeklemeAsimi) and hata.kod is None
+            and hata.ad.startswith('Tüketilen tuş '))
+
+
+if __name__=='__main__':
+    x86_kos(Path(sys.argv[1]).resolve(), kos, tus_bekleme_asimi)

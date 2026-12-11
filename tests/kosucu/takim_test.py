@@ -1,0 +1,134 @@
+"""Takım kapsamını, gerçekten örtüşen iki süreci ve kırmızı birleştirmeyi sınar."""
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
+from takim import KOK, Parca, dogrula, gecmis_sureleri, koordinasyon, planla, tarifleri_oku
+
+
+class TakimTest(unittest.TestCase):
+    def test_gercek_kapi_agaci(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        tek, = planla(tarifler, siniflar, False)
+        yerel, uzak = planla(tarifler, siniflar, True)
+        self.assertEqual(tek.kapsam, yerel.kapsam | uzak.kapsam)
+        self.assertFalse(yerel.kapsam & uzak.kapsam)
+        self.assertEqual({siniflar[k] for k in uzak.kapsam}, {"x86-qemu"})
+        self.assertIn("calistir_bm_x86_ag_iki", yerel.kapsam)
+        self.assertIn("calistir_bm_x86_nvme", uzak.kapsam)
+        self.assertEqual(siniflar["calistir_codegen_bootstrap"], "derleyici")
+        self.assertEqual(siniflar["calistir_parser_diff"], "derleyici")
+        self.assertEqual(siniflar["calistir_lean_tam"], "diger")
+        self.assertIn("calistir_uart_merhaba_bare_metal", yerel.onbellekli)
+        self.assertNotIn("calistir_uart_merhaba_bare_metal", yerel.tarifli)
+
+    def test_arm_tcg_istege_bagli(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        varsayilan, eski = planla(tarifler, siniflar, True)
+        yerel, uzak = planla(tarifler, siniflar, True, arm_tcg=True)
+        tasinan = {"calistir_spark_imaj_denetimi", "calistir_smp_queue_test_arm",
+                   "calistir_arm_uart_mmio32"}
+        self.assertEqual(uzak.kapsam - eski.kapsam, tasinan)
+        self.assertEqual(varsayilan.kapsam - yerel.kapsam, tasinan)
+        self.assertIn("calistir_arm_mcs_ilerleme", yerel.kapsam)
+        self.assertIn("calistir_arm_smp", yerel.kapsam)
+
+    def test_gecmis_sirasi(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        _, normal = planla(tarifler, siniflar, True)
+        with TemporaryDirectory() as td:
+            yol = Path(td) / "zaman.tsv"
+            yol.write_text("calistir_bm_x86_nvme\t0\t700\t0\tx86-qemu\n"
+                           "calistir_bm_x86_nvme\t700\t900\t0\tx86-qemu\n"
+                           "calistir_x86_usb_cikar_tak\t0\t600\t0\tx86-qemu\n"
+                           "calistir_bm_x86_ahci\t0\t5000\t1\tx86-qemu\n"
+                           "calistir_bm_x86_disk\tbozuk\t0\t0\n")
+            sureler = gecmis_sureleri(yol)
+            self.assertEqual(sureler["calistir_bm_x86_nvme"], 900)
+            _, sirali = planla(tarifler, siniflar, True, sureler=sureler)
+        self.assertEqual(sirali.hedefler[:2], ("calistir_bm_x86_nvme", "calistir_x86_usb_cikar_tak"))
+        self.assertEqual(sirali.kapsam, normal.kapsam)
+
+    def test_iki_kosucu_kapilari_bolmeden_dagitir(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        yerel, tek = planla(tarifler, siniflar, True)
+        yerel2, a, b = planla(tarifler, siniflar, True, kosucu_sayisi=2)
+        self.assertEqual(yerel2, yerel)
+        self.assertEqual(tek.kapsam, a.kapsam | b.kapsam)
+        self.assertFalse(a.kapsam & b.kapsam)
+        self.assertTrue(a.kapsam and b.kapsam)
+        disk = next(p for p in (a, b) if "calistir_bm_x86_disk" in p.kapsam)
+        self.assertIn("calistir_bm_x86_ramdisk", disk.kapsam)
+
+    def test_es_zamanli_ve_kirmizi(self):
+        def parca(ad, kapi):
+            return Parca(ad, (kapi,), {kapi}, {kapi})
+
+        parcalar = [parca("yerel", "calistir_arm"), parca("kosucu", "calistir_x86")]
+        siniflar = {"calistir_arm": "arm-qemu", "calistir_x86": "x86-qemu"}
+        program = """
+from pathlib import Path
+from time import sleep, monotonic
+import json, sys
+yol, digeri = Path(sys.argv[1]), Path(sys.argv[2])
+yol.mkdir()
+(yol / 'hazir').touch()
+sinir = monotonic() + 3
+while not (digeri / 'hazir').exists():
+    if monotonic() > sinir:
+        raise SystemExit('öbür süreç eşzamanlı başlamadı')
+    sleep(.02)
+ad, kod, satir = sys.argv[3:]
+(yol / 'make.log').write_text(satir, encoding='utf-8')
+(yol / 'sonuc.json').write_text(json.dumps({'kod': int(kod), 'sure': .1}), encoding='utf-8')
+(yol / 'zaman.ham.tsv').write_text(f'{ad}\\t100\\t100.1\\t{kod}\\n', encoding='utf-8')
+"""
+        for kod, atlama, beklenen in ((0, "", 0), (2, "", 1), (0, "QEMU yok: kapı atlandı", 1)):
+            with self.subTest(kod=kod, atlama=atlama), TemporaryDirectory() as td:
+                kok = Path(td)
+
+                def isci(dizin, hedefler):
+                    digeri = kok / ("kosucu" if dizin.name == "yerel" else "yerel")
+                    yerel = dizin.name == "yerel"
+                    subprocess.run([sys.executable, "-c", program, str(dizin), str(digeri),
+                                    hedefler[0], str(0 if yerel else kod), "" if yerel else atlama],
+                                   check=True, timeout=5)
+
+                self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, (isci,)), beklenen)
+                rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
+                self.assertIn("calistir_arm\tarm-qemu\tyerel", rapor)
+                self.assertIn("calistir_x86\tx86-qemu\tkosucu", rapor)
+
+
+    def test_kopma_yerel_delili_saklar(self):
+        parcalar = [Parca("yerel", ("calistir_a",), {"calistir_a"}, {"calistir_a"}),
+                    Parca("kosucu", ("calistir_b",), {"calistir_b"}, {"calistir_b"})]
+        siniflar = {"calistir_a": "diger", "calistir_b": "x86-qemu"}
+
+        def yerel(dizin, _hedefler):
+            dizin.mkdir()
+            (dizin / "sonuc.json").write_text('{"kod":0,"sure":1}')
+            (dizin / "zaman.ham.tsv").write_text("calistir_a\t100\t101\t0\n")
+            (dizin / "make.log").write_text("geçti", encoding="utf-8")
+
+        def uzak(_dizin, _hedefler):
+            raise RuntimeError("koşucu bağlantısı koptu")
+
+        with TemporaryDirectory() as td:
+            kok = Path(td)
+            self.assertEqual(koordinasyon(kok, parcalar, siniflar, yerel, (uzak,)), 1)
+            rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
+            self.assertIn("calistir_a\tdiger\tyerel\t-\t1.000000\t0", rapor)
+            self.assertIn("calistir_b\tx86-qemu\tkosucu\t-\t-\ttaşıma-hatası", rapor)
+            self.assertIn("bağlantısı koptu", (kok / "hatalar.json").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
