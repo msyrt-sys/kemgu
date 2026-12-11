@@ -92,6 +92,19 @@ Koşucu başlangıçta erişilemezse takım yerelde koşar ve neden bildirilir.
 Eşitleme ya da yürütme başladıktan sonra bir hata toplam sonucu kırmızı
 yapar.
 
+
+## Codex ve entegrasyon betikleri
+
+`otomasyon/test_takimi.sh` ölçümlü takımı çalıştırır. `KOSUCU` tanımlıysa
+bölünmüş hedefi, değişken yoksa yerel hedefi seçer. Boş `KOSUCU` değeri
+bölünmüş hedefin yerel kipini seçer. Yerel iş sayısı için
+`KEMGU_TEST_IS` kullanılır ve varsayılan 10'dur.
+
+```sh
+otomasyon/test_takimi.sh
+KOSUCU=sahte:/tmp/k38-s KEMGU_TEST_IS=6 otomasyon/test_takimi.sh
+```
+
 ## Sorun giderme
 
 | Belirti | Denetim |

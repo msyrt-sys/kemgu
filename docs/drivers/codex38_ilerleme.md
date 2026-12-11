@@ -135,3 +135,10 @@ WSL2 iç içe sanallaştırma, yansıtılmış ağ, bellek ve CPU payı, güç a
 çıplak Ubuntu, OpenSSH, üç takım kipi ve sorun giderme belgelendi. Bash
 örnekleri çalıştırılmadan ayrıştırıldı. Kılavuzun iç içe sanallaştırma
 değeri kapatılınca WSL ayar testi rc=1 verdi.
+
+## 12 — Entegrasyon giriş noktası
+
+`otomasyon/test_takimi.sh`, KOSUCU tanımlı olduğunda bölünmüş hedefi,
+tanımsız olduğunda ölçümlü yerel hedefi çağırır. Sahte make ile tanımsız,
+boş ve sahte adres değerlerinin tam argv listeleri doğrulandı. Ortam
+değişkeni koşulu ters çevrilince kapı rc=1 verdi.
