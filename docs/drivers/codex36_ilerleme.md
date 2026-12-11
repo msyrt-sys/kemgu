@@ -238,3 +238,16 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   entropisi ve yalnız zamanlayıcı kipinin entropi miktarı ölçülmedi.
 - Kayıtlar `build/dalga36/kripto-14-son.log` ve
   `build/dalga36/kripto-14-son-sab-*.log`.
+
+## 15. Gerçek donanım deneme paketi
+
+- `belgeler/Gercek_Donanim_Seri_Dongu.md` kablo, COM1 ve BIOS,
+  Spark arayüzü, DHCP/PXE, HTTP Boot, ilk seri açılış ve geri getirilecek
+  kayıtları açıklar.
+- Kılavuzun üç çalıştırılabilir örneği doğrudan kâhine girdi oldu. C ve
+  özde imaj üretildi, yerel TFTP ve HTTP SHA-256 eşleşti. Seri CLI,
+  `donanim rapor`, DHCP ve QMP guest-reset sonrası ikinci HTTP
+  açılışını aynı PTY oturumunda tamamladı.
+- Kılavuzda `ag durum` yanlış yazıldığında iki derleyicinin kâhini
+  ağ durumunu ölçemedi ve `rc=1` verdi. Kayıtlar
+  `build/dalga36/paket-15-{kemgu,codegen}.log` ve `paket-15-sab-*.log`.

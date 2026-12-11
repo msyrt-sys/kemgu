@@ -75,6 +75,16 @@ calistir_dalga36_donanim:
 _calistir_dalga36_donanim: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/uart/dalga36_donanim_harness.sh
 
+.PHONY: calistir_dalga36_donanim_paket _calistir_dalga36_donanim_paket
+calistir_dalga36_donanim_paket:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_donanim_paket
+
+_calistir_dalga36_donanim_paket: $(X86_KAHIN_ON)
+	@mkdir -p build/dalga36
+	@for d in kemgu codegen; do \
+	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_donanim_paket.py build/dalga36/paket-$$d build/$$d || exit $$?; \
+	done
+
 .PHONY: calistir_dalga36_guc _calistir_dalga36_guc
 calistir_dalga36_guc:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_guc
