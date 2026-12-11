@@ -20,7 +20,7 @@
 
 | Kip | Taban medyan | Sonuç medyan | Hedef |
 | --- | ---: | ---: | ---: |
-| Yalnız Spark | İlk örnek 31 dk 41 sn (rc=2) | — | ≤ 15 dk |
+| Yalnız Spark | 28 dk 33 sn (üç süre, 2/3 yeşil) | — | ≤ 15 dk |
 | Spark + x86 koşucu | İlk örnek 2 sa 9 sn (zaman aşımı, rc=2) | — | ≤ 9 dk |
 
 ## İlk taban koşumu
@@ -30,7 +30,11 @@ oldu. 252 kapının 240'ı geçti, 10'u şemsiye, 2'si kırmızı. Ölçümü ek
 tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
 
 İkinci yerel taban 28 dk 33 sn'de rc=0 verdi. CPU doluluğu %84,4,
-en uzun kapı `calistir_arm_smp` 23 dk 51 sn. Üçüncü yerel örnek bekliyor.
+en uzun kapı `calistir_arm_smp` 23 dk 51 sn. Üçüncü yerel taban
+19 dk 41 sn'de rc=0 verdi. CPU doluluğu %61,9, en uzun kapı
+`calistir_bm_x86_ekran_fare` 6 dk 8 sn. Üç örnekten biri kırmızıydı.
+İlk iki örnekte güçlü konak çekişmesi gözlendi. Üçüncü örnek aynı
+kaynak ağacında sıcak derlemeyle koştu.
 
 - `calistir_arm_smp` 30 dk 11 sn sürdü. Yeniden ölçümde dört konuk değeri
   64,4–72,2 Hz aralığında kaldı. Kâhin bandı 75–125 Hz.

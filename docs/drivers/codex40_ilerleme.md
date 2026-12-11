@@ -18,6 +18,8 @@
 - İki kırmızı kapı Spark'ta ayrı ayrı 3/3 geçti. Tek kapı
   medyanları `calistir_arm_smp` için 32,85 sn ve
   `calistir_bm_x86_acilis_suresi` için 37,44 sn.
+- Üç yerel taban örneği tamamlandı. Duvar süreleri 31 dk 41 sn
+  (rc=2), 28 dk 33 sn (rc=0), 19 dk 41 sn (rc=0). Medyan 28 dk 33 sn.
 
 ## 2. Çalışma anında bellek kabulü
 
@@ -85,3 +87,6 @@ Bölünmüş deneme 24 dk 55 sn'de rc=2 ile bitti. Tek kırmızı kapı
 `calistir_bm_x86_disk`. WSL2/KVM'de hedeflenen yazı 79'dan sonra
 konuk, QEMU durdurulmadan önce yazıyı bitirdi. Disk grubu Spark'a
 alındı. Tek kapı tekrarları ve yeni bölünmüş ara takım sırada.
+İlk tek kapı tekrarı aynı `(19, 79, [79])` tanısıyla kırmızıya düştü.
+Sürücü takımının `test-drivers` ve `lint` hedefleri
+`tests/drivers/Makefile.drivers` üzerinden geçti.
