@@ -1293,3 +1293,12 @@ _dalga39-keyupdate-qemu: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga39_tls_keyupdate_qemu.py "build/$$d" || exit $$?; \
 	done
+
+.PHONY: dalga39-tls-negatif-qemu _dalga39-tls-negatif-qemu
+dalga39-tls-negatif-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-tls-negatif-qemu
+
+_dalga39-tls-negatif-qemu: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga39_tls_negatif_qemu.py "build/$$d" || exit $$?; \
+	done

@@ -151,9 +151,16 @@ class TLSKahin(socketserver.StreamRequestHandler):
             ozet=digest(tr+ee+sert+cv+fin)
             sonuc=extract(expand(cs,"finished",b"",32),ozet)
             assert yanit==ileti(20,sonuc)+b"\x16",yanit
+            master=extract(expand(el,"derived",digest(b""),32),bytes(32))
+            istemci=expand(master,"c ap traffic",ozet,32)
+            sunucu=expand(master,"s ap traffic",ozet,32)
             if kip=="keyupdate":
-                master=extract(expand(el,"derived",digest(b""),32),bytes(32))
-                self.anahtar_yenile(expand(master,"c ap traffic",ozet,32),expand(master,"s ap traffic",ozet,32))
+                self.anahtar_yenile(istemci,sunucu)
+            else:
+                assert self.uygulama_al(istemci,0).startswith(b"GET / HTTP/1.1\r\n")
+                gcm,iv=aead(sunucu)
+                self.wfile.write(sifreli(gcm,iv,0,23,b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK"))
+                assert self.uygulama_al(istemci,1)==b"\x01\x00\x15"
         else:
             assert yanit==bytes([2,kodlar[kip],21]),(kip,yanit)
             assert self.rfile.read(1)==b""

@@ -58,3 +58,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - HTTP uygulama baytları doğrulanmış TLS kayıtlarından akıtılır. KeyUpdate iki yönü ayrı yeniler. close_notify ve hata uyarıları uygun kayıt çağında gönderilir.
 - `dalga39-tls-qemu`, OpenSSL keylog ve bağımsız QEMU Ethernet kaydından iki şifre takımında GET ile HTTP yanıtını çözdü. `dalga39-keyupdate-qemu` iki derleyicide yeni sunucu anahtarıyla gelen HTTP yanıtını ve yeni istemci anahtarıyla giden close_notify iletisini doğruladı.
 - Alım anahtarını yenileme atlandığında KeyUpdate kâhini HTTP kaydının reddedildiğini çıkış 6 ile gördü.
+
+## 9 — TLS negatif protokol kapısı
+
+- Gerçek x86 QEMU TCP bağlantısında TLS 1.2 sunucusu açık sürüm hatası verdi. Ham yerel kâhin, hatalı CertificateVerify, hatalı Finished, beklenmeyen ileti ve yeniden sıralanmış kayıtlar için konuk uyarısını çözdü ve TCP kapanışını gördü.
+- Aynı kâhin çerezli HelloRetryRequest'i ve sonrasındaki doğru uygulama yanıtını iki derleyicide doğruladı.
+- Finished özet eşitliği mutasyonda kaldırılınca kâhin hatalı Finished örneğinde doğru hata ve uyarıyı alamadı.
