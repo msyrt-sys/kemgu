@@ -1154,3 +1154,12 @@ _calistir_dalga37_tani: $(X86_KAHIN_ON) $(RT)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga37_tani_qemu.py build/dalga37/tani-$$d build/$$d || exit $$?; \
 	done
+
+.PHONY: calistir_dalga37_spark _calistir_dalga37_spark
+calistir_dalga37_spark:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_spark
+
+_calistir_dalga37_spark: $(X86_KAHIN_ON) $(RT)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga37_spark_qemu.py build/dalga37/spark-$$d build/$$d || exit $$?; \
+	done

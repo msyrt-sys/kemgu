@@ -89,3 +89,9 @@
 - Etkileşimli SSH ve SFTP aynı yerel hata kodlarını kullanıyor. Değişen sunucu anahtarı 3, ortak algoritma yokluğu 4, SSH sürümü uyuşmazlığı 5 döndürüyor.
 - `calistir_dalga37_tani` C ve öz x86 QEMU konuklarında başarılı parola doğrulamasını, aynı adreste farklı sunucu anahtarını, anahtar değişimi ve şifre listesi uyuşmazlıklarını ve SSH-1.5 sürümünü sınadı. İlk iki ret kimlik bilgisi istemeden gerçekleşti.
 - Sürüm hatasını 1'e indiren mutasyon iki derleyicide de derlendi. Türkçe ileti doğru kalsa da kâhin beklenen 5 yerine 1 buldu.
+
+## 14. Spark anahtar kurulumu
+
+- Donanım kılavuzunda KEMGU'da Ed25519 anahtarı üretme, açık anahtarı Spark hesabına ekleme ve sunucu parmak izini doğrulama adımları var.
+- `calistir_dalga37_spark` iki x86 QEMU konuğunda KEMGU'nun ürettiği açık anahtar eklenmeden önce OpenSSH'nin reddini, eklendikten sonra kabulünü ve `known_hosts` tekrar kullanımını doğruladı. Sunucu ve yetki dosyası geçici, dinleyici `127.0.0.1` üzerinde.
+- Özel anahtar yazıldıktan sonra yayımlanan açık anahtarın bir baytını değiştiren mutasyon iki derleyicide derlendi ve OpenSSH kabulü yerine ret üretti.
