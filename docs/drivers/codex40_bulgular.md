@@ -43,6 +43,9 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
   `calistir_bm_x86_duzenle` ve `calistir_codegen_bootstrap` 6 dk 34 sn.
 - İlk bölünmüş koşumun işçi kaydı 12 CPU, 23.037 MiB kullanılabilir bellek,
   en büyük kapı için 12.288 MiB ve `-j1` gösterdi.
+- İlk bölünmüş koşumda Spark tarafı 5 dk 47 sn'de rc=0 ile bitti.
+  Bu aralıktaki CPU doluluğu %58,3. x86 koşucu ilk 36 dk 12 sn'de
+  10 kapıyı tamamladı. Bu kısmi aralıktaki CPU doluluğu %10,5.
 
 ## Bellek kabulü
 

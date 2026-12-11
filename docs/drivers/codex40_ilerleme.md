@@ -47,3 +47,13 @@
 - Spark'ta 24 temsilî kapı ile `-j10`, `-j14` ve `-j18` üç döner sırada
   ölçülüyor. ARM SMP, ARM zaman oranı ve x86 açılış süresi kâhinleri
   matrise dahil. Kayıtlar `build/codex40-is-matrisi/` altında.
+- İlk sırada üç örnek de geçti. Duvar süreleri sırasıyla 52,19, 96,91 ve
+  989,03 sn. Son örnekte Spark'ta başka bir tam takım başladı ve ARM SMP
+  sessiz yeniden ölçüm bekledi.
+
+### Ara tam takım 3
+
+`cb1f9b6b` kaynaklı ayrı test ağacında iki zorunlu koşum sırada.
+Yerel koşum iş sayısı matrisi bitince, bölünmüş koşum ayrıca ilk
+tabanın x86 koşucusu boşalınca başlatılacak. Komutlar ve sonuçlar
+`build/codex40-ara3/` altında tutuluyor.
