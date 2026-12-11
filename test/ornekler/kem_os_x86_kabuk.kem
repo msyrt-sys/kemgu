@@ -13,6 +13,7 @@ kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
@@ -5289,6 +5290,9 @@ işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam3
 işlev kd_donanim_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
         kd_donanim_ayrinti(x,satirlar);
+        değişken kaynak: tam32=rastgele_x86_kaynak();
+        dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("RASTGELE CPUID rdrand rdseed",(kaynak&RASTGELE_RDRAND) olarak tam64),
+            ((kaynak&RASTGELE_RDSEED)/2) olarak tam64));
         için s: satirlar { ekran_cift_yaz(s); }
         eğer değil usb { ver tamam(doğru); }
         için k: d.baglar {

@@ -222,3 +222,19 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   karşılaştırmayı düşürdü. Öz LLVM karşılaştırma-ifşa farkı C36-007.
   Kayıtlar `build/dalga36/kripto-13-ed-son-*.log`,
   `build/dalga36/kripto-13-arm-tam-*.log` ve `build/dalga36/kripto-13-sab-*.log`.
+
+## 14. Rastgelelik aygıtı
+
+- CPUID, RDSEED ve RDRAND seçimi, sınırlı denemeler ve donanım tekrar
+  denetimi eklendi. Zamanlayıcı farkları tohuma katılır. ChaCha20
+  üreticisi her bloktan sonra anahtarı yeniler ve tekrarda kapanır.
+- QEMU'da RDRAND açık ve kapalı, C ve özde geçti. Bağımsız konak
+  kâhini sabit tohumda iki blok ve anahtar yenilemeyi, konuk canlı
+  okumayı ve kısa tohum reddini doğruladı. `calistir_stdlib_check` geçti.
+  `donanim rapor` normal çekirdekten iki CPUID yetenek bitini gösterir.
+- Sabotajda aynı blok zorlandı. İki derleyicide ve iki CPU kipinde
+  tekrar reddedildi, sonraki okuma kilitli kaldı. Normal çekirdeğin
+  VFS bağlantısı C36-004 ve C36-008 nedeniyle açık. Fiziksel CPU
+  entropisi ve yalnız zamanlayıcı kipinin entropi miktarı ölçülmedi.
+- Kayıtlar `build/dalga36/kripto-14-son.log` ve
+  `build/dalga36/kripto-14-son-sab-*.log`.

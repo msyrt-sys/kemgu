@@ -1,0 +1,58 @@
+// ChaCha20 tabanlı üretici. Her bloktan 32 bayt alınır, kalan yarı yeni anahtardır.
+// Tohumun entropisini aygıt sağlar. Üretici yalnız çıktı tekrarını denetler.
+genel yapı RastgeleAygit {
+    anahtar: Dizi<sabitsüre<dtam32>>;
+    nonce: Dizi<sabitsüre<dtam32>>;
+    onceki: Dizi<sabitsüre<dtam32>>;
+    sayac: dtam32;
+    saglikli: mantıksal;
+    onceki_var: mantıksal;
+}
+işlev drbg_kelime_sifir(n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken s: Dizi<sabitsüre<dtam32>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(s,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
+    ver s;
+}
+
+genel işlev rastgele_aygit_ac(tohum: Dizi<sabitsüre<dtam8>>) -> sonuç<RastgeleAygit,metin> {
+    eğer dizi_boyut(tohum)<32 veya dizi_boyut(tohum)>4096 { ver hata("rastgele tohum boyu"); }
+    değişken a: Dizi<sabitsüre<dtam32>> = sha256_bayt(tohum,dizi_boyut(tohum));
+    ver tamam(RastgeleAygit {anahtar:a,nonce:drbg_kelime_sifir(3),onceki:drbg_kelime_sifir(8),sayac:0,
+        saglikli:doğru,onceki_var:yanlış});
+}
+işlev drbg_durdur(d: &değişken RastgeleAygit) {
+    değişken i: tam32=0;
+    iken i<8 {
+        d.anahtar[i]=sabitsüre_olustur(0 olarak dtam32);
+        d.onceki[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1;
+    }
+    d.saglikli=yanlış;
+}
+
+genel işlev rastgele_aygit_oku(d: &değişken RastgeleAygit,n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer n<1 veya n>4096 { ver hata("rastgele okuma boyu"); }
+    eğer değil d.saglikli { ver hata("rastgele saglik"); }
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken blok: Dizi<sabitsüre<dtam32>> = drbg_kelime_sifir(16);
+    iken dizi_boyut(sonuc)<n {
+        eğer d.sayac==0xffffffff { drbg_durdur(d); ver hata("rastgele tohum yenile"); }
+        chacha20_blok(d.anahtar,d.sayac,d.nonce,blok);
+        değişken i: tam32=0;
+        değişken fark: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+        iken i<8 { fark=fark|(d.onceki[i]^blok[i]); i=i+1; }
+        değişken tekrar: sabitsüre<mantıksal> = fark==sabitsüre_olustur(0 olarak dtam32);
+        eğer d.onceki_var ve ifşa(tekrar) { drbg_durdur(d); ver hata("rastgele blok tekrari"); }
+        i=0;
+        iken i<8 {
+            değişken x: sabitsüre<dtam32> = blok[i];
+            d.onceki[i]=x; d.anahtar[i]=blok[i+8];
+            değişken j: tam32=0;
+            iken j<32 ve dizi_boyut(sonuc)<n { dizi_ekle(sonuc,(x>>j) olarak sabitsüre<dtam8>); j=j+8; }
+            blok[i]=sabitsüre_olustur(0 olarak dtam32); blok[i+8]=sabitsüre_olustur(0 olarak dtam32);
+            i=i+1;
+        }
+        d.onceki_var=doğru; d.sayac=d.sayac+1;
+    }
+    ver tamam(sonuc);
+}

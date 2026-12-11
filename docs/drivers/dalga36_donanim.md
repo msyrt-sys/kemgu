@@ -20,6 +20,8 @@ UEFI açılışında rapor ACPI imzasını, adresini, boyunu ve OEM adını,
 bellek haritası özetini, GOP kiplerini ve SMBIOS üretici/model/BIOS
 dizgilerini içerir. CPUID işlemcinin aile ve modelini, çekirdek ise
 çevrimiçi işlemci sayısını verir.
+`RASTGELE CPUID rdrand rdseed` satırı donanımın bu iki komutu destekleyip
+desteklemediğini ayrı ayrı `0` veya `1` olarak bildirir.
 
 `ag phy` etkin Intel denetleyicinin taşıyıcısını, Mbps cinsinden hızını,
 çift yönlülüğünü ve erişilebiliyorsa PHY BMSR taşıyıcı bitini gösterir.

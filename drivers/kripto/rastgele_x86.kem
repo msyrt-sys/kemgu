@@ -1,0 +1,92 @@
+// x86 CPUID ve yalnız destekleniyorsa RDSEED/RDRAND. Bekleme adedi sınırlıdır.
+genel sabit RASTGELE_RDRAND: tam32=1;
+genel sabit RASTGELE_RDSEED: tam32=2;
+yapı RastgeleCpuid { a: dtam32; b: dtam32; c: dtam32; }
+çıplak işlev rx_cpuid(sayfa: dtam32) -> RastgeleCpuid {
+    değişken a: dtam32=0; değişken b: dtam32=0; değişken c: dtam32=0; değişken d: dtam32=0;
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: r#"cpuid"#
+            çıktı("={eax}",&a) çıktı("={ebx}",&b) çıktı("={ecx}",&c) çıktı("={edx}",&d)
+            girdi("{eax}",sayfa) girdi("{ecx}",0) bozulan("~{cc}") }
+    }
+    ver RastgeleCpuid {a:a,b:b,c:c};
+}
+genel çıplak işlev rastgele_x86_kaynak() -> tam32 {
+    değişken en: RastgeleCpuid=rx_cpuid(0);
+    değişken sonuc: tam32=0;
+    eğer en.a>=1 {
+        değişken x: RastgeleCpuid=rx_cpuid(1);
+        eğer (x.c&0x40000000)!=0 { sonuc=sonuc|RASTGELE_RDRAND; }
+    }
+    eğer en.a>=7 {
+        değişken x: RastgeleCpuid=rx_cpuid(7);
+        eğer (x.b&0x40000)!=0 { sonuc=sonuc|RASTGELE_RDSEED; }
+    }
+    ver sonuc;
+}
+çıplak işlev rx_sayi(kip: tam32, cikti: &değişken dtam64) -> mantıksal {
+    değişken v: dtam64=0; değişken bayrak: dtam8=0;
+    güvensiz {
+        eğer kip==RASTGELE_RDSEED {
+            satıriçi_asm { mimari: x86_64 şablon: r#"rdseedq $0
+            setc $1"# çıktı("=r",&v) çıktı("=q",&bayrak) bozulan("~{cc}") }
+        } değilse {
+            satıriçi_asm { mimari: x86_64 şablon: r#"rdrandq $0
+            setc $1"# çıktı("=r",&v) çıktı("=q",&bayrak) bozulan("~{cc}") }
+        }
+        *cikti=v;
+    }
+    ver bayrak!=0;
+}
+çıplak işlev rx_zaman() -> dtam64 {
+    değişken a: dtam32=0; değişken d: dtam32=0;
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: r#"lfence
+        rdtsc"# çıktı("={eax}",&a) çıktı("={edx}",&d) bozulan("~{memory}") }
+    }
+    ver ((d olarak dtam64)<<32)|(a olarak dtam64);
+}
+çıplak işlev rx_durakla() {
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"pause"# } }
+}
+işlev rx_ekle(hedef: Dizi<dtam8>,v: dtam64) {
+    değişken i: tam32=0;
+    iken i<64 {
+        değişken bayt: dtam32=((v>>i)&255) olarak dtam32;
+        dizi_ekle(hedef,bayt olarak dtam8); i=i+8;
+    }
+}
+
+genel işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    değişken kaynak: tam32=rastgele_x86_kaynak();
+    değişken ornek: Dizi<dtam8> = dizi_olustur(1088);
+    değişken kip: tam32=0;
+    eğer (kaynak&RASTGELE_RDSEED)!=0 { kip=RASTGELE_RDSEED; }
+    değilse eğer (kaynak&RASTGELE_RDRAND)!=0 { kip=RASTGELE_RDRAND; }
+    değişken i: tam32=0;
+    değişken once: dtam64=0;
+    eğer kip!=0 {
+        iken i<8 {
+            değişken x: dtam64=0;
+            değişken deneme: tam32=0;
+            iken deneme<64 ve değil rx_sayi(kip,&değişken x) { rx_durakla(); deneme=deneme+1; }
+            eğer deneme==64 { ver hata("rastgele donanim sure siniri"); }
+            eğer i>0 ve x==once { ver hata("rastgele donanim tekrari"); }
+            rx_ekle(ornek,x); once=x; i=i+1;
+        }
+    }
+    // Zaman farklarının değişmesi bir sağlık koşuludur; entropi miktarı ölçümü değildir.
+    değişken ilk: dtam64=rx_zaman();
+    değişken onceki_fark: dtam64=0;
+    değişken degisen: tam32=0;
+    i=0;
+    iken i<128 {
+        rx_durakla();
+        değişken simdi: dtam64=rx_zaman();
+        değişken fark: dtam64=simdi-ilk;
+        eğer i>0 ve fark!=onceki_fark { degisen=degisen+1; }
+        rx_ekle(ornek,fark); ilk=simdi; onceki_fark=fark; i=i+1;
+    }
+    eğer degisen<4 { ver hata("rastgele zamanlayici tekrari"); }
+    ver tamam(ornek);
+}

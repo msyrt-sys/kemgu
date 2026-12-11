@@ -48,6 +48,7 @@ def deney(kok, usb):
             assert b'\nBELLEK bolge sayfa ' in rapor
             assert re.search(rb'\nACPI_TABLO FACP \d+ \d+ OEM \S+', rapor)
             assert 'CPUID aile model çekirdek '.encode() in rapor
+            assert re.search(rb'\nRASTGELE CPUID rdrand rdseed [01] [01]\n', rapor)
             assert b'GOP_KIP 640 480 ' in rapor
             assert b'\nUSB_ARAYUZ ' in rapor and b'\nUSB_UC ' in rapor
             assert b'SMBIOS BIOS KEMGU-OVMF\n' in rapor

@@ -110,3 +110,17 @@ işlev main() -> tam32 {
 İki `--check` turu geçti. C `--llvm --mimari x86_64-none` `rc=0`, öz ise
 `CT007 3 16`, `rc=1` verdi. X25519 ifşa sınırı, sıfır ortak sır
 karşılaştırmasını açık tipli `sabitsüre<mantıksal>` bir değişkene alır.
+
+## C36-008. Mevcut ChaCha20 dışarıdan seçili içe aktarılamıyor
+
+Aşağıdaki tek satırlı kaynak `chacha20_blok` için C ve öz LLVM'de
+T041 verir. Mevcut `sifre.kem` işlevi birim içinde gizlidir.
+
+```kemgu
+kullan stdlib::kripto::sifre::{ chacha20_blok };
+```
+
+Rastgelelik aygıtı mevcut kripto birleştirme sözleşmesiyle bare-metal
+konukta çalışır. Normal çekirdeğe VFS tanıtıcısı eklemek için hem bu
+modül bağlantısı hem C36-004 çözülmeli. Yalnız zamanlayıcı kipinin
+entropi miktarı bu dalgada ölçülmedi.
