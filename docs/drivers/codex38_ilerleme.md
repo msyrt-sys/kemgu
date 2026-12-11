@@ -78,3 +78,11 @@ sembolik bağlantı ve Git tarafından yok sayılan dosyayı sınadı.
 Paket özeti ve commit denetimleri ayrı ayrı kaldırıldığında test rc=1
 verdi. SSH komutları hazırlanmış durumda. Doğrulama yerel Git
 ağaçlarında yapıldı.
+
+## 7 — Ağsız sahte koşucu
+
+Sahte taşıma aynı eşitleme, derleme ve sonuç geri alma komutlarını ayrı
+süreçlerde ve ayrı Git ağacında çalıştırıyor. Yerel Git + make örneği
+yalnız seçilen kapıyı çalıştırdı, kirli farkı okudu ve günlüğü geri getirdi.
+Sonuç arşivinin açılması kaldırıldığında kâhin rc=1 verdi. Gerçek tam
+takım karşılaştırması aşağıda kaydedilecek.

@@ -36,6 +36,16 @@ class SSH:
                               env=isci_ortam(), check=False, **ayar)
 
 
+class Sahte:
+    def __init__(self, kok):
+        self.kok = Path(kok).resolve()
+        self.kok.mkdir(parents=True, exist_ok=True)
+
+    def kos(self, args, **ayar):
+        return subprocess.run(list(map(str, args)), cwd=self.kok,
+                              env=isci_ortam(), check=False, **ayar)
+
+
 def aktarim_kodu(sonuc, ad):
     if sonuc.returncode:
         hata = (sonuc.stderr or b"").decode("utf-8", errors="replace").strip()
@@ -81,13 +91,14 @@ def aktar(tasima, uzak, cikti, kapilar):
     return r.returncode
 
 
-def bos_yuva(tasima):
-    r = tasima.kos(["mktemp", "-d", "/tmp/k38.XXXXXXXX"], capture_output=True, timeout=KISA_SURE)
+def bos_yuva(tasima, kok):
+    r = tasima.kos(["mktemp", "-d", kok / "k38.XXXXXXXX"], capture_output=True, timeout=KISA_SURE)
     aktarim_kodu(r, "koşucu çalışma dizini")
     yanit = r.stdout.decode("utf-8").strip()
-    if not re.fullmatch(r"/tmp/k38\.[A-Za-z0-9]{8}", yanit):
+    yol = Path(yanit)
+    if yol.parent != kok or not re.fullmatch(r"k38\.[A-Za-z0-9]{8}", yol.name):
         raise ValueError("koşucunun çalışma dizini yanıtı geçersiz")
-    return Path(yanit)
+    return yol
 
 
 @contextmanager
@@ -96,7 +107,11 @@ def baglanti(esleme, _cikti):
         print("KOSUCU=yerel: tüm kapılar yerelde", flush=True)
         yield None
         return
-    tasima = SSH(esleme)
+    sahte_yol = esleme.removeprefix("sahte:") if esleme.startswith("sahte:") else None
+    if sahte_yol == "":
+        raise ValueError("sahte koşucu için dizin gerekli")
+    tasima = Sahte(sahte_yol) if sahte_yol is not None else SSH(esleme)
+    kok = tasima.kok if isinstance(tasima, Sahte) else Path("/tmp")
     try:
         r = tasima.kos(["true"], capture_output=True, timeout=8)
         if r.returncode:
@@ -106,7 +121,9 @@ def baglanti(esleme, _cikti):
         print(f"KOSUCU ulaşılamadı ({esleme}): {hata}. Tüm kapılar yerelde.", flush=True)
         yield None
         return
-    uzak = bos_yuva(tasima)
+    uzak = bos_yuva(tasima, kok)
+    if isinstance(tasima, Sahte):
+        print(f"KOSUCU=sahte: çalışma ağacı {uzak}", flush=True)
     try:
         yield lambda cikti, kapilar: aktar(tasima, uzak, cikti, kapilar)
     finally:
