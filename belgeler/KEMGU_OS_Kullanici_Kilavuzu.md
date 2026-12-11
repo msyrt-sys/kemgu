@@ -2515,7 +2515,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
-| `indir` | indir &lt;http-url&gt; &lt;dosya&gt; HTTP gövdesini diske veya geçici dosya sistemine yazar. x86_64'te ek URL ve dosya çiftleri aynı sunucunun kalıcı bağlantısını kullanır. |
+| `indir` | indir [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 HTTPS, sertifika doğrulaması ve aynı kökende kalıcı bağlantı destekler. -k sertifika doğrulamasını kapatır ve uyarı verir. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
 | `guven` | guven ekle &lt;ca.pem&gt; kullanıcı güven deposuna CA sertifikası ekler. guven listele güvenilen CA kayıtlarının SHA-256 parmak izlerini yazar. |
 | `tftp` | tftp al &lt;ip&gt; &lt;uzak&gt; &lt;yerel&gt; indirir. tftp gonder &lt;ip&gt; &lt;yerel&gt; &lt;uzak&gt; gönderir. |

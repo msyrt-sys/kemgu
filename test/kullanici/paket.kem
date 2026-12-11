@@ -62,7 +62,7 @@ işlev pk_liste_metin(xs: Dizi<PaketGirdi>,cikar: metin) -> metin {
     için g: xs { eğer değil kag_esit(g.ad,cikar) { s=metin_birlestir(metin_birlestir(s,g.satir),nl); } } ver s;
 }
 işlev pk_http(d: &değişken PkDepo,url: metin,yol: metin,azami: tam64) -> tam64 {
-    değişken o: KhOturum=KhOturum {ag:-1,ad:"",port:0,tampon:d.p+20000};
+    değişken o: KhOturum=kh_yeni(d.p+20000,"",yanlış,yanlış);
     değişken r: tam64=kh_indir_sinir(&değişken o,url,yol,azami); kh_kapat(&değişken o); ver r;
 }
 işlev pk_yerel_yol(girdi: metin,p: tam64) -> sonuç<metin,tam64> {

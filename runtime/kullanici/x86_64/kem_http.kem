@@ -1,42 +1,64 @@
-kullan drivers::ag::http::{ http_satir_sonu, HttpBaslik, HttpUrl, http_yeni, http_ilk, http_alan, http_parca_boyu, http_url, http_yon, http_indirme_istegi, http_goreli, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER };
+kullan drivers::ag::http::{ http_satir_sonu, HttpBaslik, HttpUrl, http_yeni, http_ilk, http_alan, http_parca_boyu, http_url, http_yon, http_url_tls, http_yon_tls, http_indirme_istegi, http_goreli, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 kullan drivers::fs::gzip::{ gzip_boyut, gzip_coz };
 sabit KH_YANIT_EOF: tam64 = -61;
+
+işlev kh_al(o: &değişken KhOturum,fd: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer değil o.guvenli { ver sis_oku(fd,p,n); }
+    değişken k: tam64=ktls_oku(&değişken o.tls,p,n);
+    eğer k<0 { o.son_hata=o.tls.son_hata; }
+    ver k;
+}
+işlev kh_satir_ham(o: &değişken KhOturum,r: &değişken KagOkuyucu,p: tam64) -> tam64 {
+    eğer değil o.guvenli { ver kag_satir_oku(r,p,2050); }
+    değişken i: tam64=0;
+    iken i<2050 {
+        eğer r.konum>=r.boy {
+            r.boy=kh_al(o,r.fd,r.tampon,1024); r.konum=0;
+            eğer r.boy<0 { ver r.boy; }
+            eğer r.boy==0 { ver i; }
+        }
+        değişken c: tam32=sis_bayt_al(r.tampon+r.konum); r.konum=r.konum+1;
+        sis_bayt_koy(p+i,c); i=i+1;
+        eğer c==10 { ver i; }
+    }
+    ver -90;
+}
 işlev kh_satir_ayir(p: tam64,n: tam64) -> tam64 {
     eğer n<0 { ver n; }
     eğer n<2 veya değil http_satir_sonu(sis_bayt_al(p+n-2),sis_bayt_al(p+n-1)) { ver -74; }
     değişken i: tam64=0; iken i<n-2 { eğer sis_bayt_al(p+i)==0 { ver -74; } i=i+1; }
     sis_bayt_koy(p+n-2,0); ver n-2;
 }
-işlev kh_satir(r: &değişken KagOkuyucu,p: tam64) -> tam64 {
-    ver kh_satir_ayir(p,kag_satir_oku(r,p,2050));
+işlev kh_satir(o: &değişken KhOturum,r: &değişken KagOkuyucu,p: tam64) -> tam64 {
+    ver kh_satir_ayir(p,kh_satir_ham(o,r,p));
 }
-işlev kh_baslik(r: &değişken KagOkuyucu,h: &değişken HttpBaslik,p: tam64) -> tam64 {
-    değişken n: tam64=kag_satir_oku(r,p,2050);
+işlev kh_baslik(o: &değişken KhOturum,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,p: tam64) -> tam64 {
+    değişken n: tam64=kh_satir_ham(o,r,p);
     eğer n==0 { ver KH_YANIT_EOF; }
     n=kh_satir_ayir(p,n); eğer n<0 { ver n; }
     eğer değil http_ilk(h,sis_dize(p),doğru) { ver -74; }
     iken doğru {
-        n=kh_satir(r,p); eğer n<=0 { ver n; }
+        n=kh_satir(o,r,p); eğer n<=0 { ver n; }
         eğer değil http_alan(h,sis_dize(p)) { ver -74; }
     } ver -74;
 }
-işlev kh_oku(r: &değişken KagOkuyucu,p: tam64,n: tam64) -> tam64 {
-    eğer r.konum==r.boy { ver sis_oku(r.fd,p,n); }
+işlev kh_oku(o: &değişken KhOturum,r: &değişken KagOkuyucu,p: tam64,n: tam64) -> tam64 {
+    eğer r.konum==r.boy { ver kh_al(o,r.fd,p,n); }
     değişken k: tam64=r.boy-r.konum; eğer k>n { k=n; }
     güvensiz { memcpy(p olarak *tam8,(r.tampon+r.konum) olarak *tam8,k); }
     r.konum=r.konum+k; ver k;
 }
-işlev kh_govde(r: &değişken KagOkuyucu,h: HttpBaslik,fd: tam64,p: tam64,sinir: tam64,hedef: tam64) -> tam64 {
+işlev kh_govde(o: &değişken KhOturum,r: &değişken KagOkuyucu,h: HttpBaslik,fd: tam64,p: tam64,sinir: tam64,hedef: tam64) -> tam64 {
     değişken toplam: tam64=0; değişken n: tam64=h.boy; değişken belirsiz: mantıksal=n<0 ve değil h.parcali;
     değişken ilerleme: tam64=1048576;
     iken doğru {
         eğer h.parcali {
-            değişken c: tam64=kh_satir(r,p); eğer c<0 { ver c; }
+            değişken c: tam64=kh_satir(o,r,p); eğer c<0 { ver c; }
             n=http_parca_boyu(sis_dize(p),sinir-toplam); eğer n<0 { ver -74; }
             eğer n==0 {
                 değişken son: HttpBaslik=http_yeni();
-                iken doğru { c=kh_satir(r,p); eğer c<0 { ver c; } eğer c==0 { ver toplam; }
+                iken doğru { c=kh_satir(o,r,p); eğer c<0 { ver c; } eğer c==0 { ver toplam; }
                     eğer değil http_alan(&değişken son,sis_dize(p)) veya son.boy>=0 veya son.parcali veya son.icerik_kodu>=0 { ver -74; }
                 }
             }
@@ -48,7 +70,7 @@ işlev kh_govde(r: &değişken KagOkuyucu,h: HttpBaslik,fd: tam64,p: tam64,sinir
             değişken yer: tam64=p;
             eğer hedef!=0 ve k>0 { yer=hedef+toplam; }
             eğer k==0 { k=1; }
-            değişken a: tam64=kh_oku(r,yer,k); eğer a<0 { ver a; }
+            değişken a: tam64=kh_oku(o,r,yer,k); eğer a<0 { ver a; }
             eğer a==0 { eğer belirsiz { ver toplam; } ver -74; }
             eğer a>sinir-toplam { ver -27; }
             eğer fd>=0 { değişken v: tam64=kag_hepsini_yaz(fd,p,a); eğer v<0 { ver v; } }
@@ -57,7 +79,7 @@ işlev kh_govde(r: &değişken KagOkuyucu,h: HttpBaslik,fd: tam64,p: tam64,sinir
             eğer değil belirsiz { n=n-a; }
         }
         eğer değil h.parcali { ver toplam; }
-        eğer kh_satir(r,p)!=0 { ver -74; }
+        eğer kh_satir(o,r,p)!=0 { ver -74; }
     } ver -74;
 }
 sabit KH_GZIP_AZAMI: tam64=2097152;
@@ -97,13 +119,13 @@ işlev kh_gzip_ac(giris: tam64,n: tam64,dosya: metin,p: tam64,sinir: tam64) -> t
         }
     }
 }
-işlev kh_gzip_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam64,azami: tam64) -> tam64 {
+işlev kh_gzip_indir(o: &değişken KhOturum,r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam64,azami: tam64) -> tam64 {
     değişken sinir: tam64=KH_GZIP_AZAMI;
     eğer h.boy>sinir { ver -27; }
     eğer h.boy>=0 { sinir=h.boy; }
     değişken giris: tam64=kag_ayir(sinir+1);
     eğer giris==0 { ver -12; }
-    değişken n: tam64=kh_govde(r,h,-1,p,sinir,giris);
+    değişken n: tam64=kh_govde(o,r,h,-1,p,sinir,giris);
     eğer n>=0 {
         değişken cikis_siniri: tam64=azami;
         eğer cikis_siniri>KH_GZIP_AZAMI { cikis_siniri=KH_GZIP_AZAMI; }
@@ -112,9 +134,36 @@ işlev kh_gzip_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam
     güvensiz { free(giris olarak *tam8); }
     ver n;
 }
-yapı KhOturum { ag: tam64; ad: metin; port: tam64; tampon: tam64; }
+yapı KhOturum {
+    ag: tam64; ad: metin; port: tam64; tampon: tam64; guvenli: mantıksal;
+    izin_tls: mantıksal; atla: mantıksal; ev: metin; tls: KtlsOturum;
+    guven: Dizi<X509Sertifika>; yuklendi: mantıksal; son_hata: metin;
+}
 sabit KH_OKUMA_MS: tam64 = 10000;
-işlev kh_kapat(o: &değişken KhOturum) { eğer o.ag>=0 { sis_kapat(o.ag); o.ag= -1; } }
+işlev kh_yeni(p: tam64,ev: metin,izin_tls: mantıksal,atla: mantıksal) -> KhOturum {
+    ver KhOturum {ag:-1,ad:"",port:0,tampon:p,guvenli:yanlış,izin_tls:izin_tls,
+        atla:atla,ev:ev,tls:ktls_bos(),guven:[],yuklendi:yanlış,son_hata:""};
+}
+işlev kh_kapat(o: &değişken KhOturum) {
+    eğer o.ag>=0 {
+        eğer o.guvenli { ktls_kapat(&değişken o.tls); }
+        değilse { sis_kapat(o.ag); }
+        o.ag= -1;
+    }
+}
+işlev kh_tls_ac(o: &değişken KhOturum,ad: metin) -> tam64 {
+    eğer değil o.atla ve değil o.yuklendi {
+        eşleş kguven_yukle(o.ev,o.tampon) {
+            hata(e) => { o.son_hata=e; sis_kapat(o.ag); o.ag=-1; ver -74; }
+            tamam(g) => { o.guven=g; o.yuklendi=doğru; }
+        }
+    }
+    o.tls=ktls_bos();
+    eşleş ktls_ac(&değişken o.tls,o.ag,ad,o.guven,ktls_rtc(o.tampon),o.atla) {
+        hata(e) => { o.son_hata=e; o.ag=-1; ver -74; }
+        tamam(v) => { ver 0; }
+    }
+}
 işlev kh_bagla(u: HttpUrl) -> tam64 {
     eğer metin_bayt(u.yetkili,0)!=91 { ver kag_ad_ile_bagla(u.ad,u.port,1); }
     eşleş ip6_metin_oku(u.ad) {
@@ -135,20 +184,28 @@ işlev kh_bagla(u: HttpUrl) -> tam64 {
 }
 
 işlev kh_iste(o: &değişken KhOturum,u: HttpUrl,ofset: tam64,r: &değişken KagOkuyucu,h: &değişken HttpBaslik) -> tam64 {
-    eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port) { kh_kapat(o); }
+    eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port veya o.guvenli!=u.tls) { kh_kapat(o); }
     değişken tekrar: mantıksal = o.ag>=0;
     değişken istek: metin = http_indirme_istegi(u.yol,u.yetkili,ofset);
     iken doğru {
         eğer o.ag<0 {
             o.ag=kh_bagla(u); eğer o.ag<0 { ver o.ag; }
             değişken zaman: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
-            eğer zaman<0 { kh_kapat(o); ver zaman; }
-            o.ad=u.ad; o.port=u.port;
+            eğer zaman<0 { sis_kapat(o.ag); o.ag= -1; ver zaman; }
+            o.ad=u.ad; o.port=u.port; o.guvenli=u.tls;
+            eğer u.tls {
+                değişken durum: tam64=kh_tls_ac(o,u.ad);
+                eğer durum<0 { ver durum; }
+            }
         }
-        değişken sonuc: tam64 = kag_hepsini_yaz(o.ag,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64);
+        değişken sonuc: tam64 = 0;
+        eğer o.guvenli {
+            sonuc=ktls_yaz(&değişken o.tls,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64);
+            eğer sonuc<0 { o.son_hata=o.tls.son_hata; }
+        } değilse { sonuc=kag_hepsini_yaz(o.ag,sis_metin_adres(istek),metin_uzunluk(istek) olarak tam64); }
         eğer sonuc>=0 {
             güvensiz { *r=kag_okuyucu(o.ag,o.tampon); }
-            sonuc=kh_baslik(r,h,o.tampon+1024);
+            sonuc=kh_baslik(o,r,h,o.tampon+1024);
         }
         eğer değil tekrar veya h.kod!=0 veya (sonuc!=KH_YANIT_EOF ve sonuc!= -104 ve sonuc!= -107 ve sonuc!= -32) {
             eğer sonuc==KH_YANIT_EOF { ver -74; }
@@ -176,7 +233,7 @@ işlev kh_on_ek(dosya: metin,fd: tam64,p: tam64,boy: tam64) -> tam64 {
     }
     sis_kapat(kaynak); ver q;
 }
-işlev kh_aralik_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam64,ofset: tam64,azami: tam64) -> tam64 {
+işlev kh_aralik_indir(o: &değişken KhOturum,r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: tam64,ofset: tam64,azami: tam64) -> tam64 {
     eşleş http_icerik_araligi_oku(h.icerik_araligi) {
         hiç=>{ ver -74; }
         değer(a)=>{
@@ -190,7 +247,7 @@ işlev kh_aralik_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: t
             değişken q: tam64=sis_dosya_akis(fd,2,a.toplam);
             eğer q>=0 { q=kh_on_ek(dosya,fd,p,ofset); }
             eğer q>=0 {
-                q=kh_govde(r,h,fd,p,n,0);
+                q=kh_govde(o,r,h,fd,p,n,0);
                 eğer q>=0 ve q!=n { q= -74; }
             }
             eğer q>=0 { q=sis_dosya_akis(fd,3,0); }
@@ -202,8 +259,11 @@ işlev kh_aralik_indir(r: &değişken KagOkuyucu,h: HttpBaslik,dosya: metin,p: t
 }
 işlev kh_indir_kip(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam64,devam: mantıksal) -> tam64 {
     eğer azami<0 veya azami>16777216 { ver -22; }
-    değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:""};
-    eşleş http_url(url) { hata(e)=>{ver -22;} tamam(v)=>{u=v;} }
+    o.son_hata="";
+    değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:"",tls:yanlış};
+    değişken ayrilan: sonuç<HttpUrl,metin> = hata("HTTP URL");
+    eğer o.izin_tls { ayrilan=http_url_tls(url); } değilse { ayrilan=http_url(url); }
+    eşleş ayrilan { hata(e)=>{o.son_hata=e; ver -22;} tamam(v)=>{u=v;} }
     değişken p: tam64=o.tampon+1024;
     değişken ofset: tam64=0;
     eğer devam {
@@ -224,18 +284,20 @@ işlev kh_indir_kip(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam64
             eğer yon>=5 { ver -40; }
             // Yönlendirme gövdesi tüketilmediği için eski bağlantı burada kapanır.
             kh_kapat(o);
-            eşleş http_yon(u,h.konum) { hata(e)=>{ver -22;} tamam(v)=>{u=v;} }
+            değişken hedef: sonuç<HttpUrl,metin> = hata("HTTP yönlendirmesi");
+            eğer o.izin_tls { hedef=http_yon_tls(u,h.konum); } değilse { hedef=http_yon(u,h.konum); }
+            eşleş hedef { hata(e)=>{o.son_hata=e; ver -22;} tamam(v)=>{u=v;} }
             yon=yon+1;
         } değilse {
             eğer ofset>0 {
-                q=kh_aralik_indir(&değişken r,h,dosya,p,ofset,azami);
+                q=kh_aralik_indir(o,&değişken r,h,dosya,p,ofset,azami);
                 eğer q<0 veya h.kod==416 veya h.kapat veya (h.boy<0 ve değil h.parcali) { kh_kapat(o); }
                 ver q;
             }
             eğer h.kod!=200 { kag_satir(metin_birlestir("HTTP ",tam_metin(h.kod olarak tam64))); ver -2; }
             eğer h.icerik_kodu==HTTP_DIGER { ver -74; }
             eğer h.icerik_kodu==HTTP_GZIP {
-                q=kh_gzip_indir(&değişken r,h,dosya,p,azami);
+                q=kh_gzip_indir(o,&değişken r,h,dosya,p,azami);
                 eğer q<0 veya h.kapat veya (h.boy<0 ve değil h.parcali) { kh_kapat(o); }
                 ver q;
             }
@@ -245,7 +307,7 @@ işlev kh_indir_kip(o: &değişken KhOturum,url: metin,dosya: metin,azami: tam64
             değişken eski: mantıksal=durum==0;
             değişken fd: tam64=sis_ac(dosya,3); eğer fd<0 { ver fd; }
             q=sis_dosya_akis(fd,2,sinir);
-            eğer q>=0 { q=kh_govde(&değişken r,h,fd,p,sinir,0); }
+            eğer q>=0 { q=kh_govde(o,&değişken r,h,fd,p,sinir,0); }
             eğer q>=0 { değişken sonuc: tam64=sis_dosya_akis(fd,3,0); eğer sonuc<0 { q=sonuc; } }
             sis_kapat(fd);
             eğer q<0 { eğer değil eski { sis_sil(dosya); } ver q; }

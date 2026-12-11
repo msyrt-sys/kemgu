@@ -1302,3 +1302,12 @@ _dalga39-tls-negatif-qemu: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga39_tls_negatif_qemu.py "build/$$d" || exit $$?; \
 	done
+
+.PHONY: dalga39-https-qemu _dalga39-https-qemu
+dalga39-https-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-https-qemu
+
+_dalga39-https-qemu: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga39_https_qemu.py "build/$$d" || exit $$?; \
+	done

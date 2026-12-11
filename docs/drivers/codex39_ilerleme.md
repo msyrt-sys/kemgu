@@ -64,3 +64,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - Gerçek x86 QEMU TCP bağlantısında TLS 1.2 sunucusu açık sürüm hatası verdi. Ham yerel kâhin, hatalı CertificateVerify, hatalı Finished, beklenmeyen ileti ve yeniden sıralanmış kayıtlar için konuk uyarısını çözdü ve TCP kapanışını gördü.
 - Aynı kâhin çerezli HelloRetryRequest'i ve sonrasındaki doğru uygulama yanıtını iki derleyicide doğruladı.
 - Finished özet eşitliği mutasyonda kaldırılınca kâhin hatalı Finished örneğinde doğru hata ve uyarıyı alamadı.
+
+## 10 — x86_64 HTTPS indirme
+
+- `indir` HTTP/1.1 ayrıştırıcısını TLS kayıtlarından besler. Aynı köken bağlantıyı kullanır, HTTPS düşürme yönlendirmesini reddeder ve zincirin beş yönlendirmeden sonra uzamasını önler. `-k` açık uyarıyla çalışır.
+- `dalga39-https-qemu` her iki derleyicide yerel Python HTTPS sunucusuna bağlandı. Yönlendirmeyi, parçalı gzip gövdesini, aralıktan devam etmeyi, yanlış adın reddini ve `-k` uyarısını gördü. Üç FAT dosyası beklenen 12.850 bayta birebir eşitti.
+- Yönlendirme sınırı dörde çekilince test sunucu günlüğünde beş istek gördü ve beklenen altı istek denetimi başarısız oldu.
