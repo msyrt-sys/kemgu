@@ -27,3 +27,8 @@ hatası yerine çalışırken gözlenen doğrulama hatasını gösterir.
 
 11. bölüm ayrı yürütülüyor. 0–10. bölümün koşum ayrıntıları
 [ilerleme kaydında](codex37_ilerleme.md) yer alıyor.
+
+| Ek | Mutasyon | Kırmızı ölçüm |
+| --- | --- | --- |
+| 1 | Bellekteki anahtar varken dosyayı tekrar açma | İki x86 konukta bir yerine iki okuma |
+| 4 | Kopma sonrasında yeniden bağlanma yolunu atlama | İki x86 konukta ikinci oturum açılmadı, çıkış 1 |

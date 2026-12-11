@@ -624,6 +624,17 @@ ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin
 | Ortak algoritma bulunamadı | 4 |
 | Sunucu SSH-2 desteklemiyor | 5 |
 
+`--yeniden` etkileşimli bağlantı koparsa aynı hedefe bir kez yeniden
+bağlanır ve sunucu anahtarını yeniden doğrular. `-i` kullanıldığında
+özel anahtar tohumu bu SSH sürecinin belleğinde tutulur ve süreç
+çıkmadan önce silinir. Parolayla girişte parola tekrar istenir.
+Yeniden açılan kabuk yeni bir uzak oturumdur.
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yeniden_qemu.py -->
+```text
+ssh --yeniden -i /diskler/usb0p2/veri/client $HEDEF
+```
+
 ### SSH anahtar değişimi
 
 `ssh_kex.elf`, SSH-2 sürüm satırını ve KEXINIT'i alır,
@@ -2555,5 +2566,5 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |
-| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. |
+| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. |
 | `ssh-anahtar` | ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur. |

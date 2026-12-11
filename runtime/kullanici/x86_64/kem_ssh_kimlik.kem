@@ -113,16 +113,19 @@ işlev ssh_parola_dogrula(s: &değişken SshOturum,ad: metin) -> sonuç<mantıks
     eşleş rc {hata(e)=>{ver hata(e);} tamam(v)=>{}}
     ver ssh_kimlik_bekle(s);
 }
-işlev ssh_acik_dogrula(s: &değişken SshOturum,ad: metin,yol: metin) -> sonuç<mantıksal,metin> {
+işlev ssh_tohum_oku(yol: metin,p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
     değişken pem: Dizi<dtam8> =[];
-    eşleş ssh_dosya_al(yol,s.tampon,4096,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{pem=b;} }
-    değişken okuma: sonuç<Dizi<sabitsüre<dtam8>>,metin> =ssh_ozel_anahtar_oku(pem);
+    eşleş ssh_dosya_al(yol,p,4096,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{pem=b;} }
+    değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =ssh_ozel_anahtar_oku(pem);
     ssh_baytlari_sil(pem);
-    değişken tohum: Dizi<sabitsüre<dtam8>> =[];
-    eşleş okuma {hata(e)=>{ver hata(e);} tamam(b)=>{tohum=b;}}
+    ver r;
+}
+
+işlev ssh_acik_istek(s: &SshOturum,ad: metin,tohum: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<dtam8>,metin> {
     değişken acik: Dizi<dtam8> =[];
     eşleş ed25519_acik_anahtar(sha512_ozet,tohum) {
-        hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{acik=ssh_ifsa_bayt(b);}
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{acik=ssh_ifsa_bayt(b);}
     }
     değişken b: Dizi<dtam8> =ssh_kimlik_istegi(ad,"publickey");
     dizi_ekle(b,1 olarak dtam8);
@@ -132,16 +135,37 @@ işlev ssh_acik_dogrula(s: &değişken SshOturum,ad: metin,yol: metin) -> sonuç
     için x: b { dizi_ekle(mesaj,x); }
     değişken imza: Dizi<dtam8> =[];
     eşleş ed25519_imzala(sha512_ozet,tohum,ssh_gizle(mesaj)) {
-        hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(v)=>{imza=ssh_ifsa_bayt(v);}
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{imza=ssh_ifsa_bayt(v);}
     }
-    ssh_gizli_sifirla(tohum);
     ssh_dize_ekle(b,ssh_ed25519_kimlik(imza));
-    eşleş ssh_yaz(s,b) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    ver tamam(b);
+}
+
+yapı SshAnahtarBellek { tohum: Dizi<sabitsüre<dtam8>>; }
+
+işlev ssh_anahtar_bellek_bos() -> SshAnahtarBellek {
+    değişken tohum: Dizi<sabitsüre<dtam8>> =[];
+    ver SshAnahtarBellek {tohum:tohum};
+}
+
+işlev ssh_kimlik_bellekten(s: &değişken SshOturum,hedef: SshHedef,ev: metin,yol: metin,
+        bellek: &değişken SshAnahtarBellek,sakla: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş ssh_konak_yokla(s,hedef.ad,hedef.port,ev) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    eğer metin_uzunluk(yol)==0 { ver ssh_parola_dogrula(s,hedef.kullanici); }
+    eğer dizi_boyut(bellek.tohum)==0 {
+        eşleş ssh_tohum_oku(yol,s.tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{bellek.tohum=v;} }
+    }
+    değişken istek: sonuç<Dizi<dtam8>,metin> =ssh_acik_istek(s,hedef.kullanici,bellek.tohum);
+    eğer değil sakla { ssh_gizli_sifirla(bellek.tohum); }
+    eşleş istek {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{ eşleş ssh_yaz(s,b) {hata(e)=>{ver hata(e);} tamam(v)=>{}} }
+    }
     ver ssh_kimlik_bekle(s);
 }
 
 işlev ssh_kimlik_dogrula(s: &değişken SshOturum,hedef: SshHedef,ev: metin,yol: metin) -> sonuç<mantıksal,metin> {
-    eşleş ssh_konak_yokla(s,hedef.ad,hedef.port,ev) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
-    eğer metin_uzunluk(yol)>0 { ver ssh_acik_dogrula(s,hedef.kullanici,yol); }
-    ver ssh_parola_dogrula(s,hedef.kullanici);
+    değişken bellek: SshAnahtarBellek=ssh_anahtar_bellek_bos();
+    ver ssh_kimlik_bellekten(s,hedef,ev,yol,&değişken bellek,yanlış);
 }

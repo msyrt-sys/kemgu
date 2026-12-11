@@ -11,6 +11,11 @@ kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak 
 kullan stdlib::kripto::egri25519::{ x25519, ed25519_dogrula };
 kullan stdlib::kripto::sha512::{ sha512_ozet };
 
+sabit SSH_KOPMA: metin = "SSH bağlantısı kapandı";
+sabit SSH_KOPMA_GOVDE: metin = "SSH bağlantısı paket ortasında kapandı";
+sabit SSH_KOPMA_UZAK: metin = "SSH sunucusu bağlantıyı kapattı";
+sabit SSH_KOPMA_CANLI: metin = "SSH sunucusu canlılık isteğine yanıt vermedi";
+
 sabit SSH_KIMLIK: metin = "SSH-2.0-KEMGU_36";
 
 işlev ssh_kopya(p: tam64, n: tam32) -> Dizi<dtam8> {
@@ -165,7 +170,7 @@ işlev ssh_oku_ham(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,m
     değilse eğer s.gelen.kip==2 { header=16; hiza=16; etiket=32; }
     değişken ag: tam64=ssh_ag_tam_al(s.fd,s.tampon,header,son);
     eğer ag== -110 { ver hata("SSH paket başlığı zaman aşımına uğradı"); }
-    eğer ag<0 { ver hata("SSH bağlantısı kapandı"); }
+    eğer ag<0 { ver hata(SSH_KOPMA); }
     değişken bas: Dizi<dtam8> =ssh_kopya(s.tampon,header);
     değişken acik: Dizi<dtam8> =ssh_sifre_bas(s.gelen,s.gs,bas);
     değişken n: tam32=ssh_dort_oku(acik,0);
@@ -174,7 +179,7 @@ işlev ssh_oku_ham(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,m
     eğer kalan<0 { ver hata("SSH eksik paket"); }
     ag=ssh_ag_tam_al(s.fd,s.tampon,kalan,son);
     eğer ag== -110 { ver hata("SSH paket gövdesi zaman aşımına uğradı"); }
-    eğer ag<0 { ver hata("SSH bağlantısı paket ortasında kapandı"); }
+    eğer ag<0 { ver hata(SSH_KOPMA_GOVDE); }
     değişken yuk: sonuç<Dizi<dtam8>,metin> =ssh_sifre_yuk(s.gelen,s.gs,bas,acik,ssh_kopya(s.tampon,kalan));
     eşleş yuk {
         hata(e)=>{ver hata(e);}
@@ -326,7 +331,7 @@ işlev ssh_oku(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin
                 eğer t==20 {
                     eşleş ssh_anahtarlas(s,"",v,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
                 } değilse eğer t==1 {
-                    ver hata("SSH sunucusu bağlantıyı kapattı");
+                    ver hata(SSH_KOPMA_UZAK);
                 } değilse eğer t==80 {
                     // OpenSSH hostkeys bildirimi, kanal açılışından önce de gelebilir.
                     değişken r: SshOkuyucu=SshOkuyucu {b:v,konum:1};

@@ -206,9 +206,9 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
                     }
                 }
             }
-        } değilse eğer (ag&4)!=0 { ver hata("SSH bağlantısı kapandı"); }
+        } değilse eğer (ag&4)!=0 { ver hata(SSH_KOPMA); }
         eğer sis_tik()>=sonraki {
-            eğer yanitsiz>=SSH_CANLI_SON { ver hata("SSH sunucusu canlılık isteğine yanıt vermedi"); }
+            eğer yanitsiz>=SSH_CANLI_SON { ver hata(SSH_KOPMA_CANLI); }
             eşleş ssh_yaz(s,ssh_canli_istegi()) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             yanitsiz=yanitsiz+1;
             sonraki=sis_tik()+SSH_CANLI_TIK;

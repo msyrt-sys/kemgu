@@ -126,3 +126,8 @@
 
 - İlk koşum 18 dk 24 sn sürdü ve 2 döndürdü. Koşum sürerken denenen 8 MiB SFTP düzeltmesinin 32 bit sayaç yolu öz derleyicide geçersiz IR üretti. Bkz. C37-006. 31 tanı dizini `build/dalga37/ara-15-tanilar` altında saklandı.
 - 64 bit ABI erişimiyle düzeltilen kaynakta tekrar 0 döndürdü. Bu tekrar aynı ağaçta yapılan iki ardışık teslim koşumunun ilki olarak kaydedildi.
+
+## Ek 1 ve 4. Süreç içi anahtar belleği ve yeniden bağlanma
+
+- `ssh --yeniden` kopan etkileşimli oturumu bir defa yeniden açar. `-i` ile okunan Ed25519 tohumu aynı sürecin `sabitsüre` belleğinde tutulur ve çıkışta sıfırlanır. İkinci bağlantı kendi anahtar değişimini ve sunucu anahtarı denetimini yapar.
+- Yerel Paramiko iki derleyicide ikinci oturumu kabul etti. İkinci sunucu anahtarı farklı olduğunda kod 3 döndü. Zorunlu ikinci dosya okuması ve yeniden bağlanmanın kaldırılması ayrı mutasyonlarda yakalandı.

@@ -141,7 +141,7 @@ def derleme_kaydet(elf, kayit):
             ara.unlink(missing_ok=True)
 
 
-def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None):
+def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
     with calisma_dizini(prefix="elf-", dir=hedef.parent, soket=False) as tmp:
@@ -152,7 +152,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
             ek += ("stdlib/kripto/karma.kem",)
         if Path(kaynak).stem in {"ssh", "ssh_kex", "ssh-anahtar"}:
             ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",
-                   "runtime/kullanici/x86_64/kem_ssh_konak.kem", "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
+                   "runtime/kullanici/x86_64/kem_ssh_konak.kem",
+                   ssh_kimlik or "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
         if Path(kaynak).stem == "ssh":
             ek += (ssh_kanal or "runtime/kullanici/x86_64/kem_ssh_kanal.kem",
                    ssh_terminal or "runtime/kullanici/x86_64/kem_ssh_terminal.kem",
