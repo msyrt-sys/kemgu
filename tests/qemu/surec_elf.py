@@ -148,9 +148,9 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         w = Path(tmp)
         birlesik, ham, ir, nesne, elf = (w / f"u.{uzanti}" for uzanti in ("kem", "ham.ll", "ll", "o", "elf"))
         ek = ("runtime/kullanici/x86_64/kem_http.kem",) if Path(kaynak).stem in {"indir", "sunucu", "paket"} else ()
-        if Path(kaynak).stem in {"guven", "tls_probe", "indir", "sunucu", "paket"}:
+        if Path(kaynak).stem in {"guven", "tls", "tls_probe", "indir", "sunucu", "paket"}:
             ek += ("runtime/kullanici/x86_64/kem_guven.kem",)
-        if Path(kaynak).stem in {"tls_probe", "indir", "sunucu", "paket"}:
+        if Path(kaynak).stem in {"tls", "tls_probe", "indir", "sunucu", "paket"}:
             ek += ("runtime/kullanici/x86_64/kem_tls.kem",)
         if Path(kaynak).stem == "paket":
             ek += ("stdlib/kripto/karma.kem",)
@@ -202,7 +202,7 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker):
         subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls_probe", "indir", "sunucu"}:
+    if Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
         # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
         # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
         kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",

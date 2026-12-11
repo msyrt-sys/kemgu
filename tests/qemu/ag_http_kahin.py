@@ -186,9 +186,11 @@ def python_http(w):
 def kos(w):
     from surec_elf import derle
 
-    guven = w / 'guven.elf'
-    derle(os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu'), Path('test/kullanici/guven.kem'), guven)
-    progs={'indir.elf':(w/'indir.elf').read_bytes(), 'guven.elf':guven.read_bytes(), **ARALIK_DOSYALARI}
+    progs={'indir.elf':(w/'indir.elf').read_bytes(), **ARALIK_DOSYALARI}
+    for ad in ('guven', 'tls'):
+        elf = w / f'{ad}.elf'
+        derle(os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu'), Path(f'test/kullanici/{ad}.kem'), elf)
+        progs[elf.name] = elf.read_bytes()
     usb,nvme,sata=imajlar(w,progs)
     pcap=w/'http-istemci.pcap'
     net=('-netdev','user,id=n0','-device','e1000,netdev=n0',
@@ -202,6 +204,7 @@ def kos(w):
         komut(c,'bagla --yazilabilir usb0p2')
         komut(c,'cd /diskler/usb0p2/bin')
         assert 'Güven deposu CA sayısı 0'.encode() in komut(c, 'guven listele')
+        assert b'tls dene <ana_makine[:port]>' in komut(c, 'tls')
         url=f'http://10.0.2.2:{port}'
         s=komut(c,f'indir {url}/bir buyuk.bin {url}/son kisa.bin',120)
         assert f'indir tamam {len(BUYUK)}\n'.encode() in s and f'indir tamam {len(KUCUK)}\n'.encode() in s,s

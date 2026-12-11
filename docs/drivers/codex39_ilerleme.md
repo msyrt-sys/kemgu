@@ -74,3 +74,9 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 ## Ara tam takım 10
 
 `make -k -j10 --output-sync=target test_tumu_olcum` yerel olarak 20 dk 29 sn sürdü. 240 kapı geçti, çıkış 0. Disk denetimi geçici dizin kalmadığını bildirdi. Zaman raporunda `calistir_bm_x86_belge15` için 165,132 sn (142 sn rapor bütçesi) uyarısı vardı. Günlük `build/dalga39_ara_10.log`, rapor `build/dalga39_ara_10_rapor.txt`.
+
+## 11 — TLS teşhisi
+
+- `tls dene ana_makine[:port]` doğrulanmış bağlantıda sürümü, şifre takımını, ALPN'yi ve sunucunun sunduğu her sertifikanın konu, yayıncı ve SHA-256 parmak izini gösterir.
+- İki x86_64 QEMU derleyicisinde teşhis çıktısı doğrulandı. Kâhin parmak izlerini konak DER sertifikalarıyla karşılaştırdı. Yanlış sunucu adı çıkış 1 verdi.
+- ALPN çıktı satırının mutasyonu beklenen metni bozdu ve kâhin başarısız oldu.

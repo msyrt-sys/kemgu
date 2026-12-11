@@ -21,7 +21,8 @@ from surec_imaj import imajlar
 from surec_elf import derle
 from surec_kahin import SurecConsole
 from dalga39_tls_qemu import sert
-from cryptography.hazmat.primitives import serialization
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 
 VERI = ("Güvenli HTTP üzerinden parça, gzip ve aralık.\n".encode() * 257)
@@ -91,7 +92,9 @@ def main():
     leaf=rsa.generate_private_key(public_exponent=65537,key_size=2048)
     mid=ec.derive_private_key(3991,ec.SECP256R1())
     root=ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
-    (w/"sunucu.pem").write_bytes(sert("web","ara",leaf,mid,1,False)+sert("ara","kok",mid,root,2,True))
+    zincir=(sert("web","ara",leaf,mid,1,False),sert("ara","kok",mid,root,2,True))
+    (w/"sunucu.pem").write_bytes(b"".join(zincir))
+    parmaklar=[x509.load_pem_x509_certificate(p).fingerprint(hashes.SHA256()).hex().encode() for p in zincir]
     (w/"sunucu.key").write_bytes(leaf.private_bytes(serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
     kok=sert("kok","kok",root,root,3,True)
@@ -101,10 +104,12 @@ def main():
     ctx.load_cert_chain(w/"sunucu.pem",w/"sunucu.key")
     elf=w/"indir.elf"
     derle(derleyici,Path("test/kullanici/indir.kem"),elf)
+    tani=w/"tls.elf"
+    derle(derleyici,Path("test/kullanici/tls.kem"),tani)
     subprocess.run(["bash","test/bm_x86_uefi_harness.sh"],check=True,env={
         **os.environ,"UEFI_DERLEYICI":derleyici,"UEFI_CALISMA_DIZINI":str(w),
         "UEFI_YALNIZ_DERLE":"1","UEFI_KAYNAK":"test/ornekler/kem_os_x86_kabuk.kem"})
-    usb,nvme,sata=imajlar(w,{"indir.elf":elf.read_bytes()},guven_pem=kok)
+    usb,nvme,sata=imajlar(w,{x.name:x.read_bytes() for x in (elf,tani)},guven_pem=kok)
     with ThreadingHTTPServer(("127.0.0.1",0),HTTPS) as s, socketserver.TCPServer(("127.0.0.1",0),DNS) as dns:
         s.satirlar=[]
         s.socket=ctx.wrap_socket(s.socket,server_side=True)
@@ -129,6 +134,17 @@ def main():
                 dene(f"https://{YANLIS_ALAN}/metin gecersiz.txt","Sertifika adı sunucu adıyla eşleşmiyor",1)
                 dene(f"-k https://{YANLIS_ALAN}/metin dogrulanmadi.txt","UYARI: TLS SERTİFİKA DOĞRULAMASI KAPALI")
                 dene(f"https://{ALAN}/dongu gecersiz.txt","indir hata -40",1)
+                cikti=komut(c,f"tls dene {ALAN}",sure=55)
+                print(cikti.decode(errors="replace"),flush=True)
+                for sira in ("Sürüm TLS 1.3", "ALPN http/1.1", "Sunucunun sunduğu sertifika sayısı 2",
+                             "Konu web", "Yayıncı ara", "Konu ara", "Yayıncı kok"):
+                    assert sira.encode() in cikti,cikti
+                assert re.search("Şifre takımı ".encode()+rb"TLS_(AES_128_GCM|CHACHA20_POLY1305)_SHA256",cikti),cikti
+                assert re.findall(rb"SHA-256 ([0-9a-f]{64})",cikti)==parmaklar,cikti
+                assert re.search(rb"\[tls\.elf pid=\d+ cikis=0\]",cikti),cikti
+                cikti=komut(c,f"tls dene {YANLIS_ALAN}",sure=55)
+                assert "Sertifika adı sunucu adıyla eşleşmiyor".encode() in cikti,cikti
+                assert re.search(rb"\[tls\.elf pid=\d+ cikis=1\]",cikti),cikti
                 c.expected=c.output()
                 c.shutdown()
         finally:

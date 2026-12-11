@@ -1,0 +1,71 @@
+kullan drivers::ag::http::{ HttpUrl,http_url_tls };
+kullan drivers::kripto::der::{ DerOge,DerImlec,der_imlec,der_bitti,der_bekle,der_ilerle,der_icerik_es };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+kullan drivers::uygulama::ozet::{ ozet_sha256 };
+
+işlev ktani_ad(b: Dizi<dtam8>,ad: DerOge) -> metin {
+    değişken yaz: DerImlec=der_imlec(b,ad);
+    iken yaz.gecerli ve değil der_bitti(&yaz) {
+        değişken kume: DerOge=der_bekle(&değişken yaz,0,17,doğru);
+        değişken k: DerImlec=der_imlec(b,kume);
+        iken k.gecerli ve değil der_bitti(&k) {
+            değişken a: DerOge=der_bekle(&değişken k,0,16,doğru);
+            değişken c: DerImlec=der_imlec(b,a);
+            değişken oid: DerOge=der_bekle(&değişken c,0,6,yanlış);
+            değişken x: DerOge=der_ilerle(&değişken c);
+            eğer der_bitti(&c) ve der_icerik_es(b,oid,[85,4,3]) ve x.sinif==0
+                ve (x.tur==12 veya x.tur==19 veya x.tur==22) ve x.son-x.veri<=256 {
+                değişken sonuc: metin="";
+                için n: utf8_bayt_coz(b,x.veri,x.son-x.veri) {
+                    eğer n<32 veya (n>=127 ve n<=159) veya (n>=8232 ve n<=8238)
+                        veya (n>=8294 ve n<=8297) { sonuc=metin_birlestir(sonuc,"?"); }
+                    değilse { sonuc=metin_birlestir(sonuc,kod_metin(n)); }
+                }
+                ver sonuc;
+            }
+        }
+    }
+    ver "(ortak ad yok)";
+}
+
+işlev ktani_rapor(s: &KtlsOturum) {
+    kag_satir("Sürüm TLS 1.3");
+    eğer s.takim==4865 { kag_satir("Şifre takımı TLS_AES_128_GCM_SHA256"); }
+    değilse { kag_satir("Şifre takımı TLS_CHACHA20_POLY1305_SHA256"); }
+    eğer s.alpn { kag_satir("ALPN http/1.1"); }
+    değilse { kag_satir("ALPN anlaşılmadı"); }
+    kag_satir(metin_birlestir("Sunucunun sunduğu sertifika sayısı ",tam_metin(dizi_boyut(s.sertifikalar) olarak tam64)));
+    için x: s.sertifikalar {
+        kag_satir(metin_birlestir("Konu ",ktani_ad(x.der,x.konu)));
+        kag_satir(metin_birlestir("Yayıncı ",ktani_ad(x.der,x.yayinci)));
+        kag_satir(metin_birlestir("SHA-256 ",ozet_sha256(x.der)));
+    }
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 veya değil kag_esit(sis_argv(argv,1),"dene") {
+        kag_satir("tls dene <ana_makine[:port]>");
+        ver 2;
+    }
+    değişken url: metin=metin_birlestir("https://",sis_argv(argv,2));
+    eşleş http_url_tls(url) {
+        hata(e) => { kag_satir(e); ver 2; }
+        tamam(u) => {
+            eğer değil kag_esit(u.yol,"/") { kag_satir("tls dene ana makine ve port bekliyor"); ver 2; }
+            değişken p: tam64=kag_ayir(4096);
+            eğer p==0 { ver 1; }
+            eşleş kguven_yukle(kguven_ev(argc,argv),p) {
+                hata(e) => { kag_satir(e); ver 1; }
+                tamam(g) => {
+                    değişken fd: tam64=kag_ad_ile_bagla(u.ad,u.port,1);
+                    eğer fd<0 { kag_satir("TLS TCP bağlantısı kurulamadı"); ver 1; }
+                    değişken s: KtlsOturum=ktls_bos();
+                    eşleş ktls_ac(&değişken s,fd,u.ad,g,ktls_rtc(p),yanlış) {
+                        hata(e) => { kag_satir(e); ver 1; }
+                        tamam(v) => { ktani_rapor(&s); ktls_kapat(&değişken s); ver 0; }
+                    }
+                }
+            }
+        }
+    }
+}
