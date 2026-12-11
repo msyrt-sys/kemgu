@@ -175,3 +175,11 @@ NVMe kapısını plandan çıkaran mutasyon kapının adıyla rc=1 verdi.
 `make -k -j10 --output-sync=target test_tumu_olcum` yerel kipte rc=0,
 19 dk 41 sn, 240 ölçülen kapı ve sıfır kırmızı tarif. Diskte başlangıçta ve sonda
 sıfır geçici dizin. Günlük `build/dalga38-ara-15.log`.
+
+## 16 — Son doğrulama
+
+İki ardışık yerel tam takım, 15. ara koşum ve ikinci son koşum,
+ kodunda aynı 240 ölçülen kapıyı ve sıfır dışı çıkış sayısı
+sıfır sonucunu verdi. İkinci koşum  sürdü. İki koşumda da
+geçici dizin kalmadı. İkinci günlük .
+[Mutasyon envanteri](codex38_mutasyon.md) 16 bölümün kanıtını içeriyor.
