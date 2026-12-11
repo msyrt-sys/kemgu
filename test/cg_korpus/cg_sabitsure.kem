@@ -39,7 +39,7 @@ işlev main() -> tam32 {
 // ── D-417 NOTU ───────────────────────────────────────────────────────────
 // `sabitsüre` codegen'i self-host'ta YOKTU. C her iki yerleşiği de PASS-THROUGH
 // yapar AMA ardından bir SPEKÜLASYON BARİYERİ yayar:
-//     call void @llvm.x86.sse2.lfence()
+//     call void asm sideeffect "lfence", "~{memory}"()   (D-947: eskiden @llvm.x86.sse2.lfence)
 // Bariyeri düşürmek link hatası VERMEZ, IR geçerli kalır, program çalışır —
 // sabit-süre disiplininde SESSİZ GÜVENLİK REGRESYONU.
 // D-408'de "sabitsüre_olustur'u yarım yapmıyorum" derken aynı kusuru `ifşa`da

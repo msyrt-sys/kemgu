@@ -2122,7 +2122,9 @@ işlev ct_bariyer_yaz_mim(mim: metin) -> tam32 {
         yaz_str(", "); yb(34); yb(34); yaz_str("()"); yb(10);
         ver 0;
     }
-    yaz_str("  call void @llvm.x86.sse2.lfence()"); yb(10);
+    // [D-947] C36-004: SSE2 intrinsic'i `-mgeneral-regs-only` çekirdekte seçilemez → satır içi asm (C aynası).
+    yaz_str("  call void asm sideeffect "); yb(34); yaz_str("lfence"); yb(34);
+    yaz_str(", "); yb(34); yaz_str("~{memory}"); yb(34); yaz_str("()"); yb(10);
     ver 0;
 }
 // D-416: "," ile birleşik listede öğe sayısı ("" → 0).
@@ -5356,9 +5358,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     // intrinsic'i SIZDI ve `ct_bariyer` kapısı anında yakaladı (13/13 → 6/13);
     // fazladan sayılan 1 tam bu declare satırıydı. Kapının D-468'deki var oluş
     // gerekçesi buydu.
-    eğer metin_esit(p.hedef_mim, "arm64") == yanlış {
-        yaz_str("declare void @llvm.x86.sse2.lfence()"); yb(10);
-    }
+    // [D-947] x86 bariyeri artık satır içi asm (intrinsic declare'i gereksiz).
     değişken vw: Dizi<tam32> = [2, 4, 8, 16];
     değişken ie: Dizi<metin> = ["i8", "i16", "i32", "i64"];
     değişken fe: Dizi<metin> = ["float", "double"];
@@ -6310,6 +6310,13 @@ işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
         // [D-767] C16-001: dönüş işareti ÇÖZÜLMÜŞ adla aranır (çağrı yeriyle aynı).
         eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") == yanlış { ver fn_risz_bul(p, cagri_hedef_coz(p, h)); }
         değişken fad: metin = dizi_al(p.a_deg, h);
+        // [D-945] C36-005: `ifşa(v)` ve `sabitsüre_olustur(x)` değeri olduğu gibi geçirir (C: sarmalayıcı tip soyulur,
+        // D-446) → işaretsizlik ARGÜMANDAN akar. Yoksa `ifşa(v) olarak tam32` (v: sabitsüre<dtam8>) sext ediyordu:
+        // 133 → -123, sessiz yanlış değer (C zext).
+        eğer (metin_esit(fad, "ifşa") veya metin_esit(fad, "sabitsüre_olustur")) ve (fn_var_mi(p, fn_coz(p, fad)) == yanlış)
+          ve (dizi_al(p.a_cs, idx) >= 2) {
+            ver ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
+        }
         // C004: dizi_al(xs, i), xs[i] ile aynı dar eleman işaretini taşır.
         // C llvm.c dar okuma sonucunda bu bilgiyi eleman tipinden alır.
         // Kullanıcı işlevinin dönüş işareti kendi imzasından gelmeye devam eder.
@@ -15411,7 +15418,10 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
 // T021: eğer/iken koşulu mantıksal olmalı. eger_idx konumunda. ("?"→atla)
 işlev t021_kontrol(p: &değişken Ayr, eger_idx: tam32, kosul_idx: tam32) -> tam32 {
     // D-367: `sabitsüre<T>` koşulu mantıksal DEĞİLDİR → T021 (C sırası: CT001'den ÖNCE).
-    eğer sabitsure_ifade_mi(p, kosul_idx) { ver sekil_hata(p, eger_idx, "T021"); }
+    eğer sabitsure_ifade_mi(p, kosul_idx) {
+        eğer sabitsure_mantiksal_mi(p, kosul_idx) { ver 0; }   // [D-946] iç tip mantıksal → yalnız CT001
+        ver sekil_hata(p, eger_idx, "T021");
+    }
     değişken kt: metin = ifade_tip(p, kosul_idx, "mantıksal");
     eğer (metin_esit(kt, "?") == yanlış) ve (metin_esit(kt, "mantıksal") == yanlış) {
         dizi_ekle(p.th_kod, "T021");
@@ -15825,6 +15835,21 @@ işlev bag_dizi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
 // Bu yüzden `var_tip`in yerleşik disiplini uygulanır: ad BİRDEN FAZLA FARKLI
 // tip düğümüne bağlıysa BELİRSİZ → -1 (muafiyet yok). Tek düğüm → o düğüm.
 // Belirsizlikte muhafazakâr taraf T014'ü KORUMAKTIR.
+// [D-948] İki tip düğümü yapısal olarak aynı mı (düğüm adı, değeri ve çocukları özyinelemeli)? -1 yalnız -1'e eşit.
+işlev tn_yapisal_esit(p: &değişken Ayr, a: tam32, b: tam32) -> mantıksal {
+    eğer a == b { ver doğru; }
+    eğer (a < 0) veya (b < 0) { ver yanlış; }
+    eğer metin_esit(dizi_al(p.a_ad, a), dizi_al(p.a_ad, b)) == yanlış { ver yanlış; }
+    eğer metin_esit(dizi_al(p.a_deg, a), dizi_al(p.a_deg, b)) == yanlış { ver yanlış; }
+    değişken n: tam32 = dizi_al(p.a_cs, a);
+    eğer n != dizi_al(p.a_cs, b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer tn_yapisal_esit(p, dizi_al(p.cocuk, dizi_al(p.a_cb, a) + i), dizi_al(p.cocuk, dizi_al(p.a_cb, b) + i)) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
 işlev bag_tn(p: &değişken Ayr, ad: metin) -> tam32 {
     değişken n: tam32 = dizi_boyut(p.yerel);
     değişken i: tam32 = p.yerel_basla;
@@ -15835,7 +15860,10 @@ işlev bag_tn(p: &değişken Ayr, ad: metin) -> tam32 {
             değişken t: tam32 = dizi_al(p.yerel_tn, i);
             eğer sayi == 0 { bulunan = t; sayi = 1; }
             değilse {
-                eğer t != bulunan { ver 0 - 1; }   // farklı tip → BELİRSİZ
+                // [D-948] C36-001: aynı tipin AYRI annotasyon düğümleri (`değişken t: K` iki kardeş blokta) belirsizlik
+                // DEĞİLDİR — düğüm indeksi değil YAPI karşılaştırılır. Öncesinde gerçek bir uygulamada (dört `t: K`)
+                // `t.alan.xs = []` sahte T014 alıyordu (C OK).
+                eğer tn_yapisal_esit(p, t, bulunan) == yanlış { ver 0 - 1; }   // farklı tip → BELİRSİZ
             }
         }
         i = i + 1;
@@ -16065,11 +16093,39 @@ işlev sabitsure_ifade_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
     eğer metin_esit(a, "TANIMLAYICI") { ver bag_sabitsure_mi(p, dizi_al(p.a_deg, idx)); }
     eğer metin_esit(a, "IKILI") {
         değişken op: metin = dizi_al(p.a_deg, idx);
-        eğer (aritmetik_mi(op) veya bit_op_mi(op)) == yanlış { ver yanlış; }
+        // [D-946] C36-007: karşılaştırma ve `ve`/`veya` da yayar (C taint_yay: OP_ESIT.., OP_KUCUK.., OP_VE/VEYA).
+        // D-367 bunları dışarıda bırakmıştı → `eğer x == y` (gizli dallanma, C CT001) ve `b: mantıksal = x == y`
+        // (C CT003) self'te sessizce geçiyor, `ifşa(x == y)` ise sahte CT007 alıyordu.
+        eğer (aritmetik_mi(op) veya bit_op_mi(op) veya karsilastirma_mi(op) veya metin_esit(op, "ve")
+              veya metin_esit(op, "veya")) == yanlış { ver yanlış; }
         eğer dizi_al(p.a_cs, idx) < 2 { ver yanlış; }
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         ver sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb))
           veya sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb + 1));
+    }
+    // [D-946] tekli işleç (değil / neg / ~) işlenenin gizliliğini korur (C `değil (x == y)` → CT003).
+    eğer metin_esit(a, "TEKLI") {
+        değişken uop: metin = dizi_al(p.a_deg, idx);
+        eğer (metin_esit(uop, "degil") veya metin_esit(uop, "neg") veya metin_esit(uop, "~")) ve (dizi_al(p.a_cs, idx) >= 1) {
+            ver sabitsure_ifade_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+        }
+    }
+    ver yanlış;
+}
+// [D-946] Gizli ifadenin İÇ tipi mantıksal mı? (C T021 yalnız iç tip mantıksal DEĞİLSE: `eğer x == y` → yalnız CT001.)
+işlev sabitsure_mantiksal_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
+    değişken a: metin = dizi_al(p.a_ad, idx);
+    eğer metin_esit(a, "IKILI") {
+        değişken op: metin = dizi_al(p.a_deg, idx);
+        ver karsilastirma_mi(op) veya metin_esit(op, "ve") veya metin_esit(op, "veya");
+    }
+    eğer metin_esit(a, "TEKLI") { ver metin_esit(dizi_al(p.a_deg, idx), "degil"); }
+    eğer metin_esit(a, "TANIMLAYICI") {
+        değişken tn: tam32 = bag_tn(p, dizi_al(p.a_deg, idx));
+        eğer (tn >= 0) ve metin_esit(dizi_al(p.a_ad, tn), "TIP_SABITSURE") ve (dizi_al(p.a_cs, tn) >= 1) {
+            değişken ic: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, tn));
+            ver metin_esit(dizi_al(p.a_ad, ic), "TIP_BASIT") ve metin_esit(dizi_al(p.a_deg, ic), "mantıksal");
+        }
     }
     ver yanlış;
 }
@@ -18865,6 +18921,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         // desenlerinde tüketilmiyordu ve düzgün AÇILAN bağlama L001 alıyordu.
         // Kol başına tüketmek ikinci kolda sahte L002 verirdi.
         eğer ec > 0 { lin_tuket_dugum(p, dizi_al(p.cocuk, eb)); }
+        // [D-946] CT001: gizli skrutini üzerinde kol seçimi = dallanma yan kanalı (C SABITSURE_MATCH; skrutini
+        // tüketiminden SONRA, kollardan ÖNCE). Self eskiden hiç sormuyordu.
+        eğer (ec > 0) ve sabitsure_ifade_mi(p, dizi_al(p.cocuk, eb)) { sekil_hata(p, idx, "CT001"); }
         değişken en0: tam32 = lin_dilim_n(p);
         değişken eb0: tam32 = lin_snap_it(p);
         değişken kol_n: tam32 = ec - 1;

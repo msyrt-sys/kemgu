@@ -75,8 +75,8 @@ for f in $(grep -rl "sabitsüre_olustur\|ifşa(" --include=*.kem test stdlib kü
     # Ölçüldü: intrinsic declare'leri eklenince (IR'ın kendi kendine yeterli
     # olması için ŞART) çıplak ad araması x86 tarafını +1 şişirdi ve kapı
     # 13/13 → 6/13 düştü — kusur kodda değil, ÖLÇÜMDEYDİ.
-    cn=$(printf '%s' "$c_ir" | grep -c "call void @llvm.x86.sse2.lfence")
-    sn=$(printf '%s' "$s_ir" | grep -c "call void @llvm.x86.sse2.lfence")
+    cn=$(printf '%s' "$c_ir" | grep -c 'asm sideeffect "lfence"')
+    sn=$(printf '%s' "$s_ir" | grep -c 'asm sideeffect "lfence"')
 
     if [ "$cn" -ne "$sn" ]; then
         echo "  🔴 $b — x86 bariyer sayısı: C=$cn ≠ KEMGU=$sn"
@@ -96,8 +96,8 @@ for f in $(grep -rl "sabitsüre_olustur\|ifşa(" --include=*.kem test stdlib kü
     s_arm=$("$CODEGEN" --llvm --mimari arm64 "$f" 2>/dev/null)
     ca=$(printf '%s' "$c_arm" | grep -c "csdb")
     sa=$(printf '%s' "$s_arm" | grep -c "csdb")
-    ca_lf=$(printf '%s' "$c_arm" | grep -c "llvm.x86.sse2.lfence")
-    sa_lf=$(printf '%s' "$s_arm" | grep -c "llvm.x86.sse2.lfence")
+    ca_lf=$(printf '%s' "$c_arm" | grep -c "lfence")
+    sa_lf=$(printf '%s' "$s_arm" | grep -c "lfence")
 
     if [ "$ca" -ne "$sa" ]; then
         echo "  🔴 $b — ARM64 bariyer sayısı: C=$ca ≠ KEMGU=$sa"
@@ -114,5 +114,31 @@ for f in $(grep -rl "sabitsüre_olustur\|ifşa(" --include=*.kem test stdlib kü
     fi
     pass=$((pass+1))
 done
+# [D-947] C36-004: x86 bariyeri çekirdek bayraklarıyla (`-mgeneral-regs-only`, SSE yok) DERLENEBİLMELİ. Eski
+# `llvm.x86.sse2.lfence` intrinsic'i burada "Cannot select" ile düşüyordu (ölçüldü, Clang 18); satır içi asm geçer.
+# İki derleyicinin IR'ı nesneye derlenir ve nesnede bariyer sayısı IR'dakiyle aynı olmalı (asm düşmemeli).
+GF=test/cg_korpus/cg_sabitsure.kem
+gtmp=$(mktemp -d build/ct_bariyer_gro.XXXXXX)
+for derl in "$KEMGU" "$CODEGEN"; do
+    ad=$(basename "$derl")
+    if ! "$derl" --llvm --mimari x86_64-none "$GF" > "$gtmp/$ad.ll" 2>/dev/null; then
+        echo "  🔴 $ad — $GF x86_64-none IR üretilemedi"; fail=$((fail+1)); continue
+    fi
+    if ! clang -target x86_64-unknown-none -ffreestanding -nostdlib -mgeneral-regs-only -O2 -x ir "$gtmp/$ad.ll" \
+            -c -o "$gtmp/$ad.o" 2> "$gtmp/$ad.err"; then
+        echo "  🔴 $ad — x86 bariyeri -mgeneral-regs-only ile derlenemedi: $(grep -m1 -i 'error' "$gtmp/$ad.err")"
+        fail=$((fail+1)); continue
+    fi
+    ir_n=$(grep -c 'asm sideeffect "lfence"' "$gtmp/$ad.ll")
+    if ! command -v llvm-objdump >/dev/null 2>&1; then
+        echo "    ⚠ $ad: llvm-objdump YOK — derleme doğrulandı, nesne bariyer sayımı ATLANDI"; continue
+    fi
+    obj_n=$(llvm-objdump -d "$gtmp/$ad.o" | grep -c 'lfence')
+    if [ "$ir_n" -eq 0 ] || [ "$obj_n" -lt "$ir_n" ]; then
+        echo "  🔴 $ad — çekirdek bayraklı nesnede bariyer eksik (IR=$ir_n nesne=$obj_n)"; fail=$((fail+1)); continue
+    fi
+    echo "    $ad: -mgeneral-regs-only ile derlendi, bariyer IR=$ir_n nesne=$obj_n"
+done
+rm -rf "$gtmp"
 echo "=== sabit-süre bariyer paritesi: $pass/$((pass+fail)) dosya ($atla atlandı) ==="
 [ "$fail" -eq 0 ]
