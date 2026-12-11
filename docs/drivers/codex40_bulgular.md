@@ -61,6 +61,10 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
   tamamlandı. İlk başarısız denetim örnekleme sırasıydı.
 - `calistir_bm_x86_msi` KVM'de QMP kesme istatistiklerinde
   `kvm-ioapic` başlığını aldı. Kâhin `ioapic` başlığını bekliyordu.
+- `calistir_bm_x86_tcp_kayip` ilk tek kapı tekrarında WSL2 üzerinde
+  KVM ile 65,001 sn, TCG ile 65,028 sn ilerleme görmedi. Hızlandırıcı
+  seçimi iki koşumun QEMU kayıtlarında doğrulandı. Tabanında kırmızı
+  görülen kapı grupları WSL2'den Spark'a yönlendirilir.
 
 ## Bölüm 3 yerel kontrolü
 

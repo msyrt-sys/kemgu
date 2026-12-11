@@ -24,6 +24,18 @@ from kabul import havuz_ortami
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
 ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
+# Dalga 40: bu kapılar Spark'ta geçti, WSL2 tabanında aktarım, canlı örnekleme
+# veya QMP IOAPIC başlığı kâhinlerinde düştü. Şemsiye ve yaprakları birlikte kalır.
+WSL_YEREL_KAPILAR = {
+    "calistir_bm_x86_ag_parca",
+    "calistir_bm_x86_ag_saglamlik",
+    "calistir_bm_x86_msi",
+    "calistir_bm_x86_smp_saglamlik",
+    "calistir_bm_x86_smp_surec_hesap",
+    "calistir_bm_x86_tcp_kayip",
+    "calistir_bm_x86_tcp_secenek",
+    "calistir_bm_x86_tcp_verim",
+}
 
 
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
@@ -111,8 +123,10 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
         gereken = max((bellek.get(k, 0) for k in kapsam), default=0)
         if any(siniflar[k] != "x86-qemu" and k not in izinli_arm for k in kapsam):
             return [0]
+        wsl_uyumlu = not kapsam.intersection(WSL_YEREL_KAPILAR)
         uzak = [i for i, bilgi in enumerate(kaynaklar[1:], 1)
-                if gereken <= bilgi["konuk_havuzu_mib"]]
+                if gereken <= bilgi["konuk_havuzu_mib"]
+                and (wsl_uyumlu or not bilgi.get("wsl"))]
         return uzak if uzak and kapsam & izinli_arm else [0, *uzak]
 
     agirlikli = [(kokler, agirlik(kapsam), uygunluk(kapsam)) for kokler, kapsam in gruplar]

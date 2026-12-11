@@ -6,7 +6,10 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
-from takim import KOK, Parca, dogrula, gecmis_sureleri, koordinasyon, lpt_yerlesim, planla, tarifleri_oku
+from takim import (
+    KOK, WSL_YEREL_KAPILAR, Parca, dogrula, gecmis_sureleri, koordinasyon,
+    lpt_yerlesim, planla, tarifleri_oku,
+)
 from make_tarifleri import Tarif
 
 YEREL = {"is": 10}
@@ -40,6 +43,15 @@ class TakimTest(unittest.TestCase):
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertIn("calistir_x86_pc_genis", yerel.kapsam)
         self.assertIn("calistir_bm_x86_ag_iki", yerel.kapsam)
+        self.assertTrue(uzak.kapsam)
+
+    def test_wsl_tabaninda_kirmizi_gruplar_sparkta_kalir(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}])
+        self.assertEqual(yerel.kapsam | uzak.kapsam, siniflar.keys())
+        self.assertFalse(yerel.kapsam & uzak.kapsam)
+        self.assertTrue(WSL_YEREL_KAPILAR <= yerel.kapsam)
         self.assertTrue(uzak.kapsam)
 
     def test_gercek_kapi_agaci(self):

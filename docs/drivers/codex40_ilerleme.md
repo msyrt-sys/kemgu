@@ -70,3 +70,8 @@ kapı `calistir_bm_x86_ekran_fare` 7 dk 7 sn.
 `calistir_bm_x86_tcp_kayip` için KVM ve TCG ile üçer tek kapı
 tekrarı başladı. Bölünmüş ara tam takım bu tekrarların ardından gelecek.
 Komutlar ve sonuçlar `build/codex40-ara3/` altında tutuluyor.
+
+İlk KVM ve TCG tekrarında aynı TCP canlılık tanısı alındı. WSL2
+tabanında kırmızı görülen sekiz kapı grubu Spark'a atandı. Gerçek
+kaynak ölçümü ve yeşil yerel geçmişle yeni plan 193 Spark ve 59 koşucu
+kapısı içeriyor. WSL2 süzgecini kaldıran mutasyon yerleşim kapısını kırdı.

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import platform
 
 MIB = 2**20
 
@@ -47,4 +48,5 @@ def konak(proc=Path("/proc"), fs=Path("/sys/fs/cgroup")):
 
 if __name__ == "__main__":
     cpu, bellek = konak()
-    print(json.dumps({"cpu": cpu, "kullanilabilir_mib": bellek}))
+    print(json.dumps({"cpu": cpu, "kullanilabilir_mib": bellek,
+                      "wsl": "microsoft" in platform.release().casefold()}))

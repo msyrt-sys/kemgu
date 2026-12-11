@@ -164,6 +164,7 @@ def uzak_kaynaklari(tasima):
         cpu, mib = konak()
         is_sayisi = min(cpu, tasima.en_cok)
         mib //= tasima.bolen
+        wsl = False
     else:
         olcum = KAYNAK_OLCUMU.read_text(encoding="utf-8")
         sonuc = tasima.kos(["python3", "-c", olcum], capture_output=True, timeout=KISA_SURE)
@@ -173,8 +174,9 @@ def uzak_kaynaklari(tasima):
         if type(cpu) is not int or type(mib) is not int or cpu < 1 or mib < 0:
             raise ValueError("koşucu geçersiz kaynak ölçümü döndürdü")
         is_sayisi = cpu
+        wsl = bilgi["wsl"] is True
     return {"cpu": cpu, "kullanilabilir_mib": mib, "is": is_sayisi,
-            "konuk_havuzu_mib": kapasite(mib, is_sayisi)}
+            "konuk_havuzu_mib": kapasite(mib, is_sayisi), "wsl": wsl}
 
 
 @contextmanager
