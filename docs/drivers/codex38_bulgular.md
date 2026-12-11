@@ -23,3 +23,12 @@ kapsamın parçasıdır. Qtest CPU yürütmez. x86 `max` CPU özellik matrisi TC
   ARM asal sayımında KVM dört süreç hızlanma eşiği 1,50.
 - USB çıkar/tak sınırları ve TCP kayıp duraklaması G56/G50 kapsamında ayrıca
   ele alınır. x86 KVM ölçümü alınana dek mevcut eşikler iki kipte geçerlidir.
+
+## C38-004 — Ortak kilit ve kaynak haritasında yanlış alarm
+
+İlk ara koşumda paylaşım denetimi tek kilit dosyasını iki ayrı tariften
+görünce çakışma bildirdi. İki hedef artık aynı kilit tarifini kullanıyor.
+Python arama yolu da kâhin fikstürlerinin girdi dizini olarak taranıyordu.
+Yol bileşenleri ayrı verilince kaynak haritası tabanla eşleşti.
+Üç hedefli denetim geçti. Sahte alt make çağrısı iki kipte de ortak kilidin
+elde tutulduğunu doğruladı.

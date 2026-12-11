@@ -5162,15 +5162,22 @@ SHELL := $(abspath test/zaman_kabuk.sh)
 export KEMGU_ZAMAN_DOSYASI := $(abspath $(ZAMAN_KAYDI))
 endif
 .PHONY: test_tumu_olcum _test_tumu_olcum calistir_kapi_butcesi calistir_disk_denetimi
-test_tumu_olcum: | $(BUILD)
-	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_olcum
+test_tumu_olcum: takim_kilidi_olcum
 
 KOSUCU ?= yerel
 KOSUCU_YEREL_IS ?= 10
-.PHONY: test_tumu_bolunmus
+.PHONY: test_tumu_bolunmus _test_tumu_bolunmus takim_kilidi_zorla
 test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
-test_tumu_bolunmus: | $(BUILD)
-	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock python3 tools/kosucu/takim.py --is "$(KOSUCU_YEREL_IS)"
+test_tumu_bolunmus: takim_kilidi_bolunmus
+
+# Her iki kip aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.
+takim_kilidi_%: takim_kilidi_zorla | $(BUILD)
+	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_$*
+
+takim_kilidi_zorla:
+
+_test_tumu_bolunmus:
+	+@python3 tools/kosucu/takim.py --is "$(KOSUCU_YEREL_IS)"
 
 # Aynı çalışma ağacında yayımlanan zaman.tsv, disk tabanı ve rapor bir takıma aittir.
 _test_tumu_olcum: | $(BUILD)
