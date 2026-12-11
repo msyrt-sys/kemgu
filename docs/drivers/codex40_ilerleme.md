@@ -45,15 +45,23 @@
 - Mutasyon: uzak konak bellek süzgeci çıkarıldığında 12.288 MiB'lik
   kapı 8.701 MiB havuza atandı ve yerleşim testi kırmızıya düştü.
 - Spark'ta 24 temsilî kapı ile `-j10`, `-j14` ve `-j18` üç döner sırada
-  ölçülüyor. ARM SMP, ARM zaman oranı ve x86 açılış süresi kâhinleri
+  ölçüldü. ARM SMP, ARM zaman oranı ve x86 açılış süresi kâhinleri
   matrise dahil. Kayıtlar `build/codex40-is-matrisi/` altında.
-- İlk sırada üç örnek de geçti. Duvar süreleri sırasıyla 52,19, 96,91 ve
-  989,03 sn. Son örnekte Spark'ta başka bir tam takım başladı ve ARM SMP
-  sessiz yeniden ölçüm bekledi.
+- Dokuz denemenin tamamı geçti. En düşük medyanı veren `-j10` seçildi.
+
+| Spark işleri | Tekrarlar (sn) | Medyan (sn) |
+| --- | --- | ---: |
+| 10 | 52,19 / 130,63 / 93,41 | 93,41 |
+| 14 | 96,91 / 97,30 / 1.246,33 | 97,30 |
+| 18 | 989,03 / 1.291,95 / 103,76 | 989,03 |
+
+Yavaş örneklerde eşzamanlı tam takım sırasında ARM SMP sessiz yeniden
+ölçüm bekledi. Bu tablo 24 hedeflik matrise aittir.
 
 ### Ara tam takım 3
 
-`cb1f9b6b` kaynaklı ayrı test ağacında iki zorunlu koşum sırada.
-Yerel koşum iş sayısı matrisi bitince, bölünmüş koşum ayrıca ilk
-tabanın x86 koşucusu boşalınca başlatılacak. Komutlar ve sonuçlar
+`cb1f9b6b` kaynaklı ayrı test ağacında yerel tam takım başladı.
+İlk bölünmüş taban x86 koşucuyu boşalttığında `calistir_bm_x86_tcp_kayip`
+KVM ve TCG ile tek başına üçer kez çalışacak. Bölünmüş ara tam
+takım bunun ardından başlayacak. Komutlar ve sonuçlar
 `build/codex40-ara3/` altında tutuluyor.

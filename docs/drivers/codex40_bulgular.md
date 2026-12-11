@@ -46,6 +46,11 @@ tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
 - İlk bölünmüş koşumda Spark tarafı 5 dk 47 sn'de rc=0 ile bitti.
   Bu aralıktaki CPU doluluğu %58,3. x86 koşucu ilk 36 dk 12 sn'de
   10 kapıyı tamamladı. Bu kısmi aralıktaki CPU doluluğu %10,5.
+- Aynı koşumda `calistir_bm_x86_tcp_kayip`, KVM'de C ve self-host
+  turlarında 65 saniyelik ilerleme sınırına takıldı. Konuktan alınan
+  veri ve konuğa gelen onay sayaçları sıfırdı. İki PCAP da bir SYN,
+  bir SYN-ACK ve 16 PSH+ACK kaydı içeriyor. İlk Spark tabanında kapı
+  202,86 sn'de geçti. KVM ve TCG için ayrı tek kapı ölçümleri gerekiyor.
 
 ## Bellek kabulü
 
