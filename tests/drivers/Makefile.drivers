@@ -1170,7 +1170,8 @@ calistir_dalga37_ssh_arm:
 
 _calistir_dalga37_ssh_arm: calistir_kem_os_arm build/codegen$(EXE)
 	@for d in kemgu codegen; do \
-	  python3 -B tests/drivers/ag/dalga37_arm_qemu.py build/dalga37/arm-$$d build/$$d || exit $$?; \
+	  python3 -B tests/drivers/ag/dalga37_arm_qemu.py build/dalga37/arm-$$d build/$$d && \
+	  python3 -B tests/drivers/ag/dalga37_arm_pty_qemu.py build/dalga37/arm-pty-$$d build/$$d || exit $$?; \
 	done
 
 .PHONY: calistir_dalga37_sftp_olcum _calistir_dalga37_sftp_olcum
@@ -1199,4 +1200,22 @@ calistir_dalga37_yon:
 _calistir_dalga37_yon: $(X86_KAHIN_ON) $(RT)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga37_yon_qemu.py build/dalga37/yon-$$d build/$$d || exit $$?; \
+	done
+
+.PHONY: calistir_dalga37_p256 _calistir_dalga37_p256 calistir_dalga37_p256_vektor
+test-drivers: calistir_dalga37_p256_vektor
+
+calistir_dalga37_p256_vektor:
+	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga37_p256_vektor.py build/$$d || exit $$?; \
+	done
+
+calistir_dalga37_p256:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_p256
+
+_calistir_dalga37_p256: $(X86_KAHIN_ON) $(RT) calistir_kem_os_arm
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga37_p256_qemu.py build/dalga37/p256-x86-$$d build/$$d && \
+	  python3 -B tests/drivers/ag/dalga37_arm_qemu.py build/dalga37/p256-arm-$$d build/$$d --p256 || exit $$?; \
 	done

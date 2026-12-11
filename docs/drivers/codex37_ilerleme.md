@@ -136,3 +136,10 @@
 
 - `ssh -L yerel_port:uzak_ad:uzak_port`, 127.0.0.1'de tek TCP bağlantısı kabul eder. SSH `direct-tcpip` kanalı iki yönde veri ve EOF iletir.
 - C ve öz x86 konuklarında 48 KiB yük, ters çevrilen dönüş verisinin özeti ve yanlış hedef port reddi ölçüldü. QEMU ağ kartına yönlendirilen konak bağlantısı yerel sokete ulaşmadı. İstek portunu bir artıran mutasyon iki derleyicide kırmızı verdi.
+
+## Ek 3. P-256 ve ECDSA sunucu anahtarı
+
+- SSH, P-256 anahtar değişimini ve ECDSA P-256 sunucu anahtarını da anlaşabilir. Özel skalerler `sabitsüre` uzuvlarında taşınır. Mevcut Ed25519 kullanıcı anahtarı biçimi kullanılır.
+- Bağımsız OpenSSL tabanlı vektörler ve yalnız P-256 sunan yerel OpenSSH kâhini C ve öz derleyicilerde geçti. x86 kâhini ECDSA parmak izi, tek satırlık `known_hosts` kaydı, tekrar bağlantı ve kullanıcı anahtarını doğruladı. ARM kâhini şifreli hizmet isteğini ve yanlış pini sınadı.
+- Modüler skaler seçim mutasyonu iki vektör koşumunda düştü. ECDSA doğrulamasındaki özet bitini değiştiren mutasyon iki x86 konukta imza reddi verdi.
+- ARM64 QEMU test imajında ayrıca Ed25519 kullanıcı kimliği, OpenSSH PTY, 160×50 → 80×24 boyut bildirimi ve UTF-8 tuşlar iki derleyicide geçti. PTY sütunundaki bir hücrelik mutasyon iki koşumda yakalandı. Üretim ARM kabuğu ve masaüstü için C37-004 geçerli.

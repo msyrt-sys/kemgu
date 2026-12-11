@@ -8,6 +8,7 @@ genel sabit SSH_HATA_SIFRE: metin = "SSH şifreleme algoritmaları uyuşmuyor. O
 genel sabit SSH_HATA_KONAK: metin = "UYARI: SSH SUNUCU ANAHTARI DEĞİŞTİ. BAĞLANTI REDDEDİLDİ.";
 genel yapı SshSira { genel gelen: tam64; genel giden: tam64; }
 genel yapı SshKip { genel gelen: tam32; genel giden: tam32; genel tahmini_atla: mantıksal; }
+genel yapı SshAnlasma { genel kip: SshKip; genel kex_p256: mantıksal; genel konak_p256: mantıksal; }
 genel yapı SshOkuyucu { genel b: Dizi<dtam8>; genel konum: tam32; }
 
 genel işlev ssh_sira_ilerlet(sira: tam64) -> tam64 {
@@ -118,15 +119,23 @@ işlev ssh_liste(b: Dizi<dtam8>, ad: metin) -> mantıksal {
     ver es;
 }
 
-genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>, sifre: metin, mac: metin) -> Dizi<dtam8> {
+işlev ssh_kexinit_liste(cerez: Dizi<dtam8>,sifre: metin,mac: metin,kex: metin,konak: metin) -> Dizi<dtam8> {
     eğer dizi_boyut(cerez)!=16 { değişken bos: Dizi<dtam8> = []; ver bos; }
     değişken b: Dizi<dtam8> = [20 olarak dtam8];
     için x: cerez { dizi_ekle(b,x); }
-    için ad: ["curve25519-sha256,curve25519-sha256@libssh.org","ssh-ed25519",sifre,sifre,mac,mac,"none","none","",""] {
+    değişken adlar: Dizi<metin> =[kex,konak,sifre,sifre,mac,mac,"none","none","",""];
+    için ad: adlar {
         ssh_dize_ekle(b,ssh_metin(ad));
     }
     dizi_ekle(b,0 olarak dtam8); ssh_dort(b,0);
     ver b;
+}
+genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>,sifre: metin,mac: metin) -> Dizi<dtam8> {
+    ver ssh_kexinit_liste(cerez,sifre,mac,"curve25519-sha256,curve25519-sha256@libssh.org","ssh-ed25519");
+}
+genel işlev ssh_kexinit_genis(cerez: Dizi<dtam8>,sifre: metin,mac: metin) -> Dizi<dtam8> {
+    ver ssh_kexinit_liste(cerez,sifre,mac,"curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256",
+        "ssh-ed25519,ecdsa-sha2-nistp256");
 }
 genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
     ver ssh_kexinit_kip(cerez,"aes128-ctr","hmac-sha2-256");
@@ -157,7 +166,7 @@ işlev ssh_liste_gecerli(b: Dizi<dtam8>, bos_olabilir: mantıksal) -> mantıksal
     ver onceki!=44;
 }
 
-genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) -> sonuç<SshKip,metin> {
+genel işlev ssh_kex_sec_genis(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal, p256: mantıksal) -> sonuç<SshAnlasma,metin> {
     eğer dizi_boyut(b)<62 veya oku_u8(b,0)!=20 { ver hata("SSH KEXINIT eksik veya hatalı"); }
     değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
     değişken listeler: Dizi<Dizi<dtam8>> =dizi_olustur(10);
@@ -175,7 +184,12 @@ genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) ->
     }
     değişken kex: metin="curve25519-sha256";
     eğer değil ssh_liste(listeler[0],kex) { kex="curve25519-sha256@libssh.org"; }
-    eğer değil ssh_liste(listeler[0],kex) veya değil ssh_liste(listeler[1],"ssh-ed25519")
+    değişken konak: metin="ssh-ed25519";
+    değişken kex_p256: mantıksal=p256 ve değil ssh_liste(listeler[0],kex);
+    eğer kex_p256 { kex="ecdh-sha2-nistp256"; }
+    değişken konak_p256: mantıksal=p256 ve değil ssh_liste(listeler[1],konak);
+    eğer konak_p256 { konak="ecdsa-sha2-nistp256"; }
+    eğer değil ssh_liste(listeler[0],kex) veya değil ssh_liste(listeler[1],konak)
         veya değil ssh_liste(listeler[6],"none") veya değil ssh_liste(listeler[7],"none") {
         ver hata(SSH_HATA_ALGORITMA);
     }
@@ -183,8 +197,13 @@ genel işlev ssh_kex_sec(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal) ->
     değişken gelen: tam32=ssh_sifre_sec(listeler[3],listeler[5],chacha,aes);
     eğer gelen==0 veya giden==0 { ver hata(SSH_HATA_SIFRE); }
     değişken atla: mantıksal=oku_u8(b,s.konum)==1 ve
-        (değil ssh_ilk(listeler[0],kex) veya değil ssh_ilk(listeler[1],"ssh-ed25519"));
-    ver tamam(SshKip {gelen:gelen,giden:giden,tahmini_atla:atla});
+        (değil ssh_ilk(listeler[0],kex) veya değil ssh_ilk(listeler[1],konak));
+    değişken kip: SshKip=SshKip {gelen:gelen,giden:giden,tahmini_atla:atla};
+    ver tamam(SshAnlasma {kip:kip,kex_p256:kex_p256,konak_p256:konak_p256});
+}
+
+genel işlev ssh_kex_sec(b: Dizi<dtam8>,chacha: mantıksal,aes: mantıksal) -> sonuç<SshKip,metin> {
+    eşleş ssh_kex_sec_genis(b,chacha,aes,yanlış) { hata(e)=>{ver hata(e);} tamam(a)=>{ver tamam(a.kip);} }
 }
 
 genel işlev ssh_kex_uyumlu(b: Dizi<dtam8>) -> mantıksal {

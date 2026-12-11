@@ -1,0 +1,349 @@
+// P-256: 16 küçük uçlu 16 bit uzuv, Montgomery + Jacobian hesapları.
+yapı P256Sayi { d: Dizi<sabitsüre<tam64>>; }
+yapı P256Nokta { x: P256Sayi; y: P256Sayi; z: P256Sayi; }
+yapı P256Alan {
+    m: P256Sayi; bir: P256Sayi; r2: P256Sayi; ham_bir: P256Sayi;
+    ters_us: Dizi<tam32>; katsayi: sabitsüre<tam64>;
+    tasima: Dizi<sabitsüre<tam64>>; fark: P256Sayi;
+}
+işlev p256_ct(v: tam64) -> sabitsüre<tam64> { ver sabitsüre_olustur(v); }
+işlev p256_sayi() -> P256Sayi {
+    değişken d: Dizi<sabitsüre<tam64>> =dizi_olustur(16);
+    değişken i: tam32=0;
+    iken i<16 { dizi_ekle(d,p256_ct(0)); i=i+1; }
+    ver P256Sayi {d:d};
+}
+işlev p256_sabit(a: Dizi<tam32>) -> P256Sayi {
+    değişken r: P256Sayi=p256_sayi();
+    değişken i: tam32=0;
+    iken i<16 { r.d[i]=p256_ct(a[i] olarak tam64); i=i+1; }
+    ver r;
+}
+// OpenSSL: openssl ecparam -name prime256v1 -param_enc explicit -text -noout
+// Her m için 16 uzuv (m >> (16*i)) & 65535 ile oluşturulur.
+// R=2^256; bir=R%m, r2=R*R%m, katsayı=-m^(-1) mod 65536.
+işlev p256_alan(sira: mantıksal) -> P256Alan {
+    değişken m: P256Sayi=p256_sayi();
+    değişken bir: P256Sayi=p256_sayi();
+    değişken r2: P256Sayi=p256_sayi();
+    değişken ham_bir: P256Sayi=p256_sayi();
+    ham_bir.d[0]=p256_ct(1);
+    değişken us: Dizi<tam32> =[];
+    değişken katsayi: tam64=0;
+    eğer sira {
+        m=p256_sabit([9553,64611,51906,62393,40580,42775,64173,48358,65535,65535,65535,65535,0,0,65535,65535]);
+        bir=p256_sabit([55983,924,13629,3142,24955,22760,1362,17177,0,0,0,0,65535,65535,0,0]);
+        r2=p256_sabit([61090,48761,19605,33572,28582,18877,31132,18073,60505,11115,45625,10309,22048,62425,11668,26337]);
+        us=[9551,64611,51906,62393,40580,42775,64173,48358,65535,65535,65535,65535,0,0,65535,65535];
+        katsayi=48207;
+    } değilse {
+        m=p256_sabit([65535,65535,65535,65535,65535,65535,0,0,0,0,0,0,1,0,65535,65535]);
+        bir=p256_sabit([1,0,0,0,0,0,65535,65535,65535,65535,65535,65535,65534,65535,0,0]);
+        r2=p256_sabit([3,0,0,0,65535,65535,65531,65535,65534,65535,65535,65535,65533,65535,4,0]);
+        us=[65533,65535,65535,65535,65535,65535,0,0,0,0,0,0,1,0,65535,65535];
+        katsayi=1;
+    }
+    değişken t: Dizi<sabitsüre<tam64>> =dizi_olustur(18);
+    değişken i: tam32=0;
+    iken i<18 { dizi_ekle(t,p256_ct(0)); i=i+1; }
+    ver P256Alan {m:m,bir:bir,r2:r2,ham_bir:ham_bir,ters_us:us,katsayi:p256_ct(katsayi),tasima:t,fark:p256_sayi()};
+}
+işlev p256_sil(a: P256Sayi) {
+    değişken i: tam32=0;
+    iken i<16 { a.d[i]=p256_ct(0); i=i+1; }
+}
+işlev p256_alan_sil(f: P256Alan) {
+    p256_sil(f.fark);
+    değişken i: tam32=0;
+    iken i<18 { f.tasima[i]=p256_ct(0); i=i+1; }
+}
+işlev p256_kopya(o: P256Sayi,a: P256Sayi) {
+    değişken i: tam32=0;
+    iken i<16 { o.d[i]=a.d[i]; i=i+1; }
+}
+işlev p256_sec(o: P256Sayi,a: P256Sayi,b: P256Sayi,bit: sabitsüre<tam64>) {
+    değişken maske: sabitsüre<tam64> =p256_ct(0)-bit;
+    değişken i: tam32=0;
+    iken i<16 { o.d[i]=a.d[i]^((a.d[i]^b.d[i])&maske); i=i+1; }
+}
+işlev p256_sifir(a: P256Sayi) -> sabitsüre<tam64> {
+    değişken b: sabitsüre<tam64> =p256_ct(0);
+    için x: a.d { b=b|x; }
+    ver p256_ct(1)-(((p256_ct(0)-b)>>63)&p256_ct(1));
+}
+işlev p256_fark(o: P256Sayi,a: P256Sayi,b: P256Sayi) -> sabitsüre<tam64> {
+    değişken t: sabitsüre<tam64> =p256_ct(0);
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken v: sabitsüre<tam64> =a.d[i]-b.d[i]-t;
+        o.d[i]=v&p256_ct(65535);
+        t=(v>>63)&p256_ct(1);
+        i=i+1;
+    }
+    ver t;
+}
+işlev p256_indir(f: P256Alan,o: P256Sayi,yuksek: sabitsüre<tam64>) {
+    değişken borc: sabitsüre<tam64> =p256_fark(f.fark,o,f.m);
+    p256_sec(o,o,f.fark,yuksek|(p256_ct(1)-borc));
+}
+işlev p256_top(f: P256Alan,o: P256Sayi,a: P256Sayi,b: P256Sayi) {
+    değişken t: sabitsüre<tam64> =p256_ct(0);
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken x: sabitsüre<tam64> =a.d[i]+b.d[i]+t;
+        o.d[i]=x&p256_ct(65535);
+        t=x>>16;
+        i=i+1;
+    }
+    p256_indir(f,o,t);
+}
+işlev p256_cik(f: P256Alan,o: P256Sayi,a: P256Sayi,b: P256Sayi) {
+    değişken maske: sabitsüre<tam64> =p256_ct(0)-p256_fark(o,a,b);
+    değişken t: sabitsüre<tam64> =p256_ct(0);
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken x: sabitsüre<tam64> =o.d[i]+(f.m.d[i]&maske)+t;
+        o.d[i]=x&p256_ct(65535);
+        t=x>>16;
+        i=i+1;
+    }
+}
+işlev p256_carp_adim(t: Dizi<sabitsüre<tam64>>,a: P256Sayi,b: sabitsüre<tam64>) {
+    değişken c: sabitsüre<tam64> =p256_ct(0);
+    değişken j: tam32=0;
+    iken j<16 {
+        değişken z: sabitsüre<tam64> =t[j]+a.d[j]*b+c;
+        t[j]=z&p256_ct(65535);
+        c=z>>16;
+        j=j+1;
+    }
+    değişken yuksek: sabitsüre<tam64> =t[16]+c;
+    t[16]=yuksek&p256_ct(65535);
+    t[17]=t[17]+(yuksek>>16);
+}
+işlev p256_carp(f: P256Alan,o: P256Sayi,a: P256Sayi,b: P256Sayi) {
+    değişken t: Dizi<sabitsüre<tam64>> =f.tasima;
+    değişken i: tam32=0;
+    iken i<18 { t[i]=p256_ct(0); i=i+1; }
+    i=0;
+    iken i<16 {
+        p256_carp_adim(t,a,b.d[i]);
+        p256_carp_adim(t,f.m,(t[0]*f.katsayi)&p256_ct(65535));
+        değişken j: tam32=0;
+        iken j<17 { t[j]=t[j+1]; j=j+1; }
+        t[17]=p256_ct(0);
+        i=i+1;
+    }
+    i=0;
+    iken i<16 { o.d[i]=t[i]; i=i+1; }
+    p256_indir(f,o,t[16]);
+}
+işlev p256_ters(f: P256Alan,o: P256Sayi,a: P256Sayi) {
+    değişken r: P256Sayi=p256_sayi();
+    p256_kopya(r,f.bir);
+    değişken i: tam32=255;
+    iken i>=0 {
+        p256_carp(f,r,r,r);
+        eğer ((f.ters_us[i/16]>>(i%16))&1)!=0 { p256_carp(f,r,r,a); }
+        i=i-1;
+    }
+    p256_kopya(o,r); p256_sil(r);
+}
+işlev p256_bayt(x: sabitsüre<dtam8>) -> sabitsüre<tam64> {
+    ver ((x olarak sabitsüre<dtam64>) olarak sabitsüre<tam64>)&p256_ct(255);
+}
+işlev p256_coz(a: P256Sayi,b: Dizi<sabitsüre<dtam8>>,bas: tam32) {
+    değişken i: tam32=0;
+    iken i<16 {
+        değişken j: tam32=bas+31-2*i;
+        a.d[i]=p256_bayt(b[j])|(p256_bayt(b[j-1])<<8);
+        i=i+1;
+    }
+}
+işlev p256_ekle(b: Dizi<sabitsüre<dtam8>>,a: P256Sayi) {
+    değişken i: tam32=15;
+    iken i>=0 {
+        dizi_ekle(b,(a.d[i]>>8) olarak sabitsüre<dtam8>);
+        dizi_ekle(b,a.d[i] olarak sabitsüre<dtam8>);
+        i=i-1;
+    }
+}
+işlev p256_nokta() -> P256Nokta {
+    ver P256Nokta {x:p256_sayi(),y:p256_sayi(),z:p256_sayi()};
+}
+işlev p256_nokta_sil(a: P256Nokta) { p256_sil(a.x); p256_sil(a.y); p256_sil(a.z); }
+işlev p256_nokta_calisma() -> Dizi<P256Sayi> {
+    değişken t: Dizi<P256Sayi> =dizi_olustur(14);
+    değişken i: tam32=0;
+    iken i<14 { dizi_ekle(t,p256_sayi()); i=i+1; }
+    ver t;
+}
+// SEC 2 taban noktasının Montgomery koordinatları: Gx*R%p, Gy*R%p.
+işlev p256_taban(f: P256Alan) -> P256Nokta {
+    değişken z: P256Sayi=p256_sayi();
+    p256_kopya(z,f.bir);
+    ver P256Nokta {x:p256_sabit([5180,6313,12500,31207,46593,24557,38396,30138,9488,30562,29483,31227,21958,42295,24438,6288]),y:p256_sabit([22026,52885,21335,56818,58460,47641,47332,35658,62245,56609,34440,53992,23941,9608,65304,34161]),z:z};
+}
+işlev p256_nokta_sec(o: P256Nokta,a: P256Nokta,b: P256Nokta,bit: sabitsüre<tam64>) {
+    p256_sec(o.x,a.x,b.x,bit); p256_sec(o.y,a.y,b.y,bit); p256_sec(o.z,a.z,b.z,bit);
+}
+// a = -3 için Jacobian çiftleme. Z=0 sonsuz noktayı korur.
+işlev p256_iki(f: P256Alan,o: P256Nokta,a: P256Nokta,t: Dizi<P256Sayi>) {
+    değişken delta: P256Sayi=t[0]; değişken gama: P256Sayi=t[1];
+    değişken beta: P256Sayi=t[2]; değişken alfa: P256Sayi=t[3];
+    değişken x: P256Sayi=t[4]; değişken y: P256Sayi=t[5]; değişken z: P256Sayi=t[6];
+    p256_carp(f,delta,a.z,a.z); p256_carp(f,gama,a.y,a.y); p256_carp(f,beta,a.x,gama);
+    p256_cik(f,x,a.x,delta); p256_top(f,y,a.x,delta); p256_carp(f,alfa,x,y);
+    p256_top(f,x,alfa,alfa); p256_top(f,alfa,x,alfa);
+    p256_carp(f,x,alfa,alfa);
+    p256_top(f,y,beta,beta); p256_top(f,y,y,y);
+    p256_top(f,z,y,y); p256_cik(f,x,x,z);
+    p256_cik(f,y,y,x); p256_carp(f,y,alfa,y);
+    p256_carp(f,z,gama,gama); p256_top(f,z,z,z); p256_top(f,z,z,z); p256_top(f,z,z,z);
+    p256_cik(f,y,y,z);
+    p256_top(f,z,a.y,a.z); p256_carp(f,z,z,z); p256_cik(f,z,z,gama); p256_cik(f,z,z,delta);
+    p256_kopya(o.x,x); p256_kopya(o.y,y); p256_kopya(o.z,z);
+}
+işlev p256_nokta_top(f: P256Alan,o: P256Nokta,a: P256Nokta,b: P256Nokta,iki_a: P256Nokta,t: Dizi<P256Sayi>) {
+    değişken za: P256Sayi=t[0]; değişken zb: P256Sayi=t[1];
+    değişken ua: P256Sayi=t[2]; değişken ub: P256Sayi=t[3];
+    değişken sa: P256Sayi=t[4]; değişken sb: P256Sayi=t[5];
+    değişken h: P256Sayi=t[6]; değişken r: P256Sayi=t[7];
+    değişken hh: P256Sayi=t[8]; değişken hhh: P256Sayi=t[9];
+    değişken uhh: P256Sayi=t[10]; değişken x: P256Sayi=t[11];
+    değişken y: P256Sayi=t[12]; değişken z: P256Sayi=t[13];
+    p256_carp(f,za,a.z,a.z); p256_carp(f,zb,b.z,b.z);
+    p256_carp(f,ua,a.x,zb); p256_carp(f,ub,b.x,za);
+    p256_carp(f,sa,zb,b.z); p256_carp(f,sa,sa,a.y);
+    p256_carp(f,sb,za,a.z); p256_carp(f,sb,sb,b.y);
+    p256_cik(f,h,ub,ua); p256_cik(f,r,sb,sa);
+    p256_carp(f,hh,h,h); p256_carp(f,hhh,hh,h); p256_carp(f,uhh,ua,hh);
+    p256_carp(f,x,r,r); p256_cik(f,x,x,hhh); p256_cik(f,x,x,uhh); p256_cik(f,x,x,uhh);
+    p256_cik(f,y,uhh,x); p256_carp(f,y,r,y); p256_carp(f,z,sa,hhh); p256_cik(f,y,y,z);
+    p256_carp(f,z,a.z,b.z); p256_carp(f,z,z,h);
+    // Eşit ve sonsuz girdiler maskeyle seçilir. Ters noktalar Z=0 üretir.
+    değişken c: P256Nokta=P256Nokta {x:x,y:y,z:z};
+    p256_nokta_sec(c,c,iki_a,p256_sifir(h)&p256_sifir(r));
+    p256_nokta_sec(c,c,b,p256_sifir(a.z));
+    p256_nokta_sec(c,c,a,p256_sifir(b.z));
+    p256_kopya(o.x,x); p256_kopya(o.y,y); p256_kopya(o.z,z);
+}
+işlev p256_nokta_carp(f: P256Alan,p: P256Nokta,skaler: P256Sayi) -> P256Nokta {
+    değişken r: P256Nokta=p256_nokta();
+    değişken d: P256Nokta=p256_nokta();
+    değişken dd: P256Nokta=p256_nokta();
+    değişken toplam: P256Nokta=p256_nokta();
+    değişken t: Dizi<P256Sayi> =p256_nokta_calisma();
+    değişken i: tam32=255;
+    iken i>=0 {
+        p256_iki(f,d,r,t);
+        p256_iki(f,dd,d,t);
+        p256_nokta_top(f,toplam,d,p,dd,t);
+        değişken bit: sabitsüre<tam64> =(skaler.d[i/16]>>(i%16))&p256_ct(1);
+        p256_nokta_sec(r,d,toplam,bit);
+        i=i-1;
+    }
+    için a: t { p256_sil(a); }
+    p256_nokta_sil(d); p256_nokta_sil(dd); p256_nokta_sil(toplam);
+    ver r;
+}
+işlev p256_afin(f: P256Alan,p: P256Nokta) {
+    değişken a: P256Sayi=p256_sayi();
+    değişken b: P256Sayi=p256_sayi();
+    p256_ters(f,a,p.z);
+    p256_carp(f,b,a,a);
+    p256_carp(f,p.x,p.x,b);
+    p256_carp(f,b,b,a); p256_carp(f,p.y,p.y,b);
+    p256_carp(f,p.x,p.x,f.ham_bir); p256_carp(f,p.y,p.y,f.ham_bir);
+    p256_sil(a); p256_sil(b);
+}
+
+genel işlev p256_acik(skaler: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(skaler)!=32 { ver hata("P-256 skaler boyu"); }
+    değişken f: P256Alan=p256_alan(yanlış);
+    değişken n: P256Alan=p256_alan(doğru);
+    değişken k: P256Sayi=p256_sayi(); p256_coz(k,skaler,0);
+    değişken aralik: mantıksal=ifşa(p256_sifir(k))==0 ve ifşa(p256_fark(n.fark,k,n.m))!=0;
+    p256_alan_sil(n);
+    eğer değil aralik { p256_sil(k); ver hata("P-256 skaler aralığı"); }
+    değişken q: P256Nokta=p256_nokta_carp(f,p256_taban(f),k);
+    p256_sil(k);
+    p256_afin(f,q);
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(65);
+    dizi_ekle(b,sabitsüre_olustur(4 olarak dtam8));
+    p256_ekle(b,q.x); p256_ekle(b,q.y);
+    p256_nokta_sil(q); p256_alan_sil(f);
+    ver tamam(b);
+}
+
+işlev p256_nokta_oku(f: P256Alan,b: Dizi<sabitsüre<dtam8>>) -> sonuç<P256Nokta,metin> {
+    eğer dizi_boyut(b)!=65 veya ifşa(b[0])!=4 { ver hata("P-256 açık nokta biçimi"); }
+    değişken q: P256Nokta=p256_nokta();
+    p256_coz(q.x,b,1); p256_coz(q.y,b,33);
+    eğer ifşa(p256_fark(f.fark,q.x,f.m))==0 veya ifşa(p256_fark(f.fark,q.y,f.m))==0 {
+        ver hata("P-256 açık nokta aralığı");
+    }
+    p256_carp(f,q.x,q.x,f.r2); p256_carp(f,q.y,q.y,f.r2);
+    // Eğri: y² = x³ − 3x + b.
+    değişken x: P256Sayi=p256_sayi();
+    değişken y: P256Sayi=p256_sayi();
+    değişken tx: P256Sayi=p256_sayi();
+    p256_carp(f,x,q.x,q.x); p256_carp(f,x,x,q.x);
+    p256_top(f,tx,q.x,q.x); p256_top(f,tx,tx,q.x); p256_cik(f,x,x,tx);
+    p256_top(f,x,x,p256_sabit([48607,10692,57186,55452,12432,30852,1485,44272,11990,63265,8363,58786,18484,1159,1565,56368]));
+    p256_carp(f,y,q.y,q.y);
+    p256_cik(f,x,x,y);
+    eğer ifşa(p256_sifir(x))==0 { ver hata("P-256 nokta eğri dışında"); }
+    p256_kopya(q.z,f.bir);
+    ver tamam(q);
+}
+
+genel işlev p256_ortak(skaler: Dizi<sabitsüre<dtam8>>,acik: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(skaler)!=32 { ver hata("P-256 skaler boyu"); }
+    değişken f: P256Alan=p256_alan(yanlış);
+    değişken n: P256Alan=p256_alan(doğru);
+    değişken p: P256Nokta=p256_nokta();
+    eşleş p256_nokta_oku(f,acik) { hata(e)=>{ver hata(e);} tamam(v)=>{p=v;} }
+    değişken k: P256Sayi=p256_sayi(); p256_coz(k,skaler,0);
+    değişken aralik: mantıksal=ifşa(p256_sifir(k))==0 ve ifşa(p256_fark(n.fark,k,n.m))!=0;
+    p256_alan_sil(n);
+    eğer değil aralik { p256_sil(k); ver hata("P-256 skaler aralığı"); }
+    değişken q: P256Nokta=p256_nokta_carp(f,p,k);
+    p256_sil(k);
+    eğer ifşa(p256_sifir(q.z))!=0 {
+        p256_nokta_sil(q); p256_alan_sil(f); ver hata("P-256 ortak nokta sonsuz");
+    }
+    p256_afin(f,q);
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
+    p256_ekle(b,q.x);
+    p256_nokta_sil(q); p256_alan_sil(f);
+    ver tamam(b);
+}
+
+genel işlev p256_dogrula(acik: Dizi<sabitsüre<dtam8>>,ozet: Dizi<sabitsüre<dtam8>>,
+        r_bayt: Dizi<sabitsüre<dtam8>>,s_bayt: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer dizi_boyut(ozet)!=32 veya dizi_boyut(r_bayt)!=32 veya dizi_boyut(s_bayt)!=32 { ver yanlış; }
+    değişken f: P256Alan=p256_alan(yanlış);
+    değişken n: P256Alan=p256_alan(doğru);
+    değişken p: P256Nokta=p256_nokta();
+    eşleş p256_nokta_oku(f,acik) { hata(e)=>{ver yanlış;} tamam(v)=>{p=v;} }
+    değişken r: P256Sayi=p256_sayi(); değişken s: P256Sayi=p256_sayi();
+    p256_coz(r,r_bayt,0); p256_coz(s,s_bayt,0);
+    eğer ifşa(p256_sifir(r))!=0 veya ifşa(p256_fark(n.fark,r,n.m))==0
+        veya ifşa(p256_sifir(s))!=0 veya ifşa(p256_fark(n.fark,s,n.m))==0 { ver yanlış; }
+    değişken e: P256Sayi=p256_sayi(); p256_coz(e,ozet,0); p256_indir(n,e,p256_ct(0));
+    p256_carp(n,s,s,n.r2); p256_ters(n,s,s);
+    değişken u: P256Sayi=p256_sayi(); değişken v: P256Sayi=p256_sayi();
+    p256_carp(n,u,e,n.r2); p256_carp(n,u,u,s); p256_carp(n,u,u,n.ham_bir);
+    p256_carp(n,v,r,n.r2); p256_carp(n,v,v,s); p256_carp(n,v,v,n.ham_bir);
+    değişken a: P256Nokta=p256_nokta_carp(f,p256_taban(f),u);
+    değişken b: P256Nokta=p256_nokta_carp(f,p,v);
+    değişken iki: P256Nokta=p256_nokta();
+    değişken t: Dizi<P256Sayi> =p256_nokta_calisma();
+    p256_iki(f,iki,a,t);
+    p256_nokta_top(f,a,a,b,iki,t);
+    eğer ifşa(p256_sifir(a.z))!=0 { ver yanlış; }
+    p256_afin(f,a); p256_indir(n,a.x,p256_ct(0));
+    p256_cik(n,a.x,a.x,r);
+    ver ifşa(p256_sifir(a.x))!=0;
+}

@@ -624,6 +624,10 @@ ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin
 | Ortak algoritma bulunamadı | 4 |
 | Sunucu SSH-2 desteklemiyor | 5 |
 
+SSH, ilk tercih olarak Curve25519 ve Ed25519 sunar. P-256 kullanan
+sunucularla `ecdh-sha2-nistp256` ve `ecdsa-sha2-nistp256` de anlaşılabilir.
+İstemci kullanıcı anahtarı için Ed25519 kullanır.
+
 `--yeniden` etkileşimli bağlantı koparsa aynı hedefe bir kez yeniden
 bağlanır ve sunucu anahtarını yeniden doğrular. `-i` kullanıldığında
 özel anahtar tohumu bu SSH sürecinin belleğinde tutulur ve süreç

@@ -17,14 +17,15 @@ from psf_kahin import font_yukle, glif_ciz, screendump
 from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
 from dalga36_terminal_kahin import satiri_bul
 
-def uret(yol):
-    subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',yol],check=True)
+def uret(yol, tur='ed25519'):
+    bayrak = ['-b', '256'] if tur == 'ecdsa' else []
+    subprocess.run(['ssh-keygen','-q','-t',tur,*bayrak,'-N','','-f',yol],check=True)
     return yol.with_suffix('.pub').read_text(encoding='ascii').strip()
 
 @contextmanager
-def sshd(w):
+def sshd(w, *, p256=False):
     host=w/'host'
-    h=uret(host).split()[1]
+    h=uret(host, 'ecdsa' if p256 else 'ed25519').split()[1]
     client=w/'client'
     (w/'authorized').write_text(uret(client)+'\n',encoding='ascii')
     echo=w/'zorunlu.py'
@@ -74,10 +75,10 @@ PermitTunnel no
 X11Forwarding no
 UseDNS no
 ForceCommand {sys.executable} {echo}
-KexAlgorithms curve25519-sha256
-HostKeyAlgorithms ssh-ed25519
+KexAlgorithms {"ecdh-sha2-nistp256" if p256 else "curve25519-sha256"}
+HostKeyAlgorithms {"ecdsa-sha2-nistp256" if p256 else "ssh-ed25519"}
 Ciphers chacha20-poly1305@openssh.com
-LogLevel VERBOSE
+LogLevel {"DEBUG1" if p256 else "VERBOSE"}
 ''',encoding='utf-8')
     log=w/'sshd.log'
     with log.open('w') as l:

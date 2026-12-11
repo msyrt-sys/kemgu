@@ -17,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'kripto'))
 from dalga36_kripto_kahin import arm_komutu
 
 
-def pin(acik):
-    return base64.b64decode(acik)[-32:].hex()
+def pin(acik, boy=32):
+    return base64.b64decode(acik)[-boy:].hex()
 
 
 def arm_tasima(adet):
@@ -46,7 +46,7 @@ def qemu_argv(dizin, derleyici, kaynak):
             '-global', 'virtio-mmio.force-legacy=false']
 
 
-def kos(w, derleyici, sabotaj):
+def kos(w, derleyici, sabotaj, p256=False):
     w.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='arm-ssh-', dir=w) as gecici, socket.socket() as s, ThreadPoolExecutor(max_workers=1) as havuz:
         dizin = Path(gecici)
@@ -55,10 +55,13 @@ def kos(w, derleyici, sabotaj):
         s.bind(('127.0.0.1', 0))
         s.listen(1)
         s.settimeout(25)
-        with sshd(dizin) as (port, _, acik, _, _):
+        with sshd(dizin, p256=p256) as (port, _, acik, _, log):
+            openssh_pin = pin(acik, 65 if p256 else 32)
+            yanlis_pin = f'{int(openssh_pin[-2:], 16) ^ 1:02x}'
+            yanlis_pin = openssh_pin[:-2] + yanlis_pin
             sabitler = {
                 'PARAMIKO_PORT': str(s.getsockname()[1]), 'PARAMIKO_PIN': paramiko_pin,
-                'OPENSSH_PORT': str(port), 'OPENSSH_PIN': pin(acik), 'YANLIS_PIN': paramiko_pin,
+                'OPENSSH_PORT': str(port), 'OPENSSH_PIN': openssh_pin, 'YANLIS_PIN': yanlis_pin,
             }
             tasima = arm_tasima(3)
             if sabotaj:
@@ -80,6 +83,10 @@ def kos(w, derleyici, sabotaj):
                 (w / 'seri.log').write_bytes(exc.stdout or b'')
                 raise
             es.result(timeout=8)
+            if p256:
+                gunluk = log.read_bytes()
+                assert b'kex: algorithm: ecdh-sha2-nistp256' in gunluk, gunluk
+                assert b'kex: host key algorithm: ecdsa-sha2-nistp256' in gunluk, gunluk
     for imza in ('ARM SSH PARAMIKO OK', 'ARM SSH OPENSSH OK', 'ARM SSH KONAK RED', 'SUNUCU ANAHTARI DEĞİŞTİ'):
         assert imza.encode() in surec.stdout, (imza, surec.stdout)
     print('SSH ARM64 QEMU OK Paramiko AES-CTR, OpenSSH ChaCha20 ve değişen anahtar reddi', flush=True)
@@ -90,5 +97,6 @@ if __name__ == '__main__':
     p.add_argument('dizin', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--sabotaj', action='store_true')
+    p.add_argument('--p256', action='store_true')
     a = p.parse_args()
-    kos(a.dizin.resolve(), a.derleyici, a.sabotaj)
+    kos(a.dizin.resolve(), a.derleyici, a.sabotaj, a.p256)

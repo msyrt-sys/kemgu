@@ -33,3 +33,7 @@ hatası yerine çalışırken gözlenen doğrulama hatasını gösterir.
 | 1 | Bellekteki anahtar varken dosyayı tekrar açma | İki x86 konukta bir yerine iki okuma |
 | 4 | Kopma sonrasında yeniden bağlanma yolunu atlama | İki x86 konukta ikinci oturum açılmadı, çıkış 1 |
 | 2 | direct-tcpip hedef portunu bir artırma | İki x86 konukta sunucu yanlış portu gördü ve kanalı reddetti |
+| 3 | P-256 skaler seçim bitini tersleme | İki vektör koşumunda ilk açık nokta uyuşmadı |
+| 3 | ECDSA değişim özeti bitini değiştirme | İki OpenSSH x86 konukta imza reddi |
+| 3 ARM | P-256 şifreli hizmet isteği adını değiştirme | İki ARM konukta hizmet doğrulanamadı |
+| 15 ARM PTY | PTY sütun sayısını bir artırma | İki OpenSSH ARM konukta terminal boyu uyuşmadı |

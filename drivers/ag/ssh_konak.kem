@@ -1,5 +1,5 @@
 // Uç kimliği, OpenSSH known_hosts satırı ve SHA-256 parmak izi.
-kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik };
+kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik, ssh_dort_oku };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ozet, ssh_ifsa_bayt };
 kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
 kullan drivers::uygulama::ozet::{ ozet_b64_kodla };
@@ -39,8 +39,16 @@ genel işlev ssh_konak_parmak_izi(anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
 }
 
 genel işlev ssh_konak_satiri(etiket: metin, anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> =ssh_metin(metin_birlestir(etiket," ssh-ed25519 "));
-    için x: ozet_b64_kodla(anahtar) { dizi_ekle(b,x); }
+    değişken ad: metin=" ssh-ed25519 ";
+    eğer ssh_dort_oku(anahtar,0)==19 ve imza_esit(anahtar,4,"ecdsa-sha2-nistp256") {
+        ad=" ecdsa-sha2-nistp256 ";
+    }
+    değişken b: Dizi<dtam8> =ssh_metin(metin_birlestir(etiket,ad));
+    // known_hosts anahtar alanı tek satırdır. Base64 kodlayıcısının satır sonlarını atla.
+    için x: ozet_b64_kodla(anahtar) {
+        eğer x!=(10 olarak dtam8) { dizi_ekle(b,x); }
+    }
+    dizi_ekle(b,10 olarak dtam8);
     ver b;
 }
 
