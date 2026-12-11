@@ -55,14 +55,15 @@ class SSH:
 
 
 class Sahte:
-    def __init__(self, kok, yerel_is=None):
+    def __init__(self, kok, yerel_is=None, sahte_sayisi=1):
+        self.bolen = max(1, sahte_sayisi)
         self.kok = Path(kok).resolve()
         self.kok.mkdir(parents=True, exist_ok=True)
         if yerel_is is None:
             self.en_cok = 4
         else:
             cpu, _ = konak()
-            self.en_cok = max(1, min(cpu // 2, cpu - yerel_is))
+            self.en_cok = max(1, min(cpu // 2, (cpu - yerel_is) // self.bolen))
 
     def kos(self, args, **ayar):
         return sureli(list(map(str, args)), cwd=self.kok, **ayar)
@@ -80,9 +81,12 @@ def aktarim_kodu(sonuc, ad):
         raise RuntimeError(f"{ad}: rc={sonuc.returncode}: {hata}")
 
 
-def aktar(tasima, uzak, cikti, kapilar):
-    paket = cikti.parent / "kaynak.tar"
-    bilgi = yap(KOK, paket)
+def aktar(tasima, uzak, cikti, kapilar, kaynak=None):
+    if kaynak is None:
+        paket = cikti.parent / f"{cikti.name}-kaynak.tar"
+        bilgi = yap(KOK, paket)
+    else:
+        paket, bilgi = kaynak
     cikti.mkdir()
     (cikti / "kaynak.json").write_text(json.dumps(bilgi) + "\n", encoding="utf-8")
     print(f"Koşucu kaynak: {bilgi['commit']} · {'kirli fark dâhil' if bilgi['kirli'] else 'temiz'}", flush=True)
@@ -95,7 +99,8 @@ def aktar(tasima, uzak, cikti, kapilar):
     r = tasima.kos(["python3", "-c", kod, uzak / "kaynak.tar", uzak / "depo", sha(paket), kimlik],
                    capture_output=True, timeout=KISA_SURE)
     aktarim_kodu(r, "kaynak eşitleme")
-    ust = ["--en-cok", str(tasima.en_cok)] if isinstance(tasima, Sahte) else []
+    ust = (["--en-cok", str(tasima.en_cok), "--bellek-bolen", str(tasima.bolen)]
+           if isinstance(tasima, Sahte) else [])
     hizlar = []
     if ARM_TCG_KOKLER.intersection(kapilar):
         hizlar.append("--arm-tcg")
@@ -106,7 +111,7 @@ def aktar(tasima, uzak, cikti, kapilar):
     r = tasima.kos(args, capture_output=True, timeout=TAKIM_SURESI + KISA_SURE)
     if r.returncode < 0 or r.returncode in (124, 137, 143, 255):
         aktarim_kodu(r, "make")
-    sonuc_tar = cikti.parent / "sonuc.tar"
+    sonuc_tar = cikti.parent / f"{cikti.name}-sonuc.tar"
     with sonuc_tar.open("wb") as f:
         veri = tasima.kos(["tar", "-C", uzak / "sonuc", "-cf", "-", "."],
                           stdout=f, stderr=subprocess.PIPE, timeout=KISA_SURE)
@@ -142,7 +147,7 @@ def bos_yuva(tasima, kok):
 
 
 @contextmanager
-def baglanti(esleme, _cikti, yerel_is=None):
+def baglanti(esleme, _cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True):
     if esleme == "yerel":
         print("KOSUCU=yerel: tüm kapılar yerelde", flush=True)
         yield None
@@ -150,7 +155,7 @@ def baglanti(esleme, _cikti, yerel_is=None):
     sahte_yol = esleme.removeprefix("sahte:") if esleme.startswith("sahte:") else None
     if sahte_yol == "":
         raise ValueError("sahte koşucu için dizin gerekli")
-    tasima = Sahte(sahte_yol, yerel_is) if sahte_yol is not None else SSH(esleme)
+    tasima = Sahte(sahte_yol, yerel_is, sahte_sayisi) if sahte_yol is not None else SSH(esleme)
     kok = tasima.kok if isinstance(tasima, Sahte) else Path("/tmp")
     try:
         r = tasima.kos(["true"], capture_output=True, timeout=8)
@@ -158,14 +163,15 @@ def baglanti(esleme, _cikti, yerel_is=None):
             hata = r.stderr.decode("utf-8", errors="replace").strip() or f"rc={r.returncode}"
             raise RuntimeError(hata)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as hata:
-        print(f"KOSUCU ulaşılamadı ({esleme}): {hata}. Tüm kapılar yerelde.", flush=True)
+        yedek = " Tüm kapılar yerelde." if yedek_yerel else ""
+        print(f"KOSUCU ulaşılamadı ({esleme}): {hata}.{yedek}", flush=True)
         yield None
         return
     uzak = bos_yuva(tasima, kok)
     if isinstance(tasima, Sahte):
         print(f"KOSUCU=sahte: çalışma ağacı {uzak}", flush=True)
     try:
-        yield lambda cikti, kapilar: aktar(tasima, uzak, cikti, kapilar)
+        yield lambda cikti, kapilar, kaynak=None: aktar(tasima, uzak, cikti, kapilar, kaynak)
     finally:
         try:
             r = tasima.kos(["rm", "-rf", "--", uzak], stderr=subprocess.PIPE, timeout=KISA_SURE)

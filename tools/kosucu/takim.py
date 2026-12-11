@@ -2,7 +2,9 @@
 """GNU make tam takımını iki süreçte koşturur ve kapı sonuçlarını birleştirir."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from dataclasses import dataclass, field
+from functools import partial
 import json
 import math
 import os
@@ -73,7 +75,34 @@ def uzak_sirala(tarifler, hedefler, sureler):
     return tuple(sorted(hedefler, key=agirlik, reverse=True)) if sureler else hedefler
 
 
-def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None):
+def uzak_bol(tarifler, hedefler, adet, sureler):
+    if adet == 1:
+        return [hedefler]
+    kumeler = []
+    for ad in hedefler:
+        yeni = ({ad}, agac(tarifler, (ad,)))
+        kalan = []
+        for kokler, kapsam in kumeler:
+            if kapsam & yeni[1]:
+                yeni[0].update(kokler)
+                yeni[1].update(kapsam)
+            else:
+                kalan.append((kokler, kapsam))
+        kumeler = [*kalan, yeni]
+    yollar = [set() for _ in range(adet)]
+    toplamlar = [0.0] * adet
+
+    def sure(kume):
+        return sum((sureler or {}).get(k, 1.0) for k in kume[1])
+
+    for kume in sorted(kumeler, key=sure, reverse=True):
+        i = min(range(adet), key=toplamlar.__getitem__)
+        yollar[i].update(kume[0])
+        toplamlar[i] += sure(kume)
+    return [tuple(k for k in hedefler if k in yol) for yol in yollar if yol]
+
+
+def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None, kosucu_sayisi=1):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
     if not bol:
         secimler = [("yerel", sirali)]
@@ -84,7 +113,9 @@ def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None):
         yerel_agac = agac(tarifler, yerel)
         uzak = tuple(k for k in sirali if k not in yerel_agac)
         uzak = uzak_sirala(tarifler, uzak, sureler)
-        secimler = [("yerel", yerel), ("kosucu", uzak)]
+        secimler = [("yerel", yerel)]
+        for i, kapilar in enumerate(uzak_bol(tarifler, uzak, kosucu_sayisi, sureler), 1):
+            secimler.append(("kosucu" if i == 1 else f"kosucu-{i}", kapilar))
     parcalar = []
     gorulen = set()
     for ad, hedefler in secimler:
@@ -196,12 +227,13 @@ def birlestir(cikti, parcalar, siniflar, hatalar):
     return int(basarisiz)
 
 
-def koordinasyon(cikti, parcalar, siniflar, yerel, uzak=None):
+def koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar=()):
     hatalar = {}
-    with ThreadPoolExecutor(max_workers=2) as havuz:
-        sonuclar = {"yerel": havuz.submit(yerel, cikti / "yerel", parcalar[0].hedefler)}
-        if uzak is not None:
-            sonuclar["kosucu"] = havuz.submit(uzak, cikti / "kosucu", parcalar[1].hedefler)
+    with ThreadPoolExecutor(max_workers=len(parcalar)) as havuz:
+        sonuclar = {
+            parca.ad: havuz.submit(kos, cikti / parca.ad, parca.hedefler)
+            for parca, kos in zip(parcalar, (yerel, *uzaklar), strict=True)
+        }
         for ad, sonuc in sonuclar.items():
             try:
                 sonuc.result()
@@ -218,6 +250,7 @@ def koordinasyon(cikti, parcalar, siniflar, yerel, uzak=None):
 
 
 def ana(kosucu, is_sayisi):
+    from paket import yap
     from tasima import baglanti
 
     if is_sayisi <= 0:
@@ -235,13 +268,31 @@ def ana(kosucu, is_sayisi):
     arm_tcg = os.environ.get("KOSUCU_ARM_TCG", "0")
     if arm_tcg not in ("0", "1"):
         raise ValueError("KOSUCU_ARM_TCG 0 veya 1 olmalı")
+    adresler = tuple(s.strip() for s in kosucu.split(","))
+    if (not all(adresler) or len(adresler) > 2 or len(set(adresler)) != len(adresler)
+            or (len(adresler) > 1 and "yerel" in adresler)):
+        raise ValueError("KOSUCU bir veya iki ayrı koşucu adresi ya da yerel olmalı")
+    sahte_sayisi = sum(s.startswith("sahte:") for s in adresler)
     bas = monotonic()
-    with baglanti(kosucu, cikti, is_sayisi) as uzak:
-        kip = "bölünmüş" if uzak else "yerel"
+    with ExitStack() as bag:
+        uzaklar = []
+        for adres in adresler:
+            uzak = bag.enter_context(baglanti(adres, cikti, is_sayisi, sahte_sayisi=sahte_sayisi,
+                                              yedek_yerel=len(adresler) == 1))
+            if uzak is not None:
+                uzaklar.append(uzak)
+        if len(adresler) > 1 and not uzaklar:
+            print("Hiçbir koşucuya ulaşılamadı. Tüm kapılar yerelde.", flush=True)
+        kip = "bölünmüş" if uzaklar else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
-        sureler = gecmis_sureleri(KOK / "build/zaman.tsv") if uzak else None
-        parcalar = planla(tarifler, siniflar, uzak is not None, arm_tcg=arm_tcg == "1", sureler=sureler)
-        kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzak)
+        sureler = gecmis_sureleri(KOK / "build/zaman.tsv") if uzaklar else None
+        parcalar = planla(tarifler, siniflar, bool(uzaklar), arm_tcg=arm_tcg == "1",
+                         sureler=sureler, kosucu_sayisi=len(uzaklar))
+        if uzaklar:
+            paket = cikti / "kaynak.tar"
+            kaynak = paket, yap(KOK, paket)
+            uzaklar = [partial(uzak, kaynak=kaynak) for uzak in uzaklar[:len(parcalar) - 1]]
+        kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar)
     is_toplami = sum(
         json.loads(p.read_text(encoding="utf-8"))["is"]
         for parca in parcalar if (p := cikti / parca.ad / "sonuc.json").is_file()

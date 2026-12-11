@@ -107,6 +107,18 @@ paketini ekleyin. Bu kip varsayılan olarak kapalıdır.
 make test_tumu_bolunmus KOSUCU=sahte:/tmp/k38-s KOSUCU_ARM_TCG=1
 ```
 
+
+## İki koşucu
+
+İki koşucu adresini virgülle ayırın. Paylaşılan kapı önkoşulları aynı
+koşucuda kalır. Her iki koşucu aynı Git paketini alır. Çalışma dizinleri
+ve alınan durum dosyaları ayrıdır. Ulaşılamayan bir adres bildirilir ve
+erişilebilir koşucuya tüm uzak kapılar verilir.
+
+```sh
+make test_tumu_bolunmus KOSUCU=sahte:/tmp/k38-a,sahte:/tmp/k38-b KOSUCU_ARM_TCG=1
+```
+
 ## Codex ve entegrasyon betikleri
 
 `otomasyon/test_takimi.sh` ölçümlü takımı çalıştırır. `KOSUCU` tanımlıysa

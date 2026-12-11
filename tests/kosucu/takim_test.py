@@ -55,6 +55,18 @@ class TakimTest(unittest.TestCase):
         self.assertEqual(sirali.hedefler[:2], ("calistir_bm_x86_nvme", "calistir_x86_usb_cikar_tak"))
         self.assertEqual(sirali.kapsam, normal.kapsam)
 
+    def test_iki_kosucu_kapilari_bolmeden_dagitir(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        yerel, tek = planla(tarifler, siniflar, True)
+        yerel2, a, b = planla(tarifler, siniflar, True, kosucu_sayisi=2)
+        self.assertEqual(yerel2, yerel)
+        self.assertEqual(tek.kapsam, a.kapsam | b.kapsam)
+        self.assertFalse(a.kapsam & b.kapsam)
+        self.assertTrue(a.kapsam and b.kapsam)
+        disk = next(p for p in (a, b) if "calistir_bm_x86_disk" in p.kapsam)
+        self.assertIn("calistir_bm_x86_ramdisk", disk.kapsam)
+
     def test_es_zamanli_ve_kirmizi(self):
         def parca(ad, kapi):
             return Parca(ad, (kapi,), {kapi}, {kapi})
@@ -89,7 +101,7 @@ ad, kod, satir = sys.argv[3:]
                                     hedefler[0], str(0 if yerel else kod), "" if yerel else atlama],
                                    check=True, timeout=5)
 
-                self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, isci), beklenen)
+                self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, (isci,)), beklenen)
                 rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
                 self.assertIn("calistir_arm\tarm-qemu\tyerel", rapor)
                 self.assertIn("calistir_x86\tx86-qemu\tkosucu", rapor)
@@ -111,7 +123,7 @@ ad, kod, satir = sys.argv[3:]
 
         with TemporaryDirectory() as td:
             kok = Path(td)
-            self.assertEqual(koordinasyon(kok, parcalar, siniflar, yerel, uzak), 1)
+            self.assertEqual(koordinasyon(kok, parcalar, siniflar, yerel, (uzak,)), 1)
             rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
             self.assertIn("calistir_a\tdiger\tyerel\t-\t1.000000\t0", rapor)
             self.assertIn("calistir_b\tx86-qemu\tkosucu\t-\t-\ttaşıma-hatası", rapor)

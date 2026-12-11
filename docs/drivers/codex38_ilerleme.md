@@ -183,3 +183,25 @@ sıfır geçici dizin. Günlük `build/dalga38-ara-15.log`.
 çıkışlarını verdi. İkinci koşum 19 dk 45 sn sürdü. İki koşumda da
 geçici dizin kalmadı. İkinci günlük `build/dalga38-b16-son.log`.
 [Mutasyon envanteri](codex38_mutasyon.md) 16 bölümün kanıtını içeriyor.
+
+
+## Ek havuz 1 — ARM TCG
+
+`KOSUCU_ARM_TCG=1` ile Spark imaj ve UART mock kapıları, ARM iş kuyruğu
+önkoşuluyla birlikte taşınabilir. KVM matrisi içeren ARM kapıları yerelde.
+Sahte çalışma ağacında gerçek ARM QEMU `aarch64/tcg`, GICv2 ve Cortex-A72
+ile rc=0 verdi. Taşımayı kapatan mutasyon hedef dağılımı testini kırdı.
+
+## Ek havuz 2 — Süre geçmişi
+
+Koşucu daha önce başarıyla ölçülen uzun hedefleri önce alıyor. Bozuk ve
+kırmızı kayıtlar sıralama girdisi olmuyor. NVMe ve USB süreleri içeren
+fikstürde sıralama devre dışı bırakılınca test rc=1 verdi.
+
+## Ek havuz 3 — İkinci koşucu
+
+İki adres aynı Git paketini kullanıyor. Ortak kapı önkoşulları bir grupta
+tutuluyor ve gruplar birikimli süreye göre dengeleniyor. İki sahte
+koşucu CPU ve bellek payını bölüşüyor. Ortak önkoşulu koparan mutasyonda
+kapı kümesi denetimi kırmızı verdi. Üç ek özelliğin ortak tam koşumu
+aşağıda kaydedilecek.

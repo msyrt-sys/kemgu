@@ -25,3 +25,10 @@ doğrulandı.
 
 İlk bölünmüş tam koşumdaki dört PS/2 kırmızısı ayrıca gerçek QEMU ile tekrar
 ölçüldü. Göreli soket yoluna geçilen kâhin dört kapıda da geçti.
+
+
+| Ek havuz | Değiştirilen davranış | Ayırt eden denetim |
+| --- | --- | --- |
+| 1 | ARM TCG aktarımı zorla kapatıldı. | Üç kapı beklenen koşucu konumunda değildi, rc=1. |
+| 2 | Geçmiş süre sırası yoksayıldı. | NVMe ve USB beklenen ilk sırada değildi, rc=1. |
+| 3 | Ortak kapı önkoşullarını gruplama kaldırıldı. | Çift hedef ataması küme denetimini kırdı. |

@@ -15,6 +15,7 @@ def main():
     p.add_argument("cikti", type=Path)
     p.add_argument("kaynak", type=json.loads)
     p.add_argument("--en-cok", type=int)
+    p.add_argument("--bellek-bolen", type=int, default=1)
     p.add_argument("--arm-tcg", action="store_true")
     p.add_argument("--tcg", action="store_true")
     p.add_argument("kapilar", nargs="+")
@@ -23,6 +24,9 @@ def main():
         a.cikti.mkdir(parents=True, exist_ok=True)
         dogrula(KOK, a.kaynak)
         cpu, mem = konak()
+        if a.bellek_bolen < 1:
+            raise ValueError("bellek böleni pozitif olmalı")
+        mem //= a.bellek_bolen
         tablo = tablo_oku()
         kapilar = agac(tarifleri_oku(KOK), a.kapilar)
         misafirler = [tablo[k] for k in kapilar if k in tablo]
