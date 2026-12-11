@@ -42,3 +42,5 @@ Kümeler ayrık ve birleşimleri özgün 252 kapıya eşit. İki bağımsız alt
 süreç karşılıklı başlangıç işaretini bekleyerek eşzamanlılığı kanıtladı.
 Koşucu rc=2 ve önkoşul atlaması ayrı ayrı toplamı kırdı. Koşucu çıkış
 kodunun yoksayılması mutasyonu testte rc=1 verdi.
+Tam günlük taraması satır satır yapılıyor. Taban günlüğündeki küçük RAM
+hücrelerinin koşullu atlamaları önkoşul atlaması olarak sayılmadı.

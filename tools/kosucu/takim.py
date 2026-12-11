@@ -6,7 +6,6 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -17,13 +16,17 @@ from make_tarifleri import make_programi, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
-# kapı atlaması değildir. Burada konak önkoşulu yüzünden yapılan atlamalar aranır.
-ATLAMA = re.compile(
-    r"(?im)^\s*(?!\().*(?:"
-    r"\bATLANDI\s*\((?:QEMU|qemu-system|lake|Lean|\w+ yok)|"
-    r"(?:QEMU|qemu-system|OVMF|lake|Lean|fsck\.fat).*(?:\byok\b|bulunamadı).*atland[ıi]|"
-    r"\bATLANDI\b.*(?:QEMU|qemu-system|OVMF|lake|Lean).*\byok\b)"
-)
+# kapı atlaması değildir. Konak önkoşulu yüzünden yapılan atlamalar aranır.
+def atlama_satiri(satirlar):
+    araclar = ("qemu", "ovmf", "lake", "lean", "fsck.fat", "mtools", "mkfs", "dtc", "socat")
+    for satir in satirlar:
+        kucuk = satir.casefold().strip()
+        if kucuk.startswith("(") or not ("atlandı" in kucuk or "atlandi" in kucuk):
+            continue
+        if any(arac in kucuk for arac in araclar) and (
+                " yok" in kucuk or "bulunamad" in kucuk or kucuk.startswith("atlandi (")):
+            return satir.strip()
+    return None
 
 
 @dataclass
@@ -103,10 +106,10 @@ def birlestir(cikti, parcalar, siniflar):
     for parca in parcalar:
         dizin = cikti / parca.ad
         sonuc = json.loads((dizin / "sonuc.json").read_text(encoding="utf-8"))
-        metin = (dizin / "make.log").read_text(encoding="utf-8", errors="replace")
-        atlas = ATLAMA.search(metin)
+        with (dizin / "make.log").open(encoding="utf-8", errors="replace") as log:
+            atlas = atlama_satiri(log)
         if atlas:
-            print(f"{parca.ad}: önkoşul yüzünden atlama: {atlas[0].strip()}", flush=True)
+            print(f"{parca.ad}: önkoşul yüzünden atlama: {atlas}", flush=True)
             basarisiz = True
         sureler = {}
         kodlar = {}
