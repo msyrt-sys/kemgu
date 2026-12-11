@@ -160,3 +160,18 @@ USB 37,924 sn, TCP 162,900 sn ve her iki kapı rc=0. Yük altında USB
 ve TCP kendi C/self turlarını da paralel çalıştırdı. Kâhin doğruluk
 hatalarını yeniden koşmadığını birim testte doğruladı. Bu ayrım
 kaldırılınca zaman aşımı dışındaki hatayı yanlış kabul edip rc=1 verdi.
+
+## 15 — Yerel ve bölünmüş kapı eşdeğerliği
+
+Yerel taban ve sıcak ölçüm arasındaki tek ek tarif UART ELF'nin ilk
+derlenmesi (C38-006). İki sahte tam koşum aynı temiz `b78f2f24`
+commit'inde sırasıyla 18 dk 38 sn ve 18 dk 45 sn, rc=0 verdi. İki
+raporun 252 kapı adı, sınıfı, konumu ve durumu eşit. 131 yerel, 121
+koşucu. 241 tarif yeşil, 10 şemsiye ve bir önbellek kaydı var.
+NVMe kapısını plandan çıkaran mutasyon kapının adıyla rc=1 verdi.
+
+## Ara tam takım 15
+
+`make -k -j10 --output-sync=target test_tumu_olcum` yerel kipte rc=0,
+19 dk 41 sn, 240 ölçülen kapı ve sıfır kırmızı tarif. Diskte başlangıçta ve sonda
+sıfır geçici dizin. Günlük `build/dalga38-ara-15.log`.
