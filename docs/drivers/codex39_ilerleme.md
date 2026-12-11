@@ -92,3 +92,15 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - Tohum 3913 ile üretilen 10.000 bozuk sunucu iletisi x86_64 ve ARM64 QEMU'da iki derleyicide paniksiz reddedildi. Varyantlar ServerHello, EncryptedExtensions, sertifika listesi ve kesik girdileri kapsar.
 - TCP kâhininde yanlış kayıt sürümü açık Türkçe hata, fatal illegal_parameter uyarısı ve TCP kapanışı üretti. Bu tel kapısı önceki bozuk el sıkışma uçuşlarını yeniden sınadı.
 - Kayıt başlığının ikinci sürüm baytı mutasyonda denetlenmedi. Sunucu beklediği uyarıyı alamadı ve konuk zaman aşımıyla çıktı.
+
+## 15 — HTTPS indirme hızı
+
+- `make -f tests/drivers/Makefile.drivers dalga39-https-olcum` her iki şifre
+  takımında x86_64 ve ARM64 üzerinde C ve öz derleyiciyle 8 MiB indirdi.
+  Konak TLS sunucuları yalnız geri döngüdeydi. x86_64 kabuk komutu FAT dosyası
+  yazdı. ARM64 ölçüm konuğu aynı TLS kodunu virtio-net TCP üzerinden çalıştırdı.
+- Darboğaz sekiz hücrede de AEAD kayıt açmaydı. Süreler ve ölçüm farkları
+  [bulgulara](codex39_bulgular.md) kaydedildi.
+- TLS doğrulaması sonrası gövde kopyasında 8192. ofsette bir bit döndürüldü.
+  İki x86_64 derleyicisinde FAT özeti, iki ARM64 derleyicisinde bayt
+  karşılaştırması mutasyonu yakaladı. ARM64 konuk çıkışı 9'du.

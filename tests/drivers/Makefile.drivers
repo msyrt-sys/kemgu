@@ -1311,3 +1311,12 @@ _dalga39-https-qemu: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  python3 -B tests/drivers/ag/dalga39_https_qemu.py "build/$$d" || exit $$?; \
 	done
+
+.PHONY: dalga39-https-olcum _dalga39-https-olcum
+dalga39-https-olcum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-https-olcum
+
+_dalga39-https-olcum: $(X86_KAHIN_ON) calistir_kem_os_arm
+	@for a in x86_64 arm64; do for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga39_https_olcum.py "$$a" "build/$$d" || exit $$?; \
+	done; done

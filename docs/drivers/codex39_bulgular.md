@@ -14,3 +14,30 @@ işlev main() -> tam32 { eğer denetle(1) { ver 1; } ver 0; }
 ```
 
 `build/kemgu --check` satır 2'de T001 bildirdi. `build/codegen --check` aynı üç satır için `OK` verdi. Güven deposu sınır karşılaştırması `SINIR olarak tam64` biçimini kullanır.
+
+## 15 — HTTPS aktarım ölçümü
+
+Her hücre 8.388.608 açık gövde baytı aldı. OpenSSL her bağlantı noktasında
+yalnız bir şifre takımına izin verdi. x86_64 TCG'de komut süresi FAT32'ye
+yazmayı, ARM64 KVM'de konuk süresi bellek gövdesine yazmayı içerir. Bu süreler
+farklı sanallaştırma kipleri ve çıktı yolları kullandığından mimariler arası
+hız karşılaştırması için kullanılamaz. x86_64 öz derleyici ölçümü sırasında
+mutasyon konuğu da çalışıyordu.
+
+| Mimari | Derleyici | Şifre takımı | Süre (sn) | MiB/sn | Ağ (%) | AEAD (%) | TLS kopyası (%) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| x86_64 | kemgu | AES_128_GCM | 13.123 | 0.610 | 11.8 | 74.9 | 5.2 |
+| x86_64 | kemgu | CHACHA20_POLY1305 | 13.649 | 0.586 | 11.8 | 75.6 | 5.1 |
+| x86_64 | codegen | AES_128_GCM | 74.403 | 0.108 | 9.6 | 82.4 | 5.2 |
+| x86_64 | codegen | CHACHA20_POLY1305 | 48.101 | 0.166 | 15.2 | 72.4 | 8.1 |
+| arm64 | kemgu | AES_128_GCM | 2.313 | 3.459 | 19.5 | 75.5 | 1.8 |
+| arm64 | kemgu | CHACHA20_POLY1305 | 0.821 | 9.741 | 30.2 | 56.2 | 5.1 |
+| arm64 | codegen | AES_128_GCM | 6.651 | 1.203 | 13.3 | 78.4 | 3.3 |
+| arm64 | codegen | CHACHA20_POLY1305 | 3.323 | 2.408 | 31.7 | 51.7 | 6.5 |
+
+AEAD açma, kayıt doğrulaması ve iç kayıt ayrıştırması sekiz hücrede
+ölçülen en uzun aşamaydı (%51,7–82,4). OS ve HTTP işi kalan süreye dahildir.
+
+Konak deseninin SHA-256 değeri `f0a31680e13bdbe466b4bafbc68bfa7c6cd9edb8be38cc0957bdf29cef32e108`.
+x86_64 FAT dosyalarının özetleri eşleşti. ARM64 konuk gövdesinin her baytını
+desenle karşılaştırdı. Ham süreler `build/dalga39_bolum15.log` dosyasındadır.

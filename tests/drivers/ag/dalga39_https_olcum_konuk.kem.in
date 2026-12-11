@@ -1,0 +1,75 @@
+// ARM ölçüm konuğu, gerçek virtio-net TCP ve ortak TLS kayıt yolunu kullanır.
+kullan drivers::kripto::x509::{ x509_ayristir };
+
+çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 {
+    değişken v: *tam64=(p+i*8) olarak *tam64;
+    ver *v;
+}
+çıplak işlev kag_koy(p: tam64,i: tam64,n: tam64) {
+    değişken v: *tam64=(p+i*8) olarak *tam64;
+    *v=n;
+}
+işlev sis_saat(p: tam64) -> tam64 { ver -1; }
+işlev kag_satir(s: metin) { uart_satir(s); }
+
+işlev tls_arm_olc(port: tam64,takim: tam32,guven: Dizi<X509Sertifika>,p: tam64,alan: tam64) -> tam32 {
+    tls_olcum_baslat();
+    değişken fd: tam64=kag_bagla_sureli("10.0.2.100",port,1,5000);
+    eğer fd<0 { ver 1; }
+    değişken s: KtlsOturum=ktls_bos();
+    eşleş ktls_ac(&değişken s,fd,"dalga39.test",guven,1784022120,yanlış) {
+        hata(e)=>{ uart_satir(e); ver 2; }
+        tamam(v)=>{}
+    }
+    eğer s.takim!=takim veya değil s.alpn { ver 3; }
+    değişken istek: metin=http_indirme_istegi("/veri","dalga39.test",0);
+    değişken n: tam64=metin_uzunluk(istek) olarak tam64;
+    değişken i: tam64=0;
+    iken i<n { sis_bayt_koy(p+i,metin_bayt(istek,i olarak tam32) olarak tam32); i=i+1; }
+    eğer ktls_yaz(&değişken s,p,n)!=n { ver 5; }
+    değişken r: ArmAgAkis=arm_ag_akis(doğru,istek,alan,8388608);
+    iken değil r.bitti {
+        n=ktls_oku(&değişken s,p,4096);
+        eğer n<=0 { uart_satir(s.son_hata); ver 6; }
+        i=0;
+        iken i<n {
+            eğer değil arm_ag_http_bayt(&değişken r,sis_bayt_al(p+i)) { ver 7; }
+            i=i+1;
+        }
+    }
+    tls_olcum_goster();
+    eğer r.baslik.kod!=200 veya r.alinan!=8388608 { ver 8; }
+    i=0;
+    iken i<8388608 {
+        eğer sis_bayt_al(alan+i)!=arm_ag_bayt(i olarak tam32) { ver 9; }
+        i=i+1;
+    }
+    ktls_kapat(&değişken s);
+    uart_satir(metin_birlestir("HTTPS ARM OK ",tam_metin(takim olarak tam64)));
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    güvensiz { ssh_arm_adres=malloc(4096) olarak tam64; }
+    değişken sonuc: tam32=10;
+    uart_satir(metin_birlestir("TLS_SAYAÇ_HZ ",tam_metin(kz_cntfrq())));
+    eğer ssh_arm_ag_hazir() {
+        eşleş x509_ayristir(tls_arm_kok()) {
+            hata(e)=>{ uart_satir(e); }
+            tamam(kok)=>{
+                değişken guven: Dizi<X509Sertifika> = [];
+                dizi_ekle(guven,kok);
+                değişken p: tam64=kag_ayir(4096);
+                değişken alan: tam64=kag_ayir(8388608);
+                sonuc=4;
+                eğer p!=0 ve alan!=0 {
+                    sonuc=tls_arm_olc(443,4865,guven,p,alan);
+                    eğer sonuc==0 { sonuc=tls_arm_olc(444,4867,guven,p,alan); }
+                }
+            }
+        }
+    }
+    uart_satir(metin_birlestir("HTTPS ARM ÇIKIŞ ",tam_metin(sonuc olarak tam64)));
+    kem_qemu_cik(sonuc);
+    ver sonuc;
+}
