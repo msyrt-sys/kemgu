@@ -4,6 +4,7 @@
 // Ayrıca self-host: `Dizi<Dizi<dtam64>>`in `b[0][0]`'ı 32 bit okunuyordu. AYIRT EDİCİ değerler: 2^31 ve 2^63 (yüksek bit). Annotasyonsuz literal şekiller
 // test/ornekler/dizi_literal_genislik.kem'de (C onu YIĞINDA kurar; bölge operandı kapısı heap tahsis sayar).
 yapı K { d: Dizi<dtam32>; }
+yapı Durum { iv: Dizi<sabitsüre<dtam8>>; }   // G59 (C37-003): AES-CTR sayaç baytı
 işlev g(a: Dizi<dtam32>) -> dtam32 { ver a[0] >> 31; }
 işlev yap() -> Dizi<dtam64> {
     değişken a: Dizi<dtam64> = [];
@@ -25,6 +26,10 @@ işlev main() -> tam32 {
     eğer (dizi_al(k.d, 0) >> 31) != bir32 { ver 6; }                    // dizi_al yapı alanı tabanı
     eğer (yap()[0] >> 63) != bir64 { ver 7; }                           // çağrı tabanı
     eğer (dizi_al(yap(), 0) >> 63) != bir64 { ver 8; }                  // dizi_al çağrı tabanı
+    değişken st: Durum = Durum { iv: [] };
+    dizi_ekle(st.iv, sabitsüre_olustur(255 olarak dtam8));
+    değişken v: sabitsüre<dtam32> = (st.iv[0] olarak sabitsüre<dtam32>) + sabitsüre_olustur(1 olarak dtam32);
+    eğer ifşa(v >> 8) != bir32 { ver 16; }                             // G59: DAR alan elemanı, taşıma biti
     değişken c = yap();
     eğer (c[0] >> 63) != bir64 { ver 9; }                               // annotasyonsuz bağlama
     değişken b: Dizi<Dizi<dtam64>> = [];

@@ -1,0 +1,28 @@
+// [D-952] G60 (C37-006, Codex dalga 37): `olarak` dönüşümü önceki ifadenin yapı REFERANSI kaydını
+// (self `son_ref`) devralıyordu. Operand onu sıfırlamayan bir şekilse (literal / literal aritmetiği)
+// `*tam32` bağlaması `Ter` kaydını alıyor, `*sayac` → `load volatile %Ter` (C: i32) → LLVM-RED.
+// Codex bunu tam SSH biriminde gördü; küçük probe'larda tanımlayıcı operand kaydı sıfırladığı için
+// görünmüyordu. İşlevler ÇAĞRILMAZ: kusur IR'ın BAĞLANMASINI kırar, davranışı değil.
+yapı Ter { a: tam64; b: tam64; }
+çıplak işlev literal(t: &değişken Ter) -> tam32 {
+    değişken q: &değişken Ter = t;
+    değişken sayac: *tam32 = 1008 olarak *tam32;
+    değişken adet: tam32 = *sayac;
+    ver adet;
+}
+çıplak işlev aritmetik(t: &değişken Ter) -> tam32 {
+    değişken q: &değişken Ter = t;
+    değişken sayac: *tam64 = (4096 + 8) olarak *tam64;
+    *sayac = 7 olarak tam64;
+    ver 0;
+}
+çıplak işlev tanimlayici(t: &değişken Ter, bolge: tam64) -> tam32 {   // pozitif: zaten doğruydu
+    değişken q: &değişken Ter = t;
+    değişken sayac: *tam32 = (bolge + 8) olarak *tam32;
+    ver *sayac;
+}
+işlev main() -> tam32 {
+    değişken t: Ter = Ter { a: 40, b: 2 };
+    değişken r: &değişken Ter = &değişken t;
+    ver (r.a + r.b) olarak tam32;
+}
