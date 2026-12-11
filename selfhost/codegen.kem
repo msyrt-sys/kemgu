@@ -15835,6 +15835,21 @@ işlev bag_dizi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
 // Bu yüzden `var_tip`in yerleşik disiplini uygulanır: ad BİRDEN FAZLA FARKLI
 // tip düğümüne bağlıysa BELİRSİZ → -1 (muafiyet yok). Tek düğüm → o düğüm.
 // Belirsizlikte muhafazakâr taraf T014'ü KORUMAKTIR.
+// [D-948] İki tip düğümü yapısal olarak aynı mı (düğüm adı, değeri ve çocukları özyinelemeli)? -1 yalnız -1'e eşit.
+işlev tn_yapisal_esit(p: &değişken Ayr, a: tam32, b: tam32) -> mantıksal {
+    eğer a == b { ver doğru; }
+    eğer (a < 0) veya (b < 0) { ver yanlış; }
+    eğer metin_esit(dizi_al(p.a_ad, a), dizi_al(p.a_ad, b)) == yanlış { ver yanlış; }
+    eğer metin_esit(dizi_al(p.a_deg, a), dizi_al(p.a_deg, b)) == yanlış { ver yanlış; }
+    değişken n: tam32 = dizi_al(p.a_cs, a);
+    eğer n != dizi_al(p.a_cs, b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer tn_yapisal_esit(p, dizi_al(p.cocuk, dizi_al(p.a_cb, a) + i), dizi_al(p.cocuk, dizi_al(p.a_cb, b) + i)) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
 işlev bag_tn(p: &değişken Ayr, ad: metin) -> tam32 {
     değişken n: tam32 = dizi_boyut(p.yerel);
     değişken i: tam32 = p.yerel_basla;
@@ -15845,7 +15860,10 @@ işlev bag_tn(p: &değişken Ayr, ad: metin) -> tam32 {
             değişken t: tam32 = dizi_al(p.yerel_tn, i);
             eğer sayi == 0 { bulunan = t; sayi = 1; }
             değilse {
-                eğer t != bulunan { ver 0 - 1; }   // farklı tip → BELİRSİZ
+                // [D-948] C36-001: aynı tipin AYRI annotasyon düğümleri (`değişken t: K` iki kardeş blokta) belirsizlik
+                // DEĞİLDİR — düğüm indeksi değil YAPI karşılaştırılır. Öncesinde gerçek bir uygulamada (dört `t: K`)
+                // `t.alan.xs = []` sahte T014 alıyordu (C OK).
+                eğer tn_yapisal_esit(p, t, bulunan) == yanlış { ver 0 - 1; }   // farklı tip → BELİRSİZ
             }
         }
         i = i + 1;
