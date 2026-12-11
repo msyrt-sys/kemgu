@@ -72,3 +72,8 @@
 - `ssh kopyala` SFTP v3 kanalıyla tek dosya alıyor veya gönderiyor. Uzak dosya için STAT ve gerçek EOF doğrulanıyor. İndirme, geçici dosyadan hedefe ancak SFTP CLOSE başarılı olduktan sonra taşınıyor. Var olan hedef dosyalar korunuyor.
 - C ve öz x86 QEMU konukları loopback Paramiko SFTP sunucusuyla her iki yönde 49.157 bayt ve boş dosya aktardı. Parçalı paketler, kayıp uzak dosya ve mevcut yerel hedef de sınandı. Her iki yönde SHA-256 `1cffaf7eb37fb1067e0644d4001b8fd620196a458749862efc24bda8e00b2025`.
 - En kısa paket boyunu bir bayt düşüren mutasyon C ve öz birim kapılarında 3 koduyla düştü.
+
+## Ara tam takım 10
+
+- `make -k -j10 --output-sync=target test_tumu_olcum` 27 dk 51 sn sürdü. 240 kapı geçti, ölçüm sarmalayıcısı 0 döndürdü. Disk denetimi koşum öncesi ve sonrası sıfır geçici dizin saydı.
+- Sekiz süre bütçesi uyarısı kaydedildi. En büyük fark `calistir_bm_x86_acilis_suresi` hedefinde 656,636 sn ve 77 sn bütçeydi. Kayıtlar `build/dalga37/ara-10.log`, `ara-10-zaman.tsv` ve `ara-10-rapor.txt`.
