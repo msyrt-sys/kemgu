@@ -48,3 +48,10 @@ koşumda ELF, bölüm 2'nin ARM QEMU duman testinden zaten hazırdı.
 Sıcak ve soğuk ağaçta kapı planı aynı. Zaman satırı, ELF yeniden
 derlenirse oluşuyor. Birleşik rapor bu hazırlık tarifini sıcak ağaçta
 `önbellek` olarak gösteriyor. ARM QEMU duman kapısı her iki durumda koşuyor.
+
+## C38-007 — Sahte koşucunun iç içe UEFI QMP soketi
+
+İlk bölünmüş koşumda dört PS/2 kapısı, koşucu altında iç içe UEFI çalışma
+dizininde 112 baytlık soket yolu denetimine takıldı. UEFI kâhini soketi
+QEMU ile istemcinin ortak çalışma dizinine göre adlandırıyor ve bu gerçek
+yolun uzunluğunu ölçüyor. Donanım kâhini ve QEMU süre eşikleri korunuyor.
