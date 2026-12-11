@@ -1,5 +1,6 @@
 """Kaynak ve sonuçlar için yerel veya OpenSSH taşıma bağlamı."""
 from contextlib import contextmanager
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
@@ -11,10 +12,12 @@ import tarfile
 from urllib.parse import urlsplit
 
 from bellek import konak
+from kabul import kapasite
 from paket import sha, yap
 from takim import ARM_TCG_KOKLER, KOK, isci_ortam
 
 PROTOKOL = Path(__file__).with_name("paket.py")
+KAYNAK_OLCUMU = Path(__file__).with_name("kaynak.py")
 KISA_SURE = 30
 TAKIM_SURESI = 7200
 
@@ -146,6 +149,34 @@ def bos_yuva(tasima, kok):
     return yol
 
 
+@dataclass
+class Uzak:
+    tasima: SSH | Sahte
+    yol: Path
+    kaynaklar: dict
+
+    def __call__(self, cikti, kapilar, kaynak=None):
+        return aktar(self.tasima, self.yol, cikti, kapilar, kaynak)
+
+
+def uzak_kaynaklari(tasima):
+    if isinstance(tasima, Sahte):
+        cpu, mib = konak()
+        is_sayisi = min(cpu, tasima.en_cok)
+        mib //= tasima.bolen
+    else:
+        olcum = KAYNAK_OLCUMU.read_text(encoding="utf-8")
+        sonuc = tasima.kos(["python3", "-c", olcum], capture_output=True, timeout=KISA_SURE)
+        aktarim_kodu(sonuc, "koşucu kaynak ölçümü")
+        bilgi = json.loads(sonuc.stdout)
+        cpu, mib = bilgi.get("cpu"), bilgi.get("kullanilabilir_mib")
+        if type(cpu) is not int or type(mib) is not int or cpu < 1 or mib < 0:
+            raise ValueError("koşucu geçersiz kaynak ölçümü döndürdü")
+        is_sayisi = cpu
+    return {"cpu": cpu, "kullanilabilir_mib": mib, "is": is_sayisi,
+            "konuk_havuzu_mib": kapasite(mib, is_sayisi)}
+
+
 @contextmanager
 def baglanti(esleme, _cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True):
     if esleme == "yerel":
@@ -167,11 +198,12 @@ def baglanti(esleme, _cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True)
         print(f"KOSUCU ulaşılamadı ({esleme}): {hata}.{yedek}", flush=True)
         yield None
         return
+    kaynaklar = uzak_kaynaklari(tasima)
     uzak = bos_yuva(tasima, kok)
     if isinstance(tasima, Sahte):
         print(f"KOSUCU=sahte: çalışma ağacı {uzak}", flush=True)
     try:
-        yield lambda cikti, kapilar, kaynak=None: aktar(tasima, uzak, cikti, kapilar, kaynak)
+        yield Uzak(tasima, uzak, kaynaklar)
     finally:
         try:
             r = tasima.kos(["rm", "-rf", "--", uzak], stderr=subprocess.PIPE, timeout=KISA_SURE)

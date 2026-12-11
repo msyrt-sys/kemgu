@@ -6,20 +6,51 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
-from takim import KOK, Parca, dogrula, gecmis_sureleri, koordinasyon, planla, tarifleri_oku
+from takim import KOK, Parca, dogrula, gecmis_sureleri, koordinasyon, lpt_yerlesim, planla, tarifleri_oku
+from make_tarifleri import Tarif
+
+YEREL = {"is": 10}
+KOSUCU = {"is": 12, "konuk_havuzu_mib": 8701}
 
 
 class TakimTest(unittest.TestCase):
+    def test_lpt_bellek_ve_paylasilan_onkosul(self):
+        hedefler = ("calistir_buyuk", "calistir_a", "calistir_b", "calistir_c", "calistir_arm")
+        ortak = "calistir_ortak"
+        tarifler = {ad: Tarif((), 1, "komut") for ad in (*hedefler, ortak)}
+        for ad in ("calistir_buyuk", "calistir_a"):
+            tarifler[ad].onkosullar = (ortak,)
+        siniflar = dict.fromkeys(tarifler, "x86-qemu")
+        siniflar["calistir_arm"] = "arm-qemu"
+        kaynaklar = [YEREL, KOSUCU]
+        bellek = {"calistir_buyuk": 12288}
+        sureler = {"calistir_a": 60, "calistir_b": 200, "calistir_c": 60, "calistir_arm": 100,
+                   "calistir_buyuk": 300, ortak: 20}
+        yerel, uzak = lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, False)
+        self.assertIn("calistir_buyuk", yerel)
+        self.assertIn("calistir_a", yerel)
+        self.assertIn("calistir_arm", yerel)
+        self.assertEqual(uzak, ("calistir_b", "calistir_c"))
+
+    def test_gercek_kapi_kumesi_lpt_ile_korunur(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU])
+        self.assertEqual(yerel.kapsam | uzak.kapsam, siniflar.keys())
+        self.assertFalse(yerel.kapsam & uzak.kapsam)
+        self.assertIn("calistir_x86_pc_genis", yerel.kapsam)
+        self.assertIn("calistir_bm_x86_ag_iki", yerel.kapsam)
+        self.assertTrue(uzak.kapsam)
+
     def test_gercek_kapi_agaci(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        tek, = planla(tarifler, siniflar, False)
-        yerel, uzak = planla(tarifler, siniflar, True)
+        tek, = planla(tarifler, siniflar)
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU])
         self.assertEqual(tek.kapsam, yerel.kapsam | uzak.kapsam)
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertEqual({siniflar[k] for k in uzak.kapsam}, {"x86-qemu"})
         self.assertIn("calistir_bm_x86_ag_iki", yerel.kapsam)
-        self.assertIn("calistir_bm_x86_nvme", uzak.kapsam)
         self.assertEqual(siniflar["calistir_codegen_bootstrap"], "derleyici")
         self.assertEqual(siniflar["calistir_parser_diff"], "derleyici")
         self.assertEqual(siniflar["calistir_lean_tam"], "diger")
@@ -29,19 +60,20 @@ class TakimTest(unittest.TestCase):
     def test_arm_tcg_istege_bagli(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        varsayilan, eski = planla(tarifler, siniflar, True)
-        yerel, uzak = planla(tarifler, siniflar, True, arm_tcg=True)
+        _, eski = planla(tarifler, siniflar, [YEREL, KOSUCU])
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU], arm_tcg=True)
         tasinan = {"calistir_spark_imaj_denetimi", "calistir_smp_queue_test_arm",
                    "calistir_arm_uart_mmio32"}
-        self.assertEqual(uzak.kapsam - eski.kapsam, tasinan)
-        self.assertEqual(varsayilan.kapsam - yerel.kapsam, tasinan)
+        self.assertEqual(uzak.kapsam - eski.kapsam - {k for k in uzak.kapsam if siniflar[k] == "x86-qemu"},
+                         tasinan)
+        self.assertFalse(tasinan & yerel.kapsam)
         self.assertIn("calistir_arm_mcs_ilerleme", yerel.kapsam)
         self.assertIn("calistir_arm_smp", yerel.kapsam)
 
     def test_gecmis_sirasi(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        _, normal = planla(tarifler, siniflar, True)
+        kaynaklar = [YEREL, KOSUCU]
         with TemporaryDirectory() as td:
             yol = Path(td) / "zaman.tsv"
             yol.write_text("calistir_bm_x86_nvme\t0\t700\t0\tx86-qemu\n"
@@ -51,20 +83,17 @@ class TakimTest(unittest.TestCase):
                            "calistir_bm_x86_disk\tbozuk\t0\t0\n")
             sureler = gecmis_sureleri(yol)
             self.assertEqual(sureler["calistir_bm_x86_nvme"], 900)
-            _, sirali = planla(tarifler, siniflar, True, sureler=sureler)
+            _, sirali = planla(tarifler, siniflar, kaynaklar, sureler=sureler)
         self.assertEqual(sirali.hedefler[:2], ("calistir_bm_x86_nvme", "calistir_x86_usb_cikar_tak"))
-        self.assertEqual(sirali.kapsam, normal.kapsam)
 
     def test_iki_kosucu_kapilari_bolmeden_dagitir(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        yerel, tek = planla(tarifler, siniflar, True)
-        yerel2, a, b = planla(tarifler, siniflar, True, kosucu_sayisi=2)
-        self.assertEqual(yerel2, yerel)
-        self.assertEqual(tek.kapsam, a.kapsam | b.kapsam)
-        self.assertFalse(a.kapsam & b.kapsam)
+        yerel, a, b = planla(tarifler, siniflar, [YEREL, KOSUCU, KOSUCU])
+        self.assertEqual(siniflar.keys(), yerel.kapsam | a.kapsam | b.kapsam)
+        self.assertFalse(a.kapsam & b.kapsam or yerel.kapsam & (a.kapsam | b.kapsam))
         self.assertTrue(a.kapsam and b.kapsam)
-        disk = next(p for p in (a, b) if "calistir_bm_x86_disk" in p.kapsam)
+        disk = next(p for p in (yerel, a, b) if "calistir_bm_x86_disk" in p.kapsam)
         self.assertIn("calistir_bm_x86_ramdisk", disk.kapsam)
 
     def test_es_zamanli_ve_kirmizi(self):

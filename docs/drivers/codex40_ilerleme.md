@@ -15,6 +15,9 @@
   rc=2, 242 tarifli kapı (240 yeşil, 2 kırmızı) ve 10 şemsiye. İki
   kırmızı kapı için üçer bağımsız tekrar ayrıldı. İlk bölünmüş koşumda
   x86 işçisi 12 CPU ve 23.037 MiB görmesine rağmen `-j1` seçti.
+- İki kırmızı kapı Spark'ta ayrı ayrı 3/3 geçti. Tek kapı
+  medyanları `calistir_arm_smp` için 32,85 sn ve
+  `calistir_bm_x86_acilis_suresi` için 37,44 sn.
 
 ## 2. Çalışma anında bellek kabulü
 
@@ -28,3 +31,19 @@
   147 kayıt buldu.
 - Mutasyon: etkin payların toplamını kabulden çıkarınca 12 MiB havuzda
   8 + 6 MiB eşzamanlı kabul edildi ve kapasite testi kırmızıya düştü.
+
+## 3. Yerleşim ve iş sayısı
+
+- Yerleşim ortak kapı önkoşullarını tek konakta tutuyor. Belleğe sığan
+  grupları, geçmiş grup süresini ve her makinenin make iş sayısını
+  kullanarak en uzun gruptan başlayıp yerleştiriyor.
+- Gerçek koşucu denetiminde 12 CPU ve 8.333 MiB konuk havuzu ölçüldü.
+  Geçmiş yerel sürelerle Spark'a 182, koşucuya 70 kapı atandı.
+  Geniş PC matrisi ve karma ARM/x86 kapısı Spark'ta kaldı.
+- Kapılar: 29 koşucu testi geçti, ShellCheck aracı gereken 1 test atlandı.
+  Yerleşim denetimi gerçek 252 kapıyı çakışmasız kapsadı.
+- Mutasyon: uzak konak bellek süzgeci çıkarıldığında 12.288 MiB'lik
+  kapı 8.701 MiB havuza atandı ve yerleşim testi kırmızıya düştü.
+- Spark'ta 24 temsilî kapı ile `-j10`, `-j14` ve `-j18` üç döner sırada
+  ölçülüyor. ARM SMP, ARM zaman oranı ve x86 açılış süresi kâhinleri
+  matrise dahil. Kayıtlar `build/codex40-is-matrisi/` altında.

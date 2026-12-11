@@ -1,16 +1,15 @@
 """Konak kaynaklarını ve kapıların konuk belleği tavanlarını okur."""
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import tarifleri_oku
 from siniflar import KOK, dogrula
+from kaynak import konak
 
 TABLO = Path(__file__).with_name("bellek.tsv")
-MIB = 2**20
 KONAK_YEDEK = 2048
 IS_YEDEK = 1024
 
@@ -26,45 +25,6 @@ def tablo_oku(yol=TABLO):
             raise ValueError(f"{yol}:{no}: geçersiz bellek satırı")
         sonuc[ad] = mib * konuk
     return sonuc
-
-
-def cgroup_dizinleri(proc, fs):
-    try:
-        satirlar = (proc / "self/cgroup").read_text(encoding="ascii").splitlines()
-    except OSError:
-        return
-    for satir in satirlar:
-        if satir.startswith("0::"):
-            dizin = fs / satir[3:].lstrip("/")
-            yield dizin
-            for p in dizin.parents:
-                if not p.is_relative_to(fs):
-                    break
-                yield p
-
-
-def konak(proc=Path("/proc"), fs=Path("/sys/fs/cgroup")):
-    try:
-        cpu = len(os.sched_getaffinity(0))
-    except AttributeError:
-        cpu = os.cpu_count() or 1
-    veri = (proc / "meminfo").read_text(encoding="ascii")
-    mem = next(int(s.split()[1]) // 1024 for s in veri.splitlines() if s.startswith("MemAvailable:"))
-    for d in cgroup_dizinleri(proc, fs):
-        try:
-            kota, periyot = (d / "cpu.max").read_text(encoding="ascii").split()
-            if kota != "max":
-                cpu = min(cpu, max(1, int(kota) // int(periyot)))
-        except FileNotFoundError:
-            pass
-        try:
-            sinir = (d / "memory.max").read_text(encoding="ascii").strip()
-            if sinir != "max":
-                kullanim = int((d / "memory.current").read_text(encoding="ascii"))
-                mem = min(mem, max(0, (int(sinir) - kullanim) // MIB))
-        except FileNotFoundError:
-            pass
-    return cpu, mem
 
 
 def main():

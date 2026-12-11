@@ -27,7 +27,7 @@ class BellekTest(unittest.TestCase):
             (fs / "takim/cpu.max").write_text("350000 100000\n")
             (fs / "takim/memory.max").write_text(str(18 * 2**30))
             (fs / "takim/memory.current").write_text(str(2 * 2**30))
-            with patch("bellek.os.sched_getaffinity", return_value=set(range(12))):
+            with patch("kaynak.os.sched_getaffinity", return_value=set(range(12))):
                 self.assertEqual(konak(proc, fs), (3, 16 * 1024))
 
     def test_buyuk_matriks(self):

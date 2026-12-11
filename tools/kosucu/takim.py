@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import median
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -54,12 +55,16 @@ def gecmis_sureleri(yol):
     except FileNotFoundError:
         return {}
     sureler = {}
+    hatalar = set()
     for satir in satirlar:
         alan = satir.split("\t")
         if len(alan) < 4:
             continue
         ad, bas, son, kod = alan[:4]
-        if not ad.startswith("calistir_") or kod != "0":
+        if not ad.startswith("calistir_"):
+            continue
+        if kod != "0":
+            hatalar.add(ad)
             continue
         try:
             sure = float(son) - float(bas)
@@ -67,7 +72,7 @@ def gecmis_sureleri(yol):
             continue
         if math.isfinite(sure) and sure >= 0:
             sureler[ad] = sureler.get(ad, 0.0) + sure
-    return sureler
+    return {ad: sure for ad, sure in sureler.items() if ad not in hatalar}
 
 
 def uzak_sirala(tarifler, hedefler, sureler):
@@ -77,9 +82,7 @@ def uzak_sirala(tarifler, hedefler, sureler):
     return tuple(sorted(hedefler, key=agirlik, reverse=True)) if sureler else hedefler
 
 
-def uzak_bol(tarifler, hedefler, adet, sureler):
-    if adet == 1:
-        return [hedefler]
+def kapi_gruplari(tarifler, hedefler):
     kumeler = []
     for ad in hedefler:
         yeni = ({ad}, agac(tarifler, (ad,)))
@@ -91,33 +94,47 @@ def uzak_bol(tarifler, hedefler, adet, sureler):
             else:
                 kalan.append((kokler, kapsam))
         kumeler = [*kalan, yeni]
-    yollar = [set() for _ in range(adet)]
-    toplamlar = [0.0] * adet
-
-    def sure(kume):
-        return sum((sureler or {}).get(k, 1.0) for k in kume[1])
-
-    for kume in sorted(kumeler, key=sure, reverse=True):
-        i = min(range(adet), key=toplamlar.__getitem__)
-        yollar[i].update(kume[0])
-        toplamlar[i] += sure(kume)
-    return [tuple(k for k in hedefler if k in yol) for yol in yollar if yol]
+    return kumeler
 
 
-def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None, kosucu_sayisi=1):
+def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_tcg):
+    """Paylaşılan kapıları tek grupta tutup iş yükünü make slotlarına böler."""
+    gruplar = kapi_gruplari(tarifler, hedefler)
+    izinli_arm = agac(tarifler, ARM_TCG_KOKLER & set(hedefler)) if arm_tcg else set()
+    temiz = [s for s in sureler.values() if s > 0]
+    varsayilan = median(temiz) if temiz else 1.0
+
+    def agirlik(kapsam):
+        return sum(sureler.get(k, varsayilan) for k in sorted(kapsam) if tarifler[k].komut)
+
+    def uygunluk(kapsam):
+        gereken = max((bellek.get(k, 0) for k in kapsam), default=0)
+        if any(siniflar[k] != "x86-qemu" and k not in izinli_arm for k in kapsam):
+            return [0]
+        uzak = [i for i, bilgi in enumerate(kaynaklar[1:], 1)
+                if gereken <= bilgi["konuk_havuzu_mib"]]
+        return uzak if uzak and kapsam & izinli_arm else [0, *uzak]
+
+    agirlikli = [(kokler, agirlik(kapsam), uygunluk(kapsam)) for kokler, kapsam in gruplar]
+    yuk = [0.0] * len(kaynaklar)
+    yollar = [set() for _ in kaynaklar]
+    for kokler, sure, uygun in sorted(agirlikli, key=lambda g: (len(g[2]), -g[1])):
+        i = min(uygun, key=lambda i: ((yuk[i] + sure) / kaynaklar[i]["is"], -i))
+        yollar[i].update(kokler)
+        yuk[i] += sure
+    return [uzak_sirala(tarifler, tuple(k for k in hedefler if k in yol), sureler)
+            for yol in yollar]
+
+
+def planla(tarifler, siniflar, kaynaklar=(), *, arm_tcg=False, sureler=None):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
-    if not bol:
+    if len(kaynaklar) < 2:
         secimler = [("yerel", sirali)]
     else:
-        yerel = tuple(k for k in sirali if siniflar.get(k) != "x86-qemu"
-                      and (not arm_tcg or k not in ARM_TCG_KOKLER))
-        # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
-        yerel_agac = agac(tarifler, yerel)
-        uzak = tuple(k for k in sirali if k not in yerel_agac)
-        uzak = uzak_sirala(tarifler, uzak, sureler)
-        secimler = [("yerel", yerel)]
-        for i, kapilar in enumerate(uzak_bol(tarifler, uzak, kosucu_sayisi, sureler), 1):
-            secimler.append(("kosucu" if i == 1 else f"kosucu-{i}", kapilar))
+        from bellek import tablo_oku
+        yollar = lpt_yerlesim(tarifler, siniflar, sirali, kaynaklar, tablo_oku(), sureler or {}, arm_tcg)
+        adlar = ("yerel", "kosucu", "kosucu-2")
+        secimler = [(adlar[i], yol) for i, yol in enumerate(yollar) if i == 0 or yol]
     parcalar = []
     gorulen = set()
     for ad, hedefler in secimler:
@@ -290,15 +307,20 @@ def ana(kosucu, is_sayisi):
                 uzaklar.append(uzak)
         if len(adresler) > 1 and not uzaklar:
             print("Hiçbir koşucuya ulaşılamadı. Tüm kapılar yerelde.", flush=True)
-        kip = "bölünmüş" if uzaklar else "yerel"
-        print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
         sureler = gecmis_sureleri(KOK / "build/zaman.tsv") if uzaklar else None
-        parcalar = planla(tarifler, siniflar, bool(uzaklar), arm_tcg=arm_tcg == "1",
-                         sureler=sureler, kosucu_sayisi=len(uzaklar))
-        if uzaklar:
+        kaynaklar = [{"is": is_sayisi}, *(uzak.kaynaklar for uzak in uzaklar)]
+        parcalar = planla(tarifler, siniflar, kaynaklar, arm_tcg=arm_tcg == "1", sureler=sureler)
+        kip = "bölünmüş" if len(parcalar) > 1 else "yerel"
+        print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
+        if uzaklar and len(parcalar) > 1:
             paket = cikti / "kaynak.tar"
             kaynak = paket, yap(KOK, paket)
-            uzaklar = [partial(uzak, kaynak=kaynak) for uzak in uzaklar[:len(parcalar) - 1]]
+            konumlar = dict(zip(("kosucu", "kosucu-2"), uzaklar))
+            uzaklar = [partial(konumlar[p.ad], kaynak=kaynak) for p in parcalar[1:]]
+        else:
+            if uzaklar:
+                print("Koşuculara atanabilecek kapı yok. Tüm kapılar yerelde.", flush=True)
+            uzaklar = []
         kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar)
     is_toplami = sum(
         json.loads(p.read_text(encoding="utf-8"))["is"]

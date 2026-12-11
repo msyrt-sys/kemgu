@@ -82,7 +82,7 @@ def yerel_kapilari_yaz(yol, tarifler, kayit):
     from takim import planla
 
     siniflar = dogrula(tarifler)
-    parca, = planla(tarifler, siniflar, False)
+    parca, = planla(tarifler, siniflar)
     satirlar = ["kapi\tsinif\tkonum\thizlandirici\tsure_sn\tkod"]
     for ad, sinif in sorted(siniflar.items()):
         olcum_adi = "test" if ad == "calistir_lexer_test" else ad
