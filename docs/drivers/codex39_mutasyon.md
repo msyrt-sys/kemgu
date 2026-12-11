@@ -23,5 +23,7 @@ Kâhinler normal kaynakla geçti. Aşağıdaki geçici değişiklikler ilgili k�
 | 18 | `calistir_chatgpt_kopru` içindeki TLS duman kapısı | Şifreli kaydın iç türünün bir biti değiştirildi | İki derleyicide de ilk AES kayıt vektörü çıkış 6 |
 | Ek 1 | `dalga39-psk-qemu` | Yeni biletin saklanması atlandı | İki mimari ve iki derleyicide `session_reused` dizisi `[False, False]` oldu |
 | Ek 2 | `dalga39-tls-p256-qemu` | HelloRetryRequest sonrasında P-256 payına geçiş engellendi | OpenSSL iki derleyicide de uyarı 47 ile reddetti |
+| Ek 3 | `dalga39-ocsp` | İptal durumu belirsiz olarak döndürüldü | İptal vektörü çıkış 3 |
+| Ek 3 | `dalga39-ocsp-qemu` | Ayrıştırılan zımba oturum kaydından çıkarıldı | İki derleyicide tanılama satırı eksik |
 
 Kök Makefile dışında tanımlanan kapılar `make -f tests/drivers/Makefile.drivers <kapı>` ile çalışır. Bölüm 14 ayrı çalışmaya ayrıldı.

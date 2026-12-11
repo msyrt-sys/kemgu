@@ -190,3 +190,14 @@ Dalga kapılarının geçici kaynak değişiklikleri ve gözlenen ayrımlar
   içeren örneğin bekleme bütçesi 12 sn'den 45 sn'ye çıktı ve üç kez geçti.
 - Grup değişimi geçici olarak bozulduğunda iki x86_64 derleyicisinde de
   OpenSSL uyarı 47 ile el sıkışmayı reddetti.
+
+## Ek 3 — OCSP zımbalama
+
+- TLS istemcisi zımbalanmış OCSP yanıtının DER yapısını ve sertifika
+  durumlarını ayrıştırır. `tls dene` durumları sunucu bildirimi olarak
+  gösterir. X.509 zinciri kendi doğrulama adımlarından geçer.
+- `dalga39-ocsp` iki derleyicide sekiz DER durumunu, `dalga39-ocsp-qemu`
+  OpenSSL ile iyi ve iptal edilmiş durumun tanılama çıktısını doğruladı.
+  KeyUpdate, TLS 1.2 reddi ve olumsuz el sıkışma kapıları da geçti.
+- İptal durumu değiştirildiğinde DER vektörü çıkış 3 verdi. Zımba raporu
+  oturumdan çıkarılınca iki QEMU derleyicisinde de beklenen çıktı eksikti.

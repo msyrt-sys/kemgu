@@ -1,3 +1,4 @@
+kullan drivers::kripto::ocsp::{ OcspRapor };
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc!=2 { ver 1; }
     değişken port: tam64=kag_sayi(sis_argv(argv,1),65535);
@@ -21,6 +22,12 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             değişken n: tam64=ktls_oku(&değişken s,p,4096);
             eğer n<5 { kag_satir(s.son_hata); ver 6; }
             eğer sis_bayt_al(p)!=72 veya sis_bayt_al(p+1)!=84 veya sis_bayt_al(p+2)!=84 veya sis_bayt_al(p+3)!=80 { ver 8; }
+            için ocsp: s.ocsp {
+                için durum: ocsp.durumlar {
+                    kag_satir(metin_birlestir("TLS OCSP ",metin_birlestir(tam_metin(ocsp.yanit olarak tam64),
+                            metin_birlestir(" ",tam_metin(durum olarak tam64)))));
+                }
+            }
             kag_satir(metin_birlestir("TLS PROBE OK ",tam_metin(s.takim olarak tam64)));
             ktls_kapat(&değişken s);
             ver 0;

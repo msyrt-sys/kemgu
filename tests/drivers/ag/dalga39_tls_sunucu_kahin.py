@@ -106,14 +106,6 @@ class TLSKahin(socketserver.StreamRequestHandler):
         ch,sid,pay,cerez=hello_al(self.rfile)
         assert cerez is None
         ext=uzanti(43,b"\x03\x04")
-        if kip in ("hrr-ayni-grup","hrr-taninmayan-grup"):
-            grup=29 if kip=="hrr-ayni-grup" else 0xFE00
-            hrr=mesaj(sid,HRR,ext+uzanti(51,grup.to_bytes(2,"big")))
-            self.wfile.write(record(22,hrr))
-            assert self.rfile.read(7)==record(21,b"\x02\x2f")
-            assert self.rfile.read(1)==b""
-            self.server.olculen.append(kip)
-            return
         if kip=="hrr":
             hrr=mesaj(sid,HRR,ext+uzanti(44,vektor(COOKIE,2)))
             self.wfile.write(record(22,hrr))

@@ -1,7 +1,8 @@
 // TLS istemcisinin kayıt ve oturum akışı. Taşıyıcı mimariye bağlı girişleri sağlar.
+kullan drivers::kripto::ocsp::{ OcspRapor };
 kullan drivers::ag::tls_bayt::{ TlsOkur,tls_okur,tls_kes,tls_ekle, tls_es, tls_acik, tls_sil, tls_metin };
 kullan drivers::ag::tls_el::{ TlsMerhaba, TLS_EL_SINIRI, TLS_X25519, TLS_P256, tls_ileti, tls_istemci_merhaba,
-    tls_sunucu_merhaba, tls_sifreli_uzantilar, tls_sertifika_listesi, tls_certificate_verify,
+    tls_sunucu_merhaba, tls_sifreli_uzantilar, TlsSertifikalar, tls_sertifika_ucusu, tls_certificate_verify,
     tls_ozet, tls_hkdf_cikar, tls_taban_sir, tls_taban_psk, tls_ana_sir, tls_etiketle, tls_finished, tls_finished_es, TlsBilet, tls_bilet_bos, tls_bilet_oku, tls_bilet_sil, tls_bilet_yas };
 kullan drivers::ag::tls_kayit::{ TlsYon, TlsKayit, TLS_KAYIT_AZAMI, TLS_DUZ_AZAMI,
     tls_yon_bos, tls_yon_yeni, tls_yon_sil, tls_yon_yenile, tls_kayit_baslik, tls_kayit_yaz, tls_kayit_ac };
@@ -47,6 +48,7 @@ genel yapı KtlsOturum {
     bilet_kullan: mantıksal;
     yeniden: mantıksal;
     zincir_son: tam64;
+    genel ocsp: Dizi<OcspRapor>;
 }
 
 yapı KtlsMerhaba { hello: TlsMerhaba; transkript: Dizi<dtam8>; dh: Dizi<sabitsüre<dtam8>>; }
@@ -54,7 +56,7 @@ yapı KtlsIleti { tur: tam32; ham: Dizi<dtam8>; icerik: Dizi<dtam8>; }
 
 genel işlev ktls_tasiyicili(t: KtlsTasiyici) -> KtlsOturum {
     ver KtlsOturum {fd:-1,adres:0,takim:0,alpn:yanlış,tamamlandi:yanlış,giden:tls_yon_bos(),gelen:tls_yon_bos(),
-        sertifikalar:[],uyari:0,ccs:0,el:[],el_konum:0,temiz_adres:0,uygulama_boy:0,uygulama_konum:0,kapandi:yanlış,son_hata:"",tasiyici:t,bilet:tls_bilet_bos(),yeniden_ana:[],bilet_kullan:yanlış,yeniden:yanlış,zincir_son:0};
+        sertifikalar:[],uyari:0,ccs:0,el:[],el_konum:0,temiz_adres:0,uygulama_boy:0,uygulama_konum:0,kapandi:yanlış,son_hata:"",tasiyici:t,bilet:tls_bilet_bos(),yeniden_ana:[],bilet_kullan:yanlış,yeniden:yanlış,zincir_son:0,ocsp:[]};
 }
 
 çıplak işlev ktls_ham_al(p: tam64) -> tam32 {
@@ -302,12 +304,13 @@ işlev ktls_sunucu_ucus(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sert
         eşleş ktls_el_bekle(s,11,doğru,son) {
             hata(e) => { ver hata(e); }
             tamam(v) => {
-                eşleş tls_sertifika_listesi(v.icerik) {
+                eşleş tls_sertifika_ucusu(v.icerik) {
                     hata(e) => { s.uyari=42; ver hata(e); }
                     tamam(z) => {
-                        s.sertifikalar=z;
+                        s.sertifikalar=z.zincir;
+                        s.ocsp=z.ocsp;
                         eğer değil guvensiz_mod {
-                            eşleş x509_zincir_son(z,guven,ad,an) {
+                            eşleş x509_zincir_son(z.zincir,guven,ad,an) {
                                 hata(e) => { s.uyari=42; ver hata(e); }
                                 tamam(v) => { s.zincir_son=v; }
                             }

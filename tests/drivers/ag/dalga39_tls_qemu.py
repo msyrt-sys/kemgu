@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from cryptography import x509
+from cryptography.x509 import ocsp
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, ec, rsa
 from cryptography.x509.oid import NameOID
@@ -60,10 +61,14 @@ def main():
     kip=arg.add_mutually_exclusive_group()
     kip.add_argument("--p256",action="store_true")
     kip.add_argument("--p256-sabotaj",action="store_true")
+    kip.add_argument("--ocsp",action="store_true")
+    kip.add_argument("--ocsp-sabotaj",action="store_true")
     a=arg.parse_args()
     derleyici=a.derleyici
     p256=a.p256 or a.p256_sabotaj
-    w=Path(f"build/t39p_{Path(derleyici).name}_{int(p256)}_{int(a.p256_sabotaj)}").resolve()
+    ocsp_kipi=a.ocsp or a.ocsp_sabotaj
+    etiket="p256" if p256 else "ocsp" if ocsp_kipi else "temel"
+    w=Path(f"build/t39p_{Path(derleyici).name}_{etiket}_{int(a.p256_sabotaj or a.ocsp_sabotaj)}").resolve()
     w.mkdir(exist_ok=True)
     k = rsa.generate_private_key(public_exponent=65537,key_size=2048)
     ca = ec.derive_private_key(3981,ec.SECP256R1())
@@ -78,6 +83,8 @@ def main():
     tasiyici=None
     if a.p256_sabotaj:
         tasiyici=tasiyici_sabotaji(w,"eğer v.grup==TLS_P256 {","eğer v.grup==TLS_X25519 {")
+    if a.ocsp_sabotaj:
+        tasiyici=tasiyici_sabotaji(w,"s.ocsp=z.ocsp;","s.ocsp=[];")
     derle(derleyici,kaynak,elf,tls=tasiyici)
     subprocess.run(["bash","test/bm_x86_uefi_harness.sh"],check=True,env={
         **os.environ,"UEFI_DERLEYICI":derleyici,"UEFI_CALISMA_DIZINI":str(w),
@@ -93,6 +100,20 @@ def main():
             with socket.socket() as dinle:
                 dinle.bind(("127.0.0.1",0))
                 port=dinle.getsockname()[1]
+            ocsp_ayar=[]
+            if ocsp_kipi:
+                leaf=x509.load_pem_x509_certificate((w/"web.pem").read_bytes())
+                issuer=x509.load_pem_x509_certificate((w/"ca.pem").read_bytes())
+                ilk=datetime(2026,1,1,tzinfo=timezone.utc)
+                son=datetime(2030,1,1,tzinfo=timezone.utc)
+                iptal=no==4867
+                durum=ocsp.OCSPCertStatus.REVOKED if iptal else ocsp.OCSPCertStatus.GOOD
+                yanit=(ocsp.OCSPResponseBuilder().add_response(leaf,issuer,hashes.SHA1(),
+                       durum,ilk,son,ilk if iptal else None,None)
+                       .responder_id(ocsp.OCSPResponderEncoding.HASH,issuer).sign(ca,hashes.SHA256()))
+                yol=w/f"{no}.ocsp.der"
+                yol.write_bytes(yanit.public_bytes(serialization.Encoding.DER))
+                ocsp_ayar=["-status_file",str(yol)]
             gunluk=w/f"{no}.log"
             anahtar=w/f"{no}.keys"
             anahtar.unlink(missing_ok=True)
@@ -100,7 +121,7 @@ def main():
             s=kaynaklar.enter_context(subprocess.Popen(["openssl","s_server","-tls1_3","-www","-accept",f"127.0.0.1:{port}",
                 "-cert",str(w/"web.pem"),"-key",str(w/"web.key"),"-cert_chain",str(w/"ca.pem"),
                 "-num_tickets","2","-ciphersuites",takim,"-alpn","http/1.1","-keylogfile",str(anahtar),
-                *(["-groups","P-256","-msg"] if p256 else [])],
+                *(["-groups","P-256","-msg"] if p256 else []),*ocsp_ayar],
                 stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL))
             kaynaklar.callback(s.terminate)
             for _ in range(100):
@@ -121,6 +142,10 @@ def main():
                 sonuc=komut(c,f"tls_probe {konuk_port}",sure=45)
                 print(sonuc.decode(errors="replace"),flush=True)
                 assert f"TLS PROBE OK {no}".encode() in sonuc, sonuc
+                if ocsp_kipi:
+                    assert f"TLS OCSP 0 {int(no==4867)}".encode() in sonuc, ("OCSP bildirimi",sonuc)
+                else:
+                    assert b"TLS OCSP" not in sonuc,sonuc
                 assert re.search(rb"\[tls_probe\.elf pid=\d+ cikis=0\]",sonuc), sonuc
             c.expected=c.output()
             c.shutdown()

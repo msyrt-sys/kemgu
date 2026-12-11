@@ -1,3 +1,4 @@
+kullan drivers::kripto::ocsp::{ OcspRapor };
 kullan drivers::ag::http::{ HttpUrl,http_url_tls };
 kullan drivers::kripto::der::{ DerOge,DerImlec,der_imlec,der_bitti,der_bekle,der_ilerle,der_icerik_es };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz };
@@ -35,6 +36,16 @@ işlev ktani_rapor(s: &KtlsOturum) {
     eğer s.alpn { kag_satir("ALPN http/1.1"); }
     değilse { kag_satir("ALPN anlaşılmadı"); }
     kag_satir(metin_birlestir("Sunucunun sunduğu sertifika sayısı ",tam_metin(dizi_boyut(s.sertifikalar) olarak tam64)));
+    için rapor: s.ocsp {
+        kag_satir(metin_birlestir("OCSP doğrulanmamış yanıt kodu ",tam_metin(rapor.yanit olarak tam64)));
+        için durum: rapor.durumlar {
+            eşleş durum {
+                0 => { kag_satir("OCSP bildirimi iyi"); }
+                1 => { kag_satir("OCSP bildirimi iptal edilmiş"); }
+                _ => { kag_satir("OCSP bildirimi belirsiz"); }
+            }
+        }
+    }
     için x: s.sertifikalar {
         kag_satir(metin_birlestir("Konu ",ktani_ad(x.der,x.konu)));
         kag_satir(metin_birlestir("Yayıncı ",ktani_ad(x.der,x.yayinci)));

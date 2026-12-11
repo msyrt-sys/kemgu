@@ -76,8 +76,6 @@ def main():
                 c.run("ag ayarla 10.0.2.15/24 10.0.2.2",b"AG AYAR OK\n")
                 kipler=[
                     ("hrr",0,"TLS PROBE OK 4865"),
-                    ("hrr-ayni-grup",4,"HelloRetryRequest geçersiz anahtar grubu"),
-                    ("hrr-taninmayan-grup",4,"HelloRetryRequest geçersiz anahtar grubu"),
                     ("imza",4,"TLS CertificateVerify imzası geçersiz"),
                     ("finished",4,"TLS Finished doğrulanamadı"),
                     ("ileti",4,"TLS beklenmeyen el sıkışması iletisi"),

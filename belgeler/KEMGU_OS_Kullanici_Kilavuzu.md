@@ -688,7 +688,8 @@ indir --devam https://dalga39.test/aralik aralik.txt
 
 x86_64'te `tls dene` TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun
 sunduğu her sertifikanın konu adını, yayıncısını ve SHA-256 parmak izini
-gösterir. İsteğe bağlı portun varsayılan değeri 443'tür.
+gösterir. İsteğe bağlı portun varsayılan değeri 443'tür. Sunucu OCSP yanıtı
+eklerse `tls dene` sonucu sunucunun bildirdiği durum olarak gösterir.
 
 <!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
 ```text

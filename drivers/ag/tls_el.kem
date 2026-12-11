@@ -1,3 +1,4 @@
+kullan drivers::kripto::ocsp::{ OcspRapor,ocsp_oku };
 // RFC 8446: ClientHello, ServerHello/HelloRetryRequest ve sunucu uçuşu.
 kullan drivers::ag::tls_bayt::{ TlsOkur, tls_okur, tls_bitti, tls_sayi, tls_kes,
     tls_vektor, tls_yaz, tls_ekle, tls_vektor_yaz, tls_es, tls_metin, tls_acik, tls_sil };
@@ -131,6 +132,7 @@ genel işlev tls_istemci_merhaba(ad: metin, r: Dizi<dtam8>, kimlik: Dizi<dtam8>,
     tls_vektor_yaz(sni,n,2);
     tls_uzanti(e,0,sni);
     tls_uzanti(e,43,[2,3,4]);
+    tls_uzanti(e,5,[1,0,0,0,0]);
     tls_uzanti(e,10,[0,4,0,29,0,23]);
     // CertificateVerify için RSA-PSS-RSAE, ECDSA P-256 ve Ed25519.
     tls_uzanti(e,13,[0,10,8,4,8,5,8,6,4,3,8,7]);
@@ -255,24 +257,49 @@ genel işlev tls_sifreli_uzantilar(b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     ver tamam((gorulen&4)!=0);
 }
 
-genel işlev tls_sertifika_listesi(b: Dizi<dtam8>) -> sonuç<Dizi<X509Sertifika>,metin> {
+genel yapı TlsSertifikalar {
+    genel zincir: Dizi<X509Sertifika>;
+    genel ocsp: Dizi<OcspRapor>;
+}
+işlev tls_sertifika_ocsp(b: Dizi<dtam8>) -> sonuç<OcspRapor,metin> {
+    değişken e: TlsOkur=tls_okur(b,0,dizi_boyut(b));
+    eğer tls_sayi(&değişken e,2)!=5 { ver hata("Beklenmeyen TLS CertificateEntry uzantısı"); }
+    değişken status: Dizi<dtam8> = tls_vektor(&değişken e,2);
+    eğer değil tls_bitti(&e) { ver hata("TLS OCSP uzantısı yinelendi veya kesik"); }
+    değişken o: TlsOkur=tls_okur(status,0,dizi_boyut(status));
+    eğer tls_sayi(&değişken o,1)!=1 { ver hata("TLS OCSP yanıt türü"); }
+    değişken veri: Dizi<dtam8> = tls_vektor(&değişken o,3);
+    eğer değil tls_bitti(&o) { ver hata("TLS OCSP yanıt uzunluğu"); }
+    ver ocsp_oku(veri);
+}
+genel işlev tls_sertifika_ucusu(b: Dizi<dtam8>) -> sonuç<TlsSertifikalar,metin> {
     değişken o: TlsOkur = tls_okur(b,0,dizi_boyut(b));
     eğer tls_sayi(&değişken o,1)!=0 { ver hata("TLS sunucu sertifika bağlamı boş olmalı"); }
     değişken liste: Dizi<dtam8> = tls_vektor(&değişken o,3);
     eğer değil tls_bitti(&o) veya dizi_boyut(liste)<1 { ver hata("TLS sertifika listesi uzunluğu"); }
     değişken c: TlsOkur=tls_okur(liste,0,dizi_boyut(liste));
     değişken z: Dizi<X509Sertifika> = [];
+    değişken raporlar: Dizi<OcspRapor> = [];
     iken c.gecerli ve değil tls_bitti(&c) {
         değişken n: tam32 = tls_sayi(&değişken c,3);
         eğer n<1 veya n>65536 veya dizi_boyut(z)>=8 { ver hata("TLS sertifika zinciri sınırı"); }
         değişken sert: Dizi<dtam8> = tls_kes(&değişken c,n);
-        değişken ext: tam32 = tls_sayi(&değişken c,2);
-        // İstemci CertificateEntry uzantısı istemedi.
-        eğer değil c.gecerli veya ext!=0 { ver hata("Beklenmeyen TLS CertificateEntry uzantısı"); }
+        değişken ext: Dizi<dtam8> = tls_vektor(&değişken c,2);
+        eğer değil c.gecerli { ver hata("TLS CertificateEntry uzantı uzunluğu"); }
+        eğer dizi_boyut(ext)>0 {
+            eşleş tls_sertifika_ocsp(ext) {
+                hata(e) => { ver hata(e); }
+                tamam(v) => { dizi_ekle(raporlar,v); }
+            }
+        }
         eşleş x509_ayristir(sert) { hata(e) => { ver hata(e); } tamam(s) => { dizi_ekle(z,s); } }
     }
     eğer değil tls_bitti(&c) { ver hata("TLS sertifika iletisi kesik"); }
-    ver tamam(z);
+    ver tamam(TlsSertifikalar {zincir:z,ocsp:raporlar});
+}
+
+genel işlev tls_sertifika_listesi(b: Dizi<dtam8>) -> sonuç<Dizi<X509Sertifika>,metin> {
+    eşleş tls_sertifika_ucusu(b) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(v.zincir); } }
 }
 
 genel işlev tls_certificate_verify(b: Dizi<dtam8>, s: &X509Sertifika,
