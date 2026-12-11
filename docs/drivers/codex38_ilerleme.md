@@ -128,3 +128,10 @@ koşucu donanımına bağlı.
 19 dk 43 sn, 240 kapı. Bütün tarif çıkışları sıfır. Disk denetiminde
 önce ve sonra sıfır geçici dizin. Belge kapısı 163,580 sn ile 142 sn
 bütçesini aştı. Günlük `build/dalga38-ara-10.log`.
+
+## 11 — Koşucu kılavuzu
+
+WSL2 iç içe sanallaştırma, yansıtılmış ağ, bellek ve CPU payı, güç ayarı,
+çıplak Ubuntu, OpenSSH, üç takım kipi ve sorun giderme belgelendi. Bash
+örnekleri çalıştırılmadan ayrıştırıldı. Kılavuzun iç içe sanallaştırma
+değeri kapatılınca WSL ayar testi rc=1 verdi.
