@@ -1339,3 +1339,13 @@ _dalga39-psk-qemu: $(X86_KAHIN_ON) calistir_kem_os_arm
 	  python3 -B tests/drivers/ag/dalga39_https_qemu.py "build/$$d" --psk && \
 	  python3 -B tests/drivers/ag/dalga39_arm_https_qemu.py "build/$$d" --psk || exit $$?; \
 	done
+
+.PHONY: dalga39-tls-p256-qemu _dalga39-tls-p256-qemu
+dalga39-tls-p256-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga39-tls-p256-qemu
+
+_dalga39-tls-p256-qemu: $(X86_KAHIN_ON) calistir_kem_os_arm
+	@for d in kemgu codegen; do \
+	  python3 -B tests/drivers/ag/dalga39_tls_qemu.py "build/$$d" --p256 && \
+	  python3 -B tests/drivers/ag/dalga39_arm_https_qemu.py "build/$$d" --p256 || exit $$?; \
+	done

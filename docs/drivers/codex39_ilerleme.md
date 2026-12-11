@@ -178,3 +178,15 @@ Dalga kapılarının geçici kaynak değişiklikleri ve gözlenen ayrımlar
   `-k` kipinde tam el sıkışma gördü. İndirilen FAT dosyaları birebir eşleşti.
 - Biletin saklanması geçici olarak atlandığında dört koşumda da ikinci
   bağlantı tam el sıkışma yaptı.
+
+## Ek 2 — P-256 ECDHE
+
+- İstemci ilk payı X25519 ile gönderir. Sunucu HelloRetryRequest ile
+  `secp256r1` seçerse ikinci ClientHello P-256 payını içerir.
+- `dalga39-tls-p256-qemu` iki derleyicide x86_64 OpenSSL günlüğündeki
+  HelloRetryRequest ve iki ClientHello iletisini ve iki şifre takımında
+  HTTP trafiğini doğruladı. ARM64 kabuğu P-256 isteyen yerel sunucuyla
+  HTTPS ve FAT denetimlerini geçti. ARM öz derleyicide altı el sıkışma
+  içeren örneğin bekleme bütçesi 12 sn'den 45 sn'ye çıktı ve üç kez geçti.
+- Grup değişimi geçici olarak bozulduğunda iki x86_64 derleyicisinde de
+  OpenSSL uyarı 47 ile el sıkışmayı reddetti.

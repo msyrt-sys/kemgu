@@ -1,6 +1,6 @@
 // TLS istemcisinin kayıt ve oturum akışı. Taşıyıcı mimariye bağlı girişleri sağlar.
 kullan drivers::ag::tls_bayt::{ TlsOkur,tls_okur,tls_kes,tls_ekle, tls_es, tls_acik, tls_sil, tls_metin };
-kullan drivers::ag::tls_el::{ TlsMerhaba, TLS_EL_SINIRI, tls_ileti, tls_istemci_merhaba,
+kullan drivers::ag::tls_el::{ TlsMerhaba, TLS_EL_SINIRI, TLS_X25519, TLS_P256, tls_ileti, tls_istemci_merhaba,
     tls_sunucu_merhaba, tls_sifreli_uzantilar, tls_sertifika_listesi, tls_certificate_verify,
     tls_ozet, tls_hkdf_cikar, tls_taban_sir, tls_taban_psk, tls_ana_sir, tls_etiketle, tls_finished, tls_finished_es, TlsBilet, tls_bilet_bos, tls_bilet_oku, tls_bilet_sil, tls_bilet_yas };
 kullan drivers::ag::tls_kayit::{ TlsYon, TlsKayit, TLS_KAYIT_AZAMI, TLS_DUZ_AZAMI,
@@ -8,6 +8,7 @@ kullan drivers::ag::tls_kayit::{ TlsYon, TlsKayit, TLS_KAYIT_AZAMI, TLS_DUZ_AZAM
 kullan drivers::kripto::x509::{ X509Sertifika };
 kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_zincir_son };
 kullan stdlib::kripto::egri25519::{ x25519 };
+kullan drivers::kripto::p256::{ p256_acik,p256_ortak };
 
 genel yapı KtlsTasiyici {
     genel oku: işlev(tam64,tam64,tam64) -> tam64;
@@ -48,7 +49,7 @@ genel yapı KtlsOturum {
     zincir_son: tam64;
 }
 
-yapı KtlsMerhaba { hello: TlsMerhaba; transkript: Dizi<dtam8>; }
+yapı KtlsMerhaba { hello: TlsMerhaba; transkript: Dizi<dtam8>; dh: Dizi<sabitsüre<dtam8>>; }
 yapı KtlsIleti { tur: tam32; ham: Dizi<dtam8>; icerik: Dizi<dtam8>; }
 
 genel işlev ktls_tasiyicili(t: KtlsTasiyici) -> KtlsOturum {
@@ -221,14 +222,16 @@ işlev ktls_el_bekle(s: &değişken KtlsOturum,tur: tam32,sifreli: mantıksal,so
 }
 
 işlev ktls_merhaba(s: &değişken KtlsOturum,ad: metin,rast: Dizi<dtam8>,kimlik: Dizi<dtam8>,
-                   acik: Dizi<dtam8>,bilet: TlsBilet,son: tam64) -> sonuç<KtlsMerhaba,metin> {
+                   acik: Dizi<dtam8>,x: Dizi<sabitsüre<dtam8>>,p: Dizi<sabitsüre<dtam8>>,
+                   bilet: TlsBilet,son: tam64) -> sonuç<KtlsMerhaba,metin> {
     değişken transkript: Dizi<dtam8> = [];
     değişken cerez: Dizi<dtam8> = [];
     değişken takim: tam32=0;
+    değişken grup: tam32=TLS_X25519;
     değişken tur: tam32=0;
     iken tur<2 {
         değişken yas: tam64=tls_bilet_yas(bilet,ktls_tik(s));
-        eşleş tls_istemci_merhaba(ad,rast,kimlik,acik,cerez,bilet,yas,transkript) {
+        eşleş tls_istemci_merhaba(ad,rast,kimlik,acik,grup,cerez,bilet,yas,transkript) {
             hata(e) => { ver hata(e); }
             tamam(istemci) => {
                 eğer değil ktls_duz_yaz(s,22,istemci) { ver hata("TLS ClientHello gönderilemedi"); }
@@ -244,6 +247,13 @@ işlev ktls_merhaba(s: &değişken KtlsOturum,ad: metin,rast: Dizi<dtam8>,kimlik
                     tamam(v) => {
                         eğer v.yeniden {
                             eğer tur!=0 { s.uyari=10; ver hata("İkinci TLS HelloRetryRequest"); }
+                            eğer v.grup==TLS_P256 {
+                                eşleş p256_acik(p) {
+                                    hata(e) => { s.uyari=47; ver hata(e); }
+                                    tamam(yeni) => { acik=tls_acik(yeni); }
+                                }
+                                grup=TLS_P256;
+                            }
                             cerez=v.cerez;
                             takim=v.takim;
                             // İlk ClientHello yerine RFC 8446 message_hash kaydı kullanılır.
@@ -255,8 +265,16 @@ işlev ktls_merhaba(s: &değişken KtlsOturum,ad: metin,rast: Dizi<dtam8>,kimlik
                             eğer takim!=0 ve takim!=v.takim {
                                 s.uyari=47; ver hata("TLS HelloRetryRequest şifre takımı değişti");
                             }
+                            eğer v.grup!=grup { s.uyari=47; ver hata("TLS sunucu anahtar grubu değişti"); }
                             tls_ekle(transkript,m.ham);
-                            ver tamam(KtlsMerhaba {hello:v,transkript:transkript});
+                            değişken pay: Dizi<sabitsüre<dtam8>> = x509_gizli(v.acik,0,dizi_boyut(v.acik));
+                            değişken dh: sonuç<Dizi<sabitsüre<dtam8>>,metin> = hata("TLS ortak sır");
+                            eğer grup==TLS_P256 { dh=p256_ortak(p,pay); }
+                            değilse { dh=x25519(x,pay); }
+                            eşleş dh {
+                                hata(e) => { s.uyari=47; ver hata(e); }
+                                tamam(r) => { ver tamam(KtlsMerhaba {hello:v,transkript:transkript,dh:r}); }
+                            }
                         }
                     }
                 }
@@ -379,23 +397,22 @@ işlev ktls_el(s: &değişken KtlsOturum,ad: metin,guven: Dizi<X509Sertifika>,an
     değişken rast: Dizi<dtam8> = tls_acik(tls_etiketle(prk,"client random",bos,32));
     değişken kimlik: Dizi<dtam8> = tls_acik(tls_etiketle(prk,"session id",bos,32));
     değişken k: Dizi<sabitsüre<dtam8>> = tls_etiketle(prk,"x25519 scalar",bos,32);
+    // Çok seyrek aralık reddinde bağlantı yeni tohumla yeniden kurulabilir.
+    değişken p: Dizi<sabitsüre<dtam8>> = tls_etiketle(prk,"p256 scalar",bos,32);
     tls_sil(prk);
     değişken taban: Dizi<sabitsüre<dtam8>> = x509_gizli([9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],0,32);
     değişken acik: Dizi<dtam8> = [];
-    eşleş x25519(k,taban) { hata(e) => { tls_sil(k); ver hata(e); } tamam(v) => { acik=tls_acik(v); } }
-    eşleş ktls_merhaba(s,ad,rast,kimlik,acik,bilet,son) {
-        hata(e) => { tls_sil(k); ver hata(e); }
-        tamam(m) => {
-            değişken pay: Dizi<dtam8> = m.hello.acik;
-            eşleş x25519(k,x509_gizli(pay,0,dizi_boyut(pay))) {
-                hata(e) => { tls_sil(k); s.uyari=47; ver hata(e); }
-                tamam(dh) => {
-                    tls_sil(k);
-                    ver ktls_el_anahtarlar(s,ad,guven,an,guvensiz_mod,m,dh,bilet,son);
-                }
-            }
-        }
+    eşleş x25519(k,taban) {
+        hata(e) => { tls_sil(k); tls_sil(p); ver hata(e); }
+        tamam(v) => { acik=tls_acik(v); }
+    }
+    değişken sonuc: sonuç<KtlsMerhaba,metin> = ktls_merhaba(s,ad,rast,kimlik,acik,k,p,bilet,son);
+    tls_sil(k);
+    tls_sil(p);
+    eşleş sonuc {
+        hata(e) => { ver hata(e); }
+        tamam(m) => { ver ktls_el_anahtarlar(s,ad,guven,an,guvensiz_mod,m,m.dh,bilet,son); }
     }
 }
 

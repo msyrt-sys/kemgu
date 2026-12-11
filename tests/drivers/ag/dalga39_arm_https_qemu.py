@@ -29,9 +29,10 @@ def main():
     kip.add_argument("--sabotaj",action="store_true")
     kip.add_argument("--psk",action="store_true")
     kip.add_argument("--psk-sabotaj",action="store_true")
+    kip.add_argument("--p256",action="store_true")
     a=p.parse_args()
     d=a.derleyici
-    kip="psk-mut" if a.psk_sabotaj else "psk" if a.psk else "mut" if a.sabotaj else "temel"
+    kip="psk-mut" if a.psk_sabotaj else "psk" if a.psk else "mut" if a.sabotaj else "p256" if a.p256 else "temel"
     w=Path(f"build/t39-arm-{Path(d).name}-{kip}").resolve()
     w.mkdir(exist_ok=True)
     kaynak=Path("build/kem_os_comb.kem")
@@ -62,6 +63,8 @@ def main():
     ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.minimum_version=ctx.maximum_version=ssl.TLSVersion.TLSv1_3
     ctx.set_alpn_protocols(["http/1.1"])
+    if a.p256:
+        ctx.set_ecdh_curve("prime256v1")
     ctx.load_cert_chain(pem,key)
     esp=w/"esp.fat"
     data=w/"veri.fat"
@@ -105,7 +108,8 @@ def main():
                     (f"indir -k https://{YANLIS_ALAN}/metin dogrulanmadi.txt","UYARI: TLS SERTİFİKA DOĞRULAMASI KAPALI",0),
                     (f"indir https://{ALAN}/dongu gecersiz.txt","indir yonlendirme siniri",1),
                 ):
-                    b=c.komut(satir)
+                    sure=45 if a.p256 and "/dongu " in satir else 12
+                    b=c.komut(satir,sure=sure)
                     print(satir,b.decode(errors="replace"),flush=True)
                     assert bek.encode() in b,b
                     c.komut("echo $?",f"{kod}\n".encode())

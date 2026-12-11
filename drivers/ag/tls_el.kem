@@ -10,6 +10,7 @@ kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
 genel sabit TLS_AES_128_GCM: tam32=0x1301;
 genel sabit TLS_CHACHA20: tam32=0x1303;
 genel sabit TLS_X25519: tam32=29;
+genel sabit TLS_P256: tam32=23;
 genel sabit TLS_EL_SINIRI: tam32=262144;
 
 genel yapı TlsMerhaba {
@@ -109,11 +110,18 @@ işlev tls_psk_imzala(hello: Dizi<dtam8>,bilet: TlsBilet,once: Dizi<dtam8>) {
     tls_sil(m);
 }
 
+işlev tls_pay_bicimi(grup: tam32,acik: Dizi<dtam8>) -> mantıksal {
+    eğer grup==TLS_X25519 { ver dizi_boyut(acik)==32; }
+    ver grup==TLS_P256 ve dizi_boyut(acik)==65 ve acik[0]==4;
+}
+
 genel işlev tls_istemci_merhaba(ad: metin, r: Dizi<dtam8>, kimlik: Dizi<dtam8>, acik: Dizi<dtam8>,
-                                  cerez: Dizi<dtam8>,bilet: TlsBilet,yas: tam64,once: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+                                  grup: tam32,cerez: Dizi<dtam8>,bilet: TlsBilet,yas: tam64,once: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     değişken ad_boyu: tam32 = metin_uzunluk(ad) olarak tam32;
     eğer ad_boyu<1 veya ad_boyu>253 veya dizi_boyut(r)!=32 veya dizi_boyut(kimlik)>32
-        veya dizi_boyut(acik)!=32 veya dizi_boyut(cerez)>1024 { ver hata("TLS ClientHello parametreleri"); }
+        veya dizi_boyut(cerez)>1024 veya değil tls_pay_bicimi(grup,acik) {
+        ver hata("TLS ClientHello parametreleri");
+    }
     değişken n: Dizi<dtam8> = tls_metin(ad);
     için c: n { eğer c<=32 veya c>=127 { ver hata("TLS SNI adı geçersiz"); } }
     değişken e: Dizi<dtam8> = [];
@@ -123,14 +131,16 @@ genel işlev tls_istemci_merhaba(ad: metin, r: Dizi<dtam8>, kimlik: Dizi<dtam8>,
     tls_vektor_yaz(sni,n,2);
     tls_uzanti(e,0,sni);
     tls_uzanti(e,43,[2,3,4]);
-    tls_uzanti(e,10,[0,2,0,29]);
+    tls_uzanti(e,10,[0,4,0,29,0,23]);
     // CertificateVerify için RSA-PSS-RSAE, ECDSA P-256 ve Ed25519.
     tls_uzanti(e,13,[0,10,8,4,8,5,8,6,4,3,8,7]);
     // Sertifika imzasında RSA PKCS#1 v1.5 ve daha uzun ECDSA karmaları da var.
     tls_uzanti(e,50,[0,20,8,4,8,5,8,6,4,3,5,3,6,3,8,7,4,1,5,1,6,1]);
     tls_uzanti(e,16,[0,9,8,104,116,116,112,47,49,46,49]);
-    değişken pay: Dizi<dtam8> = [0,36,0,29,0,32];
-    tls_ekle(pay,acik);
+    değişken pay: Dizi<dtam8> = dizi_olustur(dizi_boyut(acik)+6);
+    tls_yaz(pay,dizi_boyut(acik)+4,2);
+    tls_yaz(pay,grup,2);
+    tls_vektor_yaz(pay,acik,2);
     tls_uzanti(e,51,pay);
     eğer dizi_boyut(cerez)>0 {
         değişken c: Dizi<dtam8> = [];
@@ -188,9 +198,12 @@ genel işlev tls_sunucu_merhaba(b: Dizi<dtam8>, kimlik: Dizi<dtam8>) -> sonuç<T
             51 => {
                 eğer grup!=0 { ver hata("Yinelenen TLS anahtar payı"); }
                 grup=tls_sayi(&değişken v,2);
-                eğer yeniden { ver hata("HelloRetryRequest desteklenmeyen anahtar payı istiyor"); }
-                acik=tls_vektor(&değişken v,2);
-                eğer grup!=TLS_X25519 veya dizi_boyut(acik)!=32 { ver hata("TLS X25519 payı biçimi"); }
+                eğer yeniden {
+                    eğer grup!=TLS_P256 { ver hata("HelloRetryRequest geçersiz anahtar grubu"); }
+                } değilse {
+                    acik=tls_vektor(&değişken v,2);
+                    eğer değil tls_pay_bicimi(grup,acik) { ver hata("TLS anahtar payı biçimi"); }
+                }
             }
             44 => {
                 eğer değil yeniden veya dizi_boyut(cerez)>0 { ver hata("Beklenmeyen TLS çerezi"); }
@@ -202,7 +215,7 @@ genel işlev tls_sunucu_merhaba(b: Dizi<dtam8>, kimlik: Dizi<dtam8>) -> sonuç<T
         eğer değil tls_bitti(&v) { ver hata("TLS ServerHello uzantı uzunluğu"); }
     }
     eğer değil surum { ver hata("TLS 1.3 desteklenmiyor"); }
-    eğer değil tls_bitti(&e) veya (yeniden ve dizi_boyut(cerez)==0) veya (değil yeniden ve grup!=TLS_X25519) {
+    eğer değil tls_bitti(&e) veya (yeniden ve grup==0 ve dizi_boyut(cerez)==0) veya (değil yeniden ve grup==0) {
         ver hata("Eksik TLS ServerHello uzantısı");
     }
     ver tamam(TlsMerhaba {takim:takim,grup:grup,acik:acik,cerez:cerez,yeniden:yeniden,psk:psk});

@@ -1,5 +1,6 @@
 """Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması ve kayıtları."""
 
+import argparse
 from pathlib import Path
 from datetime import datetime, timezone
 from contextlib import ExitStack
@@ -22,6 +23,7 @@ from surec_imaj import imajlar
 from surec_elf import derle
 from surec_kahin import SurecConsole
 from dalga39_tls_kayit_kahin import dogrula
+from dalga39_tls_sunucu_kahin import HRR
 
 
 def ad(s):
@@ -40,9 +42,28 @@ def sert(konu, yayinci, key, signer, serial, ca):
                   ).public_bytes(serialization.Encoding.PEM)
 
 
+def tasiyici_sabotaji(w, once, sonra):
+    ortak=Path("drivers/ag/tls_istemci.kem").read_text(encoding="utf-8")
+    assert ortak.count(once)==1,once
+    dosya=w/"tls_sabotaj.kem"
+    dosya.write_text(ortak.replace(once,sonra),encoding="utf-8")
+    modul="::".join(dosya.relative_to(Path.cwd()).with_suffix("").parts)
+    tasiyici=w/"tls_tasiyici.kem"
+    sarmal=Path("runtime/kullanici/x86_64/kem_tls.kem").read_text(encoding="utf-8")
+    tasiyici.write_text(sarmal.replace("drivers::ag::tls_istemci",modul),encoding="utf-8")
+    return tasiyici
+
+
 def main():
-    derleyici=sys.argv[1] if len(sys.argv)>1 else "build/kemgu"
-    w=Path("build/t39p-"+Path(derleyici).name).resolve()
+    arg=argparse.ArgumentParser(description=__doc__)
+    arg.add_argument("derleyici",nargs="?",default="build/kemgu")
+    kip=arg.add_mutually_exclusive_group()
+    kip.add_argument("--p256",action="store_true")
+    kip.add_argument("--p256-sabotaj",action="store_true")
+    a=arg.parse_args()
+    derleyici=a.derleyici
+    p256=a.p256 or a.p256_sabotaj
+    w=Path(f"build/t39p_{Path(derleyici).name}_{int(p256)}_{int(a.p256_sabotaj)}").resolve()
     w.mkdir(exist_ok=True)
     k = rsa.generate_private_key(public_exponent=65537,key_size=2048)
     ca = ec.derive_private_key(3981,ec.SECP256R1())
@@ -54,7 +75,10 @@ def main():
     kaynak=w/"tls_probe.kem"
     kaynak.write_bytes(Path(__file__).with_name("dalga39_tls_konuk.kem.in").read_bytes())
     elf=w/"tls_probe.elf"
-    derle(derleyici,kaynak,elf)
+    tasiyici=None
+    if a.p256_sabotaj:
+        tasiyici=tasiyici_sabotaji(w,"eğer v.grup==TLS_P256 {","eğer v.grup==TLS_X25519 {")
+    derle(derleyici,kaynak,elf,tls=tasiyici)
     subprocess.run(["bash","test/bm_x86_uefi_harness.sh"],check=True,env={
         **os.environ,"UEFI_DERLEYICI":derleyici,"UEFI_CALISMA_DIZINI":str(w),
         "UEFI_YALNIZ_DERLE":"1","UEFI_KAYNAK":"test/ornekler/kem_os_x86_kabuk.kem"})
@@ -75,7 +99,8 @@ def main():
             f=kaynaklar.enter_context(gunluk.open("wb"))
             s=kaynaklar.enter_context(subprocess.Popen(["openssl","s_server","-tls1_3","-www","-accept",f"127.0.0.1:{port}",
                 "-cert",str(w/"web.pem"),"-key",str(w/"web.key"),"-cert_chain",str(w/"ca.pem"),
-                "-num_tickets","2","-ciphersuites",takim,"-alpn","http/1.1","-keylogfile",str(anahtar)],
+                "-num_tickets","2","-ciphersuites",takim,"-alpn","http/1.1","-keylogfile",str(anahtar),
+                *(["-groups","P-256","-msg"] if p256 else [])],
                 stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL))
             kaynaklar.callback(s.terminate)
             for _ in range(100):
@@ -101,6 +126,9 @@ def main():
             c.shutdown()
     for takim,no,konuk_port in takimlar:
         dogrula(pcap,w/f"{no}.keys",konuk_port,mac,takim)
+        if p256:
+            iz=(w/f"{no}.log").read_text(encoding="utf-8",errors="replace")
+            assert HRR[:8].hex(" ") in iz and iz.count("ClientHello")==2,iz[-1500:]
 
 
 if __name__=="__main__":
