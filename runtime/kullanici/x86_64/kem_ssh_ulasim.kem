@@ -122,7 +122,7 @@ işlev ssh_tampon_gonder(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
     iken i<n { sis_bayt_koy(p+(i olarak tam64),ssh_bayt::oku_u8(b,i)); i=i+1; }
     ver kag_hepsini_yaz(fd,p,n olarak tam64)==(n olarak tam64);
 }
-işlev ssh_dolgu(tohum: Dizi<sabitsüre<dtam8>>, sayi: tam64) -> Dizi<dtam8> {
+işlev ssh_dolgu_gizli(tohum: Dizi<sabitsüre<dtam8>>, sayi: tam64) -> Dizi<sabitsüre<dtam8>> {
     değişken g: Dizi<sabitsüre<dtam8>> =dizi_olustur(40);
     için z: tohum { dizi_ekle(g,z); }
     değişken k: tam32=56;
@@ -130,9 +130,15 @@ işlev ssh_dolgu(tohum: Dizi<sabitsüre<dtam8>>, sayi: tam64) -> Dizi<dtam8> {
         değişken x: tam32=((sayi>>k)&255) olarak tam32;
         dizi_ekle(g,sabitsüre_olustur(x olarak dtam8)); k=k-8;
     }
-    değişken d: Dizi<dtam8> =ssh_ifsa_bayt(ssh_ozet(g));
+    değişken d: Dizi<sabitsüre<dtam8>> =ssh_ozet(g);
     ssh_gizli_sifirla(g);
     ver d;
+}
+işlev ssh_dolgu(tohum: Dizi<sabitsüre<dtam8>>, sayi: tam64) -> Dizi<dtam8> {
+    değişken gizli: Dizi<sabitsüre<dtam8>> =ssh_dolgu_gizli(tohum,sayi);
+    değişken acik: Dizi<dtam8> =ssh_ifsa_bayt(gizli);
+    ssh_gizli_sifirla(gizli);
+    ver acik;
 }
 işlev ssh_yaz_ham(s: &değişken SshOturum, yuk: Dizi<dtam8>) -> mantıksal {
     değişken h: tam32=8;
@@ -222,22 +228,22 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     değişken tohum_ct: Dizi<sabitsüre<dtam8>> =ssh_gizle(tohum);
     değişken i: tam32=0;
     iken i<dizi_boyut(tohum) { tohum[i]=0 olarak dtam8; i=i+1; }
-    eğer dizi_boyut(s.dolgu_tohumu)==0 { s.dolgu_tohumu=ssh_gizle(ssh_dolgu(tohum_ct,0)); }
+    eğer dizi_boyut(s.dolgu_tohumu)==0 { s.dolgu_tohumu=ssh_dolgu_gizli(tohum_ct,0); }
     değişken istemci: Dizi<dtam8> =ssh_kexinit_kip(ssh_aralik(ssh_dolgu(tohum_ct,1),0,16),
         "chacha20-poly1305@openssh.com,aes128-ctr","hmac-sha2-256");
-    eğer değil ssh_yaz_ham(s,istemci) { ver hata("SSH KEXINIT yazımı"); }
+    değişken gizli: Dizi<sabitsüre<dtam8>> =ssh_dolgu_gizli(tohum_ct,2);
+    ssh_gizli_sifirla(tohum_ct);
+    eğer değil ssh_yaz_ham(s,istemci) { ssh_gizli_sifirla(gizli); ver hata("SSH KEXINIT yazımı"); }
     değişken son: tam64=sis_tik()+1200;
     değişken sunucu: Dizi<dtam8> =ilk;
     eğer değil sunucu_baslatti {
-        eşleş ssh_beklenen(s,20,son) { hata(e)=>{ver hata(e);} tamam(v)=>{sunucu=v;} }
+        eşleş ssh_beklenen(s,20,son) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{sunucu=v;} }
     }
     değişken kip: SshKip=SshKip {gelen:0,giden:0,tahmini_atla:yanlış};
-    eşleş ssh_kex_sec(sunucu,doğru,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{kip=v;} }
-    eğer kip.tahmini_atla { eşleş ssh_oku_ham(s,son) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
+    eşleş ssh_kex_sec(sunucu,doğru,doğru) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{kip=v;} }
+    eğer kip.tahmini_atla { eşleş ssh_oku_ham(s,son) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{} } }
     değişken taban: Dizi<dtam8> =ssh_bayt::bayt_sifir(32);
     ssh_bayt::yaz_u8(taban,0,9);
-    değişken gizli: Dizi<sabitsüre<dtam8>> =ssh_gizle(ssh_dolgu(tohum_ct,2));
-    ssh_gizli_sifirla(tohum_ct);
     değişken acik: Dizi<dtam8> =[];
     eşleş x25519(gizli,ssh_gizle(taban)) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{acik=ssh_ifsa_bayt(v);} }
     değişken bas: Dizi<dtam8> =[30 olarak dtam8];
@@ -265,24 +271,44 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     için x: mpint { dizi_ekle(birlesik,x); }
     değişken ozet: Dizi<sabitsüre<dtam8>> =ssh_ozet(birlesik);
     ssh_gizli_sifirla(birlesik);
-    eşleş ssh_dogrula(ssh_ifsa_bayt(ozet),k,imza,pin) { hata(e)=>{ssh_gizli_sifirla(mpint); ver hata(e);} tamam(v)=>{} }
-    eğer dizi_boyut(s.oturum)==0 {
+    eşleş ssh_dogrula(ssh_ifsa_bayt(ozet),k,imza,pin) {
+        hata(e)=>{ssh_gizli_sifirla(mpint); ssh_gizli_sifirla(ozet); ver hata(e);}
+        tamam(v)=>{}
+    }
+    değişken ilk_oturum: mantıksal=dizi_boyut(s.oturum)==0;
+    eğer ilk_oturum {
         s.oturum=ozet; s.sunucu_anahtari=k;
     } değilse eğer değil ssh_diziler_esit(s.sunucu_anahtari,k) {
         ssh_gizli_sifirla(mpint);
+        ssh_gizli_sifirla(ozet);
         ver hata("SSH sunucu anahtarı oturum sırasında değişti");
     }
     değişken yeni: Dizi<dtam8> =[21 olarak dtam8];
-    eğer değil ssh_yaz_ham(s,yeni) { ssh_gizli_sifirla(mpint); ver hata("SSH NEWKEYS yazımı"); }
+    eğer değil ssh_yaz_ham(s,yeni) {
+        ssh_gizli_sifirla(mpint);
+        eğer değil ilk_oturum { ssh_gizli_sifirla(ozet); }
+        ver hata("SSH NEWKEYS yazımı");
+    }
     ssh_sifre_sil(&değişken s.giden);
     s.giden=ssh_yon_anahtari(kip.giden,mpint,ozet,s.oturum,0);
     eşleş ssh_beklenen(s,21,son) {
-        hata(e)=>{ssh_gizli_sifirla(mpint); ver hata(e);}
-        tamam(v)=>{eğer dizi_boyut(v)!=1 {ssh_gizli_sifirla(mpint); ver hata("SSH NEWKEYS boyu");}}
+        hata(e)=>{
+            ssh_gizli_sifirla(mpint);
+            eğer değil ilk_oturum { ssh_gizli_sifirla(ozet); }
+            ver hata(e);
+        }
+        tamam(v)=>{
+            eğer dizi_boyut(v)!=1 {
+                ssh_gizli_sifirla(mpint);
+                eğer değil ilk_oturum { ssh_gizli_sifirla(ozet); }
+                ver hata("SSH NEWKEYS boyu");
+            }
+        }
     }
     ssh_sifre_sil(&değişken s.gelen);
     s.gelen=ssh_yon_anahtari(kip.gelen,mpint,ozet,s.oturum,1);
     ssh_gizli_sifirla(mpint);
+    eğer değil ilk_oturum { ssh_gizli_sifirla(ozet); }
     s.paket=0; s.bayt=0;
     ver tamam(doğru);
 }

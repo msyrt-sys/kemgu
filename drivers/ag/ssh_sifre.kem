@@ -1,7 +1,7 @@
 // RFC 4253 ve OpenSSH ChaCha20-Poly1305 paket koruması.
 kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, ssh_aralik, ssh_dort_oku, ssh_paket_yuku_hizali };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
-kullan drivers::blok::aes_xts::{ aes_anahtar, aes_blok };
+kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok };
 kullan drivers::ortak::bayt::{ oku_u8 };
 kullan stdlib::kripto::karma::{ hmac_sha256 };
 kullan stdlib::kripto::sifre::{ chacha20_blok, chacha20_akis, poly1305_etiket, poly1305_esit, sifre_le32 };
@@ -12,7 +12,7 @@ genel yapı SshSifre {
     bas: Dizi<sabitsüre<dtam32>>;
     iv: Dizi<sabitsüre<dtam8>>;
     hmac: Dizi<sabitsüre<dtam8>>;
-    aes: Dizi<dtam32>;
+    aes: Dizi<sabitsüre<dtam32>>;
 }
 
 işlev ssh_sifre_bayt(n: tam32) -> Dizi<sabitsüre<dtam8>> {
@@ -37,8 +37,7 @@ işlev ssh_sifre_le(b: Dizi<sabitsüre<dtam8>>, bas: tam32, adet: tam32) -> Dizi
 genel işlev ssh_sifre_bos() -> SshSifre {
     değişken w: Dizi<sabitsüre<dtam32>> =[];
     değişken b: Dizi<sabitsüre<dtam8>> =[];
-    değişken a: Dizi<dtam32> =[];
-    ver SshSifre {kip:0,ana:w,bas:w,iv:b,hmac:b,aes:a};
+    ver SshSifre {kip:0,ana:w,bas:w,iv:b,hmac:b,aes:w};
 }
 
 genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
@@ -50,14 +49,12 @@ genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
         durum.bas=ssh_sifre_le(anahtar,32,8);
     } değilse eğer kip==2 ve dizi_boyut(anahtar)==16 ve dizi_boyut(iv)==16 ve dizi_boyut(hmac)==32 {
         durum.kip=2;
-        // AES çekirdeği sabit iş akışlıdır, ancak sözcük arayüzü sabitsüre sarmalı taşımaz.
-        değişken gecici: Dizi<dtam8> =ssh_ifsa_bayt(anahtar);
-        durum.aes=aes_anahtar(gecici,0);
-        değişken i: tam32=0;
-        iken i<16 { gecici[i]=0 olarak dtam8; i=i+1; }
+        değişken gecici: Dizi<sabitsüre<dtam32>> =ssh_sifre_le(anahtar,0,4);
+        durum.aes=aes_ctr_anahtar(gecici);
+        ssh_sifre_sozcuk_sifirla(gecici);
         durum.iv=ssh_sifre_bayt(16);
         durum.hmac=ssh_sifre_bayt(32);
-        i=0;
+        değişken i: tam32=0;
         iken i<16 { durum.iv[i]=iv[i]; i=i+1; }
         i=0;
         iken i<32 { durum.hmac[i]=hmac[i]; i=i+1; }
@@ -74,8 +71,7 @@ genel işlev ssh_sifre_sil(s: &değişken SshSifre) {
     ssh_sifre_sozcuk_sifirla(s.bas);
     ssh_gizli_sifirla(s.iv);
     ssh_gizli_sifirla(s.hmac);
-    değişken i: tam32=0;
-    iken i<dizi_boyut(s.aes) { s.aes[i]=0 olarak dtam32; i=i+1; }
+    ssh_sifre_sozcuk_sifirla(s.aes);
     s.kip=0;
 }
 
@@ -102,12 +98,12 @@ işlev ssh_chacha_etiket(s: SshSifre, sira: tam64, b: Dizi<dtam8>) -> Dizi<sabit
 işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken n: tam32=dizi_boyut(b);
     değişken d: Dizi<dtam8> =dizi_olustur(n);
-    değişken w: Dizi<dtam32> =[0,0,0,0];
+    değişken w: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(4);
     değişken i: tam32=0;
     iken i<n {
         değişken j: tam32=0;
-        iken j<4 { w[j]=ifşa(sifre_le32(s.iv,j*4)); j=j+1; }
-        aes_blok(s.aes,w,yanlış);
+        iken j<4 { w[j]=sifre_le32(s.iv,j*4); j=j+1; }
+        aes_ctr_blok(s.aes,w);
         // RFC 4344 kipinde sayaç 128 bit büyük uçlu olarak artar.
         değişken tasima: sabitsüre<dtam32> =sabitsüre_olustur(1 olarak dtam32);
         j=15;
@@ -120,12 +116,13 @@ işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
         }
         j=0;
         iken j<16 {
-            değişken a: dtam32=(w[j/4]>>(8*(j%4)))&255;
-            dizi_ekle(d,(a olarak dtam8)^b[i+j]);
+            değişken a: sabitsüre<dtam32> =w[j/4]>>(8*(j%4));
+            dizi_ekle(d,ifşa((a olarak sabitsüre<dtam8>)^sabitsüre_olustur(b[i+j])));
             j=j+1;
         }
         i=i+16;
     }
+    ssh_sifre_sozcuk_sifirla(w);
     ver d;
 }
 

@@ -77,3 +77,9 @@
 
 - `make -k -j10 --output-sync=target test_tumu_olcum` 27 dk 51 sn sürdü. 240 kapı geçti, ölçüm sarmalayıcısı 0 döndürdü. Disk denetimi koşum öncesi ve sonrası sıfır geçici dizin saydı.
 - Sekiz süre bütçesi uyarısı kaydedildi. En büyük fark `calistir_bm_x86_acilis_suresi` hedefinde 656,636 sn ve 77 sn bütçeydi. Kayıtlar `build/dalga37/ara-10.log`, `ara-10-zaman.tsv` ve `ara-10-rapor.txt`.
+
+## 12. Oturum anahtarlarının temizlenmesi
+
+- AES-CTR çizelgesi, ChaCha20 anahtarları, HMAC anahtarı, sayaç, oturum kimliği ve dolgu tohumu `sabitsüre` dizilerinde tutuluyor. X25519 sırrı ve anahtar değişimi türetim tamponları başarı ve hata yollarında sıfırlanıyor.
+- C ve öz ile `calistir_dalga37_sil` geçti. QMP, yerel Paramiko (AES-CTR) için 8 ve yerel OpenSSH (ChaCha20) için 6 dolu tamponu süreç hâlâ çalışırken okudu. Kapatmadan sonra aynı fiziksel sayfalardaki tamponlar sıfırdı.
+- Giden şifre durumunu sıfırlamayan test kopyası iki derleyicide de derlendi. QMP, AES-CTR'de 3 ve ChaCha20'de 2 sıfırlanmamış tampon buldu. Temiz kaynak iki derleyicide yeşil.

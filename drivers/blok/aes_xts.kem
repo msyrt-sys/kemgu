@@ -80,6 +80,47 @@ genel işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
     eğer değil ters { w=w^k; }
     ver w;
 }
+
+// CTR için genişletilmiş anahtar sabitsüre sözcüklerinde saklanır.
+genel işlev aes_ctr_anahtar(b: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
+    değişken k: Dizi<sabitsüre<dtam32>> = dizi_olustur(44);
+    için x: b { dizi_ekle(k,x); }
+    değişken rcon: dtam32=1;
+    değişken i: tam32=4;
+    iken i<44 {
+        değişken v: sabitsüre<dtam32> =k[i-1];
+        eğer i%4==0 {
+            // AES alt dönüşümü tablo veya anahtara bağlı dallanma kullanmaz.
+            v=sabitsüre_olustur(aes_sub(aes_cevir(ifşa(v),8),yanlış)^rcon);
+            rcon=aes_cift(rcon);
+        }
+        dizi_ekle(k,v^k[i-4]);
+        i=i+1;
+    }
+    ver k;
+}
+
+genel işlev aes_ctr_blok(k: Dizi<sabitsüre<dtam32>>,veri: Dizi<sabitsüre<dtam32>>) {
+    değişken a: dtam32=ifşa(veri[0]^k[0]);
+    değişken b: dtam32=ifşa(veri[1]^k[1]);
+    değişken c: dtam32=ifşa(veri[2]^k[2]);
+    değişken d: dtam32=ifşa(veri[3]^k[3]);
+    değişken i: tam32=1;
+    iken i<=10 {
+        değişken tur: tam32=i*4;
+        değişken ab: dtam32=aes_kaydir(a,b,c,d);
+        değişken bc: dtam32=aes_kaydir(b,c,d,a);
+        değişken cd: dtam32=aes_kaydir(c,d,a,b);
+        değişken da: dtam32=aes_kaydir(d,a,b,c);
+        a=aes_sutun(ab,ifşa(k[tur]),yanlış,i==10);
+        b=aes_sutun(bc,ifşa(k[tur+1]),yanlış,i==10);
+        c=aes_sutun(cd,ifşa(k[tur+2]),yanlış,i==10);
+        d=aes_sutun(da,ifşa(k[tur+3]),yanlış,i==10);
+        i=i+1;
+    }
+    veri[0]=sabitsüre_olustur(a); veri[1]=sabitsüre_olustur(b);
+    veri[2]=sabitsüre_olustur(c); veri[3]=sabitsüre_olustur(d);
+}
 genel çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
     değişken tur: tam32=0;
     değişken yon: tam32=4;
