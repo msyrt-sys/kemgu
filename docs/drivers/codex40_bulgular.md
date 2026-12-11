@@ -20,5 +20,26 @@
 
 | Kip | Taban medyan | Sonuç medyan | Hedef |
 | --- | ---: | ---: | ---: |
-| Yalnız Spark | Ölçüm sürüyor | — | ≤ 15 dk |
+| Yalnız Spark | İlk örnek 31 dk 41 sn (rc=2) | — | ≤ 15 dk |
 | Spark + x86 koşucu | Ölçüm sürüyor | — | ≤ 9 dk |
+
+## İlk taban koşumu
+
+Spark `-j10` koşumunun CPU doluluğu %88,9 ve boş CPU eşdeğeri 3 dk 31 sn
+oldu. 252 kapının 240'ı geçti, 10'u şemsiye, 2'si kırmızı. Ölçümü eksik
+tarifli kapı görülmedi. Kapı süreleri toplamı 4 sa 56 dk 55 sn.
+
+- `calistir_arm_smp` 30 dk 11 sn sürdü. Yeniden ölçümde dört konuk değeri
+  64,4–72,2 Hz aralığında kaldı. Kâhin bandı 75–125 Hz.
+- `calistir_bm_x86_acilis_suresi` 21 dk 50 sn sürdü. Aynı kapının ilk
+  aşımı host 794,8 ms, konuk 582,3 ms ve 31 başka QEMU ölçümüyle geldi.
+  1.203 sn sonra beş başka QEMU varken yapılan tekrarda host 756,4 ms,
+  konuk 546,3 ms ölçüldü. Host eşiği 650 ms.
+- Geçen en uzun kapı `calistir_arm_smp_paralel` 10 dk 45 sn sürdü.
+  KVM hızlanması ilk ölçümde 0,959, tekrarda 3,196. Eşik 1,50.
+- `calistir_bm_x86_ekran_fare` 7 dk 45 sn,
+  `calistir_bm_x86_cok_surec_cocuk` 7 dk 16 sn,
+  `calistir_bm_x86_dosyalar` 6 dk 52 sn,
+  `calistir_bm_x86_duzenle` ve `calistir_codegen_bootstrap` 6 dk 34 sn.
+- İlk bölünmüş koşumun işçi kaydı 12 CPU, 23.037 MiB kullanılabilir bellek,
+  en büyük kapı için 12.288 MiB ve `-j1` gösterdi.

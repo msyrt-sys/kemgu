@@ -11,4 +11,7 @@
 - Mutasyon: CPU boşta hesabından I/O bekleme sayacı çıkarıldığında test,
   beklenen %50 yerine %75 doluluk gördü ve kırmızıya düştü.
 - Taban koşumları 11 Aralık 2026 saat 20:44'te başladı. Ham veriler çalışma
-  ağacındaki `build/codex40-taban/` altında. Yerel ve bölünmüş ölçümler sürüyor.
+  ağacındaki `build/codex40-taban/` altında. İlk yerel koşum 31 dk 41 sn,
+  rc=2, 242 tarifli kapı (240 yeşil, 2 kırmızı) ve 10 şemsiye. İki
+  kırmızı kapı için üçer bağımsız tekrar ayrıldı. İlk bölünmüş koşumda
+  x86 işçisi 12 CPU ve 23.037 MiB görmesine rağmen `-j1` seçti.
