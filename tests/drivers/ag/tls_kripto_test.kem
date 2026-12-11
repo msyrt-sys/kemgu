@@ -1,4 +1,4 @@
-kullan tests::drivers::ag::tls_bulanik_test::{ tls_bulanik_sina };
+kullan tests::drivers::ag::tls_bulanik::{ tls_bulanik_sina };
 // Tam takımın iki derleyicide çalışan TLS kripto duman kapısı.
 // Daha geniş OpenSSL/Python korpusları Makefile.drivers ile çalıştırılır.
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };

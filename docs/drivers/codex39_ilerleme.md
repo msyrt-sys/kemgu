@@ -104,3 +104,11 @@ Bölüm 5'in kripto duman kapısı tam takımdaki ChatGPT köprüsüne bağland�
 - TLS doğrulaması sonrası gövde kopyasında 8192. ofsette bir bit döndürüldü.
   İki x86_64 derleyicisinde FAT özeti, iki ARM64 derleyicisinde bayt
   karşılaştırması mutasyonu yakaladı. ARM64 konuk çıkışı 9'du.
+
+## Ara tam takım 15
+
+İlk koşumda ChatGPT köprüsü, `*_test.kem` desenine uyan bulanık test
+yardımcısını giriş noktası olan bir program gibi bağlamaya çalıştı. Yardımcı
+`tls_bulanik.kem` adını aldı. 10.000 girdiyi içeren çağrı `tls_kripto_test.kem`
+içinde çalışmaya devam ediyor. Köprü 225 testi geçti. Yarım kalan koşumun
+geçici dizinleri `build/dalga39_kesinti_tanilari/ara15/` altında saklandı.
