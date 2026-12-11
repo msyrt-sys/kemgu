@@ -1,0 +1,22 @@
+işlev ssh_yardim() {
+    kag_satir("ssh [-i özel_anahtar] kullanici@ana_makine[:port]");
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"--yardim") { ssh_yardim(); ver 0; }
+    değişken yol: metin="";
+    değişken konum: tam64=1;
+    eğer argc==4 ve kag_esit(sis_argv(argv,1),"-i") { yol=sis_argv(argv,2); konum=3; }
+    eğer argc!=konum+1 { ssh_yardim(); ver 2; }
+    değişken hedef: SshHedef=SshHedef {ad:"",port:0,kullanici:""};
+    eşleş ssh_hedef_oku(sis_argv(argv,konum)) {
+        hata(e)=>{kag_satir(e); ver 2;}
+        tamam(h)=>{hedef=h;}
+    }
+    değişken s: SshOturum=ssh_oturum_bos();
+    değişken r: sonuç<mantıksal,metin> =ssh_kimlik_dogrula(&değişken s,hedef,ssh_ev(argc,argv),yol);
+    ssh_kapat(&değişken s);
+    eşleş r {
+        hata(e)=>{kag_satir(e); ver 1;}
+        tamam(v)=>{kag_satir("SSH kimlik doğrulaması tamamlandı."); ver 0;}
+    }
+}

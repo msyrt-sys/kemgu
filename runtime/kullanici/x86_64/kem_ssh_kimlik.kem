@@ -1,0 +1,147 @@
+kullan drivers::ag::ssh_anahtar::{ ssh_ed25519_kimlik, ssh_ozel_anahtar_oku, ssh_ozel_anahtar_yaz,
+    ssh_acik_anahtar_satiri, ssh_baytlari_sil };
+kullan stdlib::kripto::egri25519::{ ed25519_acik_anahtar, ed25519_imzala };
+
+yapı SshHedef { ad: metin; port: tam64; kullanici: metin; }
+
+işlev ssh_hedef_oku(x: metin) -> sonuç<SshHedef,metin> {
+    değişken n: tam32=metin_uzunluk(x);
+    değişken ayir: tam32= -1;
+    değişken port_yeri: tam32= -1;
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(x,i) olarak tam32;
+        eğer c==64 {
+            eğer ayir>=0 veya port_yeri>=0 { ver hata("SSH hedefi geçersiz"); }
+            ayir=i;
+        } değilse eğer c==58 {
+            eğer ayir<1 veya port_yeri>=0 { ver hata("SSH portu geçersiz"); }
+            port_yeri=i;
+        }
+        i=i+1;
+    }
+    eğer ayir<1 veya ayir>255 veya ayir+1>=n { ver hata("SSH hedefi kullanici@ana_makine biçiminde olmalı"); }
+    değişken kullanici: metin=metin_kes(x,0,ayir);
+    değişken port: tam64=22;
+    değişken ad_son: tam32=n;
+    eğer port_yeri>=0 {
+        port=kag_sayi(metin_kes(x,port_yeri+1,n-port_yeri-1),65535);
+        ad_son=port_yeri;
+    }
+    değişken ad: metin=metin_kes(x,ayir+1,ad_son-ayir-1);
+    eğer port<1 veya değil ssh_konak_gecerli(ad) { ver hata("SSH ana makine adı veya portu geçersiz"); }
+    ver tamam(SshHedef {ad:ad,port:port,kullanici:kullanici});
+}
+
+işlev ssh_parola_al(p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(1024);
+    değişken i: tam32=0;
+    iken i<1024 { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    değişken n: tam32=0;
+    değişken tasma: mantıksal=yanlış;
+    değişken klavye: mantıksal=sis_konumla(0,0,1)== -9;
+    sis_metin("SSH parolası: ");
+    iken doğru {
+        değişken c: tam32=ssh_girdi_karakteri(p,klavye);
+        eğer c==10 veya c==13 {
+            sis_bayt_yaz(1,10);
+            eğer tasma { ssh_gizli_sifirla(b); ver hata("SSH parola çok uzun"); }
+            değişken sonuc: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+            i=0;
+            iken i<n { dizi_ekle(sonuc,b[i]); i=i+1; }
+            ssh_gizli_sifirla(b);
+            ver tamam(sonuc);
+        }
+        eğer c<0 veya c==3 veya c==4 veya c==27 { ssh_gizli_sifirla(b); ver hata("SSH parola girişi iptal edildi"); }
+        eğer c==8 veya c==127 {
+            eğer n>0 {
+                n=n-1;
+                iken n>0 ve ifşa(b[n]&sabitsüre_olustur(192 olarak dtam8))==128 { n=n-1; }
+            }
+        } değilse eğer c>=32 {
+            eğer klavye ve c>127 {
+                değişken m: metin=kod_metin(c);
+                değişken boy: tam32=metin_uzunluk(m);
+                eğer n+boy>1024 { tasma=doğru; } değilse {
+                    i=0;
+                    iken i<boy {
+                        değişken x: tam32=metin_bayt(m,i) olarak tam32;
+                        b[n]=sabitsüre_olustur(x olarak dtam8); n=n+1; i=i+1;
+                    }
+                }
+            } değilse eğer n<1024 {
+                b[n]=sabitsüre_olustur(c olarak dtam8); n=n+1;
+            } değilse { tasma=doğru; }
+        }
+    }
+    ver hata("SSH parola girişi kesildi");
+}
+
+işlev ssh_kimlik_istegi(ad: metin, tur: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[50 olarak dtam8];
+    ssh_dize_ekle(b,ssh_metin(ad));
+    ssh_dize_ekle(b,ssh_metin("ssh-connection"));
+    ssh_dize_ekle(b,ssh_metin(tur));
+    ver b;
+}
+işlev ssh_kimlik_bekle(s: &değişken SshOturum) -> sonuç<mantıksal,metin> {
+    değişken son: tam64=sis_tik()+1200;
+    iken sis_tik()<son {
+        eşleş ssh_oku(s,son) {
+            hata(e)=>{ver hata(e);}
+            tamam(b)=>{
+                değişken t: tam32=ssh_bayt::oku_u8(b,0);
+                eğer t==52 ve dizi_boyut(b)==1 { ver tamam(doğru); }
+                eğer t==51 { ver hata("SSH kimlik doğrulaması reddedildi"); }
+                eğer t==60 { ver hata("SSH sunucusu parola değişikliği veya ek doğrulama istedi"); }
+                eğer t!=53 { ver hata("SSH kimlik doğrulama yanıtı geçersiz"); }
+            }
+        }
+    }
+    ver hata("SSH kimlik doğrulaması zaman aşımı");
+}
+işlev ssh_parola_dogrula(s: &değişken SshOturum,ad: metin) -> sonuç<mantıksal,metin> {
+    değişken parola: Dizi<sabitsüre<dtam8>> =[];
+    eşleş ssh_parola_al(s.tampon) {hata(e)=>{ver hata(e);} tamam(b)=>{parola=b;}}
+    değişken b: Dizi<dtam8> =ssh_kimlik_istegi(ad,"password");
+    dizi_ekle(b,0 olarak dtam8);
+    değişken gecici: Dizi<dtam8> =ssh_ifsa_bayt(parola);
+    ssh_dize_ekle(b,gecici);
+    ssh_baytlari_sil(gecici); ssh_gizli_sifirla(parola);
+    değişken rc: sonuç<mantıksal,metin> =ssh_yaz(s,b);
+    ssh_baytlari_sil(b);
+    eşleş rc {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    ver ssh_kimlik_bekle(s);
+}
+işlev ssh_acik_dogrula(s: &değişken SshOturum,ad: metin,yol: metin) -> sonuç<mantıksal,metin> {
+    değişken pem: Dizi<dtam8> =[];
+    eşleş ssh_dosya_al(yol,s.tampon,4096,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{pem=b;} }
+    değişken okuma: sonuç<Dizi<sabitsüre<dtam8>>,metin> =ssh_ozel_anahtar_oku(pem);
+    ssh_baytlari_sil(pem);
+    değişken tohum: Dizi<sabitsüre<dtam8>> =[];
+    eşleş okuma {hata(e)=>{ver hata(e);} tamam(b)=>{tohum=b;}}
+    değişken acik: Dizi<dtam8> =[];
+    eşleş ed25519_acik_anahtar(sha512_ozet,tohum) {
+        hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{acik=ssh_ifsa_bayt(b);}
+    }
+    değişken b: Dizi<dtam8> =ssh_kimlik_istegi(ad,"publickey");
+    dizi_ekle(b,1 olarak dtam8);
+    ssh_dize_ekle(b,ssh_metin("ssh-ed25519")); ssh_dize_ekle(b,ssh_ed25519_kimlik(acik));
+    değişken mesaj: Dizi<dtam8> =[];
+    ssh_dize_ekle(mesaj,ssh_ifsa_bayt(s.oturum));
+    için x: b { dizi_ekle(mesaj,x); }
+    değişken imza: Dizi<dtam8> =[];
+    eşleş ed25519_imzala(sha512_ozet,tohum,ssh_gizle(mesaj)) {
+        hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(v)=>{imza=ssh_ifsa_bayt(v);}
+    }
+    ssh_gizli_sifirla(tohum);
+    ssh_dize_ekle(b,ssh_ed25519_kimlik(imza));
+    eşleş ssh_yaz(s,b) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    ver ssh_kimlik_bekle(s);
+}
+
+işlev ssh_kimlik_dogrula(s: &değişken SshOturum,hedef: SshHedef,ev: metin,yol: metin) -> sonuç<mantıksal,metin> {
+    eşleş ssh_konak_yokla(s,hedef.ad,hedef.port,ev) {hata(e)=>{ver hata(e);} tamam(v)=>{}}
+    eğer metin_uzunluk(yol)>0 { ver ssh_acik_dogrula(s,hedef.kullanici,yol); }
+    ver ssh_parola_dogrula(s,hedef.kullanici);
+}

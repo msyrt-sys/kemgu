@@ -150,9 +150,9 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None):
         ek = ("runtime/kullanici/x86_64/kem_http.kem",) if Path(kaynak).stem in {"indir", "sunucu", "paket"} else ()
         if Path(kaynak).stem == "paket":
             ek += ("stdlib/kripto/karma.kem",)
-        if Path(kaynak).stem in {"ssh", "ssh_kex"}:
+        if Path(kaynak).stem in {"ssh", "ssh_kex", "ssh-anahtar"}:
             ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",
-                   "runtime/kullanici/x86_64/kem_ssh_konak.kem")
+                   "runtime/kullanici/x86_64/kem_ssh_konak.kem", "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:
@@ -192,7 +192,7 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker):
         subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if Path(kaynak).stem in {"paket", "ssh_kex", "ssh"}:
+    if Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar"}:
         # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
         # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
         kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",

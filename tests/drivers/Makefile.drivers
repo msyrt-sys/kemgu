@@ -1071,3 +1071,19 @@ _calistir_dalga37_konak: $(X86_KAHIN_ON) $(RT)
 	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
 	  python3 tests/drivers/ag/dalga37_konak_qemu.py build/dalga37/konak-$$d build/$$d || exit $$?; \
 	done
+
+.PHONY: ssh_elfler calistir_dalga37_kimlik _calistir_dalga37_kimlik
+ssh_elfler:
+	@mkdir -p build/dalga37
+	@for ad in ssh ssh-anahtar; do \
+	  PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/surec_elf.py "build/dalga37/$$ad.elf" --kaynak "test/kullanici/$$ad.kem" --derleyici "$(SSH_KEX_DERLEYICI)" || exit $$?; \
+	done
+
+calistir_dalga37_kimlik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kimlik
+
+_calistir_dalga37_kimlik: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_anahtar_test.kem
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_kimlik_qemu.py build/dalga37/kimlik-$$d build/$$d || exit $$?; \
+	done

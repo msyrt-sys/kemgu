@@ -1,0 +1,30 @@
+kullan drivers::ag::ssh::{ ssh_metin };
+kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt };
+kullan drivers::ag::ssh_anahtar::{ ssh_ozel_anahtar_yaz, ssh_ozel_anahtar_oku, ssh_acik_anahtar_satiri };
+kullan drivers::ortak::bayt::{ imza_esit };
+
+işlev main() -> tam32 {
+    // Bu tohum ve açık baytlar yalnız biçim sınamasına aittir.
+    değişken b: Dizi<dtam8> =ssh_metin("0123456789abcdefghijklmnopqrstuv");
+    değişken girdi: Dizi<sabitsüre<dtam8>> =ssh_gizle(b);
+    değişken a: Dizi<dtam8> =ssh_metin("12345678901234567890123456789012");
+    değişken pem: Dizi<dtam8> =[];
+    eşleş ssh_ozel_anahtar_yaz(girdi,a,ssh_metin("abcd")) {
+        hata(e)=>{ver 1;} tamam(v)=>{pem=v;}
+    }
+    eşleş ssh_ozel_anahtar_oku(pem) {
+        hata(e)=>{ver 2;}
+        tamam(v)=>{
+            değişken sonuc: Dizi<dtam8> =ssh_ifsa_bayt(v);
+            değişken i: tam32=0;
+            eğer dizi_boyut(sonuc)!=dizi_boyut(b) { ver 3; }
+            iken i<dizi_boyut(b) { eğer sonuc[i]!=b[i] { ver 4; } i=i+1; }
+        }
+    }
+    pem[36]=33 olarak dtam8;
+    eşleş ssh_ozel_anahtar_oku(pem) { hata(e)=>{} tamam(v)=>{ver 5;} }
+    eğer değil imza_esit(ssh_acik_anahtar_satiri(a),0,"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEy") {
+        ver 6;
+    }
+    ver 0;
+}

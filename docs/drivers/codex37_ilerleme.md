@@ -27,3 +27,8 @@
 
 - C ve öz konuklarında ilk bağlantı verilen SHA-256 parmak iziyle onay istedi. Hayır cevabı kayda izin vermedi. Evet cevabından sonra aynı uç ikinci kez istem açmadan doğrulandı ve o uçta değiştirilen anahtar Türkçe uyarıyla reddedildi.
 - QEMU kâhini parmak izini Python ile bağımsız hesapladı ve KEMGU evindeki `known_hosts` satırını sunucu açık anahtarıyla karşılaştırdı. Çelişen kaydı eşleşme sayan mutasyon iki derleyicide 2 koduyla düştü.
+
+## 5. Parola, kullanıcı anahtarı ve anahtar üretimi
+
+- `ssh` parola girişini yankılamadı ve Ed25519 kullanıcı anahtarıyla SSH imzası gönderdi. C ve öz x86 QEMU konuklarında Paramiko doğru parola ve anahtarı kabul etti, yanlış parola ve anahtarı reddetti.
+- `ssh-anahtar uret` şifresiz OpenSSH V1 özel dosyası ile `.pub` satırını yazdı. QEMU'da yeniden üretme denemesi önceki dosyayı korudu. V1 eş kontrol sözcüklerinden ikincisini değiştiren mutasyon iki derleyicide 2 koduyla düştü.

@@ -163,8 +163,9 @@ işlev ksv_dosya_kaydet(b: &değişken KsvBaglam,fd: tam32,y: KabukYol,kip: tam6
     ver fd olarak tam64;
 }
 işlev ksv_ac(b: &değişken KsvBaglam,p: tam64,kip: tam64) -> tam64 {
-    eğer kip < 0 veya kip > 31 veya ((kip&14) != 0 ve (kip&KSV_YAZ) == 0)
-         veya ((kip&KSV_DIZIN) != 0 ve kip != KSV_DIZIN) { ver 0-KX_HATA_INVAL; }
+    eğer kip < 0 veya kip > 63 veya ((kip&14) != 0 ve (kip&KSV_YAZ) == 0)
+         veya ((kip&KSV_DIZIN) != 0 ve kip != KSV_DIZIN)
+         veya ((kip&32)!=0 ve kip!=35) { ver 0-KX_HATA_INVAL; }
     değişken fd: tam32 = ksv_fd_yuva(b);
     eğer fd < 0 { ver 0-KX_HATA_MFILE; }
     değişken mutlak: metin = "";
@@ -193,6 +194,7 @@ işlev ksv_dosya_ac(b: &değişken KsvBaglam,fd: tam32,y: KabukYol,kip: tam64) -
             eğer r < 0 { ver r; }
         }
         tamam(g) => {
+            eğer (kip&32)!=0 { ver 0-KX_HATA_EXIST; }
             değişken maske: tam32=4;
             eğer kip==KSV_DIZIN { maske=5; }
             değilse eğer (kip&KSV_YAZ)!=0 { maske=2; }
