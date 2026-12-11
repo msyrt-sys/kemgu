@@ -17,6 +17,7 @@ from time import monotonic
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
+from olcum import cpu_ornekleme, kaynaklari_yaz
 
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
@@ -152,13 +153,15 @@ def isci(kok, cikti, hedefler, is_sayisi):
     build = kok / "build"
     build.mkdir(exist_ok=True)
     env = isci_ortam()
+    if not (cikti / "kaynaklar.json").is_file():
+        kaynaklari_yaz(cikti, is_sayisi)
     olc = cikti / "zaman.ham.tsv"
     olc.touch()
     make = [make_programi(), "-k", f"-j{is_sayisi}", "--output-sync=target",
             f"ZAMAN_KAYDI={olc}", f"KEMGU_QEMU_KAYIT_DIZINI={cikti / 'qemu'}", *hedefler]
     disk = [sys.executable, "test/disk_denetimi.py"]
     bas = monotonic()
-    with (cikti / "make.log").open("wb") as log:
+    with cpu_ornekleme(cikti / "cpu.procstat"), (cikti / "make.log").open("wb") as log:
         def kos(komut):
             return subprocess.run(komut, cwd=kok, env=env, stdout=log,
                                   stderr=subprocess.STDOUT, check=False).returncode
@@ -300,6 +303,10 @@ def ana(kosucu, is_sayisi):
     komut = [sys.executable, str(KOK / "tools/kosucu/rapor.py"), str(cikti / "zaman.tsv"),
              str(KOK / "build"), "--kip", kip, "--duvar", str(monotonic() - bas),
              "--is", str(is_toplami or is_sayisi)]
+    for parca in parcalar:
+        dizin = cikti / parca.ad
+        if (dizin / "kaynaklar.json").is_file():
+            komut.extend(("--makine", parca.ad, str(dizin)))
     r = subprocess.run(komut, cwd=KOK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     (cikti / "zaman_raporu.txt").write_bytes(r.stdout)
     print(r.stdout.decode("utf-8", errors="replace"), end="", flush=True)

@@ -1,15 +1,20 @@
 """Ölçümlü takım raporuna sınıf, kip ve iş verimi ekler."""
 import argparse
 from collections import defaultdict
+from functools import cache
+import json
 import math
 import os
 from pathlib import Path
-import re
 import sys
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "test"))
-from zaman_raporu import Olcum, bicim, butceleri_oku, raporla
+sys.path.insert(0, str(KOK / "tools/kapi"))
+from make_tarifleri import tarifleri_oku
+from olcum import cpu_ozeti, make_is_sayisi
+from siniflar import dogrula
+from zaman_raporu import Olcum, bicim, butceleri_oku, kayitlari_oku, raporla
 
 
 def oku(yol):
@@ -38,7 +43,61 @@ def oku(yol):
     return sonuc, siniflar
 
 
-def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi):
+def bagimlilik_zinciri(tarifler, sureler, hedef="test_tumu"):
+    """Make grafiğinde ölçülen önkoşul sürelerinin en uzun zincirini bulur."""
+    etkin = set()
+
+    @cache
+    def zincir(ad):
+        if ad in etkin:
+            raise ValueError(f"önkoşul grafiğinde döngü: {ad}")
+        etkin.add(ad)
+        deps = tarifler[ad].onkosullar if ad in tarifler else ()
+        once, dizi = max((zincir(d) for d in deps), default=(0, ()))
+        etkin.remove(ad)
+        sure = sureler.get(ad, 0)
+        return once + sure, (*dizi, ad) if sure else dizi
+
+    return zincir(hedef)
+
+
+def makine_raporu(ad, dizin, tarifler, kayit):
+    kaynaklar = json.loads((dizin / "kaynaklar.json").read_text(encoding="utf-8"))
+    mib = kaynaklar["kullanilabilir_mib"]
+    bellek = f"{mib} MiB" if mib is not None else "bellek ölçümü yok"
+    print(f"  {ad}: {kaynaklar['cpu']} CPU · {bellek} · -j{kaynaklar['is']}")
+    ham = dizin / "zaman.ham.tsv"
+    sureler = kayitlari_oku(ham).sureler if ham.is_file() else kayit.sureler
+    sure, zincir = bagimlilik_zinciri(tarifler, sureler)
+    if zincir:
+        print(f"    Ölçülen önkoşul zinciri ({bicim(sure)}): " + " → ".join(zincir))
+    yol = dizin / "cpu.procstat"
+    if yol.is_file():
+        cpu, bos, aralik = cpu_ozeti(yol)
+        if cpu is not None:
+            print(f"    CPU doluluğu %{cpu:.1f} · boşta eşdeğeri {bicim(bos)} / {bicim(aralik)}")
+
+
+def yerel_kapilari_yaz(yol, tarifler, kayit):
+    from takim import planla
+
+    siniflar = dogrula(tarifler)
+    parca, = planla(tarifler, siniflar, False)
+    satirlar = ["kapi\tsinif\tkonum\thizlandirici\tsure_sn\tkod"]
+    for ad, sinif in sorted(siniflar.items()):
+        olcum_adi = "test" if ad == "calistir_lexer_test" else ad
+        if olcum_adi in kayit.sureler:
+            durum = "hata" if olcum_adi in kayit.hatalar else "0"
+        elif ad in parca.tarifli:
+            durum = "eksik"
+        else:
+            durum = "önbellek" if ad in parca.onbellekli else "şemsiye"
+        sure = kayit.sureler.get(olcum_adi, 0)
+        satirlar.append(f"{ad}\t{sinif}\tyerel\t-\t{sure:.6f}\t{durum}")
+    yol.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
+
+
+def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi, *, makineler=(), tarifler=None):
     print(f"Takım kipi: {kip}")
     if duvar is not None and kayit.sureler:
         kayit.bitis = kayit.baslangic + duvar
@@ -53,6 +112,8 @@ def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi):
     if kapilar:
         ad, sure = max(kapilar.items(), key=lambda p: p[1])
         print(f"  Kritik yol (en uzun kapı): {ad} {bicim(sure)}")
+    for ad, dizin in makineler:
+        makine_raporu(ad, dizin, tarifler, kayit)
     duvar = kayit.duvar if duvar is None else duvar
     if duvar:
         verim = 100 * sum(kapilar.values()) / (duvar * is_sayisi)
@@ -69,17 +130,23 @@ def main():
     p.add_argument("--kip", choices=("yerel", "bölünmüş"), default="yerel")
     p.add_argument("--duvar", type=float)
     p.add_argument("--is", dest="is_sayisi", type=int)
+    p.add_argument("--makine", action="append", nargs=2, default=[], metavar=("AD", "DİZİN"))
+    p.add_argument("--yerel-kapilar", type=Path)
     a = p.parse_args()
     if a.duvar is not None and (not math.isfinite(a.duvar) or a.duvar <= 0):
         p.error("duvar süresi pozitif olmalı")
     if a.is_sayisi is None:
-        j = re.search(r"(?:^|\s)-j\s*(\d+)\b", os.environ.get("MAKEFLAGS", ""))
-        a.is_sayisi = int(j[1]) if j else 1
+        a.is_sayisi = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
     if a.is_sayisi < 1:
         p.error("iş sayısı pozitif olmalı")
     try:
         kayit, siniflar = oku(a.zaman)
-        return goster(kayit, siniflar, butceleri_oku(a.butce), a.build, a.adet, a.kip, a.duvar, a.is_sayisi)
+        makineler = [(ad, Path(dizin)) for ad, dizin in a.makine]
+        tarifler = tarifleri_oku(KOK) if a.makine or a.yerel_kapilar else None
+        if a.yerel_kapilar:
+            yerel_kapilari_yaz(a.yerel_kapilar, tarifler, kayit)
+        return goster(kayit, siniflar, butceleri_oku(a.butce), a.build, a.adet, a.kip, a.duvar,
+                      a.is_sayisi, makineler=makineler, tarifler=tarifler)
     except (OSError, ValueError) as hata:
         p.exit(2, f"Zaman raporu üretilemedi: {hata}\n")
 
