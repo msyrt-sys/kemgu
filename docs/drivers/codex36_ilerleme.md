@@ -266,3 +266,8 @@ loopback ile sınırlı. Kök Makefile için mevcut sürücü alt makefile'ı ku
   bekledi. Öz derleyicide ilk konak medyanı 717,8 ms, son medyan
   517,2 ms, eşik 650 ms, kapı geçti. İlk rapor ve zaman kaydı
   `build/dalga36/ara-takim-15-{rapor.txt,zaman.tsv}`.
+- `27c1bc89` ile aynı komutun tekrarı 19 dk 39 sn, 240/240, `rc=0`.
+  Tekil tip denetimi 400 geçiş, 25 muaf, sıfır kırmızı. Geçici dizin
+  sayısı başta ve sonda sıfır. `calistir_bm_x86_belge15` 155,515 sn ile
+  142 sn rapor bütçesini aştı ve davranış kapısı geçti. Kayıtlar
+  `build/dalga36/ara-takim-15-tekrar-{rapor.txt,zaman.tsv}`.
