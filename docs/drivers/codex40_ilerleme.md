@@ -20,6 +20,10 @@
   `calistir_bm_x86_acilis_suresi` için 37,44 sn.
 - Üç yerel taban örneği tamamlandı. Duvar süreleri 31 dk 41 sn
   (rc=2), 28 dk 33 sn (rc=0), 19 dk 41 sn (rc=0). Medyan 28 dk 33 sn.
+- İkinci bölünmüş taban 1 sa 26 dk 20 sn'de SSH zaman aşımıyla
+  sonlandı. Spark tarafı 4 dk 39 sn'de geçti. x86 tarafının son
+  kısmi kaydında 40 kapıdan 7'si kırmızı ve ortalama CPU doluluğu
+  %10,6. Ayrıntılar `build/codex40-taban/2-bolunmus/` altında.
 
 ## 2. Çalışma anında bellek kabulü
 
@@ -170,3 +174,15 @@ başına alındı. Kapı ve kapsam denetimleri aynı 282 kapıyı doğruladı.
 18,1 sn'de başladı ve 18,6 sn'de hazırdı. Bağlantı yine 295,5 sn'ye
 kaldığı için bootstrap IR denetimi ve bağlantı tek make tarifine
 alındı. Kapsam ve sabit nokta kapıları bu tarifle geçti.
+
+### Ara tam takım 6
+
+Birleşik tarifli `3c717e65` kaynak ağacında
+`make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 20 sn'de
+geçti. 264 tarifli kayıt yeşil, 18 şemsiye dahil 282 kapı kapsandı.
+Önkoşul atlaması ve geride kalan geçici çalışma dizini yok.
+
+x86 koşucusunun bağlantısı ikinci taban tekrarı sırasında saat
+03.24'te kesildi. 2222 numaralı porta yeni SSH bağlantıları zaman
+aşımına uğruyor. Bölünmüş ara tam takım bağlantı döndüğünde
+başlayacak. 7. bölüm için bölünmüş kontrolün yeşil sonucu gerekiyor.

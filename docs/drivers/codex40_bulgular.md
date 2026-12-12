@@ -56,6 +56,13 @@ kaynak ağacında sıcak derlemeyle koştu.
 - İlk bölünmüş koşum 7.208,78 saniyede aktarımın 7.200 saniyelik
   sınırında durdu. Son uzak örnek 77 tarifli kapı, 13 kırmızı ve
   %10,4 CPU doluluğu gösterdi. Bu örnek tamamlanmamış bir takımdır.
+- İkinci bölünmüş koşum 5.179,87 saniyede SSH bağlantısı kopunca
+  rc=2 verdi. Spark 131 planlı kapıyı 278,95 sn'de işledi, CPU
+  doluluğu %28,4. x86 son örnekte 33 yeşil ve 7 kırmızı kapı
+  kaydetti. 5.153,99 sn'lik uzak CPU örnekleme penceresinde
+  doluluk %10,6, boşta CPU eşdeğeri 4.608,81 sn. Uzak kaynak
+  kaydı 12 CPU, 23.027 MiB ve `-j1` gösterdi. Bu örnek de
+  tamamlanmamış bir takımdır.
 - Aynı koşumda `calistir_bm_x86_tcp_kayip`, KVM'de C ve self-host
   turlarında 65 saniyelik ilerleme sınırına takıldı. Konuktan alınan
   veri ve konuğa gelen onay sayaçları sıfırdı. İki PCAP da bir SYN,
@@ -181,6 +188,20 @@ Kök sıralaması değişince IR 18,6 sn'de hazırdı ve bağlantı
 Birleşik tarif için soğuk tekrarlar 1,103 / 1,447 / 1,050 sn,
 sıcak tekrarlar 0,127 / 0,125 / 0,109 sn. Bu tekrarlar sürerken
 Spark'ta ayrı bir tam takım da çalışıyordu.
+
+### Bölüm 6 yerel kontrolü
+
+| Soğuk Spark koşumu | Duvar süresi | Bootstrap ürünü hazır (sn) |
+| --- | ---: | ---: |
+| İlk ortak IR ve bağlantı | 23 dk 17 sn | 250,3 |
+| Kök sıralaması | 23 dk 27 sn | 296,0 |
+| IR ve bağlantı aynı tarifte | 23 dk 20 sn | 19,0 |
+
+Üç yerel koşum yeşil. Son koşumda ortak self-host derleyicisinin
+bağlantısı 297,8 sn'de, disk tarifi 1.214,0 sn'de başladı.
+Diskin RAM disk önkoşulu 456,1 sn'de tamamlandı. Son ölçümün
+duvar saatinde disk tarifinin iş sırası belirleyici oldu.
+Ham kayıtlar `build/codex40-ara6/` altında.
 
 ## Bellek kabulü
 
