@@ -20,8 +20,46 @@
 
 | Kip | Taban medyan | Sonuç medyan | Hedef |
 | --- | ---: | ---: | ---: |
-| Yalnız Spark | 28 dk 33 sn (üç süre, 2/3 yeşil) | — | ≤ 15 dk |
-| Spark + x86 koşucu | İlk örnek 2 sa 9 sn (zaman aşımı, rc=2) | — | ≤ 9 dk |
+| Yalnız Spark | 28 dk 33 sn (üç süre, 2/3 yeşil) | 21 dk 52 sn (2/2 yeşil) | ≤ 15 dk |
+| Spark + x86 koşucu | 2 sa 0 dk 9 sn ve 1 sa 26 dk 20 sn (0/2 yeşil) | 15 dk 59 sn (2/2 yeşil) | ≤ 9 dk |
+
+İki koşum kipinin medyanı da süre hedefinin üzerinde kaldı.
+Bölünmüş tabanın iki örneği aktarım veya
+SSH zaman aşımıyla kapandı. Başarılı bölünmüş taban medyanı oluşmadı.
+3. ve 6. bölümün geçen bölünmüş ara takımları 23 dk 17 sn ve
+22 dk 23 sn sürdü.
+
+## Bölüm 10 teslim ölçümleri
+
+| Koşum | Duvar süresi | Spark kapıları | WSL2 kapıları | Spark CPU | WSL2 CPU | Spark'ın diğer tarafı beklemesi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Yerel 1 | 21 dk 53 sn | 282 | — | %56,5 | — | — |
+| Yerel 2 | 21 dk 50 sn | 282 | — | %56,1 | — | — |
+| Bölünmüş 1 | 16 dk 24 sn | 229 | 53 | %54,2 | %56,1 | 1 dk 34 sn |
+| Bölünmüş 2 | 15 dk 33 sn | 230 | 52 | %54,9 | %56,2 | 38 sn |
+
+Dört koşum da `ad34947c` ile art arda geçti. Her koşumda bir önbellek
+kaydı ve 18 şemsiye dahil 282 kapı kapsandı. Bölünmüş koşumlarda
+iki gerçek konak sonuç verdi ve yerel yedek devreye girmedi. Dört
+koşumun geçici dizin denetimleri temizdi. Ham kayıtlar
+`build/codex40-teslim/`, `build/kosucu/run-_a2_qxbs/` ve
+`build/kosucu/run-yjty6n_d/` altında.
+
+- Yerel koşumlarda RAM disk tarifi ilk dört dakikada tamamlandı.
+  `calistir_bm_x86_disk` 18 dk 47 sn ve 18 dk 43 sn'de başladı.
+  185 ve 186 saniyelik iki tarif de kendi koşumunun son kapısıydı.
+  Ölçülen disk önkoşul zinciri her iki koşumda 4 dk 44 sn sürdü.
+  x86 QEMU tariflerinin süre toplamı iki koşumda da yaklaşık 2 sa 56 dk.
+- WSL2'de `calistir_bm_x86_duzenle` 11 dk 12 sn ve 11 dk 14 sn
+  sürdü. Ölçülen uzak önkoşul zinciri 11 dk 16 sn ve 11 dk 18 sn
+  ile her iki seferde 9 dk hedefini geçti. İlk koşumun son WSL2
+  kapısı `calistir_bm_x86_usb_hub` 14 dk 34 sn'de başladı ve
+  yaklaşık 99 sn sürdü. İkinci koşumda `calistir_bm_x86_tftp_teshis`
+  8 dk 25 sn'de başlayıp 14 dk 45 sn'de bitti.
+- 6. bölümün yeşil bölünmüş koşumunda iki işçinin duvar süreleri
+  12 dk 14 sn ve 21 dk 55 sn idi. Teslimde koordinasyon saatiyle
+  bitiş farkı 94 ve 38 saniyeye indi. Boşta CPU eşdeğerleri Spark'ta
+  6 dk 46 sn ve 6 dk 42 sn, WSL2'de 7 dk 07 sn ve 6 dk 45 sn idi.
 
 ## İlk taban koşumu
 

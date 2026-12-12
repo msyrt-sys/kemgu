@@ -310,3 +310,42 @@ konakta toplam 263 tarif, 18 şemsiye ve 1 önbellek kaydı var.
 Sonuç Spark ve gerçek koşucudan alındı. 9. bölümün iki zorunlu ara
 kontrolü yeşil. Ham dosyalar `build/codex40-ara9/` ve
 `build/kosucu/run-3bu5aavu/` altında.
+
+Paket ve USB matrisi WSL2/KVM'de ayrı ayrı üçer kez tekrarlandı.
+Altı koşum da geçti. Paket tarifinin medyanı 141,37 sn, USB matrisinin
+medyanı 289,74 sn. Bölünmüş ara takımda Spark süreleri sırasıyla
+52,65 ve 60,60 sn. Spark yerleşimi takım yükü altındaki iki USB
+canlılık hatasıyla ve ölçülen sürelerle destekleniyor. Ham kayıtlar
+`build/codex40-ara9/usb-tekrar/` altında.
+
+## 10. Teslim
+
+- `ad34947c` ile iki ardışık ölçümlü yerel takım 21 dk 53 sn ve
+  21 dk 50 sn'de geçti. İki ardışık bölünmüş takım 16 dk 24 sn ve
+  15 dk 33 sn'de geçti. Dört koşum da 263 tarif, 18 şemsiye ve 1
+  önbellek kaydıyla 282 kapı kapsadı. Bölünmüş sonuçlar iki gerçek
+  konaktan alındı. Geçici çalışma dizinleri temizlendi.
+- 49 koşucu testi, 196 kâhin kaydının kapsam denetimi, 173 kapılık
+  QEMU bellek tablosu ve `make -f tests/drivers/Makefile.drivers
+  test-drivers lint` geçti. Ek havuzun üç mutasyonu ilgili
+  testlerde yakalandı.
+- `belgeler/Test_Kosucu.md` hızlı hedefi, sağlık denetimini, ölçümlü
+  yerleşimi, SSH kurtarmasını ve raporu açıklıyor. Süre hedefleri,
+  kritik kapılar ve mutasyon envanteri `codex40_bulgular.md` içinde.
+  Kabul kayıtları `build/codex40-teslim/` altında.
+
+## Ek havuz
+
+- Başlangıçta iki makinenin araç sürümleri, KVM erişimi, boş bellek
+  ve boş disk alanı kayda giriyor. İki konakta LLVM 18.1.3 ve
+  QEMU 8.2.2 ölçüldü. KVM denetimi ve karşı konak LLVM ana sürümü
+  denetimi ayrı ayrı kaldırıldığında ilgili test kırmızıya düştü.
+- Başarılı kapılar aynı konaktaki geçmiş medyanı 1,5 kattan fazla
+  aşınca uyarı alıyor. İlk yerel teslimde `calistir_arm_smp_asiri`
+  1,54×, ilk bölünmüş teslimde WSL2 `calistir_x86_dsdt` 1,57×
+  olarak raporlandı.
+- Spark başka bir KEMGU ağacında etkin bir GNU make tam takımı
+  görünce başlayan yerel takımın iş sayısını yarıya indiriyor.
+  Ayrı ağaçtaki gerçek alt make doğrulaması 10 iş yerine 5 iş
+  kullandı ve komut satırından aktarılan değişkeni korudu.
+  Azaltmayı kaldıran mutasyon iş sınırı testini kırdı.
