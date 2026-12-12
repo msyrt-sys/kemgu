@@ -1253,6 +1253,16 @@ _dalga41-ayarlar: $(X86_KAHIN_ON)
 	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --ayarlar || exit $$?; \
 	done
 
+.PHONY: dalga41-ayar-duzenle _dalga41-ayar-duzenle
+dalga41-ayar-duzenle:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-ayar-duzenle
+
+_dalga41-ayar-duzenle: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --ayar-duzenle || exit $$?; \
+	done
+
 .PHONY: dalga41-kalici _dalga41-kalici
 dalga41-kalici:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-kalici

@@ -15,11 +15,12 @@ import zlib
 sys.path.insert(0, 'tests/qemu')
 sys.path.insert(0, 'tests/drivers/fs')
 from dalga12_imaj import DATA, ESP, Parti, SECTOR
-from dalga12_kahin import QmpKapandi, boot, fsck, wait_for
+from dalga12_kahin import QmpKapandi, boot, fsck, screendump, wait_for
 from dalga12_fat import Fat
 from surec_imaj import dosyali_fat, usb_hazirla
 from surec_kahin import SurecConsole
 from guckes_kahin import kurulu_kesintiler
+from uefi_kabuk_kahin import keys
 
 
 SISTEM = uuid.UUID('2b353ad2-8718-4b40-84dd-7a5ed8c43cec')
@@ -73,8 +74,12 @@ def imaj(w, ad, sektor):
 
 def komut(c, satir):
     ilk = c.ser.stat().st_size
-    c.input(satir)
-    return wait_for(c.p, lambda: cikti(c.ser, ilk), seconds=120)
+    try:
+        c.input(satir)
+        return wait_for(c.p, lambda: cikti(c.ser, ilk), seconds=120)
+    except AssertionError as e:
+        veri=c.ser.read_bytes()[ilk:]
+        raise AssertionError((satir,veri[:1000],veri[-1000:])) from e
 
 
 def cikti(ser, ilk):
@@ -285,12 +290,54 @@ def ev_sinama(w,hedef,nvme,sata,veri,tur):
     print(f'DALGA41 KALICI EV OK {tur} sha256={beklenen.decode()}',flush=True)
 
 
+def tr_ayar_komutu(c,satir):
+    ilk = c.ser.stat().st_size
+    ozel = {'=':('0',True),'+':('4',True),'_':('equal',True)}
+    for h in satir+'\n':
+        ad,ust = ozel.get(h,keys(h))
+        c.vurus(ad,'shift' if ust else None)
+    return wait_for(c.p,lambda: cikti(c.ser,ilk),seconds=30)
+
+
+def ayar_duzenleme(w,nvme,sata,veri):
+    def ekran_piksel(q):
+        gen,_,bayt = screendump(q.f,w/'ayarlar.ppm',q.response)
+        bas=(34*gen+50)*3
+        return bayt[bas:bas+3]
+
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        assert b'saat_dilimi=UTC' in komut(c,'ayarlar')
+        assert b'AYARLAR PENCERE' in komut(c,'ayarlar pencere')
+        wait_for(p,lambda: ekran_piksel(q) == bytes.fromhex('326fb2'),seconds=15)
+        sonuc = tr_ayar_komutu(c,'ayarlar yaz ekran=800x600 saat_dilimi=+02:00')
+        assert b'AYARLAR TAMAM' in sonuc and b'EKRAN 800x600' in sonuc, sonuc
+        assert b'2026-07-14 11:42:' in komut(c,'tarih')
+        assert b'yinelenen ayar' in tr_ayar_komutu(c,'ayarlar yaz ekran=640x480 ekran=1024x768')
+        assert b'ekran=800x600' in komut(c,'ayarlar')
+        c.vurus('esc')
+        wait_for(p,lambda: ekran_piksel(q) != bytes.fromhex('326fb2'),seconds=15)
+        c.expected=c.output()
+        c.shutdown()
+    fat = Fat(veri.read())
+    ad = next(x for x in fat.directory(fat.root) if x.casefold()=='ayarlar')
+    yol = next(x for x in fat.get('/'+ad) if x.casefold()=='sistem.cfg')
+    kayit = fat.get(f'/{ad}/{yol}')
+    assert b'ekran=800x600\n' in kayit and b'saat_dilimi=+02:00\n' in kayit
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        assert b'EKRAN 800x600' in ser.read_bytes()
+        assert b'2026-07-14 11:42:' in komut(c,'tarih')
+    print('DALGA41 AYARLAR DUZENLEME OK',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('kaynak', nargs='?', default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--saglamlik', action='store_true')
     p.add_argument('--ayarlar', action='store_true')
+    p.add_argument('--ayar-duzenle', action='store_true')
     p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--guc-kes', type=int)
     p.add_argument('--efi', type=Path)
@@ -332,6 +379,8 @@ def main():
         Fat(veri.read())
         if a.ayarlar:
             ayar_sinama(w,nvme,sata,veri)
+        elif a.ayar_duzenle:
+            ayar_duzenleme(w,nvme,sata,veri)
         elif a.kalici:
             ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
         elif a.guc_kes:

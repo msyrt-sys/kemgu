@@ -103,14 +103,16 @@ işlev kv_ext2_inode(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonu
 }
 işlev kv_sistem_korumali(d: &değişken KabukDisk,y: KabukYol) -> mantıksal {
     değişken k: Ext2Kimlik=kv_kimlik(d);
-    eğer k.uid==0 veya y.indeks!=kd_sistem_bolumu(d) { ver yanlış; }
+    değişken ayar: mantıksal=yanlış;
+    güvensiz { ayar=kv_ayar_sira>0 ve y.indeks==kv_ayar_sira-1; }
+    eğer k.uid==0 veya (değil ayar ve y.indeks!=kd_sistem_bolumu(d)) { ver yanlış; }
     eşleş yol_bol(y.yol) {
         hata(e)=>{ver doğru;}
         tamam(xs)=>{
             eğer dizi_boyut(xs)==0 { ver yanlış; }
             değişken ad: metin=dizi_al(xs,0);
             eğer yol_bilesen_esit(ad,"sistem") { ver doğru; }
-            güvensiz { ver kv_ayar_sira>0 ve yol_bilesen_esit(ad,"ayarlar"); }
+            ver ayar ve yol_bilesen_esit(ad,"ayarlar");
         }
     }
 }

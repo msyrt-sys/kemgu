@@ -135,6 +135,18 @@ Kurulu sistemin `/ev` ev dizininde kullanılan `.ssh` ve `.guven`
 klasörleri veri bölümünün `/ayarlar` dizininde saklanır. SSH
 `known_hosts` kayıtları ve ek TLS kökleri yeniden açılışta korunur.
 
+`ayarlar` kayıtlı değerleri listeler. `ayarlar pencere` aynı listeyi
+masaüstünde açar. Pencere açıkken kabuk satırından ayarları düzenleyin.
+`Esc` pencereyi kapatır. `ayarlar yaz` verilen değerleri birlikte doğrular,
+saklar ve uygular.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar
+ayarlar pencere
+ayarlar yaz ekran=800x600 saat_dilimi=+02:00
+```
+
 ## Diskler ve dosyalar
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
@@ -2681,6 +2693,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `kur` | kur [--onayla] &lt;nvmeN veya sataN&gt; USB'den açılmış KEMGU'yu boş iç diske kurar; açılış diskini hedef olarak reddeder. |
+| `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |

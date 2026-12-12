@@ -94,6 +94,25 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
     ver tamam(doğru);
 }
 
+işlev ayar_satir(a: &değişken SistemAyarlari,denetim: tam32,satir: metin) -> sonuç<tam32,metin> {
+    değişken n: tam32=metin_uzunluk(satir);
+    değişken p: tam32=0;
+    iken p<n ve metin_bayt(satir,p)!=61 { p=p+1; }
+    eğer p==n veya p==0 { ver hata("ayar satirinda anahtar=deger gerekli"); }
+    değişken tur: tam32=ayar_anahtar(metin_kes(satir,0,p));
+    eğer (denetim&tur)!=0 { ver hata("yinelenen ayar"); }
+    eşleş ayar_deger(a,tur,metin_kes(satir,p+1,n-p-1)) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{ver tamam(denetim|tur);}
+    }
+}
+
+işlev ayar_dogrula(a: SistemAyarlari,denetim: tam32) -> sonuç<SistemAyarlari,metin> {
+    eğer a.sabit_ip ve a.ip==0 { ver hata("sabit ag icin adres gerekli"); }
+    eğer değil a.sabit_ip ve (denetim&48)!=0 { ver hata("adres ve gecit sabit ag ile kullanilir"); }
+    ver tamam(a);
+}
+
 genel işlev ayar_coz(b: Dizi<dtam8>) -> sonuç<SistemAyarlari,metin> {
     eğer dizi_boyut(b)>1024 { ver hata("ayar dosyasi boyut siniri"); }
     değişken a: SistemAyarlari=ayar_varsayilan();
@@ -110,18 +129,60 @@ genel işlev ayar_coz(b: Dizi<dtam8>) -> sonuç<SistemAyarlari,metin> {
             i=i+1;
         }
         i=i+1;
-        değişken n: tam32=metin_uzunluk(satir);
-        eğer n>0 ve metin_bayt(satir,0)!=35 {
-            değişken p: tam32=0;
-            iken p<n ve metin_bayt(satir,p)!=61 { p=p+1; }
-            eğer p==n veya p==0 { ver hata("ayar satirinda anahtar=deger gerekli"); }
-            değişken tur: tam32=ayar_anahtar(metin_kes(satir,0,p));
-            eğer (denetim&tur)!=0 { ver hata("yinelenen ayar"); }
-            denetim=denetim|tur;
-            eşleş ayar_deger(&değişken a,tur,metin_kes(satir,p+1,n-p-1)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer metin_uzunluk(satir)>0 ve metin_bayt(satir,0)!=35 {
+            eşleş ayar_satir(&değişken a,denetim,satir) { hata(e)=>{ver hata(e);} tamam(v)=>{denetim=v;} }
         }
     }
-    eğer a.sabit_ip ve a.ip==0 { ver hata("sabit ag icin adres gerekli"); }
-    eğer değil a.sabit_ip ve (denetim&48)!=0 { ver hata("adres ve gecit sabit ag ile kullanilir"); }
-    ver tamam(a);
+    ver ayar_dogrula(a,denetim);
+}
+
+genel işlev ayar_degistir(eski: SistemAyarlari,satirlar: Dizi<metin>) -> sonuç<SistemAyarlari,metin> {
+    eğer dizi_boyut(satirlar)<1 veya dizi_boyut(satirlar)>7 { ver hata("ayarlar yaz anahtar=deger ..."); }
+    değişken a: SistemAyarlari=eski;
+    değişken denetim: tam32=0;
+    için satir: satirlar {
+        eşleş ayar_satir(&değişken a,denetim,satir) { hata(e)=>{ver hata(e);} tamam(v)=>{denetim=v;} }
+    }
+    eğer değil a.sabit_ip { a.ip=0;a.onek=0;a.gecit=0; }
+    ver ayar_dogrula(a,denetim);
+}
+
+işlev ayar_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
+
+işlev ayar_saat_metin(dk: tam32) -> metin {
+    eğer dk==0 { ver "UTC"; }
+    değişken isaret: metin="+";
+    değişken n: tam32=dk;
+    eğer n<0 { n=0-n; isaret="-"; }
+    değişken saat: metin=metin_birlestir(isaret,ayar_iki(n/60));
+    ver metin_birlestir(metin_birlestir(saat,":"),ayar_iki(n%60));
+}
+
+işlev ayar_ip_metin(ip: tam64) -> metin {
+    değişken s: metin=tam_metin((ip>>24)&255);
+    değişken bit: tam32=16;
+    iken bit>=0 {
+        s=metin_birlestir(metin_birlestir(s,"."),tam_metin((ip>>bit)&255));
+        bit=bit-8;
+    }
+    ver s;
+}
+
+genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
+    değişken klavye: metin="tr-q";
+    eğer a.us { klavye="us"; }
+    değişken kip: metin=a.kip;
+    eğer metin_uzunluk(kip)==0 { kip="firmware"; }
+    değişken xs: Dizi<metin> = [metin_birlestir("klavye=",klavye),metin_birlestir("saat_dilimi=",ayar_saat_metin(a.saat_dakika)),metin_birlestir("ekran=",kip)];
+    eğer a.sabit_ip {
+        dizi_ekle(xs,"ag=sabit");
+        dizi_ekle(xs,metin_birlestir(metin_birlestir(metin_birlestir("adres=",ayar_ip_metin(a.ip)),"/"),tam_metin(a.onek olarak tam64)));
+        dizi_ekle(xs,metin_birlestir("gecit=",ayar_ip_metin(a.gecit)));
+    } değilse { dizi_ekle(xs,"ag=dhcp"); }
+    dizi_ekle(xs,metin_birlestir("dns=",ayar_ip_metin(a.dns)));
+    ver xs;
 }

@@ -40,3 +40,9 @@
 - `make -f tests/drivers/Makefile.drivers dalga41-guc-kes` USB'den gerçekten kurulmuş NVMe'nin bağımsız kopyalarında 100 güç kesintisi uyguladı. C tohumları 410600–410649 ve öz derleyici tohumları 410650–410699. USB, kesinti ve onarım açılışlarında yoktu.
 - Tüm konuklar yeniden kabuğa ulaştı. FAT kopyaları, FSInfo, iki temiz bit ve `fsck.fat -n` doğrulandı. Yazılan dosya eski veya tamamlanmış yeni baytlarını verdi ve kardeş dosya değişmedi. İki FAT kopyasına kasıtlı olarak bozuk zincir yazıldığında dosya okuması `HATA fat bozuk zincir` verdi, kardeş dosya okunabildi.
 - Etkin günlüğün yeniden oynatılmasını atlayan mutasyon iki derleyicide de FAT kopyası farkı ve 25 sahipsiz küme üretti. Günlükler `build/dalga41/guc-kes.log`, `build/dalga41/mut6-c.log` ve `build/dalga41/mut6-self.log` altında.
+
+## 7 — Ayarları düzenleme
+
+- `ayarlar` değerleri listeler. `ayarlar yaz` birden fazla alanı birlikte doğrular ve FAT günlüğüyle sakladıktan sonra uygular. Masaüstü penceresi listeyi ve komut girdisini gösterir, Esc ile kapanır.
+- `make -f tests/drivers/Makefile.drivers dalga41-ayar-duzenle` iki derleyicide pencereyi QMP piksel örneğiyle, +02:00 saat farkını ve 800×600 ekran kipini canlı ve yeniden açılışta doğruladı. Yinelenen ayar reddedildi. Konak FAT okuyucusu son değerleri gördü. Yardım tablosu ve kılavuz örnekleri aynı commit'te güncellendi.
+- Ayarları saklayıp canlı uygulamayı atlayan C mutasyonu beklenen `EKRAN 800x600` çıktısını vermedi. `build/dalga41/ayar-duzenle.log` ve `build/dalga41/mut7-c.log` sonuçları içerir.

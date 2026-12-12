@@ -1,4 +1,4 @@
-kullan drivers::uygulama::ayarlar::{ ayar_coz };
+kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_degistir, ayar_satirlar, ayar_varsayilan };
 
 işlev baytlar(s: metin) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = [];
@@ -30,6 +30,14 @@ işlev main() -> tam32 {
     eşleş ayar_coz(baytlar("# varsayilan")) {
         hata(e)=>{ver 5;}
         tamam(a)=>{eğer a.us veya a.sabit_ip veya a.dns!=0 veya a.saat_dakika!=0 { ver 6; }}
+    }
+    eşleş ayar_degistir(ayar_varsayilan(),["ekran=800x600","saat_dilimi=+02:00"]) {
+        hata(e)=>{ver 7;}
+        tamam(a)=>{
+            değişken satirlar: Dizi<metin> = ayar_satirlar(a);
+            eğer dizi_boyut(satirlar)!=5 veya değil metin_esit(dizi_al(satirlar,1),"saat_dilimi=+02:00") veya
+                değil metin_esit(dizi_al(satirlar,2),"ekran=800x600") veya değil metin_esit(dizi_al(satirlar,4),"dns=0.0.0.0") { ver 8; }
+        }
     }
     ver 0;
 }
