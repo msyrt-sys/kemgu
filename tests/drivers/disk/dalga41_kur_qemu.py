@@ -16,7 +16,7 @@ sys.path.insert(0, 'tests/qemu')
 from dalga12_imaj import DATA, ESP, Parti, SECTOR
 from dalga12_kahin import QmpKapandi, boot, wait_for
 from dalga12_fat import Fat
-from surec_imaj import usb_hazirla
+from surec_imaj import dosyali_fat, usb_hazirla
 from surec_kahin import SurecConsole
 
 
@@ -209,11 +209,61 @@ def firmware_sirasi(w,usb,nvme,sata,esp):
     print('DALGA41 OVMF BOOTORDER OK', flush=True)
 
 
+def ayar_fiksturu(w,veri,ayar):
+    yol = w/'ayar.fat'
+    dosyali_fat(yol,{'ayarlar':{'sistem.cfg':ayar}},sektor=veri.count)
+    with veri.disk.open('r+b') as f, yol.open('rb') as kaynak:
+        f.seek(veri.start*512)
+        shutil.copyfileobj(kaynak,f)
+
+
+def us_komut(c,satir):
+    ilk = c.ser.stat().st_size
+    ozel = {' ':'spc', '/':'slash', '.':'dot', '\n':'ret', '_':'minus'}
+    for h in satir+'\n':
+        c.vurus(ozel.get(h,h), 'shift' if h=='_' else None)
+    return wait_for(c.p,lambda: cikti(c.ser,ilk),seconds=30)
+
+
+def ayar_sinama(w,nvme,sata,veri):
+    metin = (b'klavye=us\r\nsaat_dilimi=+03:00\nekran=800x600\n'
+             b'ag=sabit\nadres=10.0.2.42/24\ngecit=10.0.2.2\ndns=10.0.2.3\n')
+    ayar_fiksturu(w,veri,metin)
+    ag = ('-netdev','user,id=ag,restrict=on','-device','e1000,netdev=ag')
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        sonuc = us_komut(c,'tarih')
+        assert b'2026-07-14 12:42:' in sonuc, sonuc
+        assert b'EKRAN 800x600' in ser.read_bytes()
+        assert b'10.0.2.42' in us_komut(c,'ag adres')
+        assert c.sayi('ag_ayar_dns') == 167772675
+        for satir in ('mkdir /ev/.ssh','yaz /ev/.ssh/known_hosts tanik','mkdir /ev/.guven','yaz /ev/.guven/tanik.pem tanik'):
+            sonuc = us_komut(c,satir)
+            assert b'HATA' not in sonuc, (satir,sonuc)
+        c.expected = c.output()
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/AYARLAR/sistem.cfg') == metin
+    for dizin,dosya in (('.ssh','known_hosts'),('.guven','tanik.pem')):
+        ad = next(ad for ad in fat.get('/AYARLAR') if ad.casefold()==dizin)
+        var = next(v for v in fat.get(f'/AYARLAR/{ad}') if v.casefold()==dosya)
+        assert fat.get(f'/AYARLAR/{ad}/{var}') == b'tanik'
+    ayar_fiksturu(w,veri,metin+b'klavye=tr-q\n')
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        assert b'UYARI ayarlar varsayilan: yinelenen ayar' in ser.read_bytes()
+        sonuc = komut(c,'tarih')
+        assert b'2026-07-14 09:42:' in sonuc, sonuc
+        assert c.sayi('ag_ayar_dns') == 0
+    print('DALGA41 KALICI AYARLAR OK', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('kaynak', nargs='?', default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--saglamlik', action='store_true')
+    p.add_argument('--ayarlar', action='store_true')
     p.add_argument('--efi', type=Path)
     a = p.parse_args()
     derleyici = a.derleyici
@@ -245,7 +295,10 @@ def main():
         assert fat.get('/KEMGU/CEKIRDEK.ELF') == elf
         assert sistem.read()[:len(elf)] == elf
         Fat(veri.read())
-        firmware_sirasi(w,usb,nvme,sata,esp)
+        if a.ayarlar:
+            ayar_sinama(w,nvme,sata,veri)
+        else:
+            firmware_sirasi(w,usb,nvme,sata,esp)
         print(f'DALGA41 KURULUM OK {derleyici}')
 
 

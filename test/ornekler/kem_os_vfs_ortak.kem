@@ -106,7 +106,12 @@ işlev kv_sistem_korumali(d: &değişken KabukDisk,y: KabukYol) -> mantıksal {
     eğer k.uid==0 veya y.indeks!=kd_sistem_bolumu(d) { ver yanlış; }
     eşleş yol_bol(y.yol) {
         hata(e)=>{ver doğru;}
-        tamam(xs)=>{ver dizi_boyut(xs)>0 ve yol_bilesen_esit(dizi_al(xs,0),"sistem");}
+        tamam(xs)=>{
+            eğer dizi_boyut(xs)==0 { ver yanlış; }
+            değişken ad: metin=dizi_al(xs,0);
+            eğer yol_bilesen_esit(ad,"sistem") { ver doğru; }
+            güvensiz { ver kv_ayar_sira>0 ve yol_bilesen_esit(ad,"ayarlar"); }
+        }
     }
 }
 
@@ -648,6 +653,7 @@ işlev kd_kalan(s: metin,i: tam32) -> metin {
 
 // Tek bağlama ad alanında doğrulanmış /ev hedefi. İlk değer tüm mimarilerde kapalıdır.
 küresel değişken kv_ev_sira: tam32 = 0;
+küresel değişken kv_ayar_sira: tam32 = 0;
 işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         değişken takma: tam32 = -1;
@@ -659,6 +665,20 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
                 eğer sistem>=0 { ver tamam(KabukYol {indeks:sistem,yol:yol_birlestir(xs)}); }
             }
             eğer bm_esit(ad,"ev") { güvensiz { takma=kv_ev_sira-1; } }
+            değişken ayar: tam32=-1;
+            güvensiz { ayar=kv_ayar_sira-1; }
+            eğer ayar>=0 {
+                eğer bm_esit(ad,"ayarlar") { ver tamam(KabukYol {indeks:ayar,yol:yol_birlestir(xs)}); }
+                eğer takma==ayar ve dizi_boyut(xs)>1 {
+                    değişken alt_ad: metin=dizi_al(xs,1);
+                    eğer yol_bilesen_esit(alt_ad,".ssh") veya yol_bilesen_esit(alt_ad,".guven") {
+                        değişken yollar: Dizi<metin> = ["ayarlar"];
+                        değişken i: tam32=1;
+                        iken i<dizi_boyut(xs) { dizi_ekle(yollar,dizi_al(xs,i)); i=i+1; }
+                        ver tamam(KabukYol {indeks:ayar,yol:yol_birlestir(yollar)});
+                    }
+                }
+            }
         }
         eğer takma>=0 ve takma<dizi_boyut(d.baglar) {
             değişken alt: Dizi<metin> = []; değişken n: tam32 = 1;

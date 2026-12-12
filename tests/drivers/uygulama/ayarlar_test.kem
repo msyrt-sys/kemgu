@@ -1,0 +1,35 @@
+kullan drivers::uygulama::ayarlar::{ ayar_coz };
+
+işlev baytlar(s: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver b;
+}
+
+işlev main() -> tam32 {
+    eşleş ayar_coz(baytlar("ek r")) { hata(e)=>{} tamam(v)=>{ver 1;} }
+    değişken girdi: Dizi<dtam8> = [];
+    değişken satirlar: Dizi<metin> = ["klavye=us", "saat_dilimi=+03:30", "ekran=800x600", "ag=sabit", "adres=10.0.2.42/24", "gecit=10.0.2.2", "dns=10.0.2.3"];
+    için s: satirlar {
+        değişken satir: Dizi<dtam8> = baytlar(s);
+        için b: satir { dizi_ekle(girdi,b); }
+        dizi_ekle(girdi,13 olarak dtam8); dizi_ekle(girdi,10 olarak dtam8);
+    }
+    eşleş ayar_coz(girdi) {
+        hata(e)=>{yazdir_metin(e);ver 2;}
+        tamam(a)=>{
+            // python3 -c 'import ipaddress; print(*(int(ipaddress.IPv4Address(x)) for x in ("10.0.2.42","10.0.2.2","10.0.2.3")))'
+            eğer değil a.us veya a.saat_dakika!=210 veya değil metin_esit(a.kip,"800x600") veya değil a.sabit_ip veya
+                a.ip!=167772714 veya a.onek!=24 veya a.gecit!=167772674 veya a.dns!=167772675 { ver 3; }
+        }
+    }
+    değişken yinelenen: metin=metin_birlestir(metin_birlestir("klavye=us",kod_metin(10)),"klavye=tr-q");
+    değişken hatalar: Dizi<metin> = [yinelenen, "saat_dilimi=-14:01", "ag=sabit", "adres=10.0.2.1/24", "dns=300.1.1.1", "ekran=123x456"];
+    için s: hatalar { eşleş ayar_coz(baytlar(s)) { hata(e)=>{} tamam(v)=>{ver 4;} } }
+    eşleş ayar_coz(baytlar("# varsayilan")) {
+        hata(e)=>{ver 5;}
+        tamam(a)=>{eğer a.us veya a.sabit_ip veya a.dns!=0 veya a.saat_dakika!=0 { ver 6; }}
+    }
+    ver 0;
+}

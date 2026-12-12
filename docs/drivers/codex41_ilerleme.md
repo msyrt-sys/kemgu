@@ -18,3 +18,9 @@
 - ESP, standart `\EFI\BOOT\BOOTX64.EFI` ve üretici yolu `\EFI\KEMGU\KEMGU.EFI` içerir. İlk iç disk açılışında EFI köprüsü kurulum işaretini okur, GPT bölüm kimliğine bağlı bir `Boot####` girdisi ekler ve `BootOrder` başına taşır.
 - İki derleyicide USB'siz ilk açılış ve aynı OVMF değişken kopyasıyla USB takılı ikinci açılış iç NVMe diske ulaştı. Konak kâhini `BootOrder`, `Boot####`, bileşen yolu, uç düğümü ve GPT kimliğini değişken dosyasından bağımsız okudu. İkinci açılış değişkeni yeniden yazmadı.
 - `BootOrder` yazımını çıkaran EFI mutasyonu derlendi. Konuk kabuğa ulaştı ama kapı beklenen firmware sıra kaydının bulunmadığını bildirdi. Normal günlük `build/dalga41/kur-3.log`, mutasyon günlüğü `build/dalga41/mut3-c.log` altında.
+
+## 4 — Kalıcı ayar dosyası
+
+- Kurulu x86 sistem açılışta veri bölümünden `/ayarlar/sistem.cfg` okur. Tuş düzeni, sabit saat farkı, ekran kipi, DHCP/sabit IPv4 ve DNS seçimi doğrulanır. Bozuk alan tüm dosyayı varsayılanlara döndürür ve uyarı verir.
+- `make -f tests/drivers/Makefile.drivers dalga41-ayarlar` iki derleyicide ayrıştırıcıyı ve gerçek QEMU'da US tuş dizilimini, +03:00 saat farkını, 800×600 ekran kipini, sabit IPv4 adresini ve DNS seçimini doğruladı. FAT okuyucu SSH ve TLS yollarındaki tanık dosyalarının `/ayarlar` altında olduğunu gördü. Yinelenen anahtarla yeniden açılışta varsayılanlar yüklendi.
+- Yinelenen anahtarı kabul eden mutasyon birim kapısında çıkış 4 verdi. Normal günlük `build/dalga41/ayarlar.log`, mutasyon günlüğü `build/dalga41/mut4.log` altında. Lint, kapı-yüzey ve seçici kapısı geçti.

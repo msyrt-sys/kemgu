@@ -30,6 +30,7 @@ kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rot
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
 kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::uygulama::durum::{ durum_sec };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_varsayilan };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
@@ -1555,6 +1556,7 @@ işlev ks_dis_ortam(p: &değişken KsKabukSureci,d: &KabukDisk) -> Dizi<metin> {
         dizi_ekle(xs,metin_birlestir("UID=",tam_metin(d.uid olarak tam64)));
         dizi_ekle(xs,metin_birlestir("GID=",tam_metin(d.gid olarak tam64)));
     }
+    değilse { güvensiz { eğer kv_ayar_sira>0 { dizi_ekle(xs,"HOME=/ev"); } } }
     için ad: p.disari {
         değişken kimlik: mantıksal=bm_esit(ad,"USER") veya bm_esit(ad,"HOME") veya bm_esit(ad,"UID") veya bm_esit(ad,"GID");
         eğer değil d.oturum veya değil kimlik {
@@ -3389,6 +3391,7 @@ küresel değişken ag_dns_s_adet: tam32 = 0;
 küresel değişken ag_dns_id: tam32 = 0;
 küresel değişken ag_dns_port: tam32 = 0;
 küresel değişken ag_dns_sunucu: tam64 = 0;
+küresel değişken ag_ayar_dns: tam64 = 0;
 küresel değişken ag_dns_tcp_sunucu: tam64 = 0;
 küresel değişken ag_dns_sonuc: tam32 = 0;
 küresel değişken ag_dns_ip: tam64 = 0;
@@ -3768,7 +3771,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         eğer ag_l5==0 veya ag_bar==0 { ver hata("ag yok"); }
         değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken s: DhcpKirasi = *p;
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        eğer (*l).ip==0 veya (s.dns==0 ve ag_dns_tcp_sunucu==0) { ver hata("DNS sunucusu yok"); }
+        eğer (*l).ip==0 veya (s.dns==0 ve ag_dns_tcp_sunucu==0 ve ag_ayar_dns==0) { ver hata("DNS sunucusu yok"); }
         değişken isim: Dizi<dtam8> = ag_dizi8(ag_l5+288); değişken on: Dizi<dtam8> = ag_dizi8(ag_l5+352);
         değişken boy: tam32 = dns_ad_yaz(ad,isim,0); eğer boy<0 { ver hata("DNS adi gecersiz"); }
         eğer ag_dns_on_son>ag_us()/1000 ve dns_ad_esit(isim,0,on,0) { ver tamam(ag_dns_ip); }
@@ -3791,6 +3794,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         ag_dns_on_son=0;
         iken dene<3 {
             ag_dns_sunucu=s.dns; eğer dene>0 ve s.dns2!=0 { ag_dns_sunucu=s.dns2; }
+            eğer ag_ayar_dns!=0 { ag_dns_sunucu=ag_ayar_dns; }
             ag_dns_id=((ag_us()^ag_mac)&65535) olarak tam32;
             ag_dns_port=49152+(ag_dns_id&16383); ag_dns_sonuc= -11;
             değişken n: tam32 = dns_sorgu(tx,42,ag_dns_id,isim,boy);
@@ -7738,7 +7742,7 @@ işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> son
     } }
 }
 işlev kd_takvim_komut(arg: metin) -> sonuç<mantıksal,metin> {
-    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{
+    eşleş kd_yerel_rtc() { hata(e)=>{ver hata(e);} tamam(a)=>{
         değişken ay: tam64=a.ay olarak tam64; değişken yil: tam64=a.yil olarak tam64;
         eğer metin_uzunluk(arg)>0 {
             değişken bos: tam32=kd_bosluk(arg);
@@ -7759,7 +7763,7 @@ işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eğer metin_bayt(arg,0)!=43 { ver hata("tarih [-I|+bicim]"); }
         f=metin_kes(arg,1,metin_uzunluk(arg)-1);
     }
-    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{
+    eşleş kd_yerel_rtc() { hata(e)=>{ver hata(e);} tamam(a)=>{
         eşleş tarih_bicim(a,f) { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz(v); ver tamam(doğru);} }
     } }
 }
@@ -8755,7 +8759,7 @@ işlev ke_istem_yenile(ke: &değişken KabukEkran,d: &değişken KabukDisk,p: &d
     değişken kalip: metin=kb_ortam_oku(p.ortam,"ISTEM");
     eğer d.uid>=0 ve metin_uzunluk(kalip)>0 {
         değişken saat: metin="--:--:--";
-        eşleş rtc_oku() { hata(e)=>{} tamam(a)=>{saat=rtc_saat_metin(a);} }
+        eşleş kd_yerel_rtc() { hata(e)=>{} tamam(a)=>{saat=rtc_saat_metin(a);} }
         s=istem_bicim(kalip,d.hesap,d.cwd,saat,p.son_kod);
     }
     eğer değil bm_esit(s,ke.istem) { ke.istem=s; ke.istem_kod=utf8_coz(s); }
@@ -8815,6 +8819,72 @@ işlev ks_oturum_temizle(p: &değişken KsKabukSureci,ke: &değişken KabukEkran
     güvensiz { ks_sanal_etkin=0; kt_kod=0; }
 }
 
+küresel değişken kd_saat_dakika: tam32=0;
+
+işlev kd_yerel_rtc() -> sonuç<RtcAn,metin> {
+    değişken dk: tam32=0;
+    güvensiz { dk=kd_saat_dakika; }
+    eşleş rtc_oku() {
+        hata(e)=>{ver hata(e);}
+        tamam(a)=>{
+            eğer dk==0 { ver tamam(a); }
+            ver ntp_takvim(takvim_unix(a)+(dk olarak tam64)*60);
+        }
+    }
+}
+
+işlev kd_ayar_dizin(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    eğer d.kok<0 veya d.veri<0 { ver tamam(yanlış); }
+    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    eşleş kd_oku(d,kok.indeks,kok.bolum.bas,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer değil kur_bayt::imza_esit(b,3,"KEMINST ") { ver tamam(yanlış); }
+    } }
+    güvensiz { kv_ayar_sira=d.veri+1; }
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar"};
+    eşleş kd_yol_bilgisi(d,y) {
+        hata(e)=>{
+            eğer ksv_hata(e)!= -2 { ver hata(e); }
+            ver kd_mutasyon(d,y,FatYazIslem::DizinOlustur);
+        }
+        tamam(g)=>{
+            eğer değil g.dizin_mi { ver hata("ayarlar dizin degil"); }
+            ver tamam(doğru);
+        }
+    }
+}
+
+işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
+    eşleş kv_tum(d,y,1024) {
+        hata(e)=>{
+            eğer ksv_hata(e)== -2 { ver tamam(ayar_varsayilan()); }
+            ver hata(e);
+        }
+        tamam(b)=>{ver ayar_coz(b);}
+    }
+}
+
+işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişken EkranFare,tr: &değişken KlavyeDurumu) {
+    tr.us=a.us;
+    güvensiz {
+        kd_saat_dakika=a.saat_dakika;
+        ag_ayar_dns=a.dns; ag_dns_on_son=0;
+        eğer a.sabit_ip {
+            eğer ag_ip_ayarla(a.ip,a.onek,a.gecit)<0 { bm_yaz("UYARI sabit ag ayari uygulanamadi"); }
+            değilse {
+                ag_otomatik_adres=yanlış;
+                eğer ag_l5!=0 {
+                    değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi;
+                    değişken kira: DhcpKirasi=*p; kira.durum=0; *p=kira;
+                }
+            }
+        }
+    }
+    eğer metin_uzunluk(a.kip)>0 {
+        eşleş ke_kip(ke,im,a.kip) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ekran ayari: ",e));} tamam(v)=>{} }
+    }
+}
+
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
     değişken seri: SeriTus = seri_tus_yeni();
@@ -8826,10 +8896,19 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         ortam:[],disari:[],takmalar:[],islevler:[],son_kod:0,son_is:0,tuzak_int:"",tuzak_cikis:""};
     değişken sayi: tam32=0; iken sayi<4 { dizi_ekle(sanal,bos_konsol); sayi=sayi+1; }
     güvensiz { ks_sanal_etkin=0; }
-    eğer kd_giris_var(d) { kd_kilitle(d); }
-    değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
     güvensiz { değişken gp: *KabukEkran = ke olarak *KabukEkran; ksv_ekran_adr=gp olarak tam64; }
     değişken fd: FareDurumu = fare_yeni(ps2_teker_var());değişken im: EkranFare = ekran_fare_yeni();
+    eşleş kd_ayar_dizin(d) {
+        hata(e)=>{bm_yaz(metin_birlestir("UYARI ayarlar: ",e));}
+        tamam(kurulu)=>{eğer kurulu {
+            eşleş kd_ayar_oku(d) {
+                hata(e)=>{bm_yaz(metin_birlestir("UYARI ayarlar varsayilan: ",e));}
+                tamam(a)=>{kd_ayar_uygula(a,ke,&değişken im,&değişken tr);}
+            }
+        }}
+    }
+    eğer kd_giris_var(d) { kd_kilitle(d); }
+    değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
     değişken bos_program: KsProgram = KsProgram {onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,

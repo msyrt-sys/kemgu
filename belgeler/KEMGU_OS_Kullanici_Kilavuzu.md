@@ -114,6 +114,27 @@ kur nvme0
 Komut, açıldığı diski hedef olarak reddeder. Dolu diskte `--onayla`
 açıkça verilmelidir. Bu kurulum yolu tamamı boş olan hedefleri hazırlar.
 
+## Ayarlar
+
+Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
+Satırlar ASCII `anahtar=değer` biçimindedir. Boş satırlar ve `#` ile
+başlayan açıklamalar geçilir. Bilinmeyen, yinelenen veya bozuk bir ayar
+dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kullanır.
+
+| Anahtar | Değer |
+| --- | --- |
+| `klavye` | `tr-q` (varsayılan) veya `us` |
+| `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
+| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800` |
+| `ag` | `dhcp` (varsayılan) veya `sabit` |
+| `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
+| `gecit` | Sabit ağda IPv4 ağ geçidi, yoksa `0.0.0.0` |
+| `dns` | IPv4 DNS sunucusu, `0.0.0.0` DHCP'nin verdiği sunucuyu kullanır |
+
+Kurulu sistemin `/ev` ev dizininde kullanılan `.ssh` ve `.guven`
+klasörleri veri bölümünün `/ayarlar` dizininde saklanır. SSH
+`known_hosts` kayıtları ve ek TLS kökleri yeniden açılışta korunur.
+
 ## Diskler ve dosyalar
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
