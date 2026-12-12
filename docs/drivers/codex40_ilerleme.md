@@ -243,3 +243,18 @@ yeşil ve 18 şemsiye kaydı var. 6. bölümün iki zorunlu kontrolü yeşil.
   yerel yedeği iptal etme, ilk 10 yerine 11 satır yazma, tam 1,5
   katı gerileme sayma, PVH ortak önkoşulunu silme ve TCG seçimini
   kaldırma ilgili denetimleri kırdı.
+
+## 9. ARM TCG karşılaştırması
+
+- Spark imaj denetimi, UART mock ve SMP iş kuyruğunun tarif toplamı
+  üçer tekrarın medyanında Spark/KVM'de 0,502 sn ve WSL2/TCG'de
+  0,648 sn. Altı örnekte de kapılar geçti. QEMU kayıtları Spark'ta
+  GICv3/host, WSL2'de GICv2/Cortex-A72 gösteriyor.
+- ARM taşıma varsayılanı kapalı kaldı. `KOSUCU_ARM_TCG=1` üç
+  bağlı kapıyı ölçümlü yerleşime uygun kılıyor. KVM isteyen ARM
+  matrisleri Spark'ta kalıyor.
+- Mutasyonda opt-in kümesi ölçümden bağımsız koşucuya zorlandı.
+  Yavaş koşucu örneğinde ARM kuyruğunu Spark'ta tutan test kırıldı.
+- Gerçek SSH denemesinde başlatma ve durum yanıtlarına bağlantı
+  hatası enjekte edildi. Her iki bağlantı yeniden kuruldu ve
+  ayrık işçinin sıfır çıkışlı ARM sonucu toplandı.

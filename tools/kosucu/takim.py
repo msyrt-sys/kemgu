@@ -112,7 +112,7 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
         uzak = [i for i, bilgi in enumerate(kaynaklar[1:], 1)
                 if gereken <= bilgi["konuk_havuzu_mib"]
                 and (wsl_uyumlu or not bilgi.get("wsl"))]
-        return uzak if uzak and kapsam & izinli_arm else [0, *uzak]
+        return [0, *uzak]
 
     agirlikli = []
     for kokler, kapsam in gruplar:

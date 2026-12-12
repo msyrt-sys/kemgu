@@ -85,6 +85,15 @@ class TakimTest(unittest.TestCase):
         self.assertIn("calistir_arm_mcs_ilerleme", yerel.kapsam)
         self.assertIn("calistir_arm_smp", yerel.kapsam)
 
+    def test_arm_tcg_yavas_kosucuda_yerel_kalir(self):
+        tarifler = tarifleri_oku(KOK)
+        siniflar = dogrula(tarifler)
+        arm = "calistir_smp_queue_test_arm"
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU], arm_tcg=True,
+                             sureler=[{arm: 1}, {arm: 1000}])
+        self.assertIn(arm, yerel.kapsam)
+        self.assertNotIn(arm, uzak.kapsam)
+
     def test_gecmis_sirasi(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)

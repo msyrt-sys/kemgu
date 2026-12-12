@@ -24,7 +24,7 @@ calistir_arm_smp_paralel	22.085
 calistir_arm_smp_saglamlik	14.362		
 calistir_arm_smp_surec	11.565		
 calistir_arm_smp_tlb	11.260		
-calistir_arm_uart_mmio32	0.058		
+calistir_arm_uart_mmio32	0.060	0.117	0.117
 calistir_arm_zaman_orani	14.006		
 calistir_artimli	1.351		
 calistir_asan_denetim	43.165		
@@ -229,9 +229,9 @@ calistir_sifir_uyari	2.070
 calistir_simd_llvm_test	0.260		
 calistir_simd_test	0.018		
 calistir_smp_mcs_test_arm	0.229		
-calistir_smp_queue_test_arm	0.214		
+calistir_smp_queue_test_arm	0.241	0.249	0.249
 calistir_snapshot_test	0.070		
-calistir_spark_imaj_denetimi	0.200		
+calistir_spark_imaj_denetimi	0.199	0.258	0.258
 calistir_stdlib_check	1.126		
 calistir_stdlib_ithal	0.608		
 calistir_surucu_diff	1.066		
