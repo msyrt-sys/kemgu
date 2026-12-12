@@ -1,11 +1,15 @@
 // Kurulum geometrisi 512 bayt sektör ve 1 MiB bölüm hizası kullanır.
 kullan drivers::disk::bolum_kimlik::{ GptYeniBolum, GptYazim, gpt_turlu_olustur };
 kullan drivers::disk::guid::{ guid_coz };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
 
 genel sabit KUR_SISTEM_TURU: metin = "2B353AD2-8718-4B40-84DD-7A5ED8C43CEC";
 sabit KUR_ESP_TURU: metin = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B";
 sabit KUR_VERI_TURU: metin = "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7";
 genel sabit KUR_SISTEM_SEKTOR: tam64 = 32768;
+// GPT girdilerinin arkasındaki hizalama boşluğunda bir sektör kullanılır.
+genel sabit KUR_ISARET_LBA: tam64 = 34;
 sabit KUR_HIZA: tam64 = 2048;
 sabit KUR_VERI_ASGARI: tam64 = 67584;
 
@@ -36,4 +40,39 @@ genel işlev kur_plan(kapasite: tam64, esp_adet: tam64, tohum: Dizi<dtam8>) -> s
         hata(e)=>{ver hata(e);}
         tamam(gpt)=>{ver tamam(KurulumPlani {esp:esp,sistem:sistem,veri:veri,gpt:gpt});}
     }
+}
+
+genel işlev kur_isaret_var(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==512 ve imza_esit(b,0,"KEMKUR41");
+}
+
+genel işlev kur_isaret_yaz(kapasite: tam64,esp_adet: tam64,tohum: Dizi<dtam8>,kaynak: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer dizi_boyut(tohum)!=16 veya dizi_boyut(kaynak)>16 { ver hata("kur: kurulum kaydi kimlik boyutu"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_ascii(b,0,"KEMKUR41");
+    yaz_le64(b,8,kapasite); yaz_le64(b,16,esp_adet);
+    değişken i: tam32=0;
+    için x: tohum { dizi_yaz(b,24+i,x); i=i+1; }
+    i=0;
+    için x: kaynak { dizi_yaz(b,40+i,x); i=i+1; }
+    yaz_le32(b,56,dizi_boyut(kaynak) olarak tam64);
+    yaz_le32(b,508,crc32(b,0,508));
+    ver tamam(b);
+}
+
+genel işlev kur_isaret_oku(b: Dizi<dtam8>,kapasite: tam64,esp_adet: tam64,kaynak: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer değil kur_isaret_var(b) veya crc32(b,0,508)!=oku_le32(b,508) { ver hata("kur: kurulum kaydi bozuk"); }
+    eğer oku_le64(b,8)!=kapasite veya oku_le64(b,16)!=esp_adet veya
+        oku_le32(b,56)!=(dizi_boyut(kaynak) olarak tam64) veya dizi_boyut(kaynak)>16 {
+        ver hata("kur: yarim kurulum kaynak veya hedef geometrisi farkli");
+    }
+    değişken i: tam32=0;
+    için x: kaynak {
+        eğer x!=dizi_al(b,40+i) { ver hata("kur: yarim kurulum kaynak USB kimligi farkli"); }
+        i=i+1;
+    }
+    değişken tohum: Dizi<dtam8> = dizi_olustur(16);
+    i=0;
+    iken i<16 { dizi_ekle(tohum,dizi_al(b,24+i)); i=i+1; }
+    ver tamam(tohum);
 }

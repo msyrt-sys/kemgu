@@ -1226,13 +1226,21 @@ test-drivers: dalga39-gcm
 dalga39-derleyiciler:
 	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
 
-.PHONY: dalga41-kur _dalga41-kur
+.PHONY: dalga41-kur _dalga41-kur dalga41-kur-saglamlik _dalga41-kur-saglamlik
 dalga41-kur:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-kur
 
 _dalga41-kur: $(X86_KAHIN_ON)
 	@for d in kemgu$(EXE) codegen$(EXE); do \
 	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" || exit $$?; \
+	done
+
+dalga41-kur-saglamlik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-kur-saglamlik
+
+_dalga41-kur-saglamlik: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --saglamlik || exit $$?; \
 	done
 
 dalga39-gcm: dalga39-derleyiciler
