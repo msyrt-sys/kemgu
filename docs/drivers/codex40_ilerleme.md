@@ -281,3 +281,16 @@ aldığı payı make işi payıyla birlikte hesaba katıyor. Sonraki planda
 NIC matrisi Spark'a geçti. Ağ aracı yönlendirmesini ve havuz
 payını çıkaran iki mutasyon ilgili yerleşim testlerini kırdı.
 46 koşucu testi ShellCheck dahil geçti.
+
+Ağ aracı Spark, WSL2/KVM ve WSL2/TCG üzerinde üçer izole
+tekrarda geçti. Medyanlar sırasıyla 66,36, 113,53 ve 119,79 sn.
+Tam takımda görülen WSL2 canlılık hatası nedeniyle kapı Spark'ta.
+
+İkinci bölünmüş deneme 15 dk 22 sn sürdü. NIC matrisi ve ağ aracı
+Spark'ta geçti. Tek kırmızı WSL2/KVM üzerindeki ekran-fare
+self-host USB bölümü oldu. Konuk, `c` tuşunun tüketimini 8 sn
+içinde doğrulayamadı. Ekran-fare, dosya gezgini ve PS/2 paketleri,
+daha önce ölçülen yüksek WSL2 süreleriyle birlikte değerlendirilip
+Spark'a yönlendirildi. Ekran-fare yönlendirmesini kaldıran mutasyon
+yerleşim kapısını kırdı. Kapının üç izole KVM tekrarı, ikinci Spark
+tam takımıyla birlikte başlatılıyor.

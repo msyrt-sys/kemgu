@@ -51,14 +51,15 @@ class TakimTest(unittest.TestCase):
     def test_wsl_tabaninda_kirmizi_gruplar_sparkta_kalir(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        ag = {"calistir_bm_x86_http", "calistir_bm_x86_ag_arac", "calistir_bm_x86_ag_udp",
-              "calistir_bm_x86_uefi_kabuk"}
+        yerel_kapilar = {"calistir_bm_x86_http", "calistir_bm_x86_ag_arac", "calistir_bm_x86_ag_udp",
+                         "calistir_bm_x86_uefi_kabuk", "calistir_bm_x86_ekran_fare"}
+        olculen = yerel_kapilar | {"calistir_bm_x86_ekran_fare_bolum_self_usb"}
         yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}],
-                             sureler=[dict.fromkeys(ag, 1000), dict.fromkeys(ag, 20)])
+                             sureler=[dict.fromkeys(olculen, 1000), dict.fromkeys(olculen, 20)])
         self.assertEqual(yerel.kapsam | uzak.kapsam, siniflar.keys())
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertTrue(WSL_YEREL_KAPILAR <= yerel.kapsam)
-        self.assertTrue(ag <= yerel.kapsam)
+        self.assertTrue(yerel_kapilar <= yerel.kapsam)
         self.assertTrue(uzak.kapsam)
 
     def test_gercek_kapi_agaci(self):
