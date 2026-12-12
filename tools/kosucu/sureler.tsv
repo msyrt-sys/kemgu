@@ -45,7 +45,7 @@ calistir_bm_x86_ag_saglamlik_c_zaman	14.764	-	-
 calistir_bm_x86_ag_saglamlik_self_aktarim	146.603	-	-
 calistir_bm_x86_ag_saglamlik_self_cerceve	25.946	-	-
 calistir_bm_x86_ag_saglamlik_self_zaman	14.898	-	-
-calistir_bm_x86_ag_udp	88.249	93.519	-
+calistir_bm_x86_ag_udp	95.490	146.530	151.380
 calistir_bm_x86_ahci	14.348	26.881	-
 calistir_bm_x86_apic_bolum_c	131.701	133.707	-
 calistir_bm_x86_apic_bolum_self	135.284	143.453	-
@@ -54,7 +54,7 @@ calistir_bm_x86_belge15	164.674	203.187	-
 calistir_bm_x86_blok	16.503	-	-
 calistir_bm_x86_boru	128.790	232.838	-
 calistir_bm_x86_buyuk_elf	124.346	228.235	-
-calistir_bm_x86_cok_surec_arka	160.290	425.640	-
+calistir_bm_x86_cok_surec_arka	160.290	425.640	469.250
 calistir_bm_x86_cok_surec_cocuk_bolum_c_1	162.257	-	-
 calistir_bm_x86_cok_surec_cocuk_bolum_c_6	160.909	-	-
 calistir_bm_x86_cok_surec_cocuk_bolum_self_1	128.971	-	-
@@ -77,7 +77,7 @@ calistir_bm_x86_ekran_fare_bolum_self_usb	169.959	266.079	-
 calistir_bm_x86_girdi15	33.493	71.475	-
 calistir_bm_x86_guc	44.819	-	-
 calistir_bm_x86_heap_uzat	3.460	6.495	-
-calistir_bm_x86_http	156.500	342.380	-
+calistir_bm_x86_http	156.500	342.380	383.050
 calistir_bm_x86_istisna	32.027	-	-
 calistir_bm_x86_kabuk	82.289	114.158	-
 calistir_bm_x86_kabuk14_1	183.535	347.331	-
@@ -97,7 +97,7 @@ calistir_bm_x86_log	17.088	-	-
 calistir_bm_x86_msi	73.330	-	-
 calistir_bm_x86_nic_matris	68.156	106.466	-
 calistir_bm_x86_ntp	19.779	-	-
-calistir_bm_x86_nvme	14.706	24.962	-
+calistir_bm_x86_nvme	19.550	20.860	20.600
 calistir_bm_x86_paket	50.758	90.631	-
 calistir_bm_x86_panik	3.350	6.397	-
 calistir_bm_x86_pat	9.402	-	-
@@ -136,7 +136,7 @@ calistir_bm_x86_tcp_verim_self_olcekli	23.832	-	-
 calistir_bm_x86_tcp_verim_self_olceksiz	23.168	-	-
 calistir_bm_x86_tftp_teshis	184.720	377.896	-
 calistir_bm_x86_uefi	31.349	-	-
-calistir_bm_x86_uefi_kabuk	202.398	233.055	-
+calistir_bm_x86_uefi_kabuk	224.290	227.810	268.400
 calistir_bm_x86_uefi_pc	114.377	114.905	-
 calistir_bm_x86_usb	10.762	-	-
 calistir_bm_x86_usb_ag	79.760	-	-

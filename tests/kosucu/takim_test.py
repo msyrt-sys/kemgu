@@ -7,7 +7,10 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
-from takim import KOK, WSL_YEREL_KAPILAR, Parca, dogrula, koordinasyon, lpt_yerlesim, planla, tarifleri_oku
+from takim import (
+    KOK, WSL_YEREL_KAPILAR, Parca, dogrula, hedefleri_sirala, koordinasyon,
+    lpt_yerlesim, planla, tarifleri_oku,
+)
 from make_tarifleri import Tarif
 from sureler import gecmisi_oku, kaydet, medyanlar
 from tasima import BaglantiKoptu
@@ -48,13 +51,14 @@ class TakimTest(unittest.TestCase):
     def test_wsl_tabaninda_kirmizi_gruplar_sparkta_kalir(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        http = "calistir_bm_x86_http"
+        ag = {"calistir_bm_x86_http", "calistir_bm_x86_ag_arac", "calistir_bm_x86_ag_udp",
+              "calistir_bm_x86_uefi_kabuk"}
         yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}],
-                             sureler=[{http: 1000}, {http: 800}])
+                             sureler=[dict.fromkeys(ag, 1000), dict.fromkeys(ag, 20)])
         self.assertEqual(yerel.kapsam | uzak.kapsam, siniflar.keys())
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertTrue(WSL_YEREL_KAPILAR <= yerel.kapsam)
-        self.assertIn(http, yerel.kapsam)
+        self.assertTrue(ag <= yerel.kapsam)
         self.assertTrue(uzak.kapsam)
 
     def test_gercek_kapi_agaci(self):
@@ -96,8 +100,6 @@ class TakimTest(unittest.TestCase):
 
     def test_gecmis_sirasi(self):
         tarifler = tarifleri_oku(KOK)
-        siniflar = dogrula(tarifler)
-        kaynaklar = [YEREL, KOSUCU]
         with TemporaryDirectory() as td:
             yol = Path(td) / "kapilar.tsv"
             gecmis = Path(td) / "sureler.json"
@@ -112,9 +114,8 @@ class TakimTest(unittest.TestCase):
             self.assertEqual(sureler[0]["calistir_bm_x86_nvme"], 300)
             self.assertEqual(sureler[1]["calistir_bm_x86_nvme"], 900)
             self.assertNotIn("calistir_bm_x86_ahci", sureler[1])
-            _, sirali = planla(tarifler, siniflar, kaynaklar, sureler=sureler)
-        self.assertIn("calistir_bm_x86_nvme", sirali.hedefler)
-        self.assertIn("calistir_x86_usb_cikar_tak", sirali.hedefler)
+            hedefler = ("calistir_bm_x86_ahci", "calistir_x86_usb_cikar_tak", "calistir_bm_x86_nvme")
+            self.assertEqual(hedefleri_sirala(tarifler, hedefler, sureler[1]), hedefler[::-1])
 
     def test_konak_olcumu_yerlesimi_degistirir(self):
         hedefler = ("calistir_a", "calistir_b")
@@ -126,6 +127,15 @@ class TakimTest(unittest.TestCase):
             uzak = {hizli: 40, yavas: 270}
             self.assertEqual(lpt_yerlesim(tarifler, siniflar, hedefler, kapsam, {}, [yerel, uzak], False),
                              [(yavas,), (hizli,)])
+
+    def test_havuzu_dolduran_iki_kapi_ayri_konaga_gider(self):
+        hedefler = ("calistir_a", "calistir_b")
+        tarifler = {ad: Tarif((), 1, "komut") for ad in hedefler}
+        siniflar = dict.fromkeys(hedefler, "x86-qemu")
+        bellek = dict.fromkeys(hedefler, 8192)
+        sure = dict.fromkeys(hedefler, 120)
+        sonuc = lpt_yerlesim(tarifler, siniflar, hedefler, [YEREL, KOSUCU], bellek, [sure, sure], False)
+        self.assertEqual(sonuc, [("calistir_b",), ("calistir_a",)])
 
     def test_pvh_ust_make_ortak_urunleri_bilir(self):
         tarifler = tarifleri_oku(KOK)

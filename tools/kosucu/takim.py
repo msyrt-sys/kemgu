@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import partial
 import json
+import math
 import os
 from pathlib import Path
 from statistics import median
@@ -24,11 +25,13 @@ from sureler import gecmisi_oku, kaydet, medyanlar, profil, oranlar
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
 ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
-# Dalga 40: WSL2 ölçümünde aktarım, örnekleme, disk, USB girdi veya QMP
-# IOAPIC kâhinlerinde düşen kapılar Spark'ta kalır.
+# WSL2'de kırmızı veren veya iki hızlandırıcıyla da belirgin biçimde
+# yavaş kalan kapı grupları Spark'ta kalır.
 WSL_YEREL_KAPILAR = {
+    "calistir_bm_x86_ag_arac",
     "calistir_bm_x86_ag_parca",
     "calistir_bm_x86_ag_saglamlik",
+    "calistir_bm_x86_ag_udp",
     "calistir_bm_x86_cok_surec",
     "calistir_bm_x86_disk",
     "calistir_bm_x86_http",
@@ -39,6 +42,7 @@ WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_tcp_secenek",
     "calistir_bm_x86_tcp_temel",
     "calistir_bm_x86_tcp_verim",
+    "calistir_bm_x86_uefi_kabuk",
 }
 
 
@@ -118,7 +122,15 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
     for kokler, kapsam in gruplar:
         uygun = uygunluk(kapsam)
         kapilar = sorted(k for k in kapsam if tarifler[k].komut)
-        agirlik = {i: sum(tahminler[i][k] for k in kapilar) for i in uygun}
+        agirlik = {}
+        for i in uygun:
+            bilgi = kaynaklar[i]
+            isler = bilgi.get("etkin_is", bilgi["is"])
+            havuz = bilgi.get("konuk_havuzu_mib") or math.inf
+            # Havuzun çoğunu tek başına kullanan bir matris, make işinin
+            # yanında diğer misafirlerin yürütme kapasitesini de tüketir.
+            agirlik[i] = sum(tahminler[i][k] * max(1 / isler, bellek.get(k, 0) / havuz)
+                             for k in kapilar)
         uzun = {i: max((tahminler[i][k] for k in kapilar), default=0) for i in uygun}
         agirlikli.append((kokler, agirlik, uzun, uygun))
     yuk = [0.0] * len(kaynaklar)
@@ -127,9 +139,7 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
     yollar = [set() for _ in kaynaklar]
     for kokler, agirlik, uzun, uygun in sorted(agirlikli, key=lambda g: (len(g[3]), -min(g[1].values()))):
         def bitis_tahmini(i):
-            bilgi = kaynaklar[i]
-            isler = bilgi.get("etkin_is", bilgi["is"])
-            return max(taban[i], uzun[i], (yuk[i] + agirlik[i]) / isler)
+            return max(taban[i], uzun[i], yuk[i] + agirlik[i])
 
         i = min(uygun, key=lambda i: (max(max(bitis), bitis_tahmini(i)), bitis_tahmini(i), -i))
         bitis[i] = bitis_tahmini(i)
@@ -325,6 +335,8 @@ def koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar=(), *, bas=None):
 
 
 def ana(kosucu, is_sayisi):
+    from bellek import konak
+    from kabul import kapasite
     from paket import yap
     from tasima import baglanti
 
@@ -369,6 +381,9 @@ def ana(kosucu, is_sayisi):
         # Ara takımlarda -j10 Spark ve -j12 WSL2 yaklaşık sekiz eşdeğer
         # işi taşıdı. Bellek bekleme ve önkoşul aralıkları make işini azaltır.
         kaynaklar = [{"is": is_sayisi, "etkin_is": max(1, is_sayisi * .8)}]
+        if Path("/proc/meminfo").is_file():
+            _, yerel_mib = konak()
+            kaynaklar[0]["konuk_havuzu_mib"] = max(1, kapasite(yerel_mib, is_sayisi))
         for uzak in uzaklar:
             bilgi = uzak.kaynaklar
             kaynaklar.append({**bilgi, "etkin_is": max(1, bilgi["is"] * (2 / 3 if bilgi["wsl"] else 1))})

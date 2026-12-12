@@ -258,3 +258,26 @@ yeşil ve 18 şemsiye kaydı var. 6. bölümün iki zorunlu kontrolü yeşil.
 - Gerçek SSH denemesinde başlatma ve durum yanıtlarına bağlantı
   hatası enjekte edildi. Her iki bağlantı yeniden kuruldu ve
   ayrık işçinin sıfır çıkışlı ARM sonucu toplandı.
+
+### Ara tam takım 9
+
+Spark ilk kontrolde 25 dk 55 sn'de geçti. 263 tarif yeşil, 18
+şemsiye ve 1 önbellek kaydıyla 282 kapı kapsandı. ARM KVM paralel
+asal ölçümünde ilk oran 1,046, ikinci oran 3,534 oldu. Aynı 1,50
+eşiğinde, çekişme nedeniyle yeniden ölçümü bekleyen kapı 10 dk 28 sn
+sürdü. Ham kayıtlar `build/codex40-ara9/yerel-1/` altında.
+
+İlk bölünmüş deneme 19 dk 23 sn sürdü. Spark'ın 220 kapısı
+14 dk 02 sn'de geçti. WSL2'nin 62 kapısı 18 dk 46 sn sürdü.
+Tek kırmızı `calistir_bm_x86_ag_arac` oldu. WSL2/KVM'de `nc`
+komutunun bitiş kâhini 35 saniyelik sınırda sonuç vermedi.
+Bu kapı Spark'a alındı. UDP ve OVMF kabuğu da ölçülen Spark
+süreleri nedeniyle Spark'a yerleştiriliyor. WSL2'ye atanan NVMe
+kapısı TCG kullanır.
+
+WSL2'nin 8.192 MiB isteyen NIC matrisi uzak işçinin son 112
+saniyesini doldurdu. Planlayıcı artık bir kapının konuk havuzundan
+aldığı payı make işi payıyla birlikte hesaba katıyor. Sonraki planda
+NIC matrisi Spark'a geçti. Ağ aracı yönlendirmesini ve havuz
+payını çıkaran iki mutasyon ilgili yerleşim testlerini kırdı.
+46 koşucu testi ShellCheck dahil geçti.

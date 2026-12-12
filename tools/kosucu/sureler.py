@@ -8,8 +8,8 @@ from statistics import median
 
 TOHUM = Path(__file__).with_name("sureler.tsv")
 ORNEK_SAYISI = 7
-# Seri açılış ve OVMF kabuğunun WSL2 ölçümlerinde KVM kazancı görülmedi.
-WSL_TCG_KAPILARI = {"calistir_kem_os_x86", "calistir_bm_x86_uefi_kabuk"}
+# Seri açılış ve NVMe'nin WSL2 ölçümlerinde tutarlı KVM kazancı görülmedi.
+WSL_TCG_KAPILARI = {"calistir_kem_os_x86", "calistir_bm_x86_nvme"}
 
 
 def profil(adres, *, wsl=False, tcg=False):
