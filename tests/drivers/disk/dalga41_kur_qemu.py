@@ -341,6 +341,7 @@ def main():
     p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--guc-kes', type=int)
     p.add_argument('--efi', type=Path)
+    p.add_argument('--yayinci-esp', action='store_true')
     a = p.parse_args()
     if a.guc_kes is not None and not 1 <= a.guc_kes <= 100:
         p.error('güç kesintisi adedi 1 ile 100 arasında olmalıdır')
@@ -352,7 +353,11 @@ def main():
             'UEFI_YALNIZ_DERLE':'1', 'UEFI_KAYNAK':a.kaynak})
         if a.efi:
             shutil.copyfile(a.efi,w/'esp/EFI/BOOT/BOOTX64.EFI')
-        usb, _ = usb_hazirla(w, {})
+        anahtar = None
+        if a.yayinci_esp:
+            subprocess.run([sys.executable,'tools/codex/dalga41_paket.py','anahtar',str(w/'test.key'),str(w/'test.pub')],check=True)
+            anahtar = (w/'test.pub').read_bytes()
+        usb, _ = usb_hazirla(w, {}, yayinci_anahtari=anahtar)
         nvme = imaj(w, 'hedef.img', 128*2048)
         sata = imaj(w, 'kucuk.img', 32*2048)
         if a.saglamlik:
@@ -375,6 +380,10 @@ def main():
         assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
         elf = (w/'k.elf').read_bytes()
         assert fat.get('/KEMGU/CEKIRDEK.ELF') == elf
+        if a.yayinci_esp:
+            assert fat.get('/KEMGU/YAYINCI.PUB') == anahtar
+            assert 'TEST.KEY' not in fat.get('/KEMGU')
+            print('DALGA41 YAYINCI ANAHTARI ESP OK',flush=True)
         assert sistem.read()[:len(elf)] == elf
         Fat(veri.read())
         if a.ayarlar:

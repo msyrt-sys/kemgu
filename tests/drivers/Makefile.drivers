@@ -1284,6 +1284,19 @@ _dalga41-guc-kes: $(X86_KAHIN_ON)
 	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --guc-kes "$(DALGA41_GUC_KES_ADET)" || exit $$?; \
 	done
 
+.PHONY: dalga41-paket dalga41-yayinci-esp _dalga41-yayinci-esp
+dalga41-paket: dalga39-derleyiciler
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/disk/guncelleme_test.kem
+	@python3 -B tests/drivers/disk/dalga41_paket_kahin.py
+
+dalga41-yayinci-esp:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-yayinci-esp
+
+_dalga41-yayinci-esp: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --yayinci-esp || exit $$?; \
+	done
+
 dalga39-gcm: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_gcm_kahin.py
 

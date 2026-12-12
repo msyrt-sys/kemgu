@@ -46,3 +46,9 @@
 - `ayarlar` değerleri listeler. `ayarlar yaz` birden fazla alanı birlikte doğrular ve FAT günlüğüyle sakladıktan sonra uygular. Masaüstü penceresi listeyi ve komut girdisini gösterir, Esc ile kapanır.
 - `make -f tests/drivers/Makefile.drivers dalga41-ayar-duzenle` iki derleyicide pencereyi QMP piksel örneğiyle, +02:00 saat farkını ve 800×600 ekran kipini canlı ve yeniden açılışta doğruladı. Yinelenen ayar reddedildi. Konak FAT okuyucusu son değerleri gördü. Yardım tablosu ve kılavuz örnekleri aynı commit'te güncellendi.
 - Ayarları saklayıp canlı uygulamayı atlayan C mutasyonu beklenen `EKRAN 800x600` çıktısını vermedi. `build/dalga41/ayar-duzenle.log` ve `build/dalga41/mut7-c.log` sonuçları içerir.
+
+## 8 — İmzalı sistem paketi
+
+- Ed25519 imzalı başlık sürümü, hedef mimariyi, imaj uzunluğunu ve SHA-256 özetini bağlar. Paket aracı yerel test anahtarlarını `build/` altında üretti. `/KEMGU/YAYINCI.PUB` açık anahtarı kurulu ESP'ye taşındı.
+- `make -f tests/drivers/Makefile.drivers dalga41-paket dalga41-yayinci-esp` iki derleyicide olumlu paketi, eski sürümü, yanlış mimariyi, yanlış anahtarı, bozuk imza ve özeti, geçersiz uzunlukları ve kurulumdan sonraki ESP içeriğini doğruladı.
+- SHA-256 farkını kabul eden C mutasyonu ilk değiştirilmiş imajda çıkış 4 verdi. Günlükler `build/dalga41/paket.log`, `build/dalga41/yayinci-esp.log` ve `build/dalga41/mut8.log` altında.
