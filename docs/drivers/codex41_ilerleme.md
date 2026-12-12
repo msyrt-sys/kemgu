@@ -70,3 +70,9 @@
 `make -k -j10 --output-sync=target test_tumu_hizli` temiz `da6ebbbc` üzerinde `KOSUCU=yerel` ile çıkış 0 verdi. Duvar süresi 22 dk 03 sn, ölçülen kapı sayısı 262. Disk denetiminde geçici dizin kalmadı. Ana günlük `build/dalga41/ara10.log`, zaman raporu `build/dalga41/ara10.rapor.txt` altında.
 
 İlk bölünmüş koşumda kapı haritası ve SNTP kırmızıydı. Harita yenilendi, SNTP iki derleyiciyle üç ayrı yerel koşumda geçti. Sonraki iki bölünmüş koşumun yerel parçaları yeşildi. Ağ koşucusunda sırasıyla ayrıştırıcı klavye beklemesi ve `program15` USB okuması hata verdi. Bu kapılar da üçer yerel tekrarda, iki derleyiciyle yeşildi. Ayrıntılar C41-003 altında.
+
+## 11 — İsteğe bağlı oturum geri yükleme
+
+- `ayarlar yaz oturum=acik` seçiliyken temiz kapanış, etkin sanal terminali, çalışma dizinlerini ve Ayarlar penceresinin durumunu veri bölümüne kaydeder. Açılışta yalnız var olan dizinler uygulanır. Bozuk kayıt uyarıyla geçilir. Kimlik doğrulanan sistemde kayıt kök kullanıcının oturumuna girince uygulanır.
+- Masaüstü uygulaması Esc ile kapanırken açık pencere kümesini, önden arkaya sıralamayı, konumları, boyutları ve terminal dizinlerini saklar. Sonraki başlatmada yerleşimi yükler.
+- `make -f tests/drivers/Makefile.drivers dalga41-oturum` iki derleyicide iki terminal dizinini, ekran pikselinden Ayarlar penceresini, kapalı seçeneği, bozuk kayıt reddini ve masaüstünde kapalı pencerenin durumunu doğruladı. Ayarlar penceresini geri yüklemeyen mutasyonu iki derleyicide QMP piksel kâhini yakaladı. Günlükler `build/dalga41/oturum-tam.log`, `build/dalga41/mut11-c.log` ve `build/dalga41/mut11-self.log` altında.

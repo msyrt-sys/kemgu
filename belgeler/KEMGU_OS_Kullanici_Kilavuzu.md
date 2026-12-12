@@ -130,6 +130,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
 | `gecit` | Sabit ağda IPv4 ağ geçidi, yoksa `0.0.0.0` |
 | `dns` | IPv4 DNS sunucusu, `0.0.0.0` DHCP'nin verdiği sunucuyu kullanır |
+| `oturum` | `kapali` (varsayılan) veya `acik` |
 
 Kurulu sistemin `/ev` ev dizininde kullanılan `.ssh` ve `.guven`
 klasörleri veri bölümünün `/ayarlar` dizininde saklanır. SSH
@@ -145,6 +146,20 @@ saklar ve uygular.
 ayarlar
 ayarlar pencere
 ayarlar yaz ekran=800x600 saat_dilimi=+02:00
+```
+
+`oturum=acik` seçildiğinde kapanışta etkin sanal terminal, her açılmış
+terminalin çalışma dizini ve Ayarlar penceresi kaydedilir. Bir sonraki
+açılışta aynı terminal ve pencere geri gelir. `Alt+F1`–`Alt+F4` diğer
+terminallere geçer. Masaüstü uygulaması Esc ile kapatıldığında açık
+pencereleri, yerleşimi ve terminal dizinlerini kaydeder.
+Masaüstünü yeniden başlattığınızda son yerleşim yüklenir.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar yaz oturum=acik
+baslat /ev/masaustu.elf terminal
+ayarlar yaz oturum=kapali
 ```
 
 ## Güncelleme

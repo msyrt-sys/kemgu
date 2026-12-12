@@ -10,10 +10,22 @@ genel yapı SistemAyarlari {
     genel onek: tam32;
     genel gecit: tam64;
     genel dns: tam64;
+    genel oturum: mantıksal;
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0};
+    ver SistemAyarlari {us:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+}
+
+işlev ayar_esit(a: metin,b: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(a);
+    eğer n!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
 }
 
 işlev ayar_sayi(s: metin,azami: tam32) -> tam32 {
@@ -30,7 +42,7 @@ işlev ayar_sayi(s: metin,azami: tam32) -> tam32 {
 }
 
 işlev ayar_saat(s: metin) -> sonuç<tam32,metin> {
-    eğer metin_esit(s,"UTC") { ver tamam(0); }
+    eğer ayar_esit(s,"UTC") { ver tamam(0); }
     eğer metin_uzunluk(s)!=6 veya (metin_bayt(s,0)!=43 ve metin_bayt(s,0)!=45) veya metin_bayt(s,3)!=58 {
         ver hata("saat dilimi UTC veya +SS:DD olmali");
     }
@@ -60,35 +72,40 @@ işlev ayar_adres(a: &değişken SistemAyarlari,s: metin) -> sonuç<mantıksal,m
 }
 
 işlev ayar_anahtar(s: metin) -> tam32 {
-    eğer metin_esit(s,"klavye") { ver 1; }
-    eğer metin_esit(s,"saat_dilimi") { ver 2; }
-    eğer metin_esit(s,"ekran") { ver 4; }
-    eğer metin_esit(s,"ag") { ver 8; }
-    eğer metin_esit(s,"adres") { ver 16; }
-    eğer metin_esit(s,"gecit") { ver 32; }
-    eğer metin_esit(s,"dns") { ver 64; }
+    eğer ayar_esit(s,"klavye") { ver 1; }
+    eğer ayar_esit(s,"saat_dilimi") { ver 2; }
+    eğer ayar_esit(s,"ekran") { ver 4; }
+    eğer ayar_esit(s,"ag") { ver 8; }
+    eğer ayar_esit(s,"adres") { ver 16; }
+    eğer ayar_esit(s,"gecit") { ver 32; }
+    eğer ayar_esit(s,"dns") { ver 64; }
+    eğer ayar_esit(s,"oturum") { ver 128; }
     ver 0;
 }
 
 işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<mantıksal,metin> {
     eşleş tur {
         1=>{
-            eğer değil metin_esit(s,"tr-q") ve değil metin_esit(s,"us") { ver hata("klavye tr-q veya us olmali"); }
-            a.us=metin_esit(s,"us");
+            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q veya us olmali"); }
+            a.us=ayar_esit(s,"us");
         }
         2=>{ eşleş ayar_saat(s) { hata(e)=>{ver hata(e);} tamam(n)=>{a.saat_dakika=n;} } }
         4=>{
-            eğer metin_esit(s,"firmware") { a.kip=""; }
-            değilse eğer metin_esit(s,"640x480") veya metin_esit(s,"800x600") veya metin_esit(s,"1024x768") veya metin_esit(s,"1280x800") { a.kip=s; }
+            eğer ayar_esit(s,"firmware") { a.kip=""; }
+            değilse eğer ayar_esit(s,"640x480") veya ayar_esit(s,"800x600") veya ayar_esit(s,"1024x768") veya ayar_esit(s,"1280x800") { a.kip=s; }
             değilse { ver hata("ekran kipi desteklenmiyor"); }
         }
         8=>{
-            eğer değil metin_esit(s,"dhcp") ve değil metin_esit(s,"sabit") { ver hata("ag dhcp veya sabit olmali"); }
-            a.sabit_ip=metin_esit(s,"sabit");
+            eğer değil ayar_esit(s,"dhcp") ve değil ayar_esit(s,"sabit") { ver hata("ag dhcp veya sabit olmali"); }
+            a.sabit_ip=ayar_esit(s,"sabit");
         }
         16=>{ver ayar_adres(a,s);}
         32=>{a.gecit=ayar_ip(s);eğer a.gecit<0 { ver hata("gecit adresi gecersiz"); }}
         64=>{a.dns=ayar_ip(s);eğer a.dns<0 { ver hata("DNS adresi gecersiz"); }}
+        128=>{
+            eğer değil ayar_esit(s,"acik") ve değil ayar_esit(s,"kapali") { ver hata("oturum acik veya kapali olmali"); }
+            a.oturum=ayar_esit(s,"acik");
+        }
         _=>{ver hata("bilinmeyen ayar");}
     }
     ver tamam(doğru);
@@ -137,7 +154,7 @@ genel işlev ayar_coz(b: Dizi<dtam8>) -> sonuç<SistemAyarlari,metin> {
 }
 
 genel işlev ayar_degistir(eski: SistemAyarlari,satirlar: Dizi<metin>) -> sonuç<SistemAyarlari,metin> {
-    eğer dizi_boyut(satirlar)<1 veya dizi_boyut(satirlar)>7 { ver hata("ayarlar yaz anahtar=deger ..."); }
+    eğer dizi_boyut(satirlar)<1 veya dizi_boyut(satirlar)>8 { ver hata("ayarlar yaz anahtar=deger ..."); }
     değişken a: SistemAyarlari=eski;
     değişken denetim: tam32=0;
     için satir: satirlar {
@@ -184,5 +201,7 @@ genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
         dizi_ekle(xs,metin_birlestir("gecit=",ayar_ip_metin(a.gecit)));
     } değilse { dizi_ekle(xs,"ag=dhcp"); }
     dizi_ekle(xs,metin_birlestir("dns=",ayar_ip_metin(a.dns)));
+    eğer a.oturum { dizi_ekle(xs,"oturum=acik"); }
+    değilse { dizi_ekle(xs,"oturum=kapali"); }
     ver xs;
 }

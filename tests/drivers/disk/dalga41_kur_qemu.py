@@ -18,6 +18,7 @@ from dalga12_imaj import DATA, ESP, Parti, SECTOR
 from dalga12_kahin import QmpKapandi, boot, fsck, screendump, wait_for
 from dalga12_fat import Fat
 from surec_imaj import dosyali_fat, usb_hazirla
+from surec_elf import derle
 from surec_kahin import SurecConsole
 from guckes_kahin import kurulu_kesintiler
 from uefi_kabuk_kahin import keys
@@ -333,6 +334,104 @@ def ayar_duzenleme(w,nvme,sata,veri):
     print('DALGA41 AYARLAR DUZENLEME OK',flush=True)
 
 
+def oturum_sinama(w,nvme,sata,veri):
+    def panel(q):
+        gen,_,bayt=screendump(q.f,w/'oturum.ppm',q.response)
+        bas=(34*gen+50)*3
+        return bayt[bas:bas+3]==bytes.fromhex('326fb2')
+
+    opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        assert b'oturum=kapali' in komut(c,'ayarlar')
+        assert b'AYARLAR TAMAM' in tr_ayar_komutu(c,'ayarlar yaz oturum=acik')
+        komut(c,'mkdir ilk');komut(c,'mkdir ikinci');komut(c,'cd ilk')
+        assert b'/ev/ilk\n' in komut(c,'pwd')
+        c.vurus('f2','alt')
+        assert b'HATA' not in komut(c,'cd /ev/ikinci')
+        sonuc=komut(c,'pwd')
+        assert b'/ev/ikinci\n' in sonuc,sonuc
+        assert b'AYARLAR PENCERE' in komut(c,'ayarlar pencere')
+        c.expected=c.output()
+        c.shutdown()
+    fat=Fat(veri.read())
+    ad=next(x for x in fat.directory(fat.root) if x.casefold()=='ayarlar')
+    dosya=next(x for x in fat.get('/'+ad) if x.casefold()=='oturum.dat')
+    assert fat.get(f'/{ad}/{dosya}')==b'KEMOT41\n5\n/ev/ilk\n/ev/ikinci\n\n\n'
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        wait_for(p,lambda: panel(q),seconds=15)
+        sonuc=komut(c,'pwd')
+        assert b'/ev/ikinci\n' in sonuc,sonuc
+        c.vurus('esc')
+        c.vurus('f1','alt')
+        assert b'/ev/ilk\n' in komut(c,'pwd')
+        assert b'AYARLAR TAMAM' in tr_ayar_komutu(c,'ayarlar yaz oturum=kapali')
+        c.expected=c.output()
+        c.shutdown()
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        assert not panel(q)
+        assert b'/ev\n' in komut(c,'pwd')
+        assert b'AYARLAR TAMAM' in tr_ayar_komutu(c,'ayarlar yaz oturum=acik')
+    kume,_,_=fat.get('/'+ad)[dosya]
+    with veri.disk.open('r+b') as f:
+        f.seek((veri.start+fat.first+(kume-2)*fat.spc)*SECTOR)
+        f.write(b'X')
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        assert b'UYARI oturum: oturum kaydi bicimi' in ser.read_bytes()
+        assert b'/ev\n' in komut(c,'pwd')
+        assert not panel(q)
+    print('DALGA41 OTURUM OK terminal=2 pencere=ayarlar',flush=True)
+
+
+def masa_oturum_sinama(w,nvme,sata,veri,derleyici):
+    from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
+
+    elf=w/'masaustu.elf'
+    derle(derleyici,Path('test/kullanici/masaustu.kem'),elf)
+    dosya=w/'masa.fat'
+    dosyali_fat(dosya,{'ayarlar':{'sistem.cfg':b'oturum=acik\n'},'':{'masaustu.elf':elf.read_bytes()},
+                       'ikinci':{}},sektor=veri.count)
+    with dosya.open('rb') as f,veri.disk.open('r+b') as disk:
+        disk.seek(veri.start*SECTOR)
+        shutil.copyfileobj(f,disk)
+    a,b=(1,64,64),(2,192,128)
+    opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
+    satir='baslat /ev/masaustu.elf terminal'
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        konum=len(c.output())
+        c.input(satir)
+        ekran(c,(a,b),2,(0,0),'iki oturum penceresi',{1:['> '],2:['> ']})
+        git(c,80,76);dugme(c,True);dugme(c,False)
+        ekran(c,(b,a),1,(80,76),'ilk terminal odağı',{1:['> '],2:['> ']})
+        c.input('cd ikinci')
+        git(c,452,140);dugme(c,True);dugme(c,False)
+        # Son PS/2 bırakma paketi ön plan uygulamasında tüketilsin.
+        git(c,451,140)
+        ekran(c,(a,),1,(451,140),'ikinci terminal kapalı',{1:['> cd ikinci','> ']})
+        uygulamayi_kapat(c,konum,satir)
+        c.shutdown()
+    fat=Fat(veri.read())
+    ad=next(x for x in fat.directory(fat.root) if x.casefold()=='ayarlar')
+    kayit=next(x for x in fat.get('/'+ad) if x.casefold()=='term.dat')
+    durum=fat.get(f'/{ad}/{kayit}')
+    assert len(durum)==2162 and struct.unpack_from('<8s6Q',durum)==(b'KEMMAS41',1,1,64,64,272,160)
+    assert durum[112:112+11]==b'/ev/ikinci\0'
+    with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        konum=len(c.output())
+        c.input(satir)
+        ekran(c,(a,),1,(0,0),'geri yüklenen açık pencere',{1:['> ']})
+        c.input('pwd')
+        ekran(c,(a,),1,(0,0),'geri yüklenen ilk dizin',{1:['> pwd','/ev/ikinci','> ']})
+        uygulamayi_kapat(c,konum,satir)
+        c.shutdown()
+    print('DALGA41 MASA OTURUM OK acik=1 kapali=1',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
@@ -340,6 +439,8 @@ def main():
     p.add_argument('--saglamlik', action='store_true')
     p.add_argument('--ayarlar', action='store_true')
     p.add_argument('--ayar-duzenle', action='store_true')
+    p.add_argument('--oturum', action='store_true')
+    p.add_argument('--masa-oturum', action='store_true')
     p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--guc-kes', type=int)
     p.add_argument('--efi', type=Path)
@@ -392,6 +493,10 @@ def main():
             ayar_sinama(w,nvme,sata,veri)
         elif a.ayar_duzenle:
             ayar_duzenleme(w,nvme,sata,veri)
+        elif a.oturum:
+            oturum_sinama(w,nvme,sata,veri)
+        elif a.masa_oturum:
+            masa_oturum_sinama(w,nvme,sata,veri,derleyici)
         elif a.kalici:
             ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
         elif a.guc_kes:
