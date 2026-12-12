@@ -43,7 +43,8 @@ def tohum_sureleri():
     with TOHUM.open(encoding="utf-8", newline="") as f:
         for satir in csv.DictReader(f, delimiter="\t"):
             for konak in ("yerel", "wsl-auto", "wsl-tcg"):
-                if sure := satir[konak]:
+                sure = satir[konak]
+                if sure != "-":
                     konaklar.setdefault(konak, {})[satir["kapi"]] = float(sure)
     return konaklar
 
