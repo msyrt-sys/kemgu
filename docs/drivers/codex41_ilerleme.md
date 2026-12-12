@@ -64,3 +64,9 @@
 - UEFI deneme sayısını çekirdeğe geçmeden önce B'nin kontrol sektöründe azaltır ve diske aktarır. Kabuk hazır olduğunda çekirdek aynı bölüm ve sürüm için sağlıklı kaydını yazar. Sonraki açılışlar sağlıklı B'yi kullanır.
 - `make -f Makefile -f tests/drivers/Makefile.drivers -j2 --output-sync=target _dalga41-guncelle _dalga41-ab` iki derleyicide B'nin sağlık kaydını iki açılışta doğruladı. İmzalı, girişte duran ELF üç ayrı QEMU açılışında 2, 1, 0 sayacını bıraktı. Dördüncü açılış ham A bölümünden kabuğa ulaştı. A'nın baytları korundu, B durumu 3 oldu.
 - EFI'nin denemeyi azaltmasını atlayan mutasyon, ilk başarısız açılıştan sonra kalan deneme sayısı denetiminde yakalandı. Günlükler `build/dalga41/guncel10.log` ve `build/dalga41/mut10.log` altında. Tamamen duran konukta bir sonraki açılışı sıfırlama veya güç çevrimi başlatır.
+
+## Ara tam takım 10
+
+`make -k -j10 --output-sync=target test_tumu_hizli` temiz `da6ebbbc` üzerinde `KOSUCU=yerel` ile çıkış 0 verdi. Duvar süresi 22 dk 03 sn, ölçülen kapı sayısı 262. Disk denetiminde geçici dizin kalmadı. Ana günlük `build/dalga41/ara10.log`, zaman raporu `build/dalga41/ara10.rapor.txt` altında.
+
+İlk bölünmüş koşumda kapı haritası ve SNTP kırmızıydı. Harita yenilendi, SNTP iki derleyiciyle üç ayrı yerel koşumda geçti. Sonraki iki bölünmüş koşumun yerel parçaları yeşildi. Ağ koşucusunda sırasıyla ayrıştırıcı klavye beklemesi ve `program15` USB okuması hata verdi. Bu kapılar da üçer yerel tekrarda, iki derleyiciyle yeşildi. Ayrıntılar C41-003 altında.
