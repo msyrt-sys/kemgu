@@ -7,6 +7,7 @@ kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
+kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, kur_plan };
 kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
@@ -7060,6 +7061,166 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     } }
 }
 
+işlev kd_kur_dma_yaz(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64) -> sonuç<mantıksal,metin> {
+    eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_sur(a) {
+        hata(e)=>{ver hata(metin_birlestir("kur: hedefe yazilamadi (salt okunur veya G/C hatasi): ",e));}
+        tamam(v)=>{ver tamam(v);}
+    }
+}
+
+işlev kd_kur_bos_disk(a: &değişken BlokDonanim,kapasite: tam64,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken lba: tam64=0;
+    iken lba<kapasite {
+        değişken n: tam64=kapasite-lba;
+        eğer n>128 { n=128; }
+        eşleş kd_ram_aktar(a,lba,n,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        değişken i: tam64=0;
+        iken i<n*512 {
+            eğer kem_mmio_oku64(tampon+i)!=0 { ver tamam(yanlış); }
+            i=i+8;
+        }
+        lba=lba+n;
+    }
+    ver tamam(doğru);
+}
+
+işlev kd_kur_esp(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,kok: KabukBag,
+        plan: KurulumPlani,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken lba: tam64=0;
+    iken lba<plan.esp.adet {
+        değişken n: tam64=plan.esp.adet-lba;
+        eğer n>128 { n=128; }
+        eğer değil bd_bagli(kaynak) { ver hata("kur: kaynak USB cikarildi"); }
+        eşleş kd_ram_aktar(kaynak,kok.bolum.bas+lba,n,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        // BPB ve yedeğindeki gizli sektör alanı yeni bölüm başlangıcını taşır.
+        eğer lba==0 {
+            değişken yedek: tam64=(kem_mmio_oku32(tampon+48)>>16)&65535;
+            eğer yedek<1 veya yedek>=n { ver hata("kur: kaynak ESP yedek BPB konumu"); }
+            kem_mmio_yaz32(tampon+28,plan.esp.bas);
+            kem_mmio_yaz32(tampon+yedek*512+28,plan.esp.bas);
+        }
+        eşleş kd_kur_dma_yaz(ay,plan.esp.bas+lba,n olarak tam32,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        lba=lba+n;
+    }
+    ver tamam(doğru);
+}
+
+işlev kd_kur_sistem(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,kok: KabukBag,
+        girdi: DizinGirdisi,plan: KurulumPlani) -> sonuç<mantıksal,metin> {
+    değişken g: DizinGirdisi=girdi;
+    g.boyut=((g.boyut+511)/512)*512;
+    değişken n: tam32=((g.boyut+4095)/4096) olarak tam32;
+    değişken fn: tam32=((kok.bpb.kume_sayisi+1025)/1024) olarak tam32;
+    değişken cer: CerceveAyirici=uefi_ayirici_al();
+    eşleş uefi_cerceve_ayir(&değişken cer,n) {
+        hiç=>{ver hata("kur: cekirdek icin bitisik cerceve yok");}
+        değer(elf)=>{
+            // Çekirdek aktarımında kullanılan DMA çerçeveleri her çıkışta bir kez iade edilir.
+            değişken elf_dma: tekkez<tam64> = tekkez_olustur(elf);
+            değişken r: sonuç<mantıksal,metin> = hata("kur: FAT icin bitisik cerceve yok");
+            eşleş uefi_cerceve_ayir(&değişken cer,fn) {
+                hiç=>{}
+                değer(fat)=>{
+                    // FAT DMA tamponu zincir okumasının sonucundan bağımsız iade edilir.
+                    değişken fat_dma: tekkez<tam64> = tekkez_olustur(fat);
+                    r=kd_ram_zincir(kaynak,kok,g,elf,fat);
+                    uefi_cerceve_iade(&değişken cer,kullan(fat_dma),fn);
+                }
+            }
+            eşleş r {
+                hata(e)=>{}
+                tamam(v)=>{
+                    eğer kem_mmio_oku32(elf)!=0x464c457f { r=hata("kur: kaynak cekirdek ELF degil"); }
+                    değilse {
+                        // Son sektörün dosya dışındaki bölümü imaja taşınmaz.
+                        değişken ofs: tam64=girdi.boyut;
+                        iken ofs<g.boyut { kem_fiz_yaz8(elf+ofs,0); ofs=ofs+1; }
+                        değişken s: tam64=0;
+                        iken s<g.boyut/512 {
+                            değişken adr: tam64=elf+s*512;
+                            değişken adet: tam64=(65536-adr%65536)/512;
+                            eğer adet>g.boyut/512-s { adet=g.boyut/512-s; }
+                            r=kd_kur_dma_yaz(ay,plan.sistem.bas+s,adet olarak tam32,adr);
+                            eşleş r { hata(e)=>{s=g.boyut/512;} tamam(y)=>{s=s+adet;} }
+                        }
+                    }
+                }
+            }
+            uefi_cerceve_iade(&değişken cer,kullan(elf_dma),n);
+            ver r;
+        }
+    }
+}
+
+işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: KurulumPlani,tohum: Dizi<dtam8>,
+        onay: mantıksal,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken kapasite: tam64=blok_kapasite(ay.aygit);
+    eşleş kd_kur_bos_disk(&değişken ay,kapasite,tampon) {
+        hata(e)=>{dizi_yaz(d.aygitlar,i,ay);ver hata(e);}
+        tamam(bos)=>{
+            eğer değil bos {
+                dizi_yaz(d.aygitlar,i,ay);
+                eğer değil onay { ver hata("kur: hedefte veri var; kur --onayla <aygit>"); }
+                ver hata("kur: dolu hedefte guvenli bos alan bulunamadi");
+            }
+        }
+    }
+    değişken yol: KabukYol=KabukYol {indeks:d.kok,yol:"/KEMGU/CEKIRDEK.ELF"};
+    eşleş kd_fat(d,yol) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,yol,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer g.dizin_mi veya g.boyut<64 veya g.boyut>KUR_SISTEM_SEKTOR*512 { ver hata("kur: kaynak cekirdek boyutu"); }
+            değişken kaynak: BlokDonanim=dizi_al(d.aygitlar,kok.indeks);
+            değişken r: sonuç<mantıksal,metin> = kd_kur_sistem(&değişken kaynak,&değişken ay,kok,g,plan);
+            eşleş r { hata(e)=>{} tamam(v)=>{r=kd_kur_esp(&değişken kaynak,&değişken ay,kok,plan,tampon);} }
+            dizi_yaz(d.aygitlar,kok.indeks,kaynak);
+            eşleş r { hata(e)=>{} tamam(v)=>{
+                değişken p: DiskBolumu=DiskBolumu {no:3,bas:plan.veri.bas,adet:plan.veri.adet,tur:[],mbr_tur:0,kimlik:[]};
+                eşleş kd_bicim_fat32(p,tohum) { hata(e)=>{r=hata(e);} tamam(b)=>{r=kd_bicim_yayinla(&değişken ay,p,b);} }
+            } }
+            dizi_yaz(d.aygitlar,i,ay);
+            eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            // GPT yalnız sistem, ESP ve veri kalıcılaştıktan sonra yayımlanır.
+            ver kd_gpt_yaz(d,i,plan.gpt,kapasite-1);
+        } }
+    } }
+}
+
+işlev kd_kur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken onay: mantıksal=bm_esit(kd_bas(arg,bos),"--onayla");
+    değişken ad: metin=arg;
+    eğer onay { ad=kd_kalan(arg,bos); }
+    eğer metin_uzunluk(ad)==0 { ver hata("kur [--onayla] <nvmeN|sataN>"); }
+    eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
+    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
+        eğer i==kok.indeks { ver hata("kur: acilis diskine kurulum reddedildi"); }
+        değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+        değişken tur: metin=kd_tur(ay);
+        eğer değil bm_esit(tur,"nvme") ve değil bm_esit(tur,"sata") { ver hata("kur: hedef ic disk olmali"); }
+        eğer değil kok.kayit.bolum.esp veya değil bm_esit(kok.kayit.bolum.aygit,"usb") { ver hata("kur: USB acilisi gerekli"); }
+        eşleş kd_gpt_tohum(ad) { hata(e)=>{ver hata(e);} tamam(tohum)=>{
+            eşleş kur_plan(blok_kapasite(ay.aygit),kok.bpb.toplam_sektor,tohum) {
+                hata(e)=>{ver hata(e);}
+                tamam(plan)=>{
+                    değişken bel: tam64=uefi_surec_ayir(32);
+                    eğer bel==0 { ver hata("kur: aktarim tamponu yok"); }
+                    // Hizalı aktarım penceresinin bütün DMA çerçeveleri tek tahsisle iade edilir.
+                    değişken aktarim_dma: tekkez<tam64> = tekkez_olustur(bel);
+                    değişken hedef: tam64=((bel+65535)/65536)*65536;
+                    değişken r: sonuç<mantıksal,metin> = kd_kur_aktar(d,kok,i,plan,tohum,onay,hedef);
+                    uefi_surec_iade(kullan(aktarim_dma),32);
+                    eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz("KUR TAMAM");ver tamam(v);} }
+                }
+            }
+        } }
+    } }
+}
+
 // Geçişli VirtIO PCI blok aygıtı. PCIe yuvası taşıyıcı çıkarırken DMA penceresi ayrılmış kalır.
 sabit XA_VIRTIO_BLK: tam64=0x10011af4;
 sabit XA_DMA_SAYFA: tam32=4;
@@ -7771,6 +7932,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ext2_buyut") { ver kd_ext2_buyut(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
+    eğer bm_esit(cmd,"kur") {
+        eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("kur etkilesimli komut"); }
+        ver kd_kur(d,arg);
+    }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru,yanlış); }
     eğer bm_esit(cmd,"stat") veya bm_esit(cmd,"dokun") { ver kd_9p_stat(d,arg,bm_esit(cmd,"dokun"),yanlış); }
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,yanlış); }
