@@ -210,6 +210,23 @@ Kapı WSL2'li takımda Spark'a yerleştiriliyor. Bu koşumun duvar
 süresi 21 dk 46 sn. Tanı `build/codex40-ara6/1-birlesik-bolunmus/`
 altında.
 
+| HTTP tek kapı | Tekrarlar (sn) | Medyan (sn) |
+| --- | --- | ---: |
+| Spark | 156,52 / 156,50 / 151,05 | 156,50 |
+| WSL2/KVM | 342,38 / 343,59 / 335,69 | 342,38 |
+
+Altı geçerli tekrar da geçti. WSL2'de USB girdi hatası bölünmüş
+takım yükü altında görüldü. Bir Spark denemesi sırasında tanı
+betiğinin taşıdığı geçici dizin ölçümü bozdu. Tabloda düzeltilmiş
+betikle alınan tekrar yer alıyor.
+
+İkinci bölünmüş kontrol 22 dk 23 sn'de geçti. Spark 204 kapı,
+WSL2 78 kapı işledi. CPU doluluğu sırasıyla %56,3 ve %43,0.
+HTTP Spark'ta 156,61 sn'de geçti. WSL2'de en uzun tarif
+`calistir_bm_x86_duzenle` 7 dk 53 sn sürdü. 264 yeşil tarif ve
+18 şemsiye kaydı `build/codex40-ara6/2-birlesik-bolunmus/`
+altında.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

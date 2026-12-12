@@ -193,4 +193,15 @@ tüketim sınırı doldu.
 HTTP kapısı WSL2'li yerleşimde Spark'a alındı. Bu yönlendirmeyi
 kaldıran mutasyon, geçmiş süresi yüksek HTTP kapısını WSL2'ye
 atadı ve yerleşim denetimini kırdı. Tek kapı tekrarları ve yeni
-bölünmüş doğrulama sırada.
+bölünmüş doğrulama sıraya alındı. HTTP kapısı Spark'ta üç geçerli
+tek kapı tekrarında ve WSL2/KVM'de üç tek kapı tekrarında geçti.
+Medyanlar 156,50 ve 342,38 sn. Spark'taki bir denemede tanı toplama
+betiği etkin çalışma dizinini taşıdı. O deneme ölçümden çıkarıldı,
+betik düzeltildi ve deneme yeniden koşuldu. İkinci bölünmüş
+doğrulama 04.42'de başladı.
+
+`make -k -j10 --output-sync=target test_tumu_bolunmus
+KOSUCU=ssh://bakva@192.168.1.108:2222`, `124a3748` kaynağıyla
+22 dk 23 sn'de geçti. Spark 204 kapıyı 12 dk 14 sn'de,
+koşucu 78 kapıyı 21 dk 55 sn'de tamamladı. 264 tarifli kapı
+yeşil ve 18 şemsiye kaydı var. 6. bölümün iki zorunlu kontrolü yeşil.
