@@ -11,8 +11,9 @@ from threading import Event, Thread
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from bellek import konak
-from kabul import havuz_ortami
+from bellek import tablo_oku
+from kabul import kapasite, havuz_ortami
+from kaynak import konak, saglik, sagligi_yaz, yerel_is_sayisi
 
 
 def make_is_sayisi(makeflags):
@@ -107,13 +108,35 @@ def main():
     if not a.komut:
         p.error("ölçülecek komut gerekli")
     a.cikti.mkdir(parents=True, exist_ok=True)
-    is_sayisi = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
-    kaynaklar = kaynaklari_yaz(a.cikti, is_sayisi)
+    ortam = os.environ.copy()
+    istenen = make_is_sayisi(ortam.get("MAKEFLAGS", ""))
+    is_sayisi = yerel_is_sayisi(istenen, Path.cwd())
+    bilgi = None
+    try:
+        if Path("/proc/meminfo").is_file():
+            bilgi = saglik(a.cikti)
+            sagligi_yaz(a.cikti / "saglik.json", "yerel", bilgi)
+            gereken = max(tablo_oku().values())
+            tavan = kapasite(bilgi["kullanilabilir_mib"], is_sayisi)
+            if tavan < gereken:
+                raise ValueError(f"konuk havuzu {tavan} MiB, en büyük kapı {gereken} MiB gerektiriyor")
+    except (OSError, ValueError) as hata:
+        p.exit(2, f"Yerel takım sağlık denetimi: {hata}\n")
+    kaynaklar = kaynaklari_yaz(a.cikti, is_sayisi, None if bilgi is None else
+                              {ad: bilgi[ad] for ad in ("cpu", "kullanilabilir_mib")})
+    komut = a.komut
+    if is_sayisi < istenen:
+        komut = [komut[0], f"-j{is_sayisi}", *komut[1:]]
+        # Yeni make, açık iş sayısıyla kendi iş sunucusunu kurar.
+        for ad in ("MAKEFLAGS", "GNUMAKEFLAGS", "MFLAGS"):
+            if ad in ortam:
+                secenekler, ayirac, degiskenler = ortam[ad].partition(" -- ")
+                ortam[ad] = re.sub(r"(?:^|\s)--jobserver-(?:auth|fds)=\S+", "", secenekler) + ayirac + degiskenler
     bas = monotonic()
     with TemporaryDirectory(prefix="bellek-", dir=a.cikti) as td, cpu_ornekleme(a.cikti / "cpu.procstat"):
-        env = {**os.environ, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
+        env = {**ortam, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
         # Alt make, üst make'in iş sunucusuna bağlanabilmeli.
-        kod = subprocess.run(a.komut, env=env, close_fds=False, check=False).returncode
+        kod = subprocess.run(komut, env=env, close_fds=False, check=False).returncode
     (a.cikti / "sonuc.json").write_text(
         json.dumps({"kod": kod, "sure": monotonic() - bas, "is": is_sayisi}) + "\n",
         encoding="utf-8")

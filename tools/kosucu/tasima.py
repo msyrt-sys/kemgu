@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from bellek import konak
 from kabul import kapasite
 from paket import sha, yap
+from kaynak import sagligi_yaz
 from takim import ARM_TCG_KOKLER, KOK, isci_ortam
 
 PROTOKOL = Path(__file__).with_name("paket.py")
@@ -252,7 +253,8 @@ class Uzak:
         return aktar(self.tasima, self.yol, cikti, kapilar, kaynak)
 
 
-def uzak_kaynaklari(tasima):
+def uzak_kaynaklari(tasima, *, arm_tcg=False):
+    bilgi = {}
     if isinstance(tasima, Sahte):
         cpu, mib = konak()
         is_sayisi = min(cpu, tasima.en_cok)
@@ -260,20 +262,29 @@ def uzak_kaynaklari(tasima):
         wsl = False
     else:
         olcum = KAYNAK_OLCUMU.read_text(encoding="utf-8")
-        sonuc = tasima.kos(["python3", "-c", olcum], capture_output=True, timeout=KISA_SURE)
-        aktarim_kodu(sonuc, "koşucu kaynak ölçümü")
+        komut = ["python3", "-c", olcum, "--uzak"]
+        if arm_tcg:
+            komut.append("--arm-tcg")
+        if os.environ.get("KOSUCU_X86_TCG") == "1" or os.environ.get("KEMGU_HIZLANDIRICI") == "tcg":
+            komut.append("--tcg")
+        sonuc = tasima.kos(komut, capture_output=True, timeout=KISA_SURE)
+        aktarim_kodu(sonuc, "koşucu sağlık ölçümü")
         bilgi = json.loads(sonuc.stdout)
         cpu, mib = bilgi.get("cpu"), bilgi.get("kullanilabilir_mib")
         if type(cpu) is not int or type(mib) is not int or cpu < 1 or mib < 0:
             raise ValueError("koşucu geçersiz kaynak ölçümü döndürdü")
         is_sayisi = cpu
         wsl = bilgi["wsl"] is True
-    return {"cpu": cpu, "kullanilabilir_mib": mib, "is": is_sayisi,
-            "konuk_havuzu_mib": kapasite(mib, is_sayisi), "wsl": wsl}
+    tavan = kapasite(mib, is_sayisi)
+    if not isinstance(tasima, Sahte) and tavan <= 0:
+        raise ValueError(f"koşucuda {is_sayisi} make işinden sonra konuk belleği kalmıyor ({mib} MiB kullanılabilir)")
+    return {**bilgi, "cpu": cpu, "kullanilabilir_mib": mib, "is": is_sayisi,
+            "konuk_havuzu_mib": tavan, "wsl": wsl}
 
 
 @contextmanager
-def baglanti(esleme, cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True):
+def baglanti(esleme, cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True,
+             arm_tcg=False, yerel_llvm=None, saglik_adi="saglik-kosucu.json"):
     def olay(mesaj):
         print(mesaj, flush=True)
         with (cikti / "baglanti.log").open("a", encoding="utf-8") as log:
@@ -299,7 +310,12 @@ def baglanti(esleme, cikti, yerel_is=None, *, sahte_sayisi=1, yedek_yerel=True):
         yield None
         return
     try:
-        kaynaklar = uzak_kaynaklari(tasima)
+        kaynaklar = uzak_kaynaklari(tasima, arm_tcg=arm_tcg)
+        if isinstance(tasima, SSH):
+            sagligi_yaz(cikti / saglik_adi, esleme, kaynaklar)
+            if yerel_llvm is not None and kaynaklar["llvm_ana"] != yerel_llvm:
+                raise ValueError(f"{esleme}: LLVM ana sürümü uyuşmuyor "
+                                 f"(yerel {yerel_llvm}, koşucu {kaynaklar['llvm_ana']})")
         uzak = bos_yuva(tasima, kok)
     except (BaglantiKoptu, subprocess.TimeoutExpired) as hata:
         olay(f"Koşucu hazırlanırken erişim kesildi ({esleme}): {hata}")

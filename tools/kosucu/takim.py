@@ -20,6 +20,7 @@ from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 from olcum import cpu_ornekleme, kaynaklari_yaz
 from kabul import havuz_ortami
+from kaynak import saglik, sagligi_yaz, yerel_is_sayisi
 from sureler import gecmisi_oku, kaydet, medyanlar, profil, oranlar
 
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
@@ -341,7 +342,7 @@ def koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar=(), *, bas=None):
 
 
 def ana(kosucu, is_sayisi):
-    from bellek import konak
+    from bellek import tablo_oku
     from kabul import kapasite
     from paket import yap
     from tasima import baglanti
@@ -354,6 +355,14 @@ def ana(kosucu, is_sayisi):
     gecmis_yolu = ana_dizin / "sure-gecmisi.json"
     ana_dizin.mkdir(parents=True, exist_ok=True)
     cikti = Path(mkdtemp(prefix="run-", dir=ana_dizin))
+    is_sayisi = yerel_is_sayisi(is_sayisi, KOK)
+    yerel_bilgi = {}
+    if Path("/proc/meminfo").is_file():
+        try:
+            yerel_bilgi = saglik(cikti)
+            sagligi_yaz(cikti / "saglik-yerel.json", "yerel", yerel_bilgi)
+        except (OSError, ValueError) as hata:
+            raise ValueError(f"yerel takım sağlık denetimi: {hata}") from hata
 
     def yerel(hedef, kapilar):
         return isci(KOK, hedef, kapilar, is_sayisi)
@@ -372,9 +381,11 @@ def ana(kosucu, is_sayisi):
     bas = monotonic()
     with ExitStack() as bag:
         uzaklar = []
-        for adres in adresler:
+        for sira, adres in enumerate(adresler, 1):
             uzak = bag.enter_context(baglanti(adres, cikti, is_sayisi, sahte_sayisi=sahte_sayisi,
-                                              yedek_yerel=len(adresler) == 1))
+                                             yedek_yerel=len(adresler) == 1, arm_tcg=arm_tcg == "1",
+                                             yerel_llvm=yerel_bilgi.get("llvm_ana"),
+                                             saglik_adi=f"saglik-kosucu-{sira}.json"))
             if uzak is not None:
                 uzaklar.append(uzak)
         if len(adresler) > 1 and not uzaklar:
@@ -387,13 +398,18 @@ def ana(kosucu, is_sayisi):
         # Ara takımlarda -j10 Spark ve -j12 WSL2 yaklaşık sekiz eşdeğer
         # işi taşıdı. Bellek bekleme ve önkoşul aralıkları make işini azaltır.
         kaynaklar = [{"is": is_sayisi, "etkin_is": max(1, is_sayisi * .8)}]
-        if Path("/proc/meminfo").is_file():
-            _, yerel_mib = konak()
-            kaynaklar[0]["konuk_havuzu_mib"] = max(1, kapasite(yerel_mib, is_sayisi))
+        if yerel_bilgi:
+            kaynaklar[0]["konuk_havuzu_mib"] = kapasite(yerel_bilgi["kullanilabilir_mib"], is_sayisi)
         for uzak in uzaklar:
             bilgi = uzak.kaynaklar
             kaynaklar.append({**bilgi, "etkin_is": max(1, bilgi["is"] * (2 / 3 if bilgi["wsl"] else 1))})
         parcalar = planla(tarifler, siniflar, kaynaklar, arm_tcg=arm_tcg == "1", sureler=sureler)
+        if yerel_bilgi:
+            tablo = tablo_oku()
+            gereken = max((tablo.get(ad, 0) for ad in parcalar[0].kapsam), default=0)
+            tavan = kaynaklar[0]["konuk_havuzu_mib"]
+            if tavan < gereken:
+                raise ValueError(f"yerel konuk havuzu {tavan} MiB, en büyük kapı {gereken} MiB gerektiriyor")
         kip = "bölünmüş" if len(parcalar) > 1 else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
         if uzaklar and len(parcalar) > 1:

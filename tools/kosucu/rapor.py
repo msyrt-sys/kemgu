@@ -204,13 +204,16 @@ def main():
     a = p.parse_args()
     if a.duvar is not None and (not math.isfinite(a.duvar) or a.duvar <= 0):
         p.error("duvar süresi pozitif olmalı")
-    if a.is_sayisi is None:
-        a.is_sayisi = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
-    if a.is_sayisi < 1:
-        p.error("iş sayısı pozitif olmalı")
     try:
         kayit, siniflar = oku(a.zaman)
         makineler = [(ad, Path(dizin)) for ad, dizin in a.makine]
+        if a.is_sayisi is None:
+            a.is_sayisi = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
+            if a.kip == "yerel" and len(makineler) == 1:
+                yol = makineler[0][1] / "kaynaklar.json"
+                a.is_sayisi = json.loads(yol.read_text(encoding="utf-8"))["is"]
+        if a.is_sayisi < 1:
+            raise ValueError("iş sayısı pozitif olmalı")
         tarifler = tarifleri_oku(KOK)
         if a.yerel_kapilar:
             yerel_kapilari_yaz(a.yerel_kapilar, tarifler, kayit)
