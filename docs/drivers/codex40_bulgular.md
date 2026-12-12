@@ -233,3 +233,44 @@ Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.
 İlk x86 ölçümünde 12 işten sonra konuklar için 8.701 MiB kalır.
 12.288 MiB isteyen geniş PC matrisi bu havuza sığmaz. Tariflerin yürütme
 süresi pay alındıktan sonra ölçülür.
+
+## WSL2 hızlandırıcı karşılaştırması
+
+`build/codex40-konak/` altındaki hedefli koşumlarda tarif süreleri
+toplandı. Tabloda süre medyanı saniye, parantez içinde geçerli örnek
+sayısı var. Yarım kalan ölçümlerde kapanış kaydı olmayan kapılar
+medyana girmedi. Kısa kapılarda WSL2/KVM ile TCG arasındaki fark
+tekrarlar arası değişimden küçük kaldı.
+
+| Kapı sınıfı ve örnek | Spark | WSL2/KVM | WSL2/TCG | Dalga 40 seçimi |
+| --- | ---: | ---: | ---: | --- |
+| Seri PVH açılışı (`calistir_kem_os_x86`) | 23,38 (3) | 24,98 (5) | 25,06 (4) | Uzaksa TCG |
+| NVMe | 19,55 (3) | 20,86 (5) | 20,60 (3) | Uzaksa TCG |
+| UEFI kabuğu | 224,13 (2) | 227,81 (3) | 251,95 (2) | Spark |
+| UDP | 95,48 (2) | 146,53 (3) | 151,38 (3) | Spark |
+| Ağ aracı | 66,36 (3) | 113,53 (3) | 119,79 (3) | Spark, tam takımda WSL2 canlılık hatası |
+| Çoklu süreç arka plan | 160,29 (3) | 425,64 (3) | 469,25 (1) | Spark, WSL2 USB kapanış hatası |
+| HTTP | 156,50 (3) | 342,38 (3) | 383,05 (1) | Spark, WSL2 USB klavye tüketim hatası |
+| ARM imajı, UART mock ve SMP iş kuyruğu | 0,502 (3, KVM) | — | 0,648 (3) | Spark; ölçümlü opt-in mevcut |
+
+UEFI, USB ve süreç kapılarında duvar süresinin önemli bölümünü
+çıktı, zaman ve girdi kâhinleri oluşturuyor. Ağ aracı üç izole
+KVM ve üç izole TCG tekrarında geçti. Tam takımda aynı WSL2
+kapısının `nc` bitiş kâhini zaman sınırına ulaştı. Sonuçlar
+yerleşim kararında izole hız ile takım altındaki canlılığın ayrı
+göstergeler olduğunu ortaya koydu.
+
+## Mutasyon envanteri
+
+| Bölüm | Bilinçli değişiklik | Denetimin yakaladığı fark |
+| --- | --- | --- |
+| 1 | I/O beklemesini boş CPU hesabından çıkar | %50 beklenen CPU doluluğu %75 oldu. |
+| 2 | Bellek kabulünde canlı payları yok say | 12 MiB havuza 8 ve 6 MiB rezervasyon aynı anda girdi. |
+| 3 | Uzak havuz veya WSL2 kapı süzgecini kaldır | Sığmayan 12.288 MiB kapı veya WSL2'de kırmızı kapı koşucuya gitti. |
+| 4 | APIC self-host bölümünü çıkar; süreç turlarında 6–10 yerine 1–5'i yinele | İlkinde 14 eksik APIC kaydı, ikincisinde 40 eksik ve 40 fazla süreç kaydı. |
+| 5 | OOM başlatma argümanını sil | İki gerçek konuk beklenen seri panik belirtecini üretmedi. |
+| 6 | İçe aktarılan modülleri IR anahtarından çıkar | Aynı boyut ve mtime ile değişen kaynakta yeniden üretim atlandı. |
+| 7 | Yerel koşucu ayarını yok say | Ayar dosyasıyla hızlı takım ve varsayılan ev yolu testleri kırmızıya döndü. |
+| 8 | Ortak süre kullan; SSH yeniden bağlantısını veya yerel yedeği durdur; ilk 10'u 11'e çıkar; 1,5× eşitliğini aşım say; PVH önkoşulunu veya kapı bazlı TCG'yi sil | Yerleşim, SSH, rapor ve önkoşul denetimleri ayrı ayrı kırmızıya döndü. |
+| 9 | ARM TCG grubunu ölçümsüz zorla; havuz payını veya ağ, ekran ve USB yönlendirmelerini kaldır | ARM maliyeti, yoğun konuk havuzu ve WSL2 canlılık yönlendirmeleri kendi yerleşim denetimlerinde yakalandı. |
+| Ek havuz | Gereken KVM ve karşı konak LLVM denetimlerini çıkar; başka takım varken iş sayısını düşürme | Sağlık denetimleri uyumsuz konağı kabul etti; iş sınırı testi 5 yerine 10 gördü. |
