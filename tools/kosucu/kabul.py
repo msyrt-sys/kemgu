@@ -3,6 +3,7 @@ import argparse
 from contextlib import contextmanager
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
@@ -74,6 +75,14 @@ def pay_al(yol, mib):
             pay.close()
 
 
+QEMU_ARACLARI = ("qemu-system-x86_64", "qemu-system-aarch64")
+
+
+def qemu_var(bul=shutil.which):
+    """Konakta hiç QEMU yoksa (CI) konuk açılmaz; QEMU kapıları kendini bildirerek atlar."""
+    return any(bul(ad) for ad in QEMU_ARACLARI)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("havuz", type=Path)
@@ -83,7 +92,7 @@ def main():
     env = {**os.environ, "KEMGU_BELLEK_AYRILAN_HEDEF": a.hedef}
     try:
         mib = tablo_oku().get(a.hedef)
-        if mib is None:
+        if mib is None or not qemu_var():
             return subprocess.run(a.komut, env=env, close_fds=False, check=False).returncode
         with pay_al(a.havuz, mib) as pay:
             # Kabuk hâlâ çalışıyorsa kabul sarmalayıcısı öldüğünde pay sahibi kalır.

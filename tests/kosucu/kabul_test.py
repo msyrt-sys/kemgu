@@ -10,6 +10,7 @@ import unittest
 ARACLAR = Path(__file__).resolve().parents[2] / "tools/kosucu"
 sys.path.insert(0, str(ARACLAR))
 from kabul import havuz_kur, pay_al
+import subprocess
 
 
 ISCI = """
@@ -77,6 +78,19 @@ class KabulTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "13 MiB gerektiriyor"):
             with pay_al(self.havuz, 13):
                 self.fail("kapasite dışı kapı başladı")
+
+    def test_qemusuz_konakta_kapi_pay_almadan_kosar(self):
+        """CI'da QEMU yok: kabul sarmalayıcısı kapıyı reddetmemeli, kapı kendini atlar."""
+        betik = (f"import sys; sys.path.insert(0, {str(ARACLAR)!r}); import kabul;"
+                 "kabul.qemu_var = lambda bul=None: {qemu};"
+                 "kabul.tablo_oku = lambda: {{'calistir_dev': 13}};"
+                 "sys.argv = ['kabul', {havuz!r}, 'calistir_dev', 'sh', '-c', 'exit 7'];"
+                 "sys.exit(kabul.main())")
+        for qemu, beklenen in ((False, 7), (True, 1)):
+            r = subprocess.run([sys.executable, "-c", betik.format(qemu=qemu, havuz=str(self.havuz))],
+                               capture_output=True, text=True, check=False)
+            self.assertEqual(r.returncode, beklenen, (qemu, r.stderr))
+        self.assertIn("13 MiB gerektiriyor", r.stderr)
 
 
 if __name__ == "__main__":
