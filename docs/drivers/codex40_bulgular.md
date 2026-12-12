@@ -175,6 +175,13 @@ konuk ve eş zamanlama deneylerinin girdileridir.
 GNU make önkoşul grafiğinde self-host derleyicisi çıkarıldı. Bu
 bölümler C derleyicisi ve konuk nesneleri hazır olunca çalışabilir.
 
+İlk soğuk tam ölçümde bootstrap IR üretimi 215,4 sn'de başladı.
+Kök sıralaması değişince IR 18,6 sn'de hazırdı ve bağlantı
+295,5 sn'de başladı. Bu iki işlem tek make işinde birleştirildi.
+Birleşik tarif için soğuk tekrarlar 1,103 / 1,447 / 1,050 sn,
+sıcak tekrarlar 0,127 / 0,125 / 0,109 sn. Bu tekrarlar sürerken
+Spark'ta ayrı bir tam takım da çalışıyordu.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

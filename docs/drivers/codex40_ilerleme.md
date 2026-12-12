@@ -166,3 +166,7 @@ kapsandı. İki zorunlu ara koşum yeşil.
 `build/codegen` bağlantısı 295,5 sn'de, bootstrap IR tarifi 215,4 sn'de
 başladı. Bootstrap, codegen ve disk kökleri tam takım sırasının
 başına alındı. Kapı ve kapsam denetimleri aynı 282 kapıyı doğruladı.
+İkinci soğuk ölçümde öncelik değişikliğinden sonra bootstrap IR'i
+18,1 sn'de başladı ve 18,6 sn'de hazırdı. Bağlantı yine 295,5 sn'ye
+kaldığı için bootstrap IR denetimi ve bağlantı tek make tarifine
+alındı. Kapsam ve sabit nokta kapıları bu tarifle geçti.

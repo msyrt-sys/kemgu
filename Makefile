@@ -845,13 +845,15 @@ $(CODEGEN_BOOTSTRAP_BOLUMLERI): calistir_codegen_bootstrap_bolum_%: $(CODEGEN_BO
 	@CGBOOT_STAGE0="$(CODEGEN_BOOTSTRAP_STAGE0)" bash test/codegen_bootstrap_harness.sh $*
 kapi_sinifi_derleyici: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
 
-# İlk IR özeti her çağrıda denetlenir. İçerik değişmeyince bağlantı ürünü de kalır.
-$(BUILD)/cgboot-stage0.ll: selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE) FORCE | $(BUILD)
-	@python3 tools/kapi/bootstrap_onbellek.py "$(BUILD)/kemgu$(EXE)" "$<" "$@"
-
-$(CODEGEN_BOOTSTRAP_STAGE0): $(BUILD)/cgboot-stage0.ll $(BUILD)/kdl_runtime.o
-	@g="$@.tmp.$$$$$(EXE)"; \
-	 clang -x ir "$<" -x none "$(BUILD)/kdl_runtime.o" -o "$$g" && mv -f -- "$$g" "$@" || { rm -f -- "$$g"; exit 1; }
+# Bir make işi IR denetimini ve bağlantıyı birlikte tamamlar. Aşama
+# çıktısı, konuklar diğer işlerde koşarken arada yeniden sıraya girmez.
+$(CODEGEN_BOOTSTRAP_STAGE0): selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o Makefile FORCE | $(BUILD)
+	@ir="$(BUILD)/cgboot-stage0.ll"; rt="$(BUILD)/kdl_runtime.o"; \
+	 python3 tools/kapi/bootstrap_onbellek.py "$(BUILD)/kemgu$(EXE)" "$<" "$$ir" && \
+	 if [ ! -x "$@" ] || [ "$$ir" -nt "$@" ] || [ "$$rt" -nt "$@" ] || [ Makefile -nt "$@" ]; then \
+	   g="$@.tmp.$$$$$(EXE)"; \
+	   clang -x ir "$$ir" -x none "$$rt" -o "$$g" && mv -f -- "$$g" "$@" || { rm -f -- "$$g"; exit 1; }; \
+	 fi
 
 # D-256: çıplak işlev "sıfır region-symbol" IR-İÇERİK parite gate'i (Bulgu #1 regresyonu).
 # codegen_diff exit-kodu bunu yakalayamaz (çıplak allocator host'ta linklenir → sızıntı
