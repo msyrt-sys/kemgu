@@ -64,12 +64,14 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
          seri_var=True, gop_coz=None, firmware_yaninda_disk=False, rtc_baslangic=RTC,
-         cpu_modeli=None):
+         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
     ser.unlink(missing_ok=True)
-    shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.fd',w/'dalga12-vars.fd')
+    if vars_kopyasi is None:
+        vars_kopyasi = w/'dalga12-vars.fd'
+        shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.fd',vars_kopyasi)
     aygitlar = {"usb": usb.disk, "nvme": nvme.disk, "sata": sata.disk}
     aygitlar["usb"], aygitlar[acilis] = aygitlar[acilis], usb.disk
     if gop_coz:
@@ -82,7 +84,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         makine += ',i8042=off'
     cmd = ['qemu-system-x86_64','-M',makine,'-m',ram,'-vga','std','-display','none','-no-reboot',
            '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd',
-           '-drive',f'if=pflash,format=raw,file={w}/dalga12-vars.fd',
+           '-drive',f'if=pflash,format=raw,file={vars_kopyasi}',
            '-serial',f'file:{ser}' if seri_var else 'none','-qmp',f'unix:{path},server=on,wait=off',
            '-rtc',f'base={rtc_baslangic.isoformat()},clock=vm']
     if cpu_modeli:
@@ -147,7 +149,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         if ad == 'nvme' and not nvme_ns:
             cmd.extend(['-device',aygit])
             continue
-        ek = ',bootindex=1' if ad == acilis else ''
+        ek = ',bootindex=1' if ad == acilis and boot_indeksi else ''
         surucu = f'if=none,id=d{ad},format=raw,file={aygitlar[ad]}'
         if disk_hatasi and disk_hatasi[0] == ad:
             surucu = f'if=none,id=d{ad},driver=blkdebug,config={disk_hatasi[1]},image.driver=file,image.filename={aygitlar[ad]}'

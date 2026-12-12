@@ -7107,6 +7107,10 @@ işlev kd_kur_esp(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,ko
             eğer yedek<1 veya yedek>=n { ver hata("kur: kaynak ESP yedek BPB konumu"); }
             kem_mmio_yaz32(tampon+28,plan.esp.bas);
             kem_mmio_yaz32(tampon+yedek*512+28,plan.esp.bas);
+            // python3 -c 'print(hex(int.from_bytes(b"KEMINST ", "little")))'
+            // EFI köprüsü kurulum aygıtını BPB'deki OEM alanından tanır.
+            kem_mmio_yaz64(tampon+3,0x2054534e494d454b);
+            kem_mmio_yaz64(tampon+yedek*512+3,0x2054534e494d454b);
         }
         eşleş kd_kur_dma_yaz(ay,plan.esp.bas+lba,n olarak tam32,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         lba=lba+n;

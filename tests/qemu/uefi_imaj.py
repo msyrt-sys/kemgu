@@ -26,13 +26,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         struct.pack_into('<H',e,20,c>>16);struct.pack_into('<HI',e,26,c&65535,size)
         struct.pack_into('<H',e,24,((2026-1980)<<9)|(1<<5)|1)
         return e
-    efidir=ayir(bytes(512));bootdir=ayir(bytes(512));kerneldir=ayir(bytes(512))
+    efidir=ayir(bytes(512));bootdir=ayir(bytes(512));uretici=ayir(bytes(512));kerneldir=ayir(bytes(512))
     efi=Path(efi).read_bytes();elf=Path(elf).read_bytes()
     assert efi[:2]==b'MZ' and elf[:4]==b'\x7fELF'
-    efifile=ayir(efi);elffile=ayir(elf)
+    efifile=ayir(efi);uretici_efi=ayir(efi);elffile=ayir(elf)
     def directory(c,parent,children):koy(c,entry(b'.          ',c,directory=True)+entry(b'..         ',parent,directory=True)+children)
-    directory(efidir,0,entry(b'BOOT       ',bootdir,directory=True))
+    directory(efidir,0,entry(b'BOOT       ',bootdir,directory=True)+entry(b'KEMGU      ',uretici,directory=True))
     directory(bootdir,efidir,entry(b'BOOTX64 EFI',efifile,len(efi)))
+    directory(uretici,efidir,entry(b'KEMGU   EFI',uretici_efi,len(efi)))
     cekirdek=entry(b'CEKIRDEKELF',elffile,len(elf))
     if ntp_otomatik:
         cekirdek+=entry(b'NTP     OTO',0)
@@ -86,6 +87,7 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     seyrek_yaz(path, disk)
     esp = bolum(path)
     assert bolumden_oku(esp, '/EFI/BOOT/BOOTX64.EFI') == efi
+    assert bolumden_oku(esp, '/EFI/KEMGU/KEMGU.EFI') == efi
     assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
     if guven_pem is not None:
         assert bolumden_oku(esp, '/KEMGU/KOKLER.PEM') == guven_pem

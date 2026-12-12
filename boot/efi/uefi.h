@@ -32,9 +32,16 @@ typedef struct {
  Durum (*bul)(Guid*,void*,void**);
 } Servis;
 typedef struct {
+ Baslik bas;
+ void *get_time,*set_time,*get_wakeup,*set_wakeup,*set_virtual_map,*convert_pointer;
+ Durum (*degisken_oku)(U16*,Guid*,U32*,U64*,void*);
+ void *next_variable_name;
+ Durum (*degisken_yaz)(U16*,Guid*,U32,U64,void*);
+} Runtime;
+typedef struct {
  Baslik bas; U16 *uretici; U32 surum;
  void *girdi_handle,*girdi,*cikti_handle; Metin *cikti;
- void *hata_handle,*hata,*runtime; Servis *servis;
+ void *hata_handle,*hata; Runtime *runtime; Servis *servis;
  U64 adet; Tablo *tablolar;
 } Sistem;
 typedef struct {
@@ -51,6 +58,9 @@ struct Dosya {
 };
 typedef struct Fs Fs;
 struct Fs { U64 surum; Durum (*kok)(Fs*,Dosya**); };
+typedef struct { U64 surum; U32 *ortam; } BlokGiris;
+typedef struct DiskGiris DiskGiris;
+struct DiskGiris { U64 surum; Durum (*oku)(DiskGiris*,U32,U64,U64,void*); };
 typedef struct { U32 surum,gen,yuk,bicim,maskeler[4],satir; } KipBilgi;
 typedef struct { U32 azami,kip; KipBilgi *bilgi; U64 bilgi_boy,fb,fb_boy; } Kip;
 typedef struct Gop Gop;
@@ -60,6 +70,7 @@ typedef struct { U64 alan[24]; } Acilis;
 #define OFS(T,F,N) _Static_assert(offsetof(T,F)==(N),#T "." #F)
 OFS(Servis,sayfa,40); OFS(Servis,harita,56); OFS(Servis,protokol,152);
 OFS(Servis,bitir,232); OFS(Servis,bul,320); OFS(Sistem,servis,96);
+OFS(Runtime,degisken_oku,72); OFS(Runtime,degisken_yaz,88);
 OFS(Sistem,adet,104); OFS(Sistem,tablolar,112); OFS(Metin,yaz,8);
 OFS(Yuklu,aygit,24); OFS(Yuklu,taban,64); OFS(Dosya,oku,32);
 OFS(Kip,fb,24); OFS(KipBilgi,satir,32);

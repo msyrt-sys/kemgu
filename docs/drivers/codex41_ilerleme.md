@@ -12,3 +12,9 @@
 - Hedefte CRC32 korumalı kurulum kaydı ilk kalıcı yazımdır. Yeniden deneme hedef geometrisini ve kaynak ESP kimliğini eşleştirir. ESP, sistem ve veri yazımları kalıcı olduktan sonra iki GPT kopyası, ardından koruyucu MBR yayımlanır.
 - `make -f tests/drivers/Makefile.drivers dalga41-kur-saglamlik` C ve öz derleyicide sistem, ESP ve veri aşamalarında QMP `quit` uyguladı. Altı kesintide MBR yayımlanmamıştı. Her yeniden deneme üç bölümü doğrulanabilir durumda bıraktı. Bozuk GPT, EROFS döndüren sanal aygıt ve içinde tanık verisi bulunan disk yazılmadan kaldı.
 - Kurulum kaydını sıfırlayan C mutasyonu ilk kesintide kayıt imzası/CRC denetimine takıldı. Normal günlük `build/dalga41/kur-saglamlik.log`, mutasyon günlüğü `build/dalga41/mut2-c.log` altında.
+
+## 3 — Firmware açılış sırası
+
+- ESP, standart `\EFI\BOOT\BOOTX64.EFI` ve üretici yolu `\EFI\KEMGU\KEMGU.EFI` içerir. İlk iç disk açılışında EFI köprüsü kurulum işaretini okur, GPT bölüm kimliğine bağlı bir `Boot####` girdisi ekler ve `BootOrder` başına taşır.
+- İki derleyicide USB'siz ilk açılış ve aynı OVMF değişken kopyasıyla USB takılı ikinci açılış iç NVMe diske ulaştı. Konak kâhini `BootOrder`, `Boot####`, bileşen yolu, uç düğümü ve GPT kimliğini değişken dosyasından bağımsız okudu. İkinci açılış değişkeni yeniden yazmadı.
+- `BootOrder` yazımını çıkaran EFI mutasyonu derlendi. Konuk kabuğa ulaştı ama kapı beklenen firmware sıra kaydının bulunmadığını bildirdi. Normal günlük `build/dalga41/kur-3.log`, mutasyon günlüğü `build/dalga41/mut3-c.log` altında.

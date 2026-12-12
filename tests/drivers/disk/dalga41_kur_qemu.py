@@ -4,6 +4,7 @@ import argparse
 from hashlib import file_digest
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from surec_kahin import SurecConsole
 
 
 SISTEM = uuid.UUID('2b353ad2-8718-4b40-84dd-7a5ed8c43cec')
+EFI_GLOBAL = uuid.UUID('8be4df61-93ca-11d2-aa0d-00e098032b8c').bytes_le
 
 
 def bolumler(disk):
@@ -155,11 +157,64 @@ def hedef_hatalari(w,usb,sata):
     print('DALGA41 HEDEF HATALARI OK', flush=True)
 
 
+def ovmf_degiskenleri(yol):
+    veri = yol.read_bytes()
+    assert veri[40:44] == b'_FVH'
+    bas, = struct.unpack_from('<H',veri,48)
+    assert uuid.UUID(bytes_le=veri[bas:bas+16]) == uuid.UUID('aaf32c78-947b-439a-a180-2e144ec37792')
+    boy, = struct.unpack_from('<I',veri,bas+16)
+    ofset = (bas+31) & ~3
+    sonuc = {}
+    while ofset < bas+boy and veri[ofset:ofset+2] != b'\xff\xff':
+        imza,durum,_,nitelik,_,_,_,ad_boy,icerik_boy,guid = struct.unpack_from('<HBBIQ16sIII16s',veri,ofset)
+        assert imza == 0x55AA and ad_boy >= 2 and ad_boy % 2 == 0, (ofset,imza,ad_boy)
+        ad_bas = ofset+60
+        icerik_bas = ad_bas+ad_boy
+        son = icerik_bas+icerik_boy
+        assert son <= bas+boy
+        if durum == 0x3F and guid == EFI_GLOBAL:
+            ad = veri[ad_bas:ad_bas+ad_boy-2].decode('utf-16le')
+            sonuc[ad] = (nitelik,veri[icerik_bas:son])
+        ofset = (son+3) & ~3
+    return sonuc
+
+
+def firmware_sirasi(w,usb,nvme,sata,esp):
+    vars_kopyasi = w/'kurulu-vars.fd'
+    shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',vars_kopyasi)
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',
+              vars_kopyasi=vars_kopyasi,ag_aygitlari=('-nic','none')) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        assert b'DISK NVMe\n' in c.output(), c.output()
+        assert b'KEMGU EFI KURULUM SIRASI' in ser.read_bytes()
+        assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla nvme0')
+    degiskenler = ovmf_degiskenleri(vars_kopyasi)
+    nitelik,sira = degiskenler['BootOrder']
+    assert nitelik == 7 and len(sira) >= 2
+    ilk, = struct.unpack_from('<H',sira)
+    nitelik,secenek = degiskenler[f'Boot{ilk:04X}']
+    assert nitelik == 7 and secenek[6:18] == 'KEMGU\0'.encode('utf-16le')
+    ozellik,n = struct.unpack_from('<IH',secenek)
+    assert ozellik == 1 and n == len(secenek)-18
+    yol = secenek[18:]
+    assert struct.unpack_from('<BBHIQQ16sBB',yol) == (4,1,42,esp.no,esp.start,esp.count,esp.sig,2,2)
+    assert yol[46:-4].decode('utf-16le') == '\\EFI\\KEMGU\\KEMGU.EFI\0'
+    assert yol[-4:] == b'\x7f\xff\x04\x00'
+    with boot(w,usb,nvme,sata,klavye='ps2',vars_kopyasi=vars_kopyasi,boot_indeksi=False,
+              ag_aygitlari=('-nic','none')) as (q,p,ser):
+        c = acilis_konsolu(w,q,p,ser)
+        assert b'DISK NVMe\n' in c.output(), c.output()
+        assert b'KEMGU EFI KURULUM SIRASI' not in ser.read_bytes()
+    assert ovmf_degiskenleri(vars_kopyasi)['BootOrder'][1][:2] == sira[:2]
+    print('DALGA41 OVMF BOOTORDER OK', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('kaynak', nargs='?', default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--saglamlik', action='store_true')
+    p.add_argument('--efi', type=Path)
     a = p.parse_args()
     derleyici = a.derleyici
     with tempfile.TemporaryDirectory(prefix='d41k-', dir='build') as gecici:
@@ -167,6 +222,8 @@ def main():
         subprocess.run(['bash','test/bm_x86_uefi_harness.sh'], check=True, env={
             **os.environ, 'UEFI_DERLEYICI':derleyici, 'UEFI_CALISMA_DIZINI':str(w),
             'UEFI_YALNIZ_DERLE':'1', 'UEFI_KAYNAK':a.kaynak})
+        if a.efi:
+            shutil.copyfile(a.efi,w/'esp/EFI/BOOT/BOOTX64.EFI')
         usb, _ = usb_hazirla(w, {})
         nvme = imaj(w, 'hedef.img', 128*2048)
         sata = imaj(w, 'kucuk.img', 32*2048)
@@ -183,15 +240,12 @@ def main():
         esp,sistem,veri = bolumler(nvme.disk)
         fat = Fat(esp.read())
         assert fat.get('/EFI/BOOT/BOOTX64.EFI') == (w/'esp/EFI/BOOT/BOOTX64.EFI').read_bytes()
+        assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
         elf = (w/'k.elf').read_bytes()
         assert fat.get('/KEMGU/CEKIRDEK.ELF') == elf
         assert sistem.read()[:len(elf)] == elf
         Fat(veri.read())
-        with boot(w, nvme, nvme, sata, acilis='nvme', xhci=False, klavye='ps2',
-                  ag_aygitlari=('-nic','none')) as (q,p,ser):
-            c = acilis_konsolu(w,q,p,ser)
-            assert b'DISK NVMe\n' in c.output(), c.output()
-            assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla nvme0')
+        firmware_sirasi(w,usb,nvme,sata,esp)
         print(f'DALGA41 KURULUM OK {derleyici}')
 
 
