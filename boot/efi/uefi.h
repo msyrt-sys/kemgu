@@ -28,7 +28,8 @@ typedef struct {
  void *get_count,*stall;
  Durum (*watchdog)(U64,U64,U64,U16*);
  void *connect,*disconnect,*open_protocol,*close_protocol,*protocol_info;
- void *protocols_per_handle,*locate_buffer;
+ void *protocols_per_handle;
+ Durum (*tara)(U32,Guid*,void*,U64*,void***);
  Durum (*bul)(Guid*,void*,void**);
 } Servis;
 typedef struct {
@@ -70,6 +71,7 @@ typedef struct { U64 alan[24]; } Acilis;
 #define OFS(T,F,N) _Static_assert(offsetof(T,F)==(N),#T "." #F)
 OFS(Servis,sayfa,40); OFS(Servis,harita,56); OFS(Servis,protokol,152);
 OFS(Servis,bitir,232); OFS(Servis,bul,320); OFS(Sistem,servis,96);
+OFS(Servis,tara,312);
 OFS(Runtime,degisken_oku,72); OFS(Runtime,degisken_yaz,88);
 OFS(Sistem,adet,104); OFS(Sistem,tablolar,112); OFS(Metin,yaz,8);
 OFS(Yuklu,aygit,24); OFS(Yuklu,taban,64); OFS(Dosya,oku,32);

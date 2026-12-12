@@ -7,7 +7,8 @@ kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, kur_plan, kur_isaret_var, kur_isaret_yaz, kur_isaret_oku };
+kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan, kur_isaret_var, kur_isaret_yaz, kur_isaret_oku };
+kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_yuva_yaz };
 kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
@@ -584,9 +585,21 @@ işlev kd_tur(a: BlokDonanim) -> metin {
     }
 }
 // Dosya zinciri boyunca bitişik LBA'ları tek DMA dizisine dönüştür.
+işlev kd_kurulu_mi(d: &değişken KabukDisk) -> mantıksal {
+    eğer d.kok<0 { ver yanlış; }
+    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    eşleş kd_oku(d,kok.indeks,kok.bolum.bas,1) {
+        hata(e)=>{ver yanlış;}
+        tamam(b)=>{ver kur_bayt::imza_esit(b,3,"KEMINST ");}
+    }
+}
+
 işlev kd_gecici_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
-    değişken say: tam32 = 8; değişken cer: CerceveAyirici = uefi_ayirici_al();
-    eşleş uefi_cerceve_ayir(&değişken cer,say) { hiç => { ver hata("/ram icin sekiz cerceve yok"); } değer(taban) => {
+    değişken say: tam32 = 8;
+    // İmzalı paket, doğrulanana kadar iç diske yazılmadan /ram'da tutulur.
+    eğer kd_kurulu_mi(d) { say=4096; }
+    değişken cer: CerceveAyirici = uefi_ayirici_al();
+    eşleş uefi_cerceve_ayir(&değişken cer,say) { hiç => { ver hata("/ram icin bitisik cerceve yok"); } değer(taban) => {
         değişken adet: tam64 = (say olarak tam64)*8;
         eşleş ram_blok_yeni(taban,adet*512) { hata(e) => { uefi_cerceve_iade(&değişken cer,taban,say); ver hata(e); } tamam(ram) => {
             değişken blok: BlokAygiti = BlokAygiti { durum:BlokCesidi::Ram(ram) };
@@ -7220,7 +7233,7 @@ işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: Kurulu
         değişken f: FatSektor=v;
         eşleş kv_bilgi(d,yol,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
             eğer g.dizin_mi veya g.boyut<64 veya g.boyut>KUR_SISTEM_SEKTOR*512 { ver hata("kur: kaynak cekirdek boyutu"); }
-            değişken p: DiskBolumu=DiskBolumu {no:3,bas:plan.veri.bas,adet:plan.veri.adet,tur:[],mbr_tur:0,kimlik:[]};
+            değişken p: DiskBolumu=DiskBolumu {no:4,bas:plan.veri.bas,adet:plan.veri.adet,tur:[],mbr_tur:0,kimlik:[]};
             değişken veri: Dizi<dtam8> = [];
             eşleş kd_bicim_fat32(p,tohum) { hata(e)=>{ver hata(e);} tamam(b)=>{veri=b;} }
             değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
@@ -7288,6 +7301,108 @@ işlev kd_kur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
         }
         uefi_surec_iade(kullan(aktarim_dma),32);
         eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz("KUR TAMAM");ver tamam(v);} }
+    } }
+}
+
+işlev kd_guncel_hedef(d: &değişken KabukDisk,i: tam32) -> sonuç<DiskBolumu,metin> {
+    eşleş kd_bolumler(d,i) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+        değişken xs: Dizi<DiskBolumu> = ps;
+        için p: xs {
+            eğer p.no==3 ve p.adet==KUR_SISTEM_SEKTOR {
+                eşleş guid_bicimle(p.tur) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                    eğer bm_esit(t,KUR_YEDEK_TURU) ve değil kd_bolum_bagli(d,i,p) { ver tamam(p); }
+                } }
+            }
+        }
+        ver hata("guncelle: kurulu diskin B bolumu yok");
+    } }
+}
+
+işlev kd_guncel_eski(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> sonuç<tam64,metin> {
+    eşleş kd_oku(d,i,p.bas,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer kur_bayt::imza_esit(b,0,"KEMAB41") {
+            eğer arsiv_saglama::crc32(b,0,508)!=oku_le32(b,508) { ver hata("guncelle: B bolumu kaydi bozuk"); }
+            eğer oku_le32(b,24)!=3 { ver hata("guncelle: B bolumu etkin veya deneme bekliyor"); }
+            ver tamam(oku_le64(b,8));
+        }
+        için v: b { eğer v!=0 { ver hata("guncelle: B bolumu basligi bos degil"); } }
+        ver tamam(1 olarak tam64);
+    } }
+}
+
+işlev kd_guncel_yaz(a: &değişken BlokDonanim,p: DiskBolumu,imaj: Dizi<dtam8>,surum: tam64) -> sonuç<mantıksal,metin> {
+    değişken ofs: tam32=0; değişken toplam: tam32=dizi_boyut(imaj);
+    iken ofs<toplam {
+        değişken n: tam32=toplam-ofs;
+        eğer n>65536 { n=65536; }
+        değişken b: Dizi<dtam8> = bayt_sifir(((n+511)/512)*512);
+        değişken i: tam32=0;
+        iken i<n { dizi_yaz(b,i,dizi_al(imaj,ofs+i));i=i+1; }
+        değişken lba: tam64=p.bas+GUNCEL_IMAJ_LBA+((ofs/512) olarak tam64);
+        eşleş bd_ham_yaz(a,lba,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ofs=ofs+n;
+    }
+    eşleş bd_flush(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_ham_yaz(a,p.bas,guncel_yuva_yaz(surum,toplam,3,1)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver bd_flush(a);
+}
+
+işlev kd_guncel_uygula(d: &değişken KabukDisk,y: KabukYol,indeks: tam32,p: DiskBolumu,k: Dizi<dtam8>,eski: tam64) -> sonuç<mantıksal,metin> {
+    eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver hata(e);} tamam(g)=>{
+        eğer g.dizin_mi veya g.boyut<=(GUNCEL_BASLIK olarak tam64) veya g.boyut>((GUNCEL_IMAJ_AZAMI+GUNCEL_BASLIK) olarak tam64) {
+            ver hata("guncelle: paket dosya boyutu");
+        }
+        eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_aralik(d,y,&değişken f,g,0,GUNCEL_BASLIK) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eşleş guncel_bildirim(b,k,GUNCEL_X86_64,eski) { hata(e)=>{ver hata(e);} tamam(bildirim)=>{
+                eğer g.boyut!=((bildirim.boy+GUNCEL_BASLIK) olarak tam64) { ver hata("guncelle: paket imaji uzunlugu uyusmuyor"); }
+                eşleş kv_aralik(d,y,&değişken f,g,GUNCEL_BASLIK olarak tam64,bildirim.boy) { hata(e)=>{ver hata(e);} tamam(imaj)=>{
+                    eşleş guncel_imaj_dogrula(bildirim,imaj) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    değişken a: BlokDonanim=dizi_al(d.aygitlar,indeks);
+                    değişken r: sonuç<mantıksal,metin> = kd_guncel_yaz(&değişken a,p,imaj,bildirim.surum);
+                    dizi_yaz(d.aygitlar,indeks,a);
+                    eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{
+                        ekran_cift_yaz(kd_tamsayi("GUNCELLE B HAZIR",bildirim.surum));ver tamam(v);
+                    } }
+                } }
+            } }
+        } }
+        } }
+    } }
+}
+
+işlev kb_guncelle(d: &değişken KabukDisk,p: &değişken KsKabukSureci,url: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
+        h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    eğer metin_uzunluk(url)<=8 veya değil bm_esit(metin_kes(url,0,8),"https://") veya kd_bosluk(url)!=metin_uzunluk(url) {
+        ver hata("guncelle https://ana_makine/paket");
+    }
+    eğer d.ram_bag<0 veya değil kd_kurulu_mi(d) { ver hata("guncelle: kurulu sistem ve /ram gerekli"); }
+    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    eşleş kd_guncel_hedef(d,kok.indeks) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş kd_guncel_eski(d,kok.indeks,b) { hata(e)=>{ver hata(e);} tamam(eski)=>{
+            değişken anahtar: KabukYol=KabukYol {indeks:d.kok,yol:"/KEMGU/YAYINCI.PUB"};
+            eşleş kv_tum(d,anahtar,32) { hata(e)=>{ver hata("guncelle: yayinci anahtari okunamadi");} tamam(k)=>{
+                değişken y: KabukYol=KabukYol {indeks:d.ram_bag,yol:"/guncel.tmp"};
+                eşleş kd_kayit_var(d,y) { hata(e)=>{ver hata(e);} tamam(varmi)=>{
+                    eğer varmi { ver hata("guncelle: /ram/guncel.tmp zaten var"); }
+                } }
+                değişken args: Dizi<metin> = ["/KEMGU/INDIR.ELF",url,"/ram/guncel.tmp"];
+                eşleş ks_argv_komut(d,p,args,x,xb,indeks,h,tr,yanlış,yanlış,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                değişken surec: tam64=p.beklenen;
+                ks_bekle(p,surec,x,h,tr);
+                p.beklenen=-1;
+                güvensiz { kxs_on_pid=0; }
+                ksv_kabugu_ciz();
+                değişken bag: KsvBaglam=dizi_al(p.baglamlar,surec olarak tam32);
+                d.ram=bag.disk.ram;
+                değişken r: sonuç<mantıksal,metin> = hata("guncelle: HTTPS indirme basarisiz");
+                eğer p.son_kod==0 { r=kd_guncel_uygula(d,y,kok.indeks,b,k,eski); }
+                eşleş kd_mutasyon(d,y,FatYazIslem::DosyaSil) { hata(e)=>{} tamam(v)=>{} }
+                ver r;
+            } }
+        } }
     } }
 }
 
@@ -8006,6 +8121,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("kur etkilesimli komut"); }
         ver kd_kur(d,arg);
     }
+    eğer bm_esit(cmd,"guncelle") { ver kb_guncelle(d,p,arg,x,xb,indeks,h,tr); }
     eğer bm_esit(cmd,"sahiplik") { ver kd_nitelik_komut(d,arg,doğru,yanlış); }
     eğer bm_esit(cmd,"stat") veya bm_esit(cmd,"dokun") { ver kd_9p_stat(d,arg,bm_esit(cmd,"dokun"),yanlış); }
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,yanlış); }
@@ -8834,11 +8950,7 @@ işlev kd_yerel_rtc() -> sonuç<RtcAn,metin> {
 }
 
 işlev kd_ayar_dizin(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
-    eğer d.kok<0 veya d.veri<0 { ver tamam(yanlış); }
-    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
-    eşleş kd_oku(d,kok.indeks,kok.bolum.bas,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eğer değil kur_bayt::imza_esit(b,3,"KEMINST ") { ver tamam(yanlış); }
-    } }
+    eğer d.veri<0 veya değil kd_kurulu_mi(d) { ver tamam(yanlış); }
     güvensiz { kv_ayar_sira=d.veri+1; }
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar"};
     eşleş kd_yol_bilgisi(d,y) {

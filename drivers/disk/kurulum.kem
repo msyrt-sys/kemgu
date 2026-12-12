@@ -5,6 +5,7 @@ kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
 
 genel sabit KUR_SISTEM_TURU: metin = "2B353AD2-8718-4B40-84DD-7A5ED8C43CEC";
+genel sabit KUR_YEDEK_TURU: metin = "2B353AD3-8718-4B40-84DD-7A5ED8C43CEC";
 sabit KUR_ESP_TURU: metin = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B";
 sabit KUR_VERI_TURU: metin = "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7";
 genel sabit KUR_SISTEM_SEKTOR: tam64 = 32768;
@@ -16,6 +17,7 @@ sabit KUR_VERI_ASGARI: tam64 = 67584;
 genel yapı KurulumPlani {
     genel esp: GptYeniBolum;
     genel sistem: GptYeniBolum;
+    genel yedek: GptYeniBolum;
     genel veri: GptYeniBolum;
     genel gpt: GptYazim;
 }
@@ -27,18 +29,19 @@ genel işlev kur_plan(kapasite: tam64, esp_adet: tam64, tohum: Dizi<dtam8>) -> s
     değişken esp: GptYeniBolum = GptYeniBolum { bas:KUR_HIZA, adet:esp_adet };
     değişken sistem_bas: tam64 = ((esp.bas+esp.adet+KUR_HIZA-1)/KUR_HIZA)*KUR_HIZA;
     değişken sistem: GptYeniBolum = GptYeniBolum { bas:sistem_bas, adet:KUR_SISTEM_SEKTOR };
-    değişken veri_bas: tam64 = sistem.bas+sistem.adet;
+    değişken yedek: GptYeniBolum = GptYeniBolum { bas:sistem.bas+sistem.adet, adet:KUR_SISTEM_SEKTOR };
+    değişken veri_bas: tam64 = yedek.bas+yedek.adet;
     eğer kapasite < veri_bas+KUR_VERI_ASGARI+33 { ver hata("kur: hedef disk cok kucuk"); }
     eğer kapasite > 4294967295 { ver hata("kur: hedef disk FAT32 sinirini asiyor"); }
     değişken veri: GptYeniBolum = GptYeniBolum { bas:veri_bas, adet:kapasite-veri_bas-33 };
     değişken turler: Dizi<Dizi<dtam8>> = [];
-    değişken adlar: Dizi<metin> = [KUR_ESP_TURU,KUR_SISTEM_TURU,KUR_VERI_TURU];
+    değişken adlar: Dizi<metin> = [KUR_ESP_TURU,KUR_SISTEM_TURU,KUR_YEDEK_TURU,KUR_VERI_TURU];
     için ad: adlar {
         eşleş guid_coz(ad) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(turler,v);} }
     }
-    eşleş gpt_turlu_olustur(kapasite,[esp,sistem,veri],turler,tohum) {
+    eşleş gpt_turlu_olustur(kapasite,[esp,sistem,yedek,veri],turler,tohum) {
         hata(e)=>{ver hata(e);}
-        tamam(gpt)=>{ver tamam(KurulumPlani {esp:esp,sistem:sistem,veri:veri,gpt:gpt});}
+        tamam(gpt)=>{ver tamam(KurulumPlani {esp:esp,sistem:sistem,yedek:yedek,veri:veri,gpt:gpt});}
     }
 }
 

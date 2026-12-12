@@ -95,7 +95,7 @@ def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN):
 
 
 def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None, dosyalar=None, ek_dizinler=None,
-                guven_pem=None, yayinci_anahtari=None):
+                guven_pem=None, yayinci_anahtari=None, guncel_indir=None):
     kaynak = w / "surec.fat"
     dizinler = {"bin": programlar, "notlar": {"günlük.txt": GUNLUK, "buyuk.txt": BUYUK}}
     if dosyalar:
@@ -105,7 +105,7 @@ def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=No
     dosyali_fat(kaynak, dizinler)
     boot = w / "surec-boot.img"
     hazirla_uefi(boot, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf", ntp_otomatik=ntp_otomatik,hub_acilisi=hub_acilisi,
-                 ayar=ayar, guven_pem=guven_pem, yayinci_anahtari=yayinci_anahtari)
+                 ayar=ayar, guven_pem=guven_pem, yayinci_anahtari=yayinci_anahtari, guncel_indir=guncel_indir)
     return gpt(w / "kem_os_usb.img", [(boot, 2048, ESP), (kaynak, 0, DATA)])
 
 

@@ -7,7 +7,7 @@ from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
-                yayinci_anahtari=None):
+                yayinci_anahtari=None, guncel_indir=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -49,6 +49,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if len(yayinci_anahtari)!=32:
             raise ValueError('Yayıncı Ed25519 açık anahtarı 32 bayt olmalı')
         cekirdek+=entry(b'YAYINCI PUB',ayir(yayinci_anahtari),32)
+    if guncel_indir is not None:
+        if not guncel_indir.startswith(b'\x7fELF'):
+            raise ValueError('Güncelleme indirme aracı ELF olmalı')
+        cekirdek+=entry(b'INDIR   ELF',ayir(guncel_indir),len(guncel_indir))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -99,6 +103,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         assert bolumden_oku(esp, '/KEMGU/KOKLER.PEM') == guven_pem
     if yayinci_anahtari is not None:
         assert bolumden_oku(esp, '/KEMGU/YAYINCI.PUB') == yayinci_anahtari
+    if guncel_indir is not None:
+        assert bolumden_oku(esp, '/KEMGU/INDIR.ELF') == guncel_indir
     assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
     assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
     assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR
@@ -119,6 +125,8 @@ if __name__=='__main__':
     p.add_argument('elf')
     p.add_argument('ramdisk',nargs='?')
     p.add_argument('--yayinci',type=Path)
+    p.add_argument('--indir',type=Path)
     a=p.parse_args()
     anahtar=a.yayinci.read_bytes() if a.yayinci else None
-    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar)
+    indir=a.indir.read_bytes() if a.indir else None
+    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir)

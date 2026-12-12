@@ -52,3 +52,9 @@
 - Ed25519 imzalı başlık sürümü, hedef mimariyi, imaj uzunluğunu ve SHA-256 özetini bağlar. Paket aracı yerel test anahtarlarını `build/` altında üretti. `/KEMGU/YAYINCI.PUB` açık anahtarı kurulu ESP'ye taşındı.
 - `make -f tests/drivers/Makefile.drivers dalga41-paket dalga41-yayinci-esp` iki derleyicide olumlu paketi, eski sürümü, yanlış mimariyi, yanlış anahtarı, bozuk imza ve özeti, geçersiz uzunlukları ve kurulumdan sonraki ESP içeriğini doğruladı.
 - SHA-256 farkını kabul eden C mutasyonu ilk değiştirilmiş imajda çıkış 4 verdi. Günlükler `build/dalga41/paket.log`, `build/dalga41/yayinci-esp.log` ve `build/dalga41/mut8.log` altında.
+
+## 9 — HTTPS güncellemesi ve B bölümü
+
+- `guncelle` HTTPS paketini kurulu sistemin 16 MiB `/ram` alanına alır. ESP'deki indirme aracı TLS sertifikasını doğrular. Yayıncı imzası, sürüm ve imaj özeti denetlendikten sonra B bölümü yazılır ve açılış kaydı son yazımla yayımlanır.
+- `make -f tests/drivers/Makefile.drivers dalga41-guncelle` iki derleyicide yalnız geri döngüye bağlı HTTPS kâhinini, geçersiz imza ve özette tüm disk SHA-256 değerinin korunmasını, eski sürüm reddini ve A baytları değişmeden B'den açılışı doğruladı.
+- B'nin açılış kaydını sıfırlayan C mutasyonunda indirme ve veri aktarımı başarılıydı. Bağımsız sektör kâhini yayımlanan kaydı bulamadı. Günlükler `build/dalga41/guncelle.log` ve `build/dalga41/mut9-c.log` altında.

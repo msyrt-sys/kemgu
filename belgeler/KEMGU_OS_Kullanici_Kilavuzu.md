@@ -147,6 +147,18 @@ ayarlar pencere
 ayarlar yaz ekran=800x600 saat_dilimi=+02:00
 ```
 
+## Güncelleme
+
+`guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı
+yayıncı anahtarını ve HTTPS indirme aracını ESP'de taşımalıdır. Paket
+imzası, hedef mimari, sürüm ve SHA-256 özeti geçerli olduğunda imaj B'ye
+yazılır ve sonraki açılış bu imajı seçer.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
+```text
+guncelle https://dalga39.test/iyi
+```
+
 ## Diskler ve dosyalar
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
@@ -2694,6 +2706,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `kur` | kur [--onayla] &lt;nvmeN veya sataN&gt; USB'den açılmış KEMGU'yu boş iç diske kurar; açılış diskini hedef olarak reddeder. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
+| `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını doğrular, B bölümüne yazar ve sonraki açılış için seçer. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |

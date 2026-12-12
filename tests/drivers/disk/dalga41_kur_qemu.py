@@ -24,6 +24,8 @@ from uefi_kabuk_kahin import keys
 
 
 SISTEM = uuid.UUID('2b353ad2-8718-4b40-84dd-7a5ed8c43cec')
+YEDEK = uuid.UUID('2b353ad3-8718-4b40-84dd-7a5ed8c43cec')
+HEDEF_SEKTOR = 160*2048
 EFI_GLOBAL = uuid.UUID('8be4df61-93ca-11d2-aa0d-00e098032b8c').bytes_le
 
 
@@ -55,13 +57,13 @@ def bolumler(disk):
             tablolar.append(tablo)
         assert tablolar[0] == tablolar[1]
         sonuc = []
-        for i, tur in enumerate((ESP, SISTEM, DATA)):
+        for i, tur in enumerate((ESP, SISTEM, YEDEK, DATA)):
             kod, kimlik, ilk, son = struct.unpack_from('<16s16sQQ', tablolar[0], i * 128)
             assert kod == tur.bytes_le and kimlik != bytes(16)
             assert ilk % 2048 == 0 and ilk <= son < kapasite - 33
             assert not sonuc or sonuc[-1].start+sonuc[-1].count <= ilk
             sonuc.append(Parti(disk, i+1, ilk, son-ilk+1, kimlik, 2))
-        assert not any(tablolar[0][3*128:])
+        assert not any(tablolar[0][4*128:])
         return sonuc
 
 
@@ -101,7 +103,7 @@ def ozet(yol):
 
 def kesinti(w, usb, sata):
     for asama in (b'SISTEM', b'ESP', b'VERI'):
-        hedef = imaj(w, asama.decode() + '.img', 128*2048)
+        hedef = imaj(w, asama.decode() + '.img', HEDEF_SEKTOR)
         with boot(w, usb, hedef, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
             c = acilis_konsolu(w,q,p,ser)
             c.input('kur nvme0')
@@ -122,7 +124,7 @@ def kesinti(w, usb, sata):
             c = acilis_konsolu(w,q,p,ser)
             sonuc = komut(c,'kur nvme0')
             assert b'KUR TAMAM\n' in sonuc, sonuc
-        esp,sistem,veri = bolumler(hedef.disk)
+        esp,sistem,yedek,veri = bolumler(hedef.disk)
         assert Fat(esp.read()).get('/KEMGU/CEKIRDEK.ELF') == (w/'k.elf').read_bytes()
         assert sistem.read()[:4] == b'\x7fELF'
         Fat(veri.read()).verify_info()
@@ -130,7 +132,7 @@ def kesinti(w, usb, sata):
 
 
 def hedef_hatalari(w,usb,sata):
-    hedef = imaj(w, 'dolu.img', 128*2048)
+    hedef = imaj(w, 'dolu.img', HEDEF_SEKTOR)
     with hedef.disk.open('r+b') as f:
         f.seek(hedef.count*512//2)
         f.write(b'korunacak veri')
@@ -152,7 +154,7 @@ def hedef_hatalari(w,usb,sata):
         assert b'kur: bozuk GPT' in komut(c,'kur --onayla nvme0')
     assert ozet(hedef.disk) == ilk
 
-    hedef = imaj(w, 'salt.img', 128*2048)
+    hedef = imaj(w, 'salt.img', HEDEF_SEKTOR)
     ayar = w/'salt.blkdebug'
     ayar.write_text('[inject-error]\nevent = "none"\niotype = "write"\nerrno = "30"\n', encoding='ascii')
     ilk = ozet(hedef.disk)
@@ -358,7 +360,7 @@ def main():
             subprocess.run([sys.executable,'tools/codex/dalga41_paket.py','anahtar',str(w/'test.key'),str(w/'test.pub')],check=True)
             anahtar = (w/'test.pub').read_bytes()
         usb, _ = usb_hazirla(w, {}, yayinci_anahtari=anahtar)
-        nvme = imaj(w, 'hedef.img', 128*2048)
+        nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
         sata = imaj(w, 'kucuk.img', 32*2048)
         if a.saglamlik:
             kesinti(w,usb,sata)
@@ -374,7 +376,7 @@ def main():
             assert b'kur: hedef disk cok kucuk' in komut(c,kucuk_komutu)
             sonuc = komut(c,kur_komutu)
             assert b'KUR TAMAM\n' in sonuc, sonuc
-        esp,sistem,veri = bolumler(hedef.disk)
+        esp,sistem,yedek,veri = bolumler(hedef.disk)
         fat = Fat(esp.read())
         assert fat.get('/EFI/BOOT/BOOTX64.EFI') == (w/'esp/EFI/BOOT/BOOTX64.EFI').read_bytes()
         assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
