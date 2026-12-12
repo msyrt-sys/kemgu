@@ -24,13 +24,14 @@ from kabul import havuz_ortami
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
 ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
-# Dalga 40: bu kapılar Spark'ta geçti, WSL2 ölçümünde aktarım, örnekleme, disk
-# veya QMP IOAPIC başlığı kâhinlerinde düştü. Şemsiye ve yaprakları birlikte kalır.
+# Dalga 40: WSL2 ölçümünde aktarım, örnekleme, disk, USB girdi veya QMP
+# IOAPIC kâhinlerinde düşen kapılar Spark'ta kalır.
 WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_ag_parca",
     "calistir_bm_x86_ag_saglamlik",
     "calistir_bm_x86_cok_surec",
     "calistir_bm_x86_disk",
+    "calistir_bm_x86_http",
     "calistir_bm_x86_msi",
     "calistir_bm_x86_smp_saglamlik",
     "calistir_bm_x86_smp_surec_hesap",

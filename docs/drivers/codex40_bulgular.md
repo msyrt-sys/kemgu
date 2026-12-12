@@ -203,6 +203,13 @@ Diskin RAM disk önkoşulu 456,1 sn'de tamamlandı. Son ölçümün
 duvar saatinde disk tarifinin iş sırası belirleyici oldu.
 Ham kayıtlar `build/codex40-ara6/` altında.
 
+İlk bölünmüş kontrolde Spark yeşil, WSL2/KVM HTTP kapısı kırmızıydı.
+`ag_http_kahin.py`, `bagla --yazilabilir usb0p2` komutunu girerken
+USB klavye tüketim kâhini `b` tuşunda 8 sn sınırına ulaştı.
+Kapı WSL2'li takımda Spark'a yerleştiriliyor. Bu koşumun duvar
+süresi 21 dk 46 sn. Tanı `build/codex40-ara6/1-birlesik-bolunmus/`
+altında.
+
 ## Bellek kabulü
 
 Konak için 2.048 MiB ve her make işi için 1.024 MiB derleme payı ayrılır.

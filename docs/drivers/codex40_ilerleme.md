@@ -184,5 +184,13 @@ geçti. 264 tarifli kayıt yeşil, 18 şemsiye dahil 282 kapı kapsandı.
 
 x86 koşucusunun bağlantısı ikinci taban tekrarı sırasında saat
 03.24'te kesildi. 2222 numaralı porta yeni SSH bağlantıları zaman
-aşımına uğruyor. Bölünmüş ara tam takım bağlantı döndüğünde
-başlayacak. 7. bölüm için bölünmüş kontrolün yeşil sonucu gerekiyor.
+aşımına uğradı. Bağlantı 04.03'te döndü ve bölünmüş ara tam takım
+başladı. İlk bölünmüş deneme 21 dk 46 sn'de rc=2 verdi. Spark tarafı
+11 dk 8 sn'de geçti. Tek kırmızı WSL2/KVM üzerindeki
+`calistir_bm_x86_http` kapısıydı. Konukta `b` tuşu için 8 saniyelik
+tüketim sınırı doldu.
+
+HTTP kapısı WSL2'li yerleşimde Spark'a alındı. Bu yönlendirmeyi
+kaldıran mutasyon, geçmiş süresi yüksek HTTP kapısını WSL2'ye
+atadı ve yerleşim denetimini kırdı. Tek kapı tekrarları ve yeni
+bölünmüş doğrulama sırada.

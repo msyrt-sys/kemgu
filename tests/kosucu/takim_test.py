@@ -48,10 +48,13 @@ class TakimTest(unittest.TestCase):
     def test_wsl_tabaninda_kirmizi_gruplar_sparkta_kalir(self):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
-        yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}])
+        http = "calistir_bm_x86_http"
+        yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}],
+                             sureler={http: 1000})
         self.assertEqual(yerel.kapsam | uzak.kapsam, siniflar.keys())
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertTrue(WSL_YEREL_KAPILAR <= yerel.kapsam)
+        self.assertIn(http, yerel.kapsam)
         self.assertTrue(uzak.kapsam)
 
     def test_gercek_kapi_agaci(self):
