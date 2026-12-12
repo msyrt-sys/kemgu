@@ -386,17 +386,23 @@ def oturum_sinama(w,nvme,sata,veri):
     print('DALGA41 OTURUM OK terminal=2 pencere=ayarlar',flush=True)
 
 
-def masa_oturum_sinama(w,nvme,sata,veri,derleyici):
-    from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
-
+def masa_fikstur(w,veri,derleyici,kaynak,ayar,*,dolgu=0):
     elf=w/'masaustu.elf'
-    derle(derleyici,Path('test/kullanici/masaustu.kem'),elf)
+    derle(derleyici,kaynak,elf)
     dosya=w/'masa.fat'
-    dosyali_fat(dosya,{'ayarlar':{'sistem.cfg':b'oturum=acik\n'},'':{'masaustu.elf':elf.read_bytes()},
-                       'ikinci':{}},sektor=veri.count)
+    kok={'masaustu.elf':elf.read_bytes()}
+    if dolgu:
+        kok['dolgu.bin']=bytes(dolgu)
+    dosyali_fat(dosya,{'ayarlar':{'sistem.cfg':ayar},'':kok,'ikinci':{}},sektor=veri.count)
     with dosya.open('rb') as f,veri.disk.open('r+b') as disk:
         disk.seek(veri.start*SECTOR)
         shutil.copyfileobj(f,disk)
+
+
+def masa_oturum_sinama(w,nvme,sata,veri,derleyici,kaynak):
+    from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
+
+    masa_fikstur(w,veri,derleyici,kaynak,b'oturum=acik\n')
     a,b=(1,64,64),(2,192,128)
     opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
     satir='baslat /ev/masaustu.elf terminal'
@@ -432,6 +438,39 @@ def masa_oturum_sinama(w,nvme,sata,veri,derleyici):
     print('DALGA41 MASA OTURUM OK acik=1 kapali=1',flush=True)
 
 
+def durum_sinama(w,nvme,sata,veri,derleyici,kaynak,ornekler):
+    from dalga33_pencere_kahin import cubuk, ekran, uygulamayi_kapat
+    from program15_kahin import rtc_yolu
+
+    onceki_disk=-1
+    ag=('-netdev','user,restrict=on,id=d41net','-device','e1000,netdev=d41net,id=d41nic')
+    for dolgu in (0,24*1024**2):
+        masa_fikstur(w,veri,derleyici,kaynak,b'saat_dilimi=+02:00\n',dolgu=dolgu)
+        with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag) as (q,p,ser):
+            c=acilis_konsolu(w,q,p,ser)
+            fat=Fat(veri.read())
+            fat.verify_info()
+            bos=struct.unpack_from('<I',fat.data,fat.info*512+488)[0]
+            disk=(fat.count-bos)*100//fat.count
+            assert disk>onceki_disk
+            onceki_disk=disk
+            satir='baslat /ev/masaustu.elf'
+            konum=len(c.output())
+            c.input(satir)
+            ekran(c,((1,64,64),(2,192,128)),2,(0,0),'durum çubuğu')
+            rtc=rtc_yolu(q)
+            toplam=struct.unpack('<I',c.mem(c.sayi('uefi_surec_ayirici')+24,4))[0]
+            saat=None
+            for i in range(ornekler):
+                bagli=i%2==0
+                q.call('set_link',{'name':'d41nic','up':bagli})
+                bellek=(toplam-c.bos_cerceve())*100//toplam
+                saat=cubuk(c,rtc,(1,2),2,eski=saat,durum=3 if bagli else 2,olcum=(disk,bellek),dilim=120)
+            uygulamayi_kapat(c,konum,satir)
+            c.shutdown()
+            print(f'DALGA41 DURUM OK disk={disk}% bellek={bellek}% saat={saat} ornek={ornekler}',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
@@ -441,6 +480,8 @@ def main():
     p.add_argument('--ayar-duzenle', action='store_true')
     p.add_argument('--oturum', action='store_true')
     p.add_argument('--masa-oturum', action='store_true')
+    p.add_argument('--durum', type=int)
+    p.add_argument('--masa-kaynak',type=Path,default=Path('test/kullanici/masaustu.kem'))
     p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--guc-kes', type=int)
     p.add_argument('--efi', type=Path)
@@ -448,6 +489,8 @@ def main():
     a = p.parse_args()
     if a.guc_kes is not None and not 1 <= a.guc_kes <= 100:
         p.error('güç kesintisi adedi 1 ile 100 arasında olmalıdır')
+    if a.durum is not None and a.durum<1:
+        p.error('durum örnek adedi pozitif olmalıdır')
     derleyici = a.derleyici
     with tempfile.TemporaryDirectory(prefix='d41k-', dir='build') as gecici:
         w = Path(gecici).resolve()
@@ -496,7 +539,9 @@ def main():
         elif a.oturum:
             oturum_sinama(w,nvme,sata,veri)
         elif a.masa_oturum:
-            masa_oturum_sinama(w,nvme,sata,veri,derleyici)
+            masa_oturum_sinama(w,nvme,sata,veri,derleyici,a.masa_kaynak)
+        elif a.durum:
+            durum_sinama(w,nvme,sata,veri,derleyici,a.masa_kaynak,a.durum)
         elif a.kalici:
             ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
         elif a.guc_kes:

@@ -1327,6 +1327,16 @@ _dalga41-oturum: $(X86_KAHIN_ON)
 	  done; \
 	done
 
+DALGA41_DURUM_ORNEK ?= 32
+.PHONY: dalga41-durum _dalga41-durum
+dalga41-durum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-durum
+
+_dalga41-durum: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --durum "$(DALGA41_DURUM_ORNEK)" || exit $$?; \
+	done
+
 dalga39-gcm: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_gcm_kahin.py
 

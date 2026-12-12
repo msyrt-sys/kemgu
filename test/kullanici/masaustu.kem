@@ -41,6 +41,7 @@ yapı MasaTerminal {
     fare_y: tam32;
 }
 yapı MasaIcerik { font: PsfFont; ascii: Dizi<tam32>; oturumlar: Dizi<MasaTerminal>; }
+yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64;}
 
 işlev term_yeni(cwd: metin) -> sonuç<MasaTerminal,metin> {
     eşleş konsol_yeni(TERM_SUTUN,TERM_SATIR,TERM_ON,PNC_IC) { hata(e) => { ver hata(e); } tamam(k) => {
@@ -354,9 +355,10 @@ işlev masa_iki(adres: tam64, sayi: tam64) {
     sis_bayt_koy(adres,48+(sayi/10) olarak tam32);
     sis_bayt_koy(adres+1,48+(sayi%10) olarak tam32);
 }
-işlev masa_saat(is: tam64) -> tam64 {
+işlev masa_saat(is: tam64,fark: tam64) -> tam64 {
     eğer sis_saat(is)!=0 { ver -1; }
-    ver sis_alan(is,3)*10000+sis_alan(is,4)*100+sis_alan(is,5);
+    değişken dk: tam64=(sis_alan(is,3)*60+sis_alan(is,4)+fark+1440)%1440;
+    ver (dk/60)*10000+(dk%60)*100+sis_alan(is,5);
 }
 işlev masa_saat_ciz(is: tam64, an: tam64) -> mantıksal {
     değişken saat: metin="--:--:--";
@@ -381,6 +383,23 @@ işlev masa_durum_oku() -> tam64 {
     değişken durum: tam64=sis_masa_durum();
     eğer durum<0 { ver 0; }
     ver durum;
+}
+işlev masa_yuzde(toplam: tam64,bos: tam64) -> tam64 {
+    eğer toplam<=0 veya bos<0 veya bos>toplam { ver -1; }
+    ver (toplam-bos)*100/toplam;
+}
+işlev masa_olcum(is: tam64) -> MasaOlcum {
+    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0};
+    // Eski çekirdek çağrının ilk 48 baytını doldurur.
+    term_sayi_koy(is,6,0);term_sayi_koy(is,7,0);term_sayi_koy(is,8,0);
+    eğer sis_sistem_olcum(is,72)!=0 { ver bos; }
+    değişken toplam: tam64=sis_alan(is,6);
+    ver MasaOlcum {kurulu:toplam>0,disk:masa_yuzde(toplam,sis_alan(is,7)),bellek:masa_yuzde(sis_alan(is,3),sis_alan(is,4)),
+        saat_dakika:sis_alan(is,8)};
+}
+işlev masa_olcum_yazi(baslik: metin,n: tam64) -> metin {
+    eğer n<0 { ver metin_birlestir(baslik," --%"); }
+    ver metin_birlestir(metin_birlestir(baslik," "),metin_birlestir(tam_metin(n),"%"));
 }
 işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64) {
     eğer (durum&1)!=0 {
@@ -408,7 +427,7 @@ işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64) {
         masa_piksel(taban,541,guc); masa_piksel(taban,542,guc);
     }
 }
-işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: tam64, terminal: mantıksal) -> mantıksal {
+işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: tam64, olcum: MasaOlcum, terminal: mantıksal) -> mantıksal {
     değişken y: tam32=MASA_YUK;
     iken y<MASA_SON {
         değişken zemin: tam32=CUBUK_ARKA;
@@ -439,6 +458,10 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
             değişken renk: tam64=masa_dugme_renk(p.kimlik,m.odak) olarak tam64;
             eğer sis_hucre(23,bas,met,TERM_ON olarak tam64,renk)!=0 { ver yanlış; }
         }
+    }
+    eğer olcum.kurulu {
+        eğer sis_hucre(23,34,masa_olcum_yazi("Disk",olcum.disk),TERM_ON olarak tam64,CUBUK_ARKA olarak tam64)!=0 veya
+            sis_hucre(23,46,masa_olcum_yazi("Bellek",olcum.bellek),TERM_ON olarak tam64,CUBUK_ARKA olarak tam64)!=0 { ver yanlış; }
     }
     ver masa_saat_ciz(is,saat);
 }
@@ -617,9 +640,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
         değer(v)=>{m=v;}
     }
     eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-    değişken saat: tam64=masa_saat(is);
+    değişken olcum: MasaOlcum=masa_olcum(is);
+    değişken saat: tam64=masa_saat(is,olcum.saat_dakika);
     değişken durum: tam64=masa_durum_oku();
-    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
+    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,baglam!=0) { ver 3; }
     değişken sonraki: tam64=sis_tik()+50;
     değişken once_sol: mantıksal=yanlış;
     değişken once_orta: mantıksal=yanlış;
@@ -655,11 +679,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
         eğer yenile ve değil masa_ciz(&m,olay+64,baglam) { ver 3; }
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
-            değişken yeni: tam64=masa_saat(is);
             değişken yeni_durum: tam64=masa_durum_oku();
-            eğer durum!=yeni_durum {
+            değişken yeni_olcum: MasaOlcum=masa_olcum(is);
+            değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
+            eğer durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
                 durum=yeni_durum; saat=yeni;
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
+                olcum=yeni_olcum;
+                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,baglam!=0) { ver 3; }
             } değilse eğer saat!=yeni {
                 saat=yeni;
                 eğer değil masa_saat_ciz(is,saat) { ver 3; }
@@ -739,7 +765,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>) -> 
             once_sol=sol;
             eğer degisti {
                 eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-                eğer (odak!=m.odak veya sol) ve değil masa_cubuk(&m,olay+64,is,saat,durum,baglam!=0) { ver 3; }
+                eğer (odak!=m.odak veya sol) ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,baglam!=0) { ver 3; }
             }
         } değilse eğer tur==1 ve sis_alan(olay,3)==1 ve baglam!=0 ve m.odak>=1 {
             değişken no: tam32=m.odak-1;

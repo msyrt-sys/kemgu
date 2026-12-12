@@ -1300,9 +1300,12 @@ işlev ksv_masa_durum() -> tam64 {
     güvensiz { eğer ag_bar!=0 { durum=durum|ag_link(); } }
     ver durum;
 }
-işlev ksv_sistem_olcum(p: tam64,n: tam64) -> tam64 {
+işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n<48 { ver -22; }
-    eğer değil kxs_aralik(p,48,doğru) { ver -14; }
+    değişken boy: tam64=48;
+    eğer n>=64 { boy=64; }
+    eğer n>=72 { boy=72; }
+    eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
         değişken tik: tam64=0;
@@ -1318,6 +1321,30 @@ işlev ksv_sistem_olcum(p: tam64,n: tam64) -> tam64 {
         kxm_y64(p+24,uefi_ayirici_al().toplam olarak tam64);
         kxm_y64(p+32,uefi_bos_say() olarak tam64); kxm_y64(p+40,ag_rx_bayt+ag_tx_bayt);
     }
+    eğer boy>=64 {
+        değişken toplam: tam64=0;
+        değişken bos: tam64=0-1;
+        değişken kurulu: mantıksal=yanlış;
+        güvensiz { kurulu=kv_ayar_sira>0 ve kv_ayar_sira==d.veri+1; }
+        eğer kurulu ve d.veri>=0 ve d.veri<dizi_boyut(d.baglar) {
+            değişken k: KabukBag=dizi_al(d.baglar,d.veri);
+            değişken birim: tam64=(k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
+            toplam=k.bpb.kume_sayisi*birim;
+            eğer k.bpb.fsinfo>0 ve k.bpb.fsinfo<k.bpb.ayrilmis {
+                eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+                    hata(e)=>{}
+                    tamam(b)=>{
+                        eğer fat32_fsinfo_imzali(b) {
+                            değişken say: tam64=oku_le32(b,488);
+                            eğer say<=k.bpb.kume_sayisi { bos=say*birim; }
+                        }
+                    }
+                }
+            }
+        }
+        kxm_y64(p+48,toplam); kxm_y64(p+56,bos);
+    }
+    eğer boy==72 { güvensiz { kxm_y64(p+64,kd_saat_dakika olarak tam64); } }
     ver 0;
 }
 
@@ -1337,7 +1364,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
             eğer ram_yazma { ver ksv_cagir(ksv_bolge_adresi olarak *tam8,num,a,c,d); }
         }
     }
-    eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(a,c); }
+    eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }

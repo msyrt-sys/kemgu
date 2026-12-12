@@ -104,7 +104,7 @@ def dugme(c, bas):
     fare_olayi(c, 'btn', button='left', down=bas)
 
 
-def cubuk_kare(acik, odak, saat, durum):
+def cubuk_kare(acik, odak, saat, durum, olcum=None):
     alan = bytearray(KENAR * GEN + CUBUK_ARKA * (GEN * 23))
 
     def satir(x, y, gen, renk):
@@ -129,20 +129,24 @@ def cubuk_kare(acik, odak, saat, durum):
     for x, gen, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
         for y in range(bas, son):
             satir(x, y, gen, guc)
+    if olcum is not None:
+        disk, bellek = olcum
+        yazi(satir, 272, 8, f'Disk {disk}%')
+        yazi(satir, 368, 8, f'Bellek {bellek}%')
     yazi(satir, 568, 8, saat)
     return bytes(alan)
 
 
-def cubuk(c, rtc, acik, odak, eski=None, durum=3):
+def cubuk(c, rtc, acik, odak, eski=None, durum=3, olcum=None, dilim=0):
     def olc():
         g, y, px = screendump(c.q.f, c.w / 'masaustu-cubuk.ppm', c.q.response)
         assert g >= GEN and y >= YUK + 24, (g, y)
         gorunen = b''.join(px[s * g * 3:s * g * 3 + GEN * 3] for s in range(YUK, YUK + 24))
         d = c.q.call('qom-get', {'path': rtc, 'property': 'date'})
-        an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec'])
+        an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec']) + timedelta(minutes=dilim)
         for fark in (0, -1, 1):
             saat = (an + timedelta(seconds=fark)).strftime('%H:%M:%S')
-            if saat != eski and gorunen == cubuk_kare(acik, odak, saat, durum):
+            if saat != eski and gorunen == cubuk_kare(acik, odak, saat, durum, olcum):
                 return saat
         return None
 

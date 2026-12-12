@@ -1714,6 +1714,9 @@ da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Kurulu sistemde saat, ayarlanan UTC farkıyla gösterilir. `Disk`, `/ev`
+veri bölümündeki doluluğu, `Bellek` ayrılmış fiziksel çerçevelerin
+oranını gösterir. Her iki değer de yüzdeliktir.
 Fiş simgesi ACPI güç düğmesi desteği varsa açık renktedir. Bekleyen bir
 güç düğmesi olayı simgeyi turuncuya çevirir.
 

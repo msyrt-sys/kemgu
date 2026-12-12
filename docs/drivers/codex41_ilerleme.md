@@ -76,3 +76,9 @@
 - `ayarlar yaz oturum=acik` seçiliyken temiz kapanış, etkin sanal terminali, çalışma dizinlerini ve Ayarlar penceresinin durumunu veri bölümüne kaydeder. Açılışta yalnız var olan dizinler uygulanır. Bozuk kayıt uyarıyla geçilir. Kimlik doğrulanan sistemde kayıt kök kullanıcının oturumuna girince uygulanır.
 - Masaüstü uygulaması Esc ile kapanırken açık pencere kümesini, önden arkaya sıralamayı, konumları, boyutları ve terminal dizinlerini saklar. Sonraki başlatmada yerleşimi yükler.
 - `make -f tests/drivers/Makefile.drivers dalga41-oturum` iki derleyicide iki terminal dizinini, ekran pikselinden Ayarlar penceresini, kapalı seçeneği, bozuk kayıt reddini ve masaüstünde kapalı pencerenin durumunu doğruladı. Ayarlar penceresini geri yüklemeyen mutasyonu iki derleyicide QMP piksel kâhini yakaladı. Günlükler `build/dalga41/oturum-tam.log`, `build/dalga41/mut11-c.log` ve `build/dalga41/mut11-self.log` altında.
+
+## 12 — Masaüstü durum çubuğu
+
+- Kurulu masaüstü saat dilimini uygular, bağlantı durumunu gösterir ve veri bölümünün doluluğu ile kullanılan fiziksel çerçeve oranını yazdırır. Disk ölçümü geçerli FAT32 FSInfo sayacından, bellek ölçümü fiziksel çerçeve ayırıcısından gelir.
+- `make -f tests/drivers/Makefile.drivers dalga41-durum` iki derleyicide toplam 128 zaman damgalı ekran örneğini doğruladı. QMP RTC yerel saat için +02:00 ile karşılaştırıldı ve ağ bağlantısı her örnekte değiştirildi. FAT zincirlerini sayan konak okuyucusu boş imajda yüzde 0, dolu imajda C için yüzde 38 ve öz derleyici için yüzde 39 ölçtü. Bağımsız QMP çerçeve bit haritası iki derleyicide de yüzde 32 bellek kullanımı verdi.
+- Disk yüzdesini 99'a sabitleyen mutasyonu ekran kâhini reddetti. Günlükler `build/dalga41/durum12.log`, `build/dalga41/mut12.log` ve `build/dalga41/mut12-self.log` altında.
