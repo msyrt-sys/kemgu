@@ -1,0 +1,33 @@
+kullan drivers::kripto::x509_pem::{ pem_sertifikalar, pem_guven_oku, pem_sertifika_yaz };
+kullan drivers::ortak::bayt::{ imza_esit };
+
+işlev k39_pem_bayt(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev k39_pem_adet(b: Dizi<dtam8>) -> tam32 {
+    eşleş pem_sertifikalar(b) {
+        hata(e) => { ver -1; }
+        tamam(r) => { ver dizi_boyut(r); }
+    }
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = k39_pem_bayt(dosya_oku("@KOK@"));
+    eğer k39_pem_adet(b)!=1 { ver 1; }
+    eşleş pem_guven_oku(b) {
+        hata(e) => { yazdir_metin(e); ver 2; }
+        tamam(g) => {
+            eğer dizi_boyut(g)!=1 veya değil g[0].ca { ver 3; }
+            değişken p: Dizi<dtam8> = pem_sertifika_yaz(g[0].der);
+            eğer k39_pem_adet(p)!=1 veya değil imza_esit(p,0,"-----BEGIN CERTIFICATE-----") { ver 4; }
+            p[dizi_boyut(p)-5]=42;
+            eğer k39_pem_adet(p)>=0 { ver 5; }
+        }
+    }
+    eğer k39_pem_adet(k39_pem_bayt(dosya_oku("@PAKET@")))!=@ADET@ { ver 6; }
+    eğer k39_pem_adet(k39_pem_bayt(dosya_oku("@GECERSIZ@")))>=0 { ver 7; }
+    ver 0;
+}

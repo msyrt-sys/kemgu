@@ -1,0 +1,77 @@
+kullan drivers::ag::tls_el::{ tls_sunucu_merhaba,tls_sifreli_uzantilar,tls_sertifika_listesi };
+kullan drivers::ag::tls_bayt::{ tls_ekle };
+
+işlev tb_rast(x: dtam32) -> dtam32 {
+    değişken y: dtam32=x^(x<<13);
+    y=y^(y>>17);
+    ver y^(y<<5);
+}
+
+işlev tb_yanit(t: dtam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [3,3];
+    değişken i: tam32=0;
+    değişken s: dtam32=t;
+    iken i<32 { s=tb_rast(s); dizi_ekle(b,s olarak dtam8); i=i+1; }
+    tls_ekle(b,[0,19,1,0,0,46,0,43,0,2,3,4,0,51,0,36,0,29,0,32]);
+    i=0;
+    iken i<32 { s=tb_rast(s); dizi_ekle(b,s olarak dtam8); i=i+1; }
+    ver b;
+}
+
+işlev tb_hello_red(b: Dizi<dtam8>,s: Dizi<dtam8>) -> mantıksal {
+    eşleş tls_sunucu_merhaba(b,s) {
+        hata(e) => { ver metin_uzunluk(e)>0; }
+        tamam(v) => { ver yanlış; }
+    }
+}
+işlev tb_ee_red(b: Dizi<dtam8>) -> mantıksal {
+    eşleş tls_sifreli_uzantilar(b) {
+        hata(e) => { ver metin_uzunluk(e)>0; }
+        tamam(v) => { ver yanlış; }
+    }
+}
+işlev tb_cert_red(b: Dizi<dtam8>) -> mantıksal {
+    eşleş tls_sertifika_listesi(b) {
+        hata(e) => { ver metin_uzunluk(e)>0; }
+        tamam(v) => { ver yanlış; }
+    }
+}
+
+genel işlev tls_bulanik_sina() -> tam32 {
+    değişken bos: Dizi<dtam8> = [];
+    değişken temel: Dizi<dtam8> = tb_yanit(3913);
+    eşleş tls_sunucu_merhaba(temel,bos) { hata(e) => { ver 1; } tamam(v) => {} }
+    değişken i: tam32=0;
+    değişken tohum: dtam32=3913;
+    iken i<10000 {
+        tohum=tb_rast(tohum);
+        eşleş i%5 {
+            0 => {
+                değişken b: Dizi<dtam8> = tb_yanit(tohum);
+                b[43]=255;
+                eğer değil tb_hello_red(b,bos) { ver 5; }
+            }
+            1 => {
+                değişken b: Dizi<dtam8> = tb_yanit(tohum);
+                b[34]=255;
+                eğer değil tb_hello_red(b,bos) { ver 6; }
+            }
+            2 => {
+                değişken b: Dizi<dtam8> = [0,6,0,16,0,2,1,tohum olarak dtam8];
+                eğer değil tb_ee_red(b) { ver 7; }
+            }
+            3 => {
+                değişken b: Dizi<dtam8> = [0,0,0,6,0,0,1,tohum olarak dtam8,0,0];
+                eğer değil tb_cert_red(b) { ver 8; }
+            }
+            _ => {
+                değişken b: Dizi<dtam8> = [254,0,0,0];
+                değişken j: tam32=(tohum%33) olarak tam32;
+                iken j>0 { tohum=tb_rast(tohum); dizi_ekle(b,tohum olarak dtam8); j=j-1; }
+                eğer değil tb_hello_red(b,bos) veya değil tb_ee_red(b) veya değil tb_cert_red(b) { ver 9; }
+            }
+        }
+        i=i+1;
+    }
+    ver 0;
+}

@@ -1,0 +1,87 @@
+kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+
+işlev hex_deger(b: tam32) -> tam32 {
+    eğer b < 58 { ver b-48; }
+    ver b-87;
+}
+
+işlev hex(s: metin) -> Dizi<sabitsüre<dtam8>> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(n/2);
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken a: tam32 = hex_deger(metin_bayt(s,i) olarak tam32);
+        değişken c: tam32 = hex_deger(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,sabitsüre_olustur(((a<<4)|c) olarak dtam8));
+        i = i+2;
+    }
+    ver b;
+}
+
+işlev esit(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer dizi_boyut(a) != dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a) {
+        eğer ifşa(a[i]^b[i]) != 0 { ver yanlış; }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+işlev reddet(k: Dizi<sabitsüre<dtam8>>, iv: Dizi<sabitsüre<dtam8>>,
+              aad: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eşleş aes_gcm_coz(k,iv,aad,b) {
+        hata(e) => { ver doğru; }
+        tamam(v) => { ver yanlış; }
+    }
+}
+
+işlev degistir(a: Dizi<sabitsüre<dtam8>>, i: tam32) {
+    a[i] = a[i] ^ sabitsüre_olustur(1 olarak dtam8);
+}
+
+işlev vektor(anahtar: metin, nonce: metin, baglam: metin, mesaj: metin, sonuc: metin) -> mantıksal {
+    değişken k: Dizi<sabitsüre<dtam8>> = hex(anahtar);
+    değişken iv: Dizi<sabitsüre<dtam8>> = hex(nonce);
+    değişken aad: Dizi<sabitsüre<dtam8>> = hex(baglam);
+    değişken acik: Dizi<sabitsüre<dtam8>> = hex(mesaj);
+    değişken beklenen: Dizi<sabitsüre<dtam8>> = hex(sonuc);
+    eşleş aes_gcm_sifrele(k,iv,aad,acik) {
+        hata(e) => { yazdir_metin(e); ver yanlış; }
+        tamam(b) => { eğer değil esit(b,beklenen) { ver yanlış; } }
+    }
+    eşleş aes_gcm_coz(k,iv,aad,beklenen) {
+        hata(e) => { yazdir_metin(e); ver yanlış; }
+        tamam(b) => { eğer değil esit(b,acik) { ver yanlış; } }
+    }
+    değişken son: tam32 = dizi_boyut(beklenen)-1;
+    degistir(beklenen,son);
+    eğer değil reddet(k,iv,aad,beklenen) { ver yanlış; }
+    degistir(beklenen,son);
+    degistir(iv,0);
+    eğer değil reddet(k,iv,aad,beklenen) { ver yanlış; }
+    degistir(iv,0);
+    eğer dizi_boyut(aad) > 0 {
+        degistir(aad,0);
+        eğer değil reddet(k,iv,aad,beklenen) { ver yanlış; }
+        degistir(aad,0);
+    }
+    eğer dizi_boyut(acik) > 0 {
+        degistir(beklenen,0);
+        eğer değil reddet(k,iv,aad,beklenen) { ver yanlış; }
+    }
+    ver doğru;
+}
+
+işlev main() -> tam32 {
+    // VEKTOREKLE
+    değişken k: Dizi<sabitsüre<dtam8>> = hex("00000000000000000000000000000000");
+    değişken iv: Dizi<sabitsüre<dtam8>> = hex("000000000000000000000000");
+    değişken bos: Dizi<sabitsüre<dtam8>> = hex("");
+    eğer değil reddet(k,iv,bos,hex("0102")) { ver 21; }
+    eğer değil reddet(bos,iv,bos,hex("58e2fccefa7e3061367f1d57a4e7455a")) { ver 22; }
+    eşleş aes_gcm_sifrele(k,bos,bos,bos) {
+        hata(e) => { ver 0; }
+        tamam(v) => { ver 23; }
+    }
+}

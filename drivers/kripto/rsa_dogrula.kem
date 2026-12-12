@@ -1,0 +1,125 @@
+// RFC 8017 RSAVP1, EMSA-PKCS1-v1_5 ve EMSA-PSS (MGF1, aynı karma).
+kullan drivers::kripto::buyuk_sayi::{ bs_buyuk_uclu, bs_mont_us, bs_baytlar };
+
+işlev rsa_ac(modul: Dizi<sabitsüre<dtam8>>, us: Dizi<sabitsüre<dtam8>>,
+             imza: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken n: tam32 = dizi_boyut(modul);
+    değişken e: tam32 = dizi_boyut(us);
+    eğer n<256 veya n>512 veya dizi_boyut(imza)!=n veya e<1 veya e>4 {
+        ver hata("RSA açık anahtar veya imza uzunluğu");
+    }
+    eğer ifşa(modul[0])==0 veya (n==256 ve ifşa(modul[0])<128) veya ifşa(us[0])==0
+        veya (e==1 ve ifşa(us[0])<3) veya (ifşa(us[e-1])&1)==0 {
+        ver hata("RSA açık anahtar aralığı");
+    }
+    eşleş bs_mont_us(bs_buyuk_uclu(imza),us,bs_buyuk_uclu(modul)) {
+        hata(m) => { ver hata(m); }
+        tamam(x) => { ver tamam(bs_baytlar(x,n)); }
+    }
+}
+
+işlev rsa_sabit_bayt(x: tam32) -> sabitsüre<dtam8> { ver sabitsüre_olustur(x olarak dtam8); }
+
+genel işlev rsa_pkcs1_dogrula(modul: Dizi<sabitsüre<dtam8>>, us: Dizi<sabitsüre<dtam8>>,
+                              imza: Dizi<sabitsüre<dtam8>>, ozet: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    // RFC 8017 §9.2 DER DigestInfo önekleri (SHA-256, SHA-384 ve SHA-512).
+    değişken onek: Dizi<tam32> = [48,49,48,13,6,9,96,134,72,1,101,3,4,2,1,5,0,4,32];
+    değişken h: tam32 = dizi_boyut(ozet);
+    eşleş h {
+        32 => {}
+        48 => { onek[1]=65; onek[14]=2; onek[18]=48; }
+        64 => { onek[1]=81; onek[14]=3; onek[18]=64; }
+        _ => { ver yanlış; }
+    }
+    eşleş rsa_ac(modul,us,imza) {
+        hata(m) => { ver yanlış; }
+        tamam(em) => {
+            değişken ayir: tam32 = dizi_boyut(em)-dizi_boyut(onek)-h-1;
+            eğer ayir<10 { ver yanlış; }
+            değişken fark: sabitsüre<dtam8> = em[0] | (em[1]^rsa_sabit_bayt(1)) | em[ayir];
+            değişken i: tam32 = 2;
+            iken i<ayir { fark=fark|(em[i]^rsa_sabit_bayt(255)); i=i+1; }
+            i=ayir+1;
+            için b: onek { fark=fark|(em[i]^rsa_sabit_bayt(b)); i=i+1; }
+            için b: ozet { fark=fark|(em[i]^b); i=i+1; }
+            ver ifşa(fark)==0;
+        }
+    }
+}
+
+işlev rsa_mgf1(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
+                tohum: Dizi<sabitsüre<dtam8>>, boy: tam32,
+                h: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken girdi: Dizi<sabitsüre<dtam8>> = dizi_olustur(h+4);
+    için b: tohum { dizi_ekle(girdi,b); }
+    değişken i: tam32 = 0;
+    iken i<4 { dizi_ekle(girdi,rsa_sabit_bayt(0)); i=i+1; }
+    değişken maske: Dizi<sabitsüre<dtam8>> = dizi_olustur(boy);
+    değişken sayac: tam32 = 0;
+    iken dizi_boyut(maske)<boy {
+        i=0;
+        iken i<4 { girdi[h+i]=rsa_sabit_bayt(sayac>>(24-8*i)); i=i+1; }
+        değişken blok: Dizi<sabitsüre<dtam8>> = ozetle(girdi);
+        eğer dizi_boyut(blok)!=h { ver hata("RSA-PSS karma uzunluğu"); }
+        i=0;
+        iken i<h ve dizi_boyut(maske)<boy { dizi_ekle(maske,blok[i]); i=i+1; }
+        sayac=sayac+1;
+    }
+    ver tamam(maske);
+}
+
+işlev rsa_em_pss(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
+                  em: Dizi<sabitsüre<dtam8>>, bit: tam32, ozet: Dizi<sabitsüre<dtam8>>,
+                  tuz_boy: tam32) -> mantıksal {
+    değişken h: tam32 = dizi_boyut(ozet);
+    değişken boy: tam32 = (bit+7)/8;
+    eğer (h!=32 ve h!=48 ve h!=64) veya tuz_boy<0 veya tuz_boy>boy-h-2 { ver yanlış; }
+    değişken bas: tam32 = dizi_boyut(em)-boy;
+    değişken fazla: tam32 = 8*boy-bit;
+    değişken tut: tam32 = 255>>fazla;
+    değişken db: tam32 = boy-h-1;
+    değişken fark: sabitsüre<dtam8> = (em[bas]&rsa_sabit_bayt(255^tut)) |
+        (em[dizi_boyut(em)-1]^rsa_sabit_bayt(188));
+    eğer bas!=0 { fark=fark|em[0]; }
+    değişken hedefozet: Dizi<sabitsüre<dtam8>> = dizi_olustur(h);
+    değişken i: tam32 = 0;
+    iken i<h { dizi_ekle(hedefozet,em[bas+db+i]); i=i+1; }
+    eşleş rsa_mgf1(ozetle,hedefozet,db,h) {
+        hata(m) => { ver yanlış; }
+        tamam(maske) => {
+            i=0;
+            iken i<db { maske[i]=maske[i]^em[bas+i]; i=i+1; }
+            maske[0]=maske[0]&rsa_sabit_bayt(tut);
+            değişken ayrac: tam32 = db-tuz_boy-1;
+            i=0;
+            iken i<ayrac { fark=fark|maske[i]; i=i+1; }
+            fark=fark|(maske[ayrac]^rsa_sabit_bayt(1));
+            değişken yeni: Dizi<sabitsüre<dtam8>> = dizi_olustur(8+h+tuz_boy);
+            i=0;
+            iken i<8 { dizi_ekle(yeni,rsa_sabit_bayt(0)); i=i+1; }
+            için b: ozet { dizi_ekle(yeni,b); }
+            i=ayrac+1;
+            iken i<db { dizi_ekle(yeni,maske[i]); i=i+1; }
+            değişken dogru_ozet: Dizi<sabitsüre<dtam8>> = ozetle(yeni);
+            eğer dizi_boyut(dogru_ozet)!=h { ver yanlış; }
+            i=0;
+            iken i<h { fark=fark|(dogru_ozet[i]^hedefozet[i]); i=i+1; }
+            ver ifşa(fark)==0;
+        }
+    }
+}
+
+genel işlev rsa_pss_dogrula(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
+                            modul: Dizi<sabitsüre<dtam8>>, us: Dizi<sabitsüre<dtam8>>,
+                            imza: Dizi<sabitsüre<dtam8>>, ozet: Dizi<sabitsüre<dtam8>>,
+                            tuz_boy: tam32) -> mantıksal {
+    eşleş rsa_ac(modul,us,imza) {
+        hata(m) => { ver yanlış; }
+        tamam(em) => {
+            değişken ilk: tam32 = ifşa(modul[0]) olarak tam32;
+            değişken bit: tam32 = (dizi_boyut(modul)-1)*8;
+            iken ilk>0 { bit=bit+1; ilk=ilk>>1; }
+            ver rsa_em_pss(ozetle,em,bit-1,ozet,tuz_boy);
+        }
+    }
+}

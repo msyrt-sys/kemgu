@@ -1275,6 +1275,50 @@ işlev av_http_sunucu(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin
     } }
 }
 
+kullan drivers::kripto::x509_pem::{ PEM_PAKET_SINIRI,pem_guven_oku };
+kullan drivers::ag::http::{ http_url_tls,http_yon_tls };
+
+işlev av_tls_kok_ekle(d: &değişken KabukDisk,g: Dizi<X509Sertifika>,yol: metin) -> sonuç<mantıksal,metin> {
+    eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(k) => {
+        eşleş kv_tum(d,k,PEM_PAKET_SINIRI) {
+            hata(e) => {
+                eğer bm_esit(e,"bulunamadi") { ver tamam(doğru); }
+                ver hata(e);
+            }
+            tamam(b) => {
+                eşleş pem_guven_oku(b) {
+                    hata(e) => { ver hata(e); }
+                    tamam(kokler) => { için s: kokler { dizi_ekle(g,s); } }
+                }
+            }
+        }
+    } }
+    ver tamam(doğru);
+}
+işlev av_tls_guven(d: &değişken KabukDisk) -> sonuç<Dizi<X509Sertifika>,metin> {
+    değişken g: Dizi<X509Sertifika> = [];
+    eşleş av_tls_kok_ekle(d,g,"/diskler/virtio0p1/KEMGU/KOKLER.PEM") {
+        hata(e) => { ver hata(e); } tamam(v) => {}
+    }
+    değişken taban: metin=metin_birlestir(d.ev,"/.guven");
+    eşleş kb_joker_dizin(d,taban) {
+        hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+        tamam(ys) => {
+            değişken n: tam32=0;
+            için y: ys {
+                değişken l: tam32=metin_uzunluk(y.ad);
+                eğer l>4 ve kd_ad_eslesir(y.ad,"*.pem") {
+                    n=n+1;
+                    eğer n>128 { ver hata("Kullanıcı güven deposu kayıt sınırı"); }
+                    eşleş av_tls_kok_ekle(d,g,metin_birlestir(taban,metin_birlestir("/",y.ad))) {
+                        hata(e) => { ver hata(e); } tamam(v) => {}
+                    }
+                }
+            }
+        }
+    }
+    ver tamam(g);
+}
 işlev av_indir_ofset(d: &değişken KabukDisk,dosya: metin) -> sonuç<tam64,metin> {
     eşleş kd_mutlak(d.cwd,dosya) { hata(e)=>{ ver hata(e); } tamam(ad)=>{
         eşleş kd_yol(d,ad) { hata(e)=>{ ver hata(e); } tamam(y)=>{
@@ -1310,21 +1354,31 @@ işlev av_indir_aralik(r: &ArmAgAkis,ofset: tam64) -> sonuç<mantıksal,metin> {
         }
     }
 }
-işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64,devam: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_indir_bir(d: &değişken KabukDisk,a: &değişken ArmAg,url: metin,dosya: metin,alan: tam64,devam: mantıksal,atla: mantıksal,bilet: &değişken KtlsBiletDeposu) -> sonuç<mantıksal,metin> {
     değişken ofset: tam64=0;
     eğer devam {
         eşleş av_indir_ofset(d,dosya) { hata(e)=>{ ver hata(e); } tamam(n)=>{ ofset=n; } }
         eğer ofset<0 veya ofset>AV_AKIS_SINIR olarak tam64 { ver hata("indir dosya siniri"); }
     }
-    eşleş http_url(url) { hata(e) => { ver hata(e); } tamam(ilk) => {
+    eşleş http_url_tls(url) { hata(e) => { ver hata(e); } tamam(ilk) => {
         değişken u: HttpUrl=ilk; değişken yon: tam32=0;
         iken yon<=5 {
             değişken ip: tam64=arm_ag_ad(a,u.ad);
             eğer ip<=0 { ver hata("indir sunucu adresi"); }
             değişken r: ArmAgAkis=arm_ag_akis(doğru,http_indirme_istegi(u.yol,u.yetkili,ofset),alan,AV_AKIS_SINIR);
-            eğer değil arm_ag_akisi_sur(a,ip,u.port olarak tam32,&değişken r) { ver hata("indir HTTP akisi"); }
+            eğer u.tls {
+                değişken g: Dizi<X509Sertifika> = [];
+                eğer değil atla {
+                    eşleş av_tls_guven(d) { hata(e) => { ver hata(e); } tamam(girdi) => { g=girdi; } }
+                }
+                eşleş atls_http(a,ip,u.port olarak tam32,u.ad,g,atla,&değişken r,bilet) {
+                    hata(e) => { ver hata(e); } tamam(v) => {}
+                }
+            } değilse eğer değil arm_ag_akisi_sur(a,ip,u.port olarak tam32,&değişken r) {
+                ver hata("indir HTTP akisi");
+            }
             eğer r.baslik.kod==301 veya r.baslik.kod==302 veya r.baslik.kod==307 {
-                eşleş http_yon(u,r.baslik.konum) { hata(e) => { ver hata(e); } tamam(v) => { u=v; } }
+                eşleş http_yon_tls(u,r.baslik.konum) { hata(e) => { ver hata(e); } tamam(v) => { u=v; } }
                 yon=yon+1;
             } değilse {
                 eğer ofset>0 {
@@ -1349,19 +1403,29 @@ işlev av_indir(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> s
     eşleş kb_betik_sozcukler(arg) { hata(e) => { ver hata(e); } tamam(args) => {
         değişken n: tam32=dizi_boyut(args);
         değişken i: tam32=0;
-        eğer n>0 ve bm_esit(dizi_al(args,0),"--devam") { i=1; }
-        değişken devam: mantıksal=i==1;
-        eğer n-i<2 veya (n-i)%2!=0 { p.son_kod=2; ver hata("indir [--devam] <http://ad/yol> <dosya> [url dosya]"); }
+        değişken devam: mantıksal=yanlış;
+        değişken atla: mantıksal=yanlış;
+        değişken bayrak: mantıksal=doğru;
+        iken i<n ve bayrak {
+            değişken arg: metin=dizi_al(args,i);
+            eğer bm_esit(arg,"--devam") { devam=doğru; i=i+1; }
+            değilse eğer bm_esit(arg,"-k") { atla=doğru; i=i+1; }
+            değilse { bayrak=yanlış; }
+        }
+        eğer n-i<2 veya (n-i)%2!=0 { p.son_kod=2; ver hata("indir [--devam] [-k] <url> <dosya> [url dosya]"); }
+        eğer atla { ekran_cift_yaz("UYARI: TLS SERTİFİKA DOĞRULAMASI KAPALI (-k)"); }
         eşleş av_ag_baglan(p) { hata(e) => { ver hata(e); } tamam(v) => {
             değişken a: ArmAg=v;
             değişken alan: tam64=0;
             güvensiz { alan=malloc(AV_AKIS_SINIR olarak tam64) olarak tam64; }
             eğer alan==0 { ver hata("indir bellek"); }
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
+            değişken bilet: KtlsBiletDeposu=ktls_bilet_deposu();
             iken i<n {
-                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan,devam);
+                r=av_indir_bir(d,&değişken a,dizi_al(args,i),dizi_al(args,i+1),alan,devam,atla,&değişken bilet);
                 eşleş r { hata(e) => { i=n; } tamam(ok) => { i=i+2; } }
             }
+            ktls_bilet_birak(&değişken bilet);
             p.ag=değer(a);
             güvensiz { free(alan olarak *tam8); }
             ver r;

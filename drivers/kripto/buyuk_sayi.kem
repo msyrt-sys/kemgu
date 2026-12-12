@@ -1,0 +1,175 @@
+// Küçük uçlu 16 bit uzuvlar. Boyutlar açıktır, değerler sabit süreli işlenir.
+işlev bs_ct(v: tam64) -> sabitsüre<tam64> { ver sabitsüre_olustur(v); }
+
+genel işlev bs_sifir(n: tam32) -> Dizi<sabitsüre<tam64>> {
+    değişken d: Dizi<sabitsüre<tam64>> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i<n { dizi_ekle(d,bs_ct(0)); i=i+1; }
+    ver d;
+}
+
+// Eşit boylu a,b için a-b (taban 2^16) ve son borç.
+genel işlev bs_cikar(o: Dizi<sabitsüre<tam64>>, a: Dizi<sabitsüre<tam64>>,
+                     b: Dizi<sabitsüre<tam64>>) -> sabitsüre<tam64> {
+    değişken borc: sabitsüre<tam64> = bs_ct(0);
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(a) {
+        değişken x: sabitsüre<tam64> = a[i]-b[i]-borc;
+        o[i]=x&bs_ct(65535);
+        borc=(x>>63)&bs_ct(1);
+        i=i+1;
+    }
+    ver borc;
+}
+
+işlev bs_sec(o: Dizi<sabitsüre<tam64>>, a: Dizi<sabitsüre<tam64>>,
+              b: Dizi<sabitsüre<tam64>>, bit: sabitsüre<tam64>) {
+    değişken maske: sabitsüre<tam64> = bs_ct(0)-bit;
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(o) { o[i]=a[i]^((a[i]^b[i])&maske); i=i+1; }
+}
+
+işlev bs_indir(o: Dizi<sabitsüre<tam64>>, m: Dizi<sabitsüre<tam64>>,
+                fark: Dizi<sabitsüre<tam64>>, yuksek: sabitsüre<tam64>) {
+    değişken borc: sabitsüre<tam64> = bs_cikar(fark,o,m);
+    bs_sec(o,o,fark,yuksek|(bs_ct(1)-borc));
+}
+
+genel işlev bs_carp(a: Dizi<sabitsüre<tam64>>, b: Dizi<sabitsüre<tam64>>)
+                   -> Dizi<sabitsüre<tam64>> {
+    değişken na: tam32 = dizi_boyut(a);
+    değişken nb: tam32 = dizi_boyut(b);
+    değişken c: Dizi<sabitsüre<tam64>> = bs_sifir(na+nb);
+    değişken i: tam32 = 0;
+    iken i<nb {
+        c[i+na]=bs_carp_adim(c,a,b[i],i,na);
+        i=i+1;
+    }
+    ver c;
+}
+
+// t[bas..bas+n] üzerine a*b ekle. Son taşımayı çağıran işler.
+işlev bs_carp_adim(t: Dizi<sabitsüre<tam64>>, a: Dizi<sabitsüre<tam64>>,
+                   b: sabitsüre<tam64>, bas: tam32, n: tam32) -> sabitsüre<tam64> {
+    değişken c: sabitsüre<tam64> = bs_ct(0);
+    değişken j: tam32 = 0;
+    iken j<n {
+        değişken z: sabitsüre<tam64> = t[bas+j]+a[j]*b+c;
+        t[bas+j]=z&bs_ct(65535);
+        c=z>>16;
+        j=j+1;
+    }
+    ver c;
+}
+
+işlev bs_mont_adim(t: Dizi<sabitsüre<tam64>>, a: Dizi<sabitsüre<tam64>>,
+                   b: sabitsüre<tam64>, n: tam32) {
+    değişken yuksek: sabitsüre<tam64> = t[n]+bs_carp_adim(t,a,b,0,n);
+    t[n]=yuksek&bs_ct(65535);
+    t[n+1]=t[n+1]+(yuksek>>16);
+}
+
+// a*b*R^-1 mod m. a,b<m, katsayı=-m[0]^-1 mod 2^16, geçici dizi n+2 uzuv.
+genel işlev bs_mont_carp(o: Dizi<sabitsüre<tam64>>, a: Dizi<sabitsüre<tam64>>,
+                         b: Dizi<sabitsüre<tam64>>, m: Dizi<sabitsüre<tam64>>,
+                         katsayi: sabitsüre<tam64>, t: Dizi<sabitsüre<tam64>>,
+                         fark: Dizi<sabitsüre<tam64>>) {
+    değişken n: tam32 = dizi_boyut(m);
+    bs_sil(t);
+    değişken i: tam32 = 0;
+    iken i<n {
+        bs_mont_adim(t,a,b[i],n);
+        bs_mont_adim(t,m,(t[0]*katsayi)&bs_ct(65535),n);
+        değişken j: tam32 = 0;
+        iken j<=n { t[j]=t[j+1]; j=j+1; }
+        t[n+1]=bs_ct(0);
+        i=i+1;
+    }
+    i=0;
+    iken i<n { o[i]=t[i]; i=i+1; }
+    bs_indir(o,m,fark,t[n]);
+}
+
+genel işlev bs_sil(a: Dizi<sabitsüre<tam64>>) {
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(a) { a[i]=bs_ct(0); i=i+1; }
+}
+
+işlev bs_ikiye_katla(a: Dizi<sabitsüre<tam64>>, m: Dizi<sabitsüre<tam64>>,
+                     fark: Dizi<sabitsüre<tam64>>) {
+    değişken tasan: sabitsüre<tam64> = bs_ct(0);
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(a) {
+        değişken x: sabitsüre<tam64> = (a[i]<<1)|tasan;
+        a[i]=x&bs_ct(65535);
+        tasan=x>>16;
+        i=i+1;
+    }
+    bs_indir(a,m,fark,tasan);
+}
+
+// a<m ve m>1 tek. Üs baytlarının tüm bitlerinde aynı iki çarpım yürütülür.
+genel işlev bs_mont_us(a: Dizi<sabitsüre<tam64>>, us: Dizi<sabitsüre<dtam8>>,
+                       m: Dizi<sabitsüre<tam64>>) -> sonuç<Dizi<sabitsüre<tam64>>,metin> {
+    değişken n: tam32 = dizi_boyut(m);
+    eğer n<1 veya n>256 veya dizi_boyut(a)!=n veya dizi_boyut(us)>512 {
+        ver hata("Montgomery sayı uzunluğu");
+    }
+    değişken fark: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    değişken bir: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    bir[0]=bs_ct(1);
+    eğer ifşa(m[0]&bs_ct(1))==0 veya ifşa(bs_cikar(fark,bir,m))==0 veya ifşa(bs_cikar(fark,a,m))==0 {
+        ver hata("Montgomery modül veya taban aralığı");
+    }
+    değişken katsayi: sabitsüre<tam64> = bs_ct(1);
+    değişken i: tam32 = 0;
+    iken i<4 { katsayi=(katsayi*(bs_ct(2)-m[0]*katsayi))&bs_ct(65535); i=i+1; }
+    katsayi=(bs_ct(0)-katsayi)&bs_ct(65535);
+    değişken r: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    değişken r2: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    r2[0]=bs_ct(1);
+    i=0;
+    iken i<16*n { bs_ikiye_katla(r2,m,fark); i=i+1; }
+    i=0;
+    iken i<n { r[i]=r2[i]; i=i+1; }
+    i=0;
+    iken i<16*n { bs_ikiye_katla(r2,m,fark); i=i+1; }
+    değişken taban: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    değişken carpim: Dizi<sabitsüre<tam64>> = bs_sifir(n);
+    değişken t: Dizi<sabitsüre<tam64>> = bs_sifir(n+2);
+    bs_mont_carp(taban,a,r2,m,katsayi,t,fark);
+    için x: us {
+        değişken j: tam32 = 7;
+        iken j>=0 {
+            bs_mont_carp(r,r,r,m,katsayi,t,fark);
+            bs_mont_carp(carpim,r,taban,m,katsayi,t,fark);
+            değişken bit: sabitsüre<tam64> = ((x>>j) olarak sabitsüre<tam64>)&bs_ct(1);
+            bs_sec(r,r,carpim,bit);
+            j=j-1;
+        }
+    }
+    bs_mont_carp(r,r,bir,m,katsayi,t,fark);
+    bs_sil(r2); bs_sil(taban); bs_sil(carpim); bs_sil(t); bs_sil(fark);
+    ver tamam(r);
+}
+
+genel işlev bs_buyuk_uclu(girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<tam64>> {
+    değişken n: tam32 = dizi_boyut(girdi);
+    değişken a: Dizi<sabitsüre<tam64>> = bs_sifir(n/2+n%2);
+    değişken i: tam32 = 0;
+    iken i<n {
+        a[i/2]=a[i/2]|((girdi[n-1-i] olarak sabitsüre<tam64>)<<(8*(i%2)));
+        i=i+1;
+    }
+    ver a;
+}
+
+genel işlev bs_baytlar(a: Dizi<sabitsüre<tam64>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i: tam32 = n-1;
+    iken i>=0 {
+        dizi_ekle(b,((a[i/2]>>(8*(i%2))) olarak sabitsüre<tam32>) olarak sabitsüre<dtam8>);
+        i=i-1;
+    }
+    ver b;
+}

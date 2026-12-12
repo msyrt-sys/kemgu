@@ -1,0 +1,68 @@
+kullan drivers::kripto::buyuk_sayi::{ bs_buyuk_uclu, bs_baytlar, bs_carp, bs_cikar, bs_mont_us, bs_sifir };
+kullan drivers::kripto::rsa_dogrula::{ rsa_pkcs1_dogrula, rsa_pss_dogrula };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+
+işlev rakam(x: tam32) -> tam32 {
+    eğer x<58 { ver x-48; }
+    ver x-87;
+}
+işlev hex(s: metin) -> Dizi<sabitsüre<dtam8>> {
+    değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(n/2);
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken x: tam32 = rakam(metin_bayt(s,i) olarak tam32);
+        değişken y: tam32 = rakam(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,sabitsüre_olustur(((x<<4)|y) olarak dtam8));
+        i=i+2;
+    }
+    ver b;
+}
+işlev esit(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken na: tam32 = dizi_boyut(a);
+    değişken nb: tam32 = dizi_boyut(b);
+    değişken i: tam32 = 1;
+    iken i<=na veya i<=nb {
+        değişken x: dtam8 = 0;
+        değişken y: dtam8 = 0;
+        eğer i<=na { x=ifşa(a[na-i]); }
+        eğer i<=nb { y=ifşa(b[nb-i]); }
+        eğer x!=y { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev aritmetik(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>,
+                 m: Dizi<sabitsüre<dtam8>>, us: Dizi<sabitsüre<dtam8>>,
+                 carp: Dizi<sabitsüre<dtam8>>, beklenen: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken x: Dizi<sabitsüre<tam64>> = bs_buyuk_uclu(a);
+    değişken mod: Dizi<sabitsüre<tam64>> = bs_buyuk_uclu(m);
+    değişken y: Dizi<sabitsüre<tam64>> = bs_carp(x,bs_buyuk_uclu(b));
+    eğer değil esit(bs_baytlar(y,2*dizi_boyut(y)),carp) { ver yanlış; }
+    değişken fark: Dizi<sabitsüre<tam64>> = bs_sifir(dizi_boyut(x));
+    eğer ifşa(bs_cikar(fark,x,mod))!=1 veya ifşa(bs_cikar(fark,mod,x))!=0 { ver yanlış; }
+    eşleş bs_mont_us(x,us,mod) {
+        hata(e) => { yazdir_metin(e); ver yanlış; }
+        tamam(z) => { ver esit(bs_baytlar(z,dizi_boyut(m)),beklenen); }
+    }
+}
+işlev v15(n: Dizi<sabitsüre<dtam8>>, e: Dizi<sabitsüre<dtam8>>,
+           imza: Dizi<sabitsüre<dtam8>>, h: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer değil rsa_pkcs1_dogrula(n,e,imza,h) { ver yanlış; }
+    eğer rsa_pkcs1_dogrula(n,e,n,h) veya rsa_pkcs1_dogrula(n,e,hex("00"),h) { ver yanlış; }
+    h[3]=h[3]^sabitsüre_olustur(1 olarak dtam8);
+    ver değil rsa_pkcs1_dogrula(n,e,imza,h);
+}
+işlev pss(n: Dizi<sabitsüre<dtam8>>, e: Dizi<sabitsüre<dtam8>>,
+           imza: Dizi<sabitsüre<dtam8>>, h: Dizi<sabitsüre<dtam8>>, tuz: tam32) -> mantıksal {
+    eğer değil rsa_pss_dogrula(kripto_sha256,n,e,imza,h,tuz) { ver yanlış; }
+    eğer rsa_pss_dogrula(kripto_sha256,n,e,imza,h,tuz+1) { ver yanlış; }
+    imza[0]=imza[0]^sabitsüre_olustur(1 olarak dtam8);
+    ver değil rsa_pss_dogrula(kripto_sha256,n,e,imza,h,tuz);
+}
+işlev main() -> tam32 {
+    // VEKTORLER
+    değişken iki: Dizi<sabitsüre<tam64>> = bs_buyuk_uclu(hex("02"));
+    eşleş bs_mont_us(iki,hex("01"),iki) { hata(e) => {} tamam(v) => { ver 80; } }
+    ver 0;
+}

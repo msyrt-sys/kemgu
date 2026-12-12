@@ -295,11 +295,11 @@ def ed25519_vektorler():
     return kod, beklenen
 
 
-def arm_komutu(w, derleyici, kaynak):
+def arm_komutu(w, derleyici, kaynak, *, cekirdek_yolu=Path("build/kem_os_comb.kem")):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
     from ag_arm_derle import derle
 
-    cekirdek = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+    cekirdek = cekirdek_yolu.read_text(encoding='utf-8')
     giris = 'işlev main() -> tam32 {'
     assert cekirdek.count(giris) == 1
     kaynak.write_text(cekirdek.replace(giris, 'işlev k36_arm_giris() -> tam32 {') + '''

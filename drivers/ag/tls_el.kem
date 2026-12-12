@@ -1,0 +1,386 @@
+kullan drivers::kripto::ocsp::{ OcspRapor,ocsp_oku };
+// RFC 8446: ClientHello, ServerHello/HelloRetryRequest ve sunucu uçuşu.
+kullan drivers::ag::tls_bayt::{ TlsOkur, tls_okur, tls_bitti, tls_sayi, tls_kes,
+    tls_vektor, tls_yaz, tls_ekle, tls_vektor_yaz, tls_es, tls_metin, tls_acik, tls_sil };
+kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_tls_imzasi };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+kullan stdlib::kripto::karma::{ hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
+
+genel sabit TLS_AES_128_GCM: tam32=0x1301;
+genel sabit TLS_CHACHA20: tam32=0x1303;
+genel sabit TLS_X25519: tam32=29;
+genel sabit TLS_P256: tam32=23;
+genel sabit TLS_EL_SINIRI: tam32=262144;
+
+genel yapı TlsMerhaba {
+    genel takim: tam32;
+    genel grup: tam32;
+    genel acik: Dizi<dtam8>;
+    genel cerez: Dizi<dtam8>;
+    genel yeniden: mantıksal;
+    genel psk: mantıksal;
+}
+
+genel işlev tls_ileti(tur: tam32, b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken m: Dizi<dtam8> = dizi_olustur(dizi_boyut(b)+4);
+    tls_yaz(m,tur,1);
+    tls_vektor_yaz(m,b,3);
+    ver m;
+}
+
+işlev tls_uzanti(e: Dizi<dtam8>, tur: tam32, b: Dizi<dtam8>) {
+    tls_yaz(e,tur,2);
+    tls_vektor_yaz(e,b,2);
+}
+
+genel yapı TlsBilet {
+    genel kimlik: Dizi<dtam8>;
+    genel sir: Dizi<sabitsüre<dtam8>>;
+    genel alindi: tam64;
+    genel omur: tam64;
+    genel yas_ek: dtam32;
+}
+genel işlev tls_bilet_bos() -> TlsBilet {
+    ver TlsBilet {kimlik:[],sir:[],alindi:0,omur:0,yas_ek:0};
+}
+genel işlev tls_bilet_sil(b: TlsBilet) { tls_sil(b.sir); }
+genel işlev tls_bilet_yas(b: TlsBilet,simdi: tam64) -> tam64 {
+    değişken yas: tam64=(simdi-b.alindi)*10;
+    eğer yas<0 veya yas>=b.omur veya dizi_boyut(b.sir)!=32 { ver -1; }
+    ver yas;
+}
+işlev tls_u32(o: &değişken TlsOkur) -> dtam32 {
+    değişken ust: dtam32=tls_sayi(o,2) olarak dtam32;
+    değişken alt: dtam32=tls_sayi(o,2) olarak dtam32;
+    ver (ust<<16)|alt;
+}
+genel işlev tls_bilet_oku(m: Dizi<dtam8>,ana: Dizi<sabitsüre<dtam8>>,simdi: tam64)
+                           -> sonuç<TlsBilet,metin> {
+    değişken o: TlsOkur=tls_okur(m,0,dizi_boyut(m));
+    değişken omur: tam32=tls_u32(&değişken o) olarak tam32;
+    değişken ek: dtam32=tls_u32(&değişken o);
+    değişken nonce: Dizi<dtam8> = tls_vektor(&değişken o,1);
+    değişken k: Dizi<dtam8> = tls_vektor(&değişken o,2);
+    değişken u: Dizi<dtam8> = tls_vektor(&değişken o,2);
+    eğer değil tls_bitti(&o) veya dizi_boyut(k)<1 veya dizi_boyut(k)>4096 {
+        ver hata("TLS NewSessionTicket biçimi");
+    }
+    değişken a: TlsOkur=tls_okur(u,0,dizi_boyut(u));
+    değişken erken: mantıksal=yanlış;
+    iken a.gecerli ve değil tls_bitti(&a) {
+        değişken tur: tam32=tls_sayi(&değişken a,2);
+        değişken deger: Dizi<dtam8> = tls_vektor(&değişken a,2);
+        eğer tur==42 {
+            eğer erken veya dizi_boyut(deger)!=4 { ver hata("TLS NewSessionTicket uzantısı"); }
+            erken=doğru;
+        }
+    }
+    eğer değil tls_bitti(&a) { ver hata("TLS NewSessionTicket uzantı uzunluğu"); }
+    eğer omur<=0 veya omur>604800 veya dizi_boyut(ana)!=32 { ver tamam(tls_bilet_bos()); }
+    değişken baglam: Dizi<sabitsüre<dtam8>> = x509_gizli(nonce,0,dizi_boyut(nonce));
+    değişken sir: Dizi<sabitsüre<dtam8>> = tls_etiketle(ana,"resumption",baglam,32);
+    ver tamam(TlsBilet {kimlik:k,sir:sir,alindi:simdi,omur:(omur olarak tam64)*1000,yas_ek:ek});
+}
+
+işlev tls_psk_uzanti(bilet: TlsBilet,yas: tam64) -> Dizi<dtam8> {
+    değişken v: Dizi<dtam8> = dizi_olustur(dizi_boyut(bilet.kimlik)+43);
+    tls_yaz(v,dizi_boyut(bilet.kimlik)+6,2);
+    tls_vektor_yaz(v,bilet.kimlik,2);
+    tls_yaz(v,((yas olarak dtam32)+bilet.yas_ek) olarak tam32,4);
+    tls_yaz(v,33,2);
+    tls_yaz(v,32,1);
+    değişken i: tam32=0;
+    iken i<32 { dizi_ekle(v,0 olarak dtam8); i=i+1; }
+    ver v;
+}
+işlev tls_psk_imzala(hello: Dizi<dtam8>,bilet: TlsBilet,once: Dizi<dtam8>) {
+    değişken n: tam32=dizi_boyut(hello);
+    değişken tr: Dizi<dtam8> = dizi_olustur(dizi_boyut(once)+n-35);
+    tls_ekle(tr,once);
+    değişken o: TlsOkur=tls_okur(hello,0,n);
+    tls_ekle(tr,tls_kes(&değişken o,n-35));
+    değişken bos: Dizi<dtam8> = [];
+    değişken erken: Dizi<sabitsüre<dtam8>> = tls_hkdf_cikar(tls_sifir(32),bilet.sir);
+    değişken k: Dizi<sabitsüre<dtam8>> = tls_etiketle(erken,"res binder",tls_ozet(bos),32);
+    değişken m: Dizi<sabitsüre<dtam8>> = tls_finished(k,tls_ozet(tr));
+    tls_sil(erken); tls_sil(k);
+    değişken i: tam32=0;
+    iken i<32 { hello[n-32+i]=ifşa(m[i]); i=i+1; }
+    tls_sil(m);
+}
+
+işlev tls_pay_bicimi(grup: tam32,acik: Dizi<dtam8>) -> mantıksal {
+    eğer grup==TLS_X25519 { ver dizi_boyut(acik)==32; }
+    ver grup==TLS_P256 ve dizi_boyut(acik)==65 ve acik[0]==4;
+}
+
+genel işlev tls_istemci_merhaba(ad: metin, r: Dizi<dtam8>, kimlik: Dizi<dtam8>, acik: Dizi<dtam8>,
+                                  grup: tam32,cerez: Dizi<dtam8>,bilet: TlsBilet,yas: tam64,once: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken ad_boyu: tam32 = metin_uzunluk(ad) olarak tam32;
+    eğer ad_boyu<1 veya ad_boyu>253 veya dizi_boyut(r)!=32 veya dizi_boyut(kimlik)>32
+        veya dizi_boyut(cerez)>1024 veya değil tls_pay_bicimi(grup,acik) {
+        ver hata("TLS ClientHello parametreleri");
+    }
+    değişken n: Dizi<dtam8> = tls_metin(ad);
+    için c: n { eğer c<=32 veya c>=127 { ver hata("TLS SNI adı geçersiz"); } }
+    değişken e: Dizi<dtam8> = [];
+    değişken sni: Dizi<dtam8> = [];
+    tls_yaz(sni,ad_boyu+3,2);
+    tls_yaz(sni,0,1);
+    tls_vektor_yaz(sni,n,2);
+    tls_uzanti(e,0,sni);
+    tls_uzanti(e,43,[2,3,4]);
+    tls_uzanti(e,5,[1,0,0,0,0]);
+    tls_uzanti(e,10,[0,4,0,29,0,23]);
+    // CertificateVerify için RSA-PSS-RSAE, ECDSA P-256 ve Ed25519.
+    tls_uzanti(e,13,[0,10,8,4,8,5,8,6,4,3,8,7]);
+    // Sertifika imzasında RSA PKCS#1 v1.5 ve daha uzun ECDSA karmaları da var.
+    tls_uzanti(e,50,[0,20,8,4,8,5,8,6,4,3,5,3,6,3,8,7,4,1,5,1,6,1]);
+    tls_uzanti(e,16,[0,9,8,104,116,116,112,47,49,46,49]);
+    değişken pay: Dizi<dtam8> = dizi_olustur(dizi_boyut(acik)+6);
+    tls_yaz(pay,dizi_boyut(acik)+4,2);
+    tls_yaz(pay,grup,2);
+    tls_vektor_yaz(pay,acik,2);
+    tls_uzanti(e,51,pay);
+    eğer dizi_boyut(cerez)>0 {
+        değişken c: Dizi<dtam8> = [];
+        tls_vektor_yaz(c,cerez,2);
+        tls_uzanti(e,44,c);
+    }
+    // PSK uzantısı her zaman son sıradadır. İstemci yalnız psk_dhe_ke ilan eder.
+    tls_uzanti(e,45,[1,1]);
+    eğer yas>=0 { tls_uzanti(e,41,tls_psk_uzanti(bilet,yas)); }
+    değişken b: Dizi<dtam8> = [3,3];
+    tls_ekle(b,r);
+    tls_vektor_yaz(b,kimlik,1);
+    tls_yaz(b,4,2);
+    tls_yaz(b,TLS_AES_128_GCM,2); tls_yaz(b,TLS_CHACHA20,2);
+    tls_yaz(b,1,1); tls_yaz(b,0,1);
+    tls_vektor_yaz(b,e,2);
+    değişken h: Dizi<dtam8> = tls_ileti(1,b);
+    eğer yas>=0 { tls_psk_imzala(h,bilet,once); }
+    ver tamam(h);
+}
+
+genel işlev tls_sunucu_merhaba(b: Dizi<dtam8>, kimlik: Dizi<dtam8>) -> sonuç<TlsMerhaba,metin> {
+    değişken o: TlsOkur = tls_okur(b,0,dizi_boyut(b));
+    eğer tls_sayi(&değişken o,2)!=771 { ver hata("TLS 1.3 desteklenmiyor"); }
+    değişken r: Dizi<dtam8> = tls_kes(&değişken o,32);
+    değişken k: Dizi<dtam8> = tls_vektor(&değişken o,1);
+    değişken takim: tam32 = tls_sayi(&değişken o,2);
+    eğer tls_sayi(&değişken o,1)!=0 { ver hata("TLS ServerHello sıkıştırma alanı"); }
+    eğer takim!=TLS_AES_128_GCM ve takim!=TLS_CHACHA20 { ver hata("TLS şifre takımı desteklenmiyor"); }
+    eğer değil tls_es(k,kimlik) { ver hata("TLS ServerHello oturum kimliği"); }
+    değişken u: Dizi<dtam8> = tls_vektor(&değişken o,2);
+    eğer değil tls_bitti(&o) { ver hata("TLS ServerHello uzunluğu"); }
+    değişken hrr: Dizi<dtam8> = [207,33,173,116,229,154,97,17,190,29,140,2,30,101,184,145,
+        194,162,17,22,122,187,140,94,7,158,9,226,200,168,51,156];
+    değişken yeniden: mantıksal = tls_es(r,hrr);
+    değişken e: TlsOkur = tls_okur(u,0,dizi_boyut(u));
+    değişken surum: mantıksal = yanlış;
+    değişken grup: tam32 = 0;
+    değişken psk: mantıksal=yanlış;
+    değişken acik: Dizi<dtam8> = [];
+    değişken cerez: Dizi<dtam8> = [];
+    iken e.gecerli ve değil tls_bitti(&e) {
+        değişken t: tam32 = tls_sayi(&değişken e,2);
+        değişken icerik: Dizi<dtam8> = tls_vektor(&değişken e,2);
+        değişken v: TlsOkur = tls_okur(icerik,0,dizi_boyut(icerik));
+        eşleş t {
+            41 => {
+                eğer yeniden veya psk veya tls_sayi(&değişken v,2)!=0 { ver hata("TLS PSK kimliği"); }
+                psk=doğru;
+            }
+            43 => {
+                eğer surum veya tls_sayi(&değişken v,2)!=772 { ver hata("TLS 1.3 desteklenmiyor"); }
+                surum=doğru;
+            }
+            51 => {
+                eğer grup!=0 { ver hata("Yinelenen TLS anahtar payı"); }
+                grup=tls_sayi(&değişken v,2);
+                eğer yeniden {
+                    eğer grup!=TLS_P256 { ver hata("HelloRetryRequest geçersiz anahtar grubu"); }
+                } değilse {
+                    acik=tls_vektor(&değişken v,2);
+                    eğer değil tls_pay_bicimi(grup,acik) { ver hata("TLS anahtar payı biçimi"); }
+                }
+            }
+            44 => {
+                eğer değil yeniden veya dizi_boyut(cerez)>0 { ver hata("Beklenmeyen TLS çerezi"); }
+                cerez=tls_vektor(&değişken v,2);
+                eğer dizi_boyut(cerez)<1 veya dizi_boyut(cerez)>1024 { ver hata("TLS çerez uzunluğu"); }
+            }
+            _ => { ver hata("Desteklenmeyen TLS ServerHello uzantısı"); }
+        }
+        eğer değil tls_bitti(&v) { ver hata("TLS ServerHello uzantı uzunluğu"); }
+    }
+    eğer değil surum { ver hata("TLS 1.3 desteklenmiyor"); }
+    eğer değil tls_bitti(&e) veya (yeniden ve grup==0 ve dizi_boyut(cerez)==0) veya (değil yeniden ve grup==0) {
+        ver hata("Eksik TLS ServerHello uzantısı");
+    }
+    ver tamam(TlsMerhaba {takim:takim,grup:grup,acik:acik,cerez:cerez,yeniden:yeniden,psk:psk});
+}
+
+genel işlev tls_sifreli_uzantilar(b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken o: TlsOkur = tls_okur(b,0,dizi_boyut(b));
+    değişken u: Dizi<dtam8> = tls_vektor(&değişken o,2);
+    eğer değil tls_bitti(&o) { ver hata("TLS EncryptedExtensions uzunluğu"); }
+    değişken e: TlsOkur = tls_okur(u,0,dizi_boyut(u));
+    değişken gorulen: tam32=0;
+    iken e.gecerli ve değil tls_bitti(&e) {
+        değişken t: tam32 = tls_sayi(&değişken e,2);
+        değişken v: Dizi<dtam8> = tls_vektor(&değişken e,2);
+        değişken bit: tam32 = 0;
+        eşleş t {
+            0 => {
+                eğer dizi_boyut(v)!=0 { ver hata("TLS SNI sunucu yanıtı"); }
+                bit=1;
+            }
+            10 => {
+                değişken g: TlsOkur = tls_okur(v,0,dizi_boyut(v));
+                değişken n: tam32 = tls_sayi(&değişken g,2);
+                eğer n<2 veya n%2!=0 veya n!=g.son-g.p { ver hata("TLS supported_groups biçimi"); }
+                bit=2;
+            }
+            16 => {
+                eğer değil tls_es(v,[0,9,8,104,116,116,112,47,49,46,49]) { ver hata("TLS ALPN http/1.1 değil"); }
+                bit=4;
+            }
+            _ => { ver hata("Beklenmeyen TLS EncryptedExtensions uzantısı"); }
+        }
+        eğer (gorulen&bit)!=0 { ver hata("Yinelenen TLS EncryptedExtensions uzantısı"); }
+        gorulen=gorulen|bit;
+    }
+    eğer değil tls_bitti(&e) { ver hata("TLS EncryptedExtensions biçimi"); }
+    ver tamam((gorulen&4)!=0);
+}
+
+genel yapı TlsSertifikalar {
+    genel zincir: Dizi<X509Sertifika>;
+    genel ocsp: Dizi<OcspRapor>;
+}
+işlev tls_sertifika_ocsp(b: Dizi<dtam8>) -> sonuç<OcspRapor,metin> {
+    değişken e: TlsOkur=tls_okur(b,0,dizi_boyut(b));
+    eğer tls_sayi(&değişken e,2)!=5 { ver hata("Beklenmeyen TLS CertificateEntry uzantısı"); }
+    değişken status: Dizi<dtam8> = tls_vektor(&değişken e,2);
+    eğer değil tls_bitti(&e) { ver hata("TLS OCSP uzantısı yinelendi veya kesik"); }
+    değişken o: TlsOkur=tls_okur(status,0,dizi_boyut(status));
+    eğer tls_sayi(&değişken o,1)!=1 { ver hata("TLS OCSP yanıt türü"); }
+    değişken veri: Dizi<dtam8> = tls_vektor(&değişken o,3);
+    eğer değil tls_bitti(&o) { ver hata("TLS OCSP yanıt uzunluğu"); }
+    ver ocsp_oku(veri);
+}
+genel işlev tls_sertifika_ucusu(b: Dizi<dtam8>) -> sonuç<TlsSertifikalar,metin> {
+    değişken o: TlsOkur = tls_okur(b,0,dizi_boyut(b));
+    eğer tls_sayi(&değişken o,1)!=0 { ver hata("TLS sunucu sertifika bağlamı boş olmalı"); }
+    değişken liste: Dizi<dtam8> = tls_vektor(&değişken o,3);
+    eğer değil tls_bitti(&o) veya dizi_boyut(liste)<1 { ver hata("TLS sertifika listesi uzunluğu"); }
+    değişken c: TlsOkur=tls_okur(liste,0,dizi_boyut(liste));
+    değişken z: Dizi<X509Sertifika> = [];
+    değişken raporlar: Dizi<OcspRapor> = [];
+    iken c.gecerli ve değil tls_bitti(&c) {
+        değişken n: tam32 = tls_sayi(&değişken c,3);
+        eğer n<1 veya n>65536 veya dizi_boyut(z)>=8 { ver hata("TLS sertifika zinciri sınırı"); }
+        değişken sert: Dizi<dtam8> = tls_kes(&değişken c,n);
+        değişken ext: Dizi<dtam8> = tls_vektor(&değişken c,2);
+        eğer değil c.gecerli { ver hata("TLS CertificateEntry uzantı uzunluğu"); }
+        eğer dizi_boyut(ext)>0 {
+            eşleş tls_sertifika_ocsp(ext) {
+                hata(e) => { ver hata(e); }
+                tamam(v) => { dizi_ekle(raporlar,v); }
+            }
+        }
+        eşleş x509_ayristir(sert) { hata(e) => { ver hata(e); } tamam(s) => { dizi_ekle(z,s); } }
+    }
+    eğer değil tls_bitti(&c) { ver hata("TLS sertifika iletisi kesik"); }
+    ver tamam(TlsSertifikalar {zincir:z,ocsp:raporlar});
+}
+
+genel işlev tls_sertifika_listesi(b: Dizi<dtam8>) -> sonuç<Dizi<X509Sertifika>,metin> {
+    eşleş tls_sertifika_ucusu(b) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(v.zincir); } }
+}
+
+genel işlev tls_certificate_verify(b: Dizi<dtam8>, s: &X509Sertifika,
+                                     ozet: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken o: TlsOkur = tls_okur(b,0,dizi_boyut(b));
+    değişken sema: tam32 = tls_sayi(&değişken o,2);
+    değişken imza: Dizi<dtam8> = tls_vektor(&değişken o,2);
+    eğer değil tls_bitti(&o) { ver yanlış; }
+    değişken m: Dizi<dtam8> = dizi_olustur(130);
+    değişken i: tam32=0;
+    iken i<64 { dizi_ekle(m,32 olarak dtam8); i=i+1; }
+    tls_ekle(m,tls_metin("TLS 1.3, server CertificateVerify"));
+    dizi_ekle(m,0 olarak dtam8);
+    tls_ekle(m,tls_acik(ozet));
+    ver x509_tls_imzasi(s,sema,x509_gizli(m,0,dizi_boyut(m)),imza);
+}
+
+genel işlev tls_ozet(b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam8>> {
+    ver kripto_sha256(x509_gizli(b,0,dizi_boyut(b)));
+}
+
+genel işlev tls_sifir(n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken a: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(a,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    ver a;
+}
+
+genel işlev tls_hkdf_cikar(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>)
+                           -> Dizi<sabitsüre<dtam8>> {
+    ver hkdf_sha256_cikar(hmac_sha256,a,b);
+}
+
+genel işlev tls_etiketle(sir: Dizi<sabitsüre<dtam8>>, etiket: metin,
+                         baglam: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken ad: Dizi<dtam8> = tls_metin(metin_birlestir("tls13 ",etiket));
+    değişken info: Dizi<dtam8> = [];
+    tls_yaz(info,n,2);
+    tls_vektor_yaz(info,ad,1);
+    tls_vektor_yaz(info,tls_acik(baglam),1);
+    eşleş hkdf_sha256_genislet(hmac_sha256,sir,x509_gizli(info,0,dizi_boyut(info)),n) {
+        hata(e) => { ver dizi_olustur(0); }
+        tamam(b) => { ver b; }
+    }
+}
+
+genel işlev tls_taban_psk(dh: Dizi<sabitsüre<dtam8>>,psk: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken bos: Dizi<dtam8> = [];
+    değişken sifir: Dizi<sabitsüre<dtam8>> = tls_sifir(32);
+    değişken erken: Dizi<sabitsüre<dtam8>> = tls_hkdf_cikar(sifir,psk);
+    değişken turemis: Dizi<sabitsüre<dtam8>> = tls_etiketle(erken,"derived",tls_ozet(bos),32);
+    değişken ana: Dizi<sabitsüre<dtam8>> = tls_hkdf_cikar(turemis,dh);
+    tls_sil(erken); tls_sil(turemis);
+    ver ana;
+}
+
+genel işlev tls_taban_sir(dh: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    ver tls_taban_psk(dh,tls_sifir(32));
+}
+
+genel işlev tls_ana_sir(el: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken bos: Dizi<dtam8> = [];
+    değişken d: Dizi<sabitsüre<dtam8>> = tls_etiketle(el,"derived",tls_ozet(bos),32);
+    değişken s: Dizi<sabitsüre<dtam8>> = tls_hkdf_cikar(d,tls_sifir(32));
+    tls_sil(d);
+    ver s;
+}
+
+genel işlev tls_finished(s: Dizi<sabitsüre<dtam8>>, ozet: Dizi<sabitsüre<dtam8>>)
+                         -> Dizi<sabitsüre<dtam8>> {
+    değişken bos: Dizi<sabitsüre<dtam8>> = [];
+    değişken k: Dizi<sabitsüre<dtam8>> = tls_etiketle(s,"finished",bos,32);
+    değişken r: Dizi<sabitsüre<dtam8>> = tls_hkdf_cikar(k,ozet);
+    tls_sil(k);
+    ver r;
+}
+
+genel işlev tls_finished_es(b: Dizi<dtam8>, beklenen: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer dizi_boyut(b)!=32 veya dizi_boyut(beklenen)!=32 { ver yanlış; }
+    değişken fark: sabitsüre<dtam8> = sabitsüre_olustur(0 olarak dtam8);
+    değişken i: tam32=0;
+    iken i<32 { fark=fark|(sabitsüre_olustur(b[i])^beklenen[i]); i=i+1; }
+    ver ifşa(fark)==0;
+}

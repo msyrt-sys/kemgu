@@ -1,0 +1,32 @@
+kullan drivers::ag::tls_istemci::{ KtlsOturum,KtlsTasiyici,ktls_tasiyicili,ktls_ac,ktls_oku,ktls_yaz,ktls_kapat,
+    KtlsBiletDeposu,ktls_bilet_deposu,ktls_bilet_birak,ktls_depolu_ac,ktls_depolu_kapat };
+kullan drivers::zaman::rtc::{ RtcAn };
+kullan drivers::zaman::takvim::{ takvim_unix };
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };
+
+işlev ktls_x86_tik(fd: tam64) -> tam64 { ver sis_tik(); }
+işlev ktls_x86_bekle(fd: tam64,ms: tam64) -> tam64 { ver sis_soket_secenek(fd,4,ms); }
+işlev ktls_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    eğer rastgele_x86_kaynak()==0 { ver hata("TLS donanım rastgelelik kaynağı gerekli"); }
+    ver rastgele_x86_tohum();
+}
+çıplak işlev ktls_x86_birak(p: tam64) -> tam64 { free(p olarak *tam8); ver 0; }
+çıplak işlev ktls_x86_bolge() -> tam64 { ver kdl_global_bolge_al() olarak tam64; }
+çıplak işlev ktls_x86_kopyala(dst: tam64,src: tam64,n: tam64) -> tam64 {
+    memcpy(dst olarak *tam8,src olarak *tam8,n);
+    ver n;
+}
+işlev ktls_bos() -> KtlsOturum {
+    değişken t: KtlsTasiyici=KtlsTasiyici {oku:sis_al,yaz:kag_hepsini_yaz,bekle:ktls_x86_bekle,
+        kapat:sis_kapat,tik:ktls_x86_tik,tohumla:ktls_x86_tohum,ayir:kag_ayir,birak:ktls_x86_birak,
+        bolge:ktls_x86_bolge,kopyala:ktls_x86_kopyala};
+    ver ktls_tasiyicili(t);
+}
+
+işlev ktls_rtc(p: tam64) -> tam64 {
+    eğer sis_saat(p)<0 { ver -1; }
+    değişken a: RtcAn=RtcAn {yil:sis_alan(p,0) olarak tam32,ay:sis_alan(p,1) olarak tam32,
+        gun:sis_alan(p,2) olarak tam32,saat:sis_alan(p,3) olarak tam32,
+        dakika:sis_alan(p,4) olarak tam32,saniye:sis_alan(p,5) olarak tam32};
+    ver takvim_unix(a);
+}

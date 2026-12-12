@@ -1,0 +1,49 @@
+// ARM kâhini üretim TLS ve HTTP taşıyıcısına 8 MiB gövde tamponu verir.
+kullan drivers::kripto::x509::{ x509_ayristir };
+
+işlev tls_arm_olc(a: &değişken ArmAg,port: tam32,takim: tam32,guven: Dizi<X509Sertifika>,alan: tam64) -> tam32 {
+    değişken istek: metin=http_indirme_istegi("/veri","dalga39.test",0);
+    değişken r: ArmAgAkis=arm_ag_akis(doğru,istek,alan,8388608);
+    tls_olcum_baslat(arm_ag_sayac());
+    // QEMU guestfwd için ayrılan 10.0.2.100 adresi.
+    değişken bilet: KtlsBiletDeposu=ktls_bilet_deposu();
+    eşleş atls_http(a,ag_ip_oku("10.0.2.100"),port,"dalga39.test",guven,yanlış,&değişken r,&değişken bilet) {
+        hata(e)=>{ uart_satir(e); ver 2; }
+        tamam(v)=>{}
+    }
+    ktls_bilet_birak(&değişken bilet);
+    uart_satir(tls_olcum_rapor(arm_ag_sayac()));
+    eğer r.baslik.kod!=200 veya r.alinan!=8388608 { ver 8; }
+    değişken i: tam32=0;
+    iken i<8388608 {
+        eğer (vblk_o8(alan+(i olarak tam64)) olarak tam32)!=arm_ag_bayt(i) { ver 9; }
+        i=i+1;
+    }
+    uart_satir(metin_birlestir("HTTPS ARM OK ",tam_metin(takim olarak tam64)));
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken sonuc: tam32=10;
+    uart_satir(metin_birlestir("TLS_SAYAÇ_HZ ",tam_metin(kz_cntfrq())));
+    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    eğer a.taban!=0 ve arm_ag_kira(&değişken a) {
+        eşleş x509_ayristir([@KOK_DER@]) {
+            hata(e)=>{ uart_satir(e); }
+            tamam(kok)=>{
+                değişken guven: Dizi<X509Sertifika> = [];
+                dizi_ekle(guven,kok);
+                değişken alan: tam64=atls_ayir(8388608);
+                sonuc=4;
+                eğer alan!=0 {
+                    sonuc=tls_arm_olc(&değişken a,443,4865,guven,alan);
+                    eğer sonuc==0 { sonuc=tls_arm_olc(&değişken a,444,4867,guven,alan); }
+                    atls_birak(alan);
+                }
+            }
+        }
+    }
+    uart_satir(metin_birlestir("HTTPS ARM ÇIKIŞ ",tam_metin(sonuc olarak tam64)));
+    kem_qemu_cik(sonuc);
+    ver sonuc;
+}

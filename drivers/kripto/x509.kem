@@ -1,0 +1,337 @@
+// RFC 5280: TLS için X.509 v3 sertifikalarının sınırlı DER ayrıştırması.
+kullan drivers::kripto::der::{ DerOge, DerImlec, der_al, der_dogrula, der_imlec, der_bitti, der_bak,
+    der_ilerle, der_bekle, der_icerik, der_icerik_es, der_kucuk_tamsayi };
+
+genel sabit X509_RSA: tam32 = 1;
+genel sabit X509_P256: tam32 = 2;
+genel sabit X509_ED25519: tam32 = 3;
+genel sabit X509_RSA_SHA256: tam32 = 4;
+genel sabit X509_RSA_SHA384: tam32 = 5;
+genel sabit X509_RSA_SHA512: tam32 = 6;
+genel sabit X509_ECDSA_SHA256: tam32 = 7;
+genel sabit X509_ECDSA_SHA384: tam32 = 8;
+genel sabit X509_ECDSA_SHA512: tam32 = 9;
+
+genel yapı X509Sertifika {
+    genel der: Dizi<dtam8>;
+    genel tbs: DerOge;
+    genel konu: DerOge;
+    genel yayinci: DerOge;
+    genel ilk: tam64;
+    genel son: tam64;
+    genel anahtar_turu: tam32;
+    genel anahtar: Dizi<dtam8>;
+    genel rsa_us: Dizi<dtam8>;
+    genel imza_turu: tam32;
+    genel imza: Dizi<dtam8>;
+    genel san: Dizi<metin>;
+    genel ca: mantıksal;
+    genel yol_siniri: tam32;
+    genel kullanim: tam32;
+    genel sunucu_kullanimi: mantıksal;
+    genel bilinmeyen_kritik: mantıksal;
+}
+
+genel işlev x509_aralik_es(a: Dizi<dtam8>, x: DerOge, b: Dizi<dtam8>, y: DerOge) -> mantıksal {
+    eğer x.sinif<0 veya y.sinif<0 veya x.son-x.bas!=y.son-y.bas { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<x.son-x.bas {
+        eğer a[x.bas+i]!=b[y.bas+i] { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev x509_zaman_sayisi(b: Dizi<dtam8>, p: tam32, n: tam32) -> tam32 {
+    değişken sayi: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken rakam: tam32 = (b[p+i] olarak tam32)-48;
+        eğer rakam<0 veya rakam>9 { ver -1; }
+        sayi=10*sayi+rakam;
+        i=i+1;
+    }
+    ver sayi;
+}
+
+işlev x509_tarih(b: Dizi<dtam8>, x: DerOge) -> sonuç<tam64,metin> {
+    değişken n: tam32 = x.son-x.veri;
+    eğer x.sinif!=0 veya x.bilesik veya değil ((x.tur==23 ve n==13) veya (x.tur==24 ve n==15)) {
+        ver hata("Sertifika zamanı biçimi");
+    }
+    eğer b[x.son-1]!=90 { ver hata("Sertifika zamanı UTC olmalı"); }
+    değişken yil_boy: tam32 = n-11;
+    değişken yil: tam32 = x509_zaman_sayisi(b,x.veri,yil_boy);
+    değişken p: tam32 = x.veri+yil_boy;
+    değişken ay: tam32 = x509_zaman_sayisi(b,p,2);
+    değişken gun: tam32 = x509_zaman_sayisi(b,p+2,2);
+    değişken saat: tam32 = x509_zaman_sayisi(b,p+4,2);
+    değişken dakika: tam32 = x509_zaman_sayisi(b,p+6,2);
+    değişken saniye: tam32 = x509_zaman_sayisi(b,p+8,2);
+    eğer yil<0 veya ay<1 veya ay>12 veya gun<1 veya saat<0 veya saat>23 veya
+        dakika<0 veya dakika>59 veya saniye<0 veya saniye>59 {
+        ver hata("Sertifika zamanı aralığı");
+    }
+    eğer n==13 {
+        eğer yil>=50 { yil=yil+1900; } değilse { yil=yil+2000; }
+    } değilse eğer yil<2050 { ver hata("2050 öncesinde UTCTime gerekli"); }
+    değişken ay_boyu: Dizi<tam32> = [31,28,31,30,31,30,31,31,30,31,30,31];
+    değişken artik: mantıksal = yil%4==0 ve (yil%100!=0 veya yil%400==0);
+    eğer artik { ay_boyu[1]=29; }
+    eğer gun>ay_boyu[ay-1] { ver hata("Sertifika günü aralığı"); }
+    değişken once: tam32 = yil-1;
+    // 1969 sonunda 477 artık gün var.
+    değişken gunler: tam32 = (yil-1970)*365 + once/4-once/100+once/400-477 + gun-1;
+    değişken i: tam32 = 0;
+    iken i<ay-1 { gunler=gunler+ay_boyu[i]; i=i+1; }
+    ver tamam((gunler olarak tam64)*86400+(saat*3600+dakika*60+saniye) olarak tam64);
+}
+
+işlev x509_algoritma_kodu(b: Dizi<dtam8>, oid: DerOge) -> tam32 {
+    eğer der_icerik_es(b,oid,[43,101,112]) { ver X509_ED25519; }
+    eğer der_icerik_es(b,oid,[42,134,72,206,61,2,1]) { ver X509_P256; }
+    eğer oid.son-oid.veri==9 {
+        değişken o: Dizi<dtam8> = [42,134,72,134,247,13,1,1,1];
+        değişken son: tam32 = b[oid.son-1] olarak tam32;
+        o[8]=son olarak dtam8;
+        eğer der_icerik_es(b,oid,o) {
+            eşleş son {
+                1 => { ver X509_RSA; }
+                11 => { ver X509_RSA_SHA256; }
+                12 => { ver X509_RSA_SHA384; }
+                13 => { ver X509_RSA_SHA512; }
+                _ => {}
+            }
+        }
+    }
+    eğer oid.son-oid.veri==8 {
+        değişken o: Dizi<dtam8> = [42,134,72,206,61,4,3,2];
+        değişken son: tam32 = b[oid.son-1] olarak tam32;
+        o[7]=son olarak dtam8;
+        eğer der_icerik_es(b,oid,o) ve son>=2 ve son<=4 { ver X509_ECDSA_SHA256+son-2; }
+    }
+    ver 0;
+}
+
+işlev x509_algoritma(b: Dizi<dtam8>, oge: DerOge, anahtar: mantıksal) -> tam32 {
+    değişken c: DerImlec = der_imlec(b,oge);
+    değişken oid: DerOge = der_bekle(&değişken c,0,6,yanlış);
+    değişken tur: tam32 = x509_algoritma_kodu(b,oid);
+    eğer tur==0 veya (anahtar ve tur>X509_ED25519) veya
+        (değil anahtar ve (tur==X509_RSA veya tur==X509_P256)) { ver 0; }
+    eğer tur==X509_P256 {
+        değişken egri: DerOge = der_bekle(&değişken c,0,6,yanlış);
+        eğer değil der_icerik_es(b,egri,[42,134,72,206,61,3,1,7]) { ver 0; }
+    } değilse eğer tur==X509_RSA veya (tur>=X509_RSA_SHA256 ve tur<=X509_RSA_SHA512) {
+        değişken parametre: DerOge = der_bekle(&değişken c,0,5,yanlış);
+    }
+    eğer değil der_bitti(&c) { ver 0; }
+    ver tur;
+}
+
+işlev x509_isaretsiz(b: Dizi<dtam8>, x: DerOge) -> Dizi<dtam8> {
+    eğer x.sinif!=0 veya x.tur!=2 veya x.son<=x.veri veya (b[x.veri]&128)!=0 { ver dizi_olustur(0); }
+    değişken p: tam32 = x.veri;
+    eğer b[p]==0 { p=p+1; }
+    ver der_icerik(b,p,x.son);
+}
+
+işlev x509_anahtar_oku(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken c: DerImlec = der_imlec(b,oge);
+    değişken alg: DerOge = der_bekle(&değişken c,0,16,doğru);
+    değişken anahtar: DerOge = der_bekle(&değişken c,0,3,yanlış);
+    eğer değil der_bitti(&c) veya anahtar.son-anahtar.veri<2 veya b[anahtar.veri]!=0 { ver yanlış; }
+    s.anahtar_turu=x509_algoritma(b,alg,doğru);
+    değişken bas: tam32 = anahtar.veri+1;
+    değişken boy: tam32 = anahtar.son-bas;
+    eşleş s.anahtar_turu {
+        1 => {
+            değişken d: DerOge = der_al(b,bas,anahtar.son);
+            eğer d.sinif!=0 veya d.tur!=16 veya d.son!=anahtar.son { ver yanlış; }
+            değişken rc: DerImlec = der_imlec(b,d);
+            değişken n: DerOge = der_bekle(&değişken rc,0,2,yanlış);
+            değişken e: DerOge = der_bekle(&değişken rc,0,2,yanlış);
+            eğer değil der_bitti(&rc) { ver yanlış; }
+            s.anahtar=x509_isaretsiz(b,n);
+            s.rsa_us=x509_isaretsiz(b,e);
+            ver dizi_boyut(s.anahtar)>0 ve dizi_boyut(s.rsa_us)>0;
+        }
+        2 => { eğer boy!=65 veya b[bas]!=4 { ver yanlış; } }
+        3 => { eğer boy!=32 { ver yanlış; } }
+        _ => { ver yanlış; }
+    }
+    s.anahtar=der_icerik(b,bas,anahtar.son);
+    ver doğru;
+}
+
+işlev x509_san_oku(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken c: DerImlec = der_imlec(b,oge);
+    eğer der_bitti(&c) { ver yanlış; }
+    iken c.gecerli ve değil der_bitti(&c) {
+        değişken ad: DerOge = der_ilerle(&değişken c);
+        eğer ad.sinif!=2 veya ad.tur>8 { ver yanlış; }
+        eğer ad.tur==2 {
+            değişken n: tam32 = ad.son-ad.veri;
+            eğer ad.bilesik veya n==0 veya n>254 veya dizi_boyut(s.san)>=128 { ver yanlış; }
+            değişken ad_metin: metin = "";
+            değişken p: tam32 = ad.veri;
+            iken p<ad.son {
+                değişken bayt: tam32 = b[p] olarak tam32;
+                eğer bayt<=32 veya bayt>=127 { ver yanlış; }
+                ad_metin=metin_birlestir(ad_metin,kod_metin(bayt));
+                p=p+1;
+            }
+            dizi_ekle(s.san,ad_metin);
+        }
+    }
+    ver der_bitti(&c);
+}
+
+işlev x509_temel(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken c: DerImlec = der_imlec(b,oge);
+    değişken x: DerOge = der_bak(&c);
+    eğer x.sinif==0 ve x.tur==1 {
+        x=der_bekle(&değişken c,0,1,yanlış);
+        eğer x.sinif<0 veya b[x.veri]!=255 { ver yanlış; }
+        s.ca=doğru;
+    }
+    eğer değil der_bitti(&c) {
+        x=der_bekle(&değişken c,0,2,yanlış);
+        s.yol_siniri=der_kucuk_tamsayi(b,x);
+        eğer değil s.ca veya s.yol_siniri<0 { ver yanlış; }
+    }
+    ver der_bitti(&c);
+}
+
+işlev x509_eku(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken c: DerImlec = der_imlec(b,oge);
+    eğer der_bitti(&c) { ver yanlış; }
+    s.sunucu_kullanimi=yanlış;
+    iken c.gecerli ve değil der_bitti(&c) {
+        değişken x: DerOge = der_bekle(&değişken c,0,6,yanlış);
+        eğer der_icerik_es(b,x,[43,6,1,5,5,7,3,1]) veya der_icerik_es(b,x,[85,29,37,0]) {
+            s.sunucu_kullanimi=doğru;
+        }
+    }
+    ver der_bitti(&c);
+}
+
+işlev x509_uzanti(s: &değişken X509Sertifika, oid: DerOge, deger: DerOge, kritik: mantıksal) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken tur: tam32 = 0;
+    eğer der_icerik_es(b,oid,[85,29,17]) { tur=1; }
+    değilse eğer der_icerik_es(b,oid,[85,29,19]) { tur=2; }
+    değilse eğer der_icerik_es(b,oid,[85,29,15]) { tur=3; }
+    değilse eğer der_icerik_es(b,oid,[85,29,37]) { tur=4; }
+    eğer tur==0 {
+        eğer kritik { s.bilinmeyen_kritik=doğru; }
+        ver doğru;
+    }
+    değişken c: DerImlec = DerImlec {bayt:b,konum:deger.veri,son:deger.son,gecerli:doğru};
+    eğer tur==3 {
+        değişken oge: DerOge = der_bekle(&değişken c,0,3,yanlış);
+        eğer değil der_bitti(&c) veya oge.son-oge.veri<2 veya oge.son-oge.veri>3 { ver yanlış; }
+        s.kullanim=b[oge.veri+1] olarak tam32;
+        eğer oge.son-oge.veri==3 { s.kullanim=s.kullanim|((b[oge.veri+2] olarak tam32)<<8); }
+        ver s.kullanim!=0;
+    }
+    değişken oge: DerOge = der_bekle(&değişken c,0,16,doğru);
+    eğer değil der_bitti(&c) { ver yanlış; }
+    eşleş tur {
+        1 => { ver x509_san_oku(s,oge); }
+        2 => { ver x509_temel(s,oge); }
+        _ => { ver x509_eku(s,oge); }
+    }
+}
+
+işlev x509_uzantilari_oku(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken ust: DerImlec = der_imlec(b,oge);
+    değişken dizi: DerOge = der_bekle(&değişken ust,0,16,doğru);
+    eğer değil der_bitti(&ust) { ver yanlış; }
+    değişken c: DerImlec = der_imlec(b,dizi);
+    değişken gorulen: Dizi<DerOge> = [];
+    eğer der_bitti(&c) { ver yanlış; }
+    iken c.gecerli ve değil der_bitti(&c) {
+        eğer dizi_boyut(gorulen)>=32 { ver yanlış; }
+        değişken ext: DerOge = der_bekle(&değişken c,0,16,doğru);
+        değişken e: DerImlec = der_imlec(b,ext);
+        değişken oid: DerOge = der_bekle(&değişken e,0,6,yanlış);
+        için once: gorulen { eğer x509_aralik_es(b,oid,b,once) { ver yanlış; } }
+        dizi_ekle(gorulen,oid);
+        değişken kritik: mantıksal = yanlış;
+        değişken bayrak: DerOge = der_bak(&e);
+        eğer bayrak.sinif==0 ve bayrak.tur==1 {
+            bayrak=der_bekle(&değişken e,0,1,yanlış);
+            eğer bayrak.sinif<0 veya b[bayrak.veri]!=255 { ver yanlış; }
+            kritik=doğru;
+        }
+        değişken deger: DerOge = der_bekle(&değişken e,0,4,yanlış);
+        eğer değil der_bitti(&e) veya değil x509_uzanti(s,oid,deger,kritik) { ver yanlış; }
+    }
+    ver der_bitti(&c);
+}
+
+işlev x509_tbs_oku(b: Dizi<dtam8>, tbs: DerOge, alg: DerOge, imza: DerOge)
+                    -> sonuç<X509Sertifika,metin> {
+    değişken c: DerImlec = der_imlec(b,tbs);
+    değişken surum: tam32 = 0;
+    değişken x: DerOge = der_bak(&c);
+    eğer x.sinif==2 ve x.tur==0 {
+        x=der_bekle(&değişken c,2,0,doğru);
+        değişken v: DerImlec = der_imlec(b,x);
+        değişken a: DerOge = der_bekle(&değişken v,0,2,yanlış);
+        surum=der_kucuk_tamsayi(b,a);
+        eğer değil der_bitti(&v) veya surum<1 veya surum>2 { ver hata("X.509 sürüm alanı"); }
+    }
+    değişken seri: DerOge = der_bekle(&değişken c,0,2,yanlış);
+    eğer seri.sinif<0 veya seri.son-seri.veri>21 { ver hata("X.509 seri numarası"); }
+    değişken ic_alg: DerOge = der_bekle(&değişken c,0,16,doğru);
+    eğer değil x509_aralik_es(b,ic_alg,b,alg) { ver hata("X.509 imza algoritmaları eşleşmiyor"); }
+    değişken yayinci: DerOge = der_bekle(&değişken c,0,16,doğru);
+    değişken sure: DerOge = der_bekle(&değişken c,0,16,doğru);
+    değişken konu: DerOge = der_bekle(&değişken c,0,16,doğru);
+    değişken spki: DerOge = der_bekle(&değişken c,0,16,doğru);
+    eğer değil c.gecerli veya yayinci.veri==yayinci.son { ver hata("X.509 TBSCertificate alanları"); }
+    değişken an: DerImlec = der_imlec(b,sure);
+    değişken ilk: tam64 = 0;
+    değişken son: tam64 = 0;
+    eşleş x509_tarih(b,der_ilerle(&değişken an)) { hata(e) => { ver hata(e); } tamam(t) => { ilk=t; } }
+    eşleş x509_tarih(b,der_ilerle(&değişken an)) { hata(e) => { ver hata(e); } tamam(t) => { son=t; } }
+    eğer değil der_bitti(&an) veya ilk>son { ver hata("Sertifika geçerlilik aralığı"); }
+    değişken s: X509Sertifika = X509Sertifika {der:b,tbs:tbs,konu:konu,yayinci:yayinci,
+        ilk:ilk,son:son,anahtar_turu:0,anahtar:[],rsa_us:[],imza_turu:x509_algoritma(b,alg,yanlış),
+        imza:der_icerik(b,imza.veri+1,imza.son),san:[],ca:yanlış,yol_siniri:-1,kullanim:-1,
+        sunucu_kullanimi:doğru,bilinmeyen_kritik:yanlış};
+    eğer değil x509_anahtar_oku(&değişken s,spki) { ver hata("X.509 açık anahtar biçimi veya algoritması"); }
+    eğer değil der_bitti(&c) {
+        // TLS profili benzersiz kimlik alanlarını kullanmaz.
+        değişken ext: DerOge = der_bekle(&değişken c,2,3,doğru);
+        eğer surum!=2 veya değil der_bitti(&c) veya değil x509_uzantilari_oku(&değişken s,ext) {
+            ver hata("X.509 v3 uzantı biçimi");
+        }
+    }
+    ver tamam(s);
+}
+
+genel işlev x509_ayristir(b: Dizi<dtam8>) -> sonuç<X509Sertifika,metin> {
+    eğer dizi_boyut(b)>65536 { ver hata("X.509 sertifika uzunluğu"); }
+    eşleş der_dogrula(b) {
+        hata(e) => { ver hata(e); }
+        tamam(kok) => {
+            eğer kok.sinif!=0 veya kok.tur!=16 { ver hata("X.509 sertifika dizisi"); }
+            değişken c: DerImlec = der_imlec(b,kok);
+            değişken tbs: DerOge = der_bekle(&değişken c,0,16,doğru);
+            değişken alg: DerOge = der_bekle(&değişken c,0,16,doğru);
+            değişken imza: DerOge = der_bekle(&değişken c,0,3,yanlış);
+            eğer değil der_bitti(&c) veya imza.son-imza.veri<2 veya b[imza.veri]!=0 {
+                ver hata("X.509 imza biçimi");
+            }
+            ver x509_tbs_oku(b,tbs,alg,imza);
+        }
+    }
+}

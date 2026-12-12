@@ -65,15 +65,27 @@ def kos(w, derleyici, sabotaj, p256=False):
             }
             tasima = arm_tasima(3)
             if sabotaj:
-                once = 'ssh_metin("ssh-userauth")'
+                if p256:
+                    once = "eğer y.konum==dizi_boyut(gercek_imza) { gecerli=p256_dogrula("
+                    sonra = "o[0]=o[0]^sabitsüre_olustur(1 olarak dtam8);\n        " + once
+                else:
+                    once = 'ssh_metin("ssh-userauth")'
+                    sonra = 'ssh_metin("ssh-uyumsuz")'
                 assert tasima.count(once) == 1
-                tasima = tasima.replace(once, 'ssh_metin("ssh-uyumsuz")')
+                tasima = tasima.replace(once, sonra)
             konuk = Path(__file__).with_name('dalga37_arm_konuk.kem.in').read_text(encoding='utf-8')
             for ad, deger in sabitler.items():
                 konuk = konuk.replace(f'@{ad}@', deger)
             kaynak = dizin / 'ssh_arm.kem'
+            if p256:
+                konuk = konuk.replace('"10.0.2.2"', '"10.0.2.100"')
             kaynak.write_text(tasima + '\n' + konuk, encoding='utf-8')
             argv = qemu_argv(dizin, derleyici, kaynak)
+            if p256:
+                ag = "user,id=n0,restrict=on," + ",".join(
+                    f"guestfwd=tcp:10.0.2.100:{p}-cmd:nc -N 127.0.0.1 {p}"
+                    for p in (s.getsockname()[1], port))
+                argv[argv.index("user,id=n0")] = ag
             es = havuz.submit(sunucu, s, host, False, False)
             try:
                 surec = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
