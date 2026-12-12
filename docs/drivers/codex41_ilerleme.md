@@ -30,3 +30,7 @@
 - `make -f tests/drivers/Makefile.drivers dalga41-kalici` C ve öz derleyiciyle boş NVMe ve AHCI disklerine kurulum yaptı. USB çıkarıldıktan sonra `/ev` içinde yazılan dosya S5 ile kapatılıp açılan konukta aynı baytları verdi.
 - Dört hücrede konuk ve bağımsız FAT okuyucusu SHA-256 değerini `2ed8d234e67e6a713370d5782aa0e65f02d65ccc549758e8f12e0810301d4297` olarak ölçtü. Ana/yedek FAT ve FSInfo eşleşti, sekiz `fsck.fat -n` denetimi temiz çıktı.
 - Veriye bir bayt ekleyen C mutasyonu konuk özetinde `659d74ea84d2a670bbf9a77fec8fd065c2b84ee8ae6a04ff06e12a85a2e88ab5` ile yakalandı. Günlükler `build/dalga41/kalici.log` ve `build/dalga41/mut5-c.log` altında.
+
+## Ara tam takım 5
+
+`make -k -j10 --output-sync=target test_tumu_hizli` temiz `fe2b87a4` üzerinde yerel makine ve yapılandırılmış ağ koşucusuyla tamamlandı. Duvar süresi 20 dk 32 sn, birleşik çıkış 0. Zaman raporu 263 ölçülen kapı bildirdi. Yerel disk denetiminde geçici dizin kalmadı. En uzun ölçüm düzenleyici kapısında 12 dk 17 sn sürdü ve süre bütçesi uyarısı verdi. Günlük `build/dalga41/ara5.log`, rapor `build/dalga41/ara5.rapor.txt` altında.
