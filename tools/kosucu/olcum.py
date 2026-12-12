@@ -13,7 +13,7 @@ from time import monotonic
 
 from bellek import tablo_oku
 from kabul import kapasite, havuz_ortami
-from kaynak import konak, saglik, sagligi_yaz, yerel_is_sayisi
+from kaynak import QEMU_YOK, konak, saglik, sagligi_yaz, yerel_is_sayisi
 
 
 def make_is_sayisi(makeflags):
@@ -118,7 +118,9 @@ def main():
             sagligi_yaz(a.cikti / "saglik.json", "yerel", bilgi)
             gereken = max(tablo_oku().values())
             tavan = kapasite(bilgi["kullanilabilir_mib"], is_sayisi)
-            if tavan < gereken:
+            # QEMU yoksa konuk açılmaz; konuk havuzu denetimi anlamsızdır.
+            qemu_var = bilgi["araclar"].get("qemu-system-x86_64") != QEMU_YOK
+            if qemu_var and tavan < gereken:
                 raise ValueError(f"konuk havuzu {tavan} MiB, en büyük kapı {gereken} MiB gerektiriyor")
     except (OSError, ValueError) as hata:
         p.exit(2, f"Yerel takım sağlık denetimi: {hata}\n")

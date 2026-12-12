@@ -79,6 +79,9 @@ def yerel_is_sayisi(istenen, kok):
     return isler
 
 
+QEMU_YOK = "yok"
+
+
 def arac_surumu(ad):
     try:
         r = subprocess.run([ad, "--version"], check=True, capture_output=True, text=True, timeout=5)
@@ -120,7 +123,16 @@ def saglik(dizin, *, uzak=False, arm_tcg=False, tcg=False):
     adlar = ["make", *LLVM_ARACLARI, "qemu-system-x86_64"]
     if not uzak or arm_tcg:
         adlar.append("qemu-system-aarch64")
-    araclar = {ad: arac_surumu(ad) for ad in adlar}
+    araclar = {}
+    for ad in adlar:
+        try:
+            araclar[ad] = arac_surumu(ad)
+        except ValueError:
+            # Yerel takımda QEMU isteğe bağlıdır: QEMU kapıları aracı bulamayınca kendilerini
+            # bildirerek atlar (CI'da QEMU yok). Koşucu QEMU kapıları için vardır, orada zorunlu.
+            if uzak or not ad.startswith("qemu-system-"):
+                raise
+            araclar[ad] = QEMU_YOK
     kvm = kvm_durumu()
     disk = shutil.disk_usage(dizin).free
     if not disk:

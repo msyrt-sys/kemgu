@@ -44,6 +44,30 @@ class KaynakTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "boş disk alanı yok"):
                 saglik(Path("/tmp"), uzak=True, tcg=True)
 
+    def test_yerel_takimda_qemu_istege_bagli_kosucuda_zorunlu(self):
+        """CI'da QEMU yok: yerel sağlık denetimi kırmızı olmamalı, koşucuda olmalı."""
+        araclar = {"make": "GNU Make 4.3", "clang": "Ubuntu clang version 18.1.3",
+                   "llvm-config": "18.1.3", "ld.lld": "Ubuntu LLD 18.1.3"}
+
+        def surum(ad):
+            if ad not in araclar:
+                raise ValueError(f"{ad} --version okunamadı")
+            return araclar[ad]
+
+        with (patch("kaynak.konak", return_value=(4, 15000)),
+              patch("kaynak.platform.machine", return_value="x86_64"),
+              patch("kaynak.kvm_durumu", return_value="No such file or directory"),
+              patch("kaynak.shutil.disk_usage", return_value=SimpleNamespace(free=8192 * MIB)),
+              patch("kaynak.arac_surumu", side_effect=surum)):
+            bilgi = saglik(Path("/tmp"))
+            self.assertEqual(bilgi["araclar"]["qemu-system-x86_64"], "yok")
+            self.assertEqual(bilgi["araclar"]["qemu-system-aarch64"], "yok")
+            with self.assertRaisesRegex(ValueError, "qemu-system-x86_64"):
+                saglik(Path("/tmp"), uzak=True, tcg=True)
+            del araclar["make"]
+            with self.assertRaisesRegex(ValueError, "make"):
+                saglik(Path("/tmp"))
+
     def test_uzak_llvm_farkinda_isci_baslatilmaz(self):
         baglandi = subprocess.CompletedProcess([], 0, b"", b"")
         olcum = subprocess.CompletedProcess([], 0, b'{"cpu":12,"kullanilabilir_mib":23000,"wsl":true,"llvm_ana":19}', b"")
