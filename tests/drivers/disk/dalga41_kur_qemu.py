@@ -1,7 +1,7 @@
 """Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış."""
 
 import argparse
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import os
 from pathlib import Path
 import shutil
@@ -14,7 +14,7 @@ import zlib
 
 sys.path.insert(0, 'tests/qemu')
 from dalga12_imaj import DATA, ESP, Parti, SECTOR
-from dalga12_kahin import QmpKapandi, boot, wait_for
+from dalga12_kahin import QmpKapandi, boot, fsck, wait_for
 from dalga12_fat import Fat
 from surec_imaj import dosyali_fat, usb_hazirla
 from surec_kahin import SurecConsole
@@ -258,12 +258,38 @@ def ayar_sinama(w,nvme,sata,veri):
     print('DALGA41 KALICI AYARLAR OK', flush=True)
 
 
+def ev_sinama(w,hedef,nvme,sata,veri,tur):
+    metin = b'Kalici kullanici verisi 41'
+    beklenen = sha256(metin).hexdigest().encode()
+    komut_ozet = 'ozet sha256 /ev/kalici.txt'
+    for tur_no in (1,2):
+        with boot(w,hedef,nvme,sata,acilis=tur,xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,ser):
+            c = acilis_konsolu(w,q,p,ser)
+            assert b'/ev\n' in komut(c,'pwd')
+            if tur_no == 1:
+                sonuc = komut(c,'yaz /ev/kalici.txt Kalici kullanici verisi 41')
+                assert b'HATA' not in sonuc, sonuc
+            else:
+                assert metin+b'\n' in komut(c,'cat /ev/kalici.txt')
+            sonuc = komut(c,komut_ozet)
+            assert beklenen+b'  /ev/kalici.txt\n' in sonuc, (tur_no,sonuc)
+            c.expected = c.output()
+            c.shutdown()
+        fat = Fat(veri.read())
+        dosya = next(ad for ad in fat.directory(fat.root) if ad.casefold()=='kalici.txt')
+        assert sha256(fat.get('/'+dosya)).hexdigest().encode() == beklenen
+        fat.verify_info()
+        fsck(w,veri,f'dalga41-ev-{tur_no}')
+    print(f'DALGA41 KALICI EV OK {tur} sha256={beklenen.decode()}',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('kaynak', nargs='?', default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--saglamlik', action='store_true')
     p.add_argument('--ayarlar', action='store_true')
+    p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--efi', type=Path)
     a = p.parse_args()
     derleyici = a.derleyici
@@ -281,13 +307,17 @@ def main():
             kesinti(w,usb,sata)
             hedef_hatalari(w,usb,sata)
             return
+        kur_komutu, kucuk_komutu, hedef = 'kur nvme0', 'kur sata0', nvme
+        if a.kalici == 'sata':
+            nvme,sata = sata,nvme
+            kur_komutu, kucuk_komutu, hedef = 'kur sata0', 'kur nvme0', sata
         with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
             c = acilis_konsolu(w,q,p,ser)
             assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla usb0')
-            assert b'kur: hedef disk cok kucuk' in komut(c,'kur sata0')
-            sonuc = komut(c,'kur nvme0')
+            assert b'kur: hedef disk cok kucuk' in komut(c,kucuk_komutu)
+            sonuc = komut(c,kur_komutu)
             assert b'KUR TAMAM\n' in sonuc, sonuc
-        esp,sistem,veri = bolumler(nvme.disk)
+        esp,sistem,veri = bolumler(hedef.disk)
         fat = Fat(esp.read())
         assert fat.get('/EFI/BOOT/BOOTX64.EFI') == (w/'esp/EFI/BOOT/BOOTX64.EFI').read_bytes()
         assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
@@ -297,6 +327,8 @@ def main():
         Fat(veri.read())
         if a.ayarlar:
             ayar_sinama(w,nvme,sata,veri)
+        elif a.kalici:
+            ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
         else:
             firmware_sirasi(w,usb,nvme,sata,esp)
         print(f'DALGA41 KURULUM OK {derleyici}')

@@ -24,3 +24,9 @@
 - Kurulu x86 sistem açılışta veri bölümünden `/ayarlar/sistem.cfg` okur. Tuş düzeni, sabit saat farkı, ekran kipi, DHCP/sabit IPv4 ve DNS seçimi doğrulanır. Bozuk alan tüm dosyayı varsayılanlara döndürür ve uyarı verir.
 - `make -f tests/drivers/Makefile.drivers dalga41-ayarlar` iki derleyicide ayrıştırıcıyı ve gerçek QEMU'da US tuş dizilimini, +03:00 saat farkını, 800×600 ekran kipini, sabit IPv4 adresini ve DNS seçimini doğruladı. FAT okuyucu SSH ve TLS yollarındaki tanık dosyalarının `/ayarlar` altında olduğunu gördü. Yinelenen anahtarla yeniden açılışta varsayılanlar yüklendi.
 - Yinelenen anahtarı kabul eden mutasyon birim kapısında çıkış 4 verdi. Normal günlük `build/dalga41/ayarlar.log`, mutasyon günlüğü `build/dalga41/mut4.log` altında. Lint, kapı-yüzey ve seçici kapısı geçti.
+
+## 5 — Kurulu diskte `/ev` kalıcılığı
+
+- `make -f tests/drivers/Makefile.drivers dalga41-kalici` C ve öz derleyiciyle boş NVMe ve AHCI disklerine kurulum yaptı. USB çıkarıldıktan sonra `/ev` içinde yazılan dosya S5 ile kapatılıp açılan konukta aynı baytları verdi.
+- Dört hücrede konuk ve bağımsız FAT okuyucusu SHA-256 değerini `2ed8d234e67e6a713370d5782aa0e65f02d65ccc549758e8f12e0810301d4297` olarak ölçtü. Ana/yedek FAT ve FSInfo eşleşti, sekiz `fsck.fat -n` denetimi temiz çıktı.
+- Veriye bir bayt ekleyen C mutasyonu konuk özetinde `659d74ea84d2a670bbf9a77fec8fd065c2b84ee8ae6a04ff06e12a85a2e88ab5` ile yakalandı. Günlükler `build/dalga41/kalici.log` ve `build/dalga41/mut5-c.log` altında.
