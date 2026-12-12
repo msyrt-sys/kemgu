@@ -13,11 +13,13 @@ import uuid
 import zlib
 
 sys.path.insert(0, 'tests/qemu')
+sys.path.insert(0, 'tests/drivers/fs')
 from dalga12_imaj import DATA, ESP, Parti, SECTOR
 from dalga12_kahin import QmpKapandi, boot, fsck, wait_for
 from dalga12_fat import Fat
 from surec_imaj import dosyali_fat, usb_hazirla
 from surec_kahin import SurecConsole
+from guckes_kahin import kurulu_kesintiler
 
 
 SISTEM = uuid.UUID('2b353ad2-8718-4b40-84dd-7a5ed8c43cec')
@@ -290,8 +292,11 @@ def main():
     p.add_argument('--saglamlik', action='store_true')
     p.add_argument('--ayarlar', action='store_true')
     p.add_argument('--kalici', choices=('nvme','sata'))
+    p.add_argument('--guc-kes', type=int)
     p.add_argument('--efi', type=Path)
     a = p.parse_args()
+    if a.guc_kes is not None and not 1 <= a.guc_kes <= 100:
+        p.error('güç kesintisi adedi 1 ile 100 arasında olmalıdır')
     derleyici = a.derleyici
     with tempfile.TemporaryDirectory(prefix='d41k-', dir='build') as gecici:
         w = Path(gecici).resolve()
@@ -329,6 +334,12 @@ def main():
             ayar_sinama(w,nvme,sata,veri)
         elif a.kalici:
             ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
+        elif a.guc_kes:
+            uygulama = w/'guckes.elf'
+            subprocess.run([sys.executable,'tests/qemu/surec_elf.py',str(uygulama),
+                            '--kaynak','tests/drivers/fs/guckes_konuk.kem','--derleyici',derleyici],check=True)
+            tohum = 410600 if Path(derleyici).name.startswith('kemgu') else 410650
+            kurulu_kesintiler(w,hedef,esp,veri,uygulama,a.guc_kes,tohum)
         else:
             firmware_sirasi(w,usb,nvme,sata,esp)
         print(f'DALGA41 KURULUM OK {derleyici}')

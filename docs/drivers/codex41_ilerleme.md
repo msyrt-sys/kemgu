@@ -34,3 +34,9 @@
 ## Ara tam takım 5
 
 `make -k -j10 --output-sync=target test_tumu_hizli` temiz `fe2b87a4` üzerinde yerel makine ve yapılandırılmış ağ koşucusuyla tamamlandı. Duvar süresi 20 dk 32 sn, birleşik çıkış 0. Zaman raporu 263 ölçülen kapı bildirdi. Yerel disk denetiminde geçici dizin kalmadı. En uzun ölçüm düzenleyici kapısında 12 dk 17 sn sürdü ve süre bütçesi uyarısı verdi. Günlük `build/dalga41/ara5.log`, rapor `build/dalga41/ara5.rapor.txt` altında.
+
+## 6 — FAT32 güç kesintisi
+
+- `make -f tests/drivers/Makefile.drivers dalga41-guc-kes` USB'den gerçekten kurulmuş NVMe'nin bağımsız kopyalarında 100 güç kesintisi uyguladı. C tohumları 410600–410649 ve öz derleyici tohumları 410650–410699. USB, kesinti ve onarım açılışlarında yoktu.
+- Tüm konuklar yeniden kabuğa ulaştı. FAT kopyaları, FSInfo, iki temiz bit ve `fsck.fat -n` doğrulandı. Yazılan dosya eski veya tamamlanmış yeni baytlarını verdi ve kardeş dosya değişmedi. İki FAT kopyasına kasıtlı olarak bozuk zincir yazıldığında dosya okuması `HATA fat bozuk zincir` verdi, kardeş dosya okunabildi.
+- Etkin günlüğün yeniden oynatılmasını atlayan mutasyon iki derleyicide de FAT kopyası farkı ve 25 sahipsiz küme üretti. Günlükler `build/dalga41/guc-kes.log`, `build/dalga41/mut6-c.log` ve `build/dalga41/mut6-self.log` altında.

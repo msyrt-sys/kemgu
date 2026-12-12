@@ -1264,6 +1264,16 @@ _dalga41-kalici: $(X86_KAHIN_ON)
 	  done; \
 	done
 
+DALGA41_GUC_KES_ADET ?= 50
+.PHONY: dalga41-guc-kes _dalga41-guc-kes
+dalga41-guc-kes:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-guc-kes
+
+_dalga41-guc-kes: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" --guc-kes "$(DALGA41_GUC_KES_ADET)" || exit $$?; \
+	done
+
 dalga39-gcm: dalga39-derleyiciler
 	python3 tests/drivers/kripto/dalga39_gcm_kahin.py
 
