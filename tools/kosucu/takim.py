@@ -38,6 +38,7 @@ WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_ekran_fare",
     "calistir_bm_x86_http",
     "calistir_bm_x86_msi",
+    "calistir_bm_x86_paket",
     "calistir_bm_x86_ps2_irq",
     "calistir_bm_x86_ps2_karma",
     "calistir_bm_x86_smp_saglamlik",
@@ -47,6 +48,7 @@ WSL_YEREL_KAPILAR = {
     "calistir_bm_x86_tcp_temel",
     "calistir_bm_x86_tcp_verim",
     "calistir_bm_x86_uefi_kabuk",
+    "calistir_x86_usb_matris",
 }
 
 

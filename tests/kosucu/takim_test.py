@@ -52,7 +52,8 @@ class TakimTest(unittest.TestCase):
         tarifler = tarifleri_oku(KOK)
         siniflar = dogrula(tarifler)
         yerel_kapilar = {"calistir_bm_x86_http", "calistir_bm_x86_ag_arac", "calistir_bm_x86_ag_udp",
-                         "calistir_bm_x86_uefi_kabuk", "calistir_bm_x86_ekran_fare"}
+                         "calistir_bm_x86_uefi_kabuk", "calistir_bm_x86_ekran_fare",
+                         "calistir_bm_x86_paket", "calistir_x86_usb_matris"}
         olculen = yerel_kapilar | {"calistir_bm_x86_ekran_fare_bolum_self_usb"}
         yerel, uzak = planla(tarifler, siniflar, [YEREL, {**KOSUCU, "wsl": True}],
                              sureler=[dict.fromkeys(olculen, 1000), dict.fromkeys(olculen, 20)])
