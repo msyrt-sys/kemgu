@@ -292,5 +292,21 @@ self-host USB bölümü oldu. Konuk, `c` tuşunun tüketimini 8 sn
 içinde doğrulayamadı. Ekran-fare, dosya gezgini ve PS/2 paketleri,
 daha önce ölçülen yüksek WSL2 süreleriyle birlikte değerlendirilip
 Spark'a yönlendirildi. Ekran-fare yönlendirmesini kaldıran mutasyon
-yerleşim kapısını kırdı. Kapının üç izole KVM tekrarı, ikinci Spark
-tam takımıyla birlikte başlatılıyor.
+yerleşim kapısını kırdı. Kapı, üç izole WSL2/KVM tekrarında geçti.
+Duvar süreleri 257,59 / 259,33 / 251,84 sn, medyan 257,59 sn.
+
+İkinci Spark tam takımı `860aa1b7` ile 21 dk 55 sn'de geçti.
+263 tarif, 18 şemsiye ve 1 önbellek kaydıyla 282 kapı kapsandı.
+Geçici çalışma dizini kalmadı. Üçüncü bölünmüş deneme 15 dk 59 sn
+sürdü. Ekran-fare Spark'ta geçti. WSL2/KVM'de paket kapısı `b`
+tuşunun tüketimini 8 sn içinde, USB aygıt matrisi ise iki HID
+raporunu 15 sn içinde doğrulayamadı. İki kapı Spark'a alındı.
+Her yönlendirme tek başına kaldırıldığında yerleşim testi kırıldı.
+
+`0bd15d38` ile dördüncü bölünmüş deneme **16 dk 16 sn'de geçti**.
+Spark 228 kapıyı 14 dk 45 sn'de, WSL2 54 kapıyı 16 dk 05 sn'de
+tamamladı. Paket, USB matrisi ve ekran-fare Spark'ta geçti. İki
+konakta toplam 263 tarif, 18 şemsiye ve 1 önbellek kaydı var.
+Sonuç Spark ve gerçek koşucudan alındı. 9. bölümün iki zorunlu ara
+kontrolü yeşil. Ham dosyalar `build/codex40-ara9/` ve
+`build/kosucu/run-3bu5aavu/` altında.
