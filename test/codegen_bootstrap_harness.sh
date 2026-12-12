@@ -3,14 +3,16 @@
 # codegen_bootstrap_harness.sh — AŞAMA 5 SELF-HOST BOOTSTRAP FIXPOINT (D-084/085).
 # ----------------------------------------------------------------------------
 # KEMGU-yazılı codegen (selfhost/codegen.kem) gerçekten self-host eden bir
-# derleyici mi? Üç bağımsız kanıt:
+# derleyici mi? Dört bağımsız kanıt:
 #   1) LEXER bootstrap: codegen.exe ile derlenen lexer == C-codegen lexer (çıktı).
 #   2) PARSER bootstrap: codegen.exe ile derlenen parser == C-codegen parser (--ast).
-#   3) CODEGEN FIXPOINT: codegen.exe codegen.kem'i derler → codegen2.exe;
+#   3) CHECKER bootstrap: iki checker aynı tanı ve döküm çıktısını verir.
+#   4) CODEGEN FIXPOINT: codegen.exe codegen.kem'i derler → codegen2.exe;
 #      codegen2.exe codegen.kem'i derler → stage2 IR == stage1 IR (byte-identik).
 #      = derleyici kendini sabit-nokta olarak yeniden üretiyor.
 #
-# Kullanım: bash test/codegen_bootstrap_harness.sh  (veya make calistir_codegen_bootstrap)
+# Kullanım: bash test/codegen_bootstrap_harness.sh [lexer|parser|checker|fixpoint]
+# Parametre olmadan dört aşama da çalışır (make calistir_codegen_bootstrap).
 # ============================================================================
 set -u
 # [D-469] EXE uzantisi: Makefile `export EXE` ile gelir. Dogrudan cagrimda
@@ -19,6 +21,12 @@ set -u
 : "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
 KEMGU=${KEMGU:-build/kemgu${EXE}}
 RT=${RT:-build/kdl_runtime.o}
+case "${1:-tumu}:$#" in
+    tumu:0) asamalar=(lexer parser checker fixpoint) ;;
+    lexer:1|parser:1|checker:1|fixpoint:1) asamalar=("$1") ;;
+    *) echo "Kullanım: $0 [lexer|parser|checker|fixpoint]" >&2; exit 2 ;;
+esac
+
 # [D-562] GECICI DIZIN DEPO-GORELI. `/tmp` KULLANILAMAZ: Windows'ta
 # recipe kabugu (Git-for-Windows sh) ile MSYS2 araclari (diff, cmp)
 # AYRI `/tmp` baglamalari cozer -> ayni dizgi iki farkli gercek dizine
@@ -42,7 +50,7 @@ ref_derle() {  # $1=kaynak $2=exe-out
 }
 # KEMGU-codegen (codegen.exe) ile bir self-host aracı derle.
 cg_derle() {   # $1=kaynak $2=exe-out
-    "$TMP/codegen.exe" "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
+    "$stage0" "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
 }
 # İki aracın aynı korpusta çıktısını diff'le.
 ciktilari_diff() {  # $1=ref-exe $2=cg-exe $3=etiket
@@ -58,39 +66,45 @@ ciktilari_diff() {  # $1=ref-exe $2=cg-exe $3=etiket
     [ "$f" -ne 0 ] && hata=1
 }
 
-# 0) C-codegen ile codegen.exe'yi derle (stage0 — KEMGU codegen'in C-build'i)
-"$KEMGU" --llvm selfhost/codegen.kem > "$TMP/stage0.ll" 2>/dev/null
-if ! link "$TMP/stage0.ll" "$TMP/codegen.exe"; then echo "🔴 codegen.exe derlenemedi"; exit 1; fi
-
-# 1) LEXER bootstrap
-ref_derle selfhost/lexer.kem "$TMP/lexer_ref.exe" || { echo "🔴 ref lexer"; exit 1; }
-cg_derle  selfhost/lexer.kem "$TMP/lexer_cg.exe"  || { echo "🔴 cg lexer link"; exit 1; }
-ciktilari_diff "$TMP/lexer_ref.exe" "$TMP/lexer_cg.exe" "LEXER"
-
-# 2) PARSER bootstrap
-ref_derle selfhost/parser.kem "$TMP/parser_ref.exe" || { echo "🔴 ref parser"; exit 1; }
-cg_derle  selfhost/parser.kem "$TMP/parser_cg.exe"  || { echo "🔴 cg parser link"; exit 1; }
-ciktilari_diff "$TMP/parser_ref.exe" "$TMP/parser_cg.exe" "PARSER"
-
-# 2.5) CHECKER bootstrap (D-087): KEMGU-codegen ile derlenen checker == C-codegen checker
-#      (--checkdump çıktısı). codegen.kem ARTIK DRIVER (checker içerir) → bu, self-host codegen'in
-#      checker düğümlerini DOĞRU derlediğini (yalnız fixpoint determinizmi değil) kanıtlar.
-ref_derle selfhost/checker.kem "$TMP/checker_ref.exe" || { echo "🔴 ref checker"; exit 1; }
-cg_derle  selfhost/checker.kem "$TMP/checker_cg.exe"  || { echo "🔴 cg checker link"; exit 1; }
-ciktilari_diff "$TMP/checker_ref.exe" "$TMP/checker_cg.exe" "CHECKER"
-
-# 3) CODEGEN self-compile FIXPOINT
-#    stage1 = codegen.exe (KEMGU-codegen) codegen.kem'i derler
-#    stage2 = codegen2.exe (kendisi codegen.exe ile derlendi) codegen.kem'i derler
-#    İkisi de KEMGU-codegen çıktısı → byte-identik olmalı (sabit-nokta).
-"$TMP/codegen.exe" selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
-if ! link "$TMP/stage1.ll" "$TMP/codegen2.exe"; then echo "🔴 codegen2 link"; exit 1; fi
-"$TMP/codegen2.exe" selfhost/codegen.kem > "$TMP/stage2.ll" 2>/dev/null
-if diff -q "$TMP/stage1.ll" "$TMP/stage2.ll" >/dev/null 2>&1; then
-    echo "  CODEGEN FIXPOINT: stage1 IR == stage2 IR ($(wc -l < "$TMP/stage1.ll") satır) — BİREBİR ✓"
-else
-    echo "  🔴 CODEGEN FIXPOINT farkı:"; diff "$TMP/stage1.ll" "$TMP/stage2.ll" | head -4; hata=1
+# Make dört bölüm için C ile kurulan stage0 ikilisini ortak hazırlar.
+# Doğrudan çağrı aynı ikiliyi kendi çalışma dizininde üretir.
+stage0=${CGBOOT_STAGE0:-$TMP/codegen.exe}
+if [[ -z ${CGBOOT_STAGE0:-} ]]; then
+    "$KEMGU" --llvm selfhost/codegen.kem > "$TMP/stage0.ll" 2>/dev/null &&
+        link "$TMP/stage0.ll" "$stage0" || { echo "🔴 codegen.exe derlenemedi"; exit 1; }
+elif [[ ! -x "$stage0" ]]; then
+    echo "🔴 Bootstrap ikilisi çalıştırılamıyor $stage0"
+    exit 1
 fi
 
-echo "=== SELF-HOST BOOTSTRAP: $([ "$hata" -eq 0 ] && echo 'FIXPOINT ✓ (lexer+parser+checker+codegen)' || echo 'BAŞARISIZ') ==="
+# İki derleyiciyle aynı aracı kurup korpus çıktılarının tümünü karşılaştır.
+karsilastir() {
+    local kaynak=$1 etiket=$2
+    ref_derle "$kaynak" "$TMP/${etiket}_ref.exe" || { echo "🔴 ref $etiket"; exit 1; }
+    cg_derle "$kaynak" "$TMP/${etiket}_cg.exe" || { echo "🔴 cg $etiket link"; exit 1; }
+    ciktilari_diff "$TMP/${etiket}_ref.exe" "$TMP/${etiket}_cg.exe" "$etiket"
+}
+
+# İkinci nesil derleyici birinci neslin IR çıktısını bayt bayt üretmeli.
+fixpoint() {
+    "$stage0" selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
+    if ! link "$TMP/stage1.ll" "$TMP/codegen2.exe"; then echo "🔴 codegen2 link"; exit 1; fi
+    "$TMP/codegen2.exe" selfhost/codegen.kem > "$TMP/stage2.ll" 2>/dev/null
+    if diff -q "$TMP/stage1.ll" "$TMP/stage2.ll" >/dev/null 2>&1; then
+        echo "  CODEGEN FIXPOINT: stage1 IR == stage2 IR ($(wc -l < "$TMP/stage1.ll") satır) — BİREBİR ✓"
+    else
+        echo "  🔴 CODEGEN FIXPOINT farkı:"; diff "$TMP/stage1.ll" "$TMP/stage2.ll" | head -4; hata=1
+    fi
+}
+
+for asama in "${asamalar[@]}"; do
+    case "$asama" in
+        lexer) karsilastir selfhost/lexer.kem LEXER ;;
+        parser) karsilastir selfhost/parser.kem PARSER ;;
+        checker) karsilastir selfhost/checker.kem CHECKER ;;
+        fixpoint) fixpoint ;;
+    esac
+done
+
+echo "=== SELF-HOST BOOTSTRAP (${asamalar[*]}): $([ "$hata" -eq 0 ] && echo 'BAŞARILI' || echo 'BAŞARISIZ') ==="
 [ "$hata" -eq 0 ]

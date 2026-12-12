@@ -114,6 +114,10 @@ def kaynak_grafi(kok):
     for kapi in onkosul_agaci(tarifler, "test_tumu"):
         if not kapi.startswith("calistir_") or not tarifler[kapi].komut:
             continue
+        # Bağımsız bölümler zamanlamada ayrı, kaynak seçiminde şemsiyeleriyle temsil edilir.
+        kok_kapi, ayirac, _ = kapi.partition("_bolum_")
+        sahip = (kok_kapi if ayirac and kok_kapi in tarifler
+                 and kapi in tarifler[kok_kapi].onkosullar else kapi)
         girdiler_kapi = yapim_girdileri(kapi)
         if kapi == "calistir_u045_tavan":
             # Kaynak kümesi tarifteki globdan değil, git ve fikstür hariçlerinden gelir.
@@ -125,7 +129,7 @@ def kaynak_grafi(kok):
             if ad in gorulen:
                 continue
             gorulen.add(ad)
-            tuketici[ad].add(kapi)
+            tuketici[ad].add(sahip)
             bekleyen.extend(girdiler(ad) - gorulen)
     return tuketici
 

@@ -1,0 +1,196 @@
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF LOAD
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF ac
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF baslik
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF giris
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	1
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	10
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	2
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	3
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	4
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	5
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	6
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	7
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	8
+calistir_bm_x86_apic	codegen	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	9
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF LOAD
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF ac
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF baslik
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	ELF giris
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	1
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	10
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	2
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	3
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	4
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	5
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	6
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	7
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	8
+calistir_bm_x86_apic	kemgu	bm_uefi.py	UEFI_APIC	varsayılan	kabuk=0	nvme	256M	9
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	1
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	10
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	2
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	3
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	4
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	5
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	6
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	7
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	8
+calistir_bm_x86_cok_surec_cocuk	codegen	surec_kahin.py	cocuk	9
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	1
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	10
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	2
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	3
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	4
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	5
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	6
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	7
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	8
+calistir_bm_x86_cok_surec_cocuk	kemgu	surec_kahin.py	cocuk	9
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	1
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	10
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	2
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	3
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	4
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	5
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	6
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	7
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	8
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin	9
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	1
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	10
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	2
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	3
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	4
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	5
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	6
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	7
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	8
+calistir_bm_x86_dosyalar	codegen	surec_kahin.py	gezgin-salt	9
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	1
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	10
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	2
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	3
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	4
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	5
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	6
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	7
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	8
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin	9
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	1
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	10
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	2
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	3
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	4
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	5
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	6
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	7
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	8
+calistir_bm_x86_dosyalar	kemgu	surec_kahin.py	gezgin-salt	9
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	1
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	1	pencere_kos
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	1	terminal_kos
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	10
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	2
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	3
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	4
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	5
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	6
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	7
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	8
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-ps2	9
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	1
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	10
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	2
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	3
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	4
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	5
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	6
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	7
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	8
+calistir_bm_x86_ekran_fare	codegen	surec_kahin.py	ekran-usb	9
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	1
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	1	pencere_kos
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	1	terminal_kos
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	10
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	2
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	3
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	4
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	5
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	6
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	7
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	8
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-ps2	9
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	1
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	10
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	2
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	3
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	4
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	5
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	6
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	7
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	8
+calistir_bm_x86_ekran_fare	kemgu	surec_kahin.py	ekran-usb	9
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	1
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	10
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	2
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	3
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	4
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	5
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	6
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	7
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	8
+calistir_bm_x86_kaynak_cocuk	codegen	surec_kahin.py	kaynak-cocuk	9
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	1
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	10
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	2
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	3
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	4
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	5
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	6
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	7
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	8
+calistir_bm_x86_kaynak_cocuk	kemgu	surec_kahin.py	kaynak-cocuk	9
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	1
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	10
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	2
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	3
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	4
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	5
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	6
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	7
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	8
+calistir_bm_x86_kaynak_editor	codegen	surec_kahin.py	kaynak-editor	9
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	1
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	10
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	2
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	3
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	4
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	5
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	6
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	7
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	8
+calistir_bm_x86_kaynak_editor	kemgu	surec_kahin.py	kaynak-editor	9
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	1
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	10
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	2
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	3
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	4
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	5
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	6
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	7
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	8
+calistir_bm_x86_v1_tam	codegen	surec_kahin.py	v1	9
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	1
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	10
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	2
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	3
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	4
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	5
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	6
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	7
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	8
+calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	9
+calistir_codegen_bootstrap	codegen	codegen_bootstrap_harness.sh	selfhost/codegen.kem	stage1.ll == stage2.ll
+calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/checker.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem
+calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/lexer.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem
+calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/parser.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem

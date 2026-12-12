@@ -15,10 +15,20 @@ class Olcum:
     hatalar: set = field(default_factory=set)
     baslangic: float = math.inf
     bitis: float = -math.inf
+    araliklar: dict = field(default_factory=dict)
 
     @property
     def duvar(self):
         return self.bitis - self.baslangic if self.sureler else 0.0
+
+    def kaydet(self, ad, bas, son, kod):
+        self.sureler[ad] = self.sureler.get(ad, 0.0) + (son - bas)
+        ilk, sonuncu = self.araliklar.get(ad, (bas, son))
+        self.araliklar[ad] = min(ilk, bas), max(sonuncu, son)
+        self.baslangic = min(self.baslangic, bas)
+        self.bitis = max(self.bitis, son)
+        if kod:
+            self.hatalar.add(ad)
 
 
 def kayitlari_oku(yol):
@@ -34,11 +44,7 @@ def kayitlari_oku(yol):
                     raise ValueError("geçersiz hedef veya süre")
             except ValueError as hata:
                 raise ValueError(f"{yol}:{no}: bozuk zaman kaydı ({hata})") from hata
-            sonuc.sureler[ad] = sonuc.sureler.get(ad, 0.0) + (son - bas)
-            sonuc.baslangic = min(sonuc.baslangic, bas)
-            sonuc.bitis = max(sonuc.bitis, son)
-            if kod:
-                sonuc.hatalar.add(ad)
+            sonuc.kaydet(ad, bas, son, kod)
     return sonuc
 
 

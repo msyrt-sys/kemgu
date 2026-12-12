@@ -41,16 +41,14 @@ for c in build/kemgu build/codegen; do
   echo "  ✅ $c: bump $bump ≤ $ESIK, içerik doğru"
   # OOM: büyütme tahsisi başarısızsa TEMİZ PANİK (kem_panik sonsuz döngüde bekler → mesaj
   # görülünce QEMU kapatılır). Koruma yokken tampon NULL'a kurulup sessizce yazılıyordu.
-  rm -f "$W/seri_oom"
-  qemu-system-x86_64 -M q35 -m 256M -display none -vga std -no-reboot -serial file:"$W/seri_oom" \
-    -device isa-debug-exit,iobase=0xf4,iosize=0x04 -kernel "$W/k.elf" -append oom >/dev/null 2>&1 &
-  qp=$!; son=$((SECONDS+120)); oom=""
-  while [ $SECONDS -lt $son ] && kill -0 "$qp" 2>/dev/null; do
-    if grep -aq "PANIK: dizi buyutulemedi" "$W/seri_oom" 2>/dev/null; then oom=ok; break; fi
-    sleep 0.5
-  done
-  kill "$qp" 2>/dev/null; wait "$qp" 2>/dev/null
-  if [ "$oom" != ok ]; then echo "  🔴 $c: OOM'da temiz panik YOK"; tail -c 300 "$W/seri_oom"; kaldi=$((kaldi+1)); continue; fi
+  if ! python3 tests/qemu/seri_belirteci.py "$W/seri_oom" "PANIK: dizi buyutulemedi" 120 -- \
+    qemu-system-x86_64 -M q35 -m 256M -display none -monitor none -vga std -no-reboot -serial stdio \
+    -device isa-debug-exit,iobase=0xf4,iosize=0x04 -kernel "$W/k.elf" -append oom; then
+    echo "  🔴 $c: OOM'da temiz panik YOK"
+    tail -c 300 "$W/seri_oom"
+    kaldi=$((kaldi+1))
+    continue
+  fi
   echo "  ✅ $c: OOM → temiz panik"
   rm -rf "$W"
 done

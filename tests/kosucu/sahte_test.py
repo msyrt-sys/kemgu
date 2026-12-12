@@ -2,6 +2,7 @@
 from pathlib import Path
 import contextlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -12,7 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
 from paket import git
 from takim import KOK
-from tasima import Sahte, baglanti, sureli
+from tasima import Sahte, ayrik_kos, baglanti, sureli
 
 
 class SahteTest(unittest.TestCase):
@@ -25,8 +26,8 @@ class SahteTest(unittest.TestCase):
             for d in ("tools/kosucu", "tools/kapi", "test"):
                 (kaynak / d).mkdir(parents=True)
             for d, adlar in (
-                ("tools/kosucu", ("paket.py", "takim.py", "isci.py", "tasima.py", "bellek.py", "bellek.tsv")),
-                ("tools/kapi", ("make_tarifleri.py", "siniflar.py")),
+                ("tools/kosucu", ("paket.py", "takim.py", "isci.py", "tasima.py", "bellek.py", "bellek.tsv", "olcum.py", "kabul.py", "kaynak.py", "sureler.py")),
+                ("tools/kapi", ("make_tarifleri.py", "siniflar.py", "kilitli.py")),
                 ("test", ("zaman_kabuk.sh", "disk_denetimi.py")),
             ):
                 for ad in adlar:
@@ -69,6 +70,23 @@ class SahteTest(unittest.TestCase):
             self.assertEqual(calistir(sonuc / "kosucu", ("calistir_diger",)), 2)
             self.assertIn("Error 99", (sonuc / "kosucu/make.log").read_text(encoding="utf-8"))
 
+    def test_tcg_yalniz_kosucu_komutuna_eklenir(self):
+        gercek_kos = Sahte.kos
+        komutlar = []
+
+        def kaydet(self, args, **ayar):
+            if args[0] == "timeout":
+                komutlar.append(args)
+            return gercek_kos(self, args, **ayar)
+
+        with (self.agac() as (_, sonuc, hedef), patch.object(Sahte, "kos", kaydet),
+              patch.dict(os.environ, {"KOSUCU_X86_TCG": "1", "KEMGU_HIZLANDIRICI": "auto"}),
+              baglanti(f"sahte:{hedef}", sonuc) as calistir):
+            self.assertEqual(calistir(sonuc / "kosucu", ("calistir_x86",)), 0)
+            self.assertEqual(os.environ["KEMGU_HIZLANDIRICI"], "auto")
+        self.assertEqual(len(komutlar), 1)
+        self.assertIn("--tcg", komutlar[0])
+
     def test_hata_yollari(self):
         gercek_kos = Sahte.kos
 
@@ -109,10 +127,37 @@ class SahteTest(unittest.TestCase):
 
     def test_ulasamayan_ssh_yerel(self):
         r = subprocess.CompletedProcess([], 255, b"", b"adres erisilemiyor")
-        with patch("tasima.SSH.kos", return_value=r) as kos:
-            with baglanti("ssh://kullanici@ornek.invalid", KOK) as calistir:
+        with TemporaryDirectory() as td, patch("tasima.SSH.kos", return_value=r) as kos:
+            with baglanti("ssh://kullanici@ornek.invalid", Path(td)) as calistir:
                 self.assertIsNone(calistir)
+            self.assertIn("adres erisilemiyor", (Path(td) / "baglanti.log").read_text())
         kos.assert_called_once_with(["true"], capture_output=True, timeout=8)
+
+    def test_ayrik_isci_ssh_kopunca_tek_sonuc_yazar(self):
+        with TemporaryDirectory(prefix="k40-ayrik-") as td:
+            yuva = Path(td)
+            betik = yuva / "depo/tools/kosucu/ayrik.py"
+            betik.parent.mkdir(parents=True)
+            shutil.copy2(KOK / "tools/kosucu/ayrik.py", betik)
+            dosya = yuva / "sayac"
+            komut = ["sh", "-c", 'echo tur >> "$1"; sleep 0.15', "sh", dosya]
+            olaylar = []
+            tasima = Sahte(yuva)
+            gercek = tasima.kos
+            kopmalar = {"baslat", "durum"}
+
+            def kopan_ssh(args, **ayar):
+                sonuc = gercek(args, **ayar)
+                for ad in tuple(kopmalar):
+                    if ad in args:
+                        kopmalar.remove(ad)
+                        return subprocess.CompletedProcess(args, 255, b"", b"SSH koptu")
+                return sonuc
+
+            with patch.object(tasima, "kos", kopan_ssh), patch("tasima.SORGU_ARALIGI", 0.01):
+                self.assertEqual(ayrik_kos(tasima, yuva, komut, olaylar.append).returncode, 0)
+            self.assertEqual(dosya.read_text(), "tur\n")
+            self.assertEqual(len(olaylar), 4)
 
 
 if __name__ == "__main__":

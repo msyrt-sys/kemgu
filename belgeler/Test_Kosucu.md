@@ -1,9 +1,9 @@
 # x86 QEMU test koşucusu
 
-KEMGU'nun x86 QEMU kapıları, Linux x86_64 üzerinde KVM kullanabilen
-ayrı bir koşucuda çalışabilir. ARM QEMU, derleyici ve diğer kapılar
-DGX Spark'ta koşar. ARM ve x86 konuklarını birlikte kullanan kapılar
-ve onların bağımlılıkları Spark'ta kalır.
+KEMGU, x86 QEMU kapılarının bir bölümünü Linux x86_64 koşucusuna
+dağıtabilir. ARM QEMU, derleyici, diğer kapılar ve ARM ile x86
+konuklarını birlikte kullanan kapılar DGX Spark'ta koşar. Seçili ARM
+TCG kapıları için ayrıca isteğe bağlı taşıma vardır.
 
 ## Windows 11 ve WSL2
 
@@ -11,7 +11,9 @@ Windows'ta işlemcinin sanallaştırma desteğini firmware'de etkinleştirin ve
 Ubuntu 24.04 dağıtımını WSL2 ile çalıştırın. `%UserProfile%\.wslconfig`
 dosyasına aşağıdaki ayarları ekleyin. Örnek 32 GiB bellekli, 12 mantıksal
 işlemcili bir Windows konağında WSL'e 22 GB ve 10 işlemci ayırır.
-Koşucu, gördüğü kullanılabilir belleğe göre daha düşük iş sayısı seçebilir.
+Koşucu make iş sayısını kullanılabilir CPU sayısından seçer. QEMU
+tarifleri başlarken bellek havuzundan `tools/kosucu/bellek.tsv` payını
+alır. Koşucunun havuzuna sığmayan kapılar Spark'a atanır.
 
 ```ini
 [wsl2]
@@ -70,6 +72,25 @@ ssh -o BatchMode=yes kosucu@x86-kosucu true
 make -k -j10 --output-sync=target test_tumu_bolunmus KOSUCU=ssh://kosucu@x86-kosucu
 ```
 
+## Hızlı takım için yerel ayar
+
+`$XDG_CONFIG_HOME/kemgu/kosucu` veya `~/.config/kemgu/kosucu` dosyasına
+tek satırda koşucu adresini yazın. Boş satırlar ve `#` ile başlayan
+yorumlar kabul edilir.
+
+```text
+ssh://kosucu@x86-kosucu:2222
+```
+
+```sh
+make -k -j10 --output-sync=target test_tumu_hizli
+make -k -j10 --output-sync=target test_tumu_hizli KOSUCU=yerel
+```
+
+Açık `KOSUCU` değeri dosyanın önüne geçer. Ayar yoksa veya koşucuya
+başlangıçta ulaşılamazsa hızlı hedef yerel takımı kullanır. Erişim
+sorununun nedeni konsola yazılır.
+
 ## Yerel ve sahte koşum
 
 ```bash
@@ -84,24 +105,45 @@ Yerel x86 emülasyonu Spark üzerinde TCG kullanır. x86 koşucuda mimari ve
 `/dev/kvm` erişimi uygunsa KVM seçilir. `KEMGU_HIZLANDIRICI=tcg`
 hızlandırıcı seçiminde TCG'yi zorlar. Qtest ve sabit TCG CPU matrisleri
 kendi aygıt kâhinlerini korur.
+`KOSUCU_X86_TCG=1` yalnız koşucudaki x86 konuklarını TCG ile çalıştırır.
+Spark, ARM kapılarında kendi hızlandırıcı seçimini kullanır.
+Dalga 40 ölçümlerinde WSL2'de kırmızıya düşen TCP, ağ sağlamlığı, disk,
+MSI, çoklu süreç, SMP ve USB girdi kapıları Spark'a atanır. WSL2'ye
+atanan seri PVH ve NVMe kapılarında TCG seçilir. Yerleşim, her konağın
+kendi kapı medyanlarını kullanır. Koşucuda doğrudan ölçüm eksikse aynı
+kapı sınıfındaki ölçülmüş Spark/koşucu oranı uygulanır. Ortak kapı
+önkoşulları aynı konakta çalışır.
 
-Koşucuya Git HEAD ve kirli çalışma ağacı farkı taşınır. Sonuç dizini
-konsolda yazılır. `build/kapilar.tsv` kapı başına konum, hızlandırıcı,
-süre ve durum gösterir. `build/zaman.tsv` ham tarif ölçümlerini tutar.
-Bölünmüş koşum, önceki kayıttaki başarılı kapı sürelerini okuyarak
-koşucuda daha uzun kapıları önce başlatır.
-Koşucu başlangıçta erişilemezse takım yerelde koşar ve neden bildirilir.
-Eşitleme ya da yürütme başladıktan sonra bir hata toplam sonucu kırmızı
-yapar.
+Takım başında sağlık denetimi araç sürümlerini, KVM erişimini, boş
+belleği ve çıktı dosya sistemindeki boş alanı yazar. İki konağın LLVM
+ana sürümleri eşleşmelidir. Eksik araç, gereken KVM erişiminin yokluğu,
+uyumsuz LLVM veya yetersiz bellek açık hata verir. Spark başka bir
+KEMGU ağacında GNU make tam takımı görürse yeni takımın yerel iş
+sayısını yarıya indirir, en az bir iş bırakır.
 
+Koşucuya Git HEAD ve çalışma ağacı farkı taşınır. Uzak make, SSH
+oturumundan ayrı çalışır ve sonucunu atomik bir dosyaya yazar. Bağlantı
+kesilirse koordinatör aynı işçiye yeniden bağlanıp sonucu almayı dener.
+Sonuç erişilemez kalırsa doğrulanamayan kapılar Spark'ta çalışır ve
+rapor nedeni kaydeder. Uzakta doğrulanmış kâhin hatası toplam sonucu
+kırmızı yapar.
 
+Konsolda bildirilen sonuç dizini ham ölçümleri, sağlık denetimini ve
+bağlantı olaylarını içerir. `build/kapilar.tsv` kapı başına konum,
+hızlandırıcı, süre ve durum gösterir. `build/zaman.tsv` tarif
+ölçümlerini tutar. `build/zaman_raporu.txt` her konağın CPU doluluğunu,
+boşta geçen sürelerini, önkoşul zincirini ve en uzun on kapıyı gösterir.
+Başarılı bir kapı aynı konak profilindeki geçmiş medyanını 1,5 kattan
+fazla aşarsa raporda süre gerilemesi uyarısı çıkar.
 
 ## İsteğe bağlı ARM TCG
 
-`KOSUCU_ARM_TCG=1`, Spark imaj denetiminin ARM iş kuyruğu konuğunu ve
-gerekli UART mock önkoşulunu koşucuya taşır. KVM içeren ARM matrisleri
-Spark'ta kalır. Gerçek koşucu kurulurken `kur.sh --arm-tcg` ile ARM QEMU
-paketini ekleyin. Bu kip varsayılan olarak kapalıdır.
+`KOSUCU_ARM_TCG=1`, Spark imaj denetimini, ARM iş kuyruğunu ve UART
+mock önkoşulunu ölçümlü yerleşime dahil eder. Yerleşim bu grubu uygun
+konakta birlikte tutar. KVM içeren ARM matrisleri Spark'ta kalır.
+Gerçek koşucu kurulurken `kur.sh --arm-tcg` ile ARM QEMU paketini
+ekleyin. Üç tekrarda tarif toplamı medyanı Spark/KVM'de 0,502 sn,
+WSL2/TCG'de 0,648 sn ölçüldü. Seçenek varsayılan olarak kapalıdır.
 
 ```sh
 make test_tumu_bolunmus KOSUCU=sahte:/tmp/k38-s KOSUCU_ARM_TCG=1

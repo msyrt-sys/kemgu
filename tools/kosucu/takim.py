@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import median
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -17,10 +18,39 @@ from time import monotonic
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
+from olcum import cpu_ornekleme, kaynaklari_yaz
+from kabul import havuz_ortami
+from kaynak import saglik, sagligi_yaz, yerel_is_sayisi
+from sureler import gecmisi_oku, kaydet, medyanlar, profil, oranlar
 
 # Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
 ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
+# WSL2'de kırmızı veren veya iki hızlandırıcıyla da belirgin biçimde
+# yavaş kalan kapı grupları Spark'ta kalır.
+WSL_YEREL_KAPILAR = {
+    "calistir_bm_x86_ag_arac",
+    "calistir_bm_x86_ag_parca",
+    "calistir_bm_x86_ag_saglamlik",
+    "calistir_bm_x86_ag_udp",
+    "calistir_bm_x86_cok_surec",
+    "calistir_bm_x86_disk",
+    "calistir_bm_x86_dosyalar",
+    "calistir_bm_x86_ekran_fare",
+    "calistir_bm_x86_http",
+    "calistir_bm_x86_msi",
+    "calistir_bm_x86_paket",
+    "calistir_bm_x86_ps2_irq",
+    "calistir_bm_x86_ps2_karma",
+    "calistir_bm_x86_smp_saglamlik",
+    "calistir_bm_x86_smp_surec_hesap",
+    "calistir_bm_x86_tcp_kayip",
+    "calistir_bm_x86_tcp_secenek",
+    "calistir_bm_x86_tcp_temel",
+    "calistir_bm_x86_tcp_verim",
+    "calistir_bm_x86_uefi_kabuk",
+    "calistir_x86_usb_matris",
+}
 
 
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
@@ -46,38 +76,18 @@ class Parca:
     onbellekli: set = field(default_factory=set)
 
 
-def gecmis_sureleri(yol):
-    try:
-        satirlar = yol.read_text(encoding="utf-8").splitlines()
-    except FileNotFoundError:
-        return {}
-    sureler = {}
-    for satir in satirlar:
-        alan = satir.split("\t")
-        if len(alan) < 4:
-            continue
-        ad, bas, son, kod = alan[:4]
-        if not ad.startswith("calistir_") or kod != "0":
-            continue
-        try:
-            sure = float(son) - float(bas)
-        except ValueError:
-            continue
-        if math.isfinite(sure) and sure >= 0:
-            sureler[ad] = sureler.get(ad, 0.0) + sure
-    return sureler
+def hedefleri_sirala(tarifler, hedefler, sureler):
+    # Bu kökler sonraki kapılar için ortak ürünleri, özellikle derleyiciyi
+    # ve disk imajını, ilk make işlerinde başlatır.
+    once = {"calistir_codegen_bootstrap", "calistir_codegen_diff", "calistir_bm_x86_disk"}
 
-
-def uzak_sirala(tarifler, hedefler, sureler):
     def agirlik(ad):
-        return max((sureler.get(k, 0.0) for k in agac(tarifler, (ad,))), default=0.0)
+        return ad in once, max((sureler.get(k, 0.0) for k in agac(tarifler, (ad,))), default=0.0)
 
     return tuple(sorted(hedefler, key=agirlik, reverse=True)) if sureler else hedefler
 
 
-def uzak_bol(tarifler, hedefler, adet, sureler):
-    if adet == 1:
-        return [hedefler]
+def kapi_gruplari(tarifler, hedefler):
     kumeler = []
     for ad in hedefler:
         yeni = ({ad}, agac(tarifler, (ad,)))
@@ -89,33 +99,75 @@ def uzak_bol(tarifler, hedefler, adet, sureler):
             else:
                 kalan.append((kokler, kapsam))
         kumeler = [*kalan, yeni]
-    yollar = [set() for _ in range(adet)]
-    toplamlar = [0.0] * adet
-
-    def sure(kume):
-        return sum((sureler or {}).get(k, 1.0) for k in kume[1])
-
-    for kume in sorted(kumeler, key=sure, reverse=True):
-        i = min(range(adet), key=toplamlar.__getitem__)
-        yollar[i].update(kume[0])
-        toplamlar[i] += sure(kume)
-    return [tuple(k for k in hedefler if k in yol) for yol in yollar if yol]
+    return kumeler
 
 
-def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None, kosucu_sayisi=1):
+def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_tcg):
+    """Paylaşılan kapıları tek grupta tutup iş yükünü make slotlarına böler."""
+    gruplar = kapi_gruplari(tarifler, hedefler)
+    izinli_arm = agac(tarifler, ARM_TCG_KOKLER & set(hedefler)) if arm_tcg else set()
+    yerel = sureler[0]
+    temiz = [s for s in yerel.values() if s > 0]
+    varsayilan = median(temiz) if temiz else 1.0
+    tahminler = [{k: yerel.get(k, varsayilan) for k in siniflar}]
+    for bilgi, olcum in zip(kaynaklar[1:], sureler[1:], strict=True):
+        oran = oranlar(siniflar, yerel, olcum, wsl=bilgi.get("wsl"))
+        tahminler.append({k: olcum.get(k, tahminler[0][k] * oran[sinif])
+                          for k, sinif in siniflar.items()})
+
+    def uygunluk(kapsam):
+        gereken = max((bellek.get(k, 0) for k in kapsam), default=0)
+        if any(siniflar[k] != "x86-qemu" and k not in izinli_arm for k in kapsam):
+            return [0]
+        wsl_uyumlu = not kapsam.intersection(WSL_YEREL_KAPILAR)
+        uzak = [i for i, bilgi in enumerate(kaynaklar[1:], 1)
+                if gereken <= bilgi["konuk_havuzu_mib"]
+                and (wsl_uyumlu or not bilgi.get("wsl"))]
+        return [0, *uzak]
+
+    agirlikli = []
+    for kokler, kapsam in gruplar:
+        uygun = uygunluk(kapsam)
+        kapilar = sorted(k for k in kapsam if tarifler[k].komut)
+        agirlik = {}
+        for i in uygun:
+            bilgi = kaynaklar[i]
+            isler = bilgi.get("etkin_is", bilgi["is"])
+            havuz = bilgi.get("konuk_havuzu_mib") or math.inf
+            # Havuzun çoğunu tek başına kullanan bir matris, make işinin
+            # yanında diğer misafirlerin yürütme kapasitesini de tüketir.
+            agirlik[i] = sum(tahminler[i][k] * max(1 / isler, bellek.get(k, 0) / havuz)
+                             for k in kapilar)
+        uzun = {i: max((tahminler[i][k] for k in kapilar), default=0) for i in uygun}
+        agirlikli.append((kokler, agirlik, uzun, uygun))
+    yuk = [0.0] * len(kaynaklar)
+    taban = [0.0] * len(kaynaklar)
+    bitis = [0.0] * len(kaynaklar)
+    yollar = [set() for _ in kaynaklar]
+    for kokler, agirlik, uzun, uygun in sorted(agirlikli, key=lambda g: (len(g[3]), -min(g[1].values()))):
+        def bitis_tahmini(i):
+            return max(taban[i], uzun[i], yuk[i] + agirlik[i])
+
+        i = min(uygun, key=lambda i: (max(max(bitis), bitis_tahmini(i)), bitis_tahmini(i), -i))
+        bitis[i] = bitis_tahmini(i)
+        yollar[i].update(kokler)
+        yuk[i] += agirlik[i]
+        taban[i] = max(taban[i], uzun[i])
+    return [hedefleri_sirala(tarifler, tuple(k for k in hedefler if k in yol), tahmin or {})
+            for yol, tahmin in zip(yollar, sureler, strict=True)]
+
+
+def planla(tarifler, siniflar, kaynaklar=(), *, arm_tcg=False, sureler=None):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
-    if not bol:
+    if len(kaynaklar) < 2:
         secimler = [("yerel", sirali)]
     else:
-        yerel = tuple(k for k in sirali if siniflar.get(k) != "x86-qemu"
-                      and (not arm_tcg or k not in ARM_TCG_KOKLER))
-        # Karma kapıların önkoşulları, x86 sınıfında olsalar da aynı makinede koşar.
-        yerel_agac = agac(tarifler, yerel)
-        uzak = tuple(k for k in sirali if k not in yerel_agac)
-        uzak = uzak_sirala(tarifler, uzak, sureler)
-        secimler = [("yerel", yerel)]
-        for i, kapilar in enumerate(uzak_bol(tarifler, uzak, kosucu_sayisi, sureler), 1):
-            secimler.append(("kosucu" if i == 1 else f"kosucu-{i}", kapilar))
+        from bellek import tablo_oku
+        if sureler is None:
+            sureler = [{} for _ in kaynaklar]
+        yollar = lpt_yerlesim(tarifler, siniflar, sirali, kaynaklar, tablo_oku(), sureler, arm_tcg)
+        adlar = ("yerel", "kosucu", "kosucu-2")
+        secimler = [(adlar[i], yol) for i, yol in enumerate(yollar) if i == 0 or yol]
     parcalar = []
     gorulen = set()
     for ad, hedefler in secimler:
@@ -137,7 +189,8 @@ def planla(tarifler, siniflar, bol, *, arm_tcg=False, sureler=None, kosucu_sayis
 
 def isci_ortam():
     adlar = {"MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "GNUMAKEFLAGS",
-             "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI"}
+             "KEMGU_TARIF_EK", "KEMGU_QEMU_KAYDI", "KEMGU_BELLEK_HAVUZU",
+             "KEMGU_BELLEK_AYRILAN_HEDEF"}
     env = {k: v for k, v in os.environ.items() if k not in adlar}
     sarmal = KOK / "tests/qemu/sarmal"
     env["PATH"] = os.pathsep.join(p for p in os.get_exec_path()
@@ -152,13 +205,17 @@ def isci(kok, cikti, hedefler, is_sayisi):
     build = kok / "build"
     build.mkdir(exist_ok=True)
     env = isci_ortam()
+    kaynak_yolu = cikti / "kaynaklar.json"
+    kaynaklar = (json.loads(kaynak_yolu.read_text(encoding="utf-8")) if kaynak_yolu.is_file()
+                 else kaynaklari_yaz(cikti, is_sayisi))
+    env.update(havuz_ortami(cikti / "bellek-havuzu", kaynaklar))
     olc = cikti / "zaman.ham.tsv"
     olc.touch()
     make = [make_programi(), "-k", f"-j{is_sayisi}", "--output-sync=target",
             f"ZAMAN_KAYDI={olc}", f"KEMGU_QEMU_KAYIT_DIZINI={cikti / 'qemu'}", *hedefler]
     disk = [sys.executable, "test/disk_denetimi.py"]
     bas = monotonic()
-    with (cikti / "make.log").open("wb") as log:
+    with cpu_ornekleme(cikti / "cpu.procstat"), (cikti / "make.log").open("wb") as log:
         def kos(komut):
             return subprocess.run(komut, cwd=kok, env=env, stdout=log,
                                   stderr=subprocess.STDOUT, check=False).returncode
@@ -174,12 +231,13 @@ def isci(kok, cikti, hedefler, is_sayisi):
     return kod
 
 
-def birlestir(cikti, parcalar, siniflar, hatalar):
+def birlestir(cikti, parcalar, siniflar, hatalar, yedekler):
     basarisiz = False
     ozet = ["kapi\tsinif\tkonum\thizlandirici\tsure_sn\tkod"]
     zaman = []
     for parca in parcalar:
-        dizin = cikti / parca.ad
+        yedek = parca.ad in yedekler
+        dizin = cikti / (f"yerel-yedek-{parca.ad}" if yedek else parca.ad)
         if parca.ad in hatalar:
             basarisiz = True
             for ad in sorted(parca.kapsam):
@@ -217,9 +275,10 @@ def birlestir(cikti, parcalar, siniflar, hatalar):
             kod = kodlar.get(ad, 0)
             durum = str(kod) if ad in sureler else (
                 "eksik" if ad in eksik else "önbellek" if ad in parca.onbellekli else "şemsiye")
-            ozet.append(f"{ad}\t{siniflar[ad]}\t{parca.ad}\t{','.join(sorted(hizlar)) or '-'}\t{sure:.6f}\t{durum}")
+            konum = "yerel-yedek" if yedek else parca.ad
+            ozet.append(f"{ad}\t{siniflar[ad]}\t{konum}\t{','.join(sorted(hizlar)) or '-'}\t{sure:.6f}\t{durum}")
             basarisiz |= bool(kod)
-        print(f"{parca.ad}: {len(parca.kapsam)} kapı, rc={sonuc['kod']}, "
+        print(f"{dizin.name}: {len(parca.kapsam)} kapı, rc={sonuc['kod']}, "
               f"{sonuc['sure']:.1f} sn, günlük {dizin / 'make.log'}", flush=True)
         basarisiz |= bool(sonuc["kod"])
     for dosya, satirlar in (("kapilar.tsv", ozet), ("zaman.tsv", zaman)):
@@ -227,29 +286,64 @@ def birlestir(cikti, parcalar, siniflar, hatalar):
     return int(basarisiz)
 
 
-def koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar=()):
+def koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar=(), *, bas=None):
+    from tasima import BaglantiKoptu
+
     hatalar = {}
+    yedekler = {}
+    evreler = {}
+    bas = monotonic() if bas is None else bas
+
+    def olc(kos, dizin, hedefler):
+        ilk = monotonic() - bas
+        try:
+            return kos(dizin, hedefler)
+        finally:
+            evreler[dizin.name] = [ilk, monotonic() - bas]
+
+    def hata_yaz(ad, hata):
+        if isinstance(hata, subprocess.TimeoutExpired):
+            hata = f"zaman aşımı ({hata.timeout:g} sn)"
+        tanim = f"{ad} kırmızı: {hata}"
+        hatalar[ad] = tanim
+        print(tanim, flush=True)
+
     with ThreadPoolExecutor(max_workers=len(parcalar)) as havuz:
         sonuclar = {
-            parca.ad: havuz.submit(kos, cikti / parca.ad, parca.hedefler)
+            parca.ad: havuz.submit(olc, kos, cikti / parca.ad, parca.hedefler)
             for parca, kos in zip(parcalar, (yerel, *uzaklar), strict=True)
         }
         for ad, sonuc in sonuclar.items():
             try:
                 sonuc.result()
+            except BaglantiKoptu as hata:
+                if ad == "yerel":
+                    hata_yaz(ad, hata)
+                else:
+                    yedekler[ad] = str(hata)
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as hata:
-                if isinstance(hata, subprocess.TimeoutExpired):
-                    hata = f"zaman aşımı ({hata.timeout:g} sn)"
-                tanim = f"{ad} kırmızı: {hata}"
-                hatalar[ad] = tanim
-                print(tanim, flush=True)
+                hata_yaz(ad, hata)
+    if yedekler:
+        (cikti / "yedekler.json").write_text(json.dumps(yedekler, ensure_ascii=False) + "\n",
+                                             encoding="utf-8")
+        for parca in parcalar:
+            if parca.ad in yedekler:
+                print(f"{parca.ad}: {yedekler[parca.ad]}. "
+                      "Sonucu doğrulanamayan kapılar Spark'ta çalışıyor.", flush=True)
+                try:
+                    olc(yerel, cikti / f"yerel-yedek-{parca.ad}", parca.hedefler)
+                except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as hata:
+                    hata_yaz(parca.ad, hata)
     if hatalar:
         (cikti / "hatalar.json").write_text(json.dumps(hatalar, ensure_ascii=False) + "\n",
                                              encoding="utf-8")
-    return birlestir(cikti, parcalar, siniflar, hatalar)
+    (cikti / "evreler.json").write_text(json.dumps(evreler) + "\n", encoding="utf-8")
+    return birlestir(cikti, parcalar, siniflar, hatalar, yedekler)
 
 
 def ana(kosucu, is_sayisi):
+    from bellek import tablo_oku
+    from kabul import kapasite
     from paket import yap
     from tasima import baglanti
 
@@ -258,8 +352,17 @@ def ana(kosucu, is_sayisi):
     tarifler = tarifleri_oku(KOK)
     siniflar = dogrula(tarifler)
     ana_dizin = KOK / "build/kosucu"
+    gecmis_yolu = ana_dizin / "sure-gecmisi.json"
     ana_dizin.mkdir(parents=True, exist_ok=True)
     cikti = Path(mkdtemp(prefix="run-", dir=ana_dizin))
+    is_sayisi = yerel_is_sayisi(is_sayisi, KOK)
+    yerel_bilgi = {}
+    if Path("/proc/meminfo").is_file():
+        try:
+            yerel_bilgi = saglik(cikti)
+            sagligi_yaz(cikti / "saglik-yerel.json", "yerel", yerel_bilgi)
+        except (OSError, ValueError) as hata:
+            raise ValueError(f"yerel takım sağlık denetimi: {hata}") from hata
 
     def yerel(hedef, kapilar):
         return isci(KOK, hedef, kapilar, is_sayisi)
@@ -268,6 +371,8 @@ def ana(kosucu, is_sayisi):
     arm_tcg = os.environ.get("KOSUCU_ARM_TCG", "0")
     if arm_tcg not in ("0", "1"):
         raise ValueError("KOSUCU_ARM_TCG 0 veya 1 olmalı")
+    if os.environ.get("KOSUCU_X86_TCG", "0") not in ("0", "1"):
+        raise ValueError("KOSUCU_X86_TCG 0 veya 1 olmalı")
     adresler = tuple(s.strip() for s in kosucu.split(","))
     if (not all(adresler) or len(adresler) > 2 or len(set(adresler)) != len(adresler)
             or (len(adresler) > 1 and "yerel" in adresler)):
@@ -276,31 +381,62 @@ def ana(kosucu, is_sayisi):
     bas = monotonic()
     with ExitStack() as bag:
         uzaklar = []
-        for adres in adresler:
+        for sira, adres in enumerate(adresler, 1):
             uzak = bag.enter_context(baglanti(adres, cikti, is_sayisi, sahte_sayisi=sahte_sayisi,
-                                              yedek_yerel=len(adresler) == 1))
+                                             yedek_yerel=len(adresler) == 1, arm_tcg=arm_tcg == "1",
+                                             yerel_llvm=yerel_bilgi.get("llvm_ana"),
+                                             saglik_adi=f"saglik-kosucu-{sira}.json"))
             if uzak is not None:
                 uzaklar.append(uzak)
         if len(adresler) > 1 and not uzaklar:
             print("Hiçbir koşucuya ulaşılamadı. Tüm kapılar yerelde.", flush=True)
-        kip = "bölünmüş" if uzaklar else "yerel"
+        tcg = os.environ.get("KOSUCU_X86_TCG") == "1" or os.environ.get("KEMGU_HIZLANDIRICI") == "tcg"
+        kimlikler = ["yerel", *(profil(uzak.adres, wsl=uzak.kaynaklar["wsl"], tcg=tcg)
+                                for uzak in uzaklar)]
+        gecmis = gecmisi_oku(gecmis_yolu)
+        sureler = medyanlar(gecmis, kimlikler)
+        # Ara takımlarda -j10 Spark ve -j12 WSL2 yaklaşık sekiz eşdeğer
+        # işi taşıdı. Bellek bekleme ve önkoşul aralıkları make işini azaltır.
+        kaynaklar = [{"is": is_sayisi, "etkin_is": max(1, is_sayisi * .8)}]
+        if yerel_bilgi:
+            kaynaklar[0]["konuk_havuzu_mib"] = kapasite(yerel_bilgi["kullanilabilir_mib"], is_sayisi)
+        for uzak in uzaklar:
+            bilgi = uzak.kaynaklar
+            kaynaklar.append({**bilgi, "etkin_is": max(1, bilgi["is"] * (2 / 3 if bilgi["wsl"] else 1))})
+        parcalar = planla(tarifler, siniflar, kaynaklar, arm_tcg=arm_tcg == "1", sureler=sureler)
+        if yerel_bilgi:
+            tablo = tablo_oku()
+            gereken = max((tablo.get(ad, 0) for ad in parcalar[0].kapsam), default=0)
+            tavan = kaynaklar[0]["konuk_havuzu_mib"]
+            if tavan < gereken:
+                raise ValueError(f"yerel konuk havuzu {tavan} MiB, en büyük kapı {gereken} MiB gerektiriyor")
+        kip = "bölünmüş" if len(parcalar) > 1 else "yerel"
         print(f"Takım kipi: {kip}. Sonuç dizini: {cikti}", flush=True)
-        sureler = gecmis_sureleri(KOK / "build/zaman.tsv") if uzaklar else None
-        parcalar = planla(tarifler, siniflar, bool(uzaklar), arm_tcg=arm_tcg == "1",
-                         sureler=sureler, kosucu_sayisi=len(uzaklar))
-        if uzaklar:
+        if uzaklar and len(parcalar) > 1:
             paket = cikti / "kaynak.tar"
             kaynak = paket, yap(KOK, paket)
-            uzaklar = [partial(uzak, kaynak=kaynak) for uzak in uzaklar[:len(parcalar) - 1]]
-        kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar)
+            konumlar = dict(zip(("kosucu", "kosucu-2"), uzaklar))
+            uzaklar = [partial(konumlar[p.ad], kaynak=kaynak) for p in parcalar[1:]]
+        else:
+            if uzaklar:
+                print("Koşuculara atanabilecek kapı yok. Tüm kapılar yerelde.", flush=True)
+            uzaklar = []
+        kod = koordinasyon(cikti, parcalar, siniflar, yerel, uzaklar, bas=bas)
+    takim_suresi = monotonic() - bas
+    konumlar = dict(zip(("yerel", "kosucu", "kosucu-2"), kimlikler))
     is_toplami = sum(
         json.loads(p.read_text(encoding="utf-8"))["is"]
         for parca in parcalar if (p := cikti / parca.ad / "sonuc.json").is_file()
     )
     komut = [sys.executable, str(KOK / "tools/kosucu/rapor.py"), str(cikti / "zaman.tsv"),
-             str(KOK / "build"), "--kip", kip, "--duvar", str(monotonic() - bas),
-             "--is", str(is_toplami or is_sayisi)]
+             str(KOK / "build"), "--kip", kip, "--duvar", str(takim_suresi),
+             "--is", str(is_toplami or is_sayisi), "--kosum", str(cikti), "--gecmis", str(gecmis_yolu)]
+    for dizin in sorted(cikti.iterdir()):
+        if (dizin / "kaynaklar.json").is_file():
+            komut.extend(("--makine", dizin.name, str(dizin)))
+            komut.extend(("--profil", dizin.name, konumlar.get(dizin.name, "yerel")))
     r = subprocess.run(komut, cwd=KOK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+    kaydet(gecmis_yolu, cikti / "kapilar.tsv", {**konumlar, "yerel-yedek": "yerel"})
     (cikti / "zaman_raporu.txt").write_bytes(r.stdout)
     print(r.stdout.decode("utf-8", errors="replace"), end="", flush=True)
     for ad in ("zaman.tsv", "kapilar.tsv", "zaman_raporu.txt"):
