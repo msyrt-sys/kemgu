@@ -217,3 +217,29 @@ yeşil ve 18 şemsiye kaydı var. 6. bölümün iki zorunlu kontrolü yeşil.
   koşucu örnekleri geçti.
 - Mutasyonda ayar dosyasındaki adres yok sayıldı. Dosyadan seçim
   ve varsayılan ev dizini denetimleri kırmızıya düştü.
+
+## 8. Konak süreleri, bağlantı ve doluluk raporu
+
+- Planlayıcı Spark ve koşucu için ayrı kapı medyanları kullanır.
+  Koşucu ölçümü eksikse aynı sınıfın ölçülen konak oranı uygulanır.
+  WSL2 başlangıç profili 74 ortak kapıda 1,69 oranıyla üretildi.
+  Önceki bölünmüş kontroldeki 78 uzak kapıya karşı yeni ilk plan
+  WSL2'ye 58 kapı veriyor.
+- SSH işçisi ayrık oturumda çalışır ve çıkışını atomik dosyada
+  yayımlar. Geçici kopmada aynı iş sorgulanır. Bağlantı dönmezse
+  sonucu doğrulanamayan kapılar Spark'ta, ilk Spark aşaması bittikten
+  sonra aynı iş bütçesiyle yürütülür. Uzak kâhin hataları kırmızı kalır.
+- Rapor her konak için CPU boşta eşdeğerini, diğer tarafı bekleme
+  süresini, ölçülen önkoşul zincirini ve en uzun 10 kapının kendi
+  makinesindeki zaman aralığını gösterir. Önceki başarılı konak
+  medyanına göre 1,5 katı aşan süre uyarı olarak yazılır.
+- Soğuk x86 karşılaştırmasında PVH alt make'i ortak nesneleri ikinci
+  kez derleyebildi. Üst make grafiğine aynı ürünler eklendi. Ölçülen
+  seri açılış ve OVMF kabuğunda WSL2 için kapı bazında TCG seçiliyor.
+- Kapılar: 43 koşucu testi geçti, ShellCheck gerektiren 1 test
+  atlandı. Sınıf ve bellek envanterleri ile 196 iddialık bölüm
+  kapsamı değişmedi.
+- Mutasyonlar: ortak süreye dönme, SSH yeniden bağlantısını kesme,
+  yerel yedeği iptal etme, ilk 10 yerine 11 satır yazma, tam 1,5
+  katı gerileme sayma, PVH ortak önkoşulunu silme ve TCG seçimini
+  kaldırma ilgili denetimleri kırdı.

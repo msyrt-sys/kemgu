@@ -2085,12 +2085,14 @@ calistir_uart_merhaba_x86_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 #          #GP/#PF ile çekirdeğe kontrollü dönüş; yapısal: iretq + 0xee kapı baytı.
 # PVH kanıtlarının aynı imajı, seri günlüğü ve ara IR'ı bütün koşum boyunca korunur.
 .PHONY: _kem_os_x86_kos
-calistir_kem_os_x86: | $(BUILD)
-	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/kem_os_x86.lock "$(MAKE)" --no-print-directory _kem_os_x86_kos
-_kem_os_x86_kos: $(BUILD)/kemgu$(EXE) \
+# Üst make ortak derleme ürünlerini hazırlar; alt make bunları yeniden kurmaz.
+calistir_kem_os_x86 _kem_os_x86_kos: $(BUILD)/kemgu$(EXE) \
 		$(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o \
 		$(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o \
 		$(BUILD)/bm_x86_panik.o
+calistir_kem_os_x86:
+	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/kem_os_x86.lock "$(MAKE)" --no-print-directory "KEMGU_QEMU_KAYDI=$(KEMGU_QEMU_KAYDI)" _kem_os_x86_kos
+_kem_os_x86_kos:
 	@echo "Bare-metal kem_os x86_64 (saf-.kem allocator): CAT -> LLVM IR..."
 	cat runtime/kem_heap.kem runtime/kem_zaman.kem runtime/mimari/x86_64/kem_zaman_hw.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/x86_64/kem_gorev_hw.kem runtime/mimari/x86_64/kem_uart.kem runtime/mimari/x86_64/kem_bariyer.kem runtime/mimari/x86_64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_virtio_net.kem runtime/mimari/x86_64/kem_pvh.kem runtime/mimari/x86_64/kem_kesif.kem runtime/mimari/x86_64/kem_mmu_hw.kem runtime/mimari/x86_64/kem_ring3_hw.kem runtime/mimari/x86_64/kem_surec_hw.kem runtime/kem_dtb.kem runtime/mimari/x86_64/kem_pci_hw.kem runtime/kem_dizi_genis.kem runtime/mimari/x86_64/kem_gc_yurut.kem runtime/mimari/x86_64/kem_ekran_bga.kem runtime/mimari/x86_64/kem_ps2_hw.kem runtime/mimari/x86_64/kem_uefi.kem runtime/mimari/x86_64/kem_ekran_gop.kem runtime/mimari/x86_64/kem_bellek_harita.kem runtime/mimari/x86_64/kem_acpi_uefi.kem runtime/mimari/x86_64/kem_apic_hw.kem runtime/mimari/x86_64/kem_kilit_hw.kem runtime/mimari/x86_64/kem_guc_hw.kem runtime/mimari/x86_64/kem_rtc_hw.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os_x86.kem > $(BUILD)/kem_os_x86_comb.kem
 	@python3 test/x86_heap_bagla.py $(BUILD)/kem_os_x86_comb.kem
@@ -5209,7 +5211,7 @@ _test_tumu_olcum: | $(BUILD)
 	@rm -f $(BUILD)/zaman.tsv; takim=0; rapor=0; \
 	 python3 tools/kosucu/olcum.py $(BUILD)/kosucu/olcum "$(MAKE)" -k test_tumu ZAMAN_KAYDI=$(BUILD)/zaman.tsv || takim=$$?; \
 	 python3 tools/kapi/siniflar.py --zaman $(BUILD)/zaman.tsv || exit $$?; \
-	 python3 tools/kosucu/rapor.py $(BUILD)/zaman.tsv $(BUILD) 15 --makine yerel $(BUILD)/kosucu/olcum --yerel-kapilar $(BUILD)/kapilar.tsv > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
+	 python3 tools/kosucu/rapor.py $(BUILD)/zaman.tsv $(BUILD) 15 --makine yerel $(BUILD)/kosucu/olcum --yerel-kapilar $(BUILD)/kapilar.tsv --gecmis $(BUILD)/kosucu/sure-gecmisi.json > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
 	 disk=0; python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json >> $(BUILD)/zaman_raporu.txt || disk=$$?; \
 	 cat $(BUILD)/zaman_raporu.txt || exit $$?; \
 	 if [ "$$takim" -eq 0 ] && [ "$$disk" -ne 0 ]; then exit "$$disk"; fi; \

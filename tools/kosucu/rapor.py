@@ -14,6 +14,7 @@ sys.path.insert(0, str(KOK / "tools/kapi"))
 from make_tarifleri import tarifleri_oku
 from olcum import cpu_ozeti, make_is_sayisi
 from siniflar import dogrula
+from sureler import gecmisi_oku, kaydet, medyanlar
 from zaman_raporu import Olcum, bicim, butceleri_oku, kayitlari_oku, raporla
 
 
@@ -81,8 +82,8 @@ def makine_raporu(ad, dizin, tarifler, kayit):
     bellek = f"{mib} MiB" if mib is not None else "bellek ölçümü yok"
     print(f"  {ad}: {kaynaklar['cpu']} CPU · {bellek} · -j{kaynaklar['is']}")
     ham = dizin / "zaman.ham.tsv"
-    sureler = kayitlari_oku(ham).sureler if ham.is_file() else kayit.sureler
-    sure, zincir = bagimlilik_zinciri(tarifler, sureler)
+    kayit = kayitlari_oku(ham) if ham.is_file() else kayit
+    sure, zincir = bagimlilik_zinciri(tarifler, kayit.sureler)
     if zincir:
         print(f"    Ölçülen önkoşul zinciri ({bicim(sure)}): " + " → ".join(zincir))
     yol = dizin / "cpu.procstat"
@@ -90,6 +91,42 @@ def makine_raporu(ad, dizin, tarifler, kayit):
         cpu, bos, aralik = cpu_ozeti(yol)
         if cpu is not None:
             print(f"    CPU doluluğu %{cpu:.1f} · boşta eşdeğeri {bicim(bos)} / {bicim(aralik)}")
+    return kayit
+
+
+def en_uzun_kapilar(makine_kayitlari):
+    sirali = []
+    for konum, kayit in makine_kayitlari:
+        for ad, sure in kayit.sureler.items():
+            if ad.startswith("calistir_"):
+                ilk, son = kayit.araliklar[ad]
+                sirali.append((sure, konum, ad, ilk - kayit.baslangic, son - kayit.baslangic))
+    return sorted(sirali, key=lambda s: (-s[0], s[1], s[2]))[:10]
+
+
+def kosum_olaylari(dizin):
+    evreler = json.loads((dizin / "evreler.json").read_text(encoding="utf-8"))
+    bitisler = {}
+    for ad, (_, son) in evreler.items():
+        makine = "yerel" if ad.startswith("yerel-yedek-") else ad
+        bitisler[makine] = max(son, bitisler.get(makine, 0))
+    son = max(bitisler.values(), default=0)
+    for ad, bitis in sorted(bitisler.items()):
+        print(f"  {ad}: koordinasyon başlangıcından bitiş {bicim(bitis)} · diğer tarafı bekleme {bicim(son - bitis)}")
+    yedek = dizin / "yedekler.json"
+    if yedek.is_file():
+        for ad, neden in json.loads(yedek.read_text(encoding="utf-8")).items():
+            print(f"  {ad}: {neden}. Doğrulanamayan kapılar Spark'ta yeniden çalıştırıldı.")
+    for yol in sorted(dizin.glob("*/baglanti.log")) + list(dizin.glob("baglanti.log")):
+        for satir in yol.read_text(encoding="utf-8").splitlines():
+            print(f"  {satir}")
+
+
+def gerilemeler(kayit, onceki):
+    return sorted(((sure / onceki[ad], ad, sure, onceki[ad])
+                   for ad, sure in kayit.sureler.items()
+                   if ad not in kayit.hatalar and onceki.get(ad, 0) > 0
+                   and sure > 1.5 * onceki[ad]), reverse=True)
 
 
 def yerel_kapilari_yaz(yol, tarifler, kayit):
@@ -111,7 +148,8 @@ def yerel_kapilari_yaz(yol, tarifler, kayit):
     yol.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
 
 
-def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi, *, makineler=(), tarifler=None):
+def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi, *,
+           makineler=(), tarifler=None, kosum=None, gecmis=None, profiller=None):
     print(f"Takım kipi: {kip}")
     if duvar is not None and kayit.sureler:
         kayit.bitis = kayit.baslangic + duvar
@@ -128,8 +166,20 @@ def goster(kayit, siniflar, butceler, build, adet, kip, duvar, is_sayisi, *, mak
     if kapilar:
         ad, sure = max(kapilar.items(), key=lambda p: p[1])
         print(f"  Kritik yol (en uzun kapı): {ad} {bicim(sure)}")
-    for ad, dizin in makineler:
-        makine_raporu(ad, dizin, tarifler, kayit)
+    makine_kayitlari = [(ad, makine_raporu(ad, dizin, tarifler, kayit)) for ad, dizin in makineler]
+    if kosum:
+        kosum_olaylari(kosum)
+    if en_uzun := en_uzun_kapilar(makine_kayitlari or [("takım", kayit)]):
+        print("  En çok bekleten 10 kapı (tarif süresi, konak içindeki başlangıç ve bitiş)")
+        for sure, konum, ad, ilk, son in en_uzun:
+            print(f"    {bicim(sure)} · {konum} · {bicim(ilk)}–{bicim(son)} · {ad}")
+    for konum, ham in makine_kayitlari:
+        kimlik = (profiller or {}).get(konum, "yerel")
+        if gecmis:
+            onceki, = medyanlar(gecmis, [kimlik], tohum=False)
+            for oran, ad, sure, taban in gerilemeler(ham, onceki):
+                print(f"  ⚠ SÜRE GERİLEMESİ {konum} {ad} {sure:.3f} sn · "
+                      f"geçmiş medyan {taban:.3f} sn · {oran:.2f}×")
     duvar = kayit.duvar if duvar is None else duvar
     if duvar:
         verim = 100 * sum(kapilar.values()) / (duvar * is_sayisi)
@@ -148,6 +198,9 @@ def main():
     p.add_argument("--is", dest="is_sayisi", type=int)
     p.add_argument("--makine", action="append", nargs=2, default=[], metavar=("AD", "DİZİN"))
     p.add_argument("--yerel-kapilar", type=Path)
+    p.add_argument("--kosum", type=Path)
+    p.add_argument("--gecmis", type=Path)
+    p.add_argument("--profil", action="append", nargs=2, default=[])
     a = p.parse_args()
     if a.duvar is not None and (not math.isfinite(a.duvar) or a.duvar <= 0):
         p.error("duvar süresi pozitif olmalı")
@@ -161,8 +214,13 @@ def main():
         tarifler = tarifleri_oku(KOK)
         if a.yerel_kapilar:
             yerel_kapilari_yaz(a.yerel_kapilar, tarifler, kayit)
-        return goster(kayit, siniflar, butceleri_oku(a.butce), a.build, a.adet, a.kip, a.duvar,
-                      a.is_sayisi, makineler=makineler, tarifler=tarifler)
+        gecmis = gecmisi_oku(a.gecmis) if a.gecmis else {}
+        kod = goster(kayit, siniflar, butceleri_oku(a.butce), a.build, a.adet, a.kip, a.duvar,
+                     a.is_sayisi, makineler=makineler, tarifler=tarifler, kosum=a.kosum,
+                     gecmis=gecmis, profiller=dict(a.profil))
+        if a.yerel_kapilar and a.gecmis:
+            kaydet(a.gecmis, a.yerel_kapilar, {"yerel": "yerel"})
+        return kod
     except (OSError, ValueError) as hata:
         p.exit(2, f"Zaman raporu üretilemedi: {hata}\n")
 

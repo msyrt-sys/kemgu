@@ -3,12 +3,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import sys
 
 from bellek import konak, tablo_oku
 from kabul import kapasite
 from paket import dogrula
 from takim import KOK, agac, isci, tarifleri_oku
+from sureler import WSL_TCG_KAPILARI
 
 
 def main():
@@ -45,6 +47,8 @@ def main():
             os.environ["KEMGU_ARM_HIZ"] = "tcg"
         if a.tcg:
             os.environ["KEMGU_HIZLANDIRICI"] = "tcg"
+        elif "microsoft" in platform.release().casefold():
+            os.environ["KEMGU_WSL_TCG_KAPILARI"] = " ".join(sorted(WSL_TCG_KAPILARI))
         return isci(KOK, a.cikti, a.kapilar, paralel)
     except (OSError, ValueError, StopIteration) as hata:
         p.exit(1, f"Koşucu işçisi kırmızı: {hata}\n")

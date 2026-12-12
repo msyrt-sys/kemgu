@@ -8,6 +8,9 @@ if [ "$1" = "-c" ] || [ -z "${KEMGU_ZAMAN_DOSYASI:-}" ]; then
     exec /bin/bash "$@"
 fi
 hedef=$1; shift
+case " ${KEMGU_WSL_TCG_KAPILARI:-} " in
+    *" $hedef "*) export KEMGU_HIZLANDIRICI=tcg ;;
+esac
 if [[ -n ${KEMGU_BELLEK_HAVUZU:-} && "$hedef" == calistir_* \
       && "$hedef" != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]]; then
     araclar="${0%/*}/../tools/kosucu"
