@@ -7330,6 +7330,37 @@ işlev kd_guncel_eski(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> sonuç
     } }
 }
 
+işlev kd_guncel_saglik_kaydi(a: &değişken BlokDonanim,lba: tam64,surum: tam64,boy: tam32) -> sonuç<mantıksal,metin> {
+    eşleş bd_ham_yaz(a,lba,guncel_yuva_yaz(surum,boy,0,2)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver bd_flush(a);
+}
+
+// B imajının sağlığı, aygıtlar ve kabuk başlatıldıktan sonra kalıcı olur.
+işlev kd_guncel_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken surum: tam64=uefi_guncel_surum();
+    eğer surum==0 { ver tamam(yanlış); }
+    eğer d.kok<0 { ver hata("guncelle: acilis diski yok"); }
+    değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    eşleş kd_guncel_hedef(d,kok.indeks) { hata(e)=>{ver hata(e);} tamam(p)=>{
+        eşleş kd_oku(d,kok.indeks,p.bas,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eğer değil kur_bayt::imza_esit(b,0,"KEMAB41") veya arsiv_saglama::crc32(b,0,508)!=oku_le32(b,508) veya oku_le64(b,8)!=surum {
+                ver hata("guncelle: B saglik kaydi uyusmuyor");
+            }
+            eğer oku_le32(b,24)==2 { ver tamam(yanlış); }
+            değişken boy: tam32=oku_le32(b,16) olarak tam32;
+            eğer oku_le32(b,24)!=1 veya oku_le32(b,20)>2 veya boy<64 veya boy>GUNCEL_IMAJ_AZAMI {
+                ver hata("guncelle: B saglik kaydi gecersiz");
+            }
+            değişken a: BlokDonanim=dizi_al(d.aygitlar,kok.indeks);
+            değişken r: sonuç<mantıksal,metin> = kd_guncel_saglik_kaydi(&değişken a,p.bas,surum,boy);
+            dizi_yaz(d.aygitlar,kok.indeks,a);
+            eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{
+                ekran_cift_yaz(kd_tamsayi("GUNCELLE B SAGLIKLI",surum));ver tamam(v);
+            } }
+        } }
+    } }
+}
+
 işlev kd_guncel_yaz(a: &değişken BlokDonanim,p: DiskBolumu,imaj: Dizi<dtam8>,surum: tam64) -> sonuç<mantıksal,metin> {
     değişken ofs: tam32=0; değişken toplam: tam32=dizi_boyut(imaj);
     iken ofs<toplam {
@@ -9166,6 +9197,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             tamam(v) => { }
         }
     }
+    eşleş kd_guncel_saglik(d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));} tamam(v)=>{} }
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     iken doğru {

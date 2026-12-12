@@ -58,3 +58,9 @@
 - `guncelle` HTTPS paketini kurulu sistemin 16 MiB `/ram` alanına alır. ESP'deki indirme aracı TLS sertifikasını doğrular. Yayıncı imzası, sürüm ve imaj özeti denetlendikten sonra B bölümü yazılır ve açılış kaydı son yazımla yayımlanır.
 - `make -f tests/drivers/Makefile.drivers dalga41-guncelle` iki derleyicide yalnız geri döngüye bağlı HTTPS kâhinini, geçersiz imza ve özette tüm disk SHA-256 değerinin korunmasını, eski sürüm reddini ve A baytları değişmeden B'den açılışı doğruladı.
 - B'nin açılış kaydını sıfırlayan C mutasyonunda indirme ve veri aktarımı başarılıydı. Bağımsız sektör kâhini yayımlanan kaydı bulamadı. Günlükler `build/dalga41/guncelle.log` ve `build/dalga41/mut9-c.log` altında.
+
+## 10 — A/B sağlık ve geri dönüş
+
+- UEFI deneme sayısını çekirdeğe geçmeden önce B'nin kontrol sektöründe azaltır ve diske aktarır. Kabuk hazır olduğunda çekirdek aynı bölüm ve sürüm için sağlıklı kaydını yazar. Sonraki açılışlar sağlıklı B'yi kullanır.
+- `make -f Makefile -f tests/drivers/Makefile.drivers -j2 --output-sync=target _dalga41-guncelle _dalga41-ab` iki derleyicide B'nin sağlık kaydını iki açılışta doğruladı. İmzalı, girişte duran ELF üç ayrı QEMU açılışında 2, 1, 0 sayacını bıraktı. Dördüncü açılış ham A bölümünden kabuğa ulaştı. A'nın baytları korundu, B durumu 3 oldu.
+- EFI'nin denemeyi azaltmasını atlayan mutasyon, ilk başarısız açılıştan sonra kalan deneme sayısı denetiminde yakalandı. Günlükler `build/dalga41/guncel10.log` ve `build/dalga41/mut10.log` altında. Tamamen duran konukta bir sonraki açılışı sıfırlama veya güç çevrimi başlatır.

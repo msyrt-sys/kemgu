@@ -154,6 +154,12 @@ yayıncı anahtarını ve HTTPS indirme aracını ESP'de taşımalıdır. Paket
 imzası, hedef mimari, sürüm ve SHA-256 özeti geçerli olduğunda imaj B'ye
 yazılır ve sonraki açılış bu imajı seçer.
 
+B açılışında kabuk hazır olduğunda sistem sürümü sağlıklı olarak
+işaretler. Kabuk açılmadan duran bir konuk yeniden başlatılabilir.
+Üç başarısız açılıştan sonra ürün yazılımı diskteki önceki A imajını
+seçer. `/ev` ve `/ayarlar` iki sistem sürümünde de aynı veri bölümünü
+kullanır.
+
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
 ```text
 guncelle https://dalga39.test/iyi

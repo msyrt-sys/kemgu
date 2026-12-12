@@ -24,3 +24,14 @@ verilir.
 python3 tools/codex/dalga41_paket.py anahtar build/test.key build/test.pub
 python3 tools/codex/dalga41_paket.py imzala build/test.key x86_64 2 build/sistem.img build/sistem.guncel
 ```
+
+## A/B açılış kaydı
+
+B bölümünün ilk sektöründe `KEMAB41`, sürüm, ELF uzunluğu, kalan
+deneme sayısı ve durum bulunur. CRC32 sektörün son dört baytında durur.
+ELF, bölümün sekizinci sektöründen başlar. Güncelleme üç deneme ile
+durum `1` olarak yayımlanır. UEFI her denemeyi başlatmadan önce sayacı
+azaltır ve sektörün disk aktarımını tamamlar. Kabuk açılışı tamamlanırsa
+çekirdek kaydı durum `2` olarak saklar. Bu sürüm sonraki açılışlarda
+sayaç tüketmez. Denemeler tükenirse UEFI durum `3` yazar ve A'nın ham
+sistem bölümünü yükler. Bu durumda ancak daha yeni bir imaj B'ye yazılabilir.

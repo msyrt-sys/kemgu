@@ -15,7 +15,7 @@ import zlib
 
 sys.path.insert(0,'tests/drivers/ag')
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, ozet
-from dalga12_kahin import boot
+from dalga12_kahin import boot, wait_for
 from dalga39_https_qemu import DNS, IP
 from dalga39_tls_qemu import sert
 from surec_elf import derle
@@ -56,25 +56,52 @@ def tls_hazirla(w):
     return ayar,sert('kok','kok',kok,kok,2,True)
 
 
-def paketler(w):
+def duracak_elf(elf):
+    # Konuk girişini durdur, ELF biçimini ve ayrıca sınanan imzayı koru.
+    veri=bytearray(elf.read_bytes())
+    entry,ph=struct.unpack_from('<QQ',veri,24)
+    adim,adet=struct.unpack_from('<HH',veri,54)
+    for i in range(adet):
+        tur,bayrak,ofset,sanal,_,boy=struct.unpack_from('<IIQQQQ',veri,ph+i*adim)
+        if tur==1 and bayrak&1 and sanal<=entry and entry+4<=sanal+boy:
+            konum=ofset+entry-sanal
+            veri[konum:konum+4]=bytes.fromhex('fa f4 eb fd')
+            return veri
+    raise AssertionError('ELF girişinin dosya aralığı yok')
+
+
+def paketler(w,geri_donus):
     arac=[sys.executable,'tools/codex/dalga41_paket.py']
     subprocess.run([*arac,'anahtar',w/'test.key',w/'test.pub'],check=True)
+    aday=w/'k.elf'
+    if geri_donus:
+        aday=w/'dur.elf'
+        aday.write_bytes(duracak_elf(w/'k.elf'))
     for ad,surum in (('iyi','2'),('eski','1')):
-        subprocess.run([*arac,'imzala',w/'test.key','x86_64',surum,w/'k.elf',w/ad],check=True)
+        subprocess.run([*arac,'imzala',w/'test.key','x86_64',surum,aday,w/ad],check=True)
     iyi=(w/'iyi').read_bytes()
     imza=iyi[:64]+bytes([iyi[64]^1])+iyi[65:]
     ozet_hata=iyi[:128]+bytes([iyi[128]^1])+iyi[129:]
     return {'/iyi':iyi,'/eski':(w/'eski').read_bytes(),'/imza':imza,'/ozet':ozet_hata}
 
 
-def kos(w,derleyici,kaynak):
+def yuva(b,boy,kalan,durum):
+    okunan=struct.unpack_from('<8sQIII',b)
+    beklenen=(b'KEMAB41\0',2,boy,kalan,durum)
+    assert okunan==beklenen,(okunan,beklenen)
+    assert zlib.crc32(b[:508])==struct.unpack_from('<I',b,508)[0]
+
+
+def kos(w,derleyici,kaynak,geri_donus,efi):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':kaynak})
     indir=w/'indir.elf'
     derle(derleyici,Path('test/kullanici/indir.kem'),indir)
     tls,kok=tls_hazirla(w)
-    icerikler=paketler(w)
+    icerikler=paketler(w,geri_donus)
+    if efi:
+        (w/'esp/EFI/BOOT/BOOTX64.EFI').write_bytes(efi.read_bytes())
     usb,_=usb_hazirla(w,{},guven_pem=kok,yayinci_anahtari=(w/'test.pub').read_bytes(),guncel_indir=indir.read_bytes())
     nvme=imaj(w,'nvme.img',HEDEF_SEKTOR)
     sata=imaj(w,'sata.img',32*2048)
@@ -113,22 +140,45 @@ def kos(w,derleyici,kaynak):
                 s.shutdown();t.join()
     imaj_b=b.read()
     assert a.read()==ilk_a
-    assert struct.unpack_from('<8sQIII',imaj_b)==(b'KEMAB41\0',2,len(icerikler['/iyi'])-128,3,1)
-    assert zlib.crc32(imaj_b[:508])==struct.unpack_from('<I',imaj_b,508)[0]
-    assert imaj_b[4096:4096+len(icerikler['/iyi'])-128]==icerikler['/iyi'][128:]
-    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,ser):
-        acilis_konsolu(w,q,p,ser)
-        assert b'KEMGU EFI B IMI' in ser.read_bytes()
-    print(f'DALGA41 HTTPS B OK {derleyici}',flush=True)
+    boy=len(icerikler['/iyi'])-128
+    yuva(imaj_b,boy,3,1)
+    assert imaj_b[4096:4096+boy]==icerikler['/iyi'][128:]
+    opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
+    if geri_donus:
+        for kalan in (2,1,0):
+            with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+                wait_for(p,lambda: ser.exists() and b'KEMGU EFI SONRASI' in ser.read_bytes(),seconds=70)
+                cikti=ser.read_bytes()
+                assert b'KEMGU EFI B IMI' in cikti and b'KABUK_HAZIR' not in cikti,cikti
+                yuva(b.read(),boy,kalan,1)
+        with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+            acilis_konsolu(w,q,p,ser)
+            cikti=ser.read_bytes()
+            assert b'KEMGU EFI A GERI DONUS' in cikti and b'KEMGU EFI A IMI' in cikti,cikti
+            assert b'KEMGU EFI B IMI' not in cikti
+        yuva(b.read(),boy,0,3)
+        print(f'DALGA41 A/B OK {derleyici} deneme=2,1,0 yuva=A',flush=True)
+    else:
+        for i in range(2):
+            with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+                acilis_konsolu(w,q,p,ser)
+                cikti=ser.read_bytes()
+                assert b'KEMGU EFI B IMI' in cikti,cikti
+                assert (b'GUNCELLE B SAGLIKLI 2' in cikti)==(i==0),cikti
+            yuva(b.read(),boy,0,2)
+        print(f'DALGA41 HTTPS B OK {derleyici} saglik=2',flush=True)
+    assert a.read()==ilk_a
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('kaynak',nargs='?',default='test/ornekler/kem_os_x86_kabuk.kem')
+    p.add_argument('--geri-donus',action='store_true')
+    p.add_argument('--efi',type=Path)
     a=p.parse_args()
     with tempfile.TemporaryDirectory(prefix='d41g-',dir='build') as gecici:
-        kos(Path(gecici).resolve(),a.derleyici,a.kaynak)
+        kos(Path(gecici).resolve(),a.derleyici,a.kaynak,a.geri_donus,a.efi)
 
 
 if __name__=='__main__':

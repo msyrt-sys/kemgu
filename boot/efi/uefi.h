@@ -59,9 +59,17 @@ struct Dosya {
 };
 typedef struct Fs Fs;
 struct Fs { U64 surum; Durum (*kok)(Fs*,Dosya**); };
-typedef struct { U64 surum; U32 *ortam; } BlokGiris;
+typedef struct BlokGiris BlokGiris;
+struct BlokGiris {
+ U64 surum; U32 *ortam;
+ void *reset,*read_blocks,*write_blocks;
+ Durum (*aktar)(BlokGiris*);
+};
 typedef struct DiskGiris DiskGiris;
-struct DiskGiris { U64 surum; Durum (*oku)(DiskGiris*,U32,U64,U64,void*); };
+struct DiskGiris {
+ U64 surum; Durum (*oku)(DiskGiris*,U32,U64,U64,void*);
+ Durum (*yaz)(DiskGiris*,U32,U64,U64,void*);
+};
 typedef struct { U32 surum,gen,yuk,bicim,maskeler[4],satir; } KipBilgi;
 typedef struct { U32 azami,kip; KipBilgi *bilgi; U64 bilgi_boy,fb,fb_boy; } Kip;
 typedef struct Gop Gop;
@@ -76,4 +84,5 @@ OFS(Runtime,degisken_oku,72); OFS(Runtime,degisken_yaz,88);
 OFS(Sistem,adet,104); OFS(Sistem,tablolar,112); OFS(Metin,yaz,8);
 OFS(Yuklu,aygit,24); OFS(Yuklu,taban,64); OFS(Dosya,oku,32);
 OFS(Kip,fb,24); OFS(KipBilgi,satir,32);
+OFS(DiskGiris,yaz,16); OFS(BlokGiris,aktar,40);
 _Static_assert(sizeof(Acilis)==192,"Acilis boyu");
