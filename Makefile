@@ -5182,12 +5182,16 @@ test_tumu_olcum: takim_kilidi_olcum
 KOSUCU ?= yerel
 KOSUCU_YEREL_IS ?= 10
 KOSUCU_ARM_TCG ?= 0
-.PHONY: test_tumu_bolunmus _test_tumu_bolunmus takim_kilidi_zorla
+.PHONY: test_tumu_bolunmus _test_tumu_bolunmus test_tumu_hizli _test_tumu_hizli takim_kilidi_zorla
 test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
 test_tumu_bolunmus: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
 test_tumu_bolunmus: takim_kilidi_bolunmus
 
-# Her iki kip aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.
+test_tumu_hizli: export KEMGU_HIZLI_KOSUCU := $(if $(filter file,$(origin KOSUCU)),,$(KOSUCU))
+test_tumu_hizli: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
+test_tumu_hizli: takim_kilidi_hizli
+
+# Tüm kipler aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.
 takim_kilidi_%: takim_kilidi_zorla | $(BUILD)
 	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/zaman.lock "$(MAKE)" --no-print-directory _test_tumu_$*
 
@@ -5195,6 +5199,9 @@ takim_kilidi_zorla:
 
 _test_tumu_bolunmus:
 	+@python3 tools/kosucu/takim.py --is "$(KOSUCU_YEREL_IS)"
+
+_test_tumu_hizli:
+	+@python3 tools/kosucu/hizli.py "$(MAKE)" "$(KOSUCU_YEREL_IS)"
 
 # Aynı çalışma ağacında yayımlanan zaman.tsv, disk tabanı ve rapor bir takıma aittir.
 _test_tumu_olcum: | $(BUILD)

@@ -205,3 +205,15 @@ KOSUCU=ssh://bakva@192.168.1.108:2222`, `124a3748` kaynağıyla
 22 dk 23 sn'de geçti. Spark 204 kapıyı 12 dk 14 sn'de,
 koşucu 78 kapıyı 21 dk 55 sn'de tamamladı. 264 tarifli kapı
 yeşil ve 18 şemsiye kaydı var. 6. bölümün iki zorunlu kontrolü yeşil.
+
+## 7. Varsayılan hızlı takım
+
+- `make test_tumu_hizli`, `$XDG_CONFIG_HOME/kemgu/kosucu` ya da
+  `~/.config/kemgu/kosucu` dosyasındaki adresi okur. Açık `KOSUCU`
+  değeri önceliklidir. Ayar yoksa yerel ölçüm kullanılır. İlk SSH
+  bağlantısı kurulamazsa neden yazılır ve tüm kapılar yerelde koşar.
+- Koşucu testlerinde 36 geçti, ShellCheck gerektiren 1 test atlandı.
+  Make entegrasyonunda ayarsız, ayarlı, açık yerel ve erişilemeyen
+  koşucu örnekleri geçti.
+- Mutasyonda ayar dosyasındaki adres yok sayıldı. Dosyadan seçim
+  ve varsayılan ev dizini denetimleri kırmızıya düştü.
