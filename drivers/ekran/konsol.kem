@@ -26,10 +26,26 @@ genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam3
         gecmis: [], gecmis_gen: 0, gecmis_sinir: 0, gecmis_boy: 0, gecmis_toplam: 0, kabuk_satir_basi: doğru });
 }
 genel işlev konsol_gecmis_ac(k: &değişken Konsol, satir: tam32) {
-    eğer satir<1 veya satir>1000 veya k.sutunlar*satir>349525 { ver; }
-    değişken adet: tam32 = 3*k.sutunlar*satir;
-    değişken gecmis: Dizi<tam32> = dizi_olustur(adet);
-    k.gecmis=gecmis; k.gecmis_gen=k.sutunlar; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
+    konsol_gecmis_kur(k,satir,k.sutunlar,doğru);
+}
+// Genişleyebilen terminalde her geçmiş satırı aynı adımı kullanır.
+genel işlev konsol_gecmis_kur(k: &değişken Konsol,satir: tam32,gen: tam32,ayir: mantıksal) {
+    eğer satir<1 veya satir>1000 veya gen<k.sutunlar veya gen>4096 veya gen*satir>349525 { ver; }
+    değişken gecmis: Dizi<tam32> = [];
+    eğer ayir { gecmis=dizi_olustur(3*gen*satir); }
+    k.gecmis=gecmis; k.gecmis_gen=gen; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
+}
+genel işlev konsol_genislet(k: &değişken Konsol,gen: tam32,yuk: tam32) -> mantıksal {
+    eğer gen<1 veya yuk<1 veya gen>4096 veya yuk>4096 veya gen*yuk>1048576 { ver yanlış; }
+    değişken n: tam32=gen*yuk;
+    değişken i: tam32=dizi_boyut(k.kodlar);
+    iken i<n {
+        dizi_ekle(k.kodlar,32); dizi_ekle(k.renkler,k.on); dizi_ekle(k.arkalar,k.arka);
+        i=i+1;
+    }
+    i=dizi_boyut(k.kirli);
+    iken i<yuk { dizi_ekle(k.kirli,1); i=i+1; }
+    ver konsol_boyutla(k,gen,yuk);
 }
 genel işlev konsol_tumu_kirli(k: &değişken Konsol) {
     değişken i: tam32 = 0;
@@ -124,6 +140,7 @@ genel işlev konsol_kaydir_bolge(k: &değişken Konsol,ust: tam32,alt: tam32) {
     eğer k.gecmis_sinir>0 ve ust==0 ve alt==k.satirlar-1 {
         değişken satir: tam32 = (k.gecmis_toplam%(k.gecmis_sinir olarak tam64)) olarak tam32;
         değişken ilk: mantıksal = k.gecmis_boy<k.gecmis_sinir;
+        değişken ayir: mantıksal = satir*k.gecmis_gen*3>=dizi_boyut(k.gecmis);
         değişken sutun: tam32 = 0;
         iken sutun<k.gecmis_gen {
             değişken kod: tam32=32;
@@ -134,7 +151,7 @@ genel işlev konsol_kaydir_bolge(k: &değişken Konsol,ust: tam32,alt: tam32) {
                 on=dizi_al(k.renkler,sutun);
                 arka=dizi_al(k.arkalar,sutun);
             }
-            eğer ilk {
+            eğer ayir {
                 dizi_ekle(k.gecmis,kod); dizi_ekle(k.gecmis,on); dizi_ekle(k.gecmis,arka);
             } değilse {
                 değişken p: tam32 = (satir*k.gecmis_gen+sutun)*3;

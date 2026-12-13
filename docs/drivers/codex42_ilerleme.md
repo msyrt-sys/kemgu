@@ -77,3 +77,9 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 - `dalga42-belgeler` iki derleyicide iki ayrı düzenleyicinin değiştirilen ve kaydedilen içeriğini, gerçek dosya baytlarını, HTML'nin Türkçe düz metnini, Python modelinden tam PNG bölgesini ve bozuk resim uyarısını doğruladı. `dalga42-duvar` ve lint yeniden geçti. Dosyalar ve belge kapıları mevcut x86 PS/2 tam takım kapısına bağlandı.
 - Kaydetme sonucunu başarı yerine hata yapan mutasyon iki derleyicide derlendi ve `Kaydedildi` satırının piksel ölçümünde yakalandı. Günlükler `build/dalga42/bolum10-son.log` ve `mut10-*.log` altında.
 - VARSAYIM: Pencere düzenleyicisi 64 KiB metin sınırını ve görüntüleyici resim dosyaları için 512 KiB okuma sınırını kullanır. Resim içerik alanına en yakın komşuyla ölçeklenir.
+
+## Ara tam takım 10
+
+İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 22 dk 28 sn sürdü. 262 kapı ölçüldü ve çıkış 2 oldu. Öz derleyicinin PS/2 kapısında 16 terminal, arka tampon için yeterli bellek bırakmadı. Tanı derlemesi arka tampon tahsisini ayrı çıkış koduyla doğruladı. Hücre dizileri pencere büyüdüğünde, geçmiş dizisi satır geldikçe ayrılır. Düzeltme sonrasında öz derleyicinin 16 pencere kapısı art arda üç kez geçti. Çizim ve SSH boyut bildirimi iki derleyicide yeniden doğrulandı. Yeniden kullanılan terminal geçmişi ve düzenleyiciye gerçek satır sonu ekleme de tekrar sınandı.
+
+Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya ekledi. QEMU'da konular, gövde araması ve kök arama yeniden geçti. Dört tanı dizini `build/dalga42/tanilar/` altında, ilk takım günlük ve raporları `build/dalga42/ara10-ilk/` altında korundu. Tekil düzeltme günlükleri `build/dalga42/ara10-duzelt-*.log` altında.

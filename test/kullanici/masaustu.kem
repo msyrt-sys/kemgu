@@ -3,7 +3,7 @@ kullan drivers::uygulama::html_metin::{ html_duz_yazi };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, pnc_masa, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_satir, pnc_satir_parcasi, pnc_uste, pnc_gecis_sirasi, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik };
-kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_alan_sil, konsol_boyutla, konsol_imlec, konsol_imlece_yaz };
+kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_gecmis_ac, konsol_gecmis_kur, konsol_gecmis_hucre, konsol_alan_sil, konsol_boyutla, konsol_imlec, konsol_imlece_yaz };
 kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_bitir, vt_fare_rapor, vt_yapistir, vt_girdi_sifirla, vt_boyutla };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::jpeg::{ jpeg_coz, jpeg_imza };
@@ -87,14 +87,10 @@ yapı MasaHasar {
 }
 
 işlev term_yeni(cwd: metin, esnek: mantıksal) -> sonuç<MasaTerminal,metin> {
-    değişken gen: tam32=TERM_SUTUN;
-    değişken yuk: tam32=TERM_SATIR;
-    değişken gecmis: tam32=1000;
-    eğer esnek { gen=TERM_GEN_AZAMI; yuk=TERM_YUK_AZAMI; gecmis=TERM_ESNEK_GECMIS; }
-    eşleş konsol_yeni(gen,yuk,TERM_ON,PNC_IC) { hata(e) => { ver hata(e); } tamam(k) => {
+    eşleş konsol_yeni(TERM_SUTUN,TERM_SATIR,TERM_ON,PNC_IC) { hata(e) => { ver hata(e); } tamam(k) => {
         değişken ekran: Konsol=k;
-        konsol_gecmis_ac(&değişken ekran,gecmis);
-        konsol_boyutla(&değişken ekran,TERM_SUTUN,TERM_SATIR);
+        eğer esnek { konsol_gecmis_kur(&değişken ekran,TERM_ESNEK_GECMIS,TERM_GEN_AZAMI,yanlış); }
+        değilse { konsol_gecmis_ac(&değişken ekran,1000); }
         ver tamam(MasaTerminal {belge:belge_bos(),dosya:dosya_bos(),cwd:cwd,tur:MENU_TERMINAL,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,cikti:-1,girdi:-1,kuyruk:"",geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
@@ -1385,7 +1381,7 @@ işlev belge_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam6
         değilse eğer kod==335 { b.t.yer=du_son(&değişken b.t,b.t.yer); }
         değilse eğer yaz ve (kod==14 veya kod==339) { du_sil(&değişken b.t,kod==14); b.ileti=""; }
         değilse eğer yaz ve (mod&14)==0 ve b.t.boy<65532 {
-            eğer kod==28 { du_ekle(&değişken b.t,"\n"); b.ileti=""; }
+            eğer kod==28 { du_ekle(&değişken b.t,kod_metin(10)); b.ileti=""; }
             değilse eğer unicode>=32 ve unicode!=127 {
                 du_ekle(&değişken b.t,kod_metin(unicode olarak tam32)); b.ileti="";
             }

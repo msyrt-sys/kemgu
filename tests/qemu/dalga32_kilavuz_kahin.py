@@ -28,7 +28,7 @@ def kilavuz_kos(c):
         kelimeler=re.compile(r'(?<![a-zçğıöşü])(?:'+bicimler+r')(?![a-zçğıöşü])')
         return [k for k in kayitlar if kelimeler.search((k[1]+' '+k[2]).replace('İ','i').replace('I','ı').lower())]
 
-    pencere=kok_konular('pencere|penceresini|penceresinde|pencerelerden')
+    pencere=kok_konular('pencere|penceresini|penceresinin|penceresinde|pencerelerden')
     assert len(pencere)>=4
     c.run('kilavuz ara --kok pencerelerden',liste(pencere))
     c.run('kilavuz ara --kok pencere',liste(pencere))
