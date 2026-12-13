@@ -104,6 +104,26 @@
 - C'de son sabit ayırıcı sınırı 500. kabuk komutunda, 110. SSH oturumunda ve 50. HTTPS isteğinde görüldü. Öz derleyicide kabuk başlangıçtan itibaren sabitti. SSH 10. oturumda ve HTTPS 25. istekte son sınırına oturdu. Son sabit aralıklarda artış tur başına sıfır bayt olarak ölçüldü.
 - Disk okumadan başarı çıktısı üreten konuk mutasyonu her iki derleyicide gerçek QMP byte sayımında reddedildi. Günlük `build/dalga41/uzun14.log`, ham sayaçlar `build/dalga41/uzun14-c.jsonl` ve `build/dalga41/uzun14-self.jsonl` altında.
 
+## 15 — Altı saatlik gerçek zamanlı koşum
+
+`make -j2 --output-sync=target -f tests/drivers/Makefile.drivers dalga41-bosta`, C ve öz derleyiciyle oluşturulan iki kurulu NVMe konuğunu altı saat çalıştırdı. Her 60 saniyede QMP çalışma durumu, konuk zamanlayıcısının ilerleyişi ve bellek sayaçları ölçüldü. Her on dakikada FAT32’ye tanık yazıldı, her yarım saatte masaüstü açılıp saat, disk ve bellek durumu denetlendi. S5 sonrasında FAT32 günlüğü, iki FAT kopyası, FSInfo, son tanık baytları ve `fsck.fat -n` doğrulandı.
+
+| Derleyici | Gerçek süre, sn | Örnek | Kabuk kullanımı | Masaüstü kullanımı | Heap ilk → son, bayt | Boş çerçeve en az → en çok |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| C | 21600,894 | 361 | 36 | 12 | 2.492.784 → 3.607.712 | 43.478 → 43.478 |
+| Öz | 21602,826 | 361 | 36 | 12 | 3.990.960 → 3.990.960 | 43.288 → 43.288 |
+
+Ayırıcı sınırı son değerine C’de 20.400. saniyede, öz derleyicide 0. saniyede ulaştı. Tüm örneklerde açık kullanıcı süreci sayısı sıfırdı. QMP ile duraklatılan iki mutasyon ilk örnekte reddedildi. Günlük `build/dalga41/bosta15.log`, örnekler `build/dalga41/bosta15-c.jsonl` ve `build/dalga41/bosta15-self.jsonl` altında.
+
+| Derleyici | Örnek, sn | Heap farkı, bayt | Örnek öncesindeki kullanım |
+| --- | ---: | ---: | --- |
+| C | 1.800 | 131.168 | Kabuk ve masaüstü |
+| C | 3.600 | 196.752 | Kabuk ve masaüstü |
+| C | 16.200 | 196.752 | Kabuk ve masaüstü |
+| C | 19.200 | 131.168 | Kabuk |
+| C | 19.800 | 393.504 | Kabuk ve masaüstü |
+| C | 20.400 | 65.584 | Kabuk |
+
 ## Ara tam takım 15
 
 `make -k -j10 --output-sync=target test_tumu_hizli`, `0e3189e6` üzerinde yerel makine ve ağ koşucusuyla ikinci denemede çıkış 0 verdi. Duvar süresi 15 dk 24 sn, zaman raporunda 262 ölçülen kapı vardı. İlk denemede ağdaki `calistir_bm_x86_kaynak_cocuk_bolum_self_6` kırmızıydı. Yalıtılmış üç tekrar ve ikinci bölünmüş koşum geçti. Ana günlük `build/dalga41/ara15-ikinci.log`, tekrar günlükleri `build/dalga41/ara15-kaynak-tekrar-*.log` altında.
@@ -136,3 +156,20 @@
 - `yedekle` kullanıcı dosyalarını ve ayarları, önceden yazılabilir bağlanmış USB veri bölümüne tek ZIP olarak kaydeder. `geri_yukle` kökleri, üye CRC’lerini ve hedef çakışmalarını ilk yazımdan önce denetler. Daha önce geri yüklenmiş aynı içerik atlanır.
 - `make -f tests/drivers/Makefile.drivers dalga41-yedek` iki derleyicide iki ayrı kurulu disk ve tek USB ile geçti. Konak ZIP okuyucusu hem ev dosyasını hem ayar baytlarını ölçtü. Geçersiz köklü arşiv ve farklı hedef dosyası, hedef disk özeti değişmeden reddedildi. Çift geri yükleme ve USB’siz yeniden açılışta dosya ile oturum ayarı doğrulandı. Konak `fsck.fat -n` denetimleri geçti.
 - Ayar ağacını dışarıda bırakan C mutasyonu bağımsız ZIP okuyucusunda `ayarlar/sistem.cfg` eksikliğine takıldı. Günlükler `build/dalga41/ek4.log` ve `build/dalga41/ek4-mut.log` altında.
+
+## 17 — Teslim
+
+- [Mutasyon envanteri](codex41_mutasyon.md), 16 ana bölüm ve dört ek için ölçülen hata enjeksiyonlarını toplar. [Bulgular](codex41_bulgular.md) önceki hedef sınırını, aralıklı koşucu hatalarını ve bellek örneklerini içerir.
+- Son kod ağacı `9746881b` üzerinde 13 hedefli kapı, `test-drivers` ve `lint` geçti. Sürücü hedefi dört ek QEMU kapısını da çalıştırdı. Altı saatlik kapı tam takımdan ayrı tutuldu.
+- İki ardışık `make -k -j10 --output-sync=target test_tumu_hizli` koşumu çıkış 0 verdi.
+
+| Koşum | Kip | Süre | Ölçülen kapı |
+| --- | --- | ---: | ---: |
+| 1 | bölünmüş | 14 dk 57 sn | 262 |
+| 2 | bölünmüş | 14 dk 53 sn | 262 |
+
+Günlükler `build/dalga41/son-hedefli.log`, `build/dalga41/son-test-drivers.log`, `build/dalga41/son-lint.log` ve `build/dalga41/son-takim-{1,2}.log` altında.
+
+Ağ koşucusundaki klavye zaman aşımının ardından `calistir_bm_x86_v1_kesinti` üç yalıtılmış yerel tekrarda geçti. Ayrıntılar C41-008 ve `build/dalga41/son-v1-tekrar-*.log` altında.
+
+Güncel kod ağacındaki hızlandırılmış tekrar da iki derleyicide geçti. Son ayırıcı sınırı C’de 14.756.992 bayt, öz derleyicide 5.040.304 bayttı. Boş fiziksel çerçeve sayıları sırasıyla 41.064 ve 40.870 olarak kaldı. 120 saniyelik son kâhin kontrolü de iki derleyicide geçti. Günlükler `build/dalga41/son-uzun-*.log` ve `build/dalga41/son-bosta-duman-*.log` altında.
