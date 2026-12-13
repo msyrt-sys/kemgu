@@ -1812,7 +1812,17 @@ echo masaustu-sonu
 ### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
-çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
+çalışma dizinini, komut geçmişini ve çıktısını tutar. İsteğe bağlı son
+argüman pencere sayısını 1–16 aralığında belirler. Alt tuşunu basılı
+tutup Tab tuşuna her basışta geçiş listesindeki sonraki pencereye gidilir.
+Alt bırakılınca liste kapanır.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 16
+```
+
+`pwd`, `cd` ve
 `echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
 pencerede işler. Klavye odaktaki pencereye yazar. Her pencere son 1.000
@@ -2691,7 +2701,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş), baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

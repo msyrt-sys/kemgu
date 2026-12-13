@@ -5,6 +5,7 @@ genel sabit PNC_ODAK: tam32 = 0x326fb2;
 genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
 genel sabit PNC_KAPAT: tam32 = 0xba4c58;
+genel sabit PNC_YUVA: tam32 = 16;
 sabit PNC_EN_AZ_GEN: tam32 = 64;
 sabit PNC_EN_AZ_YUK: tam32 = 48;
 sabit PNC_KOSE: tam32 = 12;
@@ -35,7 +36,7 @@ genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam3
     eğer kimlik<0 veya gen<PNC_EN_AZ_GEN veya yuk<PNC_EN_AZ_YUK veya gen>m.gen veya yuk>m.yuk veya x<0 veya y<0 veya x>m.gen-gen veya y>m.yuk-yuk {
         ver yanlış;
     }
-    eğer dizi_boyut(m.pencereler)>=8 { ver yanlış; }
+    eğer dizi_boyut(m.pencereler)>=PNC_YUVA { ver yanlış; }
     için p: m.pencereler { eğer p.kimlik==kimlik { ver yanlış; } }
     dizi_ekle(m.pencereler,Pencere {kimlik:kimlik,x:x,y:y,gen:gen,yuk:yuk,acik:doğru});
     m.odak=kimlik;
@@ -60,6 +61,18 @@ genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
     dizi_yaz(m.pencereler,son,p);
     m.odak=kimlik;
     ver doğru;
+}
+
+// Alt basılıyken kullanılan sıra, odağın değişip z sırasını güncellemesinden etkilenmez.
+genel işlev pnc_gecis_sirasi(m: &PencereMasa) -> Dizi<tam32> {
+    değişken sira: Dizi<tam32> = [];
+    değişken i: tam32=dizi_boyut(m.pencereler)-1;
+    iken i>=0 {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer p.acik { dizi_ekle(sira,p.kimlik); }
+        i=i-1;
+    }
+    ver sira;
 }
 işlev pnc_kapat(m: &değişken PencereMasa, i: tam32) {
     değişken p: Pencere=dizi_al(m.pencereler,i);
