@@ -124,6 +124,13 @@ Kurulum için tamamı boş bir disk gerekir. Güç kesintisinden sonra aynı
 kurulum ortamıyla açın ve aynı hedefe kurulum komutunu yeniden verin.
 Kurucu hedefteki yarım kurulum kaydını doğrulayıp aktarımı tamamlar.
 
+TFTP veya HTTP ile açılan kurulum ortamında da aynı `kur nvme0` komutu
+kullanılır. Ağ EFI dosyası, `tools/donanim/ag_acilis_imaj.py` aracının
+`--kurulum-imaji` seçeneğiyle hazırlanır. Kaynak ham disk imajı tek bir
+GPT ESP içermelidir. Bu ESP, EFI dosyasını ve `/KEMGU/CEKIRDEK.ELF`
+dosyasını taşır. Konukta `KUR AG KAYNAGI HAZIR` mesajından sonra iç diski
+seçin. Kurulumdan sonra ağ açılışını çıkarıp iç diski öne alın.
+
 ## Ayarlar
 
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.

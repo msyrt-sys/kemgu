@@ -118,3 +118,9 @@
 
 - `guncelle --denetle` yayıncı anahtarıyla imzalanmış 128 baytlık kanal bildirimini okur ve çalışan sürümü adayla karşılaştırır. Kararlı ve deneme kanalları tanınır. Bildirim türü sistem paketi başlığından ayrıdır.
 - `make -f tests/drivers/Makefile.drivers dalga41-kanal` iki derleyicide daha yeni ve eşit sürümü, bozuk imza ve yanlış başlık reddini, yalnız bildirim URL’lerine erişildiğini ve tüm iç disk özetinin korunduğunu doğruladı. Eşit sürümü yeni sayan C mutasyonu QEMU çıktı denetiminde yakalandı. Günlükler `build/dalga41/ek3.log` ve `build/dalga41/ek3-mut.log` altında.
+
+## Ek 2 — Ağdan kurulum
+
+- Tek ESP içeren kurulum kaynağı EFI imajına seyrek sayfalar halinde eklenir. TFTP veya HTTP ile açılan konuk RAM’deki ESP’yi aynı kurucuya kaynak olarak verir.
+- `make -f tests/drivers/Makefile.drivers dalga41-ag-kur` C ve öz derleyicide iki protokolle USB olmadan kurdu. Konak GPT’yi, ESP’yi, A imajını ve veri bölümünü ayrı ayrı doğruladı. Dört imaj da ağ olmadan iç NVMe’den açıldı. Kurulum kaynağı içermeyen ağ imajı hedefi değiştirmeden reddedildi.
+- RAM kaynağını bağlama ad alanına yayımlamayan C mutasyonunu QEMU kapısı yakaladı. Günlükler `build/dalga41/ek2.log` ve `build/dalga41/ek2-mut.log` altında.

@@ -638,6 +638,20 @@ işlev kd_ram_yaz(d: &değişken KabukDisk,yol: metin,islem: FatYazIslem) -> son
     } }
 }
 işlev kd_ram_aktar(a: &değişken BlokDonanim,lba: tam64,adet: tam64,adres: tam64) -> sonuç<mantıksal,metin> {
+    eşleş a.aygit.durum {
+        BlokCesidi::Ram(r)=>{
+            eğer lba<0 veya lba>=r.sektor veya adet<1 veya adet>r.sektor-lba {
+                ver hata("kur: bellek kaynagi sektor araligi");
+            }
+            değişken okunacak: tam64=r.taban+lba*512;
+            değişken ofs: tam64=0;
+            iken ofs<adet*512 {
+                kem_mmio_yaz64(adres+ofs,kem_mmio_oku64(okunacak+ofs)); ofs=ofs+8;
+            }
+            ver tamam(doğru);
+        }
+        _=>{}
+    }
     değişken kalan: tam64 = adet; değişken hedef: tam64 = adres; değişken sektor: tam64 = lba;
     iken kalan > 0 {
         değişken n: tam64 = (65536-hedef%65536)/512; eğer n > kalan { n=kalan; }
@@ -7095,6 +7109,82 @@ işlev kd_bolumle(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,meti
     } }
 }
 
+// Ağdan yüklenen kaynağın seyrek sayfaları, EFI imajının salt okunur alanındadır.
+işlev kd_ag_kur_genislet(src: tam64,boy: tam64,hedef: tam64,acik: tam64) -> sonuç<mantıksal,metin> {
+    değişken i: tam64=8;
+    değişken son: tam64=0;
+    iken i<boy {
+        eğer boy-i<8 { ver hata("kur: ag kaynak kaydi eksik"); }
+        değişken konum: tam64=kem_mmio_oku64(src+i);
+        i=i+8;
+        eğer konum<son veya konum%4096!=0 veya konum>=acik { ver hata("kur: ag kaynak sayfa konumu"); }
+        değişken n: tam64=acik-konum;
+        eğer n>4096 { n=4096; }
+        eğer n>boy-i { ver hata("kur: ag kaynak sayfasi eksik"); }
+        değişken ofs: tam64=0;
+        iken ofs<n { kem_mmio_yaz64(hedef+konum+ofs,kem_mmio_oku64(src+i+ofs)); ofs=ofs+8; }
+        i=i+n;
+        son=konum+n;
+    }
+    ver tamam(doğru);
+}
+
+işlev kd_ag_kur_bagla(d: &değişken KabukDisk,taban: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    eşleş ram_blok_yeni(taban,boy) { hata(e)=>{ver hata(e);} tamam(ram)=>{
+        değişken blok: BlokAygiti=BlokAygiti {durum:BlokCesidi::Ram(ram)};
+        eşleş bd_yeni("ag-kurulum",0,blok) { hata(e)=>{ver hata(e);} tamam(ay)=>{
+            değişken n: tam32=dizi_boyut(d.aygitlar);
+            değişken aday: KabukDisk=*d;
+            // Aday aygıtı doğrula ve aygıt dizisinin asıl uzunluğunu değiştirme.
+            değişken xs: Dizi<BlokDonanim> = [];
+            için eski: d.aygitlar { dizi_ekle(xs,eski); }
+            dizi_ekle(xs,ay);
+            aday.aygitlar=xs;
+            eşleş kd_bolumler(&değişken aday,n) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+                eğer dizi_boyut(ps)!=1 { ver hata("kur: ag kaynaginda tek ESP gerekli"); }
+                değişken esp: DiskBolumu=dizi_al(ps,0);
+                eğer değil kd_bolum_esp(esp) { ver hata("kur: ag kaynaginda ESP yok"); }
+                değişken sira: tam32=dizi_boyut(d.baglar);
+                eşleş kd_fat32_kur(&değişken aday,n,esp,"ram",0,"/diskler/ag-kurulum") {
+                    hata(e)=>{ver hata(e);}
+                    tamam(bagli)=>{eğer değil bagli { ver hata("kur: ag kaynagi FAT32 degil"); }}
+                }
+                d.aygitlar=aday.aygitlar;
+                d.baglar=aday.baglar;
+                değişken k: KabukBag=dizi_al(d.baglar,sira);
+                k.kayit.kok=doğru;
+                dizi_yaz(d.baglar,sira,k);
+                d.kok=sira; d.veri=-1; d.uyari="";
+                bm_yaz("KUR AG KAYNAGI HAZIR");
+                ver tamam(doğru);
+            } }
+        } }
+    } }
+}
+
+işlev kd_ag_kur_kaynak(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    eğer değil uefi_mi() { ver tamam(yanlış); }
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer p>4294965664 { ver hata("kur: EFI bilgi adresi"); }
+    değişken src: tam64=kem_mmio_oku64(p+1616);
+    değişken boy: tam64=kem_mmio_oku64(p+1624);
+    eğer src==0 ve boy==0 { ver tamam(yanlış); }
+    değişken bas: tam64=kem_mmio_oku64(p+160);
+    değişken son: tam64=kem_mmio_oku64(p+168);
+    eğer src<4096 veya src%8!=0 veya src<bas veya src>=son veya boy<16 veya boy>son-src {
+        ver hata("kur: ag kaynak araligi");
+    }
+    değişken acik: tam64=kem_mmio_oku64(src);
+    eğer acik<35651584 veya acik>134217728 veya acik%512!=0 { ver hata("kur: ag kaynak disk boyu"); }
+    değişken sayfa: tam32=((acik+4095)/4096) olarak tam32;
+    değişken hedef: tam64=uefi_surec_sifir_ayir(sayfa);
+    eğer hedef==0 { ver hata("kur: ag kaynak cerceveleri yok"); }
+    değişken r: sonuç<mantıksal,metin> = kd_ag_kur_genislet(src,boy,hedef,acik);
+    eşleş r { hata(e)=>{} tamam(v)=>{r=kd_ag_kur_bagla(d,hedef,acik);} }
+    eşleş r { hata(e)=>{uefi_surec_iade(hedef,sayfa);} tamam(v)=>{} }
+    ver r;
+}
+
 işlev kd_kur_dma_yaz(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64) -> sonuç<mantıksal,metin> {
     eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş bd_sur(a) {
@@ -7299,7 +7389,9 @@ işlev kd_kur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
         değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
         değişken tur: metin=kd_tur(ay);
         eğer değil bm_esit(tur,"nvme") ve değil bm_esit(tur,"sata") { ver hata("kur: hedef ic disk olmali"); }
-        eğer değil kok.kayit.bolum.esp veya değil bm_esit(kok.kayit.bolum.aygit,"usb") { ver hata("kur: USB acilisi gerekli"); }
+        değişken kaynak: BlokDonanim=dizi_al(d.aygitlar,kok.indeks);
+        eğer değil kok.kayit.bolum.esp veya (değil bm_esit(kok.kayit.bolum.aygit,"usb") ve
+            değil bm_esit(kaynak.ad,"ag-kurulum")) { ver hata("kur: USB veya ag kurulum acilisi gerekli"); }
         değişken kapasite: tam64=blok_kapasite(ay.aygit);
         eşleş kur_plan(kapasite,kok.bpb.toplam_sektor,bayt_sifir(16)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         değişken bel: tam64=uefi_surec_ayir(32);
@@ -9667,6 +9759,10 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             d.aygitlar=diskler;
         } değilse { eşleş bd_bul(x,xb,uefi_mi()) { hata(e)=>{ver hata(e);} tamam(xs)=>{d.aygitlar=xs;} } }
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_ag_kur_kaynak(&değişken d) {
+            hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));}
+            tamam(v)=>{}
+        }
         eğer uefi_mi() { eşleş kd_ramdisk_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ramdisk ",e)); } tamam(v) => { } } }
         eğer uefi_mi() { eşleş kd_gecici_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } } }
         eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }

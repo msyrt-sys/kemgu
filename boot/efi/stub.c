@@ -15,6 +15,9 @@ static U16 kurulum_yolu[]=L"\\EFI\\KEMGU\\KEMGU.EFI";
 #ifdef KEMGU_AG_ACILIS
 extern const U8 kemgu_ag_elf[],kemgu_ag_elf_son[];
 #endif
+#ifdef KEMGU_AG_KURULUM
+extern const U8 kemgu_ag_kur[],kemgu_ag_kur_son[];
+#endif
 static void sifir(void *p,U64 n){U8 *b=p;while(n--)*b++=0;}
 static void kopya(void *p,const void *q,U64 n){U8 *b=p;const U8 *a=q;while(n--)*b++=*a++;}
 static U64 le(const U8 *p,unsigned n){U64 v=0;for(unsigned i=0;i<n;i++)v|=(U64)p[i]<<(8*i);return v;}
@@ -346,6 +349,13 @@ Durum efi_main(void *handle,Sistem *system){
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
  acilis_bolumu(b,hd);
+#ifdef KEMGU_AG_KURULUM
+ if(elf==kemgu_ag_elf){
+  U64 *kaynak=(U64*)((U8*)b+1616);
+  kaynak[0]=(U64)kemgu_ag_kur;
+  kaynak[1]=(U64)kemgu_ag_kur_son-(U64)kemgu_ag_kur;
+ }
+#endif
  acpi(b);if(!b->alan[13])return hata(L"gecerli RSDP yok",0);
  hex(L"GOP adres ",b->alan[3]);hex(L"GOP bayt ",b->alan[4]);hex(L"GOP bicim ",gop_ek[0]);
  gorunur(L"KEMGU EFI DEVIR\r\n");

@@ -1235,6 +1235,15 @@ _dalga41-kur: $(X86_KAHIN_ON)
 	  python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/$$d" || exit $$?; \
 	done
 
+.PHONY: dalga41-ag-kur _dalga41-ag-kur
+dalga41-ag-kur:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-ag-kur
+
+_dalga41-ag-kur: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_ag_kur_qemu.py "build/$$d" || exit $$?; \
+	done
+
 dalga41-kur-saglamlik:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-kur-saglamlik
 
