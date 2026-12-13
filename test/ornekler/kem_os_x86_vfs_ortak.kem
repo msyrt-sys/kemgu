@@ -555,7 +555,7 @@ işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
     eğer değil terminal_ham ve o.bas==1 ve o.kod==44 ve (o.degistirici&2)!=0 {
         // Ekranı devralmış uygulamalar Ctrl+Z'yi kendi kısayolları için kullanabilir.
         güvensiz {
-            eğer ksv_ekran_sahibi==0 veya ksv_ekran_sahibi!=kxs_on_pid { kt_kod=0; ver 3; }
+            eğer ksv_ekran_sahibi==0 veya ksv_ekran_sahibi!=ks_grafik_pid() { kt_kod=0; ver 3; }
         }
     }
     eğer değil kt_izle(o) { ver 0; }
@@ -614,7 +614,7 @@ işlev ksv_tus_doldur(b: &değişken KsvBaglam) -> tam64 {
     ver 0;
 }
 işlev ksv_tus_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
-    güvensiz { eğer kxs_on_pid != kxs_pid { ver -13; } }
+    güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
     eğer değil kxs_aralik(p,32,doğru) { ver 0-KX_HATA_FAULT; }
     değişken o: TusHamOlay = TusHamOlay {kod:0,unicode:0,bas:0,degistirici:0};
     eğer b.olay_konum < dizi_boyut(b.olaylar) {
@@ -762,7 +762,7 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
 küresel değişken ksv_sunulan_piksel: tam64 = 0;
 işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     güvensiz {
-        eğer kxs_pid != kxs_on_pid veya (ks_masa_pid!=0 ve kxs_pid!=ks_masa_pid) { ver -13; }
+        eğer kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer ksv_ekran_adr == 0 { ver -19; }
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
@@ -896,7 +896,7 @@ işlev ksv_fare_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     ver 1;
 }
 işlev ksv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: tam64) -> tam64 {
-    güvensiz { eğer kxs_pid != kxs_on_pid { ver -13; } }
+    güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
     // 4. bit Ctrl+C/Z'nin çekirdek kısayolu yerine ham klavye olayı olmasını ister.
     eğer maske < 1 veya maske > 7 veya ms < -1 veya ms > 60000 { ver -22; }
     eğer (maske&4)!=0 ve (num!=66 veya (maske&1)==0) { ver -22; }
@@ -1326,6 +1326,7 @@ işlev ksv_masa_durum() -> tam64 {
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link(); }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
+        durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24);
     }
     ver durum;
 }

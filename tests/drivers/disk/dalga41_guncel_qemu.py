@@ -1,6 +1,8 @@
 """Yerel HTTPS üzerinden imzalı B imajı kurulumu ve disk kâhini."""
 
 import argparse
+from contextlib import ExitStack
+import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -120,21 +122,34 @@ def yuva(b,boy,kalan,durum):
     assert zlib.crc32(b[:508])==struct.unpack_from('<I',b,508)[0]
 
 
-def kos(w,derleyici,kaynak,geri_donus,efi,kanal):
+def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':kaynak})
     indir=w/'indir.elf'
     derle(derleyici,Path('test/kullanici/indir.kem'),indir)
+    masa=None
+    if bildirim:
+        from dalga42_masaustu_kahin import bildirim_goster, seri_komut, uygulama_hucre
+
+        masa=w/'masaustu.elf'
+        derle(derleyici,Path('test/kullanici/masaustu.kem'),masa)
     tls,kok=tls_hazirla(w)
     icerikler=paketler(w,geri_donus)
     if efi:
         (w/'esp/EFI/BOOT/BOOTX64.EFI').write_bytes(efi.read_bytes())
-    usb,_=usb_hazirla(w,{},guven_pem=kok,yayinci_anahtari=(w/'test.pub').read_bytes(),guncel_indir=indir.read_bytes())
+    usb,_=usb_hazirla(w,{},guven_pem=kok,yayinci_anahtari=(w/'test.pub').read_bytes(),
+                      guncel_indir=indir.read_bytes(),masaustu=masa.read_bytes() if masa else None)
     nvme=imaj(w,'nvme.img',HEDEF_SEKTOR)
     sata=imaj(w,'sata.img',32*2048)
-    with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,ser):
+    with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none'),
+              gop_coz=(1280,800) if bildirim else None) as (q,p,ser):
         c=acilis_konsolu(w,q,p,ser)
+        if bildirim:
+            uygulama_hucre(c,72,92,'> ')
+            ilk=len(c.output())
+            c.vurus('esc')
+            wait_for(p,lambda:b'cikis=0]\nKABUK_HAZIR\n' in c.output()[ilk:])
         assert b'KUR TAMAM' in komut(c,'kur nvme0')
     esp,a,b,veri=bolumler(nvme.disk)
     assert not any(b.read())
@@ -149,10 +164,22 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal):
             fwd=','.join(f'guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {s}' for p,s in
                          ((443,web.server_port),(53,dns.server_address[1])))
             ag=('-netdev',f'user,id=n0,restrict=on,{fwd}','-device','e1000,netdev=n0')
-            with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag,cpu_modeli='max,+rdrand') as (q,p,ser):
+            with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag,
+                      cpu_modeli='max,+rdrand',seri_baglanti=bildirim,
+                      gop_coz=(1280,800) if bildirim else None) as (q,p,ser), ExitStack() as yigin:
                 c=acilis_konsolu(w,q,p,ser)
-                assert b'AG AYAR OK' in komut(c,'ag ayarla 10.0.2.15/24 10.0.2.2')
-                assert b'DNS TCP' in komut(c,f'ag dns tcp {IP}')
+
+                def emir(metin, deger):
+                    if bildirim:
+                        return seri_komut(c,kanal_seri,metin,deger,sure=55)
+                    return komut(c,metin)
+
+                if bildirim:
+                    uygulama_hucre(c,72,92,'> ')
+                    kanal_seri=yigin.enter_context(socket.socket(socket.AF_UNIX))
+                    kanal_seri.connect(str(w/'dalga12-uart.sock'))
+                assert b'AG AYAR OK' in emir('ag ayarla 10.0.2.15/24 10.0.2.2',b'AG AYAR OK')
+                assert b'DNS TCP' in emir(f'ag dns tcp {IP}',b'DNS TCP')
                 if kanal:
                     kanal_sinama(c,web,nvme.disk)
                     print(f'DALGA41 KANAL OK {derleyici}',flush=True)
@@ -161,11 +188,16 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal):
                 for yol,hata in (('guncelle https://dalga39.test/imza',b'Ed25519 imzasi gecersiz'),
                                  ('guncelle https://dalga39.test/ozet',b'SHA-256 ozeti gecersiz'),
                                  ('guncelle https://dalga39.test/eski',b'eski veya gecersiz surum')):
-                    cikti=komut(c,yol)
+                    cikti=emir(yol,hata)
                     assert hata in cikti,cikti
                     assert ozet(nvme.disk)==ilk,yol
-                cikti=komut(c,'guncelle https://dalga39.test/iyi')
+                if bildirim:
+                    uygulama_hucre(c,1032,744,' ' * 30,arka=0x103d4f)
+                cikti=emir('guncelle https://dalga39.test/iyi',b'GUNCELLE B HAZIR 2')
                 assert b'GUNCELLE B HAZIR 2' in cikti,cikti
+                if bildirim:
+                    bildirim_goster(c,'Güncelleme hazır')
+                    print('DALGA42 GÜNCELLEME BİLDİRİMİ OK',flush=True)
                 assert web.istekler==['/imza','/ozet','/eski','/iyi'],web.istekler
         finally:
             for s,t in zip((web,dns),isler,strict=True):
@@ -208,10 +240,13 @@ def main():
     p.add_argument('kaynak',nargs='?',default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--geri-donus',action='store_true')
     p.add_argument('--kanal',action='store_true')
+    p.add_argument('--bildirim',action='store_true')
     p.add_argument('--efi',type=Path)
     a=p.parse_args()
-    with tempfile.TemporaryDirectory(prefix='d41g-',dir='build') as gecici:
-        kos(Path(gecici).resolve(),a.derleyici,a.kaynak,a.geri_donus,a.efi,a.kanal)
+    dizin=Path('build/dalga42' if a.bildirim else 'build')
+    dizin.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='d41g-',dir=dizin) as gecici:
+        kos(Path(gecici).resolve(),a.derleyici,a.kaynak,a.geri_donus,a.efi,a.kanal,a.bildirim)
 
 
 if __name__=='__main__':

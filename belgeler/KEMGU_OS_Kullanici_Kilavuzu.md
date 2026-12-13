@@ -1845,6 +1845,12 @@ Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
 `ayarlar` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
+### Bildirimler
+
+Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
+güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
+Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
+
 ### Dosyalar
 
 Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.

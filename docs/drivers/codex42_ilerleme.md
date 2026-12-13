@@ -97,3 +97,10 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 - Dosyalar'dan sürüklenen metin dosyası, bırakıldığı düzenleyicinin mevcut penceresinde açılır. Kaydedilmemiş metin korunur ve düzenleyici önce kaydetme uyarısı gösterir. [QEMU örneği](dalga42_ekranlar/12_surukle.png)
 - `dalga42-surukle` C ve öz derleyicide sürüklenen dosyanın içeriğini ve yolunu, terminale bırakmanın etkisiz kalmasını ve kaydedilmemiş belgenin korunmasını doğruladı. Bırakma hedefinde dosya yolunu boşaltan mutasyon iki derleyicide derlendi ve ilk belge hücresinin PSF denetiminde yakalandı. Lint geçti.
 - VARSAYIM: Bırakma, dosya yöneticisinde metin olarak açılan dosya türlerine ve düzenleyicinin içerik alanına uygulanır. Günlükler `build/dalga42/bolum12-surukle.log` ve `bolum12-mut.log` altında.
+
+## 13 — Bildirimler
+
+- Başarılı HTTPS indirmesi, yeni USB aygıtı ve imzalı güncellemenin B yuvasına yazılması sağ alt köşede bildirim üretir. Bekleyen türler sırayla gösterilir; her bildirim yaklaşık üç saniye sonra kapanır. [QEMU örneği](dalga42_ekranlar/13_bildirim.png)
+- `dalga42-bildirim` iki derleyicide yerel HTTPS indirmesini, HTTP'nin reddini, QMP ile USB takmayı ve bildirim kaybolduktan sonra arka planın piksel desenini doğruladı. Bildirim metnini kaldıran mutasyon her iki derleyicide derlendi ve başarılı indirmeden sonra görünür metin kâhininde yakalandı.
+- Grafik girdi ve ekran sahibi, seri kabuğun başlattığı ön plan sürecinden ayrıldı. Bu değişiklikle `dalga42-guncel-bildirim` iki derleyicide imza, özet ve sürüm hatalarında bildirim olmadığını, geçerli yerel pakette B yuvasının hazır bildirimini ve sonraki açılışta sağlık kaydını doğruladı.
+- VARSAYIM: Aynı türden bekleyen bildirimler birleştirilir. Disk imajları ve TLS sunucuları test sırasında yereldir. Günlükler `build/dalga42/bolum13-bildirim.log`, `bolum13-guncel.log` ve `bolum13-mut.log` altında. Lint geçti.

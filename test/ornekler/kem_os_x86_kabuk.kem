@@ -100,6 +100,13 @@ sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
+küresel değişken ks_masa_usb: tam64 = 0;
+küresel değişken ks_masa_guncel: tam64 = 0;
+// Yerel ekran ve HID, seri kabuğun beklediği ön plan işinden bağımsızdır.
+çıplak işlev ks_grafik_pid() -> tam64 {
+    eğer ks_masa_pid!=0 { ver ks_masa_pid; }
+    ver kxs_on_pid;
+}
 çıplak işlev ks_masa_acik() -> mantıksal { ver ks_masa_pid!=0; }
 
 işlev ke_ciz(ke: &değişken KabukEkran) {
@@ -1737,14 +1744,22 @@ işlev ks_kapanis(p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     }
     ver tamam(doğru);
 }
+işlev kd_usb_say(x: &XhciDurum) -> tam32 {
+    değişken n: tam32=0;
+    için a: x.aygitlar { eğer a.yuva!=0 { n=n+1; } }
+    ver n;
+}
 işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64) -> sonuç<mantıksal,metin> {
     değişken once: tam32=kd_bagli_say(d);
+    değişken usb: tam32=kd_usb_say(x);
     eşleş kd_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);
     eğer kd_bagli_say(d)!=once { kd_bag_degisti(); }
     eşleş olay { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
-    ag_ecm_sec(x,xb); ver kd_hub_diskleri(d,x,xb);
+    ag_ecm_sec(x,xb);
+    eğer kd_usb_say(x)>usb { güvensiz { ks_masa_usb=(ks_masa_usb+1)&65535; } }
+    ver kd_hub_diskleri(d,x,xb);
 }
 // Bekleyen sistem çağrısı sonuçlandırılmadan AP'nin süreç durumu askıya alınmaz.
 işlev ks_duraklat_dene(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal) -> mantıksal {
@@ -1882,7 +1897,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                 b.klavye_indeksi=kl_indeks();
                 // İlk kullanıcı dilimini hemen başlat. Süren veya girdi bekleyen
                 // süreçler sonraki planlama adımında klavyeyi devralır.
-                eğer b.dilim_calisti ve kxs_on_pid == ks_pid(y) {
+                eğer b.dilim_calisti ve ks_grafik_pid() == ks_pid(y) {
                     b.x=*x; b.h=*h; b.tr=*tr;
                     değişken girdi: tam64 = ksv_tus_doldur(&değişken b);
                     *x=b.x; *h=b.h; *tr=b.tr;
@@ -7768,6 +7783,7 @@ işlev kd_guncel_uygula(d: &değişken KabukDisk,y: KabukYol,indeks: tam32,p: Di
                     değişken r: sonuç<mantıksal,metin> = kd_guncel_yaz(&değişken a,p,imaj,bildirim.surum);
                     dizi_yaz(d.aygitlar,indeks,a);
                     eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{
+                        güvensiz { ks_masa_guncel=(ks_masa_guncel+1)&65535; }
                         ekran_cift_yaz(kd_tamsayi("GUNCELLE B HAZIR",bildirim.surum));ver tamam(v);
                     } }
                 } }

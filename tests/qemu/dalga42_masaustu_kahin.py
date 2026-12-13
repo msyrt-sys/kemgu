@@ -811,6 +811,82 @@ def surukle_kos(c, ornek=None):
     print('DALGA42 SÜRÜKLE OK belge açıldı, terminale ve değişmiş belgeye bırakma dosyayı değiştirmedi')
 
 
+def seri_komut(c, seri, satir, beklenen, sure=15):
+    seri.setblocking(False)
+    veri = bytearray()
+    metin = satir.encode()
+
+    def oku():
+        try:
+            veri.extend(seri.recv(65536))
+        except BlockingIOError:
+            pass
+        return bytes(veri)
+
+    for i, bayt in enumerate(metin, 1):
+        seri.sendall(bytes([bayt]))
+        bekle('Seri tuş yankısı', oku, lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
+    seri.sendall(b'\r')
+    return bekle(f'Seri kabuk {satir}', oku, lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
+                 sure=sure, surec=c.p)
+
+
+def bildirim_goster(c, metin, ornek=None):
+    _, yol = uygulama_hucre(c, 1032, 744, metin, arka=0x223249)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+
+
+def bildirim_kos(w, derleyici, masaustu, ornek):
+    from contextlib import ExitStack
+    import shutil
+    import sys
+
+    from surec_kahin import SurecConsole
+
+    sys.path.insert(0, 'tests/drivers/ag')
+    from dalga37_openssh_qemu import indirme_sunuculari
+    from dalga39_https_qemu import DUZ
+
+    indir = w / 'indir.elf'
+    derle(derleyici, 'test/kullanici/indir.kem', indir)
+    with ExitStack() as yigin:
+        web, kok, fwd = indirme_sunuculari(w, yigin)
+        usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()}, guven_pem=kok, masaustu=masaustu)
+        ag = ('-netdev', f'user,id=n0,restrict=on{fwd}', '-device', 'e1000,netdev=n0')
+        ek = w / 'bildirim-usb.img'
+        shutil.copyfile(w / 'surec.fat', ek)
+        with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800), ag_aygitlari=ag,
+                  seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
+            c = SurecConsole(w, q, p, dosya)
+            uygulama_hucre(c, 72, 92, '> ')
+            with socket.socket(socket.AF_UNIX) as seri:
+                seri.connect(str(w / 'dalga12-uart.sock'))
+                seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
+                seri_komut(c, seri, 'ag dns tcp 10.0.2.100', b'DNS TCP 10.0.2.100\n')
+                c.input('indir http://dalga39.test/duz /ram/yok.txt')
+                y, _ = uygulama_hucre(c, 72, 108, 'indir hata ', satirlar=6)
+                uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
+                uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                c.input('indir https://dalga39.test/duz /ram/indir.txt')
+                bildirim_goster(c, 'İndirme tamamlandı', ornek)
+                assert [s[0] for s in web.satirlar] == ['/duz'], web.satirlar
+                assert DUZ in seri_komut(c, seri,'cat /ram/indir.txt', DUZ)
+
+                q.call('blockdev-add', {'driver': 'raw', 'node-name': 'd42bild', 'read-only': True,
+                                        'file': {'driver': 'file', 'filename': str(ek)}})
+                q.call('device_add', {'driver': 'usb-storage', 'id': 'bildirim-usb', 'bus': 'x.0',
+                                      'port': '4', 'drive': 'd42bild'})
+                bildirim_goster(c, 'USB takıldı')
+                q.call('device_del', {'id': 'bildirim-usb'})
+                uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
+            c.expected = c.output()
+            c.shutdown()
+    print('DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -823,12 +899,15 @@ def main():
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     senaryolar['pano'] = pano_kos
     senaryolar['surukle'] = surukle_kos
-    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
+    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
     derle(a.derleyici, a.kaynak, elf)
     masaustu = elf.read_bytes()
+    if a.senaryo == 'bildirim':
+        bildirim_kos(w, a.derleyici, masaustu, a.ornek)
+        return
     if a.senaryo == 'duvar':
         for bicim, ham, resim in duvar_ornekleri():
             usb, nvme, sata = imajlar(w, {}, masaustu=masaustu, duvar=ham)
