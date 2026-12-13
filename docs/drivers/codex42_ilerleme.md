@@ -130,3 +130,9 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 22 dk 46 sn sürdü ve çıkış 2 verdi. Ölçülen 262 kapıdan yalnızca kapı-yüzey haritası kırmızıydı. Bildirim kâhininin ağ fikstürleri için kullandığı bağımlılıklar nedeniyle haritanın bir satırı yeniden üretildi. Disk denetiminde yeni geçici dizin yoktu. İlk raporlar `build/dalga42/ara15-ilk/` altında.
 
 Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 verdi. Başlangıçta ve bitişte üst düzey geçici dizin sayısı sıfırdı. Derleme ölçümü mevcut tavanlarla geçti. Son günlük `build/dalga42/ara15.log`, ham ölçümler ve zaman raporu `build/dalga42/ara15.*` altında.
+
+## 16 — ARM64 masaüstü
+
+- `baslat masaustu oturum` ARM64 QEMU virt üzerinde RAMFB’ye 640×400 masaüstü, iki pencere, duvar kâğıdı ve görev çubuğu çizer. Virtio-tablet odak, taşıma, kenar boyutlandırma, çift tıklama, küçültme ve kapatmayı yönetir. Q seri kabuğa döner. [QEMU örneği](dalga42_ekranlar/16_arm.png)
+- `dalga42-arm` C ve öz derleyicide Spark KVM ile geçti. Kâhin iki derleyicide aynı pikselleri ve yalnız kapatılan pencerenin kalktığını doğruladı. Eski `baslat masaustu` ve yeniden açılış kapısı da iki derleyicide geçti.
+- Pencere denetimlerini kapatan mutasyon iki derleyicide derlendi ve ilk RAMFB karesinin düğme piksellerinde yakalandı. Günlükler `build/dalga42/bolum16-gercek.log`, `bolum16-eski.log` ve `bolum16-mut-*.log` altında. Lint geçti.

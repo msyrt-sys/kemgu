@@ -1817,6 +1817,16 @@ odak, taşıma, boyutlandırma ve kapatma hareketlerini kullanır. QEMU'yu
 `-device ramfb -device virtio-tablet-device` ile çalıştırın.
 Seri terminalde Esc veya Q kabuğa döner.
 
+ARM64 QEMU'da masaüstü oturumunu açtığınızda RAMFB duvar kâğıdı, iki
+pencere ve alt görev çubuğu görünür. Virtio-tablet ile başlıktan taşıyın,
+kenarları sürükleyerek boyutlandırın veya başlığı çift tıklayarak büyütün.
+Görev çubuğundaki düğme küçültülen pencereyi geri açar. Q seri kabuğa döner.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_arm_kahin.py -->
+```text
+baslat masaustu oturum
+```
+
 <!-- dalga33-kapi: tests/qemu/dalga33_arm_masaustu_kahin.py -->
 ```text
 baslat masaustu
@@ -2803,7 +2813,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
