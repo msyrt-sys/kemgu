@@ -1652,3 +1652,17 @@ dalga42-ekran-goruntusu:
 
 _dalga42-ekran-goruntusu: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh ekran-goruntusu
+
+# Uzun sağlamlık ölçümü ve ARM64 kapısı ayrı hedeflerdir.
+DALGA42_X86_KAPILARI := odak islemler cizim acilis cubuk menu duvar dosyalar belgeler \
+	pano surukle bildirim erisim kilavuz dose takvim uygulamalar ekran-goruntusu
+
+.PHONY: dalga42-kapilari
+test-drivers: dalga42-kapilari
+
+dalga42-kapilari:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(addprefix _dalga42-,$(DALGA42_X86_KAPILARI)); \
+	else \
+	  echo 'ATLANDI (QEMU veya OVMF yok): Dalga 42 masaüstü kapıları'; \
+	fi
