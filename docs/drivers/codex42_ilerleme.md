@@ -171,3 +171,8 @@ Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve 
 
 - Görev çubuğundaki saat aylık takvimi açar. RTC tarihi ayarlardaki UTC farkıyla güncellenir. Açılır pencere bugünü köşeli parantezle işaretler. Saate ikinci tıklama pencereyi kapatır. [QEMU örneği](dalga42_ekranlar/ek02_takvim.png)
 - `dalga42-takvim` C ve öz derleyicide geçti. Kâhin Temmuz 2026'nın hafta ve gün yerleşimini Python ile üretti, 14 Temmuz işaretini ve ikinci tıklamayla kapanışı doğruladı. Tıklama eylemini kaldıran mutasyon iki derleyicide de derlendi ve ilk tarih satırında yakalandı. Günlükler `build/dalga42/ek2-kapi.log` ve `build/dalga42/ek2-mut.log` altında.
+
+## Ek 3 — Hesap makinesi ve sistem izleyici
+
+- Hesap makinesi tam sayı işlemlerini ve parantezleri değerlendirir. Sistem izleyici mevcut CPU ve fiziksel bellek sayaçlarını, PID, durum ve çalışma dilimleriyle gösterir. İki uygulama varsayılan menüde ve menü dosyasındaki `hesapla` ile `izleyici` adlarıyla açılır. [QEMU örneği](dalga42_ekranlar/ek03_uygulamalar.png)
+- `dalga42-uygulamalar` iki derleyicide `2*3+4` sonucunu, sıfıra bölme hatasını, CPU yüzdesini, bağımsız fiziksel çerçeve sayımını ve `masaustu.elf` süreç satırını doğruladı. Sonuca 1 ekleyen mutasyon iki derleyicide de derlendi ve beklenen `= 10` piksel satırını veremedi. Menü yapılandırma birim kapısı ile QEMU menü ve erişilebilirlik kapıları da geçti. Günlükler `build/dalga42/ek3-kapi.log`, `build/dalga42/ek3-menu-birim.log` ve `build/dalga42/ek3-mut.log` altında.

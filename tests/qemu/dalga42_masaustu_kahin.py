@@ -897,8 +897,8 @@ def erisim_kos(c, ornek=None):
     c.input(komut)
     uygulama_hucre(c, 72, 92, '> ')
     tus_vur(c, 'f1', 'alt')
-    for _ in range(2):
-        tus_vur(c, 'up')
+    for _ in range(4):
+        tus_vur(c, 'down')
     tus_vur(c, 'ret')
     uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
     tus_vur(c, 'f2')
@@ -976,6 +976,60 @@ def takvim_kos(c, ornek=None):
     print('DALGA42 TAKVİM OK RTC tarihi, hafta sütunları, gün işareti ve kapatma')
 
 
+def programlar_kos(c, ornek=None):
+    satir = 'baslat masaustu oturum'
+    bas = len(c.output())
+    c.input(satir)
+    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'uygulama menüsü öncesi',gen=1280,yuk=776,duvar=True)
+
+    def menuden(indis):
+        tus_vur(c,'f1','alt')
+        for _ in range(indis):
+            tus_vur(c,'down')
+        tus_vur(c,'ret')
+
+    menuden(5)
+    uygulama_hucre(c,88,100,'+ - * / ve parantez')
+    for tus, mod in (('2',()),('minus',()),('3',()),('4',('shift',)),('4',())):
+        tus_vur(c,tus,*mod)
+    tus_vur(c,'ret')
+    uygulama_hucre(c,88,116,'> 2*3+4')
+    uygulama_hucre(c,88,132,'= 10')
+    tus_vur(c, '7')
+    tus_vur(c, '7', 'shift')
+    tus_vur(c, '0')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c,88,164,'sifira bolme')
+
+    menuden(1)
+    toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici')+24,4))
+    bellek = 100*(toplam-c.bos_cerceve())//toplam
+    uygulama_hucre(c,104,124,f'Bellek {bellek}%')
+    uygulama_hucre(c,104,140,'PID   Durum Dilim  Surec')
+    uygulama_hucre(c,256,156,'masaustu.elf')
+    font = font_yukle()
+    gen, yuk = 64,16
+    cpu = set()
+    for deger in range(101):
+        buf = [0x17283b]*(gen*yuk)
+        for i, harf in enumerate(f'CPU {deger}%'):
+            glif_ciz(buf,gen,yuk,font,i*8,0,ord(harf),0xe6eef5,0x17283b)
+        cpu.add(b''.join(b.to_bytes(3,'big') for b in buf))
+    yol = c.w/'masa-izleyici.ppm'
+
+    def oku():
+        g, _, piksel = screendump(c.q.f,yol,c.q.response)
+        return b''.join(piksel[3*(g*y+104):3*(g*y+104+gen)] for y in range(108,124))
+
+    bekle('İzleyici CPU yüzdesi',oku,lambda g:g in cpu,sure=15,surec=c.p)
+    tus_vur(c,'z')
+    _, yol = uygulama_hucre(c,256,156,'masaustu.elf')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c,bas,satir)
+    print('DALGA42 UYGULAMALAR OK işlem önceliği, sıfıra bölme, CPU, çerçeve belleği ve süreç listesi')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -989,6 +1043,7 @@ def main():
     senaryolar['pano'] = pano_kos
     senaryolar['surukle'] = surukle_kos
     senaryolar['erisim'] = erisim_kos
+    senaryolar['uygulamalar'] = programlar_kos
     senaryolar['takvim'] = takvim_kos
     senaryolar['dose'] = dose_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
@@ -1013,7 +1068,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
                                dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
-    coz = (1280, 800) if a.senaryo in ('takvim', 'erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    coz = (1280, 800) if a.senaryo in ('uygulamalar', 'takvim', 'erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')

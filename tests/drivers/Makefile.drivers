@@ -1638,3 +1638,10 @@ dalga42-takvim:
 
 _dalga42-takvim: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh takvim
+
+.PHONY: dalga42-uygulamalar _dalga42-uygulamalar
+dalga42-uygulamalar:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga42-uygulamalar
+
+_dalga42-uygulamalar: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh uygulamalar
