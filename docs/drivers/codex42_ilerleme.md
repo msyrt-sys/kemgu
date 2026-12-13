@@ -146,5 +146,7 @@ Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 
 ## 18 — Mutasyon envanteri ve teslim kapısı
 
 - Envanter 18 kapı, deney ve beklenen hata kaydını 18 QEMU ekran örneğiyle eşleştirir. Bir satır çıkarıldığında envanter denetimi başarısız oldu. [Mutasyon envanteri](codex42_mutasyon.md)
-- GOP dikdörtgen çağrısının masaüstüne özgü kullanıcı sarmalayıcısı masaüstü ELF'ine taşındı. `dalga42-cizim` iki derleyicide 12 kareyi ölçtü. Her harekette 45.440 piksel sunuldu. Medyan C için 64,3 ms, öz derleyici için 193,9 ms. [QEMU örneği](dalga42_ekranlar/18_teslim.png)
+- `dalga42-cizim` iki derleyicide 12 kareyi ölçtü. Her harekette 45.440 piksel sunuldu. Medyan C için 64,3 ms, öz derleyici için 193,9 ms. [QEMU örneği](dalga42_ekranlar/18_teslim.png)
 - Dikdörtgen sunumunu atlayan mutasyon iki derleyicide derlendi ve ilk karede piksel kâhininde yakalandı. Lint ve kapsam haritası geçti. Günlükler `build/dalga42/bolum18-*.log` altında.
+- İlk teslim takımı 23 dk 09 sn sürdü, 262 kapı ölçtü ve çıkış 2 verdi. 103 numaralı çağrının sarmalayıcısı masaüstü ELF'ine taşınınca süreç ABI, ARM dosya tanıtıcısı, boru, araç ve soket kapılarındaki ABI denetimi onu bulamadı. Sarmalayıcı `runtime/mimari/x86_64/kullanici/kem_surec_abi.kem` dosyasına alındı. Denetim 67 x86_64 ve 25 ARM64 çağrısını eşleştirdi. İlk günlük ve ölçümler `build/dalga42/son1.*`, soket tanısı `build/dalga42/tanilar/nic.Ny2gLS` altında.
+- Düzeltmeden sonra x86 süreç ABI, ARM dosya tanıtıcısı, x86 soket ve masaüstü çizim kapıları geçti. Dikdörtgen sunumunu kaldıran kaynak iki derleyicide yeniden ELF üretti. İki denemede de ilk piksel `ffffff` yerine `101e30` kaldı. Günlükler `build/dalga42/son-abi-kapilar.log` ve `build/dalga42/son-abi-cizim-mut.log` altında.
