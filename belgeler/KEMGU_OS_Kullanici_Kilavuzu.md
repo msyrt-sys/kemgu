@@ -131,6 +131,22 @@ GPT ESP içermelidir. Bu ESP, EFI dosyasını ve `/KEMGU/CEKIRDEK.ELF`
 dosyasını taşır. Konukta `KUR AG KAYNAGI HAZIR` mesajından sonra iç diski
 seçin. Kurulumdan sonra ağ açılışını çıkarıp iç diski öne alın.
 
+`--sifreli` seçeneği `/ev` ve `/ayarlar` için şifreli bir veri bölümü
+oluşturur. Kurucu klavyeden parolayı iki kez ister. Açılıştan sonra
+`sifreli ac` ile dördüncü bölümü açın. AHCI kurulumunda aygıt adı
+`sata0p4` olur. Parola girilene kadar veri bölümü kilitli kalır.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_sifreli_kur_qemu.py -->
+```text
+kur --sifreli nvme0
+sifreli ac nvme0p4
+```
+
+Veri sektörleri ChaCha20-Poly1305 ile korunur. Anahtar paroladan
+PBKDF2-HMAC-SHA256 ile türetilir. Kurulum ve yazma için RDSEED veya
+RDRAND gerekir. İki yazma yuvası ve doğrulama verisi nedeniyle bölüm
+yaklaşık dört fiziksel sektör başına bir kullanılabilir sektör ayırır.
+
 ## Ayarlar
 
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
@@ -2769,7 +2785,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
-| `kur` | kur [--onayla] &lt;nvmeN veya sataN&gt; USB'den açılmış KEMGU'yu boş iç diske kurar; açılış diskini hedef olarak reddeder. |
+| `kur` | kur [--onayla] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından boş iç diske kurar. --sifreli veri bölümü için parola ister. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
 | `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını B bölümüne yazar. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |

@@ -30,7 +30,7 @@ HEDEF_SEKTOR = 160*2048
 EFI_GLOBAL = uuid.UUID('8be4df61-93ca-11d2-aa0d-00e098032b8c').bytes_le
 
 
-def bolumler(disk):
+def bolumler(disk, *, veri_turu=DATA):
     with disk.open('rb') as f:
         kapasite = disk.stat().st_size // SECTOR
 
@@ -58,7 +58,7 @@ def bolumler(disk):
             tablolar.append(tablo)
         assert tablolar[0] == tablolar[1]
         sonuc = []
-        for i, tur in enumerate((ESP, SISTEM, YEDEK, DATA)):
+        for i, tur in enumerate((ESP, SISTEM, YEDEK, veri_turu)):
             kod, kimlik, ilk, son = struct.unpack_from('<16s16sQQ', tablolar[0], i * 128)
             assert kod == tur.bytes_le and kimlik != bytes(16)
             assert ilk % 2048 == 0 and ilk <= son < kapasite - 33

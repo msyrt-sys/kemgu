@@ -1570,7 +1570,7 @@ işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz:
     }
     iken n>0 {
         değişken adet: tam64=(65536-adres%65536)/512; eğer adet>n { adet=n; }
-        eğer sifre_ortak(a.sifreler,lba,adet) {
+        eğer sifre_ortak(a.sifreler,lba,adet) veya bd_sifre_veri_aralik(a,lba,adet) {
             eşleş ksa_sifreli_disk(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         } değilse {
             eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }

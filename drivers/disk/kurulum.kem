@@ -3,6 +3,7 @@ kullan drivers::disk::bolum_kimlik::{ GptYeniBolum, GptYazim, gpt_turlu_olustur 
 kullan drivers::disk::guid::{ guid_coz };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
+kullan drivers::blok::sifreli_veri::{ SIFRE_VERI_GUID, SIFRE_BASLIK_BOYU, sifre_veri_adet, sifre_veri_baslik };
 
 genel sabit KUR_SISTEM_TURU: metin = "2B353AD2-8718-4B40-84DD-7A5ED8C43CEC";
 genel sabit KUR_YEDEK_TURU: metin = "2B353AD3-8718-4B40-84DD-7A5ED8C43CEC";
@@ -23,6 +24,10 @@ genel yapı KurulumPlani {
 }
 
 genel işlev kur_plan(kapasite: tam64, esp_adet: tam64, tohum: Dizi<dtam8>) -> sonuç<KurulumPlani,metin> {
+    ver kur_plan_kip(kapasite,esp_adet,tohum,yanlış);
+}
+
+genel işlev kur_plan_kip(kapasite: tam64, esp_adet: tam64, tohum: Dizi<dtam8>, sifreli: mantıksal) -> sonuç<KurulumPlani,metin> {
     eğer esp_adet < KUR_VERI_ASGARI veya esp_adet > 524288 {
         ver hata("kur: kaynak ESP boyutu gecersiz");
     }
@@ -34,8 +39,13 @@ genel işlev kur_plan(kapasite: tam64, esp_adet: tam64, tohum: Dizi<dtam8>) -> s
     eğer kapasite < veri_bas+KUR_VERI_ASGARI+33 { ver hata("kur: hedef disk cok kucuk"); }
     eğer kapasite > 4294967295 { ver hata("kur: hedef disk FAT32 sinirini asiyor"); }
     değişken veri: GptYeniBolum = GptYeniBolum { bas:veri_bas, adet:kapasite-veri_bas-33 };
+    değişken veri_turu: metin=KUR_VERI_TURU;
+    eğer sifreli {
+        eğer sifre_veri_adet(veri.adet)<KUR_VERI_ASGARI { ver hata("kur: sifreli veri bolumu cok kucuk"); }
+        veri_turu=SIFRE_VERI_GUID;
+    }
     değişken turler: Dizi<Dizi<dtam8>> = [];
-    değişken adlar: Dizi<metin> = [KUR_ESP_TURU,KUR_SISTEM_TURU,KUR_YEDEK_TURU,KUR_VERI_TURU];
+    değişken adlar: Dizi<metin> = [KUR_ESP_TURU,KUR_SISTEM_TURU,KUR_YEDEK_TURU,veri_turu];
     için ad: adlar {
         eşleş guid_coz(ad) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(turler,v);} }
     }
@@ -50,6 +60,11 @@ genel işlev kur_isaret_var(b: Dizi<dtam8>) -> mantıksal {
 }
 
 genel işlev kur_isaret_yaz(kapasite: tam64,esp_adet: tam64,tohum: Dizi<dtam8>,kaynak: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken bos: Dizi<dtam8> = [];
+    ver kur_isaret_kip_yaz(kapasite,esp_adet,tohum,kaynak,bos);
+}
+
+genel işlev kur_isaret_kip_yaz(kapasite: tam64,esp_adet: tam64,tohum: Dizi<dtam8>,kaynak: Dizi<dtam8>,sifre: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     eğer dizi_boyut(tohum)!=16 veya dizi_boyut(kaynak)>16 { ver hata("kur: kurulum kaydi kimlik boyutu"); }
     değişken b: Dizi<dtam8> = bayt_sifir(512);
     yaz_ascii(b,0,"KEMKUR41");
@@ -59,8 +74,28 @@ genel işlev kur_isaret_yaz(kapasite: tam64,esp_adet: tam64,tohum: Dizi<dtam8>,k
     i=0;
     için x: kaynak { dizi_yaz(b,40+i,x); i=i+1; }
     yaz_le32(b,56,dizi_boyut(kaynak) olarak tam64);
+    eğer dizi_boyut(sifre)>0 {
+        eğer değil sifre_veri_baslik(sifre) { ver hata("kur: sifreli kurulum kaydi gecersiz"); }
+        yaz_le32(b,60,SIFRE_BASLIK_BOYU olarak tam64);
+        i=0;
+        iken i<SIFRE_BASLIK_BOYU { dizi_yaz(b,64+i,dizi_al(sifre,i)); i=i+1; }
+    }
     yaz_le32(b,508,crc32(b,0,508));
     ver tamam(b);
+}
+
+genel işlev kur_isaret_sifre(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken sifre: Dizi<dtam8> = [];
+    eğer değil kur_isaret_var(b) { ver tamam(sifre); }
+    eğer crc32(b,0,508)!=oku_le32(b,508) { ver hata("kur: kurulum kaydi bozuk"); }
+    değişken boy: tam64=oku_le32(b,60);
+    eğer boy==0 { ver tamam(sifre); }
+    eğer boy!=(SIFRE_BASLIK_BOYU olarak tam64) { ver hata("kur: sifreli kurulum kaydi boyutu"); }
+    sifre=bayt_sifir(512);
+    değişken i: tam32=0;
+    iken i<SIFRE_BASLIK_BOYU { dizi_yaz(sifre,i,dizi_al(b,64+i)); i=i+1; }
+    eğer değil sifre_veri_baslik(sifre) { ver hata("kur: sifreli kurulum kaydi gecersiz"); }
+    ver tamam(sifre);
 }
 
 genel işlev kur_isaret_oku(b: Dizi<dtam8>,kapasite: tam64,esp_adet: tam64,kaynak: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
