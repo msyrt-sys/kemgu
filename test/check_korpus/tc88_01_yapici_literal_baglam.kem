@@ -1,0 +1,16 @@
+// [C42-001] tamam/hata/değer yapıcısının argümanı beklenen sonuç<T,H> /
+// seçimlik<T> bağlamında çıkarsanır. Eskiden C literali varsayılan tam32 ile
+// doğuruyordu → tam32 dışındaki her yük tipinde `ver tamam(1)` bile T020 alıyordu.
+// Hepsi GEÇERLİ (pozitif): tanı ÜRETMEMELİ. tam32 satırı tesadüfen doğru olan
+// eski şekli, diğerleri düzelen şekilleri ölçer.
+işlev a32() -> sonuç<tam32,metin> { ver tamam(-1); }
+işlev a64() -> sonuç<tam64,metin> { ver tamam(-1); }
+işlev b64() -> sonuç<tam64,metin> { ver tamam(8589934592); }
+işlev c8() -> sonuç<tam8,metin> { ver tamam(-1); }
+işlev h64() -> sonuç<metin,tam64> { ver hata(5); }
+işlev d64() -> seçimlik<tam64> { ver değer(-1); }
+işlev e64() -> sonuç<tam64,metin> {
+    değişken x: sonuç<tam64,metin> = tamam(-1);
+    ver x;
+}
+işlev main() -> tam32 { ver 0; }

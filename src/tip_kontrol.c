@@ -5690,6 +5690,42 @@ TipBilgisi *tip_belirle_beklenen(TipKontrol *tk, const Dugum *d,
                 TipBilgisi *cy = cesit_yapici_tip_kontrol(tk, d, beklenen);
                 if (cy) return cy;
             }
+            /* [C42-001] tamam(x) / hata(e) / değer(x): beklenen sonuç<T,H> /
+             * seçimlik<T> ise argüman T (ya da H) BAĞLAMINDA çıkarsanır. Eskiden
+             * yapıcılar yalnız `tip_belirle` yolundan geçiyordu → literal
+             * varsayılan tam32 doğuyordu ve `sonuç<tam64,metin>` döndüren
+             * işlevde `ver tamam(1)` bile T020 alıyordu (tam32 bağlamında tesadüfen
+             * doğru). Self-host zaten bağlamlıydı. Lineer tüketim D-470 ile aynı. */
+            if (d->veri.cagri.hedef &&
+                d->veri.cagri.hedef->tip == DUGUM_TANIMLAYICI &&
+                d->veri.cagri.sayi == 1) {
+                const char *yad = d->veri.cagri.hedef->veri.tanimlayici.metin;
+                int yuz = d->veri.cagri.hedef->veri.tanimlayici.uzunluk;
+                const Dugum *ya = d->veri.cagri.argumanlar[0];
+                if (beklenen->kategori == TIP_SONUC &&
+                    yuz == 5 && memcmp(yad, "tamam", 5) == 0) {
+                    TipBilgisi *deg = tip_belirle_beklenen(tk, ya,
+                        beklenen->veri.sonuc.deger);
+                    lineer_tuket_eger_baglamaysa(tk, ya);
+                    return tip_olustur_sonuc(tk->arena, deg,
+                        tip_olustur_basit(tk->arena, TIP_BILINMIYOR));
+                }
+                if (beklenen->kategori == TIP_SONUC &&
+                    yuz == 4 && memcmp(yad, "hata", 4) == 0) {
+                    TipBilgisi *h = tip_belirle_beklenen(tk, ya,
+                        beklenen->veri.sonuc.hata);
+                    lineer_tuket_eger_baglamaysa(tk, ya);
+                    return tip_olustur_sonuc(tk->arena,
+                        tip_olustur_basit(tk->arena, TIP_BILINMIYOR), h);
+                }
+                if (beklenen->kategori == TIP_SECIMLIK &&
+                    yuz == 6 && memcmp(yad, "de\xc4\x9f" "er", 6) == 0) {
+                    TipBilgisi *ic = tip_belirle_beklenen(tk, ya,
+                        beklenen->veri.secimlik.ic);
+                    lineer_tuket_eger_baglamaysa(tk, ya);
+                    return tip_olustur_secimlik(tk->arena, ic);
+                }
+            }
             /* Madde B: dizi_olustur<T>(N) beklenen Dizi<T> ise T'yi kullan.
              * Context-driven instantiation. */
             if (d->veri.cagri.hedef &&
