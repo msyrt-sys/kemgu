@@ -37,6 +37,7 @@ sabit CUBUK_DUGME: tam32 = 112;
 sabit CUBUK_ARALIK: tam32 = 128;
 sabit MASA_KAYIT_BOY: tam64 = 2162;
 sabit MASA_KAYIT_IMZA: tam64 = 3545550346582312267;
+yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; }
 yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; }
 yapı MasaDosya {
     yol: metin; girdiler: Dizi<MasaDosyaGirdi>; bolumler: Dizi<MasaDosyaGirdi>;
@@ -1455,6 +1456,16 @@ işlev masa_belge_tur(yol: metin) -> tam32 {
         belge_uzanti(yol,"md") veya belge_uzanti(yol,"ks") veya belge_uzanti(yol,"csv") { ver MENU_DUZENLE; }
     ver MENU_GORUNTULEYICI;
 }
+işlev belge_birak(t: &değişken MasaTerminal,yol: metin,is: tam64) {
+    eğer t.belge.t.kirli { t.belge.ileti="Önce belgeyi kaydedin"; }
+    değilse eğer masa_belge_tur(yol)!=MENU_DUZENLE { t.belge.ileti="Desteklenmeyen belge"; }
+    değilse {
+        değişken b: MasaBelge=belge_bos();
+        eğer belge_yukle(&değişken b,yol,is)==0 { b.yol=yol; t.belge=b; }
+        değilse { t.belge.ileti="Belge açılamadı"; }
+    }
+    belge_satirlar(t,is);
+}
 işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur: tam32,
     cwd: metin, belge: metin, is: tam64) -> mantıksal {
     değişken no: tam32=1;
@@ -1555,6 +1566,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken once_tuslar: tam32=0;
     değişken sec_no: tam32=-1;
     değişken belge_surukle: tam32=-1;
+    değişken dosya_surukle: MasaDosyaSurukle=MasaDosyaSurukle {kimlik:-1,x:0,y:0,yol:""};
     değişken sec_adet: tam32=0;
     değişken pano: metin="";
     değişken birincil: metin="";
@@ -1760,6 +1772,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     } değilse eğer t.tur==MENU_DOSYALAR {
                         eğer tiklandi {
                             değişken yol: metin=dosya_fare(&değişken t,sx,sy,is);
+                            eğer sx>=10 ve sy>0 ve sy<t.konsol.satirlar-1 ve t.dosya.islem==0 ve
+                                t.dosya.tik==t.dosya.sec ve t.dosya.sec>=0 ve metin_uzunluk(yol)==0 {
+                                değişken girdi: MasaDosyaGirdi=dizi_al(t.dosya.girdiler,t.dosya.sec);
+                                eğer değil girdi.dizin {
+                                    dosya_surukle=MasaDosyaSurukle {kimlik:p.kimlik,x:x,y:y,yol:dosya_yol(t.dosya.yol,girdi.ad)};
+                                }
+                            }
                             dosya_ciz(&değişken t);
                             masa_hasar_pencere(&değişken h,&m,p);
                             degisti=doğru;
@@ -1795,6 +1814,26 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_hasar_pencere(&değişken h,&m,p);
                     }
                 } }
+                eğer değil sol ve once_sol ve dosya_surukle.kimlik>=0 {
+                    değişken dx: tam32=x-dosya_surukle.x;
+                    değişken dy: tam32=y-dosya_surukle.y;
+                    eğer dx*dx+dy*dy>=64 {
+                        eşleş term_fare_pencere(&m,oturumlar,x,y) {
+                            hiç=>{}
+                            değer(p)=>{
+                                değişken i: tam32=p.kimlik-1;
+                                değişken t: MasaTerminal=dizi_al(oturumlar,i);
+                                eğer t.tur==MENU_DUZENLE {
+                                    belge_birak(&değişken t,dosya_surukle.yol,is);
+                                    dizi_yaz(oturumlar,i,t);
+                                    pnc_uste(&değişken m,p.kimlik);
+                                    masa_hasar_pencere(&değişken h,&m,p); degisti=doğru;
+                                }
+                            }
+                        }
+                    }
+                    dosya_surukle.kimlik=-1; dosya_surukle.yol="";
+                }
                 // Pencere dışında bırakma, son bildirilen hücreye gönderilir.
                 değişken f: tam32=0;
                 iken f<dizi_boyut(oturumlar) {

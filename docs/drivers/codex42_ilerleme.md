@@ -91,3 +91,9 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 - Ctrl+C ve Ctrl+V, yeniden boyutlanabilen terminalle düzenleyici arasında ortak metin panosunu kullanır. Düzenleyici fare veya Shift ile seçilen UTF-8 aralığını kopyalar. Seçimsiz Ctrl+C terminalin kesme işlevini korur. [QEMU örneği](dalga42_ekranlar/11_pano.png)
 - `dalga42-pano` iki derleyicide terminalden kopyalamayı, düzenleyicide metni değiştirmeyi, düzenleyiciden geri kopyalamayı, seçimsiz Ctrl+C'yi ve `yardim` satırını bağımsız PSF hücreleriyle doğruladı. Düzenleyiciden panoya aktarımı atlayan mutasyon iki derleyicide derlendi ve terminalin beklenen yapıştırma satırını üretmedi. Lint geçti.
 - VARSAYIM: Pano 1.023 bayta kadar metin taşır ve UTF-8 karakteri ortadan kesmez. Günlükler `build/dalga42/bolum11-pano.log` ile `bolum11-mut.log` altında.
+
+## 12 — Sürükle-bırak
+
+- Dosyalar'dan sürüklenen metin dosyası, bırakıldığı düzenleyicinin mevcut penceresinde açılır. Kaydedilmemiş metin korunur ve düzenleyici önce kaydetme uyarısı gösterir. [QEMU örneği](dalga42_ekranlar/12_surukle.png)
+- `dalga42-surukle` C ve öz derleyicide sürüklenen dosyanın içeriğini ve yolunu, terminale bırakmanın etkisiz kalmasını ve kaydedilmemiş belgenin korunmasını doğruladı. Bırakma hedefinde dosya yolunu boşaltan mutasyon iki derleyicide derlendi ve ilk belge hücresinin PSF denetiminde yakalandı. Lint geçti.
+- VARSAYIM: Bırakma, dosya yöneticisinde metin olarak açılan dosya türlerine ve düzenleyicinin içerik alanına uygulanır. Günlükler `build/dalga42/bolum12-surukle.log` ve `bolum12-mut.log` altında.

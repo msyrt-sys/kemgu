@@ -1856,6 +1856,9 @@ Görüntüleyici'de açılır.
 Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
 Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
 E siler, H ve Esc işlemi iptal eder.
+Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
+sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
+değişiklik varsa önce kaydetmeniz istenir.
 
 ### Düzenle ve Görüntüleyici
 

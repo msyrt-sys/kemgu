@@ -755,6 +755,62 @@ def pano_kos(c, ornek=None):
     print('DALGA42 PANO OK terminalden düzenleyiciye, değiştirilmiş metin geri, seçimsiz Ctrl+C')
 
 
+def surukle_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    for satir in ('yaz /ram/ilk.txt Birinci', 'yaz /ram/ikinci.txt Ikinci', 'cd /ram'):
+        komut(c, satir)
+    c.expected = c.output()
+    masa = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(masa)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    for _ in range(2):
+        tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+
+    def surukle(x, y, sx, sy):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        git(c, x + 1, y)
+        git(c, sx, sy)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    surukle(135, 82, 455, 82)
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'up')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 104, 84, 'Dosyalar', arka=0x326fb2)
+    uygulama_hucre(c, 184, 124, 'ilk.txt')
+    uygulama_hucre(c, 184, 140, 'ikinci.txt')
+    surukle(190, 132, 76, 124)
+    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, 408, 212, 'İsimsiz', arka=0x223249)
+    once = c.tik()
+    bekle('Dosya çift tıklama aralığı doldu', c.tik,
+          lambda tik: tik >= once + 45, sure=5, surec=c.p)
+
+    surukle(190, 132, 425, 116)
+    uygulama_hucre(c, 408, 100, 'B', arka=0x326fb2)
+    uygulama_hucre(c, 416, 100, 'irinci')
+    _, yol = uygulama_hucre(c, 408, 212, '/ram/ilk.txt', arka=0x223249)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+
+    tus_vur(c, 'end')
+    tus_vur(c, 'x')
+    uygulama_hucre(c, 408, 100, 'Birincix')
+    surukle(190, 148, 425, 116)
+    uygulama_hucre(c, 408, 212, 'Önce belgeyi kaydedin', arka=0x223249)
+    uygulama_hucre(c, 408, 100, 'Birincix')
+    uygulamayi_kapat(c, konum, masa)
+    c.expected = c.output()
+    print('DALGA42 SÜRÜKLE OK belge açıldı, terminale ve değişmiş belgeye bırakma dosyayı değiştirmedi')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -766,6 +822,7 @@ def main():
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     senaryolar['pano'] = pano_kos
+    senaryolar['surukle'] = surukle_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -785,7 +842,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
                                dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
-    coz = (1280, 800) if a.senaryo in ('pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    coz = (1280, 800) if a.senaryo in ('surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
