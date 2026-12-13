@@ -161,3 +161,8 @@ Spark üzerinde aynı `947cdf18` kaynak durumunda iki kez `make -k -j10 --output
 | 2 | 22 dk 19 sn | 262 | 0 | 0 → 0 |
 
 Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve `build/dalga42/son2-duzeltme.*` altında.
+
+## Ek 1 — Yarım ekran döşeme
+
+- Super+Sol ve Super+Sağ, odaktaki pencereyi çalışma alanının ilgili yarısına döşer. Görev çubuğu görünür. Kılavuz ve kabuk yardımı kısayolu gösterir. [QEMU örneği](dalga42_ekranlar/ek01_doseme.png)
+- `dalga42-dose` iki derleyicide Super olmadan okun pencereyi oynatmadığını, iki kısayolun 320×360 piksel yarılara ulaştığını doğruladı. Geçersiz kimliğe döşeyen mutasyon iki derleyicide de ELF üretti ve sol yarıda beklenen kenar pikselini veremedi. Günlükler `build/dalga42/ek1-kapi.log` ve `build/dalga42/ek1-mut.log` altında.

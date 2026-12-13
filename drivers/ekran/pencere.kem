@@ -157,6 +157,17 @@ genel işlev pnc_kimlik_kucult(m: &değişken PencereMasa, kimlik: tam32) -> man
     pnc_kucult(m,i);
     ver doğru;
 }
+genel işlev pnc_dose(m: &değişken PencereMasa,kimlik: tam32,sag: mantıksal) -> mantıksal {
+    değişken i: tam32=pnc_ara(m.pencereler,kimlik);
+    eğer i<0 { ver yanlış; }
+    değişken p: Pencere=dizi_al(m.pencereler,i);
+    değişken yari: tam32=m.gen/2;
+    p.x=0; p.y=0; p.gen=yari; p.yuk=m.yuk; p.buyuk=yanlış; p.kucuk=yanlış;
+    eğer sag { p.x=yari; p.gen=m.gen-yari; }
+    dizi_yaz(m.pencereler,i,p);
+    m.suruklenen=-1; m.tik_kimlik=-1;
+    ver doğru;
+}
 işlev pnc_buyut(m: &değişken PencereMasa, kimlik: tam32) {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);
     değişken p: Pencere=dizi_al(m.pencereler,i);

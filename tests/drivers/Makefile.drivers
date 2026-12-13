@@ -1624,3 +1624,10 @@ dalga42-kilavuz:
 
 _dalga42-kilavuz: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh kilavuz
+
+.PHONY: dalga42-dose _dalga42-dose
+dalga42-dose:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga42-dose
+
+_dalga42-dose: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh dose

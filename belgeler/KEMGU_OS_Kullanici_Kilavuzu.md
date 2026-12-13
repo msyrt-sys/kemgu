@@ -1784,6 +1784,7 @@ komutlar grafik oturumdan bağımsız çalışır.
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Super+Sol veya Super+Sağ | Odaktaki pencereyi ekranın yarısına döşer | `dalga42-dose` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
 
 #### Pencereli masaüstü
@@ -1926,6 +1927,7 @@ Başlıktaki çizgi düğmesi pencereyi küçültür. Alt+Tab ile geri açabilir
 Görev çubuğunda odaktaki pencerenin düğmesi pencereyi küçültür. Diğer
 açık veya küçültülmüş pencerelerin düğmeleri o pencereyi öne getirir.
 Çubuğun sağında disk ve bellek kullanımı, bağlantı durumu ve saat yer alır.
+Super+Sol veya Super+Sağ, odaktaki pencereyi ekranın ilgili yarısına döşer.
 
 1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
 ekranı kullanabilir. Pencere sayısı belirtildiğinde ve otomatik açılan
@@ -2831,7 +2833,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

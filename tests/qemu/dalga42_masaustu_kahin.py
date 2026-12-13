@@ -929,6 +929,27 @@ def erisim_kos(c, ornek=None):
     print('DALGA42 ERİŞİM OK 1x, 2x, karşıt tema, terminal girdisi ve geri dönüş')
 
 
+def dose_kos(c, ornek=None):
+    komut = 'baslat masaustu terminal 2'
+    konum = len(c.output())
+    c.input(komut)
+    a,b = (1,64,64),(2,192,128)
+    ts = {1:['> '],2:['> ']}
+    ekran(c,(a,b),2,(0,0),ts,'döşeme öncesi')
+    tus_vur(c,'left')
+    ekran(c,(a,b),2,(0,0),ts,'Super olmadan pencere yerinde')
+    tus_vur(c,'left','meta_l')
+    sol=(2,0,0,320,YUK)
+    ekran(c,(a,sol),2,(0,0),ts,'sol yarım ekran')
+    tus_vur(c,'right','meta_l')
+    sag=(2,320,0,320,YUK)
+    yol=ekran(c,(a,sag),2,(0,0),ts,'sağ yarım ekran')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c,konum,komut)
+    print('DALGA42 DÖŞEME OK Super ile sol ve sağ yarım ekran')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -942,6 +963,7 @@ def main():
     senaryolar['pano'] = pano_kos
     senaryolar['surukle'] = surukle_kos
     senaryolar['erisim'] = erisim_kos
+    senaryolar['dose'] = dose_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()

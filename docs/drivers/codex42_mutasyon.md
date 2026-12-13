@@ -22,5 +22,6 @@ Her QEMU satırında değiştirilen kod C ve öz derleyiciyle derlendi. Pozitif 
 | 16 | `dalga42-arm` | RAMFB oturumunun pencere denetimleri kapatıldı | Pencere çerçevesi ve düğme pikselleri beklenen desenden ayrıldı | `bolum16-mut-{kemgu,codegen}.log` |
 | 17 | `dalga42-kilavuz` | Önyükleme dizininde Masaüstü kimliği değiştirildi | `kilavuz konu masaustu` komutu beklenen başlığı ve gövdeyi vermedi | `bolum17-mut.log` |
 | 18 | `dalga42-cizim` | Yerel piksel çağrısı dikdörtgeni aktarmadan başarı döndürdü | Pencere ve arka plan ilk QMP karesinde eksikti | `bolum18-cizim-mut.log` |
+| Ek 1 | `dalga42-dose` | Döşeme geçersiz pencere kimliğine yönlendirildi | Sol yarım ekranın ilk pencere kenarı eksikti | `ek1-mut.log` |
 
 [İlerleme ve kapı sonuçları](codex42_ilerleme.md)

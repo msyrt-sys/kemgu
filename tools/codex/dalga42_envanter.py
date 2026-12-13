@@ -25,6 +25,10 @@ def denetle(envanter, ekranlar, makefile):
     assert tablodaki[:18] == cekirdek and tablodaki[18:] == ekler[:len(tablodaki)-18], tablodaki
     dosyalar = sorted(ekranlar.glob('[0-9][0-9]_*.png'))
     assert [f.name[:2] for f in dosyalar] == [f'{i:02}' for i in range(1, 19)], dosyalar
+    ek_dosyalari = sorted(ekranlar.glob('ek[0-9][0-9]_*.png'))
+    ek_sayisi = len(tablodaki) - len(cekirdek)
+    assert [f.name[2:4] for f in ek_dosyalari] == [f'{i:02}' for i in range(1, ek_sayisi + 1)], ek_dosyalari
+    dosyalar += ek_dosyalari
     for f in dosyalar:
         with f.open('rb') as d:
             assert d.read(8) == b'\x89PNG\r\n\x1a\n', f
