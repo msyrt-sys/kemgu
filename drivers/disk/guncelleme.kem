@@ -25,9 +25,10 @@ işlev guncel_sabit(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<sabitsüre<dtam8
     ver s;
 }
 
-genel işlev guncel_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64) -> sonuç<GuncelBildirim,metin> {
-    eğer dizi_boyut(b)!=GUNCEL_BASLIK veya değil imza_esit(b,0,"KEMUPD1") veya oku_u8(b,7)!=0 veya
-        oku_le16(b,8)!=1 veya oku_le32(b,12)!=0 { ver hata("guncelle: paket basligi gecersiz"); }
+işlev guncel_baslik(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64,imza_ad: metin) -> sonuç<GuncelBildirim,metin> {
+    eğer dizi_boyut(b)!=GUNCEL_BASLIK veya değil imza_esit(b,0,imza_ad) veya oku_u8(b,7)!=0 veya
+        oku_le16(b,8)!=1 { ver hata("guncelle: paket basligi gecersiz"); }
+    eğer imza_ad=="KEMUPD1" ve oku_le32(b,12)!=0 { ver hata("guncelle: paket basligi gecersiz"); }
     eğer dizi_boyut(anahtar)!=32 { ver hata("guncelle: yayinci anahtari eksik veya gecersiz"); }
     değişken makine: tam32=oku_le16(b,10);
     eğer makine!=mimari veya (makine!=GUNCEL_X86_64 ve makine!=GUNCEL_ARM64) { ver hata("guncelle: paket hedef mimarisi farkli"); }
@@ -43,6 +44,24 @@ genel işlev guncel_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,e
     değişken i: tam32=32;
     iken i<64 { dizi_ekle(digest,dizi_al(b,i));i=i+1; }
     ver tamam(GuncelBildirim {surum:surum,mimari:makine,boy:boy olarak tam32,ozet:digest});
+}
+
+genel işlev guncel_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64) -> sonuç<GuncelBildirim,metin> {
+    ver guncel_baslik(b,anahtar,mimari,eski,"KEMUPD1");
+}
+
+// Kanal başlığını paket yerine kullanmayı biçim imzası önler. Kanal ve sürüm aynı imzaya bağlıdır.
+genel yapı GuncelKanal { genel ad: metin; genel surum: tam64; }
+genel işlev guncel_kanal(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32) -> sonuç<GuncelKanal,metin> {
+    eşleş guncel_baslik(b,anahtar,mimari,0,"KEMKAN1") {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            değişken kod: tam64=oku_le32(b,12);
+            eğer kod==1 { ver tamam(GuncelKanal {ad:"kararli",surum:v.surum}); }
+            eğer kod==2 { ver tamam(GuncelKanal {ad:"deneme",surum:v.surum}); }
+            ver hata("guncelle: kanal gecersiz");
+        }
+    }
 }
 
 genel işlev guncel_imaj_dogrula(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç<mantıksal,metin> {

@@ -113,3 +113,8 @@
 - Diske kurulum bölümü NVMe ve AHCI örneklerini, boş hedef koşulunu ve kesintiden sonra yeniden denemeyi açıklar. Ayarlar bölümü kalıcı metin dosyasını, canlı düzenlemeyi ve oturum seçimini kapsar. Güncelleme bölümü HTTPS örneğini, imza ve özet denetimini ve A/B geri dönüşünü açıklar.
 - Kılavuz örnekleri mevcut QEMU kapılarıyla eşleşti. `make -f tests/drivers/Makefile.drivers lint` 183 örnek, 491 komut ve 150 kâhini doğruladı. Konuk kılavuzu dizini 74 konuyla yeniden üretildi.
 - AHCI örneğini bellekte `kur sata99` olarak değiştiren mutasyonu kılavuz denetimi reddetti. Günlükler `build/dalga41/kilavuz16-lint.log` ve `build/dalga41/mut16.log` altında.
+
+## Ek 3 — Güncelleme kanalı
+
+- `guncelle --denetle` yayıncı anahtarıyla imzalanmış 128 baytlık kanal bildirimini okur ve çalışan sürümü adayla karşılaştırır. Kararlı ve deneme kanalları tanınır. Bildirim türü sistem paketi başlığından ayrıdır.
+- `make -f tests/drivers/Makefile.drivers dalga41-kanal` iki derleyicide daha yeni ve eşit sürümü, bozuk imza ve yanlış başlık reddini, yalnız bildirim URL’lerine erişildiğini ve tüm iç disk özetinin korunduğunu doğruladı. Eşit sürümü yeni sayan C mutasyonu QEMU çıktı denetiminde yakalandı. Günlükler `build/dalga41/ek3.log` ve `build/dalga41/ek3-mut.log` altında.

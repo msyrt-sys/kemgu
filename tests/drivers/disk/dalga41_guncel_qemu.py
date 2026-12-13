@@ -85,6 +85,34 @@ def paketler(w,geri_donus):
     return {'/iyi':iyi,'/eski':(w/'eski').read_bytes(),'/imza':imza,'/ozet':ozet_hata}
 
 
+def kanallar(w):
+    arac=[sys.executable,'tools/codex/dalga41_paket.py','bildirim',w/'test.key','x86_64']
+    cevaplar={}
+    for ad,surum,kanal in (('kararli','2','kararli'),('ayni','1','deneme')):
+        subprocess.run([*arac,surum,w/'k.elf',w/ad,kanal],check=True)
+        cevaplar['/'+ad]=(w/ad).read_bytes()
+        assert len(cevaplar['/'+ad])==128
+    cevaplar['/bozuk']=cevaplar['/kararli'][:-1]+bytes([cevaplar['/kararli'][-1]^1])
+    cevaplar['/paket-basligi']=(w/'iyi').read_bytes()[:128]
+    return cevaplar
+
+
+def kanal_sinama(c,web,disk):
+    ilk=ozet(disk)
+    sonuc=komut(c,'guncelle --denetle https://dalga39.test/kararli')
+    assert b'GUNCELLE KANAL kararli' in sonuc and b'GUNCELLE KURULU ADAY 1 2' in sonuc,sonuc
+    assert b'GUNCELLE YENI SURUM\n' in sonuc,sonuc
+    sonuc=komut(c,'guncelle --denetle https://dalga39.test/ayni')
+    assert b'GUNCELLE KANAL deneme' in sonuc and b'GUNCELLE KURULU ADAY 1 1' in sonuc,sonuc
+    assert b'GUNCELLE YENI SURUM YOK' in sonuc,sonuc
+    sonuc=komut(c,'guncelle --denetle https://dalga39.test/bozuk')
+    assert b'Ed25519 imzasi gecersiz' in sonuc,sonuc
+    sonuc=komut(c,'guncelle --denetle https://dalga39.test/paket-basligi')
+    assert b'paket basligi gecersiz' in sonuc,sonuc
+    assert web.istekler==['/kararli','/ayni','/bozuk','/paket-basligi'],web.istekler
+    assert ozet(disk)==ilk
+
+
 def yuva(b,boy,kalan,durum):
     okunan=struct.unpack_from('<8sQIII',b)
     beklenen=(b'KEMAB41\0',2,boy,kalan,durum)
@@ -92,7 +120,7 @@ def yuva(b,boy,kalan,durum):
     assert zlib.crc32(b[:508])==struct.unpack_from('<I',b,508)[0]
 
 
-def kos(w,derleyici,kaynak,geri_donus,efi):
+def kos(w,derleyici,kaynak,geri_donus,efi,kanal):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':kaynak})
@@ -112,7 +140,7 @@ def kos(w,derleyici,kaynak,geri_donus,efi):
     assert not any(b.read())
     ilk_a=a.read()
     with ThreadingHTTPServer(('127.0.0.1',0),PaketSunucu) as web,socketserver.TCPServer(('127.0.0.1',0),DNS) as dns:
-        web.istekler=[];web.paketler=icerikler
+        web.istekler=[];web.paketler=kanallar(w) if kanal else icerikler
         web.socket=tls.wrap_socket(web.socket,server_side=True)
         isler=[threading.Thread(target=s.serve_forever) for s in (web,dns)]
         for t in isler:
@@ -125,6 +153,10 @@ def kos(w,derleyici,kaynak,geri_donus,efi):
                 c=acilis_konsolu(w,q,p,ser)
                 assert b'AG AYAR OK' in komut(c,'ag ayarla 10.0.2.15/24 10.0.2.2')
                 assert b'DNS TCP' in komut(c,f'ag dns tcp {IP}')
+                if kanal:
+                    kanal_sinama(c,web,nvme.disk)
+                    print(f'DALGA41 KANAL OK {derleyici}',flush=True)
+                    return
                 ilk=ozet(nvme.disk)
                 for yol,hata in (('guncelle https://dalga39.test/imza',b'Ed25519 imzasi gecersiz'),
                                  ('guncelle https://dalga39.test/ozet',b'SHA-256 ozeti gecersiz'),
@@ -175,10 +207,11 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('kaynak',nargs='?',default='test/ornekler/kem_os_x86_kabuk.kem')
     p.add_argument('--geri-donus',action='store_true')
+    p.add_argument('--kanal',action='store_true')
     p.add_argument('--efi',type=Path)
     a=p.parse_args()
     with tempfile.TemporaryDirectory(prefix='d41g-',dir='build') as gecici:
-        kos(Path(gecici).resolve(),a.derleyici,a.kaynak,a.geri_donus,a.efi)
+        kos(Path(gecici).resolve(),a.derleyici,a.kaynak,a.geri_donus,a.efi,a.kanal)
 
 
 if __name__=='__main__':

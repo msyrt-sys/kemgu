@@ -1315,6 +1315,15 @@ _dalga41-ab: $(X86_KAHIN_ON)
 	  python3 -B tests/drivers/disk/dalga41_guncel_qemu.py "build/$$d" --geri-donus || exit $$?; \
 	done
 
+.PHONY: dalga41-kanal _dalga41-kanal
+dalga41-kanal:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-kanal
+
+_dalga41-kanal: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_guncel_qemu.py "build/$$d" --kanal || exit $$?; \
+	done
+
 .PHONY: dalga41-oturum _dalga41-oturum
 dalga41-oturum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-oturum

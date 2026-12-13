@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 MIMARILER = {'x86_64': 62, 'aarch64': 183}
 IMAJ_AZAMI = 16*1024*1024-4096
+KANALLAR = {'kararli': 1, 'deneme': 2}
 
 
 def anahtar_uret(ozel_yol, acik_yol):
@@ -27,7 +28,7 @@ def anahtar_uret(ozel_yol, acik_yol):
         f.write(acik)
 
 
-def paketle(ozel_yol, mimari, surum, imaj_yol, paket_yol):
+def paketle(ozel_yol, mimari, surum, imaj_yol, paket_yol, kanal=None):
     if not 1 <= surum < 2**63:
         raise ValueError('Sürüm 1 ile 2⁶³−1 arasında olmalı')
     with imaj_yol.open('rb') as f:
@@ -36,12 +37,14 @@ def paketle(ozel_yol, mimari, surum, imaj_yol, paket_yol):
         raise ValueError('Bölüm imajı boyut sınırının dışında')
     with ozel_yol.open('rb') as f:
         ozel = Ed25519PrivateKey.from_private_bytes(f.read(33))
-    bildirim = struct.pack('<8sHHIQQ32s',b'KEMUPD1\0',1,MIMARILER[mimari],0,surum,len(imaj),sha256(imaj).digest())
+    imza_ad, kod = (b'KEMUPD1\0', 0) if kanal is None else (b'KEMKAN1\0', KANALLAR[kanal])
+    bildirim = struct.pack('<8sHHIQQ32s',imza_ad,1,MIMARILER[mimari],kod,surum,len(imaj),sha256(imaj).digest())
     imza = ozel.sign(bildirim)
     with paket_yol.open('xb') as f:
         f.write(bildirim)
         f.write(imza)
-        f.write(imaj)
+        if kanal is None:
+            f.write(imaj)
 
 
 def main():
@@ -50,18 +53,21 @@ def main():
     anahtar = alt.add_parser('anahtar')
     anahtar.add_argument('ozel',type=Path)
     anahtar.add_argument('acik',type=Path)
-    paket = alt.add_parser('imzala')
-    paket.add_argument('ozel',type=Path)
-    paket.add_argument('mimari',choices=MIMARILER)
-    paket.add_argument('surum',type=int)
-    paket.add_argument('imaj',type=Path)
-    paket.add_argument('cikti',type=Path)
+    for ad in ('imzala', 'bildirim'):
+        paket = alt.add_parser(ad)
+        paket.add_argument('ozel',type=Path)
+        paket.add_argument('mimari',choices=MIMARILER)
+        paket.add_argument('surum',type=int)
+        paket.add_argument('imaj',type=Path)
+        paket.add_argument('cikti',type=Path)
+        if ad == 'bildirim':
+            paket.add_argument('kanal',choices=KANALLAR)
     a = p.parse_args()
     try:
         if a.islem=='anahtar':
             anahtar_uret(a.ozel,a.acik)
         else:
-            paketle(a.ozel,a.mimari,a.surum,a.imaj,a.cikti)
+            paketle(a.ozel,a.mimari,a.surum,a.imaj,a.cikti,getattr(a,"kanal",None))
     except (OSError,ValueError) as hata:
         p.exit(2,f'HATA {hata}\n')
 

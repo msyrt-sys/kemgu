@@ -8,7 +8,7 @@ kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, a
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan, kur_isaret_var, kur_isaret_yaz, kur_isaret_oku };
-kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_yuva_yaz };
+kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz };
 kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
@@ -7419,23 +7419,45 @@ işlev kd_guncel_uygula(d: &değişken KabukDisk,y: KabukYol,indeks: tam32,p: Di
     } }
 }
 
-işlev kb_guncelle(d: &değişken KabukDisk,p: &değişken KsKabukSureci,url: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
+işlev kd_guncel_denetle(d: &değişken KabukDisk,y: KabukYol,k: Dizi<dtam8>,eski: tam64) -> sonuç<mantıksal,metin> {
+    eşleş kv_tum(d,y,GUNCEL_BASLIK) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş guncel_kanal(b,k,GUNCEL_X86_64) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            ekran_cift_yaz(metin_birlestir("GUNCELLE KANAL ",v.ad));
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi("GUNCELLE KURULU ADAY",eski),v.surum));
+            eğer v.surum>eski { ekran_cift_yaz("GUNCELLE YENI SURUM"); }
+            değilse { ekran_cift_yaz("GUNCELLE YENI SURUM YOK"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev kb_guncelle(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
         h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken ayr: tam32=kd_bosluk(arg);
+    değişken denetim: mantıksal=bm_esit(kd_bas(arg,ayr),"--denetle");
+    değişken url: metin=arg;
+    eğer denetim { url=kd_kalan(arg,ayr); }
     eğer metin_uzunluk(url)<=8 veya değil bm_esit(metin_kes(url,0,8),"https://") veya kd_bosluk(url)!=metin_uzunluk(url) {
-        ver hata("guncelle https://ana_makine/paket");
+        ver hata("guncelle [--denetle] https://ana_makine/dosya");
     }
     eğer d.ram_bag<0 veya değil kd_kurulu_mi(d) { ver hata("guncelle: kurulu sistem ve /ram gerekli"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
     eşleş kd_guncel_hedef(d,kok.indeks) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eşleş kd_guncel_eski(d,kok.indeks,b) { hata(e)=>{ver hata(e);} tamam(eski)=>{
+        değişken kurulu: tam64=uefi_guncel_surum();
+        eğer kurulu==0 { kurulu=1; }
+        değişken surum: sonuç<tam64,metin> = tamam(kurulu);
+        eğer değil denetim { surum=kd_guncel_eski(d,kok.indeks,b); }
+        eşleş surum { hata(e)=>{ver hata(e);} tamam(eski)=>{
             değişken anahtar: KabukYol=KabukYol {indeks:d.kok,yol:"/KEMGU/YAYINCI.PUB"};
             eşleş kv_tum(d,anahtar,32) { hata(e)=>{ver hata("guncelle: yayinci anahtari okunamadi");} tamam(k)=>{
                 değişken y: KabukYol=KabukYol {indeks:d.ram_bag,yol:"/guncel.tmp"};
                 eşleş kd_kayit_var(d,y) { hata(e)=>{ver hata(e);} tamam(varmi)=>{
                     eğer varmi { ver hata("guncelle: /ram/guncel.tmp zaten var"); }
                 } }
-                değişken args: Dizi<metin> = ["/KEMGU/INDIR.ELF",url,"/ram/guncel.tmp"];
+                değişken args: Dizi<metin> = ["/KEMGU/INDIR.ELF"];
+                eğer denetim { dizi_ekle(args,"--bildirim"); }
+                dizi_ekle(args,url); dizi_ekle(args,"/ram/guncel.tmp");
                 eşleş ks_argv_komut(d,p,args,x,xb,indeks,h,tr,yanlış,yanlış,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                 değişken surec: tam64=p.beklenen;
                 ks_bekle(p,surec,x,h,tr);
@@ -7445,7 +7467,10 @@ işlev kb_guncelle(d: &değişken KabukDisk,p: &değişken KsKabukSureci,url: me
                 değişken bag: KsvBaglam=dizi_al(p.baglamlar,surec olarak tam32);
                 d.ram=bag.disk.ram;
                 değişken r: sonuç<mantıksal,metin> = hata("guncelle: HTTPS indirme basarisiz");
-                eğer p.son_kod==0 { r=kd_guncel_uygula(d,y,kok.indeks,b,k,eski); }
+                eğer p.son_kod==0 {
+                    eğer denetim { r=kd_guncel_denetle(d,y,k,eski); }
+                    değilse { r=kd_guncel_uygula(d,y,kok.indeks,b,k,eski); }
+                }
                 eşleş kd_mutasyon(d,y,FatYazIslem::DosyaSil) { hata(e)=>{} tamam(v)=>{} }
                 ver r;
             } }
