@@ -1904,8 +1904,16 @@ iki istemciyi açılış bölümüne ekler. `indir` HTTPS kullanır. İstemciler
 normal ve alternatif ekranlarını ilgili terminalde tutar.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
 pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
-Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
-ayrı bir kopyalama panosu kullanır.
+Yeniden boyutlanabilen terminalde metni fareyle seçip Ctrl+C ile panoya
+kopyalayın. Düzenleyicide fareyle veya Shift ve oklarla seçim yapabilirsiniz.
+Ctrl+V panoyu odaktaki terminale veya düzenleyiciye yapıştırır. Bir seçim
+yokken Ctrl+C terminalde kesme işlevini korur. Ctrl+Shift+C/V terminal
+kısayolları da aynı panoyu kullanır. Orta düğme son fare seçimini yapıştırır.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+yardim
+```
 
 Çalışan program VT 1000 ve 1006 kiplerini açarsa terminal fare
 düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
@@ -1913,7 +1921,7 @@ düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
 ve bitiş dizileriyle çevrelenir. Program sona erince bu kipler sıfırlanır.
 
 PS/2 ve USB klavyelerde Türkçe Q kullanılır. AltGr ile `@ # { } [ ] \ | ~`
-yazılabilir. Penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
+yazılabilir. Seçim yokken penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
 Ctrl+L denetim baytı olarak iletilir. Ok tuşları, Home, End, Page Up,
 Page Down ve F1–F12 standart terminal dizilerini gönderir. Program
 çalışırken Ctrl+Shift+Esc masaüstünden çıkış kısayoludur.

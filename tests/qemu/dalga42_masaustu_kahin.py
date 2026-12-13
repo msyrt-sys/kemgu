@@ -705,6 +705,56 @@ def belgeler_kos(c, ornek=None):
     print('DALGA42 BELGELER OK iki düzenleyici, kayıt, HTML, PNG ve bozuk resim')
 
 
+def pano_kos(c, ornek=None):
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    uygulama_hucre(c, 72, 92, '> ')
+    c.input('echo Pano')
+    uygulama_hucre(c, 72, 108, 'Pano')
+    git(c, 74, 116)
+    dugme_bekle(c, True)
+    git(c, 75, 116)
+    git(c, 98, 116)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    uygulama_hucre(c, 72, 108, 'Pano', on=0x17283b, arka=0xe6eef5)
+    tus_vur(c, 'c', 'ctrl')
+
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+    git(c, 130, 83)
+    dugme_bekle(c, True)
+    git(c, 450, 83)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'v', 'ctrl')
+    uygulama_hucre(c, 408, 100, 'Pano')
+    tus_vur(c, 'end')
+    tus_vur(c, 's')
+    uygulama_hucre(c, 408, 100, 'Panos')
+    tus_vur(c, 'home', 'shift')
+    tus_vur(c, 'c', 'ctrl')
+
+    git(c, 90, 73)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'v', 'ctrl')
+    _, yol = uygulama_hucre(c, 72, 124, '> Panos')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_vur(c, 'c', 'ctrl')
+    uygulama_hucre(c, 72, 124, '^C')
+    c.input('yardim')
+    uygulama_hucre(c, 72, 140, 'Pano: Ctrl+C ve Ctrl+V', satirlar=5)
+    uygulamayi_kapat(c, konum, komut)
+    print('DALGA42 PANO OK terminalden düzenleyiciye, değiştirilmiş metin geri, seçimsiz Ctrl+C')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -715,6 +765,7 @@ def main():
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
+    senaryolar['pano'] = pano_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -734,7 +785,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
                                dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
-    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    coz = (1280, 800) if a.senaryo in ('pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')

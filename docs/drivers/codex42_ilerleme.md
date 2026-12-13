@@ -85,3 +85,9 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya ekledi. QEMU'da konular, gövde araması ve kök arama yeniden geçti. Dört tanı dizini `build/dalga42/tanilar/` altında, ilk takım günlük ve raporları `build/dalga42/ara10-ilk/` altında korundu. Tekil düzeltme günlükleri `build/dalga42/ara10-duzelt-*.log` altında.
 
 İki düzeltmeden sonra aynı komut Spark'ta 23 dk 08 sn sürdü ve çıkış 0 verdi. 262 kapı ölçüldü. Başlangıçta ve bitişte üst düzey geçici dizin sayısı sıfırdı. Çıktılar `build/dalga42/ara10.log` ve `ara10.*` raporlarında.
+
+## 11 — Pano
+
+- Ctrl+C ve Ctrl+V, yeniden boyutlanabilen terminalle düzenleyici arasında ortak metin panosunu kullanır. Düzenleyici fare veya Shift ile seçilen UTF-8 aralığını kopyalar. Seçimsiz Ctrl+C terminalin kesme işlevini korur. [QEMU örneği](dalga42_ekranlar/11_pano.png)
+- `dalga42-pano` iki derleyicide terminalden kopyalamayı, düzenleyicide metni değiştirmeyi, düzenleyiciden geri kopyalamayı, seçimsiz Ctrl+C'yi ve `yardim` satırını bağımsız PSF hücreleriyle doğruladı. Düzenleyiciden panoya aktarımı atlayan mutasyon iki derleyicide derlendi ve terminalin beklenen yapıştırma satırını üretmedi. Lint geçti.
+- VARSAYIM: Pano 1.023 bayta kadar metin taşır ve UTF-8 karakteri ortadan kesmez. Günlükler `build/dalga42/bolum11-pano.log` ile `bolum11-mut.log` altında.

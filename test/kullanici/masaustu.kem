@@ -321,6 +321,11 @@ işlev term_komut(t: &değişken MasaTerminal, s: metin, is: tam64) {
     değişken xs: Dizi<metin> = term_parca(s);
     eğer dizi_boyut(xs)==0 { ver; }
     değişken ad: metin=dizi_al(xs,0);
+    eğer kag_esit(ad,"yardim") {
+        term_satir(t,"Komutlar: pwd cd echo ls calistir ssh indir");
+        term_satir(t,"Pano: Ctrl+C ve Ctrl+V");
+        ver;
+    }
     eğer kag_esit(ad,"pwd") { term_satir(t,t.cwd); ver; }
     eğer kag_esit(ad,"echo") {
         değişken bas: tam32=0;
@@ -839,17 +844,30 @@ işlev term_fare_pencere(m: &PencereMasa,oturumlar: Dizi<MasaTerminal>,x: tam32,
     ver hiç;
 }
 
-işlev term_kopyala(t: &MasaTerminal,adet: tam32) -> metin {
-    değişken bas: tam32=t.sec_bas; değişken son: tam32=t.sec_son;
-    eğer bas>son { bas=t.sec_son; son=t.sec_bas; }
-    değişken kodlar: Dizi<tam32> = [];
-    iken bas<=son {
+işlev term_kopyala(t: &MasaTerminal,adet: tam32,is: tam64) -> metin {
+    değişken bas: tam32=masa_alt(t.sec_bas,t.sec_son);
+    değişken son: tam32=masa_ust(t.sec_bas,t.sec_son);
+    değişken n: tam64=0;
+    iken bas<=son ve n<1023 {
         değişken h: KonsolHucre=term_hucre(t,adet,bas/t.konsol.sutunlar,bas%t.konsol.sutunlar);
-        dizi_ekle(kodlar,h.kod);
+        eğer h.kod>0 ve h.kod<128 { sis_bayt_koy(is+n,h.kod); n=n+1; }
+        değilse {
+            değişken kod: metin=kod_metin(h.kod);
+            değişken boy: tam32=metin_uzunluk(kod);
+            eğer n+(boy olarak tam64)>1023 { bas=son; }
+            değilse {
+                değişken i: tam32=0;
+                iken i<boy {
+                    sis_bayt_koy(is+n,metin_bayt(kod,i) olarak tam32);
+                    n=n+1; i=i+1;
+                }
+            }
+        }
         bas=bas+1;
-        eğer bas<=son ve bas%t.konsol.sutunlar==0 { dizi_ekle(kodlar,10); }
+        eğer bas<=son ve bas%t.konsol.sutunlar==0 ve n<1023 { sis_bayt_koy(is+n,10); n=n+1; }
     }
-    ver utf8_kodla(kodlar);
+    sis_bayt_koy(is+n,0);
+    ver metin_kes(sis_dize(is),0,n olarak tam32);
 }
 
 işlev term_fare_bayt(t: &değişken MasaTerminal, kod: tam32, basildi: mantıksal, is: tam64) {
@@ -876,10 +894,10 @@ işlev term_fare_teker(t: &değişken MasaTerminal, adim: tam32, is: tam64) {
     eğer kalan<0 { kod=65; kalan=0-kalan; }
     iken kalan>0 { term_fare_bayt(t,kod,doğru,is); kalan=kalan-1; }
 }
-işlev term_pano(t: &MasaTerminal, m: &PencereMasa, eski: metin) -> metin {
+işlev term_pano(t: &MasaTerminal, m: &PencereMasa, eski: metin,is: tam64) -> metin {
     eğer t.sec_bas!=t.sec_son {
         için p: m.pencereler {
-            eğer p.kimlik==m.odak { ver term_kopyala(t,term_gorunur_satir(p,t.konsol.satirlar)); }
+            eğer p.kimlik==m.odak { ver term_kopyala(t,term_gorunur_satir(p,t.konsol.satirlar),is); }
         }
     }
     ver eski;
@@ -1272,11 +1290,15 @@ işlev belge_satirlar(u: &değişken MasaTerminal,is: tam64) {
         değişken i: tam32=du_atla(&değişken b.t,bas,b.t.sol);
         değişken son: tam32=du_atla(&değişken b.t,i,gen);
         dosya_satir(u,belge_baytlar(&değişken b.t,is,i,son),0,y,gen,TERM_ON,PNC_IC);
-        eğer duzenle ve b.t.yer>=i ve b.t.yer<=son {
-            değişken x: tam32=du_sutun(&değişken b.t,b.t.yer)-b.t.sol;
-            eğer x>=0 ve x<gen {
-                değişken h: tam32=y*gen+x;
-                dizi_yaz(u.konsol.arkalar,h,0x326fb2);
+        eğer duzenle {
+            değişken h: tam32=i;
+            değişken x: tam32=0;
+            iken h<=son ve x<gen {
+                eğer h==b.t.yer veya (b.sec>=0 ve h>=masa_alt(b.sec,b.t.yer) ve h<masa_ust(b.sec,b.t.yer)) {
+                    dizi_yaz(u.konsol.arkalar,y*gen+x,0x326fb2);
+                }
+                eğer h==son { x=gen; }
+                değilse { h=du_ileri(&değişken b.t,h); x=x+1; }
             }
         }
         bas=du_son(&değişken b.t,son)+1; y=y+1;
@@ -1353,6 +1375,39 @@ işlev belge_ac(t: &değişken MasaTerminal,yol: metin,is: tam64) {
     t.belge=b;
     belge_satirlar(t,is);
 }
+işlev belge_sec_sil(b: &değişken MasaBelge) -> mantıksal {
+    eğer b.sec<0 veya b.sec==b.t.yer { b.sec=-1; ver yanlış; }
+    değişken bas: tam32=masa_alt(b.sec,b.t.yer);
+    değişken son: tam32=masa_ust(b.sec,b.t.yer);
+    değişken i: tam32=son;
+    iken i<b.t.boy { dizi_yaz(b.t.veri,i-son+bas,dizi_al(b.t.veri,i)); i=i+1; }
+    b.t.boy=b.t.boy-(son-bas); b.t.yer=bas; b.t.kirli=doğru; b.sec=-1;
+    ver doğru;
+}
+işlev belge_yapistir(b: &değişken MasaBelge,m: metin) {
+    değişken sec: tam32=0;
+    eğer b.sec>=0 { sec=masa_ust(b.sec,b.t.yer)-masa_alt(b.sec,b.t.yer); }
+    değişken n: tam32=metin_uzunluk(m);
+    eğer n==0 veya n>65536-b.t.boy+sec { ver; }
+    belge_sec_sil(b);
+    du_ekle(&değişken b.t,m);
+    b.ileti="";
+}
+işlev belge_kopyala(b: &değişken MasaBelge,eski: metin,is: tam64) -> metin {
+    eğer b.sec<0 veya b.sec==b.t.yer { ver eski; }
+    değişken bas: tam32=masa_alt(b.sec,b.t.yer);
+    değişken son: tam32=masa_ust(b.sec,b.t.yer);
+    eğer son-bas>1023 { son=bas+1023; iken son>bas ve (du_bayt(&değişken b.t,son)&192)==128 { son=son-1; } }
+    ver metin_kes(belge_baytlar(&değişken b.t,is,bas,son),0,son-bas);
+}
+işlev belge_fare(b: &değişken MasaBelge,x: tam32,y: tam32,ilk: mantıksal) {
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<b.t.ust+y ve bas<=b.t.boy { bas=du_son(&değişken b.t,bas)+1; i=i+1; }
+    eğer bas>b.t.boy { bas=b.t.boy; }
+    b.t.yer=du_atla(&değişken b.t,bas,b.t.sol+x);
+    eğer ilk { b.sec=b.t.yer; }
+}
 işlev belge_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,is: tam64) {
     değişken b: MasaBelge=t.belge;
     değişken yaz: mantıksal=t.tur==MENU_DUZENLE;
@@ -1371,6 +1426,10 @@ işlev belge_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam6
         eğer metin_uzunluk(b.yol)==0 { b.ad_iste=doğru; }
         değilse { belge_kaydet_goster(&değişken b,is); }
     } değilse {
+        eğer kod==331 veya kod==333 veya kod==328 veya kod==336 veya kod==329 veya kod==337 veya kod==327 veya kod==335 {
+            eğer (mod&1)!=0 ve b.sec<0 { b.sec=b.t.yer; }
+            eğer (mod&1)==0 { b.sec=-1; }
+        }
         eğer kod==331 { b.t.yer=du_geri(&değişken b.t,b.t.yer); }
         değilse eğer kod==333 { b.t.yer=du_ileri(&değişken b.t,b.t.yer); }
         değilse eğer kod==328 { du_dikey(&değişken b.t,-1); }
@@ -1379,12 +1438,12 @@ işlev belge_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam6
         değilse eğer kod==337 { du_dikey(&değişken b.t,t.konsol.satirlar); }
         değilse eğer kod==327 { b.t.yer=du_bas(&değişken b.t,b.t.yer); }
         değilse eğer kod==335 { b.t.yer=du_son(&değişken b.t,b.t.yer); }
-        değilse eğer yaz ve (kod==14 veya kod==339) { du_sil(&değişken b.t,kod==14); b.ileti=""; }
-        değilse eğer yaz ve (mod&14)==0 ve b.t.boy<65532 {
-            eğer kod==28 { du_ekle(&değişken b.t,kod_metin(10)); b.ileti=""; }
-            değilse eğer unicode>=32 ve unicode!=127 {
-                du_ekle(&değişken b.t,kod_metin(unicode olarak tam32)); b.ileti="";
-            }
+        değilse eğer yaz ve (kod==14 veya kod==339) {
+            eğer değil belge_sec_sil(&değişken b) { du_sil(&değişken b.t,kod==14); }
+            b.ileti="";
+        } değilse eğer yaz ve (mod&14)==0 {
+            eğer kod==28 { belge_yapistir(&değişken b,kod_metin(10)); }
+            değilse eğer unicode>=32 ve unicode!=127 { belge_yapistir(&değişken b,kod_metin(unicode olarak tam32)); }
         }
     }
     t.belge=b;
@@ -1495,6 +1554,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken once_orta: mantıksal=yanlış;
     değişken once_tuslar: tam32=0;
     değişken sec_no: tam32=-1;
+    değişken belge_surukle: tam32=-1;
     değişken sec_adet: tam32=0;
     değişken pano: metin="";
     değişken birincil: metin="";
@@ -1691,7 +1751,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken sx: tam32=(x-p.x-8)/8;
                     değişken sy: tam32=(y-p.y-28)/16;
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
-                    eğer t.tur==MENU_DOSYALAR {
+                    eğer t.tur==MENU_DUZENLE {
+                        eğer sol ve (tiklandi veya belge_surukle==no) ve sy<t.konsol.satirlar-1 ve değil t.belge.ad_iste {
+                            belge_fare(&değişken t.belge,sx,sy,tiklandi);
+                            belge_surukle=no; belge_satirlar(&değişken t,is);
+                            masa_hasar_pencere(&değişken h,&m,p); degisti=doğru;
+                        }
+                    } değilse eğer t.tur==MENU_DOSYALAR {
                         eğer tiklandi {
                             değişken yol: metin=dosya_fare(&değişken t,sx,sy,is);
                             dosya_ciz(&değişken t);
@@ -1741,10 +1807,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
                 eğer değil sol ve once_sol ve sec_no>=0 {
                     değişken t: MasaTerminal=dizi_al(oturumlar,sec_no);
-                    eğer t.sec_bas!=t.sec_son { birincil=term_kopyala(&t,sec_adet); }
+                    eğer t.sec_bas!=t.sec_son { birincil=term_kopyala(&t,sec_adet,is); }
                     sec_no=-1;
                 }
             }
+            eğer değil sol { belge_surukle=-1; }
             once_orta=orta;
             once_tuslar=tuslar;
             once_sol=sol;
@@ -1761,7 +1828,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken kod: tam64=sis_alan(olay,1);
             değişken mod: tam64=sis_alan(olay,4)&15;
             eğer t.tur==MENU_DUZENLE veya t.tur==MENU_GORUNTULEYICI {
-                belge_tus(&değişken t,kod,mod,sis_alan(olay,2),is);
+                eğer t.tur==MENU_DUZENLE ve değil t.belge.ad_iste ve mod==2 ve kod==46 {
+                    pano=belge_kopyala(&değişken t.belge,pano,is);
+                } değilse eğer t.tur==MENU_DUZENLE ve değil t.belge.ad_iste ve mod==2 ve kod==47 {
+                    belge_yapistir(&değişken t.belge,pano); belge_satirlar(&değişken t,is);
+                } değilse { belge_tus(&değişken t,kod,mod,sis_alan(olay,2),is); }
                 dizi_yaz(oturumlar,no,t);
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_DOSYALAR {
@@ -1778,8 +1849,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     }
                 }
             } değilse eğer t.pid!=0 {
-                eğer mod==3 ve kod==46 { pano=term_pano(&t,&m,pano); }
-                değilse eğer mod==3 ve kod==47 { term_girdi_ekle(&değişken t,vt_yapistir(&t.vt,pano)); }
+                eğer (mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46 { pano=term_pano(&t,&m,pano,is); }
+                değilse eğer (mod==3 veya (denetimler ve mod==2)) ve kod==47 { term_girdi_ekle(&değişken t,vt_yapistir(&t.vt,pano)); }
                 değilse {
                     değişken o: TusHamOlay=TusHamOlay {kod:kod olarak tam32,unicode:sis_alan(olay,2) olarak tam32,bas:1,degistirici:mod olarak tam32};
                     term_girdi_ekle(&değişken t,terminal_tus_baytlari(o));
@@ -1791,9 +1862,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken adim: tam32=t.gorunur_satir;
                     eğer kod==337 { adim=0-adim; }
                     term_kaydir(&değişken t,adim); tam_kare=doğru;
-                } değilse eğer mod==3 ve kod==46 {
-                    pano=term_pano(&t,&m,pano);
-                } değilse eğer mod==3 ve kod==47 {
+                } değilse eğer (mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46 {
+                    pano=term_pano(&t,&m,pano,is);
+                } değilse eğer (mod==3 veya (denetimler ve mod==2)) ve kod==47 {
                     term_canli(&değişken t);
                     satir_yapistir(&değişken t.duzen,pano);
                 } değilse eğer mod==2 ve kod==46 {
