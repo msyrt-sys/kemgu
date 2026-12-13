@@ -21,3 +21,7 @@ Bölüm 10'un ilk denemesinde ağ koşucusunun SNTP kâhini 3.594.974.001 µs ö
 ## C41-005 — İş yüklerinin ilk kullanımda ayırıcı sınırını büyütmesi
 
 Bölüm 14’te C derlemesi 200 SSH exec oturumu sırasında sınırı 2.623.952 bayttan 13.510.896 bayta taşıdı. Son artış 110. oturumda ölçüldü. Öz derleyicide SSH sırasında 4.056.544 bayttan 4.712.384 bayta çıktı ve 10. oturumdan sonra sabit kaldı. İki derleyicide de son aralıktaki artış tur başına sıfır bayttı. Boş fiziksel çerçeve sayısı ve etkin süreç yuvaları koşum boyunca değişmedi. Ölçüm ayırıcının üst sınırını gösterir. Canlı nesne boyutları ölçülmediği için artışın nesne düzeyindeki dağılımı belirlenemedi.
+
+## C41-006 — Son tam takımda kapı seçici tablosu
+
+Şifreli veri bölümünün yeni geçişli bağımlılıkları kapı seçici tablosunu eskitti. İlk son tam takımda `calistir_kapi_secici` üretilmiş tablonun kaynak grafiğiyle ayrıştığını bildirdi. `python3 -B tools/kapi/kapi_haritasi.py --yaz` ilgili satırı yeniledi. `make calistir_kapi_secici` yeniden geçti.
