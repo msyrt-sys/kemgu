@@ -379,6 +379,67 @@ def cubuk_kos(c, ornek=None):
     print('DALGA42 CUBUK OK 16 düğme, odak ve küçültme, RTC, ağ, disk ve çerçeve belleği')
 
 
+MENU_DOSYASI = b'ayarlar\nterminal\ndosyalar\nduzenle\ngoruntuleyici\nkapat\n'
+MENU_ADLARI = ('Ayarlar', 'Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Kapat')
+
+
+def menu_kos(c, ornek=None):
+    gen, yuk = 1280, 776
+    a, b = (1, 64, 64), (2, 80, 72)
+    fare = (40, 775)
+
+    def tus(ad, *degistiriciler):
+        for k in degistiriciler:
+            tus_bekle(c, k, True)
+        tus_bekle(c, ad, True)
+        tus_bekle(c, ad, False)
+        for k in reversed(degistiriciler):
+            tus_bekle(c, k, False)
+
+    def menu(pencereler, odak, secili, asama):
+        ts = {1: ['> '], 2: ['> ']}
+        beklenen = bytearray(kare(pencereler, odak, fare, ts, gen=gen, yuk=yuk, denetimler=True, duvar=True))
+
+        def satir(x, y, adet, renk):
+            bas = 3 * (gen * y + x)
+            beklenen[bas:bas + 3 * adet] = renk * adet
+
+        for i, ad in enumerate(MENU_ADLARI):
+            y0 = 672 + 16 * i
+            for y in range(y0, y0 + 16):
+                satir(8, y, 144, ODAK if i == secili else BASLIK)
+            yazi(satir, 8, y0, ' ' + ad)
+
+        return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+    ekran(c, (a,), 1, (0, 0), {1: ['> ']}, 'menü öncesi', gen=gen, yuk=yuk, duvar=True)
+    git(c, 40, 787)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    menu((a,), 1, 0, 'menü dosyası sırası')
+    tus('down')
+    yol = menu((a,), 1, 1, 'klavyeyle ikinci uygulama')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus('ret')
+    ekran(c, (a, b), 2, fare, {1: ['> '], 2: ['> ']}, 'menüden ikinci terminal', gen=gen, yuk=yuk, duvar=True)
+    tus('f1', 'alt')
+    menu((a, b), 2, 1, 'Alt+F1')
+    tus('esc')
+    ekran(c, (a, b), 2, fare, {1: ['> '], 2: ['> ']}, 'Esc yalnız menüyü kapatır', gen=gen, yuk=yuk, duvar=True)
+    tus('f1', 'alt')
+    tus('up')
+    tus('up')
+    menu((a, b), 2, 5, 'yukarıyla son öğeye sarma')
+    ilk = len(c.output())
+    tus('ret')
+    bekle('Kapat menü öğesi', lambda: c.output()[ilk:],
+          lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+          sure=15, surec=c.p)
+    c.expected = c.output()
+    print('DALGA42 MENU OK ESP sırası, fare, Alt+F1, oklar, Enter, Esc, ikinci terminal ve Kapat')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -388,21 +449,22 @@ def main():
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
-                  'acilis': acilis_kos, 'cubuk': cubuk_kos}
+                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos}
     p.add_argument('--senaryo', choices=senaryolar, default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
     derle(a.derleyici, a.kaynak, elf)
     masaustu = elf.read_bytes()
-    acilis = a.senaryo == 'acilis'
-    usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None)
-    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk') else None
+    acilis = a.senaryo in ('acilis', 'menu')
+    usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
+                               masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None)
+    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
     with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=ag,
-              seri_baglanti=acilis) as (q, proc, seri):
+              seri_baglanti=a.senaryo == 'acilis') as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         senaryolar[a.senaryo](c, a.ornek)
         c.shutdown()

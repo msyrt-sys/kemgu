@@ -49,10 +49,27 @@ genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam3
     eğer kimlik<0 veya gen<PNC_EN_AZ_GEN veya yuk<PNC_EN_AZ_YUK veya gen>m.gen veya yuk>m.yuk veya x<0 veya y<0 veya x>m.gen-gen veya y>m.yuk-yuk {
         ver yanlış;
     }
-    eğer dizi_boyut(m.pencereler)>=PNC_YUVA { ver yanlış; }
-    için p: m.pencereler { eğer p.kimlik==kimlik { ver yanlış; } }
-    dizi_ekle(m.pencereler,Pencere {kimlik:kimlik,x:x,y:y,gen:gen,yuk:yuk,acik:doğru,kucuk:yanlış,
-        buyuk:yanlış,geri:PencereAlan {x:x,y:y,gen:gen,yuk:yuk}});
+    değişken i: tam32=0;
+    değişken bos: tam32=-1;
+    değişken n: tam32=dizi_boyut(m.pencereler);
+    iken i<n {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer p.kimlik==kimlik ve p.acik { ver yanlış; }
+        eğer değil p.acik ve (p.kimlik==kimlik veya bos<0) { bos=i; }
+        i=i+1;
+    }
+    değişken yeni: Pencere=Pencere {kimlik:kimlik,x:x,y:y,gen:gen,yuk:yuk,acik:doğru,kucuk:yanlış,
+        buyuk:yanlış,geri:PencereAlan {x:x,y:y,gen:gen,yuk:yuk}};
+    eğer bos<0 {
+        eğer n>=PNC_YUVA { ver yanlış; }
+        dizi_ekle(m.pencereler,yeni);
+    } değilse {
+        iken bos<n-1 {
+            dizi_yaz(m.pencereler,bos,dizi_al(m.pencereler,bos+1));
+            bos=bos+1;
+        }
+        dizi_yaz(m.pencereler,n-1,yeni);
+    }
     m.odak=kimlik;
     ver doğru;
 }
@@ -65,6 +82,9 @@ işlev pnc_ara(pencereler: Dizi<Pencere>, kimlik: tam32) -> tam32 {
         i=i-1;
     }
     ver -1;
+}
+genel işlev pnc_acik_mi(m: &PencereMasa, kimlik: tam32) -> mantıksal {
+    ver pnc_ara(m.pencereler,kimlik)>=0;
 }
 genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);

@@ -7,7 +7,7 @@ from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
-                yayinci_anahtari=None, guncel_indir=None, masaustu=None):
+                yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -57,6 +57,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not masaustu.startswith(b'\x7fELF'):
             raise ValueError('Masaüstü uygulaması ELF olmalı')
         cekirdek+=entry(b'MASAUSTUELF',ayir(masaustu),len(masaustu))
+    if masa_menu is not None:
+        if not 1 <= len(masa_menu) <= 1024:
+            raise ValueError('Masaüstü menü boyutu')
+        cekirdek+=entry(b'MENU    TXT',ayir(masa_menu),len(masa_menu))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -111,6 +115,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         assert bolumden_oku(esp, '/KEMGU/INDIR.ELF') == guncel_indir
     if masaustu is not None:
         assert bolumden_oku(esp, '/KEMGU/MASAUSTU.ELF') == masaustu
+    if masa_menu is not None:
+        assert bolumden_oku(esp, '/KEMGU/MENU.TXT') == masa_menu
     assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
     assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
     assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR

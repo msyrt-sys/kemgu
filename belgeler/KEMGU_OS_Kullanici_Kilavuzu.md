@@ -1823,6 +1823,18 @@ baslat masaustu
 echo masaustu-sonu
 ```
 
+### Uygulama menüsü
+
+Görev çubuğundaki KEMGU düğmesi veya Alt+F1 menüyü açar. Yukarı ve
+aşağı oklar seçimi değiştirir. Enter seçilen öğeyi açar. Esc menüyü
+kapatır. Kapat öğesi grafik kabuğa döner.
+
+`/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
+`/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
+Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
+`ayarlar` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+varsayılan liste açılır.
+
 ### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
@@ -2729,7 +2741,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

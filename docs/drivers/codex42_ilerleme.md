@@ -42,3 +42,10 @@
 İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 23 dk 32 sn sürdü. 263 kapının tamamı geçti. Disk denetimi, takımın başlangıcında bulunan Dalga 42 QEMU tanı dizinlerinin 21'i de hâlâ üst düzey `build/` altında olduğu için komutu çıkış 2 ile kapattı. Takım yeni geçici dizin bırakmadı. Tanılar `build/dalga42/tanilar/` altında korundu. İlk raporlar `build/dalga42/ara5-ilk/` altında.
 
 Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06 sn, ölçülen kapı sayısı 262. Disk denetiminde başlangıçta ve bitişte geçici dizin sayısı sıfırdı. Derleme ölçümü mevcut tavanlarla geçti. Son günlük `build/dalga42/ara5.log`, rapor ve ham ölçümler `build/dalga42/ara5.*` altında.
+
+## 6 — Uygulama menüsü
+
+- KEMGU düğmesi veya Alt+F1, Terminal, Dosyalar, Düzenle, Görüntüleyici, Ayarlar ve Kapat öğelerini gösterir. Ok tuşları, Enter, Esc ve fareyle gezinilir. Menüden yeni terminal açılabilir ve açık pencereler birlikte kalır. [QEMU örneği](dalga42_ekranlar/06_menu.png)
+- `dalga42-menu` iki derleyicide ESP menü dosyasının değiştirdiği sırayı, fareyle açmayı, klavye dolaşımını, ikinci terminali ve Kapat öğesini piksel kâhini ve seri dönüşle doğruladı. Olumlu koşum `build/dalga42/bolum6-menu.log` altında.
+- Aşağı tuşuyla ilerlemeyi atlayan mutasyon iki derleyicide derlendi ve seçim rengi kâhini kırmızı oldu. Birim kapısı CRLF, boş, bilinmeyen ve yinelenen girdileri doğruladı. Lint geçti.
+- VARSAYIM: Yazılabilir `/ayarlar/menu` dosyası, ESP'deki `/KEMGU/MENU.TXT` sırasından önce gelir. Hatalı dosya varsayılan listeyi açar. Kapat grafik oturumunu kapatır.

@@ -1,0 +1,66 @@
+// Menü dosyasında her satır bir uygulama kimliği taşır.
+genel sabit MENU_TERMINAL: tam32 = 1;
+genel sabit MENU_DOSYALAR: tam32 = 2;
+genel sabit MENU_DUZENLE: tam32 = 3;
+genel sabit MENU_GORUNTULEYICI: tam32 = 4;
+genel sabit MENU_AYARLAR: tam32 = 5;
+genel sabit MENU_KAPAT: tam32 = 6;
+
+genel işlev menu_varsayilan() -> Dizi<tam32> {
+    ver [MENU_TERMINAL,MENU_DOSYALAR,MENU_DUZENLE,MENU_GORUNTULEYICI,MENU_AYARLAR,MENU_KAPAT];
+}
+genel işlev menu_ad(kimlik: tam32) -> metin {
+    eğer kimlik==MENU_TERMINAL { ver "Terminal"; }
+    eğer kimlik==MENU_DOSYALAR { ver "Dosyalar"; }
+    eğer kimlik==MENU_DUZENLE { ver "Düzenle"; }
+    eğer kimlik==MENU_GORUNTULEYICI { ver "Görüntüleyici"; }
+    eğer kimlik==MENU_AYARLAR { ver "Ayarlar"; }
+    eğer kimlik==MENU_KAPAT { ver "Kapat"; }
+    ver "";
+}
+işlev menu_esit(a: metin,b: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(a);
+    eğer n!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev menu_kimlik(ad: metin) -> tam32 {
+    eğer menu_esit(ad,"terminal") { ver MENU_TERMINAL; }
+    eğer menu_esit(ad,"dosyalar") { ver MENU_DOSYALAR; }
+    eğer menu_esit(ad,"duzenle") { ver MENU_DUZENLE; }
+    eğer menu_esit(ad,"goruntuleyici") { ver MENU_GORUNTULEYICI; }
+    eğer menu_esit(ad,"ayarlar") { ver MENU_AYARLAR; }
+    eğer menu_esit(ad,"kapat") { ver MENU_KAPAT; }
+    ver 0;
+}
+genel işlev menu_coz(m: metin) -> sonuç<Dizi<tam32>,metin> {
+    değişken boy: tam32=metin_uzunluk(m);
+    eğer boy<1 veya boy>1024 { ver hata("Menü dosyası boyut sınırı"); }
+    değişken sira: Dizi<tam32> = [];
+    değişken gorulen: tam32=0;
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<=boy {
+        eğer i==boy veya metin_bayt(m,i)==10 {
+            değişken son: tam32=i;
+            iken son>bas ve (metin_bayt(m,son-1)==13 veya metin_bayt(m,son-1)==32) { son=son-1; }
+            iken bas<son ve metin_bayt(m,bas)==32 { bas=bas+1; }
+            eğer son>bas ve metin_bayt(m,bas)!=35 {
+                değişken kimlik: tam32=menu_kimlik(metin_kes(m,bas,son-bas));
+                eğer kimlik==0 { ver hata("Bilinmeyen menü uygulaması"); }
+                değişken bit: tam32=1<<kimlik;
+                eğer (gorulen&bit)!=0 { ver hata("Yinelenen menü uygulaması"); }
+                dizi_ekle(sira,kimlik);
+                gorulen=gorulen|bit;
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    eğer dizi_boyut(sira)==0 { ver hata("Menüde uygulama yok"); }
+    ver tamam(sira);
+}
