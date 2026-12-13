@@ -88,3 +88,18 @@
 - `kapat` ve `yeniden_baslat` açık süreç kaynaklarını mevcut tanıtıcı kapatma yoluyla bırakır. FAT32 günlük ve kirli bit işlemleri tamamlanınca ACPI S5 veya donanım sıfırlama yolu çalışır. Eski yeniden başlatma yazımları kabul edilir.
 - `make -f tests/drivers/Makefile.drivers dalga41-kapanis` iki derleyicide yazılabilir dosyası açık, uyuyan bir kullanıcı süreciyle başladı. QMP konuk kaynaklı S5 ve RESET olaylarını gördü. S5 sonrasında sürecin tüm fiziksel çerçeveleri geri dönmüştü. Her işlemden sonra iki FAT kopyası, temiz bit, temiz günlük, dosya içeriği ve `fsck.fat -n` doğrulandı.
 - Açık süreçleri kapatmayı atlayan mutasyonda QMP çerçeve sayacı 3.594 çerçeve eksik kaldığını gösterdi. Günlükler `build/dalga41/kapanis13.log` ve `build/dalga41/mut13.log` altında.
+
+## 14 — Hızlandırılmış uzun koşum
+
+- `make -j2 --output-sync=target -f tests/drivers/Makefile.drivers dalga41-uzun` iki derleyicide ayrı kurulu NVMe konuklarıyla çıkış 0 verdi. Her konukta 10.000 UART kabuk komutu, 200 Ed25519 doğrulamalı SSH exec oturumu, 500 HTTPS indirmesi ve 1.073.741.824 bayt FAT32 okuması doğrulandı. Sunucular geri döngüye bağlıydı. Var olan 64 MiB dosya akış sınırıyla 16 okuma yapıldı. Konuk her parçayı denetledi, QMP NVMe sayaçları toplam aktarımı doğruladı.
+- Ölçülen büyüklük `kem_heap_kullanimi` işlevinin verdiği `kem_bump - __heap_start` sınırıdır. İlk büyümeden sonra her iş yükünün son örnekleri sabit kaldı. Boş fiziksel çerçeve sayısı tüm koşum boyunca C'de 41.090, öz derleyicide 40.900 idi. Tüm ölçüm noktalarında açık kullanıcı sürecinin yuva maskesi sıfırdı.
+
+| İş yükü | C başlangıç → son, bayt | Öz başlangıç → son, bayt |
+| --- | ---: | ---: |
+| Kabuk | 1.836.944 → 2.296.032 | 2.876.032 → 2.876.032 |
+| SSH | 2.623.952 → 13.510.896 | 4.056.544 → 4.712.384 |
+| HTTPS | 13.510.896 → 14.625.824 | 4.712.384 → 4.909.136 |
+| FAT32 okuma | 14.625.824 → 14.625.824 | 4.909.136 → 4.909.136 |
+
+- C'de son sabit ayırıcı sınırı 500. kabuk komutunda, 110. SSH oturumunda ve 50. HTTPS isteğinde görüldü. Öz derleyicide kabuk başlangıçtan itibaren sabitti. SSH 10. oturumda ve HTTPS 25. istekte son sınırına oturdu. Son sabit aralıklarda artış tur başına sıfır bayt olarak ölçüldü.
+- Disk okumadan başarı çıktısı üreten konuk mutasyonu her iki derleyicide gerçek QMP byte sayımında reddedildi. Günlük `build/dalga41/uzun14.log`, ham sayaçlar `build/dalga41/uzun14-c.jsonl` ve `build/dalga41/uzun14-self.jsonl` altında.
