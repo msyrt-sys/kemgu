@@ -1666,3 +1666,11 @@ dalga42-kapilari:
 	else \
 	  echo 'ATLANDI (QEMU veya OVMF yok): Dalga 42 masaüstü kapıları'; \
 	fi
+
+.PHONY: dalga43-profil _dalga43-profil
+dalga43-profil:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-profil
+
+_dalga43-profil: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh cizim --profil kapali
+	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh cizim --profil acik

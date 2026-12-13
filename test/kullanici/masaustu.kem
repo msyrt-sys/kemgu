@@ -43,6 +43,30 @@ sabit CUBUK_DUGME: tam32 = 112;
 sabit CUBUK_ARALIK: tam32 = 128;
 sabit MASA_KAYIT_BOY: tam64 = 2162;
 sabit MASA_KAYIT_IMZA: tam64 = 3545550346582312267;
+// Ölçüm ELF'inde etkinleştirilir. Normal derlemede LLVM ölçüm yolunu atar.
+sabit MASA_PROFIL: mantıksal = yanlış;
+// QMP tablosu: kare numarası, girdi, düzen, çizim ve sunum TSC değerleri.
+küresel değişken masa_kare_profili: tam64=0;
+küresel değişken masa_profil_cizim: tam64=0;
+küresel değişken masa_profil_sunum: tam64=0;
+
+çıplak işlev masa_profil_saat() -> tam64 {
+    değişken t: tam64=0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"lfence
+rdtsc
+lfence
+shlq $$32,%rdx
+orq %rdx,%rax"#
+            çıktı("={rax}",&t)
+            bozulan("~{rdx}") bozulan("~{cc}") bozulan("~{memory}")
+        }
+    }
+    ver t;
+}
+
 yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; }
 yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; }
 yapı MasaDosya {
@@ -873,6 +897,8 @@ işlev masa_bildirim_satiri(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32)
     }
 }
 işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -> mantıksal {
+    değişken baslangic: tam64=0;
+    eğer MASA_PROFIL { baslangic=masa_profil_saat(); }
     değişken i: tam32=0;
     değişken adim: tam64=m.gen olarak tam64;
     iken i<h.adet {
@@ -888,6 +914,8 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
         i=i+1;
     }
     masa_klip_ayarla(baglam,0,m.gen);
+    değişken cizim_sonu: tam64=0;
+    eğer MASA_PROFIL { cizim_sonu=masa_profil_saat(); }
     i=0;
     iken i<h.adet {
         değişken a: PencereAlan=dizi_al(h.kirli,i);
@@ -898,6 +926,12 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
         i=i+1;
     }
     h.adet=0;
+    eğer MASA_PROFIL {
+        güvensiz {
+            masa_profil_cizim=masa_profil_cizim+cizim_sonu-baslangic;
+            masa_profil_sunum=masa_profil_sunum+masa_profil_saat()-cizim_sonu;
+        }
+    }
     ver doğru;
 }
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
@@ -1979,6 +2013,12 @@ işlev masa_gecis_ciz(sira: Dizi<tam32>, secili: tam32) -> mantıksal {
 }
 
 işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, adet: tam32, denetimler: mantıksal, tam_ekran: mantıksal, oturum: mantıksal) -> tam64 {
+    eğer MASA_PROFIL {
+        değişken profil: tam64=kag_ayir(40);
+        eğer profil==0 { ver 3; }
+        term_sayi_koy(profil,0,0);
+        güvensiz { masa_kare_profili=profil; }
+    }
     değişken gen: tam32=MASA_GEN;
     değişken son: tam32=MASA_SON;
     eğer tam_ekran { gen=MASA_TAM_GEN; son=MASA_TAM_YUK; }
@@ -2155,6 +2195,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer baglam==0 { r=sis_olay_bekle(olay,3,ms); }
         değilse { r=sis_terminal_olay(olay,ms); }
         eğer r<0 { ver 3; }
+        değişken girdi_basi: tam64=0;
+        eğer MASA_PROFIL {
+            girdi_basi=masa_profil_saat();
+            güvensiz { masa_profil_cizim=0; masa_profil_sunum=0; }
+        }
         değişken tur: tam64=sis_alan(olay,0);
         değişken ham_kod: tam64=sis_alan(olay,1);
         değişken ham_mod: tam64=sis_alan(olay,4)&15;
@@ -2284,6 +2329,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken tuslar: tam32=(sis_alan(olay,5)&7) olarak tam32;
             değişken sol: mantıksal=(tuslar&1)!=0;
             değişken orta: mantıksal=(tuslar&4)!=0;
+            değişken duzen_basi: tam64=0;
+            eğer MASA_PROFIL { duzen_basi=masa_profil_saat(); }
             değişken odak: tam32=m.odak;
             değişken tiklandi: mantıksal=sol ve değil once_sol;
             eğer değil sol { cubuk_basili=yanlış; }
@@ -2397,7 +2444,19 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer degisti {
                 eğer h.taban!=0 {
                     masa_hasar_fark(&değişken h,&m);
+                    değişken duzen_sonu: tam64=0;
+                    eğer MASA_PROFIL { duzen_sonu=masa_profil_saat(); }
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                    eğer MASA_PROFIL {
+                        güvensiz {
+                            değişken profil: tam64=masa_kare_profili;
+                            term_sayi_koy(profil,1,duzen_basi-girdi_basi);
+                            term_sayi_koy(profil,2,duzen_sonu-duzen_basi);
+                            term_sayi_koy(profil,3,masa_profil_cizim);
+                            term_sayi_koy(profil,4,masa_profil_sunum);
+                            term_sayi_koy(profil,0,sis_alan(profil,0)+1);
+                        }
+                    }
                 } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
                 eğer (odak!=m.odak veya tiklandi) ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar) { ver 3; }
             }

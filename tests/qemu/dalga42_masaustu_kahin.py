@@ -186,7 +186,7 @@ def pencere_islemleri(c, ornek=None):
     print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
 
 
-def cizim_kos(c, ornek=None):
+def cizim_kos(c, ornek=None, *, profil=None):
     from dalga33_pencere_kahin import fare_olayi
 
     def gecersiz(cikti):
@@ -215,6 +215,8 @@ def cizim_kos(c, ornek=None):
         alan = c.sayi('ksv_sunulan_piksel') - once
         assert alan == (272 + 12) * 160, ('eski ve yeni alan birleşimi', i, alan)
         alanlar.append(alan)
+        if profil is not None:
+            profil(c, i)
     dugme_bekle(c, False)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
@@ -1043,6 +1045,7 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
+    p.add_argument('--profil', choices=('acik', 'kapali'))
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     senaryolar['pano'] = pano_kos
@@ -1053,9 +1056,19 @@ def main():
     senaryolar['dose'] = dose_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
     a = p.parse_args()
+    if a.profil and a.senaryo != 'cizim':
+        p.error('Kare profili yalnız cizim senaryosunda okunur')
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
-    derle(a.derleyici, a.kaynak, elf)
+    kaynak = a.kaynak
+    if a.profil == 'acik':
+        from dalga43_profil import olcum_kaynagi
+        kaynak = olcum_kaynagi(Path(kaynak), w)
+    derle(a.derleyici, kaynak, elf)
+    profil = None
+    if a.profil:
+        from dalga43_profil import kare_profili
+        profil = kare_profili(elf, a.profil == 'acik')
     masaustu = elf.read_bytes()
     if a.senaryo == 'bildirim':
         bildirim_kos(w, a.derleyici, masaustu, a.ornek)
@@ -1080,7 +1093,10 @@ def main():
     with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=ag,
               seri_baglanti=a.senaryo == 'acilis') as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        senaryolar[a.senaryo](c, a.ornek)
+        if profil is not None:
+            cizim_kos(c, a.ornek, profil=profil)
+        else:
+            senaryolar[a.senaryo](c, a.ornek)
         c.shutdown()
 
 
