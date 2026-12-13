@@ -142,3 +142,9 @@ Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 
 - Kılavuza Masaüstü bölümü, dokuz satırlık kısayol tablosu ve her satır için çalışan QEMU kapısı eklendi. Eski konu kimlikleri üzerinden mevcut yardım ve arama komutları çalışır. [QEMU örneği](dalga42_ekranlar/17_kilavuz.png)
 - `dalga42-kilavuz` ve `calistir_bm_x86_belge15` C ve öz derleyicide geçti. Kâhin 82 konuyu, ham ve kök aramasını, doğrudan Masaüstü konusunu ve bilinmeyen konunun reddini doğruladı. Başlık ve son tablo satırı konuk ekranında bağımsız PSF pikselleriyle eşleşti.
 - Önyükleme kılavuzunda Masaüstü kimliğini değiştiren mutasyon iki derleyicide de derlendi. Seri kâhin beklenen konu içeriği yerine hata satırı aldı. Lint, 191 Markdown örneğinin kapı girdisi olduğunu doğruladı. Günlükler `build/dalga42/bolum17-kilavuz-son.log`, `bolum17-kilavuz-tam.log` ve `bolum17-mut.log` altında.
+
+## 18 — Mutasyon envanteri ve teslim kapısı
+
+- Envanter 18 kapı, deney ve beklenen hata kaydını 18 QEMU ekran örneğiyle eşleştirir. Bir satır çıkarıldığında envanter denetimi başarısız oldu. [Mutasyon envanteri](codex42_mutasyon.md)
+- GOP dikdörtgen çağrısının masaüstüne özgü kullanıcı sarmalayıcısı masaüstü ELF'ine taşındı. `dalga42-cizim` iki derleyicide 12 kareyi ölçtü. Her harekette 45.440 piksel sunuldu. Medyan C için 64,3 ms, öz derleyici için 193,9 ms. [QEMU örneği](dalga42_ekranlar/18_teslim.png)
+- Dikdörtgen sunumunu atlayan mutasyon iki derleyicide derlendi ve ilk karede piksel kâhininde yakalandı. Lint ve kapsam haritası geçti. Günlükler `build/dalga42/bolum18-*.log` altında.

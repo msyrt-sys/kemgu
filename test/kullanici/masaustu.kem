@@ -513,6 +513,7 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     ver doğru;
 }
 
+çıplak işlev sis_piksel_dikdortgeni(alan: tam64,renkler: tam64,adim: tam64) -> tam64 { ver sis_cagir(103,alan,renkler,adim); }
 işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
     güvensiz {
         değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32;
