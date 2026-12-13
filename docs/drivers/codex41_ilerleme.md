@@ -103,3 +103,13 @@
 
 - C'de son sabit ayırıcı sınırı 500. kabuk komutunda, 110. SSH oturumunda ve 50. HTTPS isteğinde görüldü. Öz derleyicide kabuk başlangıçtan itibaren sabitti. SSH 10. oturumda ve HTTPS 25. istekte son sınırına oturdu. Son sabit aralıklarda artış tur başına sıfır bayt olarak ölçüldü.
 - Disk okumadan başarı çıktısı üreten konuk mutasyonu her iki derleyicide gerçek QMP byte sayımında reddedildi. Günlük `build/dalga41/uzun14.log`, ham sayaçlar `build/dalga41/uzun14-c.jsonl` ve `build/dalga41/uzun14-self.jsonl` altında.
+
+## Ara tam takım 15
+
+`make -k -j10 --output-sync=target test_tumu_hizli`, `0e3189e6` üzerinde yerel makine ve ağ koşucusuyla ikinci denemede çıkış 0 verdi. Duvar süresi 15 dk 24 sn, zaman raporunda 262 ölçülen kapı vardı. İlk denemede ağdaki `calistir_bm_x86_kaynak_cocuk_bolum_self_6` kırmızıydı. Yalıtılmış üç tekrar ve ikinci bölünmüş koşum geçti. Ana günlük `build/dalga41/ara15-ikinci.log`, tekrar günlükleri `build/dalga41/ara15-kaynak-tekrar-*.log` altında.
+
+## 16 — Kullanıcı kılavuzu
+
+- Diske kurulum bölümü NVMe ve AHCI örneklerini, boş hedef koşulunu ve kesintiden sonra yeniden denemeyi açıklar. Ayarlar bölümü kalıcı metin dosyasını, canlı düzenlemeyi ve oturum seçimini kapsar. Güncelleme bölümü HTTPS örneğini, imza ve özet denetimini ve A/B geri dönüşünü açıklar.
+- Kılavuz örnekleri mevcut QEMU kapılarıyla eşleşti. `make -f tests/drivers/Makefile.drivers lint` 183 örnek, 491 komut ve 150 kâhini doğruladı. Konuk kılavuzu dizini 74 konuyla yeniden üretildi.
+- AHCI örneğini bellekte `kur sata99` olarak değiştiren mutasyonu kılavuz denetimi reddetti. Günlükler `build/dalga41/kilavuz16-lint.log` ve `build/dalga41/mut16.log` altında.

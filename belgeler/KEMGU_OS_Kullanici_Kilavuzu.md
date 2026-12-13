@@ -111,8 +111,18 @@ Kurulum tamamlanınca USB'yi çıkarıp iç diskten açın.
 kur nvme0
 ```
 
-Komut, açıldığı diski hedef olarak reddeder. Dolu diskte `--onayla`
-açıkça verilmelidir. Bu kurulum yolu tamamı boş olan hedefleri hazırlar.
+AHCI diskine kurulumda aygıt adını `sata0` olarak seçin.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kur sata0
+```
+
+Kurucu açılış diskini reddeder. Hedefte veri bulursa onay ister.
+`--onayla` verildiğinde mevcut bölümler ve tanınmayan veriler korunur.
+Kurulum için tamamı boş bir disk gerekir. Güç kesintisinden sonra aynı
+kurulum ortamıyla açın ve aynı hedefe kurulum komutunu yeniden verin.
+Kurucu hedefteki yarım kurulum kaydını doğrulayıp aktarımı tamamlar.
 
 ## Ayarlar
 
@@ -174,6 +184,11 @@ işaretler. Kabuk açılmadan duran bir konuk yeniden başlatılabilir.
 Üç başarısız açılıştan sonra ürün yazılımı diskteki önceki A imajını
 seçer. `/ev` ve `/ayarlar` iki sistem sürümünde de aynı veri bölümünü
 kullanır.
+
+Paket adresini yayıncınızdan alın. Aşağıdaki adres QEMU testinde
+kullanılan yerel HTTPS sunucusuna aittir. `GUNCELLE B HAZIR` ile yeni
+sürüm numarasını gördükten sonra sistemi yeniden başlatın. İmza, özet
+veya sürüm denetimi başarısız olduğunda disk içeriği korunur.
 
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
 ```text
