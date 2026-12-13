@@ -10,7 +10,7 @@ shift
 
 tur() (
     local derleyici=$1 w ornek
-    w=$(calisma_ac "build/dalga42-$senaryo")
+    w=$(calisma_ac "build/dalga42/konuk-$senaryo")
     calisma_izle "$w"
     ornek=$(mktemp "build/dalga42/$senaryo-${derleyici##*/}.XXXXXX.ppm")
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \

@@ -36,3 +36,9 @@
 - `make -f tests/drivers/Makefile.drivers dalga42-cubuk` iki derleyicide 16 düğmeyi, 1280×800 yerleşimini, RTC değişimini, bağlantının kesilip gelmesini ve bağımsız çerçeve sayımıyla bellek oranını doğruladı. Kurulu Dalga 41 kapısı disk doluluğunu da ölçtü.
 - Odaktaki düğmenin küçültmesini atlayan mutasyon C ve öz derleyicide derlendi. İki kâhin de ilk düğme tıklamasından sonra odak değişimi ve küçültülmüş düğme rengini bulamadı. Günlükler `build/dalga42/bolum5-cubuk.log` ve `build/dalga42/mut5.log` altında.
 - Yeni piksel çağrısı için iz adı tablosu ve modülü yeniden üretildi. Lint ve kullanıcı kılavuzu denetimleri geçti.
+
+## Ara tam takım 5
+
+İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 23 dk 32 sn sürdü. 263 kapının tamamı geçti. Disk denetimi, takımın başlangıcında bulunan Dalga 42 QEMU tanı dizinlerinin 21'i de hâlâ üst düzey `build/` altında olduğu için komutu çıkış 2 ile kapattı. Takım yeni geçici dizin bırakmadı. Tanılar `build/dalga42/tanilar/` altında korundu. İlk raporlar `build/dalga42/ara5-ilk/` altında.
+
+Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06 sn, ölçülen kapı sayısı 262. Disk denetiminde başlangıçta ve bitişte geçici dizin sayısı sıfırdı. Derleme ölçümü mevcut tavanlarla geçti. Son günlük `build/dalga42/ara5.log`, rapor ve ham ölçümler `build/dalga42/ara5.*` altında.
