@@ -1,3 +1,5 @@
+kullan drivers::zaman::rtc::{ RtcAn };
+kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_dikey, du_goster, du_sutun };
 kullan drivers::uygulama::html_metin::{ html_duz_yazi };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef };
@@ -16,7 +18,7 @@ kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
 kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, SistemAyarlari };
-kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT };
+kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM };
 
 sabit TERM_SUTUN: tam32 = 32;
 sabit TERM_SATIR: tam32 = 8;
@@ -1697,6 +1699,52 @@ işlev belge_birak(t: &değişken MasaTerminal,yol: metin,is: tam64) {
     }
     belge_satirlar(t,is);
 }
+işlev masa_takvim_tarih(is: tam64) -> seçimlik<RtcAn> {
+    değişken olcum: MasaOlcum=masa_olcum(is);
+    değişken fark: tam64=olcum.saat_dakika;
+    eğer sis_saat(is)!=0 { ver hiç; }
+    değişken a: RtcAn=RtcAn {yil:sis_alan(is,0) olarak tam32,ay:sis_alan(is,1) olarak tam32,
+        gun:sis_alan(is,2) olarak tam32,saat:sis_alan(is,3) olarak tam32,
+        dakika:sis_alan(is,4) olarak tam32,saniye:sis_alan(is,5) olarak tam32};
+    değişken dk: tam64=((a.saat*60+a.dakika) olarak tam64)+fark;
+    eğer dk<0 {
+        a.gun=a.gun-1;
+        eğer a.gun<1 {
+            a.ay=a.ay-1;
+            eğer a.ay==0 { a.ay=12; a.yil=a.yil-1; }
+            a.gun=takvim_gun_sayisi(a.yil,a.ay);
+        }
+    } değilse eğer dk>=1440 {
+        a.gun=a.gun+1;
+        eğer a.gun>takvim_gun_sayisi(a.yil,a.ay) {
+            a.gun=1; a.ay=a.ay+1;
+            eğer a.ay==13 { a.ay=1; a.yil=a.yil+1; }
+        }
+    }
+    ver değer(a);
+}
+işlev masa_takvim_ciz(t: &değişken MasaTerminal,is: tam64) {
+    eşleş masa_takvim_tarih(is) {
+        hiç=>{dosya_satir(t,"Saat okunamadı",0,0,t.konsol.sutunlar,TERM_ON,PNC_IC);}
+        değer(a)=>{
+            eşleş takvim_ay(a.yil,a.ay,a) {
+                hata(e)=>{dosya_satir(t,e,0,0,t.konsol.sutunlar,TERM_ON,PNC_IC);}
+                tamam(s)=>{
+                    değişken y: tam32=0;
+                    için satir: s {
+                        dosya_satir(t,satir,0,y,t.konsol.sutunlar,TERM_ON,PNC_IC); y=y+1;
+                    }
+                }
+            }
+        }
+    }
+}
+işlev masa_acik_uygulama(m: &PencereMasa,ts: Dizi<MasaTerminal>,tur: tam32) -> tam32 {
+    için p: m.pencereler {
+        eğer p.acik ve p.kimlik<=dizi_boyut(ts) ve dizi_al(ts,p.kimlik-1).tur==tur { ver p.kimlik; }
+    }
+    ver -1;
+}
 işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur: tam32,
     cwd: metin, belge: metin, is: tam64, erisim: MasaErisim) -> mantıksal {
     değişken no: tam32=1;
@@ -1719,7 +1767,9 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
     }
     değişken x: tam32=64+16*(no-1);
     değişken y: tam32=64+8*(no-1);
-    eğer değil pnc_ac(m,no,x,y,272,160) { ver yanlış; }
+    değişken yuk: tam32=160;
+    eğer tur==MENU_TAKVIM { x=m.gen-280; y=m.yuk-184; yuk=176; }
+    eğer değil pnc_ac(m,no,x,y,272,yuk) { ver yanlış; }
     t.tur=tur; t.belge=belge_bos(); t.olcek=erisim.olcek;
     eğer tur!=MENU_TERMINAL { t.ad=utf8_coz(menu_ad(tur)); }
     eğer tur==MENU_DOSYALAR {
@@ -1737,6 +1787,7 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
         belge_ac(&değişken t,yol,is);
     }
     eğer tur==MENU_AYARLAR { masa_erisim_ayar(&değişken t,erisim,is); }
+    eğer tur==MENU_TAKVIM { masa_takvim_ciz(&değişken t,is); }
     eğer no<=dizi_boyut(ts) { dizi_yaz(ts,no-1,t); }
     değilse { dizi_ekle(ts,t); }
     ver doğru;
@@ -1848,6 +1899,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             t.sec_bas=-1; t.sec_son=-1; sec_no=-1;
                             eğer t.tur==MENU_DOSYALAR { dosya_ciz(&değişken t); }
                             eğer t.tur==MENU_AYARLAR { masa_erisim_ayar(&değişken t,erisim,is); }
+                            eğer t.tur==MENU_TAKVIM { masa_takvim_ciz(&değişken t,is); }
                             eğer t.tur==MENU_DUZENLE veya t.tur==MENU_GORUNTULEYICI { belge_satirlar(&değişken t,is); }
                             masa_hasar_pencere(&değişken h,&m,p); yenile=doğru;
                         }
@@ -1958,6 +2010,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
                 masa_menu_sil(&değişken h,&m,&menu);
                 menu.acik=yanlış;
+            } değilse eğer mx>=m.gen-80 ve my>=m.yuk+4 ve my<m.yuk+MASA_CUBUK_YUK {
+                eylem=MENU_TAKVIM; menu_fare=doğru;
             } değilse eğer pnc_konum_kimlik(&m,mx,my)<0 {
                 eşleş masa_simge_bul(baglam,mx,my) {
                     hiç=>{simge_y=-1;}
@@ -1974,7 +2028,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer eylem==MENU_KAPAT { ver 0; }
         eğer eylem!=0 {
             masa_hasar_izle(&değişken h,&m);
-            eğer masa_uygulama_ac(&değişken m,oturumlar,eylem,masa_cwd,belge,is,erisim) {
+            değişken acik: tam32=-1;
+            eğer eylem==MENU_TAKVIM { acik=masa_acik_uygulama(&m,oturumlar,MENU_TAKVIM); }
+            değişken yapildi: mantıksal=yanlış;
+            eğer acik>=0 { yapildi=pnc_kimlik_kapat(&değişken m,acik); }
+            değilse { yapildi=masa_uygulama_ac(&değişken m,oturumlar,eylem,masa_cwd,belge,is,erisim); }
+            eğer yapildi {
                 masa_hasar_fark(&değişken h,&m);
                 eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar) { ver 3; }
             }

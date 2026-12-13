@@ -166,3 +166,8 @@ Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve 
 
 - Super+Sol ve Super+Sağ, odaktaki pencereyi çalışma alanının ilgili yarısına döşer. Görev çubuğu görünür. Kılavuz ve kabuk yardımı kısayolu gösterir. [QEMU örneği](dalga42_ekranlar/ek01_doseme.png)
 - `dalga42-dose` iki derleyicide Super olmadan okun pencereyi oynatmadığını, iki kısayolun 320×360 piksel yarılara ulaştığını doğruladı. Geçersiz kimliğe döşeyen mutasyon iki derleyicide de ELF üretti ve sol yarıda beklenen kenar pikselini veremedi. Günlükler `build/dalga42/ek1-kapi.log` ve `build/dalga42/ek1-mut.log` altında.
+
+## Ek 2 — Aylık takvim
+
+- Görev çubuğundaki saat aylık takvimi açar. RTC tarihi ayarlardaki UTC farkıyla güncellenir. Açılır pencere bugünü köşeli parantezle işaretler. Saate ikinci tıklama pencereyi kapatır. [QEMU örneği](dalga42_ekranlar/ek02_takvim.png)
+- `dalga42-takvim` C ve öz derleyicide geçti. Kâhin Temmuz 2026'nın hafta ve gün yerleşimini Python ile üretti, 14 Temmuz işaretini ve ikinci tıklamayla kapanışı doğruladı. Tıklama eylemini kaldıran mutasyon iki derleyicide de derlendi ve ilk tarih satırında yakalandı. Günlükler `build/dalga42/ek2-kapi.log` ve `build/dalga42/ek2-mut.log` altında.

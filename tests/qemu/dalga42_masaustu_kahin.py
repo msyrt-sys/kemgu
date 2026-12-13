@@ -950,6 +950,32 @@ def dose_kos(c, ornek=None):
     print('DALGA42 DÖŞEME OK Super ile sol ve sağ yarım ekran')
 
 
+def takvim_kos(c, ornek=None):
+    from calendar import Calendar
+    from dalga12_kahin import RTC
+
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'takvim öncesi',gen=1280,yuk=776,duvar=True)
+    git(c,1220,785)
+    dugme_bekle(c,True)
+    dugme_bekle(c,False)
+    uygulama_hucre(c,1008,620,f'{RTC.year:04}-{RTC.month:02}')
+    uygulama_hucre(c,1008,636,' Pzt Sal Çar Per Cum Cmt Paz')
+    for row, days in enumerate(Calendar().monthdayscalendar(RTC.year,RTC.month),2):
+        yazi = ''.join('    ' if d==0 else f'[{d:02}]' if d==RTC.day else f' {d:02} ' for d in days)
+        _, yol = uygulama_hucre(c,1008,620+row*16,yazi)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    dugme_bekle(c,True)
+    dugme_bekle(c,False)
+    git(c,1210,580)
+    ekran(c,((1,64,64),),1,(1210,580),{1:['> ']},'ikinci tıklama takvimi kapatır',gen=1280,yuk=776,duvar=True)
+    uygulamayi_kapat(c,konum,komut)
+    print('DALGA42 TAKVİM OK RTC tarihi, hafta sütunları, gün işareti ve kapatma')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -963,6 +989,7 @@ def main():
     senaryolar['pano'] = pano_kos
     senaryolar['surukle'] = surukle_kos
     senaryolar['erisim'] = erisim_kos
+    senaryolar['takvim'] = takvim_kos
     senaryolar['dose'] = dose_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
     a = p.parse_args()
@@ -986,7 +1013,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
                                dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
-    coz = (1280, 800) if a.senaryo in ('erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    coz = (1280, 800) if a.senaryo in ('takvim', 'erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
