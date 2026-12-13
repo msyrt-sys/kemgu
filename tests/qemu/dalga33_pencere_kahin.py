@@ -35,7 +35,7 @@ def yazi(satir, x, y, metin, son=None):
                     satir(x + i * gen + s, y + r, 1, YAZI_ON)
 
 
-def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK):
+def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False):
     alan = bytearray(ARKA * (gen * yuk))
 
     def satir(x, y, adet, renk):
@@ -51,11 +51,16 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK):
                 satir(x + 1, y + r, w - 2, renk)
             if 4 <= r < 20:
                 satir(x + w - 20, y + r, 16, KAPAT)
-        for k in (8, 13):
-            for dy in range(2, k - 1):
-                satir(x + w - (k - dy), y + h - dy, 1, KENAR)
+                if denetimler:
+                    satir(x + w - 40, y + r, 16, KENAR)
+                    if 14 <= r < 16:
+                        satir(x + w - 36, y + r, 8, IC)
+        if (x, y, w, h) != (0, 0, gen, yuk) or not denetimler:
+            for k in (8, 13):
+                for dy in range(2, k - 1):
+                    satir(x + w - (k - dy), y + h - dy, 1, KENAR)
         if terminaller is not None:
-            yazi(satir, x+8, y+4, f'Terminal {kimlik}', lambda _: x + w - 20)
+            yazi(satir, x+8, y+4, f'Terminal {kimlik}', lambda _: x + w - (40 if denetimler else 20))
             adet = min(8, (h - 32) // 16)
             for r, metin in enumerate(terminaller[kimlik][-adet:]):
                 yazi(satir, x+8, y+28+16*r, metin,

@@ -23,7 +23,7 @@ from usb14_imaj import dogrula as usb_dogrula
 from kabuk14_kahin import kabuk14_kos
 from duzenle_kahin import duzenle_kos, gezgin_kos, salt_gezgin
 from dalga33_pencere_kahin import pencere_kos, terminal_kos
-from dalga42_masaustu_kahin import odak_kos
+from dalga42_masaustu_kahin import odak_kos, pencere_islemleri
 from uefi_kabuk_kahin import keys
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 
@@ -406,6 +406,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                 pencere_kos(c)
                 terminal_kos(c)
                 odak_kos(c)
+                pencere_islemleri(c)
             if kip == "buyukelf":
                 assert len(programlar["buyukelf.elf"]) >= 300 * 1024
                 giris = c.heap()

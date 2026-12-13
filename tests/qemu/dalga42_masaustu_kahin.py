@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+import struct
 
 from bekle import bekle
 from dalga12_kahin import boot
@@ -13,7 +14,7 @@ from surec_imaj import imajlar
 
 
 def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=()):
-    beklenen = bytearray(kare(pencereler, odak, fare, terminaller))
+    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True))
 
     def satir(x, y, gen, renk):
         bas = 3 * (GEN * y + x)
@@ -90,6 +91,84 @@ def odak_kos(c, ornek=None):
     print('DALGA42 ODAK OK 16 terminal, kapasite reddi, tıklama, iki Alt+Tab ve bağımsız girdi')
 
 
+def dugme_bekle(c, bas):
+    halka = c.sayi('ps2_irq_fare')
+
+    def konum():
+        return struct.unpack('<QQ', c.mem(halka, 16))
+
+    _, ilk = konum()
+    dugme(c, bas)
+    bekle('PS/2 fare düğmesi', konum, lambda k: k[0] == k[1] and k[1] != ilk,
+          sure=4, aralik=.002, surec=c.p)
+
+
+def pencere_islemleri(c, ornek=None):
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 2')
+    a, b = (1, 64, 64), (2, 192, 128)
+    ts = {1: ['> '], 2: ['> ']}
+    ekran(c, (a, b), 2, (0, 0), ts, 'pencere denetimleri')
+
+    def tasi(ilk, son, p, asama):
+        git(c, *ilk)
+        dugme_bekle(c, True)
+        git(c, *son)
+        dugme_bekle(c, False)
+        fare = (min(639, max(son[0], 0)), min(359, max(son[1], 0)))
+        ekran(c, (a, p), 2, fare, ts, asama)
+
+    tasi((192, 180), (160, 180), (2, 160, 128, 304, 160), 'sol kenar')
+    tasi((463, 200), (510, 200), (2, 160, 128, 351, 160), 'sağ kenar')
+    tasi((230, 128), (230, 90), (2, 160, 90, 351, 198), 'üst kenar')
+    tasi((250, 287), (250, 400), (2, 160, 90, 351, 270), 'alt kenar ekran sınırında')
+    dar = (2, 160, 90, 64, 48)
+    tasi((510, 359), (110, 64), dar, 'köşe asgari boyutta')
+    tasinan = (2, 0, 0, 64, 48)
+    tasi((168, 104), (0, 0), tasinan, 'dışarı sürüklenen pencerenin kırpılması')
+
+    def iki_tik(x, y):
+        git(c, x, y)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+
+    git(c, 12, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ilk_tik = c.tik()
+    bekle('Çift tıklama aralığı doldu', c.tik, lambda tik: tik >= ilk_tik + 40,
+          sure=5, surec=c.p)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a, tasinan), 2, (12, 12), ts, 'aralıklı iki tık büyütmez')
+    git(c, 18, 15)
+    iki_tik(18, 15)
+    yol = ekran(c, (a, (2, 0, 0, 640, 360)), 2, (18, 15), ts, 'çift tıkla büyütme')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    iki_tik(32, 12)
+    ekran(c, (a, tasinan), 2, (32, 12), ts, 'çift tıkla önceki geometri')
+    git(c, 30, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (30, 12), ts, 'küçültme ve odak devri')
+    git(c, 175, 376)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a, tasinan), 2, (175, 359), ts, 'görev çubuğundan geri açma')
+    git(c, 50, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (50, 12), ts, 'kapatma')
+    git(c, 175, 376)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (175, 359), ts, 'kapalı pencere geri gelmez')
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 2')
+    print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -98,6 +177,7 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
+    p.add_argument('--senaryo', choices=('odak', 'islemler'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
@@ -105,7 +185,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()})
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        odak_kos(c, a.ornek)
+        (odak_kos if a.senaryo == 'odak' else pencere_islemleri)(c, a.ornek)
         c.shutdown()
 
 
