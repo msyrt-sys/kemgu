@@ -111,6 +111,12 @@ işlev pnc_kucult(m: &değişken PencereMasa, i: tam32) {
     dizi_yaz(m.pencereler,i,p);
     eğer m.odak==p.kimlik { pnc_odak_gerial(m); }
 }
+genel işlev pnc_kimlik_kucult(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
+    değişken i: tam32=pnc_ara(m.pencereler,kimlik);
+    eğer i<0 { ver yanlış; }
+    pnc_kucult(m,i);
+    ver doğru;
+}
 işlev pnc_buyut(m: &değişken PencereMasa, kimlik: tam32) {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);
     değişken p: Pencere=dizi_al(m.pencereler,i);

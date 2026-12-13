@@ -20,12 +20,19 @@
 - Pencere, odak ve fare değişikliklerinin eski ve yeni alanları birleştirilir. İstemci hücre tamponlarından gelen içerik arka tamponda kırpılarak çizilir. Tamamlanan dikdörtgenler ön plan sürecinin GOP sunum çağrısıyla öne aktarılır.
 - Spark x86_64 QEMU/TCG üzerinde 1280×800, sekiz terminal ve 12 sürükleme karesi. C derleyicisinde medyan 68,2 ms ve en uzun 87,2 ms. Öz derleyicide medyan 182,6 ms ve en uzun 227,9 ms. Süre QMP girdi gönderiminden doğru kareyi okuyan ekran dökümüne kadar ölçüldü.
 - İki derleyicide de her hareket için 45.440 piksel aktarıldı. Kâhin tüm masaüstü alanını bağımsız olarak çizdi ve 9 tam ekran terminal isteğinin reddedilmesini doğruladı. [QEMU örneği](dalga42_ekranlar/03_cizim.png)
-- Eski pencere alanının işaretlenmesini kaldıran mutasyon iki derleyicide de derlendi ve ilk sürükleme karesinde eski çerçeve izi bıraktı. ABI ve lint kapıları yeşil. Günlükler `build/dalga42/bolum3-cizim.log` ve `build/dalga42/mut3.log` altında.
+- Eski pencere alanının işaretlenmesini kaldıran mutasyon iki derleyicide de derlendi ve ilk sürükleme karesinde eski çerçeve izi bıraktı. ABI kapısı yeşil. Lint, 5. bölümde ABI iz adları yeniden üretildikten sonra geçti. Günlükler `build/dalga42/bolum3-cizim.log` ve `build/dalga42/mut3.log` altında.
 - VARSAYIM: Arka tamponun belleğini karşılamak için tam ekran kipinde ve sekizden fazla terminalde geçmiş 512 satırdır. GOP piksel aktarımı ekran taramasına kilitlenmediği için ara kare ve fiziksel yırtılma garantisi açık kaldı.
 
 ## 4 — Açılış ve seri kabuk
 
 - UEFI açılış bölümündeki `/KEMGU/MASAUSTU.ELF` grafik oturumunu başlatır. Görev çubuğu ve terminal, hesap kilidi açıldıktan sonra görüntülenir. Seri giriş ve çıktı kabukta kalır. Terminalden veya seri kabuktan `masaustu kapat` grafik kabuğa dönüyor. [QEMU örneği](dalga42_ekranlar/04_acilis.png)
 - `make -f tests/drivers/Makefile.drivers dalga42-acilis` C ve öz derleyicide geçti. Kâhin UEFI açılışını, seri komutun masaüstü katmanını bozmamasını, grafik kabuk geri döndüğünde PSF satırını ve yeniden açılışı doğruladı. Açık olmayan oturumun kapatılması hata verdi.
-- Kapanış isteği bitini değiştiren mutasyon iki derleyicide de derlendi. Seri komut çalıştı, masaüstü kapanışı gözlenmedi. Günlükler `build/dalga42/bolum4-son.log` ve `build/dalga42/mut4.log` altında. ABI ve lint geçti.
+- Kapanış isteği bitini değiştiren mutasyon iki derleyicide de derlendi. Seri komut çalıştı, masaüstü kapanışı gözlenmedi. Günlükler `build/dalga42/bolum4-son.log` ve `build/dalga42/mut4.log` altında. ABI geçti. ABI iz adları 5. bölümde yenilenip lint tekrar koşturuldu.
 - `dalga42-imaj` hedefi masaüstü ELF'ini içeren `build/dalga42/masaustu-uefi.img` dosyasını üretti. FAT okuyucu ELF baytlarını doğruladı ve `fsck.fat` geçti. VARSAYIM: Masaüstü dağıtım imajındaki uygulama mevcutsa otomatik açılır. Uygulama bulunmayan imajlar grafik kabukla açılır.
+
+## 5 — Görev çubuğu
+
+- Görev çubuğu açık pencerelerin tümünü, dar kipte iki haneli düğmelerle gösterir. Odaktaki düğme küçültür. Başka bir pencerenin düğmesi onu öne getirir veya küçültülmüşse geri açar. Disk, bellek, ağ ve saat ekranın sağ kenarına göre konumlanır. [QEMU örneği](dalga42_ekranlar/05_gorev_cubugu.png)
+- `make -f tests/drivers/Makefile.drivers dalga42-cubuk` iki derleyicide 16 düğmeyi, 1280×800 yerleşimini, RTC değişimini, bağlantının kesilip gelmesini ve bağımsız çerçeve sayımıyla bellek oranını doğruladı. Kurulu Dalga 41 kapısı disk doluluğunu da ölçtü.
+- Odaktaki düğmenin küçültmesini atlayan mutasyon C ve öz derleyicide derlendi. İki kâhin de ilk düğme tıklamasından sonra odak değişimi ve küçültülmüş düğme rengini bulamadı. Günlükler `build/dalga42/bolum5-cubuk.log` ve `build/dalga42/mut5.log` altında.
+- Yeni piksel çağrısı için iz adı tablosu ve modülü yeniden üretildi. Lint ve kullanıcı kılavuzu denetimleri geçti.

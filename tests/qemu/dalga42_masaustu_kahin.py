@@ -1,6 +1,7 @@
 """İki derleyicinin masaüstünü bağımsız PSF ve dikdörtgen modeliyle doğrular."""
 
 import argparse
+from datetime import datetime, timedelta
 from pathlib import Path
 import re
 import socket
@@ -10,7 +11,7 @@ from time import perf_counter
 
 from bekle import bekle
 from dalga12_kahin import boot
-from dalga33_pencere_kahin import BASLIK, GEN, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
+from dalga33_pencere_kahin import BASLIK, CUBUK_ARKA, GEN, KENAR, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
 from psf_kahin import font_yukle, glif_ciz, screendump
 from surec_elf import derle
 from surec_imaj import imajlar
@@ -299,6 +300,85 @@ def ekran_kabuk(c):
     bekle('Geri dönen GOP kabuğunda seri komutun PSF glifleri', olc, sure=15, surec=c.p)
 
 
+def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat):
+    alan = bytearray(KENAR * gen + CUBUK_ARKA * (gen * 23))
+    durum_x = gen - 368
+    adim = min(128, ((durum_x - 8) // n // 8) * 8)
+    dugme_gen = 112 if adim == 128 else adim - 8 if adim > 24 else adim
+
+    def satir(x, y, adet, renk):
+        bas = 3 * (gen * y + x)
+        alan[bas:bas + adet * 3] = renk * adet
+
+    for kimlik in range(1, n + 1):
+        x = 8 + adim * (kimlik - 1)
+        renk = ODAK if kimlik == odak else bytes.fromhex('29374a') if kimlik in kucuk else BASLIK
+        for y in range(4, 24):
+            satir(x, y, dugme_gen, renk)
+        yazi(satir, x, 8, f'Terminal {kimlik}' if dugme_gen >= 96 else f'{kimlik:02d}')
+    yazi(satir, durum_x, 8, 'Disk --%')
+    yazi(satir, durum_x + 96, 8, f'Bellek {bellek}%')
+    yer = gen - 640
+    if ag:
+        for x, bas in ((509, 14), (513, 10), (517, 6)):
+            for y in range(bas, 18):
+                satir(yer + x, y, 3, bytes.fromhex('68ce96'))
+    else:
+        for i in range(9):
+            satir(yer + 511 + i, 8 + i, 1, bytes.fromhex('c58483'))
+            satir(yer + 519 - i, 8 + i, 1, bytes.fromhex('c58483'))
+    for x, adet, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
+        for y in range(bas, son):
+            satir(yer + x, y, adet, bytes.fromhex('e6eef5'))
+    yazi(satir, gen - 72, 8, saat)
+    return alan
+
+
+def cubuk_kos(c, ornek=None):
+    from program15_kahin import rtc_yolu
+
+    rtc = rtc_yolu(c.q)
+    yol = c.w / 'dalga42-cubuk.ppm'
+
+    def cubuk(gen, y, n, odak, *, kucuk=(), ag=True, eski=None):
+        def olc():
+            ekran_gen, ekran_yuk, px = screendump(c.q.f, yol, c.q.response)
+            assert ekran_gen >= gen and ekran_yuk >= y + 24
+            gorunen = b''.join(px[r * ekran_gen * 3:(r * ekran_gen + gen) * 3] for r in range(y, y + 24))
+            toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici') + 24, 4))
+            bellek = (toplam - c.bos_cerceve()) * 100 // toplam
+            d = c.q.call('qom-get', {'path': rtc, 'property': 'date'})
+            an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec'])
+            for fark in (0, -1, 1):
+                saat = (an + timedelta(seconds=fark)).strftime('%H:%M:%S')
+                if saat != eski and gorunen == cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat):
+                    return saat
+            return None
+
+        return bekle(f'Görev çubuğu {n} düğme, odak {odak}, ağ {ag}', olc, sure=15, surec=c.p)
+
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 16')
+    cubuk(640, 360, 16, 16)
+    for x, odak, kucuk in ((255, 15, (16,)), (255, 16, ()), (47, 3, ()), (47, 16, (3,)), (285, 16, (3,))):
+        git(c, x, 373)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        cubuk(640, 360, 16, odak, kucuk=kucuk)
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 16')
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 8 --tam-ekran')
+    saat = cubuk(1280, 776, 8, 8)
+    c.q.call('set_link', {'name': 'd42net', 'up': False})
+    saat = cubuk(1280, 776, 8, 8, ag=False, eski=saat)
+    c.q.call('set_link', {'name': 'd42net', 'up': True})
+    cubuk(1280, 776, 8, 8, eski=saat)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')
+    print('DALGA42 CUBUK OK 16 düğme, odak ve küçültme, RTC, ağ, disk ve çerçeve belleği')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -307,7 +387,8 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
-    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos, 'acilis': acilis_kos}
+    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
+                  'acilis': acilis_kos, 'cubuk': cubuk_kos}
     p.add_argument('--senaryo', choices=senaryolar, default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -316,8 +397,11 @@ def main():
     masaustu = elf.read_bytes()
     acilis = a.senaryo == 'acilis'
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None)
-    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis') else None
-    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=('-nic', 'none'),
+    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk') else None
+    ag = ('-nic', 'none')
+    if a.senaryo == 'cubuk':
+        ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
+    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=ag,
               seri_baglanti=acilis) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         senaryolar[a.senaryo](c, a.ornek)

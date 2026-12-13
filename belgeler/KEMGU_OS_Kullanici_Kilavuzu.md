@@ -1833,6 +1833,9 @@ Alt bırakılınca liste kapanır. Pencere sayısı açıkça verildiğinde tüm
 kenarlar ve köşelerden boyutlandırabilirsiniz. Başlığı çift tıklamak
 pencereyi büyütür. İkinci çift tıklama önceki konumu ve boyutu geri yükler.
 Başlıktaki çizgi düğmesi pencereyi küçültür. Alt+Tab ile geri açabilirsiniz.
+Görev çubuğunda odaktaki pencerenin düğmesi pencereyi küçültür. Diğer
+açık veya küçültülmüş pencerelerin düğmeleri o pencereyi öne getirir.
+Çubuğun sağında disk ve bellek kullanımı, bağlantı durumu ve saat yer alır.
 
 1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
 ekranı kullanabilir. Tam ekran kipinde veya sekizden fazla terminal
