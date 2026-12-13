@@ -186,3 +186,10 @@ Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve 
 
 - Eklerden sonraki ilk Spark takımı 22 dk 53 sn sürdü ve 262 kapı ölçtü. C ve öz derleyicinin eski PS/2 masaüstü kapıları ikinci saat karesinde kırıldı. Eski `baslat masaustu` yolu uygulama oturum dizisini boş bırakır. Sistem izleyicisinin zamanlayıcısı ilk yenilemede bu diziye pencere kimliğiyle erişip süreci 134 koduyla sonlandırdı.
 - İzleyici yenilemesi uygulama oturumu açıkken çalışır. Aynı QEMU tanı çekirdekleriyle eski pencere, görev çubuğu ve saat kapısı iki derleyicide geçti. İlk tam takım `build/dalga42/yayin-ilk/`, konuk tanıları `build/dalga42/tanilar/`, düzeltme günlükleri `build/dalga42/eski-kip/` altında.
+
+## Yayımlanan sürümün doğrulaması
+
+- Ekler `test-drivers` zincirine bağlandı. `make -k -j3 --output-sync=target -f tests/drivers/Makefile.drivers lint test-drivers dalga42-arm dalga42-imaj dalga42-saglamlik` çıkış 0 verdi. Sağlamlık hedefi bu tekrarda `DALGA42_SURE=180` kullandı. C derleyicisinde 709, öz derleyicide 657 girdi olayı işlendi. Canlı bellek ve boş fiziksel çerçeve sayıları her iki koşumda sabit kaldı. Ölçümler `build/dalga42/yayin-kapilari.log`, `saglamlik-kemgu.orliZ9.csv` ve `saglamlik-codegen.PMKpBx.csv` altında.
+- UEFI imajı `build/dalga42/masaustu-uefi.img` olarak üretildi. GPT, iki FAT kopyası, Python okuyucu ve `fsck.fat` denetimleri geçti. ARM64 RAMFB kapısı C ve öz derleyicide yeniden geçti.
+- Eklerden sonra Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` yeniden geçti. Duvar süresi 22 dk 17 sn, ölçülen kapı sayısı 262, çıkış 0, geçici dizin sayısı başlangıçta ve bitişte 0. Günlük ve raporlar `build/dalga42/yayin-son.*` altında.
+- İzinli yol denetimi, çalışma commit’lerini Claude görev commit’i `56c0d4dc` üzerinden karşılaştırdı. 64 dosya görev beyaz listesindedir.
