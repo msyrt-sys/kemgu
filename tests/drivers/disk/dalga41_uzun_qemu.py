@@ -107,17 +107,13 @@ def ssh_sunucu(dinleyici,anahtar,acik,adet):
     return adet
 
 
-def imaj_hazirla(w,derleyici,kok,okuma_kaynak):
+def cekirdek_derle(w,derleyici):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),'UEFI_YALNIZ_DERLE':'1',
         'UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem'})
-    programlar={}
-    for ad,kaynak in [('ssh',Path('test/kullanici/ssh.kem')),
-                      ('ssh-anahtar',Path('test/kullanici/ssh-anahtar.kem')),
-                      ('indir',Path('test/kullanici/indir.kem')),('buyuk',okuma_kaynak)]:
-        elf=w/f'{ad}.elf'
-        derle(derleyici,kaynak,elf)
-        programlar[elf.name]=elf.read_bytes()
+
+
+def kurulum_yap(w,kok=None):
     usb,_=usb_hazirla(w,{},guven_pem=kok)
     nvme=imaj(w,'nvme.img',HEDEF)
     sata=imaj(w,'sata.img',32*2048)
@@ -126,6 +122,19 @@ def imaj_hazirla(w,derleyici,kok,okuma_kaynak):
             kabuk=SeriKabuk(bag)
             assert b'KUR TAMAM' in kabuk.komut('kur nvme0',180)
     _,_,_,veri=bolumler(nvme.disk)
+    return nvme,sata,veri
+
+
+def imaj_hazirla(w,derleyici,kok,okuma_kaynak):
+    cekirdek_derle(w,derleyici)
+    programlar={}
+    for ad,kaynak in [('ssh',Path('test/kullanici/ssh.kem')),
+                      ('ssh-anahtar',Path('test/kullanici/ssh-anahtar.kem')),
+                      ('indir',Path('test/kullanici/indir.kem')),('buyuk',okuma_kaynak)]:
+        elf=w/f'{ad}.elf'
+        derle(derleyici,kaynak,elf)
+        programlar[elf.name]=elf.read_bytes()
+    nvme,sata,veri=kurulum_yap(w,kok)
     desen=bytearray((i*31+i//251)&255 for i in range(PARCA))
     dosya=bytearray(OKUMA_BOYU)
     for i in range(0,OKUMA_BOYU,PARCA):
