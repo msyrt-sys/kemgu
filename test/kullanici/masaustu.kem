@@ -2113,17 +2113,20 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer cubuk_yenile ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar) { ver 3; }
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
-            için p: m.pencereler {
-                eğer p.acik ve değil p.kucuk {
-                    değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
-                    eğer t.tur==MENU_IZLEYICI {
-                        masa_izleme_ciz_yazi(&değişken t,is);
-                        dizi_yaz(oturumlar,p.kimlik-1,t);
-                        masa_hasar_pencere(&değişken h,&m,p);
+            // Eski pencere kipinin uygulama oturumları yoktur.
+            eğer oturum {
+                için p: m.pencereler {
+                    eğer p.acik ve değil p.kucuk {
+                        değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
+                        eğer t.tur==MENU_IZLEYICI {
+                            masa_izleme_ciz_yazi(&değişken t,is);
+                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            masa_hasar_pencere(&değişken h,&m,p);
+                        }
                     }
                 }
+                eğer h.adet>0 ve değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             }
-            eğer h.adet>0 ve değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             değişken yeni_durum: tam64=masa_durum_oku();
             eğer oturum ve (yeni_durum&8)!=0 { ver 0; }
             eğer oturum ve (yeni_durum&0xffff00)!=(durum&0xffff00) { bildirimler=bildirimler|2; }

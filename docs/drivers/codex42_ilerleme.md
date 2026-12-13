@@ -181,3 +181,8 @@ Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve 
 
 - PrintScreen, 1280×800 GOP karesini yazılabilir `/ev` bölümünde ilk boş `ekran_NNN.png` adına kaydeder. Sonuç sağ altta görünür. Çekirdek çağrısı RGB satırını ön plandaki grafik sahibine verir. [QEMU örneği](dalga42_ekranlar/ek04_ekran_goruntusu.png)
 - `dalga42-ekran-goruntusu` kurulu disk üzerinde C ve öz derleyiciyle iki PNG üretti ve önceki `ekran_001.png` dosyasını doğruladı. PNG pikselleri PSF yazı tipi, pencere düzeni, QMP RTC, FAT disk doluluğu ve fiziksel çerçeve sayımından bağımsız olarak üretildi. Satır sırasını tersine çeviren mutasyon iki derleyicide de kaydedilebilir PNG üretti. İlk dosyanın pencere ve duvar pikselleri bağımsız modelden saptı. Günlükler `build/dalga42/ek4-kapi.log` ve `build/dalga42/ek4-mut.log` altında.
+
+## Yayın koşumunda eski pencere kipi
+
+- Eklerden sonraki ilk Spark takımı 22 dk 53 sn sürdü ve 262 kapı ölçtü. C ve öz derleyicinin eski PS/2 masaüstü kapıları ikinci saat karesinde kırıldı. Eski `baslat masaustu` yolu uygulama oturum dizisini boş bırakır. Sistem izleyicisinin zamanlayıcısı ilk yenilemede bu diziye pencere kimliğiyle erişip süreci 134 koduyla sonlandırdı.
+- İzleyici yenilemesi uygulama oturumu açıkken çalışır. Aynı QEMU tanı çekirdekleriyle eski pencere, görev çubuğu ve saat kapısı iki derleyicide geçti. İlk tam takım `build/dalga42/yayin-ilk/`, konuk tanıları `build/dalga42/tanilar/`, düzeltme günlükleri `build/dalga42/eski-kip/` altında.
