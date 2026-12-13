@@ -1720,6 +1720,15 @@ oranını gösterir. Her iki değer de yüzdeliktir.
 Fiş simgesi ACPI güç düğmesi desteği varsa açık renktedir. Bekleyen bir
 güç düğmesi olayı simgeyi turuncuya çevirir.
 
+x86 kabuğunda kapanış ve yeniden başlatma, çalışan süreçlerin açık dosyalarını
+kapatır ve FAT32 yazımlarını diske aktarır. `kapat` ACPI S5 ile gücü keser.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kapat
+yeniden_baslat
+```
+
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu
@@ -2637,8 +2646,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
-| `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
-| `yenidenbaslat` | yenidenbaslat ve yeniden diskleri eşitler ve sistemi yeniden başlatır. |
+| `kapat` | kapat açık dosyaları kapatır, diskleri eşitler ve sistemi kapatır. |
+| `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
+| `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
 | `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |

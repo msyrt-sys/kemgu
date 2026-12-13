@@ -20,7 +20,7 @@ from dalga12_fat import Fat
 from surec_imaj import dosyali_fat, usb_hazirla
 from surec_elf import derle
 from surec_kahin import SurecConsole
-from guckes_kahin import kurulu_kesintiler
+from guckes_kahin import durum, kurulu_kesintiler
 from uefi_kabuk_kahin import keys
 
 
@@ -386,17 +386,21 @@ def oturum_sinama(w,nvme,sata,veri):
     print('DALGA41 OTURUM OK terminal=2 pencere=ayarlar',flush=True)
 
 
-def masa_fikstur(w,veri,derleyici,kaynak,ayar,*,dolgu=0):
-    elf=w/'masaustu.elf'
-    derle(derleyici,kaynak,elf)
-    dosya=w/'masa.fat'
-    kok={'masaustu.elf':elf.read_bytes()}
-    if dolgu:
-        kok['dolgu.bin']=bytes(dolgu)
-    dosyali_fat(dosya,{'ayarlar':{'sistem.cfg':ayar},'':kok,'ikinci':{}},sektor=veri.count)
+def veri_yukle(w,veri,dizinler):
+    dosya=w/'veri.fat'
+    dosyali_fat(dosya,dizinler,sektor=veri.count)
     with dosya.open('rb') as f,veri.disk.open('r+b') as disk:
         disk.seek(veri.start*SECTOR)
         shutil.copyfileobj(f,disk)
+
+
+def masa_fikstur(w,veri,derleyici,kaynak,ayar,*,dolgu=0):
+    elf=w/'masaustu.elf'
+    derle(derleyici,kaynak,elf)
+    kok={'masaustu.elf':elf.read_bytes()}
+    if dolgu:
+        kok['dolgu.bin']=bytes(dolgu)
+    veri_yukle(w,veri,{'ayarlar':{'sistem.cfg':ayar},'':kok,'ikinci':{}})
 
 
 def masa_oturum_sinama(w,nvme,sata,veri,derleyici,kaynak):
@@ -471,6 +475,72 @@ def durum_sinama(w,nvme,sata,veri,derleyici,kaynak,ornekler):
             print(f'DALGA41 DURUM OK disk={disk}% bellek={bellek}% saat={saat} ornek={ornekler}',flush=True)
 
 
+def kapanis_sinama(w,nvme,sata,veri,derleyici):
+    elf=w/'kapanis.elf'
+    derle(derleyici,Path('tests/drivers/disk/dalga41_kapanis_konuk.kem'),elf)
+    veri_yukle(w,veri,{'':{'kapanis.elf':elf.read_bytes()}})
+    opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
+
+    def arka_surec(c,ad):
+        bos=c.bos_cerceve()
+        cikti=komut(c,f'baslat /ev/kapanis.elf {ad} &')
+        assert b'HATA' not in cikti,cikti
+        cikti=komut(c,'ps -kaynak')
+        alanlar=next((s.split() for s in cikti.splitlines() if b'kapanis.elf' in s),[])
+        assert alanlar and alanlar[1]==b'uyuyor' and int(alanlar[-2])>=1 and c.bos_cerceve()<bos,cikti
+        return bos
+
+    def temiz(ad):
+        assert durum(veri)==(0,True,0),durum(veri)
+        fat=Fat(veri.read())
+        assert struct.unpack_from('<I',fat.fat,4)[0] & (1<<27)
+        dosya=next(x for x in fat.directory(fat.root) if x.casefold()==ad)
+        icerik=fat.get('/'+dosya)
+        assert icerik==b'KEMGU guvenli kapanis',icerik
+        fat.verify_info()
+
+    def kapat_gonder(c):
+        for h in 'kapat':
+            c.vurus(h)
+        try:
+            c.tus_gonder('ret',True)
+        except (BrokenPipeError,ConnectionResetError,QmpKapandi):
+            pass
+
+    with boot(w,nvme,nvme,sata,kapaninca_dur=True,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        bos=arka_surec(c,'kapat.txt')
+        assert durum(veri)[0]==1,durum(veri)
+        kapat_gonder(c)
+        wait_for(p,lambda: q.call('query-status')['status']=='shutdown')
+        assert any(e['event']=='SHUTDOWN' and e['data'].get('guest') for e in q.olaylar),q.olaylar
+        assert b'KABUK HATA ACPI S5' not in ser.read_bytes()
+        son=c.bos_cerceve()
+        assert son==bos,(bos,son)
+        temiz('kapat.txt')
+    fsck(w,veri,'dalga41-kapat')
+
+    with boot(w,nvme,nvme,sata,yeniden_ac=True,**opts) as (q,p,ser):
+        c=acilis_konsolu(w,q,p,ser)
+        arka_surec(c,'yeniden.txt')
+        ilk=ser.stat().st_size
+        for h in 'yeniden_baslat':
+            ad,ust=('equal',True) if h=='_' else keys(h)
+            c.vurus(ad,'shift' if ust else None)
+        q.call('send-key',{'keys':[{'type':'qcode','data':'ret'}],'hold-time':40})
+        wait_for(p,lambda: b'KEMGU-OS kabuk v0\n' in ser.read_bytes()[ilk:] and
+                 ser.read_bytes().endswith(b'KABUK_HAZIR\n'),seconds=70)
+        q.call('query-status')
+        assert any(e['event']=='RESET' and e['data'].get('guest') for e in q.olaylar),q.olaylar
+        assert b'GUC YENIDENBASLAT' in ser.read_bytes()[ilk:]
+        assert b'KEMGU guvenli kapanis' in komut(c,'cat yeniden.txt')
+        temiz('yeniden.txt')
+        kapat_gonder(c)
+        assert p.wait(timeout=10)==0 and b'KABUK HATA ACPI S5' not in ser.read_bytes()
+    fsck(w,veri,'dalga41-yeniden')
+    print('DALGA41 KAPANIS OK FD S5 RESET FAT32',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
@@ -481,6 +551,7 @@ def main():
     p.add_argument('--oturum', action='store_true')
     p.add_argument('--masa-oturum', action='store_true')
     p.add_argument('--durum', type=int)
+    p.add_argument('--kapanis',action='store_true')
     p.add_argument('--masa-kaynak',type=Path,default=Path('test/kullanici/masaustu.kem'))
     p.add_argument('--kalici', choices=('nvme','sata'))
     p.add_argument('--guc-kes', type=int)
@@ -542,6 +613,8 @@ def main():
             masa_oturum_sinama(w,nvme,sata,veri,derleyici,a.masa_kaynak)
         elif a.durum:
             durum_sinama(w,nvme,sata,veri,derleyici,a.masa_kaynak,a.durum)
+        elif a.kapanis:
+            kapanis_sinama(w,nvme,sata,veri,derleyici)
         elif a.kalici:
             ev_sinama(w,hedef,nvme,sata,veri,a.kalici)
         elif a.guc_kes:

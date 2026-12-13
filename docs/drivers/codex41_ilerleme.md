@@ -82,3 +82,9 @@
 - Kurulu masaüstü saat dilimini uygular, bağlantı durumunu gösterir ve veri bölümünün doluluğu ile kullanılan fiziksel çerçeve oranını yazdırır. Disk ölçümü geçerli FAT32 FSInfo sayacından, bellek ölçümü fiziksel çerçeve ayırıcısından gelir.
 - `make -f tests/drivers/Makefile.drivers dalga41-durum` iki derleyicide toplam 128 zaman damgalı ekran örneğini doğruladı. QMP RTC yerel saat için +02:00 ile karşılaştırıldı ve ağ bağlantısı her örnekte değiştirildi. FAT zincirlerini sayan konak okuyucusu boş imajda yüzde 0, dolu imajda C için yüzde 38 ve öz derleyici için yüzde 39 ölçtü. Bağımsız QMP çerçeve bit haritası iki derleyicide de yüzde 32 bellek kullanımı verdi.
 - Disk yüzdesini 99'a sabitleyen mutasyonu ekran kâhini reddetti. Günlükler `build/dalga41/durum12.log`, `build/dalga41/mut12.log` ve `build/dalga41/mut12-self.log` altında.
+
+## 13 — Güvenli kapanış ve yeniden başlatma
+
+- `kapat` ve `yeniden_baslat` açık süreç kaynaklarını mevcut tanıtıcı kapatma yoluyla bırakır. FAT32 günlük ve kirli bit işlemleri tamamlanınca ACPI S5 veya donanım sıfırlama yolu çalışır. Eski yeniden başlatma yazımları kabul edilir.
+- `make -f tests/drivers/Makefile.drivers dalga41-kapanis` iki derleyicide yazılabilir dosyası açık, uyuyan bir kullanıcı süreciyle başladı. QMP konuk kaynaklı S5 ve RESET olaylarını gördü. S5 sonrasında sürecin tüm fiziksel çerçeveleri geri dönmüştü. Her işlemden sonra iki FAT kopyası, temiz bit, temiz günlük, dosya içeriği ve `fsck.fat -n` doğrulandı.
+- Açık süreçleri kapatmayı atlayan mutasyonda QMP çerçeve sayacı 3.594 çerçeve eksik kaldığını gösterdi. Günlükler `build/dalga41/kapanis13.log` ve `build/dalga41/mut13.log` altında.
