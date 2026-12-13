@@ -6156,6 +6156,16 @@ işlev islev_donus_tip(p: &değişken Ayr, idx: tam32) -> metin {
             // ile aynı yerde yapılır.
             eğer metin_esit(dizi_al(p.a_ad, c), "TIP_BASIT")
               ve metin_esit(dizi_al(p.a_deg, c), "mantıksal") { ver "i1"; }
+            // [D-953] `-> sabitsüre<mantıksal>` de C'de `i1`dir (C41-007).
+            // `sabitsüre<T>` çalışma zamanında T'dir (D-446); D-526 eşlemesi
+            // sarmalayıcıyı soymadığı için bu konum `ll_tip`e düşüp `i32`
+            // alıyordu → C `define i1`, self `define i32` (baremetal_diff).
+            değişken cs_t: tam32 = c;
+            iken metin_esit(dizi_al(p.a_ad, cs_t), "TIP_SABITSURE") ve (dizi_al(p.a_cs, cs_t) >= 1) {
+                cs_t = dizi_al(p.cocuk, dizi_al(p.a_cb, cs_t));
+            }
+            eğer cs_t != c ve metin_esit(dizi_al(p.a_ad, cs_t), "TIP_BASIT")
+              ve metin_esit(dizi_al(p.a_deg, cs_t), "mantıksal") { ver "i1"; }
             ver ll_tip(p, c);
         }
         i = i + 1;
