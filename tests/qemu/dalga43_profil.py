@@ -53,6 +53,11 @@ def kare_profili(elf, acik):
     komutlar = subprocess.check_output(['llvm-objdump', '-d', elf], text=True)
     saat = re.findall(r'\brdtsc\b', komutlar)
     assert bool(tablo) == bool(saat) == acik, (acik, tablo, saat)
+    yapraklar = subprocess.check_output([
+        'llvm-objdump', '--disassemble-symbols=masa_piksel', elf
+    ], text=True)
+    assert '<masa_piksel>:' in yapraklar, yapraklar
+    assert 'kdl_bolge_' not in yapraklar, yapraklar
     if not acik:
         assert 'masa_profil_' not in semboller
         print('DALGA43 PROFIL KAPALI ELF içinde sayaç okuması ve profil tablosu yok', flush=True)

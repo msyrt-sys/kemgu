@@ -555,7 +555,8 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     ver doğru;
 }
 
-işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
+// C43-001: Bu yaprak yalnız piksel yazar ve geçici bölgeye ihtiyaç duymaz.
+çıplak işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
     güvensiz {
         değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32;
         *p=renk;
@@ -687,7 +688,7 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
     }
     iken i<h.once_adet { masa_hasar_pencere(h,m,dizi_al(h.once,i)); i=i+1; }
 }
-işlev masa_klip_ayarla(baglam: tam64, sol: tam32, sag: tam32) {
+çıplak işlev masa_klip_ayarla(baglam: tam64, sol: tam32, sag: tam32) {
     eğer baglam==0 { ver; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;

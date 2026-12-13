@@ -21,3 +21,17 @@
 
 - C medyanı %62,9 düştü. Ham çıktılar `build/dalga43/cizim-taban*.log` ve `build/dalga43/cizim-son-*.log` altında.
 - Pencere işlemleri, erişilebilirlik, PNG/JPEG ve bozuk duvar kâğıdı, PNG ekran görüntüsü, lint ve kapı-yüzey denetimleri geçti. Tek kalan dolgu pikselini atlayan mutasyon iki derleyicide ELF üretti. Sağ kenar büyütmesinde kâhin `(510, 128)` pikselinde `72839a` yerine `101e30` okudu. Günlükler `build/dalga43/cizim-kapilar.log` ve `build/dalga43/cizim-mut.log` altında.
+
+## 3 — Derleyici farkı
+
+- Her derleyici ve kaynak durumu için üç koşumdan 36 kare örneği alındı. Tabloda değerler milyon TSC birimi cinsinden medyan / en uzun. Çizim medyanındaki öz/C oranı 3,52'den 2,32'ye düştü. [QEMU örneği](dalga43_ekranlar/03_asamalar.png)
+
+| Aşama | C önce | Öz önce | C sonra | Öz sonra |
+| --- | ---: | ---: | ---: | ---: |
+| Girdi | 0,0023 / 0,0026 | 0,0018 / 0,0030 | 0,0036 / 0,0041 | 0,0025 / 0,0032 |
+| Düzen | 0,095 / 0,435 | 0,127 / 0,698 | 0,179 / 0,369 | 0,245 / 0,793 |
+| Çizim | 50,71 / 61,57 | 178,58 / 213,18 | 9,62 / 13,58 | 22,27 / 23,47 |
+| Sunum | 0,95 / 5,86 | 0,99 / 5,10 | 0,52 / 1,12 | 0,55 / 1,49 |
+
+- Piksel yazma ve kırpma sınırı güncelleme işlevlerinden gereksiz geçici bölge çağrıları kaldırıldı. Öz derleyicinin kalan bölge çağrıları için en küçük örnek ve iki IR kesiti [C43-001 kaydında](codex43_bulgular.md#c43-001--öz-derleyici-piksel-yazarken-geçici-bölge-açıyor).
+- QMP tablosu ve bağımsız piksel kâhini iki derleyicide üçer kez geçti. Piksel yazma işlevine bölge çağrısını döndüren mutasyon öz ELF'te yakalandı. Glif bitini tersleyen mutasyon iki derleyicide ilk masaüstü karesinde `(72, 68)` pikselinde yakalandı. Ham günlükler `build/dalga43/asamalar-*.log` altında.
