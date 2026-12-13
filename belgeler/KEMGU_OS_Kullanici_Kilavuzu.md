@@ -1767,7 +1767,26 @@ satırı `Hedef zaten var` bildirir. Pencere dışına bırakmak işlemi iptal e
 baslat dosyalar --pencere /ev/masa
 ```
 
-### Pencereli masaüstü
+### Masaüstü
+
+KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık uygulamalar,
+saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
+komutlar grafik oturumdan bağımsız çalışır.
+
+| Girdi | İşlev | QEMU kapısı |
+| --- | --- | --- |
+| Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
+| Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
+| Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
+| Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
+| Dosyalar'da F2, F5, F6, Delete | Görünümü değiştirir, kopyalar, taşır veya silme onayı ister | `dalga42-dosyalar` |
+| Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
+| Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
+| Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
+| Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Esc | Grafik kabuğa döner | `dalga42-odak` |
+
+#### Pencereli masaüstü
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
@@ -1833,7 +1852,7 @@ baslat masaustu
 echo masaustu-sonu
 ```
 
-### Duvar kâğıdı ve kısayollar
+#### Duvar kâğıdı ve kısayollar
 
 Bir PNG veya JPEG dosyasını `/ayarlar/duvar` yoluna koyduğunuzda
 masaüstü resmi açılışta ekran alanına ölçekler. Canlı imajlar resmi
@@ -1843,7 +1862,7 @@ Bozuk veya eksik dosyada yerleşik duvar kâğıdı kullanılır.
 Terminal ve Merhaba simgelerini çift tıklayarak yeni terminali veya
 örnek belgeyi açabilirsiniz.
 
-### Uygulama menüsü
+#### Uygulama menüsü
 
 Görev çubuğundaki KEMGU düğmesi veya Alt+F1 menüyü açar. Yukarı ve
 aşağı oklar seçimi değiştirir. Enter seçilen öğeyi açar. Esc menüyü
@@ -1855,20 +1874,20 @@ Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
 `ayarlar` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
-### Bildirimler
+#### Bildirimler
 
 Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
 
-### Erişilebilirlik
+#### Erişilebilirlik
 
 KEMGU menüsünden Ayarlar'ı açın. F2 pencere içindeki PSF yazısını
 1x ve 2x arasında değiştirir. F3 yüksek karşıtlık temasını açıp kapatır.
 Ayarlar bölümü yazılabiliyorsa seçim sonraki masaüstü oturumunda da
 kullanılır.
 
-### Dosyalar
+#### Dosyalar
 
 Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.
 F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
@@ -1883,7 +1902,7 @@ Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
 sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
 değişiklik varsa önce kaydetmeniz istenir.
 
-### Düzenle ve Görüntüleyici
+#### Düzenle ve Görüntüleyici
 
 Dosyalar'dan açılan her düzenleyici penceresi ayrı belge ve imleç tutar.
 Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
@@ -1894,7 +1913,7 @@ Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
 Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
 gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.
 
-### Terminal
+#### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
 çalışma dizinini, komut geçmişini ve çıktısını tutar. İsteğe bağlı son

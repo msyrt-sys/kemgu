@@ -136,3 +136,9 @@ Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 
 - `baslat masaustu oturum` ARM64 QEMU virt üzerinde RAMFB’ye 640×400 masaüstü, iki pencere, duvar kâğıdı ve görev çubuğu çizer. Virtio-tablet odak, taşıma, kenar boyutlandırma, çift tıklama, küçültme ve kapatmayı yönetir. Q seri kabuğa döner. [QEMU örneği](dalga42_ekranlar/16_arm.png)
 - `dalga42-arm` C ve öz derleyicide Spark KVM ile geçti. Kâhin iki derleyicide aynı pikselleri ve yalnız kapatılan pencerenin kalktığını doğruladı. Eski `baslat masaustu` ve yeniden açılış kapısı da iki derleyicide geçti.
 - Pencere denetimlerini kapatan mutasyon iki derleyicide derlendi ve ilk RAMFB karesinin düğme piksellerinde yakalandı. Günlükler `build/dalga42/bolum16-gercek.log`, `bolum16-eski.log` ve `bolum16-mut-*.log` altında. Lint geçti.
+
+## 17 — Masaüstü kullanıcı kılavuzu
+
+- Kılavuza Masaüstü bölümü, dokuz satırlık kısayol tablosu ve her satır için çalışan QEMU kapısı eklendi. Eski konu kimlikleri üzerinden mevcut yardım ve arama komutları çalışır. [QEMU örneği](dalga42_ekranlar/17_kilavuz.png)
+- `dalga42-kilavuz` ve `calistir_bm_x86_belge15` C ve öz derleyicide geçti. Kâhin 82 konuyu, ham ve kök aramasını, doğrudan Masaüstü konusunu ve bilinmeyen konunun reddini doğruladı. Başlık ve son tablo satırı konuk ekranında bağımsız PSF pikselleriyle eşleşti.
+- Önyükleme kılavuzunda Masaüstü kimliğini değiştiren mutasyon iki derleyicide de derlendi. Seri kâhin beklenen konu içeriği yerine hata satırı aldı. Lint, 191 Markdown örneğinin kapı girdisi olduğunu doğruladı. Günlükler `build/dalga42/bolum17-kilavuz-son.log`, `bolum17-kilavuz-tam.log` ve `bolum17-mut.log` altında.

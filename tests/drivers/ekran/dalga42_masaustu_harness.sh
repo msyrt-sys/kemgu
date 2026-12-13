@@ -14,7 +14,11 @@ tur() (
     calisma_izle "$w"
     ornek=$(mktemp "build/dalga42/$senaryo-${derleyici##*/}.XXXXXX.ppm")
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
-        UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
+        UEFI_KAYNAK="${DALGA42_CEKIRDEK_KAYNAK:-test/ornekler/kem_os_x86_kabuk.kem}" bash test/bm_x86_uefi_harness.sh
+    if [[ $senaryo == kilavuz ]]; then
+        python3 tests/qemu/dalga32_kilavuz_kahin.py "$w" --ornek "$ornek"
+        return
+    fi
     if [[ $senaryo == saglamlik ]]; then
         yer=$(mktemp "build/dalga42/saglamlik-${derleyici##*/}.XXXXXX.csv")
         python3 tests/qemu/dalga42_saglam_kahin.py "$w" "$derleyici" --ornek "$ornek" \
