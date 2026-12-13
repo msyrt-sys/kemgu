@@ -33,3 +33,7 @@ Bölüm 14’te C derlemesi 200 SSH exec oturumu sırasında sınırı 2.623.952
 Sürücü aynı etiketi doğrulayan ve başarıyı `tam32` durum koduyla bildiren bayt çekirdeğini doğrudan çağırıyor. Negatif QEMU senaryosu değiştirilmiş şifreli sektörü aynı doğrulama hatasıyla reddediyor.
 
 Düzeltilen kaynakla `make calistir_baremetal_diff` 42/42 geçti. Ardından şifreli kurulum, kesintiden sonra yeniden deneme ve konakta bağımsız AEAD çözme iki derleyiciyle tekrar geçti. Günlükler `build/dalga41/c41-007-parite.log`, `build/dalga41/ek1-abi-son.log` ve ilk tam takım için `build/dalga41/son-takim-ilk.log` altında.
+
+## C41-008 — Koşucuda kesinti kapısının klavye beklemesi
+
+Son tam takımın 15 dk 20 sn süren bölünmüş denemesinde ağ koşucusundaki `calistir_bm_x86_v1_kesinti`, `calistir` komutunun `c` tuşu için sekiz saniyelik tüketim sınırına ulaştı. Konuk çalışıyordu. Yerel kapılarda make hatası görünmedi. Disk denetimi önceki IR tanısının çalışma dizinini gördüğü için yerel sonuç çıkış 1 verdi. Tanı dosyaları `build/dalga41/tani-c41-007` altında korundu. Tam koşum günlüğü `build/dalga41/son-takim-tus-ilk.log` altında.
