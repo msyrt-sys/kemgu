@@ -784,12 +784,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         eğer num == 68 {
             eğer a < 0 veya a >= (ke.e.yuk olarak tam64) veya d < 1 veya d > (ke.e.gen olarak tam64) { ver -22; }
             eğer değil kxs_aralik(c,d*4,yanlış) { ver -14; }
-            değişken i: tam64 = 0;
-            iken i < d {
-                değişken renk: *dtam32 = (c+i*4) olarak *dtam32;
-                kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
-                i=i+1;
-            }
+            lfb_satir_kopyala(ke.e.fb+a*ke.e.adim,c,d,ke.e.bicim);
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
         eğer num == KX_SIS_PIKSEL_SATIRI_OKU {
@@ -820,12 +815,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             iken satir<yuk {
                 değişken hedef: tam64=ke.e.fb+(y+satir)*ke.e.adim+x*4;
                 değişken kaynak: tam64=c+satir*d*4;
-                değişken sutun: tam64=0;
-                iken sutun<gen {
-                    değişken renk: *dtam32=(kaynak+sutun*4) olarak *dtam32;
-                    kem_mmio_yaz32(hedef+sutun*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
-                    sutun=sutun+1;
-                }
+                lfb_satir_kopyala(hedef,kaynak,gen,ke.e.bicim);
                 satir=satir+1;
             }
             ksv_sunulan_piksel=ksv_sunulan_piksel+gen*yuk;

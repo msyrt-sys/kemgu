@@ -6,7 +6,7 @@ kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_ekle, du_sil, d
 kullan drivers::uygulama::html_metin::{ html_duz_yazi };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz, IzlemeSeri, izleme_yeni, izleme_yuk };
-kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, pnc_masa, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_satir, pnc_satir_parcasi, pnc_uste, pnc_gecis_sirasi, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik, pnc_tema_renk, pnc_kimlik_kapat, pnc_dose };
+kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, pnc_masa, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_satir, pnc_satir_bilesik, pnc_uste, pnc_gecis_sirasi, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik, pnc_tema_renk, pnc_kimlik_kapat, pnc_dose };
 kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_gecmis_ac, konsol_gecmis_kur, konsol_gecmis_hucre, konsol_alan_sil, konsol_boyutla, konsol_imlec, konsol_imlece_yaz };
 kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_oturum_bitir, vt_fare_rapor, vt_yapistir, vt_boyutla };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -104,7 +104,7 @@ yapı MasaTerminal {
 }
 yapı MasaSimge { y: tam32; ad: Dizi<tam32>; tur: tam32; yol: metin; }
 yapı MasaIcerik {
-    font: PsfFont; ascii: Dizi<tam32>; oturumlar: Dizi<MasaTerminal>;
+    font: PsfFont; ascii: Dizi<tam32>; glifler: tam64; oturumlar: Dizi<MasaTerminal>;
     denetimler: mantıksal; karsit: mantıksal; klip_sol: tam32; klip_sag: tam32;
     simgeler: Dizi<MasaSimge>;
     bildirim: Dizi<tam32>;
@@ -136,13 +136,25 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
         değişken ascii: Dizi<tam32> = [];
         değişken i: tam32=0;
         iken i<128 { dizi_ekle(ascii,term_glif(f,i)); i=i+1; }
+        değişken glifler: tam64=kag_ayir((f.glif_sayisi olarak tam64)*16);
+        eğer glifler==0 { ver hata("Glif tamponu acilamadi"); }
+        i=0;
+        iken i<f.glif_sayisi {
+            değişken satir: tam32=0;
+            iken satir<16 {
+                sis_bayt_koy(glifler+((i*16+satir) olarak tam64),
+                    dizi_al(f.veri,f.veri_ofseti+i*f.glif_bayt+satir) olarak tam32);
+                satir=satir+1;
+            }
+            i=i+1;
+        }
         değişken ts: Dizi<MasaTerminal> = [];
         i=0;
         iken i<adet {
             eşleş term_yeni(cwd,denetimler) { hata(e) => { ver hata(e); } tamam(t) => { dizi_ekle(ts,t); } }
             i=i+1;
         }
-        ver tamam(MasaIcerik {font:f,ascii:ascii,oturumlar:ts,denetimler:denetimler,karsit:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,simgeler:[],bildirim:[]});
+        ver tamam(MasaIcerik {font:f,ascii:ascii,glifler:glifler,oturumlar:ts,denetimler:denetimler,karsit:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,simgeler:[],bildirim:[]});
     } }
 }
 işlev term_glif(f: PsfFont, kod: tam32) -> tam32 {
@@ -150,17 +162,19 @@ işlev term_glif(f: PsfFont, kod: tam32) -> tam32 {
     eşleş glif_indeksi(f,63) { değer(i) => { ver i; } hiç => { ver -1; } }
 }
 işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod: tam32, on: tam32, olcek: tam32) {
-    eğer kod==32 { ver; }
+    değişken bas: tam32=masa_ust(x,ic.klip_sol);
+    değişken son: tam32=masa_alt(x+8*olcek,ic.klip_sag);
+    eğer kod==32 veya bas>=son { ver; }
     değişken i: tam32=-1;
     eğer kod>=0 ve kod<128 { i=dizi_al(ic.ascii,kod); } değilse { i=term_glif(ic.font,kod); }
     eğer i<0 { ver; }
-    değişken b: tam32=dizi_al(ic.font.veri,ic.font.veri_ofseti+i*ic.font.glif_bayt+satir) olarak tam32;
-    değişken s: tam32=0;
-    iken s<8*olcek {
-        eğer x+s>=ic.klip_sol ve x+s<ic.klip_sag ve (b&(128>>(s/olcek)))!=0 {
-            masa_piksel(taban,x+s,pnc_tema_renk(on,ic.karsit));
+    değişken b: tam32=sis_bayt_al(ic.glifler+((i*16+satir) olarak tam64));
+    değişken renk: tam32=pnc_tema_renk(on,ic.karsit);
+    iken bas<son {
+        eğer (b&(128>>((bas-x)/olcek)))!=0 {
+            masa_piksel(taban,bas,renk);
         }
-        s=s+1;
+        bas=bas+1;
     }
 }
 işlev term_hucre(t: &MasaTerminal,adet: tam32,satir: tam32,sutun: tam32) -> KonsolHucre {
@@ -232,14 +246,15 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
         değişken hucre_gen: tam32=8*tr.olcek;
         eğer y<28 veya y>=28+adet*hucre_yuk veya y>=p.yuk-2 { ver 0; }
         değişken satir: tam32=(y-28)/hucre_yuk;
-        değişken sutun: tam32=0;
+        değişken ilk_x: tam32=p.x+8;
+        değişken sutun: tam32=masa_ust(0,ic.klip_sol-ilk_x)/hucre_gen;
         değişken sag: tam32=p.gen-8;
         eğer y>=p.yuk-12 { sag=p.gen-12; }
         değişken duzen_boyu: tam32=dizi_boyut(tr.duzen.kodlar);
         değişken bas: tam32=0;
         değişken sutunlar: tam32=tr.konsol.sutunlar;
         eğer duzen_boyu>sutunlar-2 { bas=duzen_boyu-(sutunlar-2); }
-        iken sutun<sutunlar ve 8+(sutun+1)*hucre_gen<=sag {
+        iken sutun<sutunlar ve 8+(sutun+1)*hucre_gen<=sag ve ilk_x+sutun*hucre_gen<ic.klip_sag {
             değişken h: KonsolHucre=term_hucre(&tr,adet,satir,sutun);
             eğer tr.geri==0 ve satir+term_ilk_satir(adet,tr.konsol.y)==tr.konsol.y ve tr.pid==0 ve
                 (tr.tur==MENU_TERMINAL veya tr.tur==MENU_HESAP) {
@@ -250,11 +265,8 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
             eğer term_secili(&tr,satir*sutunlar+sutun) { değişken renk: tam32=h.on; h.on=h.arka; h.arka=renk; }
             değişken x: tam32=p.x+8+sutun*hucre_gen;
             eğer h.arka!=PNC_IC {
-                değişken px: tam32=0;
-                iken px<hucre_gen {
-                    eğer x+px>=ic.klip_sol ve x+px<ic.klip_sag { masa_piksel(taban,x+px,pnc_tema_renk(h.arka,ic.karsit)); }
-                    px=px+1;
-                }
+                masa_satir_doldur(taban,masa_ust(x,ic.klip_sol),masa_alt(x+hucre_gen,ic.klip_sag),
+                    pnc_tema_renk(h.arka,ic.karsit));
             }
             term_glif_ciz(&ic,taban,x,((y-28)%hucre_yuk)/tr.olcek,h.kod,h.on,tr.olcek);
             sutun=sutun+1;
@@ -550,6 +562,33 @@ işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
     }
     ver renk;
 }
+
+çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
+    eğer sag<=sol { ver 0; }
+    eğer sag==sol+1 {
+        değişken p: *tam32=(taban+(sol olarak tam64)*4) olarak *tam32;
+        *p=renk;
+        ver 0;
+    }
+    değişken p: tam64=taban+(sol olarak tam64)*4;
+    değişken n: tam64=(sag-sol) olarak tam64;
+    değişken r: tam64=(renk olarak tam64)&16777215;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $0,%rdi
+movq $1,%rcx
+movq $2,%rax
+cld
+shrq $$1,%rcx
+rep stosq
+jnc 1f
+stosl
+1:"#
+        girdi("r",p) girdi("r",n) girdi("r",r|(r<<32))
+        bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{dirflag}") bozulan("~{cc}") bozulan("~{memory}")
+    } }
+    ver 0;
+}
 işlev masa_ciz_aralik(m: &PencereMasa, taban: tam64, baglam: tam64, bas: tam32, son: tam32) -> mantıksal {
     değişken y: tam32=bas;
     iken y<son {
@@ -654,6 +693,14 @@ işlev masa_klip_ayarla(baglam: tam64, sol: tam32, sag: tam32) {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
         (*ptr).klip_sol=sol; (*ptr).klip_sag=sag;
     }
+}
+işlev masa_parca_icerik(baglam: tam64,taban: tam64,p: Pencere,y: tam32,sol: tam32,sag: tam32) -> tam32 {
+    masa_klip_ayarla(baglam,sol,sag);
+    ver term_gorunum(baglam,taban,p,y);
+}
+işlev masa_parca_simge(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 {
+    masa_klip_ayarla(baglam,sol,sag);
+    ver masa_simge_satiri(baglam,taban,y,sol,sag);
 }
 işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 {
     eğer baglam==0 veya sol>=80 veya sag<=16 { ver 0; }
@@ -904,10 +951,10 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
     iken i<h.adet {
         değişken a: PencereAlan=dizi_al(h.kirli,i);
         değişken y: tam32=a.y;
-        masa_klip_ayarla(baglam,a.x,a.x+a.gen);
         iken y<a.y+a.yuk {
             değişken satir: tam64=h.taban+(y olarak tam64)*adim*4;
-            pnc_satir_parcasi(m,y,a.x,a.x+a.gen,satir,masa_piksel,baglam,term_gorunum,masa_simge_satiri);
+            pnc_satir_bilesik(m,y,a.x,a.x+a.gen,satir,baglam,masa_satir_doldur,masa_parca_icerik,masa_parca_simge);
+            masa_klip_ayarla(baglam,a.x,a.x+a.gen);
             masa_bildirim_satiri(m,baglam,satir,y);
             y=y+1;
         }

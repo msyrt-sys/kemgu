@@ -295,6 +295,27 @@ genel işlev pnc_tema_renk(renk: tam32,karsit: mantıksal) -> tam32 {
     ver renk;
 }
 işlev pnc_zemin_bos(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 { ver 0; }
+
+işlev pnc_govde(odak: tam32, kimlik: tam32, y: tam32) -> tam32 {
+    eğer y>=24 { ver PNC_IC; }
+    eğer odak==kimlik { ver PNC_ODAK; }
+    ver PNC_BASLIK;
+}
+
+işlev pnc_dekor(p: &Pencere, denetimler: mantıksal, x: tam32, y: tam32, govde: tam32) -> tam32 {
+    eğer pnc_kenar(x,y,p.gen,p.yuk) { ver PNC_KENAR; }
+    eğer x>=p.gen-20 ve x<p.gen-4 ve y>=4 ve y<20 { ver PNC_KAPAT; }
+    eğer denetimler ve x>=p.gen-40 ve x<p.gen-24 ve y>=4 ve y<20 {
+        eğer x>=p.gen-36 ve x<p.gen-28 ve y>=14 ve y<16 { ver PNC_IC; }
+        ver PNC_KENAR;
+    }
+    eğer değil p.buyuk ve y>=p.yuk-PNC_KOSE ve x>=p.gen-PNC_KOSE {
+        değişken uzaklik: tam32=(p.gen-x)+(p.yuk-y);
+        eğer uzaklik==8 veya uzaklik==13 { ver PNC_KENAR; }
+    }
+    ver govde;
+}
+
 genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32, taban: tam64,
     yaz: işlev(tam64,tam32,tam32) -> tam32, baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32,
     simgeler: işlev(tam64,tam64,tam32,tam32,tam32) -> tam32) {
@@ -320,21 +341,11 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
     için p: m.pencereler {
         değişken dy: tam32=y-p.y;
         eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk ve p.x<son ve p.x+p.gen>bas {
-            değişken govde: tam32=PNC_IC;
-            eğer dy<24 { govde=PNC_BASLIK; eğer m.odak==p.kimlik { govde=PNC_ODAK; } }
+            değişken govde: tam32=pnc_govde(m.odak,p.kimlik,dy);
             x=pnc_sinir(bas-p.x,p.gen);
             değişken uc: tam32=pnc_sinir(son-p.x,p.gen);
             iken x<uc {
-                değişken renk: tam32=govde;
-                eğer pnc_kenar(x,dy,p.gen,p.yuk) { renk=PNC_KENAR; }
-                değilse eğer x>=p.gen-20 ve x<p.gen-4 ve dy>=4 ve dy<20 { renk=PNC_KAPAT; }
-                değilse eğer m.denetimler ve x>=p.gen-40 ve x<p.gen-24 ve dy>=4 ve dy<20 {
-                    renk=PNC_KENAR;
-                    eğer x>=p.gen-36 ve x<p.gen-28 ve dy>=14 ve dy<16 { renk=PNC_IC; }
-                } değilse eğer değil p.buyuk ve dy>=p.yuk-PNC_KOSE ve x>=p.gen-PNC_KOSE {
-                    değişken uzaklik: tam32=(p.gen-x)+(p.yuk-dy);
-                    eğer uzaklik==8 veya uzaklik==13 { renk=PNC_KENAR; }
-                }
+                değişken renk: tam32=pnc_dekor(&p,m.denetimler,x,dy,govde);
                 yaz(taban,p.x+x,pnc_tema_renk(renk,m.karsit));
                 x=x+1;
             }
@@ -351,6 +362,90 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
         }
     }
 }
+
+// Her aralıkta yalnız görünen katman çizilir. Öndeki bir pencerenin sol
+// kenarı ya da görünen pencerenin sağ kenarı yeni aralığı başlatır.
+genel işlev pnc_satir_bilesik(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32, taban: tam64, baglam: tam64,
+    doldur: işlev(tam64,tam32,tam32,tam32) -> tam32,
+    icerik: işlev(tam64,tam64,Pencere,tam32,tam32,tam32) -> tam32,
+    simgeler: işlev(tam64,tam64,tam32,tam32,tam32) -> tam32) {
+    eğer y<0 veya y>=m.yuk veya m.gen<1 { ver; }
+    değişken bas: tam32=pnc_sinir(sol,m.gen);
+    değişken son: tam32=pnc_sinir(sag,m.gen);
+    eğer bas>=son { ver; }
+    değişken x: tam32=bas;
+    iken x<son {
+        değişken uc: tam32=son;
+        değişken i: tam32=dizi_boyut(m.pencereler)-1;
+        değişken katman: mantıksal=yanlış;
+        iken i>=0 ve değil katman {
+            değişken p: Pencere=dizi_al(m.pencereler,i);
+            değişken dy: tam32=y-p.y;
+            eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk ve p.x+p.gen>x ve p.x<uc {
+                eğer p.x>x { uc=p.x; }
+                değilse {
+                    eğer p.x+p.gen<uc { uc=p.x+p.gen; }
+                    pnc_gorunen_pencere(m,&p,taban,x,uc,dy,doldur);
+                    icerik(baglam,taban,p,dy,x,uc);
+                    katman=doğru;
+                }
+            }
+            i=i-1;
+        }
+        eğer değil katman {
+            pnc_gorunen_zemin(m,taban,y,x,uc,doldur);
+            simgeler(baglam,taban,y,x,uc);
+        }
+        x=uc;
+    }
+    değişken dy: tam32=y-m.fare_y;
+    eğer dy>=-3 ve dy<=3 {
+        değişken yaricap: tam32=0;
+        eğer dy==0 { yaricap=3; }
+        değişken ilk: tam32=bas+pnc_sinir(m.fare_x-yaricap-bas,son-bas);
+        değişken uc: tam32=bas+pnc_sinir(m.fare_x+yaricap+1-bas,son-bas);
+        eğer ilk<uc { doldur(taban,ilk,uc,0xffffff); }
+    }
+}
+
+işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: tam32,
+    doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
+    eğer m.karsit { doldur(taban,x,uc,0); ver; }
+    eşleş m.duvar_resmi {
+        değer(r)=>{
+            değişken sy: tam32=y*r.yuk/m.yuk;
+            değişken s: tam32=x;
+            iken s<uc {
+                doldur(taban,s,s+1,tarama_piksel(r,s*r.gen/m.gen,sy));
+                s=s+1;
+            }
+        }
+        hiç=>{
+            değişken renk: tam32=PNC_ARKA;
+            eğer m.duvar { renk=renk+(y/24)*257; }
+            doldur(taban,x,uc,renk);
+        }
+    }
+}
+
+işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32, uc: tam32, dy: tam32,
+    doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
+    değişken kenar: tam32=pnc_tema_renk(PNC_KENAR,m.karsit);
+    eğer dy==0 veya dy==p.yuk-1 { doldur(taban,x,uc,kenar); ver; }
+    değişken govde: tam32=pnc_govde(m.odak,p.kimlik,dy);
+    doldur(taban,x,uc,pnc_tema_renk(govde,m.karsit));
+    eğer x==p.x { doldur(taban,x,x+1,kenar); }
+    değişken bas: tam32=p.x+p.gen-1;
+    eğer dy>=4 ve dy<20 { bas=p.x+p.gen-40; }
+    değilse eğer dy>=p.yuk-PNC_KOSE { bas=p.x+p.gen-PNC_KOSE; }
+    eğer bas<x { bas=x; }
+    iken bas<uc {
+        değişken renk: tam32=pnc_dekor(p,m.denetimler,bas-p.x,dy,govde);
+        eğer renk!=govde { doldur(taban,bas,bas+1,pnc_tema_renk(renk,m.karsit)); }
+        bas=bas+1;
+    }
+}
+
 işlev pnc_kenar(x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
     ver x==0 veya y==0 veya x==gen-1 veya y==yuk-1;
 }
