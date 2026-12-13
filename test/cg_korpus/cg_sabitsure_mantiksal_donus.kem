@@ -1,0 +1,12 @@
+// [D-953] C41-007: `-> sabitsüre<mantıksal>` dönüşü iki derleyicide de `i1`.
+// D-526 düz `mantıksal`ı eşlemişti; `sabitsüre<T>` sarmalayıcısı soyulmadığı
+// için self `define i32` yayıyordu (C `define i1`). Doğru ve yanlış dalın
+// ikisi de ölçülür; her dal ayrı bir çıkış koduna gider.
+işlev sifir_mi(x: tam32) -> sabitsüre<mantıksal> { ver sabitsüre_olustur(x == 0); }
+işlev main() -> tam32 {
+    değişken a: mantıksal = ifşa(sifir_mi(0));
+    değişken b: mantıksal = ifşa(sifir_mi(7));
+    eğer a == yanlış { ver 1; }
+    eğer b { ver 2; }
+    ver 42;
+}
