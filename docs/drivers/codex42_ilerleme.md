@@ -150,3 +150,14 @@ Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 
 - Dikdörtgen sunumunu atlayan mutasyon iki derleyicide derlendi ve ilk karede piksel kâhininde yakalandı. Lint ve kapsam haritası geçti. Günlükler `build/dalga42/bolum18-*.log` altında.
 - İlk teslim takımı 23 dk 09 sn sürdü, 262 kapı ölçtü ve çıkış 2 verdi. 103 numaralı çağrının sarmalayıcısı masaüstü ELF'ine taşınınca süreç ABI, ARM dosya tanıtıcısı, boru, araç ve soket kapılarındaki ABI denetimi onu bulamadı. Sarmalayıcı `runtime/mimari/x86_64/kullanici/kem_surec_abi.kem` dosyasına alındı. Denetim 67 x86_64 ve 25 ARM64 çağrısını eşleştirdi. İlk günlük ve ölçümler `build/dalga42/son1.*`, soket tanısı `build/dalga42/tanilar/nic.Ny2gLS` altında.
 - Düzeltmeden sonra x86 süreç ABI, ARM dosya tanıtıcısı, x86 soket ve masaüstü çizim kapıları geçti. Dikdörtgen sunumunu kaldıran kaynak iki derleyicide yeniden ELF üretti. İki denemede de ilk piksel `ffffff` yerine `101e30` kaldı. Günlükler `build/dalga42/son-abi-kapilar.log` ve `build/dalga42/son-abi-cizim-mut.log` altında.
+
+### İki ardışık teslim takımı
+
+Spark üzerinde aynı `947cdf18` kaynak durumunda iki kez `make -k -j10 --output-sync=target test_tumu_olcum` çalıştı. İkinci koşum birincinin çıkış 0 vermesinden sonra başladı. Derleme belleği mevcut tavanlarla geçti.
+
+| Koşum | Duvar süresi | Kapı | Çıkış | Geçici dizin |
+|---|---:|---:|---:|---:|
+| 1 | 23 dk 15 sn | 262 | 0 | 0 → 0 |
+| 2 | 22 dk 19 sn | 262 | 0 | 0 → 0 |
+
+Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve `build/dalga42/son2-duzeltme.*` altında.
