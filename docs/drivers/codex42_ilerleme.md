@@ -22,3 +22,10 @@
 - İki derleyicide de her hareket için 45.440 piksel aktarıldı. Kâhin tüm masaüstü alanını bağımsız olarak çizdi ve 9 tam ekran terminal isteğinin reddedilmesini doğruladı. [QEMU örneği](dalga42_ekranlar/03_cizim.png)
 - Eski pencere alanının işaretlenmesini kaldıran mutasyon iki derleyicide de derlendi ve ilk sürükleme karesinde eski çerçeve izi bıraktı. ABI ve lint kapıları yeşil. Günlükler `build/dalga42/bolum3-cizim.log` ve `build/dalga42/mut3.log` altında.
 - VARSAYIM: Arka tamponun belleğini karşılamak için tam ekran kipinde ve sekizden fazla terminalde geçmiş 512 satırdır. GOP piksel aktarımı ekran taramasına kilitlenmediği için ara kare ve fiziksel yırtılma garantisi açık kaldı.
+
+## 4 — Açılış ve seri kabuk
+
+- UEFI açılış bölümündeki `/KEMGU/MASAUSTU.ELF` grafik oturumunu başlatır. Görev çubuğu ve terminal, hesap kilidi açıldıktan sonra görüntülenir. Seri giriş ve çıktı kabukta kalır. Terminalden veya seri kabuktan `masaustu kapat` grafik kabuğa dönüyor. [QEMU örneği](dalga42_ekranlar/04_acilis.png)
+- `make -f tests/drivers/Makefile.drivers dalga42-acilis` C ve öz derleyicide geçti. Kâhin UEFI açılışını, seri komutun masaüstü katmanını bozmamasını, grafik kabuk geri döndüğünde PSF satırını ve yeniden açılışı doğruladı. Açık olmayan oturumun kapatılması hata verdi.
+- Kapanış isteği bitini değiştiren mutasyon iki derleyicide de derlendi. Seri komut çalıştı, masaüstü kapanışı gözlenmedi. Günlükler `build/dalga42/bolum4-son.log` ve `build/dalga42/mut4.log` altında. ABI ve lint geçti.
+- `dalga42-imaj` hedefi masaüstü ELF'ini içeren `build/dalga42/masaustu-uefi.img` dosyasını üretti. FAT okuyucu ELF baytlarını doğruladı ve `fsck.fat` geçti. VARSAYIM: Masaüstü dağıtım imajındaki uygulama mevcutsa otomatik açılır. Uygulama bulunmayan imajlar grafik kabukla açılır.

@@ -762,7 +762,7 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
 küresel değişken ksv_sunulan_piksel: tam64 = 0;
 işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     güvensiz {
-        eğer kxs_pid != kxs_on_pid { ver -13; }
+        eğer kxs_pid != kxs_on_pid veya (ks_masa_pid!=0 ve kxs_pid!=ks_masa_pid) { ver -13; }
         eğer ksv_ekran_adr == 0 { ver -19; }
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
@@ -841,7 +841,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
 }
 işlev ksv_kabugu_ciz() {
     güvensiz {
-        eğer ksv_ekran_sahibi == 0 veya ksv_ekran_adr == 0 { ver; }
+        eğer ksv_ekran_sahibi == 0 veya ksv_ekran_adr == 0 veya ks_masa_pid!=0 { ver; }
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
         ksv_imlec_acik=0; ksv_ekran_sahibi=0;
@@ -1323,7 +1323,10 @@ işlev ksv_sinyal_don(b: &değişken KsvBaglam) -> tam64 {
 
 işlev ksv_masa_durum() -> tam64 {
     değişken durum: tam64=guc_masa_durum();
-    güvensiz { eğer ag_bar!=0 { durum=durum|ag_link(); } }
+    güvensiz {
+        eğer ag_bar!=0 { durum=durum|ag_link(); }
+        eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
+    }
     ver durum;
 }
 işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {

@@ -1793,6 +1793,20 @@ kapat
 yeniden_baslat
 ```
 
+x86 UEFI açılış bölümünde `/KEMGU/MASAUSTU.ELF` varsa grafik
+ekran duvar kâğıdı, görev çubuğu ve terminalle açılır. Seri konsol kendi
+kabuğunu kullanır. Masaüstünü Esc ile veya terminalde ya da seri
+kabukta `masaustu kapat` yazarak kapatabilirsiniz. `masaustu ac` aynı
+oturumu yeniden başlatır. Açılış ELF'i yoksa grafik kabuk açılır.
+UEFI masaüstü imajını `make -f tests/drivers/Makefile.drivers dalga42-imaj`
+komutu `build/dalga42/masaustu-uefi.img` yolunda üretir.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+masaustu kapat
+masaustu ac
+```
+
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu
@@ -2712,6 +2726,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

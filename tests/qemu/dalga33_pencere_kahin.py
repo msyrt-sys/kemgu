@@ -35,8 +35,11 @@ def yazi(satir, x, y, metin, son=None):
                     satir(x + i * gen + s, y + r, 1, YAZI_ON)
 
 
-def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False):
-    alan = bytearray(ARKA * (gen * yuk))
+def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False, duvar=False):
+    if duvar:
+        alan = bytearray(b''.join(bytes((16, 30 + y // 24, 48 + y // 24)) * gen for y in range(yuk)))
+    else:
+        alan = bytearray(ARKA * (gen * yuk))
 
     def satir(x, y, adet, renk):
         bas = 3 * (y * gen + x)

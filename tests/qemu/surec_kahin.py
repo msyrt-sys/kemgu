@@ -23,7 +23,7 @@ from usb14_imaj import dogrula as usb_dogrula
 from kabuk14_kahin import kabuk14_kos
 from duzenle_kahin import duzenle_kos, gezgin_kos, salt_gezgin
 from dalga33_pencere_kahin import pencere_kos, terminal_kos
-from dalga42_masaustu_kahin import cizim_kos, odak_kos, pencere_islemleri
+from dalga42_masaustu_kahin import acilis_kos, cizim_kos, odak_kos, pencere_islemleri
 from uefi_kabuk_kahin import keys
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 
@@ -483,6 +483,13 @@ def kos(w, tekrar, senaryo, ilk=1):
                 assert fat.get("/BIN/" + ad) == veri, ad
             fat.verify_info()
         print(f"✓ Süreç OVMF {kip} #{n}: tek açılış, seri, GOP, kaynaklar ve disk", flush=True)
+    if senaryo == "ekran-ps2":
+        usb, nvme, sata = imajlar(w, programlar, masaustu=programlar["masaustu.elf"])
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            acilis_kos(c)
+            c.shutdown()
 
 
 if __name__ == "__main__":

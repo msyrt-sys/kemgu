@@ -787,7 +787,7 @@ işlev masa_gecis_ciz(sira: Dizi<tam32>, secili: tam32) -> mantıksal {
     ver doğru;
 }
 
-işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, adet: tam32, denetimler: mantıksal, tam_ekran: mantıksal) -> tam64 {
+işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, adet: tam32, denetimler: mantıksal, tam_ekran: mantıksal, oturum: mantıksal) -> tam64 {
     değişken gen: tam32=MASA_GEN;
     değişken son: tam32=MASA_SON;
     eğer tam_ekran { gen=MASA_TAM_GEN; son=MASA_TAM_YUK; }
@@ -811,7 +811,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         }
         değer(v)=>{m=v;}
     }
-    m.denetimler=denetimler;
+    m.denetimler=denetimler; m.duvar=oturum;
     değişken h: MasaHasar=masa_hasar_kur(&m,is+512);
     eğer (denetimler ve h.taban==0) veya sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver 3; }
     eğer h.taban!=0 {
@@ -871,6 +871,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
             değişken yeni_durum: tam64=masa_durum_oku();
+            eğer oturum ve (yeni_durum&8)!=0 { ver 0; }
             değişken yeni_olcum: MasaOlcum=masa_olcum(is);
             değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
             eğer durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
@@ -1025,7 +1026,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eşleş tus { TusOlayi::Yok=>{} _=>{
                         term_canli(&değişken t);
                         eşleş satir_olay(&değişken t.duzen,tus) {
-                            hiç=>{} değer(s)=>{ term_komut(&değişken t,s,is); tam_kare=doğru; }
+                            hiç=>{} değer(s)=>{
+                                eğer oturum ve kag_esit(s,"masaustu kapat") { ver 0; }
+                                term_komut(&değişken t,s,is); tam_kare=doğru;
+                            }
                         }
                     } }
                 }
@@ -1085,17 +1089,22 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer argc<1 veya argc>4 { ver 2; }
     değişken olay: tam64=kag_ayir(64+(MASA_TAM_GEN olarak tam64)*4+1024);
     eğer olay==0 { ver 3; }
-    eğer argc==1 { değişken bos: Dizi<MasaTerminal> = []; ver masa_yurut(olay,0,bos,2,yanlış,yanlış); }
+    eğer argc==1 { değişken bos: Dizi<MasaTerminal> = []; ver masa_yurut(olay,0,bos,2,yanlış,yanlış,yanlış); }
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"izleyici") {
         eşleş izleme_pencere() {
             hata(e)=>{ ver 3; }
             tamam(h)=>{ değişken z: IzlemePencere=h; ver masa_izleme(olay,&değişken z); }
         }
     }
-    eğer değil kag_esit(sis_argv(argv,1),"terminal") { ver 2; }
+    değişken oturum: mantıksal=argc==2 ve kag_esit(sis_argv(argv,1),"oturum");
+    eğer değil oturum ve değil kag_esit(sis_argv(argv,1),"terminal") { ver 2; }
     değişken tam_ekran: mantıksal=argc==4;
-    eğer tam_ekran ve değil kag_esit(sis_argv(argv,3),"--tam-ekran") { ver 2; }
+    eğer oturum ve sis_ekran_bilgi(olay)==0 {
+        tam_ekran=sis_alan(olay,2)>=(MASA_TAM_GEN olarak tam64) ve sis_alan(olay,3)>=(MASA_TAM_YUK olarak tam64);
+    }
+    eğer argc==4 ve değil kag_esit(sis_argv(argv,3),"--tam-ekran") { ver 2; }
     değişken adet: tam32=2;
+    eğer oturum { adet=1; }
     eğer argc>=3 {
         değişken yazi: metin=sis_argv(argv,2);
         değişken n: tam32=metin_uzunluk(yazi);
@@ -1113,11 +1122,11 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     }
     değişken n: tam64=sis_calisma_dizini_al(olay,1024);
     eğer n<0 { ver 3; }
-    eşleş term_kur(metin_kes(sis_dize(olay),0,n olarak tam32),adet,argc>=3,tam_ekran) {
+    eşleş term_kur(metin_kes(sis_dize(olay),0,n olarak tam32),adet,argc>=3 veya oturum,tam_ekran) {
         hata(e) => { ver 3; }
         tamam(i) => {
             değişken ic: MasaIcerik=i;
-            güvensiz { ver masa_yurut(olay,((&değişken ic) olarak *MasaIcerik) olarak tam64,ic.oturumlar,adet,argc>=3,tam_ekran); }
+            güvensiz { ver masa_yurut(olay,((&değişken ic) olarak *MasaIcerik) olarak tam64,ic.oturumlar,adet,argc>=3 veya oturum,tam_ekran,oturum); }
         }
     }
 }

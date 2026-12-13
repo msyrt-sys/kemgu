@@ -33,6 +33,7 @@ genel yapı PencereMasa {
     tut_x: tam32; tut_y: tam32;
     once_sol: mantıksal;
     genel denetimler: mantıksal;
+    genel duvar: mantıksal;
     tik_kimlik: tam32;
     tik_zaman: tam64;
     tik_x: tam32; tik_y: tam32;
@@ -41,7 +42,7 @@ genel yapı PencereMasa {
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
     ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,fare_x:0,fare_y:0,
         suruklenen:-1,kenar_x:0,kenar_y:0,tut_x:0,tut_y:0,once_sol:yanlış,
-        denetimler:yanlış,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
+        denetimler:yanlış,duvar:yanlış,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
 }
 
 genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
@@ -232,7 +233,9 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
     değişken son: tam32=pnc_sinir(sag,m.gen);
     eğer bas>=son { ver; }
     değişken x: tam32=bas;
-    iken x<son { yaz(taban,x,PNC_ARKA); x=x+1; }
+    değişken zemin: tam32=PNC_ARKA;
+    eğer m.duvar { zemin=zemin+(y/24)*257; }
+    iken x<son { yaz(taban,x,zemin); x=x+1; }
     için p: m.pencereler {
         değişken dy: tam32=y-p.y;
         eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk ve p.x<son ve p.x+p.gen>bas {

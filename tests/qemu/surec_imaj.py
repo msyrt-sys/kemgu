@@ -95,7 +95,7 @@ def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN):
 
 
 def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None, dosyalar=None, ek_dizinler=None,
-                guven_pem=None, yayinci_anahtari=None, guncel_indir=None):
+                guven_pem=None, yayinci_anahtari=None, guncel_indir=None, masaustu=None):
     kaynak = w / "surec.fat"
     dizinler = {"bin": programlar, "notlar": {"günlük.txt": GUNLUK, "buyuk.txt": BUYUK}}
     if dosyalar:
@@ -105,12 +105,12 @@ def usb_hazirla(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=No
     dosyali_fat(kaynak, dizinler)
     boot = w / "surec-boot.img"
     hazirla_uefi(boot, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf", ntp_otomatik=ntp_otomatik,hub_acilisi=hub_acilisi,
-                 ayar=ayar, guven_pem=guven_pem, yayinci_anahtari=yayinci_anahtari, guncel_indir=guncel_indir)
+                 ayar=ayar, guven_pem=guven_pem, yayinci_anahtari=yayinci_anahtari, guncel_indir=guncel_indir, masaustu=masaustu)
     return gpt(w / "kem_os_usb.img", [(boot, 2048, ESP), (kaynak, 0, DATA)])
 
 
-def imajlar(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None, dosyalar=None, ek_dizinler=None, guven_pem=None):
-    usb = usb_hazirla(w, programlar, ntp_otomatik=ntp_otomatik,hub_acilisi=hub_acilisi, ayar=ayar, dosyalar=dosyalar, ek_dizinler=ek_dizinler, guven_pem=guven_pem)
+def imajlar(w, programlar, *, ntp_otomatik=False, hub_acilisi=False, ayar=None, dosyalar=None, ek_dizinler=None, guven_pem=None, masaustu=None):
+    usb = usb_hazirla(w, programlar, ntp_otomatik=ntp_otomatik,hub_acilisi=hub_acilisi, ayar=ayar, dosyalar=dosyalar, ek_dizinler=ek_dizinler, guven_pem=guven_pem, masaustu=masaustu)
     kaynak = w / "surec.fat"
     nvme, = gpt(w / "surec-nvme.img", [(kaynak, 0, DATA)])
     sata = mbr(w / "surec-sata.img", kaynak, 0, 0x98F0D0C2)

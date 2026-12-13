@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+import socket
 from statistics import median
 import struct
 from time import perf_counter
@@ -10,17 +11,17 @@ from time import perf_counter
 from bekle import bekle
 from dalga12_kahin import boot
 from dalga33_pencere_kahin import BASLIK, GEN, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
-from psf_kahin import screendump
+from psf_kahin import font_yukle, glif_ciz, screendump
 from surec_elf import derle
 from surec_imaj import imajlar
 
 
-def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=(), gen=GEN, yuk=YUK):
-    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True, gen=gen, yuk=yuk))
+def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=(), gen=GEN, yuk=YUK, duvar=False):
+    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True, gen=gen, yuk=yuk, duvar=duvar))
 
-    def satir(x, y, gen, renk):
+    def satir(x, y, adet, renk):
         bas = 3 * (gen * y + x)
-        beklenen[bas:bas + gen * 3] = renk * gen
+        beklenen[bas:bas + adet * 3] = renk * adet
 
     for i, kimlik in enumerate(gecis):
         x = 8 + i * 32
@@ -35,7 +36,7 @@ def ekran_bekle(c, beklenen, asama, gen, yuk):
     yol = c.w / 'dalga42-masaustu.ppm'
 
     def olc():
-        cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=)[^\n]*', c.output()[len(c.expected):])
+        cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=)[^\n]*', c.output()[len(c.expected):], re.I)
         assert not cikis, cikis[0] if cikis else None
         ekran_gen, ekran_yuk, piksel = screendump(c.q.f, yol, c.q.response)
         assert ekran_gen >= gen and ekran_yuk >= yuk, (ekran_gen, ekran_yuk)
@@ -74,39 +75,47 @@ def odak_kos(c, ornek=None):
     odakla(1)
     ekran(c, pencereler, 1, (75, 108), terminaller, 'görünen kenara tıklama')
     dugme(c, False)
-    c.key('a', True)
-    c.key('a', False)
+    tus_bekle(c, 'a', True)
+    tus_bekle(c, 'a', False)
     terminaller[1] = ['> a']
     ekran(c, pencereler, 1, (75, 108), terminaller, 'girdi yalnız birinci terminalde')
     sira = [1, *range(16, 1, -1)]
-    c.key('alt', True)
+    tus_bekle(c, 'alt', True)
     for kimlik in (16, 15):
-        c.key('tab', True)
+        tus_bekle(c, 'tab', True)
         odakla(kimlik)
         yol = ekran(c, pencereler, kimlik, (75, 108), terminaller, 'Alt+Tab', gecis=sira)
-        c.key('tab', False)
+        tus_bekle(c, 'tab', False)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
-    c.key('alt', False)
+    tus_bekle(c, 'alt', False)
     ekran(c, pencereler, 15, (75, 108), terminaller, 'Alt bırakılınca liste gizlenir')
-    c.key('b', True)
-    c.key('b', False)
+    tus_bekle(c, 'b', True)
+    tus_bekle(c, 'b', False)
     terminaller[15] = ['> b']
     ekran(c, pencereler, 15, (75, 108), terminaller, 'girdi yalnız yeni odakta')
     uygulamayi_kapat(c, konum, 'baslat masaustu terminal 16')
     print('DALGA42 ODAK OK 16 terminal, kapasite reddi, tıklama, iki Alt+Tab ve bağımsız girdi')
 
 
-def dugme_bekle(c, bas):
-    halka = c.sayi('ps2_irq_fare')
+def ps2_bekle(c, sembol, olay):
+    halka = c.sayi(sembol)
 
     def konum():
         return struct.unpack('<QQ', c.mem(halka, 16))
 
     _, ilk = konum()
-    dugme(c, bas)
-    bekle('PS/2 fare düğmesi', konum, lambda k: k[0] == k[1] and k[1] != ilk,
+    olay()
+    bekle(sembol, konum, lambda k: k[0] == k[1] and k[1] != ilk,
           sure=4, aralik=.002, surec=c.p)
+
+
+def dugme_bekle(c, bas):
+    ps2_bekle(c, 'ps2_irq_fare', lambda: dugme(c, bas))
+
+
+def tus_bekle(c, ad, bas):
+    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas))
 
 
 def pencere_islemleri(c, ornek=None):
@@ -213,6 +222,83 @@ def cizim_kos(c, ornek=None):
           f'kare_basina={set(alanlar).pop()} piksel')
 
 
+def acilis_kos(c, ornek=None):
+    gen, yuk = 1280, 776
+    pencereler = ((1, 64, 64),)
+    ts = {1: ['> ']}
+    yol = ekran(c, pencereler, 1, (0, 0), ts, 'doğrudan masaüstü açılışı',
+                gen=gen, yuk=yuk, duvar=True)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_bekle(c, 'a', True)
+    tus_bekle(c, 'a', False)
+    ts[1] = ['> a']
+    with socket.socket(socket.AF_UNIX) as seri:
+        seri.connect(str(c.w / 'dalga12-uart.sock'))
+        seri.setblocking(False)
+
+        def oku(veri):
+            try:
+                veri.extend(seri.recv(65536))
+            except BlockingIOError:
+                pass
+            return bytes(veri)
+
+        def komut(satir, beklenen):
+            veri = bytearray()
+            metin = satir.encode()
+            for i, bayt in enumerate(metin, 1):
+                seri.sendall(bytes([bayt]))
+                bekle('Seri tuş yankısı', lambda: oku(veri),
+                      lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
+            seri.sendall(b'\r')
+            return bekle(f'Seri kabuk {satir}', lambda: oku(veri),
+                         lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
+                         sure=15, surec=c.p)
+
+        komut('echo seri-calisiyor', b'\nseri-calisiyor\n')
+        ekran(c, pencereler, 1, (0, 0), ts, 'seri kabuk masaüstünü çizmez',
+              gen=gen, yuk=yuk, duvar=True)
+        komut('masaustu kapat', b'cikis=0]\n')
+        komut('echo kabuk-geri', b'\nkabuk-geri\n')
+        komut('masaustu kapat', b'masaustu acik degil')
+        ekran_kabuk(c)
+        komut('masaustu ac', b'KABUK_HAZIR\n')
+        c.expected = c.output()
+        ekran(c, pencereler, 1, (0, 0), {1: ['> ']}, 'seri komutla yeniden açılış',
+              gen=gen, yuk=yuk, duvar=True)
+        ilk = len(c.output())
+        for harf in 'masaustu kapat\n':
+            ad = {' ': 'spc', '\n': 'ret'}.get(harf, harf)
+            tus_bekle(c, ad, True)
+            tus_bekle(c, ad, False)
+        bekle('Terminal komutuyla masaüstü çıkışı', lambda: c.output()[ilk:],
+              lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+              sure=15, surec=c.p)
+    c.expected = c.output()
+    print('DALGA42 ACILIS OK ESP açılışı, bağımsız seri kabuk, tam ekran kabuğa dönüş ve yeniden açılış')
+
+
+def ekran_kabuk(c):
+    metin = 'kabuk-geri'
+    gen, yuk = len(metin) * 8, 16
+    alan = [0x102040] * (gen * yuk)
+    font = font_yukle()
+    for i, ch in enumerate(metin):
+        glif_ciz(alan, gen, yuk, font, i * 8, 0, ord(ch), 0xffffff, 0x102040)
+    beklenen = b''.join(piksel.to_bytes(3, 'big') for piksel in alan)
+
+    def olc():
+        w, h, px = screendump(c.q.f, c.w / 'dalga42-kabuk.ppm', c.q.response)
+        for y in range(8, h - 16, 16):
+            satir = b''.join(px[(w * (y + r) + 8) * 3:(w * (y + r) + 8 + gen) * 3] for r in range(yuk))
+            if satir == beklenen:
+                return True
+        return False
+
+    bekle('Geri dönen GOP kabuğunda seri komutun PSF glifleri', olc, sure=15, surec=c.p)
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -221,15 +307,18 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
-    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos}
+    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos, 'acilis': acilis_kos}
     p.add_argument('--senaryo', choices=senaryolar, default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
     derle(a.derleyici, a.kaynak, elf)
-    usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()})
-    coz = (1280, 800) if a.senaryo == 'cizim' else None
-    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+    masaustu = elf.read_bytes()
+    acilis = a.senaryo == 'acilis'
+    usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None)
+    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis') else None
+    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=('-nic', 'none'),
+              seri_baglanti=acilis) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         senaryolar[a.senaryo](c, a.ornek)
         c.shutdown()
