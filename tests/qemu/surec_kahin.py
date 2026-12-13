@@ -23,6 +23,9 @@ from usb14_imaj import dogrula as usb_dogrula
 from kabuk14_kahin import kabuk14_kos
 from duzenle_kahin import duzenle_kos, gezgin_kos, salt_gezgin
 from dalga33_pencere_kahin import pencere_kos, terminal_kos
+from dalga42_masaustu_kahin import (MENU_DOSYASI, acilis_kos, belgeler_kos, cizim_kos, cubuk_kos,
+                                  dosyalar_kos, duvar_kos, duvar_ornekleri, masa_belge_ornekleri,
+                                  menu_kos, odak_kos, pencere_islemleri)
 from uefi_kabuk_kahin import keys
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 
@@ -404,6 +407,9 @@ def kos(w, tekrar, senaryo, ilk=1):
             if kip == "ekran-ps2" and n == ilk:
                 pencere_kos(c)
                 terminal_kos(c)
+                odak_kos(c)
+                pencere_islemleri(c)
+                cizim_kos(c)
             if kip == "buyukelf":
                 assert len(programlar["buyukelf.elf"]) >= 300 * 1024
                 giris = c.heap()
@@ -479,6 +485,35 @@ def kos(w, tekrar, senaryo, ilk=1):
                 assert fat.get("/BIN/" + ad) == veri, ad
             fat.verify_info()
         print(f"✓ Süreç OVMF {kip} #{n}: tek açılış, seri, GOP, kaynaklar ve disk", flush=True)
+    if senaryo == "ekran-ps2":
+        usb, nvme, sata = imajlar(w, programlar, masaustu=programlar["masaustu.elf"])
+        ag = ("-netdev", "user,id=d42local,restrict=on", "-device", "e1000,netdev=d42local,id=d42net")
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=ag, seri_baglanti=True) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            acilis_kos(c)
+            cubuk_kos(c)
+            c.shutdown()
+        usb, nvme, sata = imajlar(w, programlar, masaustu=programlar["masaustu.elf"], masa_menu=MENU_DOSYASI)
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none")) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            menu_kos(c)
+            c.shutdown()
+        bicim, ham, resim = duvar_ornekleri()[0]
+        usb, nvme, sata = imajlar(w, {}, masaustu=programlar["masaustu.elf"], duvar=ham)
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none")) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            duvar_kos(c, bicim, resim)
+            c.shutdown()
+        usb, nvme, sata = imajlar(w, programlar, dosyalar=masa_belge_ornekleri())
+        for senaryo_kos in (dosyalar_kos, belgeler_kos):
+            with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                      ag_aygitlari=("-nic", "none")) as (q, p, seri):
+                c = SurecConsole(w, q, p, seri)
+                senaryo_kos(c)
+                c.shutdown()
 
 
 if __name__ == "__main__":

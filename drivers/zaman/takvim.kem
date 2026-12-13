@@ -1,7 +1,7 @@
 kullan drivers::zaman::rtc::{ RtcAn };
 
 // Gregoryen takviminde Pazartesi ilk sütundur.
-işlev takvim_gun_sayisi(y: tam32,ay: tam32) -> tam32 {
+genel işlev takvim_gun_sayisi(y: tam32,ay: tam32) -> tam32 {
     eğer ay==2 {
         eğer y%4==0 ve (y%100!=0 veya y%400==0) { ver 29; }
         ver 28;

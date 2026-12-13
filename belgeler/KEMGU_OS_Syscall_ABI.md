@@ -78,10 +78,12 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 96 | sinyal_kaydet | 3 | Sinyal, işleyici, koşucu | 10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler. | x86_64, arm64 |
 | 97 | sinyal_don | 0 | — | İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner. | x86_64, arm64 |
 | 98 | sinyal_gonder | 2 | İşlem grubu içindeki PID, sinyal | 10 kullanıcı sinyali, 15 sonlandırma, 18 sürdürme, 19 durdurma. Geçersiz PID −3, istek sıraya alınırsa 0. | arm64 |
-| 99 | masa_durum | 0 | — | Bit 0 ağ bağlantısı, bit 1 ACPI sabit güç düğmesi desteği, bit 2 bekleyen güç düğmesi olayı. | x86_64 |
+| 99 | masa_durum | 0 | — | Bit 0 ağ bağlantısı, bit 1 ACPI sabit güç düğmesi desteği, bit 2 bekleyen güç düğmesi olayı. Masaüstü oturumu için bit 3 kabuktan kapanış isteği. | x86_64 |
 | 100 | sistem_olcum | 2 | Tampon, boyut | 48 baytta altı 64 bit değer. Çalışma süresi ms, toplam CPU tiki, boşta tik, toplam ve serbest çerçeve, toplam ağ baytı. | x86_64 |
 | 101 | terminal_boyutu | 0 | — | Sütun üst 16 bit, satır alt 16 bit. Kayıt yoksa sıfır. | x86_64 |
 | 102 | terminal_boyutu_bildir | 3 | Alt süreç PID, sütun, satır | 0 veya hata | x86_64 |
+| 103 | piksel_dikdortgeni | 3 | Dikdörtgen tanımı, renk tamponu, piksel cinsinden satır adımı | Ön plan sürecinin GOP dikdörtgenini aktarır. Tanım sırasıyla dört 64 bit x, y, genişlik ve yükseklik alanı taşır. Renkler 32 bit RGB'dir. | x86_64 |
+| 104 | piksel_satiri_oku | 3 | Satır, RGB bayt tamponu, piksel adedi | Ön plandaki grafik sahibine mevcut GOP satırını verir. Sonuç 0, sınır hatası -22, adres hatası -14, ön plan hatası -13. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
 içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü

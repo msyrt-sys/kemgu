@@ -1767,7 +1767,30 @@ satırı `Hedef zaten var` bildirir. Pencere dışına bırakmak işlemi iptal e
 baslat dosyalar --pencere /ev/masa
 ```
 
-### Pencereli masaüstü
+### Masaüstü
+
+KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık uygulamalar,
+saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
+komutlar grafik oturumdan bağımsız çalışır.
+
+| Girdi | İşlev | QEMU kapısı |
+| --- | --- | --- |
+| Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
+| Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
+| Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
+| Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
+| Dosyalar'da F2, F5, F6, Delete | Görünümü değiştirir, kopyalar, taşır veya silme onayı ister | `dalga42-dosyalar` |
+| Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
+| Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
+| Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
+| Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Super+Sol veya Super+Sağ | Odaktaki pencereyi ekranın yarısına döşer | `dalga42-dose` |
+| Görev çubuğundaki saat | Aylık takvimi açar veya kapatır | `dalga42-takvim` |
+| Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
+| PrintScreen | `/ev/ekran_NNN.png` yoluna kaydeder | `dalga42-ekran-goruntusu` |
+| Esc | Grafik kabuğa döner | `dalga42-odak` |
+
+#### Pencereli masaüstü
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
@@ -1793,6 +1816,20 @@ kapat
 yeniden_baslat
 ```
 
+x86 UEFI açılış bölümünde `/KEMGU/MASAUSTU.ELF` varsa grafik
+ekran duvar kâğıdı, görev çubuğu ve terminalle açılır. Seri konsol kendi
+kabuğunu kullanır. Masaüstünü Esc ile veya terminalde ya da seri
+kabukta `masaustu kapat` yazarak kapatabilirsiniz. `masaustu ac` aynı
+oturumu yeniden başlatır. Açılış ELF'i yoksa grafik kabuk açılır.
+UEFI masaüstü imajını `make -f tests/drivers/Makefile.drivers dalga42-imaj`
+komutu `build/dalga42/masaustu-uefi.img` yolunda üretir.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+masaustu kapat
+masaustu ac
+```
+
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
 baslat masaustu
@@ -1803,22 +1840,150 @@ odak, taşıma, boyutlandırma ve kapatma hareketlerini kullanır. QEMU'yu
 `-device ramfb -device virtio-tablet-device` ile çalıştırın.
 Seri terminalde Esc veya Q kabuğa döner.
 
+ARM64 QEMU'da masaüstü oturumunu açtığınızda RAMFB duvar kâğıdı, iki
+pencere ve alt görev çubuğu görünür. Virtio-tablet ile başlıktan taşıyın,
+kenarları sürükleyerek boyutlandırın veya başlığı çift tıklayarak büyütün.
+Görev çubuğundaki düğme küçültülen pencereyi geri açar. Q seri kabuğa döner.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_arm_kahin.py -->
+```text
+baslat masaustu oturum
+```
+
 <!-- dalga33-kapi: tests/qemu/dalga33_arm_masaustu_kahin.py -->
 ```text
 baslat masaustu
 echo masaustu-sonu
 ```
 
-### Terminal
+#### Duvar kâğıdı ve kısayollar
+
+Bir PNG veya JPEG dosyasını `/ayarlar/duvar` yoluna koyduğunuzda
+masaüstü resmi açılışta ekran alanına ölçekler. Canlı imajlar resmi
+`/KEMGU/DUVAR` yolundan da alabilir. Dosyanın üst sınırı 512 KiB'dir.
+Bozuk veya eksik dosyada yerleşik duvar kâğıdı kullanılır.
+
+Terminal ve Merhaba simgelerini çift tıklayarak yeni terminali veya
+örnek belgeyi açabilirsiniz.
+
+#### Uygulama menüsü
+
+Görev çubuğundaki KEMGU düğmesi veya Alt+F1 menüyü açar. Yukarı ve
+aşağı oklar seçimi değiştirir. Enter seçilen öğeyi açar. Esc menüyü
+kapatır. Kapat öğesi grafik kabuğa döner.
+
+`/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
+`/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
+Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
+`ayarlar`, `hesapla`, `izleyici` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+varsayılan liste açılır.
+
+#### Hesap makinesi ve Sistem izleyici
+
+KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp
+Enter'a basın. Dört temel işlem ile parantez kullanılabilir.
+Sistem izleyici güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
+süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir.
+
+#### Ekran görüntüsü
+
+PrintScreen, ekranda görünen kareyi PNG olarak yazılabilir `/ev`
+bölümüne kaydeder. Dosya adı `ekran_001.png` ile başlar ve mevcut
+bir dosya varsa ilk boş numaraya geçer. Sonuç sağ alttaki bildirimde
+görünür.
+
+#### Aylık takvim
+
+Görev çubuğunun sağındaki saate tıklayın. Takvim RTC saatine ve
+ayarlarınızdaki UTC farkına göre geçerli ayı gösterir. Köşeli parantez
+bugünü işaretler. Saate tekrar tıklayarak takvimi kapatın.
+
+#### Bildirimler
+
+Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
+güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
+Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
+
+#### Erişilebilirlik
+
+KEMGU menüsünden Ayarlar'ı açın. F2 pencere içindeki PSF yazısını
+1x ve 2x arasında değiştirir. F3 yüksek karşıtlık temasını açıp kapatır.
+Ayarlar bölümü yazılabiliyorsa seçim sonraki masaüstü oturumunda da
+kullanılır.
+
+#### Dosyalar
+
+Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.
+F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
+çift tıklayarak ya da seçip Enter'a basarak açın. Backspace üst dizine
+çıkar. Metin düzenleme dosyaları Düzenle'de, HTML ve resimler
+Görüntüleyici'de açılır.
+
+Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
+Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
+E siler, H ve Esc işlemi iptal eder.
+Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
+sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
+değişiklik varsa önce kaydetmeniz istenir.
+
+#### Düzenle ve Görüntüleyici
+
+Dosyalar'dan açılan her düzenleyici penceresi ayrı belge ve imleç tutar.
+Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
+İsimsiz bir belgeyi kaydederken hedef yolunu girin. Home, End ve oklar
+imleci hareket ettirir, Page Up ve Page Down satırlar arasında gezinir.
+Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
+
+Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
+gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.
+
+#### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
-çalışma dizinini, komut geçmişini ve çıktısını tutar. `pwd`, `cd` ve
+çalışma dizinini, komut geçmişini ve çıktısını tutar. İsteğe bağlı son
+argüman pencere sayısını 1–16 aralığında belirler. Alt tuşunu basılı
+tutup Tab tuşuna her basışta geçiş listesindeki sonraki pencereye gidilir.
+Alt bırakılınca liste kapanır. Pencere sayısı açıkça verildiğinde tüm
+kenarlar ve köşelerden boyutlandırabilirsiniz. Başlığı çift tıklamak
+pencereyi büyütür. İkinci çift tıklama önceki konumu ve boyutu geri yükler.
+Başlıktaki çizgi düğmesi pencereyi küçültür. Alt+Tab ile geri açabilirsiniz.
+Görev çubuğunda odaktaki pencerenin düğmesi pencereyi küçültür. Diğer
+açık veya küçültülmüş pencerelerin düğmeleri o pencereyi öne getirir.
+Çubuğun sağında disk ve bellek kullanımı, bağlantı durumu ve saat yer alır.
+Super+Sol veya Super+Sağ, odaktaki pencereyi ekranın ilgili yarısına döşer.
+
+1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
+ekranı kullanabilir. Pencere sayısı belirtildiğinde ve otomatik açılan
+masaüstünde, her terminal son 64 satırı saklar. Pencere boyutu değiştiğinde
+satır ve sütun sayısı güncellenir. Açık SSH oturumuna yeni boyut bildirilir.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 8 --tam-ekran
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 16
+```
+
+`pwd`, `cd` ve
 `echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
+`ssh` ve `indir` terminalde ELF istemcilerini çalıştırır. `dalga42-imaj`
+iki istemciyi açılış bölümüne ekler. `indir` HTTPS kullanır. İstemciler
+normal ve alternatif ekranlarını ilgili terminalde tutar.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
-pencerede işler. Klavye odaktaki pencereye yazar. Her pencere son 1.000
-satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
-Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
-ayrı bir kopyalama panosu kullanır.
+pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+Yeniden boyutlanabilen terminalde metni fareyle seçip Ctrl+C ile panoya
+kopyalayın. Düzenleyicide fareyle veya Shift ve oklarla seçim yapabilirsiniz.
+Ctrl+V panoyu odaktaki terminale veya düzenleyiciye yapıştırır. Bir seçim
+yokken Ctrl+C terminalde kesme işlevini korur. Ctrl+Shift+C/V terminal
+kısayolları da aynı panoyu kullanır. Orta düğme son fare seçimini yapıştırır.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+yardim
+```
 
 Çalışan program VT 1000 ve 1006 kiplerini açarsa terminal fare
 düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
@@ -1826,7 +1991,7 @@ düğmelerini, tekerleği ve hücre konumunu programa iletir. Program
 ve bitiş dizileriyle çevrelenir. Program sona erince bu kipler sıfırlanır.
 
 PS/2 ve USB klavyelerde Türkçe Q kullanılır. AltGr ile `@ # { } [ ] \ | ~`
-yazılabilir. Penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
+yazılabilir. Seçim yokken penceredeki çalışan programa Ctrl+C, Ctrl+D, Ctrl+Z ve
 Ctrl+L denetim baytı olarak iletilir. Ok tuşları, Home, End, Page Up,
 Page Down ve F1–F12 standart terminal dizilerini gönderir. Program
 çalışırken Ctrl+Shift+Esc masaüstünden çıkış kısayoludur.
@@ -2691,7 +2856,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal terminal oturumlarını, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Sistem izleyici menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

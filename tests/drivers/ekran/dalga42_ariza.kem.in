@@ -1,0 +1,12 @@
+// Test uygulaması geçersiz buyruk istisnasıyla sonlanır.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc>1 {
+        değişken i: tam32=0;
+        iken i<80 { kag_satir("isinma"); i=i+1; }
+        ver 0;
+    }
+    güvensiz {
+        satıriçi_asm { mimari:x86_64 şablon:r#"ud2"# bozulan("~{memory}") }
+    }
+    ver 0;
+}

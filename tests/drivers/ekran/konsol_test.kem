@@ -1,6 +1,25 @@
 // Beklentiler: python3 tools/codex/d4.py; ord ve 8-(x%8) sekme hesabı.
 kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_kod, konsol_metin, konsol_imlec, konsol_alan_sil, kirli_satirlar, konsol_satir };
-kullan drivers::ekran::konsol::{ KonsolHucre, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_kabuk_akisi };
+kullan drivers::ekran::konsol::{ KonsolHucre, konsol_genislet, konsol_gecmis_ac, konsol_gecmis_kur, konsol_gecmis_hucre, konsol_gecmis_ara, konsol_kabuk_akisi };
+
+işlev test_gecmis_yeniden() -> mantıksal {
+    eşleş konsol_yeni(3,2,7,0) { hata(e)=>{ver yanlış;} tamam(v)=>{
+        değişken k: Konsol=v;
+        konsol_gecmis_kur(&değişken k,2,5,yanlış);
+        konsol_kod(&değişken k,65); konsol_kod(&değişken k,10);
+        konsol_kod(&değişken k,66); konsol_kod(&değişken k,10);
+        değişken ilk: KonsolHucre=konsol_gecmis_hucre(&k,1,0,0);
+        eğer ilk.kod!=65 { ver yanlış; }
+        k.gecmis_boy=0; k.gecmis_toplam=0;
+        konsol_alan_sil(&değişken k,0,6);
+        konsol_imlec(&değişken k,0,0);
+        konsol_kod(&değişken k,67); konsol_kod(&değişken k,10);
+        konsol_kod(&değişken k,68); konsol_kod(&değişken k,10);
+        eğer değil konsol_genislet(&değişken k,5,3) { ver yanlış; }
+        değişken eski: KonsolHucre=konsol_gecmis_hucre(&k,1,0,0);
+        ver eski.kod==67 ve k.gecmis_boy==1 ve metin_esit(konsol_satir(k,0),"D    ");
+    } }
+}
 
 işlev test_gecmis_ara() -> mantıksal {
     eşleş konsol_yeni(8,1,7,0) { hata(e) => { ver yanlış; } tamam(v) => {
@@ -143,6 +162,7 @@ işlev main() -> tam32 {
     eğer değil test_kirli() { yazdir_metin("BASARISIZ kirli"); h = h + 1; }
     eğer değil test_renk_kaydir() { yazdir_metin("BASARISIZ renk_kaydir"); h = h + 1; }
     eğer değil test_gecmis() { yazdir_metin("BASARISIZ gecmis"); h = h + 1; }
+    eğer değil test_gecmis_yeniden() { yazdir_metin("BASARISIZ gecmis_yeniden"); h=h+1; }
     eğer değil test_gecmis_ara() { yazdir_metin("BASARISIZ gecmis_ara"); h = h + 1; }
     eğer değil test_sil_ve_imlec() { yazdir_metin("BASARISIZ sil_ve_imlec"); h = h + 1; }
     eğer değil test_gecersiz_kod() { yazdir_metin("BASARISIZ gecersiz_kod"); h = h + 1; }

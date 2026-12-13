@@ -29,6 +29,17 @@ genel işlev satir_arama_ekrani(d: SatirDuzenleyici) -> Dizi<tam32> {
     değilse eğer dizi_boyut(d.arama.sorgu)>0 { s=metin_birlestir(s,"eşleşme yok"); }
     ver utf8_coz(s);
 }
+// Kopya, kaynak bölge bırakılmadan önce bütün düzenleyici durumunu taşır.
+genel işlev satir_kopya(d: SatirDuzenleyici) -> SatirDuzenleyici {
+    değişken y: SatirDuzenleyici=d;
+    y.kodlar=satir_on_kopya(d.kodlar,dizi_boyut(d.kodlar));
+    y.gecmis=[];
+    için satir: d.gecmis { dizi_ekle(y.gecmis,metin_kes(satir,0,metin_uzunluk(satir))); }
+    y.taslak=metin_kes(d.taslak,0,metin_uzunluk(d.taslak));
+    y.arama.sorgu=satir_on_kopya(d.arama.sorgu,dizi_boyut(d.arama.sorgu));
+    y.arama.taslak=satir_on_kopya(d.arama.taslak,dizi_boyut(d.arama.taslak));
+    ver y;
+}
 işlev satir_on_kopya(xs: Dizi<tam32>,adet: tam32) -> Dizi<tam32> {
     değişken yeni: Dizi<tam32> = []; değişken i: tam32=0;
     iken i<adet { dizi_ekle(yeni,dizi_al(xs,i)); i=i+1; } ver yeni;

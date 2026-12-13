@@ -1,0 +1,28 @@
+kullan drivers::uygulama::masa_menu::{ menu_coz, menu_ad, menu_varsayilan, MENU_HESAP, MENU_IZLEYICI, MENU_DOSYALAR, MENU_TERMINAL, MENU_KAPAT };
+
+işlev main() -> tam32 {
+    değişken crlf: metin=metin_birlestir(kod_metin(13),kod_metin(10));
+    değişken s: metin=metin_birlestir("# uygulamalar",crlf);
+    s=metin_birlestir(metin_birlestir(s," dosyalar "),crlf);
+    s=metin_birlestir(metin_birlestir(s,"terminal"),kod_metin(10));
+    s=metin_birlestir(s,"kapat");
+    eşleş menu_coz(s) {
+        hata(e)=>{ yazdir_metin(e); ver 1; }
+        tamam(xs)=>{
+            eğer dizi_boyut(xs)!=3 veya dizi_al(xs,0)!=MENU_DOSYALAR veya
+                dizi_al(xs,1)!=MENU_TERMINAL veya dizi_al(xs,2)!=MENU_KAPAT { ver 2; }
+        }
+    }
+    değişken tekrar: metin=metin_birlestir(metin_birlestir("terminal",kod_metin(10)),"terminal");
+    eşleş menu_coz(tekrar) { hata(e)=>{} tamam(xs)=>{ver 3;} }
+    eşleş menu_coz("uydurma") { hata(e)=>{} tamam(xs)=>{ver 4;} }
+    eşleş menu_coz("# boş") { hata(e)=>{} tamam(xs)=>{ver 5;} }
+    eğer metin_uzunluk(menu_ad(MENU_DOSYALAR))!=8 veya metin_bayt(menu_ad(MENU_KAPAT),0)!=75 { ver 6; }
+    eşleş menu_coz(metin_birlestir(metin_birlestir("hesapla",kod_metin(10)),"izleyici")) {
+        hata(e)=>{ ver 7; }
+        tamam(xs)=>{ eğer dizi_boyut(xs)!=2 veya dizi_al(xs,0)!=MENU_HESAP veya dizi_al(xs,1)!=MENU_IZLEYICI { ver 8; } }
+    }
+    eğer dizi_boyut(menu_varsayilan())!=8 { ver 9; }
+    yazdir_metin("MASA MENU OK sira, CRLF, bos ve gecersiz liste");
+    ver 0;
+}

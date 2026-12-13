@@ -20,7 +20,7 @@ kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin, ext2_yol_sec };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
-kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare, pnc_satir };
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare_zaman, pnc_satir, pnc_acik_mi, pnc_uste, pnc_kimlik_kucult };
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
@@ -1710,9 +1710,9 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("goster on plan gerektirir"); }
         ver av_goster(d,p,arg);
     }
-    eğer bm_esit(cmd,"baslat") ve (bm_esit(arg,"masaustu") veya bm_esit(arg,"masaustu izleyici")) {
+    eğer bm_esit(cmd,"baslat") ve (bm_esit(arg,"masaustu") veya bm_esit(arg,"masaustu izleyici") veya bm_esit(arg,"masaustu oturum")) {
         eğer p.arka { ver hata("masaustu on plan gerektirir"); }
-        ver av_masaustu(d,p,bm_esit(arg,"masaustu izleyici"));
+        ver av_masaustu(d,p,bm_esit(arg,"masaustu izleyici"),bm_esit(arg,"masaustu oturum"));
     }
     eğer bm_esit(cmd,"yilan") {
         eğer p.arka { ver hata("yilan on plan gerektirir"); }
@@ -2367,7 +2367,7 @@ yapı AvtEksen { min: tam64; max: tam64; }
 yapı AvTablet {
     aygit: tam64; dma: tam64; kullanilan: tam32; hazir: tam32;
     sinir_x: AvtEksen; sinir_y: AvtEksen;
-    x: tam32; y: tam32; sol: mantıksal;
+    x: tam32; y: tam32; sol: mantıksal; once_sol: mantıksal;
 }
 işlev avt_eksen(a: tam64,eksen: dtam8) -> AvtEksen {
     vblk_y8(a+256,18 olarak dtam8); vblk_y8(a+257,eksen);
@@ -2406,7 +2406,7 @@ işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen) -> sonuç<AvTablet,metin> {
     }
     vblk_y32(a+VM_STATUS,15);
     vblk_dsb(); vblk_y32(a+VM_QUEUE_NOTIFY,0);
-    ver tamam(AvTablet {aygit:a,dma:b,kullanilan:0,hazir:AVT_ADET,sinir_x:x,sinir_y:y,x:0,y:0,sol:yanlış});
+    ver tamam(AvTablet {aygit:a,dma:b,kullanilan:0,hazir:AVT_ADET,sinir_x:x,sinir_y:y,x:0,y:0,sol:yanlış,once_sol:yanlış});
 }
 işlev avt_kur() -> sonuç<AvTablet,metin> {
     güvensiz { eğer avt_sahip!=0 { ver hata("virtio tablet sifirlanamadi"); } }
@@ -2444,10 +2444,21 @@ işlev avt_olaylar(t: &değişken AvTablet,m: &değişken PencereMasa) -> tam32 
         değişken deger: tam32=vblk_o32(olay+4);
         eğer tur==3 {
             eğer kod==0 { t.x=avt_olcekle(deger,t.sinir_x,m.gen); }
-            eğer kod==1 { t.y=avt_olcekle(deger,t.sinir_y,m.yuk); }
+            eğer kod==1 { t.y=avt_olcekle(deger,t.sinir_y,ARF_YUKSEKLIK olarak tam32); }
         } değilse eğer tur==1 ve kod==272 { t.sol=deger!=0; }
         değilse eğer tur==0 ve kod==0 {
-            eğer pnc_fare(m,t.x,t.y,t.sol) { yenile=1; }
+            değişken cubuk: mantıksal=m.duvar ve t.y>=m.yuk;
+            eğer cubuk ve t.sol ve değil t.once_sol {
+                değişken kimlik: tam32=(t.x-8)/128+1;
+                eğer t.x>=8 ve (t.x-8)%128<112 ve pnc_acik_mi(m,kimlik) {
+                    eğer m.odak==kimlik { pnc_kimlik_kucult(m,kimlik); }
+                    değilse { pnc_uste(m,kimlik); }
+                    yenile=1;
+                }
+            }
+            değişken an: tam64=arm_ag_sayac()/(kz_cntfrq()/100);
+            eğer pnc_fare_zaman(m,t.x,t.y,t.sol ve değil cubuk,an) { yenile=1; }
+            t.once_sol=t.sol;
         }
         vblk_y16(b+AVT_AVAIL+4+(((t.hazir+i)%AVT_ADET) olarak tam64)*2,id olarak dtam16);
         i=i+1;
@@ -2464,16 +2475,65 @@ işlev arf_masa_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
     vblk_y32(taban+(x olarak tam64)*4,renk);
     ver 0;
 }
+işlev arf_masa_glif(taban: tam64,x: tam32,y: tam32,kod: tam32) {
+    güvensiz {
+        değişken ptr: *ArfEkran=arf_adres olarak *ArfEkran;
+        değişken f: PsfFont=(*ptr).font;
+        eşleş glif_indeksi(f,kod) {
+            hiç=>{}
+            değer(i)=>{
+                değişken sat: tam32=dizi_al(f.veri,f.veri_ofseti+i*f.glif_bayt+y) olarak tam32;
+                değişken j: tam32=0;
+                iken j<8 {
+                    eğer (sat&(128>>j))!=0 { arf_masa_piksel(taban,x+j,0xe6eef5); }
+                    j=j+1;
+                }
+            }
+        }
+    }
+}
+işlev arf_masa_baslik(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    eğer y>=4 ve y<20 { arf_masa_glif(taban,p.x+8,y-4,48+p.kimlik); }
+    ver 0;
+}
 işlev arf_masa_ciz(taban: tam64,m: &PencereMasa,baglam: tam64) {
     değişken y: tam32=0;
     iken y<m.yuk {
-        pnc_satir(m,y,taban+(y olarak tam64)*ARF_SATIR,arf_masa_piksel,baglam,arf_izleme_icerik);
+        değişken satir: tam64=taban+(y olarak tam64)*ARF_SATIR;
+        eğer m.duvar { pnc_satir(m,y,satir,arf_masa_piksel,baglam,arf_masa_baslik); }
+        değilse { pnc_satir(m,y,satir,arf_masa_piksel,baglam,arf_izleme_icerik); }
         y=y+1;
+    }
+    eğer m.duvar {
+        iken y<(ARF_YUKSEKLIK olarak tam32) {
+            değişken taban_satir: tam64=taban+(y olarak tam64)*ARF_SATIR;
+            değişken x: tam32=0;
+            değişken arka: tam32=0x223249;
+            eğer y==m.yuk { arka=0x72839a; }
+            iken x<m.gen { arf_masa_piksel(taban_satir,x,arka); x=x+1; }
+            eğer y>=m.yuk+4 {
+                için p: m.pencereler {
+                    eğer p.acik {
+                        değişken bas: tam32=8+128*(p.kimlik-1);
+                        değişken renk: tam32=0x384c65;
+                        eğer p.kucuk { renk=0x29374a; }
+                        eğer p.kimlik==m.odak { renk=0x326fb2; }
+                        x=bas;
+                        iken x<bas+112 ve x<m.gen { arf_masa_piksel(taban_satir,x,renk); x=x+1; }
+                        eğer y<m.yuk+20 { arf_masa_glif(taban_satir,bas+8,y-m.yuk-4,48+p.kimlik); }
+                    }
+                }
+            }
+            y=y+1;
+        }
     }
     vblk_dsb();
 }
-işlev av_masa_yurut(p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64) -> sonuç<mantıksal,metin> {
-    değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,ARF_YUKSEKLIK olarak tam32);
+işlev av_masa_yurut(p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64,denetimler: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken yuk: tam32=ARF_YUKSEKLIK olarak tam32;
+    eğer denetimler { yuk=yuk-24; }
+    değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,yuk);
+    m.denetimler=denetimler; m.duvar=denetimler;
     pnc_ac(&değişken m,1,64,64,272,160); pnc_ac(&değişken m,2,192,128,272,160);
     değişken tus: AvMedyaTusu=AvMedyaTusu {esc:0,son:0,cr:p.cr};
     değişken uart: tam64=kmmu_uart_taban();
@@ -2554,7 +2614,7 @@ işlev av_izleme_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &deği
     ver tamam(doğru);
 }
 
-işlev av_masaustu(d: &değişken KabukDisk,p: &değişken AvKabuk,izleyici: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_masaustu(d: &değişken KabukDisk,p: &değişken AvKabuk,izleyici: mantıksal,denetimler: mantıksal) -> sonuç<mantıksal,metin> {
     değişken fb: tam64=0;
     güvensiz {
         eğer arf_adres==0 { ver hata("ramfb yok"); }
@@ -2571,7 +2631,7 @@ işlev av_masaustu(d: &değişken KabukDisk,p: &değişken AvKabuk,izleyici: man
                     sonuc=av_izleme_yurut(d,p,&değişken t,fb,&değişken z);
                 }
             }
-        } değilse { sonuc=av_masa_yurut(p,&değişken t,fb); }
+        } değilse { sonuc=av_masa_yurut(p,&değişken t,fb,denetimler); }
         arf_grafik_temizle();
         eğer değil avt_birak(t.aygit) { ver hata("virtio tablet sifirlanamadi"); }
         ver sonuc;

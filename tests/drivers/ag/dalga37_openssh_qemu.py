@@ -1,21 +1,45 @@
 """KEMGU SSH terminalini yerel OpenSSH ForceCommand kâhinine karşı sına."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import getpass
 import os
 from pathlib import Path
 import re
 import socket
+import socketserver
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import threading
 import time
 
 from dalga37_ssh_qemu import boot, derle, imajlar, komut, wait_for
 from dalga37_kimlik_qemu import SshConsole
 from psf_kahin import font_yukle, glif_ciz, screendump
-from dalga33_pencere_kahin import dugme, ekran, git, uygulamayi_kapat
+from dalga33_pencere_kahin import dugme, ekran, git, kare, uygulamayi_kapat
+from dalga42_masaustu_kahin import ekran_bekle
 from dalga36_terminal_kahin import satiri_bul
+
+
+def indirme_sunuculari(w, yigin):
+    from dalga39_https_qemu import DNS, HTTPS, IP, ThreadingHTTPServer
+
+    sys.path.insert(0, 'tests/drivers/disk')
+    from dalga41_guncel_qemu import tls_hazirla
+
+    tls, kok = tls_hazirla(w)
+    web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), HTTPS))
+    dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), DNS))
+    web.satirlar = []
+    web.socket = tls.wrap_socket(web.socket, server_side=True)
+    for sunucu in (web, dns):
+        isci = threading.Thread(target=sunucu.serve_forever)
+        isci.start()
+        yigin.callback(isci.join)
+        yigin.callback(sunucu.shutdown)
+    fwd = ''.join(f',guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {q}'
+                  for p, q in ((443, web.server_port), (53, dns.server_address[1])))
+    return web, kok, fwd
 
 def uret(yol, tur='ed25519'):
     bayrak = ['-b', '256'] if tur == 'ecdsa' else []
@@ -107,7 +131,7 @@ def satir(c,metin,on,arka):
         return b''.join(p[y*w*3:y*w*3+gen*3] for y in range(16))
     wait_for(c.p,lambda:oku()==renk,seconds=15)
 
-def kos(derleyici,sabotaj,masaustu):
+def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None):
     with TemporaryDirectory(prefix='openssh-vt-',dir=Path('build/dalga37').resolve()) as gecici:
         w=Path(gecici)
         elf=w/'ssh.elf'
@@ -120,6 +144,10 @@ def kos(derleyici,sabotaj,masaustu):
             terminal.write_text(s.replace(once,'((x olarak tam32)&255)^1'),encoding='utf-8')
         derle(derleyici,Path('test/kullanici/ssh.kem'),elf,ssh_terminal=terminal)
         programlar={elf.name:elf.read_bytes()}
+        if genis:
+            indir=w/'indir.elf'
+            derle(derleyici,Path('test/kullanici/indir.kem'),indir)
+            programlar[indir.name]=indir.read_bytes()
         if masaustu:
             masa=w/'masaustu.elf'
             kaynak=Path('test/kullanici/masaustu.kem')
@@ -135,9 +163,10 @@ def kos(derleyici,sabotaj,masaustu):
             **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
             'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem',
         })
-        with sshd(w) as (port,user,h,client,log):
-            usb,nvme,sata=imajlar(w,programlar,dosyalar={'client':client})
-            net=('-netdev','user,id=n0','-device','e1000,id=nic0,netdev=n0')
+        with sshd(w) as (port,user,h,client,log), ExitStack() as yigin:
+            web, kok, fwd = indirme_sunuculari(w, yigin) if genis else (None, None, '')
+            usb,nvme,sata=imajlar(w,programlar,dosyalar={'client':client},guven_pem=kok)
+            net=('-netdev',f'user,id=n0{fwd}','-device','e1000,id=nic0,netdev=n0')
             with boot(w,usb[0],nvme,sata,ag_aygitlari=net,cpu_modeli='max,+rdrand') as (q,p,seri):
                 c=SshConsole(w,q,p,seri)
                 wait_for(p,lambda:int.from_bytes(c.mem(c.sayi('ag_l5'),4),'little')==3,seconds=15)
@@ -145,11 +174,20 @@ def kos(derleyici,sabotaj,masaustu):
                 komut(c,'mkdir /ram/.ssh')
                 komut(c,f'yaz /ram/.ssh/known_hosts [10.0.2.2]:{port} ssh-ed25519 {h}')
                 komut(c,f'disa HEDEF={user}@10.0.2.2:{port}')
+                if genis:
+                    assert b'DNS TCP 10.0.2.100\n' in komut(c,'ag dns tcp 10.0.2.100')
                 bas=c.ser.stat().st_size
                 if masaustu:
                     konum=len(c.output())
-                    c.input('baslat masaustu terminal')
-                    ekran(c,((1,64,64),(2,192,128)),2,(0,0),'terminal açıldı',{1:['> '],2:['> ']})
+                    masa_komut = 'baslat masaustu terminal 2' if genis else 'baslat masaustu terminal'
+                    c.input(masa_komut)
+                    pencereler = ((1,64,64),(2,192,128))
+                    terminaller = {1:['> '],2:['> ']}
+                    if genis:
+                        beklenen = kare(pencereler,2,(0,0),terminaller,denetimler=True)
+                        ekran_bekle(c,beklenen,'yeniden boyutlanabilir SSH terminali',640,360)
+                    else:
+                        ekran(c,pencereler,2,(0,0),'terminal açıldı',terminaller)
                 if masaustu:
                     c.input(f'ssh -i /diskler/usb0p2/veri/client {user}@10.0.2.2:{port}')
                 else:
@@ -164,11 +202,30 @@ def kos(derleyici,sabotaj,masaustu):
                 assert (w/'pty').read_text(encoding='ascii')==f"('xterm-256color', {beklenen_pty})"
                 if masaustu:
                     satiri_bul(c,'Ağaç İş',renk=bytes.fromhex('aa0000'))
+                    winch=w/'winch'
+                    if genis:
+                        git(c,80,76)
+                        dugme(c,True)
+                        dugme(c,False)
+                        c.input('echo ayri')
+                        satiri_bul(c,'ayri',pencere=(64,64))
+                        git(c,420,167)
+                        dugme(c,True)
+                        dugme(c,False)
+                        satiri_bul(c,'Ağaç İş',renk=bytes.fromhex('aa0000'))
                     git(c,458,282)
                     dugme(c,True)
+                    if genis:
+                        git(c,538,346)
+                        dugme(c,False)
+                        wait_for(p,lambda:winch.exists() and winch.read_text(encoding='ascii')=='(12, 42, 336, 192)',seconds=15)
+                        satiri_bul(c,'Ağaç İş',renk=bytes.fromhex('aa0000'))
+                        if ornek:
+                            screendump(c.q.f, ornek.absolute(), c.q.response)
+                        git(c,538,346)
+                        dugme(c,True)
                     git(c,378,234)
                     dugme(c,False)
-                    winch=w/'winch'
                     wait_for(p,lambda:winch.exists() and winch.read_text(encoding='ascii')=='(5, 22, 176, 80)',seconds=15)
                 else:
                     satir(c,'Ağaç İş',0xaa0000,0x101820)
@@ -184,7 +241,23 @@ def kos(derleyici,sabotaj,masaustu):
                     satiri_bul(c,'ANA EKRAN')
                     c.vurus('q')
                     satiri_bul(c,'> ',sonra=155)
-                    uygulamayi_kapat(c,konum,'baslat masaustu terminal')
+                    if genis:
+                        from dalga39_https_qemu import DUZ
+
+                        git(c,80,76)
+                        dugme(c,True)
+                        dugme(c,False)
+                        c.input('indir https://dalga39.test/duz /ram/in.txt')
+                        _, y = satiri_bul(c,f'indir tamam {len(DUZ)}',pencere=(64,64))
+                        satiri_bul(c,'> ',sonra=y,pencere=(64,64))
+                        assert [s[0] for s in web.satirlar]==['/duz'],web.satirlar
+                        c.input('indir http://dalga39.test/duz /ram/hata.txt')
+                        _, y = satiri_bul(c,'indir hata ',pencere=(64,64))
+                        satiri_bul(c,'> ',sonra=y,pencere=(64,64))
+                        assert [s[0] for s in web.satirlar]==['/duz'],web.satirlar
+                    uygulamayi_kapat(c,konum,masa_komut)
+                    if genis:
+                        assert DUZ in komut(c,'cat /ram/in.txt')
                 else:
                     satir(c,'ANA EKRAN',0xe6eef5,0x101820)
                     c.vurus('q')
@@ -201,5 +274,7 @@ if __name__=='__main__':
     p.add_argument('derleyici')
     p.add_argument('--sabotaj',action='store_true')
     p.add_argument('--masaustu',action='store_true')
+    p.add_argument('--genis',action='store_true')
+    p.add_argument('--ornek',type=Path)
     a=p.parse_args()
-    kos(a.derleyici,a.sabotaj,a.masaustu)
+    kos(a.derleyici,a.sabotaj,a.masaustu or a.genis,a.genis,a.ornek)

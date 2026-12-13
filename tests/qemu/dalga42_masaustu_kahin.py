@@ -1,0 +1,1088 @@
+"""İki derleyicinin masaüstünü bağımsız PSF ve dikdörtgen modeliyle doğrular."""
+
+import argparse
+from datetime import datetime, timedelta
+from pathlib import Path
+import re
+import socket
+from statistics import median
+import struct
+from time import perf_counter
+import zlib
+
+from bekle import bekle
+from dalga12_kahin import boot
+from dalga33_pencere_kahin import BASLIK, CUBUK_ARKA, GEN, KENAR, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
+from psf_kahin import font_yukle, glif_ciz, screendump
+from surec_elf import derle
+from surec_imaj import imajlar
+
+
+def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=(), gen=GEN, yuk=YUK, duvar=False):
+    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True, gen=gen, yuk=yuk, duvar=duvar))
+
+    def satir(x, y, adet, renk):
+        bas = 3 * (gen * y + x)
+        beklenen[bas:bas + adet * 3] = renk * adet
+
+    for i, kimlik in enumerate(gecis):
+        x = 8 + i * 32
+        for y in range(16):
+            satir(x, y, 32, ODAK if kimlik == odak else BASLIK)
+        yazi(satir, x, 0, f' {kimlik:<2} ')
+
+    return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+
+def ekran_bekle(c, beklenen, asama, gen, yuk):
+    yol = c.w / 'dalga42-masaustu.ppm'
+
+    def olc():
+        cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=)[^\n]*', c.output()[len(c.expected):], re.I)
+        assert not cikis, cikis[0] if cikis else None
+        ekran_gen, ekran_yuk, piksel = screendump(c.q.f, yol, c.q.response)
+        assert ekran_gen >= gen and ekran_yuk >= yuk, (ekran_gen, ekran_yuk)
+        for y in range(yuk):
+            bas = y * gen * 3
+            sat = piksel[y * ekran_gen * 3:(y * ekran_gen + gen) * 3]
+            if sat != beklenen[bas:bas + gen * 3]:
+                x = next(i // 3 for i, (a, b) in enumerate(zip(sat, beklenen[bas:])) if a != b)
+                return x, y, sat[x * 3:x * 3 + 3].hex(), beklenen[bas + x * 3:bas + x * 3 + 3].hex()
+        return 'tamam'
+
+    bekle(f'Dalga 42 {asama} (x, y, ölçülen, beklenen)', olc,
+          lambda deger: deger == 'tamam', sure=15, surec=c.p)
+    return yol
+
+
+def odak_kos(c, ornek=None):
+    def gecersiz(cikti):
+        assert re.fullmatch(rb'\[masaustu\.elf pid=\d+ cikis=2\]\n', cikti), cikti
+
+    c.run('baslat masaustu terminal 17', gecersiz)
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 16')
+    pencereler = [(i, 64 + (i - 1) * 16, 64 + (i - 1) * 8) for i in range(1, 17)]
+    pencereler[1] = (2, 192, 128)
+    terminaller = {i: ['> '] for i in range(1, 17)}
+
+    def odakla(kimlik):
+        p = next(p for p in pencereler if p[0] == kimlik)
+        pencereler.remove(p)
+        pencereler.append(p)
+
+    ekran(c, pencereler, 16, (0, 0), terminaller, 'on altı terminal')
+    git(c, 75, 108)
+    dugme(c, True)
+    odakla(1)
+    ekran(c, pencereler, 1, (75, 108), terminaller, 'görünen kenara tıklama')
+    dugme(c, False)
+    tus_bekle(c, 'a', True)
+    tus_bekle(c, 'a', False)
+    terminaller[1] = ['> a']
+    ekran(c, pencereler, 1, (75, 108), terminaller, 'girdi yalnız birinci terminalde')
+    sira = [1, *range(16, 1, -1)]
+    tus_bekle(c, 'alt', True)
+    for kimlik in (16, 15):
+        tus_bekle(c, 'tab', True)
+        odakla(kimlik)
+        yol = ekran(c, pencereler, kimlik, (75, 108), terminaller, 'Alt+Tab', gecis=sira)
+        tus_bekle(c, 'tab', False)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_bekle(c, 'alt', False)
+    ekran(c, pencereler, 15, (75, 108), terminaller, 'Alt bırakılınca liste gizlenir')
+    tus_bekle(c, 'b', True)
+    tus_bekle(c, 'b', False)
+    terminaller[15] = ['> b']
+    ekran(c, pencereler, 15, (75, 108), terminaller, 'girdi yalnız yeni odakta')
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 16')
+    print('DALGA42 ODAK OK 16 terminal, kapasite reddi, tıklama, iki Alt+Tab ve bağımsız girdi')
+
+
+def ps2_bekle(c, sembol, olay):
+    halka = c.sayi(sembol)
+
+    def konum():
+        return struct.unpack('<QQ', c.mem(halka, 16))
+
+    _, ilk = konum()
+    olay()
+    bekle(sembol, konum, lambda k: k[0] == k[1] and k[1] != ilk,
+          sure=4, aralik=.002, surec=c.p)
+
+
+def dugme_bekle(c, bas):
+    ps2_bekle(c, 'ps2_irq_fare', lambda: dugme(c, bas))
+
+
+def tus_bekle(c, ad, bas):
+    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas))
+
+
+def pencere_islemleri(c, ornek=None):
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 2')
+    a, b = (1, 64, 64), (2, 192, 128)
+    ts = {1: ['> '], 2: ['> ']}
+    ekran(c, (a, b), 2, (0, 0), ts, 'pencere denetimleri')
+
+    def tasi(ilk, son, p, asama):
+        git(c, *ilk)
+        dugme_bekle(c, True)
+        git(c, *son)
+        dugme_bekle(c, False)
+        fare = (min(639, max(son[0], 0)), min(359, max(son[1], 0)))
+        ekran(c, (a, p), 2, fare, ts, asama)
+
+    tasi((192, 180), (160, 180), (2, 160, 128, 304, 160), 'sol kenar')
+    tasi((463, 200), (510, 200), (2, 160, 128, 351, 160), 'sağ kenar')
+    tasi((230, 128), (230, 90), (2, 160, 90, 351, 198), 'üst kenar')
+    tasi((250, 287), (250, 400), (2, 160, 90, 351, 270), 'alt kenar ekran sınırında')
+    dar = (2, 160, 90, 64, 48)
+    tasi((510, 359), (110, 64), dar, 'köşe asgari boyutta')
+    tasinan = (2, 0, 0, 64, 48)
+    tasi((168, 104), (0, 0), tasinan, 'dışarı sürüklenen pencerenin kırpılması')
+
+    def iki_tik(x, y):
+        git(c, x, y)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+
+    git(c, 12, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ilk_tik = c.tik()
+    bekle('Çift tıklama aralığı doldu', c.tik, lambda tik: tik >= ilk_tik + 40,
+          sure=5, surec=c.p)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a, tasinan), 2, (12, 12), ts, 'aralıklı iki tık büyütmez')
+    git(c, 18, 15)
+    iki_tik(18, 15)
+    yol = ekran(c, (a, (2, 0, 0, 640, 360)), 2, (18, 15), ts, 'çift tıkla büyütme')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    iki_tik(32, 12)
+    ekran(c, (a, tasinan), 2, (32, 12), ts, 'çift tıkla önceki geometri')
+    git(c, 30, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (30, 12), ts, 'küçültme ve odak devri')
+    git(c, 175, 376)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a, tasinan), 2, (175, 359), ts, 'görev çubuğundan geri açma')
+    git(c, 50, 12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (50, 12), ts, 'kapatma')
+    git(c, 175, 376)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    ekran(c, (a,), 1, (175, 359), ts, 'kapalı pencere geri gelmez')
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 2')
+    print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
+
+
+def cizim_kos(c, ornek=None):
+    from dalga33_pencere_kahin import fare_olayi
+
+    def gecersiz(cikti):
+        assert re.fullmatch(rb'\[masaustu\.elf pid=\d+ cikis=2\]\n', cikti), cikti
+
+    c.run('baslat masaustu terminal 9 --tam-ekran', gecersiz)
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 8 --tam-ekran')
+    gen, yuk = 1280, 776
+    pencereler = [(i, 64 + (i - 1) * 16, 64 + (i - 1) * 8) for i in range(1, 9)]
+    pencereler[1] = (2, 192, 128)
+    ts = {i: ['> '] for i in range(1, 9)}
+    ekran(c, pencereler, 8, (0, 0), ts, 'tam ekran sekiz terminal', gen=gen, yuk=yuk)
+    git(c, 220, 135)
+    dugme_bekle(c, True)
+    sureler, alanlar = [], []
+    for i in range(1, 13):
+        x = 220 + 12 * i
+        pencereler[-1] = (8, 176 + 12 * i, 120)
+        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True)
+        once = c.sayi('ksv_sunulan_piksel')
+        bas = perf_counter()
+        fare_olayi(c, 'rel', axis='x', value=12)
+        yol = ekran_bekle(c, beklenen, f'sürükleme karesi {i}', gen, yuk)
+        sureler.append((perf_counter() - bas) * 1000)
+        alan = c.sayi('ksv_sunulan_piksel') - once
+        assert alan == (272 + 12) * 160, ('eski ve yeni alan birleşimi', i, alan)
+        alanlar.append(alan)
+    dugme_bekle(c, False)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')
+    print(f'DALGA42 CIZIM OK {len(sureler)} kare, '
+          f'medyan={median(sureler):.1f} ms, en_uzun={max(sureler):.1f} ms, '
+          f'kare_basina={set(alanlar).pop()} piksel')
+
+
+def acilis_kos(c, ornek=None):
+    gen, yuk = 1280, 776
+    pencereler = ((1, 64, 64),)
+    ts = {1: ['> ']}
+    yol = ekran(c, pencereler, 1, (0, 0), ts, 'doğrudan masaüstü açılışı',
+                gen=gen, yuk=yuk, duvar=True)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_bekle(c, 'a', True)
+    tus_bekle(c, 'a', False)
+    ts[1] = ['> a']
+    with socket.socket(socket.AF_UNIX) as seri:
+        seri.connect(str(c.w / 'dalga12-uart.sock'))
+        seri.setblocking(False)
+
+        def oku(veri):
+            try:
+                veri.extend(seri.recv(65536))
+            except BlockingIOError:
+                pass
+            return bytes(veri)
+
+        def komut(satir, beklenen):
+            veri = bytearray()
+            metin = satir.encode()
+            for i, bayt in enumerate(metin, 1):
+                seri.sendall(bytes([bayt]))
+                bekle('Seri tuş yankısı', lambda: oku(veri),
+                      lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
+            seri.sendall(b'\r')
+            return bekle(f'Seri kabuk {satir}', lambda: oku(veri),
+                         lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
+                         sure=15, surec=c.p)
+
+        komut('echo seri-calisiyor', b'\nseri-calisiyor\n')
+        ekran(c, pencereler, 1, (0, 0), ts, 'seri kabuk masaüstünü çizmez',
+              gen=gen, yuk=yuk, duvar=True)
+        komut('masaustu kapat', b'cikis=0]\n')
+        komut('echo kabuk-geri', b'\nkabuk-geri\n')
+        komut('masaustu kapat', b'masaustu acik degil')
+        ekran_kabuk(c)
+        komut('masaustu ac', b'KABUK_HAZIR\n')
+        c.expected = c.output()
+        ekran(c, pencereler, 1, (0, 0), {1: ['> ']}, 'seri komutla yeniden açılış',
+              gen=gen, yuk=yuk, duvar=True)
+        ilk = len(c.output())
+        for harf in 'masaustu kapat\n':
+            ad = {' ': 'spc', '\n': 'ret'}.get(harf, harf)
+            tus_bekle(c, ad, True)
+            tus_bekle(c, ad, False)
+        bekle('Terminal komutuyla masaüstü çıkışı', lambda: c.output()[ilk:],
+              lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+              sure=15, surec=c.p)
+    c.expected = c.output()
+    print('DALGA42 ACILIS OK ESP açılışı, bağımsız seri kabuk, tam ekran kabuğa dönüş ve yeniden açılış')
+
+
+def ekran_kabuk(c):
+    metin = 'kabuk-geri'
+    gen, yuk = len(metin) * 8, 16
+    alan = [0x102040] * (gen * yuk)
+    font = font_yukle()
+    for i, ch in enumerate(metin):
+        glif_ciz(alan, gen, yuk, font, i * 8, 0, ord(ch), 0xffffff, 0x102040)
+    beklenen = b''.join(piksel.to_bytes(3, 'big') for piksel in alan)
+
+    def olc():
+        w, h, px = screendump(c.q.f, c.w / 'dalga42-kabuk.ppm', c.q.response)
+        for y in range(8, h - 16, 16):
+            satir = b''.join(px[(w * (y + r) + 8) * 3:(w * (y + r) + 8 + gen) * 3] for r in range(yuk))
+            if satir == beklenen:
+                return True
+        return False
+
+    bekle('Geri dönen GOP kabuğunda seri komutun PSF glifleri', olc, sure=15, surec=c.p)
+
+
+def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat, *, duvar=False, disk="--"):
+    alan = bytearray(KENAR * gen + CUBUK_ARKA * (gen * 23))
+    durum_x = gen - 368
+    ilk = 80 if duvar else 8
+    adim = min(128, ((durum_x - ilk) // n // 8) * 8)
+    dugme_gen = 112 if adim == 128 else adim - 8 if adim > 24 else adim
+
+    def satir(x, y, adet, renk):
+        bas = 3 * (gen * y + x)
+        alan[bas:bas + adet * 3] = renk * adet
+
+    if duvar:
+        for y in range(4, 24):
+            satir(8, y, 64, BASLIK)
+        yazi(satir, 8, 8, ' KEMGU')
+    for kimlik in range(1, n + 1):
+        x = ilk + adim * (kimlik - 1)
+        renk = ODAK if kimlik == odak else bytes.fromhex('29374a') if kimlik in kucuk else BASLIK
+        for y in range(4, 24):
+            satir(x, y, dugme_gen, renk)
+        yazi(satir, x, 8, f'Terminal {kimlik}' if dugme_gen >= 96 else f'{kimlik:02d}')
+    yazi(satir, durum_x, 8, f'Disk {disk}%')
+    yazi(satir, durum_x + 96, 8, f'Bellek {bellek}%')
+    yer = gen - 640
+    if ag:
+        for x, bas in ((509, 14), (513, 10), (517, 6)):
+            for y in range(bas, 18):
+                satir(yer + x, y, 3, bytes.fromhex('68ce96'))
+    else:
+        for i in range(9):
+            satir(yer + 511 + i, 8 + i, 1, bytes.fromhex('c58483'))
+            satir(yer + 519 - i, 8 + i, 1, bytes.fromhex('c58483'))
+    for x, adet, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
+        for y in range(bas, son):
+            satir(yer + x, y, adet, bytes.fromhex('e6eef5'))
+    yazi(satir, gen - 72, 8, saat)
+    return alan
+
+
+def cubuk_kos(c, ornek=None):
+    from program15_kahin import rtc_yolu
+
+    rtc = rtc_yolu(c.q)
+    yol = c.w / 'dalga42-cubuk.ppm'
+
+    def cubuk(gen, y, n, odak, *, kucuk=(), ag=True, eski=None):
+        def olc():
+            ekran_gen, ekran_yuk, px = screendump(c.q.f, yol, c.q.response)
+            assert ekran_gen >= gen and ekran_yuk >= y + 24
+            gorunen = b''.join(px[r * ekran_gen * 3:(r * ekran_gen + gen) * 3] for r in range(y, y + 24))
+            toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici') + 24, 4))
+            bellek = (toplam - c.bos_cerceve()) * 100 // toplam
+            d = c.q.call('qom-get', {'path': rtc, 'property': 'date'})
+            an = datetime(2000, 1, 1, d['tm_hour'], d['tm_min'], d['tm_sec'])
+            for fark in (0, -1, 1):
+                saat = (an + timedelta(seconds=fark)).strftime('%H:%M:%S')
+                if saat != eski and gorunen == cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat):
+                    return saat
+            return None
+
+        return bekle(f'Görev çubuğu {n} düğme, odak {odak}, ağ {ag}', olc, sure=15, surec=c.p)
+
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 16')
+    cubuk(640, 360, 16, 16)
+    for x, odak, kucuk in ((255, 15, (16,)), (255, 16, ()), (47, 3, ()), (47, 16, (3,)), (285, 16, (3,))):
+        git(c, x, 373)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        cubuk(640, 360, 16, odak, kucuk=kucuk)
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 16')
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 8 --tam-ekran')
+    saat = cubuk(1280, 776, 8, 8)
+    c.q.call('set_link', {'name': 'd42net', 'up': False})
+    saat = cubuk(1280, 776, 8, 8, ag=False, eski=saat)
+    c.q.call('set_link', {'name': 'd42net', 'up': True})
+    cubuk(1280, 776, 8, 8, eski=saat)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')
+    print('DALGA42 CUBUK OK 16 düğme, odak ve küçültme, RTC, ağ, disk ve çerçeve belleği')
+
+
+MENU_DOSYASI = b'ayarlar\nterminal\ndosyalar\nduzenle\ngoruntuleyici\nkapat\n'
+MENU_ADLARI = ('Ayarlar', 'Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Kapat')
+
+
+def menu_kos(c, ornek=None):
+    gen, yuk = 1280, 776
+    a, b = (1, 64, 64), (2, 80, 72)
+    fare = (40, 775)
+
+    def tus(ad, *degistiriciler):
+        for k in degistiriciler:
+            tus_bekle(c, k, True)
+        tus_bekle(c, ad, True)
+        tus_bekle(c, ad, False)
+        for k in reversed(degistiriciler):
+            tus_bekle(c, k, False)
+
+    def menu(pencereler, odak, secili, asama):
+        ts = {1: ['> '], 2: ['> ']}
+        beklenen = bytearray(kare(pencereler, odak, fare, ts, gen=gen, yuk=yuk, denetimler=True, duvar=True))
+
+        def satir(x, y, adet, renk):
+            bas = 3 * (gen * y + x)
+            beklenen[bas:bas + 3 * adet] = renk * adet
+
+        for i, ad in enumerate(MENU_ADLARI):
+            y0 = 672 + 16 * i
+            for y in range(y0, y0 + 16):
+                satir(8, y, 144, ODAK if i == secili else BASLIK)
+            yazi(satir, 8, y0, ' ' + ad)
+
+        return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+    ekran(c, (a,), 1, (0, 0), {1: ['> ']}, 'menü öncesi', gen=gen, yuk=yuk, duvar=True)
+    git(c, 40, 787)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    menu((a,), 1, 0, 'menü dosyası sırası')
+    tus('down')
+    yol = menu((a,), 1, 1, 'klavyeyle ikinci uygulama')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus('ret')
+    ekran(c, (a, b), 2, fare, {1: ['> '], 2: ['> ']}, 'menüden ikinci terminal', gen=gen, yuk=yuk, duvar=True)
+    tus('f1', 'alt')
+    menu((a, b), 2, 1, 'Alt+F1')
+    tus('esc')
+    ekran(c, (a, b), 2, fare, {1: ['> '], 2: ['> ']}, 'Esc yalnız menüyü kapatır', gen=gen, yuk=yuk, duvar=True)
+    tus('f1', 'alt')
+    tus('up')
+    tus('up')
+    menu((a, b), 2, 5, 'yukarıyla son öğeye sarma')
+    ilk = len(c.output())
+    tus('ret')
+    bekle('Kapat menü öğesi', lambda: c.output()[ilk:],
+          lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+          sure=15, surec=c.p)
+    c.expected = c.output()
+    print('DALGA42 MENU OK ESP sırası, fare, Alt+F1, oklar, Enter, Esc, ikinci terminal ve Kapat')
+
+
+def duvar_ornekleri():
+    rgb = tuple(tuple(bytes.fromhex(r) for r in satir.split()) for satir in (
+        '203e58 25495e 28546b 2a6077',
+        '284665 2f526c 356181 396986',
+        '37536e 3a607b 416b88 487598',
+    ))
+
+    def png_kisim(ad, veri):
+        return struct.pack('>I', len(veri)) + ad + veri + struct.pack('>I', zlib.crc32(ad + veri))
+
+    png = (b'\x89PNG\r\n\x1a\n' + png_kisim(b'IHDR', struct.pack('>IIBBBBB', 4, 3, 8, 2, 0, 0, 0))
+           + png_kisim(b'IDAT', zlib.compress(b''.join(b'\0' + b''.join(r) for r in rgb)))
+           + png_kisim(b'IEND', b''))
+
+    def jpeg_kisim(isaret, veri):
+        return bytes((255, isaret)) + struct.pack('>H', len(veri) + 2) + veri
+
+    # Sabit gri örnek: bir bileşen, DC ve AC sıfır, genlik 128.
+    huffman = b'\x00\x01' + bytes(16) + b'\x10\x01' + bytes(16)
+    jpeg = (b'\xff\xd8' + jpeg_kisim(0xdb, b'\0' + b'\1' * 64)
+            + jpeg_kisim(0xc0, bytes((8, 0, 1, 0, 1, 1, 1, 17, 0)))
+            + jpeg_kisim(0xc4, huffman) + jpeg_kisim(0xda, bytes((1, 1, 0, 0, 63, 0)))
+            + b'\x3f\xff\xd9')
+    bozuk = png[:-1] + bytes((png[-1] ^ 1,))
+    return (('PNG', png, rgb), ('JPEG', jpeg, ((b'\x80' * 3,),)), ('bozuk PNG', bozuk, None))
+
+
+def duvar_kos(c, bicim, resim, ornek=None):
+    gen, yuk = 1280, 776
+    a, b, t = (1, 64, 64), (2, 80, 72), (3, 96, 80)
+    ts = {1: ['> '], 2: ['Merhaba Dünya — ğüşıöç'], 3: ['> ']}
+    basliklar = {2: 'Görüntüleyici'}
+
+    def goruntu(ps, odak, fare, asama):
+        beklenen = kare(ps, odak, fare, ts, gen=gen, yuk=yuk, denetimler=True, duvar=True,
+                        resim=resim, basliklar=basliklar)
+        return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+    def tik():
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+
+    goruntu((a,), 1, (0, 0), f'{bicim} duvar ve kısayollar')
+    if bicim == 'PNG':
+        git(c, 44, 108)
+        tik()
+        goruntu((a,), 1, (44, 108), 'tek tık belgeyi açmaz')
+        once = c.tik()
+        bekle('Simge çift tıklama aralığı doldu', c.tik, lambda tik: tik >= once + 45,
+              sure=5, surec=c.p)
+        tik()
+        tik()
+        goruntu((a, b), 2, (44, 108), 'belge kısayolu')
+        git(c, 44, 34)
+        tik()
+        tik()
+        yol = goruntu((a, b, t), 3, (44, 34), 'uygulama kısayolu')
+        if ornek:
+            ornek.write_bytes(yol.read_bytes())
+    ilk = len(c.output())
+    tus_bekle(c, 'esc', True)
+    tus_bekle(c, 'esc', False)
+    bekle('Duvar kâhini masaüstü çıkışı', lambda: c.output()[ilk:],
+          lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+          sure=15, surec=c.p)
+    c.expected = c.output()
+    print(f'DALGA42 DUVAR OK {bicim}')
+
+
+def tus_vur(c, ad, *degistiriciler):
+    for k in degistiriciler:
+        tus_bekle(c, k, True)
+    tus_bekle(c, ad, True)
+    tus_bekle(c, ad, False)
+    for k in reversed(degistiriciler):
+        tus_bekle(c, k, False)
+
+
+def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1):
+    gen = len(metin) * 8
+    font = font_yukle()
+    pikseller = [arka] * (gen * 16)
+    for i, harf in enumerate(metin):
+        glif_ciz(pikseller, gen, 16, font, i * 8, 0, ord(harf), on, arka)
+    gen_ilk = gen
+    gen = gen * olcek
+    yuk = 16 * olcek
+    hedef = b''.join(pikseller[(j // olcek) * gen_ilk + i // olcek].to_bytes(3, 'big')
+                     for j in range(yuk) for i in range(gen))
+    yol = c.w / 'uygulama-hucre.ppm'
+
+    def olc():
+        ekran_gen, _, veri = screendump(c.q.f, yol, c.q.response)
+        for aday in range(y, y + satirlar * yuk, yuk):
+            olculen = b''.join(veri[(s * ekran_gen + x) * 3:(s * ekran_gen + x + gen) * 3]
+                               for s in range(aday, aday + yuk))
+            if olculen == hedef:
+                return aday
+        return None
+
+    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=15, surec=c.p)
+    return deger, yol
+
+
+def dosyalar_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    for k in ('yaz /ram/alpha.txt ornek', 'yaz /ram/beta.html sayfa', 'cd /ram'):
+        komut(c, k)
+    c.expected = c.output()
+    komut_satiri = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(komut_satiri)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+    uygulama_hucre(c, 88, 100, 'Diskler', arka=0x223249)
+    uygulama_hucre(c, 168, 100, '/ram', arka=0x223249)
+    uygulama_hucre(c, 88, 132, 'usb0p2', arka=0x223249, satirlar=5)
+    uygulama_hucre(c, 88, 132, 'nvme0p1', arka=0x223249, satirlar=5)
+    uygulama_hucre(c, 88, 132, 'sata0p1', arka=0x223249, satirlar=5)
+
+    def tikla(x, y):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        git(c, 600, 400)
+
+    uygulama_hucre(c, 168, 116, 'alpha.txt')
+    uygulama_hucre(c, 168, 132, 'beta.html')
+    tus_vur(c, 'f2')
+    _, yol = uygulama_hucre(c, 168, 116, '[F] alpha.t', arka=0x326fb2)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_vur(c, 'f2')
+    tikla(180, 124)
+    uygulama_hucre(c, 168, 116, 'alpha.txt', arka=0x326fb2)
+    tus_vur(c, 'f5')
+    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=0x223249)
+    c.input('kopya.txt')
+    uygulama_hucre(c, 168, 148, 'kopya.txt')
+    tikla(180, 156)
+    tus_vur(c, 'f6')
+    uygulama_hucre(c, 88, 212, 'Taşı hedefi: ', arka=0x223249)
+    c.input('tasinan.txt')
+    uygulama_hucre(c, 168, 148, 'tasinan.txt')
+    tikla(180, 156)
+    tus_vur(c, 'delete')
+    uygulama_hucre(c, 88, 212, 'Silinsin mi? E/H', arka=0x223249)
+    tus_vur(c, 'h')
+    uygulama_hucre(c, 168, 148, 'tasinan.txt', arka=0x326fb2)
+    tus_vur(c, 'delete')
+    tus_vur(c, 'e')
+    uygulama_hucre(c, 168, 148, '           ')
+    tikla(180, 140)
+    uygulama_hucre(c, 168, 132, 'beta.html', arka=0x326fb2)
+    git(c, 180, 140)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 600, 400)
+    uygulama_hucre(c, 104, 84, 'Görüntüleyici', arka=0x326fb2)
+    uygulamayi_kapat(c, konum, komut_satiri)
+    liste = komut(c, 'ls /ram')
+    assert b'alpha.txt' in liste and b'beta.html' in liste and b'tasinan.txt' not in liste, liste
+    c.expected = c.output()
+    print('DALGA42 DOSYALAR OK liste, simge, bölüm, kopyala, taşı, silme onayı ve dosya türü')
+
+
+def masa_belge_ornekleri():
+    return {'sayfa.html': '<p>Ağaç İş</p><p>İkinci satır</p>\n'.encode(),
+            'resim.png': duvar_ornekleri()[0][1], 'bozuk.png': duvar_ornekleri()[2][1]}
+
+
+def belgeler_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    kur = ['yaz /ram/bir.txt Bir', 'yaz /ram/iki.txt Iki']
+    kur.extend(f'kopyala /diskler/usb0p2/veri/{ad} /ram/{ad}' for ad in masa_belge_ornekleri())
+    for k in (*kur, 'cd /ram'):
+        komut(c, k)
+    c.expected = c.output()
+    komut_satiri = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(komut_satiri)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+
+    def ac(y, ad):
+        uygulama_hucre(c, 168, y, ad)
+        git(c, 180, y + 8)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    def tasi(x, y, sx, sy):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        git(c, sx, sy)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    ac(116, 'bir.txt')
+    uygulama_hucre(c, 104, 84, 'Düzenle', arka=0x326fb2)
+    tasi(145, 90, 420, 90)
+    uygulama_hucre(c, 379, 84, 'Düzenle', arka=0x326fb2)
+    ac(132, 'iki.txt')
+    uygulama_hucre(c, 120, 92, 'Düzenle', arka=0x326fb2)
+    tasi(145, 98, 650, 250)
+    uygulama_hucre(c, 625, 244, 'Düzenle', arka=0x326fb2)
+    tus_vur(c, 'end')
+    tus_vur(c, 'x')
+    tus_vur(c, 'end')
+    uygulama_hucre(c, 625, 268, 'Ikix')
+    tus_vur(c, 's', 'ctrl')
+    uygulama_hucre(c, 625, 380, 'Kaydedildi', arka=0x223249)
+
+    git(c, 425, 90)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'end')
+    tus_vur(c, 'y')
+    uygulama_hucre(c, 379, 108, 'Biry')
+    tus_vur(c, 'ret')
+    tus_vur(c, 'z')
+    uygulama_hucre(c, 379, 124, 'z')
+    tus_vur(c, 's', 'ctrl')
+    _, yol = uygulama_hucre(c, 379, 220, 'Kaydedildi', arka=0x223249)
+    uygulama_hucre(c, 625, 268, 'Ikix')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+
+    ac(148, 'sayfa.html')
+    uygulama_hucre(c, 136, 124, 'Ağaç İş')
+    uygulama_hucre(c, 136, 140, 'İkinci satır')
+    # Üç belge, dosya yöneticisinin giriş sütununun önünü kapatır.
+    tasi(145, 106, 745, 400)
+    ac(164, 'resim.png')
+    _, _, rgb = duvar_ornekleri()[0]
+
+    def resim():
+        gen, _, veri = screendump(c.q.f, c.w / 'pencerede-resim.ppm', c.q.response)
+        for y in range(120):
+            beklenen = b''.join(rgb[y * 3 // 120][x * 4 // 256] for x in range(256))
+            bas = ((132 + y) * gen + 152) * 3
+            if veri[bas:bas + 256 * 3] != beklenen:
+                return False
+        return True
+
+    bekle('Penceredeki PNG renkleri', resim, sure=15, surec=c.p)
+    tasi(160, 114, 760, 532)
+    ac(180, 'bozuk.png')
+    uygulama_hucre(c, 168, 140, 'Resim açılamadı')
+    uygulamayi_kapat(c, konum, komut_satiri)
+    assert b'Biry\nz\n' in komut(c, 'cat /ram/bir.txt')
+    assert b'Ikix\n' in komut(c, 'cat /ram/iki.txt')
+    c.expected = c.output()
+    print('DALGA42 BELGELER OK iki düzenleyici, kayıt, HTML, PNG ve bozuk resim')
+
+
+def pano_kos(c, ornek=None):
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    uygulama_hucre(c, 72, 92, '> ')
+    c.input('echo Pano')
+    uygulama_hucre(c, 72, 108, 'Pano')
+    git(c, 74, 116)
+    dugme_bekle(c, True)
+    git(c, 75, 116)
+    git(c, 98, 116)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    uygulama_hucre(c, 72, 108, 'Pano', on=0x17283b, arka=0xe6eef5)
+    tus_vur(c, 'c', 'ctrl')
+
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+    git(c, 130, 83)
+    dugme_bekle(c, True)
+    git(c, 450, 83)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'v', 'ctrl')
+    uygulama_hucre(c, 408, 100, 'Pano')
+    tus_vur(c, 'end')
+    tus_vur(c, 's')
+    uygulama_hucre(c, 408, 100, 'Panos')
+    tus_vur(c, 'home', 'shift')
+    tus_vur(c, 'c', 'ctrl')
+
+    git(c, 90, 73)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'v', 'ctrl')
+    _, yol = uygulama_hucre(c, 72, 124, '> Panos')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_vur(c, 'c', 'ctrl')
+    uygulama_hucre(c, 72, 124, '^C')
+    c.input('yardim')
+    uygulama_hucre(c, 72, 140, 'Pano: Ctrl+C ve Ctrl+V', satirlar=5)
+    uygulamayi_kapat(c, konum, komut)
+    print('DALGA42 PANO OK terminalden düzenleyiciye, değiştirilmiş metin geri, seçimsiz Ctrl+C')
+
+
+def surukle_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    for satir in ('yaz /ram/ilk.txt Birinci', 'yaz /ram/ikinci.txt Ikinci', 'cd /ram'):
+        komut(c, satir)
+    c.expected = c.output()
+    masa = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(masa)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    for _ in range(2):
+        tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+
+    def surukle(x, y, sx, sy):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        git(c, x + 1, y)
+        git(c, sx, sy)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    surukle(135, 82, 455, 82)
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'up')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 104, 84, 'Dosyalar', arka=0x326fb2)
+    uygulama_hucre(c, 184, 124, 'ilk.txt')
+    uygulama_hucre(c, 184, 140, 'ikinci.txt')
+    surukle(190, 132, 76, 124)
+    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, 408, 212, 'İsimsiz', arka=0x223249)
+    once = c.tik()
+    bekle('Dosya çift tıklama aralığı doldu', c.tik,
+          lambda tik: tik >= once + 45, sure=5, surec=c.p)
+
+    surukle(190, 132, 425, 116)
+    uygulama_hucre(c, 408, 100, 'B', arka=0x326fb2)
+    uygulama_hucre(c, 416, 100, 'irinci')
+    _, yol = uygulama_hucre(c, 408, 212, '/ram/ilk.txt', arka=0x223249)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+
+    tus_vur(c, 'end')
+    tus_vur(c, 'x')
+    uygulama_hucre(c, 408, 100, 'Birincix')
+    surukle(190, 148, 425, 116)
+    uygulama_hucre(c, 408, 212, 'Önce belgeyi kaydedin', arka=0x223249)
+    uygulama_hucre(c, 408, 100, 'Birincix')
+    uygulamayi_kapat(c, konum, masa)
+    c.expected = c.output()
+    print('DALGA42 SÜRÜKLE OK belge açıldı, terminale ve değişmiş belgeye bırakma dosyayı değiştirmedi')
+
+
+def seri_komut(c, seri, satir, beklenen, sure=15):
+    seri.setblocking(False)
+    veri = bytearray()
+    metin = satir.encode()
+
+    def oku():
+        try:
+            veri.extend(seri.recv(65536))
+        except BlockingIOError:
+            pass
+        return bytes(veri)
+
+    for i, bayt in enumerate(metin, 1):
+        seri.sendall(bytes([bayt]))
+        bekle('Seri tuş yankısı', oku, lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
+    seri.sendall(b'\r')
+    return bekle(f'Seri kabuk {satir}', oku, lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
+                 sure=sure, surec=c.p)
+
+
+def bildirim_goster(c, metin, ornek=None):
+    _, yol = uygulama_hucre(c, 1032, 744, metin, arka=0x223249)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+
+
+def bildirim_kos(w, derleyici, masaustu, ornek):
+    from contextlib import ExitStack
+    import shutil
+    import sys
+
+    from surec_kahin import SurecConsole
+
+    sys.path.insert(0, 'tests/drivers/ag')
+    from dalga37_openssh_qemu import indirme_sunuculari
+    from dalga39_https_qemu import DUZ
+
+    indir = w / 'indir.elf'
+    derle(derleyici, 'test/kullanici/indir.kem', indir)
+    with ExitStack() as yigin:
+        web, kok, fwd = indirme_sunuculari(w, yigin)
+        usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()}, guven_pem=kok, masaustu=masaustu)
+        ag = ('-netdev', f'user,id=n0,restrict=on{fwd}', '-device', 'e1000,netdev=n0')
+        ek = w / 'bildirim-usb.img'
+        shutil.copyfile(w / 'surec.fat', ek)
+        with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800), ag_aygitlari=ag,
+                  seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
+            c = SurecConsole(w, q, p, dosya)
+            uygulama_hucre(c, 72, 92, '> ')
+            with socket.socket(socket.AF_UNIX) as seri:
+                seri.connect(str(w / 'dalga12-uart.sock'))
+                seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
+                seri_komut(c, seri, 'ag dns tcp 10.0.2.100', b'DNS TCP 10.0.2.100\n')
+                c.input('indir http://dalga39.test/duz /ram/yok.txt')
+                y, _ = uygulama_hucre(c, 72, 108, 'indir hata ', satirlar=6)
+                uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
+                uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                c.input('indir https://dalga39.test/duz /ram/indir.txt')
+                bildirim_goster(c, 'İndirme tamamlandı', ornek)
+                assert [s[0] for s in web.satirlar] == ['/duz'], web.satirlar
+                assert DUZ in seri_komut(c, seri,'cat /ram/indir.txt', DUZ)
+
+                q.call('blockdev-add', {'driver': 'raw', 'node-name': 'd42bild', 'read-only': True,
+                                        'file': {'driver': 'file', 'filename': str(ek)}})
+                q.call('device_add', {'driver': 'usb-storage', 'id': 'bildirim-usb', 'bus': 'x.0',
+                                      'port': '4', 'drive': 'd42bild'})
+                bildirim_goster(c, 'USB takıldı')
+                q.call('device_del', {'id': 'bildirim-usb'})
+                uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
+            c.expected = c.output()
+            c.shutdown()
+    print('DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
+
+
+def erisim_kos(c, ornek=None):
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    for _ in range(4):
+        tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
+    tus_vur(c, 'f2')
+    uygulama_hucre(c, 88, 100, 'Yazı 2x  F2', olcek=2)
+    tus_vur(c, 'f3')
+    uygulama_hucre(c, 88, 132, 'Karşıt tema F3', on=0xffffff, arka=0, olcek=2)
+    uygulama_hucre(c, 1000, 500, '        ', arka=0)
+
+    def tikla(x, y):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    tikla(72, 75)
+    tus_vur(c, 'f3')
+    c.input('echo Ok')
+    _, yol = uygulama_hucre(c, 72, 124, 'Ok', on=0xffffff, arka=0, olcek=2)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tikla(342, 119)
+    tus_vur(c, 'f3')
+    uygulama_hucre(c, 88, 132, 'Normal tema F3', olcek=2)
+    tus_vur(c, 'f2')
+    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
+    uygulama_hucre(c, 1000, 512, '        ', arka=0x103345)
+    uygulamayi_kapat(c, konum, komut)
+    print('DALGA42 ERİŞİM OK 1x, 2x, karşıt tema, terminal girdisi ve geri dönüş')
+
+
+def dose_kos(c, ornek=None):
+    komut = 'baslat masaustu terminal 2'
+    konum = len(c.output())
+    c.input(komut)
+    a,b = (1,64,64),(2,192,128)
+    ts = {1:['> '],2:['> ']}
+    ekran(c,(a,b),2,(0,0),ts,'döşeme öncesi')
+    tus_vur(c,'left')
+    ekran(c,(a,b),2,(0,0),ts,'Super olmadan pencere yerinde')
+    tus_vur(c,'left','meta_l')
+    sol=(2,0,0,320,YUK)
+    ekran(c,(a,sol),2,(0,0),ts,'sol yarım ekran')
+    tus_vur(c,'right','meta_l')
+    sag=(2,320,0,320,YUK)
+    yol=ekran(c,(a,sag),2,(0,0),ts,'sağ yarım ekran')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c,konum,komut)
+    print('DALGA42 DÖŞEME OK Super ile sol ve sağ yarım ekran')
+
+
+def takvim_kos(c, ornek=None):
+    from calendar import Calendar
+    from dalga12_kahin import RTC
+
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'takvim öncesi',gen=1280,yuk=776,duvar=True)
+    git(c,1220,785)
+    dugme_bekle(c,True)
+    dugme_bekle(c,False)
+    uygulama_hucre(c,1008,620,f'{RTC.year:04}-{RTC.month:02}')
+    uygulama_hucre(c,1008,636,' Pzt Sal Çar Per Cum Cmt Paz')
+    for row, days in enumerate(Calendar().monthdayscalendar(RTC.year,RTC.month),2):
+        yazi = ''.join('    ' if d==0 else f'[{d:02}]' if d==RTC.day else f' {d:02} ' for d in days)
+        _, yol = uygulama_hucre(c,1008,620+row*16,yazi)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    dugme_bekle(c,True)
+    dugme_bekle(c,False)
+    git(c,1210,580)
+    ekran(c,((1,64,64),),1,(1210,580),{1:['> ']},'ikinci tıklama takvimi kapatır',gen=1280,yuk=776,duvar=True)
+    uygulamayi_kapat(c,konum,komut)
+    print('DALGA42 TAKVİM OK RTC tarihi, hafta sütunları, gün işareti ve kapatma')
+
+
+def programlar_kos(c, ornek=None):
+    satir = 'baslat masaustu oturum'
+    bas = len(c.output())
+    c.input(satir)
+    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'uygulama menüsü öncesi',gen=1280,yuk=776,duvar=True)
+
+    def menuden(indis):
+        tus_vur(c,'f1','alt')
+        for _ in range(indis):
+            tus_vur(c,'down')
+        tus_vur(c,'ret')
+
+    menuden(5)
+    uygulama_hucre(c,88,100,'+ - * / ve parantez')
+    for tus, mod in (('2',()),('minus',()),('3',()),('4',('shift',)),('4',())):
+        tus_vur(c,tus,*mod)
+    tus_vur(c,'ret')
+    uygulama_hucre(c,88,116,'> 2*3+4')
+    uygulama_hucre(c,88,132,'= 10')
+    tus_vur(c, '7')
+    tus_vur(c, '7', 'shift')
+    tus_vur(c, '0')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c,88,164,'sifira bolme')
+
+    menuden(1)
+    toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici')+24,4))
+    bellek = 100*(toplam-c.bos_cerceve())//toplam
+    uygulama_hucre(c,104,124,f'Bellek {bellek}%')
+    uygulama_hucre(c,104,140,'PID   Durum Dilim  Surec')
+    uygulama_hucre(c,256,156,'masaustu.elf')
+    font = font_yukle()
+    gen, yuk = 64,16
+    cpu = set()
+    for deger in range(101):
+        buf = [0x17283b]*(gen*yuk)
+        for i, harf in enumerate(f'CPU {deger}%'):
+            glif_ciz(buf,gen,yuk,font,i*8,0,ord(harf),0xe6eef5,0x17283b)
+        cpu.add(b''.join(b.to_bytes(3,'big') for b in buf))
+    yol = c.w/'masa-izleyici.ppm'
+
+    def oku():
+        g, _, piksel = screendump(c.q.f,yol,c.q.response)
+        return b''.join(piksel[3*(g*y+104):3*(g*y+104+gen)] for y in range(108,124))
+
+    bekle('İzleyici CPU yüzdesi',oku,lambda g:g in cpu,sure=15,surec=c.p)
+    tus_vur(c,'z')
+    _, yol = uygulama_hucre(c,256,156,'masaustu.elf')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c,bas,satir)
+    print('DALGA42 UYGULAMALAR OK işlem önceliği, sıfıra bölme, CPU, çerçeve belleği ve süreç listesi')
+
+
+def main():
+    from surec_kahin import SurecConsole
+
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('calisma', type=Path)
+    p.add_argument('derleyici')
+    p.add_argument('--ornek', type=Path)
+    p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
+    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
+                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
+    senaryolar['pano'] = pano_kos
+    senaryolar['surukle'] = surukle_kos
+    senaryolar['erisim'] = erisim_kos
+    senaryolar['uygulamalar'] = programlar_kos
+    senaryolar['takvim'] = takvim_kos
+    senaryolar['dose'] = dose_kos
+    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
+    a = p.parse_args()
+    w = a.calisma.resolve()
+    elf = w / 'masaustu.elf'
+    derle(a.derleyici, a.kaynak, elf)
+    masaustu = elf.read_bytes()
+    if a.senaryo == 'bildirim':
+        bildirim_kos(w, a.derleyici, masaustu, a.ornek)
+        return
+    if a.senaryo == 'duvar':
+        for bicim, ham, resim in duvar_ornekleri():
+            usb, nvme, sata = imajlar(w, {}, masaustu=masaustu, duvar=ham)
+            with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
+                      ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+                c = SurecConsole(w, q, proc, seri)
+                duvar_kos(c, bicim, resim, a.ornek)
+                c.shutdown()
+        return
+    acilis = a.senaryo in ('acilis', 'menu')
+    usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
+                               masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
+                               dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
+    coz = (1280, 800) if a.senaryo in ('uygulamalar', 'takvim', 'erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    ag = ('-nic', 'none')
+    if a.senaryo == 'cubuk':
+        ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
+    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=ag,
+              seri_baglanti=a.senaryo == 'acilis') as (q, proc, seri):
+        c = SurecConsole(w, q, proc, seri)
+        senaryolar[a.senaryo](c, a.ornek)
+        c.shutdown()
+
+
+if __name__ == '__main__':
+    main()

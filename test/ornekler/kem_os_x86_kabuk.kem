@@ -98,10 +98,22 @@ işlev bm_esit(a: metin, b: metin) -> mantıksal {
 sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
+küresel değişken ks_masa_pid: tam64 = 0;
+küresel değişken ks_masa_kapat: mantıksal = yanlış;
+küresel değişken ks_masa_usb: tam64 = 0;
+küresel değişken ks_masa_guncel: tam64 = 0;
+// Yerel ekran ve HID, seri kabuğun beklediği ön plan işinden bağımsızdır.
+çıplak işlev ks_grafik_pid() -> tam64 {
+    eğer ks_masa_pid!=0 { ver ks_masa_pid; }
+    ver kxs_on_pid;
+}
+çıplak işlev ks_masa_acik() -> mantıksal { ver ks_masa_pid!=0; }
+
 işlev ke_ciz(ke: &değişken KabukEkran) {
     eğer değil ke.var { ver; }
     değişken once: tam64 = ke.k.gecmis_toplam;
     ekran_ayna_bosalt(&değişken ke.k,KE_ON);
+    eğer ks_masa_acik() { ver; }
     eğer ke.geriye==0 { ekran_konsol_ciz(ke.e,ke.f,&değişken ke.k,8,8); ver; }
     ke.geriye=ke.geriye+((ke.k.gecmis_toplam-once) olarak tam32);
     eğer ke.geriye>ke.k.gecmis_boy { ke.geriye=ke.k.gecmis_boy; }
@@ -118,7 +130,7 @@ işlev ke_ciz(ke: &değişken KabukEkran) {
 }
 // Girdi yalnız ekrana çizilir: seri ve konsol geçmişi Enter'a kadar değişmez.
 işlev ke_girdi(ke: &değişken KabukEkran, satir: SatirDuzenleyici) {
-    eğer değil ke.var veya ke.geriye!=0 { ver; }
+    eğer değil ke.var veya ke.geriye!=0 veya ks_masa_acik() { ver; }
     değişken kodlar: Dizi<tam32> = satir.kodlar;
     değişken imlec: tam32 = satir.imlec;
     eğer satir_ariyor(satir) { kodlar=satir_arama_ekrani(satir); imlec=dizi_boyut(kodlar); }
@@ -171,6 +183,7 @@ işlev ke_dispi_kip(gen: tam32,yuk: tam32) -> sonuç<Ekran,metin> {
     } }
 }
 işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -> sonuç<mantıksal,metin> {
+    eğer ks_masa_acik() { ver hata("masaustu etkinken ekran kipi degismez"); }
     eğer değil ke.var { ver hata("ekran yok"); }
     eğer metin_uzunluk(kip)==0 {
         ekran_cift_yaz(metin_birlestir("EKRAN ",ke_cozunurluk(ke.e.gen,ke.e.yuk)));
@@ -1621,7 +1634,7 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 kxs_oncelik_kur(yuva,agirlik);
                 değişken yeni: KsvBaglam = dizi_al(p.baglamlar,i);
                 yeni.disk=b.disk; yeni.ortam=ortam; yeni.x=b.x; yeni.h=b.h; yeni.tr=b.tr;
-                yeni.olay_konum=dizi_boyut(yeni.olaylar); yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
+                yeni.olay_konum=0; yeni.olay_adet=0; yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
                 yeni.degisti=yanlış;
                 yeni.sinyal.bekleyen=0; yeni.sinyal.etkin=yanlış; yeni.sinyal.donuyor=yanlış;
                 dizi_yaz(yeni.sinyal.isleyiciler,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
@@ -1663,7 +1676,7 @@ işlev ks_durum_adi(durum: tam64) -> metin {
         eğer (b.olay_maskesi&1) != 0 {
             eğer b.klavye_indeksi < 0 { hazir=ps2_halka_var(ps2_irq_klavye); }
             değilse { hazir=bh_durum(0) != 1; }
-            hazir=hazir veya kt_hazir() veya b.olay_konum < dizi_boyut(b.olaylar);
+            hazir=hazir veya kt_hazir() veya b.olay_adet>0;
         }
         eğer (b.olay_maskesi&2) != 0 {
             hazir=hazir veya ps2_kesme_fare_var() veya (bh_fare() >= 0 ve bh_durum(1) != 1);
@@ -1731,14 +1744,22 @@ işlev ks_kapanis(p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     }
     ver tamam(doğru);
 }
+işlev kd_usb_say(x: &XhciDurum) -> tam32 {
+    değişken n: tam32=0;
+    için a: x.aygitlar { eğer a.yuva!=0 { n=n+1; } }
+    ver n;
+}
 işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64) -> sonuç<mantıksal,metin> {
     değişken once: tam32=kd_bagli_say(d);
+    değişken usb: tam32=kd_usb_say(x);
     eşleş kd_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);
     eğer kd_bagli_say(d)!=once { kd_bag_degisti(); }
     eşleş olay { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
-    ag_ecm_sec(x,xb); ver kd_hub_diskleri(d,x,xb);
+    ag_ecm_sec(x,xb);
+    eğer kd_usb_say(x)>usb { güvensiz { ks_masa_usb=(ks_masa_usb+1)&65535; } }
+    ver kd_hub_diskleri(d,x,xb);
 }
 // Bekleyen sistem çağrısı sonuçlandırılmadan AP'nin süreç durumu askıya alınmaz.
 işlev ks_duraklat_dene(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal) -> mantıksal {
@@ -1876,7 +1897,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                 b.klavye_indeksi=kl_indeks();
                 // İlk kullanıcı dilimini hemen başlat. Süren veya girdi bekleyen
                 // süreçler sonraki planlama adımında klavyeyi devralır.
-                eğer b.dilim_calisti ve kxs_on_pid == ks_pid(y) {
+                eğer b.dilim_calisti ve ks_grafik_pid() == ks_pid(y) {
                     b.x=*x; b.h=*h; b.tr=*tr;
                     değişken girdi: tam64 = ksv_tus_doldur(&değişken b);
                     *x=b.x; *h=b.h; *tr=b.tr;
@@ -5821,9 +5842,8 @@ işlev kb_oku_tus(b: &değişken KsvBaglam) -> sonuç<metin,metin> {
         değişken r: tam64=ksv_tus_doldur(b);
         eğer r==2 { ver hata("oku iptal"); }
         eğer r<0 { ver hata("oku klavye"); }
-        iken b.olay_konum<dizi_boyut(b.olaylar) {
-            değişken ham: TusHamOlay=dizi_al(b.olaylar,b.olay_konum);
-            b.olay_konum=b.olay_konum+1;
+        iken b.olay_adet>0 {
+            değişken ham: TusHamOlay=ksv_tus_cikar(b);
             eşleş satir_olay(&değişken satir,kt_satir(ham)) {
                 hiç => { } değer(s) => { ver tamam(s); }
             }
@@ -5838,7 +5858,9 @@ işlev kb_oku_klavye(p: &değişken KsKabukSureci,x: &değişken XhciDurum,xb: t
     değişken b: KsvBaglam=dizi_al(p.baglamlar,0);
     güvensiz { b.x=*x; b.h=*h; b.tr=*tr; }
     b.xb=xb; b.klavye_indeksi=indeks; b.ilk_tus=doğru;
-    b.olaylar=[]; b.olay_konum=0; b.hid_tampon=hid_ham_tampon();
+    değişken olaylar: Dizi<TusHamOlay> = dizi_olustur(KSV_TUS_KAPASITE);
+    b.olaylar=olaylar;
+    b.olay_konum=0; b.olay_adet=0; b.hid_tampon=hid_ham_tampon();
     değişken r: sonuç<metin,metin> = kb_oku_tus(&değişken b);
     güvensiz { *x=b.x; *h=b.h; *tr=b.tr; }
     ver r;
@@ -7762,6 +7784,7 @@ işlev kd_guncel_uygula(d: &değişken KabukDisk,y: KabukYol,indeks: tam32,p: Di
                     değişken r: sonuç<mantıksal,metin> = kd_guncel_yaz(&değişken a,p,imaj,bildirim.surum);
                     dizi_yaz(d.aygitlar,indeks,a);
                     eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{
+                        güvensiz { ks_masa_guncel=(ks_masa_guncel+1)&65535; }
                         ekran_cift_yaz(kd_tamsayi("GUNCELLE B HAZIR",bildirim.surum));ver tamam(v);
                     } }
                 } }
@@ -9222,7 +9245,7 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ks_bekle(p,p.beklenen,x,h,tr);
         eğer izli { kd_iz_yaz(); }
         p.beklenen=-1;
-        güvensiz { kxs_on_pid=0; }
+        güvensiz { kxs_on_pid=ks_masa_pid; }
         ksv_kabugu_ciz();
     }
     eğer p.tuzak_kesildi {
@@ -9581,6 +9604,7 @@ işlev kd_ayar_komut(d: &değişken KabukDisk,arg: metin,ke: &değişken KabukEk
 }
 
 işlev ke_ayar_panel(ke: &KabukEkran,satirlar: Dizi<metin>) {
+    eğer ks_masa_acik() { ver; }
     değişken x: tam32=48; değişken y: tam32=32; değişken gen: tam32=544;
     değişken h: tam32=ke.f.yukseklik;
     değişken boy: tam32=(dizi_boyut(satirlar)+5)*h;
@@ -9599,6 +9623,7 @@ işlev ke_ayar_panel(ke: &KabukEkran,satirlar: Dizi<metin>) {
 }
 
 işlev ke_ayar_girdi(ke: &KabukEkran,satir: SatirDuzenleyici,adet: tam32) {
+    eğer ks_masa_acik() { ver; }
     değişken gen: tam32=528/ke.f.genislik;
     değişken y: tam32=32+(adet+4)*ke.f.yukseklik;
     eğer değil ke.var veya ke.e.gen<592 veya y+ke.f.yukseklik>ke.e.yuk { ver; }
@@ -9611,6 +9636,34 @@ işlev ke_ayar_girdi(ke: &KabukEkran,satir: SatirDuzenleyici,adet: tam32) {
         ekran_kod(ke.e,ke.f,56+i*ke.f.genislik,y,kod,on,arka);
         i=i+1;
     }
+}
+
+işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: &KabukEkran,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<tam64,metin> {
+    // C42-001: C derleyicisi tamam(-1) içindeki eksi sabitini tam32 sayar.
+    değişken yok: tam64=-1;
+    eğer değil uefi_mi() veya değil ke.var veya d.uid<0 { ver tamam(yok); }
+    // Açılış uygulaması yalnız önyükleme bölümündeki sistem yolundan başlatılır.
+    eşleş kd_adaylar(d,"/KEMGU") {
+        hata(e)=>{ ver tamam(yok); }
+        tamam(girdiler)=>{
+            için g: girdiler {
+                eğer değil g.dizin_mi ve yol_bilesen_esit(g.ad,"MASAUSTU.ELF") {
+                    değişken arg: Dizi<metin> = ["/KEMGU/MASAUSTU.ELF","oturum"];
+                    eşleş ks_argv_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,yanlış,100) {
+                        hata(e)=>{ ver hata(e); }
+                        tamam(v)=>{
+                            değişken yuva: tam64=p.beklenen;
+                            p.beklenen=-1;
+                            güvensiz { ks_masa_pid=ks_pid(yuva); ks_masa_kapat=yanlış; }
+                            ver tamam(yuva);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ver tamam(yok);
 }
 
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
@@ -9662,7 +9715,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
             }
             dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,kilitler:dosya_kilitleri,
-                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:[],olay_konum:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
+                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:dizi_olustur(KSV_TUS_KAPASITE),olay_konum:0,olay_adet:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
         }
         dizi_ekle(p.adlar,""); dizi_ekle(p.isler,0); dizi_ekle(p.duraklar,0); y=y+1;
     }
@@ -9702,6 +9755,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
+    değişken masa_yuva: tam64=-1;
+    eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+        hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
+    }
     iken doğru {
         ag_al();
         xa_arka_adim(&değişken d.ayna);
@@ -9714,66 +9771,81 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         eğer indeks != kl_indeks() {
             indeks=kl_indeks(); kl_aygit_degisti(&değişken h,&değişken tr);
         }
-        eğer indeks >= 0 {
-            eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
-            bh_olaylar();
-            iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
-                kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
-                değişken kos: mantıksal = yanlış;
-                eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
-                ke_arka_girdi(ke,satir,&değişken im);
-                kabuk_usb_fare(ke,satir,&değişken im,x,xb);
-                eğer değil kos { güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } } }
-                ag_al(); bh_olaylar();
+        eğer masa_yuva>=0 {
+            eğer ks_bitti(ks_durum(masa_yuva)) {
+                ks_bekle(&değişken p,masa_yuva,x,&değişken h,&değişken tr);
+                masa_yuva=-1;
+                güvensiz { ks_masa_pid=0; ks_masa_kapat=yanlış; kxs_on_pid=0; }
+                ksv_kabugu_ciz();
+                ke_kabuk_hazir(ke,d,&değişken p,satir);
+            } değilse {
+                eğer değil ks_adim(&değişken p,x,&değişken h,&değişken tr) ve kis_rx_hazir()==0 { ks_hlt(); }
             }
-        } değilse eğer ps2_kesme_etkin() {
-            bh_olaylar();
-            iken ks_etkin_mi() ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
-                kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
-                değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
-                ke_arka_girdi(ke,satir,&değişken im);
-                kabuk_usb_fare(ke,satir,&değişken im,x,xb);
-                eğer değil kos { ks_hlt(); }
-            }
-            eğer değil ks_etkin_mi() {
-                iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+        } değilse {
+            eğer indeks >= 0 {
+                eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
+                bh_olaylar();
+                iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
                     kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
-                    ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                    değişken kos: mantıksal = yanlış;
+                    eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
+                    ke_arka_girdi(ke,satir,&değişken im);
+                    kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                    eğer değil kos { güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } } }
+                    ag_al(); bh_olaylar();
+                }
+            } değilse eğer ps2_kesme_etkin() {
+                bh_olaylar();
+                iken ks_etkin_mi() ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                    kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
+                    değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
+                    ke_arka_girdi(ke,satir,&değişken im);
+                    kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                    eğer değil kos { ks_hlt(); }
+                }
+                eğer değil ks_etkin_mi() {
+                    iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                        kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
+                        ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
+                    }
                 }
             }
+            kabuk_fare(ke,&değişken fd,&değişken im);
+            kabuk_usb_fare(ke,satir,&değişken im,x,xb);
         }
-        kabuk_fare(ke,&değişken fd,&değişken im);
-        kabuk_usb_fare(ke,satir,&değişken im,x,xb);
         değişken k1: tam64 = ps2_kesme_kayip(yanlış);değişken k12: tam64 = ps2_kesme_kayip(doğru);değişken kh: tam64 = ps2_kesme_hata_oku();
         eğer k1 != kayip1 veya k12 != kayip12 veya kh != irqhata {
             kap_dok("PS2_KAYIP",k1,k12,kh);kayip1=k1;kayip12=k12;irqhata=kh;
         }
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
-        eğer indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
+        eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
             iken yoklanan < 0 ve kis_rx_hazir()==0 ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) { yoklanan=ps2_bekle(); }
         }
         değişken olay_sayisi: tam32 = 0;
-        değişken adet: tam32 = 0;
-        değişken eski_led: tam32 = klavye_led(&değişken tr,indeks >= 0);
-        eğer indeks < 0 {
-            değişken b: tam32 = -1;
-            eğer ps2_kesme_etkin() { b=ps2_kesme_klavye_oku(); } değilse { b=yoklanan; }
-            eğer b >= 0 { eşleş klavye_ham_bayt(&değişken tr,b) { hiç => { } değer(o) => { dizi_yaz(hid_tampon,0,o); adet=1; } } }
-        } değilse {
-            eğer bh_durum(0) == 2 {
-                adet=ksv_hid_oku(&değişken h,&değişken tr,hid_tampon);
-                eğer adet < 0 { ver hata("hid klavye rapor boyu"); }
+        eğer masa_yuva<0 {
+            değişken adet: tam32 = 0;
+            değişken eski_led: tam32 = klavye_led(&değişken tr,indeks >= 0);
+            eğer indeks < 0 {
+                değişken b: tam32 = -1;
+                eğer ps2_kesme_etkin() { b=ps2_kesme_klavye_oku(); } değilse { b=yoklanan; }
+                eğer b >= 0 { eşleş klavye_ham_bayt(&değişken tr,b) { hiç => { } değer(o) => { dizi_yaz(hid_tampon,0,o); adet=1; } } }
+            } değilse {
+                eğer bh_durum(0) == 2 {
+                    adet=ksv_hid_oku(&değişken h,&değişken tr,hid_tampon);
+                    eğer adet < 0 { ver hata("hid klavye rapor boyu"); }
+                }
             }
+            kl_led_degisti(x,xb,indeks,&değişken tr,eski_led);
+            değişken hi: tam32 = 0;
+            iken hi < adet {
+                değişken o: TusHamOlay = dizi_al(hid_tampon,hi);
+                eğer kt_izle(o) { dizi_yaz(kabuk_olaylari,olay_sayisi,o); olay_sayisi=olay_sayisi+1; }
+                hi=hi+1;
+            }
+            eğer kt_hazir() { dizi_yaz(kabuk_olaylari,olay_sayisi,kt_yinele()); olay_sayisi=olay_sayisi+1; }
         }
-        kl_led_degisti(x,xb,indeks,&değişken tr,eski_led);
-        değişken hi: tam32 = 0;
-        iken hi < adet {
-            değişken o: TusHamOlay = dizi_al(hid_tampon,hi);
-            eğer kt_izle(o) { dizi_yaz(kabuk_olaylari,olay_sayisi,o); olay_sayisi=olay_sayisi+1; }
-            hi=hi+1;
-        }
-        eğer kt_hazir() { dizi_yaz(kabuk_olaylari,olay_sayisi,kt_yinele()); olay_sayisi=olay_sayisi+1; }
+        değişken hi: tam32=0;
         değişken seri_olay: tam32=-1;
         eğer kis_rx_hazir()==1 {
             eşleş seri_tus_bayt(&değişken seri,kis_rx_oku()) { hiç=>{} değer(o)=>{
@@ -9781,7 +9853,6 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } }
         }
         ekran_fare_sil(ke.e,&değişken im);
-        hi=0;
         iken hi<olay_sayisi {
             değişken ham: TusHamOlay=dizi_al(kabuk_olaylari,hi); hi=hi+1;
             değişken gec: tam32=ks_sanal_tus(ham);
@@ -9836,6 +9907,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                             ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
                             ayar_paneli=yanlış;
                             ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
+                            eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+                                hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
+                            }
                             ekran_cift_yaz(metin_birlestir("GIRIS ",d.hesap));
                         }
                     }
@@ -9905,6 +9979,20 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                         }
                     }
                 }
+            } değilse eğer bm_esit(emir,"masaustu kapat") {
+                eğer masa_yuva>=0 { güvensiz { ks_masa_kapat=doğru; } }
+                değilse { kabuk_hata("masaustu acik degil"); }
+            } değilse eğer bm_esit(emir,"masaustu ac") {
+                eğer masa_yuva>=0 { kabuk_hata("masaustu zaten acik"); }
+                değilse {
+                    eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+                        hata(e)=>{ kabuk_hata(e); }
+                        tamam(y)=>{
+                            masa_yuva=y;
+                            eğer y<0 { kabuk_hata("masaustu sistem dosyasi veya ekran yok"); }
+                        }
+                    }
+                }
             } değilse eğer bm_esit(emir,"ayarlar") veya (metin_uzunluk(emir)>8 ve bm_esit(metin_kes(emir,0,8),"ayarlar ")) {
                 değişken arg: metin=kd_kalan(emir,7);
                 eşleş kd_ayar_komut(d,arg,ke,&değişken im,&değişken tr) {
@@ -9934,7 +10022,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             ke_kabuk_hazir(ke,d,&değişken p,satir);
             eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
         } } } } } }
-        ekran_fare_ciz(ke.e,&değişken im);
+        eğer masa_yuva<0 { ekran_fare_ciz(ke.e,&değişken im); }
     } ver tamam(doğru);
 }
 küresel değişken kh_bdf: tam32 = 0;

@@ -1,5 +1,6 @@
 """Canlı kılavuz dizinini ve tam metin aramasını Markdown kaynağıyla karşılaştır."""
 
+import argparse
 from pathlib import Path
 import re
 import sys
@@ -28,7 +29,7 @@ def kilavuz_kos(c):
         kelimeler=re.compile(r'(?<![a-zçğıöşü])(?:'+bicimler+r')(?![a-zçğıöşü])')
         return [k for k in kayitlar if kelimeler.search((k[1]+' '+k[2]).replace('İ','i').replace('I','ı').lower())]
 
-    pencere=kok_konular('pencere|penceresini|penceresinde|pencerelerden')
+    pencere=kok_konular('pencere|penceresini|penceresinin|penceresinde|pencerelerden')
     assert len(pencere)>=4
     c.run('kilavuz ara --kok pencerelerden',liste(pencere))
     c.run('kilavuz ara --kok pencere',liste(pencere))
@@ -46,21 +47,44 @@ def kilavuz_kos(c):
                'seri-konsol', 'agdan-acilis', 'terminal', 'donanim-raporu'):
         _, baslik, govde = next(k for k in kayitlar if k[0] == ad)
         c.run(f'kilavuz konu {ad}', f'{baslik}\n{govde}\n'.encode())
+    masa_kilavuzu(c)
     c.run('kilavuz ara xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz konu xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz ara',b'HATA kilavuz konular, ara <metin>, konu <ad>\n')
     print(f'KILAVUZ OK {len(kayitlar)} konu, gövdeden arama ve doğrudan konu atlama',flush=True)
 
 
-def kos(w):
+def masa_kilavuzu(c, ornek=None):
+    _, baslik, govde = next(k for k in konular() if k[0]=='masaustu')
+    assert baslik=='Masaüstü'
+    for tus in ('Alt+F1','Alt+Tab','Ctrl+S','Ctrl+C','Ctrl+V','F2','F3'):
+        assert tus in govde, tus
+    c.run('kilavuz konu masaustu', f'{baslik}\n{govde}\n'.encode())
+    if ornek:
+        from dalga42_masaustu_kahin import uygulama_hucre
+        uygulama_hucre(c,8,8,'Masaüstü',on=0xffffff,arka=0x102040,satirlar=40)
+        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=40)
+        _, yol = uygulama_hucre(c,8,satir+16,'KABUK_HAZIR',on=0xffffff,arka=0x102040)
+        ornek.write_bytes(yol.read_bytes())
+    c.run('kilavuz konu masaustu-gecersiz', b'HATA kilavuz eslesmesi bulunamadi\n')
+
+
+def kos(w, ornek=None):
     from surec_kahin import SurecConsole
 
     usb,nvme,sata=imajlar(w,{})
     with boot(w,usb[0],nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,seri):
         c=SurecConsole(w,q,p,seri)
-        kilavuz_kos(c)
+        if ornek:
+            masa_kilavuzu(c, ornek)
+        else:
+            kilavuz_kos(c)
         c.shutdown()
 
 
 if __name__=='__main__':
-    kos(Path(sys.argv[1]).resolve())
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('calisma',type=Path)
+    p.add_argument('--ornek',type=Path)
+    a=p.parse_args()
+    kos(a.calisma.resolve(),a.ornek)
