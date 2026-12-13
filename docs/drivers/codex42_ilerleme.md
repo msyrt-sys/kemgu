@@ -123,3 +123,10 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 
 - Başlangıç ve bitişte tablodaki canlı bellek ve boş çerçeve değerleri eşitti. Kalıcı bölge kullanımı da aynı kaldı. Öz derleyicide kullanıcı yığınının ayrılmış alanı 2.371.072 bayttan 2.436.656 bayta çıktı. Kullanım değeri aynı kaldı. Çıkış sonrasında kabuk geri geldi. Ham ölçümler ve koşum günlüğü `build/dalga42/` altında.
 - Hatalı pencereyi kapatmayı atlayan mutasyon piksel kâhininde, pano tahsisini geri getiren mutasyon bellek kâhininde yakalandı. İki mutasyon C ve öz derleyicide derlendi. Sürücü paketi, lint, PS/2 IRQ ve karma girdi regresyonları geçti. [C42-002 ve C42-003](codex42_bulgular.md)
+
+
+## Ara tam takım 15
+
+İlk `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 22 dk 46 sn sürdü ve çıkış 2 verdi. Ölçülen 262 kapıdan yalnızca kapı-yüzey haritası kırmızıydı. Bildirim kâhininin ağ fikstürleri için kullandığı bağımlılıklar nedeniyle haritanın bir satırı yeniden üretildi. Disk denetiminde yeni geçici dizin yoktu. İlk raporlar `build/dalga42/ara15-ilk/` altında.
+
+Aynı komut Spark'ta tekrar koştu ve 262 kapıda 22 dk 15 sn sonra çıkış 0 verdi. Başlangıçta ve bitişte üst düzey geçici dizin sayısı sıfırdı. Derleme ölçümü mevcut tavanlarla geçti. Son günlük `build/dalga42/ara15.log`, ham ölçümler ve zaman raporu `build/dalga42/ara15.*` altında.
