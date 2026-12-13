@@ -609,6 +609,99 @@ def dosyalar_kos(c, ornek=None):
     print('DALGA42 DOSYALAR OK liste, simge, bölüm, kopyala, taşı, silme onayı ve dosya türü')
 
 
+def masa_belge_ornekleri():
+    return {'sayfa.html': '<p>Ağaç İş</p><p>İkinci satır</p>\n'.encode(),
+            'resim.png': duvar_ornekleri()[0][1], 'bozuk.png': duvar_ornekleri()[2][1]}
+
+
+def belgeler_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    kur = ['yaz /ram/bir.txt Bir', 'yaz /ram/iki.txt Iki']
+    kur.extend(f'kopyala /diskler/usb0p2/veri/{ad} /ram/{ad}' for ad in masa_belge_ornekleri())
+    for k in (*kur, 'cd /ram'):
+        komut(c, k)
+    c.expected = c.output()
+    komut_satiri = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(komut_satiri)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+
+    def ac(y, ad):
+        uygulama_hucre(c, 168, y, ad)
+        git(c, 180, y + 8)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    def tasi(x, y, sx, sy):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        git(c, sx, sy)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    ac(116, 'bir.txt')
+    uygulama_hucre(c, 104, 84, 'Düzenle', arka=0x326fb2)
+    tasi(145, 90, 420, 90)
+    uygulama_hucre(c, 379, 84, 'Düzenle', arka=0x326fb2)
+    ac(132, 'iki.txt')
+    uygulama_hucre(c, 120, 92, 'Düzenle', arka=0x326fb2)
+    tasi(145, 98, 650, 250)
+    uygulama_hucre(c, 625, 244, 'Düzenle', arka=0x326fb2)
+    tus_vur(c, 'end')
+    tus_vur(c, 'x')
+    tus_vur(c, 'end')
+    uygulama_hucre(c, 625, 268, 'Ikix')
+    tus_vur(c, 's', 'ctrl')
+    uygulama_hucre(c, 625, 380, 'Kaydedildi', arka=0x223249)
+
+    git(c, 425, 90)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
+    tus_vur(c, 'end')
+    tus_vur(c, 'y')
+    uygulama_hucre(c, 379, 108, 'Biry')
+    tus_vur(c, 's', 'ctrl')
+    _, yol = uygulama_hucre(c, 379, 220, 'Kaydedildi', arka=0x223249)
+    uygulama_hucre(c, 625, 268, 'Ikix')
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+
+    ac(148, 'sayfa.html')
+    uygulama_hucre(c, 136, 124, 'Ağaç İş')
+    uygulama_hucre(c, 136, 140, 'İkinci satır')
+    # Üç belge, dosya yöneticisinin giriş sütununun önünü kapatır.
+    tasi(145, 106, 745, 400)
+    ac(164, 'resim.png')
+    _, _, rgb = duvar_ornekleri()[0]
+
+    def resim():
+        gen, _, veri = screendump(c.q.f, c.w / 'pencerede-resim.ppm', c.q.response)
+        for y in range(120):
+            beklenen = b''.join(rgb[y * 3 // 120][x * 4 // 256] for x in range(256))
+            bas = ((132 + y) * gen + 152) * 3
+            if veri[bas:bas + 256 * 3] != beklenen:
+                return False
+        return True
+
+    bekle('Penceredeki PNG renkleri', resim, sure=15, surec=c.p)
+    tasi(160, 114, 760, 532)
+    ac(180, 'bozuk.png')
+    uygulama_hucre(c, 168, 140, 'Resim açılamadı')
+    uygulamayi_kapat(c, konum, komut_satiri)
+    assert b'Biry\n' in komut(c, 'cat /ram/bir.txt')
+    assert b'Ikix\n' in komut(c, 'cat /ram/iki.txt')
+    c.expected = c.output()
+    print('DALGA42 BELGELER OK iki düzenleyici, kayıt, HTML, PNG ve bozuk resim')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -618,7 +711,7 @@ def main():
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
-                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos}
+                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -636,8 +729,9 @@ def main():
         return
     acilis = a.senaryo in ('acilis', 'menu')
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
-                               masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None)
-    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu', 'dosyalar') else None
+                               masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
+                               dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
+    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')

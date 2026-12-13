@@ -70,3 +70,10 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 - `dalga42-dosyalar` C ve öz derleyicide geçti. Kâhin bağımsız PSF hücreleriyle görünümü, diskleri, kopyayı, taşımayı, iptalden sonra dosyanın kalmasını, onayla silinmesini ve HTML dosyasının görüntüleyiciyi açmasını doğruladı. RAM test dizininin son durumu kabuktan da kontrol edildi.
 - Dosya çift tıklamasını kaldıran mutasyon iki derleyicide derlendi ve görüntüleyici başlığı piksel denetiminde yakalandı. Günlükler `build/dalga42/bolum9-dosyalar.log` ve `mut9-*.log` altında.
 - VARSAYIM: Pencere en çok 512 dizin girdisini listeler ve sol panelde görünen bölüm sayısı pencere yüksekliğine bağlıdır. Mevcut VFS izinleri kopyalama, taşıma ve silmede uygulanır.
+
+## 10 — Düzenleyici ve görüntüleyici pencereleri
+
+- Dosyalar birden çok Düzenle penceresi açar. Her pencere UTF-8 tamponu, imleci, görünüm konumu ve hedef yolunu ayrı tutar. Ctrl+S dosyayı kaydeder, yeni belge hedef yolunu sorar. Görüntüleyici metin ve HTML'in yanı sıra PNG ve JPEG içeriğini de pencerede gösterir. [QEMU örneği](dalga42_ekranlar/10_belgeler.png)
+- `dalga42-belgeler` iki derleyicide iki ayrı düzenleyicinin değiştirilen ve kaydedilen içeriğini, gerçek dosya baytlarını, HTML'nin Türkçe düz metnini, Python modelinden tam PNG bölgesini ve bozuk resim uyarısını doğruladı. `dalga42-duvar` ve lint yeniden geçti. Dosyalar ve belge kapıları mevcut x86 PS/2 tam takım kapısına bağlandı.
+- Kaydetme sonucunu başarı yerine hata yapan mutasyon iki derleyicide derlendi ve `Kaydedildi` satırının piksel ölçümünde yakalandı. Günlükler `build/dalga42/bolum10-son.log` ve `mut10-*.log` altında.
+- VARSAYIM: Pencere düzenleyicisi 64 KiB metin sınırını ve görüntüleyici resim dosyaları için 512 KiB okuma sınırını kullanır. Resim içerik alanına en yakın komşuyla ölçeklenir.

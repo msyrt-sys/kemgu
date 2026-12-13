@@ -1857,6 +1857,17 @@ Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
 Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
 E siler, H ve Esc işlemi iptal eder.
 
+### Düzenle ve Görüntüleyici
+
+Dosyalar'dan açılan her düzenleyici penceresi ayrı belge ve imleç tutar.
+Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
+İsimsiz bir belgeyi kaydederken hedef yolunu girin. Home, End ve oklar
+imleci hareket ettirir, Page Up ve Page Down satırlar arasında gezinir.
+Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
+
+Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
+gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.
+
 ### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
