@@ -176,3 +176,8 @@ Ham günlükler, kapı ve zaman çizelgeleri `build/dalga42/son1-duzeltme.*` ve 
 
 - Hesap makinesi tam sayı işlemlerini ve parantezleri değerlendirir. Sistem izleyici mevcut CPU ve fiziksel bellek sayaçlarını, PID, durum ve çalışma dilimleriyle gösterir. İki uygulama varsayılan menüde ve menü dosyasındaki `hesapla` ile `izleyici` adlarıyla açılır. [QEMU örneği](dalga42_ekranlar/ek03_uygulamalar.png)
 - `dalga42-uygulamalar` iki derleyicide `2*3+4` sonucunu, sıfıra bölme hatasını, CPU yüzdesini, bağımsız fiziksel çerçeve sayımını ve `masaustu.elf` süreç satırını doğruladı. Sonuca 1 ekleyen mutasyon iki derleyicide de derlendi ve beklenen `= 10` piksel satırını veremedi. Menü yapılandırma birim kapısı ile QEMU menü ve erişilebilirlik kapıları da geçti. Günlükler `build/dalga42/ek3-kapi.log`, `build/dalga42/ek3-menu-birim.log` ve `build/dalga42/ek3-mut.log` altında.
+
+## Ek 4 — PrintScreen ile PNG
+
+- PrintScreen, 1280×800 GOP karesini yazılabilir `/ev` bölümünde ilk boş `ekran_NNN.png` adına kaydeder. Sonuç sağ altta görünür. Çekirdek çağrısı RGB satırını ön plandaki grafik sahibine verir. [QEMU örneği](dalga42_ekranlar/ek04_ekran_goruntusu.png)
+- `dalga42-ekran-goruntusu` kurulu disk üzerinde C ve öz derleyiciyle iki PNG üretti ve önceki `ekran_001.png` dosyasını doğruladı. PNG pikselleri PSF yazı tipi, pencere düzeni, QMP RTC, FAT disk doluluğu ve fiziksel çerçeve sayımından bağımsız olarak üretildi. Satır sırasını tersine çeviren mutasyon iki derleyicide de kaydedilebilir PNG üretti. İlk dosyanın pencere ve duvar pikselleri bağımsız modelden saptı. Günlükler `build/dalga42/ek4-kapi.log` ve `build/dalga42/ek4-mut.log` altında.

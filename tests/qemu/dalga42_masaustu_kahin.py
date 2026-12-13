@@ -301,23 +301,28 @@ def ekran_kabuk(c):
     bekle('Geri dönen GOP kabuğunda seri komutun PSF glifleri', olc, sure=15, surec=c.p)
 
 
-def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat):
+def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat, *, duvar=False, disk="--"):
     alan = bytearray(KENAR * gen + CUBUK_ARKA * (gen * 23))
     durum_x = gen - 368
-    adim = min(128, ((durum_x - 8) // n // 8) * 8)
+    ilk = 80 if duvar else 8
+    adim = min(128, ((durum_x - ilk) // n // 8) * 8)
     dugme_gen = 112 if adim == 128 else adim - 8 if adim > 24 else adim
 
     def satir(x, y, adet, renk):
         bas = 3 * (gen * y + x)
         alan[bas:bas + adet * 3] = renk * adet
 
+    if duvar:
+        for y in range(4, 24):
+            satir(8, y, 64, BASLIK)
+        yazi(satir, 8, 8, ' KEMGU')
     for kimlik in range(1, n + 1):
-        x = 8 + adim * (kimlik - 1)
+        x = ilk + adim * (kimlik - 1)
         renk = ODAK if kimlik == odak else bytes.fromhex('29374a') if kimlik in kucuk else BASLIK
         for y in range(4, 24):
             satir(x, y, dugme_gen, renk)
         yazi(satir, x, 8, f'Terminal {kimlik}' if dugme_gen >= 96 else f'{kimlik:02d}')
-    yazi(satir, durum_x, 8, 'Disk --%')
+    yazi(satir, durum_x, 8, f'Disk {disk}%')
     yazi(satir, durum_x + 96, 8, f'Bellek {bellek}%')
     yer = gen - 640
     if ag:

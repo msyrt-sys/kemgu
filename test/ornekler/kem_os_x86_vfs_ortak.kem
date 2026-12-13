@@ -54,6 +54,7 @@ sabit KX_SIS_EKRAN_TEMIZLE: tam64 = 63;
 sabit KX_SIS_IMLEC: tam64 = 64;
 sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
+sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -791,6 +792,21 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             }
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
+        eğer num == KX_SIS_PIKSEL_SATIRI_OKU {
+            eğer ksv_ekran_sahibi!=kxs_pid { ver -13; }
+            eğer a<0 veya a>=(ke.e.yuk olarak tam64) veya d<1 veya d>(ke.e.gen olarak tam64) { ver -22; }
+            eğer değil kxs_aralik(c,d*3,doğru) { ver -14; }
+            değişken i: tam64=0;
+            değişken taban: tam64=ke.e.fb+a*ke.e.adim;
+            iken i<d {
+                değişken renk: tam64=gop_renk(ke.e.bicim,kem_mmio_oku32(taban+i*4)&16777215);
+                kxr_y8(c+i*3,(((renk>>16)&255) olarak tam32) olarak dtam8);
+                kxr_y8(c+i*3+1,(((renk>>8)&255) olarak tam32) olarak dtam8);
+                kxr_y8(c+i*3+2,((renk&255) olarak tam32) olarak dtam8);
+                i=i+1;
+            }
+            ver 0;
+        }
         eğer num == KX_SIS_PIKSEL_DIKDORTGENI {
             eğer değil kxs_aralik(a,32,yanlış) { ver -14; }
             değişken x: tam64=kxm_o64(a);
@@ -1430,7 +1446,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_EKRAN_YAZ { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_EKRAN_TEMIZLE { ver ksv_ekran_isle(num,a,0,0); }
     eğer num == KX_SIS_PIKSEL_SATIRI { ver ksv_ekran_isle(num,a,c,d); }
-    eğer num == KX_SIS_PIKSEL_DIKDORTGENI { ver ksv_ekran_isle(num,a,c,d); }
+    eğer num == KX_SIS_PIKSEL_DIKDORTGENI veya num == KX_SIS_PIKSEL_SATIRI_OKU { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_IMLEC { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_FARE_BEKLE { ver ksv_olay(b,a,2,-1,65); }
     eğer num == KX_SIS_OLAY_BEKLE { ver ksv_olay(b,a,c,d,66); }

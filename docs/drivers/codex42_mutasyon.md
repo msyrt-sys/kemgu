@@ -25,5 +25,6 @@ Her QEMU satırında değiştirilen kod C ve öz derleyiciyle derlendi. Pozitif 
 | Ek 1 | `dalga42-dose` | Döşeme geçersiz pencere kimliğine yönlendirildi | Sol yarım ekranın ilk pencere kenarı eksikti | `ek1-mut.log` |
 | Ek 2 | `dalga42-takvim` | Saat tıklaması takvim eylemini üretmedi | İlk yıl ve ay satırının PSF pikselleri eksikti | `ek2-mut.log` |
 | Ek 3 | `dalga42-uygulamalar` | Hesap makinesi sonuca 1 ekledi | İşlem önceliği örneğindeki `= 10` satırı eşleşmedi | `ek3-mut.log` |
+| Ek 4 | `dalga42-ekran-goruntusu` | PNG satırları dikey olarak ters sırada okundu | Geçerli PNG ilk pencere ve duvar karesiyle piksel düzeyinde eşleşmedi | `ek4-mut.log` |
 
 [İlerleme ve kapı sonuçları](codex42_ilerleme.md)

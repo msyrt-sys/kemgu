@@ -1,3 +1,4 @@
+kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi };
@@ -732,6 +733,100 @@ işlev masa_resim_oku(fd: tam64,is: tam64) -> seçimlik<Tarama> {
     ver hiç;
 }
 
+// RGB satırını doğrudan IDAT içine okur. Her satır bir sıkıştırmasız DEFLATE bloğudur.
+işlev masa_png_ad(is: tam64,no: tam64) -> metin {
+    değişken i: tam64=0;
+    değişken sablon: metin="/ev/ekran_000.png";
+    iken i<17 {
+        sis_bayt_koy(is+i,metin_bayt(sablon,i olarak tam32) olarak tam32); i=i+1;
+    }
+    sis_bayt_koy(is+10,48+(no/100) olarak tam32);
+    sis_bayt_koy(is+11,48+((no/10)%10) olarak tam32);
+    sis_bayt_koy(is+12,48+(no%10) olarak tam32);
+    sis_bayt_koy(is+17,0);
+    ver sis_dize(is);
+}
+çıplak işlev masa_png_be(p: tam64,n: tam64) {
+    sis_bayt_koy(p,((n>>24)&255) olarak tam32); sis_bayt_koy(p+1,((n>>16)&255) olarak tam32);
+    sis_bayt_koy(p+2,((n>>8)&255) olarak tam32); sis_bayt_koy(p+3,(n&255) olarak tam32);
+}
+işlev masa_png_yaz(fd: tam64,p: tam64,n: tam64) -> mantıksal {
+    değişken i: tam64=0;
+    iken i<n {
+        değişken boy: tam64=n-i;
+        eğer boy>4096 { boy=4096; }
+        değişken r: tam64=sis_yaz(fd,p+i,boy);
+        eğer r<=0 veya r>boy { ver yanlış; }
+        i=i+r;
+    }
+    ver doğru;
+}
+işlev masa_png_parca(fd: tam64,p: tam64,tur: tam64,n: tam64) -> mantıksal {
+    masa_png_be(p,n); masa_png_be(p+4,tur);
+    değişken crc: tam64=4294967295;
+    değişken i: tam64=4;
+    iken i<n+8 { crc=crc32_adim(crc,sis_bayt_al(p+i)); i=i+1; }
+    masa_png_be(p+8+n,crc^4294967295);
+    ver masa_png_yaz(fd,p,n+12);
+}
+işlev masa_png_akis(fd: tam64,p: tam64,gen: tam64,yuk: tam64,boy: tam64) -> mantıksal {
+    masa_png_be(p,0x89504e47); masa_png_be(p+4,0x0d0a1a0a);
+    eğer değil masa_png_yaz(fd,p,8) { ver yanlış; }
+    masa_png_be(p+8,gen); masa_png_be(p+12,yuk);
+    masa_png_be(p+16,0x08020000); sis_bayt_koy(p+20,0);
+    eğer değil masa_png_parca(fd,p,0x49484452,13) { ver yanlış; }
+    değişken y: tam64=0;
+    değişken a: tam64=1;
+    değişken b: tam64=0;
+    iken y<yuk {
+        değişken k: tam64=p+8;
+        eğer y==0 { sis_bayt_koy(k,120); sis_bayt_koy(k+1,1); k=k+2; }
+        değişken son: tam32=0;
+        eğer y==yuk-1 { son=1; }
+        sis_bayt_koy(k,son);
+        sis_bayt_koy(k+1,(boy&255) olarak tam32); sis_bayt_koy(k+2,(boy>>8) olarak tam32);
+        sis_bayt_koy(k+3,255-((boy&255) olarak tam32)); sis_bayt_koy(k+4,255-((boy>>8) olarak tam32));
+        sis_bayt_koy(k+5,0);
+        eğer sis_piksel_satiri_oku(y,k+6,gen)!=0 { ver yanlış; }
+        değişken i: tam64=0;
+        iken i<boy {
+            a=(a+(sis_bayt_al(k+5+i) olarak tam64))%65521; b=(b+a)%65521;
+            i=i+1;
+        }
+        değişken bitis: tam64=k+5+boy;
+        eğer son==1 { masa_png_be(bitis,(b<<16)|a); bitis=bitis+4; }
+        eğer değil masa_png_parca(fd,p,0x49444154,bitis-p-8) { ver yanlış; }
+        y=y+1;
+    }
+    ver masa_png_parca(fd,p,0x49454e44,0);
+}
+işlev masa_png_kaydet(is: tam64) -> mantıksal {
+    eğer sis_ekran_bilgi(is)!=0 { ver yanlış; }
+    değişken gen: tam64=sis_alan(is,2);
+    değişken yuk: tam64=sis_alan(is,3);
+    eğer gen<1 veya gen>8192 veya yuk<1 veya yuk>8192 { ver yanlış; }
+    değişken boy: tam64=gen*3+1;
+    değişken n: tam64=51+yuk*(boy+17);
+    eğer n>67108864 { ver yanlış; }
+    değişken p: tam64=kag_ayir(boy+32);
+    eğer p==0 { ver yanlış; }
+    değişken no: tam64=1;
+    değişken fd: tam64=0-17;
+    değişken yol: metin="";
+    iken no<=999 ve fd==-17 {
+        yol=masa_png_ad(is,no);
+        fd=sis_ac(yol,35); no=no+1;
+    }
+    değişken ok: mantıksal=yanlış;
+    eğer fd>=0 {
+        ok=sis_dosya_akis(fd,2,n)==0 ve masa_png_akis(fd,p,gen,yuk,boy) ve sis_dosya_akis(fd,3,0)==0;
+        sis_kapat(fd);
+        eğer değil ok { sis_sil(yol); }
+    }
+    güvensiz { free(p olarak *tam8); }
+    ver ok;
+}
+
 işlev masa_bildirim_alan(m: &PencereMasa) -> PencereAlan {
     ver masa_dikdortgen(m.gen-MASA_BILDIRIM_GEN-8,m.yuk-MASA_BILDIRIM_YUK-8,MASA_BILDIRIM_GEN,MASA_BILDIRIM_YUK);
 }
@@ -739,6 +834,8 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==1 { ver "İndirme tamamlandı"; }
     eğer tur==2 { ver "USB takıldı"; }
     eğer tur==4 { ver "Güncelleme hazır"; }
+    eğer tur==8 { ver "Ekran görüntüsü kaydedildi"; }
+    eğer tur==16 { ver "Ekran görüntüsü yazılamadı"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -2063,7 +2160,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken eylem: tam32=0;
         değişken belge: metin="";
         eğer oturum ve tur==1 ve sis_alan(olay,3)==1 {
-            eğer ham_kod==59 ve (ham_mod&4)!=0 {
+            eğer ham_kod==311 ve ham_mod==0 {
+                menu_tusu=doğru;
+                eğer masa_png_kaydet(is) { bildirimler=bildirimler|8; }
+                değilse { bildirimler=bildirimler|16; }
+            } değilse eğer ham_kod==59 ve (ham_mod&4)!=0 {
                 menu_tusu=doğru;
                 menu.acik=değil menu.acik;
                 eğer değil menu.acik { masa_menu_sil(&değişken h,&m,&menu); }

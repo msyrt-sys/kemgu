@@ -19,6 +19,11 @@ tur() (
         python3 tests/qemu/dalga32_kilavuz_kahin.py "$w" --ornek "$ornek"
         return
     fi
+    if [[ $senaryo == ekran-goruntusu ]]; then
+        python3 tests/drivers/disk/dalga42_ekran_kahin.py "$w" "$derleyici" --ornek "$ornek" \
+            --kaynak "${DALGA42_KAYNAK:-test/kullanici/masaustu.kem}"
+        return
+    fi
     if [[ $senaryo == saglamlik ]]; then
         yer=$(mktemp "build/dalga42/saglamlik-${derleyici##*/}.XXXXXX.csv")
         python3 tests/qemu/dalga42_saglam_kahin.py "$w" "$derleyici" --ornek "$ornek" \

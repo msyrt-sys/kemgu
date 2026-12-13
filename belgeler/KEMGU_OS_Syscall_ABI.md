@@ -83,6 +83,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 101 | terminal_boyutu | 0 | — | Sütun üst 16 bit, satır alt 16 bit. Kayıt yoksa sıfır. | x86_64 |
 | 102 | terminal_boyutu_bildir | 3 | Alt süreç PID, sütun, satır | 0 veya hata | x86_64 |
 | 103 | piksel_dikdortgeni | 3 | Dikdörtgen tanımı, renk tamponu, piksel cinsinden satır adımı | Ön plan sürecinin GOP dikdörtgenini aktarır. Tanım sırasıyla dört 64 bit x, y, genişlik ve yükseklik alanı taşır. Renkler 32 bit RGB'dir. | x86_64 |
+| 104 | piksel_satiri_oku | 3 | Satır, RGB bayt tamponu, piksel adedi | Ön plandaki grafik sahibine mevcut GOP satırını verir. Sonuç 0, sınır hatası -22, adres hatası -14, ön plan hatası -13. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
 içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü
