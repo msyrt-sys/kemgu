@@ -1,7 +1,8 @@
 // Kurulu veri bölümünde sektör başına iki kimlik doğrulamalı yuva tutulur.
 kullan drivers::blok::pbkdf2::{ BlokHmac, pbkdf2_sha256, blok_hmac_yeni, blok_hmac_hesap, blok_hmac_temizle };
 kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
-kullan stdlib::kripto::sifre::{ aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_dogrula };
+// C41-007: Bayt çekirdeğinin tam32 durum kodu iki derleyicide aynı ABI'yi verir.
+kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_ac };
 
 genel sabit SIFRE_VERI_GUID: metin="2B353AD4-8718-4B40-84DD-7A5ED8C43CEC";
 genel sabit SIFRE_BASLIK_BOYU: tam32=68;
@@ -157,9 +158,9 @@ genel işlev sifre_veri_coz(s: &SifreVeri,lba: tam64,b: Dizi<dtam8>,ofset: tam32
         ver hata("sifreli veri sektor araligi");
     }
     değişken acik: Dizi<sabitsüre<dtam8>> = sv_gizli_bayt(bayt_sifir(512));
-    değişken g: sabitsüre<mantıksal> = aead_chacha20_poly1305_bayt_dogrula(s.anahtar,sv_kelimeler(b,ofset+16,3),
+    değişken g: tam32 = aead_chacha20_poly1305_bayt_ac(s.anahtar,sv_kelimeler(b,ofset+16,3),
         sv_aad(lba-s.bas,surum),sv_gizli_bayt(sv_parca(b,ofset+512,512)),sv_kelimeler(b,ofset+28,4),acik);
-    eğer değil ifşa(g) { ver hata("sifreli veri sektor dogrulamasi"); }
+    eğer g!=0 { ver hata("sifreli veri sektor dogrulamasi"); }
     değişken sonuc: Dizi<dtam8> = dizi_olustur(512);
     için v: acik { dizi_ekle(sonuc,ifşa(v)); }
     ver tamam(sonuc);

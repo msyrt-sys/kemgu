@@ -25,3 +25,11 @@ Bölüm 14’te C derlemesi 200 SSH exec oturumu sırasında sınırı 2.623.952
 ## C41-006 — Son tam takımda kapı seçici tablosu
 
 Şifreli veri bölümünün yeni geçişli bağımlılıkları kapı seçici tablosunu eskitti. İlk son tam takımda `calistir_kapi_secici` üretilmiş tablonun kaynak grafiğiyle ayrıştığını bildirdi. `python3 -B tools/kapi/kapi_haritasi.py --yaz` ilgili satırı yeniledi. `make calistir_kapi_secici` yeniden geçti.
+
+## C41-007 — Sabit süreli mantıksal dönüşte IR paritesi
+
+`calistir_baremetal_diff`, ilk son tam takımda x86 kabuk ve blok birimlerinin `stdlib::kripto::sifre` sarmalayıcısından üç farklı dönüş imzası ürettiğini gördü. En küçük örnek `build/dalga41/c41-007.kem` altında. `genel işlev durum(x: tam32) -> sabitsüre<mantıksal> { ver sabitsüre_olustur(x==0); }` işlendiğinde C `define i1 @durum` ve öz derleyici `define i32 @durum` yayımladı. Komutlar `build/kemgu --mimari x86_64-none --llvm build/dalga41/c41-007.kem` ve `build/codegen --mimari x86_64-none build/dalga41/c41-007.kem`.
+
+Sürücü aynı etiketi doğrulayan ve başarıyı `tam32` durum koduyla bildiren bayt çekirdeğini doğrudan çağırıyor. Negatif QEMU senaryosu değiştirilmiş şifreli sektörü aynı doğrulama hatasıyla reddediyor.
+
+Düzeltilen kaynakla `make calistir_baremetal_diff` 42/42 geçti. Ardından şifreli kurulum, kesintiden sonra yeniden deneme ve konakta bağımsız AEAD çözme iki derleyiciyle tekrar geçti. Günlükler `build/dalga41/c41-007-parite.log`, `build/dalga41/ek1-abi-son.log` ve ilk tam takım için `build/dalga41/son-takim-ilk.log` altında.
