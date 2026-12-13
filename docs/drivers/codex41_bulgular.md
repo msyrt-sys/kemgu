@@ -13,3 +13,11 @@ Boş iç diske kurup USB'siz açtıktan sonra `ayarlar` çalıştırılınca iki
 Bölüm 10'un ilk denemesinde ağ koşucusunun SNTP kâhini 3.594.974.001 µs ölçtü ve beklenen 3.600.000.000 µs değeri için 5.000.000 µs sınırını 25.999 µs aştı. Yerel koşucuda aynı kapı iki derleyiciyle üç ayrı koşumda geçti. İkinci denemede SNTP yeşildi. Ağ koşucusunda `calistir_kem_os_ayristirici` ilk konuk komutunun `a` tuşu için sekiz saniyelik tüketim sınırına ulaştı. Bu kapı üç yerel tekrarda ve üçüncü bölünmüş koşumda geçti. Üçüncü denemede ağ koşucusundaki `calistir_bm_x86_program15`, `baslat hesapla (2+3)*4` satırında `HATA usb okuma araligi` verdi.
 
 İkinci ve üçüncü denemenin yerel parçaları çıkış 0 verdi. Üç denemenin arşivleri sırasıyla `build/dalga41/ara10-ilk.log`, `build/dalga41/ara10-ikinci.log` ve `build/dalga41/ara10-ucuncu.log` altında. Ağ koşucusunda görülen hataların ortak nedeni doğrulanamadı.
+
+## C41-004 — Bölüm 15 tam takımında tekil klavye zaman aşımı
+
+İlk bölünmüş koşumda yerel kapılar geçti. Ağ koşucusundaki `calistir_bm_x86_kaynak_cocuk_bolum_self_6`, `c` tuşunun tüketildiğini sekiz saniyede gözleyemedi. Aynı hedefin üç yalıtılmış tekrarı ve sonraki bölünmüş tam takım geçti. Başlangıçtaki kırmızı `build/kosucu/run-wp667y9d/kosucu/make.log` içinde, tekrarlar `build/dalga41/ara15-kaynak-tekrar-*.log` altında.
+
+## C41-005 — İş yüklerinin ilk kullanımda ayırıcı sınırını büyütmesi
+
+Bölüm 14’te C derlemesi 200 SSH exec oturumu sırasında sınırı 2.623.952 bayttan 13.510.896 bayta taşıdı. Son artış 110. oturumda ölçüldü. Öz derleyicide SSH sırasında 4.056.544 bayttan 4.712.384 bayta çıktı ve 10. oturumdan sonra sabit kaldı. İki derleyicide de son aralıktaki artış tur başına sıfır bayttı. Boş fiziksel çerçeve sayısı ve etkin süreç yuvaları koşum boyunca değişmedi. Ölçüm ayırıcının üst sınırını gösterir. Canlı nesne boyutları ölçülmediği için artışın nesne düzeyindeki dağılımı belirlenemedi.
