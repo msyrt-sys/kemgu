@@ -510,6 +510,105 @@ def duvar_kos(c, bicim, resim, ornek=None):
     print(f'DALGA42 DUVAR OK {bicim}')
 
 
+def tus_vur(c, ad, *degistiriciler):
+    for k in degistiriciler:
+        tus_bekle(c, k, True)
+    tus_bekle(c, ad, True)
+    tus_bekle(c, ad, False)
+    for k in reversed(degistiriciler):
+        tus_bekle(c, k, False)
+
+
+def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1):
+    gen = len(metin) * 8
+    font = font_yukle()
+    pikseller = [arka] * (gen * 16)
+    for i, harf in enumerate(metin):
+        glif_ciz(pikseller, gen, 16, font, i * 8, 0, ord(harf), on, arka)
+    hedef = b''.join(p.to_bytes(3, 'big') for p in pikseller)
+    yol = c.w / 'uygulama-hucre.ppm'
+
+    def olc():
+        ekran_gen, _, veri = screendump(c.q.f, yol, c.q.response)
+        for aday in range(y, y + satirlar * 16, 16):
+            olculen = b''.join(veri[(s * ekran_gen + x) * 3:(s * ekran_gen + x + gen) * 3]
+                               for s in range(aday, aday + 16))
+            if olculen == hedef:
+                return aday
+        return None
+
+    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=15, surec=c.p)
+    return deger, yol
+
+
+def dosyalar_kos(c, ornek=None):
+    from ag_arac_kahin import komut
+
+    for k in ('yaz /ram/alpha.txt ornek', 'yaz /ram/beta.html sayfa', 'cd /ram'):
+        komut(c, k)
+    c.expected = c.output()
+    komut_satiri = 'baslat masaustu oturum'
+    konum = len(c.expected)
+    c.input(komut_satiri)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    tus_vur(c, 'down')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+    uygulama_hucre(c, 88, 100, 'Diskler', arka=0x223249)
+    uygulama_hucre(c, 168, 100, '/ram', arka=0x223249)
+    uygulama_hucre(c, 88, 132, 'usb0p2', arka=0x223249, satirlar=5)
+    uygulama_hucre(c, 88, 132, 'nvme0p1', arka=0x223249, satirlar=5)
+    uygulama_hucre(c, 88, 132, 'sata0p1', arka=0x223249, satirlar=5)
+
+    def tikla(x, y):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        git(c, 600, 400)
+
+    uygulama_hucre(c, 168, 116, 'alpha.txt')
+    uygulama_hucre(c, 168, 132, 'beta.html')
+    tus_vur(c, 'f2')
+    _, yol = uygulama_hucre(c, 168, 116, '[F] alpha.t', arka=0x326fb2)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tus_vur(c, 'f2')
+    tikla(180, 124)
+    uygulama_hucre(c, 168, 116, 'alpha.txt', arka=0x326fb2)
+    tus_vur(c, 'f5')
+    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=0x223249)
+    c.input('kopya.txt')
+    uygulama_hucre(c, 168, 148, 'kopya.txt')
+    tikla(180, 156)
+    tus_vur(c, 'f6')
+    uygulama_hucre(c, 88, 212, 'Taşı hedefi: ', arka=0x223249)
+    c.input('tasinan.txt')
+    uygulama_hucre(c, 168, 148, 'tasinan.txt')
+    tikla(180, 156)
+    tus_vur(c, 'delete')
+    uygulama_hucre(c, 88, 212, 'Silinsin mi? E/H', arka=0x223249)
+    tus_vur(c, 'h')
+    uygulama_hucre(c, 168, 148, 'tasinan.txt', arka=0x326fb2)
+    tus_vur(c, 'delete')
+    tus_vur(c, 'e')
+    uygulama_hucre(c, 168, 148, '           ')
+    tikla(180, 140)
+    uygulama_hucre(c, 168, 132, 'beta.html', arka=0x326fb2)
+    git(c, 180, 140)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 600, 400)
+    uygulama_hucre(c, 104, 84, 'Görüntüleyici', arka=0x326fb2)
+    uygulamayi_kapat(c, konum, komut_satiri)
+    liste = komut(c, 'ls /ram')
+    assert b'alpha.txt' in liste and b'beta.html' in liste and b'tasinan.txt' not in liste, liste
+    c.expected = c.output()
+    print('DALGA42 DOSYALAR OK liste, simge, bölüm, kopyala, taşı, silme onayı ve dosya türü')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -519,7 +618,7 @@ def main():
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
-                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos}
+                  'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos}
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -538,7 +637,7 @@ def main():
     acilis = a.senaryo in ('acilis', 'menu')
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None)
-    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu') else None
+    coz = (1280, 800) if a.senaryo in ('cizim', 'acilis', 'cubuk', 'menu', 'dosyalar') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')

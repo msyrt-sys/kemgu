@@ -63,3 +63,10 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 - `dalga42-ssh` iki derleyicide yerel OpenSSH PTY'sinin 32×8 ile başladığını, 42×12'ye büyüdüğünü ve 22×5'e küçüldüğünü doğruladı. QMP, kırmızı Türkçe alt ekran metnini ve öteki terminalin çıktısını PSF deseninden doğruladı. `indir` yerel HTTPS yanıtını kaydetti. HTTP isteği reddedildi ve sunucuya ek istek ulaşmadı.
 - Boyut iletisini kaldıran mutasyon her iki derleyicide derlendi ve 42×12 SSH bildirimi beklenirken yakalandı. Günlükler `build/dalga42/bolum8-ssh.log`, `mut8-c.log` ve `mut8-oz.log` altında. Konsol ve VT birim kapıları, pencere işlemleri, duvar kâğıdı, imaj ve lint geçti.
 - Masaüstü imajı SSH ve HTTPS istemcilerini ESP'ye ekler. VARSAYIM: Yeniden boyutlanan pencerelerin bellek kullanımı için geçmiş terminal başına 64 satırla sınırlıdır.
+
+## 9 — Dosya yöneticisi
+
+- Dosyalar penceresi liste ve simge görünümünü, USB, NVMe ve SATA bölümleri için kenar çubuğunu, çift tıklama ve Enter ile açmayı sunar. F5 ve F6 hedef yolu onaylatır. Delete için E/H onayı gerekir. [QEMU örneği](dalga42_ekranlar/09_dosyalar.png)
+- `dalga42-dosyalar` C ve öz derleyicide geçti. Kâhin bağımsız PSF hücreleriyle görünümü, diskleri, kopyayı, taşımayı, iptalden sonra dosyanın kalmasını, onayla silinmesini ve HTML dosyasının görüntüleyiciyi açmasını doğruladı. RAM test dizininin son durumu kabuktan da kontrol edildi.
+- Dosya çift tıklamasını kaldıran mutasyon iki derleyicide derlendi ve görüntüleyici başlığı piksel denetiminde yakalandı. Günlükler `build/dalga42/bolum9-dosyalar.log` ve `mut9-*.log` altında.
+- VARSAYIM: Pencere en çok 512 dizin girdisini listeler ve sol panelde görünen bölüm sayısı pencere yüksekliğine bağlıdır. Mevcut VFS izinleri kopyalama, taşıma ve silmede uygulanır.

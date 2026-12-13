@@ -1845,6 +1845,18 @@ Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
 `ayarlar` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
+### Dosyalar
+
+Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.
+F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
+çift tıklayarak ya da seçip Enter'a basarak açın. Backspace üst dizine
+çıkar. Metin düzenleme dosyaları Düzenle'de, HTML ve resimler
+Görüntüleyici'de açılır.
+
+Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
+Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
+E siler, H ve Esc işlemi iptal eder.
+
 ### Terminal
 
 `baslat masaustu terminal` iki kabuk penceresi açar. Her pencere kendi
