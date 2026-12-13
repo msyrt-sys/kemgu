@@ -1,3 +1,5 @@
+kullan drivers::ekran::tarama::{ Tarama, tarama_piksel };
+
 // Pencereler arkadan öne sıralanır. Konum ve boyutlar piksel cinsindendir.
 genel sabit PNC_ARKA: tam32 = 0x101e30;
 genel sabit PNC_KENAR: tam32 = 0x72839a;
@@ -34,6 +36,7 @@ genel yapı PencereMasa {
     once_sol: mantıksal;
     genel denetimler: mantıksal;
     genel duvar: mantıksal;
+    genel duvar_resmi: seçimlik<Tarama>;
     tik_kimlik: tam32;
     tik_zaman: tam64;
     tik_x: tam32; tik_y: tam32;
@@ -42,7 +45,7 @@ genel yapı PencereMasa {
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
     ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,fare_x:0,fare_y:0,
         suruklenen:-1,kenar_x:0,kenar_y:0,tut_x:0,tut_y:0,once_sol:yanlış,
-        denetimler:yanlış,duvar:yanlış,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
+        denetimler:yanlış,duvar:yanlış,duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
 }
 
 genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
@@ -85,6 +88,15 @@ işlev pnc_ara(pencereler: Dizi<Pencere>, kimlik: tam32) -> tam32 {
 }
 genel işlev pnc_acik_mi(m: &PencereMasa, kimlik: tam32) -> mantıksal {
     ver pnc_ara(m.pencereler,kimlik)>=0;
+}
+genel işlev pnc_konum_kimlik(m: &PencereMasa, x: tam32, y: tam32) -> tam32 {
+    değişken i: tam32=dizi_boyut(m.pencereler)-1;
+    iken i>=0 {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer p.acik ve değil p.kucuk ve x>=p.x ve y>=p.y ve x-p.x<p.gen ve y-p.y<p.yuk { ver p.kimlik; }
+        i=i-1;
+    }
+    ver -1;
 }
 genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);
@@ -250,18 +262,29 @@ işlev pnc_tut(m: &değişken PencereMasa, p: Pencere, dx: tam32, dy: tam32, zam
 
 genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam64,tam32,tam32) -> tam32,
     baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
-    pnc_satir_parcasi(m,y,0,m.gen,taban,yaz,baglam,icerik);
+    pnc_satir_parcasi(m,y,0,m.gen,taban,yaz,baglam,icerik,pnc_zemin_bos);
 }
+işlev pnc_zemin_bos(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 { ver 0; }
 genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32, taban: tam64,
-    yaz: işlev(tam64,tam32,tam32) -> tam32, baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
+    yaz: işlev(tam64,tam32,tam32) -> tam32, baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32,
+    simgeler: işlev(tam64,tam64,tam32,tam32,tam32) -> tam32) {
     eğer y<0 veya y>=m.yuk veya m.gen<1 { ver; }
     değişken bas: tam32=pnc_sinir(sol,m.gen);
     değişken son: tam32=pnc_sinir(sag,m.gen);
     eğer bas>=son { ver; }
     değişken x: tam32=bas;
-    değişken zemin: tam32=PNC_ARKA;
-    eğer m.duvar { zemin=zemin+(y/24)*257; }
-    iken x<son { yaz(taban,x,zemin); x=x+1; }
+    eşleş m.duvar_resmi {
+        değer(r)=>{
+            değişken sy: tam32=y*r.yuk/m.yuk;
+            iken x<son { yaz(taban,x,tarama_piksel(r,x*r.gen/m.gen,sy)); x=x+1; }
+        }
+        hiç=>{
+            değişken zemin: tam32=PNC_ARKA;
+            eğer m.duvar { zemin=zemin+(y/24)*257; }
+            iken x<son { yaz(taban,x,zemin); x=x+1; }
+        }
+    }
+    simgeler(baglam,taban,y,bas,son);
     için p: m.pencereler {
         değişken dy: tam32=y-p.y;
         eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk ve p.x<son ve p.x+p.gen>bas {

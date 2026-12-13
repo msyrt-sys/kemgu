@@ -8,6 +8,7 @@ import socket
 from statistics import median
 import struct
 from time import perf_counter
+import zlib
 
 from bekle import bekle
 from dalga12_kahin import boot
@@ -440,6 +441,75 @@ def menu_kos(c, ornek=None):
     print('DALGA42 MENU OK ESP sırası, fare, Alt+F1, oklar, Enter, Esc, ikinci terminal ve Kapat')
 
 
+def duvar_ornekleri():
+    rgb = tuple(tuple(bytes.fromhex(r) for r in satir.split()) for satir in (
+        '203e58 25495e 28546b 2a6077',
+        '284665 2f526c 356181 396986',
+        '37536e 3a607b 416b88 487598',
+    ))
+
+    def png_kisim(ad, veri):
+        return struct.pack('>I', len(veri)) + ad + veri + struct.pack('>I', zlib.crc32(ad + veri))
+
+    png = (b'\x89PNG\r\n\x1a\n' + png_kisim(b'IHDR', struct.pack('>IIBBBBB', 4, 3, 8, 2, 0, 0, 0))
+           + png_kisim(b'IDAT', zlib.compress(b''.join(b'\0' + b''.join(r) for r in rgb)))
+           + png_kisim(b'IEND', b''))
+
+    def jpeg_kisim(isaret, veri):
+        return bytes((255, isaret)) + struct.pack('>H', len(veri) + 2) + veri
+
+    # Sabit gri örnek: bir bileşen, DC ve AC sıfır, genlik 128.
+    huffman = b'\x00\x01' + bytes(16) + b'\x10\x01' + bytes(16)
+    jpeg = (b'\xff\xd8' + jpeg_kisim(0xdb, b'\0' + b'\1' * 64)
+            + jpeg_kisim(0xc0, bytes((8, 0, 1, 0, 1, 1, 1, 17, 0)))
+            + jpeg_kisim(0xc4, huffman) + jpeg_kisim(0xda, bytes((1, 1, 0, 0, 63, 0)))
+            + b'\x3f\xff\xd9')
+    bozuk = png[:-1] + bytes((png[-1] ^ 1,))
+    return (('PNG', png, rgb), ('JPEG', jpeg, ((b'\x80' * 3,),)), ('bozuk PNG', bozuk, None))
+
+
+def duvar_kos(c, bicim, resim, ornek=None):
+    gen, yuk = 1280, 776
+    a, b, t = (1, 64, 64), (2, 80, 72), (3, 96, 80)
+    ts = {1: ['> '], 2: ['Merhaba Dünya — ğüşıöç'], 3: ['> ']}
+    basliklar = {2: 'Görüntüleyici'}
+
+    def goruntu(ps, odak, fare, asama):
+        beklenen = kare(ps, odak, fare, ts, gen=gen, yuk=yuk, denetimler=True, duvar=True,
+                        resim=resim, basliklar=basliklar)
+        return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+    def tik():
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+
+    goruntu((a,), 1, (0, 0), f'{bicim} duvar ve kısayollar')
+    if bicim == 'PNG':
+        git(c, 44, 108)
+        tik()
+        goruntu((a,), 1, (44, 108), 'tek tık belgeyi açmaz')
+        once = c.tik()
+        bekle('Simge çift tıklama aralığı doldu', c.tik, lambda tik: tik >= once + 45,
+              sure=5, surec=c.p)
+        tik()
+        tik()
+        goruntu((a, b), 2, (44, 108), 'belge kısayolu')
+        git(c, 44, 34)
+        tik()
+        tik()
+        yol = goruntu((a, b, t), 3, (44, 34), 'uygulama kısayolu')
+        if ornek:
+            ornek.write_bytes(yol.read_bytes())
+    ilk = len(c.output())
+    tus_bekle(c, 'esc', True)
+    tus_bekle(c, 'esc', False)
+    bekle('Duvar kâhini masaüstü çıkışı', lambda: c.output()[ilk:],
+          lambda veri: b'cikis=0]\n' in veri and veri.endswith(b'KABUK_HAZIR\n'),
+          sure=15, surec=c.p)
+    c.expected = c.output()
+    print(f'DALGA42 DUVAR OK {bicim}')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -450,12 +520,21 @@ def main():
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos}
-    p.add_argument('--senaryo', choices=senaryolar, default='odak')
+    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
     derle(a.derleyici, a.kaynak, elf)
     masaustu = elf.read_bytes()
+    if a.senaryo == 'duvar':
+        for bicim, ham, resim in duvar_ornekleri():
+            usb, nvme, sata = imajlar(w, {}, masaustu=masaustu, duvar=ham)
+            with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
+                      ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+                c = SurecConsole(w, q, proc, seri)
+                duvar_kos(c, bicim, resim, a.ornek)
+                c.shutdown()
+        return
     acilis = a.senaryo in ('acilis', 'menu')
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None)

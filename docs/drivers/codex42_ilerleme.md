@@ -49,3 +49,10 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 - `dalga42-menu` iki derleyicide ESP menü dosyasının değiştirdiği sırayı, fareyle açmayı, klavye dolaşımını, ikinci terminali ve Kapat öğesini piksel kâhini ve seri dönüşle doğruladı. Olumlu koşum `build/dalga42/bolum6-menu.log` altında.
 - Aşağı tuşuyla ilerlemeyi atlayan mutasyon iki derleyicide derlendi ve seçim rengi kâhini kırmızı oldu. Birim kapısı CRLF, boş, bilinmeyen ve yinelenen girdileri doğruladı. Lint geçti.
 - VARSAYIM: Yazılabilir `/ayarlar/menu` dosyası, ESP'deki `/KEMGU/MENU.TXT` sırasından önce gelir. Hatalı dosya varsayılan listeyi açar. Kapat grafik oturumunu kapatır.
+
+## 7 — Duvar kâğıdı ve simgeler
+
+- `/ayarlar/duvar` veya ESP'deki `/KEMGU/DUVAR` PNG ve JPEG resmi masaüstü alanına en yakın komşuyla ölçeklenir. Terminal ve Merhaba simgeleri iki farklı pencere açar. [QEMU örneği](dalga42_ekranlar/07_duvar.png)
+- `dalga42-duvar` C ve öz derleyicide Python'un ürettiği PNG renk bölgelerini, gri JPEG'i ve bozuk PNG'de yerleşik arka plana dönüşü doğruladı. Tek tıklama pencere açmadı. Çift tıklamalar belgeyi ve terminali açtı. Mevcut PNG ve JPEG birim kapıları, menü kapısı ve lint geçti.
+- Çift tıklamayı devreden çıkaran mutasyon her iki derleyicide derlendi ve belge kısayolunun beklenen penceresini açamadı. Günlükler `build/dalga42/bolum7-ilk.log` ve `build/dalga42/mut7.log` altında.
+- VARSAYIM: Başlangıç kısayolları Terminal ve açılış bölümünün Merhaba belgesidir. Resim dosyası boyutu 512 KiB ile sınırlandırılır. Yerleşik görüntü çözücülerin boyut denetimleri uygulanır.

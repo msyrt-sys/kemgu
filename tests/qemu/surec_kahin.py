@@ -23,7 +23,8 @@ from usb14_imaj import dogrula as usb_dogrula
 from kabuk14_kahin import kabuk14_kos
 from duzenle_kahin import duzenle_kos, gezgin_kos, salt_gezgin
 from dalga33_pencere_kahin import pencere_kos, terminal_kos
-from dalga42_masaustu_kahin import MENU_DOSYASI, acilis_kos, cizim_kos, cubuk_kos, menu_kos, odak_kos, pencere_islemleri
+from dalga42_masaustu_kahin import (MENU_DOSYASI, acilis_kos, cizim_kos, cubuk_kos, duvar_kos,
+                                  duvar_ornekleri, menu_kos, odak_kos, pencere_islemleri)
 from uefi_kabuk_kahin import keys
 from psf_kahin import font_yukle, glif_ciz, screendump, karsilastir
 
@@ -497,6 +498,13 @@ def kos(w, tekrar, senaryo, ilk=1):
                   ag_aygitlari=("-nic", "none")) as (q, p, seri):
             c = SurecConsole(w, q, p, seri)
             menu_kos(c)
+            c.shutdown()
+        bicim, ham, resim = duvar_ornekleri()[0]
+        usb, nvme, sata = imajlar(w, {}, masaustu=programlar["masaustu.elf"], duvar=ham)
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none")) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            duvar_kos(c, bicim, resim)
             c.shutdown()
 
 

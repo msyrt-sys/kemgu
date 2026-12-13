@@ -35,8 +35,12 @@ def yazi(satir, x, y, metin, son=None):
                     satir(x + i * gen + s, y + r, 1, YAZI_ON)
 
 
-def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False, duvar=False):
-    if duvar:
+def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False, duvar=False,
+         resim=None, basliklar=None):
+    if resim:
+        satirlar = [b''.join(r[len(r) * x // gen] for x in range(gen)) for r in resim]
+        alan = bytearray(b''.join(satirlar[len(resim) * y // yuk] for y in range(yuk)))
+    elif duvar:
         alan = bytearray(b''.join(bytes((16, 30 + y // 24, 48 + y // 24)) * gen for y in range(yuk)))
     else:
         alan = bytearray(ARKA * (gen * yuk))
@@ -45,6 +49,18 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
         bas = 3 * (y * gen + x)
         alan[bas:bas + 3 * adet] = renk * adet
 
+    if duvar:
+        for y, ad, govde, cizgi in ((24, 'Terminal', IC, ODAK), (96, 'Merhaba', YAZI_ON, bytes.fromhex('69859e'))):
+            for i in range(28):
+                satir(32, y + i, 28, cizgi)
+                if 0 < i < 27:
+                    satir(33, y + i, 26, govde)
+            yazi(satir, 16, y + 32, ad)
+        for x in range(38, 43):
+            satir(x, 31 + x - 38, 1, YAZI_ON)
+            satir(x, 39 - x + 38, 1, YAZI_ON)
+        for y in (104, 108, 112, 116):
+            satir(38, y, 16, bytes.fromhex('69859e'))
     for kimlik, x, y, *boyut in pencereler:
         w, h = boyut or (272, 160)
         for r in range(h):
@@ -63,7 +79,8 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
                 for dy in range(2, k - 1):
                     satir(x + w - (k - dy), y + h - dy, 1, KENAR)
         if terminaller is not None:
-            yazi(satir, x+8, y+4, f'Terminal {kimlik}', lambda _: x + w - (40 if denetimler else 20))
+            baslik = (basliklar or {}).get(kimlik, f'Terminal {kimlik}')
+            yazi(satir, x+8, y+4, baslik, lambda _: x + w - (40 if denetimler else 20))
             adet = min(8, (h - 32) // 16)
             for r, metin in enumerate(terminaller[kimlik][-adet:]):
                 yazi(satir, x+8, y+28+16*r, metin,

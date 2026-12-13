@@ -7,7 +7,7 @@ from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
-                yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None):
+                yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -61,6 +61,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not 1 <= len(masa_menu) <= 1024:
             raise ValueError('Masaüstü menü boyutu')
         cekirdek+=entry(b'MENU    TXT',ayir(masa_menu),len(masa_menu))
+    if duvar is not None:
+        if not 1 <= len(duvar) <= 524288:
+            raise ValueError('Duvar kâğıdı dosya boyutu')
+        cekirdek+=entry(b'DUVAR      ',ayir(duvar),len(duvar))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -117,6 +121,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         assert bolumden_oku(esp, '/KEMGU/MASAUSTU.ELF') == masaustu
     if masa_menu is not None:
         assert bolumden_oku(esp, '/KEMGU/MENU.TXT') == masa_menu
+    if duvar is not None:
+        assert bolumden_oku(esp, '/KEMGU/DUVAR') == duvar
     assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
     assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
     assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR
@@ -139,8 +145,10 @@ if __name__=='__main__':
     p.add_argument('--yayinci',type=Path)
     p.add_argument('--indir',type=Path)
     p.add_argument('--masaustu',type=Path)
+    p.add_argument('--duvar',type=Path)
     a=p.parse_args()
     anahtar=a.yayinci.read_bytes() if a.yayinci else None
     indir=a.indir.read_bytes() if a.indir else None
     masaustu=a.masaustu.read_bytes() if a.masaustu else None
-    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir,masaustu=masaustu)
+    duvar=a.duvar.read_bytes() if a.duvar else None
+    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir,masaustu=masaustu,duvar=duvar)

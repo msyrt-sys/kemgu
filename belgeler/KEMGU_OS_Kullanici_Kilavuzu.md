@@ -1823,6 +1823,16 @@ baslat masaustu
 echo masaustu-sonu
 ```
 
+### Duvar kâğıdı ve kısayollar
+
+Bir PNG veya JPEG dosyasını `/ayarlar/duvar` yoluna koyduğunuzda
+masaüstü resmi açılışta ekran alanına ölçekler. Canlı imajlar resmi
+`/KEMGU/DUVAR` yolundan da alabilir. Dosyanın üst sınırı 512 KiB'dir.
+Bozuk veya eksik dosyada yerleşik duvar kâğıdı kullanılır.
+
+Terminal ve Merhaba simgelerini çift tıklayarak yeni terminali veya
+örnek belgeyi açabilirsiniz.
+
 ### Uygulama menüsü
 
 Görev çubuğundaki KEMGU düğmesi veya Alt+F1 menüyü açar. Yukarı ve
