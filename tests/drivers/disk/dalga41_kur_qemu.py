@@ -477,7 +477,9 @@ def durum_sinama(w,nvme,sata,veri,derleyici,kaynak,ornekler):
 
 def kapanis_sinama(w,nvme,sata,veri,derleyici):
     elf=w/'kapanis.elf'
-    derle(derleyici,Path('tests/drivers/disk/dalga41_kapanis_konuk.kem'),elf)
+    kaynak=w/'kapanis.kem'
+    kaynak.write_bytes(Path('tests/drivers/disk/dalga41_kapanis_konuk.kem.in').read_bytes())
+    derle(derleyici,kaynak,elf)
     veri_yukle(w,veri,{'':{'kapanis.elf':elf.read_bytes()}})
     opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
 
