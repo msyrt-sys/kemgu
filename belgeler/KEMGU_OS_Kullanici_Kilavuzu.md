@@ -195,6 +195,23 @@ baslat /ev/masaustu.elf terminal
 ayarlar yaz oturum=kapali
 ```
 
+## USB yedeği
+
+Kurulu sistemde `yedekle` kullanıcı dosyalarını ve ayarları tek bir
+imzasız ZIP dosyasında toplar. `/ayarlar` arşivde ayrı bir köktür.
+Açılış günlükleri ve sistem kayıtları kurulu diskte kalır. ZIP en çok
+64 KiB boyutundadır. USB veri bölümünü yazılabilir bağlayın ve yeni bir
+dosya adı seçin. Geri yükleme her üyeyi ve çakışmaları yazmadan önce
+denetler. Aynı baytları içeren dosyaları korur ve farklı içerikle
+karşılaşırsa işlemi durdurur.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_yedek_qemu.py -->
+```text
+bagla --yazilabilir usb0p1
+yedekle /diskler/usb0p1/yedek.zip
+geri_yukle /diskler/usb0p1/yedek.zip
+```
+
 ## Güncelleme
 
 `guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı
@@ -2786,6 +2803,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `kur` | kur [--onayla] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından boş iç diske kurar. --sifreli veri bölümü için parola ister. |
+| `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
+| `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
 | `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını B bölümüne yazar. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |

@@ -1342,6 +1342,23 @@ _dalga41-kanal: $(X86_KAHIN_ON)
 	  python3 -B tests/drivers/disk/dalga41_guncel_qemu.py "build/$$d" --kanal || exit $$?; \
 	done
 
+.PHONY: dalga41-yedek _dalga41-yedek dalga41-ek-kapilari
+dalga41-yedek:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-yedek
+
+_dalga41-yedek: $(X86_KAHIN_ON)
+	@for d in kemgu$(EXE) codegen$(EXE); do \
+	  python3 -B tests/drivers/disk/dalga41_yedek_qemu.py "build/$$d" || exit $$?; \
+	done
+
+test-drivers: dalga41-ek-kapilari
+dalga41-ek-kapilari:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-ag-kur _dalga41-kanal _dalga41-sifreli-kur _dalga41-yedek; \
+	else \
+	  echo 'ATLANDI (QEMU veya OVMF yok): Dalga 41 ek kapıları'; \
+	fi
+
 .PHONY: dalga41-oturum _dalga41-oturum
 dalga41-oturum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-oturum

@@ -130,3 +130,9 @@
 - `kur --sifreli` açılış ve sistem bölümlerini ortak kurulum yoluyla yazar. Veri bölümünde parola anahtarı PBKDF2-HMAC-SHA256 ile türetilir. ChaCha20-Poly1305 her yayımlanmış sektörün adresini ve sıra numarasını bağlar. Eski yuva, yeni yuva başlığı kalıcı olana kadar korunur. `sifreli ac` doğru parolayla `/ev` ve `/ayarlar` bağlarını açar.
 - `make -f tests/drivers/Makefile.drivers dalga41-sifreli-kur` iki derleyicide parola tekrarını, QMP kesintisi sonrası koruyucu MBR’nin yayımlanmadığını, yanlış parolanın diski değiştirmediğini ve kurulumun doğru parolayla sürdüğünü ölçtü. Konak Python AEAD uygulaması veri sektörlerini açtı, dosyayı ve FAT32’yi doğruladı. Bir şifreli sektörün baytı değiştirilince konuk açık doğrulama hatası verdi.
 - FAT geometrisini bir sektör kısaltan C mutasyonu bağımsız BPB boyutu denetiminde yakalandı. Günlükler `build/dalga41/ek1-kesinti.log` ve `build/dalga41/ek1-mut.log` altında.
+
+## Ek 4 — USB yedekleme ve geri yükleme
+
+- `yedekle` kullanıcı dosyalarını ve ayarları, önceden yazılabilir bağlanmış USB veri bölümüne tek ZIP olarak kaydeder. `geri_yukle` kökleri, üye CRC’lerini ve hedef çakışmalarını ilk yazımdan önce denetler. Daha önce geri yüklenmiş aynı içerik atlanır.
+- `make -f tests/drivers/Makefile.drivers dalga41-yedek` iki derleyicide iki ayrı kurulu disk ve tek USB ile geçti. Konak ZIP okuyucusu hem ev dosyasını hem ayar baytlarını ölçtü. Geçersiz köklü arşiv ve farklı hedef dosyası, hedef disk özeti değişmeden reddedildi. Çift geri yükleme ve USB’siz yeniden açılışta dosya ile oturum ayarı doğrulandı. Konak `fsck.fat -n` denetimleri geçti.
+- Ayar ağacını dışarıda bırakan C mutasyonu bağımsız ZIP okuyucusunda `ayarlar/sistem.cfg` eksikliğine takıldı. Günlükler `build/dalga41/ek4.log` ve `build/dalga41/ek4-mut.log` altında.
