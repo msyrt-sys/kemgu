@@ -59,6 +59,7 @@ sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
 sabit KSV_STDERR_ESLE: tam32 = -8;
 sabit KSV_STDERR_KONSOL: tam32 = -9;
+sabit KSV_TUS_KAPASITE: tam32 = 256;
 yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; yol_deposu: tam64; }
 yapı KsvSinyal {
     isleyiciler: Dizi<tam64>; kosucular: Dizi<tam64>; bekleyen: tam64;
@@ -70,7 +71,8 @@ yapı KsvBaglam {
     kilitler: Dizi<DosyaKilidi>;
     sinyal: KsvSinyal;
     x: XhciDurum; xb: tam64; klavye_indeksi: tam32; h: HidKlavye; tr: KlavyeDurumu;
-    hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
+    hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; olay_adet: tam32;
+    ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
 }
 küresel değişken ksv_baglam_adresi: tam64 = 0;
 // [D-938] Kabukta kalıcı durum kuran çağrılar için sahip bölge (`bölge_bu()`).
@@ -561,16 +563,19 @@ işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
     eğer değil kt_izle(o) { ver 0; }
     eğer b.ilk_tus ve o.kod == 28 ve o.bas == 0 { ver 0; }
     b.ilk_tus=yanlış;
-    eğer b.olay_konum == dizi_boyut(b.olaylar) { b.olaylar=[]; b.olay_konum=0; }
-    eğer dizi_boyut(b.olaylar) >= 256 {
-        eğer b.olay_konum == 0 { ver -105; }
-        değişken kalan: Dizi<TusHamOlay> = [];
-        iken b.olay_konum < dizi_boyut(b.olaylar) {
-            dizi_ekle(kalan,dizi_al(b.olaylar,b.olay_konum)); b.olay_konum=b.olay_konum+1;
-        }
-        b.olaylar=kalan; b.olay_konum=0;
-    }
-    dizi_ekle(b.olaylar,o); ver 0;
+    eğer b.olay_adet>=KSV_TUS_KAPASITE { ver -105; }
+    değişken y: tam32=(b.olay_konum+b.olay_adet)%KSV_TUS_KAPASITE;
+    eğer y==dizi_boyut(b.olaylar) { dizi_ekle(b.olaylar,o); }
+    değilse { dizi_yaz(b.olaylar,y,o); }
+    b.olay_adet=b.olay_adet+1;
+    ver 0;
+}
+// Çağıran kuyrukta en az bir olay olduğunu denetler.
+işlev ksv_tus_cikar(b: &değişken KsvBaglam) -> TusHamOlay {
+    değişken o: TusHamOlay=dizi_al(b.olaylar,b.olay_konum);
+    b.olay_konum=(b.olay_konum+1)%KSV_TUS_KAPASITE;
+    b.olay_adet=b.olay_adet-1;
+    ver o;
 }
 // Tüketiciye ulaşmış farklı HID raporları; basıp bırakma bekleyişi host hızına bağlı değildir.
 küresel değişken kl_rapor_sayisi: tam64 = 0;
@@ -617,8 +622,8 @@ işlev ksv_tus_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
     eğer değil kxs_aralik(p,32,doğru) { ver 0-KX_HATA_FAULT; }
     değişken o: TusHamOlay = TusHamOlay {kod:0,unicode:0,bas:0,degistirici:0};
-    eğer b.olay_konum < dizi_boyut(b.olaylar) {
-        o=dizi_al(b.olaylar,b.olay_konum); b.olay_konum=b.olay_konum+1;
+    eğer b.olay_adet>0 {
+        o=ksv_tus_cikar(b);
     } değilse eğer kt_hazir() { o=kt_yinele(); } değilse { ver 1; }
     kxm_y64(p,o.kod olarak tam64); kxm_y64(p+8,o.unicode olarak tam64);
     kxm_y64(p+16,o.bas olarak tam64); kxm_y64(p+24,o.degistirici olarak tam64); ver 0;
@@ -1110,7 +1115,7 @@ işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
         eğer değil f.acik {
             eğer fd==1 veya fd==2 { ver 2; }
             eğer fd==0 ve kxs_on_pid==kxs_pid {
-                eğer b.olay_konum<dizi_boyut(b.olaylar) veya kt_hazir() { ver 1; }
+                eğer b.olay_adet>0 veya kt_hazir() { ver 1; }
                 ver 0;
             } ver 4;
         }
@@ -1494,7 +1499,8 @@ movq (%rsp), %rsp"#
     eğer num!=KX_SIS_AC ve num!=KX_SIS_OKU ve num!=KX_SIS_YAZ ve num!=KX_SIS_KONUMLA ve
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
-         num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ {
+         num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
+         num!=KX_SIS_EKRAN_YAZ {
         ver ksv_cagir(kalici,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();

@@ -128,6 +128,14 @@ işlev pnc_kapat(m: &değişken PencereMasa, i: tam32) {
     dizi_yaz(m.pencereler,i,p);
     eğer m.odak==p.kimlik { pnc_odak_gerial(m); }
 }
+genel işlev pnc_kimlik_kapat(m: &değişken PencereMasa,kimlik: tam32) -> mantıksal {
+    değişken i: tam32=pnc_ara(m.pencereler,kimlik);
+    eğer i<0 { ver yanlış; }
+    pnc_kapat(m,i);
+    eğer m.suruklenen==kimlik { m.suruklenen=-1; }
+    eğer m.tik_kimlik==kimlik { m.tik_kimlik=-1; }
+    ver doğru;
+}
 işlev pnc_odak_gerial(m: &değişken PencereMasa) {
     m.odak=-1;
     değişken j: tam32=dizi_boyut(m.pencereler)-1;

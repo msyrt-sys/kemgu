@@ -11,7 +11,7 @@ işlev dene(b: Dizi<dtam8>) -> mantıksal {
         değişken k: Konsol = v; değişken d: VtDurumu = vt_yeni(7, 0); değişken i: tam32 = 0;
         iken i < dizi_boyut(b) { vt_bayt(&değişken d, &değişken k, oku_u8(b, i)); i = i + 1; }
         vt_bitir(&değişken d, &değişken k);
-        ver k.x >= 0 ve k.x < 16 ve k.y >= 0 ve k.y < 4 ve dizi_boyut(d.utf8) == 0 ve dizi_boyut(d.parametreler) <= 16;
+        ver k.x >= 0 ve k.x < 16 ve k.y >= 0 ve k.y < 4 ve d.utf8_boy == 0 ve dizi_boyut(d.parametreler) <= 16;
     } }
 }
 

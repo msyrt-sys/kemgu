@@ -110,3 +110,16 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 - Ayarlar penceresinde F2 içerik yazılarını 1x ve 2x arasında değiştirir. F3 yüksek karşıtlık temasını açar. Ölçek değişince terminal satır ve sütunları, metin seçimi ve fare koordinatları yeni hücre boyutunu kullanır. [QEMU örneği](dalga42_ekranlar/14_erisim.png)
 - `dalga42-erisim` iki derleyicide büyütülmüş PSF desenini, yüksek karşıtlığı, terminale yazmayı, odaksız ayar tuşunun etkisiz kalmasını ve 1x'e dönüşü doğruladı. F2'yi 1x'te bırakan mutasyon iki derleyicide derlendi ve 2x yazı piksel denetiminde yakalandı. Duvar kâğıdı ve lint yeniden geçti.
 - VARSAYIM: Yazı büyütme pencere içeriğine uygulanır. Başlık ve görev çubuğu aynı çerçeve ölçülerini kullanır. Seçim, yazılabilir `/ayarlar/erisim` dosyası varsa saklanır. Günlükler `build/dalga42/bolum14-erisim.log` ile `bolum14-mut.log` altında.
+
+## 15 — Süreç hatası ve bellek ölçümü
+
+- Geçersiz buyrukla kapanan kullanıcı sürecinin penceresi kaldırılır. Diğer terminal odağı alıp komut çalıştırmaya devam eder. [QEMU örneği](dalga42_ekranlar/15_saglamlik.png)
+- Spark x86_64 QEMU üzerinde tohum 42 ile iki ayrı 1.800 saniyelik koşum tamamlandı. Ölçümler 15 saniyede bir, konuk yeni girdi beklerken alındı. Terminalin 64 satırlık geçmişi hazırlık çıktısıyla dolduruldu. Sayaç, ölçümden önceki 64 rastgele girdiyi de içeriyor.
+
+| Derleyici | Toplam girdi | Masaüstü canlı, bayt | Çekirdek canlı, bayt | Boş çerçeve |
+| --- | ---: | ---: | ---: | ---: |
+| C | 6.478 | 1.520.336 | 2.761.520 | 43.942 |
+| Öz | 6.005 | 1.585.952 | 3.361.792 | 43.747 |
+
+- Başlangıç ve bitişte tablodaki canlı bellek ve boş çerçeve değerleri eşitti. Kalıcı bölge kullanımı da aynı kaldı. Öz derleyicide kullanıcı yığınının ayrılmış alanı 2.371.072 bayttan 2.436.656 bayta çıktı. Kullanım değeri aynı kaldı. Çıkış sonrasında kabuk geri geldi. Ham ölçümler ve koşum günlüğü `build/dalga42/` altında.
+- Hatalı pencereyi kapatmayı atlayan mutasyon piksel kâhininde, pano tahsisini geri getiren mutasyon bellek kâhininde yakalandı. İki mutasyon C ve öz derleyicide derlendi. Sürücü paketi, lint, PS/2 IRQ ve karma girdi regresyonları geçti. [C42-002 ve C42-003](codex42_bulgular.md)
