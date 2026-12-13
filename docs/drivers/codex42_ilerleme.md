@@ -21,7 +21,7 @@
 - Spark x86_64 QEMU/TCG üzerinde 1280×800, sekiz terminal ve 12 sürükleme karesi. C derleyicisinde medyan 68,2 ms ve en uzun 87,2 ms. Öz derleyicide medyan 182,6 ms ve en uzun 227,9 ms. Süre QMP girdi gönderiminden doğru kareyi okuyan ekran dökümüne kadar ölçüldü.
 - İki derleyicide de her hareket için 45.440 piksel aktarıldı. Kâhin tüm masaüstü alanını bağımsız olarak çizdi ve 9 tam ekran terminal isteğinin reddedilmesini doğruladı. [QEMU örneği](dalga42_ekranlar/03_cizim.png)
 - Eski pencere alanının işaretlenmesini kaldıran mutasyon iki derleyicide de derlendi ve ilk sürükleme karesinde eski çerçeve izi bıraktı. ABI kapısı yeşil. Lint, 5. bölümde ABI iz adları yeniden üretildikten sonra geçti. Günlükler `build/dalga42/bolum3-cizim.log` ve `build/dalga42/mut3.log` altında.
-- VARSAYIM: Arka tamponun belleğini karşılamak için tam ekran kipinde ve sekizden fazla terminalde geçmiş 512 satırdır. GOP piksel aktarımı ekran taramasına kilitlenmediği için ara kare ve fiziksel yırtılma garantisi açık kaldı.
+- GOP piksel aktarımı ekran taramasına kilitlenmediği için ara kare ve fiziksel yırtılma garantisi açık kaldı.
 
 ## 4 — Açılış ve seri kabuk
 
@@ -56,3 +56,10 @@ Aynı komut Spark'ta yeniden koştu ve çıkış 0 verdi. Duvar süresi 22 dk 06
 - `dalga42-duvar` C ve öz derleyicide Python'un ürettiği PNG renk bölgelerini, gri JPEG'i ve bozuk PNG'de yerleşik arka plana dönüşü doğruladı. Tek tıklama pencere açmadı. Çift tıklamalar belgeyi ve terminali açtı. Mevcut PNG ve JPEG birim kapıları, menü kapısı ve lint geçti.
 - Çift tıklamayı devreden çıkaran mutasyon her iki derleyicide derlendi ve belge kısayolunun beklenen penceresini açamadı. Günlükler `build/dalga42/bolum7-ilk.log` ve `build/dalga42/mut7.log` altında.
 - VARSAYIM: Başlangıç kısayolları Terminal ve açılış bölümünün Merhaba belgesidir. Resim dosyası boyutu 512 KiB ile sınırlandırılır. Yerleşik görüntü çözücülerin boyut denetimleri uygulanır.
+
+## 8 — Yeniden boyutlanan terminal
+
+- Masaüstü terminalinin VT hücreleri pencereyle büyüyüp küçülür. Alt ekran açıksa hem etkin hem saklanan tampon yeniden boyutlanır. Her terminalin çalışma dizini, girdisi ve geçmişi bağımsızdır. [QEMU örneği](dalga42_ekranlar/08_terminal.png)
+- `dalga42-ssh` iki derleyicide yerel OpenSSH PTY'sinin 32×8 ile başladığını, 42×12'ye büyüdüğünü ve 22×5'e küçüldüğünü doğruladı. QMP, kırmızı Türkçe alt ekran metnini ve öteki terminalin çıktısını PSF deseninden doğruladı. `indir` yerel HTTPS yanıtını kaydetti. HTTP isteği reddedildi ve sunucuya ek istek ulaşmadı.
+- Boyut iletisini kaldıran mutasyon her iki derleyicide derlendi ve 42×12 SSH bildirimi beklenirken yakalandı. Günlükler `build/dalga42/bolum8-ssh.log`, `mut8-c.log` ve `mut8-oz.log` altında. Konsol ve VT birim kapıları, pencere işlemleri, duvar kâğıdı, imaj ve lint geçti.
+- Masaüstü imajı SSH ve HTTPS istemcilerini ESP'ye ekler. VARSAYIM: Yeniden boyutlanan pencerelerin bellek kullanımı için geçmiş terminal başına 64 satırla sınırlıdır.

@@ -1,5 +1,5 @@
 // VT100/ANSI ve UTF-8 akışı; bilinmeyen diziler ekran yazısı olmaz.
-kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_imlece_yaz, konsol_imlec, konsol_alan_sil, konsol_kaydir_bolge, konsol_tumu_kirli, konsol_degistir };
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_imlece_yaz, konsol_imlec, konsol_alan_sil, konsol_kaydir_bolge, konsol_tumu_kirli, konsol_degistir, konsol_boyutla };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
 genel yapı VtDurumu {
     kip: tam32; genel parametreler: Dizi<tam32>; sayi: tam32; ozel: mantıksal;
@@ -22,6 +22,21 @@ genel işlev vt_yeni(on: tam32, arka: tam32) -> VtDurumu {
 
 genel işlev vt_girdi_sifirla(d: &değişken VtDurumu) {
     d.fare_izle=yanlış; d.fare_sgr=yanlış; d.parantezli=yanlış;
+}
+
+genel işlev vt_boyutla(d: &değişken VtDurumu,k: &değişken Konsol,gen: tam32,yuk: tam32) -> mantıksal {
+    eğer değil konsol_boyutla(k,gen,yuk) { ver yanlış; }
+    d.ust=0; d.alt=-1; d.sar=yanlış;
+    eşleş d.ana {
+        hiç=>{}
+        değer(eski)=>{
+            değişken ana: Konsol=eski;
+            eğer konsol_boyutla(&değişken ana,gen,yuk) {
+                d.ana=değer(ana); d.ana_ust=0; d.ana_alt=-1; d.ana_sar=yanlış;
+            }
+        }
+    }
+    ver doğru;
 }
 
 // 1000 düğme kenarlarını, 1006 SGR koordinat kodlamasını seçer.
@@ -120,9 +135,13 @@ işlev sgr_uygula(d: &değişken VtDurumu,k: &değişken Konsol) {
 işlev vt_alternatif(d: &değişken VtDurumu,k: &değişken Konsol,ac: mantıksal) {
     eşleş d.ana {
         hiç=>{ eğer ac {
-            eşleş konsol_yeni(k.sutunlar,k.satirlar,k.on,k.arka) { hata(e)=>{} tamam(y)=>{
+            değişken yuk: tam32=dizi_boyut(k.kirli);
+            değişken gen: tam32=dizi_boyut(k.kodlar)/yuk;
+            eşleş konsol_yeni(gen,yuk,k.on,k.arka) { hata(e)=>{} tamam(y)=>{
+                değişken ekran: Konsol=y;
+                konsol_boyutla(&değişken ekran,k.sutunlar,k.satirlar);
                 d.ana=değer(*k); d.ana_ust=d.ust; d.ana_alt=d.alt; d.ana_sar=d.sar;
-                konsol_degistir(k,y); d.ust=0; d.alt=-1; d.sar=yanlış;
+                konsol_degistir(k,ekran); d.ust=0; d.alt=-1; d.sar=yanlış;
             } }
         } }
         değer(ana)=>{ eğer değil ac {

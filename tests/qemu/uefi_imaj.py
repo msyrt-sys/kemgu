@@ -7,7 +7,7 @@ from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
-                yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None):
+                yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None, ssh=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -57,6 +57,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not masaustu.startswith(b'\x7fELF'):
             raise ValueError('Masaüstü uygulaması ELF olmalı')
         cekirdek+=entry(b'MASAUSTUELF',ayir(masaustu),len(masaustu))
+    if ssh is not None:
+        if not ssh.startswith(b'\x7fELF'):
+            raise ValueError('SSH istemcisi ELF olmalı')
+        cekirdek+=entry(b'SSH     ELF',ayir(ssh),len(ssh))
     if masa_menu is not None:
         if not 1 <= len(masa_menu) <= 1024:
             raise ValueError('Masaüstü menü boyutu')
@@ -119,6 +123,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         assert bolumden_oku(esp, '/KEMGU/INDIR.ELF') == guncel_indir
     if masaustu is not None:
         assert bolumden_oku(esp, '/KEMGU/MASAUSTU.ELF') == masaustu
+    if ssh is not None:
+        assert bolumden_oku(esp, '/KEMGU/SSH.ELF') == ssh
     if masa_menu is not None:
         assert bolumden_oku(esp, '/KEMGU/MENU.TXT') == masa_menu
     if duvar is not None:
@@ -146,9 +152,11 @@ if __name__=='__main__':
     p.add_argument('--indir',type=Path)
     p.add_argument('--masaustu',type=Path)
     p.add_argument('--duvar',type=Path)
+    p.add_argument('--ssh',type=Path)
     a=p.parse_args()
     anahtar=a.yayinci.read_bytes() if a.yayinci else None
     indir=a.indir.read_bytes() if a.indir else None
     masaustu=a.masaustu.read_bytes() if a.masaustu else None
     duvar=a.duvar.read_bytes() if a.duvar else None
-    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir,masaustu=masaustu,duvar=duvar)
+    ssh=a.ssh.read_bytes() if a.ssh else None
+    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir,masaustu=masaustu,duvar=duvar,ssh=ssh)

@@ -1560,6 +1560,16 @@ dalga42-odak dalga42-islemler dalga42-cizim dalga42-acilis dalga42-cubuk dalga42
 _dalga42-odak _dalga42-islemler _dalga42-cizim _dalga42-acilis _dalga42-cubuk _dalga42-menu _dalga42-duvar: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga42_masaustu_harness.sh $(subst _dalga42-,,$@)
 
+.PHONY: dalga42-ssh _dalga42-ssh
+dalga42-ssh:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga42-ssh
+
+_dalga42-ssh: $(X86_KAHIN_ON) $(RT)
+	@mkdir -p build/dalga42 build/dalga37
+	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
+	  python3 tests/drivers/ag/dalga37_openssh_qemu.py build/$$d --genis --ornek build/dalga42/ssh-$$d.ppm || exit $$?; \
+	done
+
 .PHONY: dalga42-imaj _dalga42-imaj
 DALGA42_IMAJ ?= build/dalga42/masaustu-uefi.img
 DALGA42_DERLEYICI ?= build/kemgu$(EXE)
@@ -1570,7 +1580,10 @@ _dalga42-imaj: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga42/imaj
 	@UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI=build/dalga42/imaj UEFI_DERLEYICI="$(DALGA42_DERLEYICI)" \
 	  UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-	@python3 -B tests/qemu/surec_elf.py build/dalga42/imaj/masaustu.elf \
-	  --kaynak test/kullanici/masaustu.kem --derleyici "$(DALGA42_DERLEYICI)"
+	@for arac in masaustu ssh indir; do \
+	  python3 -B tests/qemu/surec_elf.py "build/dalga42/imaj/$$arac.elf" \
+	    --kaynak "test/kullanici/$$arac.kem" --derleyici "$(DALGA42_DERLEYICI)" || exit $$?; \
+	done
 	@python3 -B tests/qemu/uefi_imaj.py "$(DALGA42_IMAJ)" build/dalga42/imaj/esp/EFI/BOOT/BOOTX64.EFI \
-	  build/dalga42/imaj/k.elf --masaustu build/dalga42/imaj/masaustu.elf
+	  build/dalga42/imaj/k.elf --masaustu build/dalga42/imaj/masaustu.elf \
+	  --ssh build/dalga42/imaj/ssh.elf --indir build/dalga42/imaj/indir.elf

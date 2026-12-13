@@ -4,7 +4,7 @@ genel yapı Konsol {
     genel sutunlar: tam32; genel satirlar: tam32; genel x: tam32; genel y: tam32;
     genel kodlar: Dizi<tam32>; genel renkler: Dizi<tam32>; genel arkalar: Dizi<tam32>; genel kirli: Dizi<tam32>;
     genel on: tam32; genel arka: tam32;
-    gecmis: Dizi<tam32>; gecmis_sinir: tam32; genel gecmis_boy: tam32; genel gecmis_toplam: tam64;
+    gecmis: Dizi<tam32>; gecmis_gen: tam32; gecmis_sinir: tam32; genel gecmis_boy: tam32; genel gecmis_toplam: tam64;
     kabuk_satir_basi: mantıksal;
 }
 genel yapı KonsolHucre { genel kod: tam32; genel on: tam32; genel arka: tam32; }
@@ -12,7 +12,7 @@ genel yapı KonsolHucre { genel kod: tam32; genel on: tam32; genel arka: tam32; 
 genel işlev konsol_degistir(k: &değişken Konsol,y: Konsol) {
     k.sutunlar=y.sutunlar; k.satirlar=y.satirlar; k.x=y.x; k.y=y.y;
     k.kodlar=y.kodlar; k.renkler=y.renkler; k.arkalar=y.arkalar; k.kirli=y.kirli;
-    k.on=y.on; k.arka=y.arka; k.gecmis=y.gecmis; k.gecmis_sinir=y.gecmis_sinir;
+    k.on=y.on; k.arka=y.arka; k.gecmis=y.gecmis; k.gecmis_gen=y.gecmis_gen; k.gecmis_sinir=y.gecmis_sinir;
     k.gecmis_boy=y.gecmis_boy; k.gecmis_toplam=y.gecmis_toplam; k.kabuk_satir_basi=y.kabuk_satir_basi;
 }
 genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam32) -> sonuç<Konsol, metin> {
@@ -23,13 +23,13 @@ genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam3
     iken i < sutunlar * satirlar { dizi_ekle(kodlar, 32); dizi_ekle(renkler, on); dizi_ekle(arkalar, arka); i = i + 1; }
     i = 0; iken i < satirlar { dizi_ekle(kirli, 1); i = i + 1; }
     ver tamam(Konsol { sutunlar: sutunlar, satirlar: satirlar, x: 0, y: 0, kodlar: kodlar, renkler: renkler, arkalar: arkalar, kirli: kirli, on: on, arka: arka,
-        gecmis: [], gecmis_sinir: 0, gecmis_boy: 0, gecmis_toplam: 0, kabuk_satir_basi: doğru });
+        gecmis: [], gecmis_gen: 0, gecmis_sinir: 0, gecmis_boy: 0, gecmis_toplam: 0, kabuk_satir_basi: doğru });
 }
 genel işlev konsol_gecmis_ac(k: &değişken Konsol, satir: tam32) {
     eğer satir<1 veya satir>1000 veya k.sutunlar*satir>349525 { ver; }
     değişken adet: tam32 = 3*k.sutunlar*satir;
     değişken gecmis: Dizi<tam32> = dizi_olustur(adet);
-    k.gecmis=gecmis; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
+    k.gecmis=gecmis; k.gecmis_gen=k.sutunlar; k.gecmis_sinir=satir; k.gecmis_boy=0; k.gecmis_toplam=0;
 }
 genel işlev konsol_tumu_kirli(k: &değişken Konsol) {
     değişken i: tam32 = 0;
@@ -41,8 +41,9 @@ genel işlev konsol_gecmis_hucre(k: &Konsol, geri: tam32, satir: tam32, sutun: t
     }
     değişken kaynak: tam32 = satir-geri;
     eğer kaynak<0 {
+        eğer sutun>=k.gecmis_gen { ver KonsolHucre {kod:32,on:k.on,arka:k.arka}; }
         değişken eski: tam64 = (k.gecmis_toplam+(kaynak olarak tam64))%(k.gecmis_sinir olarak tam64);
-        değişken p: tam32 = ((eski olarak tam32)*k.sutunlar+sutun)*3;
+        değişken p: tam32 = ((eski olarak tam32)*k.gecmis_gen+sutun)*3;
         ver KonsolHucre {kod:dizi_al(k.gecmis,p),on:dizi_al(k.gecmis,p+1),arka:dizi_al(k.gecmis,p+2)};
     }
     değişken i: tam32 = kaynak*k.sutunlar+sutun;
@@ -54,13 +55,15 @@ genel işlev konsol_gecmis_ara(k: &Konsol,metin_sorgu: metin) -> tam32 {
     eğer k.gecmis_boy==0 { ver 0; }
     değişken sorgu: Dizi<tam32> = utf8_coz(metin_sorgu);
     değişken n: tam32=dizi_boyut(sorgu);
-    eğer n==0 veya n>k.sutunlar { ver 0; }
+    değişken gen: tam32=k.gecmis_gen;
+    eğer gen>k.sutunlar { gen=k.sutunlar; }
+    eğer n==0 veya n>gen { ver 0; }
     değişken geri: tam32=1;
     iken geri<=k.gecmis_boy {
         değişken satir: tam64=(k.gecmis_toplam-(geri olarak tam64))%(k.gecmis_sinir olarak tam64);
-        değişken bas: tam32=(satir olarak tam32)*k.sutunlar;
+        değişken bas: tam32=(satir olarak tam32)*k.gecmis_gen;
         değişken sutun: tam32=0;
-        iken sutun<=k.sutunlar-n {
+        iken sutun<=gen-n {
             değişken i: tam32=0;
             iken i<n ve dizi_al(k.gecmis,3*(bas+sutun+i))==dizi_al(sorgu,i) { i=i+1; }
             eğer i==n { ver geri; }
@@ -75,27 +78,66 @@ genel işlev konsol_alan_sil(k: &değişken Konsol, bas: tam32, adet: tam32) {
     değişken ilk: tam64 = bas olarak tam64;
     değişken son: tam64 = ilk + (adet olarak tam64);
     eğer ilk < 0 { ilk = 0; }
-    eğer son > (dizi_boyut(k.kodlar) olarak tam64) { son = dizi_boyut(k.kodlar) olarak tam64; }
+    değişken kapasite: tam64=(k.sutunlar*k.satirlar) olarak tam64;
+    eğer son > kapasite { son=kapasite; }
     değişken i: tam32 = ilk olarak tam32;
     iken (i olarak tam64) < son {
         dizi_yaz(k.kodlar, i, 32); dizi_yaz(k.renkler, i, k.on); dizi_yaz(k.arkalar, i, k.arka);
         dizi_yaz(k.kirli, i / k.sutunlar, 1); i = i + 1;
     }
 }
+
+// Ayrılmış dizileri koruyarak ortak sol üst alanı yeni satır adımına taşır.
+genel işlev konsol_boyutla(k: &değişken Konsol, gen: tam32, yuk: tam32) -> mantıksal {
+    eğer gen<1 veya yuk<1 veya yuk>dizi_boyut(k.kirli) veya gen>dizi_boyut(k.kodlar)/yuk { ver yanlış; }
+    eğer gen==k.sutunlar ve yuk==k.satirlar { ver doğru; }
+    değişken ortak_gen: tam32=gen;
+    değişken ortak_yuk: tam32=yuk;
+    eğer ortak_gen>k.sutunlar { ortak_gen=k.sutunlar; }
+    eğer ortak_yuk>k.satirlar { ortak_yuk=k.satirlar; }
+    değişken n: tam32=ortak_gen*ortak_yuk;
+    değişken i: tam32=0;
+    değişken adim: tam32=1;
+    eğer gen>k.sutunlar { i=n-1; adim=-1; }
+    iken i>=0 ve i<n {
+        değişken y: tam32=i/ortak_gen;
+        değişken x: tam32=i%ortak_gen;
+        değişken eski: tam32=y*k.sutunlar+x;
+        değişken yeni: tam32=y*gen+x;
+        dizi_yaz(k.kodlar,yeni,dizi_al(k.kodlar,eski));
+        dizi_yaz(k.renkler,yeni,dizi_al(k.renkler,eski));
+        dizi_yaz(k.arkalar,yeni,dizi_al(k.arkalar,eski));
+        i=i+adim;
+    }
+    k.sutunlar=gen; k.satirlar=yuk;
+    eğer k.x>=gen { k.x=gen-1; }
+    eğer k.y>=yuk { k.y=yuk-1; }
+    i=0;
+    iken i<ortak_yuk { konsol_alan_sil(k,i*gen+ortak_gen,gen-ortak_gen); i=i+1; }
+    konsol_alan_sil(k,ortak_yuk*gen,(yuk-ortak_yuk)*gen);
+    konsol_tumu_kirli(k);
+    ver doğru;
+}
+
 genel işlev konsol_kaydir_bolge(k: &değişken Konsol,ust: tam32,alt: tam32) {
     eğer ust<0 veya alt<ust veya alt>=k.satirlar { ver; }
     eğer k.gecmis_sinir>0 ve ust==0 ve alt==k.satirlar-1 {
         değişken satir: tam32 = (k.gecmis_toplam%(k.gecmis_sinir olarak tam64)) olarak tam32;
         değişken ilk: mantıksal = k.gecmis_boy<k.gecmis_sinir;
         değişken sutun: tam32 = 0;
-        iken sutun<k.sutunlar {
-            değişken kod: tam32 = dizi_al(k.kodlar,sutun);
-            değişken on: tam32 = dizi_al(k.renkler,sutun);
-            değişken arka: tam32 = dizi_al(k.arkalar,sutun);
+        iken sutun<k.gecmis_gen {
+            değişken kod: tam32=32;
+            değişken on: tam32=k.on;
+            değişken arka: tam32=k.arka;
+            eğer sutun<k.sutunlar {
+                kod=dizi_al(k.kodlar,sutun);
+                on=dizi_al(k.renkler,sutun);
+                arka=dizi_al(k.arkalar,sutun);
+            }
             eğer ilk {
                 dizi_ekle(k.gecmis,kod); dizi_ekle(k.gecmis,on); dizi_ekle(k.gecmis,arka);
             } değilse {
-                değişken p: tam32 = (satir*k.sutunlar+sutun)*3;
+                değişken p: tam32 = (satir*k.gecmis_gen+sutun)*3;
                 dizi_yaz(k.gecmis,p,kod); dizi_yaz(k.gecmis,p+1,on); dizi_yaz(k.gecmis,p+2,arka);
             }
             sutun=sutun+1;

@@ -1860,8 +1860,9 @@ açık veya küçültülmüş pencerelerin düğmeleri o pencereyi öne getirir.
 Çubuğun sağında disk ve bellek kullanımı, bağlantı durumu ve saat yer alır.
 
 1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
-ekranı kullanabilir. Tam ekran kipinde veya sekizden fazla terminal
-açıldığında her pencere son 512 satırı saklar.
+ekranı kullanabilir. Pencere sayısı belirtildiğinde ve otomatik açılan
+masaüstünde, her terminal son 64 satırı saklar. Pencere boyutu değiştiğinde
+satır ve sütun sayısı güncellenir. Açık SSH oturumuna yeni boyut bildirilir.
 
 <!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
 ```text
@@ -1875,6 +1876,9 @@ baslat masaustu terminal 16
 
 `pwd`, `cd` ve
 `echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
+`ssh` ve `indir` terminalde ELF istemcilerini çalıştırır. `dalga42-imaj`
+iki istemciyi açılış bölümüne ekler. `indir` HTTPS kullanır. İstemciler
+normal ve alternatif ekranlarını ilgili terminalde tutar.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
 pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
