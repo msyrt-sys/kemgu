@@ -1851,6 +1851,13 @@ Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
 
+### Erişilebilirlik
+
+KEMGU menüsünden Ayarlar'ı açın. F2 pencere içindeki PSF yazısını
+1x ve 2x arasında değiştirir. F3 yüksek karşıtlık temasını açıp kapatır.
+Ayarlar bölümü yazılabiliyorsa seçim sonraki masaüstü oturumunda da
+kullanılır.
+
 ### Dosyalar
 
 Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.

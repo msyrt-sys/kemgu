@@ -104,3 +104,9 @@ Kılavuzun kök arama kâhini yeni “penceresinin” biçimini beklenen konuya 
 - `dalga42-bildirim` iki derleyicide yerel HTTPS indirmesini, HTTP'nin reddini, QMP ile USB takmayı ve bildirim kaybolduktan sonra arka planın piksel desenini doğruladı. Bildirim metnini kaldıran mutasyon her iki derleyicide derlendi ve başarılı indirmeden sonra görünür metin kâhininde yakalandı.
 - Grafik girdi ve ekran sahibi, seri kabuğun başlattığı ön plan sürecinden ayrıldı. Bu değişiklikle `dalga42-guncel-bildirim` iki derleyicide imza, özet ve sürüm hatalarında bildirim olmadığını, geçerli yerel pakette B yuvasının hazır bildirimini ve sonraki açılışta sağlık kaydını doğruladı.
 - VARSAYIM: Aynı türden bekleyen bildirimler birleştirilir. Disk imajları ve TLS sunucuları test sırasında yereldir. Günlükler `build/dalga42/bolum13-bildirim.log`, `bolum13-guncel.log` ve `bolum13-mut.log` altında. Lint geçti.
+
+## 14 — Erişilebilirlik
+
+- Ayarlar penceresinde F2 içerik yazılarını 1x ve 2x arasında değiştirir. F3 yüksek karşıtlık temasını açar. Ölçek değişince terminal satır ve sütunları, metin seçimi ve fare koordinatları yeni hücre boyutunu kullanır. [QEMU örneği](dalga42_ekranlar/14_erisim.png)
+- `dalga42-erisim` iki derleyicide büyütülmüş PSF desenini, yüksek karşıtlığı, terminale yazmayı, odaksız ayar tuşunun etkisiz kalmasını ve 1x'e dönüşü doğruladı. F2'yi 1x'te bırakan mutasyon iki derleyicide derlendi ve 2x yazı piksel denetiminde yakalandı. Duvar kâğıdı ve lint yeniden geçti.
+- VARSAYIM: Yazı büyütme pencere içeriğine uygulanır. Başlık ve görev çubuğu aynı çerçeve ölçülerini kullanır. Seçim, yazılabilir `/ayarlar/erisim` dosyası varsa saklanır. Günlükler `build/dalga42/bolum14-erisim.log` ile `bolum14-mut.log` altında.

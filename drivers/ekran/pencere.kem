@@ -35,7 +35,7 @@ genel yapı PencereMasa {
     tut_x: tam32; tut_y: tam32;
     once_sol: mantıksal;
     genel denetimler: mantıksal;
-    genel duvar: mantıksal;
+    genel duvar: mantıksal; genel karsit: mantıksal;
     genel duvar_resmi: seçimlik<Tarama>;
     tik_kimlik: tam32;
     tik_zaman: tam64;
@@ -45,7 +45,7 @@ genel yapı PencereMasa {
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
     ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,fare_x:0,fare_y:0,
         suruklenen:-1,kenar_x:0,kenar_y:0,tut_x:0,tut_y:0,once_sol:yanlış,
-        denetimler:yanlış,duvar:yanlış,duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
+        denetimler:yanlış,duvar:yanlış,karsit:yanlış,duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
 }
 
 genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
@@ -264,6 +264,17 @@ genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam6
     baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
     pnc_satir_parcasi(m,y,0,m.gen,taban,yaz,baglam,icerik,pnc_zemin_bos);
 }
+genel işlev pnc_tema_renk(renk: tam32,karsit: mantıksal) -> tam32 {
+    eğer değil karsit { ver renk; }
+    eğer renk==PNC_ARKA veya renk==PNC_IC { ver 0; }
+    eğer renk==PNC_KENAR { ver 0xffffff; }
+    eğer renk==PNC_BASLIK { ver 0x303030; }
+    eğer renk==PNC_ODAK { ver 0x0648b0; }
+    eğer renk==PNC_KAPAT { ver 0xa90000; }
+    eğer renk==0xe6eef5 { ver 0xffffff; }
+    eğer renk==0x223249 { ver 0x111111; }
+    ver renk;
+}
 işlev pnc_zemin_bos(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 { ver 0; }
 genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32, taban: tam64,
     yaz: işlev(tam64,tam32,tam32) -> tam32, baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32,
@@ -273,7 +284,9 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
     değişken son: tam32=pnc_sinir(sag,m.gen);
     eğer bas>=son { ver; }
     değişken x: tam32=bas;
-    eşleş m.duvar_resmi {
+    eğer m.karsit {
+        iken x<son { yaz(taban,x,0); x=x+1; }
+    } değilse { eşleş m.duvar_resmi {
         değer(r)=>{
             değişken sy: tam32=y*r.yuk/m.yuk;
             iken x<son { yaz(taban,x,tarama_piksel(r,x*r.gen/m.gen,sy)); x=x+1; }
@@ -283,7 +296,7 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
             eğer m.duvar { zemin=zemin+(y/24)*257; }
             iken x<son { yaz(taban,x,zemin); x=x+1; }
         }
-    }
+    } }
     simgeler(baglam,taban,y,bas,son);
     için p: m.pencereler {
         değişken dy: tam32=y-p.y;
@@ -303,7 +316,7 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
                     değişken uzaklik: tam32=(p.gen-x)+(p.yuk-dy);
                     eğer uzaklik==8 veya uzaklik==13 { renk=PNC_KENAR; }
                 }
-                yaz(taban,p.x+x,renk);
+                yaz(taban,p.x+x,pnc_tema_renk(renk,m.karsit));
                 x=x+1;
             }
             icerik(baglam,taban,p,dy);

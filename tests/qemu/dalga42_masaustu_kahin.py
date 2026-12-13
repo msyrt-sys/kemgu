@@ -519,20 +519,24 @@ def tus_vur(c, ad, *degistiriciler):
         tus_bekle(c, k, False)
 
 
-def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1):
+def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
     for i, harf in enumerate(metin):
         glif_ciz(pikseller, gen, 16, font, i * 8, 0, ord(harf), on, arka)
-    hedef = b''.join(p.to_bytes(3, 'big') for p in pikseller)
+    gen_ilk = gen
+    gen = gen * olcek
+    yuk = 16 * olcek
+    hedef = b''.join(pikseller[(j // olcek) * gen_ilk + i // olcek].to_bytes(3, 'big')
+                     for j in range(yuk) for i in range(gen))
     yol = c.w / 'uygulama-hucre.ppm'
 
     def olc():
         ekran_gen, _, veri = screendump(c.q.f, yol, c.q.response)
-        for aday in range(y, y + satirlar * 16, 16):
+        for aday in range(y, y + satirlar * yuk, yuk):
             olculen = b''.join(veri[(s * ekran_gen + x) * 3:(s * ekran_gen + x + gen) * 3]
-                               for s in range(aday, aday + 16))
+                               for s in range(aday, aday + yuk))
             if olculen == hedef:
                 return aday
         return None
@@ -887,6 +891,44 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
     print('DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
 
 
+def erisim_kos(c, ornek=None):
+    komut = 'baslat masaustu oturum'
+    konum = len(c.output())
+    c.input(komut)
+    uygulama_hucre(c, 72, 92, '> ')
+    tus_vur(c, 'f1', 'alt')
+    for _ in range(2):
+        tus_vur(c, 'up')
+    tus_vur(c, 'ret')
+    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
+    tus_vur(c, 'f2')
+    uygulama_hucre(c, 88, 100, 'Yazı 2x  F2', olcek=2)
+    tus_vur(c, 'f3')
+    uygulama_hucre(c, 88, 132, 'Karşıt tema F3', on=0xffffff, arka=0, olcek=2)
+    uygulama_hucre(c, 1000, 500, '        ', arka=0)
+
+    def tikla(x, y):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        git(c, 1200, 600)
+
+    tikla(72, 75)
+    tus_vur(c, 'f3')
+    c.input('echo Ok')
+    _, yol = uygulama_hucre(c, 72, 124, 'Ok', on=0xffffff, arka=0, olcek=2)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    tikla(342, 119)
+    tus_vur(c, 'f3')
+    uygulama_hucre(c, 88, 132, 'Normal tema F3', olcek=2)
+    tus_vur(c, 'f2')
+    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
+    uygulama_hucre(c, 1000, 512, '        ', arka=0x103345)
+    uygulamayi_kapat(c, konum, komut)
+    print('DALGA42 ERİŞİM OK 1x, 2x, karşıt tema, terminal girdisi ve geri dönüş')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -899,6 +941,7 @@ def main():
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     senaryolar['pano'] = pano_kos
     senaryolar['surukle'] = surukle_kos
+    senaryolar['erisim'] = erisim_kos
     p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
@@ -921,7 +964,7 @@ def main():
     usb, nvme, sata = imajlar(w, {'masaustu.elf': masaustu}, masaustu=masaustu if acilis else None,
                                masa_menu=MENU_DOSYASI if a.senaryo == 'menu' else None,
                                dosyalar=masa_belge_ornekleri() if a.senaryo == 'belgeler' else None)
-    coz = (1280, 800) if a.senaryo in ('surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
+    coz = (1280, 800) if a.senaryo in ('erisim', 'surukle', 'pano', 'cizim', 'acilis', 'cubuk', 'menu', 'dosyalar', 'belgeler') else None
     ag = ('-nic', 'none')
     if a.senaryo == 'cubuk':
         ag = ('-netdev', 'user,id=d42local,restrict=on', '-device', 'e1000,netdev=d42local,id=d42net')
