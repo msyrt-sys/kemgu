@@ -14,3 +14,11 @@
 - `make -f tests/drivers/Makefile.drivers dalga42-islemler` C ve öz derleyicide yeşil. Kâhin asgari boyutu, ekran dışına sürüklemeyi, aralıklı iki tıklamanın büyütmemesini ve kapalı pencerenin geri açılmamasını da doğruladı. [QEMU örneği](dalga42_ekranlar/02_pencere.png)
 - Fare saatini devre dışı bırakan mutasyon iki derleyicide de derlendi ve hızlı çift tıklama kâhininde ilk büyütme karesini veremedi. Günlükler `build/dalga42/bolum2-son.log` ve `build/dalga42/mut2-tik.log` altında. Pencere birim kapısı ve sürücü lint hedefi geçti.
 - VARSAYIM: Çift tıklama penceresi 350 ms, başlık içi konum toleransı dört pikseldir. Açıkça sayı verilen oturumlar eski iki pencerelik kayıtla etkileşmez.
+
+## 3 — Kirli dikdörtgenlerle çizim
+
+- Pencere, odak ve fare değişikliklerinin eski ve yeni alanları birleştirilir. İstemci hücre tamponlarından gelen içerik arka tamponda kırpılarak çizilir. Tamamlanan dikdörtgenler ön plan sürecinin GOP sunum çağrısıyla öne aktarılır.
+- Spark x86_64 QEMU/TCG üzerinde 1280×800, sekiz terminal ve 12 sürükleme karesi. C derleyicisinde medyan 68,2 ms ve en uzun 87,2 ms. Öz derleyicide medyan 182,6 ms ve en uzun 227,9 ms. Süre QMP girdi gönderiminden doğru kareyi okuyan ekran dökümüne kadar ölçüldü.
+- İki derleyicide de her hareket için 45.440 piksel aktarıldı. Kâhin tüm masaüstü alanını bağımsız olarak çizdi ve 9 tam ekran terminal isteğinin reddedilmesini doğruladı. [QEMU örneği](dalga42_ekranlar/03_cizim.png)
+- Eski pencere alanının işaretlenmesini kaldıran mutasyon iki derleyicide de derlendi ve ilk sürükleme karesinde eski çerçeve izi bıraktı. ABI ve lint kapıları yeşil. Günlükler `build/dalga42/bolum3-cizim.log` ve `build/dalga42/mut3.log` altında.
+- VARSAYIM: Arka tamponun belleğini karşılamak için tam ekran kipinde ve sekizden fazla terminalde geçmiş 512 satırdır. GOP piksel aktarımı ekran taramasına kilitlenmediği için ara kare ve fiziksel yırtılma garantisi açık kaldı.

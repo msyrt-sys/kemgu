@@ -53,6 +53,7 @@ sabit KX_SIS_EKRAN_YAZ: tam64 = 62;
 sabit KX_SIS_EKRAN_TEMIZLE: tam64 = 63;
 sabit KX_SIS_IMLEC: tam64 = 64;
 sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
+sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -758,6 +759,7 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
         i=i+1;
     }
 }
+küresel değişken ksv_sunulan_piksel: tam64 = 0;
 işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     güvensiz {
         eğer kxs_pid != kxs_on_pid { ver -13; }
@@ -782,6 +784,30 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
                 kem_mmio_yaz32(ke.e.fb+a*ke.e.adim+i*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
                 i=i+1;
             }
+            ksv_ekran_sahibi=kxs_pid; ver 0;
+        }
+        eğer num == KX_SIS_PIKSEL_DIKDORTGENI {
+            eğer değil kxs_aralik(a,32,yanlış) { ver -14; }
+            değişken x: tam64=kxm_o64(a);
+            değişken y: tam64=kxm_o64(a+8);
+            değişken gen: tam64=kxm_o64(a+16);
+            değişken yuk: tam64=kxm_o64(a+24);
+            eğer x<0 veya y<0 veya gen<1 veya yuk<1 veya d<gen veya d>(ke.e.gen olarak tam64) veya
+                x>(ke.e.gen olarak tam64)-gen veya y>(ke.e.yuk olarak tam64)-yuk { ver -22; }
+            eğer değil kxs_aralik(c,((yuk-1)*d+gen)*4,yanlış) { ver -14; }
+            değişken satir: tam64=0;
+            iken satir<yuk {
+                değişken hedef: tam64=ke.e.fb+(y+satir)*ke.e.adim+x*4;
+                değişken kaynak: tam64=c+satir*d*4;
+                değişken sutun: tam64=0;
+                iken sutun<gen {
+                    değişken renk: *dtam32=(kaynak+sutun*4) olarak *dtam32;
+                    kem_mmio_yaz32(hedef+sutun*4,gop_renk(ke.e.bicim,((*renk) olarak tam64)&16777215));
+                    sutun=sutun+1;
+                }
+                satir=satir+1;
+            }
+            ksv_sunulan_piksel=ksv_sunulan_piksel+gen*yuk;
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
         eğer num == 63 {
@@ -1395,6 +1421,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_EKRAN_YAZ { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_EKRAN_TEMIZLE { ver ksv_ekran_isle(num,a,0,0); }
     eğer num == KX_SIS_PIKSEL_SATIRI { ver ksv_ekran_isle(num,a,c,d); }
+    eğer num == KX_SIS_PIKSEL_DIKDORTGENI { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_IMLEC { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_FARE_BEKLE { ver ksv_olay(b,a,2,-1,65); }
     eğer num == KX_SIS_OLAY_BEKLE { ver ksv_olay(b,a,c,d,66); }

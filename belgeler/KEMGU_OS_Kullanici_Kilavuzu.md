@@ -1820,6 +1820,15 @@ kenarlar ve köşelerden boyutlandırabilirsiniz. Başlığı çift tıklamak
 pencereyi büyütür. İkinci çift tıklama önceki konumu ve boyutu geri yükler.
 Başlıktaki çizgi düğmesi pencereyi küçültür. Alt+Tab ile geri açabilirsiniz.
 
+1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
+ekranı kullanabilir. Tam ekran kipinde veya sekizden fazla terminal
+açıldığında her pencere son 512 satırı saklar.
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 8 --tam-ekran
+```
+
 <!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
 ```text
 baslat masaustu terminal 16
@@ -1828,8 +1837,7 @@ baslat masaustu terminal 16
 `pwd`, `cd` ve
 `echo` doğrudan çalışır. `ls [yol]`, dizinleri camgöbeği renkte listeler.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
-pencerede işler. Klavye odaktaki pencereye yazar. Her pencere son 1.000
-satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Metni fareyle seçip orta düğmeyle yapıştırın. Ctrl+Shift+C ve Ctrl+Shift+V
 ayrı bir kopyalama panosu kullanır.
 
@@ -2704,7 +2712,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da masaüstü RAMFB ve virtio-tablet kullanır. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

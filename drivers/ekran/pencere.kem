@@ -223,16 +223,24 @@ işlev pnc_tut(m: &değişken PencereMasa, p: Pencere, dx: tam32, dy: tam32, zam
 
 genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam64,tam32,tam32) -> tam32,
     baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
+    pnc_satir_parcasi(m,y,0,m.gen,taban,yaz,baglam,icerik);
+}
+genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32, taban: tam64,
+    yaz: işlev(tam64,tam32,tam32) -> tam32, baglam: tam64, icerik: işlev(tam64,tam64,Pencere,tam32) -> tam32) {
     eğer y<0 veya y>=m.yuk veya m.gen<1 { ver; }
-    değişken x: tam32=0;
-    iken x<m.gen { yaz(taban,x,PNC_ARKA); x=x+1; }
+    değişken bas: tam32=pnc_sinir(sol,m.gen);
+    değişken son: tam32=pnc_sinir(sag,m.gen);
+    eğer bas>=son { ver; }
+    değişken x: tam32=bas;
+    iken x<son { yaz(taban,x,PNC_ARKA); x=x+1; }
     için p: m.pencereler {
         değişken dy: tam32=y-p.y;
-        eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk {
+        eğer p.acik ve değil p.kucuk ve dy>=0 ve dy<p.yuk ve p.x<son ve p.x+p.gen>bas {
             değişken govde: tam32=PNC_IC;
             eğer dy<24 { govde=PNC_BASLIK; eğer m.odak==p.kimlik { govde=PNC_ODAK; } }
-            x=0;
-            iken x<p.gen {
+            x=pnc_sinir(bas-p.x,p.gen);
+            değişken uc: tam32=pnc_sinir(son-p.x,p.gen);
+            iken x<uc {
                 değişken renk: tam32=govde;
                 eğer pnc_kenar(x,dy,p.gen,p.yuk) { renk=PNC_KENAR; }
                 değilse eğer x>=p.gen-20 ve x<p.gen-4 ve dy>=4 ve dy<20 { renk=PNC_KAPAT; }
@@ -251,11 +259,11 @@ genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam6
     }
     değişken dy: tam32=y-m.fare_y;
     eğer dy>= -3 ve dy<=3 {
-        yaz(taban,m.fare_x,0xffffff);
+        eğer m.fare_x>=bas ve m.fare_x<son { yaz(taban,m.fare_x,0xffffff); }
         eğer dy==0 {
-            x=pnc_sinir(m.fare_x-3,m.gen-1);
-            değişken son: tam32=pnc_sinir(m.fare_x+3,m.gen-1);
-            iken x<=son { yaz(taban,x,0xffffff); x=x+1; }
+            x=bas+pnc_sinir(m.fare_x-3-bas,son-bas);
+            değişken uc: tam32=bas+pnc_sinir(m.fare_x+4-bas,son-bas);
+            iken x<uc { yaz(taban,x,0xffffff); x=x+1; }
         }
     }
 }

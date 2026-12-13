@@ -3,7 +3,9 @@
 import argparse
 from pathlib import Path
 import re
+from statistics import median
 import struct
+from time import perf_counter
 
 from bekle import bekle
 from dalga12_kahin import boot
@@ -13,11 +15,11 @@ from surec_elf import derle
 from surec_imaj import imajlar
 
 
-def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=()):
-    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True))
+def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=(), gen=GEN, yuk=YUK):
+    beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True, gen=gen, yuk=yuk))
 
     def satir(x, y, gen, renk):
-        bas = 3 * (GEN * y + x)
+        bas = 3 * (gen * y + x)
         beklenen[bas:bas + gen * 3] = renk * gen
 
     for i, kimlik in enumerate(gecis):
@@ -26,17 +28,21 @@ def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=()):
             satir(x, y, 32, ODAK if kimlik == odak else BASLIK)
         yazi(satir, x, 0, f' {kimlik:<2} ')
 
+    return ekran_bekle(c, beklenen, asama, gen, yuk)
+
+
+def ekran_bekle(c, beklenen, asama, gen, yuk):
     yol = c.w / 'dalga42-masaustu.ppm'
 
     def olc():
         cikis = re.search(rb'\[masaustu\.elf pid=\d+ (?:SONLANDIRILDI:|cikis=)[^\n]*', c.output()[len(c.expected):])
         assert not cikis, cikis[0] if cikis else None
-        gen, yuk, piksel = screendump(c.q.f, yol, c.q.response)
-        assert gen >= GEN and yuk >= YUK, (gen, yuk)
-        for y in range(YUK):
-            bas = y * GEN * 3
-            sat = piksel[y * gen * 3:(y * gen + GEN) * 3]
-            if sat != beklenen[bas:bas + GEN * 3]:
+        ekran_gen, ekran_yuk, piksel = screendump(c.q.f, yol, c.q.response)
+        assert ekran_gen >= gen and ekran_yuk >= yuk, (ekran_gen, ekran_yuk)
+        for y in range(yuk):
+            bas = y * gen * 3
+            sat = piksel[y * ekran_gen * 3:(y * ekran_gen + gen) * 3]
+            if sat != beklenen[bas:bas + gen * 3]:
                 x = next(i // 3 for i, (a, b) in enumerate(zip(sat, beklenen[bas:])) if a != b)
                 return x, y, sat[x * 3:x * 3 + 3].hex(), beklenen[bas + x * 3:bas + x * 3 + 3].hex()
         return 'tamam'
@@ -169,6 +175,44 @@ def pencere_islemleri(c, ornek=None):
     print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
 
 
+def cizim_kos(c, ornek=None):
+    from dalga33_pencere_kahin import fare_olayi
+
+    def gecersiz(cikti):
+        assert re.fullmatch(rb'\[masaustu\.elf pid=\d+ cikis=2\]\n', cikti), cikti
+
+    c.run('baslat masaustu terminal 9 --tam-ekran', gecersiz)
+    konum = len(c.output())
+    c.input('baslat masaustu terminal 8 --tam-ekran')
+    gen, yuk = 1280, 776
+    pencereler = [(i, 64 + (i - 1) * 16, 64 + (i - 1) * 8) for i in range(1, 9)]
+    pencereler[1] = (2, 192, 128)
+    ts = {i: ['> '] for i in range(1, 9)}
+    ekran(c, pencereler, 8, (0, 0), ts, 'tam ekran sekiz terminal', gen=gen, yuk=yuk)
+    git(c, 220, 135)
+    dugme_bekle(c, True)
+    sureler, alanlar = [], []
+    for i in range(1, 13):
+        x = 220 + 12 * i
+        pencereler[-1] = (8, 176 + 12 * i, 120)
+        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True)
+        once = c.sayi('ksv_sunulan_piksel')
+        bas = perf_counter()
+        fare_olayi(c, 'rel', axis='x', value=12)
+        yol = ekran_bekle(c, beklenen, f'sürükleme karesi {i}', gen, yuk)
+        sureler.append((perf_counter() - bas) * 1000)
+        alan = c.sayi('ksv_sunulan_piksel') - once
+        assert alan == (272 + 12) * 160, ('eski ve yeni alan birleşimi', i, alan)
+        alanlar.append(alan)
+    dugme_bekle(c, False)
+    if ornek:
+        ornek.write_bytes(yol.read_bytes())
+    uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')
+    print(f'DALGA42 CIZIM OK {len(sureler)} kare, '
+          f'medyan={median(sureler):.1f} ms, en_uzun={max(sureler):.1f} ms, '
+          f'kare_basina={set(alanlar).pop()} piksel')
+
+
 def main():
     from surec_kahin import SurecConsole
 
@@ -177,15 +221,17 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
-    p.add_argument('--senaryo', choices=('odak', 'islemler'), default='odak')
+    senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos}
+    p.add_argument('--senaryo', choices=senaryolar, default='odak')
     a = p.parse_args()
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
     derle(a.derleyici, a.kaynak, elf)
     usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()})
-    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
+    coz = (1280, 800) if a.senaryo == 'cizim' else None
+    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        (odak_kos if a.senaryo == 'odak' else pencere_islemleri)(c, a.ornek)
+        senaryolar[a.senaryo](c, a.ornek)
         c.shutdown()
 
 
