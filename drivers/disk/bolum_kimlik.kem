@@ -160,22 +160,31 @@ işlev gpt_koruyucu_mbr(kapasite: tam64) -> Dizi<dtam8> {
 }
 
 genel işlev gpt_olustur(kapasite: tam64,bolumler: Dizi<GptYeniBolum>,tohum: Dizi<dtam8>) -> sonuç<GptYazim,metin> {
+    değişken tur: Dizi<dtam8> = [];
+    eşleş guid_coz("EBD0A0A2-B9E5-4433-87C0-68B6B72699C7") { hata(e)=>{ver hata(e);} tamam(v)=>{tur=v;} }
+    değişken turler: Dizi<Dizi<dtam8>> = [];
+    için b: bolumler { dizi_ekle(turler,tur); }
+    ver gpt_turlu_olustur(kapasite,bolumler,turler,tohum);
+}
+
+genel işlev gpt_turlu_olustur(kapasite: tam64,bolumler: Dizi<GptYeniBolum>,turler: Dizi<Dizi<dtam8>>,tohum: Dizi<dtam8>) -> sonuç<GptYazim,metin> {
     eğer kapasite<68 veya dizi_boyut(bolumler)<1 veya dizi_boyut(bolumler)>128 veya dizi_boyut(tohum)!=16 {
         ver hata("GPT olusturma geometrisi");
     }
+    eğer dizi_boyut(turler)!=dizi_boyut(bolumler) { ver hata("GPT tur sayisi"); }
     değişken tablo_boy: tam32=GPT_YENI_TABLO_SEKTOR*512;
     değişken ilk: tam64=2+(GPT_YENI_TABLO_SEKTOR olarak tam64);
     değişken yedek_tablo: tam64=kapasite-1-(GPT_YENI_TABLO_SEKTOR olarak tam64);
     değişken g: Dizi<dtam8> = bayt_sifir(tablo_boy);
     değişken kimlik: Dizi<dtam8> = gpt_yeni_guid(tohum,0);
-    değişken tur: Dizi<dtam8> = [];
-    eşleş guid_coz("EBD0A0A2-B9E5-4433-87C0-68B6B72699C7") { hata(e)=>{ver hata(e);} tamam(v)=>{tur=v;} }
     değişken xs: Dizi<DiskBolumu> = [];
     değişken i: tam32=0;
     için b: bolumler {
         eğer b.bas<ilk veya b.bas>=yedek_tablo veya b.adet<1 veya b.adet>yedek_tablo-b.bas {
             ver hata("GPT bolum siniri");
         }
+        değişken tur: Dizi<dtam8> = dizi_al(turler,i);
+        eğer dizi_boyut(tur)!=16 veya değil bk_dolu(tur,0,16) { ver hata("GPT bolum turu"); }
         değişken id: Dizi<dtam8> = gpt_yeni_guid(tohum,i+1);
         değişken p: DiskBolumu=DiskBolumu {no:i+1,bas:b.bas,adet:b.adet,tur:tur,mbr_tur:0,kimlik:id};
         eşleş bk_ekle(xs,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }

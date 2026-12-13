@@ -1,0 +1,10 @@
+kullan drivers::disk::guncelleme::{ guncel_bildirim, GUNCEL_X86_64 };
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<dtam8> = [];
+    eşleş guncel_bildirim(bos,bos,GUNCEL_X86_64,0 olarak tam64) {
+        hata(e)=>{eğer metin_esit(e,"guncelle: paket basligi gecersiz") { ver 0; }}
+        tamam(b)=>{}
+    }
+    ver 1;
+}

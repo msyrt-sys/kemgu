@@ -57,6 +57,29 @@ işlev rx_ekle(hedef: Dizi<dtam8>,v: dtam64) {
     }
 }
 
+// Disk şifrelemesi zamanlayıcıya dayalı yedek kaynağı kullanmaz.
+genel işlev rastgele_x86_donanim_baytlari(n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken kaynak: tam32=rastgele_x86_kaynak();
+    değişken kip: tam32=0;
+    eğer (kaynak&RASTGELE_RDSEED)!=0 { kip=RASTGELE_RDSEED; }
+    değilse eğer (kaynak&RASTGELE_RDRAND)!=0 { kip=RASTGELE_RDRAND; }
+    eğer kip==0 veya n<1 veya n>16 { ver hata("rastgele donanim kaynagi yok veya bayt sayisi gecersiz"); }
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(n);
+    değişken once: dtam64=0;
+    iken dizi_boyut(sonuc)<n {
+        değişken x: dtam64=0;
+        değişken deneme: tam32=0;
+        iken deneme<64 ve değil rx_sayi(kip,&değişken x) { rx_durakla(); deneme=deneme+1; }
+        eğer deneme==64 veya (dizi_boyut(sonuc)>0 ve x==once) { ver hata("rastgele donanim sagligi"); }
+        once=x;
+        değişken i: tam32=0;
+        iken i<64 ve dizi_boyut(sonuc)<n {
+            dizi_ekle(sonuc,((x>>i) olarak dtam32) olarak dtam8); i=i+8;
+        }
+    }
+    ver tamam(sonuc);
+}
+
 genel işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
     değişken kaynak: tam32=rastgele_x86_kaynak();
     değişken ornek: Dizi<dtam8> = dizi_olustur(1088);

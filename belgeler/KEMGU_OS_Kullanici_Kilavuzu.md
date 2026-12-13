@@ -98,6 +98,152 @@ bölümün kökündeki `donanim.txt` dosyasına da yazar.
 donanim rapor usb
 ```
 
+## Diske kurulum
+
+KEMGU USB'den açıldığında `diskler` ile aygıtları denetleyin. Boş iç
+diske kurmak için NVMe aygıtının adını verin. AHCI aygıtları `sata0`
+biçiminde adlandırılır. Kurulum FAT32 EFI Sistem Bölümünü, çekirdeği
+taşıyan sistem bölümünü ve `/ev` için ayrı FAT32 veri bölümünü oluşturur.
+Kurulum tamamlanınca USB'yi çıkarıp iç diskten açın.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kur nvme0
+```
+
+AHCI diskine kurulumda aygıt adını `sata0` olarak seçin.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kur sata0
+```
+
+Kurucu açılış diskini reddeder. Hedefte veri bulursa onay ister.
+`--onayla` verildiğinde mevcut bölümler ve tanınmayan veriler korunur.
+Kurulum için tamamı boş bir disk gerekir. Güç kesintisinden sonra aynı
+kurulum ortamıyla açın ve aynı hedefe kurulum komutunu yeniden verin.
+Kurucu hedefteki yarım kurulum kaydını doğrulayıp aktarımı tamamlar.
+
+TFTP veya HTTP ile açılan kurulum ortamında da aynı `kur nvme0` komutu
+kullanılır. Ağ EFI dosyası, `tools/donanim/ag_acilis_imaj.py` aracının
+`--kurulum-imaji` seçeneğiyle hazırlanır. Kaynak ham disk imajı tek bir
+GPT ESP içermelidir. Bu ESP, EFI dosyasını ve `/KEMGU/CEKIRDEK.ELF`
+dosyasını taşır. Konukta `KUR AG KAYNAGI HAZIR` mesajından sonra iç diski
+seçin. Kurulumdan sonra ağ açılışını çıkarıp iç diski öne alın.
+
+`--sifreli` seçeneği `/ev` ve `/ayarlar` için şifreli bir veri bölümü
+oluşturur. Kurucu klavyeden parolayı iki kez ister. Açılıştan sonra
+`sifreli ac` ile dördüncü bölümü açın. AHCI kurulumunda aygıt adı
+`sata0p4` olur. Parola girilene kadar veri bölümü kilitli kalır.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_sifreli_kur_qemu.py -->
+```text
+kur --sifreli nvme0
+sifreli ac nvme0p4
+```
+
+Veri sektörleri ChaCha20-Poly1305 ile korunur. Anahtar paroladan
+PBKDF2-HMAC-SHA256 ile türetilir. Kurulum ve yazma için RDSEED veya
+RDRAND gerekir. İki yazma yuvası ve doğrulama verisi nedeniyle bölüm
+yaklaşık dört fiziksel sektör başına bir kullanılabilir sektör ayırır.
+
+## Ayarlar
+
+Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
+Satırlar ASCII `anahtar=değer` biçimindedir. Boş satırlar ve `#` ile
+başlayan açıklamalar geçilir. Bilinmeyen, yinelenen veya bozuk bir ayar
+dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kullanır.
+
+| Anahtar | Değer |
+| --- | --- |
+| `klavye` | `tr-q` (varsayılan) veya `us` |
+| `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
+| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800` |
+| `ag` | `dhcp` (varsayılan) veya `sabit` |
+| `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
+| `gecit` | Sabit ağda IPv4 ağ geçidi, yoksa `0.0.0.0` |
+| `dns` | IPv4 DNS sunucusu, `0.0.0.0` DHCP'nin verdiği sunucuyu kullanır |
+| `oturum` | `kapali` (varsayılan) veya `acik` |
+
+Kurulu sistemin `/ev` ev dizininde kullanılan `.ssh` ve `.guven`
+klasörleri veri bölümünün `/ayarlar` dizininde saklanır. SSH
+`known_hosts` kayıtları ve ek TLS kökleri yeniden açılışta korunur.
+
+`ayarlar` kayıtlı değerleri listeler. `ayarlar pencere` aynı listeyi
+masaüstünde açar. Pencere açıkken kabuk satırından ayarları düzenleyin.
+`Esc` pencereyi kapatır. `ayarlar yaz` verilen değerleri birlikte doğrular,
+saklar ve uygular.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar
+ayarlar pencere
+ayarlar yaz ekran=800x600 saat_dilimi=+02:00
+```
+
+`oturum=acik` seçildiğinde kapanışta etkin sanal terminal, her açılmış
+terminalin çalışma dizini ve Ayarlar penceresi kaydedilir. Bir sonraki
+açılışta aynı terminal ve pencere geri gelir. `Alt+F1`–`Alt+F4` diğer
+terminallere geçer. Masaüstü uygulaması Esc ile kapatıldığında açık
+pencereleri, yerleşimi ve terminal dizinlerini kaydeder.
+Masaüstünü yeniden başlattığınızda son yerleşim yüklenir.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar yaz oturum=acik
+baslat /ev/masaustu.elf terminal
+ayarlar yaz oturum=kapali
+```
+
+## USB yedeği
+
+Kurulu sistemde `yedekle` kullanıcı dosyalarını ve ayarları tek bir
+imzasız ZIP dosyasında toplar. `/ayarlar` arşivde ayrı bir köktür.
+Açılış günlükleri ve sistem kayıtları kurulu diskte kalır. ZIP en çok
+64 KiB boyutundadır. USB veri bölümünü yazılabilir bağlayın ve yeni bir
+dosya adı seçin. Geri yükleme her üyeyi ve çakışmaları yazmadan önce
+denetler. Aynı baytları içeren dosyaları korur ve farklı içerikle
+karşılaşırsa işlemi durdurur.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_yedek_qemu.py -->
+```text
+bagla --yazilabilir usb0p1
+yedekle /diskler/usb0p1/yedek.zip
+geri_yukle /diskler/usb0p1/yedek.zip
+```
+
+## Güncelleme
+
+`guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı
+yayıncı anahtarını ve HTTPS indirme aracını ESP'de taşımalıdır. Paket
+imzası, hedef mimari, sürüm ve SHA-256 özeti geçerli olduğunda imaj B'ye
+yazılır ve sonraki açılış bu imajı seçer.
+
+B açılışında kabuk hazır olduğunda sistem sürümü sağlıklı olarak
+işaretler. Kabuk açılmadan duran bir konuk yeniden başlatılabilir.
+Üç başarısız açılıştan sonra ürün yazılımı diskteki önceki A imajını
+seçer. `/ev` ve `/ayarlar` iki sistem sürümünde de aynı veri bölümünü
+kullanır.
+
+Paket adresini yayıncınızdan alın. Aşağıdaki adres QEMU testinde
+kullanılan yerel HTTPS sunucusuna aittir. `GUNCELLE B HAZIR` ile yeni
+sürüm numarasını gördükten sonra sistemi yeniden başlatın. İmza, özet
+veya sürüm denetimi başarısız olduğunda disk içeriği korunur.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
+```text
+guncelle https://dalga39.test/iyi
+```
+
+Yayıncının imzalı kanal bildirimi adresiyle önce sürümü denetleyebilirsiniz.
+Çıktı kanal adını, çalışan sistemin sürümünü ve aday sürümü gösterir.
+Denetim 128 baytlık bildirimi alır. İmajın kurulması ayrı bir komut gerektirir.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
+```text
+guncelle --denetle https://dalga39.test/kararli
+```
+
 ## Diskler ve dosyalar
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
@@ -1632,8 +1778,20 @@ da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Kurulu sistemde saat, ayarlanan UTC farkıyla gösterilir. `Disk`, `/ev`
+veri bölümündeki doluluğu, `Bellek` ayrılmış fiziksel çerçevelerin
+oranını gösterir. Her iki değer de yüzdeliktir.
 Fiş simgesi ACPI güç düğmesi desteği varsa açık renktedir. Bekleyen bir
 güç düğmesi olayı simgeyi turuncuya çevirir.
+
+x86 kabuğunda kapanış ve yeniden başlatma, çalışan süreçlerin açık dosyalarını
+kapatır ve FAT32 yazımlarını diske aktarır. `kapat` ACPI S5 ile gücü keser.
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kapat
+yeniden_baslat
+```
 
 <!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
 ```text
@@ -2552,8 +2710,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
-| `kapat` | kapat diskleri eşitler ve sistemi kapatır. |
-| `yenidenbaslat` | yenidenbaslat ve yeniden diskleri eşitler ve sistemi yeniden başlatır. |
+| `kapat` | kapat açık dosyaları kapatır, diskleri eşitler ve sistemi kapatır. |
+| `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
+| `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
 | `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
@@ -2643,6 +2802,11 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
+| `kur` | kur [--onayla] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından boş iç diske kurar. --sifreli veri bölümü için parola ister. |
+| `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
+| `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
+| `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
+| `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını B bölümüne yazar. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |

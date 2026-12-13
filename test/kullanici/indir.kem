@@ -3,15 +3,17 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=1;
     değişken devam: mantıksal=yanlış;
     değişken atla: mantıksal=yanlış;
+    değişken azami: tam64=16777216;
     değişken bayrak: mantıksal=doğru;
     iken i<argc ve bayrak {
         değişken arg: metin=sis_argv(argv,i);
         eğer kag_esit(arg,"--devam") { devam=doğru; i=i+1; }
         değilse eğer kag_esit(arg,"-k") { atla=doğru; i=i+1; }
+        değilse eğer kag_esit(arg,"--bildirim") { azami=128; i=i+1; }
         değilse { bayrak=yanlış; }
     }
     eğer argc-i<2 veya (argc-i)%2!=0 {
-        kag_satir("indir [-k] [--devam] <https://ad/yol> <dosya> [url dosya]");
+        kag_satir("indir [-k] [--devam] [--bildirim] <https://ad/yol> <dosya> [url dosya]");
         ver 2;
     }
     eğer atla {
@@ -23,7 +25,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken o: KhOturum=kh_yeni(p,kguven_ev(argc,argv),doğru,atla);
     iken i<argc {
         değişken url: metin=sis_argv(argv,i);
-        değişken n: tam64=kh_indir_kip(&değişken o,url,sis_argv(argv,i+1),16777216,devam);
+        değişken n: tam64=kh_indir_kip(&değişken o,url,sis_argv(argv,i+1),azami,devam);
         eğer n<0 {
             kh_kapat(&değişken o); kh_bilet_birak(&değişken o);
             eğer metin_uzunluk(o.son_hata)!=0 { kag_satir(o.son_hata); }

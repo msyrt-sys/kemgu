@@ -8,8 +8,15 @@ static Guid yuklu_guid={0x5b1b31a1,0x9562,0x11d2,{0x8e,0x3f,0,0xa0,0xc9,0x69,0x7
 static Guid yol_guid={0x09576e91,0x6d3f,0x11d2,{0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b}};
 static Guid fs_guid={0x964e5b22,0x6459,0x11d2,{0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b}};
 static Guid gop_guid={0x9042a9de,0x23dc,0x4a38,{0x96,0xfb,0x7a,0xde,0xd0,0x80,0x51,0x6a}};
+static Guid disk_guid={0xce345171,0xba0b,0x11d2,{0x8e,0x4f,0,0xa0,0xc9,0x69,0x72,0x3b}};
+static Guid blok_guid={0x964e5b21,0x6459,0x11d2,{0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b}};
+static Guid global_guid={0x8be4df61,0x93ca,0x11d2,{0xaa,0x0d,0,0xe0,0x98,0x03,0x2b,0x8c}};
+static U16 kurulum_yolu[]=L"\\EFI\\KEMGU\\KEMGU.EFI";
 #ifdef KEMGU_AG_ACILIS
 extern const U8 kemgu_ag_elf[],kemgu_ag_elf_son[];
+#endif
+#ifdef KEMGU_AG_KURULUM
+extern const U8 kemgu_ag_kur[],kemgu_ag_kur_son[];
 #endif
 static void sifir(void *p,U64 n){U8 *b=p;while(n--)*b++=0;}
 static void kopya(void *p,const void *q,U64 n){U8 *b=p;const U8 *a=q;while(n--)*b++=*a++;}
@@ -93,30 +100,125 @@ static void acpi(Acilis *b){
 }
 /* İlk 192 bayt v1 olarak kalır. 22/23 alanları, aynı bilgi
  * sayfasındaki sürümlü bölüm uzantısının ofseti ve uzunluğudur. */
-static void acilis_bolumu(Acilis *b,Servis *bs,void *aygit){
+static const U8 *acilis_hd(Servis *bs,void *aygit){
  const U8 *yol=0,*hd=0;
- if(bs->protokol(aygit,&yol_guid,(void**)&yol)||!yol)return;
+ if(bs->protokol(aygit,&yol_guid,(void**)&yol)||!yol)return 0;
  for(U64 i=0;i<=4092;){
   const U8 *p=yol+i;
   U64 n=le(p+2,2);
-  if(n<4||n>4096-i)return;
+  if(n<4||n>4096-i)return 0;
   if(p[0]==0x7f){
-   if(p[1]!=0xff||n!=4||!hd)return;
-   U8 *uzanti=(U8*)b+sizeof(*b);
-   uzanti[0]=1;
-   kopya(uzanti+8,hd,42);
-   b->alan[22]=sizeof(*b);b->alan[23]=56;
-   return;
+   return p[1]==0xff&&n==4?hd:0;
   }
   if(p[0]==4&&p[1]==1){
-   if(n!=42||hd)return;
+   if(n!=42||hd)return 0;
    hd=p;
   }
   i+=n;
  }
+ return 0;
+}
+static void acilis_bolumu(Acilis *b,const U8 *hd){
+ if(!hd)return;
+ U8 *uzanti=(U8*)b+sizeof(*b);
+ uzanti[0]=1;
+ kopya(uzanti+8,hd,42);
+ b->alan[22]=sizeof(*b);b->alan[23]=56;
 }
 static int bayt_esit(const void *a,const void *b,U64 n){
  const U8 *x=a,*y=b;while(n--)if(*x++!=*y++)return 0;return 1;
+}
+static int kurulu_esp(Servis *bs,void *aygit,Dosya *root,const U8 *hd){
+ BlokGiris *blok=0;DiskGiris *disk=0;Dosya *f=0;
+ U8 oem[8];
+ if(!hd||hd[40]!=2||hd[41]!=2||
+    bs->protokol(aygit,&blok_guid,(void**)&blok)||!blok||!blok->ortam||
+    bs->protokol(aygit,&disk_guid,(void**)&disk)||!disk||
+    disk->oku(disk,*blok->ortam,3,sizeof(oem),oem)||!bayt_esit(oem,"KEMINST ",8)||
+    root->ac(root,&f,kurulum_yolu,1,0))return 0;
+ f->kapat(f);return 1;
+}
+static void boot_adi(U16 *name,U16 no){
+ const U16 *d=L"0123456789ABCDEF";
+ for(unsigned i=0;i<4;++i)name[4+i]=d[(no>>((3-i)*4))&15];
+}
+/* UEFI 2.10: HD()/FilePath() kısa biçimi bölümün GPT kimliğiyle eşleşir. */
+static void kurulum_onceligi(Runtime *rt,const U8 *hd){
+ if(!rt)return;
+ U16 sira[256],name[]=L"Boot0000",etiket[]=L"KEMGU";
+ const U16 yol_boyu=4+sizeof(kurulum_yolu),liste_boyu=42+yol_boyu+4;
+ U8 secenek[6+sizeof(etiket)+42+4+sizeof(kurulum_yolu)+4];
+ U8 *y=secenek+6+sizeof(etiket);
+ sifir(secenek,sizeof(secenek));
+ secenek[0]=1;secenek[4]=(U8)liste_boyu;
+ kopya(secenek+6,etiket,sizeof(etiket));kopya(y,hd,42);y+=42;
+ y[0]=4;y[1]=4;y[2]=(U8)yol_boyu;
+ kopya(y+4,kurulum_yolu,sizeof(kurulum_yolu));y+=yol_boyu;
+ y[0]=0x7f;y[1]=0xff;y[2]=4;
+ U64 n=sizeof(sira);Durum rc=rt->degisken_oku(L"BootOrder",&global_guid,0,&n,sira);
+ if(rc==(HATA|14))n=0;
+ else if(rc||n%2||n>sizeof(sira))return;
+ U64 adet=n/2;
+ U32 sec=0x10000;
+ for(U32 no=0xff00;no<=0xff3f;++no){
+  U8 deger[sizeof(secenek)];U64 boy=sizeof(deger);
+  boot_adi(name,(U16)no);
+  rc=rt->degisken_oku(name,&global_guid,0,&boy,deger);
+  if(!rc&&boy==sizeof(secenek)&&bayt_esit(deger,secenek,boy)){sec=no;break;}
+  if(rc==(HATA|14)&&sec==0x10000)sec=no;
+ }
+ if(sec==0x10000||(adet==sizeof(sira)/2&&sira[0]!=sec))return;
+ boot_adi(name,(U16)sec);
+ U8 deger[sizeof(secenek)];U64 boy=sizeof(deger);
+ rc=rt->degisken_oku(name,&global_guid,0,&boy,deger);
+ if(rc==(HATA|14))rc=rt->degisken_yaz(name,&global_guid,7,sizeof(secenek),secenek);
+ if(rc||(adet&&sira[0]==sec))return;
+ U64 kalan=0;
+ for(U64 i=0;i<adet;++i)if(sira[i]!=sec)sira[kalan++]=sira[i];
+ for(U64 i=kalan;i>0;--i)sira[i]=sira[i-1];
+ sira[0]=(U16)sec;
+ if(!rt->degisken_yaz(L"BootOrder",&global_guid,7,2*(kalan+1),sira))seri_yaz(L"KEMGU EFI KURULUM SIRASI\r\n");
+}
+static U32 crc32(const U8 *b,U64 n){
+ U32 c=0xffffffffU;
+ while(n--){c^=*b++;for(unsigned i=0;i<8;++i)c=(c>>1)^((0U-(c&1U))&0xedb88320U);}
+ return ~c;
+}
+static int sistem_diski(Servis *bs,const U8 *esp,U32 no,DiskGiris **disk,BlokGiris **blok_io){
+ U64 n=0;void **aygitlar=0;
+ if(!esp||bs->tara(2,&disk_guid,0,&n,&aygitlar))return 0;
+ U8 kimlik[16];kopya(kimlik,esp+24,16);kimlik[0]^=(U8)(1^no);
+ int bulundu=0;
+ for(U64 i=0;i<n;++i){
+  const U8 *hd=acilis_hd(bs,aygitlar[i]);BlokGiris *blok=0;DiskGiris *g=0;
+  if(!hd||hd[40]!=2||hd[41]!=2||le(hd+4,4)!=no||le(hd+16,8)!=32768||!bayt_esit(hd+24,kimlik,16))continue;
+  if(bulundu){bulundu=0;break;}
+  if(bs->protokol(aygitlar[i],&blok_guid,(void**)&blok)||!blok||!blok->ortam||
+     bs->protokol(aygitlar[i],&disk_guid,(void**)&g)||!g)continue;
+  *disk=g;*blok_io=blok;bulundu=1;
+ }
+ bs->birak(aygitlar);return bulundu;
+}
+static void yaz32(U8 *b,U32 v){for(unsigned i=0;i<4;++i)b[i]=(U8)(v>>(8*i));}
+static int guncel_elf(Servis *bs,const U8 *hd,void **tampon,U64 *boy,U64 *surum){
+ DiskGiris *disk=0;BlokGiris *blok=0;U8 b[512];
+ if(!sistem_diski(bs,hd,3,&disk,&blok))return 0;
+ U32 ortam=*blok->ortam;
+ if(disk->oku(disk,ortam,0,sizeof(b),b)||!bayt_esit(b,"KEMAB41",8)||
+    le(b+508,4)!=crc32(b,508)||!le(b+8,8))return 0;
+ U64 durum=le(b+24,4),kalan=le(b+20,4);
+ if(durum==1){
+  if(kalan>3)return 0;
+  /* Deneme, çekirdek çalışmadan önce kalıcı olarak tüketilir. */
+  if(kalan)yaz32(b+20,(U32)(kalan-1));else yaz32(b+24,3);
+  yaz32(b+508,crc32(b,508));
+  if(disk->yaz(disk,ortam,0,sizeof(b),b)||blok->aktar(blok))return 0;
+  if(!kalan){seri_yaz(L"KEMGU EFI A GERI DONUS\r\n");return 0;}
+ }else if(durum!=2)return 0;
+ U64 n=le(b+16,4);
+ if(n<64||n>16*1024*1024-4096||bs->havuz(2,n,tampon))return 0;
+ if(disk->oku(disk,ortam,4096,n,*tampon)){bs->birak(*tampon);*tampon=0;return 0;}
+ *boy=n;*surum=le(b+8,8);return 1;
 }
 static void smbios_dizgi(U8 *cikti,const U8 *p,const U8 *son,U8 no){
  if(!no)return;
@@ -165,7 +267,8 @@ Durum efi_main(void *handle,Sistem *system){
  seri_yaz(L"KEMGU EFI GIRIS\r\n");
  bs->watchdog(0,0,0,0);
  if((rc=bs->protokol(handle,&yuklu_guid,(void**)&image)))return hata(L"LoadedImage",rc);
- U64 tani=0,istisna=0,boy=0;const U8 *elf=0;void *elf_tampon=0;
+ const U8 *hd=acilis_hd(bs,image->aygit);int kurulu=0;
+ U64 tani=0,istisna=0,boy=0,guncel=0;const U8 *elf=0;void *elf_tampon=0;
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -174,18 +277,30 @@ Durum efi_main(void *handle,Sistem *system){
  {
   if(rc)return hata(L"SimpleFileSystem",rc);
   if((rc=fs->kok(fs,&root)))return hata(L"kok",rc);
+  kurulu=kurulu_esp(bs,image->aygit,root,hd);
   acilis_ayar(root,&tani,&istisna,&port,&hiz);
-  if((rc=root->ac(root,&f,L"\\KEMGU\\CEKIRDEK.ELF",1,0)))return hata(L"ELF ac",rc);
-  if((rc=f->konumla(f,~0ULL))||(rc=f->konum(f,&boy))||(rc=f->konumla(f,0)))return hata(L"ELF boy",rc);
+  if(kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel)){
+   elf=elf_tampon;root->kapat(root);
+  }else{
+   if((rc=root->ac(root,&f,L"\\KEMGU\\CEKIRDEK.ELF",1,0)))return hata(L"ELF ac",rc);
+   if((rc=f->konumla(f,~0ULL))||(rc=f->konum(f,&boy))||(rc=f->konumla(f,0)))return hata(L"ELF boy",rc);
+  }
  }
  if(port!=0x3f8||hiz!=115200)seri_kur(port,hiz);
  seri_yaz(L"KEMGU EFI AYAR\r\n");
  if(boy<64||boy>64*1024*1024)return hata(L"ELF sinir",0);
  if(f){
   if((rc=bs->havuz(2,boy,&elf_tampon)))return hata(L"ELF tampon",rc);
-  U64 okunan=boy;if((rc=f->oku(f,&okunan,elf_tampon))||okunan!=boy)return hata(L"ELF oku",rc);
+  DiskGiris *disk=0;BlokGiris *blok=0;
+  if(kurulu&&boy<=16*1024*1024&&sistem_diski(bs,hd,2,&disk,&blok)){
+   if((rc=disk->oku(disk,*blok->ortam,0,boy,elf_tampon)))return hata(L"ELF A oku",rc);
+   seri_yaz(L"KEMGU EFI A IMI\r\n");
+  }else{
+   U64 okunan=boy;if((rc=f->oku(f,&okunan,elf_tampon))||okunan!=boy)return hata(L"ELF oku",rc);
+  }
   f->kapat(f);root->kapat(root);elf=elf_tampon;
- }else seri_yaz(L"KEMGU EFI AG IMI\r\n");
+ }else if(guncel)seri_yaz(L"KEMGU EFI B IMI\r\n");
+ else seri_yaz(L"KEMGU EFI AG IMI\r\n");
  if(le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=62||le(elf+54,2)!=56)return hata(L"ELF baslik",0);
  U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8),alt=~0ULL,ust=0;int giris=0;
  if(!adet||adet>128||ph>boy||adet*56>boy-ph)return hata(L"ELF program tablosu",0);
@@ -206,10 +321,14 @@ Durum efi_main(void *handle,Sistem *system){
   sifir((void*)lo,hi-lo);kopya((void*)a,elf+le(p+8,8),le(p+32,8));
  }
  if(elf_tampon)bs->birak(elf_tampon);
+ if(kurulu)kurulum_onceligi(s->runtime,hd);
  Acilis *b=(Acilis*)sayfa(1);void *map=(void*)sayfa(16);
  if(!b||!map)return hata(L"bilgi/harita sayfasi",0);sifir(b,4096);
  b->alan[0]=3551447044756161867ULL;b->alan[1]=sizeof(*b);b->alan[2]=1;
  *(U64*)((U8*)b+328)=1;
+ if(guncel){
+  U64 *saglik=(U64*)((U8*)b+1600);saglik[0]=3554549879135880523ULL;saglik[1]=guncel;
+ }
  smbios_rapor((U8*)b+336);
  U64 *gop_ek=(U64*)((U8*)b+280);
  if(!bs->bul(&gop_guid,0,(void**)&g)&&g&&g->kip&&g->kip->bilgi){
@@ -229,7 +348,14 @@ Durum efi_main(void *handle,Sistem *system){
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
- acilis_bolumu(b,bs,image->aygit);
+ acilis_bolumu(b,hd);
+#ifdef KEMGU_AG_KURULUM
+ if(elf==kemgu_ag_elf){
+  U64 *kaynak=(U64*)((U8*)b+1616);
+  kaynak[0]=(U64)kemgu_ag_kur;
+  kaynak[1]=(U64)kemgu_ag_kur_son-(U64)kemgu_ag_kur;
+ }
+#endif
  acpi(b);if(!b->alan[13])return hata(L"gecerli RSDP yok",0);
  hex(L"GOP adres ",b->alan[3]);hex(L"GOP bayt ",b->alan[4]);hex(L"GOP bicim ",gop_ek[0]);
  gorunur(L"KEMGU EFI DEVIR\r\n");

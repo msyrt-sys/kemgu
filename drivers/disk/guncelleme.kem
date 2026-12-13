@@ -1,0 +1,91 @@
+// İmzalı güncelleme başlığı küçük ve sabittir. Ed25519 imzası uzunluğu ve SHA-256 özetini bağlar.
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_u8, oku_le16, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::uygulama::ozet::{ ozet_sha256_sozcuk };
+kullan stdlib::kripto::egri25519::{ ed25519_dogrula };
+kullan stdlib::kripto::sha512::{ sha512_ozet };
+
+genel sabit GUNCEL_BASLIK: tam32 = 128;
+genel sabit GUNCEL_X86_64: tam32 = 62;
+genel sabit GUNCEL_ARM64: tam32 = 183;
+genel sabit GUNCEL_IMAJ_AZAMI: tam32 = 16773120;
+genel sabit GUNCEL_IMAJ_LBA: tam64 = 8;
+
+genel yapı GuncelBildirim {
+    genel surum: tam64;
+    genel mimari: tam32;
+    genel boy: tam32;
+    genel ozet: Dizi<dtam8>;
+}
+
+işlev guncel_sabit(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken s: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(s,sabitsüre_olustur(dizi_al(b,bas+i)));i=i+1; }
+    ver s;
+}
+
+işlev guncel_baslik(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64,imza_ad: metin) -> sonuç<GuncelBildirim,metin> {
+    eğer dizi_boyut(b)!=GUNCEL_BASLIK veya değil imza_esit(b,0,imza_ad) veya oku_u8(b,7)!=0 veya
+        oku_le16(b,8)!=1 { ver hata("guncelle: paket basligi gecersiz"); }
+    eğer imza_ad=="KEMUPD1" ve oku_le32(b,12)!=0 { ver hata("guncelle: paket basligi gecersiz"); }
+    eğer dizi_boyut(anahtar)!=32 { ver hata("guncelle: yayinci anahtari eksik veya gecersiz"); }
+    değişken makine: tam32=oku_le16(b,10);
+    eğer makine!=mimari veya (makine!=GUNCEL_X86_64 ve makine!=GUNCEL_ARM64) { ver hata("guncelle: paket hedef mimarisi farkli"); }
+    değişken surum: tam64=oku_le64(b,16);
+    değişken boy: tam64=oku_le64(b,24);
+    eğer surum<1 veya eski<0 veya surum<=eski { ver hata("guncelle: eski veya gecersiz surum"); }
+    eğer boy<1 veya boy>(GUNCEL_IMAJ_AZAMI olarak tam64) { ver hata("guncelle: paket imaji boyut siniri"); }
+    değişken k: Dizi<sabitsüre<dtam8>> = guncel_sabit(anahtar,0,32);
+    değişken m: Dizi<sabitsüre<dtam8>> = guncel_sabit(b,0,64);
+    değişken imza: Dizi<sabitsüre<dtam8>> = guncel_sabit(b,64,64);
+    eğer değil ed25519_dogrula(sha512_ozet,k,m,imza) { ver hata("guncelle: Ed25519 imzasi gecersiz"); }
+    değişken digest: Dizi<dtam8> = dizi_olustur(32);
+    değişken i: tam32=32;
+    iken i<64 { dizi_ekle(digest,dizi_al(b,i));i=i+1; }
+    ver tamam(GuncelBildirim {surum:surum,mimari:makine,boy:boy olarak tam32,ozet:digest});
+}
+
+genel işlev guncel_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64) -> sonuç<GuncelBildirim,metin> {
+    ver guncel_baslik(b,anahtar,mimari,eski,"KEMUPD1");
+}
+
+// Kanal başlığını paket yerine kullanmayı biçim imzası önler. Kanal ve sürüm aynı imzaya bağlıdır.
+genel yapı GuncelKanal { genel ad: metin; genel surum: tam64; }
+genel işlev guncel_kanal(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32) -> sonuç<GuncelKanal,metin> {
+    eşleş guncel_baslik(b,anahtar,mimari,0,"KEMKAN1") {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            değişken kod: tam64=oku_le32(b,12);
+            eğer kod==1 { ver tamam(GuncelKanal {ad:"kararli",surum:v.surum}); }
+            eğer kod==2 { ver tamam(GuncelKanal {ad:"deneme",surum:v.surum}); }
+            ver hata("guncelle: kanal gecersiz");
+        }
+    }
+}
+
+genel işlev guncel_imaj_dogrula(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer b.boy!=dizi_boyut(imaj) veya b.boy<1 veya b.boy>GUNCEL_IMAJ_AZAMI veya dizi_boyut(b.ozet)!=32 {
+        ver hata("guncelle: paket imaji uzunlugu uyusmuyor");
+    }
+    değişken sozcukler: Dizi<dtam32> = ozet_sha256_sozcuk(imaj);
+    değişken fark: tam32=0;
+    değişken i: tam32=0;
+    iken i<32 {
+        değişken h: dtam32=dizi_al(sozcukler,i/4);
+        fark=fark|(((h>>(24-8*(i%4)))&255) olarak tam32 ^ oku_u8(b.ozet,i));
+        i=i+1;
+    }
+    eğer fark!=0 { ver hata("guncelle: SHA-256 ozeti gecersiz"); }
+    ver tamam(doğru);
+}
+
+// İlk sektör, imaj tamamen yazılıp diske aktarıldıktan sonra yayımlanır.
+genel işlev guncel_yuva_yaz(surum: tam64,boy: tam32,kalan: tam32,durum: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_ascii(b,0,"KEMAB41");
+    yaz_le64(b,8,surum);yaz_le32(b,16,boy olarak tam64);
+    yaz_le32(b,20,kalan olarak tam64);yaz_le32(b,24,durum olarak tam64);
+    yaz_le32(b,508,crc32(b,0,508));
+    ver b;
+}

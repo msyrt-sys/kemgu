@@ -1,0 +1,167 @@
+// Kurulu veri bölümünde sektör başına iki kimlik doğrulamalı yuva tutulur.
+kullan drivers::blok::pbkdf2::{ BlokHmac, pbkdf2_sha256, blok_hmac_yeni, blok_hmac_hesap, blok_hmac_temizle };
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
+// C41-007: Bayt çekirdeğinin tam32 durum kodu iki derleyicide aynı ABI'yi verir.
+kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_ac };
+
+genel sabit SIFRE_VERI_GUID: metin="2B353AD4-8718-4B40-84DD-7A5ED8C43CEC";
+genel sabit SIFRE_BASLIK_BOYU: tam32=68;
+sabit SV_TUR: tam32=100000;
+
+genel yapı SifreVeri {
+    genel bas: tam64;
+    genel adet: tam64;
+    genel fiziksel_adet: tam64;
+    anahtar: Dizi<sabitsüre<dtam32>>;
+}
+
+genel yapı SifreVeriHazir { genel baslik: Dizi<dtam8>; genel bolge: SifreVeri; }
+
+genel çıplak işlev sifre_veri_turu(tur: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(tur)==16 ve oku_le64(tur,0)==0x4b4087182b353ad4 ve
+        oku_le32(tur,8)==0x5e7add84 ve oku_le32(tur,12)==0xec3cc4d8;
+}
+
+genel çıplak işlev sifre_veri_adet(fiziksel_adet: tam64) -> tam64 { ver (fiziksel_adet-1)/4; }
+
+genel çıplak işlev sifre_veri_ortak(s: &SifreVeri,lba: tam64,adet: tam64) -> mantıksal {
+    ver adet>0 ve lba<s.bas+s.fiziksel_adet ve s.bas-lba<adet;
+}
+
+genel çıplak işlev sifre_veri_baslik(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)>=SIFRE_BASLIK_BOYU ve imza_esit(b,0,"K41CRYPT");
+}
+
+işlev sv_parca(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<dtam8> {
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(sonuc,dizi_al(b,bas+i)); i=i+1; }
+    ver sonuc;
+}
+
+çıplak işlev sv_sil(b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { dizi_yaz(b,i,0 olarak dtam8); i=i+1; }
+}
+
+işlev sv_turet(parola: metin,tuz: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=metin_uzunluk(parola);
+    eğer n<1 veya n>256 { ver hata("sifreli veri parola boyu"); }
+    değişken p: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(p,metin_bayt(parola,i) olarak dtam8); i=i+1; }
+    değişken sonuc: sonuç<Dizi<dtam8>,metin> = pbkdf2_sha256(p,tuz,SV_TUR);
+    sv_sil(p);
+    ver sonuc;
+}
+
+işlev sv_kelimeler(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken sonuc: Dizi<sabitsüre<dtam32>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(sonuc,sabitsüre_olustur(oku_le32(b,bas+i*4) olarak dtam32)); i=i+1; }
+    ver sonuc;
+}
+
+işlev sv_hmac(anahtar: Dizi<dtam8>,mesaj: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken h: BlokHmac=blok_hmac_yeni(anahtar);
+    değişken sonuc: Dizi<dtam8> = bayt_sifir(32);
+    blok_hmac_hesap(&h,mesaj,sonuc);
+    blok_hmac_temizle(&h);
+    ver sonuc;
+}
+
+işlev sv_bolge(anahtar: Dizi<dtam8>,bas: tam64,adet: tam64) -> SifreVeri {
+    // Başlık doğrulaması ve veri şifrelemesi ayrı anahtarlar kullanır.
+    değişken baglam: Dizi<dtam8> = bayt_sifir(17);
+    yaz_ascii(baglam,0,"KEMGU K41 DATA V1");
+    değişken veri: Dizi<dtam8> = sv_hmac(anahtar,baglam);
+    değişken s: SifreVeri=SifreVeri {bas:bas,adet:sifre_veri_adet(adet),fiziksel_adet:adet,anahtar:sv_kelimeler(veri,0,8)};
+    sv_sil(veri);
+    sv_sil(anahtar);
+    ver s;
+}
+
+genel işlev sifre_veri_hazirla(parola: metin,tuz: Dizi<dtam8>,bas: tam64,adet: tam64) -> sonuç<SifreVeriHazir,metin> {
+    eğer dizi_boyut(tuz)!=16 veya bas<1 veya adet<5 veya adet>9223372036854775807-bas {
+        ver hata("sifreli veri bolum araligi");
+    }
+    eşleş sv_turet(parola,tuz) { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        yaz_ascii(b,0,"K41CRYPT"); yaz_le32(b,8,SV_TUR olarak tam64);
+        değişken i: tam32=0;
+        iken i<16 { dizi_yaz(b,12+i,dizi_al(tuz,i)); i=i+1; }
+        yaz_le64(b,28,adet);
+        değişken etiket: Dizi<dtam8> = sv_hmac(a,sv_parca(b,0,36));
+        i=0;
+        iken i<32 { dizi_yaz(b,36+i,dizi_al(etiket,i)); i=i+1; }
+        ver tamam(SifreVeriHazir {baslik:b,bolge:sv_bolge(a,bas,adet)});
+    } }
+}
+
+genel işlev sifre_veri_ac(b: Dizi<dtam8>,parola: metin,bas: tam64,adet: tam64) -> sonuç<SifreVeri,metin> {
+    eğer bas<1 veya adet<5 veya adet>9223372036854775807-bas veya değil sifre_veri_baslik(b) veya
+        oku_le32(b,8)!=(SV_TUR olarak tam64) veya oku_le64(b,28)!=adet { ver hata("sifreli veri basligi gecersiz"); }
+    eşleş sv_turet(parola,sv_parca(b,12,16)) { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken beklenen: Dizi<dtam8> = sv_hmac(a,sv_parca(b,0,36));
+        değişken fark: dtam8=0;
+        değişken i: tam32=0;
+        iken i<32 { fark=fark|(dizi_al(beklenen,i)^dizi_al(b,36+i)); i=i+1; }
+        eğer fark!=0 { sv_sil(a); ver hata("sifreli veri parola veya baslik gecersiz"); }
+        ver tamam(sv_bolge(a,bas,adet));
+    } }
+}
+
+genel çıplak işlev sifre_veri_surum(b: Dizi<dtam8>,ofset: tam32) -> tam64 {
+    eğer ofset<0 veya ofset>dizi_boyut(b)-512 { ver -1; }
+    eğer imza_esit(b,ofset,"K41SLOT1") {
+        değişken s: tam64=oku_le64(b,ofset+8);
+        eğer s>0 { ver s; }
+    }
+    değişken i: tam32=0;
+    iken i<512 { eğer dizi_al(b,ofset+i)!=0 { ver -1; } i=i+1; }
+    ver 0;
+}
+
+işlev sv_gizli_bayt(b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = dizi_olustur(dizi_boyut(b));
+    için v: b { dizi_ekle(sonuc,sabitsüre_olustur(v)); }
+    ver sonuc;
+}
+
+işlev sv_aad(lba: tam64,surum: tam64) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<dtam8> = bayt_sifir(24);
+    yaz_ascii(b,0,"K41SLOT1"); yaz_le64(b,8,lba); yaz_le64(b,16,surum);
+    ver sv_gizli_bayt(b);
+}
+
+genel işlev sifre_veri_sar(s: &SifreVeri,lba: tam64,surum: tam64,nonce: Dizi<dtam8>,acik: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer lba<s.bas veya lba-s.bas>=s.adet veya surum<1 veya dizi_boyut(nonce)!=12 veya dizi_boyut(acik)!=512 {
+        ver hata("sifreli veri sektor parametresi");
+    }
+    değişken sifreli: Dizi<sabitsüre<dtam8>> = sv_gizli_bayt(bayt_sifir(512));
+    değişken etiket: Dizi<sabitsüre<dtam32>> = sv_kelimeler(bayt_sifir(16),0,4);
+    eğer aead_chacha20_poly1305_bayt_sifrele(s.anahtar,sv_kelimeler(nonce,0,3),sv_aad(lba-s.bas,surum),
+            sv_gizli_bayt(acik),sifreli,etiket)!=0 { ver hata("sifreli veri sektor sifreleme"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(1024);
+    yaz_ascii(b,0,"K41SLOT1"); yaz_le64(b,8,surum);
+    değişken i: tam32=0;
+    iken i<12 { dizi_yaz(b,16+i,dizi_al(nonce,i)); i=i+1; }
+    i=0;
+    iken i<4 { yaz_le32(b,28+i*4,ifşa(dizi_al(etiket,i)) olarak tam64); i=i+1; }
+    i=0;
+    iken i<512 { dizi_yaz(b,512+i,ifşa(dizi_al(sifreli,i))); i=i+1; }
+    ver tamam(b);
+}
+
+genel işlev sifre_veri_coz(s: &SifreVeri,lba: tam64,b: Dizi<dtam8>,ofset: tam32,surum: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer lba<s.bas veya lba-s.bas>=s.adet veya ofset<0 veya ofset>dizi_boyut(b)-1024 veya surum<1 {
+        ver hata("sifreli veri sektor araligi");
+    }
+    değişken acik: Dizi<sabitsüre<dtam8>> = sv_gizli_bayt(bayt_sifir(512));
+    değişken g: tam32 = aead_chacha20_poly1305_bayt_ac(s.anahtar,sv_kelimeler(b,ofset+16,3),
+        sv_aad(lba-s.bas,surum),sv_gizli_bayt(sv_parca(b,ofset+512,512)),sv_kelimeler(b,ofset+28,4),acik);
+    eğer g!=0 { ver hata("sifreli veri sektor dogrulamasi"); }
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(512);
+    için v: acik { dizi_ekle(sonuc,ifşa(v)); }
+    ver tamam(sonuc);
+}

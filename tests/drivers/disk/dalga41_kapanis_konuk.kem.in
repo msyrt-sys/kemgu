@@ -1,0 +1,11 @@
+// Dosyanın kapanmasını çekirdeğe bırakan arka plan sınama süreci.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 2; }
+    değişken fd: tam64=sis_ac(sis_argv(argv,1),11);
+    eğer fd<0 { ver 3; }
+    değişken m: metin="KEMGU guvenli kapanis";
+    değişken n: tam64=metin_uzunluk(m) olarak tam64;
+    eğer sis_yaz(fd,sis_metin_adres(m),n)!=n { ver 4; }
+    sis_uyu(60000);
+    ver 5;
+}

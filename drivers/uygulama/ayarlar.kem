@@ -1,0 +1,207 @@
+// Kurulu x86 sisteminin sürüm 1 metin ayarları.
+kullan drivers::ag::bayt::{ ag_ip_oku };
+
+genel yapı SistemAyarlari {
+    genel us: mantıksal;
+    genel saat_dakika: tam32;
+    genel kip: metin;
+    genel sabit_ip: mantıksal;
+    genel ip: tam64;
+    genel onek: tam32;
+    genel gecit: tam64;
+    genel dns: tam64;
+    genel oturum: mantıksal;
+}
+
+genel işlev ayar_varsayilan() -> SistemAyarlari {
+    ver SistemAyarlari {us:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+}
+
+işlev ayar_esit(a: metin,b: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(a);
+    eğer n!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev ayar_sayi(s: metin,azami: tam32) -> tam32 {
+    eğer metin_uzunluk(s)<1 veya metin_uzunluk(s)>2 { ver -1; }
+    değişken n: tam32=0;
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken b: tam32=(metin_bayt(s,i) olarak tam32)-48;
+        eğer b<0 veya b>9 { ver -1; }
+        n=n*10+b;i=i+1;
+    }
+    eğer n>azami { ver -1; }
+    ver n;
+}
+
+işlev ayar_saat(s: metin) -> sonuç<tam32,metin> {
+    eğer ayar_esit(s,"UTC") { ver tamam(0); }
+    eğer metin_uzunluk(s)!=6 veya (metin_bayt(s,0)!=43 ve metin_bayt(s,0)!=45) veya metin_bayt(s,3)!=58 {
+        ver hata("saat dilimi UTC veya +SS:DD olmali");
+    }
+    değişken h: tam32=ayar_sayi(metin_kes(s,1,2),14);
+    değişken m: tam32=ayar_sayi(metin_kes(s,4,2),59);
+    eğer h<0 veya m<0 veya (h==14 ve m!=0) { ver hata("saat dilimi araligi"); }
+    eğer metin_bayt(s,0)==45 { ver tamam(0-h*60-m); }
+    ver tamam(h*60+m);
+}
+
+işlev ayar_ip(s: metin) -> tam64 {
+    değişken n: tam64=ag_ip_oku(s);
+    eğer n<0 veya n>=3758096384 veya n>>24==127 { ver -1; }
+    ver n;
+}
+
+işlev ayar_adres(a: &değişken SistemAyarlari,s: metin) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n ve metin_bayt(s,i)!=47 { i=i+1; }
+    eğer i==n { ver hata("IPv4 adresinde onek gerekli"); }
+    değişken ip: tam64=ayar_ip(metin_kes(s,0,i));
+    değişken onek: tam32=ayar_sayi(metin_kes(s,i+1,n-i-1),32);
+    eğer ip<=0 veya onek<0 { ver hata("IPv4 adresi veya onek gecersiz"); }
+    a.ip=ip;a.onek=onek;
+    ver tamam(doğru);
+}
+
+işlev ayar_anahtar(s: metin) -> tam32 {
+    eğer ayar_esit(s,"klavye") { ver 1; }
+    eğer ayar_esit(s,"saat_dilimi") { ver 2; }
+    eğer ayar_esit(s,"ekran") { ver 4; }
+    eğer ayar_esit(s,"ag") { ver 8; }
+    eğer ayar_esit(s,"adres") { ver 16; }
+    eğer ayar_esit(s,"gecit") { ver 32; }
+    eğer ayar_esit(s,"dns") { ver 64; }
+    eğer ayar_esit(s,"oturum") { ver 128; }
+    ver 0;
+}
+
+işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<mantıksal,metin> {
+    eşleş tur {
+        1=>{
+            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q veya us olmali"); }
+            a.us=ayar_esit(s,"us");
+        }
+        2=>{ eşleş ayar_saat(s) { hata(e)=>{ver hata(e);} tamam(n)=>{a.saat_dakika=n;} } }
+        4=>{
+            eğer ayar_esit(s,"firmware") { a.kip=""; }
+            değilse eğer ayar_esit(s,"640x480") veya ayar_esit(s,"800x600") veya ayar_esit(s,"1024x768") veya ayar_esit(s,"1280x800") { a.kip=s; }
+            değilse { ver hata("ekran kipi desteklenmiyor"); }
+        }
+        8=>{
+            eğer değil ayar_esit(s,"dhcp") ve değil ayar_esit(s,"sabit") { ver hata("ag dhcp veya sabit olmali"); }
+            a.sabit_ip=ayar_esit(s,"sabit");
+        }
+        16=>{ver ayar_adres(a,s);}
+        32=>{a.gecit=ayar_ip(s);eğer a.gecit<0 { ver hata("gecit adresi gecersiz"); }}
+        64=>{a.dns=ayar_ip(s);eğer a.dns<0 { ver hata("DNS adresi gecersiz"); }}
+        128=>{
+            eğer değil ayar_esit(s,"acik") ve değil ayar_esit(s,"kapali") { ver hata("oturum acik veya kapali olmali"); }
+            a.oturum=ayar_esit(s,"acik");
+        }
+        _=>{ver hata("bilinmeyen ayar");}
+    }
+    ver tamam(doğru);
+}
+
+işlev ayar_satir(a: &değişken SistemAyarlari,denetim: tam32,satir: metin) -> sonuç<tam32,metin> {
+    değişken n: tam32=metin_uzunluk(satir);
+    değişken p: tam32=0;
+    iken p<n ve metin_bayt(satir,p)!=61 { p=p+1; }
+    eğer p==n veya p==0 { ver hata("ayar satirinda anahtar=deger gerekli"); }
+    değişken tur: tam32=ayar_anahtar(metin_kes(satir,0,p));
+    eğer (denetim&tur)!=0 { ver hata("yinelenen ayar"); }
+    eşleş ayar_deger(a,tur,metin_kes(satir,p+1,n-p-1)) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{ver tamam(denetim|tur);}
+    }
+}
+
+işlev ayar_dogrula(a: SistemAyarlari,denetim: tam32) -> sonuç<SistemAyarlari,metin> {
+    eğer a.sabit_ip ve a.ip==0 { ver hata("sabit ag icin adres gerekli"); }
+    eğer değil a.sabit_ip ve (denetim&48)!=0 { ver hata("adres ve gecit sabit ag ile kullanilir"); }
+    ver tamam(a);
+}
+
+genel işlev ayar_coz(b: Dizi<dtam8>) -> sonuç<SistemAyarlari,metin> {
+    eğer dizi_boyut(b)>1024 { ver hata("ayar dosyasi boyut siniri"); }
+    değişken a: SistemAyarlari=ayar_varsayilan();
+    değişken denetim: tam32=0;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        değişken satir: metin="";
+        iken i<dizi_boyut(b) ve dizi_al(b,i)!=10 {
+            değişken c: tam32=dizi_al(b,i) olarak tam32;
+            eğer c!=13 veya i+1>=dizi_boyut(b) veya dizi_al(b,i+1)!=10 {
+                eğer c<32 veya c>126 veya metin_uzunluk(satir)>=96 { ver hata("ayar satiri gecersiz"); }
+                satir=metin_birlestir(satir,kod_metin(c));
+            }
+            i=i+1;
+        }
+        i=i+1;
+        eğer metin_uzunluk(satir)>0 ve metin_bayt(satir,0)!=35 {
+            eşleş ayar_satir(&değişken a,denetim,satir) { hata(e)=>{ver hata(e);} tamam(v)=>{denetim=v;} }
+        }
+    }
+    ver ayar_dogrula(a,denetim);
+}
+
+genel işlev ayar_degistir(eski: SistemAyarlari,satirlar: Dizi<metin>) -> sonuç<SistemAyarlari,metin> {
+    eğer dizi_boyut(satirlar)<1 veya dizi_boyut(satirlar)>8 { ver hata("ayarlar yaz anahtar=deger ..."); }
+    değişken a: SistemAyarlari=eski;
+    değişken denetim: tam32=0;
+    için satir: satirlar {
+        eşleş ayar_satir(&değişken a,denetim,satir) { hata(e)=>{ver hata(e);} tamam(v)=>{denetim=v;} }
+    }
+    eğer değil a.sabit_ip { a.ip=0;a.onek=0;a.gecit=0; }
+    ver ayar_dogrula(a,denetim);
+}
+
+işlev ayar_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
+
+işlev ayar_saat_metin(dk: tam32) -> metin {
+    eğer dk==0 { ver "UTC"; }
+    değişken isaret: metin="+";
+    değişken n: tam32=dk;
+    eğer n<0 { n=0-n; isaret="-"; }
+    değişken saat: metin=metin_birlestir(isaret,ayar_iki(n/60));
+    ver metin_birlestir(metin_birlestir(saat,":"),ayar_iki(n%60));
+}
+
+işlev ayar_ip_metin(ip: tam64) -> metin {
+    değişken s: metin=tam_metin((ip>>24)&255);
+    değişken bit: tam32=16;
+    iken bit>=0 {
+        s=metin_birlestir(metin_birlestir(s,"."),tam_metin((ip>>bit)&255));
+        bit=bit-8;
+    }
+    ver s;
+}
+
+genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
+    değişken klavye: metin="tr-q";
+    eğer a.us { klavye="us"; }
+    değişken kip: metin=a.kip;
+    eğer metin_uzunluk(kip)==0 { kip="firmware"; }
+    değişken xs: Dizi<metin> = [metin_birlestir("klavye=",klavye),metin_birlestir("saat_dilimi=",ayar_saat_metin(a.saat_dakika)),metin_birlestir("ekran=",kip)];
+    eğer a.sabit_ip {
+        dizi_ekle(xs,"ag=sabit");
+        dizi_ekle(xs,metin_birlestir(metin_birlestir(metin_birlestir("adres=",ayar_ip_metin(a.ip)),"/"),tam_metin(a.onek olarak tam64)));
+        dizi_ekle(xs,metin_birlestir("gecit=",ayar_ip_metin(a.gecit)));
+    } değilse { dizi_ekle(xs,"ag=dhcp"); }
+    dizi_ekle(xs,metin_birlestir("dns=",ayar_ip_metin(a.dns)));
+    eğer a.oturum { dizi_ekle(xs,"oturum=acik"); }
+    değilse { dizi_ekle(xs,"oturum=kapali"); }
+    ver xs;
+}

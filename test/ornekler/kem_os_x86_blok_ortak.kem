@@ -5,11 +5,14 @@ kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol,
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni } olarak bu;
 kullan drivers::blok::sifreli::{ SifreBolge, sifre_veri, sifre_tanimli, sifre_ac, sifre_ortak, sifre_turu };
+kullan drivers::blok::sifreli_veri::{ SifreVeri, sifre_veri_ortak, sifre_veri_surum, sifre_veri_sar, sifre_veri_coz };
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_donanim_baytlari };
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak bd_bayt;
 kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni_kuyruklu } olarak bn;
 kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_atapi_yeni } olarak ba;
 kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat, xhci_yeni, xhci_kontrol_yaz, xhci_depo_giris, xhci_uc_halkasi } olarak bx;
-genel yapı BlokDonanim { msi: tam32; ad: metin; bar: tam64; usb_portsc: tam64; nesil_adres: tam64; nesil: tam64; aygit: BlokAygiti; onbellek: Onbellek; sifreler: Dizi<SifreBolge>; }
+genel yapı BlokDonanim { msi: tam32; ad: metin; bar: tam64; usb_portsc: tam64; nesil_adres: tam64; nesil: tam64; aygit: BlokAygiti; onbellek: Onbellek; sifreler: Dizi<SifreBolge>; sifreli_veri: seçimlik<SifreVeri>; }
 // Bir xHCI denetleyicisinde tek sıradaki tüketici: HID, BOT veya yönetim komutu.
 küresel değişken bd_usb_olay: tam64 = 0;
 küresel değişken bd_usb_bas: tam32 = 0;
@@ -444,7 +447,7 @@ işlev bd_yeni(ad: metin, bar: tam64, a: BlokAygiti) -> sonuç<BlokDonanim,metin
 }
 işlev bd_yeni_boy(ad: metin, bar: tam64, a: BlokAygiti,boy: tam32) -> sonuç<BlokDonanim,metin> {
  eşleş onbellek_yeni(boy,64) { hata(e) => { ver hata(e); } tamam(c) => {
-  değişken d: BlokDonanim = BlokDonanim { msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c,sifreler:[] };
+  değişken d: BlokDonanim = BlokDonanim { msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c,sifreler:[],sifreli_veri:hiç };
   eşleş bd_sur(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eğer blok_sektor(d.aygit) != boy { ver hata("blok sektor boyu desteklenmiyor"); }
   ver tamam(d);
@@ -469,22 +472,128 @@ işlev bd_dogrudan_oku(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç
  blok_okuma_tamponlari(&değişken d.aygit,once);
  eşleş r { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(sonuc); } }
 }
+işlev bd_sifre_veri_aralik(d: &BlokDonanim,lba: tam64,adet: tam64) -> mantıksal {
+ eşleş d.sifreli_veri { hiç=>{ver yanlış;} değer(s)=>{ver sifre_veri_ortak(&s,lba,adet);} }
+}
+
+yapı BdSifreSirasi { ofset: tam32; surum: tam64; oteki: tam64; }
+işlev bd_sifre_veri_sira(ham: Dizi<dtam8>) -> sonuç<BdSifreSirasi,metin> {
+ değişken a: tam64=sifre_veri_surum(ham,0);
+ değişken b: tam64=sifre_veri_surum(ham,1024);
+ eğer a<0 veya b<0 veya (a==b ve a!=0) { ver hata("sifreli veri sektor kaydi"); }
+ eğer b>a { ver tamam(BdSifreSirasi {ofset:1024,surum:b,oteki:a}); }
+ ver tamam(BdSifreSirasi {ofset:0,surum:a,oteki:b});
+}
+
+işlev bd_sifre_veri_oku(d: &değişken BlokDonanim,s: &SifreVeri,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+ eğer n<1 veya n>32768 veya lba<s.bas veya lba-s.bas>s.adet-(n olarak tam64) { ver hata("sifreli veri sektor araligi"); }
+ değişken sonuc: Dizi<dtam8> = dizi_olustur(n*512);
+ değişken i: tam32=0;
+ iken i<n {
+  değişken no: tam64=lba+(i olarak tam64);
+  eşleş bd_dogrudan_oku(d,s.bas+1+4*(no-s.bas),4) { hata(e)=>{ver hata(e);} tamam(ham)=>{
+   eşleş bd_sifre_veri_sira(ham) { hata(e)=>{ver hata(e);} tamam(k)=>{
+    değişken b: Dizi<dtam8> = [];
+    eğer k.surum==0 { b=bd_bayt::bayt_sifir(512); }
+    değilse {
+     eşleş sifre_veri_coz(s,no,ham,k.ofset,k.surum) { hata(e)=>{ver hata(e);} tamam(v)=>{b=v;} }
+    }
+    için v: b { dizi_ekle(sonuc,v); }
+   } }
+  } }
+  i=i+1;
+ }
+ ver tamam(sonuc);
+}
+
 işlev bd_ham_oku(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+ eşleş d.sifreli_veri {
+  hiç=>{}
+  değer(s)=>{eğer sifre_veri_ortak(&s,lba,n olarak tam64) { ver bd_sifre_veri_oku(d,&s,lba,n); }}
+ }
  değişken r: sonuç<Dizi<dtam8>,metin> = bd_dogrudan_oku(d,lba,n);
  eğer dizi_boyut(d.sifreler)==0 { ver r; }
  eşleş r { hata(e)=>{ver hata(e);} tamam(b)=>{ver sifre_veri(d.sifreler,lba,b,doğru);} }
 }
+işlev bd_dogrudan_yaz(d: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+ eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
+ değişken once: BlokAygiti = d.aygit;
+ değişken r: sonuç<mantıksal,metin> = blok_yaz(&değişken d.aygit,lba,b);
+ eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
+ blok_okuma_tamponlari(&değişken d.aygit,once);
+ ver r;
+}
+
+işlev bd_sifre_veri_parca(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam8> {
+ değişken sonuc: Dizi<dtam8> = dizi_olustur(512);
+ değişken i: tam32=0;
+ iken i<512 { dizi_ekle(sonuc,dizi_al(b,bas+i)); i=i+1; }
+ ver sonuc;
+}
+
+işlev bd_sifre_veri_yayinla(d: &değişken BlokDonanim,hedef: tam64,b: Dizi<dtam8>,dolu: mantıksal) -> sonuç<mantıksal,metin> {
+ // Eski etkin yuva korunur. Yeni yuvanın başlığı en son kalıcı olur.
+ eğer dolu {
+  eşleş bd_dogrudan_yaz(d,hedef,bd_bayt::bayt_sifir(512)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+  eşleş bd_flush(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+ }
+ eşleş bd_dogrudan_yaz(d,hedef+1,bd_sifre_veri_parca(b,512)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+ eşleş bd_flush(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+ eşleş bd_dogrudan_yaz(d,hedef,bd_sifre_veri_parca(b,0)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+ ver bd_flush(d);
+}
+
+işlev bd_sifre_veri_yuva_yaz(d: &değişken BlokDonanim,s: &SifreVeri,no: tam64,acik: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+ değişken fiz: tam64=s.bas+1+4*(no-s.bas);
+ eşleş bd_dogrudan_oku(d,fiz,4) { hata(e)=>{ver hata(e);} tamam(ham)=>{
+  eşleş bd_sifre_veri_sira(ham) { hata(e)=>{ver hata(e);} tamam(k)=>{
+   eğer k.surum==0 {
+    değişken dolu: mantıksal=yanlış;
+    için b: acik { eğer b!=0 { dolu=doğru; } }
+    eğer değil dolu { ver tamam(doğru); }
+   }
+   eğer k.surum==9223372036854775807 { ver hata("sifreli veri surum siniri"); }
+   değişken hedef: tam64=fiz;
+   eğer k.surum>0 {
+    eşleş sifre_veri_coz(s,no,ham,k.ofset,k.surum) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    hedef=fiz+2-((k.ofset/512) olarak tam64);
+   }
+   eşleş rastgele_x86_donanim_baytlari(12) { hata(e)=>{ver hata(e);} tamam(nonce)=>{
+    eşleş sifre_veri_sar(s,no,k.surum+1,nonce,acik) { hata(e)=>{ver hata(e);} tamam(v)=>{
+     ver bd_sifre_veri_yayinla(d,hedef,v,k.oteki>0);
+    } }
+   } }
+  } }
+ } }
+}
+
+işlev bd_sifre_veri_yaz(d: &değişken BlokDonanim,s: &SifreVeri,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+ değişken boy: tam32=dizi_boyut(b);
+ değişken adet: tam64=(boy/512) olarak tam64;
+ eğer boy<512 veya boy%512!=0 veya lba<s.bas veya lba-s.bas>s.adet-adet { ver hata("sifreli veri sektor araligi"); }
+ değişken i: tam32=0;
+ iken i<boy {
+  değişken no: tam64=lba+((i/512) olarak tam64);
+  eşleş bd_sifre_veri_yuva_yaz(d,s,no,bd_sifre_veri_parca(b,i)) {
+   hata(e)=>{ver hata(metin_birlestir(metin_birlestir(e," sektor="),tam_metin(no-s.bas)));}
+   tamam(v)=>{}
+  }
+  i=i+512;
+ }
+ ver tamam(doğru);
+}
+
 işlev bd_ham_yaz(d: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+ eşleş d.sifreli_veri {
+  hiç=>{}
+  değer(s)=>{eğer sifre_veri_ortak(&s,lba,(dizi_boyut(b)/512) olarak tam64) { ver bd_sifre_veri_yaz(d,&s,lba,b); }}
+ }
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
  değişken veri: Dizi<dtam8> = b;
  eğer dizi_boyut(d.sifreler)>0 {
   eşleş sifre_veri(d.sifreler,lba,b,yanlış) { hata(e)=>{ver hata(e);} tamam(c)=>{veri=c;} }
  }
- değişken once: BlokAygiti = d.aygit;
- değişken r: sonuç<mantıksal,metin> = blok_yaz(&değişken d.aygit,lba,veri);
- eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
- blok_okuma_tamponlari(&değişken d.aygit,once);
- ver r;
+ ver bd_dogrudan_yaz(d,lba,veri);
 }
 işlev bd_flush(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }

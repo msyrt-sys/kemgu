@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Bağımsız Python FAT32 + GPT ESP yazıcısı; KEMGU sürücüsü çağrılmaz."""
+import argparse
 from pathlib import Path
-import sys,struct,zlib,uuid,subprocess,shutil
+import struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None):
+def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
+                yayinci_anahtari=None, guncel_indir=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -26,13 +28,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         struct.pack_into('<H',e,20,c>>16);struct.pack_into('<HI',e,26,c&65535,size)
         struct.pack_into('<H',e,24,((2026-1980)<<9)|(1<<5)|1)
         return e
-    efidir=ayir(bytes(512));bootdir=ayir(bytes(512));kerneldir=ayir(bytes(512))
+    efidir=ayir(bytes(512));bootdir=ayir(bytes(512));uretici=ayir(bytes(512));kerneldir=ayir(bytes(512))
     efi=Path(efi).read_bytes();elf=Path(elf).read_bytes()
     assert efi[:2]==b'MZ' and elf[:4]==b'\x7fELF'
-    efifile=ayir(efi);elffile=ayir(elf)
+    efifile=ayir(efi);uretici_efi=ayir(efi);elffile=ayir(elf)
     def directory(c,parent,children):koy(c,entry(b'.          ',c,directory=True)+entry(b'..         ',parent,directory=True)+children)
-    directory(efidir,0,entry(b'BOOT       ',bootdir,directory=True))
+    directory(efidir,0,entry(b'BOOT       ',bootdir,directory=True)+entry(b'KEMGU      ',uretici,directory=True))
     directory(bootdir,efidir,entry(b'BOOTX64 EFI',efifile,len(efi)))
+    directory(uretici,efidir,entry(b'KEMGU   EFI',uretici_efi,len(efi)))
     cekirdek=entry(b'CEKIRDEKELF',elffile,len(elf))
     if ntp_otomatik:
         cekirdek+=entry(b'NTP     OTO',0)
@@ -42,6 +45,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not 1 <= len(guven_pem) <= 524288:
             raise ValueError('Güven paketi boyut sınırı')
         cekirdek+=entry(b'KOKLER  PEM',ayir(guven_pem),len(guven_pem))
+    if yayinci_anahtari is not None:
+        if len(yayinci_anahtari)!=32:
+            raise ValueError('Yayıncı Ed25519 açık anahtarı 32 bayt olmalı')
+        cekirdek+=entry(b'YAYINCI PUB',ayir(yayinci_anahtari),32)
+    if guncel_indir is not None:
+        if not guncel_indir.startswith(b'\x7fELF'):
+            raise ValueError('Güncelleme indirme aracı ELF olmalı')
+        cekirdek+=entry(b'INDIR   ELF',ayir(guncel_indir),len(guncel_indir))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -86,9 +97,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     seyrek_yaz(path, disk)
     esp = bolum(path)
     assert bolumden_oku(esp, '/EFI/BOOT/BOOTX64.EFI') == efi
+    assert bolumden_oku(esp, '/EFI/KEMGU/KEMGU.EFI') == efi
     assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
     if guven_pem is not None:
         assert bolumden_oku(esp, '/KEMGU/KOKLER.PEM') == guven_pem
+    if yayinci_anahtari is not None:
+        assert bolumden_oku(esp, '/KEMGU/YAYINCI.PUB') == yayinci_anahtari
+    if guncel_indir is not None:
+        assert bolumden_oku(esp, '/KEMGU/INDIR.ELF') == guncel_indir
     assert bolumden_oku(esp, '/merhaba.txt') == MERHABA
     assert bolumden_oku(esp, '/belgeler/not.txt') == NOT
     assert bolumden_oku(esp, '/kaydir.txt') == KAYDIR
@@ -102,4 +118,15 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     else:
         print('ATLANDI: fsck.fat yok — ESP yalnız Python okuyucuyla doğrulandı',flush=True)
     print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
-if __name__=='__main__':hazirla_uefi(*sys.argv[1:])
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('path')
+    p.add_argument('efi')
+    p.add_argument('elf')
+    p.add_argument('ramdisk',nargs='?')
+    p.add_argument('--yayinci',type=Path)
+    p.add_argument('--indir',type=Path)
+    a=p.parse_args()
+    anahtar=a.yayinci.read_bytes() if a.yayinci else None
+    indir=a.indir.read_bytes() if a.indir else None
+    hazirla_uefi(a.path,a.efi,a.elf,a.ramdisk,yayinci_anahtari=anahtar,guncel_indir=indir)

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 import random
+import shutil
 import signal
 import struct
 import sys
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 
 import surec_imaj
 from dalga12_fat import Fat
-from dalga12_imaj import DATA, ESP, gpt, mbr
+from dalga12_imaj import DATA, ESP, Parti, gpt, mbr
 from dalga12_kahin import boot, fsck, wait_for
 from surec_kahin import SurecConsole
 from uefi_imaj import hazirla_uefi
@@ -40,9 +41,9 @@ def kaynaklar(w):
     return esp, veri
 
 
-def yazma_sayisi(q):
+def yazma_sayisi(q, aygit='dusb'):
     return next(v['stats']['wr_operations'] for v in q.call('query-blockstats')
-                if v.get('device') == 'dusb')
+                if v.get('device') == aygit)
 
 
 def durum(part):
@@ -93,22 +94,29 @@ def ilk_baslik(w, esp, veri):
     print('GÜÇ KES ilk yazma başlığı AÇIK, açılış kaydından sonra TEMİZ',flush=True)
 
 
-def kes(w, esp, veri, sira, hedef):
-    alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
-    part = usb[1]
+def kes(w, esp, veri, sira, hedef, *, hazir=None):
+    if hazir is None:
+        alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
+        part = usb[1]
+        makine = {}
+        aygit,etiket = 'dusb','USB'
+    else:
+        alt,usb,nvme,sata,part = hazir(sira)
+        makine = {'acilis':'nvme','xhci':False,'klavye':'ps2'}
+        aygit,etiket = 'dnvme','NVMe'
     once = sha256(usb[0].read()).hexdigest()
-    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
-        c = SurecConsole(alt,q,p,seri)
+    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk=etiket)
         iops = 10 if hedef is None else 90
-        q.call('block_set_io_throttle', {'device': 'dusb', 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
+        q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
                                         'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
         konum = seri.stat().st_size
         c.input('calistir /ev/bin/guckes.elf')
         wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10)
-        bas = yazma_sayisi(q)
+        bas = yazma_sayisi(q,aygit)
         alinan = []
         def yeter():
-            n = yazma_sayisi(q)-bas
+            n = yazma_sayisi(q,aygit)-bas
             if hedef is None:
                 _, ayna, gunluk = durum(part)
                 kesilsin = gunluk == 1 and not ayna
@@ -125,8 +133,8 @@ def kes(w, esp, veri, sira, hedef):
     kirli, ayna, gunluk = durum(part)
     if hedef is None:
         assert gunluk == 1 and not ayna, (sira, alinan, gunluk, ayna)
-    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
-        c = SurecConsole(alt,q,p,seri)
+    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk=etiket)
         c.run('cat /ev/notlar/kardeş.txt',KORU)
         c.run('sync')
         c.shutdown()
@@ -144,7 +152,60 @@ def kes(w, esp, veri, sira, hedef):
     secim = hedef if hedef is not None else 'FAT ayna ayrışması'
     print(f'GÜÇ KES {sira:02d} yazı {alinan[0]} ({secim}), kirli={kirli}, ayna={ayna}, günlük={gunluk}, '
           f'{"eski" if kalan==ESKI else "yeni"} dosya, fsck temiz',flush=True)
+    if hazir is not None:
+        assert durum(part)==(0,True,0)
+        assert fat.data[65]&1==fat.data[fat.backup*512+65]&1==0
+        shutil.rmtree(alt)
     return gunluk,kalan==SON,ayna
+
+
+def kurulu_kesintiler(w, hedeften, esp, veri, program, adet, bas_tohum):
+    kaynak = w/'guckes-veri.fat'
+    surec_imaj.dosyali_fat(kaynak, {'bin':{'guckes.elf':program.read_bytes()},
+                                    'notlar':{DOSYA:ESKI,'kardeş.txt':KORU}},sektor=veri.count)
+    with hedeften.disk.open('r+b') as disk, kaynak.open('rb') as girdi:
+        disk.seek(veri.start*512)
+        shutil.copyfileobj(girdi,disk)
+    kaynak.unlink()
+
+    def hazirla(tohum):
+        alt = Path(tempfile.mkdtemp(prefix=f'g{tohum}.',dir=w))
+        (alt/'k.elf').symlink_to(w/'k.elf')
+        disk = alt/'nvme.img'
+        shutil.copyfile(hedeften.disk,disk)
+        yan = alt/'sata.img'
+        with yan.open('xb') as f:
+            f.truncate(8*1024*1024)
+        return (alt,(Parti(disk,esp.no,esp.start,esp.count,esp.sig,esp.kind),),
+                Parti(disk,0,0,hedeften.count,b'',0),Parti(yan,0,0,16384,b'',0),
+                Parti(disk,veri.no,veri.start,veri.count,veri.sig,veri.kind))
+
+    # Tohumlar ilk veri, günlük ve metadata yazılarına sırayla dağılır.
+    asamalar = (range(1,65),range(65,74),range(74,82))
+    noktalar = [(bas_tohum+i,random.Random(bas_tohum+i).choice(asamalar[i%3])) for i in range(adet-1)]
+    noktalar.append((bas_tohum+adet-1,None))
+    bas = time.monotonic()
+    with ThreadPoolExecutor(max_workers=3) as havuz:
+        isler = [havuz.submit(kes,w,None,None,tohum,hedef,hazir=hazirla) for tohum,hedef in noktalar]
+        sonuclar = [islem.result() for islem in isler]
+    assert any(g==1 and not ayna for g,_,ayna in sonuclar), sonuclar
+    alt,usb,nvme,sata,part = hazirla('bozuk')
+    fat = Fat(part.read())
+    kume = fat.get('/NOTLAR')[DOSYA][0]
+    ayr, = struct.unpack_from('<H',fat.data,14)
+    sektor, = struct.unpack_from('<I',fat.data,36)
+    with part.disk.open('r+b') as disk:
+        for lba in (part.start+ayr,part.start+ayr+sektor):
+            disk.seek(lba*512+kume*4)
+            disk.write(struct.pack('<I',0x0ffffff7))
+    with boot(alt,usb[0],nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=AG_KAPALI) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk='NVMe')
+        c.run('cat /ev/notlar/kardeş.txt',KORU)
+        c.run('cat /ev/notlar/'+DOSYA,b'HATA fat bozuk zincir\n')
+        c.shutdown()
+    shutil.rmtree(alt)
+    print(f'DALGA41 KURULU FAT32 OK {adet} kesinti, tohum={bas_tohum}..{bas_tohum+adet-1}, '
+          f'{time.monotonic()-bas:.3f} sn',flush=True)
 
 
 def kos(w, hedefler):
