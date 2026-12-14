@@ -2097,3 +2097,12 @@ _dalga45-takvim-not: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh takvim-not
 
 test-drivers: dalga45-takvim-not
+
+.PHONY: dalga45-saat-alarm _dalga45-saat-alarm
+dalga45-saat-alarm:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-saat-alarm
+_dalga45-saat-alarm: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/saat_test.kem
+	@bash tests/drivers/ekran/dalga43_masaustu.sh saat-alarm
+
+test-drivers: dalga45-saat-alarm

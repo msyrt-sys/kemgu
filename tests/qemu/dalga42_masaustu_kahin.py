@@ -529,7 +529,7 @@ def tus_vur(c, ad, *degistiriciler):
         tus_bekle(c, k, False)
 
 
-def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1):
+def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1, sure=15):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
@@ -551,7 +551,7 @@ def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, ol
                 return aday
         return None
 
-    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=15, surec=c.p)
+    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=sure, surec=c.p)
     return deger, yol
 
 

@@ -78,3 +78,9 @@ Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev �
 ## Ara tam takım 10
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü ve çıkış 0 verdi. Zaman raporunda 263 kapı, kapı tablosunda 264 başarılı sonuç var. Derleme belleği mevcut tavanlarda geçti. Geçici dizin sayısı 0 → 0. Süre raporu SMP kilidi, SMP dayanıklılık ve MSI kapılarında geçmiş medyana göre uyarı verdi. Üç kapı da başarılı tamamlandı. Ham çıktı ve ölçümler `build/dalga45/ara10.*` altında.
+
+## 11 — Saat, kronometre ve alarm
+
+- Görev çubuğundaki saate sağ tıklama dijital saati ve analog kadranı açar. Kronometre ve geri sayım artan konuk tiklerini kullanır. Saat alarmı RTC'ye göre bir kez tetiklenir. Geri sayım bitişi ve alarm aynı masaüstü ses kuyruğuna ayrı ayrı bildirilir. [QEMU ekranı](dalga45_ekranlar/11_saat_alarm.png)
+- C ve öz derleyicide kadran, kronometreyi duraklatma ve sıfırlama, geçersiz alarm saatini reddetme ve RTC alarmı QMP ile doğrulandı. HDA ve AC97'nin QEMU WAV kayıtları her derleyicide iki ses içerdi. Her iki backend'in stereo örnekleri Python'da hesaplanan 800 Hz sinüs ile eşleşti. AC97 yakalamasında aygıt dururken kare eklenmediğinden iki ton dosyada bitişik kalıyor.
+- Yalnız RTC alarmının ses isteğini kaldıran mutasyonda C ve öz derleyici ELF üretti. HDA PCM kapısı iki ton yerine yalnız geri sayım tonunu buldu. Sayaç birim testleri, eski takvim kapısı ve lint geçti. Günlükler `build/dalga45/11-*.log`.

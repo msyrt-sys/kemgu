@@ -1,0 +1,48 @@
+// Sayaçlar RTC ayarından bağımsız, artan konuk tikleriyle çalışır.
+genel yapı SaatSayac { genel birikim: tam64; bas: tam64; genel calisiyor: mantıksal; }
+genel işlev saat_sayac_yeni() -> SaatSayac { ver SaatSayac {birikim:0,bas:0,calisiyor:yanlış}; }
+genel işlev saat_sayac_sure(s: &SaatSayac,an: tam64) -> tam64 {
+    eğer s.calisiyor ve an>s.bas { ver s.birikim+an-s.bas; }
+    ver s.birikim;
+}
+genel işlev saat_sayac_cevir(s: &değişken SaatSayac,an: tam64) {
+    eğer s.calisiyor { s.birikim=saat_sayac_sure(s,an); }
+    değilse { s.bas=an; }
+    s.calisiyor=değil s.calisiyor;
+}
+
+genel işlev saat_cift_okuma(s: metin,en_cok: tam32) -> tam32 {
+    eğer metin_uzunluk(s)!=5 veya metin_bayt(s,2)!=58 { ver -1; }
+    değişken a: tam32=0;
+    değişken b: tam32=0;
+    değişken i: tam32=0;
+    iken i<2 {
+        değişken x: tam32=(metin_bayt(s,i) olarak tam32)-48;
+        değişken y: tam32=(metin_bayt(s,3+i) olarak tam32)-48;
+        eğer x<0 veya x>9 veya y<0 veya y>9 { ver -1; }
+        a=10*a+x; b=10*b+y; i=i+1;
+    }
+    eğer a>en_cok veya b>59 { ver -1; }
+    ver 60*a+b;
+}
+
+genel yapı SaatIbre { genel x: tam32; genel y: tam32; }
+işlev saat_ceyrek_sinus(i: tam32) -> tam32 {
+    eşleş i {
+        1=>{ver 105;} 2=>{ver 208;} 3=>{ver 309;} 4=>{ver 407;} 5=>{ver 500;}
+        6=>{ver 588;} 7=>{ver 669;} 8=>{ver 743;} 9=>{ver 809;} 10=>{ver 866;}
+        11=>{ver 914;} 12=>{ver 951;} 13=>{ver 978;} 14=>{ver 995;} 15=>{ver 1000;}
+        _=>{ver 0;}
+    }
+}
+işlev saat_sinus(i: tam32) -> tam32 {
+    değişken adim: tam32=i%60;
+    eğer adim<0 { adim=adim+60; }
+    eğer adim<=15 { ver saat_ceyrek_sinus(adim); }
+    eğer adim<=30 { ver saat_ceyrek_sinus(30-adim); }
+    eğer adim<=45 { ver 0-saat_ceyrek_sinus(adim-30); }
+    ver 0-saat_ceyrek_sinus(60-adim);
+}
+genel işlev saat_ibre(adim: tam32,uzunluk: tam32) -> SaatIbre {
+    ver SaatIbre {x:saat_sinus(adim)*uzunluk/1000,y:0-saat_sinus((adim%60)+15)*uzunluk/1000};
+}

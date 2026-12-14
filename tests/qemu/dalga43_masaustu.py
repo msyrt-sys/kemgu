@@ -2,15 +2,17 @@
 
 import argparse
 from calendar import Calendar
+import math
 from pathlib import Path
 import re
 import struct
+import wave
 import zlib
 
 from bekle import bekle
 from dalga12_fat import Fat
 from dalga12_kahin import RTC, boot, screendump
-from dalga33_pencere_kahin import git
+from dalga33_pencere_kahin import fare_olayi, git
 from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_bekle, tus_vur, uygulama_hucre
@@ -1232,6 +1234,96 @@ def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 TAKVİM OK RTC, Türkçe adlar, seçim, iptal, UTF-8 notlar ve yeniden açılış', flush=True)
 
 
+def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                         '': {'masaustu.elf': elf.read_bytes()}})
+    x, y = 824, 556
+
+    def satir(c, no, metin, *, sure=15):
+        return uygulama_hucre(c, x, y + no * 16, metin, sure=sure)
+
+    def gir(c, tus, deger):
+        tus_vur(c, tus)
+        yaz(c, deger)
+        tus_vur(c, 'ret')
+
+    def pcm(kayit, aygit):
+        with wave.open(str(kayit), 'rb') as dosya:
+            assert (dosya.getframerate(), dosya.getsampwidth(), dosya.getnchannels()) == (48000, 2, 2)
+            ornekler = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
+        araliklar = []
+        once = -5000
+        for i, (sol, sag) in enumerate(ornekler):
+            if max(abs(sol), abs(sag)) <= 16:
+                continue
+            if i - once > 4096:
+                araliklar.append([i, i])
+            araliklar[-1][1] = i
+            once = i
+        if aygit == 'ac97':
+            # QEMU AC97, aygıt durmuşken WAV dosyasına sessiz kare eklemiyor.
+            assert araliklar, 'PCM kaydı boş'
+            ilk, son = araliklar[0][0], araliklar[-1][1]
+            assert 3800 <= sum(max(abs(x), abs(y)) > 16 for x, y in ornekler) <= 4320
+            assert son - ilk >= 3800, (ilk, son)
+            kesitler = ((ilk + 32, ilk + 1880), (son - 1880, son - 32))
+        else:
+            assert len(araliklar) == 2, araliklar
+            assert all(son - ilk >= 2000 for ilk, son in araliklar), araliklar
+            kesitler = [(ilk + 32, ilk + 1984) for ilk, _ in araliklar]
+        for ilk, son in kesitler:
+            veri = ornekler[ilk:son]
+            assert all(sol == sag for sol, sag in veri)
+            rms = min(sum((sol - round(7000 * math.sin(2 * math.pi * (i + evre) / 60))) ** 2
+                          for i, (sol, _) in enumerate(veri)) for evre in range(60))
+            assert math.sqrt(rms / len(veri)) < 170, (ilk, son, rms)
+
+    for aygit in ('hda', 'ac97'):
+        kayit = w / f'45-saat-{aygit}.wav'
+        ses = ('-nic', 'none', '-audiodev',
+               f'wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16')
+        if aygit == 'hda':
+            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+        else:
+            ses += ('-device', 'AC97,audiodev=ses')
+        acilis = {**ACILIS, 'ag_aygitlari': ses, 'rtc_baslangic': RTC.replace(second=32)}
+        with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+            c = acilis_konsolu(w, q, p, ser)
+            konum = baslat(c)
+            git(c, 1230, 790)
+            fare_olayi(c, 'btn', button='right', down=True)
+            fare_olayi(c, 'btn', button='right', down=False)
+            uygulama_hucre(c, 824, 532, 'Saat', arka=0x326fb2)
+            satir(c, 0, '09:42:')
+            # Kadranın dış halkası ve 09:42 saat ibresinin bağımsız hesaplanan ucu.
+            aci = math.tau * (9 * 5 + 42 // 12) / 60
+            hx = 1204 + int(26 * math.sin(aci))
+            hy = 608 - int(26 * math.cos(aci))
+            piksel_kontrol(c, ((1256, 608, 0x72839a), (hx, hy, 0xe6eef5)))
+            gir(c, 'f7', '25:00')
+            satir(c, 11, 'Alarm saati geçersiz')
+            gir(c, 'f7', '09:43')
+            satir(c, 8, 'Alarm  09:43')
+            tus_vur(c, 'f2')
+            satir(c, 2, 'Kronometre  00:00:01')
+            tus_vur(c, 'f2')
+            satir(c, 2, 'Kronometre  00:00:01')
+            tus_vur(c, 'f3')
+            satir(c, 2, 'Kronometre  00:00:00')
+            gir(c, 'f4', '00:02')
+            satir(c, 5, 'Geri sayım  00:02')
+            tus_vur(c, 'f5')
+            satir(c, 11, 'Geri sayım bitti')
+            satir(c, 11, 'Alarm zamanı', sure=45)
+            _, ekran = satir(c, 8, 'Alarm  kapalı')
+            ornek.write_bytes(ekran.read_bytes())
+            c.vurus('esc', 'ctrl', 'shift')
+            kapat(c, konum, esc=False)
+            c.shutdown()
+        pcm(kayit, aygit)
+        print(f'DALGA45 SAAT {aygit}: RTC, kadran, kronometre, geri sayım ve iki PCM alarmı', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1239,7 +1331,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1254,7 +1346,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
