@@ -13,6 +13,10 @@ tur() (
     UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$w" \
         UEFI_DERLEYICI="build/$d" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         bash test/bm_x86_uefi_harness.sh
+    if [[ "$kip" == cift ]]; then
+        python3 tests/drivers/disk/dalga44_cift_disk.py "$w"
+        exit 0
+    fi
     python3 tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "build/$d"
     if [[ "$kip" == usb ]]; then
         python3 tests/drivers/uart/dalga44_usb_qemu.py "$w" "$w/masaustu.elf"

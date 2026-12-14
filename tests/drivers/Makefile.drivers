@@ -1950,3 +1950,12 @@ dalga44-usb:
 
 _dalga44-usb: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh usb
+
+.PHONY: dalga44-cift-disk _dalga44-cift-disk
+test-drivers: dalga44-cift-disk
+
+dalga44-cift-disk:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-cift-disk
+
+_dalga44-cift-disk: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_donanim.sh cift

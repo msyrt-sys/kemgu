@@ -95,3 +95,9 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 - Yeni USB depolama otomatik bağlanır. Dosyalar kenar çubuğunu yeniler ve bildirim gösterir. USB dizininde F3 ile ayırma, FAT durumunu temizleyip aygıtı eşitler ve eski bağ ile dosya tanıtıcılarının neslini geçersiz kılar. [QEMU örneği](dalga44_ekranlar/13_usb_guvenli_cikar.png)
 - `dalga44-usb` iki derleyicide sıcak takmayı, PSF bildirimi ve kenar çubuğunu, FAT32 ana ve yedek BPB'nin kirli → temiz geçişini ve eski yoldaki hatayı ölçtü. `calistir_x86_usb_cikar_tak` fiziksel sökme öykünmesinde açık ve eski tanıtıcılarda EIO, yeniden bağlandıktan sonraki yeni tanıtıcıda başarılı okuma verdi.
 - BPB'yi kirli bırakan mutasyon her iki derleyicide güvenli çıkarma sonrasındaki disk denetimine takıldı. Günlükler `build/dalga44/usb13-bpb.log`, `usb13-fd.log` ve `usb-mut-*.log`.
+
+## 14 — Aynı makinede NVMe ve AHCI kurulumu
+
+- `dalga44-cift-disk` aynı kapasiteli AHCI ve NVMe imajlarını aynı QEMU konuğuna bağladı. Kurulum önce `sata0`, sonra `nvme0` için tamamlandı. Her kurulumda diğer tam imajın SHA-256 değeri sabit kaldı. Açılış USB'sine kurulum reddedildi ve iki iç imaj da değişmedi.
+- İki derleyicide GPT, ESP içeriği, sistem ELF'i ve FAT denetlendi. İki disk de takılıyken AHCI ve NVMe'den ayrı ayrı açılıp kabuk komutu çalıştırıldı.
+- AHCI hedefini NVMe'ye çeviren mutasyonda iki derleyici de hedef dışı imajın değiştiğini saptadı. Günlükler `build/dalga44/cift14-ilk.log` ve `cift-mut-*.log`.
