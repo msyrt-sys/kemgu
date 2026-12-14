@@ -1981,3 +1981,10 @@ test-drivers: dalga44-kilavuz
 
 dalga44-kilavuz:
 	@python3 -B tools/codex/dalga27_kilavuz.py
+
+DALGA44_TAKIM_ILK ?= build/dalga44/son1
+DALGA44_TAKIM_IKINCI ?= build/dalga44/son2
+
+.PHONY: dalga44-takim-kaydi
+dalga44-takim-kaydi:
+	@python3 -B tools/codex/dalga44_takim_kaydi.py "$(DALGA44_TAKIM_ILK)" "$(DALGA44_TAKIM_IKINCI)"
