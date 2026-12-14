@@ -129,3 +129,14 @@ Tek sarmalayıcıyla HDA ve AC97 müzik ve alarm kapıları iki derleyicide yeni
 - %150 yolunda kaynak piksellerini sırayla okuyup çift ve tek sütunda ikişer ve birer yazıyoruz. %200'de her sütun iki kez yazılıyor. Aynı kaynak satırına düşen ardışık çıktı satırları topluca kopyalanıyor. Ölçekleme sayacı GOP çağrısından önce duruyor.
 - Karşılaştırılan %150 koşumlarında C derleyicisinin ölçekleme medyanı 2.570.167 → 1.414.800 TSC çevrimi, öz derleyicininki 2.422.654 → 1.389.960 çevrim oldu. QMP kare medyanı C'de 32,6 → 30,5 ms, öz derleyicide 34,9 → 33,1 ms oldu. TSC ve duvar saati değerleri konuk koşumları arasında dalgalandığı için seri karşılaştırmalar da saklandı. Günlükler `build/dalga45/17-*.log`.
 - Tek mantıksal sütunda başlayan hasar da iki derleyicide gri glif kâhiniyle doğrulandı. İlk sütunun daima iki kez yazıldığı mutasyon iki derleyicide (513, 236) pikselinde yakalandı. %100/%150/%200 geçişi, Dalga 43 açık ve kapalı profil kapıları ve lint geçti.
+
+## 18 — İki ardışık tam takım
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerinde sırayla iki kez çalıştı. İkisi de çıkış 0 verdi. Zaman raporlarında 263 kapı ve kapı tablolarında 264 başarılı sonuç var. Derleme belleği tavanları iki koşumda da sağlandı. Geçici dizinler iki koşumda 0 → 0 kaldı. Ölçüm altyapısı ilk koşumda 5, ikincide 10 make işi raporladı.
+
+| Koşum | Süre | Ham rapor |
+| --- | --- | --- |
+| 1 | 38 dk 54 sn | `build/dalga45/18-tam-1.*` |
+| 2 | 21 dk 00 sn | `build/dalga45/18-tam-2.*` |
+
+Çekirdek önbelleği, bazı SMP ve şemsiye tarifleri süre uyarısıyla tamamlandı. Eski pencere alanını yeniden çizimden çıkaran mutasyon, iki derleyicide ilk sürükleme karesinde (176, 120) pikselinde beklenen arka plan yerine önceki kenarı bıraktı. Ham tanı `build/dalga45/18-mutasyon.log`.
