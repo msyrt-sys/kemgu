@@ -19,3 +19,9 @@
 - Dosyalar, WAV açma isteğini çekirdeğin ses kuyruğuna aktarır. Görev çubuğunda düzey, sessiz ve bildirim sesi ayarlanır. Kurulu oturum `/ayarlar/ses` kaydını kullanır. [QEMU örneği](dalga44_ekranlar/03_masa_sesi.png)
 - `make -f tests/drivers/Makefile.drivers dalga44-masa-ses` iki derleyicide çubuk piksellerini, Dosyalar'dan %70 düzeyde stereo WAV'ı, sessiz kipini, bildirim tonunun açılıp kapanmasını, FAT kaydını, yeniden açılışı ve ses aygıtı yokken simgenin gizlenmesini doğruladı.
 - Kayıt çağrısının uzunluğunu 3 yerine 2 gönderen mutasyon iki derleyicide de grafik ELF üretti ve FAT kâhininde kaydın bulunamamasıyla yakalandı. ABI ve sürücü lint kapıları geçti. Günlükler `build/dalga44/masa-ses-son.log` ve `masa-ses-mut-*.log`.
+
+## 4 — Intel e1000e
+
+- Dalga 36'nın mevcut 82574L sıfırlama, MAC, DMA halkaları ve MSI-X/INTx geri dönüşü kullanıldı. Yeni kapı QMP'den PCI kimliğini, MAC yazmaçlarını ve 512 baytlık Rx/Tx halkalarını okudu.
+- `make -f tests/drivers/Makefile.drivers dalga44-e1000e` iki derleyicide geçti. DHCP 10.0.2.15 verdi. Yerel HTTPS yanıtı ve Ed25519 kimlikli SSH kanalının 49.152 baytı FAT dosyalarıyla birebir eşleşti. SSH çıkış durumu 23, standart hata işareti ve NIC yokken kabuğun devam etmesi de doğrulandı.
+- Rx halka boyunu 256 bayta indiren mutasyon iki derleyicide derlendi ve QMP kayıt kâhininde `(256, 512)` olarak yakalandı. Lint geçti. Günlükler `build/dalga44/e1000e-yesil.log` ve `e1000e-mut-*.log`.
