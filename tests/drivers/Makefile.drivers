@@ -1685,3 +1685,10 @@ dalga43-yuk:
 _dalga43-yuk: $(X86_KAHIN_ON)
 	@DALGA43_SURE="$(DALGA43_SURE)" DALGA43_ARALIK="$(DALGA43_ARALIK)" DALGA43_DURAK="$(DALGA43_DURAK)" \
 	  bash tests/drivers/ekran/dalga43_yuk.sh
+
+.PHONY: dalga43-baski _dalga43-baski
+dalga43-baski:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-baski
+
+_dalga43-baski: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_surec.sh

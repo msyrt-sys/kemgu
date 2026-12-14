@@ -92,7 +92,7 @@ yapı MasaTerminal {
     duzen: SatirDuzenleyici;
     konsol: Konsol;
     vt: VtDurumu;
-    pid: tam64; indiriyor: mantıksal; indirme_bitti: mantıksal; coktu: mantıksal;
+    pid: tam64; indiriyor: mantıksal; indirme_bitti: mantıksal; coktu: mantıksal; bellek_yetmedi: mantıksal;
     cikti: tam64;
     girdi: tam64;
     kuyruk: metin;
@@ -129,7 +129,8 @@ işlev term_yeni(cwd: metin, esnek: mantıksal) -> sonuç<MasaTerminal,metin> {
         eğer esnek { konsol_gecmis_kur(&değişken ekran,TERM_ESNEK_GECMIS,TERM_GEN_AZAMI,yanlış); }
         değilse { konsol_gecmis_ac(&değişken ekran,1000); }
         ver tamam(MasaTerminal {olcek:1,izleme:hiç,yeniden_boyutlanir:esnek,duzen_bolge:0,belge:belge_bos(),dosya:dosya_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
-            pid:0,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,cikti:-1,girdi:-1,kuyruk:"",geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
+            pid:0,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
+            cikti:-1,girdi:-1,kuyruk:"",geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
 }
 işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaIcerik,metin> {
@@ -314,7 +315,14 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     term_sayi_koy(is+16,(n-2) olarak tam64,0);
     değişken pid: tam64=sis_baslat_eslemeli(dizi_al(komut,1),is+16,is);
     sis_kapat(gir); sis_kapat(wr);
-    eğer pid<=0 { sis_kapat(rd); sis_kapat(gonder); term_satir(t,"Program acilamadi"); ver; }
+    eğer pid<=0 {
+        sis_kapat(rd); sis_kapat(gonder);
+        eğer pid == -12 {
+            t.bellek_yetmedi=doğru;
+            term_satir(t,"Bellek yetersiz");
+        } değilse { term_satir(t,"Program acilamadi"); }
+        ver;
+    }
     t.pid=pid; t.cikti=rd; t.girdi=gonder;
     sis_terminal_boyutu_bildir(pid,t.gorunur_sutun olarak tam64,t.gorunur_satir olarak tam64);
 }
@@ -911,6 +919,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==4 { ver "Güncelleme hazır"; }
     eğer tur==8 { ver "Ekran görüntüsü kaydedildi"; }
     eğer tur==16 { ver "Ekran görüntüsü yazılamadı"; }
+    eğer tur==32 { ver "Bellek yetersiz"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -2193,6 +2202,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer t.indirme_bitti {
                 eğer oturum { bildirimler=bildirimler|1; }
                 t.indirme_bitti=yanlış; dizi_yaz(oturumlar,i,t);
+            }
+            eğer t.bellek_yetmedi {
+                eğer oturum { bildirimler=bildirimler|32; }
+                t.bellek_yetmedi=yanlış; dizi_yaz(oturumlar,i,t);
             }
             eğer t.pid!=0 { ms=30; }
             i=i+1;

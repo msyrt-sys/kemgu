@@ -1,0 +1,37 @@
+// QEMU kâhini, uygulamanın gerektirdiği çerçeve sayısından azını boş bırakır.
+küresel değişken d43_baski_hedef: tam64=0;
+küresel değişken d43_baski_bos: tam64=0;
+küresel değişken d43_baski_alinan: tam64=0;
+
+işlev d43_baski_al(ebeveyn: tam64, ad: metin, sayfa: tam32) -> Dizi<tam64> {
+    değişken tutulan: Dizi<tam64> = [];
+    eğer ebeveyn==0 veya değil bm_esit(ad,"bellek.elf") { ver tutulan; }
+    güvensiz { eğer d43_baski_hedef!=0 { ver tutulan; } }
+    değişken once: tam32=uefi_bos_say();
+    değişken parca: tam32=sayfa;
+    iken uefi_bos_say()>=sayfa ve parca>=1 {
+        değişken taban: tam64=uefi_surec_ayir(parca);
+        eğer taban==0 { parca=parca/2; }
+        değilse {
+            dizi_ekle(tutulan,taban);
+            dizi_ekle(tutulan,parca olarak tam64);
+        }
+    }
+    değişken bos: tam32=uefi_bos_say();
+    güvensiz {
+        d43_baski_hedef=sayfa olarak tam64;
+        // QMP okuyucusu bu iki kaydı konuk çalışırken fiziksel bellekten alır.
+        kem_mmio_yaz64((&d43_baski_bos) olarak *tam64 olarak tam64,bos olarak tam64);
+        kem_mmio_yaz64((&d43_baski_alinan) olarak *tam64 olarak tam64,(once-bos) olarak tam64);
+    }
+    ver tutulan;
+}
+
+işlev d43_baski_iade(tutulan: Dizi<tam64>) {
+    değişken i: tam32=dizi_boyut(tutulan);
+    iken i>0 {
+        i=i-2;
+        değişken adet: tam64=dizi_al(tutulan,i+1);
+        uefi_surec_iade(dizi_al(tutulan,i),adet olarak tam32);
+    }
+}

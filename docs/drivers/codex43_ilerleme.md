@@ -53,3 +53,9 @@
 | Öz | 1.589.728 → 4.606.608 | 2.181.248 → 9.166.272 | 3.597.456 → 10.549.360 | 41.354 → 41.354 | 1 → 1 |
 
 - İlk 10 dakikanın ardından alınan 47 örnekte canlı masaüstü yığınının doğrusal eğimi C için +551.118, öz derleyici için +716.370 bayt/saat. Çekirdek canlı yığın eğimi C için +1.571.559, öz derleyici için +1.711.317 bayt/saat. [C43-003](codex43_bulgular.md#c43-003--uygulama-oturumunda-canlı-masaüstü-yığını-artıyor)
+
+## 5 — Bellek baskısı
+
+- 256 MiB x86_64 QEMU konuğunda masaüstü açıldı. Test, konuğun fiziksel ayırıcısı üzerinden geçici olarak 40.430 çerçeve ayırdı. Uygulama 3.594 çerçeve isterken C koşumunda 3.508, öz derleyici koşumunda 3.312 boş çerçeve kaldı. [QEMU örneği](dalga43_ekranlar/05_bellek_baskisi.png)
+- Uygulama başlatılamadığında masaüstü “Bellek yetersiz” bildirimini gösterdi. Başarısız başlatmada PID sayacı değişmedi ve çekirdek kabuğu çalışmaya devam etti. Test çerçeveleri bıraktıktan sonra aynı uygulama başarıyla açıldı, çıktı üretti ve tüm süreç çerçeveleri geri döndü. Bulunamayan uygulama genel açılış hatasını gösterdi.
+- `make -f tests/drivers/Makefile.drivers dalga43-baski` iki derleyicide geçti. Bildirim bitini kaldıran mutasyon iki derleyicide ELF üretti ve PSF bildirim kâhininde yakalandı. Sürücü lint hedefi geçti. Günlükler `build/dalga43/baski-son.log` ve `build/dalga43/baski-mut.log` altında.
