@@ -13,3 +13,7 @@ QEMU q35 uyanışta işlemciyi ve aygıtları sıfırlar. OVMF düşük bellekte
 ## USB çıkarma sayacı ve ses göstergesi
 
 Çıkarma sayacının 48. biti, masaüstünün aynı sözcüğe yazdığı ses düzeyinin ilk bitiyle çakışıyordu. Durum ve ses ayarı çiziciye ayrı değerler olarak veriliyor. Sınır kâhini sayaç 7 ile başlayan test çekirdeğine tek güvenli çıkarma uygular. Bu yolla taşıma olayı ses çizimini değiştirmeden 8'e ulaşır. Ardışık USB takma denemelerinde QMP aygıt eklemeyi kabul ettiği halde konuk bağlantı sayacı bazı denemelerde 2 veya 3'te kaldı. QMP kayıtları ve konuk günlükleri `build/dalga44/usb-ses-sayac.log` ve `usb-ses-port.log` altında.
+
+## ARM virt PSCI yokluk fikstürü
+
+QEMU 8.2.2 virt açılışı, verilen DTB'deki `/psci` düğümünü kendi düğümüyle değiştiriyor. Düzenlenen DTB bu yüzden ilk denemede SYSTEM_OFF çağrısını engellemedi. Yokluk kâhini ikinci koşumda yalnız kapatma yoluna boş DTB adresi veren bir test çekirdeği kullandı. Olumlu kapı QEMU'nun verdiği DTB ve gerçek PSCI çağrısıyla çalıştı. [QEMU 8.2.2 DTB yükleme kodu](https://github.com/qemu/qemu/blob/v8.2.2/hw/arm/boot.c)

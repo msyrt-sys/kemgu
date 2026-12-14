@@ -112,3 +112,9 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` yerelde 22 dk 14 sn sürdü ve çıkış 0 verdi. Tarif tablosunda 264 kapı yeşil. Geçici dizin sayısı 0 → 0. Ham çıktı ve tablolar `build/dalga44/ara15.*` altında.
 
 USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştığı görüldü. Ses ayarı doğrudan çiziciye geçirildi. Sayaç 7 ile başlayan iki QEMU konuğunda bir güvenli çıkarma 7 → 8 oldu ve sıfır ses düzeyinin pikselleri korundu. Eski masaüstü ELF'leri iki derleyicide aynı çekirdek ve olayla ilk ses çubuğunu yeşile çevirdi. Günlükler `build/dalga44/usb-ses-sinir.log`, `usb-ses-son.log` ve `usb-ses-mut-*.log`.
+
+## 16 — ARM64 paritesi
+
+- Yönetici seri kabuğundaki `kapat` diskleri eşitleyip firmware'in bildirdiği PSCI yöntemiyle SYSTEM_OFF çağırıyor. C ve öz derleyicide KVM virt, konuk kaynaklı QMP kapanışını ve FAT'taki son yazıyı doğruladı. Boş DTB adresi kullanılan test çekirdeğinde açık hata ve çalışan kabuk ölçüldü.
+- İki derleyicide VirtIO ağ DHCP, ARP, ping, 1 MiB TCP, HTTP ve yerel HTTPS geçti. Mevcut virtio-sound kapısı QEMU WAV kaydında 1.500 Hz ve 4.500 tepe genliğini ölçtü. ARM64 virt DTB açılışında ACPI-GED güç düğmesi desteği yok. QMP `system_powerdown` sonrasında kabuk çalışmaya devam etti.
+- SYSTEM_OFF kodu değiştirilince iki konuk da -1 döndürdü ve QMP `running` kaldı. Günlükler `build/dalga44/arm16-psci-son.log`, `arm16-https-*.log`, `arm16-ilk.log` ve `psci-mut-*.log`.

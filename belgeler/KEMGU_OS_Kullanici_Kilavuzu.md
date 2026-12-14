@@ -3070,7 +3070,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
-| `kapat` | kapat açık dosyaları kapatır, diskleri eşitler ve sistemi kapatır. |
+| `kapat` | kapat diskleri eşitler ve sistemi kapatır. x86 açık dosyaları da kapatır. ARM64 için PSCI 0.2 veya 1.0 gerekir. |
 | `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
 | `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |

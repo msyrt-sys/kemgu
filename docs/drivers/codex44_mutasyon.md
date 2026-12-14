@@ -19,3 +19,4 @@ Günlükler Spark'ta `build/dalga44/` altında. Çift günlükler C ve öz derle
 | 13 | `dalga44-usb` | Ayırmada FAT32 durum bitini kirli bırak | Ana ve yedek BPB temizlenmedi | `usb-mut-kemgu.log`, `usb-mut-codegen.log` |
 | 14 | `dalga44-cift-disk` | AHCI kurulum hedefini NVMe ile değiştir | Hedef dışı imajın SHA-256 değeri değişti | `cift-mut-kemgu.log`, `cift-mut-codegen.log` |
 | 15 | `dalga44-envanter` | 14. bölümün satırını çıkar | Denetim kronolojik bölüm eksikliğini bildirdi | `envanter15-mut.log` |
+| 16 | `dalga44-psci` | SYSTEM_OFF yerine desteklenmeyen işlev kodu | PSCI -1 döndü, QMP running kaldı | `psci-mut-kemgu.log`, `psci-mut-codegen.log` |
