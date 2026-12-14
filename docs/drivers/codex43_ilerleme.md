@@ -59,3 +59,7 @@
 - 256 MiB x86_64 QEMU konuğunda masaüstü açıldı. Test, konuğun fiziksel ayırıcısı üzerinden geçici olarak 40.430 çerçeve ayırdı. Uygulama 3.594 çerçeve isterken C koşumunda 3.508, öz derleyici koşumunda 3.312 boş çerçeve kaldı. [QEMU örneği](dalga43_ekranlar/05_bellek_baskisi.png)
 - Uygulama başlatılamadığında masaüstü “Bellek yetersiz” bildirimini gösterdi. Başarısız başlatmada PID sayacı değişmedi ve çekirdek kabuğu çalışmaya devam etti. Test çerçeveleri bıraktıktan sonra aynı uygulama başarıyla açıldı, çıktı üretti ve tüm süreç çerçeveleri geri döndü. Bulunamayan uygulama genel açılış hatasını gösterdi.
 - `make -f tests/drivers/Makefile.drivers dalga43-baski` iki derleyicide geçti. Bildirim bitini kaldıran mutasyon iki derleyicide ELF üretti ve PSF bildirim kâhininde yakalandı. Sürücü lint hedefi geçti. Günlükler `build/dalga43/baski-son.log` ve `build/dalga43/baski-mut.log` altında.
+
+## Ara tam takım 5
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 19 sn sürdü. Zaman raporunda 262 kapı ve çıkış 0. Üst düzey geçici dizin sayısı başlangıçta ve bitişte sıfır. Derleme belleği mevcut tavanlarla geçti. ARM SMP stres ve MCS ilerleme kapıları geçmiş sürelerine göre uyarı üretti ve başarıyla tamamlandı. Günlük ve ham raporlar `build/dalga43/ara5.*` altında.
