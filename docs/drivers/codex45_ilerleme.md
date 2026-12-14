@@ -16,3 +16,9 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 - Her iki derleyicide 350 ms ve 25 Hz ile 17, 63 ve 91 konuk tiklik girdiler sırasıyla 1, 9 ve 16 karakter üretti. QMP pikselleri, PS/2 LED izi `4, 6, 2, 0` ve FAT ayar kaydı eşleşti. Bölüm 1 kapısı USB SET_REPORT LED baytlarını da iki derleyicide doğruladı.
 - F8’i gecikme işlemine yönlendiren iki mutasyon ELF üretti ve 25 Hz satırı görünmediğinde QMP kapısına takıldı. Geçersiz hız ve gecikme biçimleri birim kapısında reddedildi. Lint geçti.
 - Ham günlükler `build/dalga45/02-*.log`. Bölüm 1’in köprü koşumunda dil kartı ve 228 sürücü testi geçti.
+
+## 3 — Metin seçimi
+
+- Çift tıklama sözcük, üçlü tıklama satır seçiyor. Düzenleyici, terminal giriş satırı ve adres çubuğu ortak tıklama ve sözcük kurallarını kullanıyor. Shift+Ok karakter, Ctrl+Shift+Sol/Sağ sözcük sınırına ilerliyor. [QEMU ekranı](dalga45_ekranlar/03_metin_secimi.png)
+- C ve öz derleyicide QMP üç arayüzde seçim piksellerini ve seçili metnin silinmesini doğruladı. Birim kapısı Türkçe sözcük, boş giriş ve sınır dışı kısayol örneklerini ölçtü.
+- Üçüncü terminal tıklamasını ikinci tıklamayla aynı işleme yönlendiren mutasyon iki derleyicide çalıştı. İki koşum da tam satırın seçilmesini bekleyen piksel kâhinine takıldı. Lint geçti. Ham günlükler `build/dalga45/03-*.log`.

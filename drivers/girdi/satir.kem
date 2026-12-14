@@ -1,6 +1,7 @@
 // Unicode kod noktalarıyla sınırlı satır ve 16 kayıtlık komut geçmişi.
 kullan drivers::ps2::klavye_tr::{ TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_SIL, OZEL_SOL, OZEL_SAG, OZEL_YUKARI, OZEL_ASAGI, OZEL_ESC };
 kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla };
+kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk, secim_adim };
 genel sabit SATIR_BAS: tam32 = 10;
 genel sabit SATIR_SON: tam32 = 11;
 genel sabit SATIR_KES: tam32 = 12;
@@ -9,16 +10,17 @@ yapı SatirArama { sorgu: Dizi<tam32>; taslak: Dizi<tam32>; imlec: tam32; es: ta
 genel yapı SatirDuzenleyici {
     genel kodlar: Dizi<tam32>; genel imlec: tam32; genel gecmis: Dizi<metin>; genel sinir: tam32; genel konum: tam32;
     genel kod_siniri: tam32;
+    sec: tam32;
     taslak: metin; arama: SatirArama;
 }
 işlev satir_arama_bos() -> SatirArama { ver SatirArama {sorgu:[],taslak:[],imlec:-1,es:-1}; }
 genel işlev satir_yeni() -> SatirDuzenleyici {
     değişken k: Dizi<tam32> = []; değişken g: Dizi<metin> = [];
-    ver SatirDuzenleyici { kodlar: k, imlec: 0, gecmis: g, sinir: 16, konum: 0, kod_siniri: 256, taslak: "", arama:satir_arama_bos() };
+    ver SatirDuzenleyici { kodlar: k, imlec: 0, gecmis: g, sinir: 16, konum: 0, kod_siniri: 256, sec:-1, taslak: "", arama:satir_arama_bos() };
 }
 genel işlev satir_iptal(d: &değişken SatirDuzenleyici) {
     değişken bos: Dizi<tam32> = [];
-    d.kodlar=bos; d.imlec=0; d.konum=dizi_boyut(d.gecmis);
+    d.kodlar=bos; d.imlec=0; d.sec=-1; d.konum=dizi_boyut(d.gecmis);
     d.taslak=""; d.arama=satir_arama_bos();
 }
 genel işlev satir_metni(d: SatirDuzenleyici) -> metin { ver utf8_kodla(d.kodlar); }
@@ -47,10 +49,59 @@ işlev satir_on_kopya(xs: Dizi<tam32>,adet: tam32) -> Dizi<tam32> {
 işlev satir_kod_mu(k: tam32) -> mantıksal {
     ver k>=32 ve k!=127 ve k<=1114111 ve değil (k>=55296 ve k<=57343);
 }
+genel işlev satir_secili(d: &SatirDuzenleyici,i: tam32) -> mantıksal {
+    ver d.sec>=0 ve ((d.sec<=i ve i<d.imlec) veya (d.imlec<=i ve i<d.sec));
+}
+genel işlev satir_sec_metni(d: &SatirDuzenleyici) -> metin {
+    değişken xs: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    için k: d.kodlar {
+        eğer satir_secili(d,i) { dizi_ekle(xs,k); }
+        i=i+1;
+    }
+    ver utf8_kodla(xs);
+}
+genel işlev satir_sec_tik(d: &değişken SatirDuzenleyici,i: tam32,adet: tam32) {
+    eğer satir_ariyor(*d) { ver; }
+    değişken n: tam32=dizi_boyut(d.kodlar);
+    değişken p: tam32=i;
+    eğer p<0 { p=0; } eğer p>n { p=n; }
+    d.imlec=p; d.sec=-1;
+    eğer adet==3 { d.sec=0; d.imlec=n; }
+    değilse eğer adet==2 {
+        değişken a: MetinSecimi=secim_sozcuk(d.kodlar,p);
+        d.sec=a.bas; d.imlec=a.son;
+    }
+}
+genel işlev satir_sec_ok(d: &değişken SatirDuzenleyici,kod: tam32,mod: tam32) -> mantıksal {
+    eğer (mod&1)==0 veya (mod&12)!=0 veya satir_ariyor(*d) { ver yanlış; }
+    eğer kod!=331 ve kod!=333 ve kod!=328 ve kod!=336 { ver yanlış; }
+    eğer d.sec<0 { d.sec=d.imlec; }
+    eğer kod==328 { d.imlec=0; }
+    değilse eğer kod==336 { d.imlec=dizi_boyut(d.kodlar); }
+    değilse { d.imlec=secim_adim(d.kodlar,d.imlec,kod==333,(mod&2)!=0); }
+    ver doğru;
+}
+işlev satir_sec_sil(d: &değişken SatirDuzenleyici) -> mantıksal {
+    eğer d.sec<0 veya d.sec==d.imlec { d.sec=-1; ver yanlış; }
+    değişken yeni: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    için k: d.kodlar {
+        eğer değil satir_secili(d,i) { dizi_ekle(yeni,k); }
+        i=i+1;
+    }
+    eğer d.sec<d.imlec { d.imlec=d.sec; }
+    d.sec=-1; d.kodlar=yeni; d.konum=dizi_boyut(d.gecmis);
+    ver doğru;
+}
 // Pano metnini imlece ekler, satırın sonunu ve komut geçmişini korur.
 genel işlev satir_yapistir(d: &değişken SatirDuzenleyici,s: metin) {
     eğer satir_ariyor(*d) veya metin_uzunluk(s)==0 { ver; }
     değişken xs: Dizi<tam32> = utf8_coz(s);
+    değişken uygun: mantıksal=yanlış;
+    için k: xs { eğer satir_kod_mu(k) { uygun=doğru; } }
+    eğer değil uygun { ver; }
+    satir_sec_sil(d);
     değişken adet: tam32=dizi_boyut(d.kodlar);
     değişken kalan: tam32=d.kod_siniri-adet;
     eğer kalan<=0 { ver; }
@@ -148,7 +199,9 @@ genel işlev satir_olay(d: &değişken SatirDuzenleyici, olay: TusOlayi) -> seç
     eşleş olay {
         TusOlayi::Yok => { }
         TusOlayi::Karakter(k) => {
-            eğer satir_kod_mu(k) ve dizi_boyut(d.kodlar) < d.kod_siniri {
+            eğer değil satir_kod_mu(k) { ver hiç; }
+            satir_sec_sil(d);
+            eğer dizi_boyut(d.kodlar) < d.kod_siniri {
                 eğer d.imlec == dizi_boyut(d.kodlar) {
                     dizi_ekle(d.kodlar,k); d.konum=dizi_boyut(d.gecmis);
                 } değilse { duzenle(d,d.imlec,k,yanlış); }
@@ -157,6 +210,8 @@ genel işlev satir_olay(d: &değişken SatirDuzenleyici, olay: TusOlayi) -> seç
         }
         TusOlayi::Ozel(k, basildi) => {
             eğer değil basildi { ver hiç; }
+            eğer (k==OZEL_GERI veya k==OZEL_SIL) ve satir_sec_sil(d) { ver hiç; }
+            d.sec=-1;
             eğer k == OZEL_SOL { eğer d.imlec > 0 { d.imlec = d.imlec - 1; } }
             değilse eğer k == OZEL_SAG { eğer d.imlec < dizi_boyut(d.kodlar) { d.imlec = d.imlec + 1; } }
             değilse eğer k == OZEL_GERI { eğer d.imlec > 0 { d.imlec = d.imlec - 1; duzenle(d, d.imlec, 0, doğru); } }

@@ -1,6 +1,6 @@
 // Beklentiler: python3 tools/codex/d6.py; Python Unicode dilimleri ve ord.
 kullan drivers::ps2::klavye_tr::{ TusOlayi, KlavyeDurumu, klavye_yeni, klavye_bayt };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_metni, satir_ariyor, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_metni, satir_ariyor, satir_sec_tik, satir_sec_metni, satir_sec_ok, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::ortak::utf8::{ utf8_coz };
 işlev metin_ekle(d: &değişken SatirDuzenleyici, s: metin) {
     değişken ks: Dizi<tam32> = utf8_coz(s); değişken i: tam32 = 0;
@@ -110,7 +110,23 @@ işlev test_arama() -> mantıksal {
     }
 }
 
+işlev test_secim() -> mantıksal {
+    değişken d: SatirDuzenleyici=satir_yeni();
+    satir_sec_tik(&değişken d,10,2);
+    eğer d.imlec!=0 veya satir_sec_ok(&değişken d,335,3) { ver yanlış; }
+    metin_ekle(&değişken d,"bir öğün son");
+    eğer değil satir_sec_ok(&değişken d,331,1) veya değil metin_esit(satir_sec_metni(&d),"n") { ver yanlış; }
+    eğer değil satir_sec_ok(&değişken d,331,3) veya değil metin_esit(satir_sec_metni(&d),"son") { ver yanlış; }
+    satir_sec_tik(&değişken d,6,2);
+    eğer değil metin_esit(satir_sec_metni(&d),"öğün") { ver yanlış; }
+    tus(&değişken d,2);
+    eğer değil metin_esit(satir_metni(d),"bir  son") { ver yanlış; }
+    satir_sec_tik(&değişken d,1,3);
+    metin_ekle(&değişken d,"İ");
+    ver metin_esit(satir_metni(d),"İ");
+}
 işlev main() -> tam32 {
+    eğer değil test_secim() { yazdir_metin("Metin seçimi"); ver 20; }
     değişken h: tam32 = 0;
     eğer değil test_unicode_ekle() { yazdir_metin("BASARISIZ unicode_ekle"); h = h + 1; }
     eğer değil test_sil() { yazdir_metin("BASARISIZ sil"); h = h + 1; }

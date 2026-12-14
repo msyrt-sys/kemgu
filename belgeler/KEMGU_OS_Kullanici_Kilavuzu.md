@@ -2229,7 +2229,7 @@ baslat masaustu terminal 16
 iki istemciyi açılış bölümüne ekler. `indir` HTTPS kullanır. İstemciler
 normal ve alternatif ekranlarını ilgili terminalde tutar.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
-pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+pencerede işler. Klavye odaktaki pencereye yazar. Çift tıklama sözcüğü, üçlü tıklama satırı seçer. Düzenle, terminal giriş satırı ve tarayıcı adres çubuğunda Shift+Ok seçimi genişletir. Ctrl+Shift+Sol/Sağ sözcük sınırına kadar genişletir. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Yeniden boyutlanabilen terminalde metni fareyle seçip Ctrl+C ile panoya
 kopyalayın. Düzenleyicide fareyle veya Shift ve oklarla seçim yapabilirsiniz.
 Ctrl+V panoyu odaktaki terminale veya düzenleyiciye yapıştırır. Bir seçim

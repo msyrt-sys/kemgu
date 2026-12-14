@@ -10,6 +10,7 @@ from bekle import bekle
 from dalga12_fat import Fat
 from dalga12_kahin import boot, screendump
 from dalga33_pencere_kahin import git
+from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
@@ -769,6 +770,56 @@ def tekrar_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 TEKRAR OK gecikme, hız, LED ve ekran göstergesi')
 
 
+def secim_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'duzenle\ntarayici\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def tiklar(c, x, y, adet):
+        git(c, x, y)
+        for _ in range(adet):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+        git(c, 1180, 640)
+
+    def metin_sec(c, x, y, on, arka):
+        yaz(c, 'bir iki son')
+        uygulama_hucre(c, x, y, 'bir iki son', arka=arka)
+        c.vurus('left', 'shift')
+        uygulama_hucre(c, x + 80, y, 'n', on=arka if on == 0xe6eef5 else 0xe6eef5, arka=on)
+        c.vurus('left', 'ctrl', 'shift')
+        uygulama_hucre(c, x + 64, y, 'son', on=arka if on == 0xe6eef5 else 0xe6eef5, arka=on)
+        tiklar(c, x + 33, y + 3, 2)
+        uygulama_hucre(c, x + 32, y, 'iki', on=arka if on == 0xe6eef5 else 0xe6eef5, arka=on)
+        tiklar(c, x + 49, y + 3, 3)
+        uygulama_hucre(c, x, y, 'bir iki son', on=arka if on == 0xe6eef5 else 0xe6eef5, arka=on)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        metin_sec(c, 88, 92, 0xe6eef5, 0x17283b)
+        c.vurus('backspace')
+        uygulama_hucre(c, 88, 92, '   ')
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+        metin_sec(c, 88, 100, 0x326fb2, 0x17283b)
+        screendump(c.q.f, ornek, c.q.response)
+        c.vurus('backspace')
+        uygulama_hucre(c, 96, 100, '   ')
+        c.vurus('f1', 'alt')
+        c.vurus('down')
+        c.vurus('ret')
+        uygulama_hucre(c, 104, 84, 'Metin tarayıcı', arka=0x326fb2)
+        c.vurus('l', 'ctrl')
+        metin_sec(c, 104, 124, 0xe6eef5, 0x285482)
+        c.vurus('backspace')
+        uygulama_hucre(c, 104, 124, '   ', arka=0x285482)
+        c.vurus("esc", "ctrl", "shift")
+        kapat(c, konum, esc=False)
+    print('DALGA45 SEÇİM OK terminal, düzenleyici ve adres çubuğu')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -776,7 +827,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -791,7 +842,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

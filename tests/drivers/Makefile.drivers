@@ -2036,3 +2036,9 @@ dalga45-tekrar:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-tekrar
 _dalga45-tekrar: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh tekrar
+
+.PHONY: dalga45-secim _dalga45-secim
+dalga45-secim:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-secim
+_dalga45-secim: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh secim

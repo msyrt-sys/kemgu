@@ -1,0 +1,44 @@
+// Konumlar karakter dizisi için yarı açık aralık oluşturur.
+genel yapı MetinSecimi { genel bas: tam32; genel son: tam32; }
+genel yapı TikSecimi { yer: tam32; x: tam32; y: tam32; zaman: tam64; adet: tam32; }
+
+genel işlev secim_tik_yeni() -> TikSecimi {
+    ver TikSecimi {yer:-1,x:-1,y:-1,zaman:-1,adet:0};
+}
+genel işlev secim_tik(t: &değişken TikSecimi,yer: tam32,x: tam32,y: tam32,zaman: tam64) -> tam32 {
+    eğer yer==t.yer ve x==t.x ve y==t.y ve zaman>=t.zaman ve zaman-t.zaman<=40 {
+        t.adet=t.adet%3+1;
+    } değilse { t.adet=1; }
+    t.yer=yer; t.x=x; t.y=y; t.zaman=zaman;
+    ver t.adet;
+}
+genel işlev secim_sozcuk_mu(k: tam32) -> mantıksal {
+    ver (k>=48 ve k<=57) veya (k>=65 ve k<=90) veya (k>=97 ve k<=122) veya
+        k==95 veya (k>=192 ve k<=687 ve k!=215 ve k!=247);
+}
+genel işlev secim_sozcuk(xs: Dizi<tam32>,yer: tam32) -> MetinSecimi {
+    eğer yer<0 veya yer>=dizi_boyut(xs) { ver MetinSecimi {bas:yer,son:yer}; }
+    değişken bas: tam32=yer;
+    değişken son: tam32=yer+1;
+    eğer secim_sozcuk_mu(dizi_al(xs,yer)) {
+        iken bas>0 ve secim_sozcuk_mu(dizi_al(xs,bas-1)) { bas=bas-1; }
+        iken son<dizi_boyut(xs) ve secim_sozcuk_mu(dizi_al(xs,son)) { son=son+1; }
+    }
+    ver MetinSecimi {bas:bas,son:son};
+}
+genel işlev secim_adim(xs: Dizi<tam32>,yer: tam32,sag: mantıksal,sozcuk: mantıksal) -> tam32 {
+    değişken n: tam32=dizi_boyut(xs);
+    değişken i: tam32=yer;
+    eğer sag {
+        eğer i>=n { ver n; }
+        eğer değil sozcuk { ver i+1; }
+        iken i<n ve secim_sozcuk_mu(dizi_al(xs,i)) { i=i+1; }
+        iken i<n ve değil secim_sozcuk_mu(dizi_al(xs,i)) { i=i+1; }
+    } değilse {
+        eğer i<=0 { ver 0; }
+        eğer değil sozcuk { ver i-1; }
+        iken i>0 ve değil secim_sozcuk_mu(dizi_al(xs,i-1)) { i=i-1; }
+        iken i>0 ve secim_sozcuk_mu(dizi_al(xs,i-1)) { i=i-1; }
+    }
+    ver i;
+}
