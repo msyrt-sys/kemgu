@@ -136,6 +136,16 @@ USB veri bölümüne 200 ms kaydeder. Kayıt tamamlandığında dosya eşitlenir
 ses kaydet /diskler/usb0p2/kayit.wav 200
 ```
 
+### Pil ve şarj
+
+x86 firmware'i statik ACPI pil verisi sağlıyorsa görev çubuğunda pil
+doluluk çubuğu görünür. Yeşil dolgu şarjı, sarı dolgu pil kullanımını,
+kırmızı dolgu kritik durumu gösterir. Pil yüzdesi donanım raporunda
+okunabilir. QEMU'nun standart q35 açılışında gösterge gizlidir. Bu
+sürümün pil okuması, üst düzey SSDT aygıtındaki statik `_BIF` ve
+`_BST` paketlerini kapsar. Dinamik AML ve gömülü denetleyici yöntemleri
+gerektiren piller için durum bilgisi bulunmaz.
+
 ### Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,

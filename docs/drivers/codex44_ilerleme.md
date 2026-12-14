@@ -143,3 +143,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - RTL8139 PCI bellek kaydını, 32 bit DMA ile klasik 8 KiB alma halkasını ve dört gönderme yuvasını kullanır. Ortak ağ katmanı aygıt adını, bağlantıyı ve sayaçları bildirir.
 - İki derleyicide QMP kayıtları, DHCP, yerel HTTPS ve SSH, aygıtsız açılış ve PCI raporu geçti. NIC matrisi 130 çerçevenin alımında halka dönüşünü, CAPR değerini, bellek sayaçlarını ve pcap baytlarını doğruladı. Yayın filtresini kapatan mutasyon RCR okumasında reddedildi. Günlükler `build/dalga44/rtl-ek3-ilk.log`, `rtl-ek3-matris.log` ve `rtl-mut-*.log`.
+
+## Ek 4 — ACPI pil göstergesi
+
+- Üst düzey SSDT aygıtındaki statik `_HID`, `_BIF` ve `_BST` değerleri açılışta denetlenir. Pil durumu donanım raporuna ve masaüstü görev çubuğuna taşınır. Dinamik AML ve gömülü denetleyici yöntemleri için veri bulunmaz.
+- İki derleyicide QEMU'ya verilen sentetik pil tablosu %65 ve şarj durumunu gösterdi. Kâhin seri raporu ve simgenin 143 pikselini doğruladı. Standart q35 açılışında pil alanı gizli kaldı. Dolguyu küçülten mutasyon iki derleyicide reddedildi. Günlükler `build/dalga44/pil-ek4-son.log` ve `pil-mut-*.log`.

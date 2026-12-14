@@ -10,7 +10,7 @@ from dalga43_envanter import KOK, kapsam
 BELGE = KOK / "docs/drivers/codex44_mutasyon.md"
 EKRANLAR = KOK / "docs/drivers/dalga44_ekranlar"
 KAPI = KOK / "tests/drivers/Makefile.drivers"
-GÖRSEL = {3, 6, 7, 8, 9, 11, 13}
+GÖRSEL = {"03", "06", "07", "08", "09", "11", "13", "ek02", "ek04"}
 SATIR = re.compile(r"^\| (\d+|Ek \d+) \|")
 
 
@@ -27,19 +27,21 @@ def denetle(envanter, yerel):
         dosyalar = re.findall(r"`([\w.-]+\.log)`", gunluk)
         if not dosyalar:
             raise ValueError(f"{no}. bölümde ham günlük eksik")
-        if yerel and any(not (KOK / "build/dalga44" / dosya).is_file() for dosya in dosyalar):
+        if yerel and any(not (p.is_file() and p.stat().st_size)
+                         for p in (KOK / "build/dalga44" / ad for ad in dosyalar)):
             raise ValueError(f"{no}. bölümün ham günlükleri bulunamadı ({gunluk})")
-    if sira[:15] != [str(i) for i in range(1, 16)]:
-        raise ValueError(f"1–15 mutasyon sırası eksik veya farklı ({sira})")
-    for no in GÖRSEL:
-        if len(list(EKRANLAR.glob(f"{no:02}_*.png"))) != 1:
-            raise ValueError(f"{no}. bölüm için ekran görüntüsü eksik")
-    for p in EKRANLAR.glob("*.png"):
+    beklenen = [str(i) for i in range(1, 19)] + [f"Ek {i}" for i in range(1, 5)]
+    if sira != beklenen:
+        raise ValueError(f"1–18 veya ek havuz mutasyon sırası eksik veya farklı ({sira})")
+    ekranlar = list(EKRANLAR.glob("*.png"))
+    if len(ekranlar) != len(GÖRSEL) or {p.stem.split("_", 1)[0] for p in ekranlar} != GÖRSEL:
+        raise ValueError("Bölüm ekranlarının dosya adları veya sayısı uyuşmuyor")
+    for p in ekranlar:
         with p.open("rb") as dosya:
             h = dosya.read(24)
         if h[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or not all(struct.unpack(">II", h[16:])):
             raise ValueError(f"PNG başlığı geçersiz ({p.name})")
-    print(f"Dalga 44 envanteri {len(sira)} mutasyon, {len(list(EKRANLAR.glob('*.png')))} PNG ve {kapsam()} kapsam yolu")
+    print(f"Dalga 44 envanteri {len(sira)} mutasyon, {len(ekranlar)} PNG ve {kapsam()} kapsam yolu")
 
 
 if __name__ == "__main__":

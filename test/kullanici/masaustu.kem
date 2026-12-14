@@ -1289,6 +1289,22 @@ işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64,ofset: tam32) {
         masa_piksel(taban,ofset+541,guc); masa_piksel(taban,ofset+542,guc);
     }
 }
+işlev masa_pil_satiri(taban: tam64,y: tam32,durum: tam64,ofset: tam32) {
+    değişken pil: tam32=((durum>>53)&1023) olarak tam32;
+    eğer (pil&1)==0 veya y<7 veya y>17 { ver; }
+    değişken x: tam32=0;
+    değişken kenar: tam32=0x61748c;
+    değişken renk: tam32=0xf2b45d;
+    eğer (pil&256)!=0 { renk=0x68ce96; }
+    eğer (pil&512)!=0 { renk=0xc58483; }
+    değişken dolu: tam32=((pil>>1)&127)/10;
+    iken x<12 {
+        eğer x==0 veya x==11 veya y==7 veya y==17 { masa_piksel(taban,ofset+494+x,kenar); }
+        değilse eğer x<=dolu { masa_piksel(taban,ofset+494+x,renk); }
+        x=x+1;
+    }
+    eğer 10<=y ve y<=14 { masa_piksel(taban,ofset+506,kenar); }
+}
 işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: tam64,
     olcum: MasaOlcum, oturumlar: Dizi<MasaTerminal>, ses: tam32) -> mantıksal {
     değişken y: tam32=m.yuk;
@@ -1321,6 +1337,7 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
         }
         masa_durum_satiri(taban,y-m.yuk,durum,ofset);
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
+        masa_pil_satiri(taban,y-m.yuk,durum,ofset);
         eğer sis_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }

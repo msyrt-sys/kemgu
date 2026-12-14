@@ -1406,6 +1406,12 @@ işlev ksv_masa_durum() -> tam64 {
         eğer ks_grafik_pid()==kxs_pid ve (ks_guc_kapat veya guc_dugme_var()) { durum=durum|8796093022216; }
         durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41)|(ks_masa_usb_kayip<<45);
         eğer ks_ses_var { durum=durum|1099511627776; }
+        eğer acpi_pil_var {
+            değişken pil: tam64=1+2*(acpi_pil_yuzde olarak tam64);
+            eğer (acpi_pil_durum&2)!=0 { pil=pil|256; }
+            eğer (acpi_pil_durum&4)!=0 { pil=pil|512; }
+            durum=durum|(pil<<53);
+        }
     }
     ver durum;
 }

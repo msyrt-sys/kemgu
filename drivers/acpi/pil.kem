@@ -1,0 +1,116 @@
+// ACPI 6.5 §10: statik _HID, _BIF ve _BST paketleri. AML yöntemleri yürütülmez.
+kullan drivers::acpi::tablo::{ sdt_coz };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, imza_esit };
+
+genel yapı AcpiPil { genel yuzde: tam32; genel durum: tam32; }
+yapı PilSayi { v: tam64; son: tam32; }
+
+işlev pil_sayi(b: Dizi<dtam8>,p: tam32,son: tam32) -> seçimlik<PilSayi> {
+    eğer p>=son { ver hiç; }
+    değişken op: tam32=oku_u8(b,p);
+    eğer op<=1 { ver değer(PilSayi {v:op olarak tam64,son:p+1}); }
+    eğer op==10 ve p+2<=son { ver değer(PilSayi {v:oku_u8(b,p+1) olarak tam64,son:p+2}); }
+    eğer op==11 ve p+3<=son { ver değer(PilSayi {v:oku_le16(b,p+1) olarak tam64,son:p+3}); }
+    eğer op==12 ve p+5<=son { ver değer(PilSayi {v:oku_le32(b,p+1),son:p+5}); }
+    ver hiç;
+}
+
+yapı PilAralik { bas: tam32; son: tam32; }
+işlev pil_aralik(b: Dizi<dtam8>,p: tam32,son: tam32) -> seçimlik<PilAralik> {
+    eğer p>=son { ver hiç; }
+    değişken ilk: tam32=oku_u8(b,p);
+    değişken ek: tam32=ilk>>6;
+    eğer p+1+ek>=son { ver hiç; }
+    değişken n: tam32=ilk&63;
+    eğer ek>0 {
+        eğer (ilk&48)!=0 { ver hiç; }
+        n=ilk&15;
+        değişken i: tam32=0;
+        iken i<ek { n=n|(oku_u8(b,p+1+i)<<(4+8*i)); i=i+1; }
+    }
+    eğer n<=ek+1 veya n>son-p { ver hiç; }
+    ver değer(PilAralik {bas:p+1+ek,son:p+n});
+}
+
+işlev pil_paket(b: Dizi<dtam8>,a: PilAralik,eleman: tam32) -> seçimlik<Dizi<tam64>> {
+    eğer oku_u8(b,a.bas)!=eleman { ver hiç; }
+    değişken i: tam32=0;
+    değişken p: tam32=a.bas+1;
+    değişken xs: Dizi<tam64> = [];
+    iken i<3 {
+        eşleş pil_sayi(b,p,a.son) {
+            hiç=>{ver hiç;}
+            değer(v)=>{dizi_ekle(xs,v.v);p=v.son;}
+        }
+        i=i+1;
+    }
+    ver değer(xs);
+}
+
+işlev pil_aygit(b: Dizi<dtam8>,bas: tam32,son: tam32) -> seçimlik<AcpiPil> {
+    değişken p: tam32=bas;
+    değişken gecerli: mantıksal=yanlış;
+    değişken tam_dolu: tam64=0;
+    değişken kalan: tam64=-1;
+    değişken durum: tam64=0;
+    iken p+6<=son ve oku_u8(b,p)==8 {
+        değişken ad: tam32=p+1;
+        p=p+5;
+        eğer oku_u8(b,p)==13 {
+            p=p+1;
+            eğer imza_esit(b,ad,"_HID") {
+                gecerli=p+8<=son ve imza_esit(b,p,"PNP0C0A") ve oku_u8(b,p+7)==0;
+            }
+            iken p<son ve oku_u8(b,p)!=0 { p=p+1; }
+            p=p+1;
+        } değilse eğer oku_u8(b,p)==18 {
+            eşleş pil_aralik(b,p+1,son) { hiç=>{ver hiç;} değer(a)=>{
+                eğer imza_esit(b,ad,"_BIF") {
+                    eşleş pil_paket(b,a,13) { hiç=>{ver hiç;} değer(xs)=>{
+                        eğer dizi_al(xs,0)>1 veya tam_dolu!=0 { ver hiç; }
+                        tam_dolu=dizi_al(xs,2);
+                    } }
+                } değilse eğer imza_esit(b,ad,"_BST") {
+                    eşleş pil_paket(b,a,4) { hiç=>{ver hiç;} değer(xs)=>{
+                        eğer kalan>=0 { ver hiç; }
+                        durum=dizi_al(xs,0); kalan=dizi_al(xs,2);
+                    } }
+                }
+                p=a.son;
+            } }
+        } değilse {
+            eşleş pil_sayi(b,p,son) {
+                hiç=>{ver hiç;}
+                değer(v)=>{
+                    eğer imza_esit(b,ad,"_HID") { gecerli=v.v==0x0a0cd041; }
+                    p=v.son;
+                }
+            }
+        }
+    }
+    eğer gecerli ve p==son ve tam_dolu>0 ve tam_dolu<=2147483647 ve kalan>=0 ve kalan<=tam_dolu ve
+        durum<16 ve (durum&3)!=3 {
+        ver değer(AcpiPil {yuzde:((100*kalan)/tam_dolu) olarak tam32,durum:durum olarak tam32});
+    }
+    ver hiç;
+}
+
+genel işlev acpi_pil_coz(b: Dizi<dtam8>) -> seçimlik<AcpiPil> {
+    eşleş sdt_coz(b) { hata(e)=>{ver hiç;} tamam(t)=>{
+        eğer değil imza_esit(b,0,"SSDT") { ver hiç; }
+        değişken n: tam32=t.uzunluk olarak tam32;
+        değişken i: tam32=36;
+        // Yalnız üst düzey Device yapılarının içindeki statik nesneler okunur.
+        iken i+7<n ve oku_u8(b,i)==91 ve oku_u8(b,i+1)==130 {
+            eşleş pil_aralik(b,i+2,n) {
+                hiç=>{ver hiç;}
+                değer(a)=>{
+                    eğer a.bas+4>=a.son { ver hiç; }
+                    eşleş pil_aygit(b,a.bas+4,a.son) { hiç=>{} değer(p)=>{ver değer(p);} }
+                    i=a.son;
+                }
+            }
+        }
+    } }
+    ver hiç;
+}

@@ -42,6 +42,15 @@ tur() (
         python3 tests/drivers/uart/dalga44_ekran_qemu.py "$w" "$w/masaustu.elf"
         exit 0
     fi
+    if [[ "$kip" == pil ]]; then
+        python3 tests/drivers/uart/dalga44_pil_qemu.py "$w" "$w/masaustu.elf" --pil
+        yedek="$w/yok"
+        mkdir -p "$yedek"
+        cp -a "$w/esp" "$yedek/"
+        cp "$w/k.elf" "$yedek/"
+        python3 tests/drivers/uart/dalga44_pil_qemu.py "$yedek" "$w/masaustu.elf"
+        exit 0
+    fi
     if [[ "$kip" == pci ]]; then
         for bicim in yok tek tum; do
             sonuc="$w/$bicim"

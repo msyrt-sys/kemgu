@@ -25,3 +25,4 @@ Günlükler Spark'ta `build/dalga44/` altında. Çift günlükler C ve öz derle
 | Ek 1 | `dalga44-kayit` | Sol kanalı sağ kanala kopyala | FAT'taki WAV, ALSA stereo giriş dizisiyle eşleşmedi | `kayit-mut-kemgu.log`, `kayit-mut-codegen.log` |
 | Ek 2 | `dalga44-ekran` | Ayarlar değişse de çekirdeğe %100 gönder | %75 parlaklıktaki PSF hücresi beklenen RGB değerlerini vermedi | `ekran-mut-kemgu.log`, `ekran-mut-codegen.log` |
 | Ek 3 | `dalga44-rtl8139` | RCR yayın alma bitini kapat | QMP, alma filtresinin yanlış ayarlandığını gösterdi | `rtl-mut-kemgu.log`, `rtl-mut-codegen.log` |
+| Ek 4 | `dalga44-pil` | Görev çubuğundaki pil dolgusunu yarıya indir | %65 şarj için beklenen yeşil sütunlar eksik kaldı | `pil-mut-kemgu.log`, `pil-mut-codegen.log` |

@@ -2015,3 +2015,12 @@ dalga44-rtl8139:
 
 _dalga44-rtl8139: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/dalga44_intel.sh rtl8139
+
+.PHONY: dalga44-pil _dalga44-pil
+test-drivers: dalga44-pil
+
+dalga44-pil:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-pil
+
+_dalga44-pil: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_donanim.sh pil

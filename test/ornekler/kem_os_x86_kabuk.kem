@@ -5701,6 +5701,9 @@ işlev kd_donanim_tam(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: 
             } değilse eğer kap_tsc_ms>0 {
                 dizi_ekle(satirlar,kd_tamsayi("SAAT PIT cevrim_ms",kap_tsc_ms));
             }
+            eğer acpi_pil_var {
+                dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("PIL yuzde durum",acpi_pil_yuzde olarak tam64),acpi_pil_durum olarak tam64));
+            }
         }
         değişken kaynak: tam32=rastgele_x86_kaynak();
         dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("RASTGELE CPUID rdrand rdseed",(kaynak&RASTGELE_RDRAND) olarak tam64),
