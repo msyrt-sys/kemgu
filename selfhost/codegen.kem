@@ -8985,7 +8985,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         p.dongu_d = p.dongu_d + 1;
         // D-256: çıplak fn'de ρ_iter (per-iterasyon region) DE bastırılır → C paritesi
         // (C llvm.c'de rho_iter kavramı yok; çıplak "sıfır region-symbol" invaryantı döngüde de).
-        eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 {
+        eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 ve rho_iter_gerek(p, idx) {   // [D-956]
             değişken ri: tam32 = yeni_reg(p);
             yaz_str("  "); yaz_str(reg_str(ri)); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
             p.rho_iter = reg_str(ri);
@@ -9099,7 +9099,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // F4.3 a2: en-dış döngü (dongu_d 0→1) → gövde-girişinde ρ_iter yarat (per-iterasyon).
         p.dongu_d = p.dongu_d + 1;
         // D-256: çıplak fn'de ρ_iter bastırılır (C paritesi; yukarı IKEN ile aynı gerekçe).
-        eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 {
+        eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 ve rho_iter_gerek(p, idx) {   // [D-956]
             değişken ri2: tam32 = yeni_reg(p);
             yaz_str("  "); yaz_str(reg_str(ri2)); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
             p.rho_iter = reg_str(ri2);
@@ -11744,6 +11744,72 @@ işlev bk_skaler_ir(t: metin) -> mantıksal {
     ver metin_esit(t, "void") veya metin_esit(t, "i1") veya metin_esit(t, "i8") veya metin_esit(t, "i16")
         veya metin_esit(t, "i32") veya metin_esit(t, "i64") veya metin_esit(t, "float") veya metin_esit(t, "double");
 }
+// [D-956] C43-001: döngü tur bölgesi (ρ_iter) yalnız gövdede ky_iter işaretli bir düğüm varsa
+// açılır — ρ_iter'i okuyan iki yer (`bolge_yerel_yonlendir`, `cagri_rho_sec`) yalnız bu
+// işaretlere bakar, karar kesindir. Eskiden her en dış döngü her turda bölge açıp
+// kapatıyordu (C D-775 `tur_gerekli_mi` ile tembel: donanım bekleme döngüleri 1,7x).
+işlev rho_iter_gerek(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer dizi_boyut(p.ky_iter_node) <= p.ky_iter_base { ver yanlış; }
+    ver rho_iter_gerek_dugum(p, n);
+}
+işlev rho_iter_gerek_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer ky_iter_kesin(p, n) { ver doğru; }
+    değişken cb: tam32 = dizi_al(p.a_cb, n);
+    değişken cs: tam32 = dizi_al(p.a_cs, n);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        eğer rho_iter_gerek_dugum(p, dizi_al(p.cocuk, cb + i)) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+// [D-956] C43-001: işlev gövdesi ρ_yerel'i kullanacak mı? ρ_yerel'i okuyan yerler:
+// (1) ky_node/ky_iter_node işaretli tahsis (dizi literali, dizi_olustur, bölge_al, kapanış
+// env) — işaretleme bu çağrıdan önce yapılır; (2) dönüşü skaler kullanıcı çağrısı
+// (`cagri_rho_sec`, D-775); (3) `--tahliye` döngüsü (D-835 ön koşulu). Belirsiz şekil
+// (YOL/ERISIM hedefli çağrı) → doğru (üst-yaklaşım; C'ye göre fazla bölge açabilir ama
+// eksik açmaz). Bölge-kapalı işlev çağıranda ayrıca sorulur.
+işlev rho_yerel_gerek(p: &değişken Ayr, idx: tam32, bk: mantıksal) -> mantıksal {
+    eğer dizi_boyut(p.ky_node) > p.ky_base { ver doğru; }
+    eğer dizi_boyut(p.ky_iter_node) > p.ky_iter_base { ver doğru; }
+    ver rho_yerel_gerek_dugum(p, idx, bk);
+}
+// bk (bölge-kapalı işlev, D-936): ρ_ref = ρ_yerel olur → ρ_ref'i okuyan HER şekil de
+// sayılır: kullanıcı/kapanış çağrısı, `dizi_*`/`bölge_bu` yerleşiği, `--tahliye`
+// metin yerleşiği (`_r`), dizi literali, kapanış (env).
+işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32, bk: mantıksal) -> mantıksal {
+    değişken ad: metin = dizi_al(p.a_ad, n);
+    eğer metin_esit(ad, "IKEN") ve (p.tahliye_bolge == 1) { ver doğru; }
+    eğer bk ve (metin_esit(ad, "DIZI_OLUSTUR") veya metin_esit(ad, "LAMBDA")) { ver doğru; }
+    eğer metin_esit(ad, "CAGRI") ve (dizi_al(p.a_cs, n) >= 1) {
+        değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") {
+            değişken fad: metin = dizi_al(p.a_deg, h);
+            değişken rn: metin = fn_coz(p, fad);
+            değişken yerlesik: mantıksal = yanlış;
+            eğer fn_var_mi(p, rn) == yanlış {
+                eğer metin_esit(builtin_kdl_ad(fad), "") == yanlış { yerlesik = doğru; }
+            }
+            eğer yerlesik {
+                eğer bk {
+                    eğer metin_esit(fad, "dizi_olustur") veya metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "bölge_bu") { ver doğru; }
+                    eğer (p.tahliye_bolge == 1) ve tahliye_metin_uretir(builtin_kdl_ad(fad)) { ver doğru; }
+                }
+            } değilse {
+                eğer bk { ver doğru; }
+                eğer ds_cagri_skaler_saf(p, fad) { ver doğru; }
+            }
+        } değilse { ver doğru; }
+    }
+    değişken cb: tam32 = dizi_al(p.a_cb, n);
+    değişken cs: tam32 = dizi_al(p.a_cs, n);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        eğer rho_yerel_gerek_dugum(p, dizi_al(p.cocuk, cb + i), bk) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
 işlev bolge_kapali_islev(p: &değişken Ayr, idx: tam32, def_ad: metin) -> mantıksal {
     eğer ciplak_mi(p, idx) == 1 { ver yanlış; }
     eğer metin_uzunluk(p.fn_ad_zorla) > 0 { ver yanlış; }          // jenerik örnek (C spec_icinde)
@@ -11906,6 +11972,20 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     // HİÇ alınmaz (true C-ABI, üstte rho_var=0) → rho_ref = "null" (çıplak-call-rule
     // gereği kullanılmaz; çıplak yalnız çıplak/extern çağırır). rho_yerel="" → serbest
     // no-op. C llvm.c islev_uret ρ-prologue/ρ-drop aynası.
+    // [D-956] ky işaretleme ρ prologundan ÖNCE: ρ_yerel'in gerekip gerekmediği bu
+    // kanıtlardan okunur. İşaretleme emisyon yapmaz ve ρ durumuna bakmaz (IR-NÖTR).
+    // V2-F4.2b (b1): confinement ön-pass — gövdedeki confined dizi-değişken literallerini
+    // ky_node'a işaretle (POZİTİF kanıt). Bu adımda EMİSYON DEĞİŞMEZ (IR-NÖTR); routing
+    // (b3) ky_kesin_yerel'i okuyup ρ_yerel'e yönlendirir. ky_base = fn-bazlı dilim başı.
+    p.ky_base = dizi_boyut(p.ky_node);
+    p.ky_iter_base = dizi_boyut(p.ky_iter_node);   // F4.3 a1: iterasyon-confined dilim başı
+    p.ky_lambda = 0;
+    i = 0;
+    iken i < cs {
+        değişken kc: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer metin_esit(dizi_al(p.a_ad, kc), "BLOK") { ky_isaretle(p, kc, kc, 0); }
+        i = i + 1;
+    }
     p.ciplak_aktif = ciplak;   // D-256: gövde-içi ρ_iter (döngü region) de bu bayrağa göre bastırılır
     eğer ciplak == 1 {
         p.rho_ref = "null";
@@ -11922,11 +12002,22 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // V2-F4.2b (b2): ρ_yerel — scope-yerel bölge aç (gövdeden ÖNCE). Kaçmayan (confined)
         // diziler buraya yönlenir (b3), her ret öncesi kdl_bolge_serbest. main dahil HER fn
         // (main'in GLOBAL %rho'su serbest EDİLMEZ; ρ_yerel ayrı + serbest). C llvm.c aynası.
-        değişken yr_yerel: tam32 = yeni_reg(p);
-        yaz_str("  "); yaz_str(reg_str(yr_yerel)); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
-        p.rho_yerel = reg_str(yr_yerel);
+        // [D-956] C43-001: ρ_yerel YALNIZ kullanılacaksa açılır. C bunu sonradan yapar
+        // (D-827: tmpfile'da kullanılmayan bölge satırları düşer); self doğrudan stdout'a
+        // yazdığı için düşüremez → tahsis etmeyen HER işlev çağrı başına bölge açıp
+        // kapatıyordu (Codex: piksel yazıcısı, kare süresi 2,6x). Karar ρ_yerel'i
+        // okuyan yerlerin kanıtlarından ÖNCEDEN verilir (`rho_yerel_gerek`); eksik
+        // kalırsa ρ_yerel "" olur ve her okuyucu ρ_ref/malloc'a düşer (sağlam; ESKİ
+        // davranış), bolge_operand kapısı sınıf farkını gösterir.
+        p.rho_yerel = "";
+        değişken bk_islev: mantıksal = (main_mi == 0) ve bolge_kapali_islev(p, idx, def_ad);
+        eğer rho_yerel_gerek(p, idx, bk_islev) {
+            değişken yr_yerel: tam32 = yeni_reg(p);
+            yaz_str("  "); yaz_str(reg_str(yr_yerel)); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
+            p.rho_yerel = reg_str(yr_yerel);
+        }
         // [D-936] G52: bölge-kapalı işlev → ρ_ref = ρ_yerel (C islev_uret aynası).
-        eğer (main_mi == 0) ve bolge_kapali_islev(p, idx, def_ad) { p.rho_ref = p.rho_yerel; }
+        eğer bk_islev { p.rho_ref = p.rho_yerel; }
     }
     // B4: ve/veya kısa-devre slot'u ENTRY bloğunda BİR KEZ (C hoist davranışı aynası).
     // Tüm ve/veya tekrar kullanır → döngü-içi alloca yığın taşması YOK. Kullanılmasa da
@@ -11935,18 +12026,6 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken sc: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(sc)); yaz_str(" = alloca i32"); yb(10);
     p.sc_slot = reg_str(sc);
-    // V2-F4.2b (b1): confinement ön-pass — gövdedeki confined dizi-değişken literallerini
-    // ky_node'a işaretle (POZİTİF kanıt). Bu adımda EMİSYON DEĞİŞMEZ (IR-NÖTR); routing
-    // (b3) ky_kesin_yerel'i okuyup ρ_yerel'e yönlendirir. ky_base = fn-bazlı dilim başı.
-    p.ky_base = dizi_boyut(p.ky_node);
-    p.ky_iter_base = dizi_boyut(p.ky_iter_node);   // F4.3 a1: iterasyon-confined dilim başı
-    p.ky_lambda = 0;
-    i = 0;
-    iken i < cs {
-        değişken kc: tam32 = dizi_al(p.cocuk, cb + i);
-        eğer metin_esit(dizi_al(p.a_ad, kc), "BLOK") { ky_isaretle(p, kc, kc, 0); }
-        i = i + 1;
-    }
     // [D-543/D-544] Kanal ömrü kanıtı — gövde BLOK'u üzerinde kurulur.
     p.kanal_ad = [];
     i = 0;
@@ -12940,7 +13019,7 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     p.rho_ref = rc; p.rho_yerel = rc;
     değişken dss: metin = yigin_kaydet(p);
     p.dongu_d = p.dongu_d + 1;
-    eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 {
+    eğer p.dongu_d == 1 ve p.ciplak_aktif == 0 ve rho_iter_gerek(p, idx) {   // [D-956]
         değişken ri: tam32 = yeni_reg(p);
         yaz_str("  "); yaz_str(reg_str(ri)); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
         p.rho_iter = reg_str(ri);
