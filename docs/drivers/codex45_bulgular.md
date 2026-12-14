@@ -34,6 +34,8 @@ Dalga 43'ün dört saatlik yükünde çekirdek canlı yığını C ve öz derley
 
 Ölçüm `kem_bump - __heap_start` farkından `kem_bos` serbest listesindeki blokları çıkarıyor. Artış `kem_heap` üzerinden görülebiliyor, ancak bu ölçüm tutulan bloğun çağrı yerini belirlemiyor. Disk ve ağ etkinliği, kendi QEMU imajları ve yerel SSH/HTTPS eşleri ile tekrarlandı. Kısa ayırıcı günlüğü `build/dalga45/06-ayir-vt.csv`. Dört saatlik koşum için `make -f tests/drivers/Makefile.drivers dalga45-bellek`.
 
+Dalga 45'in dört saatlik tekrarında çekirdek canlı yığın eğimi C'de 1.527.048,8, öz derleyicide 1.535.335,1 bayt/saat çıktı. İlk 10 dakikadan sonra çekirdeğin kalıcı bölgesi C'de 1.281.352, öz derleyicide 1.287.872 baytta sabit kaldı. Her örnekte bir masaüstü süreci var ve boş fiziksel çerçeve sayısı sabit. Bu koşumda bellek sınırlarını karşılayan masaüstü bölgesi ölçümleri ayrı tutuldu. Ham günlük `build/dalga45/06-bellek-uzun.log`.
+
 ## C45-003 — Öz derleyicide negatif sabitin 64 bit küresele yazılması
 
 `build/dalga45/c45003/main.kem` içeriği
