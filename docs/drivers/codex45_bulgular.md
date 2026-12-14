@@ -1,0 +1,29 @@
+# Dalga 45 bulguları
+
+## C45-001 — Öz derleyicide modüller arası aynı ad farklı ariteye bağlanıyor
+
+C derleyicisi modül içindeki özel işlevi seçiyor. Öz derleyici, aynı adı taşıyan ve yalnız tipi üzerinden kullanılan başka bir modülün genel işlevini hesaba katarak geçerli çağrıya `T010 3 52` veriyor. İlk ara takımın Düzenle derlemesinde renk tarayıcısının özel `du_sozcuk(b)` çağrısı bu biçime denk geldi. Yeni tampon işlevi `du_imlec_sozcugu` adıyla bağlandı.
+
+Aşağıdaki üç kaynağı `build/dalga45/c45001` altında kaydedin.
+
+`a.kem`
+```kemgu
+genel yapı Tampon { genel deger: tam32; }
+genel işlev sozcuk(t: &Tampon,b: tam32) -> tam32 { ver t.deger+b; }
+```
+
+`b.kem`
+```kemgu
+kullan build::dalga45::c45001::a::{ Tampon };
+işlev sozcuk(a: tam32) -> tam32 { ver a+1; }
+genel işlev boya(t: &Tampon) -> tam32 { ver sozcuk(t.deger); }
+```
+
+`main.kem`
+```kemgu
+kullan build::dalga45::c45001::a::{ Tampon };
+kullan build::dalga45::c45001::b::{ boya };
+işlev main() -> tam32 { değişken t: Tampon=Tampon {deger:41}; ver boya(&t); }
+```
+
+`build/kemgu --llvm build/dalga45/c45001/main.kem` çıkış 0 ile IR üretti. `build/codegen --llvm build/dalga45/c45001/main.kem` çıkış 1 ile `T010 3 52` verdi. Genel işlev farklı ad aldığında iki derleyici de IR üretti ve iki program da 42 ile çıktı.

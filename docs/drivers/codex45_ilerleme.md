@@ -34,3 +34,9 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 - Ayarlarda F10, %100, %150 ve %200 arasında geçiş yapıyor. Pencere, menü, görev çubuğu ve simgeler aynı mantıksal koordinatlarla çiziliyor. Fare koordinatları ters dönüşümden geçiyor. Çözünürlük geçişi açık pencereleri çalışma alanına sığdırıyor. [QEMU ekranı](dalga45_ekranlar/05_arayuz_olcegi.png)
 - C ve öz derleyicide üç ölçeğin başlık, görev çubuğu ve simge pikselleri; %150’de fareyle açılan menü; %200’de 1280×800’den 1920×1080’e geçiş ve FAT ayar kaydı doğrulandı. %125 ayarı birim kapısında reddedildi.
 - %150 adımını %200’e çeviren mutasyonda iki derleyici ELF üretti. İki QMP koşumu da %150 başlık piksellerini bulamadı. Lint geçti. Günlükler `build/dalga45/05-*.log`.
+
+## Ara tam takım 5
+
+İlk Spark koşumu `make -k -j10 --output-sync=target test_tumu_olcum` ile 17 dk 38 sn sürdü ve çıkış 2 verdi. Zaman raporunda 263 çalıştırılmış kapı ve başarısız tarifler tablosunda 57 hata var. Eski terminal kipinin görev çubuğu kâhini yeni düzen etiketine takıldı. Diğer başarısız tarifler, öz derleyicide aynı adlı iki sözcük işlevinin arite çakışmasına ulaştı. Derleme belleği kapısı mevcut tavanlarla geçti. Tanılar `build/dalga45/ara5-tanilar/` altında, ham raporlar `build/dalga45/ara5.*` altında.
+
+Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev çubuğu kâhini iki derleyicide geçti. Yeni sözcük işlevi, modül içindeki renklendirme işlevinden farklı bir ada taşındı ve öz derleyici Düzenle ELF’ini üretti. [C45-001](codex45_bulgular.md#c45-001--öz-derleyicide-modüller-arası-aynı-ad-farklı-ariteye-bağlanıyor)

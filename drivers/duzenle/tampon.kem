@@ -28,7 +28,7 @@ işlev du_sozcuk_mu(t: &değişken DuTampon,i: tam32) -> mantıksal {
     } değilse eğer k>=128 { ver yanlış; }
     ver secim_sozcuk_mu(k);
 }
-genel işlev du_sozcuk(t: &değişken DuTampon,i: tam32) -> MetinSecimi {
+genel işlev du_imlec_sozcugu(t: &değişken DuTampon,i: tam32) -> MetinSecimi {
     eğer i<0 veya i>=t.boy veya du_bayt(t,i)==10 { ver MetinSecimi {bas:i,son:i}; }
     değişken bas: tam32=i;
     değişken son: tam32=du_ileri(t,i);

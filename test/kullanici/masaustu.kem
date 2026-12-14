@@ -4,7 +4,7 @@ kullan drivers::uygulama::hesapla::{ ifade_hesapla };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_on_ek, bul_bayt_adimi };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi };
-kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_dikey, du_goster, du_sutun, du_sozcuk, du_sozcuk_adim };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_dikey, du_goster, du_sutun, du_imlec_sozcugu, du_sozcuk_adim };
 kullan drivers::uygulama::html_metin::{ HtmlBag, html_duz_yazi, html_baglantilar };
 kullan drivers::ag::http::{ HttpUrl, http_url_tls, http_yon_tls };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef };
@@ -1463,7 +1463,7 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
                 }
             }
         }
-        eğer y>=m.yuk+10 ve y<m.yuk+14 {
+        eğer m.duvar ve y>=m.yuk+10 ve y<m.yuk+14 {
             eğer (durum&64)!=0 { masa_satir_doldur(taban,ofset+457,ofset+461,0x68ce96); }
             eğer (durum&128)!=0 { masa_satir_doldur(taban,ofset+464,ofset+468,0xf2b45d); }
         }
@@ -1486,10 +1486,12 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
         eğer masa_hucre(satir,(34+ofset/8) olarak tam64,masa_olcum_yazi("Disk",olcum.disk,is+88),on olarak tam64,arka olarak tam64)!=0 veya
             masa_hucre(satir,(46+ofset/8) olarak tam64,masa_olcum_yazi("Bellek",olcum.bellek,is+88),on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     }
-    değişken klavye: metin="TR-Q";
-    eğer (durum&16)!=0 { klavye="US"; }
-    değilse eğer (durum&32)!=0 { klavye="TR-F"; }
-    eğer masa_hucre(satir,((m.gen-168)/8) olarak tam64,klavye,on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
+    eğer m.duvar {
+        değişken klavye: metin="TR-Q";
+        eğer (durum&16)!=0 { klavye="US"; }
+        değilse eğer (durum&32)!=0 { klavye="TR-F"; }
+        eğer masa_hucre(satir,((m.gen-168)/8) olarak tam64,klavye,on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
+    }
     ver masa_saat_ciz(m,is,saat);
 }
 
@@ -3519,7 +3521,7 @@ işlev belge_fare(b: &değişken MasaBelge,x: tam32,y: tam32,adet: tam32) {
     b.t.yer=du_atla(&değişken b.t,bas,b.t.sol+x);
     eğer adet==1 { b.sec=b.t.yer; }
     değilse eğer adet==2 {
-        değişken a: MetinSecimi=du_sozcuk(&değişken b.t,b.t.yer);
+        değişken a: MetinSecimi=du_imlec_sozcugu(&değişken b.t,b.t.yer);
         b.sec=a.bas; b.t.yer=a.son;
     } değilse eğer adet==3 {
         b.sec=du_bas(&değişken b.t,b.t.yer);
