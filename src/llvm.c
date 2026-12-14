@@ -8005,8 +8005,13 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                         const Dugum *at_eski_bt = g->beklenen_tip;
                         if (i->tip_ast &&
                             (i->tip_ast->tip == DUGUM_TIP_SECIMLIK ||
-                             i->tip_ast->tip == DUGUM_TIP_SONUC)) {
+                             i->tip_ast->tip == DUGUM_TIP_SONUC ||
+                             i->tip_ast->tip == DUGUM_TIP_DIZI)) {   /* [C42-003] */
                             g->beklenen_tip = i->tip_ast;
+                        } else if (i->dinamik_dizi_mi && i->eleman_tip_ast) {
+                            /* [C42-003] literalle kurulan Dizi<T> yereli tip_ast
+                             * tasimaz; eleman AST'sinden sar (D-092 ile ayni). */
+                            g->beklenen_tip = dizi_tip_sar(g, i->eleman_tip_ast);
                         }
                         IfadeSonuc v = ifade_uret(g, d->veri.atama.deger,
                                                    i->llvm_tip);
@@ -8186,8 +8191,13 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                 } else if (adr >= 0 && alan_ir) {
                     /* F002: alan lvalue da yapicinin bildirilen hedef tipini tasir. */
                     const Dugum *eski_bt = g->beklenen_tip;
+                    /* [C42-003] Dizi<T> alani da hedef tipi tasir: `k.xs =
+                     * dizi_olustur(N)` beklenen tipsiz kalinca eleman genisligi
+                     * varsayilan 8'e dusuyordu; 16 baytlik yapi elemaninda
+                     * 8 baytlik gozeler = sessiz yanlis cevap / tasma. */
                     if (alan_ast && (alan_ast->tip == DUGUM_TIP_SECIMLIK ||
-                                     alan_ast->tip == DUGUM_TIP_SONUC))
+                                     alan_ast->tip == DUGUM_TIP_SONUC ||
+                                     alan_ast->tip == DUGUM_TIP_DIZI))
                         g->beklenen_tip = alan_ast;
                     IfadeSonuc v = ifade_uret(g, d->veri.atama.deger,
                                                alan_ir);
