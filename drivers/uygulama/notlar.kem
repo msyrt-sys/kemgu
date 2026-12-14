@@ -1,5 +1,5 @@
 kullan drivers::uygulama::bul::{ bul_harf, satirda_bul };
-kullan drivers::ortak::utf8::{ utf8_coz };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla };
 
 genel sabit NOT_SATIR_SINIRI: tam32=4096;
 genel yapı NotKaydi { genel baslik: metin; genel etiket: metin; genel icerik: metin; }
@@ -68,7 +68,55 @@ genel işlev not_satir_ozeti(s: metin) -> tam64 {
     }
     ver (a<<31)|b;
 }
-genel işlev not_goster(k: NotKaydi) -> metin {
-    değişken bas: metin=metin_birlestir(metin_birlestir(k.baslik," ["),k.etiket);
-    ver metin_birlestir(metin_birlestir(bas,"] "),k.icerik);
+işlev not_markdown_bicim(xs: Dizi<tam32>,kip: metin) {
+    dizi_ekle(xs,27); dizi_ekle(xs,91);
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(kip) { dizi_ekle(xs,metin_bayt(kip,i) olarak tam32); i=i+1; }
+    dizi_ekle(xs,109);
 }
+işlev not_markdown_yildiz(xs: Dizi<tam32>,i: tam32) -> mantıksal {
+    ver i+1<dizi_boyut(xs) ve dizi_al(xs,i)==42 ve dizi_al(xs,i+1)==42;
+}
+işlev not_markdown_metin(s: metin) -> metin {
+    değişken xs: Dizi<tam32> = utf8_coz(s);
+    değişken n: tam32=dizi_boyut(xs);
+    değişken cikti: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n ve i<6 ve dizi_al(xs,i)==35 { i=i+1; }
+    değişken baslik: mantıksal=i>0 ve i+1<n ve dizi_al(xs,i)==32;
+    eğer baslik {
+        i=i+1; not_markdown_bicim(cikti,"1;96");
+    } değilse {
+        i=0;
+        eğer n>2 ve (dizi_al(xs,0)==45 veya dizi_al(xs,0)==42) ve dizi_al(xs,1)==32 {
+            dizi_ekle(cikti,8226); dizi_ekle(cikti,32); i=2;
+        }
+    }
+    değişken kapanis: tam32=-1;
+    iken i<n {
+        eğer i==kapanis {
+            eğer değil baslik { not_markdown_bicim(cikti,"22"); }
+            kapanis=-1; i=i+2;
+        } değilse eğer kapanis<0 ve not_markdown_yildiz(xs,i) {
+            değişken son: tam32=i+3;
+            iken son+1<n ve değil not_markdown_yildiz(xs,son) { son=son+1; }
+            eğer son+1<n {
+                kapanis=son; i=i+2;
+                eğer değil baslik { not_markdown_bicim(cikti,"1"); }
+            } değilse {
+                dizi_ekle(cikti,42); dizi_ekle(cikti,42); i=i+2;
+            }
+        } değilse {
+            dizi_ekle(cikti,dizi_al(xs,i)); i=i+1;
+        }
+    }
+    eğer baslik { not_markdown_bicim(cikti,"0"); }
+    ver utf8_kodla(cikti);
+}
+genel işlev not_goster_bicim(k: NotKaydi,markdown: mantıksal) -> metin {
+    değişken bas: metin=metin_birlestir(metin_birlestir(k.baslik," ["),k.etiket);
+    değişken icerik: metin=k.icerik;
+    eğer markdown { icerik=not_markdown_metin(icerik); }
+    ver metin_birlestir(metin_birlestir(bas,"] "),icerik);
+}
+genel işlev not_goster(k: NotKaydi) -> metin { ver not_goster_bicim(k,yanlış); }

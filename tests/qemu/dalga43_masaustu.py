@@ -4,6 +4,7 @@ import argparse
 from calendar import Calendar
 from io import BytesIO
 import math
+import os
 from pathlib import Path
 import re
 from statistics import median
@@ -1731,6 +1732,44 @@ def bilimsel_hesap_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 HESAP OK temel ve bilimsel kip, hata ve ifade geçmişi', flush=True)
 
 
+def notlar_markdown_kos(w, nvme, sata, veri, elf, ornek):
+    defter = ('N\ta\t# Başlık\nN\ta\t- Liste **kalın**\nN\ta\tDüz **açık\nN\tb\tBaşka\n').encode()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes(), 'notlar.elf': (w/'notlar.elf').read_bytes(),
+                             '.notlar.tsv': defter}})
+
+    def listele(c, kip):
+        yaz(c, 'calistir /ev/notlar.elf listele ')
+        if kip:
+            tus_vur(c, 'equal')
+            tus_vur(c, 'equal')
+            yaz(c, 'markdown ')
+        yaz(c, 'a')
+        tus_vur(c, 'ret')
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.input('cd /ev')
+        uygulama_hucre(c, 72, 108, '> ', satirlar=6)
+        listele(c, False)
+        uygulama_hucre(c, 72, 92, 'N [a] # Başlık', satirlar=8)
+        uygulama_hucre(c, 72, 92, 'N [a] - Liste **kalın**', satirlar=8)
+        listele(c, True)
+        y, _ = uygulama_hucre(c, 120, 92, 'Başlık', on=0x55ffff, satirlar=8)
+        uygulama_hucre(c, 120, y+16, '• Liste ')
+        uygulama_hucre(c, 184, y+16, 'kalın', on=0xffffff)
+        _, yol = uygulama_hucre(c, 120, y+32, 'Düz **açık')
+        ornek.write_bytes(yol.read_bytes())
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    fat = Fat(veri.read())
+    ad = next(a for a in fat.directory(fat.root) if a.casefold() == '.notlar.tsv')
+    assert fat.get('/'+ad) == defter
+    print('DALGA45 NOTLAR OK başlık, liste, kalın vurgu, açık işaret ve kaynak kaydı', flush=True)
+
+
 def main():
     senaryolar = {
         'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
@@ -1741,6 +1780,7 @@ def main():
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
+        'notlar-markdown': notlar_markdown_kos,
     }
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1757,6 +1797,9 @@ def main():
         from dalga43_profil import olcum_kaynagi
         kaynak = olcum_kaynagi(kaynak, w)
     derle(a.derleyici, kaynak, elf)
+    if a.senaryo == 'notlar-markdown':
+        notlar = Path(os.environ.get('DALGA45_NOTLAR_KAYNAK', 'test/kullanici/notlar.kem'))
+        derle(a.derleyici, notlar, w/'notlar.elf')
     usb, _ = usb_hazirla(w, {})
     nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
     sata = imaj(w, 'kucuk.img', 32 * 2048)

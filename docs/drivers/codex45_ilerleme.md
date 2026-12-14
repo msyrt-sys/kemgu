@@ -146,3 +146,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerin
 - F2 temel ve bilimsel kip arasında geçer. Bilimsel kip `kok`, dereceyle `sin` ve `cos`, ve `us` işlevlerini üç ondalık basamağa kadar hesaplar. Yukarı ve Aşağı son 16 ifadeyi geri çağırır. Önceki sonuçlar sayfa tuşlarıyla kaydırılabilir. [QEMU ekranı](dalga45_ekranlar/ek01_bilimsel_hesap.png)
 - C ve öz derleyicide birim kapısı karekök, trigonometrik değerler, üs sınırları ve sıfıra bölmeyi sınadı. QMP sayısal sonuçları, negatif karekök hatasını ve geçmişten getirilen ifadeyi etkin girdi satırında doğruladı. Eski uygulama, kabuk kılavuzu ve Yardım penceresi kapıları ile lint geçti.
 - Bilimsel değerlendirmeyi temel hesapla değiştiren mutasyon iki derleyicide ELF üretti ve `= 1.414` piksel kapısına takıldı. Kullanıcı ELF'inin metin eşitliği bağlantısı [C45-004](codex45_bulgular.md#c45-004--x86-kullanıcı-elfi-metin-eşitliği-yardımcısını-bulamıyor) kaydında. Günlükler `build/dalga45/ek01-*.log`.
+
+## Ek 2 — Notlar için Markdown görünümü
+
+- `notlar listele --markdown [etiket]` başlıkları, liste maddelerini ve kalın vurguyu terminalde biçimlendirir. Eşleşmeyen yıldızlar metinde korunur. [QEMU ekranı](dalga45_ekranlar/ek02_notlar_markdown.png)
+- C ve öz derleyicide QMP düz listeyi, başlık rengini, liste işaretini, terminalin kalın vurgu rengini ve kapanmayan işareti doğruladı. FAT'ta not defterinin baytları eşleşti. Eski ext2 not arama ve dizin kapısı ile lint geçti.
+- Markdown seçeneğini düz listeye yönlendiren mutasyon iki derleyicide ELF üretti ve renkli başlığın piksel kapısına takıldı. Günlükler `build/dalga45/ek02-*.log`.

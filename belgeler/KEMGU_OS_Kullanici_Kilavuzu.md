@@ -1200,6 +1200,10 @@ Yeni kayıtlarla aynı dizinde `.notlar.idx` oluşturulur. Bu dosya en az
 doğrular. Dizini olmayan eski kayıtlar, kısa aramalar ve geçersiz dizin
 kayıtları için defter doğrudan taranır.
 
+`notlar listele --markdown [etiket]` terminalde `# Başlık`, `- Madde`,
+`* Madde` ve `**kalın**` biçimlerini gösterir. Başlığın başında en çok
+altı `#` bulunabilir. Kapanmayan kalın işareti olduğu gibi görünür.
+
 <!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
 ```text
 bagla ext2-rw nvme0p1 /mnt/not
@@ -1926,6 +1930,9 @@ Hesap makinesinde F2 bilimsel kipi açar. `kok(2)` karekökü,
 `sin(30)` ve `cos(60)` derece cinsinden trigonometrik değeri,
 `us(2,-3)` ise tam sayı kuvvetini hesaplar. Bilimsel kip en çok üç
 ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
+
+Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
+listeleri ve kalın vurguları terminalde biçimlendirir.
 
 #### Grafik Ayarlar
 
@@ -3228,7 +3235,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
-| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. notlar ara uzun sorgularda .notlar.idx dizinini kullanır. |
+| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [--markdown] [etiket] süzer ve isteğe bağlı olarak Markdown biçimlerini gösterir. notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. Uzun sorgularda .notlar.idx dizinini kullanır. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |

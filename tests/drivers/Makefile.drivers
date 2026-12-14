@@ -2164,3 +2164,11 @@ _dalga45-bilimsel-hesap: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh bilimsel-hesap
 
 test-drivers: dalga45-bilimsel-hesap
+
+.PHONY: dalga45-notlar-markdown _dalga45-notlar-markdown
+dalga45-notlar-markdown:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-notlar-markdown
+_dalga45-notlar-markdown: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh notlar-markdown
+
+test-drivers: dalga45-notlar-markdown
