@@ -2081,3 +2081,11 @@ _dalga45-doseme: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh doseme
 
 test-drivers: dalga45-doseme
+
+.PHONY: dalga45-pencere-gecisi _dalga45-pencere-gecisi
+dalga45-pencere-gecisi:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-pencere-gecisi
+_dalga45-pencere-gecisi: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh pencere-gecisi
+
+test-drivers: dalga45-pencere-gecisi

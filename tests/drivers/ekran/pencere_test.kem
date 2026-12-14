@@ -1,4 +1,4 @@
-kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, pnc_fare, pnc_uste, pnc_masa_sec, pnc_masa_tasi, pnc_acik_mi, pnc_gecis_sirasi, pnc_konum_kimlik, pnc_masa_boyutla, pnc_dose_yon };
+kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, pnc_fare, pnc_uste, pnc_masa_sec, pnc_masa_tasi, pnc_acik_mi, pnc_gecis_sirasi, pnc_konum_kimlik, pnc_masa_boyutla, pnc_dose_yon, pnc_tumunu_kucult };
 
 işlev main() -> tam32 {
     değişken m: PencereMasa=pnc_masa(320,200);
@@ -27,6 +27,9 @@ işlev main() -> tam32 {
     pnc_masa_boyutla(&değişken m,321,201);
     p=dizi_al(m.pencereler,0);
     eğer p.x!=160 veya p.y!=100 veya p.gen!=161 veya p.yuk!=101 { ver 14; }
+    eğer değil pnc_masa_sec(&değişken m,0) veya pnc_tumunu_kucult(&değişken m) { ver 15; }
+    eğer değil pnc_masa_sec(&değişken m,3) veya m.odak!=2 veya değil pnc_tumunu_kucult(&değişken m) veya
+        m.odak!=-1 veya değil dizi_al(m.pencereler,0).kucuk { ver 16; }
     yazdir_metin("PENCERE OK odak, kirpma, kapatma ve gecersiz geometri");
     ver 0;
 }

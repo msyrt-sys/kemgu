@@ -62,3 +62,9 @@ Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev �
 - Başlığı kenara veya köşeye bırakmak pencereyi yarıya ya da çeyreğe döşer. Başlığı tekrar içe çekmek pencereyi döşeme öncesindeki boyutuna getirir. Super+Ok yarım ekrana döşer. Ardışık yatay ve dikey oklar çeyrek seçer. Çözünürlük değişince döşemenin sınırları yeniden hesaplanır. [QEMU ekranı](dalga45_ekranlar/08_pencere_doseme.png)
 - C ve öz derleyicide QMP serbest pencereyi, kenar ve köşe sürüklemesini, çeyreklerin her birini ve 1280×800 → 1920×1080 geçişinden sonraki sınırları ölçtü. Eski yarım ekran ve pencere işlemleri kapıları geçti. Tek sayılı çalışma alanındaki bölme birim testinde doğrulandı.
 - Super+Yukarı tuşunu alt yarıya yönlendiren mutasyon iki derleyicide ELF üretti ve üst yarı çerçevesi bekleyen piksel kapısına takıldı. Lint geçti. Günlükler `build/dalga45/08-*.log`.
+
+## 9 — Pencere geçişi ve kısayolları
+
+- Alt+Tab etkin masadaki uygulamaların başlıklarını ve canlı terminal hücrelerinden örneklenen küçük önizlemelerini gösterir. Alt bırakıldığında panel kapanır. Alt+F4 odaktaki pencereyi kapatır. Super+D etkin masanın pencerelerini küçültür. [QEMU ekranı](dalga45_ekranlar/09_pencere_gecisi.png)
+- C ve öz derleyicide QMP iki farklı terminal çıktısının önizleme piksellerini, seçim çerçevesini, panelin açılıp kapanmasını, Alt+F4 ile kapanışı ve Super+D sonrasında geri açmayı doğruladı. Eski odak kapısı ve pencere birim testleri geçti.
+- Önizleme panelinin açılmasını engelleyen mutasyon iki derleyicide ELF üretti ve Terminal 2 başlığının önizlemesini bekleyen piksel kapısına takıldı. Lint geçti. Günlükler `build/dalga45/09-*.log`.

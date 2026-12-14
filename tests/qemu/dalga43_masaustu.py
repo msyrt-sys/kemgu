@@ -12,7 +12,7 @@ from dalga12_kahin import boot, screendump
 from dalga33_pencere_kahin import git
 from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
-from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_vur, uygulama_hucre
+from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_bekle, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from girdi15_kahin import tekrar
 from psf_kahin import font_yukle, glif_ciz
@@ -1076,6 +1076,80 @@ def doseme_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 DÖŞEME OK kenar, köşe, çözme, Super+Ok ve 1920×1080', flush=True)
 
 
+def pencere_gecisi_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                         '': {'masaustu.elf': elf.read_bytes()}})
+    baslik_on, arka = 0xe6eef5, 0x17283b
+    odak, etkin_degil = 0x326fb2, 0x384c65
+    font = font_yukle()
+
+    def onizleme(c, x, satir, metin):
+        kaynak = [arka] * (256 * 16)
+        for i, harf in enumerate(metin):
+            glif_ciz(kaynak, 256, 16, font, 8 * i, 0, ord(harf), baslik_on, arka)
+        ust = satir * 7
+
+        def piksel(i, j):
+            sx = i * 256 // 116
+            sy = (ust + j) * 128 // 56 - satir * 16
+            return kaynak[sy * 256 + sx].to_bytes(3, 'big')
+
+        return piksel_alani(c, x, 368 + ust, 116, 7, piksel, f'{metin} küçük önizlemesi')
+
+    def panel_yok(c):
+        return piksel_alani(c, 508, 344, 8, 3, lambda i, j: bytes.fromhex('102c3e'), 'Geçiş paneli kapalı')
+
+    def ikinci(c):
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=odak)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.input('echo AAAAAAAA')
+        bir, _ = uygulama_hucre(c, 72, 92, 'AAAAAAAA', satirlar=5)
+        ikinci(c)
+        c.input('echo BBBBBBBB')
+        iki, _ = uygulama_hucre(c, 88, 100, 'BBBBBBBB', satirlar=5)
+        tus_vur(c, 'tab')
+        panel_yok(c)
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=odak)
+        tus_bekle(c, 'alt', True)
+        tus_vur(c, 'tab')
+        uygulama_hucre(c, 518, 350, 'Terminal 2', arka=etkin_degil)
+        uygulama_hucre(c, 650, 350, 'Terminal 1', arka=odak)
+        onizleme(c, 516, (iki - 100) // 16, 'BBBBBBBB')
+        yol = onizleme(c, 648, (bir - 92) // 16, 'AAAAAAAA')
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'tab')
+        uygulama_hucre(c, 518, 350, 'Terminal 2', arka=odak)
+        tus_bekle(c, 'alt', False)
+        panel_yok(c)
+        tus_bekle(c, 'alt', True)
+        tus_vur(c, 'tab')
+        tus_vur(c, 'tab')
+        tus_vur(c, 'f4')
+        panel_yok(c)
+        tus_bekle(c, 'alt', False)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=odak)
+        ikinci(c)
+        tus_vur(c, 'd', 'meta_l')
+        for x, y in ((65, 192), (345, 208)):
+            renk = (0x101e30 + (y // 24) * 257).to_bytes(3, 'big')
+            piksel_alani(c, x, y, 3, 3, lambda i, j: renk, 'Küçültülen pencere masaüstünde görünmez')
+        tus_vur(c, 'tab', 'alt')
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=odak)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    kayit = ayar_dosyasi(Fat(veri.read()), 'masa.dat')
+    assert struct.unpack_from('<8s2Q', kayit) == (b'KEMMAS43', 2, 2)
+    assert struct.unpack_from('<Q', kayit, 24 + 5 * 8)[0] == 1
+    assert struct.unpack_from('<Q', kayit, 24 + 1080 + 5 * 8)[0] == 0
+    print('DALGA45 GEÇİŞ OK iki farklı önizleme, Alt+F4, Super+D ve geri açma', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1083,7 +1157,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1098,7 +1172,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

@@ -223,6 +223,24 @@ genel işlev pnc_kimlik_kucult(m: &değişken PencereMasa, kimlik: tam32) -> man
     pnc_kucult(m,i);
     ver doğru;
 }
+genel işlev pnc_tumunu_kucult(m: &değişken PencereMasa) -> mantıksal {
+    değişken degisti: mantıksal=yanlış;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(m.pencereler) {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer p.acik ve p.masa_no==m.masa_no ve değil p.kucuk {
+            p.kucuk=doğru;
+            dizi_yaz(m.pencereler,i,p);
+            degisti=doğru;
+        }
+        i=i+1;
+    }
+    eğer degisti {
+        m.odak=-1; m.suruklenen=-1; m.tik_kimlik=-1; m.giris=0; m.giris_kimlik=-1;
+    }
+    ver degisti;
+}
+
 işlev pnc_dose_konum(m: &değişken PencereMasa,i: tam32,x: tam32,y: tam32) -> mantıksal {
     değişken p: Pencere=dizi_al(m.pencereler,i);
     değişken a: PencereAlan=pnc_dose_alan(m.gen,m.yuk,x,y);
