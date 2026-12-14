@@ -1,0 +1,14 @@
+// [C42-001] yapıcı içindeki literal yük tipinin genişliğinde doğar. 2^33 ve
+// negatif değerler tam32'ye sığmaz; her dal ayrı çıkış kodu.
+işlev durum(k: tam32) -> sonuç<tam64,metin> {
+    eğer k == 0 { ver tamam(-1); }
+    eğer k == 1 { ver tamam(8589934592); }
+    ver hata("x");
+}
+işlev ops() -> seçimlik<tam64> { ver değer(-8589934592); }
+işlev main() -> tam32 {
+    eşleş durum(0) { hata(e) => { ver 1; } tamam(v) => { eğer v != -1 { ver 2; } } }
+    eşleş durum(1) { hata(e) => { ver 3; } tamam(v) => { eğer v != 8589934592 { ver 4; } } }
+    eşleş ops() { hiç => { ver 5; } değer(v) => { eğer v != -8589934592 { ver 6; } } }
+    ver 42;
+}
