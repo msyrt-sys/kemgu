@@ -10,7 +10,7 @@ import subprocess
 KOK = Path(__file__).resolve().parents[2]
 BELGE = KOK / 'docs/drivers/codex43_mutasyon.md'
 EKRANLAR = KOK / 'docs/drivers/dalga43_ekranlar'
-SON_BOLUM = 16
+SON_BOLUM = 17
 EK_ADEDI = 0
 SATIR = re.compile(r'^\| (?:\d+|Ek [1-4]) \|')
 GOREV = 'otomasyon/chatgpt/CODEX_GOREV_43.md'

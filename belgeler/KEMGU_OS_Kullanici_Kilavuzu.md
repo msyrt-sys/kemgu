@@ -1949,8 +1949,14 @@ varırsa durum satırında belirtilir.
 
 #### ARM64 RAMFB masaüstü
 
-`baslat masaustu ayarlar` RAMFB üzerinde Ayarlar'ı açar. Virtio tablet
-ile satıra tıklayın veya virtio klavyede ok ve Enter tuşlarını kullanın.
+RAMFB üzerinde Ayarlar'ı açmak için aşağıdaki komutu kullanın. Virtio
+tablet ile satıra tıklayın veya virtio klavyede ok ve Enter tuşlarını kullanın.
+
+<!-- dalga43-kapi: tests/qemu/dalga43_arm.py -->
+```text
+baslat masaustu ayarlar
+```
+
 F1 Ayarlar'ı, F2 Dosyalar'ı açar. Ctrl+N bir terminal alanı açar ve
 Ctrl+L odaktaki terminalin dizinini değiştirir. Ayarlar ve Dosyalar
 görev çubuğundaki düğmelerden de açılır.
@@ -1966,6 +1972,47 @@ döner. Delete ve Enter seçilen öğeyi çöpe taşır. F7 çöp kutusunu
 gösterir, F8 geri alır, F9 ve Enter çöpü boşaltır. Esc çıkarken
 oturum kaydedilir. Sonraki `baslat masaustu oturum` komutunda açık
 uygulamaların yerleşimi ve terminal dizinleri geri gelir.
+
+#### Masaüstünde ilk ayarlar
+
+1. Alt+F1 ile KEMGU menüsünü açın ve Ayarlar'ı seçin. Tema satırına
+   tıklayın. Yazıyı büyütmek için F2'yi kullanın.
+2. Duvar satırında `/ev/duvar.png` gibi bir resim yolu girin ve
+   Enter'a basın. Düz zemin için `-` yazın.
+3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
+   Klavye satırı Türkçe Q ile US arasında geçiş yapar.
+4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
+   değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
+5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
+   Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
+
+Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
+
+#### Masaüstünde oturum ve çöp kutusu
+
+1. Terminalde `cd /ev/ikinci` ile örnek dizine geçin. Dosyalar'ı açıp
+   başlığından taşıyın. KEMGU menüsünden Kapat'ı seçip masaüstünü
+   yeniden açın. Dosyalar'ın konumunu ve terminalde `pwd` çıktısını
+   kontrol edin.
+2. Dosyalar'da geçici bir dosyayı seçip Delete'e ve ardından E'ye basın.
+   F7 ile çöp kutusunu açıp dosyayı seçin ve F8 ile geri alın.
+3. Başka bir geçici dosyayı çöpe taşıyın. F7, ardından F9 ve E ile
+   çöpü boşaltın. Onay sırasında Esc işlemi iptal eder.
+
+Çöp kutusu `/ev/.cop` altında saklanır.
+
+#### Masaüstünde uygulama alıştırmaları
+
+- Metin tarayıcıda Ctrl+L ile HTTPS adresini girin ve bir bağlantıya
+  tıklayın. Geri'yi tıklayıp Alt+Sağ ile ileri gidin. Test imajında
+  örnek adres `https://dalga39.test/yon` olur.
+- Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
+  ile yakınlaştırın ve sağ okla sonraki resmi açın.
+- Görev yöneticisinde bir deneme sürecini seçin. Delete ve Esc ile
+  isteği iptal edin. Delete ve Enter ile sonlandırın. Son 60 saniyenin
+  CPU ve bellek değerleri grafikte kalır.
+- Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
+  içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
 
 #### Ekran görüntüsü
 
