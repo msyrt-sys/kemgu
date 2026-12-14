@@ -9,3 +9,7 @@ Bayt dizisi halinde QMP `pmemsave` okuması aynı 32 bit sınırındaki farklı 
 ## QEMU S3 uyanışında aygıt ve oturum durumu
 
 QEMU q35 uyanışta işlemciyi ve aygıtları sıfırlar. OVMF düşük bellekteki FACS uyanış vektörüne döner. KEMGU bu vektörden EFI açılışına geçer, GOP, NIC ve xHCI'yi yeniden kurar ve diske kaydedilen pencere yerleşimini yükler. Bellekte çalışan süreçler ve kaydedilmemiş belgeler geri gelmez. Bu yol QEMU TCG ile sınırlandırıldı. [QEMU 8.2.2 PC modeli](https://github.com/qemu/qemu/blob/v8.2.2/hw/i386/pc.c) [EDK II S3 uyanış aktarımı](https://github.com/tianocore/edk2/blob/master/UefiCpuPkg/Universal/Acpi/S3Resume2Pei/S3Resume.c)
+
+## USB çıkarma sayacı ve ses göstergesi
+
+Çıkarma sayacının 48. biti, masaüstünün aynı sözcüğe yazdığı ses düzeyinin ilk bitiyle çakışıyordu. Durum ve ses ayarı çiziciye ayrı değerler olarak veriliyor. Sınır kâhini sayaç 7 ile başlayan test çekirdeğine tek güvenli çıkarma uygular. Bu yolla taşıma olayı ses çizimini değiştirmeden 8'e ulaşır. Ardışık USB takma denemelerinde QMP aygıt eklemeyi kabul ettiği halde konuk bağlantı sayacı bazı denemelerde 2 veya 3'te kaldı. QMP kayıtları ve konuk günlükleri `build/dalga44/usb-ses-sayac.log` ve `usb-ses-port.log` altında.

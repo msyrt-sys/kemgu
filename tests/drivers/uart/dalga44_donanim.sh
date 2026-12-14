@@ -7,6 +7,17 @@ mkdir -p build/dalga44
 kip=${1:-rapor}
 kok=$(mktemp -d "build/dalga44/$kip.XXXXXX")
 printf 'Dalga 44 donanım raporu günlükleri %s\n' "$kok"
+if [[ "$kip" == usb ]]; then
+    python3 -B - "$kok/kem_os_x86_kabuk.kem" <<'PY'
+from pathlib import Path
+import sys
+
+kaynak = Path("test/ornekler/kem_os_x86_kabuk.kem").read_text(encoding="utf-8")
+sayac = "küresel değişken ks_masa_usb_kayip: tam64 = 0;"
+assert kaynak.count(sayac) == 1
+Path(sys.argv[1]).write_text(kaynak.replace(sayac, sayac.replace("0;", "7;")), encoding="utf-8")
+PY
+fi
 tur() (
     d=$1
     w="$kok/$d"
@@ -20,6 +31,11 @@ tur() (
     python3 tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "build/$d"
     if [[ "$kip" == usb ]]; then
         python3 tests/drivers/uart/dalga44_usb_qemu.py "$w" "$w/masaustu.elf"
+        yedek="$w/sinir"
+        UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$yedek" \
+            UEFI_DERLEYICI="build/$d" UEFI_KAYNAK="$kok/kem_os_x86_kabuk.kem" \
+            bash test/bm_x86_uefi_harness.sh
+        python3 tests/drivers/uart/dalga44_usb_qemu.py "$yedek" "$w/masaustu.elf" --sayac 7
         exit 0
     fi
     if [[ "$kip" == pci ]]; then
