@@ -42,3 +42,11 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev çubuğu kâhini iki derleyicide geçti. Yeni sözcük işlevi, modül içindeki renklendirme işlevinden farklı bir ada taşındı ve öz derleyici Düzenle ELF’ini üretti. [C45-001](codex45_bulgular.md#c45-001--öz-derleyicide-modüller-arası-aynı-ad-farklı-ariteye-bağlanıyor)
 
 İkinci Spark koşumu 21 dk 09 sn sürdü ve çıkış 0 verdi. Zaman raporunda 263 çalıştırılmış kapı, kapı tablosunda 264 başarılı sonuç var. Çekirdek önbelleği bütçe uyarısıyla başarıyla tamamlandı. Derleme belleği mevcut tavanlarda geçti. Geçici dizin sayısı 0 → 0. Ham raporlar `build/dalga45/ara5-tekrar.*` altında.
+
+## 6 — Uzun oturum belleği
+
+- Kopyalama ve Düzenle çizimlerinin geçici verileri çizimden sonra iade ediliyor. Dosya listeleri değiştirildiğinde önceki listenin bölgesi bırakılıyor. Uygulama yuvası yeniden açıldığında oturuma ait diziler ve metinler yeni bölgeye taşınıyor.
+- Terminalin girdi sırası ve alternatif ekranı yeniden kullanılıyor. CSI ve OSC ayrıştırıcıları sınırlı dizilerini tekrar kullanıyor. Kaydırma geçmişinin kapasitesi terminal açılışında ayrılıyor. Bu kapasite, ilk çıktı turlarındaki büyümenin bellek eğimine karışmasını önlüyor.
+- VT, fare ve yapıştırma, Dosyalar, Çöp, düzenleyici ve metin seçimi kapıları iki derleyicide geçti. Kısa karma yükün işlem başına kalıcı bölge tavanı 420 bayt. Uzun koşumda ilk 10 dakikadan sonraki doğrusal eğimin tavanı 50.000 bayt/saat.
+- Spark'ta dört saatlik C ve öz derleyici koşumu 21.04'te başladı. İki konuk ayrı `build/` imajlarından açıldı. Ham çıktı `build/dalga45/06-bellek-uzun.log`; canlı CSV'ler `build/dalga43/yuk-kemgu.BUIRmw.csv` ve `build/dalga43/yuk-codegen.Moitxa.csv`. Çekirdek ölçümleri [C45-002](codex45_bulgular.md#c45-002--alt-süreç-yükünde-çekirdeğin-canlı-yığını-büyüyor) kaydında.
+- 155 saniyelik kısa kapı C ile 133,1 ve öz derleyiciyle 149,7 bayt/olay ölçtü. Dosya çizimini kalıcı bölgeye döndüren mutasyon sırasıyla 2.615,9 ve 4.115,8 bayt/olay ölçtü ve iki derleyicide 420 bayt tavanına takıldı. Günlükler `build/dalga45/06-bellek-son-kisa.log` ve `build/dalga45/06-bellek-son-mutasyon.log`. Son yuva hata yolu düzeltmesinden sonra Dosyalar, VT ve lint yeniden geçti.

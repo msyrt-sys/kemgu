@@ -2056,3 +2056,12 @@ _dalga45-arayuz: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh arayuz
 
 test-drivers: dalga45-klavye dalga45-tekrar dalga45-secim dalga45-gri-yazi dalga45-arayuz
+
+.PHONY: dalga45-bellek dalga45-bellek-kisa
+dalga45-bellek:
+	+@DALGA43_MASA_SINIR=50000 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk
+
+dalga45-bellek-kisa:
+	+@DALGA43_OLAY_SINIR=420 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=155 DALGA43_ARALIK=25 DALGA43_DURAK=0.8
+
+test-drivers: dalga45-bellek-kisa

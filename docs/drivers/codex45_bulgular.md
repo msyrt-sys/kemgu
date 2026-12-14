@@ -27,3 +27,9 @@ işlev main() -> tam32 { değişken t: Tampon=Tampon {deger:41}; ver boya(&t); }
 ```
 
 `build/kemgu --llvm build/dalga45/c45001/main.kem` çıkış 0 ile IR üretti. `build/codegen --llvm build/dalga45/c45001/main.kem` çıkış 1 ile `T010 3 52` verdi. Genel işlev farklı ad aldığında iki derleyici de IR üretti ve iki program da 42 ile çıktı.
+
+## C45-002 — Alt süreç yükünde çekirdeğin canlı yığını büyüyor
+
+Dalga 43'ün dört saatlik yükünde çekirdek canlı yığını C ve öz derleyicide sırasıyla 1.571.559 ve 1.711.317 bayt/saat arttı. Dalga 45'in kısa yerel tekrarında QMP örnekleri çalışma sonunda yalnız masaüstü sürecini ve sabit boş fiziksel çerçeve sayısını gösterdi. Yığındaki canlı bayt sayısı ise SSH veya HTTPS istemcisi sonlandığında bazı turlarda 65.584 bayt arttı. Örneğin öz derleyicide 49,966–53,646 saniye arasında tek SSH turunda canlı çekirdek yığını 2.410.992'den 2.476.576 bayta çıktı, çekirdeğin kalıcı bölgesinin kullanımı 1.290.192 baytta kaldı.
+
+Ölçüm `kem_bump - __heap_start` farkından `kem_bos` serbest listesindeki blokları çıkarıyor. Artış `kem_heap` üzerinden görülebiliyor, ancak bu ölçüm tutulan bloğun çağrı yerini belirlemiyor. Disk ve ağ etkinliği, kendi QEMU imajları ve yerel SSH/HTTPS eşleri ile tekrarlandı. Kısa ayırıcı günlüğü `build/dalga45/06-ayir-vt.csv`. Dört saatlik koşum için `make -f tests/drivers/Makefile.drivers dalga45-bellek`.
