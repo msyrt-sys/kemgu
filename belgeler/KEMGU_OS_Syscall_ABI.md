@@ -88,6 +88,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 106 | masa_gop | 1 | Kip numarası | Sıfır desteklenen kiplerin bit maskesini döndürür. 1, 2 ve 3 sırasıyla 1024×768, 1280×800 ve 1920×1080 seçer. Değişiklik hemen uygulanırsa 0, açılışa bırakılırsa 1, hata varsa negatif değer döner. | x86_64 |
 | 107 | masa_kilit | 2 | Parola tamponu, bayt adedi | Grafik sahibinin kullanıcı kaydını doğrular. İki sıfır kayıt olup olmadığını sorgular. Parola en çok 128 bayttır. Başarı 0, kayıtsız kullanıcı -2, erişim veya parola hatası -13, deneme beklemesi -11. | x86_64 |
 | 108 | masa_ses | 2 | NUL sonlu WAV yolu veya 0, ses düzeyi | Grafik sahibi WAV çalmayı kuyruğa alır. Yol sıfırsa bildirim tonu istenir. Başarı 0, kuyruk dolu -11, erişim hatası -13, aygıt yok -19. | x86_64 |
+| 109 | masa_guc | 1 | Güç eylemi | Yönetici olan grafik sahibi eylem 1 ile oturumu kaydedip yeniden başlatır. Başarı 0, erişim hatası -13, bilinmeyen eylem -22. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
 içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü

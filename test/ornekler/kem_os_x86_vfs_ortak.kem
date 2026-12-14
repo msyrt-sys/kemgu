@@ -60,6 +60,7 @@ sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
 sabit KX_SIS_MASA_GOP: tam64 = 106;
 sabit KX_SIS_MASA_KILIT: tam64 = 107;
 sabit KX_SIS_MASA_SES: tam64 = 108;
+sabit KX_SIS_MASA_GUC: tam64 = 109;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -1517,6 +1518,15 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     ver r;
 }
 
+işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
+    eğer eylem!=1 { ver -22; }
+    güvensiz {
+        eğer b.disk.uid!=0 veya kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        ks_guc_yeniden=doğru; ks_masa_kapat=doğru;
+    }
+    ver 0;
+}
+
 işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
     eğer duzey<0 veya duzey>100 { ver -22; }
     güvensiz {
@@ -1616,6 +1626,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
     eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
     eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c); }
+    eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }

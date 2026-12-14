@@ -24,7 +24,7 @@ kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
 kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, SistemAyarlari };
-kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA };
+kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA, MENU_YENIDEN };
 
 sabit TERM_SUTUN: tam32 = 32;
 sabit TERM_SATIR: tam32 = 8;
@@ -149,7 +149,7 @@ yapı MasaIcerik {
     bildirim: Dizi<tam32>;
 }
 yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64;}
-yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; }
+yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
     taban: tam64;
     istek: tam64;
@@ -1057,6 +1057,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==512 { ver "Ağ bağlantısı kuruldu"; }
     eğer tur==1024 { ver "Ağ yok"; }
     eğer tur==2048 { ver "Kapatılıyor"; }
+    eğer tur==4096 { ver "Yeniden başlatma reddedildi"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -1551,13 +1552,20 @@ işlev masa_menu_kur(is: tam64,kurulu: mantıksal) -> MasaMenu {
             }
         }
     }
+    ver masa_menuden(sira,yanlış);
+}
+işlev masa_menuden(sira: Dizi<tam32>,guc: mantıksal) -> MasaMenu {
     değişken adlar: Dizi<metin> = [];
     için kimlik: sira {
         değişken ad: metin=menu_ad(kimlik);
         değişken bos: tam32=17-dizi_boyut(utf8_coz(ad));
         dizi_ekle(adlar,metin_birlestir(metin_birlestir(" ",ad),metin_kes("                 ",0,bos)));
     }
-    ver MasaMenu {sira:sira,adlar:adlar,acik:yanlış,secim:0};
+    ver MasaMenu {sira:sira,adlar:adlar,acik:yanlış,secim:0,guc:guc};
+}
+işlev masa_menu_sol(m: &PencereMasa,menu: &MasaMenu) -> tam32 {
+    eğer menu.guc { ver m.gen-160; }
+    ver 8;
 }
 işlev masa_menu_satir(m: &PencereMasa, menu: &MasaMenu) -> tam32 {
     ver (m.yuk+8)/16-dizi_boyut(menu.sira)-1;
@@ -1568,13 +1576,13 @@ işlev masa_menu_ciz(m: &PencereMasa, menu: &MasaMenu) -> mantıksal {
     için yazi: menu.adlar {
         değişken renk: tam32=PNC_BASLIK;
         eğer i==menu.secim { renk=PNC_ODAK; }
-        eğer sis_hucre(satir,1,yazi,pnc_tema_renk(TERM_ON,m.tema) olarak tam64,pnc_tema_renk(renk,m.tema) olarak tam64)!=0 { ver yanlış; }
+        eğer sis_hucre(satir,(masa_menu_sol(m,menu)/8) olarak tam64,yazi,pnc_tema_renk(TERM_ON,m.tema) olarak tam64,pnc_tema_renk(renk,m.tema) olarak tam64)!=0 { ver yanlış; }
         satir=satir+1; i=i+1;
     }
     ver doğru;
 }
 işlev masa_menu_sil(h: &değişken MasaHasar, m: &PencereMasa, menu: &MasaMenu) {
-    masa_hasar_ekle(h,m,masa_dikdortgen(8,16*masa_menu_satir(m,menu),144,16*dizi_boyut(menu.sira)));
+    masa_hasar_ekle(h,m,masa_dikdortgen(masa_menu_sol(m,menu),16*masa_menu_satir(m,menu),144,16*dizi_boyut(menu.sira)));
 }
 yapı MasaKisayol {
     tuslar: Dizi<tam32>; acik: mantıksal; sec: tam32; duzen: mantıksal; ileti: metin;
@@ -3808,6 +3816,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken gecmis_bildirim: MasaBildirimGecmis=MasaBildirimGecmis {ogeler:[],yaz:0,ust:0,acik:yanlış};
     değişken giris_son: tam64=0;
     değişken once_sol: mantıksal=yanlış;
+    değişken ana_secim: tam32=0;
     değişken once_ses_tuslar: tam64=0;
     değişken super: tam32=0;
     değişken once_orta: mantıksal=yanlış;
@@ -3828,11 +3837,15 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken gecis: Dizi<tam32> = [];
     değişken gecis_adim: tam32=0;
     değişken kisayol: MasaKisayol=masa_kisayol_oku(is,oturum);
-    değişken menu: MasaMenu=MasaMenu {sira:[],adlar:[],acik:yanlış,secim:0};
+    değişken menu: MasaMenu=MasaMenu {sira:[],adlar:[],acik:yanlış,secim:0,guc:yanlış};
+    değişken ana_menu: MasaMenu=menu;
+    değişken guc_menu: MasaMenu=menu;
     değişken simge_y: tam32=-1;
     değişken simge_tik: tam64=0;
     eğer oturum {
-        menu=masa_menu_kur(is,erisim.kurulu);
+        ana_menu=masa_menu_kur(is,erisim.kurulu);
+        guc_menu=masa_menuden([MENU_YENIDEN],doğru);
+        menu=ana_menu;
     }
     iken doğru {
         değişken ms: tam64=500;
@@ -4051,6 +4064,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değilse { bildirimler=bildirimler|16; }
             } değilse eğer ham_kod==59 ve (ham_mod&4)!=0 {
                 menu_tusu=doğru;
+                eğer menu.guc {
+                    eğer menu.acik { masa_menu_sil(&değişken h,&m,&menu); }
+                    menu=ana_menu; menu.secim=ana_secim;
+                }
                 menu.acik=değil menu.acik;
                 eğer değil menu.acik { masa_menu_sil(&değişken h,&m,&menu); }
             } değilse eğer menu.acik {
@@ -4091,12 +4108,24 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken my: tam32=sis_alan(olay,4) olarak tam32;
             eğer mx>=8 ve mx<72 ve my>=m.yuk+4 ve my<m.yuk+MASA_CUBUK_YUK {
                 menu_fare=doğru;
+                eğer menu.guc {
+                    eğer menu.acik { masa_menu_sil(&değişken h,&m,&menu); }
+                    menu=ana_menu; menu.secim=ana_secim;
+                }
                 menu.acik=değil menu.acik;
                 eğer değil menu.acik { masa_menu_sil(&değişken h,&m,&menu); }
+            } değilse eğer mx>=m.gen-105 ve mx<m.gen-91 ve my>=m.yuk+4 ve my<m.yuk+MASA_CUBUK_YUK {
+                değişken ac: mantıksal=değil menu.guc veya değil menu.acik;
+                eğer menu.acik { masa_menu_sil(&değişken h,&m,&menu); }
+                eğer değil menu.guc { ana_secim=menu.secim; }
+                menu=guc_menu;
+                menu.acik=ac;
+                menu_fare=doğru;
             } değilse eğer menu.acik {
                 değişken y0: tam32=16*masa_menu_satir(&m,&menu);
+                değişken x0: tam32=masa_menu_sol(&m,&menu);
                 değişken n: tam32=dizi_boyut(menu.sira);
-                eğer mx>=8 ve mx<152 ve my>=y0 ve my<y0+n*16 {
+                eğer mx>=x0 ve mx<x0+144 ve my>=y0 ve my<y0+n*16 {
                     eylem=dizi_al(menu.sira,(my-y0)/16);
                     menu_fare=doğru;
                 }
@@ -4123,6 +4152,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
         }
         eğer eylem==MENU_KAPAT { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+        eğer eylem==MENU_YENIDEN {
+            eğer sis_masa_guc(1)==0 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+            bildirimler=bildirimler|4096;
+            eylem=0;
+        }
         eğer eylem!=0 {
             masa_hasar_izle(&değişken h,&m);
             değişken acik: tam32=-1;

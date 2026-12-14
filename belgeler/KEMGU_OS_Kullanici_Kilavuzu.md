@@ -85,6 +85,11 @@ ACPI güç düğmesine bir kez basıldığında masaüstü **Kapatılıyor** ile
 gösterir. KEMGU pencere yerleşimini ve oturumu kaydedip diskleri eşitler.
 Sonraki açılışta masaüstü son yerleşimi geri yükler.
 
+Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
+oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
+kullanılamazsa uygun donanımda 0xCF9 veya 8042 yolu denenir.
+
+
 ## Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,

@@ -47,3 +47,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn 
 - FADT'deki sabit güç düğmesi SCI yoluna bağlanır. Kesme PM1_STS bitini temizler ve olayı kabuğa aktarır. Masaüstü “Kapatılıyor” iletisini çizip yerleşimi kaydeder. Çekirdek temiz S5 öncesi oturum ve dosya sistemi kayıtlarını eşitler. [QEMU örneği](dalga44_ekranlar/07_kapatma.png)
 - `dalga44-guc` iki derleyicide geçti. QMP bir SCI sayımı, `POWERDOWN` ve konuk `SHUTDOWN` olaylarını doğruladı. FAT temiz bayrağı ve `/ev/ikinci` ile taşınmış Dosyalar penceresi yeniden açılışta görüldü.
 - `PWRBTN_EN` bitini kapatan mutasyon her iki derleyicide ELF üretti. Masaüstü çalışmaya devam etti, kapatma pikselleri gelmedi ve kapı kırmızı oldu. Lint geçti. Günlükler `build/dalga44/guc-uc.log` ve `guc-mut-*.log`.
+
+## 8 — Masaüstünden yeniden başlatma
+
+- Görev çubuğundaki güç menüsü oturum kaydı ve disk eşitlemesini mevcut yeniden başlatma yoluna bağlar. [QEMU örneği](dalga44_ekranlar/08_yeniden_baslat.png)
+- `dalga44-yeniden` iki derleyicide FADT ve FADT yazmacı devre dışı bırakıldığında CF9 ile konuk `RESET` ve ikinci kabuğu doğruladı. Mevcut 8042 yolu korunuyor. ABI 74 x86_64 ve 25 ARM64 çağrısıyla geçti.
+- Menüde yanlış güç eylemini gönderen mutasyon iki derleyicide de derlendi ve ikinci kabuğu bekleyen kapı mutasyonu yakaladı. Lint geçti. Günlükler `build/dalga44/yeniden-son2.log` ve `yeniden-mut-*.log`.
