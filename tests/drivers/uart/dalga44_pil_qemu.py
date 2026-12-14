@@ -47,13 +47,14 @@ def deney(w, elf, var):
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, ser):
         c = SurecConsole(w, q, p, ser)
         uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, 1112, 784, "TR-Q", arka=0x223249)
 
         def pil_goruntusu():
             gen, yuk, b = screendump(q.f, w / "ornek.ppm", q.response)
             assert (gen, yuk) == (1280, 800)
             for sat in range(11):
                 for sut in range(13):
-                    x, y = gen - 146 + sut, yuk - 17 + sat
+                    x, y = gen - 120 + sut, yuk - 17 + sat
                     renk = "223249"
                     if var and ((sut < 12 and (sat in (0, 10) or sut in (0, 11)))
                                 or (sut == 12 and 3 <= sat <= 7)):

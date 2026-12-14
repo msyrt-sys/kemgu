@@ -1730,12 +1730,14 @@ işlev masa_pil_satiri(taban: tam64,y: tam32,durum: tam64,ofset: tam32) {
     eğer (pil&256)!=0 { renk=0x68ce96; }
     eğer (pil&512)!=0 { renk=0xc58483; }
     değişken dolu: tam32=((pil>>1)&127)/10;
+    // Pil, klavye etiketinden sonra ağ ve güç göstergelerinin arasına sığar.
+    değişken bas: tam32=ofset+520;
     iken x<12 {
-        eğer x==0 veya x==11 veya y==7 veya y==17 { masa_piksel(taban,ofset+494+x,kenar); }
-        değilse eğer x<=dolu { masa_piksel(taban,ofset+494+x,renk); }
+        eğer x==0 veya x==11 veya y==7 veya y==17 { masa_piksel(taban,bas+x,kenar); }
+        değilse eğer x<=dolu { masa_piksel(taban,bas+x,renk); }
         x=x+1;
     }
-    eğer 10<=y ve y<=14 { masa_piksel(taban,ofset+506,kenar); }
+    eğer 10<=y ve y<=14 { masa_piksel(taban,bas+12,kenar); }
 }
 işlev masa_sanal_satiri(m: &PencereMasa,taban: tam64,y: tam32) {
     eğer değil m.duvar veya y<=m.yuk veya y>=m.yuk+4 { ver; }

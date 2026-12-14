@@ -165,3 +165,8 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerin
 - x86 Ayarlar penceresinde F11 otomatik temayı açar veya kapatır. Yerel saat 07:00 dahil ve 19:00 hariç açık tema kullanılır. Diğer saatlerde koyu tema uygulanır. RTC okunamadığında veya özellik kapatıldığında elle seçili tema kullanılır. [QEMU ekranı](dalga45_ekranlar/ek04_otomatik_tema.png)
 - C ve öz derleyicide QMP, UTC+03:00 ayarıyla yerel 07:00'de açık uygulama ve görev çubuğu piksellerine canlı geçişi, 19:00'da koyu açılışı, F11 ile değişiklikleri ve yeniden açılışta elle seçili temanın korunmasını doğruladı. FAT incelemesi otomatik kip ayarını ve elle seçilen temanın ayrı kaydını doğruladı. Birim kapısı yinelenen ve geçersiz tema ayarlarını reddetti.
 - Sabah sınırını 08:00'e alan mutasyon iki derleyicide ELF üretti ve açık tema piksel kapısına takıldı. Dalga 43 ayarlar kapısı ve lint geçti. Günlükler `build/dalga45/ek04-*.log`.
+
+## Son sürücü takımı düzeltmeleri
+
+- İlk teslim koşumunda Dalga 42 kılavuzunun başlığı yeni kısayol satırları yüzünden ekran dışına kaydı. Kâhin artık tüm görünür kabuğu aynı Markdown çıktısından üretilen piksel modeliyle karşılaştırıyor. Eski seri çıktı denetimi korunuyor. İki derleyicide düzeltilen kapı geçti.
+- Dalga 44 pil kâhini, yeni klavye etiketinin pil gövdesini örttüğünü gösterdi. Pil ağ ve güç göstergelerinin arasına taşındı. QMP, TR-Q etiketiyle birlikte %65 şarj piksellerini ve pil olmayan konukta boş alanı iki derleyicide doğruladı. Türkçe Q/F ayar ve yeniden açılış kapısı da tekrar geçti. Günlükler `build/dalga45/son-kilavuz-tekrar.log` ve `build/dalga45/son-pil-tekrar.log`.
