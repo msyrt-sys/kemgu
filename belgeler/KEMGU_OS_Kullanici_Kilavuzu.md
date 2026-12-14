@@ -1876,6 +1876,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
+| Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
@@ -3128,7 +3129,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+V son 20 pano kaydını gösterir. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

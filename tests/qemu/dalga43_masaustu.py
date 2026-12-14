@@ -1505,6 +1505,81 @@ def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 PNG OK tam ekran, pencere, alan, boş seçim ve galeride açma', flush=True)
 
 
+def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def pano_ac(c):
+        tus_vur(c, 'v', 'meta_l')
+        uygulama_hucre(c, 32, 32, 'Pano geçmişi', arka=0x384c65)
+
+    def surukle(c, x, y, hedef):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        git(c, x + 1, y)
+        git(c, hedef, y)
+        dugme_bekle(c, False)
+        git(c, 1180, 640)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        pano_ac(c)
+        uygulama_hucre(c, 32, 48, 'Pano boş', arka=0x384c65)
+        tus_vur(c, 'ret')
+
+        c.input('echo Pano')
+        uygulama_hucre(c, 72, 108, 'Pano')
+        surukle(c, 74, 116, 98)
+        uygulama_hucre(c, 72, 108, 'Pano', on=0x17283b, arka=0xe6eef5)
+        tus_vur(c, 'c', 'ctrl')
+        tus_vur(c, 'f1', 'alt')
+        for _ in range(2):
+            tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+        surukle(c, 130, 83, 450)
+        tus_vur(c, 'v', 'ctrl')
+        uygulama_hucre(c, 408, 100, 'Pano')
+
+        for i in range(1, 21):
+            tus_vur(c, 'home')
+            tus_vur(c, 'end', 'shift')
+            tus_vur(c, 'backspace')
+            if i == 1:
+                tus_vur(c, 'dot')
+                yaz(c, 'ev 01')
+                uygulama_hucre(c, 408, 100, 'çev 01')
+            else:
+                yaz(c, f'pano {i:02d}')
+            tus_vur(c, 'home', 'shift')
+            tus_vur(c, 'c', 'ctrl')
+        tus_vur(c, 'end')
+        tus_vur(c, 'c', 'ctrl')
+        pano_ac(c)
+        uygulama_hucre(c, 32, 48, 'pano 20', arka=0x326fb2)
+        tus_vur(c, 'down')
+        uygulama_hucre(c, 32, 64, 'pano 19', arka=0x326fb2)
+        tus_vur(c, 'esc')
+
+        tikla(c, 90, 73)
+        tus_vur(c, 'v', 'ctrl')
+        uygulama_hucre(c, 72, 124, '> pano 20')
+        tus_vur(c, 'c', 'ctrl')
+        pano_ac(c)
+        for _ in range(20):
+            tus_vur(c, 'down')
+        _, yol = uygulama_hucre(c, 32, 128, 'çev 01', arka=0x326fb2)
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'ret')
+        tus_vur(c, 'v', 'ctrl')
+        uygulama_hucre(c, 72, 140, '> çev 01', satirlar=2)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print('DALGA45 PANO OK boş, iptal, son 20 metin, Türkçe ve iki yönlü aktarım', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1512,7 +1587,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma', 'pano-gecmis'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1527,7 +1602,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos, 'pano-gecmis': pano_gecmis_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

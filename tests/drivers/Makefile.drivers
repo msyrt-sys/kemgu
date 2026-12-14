@@ -2122,3 +2122,11 @@ _dalga45-goruntu-alma: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh goruntu-alma
 
 test-drivers: dalga45-goruntu-alma
+
+.PHONY: dalga45-pano-gecmis _dalga45-pano-gecmis
+dalga45-pano-gecmis:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-pano-gecmis
+_dalga45-pano-gecmis: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh pano-gecmis
+
+test-drivers: dalga45-pano-gecmis

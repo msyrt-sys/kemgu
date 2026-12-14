@@ -96,4 +96,10 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 
 - PrtSc tam ekranı, Alt+PrtSc etkin pencereyi ve Shift+PrtSc fareyle çizilen alanı yakalar. Kurulu masaüstü numaralı PNG dosyalarını `/ev/Resimler` altında saklar. Galeri büyük ekran PNG'lerinin satırlarını doğrulayarak küçük bir önizleme üretir. [QEMU ekranı](dalga45_ekranlar/13_ekran_goruntusu.png)
 - QMP iki derleyicide tam ekranın 1280×800, pencerenin 272×160 ve seçili alanın 220×111 piksellerini PNG'den çözerek fiziksel ekranla karşılaştırdı. Hareketsiz tıklama dördüncü dosya oluşturmadı. Galerideki küçük resim, tam ekranın Python'da örneklenen pikselleriyle eşleşti.
-- Etkin pencereyi 16 piksel daraltan mutasyon iki derleyicide ELF üretti ve PNG boyutu kâhinine takıldı. Eski PNG/JPEG galerisi ve lint geçti. Günlükler `build/dalga45/13-*.log`.
+- Etkin pencereyi 16 piksel daraltan mutasyon iki derleyicide ELF üretti ve PNG boyutu kâhinine takıldı. Eski tam ekran kaydı, PNG/JPEG galerisi ve lint geçti. Günlükler `build/dalga45/13-*.log`.
+
+## 14 — Pano geçmişi
+
+- Super+V, oturumda açıkça kopyalanan son 20 metni en yeniden en eskiye gösterir. Oklarla seçim yapılır. Enter seçilen metni Ctrl+V için panoya alır, Esc önceki panoyu korur. Seçimsiz Ctrl+C ve orta düğmenin birincil seçimi kayıt eklemez. [QEMU ekranı](dalga45_ekranlar/14_pano_gecmisi.png)
+- C ve öz derleyicide boş geçmiş, Terminal → Düzenle aktarımı, yinelenen seçimsiz Ctrl+C, 21 kopya sonrası en eski kaydın atılması, Esc ile iptal ve Türkçe metnin Düzenle → Terminal aktarımı doğrulandı. Eski pano kapısı, Super+Ok döşeme kapısı ve lint geçti.
+- Geçmiş kapasitesini 19'a indiren mutasyon iki derleyicide ELF üretti ve 20. kayıtta `çev 01` bekleyen piksel kapısına takıldı. Günlükler `build/dalga45/14-*.log`.
