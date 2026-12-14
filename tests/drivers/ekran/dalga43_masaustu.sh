@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 source test/calisma_dizini.sh
-export PYTHONPATH=tests/qemu:tests/drivers/disk:tools
+export PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools
 export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:?Dalga 43 masaüstü senaryosu gerekli}
 
@@ -12,6 +12,11 @@ tur() (
     calisma_izle "$w"
     ornek=$(mktemp "build/dalga43/$senaryo-${derleyici##*/}.XXXXXX.ppm")
     printf 'Ekran örneği %s\n' "$ornek"
+    if [[ "$senaryo" == tarayici ]]; then
+        python3 tests/qemu/dalga43_tarayici.py "$w" "$derleyici" --ornek "$ornek" \
+            --kaynak "${DALGA43_KAYNAK:-test/kullanici/masaustu.kem}"
+        return
+    fi
     python3 tests/qemu/dalga43_masaustu.py "$w" "$derleyici" --ornek "$ornek" --senaryo "$senaryo" \
         --kaynak "${DALGA43_KAYNAK:-test/kullanici/masaustu.kem}"
 )

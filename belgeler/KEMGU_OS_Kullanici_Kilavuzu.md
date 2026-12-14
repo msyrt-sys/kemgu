@@ -1907,7 +1907,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Hesap makinesi ve Sistem izleyici
@@ -1916,6 +1916,15 @@ KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp
 Enter'a basın. Dört temel işlem ile parantez kullanılabilir.
 Sistem izleyici güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
 süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir.
+
+#### Metin tarayıcı
+
+Kurulu masaüstünde KEMGU menüsünden Metin tarayıcıyı açın. Ctrl+L
+adres çubuğunu seçer. HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
+satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
+Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
+kaydırır. Tarayıcı 64 KiB'a kadar belge gösterir. Doğrulanamayan
+sertifikanın sayfası yerine sarı bir uyarı çıkar.
 
 #### Ekran görüntüsü
 

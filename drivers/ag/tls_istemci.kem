@@ -630,6 +630,10 @@ işlev ktls_hata(s: &değişken KtlsOturum,e: metin) -> tam64 {
     ver -74;
 }
 
+genel işlev ktls_sertifika_hatasi(s: &KtlsOturum) -> mantıksal {
+    ver s.uyari==42;
+}
+
 genel işlev ktls_kapat(s: &değişken KtlsOturum) {
     eğer s.tamamlandi ve s.fd>=0 {
         değişken b: Dizi<dtam8> = [1,0];

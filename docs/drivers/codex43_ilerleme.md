@@ -101,3 +101,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 19 sn 
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` ilk koşumda 22 dk 13 sn sürdü ve çıkış 2 verdi. Beş kapı 105 ve 106 numaralı x86_64 çağrılarının ABI tablosunu, belge kapısı yeni kılavuz sözcüklerinin kök araması beklentisini doğrulayamadı. Çağrılar kullanıcı ABI dosyasına ve tablosuna eklendi, bağımsız kılavuz kâhini güncellendi. ABI denetimi 70 x86_64 ve 25 ARM64 sarmalayıcısını doğruladı. Ana dalın D-954 değişikliği mevcut dala birleştirildi. İlk koşumun saklanan tanıları `build/dalga43/ara10-ilk-tani/` altında.
 
 Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çıkış 0 verdi. Derleme mevcut bellek tavanlarıyla tamamlandı. Üst düzey geçici dizin sayısı 0 → 0. Bazı kapılar geçmiş sürelerine göre uyarı üretti ve başarıyla tamamlandı. Ham kayıtlar `build/dalga43/ara10.*` ve `build/dalga43/ara10-tekrar*` altında.
+
+## 11 — Metin tarayıcı
+
+- Metin tarayıcı HTTPS adresini ayrı bir kullanıcı sürecinde açıyor. Süreç, doğrulanmış son adresi ve en fazla 64 KiB belgeyi boruyla masaüstüne aktarır. Göreli bağlantılar yönlendirme sonrasındaki adrese göre çözülür. Geri ve İleri 16 adreslik oturum geçmişini kullanır. [QEMU örneği](dalga43_ekranlar/11_tarayici.png)
+- `dalga43-tarayici` C ve öz derleyicide geçti. Her ağ isteği kısıtlı QEMU ağı üzerinden 127.0.0.1 sunucusuna ulaştı. Kâhin HTML metnini, bağlantı rengini ve tıklamasını, yönlendirme ve gzip yanıtını, geçmişi, hatalı sertifika uyarısını, HTTP adresinin reddini ve boyut sınırını doğruladı. İki derleyicinin 1280×776 çalışma alanı piksel düzeyinde aynı çıktı.
+- Geçmiş konumunu sabitleyen mutasyon iki derleyicide ELF üretti. Geri tıklamasından sonra kâhin bağlantı satırını bulamadı. Dalga 42 HTTPS bildirim regresyonu iki derleyicide geçti. Kılavuz, grafik yardım ve lint güncellendi. Günlükler `build/dalga43/tarayici-son*.log` ve `tarayici-mut.log` altında.

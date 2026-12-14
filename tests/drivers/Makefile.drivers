@@ -1728,3 +1728,10 @@ dalga43-gop:
 
 _dalga43-gop: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh gop
+
+.PHONY: dalga43-tarayici _dalga43-tarayici
+dalga43-tarayici:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-tarayici
+
+_dalga43-tarayici: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh tarayici
