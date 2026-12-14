@@ -1552,9 +1552,10 @@ fark -r sol sag > /diskler/usb0p2/agac.txt
 
 ### Çalma ve ekran
 
-AC97 bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
+AC97 veya Intel HDA bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
 `cal`, FAT32 veya ext2'den en fazla 2 MiB, 8 veya 16 bit mono veya
-stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir.
+stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA şu anda 48 kHz
+dosyaları çalar. AC97 değişken örnekleme hızlarını da destekler.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ses_kahin.py -->
 ```text
@@ -3085,7 +3086,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
+| `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97 veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |

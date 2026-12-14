@@ -1842,3 +1842,12 @@ dalga44-hda:
 
 _dalga44-hda: $(X86_KAHIN_ON)
 	@bash tests/drivers/ses/dalga44_hda.sh
+
+.PHONY: dalga44-pcm _dalga44-pcm
+test-drivers: dalga44-pcm
+
+dalga44-pcm:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-pcm
+
+_dalga44-pcm: $(X86_KAHIN_ON)
+	@bash tests/drivers/ses/dalga44_hda.sh pcm
