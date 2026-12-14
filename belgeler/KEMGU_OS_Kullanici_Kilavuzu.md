@@ -99,7 +99,10 @@ durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
-kipini ve varsa SMBIOS bilgilerini gösterir. Seri konsoldan da çalışır.
+kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
+Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
+Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
+açabilirsiniz. Seri konsoldan aynı donanım bilgileri okunabilir.
 
 <!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
 ```text
@@ -3065,7 +3068,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
 | `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |

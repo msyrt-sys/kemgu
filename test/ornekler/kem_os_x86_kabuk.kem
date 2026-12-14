@@ -5331,7 +5331,8 @@ işlev kd_pci_rapor_ayrinti(satirlar: Dizi<metin>) {
         }
         s=kd_tamsayi(kd_tamsayi(kd_tamsayi(metin_birlestir(s," IRQ/MSI/MSI-X"),irq),(msi&1) olarak tam64),(msi>>1) olarak tam64);
         değişken ad: metin=pci_donanim_adi(kim,sinif);
-        eğer metin_uzunluk(ad)>0 { s=metin_birlestir(metin_birlestir(s," "),ad); }
+        eğer metin_uzunluk(ad)==0 { ad="sürücü yok"; }
+        s=metin_birlestir(metin_birlestir(s," "),ad);
         dizi_ekle(satirlar,s);
     }
     güvensiz {
@@ -5386,10 +5387,13 @@ işlev kd_cpu_kimlik() -> metin {
     değişken s: metin=kd_tamsayi(kd_tamsayi("CPUID aile model çekirdek",aile),model);
     güvensiz { ver kd_tamsayi(s,smp_cevrimici olarak tam64); }
 }
-işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>) {
+işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>,canli: mantıksal) {
     kd_pci_rapor_ayrinti(satirlar);
-    hda_rapor(satirlar);
-    eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
+    // Grafik çağrısı ses denetleyicisini sıfırlamadan ve PHY komutu vermeden raporlar.
+    eğer canli {
+        hda_rapor(satirlar);
+        eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
+    }
     dizi_ekle(satirlar,kd_cpu_kimlik());
     eğer uefi_mi() { kd_firmware_rapor(satirlar); }
     için a: x.aygitlar { eğer a.yuva!=0 {
@@ -5420,6 +5424,16 @@ işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,in
             değişken ofs: tam64 = 0; değişken sayfa: tam64 = 0;
             iken ofs < n { eğer kem_mmio_oku32(harita+ofs) == 7 { sayfa=sayfa+kem_mmio_oku64(harita+ofs+24); } ofs=ofs+adim; }
             dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("BELLEK bolge sayfa",n/adim),sayfa));
+            eğer ayrinti {
+                ofs=0;
+                iken ofs<n {
+                    değişken tanim: tam64=harita+ofs;
+                    değişken kayit: metin=kd_tamsayi("BELLEK_BOLGE",kem_mmio_oku32(tanim));
+                    kayit=metin_birlestir(metin_birlestir(kayit," 0x"),kd_hex_n(kem_mmio_oku64(tanim+8),16));
+                    dizi_ekle(satirlar,kd_tamsayi(kayit,kem_mmio_oku64(tanim+24)));
+                    ofs=ofs+adim;
+                }
+            }
             değişken g: metin = kd_tamsayi("GOP",dizi_al(b.alan,5));
             g=kd_tamsayi(g,dizi_al(b.alan,6));g=kd_tamsayi(g,dizi_al(b.alan,7));dizi_ekle(satirlar,kd_tamsayi(g,dizi_al(b.alan,8)));
             eşleş uefi_tablo_raporu(b,satirlar,yanlış,ayrinti) { hata(e) => { dizi_ekle(satirlar,metin_birlestir("ACPI HATA ",e)); } tamam(v) => {} }
@@ -5470,14 +5484,41 @@ işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam3
     eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(k) => { eşleş kd_mutasyon(d,k,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { ver kd_sync(d); } } } }
     } } } }
 }
-işlev kd_donanim_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_donanim_tam(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,canli: mantıksal) -> sonuç<Dizi<metin>,metin> {
     eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
-        kd_donanim_ayrinti(x,satirlar);
+        kd_donanim_ayrinti(x,satirlar,canli);
+        güvensiz {
+            eğer kap_hpet_fs>0 {
+                dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("SAAT HPET fs cevrim_ms",kap_hpet_fs),kap_tsc_ms));
+            } değilse eğer kap_tsc_ms>0 {
+                dizi_ekle(satirlar,kd_tamsayi("SAAT PIT cevrim_ms",kap_tsc_ms));
+            }
+        }
         değişken kaynak: tam32=rastgele_x86_kaynak();
         dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("RASTGELE CPUID rdrand rdseed",(kaynak&RASTGELE_RDRAND) olarak tam64),
             ((kaynak&RASTGELE_RDSEED)/2) olarak tam64));
+        ver tamam(satirlar);
+    } }
+}
+
+işlev kd_donanim_rapor_yaz(d: &değişken KabukDisk,satirlar: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    eşleş kd_yol(d,"/ev/donanim.txt") { hata(e)=>{ver hata(e);} tamam(k)=>{
+        eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eşleş kd_kayit_yaz(d,k,b) { hata(e)=>{ver hata(e);} tamam(ok)=>{ver kd_sync(d);} }
+        } }
+    } }
+}
+
+işlev kd_donanim_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş kd_donanim_tam(d,x,indeks,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
         için s: satirlar { ekran_cift_yaz(s); }
-        eğer değil usb { ver tamam(doğru); }
+        eğer değil usb {
+            eşleş kd_donanim_rapor_yaz(d,satirlar) {
+                hata(e)=>{ekran_cift_yaz(metin_birlestir("UYARI /ev/donanim.txt ",e));}
+                tamam(ok)=>{}
+            }
+            ver tamam(doğru);
+        }
         için k: d.baglar {
             değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
             eğer k.yazilabilir ve değil k.kayit.bolum.esp ve kd_hub_bagli(d,k.indeks) {

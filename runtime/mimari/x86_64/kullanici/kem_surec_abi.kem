@@ -14,6 +14,8 @@
 
 çıplak işlev sis_masa_guc(eylem: tam64) -> tam64 { ver sis_cagir(109,eylem,0,0); }
 
+çıplak işlev sis_masa_donanim(p: tam64,n: tam64) -> tam64 { ver sis_cagir(110,p,n,0); }
+
 çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
     isleyici(kod);
     sis_sinyal_don();

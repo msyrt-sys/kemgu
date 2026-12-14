@@ -39,7 +39,7 @@ def deney(w, elf, negatif):
             assert b"ACPI_S3 " not in ser.read_bytes()
             assert not c.sayi("guc_s3_vektor")
             tikla(c, 1180, 788)
-            uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=0x326fb2)
+            uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=0x384c65)
             print("DALGA44 S3 yok: güç menüsü yeniden başlatmayı gösteriyor")
             return
         assert b"ACPI_S3 " in ser.read_bytes()
@@ -62,6 +62,7 @@ def deney(w, elf, negatif):
         pad = c.sayi("guc_s3_facs")
         vektor = c.sayi("guc_s3_vektor")
         assert 0 < vektor < 1048576
+        tus_vur(c, "down")
         tus_vur(c, "down")
         q.call("send-key", {"keys": [{"type": "qcode", "data": "ret"}], "hold-time": 12})
         bekle("QMP ACPI S3", lambda: q.call("query-status")["status"],

@@ -27,6 +27,7 @@ def deney(w, elf, ornek, reset):
         c = acilis_konsolu(w, q, p, ser)
         baslat(c)
         tikla(c, 1180, 788)
+        tus_vur(c, "down")
         _, ekran = uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=0x326fb2)
         ornek.write_bytes(ekran.read_bytes())
         once = ser.stat().st_size
