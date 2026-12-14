@@ -463,8 +463,12 @@ işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: 
             değişken sy: tam32=y*r.yuk/m.yuk;
             değişken s: tam32=x;
             iken s<uc {
-                doldur(taban,s,s+1,tarama_piksel(r,s*r.gen/m.gen,sy));
-                s=s+1;
+                // En yakın komşu ölçeklemesinde aynı kaynak pikseli bütün aralığa yaz.
+                değişken sx: tam32=s*r.gen/m.gen;
+                değişken son: tam32=((sx+1)*m.gen+r.gen-1)/r.gen;
+                eğer son>uc { son=uc; }
+                doldur(taban,s,son,tarama_piksel(r,sx,sy));
+                s=son;
             }
         }
         hiç=>{

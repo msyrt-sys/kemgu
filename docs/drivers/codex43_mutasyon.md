@@ -19,3 +19,4 @@ Her satır, değiştirilmiş kaynakla çalışan kapıyı ve beklenen başarıs�
 | 13 | `dalga43-gorev` | CPU grafiğinde bellek serisini çiz | (355, 352) pikselinde CPU rengi eksik | `gorev-mut2.log` |
 | 14 | `dalga43-arama` | İçerik eşlemesini her blokta sıfırla | Okuma sınırındaki tek sonuç kaybolur | `arama-mut.log` |
 | 15 | `dalga43-envanter` | 14. bölümün satırını kaldır | Sıralı bölüm denetimi eksik kaydı bildirir | `envanter-mut.log` |
+| 16 | `dalga43-arm` | RAMFB oturum okuyucusundan CRC32 karşılaştırmasını kaldır | Bozuk kayıtta güvenli terminalin (72, 92) pikseli görünmez | `arm-mut-guncel.log` |

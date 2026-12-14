@@ -1947,6 +1947,26 @@ dizini `/ev` olur. Sonuca tıklayın veya oklarla seçip Enter'a basın.
 Arama alt dizinleri tarar. Sonuç, dosya boyutu veya tarama sınırına
 varırsa durum satırında belirtilir.
 
+#### ARM64 RAMFB masaüstü
+
+`baslat masaustu ayarlar` RAMFB üzerinde Ayarlar'ı açar. Virtio tablet
+ile satıra tıklayın veya virtio klavyede ok ve Enter tuşlarını kullanın.
+F1 Ayarlar'ı, F2 Dosyalar'ı açar. Ctrl+N bir terminal alanı açar ve
+Ctrl+L odaktaki terminalin dizinini değiştirir. Ayarlar ve Dosyalar
+görev çubuğundaki düğmelerden de açılır.
+
+Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/US klavyeyi, saat
+dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
+1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
+alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
+ayarları `/ayarlar` altında saklanır.
+
+Dosyalar `/ev` dizininde açılır. Enter dizine girer, Geri tuşu üst dizine
+döner. Delete ve Enter seçilen öğeyi çöpe taşır. F7 çöp kutusunu
+gösterir, F8 geri alır, F9 ve Enter çöpü boşaltır. Esc çıkarken
+oturum kaydedilir. Sonraki `baslat masaustu oturum` komutunda açık
+uygulamaların yerleşimi ve terminal dizinleri geri gelir.
+
 #### Ekran görüntüsü
 
 PrintScreen, ekranda görünen kareyi PNG olarak yazılabilir `/ev`
@@ -2922,7 +2942,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

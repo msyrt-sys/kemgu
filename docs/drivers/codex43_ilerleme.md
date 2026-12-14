@@ -136,3 +136,9 @@ Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çı
 ## Ara tam takım 15
 
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn sürdü. Zaman raporunda 262 kapı ve çıkış 0. Üst düzey geçici dizin sayısı 0 → 0. Derleme belleği mevcut tavanlarla geçti. Kılavuz, çekirdek önbelleği ve üç şemsiye kapı süre bütçesi uyarısı üretti ve başarıyla tamamlandı. Ham günlük, kapı ve zaman kayıtları `build/dalga43/ara15*` altında.
+
+## 16 — ARM64 RAMFB paritesi
+
+- Çizim ortak kırpılmış pencere bileştiricisini, sekiz baytlık dolguyu ve önbellekli PSF gliflerini kullanıyor. Ölçeklenen duvar kâğıdında aynı kaynak pikseli kullanan aralık birlikte dolduruluyor. Açık profilde CNTVCT dört aşamayı, kare sayısını ve sayaç frekansını QMP için yayımlıyor. Kapalı ARM ELF'inde profil sembolü ve `arf_masa_ciz` gövdesinde sayaç okuması yok.
+- Virtio tablet ve klavye ile üç tema, 1×/2× yazı, PNG duvar kâğıdı, TR-Q/US, UTC farkı ve DHCP/statik IPv4 ayarları kullanılabiliyor. RAMFB 640×400, 1024×768, 1280×800 ve 1920×1080 kiplerine geçiyor. Ayarlar ve oturum FAT verisinden, kapatılıp tekrar açılan QEMU'da doğrulandı. Terminal dizini ve taşınmış pencere geri yüklendi. Dosyalar'da çöpe taşıma ve geri alma bağımsız PSF pikselleri ve FAT içeriğiyle doğrulandı.
+- D-955 ve D-956 ana daldan normal birleştirmeyle alındı. İki derleyiciyle Dalga 42 ARM ve Dalga 43 ARM geçti. Yeni testin sabit sahnesindeki tam PPM çıktıları bayt düzeyinde eşit. C ve öz turlarındaki örnek çizim 4,21 ve 3,98 ms. CRC denetimi çıkarıldığında iki derleyici de bozuk oturum testinde (72, 92) pikselinde reddedildi. Günlükler `arm-eski-son.log`, `arm-d957.log`, `arm-mut-guncel.log` ve `arm-yuzey.log` altında. [QEMU örneği](dalga43_ekranlar/16_arm_ramfb.png)
