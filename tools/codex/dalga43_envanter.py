@@ -21,7 +21,10 @@ GOREVLER = {
 
 
 def kapsam():
-    fark = subprocess.check_output(['git', 'diff', '--name-only', 'origin/main', '--'],
+    # Ortak atadan ölçerek ana dalda sonradan eklenen yolları PR kapsamına katma.
+    taban = subprocess.check_output(['git', 'merge-base', 'origin/main', 'HEAD'],
+                                    cwd=KOK, text=True).strip()
+    fark = subprocess.check_output(['git', 'diff', '--name-only', taban, '--'],
                                    cwd=KOK, text=True).splitlines()
     izin = re.compile(r'^(?:test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
                       r'(?:runtime/mimari|drivers|tests|test/kullanici|tools|belgeler|boot|docs)/)')

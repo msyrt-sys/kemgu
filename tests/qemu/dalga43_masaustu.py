@@ -19,7 +19,7 @@ from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_bekle, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from girdi15_kahin import tekrar
-from psf_kahin import font_yukle, glif_ciz
+from psf_kahin import font_yukle, glif_ciz, gri_metin
 from surec_elf import derle
 from surec_imaj import usb_hazirla
 
@@ -824,34 +824,6 @@ def secim_kos(w, nvme, sata, veri, elf, ornek):
         c.vurus("esc", "ctrl", "shift")
         kapat(c, konum, esc=False)
     print('DALGA45 SEÇİM OK terminal, düzenleyici ve adres çubuğu')
-
-
-def gri_metin(metin, on=0xe6eef5, arka=0x17283b):
-    font = font_yukle()
-    assert all(ord(harf) in font[1][-1] for harf in metin)
-    sonuc = [bytearray() for _ in range(32)]
-    for harf in metin:
-        maske = [0] * (8 * 16)
-        glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
-
-        def ornek(x, y):
-            if 0 <= x < 8 and 0 <= y < 16:
-                return maske[8 * y + x]
-            return 0
-
-        for y, satir in enumerate(sonuc):
-            py = (y + .5) / 2 - .5
-            y0 = int(py // 1)
-            for x in range(16):
-                px = (x + .5) / 2 - .5
-                x0 = int(px // 1)
-                agirlik = sum(
-                    ornek(sx, sy) * (1 - abs(px - sx)) * (1 - abs(py - sy))
-                    for sx in (x0, x0 + 1) for sy in (y0, y0 + 1)
-                )
-                satir.extend(int(((on >> b) & 255) * agirlik + ((arka >> b) & 255) * (1 - agirlik) + .5)
-                             for b in (16, 8, 0))
-    return b''.join(sonuc)
 
 
 def yazi_kos(w, nvme, sata, veri, elf, ornek):

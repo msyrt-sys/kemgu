@@ -12,7 +12,7 @@ from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga12_fat import Fat
 from dalga42_masaustu_kahin import duvar_ornekleri
-from psf_kahin import font_yukle, glif_ciz, screendump
+from psf_kahin import font_yukle, glif_ciz, gri_metin, screendump
 
 
 EK = ('-device', 'virtio-tablet-device', '-device', 'virtio-keyboard-device',
@@ -63,13 +63,16 @@ def piksel_kahini(w, c, q):
     def goruntu():
         return screendump(q.f, ekran, q.response)
 
-    def hucre(x, y, metin, *, on=0xe6eef5, arka=0x17283b, olcek=1):
+    def hucre(x, y, metin, *, on=0xe6eef5, arka=0x17283b, olcek=1, gri=False):
         g = len(metin) * 8
         buf = [arka] * (g * 16)
         for i, harf in enumerate(metin):
             glif_ciz(buf, g, 16, font, i*8, 0, ord(harf), on, arka)
         beklenen = b''.join(buf[j//olcek*g+i//olcek].to_bytes(3, 'big')
                              for j in range(16*olcek) for i in range(g*olcek))
+        if gri:
+            assert olcek == 2
+            beklenen = gri_metin(metin, on, arka)
 
         def oku():
             gen, yuk, b = goruntu()
@@ -91,6 +94,15 @@ def bellek(w, q, p, n):
     yol = w/'arm43-olcum.bin'
     q.call('human-monitor-command', {'command-line': f'pmemsave {p:#x} {n} "{yol}"'})
     return yol.read_bytes()
+
+
+def veri_fat(disk):
+    with disk.open('rb') as f:
+        # İkinci GPT girdisi veri bölümüdür.
+        f.seek(2*512+128+32)
+        ilk, son = struct.unpack('<QQ', f.read(16))
+        f.seek(ilk*512)
+        return Fat(f.read((son-ilk+1)*512))
 
 
 def kos(w, imaj, ornek, profil):
@@ -193,12 +205,7 @@ def kos(w, imaj, ornek, profil):
         c.bekle(ISTEM)
 
     disk = w/'ilk'/'disk.img'
-    with disk.open('rb') as f:
-        # İkinci GPT girdisi veri bölümüdür.
-        f.seek(2*512+128+32)
-        ilk, son = struct.unpack('<QQ', f.read(16))
-        f.seek(ilk*512)
-        fat = Fat(f.read((son-ilk+1)*512))
+    fat = veri_fat(disk)
     assert fat.get('/BELGELER/not.txt') == b'ARM64 kalici not\n'
     ayar = fat.get('/AYARLAR/sistem.cfg')
     assert all(s in ayar for s in (b'ekran=1024x768\n', b'klavye=us\n', b'saat_dilimi=+03:00\n',
@@ -232,6 +239,75 @@ def kos(w, imaj, ornek, profil):
     print('DALGA43 ARM OK RAMFB, ayarlar, kipler, canlı oturum, CRC ve geri alınan dosya', flush=True)
 
 
+def turkce_kos(w, imaj, ornek):
+    dosyalar = {'ayarlar': {'sistem.cfg': b'ekran=1024x768\nklavye=tr-q\n', 'erisim': b'20\n'}}
+    kodlar = ('dot', 'bracket_left', 'i', 'apostrophe', 'comma', 'semicolon', 'bracket_right')
+    harfler = 'çğıiöşüÇĞIİÖŞÜ'
+
+    def terminal(q):
+        tikla(q, 74, 103, 1024, 768)
+        tus(q, 'l', 'ctrl')
+
+    def f_yaz(q):
+        for kod in ('h', 'a', 'm', 'a', 'k', 'spc', 's', 'r'):
+            tus(q, kod)
+        tus(q, 'q', 'alt_r')
+
+    with kabuk_ac(w/'ilk', imaj, True, dosyalar=dosyalar, ek=EK) as (c, q, _):
+        _, hucre = piksel_kahini(w, c, q)
+        c.yaz(b'baslat masaustu ayarlar\n')
+        c.bekle(b'MASAUSTU HAZIR\n')
+        hucre(104, 92, 'Yazı 2', arka=0x285482, olcek=2)
+        hucre(104, 188, 'Klavye Türkçe Q', olcek=2)
+        terminal(q)
+        for mod in ((), ('shift',)):
+            for kod in kodlar:
+                tus(q, kod, *mod)
+        hucre(72, 92, harfler, olcek=2)
+        tus(q, 'esc')
+        tus(q, 'f1')
+        tus(q, 'f9')
+        hucre(104, 92, 'Yazı 2 gri F9', arka=0x285482, olcek=2, gri=True)
+        terminal(q)
+        for mod in ((), ('shift',)):
+            for kod in kodlar:
+                tus(q, kod, *mod)
+        yol = hucre(72, 92, harfler, olcek=2, gri=True)
+        if ornek:
+            ornek.write_bytes(yol.read_bytes())
+        tus(q, 'esc')
+        tus(q, 'f1')
+        tus(q, 'f9')
+        hucre(104, 92, 'Yazı 2 ', arka=0x285482, olcek=2)
+        tus(q, 'f9')
+        hucre(104, 92, 'Yazı 2 gri F9', arka=0x285482, olcek=2, gri=True)
+        tus(q, 'spc', 'ctrl', 'alt')
+        hucre(104, 188, 'Klavye US', olcek=2, gri=True)
+        tus(q, 'spc', 'ctrl', 'alt')
+        hucre(104, 188, 'Klavye Türkçe F', olcek=2, gri=True)
+        terminal(q)
+        f_yaz(q)
+        hucre(72, 92, 'tusum iı@', olcek=2, gri=True)
+        c.yaz(b'q')
+        c.bekle(ISTEM)
+
+    disk = w/'ilk'/'disk.img'
+    fat = veri_fat(disk)
+    assert b'klavye=tr-f\n' in fat.get('/AYARLAR/sistem.cfg')
+    assert fat.get('/AYARLAR/erisim') == b'28\n'
+    with kabuk_ac(w/'yeniden', imaj, True, disk=disk, ek=EK) as (c, q, _):
+        _, hucre = piksel_kahini(w, c, q)
+        c.yaz(b'baslat masaustu ayarlar\n')
+        c.bekle(b'MASAUSTU HAZIR\n')
+        hucre(104, 188, 'Klavye Türkçe F', olcek=2, gri=True)
+        terminal(q)
+        f_yaz(q)
+        hucre(72, 92, 'tusum iı@', olcek=2, gri=True)
+        c.yaz(b'q')
+        c.bekle(ISTEM)
+    print('DALGA45 ARM OK Türkçe Q/F, AltGr, 14 normal ve gri glif, FAT kaydı ve yeniden açılış', flush=True)
+
+
 def satir_var(w, c, q, x, y, metin, gen):
     g = len(metin)*8
     buf = [0xf2f5f8] * (g*16)
@@ -250,6 +326,7 @@ if __name__ == '__main__':
     p.add_argument('--kaynak', type=Path, default=Path('build/kem_os_comb.kem'))
     p.add_argument('--ornek', type=Path)
     p.add_argument('--profil', action='store_true')
+    p.add_argument('--turkce', action='store_true')
     a = p.parse_args()
     w = a.calisma.resolve()
     kaynak = a.kaynak
@@ -259,4 +336,8 @@ if __name__ == '__main__':
         assert s.count(once) == 1
         kaynak = w/'profil.kem'
         kaynak.write_text(s.replace(once, once.replace('yanlış', 'doğru')), encoding='utf-8')
-    kos(w, derle(w/'cekirdek', a.derleyici, kaynak), a.ornek, a.profil)
+    imaj = derle(w/'cekirdek', a.derleyici, kaynak)
+    if a.turkce:
+        turkce_kos(w, imaj, a.ornek)
+    else:
+        kos(w, imaj, a.ornek, a.profil)

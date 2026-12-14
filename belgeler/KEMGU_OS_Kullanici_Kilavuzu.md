@@ -1899,7 +1899,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 
 #### Türkçe klavye düzenleri
 
-Türkçe Q ve Türkçe F düzenleri PS/2 ve USB klavyelerde çalışır.
+Türkçe Q ve Türkçe F düzenleri x86'da PS/2 ve USB, ARM64 QEMU'da virtio
+klavyelerde çalışır.
 AltGr ile `@ € ~ | { } [ ] \` yazabilirsiniz. Önce `^`, `¨` veya `´`
 ölü tuşunu, ardından bir sesli harfi kullanarak harfe işareti ekleyin.
 Caps Lock açıkken `i` harfi `İ`, `ı` harfi `I` olur.
@@ -2003,6 +2004,8 @@ ARM64 QEMU'da masaüstü oturumunu açtığınızda RAMFB duvar kâğıdı, iki
 pencere ve alt görev çubuğu görünür. Virtio-tablet ile başlıktan taşıyın,
 kenarları sürükleyerek boyutlandırın veya başlığı çift tıklayarak büyütün.
 Görev çubuğundaki düğme küçültülen pencereyi geri açar. Q seri kabuğa döner.
+Virtio klavyede Ctrl+Alt+Boşluk Türkçe Q, US ve Türkçe F arasında geçer.
+Ayarlar'da F9, 2× gri tonlu yazıyı açar veya kapatır.
 
 <!-- dalga42-kapi: tests/qemu/dalga42_arm_kahin.py -->
 ```text
