@@ -75,3 +75,5 @@ SCI kaydı kabuğun açılışına taşındı. PS/2 kapıları oturum sonunda QM
 İkinci Spark koşumu 21 dk 00 sn sürdü ve çıkış 2 verdi. 263 kapı geçti. C derleyicili APIC kapısında yük altındaki PIT 946.000, HPET 1.001.137 çevrim/ms ölçüldü ve %5 fark sınırı aşıldı. Tam takım kâhini artık HPET kalibrasyonunun konuk belleğine yazıldığını ve HPET ana sayacının sekiz saniyelik gözlemde 7–10 saniye ilerlediğini ölçüyor. Üç kez yalıtılmış çalıştırılan `dalga44-zaman` kapısında HPET/PIT için %5 sınırı korunuyor. İkinci koşumun raporu `build/dalga44/ara10-tekrar.*`, başarısız konuk tanısı `build/dalga44/ara10-tekrar-tanilar/` altında.
 
 Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta geçti. Lint geçti. Günlükler `build/dalga44/ara10-apic-*-uc.log` ve `build/dalga44/ara10-lint-son.log` altında.
+
+Üçüncü Spark koşumu 20 dk 51 sn sürdü ve çıkış 0 verdi. Tarif tablosunda 264 kapı yeşil. C ve öz derleyicili APIC kapıları onar açılışta geçti. Geçici dizin sayısı 0 → 0. Koşum `make -k -j10 --output-sync=target test_tumu_olcum` komutuyla yerelde çalıştı. Ham çıktı ve tablolar `build/dalga44/ara10-son.*` altında.
