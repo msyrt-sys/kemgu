@@ -106,3 +106,7 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 
 - Envanter 15 bölümde mutasyon, kapı, gözlem ve ham günlük eşleşmesini kaydeder. 7 PNG başlığı ve değişiklik kapsamı denetlendi. `--yerel` kipinde bütün kayıtlı günlükler bulundu.
 - 14. bölüm satırı çıkarılan envanter sıra hatasıyla reddedildi. Lint geçti. Günlükler `build/dalga44/envanter15-mut.log` ve `envanter15-lint.log`.
+
+## Ara tam takım 15
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` yerelde 22 dk 14 sn sürdü ve çıkış 0 verdi. Tarif tablosunda 264 kapı yeşil. Geçici dizin sayısı 0 → 0. Ham çıktı ve tablolar `build/dalga44/ara15.*` altında.
