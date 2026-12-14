@@ -3,6 +3,7 @@
 sabit KX_SIS_KILITLE: tam64 = 95;
 sabit KX_SIS_SINYAL_KAYDET: tam64 = 96;
 sabit KX_SIS_SINYAL_DON: tam64 = 97;
+sabit KX_SIS_SINYAL_GONDER: tam64 = 98;
 sabit KSV_KULLANICI1: tam64 = 10;
 sabit KSV_SONLANDIR: tam64 = 15;
 sabit KX_SIS_SOKET: tam64 = 74;
@@ -1346,6 +1347,21 @@ işlev ksv_sinyal_don(b: &değişken KsvBaglam) -> tam64 {
     b.sinyal.donuyor=doğru;
     ver kxs_beklet(KXS_HAZIR,0,-1);
 }
+işlev ksv_sinyal_gonder(b: &KsvBaglam,pid: tam64,kod: tam64) -> tam64 {
+    eğer kod!=KSV_SONLANDIR { ver -22; }
+    güvensiz {
+        eğer kxs_pid!=ks_grafik_pid() veya pid==kxs_pid { ver -13; }
+        değişken y: tam64=kxs_pid_yuva(pid);
+        eğer y<0 veya ks_bitti(ks_durum(y)) { ver -3; }
+        değişken ptr: *KsKabukSureci=ks_yonetim olarak *KsKabukSureci;
+        değişken p: KsKabukSureci=*ptr;
+        değişken hedef: KsvBaglam=dizi_al(p.baglamlar,y olarak tam32);
+        eğer b.disk.uid!=0 ve b.disk.uid!=hedef.disk.uid { ver -13; }
+        değişken sonuc: tam64=ks_sinyal_ilet(&değişken p,y,kod);
+        *ptr=p;
+        ver sonuc;
+    }
+}
 
 işlev ksv_masa_durum() -> tam64 {
     değişken durum: tam64=guc_masa_durum();
@@ -1512,6 +1528,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
+    eğer num == KX_SIS_SINYAL_GONDER { ver ksv_sinyal_gonder(b,a,c); }
     eğer num == KX_SIS_PAKET_HEDEF { ver ksv_paket_hedef(b,a,c); }
     eğer num == KX_SIS_DOSYA_AKIS { ver ksa_islem(b,a,c,d); }
     eğer num == KX_SIS_AG_KAYIT { ver sk_ag_kayit(a,c,d); }

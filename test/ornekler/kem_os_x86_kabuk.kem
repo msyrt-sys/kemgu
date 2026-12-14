@@ -1911,15 +1911,21 @@ işlev ks_sinyal_komut(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantı
     değişken kod: tam64=KSV_KULLANICI1;
     eğer bm_esit(secenek,"-SONLANDIR") { kod=KSV_SONLANDIR; }
     değilse eğer değil bm_esit(secenek,"-KULLANICI1") { ver hata("oldur sinyal <pid>"); }
+    eğer ks_sinyal_ilet(p,y,kod)<0 { ver hata("surec dosya esitleme hatasi"); }
+    ver tamam(doğru);
+}
+işlev ks_sinyal_ilet(p: &değişken KsKabukSureci,y: tam64,kod: tam64) -> tam64 {
+    değişken i: tam32=y olarak tam32;
     değişken b: KsvBaglam=dizi_al(p.baglamlar,i);
+    değişken r: tam64=0;
     eğer dizi_al(b.sinyal.isleyiciler,kod olarak tam32)==0 {
-        eğer ks_sinyalle_sonlandir(y,&değişken b,kod)<0 { ver hata("surec dosya esitleme hatasi"); }
+        r=ks_sinyalle_sonlandir(y,&değişken b,kod);
     } değilse {
         b.sinyal.bekleyen=b.sinyal.bekleyen|(1<<kod);
-        eğer cok { kzs_sinyal_iste(y); }
+        güvensiz { eğer smp_cevrimici>1 { kzs_sinyal_iste(y); } }
     }
     dizi_yaz(p.baglamlar,i,b);
-    ver tamam(doğru);
+    ver r;
 }
 işlev ks_arka_bitti(p: &değişken KsKabukSureci,y: tam64) {
     değişken i: tam32 = y olarak tam32;

@@ -21,7 +21,7 @@ genel işlev menu_ad(kimlik: tam32) -> metin {
     eğer kimlik==MENU_GORUNTULEYICI { ver "Görüntüleyici"; }
     eğer kimlik==MENU_AYARLAR { ver "Ayarlar"; }
     eğer kimlik==MENU_HESAP { ver "Hesap makinesi"; }
-    eğer kimlik==MENU_IZLEYICI { ver "Sistem izleyici"; }
+    eğer kimlik==MENU_IZLEYICI { ver "Görev yöneticisi"; }
     eğer kimlik==MENU_TARAYICI { ver "Metin tarayıcı"; }
     eğer kimlik==MENU_GALERI { ver "Resim galerisi"; }
     eğer kimlik==MENU_KAPAT { ver "Kapat"; }

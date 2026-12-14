@@ -12,8 +12,8 @@ tur() (
     calisma_izle "$w"
     ornek=$(mktemp "build/dalga43/$senaryo-${derleyici##*/}.XXXXXX.ppm")
     printf 'Ekran örneği %s\n' "$ornek"
-    if [[ "$senaryo" == tarayici ]]; then
-        python3 tests/qemu/dalga43_tarayici.py "$w" "$derleyici" --ornek "$ornek" \
+    if [[ "$senaryo" == tarayici || "$senaryo" == gorev ]]; then
+        python3 "tests/qemu/dalga43_$senaryo.py" "$w" "$derleyici" --ornek "$ornek" \
             --kaynak "${DALGA43_KAYNAK:-test/kullanici/masaustu.kem}"
         return
     fi

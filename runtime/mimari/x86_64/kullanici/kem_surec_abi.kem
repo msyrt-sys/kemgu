@@ -2,6 +2,7 @@
 çıplak işlev sis_kilitle(fd: tam64,kip: tam64) -> tam64 { ver sis_cagir(95,fd,kip,0); }
 çıplak işlev sis_sinyal_kaydet(kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 { ver sis_cagir(96,kod,isleyici,kosucu); }
 çıplak işlev sis_sinyal_don() -> tam64 { ver sis_cagir(97,0,0,0); }
+çıplak işlev sis_sinyal_gonder(pid: tam64,kod: tam64) -> tam64 { ver sis_cagir(98,pid,kod,0); }
 çıplak işlev sis_masa_durum() -> tam64 { ver sis_cagir(99,0,0,0); }
 çıplak işlev sis_piksel_dikdortgeni(alan: tam64,renkler: tam64,adim: tam64) -> tam64 { ver sis_cagir(103,alan,renkler,adim); }
 çıplak işlev sis_piksel_satiri_oku(y: tam64,rgb: tam64,adet: tam64) -> tam64 { ver sis_cagir(104,y,rgb,adet); }

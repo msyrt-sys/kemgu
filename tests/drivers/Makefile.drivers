@@ -1742,3 +1742,10 @@ dalga43-galeri:
 
 _dalga43-galeri: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh galeri
+
+.PHONY: dalga43-gorev _dalga43-gorev
+dalga43-gorev:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-gorev
+
+_dalga43-gorev: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh gorev
