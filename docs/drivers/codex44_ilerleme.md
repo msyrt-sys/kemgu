@@ -89,3 +89,9 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 - Ağ, xHCI, NVMe, AHCI, HDA ve AC97 seçimi ortak PCI tablosunu kullanıyor. `PCI_BAG` satırında seçilen sürücü, bekleyen ağ kartı veya başlatma hatası aygıt kimliğine bağlı. HDA codec yolu kurulmadan görev çubuğunda ses göstergesi açılmıyor.
 - `dalga44-pci` iki derleyicide ağ/ses aygıtsız, yalnız HDA denetleyicili ve tüm aygıtların takıldığı üç düzeni çalıştırdı. QMP PCI kimlikleri, bağlama nedenleri, masaüstü ve ses pikselleri karşılaştırıldı. Eski HDA ve Dalga 36 donanım raporu kapıları geçti.
 - e1000e adayı devre dışı bırakıldığında igb bağlandı. İki derleyicinin QMP rapor kâhini bu değişikliği yakaladı. Günlükler `build/dalga44/pci12-simge.log`, `pci12-rapor.log` ve `pci-mut-*.log`.
+
+## 13 — USB depolamayı güvenle çıkarma
+
+- Yeni USB depolama otomatik bağlanır. Dosyalar kenar çubuğunu yeniler ve bildirim gösterir. USB dizininde F3 ile ayırma, FAT durumunu temizleyip aygıtı eşitler ve eski bağ ile dosya tanıtıcılarının neslini geçersiz kılar. [QEMU örneği](dalga44_ekranlar/13_usb_guvenli_cikar.png)
+- `dalga44-usb` iki derleyicide sıcak takmayı, PSF bildirimi ve kenar çubuğunu, FAT32 ana ve yedek BPB'nin kirli → temiz geçişini ve eski yoldaki hatayı ölçtü. `calistir_x86_usb_cikar_tak` fiziksel sökme öykünmesinde açık ve eski tanıtıcılarda EIO, yeniden bağlandıktan sonraki yeni tanıtıcıda başarılı okuma verdi.
+- BPB'yi kirli bırakan mutasyon her iki derleyicide güvenli çıkarma sonrasındaki disk denetimine takıldı. Günlükler `build/dalga44/usb13-bpb.log`, `usb13-fd.log` ve `usb-mut-*.log`.

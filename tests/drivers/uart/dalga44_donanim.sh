@@ -14,6 +14,10 @@ tur() (
         UEFI_DERLEYICI="build/$d" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         bash test/bm_x86_uefi_harness.sh
     python3 tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "build/$d"
+    if [[ "$kip" == usb ]]; then
+        python3 tests/drivers/uart/dalga44_usb_qemu.py "$w" "$w/masaustu.elf"
+        exit 0
+    fi
     if [[ "$kip" == pci ]]; then
         for bicim in yok tek tum; do
             sonuc="$w/$bicim"

@@ -107,6 +107,7 @@ küresel değişken ks_guc_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_yeniden: mantıksal = yanlış;
 küresel değişken ks_guc_uyku: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
+küresel değişken ks_masa_usb_kayip: tam64 = 0;
 küresel değişken ks_masa_guncel: tam64 = 0;
 küresel değişken ks_ses_var: mantıksal = yanlış;
 küresel değişken ks_ses_is: tam64 = 0;
@@ -944,6 +945,37 @@ işlev kd_sync(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     }
     ver tamam(doğru);
 }
+işlev kd_usb_cikar(d: &değişken KabukDisk,yol: KabukYol) -> tam64 {
+    eğer yol.indeks<0 veya yol.indeks>=dizi_boyut(d.baglar) { ver -2; }
+    değişken bag: KabukBag=dizi_al(d.baglar,yol.indeks);
+    değişken no: tam32=bag.indeks;
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,no);
+    eğer ay.nesil_adres==0 { ver -22; }
+    eğer değil bd_bagli(&değişken ay) { ver -5; }
+    eğer (d.kok>=0 ve dizi_al(d.baglar,d.kok).indeks==no) veya
+         (d.veri>=0 ve dizi_al(d.baglar,d.veri).indeks==no) { ver -16; }
+    // Her bölüm doğrulanır. Bir kez hata görüldüğünde ayırma yayımlanmaz.
+    için k: d.baglar { eğer k.indeks==no ve k.kesik { ver -5; } }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.baglar) {
+        değişken k: KabukBag=dizi_al(d.baglar,i);
+        eğer k.indeks==no ve k.kirli {
+            eşleş kd_durum(d,&değişken k,yanlış) { hata(e)=>{ver -5;} tamam(v)=>{} }
+            dizi_yaz(d.baglar,i,k);
+        }
+        i=i+1;
+    }
+    ay=dizi_al(d.aygitlar,no);
+    eşleş bd_bosalt(&değişken ay) { hata(e)=>{ver -5;} tamam(v)=>{} }
+    eğer değil bd_bagli(&değişken ay) { ver -5; }
+    dizi_yaz(d.aygitlar,no,ay);
+    // Eski dosya tanıtıcıları ve kuyruktaki işler fiziksel sökmedekiyle aynı nesil denetimine girer.
+    kem_mmio_yaz64(ay.nesil_adres,ay.nesil+1);
+    kd_bag_degisti();
+    güvensiz { ks_masa_usb_kayip=(ks_masa_usb_kayip+1)&255; }
+    ver 0;
+}
+
 işlev kd_gunluk_yayinla(a: &değişken BlokDonanim,k: &değişken KabukBag,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     fat_gunluk_imzala(b);
     eşleş bd_koy(a,k.bolum.bas+FAT_GUNLUK_BAS,b,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -1821,7 +1853,10 @@ işlev kd_hub_olayi(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam64)
     değişken usb: tam32=kd_usb_say(x);
     eşleş kd_kok_olayi(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);
-    eğer kd_bagli_say(d)!=once { kd_bag_degisti(); }
+    eğer kd_bagli_say(d)!=once {
+        kd_bag_degisti();
+        güvensiz { ks_masa_usb_kayip=(ks_masa_usb_kayip+1)&255; }
+    }
     eşleş olay { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ag_ecm_sec(x,xb);

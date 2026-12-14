@@ -2913,6 +2913,12 @@ işlev dosya_gorunur(t: &MasaTerminal) -> tam32 {
     eğer t.dosya.simge { n=n*2; }
     ver n;
 }
+işlev dosya_usb_mi(yol: metin) -> mantıksal {
+    ver metin_uzunluk(yol)>12 ve kag_esit(metin_kes(yol,0,12),"/diskler/usb");
+}
+işlev dosya_bolumleri_yenile(d: &değişken MasaDosya,is: tam64) {
+    eşleş dosya_liste("/diskler",is) { hiç=>{d.bolumler=[];} değer(v)=>{d.bolumler=v;} }
+}
 işlev dosya_ciz(t: &değişken MasaTerminal) {
     değişken d: MasaDosya=t.dosya;
     değişken sutun: tam32=t.konsol.sutunlar;
@@ -2962,6 +2968,7 @@ işlev dosya_ciz(t: &değişken MasaTerminal) {
     eğer d.islem==0 ve metin_uzunluk(alt)==0 {
         alt="F2 Görünüm · F5/F6 · Del";
         eğer d.kurulu { alt="Del Çöp · F7 Çöp kutusu"; }
+        eğer dosya_usb_mi(d.yol) { alt="F3 Güvenli çıkar"; }
         eğer d.cop { alt="F8 Geri al · F9 Boşalt"; }
     }
     dosya_satir(t,alt,0,satir-1,sutun,TERM_ON,0x223249);
@@ -3049,6 +3056,15 @@ işlev dosya_tus(t: &değişken MasaTerminal,kod: tam64,unicode: tam64,is: tam64
             t.dosya.ileti=dosya_cop_ileti(r,"Geri alındı");
         }
         eğer kod==67 { t.dosya.islem=67; }
+        ver "";
+    }
+    eğer kod==61 ve dosya_usb_mi(t.dosya.yol) {
+        değişken r: tam64=sis_usb_cikar(sis_metin_adres(t.dosya.yol));
+        eğer r==0 {
+            dosya_bolumleri_yenile(&değişken t.dosya,is);
+            dosya_ac(&değişken t.dosya,"/diskler",is);
+            t.dosya.ileti="Güvenle çıkarıldı";
+        } değilse { t.dosya.ileti=metin_birlestir("Çıkarma hatası ",tam_metin(r)); }
         ver "";
     }
     eğer kod==60 { t.dosya.simge=değil t.dosya.simge; dosya_sec(t,t.dosya.sec); }
@@ -3557,9 +3573,7 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
     eğer tur!=MENU_TERMINAL { t.ad=utf8_coz(menu_ad(tur)); }
     eğer tur==MENU_DOSYALAR {
         t.dosya=dosya_bos(); t.dosya.kurulu=erisim.kurulu;
-        eşleş dosya_liste("/diskler",is) {
-            hiç=>{} değer(v)=>{t.dosya.bolumler=v;}
-        }
+        dosya_bolumleri_yenile(&değişken t.dosya,is);
         dosya_ac(&değişken t.dosya,cwd,is);
         dosya_ciz(&değişken t);
     }
@@ -3996,6 +4010,24 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 ver 0;
             }
             eğer oturum ve (yeni_durum&0xffff00)!=(durum&0xffff00) { bildirimler=bildirimler|2; }
+            eğer oturum ve ((yeni_durum^durum)&0x1fe00000ffff00)!=0 {
+                için p: m.pencereler {
+                    eğer p.acik {
+                        değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
+                        eğer t.tur==MENU_DOSYALAR {
+                            dosya_bolumleri_yenile(&değişken t.dosya,is);
+                            eğer dosya_usb_mi(t.dosya.yol) ve sis_bilgi(t.dosya.yol,is)!=0 {
+                                dosya_ac(&değişken t.dosya,"/diskler",is);
+                                t.dosya.ileti="USB çıkarıldı";
+                            }
+                            dosya_ciz(&değişken t);
+                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            masa_hasar_pencere(&değişken h,&m,p);
+                        }
+                    }
+                }
+                eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+            }
             eğer oturum ve (yeni_durum&0xffff000000)!=(durum&0xffff000000) { bildirimler=bildirimler|4; }
             eğer oturum ve ((yeni_durum^durum)&2199023255552)!=0 { bildirimler=bildirimler|128; }
             eğer oturum ve (yeni_durum&4398046511104)!=0 ve ((yeni_durum^durum)&1)!=0 {

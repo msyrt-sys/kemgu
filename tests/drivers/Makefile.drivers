@@ -1941,3 +1941,12 @@ dalga44-pci:
 
 _dalga44-pci: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh pci
+
+.PHONY: dalga44-usb _dalga44-usb
+test-drivers: dalga44-usb
+
+dalga44-usb:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-usb
+
+_dalga44-usb: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_donanim.sh usb

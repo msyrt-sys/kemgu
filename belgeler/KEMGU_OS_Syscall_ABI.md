@@ -78,7 +78,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 96 | sinyal_kaydet | 3 | Sinyal, işleyici, koşucu | 10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler. | x86_64, arm64 |
 | 97 | sinyal_don | 0 | — | İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner. | x86_64, arm64 |
 | 98 | sinyal_gonder | 2 | PID, sinyal | ARM64 işlem grubu içinde 10, 15, 18 ve 19'u destekler. x86_64 grafik sahibi 15 ile kendi kullanıcısının başka bir sürecini sonlandırabilir. Yönetici diğer kullanıcılara da erişir. Geçersiz PID −3, yetki hatası −13, kabul edilen istek 0. | x86_64, arm64 |
-| 99 | masa_durum | 0 | — | Bit 0 ağ bağlantısı, bit 1 ACPI sabit güç düğmesi desteği, bit 2 bekleyen güç düğmesi olayı. Masaüstü oturumu için bit 3 kabuktan kapanış isteği. Bitler 8–23 USB olay sayacı, 24–39 güncelleme sayacı, 40 ses aygıtı, 41 WAV hata değişimi ve 42 ağ aygıtıdır. Bit 43 sabit güç düğmesiyle başlatılan sistem kapanışı, bit 44 ACPI S3 seçeneğidir. | x86_64 |
+| 99 | masa_durum | 0 | — | Bit 0 ağ bağlantısı, bit 1 ACPI sabit güç düğmesi desteği, bit 2 bekleyen güç düğmesi olayı. Masaüstü oturumu için bit 3 kabuktan kapanış isteği. Bitler 8–23 USB olay sayacı, 24–39 güncelleme sayacı, 40 ses aygıtı, 41 WAV hata değişimi ve 42 ağ aygıtıdır. Bit 43 sabit güç düğmesiyle başlatılan sistem kapanışı, bit 44 ACPI S3 seçeneğidir. Bitler 45–52 USB ayırma sayacıdır. | x86_64 |
 | 100 | sistem_olcum | 2 | Tampon, boyut | 48 baytta altı 64 bit değer. Çalışma süresi ms, toplam CPU tiki, boşta tik, toplam ve serbest çerçeve, toplam ağ baytı. | x86_64 |
 | 101 | terminal_boyutu | 0 | — | Sütun üst 16 bit, satır alt 16 bit. Kayıt yoksa sıfır. | x86_64 |
 | 102 | terminal_boyutu_bildir | 3 | Alt süreç PID, sütun, satır | 0 veya hata | x86_64 |
@@ -90,6 +90,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 108 | masa_ses | 2 | NUL sonlu WAV yolu veya 0, ses düzeyi | Grafik sahibi WAV çalmayı kuyruğa alır. Yol sıfırsa bildirim tonu istenir. Başarı 0, kuyruk dolu -11, erişim hatası -13, aygıt yok -19. | x86_64 |
 | 109 | masa_guc | 1 | Güç eylemi | Yönetici olan grafik sahibi eylem 1 ile yeniden başlatır, eylem 2 ile ACPI S3 ister. Başarı 0, erişim hatası -13, bilinmeyen eylem -22, S3 kullanılamıyorsa -38. | x86_64 |
 | 110 | masa_donanim | 2 | Yazılabilir tampon, kapasite | Grafik sahibi en çok 65536 baytlık UTF-8 donanım raporunu alır. Başarıda bayt adedi, erişim hatası -13, adres hatası -14, dar tampon -28. | x86_64 |
+| 111 | usb_cikar | 1 | Bağ üzerindeki yol | Yönetici grafik oturumunun USB diskini eşitleyip ayırır. Başarı 0, etkin sistem diski -16, USB dışındaki hedef -22, aygıt veya G/Ç hatası -5. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
 içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü

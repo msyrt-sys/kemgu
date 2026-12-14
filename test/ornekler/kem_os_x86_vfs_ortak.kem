@@ -62,6 +62,7 @@ sabit KX_SIS_MASA_KILIT: tam64 = 107;
 sabit KX_SIS_MASA_SES: tam64 = 108;
 sabit KX_SIS_MASA_GUC: tam64 = 109;
 sabit KX_SIS_MASA_DONANIM: tam64 = 110;
+sabit KX_SIS_USB_CIKAR: tam64 = 111;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -1374,7 +1375,7 @@ işlev ksv_masa_durum() -> tam64 {
         eğer guc_s3_var() { durum=durum|17592186044416; }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
         eğer ks_grafik_pid()==kxs_pid ve (ks_guc_kapat veya guc_dugme_var()) { durum=durum|8796093022216; }
-        durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41);
+        durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41)|(ks_masa_usb_kayip<<45);
         eğer ks_ses_var { durum=durum|1099511627776; }
     }
     ver durum;
@@ -1520,6 +1521,14 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     ver r;
 }
 
+işlev ksv_usb_cikar(b: &değişken KsvBaglam,p: tam64) -> tam64 {
+    güvensiz { eğer b.disk.uid!=0 veya kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; } }
+    değişken yol: KabukYol=KabukYol {indeks:-1,yol:""};
+    değişken r: tam64=ksv_yol(b,p,&değişken yol);
+    eğer r<0 { ver r; }
+    ver kd_usb_cikar(&değişken b.disk,yol);
+}
+
 işlev ksv_masa_donanim(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     güvensiz { eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; } }
     eğer n<1 veya n>65536 { ver -22; }
@@ -1651,6 +1660,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c); }
     eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
     eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
+    eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
@@ -1752,7 +1762,7 @@ movq (%rsp), %rsp"#
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
-         num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT ve num!=KX_SIS_MASA_SES ve num!=KX_SIS_MASA_DONANIM {
+         num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT ve num!=KX_SIS_MASA_SES ve num!=KX_SIS_MASA_DONANIM ve num!=KX_SIS_USB_CIKAR {
         ver ksv_cagir(kalici,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();
