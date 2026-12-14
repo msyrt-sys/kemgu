@@ -113,3 +113,5 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 ## Ara tam takım 15
 
 İlk Spark koşumu `make -k -j10 --output-sync=target test_tumu_olcum` ile 22 dk 13 sn sürdü ve çıkış 2 verdi. Zaman raporu 263 kapı bildirdi. Kapı tablosunda 259 başarılı sonuç ve aynı ses ABI denetimine takılan 5 hedef var. Çağrı 108, bildirim ve müzik için iki sarmalayıcıda tanımlıydı. Üç argüman tek sarmalayıcıya alındı, ABI tablosuna kipler yazıldı ve ortak doğrulayıcı x86_64'te 77, ARM64'te 25 çağrıyı doğruladı. İlk koşumun derleme belleği kapısı mevcut tavanlarda geçti. Ham raporlar `build/dalga45/ara15.*`, saklanan tanı `build/dalga45/ara15-tanilar/` altında.
+
+Tek sarmalayıcıyla HDA ve AC97 müzik ve alarm kapıları iki derleyicide yeniden geçti. Aynı tam takım komutunun ikinci Spark koşumu 24 dk 58 sn sürdü ve çıkış 0 verdi. Zaman raporunda 263 kapı, kapı tablosunda 264 başarılı sonuç var. Derleme belleği kapısı geçti ve geçici dizin sayısı 0 → 0 kaldı. ARM SMP ve bazı başka tarifler süre uyarısıyla başarılı tamamlandı. Ham raporlar `build/dalga45/ara15-tekrar.*` altında.
