@@ -153,3 +153,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerin
 - `notlar listele --markdown [etiket]` başlıkları, liste maddelerini ve kalın vurguyu terminalde biçimlendirir. Eşleşmeyen yıldızlar metinde korunur. [QEMU ekranı](dalga45_ekranlar/ek02_notlar_markdown.png)
 - C ve öz derleyicide QMP düz listeyi, başlık rengini, liste işaretini, terminalin kalın vurgu rengini ve kapanmayan işareti doğruladı. FAT'ta not defterinin baytları eşleşti. Eski ext2 not arama ve dizin kapısı ile lint geçti.
 - Markdown seçeneğini düz listeye yönlendiren mutasyon iki derleyicide ELF üretti ve renkli başlığın piksel kapısına takıldı. Günlükler `build/dalga45/ek02-*.log`.
+
+## Ek 3 — Masaüstü simgelerini yerleştirme
+
+- Simgeler fareyle taşınır ve 72 piksellik ızgaraya hizalanır. Dolu hücre taşımayı reddeder, Esc sürüklemeyi iptal eder. Kurulu sistem koordinatları `/ev/.masa_simgeleri` dosyasında saklar. [QEMU ekranı](dalga45_ekranlar/ek03_simge_dose.png)
+- C ve öz derleyicide QMP yeni simgenin gövde ve etiketini, eski alanın temizlenmesini, dolu hedefi, iptali, yeni konumdan çift tıklamayla açılışı ve yeniden başlatmayı doğruladı. FAT kaydı dört koordinatla birebir eşleşti. Ölçek, çözünürlük ve oturum gerileme kapıları iki derleyicide geçti.
+- Izgara hizalamasını atlayan mutasyon iki derleyicide ELF üretti ve beklenen simge sınırının (464, 240) pikselinde yakalandı. Günlükler `build/dalga45/ek03-*.log`.

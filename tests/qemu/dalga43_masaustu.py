@@ -1770,6 +1770,73 @@ def notlar_markdown_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 NOTLAR OK başlık, liste, kalın vurgu, açık işaret ve kaynak kaydı', flush=True)
 
 
+def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def ikon(c, x, y):
+        def renk(i, j):
+            if i in (0, 27) or j in (0, 27):
+                return bytes.fromhex('326fb2')
+            if 6 <= i <= 10 and j in (7 + i - 6, 15 - (i - 6)):
+                return bytes.fromhex('e6eef5')
+            return bytes.fromhex('17283b')
+        piksel_alani(c, x+16, y, 28, 28, renk, 'Terminal simgesinin hizalanmış gövdesi')
+        # İlk etiketin sağ kenarı, x=64'te başlayan Terminal 1'in altında kalır.
+        etiket = 'Termin' if (x, y) == (16, 24) else 'Terminal'
+        return uygulama_hucre(c, x, y+32, etiket, arka=0x101e30 + ((y+32)//24)*257)
+
+    def eski_yer(c):
+        piksel_alani(c, 32, 24, 28, 28,
+                     lambda i, j: (0x101e30 + ((24+j)//24)*257).to_bytes(3, 'big'), 'Eski simge alanı')
+
+    def surukle(c, ilk, son, *, iptal=False):
+        git(c, *ilk)
+        dugme_bekle(c, True)
+        git(c, *son)
+        if iptal:
+            tus_vur(c, 'esc')
+        dugme_bekle(c, False)
+        git(c, 1180, 640)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        ikon(c, 16, 24)
+        surukle(c, (44, 36), (483, 257))
+        ikon(c, 448, 240)
+        eski_yer(c)
+        surukle(c, (476, 252), (45, 109))
+        ikon(c, 448, 240)
+        surukle(c, (476, 252), (630, 340), iptal=True)
+        ikon(c, 448, 240)
+        piksel_kontrol(c, ((32, 96, 0x69859e), (34, 98, 0xe6eef5)))
+        git(c, 476, 252)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+        git(c, 1180, 640)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    fat = Fat(veri.read())
+    ad = next(a for a in fat.directory(fat.root) if a.casefold() == '.masa_simgeleri')
+    assert fat.get('/'+ad) == struct.pack('<4Q', 448, 240, 16, 96)
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        _, yol = ikon(c, 448, 240)
+        ornek.write_bytes(yol.read_bytes())
+        eski_yer(c)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print('DALGA45 SİMGE OK taşıma, ızgaraya hizalama, dolu hedef, iptal, çift tıklama ve yeniden açılış', flush=True)
+
+
 def main():
     senaryolar = {
         'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
@@ -1781,6 +1848,7 @@ def main():
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,
+        'simge-dose': simge_dose_kos,
     }
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)

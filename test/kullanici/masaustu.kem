@@ -179,7 +179,14 @@ yapı MasaTerminal {
     fare_x: tam32;
     fare_y: tam32;
 }
-yapı MasaSimge { y: tam32; ad: Dizi<tam32>; tur: tam32; yol: metin; }
+sabit MASA_SIMGE_X: tam32=16;
+sabit MASA_SIMGE_Y: tam32=24;
+sabit MASA_SIMGE_ADIM: tam32=72;
+sabit MASA_SIMGE_GEN: tam32=64;
+sabit MASA_SIMGE_YUK: tam32=48;
+sabit MASA_SIMGE_KAYDI: metin="/ev/.masa_simgeleri";
+yapı MasaSimge { x: tam32; y: tam32; ad: Dizi<tam32>; tur: tam32; yol: metin; }
+yapı MasaSimgeSurukle { simge: seçimlik<MasaSimge>; x: tam32; y: tam32; hareket: mantıksal; iptal: mantıksal; }
 yapı MasaIcerik {
     font: PsfFont; ascii: Dizi<tam32>; glifler: tam64; oturumlar: Dizi<MasaTerminal>;
     denetimler: mantıksal; tema: tam32; yumusak: mantıksal; klip_sol: tam32; klip_sag: tam32;
@@ -1018,30 +1025,31 @@ işlev masa_parca_simge(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam3
     ver masa_simge_satiri(baglam,taban,y,sol,sag);
 }
 işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 {
-    eğer baglam==0 veya sol>=80 veya sag<=16 { ver 0; }
+    eğer baglam==0 { ver 0; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
         değişken ic: MasaIcerik=*ptr;
         için simge: ic.simgeler {
             değişken sat: tam32=y-simge.y;
-            eğer sat>=0 ve sat<28 {
+            eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
                 değişken govde: tam32=0xe6eef5;
                 değişken kenar: tam32=0x69859e;
                 eğer simge.tur==MENU_TERMINAL { govde=0x17283b; kenar=0x326fb2; }
-                değişken x: tam32=masa_ust(sol,32);
-                iken x<masa_alt(sag,60) {
+                değişken x: tam32=masa_ust(sol,simge.x+16);
+                iken x<masa_alt(sag,simge.x+44) {
                     değişken renk: tam32=govde;
-                    eğer x==32 veya x==59 veya sat==0 veya sat==27 { renk=kenar; }
-                    eğer simge.tur==MENU_TERMINAL ve x>=38 ve x<=42 ve
-                        (sat==7+x-38 veya sat==15-(x-38)) { renk=0xe6eef5; }
-                    eğer simge.tur!=MENU_TERMINAL ve x>=38 ve x<54 ve sat>=8 ve sat<=20 ve sat%4==0 {
+                    değişken sutun: tam32=x-simge.x;
+                    eğer sutun==16 veya sutun==43 veya sat==0 veya sat==27 { renk=kenar; }
+                    eğer simge.tur==MENU_TERMINAL ve sutun>=22 ve sutun<=26 ve
+                        (sat==7+sutun-22 veya sat==15-(sutun-22)) { renk=0xe6eef5; }
+                    eğer simge.tur!=MENU_TERMINAL ve sutun>=22 ve sutun<38 ve sat>=8 ve sat<=20 ve sat%4==0 {
                         renk=0x69859e;
                     }
                     masa_piksel(taban,x,renk);
                     x=x+1;
                 }
-            } değilse eğer sat>=32 ve sat<48 {
-                değişken x: tam32=16;
+            } değilse eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=32 ve sat<MASA_SIMGE_YUK {
+                değişken x: tam32=simge.x;
                 için kod: simge.ad {
                     term_glif_ciz(&ic,taban,x,sat-32,kod,TERM_ON,1);
                     x=x+8;
@@ -1051,22 +1059,89 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
     }
     ver 0;
 }
-işlev masa_simgeler(baglam: tam64) {
+işlev masa_simge_hizala(konum: tam32,bas: tam32,son: tam32) -> tam32 {
+    değişken adim: tam32=(konum-bas+MASA_SIMGE_ADIM/2)/MASA_SIMGE_ADIM;
+    ver bas+MASA_SIMGE_ADIM*masa_ust(0,masa_alt(adim,(son-bas)/MASA_SIMGE_ADIM));
+}
+işlev masa_simge_alani(m: &PencereMasa,x: tam32,y: tam32) -> PencereAlan {
+    ver masa_dikdortgen(masa_simge_hizala(x,MASA_SIMGE_X,m.gen-MASA_SIMGE_GEN),
+        masa_simge_hizala(y,MASA_SIMGE_Y,m.yuk-MASA_SIMGE_YUK),MASA_SIMGE_GEN,MASA_SIMGE_YUK);
+}
+işlev masa_simgeleri_sigar(baglam: tam64,m: &PencereMasa) {
     eğer baglam==0 { ver; }
     güvensiz {
         değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
-        değişken xs: Dizi<MasaSimge> = [];
-        dizi_ekle(xs,MasaSimge {y:24,ad:utf8_coz("Terminal"),tur:MENU_TERMINAL,yol:""});
-        dizi_ekle(xs,MasaSimge {y:96,ad:utf8_coz("Merhaba"),tur:MENU_GORUNTULEYICI,yol:"/merhaba.txt"});
-        (*p).simgeler=xs;
+        değişken xs: Dizi<MasaSimge> = (*p).simgeler;
+        eğer dizi_boyut(xs)!=2 { ver; }
+        değişken a: MasaSimge=dizi_al(xs,0);
+        değişken b: MasaSimge=dizi_al(xs,1);
+        değişken aa: PencereAlan=masa_simge_alani(m,a.x,a.y);
+        değişken bb: PencereAlan=masa_simge_alani(m,b.x,b.y);
+        a.x=aa.x; a.y=aa.y; b.x=bb.x; b.y=bb.y;
+        eğer a.x==b.x ve a.y==b.y {
+            b.y=MASA_SIMGE_Y;
+            eğer a.y==MASA_SIMGE_Y { b.y=b.y+MASA_SIMGE_ADIM; }
+        }
+        dizi_yaz(xs,0,a); dizi_yaz(xs,1,b);
     }
 }
+işlev masa_simgeler(baglam: tam64,m: &PencereMasa,is: tam64,kurulu: mantıksal) {
+    eğer baglam==0 { ver; }
+    güvensiz {
+        değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
+        değişken a: MasaSimge=MasaSimge {x:MASA_SIMGE_X,y:MASA_SIMGE_Y,ad:utf8_coz("Terminal"),tur:MENU_TERMINAL,yol:""};
+        değişken b: MasaSimge=MasaSimge {x:MASA_SIMGE_X,y:MASA_SIMGE_Y+MASA_SIMGE_ADIM,ad:utf8_coz("Merhaba"),tur:MENU_GORUNTULEYICI,yol:"/merhaba.txt"};
+        eğer kurulu {
+            değişken fd: tam64=sis_ac(MASA_SIMGE_KAYDI,0);
+            eğer fd>=0 {
+                değişken n: tam64=sis_oku(fd,is,33); sis_kapat(fd);
+                eğer n==32 {
+                    değişken i: tam64=0;
+                    iken i<4 ve sis_alan(is,i)>=0 ve sis_alan(is,i)<=8192 { i=i+1; }
+                    eğer i==4 {
+                        a.x=sis_alan(is,0) olarak tam32; a.y=sis_alan(is,1) olarak tam32;
+                        b.x=sis_alan(is,2) olarak tam32; b.y=sis_alan(is,3) olarak tam32;
+                    }
+                }
+            }
+        }
+        değişken xs: Dizi<MasaSimge> = [];
+        dizi_ekle(xs,a); dizi_ekle(xs,b);
+        (*p).simgeler=xs;
+    }
+    masa_simgeleri_sigar(baglam,m);
+}
+işlev masa_simge_tasi(baglam: tam64,tur: tam32,hedef: PencereAlan,is: tam64,kurulu: mantıksal) -> mantıksal {
+    güvensiz {
+        değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
+        değişken xs: Dizi<MasaSimge> = (*p).simgeler;
+        için simge: xs {
+            eğer simge.x==hedef.x ve simge.y==hedef.y { ver yanlış; }
+        }
+        değişken i: tam32=0;
+        iken i<dizi_boyut(xs) {
+            değişken simge: MasaSimge=dizi_al(xs,i);
+            eğer simge.tur==tur { simge.x=hedef.x; simge.y=hedef.y; dizi_yaz(xs,i,simge); }
+            term_sayi_koy(is,(2*i) olarak tam64,simge.x olarak tam64);
+            term_sayi_koy(is,(2*i+1) olarak tam64,simge.y olarak tam64);
+            i=i+1;
+        }
+        eğer kurulu {
+            değişken fd: tam64=sis_ac(MASA_SIMGE_KAYDI,11);
+            eğer fd>=0 {
+                değişken n: tam64=sis_yaz(fd,is,32);
+                eğer sis_kapat(fd)==0 ve n==32 { sis_esitle(); }
+            }
+        }
+    }
+    ver doğru;
+}
 işlev masa_simge_bul(baglam: tam64, x: tam32, y: tam32) -> seçimlik<MasaSimge> {
-    eğer baglam==0 veya x<16 veya x>=80 { ver hiç; }
+    eğer baglam==0 { ver hiç; }
     güvensiz {
         değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
         için simge: (*p).simgeler {
-            eğer y>=simge.y ve y<simge.y+48 { ver değer(simge); }
+            eğer x>=simge.x ve x<simge.x+MASA_SIMGE_GEN ve y>=simge.y ve y<simge.y+MASA_SIMGE_YUK { ver değer(simge); }
         }
     }
     ver hiç;
@@ -2373,6 +2448,7 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     değişken mantik_gen: tam32=masa_mantiksal(gen-1)+1;
     değişken mantik_yuk: tam32=masa_mantiksal(yuk-1)+1;
     pnc_masa_boyutla(m,mantik_gen,mantik_yuk-MASA_CUBUK_YUK);
+    güvensiz { masa_simgeleri_sigar(masa_font_baglam,m); }
     ver sis_ekran_temizle(PNC_ARKA olarak tam64)==0;
 }
 işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
@@ -5069,7 +5145,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         }
         değişken duvar: MasaDuvarOkuma=masa_duvar_yukle(erisim.duvar,is);
         m.duvar_resmi=duvar.resim; erisim.duvar_bolge=duvar.bolge;
-        masa_simgeler(baglam);
+        masa_simgeler(baglam,&m,is,erisim.kurulu);
         masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar);
         eğer erisim.kurulu {
             masa_kayit=kag_ayir(MASA_OTURUM_BOY);
@@ -5129,8 +5205,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken menu: MasaMenu=MasaMenu {sira:[],adlar:[],acik:yanlış,secim:0,guc:yanlış};
     değişken ana_menu: MasaMenu=menu;
     değişken guc_menu: MasaMenu=menu;
-    değişken simge_y: tam32=-1;
+    değişken simge_son: tam32=0;
     değişken simge_tik: tam64=0;
+    değişken simge_surukle: MasaSimgeSurukle=MasaSimgeSurukle {simge:hiç,x:0,y:0,hareket:yanlış,iptal:yanlış};
     değişken son_girdi: tam64=sis_tik();
     değişken metin_tik: TikSecimi=secim_tik_yeni();
     eğer oturum {
@@ -5388,7 +5465,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             once_sol=sol;
             menu_fare=doğru; tur=0;
         }
-        eğer oturum ve tur==1 ve sis_alan(olay,3)==1 {
+        eğer oturum ve tur==1 ve ham_kod==1 ve ham_mod==0 ve sis_alan(olay,3)==1 {
+            eşleş simge_surukle.simge {
+                hiç=>{}
+                değer(v)=>{simge_surukle.iptal=doğru; menu_tusu=doğru;}
+            }
+        }
+        eğer oturum ve tur==1 ve sis_alan(olay,3)==1 ve değil menu_tusu {
             değişken gecmis_tusu: mantıksal=ham_kod==61 ve ham_mod==4 ve değil kisayol.acik;
             değişken pano_tusu: mantıksal=super!=0 ve ham_kod==47 ve ham_mod==0 ve
                 değil kisayol.acik ve değil gecmis_bildirim.acik ve değil menu.acik ve değil kesit.acik;
@@ -5543,7 +5626,37 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 menu_tusu=eylem!=0;
             }
         }
-        eğer oturum ve tur==2 ve değil pano_gecmis.acik {
+        eğer oturum ve tur==2 {
+            eşleş simge_surukle.simge {
+                hiç=>{}
+                değer(simge)=>{
+                    menu_fare=doğru;
+                    değişken x: tam32=masa_mantiksal(sis_alan(olay,3));
+                    değişken y: tam32=masa_mantiksal(sis_alan(olay,4));
+                    değişken dx: tam32=masa_ust(x,simge_surukle.x)-masa_alt(x,simge_surukle.x);
+                    değişken dy: tam32=masa_ust(y,simge_surukle.y)-masa_alt(y,simge_surukle.y);
+                    eğer dx+dy>=6 { simge_surukle.hareket=doğru; }
+                    eğer (sis_alan(olay,5)&1)==0 {
+                        eğer simge_surukle.iptal { simge_son=0; }
+                        değilse eğer simge_surukle.hareket {
+                            değişken hedef: PencereAlan=masa_simge_alani(&m,simge.x+x-simge_surukle.x,simge.y+y-simge_surukle.y);
+                            eğer masa_simge_tasi(baglam,simge.tur,hedef,is,erisim.kurulu) {
+                                masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(simge.x,simge.y,MASA_SIMGE_GEN,MASA_SIMGE_YUK));
+                                masa_hasar_ekle(&değişken h,&m,hedef);
+                            }
+                            simge_son=0;
+                        } değilse {
+                            değişken simdi: tam64=sis_tik();
+                            eğer simge_son==simge.tur ve simdi-simge_tik<=40 {
+                                eylem=simge.tur; belge=simge.yol; simge_son=0;
+                            } değilse { simge_son=simge.tur; simge_tik=simdi; }
+                        }
+                        simge_surukle.simge=hiç;
+                    }
+                }
+            }
+        }
+        eğer oturum ve tur==2 ve değil pano_gecmis.acik ve değil menu_fare {
             değişken tuslar: tam64=sis_alan(olay,5)&7;
             değişken basilan: tam64=tuslar&(once_ses_tuslar^7);
             once_ses_tuslar=tuslar;
@@ -5600,12 +5713,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eylem=MENU_TAKVIM; menu_fare=doğru;
             } değilse eğer pnc_konum_kimlik(&m,mx,my)<0 {
                 eşleş masa_simge_bul(baglam,mx,my) {
-                    hiç=>{simge_y=-1;}
+                    hiç=>{simge_son=0;}
                     değer(simge)=>{
-                        değişken simdi: tam64=sis_tik();
-                        eğer simge_y==simge.y ve simdi-simge_tik<=40 {
-                            eylem=simge.tur; belge=simge.yol; simge_y=-1;
-                        } değilse { simge_y=simge.y; simge_tik=simdi; }
+                        simge_surukle=MasaSimgeSurukle {simge:değer(simge),x:mx,y:my,hareket:yanlış,iptal:yanlış};
                         menu_fare=doğru;
                     }
                 }
@@ -5729,7 +5839,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer değil sol { cubuk_basili=yanlış; }
             değişken degisti: mantıksal=yanlış;
             eğer h.taban!=0 { masa_hasar_izle(&değişken h,&m); }
-            eğer menu_fare { cubuk_basili=doğru; }
+            eğer menu_fare ve sol { cubuk_basili=doğru; }
             eğer tiklandi ve değil menu_fare ve y>=m.yuk {
                 cubuk_basili=doğru;
                 degisti=masa_cubuk_tikla(&değişken m,x,y);

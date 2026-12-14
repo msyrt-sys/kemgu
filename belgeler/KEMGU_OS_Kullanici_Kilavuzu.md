@@ -1887,6 +1887,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
 | Başlığı kenara veya köşeye sürükleme | Bırakınca yarıya veya çeyreğe döşer. Başlığı içeri çekince pencere önceki boyutuna döner. | `dalga45-doseme` |
+| Masaüstü simgesini sürükleme | Simgeyi bırakırken boş ızgara hücresine hizalar. Esc sürüklemeyi iptal eder. | `dalga45-simge-dose` |
 | Görev çubuğundaki saate sol tıklama | Aylık takvimi açar veya kapatır. | `dalga45-takvim-not` |
 | Görev çubuğundaki saate sağ tıklama | Dijital ve analog Saat penceresini açar. | `dalga45-saat-alarm` |
 | Saat'te F2/F3 | Kronometreyi başlatır veya duraklatır, F3 sıfırlar. | `dalga45-saat-alarm` |
@@ -2041,6 +2042,9 @@ Bozuk veya eksik dosyada yerleşik duvar kâğıdı kullanılır.
 
 Terminal ve Merhaba simgelerini çift tıklayarak yeni terminali veya
 örnek belgeyi açabilirsiniz.
+Simgeleri boş bir konuma sürükleyip bırakın. Masaüstü simgeyi en yakın
+ızgara hücresine hizalar. Dolu hücreye bırakmak konumu korur. Sürükleme
+sırasında Esc iptal eder. Kurulu oturumda yerleşim yeniden açılışta geri gelir.
 
 #### Uygulama menüsü
 

@@ -2172,3 +2172,11 @@ _dalga45-notlar-markdown: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh notlar-markdown
 
 test-drivers: dalga45-notlar-markdown
+
+.PHONY: dalga45-simge-dose _dalga45-simge-dose
+dalga45-simge-dose:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-simge-dose
+_dalga45-simge-dose: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh simge-dose
+
+test-drivers: dalga45-simge-dose
