@@ -26,6 +26,7 @@ kullan drivers::usb::hid_fare::{ hid_fare_rapor };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
+kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu };
 kullan drivers::ses::wav::{ wav_coz };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
@@ -5364,6 +5365,7 @@ işlev kd_cpu_kimlik() -> metin {
 }
 işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>) {
     kd_pci_rapor_ayrinti(satirlar);
+    hda_rapor(satirlar);
     eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
     dizi_ekle(satirlar,kd_cpu_kimlik());
     eğer uefi_mi() { kd_firmware_rapor(satirlar); }
@@ -6747,6 +6749,199 @@ işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin,sikistir: mantıksal) -
             } }
         } }
     } }
+}
+
+yapı HdaHalkalar { bar: tam64; dma: tam64; corb: tam32; rirb: tam32; }
+yapı HdaCodec { adres: tam32; kimlik: tam64; grup: tam32; ilk: tam32; agac: Dizi<HdaDugum>; yol: HdaYol; }
+
+işlev hda_reset(bar: tam64) -> mantıksal {
+    değişken durum: tam64=0;
+    iken durum<=1 {
+        kem_mmio_yaz32(bar+8,durum);
+        değişken son: tam64=kem_tik_oku()+10;
+        iken (kem_mmio_oku32(bar+8)&1)!=durum {
+            eğer kem_tik_oku()>=son { ver yanlış; }
+            kem_bekle_us(10);
+        }
+        // Intel HDA §4.1: reset sonrasında codec bağlantı bildirimi için giriş zamanı.
+        değişken bekle: tam64=kem_tik_oku()+2;
+        iken kem_tik_oku()<bekle { kem_bekle_us(100); }
+        durum=durum+1;
+    }
+    ver doğru;
+}
+
+işlev hda_halkalari_kur(bar: tam64, dma: tam64) -> mantıksal {
+    eğer (kem_fiz_oku8(bar+78)&64)==0 veya (kem_fiz_oku8(bar+94)&64)==0 { ver yanlış; }
+    kem_fiz_yaz8(bar+78,2); kem_fiz_yaz8(bar+94,2);
+    kem_mmio_yaz32(bar+64,dma&4294967295); kem_mmio_yaz32(bar+68,dma>>32);
+    değişken rirb: tam64=dma+1024;
+    kem_mmio_yaz32(bar+80,rirb&4294967295); kem_mmio_yaz32(bar+84,rirb>>32);
+    kem_mmio_yaz16(bar+72,0);
+    kem_mmio_yaz16(bar+74,32768);
+    kem_mmio_yaz16(bar+74,0);
+    kem_mmio_yaz16(bar+88,32768);
+    kem_mmio_yaz16(bar+90,1);
+    kem_dma_bariyeri();
+    // QEMU 8.2 CORB, yanıt durumu temizlenene dek eşikte durur. INTCTL kapalı kalır.
+    kem_fiz_yaz8(bar+92,3); kem_fiz_yaz8(bar+76,2);
+    ver (kem_fiz_oku8(bar+92)&2)!=0 ve (kem_fiz_oku8(bar+76)&2)!=0;
+}
+
+işlev hda_komut(h: &değişken HdaHalkalar, adres: tam32, no: tam32, fiil: tam32, veri: tam32) -> tam64 {
+    h.corb=(h.corb+1)&255;
+    kem_mmio_yaz32(h.dma+4*(h.corb olarak tam64),hda_emir(adres,no,fiil,veri));
+    kem_dma_bariyeri();
+    kem_mmio_yaz16(h.bar+72,h.corb);
+    değişken son: tam64=kem_tik_oku()+5;
+    iken (kem_mmio_oku16(h.bar+88)&255)==h.rirb {
+        eğer kem_tik_oku()>=son { ver -1; }
+        kem_bekle_us(10);
+    }
+    h.rirb=(h.rirb+1)&255;
+    eğer (kem_mmio_oku16(h.bar+88)&255)!=h.rirb { ver -1; }
+    kem_dma_bariyeri();
+    değişken p: tam64=h.dma+1024+8*(h.rirb olarak tam64);
+    değişken durum: tam64=kem_mmio_oku32(p+4);
+    değişken yanit: tam64=kem_mmio_oku32(p);
+    kem_fiz_yaz8(h.bar+93,1);
+    eğer (durum&31)!=(adres olarak tam64) { ver -1; }
+    ver yanit;
+}
+
+işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimlik: tam64) -> seçimlik<HdaCodec> {
+    değişken aralik: tam64=hda_komut(h,adres,grup,3840,4);
+    değişken ilk: tam32=((aralik>>16)&255) olarak tam32;
+    değişken adet: tam32=(aralik&255) olarak tam32;
+    eğer aralik<0 veya ilk<1 veya adet<1 veya ilk+adet>128 { ver hiç; }
+    değişken agac: Dizi<HdaDugum> = [];
+    değişken no: tam32=ilk;
+    iken no<ilk+adet {
+        değişken a: tam64=hda_komut(h,adres,no,3840,9);
+        eğer a<0 { ver hiç; }
+        değişken pin: tam64=0;
+        eğer hda_dugum_turu(a)==4 {
+            pin=hda_komut(h,adres,no,3840,12);
+            eğer pin<0 { ver hiç; }
+        }
+        değişken baglar: Dizi<tam32> = [];
+        eğer (a&256)!=0 {
+            değişken uzunluk: tam64=hda_komut(h,adres,no,3840,14);
+            eğer uzunluk<0 { ver hiç; }
+            değişken n: tam32=(uzunluk&127) olarak tam32;
+            değişken uzun: mantıksal=(uzunluk&128)!=0;
+            değişken adim: tam32=4;
+            eğer uzun { adim=2; }
+            değişken i: tam32=0;
+            iken i<n {
+                değişken b: tam64=hda_komut(h,adres,no,3842,i);
+                değişken kalan: tam32=n-i;
+                eğer kalan>adim { kalan=adim; }
+                eğer b<0 veya değil hda_bag_sozcugu(baglar,b,uzun,kalan) { ver hiç; }
+                i=i+adim;
+            }
+        }
+        dizi_ekle(agac,HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar});
+        no=no+1;
+    }
+    eşleş hda_cikis_yolu(agac,ilk) {
+        hiç=>{ver hiç;}
+        değer(y)=>{ver değer(HdaCodec {adres:adres,kimlik:kimlik,grup:grup,ilk:ilk,agac:agac,yol:y});}
+    }
+}
+
+işlev hda_codec_ara(h: &değişken HdaHalkalar) -> seçimlik<HdaCodec> {
+    değişken varolan: tam32=kem_mmio_oku16(h.bar+14)&32767;
+    değişken adres: tam32=0;
+    iken adres<15 {
+        eğer (varolan&(1<<adres))!=0 {
+            değişken kimlik: tam64=hda_komut(h,adres,0,3840,0);
+            eğer kimlik>0 ve kimlik!=4294967295 {
+                değişken aralik: tam64=hda_komut(h,adres,0,3840,4);
+                değişken grup: tam32=((aralik>>16)&255) olarak tam32;
+                değişken son: tam32=grup+((aralik&255) olarak tam32);
+                iken aralik>=0 ve grup<son ve grup<128 {
+                    değişken tur: tam64=hda_komut(h,adres,grup,3840,5);
+                    eğer tur>=0 ve (tur&255)==1 {
+                        eşleş hda_agac_oku(h,adres,grup,kimlik) { hiç=>{} değer(c)=>{ver değer(c);} }
+                    }
+                    grup=grup+1;
+                }
+            }
+        }
+        adres=adres+1;
+    }
+    ver hiç;
+}
+
+işlev hda_bar_bul() -> sonuç<tam64,metin> {
+    eşleş bm_pci_bul(4,3,0) {
+        hata(e)=>{ver hata("HDA aygit bulunamadi");}
+        tamam(bdf)=>{
+            // UEFI yalnız ölçtüğü ve eşlediği MMIO BAR'larını kullanır.
+            değişken i: tam64=0;
+            değişken tablo: tam64=0;
+            değişken adet: tam64=0;
+            güvensiz { tablo=pci_bar_tablo; adet=pci_bar_sayi; }
+            iken i<adet {
+                değişken kayit: tam64=tablo+i*40;
+                eğer kem_mmio_oku32(kayit)==(bdf olarak tam64) ve kem_mmio_oku64(kayit+8)==0 {
+                    değişken taban: tam64=kem_mmio_oku64(kayit+24);
+                    değişken boy: tam64=kem_mmio_oku64(kayit+32);
+                    eğer taban<=0 veya boy<4096 veya (kem_mmio_oku64(kayit+16)&1)!=0 {
+                        ver hata("HDA BAR gecersiz");
+                    }
+                    kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
+                    ver tamam(taban);
+                }
+                i=i+1;
+            }
+            ver hata("HDA MMIO BAR eslenmedi");
+        }
+    }
+}
+
+işlev hda_codec_oku(bar: tam64,
+    // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
+    pencere: tekkez<tam64>
+) -> sonuç<HdaCodec,metin> {
+    değişken dma: tam64=kullan(pencere);
+    değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA halka baslatilamadi");
+    eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
+        eşleş hda_codec_ara(&değişken h) {
+            hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
+            değer(c)=>{sonuc=tamam(c);}
+        }
+    }
+    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
+    kem_dma_bariyeri();
+    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 { ver hata("HDA DMA durdurulamadi"); }
+    uefi_surec_iade(dma,1);
+    ver sonuc;
+}
+
+işlev hda_rapor(satirlar: Dizi<metin>) {
+    eşleş hda_bar_bul() {
+        hata(e)=>{dizi_ekle(satirlar,e);}
+        tamam(bar)=>{
+            değişken dma: tam64=uefi_surec_sifir_ayir(1);
+            eğer dma==0 { dizi_ekle(satirlar,"HDA DMA sayfasi yok"); ver; }
+            // Rapor tamamlanana dek CORB ve RIRB sayfasının tek sahibi.
+            değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
+            eşleş hda_codec_oku(bar,pencere) {
+                hata(e)=>{dizi_ekle(satirlar,e);}
+                tamam(c)=>{
+                    değişken s: metin=kd_tamsayi("HDA_CODEC",c.adres olarak tam64);
+                    s=kd_tamsayi(kd_tamsayi(s,c.kimlik),c.grup olarak tam64);
+                    dizi_ekle(satirlar,s);
+                    değişken yol: metin="HDA_CIKIS";
+                    için no: c.yol.dugumler { yol=kd_tamsayi(yol,no olarak tam64); }
+                    dizi_ekle(satirlar,yol);
+                }
+            }
+        }
+    }
 }
 
 yapı Ac97Donanim { nabm: tam32; }

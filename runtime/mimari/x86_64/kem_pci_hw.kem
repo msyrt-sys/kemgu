@@ -75,6 +75,16 @@ küresel değişken pci_ecam_yollari: tam64 = 0;
     *p = (v & 4294967295) olarak dtam32;
 }
 
+çıplak işlev kem_mmio_oku16(adres: tam64) -> tam32 {
+    değişken p: *dtam16 = adres olarak *dtam16;
+    ver ((*p) olarak tam32)&65535;
+}
+
+çıplak işlev kem_mmio_yaz16(adres: tam64, v: tam32) {
+    değişken p: *dtam16 = adres olarak *dtam16;
+    *p = v olarak dtam16;
+}
+
 çıplak işlev kem_mmio_oku64(adres: tam64) -> tam64 {
     değişken p: *tam64 = adres olarak *tam64;
     ver *p;

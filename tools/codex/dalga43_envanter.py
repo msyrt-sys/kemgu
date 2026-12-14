@@ -13,8 +13,10 @@ EKRANLAR = KOK / 'docs/drivers/dalga43_ekranlar'
 SON_BOLUM = 18
 EK_ADEDI = 4
 SATIR = re.compile(r'^\| (?:\d+|Ek [1-4]) \|')
-GOREV = 'otomasyon/chatgpt/CODEX_GOREV_43.md'
-GOREV_COMMIT = 'ca320748'
+GOREVLER = {
+    'otomasyon/chatgpt/CODEX_GOREV_43.md': 'ca320748',
+    'otomasyon/chatgpt/CODEX_GOREV_44.md': '30871082',
+}
 
 
 def kapsam():
@@ -23,14 +25,14 @@ def kapsam():
     izin = re.compile(r'^(?:test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
                       r'(?:runtime/mimari|drivers|tests|test/kullanici|tools|belgeler|boot|docs)/)')
     korunan = {'runtime/kem_heap.kem', 'runtime/kem_tahliye.kem'}
-    disarida = [yol for yol in fark if yol != GOREV and
+    disarida = [yol for yol in fark if yol not in GOREVLER and
                 (yol in korunan or not izin.match(yol))]
     if disarida:
         raise ValueError(f'Kapsam dışı yollar {disarida}')
-    if GOREV in fark:
-        ayni = subprocess.run(['git', 'diff', '--quiet', GOREV_COMMIT, '--', GOREV], cwd=KOK)
+    for gorev in set(fark) & GOREVLER.keys():
+        ayni = subprocess.run(['git', 'diff', '--quiet', GOREVLER[gorev], '--', gorev], cwd=KOK)
         if ayni.returncode:
-            raise ValueError('Claude görev dosyası değişti')
+            raise ValueError(f'Claude görev dosyası değişti ({gorev})')
     return len(fark)
 
 

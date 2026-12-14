@@ -1833,3 +1833,12 @@ dalga43-kilit:
 
 _dalga43-kilit: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh kilit
+
+.PHONY: dalga44-hda _dalga44-hda
+test-drivers: dalga44-hda
+
+dalga44-hda:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-hda
+
+_dalga44-hda: $(X86_KAHIN_ON)
+	@bash tests/drivers/ses/dalga44_hda.sh
