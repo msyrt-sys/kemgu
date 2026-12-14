@@ -137,7 +137,7 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 ## Ek 2 — GOP parlaklığı ve boşta ekran
 
-- Ayarlar, GOP renklerini F5 ile dört düzeye indirir ve F6 ile boşta kalma süresini seçer. Süre dolunca ekran kararır, girdiyle açık pencereler geri çizilir. Özellik yazılımsal GOP parlaklığını değiştirir.
+- Ayarlar, GOP renklerini F5 ile dört düzeye indirir ve F6 ile boşta kalma süresini seçer. Süre dolunca ekran kararır, girdiyle açık pencereler geri çizilir. Özellik yazılımsal GOP parlaklığını değiştirir. [QEMU örneği](dalga44_ekranlar/ek02_ekran.png)
 - `dalga44-ekran` iki derleyicide %75 RGB değerlerini PSF hücreleriyle karşılaştırdı. Beş saniye ayarında tam siyah ekranı, Shift ile dönüşü, oturum açılınca varsayılanları ve 2× yazıyı doğruladı. Sabit %100 mutasyonu ilk karartılmış hücrede reddedildi. Günlükler `build/dalga44/ekran-ek2-olcek.log` ve `ekran-mut-*.log`.
 
 ## Ek 3 — RTL8139 ağ sürücüsü
@@ -147,5 +147,11 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 ## Ek 4 — ACPI pil göstergesi
 
-- Üst düzey SSDT aygıtındaki statik `_HID`, `_BIF` ve `_BST` değerleri açılışta denetlenir. Pil durumu donanım raporuna ve masaüstü görev çubuğuna taşınır. Dinamik AML ve gömülü denetleyici yöntemleri için veri bulunmaz.
+- Üst düzey SSDT aygıtındaki statik `_HID`, `_BIF` ve `_BST` değerleri açılışta denetlenir. Pil durumu donanım raporuna ve masaüstü görev çubuğuna taşınır. Dinamik AML ve gömülü denetleyici yöntemleri için veri bulunmaz. [QEMU örneği](dalga44_ekranlar/ek04_pil.png)
 - İki derleyicide QEMU'ya verilen sentetik pil tablosu %65 ve şarj durumunu gösterdi. Kâhin seri raporu ve simgenin 143 pikselini doğruladı. Standart q35 açılışında pil alanı gizli kaldı. Dolguyu küçülten mutasyon iki derleyicide reddedildi. Günlükler `build/dalga44/pil-ek4-son.log` ve `pil-mut-*.log`.
+
+## Ekler sonrası doğrulama
+
+- Spark'ta `a3063839` üzerinde `make -f tests/drivers/Makefile.drivers -k -j10 --output-sync=target test-drivers` 5 dk 05 sn sürdü ve çıkış 0 verdi. Ham günlük `build/dalga44/son-driverlar.log` altında.
+- Sürücü takımından sonra yerel `make -k -j10 --output-sync=target test_tumu_olcum` aynı commit'te 22 dk 19 sn sürdü ve çıkış 0 verdi. Tarif tablosunda 264 yeşil kapı ve 0 → 0 geçici dizin. Zaman raporunda çekirdek önbelleği ve iki şemsiye hedef için bütçe uyarısı, x86 ekran ve ARM MCS ilerleme ölçümleri için süre uyarısı var. Ham kayıtlar `build/dalga44/ekler-sonu.*` altında.
+- Lint, x86 ve ARM sistem çağrısı ABI denetimi ve yerel mutasyon envanteri geçti. 22 mutasyon kaydı ve 9 PNG doğrulandı.
