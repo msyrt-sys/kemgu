@@ -34,6 +34,8 @@ Eski çizim yolu, `pnc_satir_parcasi` içindeki döngüden bu işlevi piksel ba�
 
 Ham IR ve örnek `build/dalga43/c43-001*` altında. Aşama ölçümleri [ilerleme kaydında](codex43_ilerleme.md).
 
+D-956 ana dalda birleştirildikten sonra aynı örnek iki derleyicide yeniden üretildi. Öz derleyicinin güncel gövdesinde geçici bölge çağrıları kalmadı. Güncel IR çıktıları `build/dalga43/c43-001-d956-*` altında.
+
 ## C43-002 — Büyük ELF okumaları sonrasında çekirdek yığını büyüyordu
 
 Tohum 43 ile karışık QEMU iş yükü, her SSH ve HTTPS istemcisi yüklemesinin ardından canlı çekirdek belleğinde artış ölçtü. Boş fiziksel çerçeveler ve bekleyen süreç sayısı sabitti. C koşumunda altı ağ aracı yüklemesi sonrasında canlı çekirdek belleği 2.827.072 bayttan 8.893.968 bayta çıktı. Öz derleyicide beş yüklemede 3.427.344 bayttan 9.953.328 bayta çıktı.
@@ -118,3 +120,5 @@ store ptr %11, ptr %1
 ```
 
 Örnek, iki IR çıktısı ve hata iletisi `build/dalga43/c43-008*` altında.
+
+D-955 ve D-956 ana dalda birleştirildikten sonra C43-006 ve C43-008 yeniden çalıştırıldı. C çıktısındaki işaretçi türü hatası ve öz derleyicideki seçimlik dizi hatası sürüyor. Güncel sonuçlar `build/dalga43/c43-006-d956-*` ve `c43-008-d956-*` altında.

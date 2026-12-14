@@ -147,3 +147,16 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn 
 
 - Ayarlar, oturum, çöp kutusu, yerel HTTPS tarayıcı, galeri, görev yöneticisi, arama ve ARM64 başlatma örnekleri güncellendi. `dalga43-kilavuz` örnekleri kendi QEMU kapılarında çalıştırır. Konuk kılavuzunda dört yeni veya güncellenen konu Markdown kaynağıyla karşılaştırıldı. İlk ayarlar konusu PSF piksel kâhininde iki derleyicide aynı kareyi verdi. [QEMU örneği](dalga43_ekranlar/17_kilavuz.png)
 - Kılavuz denetimi 93 konu, 192 örnek, 504 komut satırı ve 155 kâhin saydı. Bilinmeyen konu test edildi. Konukta 1024×768 değerinin 1024×760 yapılması iki derleyicide aynı kılavuz komutuna düşen metin farkıyla yakalandı. Ham günlükler `kilavuz-son2.log`, `kilavuz-belge.log` ve `kilavuz-mut2.log` altında.
+
+## 18 — Ardışık tam takımlar
+
+- Spark'ta `8d6c1a83` üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` iki kez art arda çalıştı. Her koşum 263 kapı ve çıkış kodu 0 verdi. Derleme belleği mevcut tavanlarla geçti. Geçici dizin sayısı iki koşumda da 0 → 0 kaldı.
+
+| Koşum | Duvar saati | Ham kayıt |
+| --- | --- | --- |
+| 1 | 21 dk 52 sn | `build/dalga43/son1*` |
+| 2 | 20 dk 45 sn | `build/dalga43/son2*` |
+
+- İlk koşumun geçmiş süre karşılaştırmasında blok, ekran ve WCET kapılarında uyarı kaydedildi. İkinci koşumda bu karşılaştırma uyarıları görülmedi.
+- Teslim çizim kapısı her derleyicide 12 kareyi ve kare başına 45.440 piksel sunulduğunu doğruladı. Profil kapalı ELF'lerinde sayaç okuması ve tablo bulunmadı. Önceki pencere alanı çizimden çıkarıldığında iki derleyicide (176, 120) pikselindeki eski kenar yakalandı. Günlükler `teslim-profil.log` ve `teslim-mut.log` altında. [QEMU örneği](dalga43_ekranlar/18_tam_takim.png)
+- D-956 sonrası ARM64 duvar kâğıtlı sürükleme deneyinde önce ve sonra üçer koşum alındı. C çizim medyanı 2,679 ms → 1,735 ms ve en uzun örnek 6,789 ms → 3,795 ms. Öz derleyicide medyan 3,621 ms → 4,196 ms ve en uzun örnek 4,225 ms → 4,739 ms. Ham sayaçlar `arm-olcum.log` ve `arm-olcum-oz.log` altında.
