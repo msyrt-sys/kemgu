@@ -1790,6 +1790,25 @@ komutlar grafik oturumdan bağımsız çalışır.
 | PrintScreen | `/ev/ekran_NNN.png` yoluna kaydeder | `dalga42-ekran-goruntusu` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
 
+#### Grafik Ayarlar
+
+KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla
+seçip Enter'a basın. Bir alanı düzenlerken Enter değeri uygular ve Esc
+düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı değiştirir.
+
+- **Tema** satırı açık, koyu ve yüksek karşıtlık arasında geçiş yapar.
+- **Duvar** alanına PNG veya JPEG dosyasının mutlak yolunu yazın. `-` düz
+  zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
+- **Klavye** satırı Türkçe Q ve US düzenleri arasında geçiş yapar.
+- **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
+- **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
+  boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.
+  **Ağ** satırına tıklayarak DHCP'ye dönün.
+
+Kurulu x86 sisteminde görünüm `/ayarlar/erisim` içinde, klavye, saat ve ağ
+ayarları `/ayarlar/sistem.cfg` içinde saklanır. `dalga43-ayarlar` kapısı
+değişiklikleri uygulama açıkken ve konuk yeniden açıldıktan sonra doğrular.
+
 #### Pencereli masaüstü
 
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak

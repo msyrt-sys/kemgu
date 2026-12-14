@@ -9588,7 +9588,7 @@ işlev ks_oturum_geri(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,ke: &
     ver [];
 }
 
-işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişken EkranFare,tr: &değişken KlavyeDurumu) {
+işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
     tr.us=a.us;
     güvensiz {
         kd_saat_dakika=a.saat_dakika;
@@ -9606,6 +9606,10 @@ işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişk
             eşleş ag_komut("dhcp") { hata(e)=>{bm_yaz(metin_birlestir("UYARI DHCP ayari: ",e));} tamam(v)=>{} }
         }
     }
+}
+
+işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişken EkranFare,tr: &değişken KlavyeDurumu) {
+    kd_ayar_sistem_uygula(a,tr);
     değişken kip: metin=a.kip;
     eğer metin_uzunluk(kip)==0 ve ke.var ve uefi_mi() {
         eşleş uefi_bilgi() { hata(e)=>{} tamam(b)=>{

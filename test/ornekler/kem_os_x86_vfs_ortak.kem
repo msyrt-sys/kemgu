@@ -55,6 +55,7 @@ sabit KX_SIS_IMLEC: tam64 = 64;
 sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
 sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
+sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -1402,6 +1403,30 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     ver 0;
 }
 
+işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    güvensiz {
+        eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
+    }
+    eğer tur<0 veya tur>1 veya n<1 veya n>1024 { ver -22; }
+    eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
+    değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
+    değişken i: tam32=0;
+    iken (i olarak tam64)<n { yaz_u8(x,i,kis_buf_oku8(p,i) olarak tam64); i=i+1; }
+    değişken a: SistemAyarlari=ayar_varsayilan();
+    değişken yol: metin="/ayarlar/erisim";
+    eğer tur==1 {
+        eşleş ayar_coz(x) { hata(e)=>{ver -22;} tamam(deger)=>{a=deger;} }
+        yol="/ayarlar/sistem.cfg";
+    } değilse eğer n<3 veya n>258 { ver -22; }
+    değişken y: KabukYol=KabukYol {indeks:b.disk.veri,yol:yol};
+    b.degisti=doğru;
+    eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+    değişken r: tam64=ksv_esitle(b);
+    eğer r==0 ve tur==1 { kd_ayar_sistem_uygula(a,&değişken b.tr); }
+    ver r;
+}
+
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     güvensiz {
         eğer ksv_bolge_adresi!=0 ve ksv_bolge_adresi!=(bölge_bu() olarak tam64) {
@@ -1419,6 +1444,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
         }
     }
     eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
+    eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
@@ -1519,7 +1545,7 @@ movq (%rsp), %rsp"#
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
-         num!=KX_SIS_EKRAN_YAZ {
+         num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ {
         ver ksv_cagir(kalici,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();
