@@ -35,3 +35,21 @@
 
 - Piksel yazma ve kırpma sınırı güncelleme işlevlerinden gereksiz geçici bölge çağrıları kaldırıldı. Öz derleyicinin kalan bölge çağrıları için en küçük örnek ve iki IR kesiti [C43-001 kaydında](codex43_bulgular.md#c43-001--öz-derleyici-piksel-yazarken-geçici-bölge-açıyor).
 - QMP tablosu ve bağımsız piksel kâhini iki derleyicide üçer kez geçti. Piksel yazma işlevine bölge çağrısını döndüren mutasyon öz ELF'te yakalandı. Glif bitini tersleyen mutasyon iki derleyicide ilk masaüstü karesinde `(72, 68)` pikselinde yakalandı. Ham günlükler `build/dalga43/asamalar-*.log` altında.
+
+## 4 — Karışık masaüstü yükü
+
+- Tohum 43 ile her turda terminal, SSH, HTTPS indirme, grafik dosya kopyalama, düzenleyici ve Alt+Tab ile pencere geçişi uygulanıyor. Ağ eşleri 127.0.0.1 üzerinde ve QEMU ağı yalnız bu eşlere yönlendiriliyor. Ölçüm aralığı 300 saniye, iş yükü adımları arasında 30 saniye bekleniyor. [QEMU örneği](dalga43_ekranlar/04_karma_yuk.png)
+- Hızlı deneme iki derleyicide çekirdek yığını büyümesini gösterdi. Ham ELF verisini tutan geçici bölge artık aktarım sonrasında bırakılıyor. Bölgeyi bırakmayan mutasyon iki derleyicide de bellek kapısında yakalandı. [C43-002](codex43_bulgular.md#c43-002--büyük-elf-okumaları-sonrasında-çekirdek-yığını-büyüyordu)
+- Canlı masaüstü yığınındaki büyümeye karşı çizim arka tamponu artık en fazla 256 satır tutuyor. 1280×800 masaüstünün açılışında iki derleyicide 2.662.400 bayt daha az canlı yığın ölçüldü. Pencere, duvar kâğıdı ve kare profili kapıları geçti. İkinci şeridi yanlış hedefe sunan mutasyonu iki derleyicide de bağımsız piksel kâhini yakaladı.
+- Şeritli arka tamponla üç çizim koşumunda C medyanı 24,3 ms ve en uzun kare 26,1 ms. Öz derleyicide medyan 31,9 ms ve en uzun kare 59,6 ms. Günlükler `build/dalga43/yuk-serit-perf-*.log` altında.
+- Yoğun koşumda QMP yığın okuyucusunun sayfa sınırı varsayımı kırıldı. Okuyucu 4 KiB ve 2 MiB eşlemelerde iki parçayı ayrı ayrı çeviriyor. [C43-004](codex43_bulgular.md#c43-004--qmp-okuyucusu-sayfa-sınırında-duruyordu)
+- Düzeltilen okuyucu ve şeritli arka tamponla yoğun koşum 18 dakikayı geçti. C derleyicisi 833, öz derleyici 552 iş yükü adımı tamamladı. Derleyici başına 37 örneğin tamamında boş fiziksel çerçeve sayısı değişmedi ve örnek anında bir süreç vardı. Kısa çekirdek, UEFI, çoklu süreç, boru ve program regresyonları, kapı-yüzey ve lint denetimleri geçti.
+- Dördüncü bölümün ek `make -k -j10 --output-sync=target test_tumu_olcum` koşumu Spark'ta 37 dk 29 sn sürdü. Zaman raporunda 263 kapı, çıkış 0, üst düzey geçici dizin sayısı 0 → 0. Açılış süresi kapısının ilk konak medyanı 789,4 ms idi. Çekişmeli yeniden ölçümde konak 518,1 ms ve konuk 401,3 ms ile mevcut eşiğin altında kaldı. Günlük ve raporlar `build/dalga43/bolum4-tam.*` altında.
+- Düzeltilen okuyucuyla dört saatlik Spark koşumu çıkış 0 verdi. C derleyicisi 14.400,000 saniyede 464, öz derleyici 14.402,749 saniyede 454 iş yükü adımı tamamladı. Derleyici başına 49 örnek alındı. En uzun ölçüm aralığı C için 300,596, öz derleyici için 302,749 saniye oldu. Ham örnekler `build/dalga43/yuk-kemgu.DXFgkg.csv` ve `build/dalga43/yuk-codegen.XAu6dI.csv` altında. Önceki iki koşumdan sırasıyla 35 ve 10 dakikalık karşılaştırma verisi alındı.
+
+| Derleyici | Masaüstü canlı yığın, bayt | Çekirdek canlı yığın, bayt | `kem_heap_kullanimi`, bayt | Boş çerçeve | Süreç |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C | 1.524.112 → 3.885.152 | 1.843.312 → 8.238.128 | 2.351.792 → 8.647.856 | 41.550 → 41.550 | 1 → 1 |
+| Öz | 1.589.728 → 4.606.608 | 2.181.248 → 9.166.272 | 3.597.456 → 10.549.360 | 41.354 → 41.354 | 1 → 1 |
+
+- İlk 10 dakikanın ardından alınan 47 örnekte canlı masaüstü yığınının doğrusal eğimi C için +551.118, öz derleyici için +716.370 bayt/saat. Çekirdek canlı yığın eğimi C için +1.571.559, öz derleyici için +1.711.317 bayt/saat. [C43-003](codex43_bulgular.md#c43-003--uygulama-oturumunda-canlı-masaüstü-yığını-artıyor)

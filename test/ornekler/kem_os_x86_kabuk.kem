@@ -1510,6 +1510,60 @@ sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;
         p.sicak=doğru;
     }
 }
+
+yapı KsElfOkuma { aygit: tam64; hedef: tam64; parca: KsElfParca; ileti: metin; }
+
+// Ham okuma dizisi süreç çerçevelerine kopyalanınca ömrü biter.
+işlev ks_elf_ham_aktar(is: tam64) {
+    güvensiz {
+        değişken p: *KsElfOkuma=is olarak *KsElfOkuma;
+        değişken a: *BlokDonanim=(*p).aygit olarak *BlokDonanim;
+        değişken aygit: BlokDonanim=*a;
+        değişken q: KsElfParca=(*p).parca;
+        eşleş bd_ham_oku(&değişken aygit,q.lba,q.sektor) {
+            hata(e) => { (*p).ileti=e; }
+            tamam(b) => {
+                eğer değil ks_parca_kopyala(b,q.bas,q.boy,(*p).hedef) { (*p).ileti="ELF kisa okuma"; }
+            }
+        }
+        *a=aygit;
+    }
+}
+
+çıplak işlev ks_elf_ham_cagir(bolge: *tam8,is: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_elf_ham_aktar
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc)
+        girdi("r",bolge) girdi("r",is)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
+işlev ks_elf_ham_parca(a: &değişken BlokDonanim, q: KsElfParca, hedef: tam64) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken b: *tam8=kdl_bolge_olustur();
+        eğer (b olarak tam64)==0 { ver hata("surec icin RAM yetmedi"); }
+        değişken is: KsElfOkuma=KsElfOkuma {aygit:a olarak *BlokDonanim olarak tam64,hedef:hedef,parca:q,ileti:""};
+        ks_elf_ham_cagir(b,(&is) olarak *KsElfOkuma olarak tam64);
+        değişken e: metin="";
+        eğer metin_uzunluk(is.ileti)>0 { e=metin_kes(is.ileti,0,metin_uzunluk(is.ileti)); }
+        kdl_bolge_serbest(b);
+        eğer metin_uzunluk(e)>0 { ver hata(e); }
+        ver tamam(doğru);
+    }
+}
+
 işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<mantıksal,metin> {
     değişken yer: KxsYer = kxs_yer(p.plan.giris);
     değişken fizik: tam64 = kxm_o64(kxs_baglam(y)+KXS_CR3_OFS)+(yer.tablo olarak tam64)*4096;
@@ -1532,9 +1586,9 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
                 bas=0; kalan=kalan-n; hedef=hedef+(n olarak tam64); i=i+1;
             }
         } değilse {
-            eşleş bd_ham_oku(&değişken a,q.lba,q.sektor) {
+            eşleş ks_elf_ham_parca(&değişken a,q,hedef) {
                 hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
-                tamam(b) => { eğer değil ks_parca_kopyala(b,q.bas,q.boy,hedef) { ver hata("ELF kisa okuma"); } }
+                tamam(v) => { }
             }
         }
         eğer q.kacis>=0 {

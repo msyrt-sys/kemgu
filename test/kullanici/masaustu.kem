@@ -35,6 +35,7 @@ sabit MASA_SON: tam32 = 384;
 sabit MASA_TAM_GEN: tam32 = 1280;
 sabit MASA_TAM_YUK: tam32 = 800;
 sabit MASA_CUBUK_YUK: tam32 = 24;
+sabit MASA_SUNUM_SATIR: tam32 = 256;
 sabit MASA_BILDIRIM_GEN: tam32 = 248;
 sabit MASA_BILDIRIM_YUK: tam32 = 32;
 sabit CUBUK_ARKA: tam32 = 0x223249;
@@ -615,7 +616,9 @@ işlev masa_girdi_ciz(m: &PencereMasa, taban: tam64, baglam: tam64, satir: tam32
 
 işlev masa_hasar_kur(m: &PencereMasa, istek: tam64) -> MasaHasar {
     değişken bellek: tam64=0;
-    eğer m.denetimler { bellek=kag_ayir((m.gen olarak tam64)*(m.yuk olarak tam64)*4); }
+    eğer m.denetimler {
+        bellek=kag_ayir((m.gen olarak tam64)*(masa_alt(m.yuk,MASA_SUNUM_SATIR) olarak tam64)*4);
+    }
     ver MasaHasar {taban:bellek,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
         odak:-1,fare_x:0,fare_y:0};
 }
@@ -945,41 +948,42 @@ işlev masa_bildirim_satiri(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32)
     }
 }
 işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -> mantıksal {
-    değişken baslangic: tam64=0;
-    eğer MASA_PROFIL { baslangic=masa_profil_saat(); }
     değişken i: tam32=0;
     değişken adim: tam64=m.gen olarak tam64;
     iken i<h.adet {
         değişken a: PencereAlan=dizi_al(h.kirli,i);
-        değişken y: tam32=a.y;
-        iken y<a.y+a.yuk {
-            değişken satir: tam64=h.taban+(y olarak tam64)*adim*4;
-            pnc_satir_bilesik(m,y,a.x,a.x+a.gen,satir,baglam,masa_satir_doldur,masa_parca_icerik,masa_parca_simge);
-            masa_klip_ayarla(baglam,a.x,a.x+a.gen);
-            masa_bildirim_satiri(m,baglam,satir,y);
-            y=y+1;
+        değişken ilk: tam32=a.y;
+        // Büyük dikdörtgenler aynı arka tamponu yatay şeritler halinde kullanır.
+        iken ilk<a.y+a.yuk {
+            değişken son: tam32=masa_alt(ilk+MASA_SUNUM_SATIR,a.y+a.yuk);
+            değişken baslangic: tam64=0;
+            eğer MASA_PROFIL { baslangic=masa_profil_saat(); }
+            değişken y: tam32=ilk;
+            iken y<son {
+                değişken satir: tam64=h.taban+((y-ilk) olarak tam64)*adim*4;
+                pnc_satir_bilesik(m,y,a.x,a.x+a.gen,satir,baglam,masa_satir_doldur,masa_parca_icerik,masa_parca_simge);
+                masa_klip_ayarla(baglam,a.x,a.x+a.gen);
+                masa_bildirim_satiri(m,baglam,satir,y);
+                y=y+1;
+            }
+            değişken cizim_sonu: tam64=0;
+            eğer MASA_PROFIL { cizim_sonu=masa_profil_saat(); }
+            term_sayi_koy(h.istek,0,a.x olarak tam64); term_sayi_koy(h.istek,1,ilk olarak tam64);
+            term_sayi_koy(h.istek,2,a.gen olarak tam64); term_sayi_koy(h.istek,3,(son-ilk) olarak tam64);
+            değişken bas: tam64=h.taban+(a.x olarak tam64)*4;
+            eğer sis_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }
+            eğer MASA_PROFIL {
+                güvensiz {
+                    masa_profil_cizim=masa_profil_cizim+cizim_sonu-baslangic;
+                    masa_profil_sunum=masa_profil_sunum+masa_profil_saat()-cizim_sonu;
+                }
+            }
+            ilk=son;
         }
         i=i+1;
     }
     masa_klip_ayarla(baglam,0,m.gen);
-    değişken cizim_sonu: tam64=0;
-    eğer MASA_PROFIL { cizim_sonu=masa_profil_saat(); }
-    i=0;
-    iken i<h.adet {
-        değişken a: PencereAlan=dizi_al(h.kirli,i);
-        term_sayi_koy(h.istek,0,a.x olarak tam64); term_sayi_koy(h.istek,1,a.y olarak tam64);
-        term_sayi_koy(h.istek,2,a.gen olarak tam64); term_sayi_koy(h.istek,3,a.yuk olarak tam64);
-        değişken bas: tam64=h.taban+((a.y olarak tam64)*adim+(a.x olarak tam64))*4;
-        eğer sis_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }
-        i=i+1;
-    }
     h.adet=0;
-    eğer MASA_PROFIL {
-        güvensiz {
-            masa_profil_cizim=masa_profil_cizim+cizim_sonu-baslangic;
-            masa_profil_sunum=masa_profil_sunum+masa_profil_saat()-cizim_sonu;
-        }
-    }
     ver doğru;
 }
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {

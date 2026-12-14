@@ -5,7 +5,7 @@ import struct
 import subprocess
 
 from bekle import bekle
-from surec_kahin import ADRES
+from surec_kahin import kullanici_bellek
 
 
 def olcum_kaynagi(kaynak, calisma):
@@ -25,26 +25,6 @@ def surec_sayfalari(c):
         durum, pid, _, _, cr3 = struct.unpack_from('<5Q', ham, yer + 160)
         if durum and pid:
             yield pid, durum, cr3
-
-
-def kullanici_bellek(c, cr3, adres, boy):
-    sonuc = bytearray()
-    while boy:
-        taban = cr3 & ADRES
-        for kay in (39, 30, 21, 12):
-            konum = taban + ((adres >> kay) & 511) * 8
-            deger, = struct.unpack('<Q', c.mem(konum, 8))
-            assert deger & 1, (hex(adres), kay, hex(deger))
-            taban = deger & ADRES
-            if kay in (30, 21) and deger & 128:
-                break
-        maske = (1 << kay) - 1
-        ofset = adres & maske
-        parca = min(boy, maske + 1 - ofset)
-        sonuc.extend(c.mem((taban & ~maske) + ofset, parca))
-        adres += parca
-        boy -= parca
-    return bytes(sonuc)
 
 
 def kare_profili(elf, acik):

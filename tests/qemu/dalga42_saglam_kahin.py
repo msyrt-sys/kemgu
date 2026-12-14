@@ -12,7 +12,7 @@ from dalga33_pencere_kahin import git, uygulamayi_kapat
 from dalga42_masaustu_kahin import dugme_bekle, ekran, tus_vur, uygulama_hucre
 from surec_elf import derle
 from surec_imaj import imajlar
-from surec_kahin import ADRES, SAYFA, SurecConsole
+from surec_kahin import SurecConsole, kullanici_bellek
 
 
 def semboller(elf):
@@ -55,18 +55,7 @@ def anlik_bellek(c, adresler):
         cr3 = etkin[0][4]
 
         def oku(sanal, boy):
-            taban = cr3 & ADRES
-            for kay in (39, 30, 21, 12):
-                a = taban + ((sanal >> kay) & 511) * 8
-                kayit = c.mem(a, 8)
-                deger, = struct.unpack('<Q', kayit)
-                assert deger & 1, (hex(sanal), kay, hex(deger))
-                if kay in (30, 21) and deger & 128:
-                    maske = (1 << kay) - 1
-                    return c.mem((deger & ADRES & ~maske) + (sanal & maske), boy)
-                taban = deger & ADRES
-            assert (sanal & (SAYFA - 1)) + boy <= SAYFA
-            return c.mem(taban + (sanal & (SAYFA - 1)), boy)
+            return kullanici_bellek(c, cr3, sanal, boy)
 
         bump, = struct.unpack('<Q', oku(adresler['kem_bump'], 8))
         serbest, = struct.unpack('<Q', oku(adresler['kem_bos'], 8))

@@ -44,6 +44,27 @@ VARSAYILAN = ("baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2",
              "bolme", "tekrar", "dosya", "yazma")
 
 
+def kullanici_bellek(c, cr3, adres, boy):
+    """Bir kullanıcı aralığını, her fiziksel eşlemeyi ayrı çevirerek oku."""
+    sonuc = bytearray()
+    while boy:
+        taban = cr3 & ADRES
+        for kay in (39, 30, 21, 12):
+            konum = taban + ((adres >> kay) & 511) * 8
+            deger, = struct.unpack('<Q', c.mem(konum, 8))
+            assert deger & 1, (hex(adres), kay, hex(deger))
+            taban = deger & ADRES
+            if kay in (30, 21) and deger & 128:
+                break
+        maske = (1 << kay) - 1
+        ofset = adres & maske
+        parca = min(boy, maske + 1 - ofset)
+        sonuc.extend(c.mem((taban & ~maske) + ofset, parca))
+        adres += parca
+        boy -= parca
+    return bytes(sonuc)
+
+
 def fiziksel_cerceve_haritasi(oku, ayirici):
     _, bitmap, _, toplam = struct.unpack("<3QI", oku(ayirici, 28))
     # KdlDizi başlığı { veri@0, boyut@8, kapasite@12, eleman_byte@16 }. [D-778] Yuva genişliği
