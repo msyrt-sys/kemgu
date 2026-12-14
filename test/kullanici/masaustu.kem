@@ -1053,6 +1053,9 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==32 { ver "Bellek yetersiz"; }
     eğer tur==64 { ver "Kilit için parola gerekli"; }
     eğer tur==128 { ver "WAV açılamadı"; }
+    eğer tur==256 { ver "Ağ bağlantısı kesildi"; }
+    eğer tur==512 { ver "Ağ bağlantısı kuruldu"; }
+    eğer tur==1024 { ver "Ağ yok"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -3950,6 +3953,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer oturum ve (yeni_durum&0xffff00)!=(durum&0xffff00) { bildirimler=bildirimler|2; }
             eğer oturum ve (yeni_durum&0xffff000000)!=(durum&0xffff000000) { bildirimler=bildirimler|4; }
             eğer oturum ve ((yeni_durum^durum)&2199023255552)!=0 { bildirimler=bildirimler|128; }
+            eğer oturum ve (yeni_durum&4398046511104)!=0 ve ((yeni_durum^durum)&1)!=0 {
+                eğer (yeni_durum&1)==0 { bildirimler=bildirimler|256; }
+                değilse { bildirimler=bildirimler|512; }
+            }
             değişken yeni_olcum: MasaOlcum=masa_olcum(is);
             değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
             eğer durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
@@ -4085,6 +4092,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
                 masa_menu_sil(&değişken h,&m,&menu);
                 menu.acik=yanlış;
+            } değilse eğer mx>=m.gen-132 ve mx<m.gen-116 ve my>=m.yuk+4 ve my<m.yuk+MASA_CUBUK_YUK {
+                eğer (durum&4398046511104)==0 { bildirimler=bildirimler|1024; }
+                değilse eğer (durum&1)==0 { bildirimler=bildirimler|256; }
+                değilse { bildirimler=bildirimler|512; }
+                menu_fare=doğru;
             } değilse eğer mx>=m.gen-80 ve my>=m.yuk+4 ve my<m.yuk+MASA_CUBUK_YUK {
                 eylem=MENU_TAKVIM; menu_fare=doğru;
             } değilse eğer pnc_konum_kimlik(&m,mx,my)<0 {

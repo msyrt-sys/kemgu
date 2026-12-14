@@ -1841,6 +1841,9 @@ da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Ağ simgesine tıklayarak taşıyıcı durumunu görün. Kablolu Intel kartlarda
+bağlantı kaybı ve geri gelişi bildirilir. Bağlantı kesilirse açık ağ TCP
+oturumları ağ hatasıyla kapanır. DHCP kirası bağlantı dönünce yenilenir.
 Kurulu sistemde saat, ayarlanan UTC farkıyla gösterilir. `Disk`, `/ev`
 veri bölümündeki doluluğu, `Bellek` ayrılmış fiziksel çerçevelerin
 oranını gösterir. Her iki değer de yüzdeliktir.

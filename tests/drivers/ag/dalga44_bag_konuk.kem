@@ -1,0 +1,17 @@
+// Konak, bekleyen okuma sırasında QMP ile emüle edilen kabloyu çeker.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken f: tam64=sis_soket(1);
+    eğer f<0 { ver 1; }
+    // Python: int(ipaddress.IPv4Address("10.0.2.101")).
+    eğer sis_bagla(f,167772773,4444)!=0 { ver 2; }
+    değişken p: tam64=kag_ayir(8);
+    eğer p==0 { ver 3; }
+    sis_bayt_koy(p,75);
+    eğer sis_gonder(f,p,1)!=1 { ver 4; }
+    eğer sis_soket_secenek(f,4,5000)!=0 { ver 5; }
+    değişken r: tam64=sis_al(f,p,1);
+    sis_kapat(f);
+    eğer r== -100 { kag_satir("DALGA44 TCP E100"); ver 0; }
+    kag_satir(metin_birlestir("DALGA44 TCP BEKLENMEDIK ",tam_metin(r)));
+    ver 6;
+}

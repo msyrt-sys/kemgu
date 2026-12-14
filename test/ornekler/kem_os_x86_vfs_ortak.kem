@@ -1368,7 +1368,7 @@ işlev ksv_sinyal_gonder(b: &KsvBaglam,pid: tam64,kod: tam64) -> tam64 {
 işlev ksv_masa_durum() -> tam64 {
     değişken durum: tam64=guc_masa_durum();
     güvensiz {
-        eğer ag_bar!=0 { durum=durum|ag_link(); }
+        eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
         durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41);
         eğer ks_ses_var { durum=durum|1099511627776; }

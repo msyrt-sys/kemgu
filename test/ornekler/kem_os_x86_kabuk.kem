@@ -3124,7 +3124,10 @@ işlev ag_intel_link() {
         eğer simdi<ag_link_zamani { ver; }
         ag_link_zamani=simdi+100000;
         değişken link: tam32=ag_link() olarak tam32;
-        eğer ag_otomatik_adres ve ag_son_link!=0 ve ag_son_link!=link+1 { ag_ecm_adres(link!=0); }
+        eğer ag_son_link!=0 ve ag_son_link!=link+1 {
+            eğer ag_otomatik_adres { ag_ecm_adres(link!=0); }
+            değilse eğer ag_model>=2 ve link==0 { ag_dis_tcp_kapat(); }
+        }
         ag_son_link=link+1;
     }
 }
@@ -3139,11 +3142,21 @@ işlev ag_ecm_adres(bagli: mantıksal) {
         eğer bagli ve değil ag_otomatik_adres ve ag_model==6 ve ag_ecm_stat_mac==ag_mac ve ag_ecm_stat_ip!=0 {
             ag_ip_ayarla(ag_ecm_stat_ip,ag_ecm_stat_onek,ag_ecm_stat_gecit);
         }
+        ag_dis_tcp_kapat();
+    }
+}
+işlev ag_dis_tcp_kapat() {
+    güvensiz {
         değişken i: tam32=0;
         iken ag_tcp_alan!=0 ve i<ag_tcp_yuva_sayisi {
             değişken k: tam64=ag_tcp_yuva(i);
             eğer kem_mmio_oku32(k+576)!=0 {
-                değişken t: *TcpBag=k olarak *TcpBag; değişken b: TcpBag=*t; b.durum=TCP_KAPALI; b.hata_kodu= -100; *t=b;
+                değişken t: *TcpBag=k olarak *TcpBag;
+                değişken b: TcpBag=*t;
+                // 127/8 bağlantısı fiziksel taşıyıcıyı kullanmaz.
+                eğer (b.es>>24)!=127 {
+                    b.durum=TCP_KAPALI; b.hata_kodu= -100; *t=b;
+                }
             }
             i=i+1;
         }

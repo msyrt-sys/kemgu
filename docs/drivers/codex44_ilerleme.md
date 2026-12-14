@@ -35,3 +35,9 @@
 ## Ara tam takım 5
 
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn sürdü. Zaman raporunda 264 kapı ve çıkış 0. Üst düzey geçici dizin sayısı 0 → 0. Derleme belleği mevcut tavanlarla geçti. Çekirdek önbellek kapısı süre bütçesi uyarısıyla başarıyla tamamlandı. Ham günlük ve raporlar `build/dalga44/ara5.*` altında.
+
+## 6 — Ağ taşıyıcısı
+
+- Görev çubuğu Intel taşıyıcı değişimlerini bildiriyor ve NIC bulunmadığında tıklamayla “Ağ yok” gösteriyor. DHCP kirası yeniden alınıyor. Fiziksel ağı kullanan TCP bağlantıları `-100` ile uyanırken geri döngü bağlantıları korunuyor. [QEMU örneği](dalga44_ekranlar/06_ag_kesildi.png)
+- `make -f tests/drivers/Makefile.drivers dalga44-ag-bag` e1000e ve igb ile iki derleyicide geçti. Sabit piksel kâhini iki taşıyıcı bildirimini doğruladı. Bekleyen TCP okuması `-100` döndü ve QEMU tel kaydında iki ayrı DHCP DORA görüldü. Aygıtsız görünüm de iki derleyicide geçti.
+- Taşıyıcı kaybında TCP kapatmayı çıkaran mutasyon iki derleyicide ELF üretti ve bekleyen okuma `-110` zaman aşımına düşünce yakalandı. İlk igb ölçümünde kâhin kabloyu görev çubuğu ilk bağlı durumu göstermeden çekiyordu. QMP kâhini artık bağlı pikseli bekliyor. Günlükler `build/dalga44/ag-bag-son.log` ve `ag-bag-mut-*.log`.
