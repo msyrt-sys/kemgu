@@ -7,6 +7,7 @@ printf 'Dalga 44 HDA günlükleri %s\n' "$kok"
 export PYTHONDONTWRITEBYTECODE=1
 case ${1:-} in
     pcm) betik=dalga44_pcm_qemu.py; kipler=(pcm codec-yok) ;;
+    kayit) betik=dalga44_kayit_qemu.py; kipler=(kayit adc-yok) ;;
     '') betik=dalga44_hda_qemu.py; kipler=(output duplex codec-yok yok) ;;
     *) exit 2 ;;
 esac

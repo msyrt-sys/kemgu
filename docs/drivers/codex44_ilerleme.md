@@ -128,3 +128,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` aynı `d12b10df` commit'inde yerelde ve sırayla iki kez çalıştı. İlk koşum 21 dk 41 sn, ikincisi 20 dk 53 sn sürdü. Her ikisi çıkış 0 verdi. Tarif tablolarındaki aynı 264 kapı yeşil ve geçici dizin sayısı her koşumda 0 → 0.
 - `dalga44-takim-kaydi` iki başarılı kaydın commit kimliğini ve başlangıç-bitiş sırasını doğruladı. Aynı kayıt ikinci kez verilince reddedildi. Ham Spark raporları `build/dalga44/son1.*` ve `son2.*`, kayıt denetimleri `takim18-son.log` ve `takim18-mut.log` altında.
+
+## Ek 1 — HDA ses kaydı
+
+- `ses kaydet <yol.wav> <100..2000 ms>` HDA giriş yolunu bulur, kesmeli DMA ile 48 kHz 16 bit stereo PCM toplar ve WAV dosyasını FAT'a eşitler. QEMU ALSA dosya eklentisi girdiyi `build/` altındaki sentetik veriden aldı.
+- `dalga44-kayit` iki derleyicide 9.600 stereo çerçevenin tamamını sıfır hizalama farkıyla doğruladı. ADC'siz codec ve 99 ms isteği reddedildi. Sol kanalı sağa kopyalayan mutasyon iki derleyicide örnek dizisi karşılaştırmasına takıldı. Günlükler `build/dalga44/kayit-ek1-kararli.log` ve `kayit-mut-*.log`.

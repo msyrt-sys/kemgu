@@ -8,7 +8,7 @@ genel yapı HdaDugum {
 genel yapı HdaYol {
     genel pin: tam32;
     genel cevirici: tam32;
-    // Dizinin sırası pinden dönüştürücüye, seçim dizisi ise her kenara karşılık gelir.
+    // Çıkış pinden DAC'a, giriş ADC'den pine gider. Her kenarın bağlantı seçimi vardır.
     genel dugumler: Dizi<tam32>;
     genel secimler: Dizi<tam32>;
 }
@@ -43,24 +43,26 @@ genel işlev hda_bag_sozcugu(hedef: Dizi<tam32>, yanit: tam64, uzun: mantıksal,
 
 genel işlev hda_dugum_turu(yetenek: tam64) -> tam32 { ver ((yetenek>>20)&15) olarak tam32; }
 
-işlev hda_pinden(agac: Dizi<HdaDugum>, ilk: tam32, pin: tam32) -> seçimlik<HdaYol> {
-    değişken sira: Dizi<tam32> = [pin];
+işlev hda_yol_ara(agac: Dizi<HdaDugum>, ilk: tam32, bas: tam32, giris: mantıksal) -> seçimlik<HdaYol> {
+    değişken sira: Dizi<tam32> = [bas];
     değişken onceki: Dizi<tam32> = [];
     değişken secim: Dizi<tam32> = [];
     değişken son: tam32=ilk+dizi_boyut(agac);
     değişken i: tam32=0;
     iken i<son { dizi_ekle(onceki,-1); dizi_ekle(secim,0); i=i+1; }
-    dizi_yaz(onceki,pin,pin);
+    dizi_yaz(onceki,bas,bas);
     i=0;
     iken i<dizi_boyut(sira) {
         değişken no: tam32=dizi_al(sira,i);
         değişken d: HdaDugum=dizi_al(agac,no-ilk);
         değişken tur: tam32=hda_dugum_turu(d.yetenek);
-        eğer tur==0 ve (d.yetenek&513)==1 {
+        değişken hedef: mantıksal=tur==0 ve (d.yetenek&513)==1;
+        eğer giris { hedef=tur==4 ve (d.yetenek&512)==0 ve (d.pin&32)!=0; }
+        eğer hedef {
             değişken dugumler: Dizi<tam32> = [no];
             değişken secimler: Dizi<tam32> = [];
             değişken c: tam32=no;
-            iken c!=pin {
+            iken c!=bas {
                 dizi_ekle(secimler,dizi_al(secim,c));
                 c=dizi_al(onceki,c);
                 dizi_ekle(dugumler,c);
@@ -81,9 +83,10 @@ işlev hda_pinden(agac: Dizi<HdaDugum>, ilk: tam32, pin: tam32) -> seçimlik<Hda
                 dizi_yaz(secimler,n-j-1,a);
                 j=j+1;
             }
-            ver değer(HdaYol {pin:pin,cevirici:no,dugumler:dugumler,secimler:secimler});
+            eğer giris { ver değer(HdaYol {pin:no,cevirici:bas,dugumler:dugumler,secimler:secimler}); }
+            ver değer(HdaYol {pin:bas,cevirici:no,dugumler:dugumler,secimler:secimler});
         }
-        eğer no==pin veya tur==2 veya tur==3 {
+        eğer no==bas veya tur==2 veya tur==3 {
             değişken j: tam32=0;
             için bag: d.baglar {
                 eğer bag>=ilk ve bag<son ve dizi_al(onceki,bag)<0 {
@@ -97,15 +100,25 @@ işlev hda_pinden(agac: Dizi<HdaDugum>, ilk: tam32, pin: tam32) -> seçimlik<Hda
     ver hiç;
 }
 
-genel işlev hda_cikis_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
+işlev hda_yonlu_yol(agac: Dizi<HdaDugum>, ilk: tam32, giris: mantıksal) -> seçimlik<HdaYol> {
     eğer ilk<1 veya ilk>=128 veya dizi_boyut(agac)>128-ilk { ver hiç; }
     değişken i: tam32=ilk;
     için d: agac { eğer d.no!=i { ver hiç; } i=i+1; }
     için d: agac {
-        // Analog çıkış yapılabilen pin. Sayısal pinler bu PCM yoluna uygun değil.
-        eğer hda_dugum_turu(d.yetenek)==4 ve (d.yetenek&512)==0 ve (d.pin&16)!=0 {
-            eşleş hda_pinden(agac,ilk,d.no) { hiç=>{} değer(y)=>{ver değer(y);} }
+        değişken tur: tam32=hda_dugum_turu(d.yetenek);
+        değişken uygun: mantıksal=tur==4 ve (d.yetenek&512)==0 ve (d.pin&16)!=0;
+        eğer giris { uygun=tur==1 ve (d.yetenek&513)==1; }
+        eğer uygun {
+            eşleş hda_yol_ara(agac,ilk,d.no,giris) { hiç=>{} değer(y)=>{ver değer(y);} }
         }
     }
     ver hiç;
+}
+
+genel işlev hda_cikis_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
+    ver hda_yonlu_yol(agac,ilk,yanlış);
+}
+
+genel işlev hda_giris_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
+    ver hda_yonlu_yol(agac,ilk,doğru);
 }

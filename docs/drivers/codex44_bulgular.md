@@ -6,6 +6,10 @@ QEMU 8.2.2'de RIRB yanıt eşiği 1 iken ikinci CORB komutu, ilk yanıt bildirim
 
 Bayt dizisi halinde QMP `pmemsave` okuması aynı 32 bit sınırındaki farklı HDA kayıtlarını ayrı ayrı okumadı. Kâhin MMIO kayıtlarını doğru erişim genişliğiyle `xp`, konuk RAM'inde duran DMA halkalarını `pmemsave` ile okur.
 
+## HDA kayıt kesmelerinin birikmesi
+
+Paralel QEMU regresyonunda sürücü bir döngüde birden fazla tamamlanma kesmesi gördü. Dört yuvalı halka, tekrar yazılmaya başlanmamış dönemleri sırayla kopyalıyor ve kopyalama sonrasında geride kalma sınırını yeniden denetliyor. İki derleyicinin son ölçümünde WAV'daki 9.600 stereo çerçeve sentetik girişle birebir eşleşti. Günlükler `build/dalga44/kayit-ek1-son.log` ve `kayit-ek1-kararli.log` altında.
+
 ## QEMU S3 uyanışında aygıt ve oturum durumu
 
 QEMU q35 uyanışta işlemciyi ve aygıtları sıfırlar. OVMF düşük bellekteki FACS uyanış vektörüne döner. KEMGU bu vektörden EFI açılışına geçer, GOP, NIC ve xHCI'yi yeniden kurar ve diske kaydedilen pencere yerleşimini yükler. Bellekte çalışan süreçler ve kaydedilmemiş belgeler geri gelmez. Bu yol QEMU TCG ile sınırlandırıldı. [QEMU 8.2.2 PC modeli](https://github.com/qemu/qemu/blob/v8.2.2/hw/i386/pc.c) [EDK II S3 uyanış aktarımı](https://github.com/tianocore/edk2/blob/master/UefiCpuPkg/Universal/Acpi/S3Resume2Pei/S3Resume.c)

@@ -125,6 +125,17 @@ süreçler ve kaydedilmemiş belgeler geri yüklenmez. ARM64 virt, VirtIO ağ
 ve ses aygıtlarını kullanır. PSCI destekli seri kabuk sistemi kapatabilir.
 Bu DTB açılışında ACPI-GED güç düğmesi desteği bulunmaz.
 
+### HDA ile ses kaydı
+
+HDA giriş yolu bulunduğunda `ses kaydet` yazılabilir bir WAV dosyasına
+100–2.000 ms süreyle 48 kHz, 16 bit stereo PCM kaydeder. Aşağıdaki örnek
+USB veri bölümüne 200 ms kaydeder. Kayıt tamamlandığında dosya eşitlenir.
+
+<!-- dalga44-kapi: tests/drivers/ses/dalga44_kayit_qemu.py -->
+```text
+ses kaydet /diskler/usb0p2/kayit.wav 200
+```
+
 ### Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
@@ -3152,7 +3163,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. |
+| `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |

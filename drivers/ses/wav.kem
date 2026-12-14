@@ -1,5 +1,5 @@
 // Yalnız sıkıştırılmamış PCM. RIFF parçaları iki bayta hizalıdır.
-kullan drivers::ortak::bayt::{ oku_le16, oku_le32, imza_esit };
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32, imza_esit, bayt_sifir, yaz_le16, yaz_le32, yaz_ascii };
 
 genel yapı WavPcm {
     genel kanallar: tam32;
@@ -40,4 +40,16 @@ genel işlev wav_coz(b: Dizi<dtam8>) -> sonuç<WavPcm,metin> {
     eğer w.kanallar==0 veya w.bas==0 veya w.boy==0 { ver hata("WAV fmt veya data eksik"); }
     eğer w.boy%(w.kanallar*(w.bit/8))!=0 { ver hata("WAV yarim PCM cercevesi"); }
     ver tamam(w);
+}
+
+genel işlev wav_pcm_stereo16(cerceve: tam32) -> Dizi<dtam8> {
+    değişken pcm_boy: tam32=cerceve*4;
+    değişken b: Dizi<dtam8> = bayt_sifir(44+pcm_boy);
+    yaz_ascii(b,0,"RIFF"); yaz_le32(b,4,(36+pcm_boy) olarak tam64);
+    yaz_ascii(b,8,"WAVE"); yaz_ascii(b,12,"fmt "); yaz_le32(b,16,16);
+    yaz_le16(b,20,1); yaz_le16(b,22,2);
+    yaz_le32(b,24,48000); yaz_le32(b,28,192000);
+    yaz_le16(b,32,4); yaz_le16(b,34,16);
+    yaz_ascii(b,36,"data"); yaz_le32(b,40,pcm_boy olarak tam64);
+    ver b;
 }

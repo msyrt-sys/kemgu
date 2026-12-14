@@ -22,3 +22,4 @@ Günlükler Spark'ta `build/dalga44/` altında. Çift günlükler C ve öz derle
 | 16 | `dalga44-psci` | SYSTEM_OFF yerine desteklenmeyen işlev kodu | PSCI -1 döndü, QMP running kaldı | `psci-mut-kemgu.log`, `psci-mut-codegen.log` |
 | 17 | `dalga44-kilavuz` | Örnek rapor okuma komutunun yolunu değiştir | Komut QEMU kâhininde bulunamadı | `kilavuz17-mut.log` |
 | 18 | `dalga44-takim-kaydi` | Aynı başarılı koşumu iki kez ver | Çift kayıt ardışık iki ölçüm olarak kabul edilmedi | `takim18-mut.log` |
+| Ek 1 | `dalga44-kayit` | Sol kanalı sağ kanala kopyala | FAT'taki WAV, ALSA stereo giriş dizisiyle eşleşmedi | `kayit-mut-kemgu.log`, `kayit-mut-codegen.log` |
