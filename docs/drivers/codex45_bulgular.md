@@ -50,3 +50,16 @@ işlev main() -> tam32 {
 ```
 
 C ve öz derleyicide `--llvm` çıkışı 0. C derleyicisinin IR dosyası `clang -x ir -c` ile çıkış 0 verdi. Öz derleyicinin IR dosyasında `store i64 %2, ptr @sonuc` satırı, `%2` değerinin türü `i32` olduğu için çıkış 1 verdi. Müzik sürücüsünün hata kodları `tam32` alanında saklanıyor ve sistem çağrısının dönüşünde `tam64` değerine dönüştürülüyor.
+
+## C45-004 — x86 kullanıcı ELF'i metin eşitliği yardımcısını bulamıyor
+
+`build/dalga45/c45004/main.kem` içeriği
+
+```kemgu
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc>1 ve sis_argv(argv,1)=="a" { ver 42; }
+    ver 0;
+}
+```
+
+Normal kullanıcı ELF'i derleme yolu `tests/qemu/surec_elf.py` ile C ve öz derleyicide IR ve nesne üretti. İki koşumda da `ld.lld` çıkış 1 ile `undefined symbol: kdl_metin_esit` bildirdi. Bilimsel işlev adları, girdi içindeki baytlarla karşılaştırılıyor. İki koşumun ham tanısı `build/dalga45/c45004/karsilastirma.log`.

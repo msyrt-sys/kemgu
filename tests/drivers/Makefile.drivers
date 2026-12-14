@@ -2155,3 +2155,12 @@ _dalga45-profil: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh olcekli-profil
 
 test-drivers: dalga45-profil
+
+.PHONY: dalga45-bilimsel-hesap _dalga45-bilimsel-hesap
+dalga45-bilimsel-hesap:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-bilimsel-hesap
+_dalga45-bilimsel-hesap: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/hesap_bilimsel_test.kem
+	@bash tests/drivers/ekran/dalga43_masaustu.sh bilimsel-hesap
+
+test-drivers: dalga45-bilimsel-hesap

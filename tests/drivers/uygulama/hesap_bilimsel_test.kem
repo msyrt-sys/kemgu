@@ -1,0 +1,26 @@
+kullan drivers::uygulama::hesapla::{ ifade_bilimsel, ifade_hesapla };
+
+işlev metin_esit(a: metin,b: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(a);
+    eğer n!=metin_uzunluk(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer metin_bayt(a,i)!=metin_bayt(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev esit(girdi: metin,beklenen: metin) -> mantıksal {
+    eşleş ifade_bilimsel(girdi) { hata(e)=>{ver yanlış;} tamam(v)=>{ver metin_esit(v,beklenen);} }
+}
+işlev hatali(girdi: metin,beklenen: metin) -> mantıksal {
+    eşleş ifade_bilimsel(girdi) { hata(e)=>{ver metin_esit(e,beklenen);} tamam(v)=>{ver yanlış;} }
+}
+işlev main() -> tam32 {
+    eğer değil esit("kok(2)","1.414") veya değil esit("sin(30)+cos(60)","1") { ver 1; }
+    eğer değil esit("us(2,-3)","0.125") veya değil esit("-cos(180)+sin(-450)","0") { ver 2; }
+    eğer değil hatali("kok(-1)","negatif karekok") veya değil hatali("us(0,-1)","sifira bolme") { ver 3; }
+    eğer değil hatali("us(2,1.5)","us -31..31 tam sayi olmali") veya değil hatali("us(9999,9)","tasma") { ver 4; }
+    eşleş ifade_hesapla("1/2") { hata(e)=>{ver 5;} tamam(v)=>{eğer v!=0 { ver 6; }} }
+    ver 0;
+}

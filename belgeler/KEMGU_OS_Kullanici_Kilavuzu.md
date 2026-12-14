@@ -1893,6 +1893,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Takvim'de Ok, PgUp/PgDn, Home | Gün, ay ve bugün arasında gezinir. Bir günü fareyle de seçebilirsiniz. | `dalga45-takvim-not` |
 | Takvim'de Enter ve Esc | Enter seçili güne not eklemeyi başlatır ve kaydeder. Esc girişi iptal eder. Notlar `/ev/takvim` altında tarih başına bir dosyaya eklenir. | `dalga45-takvim-not` |
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
+| Hesap makinesinde F2 | Temel ve bilimsel kip arasında geçer. Yukarı/Aşağı son 16 ifadeyi geri çağırır. PgUp/PgDn sonuçları kaydırır. | `dalga45-bilimsel-hesap` |
 | PrintScreen / Alt+PrintScreen | Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder. | `dalga45-goruntu-alma` |
 | Shift+PrintScreen | Sol düğmeyle bir alan seçin ve bırakın. Esc seçimi iptal eder. | `dalga45-goruntu-alma` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
@@ -1901,6 +1902,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 
 Türkçe Q ve Türkçe F düzenleri x86'da PS/2 ve USB, ARM64 QEMU'da virtio
 klavyelerde çalışır.
+
 AltGr ile `@ € ~ | { } [ ] \` yazabilirsiniz. Önce `^`, `¨` veya `´`
 ölü tuşunu, ardından bir sesli harfi kullanarak harfe işareti ekleyin.
 Caps Lock açıkken `i` harfi `İ`, `ı` harfi `I` olur.
@@ -1919,6 +1921,11 @@ Müzik çalar WAV klasörlerini açar ve çalarken diğer pencereleri
 kullanabilirsiniz. Resim galerisi PNG ve JPEG dosyalarını açar. Ekran
 görüntülerini galeride Ctrl+L ile `/ev/Resimler` dizinine giderek açın.
 Pano geçmişinden daha eski bir metni seçip Ctrl+V ile yapıştırabilirsiniz.
+
+Hesap makinesinde F2 bilimsel kipi açar. `kok(2)` karekökü,
+`sin(30)` ve `cos(60)` derece cinsinden trigonometrik değeri,
+`us(2,-3)` ise tam sayı kuvvetini hesaplar. Bilimsel kip en çok üç
+ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
 
 #### Grafik Ayarlar
 

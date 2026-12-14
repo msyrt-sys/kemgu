@@ -1555,6 +1555,8 @@ def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
+    from bekle import BeklemeAsimi
+
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
                                     'menu': b'yardim\nterminal\nkapat\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
@@ -1565,7 +1567,15 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
     def ilk(c):
         uygulama_hucre(c, 88, 100, 'Türkçe klavye düzenleri')
         uygulama_hucre(c, 88, 132, 'Türkçe Q ve Türkçe F düzenleri')
-        return uygulama_hucre(c, 88, 148, 'çalışır. AltGr ile @ € ~ | { } [ ] \\')
+        return uygulama_hucre(c, 88, 100, 'AltGr ile @ € ~ | { } [ ] \\', satirlar=20)
+
+    def sayfalarda_ara(c, metin):
+        for _ in range(12):
+            try:
+                return uygulama_hucre(c, 88, 100, metin, satirlar=20, sure=.5)
+            except BeklemeAsimi:
+                tus_vur(c, 'pgdn')
+        raise AssertionError(f'Yardım sayfalarında bulunamadı {metin!r}')
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -1579,13 +1589,9 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'x')
         tus_vur(c, 's', 'ctrl')
         ilk(c)
-        for _ in range(4):
-            tus_vur(c, 'pgdn')
-        uygulama_hucre(c, 88, 100, 'Super+V  Oturumda kopyalanan son 20 metni açar.', satirlar=20)
-        for _ in range(3):
-            tus_vur(c, 'pgdn')
-        uygulama_hucre(c, 88, 100, 'Günlük uygulamalar', satirlar=20)
-        uygulama_hucre(c, 88, 100, 'Takvim bugünü RTC saatinden alır.', satirlar=20)
+        sayfalarda_ara(c, 'Super+V  Oturumda kopyalanan son 20 metni açar.')
+        sayfalarda_ara(c, 'Günlük uygulamalar')
+        sayfalarda_ara(c, 'Takvim bugünü RTC saatinden alır.')
         tus_vur(c, 'f1', 'meta_l')
         uygulama_hucre(c, 88, 100, 'Günlük uygulamalar', satirlar=20)
         tus_vur(c, 'esc')
@@ -1670,6 +1676,61 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
           f'TSC medyanları {asamalar}', flush=True)
 
 
+def bilimsel_hesap_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'hesapla\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    noktalama = {'(': ('8', 'shift'), ')': ('9', 'shift'), '+': ('4', 'shift'),
+                 '*': ('minus',), '-': ('equal',), ',': ('backslash',)}
+
+    def hesap(c, ifade):
+        for harf in ifade:
+            if harf in noktalama:
+                tus_vur(c, *noktalama[harf])
+            else:
+                yaz(c, harf)
+        tus_vur(c, 'ret')
+
+    def satir(c, yazi):
+        return uygulama_hucre(c, 88, 100, yazi, satirlar=8)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Hesap makinesi', arka=0x326fb2)
+        hesap(c, '2+3*4')
+        satir(c, '= 14')
+        tus_vur(c, 'f2')
+        satir(c, 'Bilimsel kip')
+        hesap(c, 'kok(2)')
+        satir(c, '= 1.414')
+        hesap(c, 'sin(30)+cos(60)')
+        satir(c, '= 1 ')
+        hesap(c, 'us(2,-3)')
+        satir(c, '= 0.125')
+        tus_vur(c, 'up')
+        uygulama_hucre(c, 88, 212, '> us(2,-3)')
+        tus_vur(c, 'up')
+        _, yol = uygulama_hucre(c, 88, 212, '> sin(30)+cos(60)')
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'down')
+        uygulama_hucre(c, 88, 212, '> us(2,-3)')
+        tus_vur(c, 'up')
+        tus_vur(c, 'ret')
+        hesap(c, 'kok(-1)')
+        satir(c, 'negatif karekok')
+        tus_vur(c, 'f2')
+        satir(c, 'Temel kip')
+        hesap(c, '1/2')
+        satir(c, '= 0 ')
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print('DALGA45 HESAP OK temel ve bilimsel kip, hata ve ifade geçmişi', flush=True)
+
+
 def main():
     senaryolar = {
         'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
@@ -1679,6 +1740,7 @@ def main():
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
+        'bilimsel-hesap': bilimsel_hesap_kos,
     }
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)

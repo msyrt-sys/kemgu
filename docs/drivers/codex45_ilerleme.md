@@ -140,3 +140,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerin
 | 2 | 21 dk 00 sn | `build/dalga45/18-tam-2.*` |
 
 Çekirdek önbelleği, bazı SMP ve şemsiye tarifleri süre uyarısıyla tamamlandı. Eski pencere alanını yeniden çizimden çıkaran mutasyon, iki derleyicide ilk sürükleme karesinde (176, 120) pikselinde beklenen arka plan yerine önceki kenarı bıraktı. Ham tanı `build/dalga45/18-mutasyon.log`.
+
+## Ek 1 — Bilimsel hesap makinesi ve geçmiş
+
+- F2 temel ve bilimsel kip arasında geçer. Bilimsel kip `kok`, dereceyle `sin` ve `cos`, ve `us` işlevlerini üç ondalık basamağa kadar hesaplar. Yukarı ve Aşağı son 16 ifadeyi geri çağırır. Önceki sonuçlar sayfa tuşlarıyla kaydırılabilir. [QEMU ekranı](dalga45_ekranlar/ek01_bilimsel_hesap.png)
+- C ve öz derleyicide birim kapısı karekök, trigonometrik değerler, üs sınırları ve sıfıra bölmeyi sınadı. QMP sayısal sonuçları, negatif karekök hatasını ve geçmişten getirilen ifadeyi etkin girdi satırında doğruladı. Eski uygulama, kabuk kılavuzu ve Yardım penceresi kapıları ile lint geçti.
+- Bilimsel değerlendirmeyi temel hesapla değiştiren mutasyon iki derleyicide ELF üretti ve `= 1.414` piksel kapısına takıldı. Kullanıcı ELF'inin metin eşitliği bağlantısı [C45-004](codex45_bulgular.md#c45-004--x86-kullanıcı-elfi-metin-eşitliği-yardımcısını-bulamıyor) kaydında. Günlükler `build/dalga45/ek01-*.log`.
