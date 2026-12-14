@@ -26,6 +26,7 @@ kullan drivers::usb::hid_fare::{ hid_fare_rapor };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
+kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu };
 kullan drivers::ses::wav::{ wav_coz };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
@@ -103,6 +104,11 @@ küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
 küresel değişken ks_masa_guncel: tam64 = 0;
+küresel değişken ks_ses_var: mantıksal = yanlış;
+küresel değişken ks_ses_is: tam64 = 0;
+küresel değişken ks_ses_duzey: tam32 = 0;
+küresel değişken ks_ses_sahip: tam32 = 0;
+küresel değişken ks_ses_hata: tam64 = 0;
 // Yerel ekran ve HID, seri kabuğun beklediği ön plan işinden bağımsızdır.
 çıplak işlev ks_grafik_pid() -> tam64 {
     eğer ks_masa_pid!=0 { ver ks_masa_pid; }
@@ -2004,6 +2010,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                     b.dilim_calisti=doğru;
                     kxs_cikis_eslendi=yanlış;
                     ks_yonetim=0; ksv_baglam_adresi=0; ksv_bolge_adresi=0; kxs_ek_vekil=0;
+                    eğer ks_ses_is!=0 { ks_ses_kuyruk_adimi(&değişken b.disk); }
                     *x=b.x; *h=b.h; *tr=b.tr;
                     eğer ks_bitti(ks_durum(y)) {
                         eğer ks_birak(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
@@ -7286,20 +7293,24 @@ işlev kd_ton(arg: metin) -> sonuç<mantıksal,metin> {
     ver ses_ton_cal(hz olarak tam32,ms olarak tam32,mesaj);
 }
 
-işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
-    değişken bos: tam32=kd_bosluk(arg);
-    değişken ad: metin=kd_bas(arg,bos);
-    değişken duz: metin=kd_kalan(arg,bos);
-    eğer metin_uzunluk(ad)==0 { ver hata("cal <dosya.wav> [0..100]"); }
-    değişken ses: tam64=100;
-    eğer metin_uzunluk(duz)>0 { ses=kd_sayi_arg(duz); }
-    eğer ses<0 veya ses>100 { ver hata("cal ses duzeyi 0..100"); }
+işlev kd_ses_duzeyi(d: &değişken KabukDisk) -> tam64 {
+    eşleş kd_yol(d,"/ayarlar/ses") { hata(e)=>{} tamam(y)=>{
+        eşleş kv_tum(d,y,3) { hata(e)=>{} tamam(b)=>{
+            eğer dizi_boyut(b)==3 {
+                değişken ayar: tam32=ses_ayar_coz(oku_u8(b,0),oku_u8(b,1),oku_u8(b,2));
+                eğer ayar>=0 { ver ses_ayar_etkin(ayar) olarak tam64; }
+            }
+        } }
+    } }
+    ver 100;
+}
+işlev kd_cal_yol(d: &değişken KabukDisk,ad: metin,ses: tam32) -> sonuç<mantıksal,metin> {
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
             eşleş kv_tum(d,y,2097152) { hata(e) => { ver hata(e); } tamam(b) => {
                 eşleş wav_coz(b) { hata(e) => { ver hata(e); } tamam(w) => {
                     değişken cerceve: tam32=w.boy/(w.kanallar*(w.bit/8));
-                    eşleş ses_pcm_cal(b,w.bas,cerceve,w.kanallar,w.bit,w.hiz,ses olarak tam32) {
+                    eşleş ses_pcm_cal(b,w.bas,cerceve,w.kanallar,w.bit,w.hiz,ses) {
                         hata(e) => { ver hata(e); }
                         tamam(ok) => {
                             ekran_cift_yaz(kd_tamsayi("CAL PCM cerceve",cerceve olarak tam64));
@@ -7310,6 +7321,37 @@ işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
             } }
         } }
     } }
+}
+işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,bos);
+    değişken duz: metin=kd_kalan(arg,bos);
+    eğer metin_uzunluk(ad)==0 { ver hata("cal <dosya.wav> [0..100]"); }
+    değişken ses: tam64=kd_ses_duzeyi(d);
+    eğer metin_uzunluk(duz)>0 { ses=kd_sayi_arg(duz); }
+    eğer ses<0 veya ses>100 { ver hata("cal ses duzeyi 0..100"); }
+    ver kd_cal_yol(d,ad,ses olarak tam32);
+}
+
+işlev ks_ses_kuyruk_adimi(d: &değişken KabukDisk) {
+    değişken is: tam64=0;
+    değişken uid: tam32=-1;
+    değişken duzey: tam32=0;
+    güvensiz { is=ks_ses_is; uid=ks_ses_sahip; duzey=ks_ses_duzey; ks_ses_is=0; }
+    eğer is==0 { ver; }
+    eğer uid==d.uid {
+        eğer is==1 {
+            eşleş ac97_ton(800,45) { hata(e)=>{} tamam(t)=>{
+                eşleş ses_pcm_cal(t.veri,0,t.cerceve,1,16,48000,duzey) { hata(e)=>{} tamam(ok)=>{} }
+            } }
+        } değilse {
+            eşleş kd_cal_yol(d,ksv_metin(is),duzey) {
+                hata(e)=>{ güvensiz { ks_ses_hata=ks_ses_hata^1; } bm_yaz(metin_birlestir("WAV HATA ",e)); }
+                tamam(ok)=>{}
+            }
+        }
+    }
+    eğer is>1 { uefi_surec_iade(is,1); }
 }
 
 işlev kd_sistem_bolumu(d: &değişken KabukDisk) -> tam32 { ver d.veri; }
@@ -10236,6 +10278,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
+    eşleş bm_pci_bul(4,3,0) { hata(e)=>{} tamam(bdf)=>{ güvensiz { ks_ses_var=doğru; } } }
+    eşleş bm_pci_bul(4,1,0) { hata(e)=>{} tamam(bdf)=>{ güvensiz { ks_ses_var=doğru; } } }
     değişken masa_yuva: tam64=-1;
     eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }

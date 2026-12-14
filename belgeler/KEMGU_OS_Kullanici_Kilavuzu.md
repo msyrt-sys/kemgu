@@ -1557,6 +1557,13 @@ AC97 veya Intel HDA bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çal
 stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA şu anda 48 kHz
 dosyaları çalar. AC97 değişken örnekleme hızlarını da destekler.
 
+Masaüstünde Dosyalar'da bir WAV seçip Enter'a basın veya çift tıklayın.
+Görev çubuğundaki güç simgesinin hemen sağındaki ses çubuklarını tıklayarak
+düzeyi seçin. Tekerlek düzeyi onar puan değiştirir. Sağ tık sessize alır veya
+önceki düzeyi geri getirir. Orta tık bildirim sesini açıp kapatır. Kurulu
+oturum ayarları `/ayarlar/ses` dosyasına kaydedilir. `cal`, son sayı
+verilmediğinde kaydedilmiş düzeyi kullanır.
+
 <!-- dalga29-kapi: tests/qemu/dalga29_ses_kahin.py -->
 ```text
 ses dene
@@ -3088,7 +3095,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
-| `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97 veya ARM virtio-sound çıkışında çalar. |
+| `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |

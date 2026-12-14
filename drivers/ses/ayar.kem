@@ -1,0 +1,9 @@
+// Ayar kaydı: sürüm, son ses düzeyi, sessiz ve bildirim sesi kapalı bitleri.
+genel işlev ses_ayar_coz(surum: tam32,duzey: tam32,bayrak: tam32) -> tam32 {
+    eğer surum!=1 veya duzey<0 veya duzey>100 veya bayrak<0 veya bayrak>3 { ver -1; }
+    ver duzey|(bayrak<<7);
+}
+genel işlev ses_ayar_etkin(ayar: tam32) -> tam32 {
+    eğer (ayar&128)!=0 { ver 0; }
+    ver ayar&127;
+}

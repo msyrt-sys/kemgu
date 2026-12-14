@@ -59,6 +59,7 @@ sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
 sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
 sabit KX_SIS_MASA_GOP: tam64 = 106;
 sabit KX_SIS_MASA_KILIT: tam64 = 107;
+sabit KX_SIS_MASA_SES: tam64 = 108;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -1369,7 +1370,8 @@ işlev ksv_masa_durum() -> tam64 {
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link(); }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
-        durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24);
+        durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41);
+        eğer ks_ses_var { durum=durum|1099511627776; }
     }
     ver durum;
 }
@@ -1487,8 +1489,8 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
     }
-    eğer tur<0 veya tur>3 veya n<1 veya n>17312 { ver -22; }
-    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) { ver -22; }
+    eğer tur<0 veya tur>4 veya n<1 veya n>17312 { ver -22; }
+    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
     değişken i: tam32=0;
@@ -1502,6 +1504,9 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     değilse eğer tur==3 {
         eğer dizi_al(x,0)!=1 { ver -22; }
         yol="/ayarlar/kisayol";
+    } değilse eğer tur==4 {
+        eğer ses_ayar_coz(oku_u8(x,0),oku_u8(x,1),oku_u8(x,2))<0 { ver -22; }
+        yol="/ayarlar/ses";
     }
     değişken y: KabukYol=KabukYol {indeks:b.disk.veri,yol:yol};
     b.degisti=doğru;
@@ -1509,6 +1514,31 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     değişken r: tam64=ksv_esitle(b);
     eğer r==0 ve tur==1 { kd_ayar_sistem_uygula(a,&değişken b.tr); }
     ver r;
+}
+
+işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
+    eğer duzey<0 veya duzey>100 { ver -22; }
+    güvensiz {
+        eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        eğer değil ks_ses_var { ver -19; }
+        eğer ks_ses_is!=0 { ver -11; }
+    }
+    eğer duzey==0 { ver 0; }
+    değişken is: tam64=1;
+    eğer yol!=0 {
+        değişken mutlak: metin="";
+        değişken r: tam64=ksv_mutlak(b,yol,&değişken mutlak);
+        eğer r<0 { ver r; }
+        is=uefi_surec_sifir_ayir(1);
+        eğer is==0 { ver -12; }
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(mutlak) {
+            kem_fiz_yaz8(is+(i olarak tam64),metin_bayt(mutlak,i) olarak tam32);
+            i=i+1;
+        }
+    }
+    güvensiz { ks_ses_sahip=b.disk.uid; ks_ses_duzey=duzey olarak tam32; ks_ses_is=is; }
+    ver 0;
 }
 
 küresel değişken ksv_kilit_pid: tam64=0;
@@ -1584,6 +1614,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
     eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
     eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
+    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
@@ -1685,7 +1716,7 @@ movq (%rsp), %rsp"#
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
-         num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT {
+         num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT ve num!=KX_SIS_MASA_SES {
         ver ksv_cagir(kalici,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();
