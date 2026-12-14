@@ -1,0 +1,23 @@
+// [D-956] C43-001 kapı fikstürü: tahsis yapmayan işlev ve tahsissiz döngü bölge AÇMAZ.
+// Öz derleyici eskiden her işlevde ρ_yerel'i ve her en dış döngüde ρ_iter'i KOŞULSUZ
+// açıp kapatıyordu (çağrı ve tur başına malloc/free; 50M çağrıda 1,5 sn → 0,17 sn).
+// `yaprak` İKİ derleyicide de sıfır `kdl_bolge_olustur` içermeli; `dongu` bir (skaler
+// `yaprak` çağrısı işlev düzeyi ρ_yerel'i kullanır, D-775) — tur bölgesi olsaydı iki.
+// `tahsisli` POZİTİFtir: hapsedilmiş dizi tahsisi ρ_yerel ister — kural bölgeyi toptan
+// kaldırsaydı bu işlev bölgesiz kalır ve sayım C'den sapardı.
+işlev yaprak(a: tam64, b: tam64) -> tam64 { ver a + b; }
+işlev dongu(n: tam64) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken i < n { s = yaprak(s, i); i = i + 1; }
+    ver s;
+}
+işlev tahsisli(n: tam32) -> tam32 {
+    değişken xs: Dizi<tam32> = [n, n + 1, n + 2];
+    ver dizi_al(xs, 2);
+}
+işlev main() -> tam32 {
+    değişken s: tam64 = dongu(10);
+    eğer s != 45 { ver 1; }
+    ver tahsisli(40);
+}
