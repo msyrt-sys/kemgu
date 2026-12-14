@@ -39,7 +39,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64` | 55 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+49) |
 | `runtime/mimari/x86_64` | 139 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+133) |
 | `runtime/mimari/x86_64/kullanici` | 111 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+105) |
-| `selfhost` | 139 | ag_kosum, arayuz, artimli, baremetal_diff, birim, bm_x86_acilis_suresi (+133) |
+| `selfhost` | 140 | ag_kosum, arayuz, artimli, baremetal_diff, birim, bm_x86_acilis_suresi (+134) |
 | `stdlib` | 140 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+134) |
 | `stdlib/kripto` | 132 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+126) |
 | `stdlib/kripto/cekirdek` | 136 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+130) |
@@ -70,7 +70,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/ornekler` | 145 | arm64_test, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+139) |
 | `test/ornekler/eski` | 2 | check_genis, u045_tavan |
 | `test/parse_korpus` | 3 | parser_diff, self_driver, u045_tavan |
-| `test/perf` | 3 | bolge_operand, perf_bellek, u045_tavan |
+| `test/perf` | 4 | bolge_operand, bolge_tembel, perf_bellek, u045_tavan |
 | `test/snapshots` | 4 | asan_denetim, check_genis, lambda_test, u045_tavan |
 | `test/stdlib` | 7 | belge_kapisi, check_genis, kripto_check, kripto_kosum, stdlib_check, stdlib_ithal (+1) |
 | `test/tahliye` | 3 | tahliye_dongu, tahliye_uret, u045_tavan |

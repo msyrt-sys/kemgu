@@ -82,10 +82,14 @@ EOF
 kontrol "çıplak+için: self-host region-symbol"     0 "$(region_say "$TMP/s_icin.ll" '@bas[(]')"
 
 # --- Test 3: NORMAL (çıplak-olmayan) döngü → self-host ρ_iter KORUNUR (F4.3 regresyon) ---
+# [D-956] Döngü gövdesinde tur-yerel tahsis ŞART: ρ_iter artık yalnız gerektiğinde açılır
+# (C D-775 aynası). Eski fikstür tahsissiz `i = i + 1` döngüsünde bölge İSTİYORDU — yani
+# her turda gereksiz malloc/free'yi sabitliyordu. Amaç değişmedi: çıplak koruması normal
+# işlevde gerekli tur bölgesini bastırmamalı.
 cat > "$TMP/normal.kem" <<'EOF'
 işlev say(n: tam32) -> tam32 {
     değişken i: tam32 = 0;
-    iken i < n { i = i + 1; }
+    iken i < n { değişken xs: Dizi<tam32> = [i, 1]; i = dizi_al(xs, 0) + dizi_al(xs, 1); }
     ver i;
 }
 işlev main() -> tam32 { ver say(5); }
