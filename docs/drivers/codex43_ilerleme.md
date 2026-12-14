@@ -126,3 +126,9 @@ Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çı
 - Dosya arama seçilen dizin ve alt dizinlerinde ad parçasını veya içerik dizisini arıyor. Ad aramasında Türkçe harfler eşleniyor. İçerik araması UTF-8 baytlarını blok sınırını aşarak eşliyor. Sonuçlar Enter veya tıklamayla ilgili uygulamada açılıyor. Arama en fazla 128 sonuç ve 512 girdi topluyor. İçerik taraması dosya başına 1 MiB ve toplam 8 MiB ile sınırlı. [QEMU örneği](dalga43_ekranlar/14_arama.png)
 - `dalga43-arama` iki derleyicide büyük harfli ad sorgusunu, 1024 baytlık okuma sınırından geçen içeriği, iki açma yolunu, sıfır sonucu ve geçersiz dizini doğruladı. 1280×776 çalışma alanları birebir eşleşti. Ortak uygulama bölgesi çağrısını kullanan HTTPS tarayıcısı da iki derleyicide geçti.
 - İçerik deseninin durumunu her okuma bloğunda sıfırlayan mutasyon iki derleyicide ELF üretti ve sınırı aşan tek sonucu kaybetti. Kılavuz ve pencere içi yardım güncellendi. Lint ve kapı-yüzey haritası geçti. Günlükler `build/dalga43/arama-dene.log`, `arama-mut.log`, `arama-regresyon.log` ve `arama-yuzey.log` altında.
+
+## 15 — Mutasyon envanteri
+
+- İlk 15 bölümün mutasyonları, gözlemleri ve günlük adları envantere alındı. Denetleyici bölüm sırasını, Make hedeflerini, PNG örneklerini ve ana dala göre dosya kapsamını doğruluyor. Özgün Claude görev dosyası kendi commit'indeki baytlarla karşılaştırılıyor. 14. satır silindiğinde denetim eksik bölümü yakaladı. [Mutasyon envanteri](codex43_mutasyon.md)
+- Dalga 43 x86_64 kapıları sürücü test zincirine eklendi. Dört saatlik ölçüm ayrı `dalga43-yuk` hedefinde. Yeniden çalıştırılan çizim profili iki derleyicide her birinde 45.440 piksel sunulan 12 kareyi, açık ve kapalı ölçüm kipinde doğruladı. [QEMU örneği](dalga43_ekranlar/15_envanter.png)
+- Lint, envanter ve kapı-yüzey denetimi geçti. Günlükler `build/dalga43/envanter-son.log`, `envanter-mut.log`, `envanter-profil.log` ve `envanter-yuzey.log` altında.

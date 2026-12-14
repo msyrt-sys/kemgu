@@ -235,6 +235,7 @@ lint:
 	@python3 tools/codex/dalga27_kilavuz.py
 	@python3 tools/codex/dalga32_kilavuz_indeks.py
 	@python3 -B tools/codex/dalga42_envanter.py
+	@python3 -B tools/codex/dalga43_envanter.py
 	@python3 tools/codex/dalga34_iz_adlari.py
 	@python3 tools/codex/dalga31_envanter.py 33
 	@python3 tools/codex/dalga31_envanter.py 34
@@ -1756,3 +1757,18 @@ dalga43-arama:
 
 _dalga43-arama: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh arama
+
+.PHONY: dalga43-envanter dalga43-kapilari
+dalga43-envanter:
+	@python3 -B tools/codex/dalga43_envanter.py
+
+DALGA43_X86_KAPILARI := profil baski cokme ayarlar oturum cop gop tarayici galeri gorev arama
+
+dalga43-kapilari: dalga43-envanter
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(addprefix _dalga43-,$(DALGA43_X86_KAPILARI)); \
+	else \
+	  echo 'ATLANDI (QEMU veya OVMF yok): Dalga 43 masaüstü kapıları'; \
+	fi
+
+test-drivers: dalga43-kapilari

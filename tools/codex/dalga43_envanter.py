@@ -1,0 +1,76 @@
+"""Dalga 43 mutasyon kaydını, QEMU ekran örneklerini ve değişiklik kapsamını denetle."""
+
+import argparse
+from pathlib import Path
+import re
+import struct
+import subprocess
+
+
+KOK = Path(__file__).resolve().parents[2]
+BELGE = KOK / 'docs/drivers/codex43_mutasyon.md'
+EKRANLAR = KOK / 'docs/drivers/dalga43_ekranlar'
+SON_BOLUM = 15
+EK_ADEDI = 0
+SATIR = re.compile(r'^\| (?:\d+|Ek [1-4]) \|')
+GOREV = 'otomasyon/chatgpt/CODEX_GOREV_43.md'
+GOREV_COMMIT = 'ca320748'
+
+
+def kapsam():
+    fark = subprocess.check_output(['git', 'diff', '--name-only', 'origin/main', '--'],
+                                   cwd=KOK, text=True).splitlines()
+    izin = re.compile(r'^(?:test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
+                      r'(?:runtime/mimari|drivers|tests|test/kullanici|tools|belgeler|boot|docs)/)')
+    korunan = {'runtime/kem_heap.kem', 'runtime/kem_tahliye.kem'}
+    disarida = [yol for yol in fark if yol != GOREV and
+                (yol in korunan or not izin.match(yol))]
+    if disarida:
+        raise ValueError(f'Kapsam dışı yollar {disarida}')
+    if GOREV in fark:
+        ayni = subprocess.run(['git', 'diff', '--quiet', GOREV_COMMIT, '--', GOREV], cwd=KOK)
+        if ayni.returncode:
+            raise ValueError('Claude görev dosyası değişti')
+    return len(fark)
+
+
+def denetle(envanter):
+    makefile = (KOK/'tests/drivers/Makefile.drivers').read_text(encoding='utf-8')
+    hedefler = {hedef for grup in re.findall(r'^([\w. -]+):', makefile, re.M) for hedef in grup.split()}
+    sira = []
+    for satir in envanter.read_text(encoding='utf-8').splitlines():
+        if not SATIR.match(satir):
+            continue
+        bolum, kapi, mutasyon, beklenen, ham = (s.strip() for s in satir.split('|')[1:-1])
+        if not all((kapi, mutasyon, beklenen, ham)):
+            raise ValueError(f'{bolum} bölümünde mutasyon kaydı eksik')
+        hedef = kapi.strip('`')
+        if hedef not in hedefler:
+            raise ValueError(f'{bolum} bölümünde kapı bulunamadı ({hedef})')
+        if not re.fullmatch(r'`[\w.-]+\.log`(?:, `[\w.-]+\.log`)*', ham):
+            raise ValueError(f'{bolum} bölümünde ham günlük adı geçersiz')
+        sira.append(bolum)
+    beklenen = [str(i) for i in range(1, SON_BOLUM+1)] + [f'Ek {i}' for i in range(1, EK_ADEDI+1)]
+    if sira != beklenen:
+        raise ValueError(f'Bölüm sırası farklı. Beklenen {beklenen}, bulunan {sira}')
+    ekranlar = sorted(EKRANLAR.glob('[0-9][0-9]_*.png'))
+    ekler = sorted(EKRANLAR.glob('ek[0-9][0-9]_*.png'))
+    if ([p.name[:2] for p in ekranlar] != [f'{i:02}' for i in range(1, SON_BOLUM+1)] or
+            [p.name[2:4] for p in ekler] != [f'{i:02}' for i in range(1, EK_ADEDI+1)]):
+        raise ValueError('Bölüm ekranlarının sırası farklı')
+    for p in ekranlar + ekler:
+        with p.open('rb') as dosya:
+            baslik = dosya.read(24)
+        if baslik[:16] != b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' or not all(struct.unpack('>II', baslik[16:])):
+            raise ValueError(f'Geçersiz PNG {p.name}')
+    print(f'Dalga 43 envanteri {len(sira)} mutasyon ve ekran örneğini doğruladı, {kapsam()} kapsam yolu', flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--envanter', type=Path, default=BELGE)
+    a = p.parse_args()
+    try:
+        denetle(a.envanter)
+    except ValueError as e:
+        raise SystemExit(str(e))
