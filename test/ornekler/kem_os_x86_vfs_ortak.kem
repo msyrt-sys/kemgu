@@ -1370,6 +1370,7 @@ işlev ksv_masa_durum() -> tam64 {
     değişken durum: tam64=guc_masa_durum();
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
+        eğer guc_s3_var() { durum=durum|17592186044416; }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
         eğer ks_grafik_pid()==kxs_pid ve (ks_guc_kapat veya guc_dugme_var()) { durum=durum|8796093022216; }
         durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41);
@@ -1519,10 +1520,12 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
 }
 
 işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
-    eğer eylem!=1 { ver -22; }
+    eğer eylem!=1 ve eylem!=2 { ver -22; }
+    eğer eylem==2 ve değil guc_s3_var() { ver -38; }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
-        ks_guc_yeniden=doğru; ks_masa_kapat=doğru;
+        eğer eylem==1 { ks_guc_yeniden=doğru; } değilse { ks_guc_uyku=doğru; }
+        ks_masa_kapat=doğru;
     }
     ver 0;
 }

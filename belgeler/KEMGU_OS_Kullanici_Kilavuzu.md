@@ -89,6 +89,11 @@ Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
 oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
 kullanılamazsa uygun donanımda 0xCF9 veya 8042 yolu denenir.
 
+QEMU q35 ve OVMF birlikte ACPI S3 sunuyorsa güç menüsünde **Uyut** görünür.
+KEMGU pencere yerleşimini diske kaydeder. QEMU uyanışında EFI üzerinden
+ekran, ağ ve USB başlatılır ve kayıtlı pencereler açılır. Bellekteki süreç
+durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
+
 
 ## Donanım raporu
 

@@ -1905,3 +1905,12 @@ dalga44-yeniden:
 
 _dalga44-yeniden: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_yeniden.sh
+
+.PHONY: dalga44-uyku _dalga44-uyku
+test-drivers: dalga44-uyku
+
+dalga44-uyku:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-uyku
+
+_dalga44-uyku: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_uyku.sh

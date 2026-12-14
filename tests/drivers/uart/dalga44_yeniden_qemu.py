@@ -22,7 +22,8 @@ def deney(w, elf, ornek, reset):
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
                          "": {"masaustu.elf": elf.read_bytes()}})
     aygit = {**ACILIS, "ag_aygitlari": ("-nic", "none")}
-    with boot(w, nvme, nvme, sata, **aygit, yeniden_ac=True) as (q, p, ser):
+    with boot(w, nvme, nvme, sata, **aygit, yeniden_ac=True,
+              qemu_ek=("-global", "ICH9-LPC.disable_s3=1")) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         baslat(c)
         tikla(c, 1180, 788)

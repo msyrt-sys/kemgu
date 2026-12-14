@@ -104,6 +104,7 @@ küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_yeniden: mantıksal = yanlış;
+küresel değişken ks_guc_uyku: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
 küresel değişken ks_masa_guncel: tam64 = 0;
 küresel değişken ks_ses_var: mantıksal = yanlış;
@@ -9995,13 +9996,14 @@ işlev ks_oturum_yaz(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,panel:
 }
 
 işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
-    sanal: Dizi<KsSanalKonsol>,panel: mantıksal,ke: &değişken KabukEkran,yeniden: mantıksal) -> sonuç<mantıksal,metin> {
+    sanal: Dizi<KsSanalKonsol>,panel: mantıksal,ke: &değişken KabukEkran,yeniden: mantıksal,uyku: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş ks_kapanis(p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş ks_oturum_yaz(d,sanal,panel) { hata(e)=>{bm_yaz(metin_birlestir("UYARI oturum: ",e));} tamam(v)=>{} }
     eşleş kd_acilis_kaydi(d,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI kapanis kaydi ",e));} tamam(v)=>{} }
     eşleş kd_sync(d) {
         hata(e)=>{ver hata(e);}
         tamam(v)=>{
+            eğer uyku { ver guc_uyut(); }
             eğer yeniden { guc_yeniden_asama(0); }
             ekran_cift_yaz("Sistem kapatılıyor."); ke_ciz(ke); guc_kapat();
             ver tamam(doğru);
@@ -10320,11 +10322,15 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         }
         değişken guc_istegi: mantıksal=yanlış;
         değişken guc_yeniden: mantıksal=yanlış;
-        güvensiz { guc_istegi=(ks_guc_kapat veya ks_guc_yeniden) ve masa_yuva<0; }
+        değişken guc_uyku: mantıksal=yanlış;
+        güvensiz { guc_istegi=(ks_guc_kapat veya ks_guc_yeniden veya ks_guc_uyku) ve masa_yuva<0; }
         eğer guc_istegi {
-            güvensiz { guc_yeniden=ks_guc_yeniden; ks_guc_yeniden=yanlış; ks_guc_kapat=yanlış; }
+            güvensiz {
+                guc_yeniden=ks_guc_yeniden; guc_uyku=ks_guc_uyku;
+                ks_guc_yeniden=yanlış; ks_guc_uyku=yanlış; ks_guc_kapat=yanlış;
+            }
             kb_tuzak_cagir(d,&değişken p,p.tuzak_cikis,x,xb,indeks,&değişken h,&değişken tr);
-            eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,guc_yeniden) {
+            eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,guc_yeniden,guc_uyku) {
                 hata(e)=>{kabuk_hata(e);}
                 tamam(v)=>{}
             }
@@ -10534,7 +10540,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eşleş kd_gecmis(d,&değişken ana_satir,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
                 }
                 kb_tuzak_cagir(d,&değişken p,p.tuzak_cikis,x,xb,indeks,&değişken h,&değişken tr);
-                eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,yeniden) {
+                eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,yeniden,yanlış) {
                     hata(e)=>{kabuk_hata(e);}
                     tamam(v)=>{}
                 }

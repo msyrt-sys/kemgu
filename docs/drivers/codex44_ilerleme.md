@@ -53,3 +53,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn 
 - Görev çubuğundaki güç menüsü oturum kaydı ve disk eşitlemesini mevcut yeniden başlatma yoluna bağlar. [QEMU örneği](dalga44_ekranlar/08_yeniden_baslat.png)
 - `dalga44-yeniden` iki derleyicide FADT ve FADT yazmacı devre dışı bırakıldığında CF9 ile konuk `RESET` ve ikinci kabuğu doğruladı. Mevcut 8042 yolu korunuyor. ABI 74 x86_64 ve 25 ARM64 çağrısıyla geçti.
 - Menüde yanlış güç eylemini gönderen mutasyon iki derleyicide de derlendi ve ikinci kabuğu bekleyen kapı mutasyonu yakaladı. Lint geçti. Günlükler `build/dalga44/yeniden-son2.log` ve `yeniden-mut-*.log`.
+
+## 9 — QEMU q35 S3
+
+- FADT, FACS ve DSDT doğrulandığında güç menüsündeki **Uyut** seçeneği ACPI S3'e geçer. OVMF uyanış vektörü üzerinden EFI açılışı aygıtları yeniden kurar. Açık pencerelerin kaydedilmiş yerleşimi geri gelir. Bellekteki süreç durumu geri yüklenmez. [QEMU örneği](dalga44_ekranlar/09_uyku.png)
+- `dalga44-uyku` C ve öz derleyicide `SUSPEND`, gerçek FACS vektörü, `system_wakeup`, `WAKEUP`, Dosyalar pikselleri, DHCP ve USB'den dizin okumayı doğruladı. QEMU `ICH9-LPC.disable_s3=1` ile seçeneğin gizlendiği de ölçüldü.
+- Yanlış uyku eylemi gönderen iki derleyicinin mutasyonu QMP'yi `running` durumunda bıraktı ve kapı yakaladı. İlk USB canlı ortamında oturum kaydı etkin değildi. Pencere geri yükleme kapısı bu nedenle kurulu NVMe oturumunu kullanır. Günlükler `build/dalga44/uyku-*.log`.

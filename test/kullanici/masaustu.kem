@@ -24,7 +24,7 @@ kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
 kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, SistemAyarlari };
-kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA, MENU_YENIDEN };
+kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA, MENU_YENIDEN, MENU_UYKU };
 
 sabit TERM_SUTUN: tam32 = 32;
 sabit TERM_SATIR: tam32 = 8;
@@ -1058,6 +1058,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==1024 { ver "Ağ yok"; }
     eğer tur==2048 { ver "Kapatılıyor"; }
     eğer tur==4096 { ver "Yeniden başlatma reddedildi"; }
+    eğer tur==8192 { ver "Uyku isteği reddedildi"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -3844,7 +3845,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken simge_tik: tam64=0;
     eğer oturum {
         ana_menu=masa_menu_kur(is,erisim.kurulu);
-        guc_menu=masa_menuden([MENU_YENIDEN],doğru);
+        değişken guc_sirasi: Dizi<tam32> = [MENU_YENIDEN];
+        eğer (durum&17592186044416)!=0 { dizi_ekle(guc_sirasi,MENU_UYKU); }
+        guc_menu=masa_menuden(guc_sirasi,doğru);
         menu=ana_menu;
     }
     iken doğru {
@@ -4152,6 +4155,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
         }
         eğer eylem==MENU_KAPAT { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+        eğer eylem==MENU_UYKU {
+            eğer sis_masa_guc(2)==0 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+            bildirimler=bildirimler|8192;
+            eylem=0;
+        }
         eğer eylem==MENU_YENIDEN {
             eğer sis_masa_guc(1)==0 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
             bildirimler=bildirimler|4096;

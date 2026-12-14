@@ -1,5 +1,5 @@
 // Kapatma ve yeniden başlatma ayrı ACPI yollarını kullanır.
-kullan drivers::acpi::s5::{ S5Tipleri, s5_coz, s5_pm1_degeri };
+kullan drivers::acpi::s5::{ S5Tipleri, s3_coz, s5_coz, s5_pm1_degeri };
 kullan drivers::acpi::fadt::{ FadtGuc, fadt_guc_coz, fadt_guc_reset_uygun };
 küresel değişken guc_ps2_durum: tam32 = 2; // 2: eski FADT veya bilgi yok; mevcut yoklama davranışı.
 küresel değişken guc_rtc_yuzyil: tam32 = 0;
@@ -13,6 +13,10 @@ küresel değişken guc_s5a: tam32 = 0;
 küresel değişken guc_s5b: tam32 = 0;
 küresel değişken guc_sci_sayac: tam64 = 0;
 küresel değişken guc_sci_son: tam64 = 0;
+küresel değişken guc_s3_facs: tam64 = 0;
+küresel değişken guc_s3_vektor: tam64 = 0;
+küresel değişken guc_s3a: tam32 = 0;
+küresel değişken guc_s3b: tam32 = 0;
 // Uzunluk okunmadan önce UEFI tanımı bulunur. Tür, reddedilen tablolarda da tanıya girer.
 işlev uefi_dsdt_tip(b: UefiBilgi, f: FadtGuc, adr: tam64, boy: tam64) -> tam64 {
     eğer adr < 4096 veya adr != f.dsdt_adr { ver -1; }
@@ -93,6 +97,7 @@ işlev uefi_s5_kur(b: UefiBilgi, f: FadtGuc) -> sonuç<mantıksal,metin> {
    }
    kap_dok("ACPI_S5",f.dsdt_adr,tip.a olarak tam64,tip.b olarak tam64);
   } }
+ guc_s3_kur(b,f,t);
  ver tamam(doğru);
 }
 çıplak işlev guc_ps2_izin() -> mantıksal { ver guc_ps2_durum != 0; }
@@ -229,6 +234,49 @@ cpuid"#
   çıktı("={bx}",&b) çıktı("={cx}",&c) çıktı("={dx}",&d) bozulan("~{rax}") bozulan("~{memory}") } }
  ver b == 1413956436 ve c == 1129596739 ve d == 1195594823;
 }
+// FACS, DSDT ve düşük bellek haritası birlikte doğrulanmadan seçenek açılmaz.
+işlev guc_s3_kur(b: UefiBilgi,f: FadtGuc,t: Dizi<dtam8>) {
+ eğer değil guc_tcg_mi() veya f.facs<4096 veya f.facs>4294967232 veya (f.facs&63)!=0 veya
+     f.pm1a_olay<=0 veya f.pm1a_olay>65532 veya (f.bayraklar&1048576)!=0 { ver; }
+ eğer değil uefi_acpi_izin(b,f.facs,64) veya kem_mmio_oku32(f.facs)!=1396916550 veya
+     kem_mmio_oku32(f.facs+4)<64 { ver; }
+ eşleş s3_coz(t) { hata(e)=>{} tamam(s)=>{
+   // SMP, iki sayfanın başını ve ikinci sayfanın ilk 80 baytını kullanır.
+   değişken p: tam64=smp_alcak_sayfa(b);
+   eğer p==0 { ver; }
+   güvensiz { guc_s3_facs=f.facs; guc_s3_vektor=p+4352; guc_s3a=s.a; guc_s3b=s.b; }
+   kap_dok("ACPI_S3",f.facs,p+4352,s.a olarak tam64);
+ } }
+}
+
+çıplak işlev guc_s3_var() -> mantıksal { ver guc_s3_vektor!=0; }
+
+işlev guc_uyut() -> sonuç<mantıksal,metin> {
+ güvensiz {
+  eğer değil guc_s3_var() veya guc_pm1a<=0 { ver hata("ACPI S3 kullanılamıyor"); }
+  değişken p: tam64=guc_s3_vektor;
+  değişken olay: tam32=guc_pm1a_olay;
+  satıriçi_asm { mimari:x86_64 şablon:r#"movq $0,%rdi
+movl $1,%esi
+subq $$128,%rsp
+call kdl_s3_vektor_yaz
+addq $$128,%rsp"#
+    girdi("r",p) girdi("r",olay) bozulan("~{rax}") bozulan("~{rdi}")
+    bozulan("~{rsi}") bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{memory}") }
+  kem_mmio_yaz64(guc_s3_facs+24,0);
+  kem_mmio_yaz32(guc_s3_facs+12,p);
+  kem_port_yaz16(olay olarak dtam16,32768);
+  bm_yaz("GUC ACPI S3");
+  kg_irq_kapat();
+  guc_pm1_yaz(guc_pm1a,guc_s3a);
+  eğer guc_pm1b>0 { guc_pm1_yaz(guc_pm1b,guc_s3b); }
+  smp_gecik_us(250000);
+  kz_irq_ac();
+  kem_mmio_yaz32(guc_s3_facs+12,0);
+ }
+ ver hata("ACPI S3 isteği tamamlanmadı");
+}
+
 çıplak işlev guc_pm1_yaz(port: tam32, tip: tam32) {
  değişken p: dtam16 = port olarak dtam16;
  değişken eski: tam32 = (kem_port_oku16(p) olarak tam32)&65535;

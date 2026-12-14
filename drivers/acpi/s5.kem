@@ -39,7 +39,7 @@ işlev s5_paket(b: Dizi<dtam8>, bas: tam32, son: tam32) -> sonuç<S5Tipleri,meti
     } }
 }
 
-genel işlev s5_coz(b: Dizi<dtam8>) -> sonuç<S5Tipleri,metin> {
+işlev uyku_tipi_coz(b: Dizi<dtam8>,ad: metin) -> sonuç<S5Tipleri,metin> {
     eşleş sdt_coz(b) { hata(e) => { ver hata("DSDT saglama veya uzunluk"); } tamam(h) => {
         eğer değil imza_esit(b,0,"DSDT") { ver hata("DSDT imza"); }
         değişken son: tam32 = h.uzunluk olarak tam32;
@@ -48,12 +48,19 @@ genel işlev s5_coz(b: Dizi<dtam8>) -> sonuç<S5Tipleri,metin> {
             eğer oku_u8(b,i) == 8 {
                 değişken p: tam32 = i+1;
                 eğer oku_u8(b,p) == 92 { p=p+1; }
-                eğer p <= son-4 ve imza_esit(b,p,"_S5_") { ver s5_paket(b,p+4,son); }
+                eğer p <= son-4 ve imza_esit(b,p,ad) { ver s5_paket(b,p+4,son); }
             }
             i=i+1;
         }
     } }
-    ver hata("DSDT _S5_ yok");
+    ver hata(metin_birlestir("DSDT uyku nesnesi yok ",ad));
+}
+
+genel işlev s5_coz(b: Dizi<dtam8>) -> sonuç<S5Tipleri,metin> {
+    ver uyku_tipi_coz(b,"_S5_");
+}
+genel işlev s3_coz(b: Dizi<dtam8>) -> sonuç<S5Tipleri,metin> {
+    ver uyku_tipi_coz(b,"_S3_");
 }
 
 // PM1_CNT içindeki SCI_EN ve ilgisiz denetim bitlerini korur.
