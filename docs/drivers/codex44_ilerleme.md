@@ -123,3 +123,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - İlk açılış kontrol listesi, COM1 bağlantısı, seri terminal ayarları, raporun alınması ve mini PC hazırlığındaki bilinen sınırlar Donanım bölümünde yer alıyor.
 - `dalga44-kilavuz` doğrulamasında `ag durum` yerel ağ kâhiniyle, `donanim rapor` ve `cat /ev/donanim.txt` donanım raporu kâhiniyle eşleşti. Kılavuzun tamamında 193 örnek ve 506 komut satırı doğrulandı. Kâhinde bulunmayan dosya adıyla yapılan mutasyon reddedildi. Günlükler `build/dalga44/kilavuz17*.log`.
+
+## 18 — İki ardışık yeşil tam takım
+
+- Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` aynı `d12b10df` commit'inde yerelde ve sırayla iki kez çalıştı. İlk koşum 21 dk 41 sn, ikincisi 20 dk 53 sn sürdü. Her ikisi çıkış 0 verdi. Tarif tablolarındaki aynı 264 kapı yeşil ve geçici dizin sayısı her koşumda 0 → 0.
+- `dalga44-takim-kaydi` iki başarılı kaydın commit kimliğini ve başlangıç-bitiş sırasını doğruladı. Aynı kayıt ikinci kez verilince reddedildi. Ham Spark raporları `build/dalga44/son1.*` ve `son2.*`, kayıt denetimleri `takim18-son.log` ve `takim18-mut.log` altında.
