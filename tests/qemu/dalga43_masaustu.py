@@ -1352,7 +1352,9 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
                     kesitler[i].append((bas, x))
         assert all(kesitler), [len(k) for k in kesitler]
         assert len(kesitler[1]) >= 40 and len(kesitler[2]) >= 40, [len(k) for k in kesitler]
-        assert kesitler[0][-1][0] < kesitler[1][0][0] < kesitler[2][0][0], kesitler
+        # AC97 akışları art arda yazar. Bir ölçüm bloğu iki parçanın sınırını içerebilir.
+        for onceki, sonraki in zip(kesitler, kesitler[1:]):
+            assert onceki[0][0] < sonraki[0][0] and onceki[-1][0] <= sonraki[0][0], kesitler
         for parca in kesitler[1:]:
             if aygit == 'hda':
                 assert abs(parca[len(parca)//2][1] - 4500) <= 40, parca
@@ -1625,6 +1627,13 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes()}})
     profil = kare_profili(elf, True, olcek=True)
     glif = gri_metin('>')
+    birlesim = (272 + 12) * 160 * 9 // 4
+    saat_x, saat_y, saat_gen, saat_yuk = 1812, 1056, 96, 24
+
+    def saat_pikselleri(veri):
+        gen, _ = fiziksel
+        return b''.join(veri[(y * gen + saat_x) * 3:(y * gen + saat_x + saat_gen) * 3]
+                        for y in range(saat_y, saat_y + saat_yuk))
 
     def terminal(c, kimlik, dx=0):
         sol = 72 + 16 * (kimlik - 1) + dx
@@ -1659,14 +1668,27 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
             return tekrar >= 3
 
         bekle('Sürükleme başlamadan sunumun durulması', hazir, sure=3, aralik=.04, surec=p)
+        gen, yuk = fiziksel
+        ppm_boy = gen * yuk * 3
+        onceki_saat = saat_pikselleri(terminal(c, 8).read_bytes()[-ppm_boy:])
         for i in range(1, 13):
             alan = c.sayi('ksv_sunulan_piksel')
             bas = perf_counter()
             fare_olayi(c, 'rel', axis='x', value=18)
             yol = terminal(c, 8, i * 12)
             sureler.append((perf_counter() - bas) * 1000)
-            alanlar.append(c.sayi('ksv_sunulan_piksel') - alan)
             olcumler.append(profil(c, i))
+            donen = c.sayi('ksv_sunulan_piksel') - alan
+            saat = saat_pikselleri(yol.read_bytes()[-ppm_boy:])
+            if donen != birlesim:
+                # Saat yenilemesi sürükleme ile aynı aralığa denk gelebilir.
+                _, _, veri = screendump(c.q.f, w/'profil-saat.ppm', c.q.response)
+                saat = saat_pikselleri(veri)
+                assert donen == birlesim + saat_gen * saat_yuk and saat != onceki_saat, (i, donen)
+                donen -= saat_gen * saat_yuk
+                print(f'DALGA45 PROFIL kare {i}: saat yenilemesi {saat_gen * saat_yuk} piksel', flush=True)
+            alanlar.append(donen)
+            onceki_saat = saat
         fare_olayi(c, 'rel', axis='x', value=2)
         terminal(c, 8, 145)
         fare_olayi(c, 'rel', axis='x', value=18)
@@ -1677,7 +1699,6 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
         kapat(c, konum, esc=False)
         c.shutdown()
 
-    birlesim = (272 + 12) * 160 * 9 // 4
     assert alanlar == [birlesim] * 12, alanlar
     asamalar = ' '.join(f'{ad}={median(ornekler):.0f}'
                        for ad, ornekler in zip(('girdi', 'düzen', 'çizim', 'sunum', 'ölçek'), zip(*olcumler)))
