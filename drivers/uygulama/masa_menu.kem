@@ -15,6 +15,7 @@ genel sabit MENU_YENIDEN: tam32 = 13;
 genel sabit MENU_UYKU: tam32 = 14;
 genel sabit MENU_SISTEM: tam32 = 15;
 genel sabit MENU_SAAT: tam32 = 16;
+genel sabit MENU_MUZIK: tam32 = 17;
 
 genel işlev menu_varsayilan() -> Dizi<tam32> {
     ver [MENU_TERMINAL,MENU_DOSYALAR,MENU_DUZENLE,MENU_GORUNTULEYICI,MENU_AYARLAR,MENU_HESAP,MENU_IZLEYICI,MENU_KAPAT];
@@ -36,6 +37,7 @@ genel işlev menu_ad(kimlik: tam32) -> metin {
     eğer kimlik==MENU_KAPAT { ver "Kapat"; }
     eğer kimlik==MENU_TAKVIM { ver "Takvim"; }
     eğer kimlik==MENU_SAAT { ver "Saat"; }
+    eğer kimlik==MENU_MUZIK { ver "Müzik"; }
     ver "";
 }
 işlev menu_esit(a: metin,b: metin) -> mantıksal {
@@ -61,6 +63,7 @@ işlev menu_kimlik(ad: metin) -> tam32 {
     eğer menu_esit(ad,"arama") { ver MENU_ARAMA; }
     eğer menu_esit(ad,"kapat") { ver MENU_KAPAT; }
     eğer menu_esit(ad,"saat") { ver MENU_SAAT; }
+    eğer menu_esit(ad,"muzik") { ver MENU_MUZIK; }
     ver 0;
 }
 genel işlev menu_coz(m: metin) -> sonuç<Dizi<tam32>,metin> {

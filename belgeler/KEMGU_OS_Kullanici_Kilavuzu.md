@@ -1886,6 +1886,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Saat'te F2/F3 | Kronometreyi başlatır veya duraklatır, F3 sıfırlar. | `dalga45-saat-alarm` |
 | Saat'te F4/F5/F6 | F4 ile dakika ve saniyeyi girip Enter'a basın. F5 geri sayımı başlatır veya duraklatır, F6 sıfırlar. | `dalga45-saat-alarm` |
 | Saat'te F7/F8 | F7 ile saat ve dakikayı girip Enter'a basın. Alarm bir kez çalar. F8 alarmı iptal eder. | `dalga45-saat-alarm` |
+| Ctrl+Alt+M | Müzik penceresini açar. Oklarla bir WAV dosyası seçin. Ctrl+L ile başka bir klasör açabilirsiniz. | `dalga45-muzik` |
+| Müzik'te Enter, Boşluk, N, + ve - | Enter seçili parçayı çalar. Boşluk duraklatır veya sürdürür, N sonraki parçaya geçer, + ve - ses düzeyini değiştirir. | `dalga45-muzik` |
 | Takvim'de Ok, PgUp/PgDn, Home | Gün, ay ve bugün arasında gezinir. Bir günü fareyle de seçebilirsiniz. | `dalga45-takvim-not` |
 | Takvim'de Enter ve Esc | Enter seçili güne not eklemeyi başlatır ve kaydeder. Esc girişi iptal eder. Notlar `/ev/takvim` altında tarih başına bir dosyaya eklenir. | `dalga45-takvim-not` |
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |

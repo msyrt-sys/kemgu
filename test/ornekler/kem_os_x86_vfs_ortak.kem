@@ -1599,14 +1599,16 @@ işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
     ver 0;
 }
 
-işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
+işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64,kip: tam64) -> tam64 {
     eğer duzey<0 veya duzey>100 { ver -22; }
     güvensiz {
         eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer değil ks_ses_var { ver -19; }
-        eğer ks_ses_is!=0 { ver -11; }
+        eğer kip!=0 ve kip!=2 { ver ks_muzik_komut(kxs_pid,kip,duzey); }
+        eğer kip==2 ve yol==0 { ver -22; }
+        eğer ks_ses_is!=0 veya ks_muzik_pid!=0 { ver -11; }
     }
-    eğer duzey==0 { ver 0; }
+    eğer kip==0 ve duzey==0 { ver 0; }
     değişken is: tam64=1;
     eğer yol!=0 {
         değişken mutlak: metin="";
@@ -1620,7 +1622,10 @@ işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
             i=i+1;
         }
     }
-    güvensiz { ks_ses_sahip=b.disk.uid; ks_ses_duzey=duzey olarak tam32; ks_ses_is=is; }
+    güvensiz {
+        eğer kip==2 { ks_muzik_pid=kxs_pid; ks_muzik_sonuc=0; }
+        ks_ses_sahip=b.disk.uid; ks_ses_duzey=duzey olarak tam32; ks_ses_is=is;
+    }
     ver 0;
 }
 
@@ -1697,7 +1702,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
     eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
     eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
-    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c); }
+    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c,d); }
     eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
     eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
     eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }

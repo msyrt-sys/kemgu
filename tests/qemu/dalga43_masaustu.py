@@ -2,6 +2,7 @@
 
 import argparse
 from calendar import Calendar
+from io import BytesIO
 import math
 from pathlib import Path
 import re
@@ -1324,6 +1325,106 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
         print(f'DALGA45 SAAT {aygit}: RTC, kadran, kronometre, geri sayım ve iki PCM alarmı', flush=True)
 
 
+def muzik_kos(w, nvme, sata, veri, elf, ornek):
+    parcalar = (('a.wav', 4, 500, 600), ('b.wav', 1, 750, 850), ('c.wav', 1, 1000, 1100))
+
+    def wav(sn, sol, sag):
+        p = BytesIO()
+        with wave.open(p, 'wb') as dosya:
+            dosya.setparams((2, 2, 48000, 0, 'NONE', 'not compressed'))
+            dosya.writeframes(b''.join(struct.pack('<hh',
+                round(5000 * math.sin(math.tau * sol * i / 48000)),
+                round(6000 * math.sin(math.tau * sag * i / 48000))) for i in range(sn * 48000)))
+        return p.getvalue()
+
+    dosyalar = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=us\n'},
+                '': {'masaustu.elf': elf.read_bytes()},
+                'album': {ad: wav(sn, x, y) for ad, sn, x, y in parcalar}}
+
+    def satir(c, no, metin, **renk):
+        return uygulama_hucre(c, 88, 100 + no * 16, metin, **renk)
+
+    def ses_kontrol(kayit, aygit):
+        with wave.open(str(kayit), 'rb') as dosya:
+            veri = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
+        boy = 960
+        dalgalar = {
+            hz: [(math.sin(math.tau * hz * n / 48000), math.cos(math.tau * hz * n / 48000))
+                 for n in range(boy)]
+            for _, _, sol, sag in parcalar for hz in (sol, sag)
+        }
+
+        def genlik(veri, hz, kanal):
+            s = sum(ornek[kanal] * sin for ornek, (sin, cos) in zip(veri, dalgalar[hz]))
+            c = sum(ornek[kanal] * cos for ornek, (sin, cos) in zip(veri, dalgalar[hz]))
+            return math.hypot(s, c) * 2 / boy
+
+        kesitler = [[] for _ in parcalar]
+        for bas in range(0, len(veri) - boy, boy):
+            kesit = veri[bas:bas+boy]
+            for i, (_, _, sol, sag) in enumerate(parcalar):
+                x, y = genlik(kesit, sol, 0), genlik(kesit, sag, 1)
+                if x > 1900 and y > 2250 and abs((y / x) - 1.2) < 0.1:
+                    kesitler[i].append((bas, x))
+        assert all(kesitler), [len(k) for k in kesitler]
+        assert len(kesitler[1]) >= 40 and len(kesitler[2]) >= 40, [len(k) for k in kesitler]
+        assert kesitler[0][-1][0] < kesitler[1][0][0] < kesitler[2][0][0], kesitler
+        for parca in kesitler[1:]:
+            if aygit == 'hda':
+                assert abs(parca[len(parca)//2][1] - 4500) <= 40, parca
+            else:
+                assert parca[len(parca)//2][1] < 4900, parca
+
+    for aygit in ('hda', 'ac97'):
+        veri_yukle(w, veri, dosyalar)
+        kayit = w / f'45-muzik-{aygit}.wav'
+        ses = ('-nic', 'none', '-audiodev',
+               f'wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16')
+        if aygit == 'hda':
+            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+        else:
+            ses += ('-device', 'AC97,audiodev=ses')
+        with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ses}) as (q, p, ser):
+            c = acilis_konsolu(w, q, p, ser)
+            konum = baslat(c, us=True)
+            tus_vur(c, 'm', 'ctrl', 'alt')
+            uygulama_hucre(c, 88, 76, 'Müzik', arka=0x326fb2)
+            satir(c, 13, 'Klasörde WAV yok')
+            tus_vur(c, 'l', 'ctrl')
+            for kod in ('slash', 'e', 'v', 'slash', 'a', 'l', 'b', 'u', 'm'):
+                tus_vur(c, kod)
+            tus_vur(c, 'ret')
+            satir(c, 2, 'a.wav', arka=0x326fb2)
+            satir(c, 3, 'b.wav')
+            satir(c, 4, 'c.wav')
+            tus_vur(c, 'ret')
+            satir(c, 1, 'Oynatılıyor  Ses %100')
+            tus_vur(c, 'spc')
+            satir(c, 1, 'Duraklatıldı  Ses %100')
+            tus_vur(c, 'minus')
+            satir(c, 1, 'Duraklatıldı  Ses %90')
+            tus_vur(c, 'spc')
+            satir(c, 1, 'Oynatılıyor  Ses %90')
+            tus_vur(c, 'tab', 'alt')
+            c.input('echo calm')
+            uygulama_hucre(c, 72, 92, 'calm', satirlar=5, sure=2)
+            tus_vur(c, 'tab', 'alt')
+            satir(c, 1, 'Oynatılıyor  Ses %90')
+            tus_vur(c, 'n')
+            _, ekran = satir(c, 3, '> b.wav', arka=0x326fb2)
+            ornek.write_bytes(ekran.read_bytes())
+            satir(c, 4, '> c.wav', arka=0x326fb2)
+            satir(c, 13, 'Liste bitti')
+            tus_vur(c, 'right', 'ctrl', 'alt')
+            tus_vur(c, 'm', 'ctrl', 'alt')
+            uygulama_hucre(c, 88, 76, 'Müzik', arka=0x326fb2)
+            c.vurus('esc', 'ctrl', 'shift')
+            kapat(c, konum, esc=False)
+            c.shutdown()
+        ses_kontrol(kayit, aygit)
+        print(f'DALGA45 MÜZİK {aygit}: üç WAV, duraklatma, ses, sonraki parça ve akıcı terminal', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1331,7 +1432,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1346,7 +1447,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

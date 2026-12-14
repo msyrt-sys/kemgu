@@ -84,3 +84,10 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 - Görev çubuğundaki saate sağ tıklama dijital saati ve analog kadranı açar. Kronometre ve geri sayım artan konuk tiklerini kullanır. Saat alarmı RTC'ye göre bir kez tetiklenir. Geri sayım bitişi ve alarm aynı masaüstü ses kuyruğuna ayrı ayrı bildirilir. [QEMU ekranı](dalga45_ekranlar/11_saat_alarm.png)
 - C ve öz derleyicide kadran, kronometreyi duraklatma ve sıfırlama, geçersiz alarm saatini reddetme ve RTC alarmı QMP ile doğrulandı. HDA ve AC97'nin QEMU WAV kayıtları her derleyicide iki ses içerdi. Her iki backend'in stereo örnekleri Python'da hesaplanan 800 Hz sinüs ile eşleşti. AC97 yakalamasında aygıt dururken kare eklenmediğinden iki ton dosyada bitişik kalıyor.
 - Yalnız RTC alarmının ses isteğini kaldıran mutasyonda C ve öz derleyici ELF üretti. HDA PCM kapısı iki ton yerine yalnız geri sayım tonunu buldu. Sayaç birim testleri, eski takvim kapısı ve lint geçti. Günlükler `build/dalga45/11-*.log`.
+
+## 12 — Müzik çalar
+
+- Ctrl+Alt+M müzik penceresini açar. Ctrl+L klasör seçer ve yalnız WAV dosyaları listelenir. Enter seçili parçayı çalar. Boşluk duraklatır veya sürdürür, N sonraki parçaya geçer ve +/− sesi değiştirir. Çekirdek, ses tamponunu DMA ile çalarken masaüstü girdi almaya devam eder. [QEMU ekranı](dalga45_ekranlar/12_muzik.png)
+- C ve öz derleyicide HDA ve AC97 üzerinden üç bağımsız stereo WAV'ın sırası, ses düzeyi, duraklatma ve sonraki parçaya geçiş doğrulandı. Çalma sırasında terminalde girilen komut iki saniyelik piksel kapısını geçti. QEMU WAV kaydında her parçanın iki kanal frekansı Python beklentisiyle eşleşti.
+- Duraklatma çağrısını yalnız durum sorgusuna çeviren mutasyon iki derleyicide ELF üretti ve duraklatılmış durumun piksel kapısına takıldı. Negatif hata kodlu küresel tür uyuşmazlığı [C45-003](codex45_bulgular.md#c45-003--öz-derleyicide-negatif-sabitin-64-bit-küresele-yazılması) kaydında. Günlükler `build/dalga45/12-*.log`.
+- Eski HDA PCM kapısı iki derleyicide 23.968 stereo çerçeveyi sıfır RMS farkıyla doğruladı. Dosyalar'dan WAV çalma ve ses göstergesi kâhini iki derleyicide geçti. Lint geçti.

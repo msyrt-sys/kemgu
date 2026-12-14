@@ -33,3 +33,20 @@ işlev main() -> tam32 { değişken t: Tampon=Tampon {deger:41}; ver boya(&t); }
 Dalga 43'ün dört saatlik yükünde çekirdek canlı yığını C ve öz derleyicide sırasıyla 1.571.559 ve 1.711.317 bayt/saat arttı. Dalga 45'in kısa yerel tekrarında QMP örnekleri çalışma sonunda yalnız masaüstü sürecini ve sabit boş fiziksel çerçeve sayısını gösterdi. Yığındaki canlı bayt sayısı ise SSH veya HTTPS istemcisi sonlandığında bazı turlarda 65.584 bayt arttı. Örneğin öz derleyicide 49,966–53,646 saniye arasında tek SSH turunda canlı çekirdek yığını 2.410.992'den 2.476.576 bayta çıktı, çekirdeğin kalıcı bölgesinin kullanımı 1.290.192 baytta kaldı.
 
 Ölçüm `kem_bump - __heap_start` farkından `kem_bos` serbest listesindeki blokları çıkarıyor. Artış `kem_heap` üzerinden görülebiliyor, ancak bu ölçüm tutulan bloğun çağrı yerini belirlemiyor. Disk ve ağ etkinliği, kendi QEMU imajları ve yerel SSH/HTTPS eşleri ile tekrarlandı. Kısa ayırıcı günlüğü `build/dalga45/06-ayir-vt.csv`. Dört saatlik koşum için `make -f tests/drivers/Makefile.drivers dalga45-bellek`.
+
+## C45-003 — Öz derleyicide negatif sabitin 64 bit küresele yazılması
+
+`build/dalga45/c45003/main.kem` içeriği
+
+```kemgu
+küresel değişken sonuc: tam64 = 0;
+işlev main() -> tam32 {
+    güvensiz {
+        sonuc=-5;
+        eğer sonuc== -5 { ver 42; }
+    }
+    ver 1;
+}
+```
+
+C ve öz derleyicide `--llvm` çıkışı 0. C derleyicisinin IR dosyası `clang -x ir -c` ile çıkış 0 verdi. Öz derleyicinin IR dosyasında `store i64 %2, ptr @sonuc` satırı, `%2` değerinin türü `i32` olduğu için çıkış 1 verdi. Müzik sürücüsünün hata kodları `tam32` alanında saklanıyor ve sistem çağrısının dönüşünde `tam64` değerine dönüştürülüyor.
