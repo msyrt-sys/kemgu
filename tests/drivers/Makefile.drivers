@@ -1691,4 +1691,12 @@ dalga43-baski:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-baski
 
 _dalga43-baski: $(X86_KAHIN_ON)
-	@bash tests/drivers/ekran/dalga43_surec.sh
+	@bash tests/drivers/ekran/dalga43_surec.sh baski
+
+.PHONY: dalga43-cokme _dalga43-cokme
+DALGA43_TEKRAR ?= 100
+dalga43-cokme:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-cokme
+
+_dalga43-cokme: $(X86_KAHIN_ON)
+	@DALGA43_TEKRAR="$(DALGA43_TEKRAR)" bash tests/drivers/ekran/dalga43_surec.sh cokme

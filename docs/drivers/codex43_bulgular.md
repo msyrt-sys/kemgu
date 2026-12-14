@@ -53,3 +53,35 @@ Arka tamponu en çok 256 satırla sınırlamak, tam ekran masaüstünün başlan
 ## C43-004 — QMP okuyucusu sayfa sınırında duruyordu
 
 Sıklaştırılmış iş yükünde kullanıcı yığınının bir bölge kaydı iki sanal sayfaya yayıldı. Dalga 42 okuyucusu tek bir 4 KiB sayfa varsaydığı için ölçümü durdurdu. Ortak okuyucu artık her parçanın sayfa tablosunu ayrı çeviriyor. Ayrı fiziksel adreslere eşlenen iki 4 KiB ve iki 2 MiB sayfa üzerinde, sınırın her iki yanından sekizer bayt okuma denetimi geçti. İlk hata günlüğü `build/dalga43/yuk-yogun.log` altında.
+
+## C43-005 — Yeniden açılan terminalin başlatma verisi eski bölgesinde kalıyordu
+
+QEMU'da terminalden aynı kullanıcı uygulamasını 100 kez açıp kullanıcı hatasıyla çıkardıktan sonra boş fiziksel çerçeve sayısı başlangıca dönüyordu. Kalıcı masaüstü bölgesinde C ve öz derleyiciyle 22.408 bayt artış ölçüldü. Terminalin satır düzenleyicisi, VT durumu ve belge başlatma verisi artık uygulama çöktüğünde veya yuva yeniden kullanılmadan önce bırakılan ayrı bir bölgede yaşıyor. Bölgeyi bırakmayan mutasyon her iki derleyicide ilk ölçülen döngüde +65.616 bayt canlı masaüstü yığını üretti. [QEMU ölçümü](codex43_ilerleme.md#6--çökme-ve-yeniden-başlatma)
+
+## C43-006 — C derleyicisi iç içe dizi işaretçisi dönüşümünde yanlış yükleme türü üretiyor
+
+```kemgu
+çıplak işlev dizi_alani(a: tam64) -> Dizi<metin> {
+    değişken d: Dizi<metin> = *((&a) olarak *Dizi<metin>);
+    ver d;
+}
+işlev main() -> tam32 { ver 0; }
+```
+
+İki derleyicinin `--llvm --mimari x86_64-none` çıktısı şu yüklemeleri içeriyor.
+
+```llvm
+; C
+%2 = load volatile i32, ptr %0
+store ptr %2, ptr %1
+
+; Öz
+%3 = load volatile ptr, ptr %0
+store ptr %3, ptr %1
+```
+
+Clang 18 C çıktısındaki `store ptr` komutunu tür uyuşmazlığıyla reddediyor ve öz derleyici çıktısından nesne dosyası üretiyor. Süreç başlatıcısı, dönüşüm sonucunu önce `*Dizi<metin>` türünde bir değişkene yazarak iki derleyiciyle çalışıyor. Örnek ve IR `build/dalga43/c43-006*` altında.
+
+## C43-007 — Aynı çalışma dizinine tekrar geçiş çekirdek bölgesini büyütüyordu
+
+Terminal her dış komuttan önce pencerenin çalışma dizinine geçiyordu. C derlemeli tanı konuğunda 10, 20 ve 25 çökme döngüsünden sonra kabuğun kalıcı bölgesine çalışma dizini çağrısından sırasıyla 5.760, 11.520 ve 14.400 bayt eklendi. Geçici `argv` bölgesine geçtikten sonra aynı aralıkta süreç başlatıcısının kullanım sayacı sabit kaldı. İlk 100 döngü denemesinde C ve öz derleyiciyle çekirdekte birer 65.584 baytlık canlı blok artışı görüldü. Terminal artık çekirdeğin geçerli yolunu okuyor ve yalnız farklıysa çalışma dizinini değiştiriyor. Ham tanı `build/dalga43/cokme-iz.log` altında.

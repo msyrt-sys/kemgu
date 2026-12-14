@@ -63,3 +63,10 @@
 ## Ara tam takım 5
 
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 19 sn sürdü. Zaman raporunda 262 kapı ve çıkış 0. Üst düzey geçici dizin sayısı başlangıçta ve bitişte sıfır. Derleme belleği mevcut tavanlarla geçti. ARM SMP stres ve MCS ilerleme kapıları geçmiş sürelerine göre uyarı üretti ve başarıyla tamamlandı. Günlük ve ham raporlar `build/dalga43/ara5.*` altında.
+
+## 6 — Çökme ve yeniden başlatma
+
+- QEMU'da test uygulaması ikinci terminalde açılır ve kullanıcı süreci hatasıyla çıkar. PSF kâhini ilk terminalin yeniden odaklandığını ve ikinci pencerenin altındaki zeminin açığa çıktığını denetler. Her döngü tam bir yeni PID, tek kalan süreç ve boş çerçeve sayısının başlangıca dönüşünü doğrular. On ısınma turu sonrasında 100 döngü ölçülür. [QEMU örneği](dalga43_ekranlar/06_cokme.png)
+- Yeniden açılan terminalin geçici başlatma verisi, uygulama çöktüğünde veya yuva yeniden kullanılmadan önce bırakılıyor. Pencere yanlış kimlikle kapatıldığında iki derleyicinin piksel kapısı başarısız oldu. Bölgeyi bırakmayan mutasyon iki derleyicide ilk ölçülen döngüde +65.616 bayt canlı masaüstü yığını üretti ve bellek kapısında yakalandı. [C43-005](codex43_bulgular.md#c43-005--yeniden-açılan-terminalin-başlatma-verisi-eski-bölgesinde-kalıyordu)
+- Süreç başlatıcısı geçici argüman dizisini bırakıyor. Terminal çekirdekteki çalışma dizinini yalnız pencerenin dizininden farklı olduğunda değiştiriyor. [C43-006](codex43_bulgular.md#c43-006--c-derleyicisi-iç-içe-dizi-işaretçisi-dönüşümünde-yanlış-yükleme-türü-üretiyor), [C43-007](codex43_bulgular.md#c43-007--aynı-çalışma-dizinine-tekrar-geçiş-çekirdek-bölgesini-büyütüyordu)
+- `make -f tests/drivers/Makefile.drivers dalga43-cokme` iki derleyicide geçti. C koşumunda her örnekte 43.938 boş çerçeve, 1.524.112 bayt canlı masaüstü yığını ve 1.974.512 bayt canlı çekirdek yığını ölçüldü. Öz derleyicide sırasıyla 43.742 çerçeve, 1.589.728 ve 2.181.280 bayt ölçüldü. Menü, belgeler, 256 MiB bellek baskısı ve lint regresyonları geçti. Günlükler `build/dalga43/cokme-100-sonrasi.log`, `cokme-mut-son.log`, `cokme-bolge-mut.log` ve `cokme-son-regresyon.log` altında.

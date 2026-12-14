@@ -1477,7 +1477,8 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
     } }
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
         eğer dizi_boyut(adlar) == 0 { ver hata("ELF dosya adi"); }
-        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum; p.yol=girdi; p.cwd=d.cwd;
+        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum;
+        p.yol=metin_kes(girdi,0,metin_uzunluk(girdi)); p.cwd=d.cwd;
         ver tamam(doğru);
     } } } } } }
 }

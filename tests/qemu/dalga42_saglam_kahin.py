@@ -43,9 +43,11 @@ def bos_baytlar(oku, bas, son, serbest):
     return iade
 
 
-def anlik_bellek(c, adresler):
+def anlik_bellek(c, adresler, *, bos_cekirdek=False):
     c.q.call('stop', {})
     try:
+        if bos_cekirdek and 'HLT=1' not in c.q.call('human-monitor-command', {'command-line': 'info registers'}):
+            return None
         # KXS_KAYIT_BOYU ve CR3 ofseti, çekirdeğin dilim tablosundan okunur.
         tablo = c.mem(c.symbols['kdl_dilim_tablo'], 8 * 272)
         yuvalar = [struct.unpack_from('<5Q', tablo, y * 272 + 160) for y in range(8)]

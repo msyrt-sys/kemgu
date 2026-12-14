@@ -7,9 +7,11 @@ import subprocess
 
 from bekle import bekle
 from dalga12_kahin import boot
-from dalga33_pencere_kahin import uygulamayi_kapat
+from dalga33_pencere_kahin import git, uygulamayi_kapat
 from dalga36_terminal_kahin import satiri_bul
-from dalga42_masaustu_kahin import bildirim_goster, uygulama_hucre
+from dalga42_masaustu_kahin import bildirim_goster, dugme_bekle, uygulama_hucre
+from dalga42_saglam_kahin import anlik_bellek, semboller
+from dalga43_profil import surec_sayfalari
 from surec_elf import derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
@@ -18,6 +20,15 @@ from surec_kahin import SurecConsole
 CEKIRDEK = Path('test/ornekler/kem_os_x86_kabuk.kem')
 ANA = (64, 64)
 KOMUT = 'baslat masaustu oturum'
+
+
+def bos_masa_bellek(c, adresler):
+    # Zamanlayıcı bekleyen masaüstünü görürken çekirdek hâlâ bir olay
+    # işliyor olabilir. Asıl örneği çekirdek boşta uyuduğunda al.
+    def oku():
+        return anlik_bellek(c, adresler, bos_cekirdek=True)
+
+    return bekle('Masaüstü ve çekirdek beklemede', oku, aralik=.02, surec=c.p)
 
 
 def baski_cekirdegi(w):
@@ -75,27 +86,86 @@ def baski_kos(c, ornek):
     print(f'DALGA43 BASINÇ OK 256 MiB, gereken={hedef}, baskıda boş={bos}, iade={alinan}', flush=True)
 
 
+def cokme_kos(c, elf, ornek, tekrar):
+    konum = len(c.output())
+    c.input(KOMUT)
+    uygulama_hucre(c, 72, 92, '> ')
+    adresler = semboller(elf)
+    assert len(adresler) == 5, adresler
+    bos = c.bos_cerceve()
+
+    def tikla(x, y):
+        git(c, x, y)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+
+    def tur():
+        pid = c.sayi('kxs_pid_son')
+        tikla(40, 787)
+        tikla(40, 648)
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+        c.input('calistir /diskler/usb0p2/bin/ariza.elf')
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=0x101e30 + (128 // 24) * 257)
+        assert c.sayi('kxs_pid_son') == pid + 1
+        assert len(list(surec_sayfalari(c))) == 1
+        assert c.bos_cerceve() == bos, ('Çöken uygulama çerçeveleri', bos, c.bos_cerceve())
+        return yol
+
+    # Önce yürütülebilir dosya, süreç yuvası ve terminal tamponları ısınır.
+    for _ in range(10):
+        tur()
+    ilk = bos_masa_bellek(c, adresler)
+    print(f'DALGA43 ÇÖKME TABAN {ilk}', flush=True)
+    for i in range(1, tekrar + 1):
+        yol = tur()
+        if i == 1:
+            ornek.write_bytes(yol.read_bytes())
+        if i % 10 == 0 or i == tekrar:
+            son = bos_masa_bellek(c, adresler)
+            print(f'DALGA43 ÇÖKME {i}: {son}', flush=True)
+            assert son[3:] == ilk[3:], ('Canlı yığın veya bölge kullanımı artıyor', i, ilk, son)
+    c.input('echo saglam')
+    _, y = satiri_bul(c, 'saglam', pencere=ANA)
+    satiri_bul(c, '> ', sonra=y, pencere=ANA)
+    assert b'PANIK' not in c.output()[konum:], c.output()[konum:]
+    uygulamayi_kapat(c, konum, KOMUT)
+    print(f'DALGA43 ÇÖKME OK {tekrar} yeniden açılış, {ilk} -> {son}', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
     p.add_argument('--ornek', type=Path, required=True)
+    p.add_argument('--senaryo', choices=('baski', 'cokme'), default='baski')
+    p.add_argument('--tekrar', type=int, default=100)
     a = p.parse_args()
+    if a.tekrar < 1:
+        p.error('Tekrar sayısı pozitif olmalı')
     w = a.calisma.resolve()
-    cekirdek_derle(w, a.derleyici, baski_cekirdegi(w))
-    masaustu, bellek = w/'masaustu.elf', w/'bellek.elf'
+    cekirdek_derle(w, a.derleyici, baski_cekirdegi(w) if a.senaryo == 'baski' else CEKIRDEK)
+    masaustu = w/'masaustu.elf'
     derle(a.derleyici, a.kaynak, masaustu)
-    kaynak = w / 'bellek.kem'
-    kaynak.write_text('işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {\n'
-                      '    kag_satir("Bellek geri geldi");\n    ver 0;\n}\n', encoding='utf-8')
-    derle(a.derleyici, kaynak, bellek)
-    usb, nvme, sata = imajlar(w, {p.name: p.read_bytes() for p in (masaustu, bellek)})
+    if a.senaryo == 'baski':
+        kaynak = w/'bellek.kem'
+        kaynak.write_text('işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {\n'
+                          '    kag_satir("Bellek geri geldi");\n    ver 0;\n}\n', encoding='utf-8')
+    else:
+        kaynak = w/'ariza.kem'
+        kaynak.write_bytes(Path('tests/drivers/ekran/dalga42_ariza.kem.in').read_bytes())
+    program = kaynak.with_suffix('.elf')
+    derle(a.derleyici, kaynak, program)
+    usb, nvme, sata = imajlar(w, {p.name: p.read_bytes() for p in (masaustu, program)})
     with boot(w, usb[0], nvme, sata, klavye='ps2', ram='256M', gop_coz=(1280, 800),
               ag_aygitlari=('-nic', 'none')) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
         assert q.call('query-memory-size-summary')['base-memory'] == 256 * 1024**2
-        baski_kos(c, a.ornek)
+        if a.senaryo == 'baski':
+            baski_kos(c, a.ornek)
+        else:
+            cokme_kos(c, masaustu, a.ornek, a.tekrar)
         c.shutdown()
 
 

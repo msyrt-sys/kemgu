@@ -663,8 +663,21 @@ işlev ksv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: ma
     }
     değişken uzun: tam64 = kxs_dize_boyu(yol,4096);
     eğer uzun <= 0 { eğer uzun == 0 { ver -2; } ver uzun; }
-    değişken argv: Dizi<metin> = [];
-    dizi_ekle(argv,metin_kes(ksv_metin(yol),0,uzun olarak tam32));
+    güvensiz {
+        değişken bolge: *tam8=kdl_bolge_olustur();
+        eğer (bolge olarak tam64)==0 { ver -12; }
+        değişken baslik: *tam8=kdl_dizi_olustur(bolge,8);
+        // Yalnız işaretçi dizisi geçici bölgededir. Dizeler çağrı boyunca
+        // çağıranın adres alanında, çocuk yığınına kopyalanana kadar yaşar.
+        değişken argv: *Dizi<metin> = (&baslik) olarak *Dizi<metin>;
+        değişken r: tam64=ksv_baslat_argv(b,yol,adresler,onplan,gir,cik,*argv);
+        kdl_bolge_serbest(bolge);
+        ver r;
+    }
+}
+işlev ksv_baslat_argv(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: mantıksal,
+    gir: KsvFd,cik: KsvFd,argv: Dizi<metin>) -> tam64 {
+    dizi_ekle(argv,ksv_metin(yol));
     değişken n: tam64 = 0;
     eğer adresler != 0 {
         değişken devam: mantıksal = doğru;
@@ -673,9 +686,9 @@ işlev ksv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: ma
             değişken v: tam64 = kxm_o64(adresler+n*8);
             eğer v == 0 { devam=yanlış; } değilse {
             eğer n >= 31 { ver -7; }
-            uzun=kxs_dize_boyu(v,4096);
+            değişken uzun: tam64=kxs_dize_boyu(v,4096);
             eğer uzun < 0 { ver uzun; }
-            dizi_ekle(argv,metin_kes(ksv_metin(v),0,uzun olarak tam32));
+            dizi_ekle(argv,ksv_metin(v));
             n=n+1;
             }
         }
