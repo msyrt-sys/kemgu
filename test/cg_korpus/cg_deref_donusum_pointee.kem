@@ -1,0 +1,31 @@
+// [D-957] C43-006: `*(e olarak *T)` okuması dönüşümün HEDEF tipinin genişliğinde.
+// Eskiden C pointee'yi yalnız değişken kaydından alıyordu; dönüşüm operandında
+// `load i32` + `store ptr` = geçersiz IR. Üç pointee: Dizi<metin> (ptr), tam64, dtam8.
+işlev dizi_oku(a: tam64) -> Dizi<metin> {
+    güvensiz {
+        değişken d: Dizi<metin> = *((&a) olarak *Dizi<metin>);
+        ver d;
+    }
+}
+işlev genis_oku(a: tam64) -> tam64 {
+    güvensiz { ver *((&a) olarak *tam64); }
+}
+işlev bayt_oku(a: tam64) -> tam32 {
+    güvensiz {
+        değişken b: dtam8 = *((&a) olarak *dtam8);
+        ver b olarak tam32;
+    }
+}
+işlev main() -> tam32 {
+    değişken xs: Dizi<metin> = ["ab", "cdef"];
+    değişken adr: tam64 = 0;
+    güvensiz {
+        değişken p: *tam64 = (&xs) olarak *tam64;
+        adr = *p;
+    }
+    değişken ys: Dizi<metin> = dizi_oku(adr);
+    eğer metin_uzunluk(dizi_al(ys, 1)) != 4 { ver 1; }
+    eğer genis_oku(8589934593) != 8589934593 { ver 2; }
+    eğer bayt_oku(511) != 255 { ver 3; }
+    ver 42;
+}

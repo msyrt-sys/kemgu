@@ -5143,6 +5143,21 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                         deref_pointee = dvi->pointee_llvm_tip;
                         deref_isz = dvi->pointee_isaretsiz;
                     }
+                } else if (d->veri.tekli.operand->tip == DUGUM_TIP_DONUSTUR &&
+                           d->veri.tekli.operand->veri.tip_donustur.hedef_tip &&
+                           d->veri.tekli.operand->veri.tip_donustur.hedef_tip->tip ==
+                               DUGUM_TIP_POINTER) {
+                    /* [D-957] C43-006: `*(e olarak *T)` — pointee dönüşümün HEDEF
+                     * tipinden. Eksikken yük tipi `beklenen`e düşüyordu; beklenen
+                     * "ptr" (Dizi<T>/metin) bilerek dışlandığı için i32 kalıyordu →
+                     * `load i32` + `store ptr %<i32>` = geçersiz IR (self doğruydu). */
+                    const Dugum *ht = d->veri.tekli.operand->veri.tip_donustur
+                                          .hedef_tip->veri.tip_pointer.hedef_tip;
+                    const char *pir = ht ? ast_tip_to_ir(g, ht) : NULL;
+                    if (pir && strcmp(pir, "void") != 0) {
+                        deref_pointee = pir;
+                        deref_isz = ast_tip_isaretsiz_mi(ht);
+                    }
                 }
                 /* D-347 ONARIM — ONCELIK TERS CEVRILDI. Eskiden `beklenen`
                  * pointee'ye TERCIH ediliyordu ("cagiran o tipi bekler").

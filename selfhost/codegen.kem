@@ -4789,6 +4789,11 @@ işlev ll_sonuc_dizi_eleman_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer metin_esit(dizi_al(p.a_ad, tip_idx), "TIP_SONUC") {
         ver ll_eleman_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx)));
     }
+    // [D-957] C43-008: seçimlik<Dizi<T>> de aynı taşıyıcıdır (yük `değer` kolunda). Eksikken
+    // `eşleş f() { değer(xs) => için x: xs }` koleksiyonu dizi tanınmıyordu (C doğruydu).
+    eğer metin_esit(dizi_al(p.a_ad, tip_idx), "TIP_SECIMLIK") ve (dizi_al(p.a_cs, tip_idx) >= 1) {
+        ver ll_eleman_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx)));
+    }
     ver "";
 }
 // D-299: görev<T> / kanal<T> tip düğümü → T'nin LLVM tipi ("" ikisi de değilse).
