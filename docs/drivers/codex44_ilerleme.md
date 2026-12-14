@@ -118,3 +118,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 - Yönetici seri kabuğundaki `kapat` diskleri eşitleyip firmware'in bildirdiği PSCI yöntemiyle SYSTEM_OFF çağırıyor. C ve öz derleyicide KVM virt, konuk kaynaklı QMP kapanışını ve FAT'taki son yazıyı doğruladı. Boş DTB adresi kullanılan test çekirdeğinde açık hata ve çalışan kabuk ölçüldü.
 - İki derleyicide VirtIO ağ DHCP, ARP, ping, 1 MiB TCP, HTTP ve yerel HTTPS geçti. Mevcut virtio-sound kapısı QEMU WAV kaydında 1.500 Hz ve 4.500 tepe genliğini ölçtü. ARM64 virt DTB açılışında ACPI-GED güç düğmesi desteği yok. QMP `system_powerdown` sonrasında kabuk çalışmaya devam etti.
 - SYSTEM_OFF kodu değiştirilince iki konuk da -1 döndürdü ve QMP `running` kaldı. Günlükler `build/dalga44/arm16-psci-son.log`, `arm16-https-*.log`, `arm16-ilk.log` ve `psci-mut-*.log`.
+
+## 17 — Kullanıcı kılavuzunda Donanım
+
+- İlk açılış kontrol listesi, COM1 bağlantısı, seri terminal ayarları, raporun alınması ve mini PC hazırlığındaki bilinen sınırlar Donanım bölümünde yer alıyor.
+- `dalga44-kilavuz` doğrulamasında `ag durum` yerel ağ kâhiniyle, `donanim rapor` ve `cat /ev/donanim.txt` donanım raporu kâhiniyle eşleşti. Kılavuzun tamamında 193 örnek ve 506 komut satırı doğrulandı. Kâhinde bulunmayan dosya adıyla yapılan mutasyon reddedildi. Günlükler `build/dalga44/kilavuz17*.log`.

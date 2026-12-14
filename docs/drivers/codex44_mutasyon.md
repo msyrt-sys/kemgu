@@ -20,3 +20,4 @@ Günlükler Spark'ta `build/dalga44/` altında. Çift günlükler C ve öz derle
 | 14 | `dalga44-cift-disk` | AHCI kurulum hedefini NVMe ile değiştir | Hedef dışı imajın SHA-256 değeri değişti | `cift-mut-kemgu.log`, `cift-mut-codegen.log` |
 | 15 | `dalga44-envanter` | 14. bölümün satırını çıkar | Denetim kronolojik bölüm eksikliğini bildirdi | `envanter15-mut.log` |
 | 16 | `dalga44-psci` | SYSTEM_OFF yerine desteklenmeyen işlev kodu | PSCI -1 döndü, QMP running kaldı | `psci-mut-kemgu.log`, `psci-mut-codegen.log` |
+| 17 | `dalga44-kilavuz` | Örnek rapor okuma komutunun yolunu değiştir | Komut QEMU kâhininde bulunamadı | `kilavuz17-mut.log` |

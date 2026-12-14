@@ -95,7 +95,37 @@ ekran, ağ ve USB başlatılır ve kayıtlı pencereler açılır. Bellekteki s�
 durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
 
 
-## Donanım raporu
+## Donanım
+
+### Mini PC'de ilk açılış
+
+1. Anakart kılavuzundan COM1 pin dizilimini bulun. RS-232 adaptör ve
+   null modem kablosu kullanın. Firmware'de COM1'i `0x3F8`, IRQ4
+   olarak etkinleştirin. Seri terminali 115200 baud, 8 veri biti,
+   eşlik yok, 1 dur biti ve akış denetimi kapalı olarak ayarlayın.
+   [Kablo ve seri koşucu ayrıntıları](Gercek_Donanim_Seri_Dongu.md#kablo-ve-firmware)
+2. KEMGU UEFI imajını seçin. Monitör, klavye ve seri terminal açıkken
+   başlatın. Seri günlükte `KEMGU-OS UEFI` ve `KABUK_HAZIR`
+   satırlarını kaydedin.
+3. Aşağıdaki donanım raporunu alın. PCI aygıt listesinden satıcı ve
+   aygıt kimliğini, `PCI_BAG` satırından sürücü sonucunu okuyun.
+   Bellek haritasını, HPET veya PIT satırını ve açılış GOP kipini
+   imaj sürümüyle birlikte saklayın.
+4. Ethernet bağlıysa `ag durum` ile DHCP kirasını kontrol edin. Raporu,
+   seri günlüğü ve açılış imajının SHA-256 değerini birlikte saklayın.
+
+<!-- dalga44-kapi: tests/drivers/ag/dalga44_intel_qemu.py -->
+```text
+ag durum
+```
+
+Dalga 44 kapıları QEMU eşdeğerleriyle çalıştırıldı. x86 S3 uyanışı QEMU
+TCG ve OVMF yolunda kaydedilmiş pencere yerleşimini geri getirir. RAM'deki
+süreçler ve kaydedilmemiş belgeler geri yüklenmez. ARM64 virt, VirtIO ağ
+ve ses aygıtlarını kullanır. PSCI destekli seri kabuk sistemi kapatabilir.
+Bu DTB açılışında ACPI-GED güç düğmesi desteği bulunmaz.
+
+### Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
@@ -104,9 +134,10 @@ Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
 Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
 açabilirsiniz. Seri konsoldan aynı donanım bilgileri okunabilir.
 
-<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+<!-- dalga44-kapi: tests/drivers/uart/dalga44_donanim_qemu.py -->
 ```text
 donanim rapor
+cat /ev/donanim.txt
 ```
 
 Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
