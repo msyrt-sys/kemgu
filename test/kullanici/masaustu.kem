@@ -1050,6 +1050,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==8 { ver "Ekran görüntüsü kaydedildi"; }
     eğer tur==16 { ver "Ekran görüntüsü yazılamadı"; }
     eğer tur==32 { ver "Bellek yetersiz"; }
+    eğer tur==64 { ver "Kilit için parola gerekli"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -1679,6 +1680,59 @@ işlev masa_bildirim_gecmis_ciz(m: &PencereMasa,g: &MasaBildirimGecmis) -> mant�
         i=i+1;
     }
     ver masa_panel_satir(m,9,"Oklar Kaydır   Esc Kapat",yanlış);
+}
+
+işlev masa_kilit_sil(taban: tam64,bas: tam32,son: tam32) {
+    değişken i: tam32=bas;
+    iken i<son { sis_bayt_koy(taban+(i olarak tam64),0); i=i+1; }
+}
+işlev masa_kilit_ciz(m: &PencereMasa,adet: tam32,ileti: metin) -> mantıksal {
+    değişken maske: metin=metin_kes("****************************************",0,masa_alt(adet,40));
+    ver masa_panel_satir(m,2,"Masaüstü kilitli",yanlış) ve
+        masa_panel_satir(m,3,"Parola",yanlış) ve
+        masa_panel_satir(m,4,maske,doğru) ve
+        masa_panel_satir(m,5,ileti,yanlış);
+}
+işlev masa_kilit_ekran(m: &PencereMasa,olay: tam64,tampon: tam64) -> mantıksal {
+    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver yanlış; }
+    değişken boy: tam32=0;
+    değişken adet: tam32=0;
+    değişken ileti: metin="";
+    masa_kilit_sil(tampon,0,256);
+    masa_kilit_ciz(m,0,ileti);
+    iken doğru {
+        değişken rc: tam64=sis_terminal_olay(olay,500);
+        eğer rc<0 { sis_uyu(50); }
+        değilse eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve (sis_alan(olay,4)&6)==0 {
+            değişken kod: tam64=sis_alan(olay,1);
+            değişken un: tam64=sis_alan(olay,2);
+            eğer kod==28 ve boy>0 {
+                değişken sonuc: tam64=sis_masa_kilit(tampon,boy olarak tam64);
+                masa_kilit_sil(tampon,0,boy);
+                eğer sonuc==0 { ver doğru; }
+                boy=0; adet=0;
+                ileti="Parola yanlış";
+                eğer sonuc== -11 { ileti="Çok fazla deneme, bekleyin"; }
+            } değilse eğer kod==14 ve boy>0 {
+                değişken son: tam32=boy-1;
+                iken son>0 ve (sis_bayt_al(tampon+(son olarak tam64))&192)==128 { son=son-1; }
+                masa_kilit_sil(tampon,son,boy); boy=son; adet=adet-1; ileti="";
+            } değilse eğer un>=32 ve un!=127 {
+                değişken harf: metin=kod_metin(un olarak tam32);
+                değişken n: tam32=metin_uzunluk(harf);
+                eğer n>0 ve boy+n<=128 {
+                    değişken i: tam32=0;
+                    iken i<n {
+                        sis_bayt_koy(tampon+(boy olarak tam64),metin_bayt(harf,i) olarak tam32);
+                        boy=boy+1; i=i+1;
+                    }
+                    adet=adet+1; ileti="";
+                }
+            }
+            masa_kilit_ciz(m,adet,ileti);
+        }
+    }
+    ver yanlış;
 }
 
 işlev masa_kisayol_ciz(m: &PencereMasa,k: &MasaKisayol) -> mantıksal {
@@ -3897,7 +3951,16 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken belge: metin="";
         eğer oturum ve tur==1 ve sis_alan(olay,3)==1 {
             değişken gecmis_tusu: mantıksal=ham_kod==61 ve ham_mod==4 ve değil kisayol.acik;
-            eğer gecmis_bildirim.acik veya gecmis_tusu {
+            eğer ham_kod==38 ve ham_mod==6 ve değil kisayol.duzen {
+                menu_tusu=doğru;
+                eğer sis_masa_kilit(0,0)==0 {
+                    eğer değil masa_kilit_ekran(&m,olay,is) { ver 3; }
+                    menu.acik=yanlış; kisayol.acik=yanlış; gecmis_bildirim.acik=yanlış;
+                    gecis_adim=0; super=0; sec_no=-1; belge_surukle=-1; dosya_surukle.kimlik=-1;
+                    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+                    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar) { ver 3; }
+                } değilse { bildirimler=bildirimler|64; }
+            } değilse eğer gecmis_bildirim.acik veya gecmis_tusu {
                 menu_tusu=doğru;
                 eğer gecmis_bildirim.acik {
                     eğer gecmis_tusu veya ham_kod==1 {

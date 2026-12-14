@@ -1919,6 +1919,14 @@ veya paneli kapatır. Yinelenen ve masaüstüne ayrılmış birleşimler reddedi
 Varsayılanlar sırasıyla Alt+T, Alt+D ve Alt+A'dır. Kurulu imajda değişiklik
 `/ayarlar/kisayol` dosyasında saklanır.
 
+#### Masaüstü kilidi
+
+x86_64 masaüstünde Ctrl+Alt+L ekranı kilitler. Dalga 41 kullanıcı
+ayarında o hesap için kayıtlı parolayı yazıp Enter'a basın.
+Parola yıldızlarla görünür. Beş yanlış denemeden sonra yeniden
+denemek için 30 saniye bekleyin. Doğrulama tamamlanınca açık
+uygulamalar ve terminal içeriği geri gelir.
+
 #### Hesap makinesi ve Görev yöneticisi
 
 KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp

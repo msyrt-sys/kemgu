@@ -645,13 +645,70 @@ def kisayol_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 KISAYOL OK atama, çakışma, ayrılmış tuş, eski tuş ve kalıcı varsayılan')
 
 
+def kilit_kos(w, nvme, sata, veri, elf, ornek):
+    from hashlib import sha256
+    from dalga31_kullanici_kahin import parola_komut
+
+    fikstur = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+               '': {'masaustu.elf': elf.read_bytes()}}
+    veri_yukle(w, veri, fikstur)
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'l', 'ctrl', 'alt')
+        uygulama_hucre(c, 1032, 744, 'Kilit için parola gerekli', arka=0x223249)
+        uygulama_hucre(c, 72, 92, '> ')
+        kapat(c, konum)
+        c.shutdown()
+
+    parola = 'deneme43'
+    tuz = '0123456789abcdef0123456789abcdef'
+    ozet = sha256((tuz+parola).encode()).hexdigest()
+    fikstur['sistem'] = {'kullanicilar': f'yonetici:0:0:/ev:{tuz}:{ozet}\n'.encode()}
+    veri_yukle(w, veri, fikstur)
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        parola_komut(c, 'giris yonetici', parola, b'GIRIS yonetici\n')
+        konum = baslat(c)
+        c.input('echo masa-kaydi')
+        uygulama_hucre(c, 72, 108, 'masa-kaydi')
+        tus_vur(c, 'l', 'ctrl', 'alt')
+        uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
+        tus_vur(c, 'esc')
+        tus_vur(c, 'f1', 'alt')
+        tikla(c, 64, 785)
+        uygulama_hucre(c, 72, 108, ' '*10, arka=0x101e30)
+        tus_vur(c, 'y')
+        _, yol = uygulama_hucre(c, 32, 64, '* ', arka=0x326fb2)
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'backspace')
+        uygulama_hucre(c, 32, 64, '  ', arka=0x326fb2)
+        for _ in range(5):
+            c.input('yanlis43')
+            uygulama_hucre(c, 32, 80, 'Parola yanlış', arka=0x384c65)
+        c.input(parola)
+        uygulama_hucre(c, 32, 80, 'Çok fazla deneme, bekleyin', arka=0x384c65)
+        ilk = c.tik()
+        bekle('Kilit bekleme süresi', c.tik, lambda n: n >= ilk + 3100, sure=60, surec=p, aralik=.4)
+        c.input(parola)
+        uygulama_hucre(c, 72, 108, 'masa-kaydi')
+        c.input('echo acildi')
+        uygulama_hucre(c, 72, 140, 'acildi')
+        assert parola.encode() not in c.output() and b'yanlis43' not in c.output()
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA43 KİLİT OK kayıt önkoşulu, maskeli giriş, yanlış parola, bekleme ve oturum dönüşü')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama', 'etkiler', 'kisayol'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
+                                        'etkiler', 'kisayol', 'kilit'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -666,7 +723,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

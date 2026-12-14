@@ -175,3 +175,8 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn 
 
 - Alt+F3 bu oturumda gösterilen son 16 bildirimi saat ve dakika bilgisiyle en yeniden başlayarak açar. Oklar listeyi kaydırır. İki derleyicide boş panel, gerçek yerel HTTPS indirmesi ve QEMU USB takma bildirimi doğrulandı. Bildirimler ekrandan kalktıktan sonra geçmişte doğru sırada kaldı.
 - Geçmişe ekleme kaldırıldığında USB satırı iki derleyicide de (32, 48) piksel alanında eksik kaldı. Kısayol paneli aynı çizim yordamıyla tekrar sınandı. Günlükler `bildirim-son2.log` ve `bildirim-mut.log` altında. [QEMU örneği](dalga43_ekranlar/ek03_bildirim.png)
+
+## Ek 4 — Masaüstü kilit ekranı
+
+- Ctrl+Alt+L çalışma alanını gizler ve masaüstü girdisini parola ekranına yönlendirir. Çekirdek yalnız grafik sahibinin Dalga 41 kullanıcı kaydını doğrular. Parola maskelenir, denemeden sonra giriş tamponu temizlenir. Beş başarısız deneme 30 saniyelik bekleme başlatır.
+- İki derleyicide kayıt bulunmaması, Esc ve menü girdisinin kilitliyken etkisiz kalması, yanlış parola, bekleme ve test parolasıyla eski terminal içeriğinin geri gelmesi gözlendi. Başarılı doğrulama sonrası dönüş kaldırılınca iki kâhin de (72, 108) piksel alanında hatayı yakaladı. ABI denetimi x86_64'te 72 ve ARM64'te 25 çağrıyı doğruladı. Günlükler `kilit-son3.log`, `kilit-mut2.log`, `kilit-abi.log` ve `kilit-yuzey.log` altında. [QEMU örneği](dalga43_ekranlar/ek04_kilit.png)
