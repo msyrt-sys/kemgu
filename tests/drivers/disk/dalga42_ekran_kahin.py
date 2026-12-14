@@ -43,7 +43,8 @@ def sinama(w, elf, ornek=None):
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     veri = bolumler(nvme.disk)[-1]
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b''},
-                         '': {'masaustu.elf': elf.read_bytes(), 'ekran_001.png': KORUNAN}})
+                         '': {'masaustu.elf': elf.read_bytes()},
+                         'Resimler': {'ekran_001.png': KORUNAN}})
     beklenen = []
     with boot(w, nvme, nvme, sata, acilis='nvme', xhci=False, klavye='ps2', gop_coz=(1280, 800),
               ag_aygitlari=ag) as (q, p, ser):
@@ -82,11 +83,13 @@ def sinama(w, elf, ornek=None):
         uygulamayi_kapat(c, bas, komut_satiri)
         c.shutdown()
     fat = Fat(veri.read())
-    dosyalar = {x.lower(): x for x in fat.directory(fat.root)}
-    assert fat.get('/' + dosyalar['ekran_001.png']) == KORUNAN
+    resimler = next(x for x in fat.directory(fat.root) if x.casefold() == 'resimler')
+    kok = f'/{resimler}/'
+    dosyalar = {x.casefold(): x for x in fat.get(kok.rstrip('/'))}
+    assert fat.get(kok + dosyalar['ekran_001.png']) == KORUNAN
     assert 'ekran_004.png' not in dosyalar
     for i, (govde, cubuklar) in enumerate(beklenen, 2):
-        with Image.open(BytesIO(fat.get('/' + dosyalar[f'ekran_{i:03}.png']))) as png:
+        with Image.open(BytesIO(fat.get(kok + dosyalar[f'ekran_{i:03}.png']))) as png:
             assert png.format == 'PNG' and png.mode == 'RGB' and png.size == (GEN, YUK + 24)
             pikseller = png.tobytes()
             assert pikseller[:len(govde)] == govde, (i, 'pencere ve duvar pikselleri')

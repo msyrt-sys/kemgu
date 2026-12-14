@@ -321,6 +321,10 @@ def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat, *, duvar=False, disk="-
         for y in range(4, 24):
             satir(8, y, 64, BASLIK)
         yazi(satir, 8, 8, ' KEMGU')
+        yazi(satir, gen - 168, 8, 'TR-Q')
+        for masa in range(4):
+            for y in range(1, 4):
+                satir(gen - 62 + masa * 10, y, 7, bytes.fromhex('68ce96' if masa == 0 else '61748c'))
     for kimlik in range(1, n + 1):
         x = ilk + adim * (kimlik - 1)
         renk = ODAK if kimlik == odak else bytes.fromhex('29374a') if kimlik in kucuk else BASLIK

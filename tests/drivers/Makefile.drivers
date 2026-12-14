@@ -2114,3 +2114,11 @@ _dalga45-muzik: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh muzik
 
 test-drivers: dalga45-muzik
+
+.PHONY: dalga45-goruntu-alma _dalga45-goruntu-alma
+dalga45-goruntu-alma:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-goruntu-alma
+_dalga45-goruntu-alma: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh goruntu-alma
+
+test-drivers: dalga45-goruntu-alma

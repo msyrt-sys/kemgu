@@ -91,3 +91,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 - C ve öz derleyicide HDA ve AC97 üzerinden üç bağımsız stereo WAV'ın sırası, ses düzeyi, duraklatma ve sonraki parçaya geçiş doğrulandı. Çalma sırasında terminalde girilen komut iki saniyelik piksel kapısını geçti. QEMU WAV kaydında her parçanın iki kanal frekansı Python beklentisiyle eşleşti.
 - Duraklatma çağrısını yalnız durum sorgusuna çeviren mutasyon iki derleyicide ELF üretti ve duraklatılmış durumun piksel kapısına takıldı. Negatif hata kodlu küresel tür uyuşmazlığı [C45-003](codex45_bulgular.md#c45-003--öz-derleyicide-negatif-sabitin-64-bit-küresele-yazılması) kaydında. Günlükler `build/dalga45/12-*.log`.
 - Eski HDA PCM kapısı iki derleyicide 23.968 stereo çerçeveyi sıfır RMS farkıyla doğruladı. Dosyalar'dan WAV çalma ve ses göstergesi kâhini iki derleyicide geçti. Lint geçti.
+
+## 13 — Ekran görüntüsü
+
+- PrtSc tam ekranı, Alt+PrtSc etkin pencereyi ve Shift+PrtSc fareyle çizilen alanı yakalar. Kurulu masaüstü numaralı PNG dosyalarını `/ev/Resimler` altında saklar. Galeri büyük ekran PNG'lerinin satırlarını doğrulayarak küçük bir önizleme üretir. [QEMU ekranı](dalga45_ekranlar/13_ekran_goruntusu.png)
+- QMP iki derleyicide tam ekranın 1280×800, pencerenin 272×160 ve seçili alanın 220×111 piksellerini PNG'den çözerek fiziksel ekranla karşılaştırdı. Hareketsiz tıklama dördüncü dosya oluşturmadı. Galerideki küçük resim, tam ekranın Python'da örneklenen pikselleriyle eşleşti.
+- Etkin pencereyi 16 piksel daraltan mutasyon iki derleyicide ELF üretti ve PNG boyutu kâhinine takıldı. Eski PNG/JPEG galerisi ve lint geçti. Günlükler `build/dalga45/13-*.log`.

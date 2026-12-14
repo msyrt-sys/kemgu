@@ -1425,6 +1425,86 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
         print(f'DALGA45 MÜZİK {aygit}: üç WAV, duraklatma, ses, sonraki parça ve akıcı terminal', flush=True)
 
 
+def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
+    from PIL import Image
+    from dalga42_masaustu_kahin import bildirim_goster
+    from program15_kahin import rtc_yolu
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'galeri\nterminal\nkapat\n'},
+                         '': {'masaustu.elf': elf.read_bytes()}})
+    kaynak = w / 'qmp-kaynak.ppm'
+    sonuc = 'Ekran görüntüsü kaydedildi'
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.input('echo ekran')
+        uygulama_hucre(c, 72, 92, 'ekran', satirlar=5)
+        rtc = rtc_yolu(q)
+
+        def saniye():
+            return q.call('qom-get', {'path': rtc, 'property': 'date'})['tm_sec']
+
+        once = saniye()
+        bekle('Ekran görüntüsü için RTC saniye sınırı', saniye, lambda s: s != once, sure=3, surec=p)
+        g, h, tam = screendump(q.f, kaynak, q.response)
+        assert (g, h) == (1280, 800)
+        tus_vur(c, 'print')
+        bildirim_goster(c, sonuc)
+        tus_vur(c, 'print', 'alt')
+        bildirim_goster(c, sonuc)
+        tus_vur(c, 'print', 'shift')
+        git(c, 41, 50)
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+        tus_vur(c, 'print', 'shift')
+        dugme_bekle(c, True)
+        git(c, 260, 160)
+        piksel_kontrol(c, ((41, 50, 0x68ce96), (42, 50, 0x68ce96), (41, 80, 0x68ce96)))
+        dugme_bekle(c, False)
+        bildirim_goster(c, sonuc)
+        _, _, secimden_sonra = screendump(q.f, kaynak, q.response)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Resim galerisi', arka=0x326fb2)
+        tus_vur(c, 'l', 'ctrl')
+        yaz(c, '/ev/Resimler')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 116, 'ekran_001.png')
+
+        def onizleme(x, y):
+            if x in (0, 95) or y in (0, 63):
+                return bytes.fromhex('73d6f5')
+            if y < 2 or y >= 62:
+                return bytes.fromhex('101d2d')
+            sx = (x * 512 // 96) * 1280 // 512
+            sy = ((y - 2) * 320 // 60) * 800 // 320
+            i = (sy * g + sx) * 3
+            return tam[i:i+3]
+
+        yol = piksel_alani(c, 88, 152, 96, 64, onizleme, 'Tam ekran PNG galeri önizlemesi')
+        ornek.write_bytes(yol.read_bytes())
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    def kirp(veri, x, y, gen, yuk):
+        return b''.join(veri[((y + j) * g + x) * 3:((y + j) * g + x + gen) * 3] for j in range(yuk))
+
+    fat = Fat(veri.read())
+    dizin = next(a for a in fat.directory(fat.root) if a.casefold() == 'resimler')
+    dosyalar = {a.casefold(): a for a in fat.get('/' + dizin) if a not in ('.', '..')}
+    assert set(dosyalar) == {f'ekran_{i:03}.png' for i in range(1, 4)}, dosyalar
+    for i, (beklenen, boyut) in enumerate(((tam, (1280, 800)), (kirp(tam, 64, 64, 272, 160), (272, 160)),
+                                          (kirp(secimden_sonra, 41, 50, 220, 111), (220, 111))), 1):
+        ad = f'ekran_{i:03}.png'
+        with Image.open(BytesIO(fat.get(f'/{dizin}/{dosyalar[ad]}'))) as png:
+            assert (png.format, png.mode, png.size) == ('PNG', 'RGB', boyut)
+            assert png.tobytes() == beklenen, ad
+    print('DALGA45 PNG OK tam ekran, pencere, alan, boş seçim ve galeride açma', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1432,7 +1512,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1447,7 +1527,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
