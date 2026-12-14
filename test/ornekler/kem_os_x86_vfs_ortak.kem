@@ -56,6 +56,7 @@ sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
 sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
 sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
 sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
+sabit KX_SIS_MASA_GOP: tam64 = 106;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -1403,6 +1404,67 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     ver 0;
 }
 
+işlev ksv_gop_kipler() -> tam64 {
+    eğer değil uefi_mi() { ver 0; }
+    değişken a: tam64=kem_pvh_bilgi();
+    eğer kem_mmio_oku64(a+328)!=1 { ver 0; }
+    değişken n: tam64=kem_mmio_oku64(a+528);
+    değişken i: tam64=0;
+    değişken kipler: tam64=0;
+    iken i<n ve i<64 {
+        değişken p: tam64=a+536+i*16;
+        değişken g: tam64=kem_mmio_oku32(p); değişken h: tam64=kem_mmio_oku32(p+4);
+        eğer kem_mmio_oku32(p+12)<3 {
+            eğer g==1024 ve h==768 { kipler=kipler|1; }
+            eğer g==1280 ve h==800 { kipler=kipler|2; }
+            eğer g==1920 ve h==1080 { kipler=kipler|4; }
+        }
+        i=i+1;
+    }
+    ver kipler;
+}
+işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
+    değişken kipler: tam64=ksv_gop_kipler();
+    eğer no==0 { ver kipler; }
+    eğer no<1 veya no>3 veya (kipler&(1<<(no-1)))==0 { ver -22; }
+    güvensiz {
+        eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 veya ksv_ekran_adr==0 { ver -19; }
+        değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
+        değişken ke: KabukEkran=*ptr;
+        eğer değil ke.var { ver -19; }
+        değişken g: tam32=1024; değişken h: tam32=768;
+        eğer no==2 { g=1280; h=800; }
+        eğer no==3 { g=1920; h=1080; }
+        değişken a: SistemAyarlari=ayar_varsayilan();
+        eşleş kd_ayar_oku(&değişken b.disk) { hata(e)=>{} tamam(v)=>{a=v;} }
+        a.kip=ke_cozunurluk(g,h);
+        b.degisti=doğru;
+        eşleş kd_ayar_kaydet(&değişken b.disk,a) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+        değişken r: tam64=ksv_esitle(b);
+        eğer r!=0 { ver r; }
+        eğer ke.e.gen==g ve ke.e.yuk==h { ver 0; }
+        eşleş konsol_yeni((g-16)/ke.f.genislik,(h-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
+            hata(e)=>{ver 1;}
+            tamam(k)=>{
+                eşleş ke_dispi_kip(g,h) {
+                    hata(e)=>{ver 1;}
+                    tamam(e)=>{
+                        ke.e=e; ke.k=k; ke.geriye=0;
+                        konsol_gecmis_ac(&değişken ke.k,64);
+                        ekran_panik_kur(e,ke.f); ekran_ayna_sifirla();
+                        ksv_imlec_acik=0;
+                        eğer ksv_fare_x>=(g olarak tam64) { ksv_fare_x=(g-1) olarak tam64; }
+                        eğer ksv_fare_y>=(h olarak tam64) { ksv_fare_y=(h-1) olarak tam64; }
+                        *ptr=ke;
+                        ver 0;
+                    }
+                }
+            }
+        }
+    }
+}
+
 işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
@@ -1446,6 +1508,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     }
     eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
     eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
+    eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }

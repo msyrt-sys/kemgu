@@ -194,7 +194,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
             } }
         }
         eşleş bm_pci_bul(3,0,0) { hata(e) => { } tamam(bdf) => {
-            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800"); }
+            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080"); }
         } }
         ver tamam(doğru);
     }
@@ -203,6 +203,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
     değilse eğer bm_esit(kip,"800x600") { gen=800; yuk=600; }
     değilse eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
     değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
+    değilse eğer bm_esit(kip,"1920x1080") { gen=1920; yuk=1080; }
     değilse { ver hata("ekran kipi desteklenmiyor"); }
     eğer ke.e.gen==gen ve ke.e.yuk==yuk { ver tamam(doğru); }
     eşleş konsol_yeni((gen-16)/ke.f.genislik,(yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
@@ -9485,6 +9486,14 @@ işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     }
 }
 
+işlev kd_ayar_kaydet(d: &değişken KabukDisk,a: SistemAyarlari) -> sonuç<mantıksal,metin> {
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
+    eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{ver kd_kayit_yaz(d,y,b);}
+    }
+}
+
 yapı KsOturumKaydi {etkin: tam32; panel: mantıksal; dizinler: Dizi<metin>;}
 
 işlev ks_oturum_etkin(d: &değişken KabukDisk) -> mantıksal {
@@ -9651,13 +9660,10 @@ işlev kd_ayar_komut(d: &değişken KabukDisk,arg: metin,ke: &değişken KabukEk
     eşleş kb_betik_sozcukler(degerler) { hata(e)=>{ver hata(e);} tamam(xs)=>{
         eşleş ayar_degistir(a,xs) { hata(e)=>{ver hata(e);} tamam(v)=>{
             değişken satirlar: Dizi<metin> = ayar_satirlar(v);
-            eşleş kd_satir_baytlari(satirlar,1024,"ayar dosyasi boyut siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
-                değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
-                eşleş kd_kayit_yaz(d,y,b) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
-                kd_ayar_uygula(v,ke,im,tr);
-                ekran_cift_yaz("AYARLAR TAMAM");
-                ver tamam(satirlar);
-            } }
+            eşleş kd_ayar_kaydet(d,v) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+            kd_ayar_uygula(v,ke,im,tr);
+            ekran_cift_yaz("AYARLAR TAMAM");
+            ver tamam(satirlar);
         } }
     } }
 }

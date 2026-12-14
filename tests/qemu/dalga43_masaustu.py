@@ -344,13 +344,84 @@ def cop_kos(w, nvme, sata, veri, elf, ornek):
     assert '.cop' not in {a.casefold() for a in fat.directory(fat.root)}
     print('DALGA43 ÇÖP OK dosya ve alt dizin geri alındı, boşaltma onaylı, dolu diskte kaynak korundu', flush=True)
 
+def gop_kos(w, nvme, sata, veri, elf, ornek):
+    cfg = {'sistem.cfg': b'ekran=1280x800\n'}
+    fikstur = {'ayarlar': cfg, '': {'masaustu.elf': elf.read_bytes()}}
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    veri_yukle(w, veri, fikstur)
+
+    def boyut(c, gen, yuk):
+        yol = c.w / 'gop-kip.ppm'
+        bekle(f'GOP {gen}×{yuk}', lambda: screendump(c.q.f, yol, c.q.response)[:2],
+              lambda deger: deger == (gen, yuk), surec=c.p)
+        uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=0x384c65)
+        return yol
+
+    def kip(c, g, h):
+        tus_vur(c, 'ret')
+        boyut(c, g, h)
+        uygulama_hucre(c, 88, 212, f'Ekran: {g}x{h}', arka=0x326fb2)
+        uygulama_hucre(c, 88, 228, 'Ekran kipi kaydedildi')
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        boyut(c, 1280, 800)
+        surukle(c, 104, 74, 978, 580)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 212, 'Ekran: 1280x800')
+        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080')
+        tus_vur(c, 'up')
+        kip(c, 1920, 1080)
+        uygulama_hucre(c, 946, 574, 'Terminal 1', arka=0x384c65)
+        kip(c, 1024, 768)
+        uygulama_hucre(c, 760, 574, 'Terminal 1', arka=0x384c65)
+        kip(c, 1280, 800)
+        kip(c, 1920, 1080)
+        for _ in range(3):
+            tus_vur(c, 'up')
+        tus_vur(c, 'ret')
+        c.vurus('4', 'shift')
+        c.input('02:00')
+        uygulama_hucre(c, 88, 164, 'UTC farkı (dk): 120', arka=0x326fb2)
+        yol = boyut(c, 1920, 1080)
+        ornek.write_bytes(yol.read_bytes())
+        kapat(c, konum)
+        c.shutdown()
+
+    kayit = ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    assert b'ekran=1920x1080\n' in kayit, kayit
+    assert b'saat_dilimi=+02:00\n' in kayit, kayit
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert b'KEMGU EFI GOP AYAR' in ser.read_bytes(), ser.read_bytes()
+        assert b'GOP 1920x1080' in komut(c, 'ekran kip')
+        konum = len(c.output())
+        c.input(KOMUT)
+        boyut(c, 1920, 1080)
+        uygulama_hucre(c, 760, 574, 'Terminal 1', arka=0x384c65)
+        kapat(c, konum)
+        c.shutdown()
+
+    cfg['sistem.cfg'] = b'ekran=1920x1111\n'
+    veri_yukle(w, veri, fikstur)
+    with boot(w, nvme, nvme, sata, gop_coz=(1280,800), **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert b'UYARI ayarlar varsayilan' in ser.read_bytes()
+        assert b'KEMGU EFI GOP AYAR' not in ser.read_bytes()
+        konum = baslat(c)
+        boyut(c, 1280, 800)
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA43 GOP OK 1024x768, 1280x800, 1920x1080, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -363,7 +434,7 @@ def main():
         c = acilis_konsolu(w, q, p, ser)
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
-    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos}[a.senaryo]
+    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

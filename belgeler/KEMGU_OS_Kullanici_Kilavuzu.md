@@ -158,7 +158,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | --- | --- |
 | `klavye` | `tr-q` (varsayılan) veya `us` |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
-| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800` |
+| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
 | `gecit` | Sabit ağda IPv4 ağ geçidi, yoksa `0.0.0.0` |
@@ -1811,6 +1811,12 @@ düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı deği�
 - **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
   boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.
   **Ağ** satırına tıklayarak DHCP'ye dönün.
+- **Ekran** satırına tıklayarak veya Enter'a basarak firmware'in
+  bildirdiği `1024x768`, `1280x800` ve `1920x1080` kipleri arasında
+  geçin. Desteklenen kipler pencerenin alt satırında görünür. QEMU BGA
+  aygıtı geçişi açık oturumda uygular. Firmware kayıtlı kipi sonraki
+  açılışta GOP üzerinden seçer. `dalga43-gop` üç kipi ve yeniden açılışı
+  sınar.
 
 Kurulu x86 sisteminde görünüm `/ayarlar/erisim` içinde, klavye, saat ve ağ
 ayarları `/ayarlar/sistem.cfg` içinde saklanır. `dalga43-ayarlar` kapısı

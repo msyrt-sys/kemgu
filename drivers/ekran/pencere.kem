@@ -89,6 +89,30 @@ işlev pnc_ara(pencereler: Dizi<Pencere>, kimlik: tam32) -> tam32 {
 genel işlev pnc_acik_mi(m: &PencereMasa, kimlik: tam32) -> mantıksal {
     ver pnc_ara(m.pencereler,kimlik)>=0;
 }
+
+işlev pnc_alan_sigdir(a: PencereAlan,gen: tam32,yuk: tam32) -> PencereAlan {
+    değişken b: PencereAlan=a;
+    b.gen=pnc_sinir(a.gen,gen); b.yuk=pnc_sinir(a.yuk,yuk);
+    b.x=pnc_sinir(a.x,gen-b.gen); b.y=pnc_sinir(a.y,yuk-b.yuk);
+    ver b;
+}
+genel işlev pnc_masa_boyutla(m: &değişken PencereMasa,gen: tam32,yuk: tam32) {
+    m.gen=gen; m.yuk=yuk;
+    m.suruklenen=-1; m.tik_kimlik=-1;
+    m.fare_x=pnc_sinir(m.fare_x,gen-1); m.fare_y=pnc_sinir(m.fare_y,yuk-1);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(m.pencereler) {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer p.acik {
+            değişken a: PencereAlan=pnc_alan_sigdir(PencereAlan {x:p.x,y:p.y,gen:p.gen,yuk:p.yuk},gen,yuk);
+            eğer p.buyuk { a=PencereAlan {x:0,y:0,gen:gen,yuk:yuk}; }
+            p.x=a.x; p.y=a.y; p.gen=a.gen; p.yuk=a.yuk;
+            p.geri=pnc_alan_sigdir(p.geri,gen,yuk);
+            dizi_yaz(m.pencereler,i,p);
+        }
+        i=i+1;
+    }
+}
 genel işlev pnc_konum_kimlik(m: &PencereMasa, x: tam32, y: tam32) -> tam32 {
     değişken i: tam32=dizi_boyut(m.pencereler)-1;
     iken i>=0 {

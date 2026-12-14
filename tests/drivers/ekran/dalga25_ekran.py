@@ -59,12 +59,12 @@ def takma(c):
 
 
 def ekran(c):
-    c.run('ekran kip', b'EKRAN 800x600\nGOP 800x600\nBGA 640x480 800x600 1024x768 1280x800\n')
+    c.run('ekran kip', b'EKRAN 800x600\nGOP 800x600\nBGA 640x480 800x600 1024x768 1280x800 1920x1080\n')
     c.run('ekran kip 1x1', b'HATA ekran kipi desteklenmiyor\n')
     c.run('ekran kip 1024x768', b'EKRAN 1024x768\n')
     gen, yuk, _ = screendump(c.q.f, c.w / 'dalga25-kip.ppm', c.q.response)
     assert (gen, yuk) == (1024, 768), (gen, yuk)
-    c.run('ekran kip', b'EKRAN 1024x768\nGOP 800x600\nBGA 640x480 800x600 1024x768 1280x800\n')
+    c.run('ekran kip', b'EKRAN 1024x768\nGOP 800x600\nBGA 640x480 800x600 1024x768 1280x800 1920x1080\n')
     print('DALGA25 EKRAN KİPİ OK', flush=True)
 
 
