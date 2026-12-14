@@ -1,0 +1,4 @@
+// [D-958] C45-001 fikstürü: ÖZEL `sozcuk` (tek parametre) genel `sozcuk`u gölgeler.
+kullan golge_tampon::{ Tampon };
+işlev sozcuk(a: tam32) -> tam32 { ver a + 1; }
+genel işlev boya(t: &Tampon) -> tam32 { ver sozcuk(t.deger); }

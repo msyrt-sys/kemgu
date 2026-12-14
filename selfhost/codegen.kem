@@ -20538,7 +20538,24 @@ işlev capraz_tip_kopyala(p: &değişken Ayr, mp: &değişken Ayr, tn: tam32) ->
 // C006: `alan_tn` ise tip alt ağacı kopyalanarak YENİ yerel indekse bağlanır.
 // Böylece C oracle gibi bildirilen Dizi bağlamı korunur; skaler ve fazla
 // iç içe boş diziler mevcut tip güdümlü denetimden geçmeye devam eder.
-işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
+// [D-958] C45-001: içe aktaranın KENDİ üst düzey işlevi (gövdeyle tanımlı) aynı adlı içe aktarılan
+// imzayı GÖLGELER. Modüller genel_topla'dan ÖNCE yüklendiği için çapraz kopya önce kaydediliyor ve
+// fn_idx (ilk eşleşme) onu döndürüyordu → modülün özel `sozcuk(a)` çağrısı başka modülün genel
+// `sozcuk(t, b)` imzasıyla denetlenip sahte T010 alıyordu (C: modül kapsamı önce, OK).
+işlev ust_islev_tanimli(p: &değişken Ayr, kok: tam32, ad: metin) -> mantıksal {
+    eğer kok < 0 { ver yanlış; }
+    değişken cb: tam32 = dizi_al(p.a_cb, kok);
+    değişken cs: tam32 = dizi_al(p.a_cs, kok);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        değişken c: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer metin_esit(dizi_al(p.a_ad, c), "DISA") ve (dizi_al(p.a_cs, c) > 0) { c = dizi_al(p.cocuk, dizi_al(p.a_cb, c)); }
+        eğer metin_esit(dizi_al(p.a_ad, c), "ISLEV") ve metin_esit(dizi_al(p.a_deg, c), ad) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr, kok: tam32) -> tam32 {
     // [D-763] C14-001: çıplak işlev adları (düğüm indeksleri taşınamaz → ad kanalı;
     // modülün kendi ithal ettikleri de geçişli taşınır).
     değişken ci: tam32 = 0;
@@ -20549,7 +20566,7 @@ işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
     değişken fn: tam32 = dizi_boyut(mp.fn_ad);
     değişken i: tam32 = 0;
     iken i < fn {
-        eğer fn_kayitli_mi(p, dizi_al(mp.fn_ad, i)) == yanlış {
+        eğer (fn_kayitli_mi(p, dizi_al(mp.fn_ad, i)) == yanlış) ve (ust_islev_tanimli(p, kok, dizi_al(mp.fn_ad, i)) == yanlış) {
             dizi_ekle(p.fn_ad, dizi_al(mp.fn_ad, i));
             dizi_ekle(p.fn_donus, dizi_al(mp.fn_donus, i));
             // [D-718] fn_rlin fn_ad ile PARALEL (D-452) — kopyalanmazsa sonraki
@@ -20882,7 +20899,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     // `mat::topla(..)` YOL çağrısı D-715 denetimini alsın. Modülün KENDİ
     // Ayr'inde koşulur (indeksler orada doğru), sonra capraz_imza_tasi taşır.
     nitelikli_imza_topla(&değişken mp, mkok, son_segment(modul_yol));
-    capraz_imza_tasi(p, &değişken mp);
+    capraz_imza_tasi(p, &değişken mp, kok);
     capraz_generic_tasi(p, &değişken mp, son_segment(modul_yol));   // [C27-001]
     dizi_ekle(p.yuklu_mod, son_segment(modul_yol));   // [D-824]
     değişken cb: tam32 = dizi_al(mp.a_cb, mkok);

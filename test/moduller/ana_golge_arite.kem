@@ -1,0 +1,12 @@
+// [D-958] C45-001: modülün özel işlevi, başka modülün aynı adlı genel işlevini gölgeler.
+// Öncesinde öz derleyici `golge_boya` gövdesindeki `sozcuk(t.deger)` çağrısını
+// `golge_tampon`un iki parametreli genel `sozcuk`u ile denetleyip sahte T010 veriyordu (C OK).
+// İçe aktarma sırası BİLEREK ters (boya önce): ana dosyanın kendi `sozcuk(&t, 1)` çağrısı
+// golge_boya'nın ÖZEL tek parametreli `sozcuk`una bağlanmamalı.
+kullan golge_boya::{ boya };
+kullan golge_tampon::{ Tampon, sozcuk };
+
+işlev main() -> tam32 {
+    değişken t: Tampon = Tampon { deger: 41 };
+    ver boya(&t) + sozcuk(&t, 1) - 42;
+}

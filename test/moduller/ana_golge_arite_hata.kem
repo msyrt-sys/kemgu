@@ -1,0 +1,11 @@
+// [D-958] C45-001 NEGATİF: yerel `sozcuk` (tek parametre) içe aktarılan genel `sozcuk`u
+// (iki parametre) gölgeler → iki argümanlı çağrı T010 ALMALI (C ile aynı). Öncesinde öz
+// derleyici çağrıyı içe aktarılan imzayla denetleyip sessizce kabul ediyordu (loud→silent).
+kullan golge_tampon::{ Tampon };
+
+işlev sozcuk(a: tam32) -> tam32 { ver a + 1; }
+
+işlev main() -> tam32 {
+    değişken t: Tampon = Tampon { deger: 41 };
+    ver sozcuk(t.deger, 1);
+}
