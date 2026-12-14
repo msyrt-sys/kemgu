@@ -122,3 +122,10 @@ Tek sarmalayıcıyla HDA ve AC97 müzik ve alarm kapıları iki derleyicide yeni
 - C ve öz derleyicide QMP, 14 Türkçe glifin normal 2× ve gri tonlu piksellerini, Türkçe F dizisini ve AltGr ile `@` girişini doğruladı. FAT üzerinde `klavye=tr-f` ve gri yazı biti eşleşti. İki ayar yeniden açılan konukta etkindi. Dalga 43 ARM ayar ve oturum kapısı, x86 gri yazı kapısı ve lint geçti.
 - Gri çizim yolunu kapatan mutasyonda iki derleyici ARM imajı üretti. İkisinde de QMP aynı pikselde `345e89` yerine düz arka plan `285482` buldu. Günlükler `build/dalga45/16-*.log`.
 - `origin/main` dalı D-958'e ilerledi. Kapsam denetimi, PR farkını çalışma dalıyla ana dalın ortak atasından ölçüyor. Yasak yolları reddeden kontrol geçti. Çalışma dalı `codex/dalga45` olarak kaldı.
+
+## 17 — Kare profili ve ölçekleme maliyeti
+
+- Spark'ta sekiz terminali 12 kez sürükleyen Dalga 43 senaryosu 1280×800 ve %100'de tekrarlandı. %150 ve gri 2× yazı da 1920×1080'de ayrı ölçüldü. Ölçekli koşumda her kare 102.240 piksel sundu. QMP gri glifi bağımsız örnekledi. [QEMU ekranı](dalga45_ekranlar/17_olcekli_profil.png)
+- %150 yolunda kaynak piksellerini sırayla okuyup çift ve tek sütunda ikişer ve birer yazıyoruz. %200'de her sütun iki kez yazılıyor. Aynı kaynak satırına düşen ardışık çıktı satırları topluca kopyalanıyor. Ölçekleme sayacı GOP çağrısından önce duruyor.
+- Karşılaştırılan %150 koşumlarında C derleyicisinin ölçekleme medyanı 2.570.167 → 1.414.800 TSC çevrimi, öz derleyicininki 2.422.654 → 1.389.960 çevrim oldu. QMP kare medyanı C'de 32,6 → 30,5 ms, öz derleyicide 34,9 → 33,1 ms oldu. TSC ve duvar saati değerleri konuk koşumları arasında dalgalandığı için seri karşılaştırmalar da saklandı. Günlükler `build/dalga45/17-*.log`.
+- Tek mantıksal sütunda başlayan hasar da iki derleyicide gri glif kâhiniyle doğrulandı. İlk sütunun daima iki kez yazıldığı mutasyon iki derleyicide (513, 236) pikselinde yakalandı. %100/%150/%200 geçişi, Dalga 43 açık ve kapalı profil kapıları ve lint geçti.

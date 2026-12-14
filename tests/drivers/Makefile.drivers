@@ -2147,3 +2147,11 @@ _dalga45-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@bash tests/drivers/ekran/dalga43_arm.sh arm-turkce
 
 test-drivers: dalga45-arm
+
+.PHONY: dalga45-profil _dalga45-profil
+dalga45-profil:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-profil
+_dalga45-profil: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh olcekli-profil
+
+test-drivers: dalga45-profil

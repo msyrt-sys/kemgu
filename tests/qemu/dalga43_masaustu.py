@@ -6,7 +6,9 @@ from io import BytesIO
 import math
 from pathlib import Path
 import re
+from statistics import median
 import struct
+from time import perf_counter
 import wave
 import zlib
 
@@ -1598,19 +1600,101 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 YARDIM OK klavye, kısayollar, uygulamalar, salt okuma, menü ve Esc', flush=True)
 
 
+def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga43_profil import kare_profili
+
+    fiziksel = (1920, 1080)
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1920x1080\narayuz_olcegi=150\n',
+                                    'erisim': b'28\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    profil = kare_profili(elf, True, olcek=True)
+    glif = gri_metin('>')
+
+    def terminal(c, kimlik, dx=0):
+        sol = 72 + 16 * (kimlik - 1) + dx
+        ust = 92 + 8 * (kimlik - 1)
+        x, y = (sol * 3 + 1) // 2, (ust * 3 + 1) // 2
+
+        def piksel(i, j):
+            s = ((y + j) * 2 // 3 - ust) * 16 + (x + i) * 2 // 3 - sol
+            return glif[s*3:s*3+3]
+
+        return piksel_alani(c, x, y, 24, 48, piksel, 'Ölçekli terminal gri glifi', boyut=fiziksel)
+
+    olcumler, sureler, alanlar = [], [], []
+    with boot(w, nvme, nvme, sata, **{**ACILIS, 'gop_coz': fiziksel}) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        terminal(c, 1)
+        for kimlik in range(2, 9):
+            tus_vur(c, 't', 'alt')
+            terminal(c, kimlik)
+
+        git(c, 330, 203)
+        dugme_bekle(c, True)
+        onceki_alan, tekrar = None, 0
+
+        def hazir():
+            nonlocal onceki_alan, tekrar
+            simdi = c.sayi('ksv_sunulan_piksel')
+            tekrar = tekrar + 1 if simdi == onceki_alan else 0
+            onceki_alan = simdi
+            return tekrar >= 3
+
+        bekle('Sürükleme başlamadan sunumun durulması', hazir, sure=3, aralik=.04, surec=p)
+        for i in range(1, 13):
+            alan = c.sayi('ksv_sunulan_piksel')
+            bas = perf_counter()
+            fare_olayi(c, 'rel', axis='x', value=18)
+            yol = terminal(c, 8, i * 12)
+            sureler.append((perf_counter() - bas) * 1000)
+            alanlar.append(c.sayi('ksv_sunulan_piksel') - alan)
+            olcumler.append(profil(c, i))
+        fare_olayi(c, 'rel', axis='x', value=2)
+        terminal(c, 8, 145)
+        fare_olayi(c, 'rel', axis='x', value=18)
+        terminal(c, 8, 157)
+        dugme_bekle(c, False)
+        ornek.write_bytes(yol.read_bytes())
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    birlesim = (272 + 12) * 160 * 9 // 4
+    assert alanlar == [birlesim] * 12, alanlar
+    asamalar = ' '.join(f'{ad}={median(ornekler):.0f}'
+                       for ad, ornekler in zip(('girdi', 'düzen', 'çizim', 'sunum', 'ölçek'), zip(*olcumler)))
+    print(f'DALGA45 PROFIL OK 12 kare, piksel={min(alanlar)}..{max(alanlar)}, '
+          f'QMP medyan={median(sureler):.1f} ms, en uzun={max(sureler):.1f} ms, '
+          f'TSC medyanları {asamalar}', flush=True)
+
+
 def main():
+    senaryolar = {
+        'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
+        'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
+        'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
+        'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
+        'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
+        'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
+        'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
+    }
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma', 'pano-gecmis', 'masa-yardim'), required=True)
+    p.add_argument('--senaryo', choices=senaryolar, required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
     elf = w / 'masaustu.elf'
-    derle(a.derleyici, a.kaynak, elf)
+    kaynak = a.kaynak
+    if a.senaryo == 'olcekli-profil':
+        from dalga43_profil import olcum_kaynagi
+        kaynak = olcum_kaynagi(kaynak, w)
+    derle(a.derleyici, kaynak, elf)
     usb, _ = usb_hazirla(w, {})
     nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
     sata = imaj(w, 'kucuk.img', 32 * 2048)
@@ -1618,10 +1702,7 @@ def main():
         c = acilis_konsolu(w, q, p, ser)
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
-    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
-           'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos, 'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos}[a.senaryo]
-    kos(w, nvme, sata, veri, elf, a.ornek)
+    senaryolar[a.senaryo](w, nvme, sata, veri, elf, a.ornek)
 
 
 if __name__ == '__main__':

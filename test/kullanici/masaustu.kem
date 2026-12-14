@@ -74,10 +74,11 @@ sabit GALERI_TUVAL: tam32=0x101d2d;
 sabit GALERI_SECIM: tam32=0x73d6f5;
 // Ölçüm ELF'inde etkinleştirilir. Normal derlemede LLVM ölçüm yolunu atar.
 sabit MASA_PROFIL: mantıksal = yanlış;
-// QMP tablosu: kare numarası, girdi, düzen, çizim ve sunum TSC değerleri.
+// QMP tablosu kare numarasını ve beş çizim sayacını tutar.
 küresel değişken masa_kare_profili: tam64=0;
 küresel değişken masa_profil_cizim: tam64=0;
 küresel değişken masa_profil_sunum: tam64=0;
+küresel değişken masa_profil_olcek: tam64=0;
 
 çıplak işlev masa_profil_saat() -> tam64 {
     değişken t: tam64=0;
@@ -776,6 +777,18 @@ stosl
 çıplak işlev masa_mantiksal(x: tam64) -> tam32 {
     ver ((x*100)/(masa_oran olarak tam64)) olarak tam32;
 }
+çıplak işlev masa_satir_kopyala(hedef: tam64,kaynak: tam64,gen: tam64) {
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $0,%rdi
+movq $1,%rsi
+movq $2,%rcx
+cld
+rep movsl"#
+        girdi("r",hedef) girdi("r",kaynak) girdi("r",gen)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}") bozulan("~{dirflag}") bozulan("~{memory}")
+    } }
+}
 işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: tam64) -> tam64 {
     güvensiz {
         değişken fx: tam32=masa_olcek_sinir(x);
@@ -784,28 +797,49 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
         değişken alt: tam32=masa_alt(masa_olcek_sinir(y+yuk),masa_fiz_yuk);
         değişken boy: tam32=sag-fx;
         eğer fx<0 veya fy<0 veya boy<=0 veya alt<=fy { ver 0; }
+        değişken bas: tam64=0;
+        eğer MASA_PROFIL { bas=masa_profil_saat(); }
+        değişken uclu: mantıksal=masa_oran==150;
+        // %150'de çift mantıksal sütun iki, tek sütun bir piksel olur.
+        değişken ilk: tam32=2;
+        eğer uclu { ilk=2-(x&1); }
+        değişken satir_boyu: tam64=(boy olarak tam64)*4;
         iken fy<alt {
             değişken n: tam32=masa_alt(MASA_OLCEK_SERIT,alt-fy);
             değişken j: tam32=0;
+            değişken onceki_satir: tam32=-1;
             iken j<n {
-                değişken kaynak: tam64=renk+((masa_mantiksal((fy+j) olarak tam64)-y) olarak tam64)*adim*4;
-                değişken cikti: tam64=masa_sunum_renk+((j*boy) olarak tam64)*4;
-                değişken i: tam32=0;
-                iken i<boy {
-                    değişken sx: tam32=masa_mantiksal((fx+i) olarak tam64)-x;
-                    değişken p: *tam32=(kaynak+(sx olarak tam64)*4) olarak *tam32;
-                    değişken q: *tam32=(cikti+(i olarak tam64)*4) olarak *tam32;
-                    *q=*p;
-                    i=i+1;
+                değişken satir: tam32=masa_mantiksal((fy+j) olarak tam64)-y;
+                değişken cikti: tam64=masa_sunum_renk+(j olarak tam64)*satir_boyu;
+                eğer j>0 ve satir==onceki_satir {
+                    masa_satir_kopyala(cikti,cikti-satir_boyu,boy olarak tam64);
+                } değilse {
+                    değişken kaynak: tam64=renk+(satir olarak tam64)*adim*4;
+                    değişken son: tam64=cikti+satir_boyu;
+                    değişken tekrar: tam32=ilk;
+                    iken cikti<son {
+                        değişken p: *tam32=kaynak olarak *tam32;
+                        değişken q: *tam32=cikti olarak *tam32;
+                        değişken rgb: tam32=*p;
+                        *q=rgb; cikti=cikti+4; kaynak=kaynak+4;
+                        eğer tekrar==2 ve cikti<son {
+                            değişken cift: *tam32=cikti olarak *tam32;
+                            *cift=rgb; cikti=cikti+4;
+                        }
+                        eğer uclu { tekrar=3-tekrar; }
+                    }
                 }
+                onceki_satir=satir;
                 j=j+1;
             }
+            eğer MASA_PROFIL { masa_profil_olcek=masa_profil_olcek+masa_profil_saat()-bas; }
             term_sayi_koy(masa_sunum_istek,0,fx olarak tam64);
             term_sayi_koy(masa_sunum_istek,1,fy olarak tam64);
             term_sayi_koy(masa_sunum_istek,2,boy olarak tam64);
             term_sayi_koy(masa_sunum_istek,3,n olarak tam64);
             değişken r: tam64=sis_piksel_dikdortgeni(masa_sunum_istek,masa_sunum_renk,boy olarak tam64);
             eğer r!=0 { ver r; }
+            eğer MASA_PROFIL { bas=masa_profil_saat(); }
             fy=fy+n;
         }
         ver 0;
@@ -4977,7 +5011,7 @@ işlev masa_gecis_ciz(sira: Dizi<tam32>, secili: tam32) -> mantıksal {
 
 işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, adet: tam32, denetimler: mantıksal, tam_ekran: mantıksal, oturum: mantıksal) -> tam64 {
     eğer MASA_PROFIL {
-        değişken profil: tam64=kag_ayir(40);
+        değişken profil: tam64=kag_ayir(48);
         eğer profil==0 { ver 3; }
         term_sayi_koy(profil,0,0);
         güvensiz { masa_kare_profili=profil; }
@@ -5307,7 +5341,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken girdi_basi: tam64=0;
         eğer MASA_PROFIL {
             girdi_basi=masa_profil_saat();
-            güvensiz { masa_profil_cizim=0; masa_profil_sunum=0; }
+            güvensiz { masa_profil_cizim=0; masa_profil_sunum=0; masa_profil_olcek=0; }
         }
         değişken tur: tam64=sis_alan(olay,0);
         eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }
@@ -5875,6 +5909,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             term_sayi_koy(profil,2,duzen_sonu-duzen_basi);
                             term_sayi_koy(profil,3,masa_profil_cizim);
                             term_sayi_koy(profil,4,masa_profil_sunum);
+                            term_sayi_koy(profil,5,masa_profil_olcek);
                             term_sayi_koy(profil,0,sis_alan(profil,0)+1);
                         }
                     }
