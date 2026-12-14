@@ -186,7 +186,7 @@ def pencere_islemleri(c, ornek=None):
     print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
 
 
-def cizim_kos(c, ornek=None, *, profil=None):
+def cizim_kos(c, ornek=None, *, profil=None, golge=False):
     from dalga33_pencere_kahin import fare_olayi
 
     def gecersiz(cikti):
@@ -199,21 +199,23 @@ def cizim_kos(c, ornek=None, *, profil=None):
     pencereler = [(i, 64 + (i - 1) * 16, 64 + (i - 1) * 8) for i in range(1, 9)]
     pencereler[1] = (2, 192, 128)
     ts = {i: ['> '] for i in range(1, 9)}
-    ekran(c, pencereler, 8, (0, 0), ts, 'tam ekran sekiz terminal', gen=gen, yuk=yuk)
+    ilk = kare(pencereler, 8, (0, 0), ts, gen=gen, yuk=yuk, denetimler=True, golge=golge)
+    ekran_bekle(c, ilk, 'tam ekran sekiz terminal', gen, yuk)
     git(c, 220, 135)
     dugme_bekle(c, True)
     sureler, alanlar = [], []
     for i in range(1, 13):
         x = 220 + 12 * i
         pencereler[-1] = (8, 176 + 12 * i, 120)
-        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True)
+        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True, golge=golge)
         once = c.sayi('ksv_sunulan_piksel')
         bas = perf_counter()
         fare_olayi(c, 'rel', axis='x', value=12)
         yol = ekran_bekle(c, beklenen, f'sürükleme karesi {i}', gen, yuk)
         sureler.append((perf_counter() - bas) * 1000)
         alan = c.sayi('ksv_sunulan_piksel') - once
-        assert alan == (272 + 12) * 160, ('eski ve yeni alan birleşimi', i, alan)
+        ek = 6 if golge else 0
+        assert alan == (272 + 12 + ek) * (160 + ek), ('eski ve yeni alan birleşimi', i, alan)
         alanlar.append(alan)
         if profil is not None:
             profil(c, i)
@@ -224,6 +226,7 @@ def cizim_kos(c, ornek=None, *, profil=None):
     print(f'DALGA42 CIZIM OK {len(sureler)} kare, '
           f'medyan={median(sureler):.1f} ms, en_uzun={max(sureler):.1f} ms, '
           f'kare_basina={set(alanlar).pop()} piksel')
+    return sureler
 
 
 def acilis_kos(c, ornek=None):

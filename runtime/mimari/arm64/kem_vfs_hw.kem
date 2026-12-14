@@ -2199,7 +2199,7 @@ küresel değişken arf_profil_girdi: tam64=0;
 küresel değişken arf_masa_alani: tam64=0;
 yapı ArfMasaSatir { kodlar: Dizi<tam32>; secili: mantıksal; }
 yapı ArfMasa {
-    etkin: mantıksal; fb: tam64; ayar: SistemAyarlari; tema: tam32; olcek: tam32;
+    etkin: mantıksal; fb: tam64; ayar: SistemAyarlari; tema: tam32; olcek: tam32; etkiler: mantıksal;
     duvar: metin;
     sec: tam32; duzen: tam32; satir: SatirDuzenleyici; tus: KlavyeDurumu;
     ayarlar: Dizi<ArfMasaSatir>; dosyalar: Dizi<ArfMasaSatir>;
@@ -2214,7 +2214,7 @@ işlev arf_masa_yeni(fb: tam64,yol: metin) -> ArfMasa {
     değişken turler: Dizi<tam32> = dizi_olustur(16);
     değişken i: tam32=0;
     iken i<16 { dizi_ekle(cwd,yol); dizi_ekle(turler,1); i=i+1; }
-    ver ArfMasa {etkin:yanlış,fb:fb,ayar:ayar_varsayilan(),tema:0,olcek:1,
+    ver ArfMasa {etkin:yanlış,fb:fb,ayar:ayar_varsayilan(),tema:0,olcek:1,etkiler:yanlış,
         duvar:"",sec:0,duzen:0,satir:satir_yeni(),tus:klavye_yeni(),
         ayarlar:[],dosyalar:[],cwd:cwd,turler:turler,ileti:"",dosya_yolu:"/ev",dosya_sec:0,
         cop:yanlış,onay:0,liste:[],dosya_ileti:""};
@@ -2315,7 +2315,9 @@ işlev arf_masa_ayar_yaz(d: &değişken KabukDisk,a: &değişken ArfMasa,sistem:
         yol="/ayarlar/sistem.cfg";
         için satir: ayar_satirlar(a.ayar) { yazi=metin_birlestir(metin_birlestir(yazi,satir),yeni_satir); }
     } değilse {
-        yazi=metin_birlestir(metin_birlestir(tam_metin(a.olcek olarak tam64),tam_metin(a.tema olarak tam64)),yeni_satir);
+        değişken gorunum: tam32=a.tema;
+        eğer a.etkiler { gorunum=gorunum|4; }
+        yazi=metin_birlestir(metin_birlestir(tam_metin(a.olcek olarak tam64),tam_metin(gorunum olarak tam64)),yeni_satir);
         yazi=metin_birlestir(yazi,a.duvar);
     }
     eğer arf_masa_yaz(d,yol,arf_masa_baytlar(yazi)) { a.ileti="Ayar kaydedildi"; }
@@ -2333,8 +2335,10 @@ işlev arf_masa_ayar_oku(d: &değişken KabukDisk,m: &değişken PencereMasa,a: 
         hata(e)=>{}
         tamam(b)=>{
             a.etkin=doğru;
-            eğer dizi_boyut(b)>=3 ve dizi_boyut(b)<=259 ve b[0]>=49 ve b[0]<=50 ve b[1]>=48 ve b[1]<=51 ve b[2]==10 {
-                a.olcek=(b[0] olarak tam32)-48; a.tema=(b[1] olarak tam32)-48;
+            eğer dizi_boyut(b)>=3 ve dizi_boyut(b)<=259 ve b[0]>=49 ve b[0]<=50 ve b[1]>=48 ve b[1]<=55 ve b[2]==10 {
+                a.olcek=(b[0] olarak tam32)-48;
+                değişken gorunum: tam32=(b[1] olarak tam32)-48;
+                a.tema=gorunum&3; a.etkiler=(gorunum&4)!=0;
                 a.duvar=utf8_kodla(utf8_bayt_coz(b,3,dizi_boyut(b)-3));
                 arf_masa_duvar(d,m,a.duvar);
             }

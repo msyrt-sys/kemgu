@@ -8,6 +8,7 @@ genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
 genel sabit PNC_KAPAT: tam32 = 0xba4c58;
 genel sabit PNC_YUVA: tam32 = 16;
+genel sabit PNC_GOLGE: tam32 = 6;
 sabit PNC_EN_AZ_GEN: tam32 = 64;
 sabit PNC_EN_AZ_YUK: tam32 = 48;
 sabit PNC_KOSE: tam32 = 12;
@@ -36,6 +37,7 @@ genel yapı PencereMasa {
     once_sol: mantıksal;
     genel denetimler: mantıksal;
     genel duvar: mantıksal; genel tema: tam32;
+    genel golge: mantıksal; genel giris: tam32; genel giris_kimlik: tam32;
     genel duvar_resmi: seçimlik<Tarama>;
     tik_kimlik: tam32;
     tik_zaman: tam64;
@@ -45,7 +47,8 @@ genel yapı PencereMasa {
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
     ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,fare_x:0,fare_y:0,
         suruklenen:-1,kenar_x:0,kenar_y:0,tut_x:0,tut_y:0,once_sol:yanlış,
-        denetimler:yanlış,duvar:yanlış,tema:0,duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
+        denetimler:yanlış,duvar:yanlış,tema:0,golge:yanlış,giris:0,giris_kimlik:-1,
+        duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
 }
 
 genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam32, gen: tam32, yuk: tam32) -> mantıksal {
@@ -74,6 +77,7 @@ genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam3
         dizi_yaz(m.pencereler,n-1,yeni);
     }
     m.odak=kimlik;
+    eğer m.golge { m.giris=2; m.giris_kimlik=kimlik; }
     ver doğru;
 }
 
@@ -440,7 +444,8 @@ genel işlev pnc_satir_bilesik(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
             i=i-1;
         }
         eğer değil katman {
-            pnc_gorunen_zemin(m,taban,y,x,uc,doldur);
+            eğer m.golge { pnc_golgeli_zemin(m,taban,y,x,uc,doldur); }
+            değilse { pnc_gorunen_zemin(m,taban,y,x,uc,yanlış,doldur); }
             simgeler(baglam,taban,y,x,uc);
         }
         x=uc;
@@ -455,7 +460,31 @@ genel işlev pnc_satir_bilesik(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
     }
 }
 
-işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: tam32,
+işlev pnc_golgeli_zemin(m: &PencereMasa, taban: tam64, y: tam32, sol: tam32, sag: tam32,
+    doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
+    değişken x: tam32=sol;
+    iken x<sag {
+        değişken son: tam32=sag;
+        değişken golge: mantıksal=yanlış;
+        için p: m.pencereler {
+            değişken ilk: tam32=p.x+PNC_GOLGE;
+            değişken bit: tam32=ilk+p.gen;
+            değişken ust: tam32=p.y+PNC_GOLGE;
+            eğer p.acik ve değil p.kucuk ve y>=ust ve y<ust+p.yuk ve bit>x {
+                eğer x<ilk {
+                    eğer ilk<son { son=ilk; }
+                } değilse {
+                    golge=doğru;
+                    eğer bit<son { son=bit; }
+                }
+            }
+        }
+        pnc_gorunen_zemin(m,taban,y,x,son,golge,doldur);
+        x=son;
+    }
+}
+
+işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: tam32, golge: mantıksal,
     doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
     eğer m.tema==1 { doldur(taban,x,uc,0); ver; }
     eşleş m.duvar_resmi {
@@ -467,13 +496,16 @@ işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: 
                 değişken sx: tam32=s*r.gen/m.gen;
                 değişken son: tam32=((sx+1)*m.gen+r.gen-1)/r.gen;
                 eğer son>uc { son=uc; }
-                doldur(taban,s,son,tarama_piksel(r,sx,sy));
+                değişken renk: tam32=tarama_piksel(r,sx,sy);
+                eğer golge { renk=(renk&0xfefefe)>>1; }
+                doldur(taban,s,son,renk);
                 s=son;
             }
         }
         hiç=>{
             değişken renk: tam32=pnc_tema_renk(PNC_ARKA,m.tema);
             eğer m.duvar { renk=renk+(y/24)*257; }
+            eğer golge { renk=(renk&0xfefefe)>>1; }
             doldur(taban,x,uc,renk);
         }
     }
@@ -482,6 +514,10 @@ işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: 
 işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32, uc: tam32, dy: tam32,
     doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
     değişken kenar: tam32=pnc_tema_renk(PNC_KENAR,m.tema);
+    eğer dy==0 ve m.giris>0 ve m.giris_kimlik==p.kimlik {
+        kenar=0x4b8fae;
+        eğer m.giris==2 { kenar=0x62d3f2; }
+    }
     eğer dy==0 veya dy==p.yuk-1 { doldur(taban,x,uc,kenar); ver; }
     değişken govde: tam32=pnc_govde(m.odak,p.kimlik,dy);
     doldur(taban,x,uc,pnc_tema_renk(govde,m.tema));

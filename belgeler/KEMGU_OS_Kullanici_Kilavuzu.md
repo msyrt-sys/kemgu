@@ -1988,6 +1988,12 @@ uygulamaların yerleşimi ve terminal dizinleri geri gelir.
 
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
 
+#### Pencere gölgesi ve açılış animasyonu
+
+x86_64 masaüstünde Ayarlar'a girip F4'e basın. Pencere gölgesi açılır
+ve yeni açılan pencerenin üst kenarı kısa süre vurgulanır. F4 aynı
+ayarları kapatır. Kurulu imaj seçiminizi saklar.
+
 #### Masaüstünde oturum ve çöp kutusu
 
 1. Terminalde `cd /ev/ikinci` ile örnek dizine geçin. Dosyalar'ı açıp

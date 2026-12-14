@@ -544,13 +544,64 @@ def arama_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 ARAMA OK ad, blok sınırında içerik, sonuçtan açma ve boş sonuç')
 
 
+def etkiler_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    zemin = 0x101e30 + (160 // 24) * 257
+    golge = (zemin & 0xfefefe) >> 1
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 260, 'Gölge ve animasyon kapalı F4')
+        piksel_kontrol(c, [(642, 160, zemin)])
+        tus_vur(c, 'f4')
+        uygulama_hucre(c, 88, 260, 'Gölge ve animasyon açık F4')
+        piksel_kontrol(c, [(642, 160, golge), (646, 160, zemin)])
+
+        tus_vur(c, 'f1', 'alt')
+        for _ in range(4):
+            tus_vur(c, 'up')
+        tus_vur(c, 'ret')
+        yol = w / 'etki.ppm'
+
+        def baslik():
+            g, _, veri = screendump(q.f, yol, q.response)
+            i = (80 * g + 180) * 3
+            return veri[i:i+3]
+
+        bekle('Yeni pencerenin açılış animasyonu', baslik,
+              lambda s: s in (bytes.fromhex('62d3f2'), bytes.fromhex('4b8fae')), surec=p)
+        bekle('Açılışın normal kenara dönmesi', baslik, lambda s: s == bytes.fromhex('72839a'), surec=p)
+        piksel_kontrol(c, [(642, 160, golge)])
+        ornek.write_bytes(yol.read_bytes())
+        kapat(c, konum)
+        c.shutdown()
+
+    assert ayar_dosyasi(Fat(veri.read()), 'erisim') == b'14\n'
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        piksel_kontrol(c, [(642, 160, golge)])
+        tikla(c, 90, 84)
+        piksel_kontrol(c, [(642, 160, golge)])
+        tus_vur(c, 'f4')
+        piksel_kontrol(c, [(642, 160, zemin)])
+        kapat(c, konum)
+        c.shutdown()
+    assert ayar_dosyasi(Fat(veri.read()), 'erisim') == b'10\n'
+    print('DALGA43 ETKİLER OK gölge, kısa açılış, kapatma ve yeniden açılışta kalıcılık')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama', 'etkiler'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -564,7 +615,7 @@ def main():
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
-           'galeri': galeri_kos, 'arama': arama_kos}[a.senaryo]
+           'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
