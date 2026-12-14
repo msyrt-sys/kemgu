@@ -21,3 +21,23 @@ genel işlev satirda_bul(s: metin,aranan: metin,katla: mantıksal) -> mantıksal
     }
     ver yanlış;
 }
+
+// Önek tablosu, bayt akışında blok sınırından geçen aramayı sürdürür.
+genel işlev bul_on_ek(s: metin) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(metin_uzunluk(s));
+    eğer metin_uzunluk(s)==0 { ver d; }
+    dizi_ekle(d,0);
+    değişken i: tam32=1;
+    değişken j: tam32=0;
+    iken i<metin_uzunluk(s) {
+        j=bul_bayt_adimi(s,d,j,(metin_bayt(s,i) olarak tam32)&255);
+        dizi_ekle(d,j); i=i+1;
+    }
+    ver d;
+}
+genel işlev bul_bayt_adimi(s: metin,d: Dizi<tam32>,bas: tam32,c: tam32) -> tam32 {
+    değişken i: tam32=bas;
+    iken i>0 ve ((metin_bayt(s,i) olarak tam32)&255)!=c { i=dizi_al(d,i-1); }
+    eğer ((metin_bayt(s,i) olarak tam32)&255)==c { ver i+1; }
+    ver i;
+}

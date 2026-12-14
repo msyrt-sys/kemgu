@@ -1749,3 +1749,10 @@ dalga43-gorev:
 
 _dalga43-gorev: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh gorev
+
+.PHONY: dalga43-arama _dalga43-arama
+dalga43-arama:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-arama
+
+_dalga43-arama: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh arama

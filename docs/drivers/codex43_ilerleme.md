@@ -120,3 +120,9 @@ Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çı
 - Gerçek konuk yükü iki derleyicide 60 saniyelik CPU ve bellek grafiklerini doldurdu. Kâhin bellek sütunlarının yüksekliğini fiziksel ayırıcıdan aldı ve her örneğin PSF etiketleriyle birlikte yerini ve rengini doğruladı. Zamanlayıcının örnek alamadığı saniyeler iki grafikte de boş kaldı. Yük ve boş örnekler aynı kurallarla çizildi. Boş örneklerin yerleri koşuma göre değişti.
 - `dalga43-gorev` sonlandırma iptalini, onayı ve belleğin geri dönmesini doğruladı. C koşumunda boş çerçeveler 43.934 → 40.340 → 43.934, öz derleyicide 43.739 → 40.145 → 43.739 oldu.
 - CPU grafiğinde bellek serisini kullanan mutasyon iki derleyicide `(355, 352)` pikselinde `62d3f2` yerine `101d2d` üretti. Dalga 42 uygulamalar, x86_64 süreç ABI ve lint geçti. Ham günlükler `build/dalga43/gorev-onay.log`, `gorev-mut2.log`, `gorev-regresyon.log` ve `gorev-abi.log` altında.
+
+## 14 — Dosya arama
+
+- Dosya arama seçilen dizin ve alt dizinlerinde ad parçasını veya içerik dizisini arıyor. Ad aramasında Türkçe harfler eşleniyor. İçerik araması UTF-8 baytlarını blok sınırını aşarak eşliyor. Sonuçlar Enter veya tıklamayla ilgili uygulamada açılıyor. Arama en fazla 128 sonuç ve 512 girdi topluyor. İçerik taraması dosya başına 1 MiB ve toplam 8 MiB ile sınırlı. [QEMU örneği](dalga43_ekranlar/14_arama.png)
+- `dalga43-arama` iki derleyicide büyük harfli ad sorgusunu, 1024 baytlık okuma sınırından geçen içeriği, iki açma yolunu, sıfır sonucu ve geçersiz dizini doğruladı. 1280×776 çalışma alanları birebir eşleşti. Ortak uygulama bölgesi çağrısını kullanan HTTPS tarayıcısı da iki derleyicide geçti.
+- İçerik deseninin durumunu her okuma bloğunda sıfırlayan mutasyon iki derleyicide ELF üretti ve sınırı aşan tek sonucu kaybetti. Kılavuz ve pencere içi yardım güncellendi. Lint ve kapı-yüzey haritası geçti. Günlükler `build/dalga43/arama-dene.log`, `arama-mut.log`, `arama-regresyon.log` ve `arama-yuzey.log` altında.

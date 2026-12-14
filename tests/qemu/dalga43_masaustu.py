@@ -500,13 +500,57 @@ def galeri_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 GALERİ OK PNG, JPEG, raf, yakınlaştırma, bozuk resim ve boş dizin')
 
 
+def arama_kos(w, nvme, sata, veri, elf, ornek):
+    govde = b'Dosya icerik karsiligi\n'
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'arsiv': {'a-rapor.txt': b'Baslik dosyasi\n',
+                                  'b-icerik.txt': govde + b'x' * (1020 - len(govde)) +
+                                  b'esik kelimesi\n'}})
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        for _ in range(9):
+            tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 100, 'F2 Ad', arka=0x285482)
+        c.input('RAPOR')
+        uygulama_hucre(c, 88, 132, '1 sonuç  RAPOR')
+        uygulama_hucre(c, 88, 148, '/ev/ARSIV/a-rapor.txt', arka=0x285482)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 112, 108, 'aslik dosyasi')
+        tikla(c, 357, 91)
+        uygulama_hucre(c, 88, 132, '1 sonuç  RAPOR')
+        tus_vur(c, 'f2')
+        uygulama_hucre(c, 88, 100, 'F2 İçerik', arka=0x285482)
+        c.input('esik kelimesi')
+        uygulama_hucre(c, 88, 132, '1 sonuç  esik kelimesi')
+        _, yol = uygulama_hucre(c, 88, 148, '/ev/ARSIV/b-icerik.txt', arka=0x285482)
+        ornek.write_bytes(yol.read_bytes())
+        tikla(c, 122, 155)
+        uygulama_hucre(c, 112, 108, 'osya icerik karsiligi')
+        tikla(c, 357, 91)
+        tus_vur(c, 'f', 'ctrl')
+        uygulama_hucre(c, 88, 132, '   ', arka=0x285482)
+        c.input('bulunmaz kelime')
+        uygulama_hucre(c, 88, 132, '0 sonuç  bulunmaz kelime')
+        tus_vur(c, 'l', 'ctrl')
+        uygulama_hucre(c, 88, 116, '   ', arka=0x285482)
+        c.input('/ev/yok')
+        uygulama_hucre(c, 88, 132, 'Dizin açılamadı')
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA43 ARAMA OK ad, blok sınırında içerik, sonuçtan açma ve boş sonuç')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -520,7 +564,7 @@ def main():
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
-           'galeri': galeri_kos}[a.senaryo]
+           'galeri': galeri_kos, 'arama': arama_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

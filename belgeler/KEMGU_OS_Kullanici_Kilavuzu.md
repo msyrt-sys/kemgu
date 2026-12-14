@@ -1907,7 +1907,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Hesap makinesi ve Görev yöneticisi
@@ -1936,6 +1936,16 @@ PNG ve JPEG dosyalarını küçük resimlerle gösterir. Sağ ve sol oklarla
 geçiş yapın veya küçük resme tıklayın. + ve - önizlemeyi ortasından
 yakınlaştırır ve uzaklaştırır. Ctrl+L ile bir dizin yolu girin.
 Bozuk dosya seçildiğinde hata satırı görünür.
+
+#### Dosya arama
+
+KEMGU menüsünden Dosya arama'yı açın. Bir dosya adı parçası yazıp
+Enter'a basın. Ad araması Türkçe büyük ve küçük harfleri eşler. F2
+içerik aramasına geçer ve dosyadaki yazımı aynen arar. Ctrl+F yeni
+sorgu girer, Ctrl+L arama dizinini değiştirir. Kurulu sistemde başlangıç
+dizini `/ev` olur. Sonuca tıklayın veya oklarla seçip Enter'a basın.
+Arama alt dizinleri tarar. Sonuç, dosya boyutu veya tarama sınırına
+varırsa durum satırında belirtilir.
 
 #### Ekran görüntüsü
 
