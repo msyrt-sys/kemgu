@@ -25,3 +25,9 @@
 - Dalga 36'nın mevcut 82574L sıfırlama, MAC, DMA halkaları ve MSI-X/INTx geri dönüşü kullanıldı. Yeni kapı QMP'den PCI kimliğini, MAC yazmaçlarını ve 512 baytlık Rx/Tx halkalarını okudu.
 - `make -f tests/drivers/Makefile.drivers dalga44-e1000e` iki derleyicide geçti. DHCP 10.0.2.15 verdi. Yerel HTTPS yanıtı ve Ed25519 kimlikli SSH kanalının 49.152 baytı FAT dosyalarıyla birebir eşleşti. SSH çıkış durumu 23, standart hata işareti ve NIC yokken kabuğun devam etmesi de doğrulandı.
 - Rx halka boyunu 256 bayta indiren mutasyon iki derleyicide derlendi ve QMP kayıt kâhininde `(256, 512)` olarak yakalandı. Lint geçti. Günlükler `build/dalga44/e1000e-yesil.log` ve `e1000e-mut-*.log`.
+
+## 5 — Intel igb
+
+- Mevcut 82576 tek kuyruklu yol, `make -f tests/drivers/Makefile.drivers dalga44-igb` ile iki derleyicide geçti. QMP, Rx/Tx halka uzunluklarının yanı sıra SRRCTL'de gelişmiş Rx tanımlayıcısını ve 2 KiB tamponu doğruladı.
+- DHCP, yerel HTTPS, Ed25519 kimlikli SSH ve 49.152 baytlık kanal çıktısı iki derleyicide eşleşti. Aygıtsız iki konuk da açık ağ hatası verdi ve komut işlemeye devam etti.
+- Gelişmiş Rx tanımlayıcı bitini kaldıran mutasyon iki derleyicide ELF üretti. Kâhin SRRCTL'de `0x02000002` yerine `0x00000002` ölçerek mutasyonu reddetti. Günlükler `build/dalga44/igb-son.log` ve `igb-mut-*.log`.
