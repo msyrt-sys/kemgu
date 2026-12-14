@@ -1,0 +1,33 @@
+// [C42-003] `dizi_olustur(N)` eleman genişliği BAĞLAMDAN gelir. Bağlamsız kalınca
+// bilinmeyen eleman = 8 bayt; 16 baytlık yapı elemanında gözeler yarı boyda kalır
+// ve sessiz yanlış cevap üretir. Dört konum, her biri FARKLI değer taşır ki hangi
+// kolun düştüğü çıkış kodundan okunsun:
+//   (a) yapı alanına atama  (C)      (b) yerel diziye atama (C)
+//   (c) argüman             (self)   (d) yapı literali alanı (pozitif, zaten doğru)
+yapı Olay { kod: tam32; unicode: tam32; bas: tam32; mod: tam32; }
+yapı Durum { olay: Dizi<Olay>; }
+işlev ata(d: &değişken Durum) {
+    d.olay = dizi_olustur(256);
+}
+işlev ikinci(xs: Dizi<Olay>, b: tam32) -> tam32 {
+    dizi_ekle(xs, Olay { kod: 7, unicode: 98, bas: 0, mod: 0 });
+    dizi_ekle(xs, Olay { kod: 8, unicode: 99, bas: b, mod: 1 });
+    değişken o: Olay = dizi_al(xs, 1);
+    ver o.bas + o.mod;
+}
+işlev main() -> tam32 {
+    değişken d: Durum = Durum { olay: [] };
+    ata(&değişken d);
+    değişken a: tam32 = ikinci(d.olay, 1);          // 2
+    değişken xs: Dizi<Olay> = [];
+    xs = dizi_olustur(4);
+    değişken b: tam32 = ikinci(xs, 3);              // 4
+    değişken c: tam32 = ikinci(dizi_olustur(4), 7); // 8
+    değişken e: Durum = Durum { olay: dizi_olustur(4) };
+    değişken f: tam32 = ikinci(e.olay, 15);         // 16
+    eğer a != 2 { ver 1; }
+    eğer b != 4 { ver 2; }
+    eğer c != 8 { ver 3; }
+    eğer f != 16 { ver 4; }
+    ver a + b + c + f + 12;
+}
