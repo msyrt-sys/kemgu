@@ -132,3 +132,7 @@ Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çı
 - İlk 15 bölümün mutasyonları, gözlemleri ve günlük adları envantere alındı. Denetleyici bölüm sırasını, Make hedeflerini, PNG örneklerini ve ana dala göre dosya kapsamını doğruluyor. Özgün Claude görev dosyası kendi commit'indeki baytlarla karşılaştırılıyor. 14. satır silindiğinde denetim eksik bölümü yakaladı. [Mutasyon envanteri](codex43_mutasyon.md)
 - Dalga 43 x86_64 kapıları sürücü test zincirine eklendi. Dört saatlik ölçüm ayrı `dalga43-yuk` hedefinde. Yeniden çalıştırılan çizim profili iki derleyicide her birinde 45.440 piksel sunulan 12 kareyi, açık ve kapalı ölçüm kipinde doğruladı. [QEMU örneği](dalga43_ekranlar/15_envanter.png)
 - Lint, envanter ve kapı-yüzey denetimi geçti. Günlükler `build/dalga43/envanter-son.log`, `envanter-mut.log`, `envanter-profil.log` ve `envanter-yuzey.log` altında.
+
+## Ara tam takım 15
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn sürdü. Zaman raporunda 262 kapı ve çıkış 0. Üst düzey geçici dizin sayısı 0 → 0. Derleme belleği mevcut tavanlarla geçti. Kılavuz, çekirdek önbelleği ve üç şemsiye kapı süre bütçesi uyarısı üretti ve başarıyla tamamlandı. Ham günlük, kapı ve zaman kayıtları `build/dalga43/ara15*` altında.
