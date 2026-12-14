@@ -133,6 +133,7 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - `ses kaydet <yol.wav> <100..2000 ms>` HDA giriş yolunu bulur, kesmeli DMA ile 48 kHz 16 bit stereo PCM toplar ve WAV dosyasını FAT'a eşitler. QEMU ALSA dosya eklentisi girdiyi `build/` altındaki sentetik veriden aldı.
 - `dalga44-kayit` iki derleyicide 9.600 stereo çerçevenin tamamını sıfır hizalama farkıyla doğruladı. ADC'siz codec ve 99 ms isteği reddedildi. Sol kanalı sağa kopyalayan mutasyon iki derleyicide örnek dizisi karşılaştırmasına takıldı. Günlükler `build/dalga44/kayit-ek1-kararli.log` ve `kayit-mut-*.log`.
+- Sürücü takımı ilk geçişte dört yuvalı kayıt halkasının yük altında taştığını gösterdi. İstenen süreye ayrılan DMA alanı bir kesmeyle tamamlanıyor ve akış ikinci tanımlayıcı alanında durduruluyor. Yeni düzen paralel sınama ve üç tekil tekrarda hem C hem öz derleyiciyle 9.600 çerçeveyi birebir verdi. Günlükler `build/dalga44/kayit-sonlu-*.log`.
 
 ## Ek 2 — GOP parlaklığı ve boşta ekran
 

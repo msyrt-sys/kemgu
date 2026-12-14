@@ -70,7 +70,8 @@ def deney(kok, negatif):
                 assert "HDA kayıt PCM çerçeve 9600".encode() in sonuc, sonuc
                 bar = hda_bar(q)
                 assert mmio(q, bar + 128 + 18, "h") == 0x11
-                assert mmio(q, bar + 128 + 12, "h") == 3
+                assert mmio(q, bar + 128 + 12, "h") == 1
+                assert mmio(q, bar + 128 + 8, "w") > 9600 * 4
                 assert not mmio(q, bar + 128, "b") & 2
         q.call("quit")
         assert p.wait(timeout=5) == 0

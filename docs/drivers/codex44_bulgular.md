@@ -8,7 +8,7 @@ Bayt dizisi halinde QMP `pmemsave` okuması aynı 32 bit sınırındaki farklı 
 
 ## HDA kayıt kesmelerinin birikmesi
 
-Paralel QEMU regresyonunda sürücü bir döngüde birden fazla tamamlanma kesmesi gördü. Dört yuvalı halka, tekrar yazılmaya başlanmamış dönemleri sırayla kopyalıyor ve kopyalama sonrasında geride kalma sınırını yeniden denetliyor. İki derleyicinin son ölçümünde WAV'daki 9.600 stereo çerçeve sentetik girişle birebir eşleşti. Günlükler `build/dalga44/kayit-ek1-son.log` ve `kayit-ek1-kararli.log` altında.
+İlk paralel QEMU regresyonunda HDA kesmeleri birikti. Dört yuvalı kayıt halkası tekil ölçümü geçti, sürücü takımındaki yükte taştı. Kayıt artık istenen süre için bir DMA tanımlayıcısı, kesme işlenene kadar kullanılmak üzere ikinci bir tanımlayıcı ayırıyor. Çekirdek akışı durdurup DMA konumunu doğruladığında kaydı kopyalıyor. Paralel ölçüm ve üç tekil tekrar iki derleyicide de 9.600 stereo çerçeveyi birebir doğruladı. Günlükler `build/dalga44/son-driverlar-ilk.log`, `kayit-sonlu-paralel.log` ve `kayit-sonlu-tek1.log`–`kayit-sonlu-tek3.log` altında.
 
 ## QEMU S3 uyanışında aygıt ve oturum durumu
 
