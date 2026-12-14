@@ -1,0 +1,124 @@
+// Intel HD Audio 1.0a §7: codec komutları, bağlantı listesi ve çıkış yolu.
+genel yapı HdaDugum {
+    genel no: tam32;
+    genel yetenek: tam64;
+    genel pin: tam64;
+    genel baglar: Dizi<tam32>;
+}
+genel yapı HdaYol {
+    genel pin: tam32;
+    genel cevirici: tam32;
+    // Çıkış pinden DAC'a, giriş ADC'den pine gider. Her kenarın bağlantı seçimi vardır.
+    genel dugumler: Dizi<tam32>;
+    genel secimler: Dizi<tam32>;
+}
+
+genel işlev hda_emir(codec: tam32, dugum: tam32, fiil: tam32, veri: tam32) -> tam64 {
+    ver ((codec olarak tam64)<<28)|((dugum olarak tam64)<<20)|((fiil olarak tam64)<<8)|(veri olarak tam64);
+}
+
+genel işlev hda_bag_sozcugu(hedef: Dizi<tam32>, yanit: tam64, uzun: mantıksal, adet: tam32) -> mantıksal {
+    değişken bit: tam32=8;
+    eğer uzun { bit=16; }
+    eğer adet<1 veya adet>32/bit { ver yanlış; }
+    değişken aralik: tam64=(1 olarak tam64)<<(bit-1);
+    değişken i: tam32=0;
+    iken i<adet {
+        değişken girdi: tam64=(yanit>>(i*bit))&((aralik<<1)-1);
+        değişken son: tam32=(girdi&(aralik-1)) olarak tam32;
+        eğer son<=0 veya son>=128 { ver yanlış; }
+        eğer (girdi&aralik)==0 { dizi_ekle(hedef,son); }
+        değilse {
+            değişken n: tam32=dizi_boyut(hedef);
+            eğer n==0 { ver yanlış; }
+            değişken sira: tam32=dizi_al(hedef,n-1)+1;
+            eğer sira>son { ver yanlış; }
+            iken sira<=son { dizi_ekle(hedef,sira); sira=sira+1; }
+        }
+        eğer dizi_boyut(hedef)>256 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev hda_dugum_turu(yetenek: tam64) -> tam32 { ver ((yetenek>>20)&15) olarak tam32; }
+
+işlev hda_yol_ara(agac: Dizi<HdaDugum>, ilk: tam32, bas: tam32, giris: mantıksal) -> seçimlik<HdaYol> {
+    değişken sira: Dizi<tam32> = [bas];
+    değişken onceki: Dizi<tam32> = [];
+    değişken secim: Dizi<tam32> = [];
+    değişken son: tam32=ilk+dizi_boyut(agac);
+    değişken i: tam32=0;
+    iken i<son { dizi_ekle(onceki,-1); dizi_ekle(secim,0); i=i+1; }
+    dizi_yaz(onceki,bas,bas);
+    i=0;
+    iken i<dizi_boyut(sira) {
+        değişken no: tam32=dizi_al(sira,i);
+        değişken d: HdaDugum=dizi_al(agac,no-ilk);
+        değişken tur: tam32=hda_dugum_turu(d.yetenek);
+        değişken hedef: mantıksal=tur==0 ve (d.yetenek&513)==1;
+        eğer giris { hedef=tur==4 ve (d.yetenek&512)==0 ve (d.pin&32)!=0; }
+        eğer hedef {
+            değişken dugumler: Dizi<tam32> = [no];
+            değişken secimler: Dizi<tam32> = [];
+            değişken c: tam32=no;
+            iken c!=bas {
+                dizi_ekle(secimler,dizi_al(secim,c));
+                c=dizi_al(onceki,c);
+                dizi_ekle(dugumler,c);
+            }
+            // Geri izleme sonucu ters çevrilir.
+            değişken j: tam32=0;
+            değişken n: tam32=dizi_boyut(dugumler);
+            iken j<n/2 {
+                değişken a: tam32=dizi_al(dugumler,j);
+                dizi_yaz(dugumler,j,dizi_al(dugumler,n-j-1));
+                dizi_yaz(dugumler,n-j-1,a);
+                j=j+1;
+            }
+            j=0; n=n-1;
+            iken j<n/2 {
+                değişken a: tam32=dizi_al(secimler,j);
+                dizi_yaz(secimler,j,dizi_al(secimler,n-j-1));
+                dizi_yaz(secimler,n-j-1,a);
+                j=j+1;
+            }
+            eğer giris { ver değer(HdaYol {pin:no,cevirici:bas,dugumler:dugumler,secimler:secimler}); }
+            ver değer(HdaYol {pin:bas,cevirici:no,dugumler:dugumler,secimler:secimler});
+        }
+        eğer no==bas veya tur==2 veya tur==3 {
+            değişken j: tam32=0;
+            için bag: d.baglar {
+                eğer bag>=ilk ve bag<son ve dizi_al(onceki,bag)<0 {
+                    dizi_yaz(onceki,bag,no); dizi_yaz(secim,bag,j); dizi_ekle(sira,bag);
+                }
+                j=j+1;
+            }
+        }
+        i=i+1;
+    }
+    ver hiç;
+}
+
+işlev hda_yonlu_yol(agac: Dizi<HdaDugum>, ilk: tam32, giris: mantıksal) -> seçimlik<HdaYol> {
+    eğer ilk<1 veya ilk>=128 veya dizi_boyut(agac)>128-ilk { ver hiç; }
+    değişken i: tam32=ilk;
+    için d: agac { eğer d.no!=i { ver hiç; } i=i+1; }
+    için d: agac {
+        değişken tur: tam32=hda_dugum_turu(d.yetenek);
+        değişken uygun: mantıksal=tur==4 ve (d.yetenek&512)==0 ve (d.pin&16)!=0;
+        eğer giris { uygun=tur==1 ve (d.yetenek&513)==1; }
+        eğer uygun {
+            eşleş hda_yol_ara(agac,ilk,d.no,giris) { hiç=>{} değer(y)=>{ver değer(y);} }
+        }
+    }
+    ver hiç;
+}
+
+genel işlev hda_cikis_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
+    ver hda_yonlu_yol(agac,ilk,yanlış);
+}
+
+genel işlev hda_giris_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
+    ver hda_yonlu_yol(agac,ilk,doğru);
+}

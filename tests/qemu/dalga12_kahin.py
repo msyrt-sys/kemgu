@@ -64,7 +64,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
          seri_var=True, gop_coz=None, firmware_yaninda_disk=False, rtc_baslangic=RTC,
-         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False):
+         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=()):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -145,6 +145,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
     elif pci_topolojisi != 'duz':
         raise ValueError(pci_topolojisi)
     cmd.extend(ag_aygitlari)
+    cmd.extend(qemu_ek)
     if yalniz_firmware_diski:
         # OVMF çekirdeği SCSI'den yükler. Kabuk bu taşıyıcıya sürücü bağlamaz.
         cmd.extend(['-drive', f'if=none,id=ddevir,format=raw,file={usb.disk}',

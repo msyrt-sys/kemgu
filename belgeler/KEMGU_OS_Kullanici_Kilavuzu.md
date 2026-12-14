@@ -79,15 +79,86 @@ gösterir. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_
 ag durum
 ```
 
-## Donanım raporu
+### Güç düğmesi
+
+ACPI güç düğmesine bir kez basıldığında masaüstü **Kapatılıyor** iletisini
+gösterir. KEMGU pencere yerleşimini ve oturumu kaydedip diskleri eşitler.
+Sonraki açılışta masaüstü son yerleşimi geri yükler.
+
+Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
+oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
+kullanılamazsa uygun donanımda 0xCF9 veya 8042 yolu denenir.
+
+QEMU q35 ve OVMF birlikte ACPI S3 sunuyorsa güç menüsünde **Uyut** görünür.
+KEMGU pencere yerleşimini diske kaydeder. QEMU uyanışında EFI üzerinden
+ekran, ağ ve USB başlatılır ve kayıtlı pencereler açılır. Bellekteki süreç
+durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
+
+
+## Donanım
+
+### Mini PC'de ilk açılış
+
+1. Anakart kılavuzundan COM1 pin dizilimini bulun. RS-232 adaptör ve
+   null modem kablosu kullanın. Firmware'de COM1'i `0x3F8`, IRQ4
+   olarak etkinleştirin. Seri terminali 115200 baud, 8 veri biti,
+   eşlik yok, 1 dur biti ve akış denetimi kapalı olarak ayarlayın.
+   [Kablo ve seri koşucu ayrıntıları](Gercek_Donanim_Seri_Dongu.md#kablo-ve-firmware)
+2. KEMGU UEFI imajını seçin. Monitör, klavye ve seri terminal açıkken
+   başlatın. Seri günlükte `KEMGU-OS UEFI` ve `KABUK_HAZIR`
+   satırlarını kaydedin.
+3. Aşağıdaki donanım raporunu alın. PCI aygıt listesinden satıcı ve
+   aygıt kimliğini, `PCI_BAG` satırından sürücü sonucunu okuyun.
+   Bellek haritasını, HPET veya PIT satırını ve açılış GOP kipini
+   imaj sürümüyle birlikte saklayın.
+4. Ethernet bağlıysa `ag durum` ile DHCP kirasını kontrol edin. Raporu,
+   seri günlüğü ve açılış imajının SHA-256 değerini birlikte saklayın.
+
+<!-- dalga44-kapi: tests/drivers/ag/dalga44_intel_qemu.py -->
+```text
+ag durum
+```
+
+Dalga 44 kapıları QEMU eşdeğerleriyle çalıştırıldı. x86 S3 uyanışı QEMU
+TCG ve OVMF yolunda kaydedilmiş pencere yerleşimini geri getirir. RAM'deki
+süreçler ve kaydedilmemiş belgeler geri yüklenmez. ARM64 virt, VirtIO ağ
+ve ses aygıtlarını kullanır. PSCI destekli seri kabuk sistemi kapatabilir.
+Bu DTB açılışında ACPI-GED güç düğmesi desteği bulunmaz.
+
+### HDA ile ses kaydı
+
+HDA giriş yolu bulunduğunda `ses kaydet` yazılabilir bir WAV dosyasına
+100–2.000 ms süreyle 48 kHz, 16 bit stereo PCM kaydeder. Aşağıdaki örnek
+USB veri bölümüne 200 ms kaydeder. Kayıt tamamlandığında dosya eşitlenir.
+
+<!-- dalga44-kapi: tests/drivers/ses/dalga44_kayit_qemu.py -->
+```text
+ses kaydet /diskler/usb0p2/kayit.wav 200
+```
+
+### Pil ve şarj
+
+x86 firmware'i statik ACPI pil verisi sağlıyorsa görev çubuğunda pil
+doluluk çubuğu görünür. Yeşil dolgu şarjı, sarı dolgu pil kullanımını,
+kırmızı dolgu kritik durumu gösterir. Pil yüzdesi donanım raporunda
+okunabilir. QEMU'nun standart q35 açılışında gösterge gizlidir. Bu
+sürümün pil okuması, üst düzey SSDT aygıtındaki statik `_BIF` ve
+`_BST` paketlerini kapsar. Dinamik AML ve gömülü denetleyici yöntemleri
+gerektiren piller için durum bilgisi bulunmaz.
+
+### Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
-kipini ve varsa SMBIOS bilgilerini gösterir. Seri konsoldan da çalışır.
+kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
+Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
+Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
+açabilirsiniz. Seri konsoldan aynı donanım bilgileri okunabilir.
 
-<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+<!-- dalga44-kapi: tests/drivers/uart/dalga44_donanim_qemu.py -->
 ```text
 donanim rapor
+cat /ev/donanim.txt
 ```
 
 Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
@@ -1552,9 +1623,17 @@ fark -r sol sag > /diskler/usb0p2/agac.txt
 
 ### Çalma ve ekran
 
-AC97 bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
+AC97 veya Intel HDA bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
 `cal`, FAT32 veya ext2'den en fazla 2 MiB, 8 veya 16 bit mono veya
-stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir.
+stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA şu anda 48 kHz
+dosyaları çalar. AC97 değişken örnekleme hızlarını da destekler.
+
+Masaüstünde Dosyalar'da bir WAV seçip Enter'a basın veya çift tıklayın.
+Görev çubuğundaki güç simgesinin hemen sağındaki ses çubuklarını tıklayarak
+düzeyi seçin. Tekerlek düzeyi onar puan değiştirir. Sağ tık sessize alır veya
+önceki düzeyi geri getirir. Orta tık bildirim sesini açıp kapatır. Kurulu
+oturum ayarları `/ayarlar/ses` dosyasına kaydedilir. `cal`, son sayı
+verilmediğinde kaydedilmiş düzeyi kullanır.
 
 <!-- dalga29-kapi: tests/qemu/dalga29_ses_kahin.py -->
 ```text
@@ -1786,11 +1865,13 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
+| USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Super+Sol veya Super+Sağ | Odaktaki pencereyi ekranın yarısına döşer | `dalga42-dose` |
 | Görev çubuğundaki saat | Aylık takvimi açar veya kapatır | `dalga42-takvim` |
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
@@ -1833,6 +1914,9 @@ da pencerenin boyutuna yansır. `Esc` kabuğa döner.
 Alt görev çubuğu açık pencereleri ve RTC saatini gösterir. Çubuktaki bir
 pencere düğmesine tıkladığınızda o pencere öne gelir ve klavye odağını alır.
 Ağ bağlantısı varken yeşil çubuklar, bağlantı kesildiğinde çarpı görünür.
+Ağ simgesine tıklayarak taşıyıcı durumunu görün. Kablolu Intel kartlarda
+bağlantı kaybı ve geri gelişi bildirilir. Bağlantı kesilirse açık ağ TCP
+oturumları ağ hatasıyla kapanır. DHCP kirası bağlantı dönünce yenilenir.
 Kurulu sistemde saat, ayarlanan UTC farkıyla gösterilir. `Disk`, `/ev`
 veri bölümündeki doluluğu, `Bellek` ayrılmış fiziksel çerçevelerin
 oranını gösterir. Her iki değer de yüzdeliktir.
@@ -1989,6 +2073,17 @@ döner. Delete ve Enter seçilen öğeyi çöpe taşır. F7 çöp kutusunu
 gösterir, F8 geri alır, F9 ve Enter çöpü boşaltır. Esc çıkarken
 oturum kaydedilir. Sonraki `baslat masaustu oturum` komutunda açık
 uygulamaların yerleşimi ve terminal dizinleri geri gelir.
+
+x86 masaüstünde Ayarlar içindeki F5, GOP çizim parlaklığını %100, %75,
+%50 ve %25 arasında değiştirir. F6 boşta kalma süresi için 300, 60, 15
+ve 5 saniyeyi sırayla seçer. Süre dolunca GOP ekranı siyaha boyanır.
+Fare veya klavye girdisi mevcut görüntüyü geri getirir. Ayarlar
+oturum kapandığında varsayılan değerlerine döner.
+
+USB depolama takıldığında Dosyalar kenar çubuğunda yeni bölümler görünür.
+USB dizinindeyken F3 ile **Güvenli çıkar** işlemini başlatın. Dosyalar
+**Güvenle çıkarıldı** iletisini gösterdiğinde aygıtı sökebilirsiniz.
+Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
 
 #### Masaüstünde ilk ayarlar
 
@@ -3014,7 +3109,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
@@ -3034,11 +3129,11 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
 | `kilavuz` | kilavuz konular dizini listeler, kilavuz ara &lt;metin&gt; tam metinde arar, ara --kok &lt;sözcük&gt; yaygın ekleri kırpar, kilavuz konu &lt;ad&gt; seçilen konuyu açar (x86). |
-| `kapat` | kapat açık dosyaları kapatır, diskleri eşitler ve sistemi kapatır. |
+| `kapat` | kapat diskleri eşitler ve sistemi kapatır. x86 açık dosyaları da kapatır. ARM64 için PSCI 0.2 veya 1.0 gerekir. |
 | `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
 | `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
@@ -3058,7 +3153,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `pci` | pci yapılandırma alanını ve BAR eşlemelerini gösterir. |
 | `duzen` | duzen tr&#124;us düzeni seçer. Ctrl+Boşluk düzeni değiştirir. |
 | `girdisay` | girdisay 1..20 PS/2 baytlarını sayar. Bu sürede yazılan giriş tüketilir. |
-| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını gösterir. x86 ag phy Intel bağlantı durumunu, hızı ve çift yönlülüğü bildirir. ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
+| `ag` | ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını gösterir. x86 ag phy Intel bağlantı durumunu, hızı ve çift yönlülüğü, RTL8139 için bağlantı durumunu bildirir. ag ntp &lt;ip&gt; saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp &lt;yuva&gt; Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. |
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
@@ -3085,9 +3180,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses dene AC97 aygıtında 1 kHz sınama tonu çalar. |
+| `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
-| `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97 veya ARM virtio-sound çıkışında çalar. |
+| `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |

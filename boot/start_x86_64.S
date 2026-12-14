@@ -951,6 +951,39 @@ kdl_msi_stub_\n:
 .weak kdl_disk_irq
 kdl_disk_irq:
     ret
+
+/* OVMF, S3 uyanışında FACS vektörüne 16 bit kipte girer. QEMU'nun
+ * yeniden başlattığı aygıtlar için temiz EFI açılışına geçilir. */
+.pushsection .rodata
+.code16
+.Lkdl_s3_bas:
+    cli
+    .byte 0xba                     /* movw $PM1_STS, %dx */
+.Lkdl_s3_port:
+    .word 0
+    movw $0x8000, %ax
+    outw %ax, %dx                  /* WAK_STS temizlenir. */
+    movw $0x0cf9, %dx
+    movb $2, %al
+    outb %al, %dx
+    movb $6, %al
+    outb %al, %dx
+1:  hlt
+    jmp 1b
+.Lkdl_s3_son:
+.popsection
+.code64
+.global kdl_s3_vektor_yaz
+kdl_s3_vektor_yaz:
+    movq %rdi, %rdx
+    movw %si, %ax
+    leaq .Lkdl_s3_bas(%rip), %rsi
+    movl $.Lkdl_s3_son-.Lkdl_s3_bas, %ecx
+    cld
+    rep movsb
+    movw %ax, .Lkdl_s3_port-.Lkdl_s3_bas(%rdx)
+    mfence
+    ret
 .section .rodata
 .balign 8
 .global kdl_msi_kocanlari

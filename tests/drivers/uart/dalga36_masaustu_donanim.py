@@ -20,7 +20,7 @@ from surec_imaj import dosyali_fat
 
 def kimligi_dogrula(qmp, rapor):
     aygitlar = qmp_aygitlari([a for b in qmp.call('query-pci') for a in b['devices']])
-    idler = {'intel': b'Ethernet e1000e', 'hda': 'HDA sürücü yok'.encode()}
+    idler = {'intel': b'Ethernet e1000e', 'hda': b'HDA hda'}
     for a in aygitlar:
         if a['qdev_id'] not in idler:
             continue

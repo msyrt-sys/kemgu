@@ -117,6 +117,32 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     }
 }
 
+çıplak işlev kas_psci_yontem(dt: tam64) -> tam64 {
+    eğer dt==0 { ver -1; }
+    değişken dugum: tam64 = kdtb_uyumlu_ara(dt, "arm,psci-0.2");
+    eğer dugum==0 { dugum=kdtb_uyumlu_ara(dt, "arm,psci-1.0"); }
+    eğer dugum==0 { ver -1; }
+    değişken yontem: tam64 = kdtb_prop_ara(dt, dugum, "method");
+    eğer yontem == 0 { ver -1; }
+    değişken smc: tam64 = kdtb_ad_esit(yontem, "smc") olarak tam64;
+    eğer smc == 0 ve kdtb_ad_esit(yontem, "hvc") == 0 { ver -1; }
+    ver smc;
+}
+
+// PSCI 0.2 SYSTEM_OFF, yöntemi firmware'in DTB düğümü bildirir.
+çıplak işlev kas_sistem_kapat(smc: tam64) -> tam64 {
+    değişken r: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"dsb sy
+movz x0, #8
+movk x0, #0x8400, lsl #16
+cbnz $1, 1f
+hvc #0
+b 2f
+1: smc #0
+2: sxtw $0, w0"# çıktı("=&r",&r) girdi("r",smc) bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{memory}") } }
+    ver r;
+}
+
 çıplak işlev kas_cpu_on(aff: tam64, p: tam64, smc: tam64) -> tam64 {
     değişken r: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x1, $1
@@ -141,12 +167,8 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     değişken n: tam64 = kdtb_cpu_tara(dt, 0, KAS_KAYIT, bsp);
     eğer n < 0 veya n > 64 { ver -1; }
     eğer n <= 1 { kah_tek_kur(); ver 1; }
-    değişken dugum: tam64 = kdtb_uyumlu_ara(dt, "arm,psci-0.2");
-    eğer dugum == 0 { ver -1; }
-    değişken yontem: tam64 = kdtb_prop_ara(dt, dugum, "method");
-    eğer yontem == 0 { ver -1; }
-    değişken smc: tam64 = kdtb_ad_esit(yontem, "smc") olarak tam64;
-    eğer smc == 0 ve kdtb_ad_esit(yontem, "hvc") == 0 { ver -1; }
+    değişken smc: tam64 = kas_psci_yontem(dt);
+    eğer smc<0 { ver -1; }
     değişken ham: *tam8 = malloc(64 + n * KAS_KAYIT + (n - 1) * KAS_YIGIN + n*KAH_YIGIN);
     değişken adres: tam64 = ham olarak tam64;
     eğer adres == 0 { ver -1; }

@@ -1692,6 +1692,17 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"kip") { ver kd_nitelik_komut(d,arg,yanlış,p.arka); }
     eğer bm_esit(cmd,"yonetici") { ver av_yonetici(d,p,arg); }
     eğer bm_esit(cmd,"sync") { ver kd_sync(d); }
+    eğer bm_esit(cmd,"kapat") {
+        eğer d.uid!=0 { ver hata("EACCES"); }
+        eğer p.arka veya metin_uzunluk(arg)!=0 { ver hata("kapat on plan komutudur"); }
+        değişken smc: tam64=kas_psci_yontem(kdtb_adres());
+        eğer smc<0 { ver hata("PSCI SYSTEM_OFF yok"); }
+        eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ekran_cift_yaz("ARM PSCI SYSTEM_OFF");
+        değişken kod: tam64=kas_sistem_kapat(smc);
+        ver hata(kd_tamsayi("PSCI SYSTEM_OFF dondu",kod));
+    }
+
     eğer d.uid!=0 ve (bm_esit(cmd,"bagla") veya bm_esit(cmd,"ayir")) { ver hata("EACCES"); }
     eğer bm_esit(cmd,"bagla") {
         değişken ayr: tam32=kd_bosluk(arg);

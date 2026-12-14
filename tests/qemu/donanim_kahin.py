@@ -71,7 +71,7 @@ def kos(w, tur):
         c = Console(w, q, p, ser)
         def sayaclar():
             tablo, = struct.unpack('<Q', c.mem(c.symbols['kesme_tablo'],8))
-            return {v:(kim,n) for v,(kim,n,_,_) in enumerate(struct.iter_unpack('<4Q',c.mem(tablo,8192))) if 1 <= kim <= 7}
+            return {v:(kim,n) for v,(kim,n,_,_) in enumerate(struct.iter_unpack('<4Q',c.mem(tablo,8192))) if 1 <= kim <= 9}
         nic_alanlari = ('ag_rx_sayi', 'ag_tx_sayi', 'ag_rx_bayt', 'ag_tx_bayt', 'ag_atilan')
         def nic_sayaclari():
             return tuple(int.from_bytes(c.mem(c.symbols[ad], 8), 'little') for ad in nic_alanlari)

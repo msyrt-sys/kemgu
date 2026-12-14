@@ -63,7 +63,7 @@ def deney(kok, usb):
                 b, d, f = aygit['bus'], aygit['slot'], aygit['function']
                 v, u = aygit['id']['vendor'], aygit['id']['device']
                 onek = f'PCI_AYGIT 0000:{b:02x}:{d:02x}.{f} {v:04x}:{u:04x} '.encode()
-                ad = {'intel': 'Ethernet e1000e', 'rtl': 'Ethernet Realtek sürücü yok',
+                ad = {'intel': 'Ethernet e1000e', 'rtl': 'Ethernet rtl8139',
                       'hda': 'HDA sürücü yok', 'nvme': 'NVMe nvme'}[kimlik]
                 satir, = [s for s in rapor.splitlines() if s.startswith(onek)]
                 assert satir.endswith(ad.encode()), satir

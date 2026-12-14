@@ -1,3 +1,4 @@
+kullan drivers::pci::surucu::{ pci_surucu, PCI_NVME, PCI_AHCI };
 // Sabit kapasiteli yazma-geri önbelleği ve blok donanımı yürütücüsü.
 kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil };
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
@@ -962,7 +963,8 @@ işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal
  için bdf: kem_pci_islevler() {
   eğer (kem_pci_oku32(bdf,0)&65535) != 65535 {
    değişken tip: tam64 = (kem_pci_oku32(bdf,8)>>8)&16777215;
-   eğer tip == 67586 {
+   değişken surucu: tam32=pci_surucu(kem_pci_oku32(bdf,0),tip);
+   eğer surucu == PCI_NVME {
     değişken bar: tam64 = (kem_pci_oku32(bdf,16)&4294967280)|(kem_pci_oku32(bdf,20)<<32);kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     // Aygıt başına 128 KiB pencere iki G/Ç çiftini barındırır.
     eşleş nvme_yeni_kuyruklu(dma,16,2) { hata(e) => { ver hata(e); } tamam(n) => {
@@ -983,7 +985,7 @@ işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal
      }
     } } ni=ni+1;dma=dma+131072;
    }
-   eğer tip == 67073 {
+   eğer surucu == PCI_AHCI {
     değişken bar: tam64 = kem_pci_oku32(bdf,36)&4294967280;kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     değişken pi: tam64 = kem_mmio_oku32(bar+12);değişken port: tam32 = 0;
     eğer uyar ve değil bd_sata_bagli(bar,pi) { bm_yaz("KABUK HATA ahci PxSSTS zaman asimi"); }

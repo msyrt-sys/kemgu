@@ -22,7 +22,7 @@ import v1_kahin
 from usb14_imaj import dogrula as usb_dogrula
 from kabuk14_kahin import kabuk14_kos
 from duzenle_kahin import duzenle_kos, gezgin_kos, salt_gezgin
-from dalga33_pencere_kahin import pencere_kos, terminal_kos
+from dalga33_pencere_kahin import acpi_guc_dugmesi, pencere_kos, terminal_kos
 from dalga42_masaustu_kahin import (MENU_DOSYASI, acilis_kos, belgeler_kos, cizim_kos, cubuk_kos,
                                   dosyalar_kos, duvar_kos, duvar_ornekleri, masa_belge_ornekleri,
                                   menu_kos, odak_kos, pencere_islemleri)
@@ -398,7 +398,12 @@ def kos(w, tekrar, senaryo, ilk=1):
         if kip not in ("kaynak-editor","yazma","duzenle-icerik","duzenle","gezgin","v1","v1-kesinti"):
             kullanici=veri_haricinde_ozet(usb[1])
         esp = sha256(usb[0].read()).digest()
-        with diskleri_koru(once, usb[0], esp, usb[1], kullanici), boot(w, usb[0], nvme, sata, smp=smp, klavye="ps2" if kip in ("tus-ps2","ekran-ps2") else "usb", fare="usb" if kip in ("ekran-usb","gezgin-salt","gezgin","v1","v1-kesinti") else "ps2") as (q, p, seri):
+        sci_kapanis = kip == "ekran-ps2" and n == ilk
+        klavye = "ps2" if kip in ("tus-ps2", "ekran-ps2") else "usb"
+        fare = "usb" if kip in ("ekran-usb", "gezgin-salt", "gezgin", "v1", "v1-kesinti") else "ps2"
+        with diskleri_koru(once, usb[0], esp, usb[1], kullanici), boot(
+                w, usb[0], nvme, sata, smp=smp, klavye=klavye, fare=fare,
+                kapaninca_dur=sci_kapanis) as (q, p, seri):
             c = SurecConsole(w, q, p, seri)
             if smp:
                 cpular = q.call("query-cpus-fast")
@@ -489,7 +494,10 @@ def kos(w, tekrar, senaryo, ilk=1):
                 q.call("stop")
                 fsck(w, usb[1], "surec-cikis")
                 q.call("cont")
-            if kip != "v1-kesinti": c.shutdown()
+            if sci_kapanis:
+                acpi_guc_dugmesi(c)
+            elif kip != "v1-kesinti":
+                c.shutdown()
         assert all(sha(p) == h for p, h in once.items())
         assert sha256(usb[0].read()).digest() == esp
         if kip.startswith("v1"):

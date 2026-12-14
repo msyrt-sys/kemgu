@@ -10,6 +10,16 @@
 çıplak işlev sis_masa_gop(kip: tam64) -> tam64 { ver sis_cagir(106,kip,0,0); }
 çıplak işlev sis_masa_kilit(p: tam64,n: tam64) -> tam64 { ver sis_cagir(107,p,n,0); }
 
+çıplak işlev sis_masa_ses(p: tam64,duzey: tam64) -> tam64 { ver sis_cagir(108,p,duzey,0); }
+
+çıplak işlev sis_masa_guc(eylem: tam64) -> tam64 { ver sis_cagir(109,eylem,0,0); }
+
+çıplak işlev sis_masa_donanim(p: tam64,n: tam64) -> tam64 { ver sis_cagir(110,p,n,0); }
+
+çıplak işlev sis_usb_cikar(p: tam64) -> tam64 { ver sis_cagir(111,p,0,0); }
+
+çıplak işlev sis_gop_parlaklik(n: tam64) -> tam64 { ver sis_cagir(112,n,0,0); }
+
 çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
     isleyici(kod);
     sis_sinyal_don();

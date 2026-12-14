@@ -5,7 +5,7 @@ işlev main() -> tam32 {
     eğer değil metin_esit(pci_donanim_adi(282296454,131072),"Ethernet e1000e") { ver 1; }
     eğer değil metin_esit(pci_donanim_adi(368279686,131072),"Ethernet Intel igc sürücü yok") { ver 2; }
     eğer değil metin_esit(pci_donanim_adi(0,163840),"Kablosuz sürücü yok") { ver 3; }
-    eğer değil metin_esit(pci_donanim_adi(0,262912),"HDA sürücü yok") { ver 4; }
+    eğer değil metin_esit(pci_donanim_adi(0x293e8086,262912),"HDA hda") { ver 4; }
     eğer değil metin_esit(pci_donanim_adi(282296454,196608),"") { ver 5; }
     ver 0;
 }
