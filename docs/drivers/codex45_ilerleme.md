@@ -28,3 +28,9 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 - Ayarlarda F9, PSF gliflerinin 2× gri tonlu çizimini açar veya kapatır. Alt piksel kapsamı dört komşu PSF örneğinden hesaplanır ve mevcut arka plan rengiyle karıştırılır. [QEMU ekranı](dalga45_ekranlar/04_gri_yazi.png)
 - İki derleyicide 14 Türkçe küçük ve büyük harfin normal 2× PSF ve gri tonlu pikselleri Python’da üretilen iki beklentiyle eşleşti. FAT kaydı ve yeniden açılışta gri yazı da doğrulandı. Birim kapısı kapsam uçlarını ve kanal karışımını ölçtü.
 - Çizim kipi koşulu tersine çevrildiğinde iki derleyici ELF üretti ve QMP kâhini normal PSF beklediği yerde gri piksel gördü. Lint geçti. Ham günlükler `build/dalga45/04-*.log`.
+
+## 5 — Arayüz ölçeği
+
+- Ayarlarda F10, %100, %150 ve %200 arasında geçiş yapıyor. Pencere, menü, görev çubuğu ve simgeler aynı mantıksal koordinatlarla çiziliyor. Fare koordinatları ters dönüşümden geçiyor. Çözünürlük geçişi açık pencereleri çalışma alanına sığdırıyor. [QEMU ekranı](dalga45_ekranlar/05_arayuz_olcegi.png)
+- C ve öz derleyicide üç ölçeğin başlık, görev çubuğu ve simge pikselleri; %150’de fareyle açılan menü; %200’de 1280×800’den 1920×1080’e geçiş ve FAT ayar kaydı doğrulandı. %125 ayarı birim kapısında reddedildi.
+- %150 adımını %200’e çeviren mutasyonda iki derleyici ELF üretti. İki QMP koşumu da %150 başlık piksellerini bulamadı. Lint geçti. Günlükler `build/dalga45/05-*.log`.

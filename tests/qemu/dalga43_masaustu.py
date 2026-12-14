@@ -419,13 +419,14 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 GOP OK 1024x768, 1280x800, 1920x1080, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
 
 
-def piksel_alani(c, x, y, gen, yuk, piksel, ad):
+def piksel_alani(c, x, y, gen, yuk, piksel, ad, *, boyut=(1280, 800)):
     beklenen = b''.join(piksel(i, j) for j in range(yuk) for i in range(gen))
     yol = c.w / 'dalga43-alan.ppm'
 
     def oku():
         g, h, veri = screendump(c.q.f, yol, c.q.response)
-        assert (g, h) == (1280, 800), (g, h)
+        if (g, h) != boyut:
+            return g, h
         goruntu = b''.join(veri[((y + j) * g + x) * 3:((y + j) * g + x + gen) * 3]
                            for j in range(yuk))
         if goruntu == beklenen:
@@ -895,6 +896,64 @@ def yazi_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 YAZI OK 14 Türkçe karakter, 2× PSF ve gri yol, yeniden açılış')
 
 
+def arayuz_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'ayarlar\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    font = font_yukle()
+
+    def alan(c, oran, boyut, x, y, gen, yuk, model, ad):
+        def sinir(koordinat):
+            return (koordinat * oran + 99) // 100
+        fx, fy = sinir(x), sinir(y)
+        fg, fh = sinir(x + gen) - fx, sinir(y + yuk) - fy
+        def piksel(i, j):
+            return model((fx + i) * 100 // oran - x, (fy + j) * 100 // oran - y).to_bytes(3, 'big')
+        return piksel_alani(c, fx, fy, fg, fh, piksel, ad, boyut=boyut)
+
+    def metin(c, oran, boyut, x, y, s, arka):
+        gen = len(s) * 8
+        glifler = [arka] * (gen * 16)
+        for i, harf in enumerate(s):
+            glif_ciz(glifler, gen, 16, font, i * 8, 0, ord(harf), 0xe6eef5, arka)
+        return alan(c, oran, boyut, x, y, gen, 16,
+                    lambda i, j: glifler[j * gen + i], f'{oran}% {s}')
+
+    def cerceve(c, oran, boyut, ayar_y):
+        ust = (boyut[1] - 1) * 100 // oran + 1 - 24
+        metin(c, oran, boyut, 88, ayar_y + 4, 'Ayarlar', 0x326fb2)
+        metin(c, oran, boyut, 8, ((ust + 8) // 16) * 16, ' KEMGU', 0x384c65)
+        alan(c, oran, boyut, 32, 24, 4, 4,
+             lambda i, j: 0x326fb2 if i == 0 or j == 0 else 0x17283b, 'Terminal simgesi')
+        return ust
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        cerceve(c, 100, (1280, 800), 72)
+        c.vurus('f10')
+        ayar_y = (800 - 1) * 100 // 150 + 1 - 24 - 448
+        ust = cerceve(c, 150, (1280, 800), ayar_y)
+        # Fare fiziksel pikselden mantıksal göreve dönüştürülür.
+        tikla(c, 90, (ust + 16) * 150 // 100)
+        menu_y = (((ust + 8) // 16) - 4) * 16
+        metin(c, 150, (1280, 800), 8, menu_y, ' Ayarlar', 0x326fb2)
+        c.vurus('esc')
+        c.vurus('f10')
+        cerceve(c, 200, (1280, 800), 0)
+        c.vurus('up')
+        c.vurus('ret')
+        cerceve(c, 200, (1920, 1080), 0)
+        screendump(c.q.f, ornek, c.q.response)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+    kayit = ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    assert b'ekran=1920x1080\n' in kayit and b'arayuz_olcegi=200\n' in kayit
+    print('DALGA45 ARAYÜZ OK %100/%150/%200, fare ve 1920x1080 kip geçişi')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -902,7 +961,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -917,7 +976,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
