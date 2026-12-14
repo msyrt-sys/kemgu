@@ -170,3 +170,8 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn 
 
 - Alt+F2 ile Terminal, Dosyalar ve Ayarlar kısayolları düzenlenir. İki derleyiciyle varsayılan, Ctrl+Alt+Y ataması, yinelenen Alt+D, ayrılmış Alt+F1, eski kısayolun etkisizleşmesi ve varsayılana dönüş doğrulandı. Kayıt FAT'tan denetlendi ve yeniden açılan QEMU'da okundu.
 - ABI 105'in kısayol kayıt türü grafik sahibi yöneticinin yedi baytlık sürümlü yapılandırmayı kaydetmesini sağlıyor. Çakışma denetimi çıkarıldığında iki kapı da uyarının piksel alanında hatayı yakaladı. Günlükler `kisayol-son2.log` ve `kisayol-mut2.log` altında. [QEMU örneği](dalga43_ekranlar/ek02_kisayol.png)
+
+## Ek 3 — Bildirim geçmişi
+
+- Alt+F3 bu oturumda gösterilen son 16 bildirimi saat ve dakika bilgisiyle en yeniden başlayarak açar. Oklar listeyi kaydırır. İki derleyicide boş panel, gerçek yerel HTTPS indirmesi ve QEMU USB takma bildirimi doğrulandı. Bildirimler ekrandan kalktıktan sonra geçmişte doğru sırada kaldı.
+- Geçmişe ekleme kaldırıldığında USB satırı iki derleyicide de (32, 48) piksel alanında eksik kaldı. Kısayol paneli aynı çizim yordamıyla tekrar sınandı. Günlükler `bildirim-son2.log` ve `bildirim-mut.log` altında. [QEMU örneği](dalga43_ekranlar/ek03_bildirim.png)

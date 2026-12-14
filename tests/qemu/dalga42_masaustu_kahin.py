@@ -852,7 +852,7 @@ def bildirim_goster(c, metin, ornek=None):
     uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
 
 
-def bildirim_kos(w, derleyici, masaustu, ornek):
+def bildirim_kos(w, derleyici, masaustu, ornek, *, gecmis=False):
     from contextlib import ExitStack
     import shutil
     import sys
@@ -875,6 +875,12 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                   seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
             c = SurecConsole(w, q, p, dosya)
             uygulama_hucre(c, 72, 92, '> ')
+            if gecmis:
+                tus_vur(c, 'f3', 'alt')
+                uygulama_hucre(c, 32, 32, 'Bildirim geçmişi', arka=0x384c65)
+                uygulama_hucre(c, 32, 48, 'Henüz bildirim yok', arka=0x384c65)
+                tus_vur(c, 'esc')
+                uygulama_hucre(c, 72, 92, '> ')
             with socket.socket(socket.AF_UNIX) as seri:
                 seri.connect(str(w / 'dalga12-uart.sock'))
                 seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
@@ -884,7 +890,7 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                 uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
                 c.input('indir https://dalga39.test/duz /ram/indir.txt')
-                bildirim_goster(c, 'İndirme tamamlandı', ornek)
+                bildirim_goster(c, 'İndirme tamamlandı', None if gecmis else ornek)
                 assert [s[0] for s in web.satirlar] == ['/duz'], web.satirlar
                 assert DUZ in seri_komut(c, seri,'cat /ram/indir.txt', DUZ)
 
@@ -895,10 +901,20 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                 bildirim_goster(c, 'USB takıldı')
                 q.call('device_del', {'id': 'bildirim-usb'})
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                if gecmis:
+                    tus_vur(c, 'f3', 'alt')
+                    uygulama_hucre(c, 32, 48, 'USB takıldı', arka=0x384c65)
+                    _, yol = uygulama_hucre(c, 32, 64, 'İndirme tamamlandı', arka=0x384c65)
+                    uygulama_hucre(c, 32, 80, ' '*40, arka=0x384c65)
+                    if ornek:
+                        ornek.write_bytes(yol.read_bytes())
+                    tus_vur(c, 'esc')
+                    uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
-    print('DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
+    print('DALGA43 BİLDİRİM GEÇMİŞİ OK boş liste, gerçek bildirim sırası ve kapatma' if gecmis else
+          'DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
 
 
 def erisim_kos(c, ornek=None):
@@ -1057,7 +1073,7 @@ def main():
     senaryolar['uygulamalar'] = programlar_kos
     senaryolar['takvim'] = takvim_kos
     senaryolar['dose'] = dose_kos
-    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
+    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim', 'bildirim-gecmisi'), default='odak')
     a = p.parse_args()
     if a.profil and a.senaryo != 'cizim':
         p.error('Kare profili yalnız cizim senaryosunda okunur')
@@ -1073,8 +1089,8 @@ def main():
         from dalga43_profil import kare_profili
         profil = kare_profili(elf, a.profil == 'acik')
     masaustu = elf.read_bytes()
-    if a.senaryo == 'bildirim':
-        bildirim_kos(w, a.derleyici, masaustu, a.ornek)
+    if a.senaryo in ('bildirim', 'bildirim-gecmisi'):
+        bildirim_kos(w, a.derleyici, masaustu, a.ornek, gecmis=a.senaryo == 'bildirim-gecmisi')
         return
     if a.senaryo == 'duvar':
         for bicim, ham, resim in duvar_ornekleri():

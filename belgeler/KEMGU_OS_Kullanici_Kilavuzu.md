@@ -2047,6 +2047,9 @@ bugünü işaretler. Saate tekrar tıklayarak takvimi kapatın.
 Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
+Alt+F3, bu oturumdaki son 16 bildirimi en yeniden başlayarak gösterir.
+Birden çok sayfa varsa yukarı ve aşağı oklarla kaydırın. Esc veya
+Alt+F3 paneli kapatır.
 
 #### Erişilebilirlik
 

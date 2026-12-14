@@ -24,3 +24,4 @@ Her satır, değiştirilmiş kaynakla çalışan kapıyı ve beklenen başarıs�
 | 18 | `dalga43-profil` | Önceki pencere konumunu hasar alanına ekleme | İlk sürükleme karesinde (176, 120) pikselinde eski kenar kalır | `teslim-mut.log` |
 | Ek 1 | `dalga43-etkiler` | Kaydedilen gölge ayarını bileştiricide yok say | (642, 160) pikselinde gölge yerine aydınlık zemin kalır | `etkiler-mut.log` |
 | Ek 2 | `dalga43-kisayol` | Kısayol çakışma denetimini kaldır | Çakışan Alt+D kabul edilir ve (32, 112) piksel alanında uyarı bulunmaz | `kisayol-mut2.log` |
+| Ek 3 | `dalga43-bildirim` | Gösterilen bildirimi geçmişe ekleme | Son USB bildiriminin (32, 48) piksel alanı boş kalır | `bildirim-mut.log` |
