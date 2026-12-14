@@ -122,3 +122,5 @@ store ptr %11, ptr %1
 Örnek, iki IR çıktısı ve hata iletisi `build/dalga43/c43-008*` altında.
 
 D-955 ve D-956 ana dalda birleştirildikten sonra C43-006 ve C43-008 yeniden çalıştırıldı. C çıktısındaki işaretçi türü hatası ve öz derleyicideki seçimlik dizi hatası sürüyor. Güncel sonuçlar `build/dalga43/c43-006-d956-*` ve `c43-008-d956-*` altında.
+
+Son doğrulamada D-957 ana daldan alındı. C43-006 ve C43-008 örneklerinin her biri iki derleyiciyle LLVM IR ve Clang nesne dosyası üretti. Güncel tekrar üretim sonuçları `build/dalga43/c43-006-d957-*` ve `c43-008-d957-*` altında.

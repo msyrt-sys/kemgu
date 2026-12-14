@@ -180,3 +180,8 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn 
 
 - Ctrl+Alt+L çalışma alanını gizler ve masaüstü girdisini parola ekranına yönlendirir. Çekirdek yalnız grafik sahibinin Dalga 41 kullanıcı kaydını doğrular. Parola maskelenir, denemeden sonra giriş tamponu temizlenir. Beş başarısız deneme 30 saniyelik bekleme başlatır.
 - İki derleyicide kayıt bulunmaması, Esc ve menü girdisinin kilitliyken etkisiz kalması, yanlış parola, bekleme ve test parolasıyla eski terminal içeriğinin geri gelmesi gözlendi. Başarılı doğrulama sonrası dönüş kaldırılınca iki kâhin de (72, 108) piksel alanında hatayı yakaladı. ABI denetimi x86_64'te 72 ve ARM64'te 25 çağrıyı doğruladı. Günlükler `kilit-son3.log`, `kilit-mut2.log`, `kilit-abi.log` ve `kilit-yuzey.log` altında. [QEMU örneği](dalga43_ekranlar/ek04_kilit.png)
+
+## Son doğrulama
+
+- Ekler tamamlandıktan sonra D-957 ana daldan normal birleştirmeyle alındı. `make -k -j6 --output-sync=target -f tests/drivers/Makefile.drivers lint test-drivers` 4 dk 27 sn içinde çıkış 0 verdi. İki derleyiciyle dört ekin QEMU kapıları, ARM64 RAMFB kapısı ve 22 mutasyon/ekran kaydı denetlendi.
+- Spark'ta `addcb76c` üzerinde son `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 50 sn sürdü. 263 kapı geçti ve çıkış 0 oldu. Geçici dizin sayısı 0 → 0. Geçmiş süre karşılaştırmasında x86 blok ve ekran kapıları uyarı verdi. Ham kayıtlar `build/dalga43/son-suruculer*` ve `build/dalga43/teslim-tam1*` altında.
