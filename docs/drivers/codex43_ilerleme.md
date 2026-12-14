@@ -95,3 +95,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 19 sn 
 - Ayarlar firmware'in GOP tablosundan `1024×768`, `1280×800` ve `1920×1080` kiplerini sunuyor. QEMU BGA üzerinden geçiş sırasında görev çubuğu yeni kenara çiziliyor, pencereler yeni sınırlar içinde kalıyor. UEFI köprüsü kurulu diskteki seçimi bir sonraki açılışta GOP üzerinden uyguluyor. [QEMU örneği](dalga43_ekranlar/10_cozunurluk.png)
 - `dalga43-gop` iki derleyicide üç kipte QMP ekran boyutunu, görev çubuğunu ve pencere konumunu doğruladı. Saat dilimi değişikliği ardından çözünürlük kayıtta korundu. Yeniden açılış seri EFI kaydı ve 1920×1080 pikselleriyle doğrulandı. Geçersiz kip dosyasında firmware'in varsayılan boyutu açıldı.
 - Masaüstü boyutlandırmasını kaldıran mutasyon iki derleyicide doğru QMP ekran boyutuna ulaştı ve yeni görev çubuğunun piksel denetiminde yakalandı. Dalga 25 ekran kipi, Dalga 42 erişim, Dalga 43 ayarlar, oturum ve lint geçti. Günlükler `build/dalga43/gop-son.log`, `gop-mut.log` ve `gop-regresyon.log` altında.
+
+## Ara tam takım 10
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` ilk koşumda 22 dk 13 sn sürdü ve çıkış 2 verdi. Beş kapı 105 ve 106 numaralı x86_64 çağrılarının ABI tablosunu, belge kapısı yeni kılavuz sözcüklerinin kök araması beklentisini doğrulayamadı. Çağrılar kullanıcı ABI dosyasına ve tablosuna eklendi, bağımsız kılavuz kâhini güncellendi. ABI denetimi 70 x86_64 ve 25 ARM64 sarmalayıcısını doğruladı. Ana dalın D-954 değişikliği mevcut dala birleştirildi. İlk koşumun saklanan tanıları `build/dalga43/ara10-ilk-tani/` altında.
+
+Aynı komut Spark'ta yeniden çalıştı ve 24 dk 28 sn içinde 262 kapıda çıkış 0 verdi. Derleme mevcut bellek tavanlarıyla tamamlandı. Üst düzey geçici dizin sayısı 0 → 0. Bazı kapılar geçmiş sürelerine göre uyarı üretti ve başarıyla tamamlandı. Ham kayıtlar `build/dalga43/ara10.*` ve `build/dalga43/ara10-tekrar*` altında.
