@@ -2130,3 +2130,12 @@ _dalga45-pano-gecmis: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh pano-gecmis
 
 test-drivers: dalga45-pano-gecmis
+
+.PHONY: dalga45-masa-yardim _dalga45-masa-yardim
+dalga45-masa-yardim:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-masa-yardim
+_dalga45-masa-yardim: $(X86_KAHIN_ON)
+	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
+	@bash tests/drivers/ekran/dalga43_masaustu.sh masa-yardim
+
+test-drivers: dalga45-masa-yardim

@@ -59,13 +59,13 @@ def masa_kilavuzu(c, ornek=None):
     kayitlar = {ad: (baslik, govde) for ad, baslik, govde in konular()}
     baslik, govde = kayitlar['masaustu']
     assert baslik=='Masaüstü'
-    for tus in ('Alt+F1','Alt+Tab','Ctrl+S','Ctrl+C','Ctrl+V','F2','F3'):
+    for tus in ('Alt+F1', 'Alt+Tab', 'Ctrl+S', 'Ctrl+C', 'Ctrl+V', 'F2', 'F3', 'Super+F1', 'Super+V'):
         assert tus in govde, tus
     c.run('kilavuz konu masaustu', f'{baslik}\n{govde}\n'.encode())
     if ornek:
         from dalga42_masaustu_kahin import uygulama_hucre
         uygulama_hucre(c,8,8,'Masaüstü',on=0xffffff,arka=0x102040,satirlar=40)
-        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=40)
+        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=49)
         uygulama_hucre(c,8,satir+16,'KABUK_HAZIR',on=0xffffff,arka=0x102040)
     for ad in ('arm64-ramfb-masaustu', 'masaustunde-oturum-ve-cop-kutusu',
                'masaustunde-uygulama-alistirmalari'):

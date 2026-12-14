@@ -1864,6 +1864,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
+| Super+F1 | Masaüstü Yardım penceresini açar. Oklar ve PgUp/PgDn metni kaydırır. Esc pencereyi kapatır. | `dalga45-masa-yardim` |
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
@@ -1895,6 +1896,28 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | PrintScreen / Alt+PrintScreen | Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder. | `dalga45-goruntu-alma` |
 | Shift+PrintScreen | Sol düğmeyle bir alan seçin ve bırakın. Esc seçimi iptal eder. | `dalga45-goruntu-alma` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
+
+#### Türkçe klavye düzenleri
+
+Türkçe Q ve Türkçe F düzenleri PS/2 ve USB klavyelerde çalışır.
+AltGr ile `@ € ~ | { } [ ] \` yazabilirsiniz. Önce `^`, `¨` veya `´`
+ölü tuşunu, ardından bir sesli harfi kullanarak harfe işareti ekleyin.
+Caps Lock açıkken `i` harfi `İ`, `ı` harfi `I` olur.
+
+Ctrl+Alt+Boşluk düzeni değiştirir. Etkin düzen ve Caps Lock ile Num Lock
+işaretleri görev çubuğundadır. Ayarlarda F7 tekrar gecikmesini, F8 tekrar
+hızını, F9 gri tonlu yazıyı ve F10 arayüz ölçeğini değiştirir.
+
+#### Günlük uygulamalar
+
+Takvim bugünü RTC saatinden alır. Aya ve güne oklarla geçin, Enter ile
+tarih seçip not ekleyin. Görev çubuğundaki saate sağ tıklayarak kadranı,
+kronometreyi, geri sayımı ve sesli alarmı açın.
+
+Müzik çalar WAV klasörlerini açar ve çalarken diğer pencereleri
+kullanabilirsiniz. Resim galerisi PNG ve JPEG dosyalarını açar. Ekran
+görüntülerini galeride Ctrl+L ile `/ev/Resimler` dizinine giderek açın.
+Pano geçmişinden daha eski bir metni seçip Ctrl+V ile yapıştırabilirsiniz.
 
 #### Grafik Ayarlar
 
@@ -2011,7 +2034,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama`, `yardim` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Klavye kısayolları
@@ -3129,7 +3152,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+V son 20 pano kaydını gösterir. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

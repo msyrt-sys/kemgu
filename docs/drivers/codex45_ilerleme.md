@@ -103,3 +103,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 - Super+V, oturumda açıkça kopyalanan son 20 metni en yeniden en eskiye gösterir. Oklarla seçim yapılır. Enter seçilen metni Ctrl+V için panoya alır, Esc önceki panoyu korur. Seçimsiz Ctrl+C ve orta düğmenin birincil seçimi kayıt eklemez. [QEMU ekranı](dalga45_ekranlar/14_pano_gecmisi.png)
 - C ve öz derleyicide boş geçmiş, Terminal → Düzenle aktarımı, yinelenen seçimsiz Ctrl+C, 21 kopya sonrası en eski kaydın atılması, Esc ile iptal ve Türkçe metnin Düzenle → Terminal aktarımı doğrulandı. Eski pano kapısı, Super+Ok döşeme kapısı ve lint geçti.
 - Geçmiş kapasitesini 19'a indiren mutasyon iki derleyicide ELF üretti ve 20. kayıtta `çev 01` bekleyen piksel kapısına takıldı. Günlükler `build/dalga45/14-*.log`.
+
+## 15 — Kullanıcı kılavuzu ve Yardım penceresi
+
+- Super+F1 kılavuzdaki Türkçe klavye, masaüstü kısayolları ve günlük uygulamaları salt okunur pencerede açar. Menü yapılandırmasında `yardim` da aynı pencereyi açar. İçerik Markdown kaynağından üretilir ve lint eşitliği denetler. [QEMU ekranı](dalga45_ekranlar/15_masaustu_yardim.png)
+- İki derleyicide QMP Türkçe düzen satırlarını, AltGr karakterlerini, sayfa geçişinde Super+V ve takvim açıklamasını, salt okumayı, tek pencereyi, Esc ile kapanışı ve menüden yeniden açılışı doğruladı. Yeniden kullanılan yuvaların konsol ölçüsü eşitlendi. Eski kabuk kılavuzu QMP ve seri çıktı kapısı iki derleyicide geçti.
+- Yardım metnini boş gösteren mutasyon iki derleyicide ELF üretti ve Türkçe klavye başlığının piksel kapısına takıldı. Günlükler `build/dalga45/15-*.log`.

@@ -1580,6 +1580,52 @@ def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 PANO OK boş, iptal, son 20 metin, Türkçe ve iki yönlü aktarım', flush=True)
 
 
+def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'yardim\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def baslik(c):
+        uygulama_hucre(c, 88, 76, 'Masaüstü Yardım', arka=0x326fb2)
+
+    def ilk(c):
+        uygulama_hucre(c, 88, 100, 'Türkçe klavye düzenleri')
+        uygulama_hucre(c, 88, 132, 'Türkçe Q ve Türkçe F düzenleri')
+        return uygulama_hucre(c, 88, 148, 'çalışır. AltGr ile @ € ~ | { } [ ] \\')
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1')
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        tus_vur(c, 'f1', 'meta_l')
+        baslik(c)
+        _, yol = ilk(c)
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'x')
+        tus_vur(c, 's', 'ctrl')
+        ilk(c)
+        for _ in range(4):
+            tus_vur(c, 'pgdn')
+        uygulama_hucre(c, 88, 100, 'Super+V  Oturumda kopyalanan son 20 metni açar.', satirlar=20)
+        for _ in range(3):
+            tus_vur(c, 'pgdn')
+        uygulama_hucre(c, 88, 100, 'Günlük uygulamalar', satirlar=20)
+        uygulama_hucre(c, 88, 100, 'Takvim bugünü RTC saatinden alır.', satirlar=20)
+        tus_vur(c, 'f1', 'meta_l')
+        uygulama_hucre(c, 88, 100, 'Günlük uygulamalar', satirlar=20)
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'ret')
+        baslik(c)
+        ilk(c)
+        tus_vur(c, 'esc')
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA45 YARDIM OK klavye, kısayollar, uygulamalar, salt okuma, menü ve Esc', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1587,7 +1633,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma', 'pano-gecmis'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not', 'saat-alarm', 'muzik', 'goruntu-alma', 'pano-gecmis', 'masa-yardim'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1602,7 +1648,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos, 'pano-gecmis': pano_gecmis_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos, 'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos, 'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
