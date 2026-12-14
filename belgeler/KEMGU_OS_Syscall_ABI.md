@@ -91,6 +91,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 109 | masa_guc | 1 | Güç eylemi | Yönetici olan grafik sahibi eylem 1 ile yeniden başlatır, eylem 2 ile ACPI S3 ister. Başarı 0, erişim hatası -13, bilinmeyen eylem -22, S3 kullanılamıyorsa -38. | x86_64 |
 | 110 | masa_donanim | 2 | Yazılabilir tampon, kapasite | Grafik sahibi en çok 65536 baytlık UTF-8 donanım raporunu alır. Başarıda bayt adedi, erişim hatası -13, adres hatası -14, dar tampon -28. | x86_64 |
 | 111 | usb_cikar | 1 | Bağ üzerindeki yol | Yönetici grafik oturumunun USB diskini eşitleyip ayırır. Başarı 0, etkin sistem diski -16, USB dışındaki hedef -22, aygıt veya G/Ç hatası -5. | x86_64 |
+| 112 | gop_parlaklik | 1 | Yüzde | Grafik sahibi oturumun GOP çizim parlaklığını yüzde 25–100 arasında değiştirir. Başarı 0, geçersiz yüzde -22, erişim hatası -13. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
 içinde 4096 baytlık bir boru açar. 74 yalnız 2 numaralı UDP türünü

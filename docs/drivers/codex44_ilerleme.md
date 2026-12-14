@@ -133,3 +133,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - `ses kaydet <yol.wav> <100..2000 ms>` HDA giriş yolunu bulur, kesmeli DMA ile 48 kHz 16 bit stereo PCM toplar ve WAV dosyasını FAT'a eşitler. QEMU ALSA dosya eklentisi girdiyi `build/` altındaki sentetik veriden aldı.
 - `dalga44-kayit` iki derleyicide 9.600 stereo çerçevenin tamamını sıfır hizalama farkıyla doğruladı. ADC'siz codec ve 99 ms isteği reddedildi. Sol kanalı sağa kopyalayan mutasyon iki derleyicide örnek dizisi karşılaştırmasına takıldı. Günlükler `build/dalga44/kayit-ek1-kararli.log` ve `kayit-mut-*.log`.
+
+## Ek 2 — GOP parlaklığı ve boşta ekran
+
+- Ayarlar, GOP renklerini F5 ile dört düzeye indirir ve F6 ile boşta kalma süresini seçer. Süre dolunca ekran kararır, girdiyle açık pencereler geri çizilir. Özellik yazılımsal GOP parlaklığını değiştirir.
+- `dalga44-ekran` iki derleyicide %75 RGB değerlerini PSF hücreleriyle karşılaştırdı. Beş saniye ayarında tam siyah ekranı, Shift ile dönüşü, oturum açılınca varsayılanları ve 2× yazıyı doğruladı. Sabit %100 mutasyonu ilk karartılmış hücrede reddedildi. Günlükler `build/dalga44/ekran-ek2-olcek.log` ve `ekran-mut-*.log`.

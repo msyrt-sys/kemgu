@@ -23,3 +23,4 @@ Günlükler Spark'ta `build/dalga44/` altında. Çift günlükler C ve öz derle
 | 17 | `dalga44-kilavuz` | Örnek rapor okuma komutunun yolunu değiştir | Komut QEMU kâhininde bulunamadı | `kilavuz17-mut.log` |
 | 18 | `dalga44-takim-kaydi` | Aynı başarılı koşumu iki kez ver | Çift kayıt ardışık iki ölçüm olarak kabul edilmedi | `takim18-mut.log` |
 | Ek 1 | `dalga44-kayit` | Sol kanalı sağ kanala kopyala | FAT'taki WAV, ALSA stereo giriş dizisiyle eşleşmedi | `kayit-mut-kemgu.log`, `kayit-mut-codegen.log` |
+| Ek 2 | `dalga44-ekran` | Ayarlar değişse de çekirdeğe %100 gönder | %75 parlaklıktaki PSF hücresi beklenen RGB değerlerini vermedi | `ekran-mut-kemgu.log`, `ekran-mut-codegen.log` |

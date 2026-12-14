@@ -38,6 +38,10 @@ tur() (
         python3 tests/drivers/uart/dalga44_usb_qemu.py "$yedek" "$w/masaustu.elf" --sayac 7
         exit 0
     fi
+    if [[ "$kip" == ekran ]]; then
+        python3 tests/drivers/uart/dalga44_ekran_qemu.py "$w" "$w/masaustu.elf"
+        exit 0
+    fi
     if [[ "$kip" == pci ]]; then
         for bicim in yok tek tum; do
             sonuc="$w/$bicim"

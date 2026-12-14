@@ -18,6 +18,8 @@
 
 çıplak işlev sis_usb_cikar(p: tam64) -> tam64 { ver sis_cagir(111,p,0,0); }
 
+çıplak işlev sis_gop_parlaklik(n: tam64) -> tam64 { ver sis_cagir(112,n,0,0); }
+
 çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
     isleyici(kod);
     sis_sinyal_don();

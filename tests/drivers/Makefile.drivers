@@ -1997,3 +1997,12 @@ dalga44-kayit:
 
 _dalga44-kayit: $(X86_KAHIN_ON)
 	@bash tests/drivers/ses/dalga44_hda.sh kayit
+
+.PHONY: dalga44-ekran _dalga44-ekran
+test-drivers: dalga44-ekran
+
+dalga44-ekran:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-ekran
+
+_dalga44-ekran: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_donanim.sh ekran

@@ -63,6 +63,7 @@ sabit KX_SIS_MASA_SES: tam64 = 108;
 sabit KX_SIS_MASA_GUC: tam64 = 109;
 sabit KX_SIS_MASA_DONANIM: tam64 = 110;
 sabit KX_SIS_USB_CIKAR: tam64 = 111;
+sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -787,6 +788,33 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
     }
 }
 küresel değişken ksv_sunulan_piksel: tam64 = 0;
+küresel değişken ksv_parlaklik: tam64 = 100;
+
+çıplak işlev ksv_renk_karart(renk: tam64,duzey: tam64) -> tam64 {
+    eğer duzey==100 { ver renk; }
+    değişken r: tam64=(((renk>>16)&255)*duzey)/100;
+    değişken g: tam64=(((renk>>8)&255)*duzey)/100;
+    değişken b: tam64=((renk&255)*duzey)/100;
+    ver (r<<16)|(g<<8)|b;
+}
+
+çıplak işlev ksv_gop_satir(hedef: tam64,kaynak: tam64,n: tam64,bicim: tam32) {
+    eğer ksv_parlaklik==100 { lfb_satir_kopyala(hedef,kaynak,n,bicim); ver; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken renk: tam64=ksv_renk_karart(kem_mmio_oku32(kaynak+i*4),ksv_parlaklik);
+        kem_mmio_yaz32(hedef+i*4,gop_renk(bicim,renk));
+        i=i+1;
+    }
+}
+işlev ksv_gop_parlaklik(n: tam64) -> tam64 {
+    eğer n<25 veya n>100 { ver -22; }
+    güvensiz {
+        eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        ksv_parlaklik=n;
+    }
+    ver 0;
+}
 işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     güvensiz {
         eğer kxs_pid!=ks_grafik_pid() { ver -13; }
@@ -805,7 +833,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         eğer num == 68 {
             eğer a < 0 veya a >= (ke.e.yuk olarak tam64) veya d < 1 veya d > (ke.e.gen olarak tam64) { ver -22; }
             eğer değil kxs_aralik(c,d*4,yanlış) { ver -14; }
-            lfb_satir_kopyala(ke.e.fb+a*ke.e.adim,c,d,ke.e.bicim);
+            ksv_gop_satir(ke.e.fb+a*ke.e.adim,c,d,ke.e.bicim);
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
         eğer num == KX_SIS_PIKSEL_SATIRI_OKU {
@@ -836,7 +864,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             iken satir<yuk {
                 değişken hedef: tam64=ke.e.fb+(y+satir)*ke.e.adim+x*4;
                 değişken kaynak: tam64=c+satir*d*4;
-                lfb_satir_kopyala(hedef,kaynak,gen,ke.e.bicim);
+                ksv_gop_satir(hedef,kaynak,gen,ke.e.bicim);
                 satir=satir+1;
             }
             ksv_sunulan_piksel=ksv_sunulan_piksel+gen*yuk;
@@ -845,7 +873,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         eğer num == 63 {
             eğer a < 0 veya a > 16777215 { ver -22; }
             ksv_ekran_sahibi=kxs_pid; ksv_imlec_acik=0;
-            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,a));
+            lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,ksv_renk_karart(a,ksv_parlaklik)));
             ver 0;
         }
         eğer a < 0 veya a >= sat veya c < 0 veya c >= sut { ver -22; }
@@ -867,6 +895,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         ksv_ekran_sahibi=kxs_pid;
         ksv_imlec_cevir(ke.e);
         değişken i: tam32 = 0;
+        on=ksv_renk_karart(on,ksv_parlaklik); arka=ksv_renk_karart(arka,ksv_parlaklik);
         için kod: xs { ekran_kod(ke.e,ke.f,((c olarak tam32)+i)*8,(a olarak tam32)*16,kod,on,arka); i=i+1; }
         ksv_imlec_cevir(ke.e); ver 0;
     }
@@ -876,7 +905,7 @@ işlev ksv_kabugu_ciz() {
         eğer ksv_ekran_sahibi == 0 veya ksv_ekran_adr == 0 veya ks_masa_pid!=0 { ver; }
         değişken ptr: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *ptr;
-        ksv_imlec_acik=0; ksv_ekran_sahibi=0;
+        ksv_imlec_acik=0; ksv_ekran_sahibi=0; ksv_parlaklik=100;
         lfb_doldur(ke.e.fb,(ke.e.adim/4)*(ke.e.yuk olarak tam64),gop_renk(ke.e.bicim,KE_ARKA));
         değişken i: tam32 = 0;
         iken i < ke.k.satirlar { dizi_yaz(ke.k.kirli,i,1); i=i+1; }
@@ -1661,6 +1690,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
     eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
     eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }
+    eğer num == KX_SIS_GOP_PARLAKLIK { ver ksv_gop_parlaklik(a); }
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
