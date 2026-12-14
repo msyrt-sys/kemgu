@@ -29,7 +29,8 @@ def kilavuz_kos(c):
         kelimeler=re.compile(r'(?<![a-zçğıöşü])(?:'+bicimler+r')(?![a-zçğıöşü])')
         return [k for k in kayitlar if kelimeler.search((k[1]+' '+k[2]).replace('İ','i').replace('I','ı').lower())]
 
-    pencere=kok_konular('pencere|penceresini|penceresinin|penceresinde|pencerelerden')
+    pencere=kok_konular('pencere|pencerede|pencereler|pencerelerden|pencerelerin|'
+                        'pencerenin|penceresi|penceresini|penceresinin|penceresinde|pencereye')
     assert len(pencere)>=4
     c.run('kilavuz ara --kok pencerelerden',liste(pencere))
     c.run('kilavuz ara --kok pencere',liste(pencere))
@@ -55,7 +56,8 @@ def kilavuz_kos(c):
 
 
 def masa_kilavuzu(c, ornek=None):
-    _, baslik, govde = next(k for k in konular() if k[0]=='masaustu')
+    kayitlar = {ad: (baslik, govde) for ad, baslik, govde in konular()}
+    baslik, govde = kayitlar['masaustu']
     assert baslik=='Masaüstü'
     for tus in ('Alt+F1','Alt+Tab','Ctrl+S','Ctrl+C','Ctrl+V','F2','F3'):
         assert tus in govde, tus
@@ -63,6 +65,18 @@ def masa_kilavuzu(c, ornek=None):
     if ornek:
         from dalga42_masaustu_kahin import uygulama_hucre
         uygulama_hucre(c,8,8,'Masaüstü',on=0xffffff,arka=0x102040,satirlar=40)
+        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=40)
+        uygulama_hucre(c,8,satir+16,'KABUK_HAZIR',on=0xffffff,arka=0x102040)
+    for ad in ('arm64-ramfb-masaustu', 'masaustunde-oturum-ve-cop-kutusu',
+               'masaustunde-uygulama-alistirmalari'):
+        baslik, govde = kayitlar[ad]
+        c.run(f'kilavuz konu {ad}', f'{baslik}\n{govde}\n'.encode())
+    if ornek:
+        c.run('temizle')
+    baslik, govde = kayitlar['masaustunde-ilk-ayarlar']
+    c.run('kilavuz konu masaustunde-ilk-ayarlar', f'{baslik}\n{govde}\n'.encode())
+    if ornek:
+        uygulama_hucre(c,8,8,baslik,on=0xffffff,arka=0x102040,satirlar=4)
         satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=40)
         _, yol = uygulama_hucre(c,8,satir+16,'KABUK_HAZIR',on=0xffffff,arka=0x102040)
         ornek.write_bytes(yol.read_bytes())

@@ -251,6 +251,52 @@ static void smbios_rapor(U8 *cikti){
   i=son+2;
  }
 }
+static U32 gop_kayit_sec(Dosya *root){
+ Dosya *f=0;
+ if(root->ac(root,&f,L"\\AYARLAR\\SISTEM.CFG",1,0))return 0;
+ U8 veri[1025];U64 n=sizeof(veri);
+ Durum rc=f->oku(f,&n,veri);f->kapat(f);
+ if(rc||n>=sizeof(veri))return 0;
+ U32 sec=0,goruldu=0;
+ for(U64 i=0;i<n;){
+  U64 son=i;while(son<n&&veri[son]!='\n')++son;
+  U64 boy=son-i;if(boy&&veri[son-1]=='\r')--boy;
+  if(boy>=6&&bayt_esit(veri+i,"ekran=",6)){
+   if(goruldu++)return 0;
+   if(boy==14&&bayt_esit(veri+i+6,"1024x768",8))sec=1;
+   if(boy==14&&bayt_esit(veri+i+6,"1280x800",8))sec=2;
+   if(boy==15&&bayt_esit(veri+i+6,"1920x1080",9))sec=3;
+  }
+  i=son+1;
+ }
+ return sec;
+}
+static void gop_kayit_uygula(Servis *bs,const U8 *esp,Gop *g){
+ U64 n=0;void **aygitlar=0;void *veri_aygiti=0;
+ if(!esp||bs->tara(2,&fs_guid,0,&n,&aygitlar))return;
+ U8 kimlik[16];kopya(kimlik,esp+24,16);kimlik[0]^=1^4;
+ for(U64 i=0;i<n;++i){
+  const U8 *hd=acilis_hd(bs,aygitlar[i]);
+  if(!hd||hd[40]!=2||hd[41]!=2||le(hd+4,4)!=4||!bayt_esit(hd+24,kimlik,16))continue;
+  if(veri_aygiti){veri_aygiti=0;break;}
+  veri_aygiti=aygitlar[i];
+ }
+ bs->birak(aygitlar);
+ Fs *fs=0;Dosya *root=0;
+ if(!veri_aygiti||bs->protokol(veri_aygiti,&fs_guid,(void**)&fs)||!fs||fs->kok(fs,&root))return;
+ U32 sec=gop_kayit_sec(root);root->kapat(root);
+ if(!sec)return;
+ static const U32 genler[]={0,1024,1280,1920},yukler[]={0,768,800,1080};
+ U32 gen=genler[sec],yuk=yukler[sec];
+ if(g->kip->bilgi->gen==gen&&g->kip->bilgi->yuk==yuk)return;
+ for(U32 i=0;i<g->kip->azami&&i<64;++i){
+  U64 boy=0;KipBilgi *b=0;
+  if(g->sorgu(g,i,&boy,&b)||!b)continue;
+  int uygun=boy>=sizeof(*b)&&b->gen==gen&&b->yuk==yuk&&b->bicim<3;
+  bs->birak(b);
+  if(uygun&&!g->ayarla(g,i)){seri_yaz(L"KEMGU EFI GOP AYAR\r\n");return;}
+ }
+}
 static void gop_rapor(Gop *g,U8 *veri){
  U64 *adet=(U64*)veri;U32 *v=(U32*)(veri+8);
  for(U32 i=0;i<g->kip->azami&&i<64;++i){
@@ -332,6 +378,7 @@ Durum efi_main(void *handle,Sistem *system){
  smbios_rapor((U8*)b+336);
  U64 *gop_ek=(U64*)((U8*)b+280);
  if(!bs->bul(&gop_guid,0,(void**)&g)&&g&&g->kip&&g->kip->bilgi){
+ if(kurulu)gop_kayit_uygula(bs,hd,g);
  b->alan[3]=g->kip->fb;b->alan[4]=g->kip->fb_boy;b->alan[5]=g->kip->bilgi->gen;b->alan[6]=g->kip->bilgi->yuk;
  b->alan[7]=(U64)g->kip->bilgi->satir*4;b->alan[8]=g->kip->bilgi->bicim;
  gop_ek[0]=g->kip->bilgi->bicim;

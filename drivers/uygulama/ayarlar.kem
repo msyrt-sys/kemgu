@@ -92,7 +92,8 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
         2=>{ eşleş ayar_saat(s) { hata(e)=>{ver hata(e);} tamam(n)=>{a.saat_dakika=n;} } }
         4=>{
             eğer ayar_esit(s,"firmware") { a.kip=""; }
-            değilse eğer ayar_esit(s,"640x480") veya ayar_esit(s,"800x600") veya ayar_esit(s,"1024x768") veya ayar_esit(s,"1280x800") { a.kip=s; }
+            değilse eğer ayar_esit(s,"640x480") veya ayar_esit(s,"800x600") veya ayar_esit(s,"1024x768") veya
+                ayar_esit(s,"1280x800") veya ayar_esit(s,"1920x1080") { a.kip=s; }
             değilse { ver hata("ekran kipi desteklenmiyor"); }
         }
         8=>{

@@ -38,6 +38,50 @@ rep stosl"#
         bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{dirflag}") bozulan("~{memory}")
     } }
 }
+
+// Çağıran, kaynak ve hedef satırın n pikselini önceden sınırlar.
+çıplak işlev lfb_satir_kopyala(hedef: tam64, kaynak: tam64, n: tam64, bicim: tam32) {
+    eğer bicim==0 {
+        değişken i: tam64=0;
+        iken i<n {
+            değişken renk: *dtam32=(kaynak+i*4) olarak *dtam32;
+            kem_mmio_yaz32(hedef+i*4,gop_renk(bicim,((*renk) olarak tam64)&16777215));
+            i=i+1;
+        }
+        ver;
+    }
+    // BGRX yolunda iki pikseli bir sözcük olarak aktar ve X baytlarını temizle.
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $0,%rdi
+movq $1,%rsi
+movq $2,%rcx
+movq %rcx,%rdx
+shrq $$1,%rcx
+jz 2f
+movabsq $$0x00ffffff00ffffff,%r8
+1:
+movq (%rsi),%rax
+andq %r8,%rax
+movq %rax,(%rdi)
+addq $$8,%rsi
+addq $$8,%rdi
+decq %rcx
+jnz 1b
+2:
+testq $$1,%rdx
+jz 3f
+movl (%rsi),%eax
+andl $$0x00ffffff,%eax
+movl %eax,(%rdi)
+3:"#
+        girdi("r",hedef) girdi("r",kaynak) girdi("r",n)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}")
+        bozulan("~{rdx}") bozulan("~{rax}") bozulan("~{r8}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
 çıplak işlev lfb_px(fb: tam64, adim: tam64, gen: tam32, yuk: tam32, x: tam32, y: tam32, renk: tam64) {
     eğer x < 0 veya y < 0 veya x >= gen veya y >= yuk { ver; }
     değişken p: *dtam32 = (fb + (y olarak tam64) * adim + (x olarak tam64) * 4) olarak *dtam32;

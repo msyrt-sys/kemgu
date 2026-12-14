@@ -17,16 +17,17 @@ from surec_imaj import dosyali_fat
 
 
 @contextmanager
-def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=()):
+def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, ag=('-nic', 'none')):
     w.mkdir()
-    esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
-    dosyali_fat(esp, {})
-    dosyali_fat(veri, dosyalar or {})
-    gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), *bolumler])
+    if disk is None:
+        esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
+        dosyali_fat(esp, {})
+        dosyali_fat(veri, dosyalar or {})
+        gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), *bolumler])
     soket = w/'qmp'
     seri = w/'seri'
     argv = komut(['-display', 'none', '-kernel', str(imaj), '-monitor', 'none',
-                  '-qmp', f'unix:{soket},server=on,wait=off', '-nic', 'none',
+                  '-qmp', f'unix:{soket},server=on,wait=off', *ag,
                   '-global', 'virtio-mmio.force-legacy=false',
                   '-drive', f'file={disk},format=raw,if=none,id=d0',
                   '-device', 'virtio-blk-device,drive=d0', '-serial', 'stdio',

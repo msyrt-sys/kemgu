@@ -36,7 +36,7 @@ def yazi(satir, x, y, metin, son=None):
 
 
 def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False, duvar=False,
-         resim=None, basliklar=None):
+         resim=None, basliklar=None, golge=False):
     if resim:
         satirlar = [b''.join(r[len(r) * x // gen] for x in range(gen)) for r in resim]
         alan = bytearray(b''.join(satirlar[len(resim) * y // yuk] for y in range(yuk)))
@@ -48,6 +48,18 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
     def satir(x, y, adet, renk):
         bas = 3 * (y * gen + x)
         alan[bas:bas + 3 * adet] = renk * adet
+
+    if golge:
+        # Birleşen gölgeler zemini bir kez yarı parlaklığa indirir.
+        zemin = bytes(alan)
+        yari = bytes(n // 2 for n in range(256))
+        for _, x, y, *boyut in pencereler:
+            en, boy = boyut or (272, 160)
+            for r in range(y + 6, min(yuk, y + boy + 6)):
+                bas = (r * gen + x + 6) * 3
+                son = (r * gen + min(gen, x + en + 6)) * 3
+                if bas < son:
+                    alan[bas:son] = zemin[bas:son].translate(yari)
 
     if duvar:
         for y, ad, govde, cizgi in ((24, 'Terminal', IC, ODAK), (96, 'Merhaba', YAZI_ON, bytes.fromhex('69859e'))):

@@ -158,7 +158,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | --- | --- |
 | `klavye` | `tr-q` (varsayılan) veya `us` |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
-| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800` |
+| `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
 | `gecit` | Sabit ağda IPv4 ağ geçidi, yoksa `0.0.0.0` |
@@ -1773,13 +1773,20 @@ KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık uygulamalar,
 saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
 komutlar grafik oturumdan bağımsız çalışır.
 
+Kurulu x86 masaüstü kapanırken açık pencerelerin türünü, konumunu,
+boyutunu ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
+Masaüstü yeniden açıldığında pencereler geri gelir. Eksik ya da bozuk
+kayıtta varsayılan terminal açılır. `dalga43-oturum` kapısı pencereyi
+taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
+
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
 | Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
-| Dosyalar'da F2, F5, F6, Delete | Görünümü değiştirir, kopyalar, taşır veya silme onayı ister | `dalga42-dosyalar` |
+| Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
+| Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
@@ -1789,6 +1796,31 @@ komutlar grafik oturumdan bağımsız çalışır.
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
 | PrintScreen | `/ev/ekran_NNN.png` yoluna kaydeder | `dalga42-ekran-goruntusu` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
+
+#### Grafik Ayarlar
+
+KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla
+seçip Enter'a basın. Bir alanı düzenlerken Enter değeri uygular ve Esc
+düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı değiştirir.
+
+- **Tema** satırı açık, koyu ve yüksek karşıtlık arasında geçiş yapar.
+- **Duvar** alanına PNG veya JPEG dosyasının mutlak yolunu yazın. `-` düz
+  zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
+- **Klavye** satırı Türkçe Q ve US düzenleri arasında geçiş yapar.
+- **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
+- **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
+  boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.
+  **Ağ** satırına tıklayarak DHCP'ye dönün.
+- **Ekran** satırına tıklayarak veya Enter'a basarak firmware'in
+  bildirdiği `1024x768`, `1280x800` ve `1920x1080` kipleri arasında
+  geçin. Desteklenen kipler pencerenin alt satırında görünür. QEMU BGA
+  aygıtı geçişi açık oturumda uygular. Firmware kayıtlı kipi sonraki
+  açılışta GOP üzerinden seçer. `dalga43-gop` üç kipi ve yeniden açılışı
+  sınar.
+
+Kurulu x86 sisteminde görünüm `/ayarlar/erisim` içinde, klavye, saat ve ağ
+ayarları `/ayarlar/sistem.cfg` içinde saklanır. `dalga43-ayarlar` kapısı
+değişiklikleri uygulama açıkken ve konuk yeniden açıldıktan sonra doğrular.
 
 #### Pencereli masaüstü
 
@@ -1875,15 +1907,135 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
-#### Hesap makinesi ve Sistem izleyici
+#### Klavye kısayolları
+
+x86_64 masaüstünde Alt+F2 düzenleyiciyi açar. Oklarla Terminal, Dosyalar
+veya Ayarlar'ı seçin. Enter'a basıp yeni Ctrl veya Alt birleşimini girin.
+Geri tuşu seçili kısayolu varsayılana döndürür. Esc düzenlemeyi iptal eder
+veya paneli kapatır. Yinelenen ve masaüstüne ayrılmış birleşimler reddedilir.
+Varsayılanlar sırasıyla Alt+T, Alt+D ve Alt+A'dır. Kurulu imajda değişiklik
+`/ayarlar/kisayol` dosyasında saklanır.
+
+#### Masaüstü kilidi
+
+x86_64 masaüstünde Ctrl+Alt+L ekranı kilitler. Dalga 41 kullanıcı
+ayarında o hesap için kayıtlı parolayı yazıp Enter'a basın.
+Parola yıldızlarla görünür. Beş yanlış denemeden sonra yeniden
+denemek için 30 saniye bekleyin. Doğrulama tamamlanınca açık
+uygulamalar ve terminal içeriği geri gelir.
+
+#### Hesap makinesi ve Görev yöneticisi
 
 KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp
 Enter'a basın. Dört temel işlem ile parantez kullanılabilir.
-Sistem izleyici güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
-süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir.
+Görev yöneticisi güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
+süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir. Alttaki
+grafikler son 60 saniyeyi soldan sağa çizer. Bir süreç seçin ve Delete'e
+basın. Enter sonlandırmayı onaylar, Esc isteği iptal eder. Oturumun
+masaüstü süreci bu listeden sonlandırılamaz.
+
+#### Metin tarayıcı
+
+Kurulu masaüstünde KEMGU menüsünden Metin tarayıcıyı açın. Ctrl+L
+adres çubuğunu seçer. HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
+satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
+Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
+kaydırır. Tarayıcı 64 KiB'a kadar belge gösterir. Doğrulanamayan
+sertifikanın sayfası yerine sarı bir uyarı çıkar.
+
+#### Resim galerisi
+
+KEMGU menüsünden Resim galerisi'ni açın. Galeri, `/ev` dizinindeki
+PNG ve JPEG dosyalarını küçük resimlerle gösterir. Sağ ve sol oklarla
+geçiş yapın veya küçük resme tıklayın. + ve - önizlemeyi ortasından
+yakınlaştırır ve uzaklaştırır. Ctrl+L ile bir dizin yolu girin.
+Bozuk dosya seçildiğinde hata satırı görünür.
+
+#### Dosya arama
+
+KEMGU menüsünden Dosya arama'yı açın. Bir dosya adı parçası yazıp
+Enter'a basın. Ad araması Türkçe büyük ve küçük harfleri eşler. F2
+içerik aramasına geçer ve dosyadaki yazımı aynen arar. Ctrl+F yeni
+sorgu girer, Ctrl+L arama dizinini değiştirir. Kurulu sistemde başlangıç
+dizini `/ev` olur. Sonuca tıklayın veya oklarla seçip Enter'a basın.
+Arama alt dizinleri tarar. Sonuç, dosya boyutu veya tarama sınırına
+varırsa durum satırında belirtilir.
+
+#### ARM64 RAMFB masaüstü
+
+RAMFB üzerinde Ayarlar'ı açmak için aşağıdaki komutu kullanın. Virtio
+tablet ile satıra tıklayın veya virtio klavyede ok ve Enter tuşlarını kullanın.
+
+<!-- dalga43-kapi: tests/qemu/dalga43_arm.py -->
+```text
+baslat masaustu ayarlar
+```
+
+F1 Ayarlar'ı, F2 Dosyalar'ı açar. Ctrl+N bir terminal alanı açar ve
+Ctrl+L odaktaki terminalin dizinini değiştirir. Ayarlar ve Dosyalar
+görev çubuğundaki düğmelerden de açılır.
+
+Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/US klavyeyi, saat
+dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
+1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
+alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
+ayarları `/ayarlar` altında saklanır.
+
+Dosyalar `/ev` dizininde açılır. Enter dizine girer, Geri tuşu üst dizine
+döner. Delete ve Enter seçilen öğeyi çöpe taşır. F7 çöp kutusunu
+gösterir, F8 geri alır, F9 ve Enter çöpü boşaltır. Esc çıkarken
+oturum kaydedilir. Sonraki `baslat masaustu oturum` komutunda açık
+uygulamaların yerleşimi ve terminal dizinleri geri gelir.
+
+#### Masaüstünde ilk ayarlar
+
+1. Alt+F1 ile KEMGU menüsünü açın ve Ayarlar'ı seçin. Tema satırına
+   tıklayın. Yazıyı büyütmek için F2'yi kullanın.
+2. Duvar satırında `/ev/duvar.png` gibi bir resim yolu girin ve
+   Enter'a basın. Düz zemin için `-` yazın.
+3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
+   Klavye satırı Türkçe Q ile US arasında geçiş yapar.
+4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
+   değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
+5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
+   Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
+
+Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
+
+#### Pencere gölgesi ve açılış animasyonu
+
+x86_64 masaüstünde Ayarlar'a girip F4'e basın. Pencere gölgesi açılır
+ve yeni açılan pencerenin üst kenarı kısa süre vurgulanır. F4 aynı
+ayarları kapatır. Kurulu imaj seçiminizi saklar.
+
+#### Masaüstünde oturum ve çöp kutusu
+
+1. Terminalde `cd /ev/ikinci` ile örnek dizine geçin. Dosyalar'ı açıp
+   başlığından taşıyın. KEMGU menüsünden Kapat'ı seçip masaüstünü
+   yeniden açın. Dosyalar'ın konumunu ve terminalde `pwd` çıktısını
+   kontrol edin.
+2. Dosyalar'da geçici bir dosyayı seçip Delete'e ve ardından E'ye basın.
+   F7 ile çöp kutusunu açıp dosyayı seçin ve F8 ile geri alın.
+3. Başka bir geçici dosyayı çöpe taşıyın. F7, ardından F9 ve E ile
+   çöpü boşaltın. Onay sırasında Esc işlemi iptal eder.
+
+Çöp kutusu `/ev/.cop` altında saklanır.
+
+#### Masaüstünde uygulama alıştırmaları
+
+- Metin tarayıcıda Ctrl+L ile HTTPS adresini girin ve bir bağlantıya
+  tıklayın. Geri'yi tıklayıp Alt+Sağ ile ileri gidin. Test imajında
+  örnek adres `https://dalga39.test/yon` olur.
+- Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
+  ile yakınlaştırın ve sağ okla sonraki resmi açın.
+- Görev yöneticisinde bir deneme sürecini seçin. Delete ve Esc ile
+  isteği iptal edin. Delete ve Enter ile sonlandırın. Son 60 saniyenin
+  CPU ve bellek değerleri grafikte kalır.
+- Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
+  içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
 
 #### Ekran görüntüsü
 
@@ -1903,6 +2055,9 @@ bugünü işaretler. Saate tekrar tıklayarak takvimi kapatın.
 Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
+Alt+F3, bu oturumdaki son 16 bildirimi en yeniden başlayarak gösterir.
+Birden çok sayfa varsa yukarı ve aşağı oklarla kaydırın. Esc veya
+Alt+F3 paneli kapatır.
 
 #### Erişilebilirlik
 
@@ -1920,8 +2075,11 @@ F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
 Görüntüleyici'de açılır.
 
 Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
-Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
-E siler, H ve Esc işlemi iptal eder.
+Hedef yolu yazıp Enter'la onaylayın. Kurulu sistemde Delete ve E,
+seçili dosya veya dizini `/ev/.cop` altına taşır. H ve Esc onayı
+iptal eder. F7 çöp kutusunu açar veya dosya listesine döner. Çöpte
+seçili öğeyi F8 ile eski konumuna alın. F9 ve ardından E çöpü boşaltır.
+Disk dolduğunda taşıma durur ve kaynak konumunda kalır.
 Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
 sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
 değişiklik varsa önce kaydetmeniz istenir.
@@ -2856,8 +3014,8 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Sistem izleyici menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |

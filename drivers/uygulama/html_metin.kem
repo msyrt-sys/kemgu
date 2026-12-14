@@ -79,3 +79,82 @@ genel işlev html_duz_yazi(girdi: Dizi<dtam8>, html: mantıksal) -> Dizi<tam32> 
     }
     ver r;
 }
+
+genel yapı HtmlBag {
+    genel hedef: metin;
+    genel metinler: Dizi<tam32>;
+}
+
+işlev html_bosluk(c: dtam8) -> mantıksal {
+    ver c==32 veya c==9 veya c==10 veya c==13;
+}
+işlev html_kucuk(c: dtam8) -> dtam8 {
+    eğer c>=65 ve c<=90 { ver c+32; }
+    ver c;
+}
+işlev html_adres_metni(b: Dizi<dtam8>,bas: tam32,son: tam32) -> metin {
+    eğer bas==son { ver ""; }
+    eğer bas+1==son { ver kod_metin(b[bas] olarak tam32); }
+    değişken orta: tam32=bas+(son-bas)/2;
+    ver metin_birlestir(html_adres_metni(b,bas,orta),html_adres_metni(b,orta,son));
+}
+işlev html_oznitelik(b: Dizi<dtam8>,i: tam32,son: tam32) -> metin {
+    iken i<son {
+        iken i<son ve html_bosluk(b[i]) { i=i+1; }
+        değişken bas: tam32=i;
+        iken i<son ve b[i]!=61 ve değil html_bosluk(b[i]) { i=i+1; }
+        değişken href: mantıksal=i-bas==4 ve html_kucuk(b[bas])==104 ve
+            html_kucuk(b[bas+1])==114 ve html_kucuk(b[bas+2])==101 ve html_kucuk(b[bas+3])==102;
+        iken i<son ve html_bosluk(b[i]) { i=i+1; }
+        eğer i<son ve b[i]==61 {
+            i=i+1;
+            iken i<son ve html_bosluk(b[i]) { i=i+1; }
+            değişken q: dtam8=0;
+            eğer i<son ve (b[i]==34 veya b[i]==39) { q=b[i]; i=i+1; }
+            bas=i;
+            iken i<son ve ((q==0 ve değil html_bosluk(b[i])) veya (q!=0 ve b[i]!=q)) { i=i+1; }
+            eğer href ve i-bas<=1024 {
+                değişken adres: Dizi<dtam8> = dizi_olustur(i-bas);
+                iken bas<i {
+                    eğer b[bas]<=32 veya b[bas]>=127 { ver ""; }
+                    eğer bas+5<=i ve imza_esit(b,bas,"&amp;") {
+                        dizi_ekle(adres,38 olarak dtam8); bas=bas+5;
+                    } değilse { dizi_ekle(adres,b[bas]); bas=bas+1; }
+                }
+                ver html_adres_metni(adres,0,dizi_boyut(adres));
+            }
+            eğer q!=0 ve i<son { i=i+1; }
+        }
+    }
+    ver "";
+}
+genel işlev html_baglantilar(b: Dizi<dtam8>) -> Dizi<HtmlBag> {
+    değişken baglar: Dizi<HtmlBag> = [];
+    değişken n: tam32=dizi_boyut(b);
+    değişken i: tam32=0;
+    iken i<n ve dizi_boyut(baglar)<32 {
+        değişken son: tam32=i;
+        eğer b[i]==60 { son=html_etiket_sonu(b,i,n); }
+        eğer son<=i { i=i+1; }
+        değilse {
+            eğer i+3<son ve html_kucuk(b[i+1])==97 ve html_bosluk(b[i+2]) ve b[son-1]==62 {
+                değişken hedef: metin=html_oznitelik(b,i+2,son-1);
+                eğer metin_uzunluk(hedef)>0 {
+                    değişken bit: tam32=son;
+                    iken bit+3<n ve bit-son<512 ve
+                        değil (b[bit]==60 ve b[bit+1]==47 ve html_kucuk(b[bit+2])==97 ve
+                            (b[bit+3]==62 veya html_bosluk(b[bit+3]))) { bit=bit+1; }
+                    eğer bit+3<n ve bit-son<512 {
+                        değişken ad: Dizi<dtam8> = dizi_olustur(bit-son);
+                        değişken j: tam32=son;
+                        iken j<bit { dizi_ekle(ad,b[j]); j=j+1; }
+                        dizi_ekle(baglar,HtmlBag{hedef:hedef,metinler:html_duz_yazi(ad,doğru)});
+                        son=bit+4;
+                    }
+                }
+            }
+            i=son;
+        }
+    }
+    ver baglar;
+}

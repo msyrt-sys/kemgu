@@ -194,7 +194,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
             } }
         }
         eşleş bm_pci_bul(3,0,0) { hata(e) => { } tamam(bdf) => {
-            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800"); }
+            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080"); }
         } }
         ver tamam(doğru);
     }
@@ -203,6 +203,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
     değilse eğer bm_esit(kip,"800x600") { gen=800; yuk=600; }
     değilse eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
     değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
+    değilse eğer bm_esit(kip,"1920x1080") { gen=1920; yuk=1080; }
     değilse { ver hata("ekran kipi desteklenmiyor"); }
     eğer ke.e.gen==gen ve ke.e.yuk==yuk { ver tamam(doğru); }
     eşleş konsol_yeni((gen-16)/ke.f.genislik,(yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
@@ -1477,7 +1478,8 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
     } }
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
         eğer dizi_boyut(adlar) == 0 { ver hata("ELF dosya adi"); }
-        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum; p.yol=girdi; p.cwd=d.cwd;
+        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum;
+        p.yol=metin_kes(girdi,0,metin_uzunluk(girdi)); p.cwd=d.cwd;
         ver tamam(doğru);
     } } } } } }
 }
@@ -1510,6 +1512,60 @@ sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;
         p.sicak=doğru;
     }
 }
+
+yapı KsElfOkuma { aygit: tam64; hedef: tam64; parca: KsElfParca; ileti: metin; }
+
+// Ham okuma dizisi süreç çerçevelerine kopyalanınca ömrü biter.
+işlev ks_elf_ham_aktar(is: tam64) {
+    güvensiz {
+        değişken p: *KsElfOkuma=is olarak *KsElfOkuma;
+        değişken a: *BlokDonanim=(*p).aygit olarak *BlokDonanim;
+        değişken aygit: BlokDonanim=*a;
+        değişken q: KsElfParca=(*p).parca;
+        eşleş bd_ham_oku(&değişken aygit,q.lba,q.sektor) {
+            hata(e) => { (*p).ileti=e; }
+            tamam(b) => {
+                eğer değil ks_parca_kopyala(b,q.bas,q.boy,(*p).hedef) { (*p).ileti="ELF kisa okuma"; }
+            }
+        }
+        *a=aygit;
+    }
+}
+
+çıplak işlev ks_elf_ham_cagir(bolge: *tam8,is: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_elf_ham_aktar
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc)
+        girdi("r",bolge) girdi("r",is)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
+işlev ks_elf_ham_parca(a: &değişken BlokDonanim, q: KsElfParca, hedef: tam64) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken b: *tam8=kdl_bolge_olustur();
+        eğer (b olarak tam64)==0 { ver hata("surec icin RAM yetmedi"); }
+        değişken is: KsElfOkuma=KsElfOkuma {aygit:a olarak *BlokDonanim olarak tam64,hedef:hedef,parca:q,ileti:""};
+        ks_elf_ham_cagir(b,(&is) olarak *KsElfOkuma olarak tam64);
+        değişken e: metin="";
+        eğer metin_uzunluk(is.ileti)>0 { e=metin_kes(is.ileti,0,metin_uzunluk(is.ileti)); }
+        kdl_bolge_serbest(b);
+        eğer metin_uzunluk(e)>0 { ver hata(e); }
+        ver tamam(doğru);
+    }
+}
+
 işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<mantıksal,metin> {
     değişken yer: KxsYer = kxs_yer(p.plan.giris);
     değişken fizik: tam64 = kxm_o64(kxs_baglam(y)+KXS_CR3_OFS)+(yer.tablo olarak tam64)*4096;
@@ -1532,9 +1588,9 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
                 bas=0; kalan=kalan-n; hedef=hedef+(n olarak tam64); i=i+1;
             }
         } değilse {
-            eşleş bd_ham_oku(&değişken a,q.lba,q.sektor) {
+            eşleş ks_elf_ham_parca(&değişken a,q,hedef) {
                 hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
-                tamam(b) => { eğer değil ks_parca_kopyala(b,q.bas,q.boy,hedef) { ver hata("ELF kisa okuma"); } }
+                tamam(v) => { }
             }
         }
         eğer q.kacis>=0 {
@@ -1855,15 +1911,21 @@ işlev ks_sinyal_komut(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantı
     değişken kod: tam64=KSV_KULLANICI1;
     eğer bm_esit(secenek,"-SONLANDIR") { kod=KSV_SONLANDIR; }
     değilse eğer değil bm_esit(secenek,"-KULLANICI1") { ver hata("oldur sinyal <pid>"); }
+    eğer ks_sinyal_ilet(p,y,kod)<0 { ver hata("surec dosya esitleme hatasi"); }
+    ver tamam(doğru);
+}
+işlev ks_sinyal_ilet(p: &değişken KsKabukSureci,y: tam64,kod: tam64) -> tam64 {
+    değişken i: tam32=y olarak tam32;
     değişken b: KsvBaglam=dizi_al(p.baglamlar,i);
+    değişken r: tam64=0;
     eğer dizi_al(b.sinyal.isleyiciler,kod olarak tam32)==0 {
-        eğer ks_sinyalle_sonlandir(y,&değişken b,kod)<0 { ver hata("surec dosya esitleme hatasi"); }
+        r=ks_sinyalle_sonlandir(y,&değişken b,kod);
     } değilse {
         b.sinyal.bekleyen=b.sinyal.bekleyen|(1<<kod);
-        eğer cok { kzs_sinyal_iste(y); }
+        güvensiz { eğer smp_cevrimici>1 { kzs_sinyal_iste(y); } }
     }
     dizi_yaz(p.baglamlar,i,b);
-    ver tamam(doğru);
+    ver r;
 }
 işlev ks_arka_bitti(p: &değişken KsKabukSureci,y: tam64) {
     değişken i: tam32 = y olarak tam32;
@@ -9430,6 +9492,14 @@ işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     }
 }
 
+işlev kd_ayar_kaydet(d: &değişken KabukDisk,a: SistemAyarlari) -> sonuç<mantıksal,metin> {
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
+    eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{ver kd_kayit_yaz(d,y,b);}
+    }
+}
+
 yapı KsOturumKaydi {etkin: tam32; panel: mantıksal; dizinler: Dizi<metin>;}
 
 işlev ks_oturum_etkin(d: &değişken KabukDisk) -> mantıksal {
@@ -9533,7 +9603,7 @@ işlev ks_oturum_geri(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,ke: &
     ver [];
 }
 
-işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişken EkranFare,tr: &değişken KlavyeDurumu) {
+işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
     tr.us=a.us;
     güvensiz {
         kd_saat_dakika=a.saat_dakika;
@@ -9551,6 +9621,10 @@ işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişk
             eşleş ag_komut("dhcp") { hata(e)=>{bm_yaz(metin_birlestir("UYARI DHCP ayari: ",e));} tamam(v)=>{} }
         }
     }
+}
+
+işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişken EkranFare,tr: &değişken KlavyeDurumu) {
+    kd_ayar_sistem_uygula(a,tr);
     değişken kip: metin=a.kip;
     eğer metin_uzunluk(kip)==0 ve ke.var ve uefi_mi() {
         eşleş uefi_bilgi() { hata(e)=>{} tamam(b)=>{
@@ -9592,13 +9666,10 @@ işlev kd_ayar_komut(d: &değişken KabukDisk,arg: metin,ke: &değişken KabukEk
     eşleş kb_betik_sozcukler(degerler) { hata(e)=>{ver hata(e);} tamam(xs)=>{
         eşleş ayar_degistir(a,xs) { hata(e)=>{ver hata(e);} tamam(v)=>{
             değişken satirlar: Dizi<metin> = ayar_satirlar(v);
-            eşleş kd_satir_baytlari(satirlar,1024,"ayar dosyasi boyut siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
-                değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
-                eşleş kd_kayit_yaz(d,y,b) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
-                kd_ayar_uygula(v,ke,im,tr);
-                ekran_cift_yaz("AYARLAR TAMAM");
-                ver tamam(satirlar);
-            } }
+            eşleş kd_ayar_kaydet(d,v) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+            kd_ayar_uygula(v,ke,im,tr);
+            ekran_cift_yaz("AYARLAR TAMAM");
+            ver tamam(satirlar);
         } }
     } }
 }

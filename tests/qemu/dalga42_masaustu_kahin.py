@@ -186,7 +186,7 @@ def pencere_islemleri(c, ornek=None):
     print('DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma')
 
 
-def cizim_kos(c, ornek=None):
+def cizim_kos(c, ornek=None, *, profil=None, golge=False):
     from dalga33_pencere_kahin import fare_olayi
 
     def gecersiz(cikti):
@@ -199,22 +199,26 @@ def cizim_kos(c, ornek=None):
     pencereler = [(i, 64 + (i - 1) * 16, 64 + (i - 1) * 8) for i in range(1, 9)]
     pencereler[1] = (2, 192, 128)
     ts = {i: ['> '] for i in range(1, 9)}
-    ekran(c, pencereler, 8, (0, 0), ts, 'tam ekran sekiz terminal', gen=gen, yuk=yuk)
+    ilk = kare(pencereler, 8, (0, 0), ts, gen=gen, yuk=yuk, denetimler=True, golge=golge)
+    ekran_bekle(c, ilk, 'tam ekran sekiz terminal', gen, yuk)
     git(c, 220, 135)
     dugme_bekle(c, True)
     sureler, alanlar = [], []
     for i in range(1, 13):
         x = 220 + 12 * i
         pencereler[-1] = (8, 176 + 12 * i, 120)
-        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True)
+        beklenen = kare(pencereler, 8, (x, 135), ts, gen=gen, yuk=yuk, denetimler=True, golge=golge)
         once = c.sayi('ksv_sunulan_piksel')
         bas = perf_counter()
         fare_olayi(c, 'rel', axis='x', value=12)
         yol = ekran_bekle(c, beklenen, f'sürükleme karesi {i}', gen, yuk)
         sureler.append((perf_counter() - bas) * 1000)
         alan = c.sayi('ksv_sunulan_piksel') - once
-        assert alan == (272 + 12) * 160, ('eski ve yeni alan birleşimi', i, alan)
+        ek = 6 if golge else 0
+        assert alan == (272 + 12 + ek) * (160 + ek), ('eski ve yeni alan birleşimi', i, alan)
         alanlar.append(alan)
+        if profil is not None:
+            profil(c, i)
     dugme_bekle(c, False)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
@@ -222,6 +226,7 @@ def cizim_kos(c, ornek=None):
     print(f'DALGA42 CIZIM OK {len(sureler)} kare, '
           f'medyan={median(sureler):.1f} ms, en_uzun={max(sureler):.1f} ms, '
           f'kare_basina={set(alanlar).pop()} piksel')
+    return sureler
 
 
 def acilis_kos(c, ornek=None):
@@ -847,7 +852,7 @@ def bildirim_goster(c, metin, ornek=None):
     uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
 
 
-def bildirim_kos(w, derleyici, masaustu, ornek):
+def bildirim_kos(w, derleyici, masaustu, ornek, *, gecmis=False):
     from contextlib import ExitStack
     import shutil
     import sys
@@ -870,6 +875,12 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                   seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
             c = SurecConsole(w, q, p, dosya)
             uygulama_hucre(c, 72, 92, '> ')
+            if gecmis:
+                tus_vur(c, 'f3', 'alt')
+                uygulama_hucre(c, 32, 32, 'Bildirim geçmişi', arka=0x384c65)
+                uygulama_hucre(c, 32, 48, 'Henüz bildirim yok', arka=0x384c65)
+                tus_vur(c, 'esc')
+                uygulama_hucre(c, 72, 92, '> ')
             with socket.socket(socket.AF_UNIX) as seri:
                 seri.connect(str(w / 'dalga12-uart.sock'))
                 seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
@@ -879,7 +890,7 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                 uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
                 c.input('indir https://dalga39.test/duz /ram/indir.txt')
-                bildirim_goster(c, 'İndirme tamamlandı', ornek)
+                bildirim_goster(c, 'İndirme tamamlandı', None if gecmis else ornek)
                 assert [s[0] for s in web.satirlar] == ['/duz'], web.satirlar
                 assert DUZ in seri_komut(c, seri,'cat /ram/indir.txt', DUZ)
 
@@ -890,10 +901,20 @@ def bildirim_kos(w, derleyici, masaustu, ornek):
                 bildirim_goster(c, 'USB takıldı')
                 q.call('device_del', {'id': 'bildirim-usb'})
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
+                if gecmis:
+                    tus_vur(c, 'f3', 'alt')
+                    uygulama_hucre(c, 32, 48, 'USB takıldı', arka=0x384c65)
+                    _, yol = uygulama_hucre(c, 32, 64, 'İndirme tamamlandı', arka=0x384c65)
+                    uygulama_hucre(c, 32, 80, ' '*40, arka=0x384c65)
+                    if ornek:
+                        ornek.write_bytes(yol.read_bytes())
+                    tus_vur(c, 'esc')
+                    uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
-    print('DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
+    print('DALGA43 BİLDİRİM GEÇMİŞİ OK boş liste, gerçek bildirim sırası ve kapatma' if gecmis else
+          'DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı')
 
 
 def erisim_kos(c, ornek=None):
@@ -1043,6 +1064,7 @@ def main():
     p.add_argument('derleyici')
     p.add_argument('--ornek', type=Path)
     p.add_argument('--kaynak', default='test/kullanici/masaustu.kem')
+    p.add_argument('--profil', choices=('acik', 'kapali'))
     senaryolar = {'odak': odak_kos, 'islemler': pencere_islemleri, 'cizim': cizim_kos,
                   'acilis': acilis_kos, 'cubuk': cubuk_kos, 'menu': menu_kos, 'dosyalar': dosyalar_kos, 'belgeler': belgeler_kos}
     senaryolar['pano'] = pano_kos
@@ -1051,14 +1073,24 @@ def main():
     senaryolar['uygulamalar'] = programlar_kos
     senaryolar['takvim'] = takvim_kos
     senaryolar['dose'] = dose_kos
-    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim'), default='odak')
+    p.add_argument('--senaryo', choices=(*senaryolar, 'duvar', 'bildirim', 'bildirim-gecmisi'), default='odak')
     a = p.parse_args()
+    if a.profil and a.senaryo != 'cizim':
+        p.error('Kare profili yalnız cizim senaryosunda okunur')
     w = a.calisma.resolve()
     elf = w / 'masaustu.elf'
-    derle(a.derleyici, a.kaynak, elf)
+    kaynak = a.kaynak
+    if a.profil == 'acik':
+        from dalga43_profil import olcum_kaynagi
+        kaynak = olcum_kaynagi(Path(kaynak), w)
+    derle(a.derleyici, kaynak, elf)
+    profil = None
+    if a.profil:
+        from dalga43_profil import kare_profili
+        profil = kare_profili(elf, a.profil == 'acik')
     masaustu = elf.read_bytes()
-    if a.senaryo == 'bildirim':
-        bildirim_kos(w, a.derleyici, masaustu, a.ornek)
+    if a.senaryo in ('bildirim', 'bildirim-gecmisi'):
+        bildirim_kos(w, a.derleyici, masaustu, a.ornek, gecmis=a.senaryo == 'bildirim-gecmisi')
         return
     if a.senaryo == 'duvar':
         for bicim, ham, resim in duvar_ornekleri():
@@ -1080,7 +1112,10 @@ def main():
     with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=coz, ag_aygitlari=ag,
               seri_baglanti=a.senaryo == 'acilis') as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        senaryolar[a.senaryo](c, a.ornek)
+        if profil is not None:
+            cizim_kos(c, a.ornek, profil=profil)
+        else:
+            senaryolar[a.senaryo](c, a.ornek)
         c.shutdown()
 
 

@@ -73,7 +73,7 @@ struct DiskGiris {
 typedef struct { U32 surum,gen,yuk,bicim,maskeler[4],satir; } KipBilgi;
 typedef struct { U32 azami,kip; KipBilgi *bilgi; U64 bilgi_boy,fb,fb_boy; } Kip;
 typedef struct Gop Gop;
-struct Gop { Durum (*sorgu)(Gop*,U32,U64*,KipBilgi**); void *ayarla,*blt; Kip *kip; };
+struct Gop { Durum (*sorgu)(Gop*,U32,U64*,KipBilgi**); Durum (*ayarla)(Gop*,U32); void *blt; Kip *kip; };
 /* Açılış sözleşmesi: little-endian 24 x u64, ofset = alan indeksi * 8. */
 typedef struct { U64 alan[24]; } Acilis;
 #define OFS(T,F,N) _Static_assert(offsetof(T,F)==(N),#T "." #F)
