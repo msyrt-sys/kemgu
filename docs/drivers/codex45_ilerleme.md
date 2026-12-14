@@ -159,3 +159,9 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `24c9b40c` üzerin
 - Simgeler fareyle taşınır ve 72 piksellik ızgaraya hizalanır. Dolu hücre taşımayı reddeder, Esc sürüklemeyi iptal eder. Kurulu sistem koordinatları `/ev/.masa_simgeleri` dosyasında saklar. [QEMU ekranı](dalga45_ekranlar/ek03_simge_dose.png)
 - C ve öz derleyicide QMP yeni simgenin gövde ve etiketini, eski alanın temizlenmesini, dolu hedefi, iptali, yeni konumdan çift tıklamayla açılışı ve yeniden başlatmayı doğruladı. FAT kaydı dört koordinatla birebir eşleşti. Ölçek, çözünürlük ve oturum gerileme kapıları iki derleyicide geçti.
 - Izgara hizalamasını atlayan mutasyon iki derleyicide ELF üretti ve beklenen simge sınırının (464, 240) pikselinde yakalandı. Günlükler `build/dalga45/ek03-*.log`.
+
+## Ek 4 — Yerel saate bağlı otomatik tema
+
+- x86 Ayarlar penceresinde F11 otomatik temayı açar veya kapatır. Yerel saat 07:00 dahil ve 19:00 hariç açık tema kullanılır. Diğer saatlerde koyu tema uygulanır. RTC okunamadığında veya özellik kapatıldığında elle seçili tema kullanılır. [QEMU ekranı](dalga45_ekranlar/ek04_otomatik_tema.png)
+- C ve öz derleyicide QMP, UTC+03:00 ayarıyla yerel 07:00'de açık uygulama ve görev çubuğu piksellerine canlı geçişi, 19:00'da koyu açılışı, F11 ile değişiklikleri ve yeniden açılışta elle seçili temanın korunmasını doğruladı. FAT incelemesi otomatik kip ayarını ve elle seçilen temanın ayrı kaydını doğruladı. Birim kapısı yinelenen ve geçersiz tema ayarlarını reddetti.
+- Sabah sınırını 08:00'e alan mutasyon iki derleyicide ELF üretti ve açık tema piksel kapısına takıldı. Dalga 43 ayarlar kapısı ve lint geçti. Günlükler `build/dalga45/ek04-*.log`.

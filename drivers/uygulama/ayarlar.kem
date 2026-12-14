@@ -8,6 +8,7 @@ genel yapı SistemAyarlari {
     genel tekrar_hizi: tam32;
     genel arayuz_olcegi: tam32;
     genel saat_dakika: tam32;
+    genel tema_otomatik: mantıksal;
     genel kip: metin;
     genel sabit_ip: mantıksal;
     genel ip: tam64;
@@ -18,7 +19,7 @@ genel yapı SistemAyarlari {
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
 }
 
 işlev ayar_esit(a: metin,b: metin) -> mantıksal {
@@ -89,6 +90,7 @@ işlev ayar_anahtar(s: metin) -> tam32 {
     eğer ayar_esit(s,"tekrar_gecikme") { ver 256; }
     eğer ayar_esit(s,"tekrar_hizi") { ver 512; }
     eğer ayar_esit(s,"arayuz_olcegi") { ver 1024; }
+    eğer ayar_esit(s,"tema") { ver 2048; }
     ver 0;
 }
 
@@ -130,6 +132,10 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
             değişken n: tam32=ayar_sayi(s,200);
             eğer n!=100 ve n!=150 ve n!=200 { ver hata("arayuz_olcegi 100, 150 veya 200 olmali"); }
             a.arayuz_olcegi=n;
+        }
+        2048=>{
+            eğer değil ayar_esit(s,"otomatik") ve değil ayar_esit(s,"elle") { ver hata("tema otomatik veya elle olmali"); }
+            a.tema_otomatik=ayar_esit(s,"otomatik");
         }
         _=>{ver hata("bilinmeyen ayar");}
     }
@@ -244,5 +250,6 @@ genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
     eğer a.arayuz_olcegi!=100 {
         dizi_ekle(xs,metin_birlestir("arayuz_olcegi=",tam_metin(a.arayuz_olcegi olarak tam64)));
     }
+    eğer a.tema_otomatik { dizi_ekle(xs,"tema=otomatik"); }
     ver xs;
 }

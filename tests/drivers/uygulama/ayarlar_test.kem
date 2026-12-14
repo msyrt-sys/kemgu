@@ -26,7 +26,8 @@ işlev main() -> tam32 {
     }
     değişken yinelenen: metin=metin_birlestir(metin_birlestir("klavye=us",kod_metin(10)),"klavye=tr-q");
     değişken hatalar: Dizi<metin> = [yinelenen, "saat_dilimi=-14:01", "ag=sabit", "adres=10.0.2.1/24", "dns=300.1.1.1", "ekran=123x456", "oturum=evet", "tekrar_hizi=0", "tekrar_hizi=15",
-        "tekrar_gecikme=101", "tekrar_gecikme=355", "tekrar_gecikme=2010", "arayuz_olcegi=125"];
+        "tekrar_gecikme=101", "tekrar_gecikme=355", "tekrar_gecikme=2010", "arayuz_olcegi=125", "tema=gece",
+        metin_birlestir(metin_birlestir("tema=otomatik",kod_metin(10)),"tema=elle")];
     için s: hatalar { eşleş ayar_coz(baytlar(s)) { hata(e)=>{} tamam(v)=>{ver 4;} } }
     eşleş ayar_coz(baytlar("# varsayilan")) {
         hata(e)=>{ver 5;}
@@ -62,6 +63,16 @@ işlev main() -> tam32 {
         hata(e)=>{ver 15;}
         tamam(a)=>{
             eğer a.arayuz_olcegi!=150 veya değil metin_esit(dizi_al(ayar_satirlar(a),6),"arayuz_olcegi=150") { ver 16; }
+        }
+    }
+    eşleş ayar_coz(baytlar("tema=otomatik")) {
+        hata(e)=>{ver 17;}
+        tamam(a)=>{
+            eğer değil a.tema_otomatik veya değil metin_esit(dizi_al(ayar_satirlar(a),6),"tema=otomatik") { ver 18; }
+            eşleş ayar_degistir(a,["tema=elle"]) {
+                hata(e)=>{ver 19;}
+                tamam(b)=>{eğer b.tema_otomatik veya dizi_boyut(ayar_satirlar(b))!=6 { ver 20; }}
+            }
         }
     }
     ver 0;

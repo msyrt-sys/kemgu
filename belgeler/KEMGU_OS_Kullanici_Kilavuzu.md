@@ -232,6 +232,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | `tekrar_hizi` | 5, 10, 20, 25 veya 50 Hz (varsayılan 20 Hz) |
 | `arayuz_olcegi` | 100 (varsayılan), 150 veya 200 |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
+| `tema` | x86 masaüstünde `otomatik` saati izler. Varsayılan `elle` seçili temayı kullanır. |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
@@ -1885,6 +1886,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
+| Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
 | Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
 | Başlığı kenara veya köşeye sürükleme | Bırakınca yarıya veya çeyreğe döşer. Başlığı içeri çekince pencere önceki boyutuna döner. | `dalga45-doseme` |
 | Masaüstü simgesini sürükleme | Simgeyi bırakırken boş ızgara hücresine hizalar. Esc sürüklemeyi iptal eder. | `dalga45-simge-dose` |

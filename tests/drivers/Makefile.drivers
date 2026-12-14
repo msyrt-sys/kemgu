@@ -2180,3 +2180,12 @@ _dalga45-simge-dose: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh simge-dose
 
 test-drivers: dalga45-simge-dose
+
+.PHONY: dalga45-otomatik-tema _dalga45-otomatik-tema
+dalga45-otomatik-tema:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-otomatik-tema
+_dalga45-otomatik-tema: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@bash tests/drivers/ekran/dalga43_masaustu.sh otomatik-tema
+
+test-drivers: dalga45-otomatik-tema

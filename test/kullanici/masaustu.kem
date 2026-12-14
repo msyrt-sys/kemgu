@@ -2464,6 +2464,8 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         3=>{tema="Açık tema F3";}
         _=>{}
     }
+    eğer a.sistem.tema_otomatik { tema="Otomatik tema F11"; }
+    değilse { tema=metin_birlestir(tema,"  Oto F11"); }
     masa_ayar_satir(t,&a,1,tema);
     değişken duvar: metin="Duvar: Varsayılan";
     eğer kag_esit(a.duvar,"-") { duvar="Duvar: Düz"; }
@@ -2641,7 +2643,11 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         masa_ayar_gorunum(a,yeni,is);
     }
     değilse eğer kod==68 { masa_ayar_sec(a,15,is); }
-    değilse eğer kod==328 veya kod==336 veya kod==15 {
+    değilse eğer kod==87 {
+        değişken tema: metin="tema=otomatik";
+        eğer a.sistem.tema_otomatik { tema="tema=elle"; }
+        masa_ayar_sistem(a,[tema],is);
+    } değilse eğer kod==328 veya kod==336 veya kod==15 {
         değişken n: tam32=7;
         eğer a.kipler>0 { n=8; }
         eğer kod==328 {
@@ -2652,12 +2658,27 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
     değilse { ver yanlış; }
     ver doğru;
 }
-işlev masa_erisim_uygula(a: MasaErisim,m: &değişken PencereMasa,baglam: tam64,ts: Dizi<MasaTerminal>) {
-    m.tema=a.tema; m.golge=a.etkiler;
+işlev masa_tema_uygula(a: &MasaErisim,m: &değişken PencereMasa,baglam: tam64,an: tam64) -> mantıksal {
+    değişken tema: tam32=a.tema;
+    eğer a.sistem.tema_otomatik ve an>=0 {
+        tema=2;
+        eğer an>=70000 ve an<190000 { tema=3; }
+    }
+    eğer m.tema==tema { ver yanlış; }
+    m.tema=tema;
+    güvensiz {
+        değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
+        (*p).tema=tema;
+    }
+    ver doğru;
+}
+işlev masa_erisim_uygula(a: MasaErisim,m: &değişken PencereMasa,baglam: tam64,ts: Dizi<MasaTerminal>,an: tam64) {
+    masa_tema_uygula(&a,m,baglam,an);
+    m.golge=a.etkiler;
     eğer değil a.etkiler { m.giris=0; }
     güvensiz {
         değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
-        (*p).tema=a.tema; (*p).yumusak=a.yumusak;
+        (*p).yumusak=a.yumusak;
     }
     değişken i: tam32=0;
     iken i<dizi_boyut(ts) {
@@ -5146,7 +5167,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken duvar: MasaDuvarOkuma=masa_duvar_yukle(erisim.duvar,is);
         m.duvar_resmi=duvar.resim; erisim.duvar_bolge=duvar.bolge;
         masa_simgeler(baglam,&m,is,erisim.kurulu);
-        masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar);
+        değişken an: tam64=-1;
+        eğer erisim.sistem.tema_otomatik { an=masa_saat(is,erisim.sistem.saat_dakika olarak tam64); }
+        masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,an);
         eğer erisim.kurulu {
             masa_kayit=kag_ayir(MASA_OTURUM_BOY);
             eşleş masa_oturum_oku(masa_kayit) {
@@ -5394,7 +5417,15 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
             değişken yeni_olcum: MasaOlcum=masa_olcum(is);
             değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
-            eğer durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
+            değişken tema_degisti: mantıksal=yanlış;
+            eğer oturum ve erisim.sistem.tema_otomatik {
+                tema_degisti=masa_tema_uygula(&erisim,&değişken m,baglam,yeni);
+                eğer tema_degisti {
+                    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                }
+            }
+            eğer tema_degisti veya durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
                 durum=yeni_durum; saat=yeni;
                 olcum=yeni_olcum;
                 eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
@@ -5857,13 +5888,14 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
                     eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya (sy>=11 ve sy<=15)) ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
+                        değişken once_tema: tam32=m.tema;
                         erisim.sec=sy;
                         masa_ayar_sec(&değişken erisim,sy,is);
-                        masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar);
+                        olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika);
+                        masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                         t=dizi_al(oturumlar,no);
                         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
-                        olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika);
-                        eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once.tema!=erisim.tema veya once.etkiler!=erisim.etkiler veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {
+                        eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once_tema!=m.tema veya once.etkiler!=erisim.etkiler veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {
                             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         } değilse { masa_hasar_pencere(&değişken h,&m,p); }
                         degisti=doğru;
@@ -6049,18 +6081,18 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_AYARLAR {
                 değişken once: MasaErisim=erisim;
+                değişken once_tema: tam32=m.tema;
                 eğer masa_ayar_tus(&değişken erisim,&değişken m,kod,sis_alan(olay,2),is) {
-                    masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar);
+                    değişken dilim_degisti: mantıksal=once.sistem.saat_dakika!=erisim.sistem.saat_dakika;
+                    eğer dilim_degisti { olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika); }
+                    masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                     eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
-                    eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once.tema!=erisim.tema veya once.etkiler!=erisim.etkiler veya once.duvar_bolge!=erisim.duvar_bolge veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {
+                    eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once_tema!=m.tema veya once.etkiler!=erisim.etkiler veya once.duvar_bolge!=erisim.duvar_bolge veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
                             değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
-                    eğer once.sistem.saat_dakika!=erisim.sistem.saat_dakika {
-                        olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika);
-                        eğer değil masa_saat_ciz(&m,is,saat) { ver 3; }
-                    }
+                    eğer dilim_degisti ve değil masa_saat_ciz(&m,is,saat) { ver 3; }
                 }
             } değilse eğer t.tur==MENU_ARAMA {
                 değişken yol: metin=arama_tus(&değişken t,kod,mod,sis_alan(olay,2),is);

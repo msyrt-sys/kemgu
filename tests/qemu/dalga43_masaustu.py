@@ -1837,6 +1837,70 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 SİMGE OK taşıma, ızgaraya hizalama, dolu hedef, iptal, çift tıklama ve yeniden açılış', flush=True)
 
 
+def otomatik_tema_kos(w, nvme, sata, veri, elf, ornek):
+    from program15_kahin import rtc_yolu
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\nsaat_dilimi=+03:00\ntema=otomatik\n',
+                                    'erisim': b'13\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    koyu = dict(on=0xe6eef5, arka=0x0c1119)
+    acik = dict(on=0x101820, arka=0xf2f5f8)
+
+    def rtc_saat(q, rtc):
+        return q.call('qom-get', {'path': rtc, 'property': 'date'})['tm_hour']
+
+    def cik(c, konum):
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    with boot(w, nvme, nvme, sata, rtc_baslangic=RTC.replace(hour=3, minute=59, second=32),
+              **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        rtc = rtc_yolu(q)
+        uygulama_hucre(c, 72, 92, '> ', **koyu)
+        piksel_kontrol(c, ((400, 790, 0x151b25),))
+        assert rtc_saat(q, rtc) == 3, 'Koyu tema yerel 07:00 öncesinde doğrulanmalı'
+        uygulama_hucre(c, 72, 92, '> ', sure=35, **acik)
+        assert rtc_saat(q, rtc) == 4, 'Açık tema yerel 07:00 sonrasında görünmeli'
+        yol = piksel_kontrol(c, ((400, 790, 0xd5e0e9),))
+        ornek.write_bytes(yol.read_bytes())
+        ayarlar_ac(c)
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 116, 'Açık tema F3  Oto F11', **acik)
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 116, 'Otomatik tema F11', **acik)
+        tus_vur(c, 'f4', 'alt')
+        cik(c, konum)
+
+    kayit = ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    assert b'tema=otomatik\n' in kayit, kayit
+    aksam = {**ACILIS, 'rtc_baslangic': RTC.replace(hour=16, minute=0, second=0)}
+    with boot(w, nvme, nvme, sata, **aksam) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        uygulama_hucre(c, 72, 92, '> ', **koyu)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 116, 'Otomatik tema F11', **koyu)
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 116, 'Açık tema F3  Oto F11', **acik)
+        tus_vur(c, 'f4', 'alt')
+        cik(c, konum)
+
+    fat = Fat(veri.read())
+    kayit = ayar_dosyasi(fat, 'sistem.cfg')
+    assert b'saat_dilimi=+03:00\n' in kayit and b'tema=' not in kayit, kayit
+    assert ayar_dosyasi(fat, 'erisim') == b'13\n'
+    with boot(w, nvme, nvme, sata, **aksam) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c, acik=True)
+        cik(c, konum)
+    print('DALGA45 OTOMATİK TEMA OK yerel 07:00 geçişi, 19:00, F11, kalıcılık ve elle seçilen tema', flush=True)
+
+
 def main():
     senaryolar = {
         'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
@@ -1849,6 +1913,7 @@ def main():
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,
         'simge-dose': simge_dose_kos,
+        'otomatik-tema': otomatik_tema_kos,
     }
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
