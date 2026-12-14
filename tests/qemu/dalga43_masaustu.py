@@ -3,10 +3,12 @@
 import argparse
 from pathlib import Path
 import re
+import struct
+import zlib
 
 from bekle import bekle
 from dalga12_fat import Fat
-from dalga12_kahin import boot
+from dalga12_kahin import boot, screendump
 from dalga33_pencere_kahin import git
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_vur, uygulama_hucre
@@ -41,8 +43,9 @@ def ayar_dosyasi(fat, ad):
     return fat.get(f'/{kok}/{dosya}')
 
 
-def kapat(c, konum):
-    c.vurus('esc')
+def kapat(c, konum, *, esc=True):
+    if esc:
+        c.vurus('esc')
     c.expected = bekle('Masaüstü çıkışı', c.output, lambda s: re.fullmatch(
         rb'(?:DHCP OK\n)?\[masaustu\.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n', s[konum:]),
         surec=c.p)
@@ -140,6 +143,7 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'f2')
         _, yol = satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
         ornek.write_bytes(yol.read_bytes())
+        tikla(c, 630, 83)
         kapat(c, konum)
         c.shutdown()
 
@@ -163,13 +167,106 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 AYAR OK PNG, 3 tema, 2x, UTC+03:00, US, DHCP ve sabit IPv4; kalıcı', flush=True)
 
 
+def piksel_kontrol(c, noktalar):
+    yol = c.w / 'pencere-koseleri.ppm'
+
+    def oku():
+        gen, _, veri = screendump(c.q.f, yol, c.q.response)
+        sonuc = []
+        for x, y, _ in noktalar:
+            i = (y * gen + x) * 3
+            sonuc.append(int.from_bytes(veri[i:i + 3], 'big'))
+        return sonuc
+
+    bekle(f'Pencere pikselleri {noktalar}', oku, lambda v: v == [r for _, _, r in noktalar], surec=c.p)
+    return yol
+
+
+def surukle(c, x, y, yeni_x, yeni_y):
+    git(c, x, y)
+    dugme_bekle(c, True)
+    git(c, yeni_x, yeni_y)
+    dugme_bekle(c, False)
+    git(c, 1180, 640)
+
+
+def oturum_kos(w, nvme, sata, veri, elf, ornek):
+    ayar = {'sistem.cfg': b'ekran=1280x800\n'}
+    dizinler = {'ayarlar': ayar, '': {'masaustu.elf': elf.read_bytes()}, 'ikinci': {}}
+    veri_yukle(w, veri, dizinler)
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    # Dosyalar önce (80,72,272,160) konumunda açılır.
+    # Sürükleme (+258,+178), ardından sağ alt kenar (+72,+48).
+    x, y, gen, yuk = 338, 250, 344, 208
+    kenar = 0x72839a
+    konumlar = ((x, y, kenar), (x + gen - 1, y + 42, kenar),
+                (x + 40, y + yuk - 1, kenar), (x - 1, y + 10, 0x101e30 + ((y + 10) // 24) * 257),
+                (x + gen, y + 42, 0x101e30 + ((y + 42) // 24) * 257),
+                (x + 142, y + 10, 0x326fb2))
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.input('cd /ev/ikinci')
+        c.input('pwd')
+        uygulama_hucre(c, 72, 124, '/ev/ikinci', satirlar=2)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        surukle(c, 112, 82, 370, 260)
+        surukle(c, 607, 407, 679, 455)
+        piksel_kontrol(c, konumlar)
+        tus_vur(c, 'f1', 'alt')
+        # Menü son seçilen Dosyalar satırından açılır.
+        for _ in range(2):
+            tus_vur(c, 'up')
+        tus_vur(c, 'ret')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    kayit = ayar_dosyasi(Fat(veri.read()), 'masa.dat')
+    assert struct.unpack_from('<8s2Q', kayit) == (b'KEMMAS43', 2, 2)
+    assert struct.unpack_from('<7Q', kayit, 24) == (1, 64, 64, 272, 160, 0, 10)
+    assert kayit[80:91] == b'/ev/ikinci\0'
+    assert struct.unpack_from('<7Q', kayit, 24 + 1080) == (2, x, y, gen, yuk, 0, 0)
+    assert len(kayit) == 2192
+    assert struct.unpack_from('<Q', kayit, len(kayit) - 8)[0] == zlib.crc32(kayit[:-8])
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        uygulama_hucre(c, x + 8, y + 4, 'Dosyalar', arka=0x326fb2)
+        yol = piksel_kontrol(c, konumlar)
+        ornek.write_bytes(yol.read_bytes())
+        tikla(c, 72, 76)
+        c.input('pwd')
+        uygulama_hucre(c, 72, 108, '/ev/ikinci')
+        kapat(c, konum)
+        c.shutdown()
+
+    bozuk = bytearray(kayit)
+    bozuk[24 + 1080 + 8] ^= 1
+    ayar['masa.dat'] = bytes(bozuk)
+    veri_yukle(w, veri, dizinler)
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        uygulama_hucre(c, x, 264, '   ', arka=0x101e30 + (264 // 24) * 257)
+        c.input('pwd')
+        uygulama_hucre(c, 72, 108, '/ev')
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA43 OTURUM OK tür, odak, konum, boyut ve terminal dizini; bozuk kayıt varsayılana döndü', flush=True)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar',), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -182,7 +279,8 @@ def main():
         c = acilis_konsolu(w, q, p, ser)
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
-    ayar_kos(w, nvme, sata, veri, elf, a.ornek)
+    kos = ayar_kos if a.senaryo == 'ayarlar' else oturum_kos
+    kos(w, nvme, sata, veri, elf, a.ornek)
 
 
 if __name__ == '__main__':

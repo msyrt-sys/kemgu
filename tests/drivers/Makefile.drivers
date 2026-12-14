@@ -1707,3 +1707,10 @@ dalga43-ayarlar:
 
 _dalga43-ayarlar: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh ayarlar
+
+.PHONY: dalga43-oturum _dalga43-oturum
+dalga43-oturum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-oturum
+
+_dalga43-oturum: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh oturum

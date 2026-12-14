@@ -1773,6 +1773,12 @@ KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık uygulamalar,
 saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
 komutlar grafik oturumdan bağımsız çalışır.
 
+Kurulu x86 masaüstü kapanırken açık pencerelerin türünü, konumunu,
+boyutunu ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
+Masaüstü yeniden açıldığında pencereler geri gelir. Eksik ya da bozuk
+kayıtta varsayılan terminal açılır. `dalga43-oturum` kapısı pencereyi
+taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
+
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
