@@ -11,6 +11,8 @@ küresel değişken guc_pm1b: tam32 = 0;
 küresel değişken guc_pm1a_olay: tam32 = 0;
 küresel değişken guc_s5a: tam32 = 0;
 küresel değişken guc_s5b: tam32 = 0;
+küresel değişken guc_sci_sayac: tam64 = 0;
+küresel değişken guc_sci_son: tam64 = 0;
 // Uzunluk okunmadan önce UEFI tanımı bulunur. Tür, reddedilen tablolarda da tanıya girer.
 işlev uefi_dsdt_tip(b: UefiBilgi, f: FadtGuc, adr: tam64, boy: tam64) -> tam64 {
     eğer adr < 4096 veya adr != f.dsdt_adr { ver -1; }
@@ -129,9 +131,59 @@ işlev uefi_guc_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eşleş uefi_s5_kur(b,f) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ACPI S5 ",e)); } tamam(v) => {} }
  } }ver tamam(doğru);
 }
+// Sabit PWRBTN_EN, SCI yolunun kaydı tamamlandıktan sonra açılır.
+işlev guc_sci_kur(b: UefiBilgi) {
+    eşleş uefi_fadt(b) { hata(e)=>{} tamam(f)=>{
+        eğer f.sci<=0 veya f.sci>15 veya f.pm1a<=0 veya f.pm1a_olay<=0 veya
+            f.pm1a_olay_yari!=2 veya f.pm1a_olay>65532 veya (f.bayraklar&16)!=0 { ver; }
+        değişken pm: dtam16=(f.pm1a olarak tam32) olarak dtam16;
+        eğer (kem_port_oku16(pm)&1)==0 {
+            eğer f.smi<=0 veya f.smi>65535 veya f.acpi_ac<=0 { ver; }
+            kem_port_yaz8((f.smi olarak tam32) olarak dtam16,(f.acpi_ac olarak tam32) olarak dtam8);
+            değişken son: tam64=kem_tik_oku()+50;
+            iken (kem_port_oku16(pm)&1)==0 {
+                eğer kem_tik_oku()>=son { ver; }
+                kem_bekle_us(100);
+            }
+        }
+        eşleş uefi_madt(b) { hata(e)=>{} tamam(m)=>{
+            değişken kayit: tam64=0;
+            değişken hedef: tam32=0;
+            güvensiz {
+                eğer kesme_tablo==0 veya kap_lapic==0 { ver; }
+                kayit=kesme_tablo+79*32;
+                hedef=((kem_mmio_oku32(kap_lapic+32)>>24)&255) olarak tam32;
+            }
+            eğer değil kesme_kaydet(79,9) { ver; }
+            değişken aktif: dtam16=(f.pm1a_olay olarak tam32) olarak dtam16;
+            değişken izin: dtam16=((f.pm1a_olay+2) olarak tam32) olarak dtam16;
+            kem_port_yaz16(aktif,256);
+            kem_mmio_yaz64(kayit+16,f.pm1a_olay);
+            eşleş kap_yol_kur(m,f.sci,79,hedef,yanlış) {
+                hata(e)=>{ kesme_birak(79); }
+                tamam(ok)=>{
+                    güvensiz { guc_sci_sayac=kayit+8; }
+                    kem_port_yaz16(izin,kem_port_oku16(izin)|256);
+                    kap_dok("ACPI_GUC_SCI",f.sci olarak tam64,f.pm1a_olay,79);
+                }
+            }
+        } }
+    } }
+}
+
+çıplak işlev guc_dugme_var() -> mantıksal {
+    ver guc_sci_sayac!=0 ve kem_mmio_oku64(guc_sci_sayac)>guc_sci_son;
+}
+çıplak işlev guc_dugme_al() -> mantıksal {
+    eğer değil guc_dugme_var() { ver yanlış; }
+    guc_sci_son=kem_mmio_oku64(guc_sci_sayac);
+    ver doğru;
+}
+
 çıplak işlev guc_masa_durum() -> tam64 {
  eğer guc_pm1a_olay<=0 { ver 0; }
  // PM1_STS yazmacındaki PWRBTN_STS durumunu okur. Olayı temizlemez.
+ eğer guc_sci_sayac!=0 { eğer guc_dugme_var() { ver 6; } ver 2; }
  ver 2|(((kem_port_oku16(guc_pm1a_olay olarak dtam16) olarak tam64)>>6)&4);
 }
 çıplak işlev guc_fadt_yaz() {

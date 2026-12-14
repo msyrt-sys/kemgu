@@ -137,7 +137,7 @@ küresel değişken kesme_tablo: tam64 = 0;
 çıplak işlev kesme_kaydet(v: tam32,kim: tam32) -> mantıksal {
     eğer kesme_tablo == 0 veya v < 0 veya v > 255 { ver yanlış; }
     değişken uygun: mantıksal = (v == 33 ve kim == 1) veya (v == 44 ve kim == 2) veya (v == 48 ve kim == 3) veya (v == 65 ve kim == 4);
-    eğer v >= 66 ve v < 80 ve (kim == 5 veya kim == 6 veya kim == 7 veya kim == 8) { uygun=doğru; }
+    eğer v >= 66 ve v < 80 ve (kim == 5 veya kim == 6 veya kim == 7 veya kim == 8 veya (kim == 9 ve v == 79)) { uygun=doğru; }
     değişken p: tam64 = kesme_tablo+(v olarak tam64)*32;
     değişken eski: tam64 = kem_mmio_oku64(p);
     eğer değil uygun veya (eski != 0 ve eski != -1) { ver yanlış; }
@@ -170,6 +170,15 @@ gerçekzamanlı çıplak işlev kesme_geldi(v: tam64,kim: tam64) -> mantıksal {
 gerçekzamanlı çıplak işlev kdl_disk_irq(v: tam64) {
     eğer kesme_tablo != 0 ve v >= 66 ve v < 80 {
         değişken kayit: *tam64 = (kesme_tablo+32*v) olarak *tam64;
+        eğer *kayit == 9 {
+            değişken adres: *tam64 = (kesme_tablo+32*v+16) olarak *tam64;
+            değişken p: dtam16 = ((*adres) olarak tam32) olarak dtam16;
+            eğer p!=0 ve (kem_port_oku16(p)&256)!=0 {
+                kem_port_yaz16(p,256);
+                kesme_geldi(v,9);
+            }
+            ver;
+        }
         eğer *kayit == 8 {
             değişken adres: *tam64 = (kesme_tablo+32*v+16) olarak *tam64;
             eğer *adres != 0 {

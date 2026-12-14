@@ -102,6 +102,7 @@ sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
+küresel değişken ks_guc_kapat: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
 küresel değişken ks_masa_guncel: tam64 = 0;
 küresel değişken ks_ses_var: mantıksal = yanlış;
@@ -9992,6 +9993,21 @@ işlev ks_oturum_yaz(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,panel:
     } }
 }
 
+işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
+    sanal: Dizi<KsSanalKonsol>,panel: mantıksal,ke: &değişken KabukEkran,yeniden: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş ks_kapanis(p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş ks_oturum_yaz(d,sanal,panel) { hata(e)=>{bm_yaz(metin_birlestir("UYARI oturum: ",e));} tamam(v)=>{} }
+    eşleş kd_acilis_kaydi(d,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI kapanis kaydi ",e));} tamam(v)=>{} }
+    eşleş kd_sync(d) {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{
+            eğer yeniden { guc_yeniden_asama(0); }
+            ekran_cift_yaz("Sistem kapatılıyor."); ke_ciz(ke); guc_kapat();
+            ver tamam(doğru);
+        }
+    }
+}
+
 işlev ks_oturum_coz(b: Dizi<dtam8>) -> sonuç<KsOturumKaydi,metin> {
     değişken satirlar: Dizi<metin> = [];
     değişken bas: tam32=0;değişken i: tam32=0;
@@ -10298,6 +10314,19 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
+        eğer guc_dugme_al() {
+            güvensiz { ks_guc_kapat=doğru; eğer masa_yuva>=0 { ks_masa_kapat=doğru; } }
+        }
+        değişken guc_istegi: mantıksal=yanlış;
+        güvensiz { guc_istegi=ks_guc_kapat ve masa_yuva<0; }
+        eğer guc_istegi {
+            güvensiz { ks_guc_kapat=yanlış; }
+            kb_tuzak_cagir(d,&değişken p,p.tuzak_cikis,x,xb,indeks,&değişken h,&değişken tr);
+            eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,yanlış) {
+                hata(e)=>{kabuk_hata(e);}
+                tamam(v)=>{}
+            }
+        }
         ag_al();
         xa_arka_adim(&değişken d.ayna);
         eğer d.uid>=0 ve kb_zaman_yurut(d,&değişken p,x,xb,indeks,&değişken h,&değişken tr) {
@@ -10323,7 +10352,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer indeks >= 0 {
                 eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
                 bh_olaylar();
-                iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                     değişken kos: mantıksal = yanlış;
                     eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
@@ -10334,7 +10363,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             } değilse eğer ps2_kesme_etkin() {
                 bh_olaylar();
-                iken ks_etkin_mi() ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                iken ks_etkin_mi() ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                     değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
                     ke_arka_girdi(ke,satir,&değişken im);
@@ -10342,7 +10371,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eğer değil kos { ks_hlt(); }
                 }
                 eğer değil ks_etkin_mi() {
-                    iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve
+                    iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                         kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
                         ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                     }
@@ -10358,7 +10387,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 ve kis_rx_hazir()==0 ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) { yoklanan=ps2_bekle(); }
+            iken yoklanan < 0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) { yoklanan=ps2_bekle(); }
         }
         değişken olay_sayisi: tam32 = 0;
         eğer masa_yuva<0 {
@@ -10503,19 +10532,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eşleş kd_gecmis(d,&değişken ana_satir,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} }
                 }
                 kb_tuzak_cagir(d,&değişken p,p.tuzak_cikis,x,xb,indeks,&değişken h,&değişken tr);
-                eşleş ks_kapanis(&değişken p) {
-                    hata(e) => { kabuk_hata(e); }
-                    tamam(v)=>{
-                        eşleş ks_oturum_yaz(d,sanal,ayar_paneli) { hata(e)=>{bm_yaz(metin_birlestir("UYARI oturum: ",e));} tamam(v)=>{} }
-                        eşleş kd_acilis_kaydi(d,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI kapanis kaydi ",e));} tamam(v)=>{} }
-                        eşleş kd_sync(d) {
-                            hata(e)=>{kabuk_hata(e);}
-                            tamam(v)=>{
-                                eğer yeniden { guc_yeniden_asama(0); }
-                                ekran_cift_yaz("Sistem kapatılıyor.");ke_ciz(ke);guc_kapat();
-                            }
-                        }
-                    }
+                eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,yeniden) {
+                    hata(e)=>{kabuk_hata(e);}
+                    tamam(v)=>{}
                 }
             } değilse eğer bm_esit(emir,"masaustu kapat") {
                 eğer masa_yuva>=0 { güvensiz { ks_masa_kapat=doğru; } }

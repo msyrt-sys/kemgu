@@ -93,5 +93,8 @@ işlev uefi_acpi_dok(b: UefiBilgi) -> sonuç<mantıksal,metin> {
  değişken bos: Dizi<metin> = [];
  eşleş uefi_tablo_raporu(b,bos,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(v) => {} }
  eşleş uefi_guc_kur(b) { hata(e) => { ver hata(e); } tamam(v) => { } }
- ver uefi_apic_kur(b);
+ eşleş uefi_apic_kur(b) {
+  hata(e)=>{ver hata(e);}
+  tamam(v)=>{guc_sci_kur(b); ver tamam(v);}
+ }
 }

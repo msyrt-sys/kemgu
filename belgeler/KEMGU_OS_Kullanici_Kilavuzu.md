@@ -79,6 +79,12 @@ gösterir. [Gerçek donanımda seri konsol ve ağdan açılış](Gercek_Donanim_
 ag durum
 ```
 
+### Güç düğmesi
+
+ACPI güç düğmesine bir kez basıldığında masaüstü **Kapatılıyor** iletisini
+gösterir. KEMGU pencere yerleşimini ve oturumu kaydedip diskleri eşitler.
+Sonraki açılışta masaüstü son yerleşimi geri yükler.
+
 ## Donanım raporu
 
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,

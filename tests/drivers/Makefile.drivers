@@ -1887,3 +1887,12 @@ dalga44-ag-bag:
 
 _dalga44-ag-bag: $(X86_KAHIN_ON)
 	@bash tests/drivers/ag/dalga44_bag.sh
+
+.PHONY: dalga44-guc _dalga44-guc
+test-drivers: dalga44-guc
+
+dalga44-guc:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-guc
+
+_dalga44-guc: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_guc.sh

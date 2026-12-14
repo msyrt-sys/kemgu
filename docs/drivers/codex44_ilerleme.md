@@ -41,3 +41,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn 
 - Görev çubuğu Intel taşıyıcı değişimlerini bildiriyor ve NIC bulunmadığında tıklamayla “Ağ yok” gösteriyor. DHCP kirası yeniden alınıyor. Fiziksel ağı kullanan TCP bağlantıları `-100` ile uyanırken geri döngü bağlantıları korunuyor. [QEMU örneği](dalga44_ekranlar/06_ag_kesildi.png)
 - `make -f tests/drivers/Makefile.drivers dalga44-ag-bag` e1000e ve igb ile iki derleyicide geçti. Sabit piksel kâhini iki taşıyıcı bildirimini doğruladı. Bekleyen TCP okuması `-100` döndü ve QEMU tel kaydında iki ayrı DHCP DORA görüldü. Aygıtsız görünüm de iki derleyicide geçti.
 - Taşıyıcı kaybında TCP kapatmayı çıkaran mutasyon iki derleyicide ELF üretti ve bekleyen okuma `-110` zaman aşımına düşünce yakalandı. İlk igb ölçümünde kâhin kabloyu görev çubuğu ilk bağlı durumu göstermeden çekiyordu. QMP kâhini artık bağlı pikseli bekliyor. Günlükler `build/dalga44/ag-bag-son.log` ve `ag-bag-mut-*.log`.
+
+## 7 — ACPI güç düğmesi
+
+- FADT'deki sabit güç düğmesi SCI yoluna bağlanır. Kesme PM1_STS bitini temizler ve olayı kabuğa aktarır. Masaüstü “Kapatılıyor” iletisini çizip yerleşimi kaydeder. Çekirdek temiz S5 öncesi oturum ve dosya sistemi kayıtlarını eşitler. [QEMU örneği](dalga44_ekranlar/07_kapatma.png)
+- `dalga44-guc` iki derleyicide geçti. QMP bir SCI sayımı, `POWERDOWN` ve konuk `SHUTDOWN` olaylarını doğruladı. FAT temiz bayrağı ve `/ev/ikinci` ile taşınmış Dosyalar penceresi yeniden açılışta görüldü.
+- `PWRBTN_EN` bitini kapatan mutasyon her iki derleyicide ELF üretti. Masaüstü çalışmaya devam etti, kapatma pikselleri gelmedi ve kapı kırmızı oldu. Lint geçti. Günlükler `build/dalga44/guc-uc.log` ve `guc-mut-*.log`.

@@ -1056,6 +1056,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==256 { ver "Ağ bağlantısı kesildi"; }
     eğer tur==512 { ver "Ağ bağlantısı kuruldu"; }
     eğer tur==1024 { ver "Ağ yok"; }
+    eğer tur==2048 { ver "Kapatılıyor"; }
     ver "";
 }
 işlev masa_bildirim_ayarla(baglam: tam64,tur: tam32) {
@@ -3949,7 +3950,16 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
             }
             değişken yeni_durum: tam64=masa_ses_durum(masa_durum_oku(),erisim.ses);
-            eğer oturum ve (yeni_durum&8)!=0 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+            eğer oturum ve (yeni_durum&8)!=0 {
+                eğer (yeni_durum&8796093022208)!=0 {
+                    masa_bildirim_ayarla(baglam,2048);
+                    masa_hasar_ekle(&değişken h,&m,masa_bildirim_alan(&m));
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                    sis_uyu(500);
+                }
+                masa_oturum_kaydet(masa_kayit,&m,oturumlar);
+                ver 0;
+            }
             eğer oturum ve (yeni_durum&0xffff00)!=(durum&0xffff00) { bildirimler=bildirimler|2; }
             eğer oturum ve (yeni_durum&0xffff000000)!=(durum&0xffff000000) { bildirimler=bildirimler|4; }
             eğer oturum ve ((yeni_durum^durum)&2199023255552)!=0 { bildirimler=bildirimler|128; }
