@@ -4,7 +4,8 @@ cd "$(dirname "$0")/../../.."
 export PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools
 export PYTHONDONTWRITEBYTECODE=1
 mkdir -p build/dalga44
-kok=$(mktemp -d build/dalga44/rapor.XXXXXX)
+kip=${1:-rapor}
+kok=$(mktemp -d "build/dalga44/$kip.XXXXXX")
 printf 'Dalga 44 donanım raporu günlükleri %s\n' "$kok"
 tur() (
     d=$1
@@ -13,6 +14,16 @@ tur() (
         UEFI_DERLEYICI="build/$d" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         bash test/bm_x86_uefi_harness.sh
     python3 tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "build/$d"
+    if [[ "$kip" == pci ]]; then
+        for bicim in yok tek tum; do
+            sonuc="$w/$bicim"
+            mkdir -p "$sonuc"
+            cp -a "$w/esp" "$sonuc/"
+            cp "$w/k.elf" "$sonuc/"
+            python3 tests/drivers/uart/dalga44_pci_qemu.py "$sonuc" "$w/masaustu.elf" "$bicim"
+        done
+        exit 0
+    fi
     python3 tests/drivers/uart/dalga44_donanim_qemu.py "$w" "$w/masaustu.elf"
     mkdir -p "$w/yok"
     cp "$w/k.elf" "$w/yok/k.elf"

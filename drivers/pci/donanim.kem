@@ -1,11 +1,12 @@
 // Donanım raporu PCI sınıfını ve ağ aygıtının sürücü eşlemesini kullanır.
-kullan drivers::ag::arayuz::{ ag_pci_model, ag_model_adi };
+kullan drivers::ag::arayuz::{ ag_model_adi };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
 
 genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     değişken ana: tam64=sinif>>16;
     değişken alt: tam64=(sinif>>8)&255;
+    değişken model: tam32=pci_surucu(kim,sinif);
     eğer ana==2 ve alt==0 {
-        değişken model: tam32=ag_pci_model(kim);
         eğer model!=0 { ver metin_birlestir("Ethernet ",ag_model_adi(model)); }
         eğer (kim&65535)==4332 { ver "Ethernet Realtek sürücü yok"; }
         // Python: [(d << 16) | 0x8086 for d in (0x15f2,0x15f3,0x125b,0x125c)].
@@ -15,8 +16,10 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
         ver "Ethernet sürücü yok";
     }
     eğer (ana==2 ve alt==128) veya ana==13 { ver "Kablosuz sürücü yok"; }
-    eğer ana==4 ve alt==3 { ver "HDA sürücü yok"; }
-    eğer ana==1 ve alt==6 { ver "AHCI ahci"; }
-    eğer ana==1 ve alt==8 { ver "NVMe nvme"; }
+    eğer model==PCI_XHCI { ver "USB xhci"; }
+    eğer model==PCI_NVME { ver "NVMe nvme"; }
+    eğer model==PCI_AHCI { ver "AHCI ahci"; }
+    eğer model==PCI_HDA { ver "HDA hda"; }
+    eğer model==PCI_AC97 { ver "AC97 ac97"; }
     ver "";
 }

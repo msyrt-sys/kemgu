@@ -1932,3 +1932,12 @@ dalga44-donanim:
 
 _dalga44-donanim: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh
+
+.PHONY: dalga44-pci _dalga44-pci
+test-drivers: dalga44-pci
+
+dalga44-pci:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-pci
+
+_dalga44-pci: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_donanim.sh pci

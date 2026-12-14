@@ -17,6 +17,7 @@ kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -3385,15 +3386,33 @@ işlev ag_intx(bdf: tam32) -> tam32 {
         kesme_birak(v); ver -1;
     }
 }
+// Sıfır ayrılmamış durumdur. Atanan aygıt BDF+1 olarak tutulur.
+küresel değişken ag_pci_aday: tam32=0;
+küresel değişken ag_pci_secili: tam32=0;
+küresel değişken ag_pci_hata: tam32=0;
 işlev ag_kur() -> sonuç<mantıksal,metin> {
+    eşleş ag_pci_kur() { hata(e)=>{
+        güvensiz {
+            ag_pci_hata=3;
+            eğer bm_esit(e,"e1000 BAR0") { ag_pci_hata=1; }
+            eğer bm_esit(e,"e1000 icin cerceve yok") { ag_pci_hata=2; }
+        }
+        ver hata(e);
+    } tamam(v)=>{
+        eğer v { güvensiz { ag_pci_secili=ag_pci_aday; } }
+        ver tamam(v);
+    } }
+}
+işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken n: tam64 = 0;
         iken n < pci_bar_sayi {
             değişken p: tam64 = pci_bar_tablo+40*n; n=n+1;
             değişken bdf: tam32 = kem_mmio_oku64(p) olarak tam32;
-            değişken model: tam32 = ag_pci_model(kem_pci_oku32(bdf,0));
-            eğer model==4 { ver ag_virtio_kur(bdf); }
+            değişken model: tam32=pci_surucu(kem_pci_oku32(bdf,0),(kem_pci_oku32(bdf,8)>>8)&16777215);
+            eğer model==4 { ag_pci_aday=bdf+1; ver ag_virtio_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
+                ag_pci_aday=bdf+1;
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
                 değişken dma: tam64 = 0;
@@ -5305,7 +5324,48 @@ işlev kd_islemci(no:tam64) -> metin {
     iken i<=4 { satir=kd_tamsayi(satir,kzs_olcu(no,i)); i=i+1; }
     ver satir;
 }
-işlev kd_pci_rapor_ayrinti(satirlar: Dizi<metin>) {
+işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> metin {
+    güvensiz {
+        eğer model>=1 ve model<=4 {
+            eğer bdf+1==ag_pci_secili { ver "bağlı"; }
+            eğer bdf+1==ag_pci_aday {
+                eşleş ag_pci_hata {
+                    1=>{ver "başlatılamadı ağ BAR penceresi geçersiz";}
+                    2=>{ver "başlatılamadı ağ DMA belleği ayrılamadı";}
+                    _=>{ver "başlatılamadı ağ sıfırlama veya kuyruk kurulumu";}
+                }
+            }
+            eğer ag_pci_secili!=0 { ver "başka ağ kartı seçildi"; }
+            ver "ağ BAR penceresi yok";
+        }
+        eğer model==PCI_HDA {
+            eğer bdf+1==ses_hda_pci { ver "bağlı"; }
+            eşleş ses_hda_hata {
+                1=>{ver "başlatılamadı HDA MMIO BAR eslenmedi";}
+                2=>{ver "başlatılamadı HDA DMA sayfasi yok";}
+                3=>{ver "başlatılamadı HDA codec cikis yolu yok";}
+                _=>{ver "başlatılamadı HDA halkaları kurulamadı";}
+            }
+        }
+        eğer model==PCI_AC97 {
+            eğer bdf+1==ses_ac97_pci { ver "bağlı"; }
+            ver "AC97 G/Ç BAR geçersiz";
+        }
+        eğer model==PCI_XHCI {
+            eğer bdf==kh_bdf ve x.c.caplength>0 { ver "bağlı"; }
+            ver "xHCI başlatılamadı";
+        }
+    }
+    eğer model==PCI_NVME veya model==PCI_AHCI {
+        değişken bir: tam32=0;
+        eğer model==PCI_AHCI { bir=5; }
+        değişken bar: tam64=ag_pci_pencere(bdf,bir,0,4096);
+        için ay: d.aygitlar { eğer bar!=0 ve ay.bar==bar { ver "bağlı"; } }
+        ver "kullanılabilir disk yok";
+    }
+    ver "sürücü yok";
+}
+işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
     için bdf: kem_pci_islevler() {
         değişken kim: tam64=kem_pci_oku32(bdf,0);
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
@@ -5330,10 +5390,16 @@ işlev kd_pci_rapor_ayrinti(satirlar: Dizi<metin>) {
             }
         }
         s=kd_tamsayi(kd_tamsayi(kd_tamsayi(metin_birlestir(s," IRQ/MSI/MSI-X"),irq),(msi&1) olarak tam64),(msi>>1) olarak tam64);
+        değişken model: tam32=pci_surucu(kim,sinif);
         değişken ad: metin=pci_donanim_adi(kim,sinif);
         eğer metin_uzunluk(ad)==0 { ad="sürücü yok"; }
+        eğer model==PCI_HDA {
+            güvensiz { eğer ses_hda_pci!=bdf+1 { ad="HDA sürücü yok"; } }
+        }
         s=metin_birlestir(metin_birlestir(s," "),ad);
         dizi_ekle(satirlar,s);
+        dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("PCI_BAG",bdf olarak tam64),
+            metin_birlestir(" ",kd_pci_bag_durum(d,x,bdf,model))));
     }
     güvensiz {
         değişken i: tam64=0;
@@ -5387,8 +5453,8 @@ işlev kd_cpu_kimlik() -> metin {
     değişken s: metin=kd_tamsayi(kd_tamsayi("CPUID aile model çekirdek",aile),model);
     güvensiz { ver kd_tamsayi(s,smp_cevrimici olarak tam64); }
 }
-işlev kd_donanim_ayrinti(x: &değişken XhciDurum,satirlar: Dizi<metin>,canli: mantıksal) {
-    kd_pci_rapor_ayrinti(satirlar);
+işlev kd_donanim_ayrinti(d: &KabukDisk,x: &değişken XhciDurum,satirlar: Dizi<metin>,canli: mantıksal) {
+    kd_pci_rapor_ayrinti(d,x,satirlar);
     // Grafik çağrısı ses denetleyicisini sıfırlamadan ve PHY komutu vermeden raporlar.
     eğer canli {
         hda_rapor(satirlar);
@@ -5486,7 +5552,7 @@ işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam3
 }
 işlev kd_donanim_tam(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,canli: mantıksal) -> sonuç<Dizi<metin>,metin> {
     eşleş kd_donanim_satirlari(d,x,indeks,bh_fare()>=0,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
-        kd_donanim_ayrinti(x,satirlar,canli);
+        kd_donanim_ayrinti(d,x,satirlar,canli);
         güvensiz {
             eğer kap_hpet_fs>0 {
                 dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("SAAT HPET fs cevrim_ms",kap_hpet_fs),kap_tsc_ms));
@@ -6938,17 +7004,17 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar) -> seçimlik<HdaCodec> {
     ver hiç;
 }
 
-işlev hda_bar_bul() -> sonuç<tam64,metin> {
-    eşleş bm_pci_bul(4,3,0) {
-        hata(e)=>{ver hata("HDA aygit bulunamadi");}
-        tamam(bdf)=>{
-            değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
-            eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
-            kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
-            ver tamam(bar);
-        }
+işlev pci_uygun_aygit(surucu: tam32) -> sonuç<tam32,metin> {
+    için bdf: kem_pci_islevler() {
+        değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
+        eğer pci_surucu(kem_pci_oku32(bdf,0),sinif)==surucu { ver tamam(bdf); }
     }
+    ver hata("PCI aygıt bulunamadı");
 }
+
+küresel değişken ses_hda_pci: tam32=0;
+küresel değişken ses_hda_hata: tam32=0;
+küresel değişken ses_ac97_pci: tam32=0;
 
 işlev hda_codec_oku(bar: tam64,
     // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
@@ -6970,15 +7036,43 @@ işlev hda_codec_oku(bar: tam64,
     ver sonuc;
 }
 
+işlev hda_kesfet(bdf: tam32) -> sonuç<HdaCodec,metin> {
+    değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
+    eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
+    kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
+    değişken dma: tam64=uefi_surec_sifir_ayir(1);
+    eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
+    // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
+    değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
+    ver hda_codec_oku(bar,pencere);
+}
+
+işlev ks_ses_kesfet() {
+    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
+        eşleş hda_kesfet(bdf) {
+            hata(e)=>{
+                güvensiz {
+                    eğer bm_esit(e,"HDA MMIO BAR eslenmedi") { ses_hda_hata=1; }
+                    değilse eğer bm_esit(e,"HDA DMA sayfasi yok") { ses_hda_hata=2; }
+                    değilse eğer bm_esit(e,"HDA codec cikis yolu yok") { ses_hda_hata=3; }
+                }
+            }
+            tamam(c)=>{ güvensiz { ks_ses_var=doğru; ses_hda_pci=bdf+1; } }
+        }
+    } }
+    eşleş pci_uygun_aygit(PCI_AC97) { hata(e)=>{} tamam(bdf)=>{
+        değişken nam: tam64=kem_pci_oku32(bdf,16);
+        değişken nabm: tam64=kem_pci_oku32(bdf,20);
+        eğer (nam&65533)>1 ve (nabm&65533)>1 ve (nam&1)!=0 ve (nabm&1)!=0 {
+            güvensiz { ks_ses_var=doğru; ses_ac97_pci=bdf+1; }
+        }
+    } }
+}
 işlev hda_rapor(satirlar: Dizi<metin>) {
-    eşleş hda_bar_bul() {
-        hata(e)=>{dizi_ekle(satirlar,e);}
-        tamam(bar)=>{
-            değişken dma: tam64=uefi_surec_sifir_ayir(1);
-            eğer dma==0 { dizi_ekle(satirlar,"HDA DMA sayfasi yok"); ver; }
-            // Rapor tamamlanana dek CORB ve RIRB sayfasının tek sahibi.
-            değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-            eşleş hda_codec_oku(bar,pencere) {
+    eşleş pci_uygun_aygit(PCI_HDA) {
+        hata(e)=>{dizi_ekle(satirlar,"HDA aygit bulunamadi");}
+        tamam(bdf)=>{
+            eşleş hda_kesfet(bdf) {
                 hata(e)=>{dizi_ekle(satirlar,e);}
                 tamam(c)=>{
                     değişken s: metin=kd_tamsayi("HDA_CODEC",c.adres olarak tam64);
@@ -7203,10 +7297,9 @@ işlev hda_pcm_cal(bdf: tam32, p: HdaPcm) -> sonuç<mantıksal,metin> {
 yapı Ac97Donanim { nabm: tam32; }
 işlev ac97_port(a: tam32) -> dtam16 { ver a olarak dtam16; }
 işlev ac97_kur(hiz: tam32,ses: tam32) -> sonuç<Ac97Donanim,metin> {
-    eşleş bm_pci_bul(4,1,0) {
+    eşleş pci_uygun_aygit(PCI_AC97) {
         hata(e) => { ver hata("AC97 bulunamadi"); }
         tamam(bdf) => {
-            eğer kem_pci_oku32(bdf,0)!=605388934 { ver hata("Intel AC97 bulunamadi"); }
             değişken nam_bar: tam64=kem_pci_oku32(bdf,16);
             değişken nabm_bar: tam64=kem_pci_oku32(bdf,20);
             değişken nam: tam32=(nam_bar&65532) olarak tam32;
@@ -7318,12 +7411,12 @@ işlev ses_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit:
     değişken adim: tam32=kanallar*(bit/8);
     eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("PCM verisi"); }
     eğer hiz==48000 {
-        eşleş bm_pci_bul(4,3,0) { hata(e)=>{} tamam(bdf)=>{
+        eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
             değişken p: HdaPcm=HdaPcm {veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
             eşleş hda_pcm_cal(bdf,p) {
                 tamam(ok)=>{ver tamam(ok);}
                 hata(e)=>{
-                    eşleş bm_pci_bul(4,1,0) { hata(y)=>{ver hata(e);} tamam(a)=>{} }
+                    eşleş pci_uygun_aygit(PCI_AC97) { hata(y)=>{ver hata(e);} tamam(a)=>{} }
                 }
             }
         } }
@@ -9218,7 +9311,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
     eğer bm_esit(cmd,"ses") {
         eğer değil bm_esit(arg,"dene") { ver hata("ses dene"); }
-        eşleş bm_pci_bul(4,3,0) {
+        eşleş pci_uygun_aygit(PCI_HDA) {
             hata(e)=>{ver ses_ton_cal(1000,250,"AC97 PCM OK");}
             tamam(bdf)=>{ver ses_ton_cal(1000,250,"HDA PCM OK");}
         }
@@ -10349,10 +10442,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş kd_guncel_saglik(d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));} tamam(v)=>{} }
     ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
+    ks_ses_kesfet();
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
-    eşleş bm_pci_bul(4,3,0) { hata(e)=>{} tamam(bdf)=>{ güvensiz { ks_ses_var=doğru; } } }
-    eşleş bm_pci_bul(4,1,0) { hata(e)=>{} tamam(bdf)=>{ güvensiz { ks_ses_var=doğru; } } }
     değişken masa_yuva: tam64=-1;
     eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
@@ -10858,7 +10950,7 @@ işlev main() -> tam32 {
     }
     eşleş ke_kur() { hata(e) => { bm_yaz(e); acilis_goster(5,1); kem_qemu_cik(1); ver 1; } tamam(v) => { değişken ke: KabukEkran = v;
     değişken bar: tam64 = 0; değişken bar_boy: tam64 = 0;
-    eşleş bm_pci_bul(12,3,48) { hata(e) => { eğer uefi_mi() { bm_yaz("KABUK HATA xhci denetleyici yok"); kgun_son_duzey(3); } } tamam(bdf) => {
+    eşleş pci_uygun_aygit(PCI_XHCI) { hata(e) => { eğer uefi_mi() { bm_yaz("KABUK HATA xhci denetleyici yok"); kgun_son_duzey(3); } } tamam(bdf) => {
         güvensiz { kh_bdf=bdf; }
         bar=(kem_pci_oku32(bdf,16)&4294967280)|(kem_pci_oku32(bdf,20)<<32);
         bar_boy=xhci_bar_boy_olc(bdf);

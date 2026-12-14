@@ -83,3 +83,9 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 - `donanim rapor` ayrıntılı UEFI bellek tanımlarını, saat kaynağını ve PCI/firmware/USB raporunu seri konsola verir. Yazılabilir ev alanında aynı baytları `/ev/donanim.txt` dosyasına kaydeder. Güç menüsündeki salt okunur **Sistem Bilgisi** penceresi tekrar açılan masaüstü oturumunda yerini korur. [QEMU örneği](dalga44_ekranlar/11_sistem_bilgisi.png)
 - `dalga44-donanim` her derleyicide e1000e/HDA takılı ve çıkarılmış iki biçimde geçti. QMP PCI kimlikleri, firmware bellek tanımları, PSF hücreleri ve diskteki FAT dosyası bağımsız olarak karşılaştırıldı. HDA, FADT/CF9 ve S3 kapıları ile ABI ve lint tekrarları geçti.
 - Dosya hedefi değiştirilen iki konuk doğru yolda `HATA bulunamadi` verdi. Günlükler `build/dalga44/donanim11-son.log`, `donanim11-gerileme.log` ve `donanim-mut-*.log`.
+
+## 12 — PCI sürücü bağlama tablosu
+
+- Ağ, xHCI, NVMe, AHCI, HDA ve AC97 seçimi ortak PCI tablosunu kullanıyor. `PCI_BAG` satırında seçilen sürücü, bekleyen ağ kartı veya başlatma hatası aygıt kimliğine bağlı. HDA codec yolu kurulmadan görev çubuğunda ses göstergesi açılmıyor.
+- `dalga44-pci` iki derleyicide ağ/ses aygıtsız, yalnız HDA denetleyicili ve tüm aygıtların takıldığı üç düzeni çalıştırdı. QMP PCI kimlikleri, bağlama nedenleri, masaüstü ve ses pikselleri karşılaştırıldı. Eski HDA ve Dalga 36 donanım raporu kapıları geçti.
+- e1000e adayı devre dışı bırakıldığında igb bağlandı. İki derleyicinin QMP rapor kâhini bu değişikliği yakaladı. Günlükler `build/dalga44/pci12-simge.log`, `pci12-rapor.log` ve `pci-mut-*.log`.
