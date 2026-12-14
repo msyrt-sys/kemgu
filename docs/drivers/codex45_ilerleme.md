@@ -56,3 +56,9 @@ Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev �
 - Ctrl+Alt+Ok dört masaüstü arasında dolaşır. Shift de basılıysa odaktaki pencere taşınır ve etkin masa değişmez. Görev çubuğundaki dört çizgi etkin masayı gösterir. Pencere sahipliği ve etkin masa mevcut CRC'li oturum kaydına yazılır. Eski kayıtlar ilk masaüstünde açılır. [QEMU ekranı](dalga45_ekranlar/07_sanal_masa.png)
 - C ve öz derleyicide QMP dört göstergenin ve önceki/sonraki geçişlerin piksellerini, gizli pencerenin tıklama almamasını, taşıma sonrası odağı ve yeniden açılışı doğruladı. FAT kaydındaki masa ve CRC alanları eşleşti. Eski görev çubuğu ve oturum kapıları iki derleyicide geçti.
 - Hedef olarak etkin masayı veren taşıma mutasyonu iki derleyicide ELF üretti ve taşınan pencerenin altında beklenen terminal başlığı görünmediği için QMP kapısına takıldı. Pencere birim kapısı ve lint geçti. Günlükler `build/dalga45/07-*.log`.
+
+## 8 — Pencere döşeme
+
+- Başlığı kenara veya köşeye bırakmak pencereyi yarıya ya da çeyreğe döşer. Başlığı tekrar içe çekmek pencereyi döşeme öncesindeki boyutuna getirir. Super+Ok yarım ekrana döşer. Ardışık yatay ve dikey oklar çeyrek seçer. Çözünürlük değişince döşemenin sınırları yeniden hesaplanır. [QEMU ekranı](dalga45_ekranlar/08_pencere_doseme.png)
+- C ve öz derleyicide QMP serbest pencereyi, kenar ve köşe sürüklemesini, çeyreklerin her birini ve 1280×800 → 1920×1080 geçişinden sonraki sınırları ölçtü. Eski yarım ekran ve pencere işlemleri kapıları geçti. Tek sayılı çalışma alanındaki bölme birim testinde doğrulandı.
+- Super+Yukarı tuşunu alt yarıya yönlendiren mutasyon iki derleyicide ELF üretti ve üst yarı çerçevesi bekleyen piksel kapısına takıldı. Lint geçti. Günlükler `build/dalga45/08-*.log`.
