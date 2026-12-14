@@ -207,15 +207,23 @@ def acpi_guc_dugmesi(c):
     def oku(port):
         return int(monitor(f'i /h {port:#x}').split('=')[1], 16)
 
-    etkin = oku(pm1a + 2)
+    assert oku(pm1a + 2) & 0x100
     assert (oku(pm1a) & 0x100) == 0
-    # QEMU, güç düğmesi olayını üretmek için PM1_EN bitini bekler.
-    monitor(f'o /h {pm1a + 2:#x} {etkin | 0x100:#x}')
-    try:
-        c.q.call('system_powerdown')
-        bekle('QEMU ACPI PWRBTN_STS', lambda: oku(pm1a), lambda v: v & 0x100, sure=3, surec=c.p)
-    finally:
-        monitor(f'o /h {pm1a + 2:#x} {etkin:#x}')
+    sayac = c.sayi("guc_sci_sayac")
+    assert sayac
+    once = int.from_bytes(c.mem(sayac, 8), "little")
+    olay = len(c.q.olaylar)
+    c.q.call("system_powerdown")
+    bekle("ACPI SCI sonrası QMP S5", lambda: c.q.call("query-status")["status"],
+          lambda s: s == "shutdown", sure=10, surec=c.p)
+    assert int.from_bytes(c.mem(sayac, 8), "little") == once + 1
+    assert not (oku(pm1a) & 0x100), "SCI işleyicisi PWRBTN_STS bitini temizlemeli"
+    assert c.output() == c.expected + "Sistem kapatılıyor.\n".encode()
+    guc = [o for o in c.q.olaylar[olay:] if o["event"] == "SHUTDOWN"]
+    assert len(guc) == 1 and guc[0]["data"]["guest"]
+    c.q.call("quit")
+    assert c.p.wait(timeout=5) == 0
+    print("ACPI güç düğmesi: FADT, SCI ve temiz S5", flush=True)
 
 
 def uygulamayi_kapat(c, konum, komut):
@@ -308,10 +316,9 @@ def pencere_kos(c, *, ag_adi=None):
     dugme(c, False)
     git(c, 365, 100)
     ekran(c, (), -1, (365, 100), 'fare bırakıldı')
-    acpi_guc_dugmesi(c)
-    cubuk(c, rtc, (), -1, durum=7)
+    cubuk(c, rtc, (), -1, durum=3)
     uygulamayi_kapat(c, konum, 'baslat masaustu')
-    print('MASAUSTU OK ekran, odak, boyut, görev çubuğu, RTC, ağ ve ACPI güç düğmesi', flush=True)
+    print('MASAUSTU OK ekran, odak, boyut, görev çubuğu, RTC, ağ ve ACPI güç durumu', flush=True)
 
 
 def terminal_kos(c):
@@ -379,10 +386,14 @@ def kos(w, terminal=False):
     usb, nvme, sata = imajlar(w, programlar)
     ag = ('-nic', 'none') if terminal else (
         '-netdev', 'user,id=d33local,restrict=on', '-device', 'e1000,netdev=d33local,id=d33net')
-    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=ag) as (q, proc, seri):
+    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=ag, kapaninca_dur=not terminal) as (q, proc, seri):
         c = SurecConsole(w, q, proc, seri)
-        terminal_kos(c) if terminal else pencere_kos(c, ag_adi='d33net')
-        c.shutdown()
+        if terminal:
+            terminal_kos(c)
+            c.shutdown()
+        else:
+            pencere_kos(c, ag_adi='d33net')
+            acpi_guc_dugmesi(c)
 
 
 if __name__ == '__main__':

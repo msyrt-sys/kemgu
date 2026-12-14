@@ -55,6 +55,16 @@ def denetle(command,dump,w,descriptors,text):
     assert ref and 10<=ticks<=100 and period>=100, kal.groups()
     tsc,tsc_ms,referans=map(int,ref.groups())
     assert tsc>0 and 0<tsc_ms and period==referans==elapsed*(tsc_ms*10)//tsc
+    hpet = re.search(r"HPET_TSC (\d+) (\d+) (\d+)", text)
+    if hpet:
+        adres, donem_fs, hpet_tsc_ms = map(int, hpet.groups())
+        def hpet_oku(ofset):
+            yazi = command("human-monitor-command", {"command-line": f"xp /1gx {adres + ofset:#x}"})
+            return int(yazi.rsplit(":", 1)[1].strip(), 16)
+        assert hpet_oku(0) >> 32 == donem_fs
+        assert hpet_oku(16) & 1
+        assert abs(hpet_tsc_ms - tsc_ms) * 20 <= tsc_ms, (hpet_tsc_ms, tsc_ms)
+
     # HMP durumları ayrıca ham kanıt olarak saklanır; aşağıdaki sayım donanım davranışıdır.
     hw={}
     for name in ('lapic','pic'):

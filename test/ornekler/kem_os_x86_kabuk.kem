@@ -10805,6 +10805,7 @@ işlev main() -> tam32 {
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    kap_damga("bellek");
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
+   guc_sci_kur(b);
    acilis_goster(1,0);
    kap_damga("acpi");
    eğer guc_ps2_izin() {

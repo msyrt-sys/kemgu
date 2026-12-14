@@ -12,12 +12,12 @@ tur() (
     UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$w" \
         UEFI_DERLEYICI="build/$d" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         bash test/bm_x86_uefi_harness.sh
-    python3 tests/qemu/surec_elf.py "$w/zaman44.elf" --kaynak tests/drivers/uart/dalga44_zaman_konuk.kem --derleyici "build/$d"
+    python3 tests/qemu/surec_elf.py "$w/saat.elf" --kaynak test/kullanici/saat.kem --derleyici "build/$d"
     python3 tests/drivers/uart/dalga44_zaman_qemu.py "$w"
     y="$w-pit"
     mkdir -p "$y"
     cp -a "$w/esp" "$y/"
-    cp "$w/k.elf" "$w/zaman44.elf" "$y/"
+    cp "$w/k.elf" "$w/saat.elf" "$y/"
     python3 tests/drivers/uart/dalga44_zaman_qemu.py "$y" --pit
 )
 tur kemgu &

@@ -65,3 +65,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn 
 - ACPI HPET tablosu doğrulandığında ana sayaç TSC frekansını 20 ms aralıkta ölçüyor. HPET yoksa PIT kalibrasyonu kullanılıyor. LAPIC 10 ms zaman dilimi ve mevcut monoton çağrıların sözleşmesi korunuyor.
 - `dalga44-zaman` iki derleyicide QMP yetenek, etkinleştirme ve sayaç yazmaçlarını okudu. PIT 999.000 çevrim/ms, HPET C derleyicisinde 1.001.111 ve öz derleyicide 1.001.201 çevrim/ms verdi. Fark sınırı %5. İstenen 240 ms konuk uykusu HPET ile 240–250 ms ve PIT ile 240 ms ölçüldü. Kabul aralığı 24–27 konuk tiki. Seri komut ve QMP dahil bağımsız HPET ölçüm aralığı 220–480 ms.
 - HPET çarpanını yarıya indiren mutasyon iki derleyicide ELF üretti ve PIT karşılaştırmasında 500.565 ile 500.588 çevrim/ms ölçüldüğü için yakalandı. Lint geçti. Günlükler `build/dalga44/zaman-ilk.log` ve `zaman-mut-*.log`.
+
+## Ara tam takım 10
+
+İlk Spark koşumu 21 dk 20 sn sürdü ve çıkış 2 verdi. 258 kapı geçti, altı kapı kırmızı döndü. Önceki PS/2 masaüstü kâhinleri, SCI işleyicisinin temizlediği PWRBTN_STS bitini bekliyordu. APIC örneği kabuğa ait SCI yönlendirmesini de kaydediyordu. Donanım raporu kâhini SCI kesme türünü saymıyordu. Kapı-yüzey denetimi ayrı uyku fikstürünü tam takımda bulamadı. Tanı dizinleri `build/dalga44/ara10-tanilar/` altında, ham rapor `build/dalga44/ara10.*` altında.
+
+SCI kaydı kabuğun açılışına taşındı. PS/2 kapıları oturum sonunda QMP kapanışını ve kesme sayısını, donanım kapısı da yeni kesme türünü ölçüyor. HPET, eski APIC testine eklendi. Sürücü kapısı `baslat saat geri 1` uygulamasının iki seri işareti arasındaki konuk tiklerini ölçüyor. Kabul aralığı 92–115 tik ve QMP HPET ile 900–1.250 ms. Hedefli çapraz ölçüm günlükleri `build/dalga44/ara10-*-onarim.log` ve `build/dalga44/zaman-son*.log` altında.
