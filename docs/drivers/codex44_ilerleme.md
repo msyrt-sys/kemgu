@@ -59,3 +59,9 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn 
 - FADT, FACS ve DSDT doğrulandığında güç menüsündeki **Uyut** seçeneği ACPI S3'e geçer. OVMF uyanış vektörü üzerinden EFI açılışı aygıtları yeniden kurar. Açık pencerelerin kaydedilmiş yerleşimi geri gelir. Bellekteki süreç durumu geri yüklenmez. [QEMU örneği](dalga44_ekranlar/09_uyku.png)
 - `dalga44-uyku` C ve öz derleyicide `SUSPEND`, gerçek FACS vektörü, `system_wakeup`, `WAKEUP`, Dosyalar pikselleri, DHCP ve USB'den dizin okumayı doğruladı. QEMU `ICH9-LPC.disable_s3=1` ile seçeneğin gizlendiği de ölçüldü.
 - Yanlış uyku eylemi gönderen iki derleyicinin mutasyonu QMP'yi `running` durumunda bıraktı ve kapı yakaladı. İlk USB canlı ortamında oturum kaydı etkin değildi. Pencere geri yükleme kapısı bu nedenle kurulu NVMe oturumunu kullanır. Günlükler `build/dalga44/uyku-*.log`.
+
+## 10 — HPET ve TSC kalibrasyonu
+
+- ACPI HPET tablosu doğrulandığında ana sayaç TSC frekansını 20 ms aralıkta ölçüyor. HPET yoksa PIT kalibrasyonu kullanılıyor. LAPIC 10 ms zaman dilimi ve mevcut monoton çağrıların sözleşmesi korunuyor.
+- `dalga44-zaman` iki derleyicide QMP yetenek, etkinleştirme ve sayaç yazmaçlarını okudu. PIT 999.000 çevrim/ms, HPET C derleyicisinde 1.001.111 ve öz derleyicide 1.001.201 çevrim/ms verdi. Fark sınırı %5. İstenen 240 ms konuk uykusu HPET ile 240–250 ms ve PIT ile 240 ms ölçüldü. Kabul aralığı 24–27 konuk tiki. Seri komut ve QMP dahil bağımsız HPET ölçüm aralığı 220–480 ms.
+- HPET çarpanını yarıya indiren mutasyon iki derleyicide ELF üretti ve PIT karşılaştırmasında 500.565 ile 500.588 çevrim/ms ölçüldüğü için yakalandı. Lint geçti. Günlükler `build/dalga44/zaman-ilk.log` ve `zaman-mut-*.log`.

@@ -1914,3 +1914,12 @@ dalga44-uyku:
 
 _dalga44-uyku: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_uyku.sh
+
+.PHONY: dalga44-zaman _dalga44-zaman
+test-drivers: dalga44-zaman
+
+dalga44-zaman:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-zaman
+
+_dalga44-zaman: $(X86_KAHIN_ON)
+	@bash tests/drivers/uart/dalga44_zaman.sh

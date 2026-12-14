@@ -86,6 +86,7 @@ işlev uefi_bellek_kur_ic(b: UefiBilgi,surec: mantıksal) -> sonuç<mantıksal,m
   eşleş uefi_acpi_esle(&değişken d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eşleş uefi_pci_esle(&değişken d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eşleş uefi_apic_esle(&değişken d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
+  uefi_hpet_esle(&değişken d,b);
   eşleş uefi_guc_esle(&değişken d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eşleş pat_gop_kur(&değişken d,b) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eğer surec veya smp_birden_cok {

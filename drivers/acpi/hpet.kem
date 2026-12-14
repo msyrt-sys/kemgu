@@ -1,0 +1,23 @@
+// ACPI HPET tablosu, Intel IA-PC HPET 1.0a §3.2.5.1.
+kullan drivers::acpi::tablo::{ sdt_coz };
+kullan drivers::ortak::bayt::{ imza_esit, oku_le64, oku_u8 };
+
+genel işlev hpet_adres(b: Dizi<dtam8>) -> sonuç<tam64,metin> {
+    eşleş sdt_coz(b) { hata(e)=>{ver hata("HPET SDT");} tamam(h)=>{
+        eğer h.uzunluk<56 veya değil imza_esit(b,0,"HPET") { ver hata("HPET imza veya boy"); }
+        // GAS: sistem belleği. QEMU ve bazı firmware'ler yazmaç genişliğini sıfır bırakır.
+        değişken bit: tam32=oku_u8(b,41);
+        eğer oku_u8(b,40)!=0 veya oku_u8(b,42)!=0 veya (bit!=0 ve bit!=64) {
+            ver hata("HPET adres uzayi");
+        }
+        değişken adres: tam64=oku_le64(b,44);
+        eğer adres<=0 veya adres>=140737488355328 veya (adres&1023)!=0 { ver hata("HPET adresi"); }
+        ver tamam(adres);
+    } }
+}
+
+genel işlev hpet_donem(yetenek: tam64) -> tam64 {
+    değişken fs: tam64=(yetenek>>32)&4294967295;
+    eğer (yetenek&255)==0 veya fs==0 veya fs>100000000 { ver 0; }
+    ver fs;
+}

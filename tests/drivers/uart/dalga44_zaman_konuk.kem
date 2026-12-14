@@ -1,0 +1,9 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken ilk: tam64=sis_tik();
+    kag_satir(tam_metin(ilk));
+    eğer sis_uyu(240)!=0 { ver 1; }
+    değişken son: tam64=sis_tik();
+    kag_satir(metin_birlestir("UYKU_TIK ",tam_metin(son-ilk)));
+    eğer son<=ilk { ver 2; }
+    ver 0;
+}
