@@ -1735,3 +1735,10 @@ dalga43-tarayici:
 
 _dalga43-tarayici: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh tarayici
+
+.PHONY: dalga43-galeri _dalga43-galeri
+dalga43-galeri:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-galeri
+
+_dalga43-galeri: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh galeri

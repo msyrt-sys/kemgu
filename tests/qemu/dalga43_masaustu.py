@@ -415,13 +415,98 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         c.shutdown()
     print('DALGA43 GOP OK 1024x768, 1280x800, 1920x1080, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
 
+
+def piksel_alani(c, x, y, gen, yuk, piksel, ad):
+    beklenen = b''.join(piksel(i, j) for j in range(yuk) for i in range(gen))
+    yol = c.w / 'dalga43-alan.ppm'
+
+    def oku():
+        g, h, veri = screendump(c.q.f, yol, c.q.response)
+        assert (g, h) == (1280, 800), (g, h)
+        goruntu = b''.join(veri[((y + j) * g + x) * 3:((y + j) * g + x + gen) * 3]
+                           for j in range(yuk))
+        if goruntu == beklenen:
+            return True
+        i = next(i for i in range(gen * yuk) if goruntu[i*3:i*3+3] != beklenen[i*3:i*3+3])
+        return x + i % gen, y + i // gen, goruntu[i*3:i*3+3].hex(), beklenen[i*3:i*3+3].hex()
+
+    bekle(ad, oku, lambda sonuc: sonuc is True, sure=15, surec=c.p)
+    return yol
+
+
+def galeri_kos(w, nvme, sata, veri, elf, ornek):
+    (_, png, desen), (_, jpeg, gri), (_, bozuk, _) = duvar_ornekleri()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'resimler': {'a.png': png, 'b.jpeg': jpeg, 'c.png': bozuk}})
+    tuval = bytes.fromhex('101d2d')
+    kenar = bytes.fromhex('73d6f5')
+
+    def kucuk(c, i, resim, secili):
+        def renk(x, y):
+            if secili and (x in (0, 95) or y in (0, 63)):
+                return kenar
+            if resim is None:
+                return tuval
+            if resim is desen and 5 <= x < 90:
+                return desen[y * 3 // 64][(x - 5) * 4 // 85]
+            if resim is gri and 16 <= x < 80:
+                return gri[0][0]
+            return tuval
+
+        return piksel_alani(c, 88 + i * 104, 152, 96, 64, renk, f'Galeri küçük resim {i}')
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        for _ in range(8):
+            tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 132, 'Bu dizinde PNG veya JPEG yok')
+        tus_vur(c, 'l', 'ctrl')
+        uygulama_hucre(c, 88, 100, '   ', arka=0x285482)
+        c.input('/ev/resimler')
+        uygulama_hucre(c, 88, 116, 'a.png')
+        kucuk(c, 0, desen, True)
+        kucuk(c, 1, gri, False)
+        kucuk(c, 2, None, False)
+        piksel_alani(c, 179, 228, 362, 272,
+                     lambda x, y: desen[y * 3 // 272][x * 4 // 362], 'PNG önizleme')
+        tus_vur(c, '4', 'shift')
+        uygulama_hucre(c, 88, 132, 'Sol/Sağ  +/-   Ctrl+L   2x')
+        yol = piksel_alani(c, 88, 228, 544, 272,
+                          lambda x, y: desen[(y + 136) * 3 // 544][(x + 90) * 4 // 724],
+                          'PNG yakınlaştırma')
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'right')
+        uygulama_hucre(c, 88, 116, 'b.jpeg')
+        kucuk(c, 1, gri, True)
+        piksel_alani(c, 224, 228, 272, 272, lambda x, y: gri[0][0], 'JPEG önizleme')
+        tus_vur(c, 'right')
+        uygulama_hucre(c, 88, 116, 'c.png')
+        uygulama_hucre(c, 88, 132, 'Resim açılamadı')
+        kucuk(c, 2, None, True)
+        tus_vur(c, 'left')
+        uygulama_hucre(c, 88, 116, 'b.jpeg')
+        tikla(c, 126, 176)
+        uygulama_hucre(c, 88, 116, 'a.png')
+        tus_vur(c, 'l', 'ctrl')
+        uygulama_hucre(c, 88, 100, '   ', arka=0x285482)
+        c.input('/ev')
+        uygulama_hucre(c, 88, 132, 'Bu dizinde PNG veya JPEG yok')
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA43 GALERİ OK PNG, JPEG, raf, yakınlaştırma, bozuk resim ve boş dizin')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -434,7 +519,8 @@ def main():
         c = acilis_konsolu(w, q, p, ser)
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
-    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos}[a.senaryo]
+    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
+           'galeri': galeri_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

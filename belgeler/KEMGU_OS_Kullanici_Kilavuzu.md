@@ -1907,7 +1907,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici`, `tarayici` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Hesap makinesi ve Sistem izleyici
@@ -1925,6 +1925,14 @@ satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
 Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
 kaydırır. Tarayıcı 64 KiB'a kadar belge gösterir. Doğrulanamayan
 sertifikanın sayfası yerine sarı bir uyarı çıkar.
+
+#### Resim galerisi
+
+KEMGU menüsünden Resim galerisi'ni açın. Galeri, `/ev` dizinindeki
+PNG ve JPEG dosyalarını küçük resimlerle gösterir. Sağ ve sol oklarla
+geçiş yapın veya küçük resme tıklayın. + ve - önizlemeyi ortasından
+yakınlaştırır ve uzaklaştırır. Ctrl+L ile bir dizin yolu girin.
+Bozuk dosya seçildiğinde hata satırı görünür.
 
 #### Ekran görüntüsü
 
