@@ -595,13 +595,63 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 ETKİLER OK gölge, kısa açılış, kapatma ve yeniden açılışta kalıcılık')
 
 
+def kisayol_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+
+    def panel(c, secim):
+        tus_vur(c, 'f2', 'alt')
+        uygulama_hucre(c, 32, 32, 'Klavye kısayolları', arka=0x384c65)
+        return uygulama_hucre(c, 32, 48, secim, arka=0x326fb2)
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        panel(c, 'Terminal  Alt+T')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 32, 112, 'Yeni tuş birleşimine basın', arka=0x384c65)
+        tus_vur(c, 'd', 'alt')
+        uygulama_hucre(c, 32, 112, 'Kısayol zaten kullanımda', arka=0x384c65)
+        tus_vur(c, 'f1', 'alt')
+        uygulama_hucre(c, 32, 112, 'Bu tuş birleşimi kullanılamaz', arka=0x384c65)
+        tus_vur(c, 'y', 'ctrl', 'alt')
+        _, yol = uygulama_hucre(c, 32, 48, 'Terminal  Ctrl+Alt+Y', arka=0x326fb2)
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        tus_vur(c, 't', 'alt')
+        piksel_kontrol(c, [(170, 72, 0x326fb2)])
+        tus_vur(c, 'y', 'ctrl', 'alt')
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+        kapat(c, konum)
+        c.shutdown()
+    assert ayar_dosyasi(Fat(veri.read()), 'kisayol') == bytes((1, 21, 6, 32, 4, 30, 4))
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+        panel(c, 'Terminal  Ctrl+Alt+Y')
+        tus_vur(c, 'backspace')
+        uygulama_hucre(c, 32, 48, 'Terminal  Alt+T', arka=0x326fb2)
+        tus_vur(c, 'esc')
+        tus_vur(c, 't', 'alt')
+        uygulama_hucre(c, 104, 84, 'Terminal 3', arka=0x326fb2)
+        kapat(c, konum)
+        c.shutdown()
+    assert ayar_dosyasi(Fat(veri.read()), 'kisayol') == bytes((1, 20, 4, 32, 4, 30, 4))
+    print('DALGA43 KISAYOL OK atama, çakışma, ayrılmış tuş, eski tuş ve kalıcı varsayılan')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama', 'etkiler'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama', 'etkiler', 'kisayol'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -615,7 +665,8 @@ def main():
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
-           'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos}[a.senaryo]
+           'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
+           'kisayol': kisayol_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

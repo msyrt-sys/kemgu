@@ -1762,7 +1762,7 @@ _dalga43-arama: $(X86_KAHIN_ON)
 dalga43-envanter:
 	@python3 -B tools/codex/dalga43_envanter.py
 
-DALGA43_X86_KAPILARI := profil baski cokme ayarlar oturum cop gop tarayici galeri gorev arama etkiler
+DALGA43_X86_KAPILARI := profil baski cokme ayarlar oturum cop gop tarayici galeri gorev arama etkiler kisayol
 
 dalga43-kapilari: dalga43-envanter
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
@@ -1790,7 +1790,8 @@ dalga43-kilavuz:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-kilavuz
 
 _dalga43-kilavuz: _dalga42-kilavuz _dalga43-arm _dalga43-ayarlar _dalga43-gop \
-  _dalga43-oturum _dalga43-cop _dalga43-tarayici _dalga43-galeri _dalga43-gorev _dalga43-arama
+  _dalga43-oturum _dalga43-cop _dalga43-tarayici _dalga43-galeri _dalga43-gorev _dalga43-arama \
+  _dalga43-etkiler _dalga43-kisayol
 	@python3 -B tools/codex/dalga27_kilavuz.py
 
 .PHONY: dalga43-etkiler _dalga43-etkiler
@@ -1811,3 +1812,10 @@ _dalga43-etki-olcum: $(X86_KAHIN_ON)
 	    w=$$(mktemp -d "build/dalga43/etki-olcum-$$d.XXXXXX") || exit $$?; \
 	    python3 -B tests/qemu/dalga43_etki_olcum.py "$$w" "build/$$d" || exit $$?; \
 	  done
+
+.PHONY: dalga43-kisayol _dalga43-kisayol
+dalga43-kisayol:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-kisayol
+
+_dalga43-kisayol: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh kisayol

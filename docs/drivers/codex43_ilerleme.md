@@ -165,3 +165,8 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 23 dk 14 sn 
 
 - Ayarlar'da F4, kırpılmış gölgeyi ve yeni pencerenin iki adımlı kenar animasyonunu birlikte açar veya kapatır. Kurulu imajda seçim korunur. İki derleyicide açık ve kapalı çizim, yeniden başlatma ve animasyon sonu doğrulandı. Gölgeyi çizimde kaldıran mutasyon (642, 160) pikselinde yakalandı. ARM64 ayar okuyucusu mevcut tema değerini ve x86_64 ayar bitini birlikte koruyor. [QEMU örneği](dalga43_ekranlar/ek01_etkiler.png)
 - Spark üzerinde QEMU/TCG'de sekiz pencereyle 12 karelik iş yükü, her derleyici ve her kip için üç kez koştu. C koşum medyanlarının medyanı 22,344 ms → 25,539 ms, tüm turlardaki en uzun kare 27,264 ms → 27,861 ms. Öz derleyicide 26,128 ms → 24,209 ms ve 30,108 ms → 26,570 ms ölçüldü. C medyanı 2. bölümdeki 66,6 ms tabanına göre %40 düşüş sınırının altında kaldı. Gölge açıkken kare başına 48.140 piksel sunuldu. Günlükler `etkiler-son.log`, `etkiler-mut.log` ve `etki-olcum-son.log` altında.
+
+## Ek 2 — Klavye kısayolu düzenleyicisi
+
+- Alt+F2 ile Terminal, Dosyalar ve Ayarlar kısayolları düzenlenir. İki derleyiciyle varsayılan, Ctrl+Alt+Y ataması, yinelenen Alt+D, ayrılmış Alt+F1, eski kısayolun etkisizleşmesi ve varsayılana dönüş doğrulandı. Kayıt FAT'tan denetlendi ve yeniden açılan QEMU'da okundu.
+- ABI 105'in kısayol kayıt türü grafik sahibi yöneticinin yedi baytlık sürümlü yapılandırmayı kaydetmesini sağlıyor. Çakışma denetimi çıkarıldığında iki kapı da uyarının piksel alanında hatayı yakaladı. Günlükler `kisayol-son2.log` ve `kisayol-mut2.log` altında. [QEMU örneği](dalga43_ekranlar/ek02_kisayol.png)

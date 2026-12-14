@@ -1910,6 +1910,15 @@ Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
 `ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
+#### Klavye kısayolları
+
+x86_64 masaüstünde Alt+F2 düzenleyiciyi açar. Oklarla Terminal, Dosyalar
+veya Ayarlar'ı seçin. Enter'a basıp yeni Ctrl veya Alt birleşimini girin.
+Geri tuşu seçili kısayolu varsayılana döndürür. Esc düzenlemeyi iptal eder
+veya paneli kapatır. Yinelenen ve masaüstüne ayrılmış birleşimler reddedilir.
+Varsayılanlar sırasıyla Alt+T, Alt+D ve Alt+A'dır. Kurulu imajda değişiklik
+`/ayarlar/kisayol` dosyasında saklanır.
+
 #### Hesap makinesi ve Görev yöneticisi
 
 KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp

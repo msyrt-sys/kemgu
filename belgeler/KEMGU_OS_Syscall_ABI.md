@@ -84,7 +84,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 102 | terminal_boyutu_bildir | 3 | Alt süreç PID, sütun, satır | 0 veya hata | x86_64 |
 | 103 | piksel_dikdortgeni | 3 | Dikdörtgen tanımı, renk tamponu, piksel cinsinden satır adımı | Ön plan sürecinin GOP dikdörtgenini aktarır. Tanım sırasıyla dört 64 bit x, y, genişlik ve yükseklik alanı taşır. Renkler 32 bit RGB'dir. | x86_64 |
 | 104 | piksel_satiri_oku | 3 | Satır, RGB bayt tamponu, piksel adedi | Ön plandaki grafik sahibine mevcut GOP satırını verir. Sonuç 0, sınır hatası -22, adres hatası -14, ön plan hatası -13. | x86_64 |
-| 105 | masa_ayar_yaz | 3 | Kayıt türü, bayt tamponu, bayt adedi | Tür 0 görünümü, tür 1 sistem ayarlarını, tür 2 grafik oturumunu kurulu diskte saklar. Grafik sahibi olan yöneticiye açılır. Başarı 0, hata negatif değer. | x86_64 |
+| 105 | masa_ayar_yaz | 3 | Kayıt türü, bayt tamponu, bayt adedi | Kurulu diskte tür 0 görünümü, tür 1 sistem ayarlarını, tür 2 grafik oturumunu ve tür 3 kısayolları saklar. Tür 3 için bir sürüm ve üç tuş/değiştirici çifti olmak üzere yedi bayt beklenir. Grafik sahibi olan yöneticiye açılır. Başarı 0, hata negatif değer. | x86_64 |
 | 106 | masa_gop | 1 | Kip numarası | Sıfır desteklenen kiplerin bit maskesini döndürür. 1, 2 ve 3 sırasıyla 1024×768, 1280×800 ve 1920×1080 seçer. Değişiklik hemen uygulanırsa 0, açılışa bırakılırsa 1, hata varsa negatif değer döner. | x86_64 |
 
 ARM fd 0, PL011 girişine bağlıdır. ARM'da 69 numaralı çağrı süreç
