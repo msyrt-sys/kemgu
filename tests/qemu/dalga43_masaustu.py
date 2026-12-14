@@ -1,6 +1,7 @@
 """Kurulu KEMGU masaüstünün QMP ve FAT kapıları."""
 
 import argparse
+from calendar import Calendar
 from pathlib import Path
 import re
 import struct
@@ -8,7 +9,7 @@ import zlib
 
 from bekle import bekle
 from dalga12_fat import Fat
-from dalga12_kahin import boot, screendump
+from dalga12_kahin import RTC, boot, screendump
 from dalga33_pencere_kahin import git
 from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
@@ -1150,6 +1151,87 @@ def pencere_gecisi_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 GEÇİŞ OK iki farklı önizleme, Alt+F4, Super+D ve geri açma', flush=True)
 
 
+def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                         '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    x, y = 912, 524
+    ay_adlari = ('Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık')
+    gun_adlari = ('Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar')
+    haftalar = Calendar().monthdayscalendar(RTC.year, RTC.month)
+    secilen = RTC.day + 1
+
+    def satir(c, s, metin, **renk):
+        return uygulama_hucre(c, x, y + s * 16, metin, **renk)
+
+    def gun_alani(gun):
+        return next((x + sutun * 32, y + (2 + hafta) * 16)
+                    for hafta, gunler in enumerate(haftalar) for sutun, g in enumerate(gunler)
+                    if g == gun)
+
+    def ac(c):
+        tikla(c, 1220, 785)
+        satir(c, 0, f'{RTC.year:04}-{RTC.month:02}')
+        satir(c, 1, ' Pzt Sal Çar Per Cum Cmt Paz')
+
+    def sec(c):
+        sx, sy = gun_alani(secilen)
+        tikla(c, sx + 8, sy + 8)
+        uygulama_hucre(c, sx, sy, f' {secilen:02} ', arka=0x326fb2)
+        bx, by = gun_alani(RTC.day)
+        uygulama_hucre(c, bx, by, f'[{RTC.day:02}]')
+        satir(c, 9, f'Seçim: {RTC.year:04}-{RTC.month:02}-{secilen:02}')
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        ac(c)
+        satir(c, 8, f'{ay_adlari[RTC.month - 1]}  {gun_adlari[RTC.weekday()]}')
+        bx, by = gun_alani(RTC.day)
+        uygulama_hucre(c, bx, by, f'[{RTC.day:02}]', arka=0x326fb2)
+        tus_vur(c, 'pgdn')
+        satir(c, 0, f'{RTC.year:04}-{RTC.month + 1:02}')
+        tus_vur(c, 'pgup')
+        satir(c, 0, f'{RTC.year:04}-{RTC.month:02}')
+        tus_vur(c, 'ret')
+        yaz(c, 'iptal')
+        tus_vur(c, 'esc')
+        satir(c, 10, 'Son not: (boş)')
+        satir(c, 12, 'Not iptal edildi')
+        sec(c)
+        for not_metni in ('İş planı', 'ikinci not'):
+            tus_vur(c, 'ret')
+            yaz(c, not_metni)
+            satir(c, 10, 'Yeni not: ' + not_metni)
+            tus_vur(c, 'ret')
+            satir(c, 10, 'Son not: ' + not_metni)
+            _, goruntu = satir(c, 12, 'Not kaydedildi')
+        ornek.write_bytes(goruntu.read_bytes())
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    fat = Fat(veri.read())
+    dizin = next(a for a in fat.directory(fat.root) if a.casefold() == 'takvim')
+    tarih = f'{RTC.year:04}-{RTC.month:02}-{secilen:02}.txt'
+    dosyalar = {a.casefold(): a for a in fat.get('/' + dizin) if a not in ('.', '..')}
+    assert set(dosyalar) == {tarih}, dosyalar
+    assert fat.get(f'/{dizin}/{dosyalar[tarih]}') == 'İş planı\nikinci not\n'.encode()
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        satir(c, 0, f'{RTC.year:04}-{RTC.month:02}')
+        sec(c)
+        satir(c, 10, 'Son not: ikinci not')
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print('DALGA45 TAKVİM OK RTC, Türkçe adlar, seçim, iptal, UTF-8 notlar ve yeniden açılış', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -1157,7 +1239,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa', 'doseme', 'pencere-gecisi', 'takvim-not'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -1172,7 +1254,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos, 'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

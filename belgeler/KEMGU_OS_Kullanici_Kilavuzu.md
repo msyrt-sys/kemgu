@@ -1881,7 +1881,9 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
 | Başlığı kenara veya köşeye sürükleme | Bırakınca yarıya veya çeyreğe döşer. Başlığı içeri çekince pencere önceki boyutuna döner. | `dalga45-doseme` |
-| Görev çubuğundaki saat | Aylık takvimi açar veya kapatır | `dalga42-takvim` |
+| Görev çubuğundaki saat | Aylık takvimi açar veya kapatır. | `dalga45-takvim-not` |
+| Takvim'de Ok, PgUp/PgDn, Home | Gün, ay ve bugün arasında gezinir. Bir günü fareyle de seçebilirsiniz. | `dalga45-takvim-not` |
+| Takvim'de Enter ve Esc | Enter seçili güne not eklemeyi başlatır ve kaydeder. Esc girişi iptal eder. Notlar `/ev/takvim` altında tarih başına bir dosyaya eklenir. | `dalga45-takvim-not` |
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
 | PrintScreen | `/ev/ekran_NNN.png` yoluna kaydeder | `dalga42-ekran-goruntusu` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |

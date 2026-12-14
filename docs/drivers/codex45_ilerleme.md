@@ -68,3 +68,9 @@ Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev �
 - Alt+Tab etkin masadaki uygulamaların başlıklarını ve canlı terminal hücrelerinden örneklenen küçük önizlemelerini gösterir. Alt bırakıldığında panel kapanır. Alt+F4 odaktaki pencereyi kapatır. Super+D etkin masanın pencerelerini küçültür. [QEMU ekranı](dalga45_ekranlar/09_pencere_gecisi.png)
 - C ve öz derleyicide QMP iki farklı terminal çıktısının önizleme piksellerini, seçim çerçevesini, panelin açılıp kapanmasını, Alt+F4 ile kapanışı ve Super+D sonrasında geri açmayı doğruladı. Eski odak kapısı ve pencere birim testleri geçti.
 - Önizleme panelinin açılmasını engelleyen mutasyon iki derleyicide ELF üretti ve Terminal 2 başlığının önizlemesini bekleyen piksel kapısına takıldı. Lint geçti. Günlükler `build/dalga45/09-*.log`.
+
+## 10 — Takvim ve günlük notlar
+
+- Takvim RTC gününü köşeli parantezle işaretler ve seçilen günü ayrı renkle gösterir. Türkçe ay ve gün adı, klavye ve fareyle gün seçimi, önceki/sonraki ay ve bugüne dönüş eklendi. Kurulu oturumda Enter bir notu `/ev/takvim/YYYY-AA-GG.txt` dosyasına ekler. Seçili tarihin son notu takvimde görünür. [QEMU ekranı](dalga45_ekranlar/10_takvim.png)
+- C ve öz derleyicide QMP RTC işaretini, ay geçişini, fareyle seçilen tarihi, Esc ile iptali ve iki UTF-8 notu doğruladı. FAT'ta yalnız seçilen tarihin dosyası yazıldı ve iki satır birebir eşleşti. Yeniden açılış son notu gösterdi. Eski takvim kapısı, Gregoryen sınır testleri ve lint geçti.
+- Bugün işaretini kaldıran mutasyon iki derleyicide ELF üretti ve `[14]` bekleyen piksel kapısına takıldı. Günlükler `build/dalga45/10-*.log`.

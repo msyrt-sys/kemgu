@@ -2089,3 +2089,11 @@ _dalga45-pencere-gecisi: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh pencere-gecisi
 
 test-drivers: dalga45-pencere-gecisi
+
+.PHONY: dalga45-takvim-not _dalga45-takvim-not
+dalga45-takvim-not:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-takvim-not
+_dalga45-takvim-not: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh takvim-not
+
+test-drivers: dalga45-takvim-not

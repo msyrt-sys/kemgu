@@ -3,7 +3,7 @@ kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_on_ek, bul_bayt_adimi };
 kullan drivers::zaman::rtc::{ RtcAn };
-kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi };
+kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi, tarih_bicim };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_dikey, du_goster, du_sutun, du_imlec_sozcugu, du_sozcuk_adim };
 kullan drivers::uygulama::html_metin::{ HtmlBag, html_duz_yazi, html_baglantilar };
 kullan drivers::ag::http::{ HttpUrl, http_url_tls, http_yon_tls };
@@ -20,7 +20,7 @@ kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, tarama_piksel }
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_iptal, satir_olay, satir_kopya, satir_yapistir, satir_sec_tik, satir_sec_ok, satir_secili, satir_sec_metni, SATIR_BAS, SATIR_SON };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_iptal, satir_olay, satir_kopya, satir_yapistir, satir_sec_tik, satir_sec_ok, satir_secili, satir_sec_metni, satir_metni, SATIR_BAS, SATIR_SON };
 kullan drivers::girdi::secim::{ TikSecimi, MetinSecimi, secim_sozcuk, secim_tik_yeni, secim_tik };
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
@@ -128,13 +128,19 @@ yapı MasaArama {
     bellek: tam64; bolge: tam64; yol: metin; sorgu: metin; icerik: mantıksal;
     duzen: tam32; sec: tam32; ust: tam32; sonuc: Dizi<metin>; ileti: metin;
 }
+yapı MasaTakvim {
+    yil: tam32; ay: tam32; gun: tam32; kurulu: mantıksal; duzen: mantıksal; ileti: metin;
+}
+işlev masa_takvim_bos(kurulu: mantıksal) -> MasaTakvim {
+    ver MasaTakvim {yil:0,ay:0,gun:0,kurulu:kurulu,duzen:yanlış,ileti:""};
+}
 yapı MasaTerminal {
     olcek: tam32;
     izleme: seçimlik<IzlemeSeri>;
     gorev: MasaGorev;
     yeniden_boyutlanir: mantıksal; gecmis_hazir: mantıksal; duzen_bolge: tam64; oturum_bolge: tam64;
     belge: MasaBelge; web: MasaWeb; galeri: MasaGaleri; arama: MasaArama;
-    dosya: MasaDosya;
+    dosya: MasaDosya; takvim: MasaTakvim;
     cwd: metin; cwd_taban: tam64;
     tur: tam32;
     ad: Dizi<tam32>;
@@ -180,7 +186,7 @@ işlev term_yeni(cwd: metin, esnek: mantıksal) -> sonuç<MasaTerminal,metin> {
         eğer esnek { konsol_gecmis_kur(&değişken ekran,TERM_ESNEK_GECMIS,TERM_GEN_AZAMI,yanlış); }
         değilse { konsol_gecmis_ac(&değişken ekran,1000); }
         ver tamam(MasaTerminal {olcek:1,izleme:hiç,gorev:MasaGorev{pidler:[],sec:0,onay:0,ileti:""},
-            yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
+            yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),takvim:masa_takvim_bos(yanlış),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
             cikti:-1,girdi:-1,kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
@@ -2800,6 +2806,7 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                 değişken t: *MasaTerminal=(*p).terminal olarak *MasaTerminal;
                 değişken oturum: MasaTerminal=*t;
                 eğer tur==MENU_DOSYALAR olarak tam64 { dosya_ciz_icerik(&değişken oturum); }
+                değilse eğer tur==MENU_TAKVIM olarak tam64 { masa_takvim_ciz_icerik(&değişken oturum,(*p).is); }
                 değilse { belge_satirlar_icerik(&değişken oturum,(*p).is); }
                 *t=oturum;
             }
@@ -3914,22 +3921,167 @@ işlev masa_takvim_tarih(is: tam64) -> seçimlik<RtcAn> {
     }
     ver değer(a);
 }
+sabit TAKVIM_NOT_DIZINI: metin="/ev/takvim";
+sabit TAKVIM_NOT_BOY: tam32=255;
+sabit TAKVIM_NOT_GUN_BOY: tam64=4096;
+
+işlev takvim_secili_tarih(t: &MasaTakvim) -> metin {
+    değişken a: RtcAn=RtcAn {yil:t.yil,ay:t.ay,gun:t.gun,saat:0,dakika:0,saniye:0};
+    eşleş tarih_bicim(a,"%Y-%m-%d") { hata(e)=>{ver "";} tamam(v)=>{ver v;} }
+}
+işlev takvim_not_yolu(t: &MasaTakvim) -> metin {
+    ver dosya_yol(TAKVIM_NOT_DIZINI,metin_birlestir(takvim_secili_tarih(t),".txt"));
+}
+işlev takvim_not_oku(t: &MasaTakvim,is: tam64) -> metin {
+    değişken fd: tam64=sis_ac(takvim_not_yolu(t),0);
+    eğer fd<0 { ver ""; }
+    değişken boy: tam64=sis_konumla(fd,0,2);
+    değişken adet: tam64=boy;
+    eğer adet>(TAKVIM_NOT_BOY olarak tam64)+1 { adet=(TAKVIM_NOT_BOY olarak tam64)+1; }
+    eğer boy<=0 veya sis_konumla(fd,boy-adet,0)!=boy-adet { sis_kapat(fd); ver ""; }
+    değişken n: tam64=sis_oku(fd,is,adet);
+    sis_kapat(fd);
+    eğer n<=0 { ver ""; }
+    eğer sis_bayt_al(is+n-1)==10 { n=n-1; }
+    sis_bayt_koy(is+n,0);
+    değişken bas: tam64=n;
+    iken bas>0 ve sis_bayt_al(is+bas-1)>=32 { bas=bas-1; }
+    ver sis_dize(is+bas);
+}
+işlev takvim_not_yaz(t: &MasaTakvim,not_metni: metin,is: tam64) -> metin {
+    değişken n: tam32=metin_uzunluk(not_metni);
+    eğer n==0 { ver "Boş not kaydedilmedi"; }
+    eğer n>TAKVIM_NOT_BOY { ver "Not en çok 255 bayt olabilir"; }
+    değişken r: tam64=sis_olustur_dizin(TAKVIM_NOT_DIZINI);
+    eğer r!=0 ve r!= -17 { ver "Takvim dizini açılamadı"; }
+    değişken fd: tam64=sis_ac(takvim_not_yolu(t),7);
+    eğer fd<0 { ver "Not dosyası açılamadı"; }
+    değişken boy: tam64=sis_konumla(fd,0,2);
+    eğer boy<0 veya boy+(n olarak tam64)+1>TAKVIM_NOT_GUN_BOY { sis_kapat(fd); ver "Günün not alanı dolu"; }
+    masa_metin_yaz(is,not_metni);
+    sis_bayt_koy(is+(n olarak tam64),10);
+    r=sis_yaz(fd,is,(n olarak tam64)+1);
+    değişken kapanis: tam64=sis_kapat(fd);
+    eğer r!=(n olarak tam64)+1 veya kapanis<0 veya sis_esitle()!=0 { ver "Not kaydedilemedi"; }
+    ver "Not kaydedildi";
+}
 işlev masa_takvim_ciz(t: &değişken MasaTerminal,is: tam64) {
+    masa_gecici_ciz(t,is,MENU_TAKVIM);
+}
+işlev masa_takvim_ciz_icerik(t: &değişken MasaTerminal,is: tam64) {
+    konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     eşleş masa_takvim_tarih(is) {
         hiç=>{dosya_satir(t,"Saat okunamadı",0,0,t.konsol.sutunlar,TERM_ON,PNC_IC);}
         değer(a)=>{
-            eşleş takvim_ay(a.yil,a.ay,a) {
+            eğer t.takvim.yil==0 {
+                t.takvim.yil=a.yil; t.takvim.ay=a.ay; t.takvim.gun=a.gun;
+            }
+            değişken yil: tam32=t.takvim.yil;
+            değişken ay: tam32=t.takvim.ay;
+            değişken gun: tam32=t.takvim.gun;
+            eşleş takvim_ay(yil,ay,a) {
                 hata(e)=>{dosya_satir(t,e,0,0,t.konsol.sutunlar,TERM_ON,PNC_IC);}
                 tamam(s)=>{
                     değişken y: tam32=0;
                     için satir: s {
                         dosya_satir(t,satir,0,y,t.konsol.sutunlar,TERM_ON,PNC_IC); y=y+1;
                     }
+                    eğer t.takvim.kurulu {
+                        değişken pos: tam32=takvim_hafta_gunu(yil,ay,1)+gun-1;
+                        değişken not_satir: tam32=2+pos/7;
+                        değişken sutun: tam32=4*(pos%7);
+                        değişken secim: metin=metin_kes(dizi_al(s,not_satir),sutun,4);
+                        dosya_satir(t,secim,sutun,not_satir,4,TERM_ON,PNC_ODAK);
+                    }
+                    değişken ad: metin=metin_birlestir(takvim_ay_adi(ay),"  ");
+                    ad=metin_birlestir(ad,takvim_gun_adi(takvim_hafta_gunu(yil,ay,gun)));
+                    dosya_satir(t,ad,0,8,t.konsol.sutunlar,TERM_ON,PNC_IC);
+                    eğer değil t.takvim.kurulu { ver; }
+                    değişken tarih: metin=metin_birlestir("Seçim: ",takvim_secili_tarih(&t.takvim));
+                    dosya_satir(t,tarih,0,9,t.konsol.sutunlar,TERM_ON,PNC_IC);
+                    değişken yer: metin=takvim_not_oku(&t.takvim,is);
+                    eğer metin_uzunluk(yer)==0 { yer="(boş)"; }
+                    eğer t.takvim.duzen {
+                        yer=metin_birlestir("Yeni not: ",satir_metni(t.duzen));
+                    } değilse { yer=metin_birlestir("Son not: ",yer); }
+                    dosya_satir(t,yer,0,10,t.konsol.sutunlar,TERM_ON,PNC_IC);
+                    dosya_satir(t,"Enter not, PgUp/PgDn ay",0,11,t.konsol.sutunlar,TERM_ON,PNC_IC);
+                    dosya_satir(t,t.takvim.ileti,0,12,t.konsol.sutunlar,TERM_ON,PNC_IC);
                 }
             }
         }
     }
 }
+işlev takvim_ay_adim(t: &değişken MasaTakvim,adim: tam32) -> mantıksal {
+    değişken ay: tam32=t.ay+adim;
+    değişken yil: tam32=t.yil;
+    eğer ay==0 { yil=yil-1; ay=12; }
+    değilse eğer ay==13 { yil=yil+1; ay=1; }
+    eğer yil<1 veya yil>9999 { ver yanlış; }
+    t.yil=yil; t.ay=ay; t.gun=masa_alt(t.gun,takvim_gun_sayisi(yil,ay));
+    ver doğru;
+}
+işlev takvim_gun_adim(t: &değişken MasaTakvim,adim: tam32) {
+    değişken gun: tam32=t.gun+adim;
+    değişken son: tam32=takvim_gun_sayisi(t.yil,t.ay);
+    eğer gun<1 {
+        eğer takvim_ay_adim(t,-1) { t.gun=takvim_gun_sayisi(t.yil,t.ay)+gun; }
+    } değilse eğer gun>son {
+        eğer takvim_ay_adim(t,1) { t.gun=gun-son; }
+    } değilse { t.gun=gun; }
+}
+işlev masa_takvim_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,is: tam64) {
+    eğer t.takvim.yil==0 { ver; }
+    eğer t.takvim.duzen {
+        eğer (mod&6)!=0 { ver; }
+        eğer kod==1 {
+            t.takvim.duzen=yanlış; t.takvim.ileti="Not iptal edildi";
+            term_duzen(t,TusOlayi::Yok,doğru,"");
+        } değilse {
+            eşleş term_duzen(t,term_tus(kod,unicode),yanlış,"") {
+                hiç=>{}
+                değer(yazi)=>{
+                    t.takvim.ileti=takvim_not_yaz(&t.takvim,yazi,is);
+                    t.takvim.duzen=yanlış;
+                }
+            }
+        }
+    } değilse {
+        eğer mod!=0 { ver; }
+        t.takvim.ileti="";
+        eşleş kod {
+            331=>{takvim_gun_adim(&değişken t.takvim,-1);}
+            333=>{takvim_gun_adim(&değişken t.takvim,1);}
+            328=>{takvim_gun_adim(&değişken t.takvim,-7);}
+            336=>{takvim_gun_adim(&değişken t.takvim,7);}
+            329=>{takvim_ay_adim(&değişken t.takvim,-1);}
+            337=>{takvim_ay_adim(&değişken t.takvim,1);}
+            327=>{
+                eşleş masa_takvim_tarih(is) {
+                    hiç=>{}
+                    değer(a)=>{t.takvim.yil=a.yil; t.takvim.ay=a.ay; t.takvim.gun=a.gun;}
+                }
+            }
+            28=>{
+                eğer t.takvim.kurulu {
+                    term_duzen(t,TusOlayi::Yok,doğru,"");
+                    t.takvim.duzen=doğru;
+                }
+            }
+            _=>{}
+        }
+    }
+    masa_takvim_ciz(t,is);
+}
+işlev masa_takvim_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,is: tam64) {
+    eğer t.takvim.duzen veya t.takvim.yil==0 veya x>=28 veya y<2 veya y>=8 { ver; }
+    değişken ilk: tam32=takvim_hafta_gunu(t.takvim.yil,t.takvim.ay,1);
+    değişken gun: tam32=(y-2)*7+x/4-ilk+1;
+    eğer gun<1 veya gun>takvim_gun_sayisi(t.takvim.yil,t.takvim.ay) { ver; }
+    t.takvim.gun=gun; t.takvim.ileti="";
+    masa_takvim_ciz(t,is);
+}
+
 işlev masa_acik_uygulama(m: &PencereMasa,ts: Dizi<MasaTerminal>,tur: tam32) -> tam32 {
     için p: m.pencereler {
         eğer p.acik ve p.masa_no==m.masa_no ve p.kimlik<=dizi_boyut(ts) ve dizi_al(ts,p.kimlik-1).tur==tur { ver p.kimlik; }
@@ -3957,6 +4109,7 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
     değişken yuk: tam32=160;
     eğer tur==MENU_TAKVIM { x=m.gen-280; y=m.yuk-184; yuk=176; }
     değişken gen: tam32=272;
+    eğer tur==MENU_TAKVIM ve erisim.kurulu { gen=368; yuk=272; x=m.gen-376; y=m.yuk-280; }
     eğer tur==MENU_IZLEYICI { gen=560; yuk=360; }
     eğer tur==MENU_TARAYICI { gen=560; yuk=344; }
     eğer tur==MENU_GALERI { gen=560; yuk=440; }
@@ -3993,7 +4146,10 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
     }
     eğer tur==MENU_SISTEM { masa_donanim_ac(&değişken t,is); }
     eğer tur==MENU_AYARLAR { masa_erisim_ayar(&değişken t,erisim); }
-    eğer tur==MENU_TAKVIM { masa_takvim_ciz(&değişken t,is); }
+    eğer tur==MENU_TAKVIM {
+        t.takvim=masa_takvim_bos(erisim.kurulu);
+        masa_takvim_ciz(&değişken t,is);
+    }
     eğer tur==MENU_HESAP { term_satir(&değişken t,"+ - * / ve parantez"); }
     eğer tur==MENU_TARAYICI {
         t.web=web_bos();
@@ -4876,7 +5032,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer baglam==0 veya m.odak<1 veya (sis_alan(olay,4)&15)==3 { masa_kapanis(masa_kayit,kayit,kayit_yolu,&m,oturumlar);ver 0; }
             değişken odak: MasaTerminal=dizi_al(oturumlar,m.odak-1);
             eğer odak.pid==0 ve (odak.tur!=MENU_DOSYALAR veya odak.dosya.islem==0) ve değil odak.belge.ad_iste ve
-                (odak.tur!=MENU_TARAYICI veya değil odak.web.adres) ve (odak.tur!=MENU_AYARLAR veya erisim.duzen<0) ve
+                (odak.tur!=MENU_TAKVIM veya değil odak.takvim.duzen) ve (odak.tur!=MENU_TARAYICI veya değil odak.web.adres) ve (odak.tur!=MENU_AYARLAR veya erisim.duzen<0) ve
                 (odak.tur!=MENU_GALERI veya değil odak.galeri.duzen) ve (odak.tur!=MENU_IZLEYICI veya odak.gorev.onay==0) ve
                 (odak.tur!=MENU_ARAMA veya odak.arama.duzen==0) {
                 masa_kapanis(masa_kayit,kayit,kayit_yolu,&m,oturumlar);ver 0;
@@ -4923,6 +5079,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         } değilse { masa_hasar_pencere(&değişken h,&m,p); }
                         degisti=doğru;
+                    } değilse eğer t.tur==MENU_TAKVIM ve tiklandi {
+                        masa_takvim_fare(&değişken t,sx,sy,is);
+                        masa_hasar_pencere(&değişken h,&m,p); degisti=doğru;
                     } değilse eğer t.tur==MENU_IZLEYICI ve tiklandi ve sy>=3 ve sy<=10 {
                         masa_gorev_sec(&değişken t,sy-3); masa_izleme_ciz_yazi(&değişken t,is);
                         masa_hasar_pencere(&değişken h,&m,p); degisti=doğru;
@@ -5132,7 +5291,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 dizi_yaz(oturumlar,no,t);
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_TAKVIM {
-                // Takvim salt okunurdur.
+                masa_takvim_tus(&değişken t,kod,mod,sis_alan(olay,2),is);
+                dizi_yaz(oturumlar,no,t);
+                eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_DUZENLE veya t.tur==MENU_GORUNTULEYICI veya t.tur==MENU_SISTEM {
                 eğer t.tur==MENU_DUZENLE ve değil t.belge.ad_iste ve mod==2 ve kod==46 {
                     pano=belge_kopyala(&değişken t.belge,pano,pano_taban);
