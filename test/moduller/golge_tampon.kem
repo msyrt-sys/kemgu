@@ -1,0 +1,3 @@
+// [D-958] C45-001 fikstürü: genel `sozcuk` (iki parametre).
+genel yapı Tampon { genel deger: tam32; }
+genel işlev sozcuk(t: &Tampon, b: tam32) -> tam32 { ver t.deger + b; }

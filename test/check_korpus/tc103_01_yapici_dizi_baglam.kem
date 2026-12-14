@@ -1,0 +1,20 @@
+// [D-959] Yapıcı (`değer`/`tamam`/`hata`) argümanındaki DİZİ LİTERALİ, beklenen yük tipinin
+// eleman bağlamında denetlenir (C D-955 aynası). Öncesinde öz derleyici dizi bağlamını ÇAĞRI
+// sınırında kesiyordu: 2^33 içeren geçerli literaller sahte T013 alıyor (POZİTİF şekiller),
+// `Dizi<tam8>` yüküne 300 sessizce kabul ediliyordu (NEGATİF şekiller, T043 beklenir).
+işlev p1() -> seçimlik<Dizi<tam64>> { ver değer([8589934592, 1]); }
+işlev p2() -> sonuç<Dizi<tam64>, metin> { ver tamam([8589934592, 1]); }
+işlev p3() -> sonuç<metin, Dizi<tam64>> { ver hata([8589934592, 1]); }
+işlev p4() -> seçimlik<sonuç<Dizi<tam64>, metin>> { ver değer(tamam([8589934592, 1])); }
+sabit S: seçimlik<Dizi<tam64>> = değer([8589934592, 1]);
+işlev p5() -> seçimlik<Dizi<tam64>> {
+    değişken s: seçimlik<Dizi<tam64>> = hiç;
+    s = değer([8589934592, 1]);
+    ver s;
+}
+işlev n1() -> seçimlik<Dizi<tam8>> { ver değer([1, 300]); }
+işlev n2() -> sonuç<Dizi<tam8>, metin> { ver tamam([1, 300]); }
+işlev n3() -> sonuç<metin, Dizi<tam8>> { ver hata([1, 300]); }
+işlev n4() -> seçimlik<sonuç<Dizi<tam8>, metin>> { ver değer(tamam([1, 300])); }
+işlev n5() -> seçimlik<Dizi<Dizi<tam8>>> { ver değer([[1], [2, 300]]); }
+işlev main() -> tam32 { ver 0; }

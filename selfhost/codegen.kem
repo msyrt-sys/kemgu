@@ -92,6 +92,7 @@ yapı Ayr {
                              // ("i8"/"i16"/"i32"/"i64"); değilse "". deref-read yük-tipi (C pointee_llvm_tip aynası).
     beklenen_elem: metin;// CG8: sonraki [] literali için beklenen eleman tipi
     beklenen_ll: metin;  // D3: beklenen tagged-union LLVM tipi ({i8,..}) — yapıcı bağlamı
+    yapici_bek: metin;     // [D-959] doğrudan çocuk yapıcı çağrısının (değer/tamam/hata) beklenen TAM tipi
     birlestir_bek: metin;  // [D-875] G20: annotasyonlu bağlamanın IR tipi — görev_birleştir T'si bilinmezse
     beklenen_yapi: metin;// D-307: beklenen mono yapı IR ("%Kutu$i32") — construction bağlamı
     son_elem: metin;     // CG8: son ifade Dizi ise eleman tipi
@@ -18893,10 +18894,32 @@ işlev salt_okunur_ref_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     }
     ver yanlış;
 }
+// [D-959] Yapıcı çağrısı (`değer(..)`/`tamam(..)`/`hata(..)`) + beklenen tam tip → yükün beklenen tipi
+// ("?" = bilinmiyor). C `tip_belirle_beklenen` yapıcı argümanını yük tipiyle çıkarsar (D-955); self'te dizi
+// bağlamı ÇAĞRI sınırında kesildiği için `ver değer([2^33, 1])` sahte T013 alıyor, `değer([1, 300])`
+// (Dizi<tam8>) T043'ü kaçırıyordu.
+işlev yapici_yuk_tipi(p: &değişken Ayr, idx: tam32, yb: metin) -> metin {
+    eğer (metin_esit(yb, "") veya metin_esit(yb, "?")) { ver "?"; }
+    eğer metin_esit(dizi_al(p.a_ad, idx), "CAGRI") == yanlış { ver "?"; }
+    eğer dizi_al(p.a_cs, idx) != 2 { ver "?"; }
+    değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+    eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") == yanlış { ver "?"; }
+    eğer yerel_var_mi(p, dizi_al(p.a_deg, h)) { ver "?"; }
+    değişken f: metin = dizi_al(p.a_deg, h);
+    eğer metin_esit(f, "değer") ve metin_baslar(yb, "seçimlik<") {
+        değişken on: tam32 = metin_uzunluk("seçimlik<");
+        ver metin_kes(yb, on, metin_uzunluk(yb) - on - 1);
+    }
+    eğer metin_esit(f, "tamam") { ver sonuc_arg(yb, yanlış); }
+    eğer metin_esit(f, "hata") { ver sonuc_arg(yb, doğru); }
+    ver "?";
+}
 işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer metin_esit(dizi_al(p.a_ad, idx), "CAGRI") {
         değişken eski_db: metin = p.dizi_bek;
         p.dizi_bek = "?";
+        değişken yyt: metin = yapici_yuk_tipi(p, idx, p.yapici_bek);
+        eğer metin_baslar(yyt, "Dizi<") { p.dizi_bek = dizi_ic_tip(yyt); }
         kontrol_dugum_ic(p, idx);
         p.dizi_bek = eski_db;
         ver 0;
@@ -18911,6 +18934,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     // (`kontrol_dugum`, D-859); işlev türü kuralı ayrı ve dar taşınır.
     değişken dbt: tam32 = p.dizi_bek_tn;
     p.dizi_bek_tn = 0 - 1;
+    // [D-959] Yapıcı bağlamı YALNIZ doğrudan çocuğa geçer (burada tüketilir).
+    değişken gelen_yb: metin = p.yapici_bek;
+    p.yapici_bek = "";
     // [D-723] satıriçi_asm C SIRASIYLA: G002 → AS001 → çıktılar → girdiler
     // (girdiler tip_belirle ile BU noktada gezilir). Genel çocuk gezintisi
     // girdileri AS001'den ÖNCE gezdiği için tanı sırası ayrışıyordu.
@@ -19354,9 +19380,12 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         // ESC_CAGIRAN terfisinden bilinçli olarak MUAF tutar (`görev_başlat(|| ..)`
         // deseni; görev'in kendi R-YAKALAMA-THREAD sahiplik modeli var). Ada BAĞLI
         // lambda muaf DEĞİL (`değişken f = || s; al(f)` → G005; ölçüldü).
+        değişken yb_arg: metin = yapici_yuk_tipi(p, idx, gelen_yb);   // [D-959] iç içe yapıcı
         iken k < hc {
             değişken arg2: tam32 = dizi_al(p.cocuk, hb + k);
+            eğer (k == 1) ve (hc == 2) { p.yapici_bek = yb_arg; }
             kontrol_dugum(p, arg2);
+            p.yapici_bek = "";
             // Ödünç, büyüyen diziye yazılarak çağrı süresinin dışına taşınamaz.
             eğer metin_esit(dizi_al(p.a_ad, hedef), "TANIMLAYICI") {
                 değişken dan: metin = dizi_al(p.a_deg, hedef);
@@ -19441,7 +19470,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken th_deg: tam32 = dizi_boyut(p.th_kod);
         p.dizi_bek_tn = dizi_eleman_tn(p, htn);
         m4_isaretle_yapi(p, deger, htn);   // [D-861] E5c
+        eğer htn >= 0 { p.yapici_bek = tip_str(p, htn); }   // [D-959] `s = değer([..])`
         kontrol_dugum(p, deger);
+        p.yapici_bek = "";
         p.dizi_bek_tn = 0 - 1;
         değişken deg_hata: mantıksal = dizi_boyut(p.th_kod) > th_deg;
         eğer (metin_esit(dizi_al(p.a_ad, hedef), "TANIMLAYICI") == yanlış)
@@ -19683,12 +19714,19 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer metin_esit(ad, "VER") { cbt = dizi_eleman_tn(p, p.aktif_donus_tn); }
     eğer metin_esit(ad, "DIZI_OLUSTUR") { cbt = dizi_eleman_tn(p, dbt); }
     değişken th_el: Dizi<tam32> = [];   // [D-793] DIZI_OLUSTUR: eleman alt ağaçlarının tanı sınırları
+    // [D-959] son çocuğa (değer/yapıcı argümanı) verilecek yapıcı bağlamı: `ver` dönüşü, bildirim annotasyonu,
+    // ya da bu düğüm bir yapıcıysa kendi yük tipi (iç içe `değer(tamam(..))`).
+    değişken ybek: metin = "";
+    eğer metin_esit(ad, "VER") { ybek = p.aktif_donus; }
+    eğer (metin_esit(ad, "DEGISKEN") veya metin_esit(ad, "SABIT")) ve (annot_node(p, idx) >= 0) { ybek = tip_str(p, annot_node(p, idx)); }
+    eğer metin_esit(ad, "CAGRI") { ybek = yapici_yuk_tipi(p, idx, gelen_yb); }
     iken i < cs {
-        eğer i == cs - 1 { th_son = dizi_boyut(p.th_kod); }
+        eğer i == cs - 1 { th_son = dizi_boyut(p.th_kod); p.yapici_bek = ybek; }
         dizi_ekle(th_el, dizi_boyut(p.th_kod));
         eğer (i == cs - 1) veya metin_esit(ad, "DIZI_OLUSTUR") { p.dizi_bek_tn = cbt; }
         kontrol_dugum(p, dizi_al(p.cocuk, cb + i)); i = i + 1;
         p.dizi_bek_tn = 0 - 1;
+        p.yapici_bek = "";
     }
     dizi_ekle(th_el, dizi_boyut(p.th_kod));
     p.aktif_donus = eski_ad_d627;
@@ -20538,7 +20576,24 @@ işlev capraz_tip_kopyala(p: &değişken Ayr, mp: &değişken Ayr, tn: tam32) ->
 // C006: `alan_tn` ise tip alt ağacı kopyalanarak YENİ yerel indekse bağlanır.
 // Böylece C oracle gibi bildirilen Dizi bağlamı korunur; skaler ve fazla
 // iç içe boş diziler mevcut tip güdümlü denetimden geçmeye devam eder.
-işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
+// [D-958] C45-001: içe aktaranın KENDİ üst düzey işlevi (gövdeyle tanımlı) aynı adlı içe aktarılan
+// imzayı GÖLGELER. Modüller genel_topla'dan ÖNCE yüklendiği için çapraz kopya önce kaydediliyor ve
+// fn_idx (ilk eşleşme) onu döndürüyordu → modülün özel `sozcuk(a)` çağrısı başka modülün genel
+// `sozcuk(t, b)` imzasıyla denetlenip sahte T010 alıyordu (C: modül kapsamı önce, OK).
+işlev ust_islev_tanimli(p: &değişken Ayr, kok: tam32, ad: metin) -> mantıksal {
+    eğer kok < 0 { ver yanlış; }
+    değişken cb: tam32 = dizi_al(p.a_cb, kok);
+    değişken cs: tam32 = dizi_al(p.a_cs, kok);
+    değişken i: tam32 = 0;
+    iken i < cs {
+        değişken c: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer metin_esit(dizi_al(p.a_ad, c), "DISA") ve (dizi_al(p.a_cs, c) > 0) { c = dizi_al(p.cocuk, dizi_al(p.a_cb, c)); }
+        eğer metin_esit(dizi_al(p.a_ad, c), "ISLEV") ve metin_esit(dizi_al(p.a_deg, c), ad) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr, kok: tam32) -> tam32 {
     // [D-763] C14-001: çıplak işlev adları (düğüm indeksleri taşınamaz → ad kanalı;
     // modülün kendi ithal ettikleri de geçişli taşınır).
     değişken ci: tam32 = 0;
@@ -20549,7 +20604,7 @@ işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
     değişken fn: tam32 = dizi_boyut(mp.fn_ad);
     değişken i: tam32 = 0;
     iken i < fn {
-        eğer fn_kayitli_mi(p, dizi_al(mp.fn_ad, i)) == yanlış {
+        eğer (fn_kayitli_mi(p, dizi_al(mp.fn_ad, i)) == yanlış) ve (ust_islev_tanimli(p, kok, dizi_al(mp.fn_ad, i)) == yanlış) {
             dizi_ekle(p.fn_ad, dizi_al(mp.fn_ad, i));
             dizi_ekle(p.fn_donus, dizi_al(mp.fn_donus, i));
             // [D-718] fn_rlin fn_ad ile PARALEL (D-452) — kopyalanmazsa sonraki
@@ -20882,7 +20937,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     // `mat::topla(..)` YOL çağrısı D-715 denetimini alsın. Modülün KENDİ
     // Ayr'inde koşulur (indeksler orada doğru), sonra capraz_imza_tasi taşır.
     nitelikli_imza_topla(&değişken mp, mkok, son_segment(modul_yol));
-    capraz_imza_tasi(p, &değişken mp);
+    capraz_imza_tasi(p, &değişken mp, kok);
     capraz_generic_tasi(p, &değişken mp, son_segment(modul_yol));   // [C27-001]
     dizi_ekle(p.yuklu_mod, son_segment(modul_yol));   // [D-824]
     değişken cb: tam32 = dizi_al(mp.a_cb, mkok);
@@ -21748,7 +21803,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         sk_pending: 0,
         reg: 0,
         cg_ad: [], cg_areg: [], cg_atip: [], cg_aref: [], son_ref: "", cg_base: 0,
-        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rsar: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", birlestir_bek: "", beklenen_yapi: "",
+        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rsar: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", yapici_bek: "", birlestir_bek: "", beklenen_yapi: "",
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [],
         lbl: 0, bb_term: 0,
