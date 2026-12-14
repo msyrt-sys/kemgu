@@ -7856,7 +7856,24 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                     eğer metin_esit(tfe, "") == yanlış { p.beklenen_elem = tfe; }
                 }
             }
+            // [C42-003] `f(dizi_olustur(N))`: parametre `Dizi<E>` ise E bağlamı kurulur.
+            // Yoksa `dizi_olustur` bilinmeyen eleman = 8 bayt alır; 16 baytlık yapı
+            // elemanında gözeler yarı boyda kalır (ölçüldü: exit 247, doğrusu 42).
+            // C bu şekilde zaten doğruydu (D-070 argüman bağlamı).
+            değişken do_eski_be: metin = p.beklenen_elem;
+            değişken do_kuruldu: mantıksal = yanlış;
+            eğer kullanici == 1 {
+                değişken dan: tam32 = dizi_al(p.cocuk, cb + i);
+                eğer metin_esit(dizi_al(p.a_ad, dan), "CAGRI") ve (dizi_al(p.a_cs, dan) >= 1) {
+                    değişken dh: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, dan));
+                    eğer metin_esit(dizi_al(p.a_ad, dh), "TANIMLAYICI") ve metin_esit(dizi_al(p.a_deg, dh), "dizi_olustur") {
+                        değişken dte: metin = dizi_arg_elem_baglam(p, idx, fname, i - 1, dan);
+                        eğer metin_esit(dte, "") == yanlış { p.beklenen_elem = dte; do_kuruldu = doğru; }
+                    }
+                }
+            }
             değişken av: metin = ifade_uret(p, dizi_al(p.cocuk, cb + i));
+            eğer do_kuruldu { p.beklenen_elem = do_eski_be; }
             p.beklenen_ll = ab_eski;
             değişken at: metin = p.son_tip;
             // D-393: ARGÜMAN, PARAMETRENİN BİLDİRİLEN IR tipine genişletilmeli.
