@@ -63,7 +63,7 @@ def denetle(command,dump,w,descriptors,text):
             return int(yazi.rsplit(":", 1)[1].strip(), 16)
         assert hpet_oku(0) >> 32 == donem_fs
         assert hpet_oku(16) & 1
-        assert abs(hpet_tsc_ms - tsc_ms) * 20 <= tsc_ms, (hpet_tsc_ms, tsc_ms)
+        assert mem(symbols["kap_tsc_ms"]) == hpet_tsc_ms
 
     # HMP durumları ayrıca ham kanıt olarak saklanır; aşağıdaki sayım donanım davranışıdır.
     hw={}
@@ -80,7 +80,12 @@ def denetle(command,dump,w,descriptors,text):
     start=mem(symbols['kap_lapic_tik']);pit=mem(symbols['kap_pit_tik']);kem=mem(symbols['kem_tik'])
     def pit_durdu():
         assert mem(symbols['kap_pit_tik']) == pit
+    if hpet:
+        hpet_ilk = hpet_oku(240)
     gozle('8 sn LAPIC/PIT kalibrasyonu', BOSTA_GOZLEM, pit_durdu)
+    if hpet:
+        hpet_sure = (hpet_oku(240) - hpet_ilk) * donem_fs / 10**15
+        assert BOSTA_GOZLEM - 1 <= hpet_sure <= BOSTA_GOZLEM + 2, hpet_sure
     end=mem(symbols['kap_lapic_tik']);pit_end=mem(symbols['kap_pit_tik']);kem_end=mem(symbols['kem_tik'])
     assert 400<=end-start<=1200 and pit==pit_end and kem_end-kem>=400,(start,end,pit,pit_end,kem,kem_end)
     print(f'✓ APIC: MADT bağımsız, IRQ0/1/12 GSI, UC, kalibrasyon {period}, 8 sn LAPIC +{end-start}/PIT +{pit_end-pit}',flush=True)
