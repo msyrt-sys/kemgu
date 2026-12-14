@@ -2,7 +2,7 @@ kullan drivers::ekran::gif::{ gif_imza, gif_coz };
 kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
 kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
@@ -39,7 +39,7 @@ kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8 } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -2355,7 +2355,7 @@ işlev arf_masa_ayar_oku(d: &değişken KabukDisk,m: &değişken PencereMasa,a: 
             }
         }
     }
-    m.tema=a.tema; a.tus.us=a.ayar.us;
+    m.tema=a.tema; klavye_duzen_ayarla(&değişken a.tus,a.ayar.us,a.ayar.f);
     eğer a.etkin ve değil arf_masa_kip(m,a,a.ayar.kip) { a.ileti="RAMFB kipi açılamadı"; }
 }
 işlev arf_kaydi_yaz(b: Dizi<dtam8>,p: tam32,n: tam64) {
@@ -2595,6 +2595,7 @@ işlev arf_masa_satir_ekle(xs: Dizi<ArfMasaSatir>,s: metin,secili: mantıksal) {
 }
 işlev arf_masa_ayar_satirlari(m: &PencereMasa,a: &değişken ArfMasa) {
     değişken klavye: metin="Klavye Türkçe Q"; eğer a.ayar.us { klavye="Klavye US"; }
+    değilse eğer a.ayar.f { klavye="Klavye Türkçe F"; }
     değişken tema: metin="Koyu tema";
     eğer a.tema==1 { tema="Karşıt tema"; } değilse eğer a.tema==3 { tema="Açık tema"; }
     değişken duvar: metin=a.duvar;
@@ -2678,7 +2679,7 @@ işlev arf_masa_ayar_degistir(d: &değişken KabukDisk,p: &değişken AvKabuk,a:
     eşleş ayar_degistir(a.ayar,satirlar) {
         hata(e)=>{a.ileti="Geçersiz ayar";}
         tamam(v)=>{
-            a.ayar=v; a.tus.us=v.us;
+            a.ayar=v; klavye_duzen_ayarla(&değişken a.tus,v.us,v.f);
             eğer ag { arf_masa_ag(p,v); }
             arf_masa_ayar_yaz(d,a,doğru);
         }
@@ -2695,8 +2696,7 @@ işlev arf_masa_ayar_sec(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &de�
         }
         2=>{a.duzen=1; a.satir=satir_yeni();}
         3=>{
-            değişken s: metin="klavye=us"; eğer a.ayar.us { s="klavye=tr-q"; }
-            arf_masa_ayar_degistir(d,p,a,[s],yanlış);
+            arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)],yanlış);
         }
         4=>{a.duzen=2; a.satir=satir_yeni();}
         5=>{

@@ -2024,3 +2024,9 @@ dalga44-pil:
 
 _dalga44-pil: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh pil
+
+.PHONY: dalga45-klavye _dalga45-klavye
+dalga45-klavye:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-klavye
+_dalga45-klavye: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh klavye

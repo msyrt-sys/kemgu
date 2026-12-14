@@ -3,6 +3,7 @@ kullan drivers::ag::bayt::{ ag_ip_oku };
 
 genel yapı SistemAyarlari {
     genel us: mantıksal;
+    genel f: mantıksal;
     genel saat_dakika: tam32;
     genel kip: metin;
     genel sabit_ip: mantıksal;
@@ -14,7 +15,7 @@ genel yapı SistemAyarlari {
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+    ver SistemAyarlari {us:yanlış,f:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
 }
 
 işlev ayar_esit(a: metin,b: metin) -> mantıksal {
@@ -86,8 +87,8 @@ işlev ayar_anahtar(s: metin) -> tam32 {
 işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<mantıksal,metin> {
     eşleş tur {
         1=>{
-            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q veya us olmali"); }
-            a.us=ayar_esit(s,"us");
+            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"tr-f") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q, tr-f veya us olmali"); }
+            a.us=ayar_esit(s,"us"); a.f=ayar_esit(s,"tr-f");
         }
         2=>{ eşleş ayar_saat(s) { hata(e)=>{ver hata(e);} tamam(n)=>{a.saat_dakika=n;} } }
         4=>{
@@ -190,9 +191,16 @@ işlev ayar_ip_metin(ip: tam64) -> metin {
     ver s;
 }
 
+genel işlev ayar_klavye_sonraki(a: SistemAyarlari) -> metin {
+    eğer a.us { ver "klavye=tr-f"; }
+    eğer a.f { ver "klavye=tr-q"; }
+    ver "klavye=us";
+}
+
 genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
     değişken klavye: metin="tr-q";
     eğer a.us { klavye="us"; }
+    değilse eğer a.f { klavye="tr-f"; }
     değişken kip: metin=a.kip;
     eğer metin_uzunluk(kip)==0 { kip="firmware"; }
     değişken xs: Dizi<metin> = [metin_birlestir("klavye=",klavye),metin_birlestir("saat_dilimi=",ayar_saat_metin(a.saat_dakika)),metin_birlestir("ekran=",kip)];

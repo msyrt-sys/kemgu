@@ -23,7 +23,7 @@ kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_iptal, satir
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
-kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, SistemAyarlari };
+kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, SistemAyarlari };
 kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA, MENU_YENIDEN, MENU_UYKU, MENU_SISTEM };
 
 sabit TERM_SUTUN: tam32 = 32;
@@ -1354,6 +1354,10 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
         eğer sis_hucre(satir,(34+ofset/8) olarak tam64,masa_olcum_yazi("Disk",olcum.disk,is+88),on olarak tam64,arka olarak tam64)!=0 veya
             sis_hucre(satir,(46+ofset/8) olarak tam64,masa_olcum_yazi("Bellek",olcum.bellek,is+88),on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     }
+    değişken klavye: metin="TR-Q";
+    eğer (durum&16)!=0 { klavye="US"; }
+    değilse eğer (durum&32)!=0 { klavye="TR-F"; }
+    eğer sis_hucre(satir,((m.gen-168)/8) olarak tam64,klavye,on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     ver masa_saat_ciz(m,is,saat);
 }
 
@@ -1944,6 +1948,7 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
     masa_ayar_satir(t,&a,2,duvar);
     değişken klavye: metin="Klavye: Türkçe Q";
     eğer a.sistem.us { klavye="Klavye: US"; }
+    değilse eğer a.sistem.f { klavye="Klavye: Türkçe F"; }
     masa_ayar_satir(t,&a,3,klavye);
     masa_ayar_satir(t,&a,4,metin_birlestir("UTC farkı (dk): ",tam_metin(a.sistem.saat_dakika olarak tam64)));
     değişken ag: metin="Ağ: DHCP";
@@ -2004,9 +2009,7 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
         }
         2=>{ a.duzen=2; a.girdi=""; }
         3=>{
-            değişken tus: metin="klavye=us";
-            eğer a.sistem.us { tus="klavye=tr-q"; }
-            masa_ayar_sistem(a,[tus],is);
+            masa_ayar_sistem(a,[ayar_klavye_sonraki(a.sistem)],is);
         }
         4=>{ a.duzen=4; a.girdi=""; }
         5=>{
@@ -4120,7 +4123,22 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken belge: metin="";
         eğer oturum ve tur==1 ve sis_alan(olay,3)==1 {
             değişken gecmis_tusu: mantıksal=ham_kod==61 ve ham_mod==4 ve değil kisayol.acik;
-            eğer ham_kod==38 ve ham_mod==6 ve değil kisayol.duzen {
+            eğer ham_kod==57 ve ham_mod==6 ve değil kisayol.duzen {
+                menu_tusu=doğru;
+                masa_ayar_sec(&değişken erisim,3,is);
+                durum=masa_durum_oku();
+                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                için p: m.pencereler {
+                    eğer p.acik {
+                        değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
+                        eğer t.tur==MENU_AYARLAR {
+                            masa_erisim_ayar(&değişken t,erisim);
+                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            masa_hasar_pencere(&değişken h,&m,p);
+                        }
+                    }
+                }
+            } değilse eğer ham_kod==38 ve ham_mod==6 ve değil kisayol.duzen {
                 menu_tusu=doğru;
                 eğer sis_masa_kilit(0,0)==0 {
                     eğer değil masa_kilit_ekran(&m,olay,is) { ver 3; }

@@ -40,5 +40,12 @@ işlev main() -> tam32 {
                 değil metin_esit(dizi_al(satirlar,5),"oturum=kapali") { ver 8; }
         }
     }
+    eşleş ayar_coz(baytlar("klavye=tr-f")) {
+        hata(e)=>{ver 9;}
+        tamam(a)=>{
+            eğer a.us veya değil a.f veya değil metin_esit(dizi_al(ayar_satirlar(a),0),"klavye=tr-f") { ver 10; }
+        }
+    }
+    eşleş ayar_coz(baytlar("klavye=tr-x")) { hata(e)=>{} tamam(a)=>{ver 11;} }
     ver 0;
 }

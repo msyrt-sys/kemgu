@@ -1397,8 +1397,10 @@ işlev ksv_sinyal_gonder(b: &KsvBaglam,pid: tam64,kod: tam64) -> tam64 {
     }
 }
 
-işlev ksv_masa_durum() -> tam64 {
+işlev ksv_masa_durum(b: &KsvBaglam) -> tam64 {
     değişken durum: tam64=guc_masa_durum();
+    eğer b.tr.us { durum=durum|16; }
+    değilse eğer b.tr.f { durum=durum|32; }
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
         eğer guc_s3_var() { durum=durum|17592186044416; }
@@ -1748,7 +1750,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
     eğer num == KX_SIS_TUS_BEKLE { ver ksv_olay(b,a,1,-1,55); }
     eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
-    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(); }
+    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(b); }
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }

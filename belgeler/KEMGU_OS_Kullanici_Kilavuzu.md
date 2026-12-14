@@ -227,7 +227,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 
 | Anahtar | Değer |
 | --- | --- |
-| `klavye` | `tr-q` (varsayılan) veya `us` |
+| `klavye` | `tr-q` (varsayılan), `tr-f` veya `us` |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
@@ -586,7 +586,7 @@ USB fare tekerleği kabuk çıktısını üç satır kaydırır.
 `konsol ara Satır 12` kaydırma tamponundaki en yeni eşleşmeyi
 ekranın üstüne getirir.
 
-`klavye us` ve `klavye tr` fiziksel klavye düzenini değiştirir.
+`klavye tr-q`, `klavye tr-f` ve `klavye us` fiziksel klavye düzenini değiştirir. `klavye tr` Türkçe Q ile eşdeğerdir.
 Her açılışta aynı düzeni seçmek için ilgili komutu
 `/ev/.kabukrc` dosyasına bir satır olarak ekleyin.
 
@@ -1887,7 +1887,7 @@ düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı deği�
 - **Tema** satırı açık, koyu ve yüksek karşıtlık arasında geçiş yapar.
 - **Duvar** alanına PNG veya JPEG dosyasının mutlak yolunu yazın. `-` düz
   zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
-- **Klavye** satırı Türkçe Q ve US düzenleri arasında geçiş yapar.
+- **Klavye** satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar. Kurulu oturumda Ctrl+Alt+Boşluk aynı sırayı izler ve seçimi kaydeder. Görev çubuğu etkin düzeni gösterir.
 - **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
 - **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
   boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.
@@ -2062,7 +2062,7 @@ F1 Ayarlar'ı, F2 Dosyalar'ı açar. Ctrl+N bir terminal alanı açar ve
 Ctrl+L odaktaki terminalin dizinini değiştirir. Ayarlar ve Dosyalar
 görev çubuğundaki düğmelerden de açılır.
 
-Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/US klavyeyi, saat
+Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/TR-F/US klavyeyi, saat
 dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
 1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
 alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
@@ -2092,7 +2092,7 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
 2. Duvar satırında `/ev/duvar.png` gibi bir resim yolu girin ve
    Enter'a basın. Düz zemin için `-` yazın.
 3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
-   Klavye satırı Türkçe Q ile US arasında geçiş yapar.
+   Klavye satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar.
 4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
    değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
@@ -3166,7 +3166,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
 | `takma` | takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler. |
-| `klavye` | klavye tr&#124;us düzeni seçer. |
+| `klavye` | klavye tr-q&#124;tr-f&#124;us düzeni seçer. Kurulu masaüstünde Ctrl+Alt+Boşluk düzeni değiştirir. |
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
 | `geçmiş` | geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |

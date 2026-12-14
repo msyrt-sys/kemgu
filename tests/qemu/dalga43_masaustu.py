@@ -701,6 +701,38 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA43 KİLİT OK kayıt önkoşulu, maskeli giriş, yanlış parola, bekleme ve oturum dönüşü')
 
 
+def klavye_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def cubuk(c, metin):
+        uygulama_hucre(c, 1112, 784, metin, arka=0x223249)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        cubuk(c, 'TR-Q')
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 148, 'Klavye: Türkçe Q', arka=0x17283b)
+        tikla(c, 106, 151)
+        cubuk(c, 'US')
+        c.vurus('spc', 'ctrl', 'alt')
+        cubuk(c, 'TR-F')
+        uygulama_hucre(c, 88, 148, 'Klavye: Türkçe F', arka=0x326fb2)
+        screendump(c.q.f, ornek, c.q.response)
+        kapat(c, konum)
+    assert b'klavye=tr-f\n' in ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        adres = c.sayi('EKRAN_AYNA_TABAN')
+        # F düzeninde "tusum iı" yazıp diskten geri yüklenen düzeni ölç.
+        for ad in ('h', 'a', 'm', 'a', 'k', 'spc', 's', 'r', 'ret'):
+            c.vurus(ad)
+        satir = '> tusum iı\n'.encode()
+        bekle('Yeniden açılışta Türkçe F', lambda: c.mem(adres, len(satir)), lambda x: x == satir, surec=p)
+    print('DALGA45 KLAVYE OK ayar, kısayol, piksel ve yeniden açılış')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -708,7 +740,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -723,7 +755,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

@@ -1,4 +1,4 @@
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, klavye_yeni, klavye_ham_bayt, klavye_led };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, klavye_yeni, klavye_ham_bayt, klavye_duzen_ayarla, klavye_led };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 
 // Set 1 baytları: Python bytes.fromhex("e1 1d 45 e1 9d c5"). Kod bitleri E0=1<<8, E1=1<<9.
@@ -88,7 +88,30 @@ işlev test_hid_tampon() -> mantıksal {
     eğer hid_klavye_ham_doldur(&değişken h,&değişken d,son,xs) != 0 { ver yanlış; }
     ver hid_klavye_ham_doldur(&değişken kopya,&değişken d,ilk,xs) == 0;
 }
+işlev test_f() -> mantıksal {
+    değişken d: KlavyeDurumu=klavye_yeni();
+    klavye_duzen_ayarla(&değişken d,yanlış,doğru);
+    // Python list(map(ord, "fİIıiâ")).
+    eğer değil tus(&değişken d,16,16,1,102) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,58);
+    eğer değil tus(&değişken d,31,31,1,304) veya değil tus(&değişken d,19,19,1,73) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,159); klavye_ham_bayt(&değişken d,147);
+    klavye_ham_bayt(&değişken d,42);
+    eğer değil tus(&değişken d,19,19,1,305) veya değil tus(&değişken d,31,31,1,105) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,224); klavye_ham_bayt(&değişken d,56);
+    eğer değil tus(&değişken d,4,4,1,0) veya değil sessiz(&değişken d,4) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,224); klavye_ham_bayt(&değişken d,184);
+    eğer değil tus(&değişken d,33,33,1,226) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,161);
+    eğer değil tus(&değişken d,33,33,1,97) { ver yanlış; }
+    klavye_ham_bayt(&değişken d,224); klavye_ham_bayt(&değişken d,56);
+    eğer değil tus(&değişken d,26,26,1,0) { ver yanlış; }
+    klavye_duzen_ayarla(&değişken d,yanlış,yanlış);
+    klavye_ham_bayt(&değişken d,224); klavye_ham_bayt(&değişken d,184);
+    ver tus(&değişken d,18,18,1,101);
+}
 işlev main() -> tam32 {
+    eğer değil test_f() { yazdir_metin("Türkçe F, Caps, ölü tuş ve düzen değişimi"); ver 6; }
     eğer değil test_hid_tampon() { yazdir_metin("HID yirmi olay"); ver 5; }
     eğer değil test_fiziksel_tekrar() { yazdir_metin("fiziksel tus tekrari"); ver 4; }
     eğer değil test_diziler() { yazdir_metin("Pause/PrintScreen dizisi"); ver 1; }

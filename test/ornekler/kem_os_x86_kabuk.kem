@@ -68,7 +68,7 @@ kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_list
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_led, klavye_ham_bayt };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_duzen_ayarla, klavye_led, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
@@ -9775,8 +9775,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ver tamam(doğru);
     }
     eğer bm_esit(cmd,"duzen") veya bm_esit(cmd,"klavye") {
-        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") { ver hata(metin_birlestir(cmd," tr|us")); }
-        tr.us=bm_esit(arg,"us"); ver tamam(doğru);
+        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") ve değil bm_esit(arg,"tr-q") ve değil bm_esit(arg,"tr-f") {
+            ver hata(metin_birlestir(cmd," tr-q|tr-f|us"));
+        }
+        klavye_duzen_ayarla(tr,bm_esit(arg,"us"),bm_esit(arg,"tr-f")); ver tamam(doğru);
     }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
@@ -10520,7 +10522,7 @@ işlev ks_oturum_geri(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,ke: &
 }
 
 işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
-    tr.us=a.us;
+    klavye_duzen_ayarla(tr,a.us,a.f);
     güvensiz {
         kd_saat_dakika=a.saat_dakika;
         ag_ayar_dns=a.dns; ag_dns_on_son=0;

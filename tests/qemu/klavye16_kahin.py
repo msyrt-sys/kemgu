@@ -48,14 +48,18 @@ def duzen(c):
         yaz(c, 'tusum ')
         for d in degistiriciler:
             c.key(d, True)
+        olu = {'3': '^', 'bracket_right': '¨', 'semicolon': '´'} if kip == 'shift-altgr' else {}
         for tus_adi, _, _, _ in esleme:
             tus(c, tus_adi)
+            if tus_adi in olu:
+                tus(c, 'spc')
         for d in reversed(degistiriciler):
             c.key(d, False)
         tus(c, 'ret')
         kodlar = ''.join(
-            (altgr if 'alt_r' in degistiriciler else '') or (shift if 'shift' in degistiriciler else normal)
-            for _, normal, shift, altgr in esleme
+            olu.get(ad) or (altgr if 'alt_r' in degistiriciler else '')
+            or (shift if 'shift' in degistiriciler else normal)
+            for ad, normal, shift, altgr in esleme
         )
         beklenen = ('> tusum ' + kodlar + chr(10)).encode()
         # Çıktı çizimini ve kabuk işleçlerini atlayarak ham UTF-8 satırı karşılaştır.
@@ -64,6 +68,43 @@ def duzen(c):
         except AssertionError as exc:
             raise AssertionError((kip, c.mem(adres, len(beklenen)), beklenen)) from exc
         print(f'Türkçe Q {kip}: {len(esleme)} QMP tuşu', flush=True)
+
+
+def duzen_f(c):
+    c.expected = c.output()
+    c.run('duzen tr-f')
+    adres = c.sayi('EKRAN_AYNA_TABAN')
+
+    def denetle(olaylar, beklenen, *, f=True):
+        if f:
+            for ad in ('h', 'a', 'm', 'a', 'k', 'spc'):
+                tus(c, ad)
+        else:
+            yaz(c, 'tusum ')
+        for fiziksel, *modlar in olaylar:
+            for mod in modlar:
+                c.key(mod, True)
+            tus(c, fiziksel)
+            for mod in reversed(modlar):
+                c.key(mod, False)
+        tus(c, 'ret')
+        satir = f'> tusum {beklenen}\n'.encode()
+        wait_for(c.p, lambda: c.mem(adres, len(satir)) == satir)
+
+    denetle([('q',), ('i',), ('r',), ('s',), ('e',), ('g',), ('apostrophe',),
+             ('x',), ('b',), ('q', 'alt_r'), ('d', 'alt_r'), ('bracket_right', 'alt_r'),
+             ('equal', 'alt_r'), ('7', 'alt_r'), ('0', 'alt_r'), ('8', 'alt_r'),
+             ('9', 'alt_r'), ('minus', 'alt_r')], 'fnıiğüşöç@€~|{}[]\\')
+    denetle([('caps_lock',), ('s',), ('r',), ('s', 'shift'), ('r', 'shift'), ('caps_lock',),
+             ('3', 'shift', 'alt_r'), ('f',), ('bracket_left', 'alt_r'), ('d',),
+             ('semicolon', 'shift', 'alt_r'), ('t',)], 'İIiıâëó')
+    denetle([('s',), ('3', 'shift', 'alt_r'), ('backspace',), ('f',)], 'ia')
+    for ad in ('y', 'a', 'n', 'd', 'i', 'spc', 'h', 'u', 'ret'):
+        tus(c, ad)
+    denetle([('caps_lock',), ('apostrophe',), ('i',), ('caps_lock',),
+             ('3', 'shift', 'alt_r'), ('a',), ('bracket_right', 'shift', 'alt_r'),
+             ('e',), ('semicolon', 'shift', 'alt_r'), ('o',)], 'İIâëó', f=False)
+    print('Türkçe Q/F: AltGr, Caps, üç ölü tuş ve iptal', flush=True)
 
 
 def tr_tablo():
@@ -204,6 +245,8 @@ def kos(w, tur, bolum=None):
         for ad, denetim in [('duzen', duzen), ('kilit', lambda c: kilit(c, tur)), ('ozel', ozel), ('kes', kes), ('tasma', tasma)]:
             if (bolum is None or ad == bolum) and (ad != 'tasma' or tur == 'ps2'):
                 denetim(c)
+        if bolum is None or bolum == 'duzen-f':
+            duzen_f(c)
     print('KLAVYE16 OK', tur, flush=True)
 
 
@@ -211,7 +254,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin', type=Path)
     parser.add_argument('--aygit', choices=('ps2', 'usb'))
-    parser.add_argument('--senaryo', choices=('duzen', 'kilit', 'ozel', 'kes', 'tasma'))
+    parser.add_argument('--senaryo', choices=('duzen', 'duzen-f', 'kilit', 'ozel', 'kes', 'tasma'))
     args = parser.parse_args()
     for aygit in ([args.aygit] if args.aygit else ['ps2', 'usb']):
         kos(args.dizin.resolve(), aygit, args.senaryo)

@@ -1,8 +1,9 @@
-// Türkçe Q, set 1: yalnız saf bayt çözümü.
+// PS/2 set 1 ve USB HID için ortak klavye çözümü.
 genel yapı KlavyeDurumu {
     genel sol_shift: mantıksal; genel sag_shift: mantıksal; genel ctrl: mantıksal; genel alt: mantıksal;
     genel altgr: mantıksal; genel caps: mantıksal; genel e0: mantıksal;
     genel num: mantıksal; scroll: mantıksal; genel us: mantıksal;
+    genel f: mantıksal; olu: tam32;
     genel kilit_basili: tam32; genel dizi_adimi: tam32; genel kisayol_basili: mantıksal; genel basili: Dizi<tam32>;
 }
 genel çeşit TusOlayi { Yok, Karakter(tam32), Ozel(tam32, mantıksal) }
@@ -19,7 +20,7 @@ genel sabit OZEL_SIL: tam32 = 9;
 genel işlev klavye_yeni() -> KlavyeDurumu {
     değişken basili: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
     ver KlavyeDurumu { sol_shift: yanlış, sag_shift: yanlış, ctrl: yanlış,
-        alt: yanlış, altgr: yanlış, caps: yanlış, e0: yanlış, num: yanlış, scroll: yanlış, us: yanlış, kilit_basili: 0, dizi_adimi: 0, kisayol_basili: yanlış, basili: basili };
+        alt: yanlış, altgr: yanlış, caps: yanlış, e0: yanlış, num: yanlış, scroll: yanlış, us: yanlış, f: yanlış, olu: 0, kilit_basili: 0, dizi_adimi: 0, kisayol_basili: yanlış, basili: basili };
 }
 
 // Bit 8 E0, bit 7 bırakma; Pause'un ayrı bir bırakma kodu yoktur.
@@ -103,9 +104,14 @@ genel çıplak işlev klavye_led(d: &değişken KlavyeDurumu,usb: mantıksal) ->
     eğer k == 14 { ozel = OZEL_GERI; }
     eğer k == 15 { ozel = OZEL_TAB; }
     eğer k == 1 { ozel = OZEL_ESC; }
-    eğer ozel != 0 { ver TusOlayi::Ozel(ozel, basildi); }
+    eğer ozel != 0 {
+        eğer basildi ve (ozel==OZEL_GERI veya ozel==OZEL_ESC) ve d.olu!=0 {
+            d.olu=0; ver TusOlayi::Yok;
+        }
+        ver TusOlayi::Ozel(ozel, basildi);
+    }
     eğer değil basildi { ver TusOlayi::Yok; }
-    ver klavye_karakter(d,k);
+    ver klavye_yazi(d,k);
 }
 genel işlev klavye_bayt(d: &değişken KlavyeDurumu,b: tam32) -> TusOlayi {
     değişken tarama: tam32 = klavye_tarama(d,b);
@@ -116,6 +122,10 @@ genel işlev klavye_bayt(d: &değişken KlavyeDurumu,b: tam32) -> TusOlayi {
 sabit KL_TR_DUZ: metin = "000000000031003200330034003500360037003800390030002a002d0000000000710077006500720074007900750131006f0070011f00fc00000000006100730064006600670068006a006b006c015f006900220000002c007a0078006300760062006e006d00f600e7002e0000000000000020";
 sabit KL_TR_UST: metin = "0000000000210027005e002b00250026002f00280029003d003f005f0000000000510057004500520054005900550049004f0050011e00dc00000000004100530044004600470048004a004b004c015e013000e90000003b005a0058004300560042004e004d00d600c7003a0000000000000020";
 sabit KL_TR_ALTGR: metin = "00000000003e00a30023002400bd00be007b005b005d007d005c007c000000000040000020ac00b620ba219000fb00ee00f400000000007e0000000000e200df000000aa0000000000000000000000b40027003c0000006000ab00bb00a2201e201c201d00b500d700b7";
+// Türkçe F katmanları XKB tr(f) düzeninin fiziksel set 1 konumlarıdır.
+sabit KL_F_DUZ: metin = "000000000031003200330034003500360037003800390030002f002d0000000000660067011f0131006f00640072006e006800700071007700000000007500690065006100fc0074006b006d006c0079015f002b00000078006a00f60076006300e7007a00730062002e002c0000000000000020";
+sabit KL_F_UST: metin = "0000000000210022005e002400250026002700280029003d003f005f0000000000460047011e0049004f00440052004e004800500051005700000000005501300045004100dc0054004b004d004c0059015e002a00000058004a00d60056004300c7005a00530042003a003b0000000000000000";
+sabit KL_F_ALTGR: metin = "0000000000b900b2002300bc00bd00be007b005b005d007d005c007c0000000000400000000000b600f400a500ae000000b000a30000007e0000000000fb00ee20ac00e200fb20ba000000b5000000b4002300ac0000006000ab00bb201c00a2201d000000a700d700f700b70000000000000000";
 sabit KL_US_DUZ: metin = "000000000000003200330034000000360037003800390030002d003d000000000000000000000000000000000000000000000000005b005d00000000000000000000000000000000000000000000003b002700600000005c0000000000000000000000000000002c002e002f";
 sabit KL_US_UST: metin = "0000000000000040002300240000005e0026002a00280029005f002b000000000000000000000000000000000000000000000000007b007d00000000000000000000000000000000000000000000003a0022007e0000007c0000000000000000000000000000003c003e003f";
 
@@ -129,6 +139,10 @@ sabit KL_US_UST: metin = "0000000000000040002300240000005e0026002a00280029005f00
     eğer i<0 veya i>=metin_uzunluk(tablo) { ver 0; }
     ver (klavye_hane(tablo,i)<<12)|(klavye_hane(tablo,i+1)<<8)
         |(klavye_hane(tablo,i+2)<<4)|klavye_hane(tablo,i+3);
+}
+genel çıplak işlev klavye_duzen_ayarla(d: &değişken KlavyeDurumu,us: mantıksal,f: mantıksal) {
+    eğer d.us!=us veya d.f!=f { d.olu=0; }
+    d.us=us; d.f=f;
 }
 çıplak işlev klavye_karakter(d: &değişken KlavyeDurumu,k: tam32) -> TusOlayi {
     değişken shift: mantıksal=d.sol_shift veya d.sag_shift;
@@ -158,15 +172,67 @@ sabit KL_US_UST: metin = "0000000000000040002300240000005e0026002a00280029005f00
         eğer shift { us=KL_US_UST; }
         kod=klavye_hucre(us,k);
     } değilse eğer d.altgr ve değil d.ctrl ve değil d.alt {
-        kod=klavye_hucre(KL_TR_ALTGR,k);
+        değişken altgr: metin=KL_TR_ALTGR;
+        eğer d.f { altgr=KL_F_ALTGR; }
+        kod=klavye_hucre(altgr,k);
     }
     eğer kod!=0 { ver TusOlayi::Karakter(kod); }
     değişken harf: mantıksal=(k>=16 ve k<=27) veya (k>=30 ve k<=40) veya (k>=44 ve k<=52);
     değişken tr: metin=KL_TR_DUZ;
-    eğer (harf ve buyuk) veya (değil harf ve shift) { tr=KL_TR_UST; }
+    değişken ust: metin=KL_TR_UST;
+    eğer d.f ve değil d.us {
+        tr=KL_F_DUZ; ust=KL_F_UST;
+        harf=k>=16 ve k<=27 veya k>=30 ve k<=40 veya k>=43 ve k<=51;
+    }
+    eğer (harf ve buyuk) veya (değil harf ve shift) { tr=ust; }
     kod=klavye_hucre(tr,k);
     eğer kod!=0 { ver TusOlayi::Karakter(kod); }
     ver TusOlayi::Yok;
+}
+
+// Unicode NFC birleşimleri, aAeEiIıİoOuUöÖüÜ sırasındadır. 0000 tek
+// kod noktası bulunmadığını gösterir. Boşluk aksanı tek başına yazar.
+sabit KL_SAPKA: metin = "00e200c200ea00ca00ee00ce0000000000f400d400fb00db0000000000000000";
+sabit KL_IKI_NOKTA: metin = "00e400c400eb00cb00ef00cf0000000000f600d600fc00dc0000000000000000";
+sabit KL_AKUT: metin = "00e100c100e900c900ed00cd0000000000f300d300fa00da0000000001d801d7";
+çıplak işlev klavye_birlestir(olu: tam32,kod: tam32) -> tam32 {
+    eğer kod==32 { ver olu; }
+    değişken sesliler: metin="00610041006500450069004901310130006f004f0075005500f600d600fc00dc";
+    değişken i: tam32=0;
+    iken i<16 {
+        eğer klavye_hucre(sesliler,i)==kod {
+            değişken tablo: metin=KL_SAPKA;
+            eğer olu==168 { tablo=KL_IKI_NOKTA; }
+            eğer olu==180 { tablo=KL_AKUT; }
+            değişken birlesik: tam32=klavye_hucre(tablo,i);
+            eğer birlesik!=0 { ver birlesik; }
+            ver kod;
+        }
+        i=i+1;
+    }
+    ver kod;
+}
+çıplak işlev klavye_yazi(d: &değişken KlavyeDurumu,k: tam32) -> TusOlayi {
+    eğer değil d.us ve d.altgr ve değil d.ctrl ve değil d.alt {
+        değişken shift: mantıksal=d.sol_shift veya d.sag_shift;
+        değişken olu: tam32=0;
+        eğer shift ve k==4 { olu=94; }
+        eğer (değil d.f ve shift ve k==27) veya (d.f ve k==26) { olu=168; }
+        eğer shift ve k==39 { olu=180; }
+        eğer olu!=0 { d.olu=olu; ver TusOlayi::Yok; }
+    }
+    değişken olay: TusOlayi=klavye_karakter(d,k);
+    eğer d.olu!=0 {
+        eşleş olay {
+            TusOlayi::Karakter(kod)=>{
+                değişken birlesik: tam32=klavye_birlestir(d.olu,kod);
+                d.olu=0;
+                ver TusOlayi::Karakter(birlesik);
+            }
+            _=>{}
+        }
+    }
+    ver olay;
 }
 
 // ABI olayında her iki geçiş de görünür. E0 öneki birleşik kodun bit 8'idir.
@@ -195,11 +261,15 @@ genel çıplak işlev klavye_ham_bayt(d: &değişken KlavyeDurumu,b: tam32) -> s
             dizi_yaz(d.basili,i,eski|bit);
         } değilse { dizi_yaz(d.basili,i,eski^(eski&bit)); }
     }
-    eğer t == 57 ve (d.ctrl veya d.kisayol_basili) {
-        eğer değil d.kisayol_basili { d.us=değil d.us; d.kisayol_basili=doğru; }
+    eğer t == 57 ve ((d.ctrl ve değil d.alt ve değil d.altgr) veya d.kisayol_basili) {
+        eğer değil d.kisayol_basili { klavye_duzen_ayarla(d,değil d.us,yanlış); d.kisayol_basili=doğru; }
         ver hiç;
     }
     eğer t == 185 ve d.kisayol_basili { d.kisayol_basili=yanlış; ver hiç; }
+    eğer t==57 ve d.ctrl ve d.alt ve değil d.altgr {
+        ver değer(TusHamOlay { kod:57,unicode:0,bas:1,degistirici:klavye_degistiriciler(d) });
+    }
+    eğer (t==14 veya t==1) ve d.olu!=0 { d.olu=0; ver hiç; }
     değişken olay: TusOlayi = klavye_olayi(d,t);
     değişken kod: tam32 = t&895;
     değişken bas: tam32 = 1;
