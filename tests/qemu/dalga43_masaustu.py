@@ -260,13 +260,97 @@ def oturum_kos(w, nvme, sata, veri, elf, ornek):
         c.shutdown()
     print('DALGA43 OTURUM OK tür, odak, konum, boyut ve terminal dizini; bozuk kayıt varsayılana döndü', flush=True)
 
+def cop_kos(w, nvme, sata, veri, elf, ornek):
+    dosyalar = {'masaustu.elf': elf.read_bytes(), 'deneme.txt': b'kayitli dosya', 'bosalt.txt': b'silinecek'}
+    ayar = {'sistem.cfg': b'ekran=1280x800\n'}
+    fikstur = {'ayarlar': ayar, '': dosyalar, 'kasa': {'tanik.txt': b'alt dosya'}}
+    veri_yukle(w, veri, fikstur)
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+
+    def dosyalari_ac(c):
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        surukle(c, 349, 229, 589, 429)
+
+    def sec(c, metin, *, dizin=False):
+        on = 0x55ffff if dizin else 0xe6eef5
+        y, _ = uygulama_hucre(c, 168, 116, metin, on=on, satirlar=19)
+        tikla(c, 171, y + 7)
+
+    def alt(c, metin):
+        return uygulama_hucre(c, 88, 100, metin, arka=0x223249, satirlar=25)
+
+    def cop_at(c, metin, *, dizin=False, beklenen='Çöpe taşındı'):
+        sec(c, metin, dizin=dizin)
+        tus_vur(c, 'delete')
+        alt(c, 'Çöpe taşınsın mı? E/H')
+        tus_vur(c, 'e')
+        alt(c, beklenen)
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        dosyalari_ac(c)
+        cop_at(c, 'deneme.txt')
+        cop_at(c, 'KASA/', dizin=True)
+        cop_at(c, 'bosalt.txt')
+        tus_vur(c, 'f7')
+        uygulama_hucre(c, 168, 100, 'Çöp kutusu', arka=0x223249)
+        sec(c, 'deneme.txt')
+        tus_vur(c, 'f8')
+        alt(c, 'Geri alındı')
+        sec(c, 'KASA/', dizin=True)
+        tus_vur(c, 'f8')
+        alt(c, 'Geri alındı')
+        _, yol = uygulama_hucre(c, 168, 116, 'bosalt.txt')
+        ornek.write_bytes(yol.read_bytes())
+        tus_vur(c, 'f9')
+        alt(c, 'Çöp boşaltılsın mı? E/H')
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 168, 116, 'bosalt.txt')
+        tus_vur(c, 'f9')
+        tus_vur(c, 'e')
+        alt(c, 'Çöp boşaltıldı')
+        kapat(c, konum)
+        c.shutdown()
+
+    fat = Fat(veri.read())
+    kok = {a.casefold(): a for a in fat.directory(fat.root)}
+    assert fat.get('/' + kok['deneme.txt']) == b'kayitli dosya'
+    assert fat.get('/' + kok['kasa'] + '/tanik.txt') == b'alt dosya'
+    assert 'bosalt.txt' not in kok
+    assert set(fat.get('/' + kok['.cop'])) <= {'.', '..'}
+
+    veri_yukle(w, veri, fikstur)
+    fat = Fat(veri.read())
+    bos, = struct.unpack_from('<I', fat.data, fat.info * 512 + 488)
+    fikstur['kasa']['dolgu.bin'] = bytes(bos * 512)
+    veri_yukle(w, veri, fikstur)
+    fat = Fat(veri.read())
+    assert struct.unpack_from('<I', fat.data, fat.info * 512 + 488)[0] == 0
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        dosyalari_ac(c)
+        cop_at(c, 'deneme.txt', beklenen='Disk dolu')
+        uygulama_hucre(c, 168, 116, 'deneme.txt', arka=0x326fb2, satirlar=19)
+        kapat(c, konum)
+        c.expected += b'UYARI gecmis disk dolu\nUYARI kapanis kaydi bulunamadi\n'
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/deneme.txt') == b'kayitli dosya'
+    assert '.cop' not in {a.casefold() for a in fat.directory(fat.root)}
+    print('DALGA43 ÇÖP OK dosya ve alt dizin geri alındı, boşaltma onaylı, dolu diskte kaynak korundu', flush=True)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
-    p.add_argument('--senaryo', choices=('ayarlar', 'oturum'), required=True)
+    p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -279,7 +363,7 @@ def main():
         c = acilis_konsolu(w, q, p, ser)
         assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
     *_, veri = bolumler(nvme.disk)
-    kos = ayar_kos if a.senaryo == 'ayarlar' else oturum_kos
+    kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

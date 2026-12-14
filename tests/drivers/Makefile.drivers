@@ -1714,3 +1714,10 @@ dalga43-oturum:
 
 _dalga43-oturum: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh oturum
+
+.PHONY: dalga43-cop _dalga43-cop
+dalga43-cop:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-cop
+
+_dalga43-cop: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh cop

@@ -1785,7 +1785,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
-| Dosyalar'da F2, F5, F6, Delete | Görünümü değiştirir, kopyalar, taşır veya silme onayı ister | `dalga42-dosyalar` |
+| Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
+| Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
@@ -1945,8 +1946,11 @@ F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
 Görüntüleyici'de açılır.
 
 Seçili dosyayı kopyalamak için F5'e, taşımak için F6'ya basın.
-Hedef yolu yazıp Enter'la onaylayın. Delete, silme onayı açar.
-E siler, H ve Esc işlemi iptal eder.
+Hedef yolu yazıp Enter'la onaylayın. Kurulu sistemde Delete ve E,
+seçili dosya veya dizini `/ev/.cop` altına taşır. H ve Esc onayı
+iptal eder. F7 çöp kutusunu açar veya dosya listesine döner. Çöpte
+seçili öğeyi F8 ile eski konumuna alın. F9 ve ardından E çöpü boşaltır.
+Disk dolduğunda taşıma durur ve kaynak konumunda kalır.
 Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
 sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
 değişiklik varsa önce kaydetmeniz istenir.

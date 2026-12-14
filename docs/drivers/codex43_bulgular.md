@@ -85,3 +85,36 @@ Clang 18 C çıktısındaki `store ptr` komutunu tür uyuşmazlığıyla reddedi
 ## C43-007 — Aynı çalışma dizinine tekrar geçiş çekirdek bölgesini büyütüyordu
 
 Terminal her dış komuttan önce pencerenin çalışma dizinine geçiyordu. C derlemeli tanı konuğunda 10, 20 ve 25 çökme döngüsünden sonra kabuğun kalıcı bölgesine çalışma dizini çağrısından sırasıyla 5.760, 11.520 ve 14.400 bayt eklendi. Geçici `argv` bölgesine geçtikten sonra aynı aralıkta süreç başlatıcısının kullanım sayacı sabit kaldı. İlk 100 döngü denemesinde C ve öz derleyiciyle çekirdekte birer 65.584 baytlık canlı blok artışı görüldü. Terminal artık çekirdeğin geçerli yolunu okuyor ve yalnız farklıysa çalışma dizinini değiştiriyor. Ham tanı `build/dalga43/cokme-iz.log` altında.
+
+## C43-008 — Öz derleyici seçimlik diziye doğrudan döngü kuramıyor
+
+```kemgu
+işlev sayilar() -> seçimlik<Dizi<tam32>> { ver değer([1,2]); }
+işlev main() -> tam32 {
+    değişken t: tam32=0;
+    eşleş sayilar() {
+        hiç=>{}
+        değer(xs)=>{ için x: xs { t=t+x; } }
+    }
+    ver t;
+}
+```
+
+C derleyicisi diziye erişim ve döngü üretir. Öz derleyici seçimin değer
+koluna ulaşır ve koleksiyonu dizi olarak tanıyamadığı için derlemeyi
+hata koduyla bitirir. Çöp kutusunun liste döngüleri önce türü belirtilmiş
+`Dizi<MasaDosyaGirdi>` değişkenlerine bağlanır.
+
+```llvm
+; C
+%11 = extractvalue {i8, ptr} %6, 1
+store ptr %11, ptr %1
+%12 = load ptr, ptr %1
+%13 = call i32 @kdl_dizi_boyut(ptr %12)
+
+; Öz, kısmi çıktı
+%4 = call {i8, ptr} @sayilar(ptr %1)
+%5 = extractvalue {i8, ptr} %4, 0
+```
+
+Örnek, iki IR çıktısı ve hata iletisi `build/dalga43/c43-008*` altında.
