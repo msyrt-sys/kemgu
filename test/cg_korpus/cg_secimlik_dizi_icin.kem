@@ -1,0 +1,14 @@
+işlev buyuk() -> seçimlik<Dizi<tam64>> { ver değer([8589934592, 4294967297]); }
+işlev adlar() -> seçimlik<Dizi<metin>> { ver değer(["ab", "cde"]); }
+işlev bos() -> seçimlik<Dizi<tam32>> { ver hiç; }
+işlev main() -> tam32 {
+    değişken t: tam64 = 0;
+    eşleş buyuk() { hiç => { ver 1; } değer(xs) => { için x: xs { t = t + x; } } }
+    eğer t != 12884901889 { ver 2; }
+    değişken o: seçimlik<Dizi<metin>> = adlar();
+    değişken u: tam32 = 0;
+    eşleş o { hiç => { ver 3; } değer(ys) => { için y: ys { u = u + metin_uzunluk(y); } u = u + metin_uzunluk(dizi_al(ys, 1)); } }
+    eğer u != 8 { ver 4; }
+    eşleş bos() { hiç => { u = u + 34; } değer(zs) => { için z: zs { ver 5; } } }
+    ver u;
+}
