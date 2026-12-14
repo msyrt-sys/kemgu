@@ -532,7 +532,9 @@ işlev term_duzen_bolge(is: tam64) {
             (*t).vt=vt_yeni(TERM_ON,PNC_IC);
             (*t).belge=belge_bos();
             (*t).dosya=dosya_bos();
-            eğer (*t).tur!=MENU_TERMINAL { (*t).ad=utf8_coz(menu_ad((*t).tur)); }
+            değişken ad: Dizi<tam32> = [];
+            eğer (*t).tur!=MENU_TERMINAL { ad=utf8_coz(menu_ad((*t).tur)); }
+            (*t).ad=ad;
             ver;
         }
         eğer (*p).komut_is!=0 {

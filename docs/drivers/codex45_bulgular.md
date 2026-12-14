@@ -65,3 +65,25 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
 ```
 
 Normal kullanıcı ELF'i derleme yolu `tests/qemu/surec_elf.py` ile C ve öz derleyicide IR ve nesne üretti. İki koşumda da `ld.lld` çıkış 1 ile `undefined symbol: kdl_metin_esit` bildirdi. Bilimsel işlev adları, girdi içindeki baytlarla karşılaştırılıyor. İki koşumun ham tanısı `build/dalga45/c45004/karsilastirma.log`.
+
+## C45-005 — Öz derleyicide işaretçi alanına boş dizi ataması
+
+`build/dalga45/c45005/main.kem` içeriği
+
+```kemgu
+yapı Pencere {
+    genel ad: Dizi<tam32>;
+}
+
+işlev main() -> tam32 {
+    değişken dizi: Dizi<tam32> = [1];
+    değişken pencere: Pencere = Pencere {ad:dizi};
+    güvensiz {
+        değişken p: *Pencere = (&değişken pencere) olarak *Pencere;
+        (*p).ad=[];
+    }
+    ver dizi_boyut(pencere.ad);
+}
+```
+
+C derleyicisinde `--llvm` çıkış 0. Öz derleyicide çıkış 1 ve `T014 10 17` tanısı var. Boş dizi `Dizi<tam32>` türü belirtilen yerel değişkene alındığında iki derleyici de IR üretti. Uygulama yuvası başlığını yenilerken bu biçim kullanılıyor. Ham çıktılar `build/dalga45/c45005/` altında.
