@@ -50,3 +50,9 @@ Klavye ve kilit göstergeleri masaüstü oturumuyla sınırlandı. Eski görev �
 - VT, fare ve yapıştırma, Dosyalar, Çöp, düzenleyici ve metin seçimi kapıları iki derleyicide geçti. Kısa karma yükün işlem başına kalıcı bölge tavanı 420 bayt. Uzun koşumda ilk 10 dakikadan sonraki doğrusal eğimin tavanı 50.000 bayt/saat.
 - Spark'ta dört saatlik C ve öz derleyici koşumu 21.04'te başladı. İki konuk ayrı `build/` imajlarından açıldı. Ham çıktı `build/dalga45/06-bellek-uzun.log`; canlı CSV'ler `build/dalga43/yuk-kemgu.BUIRmw.csv` ve `build/dalga43/yuk-codegen.Moitxa.csv`. Çekirdek ölçümleri [C45-002](codex45_bulgular.md#c45-002--alt-süreç-yükünde-çekirdeğin-canlı-yığını-büyüyor) kaydında.
 - 155 saniyelik kısa kapı C ile 133,1 ve öz derleyiciyle 149,7 bayt/olay ölçtü. Dosya çizimini kalıcı bölgeye döndüren mutasyon sırasıyla 2.615,9 ve 4.115,8 bayt/olay ölçtü ve iki derleyicide 420 bayt tavanına takıldı. Günlükler `build/dalga45/06-bellek-son-kisa.log` ve `build/dalga45/06-bellek-son-mutasyon.log`. Son yuva hata yolu düzeltmesinden sonra Dosyalar, VT ve lint yeniden geçti.
+
+## 7 — Sanal masaüstleri
+
+- Ctrl+Alt+Ok dört masaüstü arasında dolaşır. Shift de basılıysa odaktaki pencere taşınır ve etkin masa değişmez. Görev çubuğundaki dört çizgi etkin masayı gösterir. Pencere sahipliği ve etkin masa mevcut CRC'li oturum kaydına yazılır. Eski kayıtlar ilk masaüstünde açılır. [QEMU ekranı](dalga45_ekranlar/07_sanal_masa.png)
+- C ve öz derleyicide QMP dört göstergenin ve önceki/sonraki geçişlerin piksellerini, gizli pencerenin tıklama almamasını, taşıma sonrası odağı ve yeniden açılışı doğruladı. FAT kaydındaki masa ve CRC alanları eşleşti. Eski görev çubuğu ve oturum kapıları iki derleyicide geçti.
+- Hedef olarak etkin masayı veren taşıma mutasyonu iki derleyicide ELF üretti ve taşınan pencerenin altında beklenen terminal başlığı görünmediği için QMP kapısına takıldı. Pencere birim kapısı ve lint geçti. Günlükler `build/dalga45/07-*.log`.

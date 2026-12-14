@@ -1856,7 +1856,7 @@ saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
 komutlar grafik oturumdan bağımsız çalışır.
 
 Kurulu x86 masaüstü kapanırken açık pencerelerin türünü, konumunu,
-boyutunu ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
+boyutunu, bağlı oldukları sanal masaüstünü, etkin masaüstünü ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
 Masaüstü yeniden açıldığında pencereler geri gelir. Eksik ya da bozuk
 kayıtta varsayılan terminal açılır. `dalga43-oturum` kapısı pencereyi
 taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
@@ -1864,7 +1864,9 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
-| Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
+| Alt+Tab | Klavye odağını etkin masaüstündeki uygulamalar arasında taşır | `dalga42-odak` |
+| Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
+| Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |

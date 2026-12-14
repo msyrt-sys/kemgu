@@ -954,6 +954,82 @@ def arayuz_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 ARAYÜZ OK %100/%150/%200, fare ve 1920x1080 kip geçişi')
 
 
+def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                         '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+
+    def gosterge(c, etkin):
+        def renk(x, _y):
+            if x % 10 >= 7:
+                return bytes.fromhex('223249')
+            return bytes.fromhex('68ce96' if x // 10 == etkin else '61748c')
+
+        return piksel_alani(c, 1218, 777, 37, 3, renk, f'Masaüstü göstergesi {etkin + 1}')
+
+    def arka(x, y):
+        return (0x101e30 + (y // 24) * 257).to_bytes(3, 'big')
+
+    def bos(c, x, y):
+        return piksel_alani(c, x, y, 6, 6, lambda i, j: arka(x + i, y + j), 'Pencere yok')
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        gosterge(c, 0)
+        tus_vur(c, 'right', 'alt')
+        gosterge(c, 0)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        tus_vur(c, 'left', 'ctrl', 'alt')
+        gosterge(c, 3)
+        bos(c, 64, 192)
+        tus_vur(c, 'up', 'ctrl', 'alt')
+        gosterge(c, 2)
+        tus_vur(c, 'down', 'ctrl', 'alt')
+        gosterge(c, 3)
+        tus_vur(c, 'right', 'ctrl', 'alt')
+        gosterge(c, 0)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        tus_vur(c, 'right', 'ctrl', 'alt', 'shift')
+        gosterge(c, 0)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        # Gizli pencerenin üst kenarı tıklamayı yakalayamaz.
+        tikla(c, 345, 80)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        tus_vur(c, 'right', 'ctrl', 'alt')
+        gosterge(c, 1)
+        _, ekran = uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        bos(c, 64, 192)
+        ornek.write_bytes(ekran.read_bytes())
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+
+    kayit = ayar_dosyasi(Fat(veri.read()), 'masa.dat')
+    assert struct.unpack_from('<8s2Q', kayit) == (b'KEMMAS43', 2, 34)
+    assert struct.unpack_from('<Q', kayit, 24 + 5 * 8)[0] == 0
+    assert struct.unpack_from('<Q', kayit, 24 + 1080 + 5 * 8)[0] == 2
+    assert struct.unpack_from('<Q', kayit, len(kayit) - 8)[0] == zlib.crc32(kayit[:-8])
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = len(c.output())
+        c.input(KOMUT)
+        gosterge(c, 1)
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        bos(c, 64, 192)
+        tus_vur(c, 'left', 'ctrl', 'alt')
+        gosterge(c, 0)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print('DALGA45 SANAL MASA OK dört masa, pencere taşıma, odak, görev çubuğu ve yeniden açılış', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -961,7 +1037,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi', 'arayuz', 'sanal-masa'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -976,7 +1052,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 
