@@ -35,7 +35,6 @@ sabit MASA_SON: tam32 = 384;
 sabit MASA_TAM_GEN: tam32 = 1280;
 sabit MASA_TAM_YUK: tam32 = 800;
 sabit MASA_EN_GEN: tam32 = 1920;
-sabit MASA_GOP_KIP: tam64 = 106;
 sabit MASA_CUBUK_YUK: tam32 = 24;
 sabit MASA_SUNUM_SATIR: tam32 = 256;
 sabit MASA_BILDIRIM_GEN: tam32 = 248;
@@ -1544,7 +1543,7 @@ işlev masa_erisim_yaz(a: MasaErisim,is: tam64) -> tam64 {
     değişken n: tam32=metin_uzunluk(a.duvar);
     değişken i: tam32=0;
     iken i<n { sis_bayt_koy(is+3+(i olarak tam64),metin_bayt(a.duvar,i) olarak tam32); i=i+1; }
-    ver sis_cagir(105,0,is,3+(n olarak tam64));
+    ver sis_masa_ayar_yaz(0,is,3+(n olarak tam64));
 }
 işlev masa_ayar_sistem(a: &değişken MasaErisim, satirlar: Dizi<metin>,is: tam64) {
     eğer değil a.kurulu { a.ileti="Kurulu veri bölümü gerekli"; ver; }
@@ -1559,7 +1558,7 @@ işlev masa_ayar_sistem(a: &değişken MasaErisim, satirlar: Dizi<metin>,is: tam
                 }
                 sis_bayt_koy(is+boy,10); boy=boy+1;
             }
-            eğer sis_cagir(105,1,is,boy)==0 { a.sistem=deger; a.ileti="Ayar kaydedildi"; }
+            eğer sis_masa_ayar_yaz(1,is,boy)==0 { a.sistem=deger; a.ileti="Ayar kaydedildi"; }
             değilse { a.ileti="Ayar kaydedilemedi"; }
         }
     }
@@ -1595,7 +1594,7 @@ işlev masa_ekran_sec(a: &değişken MasaErisim) {
     eğer a.kipler<=0 { a.ileti="GOP kipi bulunamadı"; ver; }
     değişken kip: tam32=a.kip%3+1;
     iken (a.kipler&((1<<(kip-1)) olarak tam64))==0 { kip=kip%3+1; }
-    değişken r: tam64=sis_cagir(MASA_GOP_KIP,kip olarak tam64,0,0);
+    değişken r: tam64=sis_masa_gop(kip olarak tam64);
     eğer r<0 { a.ileti="Ekran kipi kaydedilemedi"; ver; }
     a.ekran_degisti=r==0 ve a.kip!=kip;
     a.kip=kip; a.sistem.kip=masa_ekran_adi(kip);
@@ -2662,7 +2661,7 @@ işlev masa_oturum_kaydet(p: tam64,m: &PencereMasa,ts: Dizi<MasaTerminal>) {
     term_sayi_koy(p,1,adet); term_sayi_koy(p,2,odak);
     değişken son: tam64=24+adet*MASA_OTURUM_PENCERE;
     term_sayi_koy(p+son,0,masa_oturum_crc(p,son));
-    sis_cagir(105,2,p,son+8);
+    sis_masa_ayar_yaz(2,p,son+8);
 }
 
 işlev masa_oturum_coz(p: tam64,n: tam64) -> seçimlik<MasaOturumKaydi> {
@@ -2808,7 +2807,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         erisim.kurulu=masa_olcum(is).kurulu;
         erisim.kip=kip;
         eğer erisim.kurulu {
-            değişken kipler: tam64=sis_cagir(MASA_GOP_KIP,0,0,0);
+            değişken kipler: tam64=sis_masa_gop(0);
             eğer kipler>0 { erisim.kipler=kipler; }
         }
         değişken duvar: MasaDuvarOkuma=masa_duvar_yukle(erisim.duvar,is);

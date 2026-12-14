@@ -5,6 +5,8 @@
 çıplak işlev sis_masa_durum() -> tam64 { ver sis_cagir(99,0,0,0); }
 çıplak işlev sis_piksel_dikdortgeni(alan: tam64,renkler: tam64,adim: tam64) -> tam64 { ver sis_cagir(103,alan,renkler,adim); }
 çıplak işlev sis_piksel_satiri_oku(y: tam64,rgb: tam64,adet: tam64) -> tam64 { ver sis_cagir(104,y,rgb,adet); }
+çıplak işlev sis_masa_ayar_yaz(tur: tam64,tampon: tam64,boy: tam64) -> tam64 { ver sis_cagir(105,tur,tampon,boy); }
+çıplak işlev sis_masa_gop(kip: tam64) -> tam64 { ver sis_cagir(106,kip,0,0); }
 
 çıplak işlev sinyal_yurut(kod: tam64,isleyici: işlev(tam64)->tam64) -> tam64 {
     isleyici(kod);
