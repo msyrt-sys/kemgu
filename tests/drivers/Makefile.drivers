@@ -2042,3 +2042,9 @@ dalga45-secim:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-secim
 _dalga45-secim: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh secim
+
+.PHONY: dalga45-gri-yazi _dalga45-gri-yazi
+dalga45-gri-yazi:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-gri-yazi
+_dalga45-gri-yazi: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh gri-yazi

@@ -1891,6 +1891,7 @@ düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı deği�
   zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
 - **Klavye** satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar. Kurulu oturumda Ctrl+Alt+Boşluk aynı sırayı izler ve seçimi kaydeder. Görev çubuğu etkin düzeni gösterir. Düzenin yanındaki yeşil işaret Caps Lock, sarı işaret Num Lock açıkken görünür.
 - **Tekrar** satırlarında F7 gecikmeyi, F8 saniyedeki tekrar sayısını değiştirir.
+- Ayarlarda F9, 2× PSF yazıda gri tonlu kenar yumuşatmayı açar veya kapatır. F2 normal yazı ölçeğini değiştirir.
 - **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
 - **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
   boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.

@@ -15,6 +15,7 @@ from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from girdi15_kahin import tekrar
+from psf_kahin import font_yukle, glif_ciz
 from surec_elf import derle
 from surec_imaj import usb_hazirla
 
@@ -820,6 +821,80 @@ def secim_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 SEÇİM OK terminal, düzenleyici ve adres çubuğu')
 
 
+def gri_metin(metin, on=0xe6eef5, arka=0x17283b):
+    font = font_yukle()
+    assert all(ord(harf) in font[1][-1] for harf in metin)
+    sonuc = [bytearray() for _ in range(32)]
+    for harf in metin:
+        maske = [0] * (8 * 16)
+        glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
+
+        def ornek(x, y):
+            if 0 <= x < 8 and 0 <= y < 16:
+                return maske[8 * y + x]
+            return 0
+
+        for y, satir in enumerate(sonuc):
+            py = (y + .5) / 2 - .5
+            y0 = int(py // 1)
+            for x in range(16):
+                px = (x + .5) / 2 - .5
+                x0 = int(px // 1)
+                agirlik = sum(
+                    ornek(sx, sy) * (1 - abs(px - sx)) * (1 - abs(py - sy))
+                    for sx in (x0, x0 + 1) for sy in (y0, y0 + 1)
+                )
+                satir.extend(int(((on >> b) & 255) * agirlik + ((arka >> b) & 255) * (1 - agirlik) + .5)
+                             for b in (16, 8, 0))
+    return b''.join(sonuc)
+
+
+def yazi_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n', 'erisim': b'20\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    metin = 'çğıiöşüÇĞIİÖŞÜ'
+    hedef = gri_metin(metin)
+    assert len(set(zip(hedef[::3], hedef[1::3], hedef[2::3]))) > 2
+
+    def gri_olc(c, x, y, metin, rgb, ad):
+        gen = 16 * len(metin)
+        def piksel(i, j):
+            p = 3 * (j * gen + i)
+            return rgb[p:p + 3]
+        return piksel_alani(c, x, y, gen, 32, piksel, ad)
+
+    def yaz_ve_olc(c, *, gri):
+        kodlar = ('dot', 'bracket_left', 'i', 'apostrophe', 'comma', 'semicolon', 'bracket_right')
+        for mod in ((), ('shift',)):
+            for kod in kodlar:
+                c.vurus(kod, *mod)
+        if gri:
+            gri_olc(c, 104, 92, metin, hedef, 'Türkçe gri glifler')
+        else:
+            uygulama_hucre(c, 104, 92, metin, olcek=2)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c, olcek=2)
+        yaz_ve_olc(c, gri=False)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 100, 'Yazı 2x  F2', olcek=2)
+        c.vurus('f9')
+        gri_olc(c, 88, 100, 'Yazı 2x gri  F9', gri_metin('Yazı 2x gri  F9'), 'Ayarlar gri glifi')
+        tikla(c, 104, 790)
+        gri_olc(c, 104, 92, metin, hedef, 'Türkçe gri glifler')
+        screendump(c.q.f, ornek, c.q.response)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+    assert ayar_dosyasi(Fat(veri.read()), 'erisim') == b'28\n'
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        c.input(KOMUT)
+        gri_olc(c, 72, 92, '> ', gri_metin('> '), 'Yeniden açılışta gri yazı')
+        yaz_ve_olc(c, gri=True)
+    print('DALGA45 YAZI OK 14 Türkçe karakter, 2× PSF ve gri yol, yeniden açılış')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -827,7 +902,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar', 'secim', 'gri-yazi'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -842,7 +917,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos, 'secim': secim_kos, 'gri-yazi': yazi_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

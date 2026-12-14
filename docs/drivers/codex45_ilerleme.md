@@ -22,3 +22,9 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 - Çift tıklama sözcük, üçlü tıklama satır seçiyor. Düzenleyici, terminal giriş satırı ve adres çubuğu ortak tıklama ve sözcük kurallarını kullanıyor. Shift+Ok karakter, Ctrl+Shift+Sol/Sağ sözcük sınırına ilerliyor. [QEMU ekranı](dalga45_ekranlar/03_metin_secimi.png)
 - C ve öz derleyicide QMP üç arayüzde seçim piksellerini ve seçili metnin silinmesini doğruladı. Birim kapısı Türkçe sözcük, boş giriş ve sınır dışı kısayol örneklerini ölçtü.
 - Üçüncü terminal tıklamasını ikinci tıklamayla aynı işleme yönlendiren mutasyon iki derleyicide çalıştı. İki koşum da tam satırın seçilmesini bekleyen piksel kâhinine takıldı. Lint geçti. Ham günlükler `build/dalga45/03-*.log`.
+
+## 4 — Gri tonlu yazı
+
+- Ayarlarda F9, PSF gliflerinin 2× gri tonlu çizimini açar veya kapatır. Alt piksel kapsamı dört komşu PSF örneğinden hesaplanır ve mevcut arka plan rengiyle karıştırılır. [QEMU ekranı](dalga45_ekranlar/04_gri_yazi.png)
+- İki derleyicide 14 Türkçe küçük ve büyük harfin normal 2× PSF ve gri tonlu pikselleri Python’da üretilen iki beklentiyle eşleşti. FAT kaydı ve yeniden açılışta gri yazı da doğrulandı. Birim kapısı kapsam uçlarını ve kanal karışımını ölçtü.
+- Çizim kipi koşulu tersine çevrildiğinde iki derleyici ELF üretti ve QMP kâhini normal PSF beklediği yerde gri piksel gördü. Lint geçti. Ham günlükler `build/dalga45/04-*.log`.
