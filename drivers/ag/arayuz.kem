@@ -3,5 +3,5 @@ kullan drivers::pci::surucu::{ pci_ag_model };
 genel yapı AgArayuz { genel model: tam32; genel mac: tam64; genel bagli: mantıksal; genel rx: tam64; genel tx: tam64; genel rx_bayt: tam64; genel tx_bayt: tam64; genel atilan: tam64; }
 genel işlev ag_pci_model(kim: tam64) -> tam32 { ver pci_ag_model(kim); }
 genel işlev ag_model_adi(n: tam32) -> metin {
-    eşleş n { 1 => { ver "e1000"; } 2 => { ver "e1000e"; } 3 => { ver "igb"; } 4 => { ver "virtio-net-pci"; } 5 => { ver "lo"; } 6 => { ver "cdc-ecm"; } 7 => { ver "virtio-net-mmio"; } _ => { ver "bilinmeyen"; } }
+    eşleş n { 1 => { ver "e1000"; } 2 => { ver "e1000e"; } 3 => { ver "igb"; } 4 => { ver "virtio-net-pci"; } 5 => { ver "lo"; } 6 => { ver "cdc-ecm"; } 7 => { ver "virtio-net-mmio"; } 8 => { ver "rtl8139"; } _ => { ver "bilinmeyen"; } }
 }

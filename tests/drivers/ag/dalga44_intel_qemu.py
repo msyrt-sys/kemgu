@@ -1,4 +1,4 @@
-"""Intel tek kuyruklu NIC'i QMP kayıtları, DHCP, HTTPS ve SSH ile doğrula."""
+"""PCI NIC'i QMP kayıtları, DHCP, HTTPS ve SSH ile doğrula."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -19,19 +19,30 @@ from dalga39_https_qemu import DUZ
 from dalga12_fat import Fat
 
 
-KIMLIK = {"e1000e": 0x10D3, "igb": 0x10C9}
+KIMLIK = {"e1000e": (0x8086, 0x10D3), "igb": (0x8086, 0x10C9), "rtl8139": (0x10EC, 0x8139)}
 MAC = bytes.fromhex("525400444455")
 
 
-def kayit(qmp, adres):
-    cevap = qmp.call("human-monitor-command", {"command-line": f"xp /1wx {adres:#x}"})
+def kayit(qmp, adres, boy="w"):
+    cevap = qmp.call("human-monitor-command", {"command-line": f"xp /1{boy}x {adres:#x}"})
     return int(cevap.rsplit(":", 1)[1].strip(), 16)
 
 
 def nic_dogrula(qmp, model):
     nic, = [a for y in qmp.call("query-pci") for a in y["devices"] if a.get("qdev_id") == "nic44"]
-    assert (nic["id"]["vendor"], nic["id"]["device"]) == (0x8086, KIMLIK[model]), nic
-    bar = next(r["address"] for r in nic["regions"] if r["bar"] == 0)
+    assert (nic["id"]["vendor"], nic["id"]["device"]) == KIMLIK[model], nic
+    bar_no = 1 if model == "rtl8139" else 0
+    bar = next(r["address"] for r in nic["regions"] if r["bar"] == bar_no)
+    if model == "rtl8139":
+        mac = (kayit(qmp, bar) | kayit(qmp, bar + 4, "h") << 32).to_bytes(6, "little")
+        assert mac == MAC, (mac, MAC)
+        assert kayit(qmp, bar + 55, "b") & 12 == 12
+        assert kayit(qmp, bar + 68) & 0x188F == 0x000A, "RTL8139 Rx sarmalı veya filtre"
+        rx = kayit(qmp, bar + 48)
+        assert rx and rx % 4096 == 0
+        assert [kayit(qmp, bar + 32 + 4 * i) for i in range(4)] == [
+            rx + 16384 + 2048 * i for i in range(4)]
+        return bar
     mac = (kayit(qmp, bar + 0x5400) | (kayit(qmp, bar + 0x5404) & 65535) << 32).to_bytes(6, "little")
     assert mac == MAC, (mac, MAC)
     rx, tx = (kayit(qmp, bar + ofs) for ofs in (0x2808, 0x3808))
@@ -79,11 +90,15 @@ def deney(kok, model, negatif):
                     print(f"DALGA44 {model} aygıtsız: ağ hatası ve çalışan kabuk", flush=True)
                     return
                 bar = nic_dogrula(qmp, model)
-                bekle("Intel DHCP", lambda: seri.komut("ag durum"),
+                bekle("PCI DHCP", lambda: seri.komut("ag durum"),
                       lambda s: b"\nDHCP 3 ip 10.0.2.15 " in s, sure=25, surec=p)
-                assert kayit(qmp, bar + 8) & 2, "Intel STATUS.LU kapalı"
                 phy = seri.komut("ag phy")
-                assert f"PHY {model} link 1 Mbps 1000 duplex tam BMSR-link 1".encode() in phy, phy
+                if model == "rtl8139":
+                    assert not kayit(qmp, bar + 88, "b") & 4, "RTL8139 MediaStatus.LinkBad"
+                    assert b"PHY rtl8139 link 1" in phy, phy
+                else:
+                    assert kayit(qmp, bar + 8) & 2, "Intel STATUS.LU kapalı"
+                    assert f"PHY {model} link 1 Mbps 1000 duplex tam BMSR-link 1".encode() in phy, phy
                 assert b"DNS TCP 10.0.2.100" in seri.komut("ag dns tcp 10.0.2.100")
                 https_yol = "/diskler/usb0p2/https.bin"
                 sonuc = seri.komut(f"indir https://dalga39.test/duz {https_yol}")

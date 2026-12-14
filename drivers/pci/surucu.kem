@@ -7,6 +7,7 @@ genel sabit PCI_AC97: tam32 = 24;
 
 genel işlev pci_ag_model(kim: tam64) -> tam32 {
     eşleş kim {
+        0x813910ec => { ver 8; }
         269385862 => { ver 1; }
         282296454 => { ver 2; }
         281641094 => { ver 3; }

@@ -2006,3 +2006,12 @@ dalga44-ekran:
 
 _dalga44-ekran: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh ekran
+
+.PHONY: dalga44-rtl8139 _dalga44-rtl8139
+test-drivers: dalga44-rtl8139
+
+dalga44-rtl8139:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-rtl8139
+
+_dalga44-rtl8139: $(X86_KAHIN_ON)
+	@bash tests/drivers/ag/dalga44_intel.sh rtl8139

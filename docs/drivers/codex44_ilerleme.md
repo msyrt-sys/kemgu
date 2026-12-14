@@ -138,3 +138,8 @@ USB sayacı ile ses ayarının ortak görev çubuğu sözcüğünde çakıştı�
 
 - Ayarlar, GOP renklerini F5 ile dört düzeye indirir ve F6 ile boşta kalma süresini seçer. Süre dolunca ekran kararır, girdiyle açık pencereler geri çizilir. Özellik yazılımsal GOP parlaklığını değiştirir.
 - `dalga44-ekran` iki derleyicide %75 RGB değerlerini PSF hücreleriyle karşılaştırdı. Beş saniye ayarında tam siyah ekranı, Shift ile dönüşü, oturum açılınca varsayılanları ve 2× yazıyı doğruladı. Sabit %100 mutasyonu ilk karartılmış hücrede reddedildi. Günlükler `build/dalga44/ekran-ek2-olcek.log` ve `ekran-mut-*.log`.
+
+## Ek 3 — RTL8139 ağ sürücüsü
+
+- RTL8139 PCI bellek kaydını, 32 bit DMA ile klasik 8 KiB alma halkasını ve dört gönderme yuvasını kullanır. Ortak ağ katmanı aygıt adını, bağlantıyı ve sayaçları bildirir.
+- İki derleyicide QMP kayıtları, DHCP, yerel HTTPS ve SSH, aygıtsız açılış ve PCI raporu geçti. NIC matrisi 130 çerçevenin alımında halka dönüşünü, CAPR değerini, bellek sayaçlarını ve pcap baytlarını doğruladı. Yayın filtresini kapatan mutasyon RCR okumasında reddedildi. Günlükler `build/dalga44/rtl-ek3-ilk.log`, `rtl-ek3-matris.log` ve `rtl-mut-*.log`.

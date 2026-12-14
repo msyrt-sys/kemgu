@@ -1,0 +1,17 @@
+// RTL8139 klasik 8 KiB alma tamponu ve dört gönderme yuvası.
+genel sabit RTL_RX_BOY: tam32 = 8192;
+genel sabit RTL_TX_BAS: tam64 = 16384;
+genel sabit RTL_RX_KOPYA: tam64 = 32768;
+genel sabit RTL_RCR: tam64 = 0x0000e70a; // Sınırsız DMA, fiziksel MAC ve yayın, halka sarmalı.
+genel sabit RTL_TCR: tam64 = 0x03000700; // 96 bit IFG, 1024 bayt DMA.
+
+genel işlev rtl_rx_boyu(baslik: tam64) -> tam32 {
+    değişken fiziksel: tam32=((baslik>>16)&65535) olarak tam32;
+    eğer fiziksel<18 veya fiziksel>1522 { ver 0; }
+    eğer (baslik&63)!=1 { ver -fiziksel; }
+    ver fiziksel-4; // FCS üst katmana gönderilmez.
+}
+
+genel işlev rtl_rx_ilerle(konum: tam32,boy: tam32) -> tam32 {
+    ver ((konum+4+boy+3)&-4)&(RTL_RX_BOY-1);
+}

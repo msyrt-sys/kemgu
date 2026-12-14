@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../../.."
 export PYTHONPATH=tests/qemu:tests/drivers/ag:tests/drivers/disk:tools
 export PYTHONDONTWRITEBYTECODE=1
 mkdir -p build/dalga44
-model=${1:?Intel NIC modeli gerekli}
+model=${1:?PCI NIC modeli gerekli}
 kok=$(mktemp -d "build/dalga44/$model.XXXXXX")
 printf 'Dalga 44 %s günlükleri %s\n' "$model" "$kok"
 tur() (

@@ -24,14 +24,6 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
             c = SurecConsole(w,q,p,seri)
             ag = q.call('human-monitor-command', {'command-line':'info network'})
             assert mac.hex(':') in ag, ag
-            if model == 'rtl8139':
-                def desteklenmiyor(satirlar):
-                    assert b'10ec:8139 Realtek rtl8139 desteklenmiyor' in satirlar, satirlar
-                c.run('donanim', desteklenmiyor)
-                assert c.sayi('ag_bar') == 0
-                c.shutdown()
-                print('RTL8139 OK PCI ve donanim raporu',flush=True)
-                return
             hedef = ethernet(bytes([255])*6, mac, 0x88b5, bytes(range(14,60)))
             def durum(link, sayac=None):
                 olcum = []
@@ -47,6 +39,8 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
             def link_acik():
                 if model == 'virtio-net-pci':
                     return bool(int.from_bytes(c.mem(c.sayi('ag_vcihaz')+6,2),'little')&1)
+                if model == 'rtl8139':
+                    return not (c.mem(c.sayi('ag_bar') + 88, 1)[0] & 4)
                 return bool(int.from_bytes(c.mem(c.sayi('ag_bar')+8,4),'little')&2)
             wait_for(p, link_acik)
             c.run('ag dhcp kapat', b'DHCP OK\n')
@@ -58,7 +52,7 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
                 assert b'NIC '+model.encode()+b' '+mac.hex(':').encode()+b' link 1' in satirlar, satirlar
             c.run('donanim', donanim)
             vektor = int.from_bytes(c.mem(c.symbols['ag_vektor'],4),'little',signed=True)
-            yoklama = model == 'virtio-net-pci' or (kopru and model == 'e1000')
+            yoklama = model in ('virtio-net-pci', 'rtl8139') or (kopru and model == 'e1000')
             assert (vektor == -1 if yoklama else 66 <= vektor < 80), vektor
             if model in ('e1000e', 'igb'):
                 pci = q.call('query-pci')
@@ -95,8 +89,11 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
             boy = c.sayi('ag_rx_bayt')
             bos = c.bos_cerceve()
             heap = c.heap()
+            rtl = model == 'rtl8139'
+            if rtl:
+                ilk_rx = int.from_bytes(c.mem(c.symbols['ag_rtl_rx'], 4), 'little')
             gelen = []
-            for i in range(66):
+            for i in range(130 if rtl else 66):
                 ham = ethernet(mac,ES_MAC,0x88b5,bytes([i+29])*46)
                 if not yoklama:
                     rx_once = int.from_bytes(c.mem(irq,8),'little')
@@ -117,6 +114,13 @@ def kos(w, model='e1000', kopru=False, ram='256M'):
                 assert int.from_bytes(c.mem(irq,8),'little') > once_irq
             assert c.heap()==heap and c.bos_cerceve()==bos
             c.run('ag son',b'CERCEVE '+gelen[-1].hex().encode()+b'\n')
+            if rtl:
+                # Dört bayt başlık ve dört bayt FCS de halka imlecini ilerletir.
+                sarilan = ilk_rx + sum((len(ham) + 11) & ~3 for ham in gelen)
+                assert sarilan >= 8192
+                rx = int.from_bytes(c.mem(c.symbols['ag_rtl_rx'], 4), 'little')
+                capr = int.from_bytes(c.mem(c.sayi('ag_bar') + 56, 2), 'little')
+                assert rx == sarilan % 8192 and capr == (rx - 16) & 65535, (sarilan, rx, capr)
             for acik in (False,True):
                 q.call('set_link',{'name':'ag0','up':acik})
                 wait_for(p,lambda: link_acik()==acik)

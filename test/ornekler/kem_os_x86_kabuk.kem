@@ -17,6 +17,7 @@ kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
 kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
@@ -2543,7 +2544,6 @@ işlev kd_pci_rapor(satirlar: Dizi<metin>) {
                 eğer (sinif>>16)==2 ve ag_pci_model(kim)==0 {
                     değişken ad: metin = "PCI ag aygiti";
                     eğer (kim&65535)==4332 { ad="Realtek"; }
-                    eğer kim==2168000748 { ad="Realtek rtl8139"; }
                     dizi_ekle(satirlar,metin_birlestir(metin_birlestir(s,metin_birlestir(" ",ad))," desteklenmiyor"));
                 }
             }
@@ -3156,9 +3156,9 @@ küresel değişken ag_ecm_stat_gecit: tam64=0;
 küresel değişken ag_otomatik_adres: mantıksal = doğru;
 küresel değişken ag_son_link: tam32 = 0;
 küresel değişken ag_link_zamani: tam64 = 0;
-işlev ag_intel_link() {
+işlev ag_pci_link() {
     güvensiz {
-        eğer ag_model<1 veya ag_model>3 veya ag_bar==0 veya ag_l5==0 { ver; }
+        eğer ((ag_model<1 veya ag_model>3) ve ag_model!=8) veya ag_bar==0 veya ag_l5==0 { ver; }
         değişken simdi: tam64=ag_us();
         eğer simdi<ag_link_zamani { ver; }
         ag_link_zamani=simdi+100000;
@@ -3305,6 +3305,7 @@ işlev ag_ecm_gonder(adres: tam64,boy: tam32) -> tam32 {
 çıplak işlev ag_link() -> tam64 {
     eğer ag_model==6 { ver be_bagli; }
     eğer ag_model==4 { ver (vblk_o16(ag_vcihaz+6) olarak tam64)&1; }
+    eğer ag_model==8 { ver (1-((kem_fiz_oku8(ag_bar+88)>>2)&1)) olarak tam64; }
     ver (kem_mmio_oku32(ag_bar+8)>>1)&1;
 }
 
@@ -3323,6 +3324,7 @@ işlev ag_ecm_gonder(adres: tam64,boy: tam32) -> tam32 {
 }
 işlev ag_phy_satir() -> sonuç<metin,metin> {
     güvensiz {
+        eğer ag_model==8 ve ag_bar!=0 { ver tamam(kd_tamsayi("PHY rtl8139 link",ag_link())); }
         eğer ag_model<1 veya ag_model>3 veya ag_bar==0 { ver hata("Intel PHY yok"); }
         değişken durum: tam64=kem_mmio_oku32(ag_bar+8);
         // İlk BMSR okuması kilitlenmiş düşük taşıyıcı bitini temizler.
@@ -3438,6 +3440,108 @@ işlev ag_kur() -> sonuç<mantıksal,metin> {
         ver tamam(v);
     } }
 }
+sabit RTL_DMA_SAYFA: tam32=11; // Alma halkası, gönderme yuvaları, işleme ve tanı tamponları.
+küresel değişken ag_rtl_rx: tam32=0;
+küresel değişken ag_rtl_tx: tam32=0;
+
+işlev ag_rtl_kur(bdf: tam32) -> sonuç<mantıksal,metin> {
+    değişken bar: tam64=ag_pci_pencere(bdf,1,0,256);
+    eğer bar==0 { ver hata("RTL8139 bellek BAR yok"); }
+    değişken eski: tam32=kem_pci_oku16(bdf,4);
+    kem_pci_yaz16(bdf,4,eski|1030);
+    kem_fiz_yaz8(bar+55,16);
+    değişken i: tam32=0;
+    iken i<100 ve (kem_fiz_oku8(bar+55)&16)!=0 { kem_bekle_us(100); i=i+1; }
+    eğer (kem_fiz_oku8(bar+55)&16)!=0 {
+        kem_pci_yaz16(bdf,4,eski);
+        ver hata("RTL8139 sıfırlama zaman aşımı");
+    }
+    değişken mac: tam64=kem_mmio_oku32(bar)|(kem_mmio_oku16(bar+4) olarak tam64)<<32;
+    eğer mac==0 veya (mac&1)!=0 {
+        kem_pci_yaz16(bdf,4,eski);
+        ver hata("RTL8139 MAC geçersiz");
+    }
+    değişken dma: tam64=uefi_surec_sifir_ayir(RTL_DMA_SAYFA);
+    eğer dma==0 veya dma>4294967296-(RTL_DMA_SAYFA olarak tam64)*4096 {
+        eğer dma!=0 { uefi_surec_iade(dma,RTL_DMA_SAYFA); }
+        kem_pci_yaz16(bdf,4,eski);
+        ver hata("RTL8139 32 bit DMA penceresi yok");
+    }
+    kem_mmio_yaz16(bar+60,0);
+    kem_mmio_yaz16(bar+62,65535);
+    kem_mmio_yaz32(bar+48,dma);
+    i=0;
+    iken i<4 {
+        kem_mmio_yaz32(bar+32+4*(i olarak tam64),dma+RTL_TX_BAS+2048*(i olarak tam64));
+        i=i+1;
+    }
+    kem_dma_bariyeri();
+    kem_fiz_yaz8(bar+55,12);
+    kem_mmio_yaz32(bar+64,RTL_TCR);
+    kem_mmio_yaz32(bar+68,RTL_RCR);
+    kem_mmio_yaz16(bar+56,65520);
+    // RTL8139 kurulumdan sonra alma ve gönderme sayfalarının tek sahibidir.
+    değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
+    güvensiz {
+        ag_rtl_rx=0; ag_rtl_tx=0;
+        ag_model=8; ag_dma=kullan(pencere); ag_bar=bar; ag_mac=mac; ag_vektor=-1;
+    }
+    ver tamam(doğru);
+}
+
+işlev ag_rtl_yaz(adres: tam64,boy: tam32,genis: mantıksal) -> tam32 {
+    güvensiz {
+        değişken sot: tam64=ag_bar+16+4*(ag_rtl_tx olarak tam64);
+        eğer (kem_mmio_oku32(sot)&8192)==0 { ver -11; }
+        değişken a: tam64=ag_dma+RTL_TX_BAS+2048*(ag_rtl_tx olarak tam64);
+        değişken n: tam32=ag_tx_kopyala(a,adres,boy,genis);
+        iken n<60 { kem_fiz_yaz8(a+(n olarak tam64),0); n=n+1; }
+        kem_dma_bariyeri();
+        kem_mmio_yaz32(sot,n olarak tam64);
+        ag_rtl_tx=(ag_rtl_tx+1)&3;
+        ag_tx_bildirim=ag_tx_bildirim+1;
+        ag_tx_sayi=ag_tx_sayi+1; ag_tx_bayt=ag_tx_bayt+(n olarak tam64);
+        ver 0;
+    }
+}
+
+işlev ag_rtl_al() {
+    güvensiz {
+        değişken kalan: tam32=32;
+        iken kalan>0 ve (kem_fiz_oku8(ag_bar+55)&1)==0 {
+            kem_dma_bariyeri();
+            değişken baslik: tam64=kem_mmio_oku32(ag_dma+(ag_rtl_rx olarak tam64));
+            eğer ((baslik>>16)&65535)==65520 { ver; }
+            değişken n: tam32=rtl_rx_boyu(baslik);
+            değişken boy: tam32=((baslik>>16)&65535) olarak tam32;
+            eğer n==0 {
+                // Geçersiz başlıktan gösterge üretme. Donanımın tamamladığı çerçeve sınırına dön.
+                ag_rtl_rx=kem_mmio_oku16(ag_bar+58)&(RTL_RX_BOY-4);
+                ag_atilan=ag_atilan+1;
+                kalan=1;
+            } değilse {
+                eğer n>0 {
+                    değişken a: tam64=ag_dma+RTL_RX_KOPYA;
+                    değişken i: tam32=0;
+                    iken i<n {
+                        değişken ofset: tam32=(ag_rtl_rx+4+i)&(RTL_RX_BOY-1);
+                        kem_fiz_yaz8(a+(i olarak tam64),kem_fiz_oku8(ag_dma+(ofset olarak tam64)));
+                        i=i+1;
+                    }
+                    ag_l3_girdi(a,n);
+                    ag_rx_raporla(a,n,1,n olarak tam64);
+                    ag_rx_bildirim=ag_rx_bildirim+1;
+                } değilse { ag_atilan=ag_atilan+1; }
+                ag_rtl_rx=rtl_rx_ilerle(ag_rtl_rx,boy);
+            }
+            kem_mmio_yaz16(ag_bar+56,(ag_rtl_rx-16)&65535);
+            kalan=kalan-1;
+        }
+        kem_mmio_yaz16(ag_bar+62,65535);
+    }
+}
+
+
 işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken n: tam64 = 0;
@@ -3446,6 +3550,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
             değişken bdf: tam32 = kem_mmio_oku64(p) olarak tam32;
             değişken model: tam32=pci_surucu(kem_pci_oku32(bdf,0),(kem_pci_oku32(bdf,8)>>8)&16777215);
             eğer model==4 { ag_pci_aday=bdf+1; ver ag_virtio_kur(bdf); }
+            eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
                 ag_pci_aday=bdf+1;
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
@@ -3494,6 +3599,7 @@ işlev ag_donanim_gonder(adres: tam64,boy: tam32,genis: mantıksal) -> tam32 {
         eğer değil ag_tx_bagli { ver -100; }
     } değilse eğer ag_link()==0 { ver -100; }
     eğer boy<14 veya boy>1518 { ver -90; }
+    eğer ag_model==8 { ver ag_rtl_yaz(adres,boy,genis); }
     eğer ag_model==6 {
         eğer değil genis { ver ag_ecm_gonder(adres,boy); }
         değişken gecici: tam64 = ag_l3_alan+20480;
@@ -3523,11 +3629,12 @@ işlev ag_al() {
     güvensiz {
         eğer ag_bar==0 { ver; }
         eğer ag_parca_aktif>0 { ag_parca_sure(ag_us()/1000); }
-        ag_intel_link(); ag_bekleyenleri_isle(); ag_dhcp_adim(); ag_ntp_adim();
+        ag_pci_link(); ag_bekleyenleri_isle(); ag_dhcp_adim(); ag_ntp_adim();
         değişken bas: tam64 = 0;
         eğer ag_profil_acik { bas=bm_tsc_oku(); }
         eğer ag_model==6 { ag_ecm_al(); }
         değilse eğer ag_model==4 { ag_vrx(); }
+        değilse eğer ag_model==8 { ag_rtl_al(); }
         değilse { ag_e1k_al(); }
         eğer ag_profil_acik {
             değişken simdi: tam64 = bm_tsc_oku();
@@ -5361,7 +5468,7 @@ işlev kd_islemci(no:tam64) -> metin {
 }
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> metin {
     güvensiz {
-        eğer model>=1 ve model<=4 {
+        eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }
             eğer bdf+1==ag_pci_aday {
                 eşleş ag_pci_hata {

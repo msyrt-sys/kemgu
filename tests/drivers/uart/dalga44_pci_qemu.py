@@ -42,7 +42,7 @@ def deney(w, elf, kip):
         else:
             assert bag("sesden") == bag("intel") == bag("x") == "bağlı"
             assert bag("igb") == "başka ağ kartı seçildi"
-            assert bag("realtek") == "sürücü yok"
+            assert bag("realtek") == "başka ağ kartı seçildi"
             assert b"HDA_CIKIS 3 2" in rapor
             assert b"NVMe nvme" in rapor and b"AHCI ahci" in rapor
         baslat(c)
