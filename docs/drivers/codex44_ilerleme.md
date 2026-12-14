@@ -101,3 +101,8 @@ Güncellenen APIC kâhini C ve öz derleyicide ayrı ayrı üç açılışta ge�
 - `dalga44-cift-disk` aynı kapasiteli AHCI ve NVMe imajlarını aynı QEMU konuğuna bağladı. Kurulum önce `sata0`, sonra `nvme0` için tamamlandı. Her kurulumda diğer tam imajın SHA-256 değeri sabit kaldı. Açılış USB'sine kurulum reddedildi ve iki iç imaj da değişmedi.
 - İki derleyicide GPT, ESP içeriği, sistem ELF'i ve FAT denetlendi. İki disk de takılıyken AHCI ve NVMe'den ayrı ayrı açılıp kabuk komutu çalıştırıldı.
 - AHCI hedefini NVMe'ye çeviren mutasyonda iki derleyici de hedef dışı imajın değiştiğini saptadı. Günlükler `build/dalga44/cift14-ilk.log` ve `cift-mut-*.log`.
+
+## 15 — Mutasyon envanteri ve kayıt denetimi
+
+- Envanter 15 bölümde mutasyon, kapı, gözlem ve ham günlük eşleşmesini kaydeder. 7 PNG başlığı ve değişiklik kapsamı denetlendi. `--yerel` kipinde bütün kayıtlı günlükler bulundu.
+- 14. bölüm satırı çıkarılan envanter sıra hatasıyla reddedildi. Lint geçti. Günlükler `build/dalga44/envanter15-mut.log` ve `envanter15-lint.log`.

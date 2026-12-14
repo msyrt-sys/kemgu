@@ -236,6 +236,7 @@ lint:
 	@python3 tools/codex/dalga32_kilavuz_indeks.py
 	@python3 -B tools/codex/dalga42_envanter.py
 	@python3 -B tools/codex/dalga43_envanter.py
+	@python3 -B tools/codex/dalga44_envanter.py
 	@python3 tools/codex/dalga34_iz_adlari.py
 	@python3 tools/codex/dalga31_envanter.py 33
 	@python3 tools/codex/dalga31_envanter.py 34
@@ -1959,3 +1960,9 @@ dalga44-cift-disk:
 
 _dalga44-cift-disk: $(X86_KAHIN_ON)
 	@bash tests/drivers/uart/dalga44_donanim.sh cift
+
+.PHONY: dalga44-envanter
+test-drivers: dalga44-envanter
+
+dalga44-envanter:
+	@python3 -B tools/codex/dalga44_envanter.py
