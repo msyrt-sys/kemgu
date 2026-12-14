@@ -10,8 +10,7 @@
 çıplak işlev sis_masa_gop(kip: tam64) -> tam64 { ver sis_cagir(106,kip,0,0); }
 çıplak işlev sis_masa_kilit(p: tam64,n: tam64) -> tam64 { ver sis_cagir(107,p,n,0); }
 
-çıplak işlev sis_masa_ses(p: tam64,duzey: tam64) -> tam64 { ver sis_cagir(108,p,duzey,0); }
-çıplak işlev sis_masa_muzik(p: tam64,duzey: tam64,kip: tam64) -> tam64 { ver sis_cagir(108,p,duzey,kip); }
+çıplak işlev sis_masa_ses(p: tam64,duzey: tam64,kip: tam64) -> tam64 { ver sis_cagir(108,p,duzey,kip); }
 
 çıplak işlev sis_masa_guc(eylem: tam64) -> tam64 { ver sis_cagir(109,eylem,0,0); }
 

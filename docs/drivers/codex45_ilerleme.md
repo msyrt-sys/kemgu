@@ -109,3 +109,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn sürdü
 - Super+F1 kılavuzdaki Türkçe klavye, masaüstü kısayolları ve günlük uygulamaları salt okunur pencerede açar. Menü yapılandırmasında `yardim` da aynı pencereyi açar. İçerik Markdown kaynağından üretilir ve lint eşitliği denetler. [QEMU ekranı](dalga45_ekranlar/15_masaustu_yardim.png)
 - İki derleyicide QMP Türkçe düzen satırlarını, AltGr karakterlerini, sayfa geçişinde Super+V ve takvim açıklamasını, salt okumayı, tek pencereyi, Esc ile kapanışı ve menüden yeniden açılışı doğruladı. Yeniden kullanılan yuvaların konsol ölçüsü eşitlendi. Eski kabuk kılavuzu QMP ve seri çıktı kapısı iki derleyicide geçti.
 - Yardım metnini boş gösteren mutasyon iki derleyicide ELF üretti ve Türkçe klavye başlığının piksel kapısına takıldı. Günlükler `build/dalga45/15-*.log`.
+
+## Ara tam takım 15
+
+İlk Spark koşumu `make -k -j10 --output-sync=target test_tumu_olcum` ile 22 dk 13 sn sürdü ve çıkış 2 verdi. Zaman raporu 263 kapı bildirdi. Kapı tablosunda 259 başarılı sonuç ve aynı ses ABI denetimine takılan 5 hedef var. Çağrı 108, bildirim ve müzik için iki sarmalayıcıda tanımlıydı. Üç argüman tek sarmalayıcıya alındı, ABI tablosuna kipler yazıldı ve ortak doğrulayıcı x86_64'te 77, ARM64'te 25 çağrıyı doğruladı. İlk koşumun derleme belleği kapısı mevcut tavanlarda geçti. Ham raporlar `build/dalga45/ara15.*`, saklanan tanı `build/dalga45/ara15-tanilar/` altında.
