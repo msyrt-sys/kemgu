@@ -31,3 +31,7 @@
 - Mevcut 82576 tek kuyruklu yol, `make -f tests/drivers/Makefile.drivers dalga44-igb` ile iki derleyicide geçti. QMP, Rx/Tx halka uzunluklarının yanı sıra SRRCTL'de gelişmiş Rx tanımlayıcısını ve 2 KiB tamponu doğruladı.
 - DHCP, yerel HTTPS, Ed25519 kimlikli SSH ve 49.152 baytlık kanal çıktısı iki derleyicide eşleşti. Aygıtsız iki konuk da açık ağ hatası verdi ve komut işlemeye devam etti.
 - Gelişmiş Rx tanımlayıcı bitini kaldıran mutasyon iki derleyicide ELF üretti. Kâhin SRRCTL'de `0x02000002` yerine `0x00000002` ölçerek mutasyonu reddetti. Günlükler `build/dalga44/igb-son.log` ve `igb-mut-*.log`.
+
+## Ara tam takım 5
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 39 sn sürdü. Zaman raporunda 264 kapı ve çıkış 0. Üst düzey geçici dizin sayısı 0 → 0. Derleme belleği mevcut tavanlarla geçti. Çekirdek önbellek kapısı süre bütçesi uyarısıyla başarıyla tamamlandı. Ham günlük ve raporlar `build/dalga44/ara5.*` altında.
