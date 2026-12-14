@@ -228,6 +228,8 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | Anahtar | Değer |
 | --- | --- |
 | `klavye` | `tr-q` (varsayılan), `tr-f` veya `us` |
+| `tekrar_gecikme` | 200–2000 ms, 10 ms adımla (varsayılan 500 ms) |
+| `tekrar_hizi` | 5, 10, 20, 25 veya 50 Hz (varsayılan 20 Hz) |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
@@ -1887,7 +1889,8 @@ düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı deği�
 - **Tema** satırı açık, koyu ve yüksek karşıtlık arasında geçiş yapar.
 - **Duvar** alanına PNG veya JPEG dosyasının mutlak yolunu yazın. `-` düz
   zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
-- **Klavye** satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar. Kurulu oturumda Ctrl+Alt+Boşluk aynı sırayı izler ve seçimi kaydeder. Görev çubuğu etkin düzeni gösterir.
+- **Klavye** satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar. Kurulu oturumda Ctrl+Alt+Boşluk aynı sırayı izler ve seçimi kaydeder. Görev çubuğu etkin düzeni gösterir. Düzenin yanındaki yeşil işaret Caps Lock, sarı işaret Num Lock açıkken görünür.
+- **Tekrar** satırlarında F7 gecikmeyi, F8 saniyedeki tekrar sayısını değiştirir.
 - **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
 - **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
   boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.

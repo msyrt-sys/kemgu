@@ -1335,6 +1335,10 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
                 }
             }
         }
+        eğer y>=m.yuk+10 ve y<m.yuk+14 {
+            eğer (durum&64)!=0 { masa_satir_doldur(taban,ofset+457,ofset+461,0x68ce96); }
+            eğer (durum&128)!=0 { masa_satir_doldur(taban,ofset+464,ofset+468,0xf2b45d); }
+        }
         masa_durum_satiri(taban,y-m.yuk,durum,ofset);
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
         masa_pil_satiri(taban,y-m.yuk,durum,ofset);
@@ -1987,6 +1991,8 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         masa_ayar_satir(t,&a,10,etkiler);
         masa_ayar_satir(t,&a,11,metin_birlestir(metin_birlestir("Parlaklık %",tam_metin(a.parlaklik olarak tam64))," F5"));
         masa_ayar_satir(t,&a,12,metin_birlestir(metin_birlestir("Boşta ekran (sn): ",tam_metin(a.bos_sn olarak tam64))," F6"));
+        masa_ayar_satir(t,&a,13,metin_birlestir(metin_birlestir("Tekrar: ",tam_metin(a.sistem.tekrar_gecikme olarak tam64))," ms F7"));
+        masa_ayar_satir(t,&a,14,metin_birlestir(metin_birlestir("Tekrar: ",tam_metin(a.sistem.tekrar_hizi olarak tam64))," Hz F8"));
         eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,&a,alt,a.ileti); }
     }
 }
@@ -2027,6 +2033,20 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
             eşleş a.bos_sn {
                 300=>{a.bos_sn=60;} 60=>{a.bos_sn=15;} 15=>{a.bos_sn=5;} _=>{a.bos_sn=300;}
             }
+        }
+        13=>{
+            değişken n: tam32=200;
+            eşleş a.sistem.tekrar_gecikme {
+                200=>{n=350;} 350=>{n=500;} 500=>{n=750;} 750=>{n=1000;} _=>{}
+            }
+            masa_ayar_sistem(a,[metin_birlestir("tekrar_gecikme=",tam_metin(n olarak tam64))],is);
+        }
+        14=>{
+            değişken n: tam32=5;
+            eşleş a.sistem.tekrar_hizi {
+                5=>{n=10;} 10=>{n=20;} 20=>{n=25;} 25=>{n=50;} _=>{}
+            }
+            masa_ayar_sistem(a,[metin_birlestir("tekrar_hizi=",tam_metin(n olarak tam64))],is);
         }
         _=>{}
     }
@@ -2085,6 +2105,8 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         masa_ayar_gorunum(a,yeni,is);
     } değilse eğer kod==63 { masa_ayar_sec(a,11,is); }
     değilse eğer kod==64 { masa_ayar_sec(a,12,is); }
+    değilse eğer kod==65 { masa_ayar_sec(a,13,is); }
+    değilse eğer kod==66 { masa_ayar_sec(a,14,is); }
     değilse eğer kod==328 veya kod==336 veya kod==15 {
         değişken n: tam32=7;
         eğer a.kipler>0 { n=8; }
@@ -4368,7 +4390,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken sx: tam32=(x-p.x-8)/(8*t.olcek);
                     değişken sy: tam32=(y-p.y-28)/(16*t.olcek);
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
-                    eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya sy==11 veya sy==12) ve erisim.duzen<0 {
+                    eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya (sy>=11 ve sy<=14)) ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
                         erisim.sec=sy;
                         masa_ayar_sec(&değişken erisim,sy,is);

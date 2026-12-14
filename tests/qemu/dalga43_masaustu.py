@@ -13,6 +13,7 @@ from dalga33_pencere_kahin import git
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
+from girdi15_kahin import tekrar
 from surec_elf import derle
 from surec_imaj import usb_hazirla
 
@@ -733,6 +734,41 @@ def klavye_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 KLAVYE OK ayar, kısayol, piksel ve yeniden açılış')
 
 
+def tekrar_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\ntekrar_gecikme=200\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    caps = (1098, 788)
+    num = (1105, 788)
+    arka = 0x223249
+    with boot(w, nvme, nvme, sata, klavye_izi=True, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        baslat(c)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 308, 'Tekrar: 200 ms F7')
+        c.vurus('f7')
+        uygulama_hucre(c, 88, 308, 'Tekrar: 350 ms F7')
+        c.vurus('f8')
+        uygulama_hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
+        piksel_kontrol(c, [(*caps, arka), (*num, arka)])
+        c.vurus('caps_lock')
+        piksel_kontrol(c, [(*caps, 0x68ce96), (*num, arka)])
+        c.vurus('num_lock')
+        piksel_kontrol(c, [(*caps, 0x68ce96), (*num, 0xf2b45d)])
+        screendump(c.q.f, ornek, c.q.response)
+        c.vurus('caps_lock')
+        c.vurus('num_lock')
+        piksel_kontrol(c, [(*caps, arka), (*num, arka)])
+        iz = (w / 'dalga12-qemu.log').read_bytes()
+        assert list(map(int, re.findall(rb' ledstate (\d+)', iz)))[-4:] == [4, 6, 2, 0]
+        kapat(c, len(c.output()))
+        assert c.sayi('kt_ilk_bekleme') == 35 and c.sayi('kt_aralik') == 4
+        for sure in (17, 63, 91):
+            tekrar(c, sure, gecikme=35, aralik=4)
+    kayit = ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    assert b'tekrar_gecikme=350\n' in kayit and b'tekrar_hizi=25\n' in kayit
+    print('DALGA45 TEKRAR OK gecikme, hız, LED ve ekran göstergesi')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('calisma', type=Path)
@@ -740,7 +776,7 @@ def main():
     p.add_argument('--kaynak', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
     p.add_argument('--senaryo', choices=('ayarlar', 'oturum', 'cop', 'gop', 'galeri', 'arama',
-                                        'etkiler', 'kisayol', 'kilit', 'klavye'), required=True)
+                                        'etkiler', 'kisayol', 'kilit', 'klavye', 'tekrar'), required=True)
     a = p.parse_args()
     w = a.calisma.resolve()
     cekirdek_derle(w, a.derleyici, CEKIRDEK)
@@ -755,7 +791,7 @@ def main():
     *_, veri = bolumler(nvme.disk)
     kos = {'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
            'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
-           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos}[a.senaryo]
+           'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos}[a.senaryo]
     kos(w, nvme, sata, veri, elf, a.ornek)
 
 

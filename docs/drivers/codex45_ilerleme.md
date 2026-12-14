@@ -9,3 +9,10 @@ Konağın adı `spark-3be1`. x86_64 konuklar ARM64 Spark üzerinde QEMU TCG ve O
 - C ve öz derleyicide PS/2 ve USB ile QMP dizileri AltGr karakterlerini, Türkçe Caps Lock çiftlerini, üç aksanı ve iptali doğruladı. Kurulu masaüstü kapısı iki derleyicide ayar, kısayol, piksel, FAT ve yeniden açılışı ölçtü. İki derleyicide birim kapıları da geçti.
 - F düzeninde Caps davranışı kaldırılınca iki derlenen birim kapısı 6 ile döndü. Kısayola fazladan Shift şartı eklenince iki derleyicide ELF üretildi ve QMP piksel kapısı TR-F göstergesini bulamadı. Mutasyonlar `build/` altındaki kopyalarda uygulandı.
 - Ham günlükler `build/dalga45/01-*.log`. Lint, önceki envanterin Dalga 45 görev dosyası için başlangıç commit’ine bağlı içerik denetimi eklendikten sonra geçti.
+
+## 2 — Tuş tekrarı ve kilit göstergeleri
+
+- Gecikme ve hız kurulu sistem ayarına bağlandı. Ayarlar penceresinde F7 gecikmeyi, F8 hızı değiştiriyor. Caps Lock ve Num Lock göstergeleri klavye LED durumuyla aynı kaynaktan besleniyor. [QEMU ekranı](dalga45_ekranlar/02_tus_tekrari.png)
+- Her iki derleyicide 350 ms ve 25 Hz ile 17, 63 ve 91 konuk tiklik girdiler sırasıyla 1, 9 ve 16 karakter üretti. QMP pikselleri, PS/2 LED izi `4, 6, 2, 0` ve FAT ayar kaydı eşleşti. Bölüm 1 kapısı USB SET_REPORT LED baytlarını da iki derleyicide doğruladı.
+- F8’i gecikme işlemine yönlendiren iki mutasyon ELF üretti ve 25 Hz satırı görünmediğinde QMP kapısına takıldı. Geçersiz hız ve gecikme biçimleri birim kapısında reddedildi. Lint geçti.
+- Ham günlükler `build/dalga45/02-*.log`. Bölüm 1’in köprü koşumunda dil kartı ve 228 sürücü testi geçti.

@@ -534,12 +534,13 @@ işlev ksv_fdleri_birak(b: &değişken KsvBaglam) {
 küresel değişken kt_kod: tam32 = 0;
 küresel değişken kt_unicode: tam32 = 0;
 küresel değişken kt_mod: tam32 = 0;
-sabit KT_ILK_BEKLEME: tam64=50;
+küresel değişken kt_ilk_bekleme: tam64=50;
+küresel değişken kt_aralik: tam64=5;
 küresel değişken kt_sonraki: tam64 = 0;
 // Tam kare çizilirken giriş kuyruğu işlenmez. Çizim tamamlandıktan sonra
 // fiziksel bırakma raporuna, yazılımsal tekrar üretilmeden önce süre ver.
 çıplak işlev kt_cizim_sonrasi(kod: tam32) {
-    eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME; }
+    eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+kt_ilk_bekleme; }
 }
 çıplak işlev kt_hazir() -> mantıksal { ver kt_kod != 0 ve kem_tik_oku() >= kt_sonraki; }
 çıplak işlev kt_izle(o: TusHamOlay) -> mantıksal {
@@ -548,12 +549,12 @@ küresel değişken kt_sonraki: tam64 = 0;
     }
     eğer o.kod == kt_kod { ver yanlış; }
     eğer o.unicode > 0 veya o.kod == 14 veya (o.kod >= 327 ve o.kod <= 339) {
-        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME;
+        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+kt_ilk_bekleme;
     } değilse { kt_kod=0; }
     ver doğru;
 }
 çıplak işlev kt_yinele() -> TusHamOlay {
-    kt_sonraki=kem_tik_oku()+5;
+    kt_sonraki=kem_tik_oku()+kt_aralik;
     ver TusHamOlay {kod:kt_kod,unicode:kt_unicode,bas:1,degistirici:kt_mod};
 }
 // Planlayıcı her dilimden önce donanımı bir kez yoklar. CPU kullanan veya
@@ -1401,6 +1402,8 @@ işlev ksv_masa_durum(b: &KsvBaglam) -> tam64 {
     değişken durum: tam64=guc_masa_durum();
     eğer b.tr.us { durum=durum|16; }
     değilse eğer b.tr.f { durum=durum|32; }
+    eğer b.tr.caps { durum=durum|64; }
+    eğer b.tr.num { durum=durum|128; }
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
         eğer guc_s3_var() { durum=durum|17592186044416; }

@@ -10524,6 +10524,11 @@ işlev ks_oturum_geri(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,ke: &
 işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
     klavye_duzen_ayarla(tr,a.us,a.f);
     güvensiz {
+        değişken gecikme: tam64=(a.tekrar_gecikme/10) olarak tam64;
+        değişken aralik: tam64=(100/a.tekrar_hizi) olarak tam64;
+        eğer kt_ilk_bekleme!=gecikme veya kt_aralik!=aralik {
+            kt_kod=0; kt_ilk_bekleme=gecikme; kt_aralik=aralik;
+        }
         kd_saat_dakika=a.saat_dakika;
         ag_ayar_dns=a.dns; ag_dns_on_son=0;
         eğer a.sabit_ip {
