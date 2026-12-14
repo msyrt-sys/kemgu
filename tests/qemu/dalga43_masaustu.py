@@ -1249,8 +1249,10 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
             # QEMU AC97, aygıt durmuşken WAV dosyasına sessiz kare eklemiyor.
             assert araliklar, 'PCM kaydı boş'
             ilk, son = araliklar[0][0], araliklar[-1][1]
-            assert 3800 <= sum(max(abs(x), abs(y)) > 16 for x, y in ornekler) <= 4320
-            assert son - ilk >= 3800, (ilk, son)
+            sure = son - ilk + 1
+            etkin = sum(max(abs(x), abs(y)) > 16 for x, y in ornekler)
+            # 800 Hz bir 60 karelik dönemde iki sıfır geçişi içerir.
+            assert 3800 <= sure <= 4320 and etkin >= sure * 29 // 30 - 4, (sure, etkin)
             kesitler = ((ilk + 32, ilk + 1880), (son - 1880, son - 32))
         else:
             assert len(araliklar) == 2, araliklar
