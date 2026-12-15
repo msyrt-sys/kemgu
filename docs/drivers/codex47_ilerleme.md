@@ -332,3 +332,13 @@ damgası ve PSF piksel kâhiniyle doğrulandı. Süreyi kaydetmeyen
 mutasyon iki derleyicide reddedildi. Kayıtlar
 `build/dalga47/ek1-dal.log` ve `build/dalga47/ek1-mut.log` altında.
 [QEMU ekranı](dalga47_ekranlar/ek1_sistem_bilgisi.png)
+
+## Ek 2. Klavye düzeni
+
+`dalga45-klavye` iki derleyicide Türkçe Q, ABD ve Türkçe F
+göstergelerini, Ayarlar seçimini ve Ctrl+Alt+Boşluk geçişini
+piksel düzeyinde doğruladı. FAT'ta kayıtlı Türkçe F, yeniden
+açılışta giriş dizisini doğru çözdü. Açılışta düzeni Türkçe Q'ya
+döndüren mutasyon iki derleyicide kalıcılık kapısında reddedildi.
+Kayıtlar `build/dalga47/ek2-dal.log` ve `build/dalga47/ek2-mut.log`
+altında. [QEMU ekranı](dalga47_ekranlar/ek2_klavye.png)

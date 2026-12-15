@@ -126,3 +126,9 @@ ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
    kullanıp başka bir bilgisayarda `nc -u -l 5514` ile dinleyin.
    USB açılamıyorsa [kablolu ağ önyüklemesi](#kablolu-ağ-önyüklemesi)
    üzerinden aynı çekirdeği deneyin.
+
+### Klavye düzeni
+
+Masaüstünde **Ayarlar → Klavye** üzerinden Türkçe Q, Türkçe F ve ABD
+düzenlerini seçebilirsiniz. Ctrl+Alt+Boşluk bunlar arasında geçiş yapar.
+Kurulu sistem düzeni kaydeder. Görev çubuğu etkin düzeni gösterir.
