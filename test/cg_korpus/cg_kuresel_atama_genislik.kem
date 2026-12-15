@@ -1,0 +1,21 @@
+// [D-960] C45-003: küresel atamada değer register'ı küresel genişliğine uyarlanır.
+// Öz derleyici `g64 = -5` için `sub i32 0, 5` + `store i64` (LINK-RED) üretiyordu.
+// Kapsam: negatif literal, 2^33 toplama, daraltma (tam8), işaretsiz genişletme (dtam8→dtam64), çağrı sonucu.
+küresel değişken g64: tam64 = 0;
+küresel değişken g8: tam8 = 0;
+küresel değişken gu: dtam64 = 0;
+işlev yirmi() -> tam32 { ver 20; }
+işlev main() -> tam32 {
+    değişken a: dtam8 = 200;
+    güvensiz {
+        g64 = -5;
+        g64 = g64 + 8589934592;
+        g8 = 300 olarak tam8;
+        gu = a olarak dtam64;
+        g64 = (yirmi() olarak tam64) + g64;
+        eğer g64 != 8589934607 { ver 1; }
+        eğer g8 != 44 { ver 2; }
+        eğer gu != 200 { ver 3; }
+    }
+    ver 42;
+}
