@@ -2339,4 +2339,13 @@ dalga47-rapor:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-rapor
 
 _dalga47-rapor: $(X86_KAHIN_ON)
-	@bash tests/drivers/fs/dalga47_rapor.sh
+	@bash tests/drivers/fs/dalga47_x86.sh rapor
+
+.PHONY: dalga47-nvme _dalga47-nvme
+test-drivers: dalga47-nvme
+
+dalga47-nvme:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-nvme
+
+_dalga47-nvme: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga47_x86.sh nvme

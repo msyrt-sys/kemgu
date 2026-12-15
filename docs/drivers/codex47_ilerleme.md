@@ -99,3 +99,14 @@ Kayıtlar `build/dalga47/ara5-tekrar.*` altında.
 52 sn sürdü ve çıkış 0 verdi. 264 kapı geçti. Seri günlük ve HTTP
 hedefleri iki derleyicide de yeşildi. Ölçüm `build/dalga47/ara5-yeniden.*`
 altında.
+
+## 6. Q35 NVMe açılışı
+
+PCIe kök port arkasındaki NVMe, ESP ve FAT32 veri bölümüyle iki kez
+başlatıldı. İki derleyicide de konuk ilk dosyayı okudu, ikinci dosyayı
+yazdı ve yeniden açılışta geri okudu. Konak FAT okuyucusu içeriği ve
+ESP açılış sayacını, `fsck.fat` her iki bölümü doğruladı. NVMe hiç
+bulunmadığında ve denetleyicinin namespace'i olmadığında USB açılışı
+ve kabuk çalıştı. Konuk yazısındaki metni değiştiren mutasyon iki
+konak kâhininde reddedildi. `build/dalga47/06-dal-kapi.log` ve
+`build/dalga47/06-mut-*/sonuc.log` sonuçları içerir.
