@@ -75,3 +75,15 @@ Genel init bekçisi açığı C47-002'de kayıtlıdır.
 Kapsam denetimine değişmemiş Dalga 47 görev dosyasının başlangıç
 commit'i eklendi. Intel testlerinin ortak önkoşulu korunarak hedefleri
 envanterin tanıdığı biçime döndürüldü.
+
+## Ara tam takım 5
+
+Spark'ta `bb8d9fc2` üzerinde 22 dk 55 sn süren ölçümlü tam takım
+çıkış 2 verdi. 265 kapıdan 264'ü geçti. Tek kırmızı kapı
+`calistir_bm_x86_log` oldu. Aşama ve kip satırları seri çıktıda
+bulunmadığı halde çekirdek halkasına yazıldığı için düşen satır sayısı
+seri kâhininden farklıydı. Bu bilgiler ESP anlık görüntüsünde tutuluyor.
+Log sarımı, sayfalama ve diske aktarma kâhini iki derleyicide geçti.
+Normal, güvenli kip, kara liste ve panik raporları da iki derleyicide
+tekrar doğrulandı. Ham kayıtlar `build/dalga47/ara5.*` ve
+`build/dalga47/ara5-duzeltme/hedefli.log` altında.
