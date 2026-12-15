@@ -49,7 +49,7 @@ def uret(kaynak, hedef):
         w = Path(ad)
         esp = w / 'esp.fat'
         kaynak_esp = Parti(kaynak, 1, 2048, FAT_LEN, b'', 2)
-        seyrek_yaz(esp, tani_esp(kaynak_esp.read()))
+        seyrek_yaz(esp, tani_esp(kaynak_esp.read(), panik=True))
         depo = w / 'tani.fat'
         with depo.open('xb') as f:
             f.truncate(FAT_LEN * SECTOR)

@@ -93,3 +93,7 @@ Yeni ESP modülünün kapı tüketicileri sürücü tablosuna üretildi.
 `make calistir_kapi_secici` bundan sonra çıkış 0 verdi. Spark tam takımı yeniden başlatıldı.
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `49e7b20c` üzerinde 21 dk 44 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara5-tekrar.*` altında.
+
+## 6 — Panik dökümü
+
+Panik ekranında ileti, RSP, RBP, CR3, okunabilen yığın zinciri ve son 20 günlük satırı yer alıyor. AHCI ve doğrudan xHCI USB açılışında önceden ayrılmış bitişik `PANIK.TXT` sektörlerine kilit ve tahsis kullanmadan yazılıyor. USB aygıtı ayrılmışsa veya aktarım sürüyorsa disk yolu atlanıyor. İşaretli USB ve AHCI ile işaretsiz açılış, QMP piksel ve bağımsız FAT ölçümüyle iki derleyicide sınandı. Yeni açılıştaki bildirim görüldü ve bildirim işareti tüketilirken dökümün içeriği korundu. Arka planın kırmızı bileşeninde yapılan bir bitlik değişiklik her iki piksel kâhininde çıkış 1 üretti. Ham mutasyon `build/dalga46/b6mut/` altında.

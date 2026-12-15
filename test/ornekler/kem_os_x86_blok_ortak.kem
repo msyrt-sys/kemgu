@@ -4,7 +4,7 @@ kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbell
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
-kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni } olarak bu;
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_panik_yolu } olarak bu;
 kullan drivers::blok::sifreli::{ SifreBolge, sifre_veri, sifre_tanimli, sifre_ac, sifre_ortak, sifre_turu };
 kullan drivers::blok::sifreli_veri::{ SifreVeri, sifre_veri_ortak, sifre_veri_surum, sifre_veri_sar, sifre_veri_coz };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_donanim_baytlari };
@@ -431,12 +431,21 @@ işlev bd_disk_hata(d: &değişken BlokDonanim,e: metin) -> metin {
         BlokCesidi::Ram(v) => { }
     } ver e;
 }
+küresel değişken bd_usb_panik_mesgul: tam32=0;
 işlev bd_sur(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
+ değişken usb: mantıksal=yanlış;
+ eşleş d.aygit.durum { BlokCesidi::Usb(u)=>{usb=doğru;} _=>{} }
+ güvensiz { eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul+1; } }
  bd_usb_tuketici(d);
  değişken y: GcYanit = gc_bos();değişken i: tam32 = 0;
  iken i < 2000000 {
   değişken r: GcIstek = blok_adim(&değişken d.aygit,y); eşleş r {
-   GcIstek::Bitti => { bd_usb_yayinla(d); ver tamam(doğru); } GcIstek::Hata(e) => { bd_usb_yayinla(d); ver hata(bd_disk_hata(d,e)); }
+   GcIstek::Bitti => { bd_usb_yayinla(d);
+       güvensiz { eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul-1; } } ver tamam(doğru);
+   }
+   GcIstek::Hata(e) => { bd_usb_yayinla(d);
+       güvensiz { eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul-1; } } ver hata(bd_disk_hata(d,e));
+   }
    GcIstek::BellekOku(adr,n) => { y=bm_yurut(d.bar,GcIstek::BellekOku(bh_depo_oku(d,adr,n),n)); }
    GcIstek::Yaz32(ofs,v) => { bd_msi_komut(d,ofs,v); y=gc_bos(); }
    _ => { y=bm_yurut(d.bar,r); }
@@ -1034,4 +1043,87 @@ işlev bd_bul(x: &değişken XhciDurum,xb: tam64,uyar: mantıksal) -> sonuç<Diz
  eşleş bd_sabit_bul(ds,uyar) { hata(e) => { ver hata(e); } tamam(v) => { } }
  eşleş bd_usb_diskleri(x,xb,ds) { hata(e) => { ver hata(e); } tamam(v) => { } }
  eğer dizi_boyut(ds) == 0 { bm_yaz("KABUK HATA disk bulunamadi"); } ver tamam(ds);
+}
+
+// Panikte yalnız başlangıçta doğrulanmış kök USB diskinin kayıt sektörleri.
+küresel değişken bd_panik_usb_halka: tam64=0;
+küresel değişken bd_panik_usb_zil: tam64=0;
+küresel değişken bd_panik_usb_yuva: tam64=0;
+küresel değişken bd_panik_usb_out: tam64=0;
+küresel değişken bd_panik_usb_in: tam64=0;
+küresel değişken bd_panik_usb_port: tam64=0;
+küresel değişken bd_panik_usb_nesil: tam64=0;
+küresel değişken bd_panik_usb_nesil_adres: tam64=0;
+
+işlev bd_panik_usb_kur(a: BlokDonanim,u: UsbDepo) -> mantıksal {
+    eşleş bu::usb_panik_yolu(u) {
+        hiç=>{ver yanlış;}
+        değer(y)=>{
+            eğer a.usb_portsc==0 veya a.nesil_adres==0 veya a.bar==0 { ver yanlış; }
+            güvensiz {
+                bd_panik_usb_halka=y.dma; bd_panik_usb_zil=a.bar+y.zil;
+                bd_panik_usb_yuva=y.yuva; bd_panik_usb_out=y.out_uc; bd_panik_usb_in=y.in_uc;
+                bd_panik_usb_port=a.usb_portsc; bd_panik_usb_nesil_adres=a.nesil_adres; bd_panik_usb_nesil=a.nesil;
+            }
+            ver doğru;
+        }
+    }
+}
+çıplak işlev bd_panik_usb_takili() -> mantıksal {
+    ver bd_panik_usb_port!=0 ve (kem_mmio_oku32(bd_panik_usb_port)&131073)==1 ve
+        kem_mmio_oku64(bd_panik_usb_nesil_adres)==bd_panik_usb_nesil ve bh_kok_bekliyor==0;
+}
+çıplak işlev bd_panik_usb_aktar(halka: tam64,uc: tam64,veri: tam64,boy: tam64) -> mantıksal {
+    eğer değil bd_panik_usb_takili() veya veri%65536+boy>65536 { ver yanlış; }
+    değişken dongu: tam64=1-(kem_mmio_oku32(halka+12)&1);
+    kem_mmio_yaz64(halka+16,halka);
+    kem_mmio_yaz32(halka+24,0); kem_mmio_yaz32(halka+28,6146|(1-dongu));
+    kem_mmio_yaz64(halka,veri); kem_mmio_yaz32(halka+8,boy);
+    kem_dma_bariyeri(); kem_mmio_yaz32(halka+12,1056|dongu);
+    kem_mmio_yaz32(bd_panik_usb_zil,uc);
+    değişken i: tam32=0;
+    iken i<1000 ve bd_panik_usb_takili() {
+        değişken bas: tam64=bd_usb_bas olarak tam64;
+        değişken cevrim: tam64=0; eğer bd_usb_dongu { cevrim=1; }
+        değişken p: tam64=bh_halka+bas*16;
+        değişken w: tam64=kem_mmio_oku32(p+12);
+        eğer (w&1)==cevrim {
+            kem_dma_bariyeri();
+            eğer ((w>>10)&63)==32 ve ((w>>24)&255)==bd_panik_usb_yuva ve ((w>>16)&31)==uc ve kem_mmio_oku64(p)==halka {
+                değişken sonuc: tam64=kem_mmio_oku32(p+8);
+                bh_ilerlet(bh_halka,bas,cevrim);
+                ver sonuc==16777216;
+            }
+            eğer değil bh_tuket(bh_halka,bas,cevrim) { ver yanlış; }
+        } değilse { kem_bekle_us(100); }
+        i=i+1;
+    }
+    ver yanlış;
+}
+çıplak işlev bd_panik_usb_cbw(tampon: tam64,lba: tam64,boy: tam64,islem: tam32) -> mantıksal {
+    memset(tampon olarak *tam8,0,32);
+    kem_mmio_yaz32(tampon,1128420181); kem_mmio_yaz32(tampon+4,181);
+    kem_mmio_yaz32(tampon+8,boy); kem_fiz_yaz8(tampon+14,10); kem_fiz_yaz8(tampon+15,islem);
+    eğer boy!=0 {
+        kem_fiz_yaz8(tampon+17,((lba>>24)&255) olarak tam32);
+        kem_fiz_yaz8(tampon+18,((lba>>16)&255) olarak tam32);
+        kem_fiz_yaz8(tampon+19,((lba>>8)&255) olarak tam32);
+        kem_fiz_yaz8(tampon+20,(lba&255) olarak tam32);
+        kem_fiz_yaz8(tampon+23,(boy/512) olarak tam32);
+    }
+    ver bd_panik_usb_aktar(bd_panik_usb_halka,bd_panik_usb_out,tampon,31);
+}
+çıplak işlev bd_panik_usb_csw(tampon: tam64) -> mantıksal {
+    eğer değil bd_panik_usb_aktar(bd_panik_usb_halka+64,bd_panik_usb_in,tampon,13) { ver yanlış; }
+    ver kem_mmio_oku32(tampon)==1396855637 ve kem_mmio_oku32(tampon+4)==181 ve
+        kem_mmio_oku32(tampon+8)==0 ve kem_fiz_oku8(tampon+12)==0;
+}
+çıplak işlev kd_panik_usb_yaz(dma: tam64,lba: tam64) -> tam64 {
+    eğer bd_panik_usb_halka==0 veya bd_usb_panik_mesgul!=0 veya bh_halka==0 veya bd_usb_olay!=bh_halka veya
+        lba<=0 veya lba>4294967287 veya değil bd_panik_usb_takili() { ver 0; }
+    değişken t: tam64=dma+4096;
+    eğer değil bd_panik_usb_cbw(t,lba,4096,42) { ver 0; }
+    eğer değil bd_panik_usb_aktar(bd_panik_usb_halka,bd_panik_usb_out,dma,4096) veya değil bd_panik_usb_csw(t) { ver 0; }
+    eğer değil bd_panik_usb_cbw(t,0,0,53) veya değil bd_panik_usb_csw(t) { ver 0; }
+    ver 1;
 }

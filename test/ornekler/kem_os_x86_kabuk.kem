@@ -6096,6 +6096,73 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         }
     }
 }
+küresel değişken kd_onceki_panik: mantıksal=yanlış;
+işlev kd_panik_esp(d: &değişken KabukDisk) {
+    değişken no: tam32=kd_tani_esp(d);
+    eğer no<0 { ver; }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
+    değişken eski: Dizi<dtam8> = [];
+    değişken yeni_panik: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) { hata(e)=>{ver;} tamam(b)=>{
+        eğer dizi_boyut(b)!=4096 veya (oku_u8(b,0)!=0 ve değil imza_esit(b,0,"PANIK")) { ver; }
+        eski=b;
+        yeni_panik=imza_esit(b,0,"PANIK") ve oku_u8(b,4094)==49;
+        güvensiz { kd_onceki_panik=yeni_panik; }
+    } }
+    değişken k: KabukBag=dizi_al(d.baglar,no);
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    eşleş kd_fat(d,y) { hata(e)=>{ver;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver;} tamam(g)=>{
+            eşleş kv_parcalar(d,k,&değişken f,g,0,4096) { hata(e)=>{ver;} tamam(p)=>{
+                eğer dizi_boyut(p)!=1 { ver; }
+                değişken q: FatOkumaParcasi=dizi_al(p,0);
+                eğer q.lba<k.bpb.ilk_veri_sektoru veya q.lba>k.bpb.toplam_sektor-8 veya q.sektor!=8 veya q.bas!=0 { ver; }
+                değişken port: tam64=0;
+                değişken clb: tam64=0;
+                değişken usb: tam64=0;
+                eşleş a.aygit.durum {
+                    BlokCesidi::Ahci(s)=>{
+                        eğer değil s.hazir veya s.blok_bayt!=512 veya s.port<0 veya s.port>=32 { ver; }
+                        port=a.bar+256+(s.port olarak tam64)*128;
+                        clb=kem_mmio_oku64(port);
+                        eğer clb<4096 veya clb%1024!=0 { ver; }
+                    }
+                    BlokCesidi::Usb(u)=>{
+                        eğer değil bd_panik_usb_kur(a,u) { ver; }
+                        güvensiz {
+                            satıriçi_asm { mimari:x86_64 şablon:r#"leaq kd_panik_usb_yaz(%rip), $0"# çıktı("=r",&usb) }
+                        }
+                    }
+                    _=>{ver;}
+                }
+                eğer yeni_panik {
+                    // Yalnız son sektörün bildirim işaretini tüket. Panik dökümü kalır.
+                    değişken s: Dizi<dtam8> = dizi_olustur(512);
+                    değişken i: tam32=0;
+                    iken i<512 { dizi_ekle(s,dizi_al(eski,3584+i)); i=i+1; }
+                    dizi_yaz(s,510,32 olarak dtam8);
+                    eşleş bd_ham_yaz(&değişken a,k.bolum.bas+q.lba+7,s) {
+                        hata(e)=>{}
+                        tamam(v)=>{bd_flush(&değişken a);}
+                    }
+                    onbellek_gecersiz_kil(&değişken a.onbellek);
+                    dizi_yaz(d.aygitlar,k.indeks,a);
+                }
+                değişken dma: tam64=uefi_surec_sifir_ayir(2);
+                eğer dma==0 { ver; }
+                // Panik kayıt çerçeveleri çekirdeğe tek sahiplikle devredilir.
+                değişken sahip: tekkez<tam64> = tekkez_olustur(dma);
+                güvensiz {
+                    kis_panik_clb=clb; kis_panik_dma=kullan(sahip); kis_panik_lba=k.bolum.bas+q.lba;
+                    kis_panik_port=port; kis_panik_usb=usb;
+                }
+            } }
+        } }
+    } }
+}
+
+
 işlev kd_gunluk_donus(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     değişken p: Dizi<FatDegisiklik> = [];
     değişken adet: tam32 = oku_le32(h,12) olarak tam32;
@@ -11441,6 +11508,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ks_ses_kesfet();
     eşleş kd_esp_gunluk(d) { hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);} tamam(v)=>{} }
+    kd_panik_esp(d);
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
     değişken masa_yuva: tam64=-1;

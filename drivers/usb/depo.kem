@@ -196,3 +196,17 @@ genel işlev usb_depo_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     }
     ver usb_hata(s,"usb depo durumu");
 }
+
+
+// Ayırmasız panik yolu kartın yalnız önceden açılmış uçlarına erişir.
+genel yapı UsbPanikYolu {
+    genel dma: tam64;
+    genel zil: tam64;
+    genel yuva: tam64;
+    genel out_uc: tam64;
+    genel in_uc: tam64;
+}
+genel çıplak işlev usb_panik_yolu(s: UsbDepo) -> seçimlik<UsbPanikYolu> {
+    eğer s.evre!=100 veya s.blok_bayt!=512 { ver hiç; }
+    ver değer(UsbPanikYolu {dma:s.dma,zil:s.zil,yuva:s.yuva olarak tam64,out_uc:s.out_uc olarak tam64,in_uc:s.in_uc olarak tam64});
+}

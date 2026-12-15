@@ -1490,6 +1490,7 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==2048 { ver "Kapatılıyor"; }
     eğer tur==4096 { ver "Yeniden başlatma reddedildi"; }
     eğer tur==8192 { ver "Uyku isteği reddedildi"; }
+    eğer tur==16384 { ver "Önceki açılış hatayla bitti"; }
     ver "";
 }
 // Bildirim metinleri sabit. Aynı bildirimi yeniden göstermek tampon ayırmaz.
@@ -5256,6 +5257,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
     değişken sonraki: tam64=sis_tik()+50;
     değişken bildirimler: tam32=0;
+    term_sayi_koy(is,9,0);
+    eğer sis_sistem_olcum(is,80)==0 ve sis_alan(is,9)==1 { bildirimler=16384; }
     değişken bildirim_son: tam64=0;
     değişken gecmis_bildirim: MasaBildirimGecmis=MasaBildirimGecmis {ogeler:dizi_olustur(MASA_BILDIRIM_GECMIS),yaz:0,ust:0,acik:yanlış};
     değişken giris_son: tam64=0;

@@ -2254,3 +2254,11 @@ _dalga46-esp-gunluk: $(X86_KAHIN_ON) $(RT)
 	@bash tests/drivers/fs/dalga46_esp.sh
 
 test-drivers: dalga46-esp-gunluk dalga46-kabuk-yuk
+
+.PHONY: dalga46-panik _dalga46-panik
+dalga46-panik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-panik
+_dalga46-panik: $(X86_KAHIN_ON) $(RT)
+	@bash tests/drivers/fs/dalga46_panik.sh
+
+test-drivers: dalga46-panik
