@@ -1,0 +1,13 @@
+// [D-967] Gölgeli ad tipi GÖRÜNEN bağlamadan okunur: kardeş blokta farklı tipli aynı ad varken
+// self önce belirsiz sayıp T001'i SESSİZCE düşürüyordu (C ile birebir: T014+T001 · T001).
+yapı A { cikti: Dizi<tam32>; n: tam32; }
+yapı B { n: tam32; ad: Dizi<tam32>; }
+işlev h() -> tam32 {
+    eğer doğru { değişken y: B = B { n: 0, ad: [1] }; y.n = 2; }
+    değişken y: A = A { cikti: [1], n: 0 };
+    eğer doğru { değişken y: B = B { n: 0, ad: [1] }; y.n = []; }
+    değişken k: metin = "a";
+    eğer doğru { değişken k: tam32 = 1; k = "b"; }
+    ver 0;
+}
+işlev main() -> tam32 { ver 42; }

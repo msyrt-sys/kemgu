@@ -1,0 +1,15 @@
+// [D-968] G49 (c): skrutinisi ÇAĞRI olan `eşleş` — çeşit adı çağrılan işlevin DÖNÜŞ tipinden.
+// Önce self üç tanının üçünü de SESSİZCE düşürüyordu (C veriyor): eksik varyant (M001), bilinmeyen
+// varyant (M002), payload aritesi (M003). `h` POZİTİF: tam kapsayan çağrı skrutinisi temiz kalmalı.
+çeşit Kab { Bos, Tek(tam32), Cift(tam32, tam32) }
+işlev kab() -> Kab { ver Kab::Tek(5); }
+işlev f() -> tam32 {
+    eşleş kab() { Kab::Tek(u) => { ver u; } Kab::Bos => { ver 0; } }
+}
+işlev g() -> tam32 {
+    eşleş kab() { Kab::Tek(u, v) => { ver u; } Kab::Yok => { ver 0; } _ => { ver 1; } }
+}
+işlev h() -> tam32 {
+    eşleş kab() { Kab::Tek(u) => { ver u; } Kab::Bos => { ver 0; } Kab::Cift(a, b) => { ver a + b; } }
+}
+işlev main() -> tam32 { ver h() + 37; }

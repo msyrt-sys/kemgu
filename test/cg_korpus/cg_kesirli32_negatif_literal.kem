@@ -1,0 +1,10 @@
+// [D-964] Negatif kesirli literal kesirli32 bağlamında (iki konumda da). C denetleyicisi önce
+// T001 veriyordu; codegen D-961 ile float'a uyarlanır.
+işlev main() -> tam32 {
+    değişken y: kesirli32 = 2.0;
+    değişken a: kesirli32 = -0.5 * y;
+    değişken b: kesirli32 = y * -0.25;
+    değişken c: kesirli32 = -0.25 + y;
+    değişken t: tam32 = ((a + b + c) * 100.0) olarak tam32;
+    ver t + 17;
+}

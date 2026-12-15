@@ -1,0 +1,21 @@
+// [D-966] G51 (C23-002): aynı ad kardeş/iç blokta FARKLI tiple bağlıyken alan lvalue'ya `[]` T014 ALMAZ —
+// ad GÖRÜNEN bağlamaya çözülür (C ile birebir). Negatif: görünen bağlamanın alanı skaler ise T014 kalır.
+yapı A { cikti: Dizi<tam32>; n: tam32; }
+yapı B { n: tam32; ad: Dizi<tam32>; }
+işlev f(y: &değişken A) -> tam32 {
+    eğer doğru { değişken y: B = B { n: 0, ad: [1] }; y.ad = []; }
+    y.cikti = [];
+    ver 0;
+}
+işlev h() -> tam32 {
+    eğer doğru { değişken y: B = B { n: 0, ad: [1] }; y.n = 2; }
+    değişken y: A = A { cikti: [1], n: 0 };
+    y.cikti = [];
+    ver 0;
+}
+işlev g() -> tam32 {
+    değişken z: B = B { n: 0, ad: [1] };
+    z.n = [];
+    ver 0;
+}
+işlev main() -> tam32 { ver 42; }

@@ -1,0 +1,20 @@
+// [D-962] C45-005: açık deref üzerinden Dizi alanına boş dizi ataması (`(*p).ad = []`)
+// T014 ALMAZ (C ile birebir). Örtük alan erişimi (`p.ad`, p: *K) C'de T007'dir; skaler
+// alana `[]` T014 kalır; referans `(*r).ad = []` da muaftır.
+yapı Pencere {
+    genel ad: Dizi<tam32>;
+    genel n: tam32;
+}
+işlev main() -> tam32 {
+    değişken dizi: Dizi<tam32> = [1];
+    değişken pencere: Pencere = Pencere { ad: dizi, n: 0 };
+    güvensiz {
+        değişken p: *Pencere = (&değişken pencere) olarak *Pencere;
+        (*p).ad = [];
+        (*p).n = [];
+        p.ad = [];
+    }
+    değişken r: &değişken Pencere = &değişken pencere;
+    (*r).ad = [];
+    ver dizi_boyut(pencere.ad);
+}

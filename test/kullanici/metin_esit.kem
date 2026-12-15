@@ -1,0 +1,8 @@
+// [D-963] C45-004: kullanıcı ELF'inde `metin == metin` (D-449 içerik karşılaştırması) çekirdek
+// runtime'ındaki `kdl_metin_esit`e bağlanamıyordu (`ld.lld: undefined symbol`). Bağlama kapısı:
+// test/kullanici_metin_harness.sh (iki derleyici, QEMU'suz).
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    eğer argc > 1 ve sis_argv(argv, 1) == "a" { ver 42; }
+    eğer argc > 1 ve sis_argv(argv, 1) != "b" { ver 7; }
+    ver 0;
+}

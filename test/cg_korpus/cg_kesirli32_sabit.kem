@@ -1,0 +1,33 @@
+// [D-961] `kesirli32` bağlamında FLOAT'ta tam temsil edilemeyen kesirli sabit.
+// LLVM `float 0.1`i reddeder ("floating point constant invalid for type"); iki derleyici de
+// literali olduğu gibi yazıp LINK-RED veriyordu (drone_kontrol.kem `sabit KP: kesirli32 = 0.85`).
+// Ayrıca: kesirli küresel başlangıç değeri `double 0` (geçersiz, değer kayboluyordu); SOLDA literal
+// (`0.5 * x`) `fmul double %a, %x(float)`; öz derleyicide float parametreye `double` argüman
+// (sessiz yanlış) ve `Dizi<kesirli32>` literalinde 4 baytlık gözeye 8 bayt (heap taşması).
+küresel değişken gk: kesirli64 = 1.5;
+küresel değişken gf: kesirli32 = 0.1;
+sabit KP: kesirli32 = 0.85;
+yapı Nokta { x: kesirli32; y: kesirli32; }
+işlev olcek(a: kesirli32) -> kesirli32 { ver a * 0.3; }
+işlev ikikat(a: kesirli32) -> kesirli32 { ver a * 2.0; }
+işlev yedi() -> kesirli32 { ver 0.7; }
+işlev main() -> tam32 {
+    değişken x: kesirli32 = 0.1;
+    değişken y: kesirli32 = 0.0;
+    y = 0.2;
+    değişken n: Nokta = Nokta { x: 0.4, y: 0.6 };
+    değişken d: Dizi<kesirli32> = [0.1, 0.9];
+    değişken e: Dizi<kesirli32> = [0.5, 0.25];
+    değişken z: kesirli32 = KP * x + olcek(0.5) + yedi() + n.x + dizi_al(d, 1) + y;
+    eğer z < 2.43 veya z > 2.44 { ver 1; }
+    eğer 0.05 < x { } değilse { ver 2; }
+    eğer 0.5 * x > 0.06 veya 2.0 + x < 2.09 { ver 3; }
+    eğer ((ikikat(0.5) + dizi_al(e, 1)) * 100.0) olarak tam32 != 125 { ver 5; }
+    eğer dizi_al(e, 0) != 0.5 { ver 6; }
+    güvensiz {
+        gf = gf + 0.2;
+        eğer gk != 1.5 { ver 7; }
+        eğer gf < 0.29 veya gf > 0.31 { ver 8; }
+    }
+    ver 42;
+}
