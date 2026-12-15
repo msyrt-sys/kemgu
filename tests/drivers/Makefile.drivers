@@ -2219,7 +2219,7 @@ test-drivers: dalga46-sol
 dalga46-hda:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-hda
 _dalga46-hda: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ses/hda_analog_test.kem
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/hda_analog_test.kem
 
 test-drivers: dalga46-hda
 
