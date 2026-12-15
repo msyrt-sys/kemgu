@@ -1219,6 +1219,30 @@ def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 TAKVİM OK RTC, Türkçe adlar, seçim, iptal, UTF-8 notlar ve yeniden açılış', flush=True)
 
 
+def alarm_pcm_denetle(kayit, aygit):
+    with wave.open(str(kayit), 'rb') as dosya:
+        assert (dosya.getframerate(), dosya.getsampwidth(), dosya.getnchannels()) == (48000, 2, 2)
+        ornekler = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
+    # 45 ms × 48 kHz, 800 Hz bir 60 karelik dönem. Tonlar arasındaki
+    # sessiz süre, konuk zamanlayıcısı ve konak WAV kuyruğuna göre değişebilir.
+    beklenen = [round(7000 * math.sin(math.tau * i / 60)) for i in range(45 * 48)]
+    konum = 0
+    for alarm in (1, 2):
+        ilk = next((i for i in range(konum, len(ornekler))
+                    if max(map(abs, ornekler[i])) > 16), None)
+        assert ilk is not None, (aygit, alarm, 'PCM tonu yok', len(ornekler))
+        bas = ilk - 1  # İlk ton örneği sıfır geçişidir.
+        son = bas + len(beklenen)
+        assert bas >= konum and son <= len(ornekler), (aygit, alarm, bas, son, len(ornekler))
+        veri = ornekler[bas:son]
+        assert all(sol == sag for sol, sag in veri), (aygit, alarm, 'stereo')
+        rms = math.sqrt(sum((sol - genlik) ** 2 for (sol, _), genlik in zip(veri, beklenen)) / len(beklenen))
+        assert rms < 170, (aygit, alarm, 'PCM farkı', rms)
+        konum = son
+    assert all(max(abs(sol), abs(sag)) <= 16 for sol, sag in ornekler[konum:]), (aygit, 'fazladan PCM')
+    print('Alarm PCM', aygit, 'iki tam ton', 2 * len(beklenen), 'toplam WAV', len(ornekler), flush=True)
+
+
 def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                          '': {'masaustu.elf': elf.read_bytes()}})
@@ -1231,39 +1255,6 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, tus)
         yaz(c, deger)
         tus_vur(c, 'ret')
-
-    def pcm(kayit, aygit):
-        with wave.open(str(kayit), 'rb') as dosya:
-            assert (dosya.getframerate(), dosya.getsampwidth(), dosya.getnchannels()) == (48000, 2, 2)
-            ornekler = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
-        araliklar = []
-        once = -5000
-        for i, (sol, sag) in enumerate(ornekler):
-            if max(abs(sol), abs(sag)) <= 16:
-                continue
-            if i - once > 4096:
-                araliklar.append([i, i])
-            araliklar[-1][1] = i
-            once = i
-        if aygit == 'ac97':
-            # QEMU AC97, aygıt durmuşken WAV dosyasına sessiz kare eklemiyor.
-            assert araliklar, 'PCM kaydı boş'
-            ilk, son = araliklar[0][0], araliklar[-1][1]
-            sure = son - ilk + 1
-            etkin = sum(max(abs(x), abs(y)) > 16 for x, y in ornekler)
-            # 800 Hz bir 60 karelik dönemde iki sıfır geçişi içerir.
-            assert 3800 <= sure <= 4320 and etkin >= sure * 29 // 30 - 4, (sure, etkin)
-            kesitler = ((ilk + 32, ilk + 1880), (son - 1880, son - 32))
-        else:
-            assert len(araliklar) == 2, araliklar
-            assert all(son - ilk >= 2000 for ilk, son in araliklar), araliklar
-            kesitler = [(ilk + 32, ilk + 1984) for ilk, _ in araliklar]
-        for ilk, son in kesitler:
-            veri = ornekler[ilk:son]
-            assert all(sol == sag for sol, sag in veri)
-            rms = min(sum((sol - round(7000 * math.sin(2 * math.pi * (i + evre) / 60))) ** 2
-                          for i, (sol, _) in enumerate(veri)) for evre in range(60))
-            assert math.sqrt(rms / len(veri)) < 170, (ilk, son, rms)
 
     for aygit in ('hda', 'ac97'):
         kayit = w / f'45-saat-{aygit}.wav'
@@ -1307,7 +1298,7 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
             c.vurus('esc', 'ctrl', 'shift')
             kapat(c, konum, esc=False)
             c.shutdown()
-        pcm(kayit, aygit)
+        alarm_pcm_denetle(kayit, aygit)
         print(f'DALGA45 SAAT {aygit}: RTC, kadran, kronometre, geri sayım ve iki PCM alarmı', flush=True)
 
 

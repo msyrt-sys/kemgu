@@ -8367,14 +8367,18 @@ işlev ac97_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit
         (bit!=8 ve bit!=16) veya hiz<8000 veya hiz>48000 { ver hata("AC97 PCM bicimi"); }
     değişken adim: tam32=kanallar*(bit/8);
     eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("AC97 PCM verisi"); }
-    değişken ornek: tam32=cerceve*2;
+    // DMA tamamlandığında ses çıkışında bekleyen PCM olabilir. Son sessiz
+    // kareler, akışı sıfırlamadan önce tonun çıkışa ulaşmasını sağlar.
+    değişken dma_cerceve: tam32=cerceve+1024;
+    eğer dma_cerceve>524288 { dma_cerceve=524288; }
+    değişken ornek: tam32=dma_cerceve*2;
     değişken son: tam32=ac97_son_tanimlayici(ornek);
     değişken ses: tam32=ac97_ses_duzeyi(duzey);
     eğer son<0 veya ses<0 { ver hata("AC97 PCM siniri"); }
     eşleş ac97_kur(hiz,ses) {
         hata(e) => { ver hata(e); }
         tamam(k) => {
-            değişken sayfa: tam32=1+(4*cerceve+4095)/4096;
+            değişken sayfa: tam32=1+(4*dma_cerceve+4095)/4096;
             değişken alan: tam64=uefi_surec_sifir_ayir(sayfa);
             eğer alan==0 { ver hata("AC97 DMA alan yok"); }
             eğer alan>=4294967296-(4096*(sayfa olarak tam64)) {

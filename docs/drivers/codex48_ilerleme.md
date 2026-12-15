@@ -31,3 +31,20 @@ aralıklı indirmeyi her derleyicide 20 kez tekrarlayan ayrı QEMU
 deneyinde kapanış hatası ve E1000 `receiver_overrun` olayı görülmedi.
 Bu deneyin çıktıları `build/d48r/` altında. Düzeltilmiş çekirdekle
 50 turluk kabul ölçümü sürüyor.
+
+## 2. AC97 alarm kaydı
+
+Üç yüklü taban turunun ikisinde eski kâhin iki tam alarmı reddetti.
+QEMU ses zamanlayıcısını 2, 10 ve 20 ms ile değiştirerek yapılan ayrı
+deney, DMA tamamlandığı halde WAV kaydının kısa kalabildiğini gösterdi.
+AC97 tek seferlik oynatma tamponu, son tonu sıfırlama öncesi çıkışa
+vermek için 1.024 sessiz çerçeveyle tamamlanıyor. Alarm kâhini HDA ve
+AC97'de iki 45 ms tonun bütün çerçevelerini doğruluyor.
+
+Sessiz çerçeveler kaldırıldığında 2 ms QEMU ses zamanlayıcısında gerçek
+alarm testi `kemgu` ile 4.019 ve `codegen` ile 3.833 çerçevede kırmızı
+verdi. Dalga 47'nin 3.786 çerçevelik WAV dosyası da reddedildi. Arada
+sessizlik olan iki tam eski kayıt ile bitişik iki tam ton kabul edildi.
+Dalga 29'un AC97 ton ve FAT32/ext2 WAV kapıları iki derleyicide geçti.
+Mutasyon günlükleri `build/d48a/alarm-mut-*.log`, ses gerilemeleri
+`build/dalga48/02-ses-regresyon.log` altında. 30 turluk yük kabulü sürüyor.

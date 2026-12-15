@@ -49,3 +49,38 @@ Bu deney kesmesiz PS/2 yolundaki kusuru doğruluyor. Dalga 47'nin USB
 klavyeli koşusundaki son akışta konuk FIN'i telde görünmedi. O
 koşudaki klavye kipi ve RX durumu kaydedilmediğinden iki olayın ortak
 kökü doğrulanmadı.
+
+## C47-004 — AC97 DMA bitişi ve WAV çıkışı ayrı zamanlarda tamamlanıyordu
+
+Dalga 47'nin kısa AC97 WAV kaydı toplam 3.786 çerçeve içeriyordu.
+Bu kayıtta 3.659 etkin çerçeve vardı. Olağan iki alarmın her biri
+48 kHz'de 2.160 çerçeve ve 2.088 etkin çerçeve üretir. Kısa kayıt,
+iki tam ton için yetersizdi.
+
+Farklı frekanslarda iki 45 ms tonu, aynı AC97 tek seferlik oynatma
+yolunda üç QEMU ses zamanlayıcısıyla çaldım. Her çağrıda PCM çıkış
+tanımlayıcısı 4.320 adet 16 bit örnek taşıdı. Konuk bitişte PICB=0,
+CIV=0 ve durum=15 okudu. QEMU ses izinde ölçülen aralıklar 2, 10 ve
+20 ms idi. İlk tonun konukta DMA bitiş süresi bu aralıklarda yaklaşık
+26, 40 ve 60 ms oldu. QEMU çıkışında ise iki ton için şu toplamlar
+ölçüldü.
+
+| Ses zamanlayıcısı | `kemgu` WAV | `codegen` WAV |
+| ---: | ---: | ---: |
+| 2 ms | 3.449 | 3.485 |
+| 10 ms | 3.846 | 3.849 |
+| 20 ms | 4.320 | 4.320 |
+
+DMA tamamlandıktan sonra akış sıfırlandığında WAV çıkışındaki PCM
+kuyruğunun bir kısmı kaybolabiliyordu. Sonuna 1.024 sessiz çerçeve
+eklenince üç aralığın tamamında her iki ton son örneğine kadar
+kaydedildi. Konuk DMA durumunun son değerleri aynıydı ve çıkışta
+4.158 etkin çerçeve ölçüldü. İki deney tonunun frekansları 800 ve
+1.000 Hz olduğu için sıfır geçişlerinin toplamı alarm çiftinden
+farklıdır. Ham ölçüm `build/d48a/{taban,kuyruk}.log` altında.
+
+İki farklı kâhin hatası da yüklü tabanda görüldü. HDA'nın iki tam tonu
+arasındaki 3.573 sessiz çerçeve eski 4.096 çerçeve ayrımından kısaydı.
+AC97'nin iki tam tonu arasındaki 1.024 sessiz çerçeve ise eski toplam
+etkin aralık tavanını aştı. Yeni kâhin aradaki sessizliğin uzunluğuna
+bağlanmadan her tonun 2.160 çerçevesini bağımsız sinüsle karşılaştırıyor.
