@@ -349,3 +349,27 @@ M900 kılavuzu, masaüstünün firmware tarafından seçilen tek GOP
 yüzeyini kullandığını belirtiyor. Bağımsız ikinci DisplayPort
 çıkışı açık iş olarak kaydedildi.
 [Ekran çıkışları](../../belgeler/M900_Tiny_Ilk_Acilis.md#ekran-çıkışları)
+
+## 17. Ardışık tam takımlar
+
+Güncel `main` (`721dfea6`) mevcut dala birleştirildi. Kılavuzun
+konuk arama dizini Markdown kaynağından yeniden üretildi. Yerel
+lint geçti. `git diff --name-only origin/main` ve üç noktalı PR
+karşılaştırması aynı 55 izinli yolu gösterdi.
+
+Spark'ta aynı `7c9e858b` kaynak sürümünde
+`make -k -j10 --output-sync=target test_tumu_olcum` iki kez art arda
+çalıştı. Her koşudan önce geçici build dizinleri ve Python önbellekleri
+temizlendi.
+
+| Koşu | Geçen kapı | Duvar süresi | Çıkış |
+| --- | ---: | ---: | ---: |
+| 1 | 264 | 22 dk 29 sn | 0 |
+| 2 | 264 | 20 dk 57 sn | 0 |
+
+Ham kayıtlar `build/dalga47/son1.*` ve `build/dalga47/son2.*` altında.
+
+Aynı kaynakta kapsam içindeki sürücü toplaması ve lint 27 dk
+50 sn'de çıkış 0 verdi. 13. bölümde kaydedilen beş SSH kimlik
+hedefi bu koşunun dışında tutuldu. Ham kayıtlar
+`build/dalga47/son-surucu.*` altında.

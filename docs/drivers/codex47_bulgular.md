@@ -49,7 +49,7 @@ Süre aşımı dalı bu koşuda çalışmadı. Temel neden açık.
 Kapsam içindeki sürücü takımında `dalga45-saat-alarm`, `kemgu`
 AC97 kaydında etkin ses aralığını 3.785 PCM çerçevesi ölçtü.
 Kâhin en az 3.800 çerçeve bekliyor. Aynı koşudaki HDA ve
-`codegen` AC97 katları geçti. Üç yalıtılmış tekrar ve sürücü
+`codegen` AC97 turları geçti. Üç yalıtılmış tekrar ve sürücü
 takımının sonraki koşusu iki derleyicide yeşildi. Kayıtlar
 `build/dalga47/surucu-takimi-izinli.log`,
 `build/dalga47/13-alarm-tek-*.log` ve
