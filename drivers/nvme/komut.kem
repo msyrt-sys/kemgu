@@ -18,6 +18,12 @@ genel işlev nvme_identify(cid: tam32, nsid: tam64, cns: tam32, adres: tam64) ->
     değişken dw: Dizi<tam64> = [cns olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64];
     ver nvme_sq_kur(6,0,0,cid,nsid,0,adres,0,dw);
 }
+// NVME_LOG_SMART=2, 512 baytlık sayfa için NUMDL=127 (Linux nvme.h).
+genel işlev nvme_saglik_komutu(cid: tam32,adres: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer adres<=0 veya adres%4096!=0 { ver hata("nvme saglik DMA adresi"); }
+    değişken dw: Dizi<tam64> = [(127 olarak tam64)<<16 | 2,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64];
+    ver nvme_sq_kur(2,0,0,cid,4294967295,0,adres,0,dw);
+}
 genel işlev nvme_kuyruk_sayisi_iste(cid: tam32,adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eğer adet < 1 veya adet > 65535 { ver hata("nvme kuyruk sayisi"); }
     // Set Features, Number of Queues: her iki alan da sıfır tabanlıdır.

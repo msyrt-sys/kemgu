@@ -5980,6 +5980,34 @@ işlev kd_donanim_ayrinti(d: &KabukDisk,x: &değişken XhciDurum,satirlar: Dizi<
         }
     } }
 }
+işlev kd_disk_saglik(ay: BlokDonanim,satirlar: Dizi<metin>) {
+    değişken bas: metin=metin_birlestir("DISK_SAGLIK ",ay.ad);
+    eşleş ay.aygit.durum {
+        BlokCesidi::Nvme(n)=>{
+            eşleş n.saglik {
+                hiç=>{dizi_ekle(satirlar,metin_birlestir(bas," NVMe SMART yok"));}
+                değer(s)=>{
+                    değişken metin_: metin=kd_tamsayi(metin_birlestir(bas," NVMe SMART uyari"),s.uyari olarak tam64);
+                    eğer s.kelvin>0 { metin_=kd_tamsayi(metin_birlestir(metin_," sicaklik_K"),s.kelvin olarak tam64); }
+                    değilse { metin_=metin_birlestir(metin_," sicaklik_K yok"); }
+                    metin_=kd_tamsayi(metin_birlestir(metin_," yedek_yuzde"),s.yedek_yuzde olarak tam64);
+                    dizi_ekle(satirlar,kd_tamsayi(metin_birlestir(metin_," asinan_yuzde"),s.asinan_yuzde olarak tam64));
+                }
+            }
+        }
+        BlokCesidi::Ahci(a)=>{
+            eşleş a.kimlik {
+                hiç=>{dizi_ekle(satirlar,metin_birlestir(bas," AHCI IDENTIFY yok"));}
+                değer(k)=>{
+                    değişken s: metin=metin_birlestir(metin_birlestir(bas," AHCI IDENTIFY "),k.model);
+                    s=kd_tamsayi(metin_birlestir(s," sektor"),k.blok_sayisi);
+                    dizi_ekle(satirlar,kd_tamsayi(metin_birlestir(s," sektor_bayt"),k.blok_bayt));
+                }
+            }
+        }
+        _=>{}
+    }
+}
 işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal,ayrinti: mantıksal) -> sonuç<Dizi<metin>,metin> {
     değişken satirlar: Dizi<metin> = []; dizi_ekle(satirlar,kd_cpu());
     güvensiz { değişken no:tam64=0;
@@ -6027,7 +6055,12 @@ işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,in
             dizi_ekle(satirlar,kd_tamsayi(yol,a.hub.portlar olarak tam64));
         } }
     }
-    için ay: d.aygitlar { eğer değil bm_esit(ay.ad,"/ram") ve (ay.nesil_adres == 0 veya kem_mmio_oku64(ay.nesil_adres) == ay.nesil) { dizi_ekle(satirlar,metin_birlestir("DISK ",ay.ad)); } }
+    için ay: d.aygitlar {
+        eğer değil bm_esit(ay.ad,"/ram") ve (ay.nesil_adres == 0 veya kem_mmio_oku64(ay.nesil_adres) == ay.nesil) {
+            dizi_ekle(satirlar,metin_birlestir("DISK ",ay.ad));
+            eğer ayrinti { kd_disk_saglik(ay,satirlar); }
+        }
+    }
     için k: d.baglar { eğer değil bm_esit(k.kayit.ad,"/ram") ve kd_hub_bagli(d,k.indeks) { dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(metin_birlestir("BOLUM ",k.kayit.ad),k.bolum.bas),k.bolum.adet)); } }
     değişken klavye: metin = "KLAVYE PS/2"; eğer indeks >= 0 { klavye="KLAVYE USB"; }
     dizi_ekle(satirlar,klavye);

@@ -1001,6 +1001,8 @@ işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal
     eşleş nvme_yeni_kuyruklu(dma,16,2) { hata(e) => { ver hata(e); } tamam(n) => {
      değişken irq: tam32 = bd_nvme_kesme(bdf,bar);
      değişken denetleyici: NvmeDurum = n; denetleyici.cq1_kesmeli=irq != 0;
+     // Denetleyiciye ayrılan 128 KiB'nin kuyruk ve veri alanları dışındaki sayfa.
+     denetleyici.saglik_tamponu=dma+94208;
      değişken ay: BlokAygiti = BlokAygiti { durum:BlokCesidi::Nvme(denetleyici) };
      eşleş bd_yeni(metin_birlestir("nvme",tam_metin(ni olarak tam64)),bar,ay) {
       hata(e) => {

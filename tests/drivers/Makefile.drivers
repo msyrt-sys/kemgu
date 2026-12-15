@@ -2349,3 +2349,12 @@ dalga47-nvme:
 
 _dalga47-nvme: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga47_x86.sh nvme
+
+.PHONY: dalga47-saglik _dalga47-saglik
+test-drivers: dalga47-saglik
+
+dalga47-saglik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-saglik
+
+_dalga47-saglik: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga47_x86.sh saglik

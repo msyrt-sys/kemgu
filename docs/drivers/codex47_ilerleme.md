@@ -120,3 +120,15 @@ bölümünü denetledi, konuk `/diskler/nvme0p1` üzerinden yeniden başladı.
 Onay metnini denetlemeyen mutasyon, boş yanıtla kuruluma geçince iki
 kâhin de hata verdi. Sonuçlar `build/dalga47/07-dal-kapi.log` ve
 `build/dalga47/07-mut/` altında. [QEMU ekranı](dalga47_ekranlar/07_nvme_kurulum.png)
+
+## 8. Disk sağlığı
+
+Donanım raporu ATA modelini, sektör sayısını ve mantıksal sektör
+boyunu, NVMe için ise SMART uyarısı, sıcaklık, yedek ve aşınmayı
+veriyor. SMART için mevcut denetleyici alanında ayrı bir DMA sayfası
+ayrıldı. Sayfa isteği reddedildiğinde sürücü açılışı sürüyor ve rapor
+`NVMe SMART yok` gösteriyor. İki derleyicide QEMU uyarı değerleri 0 ve
+1 ile, AHCI tarafında `QEMU HARDDISK` ve imajın gerçek sektör sayısı
+doğrulandı. SMART sayfa numarasını geçersiz yapan mutasyonda iki konuk
+da kabuğa ulaştı ve AHCI raporu korundu. Kayıtlar
+`build/dalga47/08-dal-kapi.log` ve `build/dalga47/08-mut/` altında.

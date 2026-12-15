@@ -18,18 +18,22 @@ def rapor(yol):
         [sys.executable, "-B", "tools/donanim/rapor_oku.py", str(yol)], encoding="utf-8")
 
 
-def dene(kok, kip):
-    w = kok / kip
+def imaj_hazirla(kok, ad, **esp_ayar):
+    w = kok / ad
     w.mkdir()
     (w / "esp").symlink_to(kok / "esp", target_is_directory=True)
     (w / "k.elf").symlink_to(kok / "k.elf")
     usb, nvme, sata = imajlar(w, {})
-    ayar = b"surucu_kapali=e1000e\n" if kip == "kara" else b"acilis_menu=1\n"
     ilk = w / "esp-ilk.img"
-    hazirla_uefi(ilk, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf",
-                 tani=True, panik=True, tani_ayar=ayar)
-    imaj = w / "rapor.img"
-    esp, _ = gpt(imaj, [(ilk, 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
+    hazirla_uefi(ilk, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf", **esp_ayar)
+    esp, _ = gpt(w / "rapor.img", [(ilk, 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
+    return w, esp, nvme, sata
+
+
+def dene(kok, kip):
+    ayar = b"surucu_kapali=e1000e\n" if kip == "kara" else b"acilis_menu=1\n"
+    w, esp, nvme, sata = imaj_hazirla(kok, kip, tani=True, panik=True, tani_ayar=ayar)
+    imaj = esp.disk
     ag = ("-netdev", "user,id=nic,restrict=on", "-device", "e1000e,netdev=nic")
     if kip == "hda-yanitsiz":
         ag += ("-audiodev", "none,id=ses", "-device", "intel-hda", "-device", "hda-output,audiodev=ses")
