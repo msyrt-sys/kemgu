@@ -284,3 +284,40 @@ altında.
 Spark'ta `9e35b71b` üzerinde ölçümlü tam takım 21 dk 22 sn sürdü.
 264 kapı geçti ve üst komut çıkış 0 verdi. Ham kayıtlar
 `build/dalga47/ara15.*` altında.
+
+## 16. Açılış süresi
+
+Q35, aynı HDA ve depolama aygıtlarıyla `866a166c` temel sürümünü
+ve `fdeb5b94` aşama işaretleri ve HDA bekçisi sürümünü karşılaştırdı.
+Süre QEMU sürecinin başlatılmasından ilk `KABUK_HAZIR` işaretine
+kadar ölçüldü. Her derleyici için yedi çiftte ilk açılan sürüm
+değiştirildi. ESP günlüğü her imajın beklenen sürümünü doğruladı.
+
+İlk sabitlenmemiş C ölçümünde medyan fark %3,550 idi. Spark'ın
+2,81 ve 3,90 GHz host çekirdekleri arasında göçü kaldırmak için
+tekrarın iki imajı da CPU 8'e sabitlendi. Kâhin %3 tavanını kullandı.
+
+| Derleyici | Temel medyan (ms) | Aşama medyanı (ms) | Eşli medyan etki |
+| --- | ---: | ---: | ---: |
+| `kemgu` | 3.414,657 | 3.458,033 | %1,270 |
+| `codegen` | 3.457,477 | 3.526,291 | %1,915 |
+
+Kabuk hazır işareti öncesine 400 ms gecikme ekleyen mutasyon,
+eşli medyanı %13,028 ve %13,396'ya çıkardı. İki kâhin de reddetti.
+Tekrar komutu
+`taskset -c 8 bash tests/drivers/fs/dalga47_acilis_olcum.sh 866a166c fdeb5b94`.
+Kayıtlar `build/dalga47/16-olcum.log`, `16-sabit.*` ve
+`16-mut-*.log` altında.
+[C bootstrap CSV](dalga47_olcumler/16_acilis_kemgu.csv) ·
+[Self-host CSV](dalga47_olcumler/16_acilis_codegen.csv)
+
+Önceki Dalga 46 ölçümü, son ESP yazısının yeni çağrı noktasına
+bağlandı. Self-host, eski ölçümün eşli EFI devir hesabında %5,030
+ile %5 tavanını aştı. Günlük tamponu baştan ayrıldı ve ardışık
+açılış aşamaları bağlı ESP'nin doğrulanmış tanı işaretini yeniden
+kullandı. Kapanış tanı işaretini güncel diskten kontrol ediyor.
+Önceki kapının yedi çiftli tekrarı C bootstrap için %3,545,
+self-host için %4,862 ile geçti. Kayıtlar
+`build/dalga47/16-eski-yedi.log` ve `16-eski-isaret.*` altında.
+ESP raporu, ACPI kapanışı ve seri günlük kapıları iki derleyicide
+tekrar geçti. Kayıtlar `16-rapor-guc.log` ve `16-log-kapi.log` altında.

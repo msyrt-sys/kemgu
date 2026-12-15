@@ -14,10 +14,9 @@ from pathlib import Path
 import sys
 
 s = Path(sys.argv[1]).read_text(encoding='utf-8')
-eslesme = [x for x in s.splitlines() if x.startswith('    eşleş kd_esp_gunluk(d)')]
-assert len(eslesme)==1
-once = eslesme[0]
-ek = '    kap_damga("d46_once");\n'+once+'\n    kap_damga("d46_son");'
+once = '    kd_acilis_asama_esp(d,14);\n'
+assert s.count(once)==1
+ek = '    kap_damga("d46_once");\n'+once+'    kap_damga("d46_son");\n'
 Path(sys.argv[2]).write_text(s.replace(once,ek),encoding='utf-8')
 PY
 # Sıralı çiftler iki QEMU örneğinin açılış zamanlamasının çakışmasını önler.

@@ -6157,11 +6157,11 @@ işlev kd_tani_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks:
         _=>{ver hata("tani icin USB veri bolumu yok");}
     }
 }
-işlev kd_log_baytlari() -> Dizi<dtam8> {
-    değişken veri: Dizi<dtam8> = [];
+işlev kd_log_baytlari(ek: tam32) -> Dizi<dtam8> {
     değişken n: tam64 = 0; değişken dusen: tam64 = 0;
     güvensiz { n=kgun_adet; dusen=kgun_dusen; }
     değişken baslik: metin = kd_tamsayi("LOG dusen_satir",dusen);
+    değişken veri: Dizi<dtam8> = dizi_olustur((n olarak tam32)+metin_uzunluk(baslik)+1+ek);
     değişken j: tam32 = 0;
     iken j < metin_uzunluk(baslik) { dizi_ekle(veri,metin_bayt(baslik,j) olarak dtam8);j=j+1; }
     dizi_ekle(veri,10 olarak dtam8);
@@ -6170,15 +6170,21 @@ işlev kd_log_baytlari() -> Dizi<dtam8> {
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+küresel değişken kd_esp_acilis_kok: tam32=0;
 // Sadece açılışta kimliği doğrulanan ve tanı işareti taşıyan ESP.
-işlev kd_tani_esp(d: &değişken KabukDisk) -> tam32 {
+işlev kd_tani_esp(d: &değişken KabukDisk, acilis: mantıksal) -> tam32 {
     eğer değil uefi_mi() veya d.kok<0 { ver -1; }
     değişken k: KabukBag=dizi_al(d.baglar,d.kok);
     eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya k.kesik veya değil kd_hub_bagli(d,k.indeks) { ver -1; }
+    güvensiz { eğer acilis ve kd_esp_acilis_kok==d.kok+1 { ver d.kok; } }
     değişken isaret: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/TANI.AC"};
     eşleş kd_icerik(d,isaret) {
         hata(e) => { ver -1; }
-        tamam(b) => { eğer dizi_boyut(b)==0 { ver d.kok; } }
+        tamam(b) => { eğer dizi_boyut(b)==0 {
+            // Aynı açılıştaki izler bağlı ESP'nin doğrulanmış işaretini kullanır.
+            güvensiz { eğer acilis { kd_esp_acilis_kok=d.kok+1; } }
+            ver d.kok;
+        } }
     }
     ver -1;
 }
@@ -6187,6 +6193,7 @@ küresel değişken kd_esp_gunluk_tarih: tam64=0;
 küresel değişken kd_esp_asama_maskesi: tam32=0;
 küresel değişken kd_esp_temiz: mantıksal=yanlış;
 küresel değişken kd_esp_onceki_kapanis: tam32=0;
+sabit KD_ESP_ASAMA_SINIRI: tam32=512;
 işlev kd_onceki_kapanis(eski: Dizi<dtam8>) -> tam32 {
     değişken kayitlar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(eski);
     değişken n: tam32=dizi_boyut(kayitlar);
@@ -6224,8 +6231,8 @@ işlev kd_esp_asama_satirlari() -> Dizi<metin> {
     }
     ver satirlar;
 }
-işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
-    değişken no: tam32=kd_tani_esp(d);
+işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken no: tam32=kd_tani_esp(d,acilis);
     eğer no<0 { ver tamam(yanlış); }
     değişken tarih: tam64=0;
     değişken guncelle: mantıksal=yanlış;
@@ -6239,9 +6246,9 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         tamam(b) => { eski=b; var=doğru; }
     }
     eğer var ve değil guncelle { güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(eski); } }
-    değişken gunluk: Dizi<dtam8> = kd_log_baytlari();
+    değişken gunluk: Dizi<dtam8> = kd_log_baytlari(KD_ESP_ASAMA_SINIRI+1);
     // Aşama bilgisi ESP başlığına aittir. Konsol günlüğü seri çıktıyla eş kalır.
-    eşleş kd_satir_baytlari(kd_esp_asama_satirlari(),512,"acilis asama boyu") {
+    eşleş kd_satir_baytlari(kd_esp_asama_satirlari(),KD_ESP_ASAMA_SINIRI,"acilis asama boyu") {
         hata(e)=>{ver hata(e);}
         tamam(b)=>{
             değişken n: tam32=dizi_boyut(gunluk);
@@ -6264,7 +6271,7 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
 }
 işlev kd_acilis_asama_esp(d: &değişken KabukDisk, adim: tam32) {
     acilis_asama(adim);
-    eşleş kd_esp_gunluk(d) {
+    eşleş kd_esp_gunluk(d,doğru) {
         hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);}
         tamam(v)=>{}
     }
@@ -6290,7 +6297,7 @@ işlev kd_esp_yaz(d: &değişken KabukDisk,y: KabukYol,veri: Dizi<dtam8>,var: ma
     } }
 }
 işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
-    değişken no: tam32=kd_tani_esp(d);
+    değişken no: tam32=kd_tani_esp(d,doğru);
     eğer no<0 { ver tamam(yanlış); }
     değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/DONANIM.TXT"};
     değişken var: mantıksal=yanlış;
@@ -6309,7 +6316,7 @@ işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: 
 }
 küresel değişken kd_onceki_panik: mantıksal=yanlış;
 işlev kd_panik_esp(d: &değişken KabukDisk) {
-    değişken no: tam32=kd_tani_esp(d);
+    değişken no: tam32=kd_tani_esp(d,doğru);
     eğer no<0 { ver; }
     değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
     değişken eski: Dizi<dtam8> = [];
@@ -6527,7 +6534,7 @@ işlev kd_kayit_dondur(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mant�
             eğer değil varmi {
                 eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 // Yeni dizin yalnız . ve .. içerir. Döndürülecek eski günlük yoktur.
-                ver kd_mutasyon(d,kd_kayit_yolu(d,0),FatYazIslem::Yaz(kd_log_baytlari()));
+                ver kd_mutasyon(d,kd_kayit_yolu(d,0),FatYazIslem::Yaz(kd_log_baytlari(0)));
             }
         } }
         // Her hedefi kopyala. Sonraki kaynak ancak başarılı yazmadan sonra değişir.
@@ -6544,7 +6551,7 @@ işlev kd_kayit_dondur(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mant�
             i=i-1;
         }
     }
-    ver kd_kayit_yaz(d,kd_kayit_yolu(d,0),kd_log_baytlari());
+    ver kd_kayit_yaz(d,kd_kayit_yolu(d,0),kd_log_baytlari(0));
 }
 
 işlev kd_acilis_kaydi(d: &değişken KabukDisk,ilk: mantıksal) -> sonuç<mantıksal,metin> {
@@ -6692,7 +6699,7 @@ işlev kd_gunluk(arg: metin) -> sonuç<mantıksal,metin> {
 }
 
 işlev kd_log(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
-    değişken veri: Dizi<dtam8> = kd_log_baytlari();
+    değişken veri: Dizi<dtam8> = kd_log_baytlari(0);
     değişken pos: tam32 = kd_bosluk(arg);
     eğer bm_esit(kd_bas(arg,pos),"kaydet") {
         değişken ad: metin = kd_kalan(arg,pos);
@@ -7043,7 +7050,7 @@ işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
 }
 
 işlev kd_teshis_baytlari(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,log_mu: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
-    eğer log_mu { ver tamam(kd_log_baytlari()); }
+    eğer log_mu { ver tamam(kd_log_baytlari(0)); }
     // Çalışma dizinindeki kayıt önceliklidir. USB önyükleme kaydı kökte tutulur.
     değişken yollar: Dizi<metin> = [];
     eşleş kd_mutlak(d.cwd,"donanim.txt") { hata(e)=>{ver hata(e);} tamam(y)=>{dizi_ekle(yollar,y);} }
@@ -11541,7 +11548,7 @@ işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
         tamam(v)=>{
             eğer uyku { ver guc_uyut(); }
             güvensiz { kd_esp_temiz=doğru; }
-            eşleş kd_esp_gunluk(d) {
+            eşleş kd_esp_gunluk(d,yanlış) {
                 hata(e)=>{kgun_ilet(metin_birlestir("ESP KAPANIS ",e),2);}
                 tamam(v)=>{}
             }
