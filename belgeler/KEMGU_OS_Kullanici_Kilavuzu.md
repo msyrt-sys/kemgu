@@ -3287,7 +3287,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
-| `kur` | kur [--onayla] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından boş iç diske kurar. --sifreli veri bölümü için parola ister. |
+| `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
 | `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |

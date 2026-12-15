@@ -127,3 +127,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `5b75d4c7` üzerin
 ## 12 — Kurulu M900 eşdeğeri
 
 Q35 ve ich9-ahci üzerindeki boş SATA imajına USB'den kuruldu. USB çıkarıldıktan sonra 1024×768 ve 1280×800 açılışları, piksel düzeyinde masaüstü, USB HID, e1000e, `127.0.0.1` sunucusundan indirilen dosyanın içeriği, 1001,95 Hz HDA örneği ve FAT kapanış denetimi iki derleyicide doğrulandı. USB kurucudaki tanı ayarı kurulu ESP’ye taşındı ve iki sonraki açılışta sayaç ilerledi. e1000e yerine e1000 koyan iki mutasyon QMP sürücü kontrolünü geçemedi. M.2 SATA arabirimi QEMU modeliyle sınandı. Fiziksel SSD ve I219-LM kullanılmadı.
+
+## 13 — USB'den kurulum onayı
+
+`kur --sil` hedef ve sektör sayısını ekranda gösteriyor, `SIL nvme0` biçiminde tam hedef onayı bekliyor. Üç mevcut GPT bölümlü imajda Enter ile iptal sonrası imajın SHA-256 özeti değişmedi. Onayla kurulan ortamın GPT, ESP, FAT ve yeniden açılışı iki derleyicide doğrulandı. Onay çağrısını kaldıran mutasyonu iki QMP kâhini de reddetti. Komut kılavuzu ve yerleşik yardım aynı değişiklikte güncellendi.

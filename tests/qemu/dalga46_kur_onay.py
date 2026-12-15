@@ -1,0 +1,44 @@
+"""Mevcut GPT bölümleri için çizilen onay ve kurulum sonrası yeniden açılış."""
+from pathlib import Path
+import sys
+from dalga12_fat import Fat
+from dalga12_imaj import DATA,gpt
+from dalga12_kahin import boot,fsck,wait_for
+from dalga41_kur_qemu import acilis_konsolu,bolumler,imaj,komut,ozet
+from dalga42_masaustu_kahin import uygulama_hucre
+from surec_imaj import dosyali_fat,usb_hazirla
+
+w=Path(sys.argv[1]).resolve()
+usb,_=usb_hazirla(w,{})
+eski=w/'eski.fat'
+dosyali_fat(eski,{'eski':{'koru.txt':b'korunacak veri'}})
+disk=w/'hedef-dolu.img'
+nvme,_,_=gpt(disk,[(eski,0,DATA)]*3)
+assert Fat(nvme.read()).get('/ESKI/koru.txt')==b'korunacak veri'
+sata=imaj(w,'sata-bos.img',32*2048)
+bas=ozet(nvme.disk)
+with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,s):
+    c=acilis_konsolu(w,q,p,s)
+    ilk=s.stat().st_size
+    c.input('kur --sil nvme0')
+    wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
+    uygulama_hucre(c,8,8,'KURULUM - DISK SILME ONAYI',on=0xffffff,arka=0x102040,satirlar=24)
+    assert ozet(nvme.disk)==bas
+    c.vurus('ret')
+    wait_for(p,lambda:b'kur: silme iptal' in s.read_bytes()[ilk:])
+    assert ozet(nvme.disk)==bas
+    ilk=s.stat().st_size
+    c.input('kur --sil nvme0')
+    wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
+    c.input('SIL nvme0')
+    wait_for(p,lambda:b'KUR TAMAM' in s.read_bytes()[ilk:],seconds=90)
+    c.expected=c.output()
+    c.shutdown()
+esp,_,_,veri=bolumler(nvme.disk)
+fsck(w,esp,"kur-esp")
+fsck(w,veri,"kur-veri")
+assert Fat(esp.read()).get('/KEMGU/CEKIRDEK.ELF')==(w/'k.elf').read_bytes()
+with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,s):
+    c=acilis_konsolu(w,q,p,s)
+    c.shutdown()
+print('Görsel silme onayı, iptal bütünlüğü ve kurulu açılış geçti',flush=True)

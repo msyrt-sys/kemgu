@@ -9342,10 +9342,39 @@ işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: Kurulu
     } }
 }
 
+işlev kd_kur_silme_onayi(p: &değişken KsKabukSureci,ad: metin,kapasite: tam64,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
+    ekran_cift_yaz("KURULUM - DISK SILME ONAYI");
+    ekran_cift_yaz(metin_birlestir(metin_birlestir("Hedef ",ad),metin_birlestir("  sektor ",tam_metin(kapasite))));
+    ekran_cift_yaz("Bu diskteki bolumler ve mevcut veriler silinecek.");
+    değişken beklenen: metin=metin_birlestir("SIL ",ad);
+    ekran_cift_yaz(metin_birlestir("Onay icin yazin: ",beklenen));
+    ekran_cift_yaz("Iptal icin Enter.");
+    ksv_kabugu_ciz();
+    eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver yanlış;} tamam(v)=>{ver bm_esit(v,beklenen);} }
+}
+
+işlev kd_kur_eski_tablo_sil(d: &değişken KabukDisk,i: tam32,kapasite: tam64,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+    eşleş bd_bosalt(&değişken ay) {
+        hata(e)=>{ver hata(e);} tamam(v)=>{}
+    }
+    güvensiz { memset(tampon olarak *tam8,0,(KUR_ISARET_LBA+1)*512); }
+    değişken r: sonuç<mantıksal,metin> = kd_kur_dma_yaz(&değişken ay,kapasite-33,33,tampon);
+    eşleş r {
+        hata(e)=>{}
+        tamam(v)=>{r=kd_kur_dma_yaz(&değişken ay,0,(KUR_ISARET_LBA+1) olarak tam32,tampon);}
+    }
+    eşleş r { hata(e)=>{} tamam(v)=>{ r=bd_flush(&değişken ay); } }
+    onbellek_gecersiz_kil(&değişken ay.onbellek);
+    dizi_yaz(d.aygitlar,i,ay);
+    ver r;
+}
 işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
     değişken onay: mantıksal=yanlış;
+    değişken sil: mantıksal=yanlış;
     değişken sifreli: mantıksal=yanlış;
     değişken ad: metin=arg;
     değişken secenek: mantıksal=doğru;
@@ -9353,10 +9382,11 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
         değişken bos: tam32=kd_bosluk(ad);
         değişken sec: metin=kd_bas(ad,bos);
         eğer bm_esit(sec,"--onayla") ve değil onay { onay=doğru; ad=kd_kalan(ad,bos); }
+        değilse eğer bm_esit(sec,"--sil") ve değil sil { sil=doğru; ad=kd_kalan(ad,bos); }
         değilse eğer bm_esit(sec,"--sifreli") ve değil sifreli { sifreli=doğru; ad=kd_kalan(ad,bos); }
         değilse { secenek=yanlış; }
     }
-    eğer metin_uzunluk(ad)==0 { ver hata("kur [--onayla] [--sifreli] <nvmeN|sataN>"); }
+    eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN>"); }
     eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
     eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
@@ -9369,6 +9399,7 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
             değil bm_esit(kaynak.ad,"ag-kurulum")) { ver hata("kur: USB veya ag kurulum acilisi gerekli"); }
         değişken kapasite: tam64=blok_kapasite(ay.aygit);
         eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,bayt_sifir(16),sifreli) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer sil ve değil kd_kur_silme_onayi(p,ad,kapasite,x,xb,indeks,h,tr) { ver hata("kur: silme iptal"); }
         değişken parola: seçimlik<metin> = hiç;
         eğer sifreli {
             ekran_cift_yaz("PAROLA");
@@ -9386,11 +9417,22 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
         değişken aktarim_dma: tekkez<tam64> = tekkez_olustur(bel);
         değişken hedef: tam64=((bel+65535)/65536)*65536;
         değişken r: sonuç<mantıksal,metin> = hata("kur: hedef bulunamadi");
-        eşleş kd_kur_tohum_sec(d,i,kok,ad,onay,hedef) {
+        değişken tohum_sonuc: sonuç<Dizi<dtam8>,metin> = hata("kur: hedef bulunamadi");
+        eğer sil {
+            tohum_sonuc=kd_gpt_tohum(ad);
+        } değilse {
+            tohum_sonuc=kd_kur_tohum_sec(d,i,kok,ad,onay,hedef);
+        }
+        eşleş tohum_sonuc {
             hata(e)=>{r=hata(e);}
             tamam(tohum)=>{eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,tohum,sifreli) {
                 hata(e)=>{r=hata(e);}
-                tamam(plan)=>{r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola);}
+                tamam(plan)=>{
+                    eğer sil {
+                        r=kd_kur_eski_tablo_sil(d,i,kapasite,hedef);
+                        eşleş r { hata(e)=>{} tamam(v)=>{r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola);} }
+                    } değilse { r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola); }
+                }
             }}
         }
         uefi_surec_iade(kullan(aktarim_dma),32);
