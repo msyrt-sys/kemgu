@@ -19291,7 +19291,13 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         // gibi geçerli kod SAHTE T014 alıyordu (self-host KENDİ kaynağında).
         // TİP GÜDÜMLÜ: `k.n = []` (skaler alan) T014 almalı, `k.xs = []` almamalı.
         eğer metin_esit(dizi_al(p.a_ad, lv), "ERISIM") {
-            t14_muaf_isaretle(p, son_cocuk(p, idx), ifade_tn(p, lv));
+            // [D-975] GİZLİ alan (T045) muaf DEĞİL: C'de erişim hata tipi verir → bağlam yok → T014 de çıkar
+            // (`yeni.pencereler = []` C T045+T014; self yalnız T045 veriyordu).
+            değişken lyt: metin = "";
+            eğer dizi_al(p.a_cs, lv) > 0 { lyt = metot_alici_tipi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, lv))); }
+            eğer (yapi_var_mi(p, lyt) == yanlış) veya (alan_gizli_mi(p, lyt, dizi_al(p.a_deg, lv)) == yanlış) {
+                t14_muaf_isaretle(p, son_cocuk(p, idx), ifade_tn(p, lv));
+            }
         }
         eğer metin_esit(dizi_al(p.a_ad, lv), "INDEKS") ve (dizi_al(p.a_cs, lv) > 0) {
             değişken btn: tam32 = ifade_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, lv)));

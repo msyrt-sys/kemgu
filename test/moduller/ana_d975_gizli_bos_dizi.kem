@@ -1,0 +1,10 @@
+// [D-975] Gizli alana boş dizi ataması: C erişimi hata tipiyle verir → bağlam yok → T045 + T014. Self T014
+// muafiyetini alanın tip düğümünden uyguluyordu → yalnız T045. POZİTİF: `genel` alana boş dizi temiz.
+kullan d975_masa::{ D975Masa };
+işlev f(m: D975Masa) -> tam32 {
+    değişken yeni: D975Masa = m;
+    yeni.pencereler = [];
+    yeni.acik = [];
+    ver 0;
+}
+işlev main() -> tam32 { ver 42; }
