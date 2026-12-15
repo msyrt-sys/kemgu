@@ -9546,6 +9546,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer metin_uzunluk(kad2) > 0 { kt2 = kuresel_tip_bul(p, kad2); }
             eğer metin_uzunluk(kt2) > 0 {
                 değişken vk: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 1));
+                // [D-960] C45-003: değer register'ı küresel genişliğine uyarlanır (yerel atamanın
+                // D-310 aynası). `sonuc = -5` (tam64) `sub i32 0, 5` üretip `store i64` ile LINK-RED veriyordu.
+                vk = int_uydur(p, vk, kt2, ifade_isz(p, dizi_al(p.cocuk, cb + 1)));
                 yaz_str("  store "); yaz_str(kt2); yaz_str(" "); yaz_str(vk);
                 yaz_str(", ptr @"); yaz_str(kad2); yb(10);
                 ver 0;
