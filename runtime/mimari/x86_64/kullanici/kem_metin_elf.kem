@@ -15,3 +15,18 @@
 çıplak işlev kdl_metin_kes(s: *tam8,bas: tam32,boy: tam32) -> *tam8 {
     ver kdl_metin_kes_r(kdl_global_bolge_al(),s,bas,boy);
 }
+// [D-963] C45-004: `metin == metin` içerik karşılaştırması (D-449) `kdl_metin_esit` çağırır; kullanıcı
+// ELF'i bu yardımcıyı çekirdek runtime'ından ALAMAZ (ayrı bağlama) → `ld.lld: undefined symbol`.
+// Çekirdek sürümünün (`kem_gc_yurut.kem`) aynası: aynı işaretçi doğru, NULL yanlış, bayt bayt NUL'a kadar.
+çıplak işlev kdl_metin_esit(a: *tam8, b: *tam8) -> mantıksal {
+    eğer (a olarak tam64) == (b olarak tam64) { ver doğru; }
+    eğer (a olarak tam64) == 0 veya (b olarak tam64) == 0 { ver yanlış; }
+    değişken i: tam64 = 0;
+    iken doğru {
+        değişken pa: *dtam8 = ((a olarak tam64)+i) olarak *dtam8;
+        değişken pb: *dtam8 = ((b olarak tam64)+i) olarak *dtam8;
+        eğer *pa != *pb { ver yanlış; }
+        eğer *pa == (0 olarak dtam8) { ver doğru; }
+        i=i+1;
+    } ver yanlış;
+}

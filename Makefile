@@ -5145,6 +5145,7 @@ kapi_sinifi_arm-qemu: \
 kapi_sinifi_derleyici: \
 	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arena_test calistir_arm64_test \
 	calistir_artimli calistir_ast_test calistir_baremetal_diff calistir_birim calistir_bolge_atama_test \
+	calistir_kullanici_metin \
 	calistir_bolge_operand calistir_bolge_tembel calistir_bolge_test calistir_bolge_yonlendirme calistir_capability_test \
 	calistir_cekirdek_onbellek calistir_check_genis calistir_check_kapisi calistir_checker_diff \
 	calistir_codegen_bootstrap calistir_codegen_diff calistir_codegen_genis calistir_ct_bariyer \
@@ -5362,6 +5363,12 @@ calistir_arayuz: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 # BIRIM (`--birim-modul` modul birimleri + `--birim` ana birim, ayri .ll'ler baglanir)
 # yollarindan ayni cikis + stdout + define kumesi. [D-821] Iki derleyici + KARISIK baglama
 # (C modul birimi + self ana birim ve tersi). Tasarim: belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md K5.
+# [D-963] C45-004: kullanıcı ELF'inde metin eşitliği bağlanır (iki derleyici, QEMU'suz).
+.PHONY: calistir_kullanici_metin
+test_tumu: calistir_kullanici_metin
+calistir_kullanici_metin: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	@bash test/kullanici_metin_harness.sh
+
 .PHONY: calistir_birim
 test_tumu: calistir_birim
 calistir_birim: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
