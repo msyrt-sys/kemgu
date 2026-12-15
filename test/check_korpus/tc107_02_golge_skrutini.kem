@@ -1,0 +1,22 @@
+// [D-967] `eşleş r` skrutinisinin tipi GÖRÜNEN `r`den okunur. Önce işlevdeki SON `r` (sonraki kardeş
+// blokta `sonuç<mantıksal, metin>`) alınıyordu → `tamam(b)` bağlaması `mantıksal` kaydedilip `oku(b, i)`
+// SAHTE T001 alıyordu (birleşik kabuk çekirdeğinde ölçüldü; C OK).
+işlev oku(b: Dizi<dtam8>, i: tam32) -> tam32 { ver dizi_al(b, i) olarak tam32; }
+işlev al() -> sonuç<Dizi<dtam8>, metin> { değişken x: Dizi<dtam8> = [1 olarak dtam8, 0 olarak dtam8]; ver tamam(x); }
+işlev bb() -> sonuç<mantıksal, metin> { ver tamam(doğru); }
+işlev f(k: tam32) -> sonuç<mantıksal, metin> {
+    eğer k == 2 {
+        değişken r: sonuç<Dizi<dtam8>, metin> = al();
+        eşleş r { hata(e) => { ver hata(e); } tamam(b) => {
+            değişken i: tam32 = 0;
+            iken i < 2 ve oku(b, i) != 0 { i = i + 1; }
+            ver tamam(doğru);
+        } }
+    }
+    eğer k == 1 {
+        değişken r: sonuç<mantıksal, metin> = bb();
+        ver r;
+    }
+    ver tamam(doğru);
+}
+işlev main() -> tam32 { ver 42; }
