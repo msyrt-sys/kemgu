@@ -1,0 +1,11 @@
+// [D-972] Desen bağlamasının yükü `Dizi<K>` iken döngü elemanının alan denetimi. Self önce `için x: xs`
+// elemanının yapısını bilmiyordu → gizli alan erişimi (T045) SESSİZDİ (C veriyor). İki biçim: çağrı skrutini ve
+// annotasyonlu bağlama. POZİTİF: genel `n` erişimi temiz.
+kullan d972_yaz::{ D972Yaz, d972_uret };
+işlev main() -> tam32 {
+    değişken t: tam64 = 0;
+    eşleş d972_uret() { hata(e) => { ver 1; } tamam(xs) => { için x: xs { t = t + x.adres + (x.n olarak tam64); } } }
+    değişken r: sonuç<Dizi<D972Yaz>, metin> = d972_uret();
+    eşleş r { hata(e) => { ver 1; } tamam(ys) => { için y: ys { t = t + y.adres; } } }
+    ver 42;
+}

@@ -1,0 +1,29 @@
+// [D-976] G58 / C37-002: `dizi_ekle(sonuc, sabitsüre_olustur(((g >> k) & 255) olarak dtam8))` (g: tam32,
+// k: 24/16/8/0) self'te `ashr i8` + kaydırma paniği (134) olarak bildirilmişti; üç ayrı ölçümde YENİDEN
+// ÜRETİLEMEDİ (D-951, D-976). Bu fikstür şekli iki döngü biçimiyle (için / iken) ve negatif girdiyle kilitler:
+// beklenen exit (0x12+0x34+0x56+0x78 + 4*255) % 256 = 16; iki derleyici aynı.
+işlev kodla(g: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = [];
+    değişken kler: Dizi<tam32> = [24, 16, 8, 0];
+    için k: kler {
+        dizi_ekle(sonuc, sabitsüre_olustur(((g >> k) & 255) olarak dtam8));
+    }
+    ver sonuc;
+}
+işlev kodla2(g: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = [];
+    değişken k: tam32 = 24;
+    iken k >= 0 {
+        dizi_ekle(sonuc, sabitsüre_olustur(((g >> k) & 255) olarak dtam8));
+        k = k - 8;
+    }
+    ver sonuc;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<sabitsüre<dtam8>> = kodla(0x12345678);
+    değişken b: Dizi<sabitsüre<dtam8>> = kodla2(-1);
+    değişken t: tam32 = 0;
+    için x: a { t = t + (ifşa(x) olarak tam32); }
+    için y: b { t = t + (ifşa(y) olarak tam32); }
+    ver t % 256;
+}

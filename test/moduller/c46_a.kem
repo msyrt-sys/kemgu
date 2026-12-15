@@ -1,0 +1,3 @@
+// [D-970] C46-001: iki modülde AYNI ad ve AYNI yerleşimli yapı (bkz. ana_c46_ayni_yapi.kem).
+genel yapı C46Kayit { genel x: tam32; }
+genel işlev c46_a() -> tam32 { değişken k: C46Kayit = C46Kayit { x: 1 }; ver k.x; }
