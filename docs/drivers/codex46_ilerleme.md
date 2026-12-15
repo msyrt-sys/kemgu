@@ -69,3 +69,7 @@ Plan hazırlığı ayrı bir bölge kullanıyor. İş tablosu plan ömründen ba
 Aynı yük kâhini masaüstü ve çekirdek canlı belleğini ayrı kaydediyor.
 
 Kısa yükte kullanıcı süreçleri başladıktan sonra çalışma seti olay türüne göre değişti. Süreçler kapandığında çerçeveler iade edildi. İlk uzun örneklerde masaüstünde kalıcı artış saptanmadı. Dört saatlik kaydın sonucu teslim bölümünde ölçüm komutuyla birlikte verilecek.
+
+## 5 — Kalıcı açılış günlüğü
+
+İşaretli kök ESP'ye dört kayıtlık `EFI/KEMGU/GUNLUK.TXT` halkası yazılıyor. Sayaç yeniden açılışta devam ediyor ve RTC'den alınan Unix zamanı başlığa giriyor. `dalga46-esp-gunluk`, iki derleyicide altı açılış boyunca sayaçları, disk içeriğini ve FAT yapısını doğruladı. İşaretsiz ve yazma hatası enjekte edilen ESP'lerin SHA-256 özeti aynı kaldı. Kabuk istemi, komut ve kapanış her iki durumda çalıştı. Halka kapasitesini üç yapan mutasyon iki derleyicide de reddedildi. `m900-tiny.img` üreticisi boş tanı işaretini ekliyor. Üç bölümün FAT denetimi ve M900 USB açılışı tekrar geçti.

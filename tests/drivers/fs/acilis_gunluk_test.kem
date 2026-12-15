@@ -1,0 +1,16 @@
+kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle };
+işlev main() -> tam32 {
+    değişken kayit: Dizi<dtam8> = [];
+    değişken yeni: Dizi<dtam8> = [65 olarak dtam8,10 olarak dtam8];
+    değişken n: tam32=1;
+    iken n<=6 {
+        eşleş acilis_gunluk_ekle(kayit,yeni,1767225600) { hata(e)=>{ver 1;} tamam(b)=>{kayit=b;} }
+        n=n+1;
+    }
+    değişken xs: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(kayit);
+    eğer dizi_boyut(xs)!=4 { ver 2; }
+    değişken ilk: AcilisGunlukAraligi=dizi_al(xs,0);
+    değişken son: AcilisGunlukAraligi=dizi_al(xs,3);
+    eğer ilk.no!=3 veya son.no!=6 { ver 3; }
+    ver 0;
+}

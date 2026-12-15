@@ -1,0 +1,70 @@
+// Dört açılışın ASCII başlığı ve tam UTF-8 günlük baytları.
+// Başlık: KEMGU <sayaç> <Unix zamanı> <bayt>\n
+kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
+genel sabit GUNLUK_KAYIT_ADEDI: tam32=4;
+genel sabit GUNLUK_KAYIT_BOYU: tam32=9216;
+genel yapı AcilisGunlukAraligi { genel bas: tam32; genel son: tam32; genel no: tam64; }
+
+yapı GunlukImleci { konum: tam32; }
+işlev gunluk_baslik_degeri(b: Dizi<dtam8>,i: &değişken GunlukImleci,ayirac: tam32) -> tam64 {
+    değişken sayi: tam64=0;
+    değişken ilk: tam32=i.konum;
+    iken i.konum<dizi_boyut(b) {
+        değişken c: tam32=oku_u8(b,i.konum);
+        eğer c==ayirac ve i.konum>ilk { i.konum=i.konum+1; ver sayi; }
+        eğer c<48 veya c>57 veya sayi>(9223372036854775807-((c-48) olarak tam64))/10 { ver -1; }
+        sayi=sayi*10+((c-48) olarak tam64);
+        i.konum=i.konum+1;
+    }
+    ver -1;
+}
+
+genel işlev acilis_gunluk_araliklari(veri: Dizi<dtam8>) -> Dizi<AcilisGunlukAraligi> {
+    değişken kayitlar: Dizi<AcilisGunlukAraligi> = [];
+    değişken i: tam32=0;
+    değişken onceki: tam64=0;
+    iken i<dizi_boyut(veri) ve dizi_boyut(kayitlar)<GUNLUK_KAYIT_ADEDI {
+        değişken bas: tam32=i;
+        eğer değil imza_esit(veri,i,"KEMGU ") { ver kayitlar; }
+        değişken imlec: GunlukImleci=GunlukImleci {konum:i+6};
+        değişken no: tam64=gunluk_baslik_degeri(veri,&değişken imlec,32);
+        değişken tarih: tam64=gunluk_baslik_degeri(veri,&değişken imlec,32);
+        değişken boy: tam64=gunluk_baslik_degeri(veri,&değişken imlec,10);
+        i=imlec.konum;
+        eğer no<=onceki veya tarih<0 veya boy<1 veya boy>(GUNLUK_KAYIT_BOYU olarak tam64) veya
+            boy>((dizi_boyut(veri)-i) olarak tam64) { ver kayitlar; }
+        i=i+(boy olarak tam32);
+        dizi_ekle(kayitlar,AcilisGunlukAraligi {bas:bas,son:i,no:no});
+        onceki=no;
+    }
+    ver kayitlar;
+}
+
+genel işlev acilis_gunluk_ekle(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(gunluk);
+    eğer n<1 veya n>GUNLUK_KAYIT_BOYU veya tarih<0 { ver hata("acilis gunluk boyu veya tarih"); }
+    değişken araliklar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(eski);
+    değişken adet: tam32=dizi_boyut(araliklar);
+    değişken no: tam64=1;
+    değişken bas: tam32=0;
+    değişken son: tam32=0;
+    eğer adet>0 {
+        değişken son_kayit: AcilisGunlukAraligi=dizi_al(araliklar,adet-1);
+        eğer son_kayit.no==9223372036854775807 { ver hata("acilis sayaci dolu"); }
+        no=son_kayit.no+1; son=son_kayit.son;
+    }
+    eğer adet==GUNLUK_KAYIT_ADEDI {
+        değişken ilk_kayit: AcilisGunlukAraligi=dizi_al(araliklar,0);
+        bas=ilk_kayit.son;
+    }
+    değişken baslik: metin=metin_birlestir("KEMGU ",tam_metin(no));
+    baslik=metin_birlestir(baslik,metin_birlestir(" ",tam_metin(tarih)));
+    baslik=metin_birlestir(baslik,metin_birlestir(" ",tam_metin(n olarak tam64)));
+    değişken yeni: Dizi<dtam8> = dizi_olustur(son-bas+metin_uzunluk(baslik)+1+n);
+    iken bas<son { dizi_ekle(yeni,dizi_al(eski,bas)); bas=bas+1; }
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(baslik) { dizi_ekle(yeni,metin_bayt(baslik,i) olarak dtam8); i=i+1; }
+    dizi_ekle(yeni,10 olarak dtam8);
+    için b: gunluk { dizi_ekle(yeni,b); }
+    ver tamam(yeni);
+}

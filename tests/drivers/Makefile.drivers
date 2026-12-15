@@ -2245,3 +2245,12 @@ dalga46-kabuk-yuk:
 
 dalga46-kabuk-dort-saat:
 	+@DALGA46_BOLGE=1 DALGA46_CEKIRDEK_SINIR=50000 DALGA43_MASA_SINIR=50000 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=14400 DALGA43_ARALIK=300 DALGA43_DURAK=30
+
+.PHONY: dalga46-esp-gunluk _dalga46-esp-gunluk
+dalga46-esp-gunluk:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-esp-gunluk
+_dalga46-esp-gunluk: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/acilis_gunluk_test.kem
+	@bash tests/drivers/fs/dalga46_esp.sh
+
+test-drivers: dalga46-esp-gunluk dalga46-kabuk-yuk

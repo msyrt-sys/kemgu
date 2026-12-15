@@ -11,6 +11,8 @@ import zlib
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, FAT_LEN, SECTOR, Parti, gpt
 from dalga12_kahin import boot, wait_for
+from fat_yazici import seyrek_yaz
+from tani_esp import tani_esp
 from usb14_imaj import dogrula
 
 
@@ -45,12 +47,15 @@ def uret(kaynak, hedef):
     parcalar = list(bolumler(kaynak))
     with TemporaryDirectory(dir=hedef.parent, prefix='m900.') as ad:
         w = Path(ad)
+        esp = w / 'esp.fat'
+        kaynak_esp = Parti(kaynak, 1, 2048, FAT_LEN, b'', 2)
+        seyrek_yaz(esp, tani_esp(kaynak_esp.read()))
         depo = w / 'tani.fat'
         with depo.open('xb') as f:
             f.truncate(FAT_LEN * SECTOR)
         subprocess.run(['mkfs.fat', '-F', '32', '-n', 'KEMGU_TANI', str(depo)], check=True)
         imaj = w / hedef.name
-        bolum = gpt(imaj, [*parcalar, (depo, 0, DATA)])
+        bolum = gpt(imaj, [(esp, 0, ESP), parcalar[1], (depo, 0, DATA)])
         dogrula(w, bolum, {})
         tanilar = bolum[2].read()
         assert tanilar[71:82] == b'KEMGU_TANI '

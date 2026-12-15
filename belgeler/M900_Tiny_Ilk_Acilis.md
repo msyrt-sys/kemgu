@@ -61,3 +61,8 @@ python3 tools/amt/m900.py kapat https://M900_YONETIM_ADRESI:16993/wsman
 python3 tools/amt/m900.py yeniden-baslat https://M900_YONETIM_ADRESI:16993/wsman
 python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
 ```
+
+Bu imajın ESP bölümünde boş `EFI/KEMGU/TANI.AC` işareti bulunur. KEMGU bu
+bölüme `EFI/KEMGU/GUNLUK.TXT` yazar. Dosyada sayaç ve UTC Unix zaman
+damgasıyla birlikte son dört açılış vardır. İşareti kaldırmak sonraki
+açılışlarda günlük yazımını kapatır.
