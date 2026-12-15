@@ -148,3 +148,5 @@ Kurulum yardım tablosu güncellenmişti. Kılavuzun gömülü konu dizini,
 metni ve masaüstü yardımı Markdown kaynağından yeniden üretildi.
 `make calistir_bm_x86_belge15` her iki derleyicide geçti. İlk koşumun
 başarısız kapı tanıları `build/dalga46/ara15-tani/` altında saklandı.
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `faea6dde` üzerinde 22 dk 06 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara15-tekrar.*` altında.
