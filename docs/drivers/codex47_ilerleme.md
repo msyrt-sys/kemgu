@@ -260,3 +260,21 @@ kara listesi, salt okunur ESP raporu, UDP günlük ve PXE adımları eklendi.
 İmaj ve dizin için örnek rapor komutları verildi. İki iç bağlantı
 doğrulandı. Hedefi olmayan bağlantı mutasyonu reddedildi.
 [M900 ilk açılış kılavuzu](../../belgeler/M900_Tiny_Ilk_Acilis.md#açılış-takılırsa)
+
+## 15. ARM64 açılış tanısı
+
+QEMU virt açılışı BELLEK, VIRTIO-BLOK, GIC/ZAMANLAYICI, VFS ve
+KABUK aşamalarını UART üzerinden gösteriyor. Bağlanabilen tanı
+ESP'sindeki halkaya aynı sıra ekleniyor. İki derleyicide üç açılış
+ve panik kaydı, salt okunur ve işaretsiz ESP doğrulandı.
+
+VirtIO blok sürücüsü sıfırlama onayını ARM genel sayacıyla en fazla
+bir saniye bekliyor. Sıfırlama onayı gelmezse aygıtın DMA halkası
+yeniden kullanılmıyor ve UART, süre aşımını tanı yoluna geçmeden önce
+yazıyor. Legacy aygıt da tanı yoluna döndü. Yanıtsız yazmaç
+benzetiminde QEMU, `kemgu` için 1,142 sn ve `codegen` için 1,128 sn
+sonra tanı işaretine ulaştı. Aşama adını değiştiren ve bekçiyi
+atlayan mutasyonlar iki derleyicide reddedildi.
+Kayıtlar `build/dalga47/15-bekci-dal.log`,
+`build/dalga47/15-bekci-mut.log` ve `build/dalga47/15-mut-*.log`
+altında.

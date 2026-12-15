@@ -41,6 +41,7 @@ sabit VBLK_MAGIC_DEG: tam32 = 1953655158;   // 0x74726976 "virt"
 sabit VBLK_DEV_BLK: tam32   = 2;
 sabit VBLK_F_RO: tam32 = 1 << 5;
 sabit VBLK_F_FLUSH: tam32 = 1 << 9;
+küresel değişken vblk_reset_asimi: tam32 = 0;
 küresel değişken vblk_ozellikler: tam32 = 0;
 
 // DMA taban (arm64 değeri): SABİT identity-map RAM (0x43000000 = 1124073472). EL0
@@ -80,6 +81,7 @@ sabit DO_STATUS: tam64 = 784;
 // Cihaz tara (DeviceID=2). Taban adresi döner (0 = yok). Yuva tabanı/adım/sayı
 // platform dosyasında (VM_TARAMA_TABAN + i*0x200, VM_YUVA_SAYISI).
 çıplak işlev vblk_bul() -> tam64 {
+    eğer vblk_reset_asimi != 0 { ver 0; }
     değişken i: tam32 = 0;
     iken i < VM_YUVA_SAYISI {
         değişken base: tam64 = VM_TARAMA_TABAN + (i olarak tam64) * 512;
@@ -93,8 +95,14 @@ sabit DO_STATUS: tam64 = 784;
 
 // Cihazı başlat: reset → feature(VERSION_1) → virtqueue 0 → DRIVER_OK. 0=ok, negatif=hata.
 çıplak işlev vblk_kur(base: tam64) -> tam32 {
+    eğer vblk_reset_asimi != 0 { ver -7; }
     eğer vblk_o32(base + VM_VERSION) != 2 { ver 0 - 1; }
     vblk_y32(base + VM_STATUS, 0);          // reset
+    ver vblk_kuyruk_kur(base);
+}
+
+// Sıfırlanan aygıtta özellikleri uzlaştır ve kuyruğu çalıştır.
+çıplak işlev vblk_kuyruk_kur(base: tam64) -> tam32 {
     vblk_y32(base + VM_STATUS, 1);          // ACK
     vblk_y32(base + VM_STATUS, 3);          // ACK|DRIVER
     // VERSION_1 ve aygıtın sunduğu salt okunur / flush özellikleri.

@@ -393,7 +393,20 @@ sabit KG_LEAK: tam64 = 1157644288;    // 0x45004000: kernel-only sır (user penc
 
 // [D-694] [42] GOREV → test/ornekler/kem_os_cekirdek_ortak.kem (ortak, arm64 + x86).
 
+// IRQ kurulmadan önce ARM genel sayacıyla sıfırlama onayını bekle.
+çıplak işlev ko_virtio_kur(base: tam64) -> tam32 {
+    eğer kgic_oku32(base + VM_VERSION) != 2 { ver -1; }
+    kgic_yaz32(base + VM_STATUS, 0);
+    eğer değil kgic_bekle(base + VM_STATUS, -1) {
+        // Aygıt devreden çıkana kadar DMA halkası başka iş için kullanılamaz.
+        vblk_reset_asimi = 1;
+        ver -7;
+    }
+    ver vblk_kuyruk_kur(base);
+}
+
 işlev ko_fat_kabuk(base: tam64) -> tam32 {
+    uart_satir("ACILIS_ASAMA VFS");
     eşleş av_bagla(base) {
         hata(e) => { uart_satir(e); ver 1; }
         tamam(disk) => {
@@ -401,6 +414,7 @@ işlev ko_fat_kabuk(base: tam64) -> tam32 {
             değişken bagli: KabukDisk=disk;
             eğer değil av_oturum_baslat(&değişken bagli) { uart_satir("ARM ABI HATA"); ver 1; }
             uart_satir("ARM ABI v2");
+            uart_satir("ACILIS_ASAMA KABUK");
             eşleş av_tani_acilis(&değişken bagli) { hata(e)=>{uart_metin("ESP GUNLUK "); uart_satir(e);} tamam(v)=>{} }
             av_tani_panik_kur(&değişken bagli);
             güvensiz { değişken q: *KabukDisk=(&bagli) olarak *KabukDisk; av_bagli_disk=q olarak tam64; }
@@ -422,11 +436,20 @@ işlev main() -> tam32 {
 
     // Bölümlenmiş sistem diskiyle kabuğa geç. Ham disk ve disksiz açılış
     // aşağıdaki tanı senaryolarını aynı sırayla yürütür.
+    uart_satir("ACILIS_ASAMA BELLEK");
+    uart_satir("ACILIS_ASAMA VIRTIO-BLOK");
     değişken sistem: tam64 = vblk_bul();
-    eğer sistem!=0 ve vblk_kur(sistem)==0 {
+    değişken durum: tam32=-1;
+    eğer sistem!=0 {
+        durum=ko_virtio_kur(sistem);
+        eğer durum==-7 { uart_satir("SURUCU BASLATMA ZAMAN ASIMI VIRTIO-BLOK"); }
+        değilse eğer durum!=0 { uart_satir("SURUCU BASLATMA HATASI VIRTIO-BLOK"); }
+    }
+    eğer durum==0 {
         değişken tur: tam32 = ab_acilis(sistem);
         eğer tur<0 { ver 1; }
         eğer tur>0 {
+            uart_satir("ACILIS_ASAMA GIC/ZAMANLAYICI");
             kdl_kesme_kur();
             kdl_timer_baslat();
             ver ko_fat_kabuk(sistem);
