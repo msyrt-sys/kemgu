@@ -123,3 +123,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `5b75d4c7` üzerin
 ## 11 — Sürücü kara listesi
 
 `EFI/KEMGU/AYAR.TXT` içinde her `surucu_kapali=` satırı bir sürücüyü kapatıyor. Donanım raporu ayar nedeniyle kapatılan PCI aygıtlarını belirtiyor. İki derleyicide varsayılan, HDA kapalı ve e1000e ile NVMe birlikte kapalı hücreleri, QMP sürücü değişkenleri ve seri çıktı üzerinden sınandı. Sabit adlarını bağlayan hatalı eşleşme prototipi, HDA'nın kapanmadığını gören kâhinde iki kez reddedildi.
+
+## 12 — Kurulu M900 eşdeğeri
+
+Q35 ve ich9-ahci üzerindeki boş SATA imajına USB'den kuruldu. USB çıkarıldıktan sonra 1024×768 ve 1280×800 açılışları, piksel düzeyinde masaüstü, USB HID, e1000e, `127.0.0.1` sunucusundan indirilen dosyanın içeriği, 1001,95 Hz HDA örneği ve FAT kapanış denetimi iki derleyicide doğrulandı. USB kurucudaki tanı ayarı kurulu ESP’ye taşındı ve iki sonraki açılışta sayaç ilerledi. e1000e yerine e1000 koyan iki mutasyon QMP sürücü kontrolünü geçemedi. M.2 SATA arabirimi QEMU modeliyle sınandı. Fiziksel SSD ve I219-LM kullanılmadı.

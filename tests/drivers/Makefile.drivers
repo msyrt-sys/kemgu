@@ -2286,3 +2286,11 @@ _dalga46-kara-liste: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh kara_liste
 
 test-drivers: dalga46-kara-liste
+
+.PHONY: dalga46-m900-kurulu _dalga46-m900-kurulu
+dalga46-m900-kurulu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-m900-kurulu
+_dalga46-m900-kurulu: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_esp.sh m900_kurulu
+
+test-drivers: dalga46-m900-kurulu
