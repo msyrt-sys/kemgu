@@ -156,3 +156,12 @@ Onay olmadan kapanan önceki çekirdek iki piksel kâhininde reddedildi.
 Kayıtlar `build/dalga47/10-dal-kapi-tekrar.log` ve
 `build/dalga47/10-mut-*/sonuc.log` altında.
 [QEMU ekranı](dalga47_ekranlar/10_guc_onayi.png)
+
+## Ara tam takım 10
+
+Spark'ta `bfedad4b` üzerinde 21 dk 54 sn süren ölçümlü tam takım 264
+kapı ölçtü, çıkış 2 verdi. ACPI, RTC/NTP ve seri log kapıları geçti.
+Tek hata `calistir_bm_x86_http` oldu. Beşinci bölümün ikinci koşusundaki
+HTTP/TCP kapanış davranışı aynı şekilde tekrar etti. Üç yalıtılmış hedef
+ve üç eşzamanlı yüklü tanı turu geçti. Kök açık. Ayrıntılar C47-003 ve
+`build/dalga47/ara10-http/` altında.

@@ -30,3 +30,14 @@ Bireysel HTTP tekrarlarında süre sınırı ve kâhin aynı kaldı.
 Üç yalıtılmış hedef koşusu iki derleyicide de geçti. Yüklü koşudaki
 kapanışın kökü açık. Akış gözlemi `build/dalga47/ara5-duzeltme/http-zaman.txt`,
 tekrar sonuçları `build/dalga47/ara5-duzeltme/http-tek-*.log` altında.
+
+Onuncu bölümün tam takımında aynı hedef, aynı derleyicide ve aynı
+istek dizisinden sonra iki etkin yuva bıraktı. İkinci paket kaydında
+son bağlantının ilk HTTP yanıtından sonra konuktan ACK veya FIN
+çıkmadı. Sunucu veriyi yaklaşık 1,2, 4,2 ve 10,2 saniyede tekrar
+iletti. Ağda beklerken konuk tikini ve TCP yuvalarını ölçen ilk
+tekrar geçti. Yüklü hatada son durumun doğrudan ölçülmesi gerekiyor.
+Üç yalıtılmış HTTP hedefi iki derleyiciyle de geçti. Önceki başarısız
+ELF ile iki host CPU'suna sabitlenen üç eşzamanlı konuk da geçti.
+Süre sınırı değiştirilmeden HTTP kâhinine yalnız hata anındaki CPU,
+tik, ağ sayaçları ve TCP yuvası durumunu yazan ölçüm eklendi.
