@@ -1,0 +1,12 @@
+// [D-973] Skrutini bir ALAN ERİŞİMİ (`eşleş m.resim { değer(r) => r.alan }`): yük yapısı alanın bildirilen
+// tipinden. Önce self `skr_sarmal_yapi` yalnız çağrı ve tanımlayıcıyı tanıyordu → bilinmeyen alan (T009)
+// sessizdi (C veriyor). POZİTİF: bilinen alan temiz.
+yapı Resim { gen: tam32; yuk: tam32; }
+yapı Masa { resim: seçimlik<Resim>; }
+işlev f(m: Masa) -> tam32 {
+    eşleş m.resim { değer(r) => { ver r.gen + r.yok; } hiç => { ver 0; } }
+}
+işlev g(m: Masa) -> tam32 {
+    eşleş m.resim { değer(r) => { ver r.yuk; } hiç => { ver 0; } }
+}
+işlev main() -> tam32 { ver 42; }

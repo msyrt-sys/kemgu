@@ -1,0 +1,3 @@
+// [D-973] Geçişli sonuç yükü: yapıyı tanımlayan modül (`gizli` alan özel).
+genel yapı D973Olay { genel dx: tam32; gizli: tam32; }
+genel işlev d973_yap() -> D973Olay { ver D973Olay { dx: 42, gizli: 0 }; }
