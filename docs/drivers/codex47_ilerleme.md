@@ -278,3 +278,9 @@ atlayan mutasyonlar iki derleyicide reddedildi.
 Kayıtlar `build/dalga47/15-bekci-dal.log`,
 `build/dalga47/15-bekci-mut.log` ve `build/dalga47/15-mut-*.log`
 altında.
+
+## Ara tam takım 15
+
+Spark'ta `9e35b71b` üzerinde ölçümlü tam takım 21 dk 22 sn sürdü.
+264 kapı geçti ve üst komut çıkış 0 verdi. Ham kayıtlar
+`build/dalga47/ara15.*` altında.
