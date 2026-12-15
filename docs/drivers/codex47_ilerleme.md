@@ -165,3 +165,8 @@ Tek hata `calistir_bm_x86_http` oldu. Beşinci bölümün ikinci koşusundaki
 HTTP/TCP kapanış davranışı aynı şekilde tekrar etti. Üç yalıtılmış hedef
 ve üç eşzamanlı yüklü tanı turu geçti. Kök açık. Ayrıntılar C47-003 ve
 `build/dalga47/ara10-http/` altında.
+
+## Ara tam takım 10
+
+Spark’ta `b20e1306` üzerinde 39 dk 13 sn süren tam takım çıkış 0
+verdi. 264 kapı geçti. Kayıtlar `build/dalga47/ara10-tekrar.*` altında.
