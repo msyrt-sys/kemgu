@@ -16,3 +16,19 @@ dört aygıtlı ve dört aygıtsız koşumu geçti. Ayrı seri kapısının iki
 derleyicideki COM1, COM2, geçersiz ayar ve aygıtsız koşulları geçti.
 Kayıtlar `build/dalga47/01-seri-duzeltme.log` ve
 `build/dalga47/01-seri-kapisi.log` altında.
+
+## 2. ARM64 SMP aşırı abonelik
+
+Spark'ta KVM ve GICv3 ile sekiz vCPU, host CPU 8 ve 9'a sabitlendi.
+Her CPU'ya 40 ms çalışıp 40 ms bekleyen bir yük süreci verildi.
+`kemgu` ile 10 turun tamamı geçti. İki host CPU'nun ayrı ayrı ölçülen
+meşguliyeti %59,1–94,6, seri sonuç ve QMP durdurma süresi
+0,032–0,528 sn idi.
+
+İki yük süreci sürekli iş yaparken `kemgu` ile 10/10, `codegen` ile
+10/10 geçti. Ölçülen host meşguliyeti %97,8–100, en yavaş tur
+11,466 sn sürdü. Her tur 16.384 işi tamamladı, sayaç ve yerel toplam
+eşleşti ve FIFO kâhini geçti. Konuk iş adedini CPU başına 2.048'den
+2.047'ye düşüren mutasyon iki derleyicide kâhin tarafından reddedildi.
+Kapının süreleri değiştirilmedi. Kayıtlar `build/dalga47/02-yuk*.log`
+ve `build/dalga47/02-mut.log` altında.
