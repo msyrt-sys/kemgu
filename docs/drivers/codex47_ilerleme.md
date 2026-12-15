@@ -32,3 +32,17 @@ eşleşti ve FIFO kâhini geçti. Konuk iş adedini CPU başına 2.048'den
 2.047'ye düşüren mutasyon iki derleyicide kâhin tarafından reddedildi.
 Kapının süreleri değiştirilmedi. Kayıtlar `build/dalga47/02-yuk*.log`
 ve `build/dalga47/02-mut.log` altında.
+
+## 3. ESP rapor okuyucusu
+
+`python3 tools/donanim/rapor_oku.py YOL` bağlı ESP dizininden veya ham
+disk imajından açılış sayacını, son kayıtlı aşamayı, PCI bağlanma
+durumlarını, tanı ayarlarını ve panik özetini okur. İmajda ESP'yi bulmak
+için `sfdisk` kullanır. Kayıtlar salt okunur.
+
+QEMU'nun normal, güvenli kip, e1000e kara listesi ve panik açılışları
+iki derleyicide geçti. Aynı ESP'nin imaj ve dizin özetleri birebir
+eşleşti. Yarım kayıtta son sağlam açılış korundu. Boy sınırı denetimini
+çıkaran mutasyon yarım kaydı kabul ettiği için kâhin kırmızı verdi.
+Kayıtlar `build/dalga47/03-rapor.log` ve
+`build/dalga47/03-mut.log` altında.

@@ -2328,3 +2328,12 @@ _dalga46-log-duzey: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh log_duzey
 
 test-drivers: dalga46-log-duzey
+
+.PHONY: dalga47-rapor _dalga47-rapor
+test-drivers: dalga47-rapor
+
+dalga47-rapor:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-rapor
+
+_dalga47-rapor: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga47_rapor.sh

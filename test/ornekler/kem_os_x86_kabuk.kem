@@ -12229,6 +12229,11 @@ işlev main() -> tam32 {
                     _=>{}
                 }
                 değişken kip: tam64=uefi_acilis_kipi();
+                eşleş kip {
+                    1=>{kgun_ilet("ACILIS_KIP GUVENLI",1);}
+                    2=>{kgun_ilet("ACILIS_KIP AYRINTILI",1);}
+                    _=>{kgun_ilet("ACILIS_KIP NORMAL",1);}
+                }
                 smp_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(64);
                 bd_nvme_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(2);
                 bd_ahci_acilis_izin=değil uefi_surucu_kapali(4);
