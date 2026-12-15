@@ -22127,137 +22127,9 @@ işlev llvm_tip_kapisi(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin, y
     }
     ver dizi_boyut(pk.th_kod);
 }
-işlev main() -> tam32 {
-    eğer arg_sayi() < 2 {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem>"); yb(10);
-        ver 1;
-    }
-    // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
-    // (`arg_al(1)`=mod, `arg_al(2)`=yol) ve `--llvm --mimari aarch64 dosya.kem`
-    // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık
-    // basılıyor, HATA VERİLMİYOR. Sessiz yanlış ayrıştırma; self-host
-    // bare-metal/ARM64 kodunu bu yüzden HİÇ derleyemiyordu.
-    değişken mod: metin = "--llvm";      // varsayılan (no-flag geri uyum)
-    değişken yol: metin = "";
-    // [D-469 ONARIMI] VARSAYILAN HEDEF ARTIK KONAKTAN GELİR — SABİT DEĞİL.
-    //
-    // Öncesinde burası `"x86_64"`e SABİTTİ. C derleyicinin varsayılanı ise
-    // D-469'dan beri DERLEME PLATFORMUNDAN geliyor (`src/llvm.h` makroları).
-    // İki derleyici aynı soruyu FARKLI yanıtlıyordu = D-407'nin ayrışma
-    // sınıfı; DGX Spark'ta ÖLÇÜLDÜ: C `csdb` üretirken self-host `lfence`
-    // üretti, `ct_bariyer` 7/14'e düştü, `check_genis`/`checker_diff`/
-    // `self_driver`/`codegen_diff` ayrıştı.
-    //
-    // Konak, derleme anında üretilen `selfhost/konak.kem` üzerinden görünür
-    // (`codegen.kem`in önişlemcisi/`ortam_al`ı yok). Mekanizma C'ninkinden
-    // farklı, KURAL AYNI: "varsayılan hedef = üzerinde kurulduğum makine".
-    //
-    // ⚠ BAYRAK VERİLİRSE tablo C ile BİREBİR aynı kalır (`src/ana.c`):
-    //   --mimari arm64  → aarch64-unknown-none-elf   (bare-metal)
-    //   --mimari x86_64 → x86_64-pc-windows-gnu
-    //   --mimari x86_64-none → x86_64-unknown-none-elf  (D1, bare-metal SysV)
-    // Yani "açık bayrak" ile "bayraksız konak" AYRI şeylerdir; C'de de öyle.
-    değişken mim: metin = konak_mimari();
-    değişken trp: metin = konak_triple();
-    değişken tip_atla: tam32 = 0;   // D-424: C `--tip-atla` aynası
-    değişken birim: tam32 = 0;            // [D-821]
-    değişken tahliye: tam32 = 0;          // [D-832] --tahliye-uret
-    değişken tahliye_bolge: tam32 = 0;    // [D-833] --tahliye
-    değişken ay_dizin: metin = "";        // [D-824]
-    değişken birim_modul: metin = "";     // [D-821]
-    değişken ai: tam32 = 1;
-    iken ai < arg_sayi() {
-        değişken a: metin = arg_al(ai);
-        eğer metin_esit(a, "--mimari") {
-            eğer ai + 1 >= arg_sayi() {
-                yaz_str("--mimari: mimari argumani gerekli (arm64|x86_64|x86_64-none)"); yb(10);
-                ver 2;
-            }
-            değişken mv: metin = arg_al(ai + 1);
-            eğer metin_esit(mv, "arm64") veya metin_esit(mv, "aarch64") {
-                mim = "arm64"; trp = "aarch64-unknown-none-elf";
-            }
-            değilse {
-                eğer metin_esit(mv, "x86_64") {
-                    mim = "x86_64"; trp = "x86_64-pc-windows-gnu";
-                }
-                değilse {
-                    // D1: bare-metal x86 — etiket "x86_64" kalır, üçlü SysV.
-                    eğer metin_esit(mv, "x86_64-none") {
-                        mim = "x86_64"; trp = "x86_64-unknown-none-elf";
-                    }
-                    değilse {
-                        yaz_str("--mimari: bilinmeyen mimari (arm64|x86_64|x86_64-none)"); yb(10);
-                        ver 2;
-                    }
-                }
-            }
-            ai = ai + 2;
-        } değilse {
-            // D-424: `--tip-atla` bir MOD değil bayraktır — `mod`u ezmemeli.
-            eğer metin_esit(a, "--tip-atla") { tip_atla = 1; ai = ai + 1; }
-            değilse eğer metin_esit(a, "--birim") { birim = 1; ai = ai + 1; }   // [D-821]
-            değilse eğer metin_esit(a, "--tahliye-uret") { tahliye = 1; ai = ai + 1; }   // [D-832]
-            değilse eğer metin_esit(a, "--tahliye") { tahliye = 1; tahliye_bolge = 1; ai = ai + 1; }   // [D-833]
-            değilse eğer metin_esit(a, "--arayuz-dizini") {   // [D-824]
-                eğer ai + 1 >= arg_sayi() { yaz_str("--arayuz-dizini: dizin gerekli"); yb(10); ver 2; }
-                ay_dizin = arg_al(ai + 1); ai = ai + 2;
-            }
-            değilse eğer metin_esit(a, "--birim-modul") {   // [D-821] C `--birim-modul` aynası
-                eğer ai + 1 >= arg_sayi() { yaz_str("--birim-modul: modul adi gerekli"); yb(10); ver 2; }
-                birim = 1; birim_modul = arg_al(ai + 1); ai = ai + 2;
-            }
-            değilse {
-                eğer bayt(a, 0) == 45 { mod = a; ai = ai + 1; }   // '-' → mod
-                değilse { yol = a; ai = ai + 1; }
-            }
-        }
-    }
-    eğer metin_esit(yol, "") {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] [--mimari M] <kaynak.kem>"); yb(10);
-        ver 1;
-    }
-    değişken kaynak: metin = dosya_oku(yol);
-    değişken p: Ayr = ayr_olustur(kaynak);
-    p.hedef_mim = mim;   // D-418: üçlü + AS001 bunu okur
-    p.hedef_triple = trp;   // [D-469] konak (bayraksız) ya da açık tablo
-    p.ay_dizin = ay_dizin;  // [D-824]
-    lex_et(&değişken p);
-    eğer metin_esit(mod, "--token") { token_dump(&değişken p); ver 0; }
-    değişken kok: tam32 = parse_program(&değişken p);
-    eğer metin_esit(mod, "--parse") { duz_yaz(&değişken p, kok, 0); ver 0; }
-    // [D-813] D7a: arayüz — yalnız ayrıştırma; ayrıştırma hatasında çıktı yok, çıkış 1 (C aynası).
-    eğer metin_esit(mod, "--arayuz") {
-        eğer p.hata_say > 0 { ver 1; }
-        arayuz_yaz(&değişken p, kok);
-        ver 0;
-    }
-    eğer metin_esit(mod, "--check") {
-        p.giris_dizin = dizin_al(yol);   // import arama yolu (cross-file)
-    // [D-643] PARSE HATASI VARSA TIP KONTROLU KOSULMAZ, YALNIZ PARSER TANILARI
-    // BASILIR — C aynasi. Olculdu: eksik `;` + tip-hatali baglama iceren dosyada
-    // C yalniz P082 basar, tip hatasini BASMAZ. Oncesinde self-host `p.hata_say`a
-    // HIC bakmiyordu -> her parse hatasi sessizce "OK" oluyordu.
-    değişken np: tam32 = dizi_boyut(p.ph_kod);
-    eğer np > 0 {
-        tani_listesi_yaz(p.ph_kod, p.ph_sat, p.ph_sut);   // [D-856]
-        ver 0;
-    }
-    // [D-648] EMNIYET AGI — sayac > 0 ama tablo BOS ise SESSIZ KALMA.
-    // Kalan 12 site hala tabloya yazmiyor (envanter: G6). Bu ag onlarin
-    // sessizce "OK" gecmesini onler. Konum bilinmiyor (imlec dosya sonunda)
-    // -> 0 0 bildirilir; C ile ayrismasi BILEREK kabul edilir, cunku amac
-    // dogru kodu vermek degil SESSIZ KALMAMAK.
-    eğer (np == 0) ve (p.hata_say > 0) {
-        yaz_str("P000"); yb(9); yaz_tam(0); yb(9); yaz_tam(0); yb(10);
-        ver 0;
-    }
-        kontrol_program(&değişken p, kok);
-        değişken nh: tam32 = dizi_boyut(p.th_kod);
-        eğer nh == 0 { yaz_str("OK"); yb(10); ver 0; }
-        tani_listesi_yaz(p.th_kod, p.th_sat, p.th_sut);   // [D-856]
-        ver 0;
-    }
+// [D-971] G52: `--llvm` ana yolu (`main`den ayrıldı; davranış aynı). İlk ayrıştırma `llvm_on_gecis`te.
+işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: metin, tip_atla: tam32, birim: tam32,
+               birim_modul: metin, tahliye: tam32, tahliye_bolge: tam32) -> tam32 {
     // ---- D-424: --llvm TİP KAPISI (C `ana.c` mode_llvm / D-337 aynası) ----
     // C, tip hatası varsa hatayı yazar ve **IR ÜRETMEDEN** 1 ile çıkar. Self-host
     // `kontrol_program`ı HİÇ ÇAĞIRMIYORDU → tip hatalı programa sessizce IR
@@ -22288,18 +22160,8 @@ işlev main() -> tam32 {
     // `call %R asm sideeffect ..., "=r"()` yani register kisitini YAPININ TAMAMINA
     // baglayan SESSIZ YANLIS IR. Boru hattinda (`--llvm | clang`) bu, bozuk IR'in
     // sessizce derlenmeye gitmesi demekti.
-    eğer dizi_boyut(p.ph_kod) > 0 {
-        değişken pj: tam32 = 0;
-        iken pj < dizi_boyut(p.ph_kod) {
-            değişken psat: metin = metin_birlestir(dizi_al(p.ph_kod, pj), " ");
-            psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sat, pj) olarak tam64));
-            psat = metin_birlestir(psat, " ");
-            psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sut, pj) olarak tam64));
-            yazdir_hata(psat);
-            pj = pj + 1;
-        }
-        ver 1;
-    }
+    // [D-971] İlk geçiş (parse kapısı + modül kaynakları) bölge-kapalı yardımcıda.
+    eğer llvm_on_gecis(kaynak, mim, trp, ay_dizin) > 0 { ver 1; }
     eğer tip_atla == 0 {
         eğer llvm_tip_kapisi(kaynak, mim, trp, ay_dizin, yol) > 0 { ver 1; }
     }
@@ -22308,9 +22170,8 @@ işlev main() -> tam32 {
     // `modül <ad> { }` sarmalıyla ÖNE eklenir ve program YENİDEN parse edilir.
     // İki geçiş şart: `kullan` listesini öğrenmek için önce parse etmek gerekir.
     // Modül yoksa hiçbir şey değişmez (birleşik == "") → mevcut çıktı BİREBİR korunur.
-    p.giris_dizin = dizin_al(yol);
     değişken sarmallar: Dizi<metin> = [];
-    değişken mods: metin = modul_src_topla(&değişken p, kok, p.giris_dizin, sarmallar);
+    değişken mods: metin = llvm_on_coz(kaynak, yol, ay_dizin, sarmallar);
     // [D-821] D7e1s `--birim-modul Y`: içe aktarılan sarmallar `declare` edilecek; dosyanın
     // KENDİSİ `modül <son_segment(Y)> { }` sarmalına girer (C `birim_modulu_sar` aynası,
     // IR adı yükleyicinin kuralı: `::` → `.`). İç `kullan` satırları sarmalın içinde kalır.
@@ -22321,9 +22182,21 @@ işlev main() -> tam32 {
                                        metin_birlestir(kaynak, metin_birlestir(kod_metin(10), "}")));
         dizi_ekle(sarmallar, metin_yer_degistir(birim_modul, "::", "."));
     }
-    eğer (metin_uzunluk(mods) > 0) veya (metin_uzunluk(birim_modul) > 0) {
-        değişken birlesik: metin = metin_birlestir(mods, govde_kaynak);
-        p = ayr_olustur(birlesik);
+    değişken modlu: mantıksal = (metin_uzunluk(mods) > 0) veya (metin_uzunluk(birim_modul) > 0);
+    değişken birlesik: metin = kaynak;
+    eğer modlu { birlesik = metin_birlestir(mods, govde_kaynak); }
+    değişken p: Ayr = ayr_olustur(birlesik);
+    değişken kok: tam32 = 0 - 1;
+    eğer modlu == yanlış {
+        // Modülsüz: eski İLK `p` ile birebir aynı kurulum (giriş dizini + arayüz dizini).
+        p.hedef_mim = mim;
+        p.hedef_triple = trp;
+        p.ay_dizin = ay_dizin;
+        lex_et(&değişken p);
+        kok = parse_program(&değişken p);
+        p.giris_dizin = dizin_al(yol);
+    }
+    eğer modlu {
         // [D-656] HEDEFİ GERİ YÜKLE. `ayr_olustur` varsayılanı `hedef_mim:
         // "x86_64"` ve `hedef_triple: ""`; birleştirme `p`yi TAZE bir `Ayr` ile
         // değiştirdiği için hedef SESSİZCE sıfırlanıyordu. Ölçüldü (ARM64 konak,
@@ -22420,4 +22293,185 @@ işlev main() -> tam32 {
     eğer tahliye == 1 { tahliye_yuruyuculeri_emit(&değişken p); }   // [D-832] E4k-A1c
     eğer p.cg_olumcul > 0 { ver 1; }   // [D-900]
     ver 0;
+}
+// [D-971] G52: ilk geçiş — yalnız PARSE KAPISI. BÖLGE-KAPALI (yalnız `metin` parametre, skaler dönüş; D-943
+// deseni) → ayrıştırılan `Ayr` dönüşte toplu serbest. Önce `main`in ilk `p`si birleşik kaynak yeniden
+// ayrıştırıldıktan SONRA da canlıydı. 1 = parse hatası (tanılar stderr'e basıldı), 0 = temiz.
+// ⚠ Ölçüldü: `p`den türeyen bir `metin` döndürmek ya da `p`yi özyineli `modul_src_bir` zincirine vermek bölge
+// kanıtını düşürür (`ayr_olustur(%rho)`); bu yüzden `kullan` yolları burada değil, `llvm_on_coz`da sözcük
+// taramasıyla (D-965 `kullan_yollari_tara`) bulunur.
+işlev llvm_on_gecis(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin) -> tam32 {
+    değişken p: Ayr = ayr_olustur(kaynak);
+    p.hedef_mim = mim;
+    p.hedef_triple = trp;
+    p.ay_dizin = ay_dizin;
+    lex_et(&değişken p);
+    parse_program(&değişken p);
+    eğer dizi_boyut(p.ph_kod) == 0 { ver 0; }
+    değişken pj: tam32 = 0;
+    iken pj < dizi_boyut(p.ph_kod) {
+        değişken psat: metin = metin_birlestir(dizi_al(p.ph_kod, pj), " ");
+        psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sat, pj) olarak tam64));
+        psat = metin_birlestir(psat, " ");
+        psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sut, pj) olarak tam64));
+        yazdir_hata(psat);
+        pj = pj + 1;
+    }
+    ver 1;
+}
+// [D-971] Giriş dosyasının üst-düzey `kullan` yollarını (sözcük taraması; `modul_src_topla`nın KULLAN düğümü
+// sırası ve biçimiyle aynı — D-965) sırayla yükleyip modül kaynağını kurar.
+işlev llvm_on_coz(kaynak: metin, yol: metin, ay_dizin: metin, sarmallar: Dizi<metin>) -> metin {
+    değişken mp: Ayr = ayr_olustur(kaynak);
+    mp.ay_dizin = ay_dizin;
+    lex_et(&değişken mp);
+    değişken yollar: Dizi<metin> = kullan_yollari_tara(&değişken mp);
+    değişken dizin: metin = dizin_al(yol);
+    değişken out: metin = "";
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(yollar) {
+        out = metin_birlestir(out, modul_src_bir(&değişken mp, dizi_al(yollar, i), dizin, sarmallar));
+        i = i + 1;
+    }
+    ver out;
+}
+işlev main() -> tam32 {
+    eğer arg_sayi() < 2 {
+        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem>"); yb(10);
+        ver 1;
+    }
+    // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
+    // (`arg_al(1)`=mod, `arg_al(2)`=yol) ve `--llvm --mimari aarch64 dosya.kem`
+    // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık
+    // basılıyor, HATA VERİLMİYOR. Sessiz yanlış ayrıştırma; self-host
+    // bare-metal/ARM64 kodunu bu yüzden HİÇ derleyemiyordu.
+    değişken mod: metin = "--llvm";      // varsayılan (no-flag geri uyum)
+    değişken yol: metin = "";
+    // [D-469 ONARIMI] VARSAYILAN HEDEF ARTIK KONAKTAN GELİR — SABİT DEĞİL.
+    //
+    // Öncesinde burası `"x86_64"`e SABİTTİ. C derleyicinin varsayılanı ise
+    // D-469'dan beri DERLEME PLATFORMUNDAN geliyor (`src/llvm.h` makroları).
+    // İki derleyici aynı soruyu FARKLI yanıtlıyordu = D-407'nin ayrışma
+    // sınıfı; DGX Spark'ta ÖLÇÜLDÜ: C `csdb` üretirken self-host `lfence`
+    // üretti, `ct_bariyer` 7/14'e düştü, `check_genis`/`checker_diff`/
+    // `self_driver`/`codegen_diff` ayrıştı.
+    //
+    // Konak, derleme anında üretilen `selfhost/konak.kem` üzerinden görünür
+    // (`codegen.kem`in önişlemcisi/`ortam_al`ı yok). Mekanizma C'ninkinden
+    // farklı, KURAL AYNI: "varsayılan hedef = üzerinde kurulduğum makine".
+    //
+    // ⚠ BAYRAK VERİLİRSE tablo C ile BİREBİR aynı kalır (`src/ana.c`):
+    //   --mimari arm64  → aarch64-unknown-none-elf   (bare-metal)
+    //   --mimari x86_64 → x86_64-pc-windows-gnu
+    //   --mimari x86_64-none → x86_64-unknown-none-elf  (D1, bare-metal SysV)
+    // Yani "açık bayrak" ile "bayraksız konak" AYRI şeylerdir; C'de de öyle.
+    değişken mim: metin = konak_mimari();
+    değişken trp: metin = konak_triple();
+    değişken tip_atla: tam32 = 0;   // D-424: C `--tip-atla` aynası
+    değişken birim: tam32 = 0;            // [D-821]
+    değişken tahliye: tam32 = 0;          // [D-832] --tahliye-uret
+    değişken tahliye_bolge: tam32 = 0;    // [D-833] --tahliye
+    değişken ay_dizin: metin = "";        // [D-824]
+    değişken birim_modul: metin = "";     // [D-821]
+    değişken ai: tam32 = 1;
+    iken ai < arg_sayi() {
+        değişken a: metin = arg_al(ai);
+        eğer metin_esit(a, "--mimari") {
+            eğer ai + 1 >= arg_sayi() {
+                yaz_str("--mimari: mimari argumani gerekli (arm64|x86_64|x86_64-none)"); yb(10);
+                ver 2;
+            }
+            değişken mv: metin = arg_al(ai + 1);
+            eğer metin_esit(mv, "arm64") veya metin_esit(mv, "aarch64") {
+                mim = "arm64"; trp = "aarch64-unknown-none-elf";
+            }
+            değilse {
+                eğer metin_esit(mv, "x86_64") {
+                    mim = "x86_64"; trp = "x86_64-pc-windows-gnu";
+                }
+                değilse {
+                    // D1: bare-metal x86 — etiket "x86_64" kalır, üçlü SysV.
+                    eğer metin_esit(mv, "x86_64-none") {
+                        mim = "x86_64"; trp = "x86_64-unknown-none-elf";
+                    }
+                    değilse {
+                        yaz_str("--mimari: bilinmeyen mimari (arm64|x86_64|x86_64-none)"); yb(10);
+                        ver 2;
+                    }
+                }
+            }
+            ai = ai + 2;
+        } değilse {
+            // D-424: `--tip-atla` bir MOD değil bayraktır — `mod`u ezmemeli.
+            eğer metin_esit(a, "--tip-atla") { tip_atla = 1; ai = ai + 1; }
+            değilse eğer metin_esit(a, "--birim") { birim = 1; ai = ai + 1; }   // [D-821]
+            değilse eğer metin_esit(a, "--tahliye-uret") { tahliye = 1; ai = ai + 1; }   // [D-832]
+            değilse eğer metin_esit(a, "--tahliye") { tahliye = 1; tahliye_bolge = 1; ai = ai + 1; }   // [D-833]
+            değilse eğer metin_esit(a, "--arayuz-dizini") {   // [D-824]
+                eğer ai + 1 >= arg_sayi() { yaz_str("--arayuz-dizini: dizin gerekli"); yb(10); ver 2; }
+                ay_dizin = arg_al(ai + 1); ai = ai + 2;
+            }
+            değilse eğer metin_esit(a, "--birim-modul") {   // [D-821] C `--birim-modul` aynası
+                eğer ai + 1 >= arg_sayi() { yaz_str("--birim-modul: modul adi gerekli"); yb(10); ver 2; }
+                birim = 1; birim_modul = arg_al(ai + 1); ai = ai + 2;
+            }
+            değilse {
+                eğer bayt(a, 0) == 45 { mod = a; ai = ai + 1; }   // '-' → mod
+                değilse { yol = a; ai = ai + 1; }
+            }
+        }
+    }
+    eğer metin_esit(yol, "") {
+        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] [--mimari M] <kaynak.kem>"); yb(10);
+        ver 1;
+    }
+    değişken kaynak: metin = dosya_oku(yol);
+    // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
+    // `llvm_on_gecis`te yapar → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
+    // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).
+    eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış)
+      ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış) {
+        ver llvm_ana(kaynak, yol, mim, trp, ay_dizin, tip_atla, birim, birim_modul, tahliye, tahliye_bolge);
+    }
+    değişken p: Ayr = ayr_olustur(kaynak);
+    p.hedef_mim = mim;   // D-418: üçlü + AS001 bunu okur
+    p.hedef_triple = trp;   // [D-469] konak (bayraksız) ya da açık tablo
+    p.ay_dizin = ay_dizin;  // [D-824]
+    lex_et(&değişken p);
+    eğer metin_esit(mod, "--token") { token_dump(&değişken p); ver 0; }
+    değişken kok: tam32 = parse_program(&değişken p);
+    eğer metin_esit(mod, "--parse") { duz_yaz(&değişken p, kok, 0); ver 0; }
+    // [D-813] D7a: arayüz — yalnız ayrıştırma; ayrıştırma hatasında çıktı yok, çıkış 1 (C aynası).
+    eğer metin_esit(mod, "--arayuz") {
+        eğer p.hata_say > 0 { ver 1; }
+        arayuz_yaz(&değişken p, kok);
+        ver 0;
+    }
+    eğer metin_esit(mod, "--check") {
+        p.giris_dizin = dizin_al(yol);   // import arama yolu (cross-file)
+    // [D-643] PARSE HATASI VARSA TIP KONTROLU KOSULMAZ, YALNIZ PARSER TANILARI
+    // BASILIR — C aynasi. Olculdu: eksik `;` + tip-hatali baglama iceren dosyada
+    // C yalniz P082 basar, tip hatasini BASMAZ. Oncesinde self-host `p.hata_say`a
+    // HIC bakmiyordu -> her parse hatasi sessizce "OK" oluyordu.
+    değişken np: tam32 = dizi_boyut(p.ph_kod);
+    eğer np > 0 {
+        tani_listesi_yaz(p.ph_kod, p.ph_sat, p.ph_sut);   // [D-856]
+        ver 0;
+    }
+    // [D-648] EMNIYET AGI — sayac > 0 ama tablo BOS ise SESSIZ KALMA.
+    // Kalan 12 site hala tabloya yazmiyor (envanter: G6). Bu ag onlarin
+    // sessizce "OK" gecmesini onler. Konum bilinmiyor (imlec dosya sonunda)
+    // -> 0 0 bildirilir; C ile ayrismasi BILEREK kabul edilir, cunku amac
+    // dogru kodu vermek degil SESSIZ KALMAMAK.
+    eğer (np == 0) ve (p.hata_say > 0) {
+        yaz_str("P000"); yb(9); yaz_tam(0); yb(9); yaz_tam(0); yb(10);
+        ver 0;
+    }
+        kontrol_program(&değişken p, kok);
+        değişken nh: tam32 = dizi_boyut(p.th_kod);
+        eğer nh == 0 { yaz_str("OK"); yb(10); ver 0; }
+        tani_listesi_yaz(p.th_kod, p.th_sat, p.th_sut);   // [D-856]
+        ver 0;
+    }
+    ver 0;   // [D-971] --llvm yolu llvm_ana'ya taşındı (buraya ulaşılmaz)
 }
