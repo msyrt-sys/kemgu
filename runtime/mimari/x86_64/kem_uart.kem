@@ -54,6 +54,8 @@ sabit KGUN_BOY: tam64 = 8192;
 sabit KGUN_TUR_BOY: tam64 = KGUN_BOY/4;
 küresel değişken kgun_adres: tam64 = 0;
 küresel değişken kgun_bas: tam64 = 0;
+// Halka başından atılan baytlar. Bağımsız tüketiciler kendi konumunu izler.
+küresel değişken kgun_taban: tam64 = 0;
 küresel değişken kgun_adet: tam64 = 0;
 küresel değişken kgun_dusen: tam64 = 0;
 küresel değişken kgun_uzun: mantıksal = yanlış;
@@ -91,7 +93,7 @@ küresel değişken kgun_donuk: mantıksal = yanlış;
     eğer kgun_adet == KGUN_BOY {
         değişken c: tam32 = 0;
         iken kgun_adet > 0 ve c != 10 {
-            c=kgun_oku(0); kgun_bas=(kgun_bas+1)%KGUN_BOY; kgun_adet=kgun_adet-1;
+            c=kgun_oku(0); kgun_bas=(kgun_bas+1)%KGUN_BOY; kgun_adet=kgun_adet-1; kgun_taban=kgun_taban+1;
         }
         kgun_dusen=kgun_dusen+1;
         eğer c != 10 { kgun_uzun=b != 10; ver; }

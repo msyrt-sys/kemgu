@@ -3888,7 +3888,7 @@ işlev ag_al() {
             ag_profil_rx=ag_profil_rx+simdi-bas; bas=simdi;
         }
         // Yeni veri veya ACK'den doğan gönderim, bir sonraki kesmeyi beklemesin.
-        ag_tcp_adim(); ag_ip6_slaac_adim();
+        ag_tcp_adim(); ag_ip6_slaac_adim(); ag_gunluk_adim();
         eğer ag_profil_acik { ag_profil_tcp=ag_profil_tcp+bm_tsc_oku()-bas; }
     }
 }
@@ -3989,6 +3989,70 @@ küresel değişken ag_ntp_t1: tam64=0;
 küresel değişken ag_ntp_bas: tam64=0;
 küresel değişken ag_ntp_ofset: tam64=0;
 küresel değişken ag_ntp_gecikme: tam64=0;
+küresel değişken ag_gunluk_ip: tam64=0;
+küresel değişken ag_gunluk_port: tam32=0;
+küresel değişken ag_gunluk_konum: tam64=0;
+küresel değişken ag_gunluk_sonraki: tam64=0;
+küresel değişken ag_gunluk_ilk: tam64=0;
+işlev ag_gunluk_kur(d: &değişken KabukDisk) {
+    eğer d.kok<0 { ver; }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.kok veya değil k.kayit.bolum.esp { ver; }
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/AYAR.TXT"};
+    eşleş kd_icerik(d,y) { hata(e)=>{} tamam(b)=>{
+        değişken n: tam32=dizi_boyut(b);
+        eğer n>1024 { ver; }
+        değişken i: tam32=0;
+        iken i<n {
+            değişken son: tam32=i;
+            iken son<n ve oku_u8(b,son)!=10 { son=son+1; }
+            değişken boy: tam32=son-i;
+            eğer boy>0 ve oku_u8(b,son-1)==13 { boy=boy-1; }
+            eğer boy>7 ve boy<=29 ve imza_esit(b,i,"ag_log=") {
+                değişken hedef: metin=utf8_kodla(utf8_bayt_coz(b,i+7,boy-7));
+                değişken iki: tam32=0;
+                iken iki<metin_uzunluk(hedef) ve metin_bayt(hedef,iki)!=58 { iki=iki+1; }
+                değişken ip: tam64=ag_ip_oku(kd_bas(hedef,iki));
+                değişken port: tam64=kd_sayi_arg(kd_kalan(hedef,iki));
+                eğer ip>0 ve (ip>>24)!=127 ve (ip>>24)<224 ve port>0 ve port<=65535 {
+                    güvensiz { ag_gunluk_ip=ip; ag_gunluk_port=port olarak tam32; }
+                }
+                ver;
+            }
+            i=son+1;
+        }
+    } }
+}
+işlev ag_gunluk_adim() {
+    güvensiz {
+        eğer ag_gunluk_ip==0 veya ag_l3_alan==0 veya kgun_adres==0 { ver; }
+        değişken simdi: tam64=ag_us();
+        eğer simdi<ag_gunluk_sonraki { ver; }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        eğer (*l).ip==0 { ver; }
+        değişken hop: tam64=ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,ag_gunluk_ip);
+        eğer hop<=0 { ver; }
+        eğer ag_gunluk_konum<kgun_taban { ag_gunluk_konum=kgun_taban; }
+        değişken i: tam64=ag_gunluk_konum-kgun_taban;
+        iken i<kgun_adet {
+            değişken son: tam64=i;
+            iken son<kgun_adet ve kgun_oku(son)!=10 { son=son+1; }
+            eğer son==kgun_adet { ver; }
+            eğer (kgun_taban+i<ag_gunluk_ilk veya kgun_duzey_oku(son)>0) ve son-i<=767 {
+                değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
+                değişken j: tam32=0;
+                iken i+(j olarak tam64)<=son {
+                    dizi_yaz(tx,42+j,kgun_oku(i+(j olarak tam64)) olarak dtam8); j=j+1;
+                }
+                değişken n: tam32=ag_udp_cerceve(tx,(*l).ip,ag_gunluk_ip,5514,ag_gunluk_port,j,0);
+                ag_gunluk_sonraki=simdi+25000;
+                eğer n>0 ve ag_ip_cik(tx,n,hop,750)==0 { ag_gunluk_konum=kgun_taban+son+1; }
+                ver;
+            }
+            i=son+1; ag_gunluk_konum=kgun_taban+i;
+        }
+    }
+}
 işlev ag_ntp_kur(d: &değişken KabukDisk) {
     güvensiz {
         eğer ag_bar==0 veya d.kok<0 { ver; }
@@ -11527,6 +11591,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ks_ses_kesfet();
+    güvensiz { ag_gunluk_ilk=kgun_taban+kgun_adet; }
     eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
     eşleş kd_esp_gunluk(d) { hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);} tamam(v)=>{} }
     kd_panik_esp(d);
@@ -11921,7 +11986,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
-        eğer uefi_mi() { ag_ntp_kur(&değişken d); }
+        eğer uefi_mi() { ag_ntp_kur(&değişken d); ag_gunluk_kur(&değişken d); }
         eğer uefi_mi() ve d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             eğer k.kayit.kok ve değil k.kayit.bolum.esp {

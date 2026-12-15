@@ -101,3 +101,7 @@ Panik ekranında ileti, RSP, RBP, CR3, okunabilen yığın zinciri ve son 20 gü
 ## 7 — ESP donanım raporu
 
 Aynı rapor `/ev/donanim.txt` ve işaretli ESP'deki `EFI/KEMGU/DONANIM.TXT` dosyalarına yazılıyor. PCI kimlikleri ve bağlanma nedenleri, ACPI tablo listesi ve bellek özeti iki derleyicide bayt bayt karşılaştırıldı. İşaretsiz ve yazma hatalı ESP için kabuk ve kapanış yolu doğrulandı. Rapor yazımını kaldıran mutasyon, iki derleyicide de konaktaki FAT karşılaştırmasında reddedildi.
+
+## 8 — UDP günlüğü
+
+`EFI/KEMGU/AYAR.TXT` içindeki `ag_log=IPv4:port` hedefi etkinleştiriyor. Konakta yalnız `127.0.0.1` dinlendi. Yapılandırılmış e1000e, varsayılan kapalı, bozuk port ve kart yok hücreleri iki derleyicide çalıştı. Ağ edinildikten sonra açılış satırları, oturum sırasında da düzey atanmış çekirdek iletileri gönderiliyor. Aktarım çağrısını devreden çıkaran mutasyonda iki alıcı da beklenen başlangıç satırını alamadı.
