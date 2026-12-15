@@ -68,7 +68,7 @@ Plan hazırlığı ayrı bir bölge kullanıyor. İş tablosu plan ömründen ba
 
 Aynı yük kâhini masaüstü ve çekirdek canlı belleğini ayrı kaydediyor.
 
-Kısa yükte kullanıcı süreçleri başladıktan sonra çalışma seti olay türüne göre değişti. Süreçler kapandığında çerçeveler iade edildi. İlk uzun örneklerde masaüstü bölgesinde saatte 9–11 KB artış ölçüldü. Dört saatlik kaydın sonucu teslim bölümünde ölçüm komutuyla birlikte verilecek.
+Kısa yükte kullanıcı süreçleri başladıktan sonra çalışma seti olay türüne göre değişti. Süreçler kapandığında çerçeveler iade edildi. İlk dört saatlik örneklerde masaüstü bölgesinde C bootstrap ile 8.625,2 B/saat, self-host ile 10.464,9 B/saat artış ölçüldü.
 
 Masaüstü tahsis izi, Alt+Tab listesindeki yeni dizileri, dosya işlemlerinde
 birleştirilen yolları, tıklamayla başlayan sürüklemenin yolunu ve tekrar
@@ -78,8 +78,13 @@ serbest kalıyor. Bırakılan dosyanın yolu editörün kendi bölgesine kopyala
 Sabit bildirimlerin glifleri bir kez hazırlanıyor ve geçmiş halkası baştan
 ayrılıyor. İki derleyicide QMP sürükle-bırak, geçiş kâhinleri ve kısa yük
 geçti. Kasıtlı kalıcı tahsis mutasyonu 12,11 MB/saat ve 11,91 MB/saat
-eğimle iki kapıda da reddedildi. Son dört saatlik yük
-`build/dalga46/a4duz/*-tamam-uzun/` altında koşuyor.
+eğimle iki kapıda da reddedildi.
+
+Her derleyici 14.400 saniyeyi 510 örnekle tamamladı. Her iki ölçümde kabuk
+bölgesi 2 blokta kaldı. Çekirdek canlı yığın ve masaüstü bölgesi eğimleri
+0,0 B/saat ölçüldü. Ham sonuçlar
+`build/dalga46/a4duz/*-tamam-uzun/{olcum.csv,yuk.log}` altında.
+Ölçüm kapısı `make -f tests/drivers/Makefile.drivers dalga46-kabuk-dort-saat`.
 
 ## 5 — Kalıcı açılış günlüğü
 
@@ -179,7 +184,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerin
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerinde 20 dk 52 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/teslim2.*` altında.
 
-Bulgular ve yeniden üretim codex46_bulgular.md dosyasına eklendi. Ek havuzdan sonra tam takım doğrulaması tekrarlanacak.
+Bulgular ve yeniden üretim `codex46_bulgular.md` dosyasına eklendi.
 
 ## Ek 1 — Günlükler
 
@@ -192,3 +197,44 @@ UEFI menüsündeki 4, firmware'in ayırdığı 256 KiB'yi iki tamamlayıcı dese
 ## Ek 3 — Günlük düzeyi
 
 `ag_log_duzey=bilgi|uyari|hata` UDP akışının alt sınırını belirliyor. Kabuk `gunluk` komutunun kendi düzey süzgeci korunuyor. `127.0.0.1` alıcısı bilgi ve uyarı hücrelerini, hata eşiğinde uyarıların süzülmesini iki derleyicide ölçtü.
+
+Bellek denemesinin hata iletisi, iki derleyicide UDP alıcısındaki ve kabuk
+çıktısındaki tek hata satırı olarak birebir eşleşti. UDP düzey eşiğini
+yoksayan mutasyon, uyarı eşiğinde bilgi iletisi sızdırdı ve iki kâhin de
+çıkış 1 verdi. Ham kayıtlar `build/dalga46/ek3h.aAeaM9/` ve
+`build/dalga46/ek3mut/` altında.
+
+## Ertelenen iş
+
+QEMU içindeki SSH anahtar ve kimlik dosyalarıyla ilgili RAM dosya sistemi
+döngüsü filtre nedeniyle ertelendi. Oturum başında çalışma ağacı temizdi.
+Önceki `test-drivers` koşumunda `dalga44-e1000e` ve `dalga44-igb` kapıları
+konukta `tahliye: kopya tahsis edilemedi` paniğiyle kesilmişti. Bu sonuçlar
+`build/dalga46/son-suruculer.log` altında kayıtlı.
+
+## Eklerden sonraki teslim koşumu
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `f46b2d47`
+üzerinde 21 dk 30 sn sürdü ve çıkış 2 verdi. Ölçülen 263 kapının 262'si
+geçti. `calistir_arm_smp_asiri` koşusunda konuk `ARM KILIT ZAMAN HATA`
+bildirdi. Paylaşılan sayaç ve işlemcilerin yerel toplamı 13.738'de eşitti.
+Kapı 16.384 işin tamamlanmasını bekliyordu. Ham kayıtlar
+`build/dalga46/teslim-ek.*` altında.
+
+`make calistir_arm_smp_asiri` tek başına üç kez çalıştırıldı. Her koşuda
+20 KVM deneyi geçti ve komut çıkışı 0 oldu. İlk koşumun tanı dizinleri
+`build/dalga46/teslim-ek-tani/` altına taşındı. Tekil koşumların kayıtları
+`build/dalga46/teslim-ek-arm-tek-*.{log,rc}` altında.
+
+Spark'ta aynı tam takım `f46b2d47` üzerinde 21 dk 30 sn süren tekrarda
+çıkış 0 verdi. ARM SMP kapısı dahil ölçülen 263 kapının tamamı geçti.
+Disk denetimi yeni geçici dizin bulmadı. Ham kayıtlar
+`build/dalga46/teslim-ek-tekrar.*` altında.
+
+## PR kapsam denetimi
+
+`git diff --name-only origin/main` çıktısı, `origin/main` ucu `13ee7e04`
+iken `AGENTS.md` izinli dizinlerinin dışında 62 yol gösteriyor. PR
+karşılaştırmasına karşılık gelen
+`git diff --name-only origin/main...HEAD` çıktısında da izinli dizinler
+dışında 45 yol var. Bu nedenle mevcut dal PR kapsam kapısını geçemedi.
