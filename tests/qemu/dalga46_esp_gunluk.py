@@ -53,6 +53,11 @@ def dene(w,kip):
         ham=usb[0].read()
         fat=Fat(ham)
         if kip=='halka':
+            esp_rapor = icerik(fat, 'efi/kemgu/donanim.txt')
+            ev_rapor = icerik(Fat(usb[1].read()), 'donanim.txt')
+            assert esp_rapor == ev_rapor
+            for etiket in (b'BELLEK bolge sayfa', b'ACPI_TABLO ', b'PCI_AYGIT ', b'PCI_BAG '):
+                assert etiket in esp_rapor, etiket
             no=kayitlar(icerik(fat,'efi/kemgu/gunluk.txt'))
             assert no==list(range(max(1,sira-3),sira+1)),no
             fat.verify_info()

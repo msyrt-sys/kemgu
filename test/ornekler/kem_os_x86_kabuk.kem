@@ -6075,26 +6075,46 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     }
     eşleş acilis_gunluk_ekle(eski,kd_log_baytlari(),tarih) {
         hata(e)=>{ver hata(e);}
-        tamam(veri)=>{
-            değişken islem: FatYazIslem=FatYazIslem::Yaz(veri);
-            eğer var { islem=FatYazIslem::Degistir(veri); }
-            eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
-                değişken f: FatSektor=fat;
-                eşleş kd_fat_yaz_izinli(d,y,&değişken f,islem,doğru) {
-                    hata(e)=>{ver hata(e);}
-                    tamam(v)=>{
-                        değişken k: KabukBag=dizi_al(d.baglar,no);
-                        değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
-                        değişken r: sonuç<mantıksal,metin> = kd_durum_izinli(&değişken a,&değişken k,yanlış,doğru);
-                        eşleş r { hata(e)=>{} tamam(ok)=>{r=kd_gunluk_isaret(&değişken a,&değişken k,FAT_GUNLUK_TEMIZ);} }
-                        dizi_yaz(d.aygitlar,k.indeks,a);
-                        dizi_yaz(d.baglar,no,k);
-                        ver r;
-                    }
-                }
-            } }
-        }
+        tamam(veri)=>{ver kd_esp_yaz(d,y,veri,var);}
     }
+}
+// Yalnız açılış tanısı çağırır. Kullanıcı komutları kd_yazma_izni'nden geçer.
+işlev kd_esp_yaz(d: &değişken KabukDisk,y: KabukYol,veri: Dizi<dtam8>,var: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken islem: FatYazIslem=FatYazIslem::Yaz(veri);
+    eğer var { islem=FatYazIslem::Degistir(veri); }
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kd_fat_yaz_izinli(d,y,&değişken f,islem,doğru) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+                değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+                değişken r: sonuç<mantıksal,metin> = kd_durum_izinli(&değişken a,&değişken k,yanlış,doğru);
+                eşleş r { hata(e)=>{} tamam(ok)=>{r=kd_gunluk_isaret(&değişken a,&değişken k,FAT_GUNLUK_TEMIZ);} }
+                dizi_yaz(d.aygitlar,k.indeks,a);
+                dizi_yaz(d.baglar,y.indeks,k);
+                ver r;
+            }
+        }
+    } }
+}
+işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
+    değişken no: tam32=kd_tani_esp(d);
+    eğer no<0 { ver tamam(yanlış); }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/DONANIM.TXT"};
+    değişken var: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{ eğer ksv_hata(e)!=-2 { ver hata(e); } }
+        tamam(v)=>{var=doğru;}
+    }
+    eşleş kd_donanim_tam(d,x,indeks,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
+        eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eşleş kd_yol(d,"/ev/donanim.txt") { hata(e)=>{} tamam(ev)=>{
+                eşleş kd_kayit_yaz(d,ev,b) { hata(e)=>{} tamam(v)=>{kd_sync(d);} }
+            } }
+            ver kd_esp_yaz(d,y,b,var);
+        } }
+    } }
 }
 küresel değişken kd_onceki_panik: mantıksal=yanlış;
 işlev kd_panik_esp(d: &değişken KabukDisk) {
@@ -11507,6 +11527,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ks_ses_kesfet();
+    eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
     eşleş kd_esp_gunluk(d) { hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);} tamam(v)=>{} }
     kd_panik_esp(d);
     ke_kabuk_hazir(ke,d,&değişken p,satir);

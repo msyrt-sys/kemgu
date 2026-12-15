@@ -97,3 +97,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `49e7b20c` üzerin
 ## 6 — Panik dökümü
 
 Panik ekranında ileti, RSP, RBP, CR3, okunabilen yığın zinciri ve son 20 günlük satırı yer alıyor. AHCI ve doğrudan xHCI USB açılışında önceden ayrılmış bitişik `PANIK.TXT` sektörlerine kilit ve tahsis kullanmadan yazılıyor. USB aygıtı ayrılmışsa veya aktarım sürüyorsa disk yolu atlanıyor. İşaretli USB ve AHCI ile işaretsiz açılış, QMP piksel ve bağımsız FAT ölçümüyle iki derleyicide sınandı. Yeni açılıştaki bildirim görüldü ve bildirim işareti tüketilirken dökümün içeriği korundu. Arka planın kırmızı bileşeninde yapılan bir bitlik değişiklik her iki piksel kâhininde çıkış 1 üretti. Ham mutasyon `build/dalga46/b6mut/` altında.
+
+## 7 — ESP donanım raporu
+
+Aynı rapor `/ev/donanim.txt` ve işaretli ESP'deki `EFI/KEMGU/DONANIM.TXT` dosyalarına yazılıyor. PCI kimlikleri ve bağlanma nedenleri, ACPI tablo listesi ve bellek özeti iki derleyicide bayt bayt karşılaştırıldı. İşaretsiz ve yazma hatalı ESP için kabuk ve kapanış yolu doğrulandı. Rapor yazımını kaldıran mutasyon, iki derleyicide de konaktaki FAT karşılaştırmasında reddedildi.
