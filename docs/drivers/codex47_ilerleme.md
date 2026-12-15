@@ -321,3 +321,14 @@ self-host için %4,862 ile geçti. Kayıtlar
 `build/dalga47/16-eski-yedi.log` ve `16-eski-isaret.*` altında.
 ESP raporu, ACPI kapanışı ve seri günlük kapıları iki derleyicide
 tekrar geçti. Kayıtlar `16-rapor-guc.log` ve `16-log-kapi.log` altında.
+
+## Ek 1. Sistem Bilgisi
+
+Güç menüsündeki Sistem Bilgisi penceresi CPU, bellek, disk, ağ ve
+sürücü ayrıntılarının yanında çekirdek girişinden ilk kabuk hazır
+işaretine kadar geçen açılış süresini gösteriyor. HDA/e1000e olan
+ve bu iki aygıtın olmadığı QEMU şekillerinde süre seri zaman
+damgası ve PSF piksel kâhiniyle doğrulandı. Süreyi kaydetmeyen
+mutasyon iki derleyicide reddedildi. Kayıtlar
+`build/dalga47/ek1-dal.log` ve `build/dalga47/ek1-mut.log` altında.
+[QEMU ekranı](dalga47_ekranlar/ek1_sistem_bilgisi.png)

@@ -153,7 +153,9 @@ USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
 kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
 Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
 Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
-açabilirsiniz. Seri konsoldan aynı donanım bilgileri okunabilir.
+açabilirsiniz. Pencere, çekirdek girişinden kabuğun hazır işaretine
+kadar geçen son açılış süresini milisaniye olarak gösterir. Seri
+konsoldan donanım bilgileri okunabilir.
 
 <!-- dalga44-kapi: tests/drivers/uart/dalga44_donanim_qemu.py -->
 ```text

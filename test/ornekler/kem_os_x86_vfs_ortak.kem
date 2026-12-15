@@ -1597,7 +1597,14 @@ işlev ksv_masa_donanim(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     eşleş kd_donanim_tam(&değişken b.disk,&değişken b.x,b.klavye_indeksi,yanlış) {
         hata(e)=>{ver ksv_hata(e);}
         tamam(s)=>{
-            eşleş kd_satir_baytlari(s,n olarak tam32,"donanim raporu siniri") {
+            değişken sure: metin="Son açılış süresi yok";
+            güvensiz {
+                eğer ks_acilis_ms>0 { sure=kd_tamsayi("Son açılış süresi (çekirdek, ms)",ks_acilis_ms); }
+            }
+            değişken rapor: Dizi<metin> = [dizi_al(s,0),sure];
+            değişken i: tam32=1;
+            iken i<dizi_boyut(s) { dizi_ekle(rapor,dizi_al(s,i)); i=i+1; }
+            eşleş kd_satir_baytlari(rapor,n olarak tam32,"donanim raporu siniri") {
                 hata(e)=>{ver -28;}
                 tamam(y)=>{
                     değişken i: tam32=0;

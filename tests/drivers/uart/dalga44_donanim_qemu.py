@@ -68,7 +68,13 @@ def deney(w, elf, negatif):
         y = uygulama_hucre(c, 1120, 720, " Sistem Bilgisi   ", arka=0x326fb2, satirlar=2)[0]
         tikla(c, 1160, y + 8)
         uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=0x326fb2)
-        _, ekran = uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
+        uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
+        seri = c.ser.read_bytes()
+        cevrim_ms = int(re.search(rb"^ACILIS_CEVRIM_MS (\d+)$", seri, re.M)[1])
+        kabuk_cevrimi = int(re.search(rb"^ACILIS_TSC kabuk (\d+)$", seri, re.M)[1])
+        sure = c.sayi("ks_acilis_ms")
+        assert 0 < kabuk_cevrimi // cevrim_ms <= sure < 60_000
+        _, ekran = uygulama_hucre(c, 88, 116, f"Son açılış süresi (çekirdek, ms) {sure}")
         (w / "ornek.ppm").write_bytes(ekran.read_bytes())
         if not negatif:
             kapat(c, konum)

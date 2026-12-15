@@ -105,6 +105,7 @@ sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
 küresel değişken ks_masa_pid: tam64 = 0;
+küresel değişken ks_acilis_ms: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_onay: mantıksal = yanlış;
@@ -11887,6 +11888,12 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
     kd_panik_esp(d);
     kd_acilis_asama_esp(d,14);
+    güvensiz {
+        // Çekirdek girişi ile ilk kabuk işareti arasında geçen süreyi kaydet.
+        eğer ks_acilis_ms==0 ve kap_tsc_bas>0 ve kap_tsc_ms>0 {
+            ks_acilis_ms=(bm_tsc_oku()-kap_tsc_bas)/kap_tsc_ms;
+        }
+    }
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
     değişken masa_yuva: tam64=-1;
