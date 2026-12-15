@@ -1,0 +1,13 @@
+// [D-964] Negatif kesirli literal (`-0.5`) beklenen kesirli tipe uyarlanır (tamsayı dalının
+// aynası). C önce `y * -0.5`, `-0.5 * y`, `-0.5 + y` (y: kesirli32) için T001 veriyordu.
+// Negatif: tamsayı ile karışım T001 kalır.
+işlev main() -> tam32 {
+    değişken y: kesirli32 = 2.0;
+    değişken a: kesirli32 = -0.5 * y;
+    değişken b: kesirli32 = y * -0.25;
+    değişken c: kesirli32 = -0.25 + y;
+    değişken d: kesirli64 = -1.5;
+    değişken n: tam32 = 3;
+    değişken k: tam32 = n * -0.5;
+    ver 42;
+}
