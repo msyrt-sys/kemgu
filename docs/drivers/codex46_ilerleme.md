@@ -43,3 +43,7 @@ Mevcut TFTP/HTTP sunucusunu ve OVMF kâhinini kullandım. Doğrudan kablolu test
 MEBx kılavuzu, parola isteyen WS-Man güç betiği ve `amtterm` çağrısı eklendi. `dalga46-amt`, Digest isteğini ve güç durumlarını `127.0.0.1` üzerindeki sahte hizmetle, SOL çağrısını sahte çalıştırıcıyla doğrular. Yeniden başlatma değeri kapatma değeriyle değiştirildiğinde test beklenen 10 yerine 8 gördü ve çıkış 1 verdi. Fiziksel AMT'ye bağlantı açılmadı. Ham çıktı `build/dalga46/o8*.log`.
 
 Kapsam linter'ına Claude'un Dalga 46 görev commit'i sabit olarak eklendi. Kural görev dosyasının içeriğini `9be25280` ile karşılaştırıyor. `make -f tests/drivers/Makefile.drivers lint` geçti.
+
+## Ara tam takım Ö
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `19821c78` üzerinde 23 dk 56 sn sürdü. Çıkış 2 ve 264 çalıştırılmış kapı içinde bir hata görüldü. `calistir_kapi_yuzey`, HDA birim testini tam takımın okuduğu korpusta bulamadı. Test, mevcut ses uygulaması testlerinin dizinine taşındı. Kapsam kâhini ve iki derleyicili HDA birim testi tekrar geçti. Ham sonuçlar `build/dalga46/araO.*` altında.
