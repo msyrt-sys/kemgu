@@ -64,7 +64,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
          seri_var=True, gop_coz=None, firmware_yaninda_disk=False, rtc_baslangic=RTC,
-         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=()):
+         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=(), baslatma=None):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -173,6 +173,8 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         cmd.extend(['-drive',f'if=none,id=u2,format=raw,file={usb2.disk}',
                     '-device','usb-storage,bus=x.0,drive=u2'])
     with (w/'dalga12-qemu.log').open('w') as err:
+        if baslatma is not None:
+            baslatma()
         proc = subprocess.Popen(cmd,stdout=err,stderr=err)
         try:
             with qmp_baglan(path,proc,sure=15) as sock:

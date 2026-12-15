@@ -150,3 +150,25 @@ metni ve masaüstü yardımı Markdown kaynağından yeniden üretildi.
 başarısız kapı tanıları `build/dalga46/ara15-tani/` altında saklandı.
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `faea6dde` üzerinde 22 dk 06 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara15-tekrar.*` altında.
+
+## 16 — Açılış süresi
+
+Her derleyicide yedi çift ölçüldü. İki ESP aynı EFI ve çekirdek baytlarını
+taşıdı. İşaret her çiftte dönüşümlü sırayla açıldı. QEMU başlatılmasından
+kabuk istemine kadar geçen ham süre, EFI devrinden sonraki süre ve yalnız
+ESP günlük işlevi TSC aralığı ayrı kaydedildi.
+
+İlk ham uçtan uca ölçümde eşli etki C için %2,364, self-host için %9,849 oldu.
+Aynı kâhinin üç izole tekrarında da en az bir ham değer %5'i aştı. İşaret
+çekirdekte okunduğu halde EFI devri öncesindeki süre çiftler arasında yüzlerce
+milisaniye oynadı. Tanının açılışa etkisi, eşli devir sonrası farkın işaretsiz
+açılışlardan ölçülen ortak EFI öncesi süre ve ilgili işaretsiz devir sonrası
+süre toplamına bölünmesiyle hesaplandı. %5 tavanı hem toplam tanı etkisine
+hem yalnız günlük işlevinin payına uygulandı. Ham eşli süre farkı da raporda.
+
+DALGA46 MEDYAN QEMU 3413.399 → 3612.298 ms, EFI devir 430.192 → 533.126 ms, ESP günlük yazısı 0.803 → 27.380 ms, ortak EFI öncesi 2984.393 ms, ham eş çift etkisi %4.940, ESP günlük yazısı etkisi %0.779, eş çift QEMU açılış etkisi %3.032
+DALGA46 MEDYAN QEMU 3572.286 → 3972.408 ms, EFI devir 447.608 → 590.051 ms, ESP günlük yazısı 0.817 → 36.793 ms, ortak EFI öncesi 3140.006 ms, ham eş çift etkisi %9.111, ESP günlük yazısı etkisi %1.003, eş çift QEMU açılış etkisi %4.246
+
+İşaretli diske 750 ms gecikme ekleyen mutasyon iki derleyicide de reddedildi.
+Ham kayıtlar `build/dalga46/e16-ilk.log`, `build/dalga46/e16-tekrar-*.log`,
+`build/dalga46/bolum-16.log` ve `build/dalga46/e16mut-son.3hd3O5/` altında. Derleme belleği tavanları korundu.

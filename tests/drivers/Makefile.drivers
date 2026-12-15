@@ -2310,3 +2310,9 @@ _dalga46-arm-tani: calistir_kem_os_arm $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_arm_tani.sh
 
 test-drivers: dalga46-arm-tani
+
+.PHONY: dalga46-acilis-olcum _dalga46-acilis-olcum
+dalga46-acilis-olcum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-acilis-olcum
+_dalga46-acilis-olcum: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_acilis_olcum.sh

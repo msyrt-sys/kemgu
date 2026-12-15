@@ -1,0 +1,100 @@
+"""Eş imajlarda ESP tanısı açık ve kapalı açılışları sırayla ölç."""
+import argparse
+from pathlib import Path
+import re
+from statistics import median
+from time import monotonic_ns
+
+from bekle import bekle, seri_oku
+from dalga12_fat import Fat
+from dalga12_imaj import DATA, ESP, gpt
+from dalga12_kahin import Console, boot
+from surec_imaj import imajlar
+from uefi_imaj import hazirla_uefi
+
+
+def ornek(w, usb, nvme, sata):
+    bas = []
+    ilk = None
+    with boot(w, usb, nvme, sata, ag_aygitlari=('-nic', 'none'), baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):
+        def durum():
+            nonlocal ilk
+            ham = seri_oku(seri)
+            simdi = monotonic_ns()
+            if ilk is None and b'KEMGU EFI DEVIR' in ham:
+                ilk = simdi
+            return ham, simdi
+
+        ham, son = bekle('ölçülen kabuk istemi', durum, lambda x: b'KABUK_HAZIR\n' in x[0],
+                         sure=45, aralik=.002, surec=p)
+        assert len(bas)==1 and ilk is not None
+        assert ham.count(b'KABUK_HAZIR\n')==1
+        tsc = {ad: int(deger) for ad, deger in re.findall(rb'^ACILIS_TSC (d46_\w+) (\d+)$', ham, re.M)}
+        carpan = int(re.search(rb'^ACILIS_CEVRIM_MS (\d+)$', ham, re.M)[1])
+        disk = (tsc[b'd46_son'] - tsc[b'd46_once']) / carpan
+        assert disk > 0
+        satirlar = re.search(rb'KEMGU-OS kabuk v0\nDISK USB\n'
+                             rb'((?:ACILIS_TSC d46_\w+ \d+\n){2})KABUK_HAZIR\n$', ham)
+        assert satirlar, ham[-1500:]
+        c = Console(w, q, p, seri, acilis_cikti=satirlar[1])
+        c.shutdown()
+    return (son-bas[0])/1e6, (son-ilk)/1e6, disk
+
+
+def acilis_etkisi(kapali, acik):
+    # TANI.AC yalnız EFI devrinden sonra çekirdek tarafından okunur.
+    # İşaretsiz açılışlardan ortak OVMF süresi alarak önceki aşamanın
+    # konak zamanlama farkını, tanı kodunun süresiyle karıştırma.
+    firmware = median(toplam - devir for toplam, devir, _ in kapali)
+    assert firmware > 0
+    ham, tani, gunluk = [], [], []
+    for once, sonra in zip(kapali, acik, strict=True):
+        toplam, devir, disk = once
+        yeni_toplam, yeni_devir, yeni_disk = sonra
+        payda = firmware + devir
+        ham.append(100 * (yeni_toplam - toplam) / toplam)
+        tani.append(100 * (yeni_devir - devir) / payda)
+        gunluk.append(100 * (yeni_disk - disk) / payda)
+    return firmware, median(ham), median(tani), median(gunluk)
+
+
+def kos(w, cift):
+    usb, nvme, sata = imajlar(w, {})
+    efi = w / 'esp/EFI/BOOT/BOOTX64.EFI'
+    elf = w / 'k.elf'
+    esp = {}
+    for tani in (False, True):
+        esp[tani] = w / f'esp-{int(tani)}.img'
+        # Üretici, iki imajdan da aynı EFI ve ELF baytlarını geri okur.
+        hazirla_uefi(esp[tani], efi, elf, tani=tani)
+    degerler = {False: [], True: []}
+    for i in range(cift):
+        for tani in (bool(i%2), not bool(i%2)):
+            bolum, _ = gpt(w/'olcum.img', [(esp[tani], 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
+            deger = ornek(w, bolum, nvme, sata)
+            fat = Fat(bolum.read())
+            assert ('GUNLUK.TXT' in fat.get('/EFI/KEMGU'))==tani
+            degerler[tani].append(deger)
+            print(f'DALGA46 {i+1} tani={int(tani)} QEMU={deger[0]:.3f} ms '
+                  f'devir={deger[1]:.3f} ms ESP günlük={deger[2]:.3f} ms', flush=True)
+    once, sonra = [tuple(map(median, zip(*degerler[tani]))) for tani in (False, True)]
+    firmware, ham_etki, etki, disk_etkisi = acilis_etkisi(degerler[False], degerler[True])
+    print(f'DALGA46 MEDYAN QEMU {once[0]:.3f} → {sonra[0]:.3f} ms, '
+          f'EFI devir {once[1]:.3f} → {sonra[1]:.3f} ms, '
+          f'ESP günlük yazısı {once[2]:.3f} → {sonra[2]:.3f} ms, '
+          f'ortak EFI öncesi {firmware:.3f} ms, ham eş çift etkisi %{ham_etki:.3f}, '
+          f'ESP günlük yazısı etkisi %{disk_etkisi:.3f}, '
+          f'eş çift QEMU açılış etkisi %{etki:.3f}', flush=True)
+    assert etki <= 5.0 and disk_etkisi <= 5.0, (
+        f'ESP tanısı açılışı %{etki:.3f}, günlük yazısı %{disk_etkisi:.3f} uzattı'
+    )
+
+
+if __name__=='__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('dizin', type=Path)
+    p.add_argument('--cift', type=int, default=7)
+    a = p.parse_args()
+    if a.cift < 3:
+        p.error('en az üç ölçüm çifti gerekli')
+    kos(a.dizin.resolve(), a.cift)
