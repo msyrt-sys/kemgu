@@ -5837,6 +5837,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
                 1=>{ver "başlatılamadı HDA MMIO BAR eslenmedi";}
                 2=>{ver "başlatılamadı HDA DMA sayfasi yok";}
                 3=>{ver "başlatılamadı HDA codec cikis yolu yok";}
+                4=>{ver "başlatılamadı HDA init zaman asimi";}
                 _=>{ver "başlatılamadı HDA halkaları kurulamadı";}
             }
         }
@@ -7574,7 +7575,7 @@ işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin,sikistir: mantıksal) -
     } }
 }
 
-yapı HdaHalkalar { bar: tam64; dma: tam64; corb: tam32; rirb: tam32; }
+yapı HdaHalkalar { bar: tam64; dma: tam64; corb: tam32; rirb: tam32; bitis: tam64; }
 yapı HdaCodec { adres: tam32; kimlik: tam64; grup: tam32; ilk: tam32; agac: Dizi<HdaDugum>; yol: HdaYol; }
 
 işlev hda_reset(bar: tam64) -> mantıksal {
@@ -7612,11 +7613,13 @@ işlev hda_halkalari_kur(bar: tam64, dma: tam64) -> mantıksal {
 }
 
 işlev hda_komut(h: &değişken HdaHalkalar, adres: tam32, no: tam32, fiil: tam32, veri: tam32) -> tam64 {
+    eğer h.bitis!=0 ve kem_tik_oku()>=h.bitis { ver -1; }
     h.corb=(h.corb+1)&255;
     kem_mmio_yaz32(h.dma+4*(h.corb olarak tam64),hda_emir(adres,no,fiil,veri));
     kem_dma_bariyeri();
     kem_mmio_yaz16(h.bar+72,h.corb);
     değişken son: tam64=kem_tik_oku()+5;
+    eğer h.bitis!=0 ve h.bitis<son { son=h.bitis; }
     iken (kem_mmio_oku16(h.bar+88)&255)==h.rirb {
         eğer kem_tik_oku()>=son { ver -1; }
         kem_bekle_us(10);
@@ -7703,7 +7706,7 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
 işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıksal) -> seçimlik<HdaCodec> {
     değişken varolan: tam32=kem_mmio_oku16(h.bar+14)&32767;
     değişken adres: tam32=0;
-    iken adres<15 {
+    iken adres<15 ve (h.bitis==0 veya kem_tik_oku()<h.bitis) {
         eğer (varolan&(1<<adres))!=0 {
             değişken kimlik: tam64=hda_komut(h,adres,0,3840,0);
             eğer kimlik>0 ve kimlik!=4294967295 {
@@ -7715,7 +7718,7 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıks
                 değişken aralik: tam64=hda_komut(h,adres,0,3840,4);
                 değişken grup: tam32=((aralik>>16)&255) olarak tam32;
                 değişken son: tam32=grup+((aralik&255) olarak tam32);
-                iken aralik>=0 ve grup<son ve grup<128 {
+                iken aralik>=0 ve grup<son ve grup<128 ve (h.bitis==0 veya kem_tik_oku()<h.bitis) {
                     değişken tur: tam64=hda_komut(h,adres,grup,3840,5);
                     eğer tur>=0 ve (tur&255)==1 {
                         eşleş hda_agac_oku(h,adres,grup,kimlik,giris,tani) { hiç=>{} değer(c)=>{ver değer(c);} }
@@ -7764,18 +7767,24 @@ işlev hda_codec_oku(bar: tam64,
     pencere: tekkez<tam64>,tani: mantıksal
 ) -> sonuç<HdaCodec,metin> {
     değişken dma: tam64=kullan(pencere);
-    değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA halka baslatilamadi");
-    eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
-        eşleş hda_codec_ara(&değişken h,yanlış,tani) {
-            hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
-            değer(c)=>{sonuc=tamam(c);}
+    // Sıfırlama ve bütün codec keşfi için ortak süre. Her komut kalan süreyi kullanır.
+    değişken bitis: tam64=kem_tik_oku()+100;
+    değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA init zaman asimi");
+    eğer hda_reset(bar) {
+        sonuc=hata("HDA halka baslatilamadi");
+        eğer hda_halkalari_kur(bar,dma) {
+            değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:bitis};
+            eşleş hda_codec_ara(&değişken h,yanlış,tani) {
+                hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
+                değer(c)=>{sonuc=tamam(c);}
+            }
         }
     }
     kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
     kem_dma_bariyeri();
     eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 { ver hata("HDA DMA durdurulamadi"); }
     uefi_surec_iade(dma,1);
+    eğer kem_tik_oku()>=bitis { ver hata("HDA init zaman asimi"); }
     ver sonuc;
 }
 
@@ -7798,6 +7807,10 @@ işlev ks_ses_kesfet() {
                     eğer bm_esit(e,"HDA MMIO BAR eslenmedi") { ses_hda_hata=1; }
                     değilse eğer bm_esit(e,"HDA DMA sayfasi yok") { ses_hda_hata=2; }
                     değilse eğer bm_esit(e,"HDA codec cikis yolu yok") { ses_hda_hata=3; }
+                    değilse eğer bm_esit(e,"HDA init zaman asimi") {
+                        ses_hda_hata=4;
+                        kgun_ilet("SURUCU ZAMAN ASIMI HDA",2);
+                    }
                 }
             }
             tamam(c)=>{ güvensiz { ks_ses_var=doğru; ses_hda_pci=bdf+1; } }
@@ -7812,6 +7825,7 @@ işlev ks_ses_kesfet() {
     } }
 }
 işlev hda_rapor(satirlar: Dizi<metin>) {
+    güvensiz { eğer ses_hda_hata==4 { dizi_ekle(satirlar,"HDA init zaman asimi"); ver; } }
     eşleş pci_uygun_aygit(PCI_HDA) {
         hata(e)=>{dizi_ekle(satirlar,"HDA aygit bulunamadi");}
         tamam(bdf)=>{
@@ -8005,7 +8019,7 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
     değişken sonuc: sonuç<mantıksal,metin> = hata("HDA halka baslatilamadi");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:0};
         değişken gcap: tam32=kem_mmio_oku16(bar);
         değişken no: tam32=(gcap>>8)&15;
         sonuc=hata("HDA PCM cikisi yok");
@@ -8119,7 +8133,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
     değişken r: sonuç<mantıksal,metin> = hata("HDA kayıt halkası kurulamadı");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:0};
         r=hata("HDA giriş yolu yok");
         eğer ((kem_mmio_oku16(bar)>>8)&15)>0 {
             eşleş hda_codec_ara(&değişken h,doğru,yanlış) { hiç=>{} değer(c)=>{
@@ -8445,7 +8459,7 @@ işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik
     değişken sd: tam64=0;
     kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:0};
         değişken gcap: tam32=kem_mmio_oku16(bar);
         değişken no: tam32=(gcap>>8)&15;
         eğer ((gcap>>12)&15)>0 {

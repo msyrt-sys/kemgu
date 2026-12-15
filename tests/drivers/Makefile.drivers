@@ -1873,7 +1873,10 @@ dalga44-intel-onkosul:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@
 endif
 
-dalga44-e1000e dalga44-igb: dalga44-intel-onkosul
+dalga44-e1000e: dalga44-intel-onkosul
+dalga44-igb: dalga44-intel-onkosul
+
+dalga44-e1000e dalga44-igb:
 	@bash tests/drivers/ag/dalga44_intel.sh $(patsubst dalga44-%,%,$@)
 
 .PHONY: dalga44-ag-bag _dalga44-ag-bag

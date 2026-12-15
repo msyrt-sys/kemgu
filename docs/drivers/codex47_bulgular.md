@@ -9,3 +9,12 @@ Spark'ta iki host CPU'ya sabitlenmiş sekiz KVM vCPU ile üç yük dizisinde
 Bu ölçüm yük altında ilerleme hızının değiştiğini gösteriyor. Eski hatanın
 kökü, hata bu koşullarda yeniden görülmediği için açık. Konuk ve host
 zaman sınırları aynı kaldı.
+
+## C47-002 — Erken ESP kaydı ve genel init bekçisi
+
+Çekirdek, ESP aygıtının başlatılması ve bağlanması tamamlanınca diske
+yazabiliyor. Öncesindeki bir takılmada GOP ve seri konsol eldeki tanı
+yolları. HDA'nın bekleme döngüleri güvenli biçimde sonlandırılabiliyor.
+Senkron başlangıç çağrılarını herhangi bir talimatta kesip devam etmek,
+devam eden DMA'yı ve kısmi sürücü durumunu geri alma sözleşmesi gerektiriyor.
+Bu dalgada genel bekçi ve disk bağlanmadan önce ESP'ye yazım eksik.

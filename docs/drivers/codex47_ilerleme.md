@@ -61,3 +61,17 @@ mutasyonda rapor okuyucusu `HDA/AC97` gösterdi. GOP'taki etiketin
 pikselleri iki derleyicide PSF fontundan üretilen beklentiyle eşleşti.
 Kayıtlar `build/dalga47/04-qemu.log`, `build/dalga47/04-gunluk-birim.log`
 ve `build/dalga47/04-mut-tekrar.log` altında.
+
+## 5. HDA init bekçisi
+
+HDA sıfırlama ve codec keşfi ortak tik bütçesi kullanır. Yanıt bekleyen
+komut kalan bütçeyle sınırlanır. Süre aşımında halkaların durduğu
+doğrulanır, DMA sayfası iade edilir ve açılış sürer. Sıfırlama onayı
+gelmeyen QEMU benzetiminde iki derleyici de zaman aşımını hem ESP
+günlüğüne hem donanım raporuna yazdı ve kabuğa ulaştı.
+`build/dalga47/05-yanitsiz.log` iki sonucu içerir.
+Genel init bekçisi açığı C47-002'de kayıtlıdır.
+
+Kapsam denetimine değişmemiş Dalga 47 görev dosyasının başlangıç
+commit'i eklendi. Intel testlerinin ortak önkoşulu korunarak hedefleri
+envanterin tanıdığı biçime döndürüldü.

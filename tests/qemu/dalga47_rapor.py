@@ -31,6 +31,8 @@ def dene(kok, kip):
     imaj = w / "rapor.img"
     esp, _ = gpt(imaj, [(ilk, 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
     ag = ("-netdev", "user,id=nic,restrict=on", "-device", "e1000e,netdev=nic")
+    if kip == "hda-yanitsiz":
+        ag += ("-audiodev", "none,id=ses", "-device", "intel-hda", "-device", "hda-output,audiodev=ses")
     with boot(w, esp, nvme, sata, ag_aygitlari=ag, smp=2) as (q, p, seri):
         if kip != "kara":
             wait_for(p, lambda: seri.exists() and b"KEMGU ACILIS MENUSU" in seri.read_bytes(), seconds=35)
@@ -71,6 +73,10 @@ def dene(kok, kip):
     dizin = w / "bagli" / "EFI" / "KEMGU"
     dizin.mkdir(parents=True)
     fat = Fat(esp.read())
+    if kip == "hda-yanitsiz":
+        gunluk = icerik(fat, "efi/kemgu/gunluk.txt")
+        assert b"SURUCU ZAMAN ASIMI HDA\n" in gunluk
+        assert "başlatılamadı HDA init zaman asimi" in ozet
     for ad in ("gunluk.txt", "panik.txt", "donanim.txt", "ayar.txt"):
         (dizin / ad.upper()).write_bytes(icerik(fat, "efi/kemgu/" + ad))
     assert rapor(w / "bagli") == ozet
