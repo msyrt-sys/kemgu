@@ -29,3 +29,7 @@ PCI seri işlevi G/Ç BAR ve karalama yazmacı ile doğrulanıyor. Bağlanınca 
 ## Ö5 — HDA codec ve analog çıkışlar
 
 Açılış halkasına codec satıcı/aygıt kimliği ve widget, pin, DAC sayıları yazılıyor. Realtek analog çıkış seçimi takılı kulaklığı, sonra hoparlörü, sonra diğer kullanılabilir analog çıkışları deniyor. Bağlantısız pinler eleniyor. QEMU `hda-output`, `hda-duplex`, codec'siz ve denetleyicisiz hücreler iki derleyicide geçti. Birim testinde bağlı kulaklığın önceliği düşürülünce iki derleyici de çıkış 1 verdi. Yerel Realtek aygıtı kullanılmadı. Ham çıktı `build/dalga46/o5-tekrar.log`.
+
+## Ö6 — M900 USB imajı
+
+`make -f tests/drivers/Makefile.drivers m900-tiny.img` standart KEMGU USB imajından ESP, sistem ve `KEMGU_TANI` bölümlerini içeren `build/m900-tiny.img` üretir. İki derleyicinin imajında üç `fsck.fat -n` denetimi ve QEMU USB açılışı geçti. Kaynak GPT başlığının CRC bitini değiştirince üretim herhangi bir hedef yayımlamadan reddedildi. Ham çıktılar `build/dalga46/o6-*.log`.

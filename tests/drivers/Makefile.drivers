@@ -2222,3 +2222,9 @@ _dalga46-hda: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ses/hda_analog_test.kem
 
 test-drivers: dalga46-hda
+
+.PHONY: m900-tiny.img _m900-tiny.img
+m900-tiny.img:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _m900-tiny.img
+_m900-tiny.img: kem_os_usb.img
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/m900_usb_imaj.py build/kem_os_usb.img build/m900-tiny.img
