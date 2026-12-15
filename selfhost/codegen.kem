@@ -14071,6 +14071,15 @@ işlev erisim_yapi_adi(p: &değişken Ayr, n: tam32) -> metin {
             eğer ftn >= 0 { ver uyg_tip_adi(p, ftn); }
         }
     }
+    // [D-974] açık deref alıcısı `(*p).alan` (p: *K / &K): K. Önce "" dönüyordu → ham işaretçi üzerinden
+    // gizli alan erişimi (T045) ve bilinmeyen alan (T009) SESSİZDİ (C veriyor; `(*p).gecis.adet`).
+    eğer metin_esit(na, "TEKLI") ve metin_esit(dizi_al(p.a_deg, n), "deref*") {
+        değişken dtn: tam32 = ifade_tn(p, n);
+        eğer dtn >= 0 {
+            değişken da: metin = uyg_tip_adi(p, dtn);
+            eğer yapi_var_mi(p, da) { ver da; }
+        }
+    }
     // [D-883] üst düzey işlev çağrısı alıcısı `f().m()`: işlevin dönüş tipi.
     eğer metin_esit(na, "CAGRI") {
         değişken ctn: tam32 = ifade_tip_dugumu(p, n);

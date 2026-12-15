@@ -1,0 +1,13 @@
+// [D-974] Açık deref alıcısı `(*p).alan` (p: *K): alıcının yapısı K. Önce self deref düğümünde yapı adını
+// bulamıyordu → `(*p).ic.yok` bilinmeyen alanı (T009) SESSİZDİ (C veriyor). POZİTİF: bilinen alan zinciri temiz.
+yapı Ic { adet: tam32; }
+yapı Dis { ic: Ic; n: tam32; }
+işlev f(b: tam64) -> tam32 { güvensiz {
+    değişken p: *Dis = b olarak *Dis;
+    ver (*p).ic.adet + (*p).ic.yok;
+} }
+işlev g(b: tam64) -> tam32 { güvensiz {
+    değişken p: *Dis = b olarak *Dis;
+    ver (*p).ic.adet + (*p).n;
+} }
+işlev main() -> tam32 { ver 42; }
