@@ -18,7 +18,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -5570,8 +5570,33 @@ işlev kd_islemci(no:tam64) -> metin {
     iken i<=4 { satir=kd_tamsayi(satir,kzs_olcu(no,i)); i=i+1; }
     ver satir;
 }
+küresel değişken kd_pci_uart_secili: tam32=0;
+işlev kd_pci_uart_kur() {
+    güvensiz {
+        değişken i: tam64=0;
+        iken i<pci_bar_sayi {
+            değişken p: tam64=pci_bar_tablo+i*40; i=i+1;
+            eğer kem_mmio_oku64(p+8)==0 ve (kem_mmio_oku64(p+16)&1)!=0 ve kem_mmio_oku64(p+32)>=8 {
+                değişken bdf: tam32=kem_mmio_oku64(p) olarak tam32;
+                değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&0xffffff;
+                değişken port: tam64=kem_mmio_oku64(p+24);
+                eğer port>=256 ve port<=65528 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
+                    değişken eski: tam32=kem_pci_oku16(bdf,4);
+                    kem_pci_yaz16(bdf,4,eski|1);
+                    eğer kem_uart_pci_kur(port olarak tam32) { kd_pci_uart_secili=bdf+1; ver; }
+                    kem_pci_yaz16(bdf,4,eski);
+                }
+            }
+        }
+    }
+}
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
     güvensiz {
+        eğer model==PCI_UART {
+            eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
+            eğer kd_pci_uart_secili!=0 { ver "başka PCI seri port seçildi"; }
+            ver "PCI seri G/Ç BAR veya 16550 karalama yazmacı yok";
+        }
         eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }
             eğer bdf+1==ag_pci_aday {
@@ -5612,7 +5637,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
     eğer (sinif>>8)==0x0104 { ver "RAID kipinde; AHCI sürücüsü bağlanmadı"; }
     eşleş kim {
         0xa13a8086 => { ver "Intel MEI ana makine sürücüsü yok"; }
-        0xa13d8086 => { ver "Intel KT seri denetleyicisi eşlenmedi"; }
+        0xa13d8086 => { ver "Intel KT seri sınıfı 16550 ile uyumsuz"; }
         0x19128086 => { ver "yerel grafik sürücüsü yok, görüntü UEFI GOP üzerinden"; }
         _ => { ver "sürücü yok"; }
     }
@@ -11684,6 +11709,7 @@ işlev main() -> tam32 {
             acilis_goster(0,0);
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0"); kgun_son_duzey(1);
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
+   kd_pci_uart_kur();
    kap_damga("bellek");
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    guc_sci_kur(b);

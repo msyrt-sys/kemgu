@@ -1,6 +1,6 @@
 // Donanım raporu PCI sınıfını ve ağ aygıtının sürücü eşlemesini kullanır.
 kullan drivers::ag::arayuz::{ ag_model_adi };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 
 // SMBIOS Type 1 ürün alanı makine tipinin ardından model uzantısını taşıyabilir.
 genel işlev pci_m900_tiny(uretici: metin, urun: metin) -> mantıksal {
@@ -42,5 +42,6 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     eğer model==PCI_AHCI { ver "AHCI ahci"; }
     eğer model==PCI_HDA { ver "HDA hda"; }
     eğer model==PCI_AC97 { ver "AC97 ac97"; }
+    eğer model==PCI_UART { ver "PCI seri 16550"; }
     ver "";
 }

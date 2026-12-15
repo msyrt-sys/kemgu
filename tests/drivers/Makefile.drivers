@@ -2206,3 +2206,11 @@ _dalga46-i219: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/i219_test.kem
 
 test-drivers: dalga46-i219
+
+.PHONY: dalga46-sol _dalga46-sol
+dalga46-sol:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-sol
+_dalga46-sol: $(X86_KAHIN_ON)
+	@PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_sol bash test/bm_x86_surec_harness.sh
+
+test-drivers: dalga46-sol

@@ -4,6 +4,7 @@ genel sabit PCI_NVME: tam32 = 21;
 genel sabit PCI_AHCI: tam32 = 22;
 genel sabit PCI_HDA: tam32 = 23;
 genel sabit PCI_AC97: tam32 = 24;
+genel sabit PCI_UART: tam32 = 25;
 
 genel işlev pci_ag_model(kim: tam64) -> tam32 {
     eşleş kim {
@@ -38,6 +39,8 @@ genel işlev pci_surucu(kim: tam64,sinif: tam64) -> tam32 {
         0x010601 => { ver PCI_AHCI; }
         0x040300 => { ver PCI_HDA; }
         0x040100 => { eğer kim==0x24158086 { ver PCI_AC97; } }
+        0x070002 => { ver PCI_UART; }
+        0x070000 => { eğer kim==0xa13d8086 { ver PCI_UART; } }
         _ => {}
     }
     ver 0;

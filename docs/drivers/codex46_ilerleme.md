@@ -21,3 +21,7 @@ Rapor, SMBIOS üreticisi `LENOVO` ve makine tipi `10FL` olan sistemi M900 Tiny o
 `8086:156f` için SWFLAG, FWSM ve MDIC yolunu ayırdım. ME yönetiminde H2ME ile ULP çıkışı isteniyor. Yerel yolda LANPHYPC ve MDIC kullanılıyor. FWSM izin verirse MAC ile PHY birlikte sıfırlanıyor. Kayıt değerleri çekirdeğin günlük halkasına giriyor. Aygıt başlatılamazsa DMA kapatılıyor ve kabuk ilerliyor.
 
 `dalga46-i219` bit alanı ve hata testleri ile `dalga44-e1000e` pozitif/aygıtsız QEMU koşulları iki derleyicide geçti. Sıfırlama izni yerine ME geçerlilik biti kullanılırsa iki birim ikilisi de çıkış 5 verdi. I219 kayıtlarının dayanağı yereldeki `e1000e.ko` yazmaç erişimleri. QEMU, PCH'nin zamanlamasını doğrulamıyor. Ham çıktı `build/dalga46/o3.log`.
+
+## Ö4 — PCI 16550 konsolu
+
+PCI seri işlevi G/Ç BAR ve karalama yazmacı ile doğrulanıyor. Bağlanınca çekirdek halka kaydını yeni porta aktarıyor. Sonraki çıktı iki porta, kabuk girişi hazır olan porta gidiyor. QEMU `pci-serial` ile COM1'siz, çift portlu ve uyumsuz programlama arayüzlü konuklar iki derleyicide geçti. PCI UART başlatma çağrısı kaldırılınca iki imaj da SOL istemini vermedi ve kâhin çıkış 1 ile sonlandı. Kanıt `build/dalga46/o4-{c,kisa}.log` ve `o4mut-*.log`.
