@@ -204,3 +204,8 @@ verisi iki konukta da reddedildi. `build/dalga47/13-kisa-tekrar.log` ve
 `build/dalga47/13-mut-tekrar-*/sonuc.log` kısa sonuçları içerir.
 Altı saatlik ölçüm `make -f tests/drivers/Makefile.drivers dalga47-dayanik`
 ile başlatılıyor.
+
+`dalga44-guc` eski kapanış ekranı beklentisini onay piksellerine
+uyarladı. Tuş öncesi QMP durumu `running`, tuş sonrası S5, ACPI SCI
+sayacı, temiz FAT ve geri yüklenen oturum iki derleyicide ölçüldü.
+`build/dalga47/10-eski-sci.log` sonucu içerir.
