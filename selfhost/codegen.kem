@@ -4999,6 +4999,65 @@ işlev int_ll_mi(t: metin) -> mantıksal {
     ver metin_esit(t, "i1") veya metin_esit(t, "i8") veya metin_esit(t, "i16")
         veya metin_esit(t, "i32") veya metin_esit(t, "i64");
 }
+// [D-961] `float` bağlamındaki kesirli değer: LLVM float sabitinin FLOAT'ta TAM temsil
+// edilmesini ister (`store float 0.1` → "floating point constant invalid for type"). Literal
+// `double` doğar ve metni float konumuna olduğu gibi giriyordu → `kesirli32 = 0.85` içeren her
+// program (drone_kontrol.kem) LINK-RED. Immediate: float'a yuvarlanmış değerin kısa gidiş-dönüş
+// ondalığı (C D-961 aynası; float'a zaten bu değer yüklenir). `double` register: fptrunc.
+işlev kes_float_sabit(op: metin) -> metin {
+    eğer metin_kesirli_gecerli(op) == yanlış { ver op; }
+    ver kesirli_lit(kesirli_metin(kes_float_yuvarla(metin_kesirli(op))));
+}
+// IEEE float'a en yakına yuvarlama (eşitlikte çift), sonuç double olarak. `kesirli64 olarak
+// kesirli32` dilde yasak (E004) → aritmetikle: 2'nin kuvvetleriyle ölçekleme double'da TAM.
+// Float aralığı dışı (|v| >= 2^128) değer olduğu gibi döner (LLVM yine reddeder — gürültülü).
+işlev kes_float_yuvarla(v: kesirli64) -> kesirli64 {
+    eğer v == 0.0 { ver v; }
+    değişken neg: mantıksal = v < 0.0;
+    değişken a: kesirli64 = v;
+    eğer neg { a = 0.0 - v; }
+    değişken e: tam32 = 0;
+    iken a >= 2.0 { a = a / 2.0; e = e + 1; }
+    iken a < 1.0 { a = a * 2.0; e = e - 1; }
+    eğer e > 127 { ver v; }
+    // a ∈ [1,2): float 23 kesir biti tutar; normal-altı (e < -126) bölgede daha az.
+    değişken k: tam32 = 23;
+    eğer e < 0 - 126 { k = 23 - ((0 - 126) - e); }
+    eğer k < 0 - 1 { eğer neg { ver 0.0 - 0.0; } ver 0.0; }
+    değişken m: kesirli64 = a;
+    değişken i: tam32 = 0;
+    eğer k >= 0 { iken i < k { m = m * 2.0; i = i + 1; } }
+    değilse { m = m / 2.0; }
+    değişken r: tam64 = m olarak tam64;
+    değişken kalan: kesirli64 = m - (r olarak kesirli64);
+    eğer kalan > 0.5 { r = r + 1; }
+    değilse { eğer kalan == 0.5 { eğer (r % 2) == 1 { r = r + 1; } } }
+    değişken sonuc: kesirli64 = r olarak kesirli64;
+    i = 0;
+    eğer k >= 0 { iken i < k { sonuc = sonuc / 2.0; i = i + 1; } }
+    değilse { sonuc = sonuc * 2.0; }
+    i = 0;
+    eğer e >= 0 { iken i < e { sonuc = sonuc * 2.0; i = i + 1; } }
+    değilse { iken i < 0 - e { sonuc = sonuc / 2.0; i = i + 1; } }
+    eğer neg { ver 0.0 - sonuc; }
+    ver sonuc;
+}
+işlev kes_uydur(p: &değişken Ayr, op: metin, kaynak: metin, hedef: metin) -> metin {
+    eğer metin_esit(hedef, "float") == yanlış { ver op; }
+    eğer metin_uzunluk(op) == 0 { ver op; }
+    değişken b0: tam32 = bayt(op, 0);
+    eğer b0 == 64 { ver op; }                 // '@' küresel
+    eğer b0 == 37 {                           // '%' register
+        eğer metin_esit(kaynak, "double") {
+            değişken r: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(r); yaz_str(" = fptrunc double "); yaz_str(op);
+            yaz_str(" to float"); yb(10);
+            ver r;
+        }
+        ver op;
+    }
+    ver kes_float_sabit(op);
+}
 // D-310: `op` (tipi p.son_tip) değerini `hedef` tamsayı tipine uydur — YALNIZ iki
 // taraf da tamsayı ve genişlik farklıysa (trunc/sext). ret_uydur'un hedef-parametreli
 // biçimi: store bağlamları (annotasyonlu `değişken`, `ATAMA`) için. Gerekçe:
@@ -5007,6 +5066,11 @@ işlev int_ll_mi(t: metin) -> mantıksal {
 // patlıyordu. p.son_tip hedefe güncellenir (çağıran zincirleme kullanır).
 // D-337: `isz`=1 → genişletme zext (kaynak işaretsiz; C int_donustur_im aynası).
 işlev int_uydur(p: &değişken Ayr, op: metin, hedef: metin, isz: tam32) -> metin {
+    eğer metin_esit(hedef, "float") {   // [D-961]
+        değişken fo: metin = kes_uydur(p, op, p.son_tip, hedef);
+        p.son_tip = hedef;
+        ver fo;
+    }
     eğer metin_esit(p.son_tip, hedef) { ver op; }
     // IMMEDIATE (register değil) → DOKUNMA. Self-host TAM literalini daima "i32"
     // sayıp ham rakam dizisi döndürür; `sext i32 4294967296 to i64` literali
@@ -5031,6 +5095,11 @@ işlev int_uydur(p: &değişken Ayr, op: metin, hedef: metin, isz: tam32) -> met
 // birleştir'de beklenen ile yapar; self-host ret'te yapar → exit-kod eşdeğer
 // (trunc(a+b) == trunc(a)+trunc(b)). cur_ret struct/ptr/float ise NO-OP.
 işlev ret_uydur(p: &değişken Ayr, op: metin, isz: tam32) -> metin {
+    eğer metin_esit(p.cur_ret, "float") {   // [D-961]
+        değişken fo: metin = kes_uydur(p, op, p.son_tip, p.cur_ret);
+        p.son_tip = p.cur_ret;
+        ver fo;
+    }
     eğer metin_esit(p.son_tip, p.cur_ret) { ver op; }
     eğer int_ll_mi(p.son_tip) == yanlış veya int_ll_mi(p.cur_ret) == yanlış { ver op; }
     değişken islem: metin = "sext";
@@ -7896,6 +7965,13 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                     av = i64_genislet(p, av, at);
                     at = "i64";
                 }
+                // [D-961] `kesirli32` parametreye `double` literal (`olcek(0.5)`): önce `call @f(double 0.5)`
+                // yayılıyordu — `define` float bekler, LLVM SESSİZCE kabul eder (D-295), değer bozulur
+                // (ölçüldü: C 125 / self 175). Float parametreye uyarlanır.
+                eğer metin_esit(pt, "float") ve kesirli_ll_mi(at) ve metin_esit(at, "float") == yanlış {
+                    av = kes_uydur(p, av, at, "float");
+                    at = "float";
+                }
             }
             // [D-459] YERLEŞİKLER de genişletilmeli. D-393 bu genişletmeyi
             // YALNIZ kullanıcı işlevleri için eklemişti; yerleşikler dışarıda
@@ -8062,6 +8138,16 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         eğer lsag ve (lsol == yanlış) ve int_ll_mi(st) ve int_ll_mi(gt) { gt2 = st; }
         eğer lsol ve (lsag == yanlış) ve int_ll_mi(st) ve int_ll_mi(gt) { st2 = gt; }
         değişken optip: metin = tip_birlestir(st2, gt2);
+        // [D-961] Kesirli karışım (`0.5 * x`, x: kesirli32) yalnız bağlamsız literal/sabitten doğar
+        // (denetleyici kesirli32/64 değişkeni karıştırmayı reddeder) → işlem `float`, iki operand
+        // float'a uyarlanır. Önce `tip_birlestir(double, float)` = double → `fmul double %a, %x(float)`.
+        eğer kesirli_ll_mi(st) ve kesirli_ll_mi(gt) {
+            eğer metin_esit(st, "float") veya metin_esit(gt, "float") {
+                optip = "float";
+                sol = kes_uydur(p, sol, st, optip);
+                sag = kes_uydur(p, sag, gt, optip);
+            }
+        }
         // D-337: operandlardan biri işaretsizse (dtamN) TÜM işlem işaretsiz
         // semantikle yapılır (C llvm.c: `int isz = sol.isaretsiz || sag.isaretsiz`).
         değişken bisz: tam32 = ifade_isz(p, dizi_al(p.cocuk, cb));
@@ -8367,6 +8453,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             eğer int_ll_mi(ftip) ve int_ll_mi(p.son_tip) ve metin_esit(ftip, p.son_tip) == yanlış {
                 v = int_uydur(p, v, ftip, ifade_isz(p, vdug));
             }
+            v = kes_uydur(p, v, p.son_tip, ftip);   // [D-961] float alan
             p.lam_bek_ret = eski_lbr3;   // RESET (sızdırma)
             p.beklenen_yapi = eski_by;   // reset (dış zaten "" idi)
             p.beklenen_ll = eski_bll2;
@@ -8518,6 +8605,13 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                         e = int_uydur(p, e, elem, ifade_isz(p, dizi_al(p.cocuk, cb + i)));
                         et = elem;
                     }
+                }
+                // [D-961] Kesirli eleman DİZİNİN eleman tipine uydurulur (tamsayı kolunun aynası).
+                // `Dizi<kesirli32> = [0.1, 0.9]` 4 baytlık gözeli diziye `double` değeri `_tam64`
+                // (8 bayt) ile yazıyordu = HEAP TAŞMASI (ölçüldü: C 125 / self 175).
+                eğer kesirli_ll_mi(et) ve metin_esit(elem, "float") ve metin_esit(et, "float") == yanlış {
+                    e = kes_uydur(p, e, et, elem);
+                    et = elem;
                 }
                 // [D-451] kesirli eleman -> tasiyici tamsayiya bitcast (bitler korunur).
                 eğer metin_uzunluk(kes_tasiyici(et)) > 0 {
@@ -12207,6 +12301,16 @@ işlev kuresel_init_yaz(p: &değişken Ayr, dv: tam32, ir: metin) -> tam32 {
     eğer metin_esit(t, "BOS") { yaz_str("null"); ver 0; }
     eğer metin_esit(t, "TAM") { yaz_str(dizi_al(p.a_deg, dv)); ver 0; }
     eğer metin_esit(t, "MANTIKSAL") { yaz_str(dizi_al(p.a_deg, dv)); ver 0; }
+    // [D-961] Kesirli küresel başlangıç değeri: önce `double 0` (GEÇERSİZ IR) yazılıyor ve DEĞER
+    // de kayboluyordu (C ile aynı kusur). Nokta mantiste (D-518); float ise float'a yuvarlanmış.
+    eğer metin_esit(ir, "double") veya metin_esit(ir, "float") {
+        eğer metin_esit(t, "KESIRLI") {
+            değişken kl: metin = kesirli_lit(dizi_al(p.a_deg, dv));
+            eğer metin_esit(ir, "float") { kl = kes_float_sabit(kl); }
+            yaz_str(kl); ver 0;
+        }
+        yaz_str("0.0"); ver 0;
+    }
     eğer metin_esit(ir, "ptr") { yaz_str("null"); ver 0; }
     yaz_str("0"); ver 0;
 }
