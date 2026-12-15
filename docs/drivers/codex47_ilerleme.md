@@ -342,3 +342,10 @@ açılışta giriş dizisini doğru çözdü. Açılışta düzeni Türkçe Q'ya
 döndüren mutasyon iki derleyicide kalıcılık kapısında reddedildi.
 Kayıtlar `build/dalga47/ek2-dal.log` ve `build/dalga47/ek2-mut.log`
 altında. [QEMU ekranı](dalga47_ekranlar/ek2_klavye.png)
+
+## Ek 3. Ekran çıkışları
+
+M900 kılavuzu, masaüstünün firmware tarafından seçilen tek GOP
+yüzeyini kullandığını belirtiyor. Bağımsız ikinci DisplayPort
+çıkışı açık iş olarak kaydedildi.
+[Ekran çıkışları](../../belgeler/M900_Tiny_Ilk_Acilis.md#ekran-çıkışları)

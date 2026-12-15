@@ -132,3 +132,8 @@ ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
 Masaüstünde **Ayarlar → Klavye** üzerinden Türkçe Q, Türkçe F ve ABD
 düzenlerini seçebilirsiniz. Ctrl+Alt+Boşluk bunlar arasında geçiş yapar.
 Kurulu sistem düzeni kaydeder. Görev çubuğu etkin düzeni gösterir.
+
+### Ekran çıkışları
+
+KEMGU masaüstü firmware'in açılışta seçtiği tek GOP yüzeyini kullanır.
+İkinci DisplayPort çıkışı için bağımsız ekran desteği açık iş olarak duruyor.
