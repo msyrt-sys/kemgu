@@ -11985,7 +11985,11 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) { yoklanan=ps2_bekle(); }
+            iken yoklanan < 0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_hazir(&değişken p)<0 ve değil xa_arka_hazir(&değişken d.ayna) {
+                // Klavye yoklamasında da RX halkasını ve TCP kapanış sürelerini ilerlet.
+                ag_al();
+                yoklanan=ps2_bekle();
+            }
         }
         değişken olay_sayisi: tam32 = 0;
         eğer masa_yuva<0 {

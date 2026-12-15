@@ -1,0 +1,33 @@
+# Codex Dalga 48 ilerleme kaydı
+
+## 1. HTTP kapanışı
+
+`make -j6 --output-sync=target calistir_bm_x86_http` Spark'ta C ve self
+derleyicileriyle geçti. Yüklü koşumda her kapı iki konak CPU'suna
+`taskset` ile sabitlenir. İki yerel TCG konuğu aynı CPU'larda sürekli
+hesap yükü oluşturur. Tur ve derleyici çıkış kodları ile CPU kullanımı
+`build/dalga48/yuk/` altındaki TSV dosyalarında tutulur.
+
+Kapanış zamanı dolduğunda QMP, konuğu durdurup alım ve gönderim
+halkalarını, kesmeleri, TCP yuvalarını ve sıra numaralarını okur. Konak
+pcap kaydı aynı portlarla eşleştirilir. Başarısızlık özgün 18 saniyelik
+kâhinden döner. Yalnız deney imajında FIN isteği kaldırıldığında iki
+derleyici de aynı kâhinde kırmızı verdi. Her iki ölçüm dört açık yuvayı
+ve bunların konak kayıtlarını gösterdi. Taban ve mutasyon günlükleri
+`build/dalga48/http-basta.log` ve `build/d48m/` altında.
+
+Kesmesiz PS/2 kipinde kabuk, tuş beklerken ağ halkasını da işliyor.
+`make -f tests/drivers/Makefile.drivers dalga48-http-ps2` iki
+derleyicide gerçek QEMU ve yalnız yerel HTTP sunucusuyla geçti.
+Konak pcap'inde her iki isteğin FIN'leri iki yönde görüldü ve konuk
+TCP yuvalarını iade etti. Ağ yoklaması çıkarılınca iki derleyicide
+dörder RX tanımlayıcısı ve ikişer TCP yuvası kaldı. Test kayıtları
+`build/dalga48/http-ps2.log` ve `build/dalga48/http-ps2-mutasyon.log`
+altında. USB klavyeli tarihsel kırmızının kökü açık.
+
+Özgün çekirdek önbellek anahtarlarıyla tamamlanan 36 yüklü turda C ve
+self kapıları geçti. Yük ölçümleri iki CPU'da %100 gösterdi. Son iki
+aralıklı indirmeyi her derleyicide 20 kez tekrarlayan ayrı QEMU
+deneyinde kapanış hatası ve E1000 `receiver_overrun` olayı görülmedi.
+Bu deneyin çıktıları `build/d48r/` altında. Düzeltilmiş çekirdekle
+50 turluk kabul ölçümü sürüyor.
