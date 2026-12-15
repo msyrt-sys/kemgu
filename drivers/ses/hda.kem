@@ -122,3 +122,32 @@ genel işlev hda_cikis_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYo
 genel işlev hda_giris_yolu(agac: Dizi<HdaDugum>, ilk: tam32) -> seçimlik<HdaYol> {
     ver hda_yonlu_yol(agac,ilk,doğru);
 }
+
+// Varsayılan pin yapılandırmasının üst iki biti bağlantı türünü, 23:20 aygıtı belirtir.
+genel işlev hda_analog_pin_oncelik(ayar: tam64, algi: tam64) -> tam32 {
+    eğer ayar<0 veya ((ayar>>30)&3)==1 { ver -1; }
+    değişken aygit: tam64=(ayar>>20)&15;
+    eğer aygit==2 ve (algi&0x80000000)!=0 { ver 3; }
+    eğer aygit==1 { ver 2; }
+    eğer aygit==0 veya aygit==2 { ver 1; }
+    ver 0;
+}
+
+genel işlev hda_analog_cikis_yolu(agac: Dizi<HdaDugum>, ilk: tam32, oncelikler: Dizi<tam32>) -> seçimlik<HdaYol> {
+    değişken n: tam32=dizi_boyut(agac);
+    eğer ilk<1 veya ilk>=128 veya n>128-ilk veya dizi_boyut(oncelikler)!=n { ver hiç; }
+    değişken no: tam32=ilk;
+    için d: agac { eğer d.no!=no { ver hiç; } no=no+1; }
+    değişken en_iyi: tam32=-1;
+    değişken sonuc: seçimlik<HdaYol> = hiç;
+    için d: agac {
+        değişken puan: tam32=dizi_al(oncelikler,d.no-ilk);
+        eğer puan>en_iyi ve hda_dugum_turu(d.yetenek)==4 ve (d.yetenek&512)==0 ve (d.pin&16)!=0 {
+            eşleş hda_yol_ara(agac,ilk,d.no,yanlış) {
+                hiç => {}
+                değer(y) => { en_iyi=puan; sonuc=değer(y); }
+            }
+        }
+    }
+    ver sonuc;
+}

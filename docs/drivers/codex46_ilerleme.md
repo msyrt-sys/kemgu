@@ -25,3 +25,7 @@ Rapor, SMBIOS üreticisi `LENOVO` ve makine tipi `10FL` olan sistemi M900 Tiny o
 ## Ö4 — PCI 16550 konsolu
 
 PCI seri işlevi G/Ç BAR ve karalama yazmacı ile doğrulanıyor. Bağlanınca çekirdek halka kaydını yeni porta aktarıyor. Sonraki çıktı iki porta, kabuk girişi hazır olan porta gidiyor. QEMU `pci-serial` ile COM1'siz, çift portlu ve uyumsuz programlama arayüzlü konuklar iki derleyicide geçti. PCI UART başlatma çağrısı kaldırılınca iki imaj da SOL istemini vermedi ve kâhin çıkış 1 ile sonlandı. Kanıt `build/dalga46/o4-{c,kisa}.log` ve `o4mut-*.log`.
+
+## Ö5 — HDA codec ve analog çıkışlar
+
+Açılış halkasına codec satıcı/aygıt kimliği ve widget, pin, DAC sayıları yazılıyor. Realtek analog çıkış seçimi takılı kulaklığı, sonra hoparlörü, sonra diğer kullanılabilir analog çıkışları deniyor. Bağlantısız pinler eleniyor. QEMU `hda-output`, `hda-duplex`, codec'siz ve denetleyicisiz hücreler iki derleyicide geçti. Birim testinde bağlı kulaklığın önceliği düşürülünce iki derleyici de çıkış 1 verdi. Yerel Realtek aygıtı kullanılmadı. Ham çıktı `build/dalga46/o5-tekrar.log`.

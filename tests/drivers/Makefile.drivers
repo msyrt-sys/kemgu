@@ -2214,3 +2214,11 @@ _dalga46-sol: $(X86_KAHIN_ON)
 	@PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_sol bash test/bm_x86_surec_harness.sh
 
 test-drivers: dalga46-sol
+
+.PHONY: dalga46-hda _dalga46-hda
+dalga46-hda:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-hda
+_dalga46-hda: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ses/hda_analog_test.kem
+
+test-drivers: dalga46-hda
