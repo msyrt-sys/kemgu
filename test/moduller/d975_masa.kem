@@ -1,0 +1,2 @@
+// [D-975] Fikstür modülü: `pencereler` gizli, `acik` genel.
+genel yapı D975Masa { pencereler: Dizi<tam32>; genel acik: Dizi<tam32>; }
