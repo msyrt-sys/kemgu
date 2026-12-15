@@ -162,8 +162,12 @@ işlev ayar_dogrula(a: SistemAyarlari,denetim: tam32) -> sonuç<SistemAyarlari,m
 }
 
 genel işlev ayar_coz(b: Dizi<dtam8>) -> sonuç<SistemAyarlari,metin> {
+    ver ayar_coz_baslangic(b,ayar_varsayilan());
+}
+
+genel işlev ayar_coz_baslangic(b: Dizi<dtam8>,baslangic: SistemAyarlari) -> sonuç<SistemAyarlari,metin> {
     eğer dizi_boyut(b)>1024 { ver hata("ayar dosyasi boyut siniri"); }
-    değişken a: SistemAyarlari=ayar_varsayilan();
+    değişken a: SistemAyarlari=baslangic;
     değişken denetim: tam32=0;
     değişken i: tam32=0;
     iken i<dizi_boyut(b) {

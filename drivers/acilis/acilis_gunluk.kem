@@ -41,6 +41,14 @@ genel işlev acilis_gunluk_araliklari(veri: Dizi<dtam8>) -> Dizi<AcilisGunlukAra
 }
 
 genel işlev acilis_gunluk_ekle(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    ver acilis_gunluk_yaz(eski,gunluk,tarih,yanlış);
+}
+
+genel işlev acilis_gunluk_guncelle(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    ver acilis_gunluk_yaz(eski,gunluk,tarih,doğru);
+}
+
+işlev acilis_gunluk_yaz(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: tam64, guncelle: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     değişken n: tam32=dizi_boyut(gunluk);
     eğer n<1 veya n>GUNLUK_KAYIT_BOYU veya tarih<0 { ver hata("acilis gunluk boyu veya tarih"); }
     değişken araliklar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(eski);
@@ -50,10 +58,13 @@ genel işlev acilis_gunluk_ekle(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: t
     değişken son: tam32=0;
     eğer adet>0 {
         değişken son_kayit: AcilisGunlukAraligi=dizi_al(araliklar,adet-1);
-        eğer son_kayit.no==9223372036854775807 { ver hata("acilis sayaci dolu"); }
-        no=son_kayit.no+1; son=son_kayit.son;
+        eğer guncelle { no=son_kayit.no; son=son_kayit.bas; }
+        değilse {
+            eğer son_kayit.no==9223372036854775807 { ver hata("acilis sayaci dolu"); }
+            no=son_kayit.no+1; son=son_kayit.son;
+        }
     }
-    eğer adet==GUNLUK_KAYIT_ADEDI {
+    eğer adet==GUNLUK_KAYIT_ADEDI ve değil guncelle {
         değişken ilk_kayit: AcilisGunlukAraligi=dizi_al(araliklar,0);
         bas=ilk_kayit.son;
     }

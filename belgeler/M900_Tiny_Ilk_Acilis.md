@@ -90,3 +90,50 @@ Bir sürücüyü ayrı kapatmak için `surucu_kapali=hda` gibi bir satır ekleyi
 UDP akışının en düşük ileti düzeyini seçmek için `ag_log_duzey=bilgi`,
 `ag_log_duzey=uyari` veya `ag_log_duzey=hata` ekleyin. Kabukta
 `gunluk uyari` örneğin uyarı ve hataları gösterir.
+
+### Saat dilimi
+
+İlk açılış için `EFI/KEMGU/AYAR.TXT` dosyasına `saat_dilimi=+03:00`
+biçiminde UTC farkını yazın. `tarih` komutu ve masaüstü saati bu ayarı
+kullanır. Kurulu sistemin `/ayarlar/sistem.cfg` dosyasında saat dilimi
+varsa o değer önceliklidir. Ağ üzerinden saat eşitleme varsayılan olarak
+kapalıdır.
+
+### Güç düğmesi
+
+Masaüstü açıkken güç düğmesi kapanış onayını gösterir. **E** ile onay
+verebilir, **H** ile masaüstüne dönebilirsiniz. Bir sonraki açılışın
+ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
+
+### Açılış takılırsa
+
+1. Ekrandaki son aşamayı veya seri konsolun son satırını kaydedin. Tanı
+   diski başarıyla bağlandıysa aynı aşamayı ESP günlüğünde bulabilirsiniz.
+2. USB'yi yeniden başlatın ve açılış menüsünde **2** ile güvenli kipi
+   deneyin. Normal açılışta sorunlu görünen sürücüyü izole etmek için
+   `EFI/KEMGU/AYAR.TXT` dosyasına `surucu_kapali=hda` gibi tek bir
+   satır ekleyin. Sonraki açılışın raporunu ilk raporla karşılaştırın.
+3. ESP'yi başka bilgisayarda salt okunur bağlayıp aşağıdaki komutu
+   çalıştırın. Ham bir FAT32 veya GPT disk imajı da yol olarak verilebilir.
+   Disk imajında sistem bölümü seçimi için `sfdisk` gerekir.
+
+   ```sh
+   python3 tools/donanim/rapor_oku.py /media/kemgu-esp
+   python3 tools/donanim/rapor_oku.py build/m900-tiny.img
+   ```
+
+4. Ağ sürücüsü açılıyorsa [UDP günlük ayarını](#ağ-üzerinden-günlük)
+   kullanıp başka bir bilgisayarda `nc -u -l 5514` ile dinleyin.
+   USB açılamıyorsa [kablolu ağ önyüklemesi](#kablolu-ağ-önyüklemesi)
+   üzerinden aynı çekirdeği deneyin.
+
+### Klavye düzeni
+
+Masaüstünde **Ayarlar → Klavye** üzerinden Türkçe Q, Türkçe F ve ABD
+düzenlerini seçebilirsiniz. Ctrl+Alt+Boşluk bunlar arasında geçiş yapar.
+Kurulu sistem düzeni kaydeder. Görev çubuğu etkin düzeni gösterir.
+
+### Ekran çıkışları
+
+KEMGU masaüstü firmware'in açılışta seçtiği tek GOP yüzeyini kullanır.
+İkinci DisplayPort çıkışı için bağımsız ekran desteği açık iş olarak duruyor.

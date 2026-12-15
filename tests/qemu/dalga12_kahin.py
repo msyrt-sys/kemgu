@@ -61,7 +61,7 @@ def wait_for(proc, fn, seconds=15):
 
 @contextmanager
 def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
-         acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
+         acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
          seri_var=True, gop_coz=None, firmware_yaninda_disk=False, rtc_baslangic=RTC,
          cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=(), baslatma=None):
@@ -155,6 +155,8 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
         if yalniz_firmware_diski and (not firmware_yaninda_disk or ad=='usb'):
             continue
         if (ad == 'usb' and not xhci) or (ad == 'sata' and not sata_takili):
+            continue
+        if ad == 'nvme' and not nvme_takili:
             continue
         if ad == 'nvme' and not nvme_ns:
             cmd.extend(['-device',aygit])

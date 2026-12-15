@@ -39,8 +39,10 @@ def deney(w, elf, ornek):
 
         ilk = len(q.olaylar)
         q.call("system_powerdown")
-        _, ekran = uygulama_hucre(c, 1032, 744, "Kapatılıyor", arka=0x223249)
+        _, ekran = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
         ornek.write_bytes(ekran.read_bytes())
+        assert q.call("query-status")["status"] == "running"
+        q.call("send-key", {"keys": [{"type": "qcode", "data": "e"}]})
         bekle("QMP S5 shutdown", lambda: q.call("query-status")["status"],
               lambda s: s == "shutdown", sure=15, surec=p)
         sayac = c.sayi("guc_sci_sayac")
@@ -61,7 +63,7 @@ def deney(w, elf, ornek):
         uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326FB2)
         kapat(c,konum)
         c.shutdown()
-    print("DALGA44 SCI: QMP güç düğmesi, kapatma pikselleri, temiz FAT ve geri gelen oturum")
+    print("DALGA44 SCI: QMP güç düğmesi, onay pikselleri, temiz FAT ve geri gelen oturum")
 
 
 if __name__ == "__main__":

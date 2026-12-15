@@ -16,7 +16,7 @@ from pathlib import Path
 from contextlib import contextmanager, closing
 
 from ag_arac_kahin import komut
-from bekle import bekle
+from bekle import BeklemeAsimi, bekle
 from pcap_oku import pcap_kayitlari
 from uefi_kabuk_kahin import keys
 from dalga12_fat import Fat
@@ -183,6 +183,30 @@ def python_http(w):
                     surec.wait(timeout=5)
 
 
+def tcp_kapanis_tani(c):
+    """Süre aşımı anındaki konuk sayaçlarını ve etkin yuva durumlarını ölç."""
+    sys_durum = c.q.call('human-monitor-command', {'command-line': 'info registers'})
+    bayrak = re.search(r'\bRFL=([0-9a-f]+)', sys_durum, re.I)
+    cpu_konumu = re.search(r'\bRIP=([0-9a-f]+)', sys_durum, re.I)
+    konum = int(cpu_konumu[1], 16) if cpu_konumu else 0
+    kaynak = max((ad for ad, adres in c.symbols.items() if 0 < adres <= konum),
+                 key=c.symbols.get, default='bilinmiyor')
+    print('HTTP kapanış CPU', kaynak, 'HLT', 'HLT=1' in sys_durum,
+          'kesmeler', bool(bayrak and int(bayrak[1], 16) & 512), flush=True)
+    for ad in ('kap_lapic_tik', 'ag_rx_sayi', 'ag_tx_sayi', 'ag_tcp_bitti'):
+        print('HTTP kapanış sayacı', ad, c.sayi(ad), flush=True)
+    yuva_sayisi = int.from_bytes(c.mem(c.symbols['ag_tcp_yuva_sayisi'], 4), 'little')
+    print('HTTP kapanış havuz yuvası', yuva_sayisi, flush=True)
+    temel, ek = c.sayi('ag_tcp_alan'), c.sayi('ag_tcp_ek_alan')
+    assert 0 < yuva_sayisi <= 32 and temel, 'TCP havuz sınırı'
+    for i in range(yuva_sayisi):
+        yuva = temel + i*1052672 if i < 8 else ek + (i-8)*1052672
+        uyg = int.from_bytes(c.mem(yuva+576, 4), 'little')
+        if uyg:
+            durum = int.from_bytes(c.mem(yuva, 4), 'little')
+            print('HTTP kapanış yuvası', i, 'uygulama', uyg, 'durum', durum, flush=True)
+
+
 def kos(w):
     from surec_elf import derle
 
@@ -219,8 +243,16 @@ def kos(w):
             return int.from_bytes(c.mem(c.symbols['ag_tcp_etkin'],4),'little')
         def kapanislari_bekle():
             ilk = tcp_bos()
-            bekle('HTTP bağlantılarının TCP havuzuna iadesi', tcp_bos, lambda n:n==0,
-                  sure=18, aralik=.05, surec=p)
+            try:
+                bekle('HTTP bağlantılarının TCP havuzuna iadesi', tcp_bos, lambda n:n==0,
+                      sure=18, aralik=.05, surec=p)
+            except BeklemeAsimi:
+                if p.poll() is None:
+                    try:
+                        tcp_kapanis_tani(c)
+                    except (OSError, AssertionError, RuntimeError) as hata:
+                        print(f'HTTP kapanış tanısı okunamadı: {type(hata).__name__}', flush=True)
+                raise
             print('HTTP TCP etkin yuva', ilk, '→ 0', flush=True)
         kapanislari_bekle()
         s=komut(c,f'indir {url}/yon0 korun.bin',35)

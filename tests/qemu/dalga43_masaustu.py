@@ -1933,9 +1933,43 @@ def otomatik_tema_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 OTOMATİK TEMA OK yerel 07:00 geçişi, 19:00, F11, kalıcılık ve elle seçilen tema', flush=True)
 
 
+def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
+                        "": {"masaustu.elf": elf.read_bytes()}})
+    esp, _, _, _ = bolumler(nvme.disk)
+    kaynak = "/EFI/BOOT/BOOTX64.EFI"
+    orijinal = Fat(esp.read()).get(kaynak)
+    sec = {**ACILIS, "ag_aygitlari": ("-nic", "none")}
+    with boot(w, nvme, nvme, sata, **sec) as (q, p, seri):
+        c = acilis_konsolu(w, q, p, seri)
+        assert b"HATA" not in komut(c, "cd /diskler/nvme0p1/EFI/BOOT")
+        c.expected = c.output()
+        konum = baslat(c)
+        tus_vur(c, "f1", "alt")
+        tus_vur(c, "down")
+        tus_vur(c, "ret")
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
+        y, _ = uygulama_hucre(c, 168, 116, "BOOTX64.EFI", satirlar=6)
+        tikla(c, 180, y + 8)
+        tus_vur(c, "f5")
+        _, yol = uygulama_hucre(c, 88, 212, "Kopyala hedefi: ", arka=0x223249)
+        ornek.write_bytes(yol.read_bytes())
+        c.input("/ev/boot-kopya.efi")
+        uygulama_hucre(c, 88, 212, "İşlem tamamlandı", arka=0x223249)
+        kapat(c, konum)
+        c.shutdown()
+    assert Fat(esp.read()).get(kaynak) == orijinal
+    fat = Fat(veri.read())
+    ad = next((ad for ad in fat.directory(fat.root) if ad.casefold() == "boot-kopya.efi"), None)
+    assert ad is not None, "EFI kopyası hedef bölümde yok"
+    assert fat.get("/" + ad) == orijinal
+    fat.verify_info()
+    print("DALGA47 DOSYALAR ESP kopyası ve konak içerik denetimi", flush=True)
+
+
 def main():
     senaryolar = {
-        'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
+        'esp-kopya': esp_kopya_kos, 'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
         'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
         'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
         'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
