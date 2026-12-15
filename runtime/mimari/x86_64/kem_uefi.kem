@@ -34,6 +34,12 @@ işlev uefi_acilis_kipi() -> tam64 {
     eğer kip>2 veya kip<0 { ver 0; }
     ver kip;
 }
+işlev uefi_surucu_kapali(maske: tam64) -> mantıksal {
+    eğer değil uefi_mi() { ver yanlış; }
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer p>4294965640 veya kem_mmio_oku64(p+1632)!=827345227 { ver yanlış; }
+    ver (kem_mmio_oku64(p+1648)&maske)!=0;
+}
 işlev uefi_guncel_surum() -> tam64 {
     eğer değil uefi_mi() { ver 0; }
     değişken p: tam64 = kem_pvh_bilgi();

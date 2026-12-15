@@ -2278,3 +2278,11 @@ _dalga46-acilis-menu: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh acilis_menu
 
 test-drivers: dalga46-acilis-menu
+
+.PHONY: dalga46-kara-liste _dalga46-kara-liste
+dalga46-kara-liste:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-kara-liste
+_dalga46-kara-liste: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_esp.sh kara_liste
+
+test-drivers: dalga46-kara-liste

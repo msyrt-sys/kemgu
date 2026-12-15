@@ -2,11 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 source test/calisma_dizini.sh
-export PYTHONPATH=tests/qemu:tests/drivers/ag:tools
+export PYTHONPATH=tests/qemu:tests/drivers/ag:tests/drivers/disk:tools
 export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:-esp_gunluk}
 case "$senaryo" in
-    esp_gunluk|udp_gunluk|acilis_menu) ;;
+    esp_gunluk|udp_gunluk|kara_liste|acilis_menu) ;;
     *) exit 2 ;;
 esac
 

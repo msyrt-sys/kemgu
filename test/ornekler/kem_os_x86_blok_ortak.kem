@@ -986,6 +986,7 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
  ver tamam(doğru);
 }
 küresel değişken bd_nvme_acilis_izin: mantıksal=doğru;
+küresel değişken bd_ahci_acilis_izin: mantıksal=doğru;
 işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal,metin> {
  değişken dma: tam64 = bm_disk_dma_al();
  değişken ni: tam32 = 0;değişken ai: tam32 = 0;
@@ -1015,7 +1016,8 @@ işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal
      }
     } } ni=ni+1;dma=dma+131072;
    }
-   eğer surucu == PCI_AHCI {
+   değişken ahci: mantıksal=yanlış; güvensiz { ahci=bd_ahci_acilis_izin; }
+   eğer surucu == PCI_AHCI ve ahci {
     değişken bar: tam64 = kem_pci_oku32(bdf,36)&4294967280;kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     değişken pi: tam64 = kem_mmio_oku32(bar+12);değişken port: tam32 = 0;
     eğer uyar ve değil bd_sata_bagli(bar,pi) { bm_yaz("KABUK HATA ahci PxSSTS zaman asimi"); }

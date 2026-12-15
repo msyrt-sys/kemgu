@@ -3353,7 +3353,7 @@ işlev ag_ecm_tanit(a: XhciAygit,bar: tam64) {
         ag_ecm_denetim=a.ecm.denetim; ag_ecm_veri=a.ecm.veri; }
 }
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
-    eğer uefi_acilis_kipi()==1 { ver; }
+    eğer uefi_acilis_kipi()==1 veya uefi_surucu_kapali(128) { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
         için a: x.aygitlar {
@@ -3788,6 +3788,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
             değişken bdf: tam32 = kem_mmio_oku64(p) olarak tam32;
             değişken kimlik: tam64=kem_pci_oku32(bdf,0);
             değişken model: tam32=pci_surucu(kimlik,(kem_pci_oku32(bdf,8)>>8)&16777215);
+            eğer kd_pci_kara(model,kimlik) { model=0; }
             eğer model==4 { ag_pci_aday=bdf+1; ver ag_virtio_kur(bdf); }
             eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
@@ -5801,6 +5802,7 @@ işlev kd_pci_uart_kur() {
     }
 }
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
+    eğer kd_pci_kara(model,kim) { ver "açılış ayarında kapalı"; }
     güvensiz {
         eğer model==PCI_UART {
             eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
@@ -7697,7 +7699,22 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıks
     ver hiç;
 }
 
+işlev kd_pci_kara(model: tam32,kimlik: tam64) -> mantıksal {
+    eğer model>=PCI_XHCI ve model<=PCI_UART {
+        ver uefi_surucu_kapali((1 olarak tam64)<<(model-PCI_XHCI));
+    }
+    eğer kimlik==0x156f8086 ve uefi_surucu_kapali(8192) { ver doğru; }
+    eşleş model {
+        1=>{ver uefi_surucu_kapali(256);}
+        2=>{ver uefi_surucu_kapali(512);}
+        3=>{ver uefi_surucu_kapali(1024);}
+        4=>{ver uefi_surucu_kapali(2048);}
+        8=>{ver uefi_surucu_kapali(4096);}
+        _=>{ver yanlış;}
+    }
+}
 işlev pci_uygun_aygit(surucu: tam32) -> sonuç<tam32,metin> {
+    eğer kd_pci_kara(surucu,0) { ver hata("surucu kara listede"); }
     eğer uefi_acilis_kipi()==1 ve (surucu==PCI_HDA veya surucu==PCI_AC97) {
         ver hata("guvenli kipte ses kapali");
     }
@@ -12040,7 +12057,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer uefi_mi() ve uefi_acilis_kipi()!=1 { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
-            güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
+            güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
         eğer uefi_mi() { ag_ntp_kur(&değişken d); ag_gunluk_kur(&değişken d); }
@@ -12054,7 +12071,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         }
         acilis_goster(4,0);
         kap_damga("diskler");
-        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() ve uefi_acilis_kipi()!=1 { ag_ecm_sec(x,xb); }
+        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() { ag_ecm_sec(x,xb); }
         ver kabuk(&değişken d,x,xb,indeks,ke);
     } }
 }
@@ -12142,14 +12159,16 @@ işlev main() -> tam32 {
                 değişken bilgi: tam64=kem_pvh_bilgi();
                 kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
                 değişken kip: tam64=uefi_acilis_kipi();
-                eğer kip==1 { smp_acilis_izin=yanlış; bd_nvme_acilis_izin=yanlış; }
+                smp_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(64);
+                bd_nvme_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(2);
+                bd_ahci_acilis_izin=değil uefi_surucu_kapali(4);
                 eğer kip==2 { kem_tani_canli=doğru; }
                 eğer kem_tani_canli { bm_yaz("TANI ACILIS"); }
             }
             acilis_goster(0,0);
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0"); kgun_son_duzey(1);
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
-   eğer uefi_acilis_kipi()!=1 { kd_pci_uart_kur(); }
+   eğer uefi_acilis_kipi()!=1 ve değil uefi_surucu_kapali(32) { kd_pci_uart_kur(); }
    kap_damga("bellek");
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    guc_sci_kur(b);

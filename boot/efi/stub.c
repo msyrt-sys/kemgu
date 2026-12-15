@@ -58,7 +58,20 @@ static U32 ondalik(const char *b,U64 n,const char *anahtar){
  while(i<n){if(b[i]<'0'||b[i]>'9'||v>11520)return 0;v=v*10+(U32)(b[i++]-'0');}
  return v;
 }
-static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U64 *menu) {
+/* KIP1 bit sözleşmesi. Her satır bir sürücüyü kapatır. */
+static U64 surucu_kapali(const char *b,U64 n){
+ static const char *const ad[]={"xhci","nvme","ahci","hda","ac97","sol","smp","ecm",
+                                "e1000","e1000e","igb","virtio-net","rtl8139","i219"};
+ const char *anahtar="surucu_kapali=";U64 i=0;
+ while(i<n&&anahtar[i]&&anahtar[i]==b[i])++i;
+ if(anahtar[i]||i==n)return 0;
+ for(U64 k=0;k<sizeof(ad)/sizeof(*ad);k++){
+  U64 j=0;while(i+j<n&&ad[k][j]&&ad[k][j]==b[i+j])++j;
+  if(i+j==n&&!ad[k][j])return 1ULL<<k;
+ }
+ return 0;
+}
+static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U64 *menu,U64 *kara) {
  Dosya *f=0;
  if(kok->ac(kok,&f,L"\\EFI\\KEMGU\\AYAR.TXT",1,0)&&
     kok->ac(kok,&f,L"\\KEMGU\\AYAR.TXT",1,0))return;
@@ -72,6 +85,7 @@ static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U6
   while(j<boy&&ac[j]&&b[i+j]==ac[j])++j;
   if(j==6&&boy==6)*etkin=1;
   if(ondalik(b+i,boy,"acilis_menu=")==1)*menu=1;
+  *kara|=surucu_kapali(b+i,boy);
   j=0;while(j<boy&&test[j]&&b[i+j]==test[j])++j;
   if(j==13&&boy==14&&b[i+j]>='1'&&b[i+j]<='4')*istisna=(U64)(b[i+j]-'0');
   U32 p=ondalik(b+i,boy,"seri_port="),h=ondalik(b+i,boy,"seri_hiz=");
@@ -366,7 +380,7 @@ Durum efi_main(void *handle,Sistem *system){
  bs->watchdog(0,0,0,0);
  if((rc=bs->protokol(handle,&yuklu_guid,(void**)&image)))return hata(L"LoadedImage",rc);
  const U8 *hd=acilis_hd(bs,image->aygit);int kurulu=0;
- U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0;const U8 *elf=0;void *elf_tampon=0;
+ U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0;const U8 *elf=0;void *elf_tampon=0;
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -376,7 +390,7 @@ Durum efi_main(void *handle,Sistem *system){
   if(rc)return hata(L"SimpleFileSystem",rc);
   if((rc=fs->kok(fs,&root)))return hata(L"kok",rc);
   kurulu=kurulu_esp(bs,image->aygit,root,hd);
-  acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu);
+  acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu,&kara);
   if(menu)kip=acilis_menu();
   if(kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel)){
    elf=elf_tampon;root->kapat(root);
@@ -448,7 +462,7 @@ Durum efi_main(void *handle,Sistem *system){
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
- U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;
+ U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;
  acilis_bolumu(b,hd);
 #ifdef KEMGU_AG_KURULUM
  if(elf==kemgu_ag_elf){

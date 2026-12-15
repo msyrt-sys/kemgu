@@ -119,3 +119,7 @@ Mutasyon kayıtları `build/dalga46/mut-bc/` altında.
 ## Ara tam takım 10
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `5b75d4c7` üzerinde 22 dk 24 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara10.*` altında.
+
+## 11 — Sürücü kara listesi
+
+`EFI/KEMGU/AYAR.TXT` içinde her `surucu_kapali=` satırı bir sürücüyü kapatıyor. Donanım raporu ayar nedeniyle kapatılan PCI aygıtlarını belirtiyor. İki derleyicide varsayılan, HDA kapalı ve e1000e ile NVMe birlikte kapalı hücreleri, QMP sürücü değişkenleri ve seri çıktı üzerinden sınandı. Sabit adlarını bağlayan hatalı eşleşme prototipi, HDA'nın kapanmadığını gören kâhinde iki kez reddedildi.
