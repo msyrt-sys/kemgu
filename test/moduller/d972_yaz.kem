@@ -1,0 +1,6 @@
+// [D-972] Fikstür modülü: `sonuç<Dizi<K>, metin>` döndüren işlev; K'nin `adres` alanı GİZLİ, `n` genel.
+genel yapı D972Yaz { adres: tam64; genel n: tam32; }
+genel işlev d972_uret() -> sonuç<Dizi<D972Yaz>, metin> {
+    değişken d: Dizi<D972Yaz> = [D972Yaz { adres: 1, n: 2 }];
+    ver tamam(d);
+}
