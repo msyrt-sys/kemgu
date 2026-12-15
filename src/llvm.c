@@ -562,11 +562,51 @@ static SabitKayit *kuresel_bul(LlvmGen *g, const char *ad, int ad_uz) {
 }
 
 /* Init sabit-literal → LLVM module-global constant string. */
+/* [D-961] Kesirli sabitin LLVM IR metni (D-457 kisa gidis-donus + D-518 mantiste nokta).
+ * TEK KAYNAK: ifade literali ve kuresel baslangic degeri ayni bicimi kullanir (D-407). */
+static void kesirli_ir_bicimle(double deger, char *buf, size_t boyut) {
+    int n = kesirli_kisa_bicimle(deger, buf, boyut);
+    /* [D-518] NOKTA MANTISTE OLMALI — `e` ONU SAGLAMAZ.
+     * Onceki kosul `'e'`yi "ondalik var" sayiyordu, oysa LLVM noktayi
+     * MANTISTE ister: `1e+30` GECERSIZDIR ("integer constant must have
+     * integer type") ve `1.5e+300` gecerlidir. Sonuc: `%.15g`in ustel
+     * bicime dustugu HER literal (|x| >= 1e15, kucuk kesirler) programi
+     * LINK-RED yapiyordu — gecerli bir KEMGU programi derlenmiyordu.
+     * ⚠ `.0`i SONA eklemek YANLIS: `1e+30.0` da gecersizdir (self-host
+     *   tam bunu yapiyordu). Ustel varsa nokta `e`den ONCE girer. */
+    int exp_i = -1, nokta_var = 0, ozel = 0;
+    for (int i = 0; i < n; i++) {
+        if (buf[i] == '.') nokta_var = 1;
+        else if (buf[i] == 'e' || buf[i] == 'E') { exp_i = i; break; }
+        else if (buf[i] == 'n' || buf[i] == 'i') { ozel = 1; break; }
+    }
+    if (!ozel && !nokta_var && n + 3 < (int)boyut) {
+        if (exp_i < 0) {                 /* 2 -> 2.0 */
+            buf[n] = '.'; buf[n+1] = '0'; buf[n+2] = '\0';
+        } else {                         /* 1e+30 -> 1.0e+30 */
+            memmove(buf + exp_i + 2, buf + exp_i, (size_t)(n - exp_i) + 1);
+            buf[exp_i] = '.'; buf[exp_i + 1] = '0';
+        }
+    }
+}
+
 static void kuresel_init_yaz(FILE *out, const Dugum *dv, const char *ir) {
     if (dv && dv->tip == DUGUM_BOS)       { fputs("null", out); return; }
     if (dv && dv->tip == DUGUM_MANTIKSAL) { fprintf(out, "%d", dv->veri.mantiksal.deger ? 1 : 0); return; }
     if (dv && dv->tip == DUGUM_KARAKTER)  { fprintf(out, "%d", dv->veri.karakter.kod_noktasi); return; }
     if (dv && dv->tip == DUGUM_TAM)       { fprintf(out, "%lld", (long long)dv->veri.tam.deger); return; }
+    /* [D-961] Kesirli kuresel baslangic degeri: once `double 0` (GECERSIZ IR,
+     * "integer constant must have integer type") yaziliyor ve DEGER de
+     * kayboluyordu. Nokta mantiste (D-518); float ise float'a yuvarlanmis deger. */
+    if (dv && dv->tip == DUGUM_KESIRLI && ir && (strcmp(ir, "double") == 0 || strcmp(ir, "float") == 0)) {
+        char kb[64];
+        double kv = dv->veri.kesirli.deger;
+        if (strcmp(ir, "float") == 0) kv = (double)(float)kv;
+        kesirli_ir_bicimle(kv, kb, sizeof(kb));
+        fputs(kb, out);
+        return;
+    }
+    if (ir && (strcmp(ir, "double") == 0 || strcmp(ir, "float") == 0)) { fputs("0.0", out); return; }
     fputs((ir && strcmp(ir, "ptr") == 0) ? "null" : "0", out);   /* fallback */
 }
 
@@ -4582,30 +4622,15 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
              * ayni yardimciyi `--ast` dokumu de kullanir (TEK KAYNAK, D-407).
              * 2.0 hala "2" uretir -> asagidaki ".0" eki KORUNUR. */
             char buf[64];
-            int n = kesirli_kisa_bicimle(d->veri.kesirli.deger,
-                                         buf, sizeof(buf));
-            /* [D-518] NOKTA MANTISTE OLMALI — `e` ONU SAGLAMAZ.
-             * Onceki kosul `'e'`yi "ondalik var" sayiyordu, oysa LLVM noktayi
-             * MANTISTE ister: `1e+30` GECERSIZDIR ("integer constant must have
-             * integer type") ve `1.5e+300` gecerlidir. Sonuc: `%.15g`in ustel
-             * bicime dustugu HER literal (|x| >= 1e15, kucuk kesirler) programi
-             * LINK-RED yapiyordu — gecerli bir KEMGU programi derlenmiyordu.
-             * ⚠ `.0`i SONA eklemek YANLIS: `1e+30.0` da gecersizdir (self-host
-             *   tam bunu yapiyordu). Ustel varsa nokta `e`den ONCE girer. */
-            int exp_i = -1, nokta_var = 0, ozel = 0;
-            for (int i = 0; i < n; i++) {
-                if (buf[i] == '.') nokta_var = 1;
-                else if (buf[i] == 'e' || buf[i] == 'E') { exp_i = i; break; }
-                else if (buf[i] == 'n' || buf[i] == 'i') { ozel = 1; break; }
-            }
-            if (!ozel && !nokta_var && n + 3 < (int)sizeof(buf)) {
-                if (exp_i < 0) {                 /* 2 -> 2.0 */
-                    buf[n] = '.'; buf[n+1] = '0'; buf[n+2] = '\0';
-                } else {                         /* 1e+30 -> 1.0e+30 */
-                    memmove(buf + exp_i + 2, buf + exp_i, (size_t)(n - exp_i) + 1);
-                    buf[exp_i] = '.'; buf[exp_i + 1] = '0';
-                }
-            }
+            /* [D-961] `float` baglaminda sabit FLOAT'ta TAM temsil edilebilmeli:
+             * LLVM `fadd float 0.0, 0.1`i "floating point constant invalid for
+             * type" ile REDDEDER (0.1 float'ta tam degil). `kesirli32 = 0.85`
+             * iceren her program (drone_kontrol.kem) LINK-RED'di. Float'a
+             * yuvarlanmis degerin kisa gidis-donus ondaligi (0.85000002384185791)
+             * hem gecerli hem DEGER-KORUYAN (float'a zaten bu deger yuklenir). */
+            double kdeg = d->veri.kesirli.deger;
+            if (strcmp(tip, "float") == 0) kdeg = (double)(float)kdeg;
+            kesirli_ir_bicimle(kdeg, buf, sizeof(buf));
             fprintf(g->out, "  %%%d = fadd %s 0.0, %s\n", r, tip, buf);
             IfadeSonuc s = { r, tip, 0, 0};
             return s;
@@ -4921,8 +4946,24 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
             }
             const char *cmp_i = icmp_pred(d->veri.ikili.op);
             const char *op_beklenen = cmp_i ? NULL : beklenen;
-            IfadeSonuc sol = ifade_uret(g, d->veri.ikili.sol, op_beklenen);
-            IfadeSonuc sag = ifade_uret(g, d->veri.ikili.sag, sol.tip);
+            /* [D-961] SOLDA kesirli LITERAL, sagda `kesirli32` (`0.5 * x`, `0.05 < x`):
+             * literal baglamsiz `double` doguyor, sag `float` → `fmul double %a, %x(float)`
+             * = GECERSIZ IR (iki derleyicide de LINK-RED). Literal YAN ETKISIZDIR →
+             * once sag uretilir, literal onun tipini alir (D-021'in kesirli aynasi). */
+            IfadeSonuc sol, sag;
+            const Dugum *ks = d->veri.ikili.sol;
+            int sol_kes_lit = ks && (ks->tip == DUGUM_KESIRLI ||
+                (ks->tip == DUGUM_TEKLI && ks->veri.tekli.op == OP_NEG &&
+                 ks->veri.tekli.operand && ks->veri.tekli.operand->tip == DUGUM_KESIRLI));
+            int sag_kes_lit = d->veri.ikili.sag && d->veri.ikili.sag->tip == DUGUM_KESIRLI;
+            if (sol_kes_lit && !sag_kes_lit && !(op_beklenen && tip_kesirli_mi(op_beklenen))) {
+                sag = ifade_uret(g, d->veri.ikili.sag, op_beklenen);
+                sol = ifade_uret(g, d->veri.ikili.sol,
+                                 tip_kesirli_mi(sag.tip) ? sag.tip : op_beklenen);
+            } else {
+                sol = ifade_uret(g, d->veri.ikili.sol, op_beklenen);
+                sag = ifade_uret(g, d->veri.ikili.sag, sol.tip);
+            }
             /* D-005: operandlardan biri isaretsizse (dtamN) tum islem
              * isaretsiz semantikle yapilir (udiv/urem/lshr/u-pred). */
             int isz = sol.isaretsiz || sag.isaretsiz;
