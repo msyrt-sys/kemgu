@@ -139,3 +139,12 @@ UEFI ve USB adımları, ilk ekran, üç açılış seçeneği, başka bilgisayar
 ## 15 — ARM64 ESP tanısı
 
 ARM virt, tek ve işaretli GPT ESP'ye açılış halkasını, önceden bitişik ayrılmış alana ELR, ESR, FAR ve son çıktı içeren panik kaydını yazıyor. KVM'de normal, işaretsiz ve salt okunur imajlar iki derleyicide çalıştı. Konak FAT okuyucusu üç açılışı, gerçek BRK kaydını ve aygıtın yazma iznini doğruladı. Panik imzası mutasyonu iki kâhin tarafından reddedildi. ARM'de virtio-blk ile disk tanısı var. UEFI menüsü ve masaüstü bildirimi x86_64 yolunda.
+
+## Ara tam takım 15
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `78957cfd` üzerinde 22 dk 02 sn sürdü. Üst komut çıkışı 2. Zaman raporu 263 kapı saydı. Kırmızı kapılar calistir_bm_x86_belge15. Ham kayıtlar `build/dalga46/ara15.*` altında.
+
+Kurulum yardım tablosu güncellenmişti. Kılavuzun gömülü konu dizini,
+metni ve masaüstü yardımı Markdown kaynağından yeniden üretildi.
+`make calistir_bm_x86_belge15` her iki derleyicide geçti. İlk koşumun
+başarısız kapı tanıları `build/dalga46/ara15-tani/` altında saklandı.
