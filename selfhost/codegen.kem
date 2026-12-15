@@ -16191,6 +16191,10 @@ işlev tn_yapisal_esit(p: &değişken Ayr, a: tam32, b: tam32) -> mantıksal {
     ver doğru;
 }
 işlev bag_tn(p: &değişken Ayr, ad: metin) -> tam32 {
+    // [D-966] Önce GÖRÜNEN bağlama (etkin yığın: parametre, kapsamdaki bildirim, döngü/desen). Yığında yoksa
+    // (gezinti dışı çağrı ya da kayıtsız bağlama) eski kapsamsız disiplin.
+    değişken ebi: tam32 = etkin_bag_bul(p, ad);
+    eğer ebi >= 0 { ver dizi_al(p.yerel_tn, ebi); }
     değişken n: tam32 = dizi_boyut(p.yerel);
     değişken i: tam32 = p.yerel_basla;
     değişken bulunan: tam32 = 0 - 1;
@@ -19050,6 +19054,20 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         p.dizi_bek = eski_db;
         ver 0;
     }
+    // [D-966] G51: blok KAPSAMI ve yerel bildirim ETKİN bağlama yığınına (`etkin_bag`, D-925) girer → `bag_tn`
+    // adı GÖRÜNEN bağlamaya çözer. Önce aynı ad kardeş/iç blokta farklı tiple bağlıysa "belirsiz" sayılıp
+    // alan lvalue'ya `[]` ataması SAHTE T014 alıyordu (C OK; birleşik çekirdekte C23-002).
+    eğer metin_esit(dizi_al(p.a_ad, idx), "BLOK") {
+        değişken bk0: tam32 = dizi_boyut(p.etkin_bag);
+        kontrol_dugum_ic(p, idx);
+        etkin_bag_kes(p, bk0);
+        ver 0;
+    }
+    eğer metin_esit(dizi_al(p.a_ad, idx), "DEGISKEN") {
+        kontrol_dugum_ic(p, idx);
+        etkin_bag_it(p, idx);   // bildirimden SONRA görünür (değer ifadesi eski bağlamayı görür)
+        ver 0;
+    }
     ver kontrol_dugum_ic(p, idx);
 }
 // İfade alt-ağacında T002 (tanımsız) + DEGISKEN/SABIT T001. Tip/desen/yol atla.
@@ -20123,11 +20141,20 @@ işlev kontrol_govde(p: &değişken Ayr, fn: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, fn);
     değişken cs: tam32 = dizi_al(p.a_cs, fn);
     değişken i: tam32 = 0;
+    // [D-966] Parametreler işlev kapsamının ETKİN bağlamaları (gövde bloğundaki gölgeler üstüne itilir).
+    değişken eb0: tam32 = dizi_boyut(p.etkin_bag);
+    iken i < cs {
+        değişken pc: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer metin_esit(dizi_al(p.a_ad, pc), "PARAMETRE") { etkin_bag_it(p, pc); }
+        i = i + 1;
+    }
+    i = 0;
     iken i < cs {
         değişken c: tam32 = dizi_al(p.cocuk, cb + i);
         eğer metin_esit(dizi_al(p.a_ad, c), "BLOK") { kontrol_dugum(p, c); }
         i = i + 1;
     }
+    etkin_bag_kes(p, eb0);
     eğer cip { p.guv_bag = p.guv_bag - 1; p.cip_bag = p.cip_bag - 1; }
     lin_kapanis(p);   // TC5b: tüketilmemiş lineer bağlama → L001
     ver 0;
