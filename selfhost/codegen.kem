@@ -85,6 +85,7 @@ yapı Ayr {
     // mahkûm etme.
     fn_rlin: Dizi<metin>;
     fn_ryapi: Dizi<metin>;   // [D-889] fn_ad ile PARALEL: dönüş YAPI adı ("" = yapı değil/bilinmez)
+    fn_rces: Dizi<metin>;    // [D-968] fn_ad ile PARALEL: dönüş ÇEŞİT adı ("" = çeşit değil/bilinmez)
     fn_rdizi: Dizi<metin>;   // [D-924] fn_ad ile PARALEL: `Dizi<K>` dönüşünde eleman YAPI adı ("" = yok)
     fn_rsar: Dizi<metin>;    // [D-922] fn_ad ile PARALEL: `sonuç<K,E>`/`seçimlik<K>` dönüşünde "K|E" yapı adları ("" = yok)
     // [D-449] generic tip param adı → o instantiation'da metin mi ("1"/"")
@@ -5851,6 +5852,25 @@ işlev islev_donus_yapi(p: &değişken Ayr, fn: tam32) -> metin {
     eğer t < 0 { ver ""; }
     değişken a: metin = uyg_tip_adi(p, t);
     eğer (metin_uzunluk(a) > 0) ve yapi_var_mi(p, a) { ver a; }
+    ver "";
+}
+// [D-968] İşlevin bildirilen dönüşü bir ÇEŞİT ise adı (çağrı skrutinili `eşleş` — M001/M002/M003).
+işlev islev_donus_cesit(p: &değişken Ayr, fn: tam32) -> metin {
+    değişken t: tam32 = donus_tn(p, fn);
+    eğer t < 0 { ver ""; }
+    değişken a: metin = uyg_tip_adi(p, t);
+    eğer (metin_uzunluk(a) > 0) ve cesit_var_mi(p, a) { ver a; }
+    ver "";
+}
+işlev cagri_donus_cesit(p: &değişken Ayr, c: tam32) -> metin {
+    eğer dizi_al(p.a_cs, c) < 1 { ver ""; }
+    değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, c));
+    değişken ad: metin = "";
+    eğer metin_esit(dizi_al(p.a_ad, h), "TANIMLAYICI") { ad = dizi_al(p.a_deg, h); }
+    eğer metin_esit(dizi_al(p.a_ad, h), "YOL") { ad = yol_noktali(p, h); }
+    eğer metin_uzunluk(ad) == 0 { ver ""; }
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rces)) { ver dizi_al(p.fn_rces, i); }
     ver "";
 }
 işlev fn_ryapi_bul(p: &değişken Ayr, ad: metin) -> metin {
@@ -12172,6 +12192,7 @@ işlev imza_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
             dizi_ekle(p.fn_rmet, isz_str(islev_donus_met(p, c)));   // [D-449]
             dizi_ekle(p.fn_rlin, islev_donus_lin(p, c));   // [D-452]
             dizi_ekle(p.fn_ryapi, "");   // [D-889] hizası (codegen yolu okumaz)
+            dizi_ekle(p.fn_rces, "");    // [D-968] hizası
             dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
             dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
             dizi_ekle(p.fn_relem, islev_donus_elem(p, c));   // D-442
@@ -12207,6 +12228,7 @@ işlev imza_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
                     dizi_ekle(p.fn_rmet, isz_str(islev_donus_met(p, m)));   // [D-449]
                     dizi_ekle(p.fn_rlin, islev_donus_lin(p, m));   // [D-452]
                     dizi_ekle(p.fn_ryapi, "");   // [D-889] hizası
+                    dizi_ekle(p.fn_rces, "");    // [D-968] hizası
                     dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
                     dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
                     dizi_ekle(p.fn_relem, islev_donus_elem(p, m));   // D-442
@@ -14636,6 +14658,7 @@ işlev yerlesik_ekle(p: &değişken Ayr, ad: metin, dt: metin, pt: Dizi<metin>) 
     // "ac2 -> Dosya" kaydettiği hâlde arama BOŞ dönüyordu.
     dizi_ekle(p.fn_rlin, "");
     dizi_ekle(p.fn_ryapi, "");   // [D-889] D-452 hizası
+    dizi_ekle(p.fn_rces, "");    // [D-968] hizası
     dizi_ekle(p.fn_rsar, "");    // [D-922] hizası
     dizi_ekle(p.fn_rdizi, "");   // [D-924] hizası
     dizi_ekle(p.fn_donus, dt);
@@ -14763,6 +14786,7 @@ işlev imza_kaydet(p: &değişken Ayr, fn: tam32) -> tam32 {
     // `sonuç<Dosya,metin>` sızıntısı self-host'ta sessiz kalmıştı.
     dizi_ekle(p.fn_rlin, islev_donus_lin(p, fn));
     dizi_ekle(p.fn_ryapi, islev_donus_yapi(p, fn));   // [D-889]
+    dizi_ekle(p.fn_rces, islev_donus_cesit(p, fn));   // [D-968]
     dizi_ekle(p.fn_rdizi, tn_dizi_yapi(p, donus_tn(p, fn)));   // [D-924]
     dizi_ekle(p.fn_rsar, metin_birlestir(sarmal_yapi(p, donus_tn(p, fn), yanlış),
                                          metin_birlestir("|", sarmal_yapi(p, donus_tn(p, fn), doğru))));   // [D-922]
@@ -17975,6 +17999,12 @@ işlev esles_cesit_adi(p: &değişken Ayr, kosul: tam32) -> metin {
         }
         ver "";
     }
+    // [D-968] G49 (c): çağrı skrutinisi (`eşleş kab() { Kab::V(u) => .. }`) — çeşit adı çağrının DÖNÜŞ
+    // tipinden. Önce "" dönüyordu → M001 (eksik varyant), M002/M003 (bilinmeyen varyant / arite) self'te
+    // SESSİZDİ (C üçünü de veriyor).
+    eğer metin_esit(dizi_al(p.a_ad, kosul), "CAGRI") {
+        ver cagri_donus_cesit(p, kosul);
+    }
     eğer metin_esit(dizi_al(p.a_ad, kosul), "TANIMLAYICI") == yanlış { ver ""; }
     değişken nm: metin = dizi_al(p.a_deg, kosul);
     değişken i: tam32 = gorunen_bas(p, nm);   // [D-967] önce GÖRÜNEN bağlama
@@ -20778,6 +20808,8 @@ işlev capraz_imza_tasi(p: &değişken Ayr, mp: &değişken Ayr, kok: tam32) -> 
             değilse { dizi_ekle(p.fn_rlin, ""); }
             eğer i < dizi_boyut(mp.fn_ryapi) { dizi_ekle(p.fn_ryapi, dizi_al(mp.fn_ryapi, i)); }   // [D-889]
             değilse { dizi_ekle(p.fn_ryapi, ""); }
+            eğer i < dizi_boyut(mp.fn_rces) { dizi_ekle(p.fn_rces, dizi_al(mp.fn_rces, i)); }   // [D-968]
+            değilse { dizi_ekle(p.fn_rces, ""); }
             eğer i < dizi_boyut(mp.fn_rdizi) { dizi_ekle(p.fn_rdizi, dizi_al(mp.fn_rdizi, i)); }   // [D-924]
             değilse { dizi_ekle(p.fn_rdizi, ""); }
             eğer i < dizi_boyut(mp.fn_rsar) { dizi_ekle(p.fn_rsar, dizi_al(mp.fn_rsar, i)); }   // [D-922]
@@ -21994,7 +22026,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         sk_pending: 0,
         reg: 0,
         cg_ad: [], cg_areg: [], cg_atip: [], cg_aref: [], son_ref: "", cg_base: 0,
-        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rsar: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", yapici_bek: "", birlestir_bek: "", beklenen_yapi: "",
+        cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_apisz: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rces: [], fn_rsar: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", yapici_bek: "", birlestir_bek: "", beklenen_yapi: "",
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [],
         lbl: 0, bb_term: 0,
