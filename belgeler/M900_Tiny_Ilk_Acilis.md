@@ -29,3 +29,16 @@ dd if=build/m900-tiny.img of=/dev/sdX bs=4M conv=fsync status=progress
 Bilgisayarı kapatın ve USB belleği öteki bilgisayara takın. `lsblk -o PATH,TYPE,PARTTYPE,LABEL,MOUNTPOINTS` ile ESP'yi ve `KEMGU_TANI` bölümünü bulun. ESP altındaki `EFI/KEMGU` dizini kalıcı açılış ve panik dosyalarının hedefidir. Kabuk `donanim rapor` ile donanım raporunu gösterir. `donanim kaydet` ile raporu USB'deki yazılabilir veri bölümüne alabilirsiniz.
 
 Görüntü yoksa DisplayPort girişini ve kabloyu denetleyin. F12 menüsünde USB girişi yoksa USB önyükleme ve UEFI ayarlarını kontrol edin. Açılışta disk görünmüyorsa, `donanim rapor` SATA denetleyicisinin AHCI veya RAID sınıfında olduğunu gösterir. Windows kurulumunu etkileyebileceği için iç SSD'nin denetleyici kipini değiştirmeden önce mevcut ayarı kaydedin.
+
+## Kablolu ağ önyüklemesi
+
+BIOS'ta **Network Boot**, varsa **UEFI IPv4 PXE** veya **UEFI HTTP Boot** girdisini etkinleştirin. I219-LM bağlantısını açılış sunucusunun bulunduğu yerel ağa takın. F12 ile bir kez ağdan açın. Sürekli ağdan açılış için BIOS açılış sırasına ilgili UEFI ağ girdisini koyun.
+
+```sh
+make -f tests/drivers/Makefile.drivers ag_acilis_imaj
+python3 tools/donanim/ag_acilis_sunucu.py build/ag_acilis
+```
+
+Komut varsayılan olarak yerel test için `127.0.0.1` üzerinde HTTP 8080 ve TFTP 6969 dinler. Fiziksel M900 için `--bagla` ile geliştirme makinesinin M900'e bakan IPv4 adresini seçin. Firmware HTTP Boot destekliyorsa önyükleme URI'si `http://SUNUCU:8080/BOOTX64.EFI` olur. PXE için mevcut DHCP sunucusuna M900'ün MAC adresine özel TFTP sunucusu ve `BOOTX64.EFI` önyükleme adı eklenir. PXE firmware genellikle UDP 69'a bağlanır. Bu durumda mevcut yetkili DHCP/TFTP hizmeti imaj dizinini sunar. Test ağı dışındaki DHCP ayarlarını değiştirmeyin.
+
+Doğrudan kabloyla bağlı, başka DHCP sunucusu olmayan test ağı için `tools/donanim/m900-pxe.dnsmasq.conf.ornek` dosyası kullanılabilir. Yönetim makinesinin ilgili arayüzüne `172.30.46.1/24` adresini verin ve şablondaki arayüzü ve imaj yolunu düzenleyin. Ağ yöneticisi şablonu sistemin `dnsmasq` hizmetine ekler. QEMU denetimi ise mevcut OVMF PXE/HTTP kâhiniyle, yerel TFTP ve HTTP sunucularına karşı koşar.

@@ -33,3 +33,7 @@ Açılış halkasına codec satıcı/aygıt kimliği ve widget, pin, DAC sayıla
 ## Ö6 — M900 USB imajı
 
 `make -f tests/drivers/Makefile.drivers m900-tiny.img` standart KEMGU USB imajından ESP, sistem ve `KEMGU_TANI` bölümlerini içeren `build/m900-tiny.img` üretir. İki derleyicinin imajında üç `fsck.fat -n` denetimi ve QEMU USB açılışı geçti. Kaynak GPT başlığının CRC bitini değiştirince üretim herhangi bir hedef yayımlamadan reddedildi. Ham çıktılar `build/dalga46/o6-*.log`.
+
+## Ö7 — UEFI ağ önyüklemesi
+
+Mevcut TFTP/HTTP sunucusunu ve OVMF kâhinini kullandım. Doğrudan kablolu test ağı için `dnsmasq` örneğini ve M900 BIOS ağ açılışı adımlarını ekledim. `calistir_dalga36_ag_acilis`, QEMU'da her iki derleyici için PXE ve HTTP açılışını doğruladı ve ELF sihrinin değiştiği dört imajı reddetti. Yerel sunucu yalnız `127.0.0.1` üzerinde kullanıldı. Fiziksel DHCP yapılandırması uygulanmadı. Ham çıktı `build/dalga46/o7.log`.
