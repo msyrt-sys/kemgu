@@ -7,6 +7,7 @@ kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
+kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
 kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre };
 kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_hazirla, sifre_veri_ac };
 kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz };
@@ -16,9 +17,9 @@ kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
-kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -29,7 +30,7 @@ kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
-kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu, hda_giris_yolu };
+kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu, hda_giris_yolu, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
 kullan drivers::ses::wav::{ wav_coz, wav_pcm_stereo16 };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
@@ -53,6 +54,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -86,7 +88,7 @@ kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::ram::{ RamDugum, RamDosyalar, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
+kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
 kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat };
 
 // Bare-metal metin runtime'ında metin_esit yok; baytları mevcut ilkellerle karşılaştır.
@@ -645,17 +647,77 @@ işlev kd_gecici_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         } }
     } }
 }
+// Yalnız RAM dosya düğümü kabuğun sahip bölgesine yazılır.
+// Yol çözümü ve dosya içeriğinin kopyası sistem çağrısının geçici bölgesindedir.
+yapı KdRamIslem {
+    disk: tam64; yer: RamYer; hedef: RamYer; kip: tam32; boy: tam32; dizin: mantıksal;
+    degistir: mantıksal; sonuc: sonuç<RamDugum,metin>;
+}
+
+işlev kd_ram_uygula(is: tam64) {
+    güvensiz {
+        değişken p: *KdRamIslem=is olarak *KdRamIslem;
+        değişken s: *RamDosyalar=(*p).disk olarak *RamDosyalar;
+        değişken r: RamDosyalar=*s;
+        değişken yer: RamYer=(*p).yer;
+        eğer (*p).kip==0 {
+            (*p).sonuc=ramfs_yaz(&değişken r,yer,(*p).boy,(*p).dizin,(*p).degistir);
+        } değilse {
+            değişken durum: sonuç<mantıksal,metin> = hata("/ram islem");
+            eğer (*p).kip==1 { durum=ramfs_sil(&değişken r,yer,(*p).dizin); }
+            değilse { durum=ramfs_tasi(&değişken r,yer,(*p).hedef); }
+            eşleş durum {
+                hata(e) => { (*p).sonuc=hata(e); }
+                tamam(v) => { (*p).sonuc=tamam(dizi_al(r.dugumler,0)); }
+            }
+        }
+        *s=r;
+    }
+}
+
+çıplak işlev kd_ram_bolge_cagir(bolge: *tam8,is: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call kd_ram_uygula
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc)
+        girdi("r",bolge) girdi("r",is)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
+işlev kd_ram_sahip(s: &değişken RamDosyalar,yer: RamYer,hedef: RamYer,kip: tam32,
+    boy: tam32,dizin: mantıksal,degistir: mantıksal) -> sonuç<RamDugum,metin> {
+    güvensiz {
+        değişken is: KdRamIslem=KdRamIslem {disk:s olarak *RamDosyalar olarak tam64,
+            yer:yer,hedef:hedef,kip:kip,boy:boy,dizin:dizin,degistir:degistir,sonuc:hata("/ram islem")};
+        değişken rho: *tam8=bölge_bu();
+        eğer ksv_bolge_adresi!=0 { rho=ksv_bolge_adresi olarak *tam8; }
+        kd_ram_bolge_cagir(rho,(&is) olarak *KdRamIslem olarak tam64);
+        ver is.sonuc;
+    }
+}
+
 işlev kd_ram_yaz(d: &değişken KabukDisk,yol: metin,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     eşleş ramfs_yer(&d.ram,yol) { hata(e) => { ver hata(e); } tamam(y) => {
         değişken b: Dizi<dtam8> = []; değişken dizin: mantıksal = yanlış; değişken eski: mantıksal = yanlış;
         eşleş islem {
-            FatYazIslem::DosyaSil => { ver ramfs_sil(&değişken d.ram,y,yanlış); }
-            FatYazIslem::DizinSil => { ver ramfs_sil(&değişken d.ram,y,doğru); }
+            FatYazIslem::DosyaSil => { eşleş kd_ram_sahip(&değişken d.ram,y,y,1,0,yanlış,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(doğru);} } }
+            FatYazIslem::DizinSil => { eşleş kd_ram_sahip(&değişken d.ram,y,y,1,0,doğru,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(doğru);} } }
             FatYazIslem::DizinOlustur => { dizin=doğru; }
             FatYazIslem::Yaz(v) => { b=v; }
             FatYazIslem::Degistir(v) => { b=v; eski=doğru; }
         }
-        eşleş ramfs_yaz(&değişken d.ram,y,dizi_boyut(b),dizin,eski) { hata(e) => { ver hata(e); } tamam(n) => {
+        eşleş kd_ram_sahip(&değişken d.ram,y,y,0,dizi_boyut(b),dizin,eski) { hata(e) => { ver hata(e); } tamam(n) => {
             değişken i: tam32 = 0;
             için p: n.sayfalar {
                 değişken a: tam64 = d.ram.taban+(p olarak tam64)*4096; değişken j: tam32 = 0;
@@ -894,7 +956,10 @@ işlev kd_yazilabilir(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,m
 }
 // BPB state bit0 (Linux msdos_fs.h): fsck.fat 4.2 ana ve yedek imajda ölçüldü.
 işlev kd_durum_aygit(a: &değişken BlokDonanim,k: &değişken KabukBag,kirli: mantıksal) -> sonuç<mantıksal,metin> {
-    eşleş yazma_izni(k.kayit,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    ver kd_durum_izinli(a,k,kirli,yanlış);
+}
+işlev kd_durum_izinli(a: &değişken BlokDonanim,k: &değişken KabukBag,kirli: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer değil tani { eşleş yazma_izni(k.kayit,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } } }
     eşleş bd_oku(a,k.bolum.bas) { hata(e) => { ver hata(e); } tamam(b) => {
         değişken bayrak: tam32 = oku_u8(b,65);
         değişken yedek: tam32 = oku_le16(b,50);
@@ -904,14 +969,14 @@ işlev kd_durum_aygit(a: &değişken BlokDonanim,k: &değişken KabukBag,kirli: 
                 değişken f: tam32 = oku_u8(y,65)&254;
                 eğer kirli { f=f|1; }
                 yaz_u8(y,65,f olarak tam64);
-                eşleş bd_koy(a,k.bolum.bas+(yedek olarak tam64),y,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                eşleş kd_tani_koy(a,k.bolum.bas+(yedek olarak tam64),y,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
             } }
         }
         bayrak=bayrak&254;
         eğer kirli { bayrak=bayrak|1; }
         yaz_u8(b,65,bayrak olarak tam64);
-        eşleş bd_koy(a,k.bolum.bas,b,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        eşleş bd_bosalt(a) { hata(e) => { ver hata(e); } tamam(v) => { k.kirli=kirli; ver tamam(doğru); } }
+        eşleş kd_tani_koy(a,k.bolum.bas,b,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { k.kirli=kirli; ver tamam(doğru); } }
     } }
 }
 işlev kd_durum(d: &değişken KabukDisk,k: &değişken KabukBag,kirli: mantıksal) -> sonuç<mantıksal,metin> {
@@ -937,8 +1002,8 @@ işlev kd_sync(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(d.baglar) {
         değişken k: KabukBag = dizi_al(d.baglar,i);
-        eğer kd_hub_bagli(d,k.indeks) ve k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
-        eğer kd_hub_bagli(d,k.indeks) ve k.kirli {
+        eğer değil k.kayit.bolum.esp ve kd_hub_bagli(d,k.indeks) ve k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
+        eğer değil k.kayit.bolum.esp ve kd_hub_bagli(d,k.indeks) ve k.kirli {
             eşleş kd_durum(d,&değişken k,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
             dizi_yaz(d.baglar,i,k);
         }
@@ -986,18 +1051,30 @@ işlev kd_gunluk_isaret(a: &değişken BlokDonanim,k: &değişken KabukBag,durum
     eğer değil k.gunluk { ver tamam(doğru); }
     ver kd_gunluk_yayinla(a,k,fat_gunluk_baslik(k.kayit.bolum.seri,durum,0));
 }
-işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,veri: mantıksal,meta: mantıksal) -> sonuç<mantıksal,metin> {
+// ESP tanısı diske doğrudan gider. Kullanıcı FAT işlemleri LRU ve yazma iznini kullanır.
+işlev kd_tani_koy(a: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer tani { ver bd_ham_yaz(a,lba,b); }
+    ver bd_koy(a,lba,b,doğru);
+}
+işlev kd_tani_flush(a: &değişken BlokDonanim,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer tani {
+        onbellek_gecersiz_kil(&değişken a.onbellek);
+        ver bd_flush(a);
+    }
+    ver bd_bosalt(a);
+}
+işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,veri: mantıksal,meta: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken asama: tam32 = 0;
     iken asama < 4 {
         değişken yazildi: mantıksal = yanlış;
         için s: p {
             eğer s.asama == asama ve ((s.yeni_veri ve veri) veya (değil s.yeni_veri ve meta)) {
-                eşleş bd_koy(a,k.bolum.bas+s.lba,s.veri,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                eşleş kd_tani_koy(a,k.bolum.bas+s.lba,s.veri,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 yazildi=doğru;
             }
         }
         eğer yazildi {
-            eşleş bd_bosalt(a) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
         }
         asama=asama+1;
     }
@@ -1023,7 +1100,7 @@ işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: D
     eşleş bd_bosalt(a) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_yayinla(a,k,h);
 }
-işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken adet: tam32 = 0;
     değişken gunluk: mantıksal = k.gunluk;
     için s: p {
@@ -1033,6 +1110,12 @@ işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<
             eğer değil fat_gunluk_hedef(k.bpb,s.lba) { gunluk=yanlış; }
         }
     }
+    eğer tani {
+        eğer değil k.kirli {
+            eşleş kd_durum_izinli(a,k,doğru,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        ver kd_yaz_adimlari(a,k,p,doğru,doğru,doğru);
+    }
     gunluk=gunluk ve adet>0 ve adet<=FAT_GUNLUK_ADET;
     eğer değil gunluk {
         eşleş kd_gunluk_isaret(a,k,FAT_GUNLUK_DIS) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -1040,14 +1123,14 @@ işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<
         eşleş kd_gunluk_isaret(a,k,FAT_GUNLUK_ACIK) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
     eğer değil k.kirli {
-        eşleş kd_durum_aygit(a,k,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_durum_izinli(a,k,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
     eğer gunluk {
         // Bu sektörler eski dizin zincirinden erişilemez. Meta veri hazır başlığı bekler.
-        eşleş kd_yaz_adimlari(a,k,p,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_yaz_adimlari(a,k,p,doğru,yanlış,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eşleş kd_gunluk_hazirla(a,k,p,adet) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
-    eşleş kd_yaz_adimlari(a,k,p,değil gunluk,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_yaz_adimlari(a,k,p,değil gunluk,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_isaret(a,k,FAT_GUNLUK_ACIK);
 }
 
@@ -1056,6 +1139,9 @@ işlev kd_yaz(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,isle
     eğer y.indeks == d.ram_bag {
         eşleş kd_ram_yaz(d,y.yol,islem) { hata(e) => { ver hata(e); } tamam(v) => { güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; } ver tamam(v); } }
     }
+    ver kd_fat_yaz_izinli(d,y,f,islem,yanlış);
+}
+işlev kd_fat_yaz_izinli(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,islem: FatYazIslem,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     değişken saat: FatZaman = fat_zaman_varsayilan();
     eşleş islem {
@@ -1076,7 +1162,7 @@ işlev kd_yaz(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,isle
             tamam(p) => {
                 güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
                 değişken a: BlokDonanim = dizi_al(d.aygitlar,k.indeks);
-                değişken r: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,p);
+                değişken r: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,p,tani);
                 dizi_yaz(d.aygitlar,k.indeks,a);
                 eşleş r { hata(e) => { k.kesik=doğru; } tamam(v) => { } }
                 dizi_yaz(d.baglar,y.indeks,k);
@@ -1368,7 +1454,7 @@ işlev kd_kopyala_ham(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi:
     eğer tasi ve src.indeks == d.ram_bag ve dst.indeks == d.ram_bag {
         eşleş ramfs_yer(&d.ram,src.yol) { hata(e) => { ver hata(e); } tamam(a) => {
             eşleş ramfs_yer(&d.ram,dst.yol) { hata(e) => { ver hata(e); } tamam(b) => {
-                eşleş ramfs_tasi(&değişken d.ram,a,b) { hata(e) => { ver hata(e); } tamam(v) => { güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; } ver tamam(v); } }
+                eşleş kd_ram_sahip(&değişken d.ram,a,b,2,0,yanlış,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; } ver tamam(doğru); } }
             } }
         } }
     }
@@ -1432,7 +1518,7 @@ işlev ks_sonuc(ad: metin,s: &KxsSonuc) {
 // Önbellek ELF'in segmentlerini ve bu segmentlerin disk konumlarını tutar.
 // FAT32 nesli değiştiğinde eski okuma planı yeniden kullanılmaz.
 yapı KsElfParca { lba: tam64; sektor: tam32; bas: tam32; boy: tam32; sanal: tam64; kacis: tam32; }
-yapı KsProgram { onbellek: tam64; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
+yapı KsProgram { bolge: tam64; onbellek: tam64; sektor_tamponu: Dizi<dtam8>; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
 işlev ks_ext2_elf_parcalari(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,fs: Ext2Super,p: &değişken KsProgram) -> sonuç<mantıksal,metin> {
     değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
     değişken alan: tam64=kv_ext2_baglami(&değişken a);
@@ -1507,11 +1593,7 @@ işlev ks_elf_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor
     }
     ver tamam(doğru);
 }
-işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
-    değişken surum: tam64 = 0;
-    güvensiz { surum=kd_icerik_surumu; }
-    eğer p.var ve p.surum == surum ve bm_esit(p.yol,girdi) ve bm_esit(p.cwd,d.cwd) { ver tamam(doğru); }
-    p.var=yanlış; p.sicak=yanlış;
+işlev ks_program_planla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_mutlak(d.cwd,girdi) { hata(e) => { ver hata(e); } tamam(yol) => {
     eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(y) => {
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
@@ -1522,11 +1604,72 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
     } }
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
         eğer dizi_boyut(adlar) == 0 { ver hata("ELF dosya adi"); }
-        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum;
+        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru;
         p.yol=metin_kes(girdi,0,metin_uzunluk(girdi)); p.cwd=d.cwd;
         ver tamam(doğru);
     } } } } } }
 }
+// Her ELF planı, bir sonraki plan hazır olunca geri verilen bölgeye aittir.
+yapı KsPlanIstegi { disk: tam64; yol: metin; taslak: KsProgram; ileti: metin; tamamlandi: mantıksal; }
+
+işlev ks_program_bolgede(istek: tam64) {
+    güvensiz {
+        değişken i: *KsPlanIstegi=istek olarak *KsPlanIstegi;
+        değişken dp: *KabukDisk=(*i).disk olarak *KabukDisk;
+        değişken disk: KabukDisk=*dp;
+        değişken taslak: KsProgram=(*i).taslak;
+        eşleş ks_program_planla(&değişken disk,&değişken taslak,(*i).yol) {
+            hata(e) => { (*i).ileti=e; }
+            tamam(v) => { (*i).taslak=taslak; (*i).tamamlandi=doğru; }
+        }
+        *dp=disk;
+    }
+}
+
+çıplak işlev ks_program_bolge_cagir(bolge: *tam8,istek: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_program_bolgede
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc)
+        girdi("r",bolge) girdi("r",istek)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
+işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken surum: tam64=kd_icerik_surumu;
+        eğer p.var ve p.surum==surum ve bm_esit(p.yol,girdi) ve bm_esit(p.cwd,d.cwd) { ver tamam(doğru); }
+        değişken bolge: *tam8=kdl_bolge_olustur();
+        eğer (bolge olarak tam64)==0 { ver hata("surec icin RAM yetmedi"); }
+        değişken taslak: KsProgram=*p;
+        taslak.surum=surum; taslak.sicak=yanlış; taslak.var=yanlış;
+        taslak.bolge=bolge olarak tam64;
+        değişken istek: KsPlanIstegi=KsPlanIstegi {disk:d olarak *KabukDisk olarak tam64,yol:girdi,
+            taslak:taslak,ileti:"",tamamlandi:yanlış};
+        ks_program_bolge_cagir(bolge,(&istek) olarak *KsPlanIstegi olarak tam64);
+        eğer değil istek.tamamlandi {
+            değişken ileti: metin=metin_kes(istek.ileti,0,metin_uzunluk(istek.ileti));
+            kdl_bolge_serbest(bolge);
+            ver hata(ileti);
+        }
+        değişken eski: tam64=p.bolge;
+        *p=istek.taslak;
+        eğer eski!=0 { kdl_bolge_serbest(eski olarak *tam8); }
+        ver tamam(doğru);
+    }
+}
+
 çıplak işlev ks_parca_kopyala(b: Dizi<dtam8>,bas: tam32,boy: tam32,hedef: tam64) -> mantıksal {
     eğer bas < 0 veya boy > dizi_boyut(b)-bas { ver yanlış; }
     değişken i: tam32 = 0;
@@ -1625,9 +1768,9 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
             değişken bas: tam32 = q.bas;
             iken i < q.sektor {
                 değişken n: tam32 = 512-bas; eğer n > kalan { n=kalan; }
-                eşleş bd_oku(&değişken a,q.lba+(i olarak tam64)) {
+                eşleş bd_oku_tampona(&değişken a,q.lba+(i olarak tam64),p.sektor_tamponu) {
                     hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
-                    tamam(b) => { eğer değil ks_parca_kopyala(b,bas,n,hedef) { ver hata("ELF kisa sektor"); } }
+                    tamam(v) => { eğer değil ks_parca_kopyala(p.sektor_tamponu,bas,n,hedef) { ver hata("ELF kisa sektor"); } }
                 }
                 bas=0; kalan=kalan-n; hedef=hedef+(n olarak tam64); i=i+1;
             }
@@ -1742,7 +1885,8 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 dizi_yaz(yeni.sinyal.kosucular,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
                 dizi_yaz(yeni.sinyal.kosucular,KSV_SONLANDIR olarak tam32,0 olarak tam64);
                 dizi_yaz(p.baglamlar,i,yeni);
-                dizi_yaz(p.adlar,i,p.son_program.ad);
+                // İş adı plan önbelleği değiştikten sonra da süreç tablosunda yaşar.
+                dizi_yaz(p.adlar,i,metin_kes(p.son_program.ad,0,metin_uzunluk(p.son_program.ad)));
                 dizi_yaz(p.isler,i,0); dizi_yaz(p.duraklar,i,0);
                 ver tamam(yuva);
             }
@@ -1992,6 +2136,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
         eğer ks_muzik_kayit!=0 { ks_muzik_adim(); }
         ag_al();
         bh_olaylar();
+        kd_seri_gunluk_adim();
         değişken n: tam64 = 0;
         kzs_baslat();
         değişken cok:mantıksal=smp_cevrimici>1;
@@ -3208,6 +3353,7 @@ işlev ag_ecm_tanit(a: XhciAygit,bar: tam64) {
         ag_ecm_denetim=a.ecm.denetim; ag_ecm_veri=a.ecm.veri; }
 }
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
+    eğer uefi_acilis_kipi()==1 veya uefi_surucu_kapali(128) { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
         için a: x.aygitlar {
@@ -3430,6 +3576,7 @@ küresel değişken ag_pci_aday: tam32=0;
 küresel değişken ag_pci_secili: tam32=0;
 küresel değişken ag_pci_hata: tam32=0;
 işlev ag_kur() -> sonuç<mantıksal,metin> {
+    eğer uefi_acilis_kipi()==1 { ver hata("guvenli kipte ag kapali"); }
     eşleş ag_pci_kur() { hata(e)=>{
         güvensiz {
             ag_pci_hata=3;
@@ -3544,19 +3691,121 @@ işlev ag_rtl_al() {
 }
 
 
+işlev ag_i219_kayit(ad: metin,deger: tam64) {
+    kgun_ilet(metin_birlestir(metin_birlestir("I219 ",ad),metin_birlestir(" 0x",kd_hex_n(deger,8))),1);
+}
+işlev ag_i219_bekle(adres: tam64,maske: tam64,hedef: tam64,tur: tam32,us: tam32) -> tam64 {
+    değişken deger: tam64=kem_mmio_oku32(adres);
+    değişken i: tam32=0;
+    iken (deger&maske)!=hedef ve i<tur {
+        kem_bekle_us(us); deger=kem_mmio_oku32(adres); i=i+1;
+    }
+    ver deger;
+}
+işlev ag_i219_kilitle(bar: tam64) -> mantıksal {
+    değişken adres: tam64=bar+I219_EXTCNF_CTRL;
+    değişken bos: tam64=ag_i219_bekle(adres,I219_SWFLAG,0,100,1000);
+    ag_i219_kayit("EXTCNF_CTRL önce",bos);
+    eğer (bos&I219_SWFLAG)!=0 { ver yanlış; }
+    kem_mmio_yaz32(adres,bos|I219_SWFLAG);
+    değişken son: tam64=ag_i219_bekle(adres,I219_SWFLAG,I219_SWFLAG,1000,1000);
+    ag_i219_kayit("EXTCNF_CTRL sonra",son);
+    ver (son&I219_SWFLAG)!=0;
+}
+işlev ag_i219_birak(bar: tam64) {
+    değişken adres: tam64=bar+I219_EXTCNF_CTRL;
+    kem_mmio_yaz32(adres,kem_mmio_oku32(adres)&0xffffffdf);
+    ag_i219_kayit("EXTCNF_CTRL bırak",kem_mmio_oku32(adres));
+}
+işlev ag_i219_mdic(bar: tam64,yaz: mantıksal,no: tam64,veri: tam64) -> tam32 {
+    değişken adres: tam64=bar+I219_MDIC;
+    kem_mmio_yaz32(adres,i219_mdic_emir(yaz,no,veri));
+    değişken v: tam64=ag_i219_bekle(adres,0x10000000,0x10000000,192,50);
+    ag_i219_kayit("MDIC",v);
+    ver i219_mdic_yanit(v,no);
+}
+işlev ag_i219_phy_ulp(bar: tam64) -> mantıksal {
+    değişken ctrl: tam64=kem_mmio_oku32(bar);
+    // LANPHYPC override: çıkışı kısa süre kapat, sonra PHY güç çevrimini bekle.
+    kem_mmio_yaz32(bar,(ctrl&0xfffdffff)|0x10000);
+    kem_mmio_oku32(bar);
+    kem_bekle_us(10);
+    kem_mmio_yaz32(bar,ctrl&0xfffcffff);
+    değişken ext: tam64=ag_i219_bekle(bar+24,4,4,20,5000);
+    ag_i219_kayit("CTRL_EXT LANPHYPC",ext);
+    eğer (ext&4)==0 { ver yanlış; }
+    kem_bekle_us(30000);
+    eğer ag_i219_mdic(bar,doğru,31,0x6160)<0 { ver yanlış; }
+    değişken v: tam32=ag_i219_mdic(bar,yanlış,16,0);
+    değişken oldu: mantıksal=yanlış;
+    eğer v>=0 {
+        değişken ayar: tam64=i219_phy_ulp_ayar(v olarak tam64);
+        eğer ag_i219_mdic(bar,doğru,16,ayar)>=0 ve ag_i219_mdic(bar,doğru,16,ayar|1)>=0 {
+            kem_mmio_yaz32(bar+0xe4,kem_mmio_oku32(bar+0xe4)&0xffffffdf);
+            oldu=doğru;
+        }
+    }
+    ver ag_i219_mdic(bar,doğru,31,0)>=0 ve oldu;
+}
+işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
+    değişken fwsm: tam64=kem_mmio_oku32(bar+I219_FWSM);
+    ag_i219_kayit("FWSM",fwsm);
+    eğer (fwsm&I219_FW_GECERLI)!=0 {
+        değişken adres: tam64=bar+I219_H2ME;
+        kem_mmio_yaz32(adres,i219_me_ulp_iste(kem_mmio_oku32(adres)));
+        ag_i219_kayit("H2ME ULP isteği",kem_mmio_oku32(adres));
+        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,250,10000);
+        kem_mmio_yaz32(adres,i219_me_ulp_bitir(kem_mmio_oku32(adres)));
+        ag_i219_kayit("FWSM ULP sonucu",fwsm);
+        eğer (fwsm&I219_ULP_TAMAM)!=0 { ver hata("I219 ME ULP zaman asimi"); }
+    }
+    eğer değil ag_i219_kilitle(bar) { ver hata("I219 SWFLAG alinamadi"); }
+    eğer (fwsm&I219_FW_GECERLI)==0 ve değil ag_i219_phy_ulp(bar) {
+        ag_i219_birak(bar);
+        ver hata("I219 PHY ULP cikisi basarisiz");
+    }
+    kem_mmio_yaz32(bar+216,4294967295);
+    kem_mmio_yaz32(bar+256,0);
+    kem_mmio_yaz32(bar+1024,8);
+    kem_bekle_us(10000);
+    değişken ctrl: tam64=i219_sifirla_sozcugu(kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM));
+    ag_i219_kayit("CTRL sıfırlama",ctrl);
+    kem_mmio_yaz32(bar,ctrl);
+    kem_bekle_us(20000);
+    ag_i219_birak(bar);
+    eğer (ag_i219_bekle(bar,0x84000000,0,100,1000)&0x84000000)!=0 { ver hata("I219 CTRL zaman asimi"); }
+    eğer değil ag_i219_kilitle(bar) { ver hata("I219 sifirlama sonrasi SWFLAG alinamadi"); }
+    değişken phy: tam32=ag_i219_mdic(bar,yanlış,2,0);
+    ag_i219_birak(bar);
+    eğer phy<=0 veya phy==65535 { ver hata("I219 PHY kimligi yok"); }
+    ver tamam(doğru);
+}
 işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken n: tam64 = 0;
         iken n < pci_bar_sayi {
             değişken p: tam64 = pci_bar_tablo+40*n; n=n+1;
             değişken bdf: tam32 = kem_mmio_oku64(p) olarak tam32;
-            değişken model: tam32=pci_surucu(kem_pci_oku32(bdf,0),(kem_pci_oku32(bdf,8)>>8)&16777215);
+            değişken kimlik: tam64=kem_pci_oku32(bdf,0);
+            değişken model: tam32=pci_surucu(kimlik,(kem_pci_oku32(bdf,8)>>8)&16777215);
+            eğer kd_pci_kara(model,kimlik) { model=0; }
             eğer model==4 { ag_pci_aday=bdf+1; ver ag_virtio_kur(bdf); }
             eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
                 ag_pci_aday=bdf+1;
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
+                değişken eski: tam32 = kem_pci_oku16(bdf,4);
+                değişken pch: mantıksal=kimlik==0x156f8086;
+                eğer pch {
+                    eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
+                    kem_pci_yaz16(bdf,4,(eski|2)&65531);
+                    eşleş ag_i219_hazirla(bar) {
+                        hata(e) => { kem_pci_yaz16(bdf,4,eski&65531); ver hata(e); }
+                        tamam(v) => {}
+                    }
+                    kem_pci_yaz16(bdf,4,eski&65531);
+                }
                 değişken dma: tam64 = 0;
                 değişken ust: mantıksal = yanlış;
                 eğer model==2 {
@@ -3564,11 +3813,11 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                 }
                 eğer dma==0 { dma=uefi_surec_ayir(AG_DMA_SAYFA); }
                 eğer dma==0 { ver hata("e1000 icin cerceve yok"); }
-                değişken eski: tam32 = kem_pci_oku16(bdf,4);
                 kem_pci_yaz16(bdf,4,eski|1030);
                 ag_kuyruk_hazirla(dma);
                 değişken s: E1kKurulum = e1k_yeni(dma);
                 s.model=model;
+                eğer pch { s.sira=6; }
                 değişken y: GcYanit = gc_bos();
                 iken doğru {
                     değişken istek: GcIstek = e1k_adim(&değişken s,y);
@@ -3643,7 +3892,7 @@ işlev ag_al() {
             ag_profil_rx=ag_profil_rx+simdi-bas; bas=simdi;
         }
         // Yeni veri veya ACK'den doğan gönderim, bir sonraki kesmeyi beklemesin.
-        ag_tcp_adim(); ag_ip6_slaac_adim();
+        ag_tcp_adim(); ag_ip6_slaac_adim(); ag_gunluk_adim();
         eğer ag_profil_acik { ag_profil_tcp=ag_profil_tcp+bm_tsc_oku()-bas; }
     }
 }
@@ -3744,6 +3993,80 @@ küresel değişken ag_ntp_t1: tam64=0;
 küresel değişken ag_ntp_bas: tam64=0;
 küresel değişken ag_ntp_ofset: tam64=0;
 küresel değişken ag_ntp_gecikme: tam64=0;
+küresel değişken ag_gunluk_ip: tam64=0;
+küresel değişken ag_gunluk_port: tam32=0;
+küresel değişken ag_gunluk_duzey: tam32=0;
+küresel değişken ag_gunluk_konum: tam64=0;
+küresel değişken ag_gunluk_sonraki: tam64=0;
+küresel değişken ag_gunluk_ilk: tam64=0;
+işlev ag_gunluk_kur(d: &değişken KabukDisk) {
+    eğer d.kok<0 { ver; }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.kok veya değil k.kayit.bolum.esp { ver; }
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/AYAR.TXT"};
+    eşleş kd_icerik(d,y) { hata(e)=>{} tamam(b)=>{
+        değişken n: tam32=dizi_boyut(b);
+        eğer n>1024 { ver; }
+        değişken i: tam32=0;
+        iken i<n {
+            değişken son: tam32=i;
+            iken son<n ve oku_u8(b,son)!=10 { son=son+1; }
+            değişken boy: tam32=son-i;
+            eğer boy>0 ve oku_u8(b,son-1)==13 { boy=boy-1; }
+            eğer boy>7 ve boy<=29 ve imza_esit(b,i,"ag_log=") {
+                değişken hedef: metin=utf8_kodla(utf8_bayt_coz(b,i+7,boy-7));
+                değişken iki: tam32=0;
+                iken iki<metin_uzunluk(hedef) ve metin_bayt(hedef,iki)!=58 { iki=iki+1; }
+                değişken ip: tam64=ag_ip_oku(kd_bas(hedef,iki));
+                değişken port: tam64=kd_sayi_arg(kd_kalan(hedef,iki));
+                eğer ip>0 ve (ip>>24)!=127 ve (ip>>24)<224 ve port>0 ve port<=65535 {
+                    güvensiz { ag_gunluk_ip=ip; ag_gunluk_port=port olarak tam32; }
+                }
+            }
+            eğer boy>=17 ve boy<=18 ve imza_esit(b,i,"ag_log_duzey=") {
+                değişken ad: metin=utf8_kodla(utf8_bayt_coz(b,i+13,boy-13));
+                güvensiz {
+                    eğer bm_esit(ad,"bilgi") { ag_gunluk_duzey=1; }
+                    değilse eğer bm_esit(ad,"uyari") { ag_gunluk_duzey=2; }
+                    değilse eğer bm_esit(ad,"hata") { ag_gunluk_duzey=3; }
+                }
+            }
+            i=son+1;
+        }
+    } }
+}
+işlev ag_gunluk_adim() {
+    güvensiz {
+        eğer ag_gunluk_ip==0 veya ag_l3_alan==0 veya kgun_adres==0 { ver; }
+        değişken simdi: tam64=ag_us();
+        eğer simdi<ag_gunluk_sonraki { ver; }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        eğer (*l).ip==0 { ver; }
+        değişken hop: tam64=ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,ag_gunluk_ip);
+        eğer hop<=0 { ver; }
+        eğer ag_gunluk_konum<kgun_taban { ag_gunluk_konum=kgun_taban; }
+        değişken i: tam64=ag_gunluk_konum-kgun_taban;
+        iken i<kgun_adet {
+            değişken son: tam64=i;
+            iken son<kgun_adet ve kgun_oku(son)!=10 { son=son+1; }
+            eğer son==kgun_adet { ver; }
+            değişken duzey: tam32=kgun_duzey_oku(son);
+            eğer duzey==0 ve kgun_taban+i<ag_gunluk_ilk { duzey=1; }
+            eğer duzey>0 ve duzey>=ag_gunluk_duzey ve son-i<=767 {
+                değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
+                değişken j: tam32=0;
+                iken i+(j olarak tam64)<=son {
+                    dizi_yaz(tx,42+j,kgun_oku(i+(j olarak tam64)) olarak dtam8); j=j+1;
+                }
+                değişken n: tam32=ag_udp_cerceve(tx,(*l).ip,ag_gunluk_ip,5514,ag_gunluk_port,j,0);
+                ag_gunluk_sonraki=simdi+25000;
+                eğer n>0 ve ag_ip_cik(tx,n,hop,750)==0 { ag_gunluk_konum=kgun_taban+son+1; }
+                ver;
+            }
+            i=son+1; ag_gunluk_konum=kgun_taban+i;
+        }
+    }
+}
 işlev ag_ntp_kur(d: &değişken KabukDisk) {
     güvensiz {
         eğer ag_bar==0 veya d.kok<0 { ver; }
@@ -5468,8 +5791,34 @@ işlev kd_islemci(no:tam64) -> metin {
     iken i<=4 { satir=kd_tamsayi(satir,kzs_olcu(no,i)); i=i+1; }
     ver satir;
 }
-işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> metin {
+küresel değişken kd_pci_uart_secili: tam32=0;
+işlev kd_pci_uart_kur() {
     güvensiz {
+        değişken i: tam64=0;
+        iken i<pci_bar_sayi {
+            değişken p: tam64=pci_bar_tablo+i*40; i=i+1;
+            eğer kem_mmio_oku64(p+8)==0 ve (kem_mmio_oku64(p+16)&1)!=0 ve kem_mmio_oku64(p+32)>=8 {
+                değişken bdf: tam32=kem_mmio_oku64(p) olarak tam32;
+                değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&0xffffff;
+                değişken port: tam64=kem_mmio_oku64(p+24);
+                eğer port>=256 ve port<=65528 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
+                    değişken eski: tam32=kem_pci_oku16(bdf,4);
+                    kem_pci_yaz16(bdf,4,eski|1);
+                    eğer kem_uart_pci_kur(port olarak tam32) { kd_pci_uart_secili=bdf+1; ver; }
+                    kem_pci_yaz16(bdf,4,eski);
+                }
+            }
+        }
+    }
+}
+işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
+    eğer kd_pci_kara(model,kim) { ver "açılış ayarında kapalı"; }
+    güvensiz {
+        eğer model==PCI_UART {
+            eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
+            eğer kd_pci_uart_secili!=0 { ver "başka PCI seri port seçildi"; }
+            ver "PCI seri G/Ç BAR veya 16550 karalama yazmacı yok";
+        }
         eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }
             eğer bdf+1==ag_pci_aday {
@@ -5507,7 +5856,13 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> 
         için ay: d.aygitlar { eğer bar!=0 ve ay.bar==bar { ver "bağlı"; } }
         ver "kullanılabilir disk yok";
     }
-    ver "sürücü yok";
+    eğer (sinif>>8)==0x0104 { ver "RAID kipinde; AHCI sürücüsü bağlanmadı"; }
+    eşleş kim {
+        0xa13a8086 => { ver "Intel MEI ana makine sürücüsü yok"; }
+        0xa13d8086 => { ver "Intel KT seri sınıfı 16550 ile uyumsuz"; }
+        0x19128086 => { ver "yerel grafik sürücüsü yok, görüntü UEFI GOP üzerinden"; }
+        _ => { ver "sürücü yok"; }
+    }
 }
 işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
     için bdf: kem_pci_islevler() {
@@ -5540,10 +5895,12 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
         eğer model==PCI_HDA {
             güvensiz { eğer ses_hda_pci!=bdf+1 { ad="HDA sürücü yok"; } }
         }
+        değişken aygit_adi: metin=pci_m900_aygit_adi(kim,sinif);
+        eğer metin_uzunluk(aygit_adi)>0 { ad=metin_birlestir(ad,metin_birlestir(" | ",aygit_adi)); }
         s=metin_birlestir(metin_birlestir(s," "),ad);
         dizi_ekle(satirlar,s);
         dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("PCI_BAG",bdf olarak tam64),
-            metin_birlestir(" ",kd_pci_bag_durum(d,x,bdf,model))));
+            metin_birlestir(" ",kd_pci_bag_durum(d,x,bdf,model,kim,sinif))));
     }
     güvensiz {
         değişken i: tam64=0;
@@ -5578,6 +5935,7 @@ işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
     dizi_ekle(satirlar,metin_birlestir("SMBIOS üretici ",uretici));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS model ",model));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS BIOS ",bios));
+    eğer pci_m900_tiny(uretici,model) { dizi_ekle(satirlar,"MAKINE Lenovo ThinkCentre M900 Tiny (10FL)"); }
     değişken n: tam64=kem_mmio_oku64(a+528);
     değişken i: tam64=0;
     iken i<n ve i<64 {
@@ -5770,6 +6128,146 @@ işlev kd_log_baytlari() -> Dizi<dtam8> {
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+// Sadece açılışta kimliği doğrulanan ve tanı işareti taşıyan ESP.
+işlev kd_tani_esp(d: &değişken KabukDisk) -> tam32 {
+    eğer değil uefi_mi() veya d.kok<0 { ver -1; }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya k.kesik veya değil kd_hub_bagli(d,k.indeks) { ver -1; }
+    değişken isaret: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/TANI.AC"};
+    eşleş kd_icerik(d,isaret) {
+        hata(e) => { ver -1; }
+        tamam(b) => { eğer dizi_boyut(b)==0 { ver d.kok; } }
+    }
+    ver -1;
+}
+küresel değişken kd_esp_gunluk_var: mantıksal=yanlış;
+işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken no: tam32=kd_tani_esp(d);
+    eğer no<0 { ver tamam(yanlış); }
+    değişken tarih: tam64=0;
+    eşleş rtc_oku() { hata(e)=>{} tamam(v)=>{ tarih=damga::takvim_unix(v); } }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/GUNLUK.TXT"};
+    değişken eski: Dizi<dtam8> = [];
+    değişken var: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) {
+        hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+        tamam(b) => { eski=b; var=doğru; }
+    }
+    eşleş acilis_gunluk_ekle(eski,kd_log_baytlari(),tarih) {
+        hata(e)=>{ver hata(e);}
+        tamam(veri)=>{
+            eşleş kd_esp_yaz(d,y,veri,var) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{güvensiz { kd_esp_gunluk_var=doğru; } ver tamam(v);}
+            }
+        }
+    }
+}
+// Yalnız açılış tanısı çağırır. Kullanıcı komutları kd_yazma_izni'nden geçer.
+işlev kd_esp_yaz(d: &değişken KabukDisk,y: KabukYol,veri: Dizi<dtam8>,var: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken islem: FatYazIslem=FatYazIslem::Yaz(veri);
+    eğer var { islem=FatYazIslem::Degistir(veri); }
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kd_fat_yaz_izinli(d,y,&değişken f,islem,doğru) {
+            hata(e)=>{ver hata(e);}
+            tamam(v)=>{
+                değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+                değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+                değişken r: sonuç<mantıksal,metin> = kd_durum_izinli(&değişken a,&değişken k,yanlış,doğru);
+                eşleş r { hata(e)=>{} tamam(ok)=>{r=kd_gunluk_isaret(&değişken a,&değişken k,FAT_GUNLUK_TEMIZ);} }
+                dizi_yaz(d.aygitlar,k.indeks,a);
+                dizi_yaz(d.baglar,y.indeks,k);
+                ver r;
+            }
+        }
+    } }
+}
+işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) -> sonuç<mantıksal,metin> {
+    değişken no: tam32=kd_tani_esp(d);
+    eğer no<0 { ver tamam(yanlış); }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/DONANIM.TXT"};
+    değişken var: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{ eğer ksv_hata(e)!=-2 { ver hata(e); } }
+        tamam(v)=>{var=doğru;}
+    }
+    eşleş kd_donanim_tam(d,x,indeks,doğru) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
+        eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
+            eşleş kd_yol(d,"/ev/donanim.txt") { hata(e)=>{} tamam(ev)=>{
+                eşleş kd_kayit_yaz(d,ev,b) { hata(e)=>{} tamam(v)=>{kd_sync(d);} }
+            } }
+            ver kd_esp_yaz(d,y,b,var);
+        } }
+    } }
+}
+küresel değişken kd_onceki_panik: mantıksal=yanlış;
+işlev kd_panik_esp(d: &değişken KabukDisk) {
+    değişken no: tam32=kd_tani_esp(d);
+    eğer no<0 { ver; }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
+    değişken eski: Dizi<dtam8> = [];
+    değişken yeni_panik: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) { hata(e)=>{ver;} tamam(b)=>{
+        eğer dizi_boyut(b)!=4096 veya (oku_u8(b,0)!=0 ve değil imza_esit(b,0,"PANIK")) { ver; }
+        eski=b;
+        yeni_panik=imza_esit(b,0,"PANIK") ve oku_u8(b,4094)==49;
+        güvensiz { kd_onceki_panik=yeni_panik; }
+    } }
+    değişken k: KabukBag=dizi_al(d.baglar,no);
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    eşleş kd_fat(d,y) { hata(e)=>{ver;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver;} tamam(g)=>{
+            eşleş kv_parcalar(d,k,&değişken f,g,0,4096) { hata(e)=>{ver;} tamam(p)=>{
+                eğer dizi_boyut(p)!=1 { ver; }
+                değişken q: FatOkumaParcasi=dizi_al(p,0);
+                eğer q.lba<k.bpb.ilk_veri_sektoru veya q.lba>k.bpb.toplam_sektor-8 veya q.sektor!=8 veya q.bas!=0 { ver; }
+                değişken port: tam64=0;
+                değişken clb: tam64=0;
+                değişken usb: tam64=0;
+                eşleş a.aygit.durum {
+                    BlokCesidi::Ahci(s)=>{
+                        eğer değil s.hazir veya s.blok_bayt!=512 veya s.port<0 veya s.port>=32 { ver; }
+                        port=a.bar+256+(s.port olarak tam64)*128;
+                        clb=kem_mmio_oku64(port);
+                        eğer clb<4096 veya clb%1024!=0 { ver; }
+                    }
+                    BlokCesidi::Usb(u)=>{
+                        eğer değil bd_panik_usb_kur(a,u) { ver; }
+                        güvensiz {
+                            satıriçi_asm { mimari:x86_64 şablon:r#"leaq kd_panik_usb_yaz(%rip), $0"# çıktı("=r",&usb) }
+                        }
+                    }
+                    _=>{ver;}
+                }
+                eğer yeni_panik {
+                    // Yalnız son sektörün bildirim işaretini tüket. Panik dökümü kalır.
+                    değişken s: Dizi<dtam8> = dizi_olustur(512);
+                    değişken i: tam32=0;
+                    iken i<512 { dizi_ekle(s,dizi_al(eski,3584+i)); i=i+1; }
+                    dizi_yaz(s,510,32 olarak dtam8);
+                    eşleş bd_ham_yaz(&değişken a,k.bolum.bas+q.lba+7,s) {
+                        hata(e)=>{}
+                        tamam(v)=>{bd_flush(&değişken a);}
+                    }
+                    onbellek_gecersiz_kil(&değişken a.onbellek);
+                    dizi_yaz(d.aygitlar,k.indeks,a);
+                }
+                değişken dma: tam64=uefi_surec_sifir_ayir(2);
+                eğer dma==0 { ver; }
+                // Panik kayıt çerçeveleri çekirdeğe tek sahiplikle devredilir.
+                değişken sahip: tekkez<tam64> = tekkez_olustur(dma);
+                güvensiz {
+                    kis_panik_clb=clb; kis_panik_dma=kullan(sahip); kis_panik_lba=k.bolum.bas+q.lba;
+                    kis_panik_port=port; kis_panik_usb=usb;
+                }
+            } }
+        } }
+    } }
+}
+
+
 işlev kd_gunluk_donus(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     değişken p: Dizi<FatDegisiklik> = [];
     değişken adet: tam32 = oku_le32(h,12) olarak tam32;
@@ -5783,7 +6281,7 @@ işlev kd_gunluk_donus(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Diz
         } }
         i=i+1;
     }
-    eşleş kd_yaz_adimlari(a,k,p,yanlış,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_yaz_adimlari(a,k,p,yanlış,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_isaret(a,k,FAT_GUNLUK_ACIK);
 }
 çıplak işlev kd_gunluk_bos(s: Dizi<dtam8>) -> mantıksal {
@@ -6683,6 +7181,7 @@ işlev kd_seri_denetim(x: &değişken XhciDurum,bar: tam64,i: tam32,istek: sonu�
     ver bd_xsur(bar,x);
 }
 işlev kd_seri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
+    eğer uefi_acilis_kipi()==1 { ver hata("guvenli kipte USB seri kapali"); }
     güvensiz { eğer bs_kayit!=0 { ver tamam(doğru); } }
     eğer bar==0 veya değil bh_halka_etkin() { ver hata("USB seri aygiti yok"); }
     değişken i: tam32=0;
@@ -6718,7 +7217,40 @@ işlev kd_seri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,met
     }
     ver kem_mmio_oku64(r);
 }
+küresel değişken bs_gunluk_konum: tam64=0;
+küresel değişken bs_gunluk_ilk: tam64=0;
+küresel değişken bs_gunluk_beklet: mantıksal=yanlış;
+çıplak işlev kd_seri_gunluk_adim() {
+    eğer bs_kayit==0 veya bs_gunluk_beklet veya kgun_adres==0 veya bs_gunluk_ilk==0 { ver; }
+    değişken r: tam64=bs_kayit;
+    eğer kem_mmio_oku64(r)<0 veya kem_mmio_oku64(r)==1 { ver; }
+    eğer bs_gunluk_konum<kgun_taban { bs_gunluk_konum=kgun_taban; }
+    değişken i: tam64=bs_gunluk_konum-kgun_taban;
+    değişken hedef: tam64=kem_mmio_oku64(r+32);
+    değişken n: tam64=0;
+    // Her tur bir DMA aktarımı. Konsol ve ağ çevrimi seri aygıtı beklemez.
+    iken i<kgun_adet ve n<256 {
+        değişken son: tam64=i;
+        iken son<kgun_adet ve kgun_oku(son)!=10 { son=son+1; }
+        eğer son==kgun_adet { i=kgun_adet; }
+        değilse {
+            eğer kgun_taban+i<bs_gunluk_ilk veya kgun_duzey_oku(son)>0 {
+                iken i<=son ve n<256 {
+                    kem_fiz_yaz8(hedef+n,kgun_oku(i)); n=n+1; i=i+1;
+                }
+            } değilse { i=son+1; }
+            bs_gunluk_konum=kgun_taban+i;
+        }
+    }
+    eğer n>0 { bh_toplu_iste(bs_zil,r,n); }
+}
 işlev kd_seri(x: &değişken XhciDurum,bar: tam64,arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz { bs_gunluk_beklet=doğru; }
+    değişken sonuc: sonuç<mantıksal,metin> = kd_seri_komut(x,bar,arg);
+    güvensiz { bs_gunluk_beklet=yanlış; }
+    ver sonuc;
+}
+işlev kd_seri_komut(x: &değişken XhciDurum,bar: tam64,arg: metin) -> sonuç<mantıksal,metin> {
     değişken i: tam32=kd_bosluk(arg);
     değişken kip: metin=kd_bas(arg,i);
     değişken veri: metin=kd_kalan(arg,i);
@@ -6904,7 +7436,7 @@ işlev kd_fsck(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
                         eğer değil onar { ver tamam(doğru); }
                         eşleş kd_fsck_plan(d,k,tablo,r) { hata(e)=>{ver hata(e);} tamam(plan)=>{
                             değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
-                            değişken cikis: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,plan);
+                            değişken cikis: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,plan,yanlış);
                             dizi_yaz(d.aygitlar,k.indeks,a);
                             eşleş cikis { hata(e)=>{k.kesik=doğru;} tamam(v)=>{} }
                             dizi_yaz(d.baglar,y.indeks,k);
@@ -7086,21 +7618,39 @@ işlev hda_komut(h: &değişken HdaHalkalar, adres: tam32, no: tam32, fiil: tam3
     ver yanit;
 }
 
-işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimlik: tam64, giris: mantıksal) -> seçimlik<HdaCodec> {
+işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimlik: tam64, giris: mantıksal,tani: mantıksal) -> seçimlik<HdaCodec> {
     değişken aralik: tam64=hda_komut(h,adres,grup,3840,4);
     değişken ilk: tam32=((aralik>>16)&255) olarak tam32;
     değişken adet: tam32=(aralik&255) olarak tam32;
     eğer aralik<0 veya ilk<1 veya adet<1 veya ilk+adet>128 { ver hiç; }
     değişken agac: Dizi<HdaDugum> = [];
+    değişken sirala: mantıksal=değil giris ve (kimlik>>16)==0x10ec;
+    değişken oncelikler: Dizi<tam32> = [];
+    değişken pinler: tam32=0;
+    değişken daclar: tam32=0;
     değişken no: tam32=ilk;
     iken no<ilk+adet {
         değişken a: tam64=hda_komut(h,adres,no,3840,9);
         eğer a<0 { ver hiç; }
         değişken pin: tam64=0;
-        eğer hda_dugum_turu(a)==4 {
+        değişken tur: tam32=hda_dugum_turu(a);
+        değişken puan: tam32=-1;
+        eğer tur==0 { daclar=daclar+1; }
+        eğer tur==4 {
+            pinler=pinler+1;
             pin=hda_komut(h,adres,no,3840,12);
             eğer pin<0 { ver hiç; }
+            eğer sirala ve (pin&16)!=0 {
+                değişken ayar: tam64=hda_komut(h,adres,no,3868,0);
+                değişken algi: tam64=0;
+                eğer (pin&4)!=0 ve ((ayar>>20)&15)==2 {
+                    algi=hda_komut(h,adres,no,3849,0);
+                    eğer algi<0 { algi=0; }
+                }
+                puan=hda_analog_pin_oncelik(ayar,algi);
+            }
         }
+        eğer sirala { dizi_ekle(oncelikler,puan); }
         değişken baglar: Dizi<tam32> = [];
         eğer (a&256)!=0 {
             değişken uzunluk: tam64=hda_komut(h,adres,no,3840,14);
@@ -7121,28 +7671,40 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
         dizi_ekle(agac,HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar});
         no=no+1;
     }
+    eğer tani {
+        değişken ozet: metin=kd_tamsayi(kd_tamsayi("HDA_WIDGET grup ilk",grup olarak tam64),ilk olarak tam64);
+        ozet=kd_tamsayi(kd_tamsayi(kd_tamsayi(ozet,adet olarak tam64),pinler olarak tam64),daclar olarak tam64);
+        kgun_ilet(ozet,1);
+    }
     değişken yol: seçimlik<HdaYol> = hiç;
-    eğer giris { yol=hda_giris_yolu(agac,ilk); } değilse { yol=hda_cikis_yolu(agac,ilk); }
+    eğer giris { yol=hda_giris_yolu(agac,ilk); }
+    değilse eğer sirala { yol=hda_analog_cikis_yolu(agac,ilk,oncelikler); }
+    değilse { yol=hda_cikis_yolu(agac,ilk); }
     eşleş yol {
         hiç=>{ver hiç;}
         değer(y)=>{ver değer(HdaCodec {adres:adres,kimlik:kimlik,grup:grup,ilk:ilk,agac:agac,yol:y});}
     }
 }
 
-işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal) -> seçimlik<HdaCodec> {
+işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıksal) -> seçimlik<HdaCodec> {
     değişken varolan: tam32=kem_mmio_oku16(h.bar+14)&32767;
     değişken adres: tam32=0;
     iken adres<15 {
         eğer (varolan&(1<<adres))!=0 {
             değişken kimlik: tam64=hda_komut(h,adres,0,3840,0);
             eğer kimlik>0 ve kimlik!=4294967295 {
+                eğer tani {
+                    değişken ad: metin=metin_birlestir(kd_tamsayi("HDA_CODEC",adres olarak tam64)," ");
+                    ad=metin_birlestir(ad,metin_birlestir(kd_hex_n(kimlik>>16,4),metin_birlestir(":",kd_hex_n(kimlik&65535,4))));
+                    kgun_ilet(ad,1);
+                }
                 değişken aralik: tam64=hda_komut(h,adres,0,3840,4);
                 değişken grup: tam32=((aralik>>16)&255) olarak tam32;
                 değişken son: tam32=grup+((aralik&255) olarak tam32);
                 iken aralik>=0 ve grup<son ve grup<128 {
                     değişken tur: tam64=hda_komut(h,adres,grup,3840,5);
                     eğer tur>=0 ve (tur&255)==1 {
-                        eşleş hda_agac_oku(h,adres,grup,kimlik,giris) { hiç=>{} değer(c)=>{ver değer(c);} }
+                        eşleş hda_agac_oku(h,adres,grup,kimlik,giris,tani) { hiç=>{} değer(c)=>{ver değer(c);} }
                     }
                     grup=grup+1;
                 }
@@ -7153,7 +7715,25 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal) -> seçimlik<
     ver hiç;
 }
 
+işlev kd_pci_kara(model: tam32,kimlik: tam64) -> mantıksal {
+    eğer model>=PCI_XHCI ve model<=PCI_UART {
+        ver uefi_surucu_kapali((1 olarak tam64)<<(model-PCI_XHCI));
+    }
+    eğer kimlik==0x156f8086 ve uefi_surucu_kapali(8192) { ver doğru; }
+    eşleş model {
+        1=>{ver uefi_surucu_kapali(256);}
+        2=>{ver uefi_surucu_kapali(512);}
+        3=>{ver uefi_surucu_kapali(1024);}
+        4=>{ver uefi_surucu_kapali(2048);}
+        8=>{ver uefi_surucu_kapali(4096);}
+        _=>{ver yanlış;}
+    }
+}
 işlev pci_uygun_aygit(surucu: tam32) -> sonuç<tam32,metin> {
+    eğer kd_pci_kara(surucu,0) { ver hata("surucu kara listede"); }
+    eğer uefi_acilis_kipi()==1 ve (surucu==PCI_HDA veya surucu==PCI_AC97) {
+        ver hata("guvenli kipte ses kapali");
+    }
     için bdf: kem_pci_islevler() {
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
         eğer pci_surucu(kem_pci_oku32(bdf,0),sinif)==surucu { ver tamam(bdf); }
@@ -7167,13 +7747,13 @@ küresel değişken ses_ac97_pci: tam32=0;
 
 işlev hda_codec_oku(bar: tam64,
     // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
-    pencere: tekkez<tam64>
+    pencere: tekkez<tam64>,tani: mantıksal
 ) -> sonuç<HdaCodec,metin> {
     değişken dma: tam64=kullan(pencere);
     değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA halka baslatilamadi");
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
         değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
-        eşleş hda_codec_ara(&değişken h,yanlış) {
+        eşleş hda_codec_ara(&değişken h,yanlış,tani) {
             hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
             değer(c)=>{sonuc=tamam(c);}
         }
@@ -7185,7 +7765,7 @@ işlev hda_codec_oku(bar: tam64,
     ver sonuc;
 }
 
-işlev hda_kesfet(bdf: tam32) -> sonuç<HdaCodec,metin> {
+işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
     değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
     eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
     kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
@@ -7193,12 +7773,12 @@ işlev hda_kesfet(bdf: tam32) -> sonuç<HdaCodec,metin> {
     eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
     değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-    ver hda_codec_oku(bar,pencere);
+    ver hda_codec_oku(bar,pencere,tani);
 }
 
 işlev ks_ses_kesfet() {
     eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
-        eşleş hda_kesfet(bdf) {
+        eşleş hda_kesfet(bdf,doğru) {
             hata(e)=>{
                 güvensiz {
                     eğer bm_esit(e,"HDA MMIO BAR eslenmedi") { ses_hda_hata=1; }
@@ -7221,7 +7801,7 @@ işlev hda_rapor(satirlar: Dizi<metin>) {
     eşleş pci_uygun_aygit(PCI_HDA) {
         hata(e)=>{dizi_ekle(satirlar,"HDA aygit bulunamadi");}
         tamam(bdf)=>{
-            eşleş hda_kesfet(bdf) {
+            eşleş hda_kesfet(bdf,yanlış) {
                 hata(e)=>{dizi_ekle(satirlar,e);}
                 tamam(c)=>{
                     değişken s: metin=kd_tamsayi("HDA_CODEC",c.adres olarak tam64);
@@ -7416,7 +7996,7 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
         değişken no: tam32=(gcap>>8)&15;
         sonuc=hata("HDA PCM cikisi yok");
         eğer ((gcap>>12)&15)>0 {
-            eşleş hda_codec_ara(&değişken h,yanlış) { hiç=>{} değer(c)=>{
+            eşleş hda_codec_ara(&değişken h,yanlış,yanlış) { hiç=>{} değer(c)=>{
                 eğer hda_codec_cal(&değişken h,c) {
                     sd=bar+128+32*(no olarak tam64);
                     eşleş hda_msi_ac(bdf,sd+3) {
@@ -7528,7 +8108,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
         değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
         r=hata("HDA giriş yolu yok");
         eğer ((kem_mmio_oku16(bar)>>8)&15)>0 {
-            eşleş hda_codec_ara(&değişken h,doğru) { hiç=>{} değer(c)=>{
+            eşleş hda_codec_ara(&değişken h,doğru,yanlış) { hiç=>{} değer(c)=>{
                 eğer hda_codec_kayit(&değişken h,c,c.yol) {
                     sd=bar+128;
                     eşleş hda_msi_ac(bdf,sd+3) {
@@ -7855,7 +8435,7 @@ işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik
         değişken gcap: tam32=kem_mmio_oku16(bar);
         değişken no: tam32=(gcap>>8)&15;
         eğer ((gcap>>12)&15)>0 {
-            eşleş hda_codec_ara(&değişken h,yanlış) {
+            eşleş hda_codec_ara(&değişken h,yanlış,yanlış) {
                 hiç=>{}
                 değer(c)=>{
                     sd=bar+128+32*(no olarak tam64);
@@ -8778,10 +9358,39 @@ işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: Kurulu
     } }
 }
 
+işlev kd_kur_silme_onayi(p: &değişken KsKabukSureci,ad: metin,kapasite: tam64,
+    x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
+    ekran_cift_yaz("KURULUM - DISK SILME ONAYI");
+    ekran_cift_yaz(metin_birlestir(metin_birlestir("Hedef ",ad),metin_birlestir("  sektor ",tam_metin(kapasite))));
+    ekran_cift_yaz("Bu diskteki bolumler ve mevcut veriler silinecek.");
+    değişken beklenen: metin=metin_birlestir("SIL ",ad);
+    ekran_cift_yaz(metin_birlestir("Onay icin yazin: ",beklenen));
+    ekran_cift_yaz("Iptal icin Enter.");
+    ksv_kabugu_ciz();
+    eşleş kb_oku_klavye(p,x,xb,indeks,h,tr) { hata(e)=>{ver yanlış;} tamam(v)=>{ver bm_esit(v,beklenen);} }
+}
+
+işlev kd_kur_eski_tablo_sil(d: &değişken KabukDisk,i: tam32,kapasite: tam64,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+    eşleş bd_bosalt(&değişken ay) {
+        hata(e)=>{ver hata(e);} tamam(v)=>{}
+    }
+    güvensiz { memset(tampon olarak *tam8,0,(KUR_ISARET_LBA+1)*512); }
+    değişken r: sonuç<mantıksal,metin> = kd_kur_dma_yaz(&değişken ay,kapasite-33,33,tampon);
+    eşleş r {
+        hata(e)=>{}
+        tamam(v)=>{r=kd_kur_dma_yaz(&değişken ay,0,(KUR_ISARET_LBA+1) olarak tam32,tampon);}
+    }
+    eşleş r { hata(e)=>{} tamam(v)=>{ r=bd_flush(&değişken ay); } }
+    onbellek_gecersiz_kil(&değişken ay.onbellek);
+    dizi_yaz(d.aygitlar,i,ay);
+    ver r;
+}
 işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
     değişken onay: mantıksal=yanlış;
+    değişken sil: mantıksal=yanlış;
     değişken sifreli: mantıksal=yanlış;
     değişken ad: metin=arg;
     değişken secenek: mantıksal=doğru;
@@ -8789,10 +9398,11 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
         değişken bos: tam32=kd_bosluk(ad);
         değişken sec: metin=kd_bas(ad,bos);
         eğer bm_esit(sec,"--onayla") ve değil onay { onay=doğru; ad=kd_kalan(ad,bos); }
+        değilse eğer bm_esit(sec,"--sil") ve değil sil { sil=doğru; ad=kd_kalan(ad,bos); }
         değilse eğer bm_esit(sec,"--sifreli") ve değil sifreli { sifreli=doğru; ad=kd_kalan(ad,bos); }
         değilse { secenek=yanlış; }
     }
-    eğer metin_uzunluk(ad)==0 { ver hata("kur [--onayla] [--sifreli] <nvmeN|sataN>"); }
+    eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN>"); }
     eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
     eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
@@ -8805,6 +9415,7 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
             değil bm_esit(kaynak.ad,"ag-kurulum")) { ver hata("kur: USB veya ag kurulum acilisi gerekli"); }
         değişken kapasite: tam64=blok_kapasite(ay.aygit);
         eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,bayt_sifir(16),sifreli) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer sil ve değil kd_kur_silme_onayi(p,ad,kapasite,x,xb,indeks,h,tr) { ver hata("kur: silme iptal"); }
         değişken parola: seçimlik<metin> = hiç;
         eğer sifreli {
             ekran_cift_yaz("PAROLA");
@@ -8822,11 +9433,22 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
         değişken aktarim_dma: tekkez<tam64> = tekkez_olustur(bel);
         değişken hedef: tam64=((bel+65535)/65536)*65536;
         değişken r: sonuç<mantıksal,metin> = hata("kur: hedef bulunamadi");
-        eşleş kd_kur_tohum_sec(d,i,kok,ad,onay,hedef) {
+        değişken tohum_sonuc: sonuç<Dizi<dtam8>,metin> = hata("kur: hedef bulunamadi");
+        eğer sil {
+            tohum_sonuc=kd_gpt_tohum(ad);
+        } değilse {
+            tohum_sonuc=kd_kur_tohum_sec(d,i,kok,ad,onay,hedef);
+        }
+        eşleş tohum_sonuc {
             hata(e)=>{r=hata(e);}
             tamam(tohum)=>{eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,tohum,sifreli) {
                 hata(e)=>{r=hata(e);}
-                tamam(plan)=>{r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola);}
+                tamam(plan)=>{
+                    eğer sil {
+                        r=kd_kur_eski_tablo_sil(d,i,kapasite,hedef);
+                        eşleş r { hata(e)=>{} tamam(v)=>{r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola);} }
+                    } değilse { r=kd_kur_aktar(d,kok,i,plan,tohum,hedef,parola); }
+                }
             }}
         }
         uefi_surec_iade(kullan(aktarim_dma),32);
@@ -10992,6 +11614,10 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
     ver tamam(yok);
 }
 
+küresel değişken kabuk_tur_bolge: tam64=0;
+// QMP gözlemi için bölge adresi bağlanmış çekirdekte korunur.
+çıplak işlev kabuk_tur_bolge_oku() -> tam64 { ver kabuk_tur_bolge; }
+
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
     değişken seri: SeriTus = seri_tus_yeni();
@@ -11018,7 +11644,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     }
     eğer kd_giris_var(d) { kd_kilitle(d); }
     değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
-    değişken bos_program: KsProgram = KsProgram {onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
+    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,bitmis_isler:[],islevler:[],islev_derinligi:0,donuyor:yanlış,
@@ -11069,6 +11695,22 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değilse { ekran_cift_yaz("DISK USB"); }
         }
     eşleş bh_hub_dinle(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eğer uefi_acilis_kipi()!=1 { eşleş kd_seri_sec(x,xb) {
+        hata(e)=>{}
+        tamam(v)=>{
+            kgun_ilet("USB SERI GUNLUK HAZIR",1);
+            güvensiz {
+                bs_gunluk_ilk=kgun_taban+kgun_adet;
+                değişken tur: tam32=0;
+                // İlk günlük, klavye ya da ağ olayına gerek kalmadan aktarılır.
+                iken tur<500 ve bh_kok_bekliyor==0 ve bs_kayit!=0 ve
+                    (bs_gunluk_konum<bs_gunluk_ilk veya kem_mmio_oku64(bs_kayit)==1) ve kem_mmio_oku64(bs_kayit)>=0 {
+                    kd_seri_gunluk_adim(); bh_olaylar(); kem_bekle_us(100);
+                    tur=tur+1;
+                }
+            }
+        }
+    } }
     eğer d.veri>=0 ve değil d.oturum {
         değişken baslangic_args: Dizi<metin> = [];
         eşleş kb_betik(d,&değişken p,"/ev/.kabukrc",baslangic_args,yanlış,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
@@ -11080,6 +11722,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
     ks_ses_kesfet();
+    güvensiz { ag_gunluk_ilk=kgun_taban+kgun_adet; }
+    eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
+    eşleş kd_esp_gunluk(d) { hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);} tamam(v)=>{} }
+    kd_panik_esp(d);
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
     değişken masa_yuva: tam64=-1;
@@ -11087,6 +11733,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
+        güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }
         eğer guc_dugme_al() {
             güvensiz { ks_guc_kapat=doğru; eğer masa_yuva>=0 { ks_masa_kapat=doğru; } }
         }
@@ -11106,6 +11753,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
         }
         ag_al();
+        güvensiz { eğer bs_kayit!=0 { bh_olaylar(); kd_seri_gunluk_adim(); } }
         xa_arka_adim(&değişken d.ayna);
         eğer d.uid>=0 ve kb_zaman_yurut(d,&değişken p,x,xb,indeks,&değişken h,&değişken tr) {
             ke_ciz(ke); ke_girdi(ke,satir);
@@ -11466,11 +12114,11 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eğer uefi_mi() { eşleş kd_gecici_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } } }
         eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        eğer uefi_mi() { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
-            güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
+        eğer uefi_mi() ve uefi_acilis_kipi()!=1 { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
+            güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
-        eğer uefi_mi() { ag_ntp_kur(&değişken d); }
+        eğer uefi_mi() { ag_ntp_kur(&değişken d); ag_gunluk_kur(&değişken d); }
         eğer uefi_mi() ve d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             eğer k.kayit.kok ve değil k.kayit.bolum.esp {
@@ -11568,11 +12216,24 @@ işlev main() -> tam32 {
             güvensiz {
                 değişken bilgi: tam64=kem_pvh_bilgi();
                 kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
+                değişken bellek: tam64=uefi_bellek_tani();
+                eşleş bellek {
+                    1=>{kgun_ilet("EFI BELLEK TESTI TAMAM",1);}
+                    2=>{kgun_ilet("EFI BELLEK TESTI HATA",3);}
+                    3=>{kgun_ilet("EFI BELLEK TESTI AYRILAMADI",2);}
+                    _=>{}
+                }
+                değişken kip: tam64=uefi_acilis_kipi();
+                smp_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(64);
+                bd_nvme_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(2);
+                bd_ahci_acilis_izin=değil uefi_surucu_kapali(4);
+                eğer kip==2 { kem_tani_canli=doğru; }
                 eğer kem_tani_canli { bm_yaz("TANI ACILIS"); }
             }
             acilis_goster(0,0);
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0"); kgun_son_duzey(1);
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
+   eğer uefi_acilis_kipi()!=1 ve değil uefi_surucu_kapali(32) { kd_pci_uart_kur(); }
    kap_damga("bellek");
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    guc_sci_kur(b);

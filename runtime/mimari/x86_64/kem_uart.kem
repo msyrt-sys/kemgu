@@ -54,6 +54,8 @@ sabit KGUN_BOY: tam64 = 8192;
 sabit KGUN_TUR_BOY: tam64 = KGUN_BOY/4;
 küresel değişken kgun_adres: tam64 = 0;
 küresel değişken kgun_bas: tam64 = 0;
+// Halka başından atılan baytlar. Bağımsız tüketiciler kendi konumunu izler.
+küresel değişken kgun_taban: tam64 = 0;
 küresel değişken kgun_adet: tam64 = 0;
 küresel değişken kgun_dusen: tam64 = 0;
 küresel değişken kgun_uzun: mantıksal = yanlış;
@@ -91,7 +93,7 @@ küresel değişken kgun_donuk: mantıksal = yanlış;
     eğer kgun_adet == KGUN_BOY {
         değişken c: tam32 = 0;
         iken kgun_adet > 0 ve c != 10 {
-            c=kgun_oku(0); kgun_bas=(kgun_bas+1)%KGUN_BOY; kgun_adet=kgun_adet-1;
+            c=kgun_oku(0); kgun_bas=(kgun_bas+1)%KGUN_BOY; kgun_adet=kgun_adet-1; kgun_taban=kgun_taban+1;
         }
         kgun_dusen=kgun_dusen+1;
         eğer c != 10 { kgun_uzun=b != 10; ver; }
@@ -115,6 +117,7 @@ işlev kgun_ilet(metin_: metin,duzey: tam32) {
 // QEMU 16550 karalama yazmacını uygular → seri çıktı DEĞİŞMEZ. 0 = bilinmiyor, 1 = var, 2 = yok.
 küresel değişken kem_uart_durum: tam32 = 0;
 küresel değişken kem_uart_port: tam32 = 1016;
+küresel değişken kem_uart_pci_port: tam32 = 0;
 çıplak işlev kem_uart_efi(bilgi: tam64) {
     değişken p: *tam64=(bilgi+320) olarak *tam64;
     değişken port: tam64=*p;
@@ -123,16 +126,19 @@ küresel değişken kem_uart_port: tam32 = 1016;
         kem_uart_durum=0;
     }
 }
+çıplak işlev kem_uart_karalama(port: tam32) -> mantıksal {
+    değişken karalama: dtam16=(port+7) olarak dtam16;
+    değişken eski: dtam8=kem_port_oku8(karalama);
+    kem_port_yaz8(karalama,90 olarak dtam8);
+    değişken a: tam32=kem_port_oku8(karalama) olarak tam32;
+    kem_port_yaz8(karalama,165 olarak dtam8);
+    değişken b: tam32=kem_port_oku8(karalama) olarak tam32;
+    kem_port_yaz8(karalama,eski);
+    ver a==90 ve b==165;
+}
 çıplak işlev kem_uart_var() -> mantıksal {
     eğer kem_uart_durum == 0 {
-        değişken karalama: dtam16=(kem_uart_port+7) olarak dtam16;
-        değişken eski: dtam8=kem_port_oku8(karalama);
-        kem_port_yaz8(karalama, 90 olarak dtam8);
-        değişken a: tam32 = kem_port_oku8(karalama) olarak tam32;
-        kem_port_yaz8(karalama, 165 olarak dtam8);
-        değişken b: tam32 = kem_port_oku8(karalama) olarak tam32;
-        kem_port_yaz8(karalama, eski);
-        eğer a == 90 ve b == 165 { kem_uart_durum = 1; } değilse { kem_uart_durum = 2; }
+        eğer kem_uart_karalama(kem_uart_port) { kem_uart_durum=1; } değilse { kem_uart_durum=2; }
     }
     ver kem_uart_durum == 1;
 }
@@ -159,18 +165,33 @@ addq $$128,%rsp"#
     }
     kem_uart_ham_yaz(b);
 }
-çıplak işlev kem_uart_ham_yaz(b: tam32) {
-    eğer değil kem_uart_var() { ver; }
+çıplak işlev kem_uart_port_yaz(port: tam32,b: tam32,sinir: tam32) {
     değişken deneme: tam32 = 0;
-    iken deneme < 100000 {
-        değişken lsr: tam32 = kem_port_oku8((kem_uart_port+5) olarak dtam16) olarak tam32;
-        // THRE set → yoklamayı BİTİR (döngüden çık), yazma AŞAĞIDA yapılır.
-        // ⚠ Burada `ver;` YAZMA: işlev yazmadan döner, mesaj SESSİZCE kaybolur
-        // (tur 3 üretiminde öyleydi; calistir_kem_os_x86 Kanıt 5 yakaladı).
-        eğer (lsr & 32) != 0 { deneme = 100000; }
-        değilse { deneme = deneme + 1; }
+    iken deneme < sinir {
+        değişken lsr: tam32 = kem_port_oku8((port+5) olarak dtam16) olarak tam32;
+        eğer (lsr&32)!=0 { kem_port_yaz8(port olarak dtam16,b olarak dtam8); ver; }
+        deneme=deneme+1;
     }
-    kem_port_yaz8(kem_uart_port olarak dtam16, b olarak dtam8);
+    eğer port==kem_uart_port { kem_port_yaz8(port olarak dtam16,b olarak dtam8); }
+}
+çıplak işlev kem_uart_ham_yaz(b: tam32) {
+    eğer kem_uart_var() { kem_uart_port_yaz(kem_uart_port,b,100000); }
+    eğer kem_uart_pci_port!=0 { kem_uart_port_yaz(kem_uart_pci_port,b,1000); }
+}
+çıplak işlev kem_uart_pci_kur(port: tam32) -> mantıksal {
+    eğer port==kem_uart_port veya port<256 veya port>65528 veya değil kem_uart_karalama(port) { ver yanlış; }
+    kem_port_yaz8((port+3) olarak dtam16,3 olarak dtam8);
+    kem_port_yaz8((port+1) olarak dtam16,0 olarak dtam8);
+    kem_port_yaz8((port+3) olarak dtam16,131 olarak dtam8);
+    kem_port_yaz8(port olarak dtam16,1 olarak dtam8);
+    kem_port_yaz8((port+1) olarak dtam16,0 olarak dtam8);
+    kem_port_yaz8((port+3) olarak dtam16,3 olarak dtam8);
+    kem_port_yaz8((port+2) olarak dtam16,7 olarak dtam8);
+    kem_port_yaz8((port+4) olarak dtam16,3 olarak dtam8);
+    kem_uart_pci_port=port;
+    değişken i: tam64=0;
+    iken i<kgun_adet { kem_uart_port_yaz(port,kgun_oku(i),1000); i=i+1; }
+    ver doğru;
 }
 
 // Kaydı değiştirmeden en son tam satırları yaz; her çağrı en çok 1024 bayt.
@@ -187,8 +208,15 @@ addq $$128,%rsp"#
 // [D-706] UART alma kancaları (kis_satir_oku, kem_gorev_cekirdek.kem). 16550: LSR (0x3FD =
 // 1021) bit0 = alınacak veri hazır; veri 0x3F8 (1016). arm64 ikizi kem_mmu.kem (PL011 RXFE).
 çıplak işlev kis_rx_hazir() -> tam32 {
-    eğer değil kem_uart_var() { ver 0; }   // [D-866] COM1 yok: LSR 0xFF'te "veri hazır" sahte 1 olurdu
-    eğer ((kem_port_oku8((kem_uart_port+5) olarak dtam16) olarak tam32) & 1) != 0 { ver 1; }
+    eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port) { ver 1; }
+    eğer kem_uart_pci_port!=0 ve kem_uart_rx_dolu(kem_uart_pci_port) { ver 1; }
     ver 0;
 }
-çıplak işlev kis_rx_oku() -> tam32 { ver kem_port_oku8(kem_uart_port olarak dtam16) olarak tam32; }
+çıplak işlev kem_uart_rx_dolu(port: tam32) -> mantıksal {
+    ver ((kem_port_oku8((port+5) olarak dtam16) olarak tam32)&1)!=0;
+}
+çıplak işlev kis_rx_oku() -> tam32 {
+    eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port) { ver kem_port_oku8(kem_uart_port olarak dtam16) olarak tam32; }
+    eğer kem_uart_pci_port!=0 ve kem_uart_rx_dolu(kem_uart_pci_port) { ver kem_port_oku8(kem_uart_pci_port olarak dtam16) olarak tam32; }
+    ver 0;
+}

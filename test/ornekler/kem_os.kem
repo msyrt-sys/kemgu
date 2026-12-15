@@ -56,7 +56,7 @@ işlev uart_bayt(b: tam32) {
     }
     mmio_yaz32(y, t + UART_DR, b);
     geri_al(y);
-    arf_bayt(b&255);
+    arf_bayt(b&255); av_tani_log_bayt(b);
 }
 
 // Metni bayt-bayt yaz (metin_bayt bare-metal, kdl_metin_bare.c/bm_a64_metin.o).
@@ -401,6 +401,8 @@ işlev ko_fat_kabuk(base: tam64) -> tam32 {
             değişken bagli: KabukDisk=disk;
             eğer değil av_oturum_baslat(&değişken bagli) { uart_satir("ARM ABI HATA"); ver 1; }
             uart_satir("ARM ABI v2");
+            eşleş av_tani_acilis(&değişken bagli) { hata(e)=>{uart_metin("ESP GUNLUK "); uart_satir(e);} tamam(v)=>{} }
+            av_tani_panik_kur(&değişken bagli);
             güvensiz { değişken q: *KabukDisk=(&bagli) olarak *KabukDisk; av_bagli_disk=q olarak tam64; }
             av_kabuk(&değişken bagli);
             güvensiz { av_bagli_disk=0; }
@@ -410,6 +412,7 @@ işlev ko_fat_kabuk(base: tam64) -> tam32 {
 }
 
 işlev main() -> tam32 {
+    güvensiz { av_tani_halka=malloc(8192) olarak tam64; }
     // TÜM konsol çıktısı .kem-native UART sürücüsünden (uart_satir/uart_tam_satir) —
     // C kdl_yazdir_metin/tam ÇAĞRISI YOK (D-245, Faz-2a: eski yol silindi).
     uart_satir("=== KEMGU .kem-OS (Faz-2a: konsol cikti .kem-native UART) ===");

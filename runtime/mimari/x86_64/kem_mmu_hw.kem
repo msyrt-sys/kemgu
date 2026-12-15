@@ -535,8 +535,153 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
         bozulan("~{rax}") bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{rsi}")
         bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}") bozulan("~{cc}") bozulan("~{memory}") } }
 }
+// ESP'deki sabit dosyanın bitişik zinciri normal açılışta doğrulanır.
+küresel değişken kis_panik_port: tam64=0;
+küresel değişken kis_panik_clb: tam64=0;
+küresel değişken kis_panik_lba: tam64=0;
+küresel değişken kis_panik_dma: tam64=0;
+küresel değişken kis_panik_usb: tam64=0;
+
+çıplak işlev kis_panik_ahci_komut(port: tam64,clb: tam64,tablo: tam64,lba: tam64,dma: tam64,adet: tam32,komut: tam32) -> mantıksal {
+    eğer (kem_mmio_oku32(port+40)&15)!=3 veya (kem_mmio_oku32(port+24)&17)!=17 veya
+        kem_mmio_oku64(port)!=clb veya kem_mmio_oku32(port+52)!=0 veya kem_mmio_oku32(port+56)!=0 veya
+        (kem_mmio_oku32(port+32)&136)!=0 { ver yanlış; }
+    memset(tablo olarak *tam8,0,144);
+    kem_fiz_yaz8(tablo,39); kem_fiz_yaz8(tablo+1,128); kem_fiz_yaz8(tablo+2,komut);
+    değişken baslik: tam64=5;
+    eğer adet!=0 {
+        kem_fiz_yaz8(tablo+4,(lba&255) olarak tam32);
+        kem_fiz_yaz8(tablo+5,((lba>>8)&255) olarak tam32);
+        kem_fiz_yaz8(tablo+6,((lba>>16)&255) olarak tam32); kem_fiz_yaz8(tablo+7,64);
+        kem_fiz_yaz8(tablo+8,((lba>>24)&255) olarak tam32);
+        kem_fiz_yaz8(tablo+9,((lba>>32)&255) olarak tam32);
+        kem_fiz_yaz8(tablo+10,((lba>>40)&255) olarak tam32);
+        kem_fiz_yaz8(tablo+12,adet);
+        kem_mmio_yaz64(tablo+128,dma);
+        kem_mmio_yaz32(tablo+140,((adet*512)-1) olarak tam64);
+        baslik=65605; // CFL=5, W=1, PRDTL=1
+    }
+    kem_mmio_yaz64(clb,baslik); kem_mmio_yaz64(clb+8,tablo);
+    kem_mmio_yaz64(clb+16,0); kem_mmio_yaz64(clb+24,0);
+    kem_mmio_yaz32(port+16,4294967295);
+    kem_dma_bariyeri();
+    kem_mmio_yaz32(port+56,1);
+    değişken i: tam32=0;
+    iken i<1000 ve (kem_mmio_oku32(port+56)&1)!=0 ve (kem_mmio_oku32(port+16)&1073741824)==0 {
+        kem_bekle_us(100); i=i+1;
+    }
+    ver (kem_mmio_oku32(port+56)&1)==0 ve (kem_mmio_oku32(port+16)&1073741824)==0 ve
+        (kem_mmio_oku32(port+32)&1)==0;
+}
+çıplak işlev kis_panik_diske(m: metin,rsp: tam64,rbp: tam64,cr3: tam64) {
+    değişken port: tam64=kis_panik_port;
+    değişken dma: tam64=kis_panik_dma;
+    eğer (port==0 ve kis_panik_usb==0) veya dma==0 { ver; }
+    kis_panik_port=0;
+    memset(dma olarak *tam8,32,4096);
+    değişken n: tam32=kis_panik_yazi(dma,0,"PANIK");
+    n=kis_panik_bayt(dma,n,10);
+    n=kis_panik_yazi(dma,n,m);
+    n=kis_panik_bayt(dma,n,10);
+    kis_panik_ozet(dma,rsp,rbp,cr3,n);
+    kem_fiz_yaz8(dma+4094,49); kem_fiz_yaz8(dma+4095,10);
+    değişken usb: tam64=kis_panik_usb;
+    eğer usb!=0 {
+        kis_panik_usb=0;
+        değişken yazildi: tam64=0;
+        güvensiz {
+            satıriçi_asm { mimari:x86_64 şablon:r#"movq %rsp,%r11
+subq $$128,%rsp
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call *$1
+movq (%rsp),%rsp"# çıktı("={rax}",&yazildi)
+            girdi("r",usb) girdi("{rdi}",dma) girdi("{rsi}",kis_panik_lba)
+            bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}") bozulan("~{rdx}")
+            bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+            bozulan("~{cc}") bozulan("~{memory}") }
+        }
+        eğer yazildi==1 { kis_metin("PANIK.TXT yazildi"); kis_satir(); }
+        ver;
+    }
+    eğer kis_panik_ahci_komut(port,kis_panik_clb,dma+4096,kis_panik_lba,dma,8,53) {
+        eğer kis_panik_ahci_komut(port,kis_panik_clb,dma+4096,0,0,0,234) {
+            kis_metin("PANIK.TXT yazildi"); kis_satir();
+        }
+    }
+}
+
+// Sabit GOP kaydının ilk sayfasındaki boş alan panik metnine ayrılır.
+çıplak işlev kis_panik_bayt(t: tam64,n: tam32,c: tam32) -> tam32 {
+    eğer n>=4032 { ver n; }
+    değişken p: *dtam8=(t+((n olarak tam64))) olarak *dtam8;
+    *p=c olarak dtam8;
+    ver n+1;
+}
+çıplak işlev kis_panik_yazi(t: tam64,n: tam32,m: metin) -> tam32 {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(m) ve n<4032 {
+        n=kis_panik_bayt(t,n,metin_bayt(m,i) olarak tam32); i=i+1;
+    }
+    ver n;
+}
+çıplak işlev kis_panik_hex(t: tam64,n: tam32,v: tam64) -> tam32 {
+    değişken i: tam32=60;
+    iken i>=0 {
+        değişken b: tam32=((v>>i)&15) olarak tam32;
+        eğer b<10 { n=kis_panik_bayt(t,n,b+48); }
+        değilse { n=kis_panik_bayt(t,n,b+87); }
+        i=i-4;
+    }
+    ver n;
+}
+çıplak işlev kis_panik_ozet(t: tam64,rsp: tam64,rbp: tam64,cr3: tam64,n: tam32) -> tam32 {
+    n=kis_panik_yazi(t,n,"RSP ");
+    n=kis_panik_hex(t,n,rsp);
+    n=kis_panik_yazi(t,n," RBP "); n=kis_panik_hex(t,n,rbp);
+    n=kis_panik_yazi(t,n," CR3 "); n=kis_panik_hex(t,n,cr3);
+    n=kis_panik_bayt(t,n,10); n=kis_panik_yazi(t,n,"YIGIN");
+    değişken son: tam64=(rsp&-4096)+4080;
+    değişken adet: tam32=0;
+    // Yalnız giriş yığınının aynı eşlenmiş sayfasındaki, artan çerçeveler.
+    iken adet<4 ve rbp>=rsp ve rbp<=son ve rbp%8==0 {
+        değişken ust: *tam64=rbp olarak *tam64;
+        değişken donus: *tam64=(rbp+8) olarak *tam64;
+        n=kis_panik_yazi(t,n," "); n=kis_panik_hex(t,n,*donus);
+        eğer *ust<=rbp { rbp=0; } değilse { rbp=*ust; }
+        adet=adet+1;
+    }
+    eğer adet==0 { n=kis_panik_yazi(t,n," cerceve yok"); }
+    n=kis_panik_bayt(t,n,10); n=kis_panik_yazi(t,n,"SON 20 GUNLUK SATIRI"); n=kis_panik_bayt(t,n,10);
+    eğer kgun_adres==0 veya kgun_adet==0 { ver n; }
+    değişken j: tam64=kgun_adet-1;
+    değişken satir: tam32=0;
+    eğer kgun_oku(j)==10 { j=j-1; }
+    iken j>=0 ve satir<20 {
+        eğer kgun_oku(j)==10 { satir=satir+1; }
+        j=j-1;
+    }
+    j=j+1;
+    eğer satir==20 { j=j+1; }
+    değişken sutun: tam32=0;
+    iken j<kgun_adet ve n<4032 {
+        değişken c: tam32=kgun_oku(j);
+        eğer c==10 { n=kis_panik_bayt(t,n,c); sutun=0; }
+        değilse eğer sutun<72 {
+            eğer c<32 veya c>126 { c=46; }
+            n=kis_panik_bayt(t,n,c); sutun=sutun+1;
+        }
+        j=j+1;
+    }
+    ver n;
+}
 çıplak işlev kdl_panik(m: metin) {
     kg_irq_kapat(); kis_panik_gir();
+    değişken rsp: tam64=0; değişken rbp: tam64=0; değişken cr3: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq %rsp,$0
+movq %rbp,$1
+movq %cr3,$2"# çıktı("=r", &rsp) çıktı("=r", &rbp) çıktı("=r", &cr3) } }
     kgun_donuk=doğru;
     eğer değil kis_ist_denetle() { kis_metin("IST KANARYA BOZUK"); kis_satir(); }
     // Ekran modülüne sembol bağımlılığı yok: ekransız birleşik çekirdekler de bağlanır.
@@ -556,13 +701,20 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
             iken x < gen { değişken px: *dtam32 = (fb+y*adim+x*4) olarak *dtam32; *px=11141120 olarak dtam32; x=x+1; }
             y=y+1;
         }
+        değişken ozet: tam64=t+64;
+        değişken ozet_boy: tam32=kis_panik_ozet(ozet,rsp,rbp,cr3,0);
         değişken tur: tam32 = 0;
-        iken tur < 2 {
+        iken tur < 2 veya (tur==2 ve kgun_adres!=0) {
             değişken met: metin = "PANIK"; eğer tur == 1 { met=m; }
             değişken n: tam32 = metin_uzunluk(met); değişken i: tam32 = 0;
-            değişken x: tam64 = 8; y=8; eğer tur == 1 { y=28; }
+            değişken x: tam64 = 8; y=8;
+            eğer tur==1 { y=28; }
+            eğer tur==2 { y=76; n=ozet_boy; }
             iken i < n ve y+16 <= yuk {
-                değişken kod: tam32 = (metin_bayt(met,i) olarak tam32)&255; i=i+1;
+                değişken kod: tam32 = 0;
+                eğer tur<2 { kod=(metin_bayt(met,i) olarak tam32)&255; }
+                değilse { değişken q: *dtam8=(ozet+(i olarak tam64)) olarak *dtam8; kod=(*q) olarak tam32; }
+                i=i+1;
                 değişken ek: tam32 = 0;
                 eğer kod >= 240 { kod=kod&7; ek=3; }
                 değilse eğer kod >= 224 { kod=kod&15; ek=2; }
@@ -599,6 +751,7 @@ movq (%rsp),%rsp"# girdi("r",kis_panik_lapic) bozulan("~{rdi}")
         kis_metin("PANIK ONCEKI GUNLUK"); kis_satir();
         kem_uart_son_gunluk();
     }
+    kis_panik_diske(m,rsp,rbp,cr3);
     iken doğru { kdl_idle(); }
 }
 

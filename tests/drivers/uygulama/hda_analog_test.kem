@@ -1,0 +1,23 @@
+kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
+
+işlev pin_mi(agac: Dizi<HdaDugum>, puanlar: Dizi<tam32>, pin: tam32) -> mantıksal {
+    eşleş hda_analog_cikis_yolu(agac,2,puanlar) {
+        hiç => { ver pin<0; }
+        değer(y) => { ver y.pin==pin ve y.cevirici==2; }
+    }
+}
+
+işlev main() -> tam32 {
+    // Python: (port_connectivity << 30) | (default_device << 20).
+    değişken hoparlor: tam32=hda_analog_pin_oncelik(0x80100000,0);
+    değişken bagli: tam32=hda_analog_pin_oncelik(0x00200000,0x80000000);
+    değişken acik: tam32=hda_analog_pin_oncelik(0x00200000,0);
+    değişken yok: tam32=hda_analog_pin_oncelik(0x40200000,0x80000000);
+    değişken agac: Dizi<HdaDugum> = [HdaDugum {no:2,yetenek:1,pin:0,baglar:[]},
+        HdaDugum {no:3,yetenek:0x400100,pin:16,baglar:[2]},HdaDugum {no:4,yetenek:0x400100,pin:16,baglar:[2]}];
+    eğer değil pin_mi(agac,[-1,hoparlor,bagli],4) { ver 1; }
+    eğer değil pin_mi(agac,[-1,hoparlor,acik],3) { ver 2; }
+    değişken bos: Dizi<tam32> = [];
+    eğer değil pin_mi(agac,[-1,-1,yok],-1) veya değil pin_mi(agac,bos,-1) { ver 3; }
+    ver 0;
+}

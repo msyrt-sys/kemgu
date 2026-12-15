@@ -77,8 +77,9 @@ genel işlev ramfs_yaz(s: &değişken RamDosyalar,y: RamYer,boy: tam32,dizin: ma
     değişken eski: Dizi<tam32> = [];
     eğer no > 0 {
         değişken once: RamDugum = dizi_al(s.dugumler,no);
-        eğer once.dizin { ver hata("hedef dizin"); } eski=once.sayfalar;
+        eğer once.dizin { ver hata("hedef dizin"); } eski=once.sayfalar; n.ad=once.ad;
     } değilse {
+        n.ad=metin_kes(y.ad,0,metin_uzunluk(y.ad));
         no=1; değişken bos: mantıksal = yanlış;
         iken no < dizi_boyut(s.dugumler) ve değil bos { değişken k: RamDugum = dizi_al(s.dugumler,no); eğer k.etkin { no=no+1; } değilse { bos=doğru; } }
         eğer no > dizi_boyut(s.dolu)*8 { ver hata("/ram dugum siniri"); }
@@ -107,5 +108,5 @@ genel işlev ramfs_tasi(s: &değişken RamDosyalar,eski: RamYer,yeni: RamYer) ->
     eğer eski.no <= 0 veya yeni.no >= 0 { ver hata("/ram tasima hedefi"); }
     değişken n: RamDugum = dizi_al(s.dugumler,eski.no); değişken ust: tam32 = yeni.ust;
     iken ust > 0 { eğer ust == eski.no { ver hata("dizin kendi altina tasinamaz"); } değişken a: RamDugum = dizi_al(s.dugumler,ust); ust=a.ust; }
-    n.ust=yeni.ust; n.ad=yeni.ad; dizi_yaz(s.dugumler,eski.no,n); ver tamam(doğru);
+    n.ust=yeni.ust; n.ad=metin_kes(yeni.ad,0,metin_uzunluk(yeni.ad)); dizi_yaz(s.dugumler,eski.no,n); ver tamam(doğru);
 }

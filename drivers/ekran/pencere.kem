@@ -156,16 +156,33 @@ genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
 }
 
 // Alt basılıyken kullanılan sıra, odağın değişip z sırasını güncellemesinden etkilenmez.
-genel işlev pnc_gecis_sirasi(m: &PencereMasa) -> Dizi<tam32> {
-    değişken sira: Dizi<tam32> = [];
-    eğer m.odak>=0 { dizi_ekle(sira,m.odak); }
+genel yapı PencereGecis {
+    genel sira: Dizi<tam32>;
+    genel adet: tam32;
+}
+
+işlev pnc_gecis_ekle(g: &değişken PencereGecis, kimlik: tam32) {
+    eğer g.adet==dizi_boyut(g.sira) { dizi_ekle(g.sira,kimlik); }
+    değilse { dizi_yaz(g.sira,g.adet,kimlik); }
+    g.adet=g.adet+1;
+}
+
+// Açık pencere sayısı küçülse bile tampon sonraki Alt+Tab için tutulur.
+genel işlev pnc_gecis_yaz(m: &PencereMasa, g: &değişken PencereGecis) {
+    g.adet=0;
+    eğer m.odak>=0 { pnc_gecis_ekle(g,m.odak); }
     değişken i: tam32=dizi_boyut(m.pencereler)-1;
     iken i>=0 {
         değişken p: Pencere=dizi_al(m.pencereler,i);
-        eğer p.acik ve p.masa_no==m.masa_no ve p.kimlik!=m.odak { dizi_ekle(sira,p.kimlik); }
+        eğer p.acik ve p.masa_no==m.masa_no ve p.kimlik!=m.odak { pnc_gecis_ekle(g,p.kimlik); }
         i=i-1;
     }
-    ver sira;
+}
+
+genel işlev pnc_gecis_sirasi(m: &PencereMasa) -> Dizi<tam32> {
+    değişken g: PencereGecis=PencereGecis {sira:[],adet:0};
+    pnc_gecis_yaz(m,&değişken g);
+    ver g.sira;
 }
 işlev pnc_kapat(m: &değişken PencereMasa, i: tam32) {
     değişken p: Pencere=dizi_al(m.pencereler,i);

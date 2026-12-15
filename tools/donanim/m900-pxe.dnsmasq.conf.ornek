@@ -1,0 +1,14 @@
+# M900 ile doğrudan bağlı, ayrı test ağı. Arayüzü ve mutlak yolu yerelde düzenleyin.
+port=0
+interface=enxM900
+listen-address=172.30.46.1
+bind-interfaces
+dhcp-range=172.30.46.10,172.30.46.20,255.255.255.0,15m
+# Ağ geçidi ve DNS sunucusu duyurulmaz.
+dhcp-option=3
+dhcp-option=6
+dhcp-match=set:efi64,option:client-arch,7
+dhcp-match=set:efi64,option:client-arch,9
+dhcp-boot=tag:efi64,BOOTX64.EFI
+enable-tftp
+tftp-root=/mutlak/yol/kemgu/build/ag_acilis

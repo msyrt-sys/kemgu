@@ -1,6 +1,27 @@
 // Donanım raporu PCI sınıfını ve ağ aygıtının sürücü eşlemesini kullanır.
 kullan drivers::ag::arayuz::{ ag_model_adi };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
+kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+
+// SMBIOS Type 1 ürün alanı makine tipinin ardından model uzantısını taşıyabilir.
+genel işlev pci_m900_tiny(uretici: metin, urun: metin) -> mantıksal {
+    ver metin_esit(uretici,"LENOVO") ve (metin_esit(urun,"ThinkCentre M900 Tiny") veya
+        (metin_uzunluk(urun)>=4 ve metin_esit(metin_kes(urun,0,4),"10FL")));
+}
+
+genel işlev pci_m900_aygit_adi(kim: tam64,sinif: tam64) -> metin {
+    eşleş kim {
+        0x156f8086 => { ver "Intel I219-LM"; }
+        0xa12f8086 => { ver "Sunrise Point xHCI"; }
+        0xa1708086 => { ver "Intel HDA"; }
+        0xa13a8086 => { ver "Intel MEI"; }
+        0xa13d8086 => { ver "Intel KT (AMT SOL)"; }
+        0x19128086 => { ver "Intel HD Graphics 530"; }
+        _ => {}
+    }
+    eğer (kim&65535)==0x8086 ve (sinif>>8)==0x0106 { ver "Intel SATA AHCI"; }
+    eğer (kim&65535)==0x8086 ve (sinif>>8)==0x0104 { ver "Intel SATA RAID"; }
+    ver "";
+}
 
 genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     değişken ana: tam64=sinif>>16;
@@ -21,5 +42,6 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     eğer model==PCI_AHCI { ver "AHCI ahci"; }
     eğer model==PCI_HDA { ver "HDA hda"; }
     eğer model==PCI_AC97 { ver "AC97 ac97"; }
+    eğer model==PCI_UART { ver "PCI seri 16550"; }
     ver "";
 }

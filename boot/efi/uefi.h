@@ -12,6 +12,9 @@ typedef struct { U32 a; U16 b,c; U8 d[8]; } Guid;
 typedef struct { U64 imza; U32 surum,boy,crc,ayrilmis; } Baslik;
 typedef struct Metin Metin;
 struct Metin { void *reset; Durum (*yaz)(Metin*,U16*); };
+typedef struct { U16 tarama, karakter; } Tus;
+typedef struct Girdi Girdi;
+struct Girdi { void *reset; Durum (*oku)(Girdi*,Tus*); void *bekle; };
 typedef struct { Guid guid; void *adres; } Tablo;
 typedef struct {
  Baslik bas;
@@ -19,7 +22,12 @@ typedef struct {
  Durum (*sayfa)(U32,U32,U64,U64*); void *free_pages;
  Durum (*harita)(U64*,void*,U64*,U64*,U32*);
  Durum (*havuz)(U32,U64,void**); Durum (*birak)(void*);
- void *create_event,*set_timer,*wait_event,*signal_event,*close_event,*check_event;
+ Durum (*olay_yeni)(U32,U64,void*,void*,void**);
+ Durum (*sayac)(void*,U32,U64);
+ Durum (*olay_bekle)(U64,void**,U64*);
+ void *signal_event;
+ Durum (*olay_kapat)(void*);
+ void *check_event;
  void *install_protocol,*reinstall_protocol,*uninstall_protocol;
  Durum (*protokol)(void*,Guid*,void**);
  void *reserved,*register_notify,*locate_handle,*locate_device,*install_table;
@@ -41,7 +49,7 @@ typedef struct {
 } Runtime;
 typedef struct {
  Baslik bas; U16 *uretici; U32 surum;
- void *girdi_handle,*girdi,*cikti_handle; Metin *cikti;
+ void *girdi_handle; Girdi *girdi; void *cikti_handle; Metin *cikti;
  void *hata_handle,*hata; Runtime *runtime; Servis *servis;
  U64 adet; Tablo *tablolar;
 } Sistem;
@@ -79,7 +87,8 @@ typedef struct { U64 alan[24]; } Acilis;
 #define OFS(T,F,N) _Static_assert(offsetof(T,F)==(N),#T "." #F)
 OFS(Servis,sayfa,40); OFS(Servis,harita,56); OFS(Servis,protokol,152);
 OFS(Servis,bitir,232); OFS(Servis,bul,320); OFS(Sistem,servis,96);
-OFS(Servis,tara,312);
+OFS(Servis,tara,312); OFS(Servis,olay_yeni,80); OFS(Servis,olay_bekle,96);
+OFS(Sistem,girdi,48); OFS(Girdi,bekle,16);
 OFS(Runtime,degisken_oku,72); OFS(Runtime,degisken_yaz,88);
 OFS(Sistem,adet,104); OFS(Sistem,tablolar,112); OFS(Metin,yaz,8);
 OFS(Yuklu,aygit,24); OFS(Yuklu,taban,64); OFS(Dosya,oku,32);

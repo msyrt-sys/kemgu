@@ -45,6 +45,17 @@ işlev sona(c: &değişken Onbellek, konum: tam32, yeni: OnbellekKaydi) {
 genel işlev onbellek_oku(c: &değişken Onbellek, lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
     değişken i: tam32 = bul(c,lba); eğer i < 0 { ver hata("onbellekte yok"); } değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); sona(c,i,k); ver tamam(kopya(k.veri));
 }
+// Tampon çağırana aittir. Kaçırmada tampon değiştirilmez.
+genel işlev onbellek_oku_yaz(c: &değişken Onbellek,lba: tam64,hedef: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer dizi_boyut(hedef)!=c.sektor { ver hata("onbellek hedef boyu"); }
+    değişken i: tam32=bul(c,lba);
+    eğer i<0 { ver tamam(yanlış); }
+    değişken k: OnbellekKaydi=dizi_al(c.kayitlar,i);
+    değişken j: tam32=0;
+    iken j<c.sektor { dizi_yaz(hedef,j,dizi_al(k.veri,j)); j=j+1; }
+    sona(c,i,k);
+    ver tamam(doğru);
+}
 genel işlev onbellek_koy(c: &değişken Onbellek, lba: tam64, b: Dizi<dtam8>, kirli: mantıksal) -> sonuç<mantıksal,metin> {
     eğer lba < 0 veya dizi_boyut(b) != c.sektor veya c.saat == 9223372036854775807 { ver hata("onbellek girdi"); }
     değişken i: tam32 = bul(c,lba);

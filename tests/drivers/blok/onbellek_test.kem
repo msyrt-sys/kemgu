@@ -1,4 +1,4 @@
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, blok_bol };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_oku_yaz, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, blok_bol };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 işlev kabul(r: sonuç<mantıksal,metin>) -> mantıksal { eşleş r { tamam(v) => { ver v; } hata(e) => { ver yanlış; } } }
 işlev test_lru() -> mantıksal {
@@ -44,4 +44,23 @@ işlev test_bol() -> mantıksal {
     eşleş blok_bol(0,1,512,511) { tamam(v) => { ver yanlış; } hata(e) => { } }
     eşleş blok_bol(0,0,512,512) { tamam(v) => { ver yanlış; } hata(e) => { ver doğru; } }
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } eğer değil test_gecersiz_kil() { h=h+1; } ver h; }
+işlev test_oku_yaz() -> mantıksal {
+    eşleş onbellek_yeni(512,2) { hata(e) => { ver yanlış; } tamam(d) => {
+        değişken c: Onbellek=d;
+        değişken veri: Dizi<dtam8> = bayt_sifir(512);
+        değişken hedef: Dizi<dtam8> = bayt_sifir(512);
+        değişken kisa: Dizi<dtam8> = bayt_sifir(511);
+        yaz_u8(veri,511,193); yaz_u8(hedef,511,42);
+        eğer değil kabul(onbellek_koy(&değişken c,1,veri,yanlış)) veya
+            değil kabul(onbellek_koy(&değişken c,2,veri,yanlış)) { ver yanlış; }
+        eşleş onbellek_oku_yaz(&değişken c,1,kisa) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+        eşleş onbellek_oku_yaz(&değişken c,99,hedef) { hata(e)=>{ver yanlış;} tamam(v)=>{eğer v {ver yanlış;}} }
+        eğer oku_u8(hedef,511)!=42 veya değil kabul(onbellek_oku_yaz(&değişken c,1,hedef)) { ver yanlış; }
+        eğer oku_u8(hedef,511)!=193 {ver yanlış;}
+        yaz_u8(hedef,511,14);
+        eğer değil kabul(onbellek_koy(&değişken c,3,veri,yanlış)) { ver yanlış; }
+        eşleş onbellek_oku(&değişken c,2) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+        eşleş onbellek_oku(&değişken c,1) { hata(e)=>{ver yanlış;} tamam(v)=>{ver oku_u8(v,511)==193;} }
+    } }
+}
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } eğer değil test_gecersiz_kil() { h=h+1; } eğer değil test_oku_yaz() { h=h+1; } ver h; }

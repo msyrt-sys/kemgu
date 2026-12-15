@@ -43,7 +43,7 @@ def bos_baytlar(oku, bas, son, serbest):
     return iade
 
 
-def anlik_bellek(c, adresler, *, bos_cekirdek=False):
+def anlik_bellek(c, adresler, *, bos_cekirdek=False, ek_ornek=None):
     c.q.call('stop', {})
     try:
         if bos_cekirdek and 'HLT=1' not in c.q.call('human-monitor-command', {'command-line': 'info registers'}):
@@ -67,18 +67,19 @@ def anlik_bellek(c, adresler, *, bos_cekirdek=False):
         cekirdek_bas = c.symbols['__heap_start']
         cekirdek_boy = c.heap()
         cekirdek_iade = bos_baytlar(c.mem, cekirdek_bas, cekirdek_bas + cekirdek_boy, c.sayi('kem_bos'))
-        return (cekirdek_boy, c.bos_cerceve(), bump - bas, bump - bas - iade,
-                bolge_kullanimi(oku, adresler['kem_global_bolge']),
-                bolge_kullanimi(c.mem, c.symbols['kem_global_bolge']), cekirdek_boy - cekirdek_iade)
+        sonuc = (cekirdek_boy, c.bos_cerceve(), bump - bas, bump - bas - iade,
+                 bolge_kullanimi(oku, adresler['kem_global_bolge']),
+                 bolge_kullanimi(c.mem, c.symbols['kem_global_bolge']), cekirdek_boy - cekirdek_iade)
+        return (*sonuc, *ek_ornek()) if ek_ornek is not None else sonuc
     finally:
         c.q.call('cont', {})
 
 
-def masa_bellek(c, adresler):
+def masa_bellek(c, adresler, *, ek_ornek=None):
     son = monotonic() + 10
     # Arenaların değiştirildiği bir olay ortasında örnek alma.
     while monotonic() < son:
-        sonuc = anlik_bellek(c, adresler)
+        sonuc = anlik_bellek(c, adresler, ek_ornek=ek_ornek)
         if sonuc is not None:
             return sonuc
         sleep(0.05)
