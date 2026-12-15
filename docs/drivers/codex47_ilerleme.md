@@ -252,3 +252,11 @@ ve aynı dosya işlemlerini yapan `dalga45-bellek-kisa` ile
 `dalga46-kabuk-yuk` çıkarıldı. İlk kapsam koşusundaki kısa AC97
 kaydı C47-004'te. Yeşil tekrar `build/dalga47/surucu-takimi-izinli-tekrar.*`
 altında.
+
+## 14. M900 açılış takılması kılavuzu
+
+İlk açılış kılavuzuna son aşamayı kaydetme, güvenli kip, tek sürücü
+kara listesi, salt okunur ESP raporu, UDP günlük ve PXE adımları eklendi.
+İmaj ve dizin için örnek rapor komutları verildi. İki iç bağlantı
+doğrulandı. Hedefi olmayan bağlantı mutasyonu reddedildi.
+[M900 ilk açılış kılavuzu](../../belgeler/M900_Tiny_Ilk_Acilis.md#açılış-takılırsa)
