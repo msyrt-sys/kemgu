@@ -17,7 +17,7 @@ nvme,_,_=gpt(disk,[(eski,0,DATA)]*3)
 assert Fat(nvme.read()).get('/ESKI/koru.txt')==b'korunacak veri'
 sata=imaj(w,'sata-bos.img',32*2048)
 bas=ozet(nvme.disk)
-with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,s):
+with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic','none')) as (q,p,s):
     c=acilis_konsolu(w,q,p,s)
     ilk=s.stat().st_size
     c.input('kur --sil nvme0')
@@ -38,7 +38,8 @@ esp,_,_,veri=bolumler(nvme.disk)
 fsck(w,esp,"kur-esp")
 fsck(w,veri,"kur-veri")
 assert Fat(esp.read()).get('/KEMGU/CEKIRDEK.ELF')==(w/'k.elf').read_bytes()
-with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none')) as (q,p,s):
+with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic','none')) as (q,p,s):
     c=acilis_konsolu(w,q,p,s)
+    assert b'ACILIS_BOLUMU /diskler/nvme0p1\n' in s.read_bytes()
     c.shutdown()
 print('Görsel silme onayı, iptal bütünlüğü ve kurulu açılış geçti',flush=True)

@@ -110,3 +110,13 @@ bulunmadığında ve denetleyicinin namespace'i olmadığında USB açılışı
 ve kabuk çalıştı. Konuk yazısındaki metni değiştiren mutasyon iki
 konak kâhininde reddedildi. `build/dalga47/06-dal-kapi.log` ve
 `build/dalga47/06-mut-*/sonuc.log` sonuçları içerir.
+
+## 7. NVMe kurulum onayı
+
+Kurulum kapısı USB'den Q35 PCIe kök portundaki NVMe'ye kuruyor.
+Görsel silme uyarısı piksel kâhiniyle karşılaştırıldı. Enter ile iptalde
+disk özeti aynı kaldı. `SIL nvme0` ile onaydan sonra konak ESP'yi ve veri
+bölümünü denetledi, konuk `/diskler/nvme0p1` üzerinden yeniden başladı.
+Onay metnini denetlemeyen mutasyon, boş yanıtla kuruluma geçince iki
+kâhin de hata verdi. Sonuçlar `build/dalga47/07-dal-kapi.log` ve
+`build/dalga47/07-mut/` altında. [QEMU ekranı](dalga47_ekranlar/07_nvme_kurulum.png)
