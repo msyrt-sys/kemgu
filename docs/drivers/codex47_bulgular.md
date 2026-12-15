@@ -43,3 +43,14 @@ Süre sınırı değiştirilmeden HTTP kâhinine yalnız hata anındaki CPU,
 tik, ağ sayaçları ve TCP yuvası durumunu yazan ölçüm eklendi.
 Onuncu bölümün tam takım tekrarında iki derleyici de kapıyı geçti.
 Süre aşımı dalı bu koşuda çalışmadı. Temel neden açık.
+
+## C47-004 — Yüklü koşuda kısa AC97 alarm kaydı
+
+Kapsam içindeki sürücü takımında `dalga45-saat-alarm`, `kemgu`
+AC97 kaydında etkin ses aralığını 3.785 PCM çerçevesi ölçtü.
+Kâhin en az 3.800 çerçeve bekliyor. Aynı koşudaki HDA ve
+`codegen` AC97 katları geçti. Üç yalıtılmış tekrar ve sürücü
+takımının sonraki koşusu iki derleyicide yeşildi. Kayıtlar
+`build/dalga47/surucu-takimi-izinli.log`,
+`build/dalga47/13-alarm-tek-*.log` ve
+`build/dalga47/surucu-takimi-izinli-tekrar.log` altında.

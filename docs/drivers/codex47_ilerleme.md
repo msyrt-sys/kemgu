@@ -157,6 +157,11 @@ Kayıtlar `build/dalga47/10-dal-kapi-tekrar.log` ve
 `build/dalga47/10-mut-*/sonuc.log` altında.
 [QEMU ekranı](dalga47_ekranlar/10_guc_onayi.png)
 
+Önceki `dalga44-guc` kâhini kapanış onayına uyarlandı. Tuş
+öncesi QMP durumu `running`, tuş sonrası S5, ACPI SCI sayacı,
+temiz FAT ve geri yüklenen oturum iki derleyicide doğrulandı.
+`build/dalga47/10-eski-sci.log` sonucu içerir.
+
 ## Ara tam takım 10
 
 Spark'ta `bfedad4b` üzerinde 21 dk 54 sn süren ölçümlü tam takım 264
@@ -223,7 +228,27 @@ altında.
 başlatıldı. İlk koşunun CSV dosyaları
 `build/dalga47/dayanik.HFmh57/` altında.
 
-`dalga44-guc` eski kapanış ekranı beklentisini onay piksellerine
-uyarladı. Tuş öncesi QMP durumu `running`, tuş sonrası S5, ACPI SCI
-sayacı, temiz FAT ve geri yüklenen oturum iki derleyicide ölçüldü.
-`build/dalga47/10-eski-sci.log` sonucu içerir.
+6 saatlik tekrar çıkış 0 verdi. Her konuk 256 karma çevrim ve
+257 QMP örneği tamamladı. Son doğrulamalar 500 Hz müzik kaydını
+ve NVMe'deki kaynak dosyayı doğruladı. Eğim ilk iki ısınma turu
+çıkarılarak hesaplandı. Her üç sayaç iki derleyicide de 50.000 B/saat
+eğim tavanının altında kaldı.
+
+| Derleyici | Süre (sn) | Masaüstü canlı (B/saat) | Çekirdek canlı (B/saat) | Kabuk (B/saat) | Kabuk bloğu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `kemgu` | 21.600,046 | 0,0 | 15.789,2 | 10.231,7 | 2 → 3 |
+| `codegen` | 21.600,052 | 0,0 | 13.222,6 | 10.228,9 | 2 → 3 |
+
+Boş çerçeve sayısı `kemgu` için 41.491, `codegen` için 41.428'de
+sabit kaldı. Kabuk her turda 240 B ekledi. Uzun koşu kayıtları
+`build/dalga47/13-tam.*` altında.
+[C bootstrap CSV](dalga47_olcumler/13_dayanik_kemgu.csv) ·
+[Self-host CSV](dalga47_olcumler/13_dayanik_codegen.csv)
+
+Sürücü toplamasının kapsam koşusu ve lint 28 dk 31 sn'de çıkış 0
+verdi. Eski koşumda Intel ve RTL8139 testleri QEMU için `build/`
+altında geçici SSH kimlikleri üretti. Kapsam koşusundan bu üç hedef
+ve aynı dosya işlemlerini yapan `dalga45-bellek-kisa` ile
+`dalga46-kabuk-yuk` çıkarıldı. İlk kapsam koşusundaki kısa AC97
+kaydı C47-004'te. Yeşil tekrar `build/dalga47/surucu-takimi-izinli-tekrar.*`
+altında.
