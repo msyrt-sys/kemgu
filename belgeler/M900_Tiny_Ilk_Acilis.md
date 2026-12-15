@@ -42,3 +42,22 @@ python3 tools/donanim/ag_acilis_sunucu.py build/ag_acilis
 Komut varsayılan olarak yerel test için `127.0.0.1` üzerinde HTTP 8080 ve TFTP 6969 dinler. Fiziksel M900 için `--bagla` ile geliştirme makinesinin M900'e bakan IPv4 adresini seçin. Firmware HTTP Boot destekliyorsa önyükleme URI'si `http://SUNUCU:8080/BOOTX64.EFI` olur. PXE için mevcut DHCP sunucusuna M900'ün MAC adresine özel TFTP sunucusu ve `BOOTX64.EFI` önyükleme adı eklenir. PXE firmware genellikle UDP 69'a bağlanır. Bu durumda mevcut yetkili DHCP/TFTP hizmeti imaj dizinini sunar. Test ağı dışındaki DHCP ayarlarını değiştirmeyin.
 
 Doğrudan kabloyla bağlı, başka DHCP sunucusu olmayan test ağı için `tools/donanim/m900-pxe.dnsmasq.conf.ornek` dosyası kullanılabilir. Yönetim makinesinin ilgili arayüzüne `172.30.46.1/24` adresini verin ve şablondaki arayüzü ve imaj yolunu düzenleyin. Ağ yöneticisi şablonu sistemin `dnsmasq` hizmetine ekler. QEMU denetimi ise mevcut OVMF PXE/HTTP kâhiniyle, yerel TFTP ve HTTP sunucularına karşı koşar.
+
+## AMT ve seri konsol
+
+MEBx'e açılışta **Ctrl+P** veya BIOS'taki Intel Manageability menüsünden girin. AMT'yi ve Serial-over-LAN'ı etkinleştirin. Yönetim kimlik bilgilerini cihaz üzerinde tanımlayın. Yönetim IP adresini MEBx ekranından veya size ait DHCP sunucusundan alın.
+
+```sh
+amtterm -u admin M900_YONETIM_ADRESI
+```
+
+Parola istendiğinde MEBx'te tanımladığınız parolayı girin. KEMGU PCI 16550'yi bağladığında çekirdek iletileri ve kabuk bu konsoldan erişilebilir. Fiziksel AMT oturumu için ağda aynı yönetim adresindeki SOL ve WS-Man hizmetlerinin etkin olması gerekir.
+
+Güç yönetimi betiği WS-Man isteği için parolayı terminalden ister. AMT TLS uç noktası için kurumunuzun sertifikasını doğrulayabilen yönetim makinesini kullanın.
+
+```sh
+python3 tools/amt/m900.py ac https://M900_YONETIM_ADRESI:16993/wsman
+python3 tools/amt/m900.py kapat https://M900_YONETIM_ADRESI:16993/wsman
+python3 tools/amt/m900.py yeniden-baslat https://M900_YONETIM_ADRESI:16993/wsman
+python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
+```

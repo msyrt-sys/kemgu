@@ -2228,3 +2228,9 @@ m900-tiny.img:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _m900-tiny.img
 _m900-tiny.img: kem_os_usb.img
 	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/m900_usb_imaj.py build/kem_os_usb.img build/m900-tiny.img
+
+.PHONY: dalga46-amt
+dalga46-amt:
+	@PYTHONPATH=tools/amt PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/m900_amt_test.py
+
+test-drivers: dalga46-amt

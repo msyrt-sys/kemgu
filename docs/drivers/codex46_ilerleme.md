@@ -37,3 +37,7 @@ Açılış halkasına codec satıcı/aygıt kimliği ve widget, pin, DAC sayıla
 ## Ö7 — UEFI ağ önyüklemesi
 
 Mevcut TFTP/HTTP sunucusunu ve OVMF kâhinini kullandım. Doğrudan kablolu test ağı için `dnsmasq` örneğini ve M900 BIOS ağ açılışı adımlarını ekledim. `calistir_dalga36_ag_acilis`, QEMU'da her iki derleyici için PXE ve HTTP açılışını doğruladı ve ELF sihrinin değiştiği dört imajı reddetti. Yerel sunucu yalnız `127.0.0.1` üzerinde kullanıldı. Fiziksel DHCP yapılandırması uygulanmadı. Ham çıktı `build/dalga46/o7.log`.
+
+## Ö8 — AMT güç ve SOL araçları
+
+MEBx kılavuzu, parola isteyen WS-Man güç betiği ve `amtterm` çağrısı eklendi. `dalga46-amt`, Digest isteğini ve güç durumlarını `127.0.0.1` üzerindeki sahte hizmetle, SOL çağrısını sahte çalıştırıcıyla doğrular. Yeniden başlatma değeri kapatma değeriyle değiştirildiğinde test beklenen 10 yerine 8 gördü ve çıkış 1 verdi. Fiziksel AMT'ye bağlantı açılmadı. Ham çıktı `build/dalga46/o8*.log`.
