@@ -68,7 +68,7 @@ kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_list
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, Ext3Yama, ext2_izin, ext2_super, ext3_super, ext4_super };
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_led, klavye_ham_bayt };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_duzen_ayarla, klavye_led, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
@@ -1786,6 +1786,7 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     eğer hazir { kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR); }
 }
 işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
+    ks_muzik_durdur(ks_pid(y));
     güvensiz { eğer ksv_paket_sahibi==ks_pid(y) { ksv_paket_sahibi=0; } }
     değişken r: tam64 = kxs_baglam(y);
     değişken fizik: tam64 = kxm_o64(r+KXS_CR3_OFS);
@@ -1988,6 +1989,7 @@ işlev ks_arka_bitti(p: &değişken KsKabukSureci,y: tam64) {
 }
 işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
     güvensiz {
+        eğer ks_muzik_kayit!=0 { ks_muzik_adim(); }
         ag_al();
         bh_olaylar();
         değişken n: tam64 = 0;
@@ -7566,6 +7568,7 @@ işlev hda_pcm_kaydet(veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
 }
 
 işlev kd_ses_kaydet(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz { eğer ks_muzik_pid!=0 { ver hata("Müzik oynatıcısı ses aygıtını kullanıyor"); } }
     değişken ayrac: tam32=kd_bosluk(arg);
     değişken dosya: metin=kd_bas(arg,ayrac);
     değişken ms: tam64=kd_sayi_arg(kd_kalan(arg,ayrac));
@@ -7590,7 +7593,7 @@ işlev kd_ses_kaydet(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,m
 }
 
 
-yapı Ac97Donanim { nabm: tam32; }
+yapı Ac97Donanim { nam: tam32; nabm: tam32; }
 işlev ac97_port(a: tam32) -> dtam16 { ver a olarak dtam16; }
 işlev ac97_kur(hiz: tam32,ses: tam32) -> sonuç<Ac97Donanim,metin> {
     eşleş pci_uygun_aygit(PCI_AC97) {
@@ -7619,7 +7622,7 @@ işlev ac97_kur(hiz: tam32,ses: tam32) -> sonuç<Ac97Donanim,metin> {
                 kem_port_yaz16(ac97_port(nam+44),hiz olarak dtam16);
                 eğer kem_port_oku16(ac97_port(nam+44))!=(hiz olarak dtam16) { ver hata("AC97 PCM hizi kabul edilmedi"); }
             }
-            ver tamam(Ac97Donanim {nabm:nabm});
+            ver tamam(Ac97Donanim {nam:nam,nabm:nabm});
         }
     }
 }
@@ -7730,6 +7733,7 @@ işlev ses_ton_cal(hz: tam32,ms: tam32,mesaj: metin) -> sonuç<mantıksal,metin>
 }
 
 işlev kd_ton(arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz { eğer ks_muzik_pid!=0 { ver hata("Müzik oynatıcısı ses aygıtını kullanıyor"); } }
     değişken bos: tam32=kd_bosluk(arg);
     değişken hz: tam64=kd_sayi_arg(kd_bas(arg,bos));
     değişken ms: tam64=kd_sayi_arg(kd_kalan(arg,bos));
@@ -7769,6 +7773,7 @@ işlev kd_cal_yol(d: &değişken KabukDisk,ad: metin,ses: tam32) -> sonuç<mant�
     } }
 }
 işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz { eğer ks_muzik_pid!=0 { ver hata("Müzik oynatıcısı ses aygıtını kullanıyor"); } }
     değişken bos: tam32=kd_bosluk(arg);
     değişken ad: metin=kd_bas(arg,bos);
     değişken duz: metin=kd_kalan(arg,bos);
@@ -7777,6 +7782,328 @@ işlev kd_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     eğer metin_uzunluk(duz)>0 { ses=kd_sayi_arg(duz); }
     eğer ses<0 veya ses>100 { ver hata("cal ses duzeyi 0..100"); }
     ver kd_cal_yol(d,ad,ses olarak tam32);
+}
+
+yapı MuzikAkis {
+    dma: tam64; sayfa: tam32; veri: tam64; orijinal: tam64; cerceve: tam32;
+    bar: tam64; sd: tam64; msi: seçimlik<HdaMsi>; ilk: tam64; nam: tam32; nabm: tam32;
+    son_tik: tam64; durak: tam64;
+}
+yapı MuzikKayit { akis: seçimlik<MuzikAkis>; }
+küresel değişken ks_muzik_kayit: tam64 = 0;
+küresel değişken ks_muzik_pid: tam64 = 0;
+küresel değişken ks_muzik_sonuc: tam32 = 0;
+
+işlev ks_muzik_oku() -> seçimlik<MuzikAkis> {
+    güvensiz {
+        eğer ks_muzik_kayit==0 { ver hiç; }
+        değişken p: *MuzikKayit=ks_muzik_kayit olarak *MuzikKayit;
+        ver (*p).akis;
+    }
+}
+işlev ks_muzik_yaz(a: seçimlik<MuzikAkis>) {
+    güvensiz {
+        değişken p: *MuzikKayit=ks_muzik_kayit olarak *MuzikKayit;
+        (*p).akis=a;
+    }
+}
+işlev muzik_ornek(ham: tam64,duzey: tam32) -> tam64 {
+    değişken sol: tam32=(ham&65535) olarak tam32;
+    değişken sag: tam32=((ham>>16)&65535) olarak tam32;
+    eğer sol>=32768 { sol=sol-65536; }
+    eğer sag>=32768 { sag=sag-65536; }
+    sol=sol*duzey/100; sag=sag*duzey/100;
+    ver ((sol&65535) olarak tam64)|(((sag&65535) olarak tam64)<<16);
+}
+işlev muzik_pcm_doldur(p: HdaPcm,yuk: tam32,hiz: tam32,dis: tam64,asil: tam64,ses: tam32) {
+    değişken adim: tam32=p.kanallar*(p.bit/8);
+    değişken i: tam32=0;
+    iken i<yuk {
+        değişken bas: tam32=p.bas+(((i olarak tam64)*(hiz olarak tam64)/48000) olarak tam32)*adim;
+        eğer asil==0 { bas=p.bas+i*adim; }
+        değişken sol: tam32=hda_pcm_ornek(p,bas);
+        değişken sag: tam32=sol;
+        eğer p.kanallar==2 { sag=hda_pcm_ornek(p,bas+p.bit/8); }
+        değişken ham: tam64=((sol&65535) olarak tam64)|(((sag&65535) olarak tam64)<<16);
+        değişken o: tam64=(i olarak tam64)*4;
+        eğer asil!=0 { kem_mmio_yaz32(asil+o,ham); }
+        kem_mmio_yaz32(dis+o,muzik_ornek(ham,ses));
+        i=i+1;
+    }
+    kem_dma_bariyeri();
+}
+
+işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik<MuzikAkis> {
+    değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
+    eğer bar==0 { ver hiç; }
+    değişken n: tam32=(((p.cerceve olarak tam64)*48000+(hiz olarak tam64)-1)/(hiz olarak tam64)) olarak tam32;
+    değişken boy: tam32=((n*4+127)/128)*128;
+    değişken ayir: tam32=(boy+4095)/4096;
+    değişken sayfa: tam32=3+2*ayir;
+    değişken yer: tam64=uefi_surec_sifir_ayir(sayfa);
+    eğer yer==0 { ver hiç; }
+    // DMA tanımlayıcıları ve örnek alanı tek akışa devredilir.
+    değişken pencere: tekkez<tam64> = tekkez_olustur(yer);
+    değişken dma: tam64=kullan(pencere);
+    değişken veri: tam64=dma+4096;
+    değişken sessiz: tam64=veri+(ayir olarak tam64)*4096;
+    değişken orijinal: tam64=sessiz+8192;
+    değişken sd: tam64=0;
+    kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
+    eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0};
+        değişken gcap: tam32=kem_mmio_oku16(bar);
+        değişken no: tam32=(gcap>>8)&15;
+        eğer ((gcap>>12)&15)>0 {
+            eşleş hda_codec_ara(&değişken h,yanlış) {
+                hiç=>{}
+                değer(c)=>{
+                    sd=bar+128+32*(no olarak tam64);
+                    eğer hda_codec_cal(&değişken h,c) ve hda_akis_reset(sd) {
+                        eşleş hda_msi_ac(bdf,sd+3) {
+                            hiç=>{}
+                            değer(m)=>{
+                                muzik_pcm_doldur(p,n,hiz,veri,orijinal,ses);
+                                değişken bdl: tam64=dma+3072;
+                                kem_mmio_yaz64(bdl,veri); kem_mmio_yaz32(bdl+8,boy olarak tam64); kem_mmio_yaz32(bdl+12,1);
+                                kem_mmio_yaz64(bdl+16,sessiz); kem_mmio_yaz32(bdl+24,8192); kem_mmio_yaz32(bdl+28,0);
+                                kem_mmio_yaz32(sd+24,bdl&4294967295); kem_mmio_yaz32(sd+28,bdl>>32);
+                                kem_mmio_yaz32(sd+8,(boy+8192) olarak tam64); kem_mmio_yaz16(sd+12,1);
+                                kem_mmio_yaz16(sd+18,HDA_PCM_BICIM);
+                                kem_fiz_yaz8(sd+3,28); kem_fiz_yaz8(sd+2,16);
+                                kem_mmio_yaz32(bar+32,2147483648|((1 olarak tam64)<<no));
+                                değişken ilk: tam64=kem_mmio_oku64(m.sayac);
+                                kem_dma_bariyeri(); kem_fiz_yaz8(sd,6);
+                                ver değer(MuzikAkis {dma:dma,sayfa:sayfa,veri:veri,orijinal:orijinal,cerceve:n,
+                                    bar:bar,sd:sd,msi:değer(m),ilk:ilk,nam:0,nabm:0,
+                                    son_tik:kem_tik_oku()+((n olarak tam64)/480)+150,durak:-1});
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
+    kem_dma_bariyeri();
+    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)==0 { uefi_surec_iade(dma,sayfa); }
+    ver hiç;
+}
+
+işlev muzik_ac97_baslat(p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik<MuzikAkis> {
+    değişken son: tam32=ac97_son_tanimlayici(p.cerceve*2);
+    eğer son<0 { ver hiç; }
+    eşleş ac97_kur(hiz,ac97_ses_duzeyi(ses)) {
+        hata(e)=>{ver hiç;}
+        tamam(k)=>{
+            değişken sayfa: tam32=1+(4*p.cerceve+4095)/4096;
+            değişken yer: tam64=uefi_surec_sifir_ayir(sayfa);
+            eğer yer==0 { ver hiç; }
+            eğer yer>=4294967296-(4096*(sayfa olarak tam64)) { uefi_surec_iade(yer,sayfa); ver hiç; }
+            // PCI DMA descriptor halkası akış durana kadar aynı sahipte kalır.
+            değişken pencere: tekkez<tam64> = tekkez_olustur(yer);
+            değişken dma: tam64=kullan(pencere);
+            değişken veri: tam64=dma+4096;
+            muzik_pcm_doldur(p,p.cerceve,hiz,veri,0,100);
+            değişken i: tam32=0;
+            iken i<=son {
+                değişken t: tam64=dma+8*(i olarak tam64);
+                kem_mmio_yaz32(t,veri+2*((i*AC97_PARCA_ORNEK) olarak tam64));
+                kem_mmio_yaz32(t+4,ac97_tanimlayici(p.cerceve*2,i));
+                i=i+1;
+            }
+            değişken taban: tam32=k.nabm+16;
+            kem_port_yaz8(ac97_port(taban+11),2); kem_port_yaz16(ac97_port(taban+6),28);
+            kem_port_yaz32(ac97_port(taban),dma olarak dtam32);
+            kem_port_yaz8(ac97_port(taban+5),son olarak dtam8);
+            kem_dma_bariyeri(); kem_port_yaz8(ac97_port(taban+11),1);
+            ver değer(MuzikAkis {dma:dma,sayfa:sayfa,veri:veri,orijinal:0,cerceve:p.cerceve,
+                bar:0,sd:0,msi:hiç,ilk:0,nam:k.nam,nabm:taban,
+                son_tik:kem_tik_oku()+((p.cerceve olarak tam64)*100)/(hiz olarak tam64)+150,durak:-1});
+        }
+    }
+}
+
+işlev ks_muzik_durdur(pid: tam64) {
+    güvensiz {
+        eğer pid<=0 veya pid!=ks_muzik_pid { ver; }
+        eşleş ks_muzik_oku() {
+            hiç=>{eğer ks_ses_is>1 { uefi_surec_iade(ks_ses_is,1); ks_ses_is=0; }}
+            değer(a)=>{
+                değişken durdu: mantıksal=doğru;
+                eğer a.bar!=0 {
+                    kem_mmio_yaz32(a.bar+32,0);
+                    kem_fiz_yaz8(a.sd,0); kem_fiz_yaz8(a.bar+76,0); kem_fiz_yaz8(a.bar+92,0);
+                    kem_dma_bariyeri();
+                    durdu=((kem_fiz_oku8(a.sd)|kem_fiz_oku8(a.bar+76)|kem_fiz_oku8(a.bar+92))&2)==0;
+                    eşleş a.msi { hiç=>{} değer(m)=>{hda_msi_kapat(m);} }
+                } değilse {
+                    kem_port_yaz8(ac97_port(a.nabm+11),0); kem_port_yaz8(ac97_port(a.nabm+11),2);
+                    kem_dma_bariyeri();
+                    durdu=(kem_port_oku8(ac97_port(a.nabm+11))&1)==0;
+                }
+                eğer durdu { uefi_surec_iade(a.dma,a.sayfa); }
+            }
+        }
+        eğer ks_muzik_kayit!=0 { uefi_surec_iade(ks_muzik_kayit,1); ks_muzik_kayit=0; }
+        ks_muzik_pid=0; ks_muzik_sonuc=0;
+    }
+}
+
+işlev ks_muzik_adim() {
+    güvensiz {
+        eşleş ks_muzik_oku() {
+            hiç=>{}
+            değer(a)=>{
+                eğer a.durak>=0 { ver; }
+                değişken bitti: mantıksal=yanlış;
+                değişken hatali: mantıksal=kem_tik_oku()>=a.son_tik;
+                eşleş a.msi {
+                    hiç=>{
+                        değişken durum: dtam16=kem_port_oku16(ac97_port(a.nabm+6));
+                        hatali=hatali veya (durum&16)!=0; bitti=(durum&1)!=0;
+                    }
+                    değer(m)=>{
+                        hatali=hatali veya (kem_fiz_oku8(a.sd+3)&24)!=0;
+                        bitti=kem_mmio_oku64(m.sayac)>a.ilk;
+                    }
+                }
+                eğer bitti veya hatali {
+                    ks_muzik_durdur(ks_muzik_pid);
+                    eğer hatali { ks_muzik_sonuc=-5; }
+                }
+            }
+        }
+    }
+}
+
+işlev ks_muzik_komut(pid: tam64,kip: tam64,ses: tam64) -> tam64 {
+    güvensiz {
+        eğer kip==4 { ks_muzik_durdur(pid); ver 0; }
+        eşleş ks_muzik_oku() {
+            hiç=>{
+                eğer kip==1 {
+                    eğer pid==ks_muzik_pid ve ks_ses_is>1 { ver 3; }
+                    ver ks_muzik_sonuc olarak tam64;
+                }
+                eğer kip==5 ve pid==ks_muzik_pid ve ks_ses_is>1 {
+                    ks_ses_duzey=ses olarak tam32; ver 0;
+                }
+                ver -11;
+            }
+            değer(v)=>{
+                eğer pid!=ks_muzik_pid { ver -13; }
+                değişken a: MuzikAkis=v;
+                eğer kip==1 {
+                    eğer a.durak>=0 { ver 2; }
+                    ver 1;
+                }
+                eğer kip==3 {
+                    değişken cal: mantıksal=a.durak>=0;
+                    değişken an: tam64=kem_tik_oku();
+                    eğer cal { a.son_tik=a.son_tik+an-a.durak; a.durak=-1; }
+                    değilse { a.durak=an; }
+                    eğer a.bar!=0 {
+                        değişken denetim: tam32=4;
+                        eğer cal { denetim=6; }
+                        kem_fiz_yaz8(a.sd,denetim);
+                    } değilse {
+                        değişken denetim: dtam8=0;
+                        eğer cal { denetim=1; }
+                        kem_port_yaz8(ac97_port(a.nabm+11),denetim);
+                    }
+                    ks_muzik_yaz(değer(a));
+                    eğer cal { ver 1; }
+                    ver 2;
+                }
+                eğer kip==5 ve ses>=0 ve ses<=100 {
+                    eğer a.bar!=0 {
+                        değişken i: tam32=0;
+                        iken i<a.cerceve {
+                            değişken p: tam64=(i olarak tam64)*4;
+                            kem_mmio_yaz32(a.veri+p,muzik_ornek(kem_mmio_oku32(a.orijinal+p),ses olarak tam32));
+                            i=i+1;
+                        }
+                        kem_dma_bariyeri();
+                    } değilse { kem_port_yaz16(ac97_port(a.nam+2),ac97_ses_duzeyi(ses olarak tam32) olarak dtam16); }
+                    ver 0;
+                }
+            }
+        }
+    }
+    ver -22;
+}
+
+yapı MuzikYukleme { disk: tam64; yol: tam64; ses: tam32; }
+işlev ks_muzik_yukle(ham: tam64) {
+    güvensiz {
+        değişken y: *MuzikYukleme=ham olarak *MuzikYukleme;
+        değişken disk: *KabukDisk=(*y).disk olarak *KabukDisk;
+        değişken d: KabukDisk=*disk;
+        eşleş kd_yol(&değişken d,ksv_metin((*y).yol)) {
+            hata(e)=>{}
+            tamam(yol)=>{
+                eşleş kv_tum(&değişken d,yol,2097152) {
+                    hata(e)=>{}
+                    tamam(b)=>{
+                        eşleş wav_coz(b) {
+                            hata(e)=>{}
+                            tamam(w)=>{
+                                değişken n: tam32=w.boy/(w.kanallar*(w.bit/8));
+                                eğer n>0 ve n<=524288 ve w.hiz>=8000 ve w.hiz<=48000 {
+                                    değişken p: HdaPcm=HdaPcm {veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
+                                    eşleş pci_uygun_aygit(PCI_HDA) {
+                                        hata(e)=>{}
+                                        tamam(bdf)=>{ks_muzik_yaz(muzik_hda_baslat(bdf,p,w.hiz,(*y).ses));}
+                                    }
+                                    eşleş ks_muzik_oku() {
+                                        hiç=>{ks_muzik_yaz(muzik_ac97_baslat(p,w.hiz,(*y).ses));}
+                                        değer(a)=>{}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        *disk=d;
+    }
+}
+çıplak işlev ks_muzik_cagir(bolge: *tam8,is: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_muzik_yukle
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc) girdi("r",bolge) girdi("r",is)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+işlev ks_muzik_yol(d: &değişken KabukDisk,yol: tam64,ses: tam32) {
+    güvensiz {
+        değişken bolge: *tam8=kdl_bolge_olustur();
+        ks_muzik_sonuc=-5;
+        eğer (bolge olarak tam64)==0 { ks_muzik_pid=0; ver; }
+        ks_muzik_kayit=uefi_surec_sifir_ayir(1);
+        eğer ks_muzik_kayit==0 { kdl_bolge_serbest(bolge); ks_muzik_pid=0; ver; }
+        ks_muzik_yaz(hiç);
+        değişken y: MuzikYukleme=MuzikYukleme {disk:d olarak *KabukDisk olarak tam64,yol:yol,ses:ses};
+        ks_muzik_cagir(bolge,(&y) olarak *MuzikYukleme olarak tam64);
+        kdl_bolge_serbest(bolge);
+        eşleş ks_muzik_oku() {
+            hiç=>{uefi_surec_iade(ks_muzik_kayit,1); ks_muzik_kayit=0; ks_muzik_pid=0;}
+            değer(a)=>{ks_muzik_sonuc=0;}
+        }
+    }
 }
 
 işlev ks_ses_kuyruk_adimi(d: &değişken KabukDisk) {
@@ -7791,11 +8118,16 @@ işlev ks_ses_kuyruk_adimi(d: &değişken KabukDisk) {
                 eşleş ses_pcm_cal(t.veri,0,t.cerceve,1,16,48000,duzey) { hata(e)=>{} tamam(ok)=>{} }
             } }
         } değilse {
+            değişken muzik: mantıksal=yanlış;
+            güvensiz { muzik=ks_muzik_pid!=0; }
+            eğer muzik { ks_muzik_yol(d,is,duzey); uefi_surec_iade(is,1); ver; }
             eşleş kd_cal_yol(d,ksv_metin(is),duzey) {
                 hata(e)=>{ güvensiz { ks_ses_hata=ks_ses_hata^1; } bm_yaz(metin_birlestir("WAV HATA ",e)); }
                 tamam(ok)=>{}
             }
         }
+    } değilse {
+        güvensiz { eğer ks_muzik_pid!=0 { ks_muzik_pid=0; ks_muzik_sonuc=-13; } }
     }
     eğer is>1 { uefi_surec_iade(is,1); }
 }
@@ -9775,8 +10107,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ver tamam(doğru);
     }
     eğer bm_esit(cmd,"duzen") veya bm_esit(cmd,"klavye") {
-        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") { ver hata(metin_birlestir(cmd," tr|us")); }
-        tr.us=bm_esit(arg,"us"); ver tamam(doğru);
+        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") ve değil bm_esit(arg,"tr-q") ve değil bm_esit(arg,"tr-f") {
+            ver hata(metin_birlestir(cmd," tr-q|tr-f|us"));
+        }
+        klavye_duzen_ayarla(tr,bm_esit(arg,"us"),bm_esit(arg,"tr-f")); ver tamam(doğru);
     }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
@@ -10520,8 +10854,13 @@ işlev ks_oturum_geri(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,ke: &
 }
 
 işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
-    tr.us=a.us;
+    klavye_duzen_ayarla(tr,a.us,a.f);
     güvensiz {
+        değişken gecikme: tam64=(a.tekrar_gecikme/10) olarak tam64;
+        değişken aralik: tam64=(100/a.tekrar_hizi) olarak tam64;
+        eğer kt_ilk_bekleme!=gecikme veya kt_aralik!=aralik {
+            kt_kod=0; kt_ilk_bekleme=gecikme; kt_aralik=aralik;
+        }
         kd_saat_dakika=a.saat_dakika;
         ag_ayar_dns=a.dns; ag_dns_on_son=0;
         eğer a.sabit_ip {

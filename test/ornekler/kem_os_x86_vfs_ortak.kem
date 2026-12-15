@@ -534,12 +534,13 @@ işlev ksv_fdleri_birak(b: &değişken KsvBaglam) {
 küresel değişken kt_kod: tam32 = 0;
 küresel değişken kt_unicode: tam32 = 0;
 küresel değişken kt_mod: tam32 = 0;
-sabit KT_ILK_BEKLEME: tam64=50;
+küresel değişken kt_ilk_bekleme: tam64=50;
+küresel değişken kt_aralik: tam64=5;
 küresel değişken kt_sonraki: tam64 = 0;
 // Tam kare çizilirken giriş kuyruğu işlenmez. Çizim tamamlandıktan sonra
 // fiziksel bırakma raporuna, yazılımsal tekrar üretilmeden önce süre ver.
 çıplak işlev kt_cizim_sonrasi(kod: tam32) {
-    eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME; }
+    eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+kt_ilk_bekleme; }
 }
 çıplak işlev kt_hazir() -> mantıksal { ver kt_kod != 0 ve kem_tik_oku() >= kt_sonraki; }
 çıplak işlev kt_izle(o: TusHamOlay) -> mantıksal {
@@ -548,12 +549,12 @@ küresel değişken kt_sonraki: tam64 = 0;
     }
     eğer o.kod == kt_kod { ver yanlış; }
     eğer o.unicode > 0 veya o.kod == 14 veya (o.kod >= 327 ve o.kod <= 339) {
-        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+KT_ILK_BEKLEME;
+        kt_kod=o.kod; kt_unicode=o.unicode; kt_mod=o.degistirici; kt_sonraki=kem_tik_oku()+kt_ilk_bekleme;
     } değilse { kt_kod=0; }
     ver doğru;
 }
 çıplak işlev kt_yinele() -> TusHamOlay {
-    kt_sonraki=kem_tik_oku()+5;
+    kt_sonraki=kem_tik_oku()+kt_aralik;
     ver TusHamOlay {kod:kt_kod,unicode:kt_unicode,bas:1,degistirici:kt_mod};
 }
 // Planlayıcı her dilimden önce donanımı bir kez yoklar. CPU kullanan veya
@@ -1397,8 +1398,12 @@ işlev ksv_sinyal_gonder(b: &KsvBaglam,pid: tam64,kod: tam64) -> tam64 {
     }
 }
 
-işlev ksv_masa_durum() -> tam64 {
+işlev ksv_masa_durum(b: &KsvBaglam) -> tam64 {
     değişken durum: tam64=guc_masa_durum();
+    eğer b.tr.us { durum=durum|16; }
+    değilse eğer b.tr.f { durum=durum|32; }
+    eğer b.tr.caps { durum=durum|64; }
+    eğer b.tr.num { durum=durum|128; }
     güvensiz {
         eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
         eğer guc_s3_var() { durum=durum|17592186044416; }
@@ -1594,14 +1599,16 @@ işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
     ver 0;
 }
 
-işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
+işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64,kip: tam64) -> tam64 {
     eğer duzey<0 veya duzey>100 { ver -22; }
     güvensiz {
         eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer değil ks_ses_var { ver -19; }
-        eğer ks_ses_is!=0 { ver -11; }
+        eğer kip!=0 ve kip!=2 { ver ks_muzik_komut(kxs_pid,kip,duzey); }
+        eğer kip==2 ve yol==0 { ver -22; }
+        eğer ks_ses_is!=0 veya ks_muzik_pid!=0 { ver -11; }
     }
-    eğer duzey==0 { ver 0; }
+    eğer kip==0 ve duzey==0 { ver 0; }
     değişken is: tam64=1;
     eğer yol!=0 {
         değişken mutlak: metin="";
@@ -1615,7 +1622,10 @@ işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64) -> tam64 {
             i=i+1;
         }
     }
-    güvensiz { ks_ses_sahip=b.disk.uid; ks_ses_duzey=duzey olarak tam32; ks_ses_is=is; }
+    güvensiz {
+        eğer kip==2 { ks_muzik_pid=kxs_pid; ks_muzik_sonuc=0; }
+        ks_ses_sahip=b.disk.uid; ks_ses_duzey=duzey olarak tam32; ks_ses_is=is;
+    }
     ver 0;
 }
 
@@ -1692,7 +1702,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
     eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
     eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
-    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c); }
+    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c,d); }
     eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
     eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
     eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }
@@ -1748,7 +1758,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
     eğer num == KX_SIS_TUS_BEKLE { ver ksv_olay(b,a,1,-1,55); }
     eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
-    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(); }
+    eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(b); }
     eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
     eğer num == KX_SIS_KAPAT {
         eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }

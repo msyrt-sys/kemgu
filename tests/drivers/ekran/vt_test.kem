@@ -144,6 +144,10 @@ işlev test_bolge_ve_alternatif() -> mantıksal {
         csi(&değişken d,&değişken k,"?1049h");
         eğer dizi_al(k.kodlar,1)!=76 { ver yanlış; }
         csi(&değişken d,&değişken k,"?1049l");
+        eğer k.x!=0 veya k.y!=3 veya dizi_al(k.kodlar,0)!=65 veya dizi_al(k.kodlar,32)!=69 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1049h");
+        eğer k.x!=0 veya k.y!=0 veya dizi_al(k.kodlar,0)!=32 veya dizi_al(k.kodlar,1)!=32 { ver yanlış; }
+        csi(&değişken d,&değişken k,"?1049l");
         ver k.x==0 ve k.y==3 ve dizi_al(k.kodlar,0)==65 ve dizi_al(k.kodlar,1)==32 ve dizi_al(k.kodlar,32)==69;
     } }
 }
@@ -159,6 +163,9 @@ işlev test_baslik_tab_imlec() -> mantıksal {
         vt_bayt(&değişken d,&değişken k,27); vt_metin(&değişken d,&değişken k,"]2;Ağaç İş");
         vt_bayt(&değişken d,&değişken k,27); vt_bayt(&değişken d,&değişken k,92);
         eğer değil metin_esit(d.baslik,"Ağaç İş") { ver yanlış; }
+        vt_bayt(&değişken d,&değişken k,27); vt_metin(&değişken d,&değişken k,"]0;İ");
+        vt_bayt(&değişken d,&değişken k,7);
+        eğer değil metin_esit(d.baslik,"İ") { ver yanlış; }
         csi(&değişken d,&değişken k,"1K");
         ver dizi_al(k.kodlar,0)==32 ve dizi_al(k.kodlar,3)==32;
     } }

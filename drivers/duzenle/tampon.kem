@@ -1,4 +1,5 @@
 // Konumlar UTF-8 bayt sınırlarıdır. Görünümün satır ve sütunları karakter sayar.
+kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk_mu };
 genel yapı DuTampon {
     genel veri: Dizi<dtam8>; genel boy: tam32; genel yer: tam32; genel ust: tam32; genel sol: tam32; genel kirli: mantıksal;
 }
@@ -16,6 +17,37 @@ genel işlev du_geri(t: &değişken DuTampon,i: tam32) -> tam32 {
     eğer i <= 0 { ver 0; }
     değişken j: tam32 = i-1;
     iken j > 0 ve (du_bayt(t,j)&192) == 128 { j=j-1; } ver j;
+}
+işlev du_sozcuk_mu(t: &değişken DuTampon,i: tam32) -> mantıksal {
+    değişken k: tam32=du_bayt(t,i);
+    // Sınıflandırılan Latin harfleri en çok iki UTF-8 baytı taşır.
+    eğer k>=194 ve k<=223 ve i+1<t.boy {
+        değişken b: tam32=du_bayt(t,i+1);
+        eğer (b&192)!=128 { ver yanlış; }
+        k=((k&31)<<6)|(b&63);
+    } değilse eğer k>=128 { ver yanlış; }
+    ver secim_sozcuk_mu(k);
+}
+genel işlev du_imlec_sozcugu(t: &değişken DuTampon,i: tam32) -> MetinSecimi {
+    eğer i<0 veya i>=t.boy veya du_bayt(t,i)==10 { ver MetinSecimi {bas:i,son:i}; }
+    değişken bas: tam32=i;
+    değişken son: tam32=du_ileri(t,i);
+    eğer du_sozcuk_mu(t,i) {
+        iken bas>0 ve du_sozcuk_mu(t,du_geri(t,bas)) { bas=du_geri(t,bas); }
+        iken son<t.boy ve du_sozcuk_mu(t,son) { son=du_ileri(t,son); }
+    }
+    ver MetinSecimi {bas:bas,son:son};
+}
+genel işlev du_sozcuk_adim(t: &değişken DuTampon,i: tam32,sag: mantıksal) -> tam32 {
+    değişken j: tam32=i;
+    eğer sag {
+        iken j<t.boy ve du_sozcuk_mu(t,j) { j=du_ileri(t,j); }
+        iken j<t.boy ve değil du_sozcuk_mu(t,j) { j=du_ileri(t,j); }
+    } değilse {
+        iken j>0 ve değil du_sozcuk_mu(t,du_geri(t,j)) { j=du_geri(t,j); }
+        iken j>0 ve du_sozcuk_mu(t,du_geri(t,j)) { j=du_geri(t,j); }
+    }
+    ver j;
 }
 genel işlev du_bas(t: &değişken DuTampon,i: tam32) -> tam32 {
     değişken j: tam32 = i;

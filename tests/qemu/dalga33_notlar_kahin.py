@@ -89,7 +89,7 @@ def kos(w):
         program(c, 'notlar', 'notlar ara okul', BIR.encode())
         program(c, 'notlar', 'notlar ara sinav', b'', 1)
         program(c, 'notlar', 'notlar ekle Eksik okul',
-                b'HATA notlar ekle <baslik> <etiket> <metin> | listele [etiket] | ara <metin>\n', 2)
+                b'HATA notlar ekle <baslik> <etiket> <metin> | listele [--markdown] [etiket] | ara <metin>\n', 2)
         c.run('cd /mnt/not/bozuk')
         program(c, 'notlar', 'notlar listele', b'HATA not satiri bozuk\n', 3)
         c.run('cd /mnt/not/eski')

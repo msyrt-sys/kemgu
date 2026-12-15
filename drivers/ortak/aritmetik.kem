@@ -1,5 +1,5 @@
 // Ara işlemler tam64 ile yapılır. Her sonuç işaretli 32 bit aralığında kalır.
-yapı Ifade { metin_degeri: metin; yer: tam32; hata_iletisi: metin; olcek: tam64; }
+yapı Ifade { metin_degeri: metin; yer: tam32; hata_iletisi: metin; olcek: tam64; bilimsel: mantıksal; }
 işlev hp_ham(s: &değişken Ifade) -> tam32 {
     eğer s.yer>=metin_uzunluk(s.metin_degeri) { ver 0; }
     ver metin_bayt(s.metin_degeri,s.yer) olarak tam32;
@@ -11,10 +11,89 @@ işlev hp_bak(s: &değişken Ifade) -> tam32 {
     }
     ver 0;
 }
+işlev hp_karekok(s: &değişken Ifade,n: tam64) -> tam64 {
+    eğer n<0 { s.hata_iletisi="negatif karekok"; ver 0; }
+    değişken alan: tam64=n*1000;
+    eğer alan<2 { ver alan; }
+    değişken sonuc: tam64=alan;
+    değişken sonraki: tam64=(sonuc+alan/sonuc)/2;
+    iken sonraki<sonuc { sonuc=sonraki; sonraki=(sonuc+alan/sonuc)/2; }
+    ver sonuc;
+}
+işlev hp_derece_sinus(derece: tam64) -> tam64 {
+    değişken d: tam64=derece%360000;
+    eğer d>180000 { d=d-360000; }
+    eğer d< -180000 { d=d+360000; }
+    eğer d>90000 { d=180000-d; }
+    eğer d< -90000 { d= -180000-d; }
+    // Açıyı −90 ile 90 derece arasına indir ve radyanı milyonda birimle hesapla.
+    değişken x: tam64=d*3141593/180000;
+    değişken kare: tam64=x*x/1000000;
+    değişken terim: tam64=x;
+    değişken toplam: tam64=x;
+    değişken i: tam64=1;
+    iken i<=6 {
+        terim=(0-terim*kare)/(1000000*(2*i)*(2*i+1));
+        toplam=toplam+terim; i=i+1;
+    }
+    eğer toplam<0 { ver (toplam-500)/1000; }
+    ver (toplam+500)/1000;
+}
+işlev hp_bilimsel_us(s: &değişken Ifade,taban: tam64,us: tam64) -> tam64 {
+    eğer us%1000!=0 veya us< -31000 veya us>31000 { s.hata_iletisi="us -31..31 tam sayi olmali"; ver 0; }
+    değişken kuvvet: tam64=us/1000;
+    değişken carpan: tam64=taban;
+    eğer kuvvet<0 {
+        eğer taban==0 { s.hata_iletisi="sifira bolme"; ver 0; }
+        kuvvet=0-kuvvet; carpan=1000000/taban;
+    }
+    değişken sonuc: tam64=1000;
+    iken kuvvet>0 {
+        sonuc=sonuc*carpan/1000;
+        eğer sonuc< -2147483648 veya sonuc>2147483647 { s.hata_iletisi="tasma"; ver 0; }
+        kuvvet=kuvvet-1;
+    }
+    ver sonuc;
+}
+işlev hp_ad_esit(kaynak: metin,bas: tam32,boy: tam32,ad: metin) -> mantıksal {
+    eğer boy!=metin_uzunluk(ad) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<boy {
+        eğer metin_bayt(kaynak,bas+i)!=metin_bayt(ad,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev hp_bilimsel_deger(s: &değişken Ifade,derin: tam32) -> tam64 {
+    değişken bas: tam32=s.yer;
+    değişken c: tam32=hp_ham(s);
+    iken c>=97 ve c<=122 { s.yer=s.yer+1; c=hp_ham(s); }
+    değişken boy: tam32=s.yer-bas;
+    değişken kuvvet: mantıksal=hp_ad_esit(s.metin_degeri,bas,boy,"us");
+    eğer hp_bak(s)!=40 { s.hata_iletisi="acilis parantezi"; ver 0; }
+    s.yer=s.yer+1;
+    değişken n: tam64=hp_islem(s,1,derin+1);
+    eğer metin_uzunluk(s.hata_iletisi)>0 { ver 0; }
+    değişken us: tam64=0;
+    eğer kuvvet {
+        eğer hp_bak(s)!=44 { s.hata_iletisi="us icin virgul gerekli"; ver 0; }
+        s.yer=s.yer+1; us=hp_islem(s,1,derin+1);
+        eğer metin_uzunluk(s.hata_iletisi)>0 { ver 0; }
+    }
+    eğer hp_bak(s)!=41 { s.hata_iletisi="kapanis parantezi"; ver 0; }
+    s.yer=s.yer+1;
+    eğer kuvvet { ver hp_bilimsel_us(s,n,us); }
+    eğer hp_ad_esit(s.metin_degeri,bas,boy,"kok") { ver hp_karekok(s,n); }
+    eğer hp_ad_esit(s.metin_degeri,bas,boy,"sin") { ver hp_derece_sinus(n); }
+    eğer hp_ad_esit(s.metin_degeri,bas,boy,"cos") { ver hp_derece_sinus(n+90000); }
+    s.hata_iletisi="bilimsel islev bilinmiyor";
+    ver 0;
+}
 işlev hp_deger(s: &değişken Ifade,derin: tam32) -> tam64 {
     eğer derin >= 32 { s.hata_iletisi="parantez siniri"; ver 0; }
     değişken c: tam32 = hp_bak(s); değişken isaret: tam64 = 1;
     eğer c == 45 veya c == 43 { eğer c == 45 { isaret=-1; } s.yer=s.yer+1; c=hp_bak(s); }
+    eğer s.bilimsel ve c>=97 ve c<=122 { ver hp_bilimsel_deger(s,derin)*isaret; }
     eğer c == 40 {
         s.yer=s.yer+1;
         değişken sonuc: tam64 = hp_islem(s,1,derin+1);
@@ -61,15 +140,15 @@ işlev hp_islem(s: &değişken Ifade,kat: tam32,derin: tam32) -> tam64 {
     }
     ver sol;
 }
-işlev hp_ifade(m: metin,olcek: tam64) -> sonuç<tam64,metin> {
-    değişken s: Ifade = Ifade {metin_degeri:m,yer:0,hata_iletisi:"",olcek:olcek};
+işlev hp_ifade(m: metin,olcek: tam64,bilimsel: mantıksal) -> sonuç<tam64,metin> {
+    değişken s: Ifade = Ifade {metin_degeri:m,yer:0,hata_iletisi:"",olcek:olcek,bilimsel:bilimsel};
     değişken n: tam64 = hp_islem(&değişken s,1,0);
     eğer metin_uzunluk(s.hata_iletisi) > 0 { ver hata(s.hata_iletisi); }
     eğer hp_bak(&değişken s) != 0 { ver hata("beklenmeyen karakter"); } ver tamam(n);
 }
-genel işlev aritmetik_tam(m: metin) -> sonuç<tam64,metin> { ver hp_ifade(m,1); }
-genel işlev aritmetik_ondalik(m: metin) -> sonuç<metin,metin> {
-    eşleş hp_ifade(m,1000) {
+genel işlev aritmetik_tam(m: metin) -> sonuç<tam64,metin> { ver hp_ifade(m,1,yanlış); }
+işlev hp_ondalik(m: metin,bilimsel: mantıksal) -> sonuç<metin,metin> {
+    eşleş hp_ifade(m,1000,bilimsel) {
         hata(e)=>{ver hata(e);}
         tamam(v)=>{
             değişken isaret: metin="";
@@ -88,3 +167,5 @@ genel işlev aritmetik_ondalik(m: metin) -> sonuç<metin,metin> {
         }
     }
 }
+genel işlev aritmetik_ondalik(m: metin) -> sonuç<metin,metin> { ver hp_ondalik(m,yanlış); }
+genel işlev aritmetik_bilimsel(m: metin) -> sonuç<metin,metin> { ver hp_ondalik(m,doğru); }

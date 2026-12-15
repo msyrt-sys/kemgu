@@ -4,12 +4,14 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 import re
+from textwrap import fill
 import unicodedata
 
 KOK=Path(__file__).resolve().parents[2]
 KILAVUZ=KOK/'belgeler/KEMGU_OS_Kullanici_Kilavuzu.md'
 HEDEF=KOK/'test/ornekler/kem_os_kilavuz_indeks.kem'
 METIN=KOK/'boot/kilavuz.dat'
+MASA_YARDIM=KOK/'boot/masa_yardim.dat'
 
 
 # Uzun ekler önce denenir. En az üç harf kalır ve en fazla iki ek kırpılır.
@@ -86,12 +88,35 @@ def uret(kayitlar):
     return indeks,veri
 
 
+def masa_yardim(kayitlar):
+    konular = {ad: (baslik, govde) for ad, baslik, govde in kayitlar}
+    sayfalar = []
+    for ad in ('turkce-klavye-duzenleri', 'masaustu', 'gunluk-uygulamalar'):
+        baslik, govde = konular[ad]
+        sayfa = [baslik]
+        for paragraf in govde.split('\n\n'):
+            if paragraf.startswith('| Girdi |'):
+                for satir in paragraf.splitlines()[2:]:
+                    girdi, islev, _ = satir[2:-2].split(' | ')
+                    sayfa.append(fill(f'{girdi}  {islev}', width=56, subsequent_indent='  '))
+            else:
+                sayfa.append(fill(' '.join(paragraf.splitlines()), width=56))
+        sayfalar.append('\n\n'.join(sayfa))
+    metin = '\n\n'.join(sayfalar).replace('`', '').replace('**', '')
+    veri = metin.encode() + b'\n\0'
+    if len(veri) > 65536 or b'\0' in veri[:-1]:
+        raise ValueError('Masaüstü yardım metni geçersiz')
+    return veri
+
+
 def denetle():
     kayitlar=konular()
     indeks,veri=uret(kayitlar)
     if (not HEDEF.is_file() or HEDEF.read_text(encoding='utf-8')!=indeks or
             not METIN.is_file() or METIN.read_bytes()!=veri):
         raise SystemExit('Kılavuz dizini Markdown kaynağından farklı')
+    if not MASA_YARDIM.is_file() or MASA_YARDIM.read_bytes() != masa_yardim(kayitlar):
+        raise SystemExit('Masaüstü yardım metni Markdown kaynağından farklı')
     print(f'KILAVUZ INDEKS OK {len(kayitlar)} konu',flush=True)
 
 
@@ -99,7 +124,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--yaz',action='store_true')
     if p.parse_args().yaz:
-        indeks,veri=uret(konular())
+        kayitlar=konular()
+        indeks,veri=uret(kayitlar)
         HEDEF.write_text(indeks,encoding='utf-8')
         METIN.write_bytes(veri)
+        MASA_YARDIM.write_bytes(masa_yardim(kayitlar))
     denetle()

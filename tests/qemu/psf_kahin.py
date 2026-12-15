@@ -67,6 +67,34 @@ def glif_ciz(img, gen, yuk, font, x0, y0, kod, on, arka):
 def font_yukle():
     d = font_baytlari(); return d, psf(d)
 
+def gri_metin(metin, on=0xe6eef5, arka=0x17283b):
+    font = font_yukle()
+    assert all(ord(harf) in font[1][-1] for harf in metin)
+    sonuc = [bytearray() for _ in range(32)]
+    for harf in metin:
+        maske = [0] * (8 * 16)
+        glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
+
+        def ornek(x, y):
+            if 0 <= x < 8 and 0 <= y < 16:
+                return maske[8 * y + x]
+            return 0
+
+        for y, satir in enumerate(sonuc):
+            py = (y + .5) / 2 - .5
+            y0 = int(py // 1)
+            for x in range(16):
+                px = (x + .5) / 2 - .5
+                x0 = int(px // 1)
+                agirlik = sum(
+                    ornek(sx, sy) * (1 - abs(px - sx)) * (1 - abs(py - sy))
+                    for sx in (x0, x0 + 1) for sy in (y0, y0 + 1)
+                )
+                satir.extend(int(((on >> b) & 255) * agirlik + ((arka >> b) & 255) * (1 - agirlik) + .5)
+                             for b in (16, 8, 0))
+    return b''.join(sonuc)
+
+
 def konsol(metin, sutun, satir, imlec=False, *, ayrinti=False):
     """drivers/ekran/konsol.kem konsol_kod modeli: 10 alt satır, 13 satır başı, 9 sekme (8'e),
     8 geri sil, diğer <32 ve 127 yok sayılır, sütun sonunda kaydırarak satır atla, son satırdan

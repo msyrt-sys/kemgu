@@ -227,8 +227,12 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 
 | Anahtar | Değer |
 | --- | --- |
-| `klavye` | `tr-q` (varsayılan) veya `us` |
+| `klavye` | `tr-q` (varsayılan), `tr-f` veya `us` |
+| `tekrar_gecikme` | 200–2000 ms, 10 ms adımla (varsayılan 500 ms) |
+| `tekrar_hizi` | 5, 10, 20, 25 veya 50 Hz (varsayılan 20 Hz) |
+| `arayuz_olcegi` | 100 (varsayılan), 150 veya 200 |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
+| `tema` | x86 masaüstünde `otomatik` saati izler. Varsayılan `elle` seçili temayı kullanır. |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
@@ -586,7 +590,7 @@ USB fare tekerleği kabuk çıktısını üç satır kaydırır.
 `konsol ara Satır 12` kaydırma tamponundaki en yeni eşleşmeyi
 ekranın üstüne getirir.
 
-`klavye us` ve `klavye tr` fiziksel klavye düzenini değiştirir.
+`klavye tr-q`, `klavye tr-f` ve `klavye us` fiziksel klavye düzenini değiştirir. `klavye tr` Türkçe Q ile eşdeğerdir.
 Her açılışta aynı düzeni seçmek için ilgili komutu
 `/ev/.kabukrc` dosyasına bir satır olarak ekleyin.
 
@@ -1196,6 +1200,10 @@ Yeni kayıtlarla aynı dizinde `.notlar.idx` oluşturulur. Bu dosya en az
 üç harflik aramalarda adayları daraltır. Uygulama adayları not metniyle
 doğrular. Dizini olmayan eski kayıtlar, kısa aramalar ve geçersiz dizin
 kayıtları için defter doğrudan taranır.
+
+`notlar listele --markdown [etiket]` terminalde `# Başlık`, `- Madde`,
+`* Madde` ve `**kalın**` biçimlerini gösterir. Başlığın başında en çok
+altı `#` bulunabilir. Kapanmayan kalın işareti olduğu gibi görünür.
 
 <!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
 ```text
@@ -1853,7 +1861,7 @@ saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
 komutlar grafik oturumdan bağımsız çalışır.
 
 Kurulu x86 masaüstü kapanırken açık pencerelerin türünü, konumunu,
-boyutunu ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
+boyutunu, bağlı oldukları sanal masaüstünü, etkin masaüstünü ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
 Masaüstü yeniden açıldığında pencereler geri gelir. Eksik ya da bozuk
 kayıtta varsayılan terminal açılır. `dalga43-oturum` kapısı pencereyi
 taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
@@ -1861,7 +1869,12 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
-| Alt+Tab | Klavye odağını açık uygulamalar arasında taşır | `dalga42-odak` |
+| Super+F1 | Masaüstü Yardım penceresini açar. Oklar ve PgUp/PgDn metni kaydırır. Esc pencereyi kapatır. | `dalga45-masa-yardim` |
+| Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
+| Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
+| Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
+| Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
+| Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | `dalga42-cubuk` |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
@@ -1869,14 +1882,60 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
+| Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
-| Super+Sol veya Super+Sağ | Odaktaki pencereyi ekranın yarısına döşer | `dalga42-dose` |
-| Görev çubuğundaki saat | Aylık takvimi açar veya kapatır | `dalga42-takvim` |
+| Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
+| Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
+| Başlığı kenara veya köşeye sürükleme | Bırakınca yarıya veya çeyreğe döşer. Başlığı içeri çekince pencere önceki boyutuna döner. | `dalga45-doseme` |
+| Masaüstü simgesini sürükleme | Simgeyi bırakırken boş ızgara hücresine hizalar. Esc sürüklemeyi iptal eder. | `dalga45-simge-dose` |
+| Görev çubuğundaki saate sol tıklama | Aylık takvimi açar veya kapatır. | `dalga45-takvim-not` |
+| Görev çubuğundaki saate sağ tıklama | Dijital ve analog Saat penceresini açar. | `dalga45-saat-alarm` |
+| Saat'te F2/F3 | Kronometreyi başlatır veya duraklatır, F3 sıfırlar. | `dalga45-saat-alarm` |
+| Saat'te F4/F5/F6 | F4 ile dakika ve saniyeyi girip Enter'a basın. F5 geri sayımı başlatır veya duraklatır, F6 sıfırlar. | `dalga45-saat-alarm` |
+| Saat'te F7/F8 | F7 ile saat ve dakikayı girip Enter'a basın. Alarm bir kez çalar. F8 alarmı iptal eder. | `dalga45-saat-alarm` |
+| Ctrl+Alt+M | Müzik penceresini açar. Oklarla bir WAV dosyası seçin. Ctrl+L ile başka bir klasör açabilirsiniz. | `dalga45-muzik` |
+| Müzik'te Enter, Boşluk, N, + ve - | Enter seçili parçayı çalar. Boşluk duraklatır veya sürdürür, N sonraki parçaya geçer, + ve - ses düzeyini değiştirir. | `dalga45-muzik` |
+| Takvim'de Ok, PgUp/PgDn, Home | Gün, ay ve bugün arasında gezinir. Bir günü fareyle de seçebilirsiniz. | `dalga45-takvim-not` |
+| Takvim'de Enter ve Esc | Enter seçili güne not eklemeyi başlatır ve kaydeder. Esc girişi iptal eder. Notlar `/ev/takvim` altında tarih başına bir dosyaya eklenir. | `dalga45-takvim-not` |
 | Hesap makinesinde Enter | İfadeyi değerlendirir | `dalga42-uygulamalar` |
-| PrintScreen | `/ev/ekran_NNN.png` yoluna kaydeder | `dalga42-ekran-goruntusu` |
+| Hesap makinesinde F2 | Temel ve bilimsel kip arasında geçer. Yukarı/Aşağı son 16 ifadeyi geri çağırır. PgUp/PgDn sonuçları kaydırır. | `dalga45-bilimsel-hesap` |
+| PrintScreen / Alt+PrintScreen | Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder. | `dalga45-goruntu-alma` |
+| Shift+PrintScreen | Sol düğmeyle bir alan seçin ve bırakın. Esc seçimi iptal eder. | `dalga45-goruntu-alma` |
 | Esc | Grafik kabuğa döner | `dalga42-odak` |
+
+#### Türkçe klavye düzenleri
+
+Türkçe Q ve Türkçe F düzenleri x86'da PS/2 ve USB, ARM64 QEMU'da virtio
+klavyelerde çalışır.
+
+AltGr ile `@ € ~ | { } [ ] \` yazabilirsiniz. Önce `^`, `¨` veya `´`
+ölü tuşunu, ardından bir sesli harfi kullanarak harfe işareti ekleyin.
+Caps Lock açıkken `i` harfi `İ`, `ı` harfi `I` olur.
+
+Ctrl+Alt+Boşluk düzeni değiştirir. Etkin düzen ve Caps Lock ile Num Lock
+işaretleri görev çubuğundadır. Ayarlarda F7 tekrar gecikmesini, F8 tekrar
+hızını, F9 gri tonlu yazıyı ve F10 arayüz ölçeğini değiştirir.
+
+#### Günlük uygulamalar
+
+Takvim bugünü RTC saatinden alır. Aya ve güne oklarla geçin, Enter ile
+tarih seçip not ekleyin. Görev çubuğundaki saate sağ tıklayarak kadranı,
+kronometreyi, geri sayımı ve sesli alarmı açın.
+
+Müzik çalar WAV klasörlerini açar ve çalarken diğer pencereleri
+kullanabilirsiniz. Resim galerisi PNG ve JPEG dosyalarını açar. Ekran
+görüntülerini galeride Ctrl+L ile `/ev/Resimler` dizinine giderek açın.
+Pano geçmişinden daha eski bir metni seçip Ctrl+V ile yapıştırabilirsiniz.
+
+Hesap makinesinde F2 bilimsel kipi açar. `kok(2)` karekökü,
+`sin(30)` ve `cos(60)` derece cinsinden trigonometrik değeri,
+`us(2,-3)` ise tam sayı kuvvetini hesaplar. Bilimsel kip en çok üç
+ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
+
+Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
+listeleri ve kalın vurguları terminalde biçimlendirir.
 
 #### Grafik Ayarlar
 
@@ -1887,7 +1946,9 @@ düzenlemeyi iptal eder. F2 yazı ölçeğini, F3 yüksek karşıtlığı deği�
 - **Tema** satırı açık, koyu ve yüksek karşıtlık arasında geçiş yapar.
 - **Duvar** alanına PNG veya JPEG dosyasının mutlak yolunu yazın. `-` düz
   zemini seçer. Alanı boş bırakmak varsayılan resmi geri getirir.
-- **Klavye** satırı Türkçe Q ve US düzenleri arasında geçiş yapar.
+- **Klavye** satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar. Kurulu oturumda Ctrl+Alt+Boşluk aynı sırayı izler ve seçimi kaydeder. Görev çubuğu etkin düzeni gösterir. Düzenin yanındaki yeşil işaret Caps Lock, sarı işaret Num Lock açıkken görünür.
+- **Tekrar** satırlarında F7 gecikmeyi, F8 saniyedeki tekrar sayısını değiştirir.
+- Ayarlarda F9, 2× PSF yazıda gri tonlu kenar yumuşatmayı açar veya kapatır. F2 normal yazı ölçeğini değiştirir. F10 pencere, menü, görev çubuğu ve simgelerin arayüz ölçeğini %100, %150 ve %200 arasında değiştirir.
 - **UTC farkı** alanı `UTC` veya `+03:00` biçiminde bir fark kabul eder.
 - **Sabit IPv4 ayarla** alanına adres ve öneki, ağ geçidini ve DNS adresini
   boşlukla ayırarak yazın. Örnek değer `10.0.2.42/24 10.0.2.2 10.0.2.3`.
@@ -1960,6 +2021,8 @@ ARM64 QEMU'da masaüstü oturumunu açtığınızda RAMFB duvar kâğıdı, iki
 pencere ve alt görev çubuğu görünür. Virtio-tablet ile başlıktan taşıyın,
 kenarları sürükleyerek boyutlandırın veya başlığı çift tıklayarak büyütün.
 Görev çubuğundaki düğme küçültülen pencereyi geri açar. Q seri kabuğa döner.
+Virtio klavyede Ctrl+Alt+Boşluk Türkçe Q, US ve Türkçe F arasında geçer.
+Ayarlar'da F9, 2× gri tonlu yazıyı açar veya kapatır.
 
 <!-- dalga42-kapi: tests/qemu/dalga42_arm_kahin.py -->
 ```text
@@ -1981,6 +2044,9 @@ Bozuk veya eksik dosyada yerleşik duvar kâğıdı kullanılır.
 
 Terminal ve Merhaba simgelerini çift tıklayarak yeni terminali veya
 örnek belgeyi açabilirsiniz.
+Simgeleri boş bir konuma sürükleyip bırakın. Masaüstü simgeyi en yakın
+ızgara hücresine hizalar. Dolu hücreye bırakmak konumu korur. Sürükleme
+sırasında Esc iptal eder. Kurulu oturumda yerleşim yeniden açılışta geri gelir.
 
 #### Uygulama menüsü
 
@@ -1991,7 +2057,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama`, `yardim` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Klavye kısayolları
@@ -2062,7 +2128,7 @@ F1 Ayarlar'ı, F2 Dosyalar'ı açar. Ctrl+N bir terminal alanı açar ve
 Ctrl+L odaktaki terminalin dizinini değiştirir. Ayarlar ve Dosyalar
 görev çubuğundaki düğmelerden de açılır.
 
-Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/US klavyeyi, saat
+Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/TR-F/US klavyeyi, saat
 dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
 1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
 alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
@@ -2092,7 +2158,7 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
 2. Duvar satırında `/ev/duvar.png` gibi bir resim yolu girin ve
    Enter'a basın. Düz zemin için `-` yazın.
 3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
-   Klavye satırı Türkçe Q ile US arasında geçiş yapar.
+   Klavye satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar.
 4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
    değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
@@ -2203,7 +2269,7 @@ Başlıktaki çizgi düğmesi pencereyi küçültür. Alt+Tab ile geri açabilir
 Görev çubuğunda odaktaki pencerenin düğmesi pencereyi küçültür. Diğer
 açık veya küçültülmüş pencerelerin düğmeleri o pencereyi öne getirir.
 Çubuğun sağında disk ve bellek kullanımı, bağlantı durumu ve saat yer alır.
-Super+Sol veya Super+Sağ, odaktaki pencereyi ekranın ilgili yarısına döşer.
+Super+Ok, odaktaki pencereyi ilgili yarıya döşer. Super ile yatay ve dikey oku art arda kullanınca pencere bir çeyreğe yerleşir.
 
 1280×800 GOP kipinde `--tam-ekran` ile sekize kadar terminal tüm
 ekranı kullanabilir. Pencere sayısı belirtildiğinde ve otomatik açılan
@@ -2226,7 +2292,7 @@ baslat masaustu terminal 16
 iki istemciyi açılış bölümüne ekler. `indir` HTTPS kullanır. İstemciler
 normal ve alternatif ekranlarını ilgili terminalde tutar.
 `calistir` bir ELF programı başlatır ve ANSI çıktı akışını çağıran
-pencerede işler. Klavye odaktaki pencereye yazar. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
+pencerede işler. Klavye odaktaki pencereye yazar. Çift tıklama sözcüğü, üçlü tıklama satırı seçer. Düzenle, terminal giriş satırı ve tarayıcı adres çubuğunda Shift+Ok seçimi genişletir. Ctrl+Shift+Sol/Sağ sözcük sınırına kadar genişletir. Varsayılan terminal kipi pencere başına son 1.000 satırı saklar. Geçmişte Page Up, Page Down veya fare tekerleğiyle gezinin.
 Yeniden boyutlanabilen terminalde metni fareyle seçip Ctrl+C ile panoya
 kopyalayın. Düzenleyicide fareyle veya Shift ve oklarla seçim yapabilirsiniz.
 Ctrl+V panoyu odaktaki terminale veya düzenleyiciye yapıştırır. Bir seçim
@@ -3109,7 +3175,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. PrintScreen, ekranı /ev/ekran_NNN.png yoluna kaydeder. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Sol veya Super+Sağ, odaktaki pencereyi yarım ekrana döşer. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
@@ -3166,7 +3232,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `paket` | paket guncelle &lt;url veya dizin&gt; depoyu okur. liste, bilgi, kur ve kaldir paketleri yönetir. |
 | `aktar` | aktar al &lt;URL&gt; &lt;dosya&gt; indirir. aktar ver &lt;port&gt; &lt;dizin&gt; HTTP sunar. |
 | `takma` | takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler. |
-| `klavye` | klavye tr&#124;us düzeni seçer. |
+| `klavye` | klavye tr-q&#124;tr-f&#124;us düzeni seçer. Kurulu masaüstünde Ctrl+Alt+Boşluk düzeni değiştirir. |
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
 | `geçmiş` | geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
@@ -3175,7 +3241,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `oku` | oku AD klavyeden veya oku AD &lt; dosya ilk satırı okuyup AD değişkenine yazar. iken oku AD { komut } &lt; dosya satırları döngüde işler. |
 | `kaynak` | kaynak betik.ks [argüman...] betiği geçerli ortamda çalıştırır ve işlevlerini kabuğa yükler. |
 | `yerel` | yerel AD=deger bir işlevin yerel kabuk değişkenini atar. |
-| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [etiket] süzer, notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. notlar ara uzun sorgularda .notlar.idx dizinini kullanır. |
+| `notlar` | notlar ekle &lt;başlık&gt; &lt;etiket&gt; &lt;metin&gt; bir not kaydeder. notlar listele [--markdown] [etiket] süzer ve isteğe bağlı olarak Markdown biçimlerini gösterir. notlar ara &lt;metin&gt; başlık, etiket ve içerikte arar. Uzun sorgularda .notlar.idx dizinini kullanır. |
 | `hesap` | hesap &lt;ifade&gt; üç basamaklı sabit noktalı ondalık hesaplar. hesap --kayan &lt;ifade&gt; dokuz anlamlı basamaklı kayan nokta kullanır. |
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |

@@ -3,7 +3,12 @@ kullan drivers::ag::bayt::{ ag_ip_oku };
 
 genel yapı SistemAyarlari {
     genel us: mantıksal;
+    genel f: mantıksal;
+    genel tekrar_gecikme: tam32;
+    genel tekrar_hizi: tam32;
+    genel arayuz_olcegi: tam32;
     genel saat_dakika: tam32;
+    genel tema_otomatik: mantıksal;
     genel kip: metin;
     genel sabit_ip: mantıksal;
     genel ip: tam64;
@@ -14,7 +19,7 @@ genel yapı SistemAyarlari {
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,saat_dakika:0,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
 }
 
 işlev ayar_esit(a: metin,b: metin) -> mantıksal {
@@ -29,7 +34,9 @@ işlev ayar_esit(a: metin,b: metin) -> mantıksal {
 }
 
 işlev ayar_sayi(s: metin,azami: tam32) -> tam32 {
-    eğer metin_uzunluk(s)<1 veya metin_uzunluk(s)>2 { ver -1; }
+    değişken basamak: tam32=2;
+    eğer azami>=100 { basamak=4; }
+    eğer metin_uzunluk(s)<1 veya metin_uzunluk(s)>basamak { ver -1; }
     değişken n: tam32=0;
     değişken i: tam32=0;
     iken i<metin_uzunluk(s) {
@@ -80,14 +87,18 @@ işlev ayar_anahtar(s: metin) -> tam32 {
     eğer ayar_esit(s,"gecit") { ver 32; }
     eğer ayar_esit(s,"dns") { ver 64; }
     eğer ayar_esit(s,"oturum") { ver 128; }
+    eğer ayar_esit(s,"tekrar_gecikme") { ver 256; }
+    eğer ayar_esit(s,"tekrar_hizi") { ver 512; }
+    eğer ayar_esit(s,"arayuz_olcegi") { ver 1024; }
+    eğer ayar_esit(s,"tema") { ver 2048; }
     ver 0;
 }
 
 işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<mantıksal,metin> {
     eşleş tur {
         1=>{
-            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q veya us olmali"); }
-            a.us=ayar_esit(s,"us");
+            eğer değil ayar_esit(s,"tr-q") ve değil ayar_esit(s,"tr-f") ve değil ayar_esit(s,"us") { ver hata("klavye tr-q, tr-f veya us olmali"); }
+            a.us=ayar_esit(s,"us"); a.f=ayar_esit(s,"tr-f");
         }
         2=>{ eşleş ayar_saat(s) { hata(e)=>{ver hata(e);} tamam(n)=>{a.saat_dakika=n;} } }
         4=>{
@@ -106,6 +117,25 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
         128=>{
             eğer değil ayar_esit(s,"acik") ve değil ayar_esit(s,"kapali") { ver hata("oturum acik veya kapali olmali"); }
             a.oturum=ayar_esit(s,"acik");
+        }
+        256=>{
+            değişken n: tam32=ayar_sayi(s,2000);
+            eğer n<200 veya n%10!=0 { ver hata("tekrar_gecikme 200..2000 ms, 10 ms adimla"); }
+            a.tekrar_gecikme=n;
+        }
+        512=>{
+            değişken n: tam32=ayar_sayi(s,50);
+            eğer n<5 veya 100%n!=0 { ver hata("tekrar_hizi 5, 10, 20, 25 veya 50 olmali"); }
+            a.tekrar_hizi=n;
+        }
+        1024=>{
+            değişken n: tam32=ayar_sayi(s,200);
+            eğer n!=100 ve n!=150 ve n!=200 { ver hata("arayuz_olcegi 100, 150 veya 200 olmali"); }
+            a.arayuz_olcegi=n;
+        }
+        2048=>{
+            eğer değil ayar_esit(s,"otomatik") ve değil ayar_esit(s,"elle") { ver hata("tema otomatik veya elle olmali"); }
+            a.tema_otomatik=ayar_esit(s,"otomatik");
         }
         _=>{ver hata("bilinmeyen ayar");}
     }
@@ -190,9 +220,16 @@ işlev ayar_ip_metin(ip: tam64) -> metin {
     ver s;
 }
 
+genel işlev ayar_klavye_sonraki(a: SistemAyarlari) -> metin {
+    eğer a.us { ver "klavye=tr-f"; }
+    eğer a.f { ver "klavye=tr-q"; }
+    ver "klavye=us";
+}
+
 genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
     değişken klavye: metin="tr-q";
     eğer a.us { klavye="us"; }
+    değilse eğer a.f { klavye="tr-f"; }
     değişken kip: metin=a.kip;
     eğer metin_uzunluk(kip)==0 { kip="firmware"; }
     değişken xs: Dizi<metin> = [metin_birlestir("klavye=",klavye),metin_birlestir("saat_dilimi=",ayar_saat_metin(a.saat_dakika)),metin_birlestir("ekran=",kip)];
@@ -204,5 +241,15 @@ genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
     dizi_ekle(xs,metin_birlestir("dns=",ayar_ip_metin(a.dns)));
     eğer a.oturum { dizi_ekle(xs,"oturum=acik"); }
     değilse { dizi_ekle(xs,"oturum=kapali"); }
+    eğer a.tekrar_gecikme!=500 {
+        dizi_ekle(xs,metin_birlestir("tekrar_gecikme=",tam_metin(a.tekrar_gecikme olarak tam64)));
+    }
+    eğer a.tekrar_hizi!=20 {
+        dizi_ekle(xs,metin_birlestir("tekrar_hizi=",tam_metin(a.tekrar_hizi olarak tam64)));
+    }
+    eğer a.arayuz_olcegi!=100 {
+        dizi_ekle(xs,metin_birlestir("arayuz_olcegi=",tam_metin(a.arayuz_olcegi olarak tam64)));
+    }
+    eğer a.tema_otomatik { dizi_ekle(xs,"tema=otomatik"); }
     ver xs;
 }

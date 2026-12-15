@@ -1,4 +1,5 @@
-kullan drivers::ortak::aritmetik::{ aritmetik_tam, aritmetik_ondalik };
+kullan drivers::ortak::aritmetik::{ aritmetik_tam, aritmetik_ondalik, aritmetik_bilimsel };
 
 genel işlev ifade_hesapla(m: metin) -> sonuç<tam64,metin> { ver aritmetik_tam(m); }
 genel işlev ifade_ondalik(m: metin) -> sonuç<metin,metin> { ver aritmetik_ondalik(m); }
+genel işlev ifade_bilimsel(m: metin) -> sonuç<metin,metin> { ver aritmetik_bilimsel(m); }

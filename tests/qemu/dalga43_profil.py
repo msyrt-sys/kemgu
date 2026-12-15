@@ -27,7 +27,7 @@ def surec_sayfalari(c):
             yield pid, durum, cr3
 
 
-def kare_profili(elf, acik):
+def kare_profili(elf, acik, *, olcek=False):
     semboller = subprocess.check_output(['llvm-nm', '--defined-only', elf], text=True)
     tablo = re.findall(r'^([0-9a-f]+) [a-zA-Z] masa_kare_profili$', semboller, re.M)
     komutlar = subprocess.check_output(['llvm-objdump', '-d', elf], text=True)
@@ -52,17 +52,21 @@ def kare_profili(elf, acik):
         pid = c.sayi('ksv_ekran_sahibi')
         cr3, = [kok for kimlik, _, kok in surec_sayfalari(c) if kimlik == pid]
         taban, = struct.unpack('<Q', kullanici_bellek(c, cr3, adres, 8))
+        bicim = '<6Q' if olcek else '<5Q'
 
         def oku():
-            return struct.unpack('<5Q', kullanici_bellek(c, cr3, taban, 40))
+            return struct.unpack(bicim, kullanici_bellek(c, cr3, taban, struct.calcsize(bicim)))
 
-        sira, girdi, duzen, cizim, sunum = bekle(
+        sira, *sayaclar = bekle(
             'QMP kare profili', oku, lambda t: t[0] > once, sure=3, surec=c.p
         )
         if once:
             assert sira == once + 1, (numara, once, sira)
         once = sira
-        assert min(girdi, duzen, cizim, sunum) > 0, (numara, girdi, duzen, cizim, sunum)
-        print(f'DALGA43 PROFIL {numara},{girdi},{duzen},{cizim},{sunum}', flush=True)
+        assert min(sayaclar) > 0, (numara, sayaclar)
+        if olcek:
+            assert sayaclar[4] <= sayaclar[3], (numara, sayaclar)
+        print(f'DALGA43 PROFIL {numara},' + ','.join(map(str, sayaclar)), flush=True)
+        return sayaclar
 
     return kare

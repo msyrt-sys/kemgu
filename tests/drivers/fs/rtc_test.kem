@@ -1,5 +1,6 @@
 // Python: int("92",16)=146 (BCD 12 PM), int("26",16)=38 (2026).
 kullan drivers::zaman::rtc::{ RtcHam, RtcAn, rtc_coz };
+kullan drivers::zaman::takvim::{ takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi };
 işlev main() -> tam32 {
     değişken bcd: RtcHam = RtcHam { kip:0,yil:38,ay:7,gun:20,saat:146,dakika:66,saniye:89 };
     eşleş rtc_coz(bcd) { hata(e) => { ver 1; } tamam(a) => {
@@ -9,6 +10,10 @@ işlev main() -> tam32 {
     eşleş rtc_coz(ikili) { hata(e) => { ver 3; } tamam(a) => {
         eğer a.yil != 2024 veya a.gun != 29 veya a.saat != 23 { ver 4; }
     } }
+    eğer takvim_hafta_gunu(2024,2,29)!=3 veya takvim_hafta_gunu(1900,2,29)!=-1 veya
+        takvim_hafta_gunu(2000,2,29)!=1 veya takvim_hafta_gunu(1,1,1)!=0 { ver 6; }
+    eğer değil metin_esit(takvim_ay_adi(2),"Şubat") veya değil metin_esit(takvim_gun_adi(3),"Perşembe") veya
+        metin_uzunluk(takvim_ay_adi(13))!=0 veya metin_uzunluk(takvim_gun_adi(7))!=0 { ver 7; }
     ikili.yil=25;
     eşleş rtc_coz(ikili) { tamam(a) => { ver 5; } hata(e) => { ver 0; } }
 }

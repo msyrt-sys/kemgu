@@ -10,14 +10,14 @@ from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
 
-def tekrar(c, sure):
+def tekrar(c, sure, *, gecikme=50, aralik=5):
     # QEMU'nun sanal milisaniyesi yük altında işlenen LAPIC tikinden ayrılabilir.
     # Basılı süreyi konuk make kodunu aldıktan sonra donanım tikleriyle ölç.
     def kod():
         return int.from_bytes(c.mem(c.symbols['kt_kod'], 4), 'little')
     def beklenen(tik):
-        return 1 if tik < 50 else 2 + (tik-50)//5
-    if sure < 50:
+        return 1 if tik < gecikme else 2 + (tik-gecikme)//aralik
+    if sure < gecikme:
         # QEMU basma ve bırakmayı tek istekte kendi sanal saatiyle zamanlar.
         # Host'un iki QMP çağrısı arasında çalıştırılmaması basışı uzatamaz.
         def son_tarih():
@@ -26,7 +26,7 @@ def tekrar(c, sure):
         c.q.call('send-key', {'keys':[{'type':'qcode','data':'a'}], 'hold-time':sure*10})
         bekle('kısa basışın konukta işlenmesi', son_tarih, lambda t: t != eski, surec=c.p)
         bekle('kısa basışın bırakılması', kod, lambda k: k == 0, surec=c.p)
-        aralik = f'{sure*10} sanal ms'
+        sure_araligi = f'{sure*10} sanal ms'
         alt = ust = 1
     else:
         once = c.tik()
@@ -40,7 +40,7 @@ def tekrar(c, sure):
         son = c.tik()
         alt = max(2, beklenen(birak-ilk)-1)
         ust = beklenen(son-once)+1
-        aralik = f'{birak-ilk}..{son-once} konuk tiki'
+        sure_araligi = f'{birak-ilk}..{son-once} konuk tiki'
     # Komut öneki de tekrarlanabilir. Basılı tuşun etkisini doğrudan giriş satırından say.
     font = font_yukle()
     fw, fh = font[1][:2]
@@ -60,7 +60,7 @@ def tekrar(c, sure):
             adet += 1
         return adet
     adet = bekle('GOP üzerinde yinelenen A glifleri', harf_say, lambda n: n >= alt, surec=c.p)
-    print('TEKRAR',sure,adet,'basılı süre',aralik,'beklenen glif',alt,ust,flush=True)
+    print('TEKRAR',sure,adet,'basılı süre',sure_araligi,'beklenen glif',alt,ust,flush=True)
     assert alt <= adet <= ust, (sure,adet,alt,ust)
     for _ in range(adet):
         tus(c,'backspace')

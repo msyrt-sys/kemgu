@@ -321,6 +321,10 @@ def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat, *, duvar=False, disk="-
         for y in range(4, 24):
             satir(8, y, 64, BASLIK)
         yazi(satir, 8, 8, ' KEMGU')
+        yazi(satir, gen - 168, 8, 'TR-Q')
+        for masa in range(4):
+            for y in range(1, 4):
+                satir(gen - 62 + masa * 10, y, 7, bytes.fromhex('68ce96' if masa == 0 else '61748c'))
     for kimlik in range(1, n + 1):
         x = ilk + adim * (kimlik - 1)
         renk = ODAK if kimlik == odak else bytes.fromhex('29374a') if kimlik in kucuk else BASLIK
@@ -529,7 +533,7 @@ def tus_vur(c, ad, *degistiriciler):
         tus_bekle(c, k, False)
 
 
-def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1):
+def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1, sure=15):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
@@ -551,7 +555,7 @@ def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, ol
                 return aday
         return None
 
-    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=15, surec=c.p)
+    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=sure, surec=c.p)
     return deger, yol
 
 

@@ -1,0 +1,21 @@
+// 2× hücrede alt pikselin en yakın PSF örneğine ağırlığı 3/4'tür.
+// Yatay ve düşey örneğin çarpımı, 0..16 arası gri kapsamını verir.
+genel çıplak işlev yazi_gri_kapsam(satir: tam32,yan: tam32,x: tam32) -> tam32 {
+    eğer x<0 veya x>=16 { ver 0; }
+    değişken i: tam32=x/2;
+    değişken maske: tam32=128>>i;
+    değişken yakin: tam32=maske<<1;
+    eğer x%2!=0 { yakin=maske>>1; }
+    değişken sonuc: tam32=0;
+    eğer (satir&maske)!=0 { sonuc=sonuc+9; }
+    eğer (satir&yakin)!=0 { sonuc=sonuc+3; }
+    eğer (yan&maske)!=0 { sonuc=sonuc+3; }
+    eğer (yan&yakin)!=0 { sonuc=sonuc+1; }
+    ver sonuc;
+}
+genel çıplak işlev yazi_gri_renk(on: tam32,arka: tam32,k: tam32) -> tam32 {
+    değişken r: tam32=(((on>>16)&255)*k+((arka>>16)&255)*(16-k)+8)/16;
+    değişken g: tam32=(((on>>8)&255)*k+((arka>>8)&255)*(16-k)+8)/16;
+    değişken b: tam32=((on&255)*k+(arka&255)*(16-k)+8)/16;
+    ver (r<<16)|(g<<8)|b;
+}

@@ -1,0 +1,12 @@
+kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
+
+işlev main() -> tam32 {
+    // Python: [int(16*w) for w in (9/16, 3/16, 1/16, 1)].
+    eğer yazi_gri_kapsam(128,0,0)!=9 veya yazi_gri_kapsam(128,0,2)!=3 veya
+        yazi_gri_kapsam(0,128,2)!=1 veya yazi_gri_kapsam(255,255,8)!=16 { ver 1; }
+    eğer yazi_gri_kapsam(128,128,15)!=0 veya yazi_gri_kapsam(255,255,-1)!=0 veya
+        yazi_gri_kapsam(255,255,16)!=0 { ver 2; }
+    // Python: tuple((f*4+b*12+8)//16 for f,b in zip((255,0,127),(0,255,255))).
+    eğer yazi_gri_renk(0xff007f,0x00ffff,4)!=0x40bfdf { ver 3; }
+    ver 0;
+}

@@ -122,7 +122,7 @@ def ornekle(c, adresler):
     return (*olcum, surecler)
 
 
-def yuk(c, elf, oturum, web, sure, aralik, durak, tohum, olcum, ekran):
+def yuk(c, elf, oturum, web, sure, aralik, durak, tohum, olcum, ekran, masa_sinir=None, olay_sinir=None):
     port, kullanici, anahtar, _, log = oturum
     for satir in ('disa HOME=/ram', 'mkdir /ram/.ssh',
                   f'yaz /ram/.ssh/known_hosts [{IP}]:{port} ssh-ed25519 {anahtar}',
@@ -157,7 +157,7 @@ def yuk(c, elf, oturum, web, sure, aralik, durak, tohum, olcum, ekran):
             gecen = round(simdi - bas, 3)
             yaz.writerow((gecen, *sayaclar.values(), *kayit))
             dosya.flush()
-            zamanlar.append((gecen, kayit))
+            zamanlar.append((gecen, kayit, sum(sayaclar.values())))
             print(f'DALGA43 BELLEK {gecen}s {sayaclar} {kayit}', flush=True)
             ilk = zamanlar[0][1]
             assert kayit[1] == ilk[1], ('Boş fiziksel çerçeve sayısı değişti', ilk[1], kayit[1])
@@ -203,12 +203,23 @@ def yuk(c, elf, oturum, web, sure, aralik, durak, tohum, olcum, ekran):
     uygulamayi_kapat(c, konum, KOMUT)
     assert DUZ in komut(c, 'cat /ram/download.txt')
     c.expected = c.output()
-    for i, ad in ((0, 'kem_heap_kullanimi'), (3, 'masa_canli'), (6, 'cekirdek_canli')):
-        isinmis = [(s, o[i]) for s, o in zamanlar if s >= aralik * 2]
-        if len(isinmis) >= 3:
-            x, y = zip(*isinmis)
-            egim, _ = linear_regression(x, y)
-            print(f'DALGA43 EĞİM {ad} {egim * 3600:.1f} bayt/saat, {len(x)} örnek', flush=True)
+    isinmis = [(s, o, n) for s, o, n in zamanlar if s >= aralik * 2]
+    if len(isinmis) >= 3:
+        x, _, olay_adedi = zip(*isinmis)
+        for i, ad in ((0, 'kem_heap_kullanimi'), (3, 'masa_canli'), (4, 'masa_bolge'), (6, 'cekirdek_canli')):
+            y = [o[i] for _, o, _ in isinmis]
+            egim = linear_regression(x, y).slope * 3600
+            print(f'DALGA43 EĞİM {ad} {egim:.1f} bayt/saat, {len(x)} örnek', flush=True)
+            if ad == 'masa_bolge':
+                if masa_sinir is not None:
+                    assert egim <= masa_sinir, ('Kalıcı masaüstü bölgesi eğimi (bayt/saat)', egim, masa_sinir)
+                if olay_sinir is not None:
+                    assert olay_adedi[-1] > olay_adedi[0], 'Isınma sonrasında iş yükü kalmadı'
+                    olay_egimi = linear_regression(olay_adedi, y).slope
+                    print(f'DALGA45 EĞİM {ad} {olay_egimi:.1f} bayt/olay', flush=True)
+                    assert olay_egimi <= olay_sinir, ('Kalıcı masaüstü bölgesi eğimi (bayt/olay)', olay_egimi, olay_sinir)
+    elif masa_sinir is not None or olay_sinir is not None:
+        raise AssertionError('Bellek eğimi için ısınmadan sonra en az üç örnek gerekli')
     print(f'DALGA43 YÜK OK {zamanlar[-1][0]} saniye, {len(zamanlar)} örnek {sayaclar}', flush=True)
 
 
@@ -223,6 +234,8 @@ def main():
     p.add_argument('--tohum', type=int, default=43)
     p.add_argument('--olcum', type=Path, required=True)
     p.add_argument('--ornek', type=Path, required=True)
+    p.add_argument('--masa-sinir', type=float)
+    p.add_argument('--olay-sinir', type=float)
     a = p.parse_args()
     if min(a.sure, a.aralik) < 1:
         p.error('Süre ve ölçüm aralığı pozitif olmalı')
@@ -248,7 +261,7 @@ def main():
             c = SshConsole(w, q, proc, seri)
             bekle('Yerel ağ adresi', lambda: int.from_bytes(c.mem(c.sayi('ag_l5'), 4), 'little'),
                   lambda durum: durum == 3, sure=25, surec=proc)
-            yuk(c, elf, oturum, web, a.sure, a.aralik, a.durak, a.tohum, a.olcum, a.ornek)
+            yuk(c, elf, oturum, web, a.sure, a.aralik, a.durak, a.tohum, a.olcum, a.ornek, a.masa_sinir, a.olay_sinir)
             c.shutdown()
 
 

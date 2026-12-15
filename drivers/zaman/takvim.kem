@@ -32,16 +32,37 @@ genel işlev takvim_unix(a: RtcAn) -> tam64 {
     iken ay<a.ay { gun=gun+(takvim_gun_sayisi(a.yil,ay) olarak tam64); ay=ay+1; }
     ver gun*86400+((a.saat*3600+a.dakika*60+a.saniye) olarak tam64);
 }
-genel işlev takvim_ay(yil: tam32,ay: tam32,bugun: RtcAn) -> sonuç<Dizi<metin>,metin> {
-    eğer yil<1 veya yil>9999 veya ay<1 veya ay>12 { ver hata("takvim ay/yil araligi"); }
+genel işlev takvim_hafta_gunu(yil: tam32,ay: tam32,gun: tam32) -> tam32 {
+    eğer yil<1 veya yil>9999 veya ay<1 veya ay>12 veya gun<1 veya gun>takvim_gun_sayisi(yil,ay) { ver -1; }
     değişken y: tam32=yil-1;
     değişken once: tam32=y*365+y/4-y/100+y/400;
     değişken a: tam32=1;
     iken a<ay { once=once+takvim_gun_sayisi(yil,a); a=a+1; }
+    ver (once+gun-1)%7;
+}
+genel işlev takvim_ay_adi(ay: tam32) -> metin {
+    eşleş ay {
+        1=>{ver "Ocak";} 2=>{ver "Şubat";} 3=>{ver "Mart";}
+        4=>{ver "Nisan";} 5=>{ver "Mayıs";} 6=>{ver "Haziran";}
+        7=>{ver "Temmuz";} 8=>{ver "Ağustos";} 9=>{ver "Eylül";}
+        10=>{ver "Ekim";} 11=>{ver "Kasım";} 12=>{ver "Aralık";}
+        _=>{ver "";}
+    }
+}
+genel işlev takvim_gun_adi(gun: tam32) -> metin {
+    eşleş gun {
+        0=>{ver "Pazartesi";} 1=>{ver "Salı";} 2=>{ver "Çarşamba";}
+        3=>{ver "Perşembe";} 4=>{ver "Cuma";} 5=>{ver "Cumartesi";}
+        6=>{ver "Pazar";} _=>{ver "";}
+    }
+}
+genel işlev takvim_ay(yil: tam32,ay: tam32,bugun: RtcAn) -> sonuç<Dizi<metin>,metin> {
+    değişken ilk: tam32=takvim_hafta_gunu(yil,ay,1);
+    eğer ilk<0 { ver hata("takvim ay/yil araligi"); }
     değişken cikti: Dizi<metin> = [];
     dizi_ekle(cikti,metin_birlestir(metin_birlestir(takvim_yil(yil),"-"),takvim_iki(ay)));
     dizi_ekle(cikti," Pzt Sal Çar Per Cum Cmt Paz");
-    değişken gun: tam32=1-once%7;
+    değişken gun: tam32=1-ilk;
     değişken son: tam32=takvim_gun_sayisi(yil,ay);
     iken gun<=son {
         değişken satir: metin="";

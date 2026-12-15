@@ -1,4 +1,4 @@
-# Türkçe Q klavye düzeni
+# Türkçe klavye düzenleri
 
 PS/2 denetleyicisi klavyeyi set 2 moduna alır ve i8042’de set 1 çevirisini açar. Tabloda basma baytları onaltılıdır. Bırakmada bit 7 birdir. E0 öneki ayrı bir bayt olarak gelir. USB HID kullanım kodları aynı Türkçe düzene çevrilir. [PS/2 çözümleyicisi](../drivers/ps2/klavye_tr.kem) · [HID karşılıkları](../drivers/usb/hid_tus_tablosu.kem)
 
@@ -72,7 +72,7 @@ Kabukta yukarı ve aşağı geçmişi gezer. Tab yol tamamlar. Düzenleyicide Ct
 
 ## Düzen geçişi ve kilitler
 
-Kabuk Türkçe Q ile açılır. `duzen us` ABD ANSI düzenini, `duzen tr` Türkçe Q’yu seçer. Ctrl+Boşluk iki düzen arasında geçiş yapar. Aynı seçim USB ve PS/2 girişinde, kabukta ve ön plan uygulamasında geçerlidir. ABD düzeninde fiziksel I tuşu i/I, Shift+2 ise @ üretir.
+Kabuk Türkçe Q ile açılır. `duzen us` ABD ANSI düzenini, `duzen tr` Türkçe Q’yu, `duzen tr-f` Türkçe F’yi seçer. Ctrl+Boşluk iki düzen arasında geçiş yapar. Aynı seçim USB ve PS/2 girişinde, kabukta ve ön plan uygulamasında geçerlidir. ABD düzeninde fiziksel I tuşu i/I, Shift+2 ise @ üretir.
 
 Num Lock açıkken sayısal tuş takımı rakam üretir. Kapalıyken yön, Home, End, Page Up, Page Down, Insert ve Delete kodlarını gönderir. Caps, Num ve Scroll Lock ilk basışta değişir. PS/2 klavye her `ED` komutunu ve onu izleyen maskeyi `FA` ile onaylar. PS/2 maskesinin düşükten yükseğe sırası Scroll, Num, Caps’tir. USB boot klavyesinde HID SET_REPORT çıktı baytının sırası Num, Caps, Scroll’dur.
 
@@ -99,3 +99,16 @@ Ctrl+C ön plan sürecini sonlandırır. Kabuk `^C` yazar ve komut almaya döner
 | Her ikisi | Escape | Açık giriş veya onay kutusunu iptal et. |
 
 Arama, değiştirme ve hedef yolu alanları en çok 255 UTF-8 baytı alır. Alan dolduğunda Enter işlemi başlatmaz. Geri Sil ile bir karakter kaldırın veya Escape ile iptal edin.
+
+## Türkçe F ve birleşik harfler
+
+Türkçe F’nin harf sıraları `fgğıodrnhpqw`, `uieaütkmlyş` ve
+`jövcçzsb.,`. ISO klavyede Enter’ın yanındaki tuş `x` yazar. AltGr
+ile Q ve F düzenlerinde `@ € ~ | { } [ ] \` kullanılabilir.
+
+Her iki düzende Shift+AltGr+3, şapka aksanını bekletir. Türkçe Q’da
+Shift+AltGr ve fiziksel sağ köşeli ayraç iki nokta, Shift+AltGr ve
+fiziksel noktalı virgül akut aksanı bekletir. Türkçe F’de iki nokta
+AltGr+Q, akut Shift+AltGr+Y ile seçilir. Sonraki sesli harf, Unicode’da
+tek karakterli karşılığı varsa birleşir. Boşluk aksanı tek başına yazar,
+Backspace veya Esc bekleyen aksanı iptal eder.

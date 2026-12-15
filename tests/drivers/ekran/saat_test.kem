@@ -1,0 +1,20 @@
+kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
+
+işlev main() -> tam32 {
+    eğer saat_cift_okuma("23:59",23)!=1439 veya saat_cift_okuma("00:01",59)!=1 veya
+        saat_cift_okuma("24:00",23)!=-1 veya saat_cift_okuma("04:60",23)!=-1 veya
+        saat_cift_okuma("4:01",59)!=-1 veya saat_cift_okuma("a0:00",59)!=-1 { ver 1; }
+    değişken s: SaatSayac=saat_sayac_yeni();
+    saat_sayac_cevir(&değişken s,100);
+    eğer saat_sayac_sure(&s,170)!=70 { ver 2; }
+    saat_sayac_cevir(&değişken s,185);
+    eğer s.calisiyor veya saat_sayac_sure(&s,300)!=85 { ver 3; }
+    saat_sayac_cevir(&değişken s,300);
+    eğer saat_sayac_sure(&s,350)!=135 { ver 4; }
+    değişken a: SaatIbre=saat_ibre(0,20);
+    değişken b: SaatIbre=saat_ibre(15,20);
+    değişken c: SaatIbre=saat_ibre(30,20);
+    değişken d: SaatIbre=saat_ibre(-15,20);
+    eğer a.x!=0 veya a.y!=-20 veya b.x!=20 veya b.y!=0 veya c.x!=0 veya c.y!=20 veya d.x!=-20 veya d.y!=0 { ver 5; }
+    ver 0;
+}
