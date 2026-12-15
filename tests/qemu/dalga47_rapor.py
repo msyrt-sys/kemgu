@@ -18,12 +18,12 @@ def rapor(yol):
         [sys.executable, "-B", "tools/donanim/rapor_oku.py", str(yol)], encoding="utf-8")
 
 
-def imaj_hazirla(kok, ad, **esp_ayar):
+def imaj_hazirla(kok, ad, *, programlar=None, **esp_ayar):
     w = kok / ad
     w.mkdir()
     (w / "esp").symlink_to(kok / "esp", target_is_directory=True)
     (w / "k.elf").symlink_to(kok / "k.elf")
-    usb, nvme, sata = imajlar(w, {})
+    usb, nvme, sata = imajlar(w, programlar or {})
     ilk = w / "esp-ilk.img"
     hazirla_uefi(ilk, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf", **esp_ayar)
     esp, _ = gpt(w / "rapor.img", [(ilk, 2048, ESP), (usb[1].disk, usb[1].start, DATA)])

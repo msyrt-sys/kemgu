@@ -144,3 +144,15 @@ NTP varsayılanı kapalı kaldı. Yerel SNTP sunucusuyla otomatik ve elle
 ayarlama, uyumsuz damga reddi ve QMP RTC ±2 sn kapısı geçti. Kayıtlar
 `build/dalga47/09-dal-kapi.log`, `build/dalga47/09-mut-*/sonuc.log` ve
 `build/dalga47/09-ntp.log` altında. [QEMU ekranı](dalga47_ekranlar/09_saat_dilimi.png)
+
+## 10. ACPI güç düğmesi
+
+QMP `system_powerdown`, otomatik ve elle açılan masaüstünde E/H onayı
+istiyor. H sonrası masaüstü giriş almaya devam etti. E sonrası konuk
+çıkış yaptı, ESP temiz kapanış kaydını taşıdı ve `fsck.fat` geçti.
+Sonraki temiz açılış ve QEMU'nun aniden kesildiği açılış, son kaydın
+kapanış durumunu doğru gösterdi. Rapor okuyucusu durumu özetliyor.
+Onay olmadan kapanan önceki çekirdek iki piksel kâhininde reddedildi.
+Kayıtlar `build/dalga47/10-dal-kapi-tekrar.log` ve
+`build/dalga47/10-mut-*/sonuc.log` altında.
+[QEMU ekranı](dalga47_ekranlar/10_guc_onayi.png)

@@ -1491,13 +1491,14 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==4096 { ver "Yeniden başlatma reddedildi"; }
     eğer tur==8192 { ver "Uyku isteği reddedildi"; }
     eğer tur==16384 { ver "Önceki açılış hatayla bitti"; }
+    eğer tur==32768 { ver "Kapatılsın mı? E/H"; }
     ver "";
 }
 // Bildirim metinleri sabit. Aynı bildirimi yeniden göstermek tampon ayırmaz.
 işlev masa_bildirim_kodlari() -> Dizi<Dizi<tam32>> {
     değişken kodlar: Dizi<Dizi<tam32>> = [utf8_coz("")];
     değişken bit: tam32=1;
-    iken bit<=16384 {
+    iken bit<=32768 {
         dizi_ekle(kodlar,utf8_coz(masa_bildirim_metin(bit)));
         bit=bit*2;
     }
@@ -5311,6 +5312,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken simge_tik: tam64=0;
     değişken simge_surukle: MasaSimgeSurukle=MasaSimgeSurukle {simge:hiç,x:0,y:0,hareket:yanlış,iptal:yanlış};
     değişken son_girdi: tam64=sis_tik();
+    değişken guc_onay_paneli: mantıksal=yanlış;
     değişken metin_tik: TikSecimi=secim_tik_yeni();
     eğer oturum {
         ana_menu=masa_menu_kur(is,erisim.kurulu);
@@ -5326,7 +5328,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             iken değil uyandi {
                 eğer sis_terminal_olay(olay,250)<0 { ver 3; }
                 değişken tip: tam64=sis_alan(olay,0);
-                uyandi=tip==1 veya tip==2 veya (masa_durum_oku()&8)!=0;
+                uyandi=tip==1 veya tip==2 veya (masa_durum_oku()&8796093022216)!=0;
             }
             son_girdi=sis_tik();
             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
@@ -5513,7 +5515,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer değil masa_saat_ciz(&m,is,saat) { ver 3; }
             }
         }
-        eğer oturum ve (bildirim_son!=0 veya bildirimler!=0) ve sis_tik()>=bildirim_son {
+        eğer oturum ve değil guc_onay_paneli ve (bildirim_son!=0 veya bildirimler!=0) ve sis_tik()>=bildirim_son {
             değişken tur: tam32=bildirimler&(0-bildirimler);
             bildirimler=bildirimler^tur;
             bildirim_son=0;
@@ -5542,6 +5544,29 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }
         değişken ham_kod: tam64=sis_alan(olay,1);
         değişken ham_mod: tam64=sis_alan(olay,4)&15;
+        eğer oturum ve (durum&8796093022216)==8796093022208 {
+            eğer değil guc_onay_paneli {
+                guc_onay_paneli=doğru;
+                masa_bildirim_ayarla(baglam,32768);
+                masa_hasar_ekle(&değişken h,&m,masa_bildirim_alan(&m));
+                eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+            }
+            eğer tur==1 {
+                değişken harf: tam64=sis_alan(olay,2);
+                eğer (harf==69 veya harf==101 veya ham_kod==28) ve sis_masa_guc(3)==0 {
+                    masa_oturum_kaydet(masa_kayit,&m,oturumlar);
+                    ver 0;
+                }
+                eğer (harf==72 veya harf==104 veya ham_kod==1) ve sis_masa_guc(4)==0 {
+                    durum=masa_durum_oku();
+                    guc_onay_paneli=yanlış;
+                    masa_bildirim_ayarla(baglam,0);
+                    masa_hasar_ekle(&değişken h,&m,masa_bildirim_alan(&m));
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                }
+            }
+            tur=0; ham_kod=0; ham_mod=0;
+        }
         değişken menu_tusu: mantıksal=yanlış;
         değişken menu_fare: mantıksal=yanlış;
         değişken eylem: tam32=0;

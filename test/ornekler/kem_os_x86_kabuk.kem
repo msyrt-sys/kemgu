@@ -7,7 +7,7 @@ kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle, acilis_gunluk_guncelle };
+kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle };
 kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre };
 kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_hazirla, sifre_veri_ac };
 kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz };
@@ -107,6 +107,7 @@ yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_kapat: mantıksal = yanlış;
+küresel değişken ks_guc_onay: mantıksal = yanlış;
 küresel değişken ks_guc_yeniden: mantıksal = yanlış;
 küresel değişken ks_guc_uyku: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
@@ -6184,6 +6185,21 @@ işlev kd_tani_esp(d: &değişken KabukDisk) -> tam32 {
 küresel değişken kd_esp_gunluk_var: mantıksal=yanlış;
 küresel değişken kd_esp_gunluk_tarih: tam64=0;
 küresel değişken kd_esp_asama_maskesi: tam32=0;
+küresel değişken kd_esp_temiz: mantıksal=yanlış;
+küresel değişken kd_esp_onceki_kapanis: tam32=0;
+işlev kd_onceki_kapanis(eski: Dizi<dtam8>) -> tam32 {
+    değişken kayitlar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(eski);
+    değişken n: tam32=dizi_boyut(kayitlar);
+    eğer n==0 { ver 0; }
+    değişken son: AcilisGunlukAraligi=dizi_al(kayitlar,n-1);
+    eğer kd_kapanis_sonu(eski,son,"KAPANIS TEMIZ") { ver 1; }
+    eğer kd_kapanis_sonu(eski,son,"KAPANIS ACIK") { ver 2; }
+    ver 0;
+}
+işlev kd_kapanis_sonu(eski: Dizi<dtam8>,son: AcilisGunlukAraligi,isaret: metin) -> mantıksal {
+    değişken bas: tam32=son.son-metin_uzunluk(isaret)-1;
+    ver bas>son.bas ve oku_u8(eski,bas-1)==10 ve oku_u8(eski,son.son-1)==10 ve imza_esit(eski,bas,isaret);
+}
 işlev kd_esp_asama_satirlari() -> Dizi<metin> {
     değişken satirlar: Dizi<metin> = [];
     eşleş uefi_acilis_kipi() {
@@ -6199,6 +6215,12 @@ işlev kd_esp_asama_satirlari() -> Dizi<metin> {
     için ad: adlar {
         eğer (maske&(1<<adim))!=0 { dizi_ekle(satirlar,metin_birlestir("ACILIS_ASAMA ",ad)); }
         adim=adim+1;
+    }
+    güvensiz {
+        eğer kd_esp_onceki_kapanis==1 { dizi_ekle(satirlar,"ONCEKI_KAPANIS TEMIZ"); }
+        değilse eğer kd_esp_onceki_kapanis==2 { dizi_ekle(satirlar,"ONCEKI_KAPANIS KIRLI"); }
+        eğer kd_esp_temiz { dizi_ekle(satirlar,"KAPANIS TEMIZ"); }
+        değilse { dizi_ekle(satirlar,"KAPANIS ACIK"); }
     }
     ver satirlar;
 }
@@ -6216,6 +6238,7 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
         tamam(b) => { eski=b; var=doğru; }
     }
+    eğer var ve değil guncelle { güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(eski); } }
     değişken gunluk: Dizi<dtam8> = kd_log_baytlari();
     // Aşama bilgisi ESP başlığına aittir. Konsol günlüğü seri çıktıyla eş kalır.
     eşleş kd_satir_baytlari(kd_esp_asama_satirlari(),512,"acilis asama boyu") {
@@ -11491,6 +11514,11 @@ işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
         hata(e)=>{ver hata(e);}
         tamam(v)=>{
             eğer uyku { ver guc_uyut(); }
+            güvensiz { kd_esp_temiz=doğru; }
+            eşleş kd_esp_gunluk(d) {
+                hata(e)=>{kgun_ilet(metin_birlestir("ESP KAPANIS ",e),2);}
+                tamam(v)=>{}
+            }
             eğer yeniden { guc_yeniden_asama(0); }
             ekran_cift_yaz("Sistem kapatılıyor."); ke_ciz(ke); guc_kapat();
             ver tamam(doğru);
@@ -11835,7 +11863,11 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     iken doğru {
         güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }
         eğer guc_dugme_al() {
-            güvensiz { ks_guc_kapat=doğru; eğer masa_yuva>=0 { ks_masa_kapat=doğru; } }
+            güvensiz {
+                eğer masa_yuva>=0 {
+                    eğer değil ks_guc_kapat { ks_guc_onay=doğru; }
+                } değilse { ks_guc_kapat=doğru; }
+            }
         }
         değişken guc_istegi: mantıksal=yanlış;
         değişken guc_yeniden: mantıksal=yanlış;
@@ -11868,7 +11900,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer ks_bitti(ks_durum(masa_yuva)) {
                 ks_bekle(&değişken p,masa_yuva,x,&değişken h,&değişken tr);
                 masa_yuva=-1;
-                güvensiz { ks_masa_pid=0; ks_masa_kapat=yanlış; kxs_on_pid=0; }
+                güvensiz { ks_masa_pid=0; ks_masa_kapat=yanlış; ks_guc_onay=yanlış; kxs_on_pid=0; }
                 ksv_kabugu_ciz();
                 ke_kabuk_hazir(ke,d,&değişken p,satir);
             } değilse {

@@ -98,3 +98,9 @@ biçiminde UTC farkını yazın. `tarih` komutu ve masaüstü saati bu ayarı
 kullanır. Kurulu sistemin `/ayarlar/sistem.cfg` dosyasında saat dilimi
 varsa o değer önceliklidir. Ağ üzerinden saat eşitleme varsayılan olarak
 kapalıdır.
+
+### Güç düğmesi
+
+Masaüstü açıkken güç düğmesi kapanış onayını gösterir. **E** ile onay
+verebilir, **H** ile masaüstüne dönebilirsiniz. Bir sonraki açılışın
+ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.

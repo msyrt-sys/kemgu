@@ -1408,7 +1408,11 @@ işlev ksv_masa_durum(b: &KsvBaglam) -> tam64 {
         eğer ag_bar!=0 { durum=durum|ag_link()|4398046511104; }
         eğer guc_s3_var() { durum=durum|17592186044416; }
         eğer ks_masa_pid==kxs_pid ve ks_masa_kapat { durum=durum|8; }
-        eğer ks_grafik_pid()==kxs_pid ve (ks_guc_kapat veya guc_dugme_var()) { durum=durum|8796093022216; }
+        eğer ks_masa_pid==kxs_pid ve ks_guc_onay { durum=durum|8796093022208; }
+        eğer ks_grafik_pid()==kxs_pid {
+            eğer ks_guc_kapat { durum=durum|8796093022216; }
+            değilse eğer ks_masa_pid!=kxs_pid ve guc_dugme_var() { durum=durum|8796093022208; }
+        }
         durum=durum|(ks_masa_usb<<8)|(ks_masa_guncel<<24)|(ks_ses_hata<<41)|(ks_masa_usb_kayip<<45);
         eğer ks_ses_var { durum=durum|1099511627776; }
         eğer acpi_pil_var {
@@ -1606,6 +1610,17 @@ işlev ksv_masa_donanim(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
 }
 
 işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
+    eğer eylem==3 veya eylem==4 {
+        güvensiz {
+            eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+            eğer kxs_pid==ks_masa_pid {
+                eğer değil ks_guc_onay { ver -13; }
+                ks_guc_onay=yanlış;
+            } değilse eğer değil guc_dugme_al() { ver -13; }
+            eğer eylem==3 { ks_guc_kapat=doğru; ks_masa_kapat=doğru; }
+        }
+        ver 0;
+    }
     eğer eylem!=1 ve eylem!=2 { ver -22; }
     eğer eylem==2 ve değil guc_s3_var() { ver -38; }
     güvensiz {

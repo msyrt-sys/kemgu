@@ -194,6 +194,9 @@ def ozet(dosyalar, uyarilar):
         if not asamalar:
             asamalar = re.findall(r"^ACILIS_TSC (\S+) \d+", gunluk, re.M)
         satirlar.append(f"Son kayıtlı aşama {asamalar[-1] if asamalar else 'bilinmiyor'}")
+        kapanis = re.findall(r"^ONCEKI_KAPANIS (TEMIZ|KIRLI)$", gunluk, re.M)
+        if kapanis:
+            satirlar.append("Önceki kapanış " + {"TEMIZ": "temiz", "KIRLI": "kirli"}[kapanis[-1]])
         if kip := re.search(r"^(?:KEMGU )?(?:EFI |ACILIS_)?KIP (\w+)", gunluk, re.M):
             satirlar.append(f"Açılış kipi {kip[1]}")
     else:
