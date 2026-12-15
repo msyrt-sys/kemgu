@@ -3353,6 +3353,7 @@ işlev ag_ecm_tanit(a: XhciAygit,bar: tam64) {
         ag_ecm_denetim=a.ecm.denetim; ag_ecm_veri=a.ecm.veri; }
 }
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
+    eğer uefi_acilis_kipi()==1 { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
         için a: x.aygitlar {
@@ -3575,6 +3576,7 @@ küresel değişken ag_pci_aday: tam32=0;
 küresel değişken ag_pci_secili: tam32=0;
 küresel değişken ag_pci_hata: tam32=0;
 işlev ag_kur() -> sonuç<mantıksal,metin> {
+    eğer uefi_acilis_kipi()==1 { ver hata("guvenli kipte ag kapali"); }
     eşleş ag_pci_kur() { hata(e)=>{
         güvensiz {
             ag_pci_hata=3;
@@ -7161,6 +7163,7 @@ işlev kd_seri_denetim(x: &değişken XhciDurum,bar: tam64,i: tam32,istek: sonu�
     ver bd_xsur(bar,x);
 }
 işlev kd_seri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
+    eğer uefi_acilis_kipi()==1 { ver hata("guvenli kipte USB seri kapali"); }
     güvensiz { eğer bs_kayit!=0 { ver tamam(doğru); } }
     eğer bar==0 veya değil bh_halka_etkin() { ver hata("USB seri aygiti yok"); }
     değişken i: tam32=0;
@@ -7695,6 +7698,9 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıks
 }
 
 işlev pci_uygun_aygit(surucu: tam32) -> sonuç<tam32,metin> {
+    eğer uefi_acilis_kipi()==1 ve (surucu==PCI_HDA veya surucu==PCI_AC97) {
+        ver hata("guvenli kipte ses kapali");
+    }
     için bdf: kem_pci_islevler() {
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
         eğer pci_surucu(kem_pci_oku32(bdf,0),sinif)==surucu { ver tamam(bdf); }
@@ -11614,7 +11620,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değilse { ekran_cift_yaz("DISK USB"); }
         }
     eşleş bh_hub_dinle(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
-    eşleş kd_seri_sec(x,xb) {
+    eğer uefi_acilis_kipi()!=1 { eşleş kd_seri_sec(x,xb) {
         hata(e)=>{}
         tamam(v)=>{
             kgun_ilet("USB SERI GUNLUK HAZIR",1);
@@ -11629,7 +11635,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             }
         }
-    }
+    } }
     eğer d.veri>=0 ve değil d.oturum {
         değişken baslangic_args: Dizi<metin> = [];
         eşleş kb_betik(d,&değişken p,"/ev/.kabukrc",baslangic_args,yanlış,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
@@ -12033,7 +12039,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eğer uefi_mi() { eşleş kd_gecici_kur(&değişken d) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } } }
         eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        eğer uefi_mi() { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
+        eğer uefi_mi() ve uefi_acilis_kipi()!=1 { eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
             güvensiz { eğer ag_model==0 { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
@@ -12048,7 +12054,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         }
         acilis_goster(4,0);
         kap_damga("diskler");
-        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() { ag_ecm_sec(x,xb); }
+        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() ve uefi_acilis_kipi()!=1 { ag_ecm_sec(x,xb); }
         ver kabuk(&değişken d,x,xb,indeks,ke);
     } }
 }
@@ -12135,12 +12141,15 @@ işlev main() -> tam32 {
             güvensiz {
                 değişken bilgi: tam64=kem_pvh_bilgi();
                 kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
+                değişken kip: tam64=uefi_acilis_kipi();
+                eğer kip==1 { smp_acilis_izin=yanlış; bd_nvme_acilis_izin=yanlış; }
+                eğer kip==2 { kem_tani_canli=doğru; }
                 eğer kem_tani_canli { bm_yaz("TANI ACILIS"); }
             }
             acilis_goster(0,0);
             uefi_dok(b); bm_yaz("ACILIS_TSC devir 0"); kgun_son_duzey(1);
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
-   kd_pci_uart_kur();
+   eğer uefi_acilis_kipi()!=1 { kd_pci_uart_kur(); }
    kap_damga("bellek");
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    guc_sci_kur(b);

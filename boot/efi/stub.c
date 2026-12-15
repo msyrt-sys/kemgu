@@ -1,6 +1,7 @@
 /* Freestanding EFI köprüsü: dosya yükle, firmware verisini taşı, devret.
  * Politika/ayırıcı/ACPI ayrıştırma/çizim KEMGU tarafındadır. */
 #include "uefi.h"
+#include "menu_font.h"
 static Sistem *s;
 static const U64 HATA = 1ULL<<63;
 static Guid yuklu_guid={0x5b1b31a1,0x9562,0x11d2,{0x8e,0x3f,0,0xa0,0xc9,0x69,0x72,0x3b}};
@@ -57,9 +58,10 @@ static U32 ondalik(const char *b,U64 n,const char *anahtar){
  while(i<n){if(b[i]<'0'||b[i]>'9'||v>11520)return 0;v=v*10+(U32)(b[i++]-'0');}
  return v;
 }
-static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz) {
+static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U64 *menu) {
  Dosya *f=0;
- if(kok->ac(kok,&f,L"\\KEMGU\\AYAR.TXT",1,0))return;
+ if(kok->ac(kok,&f,L"\\EFI\\KEMGU\\AYAR.TXT",1,0)&&
+    kok->ac(kok,&f,L"\\KEMGU\\AYAR.TXT",1,0))return;
  char b[257];U64 n=sizeof(b);
  Durum rc=f->oku(f,&n,b);f->kapat(f);
  if(rc||n>=sizeof(b))return;
@@ -69,6 +71,7 @@ static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz) {
   const char *ac="tani=1",*test="tani_istisna=";U64 j=0;
   while(j<boy&&ac[j]&&b[i+j]==ac[j])++j;
   if(j==6&&boy==6)*etkin=1;
+  if(ondalik(b+i,boy,"acilis_menu=")==1)*menu=1;
   j=0;while(j<boy&&test[j]&&b[i+j]==test[j])++j;
   if(j==13&&boy==14&&b[i+j]>='1'&&b[i+j]<='4')*istisna=(U64)(b[i+j]-'0');
   U32 p=ondalik(b+i,boy,"seri_port="),h=ondalik(b+i,boy,"seri_hiz=");
@@ -76,6 +79,55 @@ static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz) {
   if(h>=50&&h<=115200&&115200%h==0)*hiz=h;
   i=son+1;
  }
+}
+static U32 menu_renk(U32 bicim,U32 renk){
+ return bicim==1?renk:((renk&255)<<16)|(renk&0xff00)|(renk>>16);
+}
+static void menu_satir(volatile U32 *fb,U32 adim,U32 x,U32 y,const char *metin,U32 on){
+ for(;*metin;++metin,x+=8){
+  const U8 *glif=menu_font[(U8)*metin];
+  for(U32 r=0;r<16;r++)for(U32 k=0;k<8;k++)
+   if(glif[r]&(128U>>k))fb[(y+r)*adim+x+k]=on;
+ }
+}
+static int menu_gop(void){
+ Gop *g=0;
+ if(s->servis->bul(&gop_guid,0,(void**)&g)||!g||!g->kip||!g->kip->bilgi)return 0;
+ KipBilgi *k=g->kip->bilgi;
+ U64 adim=k->satir;
+ if(k->bicim>1||!g->kip->fb||g->kip->fb%4||k->gen<320||k->gen>8192||
+    k->yuk<200||k->yuk>8192||adim<k->gen||adim>g->kip->fb_boy/(4*k->yuk))return 0;
+ volatile U32 *fb=(volatile U32*)g->kip->fb;
+ U32 arka=menu_renk(k->bicim,0x17283b),on=menu_renk(k->bicim,0xe6eef5);
+ U32 sec=menu_renk(k->bicim,0x29445d);
+ for(U32 y=0;y<k->yuk;y++)for(U32 x=0;x<k->gen;x++)fb[y*adim+x]=arka;
+ for(U32 y=64;y<88;y++)for(U32 x=28;x<274;x++)fb[y*adim+x]=sec;
+ menu_satir(fb,k->satir,36,26,"KEMGU ACILIS MENUSU",on);
+ menu_satir(fb,k->satir,36,68,"1 NORMAL",on);
+ menu_satir(fb,k->satir,36,96,"2 GUVENLI KIP",on);
+ menu_satir(fb,k->satir,36,124,"3 AYRINTILI GUNLUK",on);
+ return 1;
+}
+
+/* EFI zamanlayıcısı 100 ns birimindedir. Hatalı tuş süreyi baştan başlatmaz. */
+static U64 acilis_menu(void){
+ Servis *bs=s->servis;Girdi *g=s->girdi;void *sure=0;
+ if(!g||!g->bekle||bs->olay_yeni(0x80000000U,0,0,0,&sure))return 0;
+ if(bs->sayac(sure,2,30000000)){bs->olay_kapat(sure);return 0;}
+ void *olaylar[2]={sure,g->bekle};U64 secim=0,no;
+ U16 *metin=L"\r\nKEMGU ACILIS MENUSU\r\n1 Normal\r\n2 Guvenli kip\r\n3 Ayrintili gunluk\r\n";
+ if(menu_gop())seri_yaz(metin);else gorunur(metin);
+ while(!bs->olay_bekle(2,olaylar,&no)&&no==1){
+  Tus tus;if(g->oku(g,&tus))continue;
+  if(tus.karakter=='1'||tus.karakter==13)break;
+  if(tus.karakter=='2'){secim=1;break;}
+  if(tus.karakter=='3'){secim=2;break;}
+ }
+ bs->olay_kapat(sure);
+ if(secim==1)gorunur(L"KEMGU EFI KIP GUVENLI\r\n");
+ else if(secim==2)gorunur(L"KEMGU EFI KIP AYRINTILI\r\n");
+ else gorunur(L"KEMGU EFI KIP NORMAL\r\n");
+ return secim;
 }
 static void harita_tani(U64 lo,U64 hi){
  void *buf=0;if(s->servis->havuz(2,65536,&buf))return;
@@ -314,7 +366,7 @@ Durum efi_main(void *handle,Sistem *system){
  bs->watchdog(0,0,0,0);
  if((rc=bs->protokol(handle,&yuklu_guid,(void**)&image)))return hata(L"LoadedImage",rc);
  const U8 *hd=acilis_hd(bs,image->aygit);int kurulu=0;
- U64 tani=0,istisna=0,boy=0,guncel=0;const U8 *elf=0;void *elf_tampon=0;
+ U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0;const U8 *elf=0;void *elf_tampon=0;
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -324,7 +376,8 @@ Durum efi_main(void *handle,Sistem *system){
   if(rc)return hata(L"SimpleFileSystem",rc);
   if((rc=fs->kok(fs,&root)))return hata(L"kok",rc);
   kurulu=kurulu_esp(bs,image->aygit,root,hd);
-  acilis_ayar(root,&tani,&istisna,&port,&hiz);
+  acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu);
+  if(menu)kip=acilis_menu();
   if(kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel)){
    elf=elf_tampon;root->kapat(root);
   }else{
@@ -395,6 +448,7 @@ Durum efi_main(void *handle,Sistem *system){
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
+ U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;
  acilis_bolumu(b,hd);
 #ifdef KEMGU_AG_KURULUM
  if(elf==kemgu_ag_elf){

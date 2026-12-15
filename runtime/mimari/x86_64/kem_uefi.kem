@@ -25,6 +25,15 @@ işlev uefi_mi() -> mantıksal {
  ver kem_mmio_oku64(p) == 3551447044756161867;
 }
 
+// EFI köprüsünün "KIP1" kaydı yalnız bu açılışa aittir.
+işlev uefi_acilis_kipi() -> tam64 {
+    eğer değil uefi_mi() { ver 0; }
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer p>4294965648 veya kem_mmio_oku64(p+1632)!=827345227 { ver 0; }
+    değişken kip: tam64=kem_mmio_oku64(p+1640);
+    eğer kip>2 veya kip<0 { ver 0; }
+    ver kip;
+}
 işlev uefi_guncel_surum() -> tam64 {
     eğer değil uefi_mi() { ver 0; }
     değişken p: tam64 = kem_pvh_bilgi();

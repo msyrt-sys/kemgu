@@ -109,3 +109,9 @@ Aynı rapor `/ev/donanim.txt` ve işaretli ESP'deki `EFI/KEMGU/DONANIM.TXT` dosy
 ## 9 — Erken USB seri günlüğü
 
 USB seri bağlandığında açılış halkası sınırlı bir ilk beklemeyle aktarılıyor. Sonraki çevrimler konsol ve ağın çalışmasını sürdürüyor. QEMU FTDI kâhini boot işaretlerini klavye girdisi olmadan, ardından iki yönlü seri ve UTF-8 aktarımını doğruladı. CDC ACM mevcut ortak seri yolunu kullanıyor. Fiziksel FT232 ve CDC aygıtları kullanılmadı. Erken aktarım işaretini kaldıran mutasyonda QEMU FTDI kâhini iki derleyicide de bekleme sınırına ulaştı.
+
+## 10 — UEFI açılış menüsü
+
+M900 ESP'si `acilis_menu=1` ile üç saniyelik menüyü etkinleştiriyor. Normal, güvenli ve ayrıntılı seçenekleri aynı açılışa ait ABI kaydıyla çekirdeğe geçiyor. Güvenli kipte GOP, PS/2, USB HID ve AHCI açık. Kök ortam USB ise USB depolama da erişilebilir. Ağ, ses, ek işlemciler, NVMe ve otomatik seri konsollar kapalı. QMP kâhini menüyü piksel düzeyinde, geçersiz tuş sonrası varsayılan süreyi ve iki etkin seçimi iki derleyicide doğruluyor. Menü ön planındaki tek bitlik değişiklik, iki derleyicide de 1.105 piksel farkıyla reddedildi.
+
+Mutasyon kayıtları `build/dalga46/mut-bc/` altında.

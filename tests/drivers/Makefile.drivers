@@ -2270,3 +2270,11 @@ _dalga46-udp-gunluk: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh udp_gunluk
 
 test-drivers: dalga46-udp-gunluk
+
+.PHONY: dalga46-acilis-menu _dalga46-acilis-menu
+dalga46-acilis-menu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-acilis-menu
+_dalga46-acilis-menu: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_esp.sh acilis_menu
+
+test-drivers: dalga46-acilis-menu

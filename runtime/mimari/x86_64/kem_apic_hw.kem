@@ -205,7 +205,7 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   kap_dok("APIC_KAL",sure,fark,periyot);
   kem_mmio_yaz32(a+800,131120);kem_mmio_yaz32(a+896,periyot);
   kz_irq_ac();
-  güvensiz { eğer uefi_surec_ayirici != 0 ve smp_birden_cok {
+  güvensiz { eğer uefi_surec_ayirici != 0 ve smp_birden_cok ve smp_acilis_izin {
    eşleş smp_baslat(b,m) { hata(e) => { ver hata(e); } tamam(v) => {} }
   } }
   bm_yaz("APIC_HAZIR"); güvensiz { eğer smp_cevrimici > 1 { smp_acilis_dene(0); } } ver tamam(doğru);
@@ -220,6 +220,7 @@ işlev kap_damga(ad: metin) {
 }
 
 küresel değişken smp_birden_cok: mantıksal = yanlış;
+küresel değişken smp_acilis_izin: mantıksal=doğru;
 küresel değişken smp_bsp_kimligi: tam64 = 0;
 küresel değişken smp_kimlik_sayfasi: tam64 = 0;
 küresel değişken smp_cekirdek_sayisi: tam32 = 0;

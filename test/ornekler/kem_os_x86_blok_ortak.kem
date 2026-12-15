@@ -985,6 +985,7 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
  }
  ver tamam(doğru);
 }
+küresel değişken bd_nvme_acilis_izin: mantıksal=doğru;
 işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal,metin> {
  değişken dma: tam64 = bm_disk_dma_al();
  değişken ni: tam32 = 0;değişken ai: tam32 = 0;
@@ -992,7 +993,8 @@ işlev bd_sabit_bul(ds: Dizi<BlokDonanim>,uyar: mantıksal) -> sonuç<mantıksal
   eğer (kem_pci_oku32(bdf,0)&65535) != 65535 {
    değişken tip: tam64 = (kem_pci_oku32(bdf,8)>>8)&16777215;
    değişken surucu: tam32=pci_surucu(kem_pci_oku32(bdf,0),tip);
-   eğer surucu == PCI_NVME {
+   değişken nvme: mantıksal=yanlış; güvensiz { nvme=bd_nvme_acilis_izin; }
+   eğer surucu == PCI_NVME ve nvme {
     değişken bar: tam64 = (kem_pci_oku32(bdf,16)&4294967280)|(kem_pci_oku32(bdf,20)<<32);kem_pci_yaz32(bdf,4,kem_pci_oku32(bdf,4)|6);
     // Aygıt başına 128 KiB pencere iki G/Ç çiftini barındırır.
     eşleş nvme_yeni_kuyruklu(dma,16,2) { hata(e) => { ver hata(e); } tamam(n) => {
