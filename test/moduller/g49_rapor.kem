@@ -1,0 +1,3 @@
+// [D-969] Ara modül: yapıyı KENDİSİ içe aktarır ve dönüşünde kullanır.
+kullan g49_olay::{G49Olay};
+genel işlev g49_rapor() -> G49Olay { ver G49Olay { dx: 40, dy: 2 }; }

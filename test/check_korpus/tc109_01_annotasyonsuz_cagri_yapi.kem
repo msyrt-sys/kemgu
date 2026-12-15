@@ -1,0 +1,11 @@
+// [D-969] Annotasyonsuz bağlama ÇAĞRI sonucundan yapı tipini alır: `değişken o = g();` ardından tip uyumsuz
+// alan okuması (C T001). Önce self alan tipini bilmiyordu (annotasyonlu `o: G` yakalanıyordu). POZİTİF: doğru
+// tipli okuma temiz.
+yapı G { dx: tam32; }
+işlev g() -> G { ver G { dx: 42 }; }
+işlev main() -> tam32 {
+    değişken o = g();
+    değişken q: metin = o.dx;
+    değişken r: tam32 = o.dx;
+    ver r;
+}

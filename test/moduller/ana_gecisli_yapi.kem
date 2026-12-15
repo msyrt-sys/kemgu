@@ -1,0 +1,10 @@
+// [D-969] G49 (c): içe aktaranın görmediği (geçişli) yapının alan denetimi. `g49_rapor` imzası ara modülün
+// kendi tablosunda kurulurken `G49Olay` bilinmiyordu → dönüş yapı adı "" kaydediliyor, burada `o.yok`
+// (T009) ve tip uyumsuz alan okuması SESSİZ kalıyordu (C ikisini de veriyor). `o.dx + o.dy` POZİTİF.
+kullan g49_rapor::{g49_rapor};
+işlev main() -> tam32 {
+    değişken o = g49_rapor();
+    değişken p: tam32 = o.yok;
+    değişken q: metin = o.dx;
+    ver o.dx + o.dy;
+}

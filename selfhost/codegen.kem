@@ -5850,17 +5850,17 @@ işlev islev_donus_lin(p: &değişken Ayr, idx: tam32) -> metin {
 işlev islev_donus_yapi(p: &değişken Ayr, fn: tam32) -> metin {
     değişken t: tam32 = donus_tn(p, fn);
     eğer t < 0 { ver ""; }
-    değişken a: metin = uyg_tip_adi(p, t);
-    eğer (metin_uzunluk(a) > 0) ve yapi_var_mi(p, a) { ver a; }
-    ver "";
+    // [D-969] HAM ad saklanır; yapı olup olmadığı ARAMA anında (`fn_ryapi_bul`) sorulur. Geçişli içe aktarmada
+    // (`rapor.kem` `kullan olay::{FareOlayi}` + `-> FareOlayi`) imza modülün KENDİ Ayr'inde kurulurken `olay`
+    // henüz yüklenmemiştir → yapı bilinmiyor, ad "" kaydediliyor ve içe aktaranda alan denetimi (T009/T045)
+    // SESSİZCE düşüyordu (G49 c).
+    ver uyg_tip_adi(p, t);
 }
 // [D-968] İşlevin bildirilen dönüşü bir ÇEŞİT ise adı (çağrı skrutinili `eşleş` — M001/M002/M003).
 işlev islev_donus_cesit(p: &değişken Ayr, fn: tam32) -> metin {
     değişken t: tam32 = donus_tn(p, fn);
     eğer t < 0 { ver ""; }
-    değişken a: metin = uyg_tip_adi(p, t);
-    eğer (metin_uzunluk(a) > 0) ve cesit_var_mi(p, a) { ver a; }
-    ver "";
+    ver uyg_tip_adi(p, t);   // [D-969] ham ad; çeşit mi sorusu arama anında (`cagri_donus_cesit`)
 }
 işlev cagri_donus_cesit(p: &değişken Ayr, c: tam32) -> metin {
     eğer dizi_al(p.a_cs, c) < 1 { ver ""; }
@@ -5870,13 +5870,19 @@ işlev cagri_donus_cesit(p: &değişken Ayr, c: tam32) -> metin {
     eğer metin_esit(dizi_al(p.a_ad, h), "YOL") { ad = yol_noktali(p, h); }
     eğer metin_uzunluk(ad) == 0 { ver ""; }
     değişken i: tam32 = fn_idx(p, ad);
-    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rces)) { ver dizi_al(p.fn_rces, i); }
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rces)) {
+        değişken ca: metin = dizi_al(p.fn_rces, i);
+        eğer (metin_uzunluk(ca) > 0) ve cesit_var_mi(p, ca) { ver ca; }
+    }
     ver "";
 }
 işlev fn_ryapi_bul(p: &değişken Ayr, ad: metin) -> metin {
     // [D-909] E4q: karma dizin (fn_idx; ilk eşleşme) — doğrusal tarama derleme süresinin baş kalemiydi.
     değişken i: tam32 = fn_idx(p, ad);
-    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ryapi)) { ver dizi_al(p.fn_ryapi, i); }
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_ryapi)) {
+        değişken ya: metin = dizi_al(p.fn_ryapi, i);
+        eğer (metin_uzunluk(ya) > 0) ve yapi_var_mi(p, ya) { ver ya; }   // [D-969] arama anında
+    }
     ver "";
 }
 // [D-922] G46: `sonuç<K,E>` / `seçimlik<K>` tip DÜĞÜMÜNDE başarı (K) ya da hata (E) yükü bir YAPI ise adı.
@@ -18917,6 +18923,12 @@ işlev bag_literal_tip(p: &değişken Ayr, idx: tam32) -> metin {
     eğer metin_esit(ad, "YAPI_OLUSTUR") {
         değişken tad: metin = dizi_al(p.a_deg, idx);
         eğer yapi_var_mi(p, tad) ve (tip_param_say(p, tad) == 0) { ver tad; }
+    }
+    // [D-969] annotasyonsuz ÇAĞRI sonucu → bildirilen dönüş YAPI adı (`değişken o = g(); değişken q: metin = o.dx`
+    // C T001; self alan tipini bilmediği için SESSİZDİ — annotasyonlu `o: G` zaten yakalanıyordu). Generic HARİÇ.
+    eğer metin_esit(ad, "CAGRI") {
+        değişken cy: metin = cagri_donus_yapi(p, idx);
+        eğer (metin_uzunluk(cy) > 0) ve (tip_param_say(p, cy) == 0) { ver cy; }
     }
     ver "?";
 }

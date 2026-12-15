@@ -1,0 +1,2 @@
+// [D-969] G49 (c) geçişli yapı: yapıyı tanımlayan modül.
+genel yapı G49Olay { genel dx: tam32; genel dy: tam32; }
