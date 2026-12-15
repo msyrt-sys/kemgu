@@ -1,0 +1,6 @@
+// [D-970] C46-001: iki modül aynı adlı ve aynı yerleşimli yapı tanımlıyor. Self `%C46Kayit = type` satırını İKİ
+// kez yayıyordu → clang `redefinition of type` (C tek tanım yayar, exit 42). Farklı yerleşimli aynı ad bu fikstürde
+// YOK: iki derleyici de gürültülü reddediyor (modül kapsamlı tip adı ayrı bir dil kararıdır).
+kullan c46_a::{ c46_a };
+kullan c46_b::{ c46_b };
+işlev main() -> tam32 { ver c46_a() + c46_b(); }
