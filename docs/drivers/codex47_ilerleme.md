@@ -87,3 +87,10 @@ Log sarımı, sayfalama ve diske aktarma kâhini iki derleyicide geçti.
 Normal, güvenli kip, kara liste ve panik raporları da iki derleyicide
 tekrar doğrulandı. Ham kayıtlar `build/dalga47/ara5.*` ve
 `build/dalga47/ara5-duzeltme/hedefli.log` altında.
+
+İkinci Spark tam takımı `fdeb5b94` üzerinde 40 dk 18 sn sürdü ve çıkış
+2 verdi. Seri log kapısı geçti. Ölçüm raporundaki 264 kapının tek
+kırmızısı `calistir_bm_x86_http` oldu. 18 saniyelik TCP havuzu kapanış
+kâhini `kemgu` turunda iki etkin yuva gördü. `codegen` geçti. Üç yalıtılmış
+hedef koşusu iki derleyiciyle de geçti. Paket gözlemi C47-003'te.
+Kayıtlar `build/dalga47/ara5-tekrar.*` altında.

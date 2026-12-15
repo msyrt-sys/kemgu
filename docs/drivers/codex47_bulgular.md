@@ -18,3 +18,15 @@ yolları. HDA'nın bekleme döngüleri güvenli biçimde sonlandırılabiliyor.
 Senkron başlangıç çağrılarını herhangi bir talimatta kesip devam etmek,
 devam eden DMA'yı ve kısmi sürücü durumunu geri alma sözleşmesi gerektiriyor.
 Bu dalgada genel bekçi ve disk bağlanmadan önce ESP'ye yazım eksik.
+
+## C47-003 — HTTP kapanışı yüklü tam takımda bir kez bekledi
+
+İkinci ara tam takımda `calistir_bm_x86_http` yalnız `kemgu` turunda
+son HTTP senaryosu sonunda 18 sn içinde iki etkin TCP yuvasını iade
+edemedi. `codegen` aynı hedefi geçti. QEMU paket kaydında son `/son`
+isteğiyle veri ve ACK alışverişi tamamlandı. İki taraftan da FIN veya
+RST görülmedi. Önceki `/devam-yanlis` bağlantısında iki FIN görüldü.
+Bireysel HTTP tekrarlarında süre sınırı ve kâhin aynı kaldı.
+Üç yalıtılmış hedef koşusu iki derleyicide de geçti. Yüklü koşudaki
+kapanışın kökü açık. Akış gözlemi `build/dalga47/ara5-duzeltme/http-zaman.txt`,
+tekrar sonuçları `build/dalga47/ara5-duzeltme/http-tek-*.log` altında.
