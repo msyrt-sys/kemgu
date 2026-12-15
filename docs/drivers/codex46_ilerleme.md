@@ -41,3 +41,5 @@ Mevcut TFTP/HTTP sunucusunu ve OVMF kâhinini kullandım. Doğrudan kablolu test
 ## Ö8 — AMT güç ve SOL araçları
 
 MEBx kılavuzu, parola isteyen WS-Man güç betiği ve `amtterm` çağrısı eklendi. `dalga46-amt`, Digest isteğini ve güç durumlarını `127.0.0.1` üzerindeki sahte hizmetle, SOL çağrısını sahte çalıştırıcıyla doğrular. Yeniden başlatma değeri kapatma değeriyle değiştirildiğinde test beklenen 10 yerine 8 gördü ve çıkış 1 verdi. Fiziksel AMT'ye bağlantı açılmadı. Ham çıktı `build/dalga46/o8*.log`.
+
+Kapsam linter'ına Claude'un Dalga 46 görev commit'i sabit olarak eklendi. Kural görev dosyasının içeriğini `9be25280` ile karşılaştırıyor. `make -f tests/drivers/Makefile.drivers lint` geçti.
