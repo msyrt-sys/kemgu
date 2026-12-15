@@ -16263,6 +16263,22 @@ işlev ifade_tn(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken nt: tam32 = ifade_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
         ver tn_soy(p, alan_tn_bul(p, tn_yapi_adi(p, nt), dizi_al(p.a_deg, idx)));
     }
+    // [D-962] C45-005: açık deref `(*p).alan` — `p: *K` / `&K`. Örtük alan erişimi (`p.alan`, p: *K)
+    // C'de T007'dir ve muaf DEĞİLDİR (tn_soy işaretçiyi soymaz); AÇIK `*p` ise K'yı verir (güvensiz
+    // blokta C OK). Önce `(*p).ad = []` sahte T014 alıyordu (uygulama yuvası başlığını yenileme).
+    eğer metin_esit(a, "TEKLI") ve metin_esit(dizi_al(p.a_deg, idx), "deref*") {
+        eğer dizi_al(p.a_cs, idx) < 1 { ver 0 - 1; }
+        değişken on: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+        eğer metin_esit(dizi_al(p.a_ad, on), "TANIMLAYICI") == yanlış { ver 0 - 1; }
+        değişken bt: tam32 = bag_tn(p, dizi_al(p.a_deg, on));
+        eğer bt < 0 { ver 0 - 1; }
+        değişken ba: metin = dizi_al(p.a_ad, bt);
+        eğer metin_esit(ba, "TIP_POINTER") veya metin_esit(ba, "TIP_REFERANS") {
+            eğer dizi_al(p.a_cs, bt) < 1 { ver 0 - 1; }
+            ver tn_soy(p, dizi_al(p.cocuk, dizi_al(p.a_cb, bt)));
+        }
+        ver 0 - 1;
+    }
     // CAGRI dalı BİLİNÇLİ OLARAK YOK. `f().alan = []` (C: OK) burada muaf
     // değildir → sahte T014 kalır. Sebep ölçüldü: dönüş tip düğümü `fn_node`
     // ister, `fn_node` YALNIZ `imza_topla` (codegen ön-geçişi) tarafından
@@ -17661,6 +17677,9 @@ işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer dizi_al(p.a_cs, idx) == 0 { ver 0; }
     değişken nt: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), "?");
     eğer bilinen_skaler_mi(nt) { ver sekil_hata(p, idx, "T007"); }
+    // [D-962] Ham işaretçi üzerinden ÖRTÜK alan erişimi (`p.ad`, p: *K): C yalnız REFERANSI otomatik
+    // deref eder, işaretçiyi DEĞİL → T007 (`(*p).ad` doğru biçimdir). Self sessizce kabul ediyordu.
+    eğer metin_uzunluk(nt) > 1 ve bayt(nt, 0) == 42 { ver sekil_hata(p, idx, "T007"); }   // '*'
     ver 0;
 }
 // T027: `için x: k` — k bilinen bir SKALER ise Dizi<T> değildir.
