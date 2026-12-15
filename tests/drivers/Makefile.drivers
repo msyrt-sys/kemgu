@@ -2234,3 +2234,7 @@ dalga46-amt:
 	@PYTHONPATH=tools/amt PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/m900_amt_test.py
 
 test-drivers: dalga46-amt
+
+.PHONY: dalga46-kabuk-bolge
+dalga46-kabuk-bolge:
+	+@DALGA46_BOLGE=1 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=155 DALGA43_ARALIK=25 DALGA43_DURAK=0.8

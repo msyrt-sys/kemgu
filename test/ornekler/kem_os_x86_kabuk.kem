@@ -11158,6 +11158,10 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
     ver tamam(yok);
 }
 
+küresel değişken kabuk_tur_bolge: tam64=0;
+// QMP gözlemi için bölge adresi bağlanmış çekirdekte korunur.
+çıplak işlev kabuk_tur_bolge_oku() -> tam64 { ver kabuk_tur_bolge; }
+
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
     değişken seri: SeriTus = seri_tus_yeni();
@@ -11253,6 +11257,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
+        güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }
         eğer guc_dugme_al() {
             güvensiz { ks_guc_kapat=doğru; eğer masa_yuva>=0 { ks_masa_kapat=doğru; } }
         }

@@ -47,3 +47,11 @@ Kapsam linter'ına Claude'un Dalga 46 görev commit'i sabit olarak eklendi. Kura
 ## Ara tam takım Ö
 
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `19821c78` üzerinde 23 dk 56 sn sürdü. Çıkış 2 ve 264 çalıştırılmış kapı içinde bir hata görüldü. `calistir_kapi_yuzey`, HDA birim testini tam takımın okuduğu korpusta bulamadı. Test, mevcut ses uygulaması testlerinin dizinine taşındı. Kapsam kâhini ve iki derleyicili HDA birim testi tekrar geçti. Ham sonuçlar `build/dalga46/araO.*` altında.
+
+Ö tekrarı 22 dk 07 sn sürdü. 263 kapının tamamı çıkış 0 verdi. Üst komut, baştan beri kalan beş geçici dizin nedeniyle 2 döndü. Dizinler `build/dalga46/araO-kalanlar/` altında saklandı. Bağımsız disk denetimi çıkış 0 verdi. Temiz tam takımın ham kaydı `build/dalga46/araO-temiz.*` altında.
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `7cbd4173` üzerinde 22 dk 01 sn sürdü. Üst komut çıkışı 0. 283 ölçülen kapıdan 264 tanesi geçti. Kırmızı kapılar calistir_bm_x86_ag_saglamlik (şemsiye), calistir_bm_x86_apic (şemsiye), calistir_bm_x86_cok_surec (şemsiye), calistir_bm_x86_cok_surec_cocuk (şemsiye), calistir_bm_x86_dosyalar (şemsiye), calistir_bm_x86_ekran_fare (şemsiye), calistir_bm_x86_kabuk14 (şemsiye), calistir_bm_x86_kaynak (şemsiye), calistir_bm_x86_kaynak_cocuk (şemsiye), calistir_bm_x86_kaynak_editor (şemsiye), calistir_bm_x86_ps2_irq (şemsiye), calistir_bm_x86_ps2_karma (şemsiye), calistir_bm_x86_smp_surec (şemsiye), calistir_bm_x86_tcp_verim (şemsiye), calistir_bm_x86_v1 (şemsiye), calistir_bm_x86_v1_tam (şemsiye), calistir_codegen_bootstrap (şemsiye), calistir_kem_os_pc_matris (şemsiye), calistir_uart_merhaba_bare_metal (önbellek). Ham kayıtlar `build/dalga46/araO-temiz.*` altında.
+
+## 1 — Kabuk döngü bölgesi ölçümü
+
+QMP kâhini çekirdek durdurulmuşken `kabuk_tur_bolge` adresini okur ve blok zincirini heap sınırları içinde yürür. Her yük olayında CSV'ye blok sayısı ve kullanılan bayt eklenir. 155 saniyelik başlangıç örneğinde C 3→15 blok, 146.792→918.264 B, self-host 3→15 blok, 175.528→969.736 B ölçüldü. İki derleyicide de bölge adresi genel bölgeyle değiştirildiğinde kâhin hata verdi. Ham kayıtlar `build/dalga46/a1b/` ve `build/dalga46/a1mut/` altında.

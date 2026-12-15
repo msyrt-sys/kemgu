@@ -17,6 +17,10 @@ tur() (
         UEFI_KAYNAK="${DALGA43_CEKIRDEK_KAYNAK:-test/ornekler/kem_os_x86_kabuk.kem}" bash test/bm_x86_uefi_harness.sh
     if [[ -n ${DALGA43_MASA_SINIR:-} ]]; then sinirlar+=(--masa-sinir "$DALGA43_MASA_SINIR"); fi
     if [[ -n ${DALGA43_OLAY_SINIR:-} ]]; then sinirlar+=(--olay-sinir "$DALGA43_OLAY_SINIR"); fi
+    if [[ ${DALGA46_BOLGE:-0} == 1 ]]; then sinirlar+=(--kabuk-bolge); fi
+    if [[ -n ${DALGA46_EN_AZ_YUK:-} ]]; then sinirlar+=(--en-az-yuk "$DALGA46_EN_AZ_YUK"); fi
+    if [[ -n ${DALGA46_BLOK_SINIR:-} ]]; then sinirlar+=(--blok-sinir "$DALGA46_BLOK_SINIR"); fi
+    if [[ -n ${DALGA46_CEKIRDEK_SINIR:-} ]]; then sinirlar+=(--cekirdek-sinir "$DALGA46_CEKIRDEK_SINIR"); fi
     python3 tests/qemu/dalga43_yuk.py "$w" "$derleyici" --sure "${DALGA43_SURE:-14400}" \
         --aralik "${DALGA43_ARALIK:-300}" --durak "${DALGA43_DURAK:-30}" --olcum "$olcum" --ornek "$ornek" \
         --kaynak "${DALGA43_KAYNAK:-test/kullanici/masaustu.kem}" "${sinirlar[@]}"
