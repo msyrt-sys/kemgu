@@ -94,3 +94,8 @@ kırmızısı `calistir_bm_x86_http` oldu. 18 saniyelik TCP havuzu kapanış
 kâhini `kemgu` turunda iki etkin yuva gördü. `codegen` geçti. Üç yalıtılmış
 hedef koşusu iki derleyiciyle de geçti. Paket gözlemi C47-003'te.
 Kayıtlar `build/dalga47/ara5-tekrar.*` altında.
+
+Üçüncü Spark koşumu `db0c7039` hazırlanırken aynı kaynak koduyla 20 dk
+52 sn sürdü ve çıkış 0 verdi. 264 kapı geçti. Seri günlük ve HTTP
+hedefleri iki derleyicide de yeşildi. Ölçüm `build/dalga47/ara5-yeniden.*`
+altında.
