@@ -37,7 +37,7 @@ kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rot
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
 kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::uygulama::durum::{ durum_sec };
-kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
@@ -3999,7 +3999,7 @@ küresel değişken ag_gunluk_duzey: tam32=0;
 küresel değişken ag_gunluk_konum: tam64=0;
 küresel değişken ag_gunluk_sonraki: tam64=0;
 küresel değişken ag_gunluk_ilk: tam64=0;
-işlev ag_gunluk_kur(d: &değişken KabukDisk) {
+işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
     eğer d.kok<0 { ver; }
     değişken k: KabukBag=dizi_al(d.baglar,d.kok);
     eğer değil k.kayit.kok veya değil k.kayit.bolum.esp { ver; }
@@ -4021,6 +4021,13 @@ işlev ag_gunluk_kur(d: &değişken KabukDisk) {
                 değişken port: tam64=kd_sayi_arg(kd_kalan(hedef,iki));
                 eğer ip>0 ve (ip>>24)!=127 ve (ip>>24)<224 ve port>0 ve port<=65535 {
                     güvensiz { ag_gunluk_ip=ip; ag_gunluk_port=port olarak tam32; }
+                }
+            }
+            eğer boy>=15 ve boy<=18 ve imza_esit(b,i,"saat_dilimi=") {
+                değişken satir: metin=utf8_kodla(utf8_bayt_coz(b,i,boy));
+                eşleş ayar_degistir(ayar_varsayilan(),[satir]) {
+                    hata(e)=>{}
+                    tamam(a)=>{güvensiz { kd_efi_saat_dakika=a.saat_dakika; kd_saat_dakika=a.saat_dakika; }}
                 }
             }
             eğer boy>=17 ve boy<=18 ve imza_esit(b,i,"ag_log_duzey=") {
@@ -11393,6 +11400,7 @@ işlev ks_oturum_temizle(p: &değişken KsKabukSureci,ke: &değişken KabukEkran
     güvensiz { ks_sanal_etkin=0; kt_kod=0; }
 }
 
+küresel değişken kd_efi_saat_dakika: tam32=0;
 küresel değişken kd_saat_dakika: tam32=0;
 
 işlev kd_yerel_rtc() -> sonuç<RtcAn,metin> {
@@ -11427,13 +11435,15 @@ işlev kd_ayar_dizin(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
 
 işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     eğer d.veri<0 { ver hata("ayarlar: veri bolumu bulunamadi"); }
+    değişken a: SistemAyarlari=ayar_varsayilan();
+    güvensiz { a.saat_dakika=kd_efi_saat_dakika; }
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
     eşleş kv_tum(d,y,1024) {
         hata(e)=>{
-            eğer ksv_hata(e)== -2 { ver tamam(ayar_varsayilan()); }
+            eğer ksv_hata(e)== -2 { ver tamam(a); }
             ver hata(e);
         }
-        tamam(b)=>{ver ayar_coz(b);}
+        tamam(b)=>{ver ayar_coz_baslangic(b,a);}
     }
 }
 
@@ -12220,7 +12230,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
-        eğer uefi_mi() { ag_ntp_kur(&değişken d); ag_gunluk_kur(&değişken d); }
+        eğer uefi_mi() { ag_ntp_kur(&değişken d); kd_esp_ayar_kur(&değişken d); }
         eğer uefi_mi() ve d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             eğer k.kayit.kok ve değil k.kayit.bolum.esp {

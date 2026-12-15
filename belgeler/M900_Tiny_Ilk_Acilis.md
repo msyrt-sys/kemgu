@@ -90,3 +90,11 @@ Bir sürücüyü ayrı kapatmak için `surucu_kapali=hda` gibi bir satır ekleyi
 UDP akışının en düşük ileti düzeyini seçmek için `ag_log_duzey=bilgi`,
 `ag_log_duzey=uyari` veya `ag_log_duzey=hata` ekleyin. Kabukta
 `gunluk uyari` örneğin uyarı ve hataları gösterir.
+
+### Saat dilimi
+
+İlk açılış için `EFI/KEMGU/AYAR.TXT` dosyasına `saat_dilimi=+03:00`
+biçiminde UTC farkını yazın. `tarih` komutu ve masaüstü saati bu ayarı
+kullanır. Kurulu sistemin `/ayarlar/sistem.cfg` dosyasında saat dilimi
+varsa o değer önceliklidir. Ağ üzerinden saat eşitleme varsayılan olarak
+kapalıdır.

@@ -132,3 +132,15 @@ ayrıldı. Sayfa isteği reddedildiğinde sürücü açılışı sürüyor ve ra
 doğrulandı. SMART sayfa numarasını geçersiz yapan mutasyonda iki konuk
 da kabuğa ulaştı ve AHCI raporu korundu. Kayıtlar
 `build/dalga47/08-dal-kapi.log` ve `build/dalga47/08-mut/` altında.
+
+## 9. RTC, saat dilimi ve NTP
+
+RTC birim kapısı BCD/ikili ve 12/24 saat kiplerini doğruladı. ESP'deki
+`+03:30` ile masaüstünde `13:12`, geçersiz `+14:01` ile UTC `09:42`
+görüldü. Pikseller iki derleyicide de font kâhiniyle eşleşti. Başlangıç
+saat dilimini yok sayan önceki çekirdek iki görsel kâhinde de reddedildi.
+Kurulu sistemin açık saat dilimi ayarı ESP değerini geçersiz kılabilir.
+NTP varsayılanı kapalı kaldı. Yerel SNTP sunucusuyla otomatik ve elle
+ayarlama, uyumsuz damga reddi ve QMP RTC ±2 sn kapısı geçti. Kayıtlar
+`build/dalga47/09-dal-kapi.log`, `build/dalga47/09-mut-*/sonuc.log` ve
+`build/dalga47/09-ntp.log` altında. [QEMU ekranı](dalga47_ekranlar/09_saat_dilimi.png)

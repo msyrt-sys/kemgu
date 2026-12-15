@@ -2358,3 +2358,13 @@ dalga47-saglik:
 
 _dalga47-saglik: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga47_x86.sh saglik
+
+.PHONY: dalga47-saat _dalga47-saat
+test-drivers: dalga47-saat
+
+dalga47-saat:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-saat
+
+_dalga47-saat: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/rtc_test.kem
+	@bash tests/drivers/fs/dalga47_x86.sh saat
