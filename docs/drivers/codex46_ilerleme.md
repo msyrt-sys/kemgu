@@ -59,3 +59,7 @@ QMP kâhini çekirdek durdurulmuşken `kabuk_tur_bolge` adresini okur ve blok zi
 ## 2 — Süreç başlatma ve ELF planı
 
 Plan hazırlığı ayrı bir bölge kullanıyor. İş tablosu plan ömründen bağımsız program adı alıyor. Başarısız plan bir önceki geçerli planı koruyor. Kısa yükte 26 başlatmayla C en çok 3, self-host en çok 4 blok gördü. Plan değişikliği kaldırılan başlangıç ölçümü 19 başlatmayla 15 blok gördü. Ham kayıtlar `build/dalga46/a2b/` altında.
+
+## 3 — FAT, yol çözümü ve RAM dosya sistemi
+
+Önbellek çağıranın aynı sektör tamponuna yazar. RAM dosya sisteminde dosya adları ve değişiklik kayıtları sahip bölgede, çözümleme ve kopyalama geçicileri işlem bölgesinde tutulur. 50 SSH ve 50 `indir` başlatmasının ardından iki derleyicide de kabuk bölgesi en çok 2→3 blok büyüdü. Birim kâhini kısa hedefi ve önbellek ıskalamasını, son baytın kopyasını, hedefin ayrı bellekte kalmasını ve LRU sırasını denetler. Son baytı atlayan mutasyon hata verdi. Hızlı ölçümler `build/dalga46/a3hizli/`, dört saatlik koşum `build/dalga46/a3uzun/` altında.

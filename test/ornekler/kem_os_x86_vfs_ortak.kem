@@ -1683,21 +1683,6 @@ işlev ksv_masa_kilit(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
 }
 
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
-    güvensiz {
-        eğer ksv_bolge_adresi!=0 ve ksv_bolge_adresi!=(bölge_bu() olarak tam64) {
-            değişken ram_yazma: mantıksal = yanlış;
-            eğer (num==KX_SIS_AC ve (c&KSV_YAZ)!=0) veya num==KX_SIS_OLUSTUR_DIZIN veya num==KX_SIS_SIL veya num==KX_SIS_SIL_DIZIN {
-                değişken yol: KabukYol = KabukYol {indeks:-1,yol:""};
-                ram_yazma=ksv_yol(b,a,&değişken yol)==0 ve yol.indeks==b.disk.ram_bag;
-            }
-            eğer num==KX_SIS_YAZ ve ksv_fd_gecerli(b,a) {
-                değişken fd: KsvFd = dizi_al(b.fds,a olarak tam32);
-                eğer a==2 ve fd.yol.indeks==KSV_STDERR_ESLE { fd=dizi_al(b.fds,1); }
-                ram_yazma=fd.yol.indeks>=0 ve fd.yol.indeks==b.disk.ram_bag;
-            }
-            eğer ram_yazma { ver ksv_cagir(ksv_bolge_adresi olarak *tam8,num,a,c,d); }
-        }
-    }
     eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
     eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
     eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
@@ -1805,6 +1790,7 @@ movq (%rsp), %rsp"#
     değişken kalici: *tam8 = kdl_global_bolge_al();
     eğer ksv_bolge_adresi!=0 { kalici=ksv_bolge_adresi olarak *tam8; }
     eğer num!=KX_SIS_AC ve num!=KX_SIS_OKU ve num!=KX_SIS_YAZ ve num!=KX_SIS_KONUMLA ve
+         num!=KX_SIS_KOPYALA ve num!=KX_SIS_TASI ve num!=KX_SIS_YENIDEN_ADLANDIR ve num!=KX_SIS_DOSYA_AKIS ve
          num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
@@ -1859,7 +1845,7 @@ işlev ksa_ram(d: &değişken KabukDisk,yol: metin,adres: tam64,boy: tam64,yaz: 
         eğer y.no<=0 { ver hata("bulunamadi"); }
         değişken n: RamDugum=dizi_al(d.ram.dugumler,y.no);
         eğer yaz {
-            eşleş ramfs_yaz(&değişken d.ram,y,boy olarak tam32,yanlış,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{n=v;} }
+            eşleş kd_ram_sahip(&değişken d.ram,y,y,0,boy olarak tam32,yanlış,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{n=v;} }
         }
         değişken i: tam64=0;
         için p: n.sayfalar {

@@ -2238,3 +2238,10 @@ test-drivers: dalga46-amt
 .PHONY: dalga46-kabuk-bolge
 dalga46-kabuk-bolge:
 	+@DALGA46_BOLGE=1 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=155 DALGA43_ARALIK=25 DALGA43_DURAK=0.8
+
+.PHONY: dalga46-kabuk-yuk dalga46-kabuk-dort-saat
+dalga46-kabuk-yuk:
+	+@DALGA46_BOLGE=1 DALGA46_EN_AZ_YUK=100 DALGA46_BLOK_SINIR=2 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=155 DALGA43_ARALIK=25 DALGA43_DURAK=0.1
+
+dalga46-kabuk-dort-saat:
+	+@DALGA46_BOLGE=1 DALGA46_CEKIRDEK_SINIR=50000 DALGA43_MASA_SINIR=50000 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=14400 DALGA43_ARALIK=300 DALGA43_DURAK=30

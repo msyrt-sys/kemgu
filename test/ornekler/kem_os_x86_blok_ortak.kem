@@ -1,6 +1,6 @@
 kullan drivers::pci::surucu::{ pci_surucu, PCI_NVME, PCI_AHCI };
 // Sabit kapasiteli yazma-geri önbelleği ve blok donanımı yürütücüsü.
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_oku_yaz, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil };
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
@@ -633,6 +633,25 @@ işlev bd_oku(d: &değişken BlokDonanim,lba: tam64) -> sonuç<Dizi<dtam8>,metin
  eşleş bd_ham_oku(d,lba,1) { hata(e) => { ver hata(e); } tamam(b) => {
   eşleş bd_koy(d,lba,b,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(b); } }
  } }
+}
+işlev bd_oku_tampona(d: &değişken BlokDonanim,lba: tam64,tampon: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
+    eğer dizi_boyut(tampon)!=512 { ver hata("sektor tamponu kisa"); }
+    eğer değil metin_esit(d.ad,"/ram") {
+        eşleş onbellek_oku_yaz(&değişken d.onbellek,lba,tampon) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => { eğer v { ver tamam(doğru); } }
+        }
+    }
+    eşleş bd_oku(d,lba) {
+        hata(e) => { ver hata(e); }
+        tamam(b) => {
+            eğer dizi_boyut(b)!=512 { ver hata("kisa sektor"); }
+            değişken i: tam32=0;
+            iken i<512 { dizi_yaz(tampon,i,dizi_al(b,i)); i=i+1; }
+            ver tamam(doğru);
+        }
+    }
 }
 // Yönetim aktarımı sürerken HID ve hub IN tamamlanmaları kendi sahiplerine gider.
 işlev bh_yonet_bas(x: &değişken XhciDurum) {
