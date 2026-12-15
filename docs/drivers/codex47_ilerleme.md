@@ -180,3 +180,15 @@ derleyicide geçen kapı, boşta eşiğini uzatan mutasyonda iki kez
 kararmayı göremedi ve hata verdi. Sonuçlar `build/dalga47/11-dal-kapi.log`
 ve `build/dalga47/11-mut-*/sonuc.log` altında.
 [QEMU ekranı](dalga47_ekranlar/11_ekran_uyanisi.png)
+
+## 12. Dosya yöneticisi
+
+`dalga42-dosyalar` ve `dalga43-cop`, kopyalama, taşıma, yeniden
+adlandırma, silme onayı ve dolu disk yolunu iki derleyicide doğruladı.
+Yeni kapı, kurulu NVMe'nin salt okunur ESP'sindeki `BOOTX64.EFI`
+dosyasını Dosyalar ile yazılabilir KEMGU veri bölümüne kopyaladı.
+Konak iki dosyayı FAT üzerinden bayt bayt karşılaştırdı. Kaynak dosyanın
+ilk içeriği korundu. Başka bir hedef adı kullanan mutasyon iki kâhinde
+de eksik hedef olarak reddedildi. Kayıtlar `build/dalga47/12-dal-kapi.log`
+ve `build/dalga47/12-mut-*/sonuc.log` altında.
+[QEMU ekranı](dalga47_ekranlar/12_esp_kopya.png)

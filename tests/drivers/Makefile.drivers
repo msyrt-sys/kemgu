@@ -2386,3 +2386,12 @@ dalga47-karart:
 
 _dalga47-karart: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga47_x86.sh karart
+
+.PHONY: dalga47-esp-kopya _dalga47-esp-kopya
+test-drivers: dalga47-esp-kopya
+
+dalga47-esp-kopya:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-esp-kopya
+
+_dalga47-esp-kopya: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh esp-kopya
