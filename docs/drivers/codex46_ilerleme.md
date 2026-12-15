@@ -50,7 +50,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `19821c78` üzerin
 
 Ö tekrarı 22 dk 07 sn sürdü. 263 kapının tamamı çıkış 0 verdi. Üst komut, baştan beri kalan beş geçici dizin nedeniyle 2 döndü. Dizinler `build/dalga46/araO-kalanlar/` altında saklandı. Bağımsız disk denetimi çıkış 0 verdi. Temiz tam takımın ham kaydı `build/dalga46/araO-temiz.*` altında.
 
-Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `7cbd4173` üzerinde 22 dk 01 sn sürdü. Üst komut çıkışı 0. 283 ölçülen kapıdan 264 tanesi geçti. Kırmızı kapılar calistir_bm_x86_ag_saglamlik (şemsiye), calistir_bm_x86_apic (şemsiye), calistir_bm_x86_cok_surec (şemsiye), calistir_bm_x86_cok_surec_cocuk (şemsiye), calistir_bm_x86_dosyalar (şemsiye), calistir_bm_x86_ekran_fare (şemsiye), calistir_bm_x86_kabuk14 (şemsiye), calistir_bm_x86_kaynak (şemsiye), calistir_bm_x86_kaynak_cocuk (şemsiye), calistir_bm_x86_kaynak_editor (şemsiye), calistir_bm_x86_ps2_irq (şemsiye), calistir_bm_x86_ps2_karma (şemsiye), calistir_bm_x86_smp_surec (şemsiye), calistir_bm_x86_tcp_verim (şemsiye), calistir_bm_x86_v1 (şemsiye), calistir_bm_x86_v1_tam (şemsiye), calistir_codegen_bootstrap (şemsiye), calistir_kem_os_pc_matris (şemsiye), calistir_uart_merhaba_bare_metal (önbellek). Ham kayıtlar `build/dalga46/araO-temiz.*` altında.
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `7cbd4173` üzerinde 22 dk 01 sn sürdü. Üst komut çıkışı 0. 263 ölçülen kapının tamamı geçti. Disk denetimi temizdi. Ham kayıtlar `build/dalga46/araO-temiz.*` altında.
 
 ## 1 — Kabuk döngü bölgesi ölçümü
 
@@ -91,3 +91,5 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `5d573dc1` üzerin
 
 Yeni ESP modülünün kapı tüketicileri sürücü tablosuna üretildi.
 `make calistir_kapi_secici` bundan sonra çıkış 0 verdi. Spark tam takımı yeniden başlatıldı.
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `49e7b20c` üzerinde 21 dk 44 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara5-tekrar.*` altında.
