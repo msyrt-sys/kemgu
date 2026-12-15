@@ -1,0 +1,3 @@
+// [D-970] C46-001: c46_a.kem ile aynı adlı ve aynı yerleşimli yapı.
+genel yapı C46Kayit { genel x: tam32; }
+genel işlev c46_b() -> tam32 { değişken k: C46Kayit = C46Kayit { x: 41 }; ver k.x; }

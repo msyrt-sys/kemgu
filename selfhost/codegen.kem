@@ -5723,13 +5723,37 @@ işlev yapi_topla(p: &değişken Ayr, kok: tam32) -> tam32 {
     }
     ver 0;
 }
+// [D-970] C46-001: iki modül AYNI adlı ve AYNI yerleşimli yapı tanımlayınca (sarmal `modül a { yapı K }` +
+// `modül b { yapı K }`) tablo iki kayıt tutar ve tip iki kez yayılıyordu → `redefinition of type` (LINK-RED;
+// C tek tanım yayar). Önceki kayıt aynı ad + aynı alan IR tipleriyse ATLA. Yerleşim FARKLIYSA atlanmaz:
+// ikinci tanım gürültülü kalır (C de alan bulunamadı ile reddeder) — sessiz yanlış yerleşim yerine LINK-RED.
+işlev yapi_ayni_onceki_var(p: &değişken Ayr, k: tam32) -> mantıksal {
+    değişken ad: metin = dizi_al(p.yapi_ad, k);
+    değişken kb: tam32 = dizi_al(p.yapi_abase, k);
+    değişken kc: tam32 = dizi_al(p.yapi_acount, k);
+    değişken j: tam32 = 0;
+    iken j < k {
+        eğer metin_esit(dizi_al(p.yapi_ad, j), ad) ve (dizi_al(p.yapi_acount, j) == kc) {
+            değişken jb: tam32 = dizi_al(p.yapi_abase, j);
+            değişken ayni: mantıksal = doğru;
+            değişken q: tam32 = 0;
+            iken q < kc {
+                eğer metin_esit(dizi_al(p.alan_tip, jb + q), dizi_al(p.alan_tip, kb + q)) == yanlış { ayni = yanlış; }
+                q = q + 1;
+            }
+            eğer ayni { ver doğru; }
+        }
+        j = j + 1;
+    }
+    ver yanlış;
+}
 // Yapı tip tanımlarını yaz: %Ad = type { t0, t1, ... }
 işlev yapi_tip_emit(p: &değişken Ayr) -> tam32 {
     değişken k: tam32 = 0;
     iken k < dizi_boyut(p.yapi_ad) {
         // D-307: layout-param-bağımlı generic base ATLA (yalnız mono örnekleri
         // emit edilir — %Kutu{i32} ölü tanım olurdu, C llvm.c paritesi).
-        eğer mono_gerek_yapi(p, dizi_al(p.yapi_ad, k)) == yanlış {
+        eğer (mono_gerek_yapi(p, dizi_al(p.yapi_ad, k)) == yanlış) ve (yapi_ayni_onceki_var(p, k) == yanlış) {
             yaz_str(ir_tip_ad(dizi_al(p.yapi_ad, k))); yaz_str(" = type { ");   // D-409
             değişken base: tam32 = dizi_al(p.yapi_abase, k);
             değişken cnt: tam32 = dizi_al(p.yapi_acount, k);
