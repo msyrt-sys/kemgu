@@ -3995,6 +3995,7 @@ küresel değişken ag_ntp_ofset: tam64=0;
 küresel değişken ag_ntp_gecikme: tam64=0;
 küresel değişken ag_gunluk_ip: tam64=0;
 küresel değişken ag_gunluk_port: tam32=0;
+küresel değişken ag_gunluk_duzey: tam32=0;
 küresel değişken ag_gunluk_konum: tam64=0;
 küresel değişken ag_gunluk_sonraki: tam64=0;
 küresel değişken ag_gunluk_ilk: tam64=0;
@@ -4021,7 +4022,14 @@ işlev ag_gunluk_kur(d: &değişken KabukDisk) {
                 eğer ip>0 ve (ip>>24)!=127 ve (ip>>24)<224 ve port>0 ve port<=65535 {
                     güvensiz { ag_gunluk_ip=ip; ag_gunluk_port=port olarak tam32; }
                 }
-                ver;
+            }
+            eğer boy>=17 ve boy<=18 ve imza_esit(b,i,"ag_log_duzey=") {
+                değişken ad: metin=utf8_kodla(utf8_bayt_coz(b,i+13,boy-13));
+                güvensiz {
+                    eğer bm_esit(ad,"bilgi") { ag_gunluk_duzey=1; }
+                    değilse eğer bm_esit(ad,"uyari") { ag_gunluk_duzey=2; }
+                    değilse eğer bm_esit(ad,"hata") { ag_gunluk_duzey=3; }
+                }
             }
             i=son+1;
         }
@@ -4042,7 +4050,9 @@ işlev ag_gunluk_adim() {
             değişken son: tam64=i;
             iken son<kgun_adet ve kgun_oku(son)!=10 { son=son+1; }
             eğer son==kgun_adet { ver; }
-            eğer (kgun_taban+i<ag_gunluk_ilk veya kgun_duzey_oku(son)>0) ve son-i<=767 {
+            değişken duzey: tam32=kgun_duzey_oku(son);
+            eğer duzey==0 ve kgun_taban+i<ag_gunluk_ilk { duzey=1; }
+            eğer duzey>0 ve duzey>=ag_gunluk_duzey ve son-i<=767 {
                 değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
                 değişken j: tam32=0;
                 iken i+(j olarak tam64)<=son {

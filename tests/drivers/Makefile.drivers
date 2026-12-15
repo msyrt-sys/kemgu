@@ -2324,3 +2324,11 @@ _dalga46-gunluk-uygulama: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh gunluk_uygulama
 
 test-drivers: dalga46-gunluk-uygulama
+
+.PHONY: dalga46-log-duzey _dalga46-log-duzey
+dalga46-log-duzey:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-log-duzey
+_dalga46-log-duzey: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_esp.sh log_duzey
+
+test-drivers: dalga46-log-duzey

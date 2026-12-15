@@ -86,3 +86,7 @@ ag_log=192.0.2.10:5514
 Geliştirme bilgisayarında `nc -u -l 5514` ile dinleyin. Ağ günlüğü varsayılan olarak kapalıdır. Hedef ayarlanırsa ağ adresi edinildikten sonra açılış kaydı ve sonraki çekirdek iletileri UDP ile akar. Kablo veya ağ kartı bulunamadığında açılış devam eder.
 
 Bir sürücüyü ayrı kapatmak için `surucu_kapali=hda` gibi bir satır ekleyin. Birden fazla sürücü için ayrı satırlar kullanın. Tanınan değerler `xhci`, `nvme`, `ahci`, `hda`, `ac97`, `sol`, `smp`, `ecm`, `e1000`, `e1000e`, `igb`, `virtio-net`, `rtl8139` ve `i219`. Açılış aygıtınızın sürücüsünü kapatmadan önce geri dönebileceğiniz bir ortam hazırlayın.
+
+UDP akışının en düşük ileti düzeyini seçmek için `ag_log_duzey=bilgi`,
+`ag_log_duzey=uyari` veya `ag_log_duzey=hata` ekleyin. Kabukta
+`gunluk uyari` örneğin uyarı ve hataları gösterir.

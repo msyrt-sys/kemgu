@@ -188,3 +188,7 @@ Tanı açıkken masaüstü menüsündeki Günlükler penceresi ESP açılış ka
 ## Ek 2 — Açılışta bellek denemesi
 
 UEFI menüsündeki 4, firmware'in ayırdığı 256 KiB'yi iki tamamlayıcı desenle yazıp okuyor ve sonucu ESP açılış kaydına geçiriyor. Menü pikselleri, seri sonuç ve FAT üzerindeki kayıt iki derleyicide doğrulandı. Desendeki bir bitin çevrildiği mutasyon UEFI'de hata bildirdi ve başarı kâhini tarafından reddedildi.
+
+## Ek 3 — Günlük düzeyi
+
+`ag_log_duzey=bilgi|uyari|hata` UDP akışının alt sınırını belirliyor. Kabuk `gunluk` komutunun kendi düzey süzgeci korunuyor. `127.0.0.1` alıcısı bilgi ve uyarı hücrelerini, hata eşiğinde uyarıların süzülmesini iki derleyicide ölçtü.

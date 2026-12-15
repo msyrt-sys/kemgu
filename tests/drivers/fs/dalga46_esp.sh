@@ -6,7 +6,7 @@ export PYTHONPATH=tests/qemu:tests/drivers/ag:tests/drivers/disk:tests/drivers/s
 export PYTHONDONTWRITEBYTECODE=1
 senaryo=${1:-esp_gunluk}
 case "$senaryo" in
-    esp_gunluk|udp_gunluk|gunluk_uygulama|kur_onay|m900_kurulu|kara_liste|acilis_menu) ;;
+    esp_gunluk|udp_gunluk|log_duzey|gunluk_uygulama|kur_onay|m900_kurulu|kara_liste|acilis_menu) ;;
     *) exit 2 ;;
 esac
 
