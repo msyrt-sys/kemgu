@@ -170,3 +170,13 @@ ve üç eşzamanlı yüklü tanı turu geçti. Kök açık. Ayrıntılar C47-003
 
 Spark’ta `b20e1306` üzerinde 39 dk 13 sn süren tam takım çıkış 0
 verdi. 264 kapı geçti. Kayıtlar `build/dalga47/ara10-tekrar.*` altında.
+
+## 11. Ekran karartma ve dönüş
+
+Mevcut ekran koruyucu için QMP kâhini eklendi. 1.280 × 800 GOP
+pikselinin tamamı boşta siyaha döndü. Klavye ve fare ayrı ayrı giriş
+verdiğinde Ayarlar penceresi yeniden doğru piksellerle çizildi. İki
+derleyicide geçen kapı, boşta eşiğini uzatan mutasyonda iki kez
+kararmayı göremedi ve hata verdi. Sonuçlar `build/dalga47/11-dal-kapi.log`
+ve `build/dalga47/11-mut-*/sonuc.log` altında.
+[QEMU ekranı](dalga47_ekranlar/11_ekran_uyanisi.png)

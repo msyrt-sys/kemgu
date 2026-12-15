@@ -2377,3 +2377,12 @@ dalga47-guc:
 
 _dalga47-guc: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga47_x86.sh guc
+
+.PHONY: dalga47-karart _dalga47-karart
+test-drivers: dalga47-karart
+
+dalga47-karart:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-karart
+
+_dalga47-karart: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga47_x86.sh karart

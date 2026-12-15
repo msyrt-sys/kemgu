@@ -19,7 +19,7 @@ Senkron başlangıç çağrılarını herhangi bir talimatta kesip devam etmek,
 devam eden DMA'yı ve kısmi sürücü durumunu geri alma sözleşmesi gerektiriyor.
 Bu dalgada genel bekçi ve disk bağlanmadan önce ESP'ye yazım eksik.
 
-## C47-003 — HTTP kapanışı yüklü tam takımda bir kez bekledi
+## C47-003 — HTTP kapanışı yüklü tam takımlarda bekledi
 
 İkinci ara tam takımda `calistir_bm_x86_http` yalnız `kemgu` turunda
 son HTTP senaryosu sonunda 18 sn içinde iki etkin TCP yuvasını iade
@@ -41,3 +41,5 @@ tekrar geçti. Yüklü hatada son durumun doğrudan ölçülmesi gerekiyor.
 ELF ile iki host CPU'suna sabitlenen üç eşzamanlı konuk da geçti.
 Süre sınırı değiştirilmeden HTTP kâhinine yalnız hata anındaki CPU,
 tik, ağ sayaçları ve TCP yuvası durumunu yazan ölçüm eklendi.
+Onuncu bölümün tam takım tekrarında iki derleyici de kapıyı geçti.
+Süre aşımı dalı bu koşuda çalışmadı. Temel neden açık.

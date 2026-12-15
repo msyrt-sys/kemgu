@@ -6,7 +6,7 @@ export PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools
 export PYTHONDONTWRITEBYTECODE=1
 secim=${1:-rapor}
 case "$secim" in
-    rapor|nvme|saglik|saat|guc) ;;
+    rapor|nvme|saglik|saat|guc|karart) ;;
     *) exit 2 ;;
 esac
 
