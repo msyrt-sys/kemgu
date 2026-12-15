@@ -60,16 +60,18 @@ volatile uint32_t erken_acilis_durum;
 volatile uint32_t erken_acilis_asamalar;
 
 void erken_acilis_goster(unsigned n, unsigned hata) {
-    static const char *const adlar[] = {"ACPI", "PCI", "USB", "DISKLER", "HAZIR"};
+    static const char *const adlar[] = {"ACPI", "PCI", "USB", "DISKLER", "HAZIR", "",
+        "BELLEK", "PCI SERI", "ACPI/SMP", "PS/2", "PCI", "XHCI/DEPOLAMA", "AG",
+        "HDA/AC97", "MASAUSTU"};
     const uint64_t *b = kdl_pvh_bilgi;
     if (n == 5 && hata) {
         unsigned son = erken_acilis_durum & 255;
         n = son ? son - 1 : 0;
     }
-    if (n > 4 || !ekran() || b[4] > 64*1024*1024 ||
+    if (n == 5 || n >= sizeof(adlar)/sizeof(adlar[0]) || !ekran() || b[4] > 64*1024*1024 ||
         b[3] >= (UINT64_C(1)<<47) || b[4] > (UINT64_C(1)<<47)-b[3]) return;
     unsigned eski_x = x, eski_y = y;
-    x = 8; y = 8;
+    x = 8; y = n > 5 ? 32 : 8;
     uint32_t zemin = hata ? 0x702027 : 0x182134;
     if (hata) {
         for (const char *p = "ACILIS HATASI: "; *p; ++p) karakter(*p,1,zemin);
@@ -79,6 +81,7 @@ void erken_acilis_goster(unsigned n, unsigned hata) {
     for (const char *p = adlar[n]; *p; ++p) karakter(*p,1,zemin);
     for (unsigned i = 0; i < 12; ++i) karakter(' ',1,zemin);
     x = eski_x; y = eski_y;
+    if (n > 5) return;
 
     unsigned gen = (unsigned)b[5] - 16;
     if (gen > 256) gen = 256;

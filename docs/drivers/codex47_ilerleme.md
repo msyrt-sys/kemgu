@@ -46,3 +46,18 @@ eşleşti. Yarım kayıtta son sağlam açılış korundu. Boy sınırı denetim
 çıkaran mutasyon yarım kaydı kabul ettiği için kâhin kırmızı verdi.
 Kayıtlar `build/dalga47/03-rapor.log` ve
 `build/dalga47/03-mut.log` altında.
+
+## 4. Açılış aşamaları
+
+x86 UEFI, açılış aşamasını GOP'ta ayrı satıra çizer ve çekirdek
+günlüğüne ekler. Tanı ESP'si bağlandıktan sonra ağ, ses ve masaüstü
+aşamaları aynı açılış kaydına işlenir. Önceki dört kayıt halkası ve
+sonraki açılışın sayacı korunur. ESP'yi erişilebilir kılan depolama
+başlatılmadan önceki aşamalar GOP ve çekirdek günlük halkasındadır.
+
+Altı yeniden açılışta halka, salt okunur ve tanı işaretsiz imaj kapıları
+iki derleyicide geçti. Ses başlatma öncesinde QEMU konuğunu asan
+mutasyonda rapor okuyucusu `HDA/AC97` gösterdi. GOP'taki etiketin
+pikselleri iki derleyicide PSF fontundan üretilen beklentiyle eşleşti.
+Kayıtlar `build/dalga47/04-qemu.log`, `build/dalga47/04-gunluk-birim.log`
+ve `build/dalga47/04-mut-tekrar.log` altında.

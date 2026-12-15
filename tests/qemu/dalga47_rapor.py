@@ -7,7 +7,8 @@ import sys
 from acilis_kaydi import icerik
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, gpt
-from dalga12_kahin import Console, boot, wait_for
+from dalga12_kahin import Console, boot, screendump, wait_for
+from psf_kahin import font_yukle, glif_ciz, karsilastir
 from surec_imaj import imajlar
 from uefi_imaj import hazirla_uefi
 
@@ -34,6 +35,21 @@ def dene(kok, kip):
         if kip != "kara":
             wait_for(p, lambda: seri.exists() and b"KEMGU ACILIS MENUSU" in seri.read_bytes(), seconds=35)
             q.call("send-key", {"keys": [{"type": "qcode", "data": "2" if kip == "guvenli" else "1"}]})
+        if kip == "asili":
+            wait_for(p, lambda: "Son kayıtlı aşama HDA/AC97" in rapor(imaj), seconds=40)
+            assert b"KABUK_HAZIR\n" not in seri.read_bytes()
+            gen, _, piksel = screendump(q.f, w / "asama.ppm", q.response)
+            etiket = "KEMGU  HDA/AC97"
+            genislik = 8 * len(etiket)
+            beklenen = [0x182134] * (genislik * 16)
+            font = font_yukle()
+            for x, harf in enumerate(etiket):
+                glif_ciz(beklenen, genislik, 16, font, 8*x, 0, ord(harf), 0xffffff, 0x182134)
+            okunan = b"".join(piksel[3*(y*gen+8):3*(y*gen+8+genislik)] for y in range(32, 48))
+            fark, _ = karsilastir(okunan, beklenen, genislik)
+            assert fark == 0, "Asılı sürücünün GOP aşama etiketi"
+            print("DALGA47 RAPOR asılı HDA/AC97: ESP ve GOP etiketi", flush=True)
+            return
         c = Console(w, q, p, seri)
         if kip == "panik":
             c.input("kesme sina")
@@ -42,7 +58,7 @@ def dene(kok, kip):
             c.shutdown()
     ozet = rapor(imaj)
     assert "Açılış sayacı 1 (1 kayıt saklanıyor)" in ozet
-    assert "Son kayıtlı aşama " in ozet and "Son kayıtlı aşama bilinmiyor" not in ozet
+    assert "Son kayıtlı aşama MASAUSTU" in ozet
     assert ("Açılış kipi " + ("GUVENLI" if kip == "guvenli" else "NORMAL")) in ozet
     if kip == "kara":
         assert "surucu_kapali=e1000e" in ozet
@@ -67,5 +83,5 @@ def dene(kok, kip):
 
 
 if __name__ == "__main__":
-    for senaryo in ("normal", "guvenli", "kara", "panik"):
+    for senaryo in sys.argv[2:] or ("normal", "guvenli", "kara", "panik"):
         dene(Path(sys.argv[1]).resolve(), senaryo)
