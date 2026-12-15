@@ -1,0 +1,45 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=1 { ver 1; }
+    değişken yol: metin="/ram/indir.txt";
+    değişken tekrar: metin=metin_birlestir("M900 yerel indirme",kod_metin(10));
+    değişken satir_boyu: tam64=metin_uzunluk(tekrar) olarak tam64;
+    değişken desen_boyu: tam64=satir_boyu*1024;
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { ver 1; }
+    değişken tampon: tam64=kag_ayir(4096);
+    eğer tampon==0 { sis_kapat(fd); ver 1; }
+    değişken toplam: tam64=0;
+    değişken gecerli: mantıksal=doğru;
+    değişken hata_konumu: tam64=-1;
+    değişken alinan: tam64=sis_oku(fd,tampon,4096);
+    iken gecerli ve alinan>0 {
+        değişken i: tam64=0;
+        iken gecerli ve i<alinan {
+            değişken beklenen: tam32=33;
+            eğer toplam+i<desen_boyu {
+                beklenen=metin_bayt(tekrar,((toplam+i)%satir_boyu) olarak tam32) olarak tam32;
+            }
+            değişken okunan: tam32=sis_bayt_al(tampon+i);
+            gecerli=okunan==beklenen;
+            eğer değil gecerli { hata_konumu=toplam+i; }
+            i=i+1;
+        }
+        toplam=toplam+alinan;
+        alinan=sis_oku(fd,tampon,4096);
+    }
+    sis_kapat(fd);
+    güvensiz { free(tampon olarak *tam8); }
+    eğer değil gecerli veya alinan<0 veya toplam<=desen_boyu {
+        kag_satir(metin_birlestir("Okunan uzunluk ",tam_metin(toplam)));
+        kag_satir(metin_birlestir("Son okuma ",tam_metin(alinan)));
+        kag_satir(metin_birlestir("Desen uzunlugu ",tam_metin(desen_boyu)));
+        eğer hata_konumu>=0 {
+            kag_satir(metin_birlestir("Fark konumu ",tam_metin(hata_konumu)));
+        }
+        kag_satir("Indirme icerigi hatali");
+        ver 1;
+    }
+    eğer sis_sil(yol)!=0 { ver 1; }
+    kag_satir("Indirme dogrulandi");
+    ver 0;
+}

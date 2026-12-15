@@ -2395,3 +2395,15 @@ dalga47-esp-kopya:
 
 _dalga47-esp-kopya: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh esp-kopya
+
+.PHONY: dalga47-dayanik _dalga47-dayanik dalga47-dayanik-kisa _dalga47-dayanik-kisa
+test-drivers: dalga47-dayanik-kisa
+
+dalga47-dayanik dalga47-dayanik-kisa:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga47-dayanik: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga47_dayanik.sh
+
+_dalga47-dayanik-kisa: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga47_dayanik.sh --sure 45 --durak 0

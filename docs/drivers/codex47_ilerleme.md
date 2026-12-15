@@ -192,3 +192,15 @@ ilk içeriği korundu. Başka bir hedef adı kullanan mutasyon iki kâhinde
 de eksik hedef olarak reddedildi. Kayıtlar `build/dalga47/12-dal-kapi.log`
 ve `build/dalga47/12-mut-*/sonuc.log` altında.
 [QEMU ekranı](dalga47_ekranlar/12_esp_kopya.png)
+
+## 13. Karışık masaüstü dayanıklılığı
+
+Q35'te iki derleyici için ayrı konuklar, NVMe veri bölümü, yerel HTTP
+sunucusu, Intel HDA ve GOP ile ölçülüyor. Her tur pencere açıp kapatıyor,
+NVMe üzerinde dosya kopyalayıp siliyor, indirilen dosyayı konukta bayt
+bayt denetliyor, WAV çalıyor ve ekranı karartıp geri getiriyor. İki
+çevrimli kısa kapı yaklaşık 49 sn sürdü. Aynı uzunlukta bozuk HTTP
+verisi iki konukta da reddedildi. `build/dalga47/13-kisa-tekrar.log` ve
+`build/dalga47/13-mut-tekrar-*/sonuc.log` kısa sonuçları içerir.
+Altı saatlik ölçüm `make -f tests/drivers/Makefile.drivers dalga47-dayanik`
+ile başlatılıyor.
