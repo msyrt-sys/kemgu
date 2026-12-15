@@ -1,0 +1,32 @@
+// I219-LM (Sunrise Point): MAC MMIO yazmaçları ve PHY MDIO komutları.
+genel sabit I219_MDIC: tam64=0x20;
+genel sabit I219_EXTCNF_CTRL: tam64=0x0f00;
+genel sabit I219_H2ME: tam64=0x5b50;
+genel sabit I219_FWSM: tam64=0x5b54;
+genel sabit I219_SWFLAG: tam64=0x20;
+genel sabit I219_FW_GECERLI: tam64=0x8000;
+genel sabit I219_ULP_TAMAM: tam64=0x0400;
+genel sabit I219_PHY_RESET_IZIN: tam64=0x0040;
+
+genel işlev i219_mdic_emir(yaz: mantıksal, yaprak: tam64, veri: tam64) -> tam64 {
+    değişken islem: tam64=0x08000000;
+    eğer yaz { islem=0x04000000; }
+    ver islem|0x00200000|((yaprak&31)<<16)|(veri&65535);
+}
+
+// Hazır olmadan geri okunan veri önceki komuta ait olabilir.
+genel işlev i219_mdic_yanit(yanit: tam64, yaprak: tam64) -> tam32 {
+    eğer (yanit&0x10000000)==0 { ver -2; }
+    eğer (yanit&0x40000000)!=0 veya ((yanit>>16)&31)!=yaprak { ver -1; }
+    ver (yanit&65535) olarak tam32;
+}
+
+genel işlev i219_me_ulp_iste(onceki: tam64) -> tam64 { ver (onceki&0xfffff7ff)|0x1000; }
+genel işlev i219_me_ulp_bitir(onceki: tam64) -> tam64 { ver onceki&0xffffefff; }
+
+genel işlev i219_sifirla_sozcugu(ctrl: tam64, fwsm: tam64) -> tam64 {
+    eğer (fwsm&I219_PHY_RESET_IZIN)!=0 { ver ctrl|0x84000000; }
+    ver (ctrl&0x7fffffff)|0x04000000;
+}
+
+genel işlev i219_phy_ulp_ayar(onceki: tam64) -> tam64 { ver onceki&0xe28b; }

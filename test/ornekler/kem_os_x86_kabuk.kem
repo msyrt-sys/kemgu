@@ -53,6 +53,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -3544,19 +3545,120 @@ işlev ag_rtl_al() {
 }
 
 
+işlev ag_i219_kayit(ad: metin,deger: tam64) {
+    kgun_ilet(metin_birlestir(metin_birlestir("I219 ",ad),metin_birlestir(" 0x",kd_hex_n(deger,8))),1);
+}
+işlev ag_i219_bekle(adres: tam64,maske: tam64,hedef: tam64,tur: tam32,us: tam32) -> tam64 {
+    değişken deger: tam64=kem_mmio_oku32(adres);
+    değişken i: tam32=0;
+    iken (deger&maske)!=hedef ve i<tur {
+        kem_bekle_us(us); deger=kem_mmio_oku32(adres); i=i+1;
+    }
+    ver deger;
+}
+işlev ag_i219_kilitle(bar: tam64) -> mantıksal {
+    değişken adres: tam64=bar+I219_EXTCNF_CTRL;
+    değişken bos: tam64=ag_i219_bekle(adres,I219_SWFLAG,0,100,1000);
+    ag_i219_kayit("EXTCNF_CTRL önce",bos);
+    eğer (bos&I219_SWFLAG)!=0 { ver yanlış; }
+    kem_mmio_yaz32(adres,bos|I219_SWFLAG);
+    değişken son: tam64=ag_i219_bekle(adres,I219_SWFLAG,I219_SWFLAG,1000,1000);
+    ag_i219_kayit("EXTCNF_CTRL sonra",son);
+    ver (son&I219_SWFLAG)!=0;
+}
+işlev ag_i219_birak(bar: tam64) {
+    değişken adres: tam64=bar+I219_EXTCNF_CTRL;
+    kem_mmio_yaz32(adres,kem_mmio_oku32(adres)&0xffffffdf);
+    ag_i219_kayit("EXTCNF_CTRL bırak",kem_mmio_oku32(adres));
+}
+işlev ag_i219_mdic(bar: tam64,yaz: mantıksal,no: tam64,veri: tam64) -> tam32 {
+    değişken adres: tam64=bar+I219_MDIC;
+    kem_mmio_yaz32(adres,i219_mdic_emir(yaz,no,veri));
+    değişken v: tam64=ag_i219_bekle(adres,0x10000000,0x10000000,192,50);
+    ag_i219_kayit("MDIC",v);
+    ver i219_mdic_yanit(v,no);
+}
+işlev ag_i219_phy_ulp(bar: tam64) -> mantıksal {
+    değişken ctrl: tam64=kem_mmio_oku32(bar);
+    // LANPHYPC override: çıkışı kısa süre kapat, sonra PHY güç çevrimini bekle.
+    kem_mmio_yaz32(bar,(ctrl&0xfffdffff)|0x10000);
+    kem_mmio_oku32(bar);
+    kem_bekle_us(10);
+    kem_mmio_yaz32(bar,ctrl&0xfffcffff);
+    değişken ext: tam64=ag_i219_bekle(bar+24,4,4,20,5000);
+    ag_i219_kayit("CTRL_EXT LANPHYPC",ext);
+    eğer (ext&4)==0 { ver yanlış; }
+    kem_bekle_us(30000);
+    eğer ag_i219_mdic(bar,doğru,31,0x6160)<0 { ver yanlış; }
+    değişken v: tam32=ag_i219_mdic(bar,yanlış,16,0);
+    değişken oldu: mantıksal=yanlış;
+    eğer v>=0 {
+        değişken ayar: tam64=i219_phy_ulp_ayar(v olarak tam64);
+        eğer ag_i219_mdic(bar,doğru,16,ayar)>=0 ve ag_i219_mdic(bar,doğru,16,ayar|1)>=0 {
+            kem_mmio_yaz32(bar+0xe4,kem_mmio_oku32(bar+0xe4)&0xffffffdf);
+            oldu=doğru;
+        }
+    }
+    ver ag_i219_mdic(bar,doğru,31,0)>=0 ve oldu;
+}
+işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
+    değişken fwsm: tam64=kem_mmio_oku32(bar+I219_FWSM);
+    ag_i219_kayit("FWSM",fwsm);
+    eğer (fwsm&I219_FW_GECERLI)!=0 {
+        değişken adres: tam64=bar+I219_H2ME;
+        kem_mmio_yaz32(adres,i219_me_ulp_iste(kem_mmio_oku32(adres)));
+        ag_i219_kayit("H2ME ULP isteği",kem_mmio_oku32(adres));
+        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,250,10000);
+        kem_mmio_yaz32(adres,i219_me_ulp_bitir(kem_mmio_oku32(adres)));
+        ag_i219_kayit("FWSM ULP sonucu",fwsm);
+        eğer (fwsm&I219_ULP_TAMAM)!=0 { ver hata("I219 ME ULP zaman asimi"); }
+    }
+    eğer değil ag_i219_kilitle(bar) { ver hata("I219 SWFLAG alinamadi"); }
+    eğer (fwsm&I219_FW_GECERLI)==0 ve değil ag_i219_phy_ulp(bar) {
+        ag_i219_birak(bar);
+        ver hata("I219 PHY ULP cikisi basarisiz");
+    }
+    kem_mmio_yaz32(bar+216,4294967295);
+    kem_mmio_yaz32(bar+256,0);
+    kem_mmio_yaz32(bar+1024,8);
+    kem_bekle_us(10000);
+    değişken ctrl: tam64=i219_sifirla_sozcugu(kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM));
+    ag_i219_kayit("CTRL sıfırlama",ctrl);
+    kem_mmio_yaz32(bar,ctrl);
+    kem_bekle_us(20000);
+    ag_i219_birak(bar);
+    eğer (ag_i219_bekle(bar,0x84000000,0,100,1000)&0x84000000)!=0 { ver hata("I219 CTRL zaman asimi"); }
+    eğer değil ag_i219_kilitle(bar) { ver hata("I219 sifirlama sonrasi SWFLAG alinamadi"); }
+    değişken phy: tam32=ag_i219_mdic(bar,yanlış,2,0);
+    ag_i219_birak(bar);
+    eğer phy<=0 veya phy==65535 { ver hata("I219 PHY kimligi yok"); }
+    ver tamam(doğru);
+}
 işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken n: tam64 = 0;
         iken n < pci_bar_sayi {
             değişken p: tam64 = pci_bar_tablo+40*n; n=n+1;
             değişken bdf: tam32 = kem_mmio_oku64(p) olarak tam32;
-            değişken model: tam32=pci_surucu(kem_pci_oku32(bdf,0),(kem_pci_oku32(bdf,8)>>8)&16777215);
+            değişken kimlik: tam64=kem_pci_oku32(bdf,0);
+            değişken model: tam32=pci_surucu(kimlik,(kem_pci_oku32(bdf,8)>>8)&16777215);
             eğer model==4 { ag_pci_aday=bdf+1; ver ag_virtio_kur(bdf); }
             eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
                 ag_pci_aday=bdf+1;
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
+                değişken eski: tam32 = kem_pci_oku16(bdf,4);
+                değişken pch: mantıksal=kimlik==0x156f8086;
+                eğer pch {
+                    eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
+                    kem_pci_yaz16(bdf,4,(eski|2)&65531);
+                    eşleş ag_i219_hazirla(bar) {
+                        hata(e) => { kem_pci_yaz16(bdf,4,eski&65531); ver hata(e); }
+                        tamam(v) => {}
+                    }
+                    kem_pci_yaz16(bdf,4,eski&65531);
+                }
                 değişken dma: tam64 = 0;
                 değişken ust: mantıksal = yanlış;
                 eğer model==2 {
@@ -3564,11 +3666,11 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                 }
                 eğer dma==0 { dma=uefi_surec_ayir(AG_DMA_SAYFA); }
                 eğer dma==0 { ver hata("e1000 icin cerceve yok"); }
-                değişken eski: tam32 = kem_pci_oku16(bdf,4);
                 kem_pci_yaz16(bdf,4,eski|1030);
                 ag_kuyruk_hazirla(dma);
                 değişken s: E1kKurulum = e1k_yeni(dma);
                 s.model=model;
+                eğer pch { s.sira=6; }
                 değişken y: GcYanit = gc_bos();
                 iken doğru {
                     değişken istek: GcIstek = e1k_adim(&değişken s,y);

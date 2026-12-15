@@ -8,10 +8,16 @@ GPT yedeğinin fiziksel imaj sonundan önce kalması, sıfır paketli eşzamanl�
 
 QEMU xHCI, HP'deki USBLEGSUP üretici yazılımı sahipliğini modellemiyor. Gerçek sahiplik devri bu koşumda ölçülmedi.
 
-`make -j3 --output-sync=target calistir_x86_usb_matris calistir_kem_os_pc_matris` geçti. QEMU matrisleri iki xHCI denetleyicisini, CCID ve eşzamanlı ses aygıtlarını, GPT/MBR imajlarını ve COM1 olan/olmayan konukları kapsadı. Ham çıktı `build/dalga46/o1-qemu.log`.
+`make -j3 --output-sync=target calistir_x86_usb_matris calistir_kem_os_pc_matris` 24 USB ve 20 PC21 hücresini geçirdi. QEMU matrisleri iki xHCI denetleyicisini, CCID ve eşzamanlı ses aygıtlarını, GPT/MBR imajlarını ve COM1 olan/olmayan konukları kapsadı. Toplu komut sonradan başlayan ağ önkoşulunun öz derlemesine Ö3'teki ara bir tip uyuşmazlığıyla çıkış 2 verdi. Ö3'te hata düzeltildi ve bağımsız e1000e kâhini iki derleyicide geçti. Ham çıktı `build/dalga46/o1-qemu.log`.
 
 ## Ö2 — M900 Tiny kimliği ve PCI raporu
 
 Rapor, SMBIOS üreticisi `LENOVO` ve makine tipi `10FL` olan sistemi M900 Tiny olarak tanıyor. PCI kimliklerine ürün adı eklendi. Intel SATA, AHCI ve RAID sınıflarıyla raporlanıyor. RAID kipindeki denetleyici için AHCI bağlamama nedeni yazılıyor.
 
 `make -f tests/drivers/Makefile.drivers dalga46-m900` iki derleyicide geçti. QEMU testinde `LENOVO` ve `QEMU` üreticilerine aynı `10FL0001US` değeri verildi ve tüm PCI işlevlerinin bağlanma satırları denetlendi. Birim testinde üretici koşulu kaldırılınca iki derleyici de çıkış 7 verdi. Ham QEMU çıktısı `build/dalga46/o2-qemu.log`.
+
+## Ö3 — I219-LM PCH başlatması
+
+`8086:156f` için SWFLAG, FWSM ve MDIC yolunu ayırdım. ME yönetiminde H2ME ile ULP çıkışı isteniyor. Yerel yolda LANPHYPC ve MDIC kullanılıyor. FWSM izin verirse MAC ile PHY birlikte sıfırlanıyor. Kayıt değerleri çekirdeğin günlük halkasına giriyor. Aygıt başlatılamazsa DMA kapatılıyor ve kabuk ilerliyor.
+
+`dalga46-i219` bit alanı ve hata testleri ile `dalga44-e1000e` pozitif/aygıtsız QEMU koşulları iki derleyicide geçti. Sıfırlama izni yerine ME geçerlilik biti kullanılırsa iki birim ikilisi de çıkış 5 verdi. I219 kayıtlarının dayanağı yereldeki `e1000e.ko` yazmaç erişimleri. QEMU, PCH'nin zamanlamasını doğrulamıyor. Ham çıktı `build/dalga46/o3.log`.

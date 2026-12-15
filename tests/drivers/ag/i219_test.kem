@@ -1,0 +1,12 @@
+kullan drivers::ag::i219::{ i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar };
+
+işlev main() -> tam32 {
+    // Python: PHY=1, PAGE_SELECT=31, page=779; (1<<26)|(1<<21)|(31<<16)|(779<<5).
+    eğer i219_mdic_emir(doğru,31,779*32)!=0x043f6160 veya i219_mdic_emir(yanlış,2,0)!=0x08220000 { ver 1; }
+    eğer i219_mdic_yanit(0x18221234,2)!=0x1234 { ver 2; }
+    eğer i219_mdic_yanit(0x08221234,2)!=-2 veya i219_mdic_yanit(0x58221234,2)!=-1 veya i219_mdic_yanit(0x18231234,2)!=-1 { ver 3; }
+    eğer i219_me_ulp_iste(0x0882)!=0x1082 veya i219_me_ulp_bitir(0x1082)!=0x82 { ver 4; }
+    eğer i219_sifirla_sozcugu(8,0x8040)!=0x84000008 veya i219_sifirla_sozcugu(0x80000008,0x8000)!=0x04000008 { ver 5; }
+    eğer i219_phy_ulp_ayar(0xffff)!=0xe28b { ver 6; }
+    ver 0;
+}

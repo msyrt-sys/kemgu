@@ -2198,3 +2198,11 @@ _dalga46-m900: $(X86_KAHIN_ON) $(RT)
 	@PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_m900 bash test/bm_x86_surec_harness.sh
 
 test-drivers: dalga46-m900
+
+.PHONY: dalga46-i219 _dalga46-i219
+dalga46-i219:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-i219
+_dalga46-i219: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/i219_test.kem
+
+test-drivers: dalga46-i219
