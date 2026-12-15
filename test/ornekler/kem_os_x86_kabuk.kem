@@ -11883,7 +11883,12 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eğer ayar_paneli { ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
                     eğer hi-1==seri_olay ve d.uid>=0 {
                         kem_uart_bayt(13); kem_uart_bayt(27); kis_metin("[2K");
-                        kis_metin(ke.istem); kis_metin(satir_metni(satir));
+                        kis_metin(ke.istem);
+                        // Her tuşta biriken metin öneklerini ayırmadan satırı seri porta aktar.
+                        için kod: satir.kodlar {
+                            eğer kod<128 { kis_bayt(kod); }
+                            değilse { kis_metin(kod_metin(kod)); }
+                        }
                         değişken geri: tam32=dizi_boyut(satir.kodlar)-satir.imlec;
                         eğer geri>0 { kem_uart_bayt(27); kis_metin("["); kis_metin(tam_metin(geri olarak tam64)); kis_metin("D"); }
                     }

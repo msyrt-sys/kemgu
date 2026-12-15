@@ -1862,23 +1862,19 @@ dalga44-masa-ses:
 _dalga44-masa-ses: $(X86_KAHIN_ON)
 	@bash tests/drivers/ses/dalga44_masa_ses.sh
 
-.PHONY: dalga44-e1000e _dalga44-e1000e
-test-drivers: dalga44-e1000e
+.PHONY: dalga44-e1000e dalga44-igb dalga44-intel-onkosul
+test-drivers: dalga44-e1000e dalga44-igb
 
-dalga44-e1000e:
-	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-e1000e
+# İki model aynı codegen.ll dosyasını kullanır. Önce ortak derlemeyi bitir.
+ifdef X86_KAHIN_ON
+dalga44-intel-onkosul: $(X86_KAHIN_ON)
+else
+dalga44-intel-onkosul:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@
+endif
 
-_dalga44-e1000e: $(X86_KAHIN_ON)
-	@bash tests/drivers/ag/dalga44_intel.sh e1000e
-
-.PHONY: dalga44-igb _dalga44-igb
-test-drivers: dalga44-igb
-
-dalga44-igb:
-	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga44-igb
-
-_dalga44-igb: $(X86_KAHIN_ON)
-	@bash tests/drivers/ag/dalga44_intel.sh igb
+dalga44-e1000e dalga44-igb: dalga44-intel-onkosul
+	@bash tests/drivers/ag/dalga44_intel.sh $(patsubst dalga44-%,%,$@)
 
 .PHONY: dalga44-ag-bag _dalga44-ag-bag
 test-drivers: dalga44-ag-bag
