@@ -2316,3 +2316,11 @@ dalga46-acilis-olcum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-acilis-olcum
 _dalga46-acilis-olcum: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_acilis_olcum.sh
+
+.PHONY: dalga46-gunluk-uygulama _dalga46-gunluk-uygulama
+dalga46-gunluk-uygulama:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-gunluk-uygulama
+_dalga46-gunluk-uygulama: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_esp.sh gunluk_uygulama
+
+test-drivers: dalga46-gunluk-uygulama

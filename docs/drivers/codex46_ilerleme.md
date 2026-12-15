@@ -180,3 +180,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerin
 Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerinde 20 dk 52 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/teslim2.*` altında.
 
 Bulgular ve yeniden üretim codex46_bulgular.md dosyasına eklendi. Ek havuzdan sonra tam takım doğrulaması tekrarlanacak.
+
+## Ek 1 — Günlükler
+
+Tanı açıkken masaüstü menüsündeki Günlükler penceresi ESP açılış kayıtlarını ve UDP durumunu gösteriyor. İki derleyicide pencere başlığı, açılış sayacı ve kapalı, ağ bekliyor, açık durumları QMP piksellerinden doğrulandı. Günlük dosyası yolunu değiştiren mutasyon açılış satırı karşılaştırmasını geçemedi. Masaüstü yardımı güncellendi.

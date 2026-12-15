@@ -1426,6 +1426,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n>=64 { boy=64; }
     eğer n>=72 { boy=72; }
     eğer n>=80 { boy=80; }
+    eğer n>=88 { boy=88; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
@@ -1467,6 +1468,20 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     }
     eğer boy>=72 { güvensiz { kxm_y64(p+64,kd_saat_dakika olarak tam64); } }
     eğer boy>=80 { güvensiz { değişken panik: tam64=0; eğer kd_onceki_panik { panik=1; } kxm_y64(p+72,panik); } }
+    eğer boy>=88 {
+        güvensiz {
+            değişken tani: tam64=0;
+            eğer kd_esp_gunluk_var { tani=tani|1; }
+            eğer ag_gunluk_ip!=0 {
+                tani=tani|2;
+                eğer ag_l3_alan!=0 ve ag_bar!=0 ve ag_link()!=0 {
+                    değişken ag_durum: *AgL3=ag_l3_alan olarak *AgL3;
+                    eğer (*ag_durum).ip!=0 { tani=tani|4; }
+                }
+            }
+            kxm_y64(p+80,tani);
+        }
+    }
     ver 0;
 }
 
