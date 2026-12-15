@@ -115,3 +115,7 @@ USB seri bağlandığında açılış halkası sınırlı bir ilk beklemeyle akt
 M900 ESP'si `acilis_menu=1` ile üç saniyelik menüyü etkinleştiriyor. Normal, güvenli ve ayrıntılı seçenekleri aynı açılışa ait ABI kaydıyla çekirdeğe geçiyor. Güvenli kipte GOP, PS/2, USB HID ve AHCI açık. Kök ortam USB ise USB depolama da erişilebilir. Ağ, ses, ek işlemciler, NVMe ve otomatik seri konsollar kapalı. QMP kâhini menüyü piksel düzeyinde, geçersiz tuş sonrası varsayılan süreyi ve iki etkin seçimi iki derleyicide doğruluyor. Menü ön planındaki tek bitlik değişiklik, iki derleyicide de 1.105 piksel farkıyla reddedildi.
 
 Mutasyon kayıtları `build/dalga46/mut-bc/` altında.
+
+## Ara tam takım 10
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `5b75d4c7` üzerinde 22 dk 24 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/ara10.*` altında.
