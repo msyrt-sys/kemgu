@@ -202,8 +202,26 @@ bayt denetliyor, WAV çalıyor ve ekranı karartıp geri getiriyor. İki
 çevrimli kısa kapı yaklaşık 49 sn sürdü. Aynı uzunlukta bozuk HTTP
 verisi iki konukta da reddedildi. `build/dalga47/13-kisa-tekrar.log` ve
 `build/dalga47/13-mut-tekrar-*/sonuc.log` kısa sonuçları içerir.
-Altı saatlik ölçüm `make -f tests/drivers/Makefile.drivers dalga47-dayanik`
-ile başlatılıyor.
+İlk uzun koşu 24 çevrimde iki konukta da büyüme gösterdi.
+Isınma sonrasında kabuk eğimi `kemgu` için 466.218 B/saat,
+`codegen` için 478.125 B/saat idi. Masaüstü canlı belleği sabitti.
+İndirme sonrası süreç çıkışındaki disk eşitlemesi ile kısa bildirim
+tonunun PCM dizisi, kabuk bölgesindeki artışın ana kaynaklarıydı.
+Her iki işlem artık geçici bölge kullanıyor. İki derleyicinin beş
+çevrimli QEMU denemesinde masaüstü ve çekirdek canlı bellek sayaçları
+sabit kaldı. Kabuk bölgesine çevrim başına 240 B eklendi.
+Dört çevrimlik kısa kapı ısınma sonrasında 4.096 B tavanını ve
+500 Hz WAV içeriğini iki derleyicide doğruladı. Eski çekirdeklerle
+ölçülen 21.648 B ve 22.296 B farklar tavanı geçti ve kapı kırmızı verdi.
+Süreç çıkışında FAT yazma ve masaüstünde HDA oynatma kapıları geçti.
+Kayıtlar `build/dalga47/13-kisa-dort.log`,
+`build/dalga47/13-bellek-mut-*/sonuc.log`,
+`build/dalga47/13-surec-kapi.log` ve `build/dalga47/13-ses-kapi.log`
+altında.
+İlk uzun koşu durduruldu ve düzeltilen sürümle
+`make -f tests/drivers/Makefile.drivers dalga47-dayanik` yeniden
+başlatıldı. İlk koşunun CSV dosyaları
+`build/dalga47/dayanik.HFmh57/` altında.
 
 `dalga44-guc` eski kapanış ekranı beklentisini onay piksellerine
 uyarladı. Tuş öncesi QMP durumu `running`, tuş sonrası S5, ACPI SCI

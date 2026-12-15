@@ -1962,7 +1962,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     }
     ksv_fdleri_birak(b);
     b.olay_maskesi=0;
-    eğer b.degisti { ver ksv_esitle(b); }
+    eğer b.degisti { ver ksv_esitle_gecici(b); }
     ver 0;
 }
 işlev ks_sinyalle_sonlandir(y: tam64,b: &değişken KsvBaglam,kod: tam64) -> tam64 {
@@ -8805,6 +8805,28 @@ işlev ks_muzik_yol(d: &değişken KabukDisk,yol: tam64,ses: tam32) {
     }
 }
 
+işlev ks_ses_bildirim_tonu(duzey: tam64) {
+    eşleş ac97_ton(800,45) { hata(e)=>{} tamam(t)=>{
+        eşleş ses_pcm_cal(t.veri,0,t.cerceve,1,16,48000,duzey olarak tam32) { hata(e)=>{} tamam(ok)=>{} }
+    } }
+}
+çıplak işlev ks_ses_bildirim_cagir(bolge: *tam8,duzey: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_ses_bildirim_tonu
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc) girdi("r",bolge) girdi("r",duzey)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}") bozulan("~{memory}")
+    } }
+}
 işlev ks_ses_kuyruk_adimi(d: &değişken KabukDisk) {
     değişken is: tam64=0;
     değişken uid: tam32=-1;
@@ -8813,9 +8835,13 @@ işlev ks_ses_kuyruk_adimi(d: &değişken KabukDisk) {
     eğer is==0 { ver; }
     eğer uid==d.uid {
         eğer is==1 {
-            eşleş ac97_ton(800,45) { hata(e)=>{} tamam(t)=>{
-                eşleş ses_pcm_cal(t.veri,0,t.cerceve,1,16,48000,duzey) { hata(e)=>{} tamam(ok)=>{} }
-            } }
+            güvensiz {
+                // Tonun PCM dizisi eşzamanlı oynatım bitince serbest bırakılır.
+                değişken gecici: *tam8=kdl_bolge_olustur();
+                eğer (gecici olarak tam64)==0 { ver; }
+                ks_ses_bildirim_cagir(gecici,duzey olarak tam64);
+                kdl_bolge_serbest(gecici);
+            }
         } değilse {
             değişken muzik: mantıksal=yanlış;
             güvensiz { muzik=ks_muzik_pid!=0; }

@@ -1,13 +1,13 @@
 """M900 Q35 masaüstünde uzun yük ve bağımsız QMP bellek ölçümü."""
 
 import argparse
-import re
 import csv
-from io import BytesIO
-from math import sin, tau
+import re
 import struct
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
+from math import sin, tau
 from pathlib import Path
 from statistics import linear_regression
 from threading import Thread
@@ -47,6 +47,20 @@ def wav_ornek():
     return akim.getvalue()
 
 
+def wav_muzik_denetle(kayit, tur):
+    muzik_penceresi = 0
+    with wave.open(str(kayit), "rb") as ses:
+        assert (ses.getnchannels(), ses.getsampwidth(), ses.getframerate()) == (2, 2, 48000)
+        while veri := ses.readframes(4800):
+            sol = [l for l, _ in struct.iter_unpack("<hh", veri)]
+            dolu = sum(abs(ornek) > 200 for ornek in sol)
+            gecis = sum((a >= 0) != (b >= 0) for a, b in zip(sol, sol[1:]))
+            if dolu >= 3000 and 94 <= gecis <= 106:
+                muzik_penceresi += 1
+    # Her dört saniyelik 500 Hz parçada en az üç saniye doğrula.
+    assert muzik_penceresi >= 30 * tur, (muzik_penceresi, tur)
+
+
 def muzik(c):
     tus_vur(c, "m", "ctrl", "alt")
     uygulama_hucre(c, 88, 76, "Müzik", arka=0x326fb2)
@@ -60,7 +74,7 @@ def muzik(c):
     uygulama_hucre(c, 72, 68, "Terminal 1", arka=0x326fb2)
 
 
-def yurut(c, elf, sure, durak, dosya, sunucu):
+def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu):
     for emir in ("bagla --yazilabilir nvme0p1", "cd /diskler/nvme0p1/veri"):
         assert b"HATA" not in komut(c, emir)
     c.expected = c.output()
@@ -77,7 +91,7 @@ def yurut(c, elf, sure, durak, dosya, sunucu):
     with dosya.open("w", newline="", encoding="utf-8") as f:
         yaz = csv.writer(f)
         yaz.writerow(ALANLAR)
-        while not olcumler or monotonic() - bas < sure:
+        while len(olcumler) < en_az_tur or monotonic() - bas < sure:
             pencere_yuku(c, len(olcumler))
             kopyalama_yuku(c, len(olcumler))
             onceki = sunucu.istekler
@@ -119,13 +133,19 @@ def yurut(c, elf, sure, durak, dosya, sunucu):
             egim = 3600 * linear_regression([o[0] for o in olgun], [o[sutun] for o in olgun]).slope
             print(f"DALGA47 EĞİM {ad} {egim:.1f} B/saat", flush=True)
             assert abs(egim) <= 50_000, (ad, egim)
-    assert len(olcumler) > 0
+    elif len(olcumler) >= 5:
+        # Kısa koşuda iki ısınma turundan sonra kalıcı kabuk büyümesini yakala.
+        sutun = ALANLAR.index("kabuk_bayt")
+        kalici = [o[sutun] for o in olcumler[2:]]
+        artis = max(kalici) - min(kalici)
+        assert artis <= 4096, ("kabuk_bayt", artis)
     ilk = c.ser.stat().st_size
     c.vurus("esc")
     bekle("Masaüstü geri döndü", lambda: c.ser.read_bytes()[ilk:],
           lambda b: b.endswith(b"KABUK_HAZIR\n"), surec=c.p)
     c.expected = c.output()
     c.shutdown()
+    return len(olcumler) - 1
 
 
 def main():
@@ -134,9 +154,10 @@ def main():
     p.add_argument("derleyici")
     p.add_argument("--sure", type=int, default=21600)
     p.add_argument("--durak", type=int, default=60)
+    p.add_argument("--en-az-tur", type=int, default=1)
     a = p.parse_args()
-    if a.sure < 1 or a.durak < 0:
-        p.error("geçersiz süre")
+    if a.sure < 1 or a.durak < 0 or a.en_az_tur < 1:
+        p.error("geçersiz süre veya tur sayısı")
     w = a.dizin.resolve()
     programlar = {}
     masa = w / "masaustu.elf"
@@ -175,17 +196,12 @@ def main():
             with boot(w, usb[0], nvme, sata, klavye="ps2", fare="ps2", gop_coz=(1280, 800),
                       pci_topolojisi="kok", ag_aygitlari=ek) as (q, p, seri):
                 c = acilis_konsolu(w, q, p, seri)
-                yurut(c, masa, a.sure, a.durak, w / "dayanik.csv", sunucu)
+                tur = yurut(c, masa, a.sure, a.durak, a.en_az_tur, w / "dayanik.csv", sunucu)
         finally:
             sunucu.shutdown()
             t.join()
     assert Fat(nvme.read()).get("/VERI/alpha.txt") == b"M900 dosya\n"
-    with wave.open(str(kayit), "rb") as ses:
-        while veri := ses.readframes(48000):
-            if any(veri):
-                break
-        else:
-            raise AssertionError("QEMU PCM kaydında ses yok")
+    wav_muzik_denetle(kayit, tur)
 
 
 if __name__ == "__main__":

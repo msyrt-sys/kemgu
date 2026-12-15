@@ -1791,7 +1791,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     }
     ver 0-KX_HATA_NOSYS;
 }
-çıplak işlev ksv_cagir(rho: *tam8,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+çıplak işlev ksv_cagir(rho: *tam8,baglam: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
     güvensiz {
         satıriçi_asm {
@@ -1809,7 +1809,7 @@ movq %r11, (%rsp)
 call ksv_dagit
 movq (%rsp), %rsp"#
             çıktı("={rax}", &sonuc)
-            girdi("r", rho) girdi("r", ksv_baglam_adresi)
+            girdi("r", rho) girdi("r", baglam)
             girdi("r", num) girdi("r", a) girdi("r", b) girdi("r", c)
             bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
             bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
@@ -1827,13 +1827,23 @@ movq (%rsp), %rsp"#
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
          num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT ve num!=KX_SIS_MASA_SES ve num!=KX_SIS_MASA_DONANIM ve num!=KX_SIS_USB_CIKAR {
-        ver ksv_cagir(kalici,num,a,b,c);
+        ver ksv_cagir(kalici,ksv_baglam_adresi,num,a,b,c);
     }
     değişken gecici: *tam8 = kdl_bolge_olustur();
     eğer (gecici olarak tam64)==0 { ver -12; }
-    değişken sonuc: tam64 = ksv_cagir(gecici,num,a,b,c);
+    değişken sonuc: tam64 = ksv_cagir(gecici,ksv_baglam_adresi,num,a,b,c);
     kdl_bolge_serbest(gecici);
     ver sonuc;
+}
+işlev ksv_esitle_gecici(b: &değişken KsvBaglam) -> tam64 {
+    güvensiz {
+        // Süreç çıkışı da sistem çağrısındaki eşitleme bölgesini kullanır.
+        değişken gecici: *tam8=kdl_bolge_olustur();
+        eğer (gecici olarak tam64)==0 { ver ksv_esitle(b); }
+        değişken sonuc: tam64=ksv_cagir(gecici,b olarak *KsvBaglam olarak tam64,KX_SIS_ESITLE,0,0,0);
+        kdl_bolge_serbest(gecici);
+        ver sonuc;
+    }
 }
 çıplak işlev ksv_vekil_adresi() -> tam64 {
     değişken adr: tam64 = 0;
