@@ -16,7 +16,7 @@ kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
-kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
 kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97 };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
@@ -5468,7 +5468,7 @@ işlev kd_islemci(no:tam64) -> metin {
     iken i<=4 { satir=kd_tamsayi(satir,kzs_olcu(no,i)); i=i+1; }
     ver satir;
 }
-işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> metin {
+işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
     güvensiz {
         eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }
@@ -5507,7 +5507,13 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32) -> 
         için ay: d.aygitlar { eğer bar!=0 ve ay.bar==bar { ver "bağlı"; } }
         ver "kullanılabilir disk yok";
     }
-    ver "sürücü yok";
+    eğer (sinif>>8)==0x0104 { ver "RAID kipinde; AHCI sürücüsü bağlanmadı"; }
+    eşleş kim {
+        0xa13a8086 => { ver "Intel MEI ana makine sürücüsü yok"; }
+        0xa13d8086 => { ver "Intel KT seri denetleyicisi eşlenmedi"; }
+        0x19128086 => { ver "yerel grafik sürücüsü yok, görüntü UEFI GOP üzerinden"; }
+        _ => { ver "sürücü yok"; }
+    }
 }
 işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
     için bdf: kem_pci_islevler() {
@@ -5540,10 +5546,12 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
         eğer model==PCI_HDA {
             güvensiz { eğer ses_hda_pci!=bdf+1 { ad="HDA sürücü yok"; } }
         }
+        değişken aygit_adi: metin=pci_m900_aygit_adi(kim,sinif);
+        eğer metin_uzunluk(aygit_adi)>0 { ad=metin_birlestir(ad,metin_birlestir(" | ",aygit_adi)); }
         s=metin_birlestir(metin_birlestir(s," "),ad);
         dizi_ekle(satirlar,s);
         dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("PCI_BAG",bdf olarak tam64),
-            metin_birlestir(" ",kd_pci_bag_durum(d,x,bdf,model))));
+            metin_birlestir(" ",kd_pci_bag_durum(d,x,bdf,model,kim,sinif))));
     }
     güvensiz {
         değişken i: tam64=0;
@@ -5578,6 +5586,7 @@ işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
     dizi_ekle(satirlar,metin_birlestir("SMBIOS üretici ",uretici));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS model ",model));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS BIOS ",bios));
+    eğer pci_m900_tiny(uretici,model) { dizi_ekle(satirlar,"MAKINE Lenovo ThinkCentre M900 Tiny (10FL)"); }
     değişken n: tam64=kem_mmio_oku64(a+528);
     değişken i: tam64=0;
     iken i<n ve i<64 {

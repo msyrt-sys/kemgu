@@ -1,4 +1,18 @@
-kullan drivers::pci::donanim::{ pci_donanim_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
+işlev m900_kimlikleri() -> mantıksal {
+    // PCI kimliği: Python (device << 16) | vendor. RAID ve AHCI sınıfları PCI 01:04 ve 01:06.
+    değişken kimlikler: Dizi<tam64> = [0x156f8086,0xa12f8086,0xa1708086,0xa13a8086,0xa13d8086,0x19128086];
+    değişken adlar: Dizi<metin> = ["Intel I219-LM","Sunrise Point xHCI","Intel HDA","Intel MEI","Intel KT (AMT SOL)","Intel HD Graphics 530"];
+    değişken i: tam32=0;
+    için kim: kimlikler {
+        eğer değil metin_esit(pci_m900_aygit_adi(kim,0),dizi_al(adlar,i)) { ver yanlış; }
+        i=i+1;
+    }
+    ver metin_esit(pci_m900_aygit_adi(0xa1028086,0x010601),"Intel SATA AHCI") ve
+        metin_esit(pci_m900_aygit_adi(0xa1068086,0x010400),"Intel SATA RAID") ve
+        metin_esit(pci_m900_aygit_adi(0xa1061234,0x010400),"") ve
+        metin_esit(pci_m900_aygit_adi(0xa1068086,0x010800),"");
+}
 
 işlev main() -> tam32 {
     // Python int('020000',16), int('028000',16) ve (0x10d3 << 16) | 0x8086.
@@ -7,5 +21,8 @@ işlev main() -> tam32 {
     eğer değil metin_esit(pci_donanim_adi(0,163840),"Kablosuz sürücü yok") { ver 3; }
     eğer değil metin_esit(pci_donanim_adi(0x293e8086,262912),"HDA hda") { ver 4; }
     eğer değil metin_esit(pci_donanim_adi(282296454,196608),"") { ver 5; }
+    eğer değil pci_m900_tiny("LENOVO","10FL0001US") veya değil pci_m900_tiny("LENOVO","ThinkCentre M900 Tiny") { ver 6; }
+    eğer pci_m900_tiny("QEMU","10FL0001US") veya pci_m900_tiny("LENOVO","10F") veya pci_m900_tiny("LENOVO","10FM0001US") { ver 7; }
+    eğer değil m900_kimlikleri() { ver 8; }
     ver 0;
 }
