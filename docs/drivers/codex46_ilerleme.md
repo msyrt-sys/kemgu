@@ -68,7 +68,18 @@ Plan hazırlığı ayrı bir bölge kullanıyor. İş tablosu plan ömründen ba
 
 Aynı yük kâhini masaüstü ve çekirdek canlı belleğini ayrı kaydediyor.
 
-Kısa yükte kullanıcı süreçleri başladıktan sonra çalışma seti olay türüne göre değişti. Süreçler kapandığında çerçeveler iade edildi. İlk uzun örneklerde masaüstünde kalıcı artış saptanmadı. Dört saatlik kaydın sonucu teslim bölümünde ölçüm komutuyla birlikte verilecek.
+Kısa yükte kullanıcı süreçleri başladıktan sonra çalışma seti olay türüne göre değişti. Süreçler kapandığında çerçeveler iade edildi. İlk uzun örneklerde masaüstü bölgesinde saatte 9–11 KB artış ölçüldü. Dört saatlik kaydın sonucu teslim bölümünde ölçüm komutuyla birlikte verilecek.
+
+Masaüstü tahsis izi, Alt+Tab listesindeki yeni dizileri, dosya işlemlerinde
+birleştirilen yolları, tıklamayla başlayan sürüklemenin yolunu ve tekrar
+çözümlenen bildirim metnini ayırdı. Geçiş listesi önceki yuvalarını yeniden
+kullanıyor. Geçici dosya yolları ve sürükleme kaydı süreleri bitince
+serbest kalıyor. Bırakılan dosyanın yolu editörün kendi bölgesine kopyalanıyor.
+Sabit bildirimlerin glifleri bir kez hazırlanıyor ve geçmiş halkası baştan
+ayrılıyor. İki derleyicide QMP sürükle-bırak, geçiş kâhinleri ve kısa yük
+geçti. Kasıtlı kalıcı tahsis mutasyonu 12,11 MB/saat ve 11,91 MB/saat
+eğimle iki kapıda da reddedildi. Son dört saatlik yük
+`build/dalga46/a4duz/*-tamam-uzun/` altında koşuyor.
 
 ## 5 — Kalıcı açılış günlüğü
 

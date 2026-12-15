@@ -1,10 +1,21 @@
-kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, pnc_fare, pnc_uste, pnc_masa_sec, pnc_masa_tasi, pnc_acik_mi, pnc_gecis_sirasi, pnc_konum_kimlik, pnc_masa_boyutla, pnc_dose_yon, pnc_tumunu_kucult };
+kullan drivers::ekran::pencere::{ PencereMasa, Pencere, PencereGecis, pnc_masa, pnc_ac, pnc_fare, pnc_uste, pnc_masa_sec, pnc_masa_tasi, pnc_acik_mi, pnc_gecis_sirasi, pnc_gecis_yaz, pnc_konum_kimlik, pnc_masa_boyutla, pnc_dose_yon, pnc_tumunu_kucult };
 
 işlev main() -> tam32 {
     değişken m: PencereMasa=pnc_masa(320,200);
     eğer pnc_ac(&değişken m,1,319,0,64,48) veya pnc_ac(&değişken m,1,0,0,63,48) { ver 1; }
     eğer değil pnc_ac(&değişken m,1,40,32,100,80) veya değil pnc_ac(&değişken m,2,80,64,120,80) { ver 2; }
     eğer pnc_ac(&değişken m,1,0,0,64,48) veya pnc_uste(&değişken m,99) veya m.odak!=2 { ver 3; }
+
+    // Boş masaya geçiş, önceki sıranın kullanılabilir yuvalarını saklar.
+    değişken g: PencereGecis=PencereGecis {sira:[],adet:0};
+    pnc_gecis_yaz(&m,&değişken g);
+    eğer g.adet!=2 veya dizi_al(g.sira,0)!=2 veya dizi_al(g.sira,1)!=1 { ver 17; }
+    eğer değil pnc_masa_sec(&değişken m,3) { ver 18; }
+    pnc_gecis_yaz(&m,&değişken g);
+    eğer g.adet!=0 veya dizi_boyut(g.sira)!=2 { ver 19; }
+    eğer değil pnc_masa_sec(&değişken m,0) { ver 20; }
+    pnc_gecis_yaz(&m,&değişken g);
+    eğer g.adet!=2 veya dizi_boyut(g.sira)!=2 veya dizi_al(g.sira,0)!=2 { ver 21; }
 
     pnc_fare(&değişken m,50,40,doğru);
     eğer m.odak!=1 veya dizi_al(m.pencereler,1).kimlik!=1 { ver 4; }
