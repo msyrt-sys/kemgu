@@ -55,3 +55,7 @@ Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `7cbd4173` üzerin
 ## 1 — Kabuk döngü bölgesi ölçümü
 
 QMP kâhini çekirdek durdurulmuşken `kabuk_tur_bolge` adresini okur ve blok zincirini heap sınırları içinde yürür. Her yük olayında CSV'ye blok sayısı ve kullanılan bayt eklenir. 155 saniyelik başlangıç örneğinde C 3→15 blok, 146.792→918.264 B, self-host 3→15 blok, 175.528→969.736 B ölçüldü. İki derleyicide de bölge adresi genel bölgeyle değiştirildiğinde kâhin hata verdi. Ham kayıtlar `build/dalga46/a1b/` ve `build/dalga46/a1mut/` altında.
+
+## 2 — Süreç başlatma ve ELF planı
+
+Plan hazırlığı ayrı bir bölge kullanıyor. İş tablosu plan ömründen bağımsız program adı alıyor. Başarısız plan bir önceki geçerli planı koruyor. Kısa yükte 26 başlatmayla C en çok 3, self-host en çok 4 blok gördü. Plan değişikliği kaldırılan başlangıç ölçümü 19 başlatmayla 15 blok gördü. Ham kayıtlar `build/dalga46/a2b/` altında.

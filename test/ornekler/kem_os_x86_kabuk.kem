@@ -1433,7 +1433,7 @@ işlev ks_sonuc(ad: metin,s: &KxsSonuc) {
 // Önbellek ELF'in segmentlerini ve bu segmentlerin disk konumlarını tutar.
 // FAT32 nesli değiştiğinde eski okuma planı yeniden kullanılmaz.
 yapı KsElfParca { lba: tam64; sektor: tam32; bas: tam32; boy: tam32; sanal: tam64; kacis: tam32; }
-yapı KsProgram { onbellek: tam64; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
+yapı KsProgram { bolge: tam64; onbellek: tam64; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
 işlev ks_ext2_elf_parcalari(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,fs: Ext2Super,p: &değişken KsProgram) -> sonuç<mantıksal,metin> {
     değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
     değişken alan: tam64=kv_ext2_baglami(&değişken a);
@@ -1508,11 +1508,7 @@ işlev ks_elf_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor
     }
     ver tamam(doğru);
 }
-işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
-    değişken surum: tam64 = 0;
-    güvensiz { surum=kd_icerik_surumu; }
-    eğer p.var ve p.surum == surum ve bm_esit(p.yol,girdi) ve bm_esit(p.cwd,d.cwd) { ver tamam(doğru); }
-    p.var=yanlış; p.sicak=yanlış;
+işlev ks_program_planla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_mutlak(d.cwd,girdi) { hata(e) => { ver hata(e); } tamam(yol) => {
     eşleş kd_yol(d,yol) { hata(e) => { ver hata(e); } tamam(y) => {
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
@@ -1523,11 +1519,72 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
     } }
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
         eğer dizi_boyut(adlar) == 0 { ver hata("ELF dosya adi"); }
-        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru; p.surum=surum;
+        p.ad=dizi_al(adlar,dizi_boyut(adlar)-1); p.var=doğru;
         p.yol=metin_kes(girdi,0,metin_uzunluk(girdi)); p.cwd=d.cwd;
         ver tamam(doğru);
     } } } } } }
 }
+// Her ELF planı, bir sonraki plan hazır olunca geri verilen bölgeye aittir.
+yapı KsPlanIstegi { disk: tam64; yol: metin; taslak: KsProgram; ileti: metin; tamamlandi: mantıksal; }
+
+işlev ks_program_bolgede(istek: tam64) {
+    güvensiz {
+        değişken i: *KsPlanIstegi=istek olarak *KsPlanIstegi;
+        değişken dp: *KabukDisk=(*i).disk olarak *KabukDisk;
+        değişken disk: KabukDisk=*dp;
+        değişken taslak: KsProgram=(*i).taslak;
+        eşleş ks_program_planla(&değişken disk,&değişken taslak,(*i).yol) {
+            hata(e) => { (*i).ileti=e; }
+            tamam(v) => { (*i).taslak=taslak; (*i).tamamlandi=doğru; }
+        }
+        *dp=disk;
+    }
+}
+
+çıplak işlev ks_program_bolge_cagir(bolge: *tam8,istek: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64
+        şablon:r#"movq $1,%rdi
+movq $2,%rsi
+movq %rsp,%r11
+andq $$-16,%rsp
+subq $$16,%rsp
+movq %r11,(%rsp)
+call ks_program_bolgede
+movq (%rsp),%rsp"#
+        çıktı("={rax}",&sonuc)
+        girdi("r",bolge) girdi("r",istek)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+}
+
+işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,girdi: metin) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken surum: tam64=kd_icerik_surumu;
+        eğer p.var ve p.surum==surum ve bm_esit(p.yol,girdi) ve bm_esit(p.cwd,d.cwd) { ver tamam(doğru); }
+        değişken bolge: *tam8=kdl_bolge_olustur();
+        eğer (bolge olarak tam64)==0 { ver hata("surec icin RAM yetmedi"); }
+        değişken taslak: KsProgram=*p;
+        taslak.surum=surum; taslak.sicak=yanlış; taslak.var=yanlış;
+        taslak.bolge=bolge olarak tam64;
+        değişken istek: KsPlanIstegi=KsPlanIstegi {disk:d olarak *KabukDisk olarak tam64,yol:girdi,
+            taslak:taslak,ileti:"",tamamlandi:yanlış};
+        ks_program_bolge_cagir(bolge,(&istek) olarak *KsPlanIstegi olarak tam64);
+        eğer değil istek.tamamlandi {
+            değişken ileti: metin=metin_kes(istek.ileti,0,metin_uzunluk(istek.ileti));
+            kdl_bolge_serbest(bolge);
+            ver hata(ileti);
+        }
+        değişken eski: tam64=p.bolge;
+        *p=istek.taslak;
+        eğer eski!=0 { kdl_bolge_serbest(eski olarak *tam8); }
+        ver tamam(doğru);
+    }
+}
+
 çıplak işlev ks_parca_kopyala(b: Dizi<dtam8>,bas: tam32,boy: tam32,hedef: tam64) -> mantıksal {
     eğer bas < 0 veya boy > dizi_boyut(b)-bas { ver yanlış; }
     değişken i: tam32 = 0;
@@ -1743,7 +1800,8 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 dizi_yaz(yeni.sinyal.kosucular,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
                 dizi_yaz(yeni.sinyal.kosucular,KSV_SONLANDIR olarak tam32,0 olarak tam64);
                 dizi_yaz(p.baglamlar,i,yeni);
-                dizi_yaz(p.adlar,i,p.son_program.ad);
+                // İş adı plan önbelleği değiştikten sonra da süreç tablosunda yaşar.
+                dizi_yaz(p.adlar,i,metin_kes(p.son_program.ad,0,metin_uzunluk(p.son_program.ad)));
                 dizi_yaz(p.isler,i,0); dizi_yaz(p.duraklar,i,0);
                 ver tamam(yuva);
             }
@@ -11188,7 +11246,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     }
     eğer kd_giris_var(d) { kd_kilitle(d); }
     değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
-    değişken bos_program: KsProgram = KsProgram {onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
+    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,bitmis_isler:[],islevler:[],islev_derinligi:0,donuyor:yanlış,
