@@ -62,7 +62,27 @@ python3 tools/amt/m900.py yeniden-baslat https://M900_YONETIM_ADRESI:16993/wsman
 python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
 ```
 
-Bu imajın ESP bölümünde boş `EFI/KEMGU/TANI.AC` işareti bulunur. KEMGU bu
-bölüme `EFI/KEMGU/GUNLUK.TXT` yazar. Dosyada sayaç ve UTC Unix zaman
-damgasıyla birlikte son dört açılış vardır. İşareti kaldırmak sonraki
-açılışlarda günlük yazımını kapatır.
+## Açılış kipi ve tanı dosyaları
+
+M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. Seçim yalnız o açılış için geçerlidir.
+
+[Açılış menüsü](../docs/drivers/dalga46_ekranlar/10_acilis_menu.png) · [Kurulu QEMU masaüstü](../docs/drivers/dalga46_ekranlar/12_m900_masaustu.png)
+
+Kapattıktan sonra USB belleği başka bir bilgisayara takın. `lsblk -f` ile KEMGU'nun EFI sistem bölümünü bulun ve salt okunur açın. `EFI/KEMGU/GUNLUK.TXT` son dört açılışı tutar. Her kaydın başında açılış numarası, Unix zaman damgası ve günlük bayt sayısı vardır. `EFI/KEMGU/DONANIM.TXT` PCI kimliklerini, bağlanan ve bağlanmayan sürücüleri, ACPI tablolarını ve bellek haritası özetini içerir. Aynı donanım raporu `/ev/donanim.txt` içinden de okunabilir.
+
+Panik ekranında hata iletisi, kayıtlar, okunabildiği ölçüde yığın izi ve son 20 günlük satırı görünür. Önceden ayrılmış tanı alanı bulunan, AHCI veya doğrudan xHCI bağlantılı USB ile açılan diskte `EFI/KEMGU/PANIK.TXT` dosyası bu bilgileri taşır. Disk panik anında ulaşılamazsa ekranı veya seri konsolu kullanın.
+
+[Panik ekranı](../docs/drivers/dalga46_ekranlar/06_panik.png) · [Sonraki açılış bildirimi](../docs/drivers/dalga46_ekranlar/06_onceki_acilis.png)
+
+### Ağ üzerinden günlük
+
+Açılış diskinde `EFI/KEMGU/AYAR.TXT` dosyasına geliştirme bilgisayarının IPv4 adresini ve portunu yazın. Aşağıdaki adres yalnız yazım biçimini gösterir. Kendi geliştirme bilgisayarınızın adresini girin.
+
+```ini
+acilis_menu=1
+ag_log=192.0.2.10:5514
+```
+
+Geliştirme bilgisayarında `nc -u -l 5514` ile dinleyin. Ağ günlüğü varsayılan olarak kapalıdır. Hedef ayarlanırsa ağ adresi edinildikten sonra açılış kaydı ve sonraki çekirdek iletileri UDP ile akar. Kablo veya ağ kartı bulunamadığında açılış devam eder.
+
+Bir sürücüyü ayrı kapatmak için `surucu_kapali=hda` gibi bir satır ekleyin. Birden fazla sürücü için ayrı satırlar kullanın. Tanınan değerler `xhci`, `nvme`, `ahci`, `hda`, `ac97`, `sol`, `smp`, `ecm`, `e1000`, `e1000e`, `igb`, `virtio-net`, `rtl8139` ve `i219`. Açılış aygıtınızın sürücüsünü kapatmadan önce geri dönebileceğiniz bir ortam hazırlayın.

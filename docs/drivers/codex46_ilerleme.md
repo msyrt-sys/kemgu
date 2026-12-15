@@ -131,3 +131,7 @@ Q35 ve ich9-ahci üzerindeki boş SATA imajına USB'den kuruldu. USB çıkarıld
 ## 13 — USB'den kurulum onayı
 
 `kur --sil` hedef ve sektör sayısını ekranda gösteriyor, `SIL nvme0` biçiminde tam hedef onayı bekliyor. Üç mevcut GPT bölümlü imajda Enter ile iptal sonrası imajın SHA-256 özeti değişmedi. Onayla kurulan ortamın GPT, ESP, FAT ve yeniden açılışı iki derleyicide doğrulandı. Onay çağrısını kaldıran mutasyonu iki QMP kâhini de reddetti. Komut kılavuzu ve yerleşik yardım aynı değişiklikte güncellendi.
+
+## 14 — M900 ilk açılış kılavuzu
+
+UEFI ve USB adımları, ilk ekran, üç açılış seçeneği, başka bilgisayarda ESP'nin salt okunur incelenmesi, panik ve donanım dosyaları, UDP günlük ayarı, sürücü kapatma ve AMT yönetimi tek kılavuzda. İmaj üretimi, komut satırı seçenekleri ve ayar anahtarları yerel olarak denetlendi. Fiziksel ilk açılış adımları ve iç Windows diski kullanılmadı.
