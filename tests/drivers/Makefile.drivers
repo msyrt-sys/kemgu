@@ -2302,3 +2302,11 @@ _dalga46-kur-onay: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga46_esp.sh kur_onay
 
 test-drivers: dalga46-kur-onay
+
+.PHONY: dalga46-arm-tani _dalga46-arm-tani
+dalga46-arm-tani:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-arm-tani
+_dalga46-arm-tani: calistir_kem_os_arm $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga46_arm_tani.sh
+
+test-drivers: dalga46-arm-tani

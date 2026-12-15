@@ -1,6 +1,7 @@
 // Tanı alanının ilk 128 baytı kayıt, kalan kısmı yalnız bu CPU'nun istisna yığınıdır.
 sabit KAH_YIGIN: tam64 = 16384;
 küresel değişken kah_hazir: tam64 = 0;
+küresel değişken kah_panik_kanca: tam64=0;
 çıplak işlev kah_tek_adr() -> tam64 {
     değişken a: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kah_bsp_kaydi
@@ -48,6 +49,18 @@ isb"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
             değişken hedef: tam64 = kas_kayitlar+i*KAS_KAYIT;
             eğer hedef != 0 ve hedef != p ve kas_edin(hedef+64) == 1 { kas_sgi_yolla(hedef,3); }
             i=i+1;
+        }
+    }
+    eğer kah_panik_kanca!=0 ve p==kah_tek_adr() {
+        güvensiz {
+            satıriçi_asm { mimari:arm64 şablon:r#"stp x29,x30,[sp,#-16]!
+blr $0
+ldp x29,x30,[sp],#16"# girdi("r",kah_panik_kanca) girdi("{x0}",e)
+            bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}")
+            bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}")
+            bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}")
+            bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}")
+            bozulan("~{x17}") bozulan("~{x0}") bozulan("~{cc}") bozulan("~{memory}") }
         }
     }
     kas_yayin(p+368,1); kas_yayin(e+48,1);

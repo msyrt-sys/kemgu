@@ -135,3 +135,7 @@ Q35 ve ich9-ahci üzerindeki boş SATA imajına USB'den kuruldu. USB çıkarıld
 ## 14 — M900 ilk açılış kılavuzu
 
 UEFI ve USB adımları, ilk ekran, üç açılış seçeneği, başka bilgisayarda ESP'nin salt okunur incelenmesi, panik ve donanım dosyaları, UDP günlük ayarı, sürücü kapatma ve AMT yönetimi tek kılavuzda. İmaj üretimi, komut satırı seçenekleri ve ayar anahtarları yerel olarak denetlendi. Fiziksel ilk açılış adımları ve iç Windows diski kullanılmadı.
+
+## 15 — ARM64 ESP tanısı
+
+ARM virt, tek ve işaretli GPT ESP'ye açılış halkasını, önceden bitişik ayrılmış alana ELR, ESR, FAR ve son çıktı içeren panik kaydını yazıyor. KVM'de normal, işaretsiz ve salt okunur imajlar iki derleyicide çalıştı. Konak FAT okuyucusu üç açılışı, gerçek BRK kaydını ve aygıtın yazma iznini doğruladı. Panik imzası mutasyonu iki kâhin tarafından reddedildi. ARM'de virtio-blk ile disk tanısı var. UEFI menüsü ve masaüstü bildirimi x86_64 yolunda.

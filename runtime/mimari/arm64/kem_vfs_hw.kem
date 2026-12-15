@@ -1,3 +1,4 @@
+kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
 kullan drivers::ekran::gif::{ gif_imza, gif_coz };
 kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
@@ -258,6 +259,9 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
     eğer vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    ver av_fat_mutasyon(d,y,k,islem);
+}
+işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
@@ -4100,6 +4104,138 @@ işlev av_cal(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
                         ver tamam(doğru);
                     } }
                 } }
+            } }
+        } }
+    } }
+}
+
+küresel değişken av_tani_halka: tam64=0;
+küresel değişken av_tani_bas: tam64=0;
+küresel değişken av_tani_adet: tam64=0;
+küresel değişken av_panik_disk: tam64=0;
+küresel değişken av_panik_lba: tam64=0;
+
+çıplak işlev av_tani_log_bayt(b: tam32) {
+    eğer av_tani_halka==0 { ver; }
+    eğer av_tani_adet==8192 { av_tani_adet=8191; av_tani_bas=(av_tani_bas+1)%8192; }
+    vblk_y8(av_tani_halka+(av_tani_bas+av_tani_adet)%8192,b olarak dtam8);
+    av_tani_adet=av_tani_adet+1;
+}
+çıplak işlev av_tani_panik_metin(n: tam32,m: metin) -> tam32 {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(m) ve n<512 {
+        vblk_data_yaz(n,metin_bayt(m,i) olarak dtam8); n=n+1; i=i+1;
+    }
+    ver n;
+}
+çıplak işlev av_tani_panik_hex(n: tam32,d: tam64) -> tam32 {
+    değişken k: tam32=60;
+    iken k>=0 ve n<512 {
+        değişken b: tam32=((d>>k)&15) olarak tam32;
+        eğer b<10 {b=b+48;} değilse {b=b+87;}
+        vblk_data_yaz(n,b olarak dtam8); n=n+1; k=k-4;
+    }
+    ver n;
+}
+çıplak işlev av_tani_panik_yaz(e: tam64) {
+    değişken base: tam64=av_panik_disk;
+    eğer base==0 veya av_panik_lba==0 veya vblk_salt_okunur() veya
+        vblk_o16(vblk_dma+DO_AVAIL+2)!=vblk_o16(vblk_dma+DO_USED+2) { ver; }
+    av_panik_disk=0;
+    değişken elr: tam64=0; değişken far: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari:arm64 şablon:r#"mrs $0, elr_el1
+mrs $1, far_el1"# çıktı("=r",&elr) çıktı("=r",&far) }
+    }
+    değişken sec: tam64=0;
+    değişken ilk: tam64=0;
+    eğer av_tani_adet>3584 { ilk=av_tani_adet-3584; }
+    iken sec<8 {
+        değişken i: tam32=0;
+        iken i<512 { vblk_data_yaz(i,32 olarak dtam8);i=i+1; }
+        eğer sec==0 {
+            i=av_tani_panik_metin(0,"PANIK ARM64");
+            vblk_data_yaz(i,10 olarak dtam8);
+            i=av_tani_panik_metin(i+1,"ELR "); i=av_tani_panik_hex(i,elr);
+            i=av_tani_panik_metin(i," ESR "); i=av_tani_panik_hex(i,kg_oku64(e+16));
+            i=av_tani_panik_metin(i," FAR "); i=av_tani_panik_hex(i,far);
+            vblk_data_yaz(i,10 olarak dtam8); vblk_data_yaz(511,10 olarak dtam8);
+        } değilse {
+            i=0;
+            iken i<512 ve ilk<av_tani_adet {
+                vblk_data_yaz(i,vblk_o8(av_tani_halka+(av_tani_bas+ilk)%8192)); ilk=ilk+1; i=i+1;
+            }
+        }
+        eğer vblk_yaz(base,av_panik_lba+sec)!=0 { ver; }
+        sec=sec+1;
+    }
+    vblk_flush(base);
+}
+
+// ARM doğrudan çekirdek açılışında özel işaret taşıyan tek GPT ESP.
+işlev av_tani_esp(d: &değişken KabukDisk) -> tam32 {
+    değişken no: tam32=-1;
+    değişken i: tam32=0;
+    için k: d.baglar {
+        eğer k.kayit.bolum.esp {
+            değişken y: KabukYol=KabukYol {indeks:i,yol:"/EFI/KEMGU/TANI.AC"};
+            eşleş kd_icerik(d,y) { hata(e)=>{} tamam(b)=>{
+                eğer dizi_boyut(b)==0 {
+                    eğer no>=0 { ver -1; }
+                    no=i;
+                }
+            } }
+        }
+        i=i+1;
+    }
+    ver no;
+}
+işlev av_tani_acilis(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken no: tam32=av_tani_esp(d);
+    eğer no<0 veya vblk_salt_okunur() { ver tamam(yanlış); }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/GUNLUK.TXT"};
+    değişken once: Dizi<dtam8> = [];
+    değişken var: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{eğer değil bm_esit(e,"bulunamadi") { ver hata(e); }}
+        tamam(b)=>{ once=b; var=doğru; }
+    }
+    değişken log: Dizi<dtam8> = [];
+    değişken i: tam64=0;
+    güvensiz {
+        iken i<av_tani_adet {
+            dizi_ekle(log,vblk_o8(av_tani_halka+((av_tani_bas+i)%8192)));
+            i=i+1;
+        }
+    }
+    değişken t: tam64=(vblk_o32(arm_rtc_pl031) olarak tam64)&0xffffffff;
+    eşleş acilis_gunluk_ekle(once,log,t) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken islem: FatYazIslem=FatYazIslem::Yaz(v);
+        eğer var { islem=FatYazIslem::Degistir(v); }
+        değişken k: KabukBag=dizi_al(d.baglar,no);
+        ver av_fat_mutasyon(d,y,k,islem);
+    } }
+}
+işlev av_tani_panik_kur(d: &değişken KabukDisk) {
+    değişken no: tam32=av_tani_esp(d);
+    eğer no<0 veya vblk_salt_okunur() { ver; }
+    değişken k: KabukBag=dizi_al(d.baglar,no);
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
+    eşleş kd_fat(d,y) { hata(e)=>{} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{} tamam(g)=>{
+            eğer g.boyut!=4096 veya g.dizin_mi { ver; }
+            eşleş kv_parcalar(d,k,&değişken f,g,0,4096) { hata(e)=>{} tamam(ps)=>{
+                eğer dizi_boyut(ps)!=1 { ver; }
+                değişken p: FatOkumaParcasi=dizi_al(ps,0);
+                eğer p.lba<k.bpb.ilk_veri_sektoru veya p.lba>k.bpb.toplam_sektor-8 veya p.sektor!=8 veya p.bas!=0 { ver; }
+                değişken konum: tam64=0;
+                güvensiz {
+                    satıriçi_asm { mimari:arm64 şablon:r#"adrp $0, av_tani_panik_yaz
+add $0, $0, :lo12:av_tani_panik_yaz"# çıktı("=r",&konum) }
+                    av_panik_lba=k.bolum.bas+p.lba; av_panik_disk=d.taban;
+                    kah_panik_kanca=konum;
+                }
             } }
         } }
     } }

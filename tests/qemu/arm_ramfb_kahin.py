@@ -17,7 +17,7 @@ from surec_imaj import dosyali_fat
 
 
 @contextmanager
-def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, ag=('-nic', 'none')):
+def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False, ag=('-nic', 'none')):
     w.mkdir()
     if disk is None:
         esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
@@ -26,10 +26,11 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
         gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), *bolumler])
     soket = w/'qmp'
     seri = w/'seri'
+    salt = ',readonly=on' if salt_okunur else ''
     argv = komut(['-display', 'none', '-kernel', str(imaj), '-monitor', 'none',
                   '-qmp', f'unix:{soket},server=on,wait=off', *ag,
                   '-global', 'virtio-mmio.force-legacy=false',
-                  '-drive', f'file={disk},format=raw,if=none,id=d0',
+                  '-drive', f'file={disk},format=raw,if=none,id=d0{salt}',
                   '-device', 'virtio-blk-device,drive=d0', '-serial', 'stdio',
                   *(['-device', 'ramfb'] if aygit else []), *ek])
     with seri.open('wb') as f:
