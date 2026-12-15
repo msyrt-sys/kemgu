@@ -21211,19 +21211,17 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     // C 63).
     değişken bas: metin = metin_birlestir(metin_birlestir("modül ", mad), " { ");
     govde = metin_birlestir(metin_birlestir(bas, ic), "}");
+    // [D-965] G52: modülün yalnız üst-düzey `kullan` YOLLARI gerekir → TAM AYRIŞTIRMA YERİNE sözcük
+    // taraması (`kullan_yollari_tara`). Ayrıştırma her modül için AST + yan kanalları kuruyor ve bu
+    // yolda hiçbiri serbest kalmıyordu (kabuk çekirdeği ~130 modül; tepe RSS'in ~35 MB'ı, D-943).
     değişken mp: Ayr = ayr_olustur(ic);
     lex_et(&değişken mp);
-    değişken mkok: tam32 = parse_program(&değişken mp);
+    değişken yollar: Dizi<metin> = kullan_yollari_tara(&değişken mp);
     // Transitif bağımlılıklar ÖNCE (kendi gövdesinden önce yayılır).
     değişken on: metin = "";
-    değişken cb: tam32 = dizi_al(mp.a_cb, mkok);
-    değişken cs: tam32 = dizi_al(mp.a_cs, mkok);
     değişken ci: tam32 = 0;
-    iken ci < cs {
-        değişken c: tam32 = dizi_al(mp.cocuk, cb + ci);
-        eğer metin_esit(dizi_al(mp.a_ad, c), "KULLAN") {
-            on = metin_birlestir(on, modul_src_bir(p, dizi_al(mp.a_deg, c), mdiz, sarmallar));
-        }
+    iken ci < dizi_boyut(yollar) {
+        on = metin_birlestir(on, modul_src_bir(p, dizi_al(yollar, ci), mdiz, sarmallar));
         ci = ci + 1;
     }
     // F005: kaynak sarmalı hâlâ geçerli bir tanımlayıcı taşır. Tam IR adı
@@ -21234,6 +21232,34 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     // yok sayar ve nitelikli yollar (mat::topla) MUTLAK çözülür → zararsız.
     // (Ölçüldü: ana_zincir bu biçimde 42.)
     ver metin_birlestir(on, govde);
+}
+// [D-965] Sözcükleri çözülmüş kaynakta ÜST-DÜZEY (süslü derinliği 0) `kullan` bildirimlerinin yolları —
+// `parse_kullan`ın `KULLAN` düğümüne yazdığı `a_deg` ile AYNI biçim: `a::b::c`; seçili (`::{..}`) ve glob
+// (`::*`) içe aktarmada yol öneki, `olarak` takma adında asıl yol. İfade biçimi `kullan(t)` yalnız işlev
+// gövdesinde (derinlik ≥ 1) geçer; `modül x { kullan ..; }` içi de derinlik ≥ 1 — ikisi de parse_program'ın
+// kök çocuklarında yoktu (eski döngü yalnız kökü geziyordu).
+işlev kullan_yollari_tara(p: &değişken Ayr) -> Dizi<metin> {
+    değişken sonuc: Dizi<metin> = [];
+    değişken n: tam32 = dizi_boyut(p.t_ad);
+    değişken d: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken t: metin = dizi_al(p.t_ad, i);
+        eğer metin_esit(t, "SOL_SUSLU") { d = d + 1; }
+        değilse eğer metin_esit(t, "SAG_SUSLU") { eğer d > 0 { d = d - 1; } }
+        değilse eğer d == 0 ve metin_esit(t, "KULLAN") ve metin_esit(tip_i(p, i + 1), "TANIMLAYICI") {
+            değişken yol: metin = lex_i(p, i + 1);
+            değişken j: tam32 = i + 2;
+            iken metin_esit(tip_i(p, j), "CIFT_IKI_NOKTA") ve metin_esit(tip_i(p, j + 1), "TANIMLAYICI") {
+                yol = metin_birlestir(metin_birlestir(yol, "::"), lex_i(p, j + 1));
+                j = j + 2;
+            }
+            dizi_ekle(sonuc, yol);
+            i = j - 1;
+        }
+        i = i + 1;
+    }
+    ver sonuc;
 }
 // Giriş programının üst-düzey `kullan`'larını kaynak metnine çevirir ("" = modül yok).
 işlev modul_src_topla(p: &değişken Ayr, kok: tam32, dizin: metin, sarmallar: Dizi<metin>) -> metin {

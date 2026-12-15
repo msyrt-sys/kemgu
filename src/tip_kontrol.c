@@ -5908,6 +5908,20 @@ TipBilgisi *tip_belirle_beklenen(TipKontrol *tk, const Dugum *d,
                     return t_basit(tk, beklenen->kategori);
                 }
             }
+            /* [D-964] -(kesirli literal agaci) da beklenen kesirli tipte cikarsanir. Tamsayi dali
+             * yalniz tamsayi literali kapsiyordu → `y * -0.5`, `-0.5 * y`, `-0.5 + y` (y: kesirli32)
+             * programcinin duzeltemeyecegi T001 aliyordu (self denetleyici kabul ediyordu; codegen
+             * D-961 ile dogru). */
+            if (d->veri.tekli.op == OP_NEG &&
+                kesirli_literal_ifade_mi(d) &&
+                (beklenen->kategori == TIP_KESIRLI32 ||
+                 beklenen->kategori == TIP_KESIRLI64)) {
+                TipBilgisi *o = tip_belirle_beklenen(
+                    tk, d->veri.tekli.operand, beklenen);
+                if (o->kategori != TIP_HATA && tip_esit(o, beklenen)) {
+                    return t_basit(tk, beklenen->kategori);
+                }
+            }
             break;
 
         default:
