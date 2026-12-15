@@ -12206,6 +12206,13 @@ işlev main() -> tam32 {
             güvensiz {
                 değişken bilgi: tam64=kem_pvh_bilgi();
                 kem_tani_canli=kem_mmio_oku64(bilgi+256)==142963786068 ve kem_mmio_oku64(bilgi+264)==1;
+                değişken bellek: tam64=uefi_bellek_tani();
+                eşleş bellek {
+                    1=>{kgun_ilet("EFI BELLEK TESTI TAMAM",1);}
+                    2=>{kgun_ilet("EFI BELLEK TESTI HATA",3);}
+                    3=>{kgun_ilet("EFI BELLEK TESTI AYRILAMADI",2);}
+                    _=>{}
+                }
                 değişken kip: tam64=uefi_acilis_kipi();
                 smp_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(64);
                 bd_nvme_acilis_izin=kip!=1 ve değil uefi_surucu_kapali(2);

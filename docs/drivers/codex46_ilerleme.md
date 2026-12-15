@@ -184,3 +184,7 @@ Bulgular ve yeniden üretim codex46_bulgular.md dosyasına eklendi. Ek havuzdan 
 ## Ek 1 — Günlükler
 
 Tanı açıkken masaüstü menüsündeki Günlükler penceresi ESP açılış kayıtlarını ve UDP durumunu gösteriyor. İki derleyicide pencere başlığı, açılış sayacı ve kapalı, ağ bekliyor, açık durumları QMP piksellerinden doğrulandı. Günlük dosyası yolunu değiştiren mutasyon açılış satırı karşılaştırmasını geçemedi. Masaüstü yardımı güncellendi.
+
+## Ek 2 — Açılışta bellek denemesi
+
+UEFI menüsündeki 4, firmware'in ayırdığı 256 KiB'yi iki tamamlayıcı desenle yazıp okuyor ve sonucu ESP açılış kaydına geçiriyor. Menü pikselleri, seri sonuç ve FAT üzerindeki kayıt iki derleyicide doğrulandı. Desendeki bir bitin çevrildiği mutasyon UEFI'de hata bildirdi ve başarı kâhini tarafından reddedildi.

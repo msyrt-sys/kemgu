@@ -120,22 +120,37 @@ static int menu_gop(void){
  menu_satir(fb,k->satir,36,68,"1 NORMAL",on);
  menu_satir(fb,k->satir,36,96,"2 GUVENLI KIP",on);
  menu_satir(fb,k->satir,36,124,"3 AYRINTILI GUNLUK",on);
+ menu_satir(fb,k->satir,36,152,"4 BELLEK TESTI",on);
  return 1;
 }
 
 /* EFI zamanlayıcısı 100 ns birimindedir. Hatalı tuş süreyi baştan başlatmaz. */
-static U64 acilis_menu(void){
+/* Yalnız firmware'in bu deneme için ayırdığı belleği yazar. */
+static U64 bellek_sina(Servis *bs){
+ U64 n=32768;volatile U64 *p=0;void *tampon=0;
+ if(bs->havuz(2,n*sizeof(*p),&tampon))return 3;
+ p=tampon;U64 sonuc=1;
+ for(U64 desen=0;desen<2&&sonuc==1;desen++){
+  U64 maske=desen?0x5555555555555555ULL:0xaaaaaaaaaaaaaaaaULL;
+  for(U64 i=0;i<n;i++)p[i]=maske^i;
+  for(U64 i=0;i<n;i++)if(p[i]!=(maske^i)){sonuc=2;break;}
+ }
+ bs->birak(tampon);
+ return sonuc;
+}
+static U64 acilis_menu(U64 *bellek){
  Servis *bs=s->servis;Girdi *g=s->girdi;void *sure=0;
  if(!g||!g->bekle||bs->olay_yeni(0x80000000U,0,0,0,&sure))return 0;
  if(bs->sayac(sure,2,30000000)){bs->olay_kapat(sure);return 0;}
  void *olaylar[2]={sure,g->bekle};U64 secim=0,no;
- U16 *metin=L"\r\nKEMGU ACILIS MENUSU\r\n1 Normal\r\n2 Guvenli kip\r\n3 Ayrintili gunluk\r\n";
+ U16 *metin=L"\r\nKEMGU ACILIS MENUSU\r\n1 Normal\r\n2 Guvenli kip\r\n3 Ayrintili gunluk\r\n4 Bellek testi\r\n";
  if(menu_gop())seri_yaz(metin);else gorunur(metin);
  while(!bs->olay_bekle(2,olaylar,&no)&&no==1){
   Tus tus;if(g->oku(g,&tus))continue;
   if(tus.karakter=='1'||tus.karakter==13)break;
   if(tus.karakter=='2'){secim=1;break;}
   if(tus.karakter=='3'){secim=2;break;}
+  if(tus.karakter=='4'){*bellek=bellek_sina(bs);break;}
  }
  bs->olay_kapat(sure);
  if(secim==1)gorunur(L"KEMGU EFI KIP GUVENLI\r\n");
@@ -380,7 +395,7 @@ Durum efi_main(void *handle,Sistem *system){
  bs->watchdog(0,0,0,0);
  if((rc=bs->protokol(handle,&yuklu_guid,(void**)&image)))return hata(L"LoadedImage",rc);
  const U8 *hd=acilis_hd(bs,image->aygit);int kurulu=0;
- U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0;const U8 *elf=0;void *elf_tampon=0;
+ U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0,bellek=0;const U8 *elf=0;void *elf_tampon=0;
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -391,7 +406,7 @@ Durum efi_main(void *handle,Sistem *system){
   if((rc=fs->kok(fs,&root)))return hata(L"kok",rc);
   kurulu=kurulu_esp(bs,image->aygit,root,hd);
   acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu,&kara);
-  if(menu)kip=acilis_menu();
+  if(menu)kip=acilis_menu(&bellek);
   if(kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel)){
    elf=elf_tampon;root->kapat(root);
   }else{
@@ -462,7 +477,10 @@ Durum efi_main(void *handle,Sistem *system){
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
- U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;
+ U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;kip_ek[3]=bellek;
+ if(bellek==1)seri_yaz(L"KEMGU EFI BELLEK TESTI TAMAM\r\n");
+ else if(bellek==2)seri_yaz(L"KEMGU EFI BELLEK TESTI HATA\r\n");
+ else if(bellek==3)seri_yaz(L"KEMGU EFI BELLEK TESTI AYRILAMADI\r\n");
  acilis_bolumu(b,hd);
 #ifdef KEMGU_AG_KURULUM
  if(elf==kemgu_ag_elf){
