@@ -2136,6 +2136,7 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
         eğer ks_muzik_kayit!=0 { ks_muzik_adim(); }
         ag_al();
         bh_olaylar();
+        kd_seri_gunluk_adim();
         değişken n: tam64 = 0;
         kzs_baslat();
         değişken cok:mantıksal=smp_cevrimici>1;
@@ -7195,7 +7196,40 @@ işlev kd_seri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,met
     }
     ver kem_mmio_oku64(r);
 }
+küresel değişken bs_gunluk_konum: tam64=0;
+küresel değişken bs_gunluk_ilk: tam64=0;
+küresel değişken bs_gunluk_beklet: mantıksal=yanlış;
+çıplak işlev kd_seri_gunluk_adim() {
+    eğer bs_kayit==0 veya bs_gunluk_beklet veya kgun_adres==0 veya bs_gunluk_ilk==0 { ver; }
+    değişken r: tam64=bs_kayit;
+    eğer kem_mmio_oku64(r)<0 veya kem_mmio_oku64(r)==1 { ver; }
+    eğer bs_gunluk_konum<kgun_taban { bs_gunluk_konum=kgun_taban; }
+    değişken i: tam64=bs_gunluk_konum-kgun_taban;
+    değişken hedef: tam64=kem_mmio_oku64(r+32);
+    değişken n: tam64=0;
+    // Her tur bir DMA aktarımı. Konsol ve ağ çevrimi seri aygıtı beklemez.
+    iken i<kgun_adet ve n<256 {
+        değişken son: tam64=i;
+        iken son<kgun_adet ve kgun_oku(son)!=10 { son=son+1; }
+        eğer son==kgun_adet { i=kgun_adet; }
+        değilse {
+            eğer kgun_taban+i<bs_gunluk_ilk veya kgun_duzey_oku(son)>0 {
+                iken i<=son ve n<256 {
+                    kem_fiz_yaz8(hedef+n,kgun_oku(i)); n=n+1; i=i+1;
+                }
+            } değilse { i=son+1; }
+            bs_gunluk_konum=kgun_taban+i;
+        }
+    }
+    eğer n>0 { bh_toplu_iste(bs_zil,r,n); }
+}
 işlev kd_seri(x: &değişken XhciDurum,bar: tam64,arg: metin) -> sonuç<mantıksal,metin> {
+    güvensiz { bs_gunluk_beklet=doğru; }
+    değişken sonuc: sonuç<mantıksal,metin> = kd_seri_komut(x,bar,arg);
+    güvensiz { bs_gunluk_beklet=yanlış; }
+    ver sonuc;
+}
+işlev kd_seri_komut(x: &değişken XhciDurum,bar: tam64,arg: metin) -> sonuç<mantıksal,metin> {
     değişken i: tam32=kd_bosluk(arg);
     değişken kip: metin=kd_bas(arg,i);
     değişken veri: metin=kd_kalan(arg,i);
@@ -11580,6 +11614,22 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değilse { ekran_cift_yaz("DISK USB"); }
         }
     eşleş bh_hub_dinle(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_seri_sec(x,xb) {
+        hata(e)=>{}
+        tamam(v)=>{
+            kgun_ilet("USB SERI GUNLUK HAZIR",1);
+            güvensiz {
+                bs_gunluk_ilk=kgun_taban+kgun_adet;
+                değişken tur: tam32=0;
+                // İlk günlük, klavye ya da ağ olayına gerek kalmadan aktarılır.
+                iken tur<500 ve bh_kok_bekliyor==0 ve bs_kayit!=0 ve
+                    (bs_gunluk_konum<bs_gunluk_ilk veya kem_mmio_oku64(bs_kayit)==1) ve kem_mmio_oku64(bs_kayit)>=0 {
+                    kd_seri_gunluk_adim(); bh_olaylar(); kem_bekle_us(100);
+                    tur=tur+1;
+                }
+            }
+        }
+    }
     eğer d.veri>=0 ve değil d.oturum {
         değişken baslangic_args: Dizi<metin> = [];
         eşleş kb_betik(d,&değişken p,"/ev/.kabukrc",baslangic_args,yanlış,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
@@ -11622,6 +11672,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
         }
         ag_al();
+        güvensiz { eğer bs_kayit!=0 { bh_olaylar(); kd_seri_gunluk_adim(); } }
         xa_arka_adim(&değişken d.ayna);
         eğer d.uid>=0 ve kb_zaman_yurut(d,&değişken p,x,xb,indeks,&değişken h,&değişken tr) {
             ke_ciz(ke); ke_girdi(ke,satir);

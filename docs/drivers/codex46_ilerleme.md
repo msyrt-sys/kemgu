@@ -105,3 +105,7 @@ Aynı rapor `/ev/donanim.txt` ve işaretli ESP'deki `EFI/KEMGU/DONANIM.TXT` dosy
 ## 8 — UDP günlüğü
 
 `EFI/KEMGU/AYAR.TXT` içindeki `ag_log=IPv4:port` hedefi etkinleştiriyor. Konakta yalnız `127.0.0.1` dinlendi. Yapılandırılmış e1000e, varsayılan kapalı, bozuk port ve kart yok hücreleri iki derleyicide çalıştı. Ağ edinildikten sonra açılış satırları, oturum sırasında da düzey atanmış çekirdek iletileri gönderiliyor. Aktarım çağrısını devreden çıkaran mutasyonda iki alıcı da beklenen başlangıç satırını alamadı.
+
+## 9 — Erken USB seri günlüğü
+
+USB seri bağlandığında açılış halkası sınırlı bir ilk beklemeyle aktarılıyor. Sonraki çevrimler konsol ve ağın çalışmasını sürdürüyor. QEMU FTDI kâhini boot işaretlerini klavye girdisi olmadan, ardından iki yönlü seri ve UTF-8 aktarımını doğruladı. CDC ACM mevcut ortak seri yolunu kullanıyor. Fiziksel FT232 ve CDC aygıtları kullanılmadı. Erken aktarım işaretini kaldıran mutasyonda QEMU FTDI kâhini iki derleyicide de bekleme sınırına ulaştı.
