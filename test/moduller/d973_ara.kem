@@ -1,0 +1,3 @@
+// [D-973] Ara modül: yapıyı kendisi içe aktarır, `sonuç<D973Olay, metin>` döndürür.
+kullan d973_olay::{ D973Olay, d973_yap };
+genel işlev d973_rapor() -> sonuç<D973Olay, metin> { ver tamam(d973_yap()); }

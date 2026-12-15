@@ -5928,9 +5928,10 @@ işlev sarmal_yapi(p: &değişken Ayr, t: tam32, hk: mantıksal) -> metin {
         eğer dizi_al(p.a_cs, t) > 0 { k = dizi_al(p.cocuk, dizi_al(p.a_cb, t)); }
     }
     eğer k < 0 { ver ""; }
-    değişken a: metin = uyg_tip_adi(p, k);
-    eğer (metin_uzunluk(a) > 0) ve yapi_var_mi(p, a) { ver a; }
-    ver "";
+    // [D-973] HAM ad (D-969 dersi): imza modülün KENDİ Ayr'inde kurulurken geçişli yapı henüz yüklü değil →
+    // `fn_rsar` "" kaydediliyordu (`eşleş hid_fare_rapor(b) { tamam(o) => o.dx }` T045/T009 sessizdi).
+    // Yapı olup olmadığı arama anında (`cagri_sarmal_yapi`, `skr_sarmal_yapi`) sorulur.
+    ver uyg_tip_adi(p, k);
 }
 // [D-972] `sonuç<Dizi<K>,..>` / `seçimlik<Dizi<K>>` tip DÜĞÜMÜNDE yükün ELEMAN yapı adı (`sarmal_yapi` aynası).
 // `eşleş f() { tamam(xs) => { için x: xs { x.alan } } }` alan denetimi (T045/T009) self'te düşüyordu (C veriyor).
@@ -5973,10 +5974,11 @@ işlev skr_sarmal_dizi(p: &değişken Ayr, skr: tam32, hk: mantıksal) -> metin 
         }
         ver "";
     }
-    eğer metin_esit(dizi_al(p.a_ad, skr), "TANIMLAYICI") {
-        değişken y2: metin = sarmal_dizi_yapi(p, bag_tn(p, dizi_al(p.a_deg, skr)), hk);
-        eğer (metin_uzunluk(y2) > 0) ve yapi_var_mi(p, y2) { ver y2; }
-    }
+    değişken stn: tam32 = 0 - 1;
+    eğer metin_esit(dizi_al(p.a_ad, skr), "TANIMLAYICI") { stn = bag_tn(p, dizi_al(p.a_deg, skr)); }
+    eğer metin_esit(dizi_al(p.a_ad, skr), "ERISIM") { stn = ifade_tip_dugumu(p, skr); }   // [D-973]
+    değişken y2: metin = sarmal_dizi_yapi(p, stn, hk);
+    eğer (metin_uzunluk(y2) > 0) ve yapi_var_mi(p, y2) { ver y2; }
     ver "";
 }
 // "K|E" kaydından bir parça.
@@ -6000,7 +6002,10 @@ işlev cagri_sarmal_yapi(p: &değişken Ayr, c: tam32, hk: mantıksal) -> metin 
     eğer metin_esit(dizi_al(p.a_ad, h), "YOL") { ad = yol_noktali(p, h); }
     eğer metin_uzunluk(ad) == 0 { ver ""; }
     değişken i: tam32 = fn_idx(p, ad);
-    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rsar)) { ver sar_parca(dizi_al(p.fn_rsar, i), hk); }
+    eğer (i >= 0) ve (i < dizi_boyut(p.fn_rsar)) {
+        değişken y: metin = sar_parca(dizi_al(p.fn_rsar, i), hk);
+        eğer (metin_uzunluk(y) > 0) ve yapi_var_mi(p, y) { ver y; }   // [D-973] arama anında
+    }
     ver "";
 }
 // [D-924] Tip düğümü `Dizi<K>` (ya da `&Dizi<K>`) ve K bir YAPI ise adı.
@@ -6071,9 +6076,12 @@ işlev bag_dizi_yapi_cagri(p: &değişken Ayr, ad: metin) -> metin {
 işlev skr_sarmal_yapi(p: &değişken Ayr, skr: tam32, hk: mantıksal) -> metin {
     eğer skr < 0 { ver ""; }
     eğer metin_esit(dizi_al(p.a_ad, skr), "CAGRI") { ver cagri_sarmal_yapi(p, skr, hk); }
-    eğer metin_esit(dizi_al(p.a_ad, skr), "TANIMLAYICI") {
-        ver sarmal_yapi(p, bag_tn(p, dizi_al(p.a_deg, skr)), hk);
-    }
+    değişken stn: tam32 = 0 - 1;
+    eğer metin_esit(dizi_al(p.a_ad, skr), "TANIMLAYICI") { stn = bag_tn(p, dizi_al(p.a_deg, skr)); }
+    // [D-973] alan erişimi skrutini (`eşleş m.duvar_resmi { değer(r) => r.yuk }`): alanın bildirilen tip düğümü.
+    eğer metin_esit(dizi_al(p.a_ad, skr), "ERISIM") { stn = ifade_tip_dugumu(p, skr); }
+    değişken y: metin = sarmal_yapi(p, stn, hk);
+    eğer (metin_uzunluk(y) > 0) ve yapi_var_mi(p, y) { ver y; }
     ver "";
 }
 // [D-889] Çağrı ifadesinin dönüş YAPI adı: hedef düz ad ya da nitelikli yol (`m::f`).

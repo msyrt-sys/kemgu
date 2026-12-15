@@ -1,0 +1,6 @@
+// [D-973] `eşleş d973_rapor() { tamam(o) => o.gizli }`: yük yapısı ara modülün içe aktardığı (geçişli) yapı.
+// `fn_rsar` imza kurulurken yapı henüz yüklü değildi → "" kaydediliyor, T045 SESSİZDİ (C veriyor). POZİTİF: `o.dx`.
+kullan d973_ara::{ d973_rapor };
+işlev main() -> tam32 {
+    eşleş d973_rapor() { hata(e) => { ver 1; } tamam(o) => { ver o.dx + o.gizli; } }
+}
