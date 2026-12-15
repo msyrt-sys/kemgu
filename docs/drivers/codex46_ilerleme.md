@@ -172,3 +172,11 @@ DALGA46 MEDYAN QEMU 3572.286 → 3972.408 ms, EFI devir 447.608 → 590.051 ms, 
 İşaretli diske 750 ms gecikme ekleyen mutasyon iki derleyicide de reddedildi.
 Ham kayıtlar `build/dalga46/e16-ilk.log`, `build/dalga46/e16-tekrar-*.log`,
 `build/dalga46/bolum-16.log` ve `build/dalga46/e16mut-son.3hd3O5/` altında. Derleme belleği tavanları korundu.
+
+## 17 — Teslim öncesi tam takımlar
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerinde 20 dk 53 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/teslim1.*` altında.
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`, `2e952960` üzerinde 20 dk 52 sn sürdü. Üst komut çıkışı 0. Zaman raporu 263 kapı saydı. Ölçülen kapıların tamamı geçti. Ham kayıtlar `build/dalga46/teslim2.*` altında.
+
+Bulgular ve yeniden üretim codex46_bulgular.md dosyasına eklendi. Ek havuzdan sonra tam takım doğrulaması tekrarlanacak.
