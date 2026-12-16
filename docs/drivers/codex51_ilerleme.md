@@ -121,3 +121,17 @@ TCG gerekli C1 alt durumu bildirmedi. HLT QMP'de görüldü ve MWAIT sayacı
 sıfır kaldı. İki derleyicinin MWAIT komut sırası üretilen ELF'te
 doğrulandı. Alt frekansı üst frekansla değiştiren mutasyon reddedildi.
 Lint geçti. Ham kayıtlar `build/dalga51/07-*.log`.
+
+## 8. x86 SMP, iş dağıtımı ve eşzamanlı yük
+
+Mevcut INIT–SIPI, bilet kilidi, çekirdek başına kuyruk ve iş çalma yolu
+kullanıldı. İki derleyicide MADT ve QMP aynı dört APIC kimliğini gösterdi.
+Üç AP çevrimiçi oldu. Dört ayrı PID ve CR3 tek donmuş QMP örneğinde dört
+CPL3 çekirdeğine dağıldı. Süreçler çıkınca tüm çalışabilir kuyruklar boştu.
+Çekirdek başına alınan işler C'de 135–150, self-host'ta 131–155 oldu.
+İş çalma kapatılınca iki mutasyonda yalnız BSP'de bir çocuk görüldü.
+
+Dört vCPU'da iki derleyiciyle bilet kilidinde 4 milyon geçiş, çekirdek başına
+10.000 çerçeve verme/iade, 32 NVMe/MSI-X okuması, 32 klavye kesmesi,
+21 ICMP yanıtı ve dosya gezgini sınandı. İşler bitince bellek eşlemi ve
+FAT bütünlüğü doğrulandı. Ham kayıtlar `build/dalga51/08-*.log`.
