@@ -58,3 +58,9 @@ yedek kapısı ve lint de geçti. Ham kayıtlar `build/dalga52/05-*`.
 Geniş `test-drivers` hedefi, kapsam dışında bırakılan Dalga 44–46
 bağımlılıkları fark edilince durduruldu. Yedek, düzenleyici ve araç
 kapıları ayrı olarak çalıştırıldı.
+
+## Ara tam takım 5
+
+İlk koşuda `calistir_kapi_yuzey`, kullanıcı ELF hattına eklenen
+self-host kaynak bağımlılıklarının yüzey haritasına yansımadığını
+bildirdi. Harita kendi üreteciyle yenilendi ve ilgili kapı geçti.
