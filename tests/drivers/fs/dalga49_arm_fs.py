@@ -249,9 +249,10 @@ def kos(w, ad, kaynak, adet, isci, deneme):
 
     with (w / 'kesintiler.csv').open('w', encoding='utf-8', newline='') as f, \
             ThreadPoolExecutor(max_workers=isci) as havuz:
-        csv.writer(f).writerow(('fs', 'nokta', 'evre', 'adim', 'adres', 'dosya', 'kurtarma'))
+        kayit = csv.writer(f, lineterminator='\n')
+        kayit.writerow(('fs', 'nokta', 'evre', 'adim', 'adres', 'dosya', 'kurtarma'))
         for s in havuz.map(olc, secim):
-            csv.writer(f).writerow(s)
+            kayit.writerow(s)
             f.flush()
     print(f'ARM {ad}: {len(secim)} kesinti, 3 yetim küme onarıldı, çapraz zincire yazılmadı', flush=True)
 
