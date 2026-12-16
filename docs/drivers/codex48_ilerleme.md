@@ -257,3 +257,34 @@ Seçim ve yerleşik yardım gerileme kapıları da yeşil. Ham kayıtlar
 `build/dalga48/11-*.log` altında.
 
 [Düzenleyicide Türkçe eşleşme ve satır numaraları](dalga48_ekranlar/11_duzenle_arama.png)
+
+## 12. Büyük metin dosyaları
+
+Düzenleyici 2 MiB'a kadar metin açıyor. Satır başlangıçları
+bayt konumuna göre dizinleniyor. Düzenlemede değişen aralık
+dizine uygulanıyor ve pencere görünümü doğrudan doğru satırdan
+başlıyor. Büyük dosya kaydı VFS yazma akışında tamamlanıyor.
+
+`dalga48-duzenle-buyuk` her derleyicide 16.384 satırlık 1 MiB
+metni açtı, Page Down ile kaydırdı, son satıra gitti ve son
+satırda değişiklik kaydetti. Konakta FAT okunarak bütün belge
+karşılaştırıldı. 2 MiB + 1 baytlık dosya reddedildi ve imajdaki
+baytları değişmedi. Akışın yayımlama adımını çıkaran mutasyon,
+iki derleyicide de FAT içerik denetiminde kırmızı verdi.
+
+| Derleyici | 1 MiB açma | Sayfa kaydırma | Son satıra gitme | Kaydetme |
+| --- | ---: | ---: | ---: | ---: |
+| `kemgu` | 194,6 ms | 34,3 ms | 192,6 ms | 227,0 ms |
+| `codegen` | 182,9 ms | 33,1 ms | 196,5 ms | 247,7 ms |
+
+Spark'ta aynı CPU kümesinde 14 tane PgUp/PgDn klavye karesi
+ölçüldü. Önceki sürüm 1 MiB belgeyi reddettiği için kareler
+64 KiB ortak girdide karşılaştırıldı. `kemgu` medyanı 17,45
+milyondan 7,36 milyon konuk TSC birimine (%57,8 azalma),
+`codegen` medyanı 17,97 milyondan 7,59 milyona (%57,7 azalma)
+indi. Yeni sürümde 1 MiB medyanları 7,32 ve 7,58 milyon.
+Süreler QMP girişinden beklenen piksellere kadar konak saatinde,
+kareler ise klavye olayının işlenmesinden sunumun bitişine kadar
+konuk TSC'sinde ölçüldü. Kayıtlar `build/dalga48/12-*.log` altında.
+
+[1 MiB belgenin son satırı](dalga48_ekranlar/12_buyuk_belge.png)

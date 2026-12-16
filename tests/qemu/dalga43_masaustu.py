@@ -2028,12 +2028,15 @@ def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def main():
+    from dalga48_duzenle import buyuk_kos, profil_kaynagi
+
     senaryolar = {
         'esp-kopya': esp_kopya_kos, 'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
         'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
         'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
         'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
         'duzenle-d48': duzenle_kos,
+        'duzenle-buyuk-d48': buyuk_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
@@ -2056,7 +2059,13 @@ def main():
     if a.senaryo == 'olcekli-profil':
         from dalga43_profil import olcum_kaynagi
         kaynak = olcum_kaynagi(kaynak, w)
-    derle(a.derleyici, kaynak, elf)
+    temel = os.environ.get('DALGA48_DUZENLE_TEMEL_ELFLER') if a.senaryo == 'duzenle-buyuk-d48' else None
+    if temel:
+        elf.write_bytes((Path(temel) / (Path(a.derleyici).name + '.elf')).read_bytes())
+    else:
+        if a.senaryo == 'duzenle-buyuk-d48':
+            kaynak = profil_kaynagi(kaynak, w)
+        derle(a.derleyici, kaynak, elf)
     if a.senaryo == 'notlar-markdown':
         notlar = Path(os.environ.get('DALGA45_NOTLAR_KAYNAK', 'test/kullanici/notlar.kem'))
         derle(a.derleyici, notlar, w/'notlar.elf')

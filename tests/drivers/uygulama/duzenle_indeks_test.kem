@@ -1,0 +1,44 @@
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_indeksle, du_satir_bas, du_satir, du_bas, du_son };
+kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_geri_al };
+
+işlev denetle(t: &değişken DuTampon,beklenen: Dizi<tam32>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(beklenen);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken bas: tam32=dizi_al(beklenen,i);
+        değişken son: tam32=t.boy;
+        eğer i+1<n { son=dizi_al(beklenen,i+1)-1; }
+        eğer du_satir_bas(t,i)!=bas { ver yanlış; }
+        değişken p: tam32=bas;
+        iken p<=son {
+            eğer du_satir(t,p)!=i veya du_bas(t,p)!=bas veya du_son(t,p)!=son { ver yanlış; }
+            p=p+1;
+        }
+        i=i+1;
+    }
+    ver du_satir_bas(t,n)== -1;
+}
+
+işlev main() -> tam32 {
+    değişken t: DuTampon=du_bos();
+    değişken g: DuGecmis=du_gecmis();
+    değişken ilk: Dizi<dtam8> = [97,10,98,105,10,10,122];
+    değişken orta: Dizi<dtam8> = [120,10,121,10];
+    değişken lf: Dizi<dtam8> = [10,10];
+    değişken bos: Dizi<dtam8> = [];
+    değişken once: Dizi<tam32> = [0,2,5,6];
+    değişken sonra: Dizi<tam32> = [0,3,5,6];
+    değişken buyuk: Dizi<tam32> = [0,1,2,5,7,8];
+    değişken bir: Dizi<tam32> = [0];
+    değişken son: Dizi<tam32> = [0,2,3];
+    eğer değil du_duzelt(&değişken t,&değişken g,0,0,ilk) { ver 1; }
+    du_indeksle(&değişken t);
+    eğer değil denetle(&değişken t,once) { ver 2; }
+    eğer değil du_duzelt(&değişken t,&değişken g,1,5,orta) veya değil denetle(&değişken t,sonra) { ver 3; }
+    eğer değil du_duzelt(&değişken t,&değişken g,0,0,lf) veya değil denetle(&değişken t,buyuk) { ver 4; }
+    eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya değil denetle(&değişken t,sonra) { ver 5; }
+    eğer değil du_geri_al(&değişken t,&değişken g,doğru) veya değil denetle(&değişken t,buyuk) { ver 6; }
+    eğer değil du_duzelt(&değişken t,&değişken g,0,8,bos) veya değil denetle(&değişken t,bir) { ver 7; }
+    eğer değil du_duzelt(&değişken t,&değişken g,1,1,lf) veya değil denetle(&değişken t,son) { ver 8; }
+    ver 0;
+}

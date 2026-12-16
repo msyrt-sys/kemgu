@@ -2275,7 +2275,7 @@ Dosyalar'dan açılan her düzenleyici penceresi ayrı belge ve imleç tutar.
 Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
 İsimsiz bir belgeyi kaydederken hedef yolunu girin. Home, End ve oklar
 imleci hareket ettirir, Page Up ve Page Down satırlar arasında gezinir.
-Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
+Düzenleyicide açılan metin belgesi en çok 2 MiB olabilir.
 
 Ctrl+F terimi arar ve eşleşeni seçer. Terimi yeniden girerek sıradaki
 eşleşmeye geçebilirsiniz. Arama varsayılan olarak `I` ile `ı`, `İ`
