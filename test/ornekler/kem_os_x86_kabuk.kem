@@ -5813,7 +5813,10 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             değişken ar: AgArayuz = ag_durumu(doğru);
             ekran_cift_yaz(kd_tamsayi(kd_tamsayi("lo 127.0.0.1/8 rx tx",ar.rx),ar.tx)); ver tamam(doğru);
         }
-        eğer ag_bar==0 { ver hata("ag arayuzu yok"); }
+        eğer ag_bar==0 {
+            eğer bm_esit(arg,"durum") { ekran_cift_yaz("AG DURUM baglantisiz"); ver tamam(doğru); }
+            ver hata("ag arayuzu yok");
+        }
         ag_al();
         eğer bm_esit(arg,"adres") { ver ag_adres(); }
         eğer bm_esit(arg,"dns temizle") {
@@ -5873,11 +5876,16 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
             *p=v; ag_dhcp_adim(); ekran_cift_yaz("DHCP OK"); ver tamam(doğru);
         }
         eğer bm_esit(arg,"durum") {
+            eğer ag_l5==0 veya ag_l3_alan==0 { ver hata("ag durumu hazir degil"); }
             değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
             değişken m: metin = kd_tamsayi("DHCP",(*p).durum olarak tam64);
             m=metin_birlestir(metin_birlestir(m," ip "),ag_ip_metin((*l).ip));
             m=metin_birlestir(metin_birlestir(m," dns "),ag_ip_metin((*p).dns));
-            ekran_cift_yaz(metin_birlestir(metin_birlestir(m," ntp "),ag_ip_metin((*p).ntp))); ver tamam(doğru);
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(m," ntp "),ag_ip_metin((*p).ntp)));
+            eğer ag_link()==0 { ekran_cift_yaz("AG DURUM baglantisiz"); }
+            değilse eğer (*l).ip==0 { ekran_cift_yaz("AG DURUM ip-yok"); }
+            değilse { ekran_cift_yaz("AG DURUM bagli"); }
+            ver tamam(doğru);
         }
         eğer bm_esit(arg,"phy") {
             eşleş ag_phy_satir() { hata(e)=>{ver hata(e);} tamam(s)=>{ekran_cift_yaz(s);ver tamam(doğru);} }

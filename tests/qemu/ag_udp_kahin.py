@@ -114,7 +114,7 @@ def kos(w,slirp,zaman=False):
                     print('AG18 DNS ve NTP zaman asimi, DHCP kira bitisi ve yeni ACK',flush=True)
                     c.expected=c.output()
                 else:
-                    c.run('ag durum',b'DHCP 3 ip 192.0.2.2 dns 192.0.2.10 ntp 192.0.2.1\n')
+                    c.run('ag durum',b'DHCP 3 ip 192.0.2.2 dns 192.0.2.10 ntp 192.0.2.1\nAG DURUM bagli\n')
                     c.run('cozumle ornek.test',b'198.51.100.17\n')
                     assert dns==[DNS1,ES_IP],dns
                     c.run('cozumle ornek.test',b'198.51.100.17\n')

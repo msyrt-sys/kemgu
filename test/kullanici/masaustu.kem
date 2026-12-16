@@ -225,7 +225,7 @@ yapı MasaIcerik {
     gecis: PencereGecis; gecis_acik: mantıksal;
     kesit: PencereAlan; kesit_ciz: mantıksal;
 }
-yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64;}
+yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64; ag_ip: mantıksal;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
     taban: tam64;
@@ -1706,13 +1706,14 @@ işlev masa_yuzde(toplam: tam64,bos: tam64) -> tam64 {
     ver (toplam-bos)*100/toplam;
 }
 işlev masa_olcum(is: tam64) -> MasaOlcum {
-    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0};
+    değişken ag_ip: mantıksal=sis_ag_bilgi(is+96,96)==96 ve sis_alan(is+96,1)!=0;
+    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0,ag_ip:ag_ip};
     // Eski çekirdek çağrının ilk 48 baytını doldurur.
     term_sayi_koy(is,6,0);term_sayi_koy(is,7,0);term_sayi_koy(is,8,0);
     eğer sis_sistem_olcum(is,72)!=0 { ver bos; }
     değişken toplam: tam64=sis_alan(is,6);
     ver MasaOlcum {kurulu:toplam>0,disk:masa_yuzde(toplam,sis_alan(is,7)),bellek:masa_yuzde(sis_alan(is,3),sis_alan(is,4)),
-        saat_dakika:sis_alan(is,8)};
+        saat_dakika:sis_alan(is,8),ag_ip:ag_ip};
 }
 işlev masa_ses_yaz(a: MasaErisim,is: tam64) {
     eğer değil a.kurulu { ver; }
@@ -1748,13 +1749,15 @@ işlev masa_olcum_yazi(baslik: metin,n: tam64,is: tam64) -> metin {
     sis_bayt_koy(bas,37); sis_bayt_koy(bas+1,0);
     ver sis_dize(is);
 }
-işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64,ofset: tam32) {
+işlev masa_durum_satiri(taban: tam64,y: tam32,durum: tam64,ofset: tam32,ag_ip: mantıksal) {
     eğer (durum&1)!=0 {
+        değişken renk: tam32=0xf2b45d;
+        eğer ag_ip { renk=0x68ce96; }
         değişken i: tam32=0;
         iken i<3 {
             eğer y>=14-4*i ve y<18 {
                 değişken x: tam32=ofset+509+4*i;
-                masa_piksel(taban,x,0x68ce96); masa_piksel(taban,x+1,0x68ce96); masa_piksel(taban,x+2,0x68ce96);
+                masa_piksel(taban,x,renk); masa_piksel(taban,x+1,renk); masa_piksel(taban,x+2,renk);
             }
             i=i+1;
         }
@@ -1838,7 +1841,7 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
             eğer (durum&128)!=0 { masa_satir_doldur(taban,ofset+464,ofset+468,0xf2b45d); }
         }
         masa_sanal_satiri(m,taban,y);
-        masa_durum_satiri(taban,y-m.yuk,durum,ofset);
+        masa_durum_satiri(taban,y-m.yuk,durum,ofset,olcum.ag_ip);
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
         masa_pil_satiri(taban,y-m.yuk,durum,ofset);
         eğer masa_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
@@ -6363,7 +6366,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 }
             }
-            eğer tema_degisti veya durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya olcum.bellek!=yeni_olcum.bellek {
+            eğer tema_degisti veya durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya
+                olcum.bellek!=yeni_olcum.bellek veya olcum.ag_ip!=yeni_olcum.ag_ip {
                 durum=yeni_durum; saat=yeni;
                 olcum=yeni_olcum;
                 eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }

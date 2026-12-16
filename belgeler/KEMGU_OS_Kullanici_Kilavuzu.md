@@ -667,6 +667,10 @@ izle durdur
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
 
+x86_64'te `ag durum` DHCP satırının altında Ethernet durumunu yazar.
+Görev çubuğundaki ağ simgesi aynı üç durumu gösterir. Yeşil, bağlantı
+ve IP adresi; sarı, bağlantı var ama IP adresi yok; kırmızı, bağlantı yok.
+
 x86_64'te sabit IPv4 profilinde ilk DNS adresinden sonra isteğe bağlı
 ikinci adresi yazabilirsiniz. Kabukta `ayarlar yaz` komutunun `dns2`
 anahtarı aynı alanı ayarlar. İlk sunucu geçerli bir yanıt vermezse

@@ -2354,6 +2354,53 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA50 Ağ ayarları: DHCP, yanlış maske, ESP kalıcılığı ve statik ping doğrulandı', flush=True)
 
 
+def ag_durum_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': (*AG[:-1], 'e1000,id=nic,netdev=ag')}
+
+    def simge(c, durum):
+        arka = bytes.fromhex('223249')
+        renk = bytes.fromhex({'bagli': '68ce96', 'baglantisiz': 'c58483', 'ip-yok': 'f2b45d'}[durum])
+
+        def gozle():
+            gen, yuk, rgb = screendump(c.q.f, w / 'ag-cubuk.ppm', c.q.response)
+            ofset = gen - 640
+            for y in range(6, 19):
+                if durum == 'baglantisiz':
+                    kolonlar = {511 + y - 8, 519 - (y - 8)} if 8 <= y < 17 else set()
+                else:
+                    kolonlar = {509 + 4 * i + j for i in range(3) for j in range(3) if 14 - 4 * i <= y < 18}
+                for x in range(509, 520):
+                    p = ((yuk - 24 + y) * gen + ofset + x) * 3
+                    if bytes(rgb[p:p+3]) != (renk if x in kolonlar else arka):
+                        return False
+            return True
+
+        bekle(f'Görev çubuğu {durum}', gozle, sure=12, surec=c.p)
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        bekle('DHCP kirası', lambda: c.mem(c.sayi('ag_l5'),4), lambda b: int.from_bytes(b,'little')==3,
+              sure=15, surec=p)
+        assert b'AG DURUM bagli\n' in komut(c, 'ag durum')
+        konum = baslat(c)
+        simge(c, 'bagli')
+        q.call('set_link', {'name': 'nic', 'up': False})
+        simge(c, 'baglantisiz')
+        kapat(c, konum)
+        assert b'AG DURUM baglantisiz\n' in komut(c, 'ag durum')
+        q.call('set_link', {'name': 'nic', 'up': True})
+        komut(c, 'ag dhcp kapat')
+        assert b'AG DURUM ip-yok\n' in komut(c, 'ag durum')
+        konum = baslat(c)
+        simge(c, 'ip-yok')
+        screendump(q.f, ornek, q.response)
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA50 Ağ durumu: görev çubuğu ve kabuk üç durumu doğruladı', flush=True)
+
+
 def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
     from hashlib import sha256
 
@@ -2520,6 +2567,7 @@ def main():
         'bildirim-paneli-d48': bildirim_paneli_kos,
         'ayar-efi-d49': ayar_efi_kos,
         'ag-ayar-d50': ag_ayar_kos,
+        'ag-durum-d50': ag_durum_kos,
         'yerel-giris-d49': yerel_giris_kos,
         'cop-yas-d49': cop_yas_kos,
         'zip-yaz-d49': zip_yaz_kos,

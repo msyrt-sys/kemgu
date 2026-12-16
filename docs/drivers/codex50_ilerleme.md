@@ -115,3 +115,11 @@ doğruladı. Paket kayıtları 38'er çerçeve ve yaklaşık 2,47 sn gösterdi.
 Ayarlar QMP kâhini ikinci adresi ve ESP'den geri yüklenmesini iki
 derleyicide doğruladı. Birincil sunucuya sürekli dönen seçici mutasyonu
 iki derleyicide DNS birim kapısından 17 ile çıktı.
+
+## 8. Görev çubuğunda ağ durumu
+
+Ethernet simgesi ve `ag durum` bağlantı yok, IP yok ve bağlı durumlarını
+ayırt ediyor. İki derleyicide QMP ile bağlantı değiştirildi, DHCP kirası
+kaldırıldı ve yenilendi, terminal çıktısı ve simge pikselleri karşılaştırıldı.
+Simgeyi sürekli yeşil bırakan mutasyon iki derleyicide IP yok aşamasında
+piksel kâhinini kırdı.
