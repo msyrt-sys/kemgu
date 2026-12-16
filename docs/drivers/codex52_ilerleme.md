@@ -138,3 +138,14 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   sonra betik işareti kayboldu. ABI, kılavuz lint ve derleme ölçümü geçti.
   Öz derleyici tepe RSS değeri 278.464 KiB. Ham kayıtlar
   `build/dalga52/08-*`.
+
+## 9. Betik izi ve fiziksel hata satırı
+
+- Mevcut `calistir -x` yürütülen komutları kaynak satırlarıyla yazar.
+  İç içe iki betikte iz dış dosyanın 5. satırında iç betiğe geçti.
+  Hata tanısı iç dosyanın 4. satırını gösterdi. Satır içi komutlar,
+  CRLF ve ilk hatada durma senaryoları da geçti.
+- Burada belge gövdesi çalıştırılan komut gibi izlenmedi. Sonraki
+  komutlar fiziksel 4. ve 5. satırları korudu. Kapı iki derleyicide
+  yeşil, iz satırı bir artırılan mutasyon iki derleyicide kırmızıydı.
+  Ham kayıtlar `build/dalga52/09-*`.

@@ -2752,3 +2752,13 @@ _dalga52-baslangic: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_baslangic.py build/$$d || exit $$?; \
 	done
+
+.PHONY: dalga52-betik-iz _dalga52-betik-iz
+test-drivers: dalga52-betik-iz
+dalga52-betik-iz:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-betik-iz
+
+_dalga52-betik-iz: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/qemu/dalga31_betik_kahin.py --derleyici build/$$d || exit $$?; \
+	done
