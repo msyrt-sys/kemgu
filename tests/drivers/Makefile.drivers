@@ -2641,3 +2641,11 @@ dalga51-bos:
 
 _dalga51-bos: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh bos
+
+.PHONY: dalga51-tik _dalga51-tik
+test-drivers: dalga51-tik
+dalga51-tik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-tik: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh tik

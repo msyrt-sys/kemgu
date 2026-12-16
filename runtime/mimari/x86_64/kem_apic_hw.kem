@@ -389,6 +389,14 @@ movq (%rsp), %rsp"#
     kem_mmio_yaz32(a+896,smp_lapic_periyodu);
 }
 
+// Kullanıcı dilimi, boşta kurulmuş tek atımlık süreyi devralmaz.
+çıplak işlev smp_ap_saat_dilim() {
+    eğer (kem_mmio_oku32(kap_lapic+800)&131072)==0 {
+        kem_mmio_yaz32(kap_lapic+800,131121);
+        kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu);
+    }
+}
+
 küresel değişken smp_deney_alani: tam64=0;
 çıplak işlev smp_olcum_boyu(n:tam32) -> tam32 {
     değişken boy:tam32=0;
@@ -425,6 +433,35 @@ movq (%rsp), %rsp"# girdi("r",no) bozulan("~{rax}") bozulan("~{rcx}") bozulan("~
 // Kayıt yayımlanmadan BSP bu parametreleri başka AP için kullanamaz.
 // Yalnız ilgili AP kendi kaydını yazar. Tablolar kurulduktan sonra IRQ açılır.
 küresel değişken smp_zaman_kanca:tam64=0;
+küresel değişken smp_is_nesli:tam64=0;
+
+çıplak işlev smp_is_nesli_oku() -> tam64 {
+    güvensiz {
+        değişken p:*tam64=(&smp_is_nesli) olarak *tam64;
+        ver ipi_oku(p olarak tam64);
+    }
+}
+
+// Çalışabilir işin yayımı iş kuyruğu kilidi altındadır. Uyandırma IPI'si
+// bekleme sınırından önce ulaşmışsa bile AP, değişen nesli görüp işi sınar.
+çıplak işlev smp_ap_bekle(nesil:tam64) {
+    kg_irq_kapat();
+    eğer nesil!=smp_is_nesli_oku() { kz_irq_ac(); ver; }
+    eğer smp_zaman_kanca!=0 ve smp_lapic_periyodu<=1073741823 {
+        değişken lvt:tam64=kem_mmio_oku32(kap_lapic+800);
+        eğer (lvt&131072)!=0 veya kem_mmio_oku32(kap_lapic+912)==0 {
+            // Kutu veya zamanlayıcı IPI'si kaybolursa 40 ms içinde yeniden bak.
+            // BSP'nin 10 ms zaman tabanı ve tüm aygıt süreleri kendi yolunda kalır.
+            kem_mmio_yaz32(kap_lapic+800,49);
+            kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu*4);
+        }
+    }
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq $$1,%gs:200
+sti
+hlt
+movq $$0,%gs:200"# bozulan("~{memory}") } }
+}
+
 çıplak işlev smp_ap_is_dene(no:tam32) -> tam64 {
     değişken v:tam64=0;
     güvensiz {
@@ -466,11 +503,8 @@ movq (%rsp),%rsp
         smp_acilis_dene(no);
     }
     iken doğru {
-        eğer smp_ap_is_dene(no)==0 { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"cli
-movq $$1,%gs:200
-sti
-hlt
-movq $$0,%gs:200"# bozulan("~{memory}") } } }
+        değişken nesil:tam64=smp_is_nesli_oku();
+        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(nesil); }
     }
 }
 
@@ -579,6 +613,18 @@ cli"# çıktı("=r",&f) bozulan("~{memory}") } }
     ver f;
 }
 çıplak işlev ipi_kesme_geri(f:tam64) { eğer (f&512)!=0 { kz_irq_ac(); } }
+çıplak işlev smp_is_bildir(hedef:tam64) {
+    eğer hedef==0 { ver; }
+    değişken f:tam64=ipi_kesme_sakla();
+    eğer smp_icr_bekle() {
+        değişken komut:tam64=81;
+        eğer hedef<0 { komut=786513; } // Kendisi dışındaki bütün işlemciler.
+        değilse { kem_mmio_yaz32(kap_lapic+784,(smp_apic_kimligi(hedef olarak tam32) olarak tam64)<<24); }
+        kem_mmio_yaz32(kap_lapic+768,komut);
+    }
+    ipi_kesme_geri(f);
+}
+
 çıplak işlev ipi_iste_alan(hedef:tam32,tur:tam32,islem:tam32,veri:tam64,kok:tam64) -> tam64 {
     değişken p:tam64=ipi_kutusu(hedef);
     eğer p==0 veya tur<80 veya tur>83 { ver -1; }

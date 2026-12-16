@@ -91,3 +91,18 @@ Spark (`spark-3be1`) üzerinde `make -k -j10 --output-sync=target test_tumu_olcu
 çıkış 0 verdi. 265 kapı, 22 dk 49 sn. Başlangıçta ve sonda geçici
 dizin sayısı sıfırdı. Süre raporunda `calistir_cekirdek_onbellek`
 166,595 sn ile 138 sn bütçesini aştı. Ham kayıtlar `build/dalga51/tam-05/`.
+
+## 6. Boşta AP zamanlayıcısı
+
+Dört vCPU'da QMP'nin fiziksel bellek okuması, üretim masaüstünde AP
+kesme hızının C ve self-host için sırasıyla 100,00 ve 99,94 Hz'den
+24,89 ve 24,80 Hz'ye düştüğünü gösterdi. BSP 99,78–100,07 Hz aralığında
+kaldı. AP boşta 40 ms tek atımlık zamanlayıcı kuruyor, kullanıcı dilimine
+dönünce 10 ms periyodik kipi açıyor. Kuyruğa iş geldiğinde IPI ve kuyruk
+nesli, zaman aşımını beklemeden AP'nin yeniden sınamasını sağlıyor.
+
+`dalga51-tik` ölçümü iki derleyicide geçti. Dört katlık süreyi kaldıran
+mutasyon AP hızını 98 Hz üstüne çıkardı ve iki derleyicide reddedildi.
+Dört vCPU'da RTC, HPET/PIT zaman ve uyku kapıları, HDA için örnek örnek PCM
+karşılaştırması ve PS/2 ile iki HTTP kapanışı geçti. Mevcut SMP tik ve
+paralel asal kapıları ile lint geçti. Ham kayıtlar `build/dalga51/06-*.log`.

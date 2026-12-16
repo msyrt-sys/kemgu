@@ -675,22 +675,26 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     ipi_yaz(ku,ipi_oku(ku)|(1<<y));
     ipi_yaz(kzs_is(y),1);
     ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)+1);
+    smp_is_nesli=smp_is_nesli+1;
 }
 çıplak işlev kzs_hazirla(y: tam64) {
     değişken r: tam64=kxs_baglam(y);
     değişken m: tam64=kzs_is(y);
     değişken f: tam64=kilit_al_kesmesiz(kzs_kilit());
+    değişken bildir:tam64=0;
     eğer ipi_oku(m)==0 ve kxm_o64(r+KXS_DURUM_OFS)==KXS_HAZIR {
         değişken pid: tam64=kxm_o64(r+KXS_PID_OFS);
         eğer pid!=ipi_oku(m+KZS_PID) {
             memset(m olarak *tam8,0,64); ipi_yaz(m+KZS_PID,pid);
         }
         değişken no:tam64=ipi_oku(m+KZS_SON_CPU);
-        eğer ipi_oku(m+KZS_YAKINLIK)>0 { no=ipi_oku(m+KZS_YAKINLIK)-1; }
+        bildir=-1;
+        eğer ipi_oku(m+KZS_YAKINLIK)>0 { no=ipi_oku(m+KZS_YAKINLIK)-1; bildir=no; }
         kxm_y64(r+KXS_DURUM_OFS,KXS_KOSUYOR);
         kzs_koy(y,no);
     }
     kilit_birak_kesmesiz(kzs_kilit(),f);
+    smp_is_bildir(bildir);
 }
 çıplak işlev kzs_sec(no:tam64) -> tam64 {
     değişken n:tam64=smp_cevrimici olarak tam64;
@@ -731,6 +735,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken y:tam64=kzs_sec(no);
     kilit_birak_kesmesiz(kzs_kilit(),f);
     eğer y<0 { ver 0; }
+    eğer no>0 { smp_ap_saat_dilim(); }
     değişken r:tam64=kxs_baglam(y);
     değişken cpu:tam64=kzs_cpu(no);
     eğer cekirdek_no()!=no veya ipi_oku(cpu)!=no { kdl_panik("SMP goc cekirdek kimligi"); ver 0; }

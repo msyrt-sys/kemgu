@@ -12,6 +12,7 @@ from bekle import gozle
 from dalga12_kahin import boot
 from dalga41_kur_qemu import acilis_konsolu
 from dalga42_masaustu_kahin import tus_bekle, uygulama_hucre
+from smp_kahin import sayac, semboller
 from surec_imaj import imajlar
 
 
@@ -23,7 +24,7 @@ def cpu_saniye(pid, tid=None):
     return (int(alanlar[11]) + int(alanlar[12])) / os.sysconf("SC_CLK_TCK")
 
 
-def dene(w, cekirdek, masaustu, sure, klavye, smp):
+def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi):
     w.mkdir()
     (w / "k.elf").symlink_to(cekirdek / "k.elf")
     (w / "esp").symlink_to(cekirdek / "esp", target_is_directory=True)
@@ -50,7 +51,13 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp):
 
         bas = monotonic()
         ilk = [cpu_saniye(p.pid), *(cpu_saniye(p.pid, tid) for tid in tidler)]
+        sim = semboller(w / "k.elf")
+        ap = sayac(q, w, sim["smp_ap_kayitlari"]) if smp > 1 else 0
+        tik_adresleri = [sim["kdl_cekirdek_bsp"] + 16]
+        tik_adresleri += [sayac(q, w, ap + no * 64 + 48) + 16 for no in range(1, smp)]
+        tik_ilk = [sayac(q, w, a) for a in tik_adresleri]
         gozle("Boşta masaüstü", sure, ornekle, surec=p, aralik=1.19)
+        tik_son = [sayac(q, w, a) for a in tik_adresleri]
         son = [cpu_saniye(p.pid), *(cpu_saniye(p.pid, tid) for tid in tidler)]
         gecen = monotonic() - bas
         yuzde = [round(100 * (b-a) / gecen, 3) for a, b in zip(ilk, son, strict=True)]
@@ -68,10 +75,16 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp):
             tus_bekle(c, "esc", False)
         sonuc = dict(klavye=klavye, smp=smp, sure=round(gecen, 3), konak=yuzde[0],
                      cekirdek=yuzde[1:], hlt=hlt, ornekler=ornekler,
+                     tik_hz=[round((b-a)/gecen, 2) for a, b in zip(tik_ilk, tik_son, strict=True)],
                      girdi_ms=ms, girdi_medyan=median(ms))
         (w / "olcum.json").write_text(json.dumps(sonuc)+"\n", encoding="utf-8")
         print(json.dumps(sonuc), flush=True)
         assert all(n*2>=ornekler for n in hlt), "Boşta işlemci HLT örneklerinin yarısından azında"
+        if tik_kipi:
+            bsp, *aplar = sonuc["tik_hz"]
+            assert 60 < bsp < 135 and aplar, sonuc
+            aralik = (0.12, 0.5) if tik_kipi == "seyrek" else (0.7, 1.4)
+            assert all(aralik[0] < hz/bsp < aralik[1] for hz in aplar), sonuc
 
 
 if __name__ == "__main__":
@@ -82,5 +95,7 @@ if __name__ == "__main__":
     p.add_argument("--sure", type=float, default=60)
     p.add_argument("--klavye", choices=("ps2", "usb"), default="ps2")
     p.add_argument("--smp", type=int, default=4)
+    p.add_argument("--tik", choices=("once", "seyrek"))
     args = p.parse_args()
-    dene(args.dizin.resolve(), args.cekirdek.resolve(), args.masaustu.resolve(), args.sure, args.klavye, args.smp)
+    dene(args.dizin.resolve(), args.cekirdek.resolve(), args.masaustu.resolve(), args.sure,
+         args.klavye, args.smp, args.tik)

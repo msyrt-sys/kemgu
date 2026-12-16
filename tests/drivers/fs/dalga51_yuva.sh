@@ -19,9 +19,13 @@ tur() (
         yuva) python3 -B tests/qemu/dalga51_yuva.py "$w" ;;
         guncel) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" ;;
         grafik) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" --grafik ;;
-        bos)
+        bos|tik)
             python3 -B tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "$derleyici"
-            python3 -B tests/qemu/dalga51_bos.py "$w/ps2" "$w" "$w/masaustu.elf"
+            if [[ "$kip" == tik ]]; then
+                python3 -B tests/qemu/dalga51_bos.py "$w/ps2" "$w" "$w/masaustu.elf" --sure 15 --tik seyrek
+            else
+                python3 -B tests/qemu/dalga51_bos.py "$w/ps2" "$w" "$w/masaustu.elf"
+            fi
             ;;
         *) return 2 ;;
     esac
