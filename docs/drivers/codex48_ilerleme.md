@@ -352,3 +352,24 @@ Temizlikten sonraki Spark tekrarı 20 dk 57 sn sürdü ve 264 kapıyla
 yeşil bitti. Çıkış kodu 0. Kapı yüzeyi, seçici ve Araç 16 bu koşuda
 geçti. Yeni geçici dizin sayısı 0. Ham çıktı, zaman çizelgesi ve
 rapor `build/dalga48/ara-3-tekrar{.log,-zaman.tsv,-rapor.txt}` altında.
+
+## 16. Erken günlük ve bekçinin açılış süresi
+
+Ölçüm `ed54ee7e` ile `cf7fb9d8` sürümlerini eşledi. İlki erken
+günlükten önceki çekirdek, ikincisi erken günlük ve üç aygıt bekçisi
+olan çekirdek. Her revizyonun erken C ve assembly nesnesi kendi
+kaynağından derlendi. Aynı Spark CPU'ları (8 ve 9), Q35 topolojisi,
+OVMF, yazılabilir tanı ESP'si, E1000, HDA ve NVMe ile her derleyicide
+11 dönüşümlü çift koşuldu. Süre, QEMU başlangıcından seri
+`KABUK_HAZIR` satırına kadar ölçüldü. Sonrasında QMP üç aygıtın
+PCI bus mastering bitini, konak FAT okuyucusu erken aşamaları doğruladı.
+
+| Derleyici | Temel medyan | Bekçili medyan | Çift içi medyan etki |
+| --- | ---: | ---: | ---: |
+| `kemgu` | 3.546,659 ms | 3.547,298 ms | −%0,027 |
+| `codegen` | 3.615,161 ms | 3.624,284 ms | +%0,252 |
+
+İki sonuç da %3 sınırının altında. Çekirdeğe 400 ms ekleyen
+mutasyon üçer çiftte +%11,662 ve +%11,139 ile reddedildi.
+Komut `bash tests/drivers/fs/dalga47_acilis_olcum.sh ed54ee7e cf7fb9d8 --erken --cift 11`.
+Ham kayıtlar ve çift tabloları `build/dalga48/16-acilis*` altında.
