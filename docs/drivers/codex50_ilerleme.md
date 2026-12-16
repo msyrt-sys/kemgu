@@ -278,3 +278,11 @@ hem bağımsız grafik Dosyalar uygulamasında sekizlik olarak gösteriliyor.
 İki derleyicide QMP kâhini sütun başlığını ve `700` kipini doğruladı.
 Her dosyaya sıfır döndüren mutasyon sütun kâhininden kaldı. Arayüz
 kayıtlarıyla çekirdek ve sarmalayıcı ABI tabloları eşleşti.
+
+## Ek havuz sonrası tam takım
+
+`f6f78871` Spark'ta
+`make -k -j10 --output-sync=target test_tumu_olcum` ile çıkış 0 verdi.
+264 kapı 24 dk 06 sn sürdü. Ağ geçidi, kullanıcı tercihleri ve izin
+sütunu aynı birleşik kaynakla iki derleyicide ayrıca QEMU'da geçti.
+Kayıtlar `build/dalga50/ek-tam/` ve `build/dalga50/ek-son-*.log` altında.
