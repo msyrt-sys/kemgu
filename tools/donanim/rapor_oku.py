@@ -17,6 +17,8 @@ GUNLUK_BASLIK = re.compile(rb"KEMGU ([1-9][0-9]{0,18}) ([0-9]{1,19}) ([1-9][0-9]
 PCI_AYGIT = re.compile(r"PCI_AYGIT (\S+) ([0-9a-f]{4}:[0-9a-f]{4}) [0-9a-f]{6} "
                        r"IRQ/MSI/MSI-X \d+ \d+ \d+ (.+)")
 PCI_BAG = re.compile(r"PCI_BAG (\d{1,5}) (.+)")
+OTOMATIK_SURUCULER = {2: "NVMe", 8: "HDA", 256: "E1000", 512: "E1000E", 1024: "IGB",
+                     2048: "VirtIO-net", 4096: "RTL8139", 8192: "I219"}
 
 
 class Fat32:
@@ -199,6 +201,9 @@ def ozet(dosyalar, uyarilar):
             satirlar.append("Önceki kapanış " + {"TEMIZ": "temiz", "KIRLI": "kirli"}[kapanis[-1]])
         if kip := re.search(r"^(?:KEMGU )?(?:EFI |ACILIS_)?KIP (\w+)", gunluk, re.M):
             satirlar.append(f"Açılış kipi {kip[1]}")
+        otomatik = re.findall(r"^OTOMATIK_GUVENLI ([0-9]{1,4})$", gunluk, re.M)
+        if otomatik and (ad := OTOMATIK_SURUCULER.get(int(otomatik[-1]))):
+            satirlar.append(f"Otomatik güvenli kipte kapalı sürücü {ad}")
     else:
         satirlar.append("Açılış sayacı ve aşaması için geçerli kayıt bulunamadı")
     rapor = list(pci_aygitlari(metin(dosyalar.get("DONANIM.TXT", b""))))

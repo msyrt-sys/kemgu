@@ -7,7 +7,7 @@ kullan drivers::usb::rndis::{ RNDIS_PAKET_BASLIK, rndis_paket_aralik };
 kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, ag_y32, ag_saglama, ag_kopyala } olarak agbayt;
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle };
+kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle, acilis_gunluk_otomatik };
 kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre };
 kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_hazirla, sifre_veri_ac };
 kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz };
@@ -858,6 +858,9 @@ işlev kd_hub_bagli(d: &değişken KabukDisk,i: tam32) -> mantıksal {
     ver a.nesil_adres == 0 veya kem_mmio_oku64(a.nesil_adres) == a.nesil;
 }
 işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    ver kd_bagla_bas(d,0);
+}
+işlev kd_bagla_bas(d: &değişken KabukDisk,ilk: tam32) -> sonuç<mantıksal,metin> {
     değişken eski_kok: tam32=d.kok;
     d.veri=-1;
     değişken acilis: seçimlik<AcilisBolumu> = hiç;
@@ -866,7 +869,7 @@ işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         tamam(v) => { acilis=v; }
     }
     değişken nvno: tam32 = 0; değişken sano: tam32 = 0; değişken usno: tam32 = 0;
-    değişken i: tam32 = 0;
+    değişken i: tam32 = ilk;
     iken i < dizi_boyut(d.aygitlar) {
         değişken ay: BlokDonanim = dizi_al(d.aygitlar,i);
         değişken tur: metin = kd_tur(ay);
@@ -903,7 +906,7 @@ işlev kd_bagla(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
         d.veri=acilis_verisi(adaylar,d.kok);
         k.kayit.kok=doğru;
         dizi_yaz(d.baglar,d.kok,k);
-        bm_yaz(metin_birlestir("ACILIS_BOLUMU ",k.kayit.ad));
+        eğer eski_kok!=d.kok { bm_yaz(metin_birlestir("ACILIS_BOLUMU ",k.kayit.ad)); }
     } değilse {
         d.kok=-1;
         eğer değil uefi_mi() ve dizi_boyut(d.baglar) == 1 ve eslesme == 0 {
@@ -5851,6 +5854,9 @@ işlev kd_pci_uart_kur() {
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
     eğer kd_pci_ayar_kara(model,kim) { ver "açılış ayarında kapalı"; }
     güvensiz {
+        eğer surucu_engelli(kd_esp_otomatik_kara,kd_pci_surucu_biti(model,kim)) {
+            ver "otomatik güvenli kipte kapalı";
+        }
         eğer model==PCI_UART {
             eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
             eğer kd_pci_uart_secili!=0 { ver "başka PCI seri port seçildi"; }
@@ -6242,6 +6248,8 @@ küresel değişken kd_esp_gunluk_tarih: tam64=0;
 küresel değişken kd_esp_asama_maskesi: tam32=0;
 küresel değişken kd_esp_temiz: mantıksal=yanlış;
 küresel değişken kd_esp_onceki_kapanis: tam32=0;
+küresel değişken kd_esp_bekleyen_surucu: tam64=0;
+küresel değişken kd_esp_otomatik_kara: tam64=0;
 sabit KD_ESP_ASAMA_SINIRI: tam32=512;
 işlev kd_onceki_kapanis(eski: Dizi<dtam8>) -> tam32 {
     değişken kayitlar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(eski);
@@ -6275,6 +6283,10 @@ işlev kd_esp_asama_satirlari() -> Dizi<metin> {
     güvensiz {
         eğer kd_esp_onceki_kapanis==1 { dizi_ekle(satirlar,"ONCEKI_KAPANIS TEMIZ"); }
         değilse eğer kd_esp_onceki_kapanis==2 { dizi_ekle(satirlar,"ONCEKI_KAPANIS KIRLI"); }
+        eğer kd_esp_otomatik_kara!=0 { dizi_ekle(satirlar,kd_tamsayi("OTOMATIK_GUVENLI",kd_esp_otomatik_kara)); }
+        eğer kd_esp_bekleyen_surucu!=0 ve değil kd_esp_temiz {
+            dizi_ekle(satirlar,kd_tamsayi("SURUCU_BEKLENIYOR",kd_esp_bekleyen_surucu));
+        }
         eğer kd_esp_temiz { dizi_ekle(satirlar,"KAPANIS TEMIZ"); }
         değilse { dizi_ekle(satirlar,"KAPANIS ACIK"); }
     }
@@ -6294,7 +6306,17 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
         hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
         tamam(b) => { eski=b; var=doğru; }
     }
-    eğer var ve değil guncelle { güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(eski); } }
+    eğer var ve değil guncelle {
+        değişken kara: tam64=0;
+        eğer acilis ve uefi_acilis_kipi()!=1 { kara=acilis_gunluk_otomatik(eski); }
+        güvensiz {
+            kd_esp_onceki_kapanis=kd_onceki_kapanis(eski);
+            kd_esp_otomatik_kara=kara;
+            surucu_init_kara=surucu_init_kara|kara;
+            eğer surucu_engelli(kara,kd_esp_bekleyen_surucu) { kd_esp_bekleyen_surucu=0; }
+        }
+        eğer kara!=0 { kgun_ilet(kd_tamsayi("OTOMATIK GUVENLI KIP",kara),2); }
+    }
     değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,kd_erken_gunluk_adresi());
     // Aşama bilgisi ESP başlığına aittir. Konsol günlüğü seri çıktıyla eş kalır.
     eşleş kd_satir_baytlari(kd_esp_asama_satirlari(),KD_ESP_ASAMA_SINIRI,"acilis asama boyu") {
@@ -6319,11 +6341,33 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
     }
 }
 işlev kd_acilis_asama_esp(d: &değişken KabukDisk, adim: tam32) {
+    kd_acilis_surucu_esp(d,adim,0);
+}
+işlev kd_acilis_surucu_esp(d: &değişken KabukDisk,adim: tam32,bit: tam64) {
     acilis_asama(adim);
+    güvensiz {
+        kd_esp_bekleyen_surucu=bit;
+        eğer surucu_engelli(surucu_init_kara,bit) { kd_esp_bekleyen_surucu=0; }
+    }
     eşleş kd_esp_gunluk(d,doğru) {
         hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);}
         tamam(v)=>{}
     }
+}
+işlev kd_ag_acilis_biti() -> tam64 {
+    güvensiz {
+        değişken i: tam64=0;
+        iken i<pci_bar_sayi {
+            değişken p: tam64=pci_bar_tablo+40*i;
+            değişken bdf: tam32=kem_mmio_oku64(p) olarak tam32;
+            değişken kimlik: tam64=kem_pci_oku32(bdf,0);
+            değişken model: tam32=pci_surucu(kimlik,(kem_pci_oku32(bdf,8)>>8)&16777215);
+            eğer (model==4 veya model==8 veya (model>=1 ve model<=3 ve kem_mmio_oku64(p+8)==0)) ve
+                değil kd_pci_kara(model,kimlik) { ver kd_pci_surucu_biti(model,kimlik); }
+            i=i+1;
+        }
+    }
+    ver 0;
 }
 // Yalnız açılış tanısı çağırır. Kullanıcı komutları kd_yazma_izni'nden geçer.
 işlev kd_esp_yaz(d: &değişken KabukDisk,y: KabukYol,veri: Dizi<dtam8>,var: mantıksal) -> sonuç<mantıksal,metin> {
@@ -11955,7 +11999,13 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş kd_guncel_saglik(d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));} tamam(v)=>{} }
     ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
     eğer d.uid<0 { ekran_cift_yaz("GIRIS HAZIR"); }
-    kd_acilis_asama_esp(d,13);
+    değişken hda_biti: tam64=0;
+    güvensiz {
+        eğer kd_esp_acilis_kok!=0 {
+            eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(b)=>{hda_biti=8;} }
+        }
+    }
+    kd_acilis_surucu_esp(d,13,hda_biti);
     ks_ses_kesfet();
     güvensiz { ag_gunluk_ilk=kgun_taban+kgun_adet; }
     eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
@@ -12341,7 +12391,8 @@ işlev acilis_asama(adim: tam32) {
 işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken diskler: Dizi<BlokDonanim> = [];
     değişken erken: seçimlik<Dizi<BlokDonanim>> = hiç;
-    eğer uefi_mi() { erken=değer(diskler); }
+    değişken usb_tani: mantıksal=xb!=0 ve uefi_usb_tani_esp();
+    eğer uefi_mi() ve değil usb_tani { erken=değer(diskler); }
     eğer xb != 0 { eşleş bd_xsur_ortak(xb,x,erken) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eşleş bh_hublari_kur(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
@@ -12365,6 +12416,22 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             d.aygitlar=diskler;
         } değilse { eşleş bd_bul(x,xb,uefi_mi()) { hata(e)=>{ver hata(e);} tamam(xs)=>{d.aygitlar=xs;} } }
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eğer usb_tani {
+            değişken bit: tam64=0;
+            güvensiz {
+                eğer bd_nvme_acilis_izin {
+                    için bdf: kem_pci_islevler() {
+                        eğer pci_surucu(kem_pci_oku32(bdf,0),(kem_pci_oku32(bdf,8)>>8)&16777215)==PCI_NVME { bit=2; }
+                    }
+                }
+            }
+            eğer bit!=0 { kd_acilis_surucu_esp(&değişken d,11,bit); }
+            değişken ilk: tam32=dizi_boyut(d.aygitlar);
+            eşleş bd_sabit_bul(d.aygitlar,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eğer dizi_boyut(d.aygitlar)>ilk {
+                eşleş kd_bagla_bas(&değişken d,ilk) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
+        }
         eşleş kd_ag_kur_kaynak(&değişken d) {
             hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e));}
             tamam(v)=>{}
@@ -12374,7 +12441,9 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         eşleş kd_ev_bagla(&değişken d) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer uefi_mi() ve uefi_acilis_kipi()!=1 {
-            kd_acilis_asama_esp(&değişken d,12);
+            değişken ag_biti: tam64=0;
+            eğer kd_tani_esp(&değişken d,doğru)>=0 { ag_biti=kd_ag_acilis_biti(); }
+            kd_acilis_surucu_esp(&değişken d,12,ag_biti);
             eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
             güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
             güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }

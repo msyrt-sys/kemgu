@@ -2446,3 +2446,12 @@ dalga48-bekci:
 
 _dalga48-bekci: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga48_bekci.sh
+
+.PHONY: dalga48-guvenli _dalga48-guvenli
+test-drivers: dalga48-guvenli
+
+dalga48-guvenli:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga48-guvenli: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga48_guvenli.sh

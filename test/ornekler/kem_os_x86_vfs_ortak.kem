@@ -1471,7 +1471,14 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
         kxm_y64(p+48,toplam); kxm_y64(p+56,bos);
     }
     eğer boy>=72 { güvensiz { kxm_y64(p+64,kd_saat_dakika olarak tam64); } }
-    eğer boy>=80 { güvensiz { değişken panik: tam64=0; eğer kd_onceki_panik { panik=1; } kxm_y64(p+72,panik); } }
+    eğer boy>=80 {
+        güvensiz {
+            değişken acilis: tam64=0;
+            eğer kd_onceki_panik { acilis=1; }
+            eğer kd_esp_otomatik_kara!=0 { acilis=acilis|2; }
+            kxm_y64(p+72,acilis);
+        }
+    }
     eğer boy>=88 {
         güvensiz {
             değişken tani: tam64=0;

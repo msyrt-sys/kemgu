@@ -140,3 +140,23 @@ yazmaçlarını ve PCI erişimini, FAT okuyucusu üç süre aşımı ile temiz
 kapanış kaydını doğruladı. Kara listenin önceki bitlerini düşüren
 mutasyon iki derleyicide 266 yerine 8 değeriyle reddedildi.
 Kayıtlar `build/dalga48/06-bekci-{guncel,mutasyon}.log` altında.
+
+## 7. Otomatik güvenli kip
+
+ESP günlüğündeki son iki geçerli, ardışık kayıt aynı sürücüyü
+beklerken kapanmamışsa üçüncü açılış yalnız o sürücüyü kapatıyor.
+Masaüstü otomatik güvenli kip bildirimini gösteriyor. USB üzerindeki
+tanı ESP'si bağlandığında NVMe başlatılmadan önce bekleyen sürücü
+kaydediliyor. NVMe'nin kendisi açılış taşıyıcısı olduğunda bu erken
+NVMe adımı için ESP kaydı daha sonra kullanılabilir.
+
+`make -f tests/drivers/Makefile.drivers dalga48-guvenli` her
+derleyicide HDA, E1000 ve NVMe için iki takılma, bir otomatik kurtarma
+ve temiz kapanıştan sonra yeniden olağan başlatmayı doğruladı.
+Farklı sürücü, eksik kayıt ve temiz kapanış birim denetimleri geçti.
+Otomatik karar çıkarılınca üçüncü HDA açılışı iki derleyicide de
+takıldı. Dalga 46 EFI menüsü, Dalga 47 açılış raporu, NVMe ve
+E1000 gerileme kapıları geçti. Ham kayıtlar
+`build/dalga48/07-guvenli*.log` ve `build/dalga48/07-eski-kapilar.log` altında.
+
+[Otomatik güvenli kip bildirimi](dalga48_ekranlar/07_otomatik_guvenli.png)

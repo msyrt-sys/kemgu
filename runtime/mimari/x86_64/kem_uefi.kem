@@ -46,6 +46,12 @@ işlev uefi_bellek_tani() -> tam64 {
     eğer p>4294965632 veya kem_mmio_oku64(p+1632)!=827345227 { ver 0; }
     ver kem_mmio_oku64(p+1656);
 }
+// Yükleyici USB aygıt yolunu ve boş TANI.AC dosyasını doğrular.
+işlev uefi_usb_tani_esp() -> mantıksal {
+    eğer değil uefi_mi() { ver yanlış; }
+    değişken p: tam64=kem_pvh_bilgi();
+    ver p<=4294965624 ve kem_mmio_oku64(p+1632)==827345227 ve kem_mmio_oku64(p+1664)==1;
+}
 işlev uefi_guncel_surum() -> tam64 {
     eğer değil uefi_mi() { ver 0; }
     değişken p: tam64 = kem_pvh_bilgi();

@@ -1,4 +1,14 @@
-kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle };
+kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle, acilis_gunluk_otomatik };
+işlev gunluk_ekle(eski: Dizi<dtam8>,govde: metin) -> Dizi<dtam8> {
+    değişken yeni: Dizi<dtam8> = dizi_olustur(metin_uzunluk(govde));
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(govde) {
+        değişken c: tam32=metin_bayt(govde,i) olarak tam32;
+        eğer c==124 { c=10; }
+        dizi_ekle(yeni,c olarak dtam8); i=i+1;
+    }
+    eşleş acilis_gunluk_ekle(eski,yeni,1767225600) { hata(e)=>{ver [];} tamam(b)=>{ver b;} }
+}
 işlev main() -> tam32 {
     değişken kayit: Dizi<dtam8> = [];
     değişken yeni: Dizi<dtam8> = [65 olarak dtam8,10 olarak dtam8];
@@ -23,5 +33,17 @@ işlev main() -> tam32 {
             eğer dizi_al(b,guncel.son-3)!=(66 olarak dtam8) { ver 7; }
         }
     }
+    değişken acik: metin="SURUCU_BEKLENIYOR 8|KAPANIS ACIK|";
+    değişken bos: Dizi<dtam8> = [];
+    değişken ilk_takilma: Dizi<dtam8> = gunluk_ekle(bos,acik);
+    eğer acilis_gunluk_otomatik(ilk_takilma)!=0 { ver 8; }
+    değişken eslesen: Dizi<dtam8> = gunluk_ekle(ilk_takilma,acik);
+    eğer acilis_gunluk_otomatik(eslesen)!=8 { ver 9; }
+    eğer acilis_gunluk_otomatik(gunluk_ekle(ilk_takilma,"SURUCU_BEKLENIYOR 2|KAPANIS ACIK|"))!=0 { ver 10; }
+    eğer acilis_gunluk_otomatik(gunluk_ekle(eslesen,"KAPANIS TEMIZ|"))!=0 { ver 11; }
+    dizi_ekle(eslesen,75 olarak dtam8);
+    eğer acilis_gunluk_otomatik(eslesen)!=0 { ver 12; }
+    değişken sahte: metin="SURUCU_BEKLENIYOR 8|SERI METIN|KAPANIS ACIK|";
+    eğer acilis_gunluk_otomatik(gunluk_ekle(gunluk_ekle(bos,sahte),sahte))!=0 { ver 13; }
     ver 0;
 }

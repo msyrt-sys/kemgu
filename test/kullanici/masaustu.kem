@@ -1492,13 +1492,14 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==8192 { ver "Uyku isteği reddedildi"; }
     eğer tur==16384 { ver "Önceki açılış hatayla bitti"; }
     eğer tur==32768 { ver "Kapatılsın mı? E/H"; }
+    eğer tur==65536 { ver "Otomatik güvenli kip"; }
     ver "";
 }
 // Bildirim metinleri sabit. Aynı bildirimi yeniden göstermek tampon ayırmaz.
 işlev masa_bildirim_kodlari() -> Dizi<Dizi<tam32>> {
     değişken kodlar: Dizi<Dizi<tam32>> = [utf8_coz("")];
     değişken bit: tam32=1;
-    iken bit<=32768 {
+    iken bit<=65536 {
         dizi_ekle(kodlar,utf8_coz(masa_bildirim_metin(bit)));
         bit=bit*2;
     }
@@ -5273,7 +5274,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken sonraki: tam64=sis_tik()+50;
     değişken bildirimler: tam32=0;
     term_sayi_koy(is,9,0);
-    eğer sis_sistem_olcum(is,80)==0 ve sis_alan(is,9)==1 { bildirimler=16384; }
+    eğer sis_sistem_olcum(is,80)==0 {
+        değişken acilis: tam64=sis_alan(is,9);
+        eğer (acilis&1)!=0 { bildirimler=16384; }
+        eğer (acilis&2)!=0 { bildirimler=bildirimler|65536; }
+    }
     değişken bildirim_son: tam64=0;
     değişken gecmis_bildirim: MasaBildirimGecmis=MasaBildirimGecmis {ogeler:dizi_olustur(MASA_BILDIRIM_GECMIS),yaz:0,ust:0,acik:yanlış};
     değişken giris_son: tam64=0;
