@@ -110,3 +110,16 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   RSS değeri 278.712 KiB, mevcut tavan 280.000 KiB. Sürücü lint,
   kapı-yüzey haritası ve sistem çağrısı ABI denetimi geçti.
   Ham kayıtlar `build/dalga52/06-*`.
+
+## 7. Kabuk betiğiyle dosya listesi işleme
+
+- Var olan `.ks` yürütücüsü değişken, `eğer/değilse`, `iken`,
+  `için`, işlev, çıkış kodu, boru ve yönlendirmeyi birlikte çalıştırdı.
+  `calistir_bm_x86_boru` kapısına iki dosyayı belirtilen sırada sayan ve
+  aradaki eksik dosya için `değilse` koluna giren birleşik senaryo eklendi.
+  `<`, `|` ve `>>` çıktısı konakta FAT'tan okunarak karşılaştırıldı.
+- Ayrı betikte `dön 7` sonraki satırın çalışmasını önledi. İki derleyici
+  aynı tanıyı ve `$?=7` sonucunu verdi. Dönüş kodu sıfıra sabitlenince
+  iki derleyicide de beklenmeyen satır çalıştı ve kapı kırıldı.
+- Birleşik örneğin çekirdek tahsis farkı C ile 1.442.848, öz derleyiciyle
+  1.705.184 bayt. Ham kayıtlar `build/dalga52/07-*`.
