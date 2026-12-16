@@ -2580,6 +2580,21 @@ işlev masa_ayar_ag_yaz(a: &değişken MasaErisim,profil: metin,is: tam64) {
     }
 }
 
+işlev masa_ayar_ag_sina(a: &değişken MasaErisim,is: tam64) {
+    eğer sis_ag_kayit(3,0,is)!=1 veya sis_alan(is,2)==0 { a.ileti="Bağlantı yok"; ver; }
+    eğer sis_ag_bilgi(is,96)!=96 veya sis_alan(is,1)==0 veya sis_alan(is,3)==0 {
+        a.ileti="Ağ geçidi yok"; ver;
+    }
+    değişken gecit: tam64=sis_alan(is,3);
+    değişken fd: tam64=sis_soket(3);
+    eğer fd<0 { a.ileti="Bağlantı sınanamadı"; ver; }
+    term_sayi_koy(is,0,0); term_sayi_koy(is,1,800);
+    değişken r: tam64=sis_icmp_yanki(fd,gecit,is);
+    sis_kapat(fd);
+    a.ileti="Ağ geçidi yanıt vermedi";
+    eğer r>=0 { a.ileti="Ağ geçidi yanıt verdi"; }
+}
+
 işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
     masa_ayar_satir(t,a,0,"Genel  |  Ağ");
     masa_ayar_satir(t,a,1,dizi_al(a.ag_satirlar,0));
@@ -2601,6 +2616,7 @@ işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
     değilse eğer a.sistem.sabit_ip { masa_ayar_satir(t,a,8,"Kip: Sabit IPv4"); }
     değilse { masa_ayar_satir(t,a,8,"Kip: DHCP"); }
     eğer a.sistem.dns2!=0 { masa_ayar_satir(t,a,9,metin_birlestir("DNS2  ",kag_ip_yaz(a.sistem.dns2))); }
+    masa_ayar_satir(t,a,10,"Bağlantıyı test et");
 }
 
 işlev masa_efi_satirlar(t: &değişken MasaTerminal,a: &MasaErisim) {
@@ -2701,6 +2717,7 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
             0=>{a.ag_sekme=yanlış; a.sec=-1; a.ileti="";}
             3=>{masa_ayar_ag_yaz(a,"dhcp",is);}
             4=>{a.duzen=6; a.girdi="";}
+            10=>{masa_ayar_ag_sina(a,is);}
             _=>{}
         }
         ver;
@@ -2815,9 +2832,9 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         eğer kod==1 veya kod==59 { masa_ayar_sec(a,0,is); }
         değilse eğer kod==28 { masa_ayar_sec(a,a.sec,is); }
         değilse eğer kod==328 {
-            eğer a.sec==0 { a.sec=4; } değilse eğer a.sec==4 { a.sec=3; } değilse { a.sec=0; }
+            eğer a.sec==0 { a.sec=10; } değilse eğer a.sec==10 { a.sec=4; } değilse eğer a.sec==4 { a.sec=3; } değilse { a.sec=0; }
         } değilse eğer kod==336 veya kod==15 {
-            eğer a.sec==0 { a.sec=3; } değilse eğer a.sec==3 { a.sec=4; } değilse { a.sec=0; }
+            eğer a.sec==0 { a.sec=3; } değilse eğer a.sec==3 { a.sec=4; } değilse eğer a.sec==4 { a.sec=10; } değilse { a.sec=0; }
         } değilse { ver yanlış; }
         ver doğru;
     }
@@ -6895,7 +6912,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer tiklandi { tik_adet=secim_tik(&değişken metin_tik,p.kimlik,sx,sy,sis_tik()); }
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
                     değişken ayar_satiri: mantıksal=sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya (sy>=11 ve sy<=16));
-                    eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4; }
+                    eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4 veya sy==10; }
                     eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve ayar_satiri ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
                         değişken once_tema: tam32=m.tema;

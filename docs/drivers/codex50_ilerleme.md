@@ -254,3 +254,11 @@ Takım çıktısı, zaman çizelgesi ve kapı tablosu ilgili
 `build/dalga50/son-1/` ve `build/dalga50/son-2/` dizinlerinde.
 Kılavuzun üretilmiş indeksine tek bayt ekleyen denetim çıkış 1 verdi.
 Kaynakla eş indeks lint kapısından geçti.
+
+## Ek 1. Ağ geçidine bağlantı testi
+
+Ağ sekmesinden bağlantı düğmesi çalıştırıldı. İki derleyicide QMP
+piksel kâhini, bağlantı açıkken ağ geçidi yanıtını ve link kesildiğinde
+hata iletisini doğruladı. Paket kâhini iki başarılı isteğin de yerel
+geçide gittiğini gördü. Hedefi geri döngüye çeviren mutasyon, ekran
+başarılı görünse de beklenen paketleri göndermediği için kaldı.

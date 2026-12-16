@@ -2239,6 +2239,10 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
 F6 ile boşta ekran süresini ayarlayabilirsiniz.
 
+Ağ sekmesindeki **Bağlantıyı test et**, etkin ağ geçidine bir ICMP
+yankı isteği gönderir. Sonuç, ağ geçidinin yanıtını veya bağlantı
+durumunu gösterir.
+
 Ağ sekmesinde uygulanan profil açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT`
 dosyasında `ag_ipv4` satırına kaydedilir. Geçersiz girişte ayarlar
 korunur ve pencere bir hata gösterir.

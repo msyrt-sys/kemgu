@@ -1228,7 +1228,7 @@ işlev sk_bilgi(out: tam64,n: tam64) -> tam64 {
         eğer ag_l3_alan==0 veya ag_l5==0 { ver -19; }
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3; değişken d: *DhcpKirasi = ag_l5 olarak *DhcpKirasi;
         kxm_y64(out,ag_mac); kxm_y64(out+8,(*l).ip); kxm_y64(out+16,(*l).onek olarak tam64); kxm_y64(out+24,(*l).gecit);
-        kxm_y64(out+32,(*d).dns); kxm_y64(out+40,(*d).ntp); kxm_y64(out+48,(*d).son); kxm_y64(out+56,ag_rx_sayi);
+        kxm_y64(out+32,dns_sunucu_sec((*d).dns,(*d).dns2,ag_ayar_dns,ag_ayar_dns2,0)); kxm_y64(out+40,(*d).ntp); kxm_y64(out+48,(*d).son); kxm_y64(out+56,ag_rx_sayi);
         kxm_y64(out+64,ag_tx_sayi); kxm_y64(out+72,ag_rx_bayt); kxm_y64(out+80,ag_tx_bayt); kxm_y64(out+88,ag_tcp_tekrar); ver 96;
     }
 }

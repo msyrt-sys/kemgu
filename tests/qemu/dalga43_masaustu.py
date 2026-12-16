@@ -2298,7 +2298,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes(), 'ping.elf': (w / 'ping.elf').read_bytes()}})
     profil = '10.61.0.42/24 10.61.0.2 10.61.0.3 10.61.0.4'
-    cihaz = ('-netdev', 'user,id=ag,net=10.61.0.0/24,restrict=on', '-device', 'e1000,netdev=ag')
+    cihaz = ('-netdev', 'user,id=ag,net=10.61.0.0/24,restrict=on', '-device', 'e1000,netdev=ag,id=agkart')
 
     def acilis(ad):
         pcap = f'filter-dump,id=tel,netdev=ag,file={w / (ad + ".pcap")}'
@@ -2331,7 +2331,21 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         c.input('10.61.0.42/255.255.255.0 10.61.0.2 10.61.0.3 10.61.0.4')
         satir(c, 8, 'Ağ ayarı kaydedildi')
         satir(c, 5, 'IPv4  10.61.0.42/24')
+        satir(c, 7, 'DNS  10.61.0.3')
         satir(c, 9, 'DNS2  10.61.0.4')
+        satir(c, 10, 'Bağlantıyı test et')
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Ağ geçidi yanıt verdi')
+        q.call('set_link', {'name': 'agkart', 'up': False})
+        bekle('Ethernet bağlantısı kesildi', lambda: c.mem(c.symbols['ag_son_link'], 4),
+              lambda b: int.from_bytes(b, 'little') == 1, surec=p)
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Bağlantı yok')
+        q.call('set_link', {'name': 'agkart', 'up': True})
+        bekle('Ethernet yeniden bağlandı', lambda: c.mem(c.symbols['ag_son_link'], 4),
+              lambda b: int.from_bytes(b, 'little') == 2, surec=p)
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Ağ geçidi yanıt verdi')
         screendump(q.f, ornek, q.response)
         tus_vur(c, 'f1')
         tikla(c, 630, 83)
@@ -2341,6 +2355,8 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
     dhcp = [dhcp_secenekleri(k.yuk[8:])[53][0] for k in paketler('dhcp')
             if (k.kaynak_port, k.hedef_port) in ((67, 68), (68, 67))]
     assert [1, 2, 3, 5] == dhcp[:4], dhcp
+    ping = [k for k in paketler('dhcp') if k.icmp_tur == 8 and k.ip_kaynak == IPv4Address('10.61.0.42').packed]
+    assert len(ping) == 2 and all(k.ip_hedef == IPv4Address('10.61.0.2').packed for k in ping), ping
 
     with boot(w, nvme, nvme, sata, **acilis('sabit')) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
