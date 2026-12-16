@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 from time import monotonic
 
@@ -70,13 +71,21 @@ def kapi_kos(komut, ortam, log, cpular):
 
 
 def kos(hedef, cpular, turlar, adet, kok):
-    makefile, kapi, calistirici, isaretler = HEDEFLER[hedef]
     sabitle = ['taskset', '-c', ','.join(map(str, sorted(cpular)))]
-    # -j1 iki CPU'ya sabitli make'i sınırlar, NIC'in yerleşik C/self çiftini korur.
-    komut = [*sabitle, 'make', '-f', makefile, '-j1', '--output-sync=target', kapi]
     ortam = {**os.environ, 'KEMGU_TAM_TAKIM': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
     kok.mkdir(parents=True, exist_ok=True)
     dizin = Path(tempfile.mkdtemp(prefix=f'{hedef}-', dir=kok))
+    if hedef == 'arm':
+        from dalga48_arm_kilit import imajlari_kur
+
+        kapi, calistirici = 'calistir_arm_smp_asiri', 'ARM SMP'
+        isaretler = ('ARM bekleme CNTVCT=',)
+        imajlar = imajlari_kur(dizin)
+        komut = [*sabitle, sys.executable, '-B', 'tests/qemu/dalga48_arm_kilit.py', *imajlar]
+    else:
+        makefile, kapi, calistirici, isaretler = HEDEFLER[hedef]
+        # -j1 iki CPU'ya sabitli make'i sınırlar, NIC'in yerleşik C/self çiftini korur.
+        komut = [*sabitle, 'make', '-f', makefile, '-j1', '--output-sync=target', kapi]
     print(f'{kapi}, CPU {sorted(cpular)}, {adet} yük konuğu, kayıt {dizin}', flush=True)
     hata = 0
     with ExitStack() as yonetim:
@@ -105,7 +114,7 @@ def kos(hedef, cpular, turlar, adet, kok):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('hedef', choices=HEDEFLER)
+    ap.add_argument('hedef', choices=(*HEDEFLER, 'arm'))
     ap.add_argument('--tur', type=int, required=True)
     ap.add_argument('--cpu', type=int, nargs=2, required=True, metavar=('CPU1', 'CPU2'))
     ap.add_argument('--konuk', type=int, default=2)

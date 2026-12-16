@@ -48,3 +48,20 @@ sessizlik olan iki tam eski kayıt ile bitişik iki tam ton kabul edildi.
 Dalga 29'un AC97 ton ve FAT32/ext2 WAV kapıları iki derleyicide geçti.
 Mutasyon günlükleri `build/d48a/alarm-mut-*.log`, ses gerilemeleri
 `build/dalga48/02-ses-regresyon.log` altında. 30 turluk yük kabulü sürüyor.
+
+## 3. ARM64 SMP
+
+`python3 -B tests/qemu/dalga48_yuk.py arm --tur 50 --cpu 8 9`
+Spark'ta gerçek KVM/GICv3 ile sekiz vCPU kullandı. Ham ölçümde
+`kemgu` 43/50, `codegen` 45/50 geçti. 9/50 eşli tur kırmızıydı.
+Konuk saat sınırı veya host 20 saniye sınırı dolduğunda paylaşılan
+sayaçla vCPU yazımlarının toplamı eşleşti. Bilet devrinin yavaşladığı
+`build/dalga48/yuk/arm-hxw1sr50/037.log` kaydında gözlendi. Sekiz
+host CPU'sundaki karşılaştırma iki derleyicide toplam 10/10 geçti.
+İki CPU'da ayrı yük konuğu olmadan yapılan üç yalıtılmış tekrar da
+iki derleyicide geçti.
+
+Her vCPU'ya 2.047 iş veren mutasyon iki derleyicide 16.376 kayıtla
+kâhinden kırmızı döndü. Yük, karşılaştırma ve mutasyon kayıtları
+`build/dalga48/03-arm-yuk-50.log`, `build/dalga48/03-arm-sekiz-host.log`
+ve `build/d48s-mut/sonuc.log` altında.

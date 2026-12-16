@@ -15,17 +15,39 @@ from smp_kahin import bellek, sayac, semboller
 from qemu_arm import hizlandirici
 
 
-def dene(imaj, hiz, gic, n, sabit=None):
+def zamanlama_oku(cpular):
+    return {c['cpu-index']: tuple(map(int, Path(f"/proc/{c['thread-id']}/schedstat").read_text(encoding='ascii').split()))
+            for c in cpular}
+
+
+def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
     sim = semboller(imaj.with_suffix('.elf'))
     with calisma_dizini(prefix='arm-kilit-') as td:
         w = Path(td)
         with makine(w, imaj, Path('build/kem_user.elf'), n, hiz, gic) as (q, p, seri):
+            cpular = q.call('query-cpus-fast') if sabit or tani else []
             if sabit:
-                for cpu in q.call('query-cpus-fast'):
+                for cpu in cpular:
                     assert os.sched_getaffinity(cpu['thread-id']) == sabit
+            zamanlama = zamanlama_oku(cpular) if tani else {}
             bas = monotonic()
+            sonraki = bas + 1
+
+            def gunluk():
+                nonlocal sonraki
+                s = seri.read_bytes()
+                simdi = monotonic()
+                if simdi >= sonraki:
+                    k = sayac(q, w, sim['kak_deney_alani'])
+                    if k:
+                        sira, servis, _, sahip, _, _, _, _, toplam = struct.unpack('<9Q', bellek(q, w, k, 72))
+                        print(f'ARM ilerleme {simdi-bas:.3f} sn sayaç={toplam} '
+                              f'bilet={servis}/{sira} sahip={sahip}', flush=True)
+                    sonraki = simdi + 1
+                return s
+
             try:
-                bekle('ARM bilet kilidinin son sayacı', seri.read_bytes,
+                bekle('ARM bilet kilidinin son sayacı', gunluk if tani else seri.read_bytes,
                       lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
                       sure=20, surec=p)
             finally:
@@ -40,6 +62,11 @@ def dene(imaj, hiz, gic, n, sabit=None):
                     toplam = sayac(q, w, k+64)
                     print(f'ARM KILIT {hiz} v{gic} n={n} sayaç={toplam} yerel yazım={yazim} '
                           f'kayıp={yazim-toplam} Atomic={sayac(q,w,k+40)} biten={biten} süre={monotonic()-bas:.3f} sn', flush=True)
+                    if tani:
+                        for no, son in zamanlama_oku(cpular).items():
+                            calisma, bekleme, gecis = (a-b for a, b in zip(son, zamanlama[no], strict=True))
+                            print(f'ARM host vCPU {no} çalışma={calisma/1e6:.1f} ms '
+                                  f'koşulabilir bekleme={bekleme/1e6:.1f} ms geçiş={gecis}', flush=True)
             assert alan and k and len(cpu_aff(q, w, sim)) == len(q.call('query-cpus-fast')) == n
             es = re.search(rb'^ARM KILIT SAYAC ([0-9a-f]+)\r?$', seri.read_bytes(), re.M)
             assert es and int(es[1],16) == toplam == yazim == n * 2048

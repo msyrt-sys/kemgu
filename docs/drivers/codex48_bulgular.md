@@ -84,3 +84,21 @@ arasındaki 3.573 sessiz çerçeve eski 4.096 çerçeve ayrımından kısaydı.
 AC97'nin iki tam tonu arasındaki 1.024 sessiz çerçeve ise eski toplam
 etkin aralık tavanını aştı. Yeni kâhin aradaki sessizliğin uzunluğuna
 bağlanmadan her tonun 2.160 çerçevesini bağımsız sinüsle karşılaştırıyor.
+
+## C47-001 — ARM64 bilet devri iki host CPU'sunda yavaşladı
+
+Spark'ta KVM/GICv3 ile sekiz vCPU, iki dolu host CPU'suna sabitlendi.
+Yeniden koşu yapmadan her derleyiciyle 50 ölçüm alındı. C derleyicisinin
+7, self derleyicinin 5 koşusu süre sınırına ulaştı. Dokuz eşli turun
+en az bir tarafı kırmızıydı. Bütün kırmızılarda konuk toplamı ile
+çekirdek başına yazım toplamı aynıydı.
+
+37. turun self koşusunda sayaç 1. saniyede 214, 10. saniyede 2.221,
+20 saniye sınırında 5.027 idi. Bilet kuyruğunda sekiz istek vardı ve
+her saniyelik örnekte kilit sahibi alanı boştu. Sıradaki vCPU'ya bilet
+devri ilerliyordu. Host `schedstat` ölçümünde bu turdaki vCPU'ların
+çalışma süresi 10–17 ms aralığındaydı. İki host CPU'suna sabit bilet
+sırası, sanal işlemcilerin konakta tekrar sıraya girmesine bağlı olduğu
+için iş oranı düştü. Aynı derlenmiş imajlar sekiz host CPU'suna
+sabitlenince her derleyicide beş turun tamamında 16.384 iş ve FIFO
+doğrulandı. En yavaş sekiz CPU turu 6,653 saniye sürdü.
