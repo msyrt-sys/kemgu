@@ -182,3 +182,16 @@ seri çıktıda ve veri bölümünde bulunmadı. Super+L, parola ile açılan
 kilidi etkinleştirdi. `dalga49-giris` senaryosu iki derleyiciyle
 geçti. Önceki çekirdek her iki görsel kapıda oturum panelini
 gösteremedi. Ekran örneği `12_giris.png`.
+
+## 13. ARM64 paritesi
+
+VirtIO FAT32 veri yazımı, ana BPB ve varsa yedeğinde kirli durumu
+kalıcılaştırır. Kirli bölüm bir sonraki bağlamada ortak FAT denetimini
+çalıştırır. KVM QEMU'da her derleyiciyle 25 FAT32 ve 25 ext2 kesintisi
+koşuldu. Her derleyicide FAT32 denemelerinin 24'ü açılışta onarıldı.
+Bir ayna ayrışmasında salt okunur bağlama imajı bayt düzeyinde korudu.
+Kesinti deneylerinde dosyalar eski veya yeni tam içerikle okundu.
+Ext2'nin bağımsız `e2fsck` denetimi kopya üzerinde yapıldı.
+Pozitif açılış üç yetim kümeyi geri aldı, çapraz zincir salt okunur
+kaldı ve yedeksiz BPB ile temiz yazım geçti. Eski ARM çekirdeği
+yetim küme onarım kâhininde reddedildi.

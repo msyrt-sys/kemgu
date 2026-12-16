@@ -33,7 +33,8 @@ kullan drivers::ses::ton_pcm::{ ton_veri };
 kullan drivers::fs::gzip::{ gzip_coz, gzip_yaz_sinir, gzip_yaz };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar, ramfs_liste };
-kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_imzali };
+kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan, fat_dosya_yeri };
@@ -190,6 +191,76 @@ işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<man
     eğer iso { ver hata("ISO aygit bolumu bulunamadi"); }
     ver hata("ext2 aygit bolumu bulunamadi");
 }
+// Ana ve yedek BPB'nin durum biti, FAT yazma işleminden önce kalıcı olur.
+işlev av_fat_bpb(d: &değişken KabukDisk,k: KabukBag) -> sonuç<Dizi<FatDegisiklik>,metin> {
+    eşleş ab_oku(d.taban,k.bolum.bas,1) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            değişken y: tam32=av_bayt::oku_le16(b,50);
+            değişken ana: FatDegisiklik=FatDegisiklik {lba:0,asama:0,veri:b,yeni_veri:yanlış};
+            eğer y<1 veya y>=k.bpb.ayrilmis { ver tamam([ana]); }
+            eşleş ab_oku(d.taban,k.bolum.bas+(y olarak tam64),1) {
+                hata(e)=>{ver hata(e);}
+                tamam(yk)=>{
+                    eşleş bpb_coz(yk) { hata(e)=>{ver hata("yedek BPB gecersiz");} tamam(v)=>{} }
+                    ver tamam([FatDegisiklik {lba:y olarak tam64,asama:0,veri:yk,yeni_veri:yanlış},ana]);
+                }
+            }
+        }
+    }
+}
+
+işlev av_fat_durum(base: tam64,k: KabukBag,bs: Dizi<FatDegisiklik>,kirli: mantıksal) -> sonuç<mantıksal,metin> {
+    için b: bs {
+        değişken v: tam32=av_bayt::oku_u8(b.veri,65)&254;
+        eğer kirli { v=v|1; }
+        av_bayt::yaz_u8(b.veri,65,v olarak tam64);
+        eşleş av_fat_sektor_yaz(base,k.bolum.bas+b.lba,b.veri) { hata(e)=>{ver hata(e);} tamam(x)=>{} }
+    }
+    eğer vblk_flush(base)!=0 { ver hata("FAT32 durum flush"); }
+    ver tamam(doğru);
+}
+
+işlev av_fat_sektor_yaz(base: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    iken i<512 { vblk_data_yaz(i,dizi_al(b,i)); i=i+1; }
+    eğer vblk_yaz(base,lba)!=0 { ver hata("FAT32 yazma"); }
+    ver tamam(doğru);
+}
+
+işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+    eşleş av_fat_bpb(d,k) {
+        hata(e)=>{ver hata(e);}
+        tamam(bs)=>{
+            eşleş av_fat_durum(d.taban,k,bs,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş av_esitle(d.taban,k,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            ver av_fat_durum(d.taban,k,bs,yanlış);
+        }
+    }
+}
+
+işlev av_fat_acilis(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> {
+    eşleş av_fat_bpb(d,k) {
+        hata(e)=>{ver hata(e);}
+        tamam(bs)=>{
+            değişken kirli: mantıksal=yanlış;
+            için b: bs { eğer (av_bayt::oku_u8(b.veri,65)&1)!=0 { kirli=doğru; } }
+            eğer değil kirli { ver tamam(-1); }
+            eşleş kd_fsck_fat(d,k) { hata(e)=>{ver hata(e);} tamam(tablo)=>{
+                eşleş fat_kontrol_yeni(k.bpb,tablo) { hata(e)=>{ver hata(e);} tamam(fs)=>{
+                    eşleş kd_fsck_dolas(d,k,fs) { hata(e)=>{ver hata(e);} tamam(r)=>{
+                        eşleş kd_fsck_plan(d,k,tablo,r) { hata(e)=>{ver hata(e);} tamam(p)=>{
+                            eşleş av_esitle(d.taban,k,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                            eşleş av_fat_durum(d.taban,k,bs,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                            ver tamam(dizi_boyut(r.sahipsiz) olarak tam64);
+                        } }
+                    } }
+                } }
+            } }
+        }
+    }
+}
+
 // Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
 işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
     için s: p {
@@ -200,9 +271,7 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mant�
         değişken yazildi: mantıksal = yanlış;
         için s: p {
             eğer s.asama==asama {
-                değişken i: tam32=0;
-                iken i<512 { vblk_data_yaz(i,dizi_al(s.veri,i)); i=i+1; }
-                eğer vblk_yaz(base,k.bolum.bas+s.lba)!=0 { ver hata("FAT32 yazma"); }
+                eşleş av_fat_sektor_yaz(base,k.bolum.bas+s.lba,s.veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                 yazildi=doğru;
             }
         }
@@ -262,6 +331,7 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
     ver av_fat_mutasyon(d,y,k,islem);
 }
 işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    eğer k.kesik { ver hata("FAT32 salt okunur"); }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
@@ -269,7 +339,7 @@ işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: F
             eşleş fat_yaz_plan(&değişken f,y.yol,islem) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {
-                    eşleş av_esitle(d.taban,k,p) {
+                    eşleş av_fat_islem(d,k,p) {
                         hata(e) => { k.kesik=doğru; dizi_yaz(d.baglar,y.indeks,k); ver hata(e); }
                         tamam(v) => { kd_bag_degisti(); ver tamam(v); }
                     }
@@ -3879,7 +3949,14 @@ işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
         değişken eski: KabukBag=dizi_al(d.baglar,d.kok);
         eski.yazilabilir=yanlış; eski.kayit.kok=yanlış; dizi_yaz(d.baglar,d.kok,eski);
     }
-    d.kok=no; yeni.yazilabilir=değil vblk_salt_okunur(); yeni.kayit.kok=doğru; dizi_yaz(d.baglar,no,yeni);
+    d.kok=no; yeni.yazilabilir=değil vblk_salt_okunur(); yeni.kayit.kok=doğru;
+    eğer yeni.yazilabilir {
+        eşleş av_fat_acilis(d,yeni) {
+            hata(e)=>{yeni.yazilabilir=yanlış; yeni.kesik=doğru; ekran_cift_yaz(metin_birlestir("ARM FSCK salt okunur: ",e));}
+            tamam(n)=>{eğer n>=0 { ekran_cift_yaz(metin_birlestir("ARM FSCK onarilan ",tam_metin(n))); }}
+        }
+    }
+    dizi_yaz(d.baglar,no,yeni);
     güvensiz { kv_ev_sira=no+1; }
     d.cwd="/"; kd_bag_degisti(); ver doğru;
 }
