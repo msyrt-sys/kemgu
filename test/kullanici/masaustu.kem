@@ -230,7 +230,7 @@ yapı MasaIcerik {
     gecis: PencereGecis; gecis_acik: mantıksal;
     kesit: PencereAlan; kesit_ciz: mantıksal;
 }
-yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64; ag_ip: mantıksal; cpu_grafik: tam64;}
+yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64; ag_ip: mantıksal; cpu_grafik: tam64; yedek: tam64;}
 yapı MasaCpuOlcum {adet: tam64; sure: tam64; bos: tam64; grafik: tam64;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
@@ -1534,13 +1534,14 @@ işlev masa_bildirim_metin(tur: tam32) -> metin {
     eğer tur==131072 { ver "Belge kaydedilmedi. E/H"; }
     eğer tur==262144 { ver "Disk denetimi tamamlandı"; }
     eğer tur==524288 { ver "Disk salt okunur bağlandı"; }
+    eğer tur==1048576 { ver "Zamanlanmış yedek tamamlandı"; }
     ver "";
 }
 // Bildirim metinleri sabit. Aynı bildirimi yeniden göstermek tampon ayırmaz.
 işlev masa_bildirim_kodlari() -> Dizi<Dizi<tam32>> {
     değişken kodlar: Dizi<Dizi<tam32>> = [utf8_coz("")];
     değişken bit: tam32=1;
-    iken bit<=524288 {
+    iken bit<=1048576 {
         dizi_ekle(kodlar,utf8_coz(masa_bildirim_metin(bit)));
         bit=bit*2;
     }
@@ -1714,13 +1715,14 @@ işlev masa_yuzde(toplam: tam64,bos: tam64) -> tam64 {
 }
 işlev masa_olcum(is: tam64,cpu_grafik: tam64) -> MasaOlcum {
     değişken ag_ip: mantıksal=sis_ag_bilgi(is+96,96)==96 ve sis_alan(is+96,1)!=0;
-    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0,ag_ip:ag_ip,cpu_grafik:cpu_grafik};
+    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0,ag_ip:ag_ip,cpu_grafik:cpu_grafik,yedek:0};
     // Eski çekirdek çağrının ilk 48 baytını doldurur.
     term_sayi_koy(is,6,0);term_sayi_koy(is,7,0);term_sayi_koy(is,8,0);
-    eğer sis_sistem_olcum(is,72)!=0 { ver bos; }
+    term_sayi_koy(is,11,0);
+    eğer sis_sistem_olcum(is,96)!=0 { ver bos; }
     değişken toplam: tam64=sis_alan(is,6);
     ver MasaOlcum {kurulu:toplam>0,disk:masa_yuzde(toplam,sis_alan(is,7)),bellek:masa_yuzde(sis_alan(is,3),sis_alan(is,4)),
-        saat_dakika:sis_alan(is,8),ag_ip:ag_ip,cpu_grafik:cpu_grafik};
+        saat_dakika:sis_alan(is,8),ag_ip:ag_ip,cpu_grafik:cpu_grafik,yedek:sis_alan(is,11)};
 }
 işlev masa_cpu_grafik(cpu: &değişken MasaCpuOlcum,is: tam64) {
     değişken adet: tam64=sis_islemci_sayisi();
@@ -6680,6 +6682,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
             eğer oturum { masa_cpu_grafik(&değişken cpu,is); }
             değişken yeni_olcum: MasaOlcum=masa_olcum(is,cpu.grafik);
+            eğer oturum ve yeni_olcum.yedek!=olcum.yedek { bildirimler=bildirimler|1048576; }
+            olcum.yedek=yeni_olcum.yedek;
             değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
             değişken tema_degisti: mantıksal=yanlış;
             eğer oturum ve erisim.sistem.tema_otomatik {

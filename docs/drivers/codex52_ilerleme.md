@@ -89,3 +89,24 @@ MBR matrisinin üç bağımsız tekrarı geçti. Spark'taki ikinci tam takım
 sayısı başlangıçta ve sonda sıfırdı. Paralel koşumda kabuk için
 self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 `build/dalga52/tam-05-tekrar/`.
+
+## 6. RTC ile zamanlanmış yedek
+
+- `yedek_zamanla gunluk|haftalik` ilk RTC zamanını, hedef FAT birim
+  seri numarasını ve hedef dizini `/ayarlar/yedek.cfg` içinde saklar.
+  Aynı dönem için tarih damgalı tek ZIP oluşturulur. Takvim yeniden
+  açılışta okunur ve eşleşen USB takıldığında bekleyen yedek başlar.
+- Tamamlanma sayacı masaüstünde bildirim ve bildirim geçmişini besler.
+  Günlük ve haftalık kapılar iki derleyicide de yanlış USB ile beklemeyi,
+  sekiz gün sonra doğru USB takıldığında günlük ve haftalık dönemleri,
+  bildirimin piksellerini ve konaktan ZIP'in baytlarını denetledi. Örnek `dalga52_ekranlar/06_yedek.png`.
+- FAT'ın `SISTEM` ve `KAYIT` kısa adları yedek kapsamı dışında
+  tutulur. ZIP CRC denetimi sırasında açılan üyeler geri yüklemede
+  yeniden kullanılır. Artımlı yedek, geri yükleme ve güç kesintisi
+  kapısı iki derleyicide geçti.
+- Birim seri numarası eşleşmesi kaldırılınca iki derleyicide de yanlış
+  USB'ye yedek yazıldı ve negatif kapı kırmızı oldu.
+- Derleme ölçümünde büyük bağımlılıklar sona alındı. Öz derleyici tepe
+  RSS değeri 278.712 KiB, mevcut tavan 280.000 KiB. Sürücü lint,
+  kapı-yüzey haritası ve sistem çağrısı ABI denetimi geçti.
+  Ham kayıtlar `build/dalga52/06-*`.

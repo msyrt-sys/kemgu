@@ -2730,3 +2730,14 @@ _dalga52-yedek: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/drivers/disk/dalga52_yedek_qemu.py build/$$d --kesinti || exit $$?; \
 	done
+
+.PHONY: dalga52-zamanli-yedek _dalga52-zamanli-yedek
+dalga52-zamanli-yedek:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-zamanli-yedek
+
+_dalga52-zamanli-yedek: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  for kip in gunluk haftalik; do \
+	    PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/drivers/disk/dalga52_zamanli_yedek.py build/$$d $$kip || exit $$?; \
+	  done; \
+	done

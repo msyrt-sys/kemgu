@@ -306,6 +306,13 @@ yollarını yazarak geri yüklenecek üyeleri seçin. Başlangıç ve artımlı
 yedekleri sırayla uygularken değişen dosyaları değiştirmek için
 `geri_yukle --degistir` kullanın.
 
+`yedek_zamanla gunluk /diskler/usb0p1 2026-12-25 23:30:00` yedeği
+belirtilen RTC tarihinden başlayarak her gün çalıştırır. `haftalik`
+aynı gün ve saatte yedi günde bir
+çalışır. Takvimi kaydederken hedef USB takılı olmalıdır. Saatinde USB
+takılı değilse aynı birim yeniden takılınca bekleyen yedek alınır.
+Masaüstü tamamlanan yedeği bildirir. `yedek_zamanla iptal` takvimi kaldırır.
+
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_yedek_qemu.py -->
 ```text
 bagla --yazilabilir usb0p1
@@ -3536,6 +3543,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile dosyaları yedekler. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
+| `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |
 | `geri_yukle` | geri_yukle [--degistir] USB-yedek.zip [/ev/dosya ...] seçilen veya tüm arşiv üyelerini yazar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
 | `guncelle` | guncelle http://ana_makine/paket imzalı ESP paketini boş yuvaya yazar. HTTPS de kullanılabilir. Ham disk bölümlü kurulumlar HTTPS kullanır. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |

@@ -1458,6 +1458,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n>=72 { boy=72; }
     eğer n>=80 { boy=80; }
     eğer n>=88 { boy=88; }
+    eğer n>=96 { boy=96; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
@@ -1522,6 +1523,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
             kxm_y64(p+80,tani);
         }
     }
+    eğer boy>=96 { güvensiz { kxm_y64(p+88,kd_yedek_bildirim); } }
     ver 0;
 }
 
