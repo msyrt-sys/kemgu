@@ -218,3 +218,23 @@ lint kapısından geçti.
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
 çıkış 0 verdi. `c5f0193c` için 264 kapı 22 dk 56 sn sürdü.
 Disk denetiminde 0 geçici dizin kaldı. Kayıtlar `build/dalga50/ara-15/` altında.
+
+## 16. Ext2 izin denetiminin ölçümü
+
+Spark'ta iki ayrı x86_64 TCG konuğu aynı iki CPU üzerinde sırayla
+çalıştı. Aynı ext2 inode'u, her gruptan önce sekiz ısınma turuyla
+okundu. Ölçülen 32 turda dosya okuma için açıldı, bir bayt doğrulandı,
+kapatıldı, yazma için açılıp kapatıldı. İkinci çağrı diske içerik
+yazmadı. Altı eşte önce çalışan kimlik dönüşümlü seçildi.
+
+| Derleyici | UID 0 medyanı (ms) | Sahip UID 1000 medyanı (ms) | Eş farklarının medyanı (ms) |
+| --- | ---: | ---: | ---: |
+| `kemgu` | 1245 | 1275 | 35 |
+| `codegen` | 475 | 525 | 5 |
+
+Ölçüm açma, okuma ve kapatma zincirini
+kapsar. Konuk saati 10 ms çözünürlüklüdür. UID 0 kısa yolu ile
+sahip denetimi arasındaki farkın yanında ext2 ve emülasyon maliyetleri
+bulunur. `000` kip mutasyonu iki derleyicide sahip işleminden çıkış
+4 verdi. Bağımsız `debugfs` okuması test dosyasının baytlarını doğruladı.
+Ham eşler `build/dalga50/16-olcum.log` dosyasındadır.

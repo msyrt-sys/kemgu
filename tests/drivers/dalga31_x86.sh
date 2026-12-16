@@ -15,4 +15,10 @@ tur() (
     SUREC_KAHIN_DERLEYICI="$derleyici" python3 "tests/qemu/dalga31_${senaryo}_kahin.py" "$w"
 )
 
-calisma_iki_tur "dalga31-$senaryo" "build/d31-$senaryo-gunluk" tur build/kemgu build/codegen
+if [[ "$senaryo" == izin_olcum ]]; then
+    # Ölçüm sırasında iki QEMU konuğu aynı CPU zamanı için yarışmasın.
+    tur build/kemgu
+    tur build/codegen
+else
+    calisma_iki_tur "dalga31-$senaryo" "build/d31-$senaryo-gunluk" tur build/kemgu build/codegen
+fi
