@@ -3042,6 +3042,22 @@ zamanla listele
 zamanla iptal 2
 ```
 
+### Yük altında ölçümlerin okunması
+
+Dalga 50, yerel Spark'ta iki CPU'ya sabitlenmiş kapıları iki TCG yük
+konuğuyla gözledi. TCP 1 MiB'lik çift yönlü aktarım, kapanıştan sonra
+yeniden pencere ilanı kaldırıldığında 50 turun tamamında geçti.
+ARM dosya tanımlayıcıları ana dalın güncel sürümünde yük altında
+on tur geçti.
+
+SMP taramasında kayıp sayaç, iş toplamı farkı ve FIFO bozulması doğruluk
+hatasıdır. Aşırı abonelikte ilerleme süresi ayrı raporlanır. Normal
+koşuda SMP süre sınırları kapıdır. Açılış süresi bir başarım ölçümüdür.
+Yük taraması her iki derleyicinin konak ve konuk medyanlarını
+karşılaştırılabilir süre olarak yazar. Normal takımın açılış eşiği
+ayrıca uygulanır. Ayrıntılar `docs/drivers/codex50_bulgular.md`
+ve `docs/drivers/codex50_ilerleme.md` dosyalarındadır.
+
 ### x86 hesapları ve disk araçları
 
 Kurulu x86_64 masaüstünde `Super+L` ekranı kilitler.
@@ -3071,7 +3087,10 @@ hatasında `EACCES: izin reddedildi`, Dosyalar uygulaması ise
 `kullanici yonetici ada 1` yerel hesabın yönetici bitini açar.
 Aynı komutla `0` vermek kapatır. Altı alanlı eski kayıtlarda GID 0,
 yönetici biti açık olarak okunur. Yönetici yetkisi `yonetici`
-ile bir komut için kullanılır ve sistem günlüğüne yazılır.
+ile bir komut için kullanılır ve sistem günlüğüne yazılır. Kullanıcıların özel
+belgelerini sahibi ve kip bitlerini saklayan ext2'de tutun. FAT veri
+bölümü hesapların ev dizinlerini barındırabilir, ancak Unix sahipliği
+ve kip bitleri ext2'ye aittir.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
 ```text

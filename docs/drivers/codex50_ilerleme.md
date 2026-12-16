@@ -201,3 +201,10 @@ ARM hesap kapısı iki derleyicide `/ev/eda` dizinini FAT üzerinden,
 çalışma dizinini ve UID'yi PL011 üzerinden doğruladı. Parola değiştirme,
 yönetici ve ext2 izinleri de geçti. Grafik kullanıcı değiştirme
 x86_64 açılış masaüstü üzerinden sınandı.
+
+## 15. Kullanıcı kılavuzu ve test ölçütleri
+
+Kılavuza ağ profili ve DNS2, yerel kullanıcı ve izin örnekleri, ext2
+sahipliği ve yük taraması sınıfları işlendi. Kılavuzun arama ve masaüstü
+yardım dizinleri üretildi. Belge örnekleri ve yardım karşılaştırması
+lint kapısından geçti.
