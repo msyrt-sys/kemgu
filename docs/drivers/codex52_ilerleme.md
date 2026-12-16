@@ -173,3 +173,14 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 - Öz derleyicinin x86 kabuk tepe RSS değeri 278.484 KiB. Birleşik
   kabuk betiği kâhini iki derleyicide, kullanıcı ELF'leri ve önyükleme
   kapıları iki mimaride geçti. Ham kayıtlar `build/dalga52/tam-10/`.
+
+## 11. Son kullanılan dosyalar
+
+- Dosyalar ve Düzenle içinde `Ctrl+Shift+O` oturumun son 12 dosyasını
+  açar. Yeniden açılan dosya tek kayıt olarak listenin başına çıkar.
+  Listeden açma mevcut belgeyi değiştirmeden yeni pencere kullanır.
+- İki derleyicide boş liste, Düzenle'de kayda giren dosyaların
+  Dosyalar'da görünmesi ve listeden açma piksellerle doğrulandı.
+  Örnek `dalga52_ekranlar/11_son_dosyalar.png`.
+- Yeniden açılan kaydın sırasını koruyan mutasyon her iki derleyicide
+  beklenen üst satırı bozdu. Ham kayıtlar `build/dalga52/11-*`.
