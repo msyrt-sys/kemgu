@@ -123,3 +123,18 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   iki derleyicide de beklenmeyen satır çalıştı ve kapı kırıldı.
 - Birleşik örneğin çekirdek tahsis farkı C ile 1.442.848, öz derleyiciyle
   1.705.184 bayt. Ham kayıtlar `build/dalga52/07-*`.
+
+## 8. Kullanıcının başlangıç betiği ve bildirimi
+
+- Kimlik doğrulaması tamamlandıktan sonra `.baslangic` kullanıcının ev
+  dizininden kendi UID/GID'siyle yürütülür. Eksik dosya oturumu engellemez.
+  `bildir` komutu son metni aynı kullanıcının masaüstüne geçirir.
+  Masaüstü bildirimi gösterir ve bildirim geçmişine ekler.
+- Kâhin yanlış parola ile betiğin çalışmadığını, doğru parola ile
+  UID/GID değerlerini ve bildirim piksellerini, diğer hesaba geçildiğinde
+  eski bildirimin taşınmadığını iki derleyiciyle doğruladı. Örnek
+  `dalga52_ekranlar/08_baslangic.png`.
+- Başlangıç dosyasının yolunu değiştiren mutasyonda başarılı girişten
+  sonra betik işareti kayboldu. ABI, kılavuz lint ve derleme ölçümü geçti.
+  Öz derleyici tepe RSS değeri 278.464 KiB. Ham kayıtlar
+  `build/dalga52/08-*`.

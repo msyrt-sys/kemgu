@@ -1459,6 +1459,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n>=80 { boy=80; }
     eğer n>=88 { boy=88; }
     eğer n>=96 { boy=96; }
+    eğer n>=216 { boy=216; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
@@ -1524,6 +1525,16 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
         }
     }
     eğer boy>=96 { güvensiz { kxm_y64(p+88,kd_yedek_bildirim); } }
+    eğer boy>=216 {
+        güvensiz {
+            kxm_y64(p+96,0); kxm_y64(p+104,0);
+            memset((p+112) olarak *tam8,0,104);
+            eğer kb_bildiri_uid==d.uid ve kb_bildiri_boy>0 {
+                kxm_y64(p+96,kb_bildiri_sira); kxm_y64(p+104,kb_bildiri_boy);
+                memcpy((p+112) olarak *tam8,kb_bildiri_adres olarak *tam8,kb_bildiri_boy);
+            }
+        }
+    }
     ver 0;
 }
 

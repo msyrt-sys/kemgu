@@ -11375,11 +11375,32 @@ işlev kb_zaman_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,x: &
     ver doğru;
 }
 
+sabit KB_BILDIRI_SINIR: tam32=96;
+küresel değişken kb_bildiri_adres: tam64=0;
+küresel değişken kb_bildiri_boy: tam64=0;
+küresel değişken kb_bildiri_sira: tam64=0;
+küresel değişken kb_bildiri_uid: tam32=0;
+
+işlev kb_bildir(d: &KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=metin_uzunluk(arg);
+    eğer n==0 veya n>KB_BILDIRI_SINIR { ver hata("bildir: 1-96 bayt metin gerekli"); }
+    güvensiz {
+        eğer kb_bildiri_adres==0 { kb_bildiri_adres=malloc((KB_BILDIRI_SINIR+1) olarak tam64) olarak tam64; }
+        eğer kb_bildiri_adres==0 { ver hata("bildir: bellek yok"); }
+        değişken p: *tam64=(&arg) olarak *tam64;
+        memcpy(kb_bildiri_adres olarak *tam8,(*p) olarak *tam8,(n+1) olarak tam64);
+        kb_bildiri_boy=n olarak tam64;
+        kb_bildiri_uid=d.uid; kb_bildiri_sira=kb_bildiri_sira+1;
+    }
+    ver tamam(doğru);
+}
+
 işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,
             h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     değişken pos: tam32 = kd_bosluk(satir);
     değişken cmd: metin = kd_bas(satir,pos);
     değişken arg: metin = kd_kalan(satir,pos);
+    eğer bm_esit(cmd,"bildir") { ver kb_bildir(d,arg); }
     eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"dön") veya bm_esit(cmd,"don") {
         eğer p.islev_derinligi==0 { ver hata("don yalniz islev icinde"); }
@@ -12315,7 +12336,7 @@ işlev ks_oturum_temizle(p: &değişken KsKabukSureci,ke: &değişken KabukEkran
         k.satir=s; k.k=ke.k; k.cwd=""; k.tuzak_int=""; k.tuzak_cikis="";
         dizi_yaz(yerler,i,k); i=i+1;
     }
-    güvensiz { ks_sanal_etkin=0; kt_kod=0; }
+    güvensiz { ks_sanal_etkin=0; kt_kod=0; kb_bildiri_boy=0; }
 }
 
 küresel değişken kd_efi_saat_dakika: tam32=0;
@@ -13027,6 +13048,13 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                             eğer yerel { konsol_tumu_kirli(&değişken ke.k); }
                             ayar_paneli=yanlış;
                             ayar_satirlari=ks_oturum_geri(d,sanal,ke,&değişken satir,&değişken p,&değişken ayar_paneli);
+                            değişken cwd: metin=d.cwd;
+                            değişken bos_arguman: Dizi<metin> = [];
+                            d.cwd=d.ev;
+                            eşleş kb_betik(d,&değişken p,kd_alt_yol(d.ev,".baslangic"),bos_arguman,yanlış,yanlış,doğru,yanlış,x,xb,indeks,&değişken h,&değişken tr) {
+                                hata(e)=>{kabuk_hata(e);} tamam(v)=>{}
+                            }
+                            d.cwd=cwd;
                             eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
                                 hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
                             }

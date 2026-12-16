@@ -2705,6 +2705,8 @@ dalga51-sure:
 _dalga51-sure: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh sure
 
+test-drivers: dalga52-token dalga52-denetle dalga52-yedek dalga52-zamanli-yedek dalga52-baslangic
+
 .PHONY: dalga52-token _dalga52-token
 dalga52-token:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-token
@@ -2740,4 +2742,13 @@ _dalga52-zamanli-yedek: $(X86_KAHIN_ON)
 	  for kip in gunluk haftalik; do \
 	    PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/drivers/disk/dalga52_zamanli_yedek.py build/$$d $$kip || exit $$?; \
 	  done; \
+	done
+
+.PHONY: dalga52-baslangic _dalga52-baslangic
+dalga52-baslangic:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-baslangic
+
+_dalga52-baslangic: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_baslangic.py build/$$d || exit $$?; \
 	done

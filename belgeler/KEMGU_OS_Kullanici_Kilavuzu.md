@@ -490,6 +490,12 @@ Kapıdaki `deneme.ks` örneğinde ilk koşum 1 döndürür.
 `-e` olmadan sonraki satırlar çalışır. `/ev/.kabukrc`
 varsa açılışta okunur ve değişkenler açılan kabuğa geçer.
 
+Kimlik doğrulamalı oturum açıldığında kullanıcının ev dizinindeki
+`.baslangic` o kullanıcıyla ve ev dizininden çalışır.
+`bildir Hoş geldin` betikten masaüstüne bir satır gönderir. İleti
+1–96 UTF-8 bayt olabilir. Masaüstü son iletiyi gösterir ve bildirim
+geçmişine ekler. Başlangıç dosyası isteğe bağlıdır.
+
 `eğer komut` sıfır çıkış kodunda ilk bloğu, sıfır dışı kodda
 varsa `değilse` bloğunu çalıştırır. `iken komut` koşul sıfır
 döndükçe bloğu tekrarlar. Her iki yapı `son` ile kapanır.
@@ -3532,6 +3538,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
 | `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
 | `sifreli` | sifreli ac &lt;bölüm&gt; bir KEMGU şifreli bölümünü gizli parola ile açar. |
+| `bildir` | bildir metin komutu, kabuk betiğinden aynı kullanıcının masaüstüne en çok 96 UTF-8 bayt gönderir. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
