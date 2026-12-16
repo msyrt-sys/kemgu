@@ -1,0 +1,31 @@
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos };
+kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_metin_baytlari, du_geri_al, du_degistir, du_bul };
+
+işlev main() -> tam32 {
+    değişken t: DuTampon=du_bos();
+    değişken g: DuGecmis=du_gecmis();
+    değişken a: Dizi<dtam8> = du_metin_baytlari("a");
+    değişken i: tam32=0;
+    iken i<135 {
+        eğer değil du_duzelt(&değişken t,&değişken g,i,i,a) { ver 1; }
+        eğer i==6 { g.kayitli=g.surum; }
+        i=i+1;
+    }
+    i=0;
+    iken i<128 { eğer değil du_geri_al(&değişken t,&değişken g,yanlış) { ver 2; } i=i+1; }
+    eğer t.boy!=7 veya t.kirli veya du_geri_al(&değişken t,&değişken g,yanlış) { ver 3; }
+    i=0;
+    iken i<128 { eğer değil du_geri_al(&değişken t,&değişken g,doğru) { ver 4; } i=i+1; }
+    eğer t.boy!=135 veya değil t.kirli veya du_geri_al(&değişken t,&değişken g,doğru) { ver 5; }
+
+    eğer değil du_geri_al(&değişken t,&değişken g,yanlış) { ver 6; }
+    değişken turkce: Dizi<dtam8> = du_metin_baytlari("ÇĞIİÖŞÜ çğıiöşü ÇĞİIÖŞÜ");
+    eğer değil du_duzelt(&değişken t,&değişken g,0,t.boy,turkce) veya du_geri_al(&değişken t,&değişken g,doğru) { ver 7; }
+    t.yer=0;
+    eğer du_bul(&değişken t,"çğıiöşü",yanlış,yanlış)!=14 { ver 8; }
+    t.yer=0;
+    eğer du_bul(&değişken t,"çğıiöşü",yanlış,doğru)!=0 { ver 9; }
+    eğer du_degistir(&değişken t,&değişken g,"çğıiöşü","x",doğru,doğru)!=2 { ver 10; }
+    eğer t.boy!=17 veya değil du_geri_al(&değişken t,&değişken g,yanlış) veya t.boy!=41 { ver 11; }
+    ver 0;
+}

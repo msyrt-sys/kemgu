@@ -2455,3 +2455,13 @@ dalga48-guvenli:
 
 _dalga48-guvenli: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga48_guvenli.sh
+
+.PHONY: dalga48-duzenle _dalga48-duzenle
+test-drivers: dalga48-duzenle
+
+dalga48-duzenle:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga48-duzenle
+
+_dalga48-duzenle: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/duzenle_gecmis_test.kem
+	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-d48

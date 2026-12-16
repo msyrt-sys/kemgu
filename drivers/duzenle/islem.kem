@@ -4,6 +4,7 @@ kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
 genel yapı DuAdim { bas: tam32; eski: Dizi<dtam8>; yeni: Dizi<dtam8>; once: tam32; sonra: tam32; ilk_sur: tam64; son_sur: tam64; }
 genel yapı DuGecmis { kayit: Dizi<DuAdim>; ilk: tam32; boy: tam32; konum: tam32; sira: tam64; genel surum: tam64; genel kayitli: tam64; }
+genel sabit DU_GECMIS_SINIRI: tam32 = 128;
 
 genel işlev du_gecmis() -> DuGecmis {
     ver DuGecmis {kayit:[],ilk:0,boy:0,konum:0,sira:0,surum:0,kayitli:0};
@@ -40,8 +41,8 @@ genel işlev du_duzelt(t: &değişken DuTampon,g: &değişken DuGecmis,bas: tam3
     }
     değişken a: DuAdim = DuAdim {bas:bas,eski:eski,yeni:b,once:t.yer,sonra:bas+n,ilk_sur:g.surum,son_sur:g.sira+1};
     g.boy=g.konum;
-    eğer g.boy == 64 { g.ilk=(g.ilk+1)%64; g.boy=63; }
-    değişken yuva: tam32 = (g.ilk+g.boy)%64;
+    eğer g.boy == DU_GECMIS_SINIRI { g.ilk=(g.ilk+1)%DU_GECMIS_SINIRI; g.boy=DU_GECMIS_SINIRI-1; }
+    değişken yuva: tam32 = (g.ilk+g.boy)%DU_GECMIS_SINIRI;
     eğer yuva == dizi_boyut(g.kayit) { dizi_ekle(g.kayit,a); } değilse { dizi_yaz(g.kayit,yuva,a); }
     g.boy=g.boy+1; g.konum=g.boy; g.sira=a.son_sur; g.surum=g.sira;
     du_aralik_yaz(t,bas,son,b); t.yer=a.sonra; t.kirli=g.surum != g.kayitli;
@@ -50,12 +51,12 @@ genel işlev du_duzelt(t: &değişken DuTampon,g: &değişken DuGecmis,bas: tam3
 genel işlev du_geri_al(t: &değişken DuTampon,g: &değişken DuGecmis,yinele: mantıksal) -> mantıksal {
     eğer yinele {
         eğer g.konum == g.boy { ver yanlış; }
-        değişken a: DuAdim = dizi_al(g.kayit,(g.ilk+g.konum)%64);
+        değişken a: DuAdim = dizi_al(g.kayit,(g.ilk+g.konum)%DU_GECMIS_SINIRI);
         du_aralik_yaz(t,a.bas,a.bas+dizi_boyut(a.eski),a.yeni); t.yer=a.sonra; g.surum=a.son_sur; g.konum=g.konum+1;
     } değilse {
         eğer g.konum == 0 { ver yanlış; }
         g.konum=g.konum-1;
-        değişken a: DuAdim = dizi_al(g.kayit,(g.ilk+g.konum)%64);
+        değişken a: DuAdim = dizi_al(g.kayit,(g.ilk+g.konum)%DU_GECMIS_SINIRI);
         du_aralik_yaz(t,a.bas,a.bas+dizi_boyut(a.yeni),a.eski); t.yer=a.once; g.surum=a.ilk_sur;
     }
     t.kirli=g.surum != g.kayitli; ver doğru;

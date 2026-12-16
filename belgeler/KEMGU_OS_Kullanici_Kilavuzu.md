@@ -1943,6 +1943,11 @@ Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
 dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.
 
+Düzenle'de Ctrl+F metin arar. Ctrl+H arananı ve yeni metni ister.
+1 tek eşleşmeyi, 2 tümünü değiştirir. Ctrl+I harfe duyarlılığı
+değiştirir. Ctrl+G satıra gider ve Ctrl+L satır numaralarını gösterir.
+Ctrl+Z geri alır, Ctrl+Y yineler. Ctrl+S belgeyi kaydeder.
+
 #### Grafik Ayarlar
 
 KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla
@@ -2271,6 +2276,15 @@ Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
 İsimsiz bir belgeyi kaydederken hedef yolunu girin. Home, End ve oklar
 imleci hareket ettirir, Page Up ve Page Down satırlar arasında gezinir.
 Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
+
+Ctrl+F terimi arar ve eşleşeni seçer. Terimi yeniden girerek sıradaki
+eşleşmeye geçebilirsiniz. Arama varsayılan olarak `I` ile `ı`, `İ`
+ile `i` harflerini eşler. Ctrl+I ile yazımı aynen arayabilirsiniz.
+Ctrl+H ile arananı ve yeni metni yazın. Tek eşleşme için 1, tümü
+için 2 yazıp Enter'a basın. Ctrl+Z ve Ctrl+Y son 128 değişiklikte
+gezinir. Her pencerede değişiklik geçmişi ayrıca tutulur. Ctrl+L
+satır numaralarını açar veya kapatır. Ctrl+G birden başlayan satır
+numarası ister.
 
 Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
 gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.

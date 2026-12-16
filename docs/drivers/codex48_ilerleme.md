@@ -238,3 +238,22 @@ Spark tekrarı 21 dk 02 sn sürdü ve 264 kapıyla yeşil bitti.
 MMIO, HTTP ve ARM64 SMP geçti. Çıkış kodu 0, yeni geçici dizin
 sayısı 0. Çıktı, zaman çizelgesi ve rapor
 `build/dalga48/ara-2-tekrar{.log,-zaman.tsv,-rapor.txt}` altında.
+
+## 11. Düzenleyicide arama ve değişiklik geçmişi
+
+Masaüstü Düzenle penceresi Ctrl+F ile arıyor, Ctrl+H ile bir veya
+tüm eşleşmeleri değiştiriyor. Ctrl+I duyarlılığı, Ctrl+L satır
+numaralarını değiştiriyor ve Ctrl+G satıra gidiyor. Ortak geçmiş
+128 adım tutuyor. Seçim üzerine yazma, yapıştırma ve toplu
+değiştirme tek adımda geri alınabiliyor.
+
+`dalga48-duzenle` iki derleyicide 128 geri alma ve yineleme adımını,
+yeni düzenlemeyle ileri geçmişin temizlenmesini ve Türkçe eşlemeyi
+doğruladı. QMP kâhini `ÇĞIİÖŞÜ` ile `çğıiöşü` eşleşmelerini iki
+duyarlılık kipinde, bulunamayan terimi ve satırı, iki toplu değişikliği
+ve geri alma/yinelemeyi sınadı. Harf katlaması kapatılan uygulama iki
+derleyicide büyük harfli eşleşmenin piksellerinde kırmızı verdi.
+Seçim ve yerleşik yardım gerileme kapıları da yeşil. Ham kayıtlar
+`build/dalga48/11-*.log` altında.
+
+[Düzenleyicide Türkçe eşleşme ve satır numaraları](dalga48_ekranlar/11_duzenle_arama.png)

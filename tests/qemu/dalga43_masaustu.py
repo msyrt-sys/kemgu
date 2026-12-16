@@ -875,6 +875,73 @@ def yazi_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 YAZI OK 14 Türkçe karakter, 2× PSF ve gri yol, yeniden açılış')
 
 
+def duzenle_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'duzenle\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    x, y = 88, 100
+
+    def durum(c, metin):
+        return uygulama_hucre(c, x, y, metin, arka=0x223249, satirlar=8)
+
+    def turkce(c, buyuk):
+        for kod in ('dot', 'bracket_left', 'i', 'apostrophe', 'comma', 'semicolon', 'bracket_right'):
+            c.vurus(kod, *('shift',) if buyuk else ())
+
+    def sorgu(c, tus, metin):
+        c.vurus(tus, 'ctrl')
+        yaz(c, metin)
+        c.vurus('ret')
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+        turkce(c, True)
+        c.vurus('ret')
+        turkce(c, False)
+        c.vurus('ret')
+        yaz(c, 'son')
+        c.vurus('l', 'ctrl')
+        uygulama_hucre(c, x, y, '1', on=0x72839a)
+        uygulama_hucre(c, x, y + 32, '3', on=0x72839a)
+        sorgu(c, 'g', '1')
+        c.vurus('f', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        durum(c, 'Bulundu')
+        _, ekran = uygulama_hucre(c, x + 64, y, 'ÇĞIİÖŞÜ', arka=0x326fb2)
+        ornek.write_bytes(ekran.read_bytes())
+        c.vurus('apostrophe', 'ctrl')
+        durum(c, 'Harfe duyarlı')
+        sorgu(c, 'g', '1')
+        c.vurus('f', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        uygulama_hucre(c, x + 64, y + 16, 'çğıiöşü', arka=0x326fb2)
+        sorgu(c, 'g', '999')
+        durum(c, 'Satır bulunamadı')
+        sorgu(c, 'f', 'yok')
+        durum(c, 'Bulunamadı')
+        c.vurus('apostrophe', 'ctrl')
+        c.vurus('h', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        yaz(c, 'yeni\n2\n')
+        durum(c, 'Değiştirilen 2')
+        uygulama_hucre(c, x + 64, y, 'yeni')
+        uygulama_hucre(c, x + 64, y + 16, 'yeni')
+        c.vurus('z', 'ctrl')
+        uygulama_hucre(c, x + 64, y, 'ÇĞIİÖŞÜ')
+        c.vurus('y', 'ctrl')
+        uygulama_hucre(c, x + 64, y, 'yeni')
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+    print('DALGA48 DÜZENLE satır numarası, Türkçe arama, tümünü değiştir ve geçmiş', flush=True)
+
+
 def arayuz_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
                                     'menu': b'ayarlar\nterminal\nkapat\n'},
@@ -1966,6 +2033,7 @@ def main():
         'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
         'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
         'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
+        'duzenle-d48': duzenle_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
