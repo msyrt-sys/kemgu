@@ -1,6 +1,10 @@
 // Kurulu x86 sisteminin sürüm 1 metin ayarları.
 kullan drivers::ag::bayt::{ ag_ip_oku };
 
+genel sabit AYAR_GUC_SOR: tam32=0;
+genel sabit AYAR_GUC_KAPAT: tam32=1;
+genel sabit AYAR_GUC_UYKU: tam32=2;
+
 genel yapı SistemAyarlari {
     genel us: mantıksal;
     genel f: mantıksal;
@@ -17,10 +21,11 @@ genel yapı SistemAyarlari {
     genel dns: tam64;
     genel dns2: tam64;
     genel oturum: mantıksal;
+    genel guc_dugmesi: tam32;
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,dns2:0,oturum:yanlış};
+    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,dns2:0,oturum:yanlış,guc_dugmesi:AYAR_GUC_SOR};
 }
 
 işlev ayar_esit(a: metin,b: metin) -> mantıksal {
@@ -105,6 +110,7 @@ işlev ayar_anahtar(s: metin) -> tam32 {
     eğer ayar_esit(s,"arayuz_olcegi") { ver 1024; }
     eğer ayar_esit(s,"tema") { ver 2048; }
     eğer ayar_esit(s,"dns2") { ver 4096; }
+    eğer ayar_esit(s,"guc_dugmesi") { ver 8192; }
     ver 0;
 }
 
@@ -152,6 +158,12 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
             a.tema_otomatik=ayar_esit(s,"otomatik");
         }
         4096=>{a.dns2=ayar_ip(s);eğer a.dns2<0 { ver hata("ikinci DNS adresi gecersiz"); }}
+        8192=>{
+            eğer ayar_esit(s,"sor") { a.guc_dugmesi=AYAR_GUC_SOR; }
+            değilse eğer ayar_esit(s,"kapat") { a.guc_dugmesi=AYAR_GUC_KAPAT; }
+            değilse eğer ayar_esit(s,"uyku") { a.guc_dugmesi=AYAR_GUC_UYKU; }
+            değilse { ver hata("guc_dugmesi sor, kapat veya uyku olmali"); }
+        }
         _=>{ver hata("bilinmeyen ayar");}
     }
     ver tamam(doğru);
@@ -302,6 +314,12 @@ genel işlev ayar_klavye_sonraki(a: SistemAyarlari) -> metin {
     ver "klavye=us";
 }
 
+genel işlev ayar_guc_satiri(kip: tam32) -> metin {
+    eğer kip==AYAR_GUC_KAPAT { ver "guc_dugmesi=kapat"; }
+    eğer kip==AYAR_GUC_UYKU { ver "guc_dugmesi=uyku"; }
+    ver "guc_dugmesi=sor";
+}
+
 genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
     değişken klavye: metin="tr-q";
     eğer a.us { klavye="us"; }
@@ -328,5 +346,6 @@ genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
         dizi_ekle(xs,metin_birlestir("arayuz_olcegi=",tam_metin(a.arayuz_olcegi olarak tam64)));
     }
     eğer a.tema_otomatik { dizi_ekle(xs,"tema=otomatik"); }
+    eğer a.guc_dugmesi!=AYAR_GUC_SOR { dizi_ekle(xs,ayar_guc_satiri(a.guc_dugmesi)); }
     ver xs;
 }

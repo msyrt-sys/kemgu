@@ -137,11 +137,13 @@ kapalıdır.
 
 ### Güç düğmesi
 
-Masaüstü açıkken güç düğmesi kapanış onayını gösterir. **E** ile onay
-verebilir, **H** ile masaüstüne dönebilirsiniz. Bir sonraki açılışın
+**Ayarlar → Güç düğmesi** satırında **Sor**, **Kapat** veya **Uyku /
+ekran kapat** seçilir. **Sor** seçiliyken **E** ile onay verebilir, **H**
+ile masaüstüne dönebilirsiniz. Kaydedilmemiş bir belge varsa panel bunu
+gösterir. **H** ile dönüp belgeyi kaydedebilirsiniz. **Kapat** temiz
+kapanışı başlatır. ACPI S3 bulunmadığında **Uyku / ekran kapat** ekranı
+karartır. Tuş veya fare hareketi ekranı geri getirir. Bir sonraki açılışın
 ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
-Kaydedilmemiş bir belge varsa panel bunu gösterir. **H** ile dönüp
-belgeyi kaydedebilirsiniz.
 
 ### Açılış takılırsa
 

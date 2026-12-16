@@ -304,3 +304,16 @@ piksel piksel denetledi. Bir ilk koşuda yük kaldırılırken oluşan ara
 mutasyon reddedildi. `dalga51-cpu` ve `dalga42-cubuk` iki derleyicide
 geçti. Ham kayıtlar `build/dalga51/ek2-*.log`.
 [CPU grafiği](dalga51_ekranlar/ek2_cpu_grafigi.png)
+
+## Ek 3. Güç düğmesi tercihi
+
+Kurulu masaüstü **Sor**, **Kapat** ve **Uyku / ekran kapat** seçeneklerini
+`/ayarlar/sistem.cfg` dosyasına kaydediyor. QMP fiziksel düğme olayını
+gönderdi. İki derleyicide iptal, geçersiz ayarın diski değiştirmemesi,
+klavye ve fare ile ayar seçimi, yeniden açılışta kalıcılık, temiz kapanış,
+S3 uyanışı ve S3 yokken siyah ekran ile tuşla dönüş doğrulandı. Uyanış
+kâhini öne gelen kayıtlı Ayarlar penceresini doğruluyor. Tercihi yok
+sayan mutasyon iki derleyicide karartma kâhininde reddedildi.
+`dalga47-guc` ve `dalga47-karart` regresyonları da geçti.
+Ham kayıtlar `build/dalga51/ek3-*.log`.
+[Güç düğmesi ayarı](dalga51_ekranlar/ek3_guc_dugmesi.png)

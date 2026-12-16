@@ -33,7 +33,7 @@ kullan drivers::girdi::secim::{ TikSecimi, MetinSecimi, secim_sozcuk, secim_tik_
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
-kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, ayar_ag_profili, ayar_esp_ag, ayar_ag_metin, SistemAyarlari };
+kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, ayar_ag_profili, ayar_esp_ag, ayar_ag_metin, ayar_guc_satiri, SistemAyarlari, AYAR_GUC_KAPAT, AYAR_GUC_UYKU };
 kullan drivers::uygulama::masa_menu::{ menu_varsayilan, menu_ad, menu_coz, MENU_TERMINAL, MENU_DOSYALAR, MENU_DUZENLE, MENU_GORUNTULEYICI, MENU_ARSIV, MENU_AYARLAR, MENU_KAPAT, MENU_TAKVIM, MENU_HESAP, MENU_IZLEYICI, MENU_TARAYICI, MENU_GALERI, MENU_ARAMA, MENU_YENIDEN, MENU_UYKU, MENU_SISTEM, MENU_SAAT, MENU_MUZIK, MENU_YARDIM, MENU_GUNLUK, MENU_GUNCEL_GECMIS };
 
 sabit TERM_SUTUN: tam32 = 32;
@@ -2562,7 +2562,7 @@ işlev masa_ayar_satir(t: &değişken MasaTerminal,a: &MasaErisim,sat: tam32,yaz
     eğer sat>=t.konsol.satirlar { ver; }
     değişken kodlar: Dizi<tam32> = utf8_coz(yazi);
     t.konsol.y=sat; t.konsol.arka=PNC_IC; t.konsol.on=TERM_ON;
-    eğer a.sec==sat { t.konsol.arka=PNC_ODAK; }
+    eğer a.sec==sat veya (a.sec==17 ve değil a.ag_sekme ve a.olcek==2 ve sat==9) { t.konsol.arka=PNC_ODAK; }
     değişken i: tam32=0;
     iken i<t.konsol.sutunlar {
         değişken kod: tam32=32;
@@ -2781,7 +2781,7 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
                 }
                 i=i+1;
             }
-            masa_ayar_satir(t,&a,9,kipler);
+            eğer a.olcek!=2 veya değil a.kurulu { masa_ayar_satir(t,&a,9,kipler); }
         } değilse { masa_ayar_satir(t,&a,7,"Oklar / tıklama, Enter"); }
         değişken etkiler: metin="Gölge ve animasyon kapalı F4";
         eğer a.etkiler { etkiler="Gölge ve animasyon açık F4"; }
@@ -2792,6 +2792,14 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         masa_ayar_satir(t,&a,14,metin_birlestir(metin_birlestir("Tekrar: ",tam_metin(a.sistem.tekrar_hizi olarak tam64))," Hz F8"));
         masa_ayar_satir(t,&a,15,metin_birlestir(metin_birlestir("Arayüz %",tam_metin(a.sistem.arayuz_olcegi olarak tam64))," F10"));
         masa_ayar_satir(t,&a,16,"Ağ sekmesi F1");
+        eğer a.kurulu {
+            değişken guc: metin="Güç düğmesi: Sor";
+            eğer a.sistem.guc_dugmesi==AYAR_GUC_KAPAT { guc="Güç düğmesi: Kapat"; }
+            değilse eğer a.sistem.guc_dugmesi==AYAR_GUC_UYKU { guc="Güç düğmesi: Uyku / ekran kapat"; }
+            değişken satir: tam32=17;
+            eğer a.olcek==2 { satir=9; }
+            masa_ayar_satir(t,&a,satir,guc);
+        }
         eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,&a,alt,a.ileti); }
         değilse eğer a.kurulu { masa_ayar_satir(t,&a,alt,"Açılış ayarları F12"); }
     }
@@ -2866,6 +2874,7 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
             değilse { a.sistem.arayuz_olcegi=n; }
         }
         16=>{a.ag_sekme=doğru; a.sec=0; a.ileti=""; a.ag_satirlar=masa_ayar_ag_oku(is);}
+        17=>{eğer a.kurulu { masa_ayar_sistem(a,[ayar_guc_satiri((a.sistem.guc_dugmesi+1)%3)],is); }}
         _=>{}
     }
 }
@@ -2972,8 +2981,12 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         değişken n: tam32=7;
         eğer a.kipler>0 { n=8; }
         eğer kod==328 {
-            eğer a.sec<0 { a.sec=n-1; } değilse { a.sec=(a.sec+n-1)%n; }
-        } değilse { a.sec=(a.sec+1)%n; }
+            eğer a.kurulu ve a.sec<=0 { a.sec=17; }
+            değilse eğer a.sec==17 veya a.sec<0 { a.sec=n-1; }
+            değilse { a.sec=(a.sec+n-1)%n; }
+        } değilse eğer a.sec==17 { a.sec=0; }
+        değilse eğer a.kurulu ve a.sec==n-1 { a.sec=17; }
+        değilse { a.sec=(a.sec+1)%n; }
     }
     değilse eğer kod==28 { masa_ayar_sec(a,a.sec,is); }
     değilse { ver yanlış; }
@@ -6359,6 +6372,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken simge_surukle: MasaSimgeSurukle=MasaSimgeSurukle {simge:hiç,x:0,y:0,hareket:yanlış,iptal:yanlış};
     değişken son_girdi: tam64=sis_tik();
     değişken guc_onay_paneli: mantıksal=yanlış;
+    değişken guc_ekran: mantıksal=yanlış;
     değişken kapat_belge: tam32= -1;
     değişken metin_tik: TikSecimi=secim_tik_yeni();
     eğer oturum {
@@ -6369,7 +6383,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         menu=ana_menu;
     }
     iken doğru {
-        eğer oturum ve sis_tik()-son_girdi>=(100*erisim.bos_sn) olarak tam64 {
+        eğer oturum ve (guc_ekran veya sis_tik()-son_girdi>=(100*erisim.bos_sn) olarak tam64) {
+            guc_ekran=yanlış;
             eğer sis_ekran_temizle(0)!=0 { ver 3; }
             değişken uyandi: mantıksal=yanlış;
             iken değil uyandi {
@@ -6612,7 +6627,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         değişken ham_kod: tam64=sis_alan(olay,1);
         değişken ham_mod: tam64=sis_alan(olay,4)&15;
         eğer oturum ve (durum&8796093022216)==8796093022208 {
-            eğer değil guc_onay_paneli {
+            değişken secim: tam64=0;
+            eğer değil guc_onay_paneli { secim=sis_masa_guc(5); }
+            eğer secim==2 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+            eğer secim==1 {
+                guc_ekran=doğru;
+                durum=masa_durum_oku();
+            } değilse eğer değil guc_onay_paneli {
                 guc_onay_paneli=doğru;
                 değişken uyari: tam32=32768;
                 için p: m.pencereler {
@@ -6622,7 +6643,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 masa_hasar_ekle(&değişken h,&m,masa_bildirim_alan(&m));
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             }
-            eğer tur==1 {
+            eğer guc_onay_paneli ve tur==1 {
                 değişken harf: tam64=sis_alan(olay,2);
                 eğer (harf==69 veya harf==101 veya ham_kod==28) ve sis_masa_guc(3)==0 {
                     masa_oturum_kaydet(masa_kayit,&m,oturumlar);
@@ -7094,13 +7115,16 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken tik_adet: tam32=0;
                     eğer tiklandi { tik_adet=secim_tik(&değişken metin_tik,p.kimlik,sx,sy,sis_tik()); }
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
-                    değişken ayar_satiri: mantıksal=sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya (sy>=11 ve sy<=16));
+                    değişken ayar_secim: tam32=sy;
+                    eğer değil erisim.ag_sekme ve erisim.kurulu ve erisim.olcek==2 ve sy==9 { ayar_secim=17; }
+                    değişken ayar_satiri: mantıksal=sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya
+                        (sy>=11 ve sy<=16) veya (ayar_secim==17 ve erisim.kurulu));
                     eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4 veya sy==10 veya ((sy==11 veya sy==12) ve erisim.kurulu); }
                     eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve ayar_satiri ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
                         değişken once_tema: tam32=m.tema;
-                        erisim.sec=sy;
-                        masa_ayar_sec(&değişken erisim,sy,is);
+                        erisim.sec=ayar_secim;
+                        masa_ayar_sec(&değişken erisim,ayar_secim,is);
                         olcum=masa_olcum(is,cpu.grafik); saat=masa_saat(is,olcum.saat_dakika);
                         masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                         t=dizi_al(oturumlar,no);

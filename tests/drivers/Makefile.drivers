@@ -2674,6 +2674,14 @@ dalga51-cubuk:
 _dalga51-cubuk: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh cubuk
 
+.PHONY: dalga51-guc-ayari _dalga51-guc-ayari
+test-drivers: dalga51-guc-ayari
+dalga51-guc-ayari:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-guc-ayari: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh guc-ayari
+
 .PHONY: dalga51-kare _dalga51-kare
 test-drivers: dalga51-kare
 dalga51-kare:

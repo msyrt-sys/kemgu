@@ -38,7 +38,7 @@ kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rot
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
 kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::uygulama::durum::{ durum_sec };
-kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_ag_profili, ayar_ag_metin, ayar_esp_ag };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_ag_profili, ayar_ag_metin, ayar_esp_ag, AYAR_GUC_SOR, AYAR_GUC_KAPAT };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
@@ -110,6 +110,8 @@ küresel değişken ks_acilis_ms: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_kapat: mantıksal = yanlış;
 küresel değişken ks_guc_onay: mantıksal = yanlış;
+// Ayarlar yüklenene kadar güç düğmesi onay ister.
+küresel değişken kd_guc_dugmesi: tam32 = 0;
 küresel değişken ks_guc_yeniden: mantıksal = yanlış;
 küresel değişken ks_guc_uyku: mantıksal = yanlış;
 küresel değişken ks_masa_usb: tam64 = 0;
@@ -12296,6 +12298,7 @@ işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
             kt_kod=0; kt_ilk_bekleme=gecikme; kt_aralik=aralik;
         }
         kd_saat_dakika=a.saat_dakika;
+        kd_guc_dugmesi=a.guc_dugmesi;
         ag_ayar_dns=a.dns; ag_ayar_dns2=a.dns2; ag_dns_on_son=0;
         eğer a.sabit_ip {
             eğer ag_ip_ayarla(a.ip,a.onek,a.gecit)<0 { bm_yaz("UYARI sabit ag ayari uygulanamadi"); }

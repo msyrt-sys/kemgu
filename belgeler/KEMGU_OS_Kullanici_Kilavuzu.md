@@ -81,10 +81,13 @@ ag durum
 
 ### Güç düğmesi
 
-ACPI güç düğmesine bir kez basıldığında masaüstü kapanış onayını açar.
-Enter ile onaylayın veya Esc ile kapatın. KEMGU kapanırken pencere
-yerleşimini ve oturumu kaydedip diskleri eşitler. Sonraki açılışta
-masaüstü son yerleşimi geri yükler.
+Kurulu masaüstünde **Ayarlar → Güç düğmesi** satırına tıklayın veya
+ok tuşlarıyla seçip Enter'a basın. **Sor** varsayılan ayardır ve kapanış
+onayını açar. Enter ile onaylayın veya Esc ile kapatın. **Kapat** doğrudan
+temiz kapanışı başlatır. **Uyku / ekran kapat**, ACPI S3 varsa sistemi
+uyutur. S3 yoksa ekran kararır ve tuş ya da fare hareketiyle geri gelir.
+KEMGU kapanırken pencere yerleşimini ve oturumu kaydedip diskleri
+eşitler. Sonraki açılışta masaüstü son yerleşimi geri yükler.
 
 Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
 oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
@@ -242,6 +245,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | `arayuz_olcegi` | 100 (varsayılan), 150 veya 200 |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
 | `tema` | x86 masaüstünde `otomatik` saati izler. Varsayılan `elle` seçili temayı kullanır. |
+| `guc_dugmesi` | `sor` (varsayılan), `kapat` veya `uyku` |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
