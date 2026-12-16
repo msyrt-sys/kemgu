@@ -92,6 +92,7 @@ Ctrl+C ön plan sürecini sonlandırır. Kabuk `^C` yazar ve komut almaya döner
 | Düzenleyici | Ctrl+F | İleri ara. Dosyanın sonunda arama başa döner. Terminal düzenleyicisinde Ctrl+B geriye doğru arar. |
 | Web görüntüleyici | Ctrl+L, Alt+Sol / Alt+Sağ | Adres çubuğu, geri ve ileri. |
 | Web görüntüleyici | Ctrl+F, Ctrl+S | Sayfada bul ve HTML içeriğini `/ev` dizinine kaydet. |
+| Web görüntüleyici | Ctrl+D, Ctrl+B, Ctrl+H | Yer imi ekle, yer imlerini aç veya ziyaret geçmişini göster. Oklarla seç, Enter ile aç, Esc ile listeyi kapat. |
 | Düzenleyici | Ctrl+I | Türkçe harfe duyarlı veya duyarsız karşılaştırmayı seç. |
 | Düzenleyici | Ctrl+H | Arananı ve yeni metni gir. 1 tek eşleşmeyi, 2 tümünü seçer. Masaüstünde Enter uygular, Esc iptal eder. Terminal düzenleyicisinde E ile onaylayabilirsin. |
 | Düzenleyici | Ctrl+G | Birden başlayan satır numarasına git. |

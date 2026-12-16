@@ -1942,6 +1942,7 @@ listeleri ve kalın vurguları terminalde biçimlendirir.
 Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
 dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.
+Ctrl+D yer imi ekler. Ctrl+B yer imlerini, Ctrl+H ziyaret geçmişini açar.
 
 Düzenle'de Ctrl+F metin arar. Ctrl+H arananı ve yeni metni ister.
 1 tek eşleşmeyi, 2 tümünü değiştirir. Ctrl+I harfe duyarlılığı
@@ -2137,6 +2138,11 @@ yeniden yazıp Enter'a basmak sıradaki eşleşmeyi gösterir. Ctrl+S
 sayfanın HTML içeriğini kaydeder. Dosya adını uzantısıyla girip
 Enter'a basın. Yeni dosya `/ev` altında oluşur. Aynı adlı dosya
 varsa başka bir ad seçebilirsiniz.
+
+Ctrl+D açık sayfayı yer imlerine ekler. Ctrl+B yer imlerini, Ctrl+H
+ziyaret geçmişini gösterir. Oklarla bir kayıt seçin ve Enter ile açın.
+Esc sayfaya döner. Yer imleri ve son başarılı 16 ziyaret
+`/ev/.web/` altında saklanır. Yer imi listesi en çok 16 adres tutar.
 
 #### Resim galerisi
 

@@ -388,3 +388,19 @@ geçici dizin sayısı 0.
 
 Ham çıktı ve zaman raporları `build/dalga48/son-{1,2}*` altında.
 `lint` ve kapsam denetimi geçti. Ek havuz bundan sonra açıldı.
+
+## Ek 1. Yer imleri ve ziyaret geçmişi
+
+Ctrl+D açık sayfayı yer imlerine ekliyor. Ctrl+B yer imlerini,
+Ctrl+H başarılı ziyaretleri açıyor. Listeler en yeni kayıtla
+başlıyor ve her biri 16 adres tutuyor. Kayıtlar `/ev/.web/`
+altındaki `yer-imleri.txt` ve `gecmis.txt` dosyalarında saklanıyor.
+
+`dalga43-tarayici` iki derleyicide boş listeyi, yinelenen yer
+imini, klavyeyle seçmeyi ve pencere yeniden açıldığında kaydı
+gösterdi. Konak FAT okuyucusu iki dosyanın adreslerini doğruladı.
+HTTP hatası ziyaret geçmişine eklenmedi. Yer imi yazımını
+atlayan mutasyon, iki derleyicide de yinelenen yer imi denetiminde
+kırmızı verdi. Kayıtlar `build/dalga48/18-web*.log` altında.
+
+[Yer imi paneli](dalga48_ekranlar/18_yer_imleri.png)

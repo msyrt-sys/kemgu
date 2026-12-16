@@ -152,6 +152,7 @@ Kurulu sistem düzeni kaydeder. Görev çubuğu etkin düzeni gösterir.
 KEMGU menüsünde **Metin tarayıcı** ile HTTP ve HTTPS belgelerini açın.
 Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ geçmişte gezinir. Ctrl+F
 sayfada arar. Ctrl+S dosya adı sorup HTML'yi `/ev` altında saklar.
+Ctrl+D yer imi ekler. Ctrl+B yer imlerini, Ctrl+H ziyaret geçmişini açar.
 
 **Düzenle** penceresinde Ctrl+S belgeyi kaydeder. Ctrl+F arar,
 Ctrl+I harfe duyarlılığı değiştirir ve Ctrl+H bir veya tüm eşleşmeleri

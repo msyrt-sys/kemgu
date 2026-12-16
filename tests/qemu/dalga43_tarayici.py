@@ -14,6 +14,7 @@ from time import monotonic
 
 from PIL import Image
 
+from acilis_kaydi import icerik
 from dalga12_kahin import boot
 from dalga12_fat import Fat
 from dalga39_https_qemu import DNS, IP
@@ -170,6 +171,11 @@ def kos(w, derleyici, kaynak, ornek):
                 tus_vur(c, 'f1', 'alt')
                 tus_vur(c, 'ret')
                 satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
+                tus_vur(c, 'b', 'ctrl')
+                satir(2, 'Yer imleri')
+                satir(3, 'Henüz kayıt yok')
+                tus_vur(c, 'esc')
+                satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
                 git('https://dalga39.test/yon')
                 satir(1, 'https://dalga39.test/yon')
                 satir(3, 'Birinci sayfa', on=0xffffff)
@@ -254,10 +260,39 @@ def kos(w, derleyici, kaynak, ornek):
                 satir(2, 'Bu adda dosya zaten var')
                 git(f'http://{IP}/bozuk')
                 satir(5, 'Görünür', on=0x9dd9ff)
+                tus_vur(c, 'd', 'ctrl')
+                satir(2, 'Yer imi eklendi')
+                tus_vur(c, 'd', 'ctrl')
+                satir(2, 'Yer imi zaten var')
+                tus_vur(c, 'h', 'ctrl')
+                satir(2, 'Geçmiş')
+                satir(3, f'http://{IP}/bozuk', arka=0x285482)
+                tus_vur(c, 'down')
+                satir(4, f'http://{IP}/html', arka=0x285482)
+                tus_vur(c, 'esc')
+                satir(5, 'Görünür', on=0x9dd9ff)
+                tus_vur(c, 'f4', 'alt')
+                uygulama_hucre(c, 72, 92, '> ')
+                tus_vur(c, 'f1', 'alt')
+                tus_vur(c, 'ret')
+                tus_vur(c, 'b', 'ctrl')
+                satir(2, 'Yer imleri')
+                _, ppm = satir(3, f'http://{IP}/bozuk', arka=0x285482)
+                with Image.open(ppm) as kare:
+                    kare.save(ornek.with_suffix('.yerimi.png'))
+                tus_vur(c, 'ret')
+                satir(5, 'Görünür', on=0x9dd9ff)
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
-        assert Fat(usb[1].read()).get('/sayfa.html') == HTML
+        fat = Fat(usb[1].read())
+        assert fat.get('/sayfa.html') == HTML
+        assert icerik(fat, '.web/yer-imleri.txt') == f'http://{IP}/bozuk\n'.encode()
+        gecmis = icerik(fat, '.web/gecmis.txt').splitlines()
+        assert gecmis[:2] == [f'http://{IP}/{y}'.encode() for y in ('bozuk', 'html')]
+        assert f'http://{IP}/yok'.encode() not in gecmis
+        assert len(gecmis) == len(set(gecmis)) <= 16
+        print('DALGA48 YER İMİ ve GEÇMİŞ pencere yeniden açıldı, FAT doğrulandı', flush=True)
     print('DALGA48 HTTP OK HTTP/TLS, 301/302 sınırı, uzunluk, parçalı gzip, kesik yanıt ve zaman aşımı')
 
 
