@@ -2666,6 +2666,14 @@ dalga51-cpu:
 _dalga51-cpu: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh cpu
 
+.PHONY: dalga51-cubuk _dalga51-cubuk
+test-drivers: dalga51-cubuk
+dalga51-cubuk:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-cubuk: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh cubuk
+
 .PHONY: dalga51-kare _dalga51-kare
 test-drivers: dalga51-kare
 dalga51-kare:

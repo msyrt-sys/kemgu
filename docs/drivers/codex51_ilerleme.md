@@ -291,3 +291,16 @@ bir kez `Geri dönüş` okudu. Kesik indirme, hatalı özet ve dolu ESP
 denemelerinde ESP özeti değişmedi. `Hazır` kaydını atlayan mutasyon
 iki derleyicide reddedildi. Ham kayıtlar `build/dalga51/ek1-*.log`.
 [Güncelleme geçmişi](dalga51_ekranlar/ek1_guncelleme_gecmisi.png)
+
+## Ek 2. Görev çubuğu CPU grafiği
+
+Disk ve Bellek arasındaki 22 pikselde, çevrimiçi çekirdeklerin toplam
+kapasite kullanımı yaklaşık yarım saniyelik 11 sütunla çiziliyor.
+QMP dört vCPU'da iki yük PID'sini bağımsız izledi. Kâhin boş, %50,
+eski ve yeni yükün doğru sıradaki sütunları ve tekrar boş durumlarını
+piksel piksel denetledi. Bir ilk koşuda yük kaldırılırken oluşan ara
+örnek, kâhinin geçiş deseninde eksikti. Ara örnek eklenince tek başına
+üç ardışık koşu iki derleyicide geçti. Sütun yüksekliğini sıfırlayan
+mutasyon reddedildi. `dalga51-cpu` ve `dalga42-cubuk` iki derleyicide
+geçti. Ham kayıtlar `build/dalga51/ek2-*.log`.
+[CPU grafiği](dalga51_ekranlar/ek2_cpu_grafigi.png)

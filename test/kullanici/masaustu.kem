@@ -228,7 +228,8 @@ yapı MasaIcerik {
     gecis: PencereGecis; gecis_acik: mantıksal;
     kesit: PencereAlan; kesit_ciz: mantıksal;
 }
-yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64; ag_ip: mantıksal;}
+yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: tam64; ag_ip: mantıksal; cpu_grafik: tam64;}
+yapı MasaCpuOlcum {adet: tam64; sure: tam64; bos: tam64; grafik: tam64;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
     taban: tam64;
@@ -1709,15 +1710,47 @@ işlev masa_yuzde(toplam: tam64,bos: tam64) -> tam64 {
     eğer toplam<=0 veya bos<0 veya bos>toplam { ver -1; }
     ver (toplam-bos)*100/toplam;
 }
-işlev masa_olcum(is: tam64) -> MasaOlcum {
+işlev masa_olcum(is: tam64,cpu_grafik: tam64) -> MasaOlcum {
     değişken ag_ip: mantıksal=sis_ag_bilgi(is+96,96)==96 ve sis_alan(is+96,1)!=0;
-    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0,ag_ip:ag_ip};
+    değişken bos: MasaOlcum=MasaOlcum {kurulu:yanlış,disk:-1,bellek:-1,saat_dakika:0,ag_ip:ag_ip,cpu_grafik:cpu_grafik};
     // Eski çekirdek çağrının ilk 48 baytını doldurur.
     term_sayi_koy(is,6,0);term_sayi_koy(is,7,0);term_sayi_koy(is,8,0);
     eğer sis_sistem_olcum(is,72)!=0 { ver bos; }
     değişken toplam: tam64=sis_alan(is,6);
     ver MasaOlcum {kurulu:toplam>0,disk:masa_yuzde(toplam,sis_alan(is,7)),bellek:masa_yuzde(sis_alan(is,3),sis_alan(is,4)),
-        saat_dakika:sis_alan(is,8),ag_ip:ag_ip};
+        saat_dakika:sis_alan(is,8),ag_ip:ag_ip,cpu_grafik:cpu_grafik};
+}
+işlev masa_cpu_grafik(cpu: &değişken MasaCpuOlcum,is: tam64) {
+    değişken adet: tam64=sis_islemci_sayisi();
+    değişken sure: tam64=0; değişken bos: tam64=0;
+    değişken i: tam64=0;
+    iken i<adet {
+        // İlk 64 bayt eski çekirdeklerle ortaktır. Uzantı yoksa grafiği boş bırak.
+        term_sayi_koy(is,8,0); term_sayi_koy(is,9,0);
+        eğer sis_islemci_kayit(i,is,80)!=0 veya sis_alan(is,8)<=0 { ver; }
+        sure=sure+sis_alan(is,8); bos=bos+sis_alan(is,9);
+        i=i+1;
+    }
+    eğer cpu.adet==adet ve cpu.sure>0 ve sure>cpu.sure ve bos>=cpu.bos {
+        değişken aralik: tam64=sure-cpu.sure;
+        değişken bosluk: tam64=bos-cpu.bos;
+        eğer bosluk>aralik { bosluk=aralik; }
+        değişken seviye: tam64=(10*(aralik-bosluk)+aralik/2)/aralik;
+        // On bir sütun. En yeni örnek en sağda, her sütun dört bitle saklanır.
+        cpu.grafik=((cpu.grafik<<4)|seviye)&0xfffffffffff;
+    }
+    cpu.adet=adet; cpu.sure=sure; cpu.bos=bos;
+}
+işlev masa_cpu_satiri(taban: tam64,y: tam32,ofset: tam32,grafik: tam64,renk: tam32) {
+    değişken sutun: tam32=0;
+    iken sutun<11 {
+        değişken seviye: tam32=((grafik>>(4*(10-sutun)))&15) olarak tam32;
+        eğer y>=17-seviye {
+            değişken x: tam32=ofset+346+2*sutun;
+            masa_satir_doldur(taban,x,x+2,renk);
+        }
+        sutun=sutun+1;
+    }
 }
 işlev masa_ses_yaz(a: MasaErisim,is: tam64) {
     eğer değil a.kurulu { ver; }
@@ -1846,6 +1879,9 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
         }
         masa_sanal_satiri(m,taban,y);
         masa_durum_satiri(taban,y-m.yuk,durum,ofset,olcum.ag_ip);
+        eğer m.duvar ve m.gen>=480 ve olcum.cpu_grafik!=0 ve y>=m.yuk+7 ve y<m.yuk+17 {
+            masa_cpu_satiri(taban,y-m.yuk,ofset,olcum.cpu_grafik,on);
+        }
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
         masa_pil_satiri(taban,y-m.yuk,durum,ofset);
         eğer masa_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
@@ -5331,7 +5367,7 @@ işlev masa_gorev_tus(t: &değişken MasaTerminal,kod: tam64) {
 }
 
 işlev masa_takvim_tarih(is: tam64) -> seçimlik<RtcAn> {
-    değişken olcum: MasaOlcum=masa_olcum(is);
+    değişken olcum: MasaOlcum=masa_olcum(is,0);
     değişken fark: tam64=olcum.saat_dakika;
     eğer sis_saat(is)!=0 { ver hiç; }
     değişken a: RtcAn=RtcAn {yil:sis_alan(is,0) olarak tam32,ay:sis_alan(is,1) olarak tam32,
@@ -6237,7 +6273,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         masa_cwd=dizi_al(oturumlar,0).cwd;
         erisim=masa_erisim_oku(is);
         masa_kisisel_oku(&değişken erisim,is);
-        erisim.kurulu=masa_olcum(is).kurulu;
+        erisim.kurulu=masa_olcum(is,0).kurulu;
         erisim.kip=kip;
         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
         eğer erisim.kurulu {
@@ -6268,7 +6304,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
         eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
     } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-    değişken olcum: MasaOlcum=masa_olcum(is);
+    değişken cpu: MasaCpuOlcum=MasaCpuOlcum {adet:0,sure:0,bos:0,grafik:0};
+    eğer oturum { masa_cpu_grafik(&değişken cpu,is); }
+    değişken olcum: MasaOlcum=masa_olcum(is,cpu.grafik);
     değişken saat: tam64=masa_saat(is,olcum.saat_dakika);
     değişken durum: tam64=masa_durum_oku();
     eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
@@ -6523,7 +6561,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer (yeni_durum&1)==0 { bildirimler=bildirimler|256; }
                 değilse { bildirimler=bildirimler|512; }
             }
-            değişken yeni_olcum: MasaOlcum=masa_olcum(is);
+            eğer oturum { masa_cpu_grafik(&değişken cpu,is); }
+            değişken yeni_olcum: MasaOlcum=masa_olcum(is,cpu.grafik);
             değişken yeni: tam64=masa_saat(is,yeni_olcum.saat_dakika);
             değişken tema_degisti: mantıksal=yanlış;
             eğer oturum ve erisim.sistem.tema_otomatik {
@@ -6534,7 +6573,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
             }
             eğer tema_degisti veya durum!=yeni_durum veya olcum.kurulu!=yeni_olcum.kurulu veya olcum.disk!=yeni_olcum.disk veya
-                olcum.bellek!=yeni_olcum.bellek veya olcum.ag_ip!=yeni_olcum.ag_ip {
+                olcum.bellek!=yeni_olcum.bellek veya olcum.ag_ip!=yeni_olcum.ag_ip veya olcum.cpu_grafik!=yeni_olcum.cpu_grafik {
                 durum=yeni_durum; saat=yeni;
                 olcum=yeni_olcum;
                 eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
@@ -7062,7 +7101,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         değişken once_tema: tam32=m.tema;
                         erisim.sec=sy;
                         masa_ayar_sec(&değişken erisim,sy,is);
-                        olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika);
+                        olcum=masa_olcum(is,cpu.grafik); saat=masa_saat(is,olcum.saat_dakika);
                         masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                         t=dizi_al(oturumlar,no);
                         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
@@ -7255,7 +7294,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değişken once_tema: tam32=m.tema;
                 eğer masa_ayar_tus(&değişken erisim,&değişken m,kod,sis_alan(olay,2),is) {
                     değişken dilim_degisti: mantıksal=once.sistem.saat_dakika!=erisim.sistem.saat_dakika;
-                    eğer dilim_degisti { olcum=masa_olcum(is); saat=masa_saat(is,olcum.saat_dakika); }
+                    eğer dilim_degisti { olcum=masa_olcum(is,cpu.grafik); saat=masa_saat(is,olcum.saat_dakika); }
                     masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                     eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
                     eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once_tema!=m.tema veya once.etkiler!=erisim.etkiler veya once.duvar_bolge!=erisim.duvar_bolge veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {

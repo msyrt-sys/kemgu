@@ -21,10 +21,14 @@ tur() (
         guncel) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" ;;
         grafik) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" --grafik ;;
         acpi) python3 -B tests/qemu/dalga51_acpi.py "$w" ;;
-        cpu)
+        cpu|cubuk)
             python3 -B tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "$derleyici"
             python3 -B tests/qemu/surec_elf.py "$w/yuk.elf" --kaynak tests/qemu/dalga51_yuk.kem --derleyici "$derleyici"
-            python3 -B tests/qemu/dalga51_cekirdek.py "$w"
+            if [[ "$kip" == cubuk ]]; then
+                python3 -B tests/qemu/dalga51_cekirdek.py "$w" --grafik
+            else
+                python3 -B tests/qemu/dalga51_cekirdek.py "$w"
+            fi
             ;;
         kare)
             python3 -B - "$w" <<'PY'

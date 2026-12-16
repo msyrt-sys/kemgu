@@ -2162,6 +2162,9 @@ süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir. A
 grafikler son 60 saniyeyi soldan sağa çizer. Üst satırdaki C0, C1 ve
 sonraki değerler her çekirdeğin son ölçüm aralığındaki kullanımını gösterir.
 Çekirdekler tek satıra sığmazsa F3 ile sonraki grubu açın.
+Görev çubuğunda Disk ile Bellek arasındaki küçük CPU grafiği tüm çevrimiçi
+çekirdeklerin toplam kullanımını gösterir. Her sütun yaklaşık yarım
+saniyedir. En yeni örnek sağdadır.
 Kabuktaki `islemci` komutu çevrimiçi çekirdekleri, APIC kimliklerini,
 zamanlayıcı sayacını, farklı süreç sayısını ve birikimli boşta oranını
 gösterir. Örneğin dört çekirdekli bir konukta C0–C3 görünür.
