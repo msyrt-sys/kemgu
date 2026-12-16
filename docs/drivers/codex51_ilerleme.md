@@ -171,3 +171,12 @@ TSC'sinden, fareden piksele süre QMP ve bağımsız PSF'den alındı.
 doğruladı. Sunum süresini sıfıra sabitleyen mutasyon iki derleyicide de
 reddedildi. Ham kayıtlar `build/dalga51/10-*.log`.
 [Sürükleme karesi](dalga51_ekranlar/10_kare.png)
+
+## Ara tam takım 10
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0 verdi. Zaman raporu 264 kapı ve 22 dk 16 sn gösterdi. Kapı
+tablosundaki adlar ilk koşuyla eşleşti. Altı geçici dizin koşu öncesi
+ayrıldı, disk denetimi başlangıç ve sonda sıfır geçici dizin buldu.
+Önbellek kapısı ve iki bileşik kapı süre bütçesinin üstünde kaldı.
+Ham kayıtlar `build/dalga51/tam-10/`.
