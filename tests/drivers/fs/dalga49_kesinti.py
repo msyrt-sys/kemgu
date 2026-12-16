@@ -116,22 +116,27 @@ def fat_icerik(w, veri):
             oku(veri[:ilk] + b + veri[ikinci:], 2), False)
 
 
-def konak_oku(w, part, fs):
+def konak_oku(w, part, fs, *, onar=False):
     veri = part.read()
     imaj = w / 'kontrol.img'
     seyrek_yaz(imaj, veri)
     try:
+        if onar:
+            tamir = subprocess.run(['e2fsck', '-fp', imaj], capture_output=True,
+                                   env={**os.environ, 'LC_ALL': 'C'}, check=False)
+            (w / 'e2fsck-onarim.log').write_bytes(tamir.stdout + tamir.stderr)
+            assert tamir.returncode in (0, 1, 2), (tamir.returncode, w / 'e2fsck-onarim.log')
         komut = ['fsck.fat', '-vn'] if fs == 'esp' else ['e2fsck', '-fn']
         sonuc = subprocess.run([*komut, imaj], capture_output=True,
                                env={**os.environ, 'LC_ALL': 'C'}, check=False)
-        (w / 'fsck.log').write_bytes(sonuc.stdout + sonuc.stderr)
+        (w / ('onarim-fsck.log' if onar else 'fsck.log')).write_bytes(sonuc.stdout + sonuc.stderr)
         if sonuc.returncode not in ({0, 1} if fs == 'esp' else {0, 4}):
             raise RuntimeError(f'{fs} fsck çalıştırma hatası {sonuc.returncode}: {w / "fsck.log"}')
         if fs == 'esp':
             return (sonuc.returncode, *fat_icerik(w, veri))
         dump = subprocess.run(['debugfs', '-R', f'cat {EXT_YOL}', imaj],
                               capture_output=True, env={**os.environ, 'LC_ALL': 'C'}, check=False)
-        (w / 'debugfs.log').write_bytes(dump.stderr)
+        (w / ('onarim-debugfs.log' if onar else 'debugfs.log')).write_bytes(dump.stderr)
         tanilar = [satir for satir in dump.stderr.splitlines() if not satir.startswith(b'debugfs ')]
         if any(b'File not found' in satir for satir in tanilar):
             durum = 'eksik'
@@ -144,7 +149,7 @@ def konak_oku(w, part, fs):
         imaj.unlink()
 
 
-def dene(w, sablonlar, fs, nokta):
+def dene(w, sablonlar, fs, nokta, *, dogrula=False):
     w.mkdir()
     (w / 'k.elf').symlink_to('../k.elf')
     partlar = []
@@ -188,7 +193,28 @@ def dene(w, sablonlar, fs, nokta):
         if not nokta:
             beklenen = (0, 'yeni', 'yeni', True) if fs == 'esp' else (0, 'yeni', '', '')
             assert sonuc == beklenen, (fs, sonuc, w)
-        return adimlar, sonuc, monotonic() - ilk
+        kurtarma = ''
+        if nokta and dogrula:
+            rc, icerik, ayna_icerik, _ = sonuc
+            assert icerik in {'eski', 'yeni'}, (fs, nokta, sonuc, w)
+            if fs == 'esp':
+                assert ayna_icerik == icerik, (fs, nokta, sonuc, w)
+                with esp.disk.open('rb') as f:
+                    f.seek((esp.start + 8) * 512)
+                    imza, _, gunluk = unpack_from('<4sII', f.read(12))
+                assert imza == b'KGJ1' and gunluk in {0, 1, 3}, (fs, nokta, gunluk, w)
+                yeniden = w / 'yeniden'
+                yeniden.mkdir()
+                (yeniden / 'k.elf').symlink_to('../k.elf')
+                with boot(yeniden, esp, nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+                    BoruConsole(yeniden, q, p, seri).shutdown()
+                bek = 'yeni' if gunluk == 1 else icerik
+                assert konak_oku(yeniden, esp, fs) == (0, bek, bek, True), (fs, nokta, bek, yeniden)
+                kurtarma = bek
+            else:
+                assert konak_oku(w, sata, fs, onar=True) == (0, icerik, '', ''), (fs, nokta, rc, w)
+                kurtarma = icerik
+        return adimlar, (*sonuc, kurtarma), monotonic() - ilk
     finally:
         for part in partlar:
             part.disk.unlink(missing_ok=True)
@@ -210,7 +236,7 @@ def noktalar(taban, tohum, adet):
     return secim
 
 
-def kos(w, tohum, adet, deneme, isci):
+def kos(w, tohum, adet, deneme, isci, dogrula):
     sablonlar = imaj_uret(w)
     taban = {}
     for fs in ('esp', 'ext2'):
@@ -223,7 +249,7 @@ def kos(w, tohum, adet, deneme, isci):
     def satir(secili):
         fs, nokta = secili
         alt = w / f'{fs}-{nokta:03}'
-        adimlar, sonuc, sure = dene(alt, sablonlar, fs, nokta)
+        adimlar, sonuc, sure = dene(alt, sablonlar, fs, nokta, dogrula=dogrula)
         assert adimlar == taban[fs][:nokta], (fs, nokta, alt / 'dalga12.seri')
         tur, _, adres = adimlar[-1]
         return tohum, fs, nokta, tur, adres, *sonuc, f'{sure:.3f}'
@@ -232,7 +258,7 @@ def kos(w, tohum, adet, deneme, isci):
             ThreadPoolExecutor(max_workers=isci) as havuz:
         kayit = csv.writer(f)
         kayit.writerow(('tohum', 'fs', 'nokta', 'yazim', 'adres', 'fsck_rc', 'dosya',
-                       'fat2_dosya', 'fat_aynalari_esit', 'sure_sn'))
+                       'fat2_dosya', 'fat_aynalari_esit', 'onarilan_dosya', 'sure_sn'))
         for sonuc in havuz.map(satir, secim):
             kayit.writerow(sonuc)
             f.flush()
@@ -247,6 +273,7 @@ if __name__ == '__main__':
     ap.add_argument('--adet', type=int, default=50)
     ap.add_argument('--deneme', action='store_true')
     ap.add_argument('--isci', type=int, default=1)
+    ap.add_argument('--dogrula', action='store_true', help='Konuk ve konak kurtarmasından sonraki içeriği denetle')
     args = ap.parse_args()
     dizin = args.dizin.resolve()
     if not dizin.is_relative_to(KOK / 'build') or args.adet < 1 or args.isci < 1:
@@ -254,4 +281,4 @@ if __name__ == '__main__':
     if args.konuk_uret:
         konuk_uret(dizin / KAYNAK.name)
     else:
-        kos(dizin, args.tohum, args.adet, args.deneme, args.isci)
+        kos(dizin, args.tohum, args.adet, args.deneme, args.isci, args.dogrula)

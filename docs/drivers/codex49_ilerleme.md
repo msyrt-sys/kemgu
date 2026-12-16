@@ -45,3 +45,26 @@ Süre dışındaki sonuçlar `dalga49_olcumler/kesinti-taban.csv` içinde.
 ESP'de farklı çekirdek boyları nedeniyle değişen sektör adresleri
 iki ayrı sütunda tutuluyor.
 Tekrar komutu `bash tests/drivers/fs/dalga49_kesinti.sh --isci 3`.
+
+## 5. Kalıcı yazma sırası
+
+ESP tanı yazımları uygun ayrılmış alanı olan FAT32 biriminde mevcut
+sektör günlüğünü kullanıyor. ext2 dosya yazımı önce dolaylı blokları ve
+tahsisleri kalıcılaştırıyor, inode ve dizin girdisini yayımlıyor, eski
+blokları son evrede bırakıyor. Sözleşme
+[Dosya sistemi yazma sırası](../../belgeler/Dosya_Sistemi_Yazma_Sirasi.md)
+belgesinde.
+
+Tohum 49 ile iki derleyici aynı 50 sonucu verdi. 25 ESP kesintisinin
+hepsinde konuk yeniden açıldı, iki FAT kopyası ve hedef dosya denetlendi.
+25 ext2 kesintisinin hiçbirinde yarım dosya kalmadı. Tüm ext2 imajları
+konakta gerekirse onarıldıktan sonra aynı eski veya yeni içeriği verdi.
+Ham imajlarda 24 ESP ve 7 ext2 denetim kaydı vardı. Bir ESP imajındaki
+FAT ayrışması yeniden açılışta giderildi. İki ESP kesintisinde konuk,
+etkin günlükteki yeni içeriği tamamladı.
+
+Eski çekirdekle mutasyon, ESP 37'de günlük yolunun yokluğunu ve ext2
+20'de yarım dosyayı yakaladı. Mevcut ext2 yazma, dizin ve dolu disk
+QEMU kapıları iki derleyicide geçti. Rapor
+`dalga49_olcumler/kesinti-yazma-sirasi.csv` ve ham günlükler
+`build/dalga49/` altında.
