@@ -33,3 +33,54 @@ bayt LE dosya boyu ve 32 bayt SHA-256 özeti içerir. İlk kayıt
 `CEKIRDEK.ELF` olmalıdır. Dizin girdilerini aynı sıradaki dosya baytları
 izler. Konuk imzayı, gövde uzunluğunu ve özetini, dosya adlarını, ELF
 sınıfını ve makine kodunu, her dosyanın boyunu ve özetini doğrular.
+
+## M900 için ilk ESP hazırlığı
+
+Kurulu sistemin ESP'sini ve `/ev` verisini yedekleyin. Başlangıç yuvalarını,
+M900'de iyi açıldığı bilinen çekirdekten ve ESP seçimli UEFI yükleyicisinden
+geliştirme makinesinde hazırlayın. Örnekte `build/onceki-ayar.txt` mevcut
+`/EFI/KEMGU/AYAR.TXT` dosyasının kopyasıdır. Dosya yoksa `--ayar` seçeneğini
+çıkarın.
+
+```sh
+python3 tools/guncelleme/esp_hazirla.py \
+  --efi build/uefi/esp/EFI/BOOT/BOOTX64.EFI \
+  --cekirdek build/bilinen-iyi.elf \
+  --ayar build/onceki-ayar.txt \
+  --yer MASAUSTU.ELF:2097152 \
+  build/m900-esp
+```
+
+Hazırlanan `EFI` ağacını M900'ün ESP'sindeki aynı yollara kopyalayın.
+Mevcut ESP'deki `/KEMGU/CEKIRDEK.ELF`, `/KEMGU/INDIR.ELF` ve
+`/KEMGU/MASAUSTU.ELF` dosyaları başlangıç sistemini ve kurtarma yolunu sağlar.
+Yayıncının 32 baytlık açık anahtarı `/KEMGU/YAYINCI.PUB` yolunda olmalıdır.
+İlk açılışta UEFI `KEMGU EFI ESP A IMI` satırını bildirir. Her çekirdek
+dosyası için varsayılan ayrılmış alan 4 MiB'dir. 64 KiB'den büyük kullanıcı
+ELF'leri için iki yuvada `--yer` ile alan ayırın. Her dosyanın boyu ayrılan
+alana sığmalıdır. Paket listesine alınan uygulamalar, yalnız o paketle
+açılan yuvada sistem uygulamalarının önüne geçer.
+
+## Paketi yerel ağda sunma
+
+```sh
+mkdir -p build/sunum
+python3 tools/guncelleme/paketle.py \
+  --anahtar build/yayinci.key --mimari x86_64 --surum 2 \
+  --cekirdek build/yeni.elf --uygulama build/masaustu.elf \
+  build/sunum/kemgu-2.kgu
+python3 -m http.server 8080 --bind 192.168.1.20 --directory build/sunum
+```
+
+Örnekteki `192.168.1.20` adresini geliştirme makinesinin yerel IPv4 adresiyle
+değiştirin. Sunum dizinine yalnız paketleri koyun. M900'ün kabuğunda
+`guncelle http://192.168.1.20:8080/kemgu-2.kgu` çalıştırın veya aynı adresi
+**Ayarlar → Ağ → Güncelle** alanına girin. `GUNCELLE ESP HAZIR` sonucunu
+gördüğünüzde yeniden başlatın. `GUNCELLE ESP SAGLIKLI` yeni sürümün onayını
+bildirir. Yeni bir paket için daha yüksek sürüm numarası seçin.
+
+İlk açılışlar ilerlemezse iki denemenin ardından yeniden başlatın. UEFI
+önceki iyi yuvayı seçer. Elle seçim için ESP'de `cekirdek_yuvasi=A` veya
+`cekirdek_yuvasi=B` değerini ve açılış izini kontrol edin. Bir sonraki
+ağ güncellemesinden önce `cekirdek_yuvasi=otomatik` değerini geri yükleyip
+sistemi bu kipte açın.

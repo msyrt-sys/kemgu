@@ -49,3 +49,16 @@ yeniden başlatma mesajını, FAT okuyucuyla deneme kaydını doğruladı.
 Deneme sayısını bire düşüren mutasyon diskteki kayıt denetiminde her iki
 derleyicide kırmızıya düştü. Lint geçti. Ham kayıtlar `build/dalga51/03-*`
 altında. [Ayarlar ekranı](dalga51_ekranlar/03_guncelle.png)
+
+## 4. M900 güncelleme kılavuzu
+
+Kılavuzda iyi çekirdekten ilk ESP yuvalarını oluşturma, büyük ELF'lere yer
+ayırma, imzalı paketi ayrı bir yerel sunum dizininde yayımlama ve yeniden
+açılışta yuvayı doğrulama adımları var. Konak aracı `esp_hazirla.py` yalnız
+yeni bir çıktı dizini üretir. Uygulanacak ESP kopyası kullanıcıya bırakıldı.
+
+İki derleyicinin ELF'iyle hazırlanan dizinlerde iki yuvanın boyutu,
+yayınlanan ayar, uygulama alanları ve CRC32 kayıtları Python kâhiniyle
+karşılaştırıldı. Var olan çıktı dizini ve geçersiz uygulama adı reddedildi.
+Bir baytı dışarıda bırakan CRC mutasyonu iki yuvada reddedildi. Lint
+geçti. Ham kayıtlar `build/dalga51/04-*.log`.
