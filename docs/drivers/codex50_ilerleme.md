@@ -208,3 +208,9 @@ Kılavuza ağ profili ve DNS2, yerel kullanıcı ve izin örnekleri, ext2
 sahipliği ve yük taraması sınıfları işlendi. Kılavuzun arama ve masaüstü
 yardım dizinleri üretildi. Belge örnekleri ve yardım karşılaştırması
 lint kapısından geçti.
+
+## Ara tam takım 15
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0 verdi. `c5f0193c` için 264 kapı 22 dk 56 sn sürdü.
+Disk denetiminde 0 geçici dizin kaldı. Kayıtlar `build/dalga50/ara-15/` altında.
