@@ -259,3 +259,17 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 - Yeni eşikle aynı yükte C 49/52, self-host 51/52 BSP örneği verdi;
   üç AP yine 52/52 idi. `dalga51-tik` 14/14 ve 13/14 BSP örneğiyle
   geçti. Lint uyarısız tamamlandı.
+
+## 17. Ardışık teslim takımları
+
+Spark'ta `9ac5e9c3` üzerinde iki tam takım sırayla koştu.
+İkisinde de `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış kodu 0 verdi. Her koşumda 264 kapı ve `test_tumu` geçti.
+Geçici dizin sayısı her koşumun başında ve sonunda sıfırdı.
+
+| Takım | Süre | Ham kayıt |
+| --- | ---: | --- |
+| 1 | 21 dk 54 sn | `build/dalga52/tam-final-1/` |
+| 2 | 21 dk 52 sn | `build/dalga52/tam-final-2/` |
+
+Bu iki koşumun ardından ek havuza geçildi.
