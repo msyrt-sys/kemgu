@@ -84,3 +84,10 @@ kapısı, Dalga 48'in PS/2 ile HTTP kapanış kontrolü ve lint geçti.
 `HLT` yerine `nop` koyulan iki ayrı çekirdekte BSP beş örneğin sıfırında
 HLT'deydi ve yaklaşık bir konak CPU'sının tamamını kullandı. Ölçüm
 kapısı iki mutasyonu da reddetti. Ham kayıtlar `build/dalga51/05-*.log`.
+
+## Ara tam takım 5
+
+Spark (`spark-3be1`) üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0 verdi. 265 kapı, 22 dk 49 sn. Başlangıçta ve sonda geçici
+dizin sayısı sıfırdı. Süre raporunda `calistir_cekirdek_onbellek`
+166,595 sn ile 138 sn bütçesini aştı. Ham kayıtlar `build/dalga51/tam-05/`.
