@@ -53,3 +53,26 @@ kapı tarifi 58,628 saniye sürdü ve 60 saniyelik bütçenin yüzde 97,7'sini
 kullandı. Her turdaki tüm ARM QEMU kayıtlarının süre toplamı en çok
 6,140 saniyeydi. Sürenin büyük bölümü konak hazırlığı ve derlemede
 geçti. Ham kayıtlar `build/x49/build/dalga49/yuk/tara-wnqepkwr/` altında.
+
+## C49-005 — USB klavyeli HTTP kapanışının tekrar ölçümü
+
+Dalga 48'deki iki farklı USB kapanış belirtisini araştırmak için
+e1000 ile yerel HTTP kâhini iki sabit Spark CPU'sunda yeniden koşuldu.
+Üç yüklü turun tamamında iki derleyici de geçti. Konak CPU doluluğu
+her turda %100, tarif süreleri 147,0–152,6 saniyeydi. Güncel kayıtta
+önceki ACK veya FIN durması tekrarlanmadı. USB kipindeki iki eski
+belirtinin ortak kökü açık. Ham turlar
+`build/dalga49/taslak16/http-zdc1gkz8/` altında.
+
+## C49-006 — HDA varsayılan zamanlayıcısında PCM kaybı
+
+Aynı HDA aygıtı ve alarm imajıyla varsayılan zamanlayıcı ile arka uç
+geri çağrısı ayrı koşuldu. Varsayılan kipte C derleyicisinin ikinci
+alarmında 2.160 örneğin yalnızca 109'u etkin kaldı. Bu alarmda
+QEMU iki DAC taşması, 21–46 ms gecikmiş zamanlayıcı aralıkları ve
+4.876,4 PCM RMS farkı kaydetti. Aynı imajın üç bağımsız tekrarında
+dalga biçimi geçti. Bir tekrar gecikme ve taşma izine rağmen
+eksiksiz kaldı. İki derleyici geri çağrı kipinde 4.320 alarm
+örneğini doğruladı ve DAC taşması kaydetmedi. Gecikmenin tek başına
+bozukluğa yol açtığı gösterilemedi. Ham WAV ve iz kayıtları
+`build/dalga49/taslak16/` altında.

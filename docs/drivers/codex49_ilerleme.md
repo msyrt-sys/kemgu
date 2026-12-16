@@ -252,3 +252,10 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
 32 dk 25 sn sürdü ve çıkış kodu 0 oldu. Açılış önbelleği,
 ARM64 FAT denetimi ve ek masaüstü özellikleri aynı kaynak ağacındaydı.
 Zaman çizelgesi `build/dalga49/ara-3-zaman.tsv`.
+
+## 16. Dalga 48 açık bulguları
+
+USB klavyeli e1000 HTTP kapısı üç yüklü C/self turda tekrar geçti.
+HDA'nın varsayılan zamanlayıcı kipinde bir C koşusunda PCM kaybı
+ile DAC taşması aynı alarmda görüldü. Üç tekrar ve arka uç geri
+çağrısı karşılaştırması C49-005 ve C49-006'da kayıtlı.
