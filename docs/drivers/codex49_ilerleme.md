@@ -218,3 +218,11 @@ temizleniyor. İki derleyicideki QMP senaryosu 31 günlük kaydın
 silindiğini, 29 günlük, gelecekteki, bozuk ve tarihsiz kayıtların
 kaldığını bağımsız FAT okuyucuyla doğruladı. Eski uygulamada 31
 günlük kayıt kaldığı için mutasyon reddedildi. Örnek `19_cop_yas.png`.
+
+## Ek 3. ZIP oluşturma
+
+Dosyalar'da F11 seçili dosyayı sıkıştırmasız ZIP'e kaydedip yeni
+arşivi açar. Python `zipfile` iki derleyicinin çıktısında Store
+yöntemini, CRC'yi ve dosya baytlarını doğruladı. Aynı adlı hedef
+korundu ve 64 KiB üzeri kaynak reddedildi. Eski uygulama F11 ile
+arşivi açmadığı için mutasyon reddedildi. Örnek `20_zip_yaz.png`.

@@ -1,5 +1,5 @@
-kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac };
-kullan drivers::fs::ustar::{ TarGirdisi, tar_listele, tar_verisi, tar_yol };
+kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac, zip_yaz };
+kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla, ifade_bilimsel };
@@ -4147,8 +4147,8 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     }
     eğer d.islem==67 { alt="Çöp boşaltılsın mı? E/H"; }
     eğer d.islem==0 ve metin_uzunluk(alt)==0 {
-        alt="F2 Görünüm · F5/F6 · Del";
-        eğer d.kurulu { alt="Del Çöp · F7 Çöp kutusu"; }
+        alt="F2 Görünüm · F5/F6 · Del · F11 ZIP";
+        eğer d.kurulu { alt="Del Çöp · F7 Çöp kutusu · F11 ZIP"; }
         eğer dosya_usb_mi(d.yol) { alt="F3 Güvenli çıkar"; }
         eğer d.cop { alt="F8 Geri al · F9 Boşalt"; }
     }
@@ -4191,6 +4191,32 @@ işlev dosya_isle(t: &değişken MasaTerminal, ad: metin, is: tam64) {
     değilse eğer a.sonuc==0 { t.dosya.ileti="İşlem tamamlandı"; }
     değilse { t.dosya.ileti=metin_birlestir("İşlem hatası ",tam_metin(a.sonuc)); }
 }
+işlev dosya_zip_olustur(t: &değişken MasaTerminal,is: tam64) -> metin {
+    eğer t.dosya.sec<0 { t.dosya.ileti="ZIP için bir dosya seçin"; ver ""; }
+    değişken g: MasaDosyaGirdi=dizi_al(t.dosya.girdiler,t.dosya.sec);
+    eğer g.dizin { t.dosya.ileti="ZIP için bir dosya seçin"; ver ""; }
+    değişken kaynak: metin=dosya_yol(t.dosya.yol,g.ad);
+    değişken hedef: metin=metin_birlestir(kaynak,".zip");
+    eğer sis_bilgi(hedef,is)==0 { t.dosya.ileti="Hedef zaten var"; ver ""; }
+    değişken b: MasaBelge=belge_bos();
+    eğer belge_oku(&değişken b,kaynak,is,65536,yanlış)!=0 {
+        t.dosya.ileti="Dosya okunamadı veya 64 KiB sınırını aşıyor"; ver "";
+    }
+    değişken girdi: TarYazGirdisi=TarYazGirdisi {ad:g.ad,dizin:yanlış,veri:b.t.veri};
+    eşleş zip_yaz([girdi],yanlış,67706) {
+        hata(e)=>{t.dosya.ileti="ZIP oluşturulamadı"; ver "";}
+        tamam(v)=>{
+            b.yol=hedef; b.t.veri=v; b.t.boy=dizi_boyut(v);
+            değişken r: tam64=belge_kaydet_izinli(&değişken b,is,doğru);
+            eğer r== -17 { t.dosya.ileti="Hedef zaten var"; ver ""; }
+            eğer r<0 { t.dosya.ileti="ZIP yazılamadı"; ver ""; }
+            dosya_ac(&değişken t.dosya,t.dosya.yol,is);
+            t.dosya.ileti="ZIP oluşturuldu";
+            ver hedef;
+        }
+    }
+}
+
 işlev dosya_tus(t: &değişken MasaTerminal,kod: tam64,unicode: tam64,is: tam64) -> metin {
     eğer t.dosya.islem!=0 {
         eğer kod==1 veya ((t.dosya.islem==339 veya t.dosya.islem==67) ve kod==35) {
@@ -4240,6 +4266,7 @@ işlev dosya_tus(t: &değişken MasaTerminal,kod: tam64,unicode: tam64,is: tam64
         } değilse { t.dosya.ileti=metin_birlestir("Çıkarma hatası ",tam_metin(r)); }
         ver "";
     }
+    eğer kod==87 { ver dosya_zip_olustur(t,is); }
     eğer kod==60 { t.dosya.simge=değil t.dosya.simge; dosya_sec(t,t.dosya.sec); }
     eğer kod==328 { dosya_sec(t,t.dosya.sec-1); }
     eğer kod==336 { dosya_sec(t,t.dosya.sec+1); }

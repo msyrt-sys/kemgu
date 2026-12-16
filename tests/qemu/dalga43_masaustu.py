@@ -2366,6 +2366,58 @@ def cop_yas_kos(w, nvme, sata, veri, elf, ornek):
     print('Çöp RTC OK: 31 günlük öğe silindi; yeni, gelecekteki, bozuk ve tarihsiz kayıtlar saklandı', flush=True)
 
 
+def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
+    from zipfile import ZIP_STORED, ZipFile
+
+    veri0 = bytes(range(256)) * 131
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'arsiv': {'kaynak.bin': veri0, 'buyuk.bin': bytes(65537)}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+
+        def sec(ad, *, on=0xe6eef5):
+            y, _ = uygulama_hucre(c, 168, 116, ad, on=on, satirlar=10)
+            tikla(c, 180, y + 8)
+
+        sec('ARSIV/', on=0x55ffff)
+        tus_vur(c, 'ret')
+        sec('kaynak.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kaynak.bin', arka=0x285482)
+        screendump(q.f, ornek, q.response)
+        tikla(c, 645, 91)
+        sec('kaynak.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 100, 'Hedef zaten var', arka=0x223249, satirlar=20)
+        sec('buyuk.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 100, 'Dosya okunamadı', arka=0x223249, satirlar=20)
+        sec('kaynak.bin.zip')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kaynak.bin', arka=0x285482)
+        screendump(q.f, ornek, q.response)
+        tikla(c, 645, 91)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/ARSIV/kaynak.bin') == veri0
+    assert 'buyuk.bin.zip' not in fat.get('/ARSIV')
+    with ZipFile(BytesIO(fat.get('/ARSIV/kaynak.bin.zip'))) as z:
+        assert z.namelist() == ['kaynak.bin'] and z.testzip() is None
+        assert z.getinfo('kaynak.bin').compress_type == ZIP_STORED
+        assert z.read('kaynak.bin') == veri0
+    print('ZIP yazma OK: store baytları ve CRC, boyut sınırı, üzerine yazma koruması', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2384,6 +2436,7 @@ def main():
         'ayar-efi-d49': ayar_efi_kos,
         'yerel-giris-d49': yerel_giris_kos,
         'cop-yas-d49': cop_yas_kos,
+        'zip-yaz-d49': zip_yaz_kos,
         'arsiv-d49': arsiv_kos,
         'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,

@@ -2553,3 +2553,11 @@ dalga49-cop-yas:
 
 _dalga49-cop-yas: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh cop-yas-d49
+
+.PHONY: dalga49-zip-yaz _dalga49-zip-yaz
+test-drivers: dalga49-zip-yaz
+dalga49-zip-yaz:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga49-zip-yaz
+
+_dalga49-zip-yaz: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh zip-yaz-d49
