@@ -1,0 +1,95 @@
+"""Düzenleyicide F7 tanısını ve tıklama konumunu QMP pikselleriyle sınar."""
+
+import argparse
+from pathlib import Path
+import subprocess
+
+from calisma_dizini import calisma_dizini
+from dalga12_kahin import boot, screendump
+from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj, HEDEF_SEKTOR
+from dalga41_yedek_qemu import kur
+from dalga42_masaustu_kahin import uygulama_hucre
+from dalga43_masaustu import baslat, kapat, tikla
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+from surec_elf import derle
+from surec_imaj import usb_hazirla
+from bekle import bekle
+
+ACILIS = dict(klavye="ps2", ag_aygitlari=("-nic", "none"))
+HATALI = 'işlev main() -> tam32 {\n    ver "hata";\n}\n'
+SAGLAM = "işlev main() -> tam32 {\n    ver 52;\n}\n"
+
+
+def kos(w, derleyici, kaynak, ekran):
+    cekirdek_derle(w, derleyici, CEKIRDEK)
+    masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
+    derle(derleyici, kaynak, masaustu)
+    derle(derleyici, Path("test/kullanici/kemgu.kem"), kemgu)
+    usb, _ = usb_hazirla(w, {})
+    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    sata = imaj(w, "kucuk.img", 32 * 2048)
+    veri = kur(w, usb, nvme, sata)
+    belge = {"hata.kem": HATALI.encode(), "iyi.kem": SAGLAM.encode()}
+    veri_yukle(w, veri, {
+        "ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "menu": b"dosyalar\nterminal\nkapat\n"},
+        "metin": belge,
+        "": {"masaustu.elf": masaustu.read_bytes(), "kemgu.elf": kemgu.read_bytes()},
+    })
+    hatali = w / "hata.kem"
+    hatali.write_bytes(belge["hata.kem"])
+    kod, satir, sutun = subprocess.check_output(
+        ["build/codegen", "--check", "--mimari", "x86_64-none", hatali],
+        text=True, encoding="utf-8",
+    ).strip().split("\t")
+    assert kod.startswith("T") and int(satir) == 2
+
+    with boot(w, nvme, nvme, sata, acilis="nvme", xhci=False, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.vurus("f1", "alt")
+        c.vurus("ret")
+        y, _ = uygulama_hucre(c, 168, 116, "METIN/", on=0x55ffff, satirlar=7)
+        tikla(c, 184, y + 6)
+        c.vurus("ret")
+
+        def dosya_sec(ad):
+            y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
+            tikla(c, 184, y + 6)
+            c.vurus("ret")
+
+        dosya_sec("hata.kem")
+        c.vurus("f7")
+        y, dump = uygulama_hucre(c, 104, 108, f"{kod}  {satir}:{sutun}", arka=0x28374d, satirlar=24)
+        uygulama_hucre(c, 104, y + 16, "Denetim tanıları", arka=0x223249)
+        tikla(c, 110, y + 6)
+        # Tanı sütunu bayt tabanlıdır. Bu satır bütünüyle ASCII'dir.
+        x = 104 + 8 * (int(sutun) - 1)
+        satir_y = (108 + 16 * (int(satir) - 1))
+        def imlec():
+            gen, _, px = screendump(c.q.f, dump, c.q.response)
+            ilk = ((satir_y + 15) * gen + x + 7) * 3
+            return px[ilk:ilk+3]
+        bekle("Tanıya tıklayınca imleç", imlec, lambda durum: durum == bytes.fromhex("326fb2"), surec=p)
+        if ekran:
+            from PIL import Image
+
+            with Image.open(dump) as resim:
+                resim.save(ekran)
+        c.vurus("f4", "alt")
+        dosya_sec("iyi.kem")
+        c.vurus("f7")
+        uygulama_hucre(c, 104, 108, "Denetim tamam", arka=0x223249, satirlar=24)
+        c.vurus("esc", "ctrl", "shift")
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    print(f"DALGA52 F7 OK {derleyici}, tip tanısı + imleç + temiz dosya", flush=True)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("derleyici")
+    p.add_argument("--kaynak", type=Path, default=Path("test/kullanici/masaustu.kem"))
+    p.add_argument("--ekran", type=Path)
+    args = p.parse_args()
+    with calisma_dizini(prefix="d52d-") as tmp:
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran)

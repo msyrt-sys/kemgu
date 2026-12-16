@@ -28,3 +28,11 @@ Türkçe tanımlayıcı, kısa ondalık, sözdizimi hatası ve tip hatası
 sınandı. Uzun ondalık kaynak iki ELF'te de çıkış 1 verdi. Konuk heap
 üst noktası 332.240–660.320 bayt, süre bir veya iki tıktı.
 [Ölçüm tablosu](dalga52_oz_barindirma.md)
+
+## 4. Düzenleyicide F7
+
+Kayıtlı `.kem` belgesinin ilk altı tanısı düzenleyicinin altında
+gösteriliyor. Tanı satırı tıklanınca ilgili bayt sütununa gidiliyor.
+İki derleyiciyle QMP piksel kâhini tip tanısını, tıklama sonrası imleci
+ve geçerli kaynak için başarı durumunu doğruladı.
+[QEMU ekranı](dalga52_ekranlar/04_denetle.png)
