@@ -117,5 +117,10 @@ kırmızı verdi. Kayıtlar `build/dalga48/05-erken*.log` altında.
 ## Ara tam takım 1
 
 Spark'ta beşinci bölümün ardından
-`make -k -j10 --output-sync=target test_tumu_olcum` başlatıldı.
-Ham çıktı `build/dalga48/ara-1.log` altında.
+`make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 02 sn'de
+265 kapıyla ve çıkış kodu 0 ile tamamlandı. HTTP, ARM SMP, seri günlük
+ve RAM disk kapıları geçti. Başta ve sonda geçici dizin sayısı sıfırdı.
+Süre raporu bazı hedeflerde bütçe uyarısı verdi.
+Ham çıktı `build/dalga48/ara-1.log`, süre raporu
+`build/dalga48/ara-1-rapor.txt`, satır ölçümleri
+`build/dalga48/ara-1-zaman.tsv` altında.
