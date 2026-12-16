@@ -177,3 +177,21 @@ Kayıtlar `build/dalga48/08-web-son.log` ve
 `build/dalga48/08-web-mutasyon-guncel.log` altında.
 
 [Sunucu yanıtı zaman aşımı](dalga48_ekranlar/08_http_zaman_asimi.png)
+
+## 9. HTML görünümü
+
+Görüntüleyici `title`, `h1`–`h3`, `p`, `br`, `a`,
+`ul`/`ol`/`li`, `pre`/`code` ve `b`/`i` öğelerini
+işliyor. Başlıklar ve vurgular farklı renklerle çiziliyor.
+Bağlantılar metin içinde tıklanabiliyor. Normal metin sözcük
+sınırında kayıyor ve ön biçimli bloklar boşluklarını koruyor.
+Kaydırma çubuğu pencerenin sağında görünüyor.
+
+İki derleyicide `dalga43-tarayici` kapısı Python PSF kâhiniyle
+başlıkları, biçimleri, satır sonlarını, kaydırmayı ve çubuğu
+doğruladı. Bozuk kapanış ve bilinmeyen etiket içeren belge açıldı.
+Eğik metin rengini kaldıran mutasyon iki derleyicide de
+`eğik` hücrelerinde reddedildi. Ham kayıtlar
+`build/dalga48/09-html-{son,mutasyon}.log` altında.
+
+[HTML görünümü ve kaydırma çubuğu](dalga48_ekranlar/09_html.png)

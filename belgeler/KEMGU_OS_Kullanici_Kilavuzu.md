@@ -2092,10 +2092,14 @@ masaüstü süreci bu listeden sonlandırılamaz.
 #### Metin tarayıcı
 
 Kurulu masaüstünde KEMGU menüsünden Metin tarayıcıyı açın. Ctrl+L
-adres çubuğunu seçer. HTTP veya HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
-satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
-Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
-kaydırır. Tarayıcı en çok beş yönlendirme izler ve 64 KiB'a kadar
+adres çubuğunu seçer. HTTP veya HTTPS adresini yazıp Enter'a basın.
+Mavi bağlantı metnine tıklayarak başka bir sayfayı açın. Geri ve
+İleri düğmeleri, Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları,
+fare tekeri ve sağdaki kaydırma çubuğu metni kaydırır.
+Sayfa başlığı adresin altında görünür. Başlıklar, numaralı ve
+işaretli listeler, vurgulu metin ve kod ayrı biçimlerle gösterilir.
+Normal metin sözcük sınırında kayar. Ön biçimli bloklar boşlukları
+korur. Tarayıcı en çok beş yönlendirme izler ve 64 KiB'a kadar
 belge gösterir. Parçalı ve gzip sıkıştırılmış yanıtları okur.
 Doğrulanamayan sertifika, bozuk yanıt ve zaman aşımı ayrı iletiler
 gösterir.

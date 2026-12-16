@@ -10,6 +10,7 @@ import re
 import socket
 import socketserver
 import threading
+from time import monotonic
 
 from PIL import Image
 
@@ -22,6 +23,17 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+
+
+HTML = (
+    '<title>HTML örneği</title><h1>Birinci başlık</h1><h2>İkinci başlık</h2><h3>Üçüncü başlık</h3>'
+    '<p>Normal <b>koyu</b> <i>eğik</i><br>Alt satır</p>'
+    '<ul><li>İşaret</li></ul><ol><li>Bir</li><li>İki</li></ol>'
+    '<pre><code>  örnek\n    satır</code></pre>'
+    '<p>' + 'sözcük ' * 15 + 'son</p>' +
+    ''.join(f'<p>Satır {n:02}</p>' for n in range(24))
+).encode()
+BOZUK = '<h1>Bozuk<h2>Yeni<p><script-kutu>Görünür</script-kutu><!--kapanmamis'.encode()
 
 
 class Sayfalar(BaseHTTPRequestHandler):
@@ -84,6 +96,8 @@ class Sayfalar(BaseHTTPRequestHandler):
                            b'<A title="bir > iki" HREF="ikinci"><b>Ikinci belge</b></A>'),
                 '/m/ikinci': b'<p>Ikinci sayfa</p>',
                 '/buyuk': b'a' * 65537,
+                '/html': HTML,
+                '/bozuk': BOZUK,
             }[self.path]
             if self.path == '/m/ikinci':
                 veri = gzip.compress(veri, mtime=0)
@@ -157,14 +171,14 @@ def kos(w, derleyici, kaynak, ornek):
                 satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
                 git('https://dalga39.test/yon')
                 satir(1, 'https://dalga39.test/yon')
-                _, ekran = satir(3, '> Ikinci belge', on=0x73d6f5)
-                satir(4, 'Birinci sayfa')
+                satir(3, 'Birinci sayfa', on=0xffffff)
+                _, ekran = satir(4, 'Ikinci belge', on=0x73d6f5)
                 ornek.write_bytes(ekran.read_bytes())
-                tikla(c, 133, 152)
+                tikla(c, 133, 168)
                 satir(1, 'https://dalga39.test/m/ikinci')
                 satir(3, 'Ikinci sayfa')
                 tikla(c, 100, 106)
-                satir(3, '> Ikinci belge', on=0x73d6f5)
+                satir(4, 'Ikinci belge', on=0x73d6f5)
                 tus_vur(c, 'right', 'alt')
                 satir(3, 'Ikinci sayfa')
                 git('https://yanlis.test/m/ikinci')
@@ -189,10 +203,36 @@ def kos(w, derleyici, kaynak, ornek):
                 git(f'http://{IP}/yok')
                 satir(2, 'Sunucu sayfayı vermedi')
                 git(f'http://{IP}/zaman')
+                bas = monotonic()
                 _, ppm = uygulama_hucre(c, 88, 132, 'Sunucu yanıtı zaman aşımına uğradı', sure=20)
                 with Image.open(ppm) as kare:
                     kare.save(ornek.with_suffix('.zaman.png'))
                 assert acik_web.ziyaretler[-4:] == ['/parcali', '/kesik', '/yok', '/zaman']
+                assert monotonic()-bas >= 8, 'zaman aşımı yanıt penceresinden önce'
+                git(f'http://{IP}/html')
+                satir(2, 'HTML örneği')
+                satir(3, 'Birinci başlık', on=0xffffff)
+                satir(4, 'İkinci başlık', on=0x9dd9ff)
+                satir(5, 'Üçüncü başlık', on=0x94dfca)
+                satir(6, 'Normal ')
+                uygulama_hucre(c, 144, 196, 'koyu', on=0xffffff)
+                uygulama_hucre(c, 184, 196, 'eğik', on=0xd4b8ff)
+                satir(7, 'Alt satır')
+                satir(8, '• İşaret')
+                satir(9, '1. Bir')
+                satir(10, '2. İki')
+                satir(11, '  örnek', on=0xf8c673)
+                satir(12, '    satır', on=0xf8c673)
+                uygulama_hucre(c, 624, 148, '█', on=0x73d6f5)
+                uygulama_hucre(c, 624, 164, '│', on=0x72839a)
+                _, ppm = satir(13, ' '.join(['sözcük'] * 9))
+                satir(14, ' '.join(['sözcük'] * 6) + ' son')
+                with Image.open(ppm) as kare:
+                    kare.save(ornek.with_suffix('.html.png'))
+                tus_vur(c, 'down')
+                satir(3, 'İkinci başlık', on=0x9dd9ff)
+                git(f'http://{IP}/bozuk')
+                satir(5, 'Görünür', on=0x9dd9ff)
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
