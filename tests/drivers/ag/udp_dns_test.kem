@@ -1,7 +1,7 @@
 kullan drivers::ag::bayt::{ ag_y8, ag_y16, ag_y32, ag_b8 } olarak agbayt;
 kullan drivers::ortak::bayt::{ bayt_sifir };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_bagla, udp_yuva };
-kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap, dns_sunucu_sec };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_onek, dhcp_al };
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(512); değişken ad: Dizi<dtam8> = bayt_sifir(256);
@@ -34,5 +34,9 @@ işlev main() -> tam32 {
     eğer dhcp_al(&değişken s,b,0,250,2,0)!=-1 veya s.durum!=1 veya s.sunucu!=0 { ver 15; }
     ag_y32(b,16,0xc0000221);
     eğer dhcp_al(&değişken s,b,0,250,2,0)!=2 veya s.durum!=2 veya s.adres!=0xc0000221 { ver 16; }
+    eğer dns_sunucu_sec(1,2,0,0,0)!=1 veya dns_sunucu_sec(1,2,0,0,1)!=2 { ver 17; }
+    eğer dns_sunucu_sec(1,2,3,4,0)!=3 veya dns_sunucu_sec(1,2,3,4,1)!=4 { ver 18; }
+    eğer dns_sunucu_sec(1,2,3,0,1)!=3 veya dns_sunucu_sec(1,2,0,4,0)!=4 veya
+        dns_sunucu_sec(0,0,0,0,0)!=0 { ver 19; }
     ver 0;
 }

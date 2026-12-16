@@ -2203,6 +2203,7 @@ dalga46-i219:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-i219
 _dalga46-i219: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/i219_test.kem
+	@python3 -B tests/drivers/ag/i219_kahin.py
 
 test-drivers: dalga46-i219
 
@@ -2505,6 +2506,7 @@ _dalga48-bildirim-paneli: $(X86_KAHIN_ON)
 
 .PHONY: yuk-taramasi
 yuk-taramasi:
+	@python3 -B tests/qemu/dalga49_yuk_test.py
 	@python3 -B tests/qemu/dalga48_yuk.py tara $(YUK_TARAMA_SECENEKLERI)
 
 .PHONY: dalga49-arsiv _dalga49-arsiv
@@ -2528,6 +2530,22 @@ dalga49-ayarlar:
 
 _dalga49-ayarlar: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh ayar-efi-d49
+
+.PHONY: dalga50-ag-ayar _dalga50-ag-ayar
+test-drivers: dalga50-ag-ayar
+dalga50-ag-ayar:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga50-ag-ayar: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh ag-ayar-d50
+
+.PHONY: dalga50-ag-durum _dalga50-ag-durum
+test-drivers: dalga50-ag-durum
+dalga50-ag-durum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga50-ag-durum: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh ag-durum-d50
 
 .PHONY: dalga49-giris _dalga49-giris
 test-drivers: dalga49-giris
@@ -2561,3 +2579,28 @@ dalga49-zip-yaz:
 
 _dalga49-zip-yaz: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh zip-yaz-d49
+
+.PHONY: dalga50-oturum _dalga50-oturum
+test-drivers: dalga50-oturum
+dalga50-oturum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga50-oturum: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh oturum-d50
+
+.PHONY: dalga50-oturum-tercih _dalga50-oturum-tercih
+test-drivers: dalga50-oturum-tercih
+dalga50-oturum-tercih:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga50-oturum-tercih: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh oturum-tercih-d50
+
+.PHONY: dalga50-izin _dalga50-izin
+test-drivers: dalga50-izin
+dalga50-izin:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga50-izin: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga31_x86.sh izin
+	@bash tests/drivers/dalga31_x86.sh yonetici

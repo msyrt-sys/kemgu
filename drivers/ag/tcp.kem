@@ -98,7 +98,8 @@ genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
     değişken esik: tam32 = s.mss;
     eğer esik>kap/2 { esik=kap/2; }
     // Eş küçük pozitif pencereyi bekliyor olabilir. Bir kesit sığar sığmaz ilan et.
-    eğer bos==0 veya (bos<esik ve bos+n>=esik) { s.onay=doğru; }
+    // Alım FIN'inden sonra uygulamanın okuması yeni pencere ilanı üretmez.
+    eğer s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve (bos==0 veya (bos<esik ve bos+n>=esik)) { s.onay=doğru; }
     s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n;
 }
 genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
@@ -232,7 +233,11 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
             eğer değil rst ve (v.n>0 veya fin veya syn veya (ack ve tcp_sira(v.seq+1)==s.beklenen)) { s.onay=doğru; } ver;
         }
     }
-    eğer rst { s.durum=TCP_KAPALI; s.hata_kodu= -104; ver; }
+    eğer rst {
+        // İki FIN onaylandı. Geç bir RST alım sonunu hataya çevirmemeli.
+        eğer s.durum!=TCP_SURE_BEKLE { s.durum=TCP_KAPALI; s.hata_kodu= -104; }
+        ver;
+    }
     eğer değil ack veya syn { s.onay=doğru; ver; }
     eğer tcp_once(s.sonraki,v.ack) { s.onay=doğru; ver; }
     s.canli_son=ms; s.canli_adet=0;

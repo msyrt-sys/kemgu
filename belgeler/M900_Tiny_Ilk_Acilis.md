@@ -103,6 +103,20 @@ UDP akışının en düşük ileti düzeyini seçmek için `ag_log_duzey=bilgi`,
 `ag_log_duzey=uyari` veya `ag_log_duzey=hata` ekleyin. Kabukta
 `gunluk uyari` örneğin uyarı ve hataları gösterir.
 
+### İlk açılışta ağ çalışmazsa
+
+`donanim rapor` ile `8086:15b7` kimliğini, `ag durum` ile bağlantı
+ve adres durumunu kontrol edin. KEMGU bu I219-LM bağlamasını deneysel
+olarak gösterir. `gunluk` içinde `I219` kayıtları varsa FWSM, ULP,
+SWFLAG ve PHY doğrulamasının hangi aşamada durduğunu okuyun.
+
+I219-LM geçişinde hata görülürse EFI sistem bölümündeki
+`EFI/KEMGU/AYAR.TXT` dosyasına `surucu_kapali=i219` yazıp sistemi
+yeniden açın. Yerel konsolu kullanarak tanı kaydını alın veya
+desteklenen bir USB CDC-ECM bağlantısıyla yerel ağa geçin. QEMU'daki
+82574L modeli ortak kuyruk yolunu sınar. I219-LM'nin PHY zamanlaması
+ve NVM davranışı donanım doğrulaması gerektirir.
+
 ### Saat dilimi
 
 İlk açılış için `EFI/KEMGU/AYAR.TXT` dosyasına `saat_dilimi=+03:00`

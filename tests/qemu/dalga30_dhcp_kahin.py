@@ -45,7 +45,7 @@ def iki_konuk(kok):
                     return int.from_bytes(d.mem(d.sayi('ag_l5'), 4), 'little')
 
                 wait_for(d.p, lambda: kira_durumu() == 3, seconds=20)
-                d.run('ag durum', b'DHCP 3 ip 192.0.2.40 dns 0.0.0.0 ntp 0.0.0.0\n')
+                d.run('ag durum', b'DHCP 3 ip 192.0.2.40 dns 0.0.0.0 ntp 0.0.0.0\nAG DURUM bagli\n')
                 # QMP üzerinden durum 4 gözden kaçabilir. Tel, yenileme ve ACK'yi tutar.
                 def yenileme_goruldu():
                     try:

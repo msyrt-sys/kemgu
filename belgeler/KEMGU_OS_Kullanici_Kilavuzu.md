@@ -667,6 +667,15 @@ izle durdur
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
 
+x86_64'te `ag durum` DHCP satırının altında Ethernet durumunu yazar.
+Görev çubuğundaki ağ simgesi aynı üç durumu gösterir. Yeşil, bağlantı
+ve IP adresi; sarı, bağlantı var ama IP adresi yok; kırmızı, bağlantı yok.
+
+x86_64'te sabit IPv4 profilinde ilk DNS adresinden sonra isteğe bağlı
+ikinci adresi yazabilirsiniz. Kabukta `ayarlar yaz` komutunun `dns2`
+anahtarı aynı alanı ayarlar. İlk sunucu geçerli bir yanıt vermezse
+çözücü ikinciye geçer. TTL'si sıfır olan yanıt yeniden kullanılamaz.
+
 x86_64 ve ARM64'te `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
 seçer. Bu örnekte 10.0.2.100, QEMU'nun konaktaki geri döngü DNS
 sunucusuna yönlendirdiği adrestir. `cozumle` olumlu yanıtı TTL
@@ -1097,7 +1106,7 @@ değerleriyle devam eder. Çıkış bekleyen işleri ve konsol
 ekranlarını temizler.
 
 Yönetici grubundaki hesap `yonetici` ile tek bir desteklenen
-komutu yükseltebilir. ARM denetim günlüğü zamanı genel
+komutu yükseltebilir. Ev yolu verilmezse ARM kabuğu da `/ev/<ad>` oluşturur. ARM denetim günlüğü zamanı genel
 sayacın saniye değeriyle yazar. Ext2 dosya işlemleri ve
 `calistir` betikleri sahibin, grubun ve diğerlerinin izinlerini
 uygular.
@@ -1106,7 +1115,7 @@ uygular.
 ```text
 giris yon
 yonetici kullanici listele
-yonetici kullanici ekle eda 1050 42 /ev
+yonetici kullanici ekle eda 1050 42
 yonetici bagla ext2-rw virtio0p3 /mnt/veri
 kip 640 /mnt/veri/ortak/yeni
 calistir /mnt/veri/is.ks
@@ -1876,6 +1885,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
 | Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | `dalga49-giris` |
+| Kilit ekranında F2 | Yerel giriş ekranına döner. Önceki masaüstü bekler ve çalışan işler UID değerlerini korur. | `dalga50-oturum` |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
@@ -1891,6 +1901,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Ayarlar'da F1 | Ağ sekmesini açar. Ağ arayüzlerini gösterir ve DHCP veya sabit IPv4 ayarını uygular. | `dalga50-ag-ayar` |
 | Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
@@ -2187,7 +2198,8 @@ görev çubuğundaki düğmelerden de açılır.
 Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/TR-F/US klavyeyi, saat
 dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
 1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
-alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
+alanına `adres/önek geçit DNS [DNS2]` biçiminde değer girin.
+`ag durum` etkin adresi ve varsa ikinci çözümleyiciyi gösterir. Erişim ve sistem
 ayarları `/ayarlar` altında saklanır.
 
 Dosyalar `/ev` dizininde açılır. Enter dizine girer, Geri tuşu üst dizine
@@ -2215,13 +2227,29 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
    Enter'a basın. Düz zemin için `-` yazın.
 3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
    Klavye satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar.
-4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
-   değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
+4. Ayarlar'da F1 ile Ağ sekmesini açın. Sekme ağ arayüzlerini ve etkin
+   adresi gösterir. **DHCP uygula** otomatik adres alır. **Sabit IPv4 düzenle**
+   alanına adres ve ağ maskesi, ağ geçidi, DNS ve isterseniz ikinci
+   DNS adresini girip Enter'a basın. Örneğin
+   `10.0.2.42/24 10.0.2.2 10.0.2.3` yazın. `/24` yerine
+   `/255.255.255.0` da yazabilirsiniz. Esc Genel sekmesine döner.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
 
+Yerel hesapla giriş yaptıktan sonra Ayarlar'daki tema ve klavye
+seçimleri hesabınıza kaydedilir. Diğer hesaplar kendi seçimleriyle
+açılır. Yeni bir hesap sistem varsayılanlarını kullanır.
+
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
 F6 ile boşta ekran süresini ayarlayabilirsiniz.
+
+Ağ sekmesindeki **Bağlantıyı test et**, etkin ağ geçidine bir ICMP
+yankı isteği gönderir. Sonuç, ağ geçidinin yanıtını veya bağlantı
+durumunu gösterir.
+
+Ağ sekmesinde uygulanan profil açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT`
+dosyasında `ag_ipv4` satırına kaydedilir. Geçersiz girişte ayarlar
+korunur ve pencere bir hata gösterir.
 
 Kurulu x86 sisteminde yönetici hesabıyla Ayarlar'da F12'ye basın.
 Açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT` satırlarını görür ve tek
@@ -2322,6 +2350,11 @@ Ayarlar bölümü yazılabiliyorsa seçim sonraki masaüstü oturumunda da
 kullanılır.
 
 #### Dosyalar
+
+Ext2 dizininde liste görünümündeki **İzin** sütunu, üç sekizlik
+basamakla sahip, grup ve diğerlerinin okuma, yazma ve çalıştırma
+bitlerini gösterir. Örneğin `640`, sahibine okuma ve yazma, grubuna
+okuma izni verir.
 
 Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.
 F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
@@ -3023,17 +3056,55 @@ zamanla listele
 zamanla iptal 2
 ```
 
+### Yük altında ölçümlerin okunması
+
+Dalga 50, yerel Spark'ta iki CPU'ya sabitlenmiş kapıları iki TCG yük
+konuğuyla gözledi. TCP 1 MiB'lik çift yönlü aktarım, kapanıştan sonra
+yeniden pencere ilanı kaldırıldığında 50 turun tamamında geçti.
+ARM dosya tanımlayıcıları ana dalın güncel sürümünde yük altında
+on tur geçti.
+
+SMP taramasında kayıp sayaç, iş toplamı farkı ve FIFO bozulması doğruluk
+hatasıdır. Aşırı abonelikte ilerleme süresi ayrı raporlanır. Normal
+koşuda SMP süre sınırları kapıdır. Açılış süresi bir başarım ölçümüdür.
+Yük taraması her iki derleyicinin konak ve konuk medyanlarını
+karşılaştırılabilir süre olarak yazar. Normal takımın açılış eşiği
+ayrıca uygulanır. Ayrıntılar `docs/drivers/codex50_bulgular.md`
+ve `docs/drivers/codex50_ilerleme.md` dosyalarındadır.
+
 ### x86 hesapları ve disk araçları
+
+Kurulu x86_64 masaüstünde `Super+L` ekranı kilitler.
+Kilit ekranında F2, çalışan masaüstünü beklemeye alır ve yerel giriş
+ekranını açar. Başka bir hesabın parolasını girerek onun masaüstüne
+geçin. İlk hesaba tekrar girince aynı masaüstü kaldığı yerden sürer.
+Bekleyen işler başlatıldıkları hesabın kullanıcı kimliğini korur.
 
 Hesap tablosu yokken yerel kabukta ilk hesap eklenebilir.
 `kullanici listele` kimlik alanlarını gösterir. Parola
 özetleri ve tuzlar sistem veri bölümünde saklanır.
+`kullanici ekle ada 1000 100` yazılabilir veri bölümünde
+`/ev/ada` oluşturur. Son argümanla mevcut bir dizin seçilebilir.
+Hesap silinince ev dizini ve dosyaları korunur.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_kullanici_kahin.py -->
 ```text
 kullanici listele
 kullanici sil bora
 ```
+
+Ext2, dosya sahibini ve okuma, yazma, çalıştırma bitlerini saklar.
+Örneğin `600` yalnız sahibine okuma ve yazma verir. Kabuk izin
+hatasında `EACCES: izin reddedildi`, Dosyalar uygulaması ise
+`İzin reddedildi` gösterir.
+
+`kullanici yonetici ada 1` yerel hesabın yönetici bitini açar.
+Aynı komutla `0` vermek kapatır. Altı alanlı eski kayıtlarda GID 0,
+yönetici biti açık olarak okunur. Yönetici yetkisi `yonetici`
+ile bir komut için kullanılır ve sistem günlüğüne yazılır. Kullanıcıların özel
+belgelerini sahibi ve kip bitlerini saklayan ext2'de tutun. FAT veri
+bölümü hesapların ev dizinlerini barındırabilir, ancak Unix sahipliği
+ve kip bitleri ext2'ye aittir.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
 ```text

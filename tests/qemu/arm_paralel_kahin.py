@@ -1,5 +1,5 @@
 """Dalga 18'in aynı eleğini EL0 bölümüne bağla, host eleğiyle her PID'yi denetle."""
-from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular
+from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
 from pathlib import Path
 from statistics import median
 import struct
@@ -54,7 +54,9 @@ def hizlanma(tek, dort):
     print(f'ARM ASAL 4 süreç KVM hızlanma={oran:.3f} eşik=1.50', flush=True)
     # [D-895] G37: hızlanma bir ÖLÇÜMDÜR — makine doluyken paralellik kazancı ölçülemez (ölçüldü: yük ~15'te 0.94,
     # tek başına 3.65). Çekişmede sessizlikte yeniden ölçülür (takim → canlilik_karar).
-    if not oran > 1.50:
+    if yuk_taramasi():
+        print('YUK_ILERLEME', 'tamam' if oran > 1.50 else 'esik-disi', flush=True)
+    elif not oran > 1.50:
         raise OlcumDisi(oran)
 
 

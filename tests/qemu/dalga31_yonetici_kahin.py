@@ -15,25 +15,32 @@ def kos(w):
         c = BoruConsole(w, q, p, seri)
         parola_komut(c, 'kullanici ekle ada 1000 42 /ev', 'yerelparola')
         parola_komut(c, 'kullanici ekle bora 1001 0 /ev', 'digerparola')
+        c.run('kullanici yonetici ada 1')
+        c.run('kullanici yonetici bora 0')
+        c.run('kullanici yonetici ada 2', b'HATA yonetici biti 0 veya 1\n')
         parola_komut(c, 'giris ada', 'yerelparola', b'GIRIS ada\n')
-        c.run('yonetici kimlik', b'HATA EACCES\n')
-        c.run('cikis', b'GIRIS HAZIR\n')
-        parola_komut(c, 'giris bora', 'digerparola', b'GIRIS bora\n')
-        c.run('cat /sistem/onay', b'HATA EACCES\n')
-        c.run('yonetici kimlik; kimlik', b'bora 0 0\nbora 1001 0\n')
+        c.run('cat /sistem/onay', b'HATA EACCES: izin reddedildi\n')
+        c.run('yonetici kimlik; kimlik', b'ada 0 42\nada 1000 42\n')
         c.run('yonetici cat /sistem/onay', b'onayli\n')
         c.run('yonetici cat /sistem/yok', b'HATA bulunamadi\n')
         c.run('yonetici kaynak /ev/betik', b'HATA yonetici komutu desteklenmiyor\n')
         c.run('yonetici bicimle --metin %s veri', b'HATA yonetici komutu desteklenmiyor\n')
-        c.run('cat /sistem/onay', b'HATA EACCES\n')
+        c.run('yonetici kullanici yonetici ada 0')
+        c.run('yonetici kimlik', b'HATA EACCES: izin reddedildi\n')
+        c.run('cikis', b'GIRIS HAZIR\n')
+        parola_komut(c, 'giris bora', 'digerparola', b'GIRIS bora\n')
+        c.run('yonetici kimlik', b'HATA EACCES: izin reddedildi\n')
         c.run('kimlik', b'bora 1001 0\n')
+        c.run('sync')
+    kayitlar = Fat(u[1].read()).get('/SISTEM/kullanicilar').splitlines()
+    assert len(kayitlar[0].split(b':')) == 6 and kayitlar[1].endswith(b':0'), kayitlar
     log = Fat(u[1].read()).get('/SISTEM/yonetici.log')
     satirlar = [satir.split() for satir in log.splitlines()]
     assert [a[1:] for a in satirlar] == [
-        [b'bora', b'1001', b'kimlik'], [b'bora', b'1001', b'cat'], [b'bora', b'1001', b'cat'],
+        [b'ada', b'1000', komut] for komut in (b'kimlik', b'cat', b'cat', b'kullanici')
     ], log
     assert all(int(a[0]) > 0 for a in satirlar), log
-    print('Yönetici grubu, tek komutluk yetki ve kalıcı denetim günlüğü doğrulandı')
+    print('Yönetici biti, tek komutluk yetki ve kalıcı denetim günlüğü doğrulandı')
 
 
 if __name__ == '__main__':

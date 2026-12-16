@@ -41,6 +41,7 @@ Q35’in tanınan kök yuvalarında sürücü IOAPIC üzerinden INTx yönlendirm
 |---|---|---|
 | `8086:100e` | Intel 82540EM | Eski tanımlayıcılar, INTx veya yoklama |
 | `8086:10d3` | Intel 82574L | Eski tanımlayıcılar, kuyruk 0 ve MSI-X |
+| `8086:156f`, `8086:15b7` | Intel I219-LM (deneysel) | PCH PHY hazırlığı, ortak e1000e halkaları |
 | `8086:10c9` | Intel 82576 | Gelişmiş tek tamponlu RX ve gelişmiş TX, kuyruk etkinleştirme, MSI-X |
 | `1af4:1000`, `1af4:1041` | VirtIO ağ | Modern PCI yetenekleri, split RX/TX kuyrukları, yoklama |
 | `10ec:8139` | Realtek RTL8139 | Klasik 8 KiB Rx halkası, dört Tx yuvası, yoklama |
@@ -54,6 +55,24 @@ RTL8139 klasik kipte 8 KiB alma halkası ve dört gönderme yuvası
 kullanır. DMA adresleri 4 GiB altında ayrılır. QEMU'da `ag phy` bağlantı
 durumunu, `donanim rapor` bağlanan sürücüyü gösterir. [QEMU RTL8139 modeli](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/rtl8139.c)
 [QEMU 82574L uygulaması](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/e1000e_core.c) [QEMU 82576 yazmaçları](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/igb_regs.h)
+
+### M900 Tiny I219-LM ile 82574L karşılaştırması
+
+| Alan | 82574L (`8086:10d3`) | Q170 üzerindeki I219-LM (`8086:15b7`) | KEMGU |
+| --- | --- | --- | --- |
+| Donanım | Ayrık PCIe denetleyici | PCH içindeki MAC ve bağlı PHY | Ethernet halka kodu ortak. PCH hazırlığından sonra ortak kurulum MAC adresini RAL/RAH üzerinden alır. |
+| PHY ve sıfırlama | Sürücü genel e1000e yolunda CTRL ile MAC'i sıfırlar. | PHY erişimi için EXTCNF_CTRL SWFLAG, MDIC ve sayfa seçimi kullanılır. FWSM izin verirse CTRL ile PHY de sıfırlanır. | `ag_i219_hazirla` SWFLAG'i alıp bırakır, CTRL bitlerini bekler ve MDIC'ten PHY kimliğini okur. |
+| ULP ve K1 | 82574L yolunda PCH ULP protokolü yoktur. | ME geçerliyse ULP çıkışı H2ME ve FWSM ile, diğer durumda LANPHYPC ve PHY yazmaçlarıyla yapılır. Linux PCH yolunda K1 için ayrı işlevler vardır. | ULP çıkışı iki yola ayrılır. Ayrı K1 yapılandırması sıradaki donanım doğrulamasına bağlıdır. |
+| NVM | Linux'un ayrık e1000e yolu ayrı erişim ve sağlama işlevleri içerir. | Linux'un PCH yolu NVM bankasını denetler ve ayrı flash okuma/geçerleme işlevleri kullanır. | Ortak kuyruk kurulumu firmware'in hazırladığı MAC yazmaçlarını okur. PCH NVM bankası okuma, değiştirme veya onarma işlemi yoktur. |
+
+Yerel kaynaklar, `drivers/ag/e1000.kem`, `drivers/ag/i219.kem`,
+Dalga 46 yazmaç incelemesi ve Spark'taki Linux 6.17.0-1029
+`e1000e.ko` modülüdür. `modinfo` iki PCI kimliğini de eşleştirdi.
+Modülün `e1000_reset_hw_ich8lan`, `e1000_reset_hw_82571`,
+`e1000_disable_ulp_lpt_lp`, `e1000_configure_k1_ich8lan` ve
+`e1000_valid_nvm_bank_detect_ich8lan` simgeleri ilgili yolları ayırıyor.
+QEMU'nun e1000e modeli 82574L'yi temsil eder. PCH PHY zamanlaması için
+ölçüm kaynağı yerel donanım doğrulamasıdır.
 
 ## IPv4 ve komşu çözümü
 

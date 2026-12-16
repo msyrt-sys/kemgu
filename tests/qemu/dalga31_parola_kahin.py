@@ -33,7 +33,7 @@ def kos(w):
     u, n, s = imajlar(w, {}, ek_dizinler={'sistem': {'kullanicilar': ada + b'\n' + bora + b'\n'}})
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri, acilis_cikti=b'GIRIS HAZIR\n')
-        c.run('parola', b'HATA giris gerekli\n')
+        c.run('parola degistir', b'HATA giris gerekli\n')
         parola_komut(c, 'giris ada', eski, b'GIRIS ada\n')
         assert parola_komut(c, 'parola', 'yanlisyerel', b'HATA parola yanlis\n') > .40
         degistir(c, eski, yeni, 'baskayerel', b'HATA parolalar farkli\n')

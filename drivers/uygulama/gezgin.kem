@@ -5,3 +5,10 @@ genel işlev gezgin_hedef(dizin: metin,ad: metin) -> seçimlik<metin> {
     eğer metin_uzunluk(dizin) == 1 ve metin_bayt(dizin,0) == 47 { ver değer(metin_birlestir(dizin,ad)); }
     ver değer(metin_birlestir(metin_birlestir(dizin,"/"),ad));
 }
+
+// POSIX kipi dosya sahibi, grup ve diğerleri sırasıyla gösterilir.
+genel işlev gezgin_kip_metin(kip: tam32) -> metin {
+    eğer kip<0 { ver "—"; }
+    ver metin_birlestir(metin_birlestir(tam_metin(((kip>>6)&7) olarak tam64),
+        tam_metin(((kip>>3)&7) olarak tam64)),tam_metin((kip&7) olarak tam64));
+}

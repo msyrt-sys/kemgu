@@ -1,0 +1,36 @@
+sabit ORNEK_ADET: tam64=32;
+
+işlev dosya_turu(yol: metin,p: tam64) -> mantıksal {
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { ver yanlış; }
+    değişken n: tam64=sis_oku(fd,p,1);
+    sis_kapat(fd);
+    eğer n!=1 veya sis_bayt_al(p)!=120 { ver yanlış; }
+    fd=sis_ac(yol,1);
+    eğer fd<0 { ver yanlış; }
+    ver sis_kapat(fd)==0;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 2; }
+    değişken yol: metin=sis_argv(argv,1);
+    değişken p: tam64=kag_ayir(64);
+    eğer p==0 { ver 3; }
+    değişken i: tam64=0;
+    iken i<8 {
+        eğer değil dosya_turu(yol,p+48) { ver 4; }
+        i=i+1;
+    }
+    eğer sis_sistem_olcum(p,48)!=0 { ver 5; }
+    değişken bas: tam64=sis_alan(p,0);
+    i=0;
+    iken i<ORNEK_ADET {
+        eğer değil dosya_turu(yol,p+48) { ver 6; }
+        i=i+1;
+    }
+    eğer sis_sistem_olcum(p,48)!=0 { ver 7; }
+    değişken ms: tam64=sis_alan(p,0)-bas;
+    eğer ms<=0 { ver 8; }
+    kag_satir(metin_birlestir("IZIN_OLCUM ",tam_metin(ms)));
+    ver 0;
+}

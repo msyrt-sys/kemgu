@@ -1762,6 +1762,7 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'x')
         tus_vur(c, 's', 'ctrl')
         ilk(c)
+        sayfalarda_ara(c, 'Kilit ekranında F2  Yerel giriş ekranına döner.')
         sayfalarda_ara(c, 'Super+V  Oturumda kopyalanan son 20 metni açar.')
         sayfalarda_ara(c, 'Günlük uygulamalar')
         sayfalarda_ara(c, 'Takvim bugünü RTC saatinden alır.')
@@ -2281,6 +2282,142 @@ def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
     print('Ayarlar EFI OK: geçersiz giriş diske yazılmadı, NTP yeniden açılışta kapalı, diğer satırlar korundu', flush=True)
 
 
+def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
+    from ipaddress import IPv4Address
+
+    from ag_es import dhcp_secenekleri
+    from dalga12_imaj import SECTOR
+    from pcap_oku import pcap_kayitlari
+    from tani_esp import tani_esp
+
+    esp, *_ = bolumler(nvme.disk)
+    once = b'# Ayarlar ag sekmesi\nntp=kapali\n'
+    with esp.disk.open('r+b') as f:
+        f.seek(esp.start * SECTOR)
+        f.write(tani_esp(esp.read(), ayar=once))
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes(), 'ping.elf': (w / 'ping.elf').read_bytes()}})
+    profil = '10.61.0.42/24 10.61.0.2 10.61.0.3 10.61.0.4'
+    cihaz = ('-netdev', 'user,id=ag,net=10.61.0.0/24,restrict=on', '-device', 'e1000,netdev=ag,id=agkart')
+
+    def acilis(ad):
+        pcap = f'filter-dump,id=tel,netdev=ag,file={w / (ad + ".pcap")}'
+        return {**ACILIS, 'ag_aygitlari': (*cihaz, '-object', pcap)}
+
+    def satir(c, i, metin):
+        uygulama_hucre(c, 88, 100 + i * 16, metin)
+
+    def paketler(ad):
+        with (w / f'{ad}.pcap').open('rb') as f:
+            return list(pcap_kayitlari(f))
+
+    with boot(w, nvme, nvme, sata, **acilis('dhcp')) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        bekle('DHCP kirası', lambda: c.mem(c.sayi('ag_l5'),4), lambda b: int.from_bytes(b,'little')==3,
+              sure=15, surec=p)
+        assert b'DHCP 3 ip 10.61.0.15' in komut(c, 'ag durum')
+        konum = baslat(c)
+        ayarlar_ac(c)
+        tus_vur(c, 'f1')
+        satir(c, 1, 'e1000  Bağlı')
+        satir(c, 2, 'lo  127.0.0.1/8')
+        satir(c, 5, 'IPv4  10.61.0.15/24')
+        satir(c, 8, 'Kip: DHCP')
+        tikla(c, 108, 103 + 4 * 16)
+        c.input('10.61.0.42/255.0.255.0 10.61.0.2 10.61.0.3')
+        satir(c, 8, 'Geçersiz ağ ayarı')
+        assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
+        tikla(c, 108, 103 + 4 * 16)
+        c.input('10.61.0.42/255.255.255.0 10.61.0.2 10.61.0.3 10.61.0.4')
+        satir(c, 8, 'Ağ ayarı kaydedildi')
+        satir(c, 5, 'IPv4  10.61.0.42/24')
+        satir(c, 7, 'DNS  10.61.0.3')
+        satir(c, 9, 'DNS2  10.61.0.4')
+        satir(c, 10, 'Bağlantıyı test et')
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Ağ geçidi yanıt verdi')
+        q.call('set_link', {'name': 'agkart', 'up': False})
+        bekle('Ethernet bağlantısı kesildi', lambda: c.mem(c.symbols['ag_son_link'], 4),
+              lambda b: int.from_bytes(b, 'little') == 1, surec=p)
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Bağlantı yok')
+        q.call('set_link', {'name': 'agkart', 'up': True})
+        bekle('Ethernet yeniden bağlandı', lambda: c.mem(c.symbols['ag_son_link'], 4),
+              lambda b: int.from_bytes(b, 'little') == 2, surec=p)
+        tikla(c, 108, 103 + 10 * 16)
+        satir(c, 8, 'Ağ geçidi yanıt verdi')
+        screendump(q.f, ornek, q.response)
+        tus_vur(c, 'f1')
+        tikla(c, 630, 83)
+        kapat(c, konum)
+        c.shutdown()
+    assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once + f'ag_ipv4={profil}\n'.encode()
+    dhcp = [dhcp_secenekleri(k.yuk[8:])[53][0] for k in paketler('dhcp')
+            if (k.kaynak_port, k.hedef_port) in ((67, 68), (68, 67))]
+    assert [1, 2, 3, 5] == dhcp[:4], dhcp
+    ping = [k for k in paketler('dhcp') if k.icmp_tur == 8 and k.ip_kaynak == IPv4Address('10.61.0.42').packed]
+    assert len(ping) == 2 and all(k.ip_hedef == IPv4Address('10.61.0.2').packed for k in ping), ping
+
+    with boot(w, nvme, nvme, sata, **acilis('sabit')) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert b'10.61.0.42/24' in komut(c, 'ag adres')
+        assert c.sayi('ag_ayar_dns2') == int(IPv4Address('10.61.0.4'))
+        ping = komut(c, 'calistir /ev/ping.elf 10.61.0.2 1 0 1000')
+        assert b'PING alinan 1 / 1' in ping, ping
+        c.expected = c.output()
+        c.shutdown()
+    sabit = IPv4Address('10.61.0.42').packed
+    assert any(k.icmp_tur==8 and k.ip_kaynak==sabit for k in paketler('sabit'))
+    print('DALGA50 Ağ ayarları: DHCP, yanlış maske, ESP kalıcılığı ve statik ping doğrulandı', flush=True)
+
+
+def ag_durum_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': (*AG[:-1], 'e1000,id=nic,netdev=ag')}
+
+    def simge(c, durum):
+        arka = bytes.fromhex('223249')
+        renk = bytes.fromhex({'bagli': '68ce96', 'baglantisiz': 'c58483', 'ip-yok': 'f2b45d'}[durum])
+
+        def gozle():
+            gen, yuk, rgb = screendump(c.q.f, w / 'ag-cubuk.ppm', c.q.response)
+            ofset = gen - 640
+            for y in range(6, 19):
+                if durum == 'baglantisiz':
+                    kolonlar = {511 + y - 8, 519 - (y - 8)} if 8 <= y < 17 else set()
+                else:
+                    kolonlar = {509 + 4 * i + j for i in range(3) for j in range(3) if 14 - 4 * i <= y < 18}
+                for x in range(509, 520):
+                    p = ((yuk - 24 + y) * gen + ofset + x) * 3
+                    if bytes(rgb[p:p+3]) != (renk if x in kolonlar else arka):
+                        return False
+            return True
+
+        bekle(f'Görev çubuğu {durum}', gozle, sure=12, surec=c.p)
+
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        bekle('DHCP kirası', lambda: c.mem(c.sayi('ag_l5'),4), lambda b: int.from_bytes(b,'little')==3,
+              sure=15, surec=p)
+        assert b'AG DURUM bagli\n' in komut(c, 'ag durum')
+        konum = baslat(c)
+        simge(c, 'bagli')
+        q.call('set_link', {'name': 'nic', 'up': False})
+        simge(c, 'baglantisiz')
+        kapat(c, konum)
+        assert b'AG DURUM baglantisiz\n' in komut(c, 'ag durum')
+        q.call('set_link', {'name': 'nic', 'up': True})
+        komut(c, 'ag dhcp kapat')
+        assert b'AG DURUM ip-yok\n' in komut(c, 'ag durum')
+        konum = baslat(c)
+        simge(c, 'ip-yok')
+        screendump(q.f, ornek, q.response)
+        kapat(c, konum)
+        c.shutdown()
+    print('DALGA50 Ağ durumu: görev çubuğu ve kabuk üç durumu doğruladı', flush=True)
+
+
 def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
     from hashlib import sha256
 
@@ -2446,6 +2583,8 @@ def main():
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
         'ayar-efi-d49': ayar_efi_kos,
+        'ag-ayar-d50': ag_ayar_kos,
+        'ag-durum-d50': ag_durum_kos,
         'yerel-giris-d49': yerel_giris_kos,
         'cop-yas-d49': cop_yas_kos,
         'zip-yaz-d49': zip_yaz_kos,
@@ -2481,6 +2620,8 @@ def main():
     if a.senaryo == 'notlar-markdown':
         notlar = Path(os.environ.get('DALGA45_NOTLAR_KAYNAK', 'test/kullanici/notlar.kem'))
         derle(a.derleyici, notlar, w/'notlar.elf')
+    if a.senaryo == 'ag-ayar-d50':
+        derle(a.derleyici, Path('test/kullanici/ping.kem'), w/'ping.elf')
     usb, _ = usb_hazirla(w, {})
     nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
     sata = imaj(w, 'kucuk.img', 32 * 2048)

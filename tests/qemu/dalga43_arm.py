@@ -147,8 +147,14 @@ def kos(w, imaj, ornek, profil):
         hucre(x, y+64, 'UTC farkı (dk) 180', on=0x101820, arka=0x9dc3e9)
         hucre(gen-56, yuk-20, '13:00', on=0x101820, arka=0xd5e0e9)
         tikla(q, x+12, y+84, gen, yuk)
-        yaz(q, '10.0.2.42/24 10.0.2.2 10.0.2.3', ayar_girdi)
-        hucre(x, y+80, 'Ağ Sabit IPv4', on=0x101820, arka=0x9dc3e9)
+        yaz(q, '10.0.2.42/33 10.0.2.2 10.0.2.3', ayar_girdi)
+        hucre(x, y+128, 'Geçersiz ayar', on=0x101820, arka=0xf2f5f8)
+        hucre(x, y+80, 'Ağ DHCP', on=0x101820, arka=0x9dc3e9)
+        tikla(q, x+12, y+84, gen, yuk)
+        yaz(q, '10.0.2.42/24 10.0.2.2 10.0.2.3 10.0.2.4', ayar_girdi)
+        ekran = hucre(x, y+80, 'Ağ Sabit IPv4', on=0x101820, arka=0x9dc3e9)
+        if ornek:
+            ornek.with_suffix('.ag.ppm').write_bytes(ekran.read_bytes())
         tikla(q, x+12, y+37, gen, yuk)
         yaz(q, '/ayarlar/duvar.png', ayar_girdi)
         hucre(x, y+32, 'Duvar /ayarlar/duvar.png', on=0x101820, arka=0x9dc3e9)
@@ -209,7 +215,7 @@ def kos(w, imaj, ornek, profil):
     assert fat.get('/BELGELER/not.txt') == b'ARM64 kalici not\n'
     ayar = fat.get('/AYARLAR/sistem.cfg')
     assert all(s in ayar for s in (b'ekran=1024x768\n', b'klavye=us\n', b'saat_dilimi=+03:00\n',
-                                  b'ag=sabit\n', b'adres=10.0.2.42/24\n')), ayar
+                                  b'ag=sabit\n', b'adres=10.0.2.42/24\n', b'dns2=10.0.2.4\n')), ayar
     erisim = fat.get('/AYARLAR/erisim')
     assert erisim == b'13\n/ayarlar/duvar.png', erisim
     kayit = fat.get('/AYARLAR/masa.dat')
@@ -226,6 +232,7 @@ def kos(w, imaj, ornek, profil):
         hucre(112, 112, '/ev/belgeler', on=0x101820, arka=0xf2f5f8)
         c.yaz(b'q')
         c.bekle(ISTEM)
+        c.komut('ag durum', b'DHCP 0 ip 10.0.2.42 dns 10.0.2.3 dns2 10.0.2.4\n')
     bozuk = bytearray(kayit)
     bozuk[32] ^= 1
     bozuk_ayarlar = {'sistem.cfg': ayar, 'erisim': erisim, 'duvar.png': png, 'masa.dat': bytes(bozuk)}
