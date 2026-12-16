@@ -2,7 +2,9 @@ kullan drivers::ag::tls_istemci::{ ktls_sertifika_hatasi };
 
 // Tarayıcı küçük bir belge ister ve göreli bağlantılar için son adresi alır.
 işlev indir_sayfa_yaz(u: HttpUrl,p: tam64,n: tam64) -> tam64 {
-    kag_satir(metin_birlestir(metin_birlestir("https://",u.yetkili),u.yol));
+    değişken sema: metin="http://";
+    eğer u.tls { sema="https://"; }
+    kag_satir(metin_birlestir(metin_birlestir(sema,u.yetkili),u.yol));
     eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
     ver 0;
 }
@@ -14,16 +16,18 @@ işlev indir_sayfa_govde(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOk
     eğer b==0 { ver 1; }
     değişken n: tam64=kh_govde(o,r,h,-1,o.tampon+1024,sinir,b);
     eğer n== -27 { ver 4; }
+    eğer n== -110 { ver 6; }
+    eğer n== -74 { ver 7; }
     eğer n<0 { ver 1; }
     eğer h.icerik_kodu!=HTTP_GZIP { ver indir_sayfa_yaz(u,b,n); }
     eşleş gzip_boyut(b,kh_gzip_oku,n olarak tam32) {
-        hata(e)=>{ver 1;}
+        hata(e)=>{ver 7;}
         tamam(boy)=>{
             eğer boy>65536 { ver 4; }
             değişken acik: tam64=kag_ayir(boy+1);
             eğer acik==0 { ver 1; }
             eşleş gzip_coz(b,kh_gzip_oku,n olarak tam32,acik,kh_gzip_yaz,boy olarak tam32) {
-                hata(e)=>{ver 1;} tamam(m)=>{ver indir_sayfa_yaz(u,acik,m olarak tam64);}
+                hata(e)=>{ver 7;} tamam(m)=>{ver indir_sayfa_yaz(u,acik,m olarak tam64);}
             }
         }
     }
@@ -31,25 +35,38 @@ işlev indir_sayfa_govde(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOk
 işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
     değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:"",tls:yanlış};
     eşleş http_url_tls(url) { hata(e)=>{ver 2;} tamam(v)=>{u=v;} }
-    eğer değil u.tls { ver 2; }
     değişken yon: tam32=0;
     iken yon<=5 {
         değişken r: KagOkuyucu=kag_okuyucu(o.ag,o.tampon);
         değişken h: HttpBaslik=http_yeni();
-        eğer kh_iste(o,u,0,&değişken r,&değişken h)<0 {
-            eğer ktls_sertifika_hatasi(&o.tls) veya değil o.yuklendi ve metin_uzunluk(o.son_hata)>0 { ver 3; }
+        değişken sonuc: tam64=kh_iste(o,u,0,&değişken r,&değişken h);
+        eğer sonuc<0 {
+            eğer sonuc== -110 { ver 6; }
+            eğer u.tls ve (ktls_sertifika_hatasi(&o.tls) veya değil o.yuklendi ve metin_uzunluk(o.son_hata)>0) { ver 3; }
+            eğer sonuc== -74 { ver 7; }
             ver 1;
         }
         eğer h.kod==301 veya h.kod==302 veya h.kod==303 veya h.kod==307 veya h.kod==308 {
-            kh_kapat(o);
-            eşleş http_yon_tls(u,h.konum) { hata(e)=>{ver 2;} tamam(v)=>{u=v;} }
+            eğer yon==5 { ver 5; }
+            değişken hedef: HttpUrl=u;
+            eşleş http_yon_tls(u,h.konum) { hata(e)=>{ver 2;} tamam(v)=>{hedef=v;} }
+            // Aynı kökendeki bir sonraki istek için önce eski yanıtın çerçevesini tüket.
+            eğer h.kapat veya (h.boy<0 ve değil h.parcali) veya h.boy>65536 veya
+                hedef.tls!=u.tls veya hedef.port!=u.port veya değil kag_esit(hedef.ad,u.ad) { kh_kapat(o); }
+            değilse {
+                değişken kalan: tam64=kh_govde(o,&değişken r,h,-1,o.tampon+1024,65536,0);
+                eğer kalan== -110 { ver 6; }
+                eğer kalan<0 { ver 7; }
+            }
+            u=hedef;
             yon=yon+1;
         } değilse {
-            eğer h.kod!=200 veya h.icerik_kodu==HTTP_DIGER { ver 1; }
+            eğer h.kod!=200 { ver 8; }
+            eğer h.icerik_kodu==HTTP_DIGER { ver 7; }
             ver indir_sayfa_govde(o,u,&değişken r,h);
         }
     }
-    ver 2;
+    ver 5;
 }
 
 // Her URL/hedef çiftinden sonra aynı kökendeki açık bağlantı sonraki çifte devredilir.

@@ -4,10 +4,14 @@ import argparse
 from contextlib import ExitStack
 import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
+import re
 import socket
 import socketserver
 import threading
+
+from PIL import Image
 
 from dalga12_kahin import boot
 from dalga39_https_qemu import DNS, IP
@@ -25,7 +29,50 @@ class Sayfalar(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.server.ziyaretler.append(self.path)
-        print(f'Yerel HTTPS {self.path}', flush=True)
+        print(f'Yerel HTTP {self.path}', flush=True)
+        if adim := re.fullmatch(r'/(bes|dongu)/([0-9])', self.path):
+            dizi, sira = adim[1], int(adim[2])
+            self.server.yon_portlari.setdefault(dizi, set()).add(self.client_address[1])
+            if dizi == 'bes' and sira == 5:
+                self.send_response(200)
+                veri = b'<p>Bes yonlendirme</p>'
+            else:
+                self.send_response(301 if sira % 2 == 0 else 302)
+                self.send_header('Location', f'/{dizi}/{sira + 1}')
+                veri = b''
+            self.send_header('Content-Length', str(len(veri)))
+            self.end_headers()
+            self.wfile.write(veri)
+            return
+        if self.path == '/parcali':
+            veri = gzip.compress(b'<p>Parcali gzip belge</p>', mtime=0)
+            self.send_response(200)
+            self.send_header('Transfer-Encoding', 'chunked')
+            self.send_header('Content-Encoding', 'gzip')
+            self.end_headers()
+            for parca in (veri[:3], veri[3:15], veri[15:]):
+                self.wfile.write(f'{len(parca):x}\r\n'.encode()+parca+b'\r\n')
+            self.wfile.write(b'0\r\nX-Son: tamam\r\n\r\n')
+            return
+        if self.path == '/kesik':
+            self.send_response(200)
+            self.send_header('Transfer-Encoding', 'chunked')
+            self.end_headers()
+            self.wfile.write(b'gecersiz\r\n')
+            return
+        if self.path == '/zaman':
+            self.send_response(200)
+            self.send_header('Content-Length', '72')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.wfile.write(b'Tamamlanmamis')
+            self.wfile.flush()
+            self.server.dur.wait(20)
+            self.close_connection = True
+            return
+        if self.path == '/yok':
+            self.send_error(404)
+            return
         if self.path == '/yon':
             self.send_response(302)
             self.send_header('Location', '/m/ilk')
@@ -58,20 +105,32 @@ def kos(w, derleyici, kaynak, ornek):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, indir = w / 'masaustu.elf', w / 'indir.elf'
     derle(derleyici, kaynak, masaustu)
-    derle(derleyici, 'test/kullanici/indir.kem', indir)
+    istemci = Path('test/kullanici/indir.kem')
+    if os.environ.get('DALGA48_YON_MUTASYON') == '1':
+        metin = istemci.read_text(encoding='utf-8')
+        assert metin.count('iken yon<=5') == metin.count('eğer yon==5') == 1
+        istemci = w / 'indir.kem'
+        istemci.write_text(metin.replace('iken yon<=5', 'iken yon<=6').replace('eğer yon==5', 'eğer yon==6'),
+                           encoding='utf-8')
+    derle(derleyici, istemci, indir)
     with ExitStack() as yigin:
         tls, kok = tls_hazirla(w)
         web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
+        acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
         dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), DNS))
         web.ziyaretler = []
+        acik_web.ziyaretler = []
+        acik_web.yon_portlari = {}
+        acik_web.dur = threading.Event()
         web.socket = tls.wrap_socket(web.socket, server_side=True)
-        for sunucu in (web, dns):
+        for sunucu in (web, acik_web, dns):
             isci = threading.Thread(target=sunucu.serve_forever)
             isci.start()
             yigin.callback(isci.join)
             yigin.callback(sunucu.shutdown)
+        yigin.callback(acik_web.dur.set)
         fwd = ''.join(f',guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {q}' for p, q in
-                      ((443, web.server_port), (53, dns.server_address[1])))
+                      ((443, web.server_port), (80, acik_web.server_port), (53, dns.server_address[1])))
         usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()},
                                  guven_pem=kok, masaustu=masaustu.read_bytes(),
                                  masa_menu=b'tarayici\nterminal\nkapat\n')
@@ -95,7 +154,7 @@ def kos(w, derleyici, kaynak, ornek):
 
                 tus_vur(c, 'f1', 'alt')
                 tus_vur(c, 'ret')
-                satir(2, 'Ctrl+L ile HTTPS adresi girin')
+                satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
                 git('https://dalga39.test/yon')
                 satir(1, 'https://dalga39.test/yon')
                 _, ekran = satir(3, '> Ikinci belge', on=0x73d6f5)
@@ -110,16 +169,34 @@ def kos(w, derleyici, kaynak, ornek):
                 satir(3, 'Ikinci sayfa')
                 git('https://yanlis.test/m/ikinci')
                 satir(2, 'Sertifika doğrulanamadı', on=0xf8c673)
-                git('http://dalga39.test/m/ilk')
-                satir(2, 'Geçerli bir HTTPS adresi girin')
+                git('ftp://dalga39.test/m/ilk')
+                satir(2, 'Geçerli bir HTTP(S) adresi girin')
                 git('https://dalga39.test/buyuk')
                 satir(2, 'Sayfa 64 KiB sınırını aşıyor')
                 assert web.ziyaretler == ['/yon', '/m/ilk', '/m/ikinci', '/yon',
                                           '/m/ilk', '/m/ikinci', '/buyuk'], web.ziyaretler
+                git(f'http://{IP}/bes/0')
+                satir(3, 'Bes yonlendirme')
+                git(f'http://{IP}/dongu/0')
+                satir(2, 'Yönlendirme sınırı aşıldı')
+                assert acik_web.ziyaretler == ([f'/bes/{n}' for n in range(6)]+
+                                               [f'/dongu/{n}' for n in range(6)]), acik_web.ziyaretler
+                assert {d: len(p) for d, p in acik_web.yon_portlari.items()} == {'bes': 1, 'dongu': 1}
+                git(f'http://{IP}/parcali')
+                satir(3, 'Parcali gzip belge')
+                git(f'http://{IP}/kesik')
+                satir(2, 'HTTP yanıtı eksik veya bozuk')
+                git(f'http://{IP}/yok')
+                satir(2, 'Sunucu sayfayı vermedi')
+                git(f'http://{IP}/zaman')
+                _, ppm = uygulama_hucre(c, 88, 132, 'Sunucu yanıtı zaman aşımına uğradı', sure=20)
+                with Image.open(ppm) as kare:
+                    kare.save(ornek.with_suffix('.zaman.png'))
+                assert acik_web.ziyaretler[-4:] == ['/parcali', '/kesik', '/yok', '/zaman']
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
-    print('DALGA43 TARAYICI OK yerel TLS, HTML, bağlantı, geçmiş, sertifika ve boyut sınırı')
+    print('DALGA48 HTTP OK HTTP/TLS, 301/302 sınırı, uzunluk, parçalı gzip, kesik yanıt ve zaman aşımı')
 
 
 if __name__ == '__main__':

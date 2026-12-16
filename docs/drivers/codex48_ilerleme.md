@@ -160,3 +160,20 @@ E1000 gerileme kapıları geçti. Ham kayıtlar
 `build/dalga48/07-guvenli*.log` ve `build/dalga48/07-eski-kapilar.log` altında.
 
 [Otomatik güvenli kip bildirimi](dalga48_ekranlar/07_otomatik_guvenli.png)
+
+## 8. Web istemcisi
+
+Görüntüleyici HTTP ve HTTPS adreslerini açıyor. Aynı kökendeki
+yönlendirmede yanıt gövdesi tüketiliyor ve bağlantı yeniden
+kullanılıyor. Yerel sunucu her beşli zincirin bir TCP bağlantısında
+ilerlediğini doğruladı. Beş yönlendirme kabul ediliyor. Altıncıyı
+izleten mutasyonda sunucu fazladan isteği gördü ve her iki kâhin
+kırmızı verdi.
+
+`make -f tests/drivers/Makefile.drivers dalga43-tarayici` iki
+derleyicide geçti. İçerik uzunluğu, parçalı gzip, geçersiz aktarım,
+404, sertifika ve yanıt zaman aşımı yerel sunucuyla sınandı.
+Kayıtlar `build/dalga48/08-web-son.log` ve
+`build/dalga48/08-web-mutasyon-guncel.log` altında.
+
+[Sunucu yanıtı zaman aşımı](dalga48_ekranlar/08_http_zaman_asimi.png)

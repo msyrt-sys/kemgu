@@ -2092,11 +2092,13 @@ masaüstü süreci bu listeden sonlandırılamaz.
 #### Metin tarayıcı
 
 Kurulu masaüstünde KEMGU menüsünden Metin tarayıcıyı açın. Ctrl+L
-adres çubuğunu seçer. HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
+adres çubuğunu seçer. HTTP veya HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
 satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
 Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
-kaydırır. Tarayıcı 64 KiB'a kadar belge gösterir. Doğrulanamayan
-sertifikanın sayfası yerine sarı bir uyarı çıkar.
+kaydırır. Tarayıcı en çok beş yönlendirme izler ve 64 KiB'a kadar
+belge gösterir. Parçalı ve gzip sıkıştırılmış yanıtları okur.
+Doğrulanamayan sertifika, bozuk yanıt ve zaman aşımı ayrı iletiler
+gösterir.
 
 #### Resim galerisi
 
@@ -2189,7 +2191,7 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
 
 #### Masaüstünde uygulama alıştırmaları
 
-- Metin tarayıcıda Ctrl+L ile HTTPS adresini girin ve bir bağlantıya
+- Metin tarayıcıda Ctrl+L ile HTTP veya HTTPS adresini girin ve bir bağlantıya
   tıklayın. Geri'yi tıklayıp Alt+Sağ ile ileri gidin. Test imajında
   örnek adres `https://dalga39.test/yon` olur.
 - Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
