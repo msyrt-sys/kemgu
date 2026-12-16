@@ -31,7 +31,15 @@ DENETIM = {
 }
 
 
-def konuk(w, derleyici, rt, olc):
+OLCUM_KAYNAGI = {
+    "orta.kem": ("// Kaynak araçları ölçümü\n" + "".join(
+        f"işlev deneme_{i}() -> tam32 {{ değişken değer: tam32 = {i}; ver değer; }}\n"
+        for i in range(72)
+    )).encode(),
+}
+
+
+def konuk(w, derleyici, rt, olc, tekrar):
     hedef = w / "kemgu.elf"
     if olc:
         kod = rt.read_text(encoding="utf-8")
@@ -45,6 +53,8 @@ def konuk(w, derleyici, rt, olc):
         "UEFI_CALISMA_DIZINI": str(w), "UEFI_KAYNAK": "test/ornekler/kem_os_x86_kabuk.kem",
     })
     kaynaklar = KAYNAKLAR | DENETIM
+    if olc:
+        kaynaklar.update(OLCUM_KAYNAGI)
     veri = {ad: icerik for ad, icerik in kaynaklar.items() if ad != "ornek.kem"}
     usb, nvme, sata = imajlar(w, {hedef.name: hedef.read_bytes()}, dosyalar=veri,
                               ek_dizinler={"": {"ornek.kem": KAYNAKLAR["ornek.kem"]}})
@@ -53,35 +63,38 @@ def konuk(w, derleyici, rt, olc):
     with boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, ser):
         c = Console(w, q, p, ser)
         pid = 1
-        for kip, adlar in (("--token", KAYNAKLAR),
-                            ("--parse", ("ornek.kem", "turkce.kem", "ondalik.kem")),
+        orta = tuple(OLCUM_KAYNAGI) if olc else ()
+        for kip, adlar in (("--token", (*KAYNAKLAR, *orta)),
+                            ("--parse", ("ornek.kem", "turkce.kem", "ondalik.kem", *orta)),
                             ("--check", ("ornek.kem", "turkce.kem", "tip.kem", "sentaks.kem"))):
             for ad in adlar:
-                bas = perf_counter_ns()
-                beklenen = subprocess.check_output(["build/codegen", kip, "--mimari", "x86_64-none", w / ad])
-                konak_ms = (perf_counter_ns() - bas) / 1_000_000
-                assert beklenen.endswith(b"\n"), (kip, ad, beklenen)
-                if kip == "--token":
-                    assert b"DOSYA_SONU\t" in beklenen
-                if ad in ("tip.kem", "sentaks.kem"):
-                    assert re.fullmatch(rb"(?:[TP][0-9]+\t[0-9]+\t[0-9]+\n)+", beklenen)
-                cikis = f"[kemgu.elf pid={pid} cikis=0]\n".encode()
-                dizin = "/ev" if ad == "ornek.kem" else "/ev/veri"
-                komut = f"calistir {PROGRAM} {kip} {dizin}/{ad}"
-                if ad == "ornek.kem":
-                    komut = ORNEK_KOMUTLAR[kip]
-                if olc:
-                    def olcum(cikti):
-                        desen = re.escape(beklenen) + rb"KEMGU OLCUM heap-bayt ve tik\n(\d+)\n(\d+)\n" + re.escape(cikis)
-                        veri = re.fullmatch(desen, cikti)
-                        assert veri, (kip, ad, cikti[:500])
-                        heap, tik = map(int, veri.groups())
-                        assert 0 < heap <= 8388608
-                        print(f"DALGA52 OLCUM {derleyici} {kip} {ad} {heap} B {tik} tik {konak_ms:.3f} ms", flush=True)
-                    c.run(komut, olcum)
-                else:
-                    c.run(komut, beklenen + cikis)
-                pid += 1
+                adet = tekrar if olc and kip != "--check" and ad in ("ornek.kem", "orta.kem") else 1
+                for _ in range(adet):
+                    bas = perf_counter_ns()
+                    beklenen = subprocess.check_output(["build/codegen", kip, "--mimari", "x86_64-none", w / ad])
+                    konak_ms = (perf_counter_ns() - bas) / 1_000_000
+                    assert beklenen.endswith(b"\n"), (kip, ad, beklenen)
+                    if kip == "--token":
+                        assert b"DOSYA_SONU\t" in beklenen
+                    if ad in ("tip.kem", "sentaks.kem"):
+                        assert re.fullmatch(rb"(?:[TP][0-9]+\t[0-9]+\t[0-9]+\n)+", beklenen)
+                    cikis = f"[kemgu.elf pid={pid} cikis=0]\n".encode()
+                    dizin = "/ev" if ad == "ornek.kem" else "/ev/veri"
+                    komut = f"calistir {PROGRAM} {kip} {dizin}/{ad}"
+                    if ad == "ornek.kem":
+                        komut = ORNEK_KOMUTLAR[kip]
+                    if olc:
+                        def olcum(cikti):
+                            desen = re.escape(beklenen) + rb"KEMGU OLCUM heap-bayt ve tik\n(\d+)\n(\d+)\n" + re.escape(cikis)
+                            veri = re.fullmatch(desen, cikti)
+                            assert veri, (kip, ad, cikti[:500])
+                            heap, tik = map(int, veri.groups())
+                            assert 0 < heap <= 8388608
+                            print(f"DALGA52 OLCUM {derleyici} {kip} {ad} {heap} B {tik} tik {konak_ms:.3f} ms", flush=True)
+                        c.run(komut, olcum)
+                    else:
+                        c.run(komut, beklenen + cikis)
+                    pid += 1
         for arg, tani, kod in (
             ("--token /ev/yok.kem", b"kemgu: kaynak okunamadi (sinir 1 MiB)\n", 1),
             ("--yok /ev/ornek.kem", b"Kullanim: kemgu [--token|--parse|--check] <kaynak.kem>\n", 2),
@@ -98,6 +111,9 @@ if __name__ == "__main__":
     ayr.add_argument("derleyici", choices=("build/kemgu", "build/codegen"))
     ayr.add_argument("--runtime", type=Path, default=KEMGU_ARAC_RT)
     ayr.add_argument("--olc", action="store_true")
+    ayr.add_argument("--tekrar", type=int, default=1)
     args = ayr.parse_args()
+    if args.tekrar < 1 or (args.tekrar != 1 and not args.olc):
+        ayr.error("--tekrar pozitif olmalı ve --olc ile kullanılmalı")
     with calisma_dizini(prefix="d52k-") as tmp:
-        konuk(Path(tmp), args.derleyici, args.runtime, args.olc)
+        konuk(Path(tmp), args.derleyici, args.runtime, args.olc, args.tekrar)

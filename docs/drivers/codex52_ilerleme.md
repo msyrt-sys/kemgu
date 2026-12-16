@@ -219,3 +219,14 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 - Doğrulayıcı 196 örneği, 514 komut satırını ve 160 kâhini eşleştirdi.
   Konuk aracı örneğindeki kipi geçersiz bir seçeneğe çevirmek
   doğrulayıcıyı kırmızı yaptı. Lint geçti.
+
+## 15. Konuk araçlarının süre ölçümü
+
+- 53 B ve 5.412 B kaynaklar için `--token` ve `--parse`
+  sürelerinin üç koşumluk medyanları kaydedildi. Orta kaynakta
+  konuk token medyanı 610–620 ms, ayrıştırma 100 ms. Konak
+  medyanları sırasıyla 2,559–2,582 ms ve 2,027–3,027 ms.
+  Tablo `dalga52_oz_barindirma.md` içinde.
+- Ölçüm kipi token ve AST çıktılarını konakla bayt bayt karşılaştırdı.
+  Bellek ölçümünü sıfıra sabitleyen mutasyon iki derleyicide reddedildi.
+  Ham kayıtlar `build/dalga52/15-*`.

@@ -76,3 +76,34 @@ de kapıda sınanır. İki derleyici KVM ve TCG'de aynı sonucu verdi.
 ARM seri kabuğunun `calistir` komutu betik çalıştırır. ELF ve
 parametreleri bu kâhin Model B yükleyicisine diskten verir.
 MiniFS'in bu yolunda kaynak adı dört bayt, içerik en çok 511 bayttır.
+
+## 15. Konuk ve konak süreleri
+
+Yerel Spark'ta x86_64 TCG konuğu. Konukta kaynak okuma, çözümleme
+ve seri çıktı aynı ölçüm aralığına girer. Konakta aynı kaynak QEMU
+dışında `build/codegen` ile çalıştırıldı. Konak süresi süreç
+başlatmayı ve çıktının borudan alınmasını içerir. Her satır üç
+koşumun medyanını ve konuk tıklarının aralığını gösterir.
+
+| Kaynak | Kip | Konuk ELF derleyicisi | Konuk tık medyanı (aralık) | Konuk medyanı (ms) | Konak medyanı (ms) | Konuk heap üst noktası (B) |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 53 B | token | kemgu | 0 (0–2) | 0 | 1,163 | 397.856 |
+| 53 B | token | codegen | 0 (0–2) | 0 | 1,108 | 397.856 |
+| 53 B | parse | kemgu | 1 (0–1) | 10 | 1,047 | 660.320 |
+| 53 B | parse | codegen | 1 (1–1) | 10 | 0,928 | 660.320 |
+| 5.412 B | token | kemgu | 61 (61–62) | 610 | 2,559 | 397.856 |
+| 5.412 B | token | codegen | 62 (61–62) | 620 | 2,582 | 397.856 |
+| 5.412 B | parse | kemgu | 10 (10–10) | 100 | 3,027 | 791.456 |
+| 5.412 B | parse | codegen | 10 (10–10) | 100 | 2,027 | 791.456 |
+
+Konuk saati 10 ms adımlıdır. 0 tık, kısa işlemin ölçüm sırasında tık
+sınırını geçmediğini gösterir. 72 işlevli 5.412 B kaynak 28.139 B
+token, 17.467 B sözdizimi ağacı üretti. Tablodaki süreler bu
+çıktıların aktarımını da kapsar.
+
+```sh
+python3 tests/qemu/dalga52_kemgu_kahin.py build/kemgu --olc --tekrar 3
+python3 tests/qemu/dalga52_kemgu_kahin.py build/codegen --olc --tekrar 3
+```
+
+Ham satırlar `build/dalga52/15-{kemgu,codegen}.log` altında.
