@@ -68,3 +68,14 @@ altı turun kanıtı korundu. Dört eksik tur aynı CPU çiftiyle tamamlandı.
 açılış doğrulandı. Konakta FAT32 imajından okunan dört bayt beklenen
 değerle eşleşti. C50-004'teki belge mutasyonu, ABI denetiminin aynı
 sözleşme sapmasını yakaladığını gösterdi.
+
+## 5. Taramanın ek bulguları
+
+`calistir_bm_x86_arac16` ve `calistir_bm_x86_boru` eski tarama
+kopyasında C50-004'teki aynı ABI 60 uyuşmazlığını verdi. Güncel dalda
+iki kapı da geçti. Son tarama kaydı yeniden okundu. Güncellenmiş
+tarama ağacında ARM fd üç turu da geçti. Kayıttaki SMP düşüşleri
+Bölüm 2'de incelenen gruba ait.
+
+`make -f tests/drivers/Makefile.drivers lint` geçti. Kapsam
+mutasyonu ve görev dosyasının bütünlük denetimi C50-005'te.

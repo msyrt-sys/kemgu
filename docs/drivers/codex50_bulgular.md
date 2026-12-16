@@ -74,3 +74,16 @@ Geçici bir kopyada belge üç argüman olarak yazılınca denetim `ABI 60`
 satırı ve çıkış 1 verdi. Güncel `origin/main` üzerinde Spark'ta iki
 CPU ve iki yük konuğuyla başlatılan on turun tamamı geçti. Ham
 ölçümler `build/dalga50/04-arm-fd.log` ve `04-arm-fd-devam.log` içinde.
+
+Ayrı taramanın daha sonraki `calistir_bm_x86_arac16` ve
+`calistir_bm_x86_boru` kırmızılarında da aynı ABI 60 satırı bulundu.
+Eski iki kapı üçer kez QEMU'ya ulaşmadan durdu. Güncel dalda iki
+derleyiciyle çalışan altı araç ve on iki boru senaryosu geçti.
+
+## C50-005 — Kapsam denetiminde Dalga 50 görev kaydı
+
+İlk lint koşusunda Dalga 43 kapsam denetleyicisinin bilinen görev
+dosyaları listesi Dalga 50 dosyasını reddetti. Listeye yürürlükteki
+görev commit'i `925a7052` eklendi. Böylece dosyanın içeriği de o
+commit'e karşı denetleniyor. Kaydı geçici olarak kaldıran mutasyon
+aynı hatayı verdi. Geri alındığında sürücü lint kapısı geçti.
