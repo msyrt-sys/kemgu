@@ -230,3 +230,13 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 - Ölçüm kipi token ve AST çıktılarını konakla bayt bayt karşılaştırdı.
   Bellek ölçümünü sıfıra sabitleyen mutasyon iki derleyicide reddedildi.
   Ham kayıtlar `build/dalga52/15-*`.
+
+## Ara tam takım 15
+
+- Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` çıkış
+  kodu 0 verdi. Süre 22 dk 28 sn. 264 kapı ve `test_tumu` geçti.
+  Geçici dizin sayısı başlangıçta ve sonda 0.
+- Öz derleyicinin x86 kabuk tepe RSS değeri 278.624 KiB. ARM64 token
+  eşitliği iki derleyiciyle KVM'de doğrulandı. `calistir_kem_os_arm_ag`
+  kapısının süresi yeni konuk koşuları da dâhil 61,232 sn oldu.
+  Ham kayıtlar `build/dalga52/tam-15/`.
