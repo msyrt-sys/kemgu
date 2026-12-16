@@ -15,11 +15,12 @@ genel yapı SistemAyarlari {
     genel onek: tam32;
     genel gecit: tam64;
     genel dns: tam64;
+    genel dns2: tam64;
     genel oturum: mantıksal;
 }
 
 genel işlev ayar_varsayilan() -> SistemAyarlari {
-    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,oturum:yanlış};
+    ver SistemAyarlari {us:yanlış,f:yanlış,tekrar_gecikme:500,tekrar_hizi:20,arayuz_olcegi:100,saat_dakika:0,tema_otomatik:yanlış,kip:"",sabit_ip:yanlış,ip:0,onek:0,gecit:0,dns:0,dns2:0,oturum:yanlış};
 }
 
 işlev ayar_esit(a: metin,b: metin) -> mantıksal {
@@ -103,6 +104,7 @@ işlev ayar_anahtar(s: metin) -> tam32 {
     eğer ayar_esit(s,"tekrar_hizi") { ver 512; }
     eğer ayar_esit(s,"arayuz_olcegi") { ver 1024; }
     eğer ayar_esit(s,"tema") { ver 2048; }
+    eğer ayar_esit(s,"dns2") { ver 4096; }
     ver 0;
 }
 
@@ -149,6 +151,7 @@ işlev ayar_deger(a: &değişken SistemAyarlari,tur: tam32,s: metin) -> sonuç<m
             eğer değil ayar_esit(s,"otomatik") ve değil ayar_esit(s,"elle") { ver hata("tema otomatik veya elle olmali"); }
             a.tema_otomatik=ayar_esit(s,"otomatik");
         }
+        4096=>{a.dns2=ayar_ip(s);eğer a.dns2<0 { ver hata("ikinci DNS adresi gecersiz"); }}
         _=>{ver hata("bilinmeyen ayar");}
     }
     ver tamam(doğru);
@@ -212,7 +215,7 @@ genel işlev ayar_degistir(eski: SistemAyarlari,satirlar: Dizi<metin>) -> sonuç
 }
 
 genel işlev ayar_ag_profili(eski: SistemAyarlari,profil: metin) -> sonuç<SistemAyarlari,metin> {
-    eğer ayar_esit(profil,"dhcp") { ver ayar_degistir(eski,["ag=dhcp","dns=0.0.0.0"]); }
+    eğer ayar_esit(profil,"dhcp") { ver ayar_degistir(eski,["ag=dhcp","dns=0.0.0.0","dns2=0.0.0.0"]); }
     değişken alanlar: Dizi<metin> = [];
     değişken n: tam32=metin_uzunluk(profil);
     değişken i: tam32=0;
@@ -222,12 +225,16 @@ genel işlev ayar_ag_profili(eski: SistemAyarlari,profil: metin) -> sonuç<Siste
         iken i<n ve metin_bayt(profil,i)!=32 { i=i+1; }
         eğer i>bas { dizi_ekle(alanlar,metin_kes(profil,bas,i-bas)); }
     }
-    eğer dizi_boyut(alanlar)==2 ve ayar_esit(dizi_al(alanlar,0),"dhcp") {
-        ver ayar_degistir(eski,["ag=dhcp",metin_birlestir("dns=",dizi_al(alanlar,1))]);
+    değişken adet: tam32=dizi_boyut(alanlar);
+    değişken dns2: metin="dns2=0.0.0.0";
+    eğer (adet==2 veya adet==3) ve ayar_esit(dizi_al(alanlar,0),"dhcp") {
+        eğer adet==3 { dns2=metin_birlestir("dns2=",dizi_al(alanlar,2)); }
+        ver ayar_degistir(eski,["ag=dhcp",metin_birlestir("dns=",dizi_al(alanlar,1)),dns2]);
     }
-    eğer dizi_boyut(alanlar)!=3 { ver hata("IPv4/onek gecit DNS gerekli"); }
+    eğer adet!=3 ve adet!=4 { ver hata("IPv4/onek gecit DNS [DNS2] gerekli"); }
+    eğer adet==4 { dns2=metin_birlestir("dns2=",dizi_al(alanlar,3)); }
     ver ayar_degistir(eski,["ag=sabit",metin_birlestir("adres=",dizi_al(alanlar,0)),
-        metin_birlestir("gecit=",dizi_al(alanlar,1)),metin_birlestir("dns=",dizi_al(alanlar,2))]);
+        metin_birlestir("gecit=",dizi_al(alanlar,1)),metin_birlestir("dns=",dizi_al(alanlar,2)),dns2]);
 }
 
 genel işlev ayar_esp_ag(eski: SistemAyarlari,s: metin) -> sonuç<SistemAyarlari,metin> {
@@ -279,13 +286,14 @@ işlev ayar_ip_metin(ip: tam64) -> metin {
 }
 
 genel işlev ayar_ag_metin(a: SistemAyarlari) -> metin {
-    eğer değil a.sabit_ip {
-        eğer a.dns==0 { ver "dhcp"; }
-        ver metin_birlestir("dhcp ",ayar_ip_metin(a.dns));
+    değişken s: metin="dhcp";
+    eğer a.sabit_ip {
+        s=metin_birlestir(metin_birlestir(ayar_ip_metin(a.ip),"/"),tam_metin(a.onek olarak tam64));
+        s=metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.gecit));
     }
-    değişken s: metin=metin_birlestir(metin_birlestir(ayar_ip_metin(a.ip),"/"),tam_metin(a.onek olarak tam64));
-    s=metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.gecit));
-    ver metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.dns));
+    eğer a.sabit_ip veya a.dns!=0 veya a.dns2!=0 { s=metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.dns)); }
+    eğer a.dns2!=0 { s=metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.dns2)); }
+    ver s;
 }
 
 genel işlev ayar_klavye_sonraki(a: SistemAyarlari) -> metin {
@@ -307,6 +315,7 @@ genel işlev ayar_satirlar(a: SistemAyarlari) -> Dizi<metin> {
         dizi_ekle(xs,metin_birlestir("gecit=",ayar_ip_metin(a.gecit)));
     } değilse { dizi_ekle(xs,"ag=dhcp"); }
     dizi_ekle(xs,metin_birlestir("dns=",ayar_ip_metin(a.dns)));
+    eğer a.dns2!=0 { dizi_ekle(xs,metin_birlestir("dns2=",ayar_ip_metin(a.dns2))); }
     eğer a.oturum { dizi_ekle(xs,"oturum=acik"); }
     değilse { dizi_ekle(xs,"oturum=kapali"); }
     eğer a.tekrar_gecikme!=500 {

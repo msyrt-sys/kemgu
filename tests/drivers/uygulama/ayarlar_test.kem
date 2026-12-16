@@ -92,5 +92,14 @@ işlev main() -> tam32 {
     değişken bozuk_ag: Dizi<metin> = ["ag_ipv4=", "ag_ipv4=10.20.30.42/255.0.255.0 10.20.30.2 10.20.30.3",
         "ag_ipv4=10.20.30.42/24 10.20.30.2", metin_birlestir(kayit,metin_birlestir(kod_metin(10),"ag_ipv4=dhcp"))];
     için s: bozuk_ag { eşleş ayar_esp_ag(ayar_varsayilan(),s) { hata(e)=>{} tamam(v)=>{ver 25;} } }
+    // Python ipaddress.IPv4Address('10.20.30.4') -> 169090564.
+    değişken cift: metin="10.20.30.42/24 10.20.30.2 10.20.30.3 10.20.30.4";
+    eşleş ayar_esp_ag(ayar_varsayilan(),metin_birlestir("ag_ipv4=",cift)) {
+        hata(e)=>{ver 26;}
+        tamam(a)=>{
+            eğer a.dns2!=169090564 veya değil metin_esit(ayar_ag_metin(a),cift) { ver 27; }
+            eğer değil metin_esit(dizi_al(ayar_satirlar(a),7),"dns2=10.20.30.4") { ver 28; }
+        }
+    }
     ver 0;
 }

@@ -2583,7 +2583,7 @@ işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
         i=i+1;
     }
     eğer a.duzen==6 {
-        masa_ayar_satir(t,a,7,"IPv4/Önek Geçit DNS   Enter: Uygula");
+        masa_ayar_satir(t,a,7,"IPv4/Önek Geçit DNS [DNS2]");
         değişken girdi: metin=a.girdi;
         değişken kes: tam32=metin_uzunluk(girdi)-t.konsol.sutunlar+2;
         eğer kes>0 { girdi=metin_kes(girdi,kes,metin_uzunluk(girdi)-kes); }
@@ -2591,6 +2591,7 @@ işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
     } değilse eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,a,8,a.ileti); }
     değilse eğer a.sistem.sabit_ip { masa_ayar_satir(t,a,8,"Kip: Sabit IPv4"); }
     değilse { masa_ayar_satir(t,a,8,"Kip: DHCP"); }
+    eğer a.sistem.dns2!=0 { masa_ayar_satir(t,a,9,metin_birlestir("DNS2  ",kag_ip_yaz(a.sistem.dns2))); }
 }
 
 işlev masa_efi_satirlar(t: &değişken MasaTerminal,a: &MasaErisim) {
@@ -2710,7 +2711,7 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
         }
         4=>{ a.duzen=4; a.girdi=""; }
         5=>{
-            eğer a.sistem.sabit_ip { masa_ayar_sistem(a,["ag=dhcp","dns=0.0.0.0"],is); }
+            eğer a.sistem.sabit_ip { masa_ayar_sistem(a,["ag=dhcp","dns=0.0.0.0","dns2=0.0.0.0"],is); }
             değilse { a.duzen=6; a.girdi=""; }
         }
         6=>{ a.duzen=6; a.girdi=""; }

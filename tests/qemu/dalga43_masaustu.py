@@ -2296,7 +2296,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         f.write(tani_esp(esp.read(), ayar=once))
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes(), 'ping.elf': (w / 'ping.elf').read_bytes()}})
-    profil = '10.61.0.42/24 10.61.0.2 10.61.0.3'
+    profil = '10.61.0.42/24 10.61.0.2 10.61.0.3 10.61.0.4'
     cihaz = ('-netdev', 'user,id=ag,net=10.61.0.0/24,restrict=on', '-device', 'e1000,netdev=ag')
 
     def acilis(ad):
@@ -2327,9 +2327,10 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         satir(c, 8, 'Geçersiz ağ ayarı')
         assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
         tikla(c, 108, 103 + 4 * 16)
-        c.input('10.61.0.42/255.255.255.0 10.61.0.2 10.61.0.3')
+        c.input('10.61.0.42/255.255.255.0 10.61.0.2 10.61.0.3 10.61.0.4')
         satir(c, 8, 'Ağ ayarı kaydedildi')
         satir(c, 5, 'IPv4  10.61.0.42/24')
+        satir(c, 9, 'DNS2  10.61.0.4')
         screendump(q.f, ornek, q.response)
         tus_vur(c, 'f1')
         tikla(c, 630, 83)
@@ -2343,6 +2344,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
     with boot(w, nvme, nvme, sata, **acilis('sabit')) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert b'10.61.0.42/24' in komut(c, 'ag adres')
+        assert c.sayi('ag_ayar_dns2') == int(IPv4Address('10.61.0.4'))
         ping = komut(c, 'calistir /ev/ping.elf 10.61.0.2 1 0 1000')
         assert b'PING alinan 1 / 1' in ping, ping
         c.expected = c.output()

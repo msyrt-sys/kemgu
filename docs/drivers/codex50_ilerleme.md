@@ -103,3 +103,15 @@ yanlış ağ maskesi reddini, ESP baytlarını, statik yeniden açılışı ve a
 geçidine ping'i doğruladı. Maske sürekliliğini kaldıran mutasyon her iki
 derleyicide birim testinden `25` ile çıktı. Geri alım sonrası birim ve
 QEMU kapıları geçti.
+
+## 7. DNS önbelleği ve yedek sunucu
+
+TTL süresi dolan kayıt yeniden sorgulanıyor. Statik profilde ikinci
+DNS isteğe bağlı. DHCP profilinde sunucular kira sırasıyla kullanılıyor.
+İki derleyicide de 127.0.0.1 dinleyicileri ana sunucunun susmasını ve
+yedek sunucuya geçişi, yanıt alınamayan sorgunun bekleme sınırını ve TTL yenilemeyi
+doğruladı. Paket kayıtları 38'er çerçeve ve yaklaşık 2,47 sn gösterdi.
+
+Ayarlar QMP kâhini ikinci adresi ve ESP'den geri yüklenmesini iki
+derleyicide doğruladı. Birincil sunucuya sürekli dönen seçici mutasyonu
+iki derleyicide DNS birim kapısından 17 ile çıktı.

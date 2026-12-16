@@ -63,7 +63,7 @@ kullan drivers::ag::slaac::{ slaac_ra_oku };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
-kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin, dns_sunucu_sec };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -3986,6 +3986,7 @@ küresel değişken ag_dns_id: tam32 = 0;
 küresel değişken ag_dns_port: tam32 = 0;
 küresel değişken ag_dns_sunucu: tam64 = 0;
 küresel değişken ag_ayar_dns: tam64 = 0;
+küresel değişken ag_ayar_dns2: tam64 = 0;
 küresel değişken ag_dns_tcp_sunucu: tam64 = 0;
 küresel değişken ag_dns_sonuc: tam32 = 0;
 küresel değişken ag_dns_ip: tam64 = 0;
@@ -4036,12 +4037,13 @@ küresel değişken kd_efi_ag_ip: tam64=0;
 küresel değişken kd_efi_ag_onek: tam32=0;
 küresel değişken kd_efi_ag_gecit: tam64=0;
 küresel değişken kd_efi_ag_dns: tam64=0;
+küresel değişken kd_efi_ag_dns2: tam64=0;
 
 işlev kd_efi_ag_kaydet(a: SistemAyarlari) {
     güvensiz {
         kd_efi_ag_var=doğru; kd_efi_ag_sabit=a.sabit_ip;
         kd_efi_ag_ip=a.ip; kd_efi_ag_onek=a.onek;
-        kd_efi_ag_gecit=a.gecit; kd_efi_ag_dns=a.dns;
+        kd_efi_ag_gecit=a.gecit; kd_efi_ag_dns=a.dns; kd_efi_ag_dns2=a.dns2;
     }
 }
 işlev kd_efi_ayar_ayrac(s: metin,ayrac: tam32) -> tam32 {
@@ -4552,7 +4554,9 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         eğer ag_l5==0 veya ag_bar==0 { ver hata("ag yok"); }
         değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken s: DhcpKirasi = *p;
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        eğer (*l).ip==0 veya (s.dns==0 ve ag_dns_tcp_sunucu==0 ve ag_ayar_dns==0) { ver hata("DNS sunucusu yok"); }
+        eğer (*l).ip==0 veya (ag_dns_tcp_sunucu==0 ve dns_sunucu_sec(s.dns,s.dns2,ag_ayar_dns,ag_ayar_dns2,0)==0) {
+            ver hata("DNS sunucusu yok");
+        }
         değişken isim: Dizi<dtam8> = ag_dizi8(ag_l5+288); değişken on: Dizi<dtam8> = ag_dizi8(ag_l5+352);
         değişken boy: tam32 = dns_ad_yaz(ad,isim,0); eğer boy<0 { ver hata("DNS adi gecersiz"); }
         eğer ag_dns_on_son>ag_us()/1000 ve dns_ad_esit(isim,0,on,0) { ver tamam(ag_dns_ip); }
@@ -4574,8 +4578,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288); değişken dene: tam32 = 0;
         ag_dns_on_son=0;
         iken dene<3 {
-            ag_dns_sunucu=s.dns; eğer dene>0 ve s.dns2!=0 { ag_dns_sunucu=s.dns2; }
-            eğer ag_ayar_dns!=0 { ag_dns_sunucu=ag_ayar_dns; }
+            ag_dns_sunucu=dns_sunucu_sec(s.dns,s.dns2,ag_ayar_dns,ag_ayar_dns2,dene);
             ag_dns_id=((ag_us()^ag_mac)&65535) olarak tam32;
             ag_dns_port=49152+(ag_dns_id&16383); ag_dns_sonuc= -11;
             değişken n: tam32 = dns_sorgu(tx,42,ag_dns_id,isim,boy);
@@ -11768,7 +11771,7 @@ işlev kd_ayar_efi_ag(a: SistemAyarlari) -> SistemAyarlari {
     güvensiz {
         eğer kd_efi_ag_var {
             v.sabit_ip=kd_efi_ag_sabit; v.ip=kd_efi_ag_ip; v.onek=kd_efi_ag_onek;
-            v.gecit=kd_efi_ag_gecit; v.dns=kd_efi_ag_dns;
+            v.gecit=kd_efi_ag_gecit; v.dns=kd_efi_ag_dns; v.dns2=kd_efi_ag_dns2;
         }
     }
     ver v;
@@ -11945,7 +11948,7 @@ işlev kd_ayar_sistem_uygula(a: SistemAyarlari,tr: &değişken KlavyeDurumu) {
             kt_kod=0; kt_ilk_bekleme=gecikme; kt_aralik=aralik;
         }
         kd_saat_dakika=a.saat_dakika;
-        ag_ayar_dns=a.dns; ag_dns_on_son=0;
+        ag_ayar_dns=a.dns; ag_ayar_dns2=a.dns2; ag_dns_on_son=0;
         eğer a.sabit_ip {
             eğer ag_ip_ayarla(a.ip,a.onek,a.gecit)<0 { bm_yaz("UYARI sabit ag ayari uygulanamadi"); }
             değilse {

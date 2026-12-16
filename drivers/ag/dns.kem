@@ -3,6 +3,13 @@ kullan drivers::ag::ipv6::{ ip6_adres_oku };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 genel yapı DnsKayit { genel kod: tam32; genel bas: tam32; genel ttl: tam64; }
 genel yapı DnsA { genel kod: tam32; genel adres: tam64; genel ttl: tam64; }
+genel işlev dns_sunucu_sec(kira_ilk: tam64,kira_ikinci: tam64,elle_ilk: tam64,elle_ikinci: tam64,deneme: tam32) -> tam64 {
+    değişken ilk: tam64=kira_ilk;
+    değişken ikinci: tam64=kira_ikinci;
+    eğer elle_ilk!=0 veya elle_ikinci!=0 { ilk=elle_ilk; ikinci=elle_ikinci; }
+    eğer ikinci!=0 ve (ilk==0 veya deneme>0) { ver ikinci; }
+    ver ilk;
+}
 işlev dns_kucuk(k: tam32) -> tam32 { eğer k>=65 ve k<=90 { ver k+32; } ver k; }
 // Kanonik biçim: küçük harfli, etiket uzunluklarıyla birlikte ve son sıfırla.
 genel işlev dns_ad_yaz(ad: metin,b: Dizi<dtam8>,ofs: tam32) -> tam32 {

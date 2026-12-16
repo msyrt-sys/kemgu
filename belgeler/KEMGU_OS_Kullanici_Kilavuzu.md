@@ -667,6 +667,11 @@ izle durdur
 süresini gösterir. `ag dns temizle` kaydı boşaltır.
 `ag dns bozuk.test` yerel DNS kâhinindeki adı sorgular.
 
+x86_64'te sabit IPv4 profilinde ilk DNS adresinden sonra isteğe bağlı
+ikinci adresi yazabilirsiniz. Kabukta `ayarlar yaz` komutunun `dns2`
+anahtarı aynı alanı ayarlar. İlk sunucu geçerli bir yanıt vermezse
+çözücü ikinciye geçer. TTL'si sıfır olan yanıt yeniden kullanılamaz.
+
 x86_64 ve ARM64'te `ag dns tcp` TCP/53 üzerinden sorgulanacak IPv4 çözümleyicisini
 seçer. Bu örnekte 10.0.2.100, QEMU'nun konaktaki geri döngü DNS
 sunucusuna yönlendirdiği adrestir. `cozumle` olumlu yanıtı TTL
@@ -2218,8 +2223,9 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
    Klavye satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar.
 4. Ayarlar'da F1 ile Ağ sekmesini açın. Sekme ağ arayüzlerini ve etkin
    adresi gösterir. **DHCP uygula** otomatik adres alır. **Sabit IPv4 düzenle**
-   alanına adres ve ağ maskesi, ağ geçidi ve DNS girip Enter'a basın.
-   Örneğin `10.0.2.42/24 10.0.2.2 10.0.2.3` yazın. `/24` yerine
+   alanına adres ve ağ maskesi, ağ geçidi, DNS ve isterseniz ikinci
+   DNS adresini girip Enter'a basın. Örneğin
+   `10.0.2.42/24 10.0.2.2 10.0.2.3` yazın. `/24` yerine
    `/255.255.255.0` da yazabilirsiniz. Esc Genel sekmesine döner.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
