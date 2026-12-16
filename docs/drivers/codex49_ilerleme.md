@@ -14,3 +14,10 @@ sahte yeşili reddetti. Ham mutasyon günlüğü
 İlk saha doğrulaması mevcut ARM64 smoke ve x86_64 Ring 3 kapılarıyla
 yapıldı. Bunlar kendi özgün derleyici ve test matrislerini kullanır.
 Tam taramanın kapsamı ve gerçekleşen tekrarlar CSV'de ayrı izlenir.
+
+## 2. ARM64 SMP aşırı abonelik
+
+İlk iki tarama turu 20 saniyede sırasıyla 13.157 ve 12.389 işte kaldı.
+Sayaç kaybı yoktu. İki derleyiciyle üç eşli tanı turu geçti. Ayrı
+kırmızı tanı turunda konuk ilerlemesi ve host koşulabilir beklemesi
+ölçüldü. Bilet devrinin host zamanlamasına bağımlılığı C49-001'de kayıtlı.
