@@ -178,3 +178,13 @@ Yerel Linux modülünde 82574L ve Q170 I219-LM PCI eşleşmeleri doğrulandı.
 NVM erişimini ve paylaşılan kuyrukları karşılaştırıyor. KEMGU'nun
 açılışta firmware'in hazırladığı MAC yazmaçlarını kullandığı ve
 PCH NVM bankasına yazmadığı tablodan görülebilir.
+
+## 13. Deneysel I219-LM bağlaması
+
+`8086:15b7` ve önceki `8086:156f` deneysel PCH yolunu kullanıyor.
+Donanım raporu bunu belirtiyor ve `surucu_kapali=i219` iki kimliği
+de kapsıyor. Bağımsız Python kâhini PCI seçimi, ULP güç çevrimi, MDIO
+sayfaları ve sıfırlama yazmaçlarını iki derleyicide doğruladı. TX
+durdurma yazmacı ofseti mutasyonu iki derleyicide 21 ile çıktı.
+M900 kılavuzu, ağsız ilk açılışta konsoldan tanı ve yedek arabirim
+adımlarını açıklıyor. PHY zamanlaması fiziksel aygıt doğrulaması bekliyor.

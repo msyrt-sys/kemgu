@@ -30,3 +30,17 @@ genel işlev i219_sifirla_sozcugu(ctrl: tam64, fwsm: tam64) -> tam64 {
 }
 
 genel işlev i219_phy_ulp_ayar(onceki: tam64) -> tam64 { ver onceki&0xe28b; }
+
+
+// BAR'a göre göreli yazmaç dizileri. Beklemeleri çağıran taşıyıcı yerleştirir.
+genel yapı I219Yazac { genel ofset: tam64; genel deger: tam64; }
+genel işlev i219_guc_cevrimi(ctrl: tam64) -> Dizi<I219Yazac> {
+    ver [I219Yazac {ofset:0,deger:(ctrl&0xfffdffff)|0x10000},
+         I219Yazac {ofset:0,deger:ctrl&0xfffcffff}];
+}
+
+genel işlev i219_sifirlama_hazirligi() -> Dizi<I219Yazac> {
+    ver [I219Yazac {ofset:216,deger:0xffffffff},
+         I219Yazac {ofset:256,deger:0},
+         I219Yazac {ofset:1024,deger:8}];
+}

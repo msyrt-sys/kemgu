@@ -19,7 +19,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -54,7 +54,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
-kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, I219Yazac };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -3749,10 +3749,13 @@ işlev ag_i219_mdic(bar: tam64,yaz: mantıksal,no: tam64,veri: tam64) -> tam32 {
 işlev ag_i219_phy_ulp(bar: tam64) -> mantıksal {
     değişken ctrl: tam64=kem_mmio_oku32(bar);
     // LANPHYPC override: çıkışı kısa süre kapat, sonra PHY güç çevrimini bekle.
-    kem_mmio_yaz32(bar,(ctrl&0xfffdffff)|0x10000);
+    değişken yazaclar: Dizi<I219Yazac> = i219_guc_cevrimi(ctrl);
+    değişken bas: I219Yazac=dizi_al(yazaclar,0);
+    değişken son: I219Yazac=dizi_al(yazaclar,1);
+    kem_mmio_yaz32(bar+bas.ofset,bas.deger);
     kem_mmio_oku32(bar);
     kem_bekle_us(10);
-    kem_mmio_yaz32(bar,ctrl&0xfffcffff);
+    kem_mmio_yaz32(bar+son.ofset,son.deger);
     değişken ext: tam64=ag_i219_bekle(bar+24,4,4,20,5000);
     ag_i219_kayit("CTRL_EXT LANPHYPC",ext);
     eğer (ext&4)==0 { ver yanlış; }
@@ -3786,9 +3789,7 @@ işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
         ag_i219_birak(bar);
         ver hata("I219 PHY ULP cikisi basarisiz");
     }
-    kem_mmio_yaz32(bar+216,4294967295);
-    kem_mmio_yaz32(bar+256,0);
-    kem_mmio_yaz32(bar+1024,8);
+    için yazac: i219_sifirlama_hazirligi() { kem_mmio_yaz32(bar+yazac.ofset,yazac.deger); }
     kem_bekle_us(10000);
     değişken ctrl: tam64=i219_sifirla_sozcugu(kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM));
     ag_i219_kayit("CTRL sıfırlama",ctrl);
@@ -3821,12 +3822,12 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
             eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
                 ag_pci_aday=bdf+1;
-                değişken son: tam64=surucu_init_son(500);
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
                 değişken eski: tam32 = kem_pci_oku16(bdf,4);
-                değişken pch: mantıksal=kimlik==0x156f8086;
+                değişken pch: mantıksal=pci_i219_deneysel(kimlik);
                 eğer pch {
+                    kgun_ilet("I219-LM (deneysel)",1);
                     eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
                     kem_pci_yaz16(bdf,4,(eski|2)&65531);
                     eşleş ag_i219_hazirla(bar) {
@@ -3835,6 +3836,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                     }
                     kem_pci_yaz16(bdf,4,eski&65531);
                 }
+                değişken son: tam64=surucu_init_son(500);
                 değişken dma: tam64 = 0;
                 değişken ust: mantıksal = yanlış;
                 eğer model==2 {
@@ -8070,7 +8072,7 @@ işlev kd_pci_surucu_biti(model: tam32,kimlik: tam64) -> tam64 {
     eğer model>=PCI_XHCI ve model<=PCI_UART {
         ver (1 olarak tam64)<<(model-PCI_XHCI);
     }
-    eğer kimlik==0x156f8086 { ver 8192; }
+    eğer pci_i219_deneysel(kimlik) { ver 8192; }
     eşleş model {
         1=>{ver 256;}
         2=>{ver 512;}
@@ -8082,7 +8084,7 @@ işlev kd_pci_surucu_biti(model: tam32,kimlik: tam64) -> tam64 {
 }
 işlev kd_pci_ayar_kara(model: tam32,kimlik: tam64) -> mantıksal {
     ver uefi_surucu_kapali(kd_pci_surucu_biti(model,kimlik)) veya
-        (kimlik==0x156f8086 ve uefi_surucu_kapali(512));
+        (pci_i219_deneysel(kimlik) ve uefi_surucu_kapali(512));
 }
 işlev kd_pci_kara(model: tam32,kimlik: tam64) -> mantıksal {
     ver kd_pci_ayar_kara(model,kimlik) veya surucu_init_engel(kd_pci_surucu_biti(model,kimlik));

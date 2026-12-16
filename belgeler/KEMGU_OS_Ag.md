@@ -41,6 +41,7 @@ Q35’in tanınan kök yuvalarında sürücü IOAPIC üzerinden INTx yönlendirm
 |---|---|---|
 | `8086:100e` | Intel 82540EM | Eski tanımlayıcılar, INTx veya yoklama |
 | `8086:10d3` | Intel 82574L | Eski tanımlayıcılar, kuyruk 0 ve MSI-X |
+| `8086:156f`, `8086:15b7` | Intel I219-LM (deneysel) | PCH PHY hazırlığı, ortak e1000e halkaları |
 | `8086:10c9` | Intel 82576 | Gelişmiş tek tamponlu RX ve gelişmiş TX, kuyruk etkinleştirme, MSI-X |
 | `1af4:1000`, `1af4:1041` | VirtIO ağ | Modern PCI yetenekleri, split RX/TX kuyrukları, yoklama |
 | `10ec:8139` | Realtek RTL8139 | Klasik 8 KiB Rx halkası, dört Tx yuvası, yoklama |

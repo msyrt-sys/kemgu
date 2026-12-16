@@ -1,6 +1,6 @@
 // Donanım raporu PCI sınıfını ve ağ aygıtının sürücü eşlemesini kullanır.
 kullan drivers::ag::arayuz::{ ag_model_adi };
-kullan drivers::pci::surucu::{ pci_surucu, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 
 // SMBIOS Type 1 ürün alanı makine tipinin ardından model uzantısını taşıyabilir.
 genel işlev pci_m900_tiny(uretici: metin, urun: metin) -> mantıksal {
@@ -11,6 +11,7 @@ genel işlev pci_m900_tiny(uretici: metin, urun: metin) -> mantıksal {
 genel işlev pci_m900_aygit_adi(kim: tam64,sinif: tam64) -> metin {
     eşleş kim {
         0x156f8086 => { ver "Intel I219-LM"; }
+        0x15b78086 => { ver "Intel I219-LM"; }
         0xa12f8086 => { ver "Sunrise Point xHCI"; }
         0xa1708086 => { ver "Intel HDA"; }
         0xa13a8086 => { ver "Intel MEI"; }
@@ -28,6 +29,7 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     değişken alt: tam64=(sinif>>8)&255;
     değişken model: tam32=pci_surucu(kim,sinif);
     eğer ana==2 ve alt==0 {
+        eğer pci_i219_deneysel(kim) { ver "Ethernet Intel I219-LM (deneysel)"; }
         eğer model!=0 { ver metin_birlestir("Ethernet ",ag_model_adi(model)); }
         eğer (kim&65535)==4332 { ver "Ethernet Realtek sürücü yok"; }
         // Python: [(d << 16) | 0x8086 for d in (0x15f2,0x15f3,0x125b,0x125c)].

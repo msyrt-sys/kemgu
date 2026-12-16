@@ -2203,6 +2203,7 @@ dalga46-i219:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-i219
 _dalga46-i219: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/i219_test.kem
+	@python3 -B tests/drivers/ag/i219_kahin.py
 
 test-drivers: dalga46-i219
 
