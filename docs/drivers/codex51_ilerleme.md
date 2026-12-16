@@ -232,7 +232,7 @@ Ham kayıtlar `build/dalga51/14-*.log`.
 ## 15. Dalga 50 açık ölçümleri
 
 Spark'ta CPU 16–17 üzerinde iki yük konuğuyla beş kapı birer tur koştu.
-88 QEMU başlatmasının ardından tarama çıkış 0 verdi. PPI bandı,
+84 QEMU başlatmasının ardından tarama çıkış 0 verdi. PPI bandı,
 bilet süresi ve asal hızlanması ayrı ilerleme alanlarında raporlandı.
 Aynı CPU çifti üzerinde self-host ARM PPI, bilet ve asal işlemleri
 ayrı QMP ölçümünden geçti. İki
@@ -243,3 +243,18 @@ Tarama doğruluk kapısında eksik QEMU, bozulmuş FIFO ve eksik ölçüm
 örneklerini reddediyor. Ham kayıtlar `build/dalga51/15-*.log` ve
 `build/dalga49/yuk/tara-bw6f6wb8/`.
 [Ölçüm bulguları](codex51_bulgular.md#c51-003--iki-konak-cpusında-arm64-smp-ilerlemesi)
+
+## Ara tam takım 15
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` ilk koşuda
+çıkış 2 verdi. `calistir_bm_x86_belge15`, yeni kılavuz bölümündeki
+`işlemcilerin` sözcüğünü beklenen kök arama sonuçlarına katmadığı için
+iki derleyicide de kırmızıydı. İlgili kapı, beklenen çekimli biçim
+eklendiğinde C bootstrap ve self-host ile 166'şar komutta geçti.
+
+Aynı tam takım komutu çıkış 0 verdi. Raporda 264 kapı ve 21 dk 44 sn
+vardı. Önceki hata tanısına ait üç dizin ayrıldı. Disk denetiminde
+başlangıçta ve sonda sıfır geçici dizin vardı. APIC ve çok süreçli çocuk
+kapılarının bileşik süre bütçesi uyarıları sürdü. Ham kayıtlar
+`build/dalga51/tam-15/`, `build/dalga51/tam-15-tekrar/` ve
+`build/dalga51/15-belge15-duzeltme.log`.
