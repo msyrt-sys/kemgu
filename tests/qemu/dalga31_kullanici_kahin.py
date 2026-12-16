@@ -23,7 +23,7 @@ def parola_komut(c, komut, parola, sonuc=b''):
 
 
 def ekle(c, ad, uid, parola, sonuc=b''):
-    parola_komut(c, f'kullanici ekle {ad} {uid} 100 /ev/{ad}', parola, sonuc)
+    parola_komut(c, f'kullanici ekle {ad} {uid} 100', parola, sonuc)
 
 
 def kos(w):
@@ -36,6 +36,9 @@ def kos(w):
         c.run('kullanici ekle ada 65536 100 /ev/ada', b'HATA kullanici kimligi\n')
         ekle(c, 'ada', 1000, 'kisa', b'HATA parola 8-128 bayt\n')
         ekle(c, 'ada', 1000, 'yerelparola')
+        c.run('mkdir /ev/bora')
+        ekle(c, 'bora', 1001, 'yerelparola', b'HATA ev yolu zaten var\n')
+        c.run('rmdir /ev/bora')
         ekle(c, 'bora', 1001, 'yerelparola')
         c.run('kullanici ekle cem 1000 100 /ev/cem', b'HATA kullanici adi veya uid var\n')
         c.run('kullanici listele', b'ada 1000 100 /ev/ada\nbora 1001 100 /ev/bora\n')
@@ -49,6 +52,7 @@ def kos(w):
         c.run('sync')
         assert b'yerelparola' not in c.output() and b'kisa' not in c.output()
     fat = Fat(u[1].read())
+    assert isinstance(fat.get('/ada'), dict) and isinstance(fat.get('/bora'), dict)
     b = fat.get('/sistem/kullanicilar')
     assert b.endswith(b'\n'), b
     ad, uid, gid, ev, tuz, ozet = b[:-1].split(b':')
@@ -59,6 +63,7 @@ def kos(w):
         c = BoruConsole(w, q, p, seri, acilis_cikti=b'GIRIS HAZIR\n')
         parola_komut(c, 'giris ada', 'yerelparola', b'GIRIS ada\n')
         c.run('kimlik', b'ada 1000 100\n')
+        c.run('pwd', b'/ev/ada\n')
     print('Kullanıcı kaydı ve yeniden açılış, parola özeti ve hata şekilleri doğrulandı')
 
 

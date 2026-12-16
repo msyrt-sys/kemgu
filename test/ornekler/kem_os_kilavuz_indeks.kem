@@ -1,5 +1,5 @@
 // Üretim: python3 tools/codex/dalga32_kilavuz_indeks.py --yaz
-// Konuk metni SHA-256 2ebe9d2f390d7491dd30bd889739b1f72c8b264ba5c46a95aba685f872cd0ac0
+// Konuk metni SHA-256 9dc66e1ee84017a524fc13258f7bfe1bf2e71c2c1436646b23753809639339cc
 genel sabit KILAVUZ_KONU_ADEDI: tam32 = 105;
-genel sabit KILAVUZ_EK_OFSET: tam64 = 219839;
+genel sabit KILAVUZ_EK_OFSET: tam64 = 220111;
 genel sabit KILAVUZ_EK_ADEDI: tam32 = 30;

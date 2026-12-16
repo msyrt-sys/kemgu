@@ -123,3 +123,16 @@ ayırt ediyor. İki derleyicide QMP ile bağlantı değiştirildi, DHCP kirası
 kaldırıldı ve yenilendi, terminal çıktısı ve simge pikselleri karşılaştırıldı.
 Simgeyi sürekli yeşil bırakan mutasyon iki derleyicide IP yok aşamasında
 piksel kâhinini kırdı.
+
+## 9. Yerel hesaplar ve ev dizinleri
+
+Hesap ekleme varsayılan olarak `/ev/<ad>` dizinini oluşturuyor. Açıkça
+verilen ev yolu eski iş akışını sürdürüyor. Hesap silme kullanıcı
+dosyalarını koruyor. Geçersiz parola ve kullanımda olan ev yolu yazımı
+durduruyor.
+
+İki derleyicide yeni dizinler FAT okuyucusuyla, parola özetleri Python
+SHA-256 ile, oturum dizini yeniden açılıştan sonra doğrulandı. Dizin
+oluşturmayı atlayan mutasyon her iki imajda birden eksik `ada` kaydından
+kaldı. Dalga 49 ekran kâhini iki derleyicide parola gizlemeyi, yanlış
+parola gecikmesini ve aynı kullanıcı ile kilit açmayı doğruladı.

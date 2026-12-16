@@ -3046,6 +3046,9 @@ zamanla iptal 2
 Hesap tablosu yokken yerel kabukta ilk hesap eklenebilir.
 `kullanici listele` kimlik alanlarını gösterir. Parola
 özetleri ve tuzlar sistem veri bölümünde saklanır.
+`kullanici ekle ada 1000 100` yazılabilir veri bölümünde
+`/ev/ada` oluşturur. Son argümanla mevcut bir dizin seçilebilir.
+Hesap silinince ev dizini ve dosyaları korunur.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_kullanici_kahin.py -->
 ```text
