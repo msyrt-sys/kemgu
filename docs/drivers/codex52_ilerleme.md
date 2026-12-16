@@ -273,3 +273,15 @@ Geçici dizin sayısı her koşumun başında ve sonunda sıfırdı.
 | 2 | 21 dk 52 sn | `build/dalga52/tam-final-2/` |
 
 Bu iki koşumun ardından ek havuza geçildi.
+
+## Ek 1. Konuk kaynak örnekleri ve yeni belge şablonu
+
+- `kemgu.elf --ornekler /ev/ornekler` temel program ve sayaç
+  örneğini konukta oluşturuyor. İki derleyicide seri ve FAT kâhinleri
+  örnekleri, eksik üst dizin hatasını ve kullanıcının değiştirdiği
+  dosyanın yeniden çalıştırmada korunduğunu doğruladı.
+- Düzenle'de `Ctrl+Shift+N` yeni şablonu açıyor. Değiştirilmiş
+  belge açıkken uyarı gösteriliyor. Kayıt sonrası diskteki şablon
+  baytları iki derleyicide doğrulandı. Kısayolu M'ye taşıyan iki
+  mutasyon şablon pikselini üretmedi. Kılavuz ve lint geçti.
+  [QEMU ekranı](dalga52_ekranlar/18_sablon.png)

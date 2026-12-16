@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from calisma_dizini import calisma_dizini
+from dalga41_yedek_qemu import fat_oku
 from dalga12_kahin import boot, screendump
 from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj, HEDEF_SEKTOR
 from dalga41_yedek_qemu import kur
@@ -18,9 +19,10 @@ from bekle import bekle
 ACILIS = dict(klavye="ps2", ag_aygitlari=("-nic", "none"))
 HATALI = 'işlev main() -> tam32 {\n    ver "hata";\n}\n'
 SAGLAM = "işlev main() -> tam32 {\n    ver 52;\n}\n"
+SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
 
 
-def kos(w, derleyici, kaynak, ekran):
+def kos(w, derleyici, kaynak, ekran, sablon_ekran):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
     derle(derleyici, kaynak, masaustu)
@@ -79,10 +81,24 @@ def kos(w, derleyici, kaynak, ekran):
         dosya_sec("iyi.kem")
         c.vurus("f7")
         uygulama_hucre(c, 104, 108, "Denetim tamam", arka=0x223249, satirlar=24)
+        c.vurus("n", "ctrl", "shift")
+        _, dump = uygulama_hucre(c, 104, 108, "Yeni KEMGU dosyası", arka=0x223249, satirlar=24)
+        if sablon_ekran:
+            from PIL import Image
+
+            with Image.open(dump) as resim:
+                resim.save(sablon_ekran)
+        c.vurus("n", "ctrl", "shift")
+        uygulama_hucre(c, 104, 108, "Önce belgeyi kaydedin", arka=0x223249, satirlar=24)
+        c.vurus("s", "ctrl")
+        c.input("/ev/metin/yeni.kem")
+        uygulama_hucre(c, 104, 108, "Kaydedildi", arka=0x223249, satirlar=24)
         c.vurus("esc", "ctrl", "shift")
         kapat(c, konum, esc=False)
         c.shutdown()
-    print(f"DALGA52 F7 OK {derleyici}, tip tanısı + imleç + temiz dosya", flush=True)
+    assert fat_oku(veri, ("metin", "yeni.kem")) == SABLON.encode()
+    assert fat_oku(veri, ("metin", "iyi.kem")) == SAGLAM.encode()
+    print(f"DALGA52 F7 OK {derleyici}, tip tanısı + imleç + temiz dosya + şablon", flush=True)
 
 
 if __name__ == "__main__":
@@ -90,6 +106,7 @@ if __name__ == "__main__":
     p.add_argument("derleyici")
     p.add_argument("--kaynak", type=Path, default=Path("test/kullanici/masaustu.kem"))
     p.add_argument("--ekran", type=Path)
+    p.add_argument("--sablon-ekran", type=Path)
     args = p.parse_args()
     with calisma_dizini(prefix="d52d-") as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran)

@@ -5292,6 +5292,19 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
         }
     } değilse eğer yaz ve mod==0 ve kod==65 {
         belge_denetle(&değişken b,is);
+    } değilse eğer yaz ve mod==3 ve kod==49 {
+        eğer b.t.kirli { b.ileti="Önce belgeyi kaydedin"; }
+        değilse {
+            b=belge_bos();
+            değişken sablon: metin="";
+            değişken son: metin=kod_metin(10);
+            için satir: ["işlev main() -> tam32 {","    ver 0;","}"] {
+                sablon=metin_birlestir(metin_birlestir(sablon,satir),son);
+            }
+            belge_yapistir(&değişken b,sablon);
+            b.t.yer=0;
+            b.ileti="Yeni KEMGU dosyası";
+        }
     } değilse eğer yaz ve mod==2 ve kod!=331 ve kod!=333 {
         belge_kisayol(&değişken b,kod,is);
     } değilse {

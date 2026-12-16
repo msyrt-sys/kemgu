@@ -548,6 +548,19 @@ Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 tıklayınca düzenleyici ilgili satır ve sütuna gider. Değişiklik
 yaptıysanız denetimden önce dosyayı kaydedin.
 
+Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
+`Ctrl+S` ile `.kem` uzantılı bir dosya adı verin. Açık belgenizde
+kaydedilmemiş değişiklik varsa önce onu kaydedin.
+
+Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
+kullanın. Komut `temel.kem` ve `sayac.kem` dosyalarını oluşturur.
+Klasörde bulunan aynı adlı dosyaları korur.
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler
+```
+
 ARM64 Model B QEMU kâhini ayrı kullanıcı ELF'inde `--token`
 çıktısını doğrular. ARM seri kabuğunun `calistir` komutu `.ks`
 betikleri içindir. [ARM64 çalıştırma koşulları ve kâhin](../docs/drivers/dalga52_oz_barindirma.md#13-arm64-kullanıcı-elfi).
@@ -1997,6 +2010,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
+| Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | `dalga49-arama` |

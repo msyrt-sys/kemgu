@@ -8,6 +8,7 @@ import subprocess
 from time import perf_counter_ns
 
 from calisma_dizini import calisma_dizini
+from dalga12_fat import Fat
 from dalga12_kahin import boot, Console
 from surec_elf import derle, KEMGU_ARAC_RT
 from surec_imaj import imajlar
@@ -18,6 +19,9 @@ ORNEK_KOMUTLAR = {
     "--parse": "calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem",
     "--check": "calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem",
 }
+ORNEK_DIZINI = "calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler"
+ORNEK_TEMEL = "// Programdan başarı kodu döndürür.\nişlev main() -> tam32 {\n    ver 0;\n}\n"
+ORNEK_SAYAC = "işlev main() -> tam32 {\n    değişken sayaç: tam32 = 0;\n    iken sayaç < 3 {\n        sayaç = sayaç + 1;\n    }\n    ver sayaç;\n}\n"
 KAYNAKLAR = {
     "ornek.kem": "// Birinci örnek\nişlev main() -> tam32 { ver 52; }\n".encode(),
     "turkce.kem": "işlev main() -> tam32 { değişken ölçü: tam32 = 52; ver ölçü; }\n".encode(),
@@ -97,13 +101,29 @@ def konuk(w, derleyici, rt, olc, tekrar):
                     pid += 1
         for arg, tani, kod in (
             ("--token /ev/yok.kem", b"kemgu: kaynak okunamadi (sinir 1 MiB)\n", 1),
-            ("--yok /ev/ornek.kem", b"Kullanim: kemgu [--token|--parse|--check] <kaynak.kem>\n", 2),
+            ("--yok /ev/ornek.kem",
+             b"Kullanim: kemgu [--token|--parse|--check] <kaynak.kem> veya kemgu --ornekler <dizin>\n", 2),
             ("--parse /ev/veri/hane.kem", b"kemgu: ondalik bicim siniri\n", 1),
         ):
             c.run(f"calistir {PROGRAM} {arg}", tani + f"[kemgu.elf pid={pid} cikis={kod}]\n".encode())
             pid += 1
+        c.run(ORNEK_DIZINI, f"KEMGU ORNEKLER HAZIR\n[kemgu.elf pid={pid} cikis=0]\n".encode())
+        c.run("cat /ev/ornekler/temel.kem", ORNEK_TEMEL.encode())
+        c.run("cat /ev/ornekler/sayac.kem", ORNEK_SAYAC.encode())
+        c.run("sil /ev/ornekler/temel.kem")
+        c.run("yaz /ev/ornekler/temel.kem kullanici-surumu")
+        c.run(ORNEK_DIZINI, f"KEMGU ORNEKLER HAZIR\n[kemgu.elf pid={pid + 1} cikis=0]\n".encode())
+        c.run("cat /ev/ornekler/temel.kem", b"kullanici-surumu\n")
+        c.run(f"calistir {PROGRAM} --ornekler /ev/yok/dizin",
+              f"kemgu: ornek dizini olusturulamadi\n[kemgu.elf pid={pid + 2} cikis=1]\n".encode())
         c.shutdown()
-    print(f"DALGA52 KEMGU OK {derleyici}, token + AST + tanı + sınır", flush=True)
+    fat = Fat(usb[1].read())
+    kok = next(ad for ad in fat.directory(fat.root) if ad.casefold() == "ornekler")
+    adlar = {ad.casefold(): ad for ad in fat.get(kok)}
+    assert fat.get(f"{kok}/{adlar['sayac.kem']}") == ORNEK_SAYAC.encode()
+    assert fat.get(f"{kok}/{adlar['temel.kem']}") == b"kullanici-surumu"
+    assert fat.get("ornek.kem") == KAYNAKLAR["ornek.kem"]
+    print(f"DALGA52 KEMGU OK {derleyici}, token + AST + tanı + sınır + örnekler", flush=True)
 
 
 if __name__ == "__main__":
