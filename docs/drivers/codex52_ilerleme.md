@@ -36,3 +36,25 @@ gösteriliyor. Tanı satırı tıklanınca ilgili bayt sütununa gidiliyor.
 İki derleyiciyle QMP piksel kâhini tip tanısını, tıklama sonrası imleci
 ve geçerli kaynak için başarı durumunu doğruladı.
 [QEMU ekranı](dalga52_ekranlar/04_denetle.png)
+
+F7 yerine F8'i dinleyen deneme sürümü her iki derleyicide piksel
+kâhinindeki T020 satırında zaman aşımına uğradı.
+
+## 5. USB yedekleme
+
+Dalga 41 ZIP yolu üzerine dizin seçimi, zaman damgası/boyut/SHA-256
+bilgi kaydı, artımlı kip, CRC doğrulamalı liste ve seçili geri yükleme
+eklendi. Değişen dosyaların üstüne yazmak açık `--degistir` seçeneği
+gerektirir. Var olan 64 KiB ZIP sınırı sürdü.
+
+İki derleyicide Python `zipfile` ve bağımsız FAT okuyucusu, aynı boyut
+ve zaman damgasında değişen dosyayı artıma alınmış, sabit dosyayı
+artım dışında buldu. Her iki derleyicide SHA-256'yı karşılaştırmadan
+çıkaran sürüm artımlı geri yüklemede hata verdi. Dalga 49 yöntemiyle
+ilk veri yazımı diske boşaltıldıktan sonra QEMU durduruldu. Yarım ZIP
+FAT dizininde yayımlanmadı ve yeniden açılışta listelenemedi. Dalga 41
+yedek kapısı ve lint de geçti. Ham kayıtlar `build/dalga52/05-*`.
+
+Geniş `test-drivers` hedefi, kapsam dışında bırakılan Dalga 44–46
+bağımlılıkları fark edilince durduruldu. Yedek, düzenleyici ve araç
+kapıları ayrı olarak çalıştırıldı.

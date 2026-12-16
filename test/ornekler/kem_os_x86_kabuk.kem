@@ -9914,20 +9914,125 @@ işlev kd_yedek_sistem_adi(ad: metin) -> mantıksal {
     ver yol_bilesen_esit(ad,"ayarlar") veya yol_bilesen_esit(ad,"kayit") veya yol_bilesen_esit(ad,"sistem");
 }
 
-işlev kd_yedek_ev(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,plan: &değişken KdArsivPlan) -> sonuç<mantıksal,metin> {
+sabit YEDEK_BILGI: metin = "yedek-bilgi.tsv";
+
+yapı KdYedekPlan {
+    arsiv: KdArsivPlan; secilen: Dizi<metin>; onceki: Dizi<metin>; bilgi: Dizi<metin>;
+}
+yapı KdYedekArsiv { veri: Dizi<dtam8>; uyeler: Dizi<ZipGirdi>; bilgi: Dizi<metin>; }
+
+işlev kd_yedek_alt_mi(yol: metin,kok: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(kok);
+    eğer yol_bilesen_esit(yol,kok) { ver doğru; }
+    ver metin_uzunluk(yol)>n ve metin_bayt(yol,n)==47 ve yol_bilesen_esit(metin_kes(yol,0,n),kok);
+}
+
+işlev kd_yedek_secilen(ad: metin,dizin: mantıksal,yollar: Dizi<metin>) -> mantıksal {
+    eğer dizi_boyut(yollar)==0 { ver doğru; }
+    için y: yollar {
+        eğer kd_yedek_alt_mi(ad,y) veya (dizin ve kd_yedek_alt_mi(y,ad)) { ver doğru; }
+    }
+    ver yanlış;
+}
+
+işlev kd_yedek_dugum(d: &değişken KabukDisk,src: KabukYol,kok: metin,plan: &değişken KdYedekPlan) -> sonuç<mantıksal,metin> {
+    eşleş kd_agac_oku(d,src,yanlış) { hata(e)=>{ver hata(e);} tamam(agac)=>{
+        değişken kes: tam32=metin_uzunluk(src.yol);
+        için n: agac.dugumler {
+            değişken yol: metin=metin_birlestir(kok,metin_kes(n.yol,kes,metin_uzunluk(n.yol)-kes));
+            eğer kd_yedek_secilen(yol,n.girdi.dizin_mi,plan.secilen) {
+                eşleş kd_yedek_uye(d,src.indeks,n,yol,plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
+        }
+        ver tamam(doğru);
+    } }
+}
+
+işlev kd_yedek_uye(d: &değişken KabukDisk,indeks: tam32,n: KdAgacDugum,yol: metin,plan: &değişken KdYedekPlan) -> sonuç<mantıksal,metin> {
+    değişken boy: tam64=0;
+    değişken veri: Dizi<dtam8> = [];
+    değişken ad: metin=yol;
+    eğer n.girdi.dizin_mi { ad=metin_birlestir(ad,"/"); }
+    değilse {
+        değişken kaynak: KabukYol=KabukYol {indeks:indeks,yol:n.yol};
+        eşleş kd_icerik(d,kaynak) { hata(e)=>{ver hata(e);} tamam(b)=>{veri=b;} }
+        boy=dizi_boyut(veri) olarak tam64;
+        değişken tab: metin=kod_metin(9);
+        değişken satir: metin=metin_birlestir(ad,tab);
+        satir=metin_birlestir(satir,tam_metin(n.girdi.tarih olarak tam64));
+        satir=metin_birlestir(metin_birlestir(satir,tab),tam_metin(n.girdi.saat olarak tam64));
+        satir=metin_birlestir(metin_birlestir(satir,tab),tam_metin(boy));
+        satir=metin_birlestir(metin_birlestir(satir,tab),ozet_sha256(veri));
+        dizi_ekle(plan.bilgi,satir);
+        için once: plan.onceki { eğer bm_esit(once,satir) { ver tamam(doğru); } }
+    }
+    plan.arsiv.toplam=plan.arsiv.toplam+512+((boy+511)/512)*512;
+    eğer plan.arsiv.toplam>65536 { ver hata("yedek: arsiv boy siniri"); }
+    dizi_ekle(plan.arsiv.uyeler,TarYazGirdisi {ad:ad,dizin:n.girdi.dizin_mi,veri:veri});
+    ver tamam(doğru);
+}
+
+işlev kd_yedek_ac(d: &değişken KabukDisk,y: KabukYol) -> sonuç<KdYedekArsiv,metin> {
+    eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver hata(e);} tamam(g)=>{
+        eğer g.dizin_mi veya g.boyut<22 veya g.boyut>65536 { ver hata("yedek: arsiv boyutu"); }
+    } }
+    eşleş kd_icerik(d,y) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş zip_liste(b) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+            değişken bilgi: Dizi<metin> = [];
+            değişken ev: mantıksal=yanlış;
+            değişken ayar: mantıksal=yanlış;
+            değişken toplam: tam64=0;
+            için g: xs {
+                eğer bm_esit(g.ad,"ev/") { ev=doğru; }
+                eğer bm_esit(g.ad,"ayarlar/") { ayar=doğru; }
+                toplam=toplam+(g.boy olarak tam64);
+                eğer toplam>65536 { ver hata("yedek: arsiv siniri"); }
+                eşleş zip_ac(b,g) { hata(e)=>{ver hata(e);} tamam(veri)=>{
+                    eğer bm_esit(g.ad,YEDEK_BILGI) {
+                        eğer g.dizin veya dizi_boyut(bilgi)>0 { ver hata("yedek: bilgi kaydi"); }
+                        bilgi=kd_yedek_bilgi(veri);
+                        eğer dizi_boyut(bilgi)==0 veya değil bm_esit(bilgi[0],"KEMGU YEDEK 1") { ver hata("yedek: bilgi kaydi"); }
+                    } değilse {
+                        eşleş kd_yedek_yol(g) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    }
+                } }
+            }
+            eğer değil ev veya değil ayar { ver hata("yedek: ev ve ayarlar kokleri gerekli"); }
+            ver tamam(KdYedekArsiv {veri:b,uyeler:xs,bilgi:bilgi});
+        } }
+    } }
+}
+
+işlev kd_yedek_bilgi(b: Dizi<dtam8>) -> Dizi<metin> {
+    değişken xs: Dizi<metin> = [];
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        eğer oku_u8(b,i)==0 { ver []; }
+        eğer oku_u8(b,i)==10 {
+            dizi_ekle(xs,utf8_kodla(utf8_bayt_coz(b,bas,i-bas)));
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    eğer bas!=i { ver []; }
+    ver xs;
+}
+
+işlev kd_yedek_ev(d: &değişken KabukDisk,plan: &değişken KdYedekPlan) -> sonuç<mantıksal,metin> {
+    değişken src: KabukYol=KabukYol {indeks:d.veri,yol:"/"};
     değişken bos: Dizi<dtam8> = [];
-    dizi_ekle(plan.uyeler,TarYazGirdisi {ad:"ev/",dizin:doğru,veri:bos});
+    dizi_ekle(plan.arsiv.uyeler,TarYazGirdisi {ad:"ev/",dizin:doğru,veri:bos});
     eşleş kd_fat(d,src) { hata(e)=>{ver hata(e);} tamam(v)=>{
         değişken f: FatSektor=v;
         eşleş kd_liste(d,src,&değişken f) { hata(e)=>{ver hata(e);} tamam(xs)=>{
             için g: xs {
-                // Ayarlar kendi kökünde, açılış günlükleri ve sistem kayıtları kendi bölümünde kalır.
                 eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") ve değil kd_yedek_sistem_adi(g.ad) {
                     eğer değil kd_agac_ad_gecerli(g.ad) { ver hata("yedek: dizin girdisi adi"); }
-                    değişken alt: KabukYol=KabukYol {indeks:src.indeks,yol:kd_alt_yol(src.yol,g.ad)};
-                    eşleş kd_arsive_ekle(d,alt,dst,metin_birlestir("ev/",g.ad),plan) {
-                        hata(e)=>{ver hata(e);}
-                        tamam(v)=>{}
+                    değişken ad: metin=metin_birlestir("ev/",g.ad);
+                    eğer kd_yedek_secilen(ad,g.dizin_mi,plan.secilen) {
+                        değişken alt: KabukYol=KabukYol {indeks:src.indeks,yol:kd_alt_yol(src.yol,g.ad)};
+                        eşleş kd_yedek_dugum(d,alt,ad,plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                     }
                 }
             }
@@ -9936,22 +10041,30 @@ işlev kd_yedek_ev(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,plan: &d
     } }
 }
 
-işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
+işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol,secilen: Dizi<metin>,onceki: Dizi<metin>) -> sonuç<mantıksal,metin> {
     eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş kd_kayit_var(d,y) { hata(e)=>{ver hata(e);} tamam(varmi)=>{
         eğer varmi { ver hata("yedek: USB hedefi zaten var"); }
     } }
-    değişken ev: KabukYol=KabukYol {indeks:d.veri,yol:"/"};
-    değişken ayar: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar"};
-    değişken plan: KdArsivPlan=KdArsivPlan {toplam:1536,uyeler:[]};
-    eşleş kd_yedek_ev(d,ev,y,&değişken plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş kd_arsive_ekle(d,ayar,y,"ayarlar",&değişken plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş zip_yaz(plan.uyeler,yanlış,65536) { hata(e)=>{ver hata(e);} tamam(b)=>{
+    değişken plan: KdYedekPlan=KdYedekPlan {arsiv:KdArsivPlan {toplam:1536,uyeler:[]},secilen:secilen,
+        onceki:onceki,bilgi:["KEMGU YEDEK 1"]};
+    eşleş kd_yedek_ev(d,&değişken plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer dizi_boyut(secilen)==0 {
+        değişken ayar: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar"};
+        eşleş kd_yedek_dugum(d,ayar,"ayarlar",&değişken plan) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    } değilse {
+        değişken bos: Dizi<dtam8> = [];
+        dizi_ekle(plan.arsiv.uyeler,TarYazGirdisi {ad:"ayarlar/",dizin:doğru,veri:bos});
+    }
+    eşleş kd_satir_baytlari(plan.bilgi,16384,"yedek: bilgi boy siniri") { hata(e)=>{ver hata(e);} tamam(veri)=>{
+        dizi_ekle(plan.arsiv.uyeler,TarYazGirdisi {ad:YEDEK_BILGI,dizin:yanlış,veri:veri});
+    } }
+    eşleş zip_yaz(plan.arsiv.uyeler,yanlış,65536) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{ver kd_sync(d);} }
     } }
 }
 
-yapı KdGeriYuk { yol: metin; dizin: mantıksal; var: mantıksal; veri: Dizi<dtam8>; }
+yapı KdGeriYuk { yol: metin; dizin: mantıksal; var: mantıksal; degisecek: mantıksal; veri: Dizi<dtam8>; }
 
 işlev kd_yedek_yol(g: ZipGirdi) -> sonuç<metin,metin> {
     eşleş tar_yol(g.ad,g.dizin) { hata(e)=>{ver hata(e);} tamam(xs)=>{
@@ -9967,7 +10080,7 @@ işlev kd_yedek_yol(g: ZipGirdi) -> sonuç<metin,metin> {
     } }
 }
 
-işlev kd_yedek_adim(d: &değişken KabukDisk,g: ZipGirdi,zip: Dizi<dtam8>,plan: Dizi<KdGeriYuk>) -> sonuç<KdGeriYuk,metin> {
+işlev kd_yedek_adim(d: &değişken KabukDisk,g: ZipGirdi,zip: Dizi<dtam8>,plan: Dizi<KdGeriYuk>,degistir: mantıksal) -> sonuç<KdGeriYuk,metin> {
     eşleş kd_yedek_yol(g) { hata(e)=>{ver hata(e);} tamam(ad)=>{
         değişken ayr: tam32=0;
         değişken i: tam32=1;
@@ -9982,78 +10095,135 @@ işlev kd_yedek_adim(d: &değişken KabukDisk,g: ZipGirdi,zip: Dizi<dtam8>,plan:
         değişken y: KabukYol=KabukYol {indeks:d.veri,yol:ad};
         eşleş zip_ac(zip,g) { hata(e)=>{ver hata(e);} tamam(b)=>{
             değişken varmi: mantıksal=yanlış;
+            değişken farkli: mantıksal=yanlış;
             eşleş kd_yol_bilgisi(d,y) {
                 hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }}
                 tamam(v)=>{
-                    eğer g.dizin!=v.dizin_mi veya (değil g.dizin ve v.boyut!=(dizi_boyut(b) olarak tam64)) {
-                        ver hata("yedek: geri yukleme hedefi farkli");
-                    }
+                    eğer g.dizin!=v.dizin_mi { ver hata("yedek: geri yukleme hedefi farkli"); }
                     eğer değil g.dizin {
-                        eşleş kd_icerik(d,y) { hata(e)=>{ver hata(e);} tamam(once)=>{
-                            değişken i: tam32=0;
-                            iken i<dizi_boyut(b) {
-                                eğer dizi_al(b,i)!=dizi_al(once,i) { ver hata("yedek: geri yukleme hedefi farkli"); }
-                                i=i+1;
-                            }
-                        } }
+                        farkli=v.boyut!=(dizi_boyut(b) olarak tam64);
+                        eğer değil farkli {
+                            eşleş kd_icerik(d,y) { hata(e)=>{ver hata(e);} tamam(once)=>{
+                                değişken i: tam32=0;
+                                iken i<dizi_boyut(b) ve değil farkli {
+                                    farkli=dizi_al(b,i)!=dizi_al(once,i);
+                                    i=i+1;
+                                }
+                            } }
+                        }
+                        eğer farkli ve değil degistir { ver hata("yedek: geri yukleme hedefi farkli"); }
                     }
                     varmi=doğru;
                 }
             }
-            ver tamam(KdGeriYuk {yol:ad,dizin:g.dizin,var:varmi,veri:b});
+            ver tamam(KdGeriYuk {yol:ad,dizin:g.dizin,var:varmi,degisecek:farkli,veri:b});
         } }
     } }
 }
 
-işlev kd_yedek_geri(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
-    eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver hata(e);} tamam(g)=>{
-        eğer g.dizin_mi veya g.boyut<22 veya g.boyut>65536 { ver hata("yedek: arsiv boyutu"); }
-    } }
-    eşleş kd_icerik(d,y) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eşleş zip_liste(b) { hata(e)=>{ver hata(e);} tamam(xs)=>{
-            değişken plan: Dizi<KdGeriYuk> = [];
-            değişken ev: mantıksal=yanlış;
-            değişken ayar: mantıksal=yanlış;
-            değişken toplam: tam32=0;
-            // USB'deki ZIP'in yolları, hedef çakışmaları ve CRC'leri ilk yazmadan önce sınanır.
-            için g: xs {
-                eğer bm_esit(g.ad,"ev/") { ev=doğru; }
-                eğer bm_esit(g.ad,"ayarlar/") { ayar=doğru; }
-                toplam=toplam+g.boy;
-                eğer toplam>65536 { ver hata("yedek: arsiv siniri"); }
-                eşleş kd_yedek_adim(d,g,b,plan) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(plan,v);} }
-            }
-            eğer değil ev veya değil ayar { ver hata("yedek: ev ve ayarlar kokleri gerekli"); }
-            için g: plan {
-                eğer değil g.var {
-                    değişken dst: KabukYol=KabukYol {indeks:d.veri,yol:g.yol};
-                    değişken islem: FatYazIslem=FatYazIslem::Yaz(g.veri);
-                    eğer g.dizin { islem=FatYazIslem::DizinOlustur; }
-                    eşleş kd_mutasyon(d,dst,islem) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+işlev kd_yedek_geri(d: &değişken KabukDisk,a: KdYedekArsiv,secilen: Dizi<metin>,degistir: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken plan: Dizi<KdGeriYuk> = [];
+    değişken secildi: Dizi<metin> = [];
+    için g: a.uyeler {
+        eğer değil bm_esit(g.ad,YEDEK_BILGI) {
+            değişken ad: metin=g.ad;
+            eğer g.dizin { ad=metin_kes(ad,0,metin_uzunluk(ad)-1); }
+            eğer kd_yedek_secilen(ad,g.dizin,secilen) {
+                eşleş kd_yedek_adim(d,g,a.veri,plan,degistir) {
+                    hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(plan,v);}
                 }
+                dizi_ekle(secildi,ad);
             }
-            ver kd_sync(d);
-        } }
-    } }
+        }
+    }
+    için ad: secilen {
+        değişken varmi: mantıksal=yanlış;
+        için uye: secildi { eğer kd_yedek_alt_mi(uye,ad) { varmi=doğru; } }
+        eğer değil varmi { ver hata("yedek: secilen uye bulunamadi"); }
+    }
+    için g: plan {
+        eğer değil g.var veya g.degisecek {
+            değişken dst: KabukYol=KabukYol {indeks:d.veri,yol:g.yol};
+            değişken islem: FatYazIslem=FatYazIslem::Yaz(g.veri);
+            eğer g.dizin { islem=FatYazIslem::DizinOlustur; }
+            değilse eğer g.degisecek { islem=FatYazIslem::Degistir(g.veri); }
+            eşleş kd_mutasyon(d,dst,islem) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+    }
+    ver kd_sync(d);
 }
 
-işlev kd_yedek(d: &değişken KabukDisk,arg: metin,geri: mantıksal) -> sonuç<mantıksal,metin> {
-    eğer d.uid!=0 { ver hata("EACCES"); }
-    eğer d.veri<0 veya değil kd_kurulu_mi(d) { ver hata("yedek: kurulu veri bolumu gerekli"); }
-    eğer değil kd_arsiv_sonek(arg,".zip") { ver hata("yedek: USB uzerinde .zip yolu gerekli"); }
-    eşleş kd_mutlak(d.cwd,arg) { hata(e)=>{ver hata(e);} tamam(mutlak)=>{
+işlev kd_yedek_usb(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
+    eğer değil kd_arsiv_sonek(yol,".zip") { ver hata("yedek: USB uzerinde .zip yolu gerekli"); }
+    eşleş kd_mutlak(d.cwd,yol) { hata(e)=>{ver hata(e);} tamam(mutlak)=>{
         eşleş kd_yol(d,mutlak) { hata(e)=>{ver hata(e);} tamam(y)=>{
             değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
             eğer değil bm_esit(k.kayit.bolum.aygit,"usb") veya k.kayit.bolum.esp {
                 ver hata("yedek: USB veri bolumu gerekli");
             }
-            değişken r: sonuç<mantıksal,metin> = hata("yedek: islem basarisiz");
-            eğer geri { r=kd_yedek_geri(d,y); }
-            değilse { r=kd_yedek_yaz(d,y); }
-            eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{
-                eğer geri { ekran_cift_yaz("GERI YUKLE TAMAM"); }
-                değilse { ekran_cift_yaz("YEDEK TAMAM"); }
-                ver tamam(v);
+            ver tamam(y);
+        } }
+    } }
+}
+
+işlev kd_yedek_secim(d: &değişken KabukDisk,args: Dizi<metin>,bas: tam32,geri: mantıksal) -> sonuç<Dizi<metin>,metin> {
+    değişken xs: Dizi<metin> = [];
+    iken bas<dizi_boyut(args) {
+        eşleş kd_mutlak("/",args[bas]) { hata(e)=>{ver hata(e);} tamam(ad)=>{
+            eğer değil kd_yedek_alt_mi(ad,"/ev") veya yol_bilesen_esit(ad,"/ev") { ver hata("yedek: secim /ev altinda olmali"); }
+            eşleş yol_bol(ad) { hata(e)=>{ver hata(e);} tamam(parcalar)=>{
+                eğer dizi_boyut(parcalar)<2 veya kd_yedek_sistem_adi(parcalar[1]) { ver hata("yedek: ayrilmis dizin"); }
+            } }
+            eğer değil geri {
+                değişken yer: KabukYol=KabukYol {indeks:d.veri,yol:metin_kes(ad,3,metin_uzunluk(ad)-3)};
+                eşleş kd_yol_bilgisi(d,yer) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                    eğer değil g.dizin_mi { ver hata("yedek: secim dizin olmali"); }
+                } }
+            }
+            dizi_ekle(xs,metin_kes(ad,1,metin_uzunluk(ad)-1));
+        } }
+        bas=bas+1;
+    }
+    ver tamam(xs);
+}
+
+işlev kd_yedek(d: &değişken KabukDisk,arg: metin,kip: tam32) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    eğer d.veri<0 veya değil kd_kurulu_mi(d) { ver hata("yedek: kurulu veri bolumu gerekli"); }
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(args)=>{
+        değişken n: tam32=dizi_boyut(args);
+        eğer n==0 { ver hata("yedek: USB uzerinde .zip yolu gerekli"); }
+        değişken ilk: tam32=0;
+        değişken degistir: mantıksal=kip==1 ve bm_esit(args[0],"--degistir");
+        değişken onceki: Dizi<metin> = [];
+        eğer degistir { ilk=1; }
+        eğer kip==0 ve bm_esit(args[0],"--artimli") {
+            eğer n<3 { ver hata("yedekle --artimli onceki.zip yeni.zip"); }
+            eşleş kd_yedek_usb(d,args[1]) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                eşleş kd_yedek_ac(d,v) { hata(e)=>{ver hata(e);} tamam(a)=>{
+                    onceki=a.bilgi;
+                    eğer dizi_boyut(onceki)==0 { ver hata("yedek: artimli tabanda bilgi kaydi gerekli"); }
+                } }
+            } }
+            ilk=2;
+        }
+        eğer ilk>=n veya (kip==2 ve n!=1) { ver hata("yedek: gecersiz arguman"); }
+        eşleş kd_yedek_usb(d,args[ilk]) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kd_yedek_secim(d,args,ilk+1,kip!=0) { hata(e)=>{ver hata(e);} tamam(secilen)=>{
+                eğer kip==0 {
+                    eşleş kd_yedek_yaz(d,y,secilen,onceki) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                        ekran_cift_yaz("YEDEK TAMAM"); ver tamam(v);
+                    } }
+                }
+                eşleş kd_yedek_ac(d,y) { hata(e)=>{ver hata(e);} tamam(a)=>{
+                    eğer kip==2 {
+                        için g: a.uyeler { eğer değil bm_esit(g.ad,YEDEK_BILGI) { ekran_cift_yaz(g.ad); } }
+                        ver tamam(doğru);
+                    }
+                    eşleş kd_yedek_geri(d,a,secilen,degistir) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                        ekran_cift_yaz("GERI YUKLE TAMAM"); ver tamam(v);
+                    } }
+                } }
             } }
         } }
     } }
@@ -11241,8 +11411,9 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"gzip") { ver kd_gzip_komut(d,arg,doğru); }
     eğer bm_esit(cmd,"gzip_ac") { ver kd_gzip_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"arsiv") { ver kd_arsiv(d,arg); }
-    eğer bm_esit(cmd,"yedekle") { ver kd_yedek(d,arg,yanlış); }
-    eğer bm_esit(cmd,"geri_yukle") { ver kd_yedek(d,arg,doğru); }
+    eğer bm_esit(cmd,"yedekle") { ver kd_yedek(d,arg,0); }
+    eğer bm_esit(cmd,"geri_yukle") { ver kd_yedek(d,arg,1); }
+    eğer bm_esit(cmd,"yedek_liste") { ver kd_yedek(d,arg,2); }
     eğer bm_esit(cmd,"zip") veya bm_esit(cmd,"unzip") { ver kd_zip_komut(d,arg,bm_esit(cmd,"unzip")); }
     eğer bm_esit(cmd,"profil") { ver profil_komut(arg); }
     eğer bm_esit(cmd,"takma") {
