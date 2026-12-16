@@ -1,3 +1,4 @@
 kapi,sinif,deneme,hata,en_yavas_sn,butce_sn,butce_orani
 calistir_qemu_smoke,arm-qemu,10,0,0.21242976188659668,60,0.0035
 calistir_ring3_page_test_x86,x86-qemu,10,0,20.1430606842041,60,0.3357
+calistir_arm_smp_asiri,arm-qemu,2,2,94.5273265838623,60,1.5755
