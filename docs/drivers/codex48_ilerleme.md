@@ -373,3 +373,18 @@ PCI bus mastering bitini, konak FAT okuyucusu erken aşamaları doğruladı.
 mutasyon üçer çiftte +%11,662 ve +%11,139 ile reddedildi.
 Komut `bash tests/drivers/fs/dalga47_acilis_olcum.sh ed54ee7e cf7fb9d8 --erken --cift 11`.
 Ham kayıtlar ve çift tabloları `build/dalga48/16-acilis*` altında.
+
+## 17. Teslim doğrulaması
+
+Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` iki
+kez ardışık yeşil bitti. Her koşudan önce geçici dizinler ve
+`__pycache__` temizlendi. Her iki koşunun çıkış kodu 0, yeni
+geçici dizin sayısı 0.
+
+| Koşu | Başlangıç | Süre | Kapı |
+| --- | --- | ---: | ---: |
+| 1 | 16 Aralık 06.32 | 20 dk 58 sn | 264 |
+| 2 | 16 Aralık 06.53 | 21 dk 00 sn | 264 |
+
+Ham çıktı ve zaman raporları `build/dalga48/son-{1,2}*` altında.
+`lint` ve kapsam denetimi geçti. Ek havuz bundan sonra açıldı.
