@@ -68,3 +68,9 @@ Eski çekirdekle mutasyon, ESP 37'de günlük yolunun yokluğunu ve ext2
 QEMU kapıları iki derleyicide geçti. Rapor
 `dalga49_olcumler/kesinti-yazma-sirasi.csv` ve ham günlükler
 `build/dalga49/` altında.
+
+## Ara tam takım 1
+
+Beşinci bölümün ardından Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`
+22 dk 28 sn sürdü ve çıkış kodu 0 oldu. Yeni geçici dizin sayısı sıfır.
+Ham çıktı ve ölçümler `build/dalga49/ara-1*` altında.
