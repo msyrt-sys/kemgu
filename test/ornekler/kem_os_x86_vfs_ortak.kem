@@ -1476,6 +1476,8 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
             değişken acilis: tam64=0;
             eğer kd_onceki_panik { acilis=1; }
             eğer kd_esp_otomatik_kara!=0 { acilis=acilis|2; }
+            eğer kd_acilis_fsck==1 { acilis=acilis|4; }
+            eğer kd_acilis_fsck==2 { acilis=acilis|8; }
             kxm_y64(p+72,acilis);
         }
     }

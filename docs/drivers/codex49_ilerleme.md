@@ -74,3 +74,20 @@ QEMU kapıları iki derleyicide geçti. Rapor
 Beşinci bölümün ardından Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`
 22 dk 28 sn sürdü ve çıkış kodu 0 oldu. Yeni geçici dizin sayısı sıfır.
 Ham çıktı ve ölçümler `build/dalga49/ara-1*` altında.
+
+## 6. Kirli kapanış sonrası `/ev` denetimi
+
+Önceki ESP kaydı kirli kapanış gösterdiğinde açılış, `/ev` FAT
+zincirlerini mevcut fsck koduyla denetler. Onarılabilir sahipsiz kümeler
+iade edilir. Çapraz zincir görülen dosya sistemi salt okunur kalır.
+Temiz kapanış bu taramayı tetiklemez. Masaüstü denetim sonucunu bildirir.
+
+`bash tests/drivers/fs/dalga49_fsck_acilis.sh` üç imajı iki derleyicide
+doğruladı. Test üç kümenin iadesini, onarılan bölüme yazmayı ve çapraz
+zincirli bölümün baytlarının korunmasını konakta karşılaştırdı. Onarım
+ve salt okunur bildirimleri aynı fontla üretilmiş piksellerle eşleşti.
+Önceki çekirdek, otomatik onarımın kalıcı günlüğünü doğrulayan denetimde
+kırmızı verdi. Kayıtlar `build/dalga49/fsck-acilis-b.log` ve
+`build/dalga49/fsck-mutasyon.log` altında.
+
+[Açılışta disk denetimi bildirimi](dalga49_ekranlar/06_fsck.png)
