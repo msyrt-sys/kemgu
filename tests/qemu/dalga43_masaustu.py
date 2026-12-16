@@ -1261,7 +1261,9 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
         ses = ('-nic', 'none', '-audiodev',
                f'wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16')
         if aygit == 'hda':
-            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+            # Bu kısa WAV kaydında HDA veri aktarımını, örnekleri yazan
+            # ses arka ucunun geri çağrısı ilerletir.
+            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses,use-timer=off')
         else:
             ses += ('-device', 'AC97,audiodev=ses')
         acilis = {**ACILIS, 'ag_aygitlari': ses, 'rtc_baslangic': RTC.replace(second=32)}

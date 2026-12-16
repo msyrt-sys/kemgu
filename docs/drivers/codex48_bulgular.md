@@ -85,6 +85,14 @@ AC97'nin iki tam tonu arasındaki 1.024 sessiz çerçeve ise eski toplam
 etkin aralık tavanını aştı. Yeni kâhin aradaki sessizliğin uzunluğuna
 bağlanmadan her tonun 2.160 çerçevesini bağımsız sinüsle karşılaştırıyor.
 
+AC97 düzeltmesiyle yapılan ilk 30 yüklü tur, ayrı bir HDA kısalmasını da
+ortaya çıkardı. Varsayılan HDA zamanlayıcısı ile kimi WAV kayıtlarında
+bir alarm yalnızca 1.793 veya 1.891 çerçeve içeriyordu. Karşılaştırma
+deneylerinde `hda-output,use-timer=off` ile veri aktarımını doğrudan
+WAV arka ucu ilerletti. Bu ayardaki 30 eşli kapı tam ton kâhininden
+geçti. Varsayılan zamanlayıcı altındaki nadir kısalmanın hangi QEMU
+geri çağrısında başladığı doğrulanamadı.
+
 ## C47-001 — ARM64 bilet devri iki host CPU'sunda yavaşladı
 
 Spark'ta KVM/GICv3 ile sekiz vCPU, iki dolu host CPU'suna sabitlendi.

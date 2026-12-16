@@ -29,8 +29,10 @@ altında. USB klavyeli tarihsel kırmızının kökü açık.
 self kapıları geçti. Yük ölçümleri iki CPU'da %100 gösterdi. Son iki
 aralıklı indirmeyi her derleyicide 20 kez tekrarlayan ayrı QEMU
 deneyinde kapanış hatası ve E1000 `receiver_overrun` olayı görülmedi.
-Bu deneyin çıktıları `build/d48r/` altında. Düzeltilmiş çekirdekle
-50 turluk kabul ölçümü sürüyor.
+Bu deneyin çıktıları `build/d48r/` altında. Düzeltmeyi içeren iki
+çekirdek sürümünün her iki derleyiciyle QEMU kapısına ulaşan 50 kabul
+turunda hata görülmedi. Sonraki bölümün düzenlemesi diske alınırken
+başlayan ayrı yedi deneme derlemede durdu. Bu denemelerde konuk açılmadı.
 
 ## 2. AC97 alarm kaydı
 
@@ -47,7 +49,13 @@ verdi. Dalga 47'nin 3.786 çerçevelik WAV dosyası da reddedildi. Arada
 sessizlik olan iki tam eski kayıt ile bitişik iki tam ton kabul edildi.
 Dalga 29'un AC97 ton ve FAT32/ext2 WAV kapıları iki derleyicide geçti.
 Mutasyon günlükleri `build/d48a/alarm-mut-*.log`, ses gerilemeleri
-`build/dalga48/02-ses-regresyon.log` altında. 30 turluk yük kabulü sürüyor.
+`build/dalga48/02-ses-regresyon.log` altında.
+
+AC97 düzeltmesinden sonraki ilk 30 eşli yük turunda varsayılan HDA
+zamanlayıcılı WAV kaydı beş turda kesildi. AC97'ye ulaşan 55 kapının
+hepsi geçti. HDA veri aktarımını WAV arka ucunun geri çağrısı
+ilerlettikten sonra aynı tam ton kâhini 30 eşli yük turunun tamamında
+geçti. Sonuçlar `build/dalga48/alarm-kabul-*.log` altında.
 
 ## 3. ARM64 SMP
 
