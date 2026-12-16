@@ -436,3 +436,11 @@ derleyicide ilk görünür kayıtta kırmızı verdi. Kayıtlar
 `build/dalga48/20-bildirim*.log` altında.
 
 [Bildirim geçmişi paneli](dalga48_ekranlar/20_bildirim_gecmisi.png)
+
+## Ek havuz sonrası tam takım
+
+Eklerin tamamı sonrası Spark'ta aynı tam takım 21 dk 30 sn sürdü
+ve 264 kapıyla yeşil bitti. Çıkış kodu 0, yeni geçici dizin sayısı 0.
+Son ağaçta düzenleyici, büyük belge, kapanış ve yerleşik yardım
+kapıları da iki derleyicide yeniden geçti. Kayıtlar
+`build/dalga48/son-ekler*` ve `build/dalga48/ek-gerileme.log` altında.
