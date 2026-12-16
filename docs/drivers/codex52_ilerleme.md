@@ -68,3 +68,18 @@ bildirdi. Harita kendi üreteciyle yenilendi ve ilgili kapı geçti.
 Aynı koşumun `calistir_baremetal_diff` kapısı, çekirdek çalışma
 zamanı dizininde duran kullanıcı ELF yardımcılarını sınıflandıramadı.
 Dosya, mevcut x86_64 kullanıcı çalışma zamanı dizinine taşındı.
+
+İlk tam takım 24 dk 14 sn sürdü ve çıkış 2 verdi. 262 kapı geçti,
+dört kapı kırmızıydı. Ham kayıtlar `build/dalga52/tam-05/`.
+
+- Yüzey haritası yenilendi. Kendi kapısı geçti.
+- Kullanıcı ELF çalışma zamanı taşındı. Bare-metal parite kapısı
+  42/42 geçti.
+- Kabuk self-host derlemesi 280.240 KiB tepe RSS ile 280.000 KiB
+  sınırını aştı. Yedek ve ZIP ağacı aynı yordamı kullanınca tepe RSS
+  267.548 KiB'a düştü. Tavan aynı değerle geçti. Eski ve yeni yedek
+  kapıları, iki derleyicide SHA-256 mutasyonu ve ARM çekirdek kapıları
+  doğrulandı.
+- MBR matrisi ELF yardımcı dosyası düzenlenirken geçici bir Python
+  sözdizimi hatası gördü. Yardımcı dosya kararlı durumda ayrıştırıldı.
+  MBR kapısı üç bağımsız koşumla tekrar doğrulanıyor.
