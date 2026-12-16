@@ -19,7 +19,13 @@ from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import dogrula
 from zaman_raporu import butceleri_oku, kayitlari_oku
 
-ATLAMA = re.compile(r'\batland[ıi]\b', re.IGNORECASE)
+# Konuğun kendi başarı satırında bir girdi için "atlandı" denebilir.
+# Yalnız harness'ın kapı yürütmesine ilişkin bildirimleri karar say.
+ATLAMA = re.compile(
+    r'^[ \t]*(?:\([ \t]*)?(?:atland[ıi]\b|(?:qemu|ovmf|kvm)\b[^\n]*'
+    r'\b(?:yok|bulunamad[ıi])\b[^\n]*\batland[ıi]\b)',
+    re.IGNORECASE | re.MULTILINE,
+)
 
 # Dalga 49'da 8257x/igb ve RTL8139 koşularını ayrı çalışma yürütür.
 DALGA49_AYRI = {'calistir_bm_x86_nic_matris'}

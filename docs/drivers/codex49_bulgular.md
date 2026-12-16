@@ -39,3 +39,17 @@ bloku 19. sınırda, sonuncusu 22. sınırda yazıldı. Bu aralıkta dosya
 inode'u henüz yayımlanmayan blok adreslerini gösteriyordu. Ayrıca grup
 ve süperblok sayaçları, blok bit eşlemiyle farklı yazma adımlarına
 ayrılıyor. Her iki derleyici de aynı 9 sınırda ext2 denetim bulgusu verdi.
+
+## C49-004 — ARM ağ yalıtımında tarif süresi ve atlama tanısı
+
+Sabit kaynak ağacındaki on yüklü turun make çıkış kodu 0 ve QEMU
+başlatma kanıtı vardı. Önceki tarayıcı, başarılı konuk çıktısındaki
+bir girdi durumu iletisini bütün kapının atlandığı biçiminde yorumladı.
+Yeni koşul harness atlama iletilerini satır başından tanır. Eski
+koşul geri konduğunda birim kâhini kırmızı verdi.
+
+Aynı ham kayıtlar yeni kâhinle yeniden değerlendirildi. En uzun
+kapı tarifi 58,628 saniye sürdü ve 60 saniyelik bütçenin yüzde 97,7'sini
+kullandı. Her turdaki tüm ARM QEMU kayıtlarının süre toplamı en çok
+6,140 saniyeydi. Sürenin büyük bölümü konak hazırlığı ve derlemede
+geçti. Ham kayıtlar `build/x49/build/dalga49/yuk/tara-wnqepkwr/` altında.

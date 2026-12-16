@@ -27,9 +27,13 @@ class YukTaramasi(unittest.TestCase):
             log.write_text('C geçti\nself geçti\n', encoding='utf-8')
             self.assertEqual(tur_olc('kapi', {'kapi', 'alt'}, yol, 0, 1.0, True),
                              (False, 2, 1, True))
+            log.write_text('QEMU konuğu geçti (7 girdi atlandı)\n', encoding='utf-8')
+            self.assertFalse(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 2, 1.0, True)[0])
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 0, 0.4, True)[0])
             log.write_text('QEMU yok: atlandı\n', encoding='utf-8')
+            self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
+            log.write_text('ATLANDI (OVMF bulunamadı)\n', encoding='utf-8')
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
             log.write_text('make rc=0\n', encoding='utf-8')
             kayit.unlink()
