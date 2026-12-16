@@ -305,3 +305,20 @@ Dalga 45 pencere geçişi ve Dalga 47 temiz kapanış kapıları da
 geçti. Kayıtlar `build/dalga48/13-*.log` altında.
 
 [Güç düğmesinde kaydedilmemiş belge uyarısı](dalga48_ekranlar/13_duzenle_guc.png)
+
+## 14. ARM64 erken günlük ve bekçi
+
+ARM64 başlangıç kodunda 128 baytlık halka `main` öncesindeki
+giriş, bellek, MMU ve heap aşamalarını kaydediyor. Bu 86 bayt,
+tanı ESP'si bağlanınca normal açılış günlüğünün başına yazılıyor.
+Tanı işareti olmayan ve salt okunur ESP'ler değişmedi. `main`
+öncesinde bekletilen konukta QMP dört aşamayı halkada gördü.
+O anda seri çıktı boş ve ESP baytları değişmemişti.
+
+VirtIO-MMIO blok başlatması ARM genel sayacıyla sınırlandı.
+Yanıtsız yazmaç deneyinde 1,099 ve 1,111 saniye içinde seri
+tanıya dönüldü. QMP iki derleyicide de kara liste bitini 1,
+aygıt durumunu, kuyruk hazır bitini ve bekleyen kesmeyi 0 okudu.
+Durdurma kancası çıkarılınca kara liste 0, durum 15 ve kuyruk
+hazır biti 1 kaldı. `dalga46-arm-tani` iki derleyicide geçti.
+Kayıtlar `build/dalga48/14-arm-tani.log` altında.

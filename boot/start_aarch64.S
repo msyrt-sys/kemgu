@@ -21,6 +21,25 @@
 .global _start
 .type _start, %function
 
+/* BSS ve yığın hazır olmadan da kullanılabilen 128 baytlık günlük. */
+.macro ARM_ERKEN_KAYIT metin
+    adrp    x3, kdl_arm_erken_halka
+    add     x3, x3, :lo12:kdl_arm_erken_halka
+    ldr     w5, [x3]
+    adrp    x4, \metin
+    add     x4, x4, :lo12:\metin
+.Larm_erken_bayt\@:
+    ldrb    w6, [x4], #1
+    cbz     w6, .Larm_erken_son\@
+    and     w7, w5, #127
+    add     x7, x3, x7
+    strb    w6, [x7, #8]
+    add     w5, w5, #1
+    b       .Larm_erken_bayt\@
+.Larm_erken_son\@:
+    str     w5, [x3]
+.endm
+
 _start:
     /* 0. AH-1: firmware'in X0'da geçirdiği device-tree (FDT) adresini SAKLA.
      * ARM64 Linux boot protokolü (ve QEMU -kernel, ve RPi firmware) çekirdeğe
@@ -33,6 +52,9 @@ _start:
     adrp    x1, kdl_dtb_adres
     add     x1, x1, :lo12:kdl_dtb_adres
     str     x0, [x1]
+    adrp    x3, kdl_arm_erken_halka
+    str     wzr, [x3, :lo12:kdl_arm_erken_halka]
+    ARM_ERKEN_KAYIT .Larm_erken_giris
 
     /* 1. Stack pointer — linker'ın hesapladığı __stack_top */
     adrp    x0, __stack_top
@@ -109,10 +131,12 @@ _start:
     str     xzr, [x0], #8       /* *x0 = 0; x0 += 8 */
     b       1b
 2:
+    ARM_ERKEN_KAYIT .Larm_erken_bellek
 
     /* 2b. MMU'yu aç (C8a) — identity map, RAM Normal-WB cacheable. SIMD + cache
      * + sanal-bellek/process-izolasyon temeli. main MMU-on koşar. */
     bl      kdl_mmu_kur
+    ARM_ERKEN_KAYIT .Larm_erken_mmu
 
     /* 2c. K1 (D-260): allocator heap penceresini kur — main'in İLK malloc'undan
      * ÖNCE (her .kem fn prologue'u kdl_bolge_olustur→malloc çağırır). kem_heap_kur
@@ -124,6 +148,7 @@ _start:
     adrp    x1, __heap_end
     add     x1, x1, :lo12:__heap_end
     bl      kem_heap_kur
+    ARM_ERKEN_KAYIT .Larm_erken_heap
 
     /* 3. main() çağır — ABI gereği X0 dönüşü */
     bl      main
@@ -135,6 +160,22 @@ _halt:
     b       _halt
 
 .size _start, . - _start
+
+.pushsection .rodata.kdl_arm_erken, "a"
+.Larm_erken_giris:  .asciz "ERKEN_ASAMA ARM GIRIS\n"
+.Larm_erken_bellek: .asciz "ERKEN_ASAMA ARM BELLEK\n"
+.Larm_erken_mmu:    .asciz "ERKEN_ASAMA ARM MMU\n"
+.Larm_erken_heap:   .asciz "ERKEN_ASAMA ARM HEAP\n"
+.popsection
+.pushsection .data.kdl_arm_erken, "aw"
+.balign 8
+.global kdl_arm_erken_halka
+.type kdl_arm_erken_halka, %object
+kdl_arm_erken_halka:
+    .long 0, 0
+    .space 128
+.size kdl_arm_erken_halka, . - kdl_arm_erken_halka
+.popsection
 
 /* === Exception vektör tablosu (C3a) ===
  * ARMv8: 16 giriş × 0x80 bayt, 2KB-hizalı (VBAR gereği). 4 grup (Cur-SP0,

@@ -29,6 +29,7 @@ sabit VM_QUEUE_NUM_MAX: tam64 = 52;
 sabit VM_QUEUE_NUM: tam64  = 56;
 sabit VM_QUEUE_READY: tam64 = 68;
 sabit VM_QUEUE_NOTIFY: tam64 = 80;
+sabit VM_INTERRUPT_ACK: tam64 = 100;
 sabit VM_STATUS: tam64     = 112;
 sabit VM_Q_DESC_LO: tam64  = 128;
 sabit VM_Q_DESC_HI: tam64  = 132;

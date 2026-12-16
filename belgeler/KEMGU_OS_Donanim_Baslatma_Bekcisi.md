@@ -22,7 +22,13 @@ BIOS/UEFI ayarından alınan kara liste ayrıca uygulanır.
 | HDA | Codec keşfi için bir saniye. Reset basamaklarında en çok 10 çekirdek tiki. | INTCTL ile CORB ve RIRB kapatılır. |
 | Intel E1000 ailesi | Başlatma döngüsünde 500 ms. Reset durumunun kendi yoklama sınırı var. | Kesme maskesi uygulanır, alım ve gönderim kapatılır. |
 | NVMe | Denetleyici ve kuyruklar için 2 saniye. Protokolün hazır ve komut sınırları ayrıca uygulanır. | INTMS ve MSI-X maskelenir, CQ1 vektörü bırakılır, CC.EN temizlenir. |
+| ARM64 VirtIO-MMIO blok | Sıfırlama onayı ve kuyruk kurulumu için ARM genel sayacından bir saniye. | Aygıt durumu ve kuyruk hazır biti temizlenir. Bekleyen aygıt kesmeleri onaylanır. Blok sürücüsü açılışta yoklama kullanır ve bu aygıt için GIC hattı açılmaz. |
 
 `dalga48-bekci` hedefi aynı QEMU aygıtlarını normal başlangıçta
 ve yanıtsız yazmaç deneyinde sınar. QMP PCI yapılandırmasını ve
 denetleyici yazmaçlarını, bağımsız FAT okuyucusu ESP günlüğünü okur.
+
+`dalga46-arm-tani` ARM64 eşini sağlıklı ve yanıtsız taşıma yazmaçlarıyla
+sınar. Sistem diskinin VirtIO aygıtı kara listeye alındığında çekirdek
+seri tanı yoluna devam eder. Aygıt yeniden kullanılabilir duruma
+gelene kadar o açılışta DMA halkası yeniden verilmez.

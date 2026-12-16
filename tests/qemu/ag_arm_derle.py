@@ -13,7 +13,7 @@ def arac(ad):
     `.exe` eklemez (`ld.lld` → WinError 2, CI); shutil.which PATHEXT'i uygular."""
     return shutil.which(ad) or ad
 
-def derle(w,derleyici,kaynak):
+def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o'):
     w.mkdir(exist_ok=True,parents=True)
     ham=w/'ham.ll'
     ir=w/'cekirdek.ll'
@@ -37,7 +37,7 @@ def derle(w,derleyici,kaynak):
             bayrak.append(f'--rename-section=.{src}.{ad}=.{dst}.{ad}')
     subprocess.run([arac('llvm-objcopy'),*bayrak,nesne,hedef],check=True)
     subprocess.run([arac('ld.lld'),'-m','aarch64linux','-T','linker/bare-metal-aarch64.ld','--defsym=__kem_yukleme_tabani=0x40080000',
-                    '--gc-sections','-o',elf,hedef,'build/bm_a64_start.o'],check=True)
+                    '--gc-sections','-o',elf,hedef,baslangic],check=True)
     subprocess.run([arac('llvm-objcopy'),'-O','binary',elf,imaj],check=True)
     return imaj
 
