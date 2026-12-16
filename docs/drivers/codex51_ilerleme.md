@@ -228,3 +228,18 @@ firmware'in B seçimini de doğruladı. ESP ayarını kaldırıp koşuyu B
 olarak etiketleyen mutasyon iki derleyicide reddedildi. Açılış, boşta
 CPU ve paralel iş değerleri [performans tablosunda](dalga51_performans.md).
 Ham kayıtlar `build/dalga51/14-*.log`.
+
+## 15. Dalga 50 açık ölçümleri
+
+Spark'ta CPU 16–17 üzerinde iki yük konuğuyla beş kapı birer tur koştu.
+88 QEMU başlatmasının ardından tarama çıkış 0 verdi. PPI bandı,
+bilet süresi ve asal hızlanması ayrı ilerleme alanlarında raporlandı.
+Aynı CPU çifti üzerinde self-host ARM PPI, bilet ve asal işlemleri
+ayrı QMP ölçümünden geçti. İki
+derleyicinin asal toplamı doğru, hızlanmaları 1,50× altında kaldı.
+
+Dalga 50'nin doğruluk düzeltmeleri, güncel iki yerel tam takımda geçti.
+Tarama doğruluk kapısında eksik QEMU, bozulmuş FIFO ve eksik ölçüm
+örneklerini reddediyor. Ham kayıtlar `build/dalga51/15-*.log` ve
+`build/dalga49/yuk/tara-bw6f6wb8/`.
+[Ölçüm bulguları](codex51_bulgular.md#c51-003--iki-konak-cpusında-arm64-smp-ilerlemesi)
