@@ -83,3 +83,9 @@ dört kapı kırmızıydı. Ham kayıtlar `build/dalga52/tam-05/`.
 - MBR matrisi ELF yardımcı dosyası düzenlenirken geçici bir Python
   sözdizimi hatası gördü. Yardımcı dosya kararlı durumda ayrıştırıldı.
   MBR kapısı üç bağımsız koşumla tekrar doğrulanıyor.
+
+MBR matrisinin üç bağımsız tekrarı geçti. Spark'taki ikinci tam takım
+çıkış 0 verdi. 265 kapı geçti, 22 dk 3 sn sürdü. Boşta geçici dizin
+sayısı başlangıçta ve sonda sıfırdı. Paralel koşumda kabuk için
+self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
+`build/dalga52/tam-05-tekrar/`.
