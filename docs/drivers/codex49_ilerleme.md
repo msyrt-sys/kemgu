@@ -195,3 +195,9 @@ Ext2'nin bağımsız `e2fsck` denetimi kopya üzerinde yapıldı.
 Pozitif açılış üç yetim kümeyi geri aldı, çapraz zincir salt okunur
 kaldı ve yedeksiz BPB ile temiz yazım geçti. Eski ARM çekirdeği
 yetim küme onarım kâhininde reddedildi.
+
+## 14. Kılavuz
+
+`codex49_kullanim.md` yük taramasının komut ve kayıtlarını, kurulu
+QEMU konuğunda yerel oturum ve kilidi, çöpü, arşivleri, Görev
+Yöneticisi'ni ve Ayarlar'ı aynı kullanım sırasına bağlıyor.
