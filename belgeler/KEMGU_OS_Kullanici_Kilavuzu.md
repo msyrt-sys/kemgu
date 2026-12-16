@@ -1948,6 +1948,24 @@ Düzenle'de Ctrl+F metin arar. Ctrl+H arananı ve yeni metni ister.
 değiştirir. Ctrl+G satıra gider ve Ctrl+L satır numaralarını gösterir.
 Ctrl+Z geri alır, Ctrl+Y yineler. Ctrl+S belgeyi kaydeder.
 
+Otomatik güvenli kip, art arda iki açılışta aynı sürücünün yarım
+kaldığı tanı günlüğünde görülürse üçüncü açılışta devreye girer.
+Masaüstü bir bildirim gösterir ve sorunlu sürücü o açılışta kapalı
+kalır. Temiz kapanış sayacı sıfırlar.
+
+#### Güvenli kiple açılış ve günlük
+
+Otomatik güvenli kip bildirimi çıkarsa Sistem penceresindeki açılış
+raporunu ve tanı ESP'sindeki `EFI/KEMGU/GUNLUK.TXT` dosyasını kontrol
+edin. `SURUCU ZAMAN ASIMI` kaydı, bekçinin durdurduğu aygıtı belirtir.
+UEFI menüsünde 2 ile güvenli kipi elle de seçebilirsiniz. Bu seçim
+ağ ve ses gibi isteğe bağlı sürücüleri o açılışta kapatır.
+
+İlk aşama kayıtları ESP bağlanıncaya kadar RAM'dedir. Açılış daha önce
+takılırsa GOP'taki son aşamayı veya seri çıktıyı kaydedin. Sonraki
+açılışta otomatik kipin çalışması, önceki iki aşamanın kalıcı günlükte
+bulunmasına bağlıdır.
+
 #### Grafik Ayarlar
 
 KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla

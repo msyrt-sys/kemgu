@@ -66,9 +66,21 @@ python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
 
 M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. 4, firmware tarafından ayrılan 256 KiB üzerinde iki desenli bellek denemesi çalıştırır ve sonucu açılış günlüğüne ekler. Seçim yalnız o açılış için geçerlidir.
 
+Açılış günlüğü, aynı sürücü aşamasında art arda iki yarım açılış
+gösterirse üçüncü açılış o sürücüyü devre dışı bırakır ve masaüstünde
+**Otomatik güvenli kip** bildirimi görünür. Diğer sürücüler başlatılır.
+Temiz kapanış bu sayacı sıfırlar. Bu işlem tanı ESP'sindeki
+`EFI/KEMGU/GUNLUK.TXT` kayıtlarını kullanır. Süre sınırından dolayı
+durdurulan aygıtlar günlükte `SURUCU ZAMAN ASIMI` ile görünür.
+
 [Açılış menüsü](../docs/drivers/dalga46_ekranlar/10_acilis_menu.png) · [Kurulu QEMU masaüstü](../docs/drivers/dalga46_ekranlar/12_m900_masaustu.png)
 
 Kapattıktan sonra USB belleği başka bir bilgisayara takın. `lsblk -f` ile KEMGU'nun EFI sistem bölümünü bulun ve salt okunur açın. `EFI/KEMGU/GUNLUK.TXT` son dört açılışı tutar. Her kaydın başında açılış numarası, Unix zaman damgası ve günlük bayt sayısı vardır. `EFI/KEMGU/DONANIM.TXT` PCI kimliklerini, bağlanan ve bağlanmayan sürücüleri, ACPI tablolarını ve bellek haritası özetini içerir. Aynı donanım raporu `/ev/donanim.txt` içinden de okunabilir.
+
+`ERKEN_ASAMA` satırları ESP bağlanana kadar RAM'de tutulur ve
+bağlandığında günlüğün başına yazılır. Açılış bağlamadan önce takılırsa
+son aşamayı GOP ekranından veya seri konsoldan kaydedin. Yeniden
+başlatıldığında önceki RAM halkasının içeriği kaybolabilir.
 
 Panik ekranında hata iletisi, kayıtlar, okunabildiği ölçüde yığın izi ve son 20 günlük satırı görünür. Önceden ayrılmış tanı alanı bulunan, AHCI veya doğrudan xHCI bağlantılı USB ile açılan diskte `EFI/KEMGU/PANIK.TXT` dosyası bu bilgileri taşır. Disk panik anında ulaşılamazsa ekranı veya seri konsolu kullanın.
 
@@ -104,6 +116,8 @@ kapalıdır.
 Masaüstü açıkken güç düğmesi kapanış onayını gösterir. **E** ile onay
 verebilir, **H** ile masaüstüne dönebilirsiniz. Bir sonraki açılışın
 ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
+Kaydedilmemiş bir belge varsa panel bunu gösterir. **H** ile dönüp
+belgeyi kaydedebilirsiniz.
 
 ### Açılış takılırsa
 
@@ -132,6 +146,20 @@ ESP günlüğü önceki kapanışı temiz veya kirli olarak kaydeder.
 Masaüstünde **Ayarlar → Klavye** üzerinden Türkçe Q, Türkçe F ve ABD
 düzenlerini seçebilirsiniz. Ctrl+Alt+Boşluk bunlar arasında geçiş yapar.
 Kurulu sistem düzeni kaydeder. Görev çubuğu etkin düzeni gösterir.
+
+### Web ve metin dosyaları
+
+KEMGU menüsünde **Metin tarayıcı** ile HTTP ve HTTPS belgelerini açın.
+Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ geçmişte gezinir. Ctrl+F
+sayfada arar. Ctrl+S dosya adı sorup HTML'yi `/ev` altında saklar.
+
+**Düzenle** penceresinde Ctrl+S belgeyi kaydeder. Ctrl+F arar,
+Ctrl+I harfe duyarlılığı değiştirir ve Ctrl+H bir veya tüm eşleşmeleri
+değiştirir. Ctrl+G satıra gider, Ctrl+L satır numaralarını açar.
+Ctrl+Z geri alır, Ctrl+Y yineler. Alt+F4, kaydedilmemiş değişiklikler
+için onay ister. Super+F1 yerleşik masaüstü yardımını açar.
+
+[Kullanıcı kılavuzu](KEMGU_OS_Kullanici_Kilavuzu.md) · [Klavye kısayolları](KEMGU_OS_Klavye_Duzeni.md)
 
 ### Ekran çıkışları
 

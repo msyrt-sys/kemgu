@@ -322,3 +322,17 @@ aygıt durumunu, kuyruk hazır bitini ve bekleyen kesmeyi 0 okudu.
 Durdurma kancası çıkarılınca kara liste 0, durum 15 ve kuyruk
 hazır biti 1 kaldı. `dalga46-arm-tani` iki derleyicide geçti.
 Kayıtlar `build/dalga48/14-arm-tani.log` altında.
+
+## 15. Kullanıcı ve M900 kılavuzları
+
+Kullanıcı kılavuzu, klavye tablosu ve M900 Tiny ilk açılış kılavuzu
+tarayıcıyı, düzenleyiciyi ve otomatik güvenli kipi açıklıyor. M900
+kılavuzu erken GOP iletilerinin ve kalıcı ESP günlüğünün ne zaman
+erişilebilir olduğunu belirtiyor. Kabuk indeksi ve yerleşik yardım
+metni kaynak kılavuzdan yeniden üretildi.
+
+`lint` ve `dalga45-masa-yardim` geçti. QMP, web kısayolu, düzenleyici
+kısayolu ve otomatik güvenli kip satırını iki derleyicide de üretilen
+PSF pikselleriyle doğruladı. Güvenli kip satırı değiştirildiğinde
+iki kâhin de kırmızı verdi. Kayıtlar `build/dalga48/15-kilavuz*.log`
+altında.
