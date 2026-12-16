@@ -170,3 +170,11 @@ reddini, ikinci masaüstünün ev dizinini, ilk masaüstünün PID'sine dönüş
 ve bekleyen işin `UID=1000` çıktısını doğruladı. İlk masaüstü yerine
 yenisini açan mutasyon iki derleyicide de saklanan iş çıktısını kaybetti.
 ABI tablosu iki mimaride doğrulandı.
+
+## 12. 82574L ve I219-LM envanteri
+
+Yerel Linux modülünde 82574L ve Q170 I219-LM PCI eşleşmeleri doğrulandı.
+`belgeler/KEMGU_OS_Ag.md` PHY ve sıfırlama yollarını, K1 ile ULP'yi,
+NVM erişimini ve paylaşılan kuyrukları karşılaştırıyor. KEMGU'nun
+açılışta firmware'in hazırladığı MAC yazmaçlarını kullandığı ve
+PCH NVM bankasına yazmadığı tablodan görülebilir.
