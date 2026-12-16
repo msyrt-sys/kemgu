@@ -331,8 +331,9 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 }
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""} }); }
+yapı KdOncekiGunluk { indeks: tam32; veri: Dizi<dtam8>; }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -6377,15 +6378,27 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
     değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/GUNLUK.TXT"};
     değişken eski: Dizi<dtam8> = [];
     değişken var: mantıksal=yanlış;
-    eşleş kd_icerik(d,y) {
-        hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
-        tamam(b) => { eski=b; var=doğru; }
+    değişken hazir: mantıksal=yanlış;
+    eşleş d.onceki_gunluk {
+        hiç=>{}
+        değer(o)=>{
+            eğer acilis ve o.indeks==no {
+                eski=o.veri; var=doğru; hazir=doğru;
+            }
+            d.onceki_gunluk=hiç;
+        }
+    }
+    eğer değil hazir {
+        eşleş kd_icerik(d,y) {
+            hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+            tamam(b) => { eski=b; var=doğru; }
+        }
     }
     eğer var ve değil guncelle {
         değişken kara: tam64=0;
         eğer acilis ve uefi_acilis_kipi()!=1 { kara=acilis_gunluk_otomatik(eski); }
         güvensiz {
-            kd_esp_onceki_kapanis=kd_onceki_kapanis(eski);
+            eğer değil hazir { kd_esp_onceki_kapanis=kd_onceki_kapanis(eski); }
             kd_esp_otomatik_kara=kara;
             surucu_init_kara=surucu_init_kara|kara;
             eğer surucu_engelli(kara,kd_esp_bekleyen_surucu) { kd_esp_bekleyen_surucu=0; }
@@ -6679,9 +6692,8 @@ işlev kd_gunluk_ac(a: &değişken BlokDonanim,k: &değişken KabukBag) -> sonu�
     } }
 }
 
-// Yalnız temiz ve doğrulanmış açılış bölümündeki geçersiz FSInfo sayacını yenile.
-// Dosya zincirlerine müdahale edilmez. İmza ya da kirli bitinde belirsizlikte RO kalır.
 işlev kd_esp_onceki_durum(d: &değişken KabukDisk) {
+    eğer d.veri<0 { ver; }
     güvensiz { eğer kd_esp_gunluk_var { ver; } }
     değişken no: tam32=kd_tani_esp(d,doğru);
     eğer no<0 { ver; }
@@ -6689,7 +6701,11 @@ işlev kd_esp_onceki_durum(d: &değişken KabukDisk) {
     değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/GUNLUK.TXT"};
     eşleş kd_icerik(d,y) {
         hata(e)=>{}
-        tamam(b)=>{güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(b); }}
+        tamam(b)=>{
+            // İlk ESP günlük yazımı aynı doğrulanmış kaydı kullanır.
+            d.onceki_gunluk=değer(KdOncekiGunluk {indeks:no,veri:b});
+            güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(b); }
+        }
     }
 }
 işlev kd_ev_bagla(d: &değişken KabukDisk,acilis: mantıksal) -> sonuç<mantıksal,metin> {
@@ -6726,6 +6742,8 @@ işlev kd_ev_bagla(d: &değişken KabukDisk,acilis: mantıksal) -> sonuç<mantı
 }
 
 // BPB ve FSInfo daha sonra kirli biti ve günlük için aynı sektör önbelleğinden kullanılır.
+// Yalnız temiz ve doğrulanmış açılış bölümündeki geçersiz FSInfo sayacını yenile.
+// Dosya zincirlerine müdahale edilmez. İmza ya da kirli bitinde belirsizlikte RO kalır.
 işlev kd_ev_denetle(ay: &değişken BlokDonanim,k: KabukBag) -> sonuç<mantıksal,metin> {
     eşleş bd_oku(ay,k.bolum.bas) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eğer (oku_u8(b,65)&1) != 0 { ver hata("kirli FAT32; /ev salt okunur"); }

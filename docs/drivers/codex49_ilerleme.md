@@ -226,3 +226,22 @@ arşivi açar. Python `zipfile` iki derleyicinin çıktısında Store
 yöntemini, CRC'yi ve dosya baytlarını doğruladı. Aynı adlı hedef
 korundu ve 64 KiB üzeri kaynak reddedildi. Eski uygulama F11 ile
 arşivi açmadığı için mutasyon reddedildi. Örnek `20_zip_yaz.png`.
+
+## 15. Açılış süresi
+
+Açılışta doğrulanan önceki ESP günlüğü ilk günlük güncellemesinde
+yeniden kullanılıyor. Temiz kapanışta FAT zincir taraması yapılmıyor.
+QEMU deneyi, aynı kaynakla hazırlanmış denetimli ve denetimsiz
+çekirdekleri dönüşümlü sırada başlattı. Kirli açılışta yalnız
+denetimli konuk onarım işareti verdi. Konuk çekirdek girişinden
+ilk kabuk istemine kadar geçen süre karşılaştırıldı. Konak
+başlatma süreleri de CSV'lerde yer alıyor.
+
+| Derleyici | Çift | Temiz medyan fark | Kirli medyan fark |
+| --- | ---: | ---: | ---: |
+| kemgu | 12 | +0.062% | +246.0 ms |
+| codegen | 9 | -0.508% | +272.0 ms |
+
+Eşzamanlı derleme ve QEMU yükü sırasında C denemelerinde temiz
+açılışın varyansı yüksekti. C için son ölçüm, tam takım ve diğer
+taslak kapıları çalışmazken 12 çiftle tekrarlandı.
