@@ -15,7 +15,7 @@ import zlib
 
 from bekle import bekle
 from dalga12_fat import Fat
-from dalga12_kahin import RTC, boot, screendump
+from dalga12_kahin import RTC, boot, screendump, wait_for
 from dalga33_pencere_kahin import fare_olayi, git
 from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
@@ -875,6 +875,125 @@ def yazi_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 YAZI OK 14 Türkçe karakter, 2× PSF ve gri yol, yeniden açılış')
 
 
+def duzenle_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'duzenle\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    x, y = 88, 100
+
+    def durum(c, metin):
+        return uygulama_hucre(c, x, y, metin, arka=0x223249, satirlar=8)
+
+    def turkce(c, buyuk):
+        for kod in ('dot', 'bracket_left', 'i', 'apostrophe', 'comma', 'semicolon', 'bracket_right'):
+            c.vurus(kod, *('shift',) if buyuk else ())
+
+    def sorgu(c, tus, metin):
+        c.vurus(tus, 'ctrl')
+        yaz(c, metin)
+        c.vurus('ret')
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+        turkce(c, True)
+        c.vurus('ret')
+        turkce(c, False)
+        c.vurus('ret')
+        yaz(c, 'son')
+        c.vurus('l', 'ctrl')
+        uygulama_hucre(c, x, y, '1', on=0x72839a)
+        uygulama_hucre(c, x, y + 32, '3', on=0x72839a)
+        sorgu(c, 'g', '1')
+        c.vurus('f', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        durum(c, 'Bulundu')
+        _, ekran = uygulama_hucre(c, x + 64, y, 'ÇĞIİÖŞÜ', arka=0x326fb2)
+        ornek.write_bytes(ekran.read_bytes())
+        c.vurus('apostrophe', 'ctrl')
+        durum(c, 'Harfe duyarlı')
+        sorgu(c, 'g', '1')
+        c.vurus('f', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        uygulama_hucre(c, x + 64, y + 16, 'çğıiöşü', arka=0x326fb2)
+        sorgu(c, 'g', '999')
+        durum(c, 'Satır bulunamadı')
+        sorgu(c, 'f', 'yok')
+        durum(c, 'Bulunamadı')
+        c.vurus('apostrophe', 'ctrl')
+        c.vurus('h', 'ctrl')
+        turkce(c, False)
+        c.vurus('ret')
+        yaz(c, 'yeni\n2\n')
+        durum(c, 'Değiştirilen 2')
+        uygulama_hucre(c, x + 64, y, 'yeni')
+        uygulama_hucre(c, x + 64, y + 16, 'yeni')
+        c.vurus('z', 'ctrl')
+        uygulama_hucre(c, x + 64, y, 'ÇĞIİÖŞÜ')
+        c.vurus('y', 'ctrl')
+        uygulama_hucre(c, x + 64, y, 'yeni')
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+    print('DALGA48 DÜZENLE satır numarası, Türkçe arama, tümünü değiştir ve geçmiş', flush=True)
+
+
+def duzenle_kapanis_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'duzenle\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def duzenle(c):
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+
+    def durum(c, metin):
+        uygulama_hucre(c, 88, 100, metin, satirlar=8, arka=0x223249)
+
+    with boot(w, nvme, nvme, sata, kapaninca_dur=True, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        baslat(c)
+        duzenle(c)
+        yaz(c, 'ilk')
+        c.vurus('s', 'ctrl')
+        yaz(c, 'not.txt\n')
+        durum(c, 'Kaydedildi')
+        yaz(c, 'x')
+        c.vurus('f4', 'alt')
+        durum(c, 'Kaydetmeden kapat? E/H')
+        c.vurus('h')
+        uygulama_hucre(c, 88, 100, 'ilkx')
+        tikla(c, 340, 82)
+        durum(c, 'Kaydetmeden kapat? E/H')
+        c.vurus('e')
+        uygulama_hucre(c, 72, 92, '> ')
+
+        duzenle(c)
+        yaz(c, 'kayitsiz')
+        uygulama_hucre(c, 88, 100, 'kayitsiz')
+        q.call('system_powerdown')
+        _, ekran = uygulama_hucre(c, 1032, 744, 'Belge kaydedilmedi. E/H', arka=0x223249)
+        ornek.write_bytes(ekran.read_bytes())
+        c.vurus('h')
+        wait_for(p, lambda: c.mem(c.symbols['ks_guc_onay'], 1) == b'\0')
+        assert q.call('query-status')['status'] == 'running'
+        uygulama_hucre(c, 88, 100, 'kayitsiz')
+        q.call('system_powerdown')
+        uygulama_hucre(c, 1032, 744, 'Belge kaydedilmedi. E/H', arka=0x223249)
+        q.call('send-key', {'keys': [{'type': 'qcode', 'data': 'e'}]})
+        wait_for(p, lambda: q.call('query-status')['status'] == 'shutdown')
+        assert 'Sistem kapat'.encode() in ser.read_bytes()
+        q.call('quit')
+        assert p.wait(timeout=5) == 0
+    assert Fat(veri.read()).get('/not.txt') == b'ilk'
+    print('DALGA48 KAPANIŞ pencere ve güç düğmesi onayı, iptal ve disk doğrulandı', flush=True)
+
+
 def arayuz_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
                                     'menu': b'ayarlar\nterminal\nkapat\n'},
@@ -1219,6 +1338,30 @@ def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 TAKVİM OK RTC, Türkçe adlar, seçim, iptal, UTF-8 notlar ve yeniden açılış', flush=True)
 
 
+def alarm_pcm_denetle(kayit, aygit):
+    with wave.open(str(kayit), 'rb') as dosya:
+        assert (dosya.getframerate(), dosya.getsampwidth(), dosya.getnchannels()) == (48000, 2, 2)
+        ornekler = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
+    # 45 ms × 48 kHz, 800 Hz bir 60 karelik dönem. Tonlar arasındaki
+    # sessiz süre, konuk zamanlayıcısı ve konak WAV kuyruğuna göre değişebilir.
+    beklenen = [round(7000 * math.sin(math.tau * i / 60)) for i in range(45 * 48)]
+    konum = 0
+    for alarm in (1, 2):
+        ilk = next((i for i in range(konum, len(ornekler))
+                    if max(map(abs, ornekler[i])) > 16), None)
+        assert ilk is not None, (aygit, alarm, 'PCM tonu yok', len(ornekler))
+        bas = ilk - 1  # İlk ton örneği sıfır geçişidir.
+        son = bas + len(beklenen)
+        assert bas >= konum and son <= len(ornekler), (aygit, alarm, bas, son, len(ornekler))
+        veri = ornekler[bas:son]
+        assert all(sol == sag for sol, sag in veri), (aygit, alarm, 'stereo')
+        rms = math.sqrt(sum((sol - genlik) ** 2 for (sol, _), genlik in zip(veri, beklenen)) / len(beklenen))
+        assert rms < 170, (aygit, alarm, 'PCM farkı', rms)
+        konum = son
+    assert all(max(abs(sol), abs(sag)) <= 16 for sol, sag in ornekler[konum:]), (aygit, 'fazladan PCM')
+    print('Alarm PCM', aygit, 'iki tam ton', 2 * len(beklenen), 'toplam WAV', len(ornekler), flush=True)
+
+
 def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                          '': {'masaustu.elf': elf.read_bytes()}})
@@ -1232,45 +1375,14 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
         yaz(c, deger)
         tus_vur(c, 'ret')
 
-    def pcm(kayit, aygit):
-        with wave.open(str(kayit), 'rb') as dosya:
-            assert (dosya.getframerate(), dosya.getsampwidth(), dosya.getnchannels()) == (48000, 2, 2)
-            ornekler = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
-        araliklar = []
-        once = -5000
-        for i, (sol, sag) in enumerate(ornekler):
-            if max(abs(sol), abs(sag)) <= 16:
-                continue
-            if i - once > 4096:
-                araliklar.append([i, i])
-            araliklar[-1][1] = i
-            once = i
-        if aygit == 'ac97':
-            # QEMU AC97, aygıt durmuşken WAV dosyasına sessiz kare eklemiyor.
-            assert araliklar, 'PCM kaydı boş'
-            ilk, son = araliklar[0][0], araliklar[-1][1]
-            sure = son - ilk + 1
-            etkin = sum(max(abs(x), abs(y)) > 16 for x, y in ornekler)
-            # 800 Hz bir 60 karelik dönemde iki sıfır geçişi içerir.
-            assert 3800 <= sure <= 4320 and etkin >= sure * 29 // 30 - 4, (sure, etkin)
-            kesitler = ((ilk + 32, ilk + 1880), (son - 1880, son - 32))
-        else:
-            assert len(araliklar) == 2, araliklar
-            assert all(son - ilk >= 2000 for ilk, son in araliklar), araliklar
-            kesitler = [(ilk + 32, ilk + 1984) for ilk, _ in araliklar]
-        for ilk, son in kesitler:
-            veri = ornekler[ilk:son]
-            assert all(sol == sag for sol, sag in veri)
-            rms = min(sum((sol - round(7000 * math.sin(2 * math.pi * (i + evre) / 60))) ** 2
-                          for i, (sol, _) in enumerate(veri)) for evre in range(60))
-            assert math.sqrt(rms / len(veri)) < 170, (ilk, son, rms)
-
     for aygit in ('hda', 'ac97'):
         kayit = w / f'45-saat-{aygit}.wav'
         ses = ('-nic', 'none', '-audiodev',
                f'wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16')
         if aygit == 'hda':
-            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+            # Bu kısa WAV kaydında HDA veri aktarımını, örnekleri yazan
+            # ses arka ucunun geri çağrısı ilerletir.
+            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses,use-timer=off')
         else:
             ses += ('-device', 'AC97,audiodev=ses')
         acilis = {**ACILIS, 'ag_aygitlari': ses, 'rtc_baslangic': RTC.replace(second=32)}
@@ -1307,7 +1419,7 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
             c.vurus('esc', 'ctrl', 'shift')
             kapat(c, konum, esc=False)
             c.shutdown()
-        pcm(kayit, aygit)
+        alarm_pcm_denetle(kayit, aygit)
         print(f'DALGA45 SAAT {aygit}: RTC, kadran, kronometre, geri sayım ve iki PCM alarmı', flush=True)
 
 
@@ -1493,6 +1605,53 @@ def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 PNG OK tam ekran, pencere, alan, boş seçim ve galeride açma', flush=True)
 
 
+def bildirim_paneli_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga42_masaustu_kahin import bildirim_goster
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    ag_yok, png = 'Ağ yok', 'Ekran görüntüsü kaydedildi'
+    bildirimler = [ag_yok, ag_yok, png, ag_yok, ag_yok, ag_yok, png, png]
+
+    def satir(c, n, s):
+        return uygulama_hucre(c, 32, (n+2)*16, s, arka=0x384c65)
+
+    def gorunum(c, bas):
+        for i, ad in enumerate(list(reversed(bildirimler))[bas:bas+6], 1):
+            _, ekran = satir(c, i, ad + '  09:42')
+        return ekran
+
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none'), 'rtc_baslangic': RTC.replace(second=0)}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f3', 'alt')
+        satir(c, 0, 'Bildirim geçmişi')
+        satir(c, 1, 'Henüz bildirim yok')
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
+        for ad in bildirimler:
+            if ad == png:
+                tus_vur(c, 'print')
+            else:
+                tikla(c, 1156, 790)
+            bildirim_goster(c, ad)
+        tus_vur(c, 'f3', 'alt')
+        ornek.write_bytes(gorunum(c, 0).read_bytes())
+        for tus, bas in (('pgdn', 2), ('home', 0), ('end', 2), ('up', 1), ('pgup', 0)):
+            tus_vur(c, tus)
+            gorunum(c, bas)
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    fat = Fat(veri.read())
+    dizin = next(a for a in fat.directory(fat.root) if a.casefold() == 'resimler')
+    assert sum(a.casefold().endswith('.png') for a in fat.get('/' + dizin)) == 3
+    print('DALGA48 BİLDİRİM paneli sekiz gerçek bildirim, saat, sıra, kaydırma ve kapatma', flush=True)
+
+
 def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
@@ -1608,6 +1767,9 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
         sayfalarda_ara(c, 'Takvim bugünü RTC saatinden alır.')
         tus_vur(c, 'f1', 'meta_l')
         uygulama_hucre(c, 88, 100, 'Günlük uygulamalar', satirlar=20)
+        sayfalarda_ara(c, 'Metin tarayıcıda Ctrl+L adresi seçer.')
+        sayfalarda_ara(c, "Düzenle'de Ctrl+F metin arar.")
+        sayfalarda_ara(c, 'Otomatik güvenli kip, art arda iki açılışta')
         tus_vur(c, 'esc')
         uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
         tus_vur(c, 'f1', 'alt')
@@ -1968,13 +2130,20 @@ def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def main():
+    from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
+
     senaryolar = {
         'esp-kopya': esp_kopya_kos, 'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
         'galeri': galeri_kos, 'arama': arama_kos, 'etkiler': etkiler_kos,
         'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
         'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
+        'duzenle-d48': duzenle_kos,
+        'duzenle-kapanis-d48': duzenle_kapanis_kos,
+        'duzenle-buyuk-d48': buyuk_kos,
+        'duzenle-renk-d48': renk_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
+        'bildirim-paneli-d48': bildirim_paneli_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,
@@ -1995,7 +2164,13 @@ def main():
     if a.senaryo == 'olcekli-profil':
         from dalga43_profil import olcum_kaynagi
         kaynak = olcum_kaynagi(kaynak, w)
-    derle(a.derleyici, kaynak, elf)
+    temel = os.environ.get('DALGA48_DUZENLE_TEMEL_ELFLER') if a.senaryo == 'duzenle-buyuk-d48' else None
+    if temel:
+        elf.write_bytes((Path(temel) / (Path(a.derleyici).name + '.elf')).read_bytes())
+    else:
+        if a.senaryo == 'duzenle-buyuk-d48':
+            kaynak = profil_kaynagi(kaynak, w)
+        derle(a.derleyici, kaynak, elf)
     if a.senaryo == 'notlar-markdown':
         notlar = Path(os.environ.get('DALGA45_NOTLAR_KAYNAK', 'test/kullanici/notlar.kem'))
         derle(a.derleyici, notlar, w/'notlar.elf')

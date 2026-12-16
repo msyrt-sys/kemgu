@@ -1471,7 +1471,14 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
         kxm_y64(p+48,toplam); kxm_y64(p+56,bos);
     }
     eğer boy>=72 { güvensiz { kxm_y64(p+64,kd_saat_dakika olarak tam64); } }
-    eğer boy>=80 { güvensiz { değişken panik: tam64=0; eğer kd_onceki_panik { panik=1; } kxm_y64(p+72,panik); } }
+    eğer boy>=80 {
+        güvensiz {
+            değişken acilis: tam64=0;
+            eğer kd_onceki_panik { acilis=1; }
+            eğer kd_esp_otomatik_kara!=0 { acilis=acilis|2; }
+            kxm_y64(p+72,acilis);
+        }
+    }
     eğer boy>=88 {
         güvensiz {
             değişken tani: tam64=0;
@@ -1897,10 +1904,12 @@ işlev ksa_ram(d: &değişken KabukDisk,yol: metin,adres: tam64,boy: tam64,yaz: 
             eşleş kd_ram_sahip(&değişken d.ram,y,y,0,boy olarak tam32,yanlış,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{n=v;} }
         }
         değişken i: tam64=0;
-        için p: n.sayfalar {
+        değişken sayfa: tam32=0;
+        iken sayfa<ramfs_sayfa_adedi(n) {
+            değişken p: tam32=ramfs_sayfa(n,sayfa);
             değişken k: tam64=boy-i; eğer k>4096 { k=4096; } eğer k<=0 { ver hata("/ram boyut"); }
             değişken a: tam64=d.ram.taban+(p olarak tam64)*4096;
-            eğer yaz { ksa_kopya(a,adres+i,k); } değilse { ksa_kopya(adres+i,a,k); } i=i+k;
+            eğer yaz { ksa_kopya(a,adres+i,k); } değilse { ksa_kopya(adres+i,a,k); } i=i+k; sayfa=sayfa+1;
         }
         eğer i!=boy { ver hata("/ram uzunluk"); } ver tamam(doğru);
     } }

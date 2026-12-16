@@ -40,6 +40,35 @@ genel işlev acilis_gunluk_araliklari(veri: Dizi<dtam8>) -> Dizi<AcilisGunlukAra
     ver kayitlar;
 }
 
+// Bekleyen sürücü satırı yalnız kapanış satırının hemen önünde geçerlidir.
+işlev gunluk_bekleyen_surucu(b: Dizi<dtam8>,k: AcilisGunlukAraligi) -> tam64 {
+    değişken acik: metin="KAPANIS ACIK";
+    değişken kapanis: tam32=k.son-metin_uzunluk(acik)-1;
+    eğer kapanis<=k.bas veya oku_u8(b,k.son-1)!=10 veya oku_u8(b,kapanis-1)!=10 veya
+        değil imza_esit(b,kapanis,acik) { ver 0; }
+    değişken bas: tam32=kapanis-2;
+    iken bas>k.bas ve oku_u8(b,bas)!=10 { bas=bas-1; }
+    değişken isaret: metin="SURUCU_BEKLENIYOR ";
+    eğer değil imza_esit(b,bas+1,isaret) { ver 0; }
+    değişken imlec: GunlukImleci = GunlukImleci {konum:bas+1+metin_uzunluk(isaret)};
+    değişken bit: tam64=gunluk_baslik_degeri(b,&değişken imlec,10);
+    eğer imlec.konum!=kapanis { ver 0; }
+    eğer bit==2 veya bit==8 veya (bit>=256 ve bit<=8192 ve (bit&(bit-1))==0) { ver bit; }
+    ver 0;
+}
+
+genel işlev acilis_gunluk_otomatik(b: Dizi<dtam8>) -> tam64 {
+    değişken araliklar: Dizi<AcilisGunlukAraligi> = acilis_gunluk_araliklari(b);
+    değişken n: tam32=dizi_boyut(araliklar);
+    eğer n<2 { ver 0; }
+    değişken son_kayit: AcilisGunlukAraligi=dizi_al(araliklar,n-1);
+    değişken onceki: AcilisGunlukAraligi=dizi_al(araliklar,n-2);
+    eğer son_kayit.son!=dizi_boyut(b) veya son_kayit.no-onceki.no!=1 { ver 0; }
+    değişken son: tam64=gunluk_bekleyen_surucu(b,son_kayit);
+    eğer son==0 veya son!=gunluk_bekleyen_surucu(b,onceki) { ver 0; }
+    ver son;
+}
+
 genel işlev acilis_gunluk_ekle(eski: Dizi<dtam8>, gunluk: Dizi<dtam8>, tarih: tam64) -> sonuç<Dizi<dtam8>,metin> {
     ver acilis_gunluk_yaz(eski,gunluk,tarih,yanlış);
 }

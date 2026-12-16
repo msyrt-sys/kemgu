@@ -1,5 +1,5 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
-    du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto };
+    du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_satir, du_sutun };
 kullan drivers::duzenle::renk::{ DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
@@ -106,8 +106,8 @@ işlev du_kolon(t: &değişken DuTampon,gcm: &değişken DuGecmis,p: tam64,sat: 
         iken i<n ve metin_bayt(g,i)==32 { i=i+1; }
         eğer sec==117 veya sec==121 {
             değişken adet: tam64=1;
-            eğer i<n { adet=kag_sayi(metin_kes(g,i,n-i),64); }
-            eğer adet<1 { ver "  1–64 adım gerekli"; }
+            eğer i<n { adet=kag_sayi(metin_kes(g,i,n-i),DU_GECMIS_SINIRI olarak tam64); }
+            eğer adet<1 { ver "  1–128 adım gerekli"; }
             değişken bitti: tam64=0;
             iken bitti<adet ve du_geri_al(t,gcm,sec==121) { bitti=bitti+1; }
             eğer bitti==0 { ver "  Geçmiş sınırı"; }

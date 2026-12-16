@@ -1,6 +1,6 @@
 // Görüntüleyici için düz metin. Etiketler, yorumlar ve öznitelikler gösterilmez.
 kullan drivers::ortak::bayt::{ imza_esit };
-kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
 
 işlev html_harf(c: dtam8) -> mantıksal {
     ver (c>=65 ve c<=90) veya (c>=97 ve c<=122);
@@ -157,4 +157,188 @@ genel işlev html_baglantilar(b: Dizi<dtam8>) -> Dizi<HtmlBag> {
         }
     }
     ver baglar;
+}
+
+genel sabit HTML_KALIN: tam32=1;
+genel sabit HTML_EGIK: tam32=2;
+genel sabit HTML_KOD: tam32=4;
+genel sabit HTML_BASLIK: tam32=8;
+sabit HTML_ONBICIM: tam32=64;
+genel yapı HtmlHarf { genel kod: tam32; genel bicim: tam32; genel bag: tam32; }
+genel yapı HtmlBelge { genel harfler: Dizi<HtmlHarf>; genel baglar: Dizi<metin>; genel baslik: metin; }
+genel yapı HtmlSatir { genel bas: tam32; genel son: tam32; }
+
+yapı HtmlTarama {
+    belge: HtmlBelge; baslik: Dizi<tam32>; liste: Dizi<tam32>; duzey: tam32;
+    kalin: tam32; egik: tam32; kod: tam32; pre: tam32; h: tam32; baslikta: mantıksal;
+    gizli: tam64; bag: tam32; bosluk: mantıksal;
+}
+genel işlev html_belge_bos() -> HtmlBelge { ver HtmlBelge {harfler:[],baglar:[],baslik:""}; }
+
+işlev html_harf_ekle(t: &değişken HtmlTarama,k: tam32) {
+    eğer t.baslikta {
+        eğer dizi_boyut(t.baslik)<256 { dizi_ekle(t.baslik,k); }
+        ver;
+    }
+    eğer dizi_boyut(t.belge.harfler)>=131072 { ver; }
+    değişken bicim: tam32=t.h*HTML_BASLIK;
+    eğer t.kalin>0 { bicim=bicim|HTML_KALIN; }
+    eğer t.egik>0 { bicim=bicim|HTML_EGIK; }
+    eğer t.kod>0 veya t.pre>0 { bicim=bicim|HTML_KOD; }
+    eğer t.pre>0 { bicim=bicim|HTML_ONBICIM; }
+    dizi_ekle(t.belge.harfler,HtmlHarf {kod:k,bicim:bicim,bag:t.bag});
+}
+işlev html_son_kod(t: &HtmlTarama) -> tam32 {
+    değişken n: tam32=dizi_boyut(t.belge.harfler);
+    eğer n==0 { ver 10; }
+    ver dizi_al(t.belge.harfler,n-1).kod;
+}
+işlev html_satir_ayir(t: &değişken HtmlTarama) {
+    t.bosluk=yanlış;
+    eğer html_son_kod(t)!=10 { html_harf_ekle(t,10); }
+}
+işlev html_metin_kodu(t: &değişken HtmlTarama,k: tam32) {
+    eğer t.pre==0 ve (k==9 veya k==10 veya k==13 veya k==32) {
+        t.bosluk=doğru; ver;
+    }
+    eğer t.bosluk {
+        eğer (t.baslikta ve dizi_boyut(t.baslik)>0) veya (değil t.baslikta ve html_son_kod(t)!=10) {
+            html_harf_ekle(t,32);
+        }
+        t.bosluk=yanlış;
+    }
+    eğer k==9 { html_harf_ekle(t,32); html_harf_ekle(t,32); html_harf_ekle(t,32); html_harf_ekle(t,32); }
+    değilse eğer k==10 veya (k>=32 ve (k<127 veya k>=160)) { html_harf_ekle(t,k); }
+}
+işlev html_belge_metin(t: &değişken HtmlTarama,b: Dizi<dtam8>,bas: tam32,son: tam32) {
+    değişken i: tam32=bas;
+    iken i<son {
+        değişken p: tam32=i;
+        iken p<son ve b[p]!=38 { p=p+1; }
+        eğer p>i { için k: utf8_bayt_coz(b,i,p-i) { html_metin_kodu(t,k); } }
+        i=p;
+        eğer i<son {
+            değişken k: tam32=38; değişken n: tam32=1;
+            eğer i+5<=son ve imza_esit(b,i,"&amp;") { n=5; }
+            değilse eğer i+4<=son ve imza_esit(b,i,"&lt;") { k=60; n=4; }
+            değilse eğer i+4<=son ve imza_esit(b,i,"&gt;") { k=62; n=4; }
+            değilse eğer i+6<=son ve imza_esit(b,i,"&quot;") { k=34; n=6; }
+            değilse eğer i+6<=son ve imza_esit(b,i,"&nbsp;") { k=160; n=6; }
+            html_metin_kodu(t,k); i=i+n;
+        }
+    }
+}
+işlev html_etiket_ad(b: Dizi<dtam8>,bas: tam32,son: tam32) -> tam64 {
+    değişken ad: tam64=0; değişken p: tam32=bas;
+    iken p<son ve (html_harf(b[p]) veya (b[p]>=48 ve b[p]<=57)) {
+        eğer p-bas>=6 { ver 0; }
+        ad=(ad<<8)|(html_kucuk(b[p]) olarak tam64); p=p+1;
+    }
+    eğer p<son ve değil html_bosluk(b[p]) ve b[p]!=47 { ver 0; }
+    ver ad;
+}
+işlev html_liste_oge(t: &değişken HtmlTarama) {
+    html_satir_ayir(t);
+    değişken i: tam32=1;
+    iken i<t.duzey { html_harf_ekle(t,32); html_harf_ekle(t,32); i=i+1; }
+    değişken n: tam32=0;
+    eğer t.duzey>0 { n=dizi_al(t.liste,t.duzey-1); }
+    eğer n==0 { html_harf_ekle(t,8226); }
+    değilse {
+        için k: utf8_coz(tam_metin(n olarak tam64)) { html_harf_ekle(t,k); }
+        html_harf_ekle(t,46);
+        dizi_yaz(t.liste,t.duzey-1,n+1);
+    }
+    html_harf_ekle(t,32);
+}
+işlev html_sayac(n: tam32,adim: tam32) -> tam32 {
+    eğer n+adim<0 { ver 0; }
+    ver n+adim;
+}
+işlev html_belge_etiket(t: &değişken HtmlTarama,b: Dizi<dtam8>,bas: tam32,son: tam32) {
+    eğer b[son-1]!=62 { ver; }
+    değişken p: tam32=bas+1;
+    değişken adim: tam32=1;
+    eğer b[p]==47 { p=p+1; adim= -1; }
+    değişken ad: tam64=html_etiket_ad(b,p,son-1);
+    eğer t.gizli!=0 {
+        eğer ad==t.gizli ve adim<0 { t.gizli=0; }
+        ver;
+    }
+    eşleş ad {
+        0x736372697074=>{ eğer adim>0 { t.gizli=ad; } } // script
+        0x7374796c65=>{ eğer adim>0 { t.gizli=ad; } }   // style
+        0x7469746c65=>{ t.bosluk=yanlış; t.baslikta=adim>0; } // title
+        0x6831=>{ html_satir_ayir(t); t.h=0; eğer adim>0 { t.h=1; } }
+        0x6832=>{ html_satir_ayir(t); t.h=0; eğer adim>0 { t.h=2; } }
+        0x6833=>{ html_satir_ayir(t); t.h=0; eğer adim>0 { t.h=3; } }
+        0x70=>{ html_satir_ayir(t); } // p
+        0x6272=>{ eğer adim>0 { t.bosluk=yanlış; html_harf_ekle(t,10); } } // br
+        0x62=>{ t.kalin=html_sayac(t.kalin,adim); } // b
+        0x69=>{ t.egik=html_sayac(t.egik,adim); } // i
+        0x636f6465=>{ t.kod=html_sayac(t.kod,adim); } // code
+        0x707265=>{ html_satir_ayir(t); t.pre=html_sayac(t.pre,adim); } // pre
+        0x6c69=>{ eğer adim>0 { html_liste_oge(t); } değilse { html_satir_ayir(t); } } // li
+        0x756c=>{ html_liste_etiket(t,adim,0); } // ul
+        0x6f6c=>{ html_liste_etiket(t,adim,1); } // ol
+        0x61=>{ // a
+            t.bag= -1;
+            eğer adim>0 ve dizi_boyut(t.belge.baglar)<32 {
+                değişken hedef: metin=html_oznitelik(b,p+1,son-1);
+                eğer metin_uzunluk(hedef)>0 {
+                    t.bag=dizi_boyut(t.belge.baglar); dizi_ekle(t.belge.baglar,hedef);
+                }
+            }
+        }
+        _=>{}
+    }
+}
+işlev html_liste_etiket(t: &değişken HtmlTarama,adim: tam32,ilk: tam32) {
+    html_satir_ayir(t);
+    eğer adim>0 ve t.duzey<16 {
+        eğer t.duzey<dizi_boyut(t.liste) { dizi_yaz(t.liste,t.duzey,ilk); } değilse { dizi_ekle(t.liste,ilk); }
+        t.duzey=t.duzey+1;
+    } değilse eğer adim<0 { t.duzey=html_sayac(t.duzey,-1); }
+}
+
+genel işlev html_belge_oku(b: Dizi<dtam8>) -> HtmlBelge {
+    değişken t: HtmlTarama=HtmlTarama {belge:html_belge_bos(),baslik:[],liste:[],duzey:0,
+        kalin:0,egik:0,kod:0,pre:0,h:0,baslikta:yanlış,gizli:0,bag:-1,bosluk:yanlış};
+    değişken i: tam32=0; değişken n: tam32=dizi_boyut(b);
+    iken i<n {
+        değişken son: tam32=i;
+        eğer b[i]==60 { son=html_etiket_sonu(b,i,n); }
+        eğer son>i { html_belge_etiket(&değişken t,b,i,son); i=son; }
+        değilse {
+            son=i+1;
+            iken son<n ve b[son]!=60 { son=son+1; }
+            eğer t.gizli==0 { html_belge_metin(&değişken t,b,i,son); }
+            i=son;
+        }
+    }
+    t.belge.baslik=utf8_kodla(t.baslik);
+    ver t.belge;
+}
+
+genel işlev html_belge_satirlari(b: &HtmlBelge,gen: tam32) -> Dizi<HtmlSatir> {
+    değişken satirlar: Dizi<HtmlSatir> = [];
+    eğer gen<1 { ver satirlar; }
+    değişken n: tam32=dizi_boyut(b.harfler);
+    değişken bas: tam32=0;
+    iken bas<n {
+        değişken son: tam32=bas; değişken bos: tam32= -1;
+        iken son<n ve son-bas<gen ve dizi_al(b.harfler,son).kod!=10 {
+            değişken h: HtmlHarf=dizi_al(b.harfler,son);
+            eğer h.kod==32 ve (h.bicim&HTML_ONBICIM)==0 { bos=son; }
+            son=son+1;
+        }
+        değişken sonraki: tam32=son;
+        eğer son<n {
+            değişken h: HtmlHarf=dizi_al(b.harfler,son);
+            eğer h.kod==10 veya (h.kod==32 ve (h.bicim&HTML_ONBICIM)==0) { sonraki=son+1; }
+            değilse eğer bos>bas { son=bos; sonraki=bos+1; }
+        }
+        dizi_ekle(satirlar,HtmlSatir {bas:bas,son:son}); bas=sonraki;
+    }
+    ver satirlar;
 }

@@ -1,23 +1,25 @@
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_bayt };
-kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_degistir, du_goto };
+kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_degistir, du_goto, DU_GECMIS_SINIRI };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef };
 kullan drivers::bellek::cerceve::{ CerceveAyirici, cerceve_yeni, cerceve_bos, ayir_ardisik, serbest_ardisik };
 kullan drivers::bellek::harita::{ BellekBolgesi };
 işlev main() -> tam32 {
     değişken t: DuTampon = du_bos(); değişken g: DuGecmis = du_gecmis(); değişken i: tam32 = 0;
-    iken i < 65 {
-        eğer değil du_duzelt(&değişken t,&değişken g,t.yer,t.yer,du_metin_baytlari(kod_metin(32+i))) { ver 1; }
+    değişken toplam: tam32=DU_GECMIS_SINIRI+1;
+    iken i < toplam {
+        eğer değil du_duzelt(&değişken t,&değişken g,t.yer,t.yer,du_metin_baytlari(kod_metin(32+i%90))) { ver 1; }
         i=i+1;
     }
     g.kayitli=g.surum;
     iken i > 1 {
-        eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya t.boy != i-1 veya du_bayt(&değişken t,t.boy-1) != 30+i { ver 2; }
+        eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya t.boy != i-1 veya
+            du_bayt(&değişken t,t.boy-1) != 32+(i-2)%90 { ver 2; }
         i=i-1;
     }
     eğer du_geri_al(&değişken t,&değişken g,yanlış) { ver 3; }
-    iken i < 65 { eğer değil du_geri_al(&değişken t,&değişken g,doğru) { ver 4; } i=i+1; }
-    eğer t.kirli veya du_bayt(&değişken t,64) != 96 { ver 5; }
+    iken i < toplam { eğer değil du_geri_al(&değişken t,&değişken g,doğru) { ver 4; } i=i+1; }
+    eğer t.kirli veya du_bayt(&değişken t,toplam-1) != 32+(toplam-1)%90 { ver 5; }
     du_geri_al(&değişken t,&değişken g,yanlış);
     du_duzelt(&değişken t,&değişken g,t.boy,t.boy,du_metin_baytlari("!"));
     eğer değil t.kirli veya du_geri_al(&değişken t,&değişken g,doğru) { ver 6; }

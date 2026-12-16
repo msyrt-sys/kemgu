@@ -4,6 +4,7 @@ import gzip
 import os
 import re
 import socket
+import struct
 import http.client
 import subprocess
 import urllib.request
@@ -183,28 +184,97 @@ def python_http(w):
                     surec.wait(timeout=5)
 
 
-def tcp_kapanis_tani(c):
+def tcp_kapanis_tani(c, pcap):
     """Süre aşımı anındaki konuk sayaçlarını ve etkin yuva durumlarını ölç."""
+    c.q.call('stop')
+    try:
+        tcp_durum_oku(c, pcap)
+    finally:
+        c.q.call('cont')
+
+
+def tcp_durum_oku(c, pcap):
+    def say32(ad, *, isaretli=False):
+        return int.from_bytes(c.mem(c.symbols[ad], 4), 'little', signed=isaretli)
+
     sys_durum = c.q.call('human-monitor-command', {'command-line': 'info registers'})
     bayrak = re.search(r'\bRFL=([0-9a-f]+)', sys_durum, re.I)
     cpu_konumu = re.search(r'\bRIP=([0-9a-f]+)', sys_durum, re.I)
     konum = int(cpu_konumu[1], 16) if cpu_konumu else 0
     kaynak = max((ad for ad, adres in c.symbols.items() if 0 < adres <= konum),
                  key=c.symbols.get, default='bilinmiyor')
-    print('HTTP kapanış CPU', kaynak, 'HLT', 'HLT=1' in sys_durum,
+    print('HTTP kapanış CPU', kaynak, 'işlev içi bayt', konum - c.symbols.get(kaynak, konum),
+          'HLT', 'HLT=1' in sys_durum,
           'kesmeler', bool(bayrak and int(bayrak[1], 16) & 512), flush=True)
-    for ad in ('kap_lapic_tik', 'ag_rx_sayi', 'ag_tx_sayi', 'ag_tcp_bitti'):
+    lapic = c.q.call('human-monitor-command', {'command-line': 'info lapic'})
+    for satir in lapic.splitlines():
+        if satir.split() and satir.split()[0] in ('ISR', 'IRR', 'LVTT'):
+            print('HTTP LAPIC', satir.strip(), flush=True)
+    ps2_irq = c.mem(c.symbols['ps2_irq_acik'], 1)[0]
+    print('HTTP giriş USB klavye', say32('kl_hid_indeksi', isaretli=True),
+          'PS/2 kesme', ps2_irq, flush=True)
+    for ad in ('kap_lapic_tik', 'bm_cevrim_us', 'ag_rx_sayi', 'ag_tx_sayi', 'ag_rx_bildirim',
+               'ag_tx_bildirim', 'ag_atilan', 'ag_tcp_bitti', 'ag_tcp_rst', 'ag_tcp_tekrar'):
         print('HTTP kapanış sayacı', ad, c.sayi(ad), flush=True)
-    yuva_sayisi = int.from_bytes(c.mem(c.symbols['ag_tcp_yuva_sayisi'], 4), 'little')
-    print('HTTP kapanış havuz yuvası', yuva_sayisi, flush=True)
+    print('HTTP ARP bekleyen paket', say32('ag_bekleyen'), flush=True)
+    vektor = say32('ag_vektor', isaretli=True)
+    tablo = c.sayi('kesme_tablo')
+    if tablo and 66 <= vektor < 80:
+        kesmeler, = struct.unpack('<Q', c.mem(tablo + vektor * 32 + 8, 8))
+        print('HTTP ağ kesmesi vektör', vektor, 'sayaç', kesmeler, flush=True)
+    else:
+        print('HTTP ağ kesmesi yoklama vektör', vektor, flush=True)
+    dma, bar = c.sayi('ag_dma'), c.sayi('ag_bar')
+    if say32('ag_model') == 1 and dma and bar:
+        # E1000 32 × 16 baytlık legacy RX halkası, RDH/RDT ve konuk imleci.
+        rx = c.mem(dma, 32 * 16)
+        bas, _, kuyruk = struct.unpack('<III', c.mem(bar + 0x2810, 12))
+        dolu = [(i, boy, durum, hata) for i, (boy, durum, hata) in
+                enumerate(struct.iter_unpack('<8xH2xBB2x', rx)) if durum & 1]
+        print('HTTP RX halka imleç', say32('ag_rx'), 'RDH', bas, 'RDT', kuyruk,
+              'tamamlanan (indeks, boy, durum, hata)', dolu, flush=True)
+        bas, _, kuyruk = struct.unpack('<III', c.mem(bar + 0x3810, 12))
+        print('HTTP TX halka imleç', say32('ag_tx'), 'TDH', bas, 'TDT', kuyruk,
+              'yayımlanmayan', say32('ag_tx_bekleyen'), flush=True)
     temel, ek = c.sayi('ag_tcp_alan'), c.sayi('ag_tcp_ek_alan')
-    assert 0 < yuva_sayisi <= 32 and temel, 'TCP havuz sınırı'
+    # LLVM yuva sayısı sabitlerini tek bitlik bayrağa indirgeyebiliyor.
+    # Ek tablo varsa 24 ek yuva ayrılmıştır, ana tablo her zaman sekiz yuvadır.
+    yuva_sayisi = 32 if ek else 8
+    print('HTTP kapanış havuz yuvası', yuva_sayisi, 'etkin', say32('ag_tcp_etkin'), flush=True)
+    assert temel, 'TCP havuzu bulunamadı'
+    etkin = set()
     for i in range(yuva_sayisi):
         yuva = temel + i*1052672 if i < 8 else ek + (i-8)*1052672
         uyg = int.from_bytes(c.mem(yuva+576, 4), 'little')
         if uyg:
-            durum = int.from_bytes(c.mem(yuva, 4), 'little')
-            print('HTTP kapanış yuvası', i, 'uygulama', uyg, 'durum', durum, flush=True)
+            # TcpBag ön eki, C ve self LLVM düzeninde aynı alanlara sahiptir.
+            ham = c.mem(yuva, 264)
+            durum, port, es, una, sonraki, beklenen, pencere, rx, tx, ucus = struct.unpack_from(
+                '<i20xiiQQQi24xi4xii', ham)
+            ack_ms, alarm = struct.unpack_from('<Q64xQ', ham, 184)
+            etkin.add((port, es))
+            print('HTTP kapanış yuvası', i, 'uygulama', uyg, 'durum', durum,
+                  'port', port, 'eş', es, 'una', una, 'sonraki', sonraki,
+                  'beklenen', beklenen, 'eş penceresi', pencere,
+                  'RX bayt', rx, 'TX bayt', tx, 'onay bekleyen', ucus,
+                  'gecikmeli ACK ms', ack_ms, 'RTO sonu ms', alarm, flush=True)
+
+    # Konuk değişkenleriyle aynı akışın kablo üzerindeki son sıra/onaylarını eşleştir.
+    tel = {}
+    mac = c.sayi('ag_mac').to_bytes(6, 'little')
+    with pcap.open('rb') as f:
+        for paket in pcap_kayitlari(f):
+            if paket.protokol != 6:
+                continue
+            giden = paket.kaynak == mac
+            portlar = (paket.kaynak_port, paket.hedef_port)
+            if not giden:
+                portlar = portlar[::-1]
+            if portlar in etkin:
+                tel[portlar, giden] = (paket.sira, paket.onay, paket.bayrak)
+    for (portlar, giden), (sira, onay, bayrak) in sorted(tel.items()):
+        print('HTTP TCP tel', portlar, 'giden' if giden else 'gelen', 'sıra', sira,
+              'onay', onay, 'bayrak', bayrak, flush=True)
 
 
 def kos(w):
@@ -241,31 +311,33 @@ def kos(w):
         # sekiz TCP yuvasını tutabilir. Gerçek havuzun geri verilmesini ölç.
         def tcp_bos():
             return int.from_bytes(c.mem(c.symbols['ag_tcp_etkin'],4),'little')
-        def kapanislari_bekle():
+        def kapanislari_bekle(senaryo):
             ilk = tcp_bos()
+            ilk_tik = c.sayi('kap_lapic_tik')
             try:
                 bekle('HTTP bağlantılarının TCP havuzuna iadesi', tcp_bos, lambda n:n==0,
                       sure=18, aralik=.05, surec=p)
             except BeklemeAsimi:
+                print('HTTP kapanış zaman aşımı senaryosu', senaryo, 'ilk tik', ilk_tik, flush=True)
                 if p.poll() is None:
                     try:
-                        tcp_kapanis_tani(c)
-                    except (OSError, AssertionError, RuntimeError) as hata:
+                        tcp_kapanis_tani(c, pcap)
+                    except (OSError, AssertionError, RuntimeError, ValueError, struct.error) as hata:
                         print(f'HTTP kapanış tanısı okunamadı: {type(hata).__name__}', flush=True)
                 raise
-            print('HTTP TCP etkin yuva', ilk, '→ 0', flush=True)
-        kapanislari_bekle()
+            print('HTTP TCP etkin yuva', ilk, '→ 0', senaryo, flush=True)
+        kapanislari_bekle('ilk indirmeler')
         s=komut(c,f'indir {url}/yon0 korun.bin',35)
         assert b'indir hata -40' in s and [r[0] for r in kayit[-6:]]==[f'/yon{i}' for i in range(6)],(s,kayit)
-        kapanislari_bekle()
+        kapanislari_bekle('yönlendirme sınırı')
         s=komut(c,f'indir {url}/eksik kisa.bin',35)
         assert b'indir hata -74' in s and kayit[-1][0]=='/eksik',(s,kayit[-1])
-        kapanislari_bekle()
+        kapanislari_bekle('eksik gövde')
         ilk_kayit=len(kayit)
         s=komut(c,f'indir {url}/tam0 bes.bin',35)
         assert f'indir tamam {len(KUCUK)}\n'.encode() in s,s
         assert [r[0] for r in kayit[ilk_kayit:]]==[f'/tam{i}' for i in range(6)],kayit[ilk_kayit:]
-        kapanislari_bekle()
+        kapanislari_bekle('beş yönlendirme')
         s=komut(c,f'indir http://10.0.2.2:{standart_port}/standart.bin standart.bin',50)
         assert f'indir tamam {len(STANDART)}\n'.encode() in s,s
         assert b'GET /standart.bin HTTP/1.1' in (w/'python-http.log').read_bytes()
@@ -278,10 +350,10 @@ def kos(w):
             tik=c.sayi('kap_lapic_tik')-ilk_tik
             assert b'indir hata -110\n' in s and kayit[-1][0]==yol and tik>=950,(yol,tik,s)
             print('HTTP zaman aşımı',yol,'konuk tik',tik,flush=True)
-        kapanislari_bekle()
+        kapanislari_bekle('başlık ve gövde zaman aşımı')
         gzip_istemci(c, url)
         aralik_istemci(c, url)
-        kapanislari_bekle()
+        kapanislari_bekle('gzip ve aralıklı indirme')
         son=c.heap(),c.bos_cerceve()
         assert once[1]==son[1],(once,son)
         print('HTTP istemci heap/boş çerçeve',once,son,flush=True)

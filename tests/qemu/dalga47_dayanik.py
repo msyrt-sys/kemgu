@@ -74,7 +74,7 @@ def muzik(c):
     uygulama_hucre(c, 72, 68, "Terminal 1", arka=0x326fb2)
 
 
-def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu):
+def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
     for emir in ("bagla --yazilabilir nvme0p1", "cd /diskler/nvme0p1/veri"):
         assert b"HATA" not in komut(c, emir)
     c.expected = c.output()
@@ -124,6 +124,14 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu):
         son = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))
         olcumler.append(son)
         yaz.writerow(son)
+    if kabuk_sabit:
+        olgun = olcumler[2:]
+        assert len(olgun) >= 3
+        for ad in ("kabuk_blok", "kabuk_bayt"):
+            sutun = ALANLAR.index(ad)
+            alt, ust = min(o[sutun] for o in olgun), max(o[sutun] for o in olgun)
+            print(f"DALGA48 KABUK {ad} {alt}..{ust}", flush=True)
+            assert alt == ust, (ad, alt, ust)
     if sure >= 3600:
         # İlk iki tur önbellekleri ısıtır. Süre ve yığın ölçümü host saatindedir.
         olgun = olcumler[2:]
@@ -155,6 +163,7 @@ def main():
     p.add_argument("--sure", type=int, default=21600)
     p.add_argument("--durak", type=int, default=60)
     p.add_argument("--en-az-tur", type=int, default=1)
+    p.add_argument("--kabuk-sabit", action="store_true")
     a = p.parse_args()
     if a.sure < 1 or a.durak < 0 or a.en_az_tur < 1:
         p.error("geçersiz süre veya tur sayısı")
@@ -196,7 +205,8 @@ def main():
             with boot(w, usb[0], nvme, sata, klavye="ps2", fare="ps2", gop_coz=(1280, 800),
                       pci_topolojisi="kok", ag_aygitlari=ek) as (q, p, seri):
                 c = acilis_konsolu(w, q, p, seri)
-                tur = yurut(c, masa, a.sure, a.durak, a.en_az_tur, w / "dayanik.csv", sunucu)
+                tur = yurut(c, masa, a.sure, a.durak, a.en_az_tur, w / "dayanik.csv", sunucu,
+                            kabuk_sabit=a.kabuk_sabit)
         finally:
             sunucu.shutdown()
             t.join()

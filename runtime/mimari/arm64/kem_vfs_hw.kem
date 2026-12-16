@@ -4121,6 +4121,20 @@ küresel değişken av_panik_lba: tam64=0;
     vblk_y8(av_tani_halka+(av_tani_bas+av_tani_adet)%8192,b olarak dtam8);
     av_tani_adet=av_tani_adet+1;
 }
+çıplak işlev av_tani_erken_al() {
+    değişken halka: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon:r#"adrp $0, kdl_arm_erken_halka
+add $0, $0, :lo12:kdl_arm_erken_halka"# çıktı("=r",&halka) }
+    }
+    değişken adet: tam32=vblk_o32(halka);
+    değişken i: tam32=0;
+    eğer adet>128 { i=adet-128; }
+    iken i<adet {
+        av_tani_log_bayt(vblk_o8(halka+8+((i&127) olarak tam64)) olarak tam32);
+        i=i+1;
+    }
+}
 çıplak işlev av_tani_panik_metin(n: tam32,m: metin) -> tam32 {
     değişken i: tam32=0;
     iken i<metin_uzunluk(m) ve n<512 {

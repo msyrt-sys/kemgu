@@ -1939,6 +1939,37 @@ ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
 Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
 listeleri ve kalın vurguları terminalde biçimlendirir.
 
+Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
+sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
+dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.
+Ctrl+D yer imi ekler. Ctrl+B yer imlerini, Ctrl+H ziyaret geçmişini açar.
+
+Düzenle'de Ctrl+F metin arar. Ctrl+H arananı ve yeni metni ister.
+1 tek eşleşmeyi, 2 tümünü değiştirir. Ctrl+I harfe duyarlılığı
+değiştirir. Ctrl+G satıra gider ve Ctrl+L satır numaralarını gösterir.
+Ctrl+Z geri alır, Ctrl+Y yineler. Ctrl+S belgeyi kaydeder.
+
+Otomatik güvenli kip, art arda iki açılışta aynı sürücünün yarım
+kaldığı tanı günlüğünde görülürse üçüncü açılışta devreye girer.
+Masaüstü bir bildirim gösterir ve sorunlu sürücü o açılışta kapalı
+kalır. Temiz kapanış sayacı sıfırlar.
+
+Alt+F3 bildirim geçmişini açar. Oklar ve PgUp/PgDn listeyi kaydırır.
+Home ve End listenin başına veya sonuna gider. Esc paneli kapatır.
+
+#### Güvenli kiple açılış ve günlük
+
+Otomatik güvenli kip bildirimi çıkarsa Sistem penceresindeki açılış
+raporunu ve tanı ESP'sindeki `EFI/KEMGU/GUNLUK.TXT` dosyasını kontrol
+edin. `SURUCU ZAMAN ASIMI` kaydı, bekçinin durdurduğu aygıtı belirtir.
+UEFI menüsünde 2 ile güvenli kipi elle de seçebilirsiniz. Bu seçim
+ağ ve ses gibi isteğe bağlı sürücüleri o açılışta kapatır.
+
+İlk aşama kayıtları ESP bağlanıncaya kadar RAM'dedir. Açılış daha önce
+takılırsa GOP'taki son aşamayı veya seri çıktıyı kaydedin. Sonraki
+açılışta otomatik kipin çalışması, önceki iki aşamanın kalıcı günlükte
+bulunmasına bağlıdır.
+
 #### Grafik Ayarlar
 
 KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla
@@ -2092,11 +2123,29 @@ masaüstü süreci bu listeden sonlandırılamaz.
 #### Metin tarayıcı
 
 Kurulu masaüstünde KEMGU menüsünden Metin tarayıcıyı açın. Ctrl+L
-adres çubuğunu seçer. HTTPS adresini yazıp Enter'a basın. Mavi bağlantı
-satırına tıklayarak başka bir sayfayı açın. Geri ve İleri düğmeleri,
-Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları ve fare tekeri metni
-kaydırır. Tarayıcı 64 KiB'a kadar belge gösterir. Doğrulanamayan
-sertifikanın sayfası yerine sarı bir uyarı çıkar.
+adres çubuğunu seçer. HTTP veya HTTPS adresini yazıp Enter'a basın.
+Mavi bağlantı metnine tıklayarak başka bir sayfayı açın. Geri ve
+İleri düğmeleri, Alt+Sol ve Alt+Sağ ile de çalışır. Ok tuşları,
+fare tekeri ve sağdaki kaydırma çubuğu metni kaydırır.
+Sayfa başlığı adresin altında görünür. Başlıklar, numaralı ve
+işaretli listeler, vurgulu metin ve kod ayrı biçimlerle gösterilir.
+Normal metin sözcük sınırında kayar. Ön biçimli bloklar boşlukları
+korur. Tarayıcı en çok beş yönlendirme izler ve 64 KiB'a kadar
+belge gösterir. Parçalı ve gzip sıkıştırılmış yanıtları okur.
+Doğrulanamayan sertifika, bozuk yanıt ve zaman aşımı ayrı iletiler
+gösterir.
+
+Ctrl+F sayfada arama alanını açar. Enter, büyük ve küçük harfleri
+eşleyerek sonucu vurgular ve görünür satıra kaydırır. Aynı terimi
+yeniden yazıp Enter'a basmak sıradaki eşleşmeyi gösterir. Ctrl+S
+sayfanın HTML içeriğini kaydeder. Dosya adını uzantısıyla girip
+Enter'a basın. Yeni dosya `/ev` altında oluşur. Aynı adlı dosya
+varsa başka bir ad seçebilirsiniz.
+
+Ctrl+D açık sayfayı yer imlerine ekler. Ctrl+B yer imlerini, Ctrl+H
+ziyaret geçmişini gösterir. Oklarla bir kayıt seçin ve Enter ile açın.
+Esc sayfaya döner. Yer imleri ve son başarılı 16 ziyaret
+`/ev/.web/` altında saklanır. Yer imi listesi en çok 16 adres tutar.
 
 #### Resim galerisi
 
@@ -2189,7 +2238,7 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
 
 #### Masaüstünde uygulama alıştırmaları
 
-- Metin tarayıcıda Ctrl+L ile HTTPS adresini girin ve bir bağlantıya
+- Metin tarayıcıda Ctrl+L ile HTTP veya HTTPS adresini girin ve bir bağlantıya
   tıklayın. Geri'yi tıklayıp Alt+Sağ ile ileri gidin. Test imajında
   örnek adres `https://dalga39.test/yon` olur.
 - Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
@@ -2219,8 +2268,9 @@ Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
 Alt+F3, bu oturumdaki son 16 bildirimi en yeniden başlayarak gösterir.
-Birden çok sayfa varsa yukarı ve aşağı oklarla kaydırın. Esc veya
-Alt+F3 paneli kapatır.
+Her bildirimin saati yanında görünür. Oklar bir satır, PgUp ve PgDn
+bir sayfa kaydırır. Home en yeni bildirimlere, End listenin sonuna
+gider. Esc veya Alt+F3 paneli kapatır.
 
 #### Erişilebilirlik
 
@@ -2253,7 +2303,23 @@ Dosyalar'dan açılan her düzenleyici penceresi ayrı belge ve imleç tutar.
 Menüden Düzenle'yi seçmek boş bir belge açar. Ctrl+S belgeyi kaydeder.
 İsimsiz bir belgeyi kaydederken hedef yolunu girin. Home, End ve oklar
 imleci hareket ettirir, Page Up ve Page Down satırlar arasında gezinir.
-Düzenleyicide açılan belge boyutu en çok 64 KiB'dir.
+Düzenleyicide açılan metin belgesi en çok 2 MiB olabilir.
+`.kem` belgelerinde anahtar sözcükler, sayılar, dizgiler ve yorumlar
+ayrı renklerle gösterilir.
+
+Ctrl+F terimi arar ve eşleşeni seçer. Terimi yeniden girerek sıradaki
+eşleşmeye geçebilirsiniz. Arama varsayılan olarak `I` ile `ı`, `İ`
+ile `i` harflerini eşler. Ctrl+I ile yazımı aynen arayabilirsiniz.
+Ctrl+H ile arananı ve yeni metni yazın. Tek eşleşme için 1, tümü
+için 2 yazıp Enter'a basın. Ctrl+Z ve Ctrl+Y son 128 değişiklikte
+gezinir. Her pencerede değişiklik geçmişi ayrıca tutulur. Ctrl+L
+satır numaralarını açar veya kapatır. Ctrl+G birden başlayan satır
+numarası ister.
+
+Başlıktaki X veya Alt+F4, değişiklik kaydedilmediyse onay ister.
+E pencereyi kapatır. H veya Esc düzenlemeye döner. Güç düğmesi
+de açık bir belgede kaydedilmemiş değişiklik varsa bunu bildirir.
+H ile kapanışı iptal edip önce belgeyi kaydedebilirsiniz.
 
 Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
 gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.

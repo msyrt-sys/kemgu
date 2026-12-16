@@ -1,0 +1,8 @@
+// Konak mimarisi monoton saat sağlar. Sıfır, açılış dışındaki bir çağrıda bekçinin kapalı olduğunu belirtir.
+genel çıplak işlev surucu_bekci_doldu(simdi: tam64,son: tam64) -> mantıksal {
+    ver son!=0 ve simdi>=son;
+}
+
+genel çıplak işlev surucu_engelli(kara: tam64,bit: tam64) -> mantıksal {
+    ver (kara&bit)!=0;
+}

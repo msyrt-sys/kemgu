@@ -2,10 +2,11 @@
 kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk_mu };
 genel yapı DuTampon {
     genel veri: Dizi<dtam8>; genel boy: tam32; genel yer: tam32; genel ust: tam32; genel sol: tam32; genel kirli: mantıksal;
+    satirlar: Dizi<tam32>; satir_adet: tam32;
 }
 genel işlev du_bos() -> DuTampon {
     değişken v: Dizi<dtam8> = [];
-    ver DuTampon {veri:v,boy:0,yer:0,ust:0,sol:0,kirli:yanlış};
+    ver DuTampon {veri:v,boy:0,yer:0,ust:0,sol:0,kirli:yanlış,satirlar:[],satir_adet:0};
 }
 genel işlev du_bayt(t: &değişken DuTampon,i: tam32) -> tam32 { ver (dizi_al(t.veri,i) olarak tam32)&255; }
 genel işlev du_ileri(t: &değişken DuTampon,i: tam32) -> tam32 {
@@ -50,10 +51,16 @@ genel işlev du_sozcuk_adim(t: &değişken DuTampon,i: tam32,sag: mantıksal) ->
     ver j;
 }
 genel işlev du_bas(t: &değişken DuTampon,i: tam32) -> tam32 {
+    eğer t.satir_adet>0 { ver dizi_al(t.satirlar,du_satir(t,i)); }
     değişken j: tam32 = i;
     iken j > 0 ve du_bayt(t,j-1) != 10 { j=j-1; } ver j;
 }
 genel işlev du_son(t: &değişken DuTampon,i: tam32) -> tam32 {
+    eğer t.satir_adet>0 {
+        değişken no: tam32=du_satir(t,i)+1;
+        eğer no<t.satir_adet { ver dizi_al(t.satirlar,no)-1; }
+        ver t.boy;
+    }
     değişken j: tam32 = i;
     iken j < t.boy ve du_bayt(t,j) != 10 { j=j+1; } ver j;
 }
@@ -62,8 +69,66 @@ genel işlev du_sutun(t: &değişken DuTampon,i: tam32) -> tam32 {
     iken j < i { j=du_ileri(t,j); n=n+1; } ver n;
 }
 genel işlev du_satir(t: &değişken DuTampon,i: tam32) -> tam32 {
+    eğer t.satir_adet>0 {
+        değişken bas: tam32=0; değişken son: tam32=t.satir_adet;
+        iken son-bas>1 {
+            değişken orta: tam32=(bas+son)/2;
+            eğer dizi_al(t.satirlar,orta)<=i { bas=orta; }
+            değilse { son=orta; }
+        }
+        ver bas;
+    }
     değişken j: tam32 = 0; değişken n: tam32 = 0;
     iken j < i { eğer du_bayt(t,j) == 10 { n=n+1; } j=j+1; } ver n;
+}
+genel işlev du_satir_bas(t: &değişken DuTampon,no: tam32) -> tam32 {
+    eğer no<0 { ver -1; }
+    eğer t.satir_adet>0 {
+        eğer no>=t.satir_adet { ver -1; }
+        ver dizi_al(t.satirlar,no);
+    }
+    değişken p: tam32=0;
+    değişken i: tam32=0;
+    iken i<no {
+        p=du_son(t,p); eğer p==t.boy { ver -1; }
+        p=p+1; i=i+1;
+    }
+    ver p;
+}
+genel işlev du_indeksle(t: &değişken DuTampon) {
+    t.satirlar=dizi_olustur(t.boy/32+1);
+    dizi_ekle(t.satirlar,0);
+    değişken i: tam32=0;
+    iken i<t.boy {
+        i=i+1;
+        eğer du_bayt(t,i-1)==10 { dizi_ekle(t.satirlar,i); }
+    }
+    t.satir_adet=dizi_boyut(t.satirlar);
+}
+genel işlev du_indeks_degistir(t: &değişken DuTampon,bas: tam32,eski_son: tam32,yeni_son: tam32) {
+    eğer t.satir_adet==0 { ver; }
+    // Eski dizinde (bas, eski_son] aralığı silinen satır başlangıçlarını taşır.
+    değişken sol: tam32=du_satir(t,bas)+1;
+    değişken sag: tam32=du_satir(t,eski_son)+1;
+    değişken i: tam32=bas;
+    değişken adet: tam32=0;
+    iken i<yeni_son { eğer du_bayt(t,i)==10 { adet=adet+1; } i=i+1; }
+    değişken kay: tam32=sol+adet-sag;
+    değişken fark: tam32=yeni_son-eski_son;
+    iken dizi_boyut(t.satirlar)<t.satir_adet+kay { dizi_ekle(t.satirlar,0); }
+    eğer kay>0 {
+        i=t.satir_adet;
+        iken i>sag { i=i-1; dizi_yaz(t.satirlar,i+kay,dizi_al(t.satirlar,i)+fark); }
+    } değilse eğer kay!=0 veya fark!=0 {
+        i=sag;
+        iken i<t.satir_adet { dizi_yaz(t.satirlar,i+kay,dizi_al(t.satirlar,i)+fark); i=i+1; }
+    }
+    i=bas;
+    iken i<yeni_son {
+        i=i+1;
+        eğer du_bayt(t,i-1)==10 { dizi_yaz(t.satirlar,sol,i); sol=sol+1; }
+    }
+    t.satir_adet=t.satir_adet+kay;
 }
 genel işlev du_atla(t: &değişken DuTampon,i: tam32,n: tam32) -> tam32 {
     değişken j: tam32 = i; değişken k: tam32 = 0;
@@ -71,6 +136,11 @@ genel işlev du_atla(t: &değişken DuTampon,i: tam32,n: tam32) -> tam32 {
 }
 genel işlev du_dikey(t: &değişken DuTampon,yon: tam32) {
     değişken sut: tam32 = du_sutun(t,t.yer);
+    eğer t.satir_adet>0 {
+        değişken sat: tam32=du_satir(t,t.yer)+yon;
+        eğer sat<0 { sat=0; } değilse eğer sat>=t.satir_adet { sat=t.satir_adet-1; }
+        t.yer=du_atla(t,dizi_al(t.satirlar,sat),sut); ver;
+    }
     değişken bas: tam32 = du_bas(t,t.yer); değişken adim: tam32 = 0;
     iken adim > yon ve bas > 0 { bas=du_bas(t,bas-1); adim=adim-1; }
     iken adim < yon ve bas < t.boy {
@@ -92,7 +162,9 @@ genel işlev du_ekle(t: &değişken DuTampon,s: metin) -> mantıksal {
     iken i > t.yer { i=i-1; dizi_yaz(t.veri,i+n,dizi_al(t.veri,i)); }
     i=0;
     iken i < n { dizi_yaz(t.veri,t.yer+i,metin_bayt(s,i) olarak dtam8); i=i+1; }
-    t.boy=t.boy+n; t.yer=t.yer+n; t.kirli=doğru; ver doğru;
+    t.boy=t.boy+n;
+    du_indeks_degistir(t,t.yer,t.yer,t.yer+n);
+    t.yer=t.yer+n; t.kirli=doğru; ver doğru;
 }
 genel işlev du_sil(t: &değişken DuTampon,geri: mantıksal) {
     değişken bas: tam32 = t.yer; değişken son: tam32 = t.yer;
@@ -101,4 +173,5 @@ genel işlev du_sil(t: &değişken DuTampon,geri: mantıksal) {
     değişken i: tam32 = son;
     iken i < t.boy { dizi_yaz(t.veri,bas+i-son,dizi_al(t.veri,i)); i=i+1; }
     t.yer=bas; t.boy=t.boy-(son-bas); t.kirli=doğru;
+    du_indeks_degistir(t,bas,son,bas);
 }
