@@ -151,3 +151,9 @@ tek komut çalıştı, izin kaldırılınca hesap yeni çağrıyı yapamadı ve
 yetkili çağrılar diskteki denetim günlüğünde doğrulandı. Birim testi,
 iki QEMU senaryosu ve lint geçti. Grafik hata çevirisi kaldırıldığında
 aynı ekran kâhini eksik yazıyı yakaladı.
+
+## Ara tam takım 10
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0 verdi. `1ad09a1f` için 264 kapı 22 dk 46 sn sürdü.
+Disk denetiminde 0 geçici dizin kaldı. Kayıtlar `build/dalga50/ara-10/` altında.
