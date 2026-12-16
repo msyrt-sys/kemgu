@@ -245,3 +245,10 @@ başlatma süreleri de CSV'lerde yer alıyor.
 Eşzamanlı derleme ve QEMU yükü sırasında C denemelerinde temiz
 açılışın varyansı yüksekti. C için son ölçüm, tam takım ve diğer
 taslak kapıları çalışmazken 12 çiftle tekrarlandı.
+
+## Ara tam takım 3
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+32 dk 25 sn sürdü ve çıkış kodu 0 oldu. Açılış önbelleği,
+ARM64 FAT denetimi ve ek masaüstü özellikleri aynı kaynak ağacındaydı.
+Zaman çizelgesi `build/dalga49/ara-3-zaman.tsv`.
