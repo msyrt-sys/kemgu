@@ -3,7 +3,7 @@ kullan drivers::ekran::gif::{ gif_imza, gif_coz };
 kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
 kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, ayar_ag_profili };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
@@ -1086,7 +1086,11 @@ işlev av_ag_durum(p: &değişken AvKabuk) -> sonuç<mantıksal,metin> {
     eşleş p.ag { hiç=>{ekran_cift_yaz("DHCP 0 ip 0.0.0.0 dns 0.0.0.0");} değer(a)=>{
         değişken durum: tam64=0; eğer a.dhcp_acik { durum=a.kira.durum olarak tam64; }
         değişken satir: metin=metin_birlestir(kd_tamsayi("DHCP",durum),metin_birlestir(" ip ",ag_ip_metin(a.l3.ip)));
-        ekran_cift_yaz(metin_birlestir(satir,metin_birlestir(" dns ",ag_ip_metin(a.kira.dns))));
+        değişken ilk: tam64=dns_sunucu_sec(a.kira.dns,a.kira.dns2,a.dns_elle,a.dns_elle2,0);
+        değişken ikinci: tam64=dns_sunucu_sec(a.kira.dns,a.kira.dns2,a.dns_elle,a.dns_elle2,1);
+        satir=metin_birlestir(satir,metin_birlestir(" dns ",ag_ip_metin(ilk)));
+        eğer ikinci!=0 ve ikinci!=ilk { satir=metin_birlestir(satir,metin_birlestir(" dns2 ",ag_ip_metin(ikinci))); }
+        ekran_cift_yaz(satir);
     } }
     ver tamam(doğru);
 }
@@ -2739,10 +2743,11 @@ işlev arf_masa_dosya_yukle(d: &değişken KabukDisk,a: &değişken ArfMasa) {
 işlev arf_masa_ag(p: &değişken AvKabuk,s: SistemAyarlari) {
     eşleş av_ag6_baglan(p) { hata(e)=>{} tamam(v)=>{
         değişken a: ArmAg=v;
+        a.dns_elle=s.dns; a.dns_elle2=s.dns2;
         eğer s.sabit_ip {
             a.l3.ip=s.ip; a.l3.onek=s.onek; a.l3.gecit=s.gecit;
             a.dhcp_acik=yanlış; a.dhcp_mac=0; a.kira=dhcp_yeni(0);
-            a.kira.durum=0; a.kira.dns=s.dns; a.dhcp_s=hiç;
+            a.kira.durum=0; a.dhcp_s=hiç;
             değişken i: tam32=0;
             iken i<dizi_boyut(a.l3.arp) { dizi_yaz(a.l3.arp,i,0 olarak tam64); i=i+1; }
         } değilse eğer değil a.dhcp_acik {
@@ -2753,14 +2758,20 @@ işlev arf_masa_ag(p: &değişken AvKabuk,s: SistemAyarlari) {
         p.ag=değer(a);
     } }
 }
-işlev arf_masa_ayar_degistir(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişken ArfMasa,satirlar: Dizi<metin>,ag: mantıksal) {
+işlev arf_masa_ayar_degistir(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişken ArfMasa,satirlar: Dizi<metin>) {
     eşleş ayar_degistir(a.ayar,satirlar) {
         hata(e)=>{a.ileti="Geçersiz ayar";}
         tamam(v)=>{
             a.ayar=v; klavye_duzen_ayarla(&değişken a.tus,v.us,v.f);
-            eğer ag { arf_masa_ag(p,v); }
             arf_masa_ayar_yaz(d,a,doğru);
         }
+    }
+}
+işlev arf_masa_ag_profili(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişken ArfMasa,girdi: metin) {
+    eğer d.uid!=0 { a.ileti="İzin reddedildi"; ver; }
+    eşleş ayar_ag_profili(a.ayar,girdi) {
+        hata(e)=>{a.ileti="Geçersiz ayar";}
+        tamam(v)=>{a.ayar=v; arf_masa_ag(p,v); arf_masa_ayar_yaz(d,a,doğru);}
     }
 }
 işlev arf_masa_ayar_sec(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişken PencereMasa,a: &değişken ArfMasa) {
@@ -2774,11 +2785,11 @@ işlev arf_masa_ayar_sec(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &de�
         }
         2=>{a.duzen=1; a.satir=satir_yeni();}
         3=>{
-            arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)],yanlış);
+            arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)]);
         }
         4=>{a.duzen=2; a.satir=satir_yeni();}
         5=>{
-            eğer a.ayar.sabit_ip { arf_masa_ayar_degistir(d,p,a,["ag=dhcp"],doğru); }
+            eğer a.ayar.sabit_ip { arf_masa_ag_profili(d,p,a,"dhcp"); }
             değilse { a.duzen=3; a.satir=satir_yeni(); }
         }
         6=>{a.duzen=3; a.satir=satir_yeni();}
@@ -2787,7 +2798,7 @@ işlev arf_masa_ayar_sec(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &de�
             eğer m.gen==1024 { kip="1280x800"; }
             değilse eğer m.gen==1280 { kip="1920x1080"; }
             değilse eğer m.gen==1920 { kip="firmware"; }
-            eğer arf_masa_kip(m,a,kip) { arf_masa_ayar_degistir(d,p,a,[metin_birlestir("ekran=",kip)],yanlış); }
+            eğer arf_masa_kip(m,a,kip) { arf_masa_ayar_degistir(d,p,a,[metin_birlestir("ekran=",kip)]); }
             değilse { a.ileti="RAMFB kipi açılamadı"; }
         }
         _=>{}
@@ -2799,13 +2810,8 @@ işlev arf_masa_ayar_girdi(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &d
             eğer metin_uzunluk(s)<=256 ve arf_masa_duvar(d,m,s) { a.duvar=s; arf_masa_ayar_yaz(d,a,yanlış); }
             değilse { a.ileti="Resim açılamadı"; }
         }
-        2=>{arf_masa_ayar_degistir(d,p,a,[metin_birlestir("saat_dilimi=",s)],yanlış);}
-        3=>{
-            değişken i: tam32=kd_bosluk(s); değişken kal: metin=kd_kalan(s,i);
-            değişken j: tam32=kd_bosluk(kal);
-            arf_masa_ayar_degistir(d,p,a,["ag=sabit",metin_birlestir("adres=",kd_bas(s,i)),
-                metin_birlestir("gecit=",kd_bas(kal,j)),metin_birlestir("dns=",kd_kalan(kal,j))],doğru);
-        }
+        2=>{arf_masa_ayar_degistir(d,p,a,[metin_birlestir("saat_dilimi=",s)]);}
+        3=>{arf_masa_ag_profili(d,p,a,s);}
         4=>{
             eğer m.odak>0 {
                 eşleş arf_masa_bilgi(d,s) { hata(e)=>{} tamam(y)=>{
@@ -3423,7 +3429,7 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
     değişken tur: tam32=0;
     eğer m.odak>0 { tur=dizi_al(a.turler,m.odak-1); }
     eğer a.etkin ve kod==57 ve (tus.degistirici&7)==6 {
-        arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)],yanlış);
+        arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)]);
     } değilse eğer a.duzen!=0 {
         eğer kod==1 { a.duzen=0; }
         değilse {

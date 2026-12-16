@@ -1106,7 +1106,7 @@ değerleriyle devam eder. Çıkış bekleyen işleri ve konsol
 ekranlarını temizler.
 
 Yönetici grubundaki hesap `yonetici` ile tek bir desteklenen
-komutu yükseltebilir. ARM denetim günlüğü zamanı genel
+komutu yükseltebilir. Ev yolu verilmezse ARM kabuğu da `/ev/<ad>` oluşturur. ARM denetim günlüğü zamanı genel
 sayacın saniye değeriyle yazar. Ext2 dosya işlemleri ve
 `calistir` betikleri sahibin, grubun ve diğerlerinin izinlerini
 uygular.
@@ -1115,7 +1115,7 @@ uygular.
 ```text
 giris yon
 yonetici kullanici listele
-yonetici kullanici ekle eda 1050 42 /ev
+yonetici kullanici ekle eda 1050 42
 yonetici bagla ext2-rw virtio0p3 /mnt/veri
 kip 640 /mnt/veri/ortak/yeni
 calistir /mnt/veri/is.ks
@@ -2197,7 +2197,8 @@ görev çubuğundaki düğmelerden de açılır.
 Ayarlar yazı ölçeğini, temayı, duvar kâğıdını, TR-Q/TR-F/US klavyeyi, saat
 dilimini ve DHCP veya sabit IPv4'ü değiştirir. RAMFB satırı 640×400,
 1024×768, 1280×800 ve 1920×1080 kipleri arasında geçer. Sabit ağ
-alanına `adres/önek geçit DNS` biçiminde değer girin. Erişim ve sistem
+alanına `adres/önek geçit DNS [DNS2]` biçiminde değer girin.
+`ag durum` etkin adresi ve varsa ikinci çözümleyiciyi gösterir. Erişim ve sistem
 ayarları `/ayarlar` altında saklanır.
 
 Dosyalar `/ev` dizininde açılır. Enter dizine girer, Geri tuşu üst dizine

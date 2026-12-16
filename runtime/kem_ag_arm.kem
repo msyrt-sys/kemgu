@@ -10,7 +10,7 @@ kullan drivers::ag::arp::{ arp_yaz, arp_bul };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
-kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_ad_esit, dns_sorgu, dns_sorgu_tur, dns_cevap, dns_ters_ad, dns_ek_metin };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_ad_esit, dns_sorgu, dns_sorgu_tur, dns_cevap, dns_ters_ad, dns_ek_metin, dns_sunucu_sec };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_al, dhcp_onek };
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, dhcp_s_cevap };
 kullan drivers::ag::dns_sunucu::{ dns_s_cevap };
@@ -26,7 +26,7 @@ yapı ArmAg {
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     dhcp_acik: mantıksal; dhcp_mac: tam64; dhcp_s: seçimlik<DhcpSunucu>;
     dns_adet: tam32; dns_kayit: Dizi<dtam8>; dns_ad: Dizi<dtam8>;
-    dns_tcp: tam64; dns_on_ad: Dizi<dtam8>; dns_on_ip: tam64; dns_on_son: tam64;
+    dns_tcp: tam64; dns_elle: tam64; dns_elle2: tam64; dns_on_ad: Dizi<dtam8>; dns_on_ip: tam64; dns_on_son: tam64;
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
     udp_yanki: mantıksal; tcp_dinle: mantıksal; tcp_port: tam32; tcp_yanki: mantıksal; tcp_olcek: tam32; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
     gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
@@ -54,7 +54,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
-        dns_tcp:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
+        dns_tcp:0,dns_elle:0,dns_elle2:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
         udp_yanki:yanlış,tcp_dinle:yanlış,tcp_port:9001,tcp_yanki:doğru,tcp_olcek:2,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
@@ -363,8 +363,10 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
         eğer n<0 { ver n olarak tam64; }
         r=dns_cevap(veri,2,n,id,isim,bayt_sifir(768));
     } değilse {
-        r=arm_ag_dns_udp(a,isim,boy,a.kira.dns);
-        eğer r.kod<0 ve a.kira.dns2!=0 { r=arm_ag_dns_udp(a,isim,boy,a.kira.dns2); }
+        değişken ilk: tam64=dns_sunucu_sec(a.kira.dns,a.kira.dns2,a.dns_elle,a.dns_elle2,0);
+        değişken ikinci: tam64=dns_sunucu_sec(a.kira.dns,a.kira.dns2,a.dns_elle,a.dns_elle2,1);
+        r=arm_ag_dns_udp(a,isim,boy,ilk);
+        eğer r.kod<0 ve ikinci!=0 ve ikinci!=ilk { r=arm_ag_dns_udp(a,isim,boy,ikinci); }
     }
     eğer r.kod<0 { ver r.kod olarak tam64; }
     a.dns_on_ad=isim; a.dns_on_ip=r.adres; a.dns_on_son=arm_ag_ms(a)+r.ttl*1000;

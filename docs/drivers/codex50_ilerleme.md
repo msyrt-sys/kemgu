@@ -188,3 +188,16 @@ sayfaları ve sıfırlama yazmaçlarını iki derleyicide doğruladı. TX
 durdurma yazmacı ofseti mutasyonu iki derleyicide 21 ile çıktı.
 M900 kılavuzu, ağsız ilk açılışta konsoldan tanı ve yedek arabirim
 adımlarını açıklıyor. PHY zamanlaması fiziksel aygıt doğrulaması bekliyor.
+
+## 14. ARM64 ağ ve hesap paritesi
+
+RAMFB ağ ayarı x86_64 ile aynı profil ayrıştırıcısını ve DNS sunucusu
+seçimini kullanıyor. İki derleyicide yanlış önek reddedildi, DNS2 FAT
+yapılandırmasında bulundu ve yeniden açılışta `ag durum` satırına
+yansıdı. DNS2'nin uygulanmasını kaldıran mutasyon yeniden açılış
+kâhininden iki kez kaldı.
+
+ARM hesap kapısı iki derleyicide `/ev/eda` dizinini FAT üzerinden,
+çalışma dizinini ve UID'yi PL011 üzerinden doğruladı. Parola değiştirme,
+yönetici ve ext2 izinleri de geçti. Grafik kullanıcı değiştirme
+x86_64 açılış masaüstü üzerinden sınandı.

@@ -71,7 +71,7 @@ def kos(w, imaj):
         c.komut('kimlik', b'yon 1001 0\n')
         c.komut('kullanici listele', b'HATA EACCES: izin reddedildi\n')
         c.komut('yonetici kullanici listele', b'yon 1001 0 /ev\nada 1000 42 /ev\n')
-        parola_yurut(c, 'yonetici kullanici ekle eda 1050 42 /ev', 'edayeniparola', b'')
+        parola_yurut(c, 'yonetici kullanici ekle eda 1050 42', 'edayeniparola', b'')
         parola_yurut(c, 'yonetici kullanici ekle sil 1051 42 /ev', 'silparola', b'')
         c.komut('yonetici kullanici sil sil', b'')
         c.komut('yonetici kimlik', b'yon 0 0\n')
@@ -107,6 +107,7 @@ def kos(w, imaj):
         c.komut('cikis', b'GIRIS HAZIR\n')
         parola_yurut(c, 'giris eda', 'edayeniparola', b'GIRIS eda\n')
         c.komut('onplan %1', b'HATA is bulunamadi\n')
+        c.komut('pwd', b'/ev/eda\n')
         c.yaz(b'parola\n')
         assert c.bekle(b'PAROLA\n') == b'parola\nPAROLA\n'
         c.yaz(b'edayeniparola\n')
@@ -130,7 +131,8 @@ def kos(w, imaj):
     satirlar = fat.get('/SISTEM/kullanicilar').splitlines()
     assert len(satirlar) == 3 and satirlar[:2] == ilk.splitlines()
     ad, uid, gid, ev, tuz, ozet = satirlar[2].split(b':')
-    assert (ad, uid, gid, ev) == (b'eda', b'1050', b'42', b'/ev')
+    assert (ad, uid, gid, ev) == (b'eda', b'1050', b'42', b'/ev/eda')
+    assert isinstance(fat.get('/eda'), dict)
     assert len(tuz) == 32 and ozet == sha256(tuz + b'edasondan').hexdigest().encode()
     kayitlar = [s.split() for s in fat.get('/SISTEM/yonetici.log').splitlines()]
     assert len(kayitlar) == 18 and all(int(s[0]) > 0 and s[1:3] == [b'yon', b'1001'] for s in kayitlar)
