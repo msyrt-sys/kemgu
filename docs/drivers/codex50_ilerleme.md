@@ -171,6 +171,10 @@ ve bekleyen işin `UID=1000` çıktısını doğruladı. İlk masaüstü yerine
 yenisini açan mutasyon iki derleyicide de saklanan iş çıktısını kaybetti.
 ABI tablosu iki mimaride doğrulandı.
 
+Masaüstü için yeni süreç yuvası ayrılamadığında yerel giriş paneline
+dönülüyor. İki derleyicide yapay yuva hatası sonrası ilk masaya
+aynı PID ile dönüldü. Normal iki kullanıcı kapısı yeniden geçti.
+
 ## 12. 82574L ve I219-LM envanteri
 
 Yerel Linux modülünde 82574L ve Q170 I219-LM PCI eşleşmeleri doğrulandı.

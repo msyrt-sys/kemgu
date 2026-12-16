@@ -12423,7 +12423,6 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eşleş kd_oturum_ac(d,&değişken p,ad,yerel,masa_degisim,x,xb,indeks,&değişken h,&değişken tr) {
                         hata(e)=>{kabuk_hata(e);}
                         tamam(v)=>{
-                            masa_degisim=yanlış;
                             ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
                             eğer yerel { konsol_tumu_kirli(&değişken ke.k); }
                             ayar_paneli=yanlış;
@@ -12431,7 +12430,15 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                             eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
                                 hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
                             }
-                            ekran_cift_yaz(metin_birlestir("GIRIS ",d.hesap));
+                            eğer masa_degisim ve masa_yuva<0 {
+                                kd_kilitle(d);
+                                ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir);
+                                ayar_paneli=yanlış; ayar_satirlari=[];
+                                ekran_cift_yaz("GIRIS HAZIR");
+                            } değilse {
+                                masa_degisim=yanlış;
+                                ekran_cift_yaz(metin_birlestir("GIRIS ",d.hesap));
+                            }
                         }
                     }
                 } değilse eğer d.uid<0 { kabuk_hata("giris gerekli"); }
