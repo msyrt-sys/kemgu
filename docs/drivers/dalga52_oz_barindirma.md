@@ -37,3 +37,25 @@ Her nesne aynı aşamada iki derleyicide aynı dış sembolleri istedi.
 
 Ham günlükler ve nesneler `build/dalga52/01-*` altında. Bu ölçüm
 nesne üretimini ve sembol bağımlılıklarını doğruladı.
+
+## 3. Konukta ayrıştırma ve tip denetimi
+
+Birleşik sürücüye, ayrıştırma ve tip denetimi işlevlerini çağıran ince bir
+giriş bağlanır. Özgün `main` ve LLVM üretim yolu bağlama sırasında elenir.
+Bu yüzden kayan nokta aritmetiği ve konak çalışma zamanı ELF'e girmez.
+Erişilen aşama `--check`. Türkçe tanımlayıcılı kaynak, kısa ondalık sayı,
+eksik noktalı virgül ve uyuşmayan dönüş tipi iki derleyicide konak
+`build/codegen` çıktısıyla karşılaştırıldı.
+
+| Aşama | Konuk heap üst noktası | Konuk süre | Konak süre |
+| --- | ---: | ---: | ---: |
+| Sözcük çözümleme | 332.240–397.856 B | 1–2 tık | 0,634–1,073 ms |
+| Ayrıştırma | 660.320 B | 1–2 tık | 0,663–1,157 ms |
+| Tip denetimi | 594.704–660.320 B | 1–2 tık | 0,806–1,306 ms |
+
+Aynı kısa fikstürler için iki x86_64 TCG koşusunun aralığıdır. Konuk
+ölçümü kaynak okuma ve çıktı dahil 10 ms çözünürlüklü zamanlayıcıyı,
+bellek için kullanıcı heap'inin ulaştığı en yüksek adresi kullanır.
+Konak süresine süreç başlatma ve çıktı yakalama dahildir. ELF'in
+kullanıcı heap alanı 8 MiB'dır. Tam ham sonuçlar `build/dalga52/03-olcum-*`
+altında yer alır.

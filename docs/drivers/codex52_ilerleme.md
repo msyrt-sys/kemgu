@@ -19,3 +19,12 @@ dosya çıkış 1, geçersiz seçenek çıkış 2 verdi. Sekmeleri boşluğa çe
 sarmal mutasyonu her iki derleyicide ilk karşılaştırmada reddedildi.
 Lint geçti. Eski kapsam denetimine Claude'un sabit görev commit'i eklendi.
 Ham kayıtlar `build/dalga52/02-*` altında.
+
+## 3. x86_64 konukta ayrıştırma ve tip denetimi
+
+Birleşik sürücüden yalnız çözümleme ve denetim girişleri bağlandı.
+İki ELF de konak AST ve tanı dökümlerini eşledi. Geçerli kaynak,
+Türkçe tanımlayıcı, kısa ondalık, sözdizimi hatası ve tip hatası
+sınandı. Uzun ondalık kaynak iki ELF'te de çıkış 1 verdi. Konuk heap
+üst noktası 332.240–660.320 bayt, süre bir veya iki tıktı.
+[Ölçüm tablosu](dalga52_oz_barindirma.md)

@@ -1,0 +1,28 @@
+
+// Bu giriş mevcut birleşik sürücü kaynağının sonuna eklenir. Ana giriş
+// bağlanmadığından LLVM üretimi ve konak ayarları ELF'e girmez.
+işlev kemgu_denetim_main() -> tam32 {
+    değişken yol: metin = arg_al(1);
+    değişken kaynak: metin = dosya_oku(yol);
+    ver kemgu_denetim_calistir(kaynak,yol,arg_al(2));
+}
+
+işlev kemgu_denetim_calistir(kaynak: metin,yol: metin,kip: metin) -> tam32 {
+    değişken p: Ayr = ayr_olustur(kaynak);
+    p.hedef_mim="x86_64";
+    p.hedef_triple="x86_64-unknown-none-elf";
+    lex_et(&değişken p);
+    değişken kok: tam32 = parse_program(&değişken p);
+    eğer kip == "--parse" {
+        duz_yaz(&değişken p,kok,0);
+        ver 0;
+    }
+    değişken np: tam32 = dizi_boyut(p.ph_kod);
+    eğer np > 0 { tani_listesi_yaz(p.ph_kod,p.ph_sat,p.ph_sut); ver 0; }
+    eğer p.hata_say > 0 { yaz_str("P000"); yb(9); yaz_tam(0); yb(9); yaz_tam(0); yb(10); ver 0; }
+    p.giris_dizin=dizin_al(yol);
+    kontrol_program(&değişken p,kok);
+    eğer dizi_boyut(p.th_kod) == 0 { yaz_str("OK"); yb(10); }
+    değilse { tani_listesi_yaz(p.th_kod,p.th_sat,p.th_sut); }
+    ver 0;
+}

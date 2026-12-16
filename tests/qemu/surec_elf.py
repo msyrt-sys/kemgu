@@ -33,7 +33,10 @@ ORTAK = (
     "runtime/kullanici/x86_64/kem_basla.kem",
 )
 KEMGU_LEXER = Path("selfhost/lexer.kem")
+KEMGU_SURUCU = Path("selfhost/codegen.kem")
+KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/kem_kullanici_arac.kem")
+KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, Path("selfhost/konak.kem"))
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
@@ -46,6 +49,8 @@ KULLANICI_SEMBOLLERI = {
     "kdl_metin_kes", "kdl_metin_kes_r",
     "kdl_metin_esit", "kdl_arg_sayi", "kdl_arg_al", "kdl_dosya_oku",
     "kdl_yaz_karakter", "kdl_yaz_tam",
+    "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
+    "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_baslar",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
     # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
     "kdl_metin_birlestir_b", "kdl_tam_metin_b", "kdl_kod_metin_b",
@@ -117,7 +122,7 @@ def denetle(elf):
     print(f"✓ {elf.name}: ET_EXEC x86_64, {len(veri)} bayt, {len(bolgeler)} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
 
 
-def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, arac_kaynak=None):
+def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=False):
     ozet = hashlib.sha256()
     for yol in (birlesik, Path(arac(derleyici)), Path(arac("build/kemgu")), baglayici,   # Windows: .exe (arac/PATHEXT)
                 Path("test/strip_defined_declares.awk"), Path(__file__)):
@@ -126,8 +131,9 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, arac_kaynak=N
     ozet.update(str(eski).encode("ascii"))
     ozet.update(kaynak.stem.encode("utf-8"))
     araclar = ("clang", "ld.lld", "awk")
-    if arac_kaynak:
-        ozet.update(hashlib.sha256(arac_kaynak.read_bytes()).digest())
+    if kemgu_araci:
+        for yol in KEMGU_ARAC_GIRDI:
+            ozet.update(hashlib.sha256(yol.read_bytes()).digest())
         araclar += ("llvm-objcopy",)
     for ad in araclar:
         yol = Path(arac(ad)).resolve(strict=True)
@@ -175,8 +181,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
             ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
-        arac_kaynak = KEMGU_LEXER if Path(kaynak).stem == "kemgu" else None
-        if arac_kaynak:
+        kemgu_araci = Path(kaynak).stem == "kemgu"
+        if kemgu_araci:
             ek += (kemgu_arac_rt,)
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
         linker = Path("linker/user-x86_64.ld")
@@ -191,7 +197,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         if onbellek:
             kok = Path(os.environ.get("KEMGU_ELF_ONBELLEK_KOK", "build/surec_elf_onbellek"))
             kok.mkdir(parents=True, exist_ok=True)
-            anahtar = derleme_anahtari(birlesik, derleyici, linker, Path(kaynak), eski, arac_kaynak)
+            anahtar = derleme_anahtari(birlesik, derleyici, linker, Path(kaynak), eski, kemgu_araci)
             kayit = kok / (anahtar + ".elf")
             with kilit_al(kok / (anahtar + ".lock")):
                 if kayit.exists():
@@ -199,15 +205,39 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
                     print(f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})")
                     denetle(elf)
                 else:
-                    derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, arac_kaynak)
+                    derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci)
                     derleme_kaydet(elf, kayit)
                     print(f"KULLANICI_ELF_ONBELLEK derlendi {anahtar[:12]} ({derleyici})")
         else:
-            derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, arac_kaynak)
+            derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci)
         elf.replace(hedef)
 
 
-def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, arac_kaynak=None):
+def ir_nesne(ir, nesne):
+    subprocess.run([
+        arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
+        "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
+        "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
+    ], check=True)
+
+
+def kemgu_arac_nesneleri(derleyici, w):
+    denetim = w / "kemgu-denetim.kem"
+    denetim.write_bytes(KEMGU_SURUCU.read_bytes() + KEMGU_DENETIM.read_bytes())
+    for ad, kaynak, giris in (("lexer", KEMGU_LEXER, "kemgu_lexer_main"),
+                              ("denetim", denetim, "kemgu_denetim_main")):
+        ir, nesne = w / f"{ad}.ll", w / f"{ad}.o"
+        with ir.open("wb") as cikti:
+            subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", kaynak],
+                           stdout=cikti, check=True)
+        ir_nesne(ir, nesne)
+        if ad == "lexer":
+            subprocess.run([arac("llvm-objcopy"), "--redefine-sym", f"main={giris}", nesne], check=True)
+        subprocess.run([arac("llvm-objcopy"), "--keep-global-symbol", giris, nesne], check=True)
+        yield nesne
+
+
+def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False):
     subprocess.run(["build/kemgu", "--check", "--mimari", "x86_64-none", birlesik], check=True)
     with ham.open("wb") as cikti:
         subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
@@ -219,25 +249,10 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ar
         kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
                                       b'call void asm sideeffect "lfence", "~{memory}"()')
         ir.write_bytes(kod)
-    subprocess.run([
-        arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
-        "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
-        "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
-    ], check=True)
+    ir_nesne(ir, nesne)
     nesneler = [nesne]
-    if arac_kaynak:
-        arac_ir, arac_nesne = (ir.parent / f"kemgu-arac.{uzanti}" for uzanti in ("ll", "o"))
-        with arac_ir.open("wb") as cikti:
-            subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", arac_kaynak],
-                           stdout=cikti, check=True)
-        subprocess.run([
-            arac("clang"), "-target", "x86_64-unknown-none", "-mgeneral-regs-only", "-O2",
-            "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
-            "-c", "-x", "ir", arac_ir, "-o", arac_nesne,
-        ], check=True)
-        subprocess.run([arac("llvm-objcopy"), "--redefine-sym", "main=kemgu_lexer_main", arac_nesne],
-                       check=True)
-        nesneler.append(arac_nesne)
+    if kemgu_araci:
+        nesneler.extend(kemgu_arac_nesneleri(derleyici, ir.parent))
     subprocess.run([
         arac("ld.lld"), "-m", "elf_x86_64", "--gc-sections", "-T", linker,
         "-z", "max-page-size=4096", "-o", elf, *nesneler,

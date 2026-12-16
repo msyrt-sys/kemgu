@@ -1,5 +1,5 @@
-// Lexer ayrı derlenir. Bağlayıcı onun main simgesini kemgu_lexer_main yapar.
-çıplak işlev kemgu_lexer_cagir() -> tam32 {
+// Ayrı nesnelerdeki lexer ve denetim girişleri kullanıcı ABI'siyle çağrılır.
+çıplak işlev kemgu_arac_cagir(rho: *tam8, token: tam64) -> tam32 {
     değişken sonuc: tam32 = 0;
     güvensiz {
         satıriçi_asm {
@@ -8,9 +8,15 @@
 andq $$-16, %rsp
 subq $$16, %rsp
 movq %r11, (%rsp)
+testq %rsi, %rsi
+jz 1f
 call kemgu_lexer_main
+jmp 2f
+1: call kemgu_denetim_main
+2:
 movq (%rsp), %rsp"#
             çıktı("={eax}", &sonuc)
+            girdi("{rdi}", rho) girdi("{rsi}", token)
             bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
             bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
             bozulan("~{memory}") bozulan("~{cc}")
@@ -20,20 +26,27 @@ movq (%rsp), %rsp"#
 }
 
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
-    eğer argc != 3 veya sis_argv(argv,1) != "--token" {
-        kem_arac_yaz_hata("Kullanim: kemgu --token <kaynak.kem>");
+    değişken kip: metin = "";
+    eğer argc == 3 { kip=sis_argv(argv,1); }
+    eğer argc != 3 veya (kip != "--token" ve kip != "--parse" ve kip != "--check") {
+        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check] <kaynak.kem>");
         ver 2;
     }
     güvensiz {
         kem_arac_yol=sis_metin_adres(sis_argv(argv,2));
+        kem_arac_kip=sis_metin_adres(kip);
         kem_arac_cikti=malloc(KEM_ARAC_CIKTI_KAP) olarak tam64;
         eğer kem_arac_cikti == 0 { kem_arac_yaz_hata("kemgu: bellek yetersiz"); ver 1; }
-        değişken sonuc: tam32 = kemgu_lexer_cagir();
+        kem_arac_ilk_tik=sis_tik();
+        değişken token: tam64 = 0;
+        eğer kip == "--token" { token=1; }
+        değişken sonuc: tam32 = kemgu_arac_cagir(kdl_global_bolge_al(),token);
         eğer kem_arac_okuma_hatasi {
             kem_arac_yaz_hata("kemgu: kaynak okunamadi (sinir 1 MiB)");
             ver 1;
         }
         kem_arac_bosalt();
+        kem_arac_olcum();
         ver sonuc olarak tam64;
     }
 }
