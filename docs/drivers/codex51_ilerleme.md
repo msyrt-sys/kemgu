@@ -106,3 +106,18 @@ mutasyon AP hızını 98 Hz üstüne çıkardı ve iki derleyicide reddedildi.
 Dört vCPU'da RTC, HPET/PIT zaman ve uyku kapıları, HDA için örnek örnek PCM
 karşılaştırması ve PS/2 ile iki HTTP kapanışı geçti. Mevcut SMP tik ve
 paralel asal kapıları ile lint geçti. Ham kayıtlar `build/dalga51/06-*.log`.
+
+## 7. ACPI işlemci güç durumları
+
+Donanım raporu doğrulanmış DSDT ve SSDT tablolarından sabit AML
+`_CST` ve `_PSS` paketlerini okuyor. Yöntem çalıştırmıyor ve P-state
+değerlerini yazmıyor. AP yalnız firmware aynı kip için FFH C1 tanımı
+verdiğinde ve işlemci CPUID ile gerekli MWAIT C1 yeteneğini bildirdiğinde
+MONITOR/MWAIT kullanıyor. Diğer AP'ler HLT ile bekliyor.
+
+`dalga51-acpi` iki derleyicide boş tablo durumunu, geçersiz öğe sayısını
+ve iki durumlu 800–2500 MHz tablosunu doğruladı. `max,monitor=on` ile
+TCG gerekli C1 alt durumu bildirmedi. HLT QMP'de görüldü ve MWAIT sayacı
+sıfır kaldı. İki derleyicinin MWAIT komut sırası üretilen ELF'te
+doğrulandı. Alt frekansı üst frekansla değiştiren mutasyon reddedildi.
+Lint geçti. Ham kayıtlar `build/dalga51/07-*.log`.

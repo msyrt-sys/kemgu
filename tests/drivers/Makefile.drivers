@@ -2649,3 +2649,11 @@ dalga51-tik:
 
 _dalga51-tik: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh tik
+
+.PHONY: dalga51-acpi _dalga51-acpi
+test-drivers: dalga51-acpi
+dalga51-acpi:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-acpi: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh acpi

@@ -1,5 +1,6 @@
 kullan drivers::acpi::hpet::{ hpet_adres, hpet_donem };
 kullan drivers::acpi::pil::{ acpi_pil_coz };
+kullan drivers::acpi::islemci_guc::{ acpi_islemci_guc };
 // Firmware ACPI belleği salt okunur; bütün ayrıştırma mevcut saf ACPI modülündedir.
 kullan drivers::acpi::tablo::{ Rsdp, SdtBaslik, rsdp_coz, sdt_coz, sdt_girdileri };
 kullan drivers::acpi::kok::{ acpi_kok_coz };
@@ -75,6 +76,7 @@ işlev uefi_tablo_raporu(b: UefiBilgi,satirlar: Dizi<metin>,seri: mantıksal,ayr
     için adr: adresler {
      eşleş uefi_sdt(b,adr) { hata(e) => { ver hata(e); } tamam(t) => {
       eşleş sdt_coz(t) { hata(e) => { ver hata("ACPI SDT gecersiz"); } tamam(h) => {
+       eğer seri ve imza_esit(t,0,"SSDT") { uefi_islemci_guc_kaydet(t); }
        değişken m: metin = metin_birlestir(metin_birlestir("ACPI_TABLO ",h.imza)," ");
        m=metin_birlestir(m,tam_metin(adr)); m=metin_birlestir(m," "); m=metin_birlestir(m,tam_metin(h.uzunluk));
        eğer seri { bm_yaz(m); }
@@ -94,6 +96,22 @@ işlev uefi_tablo_raporu(b: UefiBilgi,satirlar: Dizi<metin>,seri: mantıksal,ayr
 küresel değişken acpi_pil_var: mantıksal=yanlış;
 küresel değişken acpi_pil_yuzde: tam32=0;
 küresel değişken acpi_pil_durum: tam32=0;
+küresel değişken acpi_cst:tam32=0;
+küresel değişken acpi_pss:tam32=0;
+küresel değişken acpi_pss_alt:tam64=0;
+küresel değişken acpi_pss_ust:tam64=0;
+küresel değişken acpi_mwait_c1:mantıksal=yanlış;
+
+işlev uefi_islemci_guc_kaydet(t:Dizi<dtam8>) {
+    değişken g=acpi_islemci_guc(t);
+    güvensiz {
+        eğer acpi_cst<=0 ve g.cst!=0 { acpi_cst=g.cst; }
+        eğer g.cst>0 ve g.mwait_c1 { acpi_mwait_c1=doğru; }
+        eğer acpi_pss<=0 ve g.pss!=0 {
+            acpi_pss=g.pss; acpi_pss_alt=g.mhz_alt; acpi_pss_ust=g.mhz_ust;
+        }
+    }
+}
 
 işlev uefi_pil_kaydet(t: Dizi<dtam8>) -> mantıksal {
     eşleş acpi_pil_coz(t) {

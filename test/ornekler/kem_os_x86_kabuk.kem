@@ -6287,6 +6287,18 @@ işlev kd_donanim_tam(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: 
             eğer acpi_pil_var {
                 dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("PIL yuzde durum",acpi_pil_yuzde olarak tam64),acpi_pil_durum olarak tam64));
             }
+            eğer acpi_cst>0 { dizi_ekle(satirlar,kd_tamsayi("ACPI _CST durum",acpi_cst olarak tam64)); }
+            değilse eğer acpi_cst<0 { dizi_ekle(satirlar,"ACPI _CST gecersiz"); }
+            değilse { dizi_ekle(satirlar,"ACPI _CST yok"); }
+            eğer acpi_pss>0 {
+                dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(kd_tamsayi("ACPI _PSS durum MHz",acpi_pss olarak tam64),acpi_pss_alt),acpi_pss_ust));
+            } değilse eğer acpi_pss<0 { dizi_ekle(satirlar,"ACPI _PSS gecersiz"); }
+            değilse { dizi_ekle(satirlar,"ACPI _PSS yok"); }
+            eğer smp_mwait_donanim() {
+                eğer acpi_mwait_c1 ve smp_cevrimici>1 {
+                    dizi_ekle(satirlar,kd_tamsayi("AP MWAIT C1 bekleme",smp_mwait_adet));
+                } değilse { dizi_ekle(satirlar,"AP MWAIT var HLT"); }
+            } değilse { dizi_ekle(satirlar,"AP MWAIT yok HLT"); }
         }
         değişken kaynak: tam32=rastgele_x86_kaynak();
         dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi("RASTGELE CPUID rdrand rdseed",(kaynak&RASTGELE_RDRAND) olarak tam64),

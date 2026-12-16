@@ -434,6 +434,55 @@ movq (%rsp), %rsp"# girdi("r",no) bozulan("~{rax}") bozulan("~{rcx}") bozulan("~
 // Yalnız ilgili AP kendi kaydını yazar. Tablolar kurulduktan sonra IRQ açılır.
 küresel değişken smp_zaman_kanca:tam64=0;
 küresel değişken smp_is_nesli:tam64=0;
+küresel değişken smp_mwait_adet:tam64=0;
+
+çıplak işlev smp_mwait_donanim() -> mantıksal {
+    değişken a:tam32=0; değişken c:tam32=0; değişken d:tam32=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"xorl %eax,%eax
+xorl %ecx,%ecx
+cpuid
+cmpl $$5,%eax
+jb 1f
+movl $$1,%eax
+xorl %ecx,%ecx
+cpuid
+testl $$8,%ecx
+jz 1f
+movl $$5,%eax
+xorl %ecx,%ecx
+cpuid
+jmp 2f
+1: xorl %eax,%eax
+xorl %ecx,%ecx
+xorl %edx,%edx
+2:"# çıktı("={ax}",&a) çıktı("={cx}",&c) çıktı("={dx}",&d)
+        bozulan("~{rbx}") bozulan("~{cc}") } }
+    ver (a&65535)>0 ve (c&1)!=0 ve (d&240)!=0;
+}
+
+çıplak işlev smp_ap_mwait(nesil:tam64) {
+    güvensiz {
+        değişken p:*tam64=(&smp_is_nesli) olarak *tam64;
+        değişken adet:*tam64=(&smp_mwait_adet) olarak *tam64;
+        // Sayaç ile nesil aynı önbellek satırında olabilir. Sayacı MONITOR'dan önce yaz.
+        satıriçi_asm { mimari:x86_64 şablon:r#"lock incq ($2)
+movq $0,%rax
+xorl %ecx,%ecx
+xorl %edx,%edx
+monitor
+cmpq $1,(%rax)
+jne 1f
+movq $$1,%gs:200
+xorl %eax,%eax
+sti
+mwait
+movq $$0,%gs:200
+jmp 2f
+1: sti
+2:"# girdi("r",p olarak tam64) girdi("r",nesil) girdi("r",adet olarak tam64)
+            bozulan("~{rax}") bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{cc}") bozulan("~{memory}") }
+    }
+}
 
 çıplak işlev smp_is_nesli_oku() -> tam64 {
     güvensiz {
@@ -444,18 +493,19 @@ küresel değişken smp_is_nesli:tam64=0;
 
 // Çalışabilir işin yayımı iş kuyruğu kilidi altındadır. Uyandırma IPI'si
 // bekleme sınırından önce ulaşmışsa bile AP, değişen nesli görüp işi sınar.
-çıplak işlev smp_ap_bekle(nesil:tam64) {
+çıplak işlev smp_ap_bekle(nesil:tam64,mwait:mantıksal) {
     kg_irq_kapat();
     eğer nesil!=smp_is_nesli_oku() { kz_irq_ac(); ver; }
     eğer smp_zaman_kanca!=0 ve smp_lapic_periyodu<=1073741823 {
         değişken lvt:tam64=kem_mmio_oku32(kap_lapic+800);
         eğer (lvt&131072)!=0 veya kem_mmio_oku32(kap_lapic+912)==0 {
-            // Kutu veya zamanlayıcı IPI'si kaybolursa 40 ms içinde yeniden bak.
+            // İş bildirimi gecikirse 40 ms içinde yeniden bak.
             // BSP'nin 10 ms zaman tabanı ve tüm aygıt süreleri kendi yolunda kalır.
             kem_mmio_yaz32(kap_lapic+800,49);
             kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu*4);
         }
     }
+    eğer mwait ve smp_zaman_kanca!=0 { smp_ap_mwait(nesil); ver; }
     güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq $$1,%gs:200
 sti
 hlt
@@ -502,9 +552,10 @@ movq (%rsp),%rsp
         kz_irq_ac();
         smp_acilis_dene(no);
     }
+    değişken mwait:mantıksal=acpi_mwait_c1 ve smp_mwait_donanim();
     iken doğru {
         değişken nesil:tam64=smp_is_nesli_oku();
-        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(nesil); }
+        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(nesil,mwait); }
     }
 }
 
