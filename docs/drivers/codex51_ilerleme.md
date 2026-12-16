@@ -258,3 +258,13 @@ başlangıçta ve sonda sıfır geçici dizin vardı. APIC ve çok süreçli ço
 kapılarının bileşik süre bütçesi uyarıları sürdü. Ham kayıtlar
 `build/dalga51/tam-15/`, `build/dalga51/tam-15-tekrar/` ve
 `build/dalga51/15-belge15-duzeltme.log`.
+
+## 16. M900 ilk açılış kontrol listesi
+
+Liste, doğrulanan USB'nin ESP hazırlığını, ilk A açılışını, imzalı
+paketin yerel ağdan aktarılmasını ve deneme onayını sıraya koydu.
+İki yarım açılıştan sonra otomatik dönüş ve elle A/B seçiminden sonra
+otomatik kipe geçiş açıklandı. İki belge bağlantısı ve açılış işaretleri
+doğrulandı. Bozuk bağlantı mutasyonu reddedildi. `dalga51-yuva` iki
+derleyicide bozuk yuvadan dönüşü ve iyi sürümün kalıcılaşmasını yeniden
+doğruladı. Lint geçti. Ham kayıtlar `build/dalga51/16-*.log`.

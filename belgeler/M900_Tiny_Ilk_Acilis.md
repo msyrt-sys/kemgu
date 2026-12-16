@@ -24,6 +24,16 @@ dd if=build/m900-tiny.img of=/dev/sdX bs=4M conv=fsync status=progress
 3. **F12** menüsünden USB belleğin UEFI girdisini seçin. İç SSD'yi önyükleme sırasında seçmeyin.
 4. KEMGU açılış ekranından sonra masaüstünü veya `>` kabuk istemini bekleyin. Kabukta `donanim rapor`, SMBIOS bilgileri ve PCI sürücülerinin bağlanma durumlarıyla birlikte `MAKINE Lenovo ThinkCentre M900 Tiny (10FL)` satırını gösterir.
 
+## İlk ağ güncellemesi ve geri dönüş
+
+1. İki yuvalı kurulumu [ESP hazırlama kılavuzuna](../docs/drivers/dalga51_yuvalar.md#m900-için-ilk-esp-hazırlığı) göre geliştirme bilgisayarında hazırlayın. Yalnız doğruladığınız KEMGU USB belleğinin EFI sistem bölümüne aktarın. Mevcut ESP'nin yedeğini alın ve kullanıcı verilerini taşıyan bölümleri koruyun.
+2. F12 ile aynı USB'den açın. İlk açılışta `KEMGU EFI ESP A IMI` satırını ve masaüstünün açıldığını doğrulayın. Geri dönüş denetiminde karşılaştırmak için seri konsoldaki yuva kaydını saklayın.
+3. [İmzalı paketi hazırlayıp yerel ağda sunun](../docs/drivers/dalga51_yuvalar.md#paketi-yerel-ağda-sunma). Yönetici oturumunda **Ayarlar → Ağ → Güncelle** alanına paket adresini girin. Kabukta aynı adresi `guncelle <url>` ile kullanabilirsiniz. `GUNCELLE ESP HAZIR` iletisini bekleyip yeniden başlatın.
+4. Açılışta deneme yuvası seçilir. Masaüstüne ulaştıktan sonra `GUNCELLE ESP SAGLIKLI` iletisi yeni yuvanın onaylandığını gösterir. İki deneme de yarım kalırsa, bir sonraki açılışta UEFI önceki iyi yuvaya döner. Seri konsolda seçilen yuvayı ilk kaydınızla karşılaştırın.
+5. Elle dönmek gerekirse KEMGU USB'sinin ESP'sindeki `EFI/KEMGU/AYAR.TXT` dosyasında bilinen iyi yuvayı `cekirdek_yuvasi=A` veya `cekirdek_yuvasi=B` ile seçin. Sonraki ağ güncellemesinden önce değeri `cekirdek_yuvasi=otomatik` yapın ve sistemi bu ayarla açın.
+
+Yuva seçimi, iki başarısız açılıştan sonraki geri dönüş ve sağlıklı deneme onayı QEMU'daki disk imajlarıyla doğrulandı.
+
 ## Tanıyı başka bilgisayarda okuma
 
 Bilgisayarı kapatın ve USB belleği öteki bilgisayara takın. `lsblk -o PATH,TYPE,PARTTYPE,LABEL,MOUNTPOINTS` ile ESP'yi ve `KEMGU_TANI` bölümünü bulun. ESP altındaki `EFI/KEMGU` dizini kalıcı açılış ve panik dosyalarının hedefidir. Kabuk `donanim rapor` ile donanım raporunu gösterir. `donanim kaydet` ile raporu USB'deki yazılabilir veri bölümüne alabilirsiniz.
