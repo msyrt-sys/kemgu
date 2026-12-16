@@ -133,10 +133,12 @@ def kos(w):
             komut(c,'echo yerelveri | nc -z 6000 127.0.0.1 9123')
             # Ön plan istemcisinin dönüşü ve arka plan dinleyicisinin stdout'u ayrı olaylardır.
             wait_for(p, lambda: b'yerelveri\n' in seri.read_bytes()[ilk:], seconds=5)
-            # Komut istemi istemci bittiğinde gelir. Arka plandaki dinleyici
-            # son FIN'i bir sonraki zamanlayıcı diliminde tüketebilir.
-            wait_for(p,lambda:c.bos_cerceve()==once[1],seconds=5)
-            sonuc = seri.read_bytes()[ilk:]
+            # Çerçeveler geri verilse de arka işin seri bildirimi yazılıyor olabilir.
+            def dinleyici_bitti():
+                cikti = seri.read_bytes()[ilk:]
+                if re.search(rb'^\[\d+\] nc\.elf bitti cikis=0\n', cikti, re.M) and c.bos_cerceve()==once[1]:
+                    return cikti
+            sonuc = wait_for(p, dinleyici_bitti, seconds=5)
             assert sonuc.count(b'yerelveri\n') == 1 and b'nc:' not in sonuc, sonuc
             son = c.heap(),c.bos_cerceve()
             assert once[1]==son[1], (once,son)

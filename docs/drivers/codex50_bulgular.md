@@ -27,3 +27,16 @@ Açık bağlantıda geçerli RST hâlâ `-104` veriyor. İki denetimin
 ayrı ayrı kaldırılması, her iki derleyicide sırasıyla test çıkış
 `15` ve `16` üretti. Paket kayıtlarının kopyası
 `build/dalga50/pcap/` altında.
+
+## C50-002 — Ağ aracı kâhini arka işin yarım satırını okuyordu
+
+TCP düzeltmesinden sonraki ilk yüklü taramada bir koşu kapanış
+karşılaştırmasına kadar ulaştı. `nc` arka işi çerçeveleri iade etmişti.
+Kâhin seri çıktıyı kopyaladığında `[1] nc.elf bitti cikis=0` satırının
+son satır başı henüz yayımlanmamıştı. QEMU temiz kapandı ve eksik bayt
+kapanış kaydında göründü. `build/dalga50/01-kapanis-yarisi.log` iki
+çıktıyı da içeriyor.
+
+Aynı beş saniyelik bekleme, çerçeve iadesiyle birlikte arka işin tam
+başarı satırını bekliyor. Yakalanan yarım satır ve çıkış kodu 1 olan
+şekil reddedildi. Gerçek tam satır kabul edildi.

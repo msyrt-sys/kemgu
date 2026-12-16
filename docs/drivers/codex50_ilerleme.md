@@ -18,3 +18,7 @@ Geri alımın ardından TCP testi, yerel `calistir_bm_x86_ag_arac` ve
 düzeltme turunda TCP sıfırlaması görülmedi. 49 tur kapının tamamını
 geçti. Bir tur, arka plan işinin yarım seri satırını kapanış öncesi
 başvuru çıktısına aldığı için kâhinde kırmızı verdi.
+
+C50-002'de kaydedilen kapanış yarışı ayrı commit'te düzeltildi. Kâhin
+çerçeve iadesiyle birlikte `nc` arka işinin tam çıkış satırını
+bekliyor. Birleşik düzeltmelerle bağımsız 50 turluk kabul başladı.
