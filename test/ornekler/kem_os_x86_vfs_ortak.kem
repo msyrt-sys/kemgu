@@ -746,10 +746,13 @@ işlev ksv_bekle(pid: tam64,out: tam64) -> tam64 {
         ver 0;
     }
 }
-işlev ksv_surec_listesi(out: tam64,n: tam64,ayrinti: tam64) -> tam64 {
-    eğer n < 0 veya n > 8 veya ayrinti<0 veya ayrinti>1 { ver -22; }
-    // Ayrıntılı kip, eski 96 baytlık kayda blok ve işlemci süresi ekler.
-    değişken kayit_boyu: tam64=96+ayrinti*16;
+işlev ksv_surec_listesi(out: tam64,kapasite: tam64) -> tam64 {
+    değişken n: tam64=kapasite&255;
+    eğer kapasite<0 veya kapasite>264 veya n>8 { ver -22; }
+    // Kapasitenin 8. biti, 96 baytlık kayda iki u64 ekleyen ayrıntılı kipi seçer.
+    değişken ayrinti: mantıksal=(kapasite&256)!=0;
+    değişken kayit_boyu: tam64=96;
+    eğer ayrinti { kayit_boyu=112; }
     eğer değil kxs_aralik(out,n*kayit_boyu,doğru) { ver -14; }
     değişken adet: tam64 = 0;
     değişken y: tam64 = 0;
@@ -768,7 +771,7 @@ işlev ksv_surec_listesi(out: tam64,n: tam64,ayrinti: tam64) -> tam64 {
                 kxm_y64(out+16,kxm_o64(kxs_baglam(y)+KXS_DILIM_OFS));
                 değişken i: tam32 = 0;
                 iken i < metin_uzunluk(ad) { kxr_y8(out+24+(i olarak tam64),metin_bayt(ad,i) olarak dtam8); i=i+1; }
-                eğer ayrinti==1 {
+                eğer ayrinti {
                     kxm_y64(out+96,kxs_bellek_bayti(y)/4096);
                     kxm_y64(out+104,ks_mikrosaniye(kxm_o64(kxs_baglam(y)+KXS_CPU_OFS)));
                 }
@@ -1772,7 +1775,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_BASLAT { ver ksv_baslat(b,a,c,yanlış,0); }
     eğer num == KX_SIS_ONPLAN_BASLAT { ver ksv_baslat(b,a,c,doğru,0); }
     eğer num == KX_SIS_BEKLE { ver ksv_bekle(a,c); }
-    eğer num == KX_SIS_SUREC_LISTESI { ver ksv_surec_listesi(a,c,d); }
+    eğer num == KX_SIS_SUREC_LISTESI { ver ksv_surec_listesi(a,c); }
     eğer num == KX_SIS_EKRAN_BILGI { ver ksv_ekran_isle(num,a,0,0); }
     eğer num == KX_SIS_EKRAN_YAZ { ver ksv_ekran_isle(num,a,c,d); }
     eğer num == KX_SIS_EKRAN_TEMIZLE { ver ksv_ekran_isle(num,a,0,0); }
