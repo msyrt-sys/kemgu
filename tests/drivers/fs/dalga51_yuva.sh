@@ -17,6 +17,7 @@ tur() (
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
     case "$kip" in
         yuva) python3 -B tests/qemu/dalga51_yuva.py "$w" ;;
+        sure) python3 -B tests/qemu/dalga51_yuva.py "$w" --sure 3 ;;
         guncel) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" ;;
         grafik) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" --grafik ;;
         acpi) python3 -B tests/qemu/dalga51_acpi.py "$w" ;;

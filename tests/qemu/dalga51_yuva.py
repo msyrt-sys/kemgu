@@ -1,9 +1,12 @@
 """OVMF ile iki deneme say ve sonucu konuğun dışında FAT üzerinden doğrula."""
 
+import argparse
+import json
 import struct
-import sys
 import zlib
 from pathlib import Path
+from statistics import median
+from time import monotonic
 
 from acilis_kaydi import icerik
 from dalga12_fat import Fat
@@ -63,7 +66,36 @@ def dene(kok, saglam):
     print(f"DALGA51 YUVA {'kalici' if saglam else 'iki deneme ve geri donus'} OK", flush=True)
 
 
+def sure_olc(kok, adet):
+    cekirdek = (kok / "k.elf").read_bytes()
+    yuvalar = ((cekirdek, kayit(1, len(cekirdek), 0, 2)),
+               (cekirdek, kayit(2, len(cekirdek), 0, 2)))
+    sureler = {"tek": [], "ab": []}
+    for i in range(adet):
+        for kip in ("tek", "ab"):
+            ayar = b"cekirdek_yuvasi=otomatik\n" if kip == "ab" else None
+            w, esp, nvme, sata = imaj_hazirla(kok, f"{kip}{i}", tani=True, esp_yuvalar=yuvalar, tani_ayar=ayar)
+            ilk = []
+            with boot(w, esp, nvme, sata, ag_aygitlari=("-nic", "none"),
+                      baslatma=lambda: ilk.append(monotonic())) as (q, p, seri):
+                wait_for(p, lambda: seri.exists() and b"KABUK_HAZIR\n" in seri.read_bytes(), seconds=45)
+                ms = (monotonic() - ilk[0]) * 1000
+                secilen = b"KEMGU EFI ESP B IMI" in seri.read_bytes()
+                assert secilen == (kip == "ab"), (kip, "ESP seçimi", secilen)
+                sureler[kip].append(round(ms, 2))
+    print(json.dumps({"ornekler_ms": sureler, "medyan_ms": {k: median(s) for k, s in sureler.items()}}), flush=True)
+
+
 if __name__ == "__main__":
-    kok = Path(sys.argv[1]).resolve()
-    dene(kok, saglam=False)
-    dene(kok, saglam=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dizin", type=Path)
+    parser.add_argument("--sure", type=int, metavar="ACILIS_ADEDI")
+    args = parser.parse_args()
+    kok = args.dizin.resolve()
+    if args.sure is None:
+        dene(kok, saglam=False)
+        dene(kok, saglam=True)
+    elif args.sure > 0:
+        sure_olc(kok, args.sure)
+    else:
+        parser.error("Açılış adedi pozitif olmalı")

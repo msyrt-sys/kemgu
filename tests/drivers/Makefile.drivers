@@ -2681,3 +2681,10 @@ dalga51-arm:
 
 _dalga51-arm: calistir_kem_os_arm $(BUILD)/codegen
 	@KEMGU_ARM_HIZ=tcg PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/fs:tools python3 -B tests/qemu/dalga51_arm.py build/dalga51
+
+.PHONY: dalga51-sure _dalga51-sure
+dalga51-sure:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-sure: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh sure

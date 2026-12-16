@@ -219,3 +219,12 @@ yuvalarının hazırlığı ve 256 MiB QEMU koşulu belirtildi. İki konak
 aracının yardımı, üretilen kılavuz dizini ve lint geçti. Geçici bir
 kopyada kırılan yuva kılavuzu bağlantısı reddedildi. Ham kayıtlar
 `build/dalga51/13-*.log`.
+
+## 14. Performans tablosu
+
+`dalga51-sure` ile her derleyicide üçer tek çekirdek dosyası ve üçer
+ESP B yuvası açılışı ölçüldü. Kâhin, `KABUK_HAZIR` işaretinin yanında
+firmware'in B seçimini de doğruladı. ESP ayarını kaldırıp koşuyu B
+olarak etiketleyen mutasyon iki derleyicide reddedildi. Açılış, boşta
+CPU ve paralel iş değerleri [performans tablosunda](dalga51_performans.md).
+Ham kayıtlar `build/dalga51/14-*.log`.
