@@ -35,7 +35,7 @@ ORTAK = (
 KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
-KEMGU_ARAC_RT = Path("runtime/kem_kullanici_arac.kem")
+KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
 KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, Path("selfhost/konak.kem"))
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.

@@ -64,3 +64,7 @@ kapıları ayrı olarak çalıştırıldı.
 İlk koşuda `calistir_kapi_yuzey`, kullanıcı ELF hattına eklenen
 self-host kaynak bağımlılıklarının yüzey haritasına yansımadığını
 bildirdi. Harita kendi üreteciyle yenilendi ve ilgili kapı geçti.
+
+Aynı koşumun `calistir_baremetal_diff` kapısı, çekirdek çalışma
+zamanı dizininde duran kullanıcı ELF yardımcılarını sınıflandıramadı.
+Dosya, mevcut x86_64 kullanıcı çalışma zamanı dizinine taşındı.
