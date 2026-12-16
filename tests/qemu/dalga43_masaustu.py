@@ -2129,6 +2129,72 @@ def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
     print("DALGA47 DOSYALAR ESP kopyası ve konak içerik denetimi", flush=True)
 
 
+def arsiv_kos(w, nvme, sata, veri, elf, ornek):
+    from io import BytesIO
+    from tarfile import TarFile, TarInfo
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    cikti_zip = bytes(range(256)) * 13
+    cikti_tar = b'tar\x00verisi\xff' * 233
+    zip_akis = BytesIO()
+    with ZipFile(zip_akis, 'w', compression=ZIP_DEFLATED) as z:
+        z.writestr('ilk.bin', b'Ilk dosya')
+        z.writestr('ic/ikinci.bin', cikti_zip)
+    tar_akis = BytesIO()
+    with TarFile.open(fileobj=tar_akis, mode='w') as tar:
+        girdi = TarInfo('ust/tar-veri.bin')
+        girdi.size = len(cikti_tar)
+        tar.addfile(girdi, BytesIO(cikti_tar))
+    zip_baytlari = zip_akis.getvalue()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'arsiv': {'deneme.zip': zip_baytlari, 'deneme.tar': tar_akis.getvalue(),
+                                  'bozuk.zip': zip_baytlari[:-8]}})
+
+    def ac(c, ad):
+        y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+
+    sec = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **sec) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        y, _ = uygulama_hucre(c, 168, 116, 'ARSIV/', on=0x55ffff, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        ac(c, 'deneme.zip')
+        uygulama_hucre(c, 104, 124, 'ilk.bin', arka=0x285482)
+        uygulama_hucre(c, 104, 140, 'ic/ikinci.bin', arka=0x17283b)
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        _, ekran = uygulama_hucre(c, 104, 156, 'Dosya çıkarıldı', arka=0x223249, satirlar=22)
+        ornek.write_bytes(ekran.read_bytes())
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 156, 'Hedef zaten var', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        ac(c, 'deneme.tar')
+        uygulama_hucre(c, 104, 124, 'ust/tar-veri.bin', arka=0x285482)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 156, 'Dosya çıkarıldı', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        ac(c, 'bozuk.zip')
+        uygulama_hucre(c, 104, 124, 'Bozuk veya desteklenmeyen ZIP', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/ARSIV/ikinci.bin') == cikti_zip
+    assert fat.get('/ARSIV/tar-veri.bin') == cikti_tar
+    assert not any(ad.casefold() == 'ilk.bin' for ad in fat.get('/ARSIV'))
+    print('DALGA49 ARŞİV OK ZIP ve TAR üyesi, bozuk ZIP, üzerine yazma koruması', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2144,6 +2210,7 @@ def main():
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
+        'arsiv-d49': arsiv_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,

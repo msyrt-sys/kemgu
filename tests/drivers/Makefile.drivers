@@ -2506,3 +2506,10 @@ _dalga48-bildirim-paneli: $(X86_KAHIN_ON)
 .PHONY: yuk-taramasi
 yuk-taramasi:
 	@python3 -B tests/qemu/dalga48_yuk.py tara $(YUK_TARAMA_SECENEKLERI)
+
+.PHONY: dalga49-arsiv _dalga49-arsiv
+dalga49-arsiv:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga49-arsiv
+
+_dalga49-arsiv: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh arsiv-d49

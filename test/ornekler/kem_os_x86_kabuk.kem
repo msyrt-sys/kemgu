@@ -80,7 +80,7 @@ kullan drivers::fs::ext2_degisim::{ ext2_buyut };
 kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, ext3_imza_bayti };
 kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::gzip::{ deflate_coz, gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz } olarak deflate;
-kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz };
+kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz, zip_ac };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
@@ -9889,7 +9889,7 @@ işlev kd_yedek_adim(d: &değişken KabukDisk,g: ZipGirdi,zip: Dizi<dtam8>,plan:
         }
         eğer değil ust_planli { ver hata("yedek: ust dizin arsivde once gelmeli"); }
         değişken y: KabukYol=KabukYol {indeks:d.veri,yol:ad};
-        eşleş kd_zip_ac(zip,g) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş zip_ac(zip,g) { hata(e)=>{ver hata(e);} tamam(b)=>{
             değişken varmi: mantıksal=yanlış;
             eşleş kd_yol_bilgisi(d,y) {
                 hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }}

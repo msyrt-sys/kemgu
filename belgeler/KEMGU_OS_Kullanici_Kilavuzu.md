@@ -1882,6 +1882,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
+| Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
@@ -2251,6 +2252,9 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
   grafikte kalır.
 - Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
   içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
+- Arşiv yöneticisi ZIP ve sıkıştırılmamış USTAR üyelerini listeler.
+  Seçili dosya arşivin yanında kendi adıyla çıkarılır. Hedefte aynı
+  adlı bir dosya varsa çıkarma durur.
 
 #### Ekran görüntüsü
 

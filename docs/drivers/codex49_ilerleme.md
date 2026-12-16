@@ -119,3 +119,20 @@ kâhininde kırmızı verdi. Bu bölüm mevcut uygulamanın davranışını
 `build/dalga49/cop-mutasyon.log` altında.
 
 [Çöp kutusu](dalga49_ekranlar/08_cop.png)
+
+## 9. ZIP ve TAR arşiv penceresi
+
+Dosyalar, ZIP ve sıkıştırılmamış USTAR arşivlerini arşiv yöneticisinde
+açar. Oklarla seçilen üye arşivin bulunduğu dizine çıkarılır.
+Arşiv adları doğrulanır ve mevcut hedefler korunur. ZIP çözme ve CRC
+denetimi kabuk ile arşiv yöneticisinin ortak sürücüsündedir.
+
+`dalga49-arsiv` iki derleyicide Python `zipfile` ve `tarfile`
+ile hazırlanmış imajları açtı. ZIP'te seçilmeyen üye çıkarılmadı.
+Çıkarılan ZIP ve TAR üyeleri konakta bayt bayt eşleşti. Bozuk ZIP ve
+mevcut hedef için hata pikselleri doğrulandı. Eski masaüstüyle mutasyon
+arşiv başlığı kâhininde kırmızı verdi. Mevcut kabuk arşiv ve ZIP
+kapıları da iki derleyicide yeşil. Kayıtlar `build/dalga49/arsiv-*`
+altında.
+
+[Arşiv yöneticisi](dalga49_ekranlar/09_arsiv.png)
