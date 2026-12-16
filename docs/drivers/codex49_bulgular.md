@@ -18,7 +18,7 @@ sırasında 12.954 işlem tamamlanmıştı ve kayıp yazım sıfırdı. Bu 12
 saniyede vCPU başına 20,7–33,4 ms işlemci zamanı ve yaklaşık 12 saniye
 koşulabilir bekleme kaydedildi. Konuğun sonraki bilet sahibi konakta
 geç çalıştırıldığında FIFO devri yavaşlıyor. İnceleme günlüğü
-\`build/dalga49/arm/tani.log\` altında.
+`build/dalga49/arm/tani.log` altında.
 
 ## C49-002 — ESP FAT32 aynaları farklı yazma evrelerinde kalabiliyor
 

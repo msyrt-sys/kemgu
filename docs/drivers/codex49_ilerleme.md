@@ -24,8 +24,8 @@ kırmızı tanı turunda konuk ilerlemesi ve host koşulabilir beklemesi
 
 ## 3. Tekrar çalıştırılabilir yük hedefi
 
-\`make -f tests/drivers/Makefile.drivers yuk-taramasi\` taramayı açar.
-\`--listele\` konuk başlatmadan planı gösterir. Kılavuzda donanım
+`make -f tests/drivers/Makefile.drivers yuk-taramasi` taramayı açar.
+`--listele` konuk başlatmadan planı gösterir. Kılavuzda donanım
 çekişmesi, bütçe oranı ve hedef seçimi açıklanıyor. Bu dalgada ayrı
 yürütülen NIC matrisi taramaya dahil edilmiyor.
 
