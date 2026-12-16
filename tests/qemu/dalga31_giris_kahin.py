@@ -29,7 +29,7 @@ def kos(w):
         parola_komut(c, 'giris ada', dogru.decode(), b'GIRIS ada\n')
         c.run('kimlik', b'ada 1000 42\n')
         c.run('pwd', b'/ev\n')
-        c.run('kullanici listele', b'HATA EACCES\n')
+        c.run('kullanici listele', b'HATA EACCES: izin reddedildi\n')
         c.run('disa UID=0')
         ortam = b'USER=ada\nHOME=/ev\nUID=1000\nGID=42\n'
         c.run('calistir /ev/bin/ortamden.elf iki', ortam * 2 + b'[ortamden.elf pid=1 cikis=0]\n')

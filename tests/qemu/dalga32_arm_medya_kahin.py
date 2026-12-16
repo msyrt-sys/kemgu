@@ -81,7 +81,7 @@ def medya_kos(w, imaj):
         c.komut('yonetici kip 600 /mnt/veri/gizli.png',b'')
         c.komut('cikis',b'GIRIS HAZIR\n')
         parola_yurut(c,'giris ada','adaparola',b'GIRIS ada\n')
-        c.komut('goster /mnt/veri/gizli.png', b'HATA EACCES\n')
+        c.komut('goster /mnt/veri/gizli.png', b'HATA EACCES: izin reddedildi\n')
         c.komut('goster /ev/GORUNTU/BOZUK.PNG', b'HATA PNG bicimi\n')
         c.komut('yilan fazla', b'HATA yilan arguman almaz\n')
         for komut, (_,model) in goruntu.items():

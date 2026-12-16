@@ -3056,6 +3056,16 @@ kullanici listele
 kullanici sil bora
 ```
 
+Ext2, dosya sahibini ve okuma, yazma, çalıştırma bitlerini saklar.
+Örneğin `600` yalnız sahibine okuma ve yazma verir. Kabuk izin
+hatasında `EACCES: izin reddedildi`, Dosyalar uygulaması ise
+`İzin reddedildi` gösterir.
+
+`kullanici yonetici ada 1` yerel hesabın yönetici bitini açar.
+Aynı komutla `0` vermek kapatır. Altı alanlı eski kayıtlarda GID 0,
+yönetici biti açık olarak okunur. Yönetici yetkisi `yonetici`
+ile bir komut için kullanılır ve sistem günlüğüne yazılır.
+
 <!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
 ```text
 kullanici ekle ada 1000 42 /ev

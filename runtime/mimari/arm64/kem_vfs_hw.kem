@@ -710,7 +710,7 @@ işlev av_oturum_temizle(p: &değişken AvKabuk) {
     p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
 }
 işlev av_yonetici(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
-    eğer p.arka veya p.derinlik>0 veya değil d.oturum veya d.gid!=0 { ver hata("EACCES"); }
+    eğer p.arka veya p.derinlik>0 veya değil kd_yonetici_mi(d) { ver hata("EACCES"); }
     değişken cmd: metin=kd_bas(arg,kd_bosluk(arg));
     eğer değil bm_esit(cmd,"kimlik") ve değil bm_esit(cmd,"sahiplik") ve değil bm_esit(cmd,"kip") ve
         değil bm_esit(cmd,"cat") ve değil bm_esit(cmd,"bagla") ve değil bm_esit(cmd,"kullanici") ve değil bm_esit(cmd,"sync") {
@@ -2232,7 +2232,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 eğer uzun { uart_satir("HATA satir siniri"); }
                 değilse {
                     eşleş av_etkilesimli_komut(d,&değişken durum,afd_metin(p)) {
-                        hata(e) => { uart_metin("HATA "); uart_satir(e); } tamam(v) => { }
+                        hata(e) => { uart_metin("HATA "); uart_satir(kd_kabuk_hata(e)); } tamam(v) => { }
                     }
                 }
                 eğer d.kok<0 { av_konsol_temizle(&değişken durum); güvensiz { free(p olarak *tam8); } ver; }

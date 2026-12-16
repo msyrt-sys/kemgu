@@ -12,6 +12,7 @@ genel yapı Kullanici {
     genel ev: metin;
     genel tuz: metin;
     genel ozet: metin;
+    genel yonetici: mantıksal;
 }
 
 genel işlev kullanici_ad_gecerli(ad: metin) -> mantıksal {
@@ -114,12 +115,19 @@ işlev kullanici_satir(s: metin) -> sonuç<Kullanici,metin> {
         i=i+1;
     }
     dizi_ekle(alan,metin_kes(s,bas,i-bas));
-    eğer dizi_boyut(alan)!=6 { ver hata("kullanici kaydi"); }
+    eğer dizi_boyut(alan)<6 veya dizi_boyut(alan)>7 { ver hata("kullanici kaydi"); }
     değişken uid: tam32=0;
     değişken gid: tam32=0;
     eşleş kullanici_kimlik(dizi_al(alan,1)) { hata(e)=>{ver hata(e);} tamam(v)=>{uid=v;} }
     eşleş kullanici_kimlik(dizi_al(alan,2)) { hata(e)=>{ver hata(e);} tamam(v)=>{gid=v;} }
-    ver tamam(Kullanici {ad:dizi_al(alan,0),uid:uid,gid:gid,ev:dizi_al(alan,3),tuz:dizi_al(alan,4),ozet:dizi_al(alan,5)});
+    // Altı alanlı hesaplarda GID 0 eski yönetici grubunu temsil eder.
+    değişken yonetici: mantıksal=gid==0;
+    eğer dizi_boyut(alan)==7 {
+        değişken bit: metin=dizi_al(alan,6);
+        eğer değil metin_esit(bit,"0") ve değil metin_esit(bit,"1") { ver hata("yonetici biti"); }
+        yonetici=metin_esit(bit,"1");
+    }
+    ver tamam(Kullanici {yonetici:yonetici,ad:dizi_al(alan,0),uid:uid,gid:gid,ev:dizi_al(alan,3),tuz:dizi_al(alan,4),ozet:dizi_al(alan,5)});
 }
 
 genel işlev kullanici_coz(b: Dizi<dtam8>) -> sonuç<Dizi<Kullanici>,metin> {
@@ -162,6 +170,11 @@ genel işlev kullanici_kodla(xs: Dizi<Kullanici>) -> Dizi<dtam8> {
         kullanici_bayt_ekle(b,kullanici_acik(k,":"));
         kullanici_bayt_ekle(b,":"); kullanici_bayt_ekle(b,k.tuz);
         kullanici_bayt_ekle(b,":"); kullanici_bayt_ekle(b,k.ozet);
+        eğer k.yonetici!=(k.gid==0) {
+            değişken bit: metin=":0";
+            eğer k.yonetici { bit=":1"; }
+            kullanici_bayt_ekle(b,bit);
+        }
         dizi_ekle(b,10 olarak dtam8);
     }
     ver b;

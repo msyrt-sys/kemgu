@@ -10649,7 +10649,7 @@ işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
 }
 işlev kb_yonetici(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
-    eğer değil d.oturum veya d.gid!=0 { ver hata("EACCES"); }
+    eğer değil kd_yonetici_mi(d) { ver hata("EACCES"); }
     değişken ayr: tam32=kd_bosluk(arg);
     değişken cmd: metin=kd_bas(arg,ayr);
     eğer bm_esit(cmd,"bicimle") {
@@ -11586,7 +11586,7 @@ işlev kb_komut_tek(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
 işlev kabuk_hata(m: metin) {
     eğer metin_uzunluk(m) >= 11 ve bm_esit(metin_kes(m,0,11),"KABUK HATA ") { ekran_cift_yaz(m); kgun_son_duzey(3); ver; }
     eğer bm_esit(m,"usb bellek cikarildi") { ekran_cift_yaz("KABUK HATA usb bellek cikarildi"); kgun_son_duzey(2); }
-    değilse { ekran_cift_yaz(metin_birlestir("HATA ",m)); eğer bm_esit(m,"ag arayuzu yok") { kgun_son_duzey(3); } }
+    değilse { ekran_cift_yaz(metin_birlestir("HATA ",kd_kabuk_hata(m))); eğer bm_esit(m,"ag arayuzu yok") { kgun_son_duzey(3); } }
 }
 işlev kabuk_fare(ke: &değişken KabukEkran, fd: &değişken FareDurumu, im: &değişken EkranFare) {
  değişken b: tam32 = ps2_kesme_fare_oku();

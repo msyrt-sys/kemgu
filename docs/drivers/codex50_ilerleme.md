@@ -136,3 +136,18 @@ SHA-256 ile, oturum dizini yeniden açılıştan sonra doğrulandı. Dizin
 oluşturmayı atlayan mutasyon her iki imajda birden eksik `ada` kaydından
 kaldı. Dalga 49 ekran kâhini iki derleyicide parola gizlemeyi, yanlış
 parola gecikmesini ve aynı kullanıcı ile kilit açmayı doğruladı.
+
+## 10. Dosya izinleri ve yönetici biti
+
+Ext2 kapısı sahibi ve grup bilgilerini, yazma reddini ve kip bitlerini
+QEMU ile Linux `debugfs` üzerinden doğruladı. Dosyalar penceresinde
+aynı hesap açık dizine girebildi ve korumalı dizinde bağımsız PSF piksel
+kâhini okunur izin hatasını doğruladı. Kabuk hata kodunun yanında
+Türkçe açıklamayı gösteriyor.
+
+Yönetici biti grup üyeliğinden bağımsız ayarlanabiliyor. Eski hesap
+kayıtları GID 0 kuralıyla okunuyor. İki derleyicide de izin verildiğinde
+tek komut çalıştı, izin kaldırılınca hesap yeni çağrıyı yapamadı ve
+yetkili çağrılar diskteki denetim günlüğünde doğrulandı. Birim testi,
+iki QEMU senaryosu ve lint geçti. Grafik hata çevirisi kaldırıldığında
+aynı ekran kâhini eksik yazıyı yakaladı.
