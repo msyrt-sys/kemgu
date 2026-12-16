@@ -2236,6 +2236,10 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
 
+Yerel hesapla giriş yaptıktan sonra Ayarlar'daki tema ve klavye
+seçimleri hesabınıza kaydedilir. Diğer hesaplar kendi seçimleriyle
+açılır. Yeni bir hesap sistem varsayılanlarını kullanır.
+
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
 F6 ile boşta ekran süresini ayarlayabilirsiniz.
 

@@ -1568,7 +1568,45 @@ işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
     }
 }
 
+işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
+    eğer değil b.disk.oturum veya b.disk.uid<0 { ver -13; }
+    eğer n!=2 { ver -22; }
+    eğer değil kxs_aralik(p,n,tur==7) { ver -14; }
+    değişken tema: tam32=kis_buf_oku8(p,0);
+    değişken tus: tam32=kis_buf_oku8(p,1);
+    eğer tema>3 veya tus>2 { ver -22; }
+
+    // Yolu çağıran belirlemez. Oturum kimliği yalnız kendi kaydına erişebilir.
+    değişken sistem: KabukDisk=b.disk;
+    değişken ad: metin=metin_birlestir("/sistem/masa-",tam_metin(sistem.uid olarak tam64));
+    değişken y: KabukYol=KabukYol {indeks:kd_sistem_bolumu(&değişken sistem),yol:ad};
+    eğer y.indeks<0 { ver -19; }
+    sistem.uid=0; sistem.gid=0;
+    eğer tur==6 {
+        değişken x: Dizi<dtam8> = [tema olarak dtam8,tus olarak dtam8];
+        eşleş kd_kayit_yaz(&değişken sistem,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+        eşleş kd_sync(&değişken sistem) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+    } değilse {
+        eşleş kv_tum(&değişken sistem,y,2) {
+            hata(e)=>{
+                eğer ksv_hata(e)!=-2 { ver ksv_hata(e); }
+                klavye_duzen_ayarla(&değişken b.tr,tus==1,tus==2);
+                ver 1;
+            }
+            tamam(x)=>{
+                eğer dizi_boyut(x)!=2 veya ag_b8(x,0)>3 veya ag_b8(x,1)>2 { ver -22; }
+                tema=ag_b8(x,0); tus=ag_b8(x,1);
+                kis_buf_yaz8(p,0,tema); kis_buf_yaz8(p,1,tus);
+            }
+        }
+    }
+    klavye_duzen_ayarla(&değişken b.tr,tus==1,tus==2);
+    ver 0;
+}
+
 işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer tur==6 veya tur==7 { ver ksv_masa_kisisel(b,tur,p,n); }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }

@@ -136,6 +136,7 @@ yapı MasaErisim {
     kurulu: mantıksal; sec: tam32; duzen: tam32; girdi: metin; ileti: metin; efi: metin;
     kipler: tam64; kip: tam32; ekran_degisti: mantıksal; ses: tam32; parlaklik: tam32; bos_sn: tam32;
     ag_sekme: mantıksal; ag_satirlar: Dizi<metin>;
+    kisisel: mantıksal; ortak_tema: tam32; ortak_klavye: tam32;
 }
 yapı MasaWeb {
     bellek: tam64; bolge: tam64; govde: tam64; govde_boy: tam32; yanit: tam64; yanit_boy: tam64;
@@ -2395,7 +2396,7 @@ işlev masa_kisayol_ciz(m: &PencereMasa,k: &MasaKisayol) -> mantıksal {
 işlev masa_erisim_bos() -> MasaErisim {
     ver MasaErisim {olcek:1,tema:0,yumusak:yanlış,etkiler:yanlış,duvar:"",duvar_bolge:0,sistem:ayar_varsayilan(),
         kurulu:yanlış,sec:-1,duzen:-1,girdi:"",ileti:"",efi:"",kipler:0,kip:0,ekran_degisti:yanlış,ses:100,parlaklik:100,bos_sn:300,
-        ag_sekme:yanlış,ag_satirlar:[]};
+        ag_sekme:yanlış,ag_satirlar:[],kisisel:yanlış,ortak_tema:0,ortak_klavye:0};
 }
 işlev masa_erisim_oku(is: tam64) -> MasaErisim {
     değişken a: MasaErisim=masa_erisim_bos();
@@ -2443,9 +2444,45 @@ işlev masa_erisim_oku(is: tam64) -> MasaErisim {
     a.olcek=o; a.tema=tema&3; a.etkiler=(tema&4)!=0; a.yumusak=(tema&8)!=0;
     ver a;
 }
+işlev masa_klavye_kodu(a: SistemAyarlari) -> tam32 {
+    eğer a.us { ver 1; }
+    eğer a.f { ver 2; }
+    ver 0;
+}
+işlev masa_kisisel_oku(a: &değişken MasaErisim,is: tam64) {
+    a.ortak_tema=a.tema;
+    a.ortak_klavye=masa_klavye_kodu(a.sistem);
+    sis_bayt_koy(is,a.tema); sis_bayt_koy(is+1,a.ortak_klavye);
+    değişken r: tam64=sis_masa_ayar_yaz(7,is,2);
+    a.kisisel=r>=0;
+    eğer r==0 {
+        a.tema=sis_bayt_al(is);
+        a.sistem.us=sis_bayt_al(is+1)==1;
+        a.sistem.f=sis_bayt_al(is+1)==2;
+        a.sistem.tema_otomatik=yanlış;
+    }
+}
+işlev masa_kisisel_yaz(a: &değişken MasaErisim,tema: tam32,tus: tam32,is: tam64) {
+    sis_bayt_koy(is,tema); sis_bayt_koy(is+1,tus);
+    eğer sis_masa_ayar_yaz(6,is,2)!=0 { a.ileti="Ayar kaydedilemedi"; ver; }
+    a.tema=tema; a.sistem.us=tus==1; a.sistem.f=tus==2;
+    a.sistem.tema_otomatik=yanlış;
+    a.ileti="Kullanıcı ayarı kaydedildi";
+}
+işlev masa_ayar_tema(a: &değişken MasaErisim,tema: tam32,is: tam64) {
+    eğer a.kisisel { masa_kisisel_yaz(a,tema,masa_klavye_kodu(a.sistem),is); ver; }
+    değişken yeni: MasaErisim=*a;
+    yeni.tema=tema; masa_ayar_gorunum(a,yeni,is);
+}
+işlev masa_ayar_klavye(a: &değişken MasaErisim,is: tam64) {
+    eğer a.kisisel { masa_kisisel_yaz(a,a.tema,(masa_klavye_kodu(a.sistem)+1)%3,is); ver; }
+    masa_ayar_sistem(a,[ayar_klavye_sonraki(a.sistem)],is);
+}
+
 işlev masa_erisim_yaz(a: MasaErisim,is: tam64) -> tam64 {
     eğer değil a.kurulu { ver 0; }
     değişken gorunum: tam32=a.tema;
+    eğer a.kisisel { gorunum=a.ortak_tema; }
     eğer a.etkiler { gorunum=gorunum|4; }
     eğer a.yumusak { gorunum=gorunum|8; }
     sis_bayt_koy(is,48+a.olcek); sis_bayt_koy(is+1,48+gorunum); sis_bayt_koy(is+2,10);
@@ -2460,14 +2497,24 @@ işlev masa_ayar_sistem(a: &değişken MasaErisim, satirlar: Dizi<metin>,is: tam
         hata(e)=>{a.ileti="Geçersiz ayar";}
         tamam(deger)=>{
             değişken boy: tam64=0;
-            için yazi: ayar_satirlar(deger) {
+            değişken ortak: SistemAyarlari=deger;
+            eğer a.kisisel {
+                ortak.us=a.ortak_klavye==1; ortak.f=a.ortak_klavye==2;
+            }
+            için yazi: ayar_satirlar(ortak) {
                 değişken i: tam32=0;
                 iken i<metin_uzunluk(yazi) {
                     sis_bayt_koy(is+boy,metin_bayt(yazi,i) olarak tam32); boy=boy+1; i=i+1;
                 }
                 sis_bayt_koy(is+boy,10); boy=boy+1;
             }
-            eğer sis_masa_ayar_yaz(1,is,boy)==0 { a.sistem=deger; a.ileti="Ayar kaydedildi"; }
+            eğer sis_masa_ayar_yaz(1,is,boy)==0 {
+                a.sistem=deger; a.ileti="Ayar kaydedildi";
+                eğer a.kisisel {
+                    sis_bayt_koy(is,a.tema); sis_bayt_koy(is+1,masa_klavye_kodu(a.sistem));
+                    sis_masa_ayar_yaz(7,is,2);
+                }
+            }
             değilse { a.ileti="Ayar kaydedilemedi"; }
         }
     }
@@ -2726,15 +2773,13 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
     eşleş sec {
         0=>{yeni.olcek=3-a.olcek; yeni.yumusak=yanlış; masa_ayar_gorunum(a,yeni,is);}
         1=>{
-            yeni.tema=3;
-            eğer a.tema==3 { yeni.tema=2; }
-            eğer a.tema==2 { yeni.tema=1; }
-            masa_ayar_gorunum(a,yeni,is);
+            değişken tema: tam32=3;
+            eğer a.tema==3 { tema=2; }
+            eğer a.tema==2 { tema=1; }
+            masa_ayar_tema(a,tema,is);
         }
         2=>{ a.duzen=2; a.girdi=""; }
-        3=>{
-            masa_ayar_sistem(a,[ayar_klavye_sonraki(a.sistem)],is);
-        }
+        3=>{masa_ayar_klavye(a,is);}
         4=>{ a.duzen=4; a.girdi=""; }
         5=>{
             eğer a.sistem.sabit_ip { masa_ayar_sistem(a,["ag=dhcp","dns=0.0.0.0","dns2=0.0.0.0"],is); }
@@ -2841,10 +2886,9 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
     eğer kod==59 { masa_ayar_sec(a,16,is); }
     değilse eğer kod==60 { masa_ayar_sec(a,0,is); }
     değilse eğer kod==61 {
-        değişken yeni: MasaErisim=*a;
-        yeni.tema=0;
-        eğer a.tema!=1 { yeni.tema=1; }
-        masa_ayar_gorunum(a,yeni,is);
+        değişken tema: tam32=0;
+        eğer a.tema!=1 { tema=1; }
+        masa_ayar_tema(a,tema,is);
     } değilse eğer kod==62 {
         değişken yeni: MasaErisim=*a;
         yeni.etkiler=değil a.etkiler;
@@ -6111,6 +6155,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     eğer oturum {
         masa_cwd=dizi_al(oturumlar,0).cwd;
         erisim=masa_erisim_oku(is);
+        masa_kisisel_oku(&değişken erisim,is);
         erisim.kurulu=masa_olcum(is).kurulu;
         erisim.kip=kip;
         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }

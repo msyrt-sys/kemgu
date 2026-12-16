@@ -262,3 +262,11 @@ piksel kâhini, bağlantı açıkken ağ geçidi yanıtını ve link kesildiğin
 hata iletisini doğruladı. Paket kâhini iki başarılı isteğin de yerel
 geçide gittiğini gördü. Hedefi geri döngüye çeviren mutasyon, ekran
 başarılı görünse de beklenen paketleri göndermediği için kaldı.
+
+## Ek 2. Hesaba özel tema ve klavye
+
+Hesaplara ayrı tema ve klavye değeri kaydediliyor. İki derleyicide
+piksel kâhini, iki hesap arasında farklı değerleri ve yeniden açılışta
+ilk hesabın görünümünü doğruladı. Bağımsız FAT okuyucusu iki kaydı
+ayrı okudu. Klavye düzenini sabitleyen kayıt mutasyonu FAT kâhininden
+iki kez kaldı.

@@ -12073,6 +12073,7 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
         eğer b.masa_askida ve b.disk.uid==d.uid ve bm_esit(b.disk.hesap,d.hesap) ve
             ks_durum(yuva)!=KXS_BOS ve değil ks_bitti(ks_durum(yuva)) {
             b.masa_askida=yanlış; dizi_yaz(p.baglamlar,i,b);
+            klavye_duzen_ayarla(tr,b.tr.us,b.tr.f);
             güvensiz { ks_masa_pid=ks_pid(yuva); kxs_on_pid=ks_masa_pid; ks_masa_kapat=yanlış; }
             ver tamam(yuva);
         }
@@ -12240,6 +12241,11 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             güvensiz { ks_masa_pid=0; kxs_on_pid=0; ks_guc_onay=yanlış; }
             kd_kilitle(d); ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
             ayar_paneli=yanlış; ayar_satirlari=[];
+            değişken sistem: KabukDisk=*d; sistem.uid=0; sistem.gid=0;
+            eşleş kd_ayar_oku(&değişken sistem) {
+                hata(e)=>{klavye_duzen_ayarla(&değişken tr,yanlış,yanlış);}
+                tamam(a)=>{klavye_duzen_ayarla(&değişken tr,a.us,a.f);}
+            }
             ekran_cift_yaz("GIRIS HAZIR");
             ksv_kabugu_ciz(); ke_kabuk_hazir(ke,d,&değişken p,satir);
         }
