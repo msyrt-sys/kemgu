@@ -62,3 +62,25 @@ yayınlanan ayar, uygulama alanları ve CRC32 kayıtları Python kâhiniyle
 karşılaştırıldı. Var olan çıktı dizini ve geçersiz uygulama adı reddedildi.
 Bir baytı dışarıda bırakan CRC mutasyonu iki yuvada reddedildi. Lint
 geçti. Ham kayıtlar `build/dalga51/04-*.log`.
+
+## 5. Boştaki masaüstünde HLT ve girdi
+
+x86_64 TCG, dört vCPU, PS/2 ve 1280×800 masaüstü. Her ölçüm en az
+60 saniye sürdü. İşlemci süresi Linux `/proc` sayaçlarından, HLT durumu
+QMP'den, girdi gecikmesi QMP tuşundan bağımsız PSF piksel eşleşmesine kadar
+ölçüldü. Varsayım, yüzde değerinin tek konak CPU'sının süresine göre
+hesaplanmasıdır.
+
+| Derleyici | Konak CPU taban → son | Son HLT örnekleri BSP/AP1/AP2/AP3 | Girdi medyanı taban → son |
+| --- | ---: | --- | ---: |
+| `kemgu` | %3,374 → %3,210 | 51/52, 52/52, 52/52, 52/52 | 26,682 → 26,785 ms |
+| `codegen` | %3,621 → %3,259 | 51/52, 51/52, 52/52, 52/52 | 26,452 → 26,279 ms |
+
+PS/2 IRQ kuyruğu boşken tekrar okunmuyor. USB'de bekleyen aktarım varsa
+kuyruğun durumu kullanılıyor. Yalnız masaüstü girdi beklerken ağ servisi
+kabuk turunda ilerliyor ve USB, ses veya süreç işi yoksa genel zamanlayıcı
+gezintisi atlanıyor. Dalga 43'ün iki derleyici ve iki profilde girdi/çizim
+kapısı, Dalga 48'in PS/2 ile HTTP kapanış kontrolü ve lint geçti.
+`HLT` yerine `nop` koyulan iki ayrı çekirdekte BSP beş örneğin sıfırında
+HLT'deydi ve yaklaşık bir konak CPU'sının tamamını kullandı. Ölçüm
+kapısı iki mutasyonu da reddetti. Ham kayıtlar `build/dalga51/05-*.log`.

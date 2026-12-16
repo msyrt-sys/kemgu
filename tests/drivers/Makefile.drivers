@@ -2634,3 +2634,10 @@ _dalga51-guncel: $(X86_KAHIN_ON)
 
 _dalga51-grafik: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh grafik
+
+.PHONY: dalga51-bos _dalga51-bos
+dalga51-bos:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-bos: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh bos
