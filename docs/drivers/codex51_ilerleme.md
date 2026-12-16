@@ -135,3 +135,18 @@ Dört vCPU'da iki derleyiciyle bilet kilidinde 4 milyon geçiş, çekirdek baş�
 10.000 çerçeve verme/iade, 32 NVMe/MSI-X okuması, 32 klavye kesmesi,
 21 ICMP yanıtı ve dosya gezgini sınandı. İşler bitince bellek eşlemi ve
 FAT bütünlüğü doğrulandı. Ham kayıtlar `build/dalga51/08-*.log`.
+
+## 9. Görev yöneticisinde çekirdek kullanımı
+
+Görev yöneticisi son ölçüm aralığında her çekirdeğin yüzdesini gösteriyor.
+BSP mevcut süre ve boşta kesme sayaçlarını kullanıyor. AP'lerin ayrı
+zaman sayacı, seyrek tik altında HLT veya MWAIT beklemelerini süreyle
+hesaba katıyor. 64 baytlık işlemci kaydıyla birlikte, 80 bayt isteyen
+istemciler iki ek süre sayacı alabiliyor. F3 sığmayan çekirdekleri gösteriyor.
+
+`dalga51-cpu` tek vCPU'da yalnız C0'ı, dört vCPU'da dört çekirdeği piksel
+düzeyinde doğruladı. Yük AP2'ye sabitlendiğinde C ve self-host'ta C2
+%100, C1 ve C3 %0 okundu. Yük bitince C2 boş duruma döndü. QMP'de PID
+gerçek AP2 kaydında görüldü. Yüzdeyi sıfıra sabitleyen mutasyon iki
+derleyicide de reddedildi. HLT, seyrek tik ve lint kapıları geçti.
+[Görev yöneticisi](dalga51_ekranlar/09_cekirdekler.png)

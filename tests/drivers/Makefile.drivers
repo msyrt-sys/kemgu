@@ -2657,3 +2657,11 @@ dalga51-acpi:
 
 _dalga51-acpi: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh acpi
+
+.PHONY: dalga51-cpu _dalga51-cpu
+test-drivers: dalga51-cpu
+dalga51-cpu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-cpu: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh cpu

@@ -435,6 +435,21 @@ movq (%rsp), %rsp"# girdi("r",no) bozulan("~{rax}") bozulan("~{rcx}") bozulan("~
 küresel değişken smp_zaman_kanca:tam64=0;
 küresel değişken smp_is_nesli:tam64=0;
 küresel değişken smp_mwait_adet:tam64=0;
+küresel değişken smp_bos_tablo:tam64=0;
+
+// Her AP yalnız kendi sayacını yazar. Tek nesil güncelleme sürüyor demektir.
+çıplak işlev smp_bos_yaz(p:tam64,basliyor:mantıksal) {
+    değişken an:tam64=bm_tsc_oku();
+    değişken nesil:tam64=ipi_oku(p);
+    ipi_yaz(p,nesil+1);
+    eğer basliyor { ipi_yaz(p+8,an); }
+    değilse {
+        değişken fark:tam64=an-ipi_oku(p+8);
+        eğer fark>0 { ipi_yaz(p+16,ipi_oku(p+16)+fark); }
+        ipi_yaz(p+8,0);
+    }
+    ipi_yaz(p,nesil+2);
+}
 
 çıplak işlev smp_mwait_donanim() -> mantıksal {
     değişken a:tam32=0; değişken c:tam32=0; değişken d:tam32=0;
@@ -493,7 +508,7 @@ jmp 2f
 
 // Çalışabilir işin yayımı iş kuyruğu kilidi altındadır. Uyandırma IPI'si
 // bekleme sınırından önce ulaşmışsa bile AP, değişen nesli görüp işi sınar.
-çıplak işlev smp_ap_bekle(nesil:tam64,mwait:mantıksal) {
+çıplak işlev smp_ap_bekle(no:tam64,nesil:tam64,mwait:mantıksal) {
     kg_irq_kapat();
     eğer nesil!=smp_is_nesli_oku() { kz_irq_ac(); ver; }
     eğer smp_zaman_kanca!=0 ve smp_lapic_periyodu<=1073741823 {
@@ -505,11 +520,17 @@ jmp 2f
             kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu*4);
         }
     }
-    eğer mwait ve smp_zaman_kanca!=0 { smp_ap_mwait(nesil); ver; }
-    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq $$1,%gs:200
+    değişken olcum:tam64=0;
+    eğer smp_zaman_kanca!=0 {
+        olcum=smp_bos_tablo+no*32;
+        smp_bos_yaz(olcum,doğru);
+    }
+    eğer mwait ve olcum!=0 { smp_ap_mwait(nesil); }
+    değilse { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq $$1,%gs:200
 sti
 hlt
-movq $$0,%gs:200"# bozulan("~{memory}") } }
+movq $$0,%gs:200"# bozulan("~{memory}") } } }
+    eğer olcum!=0 { smp_bos_yaz(olcum,yanlış); }
 }
 
 çıplak işlev smp_ap_is_dene(no:tam32) -> tam64 {
@@ -555,7 +576,7 @@ movq (%rsp),%rsp
     değişken mwait:mantıksal=acpi_mwait_c1 ve smp_mwait_donanim();
     iken doğru {
         değişken nesil:tam64=smp_is_nesli_oku();
-        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(nesil,mwait); }
+        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(no olarak tam64,nesil,mwait); }
     }
 }
 
@@ -567,9 +588,11 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
     eğer cr3 <= 0 veya cr3 >= 4294967296 veya (cr3&4095) != 0 { ver hata("AP CR3 araligi"); }
     güvensiz {
         değişken n: tam32 = smp_cekirdek_sayisi;
-        değişken kayit: tam64 = uefi_surec_ayir((n*256+704+4095)/4096);
+        değişken boy:tam32=n*288+704;
+        değişken kayit: tam64 = uefi_surec_ayir((boy+4095)/4096);
         eğer kayit == 0 { ver hata("AP kayitlari icin RAM yok"); }
-        memset(kayit olarak *tam8,0,(n olarak tam64)*256+704);
+        memset(kayit olarak *tam8,0,boy olarak tam64);
+        smp_bos_tablo=kayit+(n olarak tam64)*256+704;
         değişken kilit:tam64=kayit+(n olarak tam64)*192;
         kilit_kur(kilit,20); kilit_kur(kilit+64,30); kilit_kur(kilit+128,10);
         smp_bellek_kilitleri=kilit; kis_panik_lapic=kap_lapic;

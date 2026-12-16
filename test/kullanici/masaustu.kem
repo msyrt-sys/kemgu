@@ -152,10 +152,12 @@ yapı MasaGaleri {
     bolge: tam64; resim: seçimlik<Tarama>; yakin: tam32; duzen: mantıksal; ileti: metin;
 }
 yapı MasaGorevOrnek { pid: tam64; cpu_us: tam64; pay: tam64; }
+yapı MasaCekirdekOrnek { no:tam64; sure:tam64; bos:tam64; pay:tam64; }
 yapı MasaGorev {
     pidler: Dizi<tam64>; sec: tam64; onay: tam64; ileti: metin;
     onceki: Dizi<MasaGorevOrnek>; yeni: Dizi<MasaGorevOrnek>; ms: tam64;
     uzun: seçimlik<IzlemeSeri>; on_dakika: mantıksal;
+    cekirdekler: Dizi<MasaCekirdekOrnek>; cpu_ilk:tam64;
 }
 yapı MasaArama {
     bellek: tam64; bolge: tam64; yol: metin; sorgu: metin; icerik: mantıksal;
@@ -244,7 +246,8 @@ işlev term_yeni(cwd: metin, esnek: mantıksal) -> sonuç<MasaTerminal,metin> {
         değişken ekran: Konsol=k;
         eğer esnek { konsol_gecmis_kur(&değişken ekran,TERM_ESNEK_GECMIS,TERM_GEN_AZAMI,yanlış); }
         değilse { konsol_gecmis_ac(&değişken ekran,1000); }
-        ver tamam(MasaTerminal {olcek:1,izleme:hiç,gorev:MasaGorev{pidler:[],sec:0,onay:0,ileti:"",onceki:[],yeni:[],ms:0,uzun:hiç,on_dakika:yanlış},
+        ver tamam(MasaTerminal {olcek:1,izleme:hiç,gorev:MasaGorev{pidler:[],sec:0,onay:0,ileti:"",onceki:[],yeni:[],ms:0,uzun:hiç,on_dakika:yanlış,
+            cekirdekler:[],cpu_ilk:0},
             yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),arsiv:arsiv_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),takvim:masa_takvim_bos(yanlış),saat:masa_saat_bos(),muzik:muzik_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,bilimsel:yanlış,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
             cikti:-1,girdi:-1,kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
@@ -5102,14 +5105,54 @@ işlev masa_izleme_sayi(n: tam64,is: tam64) -> metin {
     ver sis_dize(is+i);
 }
 işlev masa_gorev_baslat() -> MasaGorev {
-    değişken g: MasaGorev=MasaGorev{pidler:[],sec:0,onay:0,ileti:"",onceki:[],yeni:[],ms:0,uzun:hiç,on_dakika:yanlış};
+    değişken g: MasaGorev=MasaGorev{pidler:[],sec:0,onay:0,ileti:"",onceki:[],yeni:[],ms:0,uzun:hiç,on_dakika:yanlış,
+        cekirdekler:[],cpu_ilk:0};
     değişken i: tam32=0;
     iken i<8 {
         değişken o: MasaGorevOrnek=MasaGorevOrnek {pid:0,cpu_us:0,pay:0};
         dizi_ekle(g.pidler,0 olarak tam64); dizi_ekle(g.onceki,o); dizi_ekle(g.yeni,o);
+        dizi_ekle(g.cekirdekler,MasaCekirdekOrnek{no:-1,sure:0,bos:0,pay:-1});
         i=i+1;
     }
     ver g;
+}
+işlev masa_gorev_cpu_sutun(t: &MasaTerminal) -> tam32 {
+    ver masa_alt(8,masa_ust(1,(t.konsol.sutunlar-12)/9));
+}
+işlev masa_gorev_cekirdekler(t: &değişken MasaTerminal,is:tam64,ms:tam64) -> mantıksal {
+    değişken adet:tam64=sis_islemci_sayisi();
+    değişken sutun:tam32=masa_gorev_cpu_sutun(t);
+    eğer t.gorev.cpu_ilk>=adet { t.gorev.cpu_ilk=0; }
+    değişken i:tam32=0;
+    iken i<sutun ve t.gorev.cpu_ilk+(i olarak tam64)<adet {
+        değişken no:tam64=t.gorev.cpu_ilk+(i olarak tam64);
+        değişken o:MasaCekirdekOrnek=dizi_al(t.gorev.cekirdekler,i);
+        eğer o.no!=no veya ms-t.gorev.ms>=250 {
+            // Eski çekirdek, kaydın son iki sözcüğüne yazmayabilir.
+            güvensiz { memset((is+64) olarak *tam8,0,16); }
+            eğer sis_islemci_kayit(no,is,80)==0 {
+                değişken sure:tam64=sis_alan(is,8);
+                değişken bos:tam64=sis_alan(is,9);
+                eğer sure>0 {
+                    değişken pay:tam64=-1;
+                    eğer o.no==no ve sure>o.sure ve bos>=o.bos {
+                        değişken aralik:tam64=sure-o.sure;
+                        değişken bosluk:tam64=bos-o.bos;
+                        eğer bosluk>aralik { bosluk=aralik; }
+                        pay=100-(100*bosluk+aralik/2)/aralik;
+                    }
+                    o=MasaCekirdekOrnek{no:no,sure:sure,bos:bos,pay:pay};
+                    dizi_yaz(t.gorev.cekirdekler,i,o);
+                }
+            }
+        }
+        eğer o.no==no {
+            değişken ad:metin=metin_birlestir("C",masa_izleme_sayi(no,is+904));
+            masa_izleme_satir(t,12+9*i,0,masa_olcum_yazi(ad,o.pay,is+928));
+        }
+        i=i+1;
+    }
+    ver adet>(sutun olarak tam64);
 }
 işlev masa_gorev_cpu(g: &değişken MasaGorev,pid: tam64,cpu_us: tam64,aralik: tam64,ornekle: mantıksal,i: tam32) -> tam64 {
     değişken pay: tam64=0;
@@ -5149,6 +5192,7 @@ işlev masa_izleme_ciz_yazi(t: &değişken MasaTerminal,is: tam64) {
         }
     }
     masa_izleme_satir(t,0,0,masa_olcum_yazi("CPU",cpu,is+928));
+    değişken sayfali:mantıksal=masa_gorev_cekirdekler(t,is,sayac.ms);
     masa_izleme_satir(t,0,1,masa_olcum_yazi("Bellek",masa_yuzde(sayac.toplam,sayac.serbest),is+928));
     masa_izleme_satir(t,0,2,"PID   Durum Dilim  Surec");
     masa_izleme_satir(t,47,2,"Blok");
@@ -5201,6 +5245,7 @@ işlev masa_izleme_ciz_yazi(t: &değişken MasaTerminal,is: tam64) {
     } değilse eğer metin_uzunluk(ileti)==0 { ileti="Süreç seçin, Delete ile sonlandırın"; }
     dosya_satir(t,ileti,0,11,t.konsol.sutunlar,TERM_ON,PNC_IC);
     masa_izleme_satir(t,0,12,"CPU %  60 sn");
+    eğer sayfali { masa_izleme_satir(t,15,12,"F3: Çekirdek"); }
     değişken bellek: metin="Bellek %  60 sn   F2: 10 dk";
     eğer t.gorev.on_dakika { bellek="Bellek %  10 dk   F2: 60 sn"; }
     masa_izleme_satir(t,t.konsol.sutunlar/2,12,bellek);
@@ -5261,6 +5306,10 @@ işlev masa_gorev_tus(t: &değişken MasaTerminal,kod: tam64) {
         ver;
     }
     eğer kod==60 { t.gorev.on_dakika=değil t.gorev.on_dakika; }
+    değilse eğer kod==61 {
+        t.gorev.cpu_ilk=t.gorev.cpu_ilk+(masa_gorev_cpu_sutun(t) olarak tam64);
+        eğer t.gorev.cpu_ilk>=sis_islemci_sayisi() { t.gorev.cpu_ilk=0; }
+    }
     değilse eğer kod==339 ve t.gorev.sec>0 {
         eğer t.gorev.sec==sis_pid() { t.gorev.ileti="Masaüstü bu listeden sonlandırılamaz"; }
         değilse { t.gorev.onay=t.gorev.sec; }

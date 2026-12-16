@@ -2143,7 +2143,10 @@ KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp
 Enter'a basın. Dört temel işlem ile parantez kullanılabilir.
 Görev yöneticisi güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
 süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir. Alttaki
-grafikler son 60 saniyeyi soldan sağa çizer. Bir süreç seçin ve Delete'e
+grafikler son 60 saniyeyi soldan sağa çizer. Üst satırdaki C0, C1 ve
+sonraki değerler her çekirdeğin son ölçüm aralığındaki kullanımını gösterir.
+Çekirdekler tek satıra sığmazsa F3 ile sonraki grubu açın.
+Bir süreç seçin ve Delete'e
 basın. Enter sonlandırmayı onaylar, Esc isteği iptal eder. Oturumun
 masaüstü süreci bu listeden sonlandırılamaz.
 

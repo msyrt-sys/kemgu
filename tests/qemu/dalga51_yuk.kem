@@ -1,0 +1,13 @@
+// Görev yöneticisinin yalnız seçilen çekirdekteki bir kullanıcı yükünü görmesi gerekir.
+işlev kullanici_main(argc:tam64,argv:tam64) -> tam64 {
+    eğer argc!=2 { ver 2; }
+    değişken no:tam64=(metin_bayt(sis_argv(argv,1),0) olarak tam64)-48;
+    eğer sis_yakinlik_ayarla(no)!=0 veya sis_islemci_no()!=no { ver 3; }
+    sis_metin("DALGA51 YUK HAZIR\n");
+    iken doğru {
+        güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movl $$1000000,%ecx
+1: decl %ecx
+jnz 1b"# bozulan("~{rcx}") bozulan("~{cc}") } }
+    }
+    ver 0;
+}
