@@ -2195,6 +2195,45 @@ def arsiv_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA49 ARŞİV OK ZIP ve TAR üyesi, bozuk ZIP, üzerine yazma koruması', flush=True)
 
 
+def arama_d49_kos(w, nvme, sata, veri, elf, ornek):
+    dosyalar = {f'f{i:03}.txt': b'Bos satir\n' for i in range(384)}
+    dosyalar['z-esik.txt'] = b'Son-Kayit-42\n'
+    turkce = {'a-katli.txt': b'x' * 1023 + 'İSTANBUL\n'.encode(),
+              'b-noktasiz.txt': b'ISTANBUL\n'}
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'turkce': turkce, 'olcek': dosyalar})
+    sec = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **sec) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        y, _ = uygulama_hucre(c, 168, 116, 'TURKCE/', on=0x55ffff, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        tus_vur(c, 'f', 'ctrl')
+        uygulama_hucre(c, 104, 84, 'Dosya arama', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, '/ev/TURKCE')
+        tus_vur(c, 'f2')
+        c.input('istanbul')
+        uygulama_hucre(c, 104, 140, '1 sonuç  istanbul')
+        uygulama_hucre(c, 104, 156, '/ev/TURKCE/a-katli.txt', arka=0x285482)
+        tus_vur(c, 'l', 'ctrl')
+        c.input('/ev/olcek')
+        tus_vur(c, 'f2')
+        bas = perf_counter()
+        c.input('Z-Esik')
+        _, ekran = uygulama_hucre(c, 104, 156, '/ev/olcek/z-esik.txt', arka=0x285482)
+        sure = perf_counter() - bas
+        ornek.write_bytes(ekran.read_bytes())
+        kapat(c, konum)
+        c.shutdown()
+    print(f'DALGA49 ARAMA OK {len(dosyalar)} dosya, Türkçe ve blok sınırı, süre={sure:.3f} sn')
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2211,6 +2250,7 @@ def main():
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
         'arsiv-d49': arsiv_kos,
+        'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,

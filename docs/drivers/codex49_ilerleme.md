@@ -136,3 +136,17 @@ kapıları da iki derleyicide yeşil. Kayıtlar `build/dalga49/arsiv-*`
 altında.
 
 [Arşiv yöneticisi](dalga49_ekranlar/09_arsiv.png)
+
+## 10. Dosyalardan Türkçe içerik araması
+
+Dosyalar'da Ctrl+F açık dizinde aramayı başlatır. İçerik kâhini,
+UTF-8 kod noktası iki disk okumasına bölünen `İSTANBUL` örneğini
+buldu. Aynı dizindeki noktasız `ISTANBUL` örneği eşleşmeye girmedi.
+UTF-8 baytlarını dışlayan mutasyon iki derleyicide de kırmızı verdi.
+
+385 dosyalı dizinde, sorgu gönderiminden sonuç satırının QMP ile
+okunmasına kadar ad araması 0,850 ve 0,856 sn sürdü. Mevcut ad,
+içerik, boş sonuç ve sonuçtan açma kâhini de iki derleyicide geçti.
+Günlükler `build/dalga49/arama*.log` altında.
+
+[Dosya arama](dalga49_ekranlar/10_arama.png)

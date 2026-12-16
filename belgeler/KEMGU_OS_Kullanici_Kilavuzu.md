@@ -1883,6 +1883,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
+| Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | `dalga49-arama` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
@@ -2250,8 +2251,9 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
   aralığındaki CPU payını gösterir. Çekirdek ve masaüstü çerçeve
   sayıları üst satırdadır. Son 60 saniyenin CPU ve bellek değerleri
   grafikte kalır.
-- Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
-  içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
+- Dosyalar'da Ctrl+F ile açık dizinde `RAPOR` adını aratın ve Enter
+  ile sonucu açın. F2 ile içerik aramasına geçin. Ad ve içerik
+  eşleşmeleri Türkçe büyük ve küçük harf kurallarını kullanır.
 - Arşiv yöneticisi ZIP ve sıkıştırılmamış USTAR üyelerini listeler.
   Seçili dosya arşivin yanında kendi adıyla çıkarılır. Hedefte aynı
   adlı bir dosya varsa çıkarma durur.

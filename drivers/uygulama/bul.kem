@@ -41,3 +41,64 @@ genel işlev bul_bayt_adimi(s: metin,d: Dizi<tam32>,bas: tam32,c: tam32) -> tam3
     eğer ((metin_bayt(s,i) olarak tam32)&255)==c { ver i+1; }
     ver i;
 }
+
+// Dosya araması kod noktalarını katlar. UTF-8 dizisinin kalan baytları
+// bir sonraki disk okumasına taşınır.
+genel yapı BulAkis { genel kod: tam32; genel eksik: tam32; genel enaz: tam32; genel eslesme: tam32; }
+
+genel işlev bul_katli_kodlar(m: metin) -> Dizi<tam32> {
+    değişken kodlar: Dizi<tam32> = utf8_coz(m);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(kodlar) {
+        dizi_yaz(kodlar,i,bul_harf(dizi_al(kodlar,i)));
+        i=i+1;
+    }
+    ver kodlar;
+}
+işlev bul_kod_adimi(xs: Dizi<tam32>,on_ek: Dizi<tam32>,bas: tam32,kod: tam32) -> tam32 {
+    değişken j: tam32=bas;
+    iken j>0 ve dizi_al(xs,j)!=kod { j=dizi_al(on_ek,j-1); }
+    eğer dizi_al(xs,j)==kod { j=j+1; }
+    ver j;
+}
+genel işlev bul_kod_on_ek(xs: Dizi<tam32>) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(dizi_boyut(xs));
+    eğer dizi_boyut(xs)==0 { ver d; }
+    dizi_ekle(d,0);
+    değişken i: tam32=1;
+    değişken j: tam32=0;
+    iken i<dizi_boyut(xs) {
+        j=bul_kod_adimi(xs,d,j,dizi_al(xs,i));
+        dizi_ekle(d,j); i=i+1;
+    }
+    ver d;
+}
+işlev bul_akis_kod(a: &değişken BulAkis,xs: Dizi<tam32>,on_ek: Dizi<tam32>,kod: tam32) -> mantıksal {
+    a.eslesme=bul_kod_adimi(xs,on_ek,a.eslesme,bul_harf(kod));
+    eğer a.eslesme==dizi_boyut(xs) {
+        a.eslesme=dizi_al(on_ek,a.eslesme-1);
+        ver doğru;
+    }
+    ver yanlış;
+}
+genel işlev bul_akis_adimi(a: &değişken BulAkis,xs: Dizi<tam32>,on_ek: Dizi<tam32>,bayt: tam32) -> mantıksal {
+    eğer dizi_boyut(xs)==0 { ver yanlış; }
+    eğer a.eksik>0 {
+        eğer bayt>=128 ve bayt<192 {
+            a.kod=a.kod*64+(bayt&63);
+            a.eksik=a.eksik-1;
+            eğer a.eksik>0 { ver yanlış; }
+            eğer a.kod<a.enaz veya a.kod>1114111 veya (a.kod>=55296 ve a.kod<=57343) {
+                a.eslesme=0; ver yanlış;
+            }
+            ver bul_akis_kod(a,xs,on_ek,a.kod);
+        }
+        a.eksik=0; a.eslesme=0;
+    }
+    eğer bayt<128 { ver bul_akis_kod(a,xs,on_ek,bayt); }
+    eğer bayt>=194 ve bayt<=223 { a.eksik=1; a.kod=bayt&31; a.enaz=128; }
+    değilse eğer bayt>=224 ve bayt<=239 { a.eksik=2; a.kod=bayt&15; a.enaz=2048; }
+    değilse eğer bayt>=240 ve bayt<=244 { a.eksik=3; a.kod=bayt&7; a.enaz=65536; }
+    değilse { a.eslesme=0; }
+    ver yanlış;
+}

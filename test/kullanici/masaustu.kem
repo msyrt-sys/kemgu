@@ -3,7 +3,7 @@ kullan drivers::fs::ustar::{ TarGirdisi, tar_listele, tar_verisi, tar_yol };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla, ifade_bilimsel };
-kullan drivers::uygulama::bul::{ satirda_bul, bul_on_ek, bul_bayt_adimi, bul_harf };
+kullan drivers::uygulama::bul::{ satirda_bul, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi, BulAkis, bul_harf };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi, tarih_bicim, takvim_unix };
 kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
@@ -3842,7 +3842,7 @@ işlev galeri_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam
 }
 
 yapı AramaTarama {
-    sorgu: metin; icerik: mantıksal; on_ek: Dizi<tam32>; kalan: tam64; giren: tam32;
+    sorgu: metin; icerik: mantıksal; kodlar: Dizi<tam32>; on_ek: Dizi<tam32>; kalan: tam64; giren: tam32;
     limit: mantıksal; sonuc: Dizi<metin>;
 }
 yapı AramaIs { durum: tam64; sorgu: metin; tampon: tam64; }
@@ -3861,20 +3861,20 @@ işlev arama_birak(a: &değişken MasaArama) {
 işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıksal {
     eğer sis_bilgi(yol,is)!=0 { ver yanlış; }
     değişken boy: tam64=sis_alan(is,0);
-    değişken n: tam32=metin_uzunluk(a.sorgu);
-    eğer boy<(n olarak tam64) { ver yanlış; }
+    eğer boy<(dizi_boyut(a.kodlar) olarak tam64) { ver yanlış; }
     eğer boy>1048576 veya boy>a.kalan { a.limit=doğru; ver yanlış; }
     değişken fd: tam64=sis_ac(yol,0);
     eğer fd<0 { ver yanlış; }
     eğer sis_dosya_akis(fd,1,boy)<0 ve boy>65536 { a.limit=doğru; sis_kapat(fd); ver yanlış; }
     a.kalan=a.kalan-boy;
-    değişken j: tam32=0;
+    değişken akis: BulAkis=BulAkis {kod:0,eksik:0,enaz:0,eslesme:0};
     değişken k: tam64=sis_oku(fd,is,1024);
     iken k>0 {
         değişken i: tam64=0;
         iken i<k {
-            j=bul_bayt_adimi(a.sorgu,a.on_ek,j,sis_bayt_al(is+i));
-            eğer j==n { sis_kapat(fd); ver doğru; }
+            eğer bul_akis_adimi(&değişken akis,a.kodlar,a.on_ek,sis_bayt_al(is+i)) {
+                sis_kapat(fd); ver doğru;
+            }
             i=i+1;
         }
         k=sis_oku(fd,is,1024);
@@ -3914,7 +3914,8 @@ işlev arama_bolgede(ham: tam64,bolge: tam64) {
         değişken is: *AramaIs=ham olarak *AramaIs;
         değişken p: *MasaArama=(*is).durum olarak *MasaArama;
         değişken sorgu: metin=metin_kes((*is).sorgu,0,metin_uzunluk((*is).sorgu));
-        değişken a: AramaTarama=AramaTarama {sorgu:sorgu,icerik:(*p).icerik,on_ek:bul_on_ek(sorgu),
+        değişken kodlar: Dizi<tam32> = bul_katli_kodlar(sorgu);
+        değişken a: AramaTarama=AramaTarama {sorgu:sorgu,icerik:(*p).icerik,kodlar:kodlar,on_ek:bul_kod_on_ek(kodlar),
             kalan:8388608,giren:0,limit:yanlış,sonuc:[]};
         arama_alt(&değişken a,(*p).yol,0,(*is).tampon);
         (*p).sorgu=sorgu; (*p).sonuc=a.sonuc; (*p).bolge=bolge;
@@ -5547,6 +5548,7 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
         eğer t.arama.bellek==0 { pnc_kimlik_kapat(m,no); ver yanlış; }
         değişken yol: metin=cwd;
         eğer erisim.kurulu { yol="/ev"; }
+        eğer metin_uzunluk(belge)>0 { yol=belge; }
         masa_metin_yaz(t.arama.bellek,yol); t.arama.yol=sis_dize(t.arama.bellek);
         arama_ciz(&değişken t);
     }
@@ -6913,6 +6915,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 } değilse { belge_tus(&değişken t,kod,mod,sis_alan(olay,2),is); }
                 dizi_yaz(oturumlar,no,t);
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+            } değilse eğer t.tur==MENU_DOSYALAR ve mod==2 ve kod==33 ve değil t.dosya.cop {
+                masa_hasar_izle(&değişken h,&m);
+                eğer masa_uygulama_ac(&değişken m,oturumlar,MENU_ARAMA,t.cwd,t.dosya.yol,is,erisim) {
+                    masa_hasar_fark(&değişken h,&m);
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
+                        değil masa_cubuk(&değişken m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                }
             } değilse eğer t.tur==MENU_DOSYALAR {
                 değişken yol: metin=dosya_tus(&değişken t,kod,sis_alan(olay,2),is);
                 dosya_ciz(&değişken t);
