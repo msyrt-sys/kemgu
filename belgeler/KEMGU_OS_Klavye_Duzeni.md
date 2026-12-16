@@ -90,6 +90,8 @@ Ctrl+C ön plan sürecini sonlandırır. Kabuk `^C` yazar ve komut almaya döner
 | Uygulama | Tuş | İşlem |
 |---|---|---|
 | Düzenleyici | Ctrl+F / Ctrl+B | İleri / geri ara. Dosyanın ucunda öbür uçtan devam eder. |
+| Web görüntüleyici | Ctrl+L, Alt+Sol / Alt+Sağ | Adres çubuğu, geri ve ileri. |
+| Web görüntüleyici | Ctrl+F, Ctrl+S | Sayfada bul ve HTML içeriğini `/ev` dizinine kaydet. |
 | Düzenleyici | Ctrl+I | Türkçe harfe duyarlı veya duyarsız karşılaştırmayı seç. |
 | Düzenleyici | Ctrl+H | Arananı ve yeni metni gir. 1 tek eşleşmeyi, 2 tümünü seçer. E uygular, H iptal eder. |
 | Düzenleyici | Ctrl+G | Birden başlayan satır numarasına git. |

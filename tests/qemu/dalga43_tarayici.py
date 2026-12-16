@@ -15,6 +15,7 @@ from time import monotonic
 from PIL import Image
 
 from dalga12_kahin import boot
+from dalga12_fat import Fat
 from dalga39_https_qemu import DNS, IP
 from dalga41_guncel_qemu import tls_hazirla
 from dalga42_masaustu_kahin import uygulama_hucre, seri_komut, tus_vur
@@ -231,11 +232,32 @@ def kos(w, derleyici, kaynak, ornek):
                     kare.save(ornek.with_suffix('.html.png'))
                 tus_vur(c, 'down')
                 satir(3, 'İkinci başlık', on=0x9dd9ff)
+                tus_vur(c, 'up')
+                tus_vur(c, 'f', 'ctrl')
+                satir(2, 'Bulunacak metin')
+                c.input('Koyu')
+                _, ppm = uygulama_hucre(c, 144, 196, 'koyu', on=0xffffff, arka=0x285482)
+                with Image.open(ppm) as kare:
+                    kare.save(ornek.with_suffix('.bul.png'))
+                tus_vur(c, 'f', 'ctrl')
+                c.input('bulunmaz')
+                satir(2, 'Eşleşme bulunamadı')
+                tus_vur(c, 's', 'ctrl')
+                satir(2, 'Dosya adı (/ev)')
+                c.input('../bozuk.html')
+                satir(2, 'Geçerli bir dosya adı girin')
+                tus_vur(c, 's', 'ctrl')
+                c.input('sayfa.html')
+                satir(2, 'Sayfa /ev altına kaydedildi')
+                tus_vur(c, 's', 'ctrl')
+                c.input('sayfa.html')
+                satir(2, 'Bu adda dosya zaten var')
                 git(f'http://{IP}/bozuk')
                 satir(5, 'Görünür', on=0x9dd9ff)
                 seri_komut(c, seri, 'masaustu kapat', b'cikis=0]\n')
             c.expected = c.output()
             c.shutdown()
+        assert Fat(usb[1].read()).get('/sayfa.html') == HTML
     print('DALGA48 HTTP OK HTTP/TLS, 301/302 sınırı, uzunluk, parçalı gzip, kesik yanıt ve zaman aşımı')
 
 

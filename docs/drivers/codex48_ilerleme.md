@@ -195,3 +195,25 @@ Eğik metin rengini kaldıran mutasyon iki derleyicide de
 `build/dalga48/09-html-{son,mutasyon}.log` altında.
 
 [HTML görünümü ve kaydırma çubuğu](dalga48_ekranlar/09_html.png)
+
+## 10. Web görüntüleyici penceresi
+
+Adres çubuğu, geri/ileri ve bağlantı tıklamaları önceki gezinmeyi
+sürdürüyor. Ctrl+F eşleşeni vurguluyor. Ctrl+S, belirtilen dosya
+adıyla yüklenen HTML'yi `/ev` altına kaydediyor. Aynı addaki dosya
+korunuyor. Kısayollar pencere, kılavuz ve yerleşik yardımda yer alıyor.
+
+`dalga43-tarayici` iki derleyicide yalnız yerel sunucularla adres,
+gezinme, arama ve kaydı doğruladı. FAT imajından okunan
+`sayfa.html` sunucu içeriğiyle bayt bayt eşleşti. Geçersiz dosya
+adı ve yinelenen kayıt reddedildi. Vurguyu bir hücre kaydıran
+mutasyon iki derleyicide de piksel karşılaştırmasında kırmızı verdi.
+Kayıtlar `build/dalga48/10-pencere*.log` altında.
+
+[Sayfa içi arama](dalga48_ekranlar/10_web_arama.png)
+
+## Ara tam takım 2
+
+Spark'ta onuncu bölümün ardından
+`make -k -j10 --output-sync=target test_tumu_olcum` başlatıldı.
+Ham çıktı `build/dalga48/ara-2.log` altında.

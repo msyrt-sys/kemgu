@@ -1939,6 +1939,10 @@ ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
 Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
 listeleri ve kalın vurguları terminalde biçimlendirir.
 
+Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
+sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
+dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.
+
 #### Grafik Ayarlar
 
 KEMGU menüsünden **Ayarlar**'ı açın. Bir satıra tıklayın veya oklarla
@@ -2103,6 +2107,13 @@ korur. Tarayıcı en çok beş yönlendirme izler ve 64 KiB'a kadar
 belge gösterir. Parçalı ve gzip sıkıştırılmış yanıtları okur.
 Doğrulanamayan sertifika, bozuk yanıt ve zaman aşımı ayrı iletiler
 gösterir.
+
+Ctrl+F sayfada arama alanını açar. Enter, büyük ve küçük harfleri
+eşleyerek sonucu vurgular ve görünür satıra kaydırır. Aynı terimi
+yeniden yazıp Enter'a basmak sıradaki eşleşmeyi gösterir. Ctrl+S
+sayfanın HTML içeriğini kaydeder. Dosya adını uzantısıyla girip
+Enter'a basın. Yeni dosya `/ev` altında oluşur. Aynı adlı dosya
+varsa başka bir ad seçebilirsiniz.
 
 #### Resim galerisi
 
