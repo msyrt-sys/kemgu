@@ -197,3 +197,14 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
 - Pano okuma akışının yayımlanmadığı mutasyon iki derleyicide de
   yapıştırma sonucunu bozdu. Dalga 45 görüntü alma ve pano geçmişi
   kapıları geçti. Ham kayıtlar `build/dalga52/12-*`.
+
+## 13. ARM64 konukta sözcük çözümleme
+
+- Özgün lexer, ayrı Model B kullanıcı ELF'i olarak üretildi. ARM64
+  MiniFS ve seri çıktı SVC'leriyle ASCII, Türkçe ve boş kaynak
+  konakla bayt bayt eşleşti. Eksik dosya ve geçersiz kip, sırasıyla
+  1 ve 2 çıkış değeri verdi.
+- İki derleyici hem KVM hem TCG'de geçti. Tab ayırıcılarını boşluğa
+  çeviren mutasyon iki derleyicide çıktı farkı verdi. Kâhin mevcut
+  ARM kapısına eklendi. Konuk ELF'i diskteki Model B yuvasından
+  başlatıldı. Ham kayıtlar `build/dalga52/13-*`.

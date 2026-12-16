@@ -1,0 +1,115 @@
+// ARM64 Model B ELF'i için özgün sözcük çözümleyicinin gerekli yerleşikleri.
+küresel değişken kat_yol: tam64=0;
+küresel değişken kat_tampon: tam64=0;
+küresel değişken kat_svc_bellek: tam64=0;
+küresel değişken kat_yazilan: tam32=0;
+küresel değişken kat_okuma_hatasi: mantıksal=yanlış;
+
+çıplak işlev kat_metin(p: tam64) -> metin {
+    değişken a: *metin=(&p) olarak *metin;
+    ver *a;
+}
+çıplak işlev kat_bayt(p: tam64,b: tam32) {
+    değişken a: *dtam8=p olarak *dtam8;
+    *a=b olarak dtam8;
+}
+çıplak işlev kat_yaz(s: metin) {
+    değişken a: *tam64=(&s) olarak *tam64;
+    değişken b: tam64=kat_svc_bellek+1025;
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n>1024 { ver; }
+    memcpy(b olarak *tam8,(*a) olarak *tam8,(n+1) olarak tam64);
+    kul_afd_svc(5,b,0,0);
+}
+çıplak işlev kat_satir(s: metin) {
+    kat_yaz(s);
+    kul_afd_svc(7,0,0,0);
+}
+çıplak işlev kat_bosalt() {
+    kat_bayt(kat_tampon+(kat_yazilan olarak tam64),0);
+    kat_yaz(kat_metin(kat_tampon));
+    kat_yazilan=0;
+}
+çıplak işlev kdl_yaz_karakter(c: tam32) {
+    // Lexer, belirteç biçimini ASCII baytlarıyla üretir.
+    kat_bayt(kat_tampon+(kat_yazilan olarak tam64),c);
+    kat_yazilan=kat_yazilan+1;
+    eğer kat_yazilan==1024 { kat_bosalt(); }
+}
+çıplak işlev kdl_yaz_tam(n: tam32) {
+    değişken sayi: tam64=n olarak tam64;
+    eğer sayi<0 { kdl_yaz_karakter(45); sayi=0-sayi; }
+    değişken bolen: tam64=1;
+    iken sayi/bolen>=10 { bolen=bolen*10; }
+    iken bolen>0 {
+        kdl_yaz_karakter(48+(sayi/bolen) olarak tam32);
+        sayi=sayi%bolen; bolen=bolen/10;
+    }
+}
+çıplak işlev kdl_arg_sayi() -> tam32 { ver 2; }
+çıplak işlev kdl_arg_al(i: tam32) -> metin {
+    eğer i==1 { ver kat_metin(kat_yol); }
+    ver "kemgu";
+}
+çıplak işlev kdl_dosya_oku(yol: metin) -> metin {
+    // Eski ARM SVC'si belgelenmiş kullanıcı penceresindeki tamponları alır.
+    değişken a: *tam64=(&yol) olarak *tam64;
+    değişken ad: tam64=kat_svc_bellek+2050;
+    değişken b: tam64=kat_svc_bellek+2066;
+    eğer metin_uzunluk(yol)!=4 { kat_okuma_hatasi=doğru; ver ""; }
+    memcpy(ad olarak *tam8,(*a) olarak *tam8,5);
+    değişken n: tam64=kul_afd_svc(18,ad,b,0);
+    eğer n<0 veya n>=512 { kat_okuma_hatasi=doğru; ver ""; }
+    ver kat_metin(b);
+}
+
+çıplak işlev kem_uart_bayt(b: tam32) {
+    eğer kat_tampon!=0 { kdl_yaz_karakter(b); }
+    eğer b==10 {
+        eğer kat_tampon!=0 { kat_bosalt(); }
+        kul_afd_svc(13,134,0,0);
+    }
+}
+çıplak işlev kdl_panik(s: metin) {
+    kat_satir(s);
+    kul_afd_svc(13,134,0,0);
+}
+çıplak işlev kdl_mimari_dizi_oob(i: tam32,n: tam32) { kdl_panik("kemgu: dizi araligi"); }
+
+çıplak işlev kat_lexer(rho: *tam8) -> tam64 {
+    değişken r: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+bl kemgu_lexer_main
+sxtw $0, w0"#
+            çıktı("=r",&r) girdi("r",rho)
+            bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}")
+            bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}")
+            bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
+            bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}")
+            bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}")
+        }
+    }
+    ver r;
+}
+çıplak işlev kat_cik(durum: tam64,sonuc: tam64) {
+    değişken p: *tam64=sonuc olarak *tam64;
+    *p=durum;
+    kul_afd_svc(13,durum,0,0);
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"b ."# } }
+}
+çıplak işlev _start(kip: tam64,yol: tam64,sonuc: tam64,svc_bellek: tam64) {
+    kat_svc_bellek=svc_bellek;
+    kem_heap_kur(0x54020000,0x540e0000);
+    eğer kat_metin(kip)!="--token" {
+        kat_satir("Kullanim: kemgu --token <MiniFS-adi>"); kat_cik(2,sonuc); ver;
+    }
+    kat_yol=yol;
+    kat_tampon=kat_svc_bellek;
+    değişken durum: tam64=kat_lexer(kdl_global_bolge_al());
+    eğer kat_okuma_hatasi {
+        kat_satir("kemgu: kaynak okunamadi"); kat_cik(1,sonuc); ver;
+    }
+    kat_bosalt();
+    kat_cik(durum,sonuc);
+}

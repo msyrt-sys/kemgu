@@ -59,3 +59,20 @@ bellek için kullanıcı heap'inin ulaştığı en yüksek adresi kullanır.
 Konak süresine süreç başlatma ve çıktı yakalama dahildir. ELF'in
 kullanıcı heap alanı 8 MiB'dır. Tam ham sonuçlar `build/dalga52/03-olcum-*`
 altında yer alır.
+
+## 13. ARM64 kullanıcı ELF'i
+
+Özgün `selfhost/lexer.kem`, Model B yükleyicisinin okuyacağı ayrı
+bir AArch64 ELF'e bağlandı. Model B yükleyicisi kod sayfalarını
+çalıştırılabilir ve salt okunur eşler. Lexer MiniFS kaynağını SVC 18
+ile okur ve token baytlarını SVC 5 üzerinden seriye yazar. SVC
+tamponları mevcut ARM kullanıcı penceresinde kalır.
+
+`python3 tests/qemu/dalga52_arm_token.py build/kemgu` ve aynı
+komutun `build/codegen` sürümü üç kaynakla konak `--token`
+çıktısını bayt bayt denetler. Eksik kaynak ve desteklenmeyen kip
+de kapıda sınanır. İki derleyici KVM ve TCG'de aynı sonucu verdi.
+
+ARM seri kabuğunun `calistir` komutu betik çalıştırır. ELF ve
+parametreleri bu kâhin Model B yükleyicisine diskten verir.
+MiniFS'in bu yolunda kaynak adı dört bayt, içerik en çok 511 bayttır.
