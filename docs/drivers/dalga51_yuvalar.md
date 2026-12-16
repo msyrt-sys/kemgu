@@ -20,6 +20,12 @@ yuva ve sürümün kaydını iyi olarak işaretler. Sayaç sıfırken başlayan
 bir sonraki açılış yuvayı reddeder. Seçilen ELF biçim denetiminden
 geçemezse aynı açılışta iyi yuva devreye girer.
 
+ARM64 QEMU `virt`, aynı ESP biçimini `BOOTAA64.EFI` ile kullanır.
+256 MiB'lık EDK2 testinde KEMGU, DTB'yi ve seçilen yuvayı firmware'den
+alır. Sağlık kaydı RAMFB masaüstü çizildikten sonra yazılır. Bu
+mimaride yuvalar konakta hazırlanır. Aşağıdaki ağdan kurulum menüsü ve
+komut x86_64 kurulumuna aittir.
+
 ## İmzalı dosya paketi
 
 `KEMUPD2` paketi 128 baytlık Dalga 41 imzalı başlık yapısını kullanır.

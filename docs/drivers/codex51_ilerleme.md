@@ -209,3 +209,13 @@ self-host için %100,50 → %1,45 oldu. Her iki derleyicide QMP 27 örneğin
 WFI ile örneklerin tamamı reddedildi. İki derleyicide Dalga 43 ARM
 RAMFB, x86 A/B ve paket kapıları da geçti. Ham kayıtlar
 `build/dalga51/12-*.log`. [ARM64 RAMFB](dalga51_ekranlar/12_arm.png)
+
+## 13. Kullanıcı kılavuzu
+
+Güncellemenin yönetici oturumundan çalıştırılması, elle A/B seçiminin
+ardından otomatik kipe dönüş, masaüstündeki güç onayı, boşta ekran
+ayarı ve çekirdek göstergeleri kılavuzda yer alıyor. ARM64'te ESP
+yuvalarının hazırlığı ve 256 MiB QEMU koşulu belirtildi. İki konak
+aracının yardımı, üretilen kılavuz dizini ve lint geçti. Geçici bir
+kopyada kırılan yuva kılavuzu bağlantısı reddedildi. Ham kayıtlar
+`build/dalga51/13-*.log`.

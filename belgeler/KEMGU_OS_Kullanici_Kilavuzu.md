@@ -81,9 +81,10 @@ ag durum
 
 ### Güç düğmesi
 
-ACPI güç düğmesine bir kez basıldığında masaüstü **Kapatılıyor** iletisini
-gösterir. KEMGU pencere yerleşimini ve oturumu kaydedip diskleri eşitler.
-Sonraki açılışta masaüstü son yerleşimi geri yükler.
+ACPI güç düğmesine bir kez basıldığında masaüstü kapanış onayını açar.
+Enter ile onaylayın veya Esc ile kapatın. KEMGU kapanırken pencere
+yerleşimini ve oturumu kaydedip diskleri eşitler. Sonraki açılışta
+masaüstü son yerleşimi geri yükler.
 
 Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
 oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
@@ -94,6 +95,12 @@ KEMGU pencere yerleşimini diske kaydeder. QEMU uyanışında EFI üzerinden
 ekran, ağ ve USB başlatılır ve kayıtlı pencereler açılır. Bellekteki süreç
 durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
 
+**Ayarlar → Ekran** bölümünde **F5** parlaklığı, **F6** boşta ekran
+süresini değiştirir. Boşta kalan x86 işlemcileri kesmeye kadar bekler.
+`donanim rapor` çıktısındaki `ACPI _CST`, `ACPI _PSS` ve `AP MWAIT`
+satırları donanım keşfini ve yardımcı işlemcilerin bekleme kipini gösterir.
+QEMU'daki ARM64 RAMFB masaüstü, boşta zamanlayıcı kesmesine kadar WFI
+ile bekler.
 
 ## Donanım
 
@@ -292,12 +299,16 @@ geri_yukle /diskler/usb0p1/yedek.zip
 ## Güncelleme
 
 ESP çekirdek yuvaları ayarlanmış sistemlerde `guncelle` imzalı KEMUPD2
-paketini boşta olan yuvaya yazar. HTTP ve HTTPS adresleri kullanılabilir.
+paketini boşta olan yuvaya yazar. Yönetici oturumunda HTTP veya HTTPS
+adresi kullanılabilir.
 Aynı işlem masaüstünde **Ayarlar → Ağ → Güncelle** ile başlatılır. Adresi
 ayarlara girip Enter'a basın. Yeni sürüm hazır olduğunda yeniden başlatın.
 UEFI, sonraki açılışta yeni yuvayı dener. Masaüstü aşaması tamamlanırsa
 seçim kalıcı olur. İki başarısız denemeden sonraki açılış önceki iyi yuvayı
-seçer. Yuva kurulumu ve yerel paket sunumu
+seçer. Elle geri dönmek için ESP'deki `/EFI/KEMGU/AYAR.TXT` içinde iyi
+yuvanın harfini `cekirdek_yuvasi=A` veya `cekirdek_yuvasi=B` olarak
+belirtin. Ağ güncellemesine dönmeden önce `cekirdek_yuvasi=otomatik`
+yazıp yeniden açın. Yuva kurulumu ve yerel paket sunumu
 [ESP çekirdek yuvaları kılavuzunda](../docs/drivers/dalga51_yuvalar.md) açıklanır.
 
 ### Ham disk bölümlü kurulumlar
@@ -2146,6 +2157,9 @@ süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir. A
 grafikler son 60 saniyeyi soldan sağa çizer. Üst satırdaki C0, C1 ve
 sonraki değerler her çekirdeğin son ölçüm aralığındaki kullanımını gösterir.
 Çekirdekler tek satıra sığmazsa F3 ile sonraki grubu açın.
+Kabuktaki `islemci` komutu çevrimiçi çekirdekleri, APIC kimliklerini,
+zamanlayıcı sayacını, farklı süreç sayısını ve birikimli boşta oranını
+gösterir. Örneğin dört çekirdekli bir konukta C0–C3 görünür.
 Bir süreç seçin ve Delete'e
 basın. Enter sonlandırmayı onaylar, Esc isteği iptal eder. Oturumun
 masaüstü süreci bu listeden sonlandırılamaz.
