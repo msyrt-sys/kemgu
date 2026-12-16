@@ -3601,6 +3601,7 @@ işlev ag_kur() -> sonuç<mantıksal,metin> {
             ag_pci_hata=3;
             eğer bm_esit(e,"e1000 BAR0") { ag_pci_hata=1; }
             eğer bm_esit(e,"e1000 icin cerceve yok") { ag_pci_hata=2; }
+            eğer bm_esit(e,"e1000 sifirlama zaman asimi") veya bm_esit(e,"surucu init zaman asimi") { ag_pci_hata=4; }
         }
         ver hata(e);
     } tamam(v)=>{
@@ -3799,6 +3800,12 @@ işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
     eğer phy<=0 veya phy==65535 { ver hata("I219 PHY kimligi yok"); }
     ver tamam(doğru);
 }
+işlev ag_e1k_init_durdur(bdf: tam32,bar: tam64,eski: tam32) {
+    kem_mmio_yaz32(bar+216,4294967295);
+    kem_mmio_yaz32(bar+256,0); kem_mmio_yaz32(bar+1024,0);
+    kem_dma_bariyeri();
+    kem_pci_yaz16(bdf,4,(eski&65531)|1024);
+}
 işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken n: tam64 = 0;
@@ -3812,6 +3819,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
             eğer model==8 { ag_pci_aday=bdf+1; ver ag_rtl_kur(bdf); }
             eğer kem_mmio_oku64(p+8)==0 ve model>=1 ve model<=3 {
                 ag_pci_aday=bdf+1;
+                değişken son: tam64=surucu_init_son(500);
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
                 değişken eski: tam32 = kem_pci_oku16(bdf,4);
@@ -3838,7 +3846,9 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                 s.model=model;
                 eğer pch { s.sira=6; }
                 değişken y: GcYanit = gc_bos();
-                iken doğru {
+                değişken hata_metin: metin="surucu init zaman asimi";
+                değişken sur: mantıksal=doğru;
+                iken sur ve değil surucu_init_asim(son) {
                     değişken istek: GcIstek = e1k_adim(&değişken s,y);
                     eşleş istek {
                         GcIstek::Bitti => {
@@ -3847,15 +3857,16 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                             eğer ag_vektor<0 { ag_vektor=ag_intx(bdf); }
                             ver tamam(doğru);
                         }
-                        GcIstek::Hata(m) => {
-                            kem_mmio_yaz32(bar+256,0); kem_mmio_yaz32(bar+1024,0);
-                            kem_pci_yaz16(bdf,4,eski&65531);
-                            eğer değil ust { uefi_surec_iade(dma,AG_DMA_SAYFA); }
-                            ver hata(m);
-                        }
+                        GcIstek::Hata(m) => { hata_metin=m; sur=yanlış; }
                         _ => { y=bm_yurut(bar,istek); }
                     }
                 }
+                ag_e1k_init_durdur(bdf,bar,eski);
+                eğer bm_esit(hata_metin,"surucu init zaman asimi") veya bm_esit(hata_metin,"e1000 sifirlama zaman asimi") {
+                    surucu_init_durdur(bdf,kd_pci_surucu_biti(model,kimlik),"E1000");
+                }
+                eğer değil ust { uefi_surec_iade(dma,AG_DMA_SAYFA); }
+                ver hata(hata_metin);
             }
         }
         ver tamam(yanlış);
@@ -5838,7 +5849,7 @@ işlev kd_pci_uart_kur() {
     }
 }
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
-    eğer kd_pci_kara(model,kim) { ver "açılış ayarında kapalı"; }
+    eğer kd_pci_ayar_kara(model,kim) { ver "açılış ayarında kapalı"; }
     güvensiz {
         eğer model==PCI_UART {
             eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
@@ -5851,6 +5862,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
                 eşleş ag_pci_hata {
                     1=>{ver "başlatılamadı ağ BAR penceresi geçersiz";}
                     2=>{ver "başlatılamadı ağ DMA belleği ayrılamadı";}
+                    4=>{ver "başlatılamadı ağ init zaman asimi";}
                     _=>{ver "başlatılamadı ağ sıfırlama veya kuyruk kurulumu";}
                 }
             }
@@ -5881,6 +5893,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         eğer model==PCI_AHCI { bir=5; }
         değişken bar: tam64=ag_pci_pencere(bdf,bir,0,4096);
         için ay: d.aygitlar { eğer bar!=0 ve ay.bar==bar { ver "bağlı"; } }
+        eğer model==PCI_NVME ve surucu_init_engel(2) { ver "başlatılamadı NVMe init zaman asimi"; }
         ver "kullanılabilir disk yok";
     }
     eğer (sinif>>8)==0x0104 { ver "RAID kipinde; AHCI sürücüsü bağlanmadı"; }
@@ -7713,17 +7726,23 @@ yapı HdaHalkalar { bar: tam64; dma: tam64; corb: tam32; rirb: tam32; bitis: tam
 yapı HdaCodec { adres: tam32; kimlik: tam64; grup: tam32; ilk: tam32; agac: Dizi<HdaDugum>; yol: HdaYol; }
 
 işlev hda_reset(bar: tam64) -> mantıksal {
+    ver hda_reset_sinirli(bar,0);
+}
+işlev hda_reset_sinirli(bar: tam64,bitis: tam64) -> mantıksal {
     değişken durum: tam64=0;
     iken durum<=1 {
         kem_mmio_yaz32(bar+8,durum);
         değişken son: tam64=kem_tik_oku()+10;
         iken (kem_mmio_oku32(bar+8)&1)!=durum {
-            eğer kem_tik_oku()>=son { ver yanlış; }
+            eğer kem_tik_oku()>=son veya surucu_init_asim(bitis) { ver yanlış; }
             kem_bekle_us(10);
         }
         // Intel HDA §4.1: reset sonrasında codec bağlantı bildirimi için giriş zamanı.
         değişken bekle: tam64=kem_tik_oku()+2;
-        iken kem_tik_oku()<bekle { kem_bekle_us(100); }
+        iken kem_tik_oku()<bekle {
+            eğer surucu_init_asim(bitis) { ver yanlış; }
+            kem_bekle_us(100);
+        }
         durum=durum+1;
     }
     ver doğru;
@@ -7747,15 +7766,14 @@ işlev hda_halkalari_kur(bar: tam64, dma: tam64) -> mantıksal {
 }
 
 işlev hda_komut(h: &değişken HdaHalkalar, adres: tam32, no: tam32, fiil: tam32, veri: tam32) -> tam64 {
-    eğer h.bitis!=0 ve kem_tik_oku()>=h.bitis { ver -1; }
+    eğer surucu_init_asim(h.bitis) { ver -1; }
     h.corb=(h.corb+1)&255;
     kem_mmio_yaz32(h.dma+4*(h.corb olarak tam64),hda_emir(adres,no,fiil,veri));
     kem_dma_bariyeri();
     kem_mmio_yaz16(h.bar+72,h.corb);
     değişken son: tam64=kem_tik_oku()+5;
-    eğer h.bitis!=0 ve h.bitis<son { son=h.bitis; }
     iken (kem_mmio_oku16(h.bar+88)&255)==h.rirb {
-        eğer kem_tik_oku()>=son { ver -1; }
+        eğer kem_tik_oku()>=son veya surucu_init_asim(h.bitis) { ver -1; }
         kem_bekle_us(10);
     }
     h.rirb=(h.rirb+1)&255;
@@ -7840,7 +7858,7 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
 işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıksal) -> seçimlik<HdaCodec> {
     değişken varolan: tam32=kem_mmio_oku16(h.bar+14)&32767;
     değişken adres: tam32=0;
-    iken adres<15 ve (h.bitis==0 veya kem_tik_oku()<h.bitis) {
+    iken adres<15 ve değil surucu_init_asim(h.bitis) {
         eğer (varolan&(1<<adres))!=0 {
             değişken kimlik: tam64=hda_komut(h,adres,0,3840,0);
             eğer kimlik>0 ve kimlik!=4294967295 {
@@ -7852,7 +7870,7 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıks
                 değişken aralik: tam64=hda_komut(h,adres,0,3840,4);
                 değişken grup: tam32=((aralik>>16)&255) olarak tam32;
                 değişken son: tam32=grup+((aralik&255) olarak tam32);
-                iken aralik>=0 ve grup<son ve grup<128 ve (h.bitis==0 veya kem_tik_oku()<h.bitis) {
+                iken aralik>=0 ve grup<son ve grup<128 ve değil surucu_init_asim(h.bitis) {
                     değişken tur: tam64=hda_komut(h,adres,grup,3840,5);
                     eğer tur>=0 ve (tur&255)==1 {
                         eşleş hda_agac_oku(h,adres,grup,kimlik,giris,tani) { hiç=>{} değer(c)=>{ver değer(c);} }
@@ -7866,19 +7884,26 @@ işlev hda_codec_ara(h: &değişken HdaHalkalar,giris: mantıksal,tani: mantıks
     ver hiç;
 }
 
-işlev kd_pci_kara(model: tam32,kimlik: tam64) -> mantıksal {
+işlev kd_pci_surucu_biti(model: tam32,kimlik: tam64) -> tam64 {
     eğer model>=PCI_XHCI ve model<=PCI_UART {
-        ver uefi_surucu_kapali((1 olarak tam64)<<(model-PCI_XHCI));
+        ver (1 olarak tam64)<<(model-PCI_XHCI);
     }
-    eğer kimlik==0x156f8086 ve uefi_surucu_kapali(8192) { ver doğru; }
+    eğer kimlik==0x156f8086 { ver 8192; }
     eşleş model {
-        1=>{ver uefi_surucu_kapali(256);}
-        2=>{ver uefi_surucu_kapali(512);}
-        3=>{ver uefi_surucu_kapali(1024);}
-        4=>{ver uefi_surucu_kapali(2048);}
-        8=>{ver uefi_surucu_kapali(4096);}
-        _=>{ver yanlış;}
+        1=>{ver 256;}
+        2=>{ver 512;}
+        3=>{ver 1024;}
+        4=>{ver 2048;}
+        8=>{ver 4096;}
+        _=>{ver 0;}
     }
+}
+işlev kd_pci_ayar_kara(model: tam32,kimlik: tam64) -> mantıksal {
+    ver uefi_surucu_kapali(kd_pci_surucu_biti(model,kimlik)) veya
+        (kimlik==0x156f8086 ve uefi_surucu_kapali(512));
+}
+işlev kd_pci_kara(model: tam32,kimlik: tam64) -> mantıksal {
+    ver kd_pci_ayar_kara(model,kimlik) veya surucu_init_engel(kd_pci_surucu_biti(model,kimlik));
 }
 işlev pci_uygun_aygit(surucu: tam32) -> sonuç<tam32,metin> {
     eğer kd_pci_kara(surucu,0) { ver hata("surucu kara listede"); }
@@ -7902,9 +7927,9 @@ işlev hda_codec_oku(bar: tam64,
 ) -> sonuç<HdaCodec,metin> {
     değişken dma: tam64=kullan(pencere);
     // Sıfırlama ve bütün codec keşfi için ortak süre. Her komut kalan süreyi kullanır.
-    değişken bitis: tam64=kem_tik_oku()+100;
+    değişken bitis: tam64=surucu_init_son(1000);
     değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA init zaman asimi");
-    eğer hda_reset(bar) {
+    eğer hda_reset_sinirli(bar,bitis) {
         sonuc=hata("HDA halka baslatilamadi");
         eğer hda_halkalari_kur(bar,dma) {
             değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:bitis};
@@ -7918,7 +7943,7 @@ işlev hda_codec_oku(bar: tam64,
     kem_dma_bariyeri();
     eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 { ver hata("HDA DMA durdurulamadi"); }
     uefi_surec_iade(dma,1);
-    eğer kem_tik_oku()>=bitis { ver hata("HDA init zaman asimi"); }
+    eğer surucu_init_asim(bitis) { ver hata("HDA init zaman asimi"); }
     ver sonuc;
 }
 
@@ -7930,7 +7955,17 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
     eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
     değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-    ver hda_codec_oku(bar,pencere,tani);
+    eşleş hda_codec_oku(bar,pencere,tani) {
+        hata(e)=>{
+            eğer bm_esit(e,"HDA init zaman asimi") veya bm_esit(e,"HDA DMA durdurulamadi") {
+                kem_mmio_yaz32(bar+32,0); kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
+                kem_dma_bariyeri();
+                surucu_init_durdur(bdf,8,"HDA");
+            }
+            ver hata(e);
+        }
+        tamam(c)=>{ver tamam(c);}
+    }
 }
 
 işlev ks_ses_kesfet() {
@@ -7943,7 +7978,6 @@ işlev ks_ses_kesfet() {
                     değilse eğer bm_esit(e,"HDA codec cikis yolu yok") { ses_hda_hata=3; }
                     değilse eğer bm_esit(e,"HDA init zaman asimi") {
                         ses_hda_hata=4;
-                        kgun_ilet("SURUCU ZAMAN ASIMI HDA",2);
                     }
                 }
             }

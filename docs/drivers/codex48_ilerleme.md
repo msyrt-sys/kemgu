@@ -124,3 +124,19 @@ Süre raporu bazı hedeflerde bütçe uyarısı verdi.
 Ham çıktı `build/dalga48/ara-1.log`, süre raporu
 `build/dalga48/ara-1-rapor.txt`, satır ölçümleri
 `build/dalga48/ara-1-zaman.tsv` altında.
+
+## 6. Sürücü başlatma bekçisi
+
+HDA codec keşfi, Intel ağ kartı ve NVMe başlatması ortak bitiş zamanı
+denetimini kullanıyor. Süre dolunca sürücü kancası DMA ve kesmeleri
+kapatıyor. PCI veri yolu erişimi de kapatılıyor ve sürücü o açılış
+için kara listeye alınıyor. Sözleşme
+[Sürücü başlatma bekçisi](../../belgeler/KEMGU_OS_Donanim_Baslatma_Bekcisi.md)
+belgesinde.
+
+`make -f tests/drivers/Makefile.drivers dalga48-bekci` iki derleyicide
+hem üç aygıt sağlıklıyken hem de üçü yanıtsızken geçti. QMP sürücü
+yazmaçlarını ve PCI erişimini, FAT okuyucusu üç süre aşımı ile temiz
+kapanış kaydını doğruladı. Kara listenin önceki bitlerini düşüren
+mutasyon iki derleyicide 266 yerine 8 değeriyle reddedildi.
+Kayıtlar `build/dalga48/06-bekci-{guncel,mutasyon}.log` altında.

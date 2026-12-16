@@ -2437,3 +2437,12 @@ dalga48-erken:
 
 _dalga48-erken: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga48_acilis.sh
+
+.PHONY: dalga48-bekci _dalga48-bekci
+test-drivers: dalga48-bekci
+
+dalga48-bekci:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga48-bekci: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga48_bekci.sh
