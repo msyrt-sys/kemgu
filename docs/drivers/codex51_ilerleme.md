@@ -180,3 +180,10 @@ tablosundaki adlar ilk koşuyla eşleşti. Altı geçici dizin koşu öncesi
 ayrıldı, disk denetimi başlangıç ve sonda sıfır geçici dizin buldu.
 Önbellek kapısı ve iki bileşik kapı süre bütçesinin üstünde kaldı.
 Ham kayıtlar `build/dalga51/tam-10/`.
+
+## 11. Yük taramasının durumu
+
+Claude'un günlüğü 19.28 TRT'de 61 tur ve tamamlanan 20 kapı gösteriyordu.
+139 kapılık tarama sürüyordu. Eski ARM SMP ve x86 açılış düşüşleri,
+Dalga 50'deki doğruluk, ilerleme ve başarım kanıtlarıyla eşleştirildi.
+[Tarama özeti](dalga51_yuk_taramasi.md)
