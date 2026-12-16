@@ -6379,7 +6379,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         }
                     }
                 }
-            } değilse eğer ham_kod==38 ve ham_mod==6 ve değil kisayol.duzen {
+            } değilse eğer ham_kod==38 ve (ham_mod==6 veya (ham_mod==0 ve super!=0)) ve değil kisayol.duzen {
                 menu_tusu=doğru;
                 eğer sis_masa_kilit(0,0)==0 {
                     eğer değil masa_kilit_ekran(&m,olay,is) { ver 3; }

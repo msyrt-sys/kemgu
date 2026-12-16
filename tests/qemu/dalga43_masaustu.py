@@ -2281,6 +2281,53 @@ def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
     print('Ayarlar EFI OK: geçersiz giriş diske yazılmadı, NTP yeniden açılışta kapalı, diğer satırlar korundu', flush=True)
 
 
+def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
+    from hashlib import sha256
+
+    parola = 'gizli491'
+    tuz = '0123456789abcdef0123456789abcdef'
+    ozet = sha256((tuz + parola).encode()).hexdigest()
+    hesaplar = f'yonetici:0:0:/ev:{tuz}:{ozet}\n'.encode()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        'sistem': {'kullanicilar': hesaplar},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        ilk = c.output()
+        assert b'GIRIS HAZIR\n' in ilk
+        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+        screendump(q.f, ornek, q.response)
+        for aday in ('hatali491', parola):
+            n = len(c.output())
+            c.input('yonetici')
+            bekle('yerel parola istemi', c.output,
+                  lambda s: b'PAROLA\nOKU HAZIR\n' in s[n:], surec=p)
+            uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=0xffffff, arka=0x17283b)
+            from uefi_kabuk_kahin import keys
+            for harf in aday:
+                tus, shift = keys(harf)
+                c.vurus(tus, 'shift' if shift else None)
+            t0 = perf_counter()
+            c.vurus('ret')
+            hedef = b'GIRIS yonetici\n' if aday == parola else b'giris basarisiz'
+            bekle('yerel giriş sonucu', c.output, lambda s: hedef in s[n:], surec=p)
+            if aday != parola:
+                assert perf_counter() - t0 >= 0.45
+                uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+            assert aday.encode() not in c.output()
+        konum = baslat(c)
+        tus_vur(c, 'l', 'meta_l')
+        uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
+        c.input(parola)
+        uygulama_hucre(c, 72, 92, '> ')
+        kapat(c, konum)
+        c.shutdown()
+    assert Fat(veri.read()).get('/SISTEM/kullanicilar') == hesaplar
+    assert parola.encode() not in veri.read()
+    print('Yerel oturum OK: parola gizli, yanlış deneme gecikti, tuzlu özet değişmedi', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2297,6 +2344,7 @@ def main():
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
         'ayar-efi-d49': ayar_efi_kos,
+        'yerel-giris-d49': yerel_giris_kos,
         'arsiv-d49': arsiv_kos,
         'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,

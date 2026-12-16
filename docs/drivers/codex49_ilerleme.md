@@ -173,3 +173,12 @@ Geçersiz değer reddedildi ve ham dosya aynı kaldı. NTP değişikliği
 yeniden açılışta etkinleşti. `dalga49-ayarlar` senaryosu iki
 derleyiciyle geçti. Önceki masaüstü iki derleyicide F12 görüntü
 denetimini geçemedi. Ekran örneği `11_ayarlar.png`.
+
+## 12. Yerel oturum
+
+Grafik ekranda hesap adı ve gizli parola girişi var olan tuzlu özet
+doğrulamasına bağlandı. Yanlış parola yarım saniye bekledi. Parola
+seri çıktıda ve veri bölümünde bulunmadı. Super+L, parola ile açılan
+kilidi etkinleştirdi. `dalga49-giris` senaryosu iki derleyiciyle
+geçti. Önceki çekirdek her iki görsel kapıda oturum panelini
+gösteremedi. Ekran örneği `12_giris.png`.

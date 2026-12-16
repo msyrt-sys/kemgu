@@ -1875,6 +1875,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
+| Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | `dalga49-giris` |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
@@ -2236,6 +2237,18 @@ açılışta uygulanır. Geçersiz girişte pencere hata gösterir.
 x86_64 masaüstünde Ayarlar'a girip F4'e basın. Pencere gölgesi açılır
 ve yeni açılan pencerenin üst kenarı kısa süre vurgulanır. F4 aynı
 ayarları kapatır. Kurulu imaj seçiminizi saklar.
+
+#### Yerel oturum ve ekran kilidi
+
+Kullanıcı hesabı bulunan kurulu x86 sisteminde açılıştaki Yerel
+Oturum ekranına hesap adını yazıp Enter'a basın. Parolayı girip
+yeniden Enter'a basın. Parola ekrana veya seri günlüğe yazılmaz.
+Yanlış paroladan sonra çekirdek yarım saniye bekler. Hesap dosyasında
+parolanın tuzlu özeti saklanır. Metin kabuğunda `giris <ad>` ve
+`cikis` komutları da kullanılabilir.
+
+Masaüstünde Super+L ekranı kilitler. Ctrl+Alt+L de aynı işlemi yapar.
+Yeniden girişte parolanızı yazarak açık pencerelere dönün.
 
 #### Masaüstünde oturum ve çöp kutusu
 
