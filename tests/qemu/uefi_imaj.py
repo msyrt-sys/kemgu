@@ -8,7 +8,7 @@ from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, K
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
                 yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None, ssh=None,
-                 tani=False, panik=False, tani_ayar=None):
+                 tani=False, panik=False, tani_ayar=None, esp_yuvalar=None):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -45,6 +45,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not 1 <= len(tani_ayar) <= 1024:
             raise ValueError('EFI AYAR.TXT boyutu 1 ile 1024 bayt arasında olmalı')
         uretici_girdiler+=entry(b'AYAR    TXT',ayir(tani_ayar),len(tani_ayar))
+    if esp_yuvalar is not None:
+        for yuva, (cekirdek, kayit) in zip((b'A', b'B'), esp_yuvalar, strict=True):
+            uretici_girdiler+=entry(b'KERN-'+yuva+b'  ELF',ayir(cekirdek),len(cekirdek))
+            uretici_girdiler+=entry(b'YUVA-'+yuva+b'  DAT',ayir(kayit),len(kayit))
     directory(uretici,efidir,uretici_girdiler)
     cekirdek=entry(b'CEKIRDEKELF',elffile,len(elf))
     if ntp_otomatik:

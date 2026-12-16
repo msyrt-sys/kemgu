@@ -10072,6 +10072,38 @@ işlev kd_guncel_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     } }
 }
 
+işlev kd_esp_yuva_kaydi(i: tam32) -> metin {
+    eğer i==1 { ver "/EFI/KEMGU/YUVA-A.DAT"; }
+    ver "/EFI/KEMGU/YUVA-B.DAT";
+}
+
+işlev kd_esp_yuva_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=uefi_esp_yuva();
+    eğer i==0 veya uefi_acilis_kipi()==1 { ver tamam(yanlış); }
+    eğer d.kok<0 { ver hata("guncelle: acilis ESP'si yok"); }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya k.kesik {
+        ver hata("guncelle: acilis ESP'si yazilabilir degil");
+    }
+    değişken surum: tam64=uefi_esp_yuva_surum();
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_kaydi(i)};
+    eşleş kv_tum(d,y,512) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=512 veya değil kur_bayt::imza_esit(b,0,"KEMAB41") veya oku_u8(b,7)!=0 veya
+            arsiv_saglama::crc32(b,0,508)!=oku_le32(b,508) veya oku_le64(b,8)!=surum {
+            ver hata("guncelle: ESP yuva kaydi uyusmuyor");
+        }
+        eğer oku_le32(b,24)==2 { ver tamam(yanlış); }
+        değişken boy: tam32=oku_le32(b,16) olarak tam32;
+        eğer oku_le32(b,24)!=1 veya oku_le32(b,20)>1 veya boy<64 veya boy>GUNCEL_IMAJ_AZAMI {
+            ver hata("guncelle: ESP deneme kaydi gecersiz");
+        }
+        eşleş kd_esp_yaz(d,y,guncel_yuva_yaz(surum,boy,0,2),doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            ekran_cift_yaz(kd_tamsayi("GUNCELLE ESP SAGLIKLI",surum));
+            ver tamam(v);
+        } }
+    } }
+}
+
 işlev kd_guncel_yaz(a: &değişken BlokDonanim,p: DiskBolumu,imaj: Dizi<dtam8>,surum: tam64) -> sonuç<mantıksal,metin> {
     değişken ofs: tam32=0; değişken toplam: tam32=dizi_boyut(imaj);
     iken ofs<toplam {
@@ -12221,6 +12253,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş kd_esp_donanim(d,x,indeks) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
     kd_panik_esp(d);
     kd_acilis_asama_esp(d,14);
+    eşleş kd_esp_yuva_saglik(d) { hata(e)=>{kgun_ilet(metin_birlestir("UYARI ",e),2);} tamam(v)=>{} }
     güvensiz {
         // Çekirdek girişi ile ilk kabuk işareti arasında geçen süreyi kaydet.
         eğer ks_acilis_ms==0 ve kap_tsc_bas>0 ve kap_tsc_ms>0 {

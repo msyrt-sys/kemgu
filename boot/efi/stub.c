@@ -71,7 +71,12 @@ static U64 surucu_kapali(const char *b,U64 n){
  }
  return 0;
 }
-static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U64 *menu,U64 *kara) {
+static int satir_esit(const char *b,U64 n,const char *metin){
+ U64 i=0;while(i<n&&metin[i]&&metin[i]==b[i])++i;
+ return i==n&&!metin[i];
+}
+enum { YUVA_KAPALI, YUVA_A, YUVA_B, YUVA_OTOMATIK };
+static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U64 *menu,U64 *kara,U32 *yuva) {
  Dosya *f=0;
  if(kok->ac(kok,&f,L"\\EFI\\KEMGU\\AYAR.TXT",1,0)&&
     kok->ac(kok,&f,L"\\KEMGU\\AYAR.TXT",1,0))return;
@@ -85,6 +90,9 @@ static void acilis_ayar(Dosya *kok,U64 *etkin,U64 *istisna,U16 *port,U32 *hiz,U6
   while(j<boy&&ac[j]&&b[i+j]==ac[j])++j;
   if(j==6&&boy==6)*etkin=1;
   if(ondalik(b+i,boy,"acilis_menu=")==1)*menu=1;
+  if(satir_esit(b+i,boy,"cekirdek_yuvasi=A"))*yuva=YUVA_A;
+  if(satir_esit(b+i,boy,"cekirdek_yuvasi=B"))*yuva=YUVA_B;
+  if(satir_esit(b+i,boy,"cekirdek_yuvasi=otomatik"))*yuva=YUVA_OTOMATIK;
   *kara|=surucu_kapali(b+i,boy);
   j=0;while(j<boy&&test[j]&&b[i+j]==test[j])++j;
   if(j==13&&boy==14&&b[i+j]>='1'&&b[i+j]<='4')*istisna=(U64)(b[i+j]-'0');
@@ -291,6 +299,94 @@ static int sistem_diski(Servis *bs,const U8 *esp,U32 no,DiskGiris **disk,BlokGir
  bs->birak(aygitlar);return bulundu;
 }
 static void yaz32(U8 *b,U32 v){for(unsigned i=0;i<4;++i)b[i]=(U8)(v>>(8*i));}
+enum { YUVA_DENEME=1, YUVA_IYI, YUVA_RED };
+typedef struct { U8 veri[512]; U64 surum; } EspYuva;
+static U16 *yuva_kaydi[2]={L"\\EFI\\KEMGU\\YUVA-A.DAT",L"\\EFI\\KEMGU\\YUVA-B.DAT"};
+static U16 *yuva_elf[2]={L"\\EFI\\KEMGU\\KERN-A.ELF",L"\\EFI\\KEMGU\\KERN-B.ELF"};
+
+static void esp_yuva_oku(Dosya *kok,unsigned i,EspYuva *y){
+ Dosya *f=0;U64 n=0;y->surum=0;
+ if(kok->ac(kok,&f,yuva_kaydi[i],1,0))return;
+ Durum rc=f->konumla(f,~0ULL);
+ if(!rc)rc=f->konum(f,&n);
+ if(!rc&&n==sizeof(y->veri)){
+  rc=f->konumla(f,0);
+  if(!rc)rc=f->oku(f,&n,y->veri);
+  if(!rc&&n==sizeof(y->veri)&&bayt_esit(y->veri,"KEMAB41",8)&&
+     le(y->veri+508,4)==crc32(y->veri,508)){
+   U64 surum=le(y->veri+8,8),boy=le(y->veri+16,4);
+   U64 kalan=le(y->veri+20,4),durum=le(y->veri+24,4);
+   if(surum<=0x7fffffffffffffffULL&&boy>=64&&boy<=16*1024*1024-4096&&
+      durum>=YUVA_DENEME&&durum<=YUVA_RED&&kalan<=2&&
+      (durum==YUVA_DENEME||kalan==0))y->surum=surum;
+  }
+ }
+ f->kapat(f);
+}
+
+static int esp_yuva_tuket(Dosya *kok,unsigned i,EspYuva *y){
+ Dosya *f=0;U64 n=sizeof(y->veri);U64 kalan=le(y->veri+20,4);
+ if(kok->ac(kok,&f,yuva_kaydi[i],3,0))return 0;
+ if(kalan)yaz32(y->veri+20,(U32)(kalan-1));
+ else yaz32(y->veri+24,YUVA_RED);
+ yaz32(y->veri+508,crc32(y->veri,508));
+ Durum rc=f->yaz(f,&n,y->veri);
+ if(!rc&&n==sizeof(y->veri))rc=f->aktar(f);
+ Durum kapat=f->kapat(f);
+ return !rc&&!kapat&&n==sizeof(y->veri);
+}
+
+static U16 *elf_denetle(const U8 *elf,U64 boy,U64 *alt,U64 *ust){
+ if(boy<64||le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=62||le(elf+54,2)!=56)return L"ELF baslik";
+ U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8);int giris=0;
+ *alt=~0ULL;*ust=0;
+ if(!adet||adet>128||ph>boy||adet*56>boy-ph)return L"ELF program tablosu";
+ for(U64 i=0;i<adet;i++){
+  const U8 *p=elf+ph+i*56;if(le(p,4)!=1)continue;
+  U64 off=le(p+8,8),v=le(p+16,8),a=le(p+24,8),disk=le(p+32,8),mem=le(p+40,8),flags=le(p+4,4);
+  if(!mem||v!=a||a<0x100000||a>=0x40000000||mem>0x40000000-a||disk>mem||off>boy||disk>boy-off||(flags&3)==3)return L"ELF LOAD";
+  U64 lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
+  for(U64 j=0;j<i;j++){const U8 *q=elf+ph+j*56;if(le(q,4)==1){U64 x=le(q+24,8)&~4095ULL,y=(le(q+24,8)+le(q+40,8)+4095)&~4095ULL;if(lo<y&&x<hi)return L"ELF cakisma";}}
+  if(lo<*alt)*alt=lo;if(hi>*ust)*ust=hi;if((flags&1)&&entry>=a&&entry<a+mem)giris=1;
+ }
+ return giris?0:L"ELF giris";
+}
+
+static int esp_yuva_elf(Servis *bs,Dosya *kok,U32 secim,void **tampon,U64 *boy,U64 *surum){
+ EspYuva y[2];esp_yuva_oku(kok,0,&y[0]);esp_yuva_oku(kok,1,&y[1]);
+ unsigned i=secim==YUVA_B||(secim==YUVA_OTOMATIK&&y[1].surum>y[0].surum);
+ for(unsigned tur=0;tur<2;++tur,i^=1){
+  if(!y[i].surum)continue;
+  U64 durum=le(y[i].veri+24,4),kalan=le(y[i].veri+20,4);
+  if(durum==YUVA_RED||(tur&&durum!=YUVA_IYI))continue;
+  if(durum==YUVA_DENEME){
+   if(!esp_yuva_tuket(kok,i,&y[i]))continue;
+   if(!kalan){seri_yaz(L"KEMGU EFI ESP GERI DONUS\r\n");continue;}
+   seri_yaz(i?L"KEMGU EFI ESP B DENEME\r\n":L"KEMGU EFI ESP A DENEME\r\n");
+  }
+  Dosya *f=0;U64 n=0;
+  if(kok->ac(kok,&f,yuva_elf[i],1,0))continue;
+  Durum rc=f->konumla(f,~0ULL);
+  if(!rc)rc=f->konum(f,&n);
+  if(!rc&&n==le(y[i].veri+16,4)){
+   rc=f->konumla(f,0);
+   if(!rc)rc=bs->havuz(2,n,tampon);
+   if(!rc){
+    U64 okunan=n,alt,ust;
+    if(!f->oku(f,&okunan,*tampon)&&okunan==n&&!elf_denetle(*tampon,n,&alt,&ust)){
+     f->kapat(f);*boy=n;*surum=y[i].surum;
+     seri_yaz(i?L"KEMGU EFI ESP B IMI\r\n":L"KEMGU EFI ESP A IMI\r\n");
+     return i+1;
+    }
+    bs->birak(*tampon);*tampon=0;
+   }
+  }
+  f->kapat(f);
+  seri_yaz(L"KEMGU EFI ESP ELF HATA\r\n");
+ }
+ return 0;
+}
+
 static int guncel_elf(Servis *bs,const U8 *hd,void **tampon,U64 *boy,U64 *surum){
  DiskGiris *disk=0;BlokGiris *blok=0;U8 b[512];
  if(!sistem_diski(bs,hd,3,&disk,&blok))return 0;
@@ -406,7 +502,9 @@ Durum efi_main(void *handle,Sistem *system){
  if((rc=bs->protokol(handle,&yuklu_guid,(void**)&image)))return hata(L"LoadedImage",rc);
  U64 usb=0,usb_tani=0;
  const U8 *hd=acilis_hd(bs,image->aygit,&usb);int kurulu=0;
- U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0,bellek=0;const U8 *elf=0;void *elf_tampon=0;
+ U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0,bellek=0;
+ U64 yuva_surum=0;U32 yuva_ayar=YUVA_KAPALI;int yuva=0;
+ const U8 *elf=0;void *elf_tampon=0;
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -417,9 +515,10 @@ Durum efi_main(void *handle,Sistem *system){
   if((rc=fs->kok(fs,&root)))return hata(L"kok",rc);
   kurulu=kurulu_esp(bs,image->aygit,root,hd);
   if(usb&&hd)usb_tani=tani_esp(root);
-  acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu,&kara);
+  acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu,&kara,&yuva_ayar);
   if(menu)kip=acilis_menu(&bellek);
-  if(kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel)){
+  if(yuva_ayar!=YUVA_KAPALI)yuva=esp_yuva_elf(bs,root,yuva_ayar,&elf_tampon,&boy,&yuva_surum);
+  if(yuva||(yuva_ayar==YUVA_KAPALI&&kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel))){
    elf=elf_tampon;root->kapat(root);
   }else{
    if((rc=root->ac(root,&f,L"\\KEMGU\\CEKIRDEK.ELF",1,0)))return hata(L"ELF ac",rc);
@@ -440,20 +539,11 @@ Durum efi_main(void *handle,Sistem *system){
   }
   f->kapat(f);root->kapat(root);elf=elf_tampon;
  }else if(guncel)seri_yaz(L"KEMGU EFI B IMI\r\n");
- else seri_yaz(L"KEMGU EFI AG IMI\r\n");
- if(le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=62||le(elf+54,2)!=56)return hata(L"ELF baslik",0);
- U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8),alt=~0ULL,ust=0;int giris=0;
- if(!adet||adet>128||ph>boy||adet*56>boy-ph)return hata(L"ELF program tablosu",0);
+ else if(!yuva)seri_yaz(L"KEMGU EFI AG IMI\r\n");
  /* Önce bütün aralıkları doğrula; bozuk dosya kısmen yüklenmez. */
- for(U64 i=0;i<adet;i++){
-  const U8 *p=elf+ph+i*56;if(le(p,4)!=1)continue;
-  U64 off=le(p+8,8),v=le(p+16,8),a=le(p+24,8),disk=le(p+32,8),mem=le(p+40,8),flags=le(p+4,4);
-  if(!mem||v!=a||a<0x100000||a>=0x40000000||mem>0x40000000-a||disk>mem||off>boy||disk>boy-off||(flags&3)==3)return hata(L"ELF LOAD",0);
-  U64 lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
-  for(U64 j=0;j<i;j++){const U8 *q=elf+ph+j*56;if(le(q,4)==1){U64 x=le(q+24,8)&~4095ULL,y=(le(q+24,8)+le(q+40,8)+4095)&~4095ULL;if(lo<y&&x<hi)return hata(L"ELF cakisma",0);}}
-  if(lo<alt)alt=lo;if(hi>ust)ust=hi;if((flags&1)&&entry>=a&&entry<a+mem)giris=1;
- }
- if(!giris)return hata(L"ELF giris",0);
+ U64 alt,ust;U16 *elf_hata=elf_denetle(elf,boy,&alt,&ust);
+ if(elf_hata)return hata(elf_hata,0);
+ U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8);
  for(U64 i=0;i<adet;i++){
   const U8 *p=elf+ph+i*56;if(le(p,4)!=1)continue;
   U64 a=le(p+24,8),mem=le(p+40,8),lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
@@ -490,6 +580,8 @@ Durum efi_main(void *handle,Sistem *system){
  U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=kip==1?0:istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
  U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;kip_ek[3]=bellek;kip_ek[4]=usb_tani;
+ U64 *yuva_ek=(U64*)((U8*)b+1672);
+ if(yuva){yuva_ek[0]=0x31424159ULL;yuva_ek[1]=(U64)yuva;yuva_ek[2]=yuva_surum;}
  if(bellek==1)seri_yaz(L"KEMGU EFI BELLEK TESTI TAMAM\r\n");
  else if(bellek==2)seri_yaz(L"KEMGU EFI BELLEK TESTI HATA\r\n");
  else if(bellek==3)seri_yaz(L"KEMGU EFI BELLEK TESTI AYRILAMADI\r\n");

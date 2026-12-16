@@ -2604,3 +2604,11 @@ dalga50-izin:
 _dalga50-izin: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga31_x86.sh izin
 	@bash tests/drivers/dalga31_x86.sh yonetici
+
+.PHONY: dalga51-yuva _dalga51-yuva
+test-drivers: dalga51-yuva
+dalga51-yuva:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-yuva: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh
