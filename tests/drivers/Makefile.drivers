@@ -2416,3 +2416,15 @@ dalga48-http-ps2:
 
 _dalga48-http-ps2: $(X86_KAHIN_ON)
 	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga48_http_ps2.py
+
+.PHONY: dalga48-dayanik _dalga48-dayanik dalga48-dayanik-kisa _dalga48-dayanik-kisa
+test-drivers: dalga48-dayanik-kisa
+
+dalga48-dayanik dalga48-dayanik-kisa:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga48-dayanik: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga47_dayanik.sh --sure 7200 --en-az-tur 4 --kabuk-sabit
+
+_dalga48-dayanik-kisa: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga47_dayanik.sh --sure 1 --durak 0 --en-az-tur 4 --kabuk-sabit

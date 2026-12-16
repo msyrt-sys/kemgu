@@ -73,3 +73,22 @@ Her vCPU'ya 2.047 iş veren mutasyon iki derleyicide 16.376 kayıtla
 kâhinden kırmızı döndü. Yük, karşılaştırma ve mutasyon kayıtları
 `build/dalga48/03-arm-yuk-50.log`, `build/dalga48/03-arm-sekiz-host.log`
 ve `build/d48s-mut/sonuc.log` altında.
+
+## 4. Kabuk bölgesinin büyümesi
+
+Dalga 46'nın QMP blok ölçümüyle iki derleyicide de kararlı durumda tur
+başına 240 bayt artış ölçüldü. `/ram` indirme işleminin dosya
+düğümleri, indirme ve temizlik süreçlerinin adları kalıcı kabuk
+bölgesinde yeniden ayrılıyordu. Çerçeve dizisi silinen RAMFS düğümünde
+yeniden kullanılıyor. Süreç tablosu ve iş geçmişi yakın zamanda çalışan
+programların değişmez ad kopyalarını paylaşıyor.
+
+`make -f tests/drivers/Makefile.drivers dalga48-dayanik-kisa` iki
+derleyicide geçti. Dört turun sonunda kabuk iki blokta kaldı.
+Isınmadan sonra `kemgu` ile 106.544, `codegen` ile 86.784 bayt
+ölçüldü. RAMFS sınır, küçültme ve başarısız büyütme denetimleri iki
+derleyicide geçti. Önceki çekirdeğin aynı kâhinle karşılaştırması
+`build/d48b/{kemgu,codegen}/mutasyon.log` altında.
+
+İki saatlik çift derleyici koşusu `dalga48-dayanik` hedefiyle başladı.
+Ham ölçümler `build/dalga47/dayanik.SlIZ8l/` altında.

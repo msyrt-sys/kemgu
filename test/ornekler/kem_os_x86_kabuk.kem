@@ -88,7 +88,7 @@ kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
+kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_sayfa, ramfs_sayfa_adedi, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
 kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat };
 
 // Bare-metal metin runtime'ında metin_esit yok; baytları mevcut ilkellerle karşılaştır.
@@ -721,9 +721,12 @@ işlev kd_ram_yaz(d: &değişken KabukDisk,yol: metin,islem: FatYazIslem) -> son
         }
         eşleş kd_ram_sahip(&değişken d.ram,y,y,0,dizi_boyut(b),dizin,eski) { hata(e) => { ver hata(e); } tamam(n) => {
             değişken i: tam32 = 0;
-            için p: n.sayfalar {
+            değişken sayfa: tam32 = 0;
+            iken i < dizi_boyut(b) {
+                değişken p: tam32 = ramfs_sayfa(n,sayfa);
                 değişken a: tam64 = d.ram.taban+(p olarak tam64)*4096; değişken j: tam32 = 0;
                 iken j < 4096 ve i < dizi_boyut(b) { kem_fiz_yaz8(a+(j olarak tam64),oku_u8(b,i)); i=i+1; j=j+1; }
+                sayfa=sayfa+1;
             }
             ver tamam(doğru);
         } }
@@ -1796,6 +1799,7 @@ yapı KbZamanliIs { no: tam64; bitis: tam64; kom: metin; cwd: metin; etkinlik: m
 yapı KsBitmisIs { no: tam64; ad: metin; durum: tam64; sonuc: KxsSonuc; }
 yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
+    program_adlari: Dizi<metin>; program_adi_sirasi: tam32;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
     ortam: Dizi<KbOrtamGirdisi>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>; betik_iz: mantıksal; betik_dur: mantıksal;
     isler: Dizi<tam64>; duraklar: Dizi<tam64>; son_is: tam64; bitmis_isler: Dizi<KsBitmisIs>;
@@ -1804,6 +1808,18 @@ yapı KsKabukSureci {
     zamanli: Dizi<KbZamanliIs>; zaman_no: tam64;
     olcum_etkin: mantıksal; olcum_pid: tam64; olcum_cpu: tam64;
     tuzak_int: metin; tuzak_cikis: metin; tuzak_etkin: mantıksal; tuzak_kesildi: mantıksal;
+}
+
+// Son kullanılan program adları değişmez. Süreç ve iş kayıtları aynı kopyayı paylaşabilir.
+işlev ks_kalici_is_adi(p: &değişken KsKabukSureci,ad: metin) -> metin {
+    için kayit: p.program_adlari { eğer bm_esit(kayit,ad) { ver kayit; } }
+    değişken kopya: metin = metin_kes(ad,0,metin_uzunluk(ad));
+    eğer dizi_boyut(p.program_adlari)<64 { dizi_ekle(p.program_adlari,kopya); }
+    değilse {
+        dizi_yaz(p.program_adlari,p.program_adi_sirasi,kopya);
+        p.program_adi_sirasi=(p.program_adi_sirasi+1)%64;
+    }
+    ver kopya;
 }
 
 // Süreç yuvası yeniden verilirken arka plan çıkışını iş numarasıyla sakla.
@@ -1888,7 +1904,8 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 dizi_yaz(yeni.sinyal.kosucular,KSV_SONLANDIR olarak tam32,0 olarak tam64);
                 dizi_yaz(p.baglamlar,i,yeni);
                 // İş adı plan önbelleği değiştikten sonra da süreç tablosunda yaşar.
-                dizi_yaz(p.adlar,i,metin_kes(p.son_program.ad,0,metin_uzunluk(p.son_program.ad)));
+                değişken ad: metin = ks_kalici_is_adi(p,p.son_program.ad);
+                dizi_yaz(p.adlar,i,ad);
                 dizi_yaz(p.isler,i,0); dizi_yaz(p.duraklar,i,0);
                 ver tamam(yuva);
             }
@@ -11811,7 +11828,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
     değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
-    değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],sonraki:0,son_kod:0,beklenen:-1,
+    değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],program_adlari:[],program_adi_sirasi:0,sonraki:0,son_kod:0,beklenen:-1,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,bitmis_isler:[],islevler:[],islev_derinligi:0,donuyor:yanlış,
         zamanli:[],zaman_no:0,olcum_etkin:yanlış,olcum_pid:0,olcum_cpu:0,
         tuzak_int:"",tuzak_cikis:"",tuzak_etkin:yanlış,tuzak_kesildi:yanlış};

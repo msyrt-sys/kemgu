@@ -110,3 +110,13 @@ sırası, sanal işlemcilerin konakta tekrar sıraya girmesine bağlı olduğu
 için iş oranı düştü. Aynı derlenmiş imajlar sekiz host CPU'suna
 sabitlenince her derleyicide beş turun tamamında 16.384 iş ve FIFO
 doğrulandı. En yavaş sekiz CPU turu 6,653 saniye sürdü.
+
+## C47-013 — Kabuk bölgesinde tur başına 240 bayt
+
+QMP ile karışık yükün her adımı ölçüldü. Dört turluk tabanda iki
+derleyicide de aynı eğim görüldü. Geçici LLVM ölçümünden çağrı
+adresleriyle eşleştirilen ikinci turun tahsisleri, RAMFS yazımında
+dört 32 baytlık dizi başlığı ve 16 baytlık çerçeve dizisi, RAMFS
+silmede bir 32 baytlık başlık ve 16 bayta hizalanmış üç metin
+kopyası gösterdi. İndirme ile temizlik ayrı süreçlerdi.
+`build/d48b/iz/olcum.log` çağrı yeri ölçümünü içeriyor.

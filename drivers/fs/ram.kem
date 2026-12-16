@@ -3,7 +3,7 @@ kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi };
-genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; genel sayfalar: Dizi<tam32>; }
+genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; sayfalar: Dizi<tam32>; }
 genel yapı RamDosyalar { genel taban: tam64; genel dolu: Dizi<tam32>; genel dugumler: Dizi<RamDugum>; }
 genel yapı RamYer { ust: tam32; ad: metin; genel no: tam32; }
 genel işlev ramfs_yeni(taban: tam64,say: tam32) -> RamDosyalar {
@@ -52,6 +52,9 @@ genel işlev ramfs_liste(s: &RamDosyalar,yol: metin) -> sonuç<Dizi<DizinGirdisi
         ver tamam(xs);
     } }
 }
+işlev ramfs_sayfa_sayisi(boy: tam32) -> tam32 { ver ((((boy olarak tam64)+4095)/4096) olarak tam32); }
+genel işlev ramfs_sayfa_adedi(n: RamDugum) -> tam32 { ver ramfs_sayfa_sayisi(n.boy); }
+genel işlev ramfs_sayfa(n: RamDugum,i: tam32) -> tam32 { ver dizi_al(n.sayfalar,i); }
 genel işlev ramfs_parcalar(s: &RamDosyalar,g: DizinGirdisi,ofs: tam64,istek: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     değişken ps: Dizi<FatOkumaParcasi> = [];
     eğer g.ilk_kume < 1 veya g.ilk_kume >= (dizi_boyut(s.dugumler) olarak tam64) veya ofs < 0 veya istek < 0 { ver hata("/ram okuma araligi"); }
@@ -72,28 +75,41 @@ genel işlev ramfs_yaz(s: &değişken RamDosyalar,y: RamYer,boy: tam32,dizin: ma
     eğer degistir ve y.no < 0 { ver hata("bulunamadi"); }
     eğer değil degistir ve y.no >= 0 { ver hata("hedef zaten var"); }
     eğer boy > dizi_boyut(s.dolu)*4096 { ver hata("/ram cerceve siniri"); }
-    değişken n: RamDugum = RamDugum {etkin:doğru,ust:y.ust,ad:y.ad,dizin:dizin,boy:boy,sayfalar:[]};
-    değişken i: tam32 = 0; değişken no: tam32 = y.no;
-    değişken eski: Dizi<tam32> = [];
-    eğer no > 0 {
-        değişken once: RamDugum = dizi_al(s.dugumler,no);
-        eğer once.dizin { ver hata("hedef dizin"); } eski=once.sayfalar; n.ad=once.ad;
-    } değilse {
-        n.ad=metin_kes(y.ad,0,metin_uzunluk(y.ad));
+    değişken no: tam32 = y.no;
+    eğer no < 0 {
         no=1; değişken bos: mantıksal = yanlış;
         iken no < dizi_boyut(s.dugumler) ve değil bos { değişken k: RamDugum = dizi_al(s.dugumler,no); eğer k.etkin { no=no+1; } değilse { bos=doğru; } }
         eğer no > dizi_boyut(s.dolu)*8 { ver hata("/ram dugum siniri"); }
     }
-    değişken gerekli: tam32 = (boy+4095)/4096;
-    iken i < dizi_boyut(eski) ve i < gerekli { dizi_ekle(n.sayfalar,dizi_al(eski,i)); i=i+1; }
-    i=0;
-    iken dizi_boyut(n.sayfalar) < gerekli ve i < dizi_boyut(s.dolu) {
-        eğer dizi_al(s.dolu,i) == 0 { dizi_ekle(n.sayfalar,i); } i=i+1;
+    değişken yeni: mantıksal = no == dizi_boyut(s.dugumler);
+    değişken eski: tam32 = 0;
+    eğer degistir {
+        değişken once: RamDugum = dizi_al(s.dugumler,no);
+        eğer once.dizin { ver hata("hedef dizin"); }
+        eski=ramfs_sayfa_sayisi(once.boy);
     }
-    eğer dizi_boyut(n.sayfalar) < gerekli { ver hata("/ram cerceve siniri"); }
-    için p: eski { dizi_yaz(s.dolu,p,0); }
-    için p: n.sayfalar { dizi_yaz(s.dolu,p,1); }
-    eğer no == dizi_boyut(s.dugumler) { dizi_ekle(s.dugumler,n); } değilse { dizi_yaz(s.dugumler,no,n); }
+    değişken gerekli: tam32 = ramfs_sayfa_sayisi(boy);
+    değişken bos_sayisi: tam32 = 0; değişken i: tam32 = 0;
+    iken bos_sayisi < gerekli-eski ve i < dizi_boyut(s.dolu) {
+        eğer dizi_al(s.dolu,i) == 0 { bos_sayisi=bos_sayisi+1; } i=i+1;
+    }
+    eğer bos_sayisi < gerekli-eski { ver hata("/ram cerceve siniri"); }
+    eğer yeni { dizi_ekle(s.dugumler,RamDugum {etkin:yanlış,ust:0,ad:"",dizin:yanlış,boy:0,sayfalar:[]}); }
+    değişken n: RamDugum = dizi_al(s.dugumler,no);
+    eğer değil degistir ve değil metin_esit(n.ad,y.ad) { n.ad=metin_kes(y.ad,0,metin_uzunluk(y.ad)); }
+    // Tampon düğüm yuvasında kalır. Yalnız dosya boyunun kapsadığı ön ek çerçeve sahibidir.
+    değişken j: tam32 = gerekli;
+    iken j < eski { dizi_yaz(s.dolu,dizi_al(n.sayfalar,j),0); j=j+1; }
+    i=0; j=eski;
+    iken j < gerekli {
+        eğer dizi_al(s.dolu,i) == 0 {
+            eğer j < dizi_boyut(n.sayfalar) { dizi_yaz(n.sayfalar,j,i); } değilse { dizi_ekle(n.sayfalar,i); }
+            dizi_yaz(s.dolu,i,1); j=j+1;
+        }
+        i=i+1;
+    }
+    n.etkin=doğru; n.ust=y.ust; n.dizin=dizin; n.boy=boy;
+    dizi_yaz(s.dugumler,no,n);
     ver tamam(n);
 }
 genel işlev ramfs_sil(s: &değişken RamDosyalar,y: RamYer,dizin: mantıksal) -> sonuç<mantıksal,metin> {
@@ -101,8 +117,9 @@ genel işlev ramfs_sil(s: &değişken RamDosyalar,y: RamYer,dizin: mantıksal) -
     değişken n: RamDugum = dizi_al(s.dugumler,y.no);
     eğer n.dizin != dizin { ver hata("/ram silme turu uyusmuyor"); }
     için alt: s.dugumler { eğer alt.etkin ve alt.ust == y.no { ver hata("dizin bos degil"); } }
-    için p: n.sayfalar { dizi_yaz(s.dolu,p,0); }
-    n.etkin=yanlış; n.sayfalar=[]; dizi_yaz(s.dugumler,y.no,n); ver tamam(doğru);
+    değişken i: tam32 = 0;
+    iken i < ramfs_sayfa_sayisi(n.boy) { dizi_yaz(s.dolu,dizi_al(n.sayfalar,i),0); i=i+1; }
+    n.etkin=yanlış; n.boy=0; dizi_yaz(s.dugumler,y.no,n); ver tamam(doğru);
 }
 genel işlev ramfs_tasi(s: &değişken RamDosyalar,eski: RamYer,yeni: RamYer) -> sonuç<mantıksal,metin> {
     eğer eski.no <= 0 veya yeni.no >= 0 { ver hata("/ram tasima hedefi"); }
