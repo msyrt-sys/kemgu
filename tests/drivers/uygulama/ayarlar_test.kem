@@ -1,4 +1,4 @@
-kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_degistir, ayar_satirlar, ayar_varsayilan };
+kullan drivers::uygulama::ayarlar::{ ayar_coz, ayar_degistir, ayar_satirlar, ayar_varsayilan, ayar_ag_metin, ayar_esp_ag };
 
 işlev baytlar(s: metin) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = [];
@@ -75,5 +75,22 @@ işlev main() -> tam32 {
             }
         }
     }
+    // Python ipaddress: 255.255.255.0 == /24, 255.0.255.0 geçersiz.
+    değişken kayit: metin=metin_birlestir("ntp=kapali",metin_birlestir(kod_metin(10),
+        "ag_ipv4=10.20.30.42/255.255.255.0 10.20.30.2 10.20.30.3"));
+    değişken beklenen: metin="10.20.30.42/24 10.20.30.2 10.20.30.3";
+    eşleş ayar_esp_ag(ayar_varsayilan(),kayit) {
+        hata(e)=>{ver 21;}
+        tamam(a)=>{
+            eğer değil a.sabit_ip veya a.onek!=24 veya değil metin_esit(ayar_ag_metin(a),beklenen) { ver 22; }
+            eşleş ayar_esp_ag(a,"ag_ipv4=dhcp") {
+                hata(e)=>{ver 23;}
+                tamam(b)=>{eğer b.sabit_ip veya b.ip!=0 veya b.dns!=0 { ver 24; }}
+            }
+        }
+    }
+    değişken bozuk_ag: Dizi<metin> = ["ag_ipv4=", "ag_ipv4=10.20.30.42/255.0.255.0 10.20.30.2 10.20.30.3",
+        "ag_ipv4=10.20.30.42/24 10.20.30.2", metin_birlestir(kayit,metin_birlestir(kod_metin(10),"ag_ipv4=dhcp"))];
+    için s: bozuk_ag { eşleş ayar_esp_ag(ayar_varsayilan(),s) { hata(e)=>{} tamam(v)=>{ver 25;} } }
     ver 0;
 }

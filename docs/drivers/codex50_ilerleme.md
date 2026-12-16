@@ -91,3 +91,15 @@ Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
 denetiminde 0 geçici dizin kaldı. Süre raporu bir doğrudan ve üç
 şemsiye bütçe uyarısı kaydetti. Ham takım, zaman çizelgesi ve kapı
 tablosu `build/dalga50/ara-5/` altında.
+
+## 6. Ağ ayarları sekmesi
+
+Ayarlar'da F1 ile açılan sekme aygıtları, IPv4 adresini, ağ geçidini
+ve DNS'i gösteriyor. Yönetici DHCP veya sabit IPv4 profilini doğrudan
+uyguluyor. Profil ESP'deki `AYAR.TXT` dosyasına yazılıyor.
+
+`dalga50-ag-ayar` iki derleyicide QMP piksel kâhinini, DHCP paketlerini,
+yanlış ağ maskesi reddini, ESP baytlarını, statik yeniden açılışı ve ağ
+geçidine ping'i doğruladı. Maske sürekliliğini kaldıran mutasyon her iki
+derleyicide birim testinden `25` ile çıktı. Geri alım sonrası birim ve
+QEMU kapıları geçti.

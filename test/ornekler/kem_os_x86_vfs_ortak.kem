@@ -1583,15 +1583,32 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         değişken s: metin=utf8_kodla(utf8_bayt_coz(x,0,n olarak tam32));
         eşleş kd_efi_ayar_degistir(&değişken b.disk,s) {
             hata(e)=>{eğer bm_esit(e,"gecersiz acilis ayari") { ver -22; } ver ksv_hata(e);}
-            tamam(v)=>{b.degisti=doğru; ver 0;}
+            tamam(v)=>{
+                b.degisti=doğru;
+                eğer bm_esit(kd_bas(s,kd_efi_ayar_ayrac(s,61)),"ag_ipv4") {
+                    eşleş kd_ayar_oku(&değişken b.disk) {
+                        hata(e)=>{ver ksv_hata(e);}
+                        tamam(a)=>{kd_ayar_sistem_uygula(a,&değişken b.tr);}
+                    }
+                }
+                ver 0;
+            }
         }
     }
-    değişken a: SistemAyarlari=ayar_varsayilan();
-    değişken yol: metin="/ayarlar/erisim";
     eğer tur==1 {
-        eşleş ayar_coz(x) { hata(e)=>{ver -22;} tamam(deger)=>{a=deger;} }
-        yol="/ayarlar/sistem.cfg";
-    } değilse eğer tur==2 { yol="/ayarlar/masa.dat"; }
+        eşleş ayar_coz(x) {
+            hata(e)=>{ver -22;}
+            tamam(a)=>{
+                b.degisti=doğru;
+                eşleş kd_ayar_kaydet(&değişken b.disk,a) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+                değişken r: tam64=ksv_esitle(b);
+                eğer r==0 { kd_ayar_sistem_uygula(a,&değişken b.tr); }
+                ver r;
+            }
+        }
+    }
+    değişken yol: metin="/ayarlar/erisim";
+    eğer tur==2 { yol="/ayarlar/masa.dat"; }
     değilse eğer tur==3 {
         eğer dizi_al(x,0)!=1 { ver -22; }
         yol="/ayarlar/kisayol";
@@ -1602,9 +1619,7 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     değişken y: KabukYol=KabukYol {indeks:b.disk.veri,yol:yol};
     b.degisti=doğru;
     eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
-    değişken r: tam64=ksv_esitle(b);
-    eğer r==0 ve tur==1 { kd_ayar_sistem_uygula(a,&değişken b.tr); }
-    ver r;
+    ver ksv_esitle(b);
 }
 
 işlev ksv_usb_cikar(b: &değişken KsvBaglam,p: tam64) -> tam64 {

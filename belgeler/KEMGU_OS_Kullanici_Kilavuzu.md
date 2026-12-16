@@ -1891,6 +1891,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Ayarlar'da F1 | Ağ sekmesini açar. Ağ arayüzlerini gösterir ve DHCP veya sabit IPv4 ayarını uygular. | `dalga50-ag-ayar` |
 | Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
@@ -2215,13 +2216,20 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
    Enter'a basın. Düz zemin için `-` yazın.
 3. Saat diliminde `+03:00` örneğindeki gibi UTC farkını girin.
    Klavye satırı Türkçe Q, US ve Türkçe F düzenleri arasında geçiş yapar.
-4. Ağda DHCP veya Sabit IPv4'ü seçin. QEMU test ağı için örnek sabit
-   değer `10.0.2.42/24 10.0.2.2 10.0.2.3` olur.
+4. Ayarlar'da F1 ile Ağ sekmesini açın. Sekme ağ arayüzlerini ve etkin
+   adresi gösterir. **DHCP uygula** otomatik adres alır. **Sabit IPv4 düzenle**
+   alanına adres ve ağ maskesi, ağ geçidi ve DNS girip Enter'a basın.
+   Örneğin `10.0.2.42/24 10.0.2.2 10.0.2.3` yazın. `/24` yerine
+   `/255.255.255.0` da yazabilirsiniz. Esc Genel sekmesine döner.
 5. Ekran satırından 1024×768, 1280×800 veya 1920×1080 seçin.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
 
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
 F6 ile boşta ekran süresini ayarlayabilirsiniz.
+
+Ağ sekmesinde uygulanan profil açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT`
+dosyasında `ag_ipv4` satırına kaydedilir. Geçersiz girişte ayarlar
+korunur ve pencere bir hata gösterir.
 
 Kurulu x86 sisteminde yönetici hesabıyla Ayarlar'da F12'ye basın.
 Açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT` satırlarını görür ve tek

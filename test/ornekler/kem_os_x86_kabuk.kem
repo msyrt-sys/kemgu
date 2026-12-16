@@ -37,7 +37,7 @@ kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rot
 kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
 kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::uygulama::durum::{ durum_sec };
-kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar };
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_ag_profili, ayar_ag_metin, ayar_esp_ag };
 kullan drivers::fs::ext2_bicimle::{ ext2_bicimle };
 kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
 kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayir, raid1_esitle, raid1_esitle_adim };
@@ -4030,12 +4030,29 @@ küresel değişken ag_gunluk_duzey: tam32=0;
 küresel değişken ag_gunluk_konum: tam64=0;
 küresel değişken ag_gunluk_sonraki: tam64=0;
 küresel değişken ag_gunluk_ilk: tam64=0;
+küresel değişken kd_efi_ag_var: mantıksal=yanlış;
+küresel değişken kd_efi_ag_sabit: mantıksal=yanlış;
+küresel değişken kd_efi_ag_ip: tam64=0;
+küresel değişken kd_efi_ag_onek: tam32=0;
+küresel değişken kd_efi_ag_gecit: tam64=0;
+küresel değişken kd_efi_ag_dns: tam64=0;
+
+işlev kd_efi_ag_kaydet(a: SistemAyarlari) {
+    güvensiz {
+        kd_efi_ag_var=doğru; kd_efi_ag_sabit=a.sabit_ip;
+        kd_efi_ag_ip=a.ip; kd_efi_ag_onek=a.onek;
+        kd_efi_ag_gecit=a.gecit; kd_efi_ag_dns=a.dns;
+    }
+}
 işlev kd_efi_ayar_ayrac(s: metin,ayrac: tam32) -> tam32 {
     değişken i: tam32=0;
     iken i<metin_uzunluk(s) ve (metin_bayt(s,i) olarak tam32)!=ayrac { i=i+1; }
     ver i;
 }
 işlev kd_efi_ayar_gecerli(ad: metin,deger: metin) -> mantıksal {
+    eğer bm_esit(ad,"ag_ipv4") {
+        eşleş ayar_ag_profili(ayar_varsayilan(),deger) { hata(e)=>{ver yanlış;} tamam(v)=>{ver doğru;} }
+    }
     eğer bm_esit(ad,"ntp") { ver bm_esit(deger,"acik") veya bm_esit(deger,"kapali"); }
     eğer bm_esit(ad,"ag_log_duzey") {
         ver bm_esit(deger,"bilgi") veya bm_esit(deger,"uyari") veya bm_esit(deger,"hata");
@@ -4095,7 +4112,12 @@ işlev kd_efi_ayar_degistir(d: &değişken KabukDisk,satir: metin) -> sonuç<man
         tamam(b)=>{
             eşleş kd_esp_yaz(d,y,b,var) {
                 hata(e)=>{ver hata(e);}
-                tamam(v)=>{ver tamam(doğru);}
+                tamam(v)=>{
+                    eğer bm_esit(ad,"ag_ipv4") {
+                        eşleş ayar_ag_profili(ayar_varsayilan(),deger) { hata(e)=>{ver hata(e);} tamam(a)=>{kd_efi_ag_kaydet(a);} }
+                    }
+                    ver tamam(doğru);
+                }
             }
         }
     }
@@ -4110,11 +4132,13 @@ işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
         değişken n: tam32=dizi_boyut(b);
         eğer n>1024 { ver; }
         değişken i: tam32=0;
+        değişken ag_ayar_var: mantıksal=yanlış;
         iken i<n {
             değişken son: tam32=i;
             iken son<n ve oku_u8(b,son)!=10 { son=son+1; }
             değişken boy: tam32=son-i;
             eğer boy>0 ve oku_u8(b,son-1)==13 { boy=boy-1; }
+            eğer boy>8 ve imza_esit(b,i,"ag_ipv4=") { ag_ayar_var=doğru; }
             eğer boy==8 ve imza_esit(b,i,"ntp=acik") { güvensiz { ag_ntp_oto=1; } }
             eğer boy==10 ve imza_esit(b,i,"ntp=kapali") { güvensiz { ag_ntp_oto=0; } }
             eğer boy==13 ve imza_esit(b,i,"ag_log=kapali") {
@@ -4146,6 +4170,12 @@ işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
                 }
             }
             i=son+1;
+        }
+        eğer ag_ayar_var {
+            eşleş ayar_esp_ag(ayar_varsayilan(),utf8_kodla(utf8_bayt_coz(b,0,n))) {
+                hata(e)=>{bm_yaz("UYARI gecersiz acilis ag profili");}
+                tamam(a)=>{kd_efi_ag_kaydet(a);}
+            }
         }
     } }
 }
@@ -11733,6 +11763,17 @@ işlev kd_ayar_dizin(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     }
 }
 
+işlev kd_ayar_efi_ag(a: SistemAyarlari) -> SistemAyarlari {
+    değişken v: SistemAyarlari=a;
+    güvensiz {
+        eğer kd_efi_ag_var {
+            v.sabit_ip=kd_efi_ag_sabit; v.ip=kd_efi_ag_ip; v.onek=kd_efi_ag_onek;
+            v.gecit=kd_efi_ag_gecit; v.dns=kd_efi_ag_dns;
+        }
+    }
+    ver v;
+}
+
 işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     eğer d.veri<0 { ver hata("ayarlar: veri bolumu bulunamadi"); }
     değişken a: SistemAyarlari=ayar_varsayilan();
@@ -11740,10 +11781,15 @@ işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
     eşleş kv_tum(d,y,1024) {
         hata(e)=>{
-            eğer ksv_hata(e)== -2 { ver tamam(a); }
+            eğer ksv_hata(e)== -2 { ver tamam(kd_ayar_efi_ag(a)); }
             ver hata(e);
         }
-        tamam(b)=>{ver ayar_coz_baslangic(b,a);}
+        tamam(b)=>{
+            eşleş ayar_coz_baslangic(b,a) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{ver tamam(kd_ayar_efi_ag(v));}
+            }
+        }
     }
 }
 
@@ -11751,7 +11797,18 @@ işlev kd_ayar_kaydet(d: &değişken KabukDisk,a: SistemAyarlari) -> sonuç<mant
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
     eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
         hata(e)=>{ver hata(e);}
-        tamam(b)=>{ver kd_kayit_yaz(d,y,b);}
+        tamam(b)=>{
+            eşleş kd_kayit_yaz(d,y,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            değişken esp: mantıksal=yanlış;
+            güvensiz { esp=kd_efi_ag_var; }
+            eğer esp {
+                değişken profil: metin=ayar_ag_metin(a);
+                eğer değil bm_esit(profil,ayar_ag_metin(kd_ayar_efi_ag(ayar_varsayilan()))) {
+                    ver kd_efi_ayar_degistir(d,metin_birlestir("ag_ipv4=",profil));
+                }
+            }
+            ver tamam(doğru);
+        }
     }
 }
 

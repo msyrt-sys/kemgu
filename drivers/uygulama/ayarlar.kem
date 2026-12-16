@@ -66,13 +66,25 @@ işlev ayar_ip(s: metin) -> tam64 {
     ver n;
 }
 
+işlev ayar_onek(s: metin) -> tam32 {
+    değişken sayi: tam32=ayar_sayi(s,32);
+    eğer sayi>=0 { ver sayi; }
+    değişken maske: tam64=ag_ip_oku(s);
+    eğer maske<0 { ver -1; }
+    değişken bit: tam64=2147483648;
+    değişken onek: tam32=0;
+    iken bit>0 ve (maske&bit)!=0 { onek=onek+1; bit=bit>>1; }
+    eğer bit>0 ve (maske&(bit-1))!=0 { ver -1; }
+    ver onek;
+}
+
 işlev ayar_adres(a: &değişken SistemAyarlari,s: metin) -> sonuç<mantıksal,metin> {
     değişken i: tam32=0;
     değişken n: tam32=metin_uzunluk(s);
     iken i<n ve metin_bayt(s,i)!=47 { i=i+1; }
     eğer i==n { ver hata("IPv4 adresinde onek gerekli"); }
     değişken ip: tam64=ayar_ip(metin_kes(s,0,i));
-    değişken onek: tam32=ayar_sayi(metin_kes(s,i+1,n-i-1),32);
+    değişken onek: tam32=ayar_onek(metin_kes(s,i+1,n-i-1));
     eğer ip<=0 veya onek<0 { ver hata("IPv4 adresi veya onek gecersiz"); }
     a.ip=ip;a.onek=onek;
     ver tamam(doğru);
@@ -199,6 +211,48 @@ genel işlev ayar_degistir(eski: SistemAyarlari,satirlar: Dizi<metin>) -> sonuç
     ver ayar_dogrula(a,denetim);
 }
 
+genel işlev ayar_ag_profili(eski: SistemAyarlari,profil: metin) -> sonuç<SistemAyarlari,metin> {
+    eğer ayar_esit(profil,"dhcp") { ver ayar_degistir(eski,["ag=dhcp","dns=0.0.0.0"]); }
+    değişken alanlar: Dizi<metin> = [];
+    değişken n: tam32=metin_uzunluk(profil);
+    değişken i: tam32=0;
+    iken i<n {
+        iken i<n ve metin_bayt(profil,i)==32 { i=i+1; }
+        değişken bas: tam32=i;
+        iken i<n ve metin_bayt(profil,i)!=32 { i=i+1; }
+        eğer i>bas { dizi_ekle(alanlar,metin_kes(profil,bas,i-bas)); }
+    }
+    eğer dizi_boyut(alanlar)==2 ve ayar_esit(dizi_al(alanlar,0),"dhcp") {
+        ver ayar_degistir(eski,["ag=dhcp",metin_birlestir("dns=",dizi_al(alanlar,1))]);
+    }
+    eğer dizi_boyut(alanlar)!=3 { ver hata("IPv4/onek gecit DNS gerekli"); }
+    ver ayar_degistir(eski,["ag=sabit",metin_birlestir("adres=",dizi_al(alanlar,0)),
+        metin_birlestir("gecit=",dizi_al(alanlar,1)),metin_birlestir("dns=",dizi_al(alanlar,2))]);
+}
+
+genel işlev ayar_esp_ag(eski: SistemAyarlari,s: metin) -> sonuç<SistemAyarlari,metin> {
+    değişken a: SistemAyarlari=eski;
+    değişken bulundu: mantıksal=yanlış;
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(s);
+    iken i<n {
+        değişken bas: tam32=i;
+        iken i<n ve metin_bayt(s,i)!=10 { i=i+1; }
+        değişken son: tam32=i;
+        eğer son>bas ve metin_bayt(s,son-1)==13 { son=son-1; }
+        eğer son-bas>=8 ve ayar_esit(metin_kes(s,bas,8),"ag_ipv4=") {
+            eğer bulundu { ver hata("yinelenen IPv4 profili"); }
+            bulundu=doğru;
+            eşleş ayar_ag_profili(a,metin_kes(s,bas+8,son-bas-8)) {
+                hata(e)=>{ver hata(e);}
+                tamam(deger)=>{a=deger;}
+            }
+        }
+        i=i+1;
+    }
+    ver tamam(a);
+}
+
 işlev ayar_iki(n: tam32) -> metin {
     değişken s: metin=tam_metin(n olarak tam64);
     eğer n<10 { ver metin_birlestir("0",s); }
@@ -222,6 +276,16 @@ işlev ayar_ip_metin(ip: tam64) -> metin {
         bit=bit-8;
     }
     ver s;
+}
+
+genel işlev ayar_ag_metin(a: SistemAyarlari) -> metin {
+    eğer değil a.sabit_ip {
+        eğer a.dns==0 { ver "dhcp"; }
+        ver metin_birlestir("dhcp ",ayar_ip_metin(a.dns));
+    }
+    değişken s: metin=metin_birlestir(metin_birlestir(ayar_ip_metin(a.ip),"/"),tam_metin(a.onek olarak tam64));
+    s=metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.gecit));
+    ver metin_birlestir(metin_birlestir(s," "),ayar_ip_metin(a.dns));
 }
 
 genel işlev ayar_klavye_sonraki(a: SistemAyarlari) -> metin {
