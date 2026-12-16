@@ -2351,6 +2351,11 @@ kullanılır.
 
 #### Dosyalar
 
+Ext2 dizininde liste görünümündeki **İzin** sütunu, üç sekizlik
+basamakla sahip, grup ve diğerlerinin okuma, yazma ve çalıştırma
+bitlerini gösterir. Örneğin `640`, sahibine okuma ve yazma, grubuna
+okuma izni verir.
+
 Dosyalar penceresinin solunda USB ve iç disk bölümleri yer alır.
 F2 simge ve liste görünümü arasında geçer. Bir dizini veya dosyayı
 çift tıklayarak ya da seçip Enter'a basarak açın. Backspace üst dizine

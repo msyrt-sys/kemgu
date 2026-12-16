@@ -15,7 +15,7 @@ kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, HtmlSatir, HTML_BAS
     html_belge_bos, html_belge_oku, html_belge_satirlari, html_duz_yazi };
 kullan drivers::ag::http::{ HttpUrl, http_url_tls, http_yon_tls };
 kullan drivers::ag::arayuz::{ ag_model_adi };
-kullan drivers::uygulama::gezgin::{ gezgin_hedef };
+kullan drivers::uygulama::gezgin::{ gezgin_kip_metin, gezgin_hedef };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz, IzlemeSeri, izleme_yeni, izleme_yeni_aralik, izleme_yuk,
     IZLEME_SURE, IZLEME_CIZ_CPU, IZLEME_CIZ_BELLEK, IZLEME_GRAFIK, IZLEME_CIZGI };
 kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, PNC_MASA_ADEDI, PNC_GOLGE, pnc_masa, pnc_masa_boyutla, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_satir, pnc_satir_bilesik, pnc_uste, PencereGecis, pnc_gecis_yaz, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik, pnc_kapatma_kimligi, pnc_tema_renk, pnc_kimlik_kapat, pnc_dose_yon, pnc_masa_sec, pnc_masa_tasi, pnc_tumunu_kucult };
@@ -110,7 +110,7 @@ orq %rdx,%rax"#
 }
 
 yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; bolge: tam64; }
-yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; cop_yuva: metin; }
+yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; }
 yapı MasaDosya {
     yol: metin; girdiler: Dizi<MasaDosyaGirdi>; bolumler: Dizi<MasaDosyaGirdi>;
     girdi_bolge: tam64; bolum_bolge: tam64;
@@ -2969,6 +2969,7 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
     değişken fd: tam64=sis_ac(yol,16);
     eğer fd<0 { ver hiç; }
     değişken xs: Dizi<MasaDosyaGirdi> = [];
+    değişken izin: mantıksal=sis_dosya_kipi(yol)>=0;
     değişken n: tam64=sis_dizin_oku(fd,is,1024);
     iken n>0 ve dizi_boyut(xs)<512 {
         değişken i: tam64=0;
@@ -2981,7 +2982,9 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
                 eğer son>bas {
                     değişken ad: metin=metin_kes(sis_dize(is+bas),0,(son-bas) olarak tam32);
                     eğer metin_uzunluk(uzanti)==0 veya (değil diz ve belge_uzanti(ad,uzanti)) {
-                        dizi_ekle(xs,MasaDosyaGirdi {ad:ad,dizin:diz,cop_yuva:""});
+                        değişken kip: tam32=-1;
+                        eğer izin { kip=sis_dosya_kipi(dosya_yol(yol,ad)) olarak tam32; }
+                        dizi_ekle(xs,MasaDosyaGirdi {ad:ad,dizin:diz,cop_yuva:"",kip:kip});
                     }
                 }
                 bas=i+1;
@@ -3263,7 +3266,7 @@ işlev dosya_cop_goster(d: &değişken MasaDosya,is: tam64) {
                     eğer metin_uzunluk(yol)>0 ve sis_bilgi(dosya_yol(yuva,"veri"),is)==0 {
                         değişken dizin: mantıksal=sis_alan(is,1)==1;
                         eğer dosya_cop_suresi_doldu(yuva,is,simdi) ve dosya_cop_kalici_sil(yuva,dizin,is)==0 { silindi=doğru; }
-                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva}); }
+                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva,kip:-1}); }
                     }
                 }
             }
@@ -4264,7 +4267,12 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     dosya_satir(t,"Diskler",0,0,10,TERM_ON,0x223249);
     değişken baslik: metin=d.yol;
     eğer d.cop { baslik="Çöp kutusu"; }
-    dosya_satir(t,baslik,10,0,sutun-10,TERM_ON,0x223249);
+    değişken izin: mantıksal=değil d.simge ve değil d.cop ve sutun>=24 ve
+        dizi_boyut(d.girdiler)>0 ve dizi_al(d.girdiler,0).kip>=0;
+    değişken kip_gen: tam32=0;
+    eğer izin { kip_gen=5; }
+    dosya_satir(t,baslik,10,0,sutun-10-kip_gen,TERM_ON,0x223249);
+    eğer izin { dosya_satir(t,"İzin",sutun-kip_gen,0,kip_gen,TERM_ON,0x223249); }
     dosya_satir(t,"[Kök]",0,1,10,TERM_ON,0x223249);
     değişken b: tam32=0;
     iken b<dizi_boyut(d.bolumler) ve b<satir-3 {
@@ -4290,7 +4298,8 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
             eğer k.dizin { simge="[D] "; }
             ad=metin_birlestir(simge,ad);
         }
-        dosya_satir(t,ad,x,y,gen,renk,arka);
+        dosya_satir(t,ad,x,y,gen-kip_gen,renk,arka);
+        eğer izin { dosya_satir(t,gezgin_kip_metin(k.kip),sutun-kip_gen,y,kip_gen,TERM_ON,arka); }
         i=i+1;
     }
     değişken alt: metin=d.ileti;

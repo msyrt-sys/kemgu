@@ -270,3 +270,11 @@ piksel kâhini, iki hesap arasında farklı değerleri ve yeniden açılışta
 ilk hesabın görünümünü doğruladı. Bağımsız FAT okuyucusu iki kaydı
 ayrı okudu. Klavye düzenini sabitleyen kayıt mutasyonu FAT kâhininden
 iki kez kaldı.
+
+## Ek 3. Dosyalar uygulamasında izin sütunu
+
+Ext2 kip bitleri hem masaüstü Dosyalar penceresinin liste görünümünde
+hem bağımsız grafik Dosyalar uygulamasında sekizlik olarak gösteriliyor.
+İki derleyicide QMP kâhini sütun başlığını ve `700` kipini doğruladı.
+Her dosyaya sıfır döndüren mutasyon sütun kâhininden kaldı. Arayüz
+kayıtlarıyla çekirdek ve sarmalayıcı ABI tabloları eşleşti.

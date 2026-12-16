@@ -8,9 +8,10 @@ import sys
 from boru_kahin import BoruConsole
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot
+from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
 from dalga31_kullanici_kahin import parola_komut
 from dalga33_pencere_kahin import IC, ODAK
-from dalga35_gezgin_kahin import satir
+from dalga35_gezgin_kahin import satir, tikla
 from duzenle_kahin import tamam
 from surec_imaj import imajlar
 
@@ -27,7 +28,8 @@ def kos(w):
         (data / ad).write_text(metin + '\n', encoding='utf-8')
     elf = data / 'izin.elf'
     gezgin = w / 'dosyalar.elf'
-    for program, hedef in [('izin', elf), ('dosyalar', gezgin)]:
+    masa = w / 'masaustu.elf'
+    for program, hedef in [('izin', elf), ('dosyalar', gezgin), ('masaustu', masa)]:
         subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(hedef),
                         '--kaynak', f'test/kullanici/{program}.kem',
                         '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
@@ -35,9 +37,9 @@ def kos(w):
     with ext2.open('wb') as f:
         f.truncate(64 * 1024**2)
     subprocess.run(['mke2fs', '-q', '-F', '-t', 'ext2', '-d', data, ext2], check=True)
-    u, _, s = imajlar(w, {f.name: f.read_bytes() for f in (elf, gezgin)})
+    u, _, s = imajlar(w, {f.name: f.read_bytes() for f in (elf, gezgin, masa)})
     n, = gpt(w / 'izin-nvme.img', [(ext2, 0, DATA)])
-    with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    with boot(w, u[0], n, s, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         c.run('bagla ext2-rw nvme0p1 /mnt/a')
         c.run('sahiplik 1000:42 /mnt/a/sahip')
@@ -75,6 +77,8 @@ def kos(w):
         c.run('calistir /mnt/a/izin.elf', b'HATA EACCES: izin reddedildi\n')
         c.input('baslat dosyalar --pencere /mnt/a/gezgin')
         satir(c, 72, 52, 'Dosyalar', ODAK)
+        uygulama_hucre(c, 492, 74, 'İzin')
+        uygulama_hucre(c, 492, 124, '700')
         satir(c, 72, 108, 'acik/', IC)
         satir(c, 72, 124, 'kilit/', IC)
         c.vurus('down')
@@ -91,6 +95,18 @@ def kos(w):
                  + '.ppm').write_bytes((w / 'gezgin.ppm').read_bytes())
         c.vurus('esc')
         tamam(c, 'dosyalar', 3)
+        c.run('cd /mnt/a/gezgin')
+        c.input('baslat masaustu oturum')
+        uygulama_hucre(c, 72, 92, '> ')
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, 304, 100, 'İzin', arka=0x223249)
+        uygulama_hucre(c, 304, 132, '700')
+        tikla(c, 342, 83)
+        c.input('masaustu kapat')
+        tamam(c, 'masaustu', 4)
         c.run('sync')
     ext2.write_bytes(n.read())
     for yol, uid, gid, kip in [('/sahip', 1000, 42, '0600'), ('/grup', 0, 42, '0040'),

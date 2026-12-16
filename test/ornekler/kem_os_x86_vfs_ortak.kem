@@ -64,6 +64,7 @@ sabit KX_SIS_MASA_GUC: tam64 = 109;
 sabit KX_SIS_MASA_DONANIM: tam64 = 110;
 sabit KX_SIS_USB_CIKAR: tam64 = 111;
 sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
+sabit KX_SIS_DOSYA_KIPI: tam64 = 113;
 sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
 sabit KX_SIS_FARE_BEKLE: tam64 = 65;
 sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
@@ -413,6 +414,23 @@ işlev ksv_bilgi(b: &değişken KsvBaglam,p: tam64,out: tam64) -> tam64 {
         kxm_y64(out+16,g.tarih olarak tam64); kxm_y64(out+24,g.saat olarak tam64);
         ver 0;
     } }
+}
+işlev ksv_dosya_kipi(b: &değişken KsvBaglam,p: tam64) -> tam64 {
+    değişken y: KabukYol=KabukYol {indeks:0,yol:""};
+    değişken r: tam64=ksv_yol(b,p,&değişken y);
+    eğer r<0 { ver r; }
+    eğer kv_sistem_korumali(&değişken b.disk,y) { ver -13; }
+    değişken k: KabukBag=dizi_al(b.disk.baglar,y.indeks);
+    eşleş k.ext2 {
+        hiç=>{ver -95;}
+        değer(s)=>{
+            değişken a: KvExt2Aygit=kv_ext2_aygit(&değişken b.disk,k);
+            eşleş kv_ext2_inode(&değişken a,s,y.yol) {
+                hata(e)=>{ver ksv_hata(e);}
+                tamam(i)=>{ver (i.izin&511) olarak tam64;}
+            }
+        }
+    }
 }
 işlev ksv_dizin_kopyala(b: &değişken KsvBaglam,fd: tam32,p: tam64,n: tam32,xs: Dizi<DizinGirdisi>) -> tam64 {
     değişken a: KsvFd = dizi_al(b.fds,fd);
@@ -1857,6 +1875,7 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_YAZ { ver ksv_yaz(b,a,c,d); }
     eğer num == KX_SIS_KONUMLA { ver ksv_konumla(b,a,c,d); }
     eğer num == KX_SIS_BILGI { ver ksv_bilgi(b,a,c); }
+    eğer num == KX_SIS_DOSYA_KIPI { ver ksv_dosya_kipi(b,a); }
     eğer num == KX_SIS_DIZIN_OKU { ver ksv_dizin_oku(b,a,c,d); }
     eğer num == KX_SIS_OLUSTUR_DIZIN veya num == KX_SIS_SIL veya num == KX_SIS_SIL_DIZIN { ver ksv_yol_isle(b,num,a); }
     eğer num == KX_SIS_YENIDEN_ADLANDIR { ver ksv_aktar(b,a,c,doğru,doğru); }
@@ -1916,7 +1935,7 @@ movq (%rsp), %rsp"#
     eğer ksv_bolge_adresi!=0 { kalici=ksv_bolge_adresi olarak *tam8; }
     eğer num!=KX_SIS_AC ve num!=KX_SIS_OKU ve num!=KX_SIS_YAZ ve num!=KX_SIS_KONUMLA ve
          num!=KX_SIS_KOPYALA ve num!=KX_SIS_TASI ve num!=KX_SIS_YENIDEN_ADLANDIR ve num!=KX_SIS_DOSYA_AKIS ve
-         num!=KX_SIS_BILGI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
+         num!=KX_SIS_BILGI ve num!=KX_SIS_DOSYA_KIPI ve num!=KX_SIS_DIZIN_OKU ve num!=KX_SIS_OLUSTUR_DIZIN ve
          num!=KX_SIS_SIL ve num!=KX_SIS_SIL_DIZIN ve num!=KX_SIS_ESITLE ve num!=KX_SIS_KAPAT ve
          num!=KX_SIS_BORU ve num!=KX_SIS_GONDER ve num!=KX_SIS_AL ve num!=KX_SIS_DNS_COZ ve
          num!=KX_SIS_EKRAN_YAZ ve num!=KX_SIS_MASA_AYAR_YAZ ve num!=KX_SIS_MASA_KILIT ve num!=KX_SIS_MASA_SES ve num!=KX_SIS_MASA_DONANIM ve num!=KX_SIS_USB_CIKAR {
