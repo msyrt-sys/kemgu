@@ -20,4 +20,9 @@ Bu satırlar eski koşucunun kayıtlarını gösterir. Dalga 51'in ikinci
 yerel tam takımında listelenen kapılar geçti. Güncel yük denemesi
 ve kalan ölçüm sapmaları 15. bölümde ele alınır.
 
+22.06 TRT'de 96 tur ve üç turu bitiren 32 kapı kayda geçmişti. Son tur
+`calistir_bm_x86_ekran_fare_bolum_self_ps2` için 15 QEMU ile çıkış 0
+verdi. Kırmızı turlar yukarıdaki ARM SMP ve x86 açılış kapılarıyla
+sınırlıydı. 139 kapılık tarama sürüyordu.
+
 [Köklerin QMP ve pcap kanıtı](codex50_bulgular.md)

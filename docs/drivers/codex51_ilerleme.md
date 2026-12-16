@@ -317,3 +317,16 @@ sayan mutasyon iki derleyicide karartma kâhininde reddedildi.
 `dalga47-guc` ve `dalga47-karart` regresyonları da geçti.
 Ham kayıtlar `build/dalga51/ek3-*.log`.
 [Güç düğmesi ayarı](dalga51_ekranlar/ek3_guc_dugmesi.png)
+
+## Son teslim doğrulaması
+
+Ek havuz tamamlandıktan sonra `19946169` uygulama commit'i Spark'ta
+`make -k -j10 --output-sync=target test_tumu_olcum` ile çıkış 0 verdi.
+22 dk 13 sn ve 264 kapı raporlandı. Geçici dizin denetimi başlangıçta
+ve sonda sıfır gösterdi. APIC ve çok süreçli çocuk kapılarının bileşik
+süre bütçesi uyarıları sürdü. `dalga51-bos` son ağaçta dört vCPU ile
+60 sn'de C bootstrap için %2,829, self-host için %2,681 konak CPU ve
+25,844 / 23,731 ms girdi medyanı ölçtü. HLT, C'de 208/208 ve
+self-host'ta 207/208 örnekte görüldü. Lint, fark denetimi ve 56 yolun
+kapsam denetimi geçti. Ham kayıtlar `build/dalga51/tam-son/` ve
+`build/dalga51/son-bos.log`.
