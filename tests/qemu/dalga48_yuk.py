@@ -32,6 +32,11 @@ DALGA49_AYRI = {'calistir_bm_x86_nic_matris'}
 SMP_ILERLEME = {'calistir_arm_smp', 'calistir_arm_smp_kilit',
                  'calistir_arm_smp_paralel', 'calistir_arm_smp_asiri'}
 ILERLEME = re.compile(r'^YUK_ILERLEME (tamam|sure-siniri|bant-disi|esik-disi)$', re.MULTILINE)
+ACILIS = 'calistir_bm_x86_acilis_suresi'
+BASARIM = {ACILIS}
+ACILIS_BASLIK = re.compile(r'^Süreç derleyicisi: build/(kemgu|codegen);', re.MULTILINE)
+ACILIS_MEDYAN = re.compile(r'^ACILIS_MEDYAN host=(\d+\.\d+) konuk=(\d+\.\d+) ', re.MULTILINE)
+ACILIS_SUTUNLAR = ('kemgu_host_ms', 'kemgu_konuk_ms', 'codegen_host_ms', 'codegen_konuk_ms')
 
 
 HEDEFLER = {
@@ -110,7 +115,21 @@ def tarama_plani(kok):
         # Alt bölümün bütçesi ayrı belirtilmemişse üst kapının bütçesi
         # kendi ölçümüne kopyalanmaz. Üst kapı kendi toplamıyla raporlanır.
         alt = onkosul_agaci(tarifler, ad) & adaylar
-        yield ad, siniflar[ad], butceler.get(ad), alt
+        yield ad, 'başarım' if ad in BASARIM else siniflar[ad], butceler.get(ad), alt
+
+
+def acilis_olcumleri(cikti):
+    basliklar = list(ACILIS_BASLIK.finditer(cikti))
+    if sorted(b[1] for b in basliklar) != ['codegen', 'kemgu']:
+        return ()
+    olcumler = {}
+    for i, baslik in enumerate(basliklar):
+        son = basliklar[i + 1].start() if i + 1 < len(basliklar) else len(cikti)
+        medyanlar = ACILIS_MEDYAN.findall(cikti[baslik.end():son])
+        if len(medyanlar) != 1:
+            return ()
+        olcumler[baslik[1]] = tuple(map(float, medyanlar[0]))
+    return (*olcumler['kemgu'], *olcumler['codegen'])
 
 
 def tur_olc(ad, kapsanan, dizin, make_rc, cpu_orani, yuk_yasiyor):
@@ -136,7 +155,10 @@ def tur_olc(ad, kapsanan, dizin, make_rc, cpu_orani, yuk_yasiyor):
         durumlar = ILERLEME.findall(cikti)
         hata = hata or not durumlar
         ilerleme = '+'.join(sorted(set(durumlar)))
-    return hata, sure, qemu_sayisi, yuk, ilerleme
+    olcum = acilis_olcumleri(cikti) if ad == ACILIS else ()
+    if ad in BASARIM and not olcum:
+        hata = True
+    return hata, sure, qemu_sayisi, yuk, ilerleme, olcum
 
 
 def tara(plan, cpular, turlar, adet, kok):
@@ -161,15 +183,18 @@ def tara(plan, cpular, turlar, adet, kok):
                 (dizin / 'turlar.csv').open('w', encoding='utf-8', newline='') as ham:
             ozet, turlar_yaz = csv.writer(tablo), csv.writer(ham)
             ozet.writerow(('kapi', 'sinif', 'deneme', 'hata', 'en_yavas_sn', 'butce_sn', 'butce_orani',
-                            'ilerleme'))
+                            'ilerleme', 'olcum_hatasi', *(f'en_yavas_{s}' for s in ACILIS_SUTUNLAR)))
             turlar_yaz.writerow(('kapi', 'tur', 'make_rc', 'hata', 'tarif_sn', 'duvar_sn',
-                                 'cpu_mesgul', 'yuk', 'qemu_baslatma', 'ilerleme'))
+                                 'cpu_mesgul', 'yuk', 'qemu_baslatma', 'ilerleme',
+                                 'olcum_hatasi', *ACILIS_SUTUNLAR))
             tablo.flush()
             ham.flush()
             for ad, sinif, butce, kapsanan in plan:
                 hata_sayisi = 0
                 sureler = []
                 ilerlemeler = set()
+                olcumler = []
+                basarim = sinif == 'başarım'
                 for tur in range(1, turlar + 1):
                     tur_yolu = dizin / ad / f'{tur:03}'
                     tur_yolu.mkdir(parents=True)
@@ -177,7 +202,7 @@ def tara(plan, cpular, turlar, adet, kok):
                              f'ZAMAN_KAYDI={tur_yolu / "zaman.tsv"}',
                              f'KEMGU_QEMU_KAYIT_DIZINI={tur_yolu / "qemu"}', ad]
                     rc, duvar, cpu_orani = kapi_kos(komut, ortam, tur_yolu / 'make.log', cpular)
-                    hata, sure, qemu_sayisi, yuk, ilerleme = tur_olc(
+                    hata, sure, qemu_sayisi, yuk, ilerleme, olcum = tur_olc(
                         ad, kapsanan, tur_yolu, rc, cpu_orani,
                         all(s.poll() is None for s in surecler))
                     hata_sayisi += hata
@@ -185,8 +210,11 @@ def tara(plan, cpular, turlar, adet, kok):
                         sureler.append(sure)
                     if ilerleme:
                         ilerlemeler.update(ilerleme.split('+'))
-                    turlar_yaz.writerow((ad, tur, rc, int(hata), sure, f'{duvar:.3f}',
-                                         f'{cpu_orani:.3f}', int(yuk), qemu_sayisi, ilerleme))
+                    if olcum:
+                        olcumler.append(olcum)
+                    turlar_yaz.writerow((ad, tur, rc, '' if basarim else int(hata), sure, f'{duvar:.3f}',
+                                         f'{cpu_orani:.3f}', int(yuk), qemu_sayisi, ilerleme,
+                                         int(hata) if basarim else '', *(olcum or ('',) * len(ACILIS_SUTUNLAR))))
                     ham.flush()
                     ilerleme_yazisi = f', ilerleme={ilerleme}' if ilerleme else ''
                     print(f'{ad} {tur}/{turlar}: make={rc}, QEMU={qemu_sayisi}, '
@@ -195,8 +223,9 @@ def tara(plan, cpular, turlar, adet, kok):
                         break
                 en_yavas = max(sureler, default=None)
                 oran = f'{en_yavas / butce:.4f}' if en_yavas is not None and butce else ''
-                ozet.writerow((ad, sinif, tur, hata_sayisi, en_yavas, butce, oran,
-                               '+'.join(sorted(ilerlemeler))))
+                en_yavas_olcum = [max(sutun) for sutun in zip(*olcumler)] if olcumler else [''] * len(ACILIS_SUTUNLAR)
+                ozet.writerow((ad, sinif, tur, '' if basarim else hata_sayisi, en_yavas, butce, oran,
+                               '+'.join(sorted(ilerlemeler)), hata_sayisi if basarim else '', *en_yavas_olcum))
                 tablo.flush()
                 kirmizi |= hata_sayisi != 0
                 if not yuk:

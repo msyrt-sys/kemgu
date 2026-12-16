@@ -4,7 +4,7 @@ import unittest
 
 from arm_kilit_kahin import kismi_dogrula
 from calisma_dizini import calisma_dizini
-from dalga48_yuk import KOK, tarama_plani, tur_olc
+from dalga48_yuk import ACILIS, KOK, acilis_olcumleri, tarama_plani, tur_olc
 
 
 class YukTaramasi(unittest.TestCase):
@@ -13,6 +13,7 @@ class YukTaramasi(unittest.TestCase):
         self.assertEqual(plan['calistir_qemu_smoke'][:2], ('arm-qemu', 60))
         self.assertEqual(plan['calistir_ring3_page_test_x86'][0], 'x86-qemu')
         self.assertIn('calistir_qemu_smoke', plan['calistir_qemu_cekirdek'][2])
+        self.assertEqual(plan[ACILIS][0], 'başarım')
         self.assertNotIn('calistir_arena_test', plan)
         self.assertNotIn('calistir_spark_imaj_denetimi', plan)
         self.assertNotIn('calistir_bm_x86_nic_matris', plan)
@@ -27,7 +28,7 @@ class YukTaramasi(unittest.TestCase):
             log = yol / 'make.log'
             log.write_text('C geçti\nself geçti\n', encoding='utf-8')
             self.assertEqual(tur_olc('kapi', {'kapi', 'alt'}, yol, 0, 1.0, True),
-                             (False, 2, 1, True, ''))
+                             (False, 2, 1, True, '', ()))
             log.write_text('QEMU konuğu geçti (7 girdi atlandı)\n', encoding='utf-8')
             self.assertFalse(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 2, 1.0, True)[0])
@@ -62,10 +63,20 @@ class YukTaramasi(unittest.TestCase):
             (yol / 'zaman.tsv').write_text(f'{ad}\t1\t21\t0\n', encoding='utf-8')
             log = yol / 'make.log'
             log.write_text('YUK_ILERLEME tamam\nYUK_ILERLEME sure-siniri\n', encoding='utf-8')
-            self.assertEqual(tur_olc(ad, {ad}, yol, 0, 1.0, True), (False, 20, 1, True, 'sure-siniri+tamam'))
+            self.assertEqual(tur_olc(ad, {ad}, yol, 0, 1.0, True), (False, 20, 1, True, 'sure-siniri+tamam', ()))
             self.assertTrue(tur_olc(ad, {ad}, yol, 2, 1.0, True)[0])
             log.write_text('QEMU konuğu geçti\n', encoding='utf-8')
             self.assertTrue(tur_olc(ad, {ad}, yol, 0, 1.0, True)[0])
+
+    def test_acilis_iki_derleyicinin_olcumu(self):
+        c = ('Süreç derleyicisi: build/kemgu; ölçüm dizini: build/c\n'
+             'ACILIS_MEDYAN host=761.0 konuk=552.1 esik=650.0 cekisme=2\n')
+        s = ('Süreç derleyicisi: build/codegen; ölçüm dizini: build/s\n'
+             'ACILIS_MEDYAN host=740.7 konuk=541.6 esik=650.0 cekisme=2\n')
+        self.assertEqual(acilis_olcumleri(c + s), (761.0, 552.1, 740.7, 541.6))
+        self.assertEqual(acilis_olcumleri(s + c), (761.0, 552.1, 740.7, 541.6))
+        self.assertEqual(acilis_olcumleri(c), ())
+        self.assertEqual(acilis_olcumleri(c + s + s.splitlines(keepends=True)[1]), ())
 
 
 if __name__ == '__main__':

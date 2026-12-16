@@ -38,3 +38,22 @@ ayrı sütunda raporlandı.
 Sayaç eşitliği, FIFO doğrulaması ve eksik ilerleme kaydı için üç
 ayrı mutasyon ilgili Python testini kırmızıya çevirdi. Geri alım ve
 `yuk-taramasi --listele` birim denetimleri geçti.
+
+## 3. Açılış süresi ve başarım sınıfı
+
+`calistir_bm_x86_acilis_suresi` yüklü taramada `başarım` sınıfında.
+Her derleyicinin beş açılışından alınan konak ve konuk medyanları
+ayrı sütunlara yazılıyor. Normal takım 650 ms eşiğini iki medyana
+da uyguluyor. Taramada açılış işaretleri, QEMU çalıştırma kanıtı ve
+iki derleyiciden tek birer medyan zorunlu.
+
+| Tur | `kemgu` konak / konuk (ms) | `codegen` konak / konuk (ms) |
+| ---: | ---: | ---: |
+| 1 | 501,4 / 392,6 | 676,7 / 521,1 |
+| 2 | 679,7 / 495,2 | 702,9 / 522,1 |
+| 3 | 645,7 / 489,3 | 802,1 / 562,5 |
+
+Otuz QEMU açılışından ölçüm alındı. Medyanı yinelenmiş bir çıktıyı
+kabul eden mutasyon Python testini kırmızıya çevirdi. Mutasyon geri
+alındığında yük taraması testleri ve normal açılış kararının birim
+testi geçti.
