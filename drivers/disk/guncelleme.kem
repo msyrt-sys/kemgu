@@ -1,7 +1,7 @@
 // İmzalı güncelleme başlığı küçük ve sabittir. Ed25519 imzası uzunluğu ve SHA-256 özetini bağlar.
 kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_u8, oku_le16, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
 kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::uygulama::ozet::{ ozet_sha256_sozcuk };
+kullan drivers::uygulama::ozet::{ OzetSha256, ozet_sha256_blok, ozet_sha256_ilk, ozet_sha256_yeni };
 kullan stdlib::kripto::egri25519::{ ed25519_dogrula };
 kullan stdlib::kripto::sha512::{ sha512_ozet };
 
@@ -72,30 +72,28 @@ genel işlev guncel_imaj_dogrula(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç<
     eğer b.boy!=dizi_boyut(imaj) veya b.boy<1 veya b.boy>GUNCEL_IMAJ_AZAMI veya dizi_boyut(b.ozet)!=32 {
         ver hata("guncelle: paket imaji uzunlugu uyusmuyor");
     }
-    eğer değil guncel_ozet_esit(imaj,b.ozet) { ver hata("guncelle: SHA-256 ozeti gecersiz"); }
+    eğer değil guncel_ozet_esit(imaj,0,b.boy,b.ozet,0) { ver hata("guncelle: SHA-256 ozeti gecersiz"); }
     ver tamam(doğru);
 }
 
-işlev guncel_ozet_esit(veri: Dizi<dtam8>,ozet: Dizi<dtam8>) -> mantıksal {
-    değişken sozcukler: Dizi<dtam32> = ozet_sha256_sozcuk(veri);
+işlev guncel_ozet_esit(veri: Dizi<dtam8>,bas: tam32,boy: tam32,ozet: Dizi<dtam8>,ozet_bas: tam32) -> mantıksal {
+    değişken c: OzetSha256=ozet_sha256_yeni();
+    değişken sozcukler: Dizi<dtam32> = ozet_sha256_ilk();
+    değişken son: tam32=bas+((boy+72)/64)*64;
+    değişken konum: tam32=bas;
+    // Blok adresi gövdeye, SHA-256 uzunluğu dosyanın başlangıcına göredir.
+    iken konum<son { ozet_sha256_blok(&c,sozcukler,veri,bas+boy,konum,son,0-bas); konum=konum+64; }
     değişken fark: tam32=0;
     değişken i: tam32=0;
     iken i<32 {
         değişken h: dtam32=dizi_al(sozcukler,i/4);
-        fark=fark|(((h>>(24-8*(i%4)))&255) olarak tam32 ^ oku_u8(ozet,i));
+        fark=fark|(((h>>(24-8*(i%4)))&255) olarak tam32 ^ oku_u8(ozet,ozet_bas+i));
         i=i+1;
     }
     ver fark==0;
 }
 
-genel yapı GuncelDosya { genel ad: metin; genel veri: Dizi<dtam8>; }
-
-işlev guncel_aralik(b: Dizi<dtam8>,bas: tam32,adet: tam32) -> Dizi<dtam8> {
-    değişken veri: Dizi<dtam8> = dizi_olustur(adet);
-    değişken i: tam32=0;
-    iken i<adet { dizi_ekle(veri,dizi_al(b,bas+i)); i=i+1; }
-    ver veri;
-}
+genel yapı GuncelDosya { genel ad: metin; genel bas: tam32; genel boy: tam32; }
 
 işlev guncel_dosya_adi(b: Dizi<dtam8>,bas: tam32) -> metin {
     değişken i: tam32=0;
@@ -128,12 +126,10 @@ genel işlev guncel_esp_dosyalari(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç
         için d: dosyalar { eğer d.ad==ad { ver hata("guncelle: yinelenen dosya"); } }
         değişken boy: tam64=oku_le32(imaj,kayit+16);
         eğer boy<64 veya boy>((b.boy-konum) olarak tam64) { ver hata("guncelle: paket dosya boyutu"); }
-        değişken veri: Dizi<dtam8> = guncel_aralik(imaj,konum,boy olarak tam32);
-        eğer oku_le32(veri,0)!=0x464c457f veya oku_u8(veri,4)!=2 veya oku_u8(veri,5)!=1 veya
-            oku_u8(veri,6)!=1 veya oku_le16(veri,18)!=b.mimari { ver hata("guncelle: paket dosyasi hedef ELF degil"); }
-        değişken ozet: Dizi<dtam8> = guncel_aralik(imaj,kayit+20,32);
-        eğer değil guncel_ozet_esit(veri,ozet) { ver hata("guncelle: dosya SHA-256 ozeti gecersiz"); }
-        dizi_ekle(dosyalar,GuncelDosya {ad:ad,veri:veri});
+        eğer oku_le32(imaj,konum)!=0x464c457f veya oku_u8(imaj,konum+4)!=2 veya oku_u8(imaj,konum+5)!=1 veya
+            oku_u8(imaj,konum+6)!=1 veya oku_le16(imaj,konum+18)!=b.mimari { ver hata("guncelle: paket dosyasi hedef ELF degil"); }
+        eğer değil guncel_ozet_esit(imaj,konum,boy olarak tam32,imaj,kayit+20) { ver hata("guncelle: dosya SHA-256 ozeti gecersiz"); }
+        dizi_ekle(dosyalar,GuncelDosya {ad:ad,bas:konum,boy:boy olarak tam32});
         konum=konum+(boy olarak tam32); i=i+1;
     }
     eğer konum!=b.boy { ver hata("guncelle: paket sonu uyusmuyor"); }

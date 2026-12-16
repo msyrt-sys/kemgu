@@ -2653,8 +2653,10 @@ işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
         masa_ayar_satir(t,a,i+3,dizi_al(a.ag_satirlar,i));
         i=i+1;
     }
-    eğer a.duzen==6 {
-        masa_ayar_satir(t,a,7,"IPv4/Önek Geçit DNS [DNS2]");
+    eğer a.duzen==6 veya a.duzen==17 {
+        değişken etiket: metin="IPv4/Önek Geçit DNS [DNS2]";
+        eğer a.duzen==17 { etiket="İmzalı paket adresi"; }
+        masa_ayar_satir(t,a,7,etiket);
         değişken girdi: metin=a.girdi;
         değişken kes: tam32=metin_uzunluk(girdi)-t.konsol.sutunlar+2;
         eğer kes>0 { girdi=metin_kes(girdi,kes,metin_uzunluk(girdi)-kes); }
@@ -2664,6 +2666,7 @@ işlev masa_ayar_ag_ciz(t: &değişken MasaTerminal,a: &MasaErisim) {
     değilse { masa_ayar_satir(t,a,8,"Kip: DHCP"); }
     eğer a.sistem.dns2!=0 { masa_ayar_satir(t,a,9,metin_birlestir("DNS2  ",kag_ip_yaz(a.sistem.dns2))); }
     masa_ayar_satir(t,a,10,"Bağlantıyı test et");
+    eğer a.kurulu { masa_ayar_satir(t,a,11,"Güncelle"); }
 }
 
 işlev masa_efi_satirlar(t: &değişken MasaTerminal,a: &MasaErisim) {
@@ -2765,6 +2768,7 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
             3=>{masa_ayar_ag_yaz(a,"dhcp",is);}
             4=>{a.duzen=6; a.girdi="";}
             10=>{masa_ayar_ag_sina(a,is);}
+            11=>{eğer a.kurulu { a.duzen=17; a.girdi=""; }}
             _=>{}
         }
         ver;
@@ -2826,6 +2830,14 @@ işlev masa_ayar_duzen_bitir(a: &değişken MasaErisim,m: &değişken PencereMas
     değişken veri: metin=a.girdi;
     değişken duzen: tam32=a.duzen;
     a.duzen=-1; a.girdi="";
+    eğer duzen==17 {
+        masa_metin_yaz(is,veri);
+        değişken r: tam64=sis_masa_ayar_yaz(8,is,metin_uzunluk(veri) olarak tam64);
+        a.ileti="Güncelleme indiriliyor";
+        eğer r== -16 { a.ileti="Güncelleme zaten sürüyor"; }
+        değilse eğer r<0 { a.ileti="Güncelleme başlatılamadı"; }
+        ver;
+    }
     eğer duzen==16 {
         masa_metin_yaz(is,veri);
         değişken r: tam64=sis_masa_ayar_yaz(5,is,metin_uzunluk(veri) olarak tam64);
@@ -2877,9 +2889,11 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         eğer kod==1 veya kod==59 { masa_ayar_sec(a,0,is); }
         değilse eğer kod==28 { masa_ayar_sec(a,a.sec,is); }
         değilse eğer kod==328 {
-            eğer a.sec==0 { a.sec=10; } değilse eğer a.sec==10 { a.sec=4; } değilse eğer a.sec==4 { a.sec=3; } değilse { a.sec=0; }
+            eğer a.sec==0 ve a.kurulu { a.sec=11; } değilse eğer a.sec==11 veya a.sec==0 { a.sec=10; }
+            değilse eğer a.sec==10 { a.sec=4; } değilse eğer a.sec==4 { a.sec=3; } değilse { a.sec=0; }
         } değilse eğer kod==336 veya kod==15 {
-            eğer a.sec==0 { a.sec=3; } değilse eğer a.sec==3 { a.sec=4; } değilse eğer a.sec==4 { a.sec=10; } değilse { a.sec=0; }
+            eğer a.sec==0 { a.sec=3; } değilse eğer a.sec==3 { a.sec=4; } değilse eğer a.sec==4 { a.sec=10; }
+            değilse eğer a.sec==10 ve a.kurulu { a.sec=11; } değilse { a.sec=0; }
         } değilse { ver yanlış; }
         ver doğru;
     }
@@ -6372,12 +6386,22 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer cubuk_yenile ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
+            değişken guncel_bitti: mantıksal=yanlış;
+            eğer kag_esit(erisim.ileti,"Güncelleme indiriliyor") {
+                değişken sonuc: tam64=sis_masa_ayar_yaz(9,0,0);
+                eğer sonuc==2 { erisim.ileti="Hazır. Yeniden başlatın"; guncel_bitti=doğru; }
+                değilse eğer sonuc==3 { erisim.ileti="Güncelleme başarısız"; guncel_bitti=doğru; }
+            }
             // Eski pencere kipinin uygulama oturumları yoktur.
             eğer oturum {
                 için p: m.pencereler {
                     eğer p.acik {
                         değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
-                        eğer t.tur==MENU_SAAT {
+                        eğer t.tur==MENU_AYARLAR ve guncel_bitti {
+                            masa_erisim_ayar(&değişken t,erisim);
+                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            masa_hasar_pencere(&değişken h,&m,p);
+                        } değilse eğer t.tur==MENU_SAAT {
                             eğer masa_saat_guncelle(&değişken t.saat,is,erisim.ses) {
                                 masa_saat_panel_ciz(&değişken t);
                                 masa_hasar_pencere(&değişken h,&m,p);
@@ -6966,7 +6990,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer tiklandi { tik_adet=secim_tik(&değişken metin_tik,p.kimlik,sx,sy,sis_tik()); }
                     değişken teker: tam32=sis_alan(olay,6) olarak tam32;
                     değişken ayar_satiri: mantıksal=sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya (sy>=11 ve sy<=16));
-                    eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4 veya sy==10; }
+                    eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4 veya sy==10 veya (sy==11 ve erisim.kurulu); }
                     eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve ayar_satiri ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
                         değişken once_tema: tam32=m.tema;

@@ -69,7 +69,7 @@ işlev dene(b: Dizi<dtam8>,i: Dizi<dtam8>,k: Dizi<dtam8>,beklenen: metin) -> man
                 eğer beklenen!="" veya dizi_boyut(ds)!=2 { ver yanlış; }
                 değişken a: GuncelDosya=dizi_al(ds,0);
                 değişken u: GuncelDosya=dizi_al(ds,1);
-                ver a.ad=="CEKIRDEK.ELF" ve u.ad=="ORNEK.ELF" ve dizi_boyut(a.veri)==72 ve dizi_boyut(u.veri)==69;
+                ver a.ad=="CEKIRDEK.ELF" ve u.ad=="ORNEK.ELF" ve a.bas==108 ve a.boy==72 ve u.bas==180 ve u.boy==69;
             }
         }}
     }

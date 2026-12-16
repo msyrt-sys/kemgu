@@ -368,7 +368,9 @@ static int esp_yuva_elf(Servis *bs,Dosya *kok,U32 secim,void **tampon,U64 *boy,U
   if(kok->ac(kok,&f,yuva_elf[i],1,0))continue;
   Durum rc=f->konumla(f,~0ULL);
   if(!rc)rc=f->konum(f,&n);
-  if(!rc&&n==le(y[i].veri+16,4)){
+  U64 veri_boyu=le(y[i].veri+16,4);
+  if(!rc&&n>=veri_boyu&&n<=16*1024*1024){
+   n=veri_boyu;
    rc=f->konumla(f,0);
    if(!rc)rc=bs->havuz(2,n,tampon);
    if(!rc){
@@ -581,7 +583,7 @@ Durum efi_main(void *handle,Sistem *system){
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
  U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;kip_ek[3]=bellek;kip_ek[4]=usb_tani;
  U64 *yuva_ek=(U64*)((U8*)b+1672);
- if(yuva){yuva_ek[0]=0x31424159ULL;yuva_ek[1]=(U64)yuva;yuva_ek[2]=yuva_surum;}
+ if(yuva){yuva_ek[0]=0x31424159ULL;yuva_ek[1]=(U64)yuva;yuva_ek[2]=yuva_surum;yuva_ek[3]=yuva_ayar;}
  if(bellek==1)seri_yaz(L"KEMGU EFI BELLEK TESTI TAMAM\r\n");
  else if(bellek==2)seri_yaz(L"KEMGU EFI BELLEK TESTI HATA\r\n");
  else if(bellek==3)seri_yaz(L"KEMGU EFI BELLEK TESTI AYRILAMADI\r\n");

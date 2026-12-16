@@ -2,11 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 source test/calisma_dizini.sh
-export PYTHONPATH=tests/qemu:tools
+export PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/fs:tools
 export PYTHONDONTWRITEBYTECODE=1
 
 mkdir -p build/dalga51
 dizin=$(calisma_ac build/dalga51/yuva)
+kip=${1:-yuva}
 printf 'Dalga 51 yuva ölçüm dizini %s\n' "$dizin"
 
 tur() (
@@ -14,7 +15,12 @@ tur() (
     mkdir -p "$w"
     UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-    python3 -B tests/qemu/dalga51_yuva.py "$w"
+    case "$kip" in
+        yuva) python3 -B tests/qemu/dalga51_yuva.py "$w" ;;
+        guncel) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" ;;
+        grafik) python3 -B tests/qemu/dalga51_guncel.py "$w" "$derleyici" --grafik ;;
+        *) return 2 ;;
+    esac
 )
 
 calisma_iki_tur dalga51-yuva "$dizin/tur" tur build/kemgu build/codegen

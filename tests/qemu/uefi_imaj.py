@@ -8,7 +8,7 @@ from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, K
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
                 yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None, ssh=None,
-                 tani=False, panik=False, tani_ayar=None, esp_yuvalar=None):
+                 tani=False, panik=False, tani_ayar=None, esp_yuvalar=None, esp_doldur=False):
     path=Path(path)
     with calisma_dizini(dir=path.parent, soket=False) as tmp:
         base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
@@ -83,6 +83,10 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         if not 1 <= len(duvar) <= 524288:
             raise ValueError('Duvar kâğıdı dosya boyutu')
         cekirdek+=entry(b'DUVAR      ',ayir(duvar),len(duvar))
+    if esp_doldur:
+        assert not ramdisk and not hub_acilisi
+        dolgu = bytes((toplam-ilk+2-sonraki)*sb)
+        cekirdek += entry(b'DOLU    BIN', ayir(dolgu), len(dolgu))
     directory(kerneldir,0,cekirdek)
     root=ilk*sb;end=root
     while b[end]!=0:end+=32
@@ -107,7 +111,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         b[off+71:off+82]=label;struct.pack_into('<I',b,off+28,2048)
     for off in (sb,7*sb):
         free=struct.unpack_from('<I',b,off+488)[0]
-        struct.pack_into('<II',b,off+488,free-(sonraki-baslangic),sonraki)
+        ipucu=sonraki if sonraki<toplam-ilk+2 else 0xffffffff
+        struct.pack_into('<II',b,off+488,free-(sonraki-baslangic),ipucu)
     bas=2048;son=bas+toplam-1;n=son+34
     disk=bytearray(n*sb);disk[bas*sb:(son+1)*sb]=b
     # UEFI 2.10 §5.2.3: koruyucu MBR'nin başlangıç/son CHS alanları da doldurulur.

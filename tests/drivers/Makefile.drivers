@@ -2623,3 +2623,14 @@ _dalga51-paket: $(KEMGU) build/codegen$(EXE) $(RT)
 	  printf 'Dalga 51 paket ölçüm dizini %s\n' "$$w"; \
 	  python3 -B tests/drivers/disk/dalga51_paket.py "$$w" && \
 	  bash otomasyon/chatgpt/dogrula.sh "$$w/paket.kem" tests/drivers/disk/guncelleme_test.kem
+
+.PHONY: dalga51-guncel _dalga51-guncel dalga51-grafik _dalga51-grafik
+test-drivers: dalga51-guncel dalga51-grafik
+dalga51-guncel dalga51-grafik:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-guncel: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh guncel
+
+_dalga51-grafik: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga51_yuva.sh grafik

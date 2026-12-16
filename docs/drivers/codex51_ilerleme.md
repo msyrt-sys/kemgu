@@ -31,3 +31,21 @@ paketi, kesik gövdeyi, hatalı dosya özetini, geçersiz adı ve hatalı imzay�
 aynı sonuçlarla işledi. Dosya özeti karşılaştırması kaldırıldığında her
 iki ikili de üçüncü denetimde çıkış 3 verdi. Ham kayıtlar
 `build/dalga51/02-paket.log` ve `02-mutasyon-{kemgu,codegen}.log`.
+
+## 3. Ağdan indirme ve deneme yuvası
+
+Kabuk ve otomatik açılan masaüstündeki **Ayarlar → Ağ → Güncelle**, aynı
+imzalı paket yolunu çağırır. İndirme RAM'e yapılır. ESP kipinde güncelleme
+yalnız sağlıklı yuva çalışırken ve otomatik seçim etkinse başlar. Doğrulama
+tamamlanınca önce etkin olmayan yuvanın ELF'leri ve program listesi, en
+son deneme kaydı yazılır. Büyük ELF'ler ayrılmış FAT sektörlerine yazılır.
+Paket içindeki dosyalar konukta ayrı tamponlara kopyalanmadan doğrulanır.
+
+`dalga51-guncel` ile iki derleyicide kesik HTTP gövdesi, bozuk özet ve
+tam dolu ESP disk içeriğini korudu. Sağlam paket ikinci yuvaya yazıldı,
+ikinci açılışta iyi sayıldı ve paketle gelen program bu yuvadan çalıştı.
+`dalga51-grafik` iki derleyicide bağımsız PSF kâhiniyle adres alanını ve
+yeniden başlatma mesajını, FAT okuyucuyla deneme kaydını doğruladı.
+Deneme sayısını bire düşüren mutasyon diskteki kayıt denetiminde her iki
+derleyicide kırmızıya düştü. Lint geçti. Ham kayıtlar `build/dalga51/03-*`
+altında. [Ayarlar ekranı](dalga51_ekranlar/03_guncelle.png)

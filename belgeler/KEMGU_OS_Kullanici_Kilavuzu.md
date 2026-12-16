@@ -291,6 +291,17 @@ geri_yukle /diskler/usb0p1/yedek.zip
 
 ## Güncelleme
 
+ESP çekirdek yuvaları ayarlanmış sistemlerde `guncelle` imzalı KEMUPD2
+paketini boşta olan yuvaya yazar. HTTP ve HTTPS adresleri kullanılabilir.
+Aynı işlem masaüstünde **Ayarlar → Ağ → Güncelle** ile başlatılır. Adresi
+ayarlara girip Enter'a basın. Yeni sürüm hazır olduğunda yeniden başlatın.
+UEFI, sonraki açılışta yeni yuvayı dener. Masaüstü aşaması tamamlanırsa
+seçim kalıcı olur. İki başarısız denemeden sonraki açılış önceki iyi yuvayı
+seçer. Yuva kurulumu ve yerel paket sunumu
+[ESP çekirdek yuvaları kılavuzunda](../docs/drivers/dalga51_yuvalar.md) açıklanır.
+
+### Ham disk bölümlü kurulumlar
+
 `guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı
 yayıncı anahtarını ve HTTPS indirme aracını ESP'de taşımalıdır. Paket
 imzası, hedef mimari, sürüm ve SHA-256 özeti geçerli olduğunda imaj B'ye
@@ -3472,7 +3483,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
 | `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
-| `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını B bölümüne yazar. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
+| `guncelle` | guncelle http://ana_makine/paket imzalı ESP paketini boş yuvaya yazar. HTTPS de kullanılabilir. Ham disk bölümlü kurulumlar HTTPS kullanır. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
