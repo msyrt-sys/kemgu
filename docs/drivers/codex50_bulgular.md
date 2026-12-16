@@ -33,10 +33,32 @@ ayrı ayrı kaldırılması, her iki derleyicide sırasıyla test çıkış
 TCP düzeltmesinden sonraki ilk yüklü taramada bir koşu kapanış
 karşılaştırmasına kadar ulaştı. `nc` arka işi çerçeveleri iade etmişti.
 Kâhin seri çıktıyı kopyaladığında `[1] nc.elf bitti cikis=0` satırının
-son satır başı henüz yayımlanmamıştı. QEMU temiz kapandı ve eksik bayt
+satır sonu henüz yayımlanmamıştı. QEMU temiz kapandı ve eksik bayt
 kapanış kaydında göründü. `build/dalga50/01-kapanis-yarisi.log` iki
 çıktıyı da içeriyor.
 
 Aynı beş saniyelik bekleme, çerçeve iadesiyle birlikte arka işin tam
 başarı satırını bekliyor. Yakalanan yarım satır ve çıkış kodu 1 olan
 şekil reddedildi. Gerçek tam satır kabul edildi.
+
+## C50-003 — ARM SMP yükünde doğruluk ve ilerleme
+
+İki CPU ve iki TCG yük konuğuyla yapılan üç taban turunda SMP PPI
+oranı, aşırı abonelik kilidi ve paralel asal hızlanması üçer kez
+kırmızıydı. Bilet kilidi matrisi iki turda kırmızıydı. Örneğin KVM
+sekiz vCPU koşusunda kayıp 0 iken sekiz çekirdeğin yerel toplamı ve
+ortak sayaç 10.461'de buluştu. İşçi başına 2.048 hedefinin bir kısmı
+konukta ölçülen 12 saniye içinde tamamlanmadı.
+
+`codegen` TCG sekiz vCPU örneğinde bir vCPU 1.573 ms çalıştı ve
+5.660 ms koşulabilir olarak bekledi. Aynı örnek 16.384 işi ve FIFO
+sırasını tamamladı. Üç `codegen` KVM örneğinde de yerel ve ortak
+sayaçlar 16.384, kayıp 0 oldu. Paralel asalın tüm parçaları Python
+eleğiyle eşleşti. Dört süreç hızlanması yük altında `kemgu` ile
+1,190 ve `codegen` ile 1,290 ölçüldü.
+
+Taramada `ilerleme` sütunu PPI bandını, asal hızlanmasını ve bilet
+süresi sınırını bildiriyor. Bilet süresi dolduğunda kısmi sonucun
+kabulü için pozitif ilerleme, kayıpsız sayaç eşitliği ve yazılmış
+biletlerin tam FIFO sırası QMP belleğinden doğrulanıyor. Tamamlanan
+koşulun ikinci FIFO evresi ve normal takımın süre sınırları korunuyor.

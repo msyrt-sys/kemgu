@@ -22,3 +22,19 @@ başvuru çıktısına aldığı için kâhinde kırmızı verdi.
 C50-002'de kaydedilen kapanış yarışı ayrı commit'te düzeltildi. Kâhin
 çerçeve iadesiyle birlikte `nc` arka işinin tam çıkış satırını
 bekliyor. Birleşik düzeltmelerle bağımsız 50 turluk kabul başladı.
+
+## 2. ARM SMP doğruluk ve ilerleme ölçümleri
+
+Yüklü SMP ölçümleri `ilerleme` sütununa yazılıyor. Aşırı abonelik
+örneğinde `kemgu` ile 20 QEMU koşusunun 17'si tamamlandı. Kalan üçünde
+QMP'den okunan sayaçlar 13.518, 13.701 ve 14.779'du. Her üçünde
+yerel yazım ortak sayaçla eşleşti ve tamamlanan biletlerde sıra bozulmadı.
+SMP keşfi, PPI kâhini ve 33.554.432 adaylı asal eleği de çalıştı.
+Dört seçili tarama kapısı toplam 74 QEMU başlatmasıyla doğruluk
+denetiminden geçti. Süre sınırı, hızlanma eşiği ve PPI bandı
+ayrı sütunda raporlandı.
+
+`codegen` ile yüklü SMP keşfi, bilet kilidi ve asal matrisi çalıştı.
+Sayaç eşitliği, FIFO doğrulaması ve eksik ilerleme kaydı için üç
+ayrı mutasyon ilgili Python testini kırmızıya çevirdi. Geri alım ve
+`yuk-taramasi --listele` birim denetimleri geçti.

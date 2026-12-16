@@ -1,6 +1,6 @@
 """ARM OS çekirdek kayıtlarını gerçek QEMU topolojisi ve konuk DTB'siyle karşılaştırır."""
 import argparse
-from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular
+from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -161,7 +161,9 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
                   f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)
-    if bant_disi is not None:
+    if yuk_taramasi():
+        print('YUK_ILERLEME', 'bant-disi' if bant_disi is not None else 'tamam', flush=True)
+    elif bant_disi is not None:
         raise OlcumDisi(bant_disi)
 
 

@@ -2,6 +2,7 @@
 from pathlib import Path
 import unittest
 
+from arm_kilit_kahin import kismi_dogrula
 from calisma_dizini import calisma_dizini
 from dalga48_yuk import KOK, tarama_plani, tur_olc
 
@@ -26,7 +27,7 @@ class YukTaramasi(unittest.TestCase):
             log = yol / 'make.log'
             log.write_text('C geçti\nself geçti\n', encoding='utf-8')
             self.assertEqual(tur_olc('kapi', {'kapi', 'alt'}, yol, 0, 1.0, True),
-                             (False, 2, 1, True))
+                             (False, 2, 1, True, ''))
             log.write_text('QEMU konuğu geçti (7 girdi atlandı)\n', encoding='utf-8')
             self.assertFalse(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 2, 1.0, True)[0])
@@ -38,6 +39,33 @@ class YukTaramasi(unittest.TestCase):
             log.write_text('make rc=0\n', encoding='utf-8')
             kayit.unlink()
             self.assertTrue(tur_olc('kapi', {'kapi'}, yol, 0, 1.0, True)[0])
+
+    def test_kismi_bilet_dogrulugu(self):
+        satirlar = [[0] * 64 for _ in range(2)]
+        for s in satirlar:
+            s[35:38] = [1, 2, 2]
+        biletler = [(0,), (1,), (2,), (3,)]
+        kismi_dogrula(satirlar, 4, biletler, 6, 4, [2, 3])
+        with self.assertRaisesRegex(AssertionError, 'Bilet sırası'):
+            kismi_dogrula(satirlar, 4, [*biletler[:3], (2,)], 6, 4, [2, 3])
+        with self.assertRaisesRegex(AssertionError, 'bilet ilerlemesi yok'):
+            kismi_dogrula(satirlar, 4, biletler, 6, 4, [4, 4])
+        with self.assertRaises(AssertionError):
+            kismi_dogrula(satirlar, 3, biletler[:3], 5, 3, [1, 2])
+
+    def test_ilerleme_dogruluk_hatasini_gizlemez(self):
+        ad = 'calistir_arm_smp_kilit'
+        with calisma_dizini(prefix='d50-yuk-test-', soket=False) as td:
+            yol = Path(td)
+            (yol / 'qemu').mkdir()
+            (yol / 'qemu' / f'{ad}.tsv').write_text('arm64\tkvm\tvirt\tvarsayılan\n', encoding='utf-8')
+            (yol / 'zaman.tsv').write_text(f'{ad}\t1\t21\t0\n', encoding='utf-8')
+            log = yol / 'make.log'
+            log.write_text('YUK_ILERLEME tamam\nYUK_ILERLEME sure-siniri\n', encoding='utf-8')
+            self.assertEqual(tur_olc(ad, {ad}, yol, 0, 1.0, True), (False, 20, 1, True, 'sure-siniri+tamam'))
+            self.assertTrue(tur_olc(ad, {ad}, yol, 2, 1.0, True)[0])
+            log.write_text('QEMU konuğu geçti\n', encoding='utf-8')
+            self.assertTrue(tur_olc(ad, {ad}, yol, 0, 1.0, True)[0])
 
 
 if __name__ == '__main__':

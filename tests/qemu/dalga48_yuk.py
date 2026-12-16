@@ -29,6 +29,9 @@ ATLAMA = re.compile(
 
 # Dalga 49'da 8257x/igb ve RTL8139 koşularını ayrı çalışma yürütür.
 DALGA49_AYRI = {'calistir_bm_x86_nic_matris'}
+SMP_ILERLEME = {'calistir_arm_smp', 'calistir_arm_smp_kilit',
+                 'calistir_arm_smp_paralel', 'calistir_arm_smp_asiri'}
+ILERLEME = re.compile(r'^YUK_ILERLEME (tamam|sure-siniri|bant-disi|esik-disi)$', re.MULTILINE)
 
 
 HEDEFLER = {
@@ -128,7 +131,12 @@ def tur_olc(ad, kapsanan, dizin, make_rc, cpu_orani, yuk_yasiyor):
             sure = sum(sureler)
     hata = (make_rc != 0 or not qemu_sayisi or sure is None or bool(ATLAMA.search(cikti))
             or bool(zaman and zaman.hatalar & kapsanan) or not yuk)
-    return hata, sure, qemu_sayisi, yuk
+    ilerleme = ''
+    if ad in SMP_ILERLEME:
+        durumlar = ILERLEME.findall(cikti)
+        hata = hata or not durumlar
+        ilerleme = '+'.join(sorted(set(durumlar)))
+    return hata, sure, qemu_sayisi, yuk, ilerleme
 
 
 def tara(plan, cpular, turlar, adet, kok):
@@ -152,14 +160,16 @@ def tara(plan, cpular, turlar, adet, kok):
         with (dizin / 'ozet.csv').open('w', encoding='utf-8', newline='') as tablo, \
                 (dizin / 'turlar.csv').open('w', encoding='utf-8', newline='') as ham:
             ozet, turlar_yaz = csv.writer(tablo), csv.writer(ham)
-            ozet.writerow(('kapi', 'sinif', 'deneme', 'hata', 'en_yavas_sn', 'butce_sn', 'butce_orani'))
+            ozet.writerow(('kapi', 'sinif', 'deneme', 'hata', 'en_yavas_sn', 'butce_sn', 'butce_orani',
+                            'ilerleme'))
             turlar_yaz.writerow(('kapi', 'tur', 'make_rc', 'hata', 'tarif_sn', 'duvar_sn',
-                                 'cpu_mesgul', 'yuk', 'qemu_baslatma'))
+                                 'cpu_mesgul', 'yuk', 'qemu_baslatma', 'ilerleme'))
             tablo.flush()
             ham.flush()
             for ad, sinif, butce, kapsanan in plan:
                 hata_sayisi = 0
                 sureler = []
+                ilerlemeler = set()
                 for tur in range(1, turlar + 1):
                     tur_yolu = dizin / ad / f'{tur:03}'
                     tur_yolu.mkdir(parents=True)
@@ -167,22 +177,26 @@ def tara(plan, cpular, turlar, adet, kok):
                              f'ZAMAN_KAYDI={tur_yolu / "zaman.tsv"}',
                              f'KEMGU_QEMU_KAYIT_DIZINI={tur_yolu / "qemu"}', ad]
                     rc, duvar, cpu_orani = kapi_kos(komut, ortam, tur_yolu / 'make.log', cpular)
-                    hata, sure, qemu_sayisi, yuk = tur_olc(
+                    hata, sure, qemu_sayisi, yuk, ilerleme = tur_olc(
                         ad, kapsanan, tur_yolu, rc, cpu_orani,
                         all(s.poll() is None for s in surecler))
                     hata_sayisi += hata
                     if sure is not None:
                         sureler.append(sure)
+                    if ilerleme:
+                        ilerlemeler.update(ilerleme.split('+'))
                     turlar_yaz.writerow((ad, tur, rc, int(hata), sure, f'{duvar:.3f}',
-                                         f'{cpu_orani:.3f}', int(yuk), qemu_sayisi))
+                                         f'{cpu_orani:.3f}', int(yuk), qemu_sayisi, ilerleme))
                     ham.flush()
+                    ilerleme_yazisi = f', ilerleme={ilerleme}' if ilerleme else ''
                     print(f'{ad} {tur}/{turlar}: make={rc}, QEMU={qemu_sayisi}, '
-                          f'yük={cpu_orani:.1%}, {duvar:.1f} sn', flush=True)
+                          f'yük={cpu_orani:.1%}, {duvar:.1f} sn{ilerleme_yazisi}', flush=True)
                     if not yuk:
                         break
                 en_yavas = max(sureler, default=None)
                 oran = f'{en_yavas / butce:.4f}' if en_yavas is not None and butce else ''
-                ozet.writerow((ad, sinif, tur, hata_sayisi, en_yavas, butce, oran))
+                ozet.writerow((ad, sinif, tur, hata_sayisi, en_yavas, butce, oran,
+                               '+'.join(sorted(ilerlemeler))))
                 tablo.flush()
                 kirmizi |= hata_sayisi != 0
                 if not yuk:

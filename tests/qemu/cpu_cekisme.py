@@ -79,6 +79,10 @@ def zaman_asimi_mi(hata):
     return isinstance(hata, AssertionError) and ' sn sınırı' in str(hata)
 
 
+def yuk_taramasi():
+    return os.environ.get('KEMGU_YUK_TARAMASI') == '1'
+
+
 def canlilik_karar(dene, mesgul, bekle, *, esik=ESIK, yaz=print, yeniden_mi=zaman_asimi_mi):
     """`dene()` `yeniden_mi` sınıfında bir hata verirse (varsayılan: zaman aşımı; [D-895] ölçüm kapıları için
     `olcum_disi_mi`): çekişme yoksa hata aynen yükselir; varsa sessizlik beklenip BİR kez tekrarlanır ve kararı
@@ -87,7 +91,7 @@ def canlilik_karar(dene, mesgul, bekle, *, esik=ESIK, yaz=print, yeniden_mi=zama
         dene()
         return
     except AssertionError as h:
-        if os.environ.get('KEMGU_YUK_TARAMASI') == '1' or not yeniden_mi(h):
+        if yuk_taramasi() or not yeniden_mi(h):
             raise
         tur = 'zaman aşımı' if zaman_asimi_mi(h) else 'ölçüm bandı dışı'
         m = mesgul()

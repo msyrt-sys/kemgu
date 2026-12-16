@@ -1,5 +1,6 @@
 """Bilet sırasını ve her işlemcinin payını paylaşılan sayacın dışında doğrular."""
 import argparse
+from collections import deque
 import os
 from pathlib import Path
 import re
@@ -8,8 +9,8 @@ from time import monotonic
 
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import cpu_aff, makine
-from bekle import bekle
-from cpu_cekisme import canlilik_karar, cpu_mesgul, sessizi_bekle
+from bekle import BeklemeAsimi, bekle
+from cpu_cekisme import canlilik_karar, cpu_mesgul, sessizi_bekle, yuk_taramasi
 from calisma_dizini import calisma_dizini
 from smp_kahin import bellek, sayac, semboller
 from qemu_arm import hizlandirici
@@ -20,8 +21,25 @@ def zamanlama_oku(cpular):
             for c in cpular}
 
 
+def bilet_dogrula(biletler):
+    assert all(bilet == (i,) for i, bilet in enumerate(biletler)), 'Bilet sırası bozuldu'
+
+
+def kismi_dogrula(satirlar, toplam, biletler, verilen, sunulan, ornekler):
+    n = len(satirlar)
+    yazim = sum(s[37] for s in satirlar)
+    assert toplam == yazim > 0, (toplam, yazim)
+    assert 0 <= toplam - sunulan <= 1 and 0 <= verilen - sunulan <= n
+    # Hazır işçi, tamamlanan ve yazılan iş sayaçları, panik bayrağı.
+    assert all(s[35] == 1 and s[46] == 0 and 0 <= s[37] - s[36] <= 1 and s[37] <= 2048
+               for s in satirlar), 'Yerel yazım veya çekirdek durumu geçersiz'
+    assert len(ornekler) >= 2 and toplam > ornekler[0], 'Son örneklerde bilet ilerlemesi yok'
+    bilet_dogrula(biletler)
+
+
 def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
     sim = semboller(imaj.with_suffix('.elf'))
+    tarama = yuk_taramasi()
     with calisma_dizini(prefix='arm-kilit-') as td:
         w = Path(td)
         with makine(w, imaj, Path('build/kem_user.elf'), n, hiz, gic) as (q, p, seri):
@@ -32,6 +50,7 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
             zamanlama = zamanlama_oku(cpular) if tani else {}
             bas = monotonic()
             sonraki = bas + 1
+            ornekler = deque(maxlen=4)
 
             def gunluk():
                 nonlocal sonraki
@@ -41,15 +60,22 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
                     k = sayac(q, w, sim['kak_deney_alani'])
                     if k:
                         sira, servis, _, sahip, _, _, _, _, toplam = struct.unpack('<9Q', bellek(q, w, k, 72))
-                        print(f'ARM ilerleme {simdi-bas:.3f} sn sayaç={toplam} '
-                              f'bilet={servis}/{sira} sahip={sahip}', flush=True)
+                        ornekler.append(toplam)
+                        if tani:
+                            print(f'ARM ilerleme {simdi-bas:.3f} sn sayaç={toplam} '
+                                  f'bilet={servis}/{sira} sahip={sahip}', flush=True)
                     sonraki = simdi + 1
                 return s
 
+            sure_siniri = False
             try:
-                bekle('ARM bilet kilidinin son sayacı', gunluk if tani else seri.read_bytes,
+                bekle('ARM bilet kilidinin son sayacı', gunluk if tani or tarama else seri.read_bytes,
                       lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
                       sure=20, surec=p)
+            except BeklemeAsimi as hata:
+                if not tarama or hata.kod is not None:
+                    raise
+                sure_siniri = True
             finally:
                 q.call('stop')
                 alan = sayac(q, w, sim['kas_kayitlar'])
@@ -72,6 +98,14 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
             es = re.search(rb'^ARM KILIT SAYAC ([0-9a-f]+)\r?$', seri_verisi, re.M)
             if not es:
                 hata = re.search(rb'^ARM KILIT .* HATA\r?$', seri_verisi, re.M)
+                zaman_hatasi = hata[0].rstrip() == b'ARM KILIT ZAMAN HATA' if hata else sure_siniri
+                if tarama and zaman_hatasi:
+                    # Tüm işler bittiyse sonraki FIFO evresi de doğrulanmalı.
+                    assert 0 < toplam < n * 2048 and sayac(q, w, k+96) == 1
+                    biletler = struct.iter_unpack('<Q', bellek(q, w, k+256, toplam*8))
+                    kismi_dogrula(satir, toplam, biletler, sayac(q, w, k), sayac(q, w, k+8), ornekler)
+                    print('YUK_ILERLEME sure-siniri', flush=True)
+                    return
                 raise AssertionError(hata[0].decode('ascii', errors='replace') if hata else 'ARM KILIT sayacı yok')
             assert int(es[1],16) == toplam == yazim == n * 2048
             beklemeler = list(struct.unpack(f'<{n}Q', bellek(q, w, k+256+toplam*8, n*8)))
@@ -84,7 +118,9 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
             assert sayac(q, w, k+104) == n-1
             assert sayac(q, w, k) == sayac(q, w, k+8) == toplam
             biletler = struct.iter_unpack('<Q', bellek(q, w, k+256, toplam*8))
-            assert all(ticket == (i,) for i, ticket in enumerate(biletler)), 'Bilet sırası bozuldu'
+            bilet_dogrula(biletler)
+            if tarama:
+                print('YUK_ILERLEME tamam', flush=True)
 
 
 if __name__ == '__main__':
