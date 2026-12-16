@@ -1948,6 +1948,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
+| Super | Tek başına basıp bırakınca masaüstü aramasını açar. Uygulama, ayar veya dosya adı yazın. | `dalga52-arama` |
 | Super+F1 | Masaüstü Yardım penceresini açar. Oklar ve PgUp/PgDn metni kaydırır. Esc pencereyi kapatır. | `dalga45-masa-yardim` |
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
@@ -2248,6 +2249,14 @@ PNG ve JPEG dosyalarını küçük resimlerle gösterir. Sağ ve sol oklarla
 geçiş yapın veya küçük resme tıklayın. + ve - önizlemeyi ortasından
 yakınlaştırır ve uzaklaştırır. Ctrl+L ile bir dizin yolu girin.
 Bozuk dosya seçildiğinde hata satırı görünür.
+
+#### Masaüstü arama
+
+`Super` tuşuna tek başına basıp bırakın. Uygulama, ayar ya da
+`/ev` altındaki bir dosyanın adından bir parça yazıp Enter ile arayın.
+Ok tuşlarıyla sonucu seçip Enter ile açın. Bir ayar sonucu
+Ayarlar penceresini açar. Yeni bir sorgu için tekrar `Super`
+veya `Ctrl+F` kullanın.
 
 #### Dosya arama
 
@@ -3434,7 +3443,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

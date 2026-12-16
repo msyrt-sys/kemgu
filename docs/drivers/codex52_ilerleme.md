@@ -149,3 +149,18 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   komutlar fiziksel 4. ve 5. satırları korudu. Kapı iki derleyicide
   yeşil, iz satırı bir artırılan mutasyon iki derleyicide kırmızıydı.
   Ham kayıtlar `build/dalga52/09-*`.
+
+## 10. Super ile masaüstü araması
+
+- Tek başına Super, mevcut Dosya arama penceresinin masaüstü arama
+  kipini açar. Aynı sorgu uygulama adlarını, ayar başlıklarını ve
+  `/ev` dosya adlarını tarar. Sonuç seçimi uygulamayı, Ayarlar
+  penceresini veya ilgili belgeyi açar.
+- Kâhin Super+V, sonuçsuz sorgu, Hesap makinesi ve aynı sorguda
+  Ayarlar ile belge sonuçlarını ayrı ayrı piksellerden doğruladı.
+  Örnek `dalga52_ekranlar/10_arama.png`. Ham kayıtlar
+  `build/dalga52/10-*`.
+- Tek Super koşulu ters çevrilince iki derleyicide de arama penceresi
+  açılmadı ve piksel kâhini kırmızı oldu. Eski Dosya arama kapısı
+  385 dosya, Türkçe harf eşleştirme ve blok sınırıyla iki derleyicide
+  geçti. Kullanıcı kılavuzu, yardım ve kapı-yüzey denetimi yeşil.
