@@ -43,6 +43,8 @@ HEDEFLER = {
     'http': ('Makefile', 'calistir_bm_x86_http', 'NIC', ('HTTP NVMe ve AHCI',)),
     'alarm': ('tests/drivers/Makefile.drivers', 'dalga45-saat-alarm', 'dalga43-saat-alarm',
               ('DALGA45 SAAT hda', 'DALGA45 SAAT ac97')),
+    'hlt': ('tests/drivers/Makefile.drivers', 'dalga51-bos', 'dalga51-yuva',
+            ('{"klavye": "ps2", "smp": 4,',)),
 }
 
 

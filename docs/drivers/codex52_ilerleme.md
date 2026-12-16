@@ -240,3 +240,22 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   eşitliği iki derleyiciyle KVM'de doğrulandı. `calistir_kem_os_arm_ag`
   kapısının süresi yeni konuk koşuları da dâhil 61,232 sn oldu.
   Ham kayıtlar `build/dalga52/tam-15/`.
+
+## 16. Dalga 51 doğrulamaları ve HLT eşiği
+
+- ARM64 EFI'nin 128 MiB bellek çakışması iki derleyicide aynı aralıklarda
+  görüldü, 256 MiB kalıcı B ve A'ya geri dönüş geçti. ACPI kapısı iki
+  derleyicide TCG için HLT geri dönüşünü doğruladı. Yük altında ARM SMP
+  ilerlemesi ve asal eleği yeniden ölçüldü. [Bulgular](codex52_bulgular.md)
+- `python3 tests/qemu/dalga48_yuk.py hlt --cpu 16 17 --tur 2`
+  iki konak CPU'sunda %100 meşguliyet kaydetti. İki derleyicinin iki
+  turunda da BSP 51/52 (%98,1), üç AP 52/52 HLT örneği verdi.
+  Yüksüz koşuda en düşük sonuç 48/52 (%92,3). Yeni taban %90 ve
+  örnek sayısı pozitif olmalı. Bu değer kısa tık ölçümünde 14 örneğin
+  birinin HLT dışında kalmasına izin veriyor.
+- Örneklerin iki beşte birini etkin gösteren mutasyon eski %50
+  denetiminden geçecek kadar HLT örneği üretti. Yeni kapı bunu
+  iki derleyicide reddetti. Ham kayıtlar `build/dalga52/16/`.
+- Yeni eşikle aynı yükte C 49/52, self-host 51/52 BSP örneği verdi;
+  üç AP yine 52/52 idi. `dalga51-tik` 14/14 ve 13/14 BSP örneğiyle
+  geçti. Lint uyarısız tamamlandı.
