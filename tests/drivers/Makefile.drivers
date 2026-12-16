@@ -2782,3 +2782,13 @@ _dalga52-son-dosyalar: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_son_dosyalar.py build/$$d || exit $$?; \
 	done
+
+.PHONY: dalga52-png-pano _dalga52-png-pano
+test-drivers: dalga52-png-pano
+dalga52-png-pano:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-png-pano
+
+_dalga52-png-pano: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_png_pano.py build/$$d || exit $$?; \
+	done

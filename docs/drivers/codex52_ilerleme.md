@@ -184,3 +184,16 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   Örnek `dalga52_ekranlar/11_son_dosyalar.png`.
 - Yeniden açılan kaydın sırasını koruyan mutasyon her iki derleyicide
   beklenen üst satırı bozdu. Ham kayıtlar `build/dalga52/11-*`.
+
+## 12. Ekran görüntüsünü panodan yapıştırma
+
+- Başarıyla kaydedilen son PNG panoda açık bir okuma akışıyla tutulur.
+  Dosyalar'da `Ctrl+V` aynı baytları hedef dizinde ilk boş
+  `ekran_NNN.png` adına yazar. Metin kopyalanınca görüntü panosu bırakılır.
+- Boş pano, mevcut hedefi koruma ve aynı içeriği iki kez yapıştırma
+  iki derleyicide denetlendi. Konak kâhini iki kopyayı kaynak PNG ile
+  bayt bayt, kaynak kareyi de QMP görüntüsüyle piksel piksel karşılaştırdı.
+  Örnek `dalga52_ekranlar/12_png_pano.png`.
+- Pano okuma akışının yayımlanmadığı mutasyon iki derleyicide de
+  yapıştırma sonucunu bozdu. Dalga 45 görüntü alma ve pano geçmişi
+  kapıları geçti. Ham kayıtlar `build/dalga52/12-*`.
