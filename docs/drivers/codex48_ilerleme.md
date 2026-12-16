@@ -91,7 +91,11 @@ derleyicide geçti. Önceki çekirdeğin aynı kâhinle karşılaştırması
 `build/d48b/{kemgu,codegen}/mutasyon.log` altında. Her iki sürüm
 240 baytlık aralıkla kâhinde kırmızı verdi.
 
-İki saatlik çift derleyici koşusu `dalga48-dayanik` hedefiyle başladı.
+`dalga48-dayanik` iki derleyicide 86 turla yeşil kapandı. `kemgu`
+7.200,007 saniyede, `codegen` 7.205,914 saniyede tamamladı. İlk
+iki ısınma turunun ardından her iki kabuk da iki blokta kaldı.
+Kabuk kullanımı sırasıyla 106.464 ve 87.088 baytta sabitti.
+Kabuk, masaüstü ve çekirdek eğimlerinin her biri 0,0 B/saat.
 Ham ölçümler `build/dalga47/dayanik.SlIZ8l/` altında.
 
 ## 5. Erken açılış günlüğü
