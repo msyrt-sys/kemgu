@@ -19,3 +19,17 @@ hatası kayıt kesinleşmeden gerçekleşirse sayaç tüketilmiş kalır. Dalga
 yuva ve sürümün kaydını iyi olarak işaretler. Sayaç sıfırken başlayan
 bir sonraki açılış yuvayı reddeder. Seçilen ELF biçim denetiminden
 geçemezse aynı açılışta iyi yuva devreye girer.
+
+## İmzalı dosya paketi
+
+`KEMUPD2` paketi 128 baytlık Dalga 41 imzalı başlık yapısını kullanır.
+İlk 64 bayt sürümü, mimariyi, gövde boyunu ve SHA-256 özetini taşır.
+Son 64 bayt bu alanların Ed25519 imzasıdır. Gövde en fazla
+`16 MiB − 4 KiB` olabilir. Uygulama en çok 15 kullanıcı ELF'i alır.
+
+Gövde başında dört bayt dosya sayısı, ardından dosya başına 52 baytlık
+kayıt vardır. Kayıt 16 bayt NUL dolgulu üst düzey 8.3 ELF adı, dört
+bayt LE dosya boyu ve 32 bayt SHA-256 özeti içerir. İlk kayıt
+`CEKIRDEK.ELF` olmalıdır. Dizin girdilerini aynı sıradaki dosya baytları
+izler. Konuk imzayı, gövde uzunluğunu ve özetini, dosya adlarını, ELF
+sınıfını ve makine kodunu, her dosyanın boyunu ve özetini doğrular.

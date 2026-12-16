@@ -2612,3 +2612,14 @@ dalga51-yuva:
 
 _dalga51-yuva: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh
+
+.PHONY: dalga51-paket _dalga51-paket
+test-drivers: dalga51-paket
+dalga51-paket:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga51-paket: $(KEMGU) build/codegen$(EXE) $(RT)
+	@mkdir -p build/dalga51; w=$$(mktemp -d build/dalga51/paket.XXXXXX); \
+	  printf 'Dalga 51 paket ölçüm dizini %s\n' "$$w"; \
+	  python3 -B tests/drivers/disk/dalga51_paket.py "$$w" && \
+	  bash otomasyon/chatgpt/dogrula.sh "$$w/paket.kem" tests/drivers/disk/guncelleme_test.kem
