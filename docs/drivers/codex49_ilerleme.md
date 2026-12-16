@@ -21,3 +21,10 @@ Tam taramanın kapsamı ve gerçekleşen tekrarlar CSV'de ayrı izlenir.
 Sayaç kaybı yoktu. İki derleyiciyle üç eşli tanı turu geçti. Ayrı
 kırmızı tanı turunda konuk ilerlemesi ve host koşulabilir beklemesi
 ölçüldü. Bilet devrinin host zamanlamasına bağımlılığı C49-001'de kayıtlı.
+
+## 3. Tekrar çalıştırılabilir yük hedefi
+
+\`make -f tests/drivers/Makefile.drivers yuk-taramasi\` taramayı açar.
+\`--listele\` konuk başlatmadan planı gösterir. Kılavuzda donanım
+çekişmesi, bütçe oranı ve hedef seçimi açıklanıyor. Bu dalgada ayrı
+yürütülen NIC matrisi taramaya dahil edilmiyor.

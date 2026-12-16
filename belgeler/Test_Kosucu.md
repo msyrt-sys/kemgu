@@ -183,3 +183,24 @@ KOSUCU=sahte:/tmp/k38-s KEMGU_TEST_IS=6 otomasyon/test_takimi.sh
 | LLVM sürümleri farklı | Koşucuda `clang --version`, `llvm-config --version` ve `ld.lld --version` sonuçlarını Spark ile karşılaştırın. |
 | Yetersiz kullanılabilir bellek | Bellek ölçümünü ve konuk tavanını inceleyin. En büyük x86 matrisinde iki 6 GiB konuk eşzamanlı çalışabilir. |
 | Bir kapı kırmızı | `kapilar.tsv` ile tarafı, ilgili `make.log` ile ilk kâhin tanısını bulun. |
+
+## İki CPU'da yüklü QEMU taraması
+
+Kapının zaman bütçesini ve sürekli çekişme altındaki aralıklı hataları
+incelemek için Spark'ta aşağıdaki hedefi çalıştırın. Hedef önce iki
+TCG yük konuğu başlatır. Yük konukları ve sınanan kapı aynı iki host
+CPU'suna sabitlenir. Tarama tam takımın dışında çalışır.
+
+```bash
+make -f tests/drivers/Makefile.drivers yuk-taramasi
+make -f tests/drivers/Makefile.drivers yuk-taramasi YUK_TARAMA_SECENEKLERI='--listele'
+make -f tests/drivers/Makefile.drivers yuk-taramasi YUK_TARAMA_SECENEKLERI='--cpu 10 11 --kapi calistir_arm_smp_asiri'
+```
+
+Varsayılan her kapıda 10 tur koşulur. `build/dalga49/yuk/tara-*/ozet.csv`
+kapı başına hata sayısını, en uzun tarif süresini ve varsa bütçe oranını
+verir. `turlar.csv` duvar süresini, CPU doluluğunu ve doğrulanan QEMU
+başlatmalarını gösterir. Bir birleşik tarifin toplamı, içindeki her
+konuğa uygulanan süre sınırından bağımsızdır. `--kapi` ile birden çok
+hedef seçilebilir. `--tur` kısa tanı koşularını seçilen hedeflerle
+sınırlar.

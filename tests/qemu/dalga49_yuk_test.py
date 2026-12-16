@@ -14,6 +14,7 @@ class YukTaramasi(unittest.TestCase):
         self.assertIn('calistir_qemu_smoke', plan['calistir_qemu_cekirdek'][2])
         self.assertNotIn('calistir_arena_test', plan)
         self.assertNotIn('calistir_spark_imaj_denetimi', plan)
+        self.assertNotIn('calistir_bm_x86_nic_matris', plan)
 
     def test_tur(self):
         with calisma_dizini(prefix='d49-yuk-test-', soket=False) as td:

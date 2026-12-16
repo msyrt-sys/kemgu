@@ -21,6 +21,9 @@ from zaman_raporu import butceleri_oku, kayitlari_oku
 
 ATLAMA = re.compile(r'\batland[ıi]\b', re.IGNORECASE)
 
+# Dalga 49'da 8257x/igb ve RTL8139 koşularını ayrı çalışma yürütür.
+DALGA49_AYRI = {'calistir_bm_x86_nic_matris'}
+
 
 HEDEFLER = {
     'http': ('Makefile', 'calistir_bm_x86_http', 'NIC', ('HTTP NVMe ve AHCI',)),
@@ -92,6 +95,8 @@ def tarama_plani(kok):
     # Sınıflandırma koşucu yerleşimini de kapsar. Konak Ethernet birim
     # testi ile yalnız Spark imajını inceleyen tarif QEMU başlatmaz.
     adaylar -= {'calistir_ag_es', 'calistir_spark_imaj_denetimi'}
+    # Bileşik kapı üzerinden de ayrı çalışmaya ait kapılar başlatılmaz.
+    adaylar = {ad for ad in adaylar if not ({ad} | onkosul_agaci(tarifler, ad)) & DALGA49_AYRI}
     for ad in sorted(adaylar):
         # Alt bölümün bütçesi ayrı belirtilmemişse üst kapının bütçesi
         # kendi ölçümüne kopyalanmaz. Üst kapı kendi toplamıyla raporlanır.

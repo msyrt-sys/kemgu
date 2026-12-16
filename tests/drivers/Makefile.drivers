@@ -2502,3 +2502,7 @@ dalga48-bildirim-paneli:
 
 _dalga48-bildirim-paneli: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh bildirim-paneli-d48
+
+.PHONY: yuk-taramasi
+yuk-taramasi:
+	@python3 -B tests/qemu/dalga48_yuk.py tara $(YUK_TARAMA_SECENEKLERI)
