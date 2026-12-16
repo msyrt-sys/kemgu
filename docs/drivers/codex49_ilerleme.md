@@ -28,3 +28,20 @@ kırmızı tanı turunda konuk ilerlemesi ve host koşulabilir beklemesi
 \`--listele\` konuk başlatmadan planı gösterir. Kılavuzda donanım
 çekişmesi, bütçe oranı ve hedef seçimi açıklanıyor. Bu dalgada ayrı
 yürütülen NIC matrisi taramaya dahil edilmiyor.
+
+## 4. QMP kesinti deneyi
+
+x86_64 QEMU'da iki derleyiciyle aynı 50 tohumlu yazma sınırı koşuldu.
+Tamamlanmış iki işlemde de yeni dosya eksiksiz ve fsck temizdi.
+Aşağıdaki sayılar her derleyici için aynıdır.
+
+| Bölüm | Kesinti | Eski | Yeni | Yarım | fsck bulgusu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FAT32 ESP | 28 | 24 | 4 | 0 | 27 |
+| ext2 | 22 | 15 | 1 | 6 | 9 |
+
+Ham partition tabloları ve seri günlükler `build/dalga49/` altında.
+Süre dışındaki sonuçlar `dalga49_olcumler/kesinti-taban.csv` içinde.
+ESP'de farklı çekirdek boyları nedeniyle değişen sektör adresleri
+iki ayrı sütunda tutuluyor.
+Tekrar komutu `bash tests/drivers/fs/dalga49_kesinti.sh --isci 3`.

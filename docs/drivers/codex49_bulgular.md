@@ -19,3 +19,23 @@ saniyede vCPU başına 20,7–33,4 ms işlemci zamanı ve yaklaşık 12 saniye
 koşulabilir bekleme kaydedildi. Konuğun sonraki bilet sahibi konakta
 geç çalıştırıldığında FIFO devri yavaşlıyor. İnceleme günlüğü
 \`build/dalga49/arm/tani.log\` altında.
+
+## C49-002 — ESP FAT32 aynaları farklı yazma evrelerinde kalabiliyor
+
+28 kesintiden ikisinde FAT tabloları ayrıştı. Kesinti 37'de dizin
+eski zinciri, kesinti 40'ta yeni zinciri gösteriyordu. İki tablo da
+dizin girdisinin gösterdiği dosyayı eksiksiz okuyabildi. İlkinde yeni
+zincirin ayırma yazımı, ikincisinde eski zincirin boşaltma yazımı iki
+ayna arasında kesildi. Diğer kesintilerde kalmış kirli bit, sahipsiz
+kümeler ve FSInfo sayacı, ayrı sektörlere yapılan yazımların farklı
+zamanlarda tamamlanmasından kaynaklanıyor. Tanı ESP yazma yolu
+bu işlemi FAT yeniden yürütme günlüğünü kullanmadan yapıyor.
+
+## C49-003 — ext2 dosya inode'u dolaylı adres bloklarından önce yayımlanıyor
+
+600 KiB değiştirme işleminde altı kesinti okunabilir ancak eksik
+baytlı dosya bıraktı. 16. sınırda yeni inode yazıldı. İlk dolaylı adres
+bloku 19. sınırda, sonuncusu 22. sınırda yazıldı. Bu aralıkta dosya
+inode'u henüz yayımlanmayan blok adreslerini gösteriyordu. Ayrıca grup
+ve süperblok sayaçları, blok bit eşlemiyle farklı yazma adımlarına
+ayrılıyor. Her iki derleyici de aynı 9 sınırda ext2 denetim bulgusu verdi.
