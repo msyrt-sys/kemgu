@@ -81,9 +81,13 @@ ag durum
 
 ### Güç düğmesi
 
-ACPI güç düğmesine bir kez basıldığında masaüstü **Kapatılıyor** iletisini
-gösterir. KEMGU pencere yerleşimini ve oturumu kaydedip diskleri eşitler.
-Sonraki açılışta masaüstü son yerleşimi geri yükler.
+Kurulu masaüstünde **Ayarlar → Güç düğmesi** satırına tıklayın veya
+ok tuşlarıyla seçip Enter'a basın. **Sor** varsayılan ayardır ve kapanış
+onayını açar. Enter ile onaylayın veya Esc ile kapatın. **Kapat** doğrudan
+temiz kapanışı başlatır. **Uyku / ekran kapat**, ACPI S3 varsa sistemi
+uyutur. S3 yoksa ekran kararır ve tuş ya da fare hareketiyle geri gelir.
+KEMGU kapanırken pencere yerleşimini ve oturumu kaydedip diskleri
+eşitler. Sonraki açılışta masaüstü son yerleşimi geri yükler.
 
 Görev çubuğundaki güç simgesinden **Yeniden başlat** seçildiğinde KEMGU
 oturumu kaydeder ve FADT yeniden başlatma yazmacını kullanır. Bu yazmaç
@@ -94,6 +98,12 @@ KEMGU pencere yerleşimini diske kaydeder. QEMU uyanışında EFI üzerinden
 ekran, ağ ve USB başlatılır ve kayıtlı pencereler açılır. Bellekteki süreç
 durumu ve kaydedilmemiş belge değişiklikleri bu sürümde geri yüklenmez.
 
+**Ayarlar → Ekran** bölümünde **F5** parlaklığı, **F6** boşta ekran
+süresini değiştirir. Boşta kalan x86 işlemcileri kesmeye kadar bekler.
+`donanim rapor` çıktısındaki `ACPI _CST`, `ACPI _PSS` ve `AP MWAIT`
+satırları donanım keşfini ve yardımcı işlemcilerin bekleme kipini gösterir.
+QEMU'daki ARM64 RAMFB masaüstü, boşta zamanlayıcı kesmesine kadar WFI
+ile bekler.
 
 ## Donanım
 
@@ -235,6 +245,7 @@ dosyanın tamamını geçersiz kılar. Açılış uyarıyla varsayılanları kul
 | `arayuz_olcegi` | 100 (varsayılan), 150 veya 200 |
 | `saat_dilimi` | `UTC` (varsayılan) veya `+03:00` biçiminde sabit UTC farkı |
 | `tema` | x86 masaüstünde `otomatik` saati izler. Varsayılan `elle` seçili temayı kullanır. |
+| `guc_dugmesi` | `sor` (varsayılan), `kapat` veya `uyku` |
 | `ekran` | `firmware` (varsayılan), `640x480`, `800x600`, `1024x768`, `1280x800`, `1920x1080` |
 | `ag` | `dhcp` (varsayılan) veya `sabit` |
 | `adres` | Sabit ağda ön ekli IPv4 adresi, ör. `10.0.2.42/24` |
@@ -290,6 +301,26 @@ geri_yukle /diskler/usb0p1/yedek.zip
 ```
 
 ## Güncelleme
+
+ESP çekirdek yuvaları ayarlanmış sistemlerde `guncelle` imzalı KEMUPD2
+paketini boşta olan yuvaya yazar. Yönetici oturumunda HTTP veya HTTPS
+adresi kullanılabilir.
+Aynı işlem masaüstünde **Ayarlar → Ağ → Güncelle** ile başlatılır. Adresi
+ayarlara girip Enter'a basın. Yeni sürüm hazır olduğunda yeniden başlatın.
+UEFI, sonraki açılışta yeni yuvayı dener. Masaüstü aşaması tamamlanırsa
+seçim kalıcı olur. İki başarısız denemeden sonraki açılış önceki iyi yuvayı
+seçer. Elle geri dönmek için ESP'deki `/EFI/KEMGU/AYAR.TXT` içinde iyi
+yuvanın harfini `cekirdek_yuvasi=A` veya `cekirdek_yuvasi=B` olarak
+belirtin. Ağ güncellemesine dönmeden önce `cekirdek_yuvasi=otomatik`
+yazıp yeniden açın. Yuva kurulumu ve yerel paket sunumu
+[ESP çekirdek yuvaları kılavuzunda](../docs/drivers/dalga51_yuvalar.md) açıklanır.
+
+**Ayarlar → Ağ → Güncelleme geçmişi** son sekiz kaydı gösterir. Her
+kayıtta UTC tarihi, sürüm numarası ve sonuç yer alır. **Hazır** yeniden
+başlatmayı bekleyen, **İyi** onaylanan sürümü gösterir. **Geri dönüş**
+satırı UEFI'nin reddettiği sürümü gösterir. Geçmiş açılış ESP'sinde saklanır.
+
+### Ham disk bölümlü kurulumlar
 
 `guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı
 yayıncı anahtarını ve HTTPS indirme aracını ESP'de taşımalıdır. Paket
@@ -2132,7 +2163,16 @@ KEMGU menüsünden Hesap makinesi'ni açın. Tam sayı ifadesini yazıp
 Enter'a basın. Dört temel işlem ile parantez kullanılabilir.
 Görev yöneticisi güncel CPU ve fiziksel bellek yüzdelerini, PID'leri,
 süreç durumlarını ve çalıştırılan zaman dilimi sayısını gösterir. Alttaki
-grafikler son 60 saniyeyi soldan sağa çizer. Bir süreç seçin ve Delete'e
+grafikler son 60 saniyeyi soldan sağa çizer. Üst satırdaki C0, C1 ve
+sonraki değerler her çekirdeğin son ölçüm aralığındaki kullanımını gösterir.
+Çekirdekler tek satıra sığmazsa F3 ile sonraki grubu açın.
+Görev çubuğunda Disk ile Bellek arasındaki küçük CPU grafiği tüm çevrimiçi
+çekirdeklerin toplam kullanımını gösterir. Her sütun yaklaşık yarım
+saniyedir. En yeni örnek sağdadır.
+Kabuktaki `islemci` komutu çevrimiçi çekirdekleri, APIC kimliklerini,
+zamanlayıcı sayacını, farklı süreç sayısını ve birikimli boşta oranını
+gösterir. Örneğin dört çekirdekli bir konukta C0–C3 görünür.
+Bir süreç seçin ve Delete'e
 basın. Enter sonlandırmayı onaylar, Esc isteği iptal eder. Oturumun
 masaüstü süreci bu listeden sonlandırılamaz.
 
@@ -3472,7 +3512,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
 | `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
-| `guncelle` | guncelle https://ana_makine/paket imzalı sistem imajını B bölümüne yazar. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
+| `guncelle` | guncelle http://ana_makine/paket imzalı ESP paketini boş yuvaya yazar. HTTPS de kullanılabilir. Ham disk bölümlü kurulumlar HTTPS kullanır. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |
 | `kullanici` | kullanici ekle &lt;ad&gt; &lt;uid&gt; &lt;gid&gt; &lt;ev&gt;, kullanici sil &lt;ad&gt; ve kullanici listele. Parola ayrı bir istemde yazılır. |
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |

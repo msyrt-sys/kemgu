@@ -35,7 +35,7 @@ def kilavuz_kos(c):
     c.run('kilavuz ara --kok pencerelerden',liste(pencere))
     c.run('kilavuz ara --kok pencere',liste(pencere))
     c.run('kilavuz ara --kok PENCERELERİN',liste(pencere))
-    islemci=kok_konular('işlemci|işlemciye')
+    islemci=kok_konular('işlemci|işlemciye|işlemcilerin')
     assert islemci
     c.run('kilavuz ara --kok İşlemcİye',liste(islemci))
     c.run('kilavuz ara --kok IşlemcIye',b'HATA kilavuz eslesmesi bulunamadi\n')

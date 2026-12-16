@@ -389,6 +389,14 @@ movq (%rsp), %rsp"#
     kem_mmio_yaz32(a+896,smp_lapic_periyodu);
 }
 
+// Kullanıcı dilimi, boşta kurulmuş tek atımlık süreyi devralmaz.
+çıplak işlev smp_ap_saat_dilim() {
+    eğer (kem_mmio_oku32(kap_lapic+800)&131072)==0 {
+        kem_mmio_yaz32(kap_lapic+800,131121);
+        kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu);
+    }
+}
+
 küresel değişken smp_deney_alani: tam64=0;
 çıplak işlev smp_olcum_boyu(n:tam32) -> tam32 {
     değişken boy:tam32=0;
@@ -425,6 +433,106 @@ movq (%rsp), %rsp"# girdi("r",no) bozulan("~{rax}") bozulan("~{rcx}") bozulan("~
 // Kayıt yayımlanmadan BSP bu parametreleri başka AP için kullanamaz.
 // Yalnız ilgili AP kendi kaydını yazar. Tablolar kurulduktan sonra IRQ açılır.
 küresel değişken smp_zaman_kanca:tam64=0;
+küresel değişken smp_is_nesli:tam64=0;
+küresel değişken smp_mwait_adet:tam64=0;
+küresel değişken smp_bos_tablo:tam64=0;
+
+// Her AP yalnız kendi sayacını yazar. Tek nesil güncelleme sürüyor demektir.
+çıplak işlev smp_bos_yaz(p:tam64,basliyor:mantıksal) {
+    değişken an:tam64=bm_tsc_oku();
+    değişken nesil:tam64=ipi_oku(p);
+    ipi_yaz(p,nesil+1);
+    eğer basliyor { ipi_yaz(p+8,an); }
+    değilse {
+        değişken fark:tam64=an-ipi_oku(p+8);
+        eğer fark>0 { ipi_yaz(p+16,ipi_oku(p+16)+fark); }
+        ipi_yaz(p+8,0);
+    }
+    ipi_yaz(p,nesil+2);
+}
+
+çıplak işlev smp_mwait_donanim() -> mantıksal {
+    değişken a:tam32=0; değişken c:tam32=0; değişken d:tam32=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"xorl %eax,%eax
+xorl %ecx,%ecx
+cpuid
+cmpl $$5,%eax
+jb 1f
+movl $$1,%eax
+xorl %ecx,%ecx
+cpuid
+testl $$8,%ecx
+jz 1f
+movl $$5,%eax
+xorl %ecx,%ecx
+cpuid
+jmp 2f
+1: xorl %eax,%eax
+xorl %ecx,%ecx
+xorl %edx,%edx
+2:"# çıktı("={ax}",&a) çıktı("={cx}",&c) çıktı("={dx}",&d)
+        bozulan("~{rbx}") bozulan("~{cc}") } }
+    ver (a&65535)>0 ve (c&1)!=0 ve (d&240)!=0;
+}
+
+çıplak işlev smp_ap_mwait(nesil:tam64) {
+    güvensiz {
+        değişken p:*tam64=(&smp_is_nesli) olarak *tam64;
+        değişken adet:*tam64=(&smp_mwait_adet) olarak *tam64;
+        // Sayaç ile nesil aynı önbellek satırında olabilir. Sayacı MONITOR'dan önce yaz.
+        satıriçi_asm { mimari:x86_64 şablon:r#"lock incq ($2)
+movq $0,%rax
+xorl %ecx,%ecx
+xorl %edx,%edx
+monitor
+cmpq $1,(%rax)
+jne 1f
+movq $$1,%gs:200
+xorl %eax,%eax
+sti
+mwait
+movq $$0,%gs:200
+jmp 2f
+1: sti
+2:"# girdi("r",p olarak tam64) girdi("r",nesil) girdi("r",adet olarak tam64)
+            bozulan("~{rax}") bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{cc}") bozulan("~{memory}") }
+    }
+}
+
+çıplak işlev smp_is_nesli_oku() -> tam64 {
+    güvensiz {
+        değişken p:*tam64=(&smp_is_nesli) olarak *tam64;
+        ver ipi_oku(p olarak tam64);
+    }
+}
+
+// Çalışabilir işin yayımı iş kuyruğu kilidi altındadır. Uyandırma IPI'si
+// bekleme sınırından önce ulaşmışsa bile AP, değişen nesli görüp işi sınar.
+çıplak işlev smp_ap_bekle(no:tam64,nesil:tam64,mwait:mantıksal) {
+    kg_irq_kapat();
+    eğer nesil!=smp_is_nesli_oku() { kz_irq_ac(); ver; }
+    eğer smp_zaman_kanca!=0 ve smp_lapic_periyodu<=1073741823 {
+        değişken lvt:tam64=kem_mmio_oku32(kap_lapic+800);
+        eğer (lvt&131072)!=0 veya kem_mmio_oku32(kap_lapic+912)==0 {
+            // İş bildirimi gecikirse 40 ms içinde yeniden bak.
+            // BSP'nin 10 ms zaman tabanı ve tüm aygıt süreleri kendi yolunda kalır.
+            kem_mmio_yaz32(kap_lapic+800,49);
+            kem_mmio_yaz32(kap_lapic+896,smp_lapic_periyodu*4);
+        }
+    }
+    değişken olcum:tam64=0;
+    eğer smp_zaman_kanca!=0 {
+        olcum=smp_bos_tablo+no*32;
+        smp_bos_yaz(olcum,doğru);
+    }
+    eğer mwait ve olcum!=0 { smp_ap_mwait(nesil); }
+    değilse { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq $$1,%gs:200
+sti
+hlt
+movq $$0,%gs:200"# bozulan("~{memory}") } } }
+    eğer olcum!=0 { smp_bos_yaz(olcum,yanlış); }
+}
+
 çıplak işlev smp_ap_is_dene(no:tam32) -> tam64 {
     değişken v:tam64=0;
     güvensiz {
@@ -465,12 +573,10 @@ movq (%rsp),%rsp
         kz_irq_ac();
         smp_acilis_dene(no);
     }
+    değişken mwait:mantıksal=acpi_mwait_c1 ve smp_mwait_donanim();
     iken doğru {
-        eğer smp_ap_is_dene(no)==0 { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"cli
-movq $$1,%gs:200
-sti
-hlt
-movq $$0,%gs:200"# bozulan("~{memory}") } } }
+        değişken nesil:tam64=smp_is_nesli_oku();
+        eğer smp_ap_is_dene(no)==0 { smp_ap_bekle(no olarak tam64,nesil,mwait); }
     }
 }
 
@@ -482,9 +588,11 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
     eğer cr3 <= 0 veya cr3 >= 4294967296 veya (cr3&4095) != 0 { ver hata("AP CR3 araligi"); }
     güvensiz {
         değişken n: tam32 = smp_cekirdek_sayisi;
-        değişken kayit: tam64 = uefi_surec_ayir((n*256+704+4095)/4096);
+        değişken boy:tam32=n*288+704;
+        değişken kayit: tam64 = uefi_surec_ayir((boy+4095)/4096);
         eğer kayit == 0 { ver hata("AP kayitlari icin RAM yok"); }
-        memset(kayit olarak *tam8,0,(n olarak tam64)*256+704);
+        memset(kayit olarak *tam8,0,boy olarak tam64);
+        smp_bos_tablo=kayit+(n olarak tam64)*256+704;
         değişken kilit:tam64=kayit+(n olarak tam64)*192;
         kilit_kur(kilit,20); kilit_kur(kilit+64,30); kilit_kur(kilit+128,10);
         smp_bellek_kilitleri=kilit; kis_panik_lapic=kap_lapic;
@@ -579,6 +687,18 @@ cli"# çıktı("=r",&f) bozulan("~{memory}") } }
     ver f;
 }
 çıplak işlev ipi_kesme_geri(f:tam64) { eğer (f&512)!=0 { kz_irq_ac(); } }
+çıplak işlev smp_is_bildir(hedef:tam64) {
+    eğer hedef==0 { ver; }
+    değişken f:tam64=ipi_kesme_sakla();
+    eğer smp_icr_bekle() {
+        değişken komut:tam64=81;
+        eğer hedef<0 { komut=786513; } // Kendisi dışındaki bütün işlemciler.
+        değilse { kem_mmio_yaz32(kap_lapic+784,(smp_apic_kimligi(hedef olarak tam32) olarak tam64)<<24); }
+        kem_mmio_yaz32(kap_lapic+768,komut);
+    }
+    ipi_kesme_geri(f);
+}
+
 çıplak işlev ipi_iste_alan(hedef:tam32,tur:tam32,islem:tam32,veri:tam64,kok:tam64) -> tam64 {
     değişken p:tam64=ipi_kutusu(hedef);
     eğer p==0 veya tur<80 veya tur>83 { ver -1; }

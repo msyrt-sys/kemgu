@@ -147,8 +147,21 @@ genel işlev fat_sektor_bilgi(s: &değişken FatSektor, yol: metin) -> sonuç<Di
 }
 genel yapı FatOkumaParcasi { genel lba: tam64; genel sektor: tam32; genel bas: tam32; genel bayt: tam32; }
 genel işlev fat_sektor_okuma_plani(s: &değişken FatSektor, kayit: DizinGirdisi, konum: tam64, istek: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
+    eğer istek>65536 { s.gerekli=0; ver hata("okuma araligi"); }
+    ver fat_sektor_aralik_plani(s,kayit,konum,istek);
+}
+
+// Ayırılmış ESP dosyasının zinciri tek planda doğrulanır. Girdi baytları okunmaz.
+genel işlev fat_sektor_esp_plani(s: &değişken FatSektor,kayit: DizinGirdisi,istek: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
+    eğer istek<512 veya istek>16777216 veya istek%512!=0 veya kayit.boyut<(istek olarak tam64) {
+        s.gerekli=0; ver hata("ESP dosya yazma araligi");
+    }
+    ver fat_sektor_aralik_plani(s,kayit,0,istek);
+}
+
+işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, konum: tam64, istek: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     s.gerekli=0;
-    eğer kayit.dizin_mi veya konum < 0 veya istek < 0 veya istek > 65536 { ver hata("okuma araligi"); }
+    eğer kayit.dizin_mi veya konum < 0 veya istek < 0 { ver hata("okuma araligi"); }
     değişken plan: Dizi<FatOkumaParcasi> = [];
     eğer konum >= kayit.boyut veya istek == 0 { ver tamam(plan); }
     değişken kb: tam64 = (s.bpb.kume_sektor olarak tam64)*512;

@@ -1,7 +1,7 @@
 // İmzalı güncelleme başlığı küçük ve sabittir. Ed25519 imzası uzunluğu ve SHA-256 özetini bağlar.
-kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_u8, oku_le16, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
-kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::uygulama::ozet::{ ozet_sha256_sozcuk };
+kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, oku_le32, oku_le64 };
+kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_yaz };
+kullan drivers::uygulama::ozet::{ OzetSha256, ozet_sha256_blok, ozet_sha256_ilk, ozet_sha256_yeni };
 kullan stdlib::kripto::egri25519::{ ed25519_dogrula };
 kullan stdlib::kripto::sha512::{ sha512_ozet };
 
@@ -28,7 +28,7 @@ işlev guncel_sabit(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<sabitsüre<dtam8
 işlev guncel_baslik(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64,imza_ad: metin) -> sonuç<GuncelBildirim,metin> {
     eğer dizi_boyut(b)!=GUNCEL_BASLIK veya değil imza_esit(b,0,imza_ad) veya oku_u8(b,7)!=0 veya
         oku_le16(b,8)!=1 { ver hata("guncelle: paket basligi gecersiz"); }
-    eğer imza_ad=="KEMUPD1" ve oku_le32(b,12)!=0 { ver hata("guncelle: paket basligi gecersiz"); }
+    eğer imza_ad!="KEMKAN1" ve oku_le32(b,12)!=0 { ver hata("guncelle: paket basligi gecersiz"); }
     eğer dizi_boyut(anahtar)!=32 { ver hata("guncelle: yayinci anahtari eksik veya gecersiz"); }
     değişken makine: tam32=oku_le16(b,10);
     eğer makine!=mimari veya (makine!=GUNCEL_X86_64 ve makine!=GUNCEL_ARM64) { ver hata("guncelle: paket hedef mimarisi farkli"); }
@@ -50,6 +50,10 @@ genel işlev guncel_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,e
     ver guncel_baslik(b,anahtar,mimari,eski,"KEMUPD1");
 }
 
+genel işlev guncel_esp_bildirim(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32,eski: tam64) -> sonuç<GuncelBildirim,metin> {
+    ver guncel_baslik(b,anahtar,mimari,eski,"KEMUPD2");
+}
+
 // Kanal başlığını paket yerine kullanmayı biçim imzası önler. Kanal ve sürüm aynı imzaya bağlıdır.
 genel yapı GuncelKanal { genel ad: metin; genel surum: tam64; }
 genel işlev guncel_kanal(b: Dizi<dtam8>,anahtar: Dizi<dtam8>,mimari: tam32) -> sonuç<GuncelKanal,metin> {
@@ -68,24 +72,71 @@ genel işlev guncel_imaj_dogrula(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç<
     eğer b.boy!=dizi_boyut(imaj) veya b.boy<1 veya b.boy>GUNCEL_IMAJ_AZAMI veya dizi_boyut(b.ozet)!=32 {
         ver hata("guncelle: paket imaji uzunlugu uyusmuyor");
     }
-    değişken sozcukler: Dizi<dtam32> = ozet_sha256_sozcuk(imaj);
+    eğer değil guncel_ozet_esit(imaj,0,b.boy,b.ozet,0) { ver hata("guncelle: SHA-256 ozeti gecersiz"); }
+    ver tamam(doğru);
+}
+
+işlev guncel_ozet_esit(veri: Dizi<dtam8>,bas: tam32,boy: tam32,ozet: Dizi<dtam8>,ozet_bas: tam32) -> mantıksal {
+    değişken c: OzetSha256=ozet_sha256_yeni();
+    değişken sozcukler: Dizi<dtam32> = ozet_sha256_ilk();
+    değişken son: tam32=bas+((boy+72)/64)*64;
+    değişken konum: tam32=bas;
+    // Blok adresi gövdeye, SHA-256 uzunluğu dosyanın başlangıcına göredir.
+    iken konum<son { ozet_sha256_blok(&c,sozcukler,veri,bas+boy,konum,son,0-bas); konum=konum+64; }
     değişken fark: tam32=0;
     değişken i: tam32=0;
     iken i<32 {
         değişken h: dtam32=dizi_al(sozcukler,i/4);
-        fark=fark|(((h>>(24-8*(i%4)))&255) olarak tam32 ^ oku_u8(b.ozet,i));
+        fark=fark|(((h>>(24-8*(i%4)))&255) olarak tam32 ^ oku_u8(ozet,ozet_bas+i));
         i=i+1;
     }
-    eğer fark!=0 { ver hata("guncelle: SHA-256 ozeti gecersiz"); }
-    ver tamam(doğru);
+    ver fark==0;
+}
+
+genel yapı GuncelDosya { genel ad: metin; genel bas: tam32; genel boy: tam32; }
+
+işlev guncel_dosya_adi(b: Dizi<dtam8>,bas: tam32) -> metin {
+    değişken i: tam32=0;
+    değişken ad: metin="";
+    iken i<8 ve oku_u8(b,bas+i)!=46 {
+        değişken c: tam32=oku_u8(b,bas+i);
+        eğer (c<65 veya c>90) ve (c<48 veya c>57) ve c!=45 ve c!=95 { ver ""; }
+        ad=metin_birlestir(ad,kod_metin(c)); i=i+1;
+    }
+    eğer i==0 veya değil imza_esit(b,bas+i,".ELF") { ver ""; }
+    i=i+4;
+    iken i<16 { eğer oku_u8(b,bas+i)!=0 { ver ""; } i=i+1; }
+    ver metin_birlestir(ad,".ELF");
+}
+
+// İmzalı dış özet ve her dosyanın özeti, yazma planı kurulmadan doğrulanır.
+genel işlev guncel_esp_dosyalari(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç<Dizi<GuncelDosya>,metin> {
+    eşleş guncel_imaj_dogrula(b,imaj) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer b.boy<4 { ver hata("guncelle: dosya listesi kisa"); }
+    değişken n: tam64=oku_le32(imaj,0);
+    eğer n<1 veya n>16 { ver hata("guncelle: dosya sayisi"); }
+    değişken konum: tam32=4+(n olarak tam32)*52;
+    eğer konum>b.boy { ver hata("guncelle: dosya listesi kisa"); }
+    değişken dosyalar: Dizi<GuncelDosya> = [];
+    değişken i: tam32=0;
+    iken i<(n olarak tam32) {
+        değişken kayit: tam32=4+i*52;
+        değişken ad: metin=guncel_dosya_adi(imaj,kayit);
+        eğer ad=="" veya (i==0 ve ad!="CEKIRDEK.ELF") { ver hata("guncelle: paket dosya adi"); }
+        için d: dosyalar { eğer d.ad==ad { ver hata("guncelle: yinelenen dosya"); } }
+        değişken boy: tam64=oku_le32(imaj,kayit+16);
+        eğer boy<64 veya boy>((b.boy-konum) olarak tam64) { ver hata("guncelle: paket dosya boyutu"); }
+        eğer oku_le32(imaj,konum)!=0x464c457f veya oku_u8(imaj,konum+4)!=2 veya oku_u8(imaj,konum+5)!=1 veya
+            oku_u8(imaj,konum+6)!=1 veya oku_le16(imaj,konum+18)!=b.mimari { ver hata("guncelle: paket dosyasi hedef ELF degil"); }
+        eğer değil guncel_ozet_esit(imaj,konum,boy olarak tam32,imaj,kayit+20) { ver hata("guncelle: dosya SHA-256 ozeti gecersiz"); }
+        dizi_ekle(dosyalar,GuncelDosya {ad:ad,bas:konum,boy:boy olarak tam32});
+        konum=konum+(boy olarak tam32); i=i+1;
+    }
+    eğer konum!=b.boy { ver hata("guncelle: paket sonu uyusmuyor"); }
+    ver tamam(dosyalar);
 }
 
 // İlk sektör, imaj tamamen yazılıp diske aktarıldıktan sonra yayımlanır.
 genel işlev guncel_yuva_yaz(surum: tam64,boy: tam32,kalan: tam32,durum: tam32) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> = bayt_sifir(512);
-    yaz_ascii(b,0,"KEMAB41");
-    yaz_le64(b,8,surum);yaz_le32(b,16,boy olarak tam64);
-    yaz_le32(b,20,kalan olarak tam64);yaz_le32(b,24,durum olarak tam64);
-    yaz_le32(b,508,crc32(b,0,508));
-    ver b;
+    ver cekirdek_yuvasi_yaz(surum,boy,kalan,durum);
 }

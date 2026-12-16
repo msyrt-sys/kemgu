@@ -1,0 +1,150 @@
+"""ARM64 RAMFB masaüstünde WFI ve zamanlayıcı ilerlemesini gözle."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from time import monotonic
+
+from ag_arm_derle import derle
+from dalga12_imaj import DATA, ESP, gpt
+from dalga51_yuva import kayit
+from arm_kabuk_parite import ISTEM
+from arm_ramfb_kahin import kabuk_ac
+from bekle import bekle, gozle
+from dalga43_arm import EK, piksel_kahini, tus
+from dalga51_bos import cpu_saniye
+from fat_yazici import bolum, bolumden_oku
+from smp_kahin import sayac, semboller
+from surec_imaj import dosyali_fat
+from uefi_imaj import hazirla_uefi
+
+
+AYARLAR = {"ayarlar": {"sistem.cfg": b"ekran=1024x768\n"}}
+FIRMWARE = Path("/usr/share/qemu-efi-aarch64/QEMU_EFI.fd")
+
+
+def wfi_adresleri(elf):
+    asm = subprocess.check_output(["llvm-objdump", "--disassemble-symbols=av_masa_yurut", elf], text=True)
+    adresler = [int(a, 16) for a in re.findall(r"^\s*([0-9a-f]+):.*\bwfi\b", asm, re.M)]
+    return {an for a in adresler for an in (a, a+4)}
+
+
+def dene(w, imaj, sure, bekle_wfi):
+    elf = imaj.with_suffix(".elf")
+    wfi = wfi_adresleri(elf)
+    sim = semboller(elf)
+    with kabuk_ac(w, imaj, True, ek=EK, dosyalar=AYARLAR) as (c, q, _):
+        c.yaz(b"baslat masaustu ayarlar\n")
+        c.bekle(b"MASAUSTU HAZIR\n")
+        _, hucre = piksel_kahini(w, c, q)
+        hucre(104, 92, "Yazı 1", arka=0x285482)
+        uyku, ornekler = 0, 0
+
+        def ornekle():
+            nonlocal uyku, ornekler
+            r = q.call("human-monitor-command", {"command-line": "info registers"})
+            pc, = re.findall(r"\bPC\s*=\s*([0-9a-fA-F]+)", r)
+            uyku += int(int(pc, 16) in wfi)
+            ornekler += 1
+
+        bas = monotonic()
+        cpu = cpu_saniye(c.surec.pid)
+        tik = sayac(q, w, sim["kem_tik"])
+        gozle("ARM64 masaüstü boşta", sure, ornekle, surec=c.surec, aralik=0.317)
+        gecen = monotonic() - bas
+        hz = (sayac(q, w, sim["kem_tik"])-tik) / gecen
+        olcum = dict(wfi=uyku, ornek=ornekler, konak=round(100*(cpu_saniye(c.surec.pid)-cpu)/gecen, 2),
+                     tik_hz=round(hz, 2))
+        print(json.dumps(olcum), flush=True)
+        assert 60 <= hz <= 130, olcum
+        if bekle_wfi:
+            assert uyku * 2 >= ornekler, olcum
+        tus(q, "esc")
+        c.bekle(ISTEM)
+        c.komut("echo arm-uyandi", b"arm-uyandi\n")
+
+
+def yuva_dene(w, imaj, efi, saglam):
+    w.mkdir()
+    elf = imaj.with_suffix(".elf")
+    cekirdek = elf.read_bytes()
+    aday = cekirdek if saglam else b"\x00" + cekirdek[1:]
+    a = kayit(1, len(cekirdek), 0, 2)
+    esp_gpt = w / "esp-gpt.img"
+    hazirla_uefi(esp_gpt, efi, elf, tani=True, tani_ayar=b"cekirdek_yuvasi=otomatik\n",
+                 esp_yuvalar=((cekirdek, a), (aday, kayit(2, len(aday), 2, 1))))
+    esp, veri, disk = (w / ad for ad in ("esp.fat", "veri.fat", "disk.img"))
+    esp.write_bytes(bolum(esp_gpt))
+    dosyali_fat(veri, AYARLAR)
+    gpt(disk, [(esp, 0, ESP), (veri, 0, DATA)])
+
+    def ac(no, izler, masaustu, kalan, durum):
+        with kabuk_ac(w / f"acilis{no}", imaj, True, disk=disk, ek=(*EK, "-m", "256M"),
+                      firmware=FIRMWARE) as (c, q, _):
+            acilis = c.seri.read_bytes()
+            assert all(s in acilis for s in izler), acilis[-1800:]
+            if masaustu:
+                c.yaz(b"baslat masaustu ayarlar\n")
+                bekle("ARM yuva sağlığı", c.seri.read_bytes,
+                      lambda b: b"ARM EFI ESP SAGLIKLI 2\n" in b, surec=c.surec)
+                _, hucre = piksel_kahini(c.seri.parent, c, q)
+                hucre(104, 92, "Yazı 1", arka=0x285482)
+            else:
+                c.komut("echo arm-yuva", b"arm-yuva\n")
+                assert b"ARM EFI ESP SAGLIKLI" not in c.seri.read_bytes()
+        ham = bolum(disk)
+        assert bolumden_oku(ham, "/EFI/KEMGU/YUVA-A.DAT") == a
+        assert bolumden_oku(ham, "/EFI/KEMGU/YUVA-B.DAT") == kayit(2, len(aday), kalan, durum)
+        assert bolumden_oku(ham, "/EFI/KEMGU/KERN-A.ELF") == cekirdek
+        assert bolumden_oku(ham, "/EFI/KEMGU/KERN-B.ELF") == aday
+        esp.write_bytes(ham)
+        subprocess.run(["fsck.fat", "-n", esp], check=True, stdout=subprocess.DEVNULL)
+
+    b_iz = b"KEMGU EFI ESP B IMI"
+    a_iz = b"KEMGU EFI ESP A IMI"
+    deneme = b"KEMGU EFI ESP B DENEME"
+    if saglam:
+        ac(1, (deneme, b_iz), True, 0, 2)
+        ac(2, (b_iz,), False, 0, 2)
+        assert deneme not in (w / "acilis2/seri").read_bytes()
+    else:
+        ac(1, (deneme, b"KEMGU EFI ESP ELF HATA", a_iz), False, 1, 1)
+        ac(2, (deneme, b"KEMGU EFI ESP ELF HATA", a_iz), False, 0, 1)
+        ac(3, (b"KEMGU EFI ESP GERI DONUS", a_iz), False, 0, 3)
+    print("ARM EFI", "kalıcı B" if saglam else "iki deneme ve A'ya geri dönüş", flush=True)
+
+
+def takim(kok):
+    assert FIRMWARE.is_file(), FIRMWARE
+    efi = kok / "BOOTAA64.EFI"
+    obj = kok / "stub.obj"
+    subprocess.run(["clang", "--target=aarch64-unknown-windows", "-ffreestanding",
+                    "-fno-stack-protector", "-fno-builtin", "-Wall", "-Wextra", "-Werror",
+                    "-Wno-unused-function", "-O2", "-c",
+                    "boot/efi/stub.c", "-o", obj], check=True)
+    subprocess.run(["lld-link", "-subsystem:efi_application", "-entry:efi_main", "-nodefaultlib",
+                    f"-out:{efi}", obj], check=True)
+    for ad in ("kemgu", "codegen"):
+        w = kok / ad
+        imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))
+        print("ARM derleyici", ad, flush=True)
+        dene(w / "wfi", imaj, 8, True)
+        yuva_dene(w / "bozuk", imaj, efi, False)
+        yuva_dene(w / "saglam", imaj, efi, True)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("dizin", type=Path)
+    p.add_argument("imaj", type=Path, nargs="?")
+    p.add_argument("--sure", type=float, default=8)
+    p.add_argument("--taban", action="store_true")
+    a = p.parse_args()
+    if a.imaj:
+        dene(a.dizin.resolve(), a.imaj.resolve(), a.sure, not a.taban)
+    else:
+        a.dizin.mkdir(parents=True, exist_ok=True)
+        takim(Path(tempfile.mkdtemp(prefix="arm-", dir=a.dizin)).resolve())

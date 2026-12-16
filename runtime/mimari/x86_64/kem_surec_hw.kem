@@ -675,22 +675,26 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     ipi_yaz(ku,ipi_oku(ku)|(1<<y));
     ipi_yaz(kzs_is(y),1);
     ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)+1);
+    smp_is_nesli=smp_is_nesli+1;
 }
 çıplak işlev kzs_hazirla(y: tam64) {
     değişken r: tam64=kxs_baglam(y);
     değişken m: tam64=kzs_is(y);
     değişken f: tam64=kilit_al_kesmesiz(kzs_kilit());
+    değişken bildir:tam64=0;
     eğer ipi_oku(m)==0 ve kxm_o64(r+KXS_DURUM_OFS)==KXS_HAZIR {
         değişken pid: tam64=kxm_o64(r+KXS_PID_OFS);
         eğer pid!=ipi_oku(m+KZS_PID) {
             memset(m olarak *tam8,0,64); ipi_yaz(m+KZS_PID,pid);
         }
         değişken no:tam64=ipi_oku(m+KZS_SON_CPU);
-        eğer ipi_oku(m+KZS_YAKINLIK)>0 { no=ipi_oku(m+KZS_YAKINLIK)-1; }
+        bildir=-1;
+        eğer ipi_oku(m+KZS_YAKINLIK)>0 { no=ipi_oku(m+KZS_YAKINLIK)-1; bildir=no; }
         kxm_y64(r+KXS_DURUM_OFS,KXS_KOSUYOR);
         kzs_koy(y,no);
     }
     kilit_birak_kesmesiz(kzs_kilit(),f);
+    smp_is_bildir(bildir);
 }
 çıplak işlev kzs_sec(no:tam64) -> tam64 {
     değişken n:tam64=smp_cevrimici olarak tam64;
@@ -731,6 +735,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken y:tam64=kzs_sec(no);
     kilit_birak_kesmesiz(kzs_kilit(),f);
     eğer y<0 { ver 0; }
+    eğer no>0 { smp_ap_saat_dilim(); }
     değişken r:tam64=kxs_baglam(y);
     değişken cpu:tam64=kzs_cpu(no);
     eğer cekirdek_no()!=no veya ipi_oku(cpu)!=no { kdl_panik("SMP goc cekirdek kimligi"); ver 0; }
@@ -871,10 +876,40 @@ sabit KX_SIS_ISLEMCI_KAYIT: tam64 = 94;
     eğer alan==5 { ver calinan; }
     ver hazir;
 }
+// İlk 64 bayt eski biçimdedir. İsteğe bağlı iki sözcük zaman ve boş süreyi µs verir.
+çıplak işlev kzs_bos_kayit(no:tam64,p:tam64) {
+    kxm_y64(p,0); kxm_y64(p+8,0);
+    eğer no==0 {
+        değişken cpu:tam64=smp_bsp_verisi();
+        kxm_y64(p,ipi_oku(cpu+16)*10000);
+        kxm_y64(p+8,ipi_oku(cpu+208)*10000);
+        ver;
+    }
+    eğer kap_tsc_ms<=0 { ver; }
+    değişken a:tam64=smp_bos_tablo+no*32;
+    değişken dene:tam32=0;
+    iken dene<4 {
+        değişken nesil:tam64=ipi_oku(a);
+        değişken ilk:tam64=ipi_oku(a+8);
+        değişken bos:tam64=ipi_oku(a+16);
+        değişken an:tam64=bm_tsc_oku();
+        eğer (nesil&1)==0 ve nesil==ipi_oku(a) {
+            eğer ilk>0 ve an>ilk { bos=bos+an-ilk; }
+            değişken cevrim_us:tam64=kap_tsc_ms/1000;
+            eğer cevrim_us>0 { kxm_y64(p,an/cevrim_us); kxm_y64(p+8,bos/cevrim_us); }
+            ver;
+        }
+        dene=dene+1;
+    }
+}
+
 çıplak işlev kzs_kayit(no:tam64,p:tam64,n:tam64) -> tam64 {
     eğer no<0 veya no>=(smp_cevrimici olarak tam64) veya n<64 { ver -22; }
-    eğer değil kxs_aralik(p,64,doğru) { ver -14; }
+    değişken boy:tam64=64;
+    eğer n>=80 { boy=80; }
+    eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     değişken i:tam64=0; iken i<8 { kxm_y64(p+i*8,kzs_olcu(no,i)); i=i+1; }
+    eğer boy==80 { kzs_bos_kayit(no,p+64); }
     ver 0;
 }
 çıplak işlev kzs_baslat() {

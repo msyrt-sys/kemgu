@@ -103,6 +103,18 @@ def tur(w, n):
             kayit = sayac(q, w, c.symbols["smp_ap_kayitlari"])
             adresler = [sayac(q, w, kayit + i * 64 + 48) for i in range(n)]
 
+        def bos_kuyruklar():
+            kilit = c.sayi("smp_bellek_kilitleri") + 128
+            assert sayac(q, w, kilit + 32) == 0, "Kabuk isteminde çalışabilir iş kaldı"
+            sayilar = []
+            for no in range(n):
+                hazir, _, dilim, calinan = struct.unpack(
+                    "<4Q", bellek(q, w, kilit + 64 + no * 64, 32)
+                )
+                assert hazir == 0 and calinan <= dilim, (no, hazir, dilim, calinan)
+                sayilar.append((dilim, calinan))
+            return sayilar
+
         def rapor_sina(cocuklar_calisti):
             kilit = sayac(q, w, c.symbols["smp_bellek_kilitleri"])
 
@@ -149,6 +161,7 @@ def tur(w, n):
             print("QMP ile doğrulanan ISLEMCI satırları", satirlar, flush=True)
 
         rapor_sina(False)
+        ilk_kuyruklar = bos_kuyruklar() if n > 1 else []
         c.input("calistir /diskler/usb0p2/bin/smpden.elf")
 
         def kuyruk():
@@ -209,6 +222,10 @@ def tur(w, n):
         )
         c.expected += son
         rapor_sina(True)
+        if n > 1:
+            fark = [(d - a, c - b) for (a, b), (d, c) in zip(ilk_kuyruklar, bos_kuyruklar(), strict=True)]
+            assert all(0 <= calinan <= dilim and dilim > 0 for dilim, calinan in fark), fark
+            print("SMP çekirdek başına kuyruktan alınan ve çalınan işler", fark, flush=True)
         c.shutdown()
         return gecen
 

@@ -86,10 +86,11 @@ işlev uefi_s5_kur(b: UefiBilgi, f: FadtGuc) -> sonuç<mantıksal,metin> {
   eğer uefi_dsdt_tip(b,f,adr,36)>=0 ve (adr+36<=4294967296 veya dsdt_eslenen==adr) { boy=kem_mmio_oku32(adr+4); }
  }
  kap_dok("ACPI_DSDT",adr,boy,tip);
- eğer f.pm1a <= 0 veya f.pm1b < 0 { ver hata("PM1 denetim portu desteklenmiyor"); }
  eğer boy < 36 veya uefi_dsdt_tip(b,f,adr,boy)<0 { ver hata("DSDT uzunluk veya firmware haritasi"); }
  güvensiz { eğer adr+boy>4294967296 ve (dsdt_eslenen!=adr veya dsdt_eslenen_boy<boy) { ver hata("DSDT ust sayfasi eslenmedi"); } }
  değişken t: Dizi<dtam8> = bm_bellek_oku(adr,boy olarak tam32);
+ uefi_islemci_guc_kaydet(t);
+ eğer f.pm1a <= 0 veya f.pm1b < 0 { ver hata("PM1 denetim portu desteklenmiyor"); }
   eşleş s5_coz(t) { hata(e) => { ver hata(e); } tamam(tip) => {
    güvensiz {
     guc_pm1a=f.pm1a olarak tam32; guc_pm1b=f.pm1b olarak tam32;

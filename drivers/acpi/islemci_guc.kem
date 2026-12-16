@@ -1,0 +1,148 @@
+// Salt okunur AML Name(Package) alt kümesi. Firmware yöntemleri çalıştırılmaz.
+kullan drivers::acpi::tablo::{ sdt_coz };
+kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, oku_le32, oku_le64 };
+
+genel yapı AcpiIslemciGuc {
+    genel cst: tam32;
+    genel pss: tam32;
+    genel mwait_c1: mantıksal;
+    genel mhz_alt: tam64;
+    genel mhz_ust: tam64;
+}
+yapı AmlAralik { ilk: tam32; son: tam32; }
+yapı AmlSayi { deger: tam64; sonraki: tam32; }
+
+işlev aml_aralik(b: Dizi<dtam8>, p: tam32, son: tam32) -> seçimlik<AmlAralik> {
+    eğer p>=son { ver hiç; }
+    değişken ilk:tam32=oku_u8(b,p);
+    değişken ek:tam32=ilk>>6;
+    eğer son-p<=ek { ver hiç; }
+    değişken boy:tam32=ilk&63;
+    eğer ek>0 {
+        eğer (ilk&48)!=0 { ver hiç; }
+        boy=ilk&15;
+        değişken i:tam32=0;
+        iken i<ek { boy=boy|(oku_u8(b,p+1+i)<<(4+8*i)); i=i+1; }
+    }
+    eğer boy<=1+ek veya boy>son-p { ver hiç; }
+    ver değer(AmlAralik{ilk:p+1+ek,son:p+boy});
+}
+
+işlev aml_sayi(b: Dizi<dtam8>, p: tam32, son: tam32) -> AmlSayi {
+    değişken yok:AmlSayi=AmlSayi{deger:-1,sonraki:son};
+    eğer p>=son { ver yok; }
+    değişken op:tam32=oku_u8(b,p);
+    eğer op<=1 { ver AmlSayi{deger:op olarak tam64,sonraki:p+1}; }
+    eğer op==10 ve son-p>=2 { ver AmlSayi{deger:oku_u8(b,p+1) olarak tam64,sonraki:p+2}; }
+    eğer op==11 ve son-p>=3 { ver AmlSayi{deger:oku_le16(b,p+1) olarak tam64,sonraki:p+3}; }
+    eğer op==12 ve son-p>=5 { ver AmlSayi{deger:oku_le32(b,p+1),sonraki:p+5}; }
+    ver yok;
+}
+
+// Dönüş değeri FFH C1 için 1, diğer okunabilen GAS tanımları için 0.
+işlev aml_cst_yazmac(b: Dizi<dtam8>, p: tam32, son: tam32) -> AmlSayi {
+    değişken yok:AmlSayi=AmlSayi{deger:-1,sonraki:son};
+    eğer p>=son veya oku_u8(b,p)!=17 { ver yok; }
+    eşleş aml_aralik(b,p+1,son) {
+        hiç=>{ver yok;}
+        değer(a)=>{
+            değişken boy:AmlSayi=aml_sayi(b,a.ilk,a.son);
+            değişken x:tam32=boy.sonraki;
+            eğer boy.deger!=17 veya a.son-x!=17 veya oku_u8(b,x)!=130 veya
+                oku_le16(b,x+1)!=12 veya oku_u8(b,x+15)!=121 { ver yok; }
+            değişken ffh:tam64=0;
+            eğer oku_le32(b,x+3)==16908671 ve oku_le64(b,x+7)==0 { ffh=1; }
+            ver AmlSayi{deger:ffh,sonraki:a.son};
+        }
+    }
+}
+
+işlev aml_durumlar(b: Dizi<dtam8>, konum: tam32, son: tam32, cst: mantıksal,
+    sonuc: &değişken AcpiIslemciGuc) -> tam32 {
+    eğer konum>=son veya oku_u8(b,konum)!=18 { ver -1; }
+    eşleş aml_aralik(b,konum+1,son) {
+        hiç=>{ver -1;}
+        değer(p)=>{
+            değişken adet:tam32=oku_u8(b,p.ilk);
+            değişken i:tam32=p.ilk+1;
+            eğer cst {
+                değişken n:AmlSayi=aml_sayi(b,i,p.son);
+                adet=adet-1;
+                eğer n.deger!=(adet olarak tam64) { ver -1; }
+                i=n.sonraki;
+            }
+            eğer adet<1 veya adet>32 { ver -1; }
+            değişken n:tam32=0;
+            değişken mwait:mantıksal=yanlış;
+            değişken alt:tam64=100001;
+            değişken ust:tam64=0;
+            iken n<adet {
+                eğer i>=p.son veya oku_u8(b,i)!=18 { ver -1; }
+                eşleş aml_aralik(b,i+1,p.son) {
+                    hiç=>{ver -1;}
+                    değer(a)=>{
+                        değişken alan:tam32=oku_u8(b,a.ilk);
+                        değişken x:tam32=a.ilk+1;
+                        değişken ffh:tam64=0;
+                        eğer cst {
+                            eğer alan!=4 { ver -1; }
+                            değişken reg:AmlSayi=aml_cst_yazmac(b,x,a.son);
+                            eğer reg.deger<0 { ver -1; }
+                            ffh=reg.deger;
+                            x=reg.sonraki;
+                            alan=3;
+                        } değilse eğer alan!=6 { ver -1; }
+                        değişken ilk:AmlSayi=aml_sayi(b,x,a.son);
+                        eğer cst {
+                            eğer ilk.deger<1 veya ilk.deger>3 { ver -1; }
+                            eğer ilk.deger==1 ve ffh==1 { mwait=doğru; }
+                        } değilse {
+                            eğer ilk.deger<1 veya ilk.deger>100000 { ver -1; }
+                            eğer ilk.deger<alt { alt=ilk.deger; }
+                            eğer ilk.deger>ust { ust=ilk.deger; }
+                        }
+                        x=ilk.sonraki;
+                        değişken j:tam32=1;
+                        iken j<alan {
+                            değişken v:AmlSayi=aml_sayi(b,x,a.son);
+                            eğer v.deger<0 { ver -1; }
+                            x=v.sonraki; j=j+1;
+                        }
+                        eğer x!=a.son { ver -1; }
+                        i=a.son;
+                    }
+                }
+                n=n+1;
+            }
+            eğer i!=p.son { ver -1; }
+            eğer cst { sonuc.mwait_c1=mwait; }
+            değilse { sonuc.mhz_alt=alt; sonuc.mhz_ust=ust; }
+            ver adet;
+        }
+    }
+}
+
+genel işlev acpi_islemci_guc(b: Dizi<dtam8>) -> AcpiIslemciGuc {
+    değişken g:AcpiIslemciGuc=AcpiIslemciGuc{cst:0,pss:0,mwait_c1:yanlış,mhz_alt:0,mhz_ust:0};
+    eğer değil imza_esit(b,0,"DSDT") ve değil imza_esit(b,0,"SSDT") { ver g; }
+    eşleş sdt_coz(b) { hata(e)=>{} tamam(h)=>{
+        değişken son:tam32=h.uzunluk olarak tam32;
+        değişken i:tam32=36;
+        iken i<=son-5 {
+            eğer oku_u8(b,i)==8 {
+                değişken p:tam32=i+1;
+                eğer oku_u8(b,p)==92 { p=p+1; }
+                eğer p<=son-4 {
+                    eğer g.cst<=0 ve imza_esit(b,p,"_CST") {
+                        g.cst=aml_durumlar(b,p+4,son,doğru,&değişken g);
+                    }
+                    eğer g.pss<=0 ve imza_esit(b,p,"_PSS") {
+                        g.pss=aml_durumlar(b,p+4,son,yanlış,&değişken g);
+                    }
+                }
+            }
+            i=i+1;
+        }
+    } }
+    ver g;
+}

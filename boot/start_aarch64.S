@@ -41,6 +41,16 @@
 .endm
 
 _start:
+    /* EFI, FDT'ye ek olarak doğrulanmış ESP yuvasını ve sürümünü taşır. */
+    adrp    x4, kdl_arm_efi_yuva
+    add     x4, x4, :lo12:kdl_arm_efi_yuva
+    stp     xzr, xzr, [x4]
+    movz    x5, #0x4159
+    movk    x5, #0x3142, lsl #16
+    cmp     x1, x5
+    b.ne    .Larm_fdt
+    stp     x2, x3, [x4]
+.Larm_fdt:
     /* 0. AH-1: firmware'in X0'da geçirdiği device-tree (FDT) adresini SAKLA.
      * ARM64 Linux boot protokolü (ve QEMU -kernel, ve RPi firmware) çekirdeğe
      * DTB fiziksel adresini X0'da verir. Bu satır eklenene kadar X0 bir sonraki
@@ -482,6 +492,9 @@ kdl_el0_kill_aktif:
 .global kdl_dtb_adres
 kdl_dtb_adres:
     .quad 0
+.global kdl_arm_efi_yuva
+kdl_arm_efi_yuva:
+    .quad 0, 0
 
 /* PSCI CPU_ON bağlamı x0'da çekirdek kaydıdır. Yığın ve öteleme tabloları
  * BSP'de hazırlanmıştır. Bu giriş .bss temizlemez ve heap'i başlatmaz. */

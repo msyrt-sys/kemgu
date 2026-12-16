@@ -1,4 +1,5 @@
 kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
+kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_oku, cekirdek_yuvasi_yaz };
 kullan drivers::ekran::gif::{ gif_imza, gif_coz };
 kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
@@ -3517,6 +3518,7 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
     değişken g: tam64=0;
     eğer a.etkin { g=baglam; }
     arf_masa_ciz(a.fb,&m,g);
+    av_efi_yuva_saglik(d);
     değişken kapat: mantıksal=yanlış;
     değişken sonuc: sonuç<mantıksal,metin> = tamam(doğru);
     değişken sonraki_saat: tam64=0;
@@ -3559,6 +3561,10 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
             }
         }
         av_ag_bosta(p);
+        güvensiz { eğer olay==0 ve c<0 ve değil kapat ve kgic_surum!=0 ve kem_timer_aralik>0 {
+            // PPI en geç bir sonraki turda UART ve virtio girişini yoklatır.
+            satıriçi_asm { mimari:arm64 şablon:r#"wfi"# bozulan("~{memory}") }
+        } }
     }
     eğer a.etkin { arf_masa_oturum_yaz(d,&m,&a); }
     eğer k.aygit!=0 ve değil avt_birak(k.aygit) { sonuc=hata("virtio klavye sıfırlanamadı"); }
@@ -4286,6 +4292,33 @@ işlev av_tani_esp(d: &değişken KabukDisk) -> tam32 {
         i=i+1;
     }
     ver no;
+}
+
+çıplak işlev av_efi_yuva_alan(ofs:tam64) -> tam64 {
+    değişken v:tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp x9,kdl_arm_efi_yuva
+add x9,x9,:lo12:kdl_arm_efi_yuva
+ldr $0,[x9,$1]"# çıktı("=r",&v) girdi("r",ofs) bozulan("~{x9}") bozulan("~{memory}") } }
+    ver v;
+}
+
+işlev av_efi_yuva_saglik(d: &değişken KabukDisk) {
+    değişken yuva:tam64=av_efi_yuva_alan(0);
+    eğer (yuva!=1 ve yuva!=2) veya vblk_salt_okunur() { ver; }
+    değişken no:tam32=av_tani_esp(d);
+    eğer no<0 { ver; }
+    değişken yol:metin="/EFI/KEMGU/YUVA-A.DAT";
+    eğer yuva==2 { yol="/EFI/KEMGU/YUVA-B.DAT"; }
+    değişken y:KabukYol=KabukYol{indeks:no,yol:yol};
+    eşleş kv_tum(d,y,512) { hata(e)=>{uart_satir(e);} tamam(b)=>{
+        eşleş cekirdek_yuvasi_oku(b) { hata(e)=>{uart_satir(e);} tamam(k)=>{
+            eğer k.surum!=av_efi_yuva_alan(8) veya k.durum!=1 veya k.kalan>1 { ver; }
+            değişken islem:FatYazIslem=FatYazIslem::Degistir(cekirdek_yuvasi_yaz(k.surum,k.boy,0,2));
+            eşleş av_fat_mutasyon(d,y,dizi_al(d.baglar,no),islem) { hata(e)=>{uart_satir(e);} tamam(v)=>{
+                uart_satir(metin_birlestir("ARM EFI ESP SAGLIKLI ",tam_metin(k.surum)));
+            } }
+        } }
+    } }
 }
 işlev av_tani_acilis(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken no: tam32=av_tani_esp(d);

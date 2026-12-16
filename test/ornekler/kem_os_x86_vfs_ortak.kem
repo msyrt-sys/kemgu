@@ -1629,6 +1629,25 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
     }
+    eğer tur==8 veya tur==9 {
+        güvensiz {
+            eğer ks_guncel_url==0 { ver -19; }
+            eğer tur==9 { ver ks_guncel_durum; }
+            eğer ks_guncel_durum==1 { ver -16; }
+            eğer n<8 veya n>255 { ver -22; }
+            eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
+            değişken i: tam32=0;
+            iken (i olarak tam64)<n {
+                değişken c: tam32=kis_buf_oku8(p,i);
+                eğer c<33 veya c>126 { ver -22; }
+                kxr_y8(ks_guncel_url+(i olarak tam64),c olarak dtam8);
+                i=i+1;
+            }
+            kxr_y8(ks_guncel_url+n,0);
+            ks_guncel_boy=n; ks_guncel_durum=1;
+            ver 0;
+        }
+    }
     eğer tur<0 veya tur>5 veya n<1 veya n>17312 { ver -22; }
     eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
@@ -1713,13 +1732,22 @@ işlev ksv_masa_donanim(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
 }
 
 işlev ksv_masa_guc(b: &KsvBaglam,eylem: tam64) -> tam64 {
-    eğer eylem==3 veya eylem==4 {
+    eğer eylem>=3 ve eylem<=5 {
         güvensiz {
             eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+            eğer eylem==5 ve kd_guc_dugmesi==AYAR_GUC_SOR { ver 0; }
             eğer kxs_pid==ks_masa_pid {
                 eğer değil ks_guc_onay { ver -13; }
                 ks_guc_onay=yanlış;
             } değilse eğer değil guc_dugme_al() { ver -13; }
+            // 1 ekranı karartır, 2 masaüstünün oturumunu kaydedip çıkmasını ister.
+            eğer eylem==5 {
+                eğer kd_guc_dugmesi==AYAR_GUC_KAPAT { ks_guc_kapat=doğru; }
+                değilse eğer guc_s3_var() { ks_guc_uyku=doğru; }
+                değilse { ver 1; }
+                ks_masa_kapat=doğru;
+                ver 2;
+            }
             eğer eylem==3 { ks_guc_kapat=doğru; ks_masa_kapat=doğru; }
         }
         ver 0;

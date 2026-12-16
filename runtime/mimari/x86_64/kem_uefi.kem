@@ -59,6 +59,25 @@ işlev uefi_guncel_surum() -> tam64 {
     ver kem_mmio_oku64(p+1608);
 }
 
+// YAB1 kaydı, UEFI'nin bu oturumda yüklediği ESP yuvasını tanımlar.
+işlev uefi_esp_yuva() -> tam32 {
+    eğer değil uefi_mi() { ver 0; }
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer p>4294965592 veya kem_mmio_oku64(p+1672)!=0x31424159 { ver 0; }
+    değişken yuva: tam64=kem_mmio_oku64(p+1680);
+    eğer yuva!=1 ve yuva!=2 { ver 0; }
+    ver yuva olarak tam32;
+}
+
+işlev uefi_esp_yuva_surum() -> tam64 {
+    eğer uefi_esp_yuva()==0 { ver 0; }
+    ver kem_mmio_oku64(kem_pvh_bilgi()+1688);
+}
+
+işlev uefi_esp_otomatik() -> mantıksal {
+    ver uefi_esp_yuva()!=0 ve kem_mmio_oku64(kem_pvh_bilgi()+1696)==3;
+}
+
 // v1 tabanı ve eski okuyucular korunur. 22/23 sıfırsa eski EFI veya ham ortamdır.
 kullan drivers::disk::bolum_kimlik::{ AcilisBolumu, acilis_dugumu, DiskBolumu, GptTabloKonumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, bolum_eslesir, GptYeniBolum, GptYazim, GPT_YENI_TABLO_SEKTOR, gpt_olustur, gpt_yedek_konum, gpt_girdiler_esit, gpt_bolum_sonu, gpt_buyuk_baslik, gpt_buyuk_tablo };
 işlev uefi_acilis_bolumu() -> sonuç<seçimlik<AcilisBolumu>,metin> {
