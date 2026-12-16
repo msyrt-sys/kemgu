@@ -1,4 +1,5 @@
 """Yalnız canlılık hatasını, kanıtlanan CPU çekişmesinden sonra yeniden ölçer."""
+import os
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ def yeniden_olc(dene, yeniden, tekrar_mi, *, hiz, olc=cpu_mesgul, sessiz=sessizi
     try:
         return dene()
     except AssertionError as hata:
-        if not tekrar_mi(hata):
+        if os.environ.get('KEMGU_YUK_TARAMASI') == '1' or not tekrar_mi(hata):
             raise
         # TCG için bir tam saniye, KVM için daha kısa bir CPU örneği al.
         aralik, pencere = (1.0, 25.0) if hiz == "tcg" else (0.25, 10.0)

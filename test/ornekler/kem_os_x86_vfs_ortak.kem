@@ -746,9 +746,14 @@ işlev ksv_bekle(pid: tam64,out: tam64) -> tam64 {
         ver 0;
     }
 }
-işlev ksv_surec_listesi(out: tam64,n: tam64) -> tam64 {
-    eğer n < 0 veya n > 8 { ver -22; }
-    eğer değil kxs_aralik(out,n*96,doğru) { ver -14; }
+işlev ksv_surec_listesi(out: tam64,kapasite: tam64) -> tam64 {
+    değişken n: tam64=kapasite&255;
+    eğer kapasite<0 veya kapasite>264 veya n>8 { ver -22; }
+    // Kapasitenin 8. biti, 96 baytlık kayda iki u64 ekleyen ayrıntılı kipi seçer.
+    değişken ayrinti: mantıksal=(kapasite&256)!=0;
+    değişken kayit_boyu: tam64=96;
+    eğer ayrinti { kayit_boyu=112; }
+    eğer değil kxs_aralik(out,n*kayit_boyu,doğru) { ver -14; }
     değişken adet: tam64 = 0;
     değişken y: tam64 = 0;
     iken y < KXS_YUVA_ADEDI { eğer ks_durum(y) != KXS_BOS { adet=adet+1; } y=y+1; }
@@ -761,12 +766,16 @@ işlev ksv_surec_listesi(out: tam64,n: tam64) -> tam64 {
             eğer ks_durum(y) != KXS_BOS {
                 değişken ad: metin = dizi_al(p.adlar,y olarak tam32);
                 eğer metin_uzunluk(ad) >= 72 { ver -36; }
-                memset(out olarak *tam8,0,96);
+                memset(out olarak *tam8,0,kayit_boyu);
                 kxm_y64(out,ks_pid(y)); kxm_y64(out+8,ks_durum(y));
                 kxm_y64(out+16,kxm_o64(kxs_baglam(y)+KXS_DILIM_OFS));
                 değişken i: tam32 = 0;
                 iken i < metin_uzunluk(ad) { kxr_y8(out+24+(i olarak tam64),metin_bayt(ad,i) olarak dtam8); i=i+1; }
-                out=out+96;
+                eğer ayrinti {
+                    kxm_y64(out+96,kxs_bellek_bayti(y)/4096);
+                    kxm_y64(out+104,ks_mikrosaniye(kxm_o64(kxs_baglam(y)+KXS_CPU_OFS)));
+                }
+                out=out+kayit_boyu;
             }
             y=y+1;
         }
@@ -1476,6 +1485,8 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
             değişken acilis: tam64=0;
             eğer kd_onceki_panik { acilis=1; }
             eğer kd_esp_otomatik_kara!=0 { acilis=acilis|2; }
+            eğer kd_acilis_fsck==1 { acilis=acilis|4; }
+            eğer kd_acilis_fsck==2 { acilis=acilis|8; }
             kxm_y64(p+72,acilis);
         }
     }
@@ -1562,12 +1573,19 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
     }
-    eğer tur<0 veya tur>4 veya n<1 veya n>17312 { ver -22; }
-    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) { ver -22; }
+    eğer tur<0 veya tur>5 veya n<1 veya n>17312 { ver -22; }
+    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
     değişken i: tam32=0;
     iken (i olarak tam64)<n { yaz_u8(x,i,kis_buf_oku8(p,i) olarak tam64); i=i+1; }
+    eğer tur==5 {
+        değişken s: metin=utf8_kodla(utf8_bayt_coz(x,0,n olarak tam32));
+        eşleş kd_efi_ayar_degistir(&değişken b.disk,s) {
+            hata(e)=>{eğer bm_esit(e,"gecersiz acilis ayari") { ver -22; } ver ksv_hata(e);}
+            tamam(v)=>{b.degisti=doğru; ver 0;}
+        }
+    }
     değişken a: SistemAyarlari=ayar_varsayilan();
     değişken yol: metin="/ayarlar/erisim";
     eğer tur==1 {

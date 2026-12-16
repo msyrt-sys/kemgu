@@ -1,4 +1,5 @@
 // Kabuk ve C1 süreçlerinin ortak bağlama, yol, FAT32 ve blok sınırı.
+kullan drivers::fs::zip::{ zip_ac };
 
 // ext2 I/O katmanı bölüm sınırını sektör okumalarından önce uygular.
 yapı KvExt2Aygit {
@@ -2371,33 +2372,6 @@ işlev kd_arsiv_olustur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksa
         } }
     } }
 }
-// DEFLATE'in girdi ve çıktı bağlamları çağrı süresince yaşayan bayt dizileridir.
-işlev kd_zip_bayt(alan: tam64,i: tam32) -> tam32 {
-    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; ver oku_u8(*p,i); }
-}
-işlev kd_zip_bayt_yaz(alan: tam64,i: tam32,v: tam32) -> tam32 {
-    güvensiz { değişken p: *Dizi<dtam8> = alan olarak *Dizi<dtam8>; dizi_yaz(*p,i,v olarak dtam8); }
-    ver 0;
-}
-işlev kd_zip_ac(b: Dizi<dtam8>,g: ZipGirdi) -> sonuç<Dizi<dtam8>,metin> {
-    değişken sonuc: Dizi<dtam8> = dizi_olustur(g.boy);
-    değişken i: tam32=0;
-    eğer g.yontem==0 {
-        eğer crc32(b,g.bas,g.boy)!=g.crc { ver hata("ZIP CRC32"); }
-        iken i<g.boy { dizi_ekle(sonuc,dizi_al(b,g.bas+i)); i=i+1; }
-        ver tamam(sonuc);
-    }
-    iken i<g.boy { dizi_ekle(sonuc,0 olarak dtam8); i=i+1; }
-    güvensiz {
-        değişken src: tam64=((&b) olarak *Dizi<dtam8>) olarak tam64;
-        değişken dst: tam64=((&sonuc) olarak *Dizi<dtam8>) olarak tam64;
-        eşleş deflate_coz(src,kd_zip_bayt,g.bas,g.bas+g.sikismis,dst,kd_zip_bayt_yaz,g.boy) { hata(e)=>{ver hata(e);} tamam(c)=>{
-            eğer c.adet!=g.boy { ver hata("ZIP cikti boyu"); }
-            eğer c.crc!=g.crc { ver hata("ZIP CRC32"); }
-            ver tamam(sonuc);
-        } }
-    }
-}
 işlev kd_zip_cikar(d: &değişken KabukDisk,b: Dizi<dtam8>,xs: Dizi<ZipGirdi>) -> sonuç<mantıksal,metin> {
     eşleş kd_yol(d,d.cwd) { hata(e)=>{ver hata(e);} tamam(kok)=>{
         eşleş kd_yazma_izni(d,kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -2406,7 +2380,7 @@ işlev kd_zip_cikar(d: &değişken KabukDisk,b: Dizi<dtam8>,xs: Dizi<ZipGirdi>) 
         // İlk yazmadan önce bütün adlar, uzunluklar ve CRC değerleri doğrulanır.
         için g: xs {
             eşleş tar_yol(g.ad,g.dizin) { hata(e)=>{ver hata(e);} tamam(y)=>{dizi_ekle(yollar,y);} }
-            eşleş kd_zip_ac(b,g) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(cikti,v);} }
+            eşleş zip_ac(b,g) { hata(e)=>{ver hata(e);} tamam(v)=>{dizi_ekle(cikti,v);} }
         }
         değişken acilanlar: Dizi<metin> = [];
         değişken i: tam32=0;
@@ -2471,4 +2445,105 @@ işlev kd_zip_komut(d: &değişken KabukDisk,arg: metin,cikar: mantıksal) -> so
 işlev ag_ip_metin(ip: tam64) -> metin {
     değişken m: metin = tam_metin((ip>>24)&255); değişken kay: tam32 = 16;
     iken kay>=0 { m=metin_birlestir(metin_birlestir(m,"."),tam_metin((ip>>kay)&255)); kay=kay-8; } ver m;
+}
+
+kullan drivers::ortak::bayt::{ oku_le16, oku_le32, yaz_le32 } olarak kf_bayt;
+
+işlev kd_fsck_fat(d: &değişken KabukDisk,k: KabukBag) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Fat32Bpb=k.bpb;
+    eğer b.fat_sayisi!=2 veya b.fat_sektor<=0 veya b.fat_sektor>8192 { ver hata("FAT32 kontrol geometrisi"); }
+    değişken r: Dizi<dtam8> = dizi_olustur((b.fat_sektor*512) olarak tam32);
+    değişken bas: tam64=k.bolum.bas+(b.ayrilmis olarak tam64);
+    değişken i: tam64=0;
+    iken i<b.fat_sektor {
+        değişken n: tam32=128;
+        eğer b.fat_sektor-i<128 { n=(b.fat_sektor-i) olarak tam32; }
+        eşleş kd_oku(d,k.indeks,bas+i,n) { hata(e)=>{ver hata(e);} tamam(a)=>{
+            eşleş kd_oku(d,k.indeks,bas+b.fat_sektor+i,n) { hata(e)=>{ver hata(e);} tamam(c)=>{
+                değişken j: tam32=0;
+                iken j<n*512 {
+                    değişken v: dtam8=dizi_al(a,j);
+                    eğer v!=dizi_al(c,j) { ver hata("FAT kopyalari farkli"); }
+                    dizi_ekle(r,v); j=j+1;
+                }
+            } }
+        } }
+        i=i+(n olarak tam64);
+    }
+    ver tamam(r);
+}
+işlev kd_fsck_dizin(d: &değişken KabukDisk,k: KabukBag,fs: FatKontrol,ilk: tam64) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    eşleş fat_kontrol_zincir(fs,ilk,doğru,0) { hata(e)=>{ver hata(e);} tamam(kumeler)=>{
+        değişken toplam: tam32=dizi_boyut(kumeler)*k.bpb.kume_sektor;
+        eğer toplam>128 { ver hata("FAT32 kontrol dizin boyu"); }
+        değişken buf: Dizi<dtam8> = dizi_olustur(toplam*512);
+        için c: kumeler {
+            değişken bas: tam64=k.bolum.bas+kume_sektoru(k.bpb,c);
+            eşleş kd_oku(d,k.indeks,bas,k.bpb.kume_sektor) { hata(e)=>{ver hata(e);} tamam(blok)=>{
+                için v: blok { dizi_ekle(buf,v); }
+            } }
+        }
+        ver dizin_coz(buf);
+    } }
+}
+işlev kd_fsck_dolas(d: &değişken KabukDisk,k: KabukBag,fs: FatKontrol) -> sonuç<FatKontrolRaporu,metin> {
+    değişken ds: Dizi<tam64> = [];
+    dizi_ekle(ds,k.bpb.kok_kume);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(ds) {
+        eşleş kd_fsck_dizin(d,k,fs,dizi_al(ds,i)) { hata(e)=>{ver hata(e);} tamam(girdiler)=>{
+            için g: girdiler {
+                eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") {
+                    eğer g.dizin_mi {
+                        eğer (dizi_boyut(ds) olarak tam64)>=k.bpb.kume_sayisi { ver hata("FAT32 kontrol dizin dongusu"); }
+                        dizi_ekle(ds,g.ilk_kume);
+                    } değilse {
+                        eşleş fat_kontrol_zincir(fs,g.ilk_kume,yanlış,g.boyut) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    }
+                }
+            }
+        } }
+        i=i+1;
+    }
+    ver tamam(fat_kontrol_rapor(fs));
+}
+işlev kd_fsck_plan(d: &değişken KabukDisk,k: KabukBag,tablo: Dizi<dtam8>,r: FatKontrolRaporu) -> sonuç<Dizi<FatDegisiklik>,metin> {
+    eşleş kd_oku(d,k.indeks,k.bolum.bas,1) { hata(e)=>{ver hata(e);} tamam(bp)=>{
+        eğer (kf_bayt::oku_le16(bp,40)&128)!=0 { ver hata("FAT yansilama kapali"); }
+        değişken p: Dizi<FatDegisiklik> = [];
+        değişken sektor: tam64=-1;
+        değişken b: Dizi<dtam8> = [];
+        değişken ilk: tam64=k.bpb.ayrilmis olarak tam64;
+        için c: r.sahipsiz {
+            değişken lba: tam64=c/128;
+            eğer lba!=sektor {
+                sektor=lba; b=dizi_olustur(512);
+                değişken i: tam32=0;
+                iken i<512 { dizi_ekle(b,dizi_al(tablo,(lba*512) olarak tam32+i)); i=i+1; }
+                dizi_ekle(p,FatDegisiklik {lba:ilk+lba,asama:1,veri:b,yeni_veri:yanlış});
+                dizi_ekle(p,FatDegisiklik {lba:ilk+k.bpb.fat_sektor+lba,asama:1,veri:b,yeni_veri:yanlış});
+            }
+            değişken o: tam32=((c%128)*4) olarak tam32;
+            kf_bayt::yaz_le32(b,o,kf_bayt::oku_le32(b,o)&4026531840);
+        }
+        değişken sonraki: tam64=r.sonraki;
+        eğer dizi_boyut(r.sahipsiz)>0 {
+            değişken ilk_kume: tam64=dizi_al(r.sahipsiz,0);
+            eğer ilk_kume<sonraki { sonraki=ilk_kume; }
+        }
+        değişken info: tam32=k.bpb.fsinfo;
+        eğer info<1 veya info>=k.bpb.ayrilmis { ver hata("FSInfo araligi"); }
+        değişken yedek: tam32=kf_bayt::oku_le16(bp,50);
+        değişken ls: Dizi<tam32> = [info];
+        eğer yedek>0 ve info+yedek<k.bpb.ayrilmis { dizi_ekle(ls,info+yedek); }
+        için lba: ls {
+            eşleş kd_oku(d,k.indeks,k.bolum.bas+(lba olarak tam64),1) { hata(e)=>{ver hata(e);} tamam(bilgi)=>{
+                eğer değil fat32_fsinfo_imzali(bilgi) { ver hata("FSInfo imza"); }
+                kf_bayt::yaz_le32(bilgi,488,r.bos+(dizi_boyut(r.sahipsiz) olarak tam64));
+                kf_bayt::yaz_le32(bilgi,492,sonraki);
+                dizi_ekle(p,FatDegisiklik {lba:lba olarak tam64,asama:3,veri:bilgi,yeni_veri:yanlış});
+            } }
+        }
+        ver tamam(p);
+    } }
 }

@@ -1,0 +1,32 @@
+// Yalnız derleme dizinindeki QEMU deney çekirdeğine eklenir.
+küresel değişken d49_kes_nokta: tam64 = 0;
+küresel değişken d49_kes_sayac: tam64 = 0;
+
+işlev d49_kes_adim(tur: metin,adres: tam64) {
+    güvensiz {
+        eğer d49_kes_nokta==0 { ver; }
+        d49_kes_sayac=d49_kes_sayac+1;
+        bm_yaz(kd_tamsayi(kd_tamsayi(metin_birlestir("D49 ADIM ",tur),d49_kes_sayac),adres));
+        eğer d49_kes_sayac+1==d49_kes_nokta {
+            bm_yaz(kd_tamsayi("D49 KES",d49_kes_sayac));
+            // Konak QMP quit gönderinceye kadar sonraki sektör yayımlanamaz.
+            iken doğru { }
+        }
+    }
+}
+
+işlev d49_kes_hazirla(n: tam64) {
+    güvensiz { d49_kes_sayac=0; d49_kes_nokta=n+1; }
+}
+
+işlev d49_esp_deney(d: &değişken KabukDisk,n: tam64) -> sonuç<mantıksal,metin> {
+    değişken b: Dizi<dtam8> = dizi_olustur(16384);
+    değişken i: tam32=0;
+    iken i<16384 {
+        dizi_ekle(b,((i*31+i/251+17)&255) olarak dtam8);
+        i=i+1;
+    }
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/PANIK.TXT"};
+    d49_kes_hazirla(n);
+    ver kd_esp_yaz(d,y,b,doğru);
+}

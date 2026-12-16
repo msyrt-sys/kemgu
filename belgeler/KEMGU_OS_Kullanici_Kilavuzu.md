@@ -1875,6 +1875,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
+| Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | `dalga49-giris` |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |
@@ -1882,11 +1883,15 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
+| Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
+| Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
+| Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | `dalga49-arama` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
 | Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
@@ -2216,12 +2221,35 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
 
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
+F6 ile boşta ekran süresini ayarlayabilirsiniz.
+
+Kurulu x86 sisteminde yönetici hesabıyla Ayarlar'da F12'ye basın.
+Açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT` satırlarını görür ve tek
+satırlık değişikliği Enter ile kaydedersiniz. Örneğin `ntp=kapali`
+otomatik saat eşitlemesini kapatır. `ag_log=kapali` ağ günlüğünü
+kapatır. Bir günlük alıcısını `ag_log=IPv4:port` biçiminde, düzeyi
+`ag_log_duzey=bilgi`, `uyari` veya `hata` olarak girin.
+`surucu_kapali=hda` sürücüyü sonraki açılış için kapatır,
+`surucu_acik=hda` aynı kaydı kaldırır. Bu ayarlar sonraki
+açılışta uygulanır. Geçersiz girişte pencere hata gösterir.
 
 #### Pencere gölgesi ve açılış animasyonu
 
 x86_64 masaüstünde Ayarlar'a girip F4'e basın. Pencere gölgesi açılır
 ve yeni açılan pencerenin üst kenarı kısa süre vurgulanır. F4 aynı
 ayarları kapatır. Kurulu imaj seçiminizi saklar.
+
+#### Yerel oturum ve ekran kilidi
+
+Kullanıcı hesabı bulunan kurulu x86 sisteminde açılıştaki Yerel
+Oturum ekranına hesap adını yazıp Enter'a basın. Parolayı girip
+yeniden Enter'a basın. Parola ekrana veya seri günlüğe yazılmaz.
+Yanlış paroladan sonra çekirdek yarım saniye bekler. Hesap dosyasında
+parolanın tuzlu özeti saklanır. Metin kabuğunda `giris <ad>` ve
+`cikis` komutları da kullanılabilir.
+
+Masaüstünde Super+L ekranı kilitler. Ctrl+Alt+L de aynı işlemi yapar.
+Yeniden girişte parolanızı yazarak açık pencerelere dönün.
 
 #### Masaüstünde oturum ve çöp kutusu
 
@@ -2234,7 +2262,9 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
 3. Başka bir geçici dosyayı çöpe taşıyın. F7, ardından F9 ve E ile
    çöpü boşaltın. Onay sırasında Esc işlemi iptal eder.
 
-Çöp kutusu `/ev/.cop` altında saklanır.
+Çöp kutusu `/ev/.cop` altında saklanır. F7 ile açıldığında RTC'ye göre
+30 günden eski öğeler temizlenir. Geçerli zaman damgası olmayan
+öğeler geri yüklenebilir durumda kalır.
 
 #### Masaüstünde uygulama alıştırmaları
 
@@ -2244,10 +2274,22 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
 - Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
   ile yakınlaştırın ve sağ okla sonraki resmi açın.
 - Görev yöneticisinde bir deneme sürecini seçin. Delete ve Esc ile
-  isteği iptal edin. Delete ve Enter ile sonlandırın. Son 60 saniyenin
-  CPU ve bellek değerleri grafikte kalır.
-- Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
-  içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
+  isteği iptal edin. Delete ve Enter ile sonlandırın. Her satır süreç
+  adını, PID'sini, ayrılmış 4 KiB çerçeve sayısını ve son ölçüm
+  aralığındaki CPU payını gösterir. Çekirdek ve masaüstü çerçeve
+  sayıları üst satırdadır. Son 60 saniyenin CPU ve bellek değerleri
+  grafikte kalır. Görev Yöneticisi'nde F2, bellek grafiğini 10 dakika
+  ile 60 saniye arasında değiştirir. Uzun görünümde her sütun
+  pencere açıkken alınan 10 saniyelik bir bellek örneğidir.
+- Dosyalar'da Ctrl+F ile açık dizinde `RAPOR` adını aratın ve Enter
+  ile sonucu açın. F2 ile içerik aramasına geçin. Ad ve içerik
+  eşleşmeleri Türkçe büyük ve küçük harf kurallarını kullanır.
+- Arşiv yöneticisi ZIP ve sıkıştırılmamış USTAR üyelerini listeler.
+  Seçili dosya arşivin yanında kendi adıyla çıkarılır. Hedefte aynı
+  adlı bir dosya varsa çıkarma durur. Dosyalar'da bir dosyayı seçip F11'e
+  basınca yanında bir ZIP oluşur ve arşiv yöneticisinde açılır.
+  Deflate çıktısı daha küçükse sıkıştırılır, aksi durumda Store
+  biçimi kullanılır. Tek dosya için sınır 64 KiB'dir.
 
 #### Ekran görüntüsü
 

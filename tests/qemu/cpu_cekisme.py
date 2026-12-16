@@ -87,7 +87,7 @@ def canlilik_karar(dene, mesgul, bekle, *, esik=ESIK, yaz=print, yeniden_mi=zama
         dene()
         return
     except AssertionError as h:
-        if not yeniden_mi(h):
+        if os.environ.get('KEMGU_YUK_TARAMASI') == '1' or not yeniden_mi(h):
             raise
         tur = 'zaman aşımı' if zaman_asimi_mi(h) else 'ölçüm bandı dışı'
         m = mesgul()

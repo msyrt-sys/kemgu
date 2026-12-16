@@ -1,5 +1,5 @@
 kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::fs::gzip::{ deflate_yaz, deflate_yaz_sinir };
+kullan drivers::fs::gzip::{ deflate_coz, deflate_yaz, deflate_yaz_sinir };
 kullan drivers::fs::ustar::{ TarYazGirdisi, tar_yol };
 kullan drivers::ortak::bayt::{ oku_le16, oku_le32, oku_u8, bayt_sifir, yaz_ascii, yaz_le16, yaz_le32 };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
@@ -173,4 +173,27 @@ genel işlev zip_yaz(xs: Dizi<TarYazGirdisi>,sikistir: mantıksal,sinir: tam32) 
     değişken i: tam32=0;
     iken i<p+22 { dizi_ekle(sonuc,dizi_al(b,i)); i=i+1; }
     ver tamam(sonuc);
+}
+
+genel işlev zip_ac(b: Dizi<dtam8>,g: ZipGirdi) -> sonuç<Dizi<dtam8>,metin> {
+    eğer g.bas<0 veya g.bas>dizi_boyut(b) veya g.sikismis<0 veya g.sikismis>dizi_boyut(b)-g.bas veya
+        g.boy<0 veya g.boy>65536 veya (g.yontem!=0 ve g.yontem!=8) veya
+        (g.yontem==0 ve g.boy!=g.sikismis) { ver hata("ZIP veri siniri"); }
+    değişken sonuc: Dizi<dtam8> = dizi_olustur(g.boy);
+    değişken i: tam32=0;
+    eğer g.yontem==0 {
+        eğer crc32(b,g.bas,g.boy)!=g.crc { ver hata("ZIP CRC32"); }
+        iken i<g.boy { dizi_ekle(sonuc,dizi_al(b,g.bas+i)); i=i+1; }
+        ver tamam(sonuc);
+    }
+    iken i<g.boy { dizi_ekle(sonuc,0 olarak dtam8); i=i+1; }
+    güvensiz {
+        değişken src: tam64=((&b) olarak *Dizi<dtam8>) olarak tam64;
+        değişken dst: tam64=((&sonuc) olarak *Dizi<dtam8>) olarak tam64;
+        eşleş deflate_coz(src,zip_yaz_oku,g.bas,g.bas+g.sikismis,dst,zip_yaz_bayt,g.boy) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            eğer c.adet!=g.boy { ver hata("ZIP cikti boyu"); }
+            eğer c.crc!=g.crc { ver hata("ZIP CRC32"); }
+            ver tamam(sonuc);
+        } }
+    }
 }

@@ -68,8 +68,12 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
                             print(f'ARM host vCPU {no} çalışma={calisma/1e6:.1f} ms '
                                   f'koşulabilir bekleme={bekleme/1e6:.1f} ms geçiş={gecis}', flush=True)
             assert alan and k and len(cpu_aff(q, w, sim)) == len(q.call('query-cpus-fast')) == n
-            es = re.search(rb'^ARM KILIT SAYAC ([0-9a-f]+)\r?$', seri.read_bytes(), re.M)
-            assert es and int(es[1],16) == toplam == yazim == n * 2048
+            seri_verisi = seri.read_bytes()
+            es = re.search(rb'^ARM KILIT SAYAC ([0-9a-f]+)\r?$', seri_verisi, re.M)
+            if not es:
+                hata = re.search(rb'^ARM KILIT .* HATA\r?$', seri_verisi, re.M)
+                raise AssertionError(hata[0].decode('ascii', errors='replace') if hata else 'ARM KILIT sayacı yok')
+            assert int(es[1],16) == toplam == yazim == n * 2048
             beklemeler = list(struct.unpack(f'<{n}Q', bellek(q, w, k+256+toplam*8, n*8)))
             sat = re.findall(rb'^ARM KILIT CPU ([0-9a-f]+) IS ([0-9a-f]+) BEKLE ([0-9a-f]+)\r?$', seri.read_bytes(), re.M)
             assert [tuple(int(x,16) for x in u) for u in sat] == list(zip(range(n),biten,beklemeler))

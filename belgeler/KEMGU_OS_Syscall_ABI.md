@@ -39,7 +39,7 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 57 | uyu | 1 | Milisaniye (0–60.000) | 0 | x86_64 |
 | 58 | baslat | 2 | Program yolu, NUL işaretçiyle biten en çok 31 ek argüman veya 0 | Çocuk PID | x86_64 |
 | 59 | bekle | 2 | Çocuk PID, 16 baytlık sonuç | 0 | x86_64 |
-| 60 | surec_listesi | 2 | Tampon, kayıt kapasitesi (0–8) | Kayıt sayısı | x86_64 |
+| 60 | surec_listesi | 2 | Tampon, kayıt kapasitesi (0–8), ayrıntı için kapasiteye 256 eklenir | Kayıt sayısı | x86_64 |
 | 61 | ekran_bilgi | 1 | p | 0 | x86_64 |
 | 62 | ekran_yaz | 3 | sat,sut,p | 0 | x86_64 |
 | 63 | ekran_temizle | 1 | renk | 0 | x86_64 |
@@ -146,7 +146,7 @@ taşır. Çekirdek alanı bağlantı çağrısında okur. Mevcut IPv4 kodlaması
 - Arka plan stdout/stderr yazıları süreç başına tek bir 4096 baytlık satır tamponunu paylaşır. Satır sonu geldiğinde çıktı birlikte yazılır. Sınırı aşacak çağrı RANGE döndürür. Çıkışta son eksik satır da yazılır.
 - Kabuk PID 0 kullanır. En çok sekiz kayıt hazır, çalışıyor, bekliyor veya çıkış sonucu bekleniyor durumunda tutulur. Her LAPIC kesmesinde kullanıcı yazmaçları saklanır. Hazır süreçler döngüsel seçilir. Süreçlerin fd tabloları ve çalışma dizinleri ayrıdır.
 - `baslat` yolu argv[0] yapar. `bekle` kendi çocuğunun iki u64 alanını döndürür. Tür 0 için ikinci alan çıkış kodu, tür 1 için sonlandırma nedenidir. Ön plan süreci beklerken çocuk girdiyi devralır. Kayıt bekleme tamamlanınca yeniden kullanılabilir.
-- `surec_listesi` her süreç için 96 bayt verir. İlk üç u64 alanı PID, durum ve kullanıcı kipinde tamamlanan 10 ms dilim sayısıdır. Kalan 72 baytta NUL sonlu UTF-8 program adı bulunur. Durumlar hazır (1), çalışıyor (2), bitti (3), sonlandırıldı (4), uyuyor (5), çocuk bekliyor (6), girdi bekliyor (7). Kapasite yetmezse RANGE döner.
+- `surec_listesi` her süreç için 96 bayt verir. İlk üç u64 alanı PID, durum ve kullanıcı kipinde tamamlanan 10 ms dilim sayısıdır. Kalan 72 baytta NUL sonlu UTF-8 program adı bulunur. Durumlar hazır (1), çalışıyor (2), bitti (3), sonlandırıldı (4), uyuyor (5), çocuk bekliyor (6), girdi bekliyor (7). Kapasite yetmezse RANGE döner. Ayrıntılı kip 112 baytlık kayıt döndürür. Ofset 96 ve 104’te sırasıyla fiziksel 4 KiB çerçeve sayısı ve kullanıcı kipi CPU süresi (mikrosaniye), u64 olarak bulunur.
 
 
 ## Dosya ve girdi biçimleri

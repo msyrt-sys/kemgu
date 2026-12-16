@@ -2129,6 +2129,307 @@ def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
     print("DALGA47 DOSYALAR ESP kopyası ve konak içerik denetimi", flush=True)
 
 
+def arsiv_kos(w, nvme, sata, veri, elf, ornek):
+    from io import BytesIO
+    from tarfile import TarFile, TarInfo
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    cikti_zip = bytes(range(256)) * 13
+    cikti_tar = b'tar\x00verisi\xff' * 233
+    zip_akis = BytesIO()
+    with ZipFile(zip_akis, 'w', compression=ZIP_DEFLATED) as z:
+        z.writestr('ilk.bin', b'Ilk dosya')
+        z.writestr('ic/ikinci.bin', cikti_zip)
+    tar_akis = BytesIO()
+    with TarFile.open(fileobj=tar_akis, mode='w') as tar:
+        girdi = TarInfo('ust/tar-veri.bin')
+        girdi.size = len(cikti_tar)
+        tar.addfile(girdi, BytesIO(cikti_tar))
+    zip_baytlari = zip_akis.getvalue()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'arsiv': {'deneme.zip': zip_baytlari, 'deneme.tar': tar_akis.getvalue(),
+                                  'bozuk.zip': zip_baytlari[:-8]}})
+
+    def ac(c, ad):
+        y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+
+    sec = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **sec) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        y, _ = uygulama_hucre(c, 168, 116, 'ARSIV/', on=0x55ffff, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        ac(c, 'deneme.zip')
+        uygulama_hucre(c, 104, 124, 'ilk.bin', arka=0x285482)
+        uygulama_hucre(c, 104, 140, 'ic/ikinci.bin', arka=0x17283b)
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        _, ekran = uygulama_hucre(c, 104, 156, 'Dosya çıkarıldı', arka=0x223249, satirlar=22)
+        ornek.write_bytes(ekran.read_bytes())
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 156, 'Hedef zaten var', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        ac(c, 'deneme.tar')
+        uygulama_hucre(c, 104, 124, 'ust/tar-veri.bin', arka=0x285482)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 156, 'Dosya çıkarıldı', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        ac(c, 'bozuk.zip')
+        uygulama_hucre(c, 104, 124, 'Bozuk veya desteklenmeyen ZIP', arka=0x223249, satirlar=22)
+        tikla(c, 645, 91)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/ARSIV/ikinci.bin') == cikti_zip
+    assert fat.get('/ARSIV/tar-veri.bin') == cikti_tar
+    assert not any(ad.casefold() == 'ilk.bin' for ad in fat.get('/ARSIV'))
+    print('DALGA49 ARŞİV OK ZIP ve TAR üyesi, bozuk ZIP, üzerine yazma koruması', flush=True)
+
+
+def arama_d49_kos(w, nvme, sata, veri, elf, ornek):
+    dosyalar = {f'f{i:03}.txt': b'Bos satir\n' for i in range(384)}
+    dosyalar['z-esik.txt'] = b'Son-Kayit-42\n'
+    turkce = {'a-katli.txt': b'x' * 1023 + 'İSTANBUL\n'.encode(),
+              'b-noktasiz.txt': b'ISTANBUL\n'}
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'turkce': turkce, 'olcek': dosyalar})
+    sec = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **sec) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        y, _ = uygulama_hucre(c, 168, 116, 'TURKCE/', on=0x55ffff, satirlar=10)
+        tikla(c, 180, y + 8)
+        tus_vur(c, 'ret')
+        tus_vur(c, 'f', 'ctrl')
+        uygulama_hucre(c, 104, 84, 'Dosya arama', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, '/ev/TURKCE')
+        tus_vur(c, 'f2')
+        c.input('istanbul')
+        uygulama_hucre(c, 104, 140, '1 sonuç  istanbul')
+        uygulama_hucre(c, 104, 156, '/ev/TURKCE/a-katli.txt', arka=0x285482)
+        tus_vur(c, 'l', 'ctrl')
+        c.input('/ev/olcek')
+        tus_vur(c, 'f2')
+        bas = perf_counter()
+        c.input('Z-Esik')
+        _, ekran = uygulama_hucre(c, 104, 156, '/ev/olcek/z-esik.txt', arka=0x285482)
+        sure = perf_counter() - bas
+        ornek.write_bytes(ekran.read_bytes())
+        kapat(c, konum)
+        c.shutdown()
+    print(f'DALGA49 ARAMA OK {len(dosyalar)} dosya, Türkçe ve blok sınırı, süre={sure:.3f} sn')
+
+
+def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga12_imaj import SECTOR
+    from tani_esp import tani_esp
+
+    esp, *_ = bolumler(nvme.disk)
+    once = b'# QMP ayar kopru\nntp=acik\nag_log=kapali\n'
+    with esp.disk.open('r+b') as f:
+        f.seek(esp.start * SECTOR)
+        f.write(tani_esp(esp.read(), ayar=once))
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 1
+        konum = baslat(c)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 228, 'Açılış ayarları F12')
+
+        def yaz_ayar(ad, deger, sonuc):
+            tus_vur(c, 'f12')
+            uygulama_hucre(c, 88, 212, 'AYAR.TXT anahtar=değer')
+            from uefi_kabuk_kahin import keys
+            for harf in ad:
+                tus, shift = ('equal', True) if harf == '_' else keys(harf)
+                c.vurus(tus, 'shift' if shift else None)
+            c.vurus('0', 'shift')
+            c.input(deger)
+            uygulama_hucre(c, 88, 228, sonuc)
+
+        yaz_ayar('ntp', 'gecersiz', 'Geçersiz açılış ayarı')
+        assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
+        yaz_ayar('ntp', 'kapali', 'Açılış ayarı kaydedildi')
+        yaz_ayar('surucu_kapali', 'hda', 'Açılış ayarı kaydedildi')
+        screendump(q.f, ornek, q.response)
+        tikla(c, 630, 83)
+        kapat(c, konum)
+        c.shutdown()
+    beklenen = b'# QMP ayar kopru\nag_log=kapali\nntp=kapali\nsurucu_kapali=hda\n'
+    assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == beklenen
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 0
+        c.shutdown()
+    print('Ayarlar EFI OK: geçersiz giriş diske yazılmadı, NTP yeniden açılışta kapalı, diğer satırlar korundu', flush=True)
+
+
+def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
+    from hashlib import sha256
+
+    parola = 'gizli491'
+    tuz = '0123456789abcdef0123456789abcdef'
+    ozet = sha256((tuz + parola).encode()).hexdigest()
+    hesaplar = f'yonetici:0:0:/ev:{tuz}:{ozet}\n'.encode()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        'sistem': {'kullanicilar': hesaplar},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        ilk = c.output()
+        assert b'GIRIS HAZIR\n' in ilk
+        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+        screendump(q.f, ornek, q.response)
+        for aday in ('hatali491', parola):
+            n = len(c.output())
+            c.input('yonetici')
+            bekle('yerel parola istemi', c.output,
+                  lambda s: b'PAROLA\nOKU HAZIR\n' in s[n:], surec=p)
+            uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=0xffffff, arka=0x17283b)
+            from uefi_kabuk_kahin import keys
+            for harf in aday:
+                tus, shift = keys(harf)
+                c.vurus(tus, 'shift' if shift else None)
+            t0 = perf_counter()
+            c.vurus('ret')
+            hedef = b'GIRIS yonetici\n' if aday == parola else b'giris basarisiz'
+            bekle('yerel giriş sonucu', c.output, lambda s: hedef in s[n:], surec=p)
+            if aday != parola:
+                assert perf_counter() - t0 >= 0.45
+                uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+            assert aday.encode() not in c.output()
+        konum = baslat(c)
+        tus_vur(c, 'l', 'meta_l')
+        uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
+        c.input(parola)
+        uygulama_hucre(c, 72, 92, '> ')
+        kapat(c, konum)
+        c.shutdown()
+    assert Fat(veri.read()).get('/SISTEM/kullanicilar') == hesaplar
+    assert parola.encode() not in veri.read()
+    print('Yerel oturum OK: parola gizli, yanlış deneme gecikti, tuzlu özet değişmedi', flush=True)
+
+
+def cop_yas_kos(w, nvme, sata, veri, elf, ornek):
+    from calendar import timegm
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    simdi = timegm(RTC.utctimetuple())
+    tarihler = {'eski': simdi - 31 * 86400, 'yeni': simdi - 29 * 86400,
+                'gelecek': simdi + 86400, 'bozuk': 'gecersiz', 'tarihsiz': None}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        komut(c, 'mkdir /ev/.cop')
+        for ad, tarih in tarihler.items():
+            yuva = f'/ev/.cop/{ad}'
+            komut(c, f'mkdir {yuva}')
+            komut(c, f'yaz {yuva}/yer /ev/{ad}.txt')
+            komut(c, f'yaz {yuva}/veri icerik-{ad}')
+            if tarih is not None:
+                komut(c, f'yaz {yuva}/atildi {tarih}')
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        tus_vur(c, 'f7')
+        uygulama_hucre(c, 168, 100, 'Çöp kutusu', arka=0x223249)
+        uygulama_hucre(c, 168, 116, 'tarihsiz.txt', satirlar=10)
+        screendump(q.f, ornek, q.response)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert set(p.casefold() for p in fat.get('/.cop')) >= {'yeni', 'gelecek', 'bozuk', 'tarihsiz'}
+    assert 'eski' not in {p.casefold() for p in fat.get('/.cop')}
+    for ad in ('yeni', 'gelecek', 'bozuk', 'tarihsiz'):
+        assert fat.get(f'/.cop/{ad}/veri') == f'icerik-{ad}'.encode()
+    print('Çöp RTC OK: 31 günlük öğe silindi; yeni, gelecekteki, bozuk ve tarihsiz kayıtlar saklandı', flush=True)
+
+
+def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
+    from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+
+    veri0 = b"\xa7ab\x00z" * 6700
+    veri1 = b"\xff"
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'arsiv': {'kaynak.bin': veri0, 'kisa.bin': veri1,
+                                  'buyuk.bin': bytes(65537)}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+
+        def sec(ad, *, on=0xe6eef5):
+            y, _ = uygulama_hucre(c, 168, 116, ad, on=on, satirlar=10)
+            tikla(c, 180, y + 8)
+
+        sec('ARSIV/', on=0x55ffff)
+        tus_vur(c, 'ret')
+        sec('kaynak.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kaynak.bin', arka=0x285482)
+        screendump(q.f, ornek, q.response)
+        tikla(c, 645, 91)
+        sec('kaynak.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 100, 'Hedef zaten var', arka=0x223249, satirlar=20)
+        sec('kisa.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kisa.bin', arka=0x285482)
+        tikla(c, 645, 91)
+        sec('buyuk.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 88, 100, 'Dosya okunamadı', arka=0x223249, satirlar=20)
+        sec('kaynak.bin.zip')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kaynak.bin', arka=0x285482)
+        screendump(q.f, ornek, q.response)
+        tikla(c, 645, 91)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/ARSIV/kaynak.bin') == veri0
+    assert 'buyuk.bin.zip' not in fat.get('/ARSIV')
+    with ZipFile(BytesIO(fat.get('/ARSIV/kaynak.bin.zip'))) as z:
+        assert z.namelist() == ['kaynak.bin'] and z.testzip() is None
+        bilgi = z.getinfo('kaynak.bin')
+        assert bilgi.compress_type == ZIP_DEFLATED and bilgi.compress_size < len(veri0)
+        assert z.read('kaynak.bin') == veri0
+    with ZipFile(BytesIO(fat.get('/ARSIV/kisa.bin.zip'))) as z:
+        assert z.namelist() == ['kisa.bin'] and z.testzip() is None
+        assert z.getinfo('kisa.bin').compress_type == ZIP_STORED
+        assert z.read('kisa.bin') == veri1
+    print('ZIP yazma OK: Deflate ve Store baytları, CRC, boyut sınırı, üzerine yazma koruması', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2144,6 +2445,12 @@ def main():
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
+        'ayar-efi-d49': ayar_efi_kos,
+        'yerel-giris-d49': yerel_giris_kos,
+        'cop-yas-d49': cop_yas_kos,
+        'zip-yaz-d49': zip_yaz_kos,
+        'arsiv-d49': arsiv_kos,
+        'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,

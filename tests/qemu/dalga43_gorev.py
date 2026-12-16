@@ -9,6 +9,7 @@ from dalga12_kahin import boot, screendump
 from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
 from dalga43_masaustu import piksel_alani, tikla
 from dalga43_surec import CEKIRDEK, cekirdek_derle
+from psf_kahin import font_yukle, glif_ciz
 from surec_elf import derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
@@ -34,6 +35,14 @@ def kos(w, derleyici, kaynak, ornek):
         uygulama_hucre(c, 88, 276, 'Süreç seçin, Delete ile sonlandırın')
         uygulama_hucre(c, 88, 292, 'CPU %  60 sn')
         uygulama_hucre(c, 360, 292, 'Bellek %  60 sn')
+        tus_vur(c, 'f2')
+        uygulama_hucre(c, 360, 292, 'Bellek %  10 dk')
+        tus_vur(c, 'f2')
+        uygulama_hucre(c, 360, 292, 'Bellek %  60 sn')
+        uygulama_hucre(c, 464, 132, 'Blok')
+        uygulama_hucre(c, 536, 132, 'CPU %')
+        uygulama_hucre(c, 248, 116, 'Cekirdek blok')
+        uygulama_hucre(c, 464, 116, 'Masaustu')
 
         def grafik(gen, x, yuzde, sinama):
             boy = 112
@@ -96,6 +105,20 @@ def kos(w, derleyici, kaynak, ornek):
         uygulama_hucre(c, 240, 164, 'yuk.elf')
         dolu = c.bos_cerceve()
         assert dolu < baslangic, (dolu, baslangic)
+        uygulama_hucre(c, 464, 164, str(baslangic - dolu))
+        font = font_yukle()
+        cpu_beklenen = set()
+        for pay in range(1, 101):
+            pikseller = [0x17283b] * (24 * 16)
+            for i, harf in enumerate(str(pay)):
+                glif_ciz(pikseller, 24, 16, font, i * 8, 0, ord(harf), 0xe6eef5, 0x17283b)
+            cpu_beklenen.add(b''.join(p.to_bytes(3, 'big') for p in pikseller))
+
+        def cpu_satiri():
+            gen, _, veri = screendump(q.f, w / 'gorev-cpu.ppm', q.response)
+            return b''.join(veri[3 * (y * gen + 536):3 * (y * gen + 560)] for y in range(164, 180))
+
+        bekle('Yük sürecinde CPU payı', cpu_satiri, lambda b: b in cpu_beklenen, surec=p)
         yuzde = (toplam-dolu)*100//toplam
         grafik(1, 631, yuzde, 'Yük sonrası bellek örneği')
         piksel_alani(c, 355, 352, 1, 1, lambda x, y: bytes.fromhex('62d3f2'),
@@ -103,8 +126,7 @@ def kos(w, derleyici, kaynak, ornek):
         bas = c.tik()
         bekle('Altmış gerçek konuk saniyesi', c.tik, lambda tik: tik >= bas + 6100,
               sure=90, aralik=.4, surec=p)
-        yol = gecmis(yuzde)
-        ornek.write_bytes(yol.read_bytes())
+        gecmis(yuzde)
 
         tikla(c, 120, 154)
         tus_vur(c, 'delete')
@@ -124,11 +146,14 @@ def kos(w, derleyici, kaynak, ornek):
         iade = bekle('Süreç belleği döndü', c.bos_cerceve, lambda n: n >= baslangic, surec=p)
         grafik(1, 631, (toplam-iade)*100//toplam, 'Sonlandırma sonrası bellek örneği')
         gecmis(yuzde, sonlandirildi=True)
+        tus_vur(c, 'f2')
+        uygulama_hucre(c, 360, 292, 'Bellek %  10 dk')
+        screendump(q.f, ornek, q.response)
         c.vurus('esc')
         bekle('Masaüstü kapandı', c.output, lambda s: b'cikis=0]\n' in s, surec=p)
         c.expected = c.output()
         c.shutdown()
-    print(f'DALGA43 GÖREV OK CPU, 60 sn bellek geçmişi, onay, iptal ve çerçeveler {baslangic} → {dolu} → {iade}')
+    print(f'DALGA43 GÖREV OK süreç CPU payı, bloklar, CPU ve bellek geçmişi, onay, iptal ve çerçeveler {baslangic} → {dolu} → {iade}')
 
 
 if __name__ == '__main__':

@@ -4,7 +4,8 @@ kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
 kullan drivers::fs::ext3_gunluk::{ ext3_nitelik_yayinla };
 kullan drivers::fs::ext2_degisim::{ Ext2Degisim, ext2_degisim, ext2_yama, ext2_yama_inode,
-    ext2_ayir, ext2_birak, ext2_dizin_say, ext2_yayinla, ext2_kopya, ext2_kopyala };
+    ext2_ayir, ext2_birak, ext2_dizin_say, ext2_yayinla, ext2_kopya, ext2_kopyala,
+    ext2_yama_asama, ext2_dosya_yayinla, EXT2_YAMA_VERI, EXT2_YAMA_DIZIN };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
 
 yapı Ext2DizinYer {
@@ -129,6 +130,7 @@ işlev ext2_ekle(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> so
                 değişken i: tam32 = 0;
                 iken i<boy { yaz_u8(b,i,0); i=i+1; }
                 ext2_girdi_yaz(t.s,b,0,boy,no,ad,tur);
+                ext2_yama_asama(t,blok,EXT2_YAMA_VERI);
                 yaz_le32(ebeveyn.veri,sira*4,blok);
                 ebeveyn.boyut=ebeveyn.boyut+(boy olarak tam64);
                 ebeveyn.sektor_sayisi=ebeveyn.sektor_sayisi+((boy/512) olarak tam64);
@@ -140,6 +142,7 @@ işlev ext2_ekle(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> so
         değişken n: tam32 = oku_le16(b,y.ofs+4)-y.ayir;
         eğer y.ayir>0 { yaz_le16(b,y.ofs+4,y.ayir olarak tam64); }
         ext2_girdi_yaz(t.s,b,y.ofs+y.ayir,n,no,ad,tur);
+        ext2_yama_asama(t,y.blok,EXT2_YAMA_DIZIN);
         ver tamam(doğru);
     } }
 }
@@ -187,6 +190,7 @@ işlev ext2_yeni_tablo(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
             değişken j: tam32 = 0;
             iken j<t.s.blok_boyu { yaz_u8(b,j,0); j=j+1; }
             yaz_le32(ebeveyn,ofs,blok);
+            ext2_yama_asama(t,blok,EXT2_YAMA_VERI);
             i.sektor_sayisi=i.sektor_sayisi+((t.s.blok_boyu/512) olarak tam64);
             ver tamam(b);
         } }
@@ -333,7 +337,8 @@ genel işlev ext2_dosya_akisi_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) -
                             hata(e) => { ver hata(e); } tamam(v) => { }
                         }
                         ext2_yaz_inode(b,ofs,ebeveyn);
-                        ver ext2_yayinla(&değişken t,yaz,esitle);
+                        eğer yer.blok==0 { ext2_yama_asama(&değişken t,adres/boy,EXT2_YAMA_DIZIN); }
+                        ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
                     } }
                 } }
             } }

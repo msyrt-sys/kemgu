@@ -1,4 +1,4 @@
-kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemeSeri, izleme_yeni, izleme_ornekle, izleme_yuk };
+kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemeSeri, izleme_yeni, izleme_yeni_aralik, izleme_ornekle, izleme_yuk };
 
 işlev sayac(ms: tam64,tik: tam64,bos: tam64,ag: tam64) -> IzlemeSayac {
     ver IzlemeSayac{ms:ms,tik:tik,bos:bos,toplam:100,serbest:40,ag:ag};
@@ -16,5 +16,16 @@ işlev main() -> tam32 {
         i=i+1;
     }
     eğer s.adet!=60 veya izleme_yuk(&s,60,0,0)!=0 veya izleme_yuk(&s,60,59,2)!=0 { ver 7; }
+    değişken b: IzlemeSeri=izleme_yeni_aralik(10000);
+    eğer izleme_ornekle(&değişken b,sayac(0,0,0,0)) { ver 8; }
+    eğer izleme_ornekle(&değişken b,sayac(9999,100,20,0)) { ver 9; }
+    i=1;
+    iken i<=61 {
+        değişken t: IzlemeSayac=sayac(i*10000,i*100,i*20,0);
+        t.serbest=100-i;
+        eğer değil izleme_ornekle(&değişken b,t) { ver 10; }
+        i=i+1;
+    }
+    eğer b.adet!=60 veya izleme_yuk(&b,60,0,1)!=2 veya izleme_yuk(&b,60,59,1)!=61 { ver 11; }
     ver 0;
 }

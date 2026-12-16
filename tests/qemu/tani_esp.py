@@ -6,7 +6,7 @@ from dalga12_fat import Fat
 from dalga12_imaj import SECTOR
 
 
-def tani_esp(veri, *, panik=False, ayar=None):
+def tani_esp(veri, *, panik=False, ayar=None, gunluk=None):
     """Bölümün görüntüsünü kopyala ve EFI/KEMGU dizinine tanı dosyalarını ekle."""
     veri = bytearray(veri)
     fat = Fat(veri)
@@ -18,6 +18,8 @@ def tani_esp(veri, *, panik=False, ayar=None):
     assert dizin
     kayitlar = fat.directory(kemgu)
     dosyalar = [('TANI.AC', b'TANI    AC ', b'')]
+    if gunluk is not None:
+        dosyalar.append(('GUNLUK.TXT', b'GUNLUK  TXT', gunluk))
     if panik:
         dosyalar.append(('PANIK.TXT',b'PANIK   TXT',bytes(4096)))
     if ayar is not None:
