@@ -1762,6 +1762,7 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'x')
         tus_vur(c, 's', 'ctrl')
         ilk(c)
+        sayfalarda_ara(c, 'Kilit ekranında F2  Yerel giriş ekranına döner.')
         sayfalarda_ara(c, 'Super+V  Oturumda kopyalanan son 20 metni açar.')
         sayfalarda_ara(c, 'Günlük uygulamalar')
         sayfalarda_ara(c, 'Takvim bugünü RTC saatinden alır.')

@@ -1885,6 +1885,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | `dalga45-pencere-gecisi` |
 | Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | `dalga49-giris` |
+| Kilit ekranında F2 | Yerel giriş ekranına döner. Önceki masaüstü bekler ve çalışan işler UID değerlerini korur. | `dalga50-oturum` |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | `dalga45-sanal-masa` |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | `dalga45-sanal-masa` |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | `dalga42-islemler` |

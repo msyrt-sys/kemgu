@@ -87,3 +87,20 @@ dosyaları listesi Dalga 50 dosyasını reddetti. Listeye yürürlükteki
 görev commit'i `925a7052` eklendi. Böylece dosyanın içeriği de o
 commit'e karşı denetleniyor. Kaydı geçici olarak kaldıran mutasyon
 aynı hatayı verdi. Geri alındığında sürücü lint kapısı geçti.
+
+## C50-006 — Yerel giriş kâhini tek sözcüğü kabuk komutu sanıyordu
+
+Dalga 49 ekranı kilitliyken tek sözcük kullanıcı adı olarak işleniyor.
+Eski x86 kâhinleri kilitli ekrana tek başına `kimlik` ve `parola`
+göndererek kabuk reddi bekliyordu. İki derleyicide parola istemi
+geldi. Olumsuz kâhin çok sözcüklü satır gönderiyor. Kabuk reddi,
+gerçek oturum açma ve parola değiştirme ayrı ayrı doğrulandı.
+
+## C50-007 — Kilitli masaüstünden geçişte etkin süreçler
+
+İlk geçiş denemesinde masaüstü beklemedeyken eski kabuk, çalışan
+süreçler nedeniyle giriş denemesini reddetti. Ayrıca bir seri durum
+satırı GOP giriş panelinin başlığını örttü. Çekirdek açıkça başlatılan
+yerel değişimde aynı parola doğrulamasına izin veriyor. Giriş paneli
+durum satırından sonra çiziliyor. İkinci kullanıcı doğrulanana kadar
+ekran ve klavye sahipliği eski masaüstüne dönmüyor.

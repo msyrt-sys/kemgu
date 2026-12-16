@@ -232,9 +232,25 @@ yazmadı. Altı eşte önce çalışan kimlik dönüşümlü seçildi.
 | `kemgu` | 1245 | 1275 | 35 |
 | `codegen` | 475 | 525 | 5 |
 
-Ölçüm açma, okuma ve kapatma zincirini
-kapsar. Konuk saati 10 ms çözünürlüklüdür. UID 0 kısa yolu ile
+Ölçüm açma, okuma ve kapatma zincirini kapsar. Konuk saati 10 ms
+çözünürlüklüdür. `codegen` farkı tek örneğin bu çözünürlüğünden
+küçük kaldı. Eş farkları iki yönde de değişti. UID 0 kısa yolu ile
 sahip denetimi arasındaki farkın yanında ext2 ve emülasyon maliyetleri
 bulunur. `000` kip mutasyonu iki derleyicide sahip işleminden çıkış
 4 verdi. Bağımsız `debugfs` okuması test dosyasının baytlarını doğruladı.
 Ham eşler `build/dalga50/16-olcum.log` dosyasındadır.
+
+## 17. Ardışık tam takımlar
+
+Spark'ta iki takım aynı kaynak commit'inde sırayla koştu. Her ikisi
+`make -k -j10 --output-sync=target test_tumu_olcum` ile çıkış 0 verdi.
+
+| Koşu | Kaynak | Kapı | Duvar saati |
+| --- | --- | ---: | --- |
+| `son-1` | `628a3df6` | 264 | 22 dk 13 sn |
+| `son-2` | `628a3df6` | 264 | 21 dk 44 sn |
+
+Takım çıktısı, zaman çizelgesi ve kapı tablosu ilgili
+`build/dalga50/son-1/` ve `build/dalga50/son-2/` dizinlerinde.
+Kılavuzun üretilmiş indeksine tek bayt ekleyen denetim çıkış 1 verdi.
+Kaynakla eş indeks lint kapısından geçti.
