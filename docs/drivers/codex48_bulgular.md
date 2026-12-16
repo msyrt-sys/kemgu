@@ -111,7 +111,7 @@ için iş oranı düştü. Aynı derlenmiş imajlar sekiz host CPU'suna
 sabitlenince her derleyicide beş turun tamamında 16.384 iş ve FIFO
 doğrulandı. En yavaş sekiz CPU turu 6,653 saniye sürdü.
 
-## C47-013 — Kabuk bölgesinde tur başına 240 bayt
+## Kabuk bölgesinde tur başına 240 bayt
 
 QMP ile karışık yükün her adımı ölçüldü. Dört turluk tabanda iki
 derleyicide de aynı eğim görüldü. Geçici LLVM ölçümünden çağrı

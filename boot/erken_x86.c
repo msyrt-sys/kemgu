@@ -16,6 +16,18 @@ static struct Kapi kapilar[32] __attribute__((section(".data"), aligned(16)));
 static unsigned adim __attribute__((section(".data")));
 static unsigned x, y;
 
+/* İlk kayıt BSS temizlenmeden yazılır. ESP bağlanınca çekirdek halkayı okur. */
+struct ErkenGunluk {
+    uint64_t yazilan;
+    uint8_t baytlar[256];
+};
+struct ErkenGunluk erken_gunluk __attribute__((section(".data")));
+
+static void erken_kaydet(unsigned c) {
+    erken_gunluk.baytlar[erken_gunluk.yazilan % sizeof(erken_gunluk.baytlar)] = (uint8_t)c;
+    ++erken_gunluk.yazilan;
+}
+
 void erken_idt_kur(void) {
     uint16_t cs;
     __asm__ volatile("mov %%cs,%0":"=r"(cs));
@@ -111,7 +123,7 @@ static void seri(unsigned c) {
     for (unsigned i=0;i<4096;++i)
         if (oku(0x3fd)&32) { yaz(0x3f8,c);return; }
 }
-static void harf(unsigned c) { karakter(c,2,0x402040);seri(c); }
+static void harf(unsigned c) { erken_kaydet(c);karakter(c,2,0x402040);seri(c); }
 static void metin(const char *s) { while (*s) harf((unsigned char)*s++); }
 static void alan(const char *ad,uint64_t v) {
     metin(ad);
@@ -126,7 +138,13 @@ void erken_istisna(uint64_t v,uint64_t hata,uint64_t rip,uint64_t cr2) {
 }
 
 void erken_adim(unsigned n) {
+    static const char *const asamalar[] = {
+        "", "ERKEN_ASAMA IDT\n", "ERKEN_ASAMA BSS\n",
+        "ERKEN_ASAMA GOP ESLEME\n", "ERKEN_ASAMA SAYFALAMA\n"
+    };
     adim=n;
+    if (n < sizeof(asamalar)/sizeof(asamalar[0]))
+        for (const char *p=asamalar[n]; *p; ++p) erken_kaydet((unsigned char)*p);
     const uint64_t *b=kdl_pvh_bilgi;
     if (b && b[32]==0x21494e4154ULL && b[33] && b[34]==n) __asm__ volatile("ud2");
 }

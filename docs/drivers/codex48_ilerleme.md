@@ -88,7 +88,34 @@ derleyicide geçti. Dört turun sonunda kabuk iki blokta kaldı.
 Isınmadan sonra `kemgu` ile 106.544, `codegen` ile 86.784 bayt
 ölçüldü. RAMFS sınır, küçültme ve başarısız büyütme denetimleri iki
 derleyicide geçti. Önceki çekirdeğin aynı kâhinle karşılaştırması
-`build/d48b/{kemgu,codegen}/mutasyon.log` altında.
+`build/d48b/{kemgu,codegen}/mutasyon.log` altında. Her iki sürüm
+240 baytlık aralıkla kâhinde kırmızı verdi.
 
 İki saatlik çift derleyici koşusu `dalga48-dayanik` hedefiyle başladı.
 Ham ölçümler `build/dalga47/dayanik.SlIZ8l/` altında.
+
+## 5. Erken açılış günlüğü
+
+Çekirdek girişindeki 256 baytlık halka BSS temizliğinden önce
+başlıyor. Tanı ESP'si bağlanınca halkadaki baytlar, normal seri
+günlüğün önünde `GUNLUK.TXT`'ye yazılıyor. Seri ve konsol günlüğü
+mevcut biçimini koruyor.
+
+`make -f tests/drivers/Makefile.drivers dalga48-erken` iki
+derleyicide geçti. Normal kipte üçüncü erken aşamada yapay #UD
+üretildi. QMP GOP görüntüsündeki altı satır referans fonttan
+oluşturulan beklenen piksellerle eşleşti. O anda RAM halkasında
+185 bayt vardı ve ESP bölümünün SHA-256 değeri değişmemişti.
+Aynı VM'de QMP resetinden sonra güvenli kipte ESP'ye dört erken
+aşama, güvenli kip ve temiz kapanış yazıldı. ESP'ye bağlanmadan
+takılan önceki açılışın kaydı resetle kayboldu. RAM halkasını ESP
+yazımından çıkaran mutasyon iki derleyicide de bu dosya kontrolünde
+kırmızı verdi. Kayıtlar `build/dalga48/05-erken*.log` altında.
+
+[Üçüncü erken aşamanın GOP görüntüsü](dalga48_ekranlar/05_erken_acilis.png)
+
+## Ara tam takım 1
+
+Spark'ta beşinci bölümün ardından
+`make -k -j10 --output-sync=target test_tumu_olcum` başlatıldı.
+Ham çıktı `build/dalga48/ara-1.log` altında.

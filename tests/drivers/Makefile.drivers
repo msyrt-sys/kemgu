@@ -2428,3 +2428,12 @@ _dalga48-dayanik: $(X86_KAHIN_ON)
 
 _dalga48-dayanik-kisa: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga47_dayanik.sh --sure 1 --durak 0 --en-az-tur 4 --kabuk-sabit
+
+.PHONY: dalga48-erken _dalga48-erken
+test-drivers: dalga48-erken
+
+dalga48-erken:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga48-erken: $(X86_KAHIN_ON)
+	@bash tests/drivers/fs/dalga48_acilis.sh

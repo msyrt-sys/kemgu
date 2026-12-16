@@ -475,7 +475,7 @@ Durum efi_main(void *handle,Sistem *system){
  }
  b->alan[9]=(U64)map;b->alan[14]=alt;b->alan[15]=ust;b->alan[16]=65536;
  b->alan[20]=(U64)image->taban;b->alan[21]=(U64)image->taban+image->boy;
- U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=istisna;
+ U64 *ek=(U64*)((U8*)b+256);ek[0]=0x21494e4154ULL;ek[1]=tani;ek[2]=kip==1?0:istisna;
  U64 *seri_ek=(U64*)((U8*)b+320);seri_ek[0]=port;
  U64 *kip_ek=(U64*)((U8*)b+1632);kip_ek[0]=0x3150494bULL;kip_ek[1]=kip;kip_ek[2]=kara;kip_ek[3]=bellek;
  if(bellek==1)seri_yaz(L"KEMGU EFI BELLEK TESTI TAMAM\r\n");

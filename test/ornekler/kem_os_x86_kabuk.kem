@@ -6175,19 +6175,37 @@ işlev kd_tani_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks:
         _=>{ver hata("tani icin USB veri bolumu yok");}
     }
 }
-işlev kd_log_baytlari(ek: tam32) -> Dizi<dtam8> {
+// C girişinin .data halkası BSS temizlendikten sonra da aynı adrestedir.
+işlev kd_erken_gunluk_adresi() -> tam64 {
+    değişken adres: tam64 = 0;
+    güvensiz {
+        satıriçi_asm { mimari: x86_64 şablon: "leaq erken_gunluk(%rip), %rax"
+            çıktı("={rax}",&adres) }
+    }
+    ver adres;
+}
+sabit KD_ERKEN_GUNLUK_BOYU: tam64 = 256;
+işlev kd_log_goruntu(ek: tam32,erken: tam64) -> Dizi<dtam8> {
     değişken n: tam64 = 0; değişken dusen: tam64 = 0;
     güvensiz { n=kgun_adet; dusen=kgun_dusen; }
+    değişken e_son: tam64 = 0; değişken e_ilk: tam64 = 0;
+    eğer erken!=0 { e_son=kem_mmio_oku64(erken); }
+    eğer e_son>KD_ERKEN_GUNLUK_BOYU { e_ilk=e_son-KD_ERKEN_GUNLUK_BOYU; }
     değişken baslik: metin = kd_tamsayi("LOG dusen_satir",dusen);
-    değişken veri: Dizi<dtam8> = dizi_olustur((n olarak tam32)+metin_uzunluk(baslik)+1+ek);
+    değişken veri: Dizi<dtam8> = dizi_olustur(((n+e_son-e_ilk) olarak tam32)+metin_uzunluk(baslik)+1+ek);
     değişken j: tam32 = 0;
     iken j < metin_uzunluk(baslik) { dizi_ekle(veri,metin_bayt(baslik,j) olarak dtam8);j=j+1; }
     dizi_ekle(veri,10 olarak dtam8);
+    iken e_ilk<e_son {
+        dizi_ekle(veri,kem_fiz_oku8(erken+8+e_ilk%KD_ERKEN_GUNLUK_BOYU) olarak dtam8);
+        e_ilk=e_ilk+1;
+    }
     // Yazdırmadan önce kopya al, log çıktısı bir sonraki anlık görüntüye girer.
     değişken i: tam64 = 0;
     iken i < n { dizi_ekle(veri,kgun_oku(i) olarak dtam8);i=i+1; }
     ver veri;
 }
+işlev kd_log_baytlari(ek: tam32) -> Dizi<dtam8> { ver kd_log_goruntu(ek,0); }
 küresel değişken kd_esp_acilis_kok: tam32=0;
 // Sadece açılışta kimliği doğrulanan ve tanı işareti taşıyan ESP.
 işlev kd_tani_esp(d: &değişken KabukDisk, acilis: mantıksal) -> tam32 {
@@ -6264,7 +6282,7 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
         tamam(b) => { eski=b; var=doğru; }
     }
     eğer var ve değil guncelle { güvensiz { kd_esp_onceki_kapanis=kd_onceki_kapanis(eski); } }
-    değişken gunluk: Dizi<dtam8> = kd_log_baytlari(KD_ESP_ASAMA_SINIRI+1);
+    değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,kd_erken_gunluk_adresi());
     // Aşama bilgisi ESP başlığına aittir. Konsol günlüğü seri çıktıyla eş kalır.
     eşleş kd_satir_baytlari(kd_esp_asama_satirlari(),KD_ESP_ASAMA_SINIRI,"acilis asama boyu") {
         hata(e)=>{ver hata(e);}
