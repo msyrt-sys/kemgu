@@ -107,3 +107,15 @@ ELF'iyle mutasyon, blok sütununu doğrulayan piksel denetiminde kırmızı
 verdi. Günlükler `build/dalga49/gorev-{taban,d49,mutasyon}.log` altında.
 
 [Görev yöneticisi](dalga49_ekranlar/07_gorev.png)
+
+## 8. Mevcut çöp kutusu
+
+`_dalga43-cop` iki derleyicide dosya ve alt dizinin özgün konumuna
+alınmasını, onaylı boşaltmayı ve dolu diskte kaynağın korunmasını
+sınadı. Konak FAT içeriğini kontrol etti. F7 ile çöp listesinin
+açılmasını devre dışı bırakan mutasyon iki derleyicide de piksel
+kâhininde kırmızı verdi. Bu bölüm mevcut uygulamanın davranışını
+ölçtü. Kayıtlar `build/dalga49/cop-d49.log` ve
+`build/dalga49/cop-mutasyon.log` altında.
+
+[Çöp kutusu](dalga49_ekranlar/08_cop.png)
