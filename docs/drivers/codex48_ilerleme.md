@@ -336,3 +336,14 @@ kısayolu ve otomatik güvenli kip satırını iki derleyicide de üretilen
 PSF pikselleriyle doğruladı. Güvenli kip satırı değiştirildiğinde
 iki kâhin de kırmızı verdi. Kayıtlar `build/dalga48/15-kilavuz*.log`
 altında.
+
+## Ara tam takım 3
+
+Spark'ta on beşinci bölümün ardından geçici dizinler temizlendi ve
+`make -k -j10 --output-sync=target test_tumu_olcum` çalıştırıldı.
+İlk koşu 21 dk 31 sn sürdü ve çıkış kodu 2 oldu. Üç kapı kırmızıydı.
+Yeni düzenleyici bağımlılığıyla kapı yüzeyi ve seçici tabloları
+yenilendi. Araç 16 kâhini güncel 128 adımlık geçmişin sarma sınırını
+sınayacak biçimde düzeltildi. Kapı yüzeyi, seçici, kayıt denetimi
+ve araç kapısı tekil tekrarda yeşil. Kayıtlar
+`build/dalga48/ara-3{-kirmizi-rapor.txt,-harita-tekrar.log,-arac16-tekrar.log,.log}` altında.
