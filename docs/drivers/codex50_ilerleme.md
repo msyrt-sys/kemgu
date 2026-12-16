@@ -57,3 +57,14 @@ Otuz QEMU açılışından ölçüm alındı. Medyanı yinelenmiş bir çıktıy
 kabul eden mutasyon Python testini kırmızıya çevirdi. Mutasyon geri
 alındığında yük taraması testleri ve normal açılış kararının birim
 testi geçti.
+
+## 4. ARM dosya tanımlayıcıları
+
+`origin/main` (`1c722842`) kaynaklarıyla `calistir_arm_fd` yüklü
+on turda 40 QEMU başlatmasıyla geçti. Kesilen işçinin tamamladığı
+altı turun kanıtı korundu. Dört eksik tur aynı CPU çiftiyle tamamlandı.
+
+`codegen` çekirdeğinde ARM TCG ve KVM ile dosya zinciri ve normal
+açılış doğrulandı. Konakta FAT32 imajından okunan dört bayt beklenen
+değerle eşleşti. C50-004'teki belge mutasyonu, ABI denetiminin aynı
+sözleşme sapmasını yakaladığını gösterdi.

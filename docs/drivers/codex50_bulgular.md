@@ -62,3 +62,15 @@ süresi sınırını bildiriyor. Bilet süresi dolduğunda kısmi sonucun
 kabulü için pozitif ilerleme, kayıpsız sayaç eşitliği ve yazılmış
 biletlerin tam FIFO sırası QMP belleğinden doğrulanıyor. Tamamlanan
 koşulun ikinci FIFO evresi ve normal takımın süre sınırları korunuyor.
+
+## C50-004 — Erken tarama kopyasında ABI 60 uyuşmazlığı
+
+Dalga 49 taramasındaki üç ARM fd kırmızısı, x86 `surec_listesi`
+dağıtıcısını üç argümanlı okuyan ortak ABI denetiminden geldi.
+`929ed656` ile güncellenen denetim, `origin/main` (`1c722842`) üzerinde
+belge, sarmalayıcı ve dağıtıcıda iki argüman okuyor.
+
+Geçici bir kopyada belge üç argüman olarak yazılınca denetim `ABI 60`
+satırı ve çıkış 1 verdi. Güncel `origin/main` üzerinde Spark'ta iki
+CPU ve iki yük konuğuyla başlatılan on turun tamamı geçti. Ham
+ölçümler `build/dalga50/04-arm-fd.log` ve `04-arm-fd-devam.log` içinde.
