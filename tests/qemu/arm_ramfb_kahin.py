@@ -17,7 +17,8 @@ from surec_imaj import dosyali_fat
 
 
 @contextmanager
-def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False, ag=('-nic', 'none')):
+def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False,
+             ag=('-nic', 'none'), firmware=None):
     w.mkdir()
     if disk is None:
         esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
@@ -27,7 +28,8 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
     soket = w/'qmp'
     seri = w/'seri'
     salt = ',readonly=on' if salt_okunur else ''
-    argv = komut(['-display', 'none', '-kernel', str(imaj), '-monitor', 'none',
+    giris = ['-kernel', str(imaj)] if firmware is None else ['-bios', str(firmware), '-machine', 'acpi=off']
+    argv = komut(['-display', 'none', *giris, '-monitor', 'none',
                   '-qmp', f'unix:{soket},server=on,wait=off', *ag,
                   '-global', 'virtio-mmio.force-legacy=false',
                   '-drive', f'file={disk},format=raw,if=none,id=d0{salt}',

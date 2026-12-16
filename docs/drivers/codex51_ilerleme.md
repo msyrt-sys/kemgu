@@ -187,3 +187,25 @@ Claude'un günlüğü 19.28 TRT'de 61 tur ve tamamlanan 20 kapı gösteriyordu.
 139 kapılık tarama sürüyordu. Eski ARM SMP ve x86 açılış düşüşleri,
 Dalga 50'deki doğruluk, ilerleme ve başarım kanıtlarıyla eşleştirildi.
 [Tarama özeti](dalga51_yuk_taramasi.md)
+
+## 12. ARM64 ESP yuvaları ve WFI
+
+EFI köprüsü ARM64 ELF'i seçilen ESP yuvasından yükler ve çekirdeğe DTB
+ile yuva sürümünü devreder. RAMFB masaüstü çizilince seçilen deneme
+kaydı başarılı olarak kaydedilir. ARM64 QEMU `virt` üzerindeki EDK2
+deneylerinde 256 MiB kullanıldı. 128 MiB ön incelemesinde firmware
+bağlama adresine yükleme alanı ayıramadı.
+
+İki derleyicide bozuk B arka arkaya iki deneme tüketti ve A'ya döndü.
+Sağlam B masaüstünde kalıcılaştı. Bağımsız FAT okuyucu her açılıştan
+sonra sürüm, deneme sayacı, CRC ve ELF baytlarını doğruladı. Her imaj
+`fsck.fat -n` kapısından geçti. Deneme azaltımını kaldıran iki mutasyon
+B kaydı karşılaştırmasında reddedildi.
+
+Doğrudan DTB açılışındaki boş masaüstü artık zamanlayıcı kesmesine kadar
+WFI ile bekliyor. TCG ölçümünde konak CPU C için %100,26 → %2,05,
+self-host için %100,50 → %1,45 oldu. Her iki derleyicide QMP 27 örneğin
+27'sinde WFI komutunun adresinde veya hemen sonrasında durdu. Bastırılan
+WFI ile örneklerin tamamı reddedildi. İki derleyicide Dalga 43 ARM
+RAMFB, x86 A/B ve paket kapıları da geçti. Ham kayıtlar
+`build/dalga51/12-*.log`. [ARM64 RAMFB](dalga51_ekranlar/12_arm.png)

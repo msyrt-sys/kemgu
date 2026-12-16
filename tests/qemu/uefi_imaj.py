@@ -32,10 +32,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     efidir=ayir(bytes(512));bootdir=ayir(bytes(512));uretici=ayir(bytes(512));kerneldir=ayir(bytes(512))
     efi=Path(efi).read_bytes();elf=Path(elf).read_bytes()
     assert efi[:2]==b'MZ' and elf[:4]==b'\x7fELF'
+    pe,=struct.unpack_from('<I',efi,60)
+    arm64=efi[pe:pe+6]==b'PE\x00\x00\x64\xaa'
+    boot_ad=b'BOOTAA64EFI' if arm64 else b'BOOTX64 EFI'
+    boot_yol='/EFI/BOOT/BOOTAA64.EFI' if arm64 else '/EFI/BOOT/BOOTX64.EFI'
     efifile=ayir(efi);uretici_efi=ayir(efi);elffile=ayir(elf)
     def directory(c,parent,children):koy(c,entry(b'.          ',c,directory=True)+entry(b'..         ',parent,directory=True)+children)
     directory(efidir,0,entry(b'BOOT       ',bootdir,directory=True)+entry(b'KEMGU      ',uretici,directory=True))
-    directory(bootdir,efidir,entry(b'BOOTX64 EFI',efifile,len(efi)))
+    directory(bootdir,efidir,entry(boot_ad,efifile,len(efi)))
     uretici_girdiler=entry(b'KEMGU   EFI',uretici_efi,len(efi))
     if tani:
         uretici_girdiler+=entry(b'TANI    AC ',0)
@@ -95,7 +99,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     ekler=[]
     if hub_acilisi:
         # OVMF iç kabuğu hub arkasındaki birimi FS0 olarak eşler. Gerçek EFI aygıt yolu korunur.
-        ekler.append((b'STARTUP NSH',b'fs0:\\EFI\\BOOT\\BOOTX64.EFI\r\n'))
+        efi_yolu=boot_yol.replace('/','\\').encode('ascii')
+        ekler.append((b'STARTUP NSH',b'fs0:'+efi_yolu+b'\r\n'))
     if ramdisk:
         ekler.append((b'RAMDISK IMG',Path(ramdisk).read_bytes()))
     yer=end+64
@@ -131,7 +136,7 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     disk[sb:2*sb]=header(1,n-1,2);disk[(n-1)*sb:]=header(n-1,1,n-33)
     seyrek_yaz(path, disk)
     esp = bolum(path)
-    assert bolumden_oku(esp, '/EFI/BOOT/BOOTX64.EFI') == efi
+    assert bolumden_oku(esp, boot_yol) == efi
     assert bolumden_oku(esp, '/EFI/KEMGU/KEMGU.EFI') == efi
     assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
     if guven_pem is not None:

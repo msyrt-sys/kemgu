@@ -1,0 +1,26 @@
+// EFI'nin kalıcı ESP kaydı. Ham Dalga 41 ile aynı kodlama kullanılır.
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_u8, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
+
+genel yapı CekirdekYuvasi { genel surum:tam64; genel boy:tam32; genel kalan:tam32; genel durum:tam32; }
+
+genel işlev cekirdek_yuvasi_oku(b:Dizi<dtam8>) -> sonuç<CekirdekYuvasi,metin> {
+    eğer dizi_boyut(b)!=512 veya değil imza_esit(b,0,"KEMAB41") veya oku_u8(b,7)!=0 veya
+        crc32(b,0,508)!=oku_le32(b,508) { ver hata("ESP yuva kaydi saglamasi"); }
+    değişken s:tam64=oku_le64(b,8);
+    değişken n:tam64=oku_le32(b,16);
+    değişken k:tam64=oku_le32(b,20);
+    değişken d:tam64=oku_le32(b,24);
+    eğer s<1 veya n<64 veya n>16773120 veya k>2 veya d<1 veya d>3 veya (d!=1 ve k!=0) {
+        ver hata("ESP yuva kaydi alanlari");
+    }
+    ver tamam(CekirdekYuvasi{surum:s,boy:n olarak tam32,kalan:k olarak tam32,durum:d olarak tam32});
+}
+
+genel işlev cekirdek_yuvasi_yaz(surum:tam64,boy:tam32,kalan:tam32,durum:tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_ascii(b,0,"KEMAB41"); yaz_le64(b,8,surum);
+    yaz_le32(b,16,boy olarak tam64); yaz_le32(b,20,kalan olarak tam64); yaz_le32(b,24,durum olarak tam64);
+    yaz_le32(b,508,crc32(b,0,508));
+    ver b;
+}

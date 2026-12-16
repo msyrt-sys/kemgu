@@ -1,6 +1,6 @@
 // İmzalı güncelleme başlığı küçük ve sabittir. Ed25519 imzası uzunluğu ve SHA-256 özetini bağlar.
-kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, oku_u8, oku_le16, oku_le32, oku_le64, yaz_ascii, yaz_le32, yaz_le64 };
-kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ imza_esit, oku_u8, oku_le16, oku_le32, oku_le64 };
+kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_yaz };
 kullan drivers::uygulama::ozet::{ OzetSha256, ozet_sha256_blok, ozet_sha256_ilk, ozet_sha256_yeni };
 kullan stdlib::kripto::egri25519::{ ed25519_dogrula };
 kullan stdlib::kripto::sha512::{ sha512_ozet };
@@ -138,10 +138,5 @@ genel işlev guncel_esp_dosyalari(b: GuncelBildirim,imaj: Dizi<dtam8>) -> sonuç
 
 // İlk sektör, imaj tamamen yazılıp diske aktarıldıktan sonra yayımlanır.
 genel işlev guncel_yuva_yaz(surum: tam64,boy: tam32,kalan: tam32,durum: tam32) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> = bayt_sifir(512);
-    yaz_ascii(b,0,"KEMAB41");
-    yaz_le64(b,8,surum);yaz_le32(b,16,boy olarak tam64);
-    yaz_le32(b,20,kalan olarak tam64);yaz_le32(b,24,durum olarak tam64);
-    yaz_le32(b,508,crc32(b,0,508));
-    ver b;
+    ver cekirdek_yuvasi_yaz(surum,boy,kalan,durum);
 }

@@ -23,6 +23,12 @@ static void sifir(void *p,U64 n){U8 *b=p;while(n--)*b++=0;}
 static void kopya(void *p,const void *q,U64 n){U8 *b=p;const U8 *a=q;while(n--)*b++=*a++;}
 static U64 le(const U8 *p,unsigned n){U64 v=0;for(unsigned i=0;i<n;i++)v|=(U64)p[i]<<(8*i);return v;}
 static int saglama(const U8 *p,U64 n){U8 v=0;while(n--)v+=*p++;return v==0;}
+#if defined(__aarch64__)
+static void seri_kur(U16 p,U32 hiz){(void)p;(void)hiz;}
+static void seri_yaz(const U16 *m){if(s->cikti)s->cikti->yaz(s->cikti,(U16*)m);}
+static void gorunur(U16 *m){seri_yaz(m);}
+enum { ELF_MAKINE=183, ELF_ALT=0x40000000, ELF_UST=0x48000000 };
+#else
 static U16 seri_port;
 static U8 port_oku(U16 p){U8 c;__asm__ volatile("inb %1,%0":"=a"(c):"Nd"(p));return c;}
 static void port_yaz(U16 p,U8 c){__asm__ volatile("outb %0,%1"::"a"(c),"Nd"(p));}
@@ -48,6 +54,8 @@ static void seri_yaz(const U16 *m){
  }
 }
 static void gorunur(U16 *m){seri_yaz(m);if(s->cikti)s->cikti->yaz(s->cikti,m);}
+enum { ELF_MAKINE=62, ELF_ALT=0x100000, ELF_UST=0x40000000 };
+#endif
 static Durum hata(U16 *m,Durum rc){gorunur(L"EFI HATA ");gorunur(m);gorunur(L"\r\n");return rc?rc:HATA|1;}
 static void hex(U16 *ad,U64 v){U16 b[19];const U16 *d=L"0123456789abcdef";for(unsigned i=0;i<16;i++)b[i]=d[(v>>((15-i)*4))&15];b[16]='\r';b[17]='\n';b[18]=0;gorunur(ad);gorunur(b);}
 /* Eksik dosya olağan açılıştır. Tanı anahtarları yalnız tam satır olarak tanınır. */
@@ -176,7 +184,7 @@ static void harita_tani(U64 lo,U64 hi){
  }
  s->servis->birak(buf);
 }
-static U64 sayfa(U64 n){U64 a=0x3fffffff;return s->servis->sayfa(1,2,n,&a)?0:a;}
+static U64 sayfa(U64 n){U64 a=ELF_UST-1;return s->servis->sayfa(1,2,n,&a)?0:a;}
 /* ACPI GUID varsayılmaz: imza ve iki sağlama doğrulanıp bulunan GUID taşınır. */
 static void acpi(Acilis *b){
  for(U64 i=0;i<s->adet;i++){
@@ -337,16 +345,21 @@ static int esp_yuva_tuket(Dosya *kok,unsigned i,EspYuva *y){
 }
 
 static U16 *elf_denetle(const U8 *elf,U64 boy,U64 *alt,U64 *ust){
- if(boy<64||le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=62||le(elf+54,2)!=56)return L"ELF baslik";
+ if(boy<64||le(elf,4)!=0x464c457f||elf[4]!=2||elf[5]!=1||elf[6]!=1||le(elf+20,4)!=1||le(elf+52,2)!=64||le(elf+16,2)!=2||le(elf+18,2)!=ELF_MAKINE||le(elf+54,2)!=56)return L"ELF baslik";
  U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8);int giris=0;
  *alt=~0ULL;*ust=0;
  if(!adet||adet>128||ph>boy||adet*56>boy-ph)return L"ELF program tablosu";
  for(U64 i=0;i<adet;i++){
   const U8 *p=elf+ph+i*56;if(le(p,4)!=1)continue;
   U64 off=le(p+8,8),v=le(p+16,8),a=le(p+24,8),disk=le(p+32,8),mem=le(p+40,8),flags=le(p+4,4);
-  if(!mem||v!=a||a<0x100000||a>=0x40000000||mem>0x40000000-a||disk>mem||off>boy||disk>boy-off||(flags&3)==3)return L"ELF LOAD";
+  if(!mem||v!=a||a<ELF_ALT||a>=ELF_UST||mem>ELF_UST-a||disk>mem||off>boy||disk>boy-off||(flags&3)==3)return L"ELF LOAD";
   U64 lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
+#if defined(__aarch64__)
+  /* ARM .rodata ve .got bir sayfayı paylaşabilir. Bayt aralıkları ayrıdır. */
+  for(U64 j=0;j<i;j++){const U8 *q=elf+ph+j*56;if(le(q,4)==1){U64 x=le(q+24,8),y=x+le(q+40,8);if(a<y&&x<a+mem)return L"ELF cakisma";}}
+#else
   for(U64 j=0;j<i;j++){const U8 *q=elf+ph+j*56;if(le(q,4)==1){U64 x=le(q+24,8)&~4095ULL,y=(le(q+24,8)+le(q+40,8)+4095)&~4095ULL;if(lo<y&&x<hi)return L"ELF cakisma";}}
+#endif
   if(lo<*alt)*alt=lo;if(hi>*ust)*ust=hi;if((flags&1)&&entry>=a&&entry<a+mem)giris=1;
  }
  return giris?0:L"ELF giris";
@@ -495,8 +508,59 @@ static void gop_rapor(Gop *g,U8 *veri){
   s->servis->birak(b);
  }
 }
+#if defined(__aarch64__)
+static U64 arm_dtb(void){
+ for(U64 i=0;i<s->adet;i++){
+  const Tablo *t=&s->tablolar[i];
+  if(t->guid.a!=0xb1b621d5U||t->guid.b!=0xf19c||t->guid.c!=0x41a5||le(t->guid.d,8)!=0xe0aa692c15d90b83ULL)continue;
+  const U8 *p=t->adres;
+  if(p&&le(p,4)==0xedfe0dd0U){
+   U32 n=__builtin_bswap32((U32)le(p+4,4));
+   if(n>=40&&n<=2*1024*1024)return (U64)p;
+  }
+ }
+ return 0;
+}
+static void arm_bellek_yay(U64 alt,U64 ust){
+ U64 ctl;__asm__ volatile("mrs %0,ctr_el0":"=r"(ctl));
+ U64 satir=4ULL<<((ctl>>16)&15);
+ for(U64 a=alt&~(satir-1);a<ust;a+=satir)__asm__ volatile("dc cvac,%0"::"r"(a):"memory");
+}
+static _Noreturn void arm_atla(U64 giris,U64 dtb,U64 yuva,U64 surum){
+ register U64 a __asm__("x0")=dtb;
+ register U64 b __asm__("x1")=0x31424159ULL;
+ register U64 c __asm__("x2")=yuva;
+ register U64 d __asm__("x3")=surum;
+ __asm__ volatile(
+  "msr daifset,#15\n dsb sy\n ic iallu\n dsb sy\n isb\n"
+  "mrs x9,CurrentEL\n cmp x9,#8\n b.eq 1f\n"
+  "mrs x9,sctlr_el1\n bic x9,x9,#1\n bic x9,x9,#4\n bic x9,x9,#4096\n msr sctlr_el1,x9\n b 2f\n"
+  "1: mrs x9,sctlr_el2\n bic x9,x9,#1\n bic x9,x9,#4\n bic x9,x9,#4096\n msr sctlr_el2,x9\n"
+  "2: isb\n br %4"::"r"(a),"r"(b),"r"(c),"r"(d),"r"(giris):"x9","cc","memory");
+ __builtin_unreachable();
+}
+static Durum arm_devret(void *handle,U64 giris,U64 alt,U64 ust,U64 yuva,U64 surum){
+ U64 dtb=arm_dtb();void *map=(void*)sayfa(16);
+ if(!dtb||!map)return hata(L"ARM DTB/harita",0);
+ U64 dtb_boyu=__builtin_bswap32((U32)le((const U8*)dtb+4,4));
+ arm_bellek_yay(alt,ust);arm_bellek_yay(dtb,dtb+dtb_boyu);
+ gorunur(L"KEMGU EFI ARM DEVIR\r\n");
+ for(unsigned dene=0;dene<8;dene++){
+  U64 n=65536,key=0,adim=0;U32 ver=0;
+  Durum rc=s->servis->harita(&n,map,&key,&adim,&ver);
+  if(rc)break;
+  rc=s->servis->bitir(handle,key);
+  if(!rc)arm_atla(giris,dtb,yuva,surum);
+  if(rc!=(HATA|2))break;
+ }
+ for(;;)__asm__ volatile("msr daifset,#15; wfi");
+}
+#endif
 Durum efi_main(void *handle,Sistem *system){
- s=system;Servis *bs=s->servis;Durum rc;Yuklu *image=0;Fs *fs=0;Dosya *root=0,*f=0;Gop *g=0;
+ s=system;Servis *bs=s->servis;Durum rc;Yuklu *image=0;Fs *fs=0;Dosya *root=0,*f=0;
+#if !defined(__aarch64__)
+ Gop *g=0;
+#endif
  U16 port=0x3f8;U32 hiz=115200;
  seri_kur(port,hiz);
  seri_yaz(L"KEMGU EFI GIRIS\r\n");
@@ -546,13 +610,26 @@ Durum efi_main(void *handle,Sistem *system){
  U64 alt,ust;U16 *elf_hata=elf_denetle(elf,boy,&alt,&ust);
  if(elf_hata)return hata(elf_hata,0);
  U64 ph=le(elf+32,8),adet=le(elf+56,2),entry=le(elf+24,8);
+#if defined(__aarch64__)
+ U64 bas=alt;
+ if((rc=bs->sayfa(2,2,(ust-alt)/4096,&bas))){harita_tani(alt,ust);return hata(L"ARM AllocateAddress",rc);}
+ sifir((void*)alt,ust-alt);
+#endif
  for(U64 i=0;i<adet;i++){
   const U8 *p=elf+ph+i*56;if(le(p,4)!=1)continue;
-  U64 a=le(p+24,8),mem=le(p+40,8),lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
+  U64 a=le(p+24,8);
+#if !defined(__aarch64__)
+  U64 mem=le(p+40,8),lo=a&~4095ULL,hi=(a+mem+4095)&~4095ULL;
   if((rc=bs->sayfa(2,2,(hi-lo)/4096,&lo))){hex(L"LOAD bas ",lo);hex(L"LOAD son ",hi);hex(L"LOAD rc ",rc);harita_tani(lo,hi);return hata(L"AllocateAddress",rc);}
-  sifir((void*)lo,hi-lo);kopya((void*)a,elf+le(p+8,8),le(p+32,8));
+  sifir((void*)lo,hi-lo);
+#endif
+  kopya((void*)a,elf+le(p+8,8),le(p+32,8));
  }
  if(elf_tampon)bs->birak(elf_tampon);
+#if defined(__aarch64__)
+ (void)usb_tani;(void)kip;
+ return arm_devret(handle,entry,alt,ust,(U64)yuva,yuva_surum);
+#else
  if(kurulu)kurulum_onceligi(s->runtime,hd);
  Acilis *b=(Acilis*)sayfa(1);void *map=(void*)sayfa(16);
  if(!b||!map)return hata(L"bilgi/harita sayfasi",0);sifir(b,4096);
@@ -613,4 +690,5 @@ Durum efi_main(void *handle,Sistem *system){
  /* Kısmen sonlandırılmış firmware'e dönülmez; görünür debug portu ve HLT. */
  seri_yaz(L"EFI HATA ExitBootServices\r\n");
  for(;;)__asm__ volatile("cli; hlt");
+#endif
 }
