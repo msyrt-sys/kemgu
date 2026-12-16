@@ -164,3 +164,12 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   açılmadı ve piksel kâhini kırmızı oldu. Eski Dosya arama kapısı
   385 dosya, Türkçe harf eşleştirme ve blok sınırıyla iki derleyicide
   geçti. Kullanıcı kılavuzu, yardım ve kapı-yüzey denetimi yeşil.
+
+## Ara tam takım 10
+
+- Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum` çıkış
+  kodu 0 verdi. Süre 22 dk 28 sn. Zaman raporunda 264 kapı yer aldı;
+  `test_tumu` üst hedefi de geçti. Geçici dizin sayısı önce ve sonra 0.
+- Öz derleyicinin x86 kabuk tepe RSS değeri 278.484 KiB. Birleşik
+  kabuk betiği kâhini iki derleyicide, kullanıcı ELF'leri ve önyükleme
+  kapıları iki mimaride geçti. Ham kayıtlar `build/dalga52/tam-10/`.
