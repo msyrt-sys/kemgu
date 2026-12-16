@@ -2704,3 +2704,12 @@ dalga51-sure:
 
 _dalga51-sure: $(X86_KAHIN_ON)
 	@bash tests/drivers/fs/dalga51_yuva.sh sure
+
+.PHONY: dalga52-token _dalga52-token
+dalga52-token:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-token
+
+_dalga52-token: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/qemu/dalga52_kemgu_kahin.py build/$$d || exit $$?; \
+	done

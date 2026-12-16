@@ -8,3 +8,14 @@ yolunda lexer ve birleşik sürücü dört kez derlendi. İki derleyici her
 kaynak için aynı çözümlenmemiş sembolleri verdi. Standart birleştirme
 yolu ile ayrı nesne yolu arasındaki derleme sonucu farkı, bu ölçümün
 negatif denetimidir. [Sembol envanteri](dalga52_oz_barindirma.md)
+
+## 2. x86_64 konukta `kemgu --token`
+
+Mevcut lexer ayrı nesne olarak kullanıcı çalışma zamanına bağlandı.
+`make -f tests/drivers/Makefile.drivers dalga52-token` iki QEMU koşusunda
+`/ev/ornek.kem`, Türkçe tanımlayıcılı kaynak ve boş dosyanın dökümünü
+konaktaki `build/codegen --token` ile bayt bayt karşılaştırdı. Eksik
+dosya çıkış 1, geçersiz seçenek çıkış 2 verdi. Sekmeleri boşluğa çeviren
+sarmal mutasyonu her iki derleyicide ilk karşılaştırmada reddedildi.
+Lint geçti. Eski kapsam denetimine Claude'un sabit görev commit'i eklendi.
+Ham kayıtlar `build/dalga52/02-*` altında.

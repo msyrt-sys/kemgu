@@ -1,0 +1,102 @@
+// KEMGU araçlarının bağımsız kullanıcı ELF'i için yerleşik ABI'si.
+sabit KEM_ARAC_CIKTI_KAP: tam64 = 4096;
+sabit KEM_ARAC_KAYNAK_KAP: tam64 = 1048576;
+küresel değişken kem_arac_yol: tam64 = 0;
+küresel değişken kem_arac_cikti: tam64 = 0;
+küresel değişken kem_arac_uz: tam64 = 0;
+küresel değişken kem_arac_okuma_hatasi: mantıksal = yanlış;
+
+çıplak işlev kdl_arg_sayi() -> tam32 { ver 2; }
+
+çıplak işlev kdl_arg_al(i: tam32) -> metin {
+    eğer i == 0 { ver "kemgu"; }
+    eğer i == 1 { ver sis_dize(kem_arac_yol); }
+    ver "";
+}
+
+çıplak işlev kem_arac_dosya(yol: metin) -> tam64 {
+    // Bilgi çağrısı sekiz 64 bit alanı düz tampona yazar.
+    değişken kayit: *tam8 = malloc(64);
+    eğer (kayit olarak tam64) == 0 { ver 0; }
+    değişken adres: tam64 = kayit olarak tam64;
+    değişken durum: tam64 = sis_bilgi(yol,adres);
+    eğer durum < 0 { free(kayit); ver 0; }
+    değişken boy: tam64 = sis_alan(adres,0);
+    değişken tur: tam64 = sis_alan(adres,1);
+    free(kayit);
+    eğer tur != 0 veya boy < 0 veya boy > KEM_ARAC_KAYNAK_KAP { ver 0; }
+
+    değişken veri: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(),boy+1);
+    eğer (veri olarak tam64) == 0 { ver 0; }
+    değişken fd: tam64 = sis_ac(yol,0);
+    eğer fd < 0 { ver 0; }
+    değişken bas: tam64 = veri olarak tam64;
+    değişken n: tam64 = 0;
+    iken n < boy {
+        değişken kalan: tam64 = boy-n;
+        eğer kalan > 16384 { kalan=16384; }
+        değişken r: tam64 = sis_oku(fd,bas+n,kalan);
+        eğer r <= 0 { sis_kapat(fd); ver 0; }
+        n=n+r;
+    }
+    // Büyüyen dosyayı eksiksiz bir kaynak gibi işlemeyelim.
+    değişken son: tam64 = sis_oku(fd,bas+boy,1);
+    sis_kapat(fd);
+    eğer son != 0 { ver 0; }
+    sis_bayt_koy(bas+boy,0);
+    ver bas;
+}
+
+çıplak işlev kdl_dosya_oku(yol: metin) -> metin {
+    değişken veri: tam64 = kem_arac_dosya(yol);
+    eğer veri == 0 {
+        kem_arac_okuma_hatasi=doğru;
+        ver "";
+    }
+    ver sis_dize(veri);
+}
+
+çıplak işlev kem_arac_yaz_hata(m: metin) {
+    sis_yaz(2,sis_metin_adres(m),metin_uzunluk(m) olarak tam64);
+    sis_bayt_yaz(2,10);
+}
+
+çıplak işlev kem_arac_bosalt() {
+    değişken bas: tam64 = 0;
+    iken bas < kem_arac_uz {
+        değişken n: tam64 = sis_yaz(1,kem_arac_cikti+bas,kem_arac_uz-bas);
+        eğer n <= 0 { kem_arac_yaz_hata("kemgu: cikti yazilamadi"); sis_cik(1); }
+        bas=bas+n;
+    }
+    kem_arac_uz=0;
+}
+
+çıplak işlev kem_arac_bayt(b: tam32) {
+    sis_bayt_koy(kem_arac_cikti+kem_arac_uz,b);
+    kem_arac_uz=kem_arac_uz+1;
+    eğer kem_arac_uz == KEM_ARAC_CIKTI_KAP { kem_arac_bosalt(); }
+}
+
+çıplak işlev kdl_yaz_karakter(c: tam32) {
+    eğer c <= 0 { ver; }
+    eğer c < 128 { kem_arac_bayt(c); ver; }
+    eğer c < 2048 { kem_arac_bayt(192 | (c >> 6)); }
+    değilse {
+        eğer c < 65536 { kem_arac_bayt(224 | (c >> 12)); }
+        değilse { kem_arac_bayt(240 | (c >> 18)); kem_arac_bayt(128 | ((c >> 12) & 63)); }
+        kem_arac_bayt(128 | ((c >> 6) & 63));
+    }
+    kem_arac_bayt(128 | (c & 63));
+}
+
+çıplak işlev kdl_yaz_tam(n: tam32) {
+    değişken sayi: tam64 = n olarak tam64;
+    eğer sayi < 0 { kem_arac_bayt(45); sayi=0-sayi; }
+    değişken bolen: tam64 = 1;
+    iken sayi/bolen >= 10 { bolen=bolen*10; }
+    iken bolen > 0 {
+        kem_arac_bayt(48+(sayi/bolen) olarak tam32);
+        sayi=sayi%bolen;
+        bolen=bolen/10;
+    }
+}

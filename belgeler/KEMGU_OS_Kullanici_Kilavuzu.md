@@ -481,6 +481,14 @@ Aşağıdaki kapı örneği iki metin argümanıyla çalışır.
 calistir -e akis.ks iki uc
 ```
 
+### KEMGU sözcük çözümleyicisi
+
+x86_64 konukta `kemgu.elf` ile bir `.kem` dosyasının sözcüklerini
+listeleyebilirsiniz. USB veri bölümünün `bin/` dizininde araç varsa
+`calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem` komutunu
+çalıştırın. Çıktıda sözcük türü, satır, sütun, bayt ofseti ve bayt
+uzunluğu bulunur. Kaynak dosyası en çok 1 MiB olabilir.
+
 ## Düzenleyici, geçmiş ve işler
 
 x86 kabuk isteminde `Ctrl+A` satır başına, `Ctrl+E` satır
