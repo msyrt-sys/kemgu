@@ -2275,7 +2275,9 @@ Yeniden girişte parolanızı yazarak açık pencerelere dönün.
   adını, PID'sini, ayrılmış 4 KiB çerçeve sayısını ve son ölçüm
   aralığındaki CPU payını gösterir. Çekirdek ve masaüstü çerçeve
   sayıları üst satırdadır. Son 60 saniyenin CPU ve bellek değerleri
-  grafikte kalır.
+  grafikte kalır. Görev Yöneticisi'nde F2, bellek grafiğini 10 dakika
+  ile 60 saniye arasında değiştirir. Uzun görünümde her sütun
+  pencere açıkken alınan 10 saniyelik bir bellek örneğidir.
 - Dosyalar'da Ctrl+F ile açık dizinde `RAPOR` adını aratın ve Enter
   ile sonucu açın. F2 ile içerik aramasına geçin. Ad ve içerik
   eşleşmeleri Türkçe büyük ve küçük harf kurallarını kullanır.

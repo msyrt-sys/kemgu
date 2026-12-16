@@ -9,12 +9,15 @@ genel yapı IzlemeSayac {
     genel ag: tam64;
 }
 yapı IzlemeOrnek { cpu: tam32; bellek: tam32; ag: tam32; }
-genel yapı IzlemeSeri { o: Dizi<IzlemeOrnek>; yaz: tam32; genel adet: tam32; once: seçimlik<IzlemeSayac>; }
-genel işlev izleme_yeni() -> IzlemeSeri {
+genel yapı IzlemeSeri { o: Dizi<IzlemeOrnek>; yaz: tam32; genel adet: tam32; once: seçimlik<IzlemeSayac>; aralik_ms: tam64; }
+genel işlev izleme_yeni() -> IzlemeSeri { ver izleme_yeni_aralik(1000); }
+genel işlev izleme_yeni_aralik(ms: tam64) -> IzlemeSeri {
+    değişken aralik: tam64=ms;
+    eğer aralik<1000 { aralik=1000; }
     değişken o: Dizi<IzlemeOrnek> = dizi_olustur(IZLEME_SURE);
     değişken i: tam32=0;
     iken i<IZLEME_SURE { dizi_ekle(o,IzlemeOrnek{cpu:0,bellek:0,ag:0}); i=i+1; }
-    ver IzlemeSeri{o:o,yaz:0,adet:0,once:hiç};
+    ver IzlemeSeri{o:o,yaz:0,adet:0,once:hiç,aralik_ms:aralik};
 }
 işlev izle_yuzde(deger: tam64,toplam: tam64) -> tam32 {
     eğer toplam<=0 veya deger<=0 { ver 0; }
@@ -32,7 +35,7 @@ genel işlev izleme_ornekle(z: &değişken IzlemeSeri,s: IzlemeSayac) -> mantık
         hiç=>{ z.once=değer(s); ver yanlış; }
         değer(o)=>{
             değişken sure: tam64=s.ms-o.ms;
-            değişken aralik: tam64=s.ms/1000-o.ms/1000;
+            değişken aralik: tam64=s.ms/z.aralik_ms-o.ms/z.aralik_ms;
             eğer sure<=0 veya aralik<1 { ver yanlış; }
             z.once=değer(s);
             değişken tik: tam64=s.tik-o.tik;

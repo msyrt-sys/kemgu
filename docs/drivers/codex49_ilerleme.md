@@ -201,3 +201,12 @@ yetim küme onarım kâhininde reddedildi.
 `codex49_kullanim.md` yük taramasının komut ve kayıtlarını, kurulu
 QEMU konuğunda yerel oturum ve kilidi, çöpü, arşivleri, Görev
 Yöneticisi'ni ve Ayarlar'ı aynı kullanım sırasına bağlıyor.
+
+## Ek 1. On dakikalık bellek grafiği
+
+Görev Yöneticisi'nde F2 ile bellek grafiği 60 saniye ve 10 dakika
+arasında değişir. Uzun pencerede 60 örnek ve 10 saniye aralık
+kullanılır. Sentetik sayaç testi örnek aralığını ve halka
+devrini doğruladı. İki derleyicide QMP görünüm değişimini ve
+süreç kaynaklarının iadesini gözledi. Eski arayüz 10 dakika
+görüntü denetiminde kırmızı verdi. Örnek `18_bellek.png`.
