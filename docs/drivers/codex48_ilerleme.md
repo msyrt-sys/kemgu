@@ -215,5 +215,16 @@ Kayıtlar `build/dalga48/10-pencere*.log` altında.
 ## Ara tam takım 2
 
 Spark'ta onuncu bölümün ardından
-`make -k -j10 --output-sync=target test_tumu_olcum` başlatıldı.
-Ham çıktı `build/dalga48/ara-2.log` altında.
+`make -k -j10 --output-sync=target test_tumu_olcum` 21 dk 50 sn
+sürdü. 264 başarılı kapının ardından tek kırmızı
+`calistir_mmio_volatile` oldu. Çıkış kodu 2. Ham çıktı ve rapor
+`build/dalga48/ara-2.log` ve `build/dalga48/ara-2-kirmizi-rapor.txt`
+altında.
+
+`calistir_mmio_volatile`, ses başlatma bekçisi eklendikten sonra
+`bd_sur` sarmalayıcısında yük okumaya çalışıyordu. Denetim, asıl
+bekleme döngüsünün taşındığı `bd_sur_sinirli` işlevine bağlandı.
+Tekil kapı iki derleyicide yeşil. Her derleyicinin geçerli LLVM
+IR çıktısı kabul edildi, MMIO okumasından `volatile` kaldırılan
+kopyası reddedildi. Kayıtlar `build/dalga48/ara-2-mmio-tekrar.log`
+ve `build/dalga48/ara-2-mmio-mutasyon-iki.log` altında.

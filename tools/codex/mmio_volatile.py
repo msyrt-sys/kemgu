@@ -12,7 +12,7 @@ BEKLEMELER = (
     ('bd_sata_bagli', ('kem_mmio_oku32',), 32),
     ('bd_zil_bekle', ('kem_mmio_oku64',), 64),
     ('bh_olaylar', ('bh_tuket','kem_mmio_oku32'), 32),
-    ('bd_sur', ('bm_yurut','kem_mmio_oku32'), 32),
+    ('bd_sur_sinirli', ('bm_yurut','kem_mmio_oku32'), 32),
     ('bd_xsur_ortak', ('bm_yurut','kem_mmio_oku32'), 32),
     ('bh_gonder', ('bm_yurut','kem_mmio_oku32'), 32),
 )
