@@ -2328,6 +2328,44 @@ def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
     print('Yerel oturum OK: parola gizli, yanlış deneme gecikti, tuzlu özet değişmedi', flush=True)
 
 
+def cop_yas_kos(w, nvme, sata, veri, elf, ornek):
+    from calendar import timegm
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    simdi = timegm(RTC.utctimetuple())
+    tarihler = {'eski': simdi - 31 * 86400, 'yeni': simdi - 29 * 86400,
+                'gelecek': simdi + 86400, 'bozuk': 'gecersiz', 'tarihsiz': None}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        komut(c, 'mkdir /ev/.cop')
+        for ad, tarih in tarihler.items():
+            yuva = f'/ev/.cop/{ad}'
+            komut(c, f'mkdir {yuva}')
+            komut(c, f'yaz {yuva}/yer /ev/{ad}.txt')
+            komut(c, f'yaz {yuva}/veri icerik-{ad}')
+            if tarih is not None:
+                komut(c, f'yaz {yuva}/atildi {tarih}')
+        konum = baslat(c)
+        tus_vur(c, 'f1', 'alt')
+        tus_vur(c, 'down')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        tus_vur(c, 'f7')
+        uygulama_hucre(c, 168, 100, 'Çöp kutusu', arka=0x223249)
+        uygulama_hucre(c, 168, 116, 'tarihsiz.txt', satirlar=10)
+        screendump(q.f, ornek, q.response)
+        kapat(c, konum)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert set(p.casefold() for p in fat.get('/.cop')) >= {'yeni', 'gelecek', 'bozuk', 'tarihsiz'}
+    assert 'eski' not in {p.casefold() for p in fat.get('/.cop')}
+    for ad in ('yeni', 'gelecek', 'bozuk', 'tarihsiz'):
+        assert fat.get(f'/.cop/{ad}/veri') == f'icerik-{ad}'.encode()
+    print('Çöp RTC OK: 31 günlük öğe silindi; yeni, gelecekteki, bozuk ve tarihsiz kayıtlar saklandı', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2345,6 +2383,7 @@ def main():
         'bildirim-paneli-d48': bildirim_paneli_kos,
         'ayar-efi-d49': ayar_efi_kos,
         'yerel-giris-d49': yerel_giris_kos,
+        'cop-yas-d49': cop_yas_kos,
         'arsiv-d49': arsiv_kos,
         'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,

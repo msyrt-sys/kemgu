@@ -210,3 +210,11 @@ kullanılır. Sentetik sayaç testi örnek aralığını ve halka
 devrini doğruladı. İki derleyicide QMP görünüm değişimini ve
 süreç kaynaklarının iadesini gözledi. Eski arayüz 10 dakika
 görüntü denetiminde kırmızı verdi. Örnek `18_bellek.png`.
+
+## Ek 2. Çöp kutusunda RTC temizliği
+
+Çöp kutusu açıldığında RTC kaydı 30 günden eski olan öğeler
+temizleniyor. İki derleyicideki QMP senaryosu 31 günlük kaydın
+silindiğini, 29 günlük, gelecekteki, bozuk ve tarihsiz kayıtların
+kaldığını bağımsız FAT okuyucuyla doğruladı. Eski uygulamada 31
+günlük kayıt kaldığı için mutasyon reddedildi. Örnek `19_cop_yas.png`.

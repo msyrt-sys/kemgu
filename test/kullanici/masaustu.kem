@@ -2999,8 +2999,48 @@ işlev dosya_cop_plan_sil(plan: Dizi<MasaCopAdim>) -> tam64 {
     }
     ver 0;
 }
+işlev dosya_cop_zaman(is: tam64) -> tam64 {
+    eğer sis_saat(is)!=0 { ver -1; }
+    değişken a: RtcAn=RtcAn {yil:sis_alan(is,0) olarak tam32,ay:sis_alan(is,1) olarak tam32,
+        gun:sis_alan(is,2) olarak tam32,saat:sis_alan(is,3) olarak tam32,
+        dakika:sis_alan(is,4) olarak tam32,saniye:sis_alan(is,5) olarak tam32};
+    ver takvim_unix(a);
+}
+işlev dosya_cop_zaman_yaz(yuva: metin,is: tam64) -> tam64 {
+    değişken zaman: tam64=dosya_cop_zaman(is);
+    eğer zaman<946684800 { ver 0; }
+    değişken s: metin=tam_metin(zaman);
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    değişken fd: tam64=sis_ac(dosya_yol(yuva,"atildi"),35);
+    eğer fd<0 { ver fd; }
+    değişken y: tam64=sis_yaz(fd,sis_metin_adres(s),n);
+    değişken k: tam64=sis_kapat(fd);
+    eğer y<0 { ver y; }
+    eğer y!=n { ver -5; }
+    ver k;
+}
+işlev dosya_cop_suresi_doldu(yuva: metin,is: tam64,simdi: tam64) -> mantıksal {
+    eğer simdi<946684800+2592000 { ver yanlış; }
+    değişken fd: tam64=sis_ac(dosya_yol(yuva,"atildi"),0);
+    eğer fd<0 { ver yanlış; }
+    değişken n: tam64=sis_oku(fd,is,13);
+    sis_kapat(fd);
+    eğer n<9 veya n>12 { ver yanlış; }
+    değişken t: tam64=0;
+    değişken i: tam64=0;
+    iken i<n {
+        değişken b: tam32=sis_bayt_al(is+i);
+        eğer b<48 veya b>57 { ver yanlış; }
+        t=t*10+((b-48) olarak tam64); i=i+1;
+    }
+    // Eski yuvada tarih yoksa veya RTC geri alınmışsa özgün kayıt korunur.
+    ver t>=946684800 ve t<simdi-2592000;
+}
+
 işlev dosya_cop_yuva_sil(yuva: metin) -> tam64 {
-    değişken r: tam64=sis_sil(dosya_yol(yuva,"yer"));
+    değişken r: tam64=sis_sil(dosya_yol(yuva,"atildi"));
+    eğer r!=0 ve r!= -2 { ver r; }
+    r=sis_sil(dosya_yol(yuva,"yer"));
     eğer r!=0 ve r!= -2 { ver r; }
     ver sis_sil_dizin(yuva);
 }
@@ -3019,6 +3059,7 @@ işlev dosya_cop_at(kaynak: metin,dizin: mantıksal,is: tam64) -> tam64 {
     değişken plan: Dizi<MasaCopAdim> = [];
     r=dosya_cop_plan(plan,kaynak,hedef,dizin,0,is);
     eğer r==0 { r=dosya_cop_yer_yaz(yuva,kaynak); }
+    eğer r==0 { r=dosya_cop_zaman_yaz(yuva,is); }
     eğer r==0 { r=dosya_cop_kopyala(plan,is); }
     eğer r!=0 { dosya_cop_yuva_sil(yuva); ver r; }
     r=sis_esitle();
@@ -3044,8 +3085,18 @@ işlev dosya_cop_geri(yuva: metin,is: tam64) -> tam64 {
     eğer r==0 { r=sis_esitle(); }
     ver r;
 }
+işlev dosya_cop_kalici_sil(yuva: metin,dizin: mantıksal,is: tam64) -> tam64 {
+    değişken yol: metin=dosya_yol(yuva,"veri");
+    değişken plan: Dizi<MasaCopAdim> = [];
+    değişken r: tam64=dosya_cop_plan(plan,yol,"",dizin,0,is);
+    eğer r==0 { r=dosya_cop_plan_sil(plan); }
+    eğer r==0 { r=dosya_cop_yuva_sil(yuva); }
+    ver r;
+}
 işlev dosya_cop_goster(d: &değişken MasaDosya,is: tam64) {
     d.girdiler=[]; d.sec=-1; d.ust=0; d.tik=-1;
+    değişken simdi: tam64=dosya_cop_zaman(is);
+    değişken silindi: mantıksal=yanlış;
     eşleş dosya_liste(MASA_COP_YOL,is) {
         hiç=>{}
         değer(xs)=>{
@@ -3055,21 +3106,20 @@ işlev dosya_cop_goster(d: &değişken MasaDosya,is: tam64) {
                     değişken yuva: metin=dosya_yol(MASA_COP_YOL,e.ad);
                     değişken yol: metin=dosya_cop_yer_oku(yuva,is);
                     eğer metin_uzunluk(yol)>0 ve sis_bilgi(dosya_yol(yuva,"veri"),is)==0 {
-                        dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:sis_alan(is,1)==1,cop_yuva:yuva});
+                        değişken dizin: mantıksal=sis_alan(is,1)==1;
+                        eğer dosya_cop_suresi_doldu(yuva,is,simdi) ve dosya_cop_kalici_sil(yuva,dizin,is)==0 { silindi=doğru; }
+                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva}); }
                     }
                 }
             }
         }
     }
+    eğer silindi { sis_esitle(); }
 }
 işlev dosya_cop_bosalt(d: &MasaDosya,is: tam64) -> tam64 {
     değişken girdiler: Dizi<MasaDosyaGirdi> = d.girdiler;
     için e: girdiler {
-        değişken yol: metin=dosya_yol(e.cop_yuva,"veri");
-        değişken plan: Dizi<MasaCopAdim> = [];
-        değişken r: tam64=dosya_cop_plan(plan,yol,"",e.dizin,0,is);
-        eğer r==0 { r=dosya_cop_plan_sil(plan); }
-        eğer r==0 { r=dosya_cop_yuva_sil(e.cop_yuva); }
+        değişken r: tam64=dosya_cop_kalici_sil(e.cop_yuva,e.dizin,is);
         eğer r!=0 { ver r; }
     }
     ver sis_esitle();

@@ -2261,7 +2261,9 @@ Yeniden girişte parolanızı yazarak açık pencerelere dönün.
 3. Başka bir geçici dosyayı çöpe taşıyın. F7, ardından F9 ve E ile
    çöpü boşaltın. Onay sırasında Esc işlemi iptal eder.
 
-Çöp kutusu `/ev/.cop` altında saklanır.
+Çöp kutusu `/ev/.cop` altında saklanır. F7 ile açıldığında RTC'ye göre
+30 günden eski öğeler temizlenir. Geçerli zaman damgası olmayan
+öğeler geri yüklenebilir durumda kalır.
 
 #### Masaüstünde uygulama alıştırmaları
 
