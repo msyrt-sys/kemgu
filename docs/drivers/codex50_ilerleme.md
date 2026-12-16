@@ -22,6 +22,10 @@ başvuru çıktısına aldığı için kâhinde kırmızı verdi.
 C50-002'de kaydedilen kapanış yarışı ayrı commit'te düzeltildi. Kâhin
 çerçeve iadesiyle birlikte `nc` arka işinin tam çıkış satırını
 bekliyor. Birleşik düzeltmelerle bağımsız 50 turluk kabul başladı.
+Bu kabulde 50/50 tur geçti. Her turda iki derleyiciyle dört QEMU
+başlatması ölçüldü. Toplam 200 başlatmada kapı kırmızısı ve TCP
+sıfırlaması görülmedi. Tamamlanan örnekler `build/dalga50/01-kabul*.log`
+kayıtlarında.
 
 ## 2. ARM SMP doğruluk ve ilerleme ölçümleri
 
@@ -79,3 +83,11 @@ Bölüm 2'de incelenen gruba ait.
 
 `make -f tests/drivers/Makefile.drivers lint` geçti. Kapsam
 mutasyonu ve görev dosyasının bütünlük denetimi C50-005'te.
+
+## Ara tam takım 5
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0 verdi. `d7881d07` için 265 kapı 23 dk 09 sn sürdü. Disk
+denetiminde 0 geçici dizin kaldı. Süre raporu bir doğrudan ve üç
+şemsiye bütçe uyarısı kaydetti. Ham takım, zaman çizelgesi ve kapı
+tablosu `build/dalga50/ara-5/` altında.
