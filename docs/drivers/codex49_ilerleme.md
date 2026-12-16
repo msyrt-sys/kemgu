@@ -150,3 +150,16 @@ içerik, boş sonuç ve sonuçtan açma kâhini de iki derleyicide geçti.
 Günlükler `build/dalga49/arama*.log` altında.
 
 [Dosya arama](dalga49_ekranlar/10_arama.png)
+
+## Ara tam takım 2
+
+Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+yeniden geçti (31 dk 34 sn, çıkış 0). İlk koşuda beş
+kapı aynı süreç listesi ABI uyuşmazlığını bildirdi. Ayrıntılı biçim
+iki argümanlı sistem çağrısının kapasite alanına taşındı. İlk tekrar,
+uygulamadaki kapasite ifadesinin türünü reddetti. İfade düzeltildikten
+sonra ABI denetimi ve iki derleyicinin masaüstü derlemesi geçti.
+Sonraki ölçümde işlevsel kapılar geçti ve dört süre uyarısı görüldü.
+Taslak deneylerinden kalan iki geçici dizin denetimi kırmızıya çevirdi. Deneyler
+bitirildikten sonra tam takım ayrı CPU kümesinde tekrar koşuldu.
+Son tam takım zaman çizelgesi `build/dalga49/ara-2-yalin-zaman.tsv`.
