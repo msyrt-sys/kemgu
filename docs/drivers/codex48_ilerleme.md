@@ -404,3 +404,19 @@ atlayan mutasyon, iki derleyicide de yinelenen yer imi denetiminde
 kırmızı verdi. Kayıtlar `build/dalga48/18-web*.log` altında.
 
 [Yer imi paneli](dalga48_ekranlar/18_yer_imleri.png)
+
+## Ek 2. KEMGU sözdizimi renkleri
+
+Masaüstü düzenleyicisi `.kem` belgelerinde terminal düzenleyicisiyle
+aynı çözümleyiciyi kullanıyor. Anahtar sözcükler, sayılar, dizgiler
+ve yorumlar ayrı renklerle çiziliyor. Görünüm başındaki yorum ve
+ham dizgi durumu korunuyor. Düzenleme ve geri alma bu durumu yeniliyor.
+
+`dalga48-duzenle-renk` iki derleyicide `.kem` anahtar sözcüğünün,
+sayının ve çok satırlı yorumun renklerini PSF pikselleriyle doğruladı.
+Yorum başlangıcını silip geri alma ve eş metinli `.txt` gösterimi
+de geçti. Renkleri kapatan mutasyon iki derleyicide `işlev`
+hücrelerinde kırmızı verdi. Kayıtlar `build/dalga48/19-renk*.log`
+altında.
+
+[KEMGU sözdizimi renkleri](dalga48_ekranlar/19_kem_renkleri.png)

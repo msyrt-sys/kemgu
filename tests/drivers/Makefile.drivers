@@ -2484,3 +2484,12 @@ dalga48-duzenle-kapanis:
 
 _dalga48-duzenle-kapanis: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-kapanis-d48
+
+.PHONY: dalga48-duzenle-renk _dalga48-duzenle-renk
+test-drivers: dalga48-duzenle-renk
+
+dalga48-duzenle-renk:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga48-duzenle-renk
+
+_dalga48-duzenle-renk: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-renk-d48

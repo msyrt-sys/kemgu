@@ -7,6 +7,7 @@ kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu
 kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt, du_atla, du_ileri, du_geri, du_bas, du_son, du_dikey, du_goster, du_sutun, du_imlec_sozcugu, du_sozcuk_adim, du_indeksle, du_satir_bas };
 kullan drivers::duzenle::islem::{ DuGecmis, DuEslesme, du_gecmis, du_duzelt_sinir, du_geri_al, du_metin_baytlari, du_sonraki_eslesme, du_degistir_sinir, du_goto };
+kullan drivers::duzenle::renk::{ DuRenkDurumu, DuRenkAlani, du_renk_durumu, du_renkler };
 kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, HtmlSatir, HTML_BASLIK, HTML_KALIN, HTML_EGIK, HTML_KOD,
     html_belge_bos, html_belge_oku, html_belge_satirlari, html_duz_yazi };
 kullan drivers::ag::http::{ HttpUrl, http_url_tls, http_yon_tls };
@@ -115,6 +116,7 @@ yapı MasaDosya {
 yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; sec: tam32; resim: seçimlik<Tarama>;
     girdi: tam32; numara: mantıksal; katla: mantıksal; kapat_onay: mantıksal; aranan: metin; yerine: metin;
+    renk_bas: tam32; renk_sur: tam64; renk_dur: DuRenkDurumu;
 }
 sabit BELGE_KAYDET: tam32 = 1;
 sabit BELGE_BUL: tam32 = 2;
@@ -4186,7 +4188,8 @@ işlev dosya_fare(t: &değişken MasaTerminal,sx: tam32,sy: tam32,is: tam64) -> 
 
 işlev belge_bos() -> MasaBelge {
     ver MasaBelge {t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
-        girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,aranan:"",yerine:""};
+        girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,aranan:"",yerine:"",
+        renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu()};
 }
 işlev belge_yukle(b: &değişken MasaBelge,yol: metin,is: tam64,duzenle: mantıksal) -> tam64 {
     değişken fd: tam64=sis_ac(yol,0);
@@ -4242,6 +4245,18 @@ işlev belge_girdi_etiketi(girdi: tam32) -> metin {
     eğer girdi==BELGE_DEGISTIR { ver "1 tek, 2 tümü: "; }
     ver "Satıra git: ";
 }
+işlev belge_renk_basla(b: &değişken MasaBelge,bas: tam32) -> DuRenkDurumu {
+    // Görünümün başındaki sözcük durumu çizimler arasında yeniden kullanılır.
+    eğer bas<b.renk_bas veya b.renk_sur!=b.gecmis.surum {
+        b.renk_bas=0; b.renk_sur=b.gecmis.surum; b.renk_dur=du_renk_durumu();
+    }
+    iken b.renk_bas<bas {
+        değişken son: tam32=du_son(&değişken b.t,b.renk_bas);
+        eğer son>b.renk_bas { du_renkler(&değişken b.t,&değişken b.renk_dur,b.renk_bas,son,0,0,yanlış); }
+        b.renk_bas=son+1;
+    }
+    ver b.renk_dur;
+}
 işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
     değişken b: MasaBelge=u.belge;
     değişken gen: tam32=u.konsol.sutunlar;
@@ -4253,12 +4268,24 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
     du_goster(&değişken b.t,n,gen-pay);
     konsol_alan_sil(&değişken u.konsol,0,gen*yuk);
     değişken bas: tam32=du_satir_bas(&değişken b.t,b.t.ust);
+    değişken renkli: mantıksal=duzenle ve belge_uzanti(b.yol,"kem");
+    değişken renk: DuRenkDurumu=du_renk_durumu();
+    eğer renkli ve bas>=0 { renk=belge_renk_basla(&değişken b,bas); }
     değişken y: tam32=0;
     iken y<n ve bas>=0 ve bas<=b.t.boy {
         değişken i: tam32=du_atla(&değişken b.t,bas,b.t.sol);
         değişken son: tam32=du_atla(&değişken b.t,i,gen-pay);
+        değişken satir_son: tam32=du_son(&değişken b.t,son);
         eğer pay>0 { dosya_satir(u,tam_metin((b.t.ust+y+1) olarak tam64),0,y,pay,0x72839a,PNC_IC); }
         dosya_satir(u,belge_baytlar(&değişken b.t,is,i,son),pay,y,gen-pay,TERM_ON,PNC_IC);
+        eğer renkli {
+            değişken alanlar: Dizi<DuRenkAlani> = du_renkler(&değişken b.t,&değişken renk,bas,satir_son,i,son,yanlış);
+            için a: alanlar {
+                değişken sutun: tam32=du_sutun(&değişken b.t,a.bas);
+                değişken boy: tam32=du_sutun(&değişken b.t,a.son)-sutun;
+                dosya_satir(u,belge_baytlar(&değişken b.t,is,a.bas,a.son),pay+sutun-b.t.sol,y,boy,a.renk olarak tam32,PNC_IC);
+            }
+        }
         eğer duzenle {
             değişken h: tam32=i;
             değişken x: tam32=pay;
@@ -4270,7 +4297,7 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
                 değilse { h=du_ileri(&değişken b.t,h); x=x+1; }
             }
         }
-        bas=du_son(&değişken b.t,son)+1; y=y+1;
+        bas=satir_son+1; y=y+1;
     }
     eğer duzenle {
         değişken alt: metin=b.yol;

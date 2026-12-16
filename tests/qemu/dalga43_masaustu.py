@@ -2083,7 +2083,7 @@ def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def main():
-    from dalga48_duzenle import buyuk_kos, profil_kaynagi
+    from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
     senaryolar = {
         'esp-kopya': esp_kopya_kos, 'ayarlar': ayar_kos, 'oturum': oturum_kos, 'cop': cop_kos, 'gop': gop_kos,
@@ -2093,6 +2093,7 @@ def main():
         'duzenle-d48': duzenle_kos,
         'duzenle-kapanis-d48': duzenle_kapanis_kos,
         'duzenle-buyuk-d48': buyuk_kos,
+        'duzenle-renk-d48': renk_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,

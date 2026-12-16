@@ -66,6 +66,23 @@ def satir(i):
     return f'Satir {i:05} '.encode().ljust(63, b'z') + b'\n'
 
 
+def metin_dizini_ac(c):
+    c.vurus('f1', 'alt')
+    c.vurus('ret')
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+    y, _ = uygulama_hucre(c, 168, 116, 'METIN/', on=0x55ffff, satirlar=7)
+    git(c, 184, y + 6)
+    for _ in range(2):
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+
+
+def satira_git(c, no):
+    c.vurus('g', 'ctrl')
+    yaz(c, str(no))
+    c.vurus('ret')
+
+
 def buyuk_kos(w, nvme, sata, veri, elf, ornek):
     from dalga43_masaustu import ACILIS, baslat, kapat
 
@@ -79,11 +96,6 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
 
     def metin(c, no):
         return uygulama_hucre(c, 112, 108, f'atir {no:05}', satirlar=8)
-
-    def konumlan(c, no):
-        c.vurus('g', 'ctrl')
-        yaz(c, str(no))
-        c.vurus('ret')
 
     def ac(c, ad, adet=None):
         y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
@@ -105,11 +117,11 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
             kare('pgdn')
             metin(c, 9)
             kaydir = 1000 * (perf_counter() - bas)
-            konumlan(c, adet * 3 // 4)
+            satira_git(c, adet * 3 // 4)
             metin(c, adet * 3 // 4)
             sureler = [kare(tus) for tus in ('pgup', 'pgdn') * 7]
             bas = perf_counter()
-            konumlan(c, adet)
+            satira_git(c, adet)
             _, ekran = metin(c, adet)
             son = 1000 * (perf_counter() - bas)
             print(f'DALGA48 DÜZENLE {ad} aç {acilis:.1f} ms, sayfa kaydır {kaydir:.1f} ms, sona git {son:.1f} ms, '
@@ -127,14 +139,7 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
-        c.vurus('f1', 'alt')
-        c.vurus('ret')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
-        y, _ = uygulama_hucre(c, 168, 116, 'METIN/', on=0x55ffff, satirlar=7)
-        git(c, 184, y + 6)
-        for _ in range(2):
-            dugme_bekle(c, True)
-            dugme_bekle(c, False)
+        metin_dizini_ac(c)
         ac(c, 'kucuk.txt', girisler['kucuk.txt'])
         if temel:
             ac(c, 'buyuk.txt')
@@ -153,3 +158,51 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
         assert fat.get('/METIN/buyuk.txt') == once[:-64] + b'x' + once[-64:]
         assert fat.get('/METIN/sinir.txt') == dosyalar['sinir.txt']
         fat.verify_info()
+
+
+def renk_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga43_masaustu import ACILIS, baslat, kapat
+
+    metin = 'işlev main() -> tam32 {\n    değişken n: tam32=7;\n    ver n;\n}\n/*\nsürer\neğer yorum\n*/\n'.encode()
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'dosyalar\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()},
+                        'metin': {'ornek.kem': metin, 'ornek.txt': metin}})
+
+    def ac(c, ad):
+        y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
+        git(c, 184, y + 6)
+        for _ in range(2):
+            dugme_bekle(c, True)
+            dugme_bekle(c, False)
+        git(c, 1180, 640)
+
+    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        metin_dizini_ac(c)
+        ac(c, 'ornek.kem')
+        satira_git(c, 2)
+        _, ekran = uygulama_hucre(c, 104, 108, 'işlev', on=65495)
+        ornek.write_bytes(ekran.read_bytes())
+        uygulama_hucre(c, 104 + 8*len('    değişken n: tam32='), 124, '7', on=16760156)
+        satira_git(c, 7)
+        uygulama_hucre(c, 112, 108, 'ğer yorum', on=8563860, satirlar=7)
+        satira_git(c, 5)
+        c.vurus('delete')
+        satira_git(c, 7)
+        uygulama_hucre(c, 112, 108, 'ğer', on=65495, satirlar=7)
+        c.vurus('z', 'ctrl')
+        satira_git(c, 7)
+        uygulama_hucre(c, 112, 108, 'ğer yorum', on=8563860, satirlar=7)
+        c.vurus('f4', 'alt')
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        ac(c, 'ornek.txt')
+        satira_git(c, 2)
+        uygulama_hucre(c, 104, 108, 'işlev')
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    fat = Fat(veri.read())
+    assert fat.get('/METIN/ornek.kem') == fat.get('/METIN/ornek.txt') == metin
+    print('DALGA48 RENK anahtar sözcük, sayı, çok satırlı yorum ve düz metin', flush=True)
