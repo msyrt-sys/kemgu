@@ -25,6 +25,17 @@ tur() (
             python3 -B tests/qemu/surec_elf.py "$w/yuk.elf" --kaynak tests/qemu/dalga51_yuk.kem --derleyici "$derleyici"
             python3 -B tests/qemu/dalga51_cekirdek.py "$w"
             ;;
+        kare)
+            python3 -B - "$w" <<'PY'
+from pathlib import Path
+from sys import argv
+from dalga43_profil import olcum_kaynagi
+olcum_kaynagi(Path("test/kullanici/masaustu.kem"), Path(argv[1]))
+PY
+            python3 -B tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak "$w/masaustu.kem" --derleyici "$derleyici"
+            python3 -B tests/qemu/surec_elf.py "$w/yuk.elf" --kaynak tests/qemu/dalga51_yuk.kem --derleyici "$derleyici"
+            python3 -B tests/qemu/dalga51_kare.py "$w"
+            ;;
         bos|tik)
             python3 -B tests/qemu/surec_elf.py "$w/masaustu.elf" --kaynak test/kullanici/masaustu.kem --derleyici "$derleyici"
             if [[ "$kip" == tik ]]; then

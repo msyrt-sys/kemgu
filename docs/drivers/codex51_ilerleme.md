@@ -150,3 +150,24 @@ düzeyinde doğruladı. Yük AP2'ye sabitlendiğinde C ve self-host'ta C2
 gerçek AP2 kaydında görüldü. Yüzdeyi sıfıra sabitleyen mutasyon iki
 derleyicide de reddedildi. HLT, seyrek tik ve lint kapıları geçti.
 [Görev yöneticisi](dalga51_ekranlar/09_cekirdekler.png)
+
+## 10. Paralel iş ve masaüstü kareleri
+
+Aynı dört parçalı asal eleği, bir ve dört vCPU'da Python kâhiniyle
+karşılaştırıldı. Dört parça toplam 2.063.689 asal verdi. Duvar süresi
+C'de 1,027 → 0,561 sn (1,83×), self-host'ta 1,098 → 0,517 sn (2,12×).
+Her iki derleyiciyle 2 ve 8 vCPU koşuları da aynı toplamı verdi.
+
+Dört vCPU'lu masaüstünde boşta ve üç AP'nin sabitlenmiş arka plan işi
+varken altışar pencere sürükleme karesi ölçüldü. Kare profili konuk
+TSC'sinden, fareden piksele süre QMP ve bağımsız PSF'den alındı.
+
+| Derleyici | Konuk kare medyanı boş → yük | Yükte en uzun konuk kare | Fareden piksele medyan boş → yük |
+| --- | ---: | ---: | ---: |
+| `kemgu` | 7,527 → 14,752 ms | 23,619 ms | 24,612 → 34,238 ms |
+| `codegen` | 7,861 → 15,137 ms | 23,069 ms | 24,395 → 32,315 ms |
+
+`dalga51-kare`, üç arka plan PID'sini karelerden önce ve sonra QMP'de
+doğruladı. Sunum süresini sıfıra sabitleyen mutasyon iki derleyicide de
+reddedildi. Ham kayıtlar `build/dalga51/10-*.log`.
+[Sürükleme karesi](dalga51_ekranlar/10_kare.png)
