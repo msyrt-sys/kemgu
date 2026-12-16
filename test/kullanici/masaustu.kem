@@ -4845,7 +4845,7 @@ işlev masa_izleme_ciz_yazi(t: &değişken MasaTerminal,is: tam64) {
     masa_izleme_satir(t,0,2,"PID   Durum Dilim  Surec");
     masa_izleme_satir(t,47,2,"Blok");
     masa_izleme_satir(t,56,2,"CPU %");
-    değişken n: tam64=sis_surec_listesi(is,256|8);
+    değişken n: tam64=sis_surec_listesi(is,264);
     eğer n<0 { masa_izleme_satir(t,0,3,"Surec listesi okunamadi"); ver; }
     değişken aralik: tam64=sayac.ms-t.gorev.ms;
     değişken ornekle: mantıksal=aralik>=250;
