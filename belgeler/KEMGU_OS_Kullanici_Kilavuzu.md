@@ -2244,8 +2244,11 @@ ayarları kapatır. Kurulu imaj seçiminizi saklar.
 - Resim galerisinde Ctrl+L ile `/ev/resimler` dizinine geçin. +
   ile yakınlaştırın ve sağ okla sonraki resmi açın.
 - Görev yöneticisinde bir deneme sürecini seçin. Delete ve Esc ile
-  isteği iptal edin. Delete ve Enter ile sonlandırın. Son 60 saniyenin
-  CPU ve bellek değerleri grafikte kalır.
+  isteği iptal edin. Delete ve Enter ile sonlandırın. Her satır süreç
+  adını, PID'sini, ayrılmış 4 KiB çerçeve sayısını ve son ölçüm
+  aralığındaki CPU payını gösterir. Çekirdek ve masaüstü çerçeve
+  sayıları üst satırdadır. Son 60 saniyenin CPU ve bellek değerleri
+  grafikte kalır.
 - Dosya aramada `RAPOR` adını aratın ve Enter ile sonucu açın. F2 ile
   içerik aramasına geçip `esik kelimesi` yazın ve bir sonuca tıklayın.
 

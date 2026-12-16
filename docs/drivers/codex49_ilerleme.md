@@ -91,3 +91,19 @@ kırmızı verdi. Kayıtlar `build/dalga49/fsck-acilis-b.log` ve
 `build/dalga49/fsck-mutasyon.log` altında.
 
 [Açılışta disk denetimi bildirimi](dalga49_ekranlar/06_fsck.png)
+
+## 7. Görev yöneticisinin süreç ölçümleri
+
+Mevcut 60 saniyelik grafik, onaylı sonlandırma ve kaynak iadesi
+iki derleyicide tekrar ölçüldü. Süreç listesine ayrılmış 4 KiB blok
+sayısı ve bir ölçüm aralığındaki CPU payı eklendi. Üst satır çekirdek
+ve masaüstü için blok sayılarını gösterir.
+
+QMP kâhini süreç satırındaki blok sayısını fiziksel ayırıcının boş
+çerçeve farkıyla karşılaştırdı ve yoğun sürecin CPU payını doğruladı.
+3.594 çerçevenin tamamı her iki derleyicide de süreç sonlandırılınca
+geri verildi. İptal sırasında çerçeve sayısı değişmedi. Eski masaüstü
+ELF'iyle mutasyon, blok sütununu doğrulayan piksel denetiminde kırmızı
+verdi. Günlükler `build/dalga49/gorev-{taban,d49,mutasyon}.log` altında.
+
+[Görev yöneticisi](dalga49_ekranlar/07_gorev.png)
