@@ -2,7 +2,7 @@
 
 ## 1. QEMU yük taraması
 
-Tarama kök make takımının sınıf haritasından 172 kapı seçiyor.
+Tarama kök make takımının sınıf haritasından 171 kapı seçiyor.
 İki TCG yük konuğu ve hedef aynı iki host CPU'suna sabitlenir.
 Her turda ölçümlü tarifler ve QEMU başlatmaları tutulur.
 `python3 -B tests/qemu/dalga49_yuk_test.py` ve
@@ -260,3 +260,17 @@ USB klavyeli e1000 HTTP kapısı üç yüklü C/self turda tekrar geçti.
 HDA'nın varsayılan zamanlayıcı kipinde bir C koşusunda PCM kaybı
 ile DAC taşması aynı alarmda görüldü. Üç tekrar ve arka uç geri
 çağrısı karşılaştırması C49-005 ve C49-006'da kayıtlı.
+
+## 17. Teslim doğrulaması
+
+Son yürütülebilir kaynaklarla Spark'ta iki ardışık
+`make -k -j10 --output-sync=target test_tumu_olcum` geçti.
+Nihai ilk tam takım 31 dk 56 sn, ikinci tam takım
+31 dk 29 sn sürdü. Arada test veya çekirdek kaynağı
+değişmedi. İkinci koşumun zaman çizelgesi
+`build/dalga49/son-takim-zaman.tsv`. Sürücü lint kapısı geçti.
+
+Genel yük taraması 171 kapı seçiyor. Yayımlanan ölçüm CSV'sinde
+üç kapının on turu, ARM64 SMP'nin iki ilk turu var. Kalan kapıların
+on turluk yük sonuçları tamamlanmadı. ARM64 SMP ve ARM ağ yalıtımı
+için elde edilen kök tanıları bulgular dosyasında yer alıyor.
