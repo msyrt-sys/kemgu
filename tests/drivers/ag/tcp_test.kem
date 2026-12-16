@@ -18,10 +18,20 @@ işlev main() -> tam32 {
     n=tcp_bas_yaz(b,0,0,2,1,20,10,10,23,16,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,6);
     tcp_kapat_iste(&değişken s); n=tcp_cikar(&değişken s,b,0,7);
     v=tcp_baslik(b,0,n,1,2); eğer v.bayrak!=17 veya s.durum!=TCP_FIN_1 veya s.sonraki!=24 { ver 6; }
+    // Alım halkasında 248 bayt boş kalırken eş FIN gönderir. Son ACK'yi
+    // uygulamanın tamponu boşaltması izler. 248 + 1024 > 2048 / 2.
+    s.rx_boy=1800;
     n=tcp_bas_yaz(b,0,0,2,1,20,10,10,23,17,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,8);
     eğer s.durum!=TCP_KAPANIYOR veya s.beklenen!=11 { ver 7; }
     n=tcp_bas_yaz(b,0,0,2,1,20,10,11,24,16,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,9);
     eğer s.durum!=TCP_SURE_BEKLE { ver 8; }
+    n=tcp_cikar(&değişken s,b,0,9); v=tcp_baslik(b,0,n,1,2);
+    eğer v.bayrak!=16 veya v.ack!=11 veya v.pencere!=248 { ver 14; }
+    eğer tcp_oku(&değişken s,b,0,1024)!=1024 veya tcp_cikar(&değişken s,b,0,10)!=0 { ver 15; }
+    n=tcp_bas_yaz(b,0,0,2,1,20,10,11,0,4,0); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,11);
+    tcp_sure(&değişken s,4008);
+    eğer s.durum!=TCP_SURE_BEKLE veya s.hata_kodu!=0 { ver 16; }
+    eğer tcp_oku(&değişken s,b,0,1024)!=776 veya tcp_oku(&değişken s,b,0,1)!=0 { ver 17; }
     tcp_sure(&değişken s,4009); eğer s.durum!=TCP_KAPALI { ver 9; }
 
     değişken dar: TcpBag = tcp_yeni(1,2,10,20,100,rx,tx);
@@ -33,5 +43,7 @@ işlev main() -> tam32 {
     eğer n!=20 { ver 12; }
     v=tcp_baslik(b,0,n,1,2);
     eğer v.bayrak!=16 veya v.ack!=10 veya v.pencere!=1216 { ver 13; }
+    n=tcp_bas_yaz(b,0,0,2,1,20,10,10,0,4,0); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken dar,&v,b,0,3);
+    eğer dar.durum!=TCP_KAPALI veya dar.hata_kodu!= -104 { ver 18; }
     ver 0;
 }
