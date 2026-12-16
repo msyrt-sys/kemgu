@@ -347,3 +347,8 @@ yenilendi. Araç 16 kâhini güncel 128 adımlık geçmişin sarma sınırını
 sınayacak biçimde düzeltildi. Kapı yüzeyi, seçici, kayıt denetimi
 ve araç kapısı tekil tekrarda yeşil. Kayıtlar
 `build/dalga48/ara-3{-kirmizi-rapor.txt,-harita-tekrar.log,-arac16-tekrar.log,.log}` altında.
+
+Temizlikten sonraki Spark tekrarı 20 dk 57 sn sürdü ve 264 kapıyla
+yeşil bitti. Çıkış kodu 0. Kapı yüzeyi, seçici ve Araç 16 bu koşuda
+geçti. Yeni geçici dizin sayısı 0. Ham çıktı, zaman çizelgesi ve
+rapor `build/dalga48/ara-3-tekrar{.log,-zaman.tsv,-rapor.txt}` altında.
