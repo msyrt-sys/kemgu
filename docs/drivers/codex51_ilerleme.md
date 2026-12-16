@@ -268,3 +268,15 @@ otomatik kipe geçiş açıklandı. İki belge bağlantısı ve açılış işar
 doğrulandı. Bozuk bağlantı mutasyonu reddedildi. `dalga51-yuva` iki
 derleyicide bozuk yuvadan dönüşü ve iyi sürümün kalıcılaşmasını yeniden
 doğruladı. Lint geçti. Ham kayıtlar `build/dalga51/16-*.log`.
+
+## 17. İki ardışık tam takım
+
+Spark'ta aynı `65b3804c` commit'i için
+`make -k -j10 --output-sync=target test_tumu_olcum` ardışık iki kez
+çıkış 0 verdi. İlk koşu 21 dk 38 sn, ikinci koşu 21 dk 35 sn sürdü.
+Her rapor 264 kapı gösterdi. Başlangıçta ve sonda geçici dizin sayısı
+sıfırdı. APIC ve çok süreçli çocuk kapılarının bileşik süre bütçesi
+uyarıları iki koşuda da sürdü. `git diff --check origin/main` ve lint
+geçti, 50 değişen yol kapsamla eşleşti. Claude'un görev dosyası ilk
+commit'teki içerikle aynı. Ham kayıtlar `build/dalga51/tam-17a/` ve
+`build/dalga51/tam-17b/`.
