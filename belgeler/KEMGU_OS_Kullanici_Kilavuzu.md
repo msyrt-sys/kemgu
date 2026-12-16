@@ -1889,6 +1889,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
+| Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |
 | Ayarlar'da F5, F6 | Parlaklığı ve boşta ekranın kapanma süresini değiştirir | `dalga44-ekran` |
 | Ayarlar'da F11 | Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, akşam 19:00'dan itibaren koyu tema uygulanır. | `dalga45-otomatik-tema` |
 | Super+Ok | Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer. | `dalga45-doseme` |
@@ -2218,6 +2219,17 @@ Etkin sistem veya ev bölümünü taşıyan USB diskini bu işlem ayırmaz.
    Ayarlar yeniden başlatma isterse yeni kip sonraki açılışta uygulanır.
 
 Görünüm ve sistem ayarları kurulu imajda `/ayarlar` altında saklanır.
+F6 ile boşta ekran süresini ayarlayabilirsiniz.
+
+Kurulu x86 sisteminde yönetici hesabıyla Ayarlar'da F12'ye basın.
+Açılış ESP'sindeki `/EFI/KEMGU/AYAR.TXT` satırlarını görür ve tek
+satırlık değişikliği Enter ile kaydedersiniz. Örneğin `ntp=kapali`
+otomatik saat eşitlemesini kapatır. `ag_log=kapali` ağ günlüğünü
+kapatır. Bir günlük alıcısını `ag_log=IPv4:port` biçiminde, düzeyi
+`ag_log_duzey=bilgi`, `uyari` veya `hata` olarak girin.
+`surucu_kapali=hda` sürücüyü sonraki açılış için kapatır,
+`surucu_acik=hda` aynı kaydı kaldırır. Bu ayarlar sonraki
+açılışta uygulanır. Geçersiz girişte pencere hata gösterir.
 
 #### Pencere gölgesi ve açılış animasyonu
 

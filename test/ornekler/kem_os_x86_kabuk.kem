@@ -4029,6 +4029,77 @@ küresel değişken ag_gunluk_duzey: tam32=0;
 küresel değişken ag_gunluk_konum: tam64=0;
 küresel değişken ag_gunluk_sonraki: tam64=0;
 küresel değişken ag_gunluk_ilk: tam64=0;
+işlev kd_efi_ayar_ayrac(s: metin,ayrac: tam32) -> tam32 {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) ve (metin_bayt(s,i) olarak tam32)!=ayrac { i=i+1; }
+    ver i;
+}
+işlev kd_efi_ayar_gecerli(ad: metin,deger: metin) -> mantıksal {
+    eğer bm_esit(ad,"ntp") { ver bm_esit(deger,"acik") veya bm_esit(deger,"kapali"); }
+    eğer bm_esit(ad,"ag_log_duzey") {
+        ver bm_esit(deger,"bilgi") veya bm_esit(deger,"uyari") veya bm_esit(deger,"hata");
+    }
+    eğer bm_esit(ad,"ag_log") {
+        eğer bm_esit(deger,"kapali") { ver doğru; }
+        değişken i: tam32=kd_efi_ayar_ayrac(deger,58);
+        değişken ip: tam64=ag_ip_oku(kd_bas(deger,i));
+        değişken port: tam64=kd_sayi_arg(kd_kalan(deger,i));
+        ver ip>0 ve (ip>>24)!=127 ve (ip>>24)<224 ve port>0 ve port<=65535;
+    }
+    eğer bm_esit(ad,"surucu_kapali") veya bm_esit(ad,"surucu_acik") {
+        değişken suruculer: Dizi<metin> = ["xhci","nvme","ahci","hda","ac97","sol","smp","ecm",
+            "e1000","e1000e","igb","virtio-net","rtl8139","i219"];
+        için s: suruculer { eğer bm_esit(deger,s) { ver doğru; } }
+    }
+    ver yanlış;
+}
+
+işlev kd_efi_ayar_degistir(d: &değişken KabukDisk,satir: metin) -> sonuç<mantıksal,metin> {
+    değişken ayr: tam32=kd_efi_ayar_ayrac(satir,61);
+    değişken ad: metin=kd_bas(satir,ayr);
+    değişken deger: metin=kd_kalan(satir,ayr);
+    eğer ayr==metin_uzunluk(satir) veya değil kd_efi_ayar_gecerli(ad,deger) { ver hata("gecersiz acilis ayari"); }
+    eğer değil uefi_mi() veya d.kok<0 veya d.veri<0 { ver hata("acilis ESP yok"); }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya değil kd_hub_bagli(d,k.indeks) { ver hata("acilis ESP yok"); }
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/AYAR.TXT"};
+    değişken eski: Dizi<dtam8> = [];
+    değişken var: mantıksal=yanlış;
+    eşleş kd_icerik(d,y) {
+        hata(e)=>{eğer değil bm_esit(e,"bulunamadi") { ver hata(e); }}
+        tamam(b)=>{eski=b; var=doğru;}
+    }
+    eğer dizi_boyut(eski)>256 { ver hata("acilis ayari boyu"); }
+    değişken xs: Dizi<metin> = [];
+    değişken i: tam32=0;
+    değişken ac: mantıksal=bm_esit(ad,"surucu_acik");
+    değişken surucu: mantıksal=ac veya bm_esit(ad,"surucu_kapali");
+    değişken satir_adi: metin=ad;
+    eğer surucu { satir_adi="surucu_kapali"; }
+    iken i<dizi_boyut(eski) {
+        değişken j: tam32=i;
+        iken j<dizi_boyut(eski) ve oku_u8(eski,j)!=10 { j=j+1; }
+        değişken n: tam32=j-i;
+        eğer n>0 ve oku_u8(eski,j-1)==13 { n=n-1; }
+        değişken once: metin=utf8_kodla(utf8_bayt_coz(eski,i,n));
+        değişken o: tam32=kd_efi_ayar_ayrac(once,61);
+        değişken ayni: mantıksal=bm_esit(kd_bas(once,o),satir_adi);
+        eğer surucu ve ayni { ayni=bm_esit(kd_kalan(once,o),deger); }
+        eğer değil ayni { dizi_ekle(xs,once); }
+        i=j+1;
+    }
+    eğer değil ac { dizi_ekle(xs,satir); }
+    eşleş kd_satir_baytlari(xs,256,"acilis ayari boyu") {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eşleş kd_esp_yaz(d,y,b,var) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{ver tamam(doğru);}
+            }
+        }
+    }
+}
+
 işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
     eğer d.kok<0 { ver; }
     değişken k: KabukBag=dizi_al(d.baglar,d.kok);
@@ -4043,6 +4114,11 @@ işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
             iken son<n ve oku_u8(b,son)!=10 { son=son+1; }
             değişken boy: tam32=son-i;
             eğer boy>0 ve oku_u8(b,son-1)==13 { boy=boy-1; }
+            eğer boy==8 ve imza_esit(b,i,"ntp=acik") { güvensiz { ag_ntp_oto=1; } }
+            eğer boy==10 ve imza_esit(b,i,"ntp=kapali") { güvensiz { ag_ntp_oto=0; } }
+            eğer boy==13 ve imza_esit(b,i,"ag_log=kapali") {
+                güvensiz { ag_gunluk_ip=0; ag_gunluk_port=0; }
+            }
             eğer boy>7 ve boy<=29 ve imza_esit(b,i,"ag_log=") {
                 değişken hedef: metin=utf8_kodla(utf8_bayt_coz(b,i+7,boy-7));
                 değişken iki: tam32=0;

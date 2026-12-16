@@ -163,3 +163,13 @@ Sonraki ölçümde işlevsel kapılar geçti ve dört süre uyarısı görüldü
 Taslak deneylerinden kalan iki geçici dizin denetimi kırmızıya çevirdi. Deneyler
 bitirildikten sonra tam takım ayrı CPU kümesinde tekrar koşuldu.
 Son tam takım zaman çizelgesi `build/dalga49/ara-2-yalin-zaman.tsv`.
+
+## 11. Birleşik Ayarlar
+
+F12, kurulu x86 masaüstünde yetkili kullanıcıya açılış ESP'sindeki
+`AYAR.TXT` ayarlarını gösterir. NTP, ağ günlüğü ve sürücü kara
+listesi satırları diğer kayıtları koruyarak ESP günlüğüyle yazılır.
+Geçersiz değer reddedildi ve ham dosya aynı kaldı. NTP değişikliği
+yeniden açılışta etkinleşti. `dalga49-ayarlar` senaryosu iki
+derleyiciyle geçti. Önceki masaüstü iki derleyicide F12 görüntü
+denetimini geçemedi. Ekran örneği `11_ayarlar.png`.

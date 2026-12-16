@@ -2520,3 +2520,11 @@ dalga49-arama:
 
 _dalga49-arama: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh arama-d49
+
+.PHONY: dalga49-ayarlar _dalga49-ayarlar
+test-drivers: dalga49-ayarlar
+dalga49-ayarlar:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga49-ayarlar
+
+_dalga49-ayarlar: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh ayar-efi-d49

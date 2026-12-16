@@ -1573,12 +1573,19 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
     }
-    eğer tur<0 veya tur>4 veya n<1 veya n>17312 { ver -22; }
-    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) { ver -22; }
+    eğer tur<0 veya tur>5 veya n<1 veya n>17312 { ver -22; }
+    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
     değişken i: tam32=0;
     iken (i olarak tam64)<n { yaz_u8(x,i,kis_buf_oku8(p,i) olarak tam64); i=i+1; }
+    eğer tur==5 {
+        değişken s: metin=utf8_kodla(utf8_bayt_coz(x,0,n olarak tam32));
+        eşleş kd_efi_ayar_degistir(&değişken b.disk,s) {
+            hata(e)=>{eğer bm_esit(e,"gecersiz acilis ayari") { ver -22; } ver ksv_hata(e);}
+            tamam(v)=>{b.degisti=doğru; ver 0;}
+        }
+    }
     değişken a: SistemAyarlari=ayar_varsayilan();
     değişken yol: metin="/ayarlar/erisim";
     eğer tur==1 {

@@ -131,7 +131,7 @@ sabit BELGE_SATIR: tam32 = 6;
 sabit BELGE_SINIRI: tam32 = 2097152;
 yapı MasaErisim {
     olcek: tam32; tema: tam32; yumusak: mantıksal; etkiler: mantıksal; duvar: metin; duvar_bolge: tam64; sistem: SistemAyarlari;
-    kurulu: mantıksal; sec: tam32; duzen: tam32; girdi: metin; ileti: metin;
+    kurulu: mantıksal; sec: tam32; duzen: tam32; girdi: metin; ileti: metin; efi: metin;
     kipler: tam64; kip: tam32; ekran_degisti: mantıksal; ses: tam32; parlaklik: tam32; bos_sn: tam32;
 }
 yapı MasaWeb {
@@ -2381,7 +2381,7 @@ işlev masa_kisayol_ciz(m: &PencereMasa,k: &MasaKisayol) -> mantıksal {
 
 işlev masa_erisim_bos() -> MasaErisim {
     ver MasaErisim {olcek:1,tema:0,yumusak:yanlış,etkiler:yanlış,duvar:"",duvar_bolge:0,sistem:ayar_varsayilan(),
-        kurulu:yanlış,sec:-1,duzen:-1,girdi:"",ileti:"",kipler:0,kip:0,ekran_degisti:yanlış,ses:100,parlaklik:100,bos_sn:300};
+        kurulu:yanlış,sec:-1,duzen:-1,girdi:"",ileti:"",efi:"",kipler:0,kip:0,ekran_degisti:yanlış,ses:100,parlaklik:100,bos_sn:300};
 }
 işlev masa_erisim_oku(is: tam64) -> MasaErisim {
     değişken a: MasaErisim=masa_erisim_bos();
@@ -2523,6 +2523,28 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     güvensiz { masa_simgeleri_sigar(masa_font_baglam,m); }
     ver sis_ekran_temizle(PNC_ARKA olarak tam64)==0;
 }
+işlev masa_efi_oku(is: tam64) -> metin {
+    değişken fd: tam64=sis_ac("/EFI/KEMGU/AYAR.TXT",0);
+    eğer fd<0 { ver ""; }
+    değişken n: tam64=sis_oku(fd,is,257);
+    sis_kapat(fd);
+    eğer n<=0 veya n>256 { ver ""; }
+    sis_bayt_koy(is+n,0);
+    ver metin_kes(sis_dize(is),0,n olarak tam32);
+}
+işlev masa_efi_satirlar(t: &değişken MasaTerminal,a: &MasaErisim) {
+    değişken i: tam32=0;
+    değişken satir: tam32=10;
+    eğer metin_uzunluk(a.efi)==0 { masa_ayar_satir(t,a,satir,"AYAR.TXT boş"); }
+    iken i<metin_uzunluk(a.efi) ve satir<t.konsol.satirlar {
+        değişken son: tam32=i;
+        iken son<metin_uzunluk(a.efi) ve metin_bayt(a.efi,son)!=10 { son=son+1; }
+        değişken n: tam32=son-i;
+        eğer n>0 ve metin_bayt(a.efi,son-1)==13 { n=n-1; }
+        masa_ayar_satir(t,a,satir,metin_kes(a.efi,i,n));
+        i=son+1; satir=satir+1;
+    }
+}
 işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     değişken yazi: metin="Yazı 1x  F2";
@@ -2557,6 +2579,7 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         değişken aciklama: metin="Yol, - (düz), boş (varsayılan)";
         eğer a.duzen==4 { aciklama="UTC veya +SS:DD"; }
         eğer a.duzen==6 { aciklama="IPv4/Önek Geçit DNS"; }
+        eğer a.duzen==16 { aciklama="AYAR.TXT anahtar=değer"; }
         eğer alt>0 { masa_ayar_satir(t,&a,alt-1,aciklama); }
         değişken girdi: metin=a.girdi;
         değişken kes: tam32=metin_uzunluk(girdi)-t.konsol.sutunlar+2;
@@ -2565,6 +2588,7 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
             girdi=metin_kes(girdi,kes,metin_uzunluk(girdi)-kes);
         }
         masa_ayar_satir(t,&a,alt,metin_birlestir("> ",girdi));
+        eğer a.duzen==16 { masa_efi_satirlar(t,&a); }
     } değilse {
         eğer a.kipler>0 {
             masa_ayar_satir(t,&a,7,metin_birlestir("Ekran: ",masa_ekran_adi(a.kip)));
@@ -2588,6 +2612,7 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         masa_ayar_satir(t,&a,14,metin_birlestir(metin_birlestir("Tekrar: ",tam_metin(a.sistem.tekrar_hizi olarak tam64))," Hz F8"));
         masa_ayar_satir(t,&a,15,metin_birlestir(metin_birlestir("Arayüz %",tam_metin(a.sistem.arayuz_olcegi olarak tam64))," F10"));
         eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,&a,alt,a.ileti); }
+        değilse eğer a.kurulu { masa_ayar_satir(t,&a,alt,"Açılış ayarları F12"); }
     }
 }
 işlev masa_ayar_gorunum(a: &değişken MasaErisim,yeni: MasaErisim,is: tam64) -> mantıksal {
@@ -2656,6 +2681,14 @@ işlev masa_ayar_duzen_bitir(a: &değişken MasaErisim,m: &değişken PencereMas
     değişken veri: metin=a.girdi;
     değişken duzen: tam32=a.duzen;
     a.duzen=-1; a.girdi="";
+    eğer duzen==16 {
+        masa_metin_yaz(is,veri);
+        değişken r: tam64=sis_masa_ayar_yaz(5,is,metin_uzunluk(veri) olarak tam64);
+        a.ileti="Açılış ayarı kaydedildi";
+        eğer r<0 { a.ileti="Açılış ayarı kaydedilemedi"; }
+        eğer r== -22 { a.ileti="Geçersiz açılış ayarı"; }
+        ver;
+    }
     eğer duzen==4 { masa_ayar_sistem(a,[metin_birlestir("saat_dilimi=",veri)],is); ver; }
     eğer duzen==6 {
         değişken p: Dizi<metin> = term_parca(veri);
@@ -2715,6 +2748,7 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         masa_ayar_gorunum(a,yeni,is);
     }
     değilse eğer kod==68 { masa_ayar_sec(a,15,is); }
+    değilse eğer kod==88 ve a.kurulu { a.duzen=16; a.girdi=""; a.ileti=""; a.efi=masa_efi_oku(is); }
     değilse eğer kod==87 {
         değişken tema: metin="tema=otomatik";
         eğer a.sistem.tema_otomatik { tema="tema=elle"; }

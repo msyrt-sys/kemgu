@@ -2234,6 +2234,53 @@ def arama_d49_kos(w, nvme, sata, veri, elf, ornek):
     print(f'DALGA49 ARAMA OK {len(dosyalar)} dosya, Türkçe ve blok sınırı, süre={sure:.3f} sn')
 
 
+def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga12_imaj import SECTOR
+    from tani_esp import tani_esp
+
+    esp, *_ = bolumler(nvme.disk)
+    once = b'# QMP ayar kopru\nntp=acik\nag_log=kapali\n'
+    with esp.disk.open('r+b') as f:
+        f.seek(esp.start * SECTOR)
+        f.write(tani_esp(esp.read(), ayar=once))
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 1
+        konum = baslat(c)
+        ayarlar_ac(c)
+        uygulama_hucre(c, 88, 228, 'Açılış ayarları F12')
+
+        def yaz_ayar(ad, deger, sonuc):
+            tus_vur(c, 'f12')
+            uygulama_hucre(c, 88, 212, 'AYAR.TXT anahtar=değer')
+            from uefi_kabuk_kahin import keys
+            for harf in ad:
+                tus, shift = ('equal', True) if harf == '_' else keys(harf)
+                c.vurus(tus, 'shift' if shift else None)
+            c.vurus('0', 'shift')
+            c.input(deger)
+            uygulama_hucre(c, 88, 228, sonuc)
+
+        yaz_ayar('ntp', 'gecersiz', 'Geçersiz açılış ayarı')
+        assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
+        yaz_ayar('ntp', 'kapali', 'Açılış ayarı kaydedildi')
+        yaz_ayar('surucu_kapali', 'hda', 'Açılış ayarı kaydedildi')
+        screendump(q.f, ornek, q.response)
+        tikla(c, 630, 83)
+        kapat(c, konum)
+        c.shutdown()
+    beklenen = b'# QMP ayar kopru\nag_log=kapali\nntp=kapali\nsurucu_kapali=hda\n'
+    assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == beklenen
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 0
+        c.shutdown()
+    print('Ayarlar EFI OK: geçersiz giriş diske yazılmadı, NTP yeniden açılışta kapalı, diğer satırlar korundu', flush=True)
+
+
 def main():
     from dalga48_duzenle import buyuk_kos, profil_kaynagi, renk_kos
 
@@ -2249,6 +2296,7 @@ def main():
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
         'bildirim-paneli-d48': bildirim_paneli_kos,
+        'ayar-efi-d49': ayar_efi_kos,
         'arsiv-d49': arsiv_kos,
         'arama-d49': arama_d49_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
