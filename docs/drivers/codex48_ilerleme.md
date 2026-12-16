@@ -228,3 +228,9 @@ Tekil kapı iki derleyicide yeşil. Her derleyicinin geçerli LLVM
 IR çıktısı kabul edildi, MMIO okumasından `volatile` kaldırılan
 kopyası reddedildi. Kayıtlar `build/dalga48/ara-2-mmio-tekrar.log`
 ve `build/dalga48/ara-2-mmio-mutasyon-iki.log` altında.
+
+Geçici dizinler ve `__pycache__` yeniden temizlendikten sonra
+Spark tekrarı 21 dk 02 sn sürdü ve 264 kapıyla yeşil bitti.
+MMIO, HTTP ve ARM64 SMP geçti. Çıkış kodu 0, yeni geçici dizin
+sayısı 0. Çıktı, zaman çizelgesi ve rapor
+`build/dalga48/ara-2-tekrar{.log,-zaman.tsv,-rapor.txt}` altında.
