@@ -1605,6 +1605,53 @@ def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
     print('DALGA45 PNG OK tam ekran, pencere, alan, boş seçim ve galeride açma', flush=True)
 
 
+def bildirim_paneli_kos(w, nvme, sata, veri, elf, ornek):
+    from dalga42_masaustu_kahin import bildirim_goster
+
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+    ag_yok, png = 'Ağ yok', 'Ekran görüntüsü kaydedildi'
+    bildirimler = [ag_yok, ag_yok, png, ag_yok, ag_yok, ag_yok, png, png]
+
+    def satir(c, n, s):
+        return uygulama_hucre(c, 32, (n+2)*16, s, arka=0x384c65)
+
+    def gorunum(c, bas):
+        for i, ad in enumerate(list(reversed(bildirimler))[bas:bas+6], 1):
+            _, ekran = satir(c, i, ad + '  09:42')
+        return ekran
+
+    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none'), 'rtc_baslangic': RTC.replace(second=0)}
+    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        tus_vur(c, 'f3', 'alt')
+        satir(c, 0, 'Bildirim geçmişi')
+        satir(c, 1, 'Henüz bildirim yok')
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
+        for ad in bildirimler:
+            if ad == png:
+                tus_vur(c, 'print')
+            else:
+                tikla(c, 1156, 790)
+            bildirim_goster(c, ad)
+        tus_vur(c, 'f3', 'alt')
+        ornek.write_bytes(gorunum(c, 0).read_bytes())
+        for tus, bas in (('pgdn', 2), ('home', 0), ('end', 2), ('up', 1), ('pgup', 0)):
+            tus_vur(c, tus)
+            gorunum(c, bas)
+        tus_vur(c, 'esc')
+        uygulama_hucre(c, 200, 32, ' ', arka=0x101f31)
+        c.vurus('esc', 'ctrl', 'shift')
+        kapat(c, konum, esc=False)
+        c.shutdown()
+    fat = Fat(veri.read())
+    dizin = next(a for a in fat.directory(fat.root) if a.casefold() == 'resimler')
+    assert sum(a.casefold().endswith('.png') for a in fat.get('/' + dizin)) == 3
+    print('DALGA48 BİLDİRİM paneli sekiz gerçek bildirim, saat, sıra, kaydırma ve kapatma', flush=True)
+
+
 def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
@@ -2096,6 +2143,7 @@ def main():
         'duzenle-renk-d48': renk_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,
+        'bildirim-paneli-d48': bildirim_paneli_kos,
         'pano-gecmis': pano_gecmis_kos, 'masa-yardim': masa_yardim_kos, 'olcekli-profil': olcekli_profil_kos,
         'bilimsel-hesap': bilimsel_hesap_kos,
         'notlar-markdown': notlar_markdown_kos,

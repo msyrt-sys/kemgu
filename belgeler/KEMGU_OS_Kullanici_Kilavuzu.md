@@ -1954,6 +1954,9 @@ kaldığı tanı günlüğünde görülürse üçüncü açılışta devreye gir
 Masaüstü bir bildirim gösterir ve sorunlu sürücü o açılışta kapalı
 kalır. Temiz kapanış sayacı sıfırlar.
 
+Alt+F3 bildirim geçmişini açar. Oklar ve PgUp/PgDn listeyi kaydırır.
+Home ve End listenin başına veya sonuna gider. Esc paneli kapatır.
+
 #### Güvenli kiple açılış ve günlük
 
 Otomatik güvenli kip bildirimi çıkarsa Sistem penceresindeki açılış
@@ -2265,8 +2268,9 @@ Terminalde `indir` tamamlanınca, bir USB aygıtı takılınca veya imzalı
 güncelleme B yuvasına yazılınca sağ altta üç saniyelik bildirim görünür.
 Başarısız işlemler terminal veya seri kabukta hata iletisi gösterir.
 Alt+F3, bu oturumdaki son 16 bildirimi en yeniden başlayarak gösterir.
-Birden çok sayfa varsa yukarı ve aşağı oklarla kaydırın. Esc veya
-Alt+F3 paneli kapatır.
+Her bildirimin saati yanında görünür. Oklar bir satır, PgUp ve PgDn
+bir sayfa kaydırır. Home en yeni bildirimlere, End listenin sonuna
+gider. Esc veya Alt+F3 paneli kapatır.
 
 #### Erişilebilirlik
 

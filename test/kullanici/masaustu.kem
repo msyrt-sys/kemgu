@@ -2261,7 +2261,22 @@ işlev masa_bildirim_gecmis_ekle(g: &değişken MasaBildirimGecmis,tur: tam32,sa
     eğer dizi_boyut(g.ogeler)<MASA_BILDIRIM_GECMIS { dizi_ekle(g.ogeler,oge); }
     değilse { dizi_yaz(g.ogeler,g.yaz,oge); }
     g.yaz=(g.yaz+1)%MASA_BILDIRIM_GECMIS;
-    g.ust=0;
+    eğer g.acik ve g.ust>0 {
+        g.ust=masa_alt(g.ust+1,masa_ust(0,dizi_boyut(g.ogeler)-MASA_BILDIRIM_SATIR));
+    } değilse { g.ust=0; }
+}
+işlev masa_bildirim_gecmis_tus(g: &değişken MasaBildirimGecmis,kod: tam64) {
+    değişken son: tam32=masa_ust(0,dizi_boyut(g.ogeler)-MASA_BILDIRIM_SATIR);
+    eğer kod==327 { g.ust=0; }
+    değilse eğer kod==335 { g.ust=son; }
+    değilse {
+        değişken adim: tam32=0;
+        eğer kod==328 { adim= -1; }
+        değilse eğer kod==336 { adim=1; }
+        değilse eğer kod==329 { adim=0-MASA_BILDIRIM_SATIR; }
+        değilse eğer kod==337 { adim=MASA_BILDIRIM_SATIR; }
+        g.ust=masa_ust(0,masa_alt(son,g.ust+adim));
+    }
 }
 işlev masa_bildirim_iki(sayi: tam64) -> metin {
     eğer sayi<10 { ver metin_birlestir("0",tam_metin(sayi)); }
@@ -2286,7 +2301,7 @@ işlev masa_bildirim_gecmis_ciz(m: &PencereMasa,g: &MasaBildirimGecmis) -> mant�
         eğer değil masa_panel_satir(m,(3+i) olarak tam64,yazi,yanlış) { ver yanlış; }
         i=i+1;
     }
-    ver masa_panel_satir(m,9,"Oklar Kaydır   Esc Kapat",yanlış);
+    ver masa_panel_satir(m,9,"Oklar/PgUp/PgDn   Home/End   Esc",yanlış);
 }
 
 işlev masa_kilit_sil(taban: tam64,bas: tam32,son: tam32) {
@@ -6170,11 +6185,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer gecmis_tusu veya ham_kod==1 {
                         gecmis_bildirim.acik=yanlış;
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(32,32,320,128));
-                    } değilse eğer ham_kod==328 ve gecmis_bildirim.ust>0 {
-                        gecmis_bildirim.ust=gecmis_bildirim.ust-1;
-                    } değilse eğer ham_kod==336 ve gecmis_bildirim.ust+MASA_BILDIRIM_SATIR<dizi_boyut(gecmis_bildirim.ogeler) {
-                        gecmis_bildirim.ust=gecmis_bildirim.ust+1;
-                    }
+                    } değilse { masa_bildirim_gecmis_tus(&değişken gecmis_bildirim,ham_kod); }
                 } değilse {
                     eğer menu.acik { masa_menu_sil(&değişken h,&m,&menu); menu.acik=yanlış; }
                     gecmis_bildirim.acik=doğru; gecmis_bildirim.ust=0;

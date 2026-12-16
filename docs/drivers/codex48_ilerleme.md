@@ -420,3 +420,19 @@ hücrelerinde kırmızı verdi. Kayıtlar `build/dalga48/19-renk*.log`
 altında.
 
 [KEMGU sözdizimi renkleri](dalga48_ekranlar/19_kem_renkleri.png)
+
+## Ek 3. Bildirim geçmişi paneli
+
+Alt+F3 ile açılan panelde PgUp/PgDn sayfa, Home/End listenin başı
+ve sonu için çalışıyor. Oklar satır kaydırıyor. Yeni bildirim
+gelirse eski satırlara bakılan konum korunuyor.
+
+`dalga48-bildirim-paneli` iki derleyicide boş paneli ve sekiz
+gerçek masaüstü bildirimini PSF pikselleriyle doğruladı. Sıra,
+RTC saati, sayfa hareketi, sınırlar ve Esc ile kapatma sınandı.
+Görüntü kaydı bildirimlerinin karşılığı olan üç PNG, konak FAT
+okuyucusunda bulundu. PgDn hareketini kaldıran mutasyon iki
+derleyicide ilk görünür kayıtta kırmızı verdi. Kayıtlar
+`build/dalga48/20-bildirim*.log` altında.
+
+[Bildirim geçmişi paneli](dalga48_ekranlar/20_bildirim_gecmisi.png)

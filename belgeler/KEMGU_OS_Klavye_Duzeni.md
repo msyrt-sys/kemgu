@@ -99,6 +99,7 @@ Ctrl+C ön plan sürecini sonlandırır. Kabuk `^C` yazar ve komut almaya döner
 | Masaüstü düzenleyicisi | Ctrl+L | Satır numaralarını göster veya gizle. |
 | Düzenleyici | Ctrl+Z / Ctrl+Y | Son 128 değişikliği geri al veya yinele. Yeni düzenleme, ileri geçmişi bırakır. |
 | Masaüstü düzenleyicisi | Alt+F4 | Pencereyi kapat. Kaydedilmemiş değişiklik varsa E kapatır, H veya Esc düzenlemeye döner. |
+| Bildirim geçmişi | Alt+F3, PgUp/PgDn, Home/End | Paneli aç, sayfa kaydır veya listenin başına ya da sonuna git. Esc paneli kapatır. |
 | Gezgin | F5 / F6 | Seçili dosyayı kopyala / taşı. Hedef aynı dizinde bir ad veya mutlak yol olabilir. |
 | Gezgin | F7 / Delete | Yeni dizin oluştur / seçili girdiyi onayla sil. |
 | Her ikisi | Escape | Açık giriş veya onay kutusunu iptal et. |

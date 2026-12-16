@@ -2493,3 +2493,12 @@ dalga48-duzenle-renk:
 
 _dalga48-duzenle-renk: $(X86_KAHIN_ON)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-renk-d48
+
+.PHONY: dalga48-bildirim-paneli _dalga48-bildirim-paneli
+test-drivers: dalga48-bildirim-paneli
+
+dalga48-bildirim-paneli:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga48-bildirim-paneli
+
+_dalga48-bildirim-paneli: $(X86_KAHIN_ON)
+	@bash tests/drivers/ekran/dalga43_masaustu.sh bildirim-paneli-d48
