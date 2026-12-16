@@ -311,6 +311,11 @@ belirtin. Ağ güncellemesine dönmeden önce `cekirdek_yuvasi=otomatik`
 yazıp yeniden açın. Yuva kurulumu ve yerel paket sunumu
 [ESP çekirdek yuvaları kılavuzunda](../docs/drivers/dalga51_yuvalar.md) açıklanır.
 
+**Ayarlar → Ağ → Güncelleme geçmişi** son sekiz kaydı gösterir. Her
+kayıtta UTC tarihi, sürüm numarası ve sonuç yer alır. **Hazır** yeniden
+başlatmayı bekleyen, **İyi** onaylanan sürümü gösterir. **Geri dönüş**
+satırı UEFI'nin reddettiği sürümü gösterir. Geçmiş açılış ESP'sinde saklanır.
+
 ### Ham disk bölümlü kurulumlar
 
 `guncelle` kurulu diskteki B sistem bölümünü hazırlar. Kurulum ortamı

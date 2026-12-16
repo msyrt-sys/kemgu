@@ -19,6 +19,7 @@ genel sabit MENU_MUZIK: tam32 = 17;
 genel sabit MENU_YARDIM: tam32 = 18;
 genel sabit MENU_GUNLUK: tam32 = 19;
 genel sabit MENU_ARSIV: tam32 = 20;
+genel sabit MENU_GUNCEL_GECMIS: tam32 = 21;
 
 genel işlev menu_varsayilan() -> Dizi<tam32> {
     ver [MENU_TERMINAL,MENU_DOSYALAR,MENU_DUZENLE,MENU_GORUNTULEYICI,MENU_AYARLAR,MENU_HESAP,MENU_IZLEYICI,MENU_KAPAT];
@@ -44,6 +45,7 @@ genel işlev menu_ad(kimlik: tam32) -> metin {
     eğer kimlik==MENU_YARDIM { ver "Masaüstü Yardım"; }
     eğer kimlik==MENU_GUNLUK { ver "Günlükler"; }
     eğer kimlik==MENU_ARSIV { ver "Arşiv yöneticisi"; }
+    eğer kimlik==MENU_GUNCEL_GECMIS { ver "Güncelleme geçmişi"; }
     ver "";
 }
 işlev menu_esit(a: metin,b: metin) -> mantıksal {

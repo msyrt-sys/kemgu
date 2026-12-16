@@ -11,6 +11,7 @@ kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_aral
 kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre };
 kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_hazirla, sifre_veri_ac };
 kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, GuncelDosya, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz, guncel_esp_bildirim, guncel_esp_dosyalari };
+kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_oku };
 kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
@@ -10157,6 +10158,54 @@ işlev ks_esp_program(d: &değişken KabukDisk,yol: metin) -> metin {
     ver yol;
 }
 
+işlev kd_esp_yuva_gecmis(d: &değişken KabukDisk,surum: tam64,durum: metin,bir_kez: mantıksal) {
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/GUNCEL.TXT"};
+    değişken sonuc_yazi: metin=metin_birlestir(kd_tamsayi("Sürüm",surum),metin_birlestir("  ",durum));
+    değişken satirlar: Dizi<metin> = [];
+    eşleş kv_tum(d,y,1024) {
+        hata(e)=>{ eğer ksv_hata(e)!= -2 { ver; } }
+        tamam(b)=>{
+            değişken bas: tam32=0;
+            değişken i: tam32=0;
+            iken i<dizi_boyut(b) {
+                eğer oku_u8(b,i)==10 {
+                    değişken satir: metin=utf8_kodla(utf8_bayt_coz(b,bas,i-bas));
+                    dizi_ekle(satirlar,satir);
+                    bas=i+1;
+                }
+                i=i+1;
+            }
+        }
+    }
+    eğer bir_kez ve dizi_boyut(satirlar)>0 {
+        değişken once: metin=dizi_al(satirlar,dizi_boyut(satirlar)-1);
+        değişken n: tam32=metin_uzunluk(once)-metin_uzunluk(sonuc_yazi);
+        eğer n>=2 ve metin_bayt(once,n-1)==32 ve metin_bayt(once,n-2)==32 ve
+            bm_esit(metin_kes(once,n,metin_uzunluk(sonuc_yazi)),sonuc_yazi) { ver; }
+    }
+    değişken tarih: metin="Tarih bilinmiyor";
+    eşleş rtc_oku() { hata(e)=>{} tamam(a)=>{
+        eşleş tarih_bicim(a,"%Y-%m-%d %H:%M UTC") { hata(e)=>{} tamam(v)=>{tarih=v;} }
+    } }
+    değişken son: Dizi<metin> = [];
+    değişken i: tam32=dizi_boyut(satirlar)-7;
+    eğer i<0 { i=0; }
+    iken i<dizi_boyut(satirlar) { dizi_ekle(son,dizi_al(satirlar,i)); i=i+1; }
+    dizi_ekle(son,metin_birlestir(metin_birlestir(tarih,"  "),sonuc_yazi));
+    eşleş kd_satir_baytlari(son,1024,"guncelleme gecmisi siniri") { hata(e)=>{} tamam(veri)=>{
+        eşleş kd_esp_yuva_dosya(d,y.yol,veri) { hata(e)=>{} tamam(v)=>{} }
+    } }
+}
+
+işlev kd_esp_yuva_geri_donus_gecmisi(d: &değişken KabukDisk,i: tam32,surum: tam64) {
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_kaydi(3-i)};
+    eşleş kv_tum(d,y,512) { hata(e)=>{} tamam(b)=>{
+        eşleş cekirdek_yuvasi_oku(b) { hata(e)=>{} tamam(v)=>{
+            eğer v.durum==3 ve v.surum>surum { kd_esp_yuva_gecmis(d,v.surum,"Geri dönüş",doğru); }
+        } }
+    } }
+}
+
 işlev kd_esp_yuva_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken i: tam32=uefi_esp_yuva();
     eğer i==0 veya uefi_acilis_kipi()==1 { ver tamam(yanlış); }
@@ -10172,12 +10221,16 @@ işlev kd_esp_yuva_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> 
             arsiv_saglama::crc32(b,0,508)!=oku_le32(b,508) veya oku_le64(b,8)!=surum {
             ver hata("guncelle: ESP yuva kaydi uyusmuyor");
         }
-        eğer oku_le32(b,24)==2 { ver tamam(yanlış); }
+        eğer oku_le32(b,24)==2 {
+            kd_esp_yuva_geri_donus_gecmisi(d,i,surum);
+            ver tamam(yanlış);
+        }
         değişken boy: tam32=oku_le32(b,16) olarak tam32;
         eğer oku_le32(b,24)!=1 veya oku_le32(b,20)>1 veya boy<64 veya boy>GUNCEL_IMAJ_AZAMI {
             ver hata("guncelle: ESP deneme kaydi gecersiz");
         }
         eşleş kd_esp_yaz(d,y,guncel_yuva_yaz(surum,boy,0,2),doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            kd_esp_yuva_gecmis(d,surum,"İyi",yanlış);
             ekran_cift_yaz(kd_tamsayi("GUNCELLE ESP SAGLIKLI",surum));
             ver tamam(v);
         } }
@@ -10384,6 +10437,7 @@ işlev kd_guncel_esp(d: &değişken KabukDisk,y: KabukYol,k: Dizi<dtam8>) -> son
                 eşleş kd_esp_yuva_dosya(d,hedef_yol,guncel_yuva_yaz(b.surum,cekirdek.boy,2,1)) {
                     hata(e)=>{ver hata(e);}
                     tamam(v)=>{
+                        kd_esp_yuva_gecmis(d,b.surum,"Hazır",yanlış);
                         güvensiz { ks_masa_guncel=(ks_masa_guncel+1)&65535; }
                         ekran_cift_yaz(kd_tamsayi("GUNCELLE ESP HAZIR",b.surum));
                         ekran_cift_yaz("Yeni surumu denemek icin yeniden baslatin");

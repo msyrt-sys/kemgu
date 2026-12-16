@@ -280,3 +280,14 @@ uyarıları iki koşuda da sürdü. `git diff --check origin/main` ve lint
 geçti, 50 değişen yol kapsamla eşleşti. Claude'un görev dosyası ilk
 commit'teki içerikle aynı. Ham kayıtlar `build/dalga51/tam-17a/` ve
 `build/dalga51/tam-17b/`.
+
+## Ek 1. Güncelleme geçmişi
+
+**Ayarlar → Ağ → Güncelleme geçmişi** yazılabilir ESP'deki son sekiz
+kaydı UTC tarih, sürüm ve sonuçla gösteriyor. Kâhin boş pencereyi ve
+geçerli indirmeden sonraki `Hazır` satırını PSF pikselleriyle doğruladı.
+Konak FAT okuyucusu onaydan sonra `İyi`, otomatik geri dönüşten sonra
+bir kez `Geri dönüş` okudu. Kesik indirme, hatalı özet ve dolu ESP
+denemelerinde ESP özeti değişmedi. `Hazır` kaydını atlayan mutasyon
+iki derleyicide reddedildi. Ham kayıtlar `build/dalga51/ek1-*.log`.
+[Güncelleme geçmişi](dalga51_ekranlar/ek1_guncelleme_gecmisi.png)

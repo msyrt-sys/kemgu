@@ -3,13 +3,14 @@
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
 
 from acilis_kaydi import icerik
 from dalga12_fat import Fat
-from dalga12_kahin import boot, fsck, screendump, wait_for
+from dalga12_kahin import RTC, boot, fsck, screendump, wait_for
 from dalga41_kur_qemu import acilis_konsolu, komut
 from dalga47_rapor import imaj_hazirla
 from dalga51_yuva import kayit
@@ -37,6 +38,10 @@ def arayuzden_guncelle(c, ip):
     uygulama_hucre(c, 72, 92, "> ")
     ayarlar_ac(c)
     tus_vur(c, "f1")
+    uygulama_hucre(c, 88, 292, "Güncelleme geçmişi")
+    tikla(c, 108, 298)
+    uygulama_hucre(c, 104, 108, "Henüz güncelleme kaydı yok")
+    tus_vur(c, "f4", "alt")
     uygulama_hucre(c, 88, 276, "Güncelle")
     tikla(c, 108, 279)
     uygulama_hucre(c, 88, 212, "İmzalı paket adresi")
@@ -47,6 +52,12 @@ def arayuzden_guncelle(c, ip):
     screendump(c.q.f, ppm, c.q.response)
     with Image.open(ppm) as resim:
         resim.save(c.w / "guncelle.png")
+    tikla(c, 108, 298)
+    uygulama_hucre(c, 104, 108, f"{RTC:%Y-%m-%d %H:%M} UTC  Sürüm 2  Hazır")
+    screendump(c.q.f, ppm, c.q.response)
+    with Image.open(ppm) as resim:
+        resim.save(c.w / "guncel-gecmis.png")
+    tus_vur(c, "f4", "alt")
     tikla(c, 630, 83)
     ilk = len(c.output())
     c.vurus("esc")
@@ -60,6 +71,13 @@ def kurulu_esp(esp):
         for sektor in (0, 6):
             f.seek((esp.start + sektor)*512 + 3)
             f.write(b"KEMINST ")
+
+
+def guncel_gecmis(fat):
+    satirlar = icerik(fat, "efi/kemgu/guncel.txt").decode().splitlines()
+    for satir in satirlar:
+        assert re.fullmatch(rf"{RTC:%Y-%m-%d %H}:[0-5]\d UTC  Sürüm \d+  (Hazır|İyi|Geri dönüş)", satir), satir
+    return [satir.split("  ", 1)[1] for satir in satirlar]
 
 
 def dene(kok, derleyici, grafik=False):
@@ -136,6 +154,7 @@ def dene(kok, derleyici, grafik=False):
             isci.join()
 
     fat = Fat(esp.read())
+    assert guncel_gecmis(fat) == ["Sürüm 2  Hazır"]
     assert icerik(fat, "efi/kemgu/yuva-a.dat") == kayit(1, len(elfb), 0, 2)
     assert icerik(fat, "efi/kemgu/kern-a.elf") == elfb
     yeni = aday.read_bytes()
@@ -155,6 +174,7 @@ def dene(kok, derleyici, grafik=False):
         c.expected = c.output()
         c.shutdown()
     fat = Fat(esp.read())
+    assert guncel_gecmis(fat) == ["Sürüm 2  Hazır", "Sürüm 2  İyi"]
     assert icerik(fat, "efi/kemgu/yuva-b.dat") == kayit(2, aday.stat().st_size, 0, 2)
     fsck(w, esp, "guncel")
     print("DALGA51 HTTP kesik, hatalı özet, A korundu, B ve kullanıcı ELF'i çalıştı", flush=True)

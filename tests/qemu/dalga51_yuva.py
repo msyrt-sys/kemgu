@@ -62,6 +62,9 @@ def dene(kok, saglam):
         fat = ac(w, esp, nvme, sata, (b"KEMGU EFI ESP GERI DONUS", a))
         disk_denetle(fat, cekirdek, aday, 0, 3)
         assert deneme not in (w / "dalga12.seri").read_bytes()
+        gecmis = icerik(fat, "efi/kemgu/guncel.txt")
+        assert len(gecmis.splitlines()) == 1 and gecmis.endswith("  Sürüm 2  Geri dönüş\n".encode())
+        assert icerik(ac(w, esp, nvme, sata, (a,)), "efi/kemgu/guncel.txt") == gecmis
     fsck(w, esp, "yuva")
     print(f"DALGA51 YUVA {'kalici' if saglam else 'iki deneme ve geri donus'} OK", flush=True)
 
