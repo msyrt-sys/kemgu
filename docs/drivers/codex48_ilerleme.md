@@ -288,3 +288,20 @@ kareler ise klavye olayının işlenmesinden sunumun bitişine kadar
 konuk TSC'sinde ölçüldü. Kayıtlar `build/dalga48/12-*.log` altında.
 
 [1 MiB belgenin son satırı](dalga48_ekranlar/12_buyuk_belge.png)
+
+## 13. Kaydedilmemiş belgeyle kapatma
+
+Başlıktaki X ve Alt+F4, düzenleyicide kaydedilmemiş değişiklik
+varsa onay istiyor. H veya Esc belgeye dönüyor. E pencereyi
+kapatıyor. Güç düğmesinin mevcut onay paneli, açık masaüstlerinden
+birinde kaydedilmemiş belge varsa bunu belirtiyor.
+
+`dalga48-duzenle-kapanis` iki derleyicide X ve Alt+F4 yollarını,
+iptalden sonra metnin ekranda kalmasını ve ACPI düğmesinde H/E
+kararlarını doğruladı. Konakta FAT'tan okunan dosyada yalnız
+son kaydedilen içerik vardı. Alt+F4 onayını atlayan mutasyon,
+iki derleyicide de beklenen onay piksellerinde kırmızı verdi.
+Dalga 45 pencere geçişi ve Dalga 47 temiz kapanış kapıları da
+geçti. Kayıtlar `build/dalga48/13-*.log` altında.
+
+[Güç düğmesinde kaydedilmemiş belge uyarısı](dalga48_ekranlar/13_duzenle_guc.png)

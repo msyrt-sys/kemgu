@@ -142,6 +142,19 @@ genel işlev pnc_konum_kimlik(m: &PencereMasa, x: tam32, y: tam32) -> tam32 {
     }
     ver -1;
 }
+işlev pnc_kapatma_alani(gen: tam32,dx: tam32,dy: tam32) -> mantıksal {
+    ver dx>=gen-20 ve dx<gen-4 ve dy>=4 ve dy<20;
+}
+genel işlev pnc_kapatma_kimligi(m: &PencereMasa,x: tam32,y: tam32) -> tam32 {
+    eğer m.once_sol veya m.suruklenen>=0 { ver -1; }
+    değişken kimlik: tam32=pnc_konum_kimlik(m,x,y);
+    değişken i: tam32=pnc_ara(m.pencereler,kimlik);
+    eğer i>=0 {
+        değişken p: Pencere=dizi_al(m.pencereler,i);
+        eğer pnc_kapatma_alani(p.gen,x-p.x,y-p.y) { ver kimlik; }
+    }
+    ver -1;
+}
 genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);
     eğer i<0 { ver yanlış; }
@@ -376,7 +389,7 @@ genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol:
         değişken p: Pencere=dizi_al(m.pencereler,i);
         değişken dx: tam32=fx-p.x; değişken dy: tam32=fy-p.y;
         eğer p.acik ve p.masa_no==m.masa_no ve değil p.kucuk ve dx>=0 ve dx<p.gen ve dy>=0 ve dy<p.yuk {
-            eğer dx>=p.gen-20 ve dx<p.gen-4 ve dy>=4 ve dy<20 {
+            eğer pnc_kapatma_alani(p.gen,dx,dy) {
                 pnc_kapat(m,i);
                 m.tik_kimlik=-1;
             } değilse eğer m.denetimler ve dx>=p.gen-40 ve dx<p.gen-24 ve dy>=4 ve dy<20 {

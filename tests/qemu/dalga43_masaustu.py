@@ -15,7 +15,7 @@ import zlib
 
 from bekle import bekle
 from dalga12_fat import Fat
-from dalga12_kahin import RTC, boot, screendump
+from dalga12_kahin import RTC, boot, screendump, wait_for
 from dalga33_pencere_kahin import fare_olayi, git
 from duzenle_kahin import yaz
 from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
@@ -940,6 +940,58 @@ def duzenle_kos(w, nvme, sata, veri, elf, ornek):
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
     print('DALGA48 DÜZENLE satır numarası, Türkçe arama, tümünü değiştir ve geçmiş', flush=True)
+
+
+def duzenle_kapanis_kos(w, nvme, sata, veri, elf, ornek):
+    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                                    'menu': b'duzenle\nterminal\nkapat\n'},
+                        '': {'masaustu.elf': elf.read_bytes()}})
+
+    def duzenle(c):
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        uygulama_hucre(c, 88, 76, 'Düzenle', arka=0x326fb2)
+
+    def durum(c, metin):
+        uygulama_hucre(c, 88, 100, metin, satirlar=8, arka=0x223249)
+
+    with boot(w, nvme, nvme, sata, kapaninca_dur=True, **ACILIS) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        baslat(c)
+        duzenle(c)
+        yaz(c, 'ilk')
+        c.vurus('s', 'ctrl')
+        yaz(c, 'not.txt\n')
+        durum(c, 'Kaydedildi')
+        yaz(c, 'x')
+        c.vurus('f4', 'alt')
+        durum(c, 'Kaydetmeden kapat? E/H')
+        c.vurus('h')
+        uygulama_hucre(c, 88, 100, 'ilkx')
+        tikla(c, 340, 82)
+        durum(c, 'Kaydetmeden kapat? E/H')
+        c.vurus('e')
+        uygulama_hucre(c, 72, 92, '> ')
+
+        duzenle(c)
+        yaz(c, 'kayitsiz')
+        uygulama_hucre(c, 88, 100, 'kayitsiz')
+        q.call('system_powerdown')
+        _, ekran = uygulama_hucre(c, 1032, 744, 'Belge kaydedilmedi. E/H', arka=0x223249)
+        ornek.write_bytes(ekran.read_bytes())
+        c.vurus('h')
+        wait_for(p, lambda: c.mem(c.symbols['ks_guc_onay'], 1) == b'\0')
+        assert q.call('query-status')['status'] == 'running'
+        uygulama_hucre(c, 88, 100, 'kayitsiz')
+        q.call('system_powerdown')
+        uygulama_hucre(c, 1032, 744, 'Belge kaydedilmedi. E/H', arka=0x223249)
+        q.call('send-key', {'keys': [{'type': 'qcode', 'data': 'e'}]})
+        wait_for(p, lambda: q.call('query-status')['status'] == 'shutdown')
+        assert 'Sistem kapat'.encode() in ser.read_bytes()
+        q.call('quit')
+        assert p.wait(timeout=5) == 0
+    assert Fat(veri.read()).get('/not.txt') == b'ilk'
+    print('DALGA48 KAPANIŞ pencere ve güç düğmesi onayı, iptal ve disk doğrulandı', flush=True)
 
 
 def arayuz_kos(w, nvme, sata, veri, elf, ornek):
@@ -2036,6 +2088,7 @@ def main():
         'kisayol': kisayol_kos, 'kilit': kilit_kos, 'klavye': klavye_kos, 'tekrar': tekrar_kos,
         'secim': secim_kos, 'gri-yazi': yazi_kos, 'arayuz': arayuz_kos, 'sanal-masa': sanal_masa_kos,
         'duzenle-d48': duzenle_kos,
+        'duzenle-kapanis-d48': duzenle_kapanis_kos,
         'duzenle-buyuk-d48': buyuk_kos,
         'doseme': doseme_kos, 'pencere-gecisi': pencere_gecisi_kos, 'takvim-not': takvim_not_kos,
         'saat-alarm': saat_alarm_kos, 'muzik': muzik_kos, 'goruntu-alma': goruntu_alma_kos,

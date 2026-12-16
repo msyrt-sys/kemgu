@@ -2286,6 +2286,11 @@ gezinir. Her pencerede değişiklik geçmişi ayrıca tutulur. Ctrl+L
 satır numaralarını açar veya kapatır. Ctrl+G birden başlayan satır
 numarası ister.
 
+Başlıktaki X veya Alt+F4, değişiklik kaydedilmediyse onay ister.
+E pencereyi kapatır. H veya Esc düzenlemeye döner. Güç düğmesi
+de açık bir belgede kaydedilmemiş değişiklik varsa bunu bildirir.
+H ile kapanışı iptal edip önce belgeyi kaydedebilirsiniz.
+
 Görüntüleyici, HTML etiketlerini ayıklayıp metni kendi penceresinde
 gösterir. PNG ve JPEG resimleri pencerenin içerik alanına ölçekler.
 
