@@ -3043,6 +3043,12 @@ zamanla iptal 2
 
 ### x86 hesapları ve disk araçları
 
+Kurulu x86_64 masaüstünde `Super+L` ekranı kilitler.
+Kilit ekranında F2, çalışan masaüstünü beklemeye alır ve yerel giriş
+ekranını açar. Başka bir hesabın parolasını girerek onun masaüstüne
+geçin. İlk hesaba tekrar girince aynı masaüstü kaldığı yerden sürer.
+Bekleyen işler başlatıldıkları hesabın kullanıcı kimliğini korur.
+
 Hesap tablosu yokken yerel kabukta ilk hesap eklenebilir.
 `kullanici listele` kimlik alanlarını gösterir. Parola
 özetleri ve tuzlar sistem veri bölümünde saklanır.

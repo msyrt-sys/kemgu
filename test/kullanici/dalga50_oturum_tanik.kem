@@ -1,0 +1,29 @@
+// İki oturum arasındaki işaret gelene kadar ilk süreç kendi kimliğiyle bekler.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken yol: metin="/ev/d50-oturum";
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"isaret") {
+        değişken fd: tam64=sis_ac(yol,3);
+        eğer fd<0 { ver 2; }
+        sis_kapat(fd); kag_satir("İşaret kaydedildi"); ver 0;
+    }
+    değişken i: tam64=argc+1;
+    değişken kimlik: metin="";
+    iken i<argc+66 ve sis_alan(argv,i)!=0 {
+        değişken s: metin=sis_argv(argv,i);
+        eğer metin_uzunluk(s)>=4 ve kag_esit(metin_kes(s,0,4),"UID=") { kimlik=s; }
+        i=i+1;
+    }
+    eğer metin_uzunluk(kimlik)==0 { ver 3; }
+    kag_satir(metin_birlestir("Başladı ",kimlik));
+    değişken sayac: tam32=0;
+    iken sayac<1200 {
+        değişken fd: tam64=sis_ac(yol,0);
+        eğer fd>=0 {
+            sis_kapat(fd);
+            kag_satir(metin_birlestir("Sürdü ",kimlik));
+            ver 0;
+        }
+        sis_uyu(50); sayac=sayac+1;
+    }
+    ver 4;
+}

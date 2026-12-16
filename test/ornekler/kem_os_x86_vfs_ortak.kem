@@ -82,7 +82,7 @@ yapı KsvBaglam {
     sinyal: KsvSinyal;
     x: XhciDurum; xb: tam64; klavye_indeksi: tam32; h: HidKlavye; tr: KlavyeDurumu;
     hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; olay_adet: tam32;
-    ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal;
+    ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal; masa_askida: mantıksal;
 }
 küresel değişken ksv_baglam_adresi: tam64 = 0;
 // [D-938] Kabukta kalıcı durum kuran çağrılar için sahip bölge (`bölge_bu()`).
@@ -1717,7 +1717,10 @@ işlev ksv_masa_kilit(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     değişken pid: tam64=0;
     güvensiz { pid=kxs_pid; }
     eğer pid<=0 veya pid!=ks_grafik_pid() { ver -13; }
-    eğer n<0 veya n>128 veya (n==0 ve p!=0) { ver -22; }
+    eğer n<0 veya n>128 veya (n==0 ve (p<0 veya p>1)) { ver -22; }
+    eğer n==0 ve p==1 {
+        güvensiz { eğer pid!=ks_masa_pid veya değil b.disk.oturum { ver -13; } }
+    }
     eğer n>0 ve değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken uid: tam32=b.disk.uid;
     eşleş kd_kullanicilar(&değişken b.disk) {
@@ -1726,7 +1729,12 @@ işlev ksv_masa_kilit(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
             değişken liste: Dizi<Kullanici> = kullanicilar;
             için k: liste {
                 eğer k.uid==uid {
-                    eğer n==0 { ver 0; }
+                    eğer n==0 {
+                        eğer p==0 { ver 0; }
+                        b.masa_askida=doğru;
+                        b.olay_konum=0; b.olay_adet=0;
+                        ver ksv_uyu(10);
+                    }
                     güvensiz {
                         eğer ksv_kilit_pid!=pid veya ksv_kilit_uid!=uid {
                             ksv_kilit_pid=pid; ksv_kilit_uid=uid;

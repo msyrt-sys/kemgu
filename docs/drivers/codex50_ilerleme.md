@@ -157,3 +157,16 @@ aynı ekran kâhini eksik yazıyı yakaladı.
 Spark üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
 çıkış 0 verdi. `1ad09a1f` için 264 kapı 22 dk 46 sn sürdü.
 Disk denetiminde 0 geçici dizin kaldı. Kayıtlar `build/dalga50/ara-10/` altında.
+
+## 11. Kilit ekranından kullanıcı değiştirme
+
+Kilit ekranındaki F2, açılış masaüstünün ekran ve giriş sahipliğini
+bırakıp yerel giriş panelini açıyor. Kullanıcı geri döndüğünde aynı
+masaüstü süreci devam ediyor. Arka plandaki süreçler kendi kimlikleriyle
+çalışmaya devam ediyor.
+
+İki derleyicinin QMP kâhini giriş panelini, ikinci hesapta yanlış parola
+reddini, ikinci masaüstünün ev dizinini, ilk masaüstünün PID'sine dönüşü
+ve bekleyen işin `UID=1000` çıktısını doğruladı. İlk masaüstü yerine
+yenisini açan mutasyon iki derleyicide de saklanan iş çıktısını kaybetti.
+ABI tablosu iki mimaride doğrulandı.

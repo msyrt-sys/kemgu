@@ -2329,7 +2329,8 @@ işlev masa_kilit_ciz(m: &PencereMasa,adet: tam32,ileti: metin) -> mantıksal {
     ver masa_panel_satir(m,2,"Masaüstü kilitli",yanlış) ve
         masa_panel_satir(m,3,"Parola",yanlış) ve
         masa_panel_satir(m,4,maske,doğru) ve
-        masa_panel_satir(m,5,ileti,yanlış);
+        masa_panel_satir(m,5,ileti,yanlış) ve
+        masa_panel_satir(m,6,"F2 Kullanıcı değiştir",yanlış);
 }
 işlev masa_kilit_ekran(m: &PencereMasa,olay: tam64,tampon: tam64) -> mantıksal {
     eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver yanlış; }
@@ -2344,7 +2345,12 @@ işlev masa_kilit_ekran(m: &PencereMasa,olay: tam64,tampon: tam64) -> mantıksal
         değilse eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve (sis_alan(olay,4)&6)==0 {
             değişken kod: tam64=sis_alan(olay,1);
             değişken un: tam64=sis_alan(olay,2);
-            eğer kod==28 ve boy>0 {
+            eğer kod==60 {
+                masa_kilit_sil(tampon,0,boy);
+                boy=0; adet=0;
+                eğer sis_masa_kilit(1,0)==0 { ver doğru; }
+                ileti="Oturum değiştirilemedi";
+            } değilse eğer kod==28 ve boy>0 {
                 değişken sonuc: tam64=sis_masa_kilit(tampon,boy olarak tam64);
                 masa_kilit_sil(tampon,0,boy);
                 eğer sonuc==0 { ver doğru; }

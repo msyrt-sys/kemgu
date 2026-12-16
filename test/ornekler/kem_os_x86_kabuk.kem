@@ -1897,7 +1897,7 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 değişken yeni: KsvBaglam = dizi_al(p.baglamlar,i);
                 yeni.disk=b.disk; yeni.ortam=ortam; yeni.x=b.x; yeni.h=b.h; yeni.tr=b.tr;
                 yeni.olay_konum=0; yeni.olay_adet=0; yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
-                yeni.degisti=yanlış;
+                yeni.degisti=yanlış; yeni.masa_askida=yanlış;
                 yeni.sinyal.bekleyen=0; yeni.sinyal.etkin=yanlış; yeni.sinyal.donuyor=yanlış;
                 dizi_yaz(yeni.sinyal.isleyiciler,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
                 dizi_yaz(yeni.sinyal.isleyiciler,KSV_SONLANDIR olarak tam32,0 olarak tam64);
@@ -2162,7 +2162,8 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
         değişken cok:mantıksal=smp_cevrimici>1;
         iken n < KXS_YUVA_ADEDI {
             değişken y: tam64 = (p.sonraki+n)%KXS_YUVA_ADEDI;
-            eğer ks_durum(y) != KXS_BOS ve ks_durum(y)!=KXS_DURDU ve değil ks_bitti(ks_durum(y)) {
+            eğer ks_durum(y) != KXS_BOS ve ks_durum(y)!=KXS_DURDU ve değil ks_bitti(ks_durum(y)) ve
+                değil dizi_al(p.baglamlar,y olarak tam32).masa_askida {
                 değişken i: tam32 = y olarak tam32;
                 değişken b: KsvBaglam = dizi_al(p.baglamlar,i);
                 eğer bh_hub_olayi() {
@@ -9162,10 +9163,10 @@ işlev kb_parola(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: meti
     } }
 }
 
-işlev kd_oturum_ac(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,yerel: mantıksal,
+işlev kd_oturum_ac(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ad: metin,yerel: mantıksal,degisim: mantıksal,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.oturum ve d.uid>=0 { ver hata("once cikis"); }
-    eğer ks_etkin_mi() { ver hata("etkin surec var"); }
+    eğer ks_etkin_mi() ve değil (yerel ve degisim) { ver hata("etkin surec var"); }
     eşleş kd_oturum_adayi(d,ad) { hata(e)=>{ver hata(e);} tamam(k)=>{
         ekran_cift_yaz("PAROLA");
         eşleş kb_oku_klavye_giris(p,x,xb,indeks,h,tr,yerel) {
@@ -12063,6 +12064,18 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
     // C42-001: C derleyicisi tamam(-1) içindeki eksi sabitini tam32 sayar.
     değişken yok: tam64=-1;
     eğer değil uefi_mi() veya değil ke.var veya d.uid<0 { ver tamam(yok); }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(p.baglamlar) {
+        değişken b: KsvBaglam=dizi_al(p.baglamlar,i);
+        değişken yuva: tam64=i olarak tam64;
+        eğer b.masa_askida ve b.disk.uid==d.uid ve bm_esit(b.disk.hesap,d.hesap) ve
+            ks_durum(yuva)!=KXS_BOS ve değil ks_bitti(ks_durum(yuva)) {
+            b.masa_askida=yanlış; dizi_yaz(p.baglamlar,i,b);
+            güvensiz { ks_masa_pid=ks_pid(yuva); kxs_on_pid=ks_masa_pid; ks_masa_kapat=yanlış; }
+            ver tamam(yuva);
+        }
+        i=i+1;
+    }
     // Açılış uygulaması yalnız önyükleme bölümündeki sistem yolundan başlatılır.
     eşleş kd_adaylar(d,"/KEMGU") {
         hata(e)=>{ ver tamam(yok); }
@@ -12139,7 +12152,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
             }
             dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,kilitler:dosya_kilitleri,
-                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:dizi_olustur(KSV_TUS_KAPASITE),olay_konum:0,olay_adet:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış});
+                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:dizi_olustur(KSV_TUS_KAPASITE),olay_konum:0,olay_adet:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış,masa_askida:yanlış});
         }
         dizi_ekle(p.adlar,""); dizi_ekle(p.isler,0); dizi_ekle(p.duraklar,0); y=y+1;
     }
@@ -12214,11 +12227,20 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     ke_kabuk_hazir(ke,d,&değişken p,satir);
     eğer ayar_paneli { ke_ayar_panel(ke,ayar_satirlari);ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
     değişken masa_yuva: tam64=-1;
+    değişken masa_degisim: mantıksal=yanlış;
     eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
         güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }
+        eğer masa_yuva>=0 ve dizi_al(p.baglamlar,masa_yuva olarak tam32).masa_askida {
+            masa_yuva=-1; masa_degisim=doğru;
+            güvensiz { ks_masa_pid=0; kxs_on_pid=0; ks_guc_onay=yanlış; }
+            kd_kilitle(d); ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
+            ayar_paneli=yanlış; ayar_satirlari=[];
+            ekran_cift_yaz("GIRIS HAZIR");
+            ksv_kabugu_ciz(); ke_kabuk_hazir(ke,d,&değişken p,satir);
+        }
         eğer guc_dugme_al() {
             güvensiz {
                 eğer masa_yuva>=0 {
@@ -12396,9 +12418,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer bm_esit(oturum_cmd,"giris") veya (yerel ve oturum_ayrac==metin_uzunluk(s) ve metin_uzunluk(s)>0 ve değil bm_esit(s,"cikis")) {
                     değişken ad: metin=s;
                     eğer bm_esit(oturum_cmd,"giris") { ad=kd_kalan(s,oturum_ayrac); }
-                    eşleş kd_oturum_ac(d,&değişken p,ad,yerel,x,xb,indeks,&değişken h,&değişken tr) {
+                    eşleş kd_oturum_ac(d,&değişken p,ad,yerel,masa_degisim,x,xb,indeks,&değişken h,&değişken tr) {
                         hata(e)=>{kabuk_hata(e);}
                         tamam(v)=>{
+                            masa_degisim=yanlış;
                             ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
                             eğer yerel { konsol_tumu_kirli(&değişken ke.k); }
                             ayar_paneli=yanlış;
