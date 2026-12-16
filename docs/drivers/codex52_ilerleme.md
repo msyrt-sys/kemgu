@@ -208,3 +208,14 @@ self-host tepe RSS 267.976 KiB ölçüldü. Ham kayıtlar
   çeviren mutasyon iki derleyicide çıktı farkı verdi. Kâhin mevcut
   ARM kapısına eklendi. Konuk ELF'i diskteki Model B yuvasından
   başlatıldı. Ham kayıtlar `build/dalga52/13-*`.
+
+## 14. Kullanım kılavuzu
+
+- Konuk ELF'inin üretimi ve yerleşimi, üç kaynak aracı komutu,
+  düzenleyici F7 denetimi ve ARM64 MiniFS sınırı belgelendi.
+- Temel ve artımlı yedek ile seçili geri yükleme aynı örnek dizinde
+  gösterildi. Betik izleme bölümüne iç betiğin fiziksel hata satırı
+  ve çıkış kodu eklendi. Gömülü kılavuz kaynak Markdown'dan üretildi.
+- Doğrulayıcı 196 örneği, 514 komut satırını ve 160 kâhini eşleştirdi.
+  Konuk aracı örneğindeki kipi geçersiz bir seçeneğe çevirmek
+  doğrulayıcıyı kırmızı yaptı. Lint geçti.

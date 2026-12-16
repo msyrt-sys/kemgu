@@ -306,6 +306,16 @@ yollarını yazarak geri yüklenecek üyeleri seçin. Başlangıç ve artımlı
 yedekleri sırayla uygularken değişen dosyaları değiştirmek için
 `geri_yukle --degistir` kullanın.
 
+Aşağıdaki sıra `/ev/belge` için temel yedek, sonraki değişiklikleri
+içeren ZIP ve artımdan tek dosya geri yükleme örneğidir.
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle /diskler/usb0p1/tam.zip /ev/belge
+yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge
+geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt
+```
+
 `yedek_zamanla gunluk /diskler/usb0p1 2026-12-25 23:30:00` yedeği
 belirtilen RTC tarihinden başlayarak her gün çalıştırır. `haftalik`
 aynı gün ve saatte yedi günde bir
@@ -509,14 +519,38 @@ calistir -e akis.ks iki uc
 
 ### KEMGU kaynak araçları
 
-x86_64 konukta `kemgu.elf` ile bir `.kem` dosyasının sözcüklerini
-listeleyebilirsiniz. USB veri bölümünün `bin/` dizininde araç varsa
-`calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem` komutunu
-çalıştırın. Çıktıda sözcük türü, satır, sütun, bayt ofseti ve bayt
-uzunluğu bulunur. `--parse` düz sözdizimi ağacını, `--check` tanı kodunu
-ve konumunu ya da `OK` sonucunu yazar. Kaynak dosyası en çok 1 MiB olabilir.
-Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99 arasındaki bilimsel
-gösterim üssünü destekler. Sınırı aşan bir sayı için araç hata verir.
+Konakta x86_64 kullanıcı ELF'ini üretin.
+
+```sh
+make build/kemgu build/codegen
+python3 tests/qemu/surec_elf.py build/kemgu.elf --kaynak test/kullanici/kemgu.kem --derleyici build/kemgu
+```
+
+ELF'i USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
+`/diskler/usb0p2`, kaynak dosyası `/ev/ornek.kem` yolunda.
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
+```
+
+`--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
+tab ayrımlı olarak yazar. `--parse` düz sözdizimi ağacını, `--check`
+tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
+1 MiB olabilir. Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99
+arasındaki bilimsel gösterim üssünü destekler. Sınırı aşan sayı hata verir.
+
+Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
+`kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
+`/diskler/usb0p2/bin` altında bu sırayla aranır. Bir tanıya
+tıklayınca düzenleyici ilgili satır ve sütuna gider. Değişiklik
+yaptıysanız denetimden önce dosyayı kaydedin.
+
+ARM64 Model B QEMU kâhini ayrı kullanıcı ELF'inde `--token`
+çıktısını doğrular. ARM seri kabuğunun `calistir` komutu `.ks`
+betikleri içindir. [ARM64 çalıştırma koşulları ve kâhin](../docs/drivers/dalga52_oz_barindirma.md#13-arm64-kullanıcı-elfi).
 
 ## Düzenleyici, geçmiş ve işler
 
@@ -3076,13 +3110,17 @@ calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
 ### Betik izleme ve hata konumu
 
 `calistir -x` yürütülen kaynak komutlarını fiziksel satır numarasıyla
-gösterir. Hata satırları boş satır ve yorumları da sayar.
-`hata_durdur` çalıştığı betikte ilk hatada yürütmeyi keser.
+gösterir. Fiziksel satır numarası boş satırları, yorumları ve
+burada belge gövdesini sayar. İç içe betikte hata iç dosyanın
+satırına işaret eder. `hata_durdur` çalıştığı betikte ilk hatada
+yürütmeyi keser. Hemen sonraki kabuk komutunda `echo $?`
+çıkış kodunu gösterir.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_betik_kahin.py -->
 ```text
 calistir -x /ev/veri/iz.ks
 calistir -x /ev/veri/dur.ks
+calistir -x -e /ev/veri/dis.ks
 ```
 
 ### Düzenleyicide onaylı değiştirme

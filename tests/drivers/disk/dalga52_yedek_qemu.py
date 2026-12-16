@@ -18,6 +18,9 @@ from surec_imaj import dosyali_fat, usb_hazirla
 BAGLA = "bagla --yazilabilir usb0p1"
 USB = "/diskler/usb0p1"
 KOK = "/ev/belge"
+TAM_YEDEK = "yedekle /diskler/usb0p1/tam.zip /ev/belge"
+ARTIM_YEDEK = "yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge"
+ARTIM_GERI = "geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt"
 YOL = "ev/BELGE/bir.txt"
 SABIT_YOL = "ev/BELGE/iki.txt"
 ESKI = b"degisiklik-eski"
@@ -80,7 +83,7 @@ def kos(w, derleyici, kaynak):
     with boot(w, nvme, aktarim, sata, acilis="nvme", **KAPALI_AG) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         basar(c, BAGLA)
-        basar(c, f"yedekle {USB}/tam.zip {KOK}", b"YEDEK TAMAM")
+        basar(c, TAM_YEDEK, b"YEDEK TAMAM")
         liste = basar(c, f"yedek_liste {USB}/tam.zip")
         assert YOL.encode() in liste and b"gizli.txt" not in liste, liste
         bozuk = komut(c, f"yedek_liste {USB}/bozuk.zip")
@@ -97,13 +100,13 @@ def kos(w, derleyici, kaynak):
     with boot(w, nvme, aktarim, sata, acilis="nvme", **KAPALI_AG) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         basar(c, BAGLA)
-        basar(c, f"yedekle --artimli {USB}/tam.zip {USB}/artim.zip {KOK}", b"YEDEK TAMAM")
+        basar(c, ARTIM_YEDEK, b"YEDEK TAMAM")
         assert b"HATA" in komut(c, f"geri_yukle {USB}/tam.zip {KOK}/yok.txt")
         basar(c, f"sil {KOK}/bir.txt")
         basar(c, f"sil {KOK}/iki.txt")
         basar(c, f"geri_yukle {USB}/tam.zip {KOK}/bir.txt", b"GERI YUKLE TAMAM")
         assert b"HATA" in komut(c, f"cat {KOK}/iki.txt")
-        basar(c, f"geri_yukle --degistir {USB}/artim.zip {KOK}/bir.txt", b"GERI YUKLE TAMAM")
+        basar(c, ARTIM_GERI, b"GERI YUKLE TAMAM")
         c.expected = c.output()
         c.shutdown()
     with zip_ac(aktarim, "artim.zip") as dosya:

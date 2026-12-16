@@ -13,6 +13,11 @@ from surec_elf import derle, KEMGU_ARAC_RT
 from surec_imaj import imajlar
 
 PROGRAM = "/diskler/usb0p2/bin/kemgu.elf"
+ORNEK_KOMUTLAR = {
+    "--token": "calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem",
+    "--parse": "calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem",
+    "--check": "calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem",
+}
 KAYNAKLAR = {
     "ornek.kem": "// Birinci örnek\nişlev main() -> tam32 { ver 52; }\n".encode(),
     "turkce.kem": "işlev main() -> tam32 { değişken ölçü: tam32 = 52; ver ölçü; }\n".encode(),
@@ -63,6 +68,8 @@ def konuk(w, derleyici, rt, olc):
                 cikis = f"[kemgu.elf pid={pid} cikis=0]\n".encode()
                 dizin = "/ev" if ad == "ornek.kem" else "/ev/veri"
                 komut = f"calistir {PROGRAM} {kip} {dizin}/{ad}"
+                if ad == "ornek.kem":
+                    komut = ORNEK_KOMUTLAR[kip]
                 if olc:
                     def olcum(cikti):
                         desen = re.escape(beklenen) + rb"KEMGU OLCUM heap-bayt ve tik\n(\d+)\n(\d+)\n" + re.escape(cikis)
