@@ -1884,7 +1884,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
-| Dosyalar'da F11 | Seçili dosyayı sıkıştırmasız ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
+| Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | `dalga49-arama` |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | `dalga42-belgeler` |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
@@ -2287,8 +2287,9 @@ Yeniden girişte parolanızı yazarak açık pencerelere dönün.
 - Arşiv yöneticisi ZIP ve sıkıştırılmamış USTAR üyelerini listeler.
   Seçili dosya arşivin yanında kendi adıyla çıkarılır. Hedefte aynı
   adlı bir dosya varsa çıkarma durur. Dosyalar'da bir dosyayı seçip F11'e
-  basınca yanında Store biçiminde bir ZIP oluşur ve arşiv
-  yöneticisinde açılır. Tek dosya için sınır 64 KiB'dir.
+  basınca yanında bir ZIP oluşur ve arşiv yöneticisinde açılır.
+  Deflate çıktısı daha küçükse sıkıştırılır, aksi durumda Store
+  biçimi kullanılır. Tek dosya için sınır 64 KiB'dir.
 
 #### Ekran görüntüsü
 

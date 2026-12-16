@@ -2367,12 +2367,14 @@ def cop_yas_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
-    from zipfile import ZIP_STORED, ZipFile
+    from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
-    veri0 = bytes(range(256)) * 131
+    veri0 = b"\xa7ab\x00z" * 6700
+    veri1 = b"\xff"
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()},
-                        'arsiv': {'kaynak.bin': veri0, 'buyuk.bin': bytes(65537)}})
+                        'arsiv': {'kaynak.bin': veri0, 'kisa.bin': veri1,
+                                  'buyuk.bin': bytes(65537)}})
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -2397,6 +2399,11 @@ def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
         sec('kaynak.bin')
         tus_vur(c, 'f11')
         uygulama_hucre(c, 88, 100, 'Hedef zaten var', arka=0x223249, satirlar=20)
+        sec('kisa.bin')
+        tus_vur(c, 'f11')
+        uygulama_hucre(c, 104, 84, 'Arşiv yöneticisi', arka=0x326fb2)
+        uygulama_hucre(c, 104, 124, 'kisa.bin', arka=0x285482)
+        tikla(c, 645, 91)
         sec('buyuk.bin')
         tus_vur(c, 'f11')
         uygulama_hucre(c, 88, 100, 'Dosya okunamadı', arka=0x223249, satirlar=20)
@@ -2413,9 +2420,14 @@ def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
     assert 'buyuk.bin.zip' not in fat.get('/ARSIV')
     with ZipFile(BytesIO(fat.get('/ARSIV/kaynak.bin.zip'))) as z:
         assert z.namelist() == ['kaynak.bin'] and z.testzip() is None
-        assert z.getinfo('kaynak.bin').compress_type == ZIP_STORED
+        bilgi = z.getinfo('kaynak.bin')
+        assert bilgi.compress_type == ZIP_DEFLATED and bilgi.compress_size < len(veri0)
         assert z.read('kaynak.bin') == veri0
-    print('ZIP yazma OK: store baytları ve CRC, boyut sınırı, üzerine yazma koruması', flush=True)
+    with ZipFile(BytesIO(fat.get('/ARSIV/kisa.bin.zip'))) as z:
+        assert z.namelist() == ['kisa.bin'] and z.testzip() is None
+        assert z.getinfo('kisa.bin').compress_type == ZIP_STORED
+        assert z.read('kisa.bin') == veri1
+    print('ZIP yazma OK: Deflate ve Store baytları, CRC, boyut sınırı, üzerine yazma koruması', flush=True)
 
 
 def main():

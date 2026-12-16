@@ -1,4 +1,5 @@
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac, zip_yaz };
+kullan drivers::fs::gzip::{ deflate_yaz_sinir };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
@@ -4203,7 +4204,18 @@ işlev dosya_zip_olustur(t: &değişken MasaTerminal,is: tam64) -> metin {
         t.dosya.ileti="Dosya okunamadı veya 64 KiB sınırını aşıyor"; ver "";
     }
     değişken girdi: TarYazGirdisi=TarYazGirdisi {ad:g.ad,dizin:yanlış,veri:b.t.veri};
-    eşleş zip_yaz([girdi],yanlış,67706) {
+    değişken xs: Dizi<TarYazGirdisi> = [girdi];
+    // Yerel ve merkez başlıkları, bitiş kaydı ve adın iki kopyası.
+    değişken baslik: tam32=98+2*metin_uzunluk(g.ad);
+    değişken depo: tam32=b.t.boy+baslik;
+    değişken arsiv: sonuç<Dizi<dtam8>,metin> = zip_yaz(xs,doğru,deflate_yaz_sinir(b.t.boy)+baslik);
+    değişken depolu: mantıksal=doğru;
+    eşleş arsiv {
+        hata(e)=>{}
+        tamam(v)=>{depolu=dizi_boyut(v)>=depo;}
+    }
+    eğer depolu { arsiv=zip_yaz(xs,yanlış,depo); }
+    eşleş arsiv {
         hata(e)=>{t.dosya.ileti="ZIP oluşturulamadı"; ver "";}
         tamam(v)=>{
             b.yol=hedef; b.t.veri=v; b.t.boy=dizi_boyut(v);

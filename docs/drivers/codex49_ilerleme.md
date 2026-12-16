@@ -221,11 +221,12 @@ günlük kayıt kaldığı için mutasyon reddedildi. Örnek `19_cop_yas.png`.
 
 ## Ek 3. ZIP oluşturma
 
-Dosyalar'da F11 seçili dosyayı sıkıştırmasız ZIP'e kaydedip yeni
-arşivi açar. Python `zipfile` iki derleyicinin çıktısında Store
-yöntemini, CRC'yi ve dosya baytlarını doğruladı. Aynı adlı hedef
-korundu ve 64 KiB üzeri kaynak reddedildi. Eski uygulama F11 ile
-arşivi açmadığı için mutasyon reddedildi. Örnek `20_zip_yaz.png`.
+Dosyalar'da F11 seçili dosyayı ZIP'e kaydedip yeni arşivi açar.
+Deflate daha küçük çıktı verdiğinde kullanılır, diğer dosyalar
+Store olarak yazılır. Python `zipfile` iki yöntemin CRC ve dosya
+baytlarını iki derleyicide doğruladı. Aynı adlı hedef korundu
+ve 64 KiB üzeri kaynak reddedildi. Eski uygulama F11 ile arşivi
+açmadığı için mutasyon reddedildi. Örnek `20_zip_yaz.png`.
 
 ## 15. Açılış süresi
 
