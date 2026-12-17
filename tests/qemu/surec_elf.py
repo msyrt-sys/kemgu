@@ -36,7 +36,8 @@ KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
-KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, Path("selfhost/konak.kem"))
+KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
+KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI, Path("selfhost/konak.kem"))
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
@@ -50,6 +51,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_metin_esit", "kdl_arg_sayi", "kdl_arg_al", "kdl_dosya_oku",
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
+    "kdl_metin_icerir", "kdl_metin_kesirli", "kdl_metin_kesirli_gecerli", "kdl_kesirli_metin",
     "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_baslar",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
     # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
@@ -235,6 +237,12 @@ def kemgu_arac_nesneleri(derleyici, w):
             subprocess.run([arac("llvm-objcopy"), "--redefine-sym", f"main={giris}", nesne], check=True)
         subprocess.run([arac("llvm-objcopy"), "--keep-global-symbol", giris, nesne], check=True)
         yield nesne
+    abi = w / "kemgu-kesir.o"
+    subprocess.run([arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding",
+                    "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
+                    "-ffunction-sections", "-fdata-sections", "-c", KEMGU_KESIR_ABI, "-o", abi],
+                   check=True)
+    yield abi
 
 
 def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False):

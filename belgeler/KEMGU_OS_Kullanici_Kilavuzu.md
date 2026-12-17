@@ -551,11 +551,20 @@ calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem
 calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
 ```
 
+<!-- dalga53-kapi: tests/qemu/dalga53_llvm.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem
+```
+
 `--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
 tab ayrımlı olarak yazar. `--parse` düz sözdizimi ağacını, `--check`
 tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
 1 MiB olabilir. Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99
 arasındaki bilimsel gösterim üssünü destekler. Sınırı aşan sayı hata verir.
+
+`--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
+standart çıktıya yazar. `kesirli32` sabitlerinin derleme anında
+hesaplanması konukta tanı ile durur.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve

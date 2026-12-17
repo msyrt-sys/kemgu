@@ -79,8 +79,8 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
         kip=sis_argv(argv,1);
         eğer kip=="--ornekler" { ver kemgu_ornekler(sis_argv(argv,2)); }
     }
-    eğer argc != 3 veya (kip != "--token" ve kip != "--parse" ve kip != "--check") {
-        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check] <kaynak.kem> veya kemgu --ornekler <dizin>");
+    eğer argc != 3 veya (kip != "--token" ve kip != "--parse" ve kip != "--check" ve kip != "--llvm") {
+        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin>");
         ver 2;
     }
     güvensiz {
@@ -92,10 +92,6 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
         değişken token: tam64 = 0;
         eğer kip == "--token" { token=1; }
         değişken sonuc: tam32 = kemgu_arac_cagir(kdl_global_bolge_al(),token);
-        eğer kem_arac_okuma_hatasi {
-            kem_arac_yaz_hata("kemgu: kaynak okunamadi (sinir 1 MiB)");
-            ver 1;
-        }
         kem_arac_bosalt();
         kem_arac_olcum();
         ver sonuc olarak tam64;

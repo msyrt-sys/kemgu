@@ -2724,6 +2724,16 @@ _dalga52-denetle: $(X86_KAHIN_ON)
 	@PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/kemgu
 	@PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/codegen
 
+.PHONY: dalga53-llvm _dalga53-llvm
+test-drivers: dalga53-llvm
+dalga53-llvm:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga53-llvm
+
+_dalga53-llvm: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/qemu/dalga53_llvm.py build/$$d || exit $$?; \
+	done
+
 .PHONY: dalga52-yedek _dalga52-yedek
 dalga52-yedek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-yedek

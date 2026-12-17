@@ -71,3 +71,15 @@ iki denemeden sonra A'ya döndürdü. Eski yerleşim 256 MiB'da açıldı,
 128 MiB'da iki derleyicide de `EFI HATA ARM AllocateAddress` verdi
 ve sağlam B yuvasının ESP baytlarını korudu. Ham kayıtlar
 `build/dalga53/03/efi-mmu.log` altında.
+
+## 4. x86_64 konukta LLVM IR
+
+Mevcut birleşik sürücünün `llvm_ana` girişi kullanıcı ELF'ine
+bağlandı. Üç kaynakta C ve self-host konuk ELF'leri
+`build/codegen --llvm --mimari x86_64-none` ile bayt bayt eşleşti.
+İki ELF de sözdizimi ve tip hatalarında konak tanısını verdi ve
+eksik kaynakta IR üretmeden çıkış 1 ile sonlandı. Geçici
+`kesirli32` sabit dönüşüm sınırı ve yerleşikler
+[fizibilite kaydında](dalga53_oz_barindirma.md) yer alır.
+IR sonuna bir satır sonu ekleyen mutasyon iki ELF'te de bayt
+karşılaştırmasında reddedildi. Ham kayıtlar `build/dalga53/04/` altında.

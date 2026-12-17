@@ -7,7 +7,6 @@ küresel değişken kem_arac_kip: tam64 = 0;
 küresel değişken kem_arac_ilk_tik: tam64 = 0;
 küresel değişken kem_arac_cikti: tam64 = 0;
 küresel değişken kem_arac_uz: tam64 = 0;
-küresel değişken kem_arac_okuma_hatasi: mantıksal = yanlış;
 
 çıplak işlev kdl_arg_sayi() -> tam32 { ver 2; }
 
@@ -55,7 +54,8 @@ küresel değişken kem_arac_okuma_hatasi: mantıksal = yanlış;
 çıplak işlev kdl_dosya_oku(yol: metin) -> metin {
     değişken veri: tam64 = kem_arac_dosya(yol);
     eğer veri == 0 {
-        kem_arac_okuma_hatasi=doğru;
+        kem_arac_yaz_hata("kemgu: kaynak okunamadi (sinir 1 MiB)");
+        sis_cik(1);
         ver "";
     }
     ver sis_dize(veri);
@@ -138,6 +138,17 @@ küresel değişken kem_arac_okuma_hatasi: mantıksal = yanlış;
 çıplak işlev kdl_metin_baslar(s: metin,onek: metin) -> mantıksal {
     değişken n: tam32 = metin_uzunluk(onek);
     ver n <= metin_uzunluk(s) ve kem_arac_metin_esles(s,0,onek,n);
+}
+
+çıplak işlev kdl_metin_icerir(s: metin,aranan: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(aranan);
+    değişken son: tam32 = metin_uzunluk(s)-n;
+    değişken i: tam32 = 0;
+    iken i <= son {
+        eğer kem_arac_metin_esles(s,i,aranan,n) { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
 }
 
 çıplak işlev kdl_metin_yer_degistir(s: metin,eski: metin,yeni: metin) -> metin {
