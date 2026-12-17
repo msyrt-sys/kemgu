@@ -21344,7 +21344,36 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
 //
 // Modülün KENDİ `kullan`'ları için modül geçici bir `Ayr`e parse edilir — ama
 // yalnız KULLAN düğümlerinin `a_deg` METİNLERİ okunur, AST kopyalanmaz.
+// [D-978] G52: modül kaynakları PARÇA olarak ortak `parcalar` dizisine eklenir, tek seferde ağaç
+// birleştirmeyle (`metin_agac_birlestir`) birleşir. Önceden her düzeyde `out = metin_birlestir(out, ..)`
+// vardı; self-host'ta `metin_birlestir` sonucu serbest kalmayan küresel bölgeden ayırdığı için her ara
+// önek KALICIYDI → modül sayısıyla karesel (ölçüldü: kabuk çekirdeği, `llvm_on_coz` +58 MB'ın ~38'i).
+// Sıra AYNI: önce geçişli bağımlılıklar (özyineleme), sonra kendi sarmalı (`bas`, `ic`, `}`).
+işlev metin_agac_birlestir(parcalar: Dizi<metin>) -> metin {
+    değişken n: tam32 = dizi_boyut(parcalar);
+    eğer n == 0 { ver ""; }
+    değişken cur: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(cur, dizi_al(parcalar, i)); i = i + 1; }
+    iken dizi_boyut(cur) > 1 {
+        değişken nx: Dizi<metin> = [];
+        değişken m: tam32 = dizi_boyut(cur);
+        değişken j: tam32 = 0;
+        iken j + 1 < m {
+            dizi_ekle(nx, metin_birlestir(dizi_al(cur, j), dizi_al(cur, j + 1)));
+            j = j + 2;
+        }
+        eğer j < m { dizi_ekle(nx, dizi_al(cur, j)); }
+        cur = nx;
+    }
+    ver dizi_al(cur, 0);
+}
 işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Dizi<metin>) -> metin {
+    değişken parcalar: Dizi<metin> = [];
+    modul_src_parca(p, yol, dizin, sarmallar, parcalar);
+    ver metin_agac_birlestir(parcalar);
+}
+işlev modul_src_parca(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Dizi<metin>, parcalar: Dizi<metin>) -> tam32 {
     // Modül ADI EN BAŞTA sabitlenir — `p` üzerinde HİÇBİR mutasyon olmadan önce.
     // Çağıran `modul_src_bir(p, dizi_al(p.a_deg, c), ...)` biçiminde çağırıyor:
     // `yol` `p`'nin KENDİ dizisinden okunuyor ve callee aynı `p`yi büyütüyor
@@ -21358,7 +21387,7 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     değişken gn: tam32 = dizi_boyut(p.kullan_gorulen);
     değişken gi: tam32 = 0;
     iken gi < gn {
-        eğer metin_esit(dizi_al(p.kullan_gorulen, gi), yol) { ver ""; }   // döngü/çift import
+        eğer metin_esit(dizi_al(p.kullan_gorulen, gi), yol) { ver 0; }   // döngü/çift import
         gi = gi + 1;
     }
     dizi_ekle(p.kullan_gorulen, yol);
@@ -21372,7 +21401,7 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     eğer metin_esit(aic, "@") == yanlış { ic = aic; }
     // Bulunamadı → SESSİZ atla. Tanı üretmek --check'in işi (T040); burada hata
     // basmak --llvm çıktısını IR olmayan metinle kirletirdi.
-    eğer metin_esit(ic, "") { ver ""; }
+    eğer metin_esit(ic, "") { ver 0; }
     // Transitif importer dizini: modülün BULUNDUĞU dizin. `dizin_al(rel)` TEK
     // BAŞINA yanlıştır — `rel` göreli bir alt-yoldur ("zincir.kem" → ""), taban
     // dizin kaybolur ve iç `kullan mat;` çözülemez (ölçüldü: ana_zincir'de
@@ -21404,7 +21433,6 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     // D-414: LEGACY biçimde sarmal YOK — modül metni DÜZ eklenir, üyeler global
     // ad alanına girer (C'nin legacy yükleyicisinin davranışı). Sarmal koymak
     // `@lib_islem.uc_kat` üretip çıplak `@iki_kat` çağrısını tanımsız bırakıyordu.
-    değişken govde: metin = ic;
     // [D-585] Bicim kararini CAGIRAN verir — `kullan` dugumunu OKUYAN
     // ayristiricinin si_yol/al_yol'u belirleyicidir. Gecisli ithalatta o dugum
     // MODULUN KENDI `mp`sindedir; `p` (giris dosyasi) o yolu hic gormedigi icin
@@ -21412,7 +21440,6 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     // EDILMEDEN yayiliyordu (olculdu: virtqueue_bind self 36 nitelikli ad,
     // C 63).
     değişken bas: metin = metin_birlestir(metin_birlestir("modül ", mad), " { ");
-    govde = metin_birlestir(metin_birlestir(bas, ic), "}");
     // [D-965] G52: modülün yalnız üst-düzey `kullan` YOLLARI gerekir → TAM AYRIŞTIRMA YERİNE sözcük
     // taraması (`kullan_yollari_tara`). Ayrıştırma her modül için AST + yan kanalları kuruyor ve bu
     // yolda hiçbiri serbest kalmıyordu (kabuk çekirdeği ~130 modül; tepe RSS'in ~35 MB'ı, D-943).
@@ -21420,10 +21447,9 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     lex_et(&değişken mp);
     değişken yollar: Dizi<metin> = kullan_yollari_tara(&değişken mp);
     // Transitif bağımlılıklar ÖNCE (kendi gövdesinden önce yayılır).
-    değişken on: metin = "";
     değişken ci: tam32 = 0;
     iken ci < dizi_boyut(yollar) {
-        on = metin_birlestir(on, modul_src_bir(p, dizi_al(yollar, ci), mdiz, sarmallar));
+        modul_src_parca(p, dizi_al(yollar, ci), mdiz, sarmallar, parcalar);
         ci = ci + 1;
     }
     // F005: kaynak sarmalı hâlâ geçerli bir tanımlayıcı taşır. Tam IR adı
@@ -21433,7 +21459,10 @@ işlev modul_src_bir(p: &değişken Ayr, yol: metin, dizin: metin, sarmallar: Di
     // İç `kullan` satırları sarmalın İÇİNDE kalır: codegen KULLAN düğümünü
     // yok sayar ve nitelikli yollar (mat::topla) MUTLAK çözülür → zararsız.
     // (Ölçüldü: ana_zincir bu biçimde 42.)
-    ver metin_birlestir(on, govde);
+    dizi_ekle(parcalar, bas);
+    dizi_ekle(parcalar, ic);
+    dizi_ekle(parcalar, "}");
+    ver 1;
 }
 // [D-965] Sözcükleri çözülmüş kaynakta ÜST-DÜZEY (süslü derinliği 0) `kullan` bildirimlerinin yolları —
 // `parse_kullan`ın `KULLAN` düğümüne yazdığı `a_deg` ile AYNI biçim: `a::b::c`; seçili (`::{..}`) ve glob
@@ -22422,13 +22451,13 @@ işlev llvm_on_coz(kaynak: metin, yol: metin, ay_dizin: metin, sarmallar: Dizi<m
     lex_et(&değişken mp);
     değişken yollar: Dizi<metin> = kullan_yollari_tara(&değişken mp);
     değişken dizin: metin = dizin_al(yol);
-    değişken out: metin = "";
+    değişken parcalar: Dizi<metin> = [];   // [D-978] G52: parça + tek ağaç birleştirme
     değişken i: tam32 = 0;
     iken i < dizi_boyut(yollar) {
-        out = metin_birlestir(out, modul_src_bir(&değişken mp, dizi_al(yollar, i), dizin, sarmallar));
+        modul_src_parca(&değişken mp, dizi_al(yollar, i), dizin, sarmallar, parcalar);
         i = i + 1;
     }
-    ver out;
+    ver metin_agac_birlestir(parcalar);
 }
 işlev main() -> tam32 {
     eğer arg_sayi() < 2 {
