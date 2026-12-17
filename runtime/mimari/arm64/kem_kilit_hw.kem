@@ -43,7 +43,22 @@ stlxr w10, x9, [$1]
 cbnz w10, 1b
 3:"# çıktı("=&r",&bilet) girdi("r",k) girdi("r",oz) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{cc}") bozulan("~{memory}") } }
     değişken bas: tam64 = kgic_sayac();
-    eğer kas_edin(k+8) != bilet {
+    değişken adres: tam64 = k + 8;
+    değişken sunulan: tam64 = kas_edin(adres);
+    eğer sunulan == bilet-1 {
+        // Yalnız sıradaki bilet kısa devri bekler. Diğerleri ya da
+        // zamanlanamayan bir sahip için son tarihli WFE yolu kullanılır.
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov w9, #16
+1: yield
+ldar $0, [$1]
+cmp $0, $2
+b.eq 2f
+subs w9, w9, #1
+b.ne 1b
+2:"# çıktı("=&r",&sunulan) girdi("r",adres) girdi("r",bilet)
+bozulan("~{x9}") bozulan("~{cc}") bozulan("~{memory}") } }
+    }
+    eğer sunulan != bilet {
         // Duruş SGI'ı veya IRQ maskeli olabilir. Karşı CPU bırakınca kas_yayin
         // SEV gönderir; sanal sayaç olay akışı uzak CPU dursa da son tarihi uyandırır.
         değişken eski: tam64 = 0;
@@ -52,8 +67,6 @@ orr x9, $0, #0xf0
 orr x9, x9, #4
 msr cntkctl_el1, x9
 isb"# çıktı("=&r",&eski) bozulan("~{x9}") bozulan("~{memory}") } }
-        değişken adres: tam64 = k + 8;
-        değişken sunulan: tam64 = bilet-1;
         iken sunulan != bilet {
             // Sunulan biletin yazımı bekleyenin yerel dışlama gözlemcisini uyandırır.
             güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"ldaxr $0, [$1]"# çıktı("=&r",&sunulan) girdi("r",adres) bozulan("~{memory}") } }
